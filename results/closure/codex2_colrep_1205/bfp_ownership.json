@@ -1,0 +1,2086 @@
+[
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075331,
+   3433968,
+   2075517,
+   3434064
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1299,
+   12480,
+   1485,
+   12576
+  ],
+  "parent_nets": {
+   "net155215": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q3[22]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q3[22]": {
+    "core_net": "q3[22]",
+    "parent_net": "net155215"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076099,
+   3435888,
+   2076285,
+   3435984
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2067,
+   14400,
+   2253,
+   14496
+  ],
+  "parent_nets": {
+   "net155220": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q3[27]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q3[27]": {
+    "core_net": "q3[27]",
+    "parent_net": "net155220"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075139,
+   3437808,
+   2075301,
+   3437904
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1107,
+   16320,
+   1269,
+   16416
+  ],
+  "parent_nets": {
+   "net153388": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q3[32]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q3[32]": {
+    "core_net": "q3[32]",
+    "parent_net": "net153388"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075427,
+   3439728,
+   2075617,
+   3439824
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1395,
+   18240,
+   1585,
+   18336
+  ],
+  "parent_nets": {
+   "net153393": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q3[37]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q3[37]": {
+    "core_net": "q3[37]",
+    "parent_net": "net153393"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076483,
+   3446640,
+   2076669,
+   3446736
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2451,
+   25152,
+   2637,
+   25248
+  ],
+  "parent_nets": {
+   "net158016": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q1[7]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q1[7]": {
+    "core_net": "q1[7]",
+    "parent_net": "net158016"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075907,
+   3459312,
+   2076093,
+   3459408
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1875,
+   37824,
+   2061,
+   37920
+  ],
+  "parent_nets": {
+   "u_bound.w_u_c13_0_rd_out\\[16\\]": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q0[16]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q0[16]": {
+    "core_net": "q0[16]",
+    "parent_net": "u_bound.w_u_c13_0_rd_out\\[16\\]"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075907,
+   3460464,
+   2076093,
+   3460560
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1875,
+   38976,
+   2061,
+   39072
+  ],
+  "parent_nets": {
+   "u_bound.w_u_c13_0_rd_out\\[19\\]": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q0[19]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q0[19]": {
+    "core_net": "q0[19]",
+    "parent_net": "u_bound.w_u_c13_0_rd_out\\[19\\]"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075427,
+   3464304,
+   2075617,
+   3464400
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1395,
+   42816,
+   1585,
+   42912
+  ],
+  "parent_nets": {
+   "net157844": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q0[29]": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q0[29]": {
+    "core_net": "q0[29]",
+    "parent_net": "net157844"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076483,
+   3467760,
+   2076669,
+   3467856
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2451,
+   46272,
+   2637,
+   46368
+  ],
+  "parent_nets": {
+   "net157836": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q0[38]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q0[38]": {
+    "core_net": "q0[38]",
+    "parent_net": "net157836"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075139,
+   3483504,
+   2075301,
+   3483600
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1107,
+   62016,
+   1269,
+   62112
+  ],
+  "parent_nets": {
+   "net158017": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q1[71]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q1[71]": {
+    "core_net": "q1[71]",
+    "parent_net": "net158017"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075907,
+   3502704,
+   2076093,
+   3502800
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1875,
+   81216,
+   2061,
+   81312
+  ],
+  "parent_nets": {
+   "u_bound.w_u_c13_0_rd_out\\[1\\]": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q0[1]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q0[1]": {
+    "core_net": "q0[1]",
+    "parent_net": "u_bound.w_u_c13_0_rd_out\\[1\\]"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076483,
+   3504624,
+   2076669,
+   3504720
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2451,
+   83136,
+   2637,
+   83232
+  ],
+  "parent_nets": {
+   "u_bound.w_u_c13_0_rd_out\\[6\\]": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q0[6]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q0[6]": {
+    "core_net": "q0[6]",
+    "parent_net": "u_bound.w_u_c13_0_rd_out\\[6\\]"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075907,
+   3506544,
+   2076093,
+   3506640
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1875,
+   85056,
+   2061,
+   85152
+  ],
+  "parent_nets": {
+   "u_bound.w_u_c13_0_rd_out\\[11\\]": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q0[11]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q0[11]": {
+    "core_net": "q0[11]",
+    "parent_net": "u_bound.w_u_c13_0_rd_out\\[11\\]"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076099,
+   3521520,
+   2076285,
+   3521616
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2067,
+   100032,
+   2253,
+   100128
+  ],
+  "parent_nets": {
+   "net153472": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q4[42]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q4[42]": {
+    "core_net": "q4[42]",
+    "parent_net": "net153472"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076099,
+   3523824,
+   2076285,
+   3523920
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2067,
+   102336,
+   2253,
+   102432
+  ],
+  "parent_nets": {
+   "net156815": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q2[64]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q2[64]": {
+    "core_net": "q2[64]",
+    "parent_net": "net156815"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2074995,
+   3524592,
+   2075233,
+   3524688
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   963,
+   103104,
+   1201,
+   103200
+  ],
+  "parent_nets": {
+   "net156817": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q2[66]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q2[66]": {
+    "core_net": "q2[66]",
+    "parent_net": "net156817"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076291,
+   3543792,
+   2076453,
+   3543888
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2259,
+   122304,
+   2421,
+   122400
+  ],
+  "parent_nets": {
+   "net153481": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q4[4]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q4[4]": {
+    "core_net": "q4[4]",
+    "parent_net": "net153481"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075571,
+   3556464,
+   2075809,
+   3556560
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1539,
+   134976,
+   1777,
+   135072
+  ],
+  "parent_nets": {
+   "net157636": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q1[61]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q1[61]": {
+    "core_net": "q1[61]",
+    "parent_net": "net157636"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075715,
+   3558768,
+   2075877,
+   3558864
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1683,
+   137280,
+   1845,
+   137376
+  ],
+  "parent_nets": {
+   "net157642": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q1[67]": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q1[67]": {
+    "core_net": "q1[67]",
+    "parent_net": "net157642"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076483,
+   3590640,
+   2076669,
+   3590736
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2451,
+   169152,
+   2637,
+   169248
+  ],
+  "parent_nets": {
+   "net150259": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q5[14]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q5[14]": {
+    "core_net": "q5[14]",
+    "parent_net": "net150259"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2084739,
+   3599472,
+   2084925,
+   3599568
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   10707,
+   177984,
+   10893,
+   178080
+  ],
+  "parent_nets": {
+   "net153582": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[29]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[29]": {
+    "core_net": "q6[29]",
+    "parent_net": "net153582"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2084355,
+   3599856,
+   2084541,
+   3599952
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   10323,
+   178368,
+   10509,
+   178464
+  ],
+  "parent_nets": {
+   "net153583": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[30]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[30]": {
+    "core_net": "q6[30]",
+    "parent_net": "net153583"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2080899,
+   3600624,
+   2081085,
+   3600720
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   6867,
+   179136,
+   7053,
+   179232
+  ],
+  "parent_nets": {
+   "net153585": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[32]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[32]": {
+    "core_net": "q6[32]",
+    "parent_net": "net153585"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2091459,
+   3601392,
+   2091645,
+   3601488
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   17427,
+   179904,
+   17613,
+   180000
+  ],
+  "parent_nets": {
+   "net153587": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[34]": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[34]": {
+    "core_net": "q6[34]",
+    "parent_net": "net153587"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2077827,
+   3602928,
+   2078013,
+   3603024
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   3795,
+   181440,
+   3981,
+   181536
+  ],
+  "parent_nets": {
+   "net153591": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[38]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[38]": {
+    "core_net": "q6[38]",
+    "parent_net": "net153591"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076291,
+   3608304,
+   2076477,
+   3608400
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2259,
+   186816,
+   2445,
+   186912
+  ],
+  "parent_nets": {
+   "net153605": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[52]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[52]": {
+    "core_net": "q6[52]",
+    "parent_net": "net153605"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2085891,
+   3608688,
+   2086077,
+   3608784
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   11859,
+   187200,
+   12045,
+   187296
+  ],
+  "parent_nets": {
+   "net153606": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[53]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[53]": {
+    "core_net": "q6[53]",
+    "parent_net": "net153606"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2078979,
+   3610224,
+   2079165,
+   3610320
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   4947,
+   188736,
+   5133,
+   188832
+  ],
+  "parent_nets": {
+   "net153610": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[57]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[57]": {
+    "core_net": "q6[57]",
+    "parent_net": "net153610"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076867,
+   3613296,
+   2077053,
+   3613392
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2835,
+   191808,
+   3021,
+   191904
+  ],
+  "parent_nets": {
+   "net155356": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[1]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[1]": {
+    "core_net": "q6[1]",
+    "parent_net": "net155356"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2085507,
+   3614448,
+   2085693,
+   3614544
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   11475,
+   192960,
+   11661,
+   193056
+  ],
+  "parent_nets": {
+   "net155389": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[4]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[4]": {
+    "core_net": "q6[4]",
+    "parent_net": "net155389"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2080323,
+   3614832,
+   2080509,
+   3614928
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   6291,
+   193344,
+   6477,
+   193440
+  ],
+  "parent_nets": {
+   "net155400": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[5]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[5]": {
+    "core_net": "q6[5]",
+    "parent_net": "net155400"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2087235,
+   3616368,
+   2087421,
+   3616464
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   13203,
+   194880,
+   13389,
+   194976
+  ],
+  "parent_nets": {
+   "net155416": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[9]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[9]": {
+    "core_net": "q6[9]",
+    "parent_net": "net155416"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2091459,
+   3617904,
+   2091645,
+   3618000
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   17427,
+   196416,
+   17613,
+   196512
+  ],
+  "parent_nets": {
+   "net155349": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[13]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[13]": {
+    "core_net": "q6[13]",
+    "parent_net": "net155349"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2091267,
+   3618672,
+   2091453,
+   3618768
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   17235,
+   197184,
+   17421,
+   197280
+  ],
+  "parent_nets": {
+   "net155351": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[15]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[15]": {
+    "core_net": "q6[15]",
+    "parent_net": "net155351"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076483,
+   3619056,
+   2076669,
+   3619152
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2451,
+   197568,
+   2637,
+   197664
+  ],
+  "parent_nets": {
+   "net155352": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[16]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[16]": {
+    "core_net": "q6[16]",
+    "parent_net": "net155352"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2085123,
+   3619824,
+   2085309,
+   3619920
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   11091,
+   198336,
+   11277,
+   198432
+  ],
+  "parent_nets": {
+   "net155354": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[18]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[18]": {
+    "core_net": "q6[18]",
+    "parent_net": "net155354"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2084931,
+   3620208,
+   2085117,
+   3620304
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   10899,
+   198720,
+   11085,
+   198816
+  ],
+  "parent_nets": {
+   "net155355": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[19]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[19]": {
+    "core_net": "q6[19]",
+    "parent_net": "net155355"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2076579,
+   3621744,
+   2076769,
+   3621840
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   2547,
+   200256,
+   2737,
+   200352
+  ],
+  "parent_nets": {
+   "net155360": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[23]": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[23]": {
+    "core_net": "q6[23]",
+    "parent_net": "net155360"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2085315,
+   3622512,
+   2085501,
+   3622608
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   11283,
+   201024,
+   11469,
+   201120
+  ],
+  "parent_nets": {
+   "net155362": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[25]": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[25]": {
+    "core_net": "q6[25]",
+    "parent_net": "net155362"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2091075,
+   3622896,
+   2091261,
+   3622992
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   17043,
+   201408,
+   17229,
+   201504
+  ],
+  "parent_nets": {
+   "net155363": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[26]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[26]": {
+    "core_net": "q6[26]",
+    "parent_net": "net155363"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2078019,
+   3644016,
+   2078205,
+   3644112
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   3987,
+   222528,
+   4173,
+   222624
+  ],
+  "parent_nets": {
+   "net153614": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[61]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[61]": {
+    "core_net": "q6[61]",
+    "parent_net": "net153614"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2075715,
+   3644784,
+   2075901,
+   3644880
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   1683,
+   223296,
+   1869,
+   223392
+  ],
+  "parent_nets": {
+   "net153616": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[63]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[63]": {
+    "core_net": "q6[63]",
+    "parent_net": "net153616"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2091651,
+   3645168,
+   2091837,
+   3645264
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   17619,
+   223680,
+   17805,
+   223776
+  ],
+  "parent_nets": {
+   "net153617": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[64]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[64]": {
+    "core_net": "q6[64]",
+    "parent_net": "net153617"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2098755,
+   3645936,
+   2098941,
+   3646032
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   24723,
+   224448,
+   24909,
+   224544
+  ],
+  "parent_nets": {
+   "net153619": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[66]": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[66]": {
+    "core_net": "q6[66]",
+    "parent_net": "net153619"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2095107,
+   3646320,
+   2095293,
+   3646416
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   21075,
+   224832,
+   21261,
+   224928
+  ],
+  "parent_nets": {
+   "net153620": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[67]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[67]": {
+    "core_net": "q6[67]",
+    "parent_net": "net153620"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M4",
+  "bbox_dbu": [
+   2093571,
+   3646704,
+   2093757,
+   3646800
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M4",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   19539,
+   225216,
+   19725,
+   225312
+  ],
+  "parent_nets": {
+   "net153621": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "q6[68]": [
+    "segment",
+    "via_wire"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "q6[68]": {
+    "core_net": "q6[68]",
+    "parent_net": "net153621"
+   }
+  }
+ },
+ {
+  "category": "SHORT.M5",
+  "bbox_dbu": [
+   2112240,
+   3432723,
+   2112336,
+   3432941
+  ],
+  "window": 16,
+  "master": "ot_s81_cfg7_seq_bfp",
+  "count": 1,
+  "layer": "M5",
+  "inst": "u_bound.u_u_s13",
+  "pose": [
+   2074032,
+   3421488,
+   "N",
+   120960,
+   241920
+  ],
+  "local": [
+   38208,
+   11235,
+   38304,
+   11453
+  ],
+  "parent_nets": {
+   "u_bound.d7_6_Y_r5\\[0\\]": [
+    "via_wire"
+   ]
+  },
+  "child_nets": {
+   "rst_n[0]": [
+    "segment"
+   ]
+  },
+  "core_odb": "db/ot_s81_cfg7_seq_bfp.odb",
+  "pin_binding": {
+   "rst_n[0]": {
+    "core_net": "rst_n[0]",
+    "parent_net": "u_bound.d7_6_Y_r5\\[0\\]"
+   }
+  }
+ }
+]

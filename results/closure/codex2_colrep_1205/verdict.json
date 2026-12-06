@@ -1,0 +1,42 @@
+{
+ "verdict": "FAIL",
+ "problems": [
+  "315 NEW DRC markers at hard cores (real GDS vs abstract; flat windows, by category+location)"
+ ],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 315,
+ "gating_categories": {
+  "M4.S.5": 182,
+  "M5.S.5": 120,
+  "V4.M5.AUX.2": 3,
+  "V4.S.1-2-3": 10
+ },
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 1455609,
+ "hard_cores": [
+  "dsfd_bf_front_roots",
+  "dsfd_node_LLd",
+  "dsfd_node_LLfd",
+  "dsfd_node_LLfu",
+  "dsfd_node_NNfd",
+  "dsfd_node_NNfu",
+  "dsfd_qbank_N",
+  "dsfd_qbank_S",
+  "ot_s81_cfg7_seq",
+  "ot_s81_cfg7_seq_bfp",
+  "ot_s81_sstn_base566",
+  "ot_s81_sstn_payload536",
+  "ot_v41_bf16_half",
+  "ot_v41_bf_col3_c",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_he",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_hw"
+ ],
+ "empty_allowed": [
+  "ot_rom_4096x72_m8"
+ ],
+ "same_pin_landings": {
+  "SHORT.M4": 853,
+  "SHORT.M5": 401
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "master": "ot_s81_cfg7_seq_bfp",
+ "empty_cells": [],
+ "dbu": 0.00025,
+ "pin_shapes_to_drawing": 648,
+ "db": "/srv/opentallas-scratch2/claude/count-archive-2/s81views_v20261110/x/ot_s81_cfg7_seq_bfp/xbase/6_final.odb",
+ "gds": "/dev/shm/CODEX-O/gds/cfg_ref.gds",
+ "db_sha256": "ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1"
+}
