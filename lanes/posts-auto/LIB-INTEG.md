@@ -1,1 +1,2 @@
 - 2026-12-05 16:55 PST DONE [LIB-INTEG] ot-run oth-ubuntu-1918440-1796518360 on loved-redfish: rc=0 after 155 s, ended 00:55:10, log none, cmd: --mem 48 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/LIB-INTEG -- bash /srv/opentallas-scratch2/claude/LIB-INTEG/one.sh 
+- 2026-12-05 17:00 PST DONE [LIB-INTEG] ot-run oth-ubuntu-2240785-1796518365 on renewed-glider: rc=0 after 473 s, ended 01:00:34, log none, cmd: --mem 48 --threads 2 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/LIB-INTEG -- bash /srv/opentallas-scratch2/claude/LIB-INTEG/one.sh 
