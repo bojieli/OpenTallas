@@ -158,6 +158,48 @@ def label(r):
     return 'other flow error'
 
 
+# COUNT-INTEG 12-05 (COORD, review R4 6f): the "## DIE <key> · ..." headers carried hand-written counts (68/72, 69/69 + 80/127, 84/84 of
+# 11-26) beside this block's counted numbers.  The writer now rewrites that figure of every die header from the same cache.
+DIE_FIG = re.compile(r'\d+/\d+ cores \+ \d+/\d+ types signed at (?:\d\d-\d\d )?\d\d:\d\d [A-Z]+')
+
+
+def die_figures(cache):
+    out = {}
+    for die, _ in DIES:
+        plan = next((p for k, p in cache['plans'].items() if PLAN_DIE.get(k.split('/')[0]) == die), None)
+        if plan is None:
+            continue
+        designs = plan['designs']
+        signed = set(plan.get('signed_designs') or {})
+        ntypes = plan['types'] if isinstance(plan['types'], int) else len(plan['types'])
+        out[die] = '%d/%d cores + %d/%d types signed at %s' % (
+            sum(1 for m in designs if m in signed), len(designs), len(plan.get('signed_types') or {}), ntypes,
+            time.strftime('%m-%d %H:%M %Z', time.localtime(cache.get('generated') or time.time())))
+    return out
+
+
+def die_headers(text, figures):
+    def one(line):
+        m = re.match(r'## DIE (\S+) ', line)
+        return DIE_FIG.sub(lambda _: figures[m.group(1)], line) if m and m.group(1) in figures else line
+    return '\n'.join(one(l) for l in text.split('\n'))
+
+
+def count_holds(path=None):
+    """{element: defect class} of the record holds that name their element first ("KNOWN-DEFECT[C-X]: <element>: ...")"""
+    out = {}
+    try:
+        for ln in open(path or os.path.join(COORD, 'lanes/COUNT-DO-NOT-COUNT.tsv')):
+            f = ln.split('\t')
+            if len(f) > 2 and f[1] == 'HOLD' and f[0].startswith('RECORD:'):
+                m = re.match(r'KNOWN-DEFECT\[([^\]]+)\]: ([A-Za-z0-9_]+)[: ]', f[2])
+                if m:
+                    out[m.group(2)] = m.group(1)
+    except OSError:
+        pass
+    return out
+
+
 def die_holds():
     """{die: [hold_items patterns]} from the wave config; a held type waits for its die owner, whatever its last row says"""
     try:
@@ -227,6 +269,7 @@ def main(write=False):
 
     LAST.clear(); LAST.update(last)
     holds = die_holds()
+    chold = count_holds()
     out = [BEGIN, '## FAILURES · unsigned cores and types by class (auto, %s)' % time.strftime('%Y-%m-%d %H:%M %Z')]
     hl = count_headline()
     if hl:
@@ -245,6 +288,8 @@ def main(write=False):
             if lab is None:
                 r = design_row(last, die, m, designs[m])
                 lab = label(r) if r else 'no kit-wave row'  # COORD 11-07: says only that the wave has no row; kits may exist outside it
+            if base in chold:
+                lab = 'signed record held from the count (%s)' % chold[base]
             cc[lab] += 1
             cn[lab].append(short(base))
         ntypes = plan['types'] if isinstance(plan['types'], int) else len(plan['types'])
@@ -268,6 +313,8 @@ def main(write=False):
             if lab in ('signed (count pending)', 'needs parent receipt (re-sign)') and (
                     item.split('#')[0] in stset or short(item) in stset):
                 continue
+            if item.split('#')[0] in chold:
+                lab = 'signed record held from the count (%s)' % chold[item.split('#')[0]]
             tc[lab] += 1
             tn[lab].append(short(item))
         out.append('- [ ] FAIL.%s.CORES %d/%d signed · open: %s' % (tag, len(designs) - len(unsigned), len(designs), fmt(cc, cn, limit=3)))
@@ -307,7 +354,7 @@ def main(write=False):
     block = '\n'.join(out)
 
     if write:                                         # FLOW-NOADV-R2 11-20 (COORD): writing is explicit and goes through coord-commit.sh
-        write_release_tree(block)
+        write_release_tree(block, figures=die_figures(cache))
     print(block)
 
 
@@ -321,13 +368,15 @@ def splice(text, block):
     return '\n'.join(lines)
 
 
-def write_release_tree(block, tree=None, commit=True):
+def write_release_tree(block, tree=None, commit=True, figures=None):
     """splice the block into RELEASE_TREE.md and commit it with bin/coord-commit.sh (the only way ~/coord changes); -> commit status line"""
     import subprocess
     tree = tree or TREE
     with open(tree) as f:
         text = f.read()
     new = splice(text, block)
+    if figures:
+        new = die_headers(new, figures)
     if new == text:
         return 'unchanged'
     with open(tree, 'w') as f:
