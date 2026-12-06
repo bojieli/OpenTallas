@@ -78469,3 +78469,16 @@ STATE [CODEX3-COLREP] ETILE SIGNED, 833 ps EXTRACTED TT +46.13 ps / FF internal 
 - 2026-12-06 04:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
 - 2026-12-06 04:29 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): cbn_q00__cl622f65d2 AUTO-GEOM PASS GEOM-ADVISORY aspect,channel_h,channel_v,clock_on_macro,clock_tap_empty,col_v,partial_face,pin_reg_max,r2r,r2r_count,relay_collapse: OWNER 11-03 targets-not-gates (only sign-off blocks; COORD 09:0x geom advisory) -> enqueued (epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002r_1205/items/cbn_q00__cl622f65d2/gen/cbn_q00__cl622f65d2); cbn_q00__cl622f65d2 LAUNCHED (kw-qwenco-cbnq00cl622f65d2-2-60000)
 - 2026-12-06T12:28:36Z STATE CODEX3-LEAFREP | restored full-guide t74 epyc10 oth-ubuntu-3857397-1796547214 iter0 50%%/39 interim at last report; focused epyc10 oth-ubuntu-3030683-1796557031 in pin access at last read (100,000 groups reported). No qualified EXTRACTED timing or signed export. Original pre_hat physical baseline: router DRC 0, fresh advisory 1315, all-layer shorts 0, filled merged FAIL six RXSB M4.S.5; RXSB local deck validated six removals and zero additions with two 1 nm parent-shape trims. Continue the faster clean native 5_2 output through armed retained-wire/DEF-site/RCX/TT/FF/short/merged checks, then apply the proven seam repair only if exact routed marker geometry reproduces. epyc10 CODEX3-LEAFREP/{frozen-t74,focused-pa-t74}; seam proof epyc9 CODEX3-LEAFREP/merged-prehat; branch 824f464d3f.
+2026-12-06T12:29:14+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=4_cts.odb | [INFO GRT-0102] Start extra iteration 5/10
+epyc7 mus_pinonly active | [INFO PSM-0040] All shapes on net VSS are connected. router=0 fresh_final=1923
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_place.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
