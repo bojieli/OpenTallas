@@ -1,0 +1,38 @@
+{
+  "scope": "TT logical clock coverage, in-memory on the source GRT ODB with planned subhub-8 connectivity restored",
+  "clock_input_net": "clknet_1_0__leaf_rck_h8",
+  "open_pin_count_before": 2,
+  "open_pin_count_after": 0,
+  "unclocked_register_pins": {
+    "before": 797,
+    "after": 0
+  },
+  "unconstrained_endpoints": {
+    "before": 1063,
+    "after": 20,
+    "remaining": [
+      "fclk_out_cland_up[0]",
+      "fclk_out_ft0_o[0]",
+      "u_bound.u_cland_ft1_i/u_ring.dch[0].g_pl.u_pl/q[0]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[0].g_pl.u_pl/q[1]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[1].g_pl.u_pl/q[0]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[1].g_pl.u_pl/q[1]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[2].g_pl.u_pl/q[0]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[2].g_pl.u_pl/q[1]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[3].g_pl.u_pl/q[0]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[3].g_pl.u_pl/q[1]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[4].g_pl.u_pl/q[0]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[4].g_pl.u_pl/q[1]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[5].g_pl.u_pl/q[0]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[5].g_pl.u_pl/q[1]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[6].g_pl.u_pl/q[0]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[6].g_pl.u_pl/q[1]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[7].g_pl.u_pl/q[0]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[7].g_pl.u_pl/q[1]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[8].g_pl.u_pl/q[0]$_DFF_P_/D",
+      "u_bound.u_cland_ft1_i/u_ring.dch[8].g_pl.u_pl/q[1]$_DFF_P_/D"
+    ]
+  },
+  "updated_router_record": false,
+  "routed_signoff": false
+}

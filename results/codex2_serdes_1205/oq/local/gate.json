@@ -1,0 +1,17 @@
+{
+  "tt": {
+    "all_ps": -3.7352343589741364,
+    "internal_ps": -3.735234,
+    "negative_internal_endpoints": 1,
+    "limiting_internal": "{u_bound.u_core.u_dec.u_rck_transport4.q[550]$_DFF_P_/QN} {u_bound.u_core.u_dec.u_syn.g_ampipe.am_a$_DFF_P_/D}"
+  },
+  "ff": {
+    "all_ps": -34.59849087730604,
+    "internal_ps": 0.258682,
+    "negative_internal_endpoints": 0,
+    "limiting_internal": "{u_bound.u_core.u_dec.u_lpl_6_r.g_chunk[9].u_local/read_oh[3]$_SDFF_PN0_/QN} {u_bound.u_core.u_dec.u_lpl_6_r.g_chunk[9].u_local/read_oh[0]$_SDFF_PN0_/D}"
+  },
+  "period_ps": 833,
+  "parasitics": "post-edit global routing",
+  "pass": true
+}

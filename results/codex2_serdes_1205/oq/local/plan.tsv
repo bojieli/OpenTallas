@@ -1,0 +1,2 @@
+MOVE	u_bound.u_core.u_dec.k_v__l_chn__lk[1]$_DFF_N_	QN	INVx4_ASAP7_75t_SL
+PAD	u_bound.u_core.u_dec.u_lpl_5_r.g_chunk[20].u_local/read_oh[1]$_SDFF_PN0_	D	BUFx2_ASAP7_75t_R
