@@ -17,8 +17,37 @@ sys.path[:0] = [str(TOOLS), str(TOOLS.parents[1])]
 import ft_band
 import leaf_grow
 import schema
+from wire_pipe import reprice_lane
 
 WIDTH_UM = 120.0
+
+
+def price_crossing_stations(base, candidate, path=None):
+    """Add every inserted FT stage to each crossing lane's existing price."""
+    added = {}
+    for name, leaf in candidate["partition_types"].items():
+        baseline = base["partition_types"].get(name, {})
+        before = {slot["name"]: slot["stations"] for slot in baseline.get("ft_slots") or ()}
+        for slot in leaf.get("ft_slots") or ():
+            delta = slot["stations"] - before.get(slot["name"], slot["stations"])
+            if delta:
+                added[name, slot["name"]] = delta
+    table = (candidate.get("latency") or {}).get("lanes") or {}
+    if not added or not table:
+        return {}
+    plan = schema.Plan(candidate, path)
+    priced = {}
+    for lane, row in table.items():
+        if lane not in plan.lanes:
+            continue
+        extra = sum(added.get((plan.parts[part]["type"], slot), 0)
+                    for part, slot, _, _ in plan.lane_crossings(lane))
+        if extra:
+            reprice_lane(row, extra, 1)
+            if "word_cycles" in row:
+                row["word_cycles"] += extra
+            priced[lane] = extra
+    return priced
 
 
 def apply(raw, types, width=WIDTH_UM, path=None):
@@ -86,6 +115,9 @@ def apply(raw, types, width=WIDTH_UM, path=None):
         leaf["ft_slots"] = slots
         del leaf["ft_band"]
         report[name]["slots"] = ledger
+    prices = price_crossing_stations(raw, candidate, path)
+    if prices:
+        report["lane_cycles_added"] = prices
     if intended_drops:
         report["intended_drops"] = intended_drops
     return candidate, report

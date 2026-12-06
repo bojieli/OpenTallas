@@ -83,3 +83,29 @@ def test_rejects_unmatched_type_and_invalid_width():
         row.apply(raw, "^missing$")
     with pytest.raises(ValueError, match="band width"):
         row.apply(raw, "^leaf$", float("nan"))
+
+
+def test_prices_every_occurrence_of_a_repeated_slot(monkeypatch):
+    from types import SimpleNamespace
+
+    raw = plan()
+    new = copy.deepcopy(raw)
+    new["partition_types"]["leaf"]["ft_slots"][0]["stations"] += 2
+    new["latency"] = {"lanes": {
+        "crossing": {"stations": 6, "cycles": 12, "natural": 10, "pad": 2, "word_cycles": 13},
+        "unrelated": {"stations": 3, "cycles": 7},
+    }}
+    model = SimpleNamespace(
+        lanes=new["latency"]["lanes"],
+        parts={"a": {"type": "leaf"}, "b": {"type": "leaf"}, "c": {"type": "untouched"}},
+        lane_crossings=lambda lane: (
+            [("a", "ft0", None, None), ("b", "ft0", None, None)]
+            if lane == "crossing" else [("c", "ft0", None, None)]
+        ),
+    )
+    monkeypatch.setattr(row.schema, "Plan", lambda candidate, path: model)
+    assert row.price_crossing_stations(raw, new) == {"crossing": 4}
+    assert new["latency"]["lanes"] == {
+        "crossing": {"stations": 10, "cycles": 16, "natural": 14, "pad": 2, "word_cycles": 17},
+        "unrelated": {"stations": 3, "cycles": 7},
+    }
