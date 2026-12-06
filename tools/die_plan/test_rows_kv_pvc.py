@@ -1,6 +1,8 @@
+from collections import defaultdict
 import copy
 import unittest
 
+from bind import Binder
 import r8_regen_pvc
 import rows_kv_pvc
 
@@ -53,6 +55,28 @@ class PvcRowsTest(unittest.TestCase):
     def member(lo, hi, bound, lane):
         return {"sink_port": "s0__pv2", "source": "vp1.out_v_lo", "sink_bits": [[lo, hi]],
                 "asbuilt_stages": 60, "bound_stages": bound, "lane": lane}
+
+    def test_inner_rows_check_exact_source_pin_and_requested_bit_range(self):
+        local = self.recipe["inner_targets"][0]
+        binder = Binder.__new__(Binder)
+        binder.cpart = {0: "local"}
+        binder.intra_dly = defaultdict(set)
+        binder.errors = []
+        binder.sinks = {
+            (0, "s0__pv2", bit): ("int", 1, "out_v_hi", 384 + bit - 128, 60)
+            for bit in range(128, 256)
+        }
+        binder.sinks[0, "s0__pv2", 127] = ("int", 1, "out_v_hi", 383, 60)
+        binder.sinks[0, "s0__pv2", 255] = ("int", 1, "out_v_lo", 511, 60)
+        stats = {"stale": 0}
+        binder._apply_inner([local], {"bank0": 0, "vp0": 1}, stats)
+        self.assertEqual(stats["stale"], 1)
+        self.assertEqual(binder.sinks[0, "s0__pv2", 127][-1], 60)
+        self.assertEqual(binder.sinks[0, "s0__pv2", 128][-1], 55)
+        self.assertEqual(binder.sinks[0, "s0__pv2", 255][-1], 60)
+        self.assertEqual(binder.pv_shared_v_ports, {(1, "out_v_hi")})
+        self.assertEqual(binder.intra_dly["local"],
+                         {(1, "out_v_hi", 60), (1, "out_v_hi", 55), (1, "out_v_lo", 60)})
 
     def test_regeneration_rekeys_split_crossings_and_preserves_age(self):
         table = r8_regen_pvc.regenerate(self.recipe, self.groups, "a" * 64)
