@@ -1,0 +1,32 @@
+{
+  "groups": 7,
+  "bits": 980,
+  "reference_sha256": "d1662e98200428048accae79deb859c0c9c4a7cfb7ce333b6c3455a888ecb1ed",
+  "corners": {
+    "TT": {
+      "sha256": "67a1fb212be751910abb5c91c53a1b1c613f3571719d64481868fcd24a7b6162",
+      "worst_ps": 14.28635,
+      "whole_model_clock_endpoint_status": "UNEXPANDED_CHILD_ETM",
+      "whole_model_clock_endpoint_verdict": "NOT RUN",
+      "worst_group": "coll_f4->sl_W5_fw/hr_wi",
+      "worst_capture_port": "sl_W5_fw/hr_wi[59]",
+      "worst_source_port": "coll_f4/hr_hr_wi_o[59]",
+      "groups_outside_gate": 0,
+      "bits_outside_gate": 0,
+      "failing_groups": {}
+    },
+    "FF": {
+      "sha256": "0389729d26e3ec3540182890741ba9cb0103021963a7a88768fed412fa8d0d4a",
+      "worst_ps": 3.774758,
+      "whole_model_clock_endpoint_status": "UNEXPANDED_CHILD_ETM",
+      "whole_model_clock_endpoint_verdict": "NOT RUN",
+      "worst_group": "coll_f4->sl_W5_fw/cland_fstart_in_hr_wi",
+      "worst_capture_port": "sl_W5_fw/cland_fstart_in_hr_wi[0]",
+      "worst_source_port": "coll_f4/cland_fstart_out_hr_hr_wi_o[0]",
+      "groups_outside_gate": 0,
+      "bits_outside_gate": 0,
+      "failing_groups": {}
+    }
+  },
+  "all_pass": true
+}

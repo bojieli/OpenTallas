@@ -1,0 +1,156 @@
+{
+  "groups": 18,
+  "bits": 991,
+  "cells": 21578,
+  "ff_hold_ps": 3.775,
+  "tt_setup_ps": 14.286,
+  "pass_slacks": true,
+  "sources": [
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/monitor/clean/b0s5/seeded/run/die_sta.json",
+      "sha256": "9db319ff9ceabd3990c31442c9a41ecef80257d59384dd69360b48b68a9487d8",
+      "spec_sha256": "fe3d539a1139b6e35d9b2952f2e64f0719c7f8dab0641ebbe6b0890aea231525",
+      "alias_warnings": 0,
+      "missing_instance_warnings": 6,
+      "tree_verilog_sha256": "1aa3877299a82df143b6f5efe3e73324025513dc1df0da5d404f13ed68add130",
+      "tree_spef_sha256": "94c39d40bfd7acaa0a998841fe42b89170b5338af807fe352d50353b44b22cb2"
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/monitor/clean/b1s5/finish/run/die_sta.json",
+      "sha256": "83c518ccece303382e3cfb7b1c534bef2105bda697bfde9a98503e955df7da9b",
+      "spec_sha256": "17167f2d36a11b95a97661327137d3c7a1d37d6784e1e924219968452103572a",
+      "alias_warnings": 0,
+      "missing_instance_warnings": 16,
+      "tree_verilog_sha256": "122c21b57692cd702c905e2d9988c12cd4d0f128132b97ec1ab4cb2d03c3d6c9",
+      "tree_spef_sha256": "ad624e860d9acff9239058629e7cc05fa37c1b1268713640e6043be5fec2cf3c"
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/monitor/clean/b2s5/seeded/run/die_sta.json",
+      "sha256": "d843b39585c8d5824163b46219cbee3f0eeadd849f907c7076243af13e116696",
+      "spec_sha256": "54217ad061f6fe6f501062da64391839ad51abfef826dd41358560e56c29c129",
+      "alias_warnings": 0,
+      "missing_instance_warnings": 0,
+      "tree_verilog_sha256": "7c092396e256717dd2e4a885a61a221266d0a74980bfb8b8b26d2bb217d3da13",
+      "tree_spef_sha256": "40633c10cb9207bc3200139167950b6eed0775fd83da811443d5e7d41ca4931c"
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/monitor/clean/b3s5/seeded/run/die_sta.json",
+      "sha256": "f29b861d15ca231630b9be71938d6fb0cb1a7e9df5e92c38583b1418d64f61aa",
+      "spec_sha256": "9e614ebc40a1e7747aea1f4e351cf4160053666728f460f47c075be5998666fe",
+      "alias_warnings": 0,
+      "missing_instance_warnings": 0,
+      "tree_verilog_sha256": "9cc56225e3fb6594125fc7703244dcd96f1d97244b3919f0f3f414bc7ca0eeb3",
+      "tree_spef_sha256": "fc53973e211e3dca2c37b7705d9812c8b36a749f4795688b786bec2e53e3af47"
+    }
+  ],
+  "rows": {
+    "sl_W0_st_b->sl_E0_st_a/cland_dn_fault_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 74.844,
+      "tt_setup_ps": 574.526
+    },
+    "sl_W0_st_b->sl_E0_st_a/cland_dn_ready_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 71.259,
+      "tt_setup_ps": 574.535
+    },
+    "sl_W1_st_b->sl_W0_st_a/cland_dn_fault_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 102.016,
+      "tt_setup_ps": 519.281
+    },
+    "sl_W1_st_b->sl_W0_st_a/cland_dn_ready_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 111.902,
+      "tt_setup_ps": 503.942
+    },
+    "sl_W5_st_b->sl_W4_st_a/cland_dn_fault_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 110.829,
+      "tt_setup_ps": 503.519
+    },
+    "sl_W5_st_b->sl_W4_st_a/cland_dn_ready_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 112.428,
+      "tt_setup_ps": 493.231
+    },
+    "coll_f4->sl_W5_fw/cland_fstart_in_hr_wi": {
+      "bits": 1,
+      "stages": 22,
+      "ff_hold_ps": 3.775,
+      "tt_setup_ps": 183.313
+    },
+    "coll_f4->sl_W5_fw/dr_wi": {
+      "bits": 521,
+      "stages": 22,
+      "ff_hold_ps": 18.582,
+      "tt_setup_ps": 56.18
+    },
+    "coll_f4->sl_W5_fw/hr_wi": {
+      "bits": 454,
+      "stages": 22,
+      "ff_hold_ps": 14.166,
+      "tt_setup_ps": 14.286
+    },
+    "native59->coll_f4/cland_dn_fault_0": {
+      "bits": 1,
+      "stages": 21,
+      "ff_hold_ps": 21.349,
+      "tt_setup_ps": 125.321
+    },
+    "native59->coll_f4/cland_dn_ready_0": {
+      "bits": 1,
+      "stages": 20,
+      "ff_hold_ps": 21.748,
+      "tt_setup_ps": 203.629
+    },
+    "sl_W3_st_b->sl_W2_st_a/cland_dn_fault_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 133.631,
+      "tt_setup_ps": 503.002
+    },
+    "sl_W3_st_b->sl_W2_st_a/cland_dn_ready_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 123.769,
+      "tt_setup_ps": 513.565
+    },
+    "sl_E1_hc1->sl_E1_st_a/cland_dn_fault_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 195.414,
+      "tt_setup_ps": 391.779
+    },
+    "sl_W1_stm->sl_W1_sc/cland_dn_fault_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 222.46,
+      "tt_setup_ps": 371.652
+    },
+    "sl_W4_sc->sl_W4_fe/cland_dn_fault_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 196.845,
+      "tt_setup_ps": 431.705
+    },
+    "sl_W4_sc->sl_W4_fe/cland_dn_ready_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 186.501,
+      "tt_setup_ps": 446.682
+    },
+    "sl_E2_hc1->sl_E2_st_a/cland_dn_fault_0": {
+      "bits": 1,
+      "stages": 5,
+      "ff_hold_ps": 203.817,
+      "tt_setup_ps": 400.855
+    }
+  }
+}

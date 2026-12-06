@@ -1,0 +1,56 @@
+{
+  "coll_f4/cland_dn_fault_0": {
+    "stages": 21
+  },
+  "coll_f4/cland_dn_ready_0": {
+    "stages": 20
+  },
+  "sl_E0_st_a/cland_dn_fault_0": {
+    "stages": 5
+  },
+  "sl_E0_st_a/cland_dn_ready_0": {
+    "stages": 5
+  },
+  "sl_E1_st_a/cland_dn_fault_0": {
+    "stages": 5
+  },
+  "sl_E2_st_a/cland_dn_fault_0": {
+    "stages": 5
+  },
+  "sl_W0_st_a/cland_dn_fault_0": {
+    "stages": 5
+  },
+  "sl_W0_st_a/cland_dn_ready_0": {
+    "stages": 5
+  },
+  "sl_W1_sc/cland_dn_fault_0": {
+    "stages": 5
+  },
+  "sl_W2_st_a/cland_dn_fault_0": {
+    "stages": 5
+  },
+  "sl_W2_st_a/cland_dn_ready_0": {
+    "stages": 5
+  },
+  "sl_W4_fe/cland_dn_fault_0": {
+    "stages": 5
+  },
+  "sl_W4_fe/cland_dn_ready_0": {
+    "stages": 5
+  },
+  "sl_W4_st_a/cland_dn_fault_0": {
+    "stages": 5
+  },
+  "sl_W4_st_a/cland_dn_ready_0": {
+    "stages": 5
+  },
+  "sl_W5_fw/cland_fstart_in_hr_wi": {
+    "stages": 22
+  },
+  "sl_W5_fw/dr_wi": {
+    "stages": 22
+  },
+  "sl_W5_fw/hr_wi": {
+    "stages": 22
+  }
+}
