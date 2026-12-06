@@ -10611,6 +10611,19 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     for _ae in ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py"):
         shutil.copyfile(Path(__file__).with_name(_ae), kd / _ae)
     shutil.copyfile(Path(__file__).with_name("native_pin_contract.py"), kd / "native_pin_contract.py")
+    # SERDES-ECO 12-05 (arm4 recipe): OT_SERDES_FINAL_BIND=1 (gen env) -> run_kit.sh makes the exported 6_final.odb/.v/.def ONE database after the
+    # ORFS finish (output_net_identity, then odb/v/def rewritten from it, antenna count) and, after the in-flow merged DRC, runs the all-layer
+    # short scan + a fresh drt::check_drc on that same database and verifies every result against its sha256 (final_bind.json).
+    # OT_SERDES_FINAL_BIND_CORES="MASTER=/path/core.gds,..." and OT_SERDES_FINAL_BIND_EMPTY="REGEX" add an explicit merged DRC on that database.
+    if os.environ.get("OT_SERDES_FINAL_BIND", "0").strip() == "1":
+        for _sf in ("serdes_final_bind.sh", "serdes_final_bind.py", "serdes_final_bind.tcl", "odb_short_scan.py"):
+            shutil.copyfile(Path(__file__).with_name(_sf), kd / _sf)
+        shutil.copyfile(Path(__file__).with_name("post_route_drv") / "output_net_identity.tcl", kd / "output_net_identity.tcl")
+        _on = ["# serdes_final_bind marker (lines: core MASTER=GDS / allow-empty REGEX)"]
+        _on += ["core " + c.strip() for c in os.environ.get("OT_SERDES_FINAL_BIND_CORES", "").split(",") if c.strip()]
+        if os.environ.get("OT_SERDES_FINAL_BIND_EMPTY", "").strip():
+            _on.append("allow-empty " + os.environ["OT_SERDES_FINAL_BIND_EMPTY"].strip())
+        (kd / "serdes_final_bind.on").write_text("\n".join(_on) + "\n")
     # CP1-R10 / COORD 10-24: boundary-register guard on the Yosys netlist (run_kit.sh, right after synth)
     shutil.copyfile(Path(__file__).with_name("face_guard.py"), kd / "face_guard.py")
     shutil.copyfile(Path(__file__).with_name("hard_landing.py"), kd / "hard_landing.py")
@@ -11886,6 +11899,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
   if [ \$rc = 0 ] && [ $GOAL = route ]; then \$M do-finish; rc=\$?; fi; \
   if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then if grep -q '^export BC_LIB_FILES' /work/config.mk; then \$M do-generate_abstract \"CORNERS=tc bc\"; else \$M do-generate_abstract; fi; rc=\$?; fi; \
   if [ \$rc = 0 ] && [ -f /work/m8_grant.json ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/m8_grant.py fixlef --grant /work/m8_grant.json \"\$L\"; done; fi; \
+  if [ \$rc = 0 ] && [ -f /work/serdes_final_bind.on ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then bash /work/serdes_final_bind.sh bind > /work/serdes_final_bind.log 2>&1; rc=\$?; echo \"SERDES_FINAL_BIND bind rc \$rc\" | tee -a /work/serdes_final_bind.log; fi; \
   if [ \$rc = 0 ] && [ -f /work/abstract_exact.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then O6=\$(ls /work/run/results/asap7/*/base/6_final.odb 2>/dev/null | tail -1); \
     for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && [ -n \"\$O6\" ] || continue; \
       printf 'read_db %s\\nwrite_abstract_lef -bloat_factor 0 %s\\n' \"\$O6\" /work/abstract_exact_b0.lef > /work/abstract_exact.tcl; \
@@ -11894,6 +11908,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
         [ \$ar = 2 ] && cp \"\$L.blanket\" \"\$L\"; echo \"ABSTRACT_EXACT rc \$ar \$L\" | tee -a /work/abstract_exact.log; rm -f /work/abstract_exact_b0.lef; \
       else echo \"ABSTRACT_EXACT export failed \$L (blanket view kept)\" | tee -a /work/abstract_exact.log; fi; done; fi; \
   if [ \$rc = 0 ] && [ -f /work/merged_gds_drc.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then python3 -I /work/merged_gds_drc.py kit --kit /work --local > /work/merged_gds_drc.log 2>&1; echo \"MERGED_GDS_DRC rc \$? (/work/merged_gds_drc/verdict.json; signoff.py gates it when an exact-abstract view is bound)\" | tee -a /work/merged_gds_drc.log; fi; \
+  if [ \$rc = 0 ] && [ -f /work/serdes_final_bind.on ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then bash /work/serdes_final_bind.sh post >> /work/serdes_final_bind.log 2>&1; echo \"SERDES_FINAL_BIND post rc \$?\" | tee -a /work/serdes_final_bind.log; fi; \
   O=\$(ls /work/run/results/asap7/*/base/5_route.odb /work/run/results/asap7/*/base/6_final.odb 2>/dev/null | tail -1); \
   if [ \$rc = 0 ] && [ $GOAL != grt ] && [ -n \"\$O\" ]; then ODB=\$O PINS=/work/audit_pins.json OUT=/work/pin_audit.json openroad -python -exit /work/pin_audit.py; rc=\$?; fi; \
   if [ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh wait /work '$NAME' '$GOAL' \$rc; fi; chown -R \$HUID:\$HGID /work; exit \$rc" > "$K/run_$GOAL.log" 2>&1
