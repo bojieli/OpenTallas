@@ -40,6 +40,13 @@ proc ppn::run {} {
   set side [expr {int(round([ppn::env OT_PG_PIN_NOTCH_SIDE 0.084] * $dbu))}]; set near [expr {int(round([ppn::env OT_PG_PIN_NOTCH_NEAR 0.3] * $dbu))}]
   set len [expr {int(round([ppn::env OT_PG_PIN_NOTCH_LEN 0.65] * $dbu))}]; set over [expr {int(round([ppn::env OT_PG_PIN_NOTCH_OVER 1.0] * $dbu))}]
   # signal pin shapes of block instances: {layer level horiz x0 y0 x1 y1 interior}
+  # PIN-ACCESS 12-06: OT_PG_PIN_NOTCH_PINS=<file> (one "inst/pin" per line, pin_access_check.py --names) restricts the notch to those pins
+  array set want {}; set haswant 0
+  if {[ppn::env OT_PG_PIN_NOTCH_PINS ""] ne ""} {
+    set fh [open [ppn::env OT_PG_PIN_NOTCH_PINS ""] r]
+    foreach ln [split [read $fh] "\n"] { if {$ln ne ""} { set want($ln) 1 } }
+    close $fh; set haswant 1
+  }
   set pins {}
   foreach i [$blk getInsts] {
     if {![[$i getMaster] isBlock]} continue
@@ -47,6 +54,7 @@ proc ppn::run {} {
     foreach it [$i getITerms] {
       if {![$it isInputSignal] && ![$it isOutputSignal]} continue
       if {[$it getNet] eq "NULL"} continue
+      if {$haswant && ![info exists want([$i getName]/[[$it getMTerm] getName])]} continue
       set pb [$it getBBox]; set L ""
       foreach mp [[$it getMTerm] getMPins] { foreach g [$mp getGeometry] { set tl [$g getTechLayer]; if {$tl ne "NULL" && [$tl getType] eq "ROUTING"} { set L $tl } } }
       if {$L eq ""} continue
