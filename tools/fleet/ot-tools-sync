@@ -2676,6 +2676,12 @@ def main():
     if a.cmd == "catchup":
         for h, ok, note in catchup():
             print(f"{h}: {'ok' if ok else note[:160]}")
+        try:                                    # FLEET-UTIL 12-06: the push / merge-queue test venv must exist on every host (epyc9 / epyc13 lacked it)
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import gate_venv
+            gate_venv.ensure()
+        except Exception as e:                  # noqa: BLE001  never fails the catchup
+            print(f"gate_venv: skipped: {type(e).__name__}: {str(e)[:120]}")
         return 0
     if a.cmd == "follow":
         return follow(not a.no_hosts)
