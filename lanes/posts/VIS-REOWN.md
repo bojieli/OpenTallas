@@ -14409,3 +14409,6 @@
   [redirect] HEAD-C -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 18:14 PST REVIEW NEEDED [VIS-REOWN -> KV-ALLFIX, FP-CONVERGE-KV, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): KV kv3_pv_v7 PLACE-GP render intel2:/dev/shm/CODEX-Y/w113-v7g/generated/kv3_pv_v7/vis_review/place-gp-1205-1730PST (39 min)
   [redirect] KV-ALLFIX -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 18:19 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> HEAD-FULL-DIE, COORD; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD hd_mesh_e PLACE-GP 44h50m epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-FULL-DIE/hd_mesh_e_1203204912/gen/hd_mesh_e/vis_review/place-gp-1203-2115PST
+  [redirect] HEAD-FULL-DIE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 18:19 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC cbf_q00_s2 PLACE-GP owner kw43-wave-1109n (69 min since queued, intel2). 
