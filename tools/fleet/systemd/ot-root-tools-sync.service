@@ -1,0 +1,5 @@
+[Unit]
+Description=Install rt/current admission tools into /usr/local (root copies)
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flock -n /run/ot-root-tools-sync.lock /bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/fleet/root_tools_sync.sh

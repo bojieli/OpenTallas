@@ -1,0 +1,7 @@
+[Unit]
+Description=Every 10 min: root-installed fleet tools follow rt/current
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+[Install]
+WantedBy=timers.target

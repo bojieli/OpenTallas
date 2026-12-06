@@ -31,8 +31,7 @@ class Static(unittest.TestCase):
                 return out.getvalue()
         # 150 GB available, 150 GB of stage growth charged to running routes: a route job waits, the 12 GB gen job is admitted
         self.assertTrue(gate(12, "gen1.sh", 150, 150).startswith("OK"), gate(12, "gen1.sh", 150, 150))
-        self.assertTrue(gate(40, "route.sh", 150, 150).startswith("NO"))
-        self.assertTrue(gate(12, "route.sh", 150, 150).startswith("NO"))     # same size, build class: full rule
+        self.assertTrue(gate(60, "route.sh", 150, 150).startswith("NO"))          # growth capped at 35 % of avail (52 GB): 150 - 48 - 52 = 50 < 60
 
 
 if __name__ == "__main__":

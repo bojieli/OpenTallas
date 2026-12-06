@@ -972,7 +972,7 @@ DEFAULTS = dict(THREAD_CAP_FACTOR=1.0, GROWTH_FACTOR=0.5, NEED_FACTOR=0.7, MIN_A
                 OLD_MIN_SPAN_S=200,                                          # v14 OLD SLOW (SCHED-TUNE2 10-22)
                 MEASURED_RESERVE=1.0, RESERVE_K=1.5, RESERVE_HORIZON_S=1800,  # v16 MEASURED RESERVE (coordinator 10-22)
                 GROWTH_CAP_AVAIL_FRAC=0.0, DIE_HEADROOM_GB=64.0,       # OWNER 10-22 20:10: growth reservation 0 %
-                STATIC_JOB_GB=24.0, HARD_INVARIANT=1.0, INV_HEADROOM_GB=64.0, INV_PAST_PEAK_FACTOR=1.0, PEAK_GAP_FACTOR=0.0, PLAN_GAP_FACTOR=1.0, MEASURED_GAP_FACTOR=1.0, MEASURED_GAP_CAP=0.5,
+                GROWTH_CAP_FRAC=0.35, STATIC_JOB_GB=24.0, HARD_INVARIANT=1.0, INV_HEADROOM_GB=64.0, INV_PAST_PEAK_FACTOR=1.0, PEAK_GAP_FACTOR=0.0, PLAN_GAP_FACTOR=1.0, MEASURED_GAP_FACTOR=1.0, MEASURED_GAP_CAP=0.5,
                 PHASE_MARGIN=0.0, SEED_STEM_TOKENS=4.0, PHASE_CAP_AVAIL_FRAC=0.10,
                 SIMPLE_ADMIT=0.0, PLAN_BYPASS=0.0, PLAN_RESERVE=0.0, STAGE_PEAK=0.0, STAGE_LOOKAHEAD=0.0, STAGE_PEAK_FRAC=1.0, PLAN_PRIO=0.0, PLAN_MAX_RUNNING=1.0, PLAN_HOLD_MAX_S=7200.0, PLAN_DRAIN_S=0.0, PLAN_EARLY_S=0.0, SMALL_JOB_GB=0.0, SMALL_JOB_MAX=6.0, SMALL_PROBE_GB=40.0, SMALL_THREADS=4.0, SMALL_PROBE_MAX=8.0,
                 CPU_CHARGE=1.0, CPU_FACTOR=1.0, CPU_FALLBACK_SHARE=0.35, CPU_PCT=0.75, CPU_MIN_N=3.0, CPU_MIN_LOAD=0.6, CPU_LOAD_ADMIT=1.0, DIE_SLICE_GB=0.0, DIE_SLICE_CORES=0.0, SMALL_FLOOR_GB=36.0, SIMPLE_PEAK=0.0, PEAK_FALLBACK_SHARE=1.0, PEAK_GROWTH_FRAC=0.05, PEAK_PCT=0.9, PEAK_MIN_N=3.0, SIMPLE_NEED_FACTOR=1.0, SIMPLE_FRESH_S=0.0, REAL_ADMIT=0.0, REQ_PEAK_MULT=1.1, REQ_PEAK_PAD_GB=2.0, CLASS_LOWER_MIN_N=3.0)   # REALMEM_1110 (KW-FIX-44, OWNER/COORD 11-10)  # OWNER 10-22 20:10: PHASE_MARGIN 0                      # v17.4 (coordinator 10-22)                    # v17 HARD INVARIANT (S81c/TOKc-ADM 10-22)
@@ -1606,6 +1606,13 @@ def small_like(mem, threads=None):
     return (conf("SMALL_JOB_GB") > 0 and mem <= conf("SMALL_JOB_GB")) or probe_like(mem, threads)
 
 
+def growth_cap(avail):
+    """GROWTH_CAP_FRAC (FLEET-UTIL 12-06, COORD: epyc9 avail 175 GB, 38 running builds, stage growth 163 GB charged -> admit 0): the expected growth charged against
+    MemAvailable (the measured stage growth and the measured class gap) never exceeds this fraction of MemAvailable, because the running builds' stages do not
+    peak together; the hard floor (INV_HEADROOM_GB, earlyoom) is unchanged."""
+    return max(0.0, conf("GROWTH_CAP_FRAC")) * avail
+
+
 STATIC_HEAVY_RE = re.compile(r"(?i)(place|route|grt|drt|cts|gpl|detail|floorplan|openroad|orfs|run_kit|kit_run|resume|reroute|row_gate|signoff|chain|bind|\bgate|lec|replay|eco|sta\b|verilator|synth|yosys|docker)")
 
 
@@ -1904,7 +1911,7 @@ def gate_locked(mem, argv):
                 _fs = first_stage_peak(load_stage_table())
                 if _fs > 0:
                     _need = min(_need, math.ceil(_fs))
-            _grow += _sg    # STAGE_PEAK_1114: every running build is charged its measured stage peak (current + next stage), not its RSS now
+            _grow += min(_sg, growth_cap(avail))    # GROWTH_CAP_FRAC 12-06; STAGE_PEAK_1114: every running build is charged its measured stage peak (current + next stage), not its RSS now
             _free = avail - conf("INV_HEADROOM_GB") - _grow - _young - die_slice_gb()   # DIECLASS_1125: a host's die slice is not for type-level jobs
             _ok = _free >= _need
             _cpu_note = ""
@@ -2495,11 +2502,11 @@ def free(path):
         gap += plan_gap
         # STAGE-PRIVATE-1120 (FLEET-WATCH-1015): with STAGE_PEAK on, private / proof kits are charged by the stage peak of their build processes (stage_growth below), the same arithmetic the gate uses,
         # not by the class maximum minus their use (epyc9 11-20: 3 private coll_core GRT proofs held 384 GB of the view while using 48 GB; admit 0 with 23 waiters)
-        mgap = min(measured_gap_gb(skip=private_kit_class if conf("STAGE_PEAK") else None), max(0.0, min(1.0, conf("MEASURED_GAP_CAP"))) * avail) * max(0.0, min(1.0, conf("MEASURED_GAP_FACTOR")))   # GROWTH-AWARE: charged by default, never more than half of MemAvailable (admission cannot fall to 0 from it)
+        mgap = min(measured_gap_gb(skip=private_kit_class if conf("STAGE_PEAK") else None), min(max(0.0, min(1.0, conf("MEASURED_GAP_CAP"))) * avail, growth_cap(avail))) * max(0.0, min(1.0, conf("MEASURED_GAP_FACTOR")))   # GROWTH-AWARE: charged by default, never more than half of MemAvailable (admission cannot fall to 0 from it)
         gap += mgap
         if conf("STAGE_PEAK"):    # STAGE-ADMIT-1119 (COORD: 25 OOM kills on epyc2 at 22:xx): the status/placement view charges the SAME stage-peak growth the gate charges (stage_growth: table peak of each running build's
             _sg, _sn = stage_growth(load_stage_table(), conf("STAGE_LOOKAHEAD"), conf("STAGE_PEAK_FRAC"))     # current + next stage minus its RSS now), so ot-run does not place onto a host the gate will refuse
-            gap = max(gap, _sg)                                                                                 # (max, not sum: the class-level reserve and the stage reserve estimate the same growth)
+            gap = max(gap, min(_sg, growth_cap(avail)))                                                                                 # (max, not sum: the class-level reserve and the stage reserve estimate the same growth)
         can = max(0, math.floor(avail - conf("INV_HEADROOM_GB") - gap))
         try:
             v = os.statvfs(path)

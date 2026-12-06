@@ -86,7 +86,7 @@ class StageAdmit(unittest.TestCase):
     def test_free_charges_stage_growth_when_stage_peak_is_on(self):
         src = open(P).read()
         self.assertIn('if conf("STAGE_PEAK"):    # STAGE-ADMIT-1119', src)
-        self.assertIn("gap = max(gap, _sg)", src)
+        self.assertIn("gap = max(gap, min(_sg, growth_cap(avail)))", src)
 
     def test_stage_growth_counts_peak_minus_rss_per_running_build(self):
         table = {"global_route.tcl": 28.5, "detail_route.tcl": 40.7, "cts.tcl": 9.9}
