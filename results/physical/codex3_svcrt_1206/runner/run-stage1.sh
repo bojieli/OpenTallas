@@ -15,6 +15,11 @@ case "${1:-stock-reset}" in
         ;;
     *) echo "usage: $0 [stock-reset|t2-subtree]" >&2; exit 2 ;;
 esac
+case "${2:-native-clock-policy}" in
+    native-clock-policy) grt_overrides=() ;;
+    single-pass) grt_overrides=(OT_GRT_CLOCK_FIRST=0) ;;
+    *) echo "invalid global routing mode $2" >&2; exit 2 ;;
+esac
 out="$route/synth"
 kit="$out/kit"
 seed="$parent/synth/kit"
@@ -44,7 +49,7 @@ ln "$seed_base/$seed_odb" "$base/4_cts.odb"
 ln "$seed_base/$seed_sdc" "$base/4_cts.sdc"
 printf '%s\n' "$seed_base/$seed_odb" "$seed_base/$seed_sdc" > "$out/provenance/stage1-source"
 printf '%s\n' "${1:-stock-reset}" > "$out/provenance/stage1-seed-kind"
-printf '%s\n' single-pass > "$out/provenance/stage1-routing-mode"
+printf '%s\n' "${2:-native-clock-policy}" > "$out/provenance/stage1-routing-mode"
 cat > "$kit/grt_stage1_pre.tcl" <<'TCL'
 source /work/grt_pre.tcl
 TCL
@@ -71,10 +76,10 @@ set -euo pipefail
 source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1
 m=(make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=16)
 # OpenROAD still uses the native pin access, PG constraints, routing and antenna checks.
-"${m[@]}" do-grt SKIP_INCREMENTAL_REPAIR=1 RECOVER_POWER=0 OT_MAXWIRE_UM= OT_FT_MAXWIRE_UM= OT_GRT_CLOCK_FIRST=0
+"${m[@]}" do-grt SKIP_INCREMENTAL_REPAIR=1 RECOVER_POWER=0 OT_MAXWIRE_UM= OT_FT_MAXWIRE_UM= "$@"
 "${m[@]}" do-5_2_route
 openroad -no_init -exit /work/stage1-export.tcl
-' > "$route/stage1.log" 2>&1
+' stage1 "${grt_overrides[@]}" > "$route/stage1.log" 2>&1
 grep -Fxq SVCRT_STAGE1_EXPORT_COMPLETE "$route/stage1.log"
 for f in route.def route.v route.lef; do test -s "$route/export/$f"; done
 test -s "$logs/5_2_route.json"

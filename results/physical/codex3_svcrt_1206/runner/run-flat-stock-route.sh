@@ -34,4 +34,4 @@ done
 55c35f0dded80382c454ee9f2fdabd9f77438661fd9e8f264275baf38871b7b2  4_cts.sdc
 CHECKPOINTS
 )
-exec bash "$route/run-stage1.sh" stock-reset
+exec bash "$route/run-stage1.sh" stock-reset single-pass
