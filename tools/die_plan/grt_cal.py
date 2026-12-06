@@ -128,12 +128,40 @@ def apply(table, gpath, gate=GATE_PS):
                "below_gate_grt": sum(v < gate for v in GE.values()), "below_gate_cal": sum(v < gate for v in P.values())}
 
 
+TABLE_MAP = (("hgcol_ea", "kv_hgcol_ea.json"), ("hgcol_ec", "kv_hgcol_ec.json"), ("kv3_sys_c", "kv_sysc.json"))
+
+
+def pick_table(design, tdir):
+    """table file for a design name (substring match), or None: no table = the estimate stays uncalibrated"""
+    for key, fn in TABLE_MAP:
+        if key in str(design) and (Path(tdir) / fn).is_file():
+            return Path(tdir) / fn
+    return None
+
+
+def warn_line(design, gpath, tdir, gate=GATE_PS):
+    """ONE advisory line for the post-GRT triage log; never a pass/fail (WARNING-level 'calibrated estimate')"""
+    GE, _ = load(gpath)
+    if not GE:
+        return f"OT_GRT_CAL WARNING no endpoints in {gpath}: nothing calibrated; {TAG_GRT}"
+    tf = pick_table(design, tdir)
+    g_wns, g_n = min(GE.values()), sum(v < gate for v in GE.values())
+    if tf is None:
+        return (f"OT_GRT_CAL WARNING design {design}: no grt_cal table, estimate stays UNCALIBRATED ({TAG_GRT}) wns {g_wns:.1f} below{gate:g} {g_n}; "
+                "measured on long M4/M5 buses the extracted result is worse (KV-EA d10C: GRT 2 endpoints below -42, extracted 890)")
+    tb = json.loads(tf.read_text())
+    _, s = apply(tb, gpath, gate)
+    return (f"OT_GRT_CAL WARNING calibrated estimate (table {tb.get('name')}, advisory, NOT a pass/fail, NOT extracted): {TAG_GRT} wns {g_wns:.1f} below{gate:g} {g_n} "
+            f"-> {TAG_CAL} wns {s['wns_cal']:.1f} below{gate:g} {s['below_gate_cal']}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fit"); f.add_argument("--pair", nargs=2, action="append", required=True); f.add_argument("--out", required=True); f.add_argument("--name", default="")
     a_ = sub.add_parser("apply"); a_.add_argument("--table", required=True); a_.add_argument("--g", required=True); a_.add_argument("--out"); a_.add_argument("--gate", type=float, default=GATE_PS)
     e = sub.add_parser("eval"); e.add_argument("--table", required=True); e.add_argument("--pair", nargs=2, action="append", required=True)
+    w = sub.add_parser("warn"); w.add_argument("--g", required=True); w.add_argument("--design", required=True); w.add_argument("--tables", default=str(Path(__file__).resolve().parent / "grt_cal_tables"))
     t = sub.add_parser("tag"); t.add_argument("--kind", required=True, choices=["grt", "cal", "extracted"]); t.add_argument("--table")
     a = ap.parse_args(argv)
     if a.cmd == "fit":
@@ -146,6 +174,8 @@ def main(argv=None):
         if a.out:
             Path(a.out).write_text("".join(f"{v:.3f}\t{k}\n" for k, v in sorted(P.items(), key=lambda kv: kv[1])))
         print(f"GRT_CAL {s['tag']} wns_grt {s['wns_grt']:.1f} ({TAG_GRT}) wns_cal {s['wns_cal']:.1f} below{a.gate:g}: grt {s['below_gate_grt']} cal {s['below_gate_cal']}")
+    elif a.cmd == "warn":
+        print(warn_line(a.design, a.g, a.tables))
     elif a.cmd == "eval":
         tb = json.loads(Path(a.table).read_text())
         for r in evaluate(tb, a.pair):

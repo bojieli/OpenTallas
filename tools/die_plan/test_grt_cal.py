@@ -39,3 +39,20 @@ def test_cli_apply_line(tmp_path, capsys):
     C.main(["apply", "--table", str(FX / "kv_hgcol_ea.json"), "--g", str(G), "--out", str(tmp_path / "c.tsv")])
     out = capsys.readouterr().out
     assert out.startswith("GRT_CAL ") and "GRT-ESTIMATE (optimistic" in out and (tmp_path / "c.tsv").is_file()
+
+
+def test_warn_line_is_advisory_and_tagged():
+    d = FX
+    ln = C.warn_line("hc_kv3_hgcol_ea__319_68x1520_64", G, d)
+    assert ln.startswith("OT_GRT_CAL WARNING calibrated estimate") and "NOT a pass/fail" in ln and "NOT extracted" in ln and "FAIL" not in ln
+    un = C.warn_line("dp_something_else", G, d)
+    assert "UNCALIBRATED" in un and "GRT-ESTIMATE" in un
+    assert C.pick_table("dp_kv3_sys_c", d).name == "kv_sysc.json"
+
+
+def test_gen_phys_runs_warn_after_the_grt_path_dump_never_failing_the_kit():
+    src = (HERE / "gen_phys.py").read_text()
+    i = src.index("grt_cal.py warn --g /work/postcts_paths_TT.tsv")
+    seg = src[i:i + 400]
+    assert "|| true" in seg and "grt_cal_tables" in seg
+    assert 'shutil.copyfile(Path(__file__).with_name(_f), kd / _f)' in src[src.index('("grt_cal.py",)'):src.index('("grt_cal.py",)') + 200]
