@@ -2,3 +2,4 @@
 - 2026-12-06 02:43 PST DONE [DSDV-PG] ot-push-main otpush-tolerant-swine-2501236 on tolerant-swine: rc=0 after 0 s, ended 02:43:28, log none, cmd: ot-push-main --help
 - 2026-12-06 02:44 PST DONE [DSDV-PG] ot-push-main otpush-tolerant-swine-2505636 on tolerant-swine: rc=0 after 25 s, ended 02:44:06, log /srv/opentallas-scratch2/claude/DSDV-PG/push1.out, cmd: ot-push-main 
 - 2026-12-06 02:58 PST DONE [DSDV-PG] ot-push-main otpush-tolerant-swine-2790584 on tolerant-swine: rc=0 after 34 s, ended 02:58:06, log /srv/opentallas-scratch2/claude/DSDV-PG/push2.out, cmd: ot-push-main 
+- 2026-12-06 03:04 PST DONE [DSDV-PG] ot-run oth-ubuntu-3425751-1796553095 on outgoing-giraffe: rc=0 after 1950 s, ended 11:03:59, log /srv/opentallas-scratch2/claude/DSDV-PG/jogmx/otrun.log, cmd: --hosts localhost --dir /srv/opentallas-scratch2/claude/DSDV-PG/jogmx --mem 40 --threads 8 -- bash /srv/opentallas-scratch2/claude/DSDV-PG/j
