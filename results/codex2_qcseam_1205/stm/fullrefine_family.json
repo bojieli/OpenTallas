@@ -1,0 +1,173 @@
+{
+ "period_ps": 833,
+ "setup_uncertainty_ps": 0,
+ "hold_uncertainty_ps": 25,
+ "host": "epyc13",
+ "model": "physical two-instance cuts, routed partition ILM, built fullrefine loaded clock cones, alias-corrected parasitics, rising write-side data rings",
+ "clock_files": [
+  "11668344bd91cd0a567fe1286c346b0d2f80bb857a11a3e98fbe1ce07f98d73a  ctree.v",
+  "23628e473a677ec8d8a07fcd3e34c7ca8c312b0b9faf3ef71938918b9d9f9658  ctree.spef"
+ ],
+ "sites": {
+  "sl_E1_sc": {
+   "dir": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/stm/fullrefine/sl_E1_sc",
+   "receipt_sha256": "f2718368fbe9b25fe34b36fc2814484158a542ec929af76aea38903c0ce5f215",
+   "top_sha256": "3d4f50d2d10624c9d1f480b48278713453cdf80c410cdab31821436aafb722af",
+   "clock_v_sha256": "b7d3168f4db5be57a4200e055d71a0542a533736387a446974a85e46f09823a0",
+   "clock_spef_sha256": "df9fef59163b430e21072338d44a781714ebfa0565adea779eadcc990a2c0aaa",
+   "TT_endpoint_dump_sha256": "787d7f769b9c879d705878bcdb675df65ff6e3d0e9f0e0e276c49080cfe76859",
+   "TT_reported_errors_or_warnings": 0,
+   "FF_endpoint_dump_sha256": "5ef2f5bf562149e5912e0c06d580154a20aa835206751687c8190bb3cb24edc0",
+   "FF_reported_errors_or_warnings": 0
+  },
+  "sl_E2_sc": {
+   "dir": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/stm/fullrefine/sl_E2_sc",
+   "receipt_sha256": "b8f20558866ec40b2fb031b18c300fa5019810490807f80d510bc381f5476d32",
+   "top_sha256": "5514c741d7d7f093dda46a5ec830cf5e2d77b9dab2ca1b7c7048fcdc58216b51",
+   "clock_v_sha256": "d0b61dc0e9c3ad69d190b888224c0a25fe0ba9555cf422e66769832cce24a44e",
+   "clock_spef_sha256": "38566e94ebdae599b9cf2f743017b60f26b26587d580c21e03804753016ccd8f",
+   "TT_endpoint_dump_sha256": "2c1668da1940a0e287970e8a0b91c4830a97a3a6e584e71dda8f37c986e7f64c",
+   "TT_reported_errors_or_warnings": 0,
+   "FF_endpoint_dump_sha256": "ca259fb0d556499df20c1e342687e90e196f13017ac8e83f201013cd7ef7a9ca",
+   "FF_reported_errors_or_warnings": 0
+  },
+  "sl_E5_sc": {
+   "dir": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/stm/fullrefine/sl_E5_sc",
+   "receipt_sha256": "899929aad64a9b5d192d43ad00ab236672d8c62df30ddc8aa8118e0f395cb255",
+   "top_sha256": "9478ce6edd0534831dfb06247a63f50537c2026deb9d11cdddefea9bfeb4ffde",
+   "clock_v_sha256": "5bd84e8a29e1bed33e74073de64a6c556965bab3cab8da7b70f2e729bdf4246b",
+   "clock_spef_sha256": "02b1ee7827f54e42cd2c2d4f74b7bceb4da8cecbba2292cbdde28e523c819cca",
+   "TT_endpoint_dump_sha256": "86d6a039060499d2efd909a613ce2f0f4bd6c26953728577fb09edb9fd25d6ab",
+   "TT_reported_errors_or_warnings": 0,
+   "FF_endpoint_dump_sha256": "86f9c343868fcaeff85c7ce2baaaa827f563a0ea4ceec0893cdc48c9da5ff46e",
+   "FF_reported_errors_or_warnings": 0
+  },
+  "sl_W0_sc": {
+   "dir": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/stm/refine_west/sl_W0_sc",
+   "receipt_sha256": "e18acf89be2f9aaded151b1550ab55461e9dc1e6e3a1640b5ebb27cded329274",
+   "top_sha256": "4f20e6fcab8bce950afde637182a0532d704b40716fb4a159dda26fcfed6ada5",
+   "clock_v_sha256": "48113e7274a3823b6d0b1ef42a5bc2edf5c87b4a5719d874c6006cde6a5e0b61",
+   "clock_spef_sha256": "26fec61a18fd231b27bd0356e6aabfd68101441fd4b8c31ae78e572507a00a81",
+   "TT_endpoint_dump_sha256": "46006334828e57a51e6d02cd2b1a5b1cc72fdc9c2c8af93cb74ee341c3d9888e",
+   "TT_reported_errors_or_warnings": 0,
+   "FF_endpoint_dump_sha256": "c41c5fa640e86a7d24d0249c79feec4af2249ffca27b6618472f452836b702e4",
+   "FF_reported_errors_or_warnings": 0
+  },
+  "sl_W1_sc": {
+   "dir": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/stm/refine_west/sl_W1_sc",
+   "receipt_sha256": "7e520930b9e45451c75ddabbc30242e09ab131a068c458bc09ebf1b814e2d4a6",
+   "top_sha256": "eff9c5733f11a1d7d682fc63fce875cc8a2aa7834e77434eaf786fe0850f39ad",
+   "clock_v_sha256": "c76ee037c8e7c5486767341b81b9ef3e5b264f868bf495a2d5f6b6e3a366f923",
+   "clock_spef_sha256": "1bf320b9b523347679e88f304b3d2af1dd85b2fea528f13988bccb64b18399cb",
+   "TT_endpoint_dump_sha256": "6adb78cc4c8a2179dc34604b6a7b3ed396bf79bba5afe0b25445757aad1db267",
+   "TT_reported_errors_or_warnings": 0,
+   "FF_endpoint_dump_sha256": "b5f7d5a93c9857d2674e8ccc4471e4f1a3dc09c6c74cffb1a22bcbe39e232fc7",
+   "FF_reported_errors_or_warnings": 0
+  },
+  "sl_W2_sc": {
+   "dir": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/stm/refine_west/sl_W2_sc",
+   "receipt_sha256": "8351bb87c3af4338e57adff29c8263ea273ced279523201ca84f049d1e6f0345",
+   "top_sha256": "710f5406725e11406852a40185c5170ccb5e0ebc72f0a93f4290553e2d44fad5",
+   "clock_v_sha256": "7dca9b996b4fad224a22ce980f976969d6dea40b0a88be73bc048fbfd38bafb1",
+   "clock_spef_sha256": "af883922d5e5b3500596a855623ff0c0287369060465e2a204fc0a1862740aa0",
+   "TT_endpoint_dump_sha256": "51266744666fef86a040569ddbe8222ed168a3fd9823ed308c49c9a684969fec",
+   "TT_reported_errors_or_warnings": 0,
+   "FF_endpoint_dump_sha256": "5cbecaf406a017dfe63fc81f73fafaa6f657d39c67a8d00a828024a3e08e5b49",
+   "FF_reported_errors_or_warnings": 0
+  },
+  "sl_W3_sc": {
+   "dir": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/stm/refine_west/sl_W3_sc",
+   "receipt_sha256": "24e17a90cd32052692c7303aeb495ba547d6c2c4ce874216ffd3d8808f9f2829",
+   "top_sha256": "b738df46fb6fccabefbbb21357be8d4e3364116cfdaacdd1d0f0701e13c23aa9",
+   "clock_v_sha256": "c51a5d3d23b523767c62f2d122f4479d107afbbd751c0521af775fc622a38284",
+   "clock_spef_sha256": "379ed0883d68565a9e6f2caa3b02321aa51b4cc20caa0db2f17c867c20e5a7e8",
+   "TT_endpoint_dump_sha256": "d238b910ffb483f4251951113192d232805a181b3700d68e19c3214f0254e9a7",
+   "TT_reported_errors_or_warnings": 0,
+   "FF_endpoint_dump_sha256": "12d792f3b3b3227a4af4dbc37665a29409d6737fddb5557a55531a23e03f0c86",
+   "FF_reported_errors_or_warnings": 0
+  },
+  "sl_W4_sc": {
+   "dir": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/stm/refine_west/sl_W4_sc",
+   "receipt_sha256": "f49f70a3ad475bd6ed41c96e566c4e22481fdb8ccf3282b13ffbc80b213441d1",
+   "top_sha256": "00e3972c2f3e5f3d9c0b04816cd8293b9758c152906c547438586c281fc69b3e",
+   "clock_v_sha256": "b2d791a2950fe965d0d27fff8c9060c4fd99d5dfeebcd4e50631d8236696ebcc",
+   "clock_spef_sha256": "77bf0dec14c75bdb75fc0fadbd28f9c81bd7fa3cd5f1eb3eb1602bf1e8db19ba",
+   "TT_endpoint_dump_sha256": "8d80f180a63826ebe73da7339d155250d6091cfda5357e47dd5cba41fb0b8430",
+   "TT_reported_errors_or_warnings": 0,
+   "FF_endpoint_dump_sha256": "7058495479192f95bc1a7d42cb19932afcde2d2ab67e8b36d757d4b93018b79f",
+   "FF_reported_errors_or_warnings": 0
+  }
+ },
+ "groups": {
+  "sl_E1_sc->sl_E1_stm/x_fe_i": {
+   "TT": 377.482941,
+   "FF": 114.980911,
+   "bits": 545,
+   "passes": true
+  },
+  "sl_E2_sc->sl_E2_stm/x_fe_i": {
+   "TT": 193.720596,
+   "FF": 240.244263,
+   "bits": 545,
+   "passes": true
+  },
+  "sl_E2_sc->sl_E2_stm/x_fe_p1_i": {
+   "TT": 210.447662,
+   "FF": 167.353241,
+   "bits": 545,
+   "passes": true
+  },
+  "sl_E5_sc->sl_E5_stm/l9_eo_l9_wi_i": {
+   "TT": 313.545624,
+   "FF": 156.924255,
+   "bits": 515,
+   "passes": true
+  },
+  "sl_W0_sc->sl_W0_stm/x_fe_p1_i": {
+   "TT": 316.114258,
+   "FF": 122.497566,
+   "bits": 545,
+   "passes": true
+  },
+  "sl_W1_sc->sl_W1_stm/x_fe_p1_i": {
+   "TT": 352.061493,
+   "FF": 88.491882,
+   "bits": 545,
+   "passes": true
+  },
+  "sl_W2_sc->sl_W2_stm/x_fe_fw_p1_i": {
+   "TT": 219.565704,
+   "FF": 243.296936,
+   "bits": 553,
+   "passes": true
+  },
+  "sl_W2_sc->sl_W2_stm/x_fe_p1_i": {
+   "TT": 331.942474,
+   "FF": 134.106949,
+   "bits": 545,
+   "passes": true
+  },
+  "sl_W3_sc->sl_W3_stm/x_fe_p1_i": {
+   "TT": 364.717133,
+   "FF": 89.463547,
+   "bits": 545,
+   "passes": true
+  },
+  "sl_W4_sc->sl_W4_stm/x_fe_p1_i": {
+   "TT": 332.527771,
+   "FF": 94.390274,
+   "bits": 545,
+   "passes": true
+  }
+ },
+ "summary": {
+  "measured_groups": 10,
+  "expected_groups": 10,
+  "timed_bits": 5428,
+  "expected_bits": 5428,
+  "passing_groups": 10,
+  "worst_TT": 193.720596,
+  "worst_FF": 88.491882
+ },
+ "all_target_groups_pass": true
+}
