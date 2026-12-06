@@ -57,3 +57,18 @@ def test_shipped_table_libs_match():
         if r["new"] != "-":
             data = gzip.decompress((F.HERE / (r["new"][:12] + ".lib.gz")).read_bytes())
             assert S(data) == r["new"], r["module"]
+
+
+def test_lib_integ_1205_rows_are_exact_corner_libs():
+    """LIB-INTEG 12-05: the rows added for the 25 C / 0.70 V (or non-FF-data) libs name regens at 0 C / 0.77 V from the signed ODB + SPEF"""
+    import re
+    added = {"ot_v41_rom_elem_q_qxpq_w10_gb_hw", "dsdv_bksel_q", "qfd_dv_s8_station_tail1_h15_n9_s10", "qfd_dv_s8_station_tail1_h16_n9_s10",
+             "s81p_slice_station__t51_ot_s81_station_t51_native_e", "sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9",
+             "sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b"}
+    seen = set()
+    for r in F.load_table():
+        if r["module"] in added and r["new"] != "-":
+            text = gzip.decompress((F.HERE / (r["new"][:12] + ".lib.gz")).read_bytes()).decode()
+            assert re.search(r"nom_voltage\s*:\s*0\.77\s*;", text) and re.search(r"nom_temperature\s*:\s*0\.0\s*;", text), r["module"]
+            seen.add(r["module"])
+    assert seen == added
