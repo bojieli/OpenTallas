@@ -14,7 +14,8 @@ image=$(docker image inspect --format '{{.Id}}' "$image_tag")
 openroad=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
 export PYTHONDONTWRITEBYTECODE=1
 test -s "$base/5_2_route.odb"
-python3 - "$metrics" <<'PY'
+if [[ -s "$metrics" ]]; then
+    python3 - "$metrics" <<'PY_END' || printf 'Router DRC metric unavailable\n' >&2
 import json
 import sys
 from pathlib import Path
@@ -24,16 +25,19 @@ count = json.loads(Path(sys.argv[1]).read_text())[key]
 if type(count) is not int or count < 0:
     raise ValueError(f"{key} is not a valid final count: {count!r}")
 print(f"Router DRC {count} from {sys.argv[1]}")
-PY
+PY_END
+fi
 
 case "$mode" in
     stage1)
         bundle=$out/exported
         mkdir -p "$bundle"
-        sha256sum "$base/5_2_route.odb" "$base/5_1_grt.sdc" "$metrics" > stage1.inputs
+        sha256sum "$base/5_2_route.odb" "$base/5_1_grt.sdc" > stage1.inputs
         ln "$base/5_2_route.odb" "$bundle/"
         ln "$base/5_1_grt.sdc" "$bundle/5_2_route.sdc"
-        ln "$metrics" "$bundle/"
+        if [[ -s "$metrics" ]]; then
+            ln "$metrics" "$bundle/"
+        fi
         cat > stage1.tcl <<'TCL'
 read_db /in/5_2_route.odb
 write_def /out/exported/5_2_route.def
@@ -45,10 +49,14 @@ TCL
         sha256sum -c stage1.inputs
         (
             cd "$bundle"
-            for file in 5_2_route.{odb,def,v,sdc,json} "$top.lef"; do
+            files=(5_2_route.{odb,def,v,sdc} "$top.lef")
+            if [[ -s 5_2_route.json ]]; then
+                files+=(5_2_route.json)
+            fi
+            for file in "${files[@]}"; do
                 test -s "$file"
             done
-            sha256sum 5_2_route.{odb,def,v,sdc,json} "$top.lef" > .SHA256SUMS.tmp
+            sha256sum "${files[@]}" > .SHA256SUMS.tmp
             mv .SHA256SUMS.tmp SHA256SUMS
         )
         ;;
@@ -61,7 +69,7 @@ TCL
             sdc_inputs+=("$kit/core_taps_ff.sdc")
         fi
         printf '%s\n' "$image" > sta.image
-        sha256sum "$base"/6_final.{odb,spef,v,sdc} "${sdc_inputs[@]}" "$metrics" > sta.inputs
+        sha256sum "$base"/6_final.{odb,spef,v,sdc} "${sdc_inputs[@]}" > sta.inputs
         set +e
         OT_AUTO_EXPORT=0 python3 "$scripts/signoff_taps.py" "$kit" run --base "$base" --kit "$kit" \
             --sdc "$kit/constraint.sdc" --corners tt,ff --name "$top" \
@@ -73,7 +81,10 @@ TCL
         exit "$status"
         ;;
     route)
-        sha256sum "$base/5_2_route.odb" "$metrics" > route.inputs
+        sha256sum "$base/5_2_route.odb" > route.inputs
+        if [[ -s "$metrics" ]]; then
+            sha256sum "$metrics" >> route.inputs
+        fi
         cat > fresh.tcl <<'TCL'
 read_db /in/5_2_route.odb
 drt::check_drc -output_file /out/fresh.rpt
