@@ -74020,3 +74020,4 @@ CODEX2-SERDES epyc7 oth-ubuntu-4141350-1796529292 tiny AP fixture on explicit AS
 - epyc8 oth-ubuntu-4048607-1796529362 reproduces net158294 V4/M6 native failures, oth-ubuntu-4106244-1796529416 scores 120 three-layer legal-track alternative accesses.
 2026-12-05T19:58:18-08:00
 Detour ECO epyc7 oth-ubuntu-3003311-1796528223 independently reloaded TT -41.711135 ps / FF +5.650994 ps on 657 physically removed redundant buffers; inherited attachment caveat. Seven-attachment retry oth-ubuntu-3936820-1796529105 routed 14 data nets/561 um, same 4148-clock guide SHA f042eb73, first independent TT estimator emitted zero EST-0026. Composing both measured changes from the detour DB on epyc7 oth-ubuntu-121890-1796529487 at v2-detour-attach. No full signal pass yet.
+- epyc8 oth-ubuntu-4156885-1796529464 calibrates the compact native 143-net EOL/corner fixture for add/trim alternatives.
