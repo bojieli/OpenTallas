@@ -1,0 +1,8 @@
+--- a/config.mk
++++ b/config.mk
+@@ -174,3 +174,5 @@
+ # QC-RESIDUE 12-05 A/B: GRT-capacity + DRT-0255 workaround on the viewed v4 placement/CTS DB
+ export OT_GRT_LAYER_ADJ = 0
+ export OT_DRT_TOP_WRONGWAY = 1
++export OT_GRT_LAYER_ADJ = M2 0.25 M3 0.25 M4 0.05 M5 0.05 M6 0.05 M7 0.05 M8 0.05
++export GLOBAL_ROUTE_ARGS = -congestion_report_iter_step 5 -verbose -allow_congestion -congestion_iterations 50

@@ -1,0 +1,28 @@
+--- a/hold_insert.tcl
++++ b/hold_insert_odb.tcl
+@@ -190,14 +190,17 @@
+       set name hold_int_${safe}_$k
+       if {[$blk findInst $name] ne "NULL"} { error "OT_HEI existing name $name" }
+       set x [expr {double($px) / $dbu}]; set y [expr {double($ry) / $dbu}]
+-      insert_buffer -buffer_cell HB4xp67_ASAP7_75t_R -load_pins [list $p] -location [list $x $y] -buffer_name $name -net_name ${name}_n
+-      # the new cell drives the capture pin's net (the name asked for is a hint, as in the QC coll_n pilot)
+-      set drivers {}
+-      foreach pt [[$it getNet] getITerms] { if {[[$pt getMTerm] getIoType] eq "OUTPUT"} { lappend drivers [$pt getInst] } }
+-      if {[llength $drivers] != 1} { error "OT_HEI insert_buffer did not leave one driver on $capture" }
+-      set ni [lindex $drivers 0]
+-      if {[[$ni getMaster] getName] ne "HB4xp67_ASAP7_75t_R"} { error "OT_HEI inserted master identity $capture" }
+-      set name [$ni getName]
++      set upstream [$it getNet]
++      set childnet [odb::dbNet_create $blk ${name}_n]
++      if {$childnet eq "NULL"} {error "cannot create ${name}_n"}
++      $childnet setSigType SIGNAL
++      set ni [odb::dbInst_create $blk $master $name]
++      if {$ni eq "NULL"} {error "cannot instantiate $name"}
++      [$ni findITerm A] connect $upstream
++      [$ni findITerm Y] connect $childnet
++      $it disconnect
++      $it connect $childnet
++      if {[$it getNet] ne $childnet || [[$ni findITerm A] getNet] ne $upstream || [[$ni findITerm Y] getNet] ne $childnet} {error "incomplete branch $name"}
+       $ni setOrient $ror; $ni setLocation $px $ry; $ni setPlacementStatus PLACED
+       foreach mt [[$ni getMaster] getMTerms] {
+         if {[$mt getSigType] ni {POWER GROUND}} continue
