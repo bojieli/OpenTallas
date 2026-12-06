@@ -564,10 +564,24 @@ elif mode == "scan":
         if not so or TESTY.search(rel): continue
         try:
             with open(so, "rb") as f: head = f.read()
-            if b'"minimal"' not in head: continue
+            if b'"minimal"' not in head and b'"stage1"' not in head: continue      # STAGE1-PROFILE: stage-1 records (profile stage1, tier ROUTED) are export candidates too
         except OSError: continue
         u = unit(so)
         if "err" not in u: print(json.dumps(u), flush=True)
+elif mode == "stage1":
+    # STAGE1-PROFILE 12-06 (COORD: a ROUTED kit must always become an exported record without any lane action): for each ROUTED kit path of the
+    # wave, the newest stage-1 record as a unit; a routed database with no stage-1 record (the sealed runner could not write / spool it) is
+    # reported so the hub launches the record tool (stage1_backfill.py) on this host
+    import glob as _g
+    for K in arg["paths"]:
+        recs = [q for pat in ("stage1*/signoff.json", "*/stage1*/signoff.json", "gen/*/stage1*/signoff.json") for q in _g.glob(os.path.join(_g.escape(K), pat))]
+        if recs:
+            u = unit(max(recs, key=os.path.getmtime)); u["kit"] = K
+            print(json.dumps(u), flush=True)
+            continue
+        dbs = [q for pat in ("run/results/*/*/base/6_final.odb", "*/run/results/*/*/base/6_final.odb", "gen/*/run/results/*/*/base/6_final.odb") for q in _g.glob(os.path.join(_g.escape(K), pat))]
+        if len(dbs) == 1:
+            print(json.dumps(dict(kit=dbs[0].split("/run/results/")[0], needs_stage1=True, odb_gb=round(os.path.getsize(dbs[0]) / 2.0 ** 30, 3))), flush=True)
 elif mode == "hash":
     try: cache = json.load(open(CACHE))
     except Exception: cache = {}
@@ -1049,6 +1063,71 @@ def counted_refs(path=None):
                     m = COUNTED_REF.match(ref)
                     if m and (m[1], m[2]) not in got and not NOT_RECORD.search(m[2]):
                         got.append((m[1], m[2]))
+    return out
+
+
+AP_STATE = os.environ.get('OT_AP_STATE', os.path.join(HOME, 'coord/autopilot/state.json'))
+STAGE1_RETRY_S = 6 * 3600
+
+
+def routed_refs(path=None):
+    """-> [(host, kit path)] of the autopilot jobs whose status is ROUTED (stage 1 done: exported detailed routing).  Unreadable state -> []."""
+    try:
+        with open(path or AP_STATE) as fh:
+            jobs = json.load(fh).get('jobs') or {}
+    except (OSError, ValueError, AttributeError):
+        return []
+    out = []
+    for j in jobs.values() if isinstance(jobs, dict) else ():
+        if not isinstance(j, dict) or j.get('status') != 'ROUTED':
+            continue
+        h, sep, k = str(j.get('kit') or '').partition(':')
+        if not sep:
+            h, k = '', str(j.get('kit') or '')
+        h = j.get('probe') or h or j.get('host')
+        if h and k.startswith('/') and (h, k) not in out:
+            out.append((h, k))
+    return out
+
+
+def launch_stage1_backfill(host, kit, odb_gb):
+    """the record tool on the kit host through ot-run (short scan + PG connectivity + stage-1 record + spool), detached; memory 10 x the database"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    cmd = ['python3', '-I', os.path.join(here, '..', 'fleet', 'ot-run'), '--mem', str(max(8, int(10 * float(odb_gb or 0) + 0.999))), '--threads', '4',
+           '--hosts', host, '--dir', kit, '--', 'env', 'SIGNOFF_DOCKER=docker', 'python3', '-I',
+           '/srv/opentallas-scratch2/claude/rt/current/tools/autopilot/stage1_backfill.py', 'run', kit, '--local']
+    return _detach_popen(cmd)
+
+
+def collect_routed(L, hosts, refs=None, probe_fn=None, launch=None):
+    """STAGE1-PROFILE 12-06: one candidate unit per ROUTED wave kit, with no lane action and whether or not the runner could spool it (the
+    sealed runner has a read-only HOME).  A ROUTED kit with a routed database and no stage-1 record gets the record tool launched on its host,
+    once per STAGE1_RETRY_S; the unit appears on a later tick."""
+    refs = routed_refs() if refs is None else refs
+    probe_fn = probe_fn or probe
+    by, out = {}, []
+    for h, k in refs:
+        if h in hosts:
+            by.setdefault(h, []).append(k)
+    tried = L.setdefault('stage1_backfill', {})
+    for h, kits in by.items():
+        try:
+            res = list(probe_fn(h, 'stage1', dict(paths=kits)))
+        except Exception as e:      # noqa: BLE001 - one host never stops the others
+            say('host %s stage1: %s' % (h, e))
+            continue
+        for u in res:
+            if u.get('needs_stage1'):
+                key = '%s:%s' % (h, u.get('kit'))
+                if time.time() - tried.get(key, 0) > STAGE1_RETRY_S:
+                    tried[key] = time.time()
+                    try:
+                        (launch or launch_stage1_backfill)(h, u['kit'], u.get('odb_gb') or 0)
+                        say('ROUTED kit %s has a routed database and no stage-1 record: record tool launched (stage1_backfill.py)' % key)
+                    except Exception as e:      # noqa: BLE001
+                        say('ROUTED kit %s: record tool not launched: %r' % (key, e))
+                continue
+            out.append(dict(u, host=h, via='stage1'))
     return out
 
 
@@ -1879,6 +1958,7 @@ def drain(a):
         save_ledger(L)
     process(collect(hosts, False), 'spool')
     process(collect_counted(L, hosts), 'counted')   # OWNER 11-29: every counted name is exported, whatever its verdict string
+    process(collect_routed(L, hosts), 'stage1 routed')   # STAGE1-PROFILE 12-06: every ROUTED wave kit becomes an exported record without a lane action
     if scan:
         while not stop[0] and not scan_done.wait(SPOOL_POLL_S):
             last_poll[0] = 0
