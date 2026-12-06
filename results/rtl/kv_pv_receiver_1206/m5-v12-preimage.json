@@ -1,0 +1,19 @@
+{
+  "inputs": [
+    {
+      "plan": "5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971",
+      "bind_sinks_sha256": "62e0e4b32d2a4a6aa52d28bae8efdf6366ca909ae3bc4f688b9476e5393e933c"
+    },
+    {
+      "plan": "a0111775870611807bd488931e3d224550c2d423d1d322f06101e1f68fa388ee",
+      "bind_sinks_sha256": "e88b3f669acad8445d5c98fc56f2eeefd4f4858d3c32a51c2a3c4a2111cbfed9"
+    }
+  ],
+  "v12_join_trunk_pins": 260,
+  "mismatches": [],
+  "scope": "kv3_pv_v12",
+  "m5_bus_groups_sha256": "82f7b2e6edb8963b7402d1604646abcd859d8aa5b921dd9000559cbd95addad0",
+  "shared_v_paths_identical": 1024,
+  "shared_v_members_identical": 880,
+  "status": "Archived PREIMAGE endpoint comparison and relay schema only; fresh gate pending"
+}

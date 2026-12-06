@@ -20,6 +20,7 @@ from r8_regen_pvc import KIND
 EVIDENCE = Path(__file__).resolve().parents[2] / "results/rtl/kv_pv_receiver_1206"
 BASE = "5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971"
 ASBUILT_NETLIST = "die_bound_native_mission_lc_kst2.v"
+M5_PILOT = "a0111775870611807bd488931e3d224550c2d423d1d322f06101e1f68fa388ee"
 BASE_NETLIST_SHA256 = "f1b720f2e07ea71c8dd9291dad1e7b167deec38384c3204d7396f50ea17852b2"
 
 
@@ -112,9 +113,14 @@ def main():
     args = parser.parse_args()
 
     plan_bytes = args.plan_in.read_bytes()
-    if hashlib.sha256(plan_bytes).hexdigest() != BASE:
+    preimage = hashlib.sha256(plan_bytes).hexdigest()
+    if preimage not in (BASE, M5_PILOT):
         parser.error("The PV receiver age contract needs a fresh derivation for this base plan")
     plan = json.loads(plan_bytes)
+    pattern = re.compile(args.types)
+    types = {name for name in plan["partition_types"] if pattern.fullmatch(name)}
+    if preimage == M5_PILOT and types != {"kv3_pv_v12"}:
+        parser.error("The m5 compatibility receipt covers only kv3_pv_v12 join and trunk timing")
     asbuilt_path = gate_asbuilt(args.asbuilt)
     asbuilt = json.loads(asbuilt_path.read_bytes())
     ledger = read_compressed(args.evidence / "base-join-trunk-rows.json.gz")
@@ -126,8 +132,6 @@ def main():
                           (args.evidence / "base-v-controller-inputs.sha256").read_text().splitlines()))
     if netlist_digest(Path.cwd(), asbuilt) != BASE_NETLIST_SHA256:
         raise ValueError("The as-built netlist changed; retrace the PV receiver ages")
-    pattern = re.compile(args.types)
-    types = {name for name in plan["partition_types"] if pattern.fullmatch(name)}
     parts = {part["name"] for part in plan["partitions"] if part["type"] in types}
     report = relay_rows(plan, ledger, types)
     with gzip.open(args.evidence / "base-v-paths.json.gz", "rb") as stream:
@@ -145,7 +149,8 @@ def main():
     write_json(asbuilt_path, asbuilt)
     write_json(args.plan_out, plan)
     write_json(args.report, dict(
-        base_plan_sha256=BASE, types=sorted(types), relay=report, v_table=str(relative),
+        base_plan_sha256=preimage, measured_ledger_base_sha256=BASE,
+        types=sorted(types), relay=report, v_table=str(relative),
         v_crossing_ranges=len(recipe["receiver_targets"]), v_inner_ranges=len(recipe["inner_targets"]),
     ))
 
