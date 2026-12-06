@@ -209,3 +209,4 @@ REDESIGN-COL	stood-down	XTAP2	2026-12-05	16:50 PST | alert repoint by S81-QUEUE 
 S81-CRS4	stood-down	XTAP2	2026-12-05	16:50 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
 S81-COL-R2	stood-down	XTAP2	2026-12-05	16:51 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
 REDESIGN-SERDES	stood-down	COORD	2026-12-05	16:51 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
+S81-SERDES	stood-down	COORD	2026-12-05	16:51 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
