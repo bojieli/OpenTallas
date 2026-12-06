@@ -155,3 +155,19 @@ def test_cluster_keeps_its_spacing_and_is_pushed_from_the_rest():
     assert x[0] - c[2] >= 50.0 - 1e-6                # cluster | other core: the gap
     assert rep["clusters"]["n"] == 1 and rep["clusters"]["x"]["cluster_pairs"] == 1
     assert all(one(g) for g in geoms(new).values())
+
+
+def test_free_core_between_cluster_members_joins_the_body_and_other_rows_still_step():
+    raw = plan()
+    t = raw["partition_types"]["col_a"]
+    # k sits between the two members and faces the second from the low side: stepping it alone would push it into u_c1_0
+    t["hard_cores"] = [core("u_s1", 0, 0, 50.0), core("k", 60, 0, 50.0), core("u_c1_0", 120, 0, 50.0), core("d", 300, 200)]
+    # col_c (the row above col_a) has two cores inside the x span of that cluster: they must still get their gap
+    raw["partition_types"]["col_c"]["hard_cores"] = [core("p", 10, 10, 40.0), core("q", 60, 10, 40.0)]
+    new, rep = D.apply(raw, "^col_", gap=50.0, grid=10.0, cluster_re=r"^u_[sc](\d+)(?:_\d+)?$")
+    s, k, c = (D.CS.box(x) for x in new["partition_types"]["col_a"]["hard_cores"][:3])
+    assert k[0] - s[2] == 10.0 and c[0] - k[2] == 10.0
+    assert rep["clusters"]["x"]["absorbed_cores"] == 1
+    p, q = (D.CS.box(x) for x in new["partition_types"]["col_c"]["hard_cores"])
+    assert q[0] - p[2] >= 50.0 - 1e-6
+    assert all(one(g) for g in geoms(new).values())

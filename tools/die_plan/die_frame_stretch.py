@@ -118,45 +118,89 @@ def die_cores(part, types):
     return out
 
 
-def merge_intervals(iv):
-    out = []
-    for lo, hi in sorted(iv):
-        if out and lo <= out[-1][1] + EPS:
-            out[-1][1] = max(out[-1][1], hi)
-        else:
-            out.append([lo, hi])
-    return out
+def rigid_sets(lst, keys, ax):
+    """lst: [(die box, inst)] of one partition, keys: cluster key per core (None = free).  -> (anchor low edge per core, set id per
+    core, n absorbed).  The members of a cluster move as ONE body, by the step count at the lowest member low edge (the anchor).
+    A free core that sits inside the cluster's span on this axis and faces a member from the low side would be pushed into that
+    member (it would move more than the body), so it joins the body; bodies that interleave that way merge."""
+    o = 1 - ax
+    n = len(lst)
+    sid = list(range(n))
+
+    def find(i):
+        while sid[i] != i:
+            sid[i] = sid[sid[i]]
+            i = sid[i]
+        return i
+    first = {}
+    for i, k in enumerate(keys):
+        if k is not None:
+            if k in first:
+                sid[find(i)] = find(first[k])
+            else:
+                first[k] = i
+    absorbed = 0
+    changed = True
+    while changed:
+        changed = False
+        members = defaultdict(list)
+        for i in range(n):
+            members[find(i)].append(i)
+        for r, mem in members.items():
+            if len(mem) < 2:
+                continue
+            lo = min(lst[i][0][ax] for i in mem)
+            for k in range(n):
+                if find(k) == r:
+                    continue
+                bk = lst[k][0]
+                if bk[ax] < lo - EPS:
+                    continue
+                for m in mem:
+                    bm = lst[m][0]
+                    if bk[ax + 2] <= bm[ax] + EPS and min(bk[o + 2], bm[o + 2]) - max(bk[o], bm[o]) > EPS:
+                        sid[find(k)] = find(r)
+                        absorbed += 1
+                        changed = True
+                        break
+            if changed:
+                break
+    members = defaultdict(list)
+    for i in range(n):
+        members[find(i)].append(i)
+    anchor = [0.0] * n
+    out_id = [None] * n
+    for r, mem in members.items():
+        lo = min(lst[i][0][ax] for i in mem)
+        for i in mem:
+            anchor[i] = lo
+            out_id[i] = r if len(mem) > 1 else None
+    return anchor, out_id, absorbed
 
 
-def solve_axis(groups, cross, ax, gap, seam_gap, seam_rx, grid, cluster=None, stats=None):
-    """groups: {part: [(die box, inst)]}; cross: [(part a, part b)] neighbouring pairs.  Longest path over the core low edges:
-    n(b.lo) - n(a.lo) >= ceil((g - sep) / grid) for every facing pair with 0 <= sep < g; n monotone.  -> Step
-    cluster: {(part, inst): key}.  The members of one cluster keep their spacing: the map takes NO step inside the span of their
-    low edges (a frozen interval, die-wide on this axis); a step a core inside a frozen interval needs is taken at the
-    interval start, and a pair whose two low edges lie in one frozen interval cannot be opened (counted in stats)."""
+def solve_axis(groups, cross, ax, gap, seam_gap, seam_rx, grid, cluster=None, stats=None, anchors=None):
+    """groups: {part: [(die box, inst)]}; cross: [(part a, part b)] neighbouring pairs.  Longest path over the core anchors:
+    n(anchor b) - n(anchor a) >= ceil((g - sep) / grid) for every facing pair with 0 <= sep < g; n monotone.  -> Step
+    cluster: {(part, inst): key}: a cluster is one rigid body (rigid_sets); pairs inside a body keep their spacing (counted in
+    stats: cluster_pairs between two members, absorbed_pairs when a free core had to join).  anchors (out): {(part, inst): anchor}."""
     o = 1 - ax
     cluster = cluster or {}
-    span = {}
+    cores = []                                   # (anchor lo, box, seam, group, body id)
+    n_abs = n_body = 0
     for g, lst in groups.items():
-        for b, inst in lst:
-            k = cluster.get((g, inst))
-            if k is not None:
-                lo, hi = span.get((g, k), (b[ax], b[ax]))
-                span[(g, k)] = (min(lo, b[ax]), max(hi, b[ax]))
-    frozen = merge_intervals([v for v in span.values() if v[1] > v[0] + EPS])
-    fstart = [f[0] for f in frozen]
-
-    def eff(v):
-        i = bisect.bisect_right(fstart, v + EPS) - 1
-        return frozen[i][0] if i >= 0 and v <= frozen[i][1] + EPS else v
-
-    cores = []                                   # (effective lo, box, seam, group, cluster key)
-    for g, lst in groups.items():
-        for b, inst in lst:
-            k = cluster.get((g, inst))
-            cores.append((eff(b[ax]), b, bool(seam_rx and seam_rx.search(inst)), g, None if k is None else (g, k)))
+        keys = [cluster.get((g, inst)) for _, inst in lst]
+        if any(k is not None for k in keys):
+            anc, sid, ab = rigid_sets(lst, keys, ax)
+            n_abs += ab
+            n_body += len({x for x in sid if x is not None})
+        else:
+            anc, sid = [b[ax] for b, _ in lst], [None] * len(lst)
+        for (b, inst), a_, s_, k in zip(lst, anc, sid, keys):
+            cores.append((a_, b, bool(seam_rx and seam_rx.search(inst)), g, None if s_ is None else (g, s_), k is not None))
+            if anchors is not None and s_ is not None:
+                anchors[(g, inst)] = a_
     if stats is not None:
-        stats.update(frozen_intervals=len(frozen), frozen_um=round(sum(f[1] - f[0] for f in frozen), 3), waived_pairs=0, cluster_pairs=0)
+        stats.update(bodies=n_body, absorbed_cores=n_abs, cluster_pairs=0, absorbed_pairs=0, unordered_pairs=0)
     idx_of = defaultdict(list)
     for i, c in enumerate(cores):
         idx_of[c[3]].append(i)
@@ -176,10 +220,10 @@ def solve_axis(groups, cross, ax, gap, seam_gap, seam_rx, grid, cluster=None, st
                 if sep < g - EPS and min(a[o + 2], b[o + 2]) - max(a[o], b[o]) > EPS:
                     if cores[i][4] is not None and cores[i][4] == cores[j][4]:
                         if stats is not None:
-                            stats["cluster_pairs"] += 1
+                            stats["cluster_pairs" if cores[i][5] and cores[j][5] else "absorbed_pairs"] += 1
                     elif cores[j][0] - cores[i][0] <= EPS:
                         if stats is not None:
-                            stats["waived_pairs"] += 1
+                            stats["unordered_pairs"] += 1
                     else:
                         preds[j].append((i, ceil_units(g - sep, grid)))
 
@@ -239,7 +283,7 @@ class Field:
                     rb = self.rect[b]
                     if ra[0] - m < rb[2] and rb[0] - m < ra[2] and ra[1] - m < rb[3] and rb[1] - m < ra[3]:
                         near.append((a, b))
-        # --cluster-re: cores whose instance names give the same capture groups form one cluster (fixed-latency loops)
+        # --cluster-re: cores whose instance names give the same capture groups form one rigid body (fixed-latency loops)
         cluster = {}
         if cluster_re:
             crx = re.compile(cluster_re)
@@ -250,7 +294,8 @@ class Field:
                         cluster[(n, i)] = "/".join(x or "" for x in m.groups())
         self.cluster_stats = [{}, {}]
         self.clusters = len({(n, k) for (n, i), k in cluster.items()})
-        self.step = [solve_axis(groups, near, ax, gap, g2, seam_rx, grid, cluster, self.cluster_stats[ax]) for ax in (0, 1)]
+        self.anchor = [{}, {}]                   # per axis {(part, inst): die anchor of its rigid body}
+        self.step = [solve_axis(groups, near, ax, gap, g2, seam_rx, grid, cluster, self.cluster_stats[ax], self.anchor[ax]) for ax in (0, 1)]
         # per partition, per axis: None = the die step map, int = rigid constant
         self.const = {}
         self.rigid_cut = [[], []]
@@ -295,7 +340,17 @@ class Field:
             for ax in (0, 1):
                 if self.const[n][ax] is None:
                     st = self.step[ax]
-                    cb[ax] = [(b, st(b[ax])) for b, _, _ in self.cores[n] if st.cuts(b[ax], b[ax + 2])]
+                    anc = self.anchor[ax]
+                    has_body = any((n, i) in anc for _, i, _ in self.cores[n])
+                    # a partition with rigid bodies lists every core (a point inside any core follows that core), then the hull of
+                    # each body (a point between its members follows the body)
+                    cb[ax] = [(b, st(anc.get((n, i), b[ax]))) for b, i, _ in self.cores[n] if has_body or st.cuts(b[ax], b[ax + 2])]
+                    hull = {}
+                    for b, i, _ in self.cores[n]:
+                        if (n, i) in anc:
+                            h = hull.setdefault(anc[(n, i)], list(b))
+                            h[0], h[1], h[2], h[3] = min(h[0], b[0]), min(h[1], b[1]), max(h[2], b[2]), max(h[3], b[3])
+                    cb[ax] += [(h, st(a_)) for a_, h in hull.items()]
             self.cutbox[n] = cb
 
     # ---- step counts
@@ -401,10 +456,12 @@ class TypeMap:
         a, b = self.pt(r[:2]), self.pt(r[2:])
         return [a[0], a[1], b[0], b[1]]
 
-    def rigid(self, box):
-        """type-frame shift of a rigid body: by the step count at its die-frame lower-left corner (plain map: the body itself)"""
+    def rigid(self, box, inst=None):
+        """type-frame shift of a rigid body: by the step count at its die-frame lower-left corner (plain map: the body itself), or
+        at the anchor of the cluster body it belongs to"""
         p0, p1 = type_to_die(self.p, self.wh, box[:2]), type_to_die(self.p, self.wh, box[2:])
         lo = [min(p0[0], p1[0]), min(p0[1], p1[1])]
+        lo = [self.F.anchor[ax].get((self.part, inst), lo[ax]) for ax in (0, 1)]
         return self._d([self.F.n_plain(self.part, ax, lo[ax]) for ax in (0, 1)])
 
     def window(self, face, win):
@@ -468,7 +525,7 @@ def map_type(t, M, unknown):
     for key in BOX_PARENTS:
         for c in t.get(key) or []:
             if isinstance(c.get("origin_um"), list) and isinstance(c.get("outline_um"), list):
-                d = M.rigid(CS.box(c))
+                d = M.rigid(CS.box(c), c.get("inst") if key == "hard_cores" else None)
                 c["origin_um"] = [round(c["origin_um"][0] + d[0], 6), round(c["origin_um"][1] + d[1], 6)]
     for key in RIGID_RECT_PARENTS:
         for c in t.get(key) or []:
