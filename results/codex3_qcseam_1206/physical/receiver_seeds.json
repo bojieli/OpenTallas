@@ -1,0 +1,50 @@
+{
+  "w4-reset": {
+    "record": "9ff25e313432",
+    "seed_odb_sha256": "746cceff271b49a64f2b017653bbbdfae8f596cc432b95f254710209eceb5e28",
+    "unit": "oth-ubuntu-2414910-1796547772",
+    "host": "epyc13",
+    "source_signoff_json_sha256": "9ff25e3134328fb5924d07cc01d14854e79c027e575a20d869ed1d7affd12b28",
+    "archived_kit_TT_setup_ps": -40.58,
+    "extracted_seed_timing": {
+      "TT": {
+        "reset_input_slack_ps": 842.671387,
+        "overall_setup_ps": -48.980042,
+        "register_start_hold_ps": null,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "feade27f6c03f446664d9cdabeb3392bb8e7cc2d2667fb062846c1bede9b9dc5"
+      },
+      "FF": {
+        "reset_input_slack_ps": -94.344604,
+        "overall_setup_ps": null,
+        "register_start_hold_ps": 42.749748,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "192c0c1755bf048da51d4b4c91eda8be33717c39a24d89923a6f68da7c5650b9"
+      }
+    }
+  },
+  "w3-reset": {
+    "record": "a4916d59fcb4",
+    "seed_odb_sha256": "16161f21fad27a96a9fe40dda84c75c954f98b316a137f39c2622754eca6fa4d",
+    "unit": "oth-ubuntu-3368013-1796550299",
+    "host": "epyc13",
+    "source_signoff_json_sha256": "a4916d59fcb4934b432e43e192899980c87213e5e603bd182abf814aaaadbc69",
+    "archived_kit_TT_setup_ps": 31.38,
+    "extracted_seed_timing": {
+      "TT": {
+        "reset_input_slack_ps": 788.26947,
+        "overall_setup_ps": 21.838198,
+        "register_start_hold_ps": null,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "f5a3c8cabd44d26586e7bfde602092ab97ab19c85199f193c066c02fd8ea7dcf"
+      },
+      "FF": {
+        "reset_input_slack_ps": -57.688896,
+        "overall_setup_ps": null,
+        "register_start_hold_ps": 10.094315,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "edb0dc71f26b2aa6f01dfb673b68ec4ab54520eca6029f784c4a43748f186a44"
+      }
+    }
+  }
+}
