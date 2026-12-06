@@ -33,7 +33,7 @@ case "$mode" in
         test -s "$base/6_final.v"
         sha256sum "$base"/6_final.{odb,spef,v,sdc} "$kit/constraint.sdc" "$metrics" > sta.inputs
         set +e
-        python3 "$kit/signoff.py" run --base "$base" --kit "$kit" \
+        python3 "$scripts/signoff_taps.py" "$kit" run --base "$base" --kit "$kit" \
             --sdc "$kit/constraint.sdc" --corners tt,ff --name "$top" \
             --image "$image" --docker "$scripts/nonroot-docker" --retain-child-clock-witness \
             --out "$out/signoff"
