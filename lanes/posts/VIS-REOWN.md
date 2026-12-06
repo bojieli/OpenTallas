@@ -15661,3 +15661,5 @@
   [redirect] S81-CRS4 -> XTAP2 (stood down; chain S81-CRS4 > XTAP2)
 - 2026-12-06 03:19 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-DSDVDENS, SVC2; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 dsdv_slice_kv512_C__t1 PLACE-GP 141h50m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_kv512_C__t1_1130110304/gen/dsdv_slice_kv512_C__t1/vis_review/place-gp-1130-0515PST
   [redirect] S81-DSDVDENS -> SVC2 (stood down; chain S81-DSDVDENS > SVC2)
+- 2026-12-06 03:20 PST REVIEW NEEDED [VIS-REOWN -> SERDES-REP, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 kit_oq GRT render intel2:/srv/opentallas-scratch2/claude/SERDES-REP/kit_oq/gen/serdes__t1__clb45db5be/vis_review/grt-1206-0245PST (34 min)
+  [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
