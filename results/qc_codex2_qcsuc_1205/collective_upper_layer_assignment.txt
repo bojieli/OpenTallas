@@ -1,0 +1,15 @@
+OT_GRT_LAYER_ADJ per-layer GRT adjustment: M2=0.25 M3=0.25 M4=0.05 M5=0.05 M6=0.05 M7=0.05 M8=0.05
+[INFO GRT-9131] OT layer overflow after layer assignment: total 0 :: M2 ovf 0 edges 0 max 0 use 0.8%; M3 ovf 0 edges 0 max 0 use 0.9%; M4 ovf 0 edges 0 max 0 use 0.6%; M5 ovf 0 edges 0 max 0 use 0.8%; M6 ovf 0 edges 0 max 0 use 0.1%; M7 ovf 0 edges 0 max 0 use 0.1%; M8 ovf 0 edges 0 max 0 use 0.0%;
+[INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 edges 0 max 0 use 0.9%; M3 ovf 0 edges 0 max 0 use 0.9%; M4 ovf 0 edges 0 max 0 use 0.6%; M5 ovf 0 edges 0 max 0 use 0.8%; M6 ovf 0 edges 0 max 0 use 0.1%; M7 ovf 0 edges 0 max 0 use 0.1%; M8 ovf 0 edges 0 max 0 use 0.0%;
+OT_GRT_CLOCK_FIRST phase 1: 9127 clock nets routed in 143 s; phase 2: 487127 other nets, 125655 clock runs reserved
+[INFO GRT-9132] OT congestion iteration 0/50: 2D overflow 17588 (H 15 V 17573) max 32 on 9569 edges.
+[INFO GRT-9130] OT congestion iteration 1/50: 2D overflow 525 (H 130 V 395) max 8 on 341 edges, delta -17063.
+[INFO GRT-9130] OT congestion iteration 2/50: 2D overflow 213 (H 30 V 183) max 6 on 161 edges, delta -312.
+[INFO GRT-9130] OT congestion iteration 3/50: 2D overflow 139 (H 32 V 107) max 4 on 114 edges, delta -74.
+[INFO GRT-9130] OT congestion iteration 4/50: 2D overflow 97 (H 25 V 72) max 3 on 79 edges, delta -42.
+[INFO GRT-9130] OT congestion iteration 5/50: 2D overflow 62 (H 22 V 40) max 2 on 59 edges, delta -35.
+[INFO GRT-9130] OT congestion iteration 6/50: 2D overflow 25 (H 17 V 8) max 1 on 25 edges, delta -37.
+[INFO GRT-9130] OT congestion iteration 7/50: 2D overflow 15 (H 6 V 9) max 3 on 13 edges, delta -10.
+[INFO GRT-9130] OT congestion iteration 8/50: 2D overflow 9 (H 9 V 0) max 1 on 9 edges, delta -6.
+[INFO GRT-9130] OT congestion iteration 9/50: 2D overflow 0 (H 0 V 0) max 0 on 0 edges, delta -9.
+[INFO GRT-9131] OT layer overflow after layer assignment: total 0 :: M2 ovf 0 edges 0 max 0 use 22.6%; M3 ovf 0 edges 0 max 0 use 31.7%; M4 ovf 0 edges 0 max 0 use 12.8%; M5 ovf 0 edges 0 max 0 use 22.7%; M6 ovf 0 edges 0 max 0 use 6.4%; M7 ovf 0 edges 0 max 0 use 8.4%; M8 ovf 0 edges 0 max 0 use 1.6%;

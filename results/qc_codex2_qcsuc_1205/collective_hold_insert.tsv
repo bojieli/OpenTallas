@@ -1,0 +1,4 @@
+capture	stage	name	x_um	y_um	orient
+u_bound.u_io_collective_u_io_u_collective.u_coll.xev_q[0]$_DFF_PN0_/D	0	hold_int_u_bound_u_io_collective_u_io_u_collective_u_coll_xev_q_0___DFF_PN0__D_0	209.574	1304.1	R0
+u_bound.u_io_collective_u_io_u_collective.u_coll.xev_q[0]$_DFF_PN0_/D	1	hold_int_u_bound_u_io_collective_u_io_u_collective_u_coll_xev_q_0___DFF_PN0__D_1	210.492	1304.91	MX
+u_bound.u_io_collective_u_io_u_collective.u_coll.rq_q[481]$_DFF_P_/D	0	hold_int_u_bound_u_io_collective_u_io_u_collective_u_coll_rq_q_481___DFF_P__D_0	249.534	1307.07	MX
