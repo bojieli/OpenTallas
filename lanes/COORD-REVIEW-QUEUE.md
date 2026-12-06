@@ -71714,3 +71714,4 @@ epyc9 btgroup active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Leg
 epyc9 legalroute active most_recent_odb=4_cts.odb | [INFO DRT-0082]   Complete 100000 groups.
 epyc8 btstream active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
 epyc8 mus_eco active most_recent_odb=5_1_grt.odb |     elapsed time = 01:53:16, memory = 32309.87 (MB).
+- 2026-12-05 16:29 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> SERDES-REP; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 kit_oqrf PLACE-GP 11h50m intel2:/srv/opentallas-scratch2/claude/SERDES-REP/kit_oqrf/gen/serdes__t1__clb45db5be/vis_review/place-gp-1205-0415PST
