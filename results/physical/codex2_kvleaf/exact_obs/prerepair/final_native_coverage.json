@@ -1,0 +1,16 @@
+{
+  "native_recover.guide": {
+    "scanned": 389226,
+    "missing": 0,
+    "extra": 0,
+    "footprint_mismatched": 0,
+    "examples": []
+  },
+  "matched_echo.seg": {
+    "scanned": 389226,
+    "missing": 0,
+    "extra": 0,
+    "footprint_mismatched": 0,
+    "examples": []
+  }
+}

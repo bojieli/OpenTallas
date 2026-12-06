@@ -1,0 +1,46 @@
+{
+  "scope": "Only sampled native 2D congestion report markers fully within target footprint. Counts full 0.570um preferred-direction segments at real parent tracks; expands by half wire width plus one layer spacing and excludes parent block OBS/supply/vias + same-layer child pins. These local geometric candidates are not a route or a native capacity measurement.",
+  "report": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/route/exact_obs/../base_recount/congestion.rpt",
+  "summary": {
+    "input_markers": 20000,
+    "fully_inside_selected_children": 10578
+  },
+  "by_master_layer": {
+    "('kv3_head_eighth_e6', 'M4')": {
+      "marker_edges": 4629,
+      "sampled_2d_overflow": 9927,
+      "track_crossings_checked": 54812,
+      "old_open": 0,
+      "new_open": 32386,
+      "newly_open": 32386,
+      "marker_edges_gaining_tracks": 4415
+    },
+    "('kv3_head_eighth_e5', 'M4')": {
+      "marker_edges": 2911,
+      "sampled_2d_overflow": 7520,
+      "track_crossings_checked": 34548,
+      "old_open": 0,
+      "new_open": 21886,
+      "newly_open": 21886,
+      "marker_edges_gaining_tracks": 2811
+    },
+    "('kv3_head_eighth_e6', 'M5')": {
+      "marker_edges": 2077,
+      "sampled_2d_overflow": 3087,
+      "track_crossings_checked": 24606,
+      "old_open": 0,
+      "new_open": 21372,
+      "newly_open": 21372,
+      "marker_edges_gaining_tracks": 2020
+    },
+    "('kv3_head_eighth_e5', 'M5')": {
+      "marker_edges": 961,
+      "sampled_2d_overflow": 1184,
+      "track_crossings_checked": 11393,
+      "old_open": 5,
+      "new_open": 9388,
+      "newly_open": 9383,
+      "marker_edges_gaining_tracks": 952
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "tool": "corridor_view.py",
+  "tool_sha256": "48c30995bf2ffb6a21ca0248c28f62d15db90c6eb8eed6d68cd1f6ea80c00b4b",
+  "master": "kv3_head_eighth_e5",
+  "verdict": "PASS",
+  "problems": [],
+  "base_lef_sha256": "a41e22f7b6be279c5dc170321ca55fd472145ad56d56bc49261fdef4b71e8a5d",
+  "lef_sha256": "7ab978cbf2afd70decec463b841654371086033f129633cc1412e484fbac4438",
+  "layers": {
+    "M4": 40,
+    "M5": 50
+  },
+  "windows_um": [
+    [
+      0,
+      0,
+      216.0,
+      216.0
+    ]
+  ],
+  "guard_nm": 48,
+  "space_nm": 24,
+  "metal_to_parent_wire_nm": 72,
+  "rule": "grow-before-clip-v1",
+  "layer_stats": {
+    "M4": {
+      "gds_layer": 40,
+      "obs_rects_base": 1,
+      "obs_rects_new": 96069,
+      "opened_um2": 38569.303308,
+      "opened_outside_windows_um2": 0.0,
+      "real_metal_near_open_um2": 1482.755832,
+      "exposed_um2": 0.0,
+      "exposed_shapes": 0,
+      "exposed_from_outside_window_um2": 0.0,
+      "exposed_from_outside_window_shapes": 0,
+      "pin_shapes": 466
+    },
+    "M5": {
+      "gds_layer": 50,
+      "obs_rects_base": 1,
+      "obs_rects_new": 20515,
+      "opened_um2": 42766.86084,
+      "opened_outside_windows_um2": 0.0,
+      "real_metal_near_open_um2": 2628.658944,
+      "exposed_um2": 0.0,
+      "exposed_shapes": 0,
+      "exposed_from_outside_window_um2": 0.0,
+      "exposed_from_outside_window_shapes": 0,
+      "pin_shapes": 176
+    }
+  },
+  "gds": "e5/source.gds",
+  "gds_sha256": "f6a5ac94365ffc4196f5d07aeed4eca1a80e1178a9b3a7a6f8e981c8d38ea0e6",
+  "allow_empty": "",
+  "gds_receipt": "e5/source.gds.json",
+  "gds_receipt_sha256": "96a7fbc61a49d32e40c1ce4ceb3e9d46336d907a4467f5d7b8c1b07287cd9333",
+  "odb_sha256": "843902bc42bf1a7d955fa3d4e64bb0f91887e38ce761c30c5c71b6f48511fcce",
+  "receipt_empty_cells": [],
+  "odb": "e5/source.odb",
+  "odb_verified": true,
+  "gds_empty_cells": [],
+  "guarded_layer_stats": {
+    "M4": {
+      "base_pct": 98.0,
+      "real_gds_pct": 3.178060339506173,
+      "cut_layers": [
+        35,
+        45
+      ],
+      "guard_nm": 48,
+      "cut_and_metal_guard_exposure_um2": 0,
+      "new_pct": 15.332597505144033
+    },
+    "M5": {
+      "base_pct": 98.0,
+      "real_gds_pct": 5.634128395061729,
+      "cut_layers": [
+        45,
+        55
+      ],
+      "guard_nm": 48,
+      "cut_and_metal_guard_exposure_um2": 0,
+      "new_pct": 6.335774948559671
+    }
+  },
+  "written_by": "1602dfdef50089e64ffeba6113b55a3c360af604710dab141507c9b93e9b39e9",
+  "exact_nonobs_bytes_equal": true
+}

@@ -1,0 +1,448 @@
+{
+  "source_kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100k-r5b-1203/items/kv3_hg_v1p2/attempt_3/gen/kv3_hg_v1p2",
+  "derived": {
+    "e5": {
+      "gds": "f6a5ac94365ffc4196f5d07aeed4eca1a80e1178a9b3a7a6f8e981c8d38ea0e6",
+      "odb": "843902bc42bf1a7d955fa3d4e64bb0f91887e38ce761c30c5c71b6f48511fcce",
+      "base_lef": "a41e22f7b6be279c5dc170321ca55fd472145ad56d56bc49261fdef4b71e8a5d",
+      "routed_odb_census": {
+        "obs": {
+          "M1": [
+            98.0,
+            1
+          ],
+          "M2": [
+            98.0,
+            1
+          ],
+          "M3": [
+            98.0,
+            1
+          ],
+          "M4": [
+            98.0,
+            1
+          ],
+          "M5": [
+            98.0,
+            1
+          ],
+          "M6": [
+            1.44,
+            12271
+          ],
+          "M7": [
+            1.27,
+            4690
+          ]
+        },
+        "metal": {
+          "M1": [
+            19.85,
+            3428853
+          ],
+          "M2": [
+            14.87,
+            597214
+          ],
+          "M3": [
+            8.42,
+            358279
+          ],
+          "M4": [
+            3.18,
+            86591
+          ],
+          "M5": [
+            5.63,
+            16323
+          ],
+          "M6": [
+            1.22,
+            10529
+          ],
+          "M7": [
+            0.97,
+            3872
+          ]
+        },
+        "blanket": {
+          "M4": {
+            "obs_pct": 98.0,
+            "rects": 1,
+            "metal_pct": 3.18
+          },
+          "M5": {
+            "obs_pct": 98.0,
+            "rects": 1,
+            "metal_pct": 5.63
+          }
+        }
+      },
+      "guarded_lef": "7ab978cbf2afd70decec463b841654371086033f129633cc1412e484fbac4438",
+      "guarded_layers": {
+        "M4": {
+          "base_pct": 98.0,
+          "real_gds_pct": 3.178060339506173,
+          "cut_layers": [
+            35,
+            45
+          ],
+          "guard_nm": 48,
+          "cut_and_metal_guard_exposure_um2": 0,
+          "new_pct": 15.332597505144033
+        },
+        "M5": {
+          "base_pct": 98.0,
+          "real_gds_pct": 5.634128395061729,
+          "cut_layers": [
+            45,
+            55
+          ],
+          "guard_nm": 48,
+          "cut_and_metal_guard_exposure_um2": 0,
+          "new_pct": 6.335774948559671
+        }
+      },
+      "exact_nonobs": true,
+      "official_audit": {
+        "verdict": "OK",
+        "source_form_layers": [
+          "M4",
+          "M5"
+        ],
+        "sha256": "e1de5643bf977d28d5ebb1306b3581fa3c4937917b075285c3696d1d85a9fc5e",
+        "size_equal": true,
+        "exact_pin_bytes": false,
+        "exact_unselected_bytes": false,
+        "result": {
+          "M4": {
+            "guard_nm": 48,
+            "raw_metal_exposed_um2": 0.0,
+            "guard_metal_exposed_um2": 51.712777,
+            "guard_metal_and_cuts_exposed_um2": 51.712777,
+            "official_extra_open_vs_guarded_um2": 61.582297,
+            "official_extra_blocked_vs_guarded_um2": 6.839128,
+            "added_pin_um2": 9.869520000000001,
+            "removed_pin_um2": 0.0
+          },
+          "M5": {
+            "guard_nm": 48,
+            "raw_metal_exposed_um2": 0.0,
+            "guard_metal_exposed_um2": 6.843281,
+            "guard_metal_and_cuts_exposed_um2": 6.843281,
+            "official_extra_open_vs_guarded_um2": 6.955025000000001,
+            "official_extra_blocked_vs_guarded_um2": 2389.6366310000003,
+            "added_pin_um2": 0.111744,
+            "removed_pin_um2": 0.0
+          }
+        }
+      },
+      "source_form": {
+        "detail_sha256": "5c3b7ed37bd263b9f8b33baf88721feef495052c812f0d49d66bd33599c18843",
+        "out_sha256": "e1de5643bf977d28d5ebb1306b3581fa3c4937917b075285c3696d1d85a9fc5e",
+        "layers": [
+          "M4",
+          "M5"
+        ],
+        "stale": {},
+        "pin_wire_merge": {
+          "merged_rects": 541,
+          "pins": 541,
+          "skipped_long": 0
+        },
+        "obs_after": {
+          "M4": [
+            15.22,
+            180958
+          ],
+          "M5": [
+            11.44,
+            36728
+          ],
+          "M6": [
+            1.44,
+            12271
+          ],
+          "M7": [
+            1.27,
+            4690
+          ]
+        },
+        "pins_without_access": [],
+        "real_metal_exposed_um2": {},
+        "verdict": "OK"
+      },
+      "pinned_guarded": {
+        "lef_sha256": "bb96a1dab27cebe645e476c699f4470fac0bf450e808d8432dc241c74ca57698",
+        "exact_base_pins": true,
+        "includes_all_pinned_form_obs": true,
+        "includes_all_verified_cut_guard_obstructions": true,
+        "union_stats": {
+          "M4": {
+            "blocked_pct": 15.347256129972566,
+            "rects": 96070
+          },
+          "M5": {
+            "blocked_pct": 11.45759557398834,
+            "rects": 20214
+          }
+        },
+        "verdict": "PASS"
+      }
+    },
+    "e6": {
+      "gds": "e448c7f6569e34e76e1aa907f1f62dc51ff9e710924b6da0cd781be3069906b7",
+      "odb": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd",
+      "base_lef": "33326630df92df20f4d2dcdeaba51574ff66246a37b43536d5c16d928a099281",
+      "routed_odb_census": {
+        "obs": {
+          "M1": [
+            100.0,
+            1
+          ],
+          "M2": [
+            100.0,
+            1
+          ],
+          "M3": [
+            100.0,
+            1
+          ],
+          "M4": [
+            100.0,
+            1
+          ],
+          "M5": [
+            100.0,
+            1
+          ],
+          "M6": [
+            0.96,
+            6978
+          ],
+          "M7": [
+            0.88,
+            2639
+          ]
+        },
+        "metal": {
+          "M1": [
+            20.32,
+            3652510
+          ],
+          "M2": [
+            15.82,
+            653492
+          ],
+          "M3": [
+            11.63,
+            396457
+          ],
+          "M4": [
+            3.82,
+            89191
+          ],
+          "M5": [
+            6.56,
+            12250
+          ],
+          "M6": [
+            0.86,
+            6175
+          ],
+          "M7": [
+            0.78,
+            2299
+          ]
+        },
+        "blanket": {
+          "M4": {
+            "obs_pct": 100.0,
+            "rects": 1,
+            "metal_pct": 3.82
+          },
+          "M5": {
+            "obs_pct": 100.0,
+            "rects": 1,
+            "metal_pct": 6.56
+          }
+        }
+      },
+      "guarded_lef": "2cc8b7bb1cfa2fbfe23cfca819ba69b1307170476c2a95ab2db7b45536b517e7",
+      "guarded_layers": {
+        "M4": {
+          "base_pct": 100.0,
+          "real_gds_pct": 3.821708024691358,
+          "cut_layers": [
+            35,
+            45
+          ],
+          "guard_nm": 48,
+          "cut_and_metal_guard_exposure_um2": 0,
+          "new_pct": 18.03959777520576
+        },
+        "M5": {
+          "base_pct": 100.0,
+          "real_gds_pct": 6.5605033436213995,
+          "cut_layers": [
+            45,
+            55
+          ],
+          "guard_nm": 48,
+          "cut_and_metal_guard_exposure_um2": 0,
+          "new_pct": 10.289927366255144
+        }
+      },
+      "exact_nonobs": true,
+      "official_audit": {
+        "verdict": "OK",
+        "source_form_layers": [
+          "M4",
+          "M5"
+        ],
+        "sha256": "47e44f170c6b9546812a932a9eb496666cedb82ea7f53e7bd19230a3c8362db3",
+        "size_equal": true,
+        "exact_pin_bytes": false,
+        "exact_unselected_bytes": false,
+        "result": {
+          "M4": {
+            "guard_nm": 48,
+            "raw_metal_exposed_um2": 0.0,
+            "guard_metal_exposed_um2": 116.77246000000001,
+            "guard_metal_and_cuts_exposed_um2": 116.77246000000001,
+            "official_extra_open_vs_guarded_um2": 137.82814000000002,
+            "official_extra_blocked_vs_guarded_um2": 9.818424,
+            "added_pin_um2": 21.055680000000002,
+            "removed_pin_um2": 0.0
+          },
+          "M5": {
+            "guard_nm": 48,
+            "raw_metal_exposed_um2": 0.0,
+            "guard_metal_exposed_um2": 256.81656,
+            "guard_metal_and_cuts_exposed_um2": 256.81656,
+            "official_extra_open_vs_guarded_um2": 315.792528,
+            "official_extra_blocked_vs_guarded_um2": 2389.312224,
+            "added_pin_um2": 58.975968,
+            "removed_pin_um2": 0.0
+          }
+        }
+      },
+      "source_form": {
+        "detail_sha256": "c0bc51cfc3b11949555893c8ee4dbc771f9c79161fda8bf9c37529c40c7be120",
+        "out_sha256": "47e44f170c6b9546812a932a9eb496666cedb82ea7f53e7bd19230a3c8362db3",
+        "layers": [
+          "M4",
+          "M5"
+        ],
+        "stale": {},
+        "pin_wire_merge": {
+          "merged_rects": 1352,
+          "pins": 1352,
+          "skipped_long": 0
+        },
+        "obs_after": {
+          "M4": [
+            17.77,
+            190804
+          ],
+          "M5": [
+            14.73,
+            26374
+          ],
+          "M6": [
+            0.96,
+            6978
+          ],
+          "M7": [
+            0.88,
+            2639
+          ]
+        },
+        "pins_without_access": [],
+        "real_metal_exposed_um2": {},
+        "verdict": "OK"
+      },
+      "pinned_guarded": {
+        "lef_sha256": "e3950fab12f122502aeb62be4a48ef47dc3dd147df52040cfd7ef817826fbce2",
+        "exact_base_pins": true,
+        "includes_all_pinned_form_obs": true,
+        "includes_all_verified_cut_guard_obstructions": true,
+        "union_stats": {
+          "M4": {
+            "blocked_pct": 18.06064206532922,
+            "rects": 99164
+          },
+          "M5": {
+            "blocked_pct": 15.41105267489712,
+            "rects": 17644
+          }
+        },
+        "verdict": "PASS"
+      }
+    }
+  },
+  "tools": {
+    "abstract_detail.py": {
+      "sha256": "95254f1f88f4d1a53ce5d8c9bb776c6030b3f1f63685a06a302e0ec04300a042",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100k-r5b-1203/items/kv3_hg_v1p2/attempt_3/gen/kv3_hg_v1p2/abstract_detail.py"
+    },
+    "abstract_exact.py": {
+      "sha256": "ab581a8d8645531f3b64fba76a02dc0b6c5ec25d7f423c6b6ccc8674dc530611",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100k-r5b-1203/items/kv3_hg_v1p2/attempt_3/gen/kv3_hg_v1p2/abstract_exact.py"
+    },
+    "corridor_view.py": {
+      "sha256": "48c30995bf2ffb6a21ca0248c28f62d15db90c6eb8eed6d68cd1f6ea80c00b4b",
+      "source": "/srv/opentallas-scratch2/claude/rt/e204d7547567/tools/die_plan/corridor_view.py"
+    },
+    "kvpc_exact_m45.py": {
+      "sha256": "709889254f7e69a770c8bcf01131ff9f19ecfefe88e0aeea9d410e93f44c9772",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100k-r5b-1203/items/kv3_hg_v1p2/attempt_3/gen/kv3_hg_v1p2/kvpc_exact_m45.py"
+    },
+    "view_eol_lint.py": {
+      "sha256": "7501f302c63594116938ecbc5c2b03c9240004ede90ec7c3959e465c9943db29",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100k-r5b-1203/items/kv3_hg_v1p2/attempt_3/gen/kv3_hg_v1p2/view_eol_lint.py"
+    },
+    "view_eol_rule.py": {
+      "sha256": "bc83f1690338a4e37429535735f3f66bc3f5fbfcffa557437c2cbd353d2bb884",
+      "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100k-r5b-1203/items/kv3_hg_v1p2/attempt_3/gen/kv3_hg_v1p2/view_eol_rule.py"
+    }
+  },
+  "view_eol_lint": [
+    {
+      "lef": "e5/base.lef",
+      "findings": {}
+    },
+    {
+      "lef": "e5/guarded.lef",
+      "findings": {}
+    },
+    {
+      "lef": "e6/base.lef",
+      "findings": {}
+    },
+    {
+      "lef": "e6/guarded.lef",
+      "findings": {}
+    }
+  ],
+  "pinned_guarded_view_eol_lint": [
+    {
+      "lef": "e5/pinned_guarded.lef",
+      "findings": {}
+    },
+    {
+      "lef": "e6/pinned_guarded.lef",
+      "findings": {}
+    }
+  ],
+  "units": {
+    "audit/lint/unit.log": "oth-ubuntu-2594570-1796529211",
+    "audit/unit.log": "oth-ubuntu-2534555-1796529055",
+    "e5/unit.log": "oth-ubuntu-2203271-1796528422",
+    "e6/unit.log": "oth-ubuntu-2203195-1796528422",
+    "guard/lint/unit.log": "oth-ubuntu-2400811-1796528773",
+    "guard/unit.log": "oth-ubuntu-2297254-1796528604",
+    "guard/unit2.log": "oth-ubuntu-2309447-1796528633"
+  }
+}

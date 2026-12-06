@@ -1,0 +1,79 @@
+{
+  "tool": "corridor_view.py",
+  "tool_sha256": "48c30995bf2ffb6a21ca0248c28f62d15db90c6eb8eed6d68cd1f6ea80c00b4b",
+  "master": "kv3_head_eighth_e6",
+  "verdict": "PASS",
+  "problems": [],
+  "base_lef_sha256": "33326630df92df20f4d2dcdeaba51574ff66246a37b43536d5c16d928a099281",
+  "lef_sha256": "e3950fab12f122502aeb62be4a48ef47dc3dd147df52040cfd7ef817826fbce2",
+  "layers": {
+    "M4": 40,
+    "M5": 50
+  },
+  "windows_um": [
+    [
+      0,
+      0,
+      216.0,
+      216.0
+    ]
+  ],
+  "guard_nm": 48,
+  "space_nm": 24,
+  "metal_to_parent_wire_nm": 72,
+  "rule": "grow-before-clip-v1",
+  "layer_stats": {
+    "M4": {
+      "gds_layer": 40,
+      "obs_rects_base": 1,
+      "obs_rects_new": 99164,
+      "opened_um2": 38229.626838,
+      "opened_outside_windows_um2": 0.0,
+      "real_metal_near_open_um2": 1783.056096,
+      "exposed_um2": 0.0,
+      "exposed_shapes": 0,
+      "exposed_from_outside_window_um2": 0.0,
+      "exposed_from_outside_window_shapes": 0,
+      "pin_shapes": 468
+    },
+    "M5": {
+      "gds_layer": 50,
+      "obs_rects_base": 1,
+      "obs_rects_new": 17644,
+      "opened_um2": 39465.819264,
+      "opened_outside_windows_um2": 0.0,
+      "real_metal_near_open_um2": 3060.86844,
+      "exposed_um2": 0.0,
+      "exposed_shapes": 0,
+      "exposed_from_outside_window_um2": 0.0,
+      "exposed_from_outside_window_shapes": 0,
+      "pin_shapes": 986
+    }
+  },
+  "gds": "e6/source.gds",
+  "gds_sha256": "e448c7f6569e34e76e1aa907f1f62dc51ff9e710924b6da0cd781be3069906b7",
+  "allow_empty": "",
+  "gds_receipt": "e6/source.gds.json",
+  "gds_receipt_sha256": "551441db022b0b4c559a4eab4c31091d4b819b1209ebfc825f83904d0e958fdd",
+  "odb_sha256": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd",
+  "receipt_empty_cells": [],
+  "odb": "e6/source.odb",
+  "odb_verified": true,
+  "gds_empty_cells": [],
+  "union_stats": {
+    "M4": {
+      "blocked_pct": 18.06064206532922,
+      "rects": 99164
+    },
+    "M5": {
+      "blocked_pct": 15.41105267489712,
+      "rects": 17644
+    }
+  },
+  "exact_base_pins": true,
+  "includes_all_pinned_form_obs": true,
+  "includes_all_verified_cut_guard_obstructions": true,
+  "source_form_sha256": "47e44f170c6b9546812a932a9eb496666cedb82ea7f53e7bd19230a3c8362db3",
+  "source_form_receipt_sha256": "3ec55467ab00fac3f89bd2031087652d6f9c26f4527d14365c2672ab4af0afac",
+  "guarded_lef_sha256": "2cc8b7bb1cfa2fbfe23cfca819ba69b1307170476c2a95ab2db7b45536b517e7"
+}
