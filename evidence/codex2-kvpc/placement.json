@@ -64,6 +64,66 @@
       "calibrated_wns_ps": -210.391038765432,
       "calibrated_tns_ps": -17436.743674222398,
       "log": "polish2/polish.log"
+    },
+    {
+      "form": "sticky fault same-cycle copies",
+      "odb": "fault2/split.odb",
+      "sha256": "002f118804e52871f504518553fb831a0e196ac006f7eed9bb5c7532640393d9",
+      "calibrated_wns_ps": -154.25,
+      "calibrated_tns_ps": -4413.74,
+      "log": "fault2/tt.log"
+    },
+    {
+      "form": "PC3 positive-buffer branch subset",
+      "odb": "data/split.odb",
+      "sha256": "a46c74c6842d81afa6dffdaf5a42d4d6891ef057fe98db5d54cabaff903f49d9",
+      "calibrated_wns_ps": -154.25,
+      "calibrated_tns_ps": -4037.32,
+      "log": "data/tt.log"
+    },
+    {
+      "form": "PC3 parity-direct branches",
+      "odb": "data2/split.odb",
+      "sha256": "fb181b15f60772a3579e67f6fb9f86e146f1a86f959088920a7f64a78ccf6d85",
+      "calibrated_wns_ps": -295.56,
+      "calibrated_tns_ps": -4459.22,
+      "log": "data2/tt.log"
+    },
+    {
+      "form": "combined data and sticky fault edits",
+      "odb": "combined/split.odb",
+      "sha256": "04aa7a50ca2cddb191265e7687136a7e737c4735e9af9f79959a450daa457c60",
+      "calibrated_wns_ps": -154.25,
+      "calibrated_tns_ps": -3939.41,
+      "log": "combined/tt.log"
+    },
+    {
+      "form": "macro-avoiding repeater placement",
+      "odb": "corridor/split.odb",
+      "sha256": "f440ebf096849d894972faf9eaf657902021945fd1b649d1bf4d98b9e282ef3d",
+      "calibrated_wns_ps": -83.31,
+      "calibrated_tns_ps": -3652.89,
+      "log": "corridor/tt.log"
+    },
+    {
+      "form": "selective overlap repair",
+      "odb": "selective/split.odb",
+      "sha256": "fe058133ce84746aa051afcf644e22eaeda70835a051e20e6e73e0d0238b3e25",
+      "calibrated_wns_ps": -194.88,
+      "calibrated_tns_ps": -5205.33,
+      "log": "selective/tt.log"
+    },
+    {
+      "form": "internal hold padding on qualified landing",
+      "odb": "hold/split.odb",
+      "sha256": "19dc9a0defdbf525db6e0263a2c662ee85b4af6ea7fdf1dc46183549567f0117",
+      "calibrated_wns_ps": -154.25,
+      "calibrated_tns_ps": -5127.35,
+      "log": "hold/tt.log",
+      "ff_internal_hold_ps": 0.0018873791418627661,
+      "ff_all_hold_ps": -163.64032416777724,
+      "ff_negative_internal_endpoints": 0,
+      "ff_log": "ff_after/ff.log"
     }
   ]
 }
