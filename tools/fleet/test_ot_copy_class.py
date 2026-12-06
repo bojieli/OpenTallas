@@ -21,12 +21,12 @@ D, SRC, DST = f"{S2}/LANE-A/in", f"{S2}/kw45/qc_ev", f"{S2}/LANE-A/in/ev"
 ENV = {"OT_LANE": "LANE-A"}
 
 
-def fork(src=SRC, dst=DST, stage=f"epyc7:{SRC}", d=D, hosts="epyc11", tool=FORK, extra=(), head=(), pre=(), sh="epyc7"):
+def fork(src=SRC, dst=DST, stage=f"epyc7:{SRC}", d=D, hosts="epyc13", tool=FORK, extra=(), head=(), pre=(), sh="epyc7"):
     return (["--mem", "8", "--hosts", hosts, "--dir", d] + (["--stage", stage] if stage else []) + list(head) + ["--"] + list(pre)
             + ["python3", "-I", tool, src, dst, "--src-host", sh] + list(extra))
 
 
-def repl(tree=f"{D}/t", hosts="epyc7", to="epyc11", extra=()):
+def repl(tree=f"{D}/t", hosts="epyc7", to="epyc13", extra=()):
     return ["--mem", "8", "--hosts", hosts, "--dir", D, "--stage", f"epyc7:{tree}", "--", "python3", "-I", REPL, "replicate", tree, "--hosts", to] + list(extra)
 
 
@@ -37,9 +37,9 @@ def no(argv, text, env=ENV):
 
 def test_accepts_the_two_forms(monkeypatch):
     j = C.parse(fork(pre=["env", "OT_TREE_FORK_STREAMS=12"], extra=["--jobs", "8"], head=["--disk", "80", "--threads", "4"]), ENV)
-    assert (j["src_host"], j["src"], j["dst_host"], j["dst"], j["run_host"]) == ("epyc7", SRC, "epyc11", DST, "epyc11")
+    assert (j["src_host"], j["src"], j["dst_host"], j["dst"], j["run_host"]) == ("epyc7", SRC, "epyc13", DST, "epyc13")
     r = C.parse(repl(extra=["--tar"]), ENV)
-    assert (r["tool"], r["dst"], r["dst_host"], r["run_host"]) == ("replicate", f"{D}/t", "epyc11", "epyc7")
+    assert (r["tool"], r["dst"], r["dst_host"], r["run_host"]) == ("replicate", f"{D}/t", "epyc13", "epyc7")
     monkeypatch.setenv("OT_LANE", "LANE-A")
     assert L.check(fork()) == [] and L.check(repl()) == []
     assert C.lane_dir_ok(f"{S2}/lane-a-run2/x", "LANE-A") and not C.lane_dir_ok(f"{S2}/lane-ab/x", "LANE-A")
@@ -64,7 +64,7 @@ def test_refuses_undeclared_source():
     no(fork(sh="epyc9"), "src-host")
     no(fork(stage="epyc7:/home/ubuntu/x", src="/home/ubuntu/x"), "source is a tree")
     no(fork(hosts="epyc7"), "both on epyc7")
-    no(repl(to="epyc11,epyc9"), "one host")
+    no(repl(to="epyc13,epyc9"), "one host")
     no(repl(hosts="epyc9"), "where the tree is")
 
 
@@ -76,10 +76,10 @@ def test_refuses_other_commands_and_options():
         no(base[:i] + c, "python3 -I")
     no(fork(tool=f"{S2}/LANE-A/ot-tree-fork"), "only ot-tree-fork")
     no(fork(tool=f"{S2}/rt/current/tools/fleet/../../../x"), "only ot-tree-fork")
-    no(fork(extra=["--materialize"]), "not allowed"); no(fork(extra=["--host", "epyc2"]), "not allowed")
+    no(fork(extra=["--materialize"]), "not allowed"); no(fork(extra=["--host", "epyc7"]), "not allowed")
     no(fork(extra=["; rm"]), "normalised"); no(fork(dst=f"{D}/$(id)"), "normalised")
     no(fork(pre=["env", "OT_TREE_COPY_SLOTS=9"]), "env sets only")
-    no(fork(hosts="epyc11,epyc9"), "exactly one host")
+    no(fork(hosts="epyc13,epyc9"), "exactly one host")
     for h in (["--direct"], ["--crit"], ["--priority", "die"], ["--job", "/x"], ["--replicate", "/x"], ["--plan-job", "bind"]):
         no(fork(head=h), "a copy job takes only")
     r = repl(); r[r.index("replicate")] = "publish"
@@ -108,10 +108,10 @@ def test_refuses_missing_lease(tmp_path, monkeypatch):
 
 def test_host_checks_fail_closed():
     j = C.parse(fork(), ENV)
-    good = {"epyc7": "OK " + SRC, "epyc11": "OK " + D}
+    good = {"epyc7": "OK " + SRC, "epyc13": "OK " + D}
     C.check_hosts(j, lambda h, c, a: good[h])
     for bad, t in (({"epyc7": ""}, "did not answer"), ({"epyc7": "NO x is not a directory here"}, "not a directory"), ({"epyc7": "OK /home/ubuntu/x"}, "outside"),
-                   ({"epyc11": ""}, "did not answer"), ({"epyc11": "NO into event tree"}, "event tree"), ({"epyc11": f"OK {S2}/kw45/ev"}, "outside the lane dir")):
+                   ({"epyc13": ""}, "did not answer"), ({"epyc13": "NO into event tree"}, "event tree"), ({"epyc13": f"OK {S2}/kw45/ev"}, "outside the lane dir")):
         with pytest.raises(C.Refused, match=t):
             C.check_hosts(j, lambda h, c, a: dict(good, **bad)[h])
 

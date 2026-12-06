@@ -1,6 +1,6 @@
 """REHOST-1 2026-11-09: placement and ot-run-sealed respect each host's OWN ot-heavy load cap and its queued waiters.
 
-Bug (COORD 09:2x): epyc7 had 44-53 waiters (1.9-2.3 TB) at load 123-186/96 while intel1/epyc4 admitted 300-600 GB.
+Bug (COORD 09:2x): epyc7 had 44-53 waiters (1.9-2.3 TB) at load 123-186/96 while epyc13/epyc10 admitted 300-600 GB.
 epyc7's /etc/ot-heavy.conf sets LOAD_CAP_FACTOR=1.1 (cap 105), ot-run assumed 1.5 everywhere (cap 144), so at load
 105-144 epyc7 "admitted now": SPILL never ran and REBALANCE re-placed onto epyc7.  ot-run-sealed pinned PLACE jobs to the
 first host that held the kit whenever --status said "admits N GB" (memory only), behind the queue and the load cap."""
@@ -53,8 +53,8 @@ class HostLoadCap(unittest.TestCase):
         self.assertFalse(self.m.load_capped(row(900, 500, 96, cap=0), 48, 16))  # 0 = off
 
     def test_choose_leaves_capped_host(self):
-        h, q = self.m.choose({"epyc7": row(900, 130, 96, cap=1.1), "epyc4": row(300, 60, 256)}, 48, 16)
-        self.assertEqual((h, q), ("epyc4", False))
+        h, q = self.m.choose({"epyc7": row(900, 130, 96, cap=1.1), "epyc10": row(300, 60, 256)}, 48, 16)
+        self.assertEqual((h, q), ("epyc10", False))
 
     def test_only_capped_host_queues(self):
         h, q = self.m.choose({"epyc7": row(900, 130, 96, cap=1.1)}, 48, 16)
@@ -92,8 +92,8 @@ def fake_backend(line):
 E7CAP = "epyc7 admits 104 GB (avail 200) load 123/96 waiters 45:1950 GB run 58 LOADCAP root 60%"
 E7Q = "epyc7 admits 104 GB (avail 200) load 80/96 waiters 45:1950 GB run 58 root 60%"
 E7OK = "epyc7 admits 300 GB (avail 400) load 40/96 run 10"
-E4 = "epyc4 admits 296 GB (avail 408) load 54/256 run 18"
-E2 = "epyc2 admits 215 GB (avail 384) load 55/128 run 49"
+E4 = "epyc10 admits 296 GB (avail 408) load 54/256 run 18"
+E2 = "epyc9 admits 215 GB (avail 384) load 55/128 run 49"
 
 
 class SealedPick(unittest.TestCase):
@@ -110,7 +110,7 @@ class SealedPick(unittest.TestCase):
         self.assertFalse(self.admits(E2 + " | " + E7Q))
         self.assertTrue(self.admits(E2 + " | " + E7OK))
         self.assertTrue(self.admits("epyc7 admits 104 GB load 80/96 waiters 1:48 GB run 58"))
-        self.assertTrue(self.admits(E7OK + " | epyc2 admits 5 GB load 300/128 LOADCAP"))
+        self.assertTrue(self.admits(E7OK + " | epyc9 admits 5 GB load 300/128 LOADCAP"))
         self.assertFalse(self.admits(E2 + " | epyc7 HELD (drain)"))
 
     def pick(self, status, have):
@@ -119,7 +119,7 @@ class SealedPick(unittest.TestCase):
         # 0510e129500 reads host status from the SEALED backend, so it is the one that reports the status here
         sb = fake_backend("ot-run status: " + status)
         conf = dict(enabled=True, dirs=["/srv/opentallas-scratch2/claude/kw27-wave-1109/runs/"],
-                    hosts=["epyc7", "epyc2", "epyc4"], backend=fake_backend("ot-run status: " + status),
+                    hosts=["epyc7", "epyc9", "epyc10"], backend=fake_backend("ot-run status: " + status),
                     sealed_backend=sb, spec_dir=tempfile.mkdtemp())
         out, why = self.m.decide(argv, conf, check=lambda h, r, k: (h in have, []))
         return out[out.index("--hosts") + 1] if out[0] == sb else "UNSEALED"
@@ -127,11 +127,11 @@ class SealedPick(unittest.TestCase):
     def test_pick(self):
         st = " | ".join([E2, E4, E7CAP])
         self.assertEqual(self.pick(st, {"epyc7"}), "UNSEALED")             # only holder capped: ot-run may spill
-        self.assertEqual(self.pick(st, {"epyc7", "epyc4"}), "epyc4")
-        self.assertEqual(self.pick(" | ".join([E2, E4, E7OK]), {"epyc7", "epyc2", "epyc4"}), "epyc4")  # lowest load/cores
+        self.assertEqual(self.pick(st, {"epyc7", "epyc10"}), "epyc10")
+        self.assertEqual(self.pick(" | ".join([E2, E4, E7OK]), {"epyc7", "epyc9", "epyc10"}), "epyc10")  # lowest load/cores
         self.assertEqual(self.pick(" | ".join([E2, E4, E7OK]), {"epyc7"}), "epyc7")
         self.assertEqual(self.pick(" | ".join([E2, E4, E7OK]), set()), "UNSEALED")
-        self.assertEqual(self.pick(" | ".join([E2, "epyc4 HELD (drain)", E7CAP]), {"epyc7", "epyc2", "epyc4"}), "epyc2")
+        self.assertEqual(self.pick(" | ".join([E2, "epyc10 HELD (drain)", E7CAP]), {"epyc7", "epyc9", "epyc10"}), "epyc9")
 
 
 if __name__ == "__main__":
