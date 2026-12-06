@@ -4,7 +4,6 @@ set db [ord::get_db]
 set units [$b getDbUnitsPerMicron]
 source /scripts/geometry_procs.tcl
 set gate [$b findInst {u_bound.u_lrg_slg_8/_0_}]
-set old_y [[$gate findITerm Y] getNet]
 set added {}
 set obstacles {}
 foreach i [$b getInsts] {
@@ -118,26 +117,31 @@ proc feed {candidates cell pin_name prefix} {
     }
     [$cell findITerm $pin_name] connect $selected
 }
-set ca [candidates [$gate findITerm A]]
-set cb [candidates [$gate findITerm B]]
-puts "positive tree taps A [llength $ca] B [llength $cb]"
 set groups {}
 foreach i [$b getInsts] {
     if {![string match {u_bound.u_lrg_slg_8/q*rtap_clk*} [$i getName]]} continue
     set d [$i findITerm D]
     set net [$d getNet]
-    while {$net ne $old_y} {
-        set predecessor [[driver $net] getInst]
-        if {![string match BUFx* [[$predecessor getMaster] getName]]} {error "unexpected reset cone at [$i getName]"}
+    while {1} {
+        set pin [driver $net]
+        set predecessor [$pin getInst]
+        if {![string match BUFx* [[$predecessor getMaster] getName]]} break
         set net [[$predecessor findITerm A] getNet]
+    }
+    if {![string match AND2x* [[$predecessor getMaster] getName]] || [[$pin getMTerm] getName] ne "Y"} {
+        puts "preserved [$i getName] upstream [$predecessor getName] [[$predecessor getMaster] getName]"
+        continue
     }
     lassign [center $d] x y
     if {$y<690000 && $x<850000} continue
-    set group [list [expr {round($x/80000.)}] [expr {round($y/80000.)}]]
+    set group [list [$predecessor getName] [expr {round($x/80000.)}] [expr {round($y/80000.)}]]
     dict lappend groups $group $d
 }
 set idx 0
 dict for {group sinks} $groups {
+    set gate [$b findInst [lindex $group 0]]
+    set ca [candidates [$gate findITerm A]]
+    set cb [candidates [$gate findITerm B]]
     set xs 0; set ys 0
     foreach d $sinks {lassign [center $d] x y; incr xs $x; incr ys $y}
     set x [expr {$xs/[llength $sinks]}]
@@ -152,6 +156,28 @@ dict for {group sinks} $groups {
     puts "cluster $prefix $x $y [llength $sinks] sinks"
 }
 if {!$idx} {error "no distant SLG reset clone"}
+if {[info exists ::env(KVPC_PORT)] && $::env(KVPC_PORT) eq "1"} {
+    foreach term [$b getBTerms] {
+        if {[string map {\\ {}} [$term getName]] ne {ri_kvpc0_f_rst_n[0]}} continue
+        set original [$term getNet]
+        set loads [$original getITerms]
+        if {[llength [$original getBTerms]] != 1 || [llength $loads] < 2 || [$term getIoType] ne "INPUT"} {
+            error "unexpected reset-port fanout"
+        }
+        set shape [lindex [[lindex [$term getBPins] 0] getBoxes] 0]
+        set x [expr {([$shape xMin]+[$shape xMax])/2}]
+        set y [expr {([$shape yMin]+[$shape yMax])/2}]
+        set head [new_cell [$db findMaster BUFx12f_ASAP7_75t_SL] kvpc_reset_port $x $y]
+        set branch [odb::dbNet_create $b kvpc_reset_port_Y]
+        foreach load $loads {
+            if {[[$load getMTerm] getIoType] ne "INPUT"} {error "unexpected reset-port driver"}
+            $load connect $branch
+        }
+        [$head findITerm A] connect $original
+        [$head findITerm Y] connect $branch
+        puts "isolated [$term getName] original_sinks [llength $loads]"
+    }
+}
 set fixed {}
 foreach inst [$b getInsts] {
     if {[$inst getPlacementStatus] eq "PLACED" && ![dict exists $added [$inst getId]]} {
