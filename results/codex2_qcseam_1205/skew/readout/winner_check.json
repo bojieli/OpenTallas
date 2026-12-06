@@ -1,0 +1,24 @@
+{
+  "FF": {
+    "witnesses": 14,
+    "status_counts": {
+      "PASS": 14
+    },
+    "max_abs_delta_ps": 0.0,
+    "actual_launch_register_differs_from_native": 0,
+    "actual_capture_leaf_differs_from_native": 10,
+    "witness_ms": 19036,
+    "sha256": "0fd0684feeaf9f3281ee7d37ed926be2edce6b928b0127a57cfd55b44707e755"
+  },
+  "TT": {
+    "witnesses": 14,
+    "status_counts": {
+      "PASS": 14
+    },
+    "max_abs_delta_ps": 0.0,
+    "actual_launch_register_differs_from_native": 0,
+    "actual_capture_leaf_differs_from_native": 10,
+    "witness_ms": 34436,
+    "sha256": "aba52965ac5b59b9c39898448a585ff8304f53a7da684ca25e31fb9edd5be52c"
+  }
+}
