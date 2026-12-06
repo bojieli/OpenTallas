@@ -29,3 +29,13 @@ DSDV-PG's lepw_mu_C control measured **ESTIMATE** TT -79.36 ps after CTS repair 
 The zero-router-DRC NH native route used a 24 nm parent M5 clock wire and a matching narrowed LEF abstract for the landing macro. Each original child GDS still had a 48 nm `ck_k` boundary pin box, which created two M5.AUX.3 markers at each of the two placed landing interfaces. The standalone width extension removed the bends in local replay and introduced V4.M5.AUX.2 and M5.S.1 markers.
 
 The private child repair matches the existing 24 nm child route and the parent abstract by narrowing the one `ck_k` M5 pin rectangle. It preserved the whole routed child DEF outside that rectangle. Independent child RCX produced identical SPEF except for the date. The regenerated child GDS removed the four seam bends and two inherited child V4.M5.AUX.2 markers across the paired local clips, with zero added markers. Use the repaired child layout and its exact view together in the full merged check.
+
+## C-type power precheck split
+
+DSDV-PG's static FormG2g precheck identified seven C types whose mirrored xr core fails the current power jog check. They are c1x_C t4, t6 and t10, plus kv512_C t1, lepe_mu_C t1, c3x_C t1 and iq_C t1. Qualify the orientation-aware macro jog on an exact MX kit before lifting it across those seven. A c1x_C t4 sweep of ten y positions retained the MX failure. R0 made those seven pass the static jog check, but rotating xr also changes the required pin faces and needs its own floorplan and route review.
+
+The other nine C types carry R0 xr and passed the static precheck only with the floorplan-jog assumption. Require measured floorplan and final PG per kit. DSDV-PG owns the MX-jog qualification and the lepw_mu_C timing experiments.
+
+## Signed reference
+
+NH `dsdv_slice_lepe_nh_mus_LP__t1` passed the 833 ps race checks. Exact own-route RCX, propagated clock measurements and the full FF internal census gave **EXTRACTED** TT setup -37.73 ps and internal FF 0 violations (0.00 ps nonnegative census floor). Native 5_2 router DRC is zero on the preserved route, the fresh final checker reported 1,135 markers with zero Short markers, and the independent final all-layer scan found zero shorts over 167,909,791 shapes. Full merged DRC passed with four filled logic instances and zero new hard-core, parent or unchecked markers. The signed manifest names the routed artifacts and exact fingerprints. Equivalence is PENDING.
