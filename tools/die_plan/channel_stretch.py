@@ -6,9 +6,11 @@ apart to at least --gap-um (seam pairs matching --seam-re on either instance nam
 monotone threshold shifts ("everything at or beyond coordinate P moves by d") is found on the cores, then applied to EVERY
 coordinate the type carries: hard core origins, clock taps / added taps / tap_um, relay_sites, relay_polylines,
 relay_rank_sites, internal_stations, bus window_um (along its face), and outline_um (grows by the sum of the shifts).
-NOT recomputed: derived rows that depend on path length (relay_depth path_um / stages, relay_branch path_um,
-sink_bins_file, reset trees); G0 / PRE / strict bind report what no longer holds."""
-import argparse, json, math, re, sys
+Clock taps (grid+explicit) are re-derived: the R4 grid follows the outline, added taps are renamed behind it, and every tap name /
+index the type names (rst_n_t<i>, rr_t<i>, reset bank_taps) follows the nearest new tap.  NOT recomputed: path-length rows
+(relay_depth path_um / stages, relay_branch path_um, sink_bins_file); G0 / PRE / strict bind report what no longer holds."""
+import argparse, copy, json, math, re, sys
+from pathlib import Path
 
 EPS = 1e-6
 
@@ -100,13 +102,66 @@ def stretch_type(t, gap, seam_gap, seam_re, grid):
     return ops
 
 
-def apply(plan, types_re, gap, seam_gap, seam_re, grid):
+TAPREF = re.compile(r"\b(clk_t|rst_n_t|rr_t)(\d+)\b")
+
+
+def _subst(o, idx_map):
+    """rewrite tap names clk_t<i> / rst_n_t<i> / rr_t<i> (string values) and integer 'tap' keys through idx_map (old index -> new index)"""
+    if isinstance(o, str):
+        return TAPREF.sub(lambda m: m.group(1) + str(idx_map.get(int(m.group(2)), int(m.group(2)))), o)
+    if isinstance(o, list):
+        return [_subst(x, idx_map) for x in o]
+    if isinstance(o, dict):
+        return {(_subst(k, idx_map) if isinstance(k, str) else k): (idx_map.get(v, v) if k == "tap" and isinstance(v, int) else _subst(v, idx_map))
+                for k, v in o.items()}
+    return o
+
+
+def rederive_taps(old_plan, new_plan, tn, ops, plan_path):
+    """grid+explicit clock taps after a stretch: the R4 grid is derived from the outline, so its tap count (and every added tap
+    name clk_t<n_grid + i>) changes.  Added taps are renamed behind the new grid; every old tap (grid + added) is mapped to the nearest
+    new tap by site (Manhattan, ties lower index) and each clk_t<i> / rst_n_t<i> / rr_t<i> name and 'tap' index of the type follows.
+    -> report"""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import schema as S
+    t_old, t_new = old_plan["partition_types"][tn], new_plan["partition_types"][tn]
+    ck = t_new.get("clock") or {}
+    if ck.get("tap_mode") != "grid+explicit":
+        return {"skipped": "tap_mode %s" % ck.get("tap_mode")}
+    Po, Pn = S.Plan(old_plan, plan_path), S.Plan(new_plan, plan_path)
+    go = [(n, mp(ops, 0, x), mp(ops, 1, y)) for n, x, y in S._grid_taps(Po, tn)]
+    ao = [(e["name"], e["xy"][0], e["xy"][1]) for e in (t_new.get("clock") or {}).get("added_taps") or []]    # already stretched
+    old_all = go + ao
+    gn = S._grid_taps(Pn, tn)
+    for i, e in enumerate(ck.get("added_taps") or []):
+        e["name"] = "clk_t%d" % (len(gn) + i)
+    new_all = [(n, x, y) for n, x, y in gn] + [(e["name"], e["xy"][0], e["xy"][1]) for e in ck.get("added_taps") or []]
+    num = lambda n: 0 if n == "clk" else int(n[5:])
+    idx = {}
+    for n, x, y in old_all:
+        best = min(new_all, key=lambda q: (abs(q[1] - x) + abs(q[2] - y), num(q[0])))
+        idx[num(n)] = num(best[0])
+    # the added taps already carry their new names: substitute only the OTHER rows, never the table itself
+    keep = ck.pop("added_taps", None)
+    for k in list(t_new):
+        t_new[k] = _subst(t_new[k], idx)
+    if keep is not None:
+        t_new["clock"]["added_taps"] = keep
+    return {"grid_old": len(go), "grid_new": len(gn), "added": len(ao), "renumbered": sum(1 for a, b in idx.items() if a != b)}
+
+
+def apply(plan, types_re, gap, seam_gap, seam_re, grid, plan_path=None):
     rep = {}
+    old_plan = copy.deepcopy(plan)
     rx = re.compile(types_re)
+    ops_by = {}
     for tn, t in sorted((plan.get("partition_types") or {}).items()):
         if rx.search(tn) and t.get("hard_cores"):
-            ops = stretch_type(t, gap, seam_gap, seam_re, grid)
+            ops = ops_by[tn] = stretch_type(t, gap, seam_gap, seam_re, grid)
             rep[tn] = {"ops": len(ops), "outline_um": t["outline_um"], "dx": sum(d for a, p, d in ops if a == 0), "dy": sum(d for a, p, d in ops if a == 1)}
+    if plan_path:
+        for tn, ops in ops_by.items():
+            rep[tn]["taps"] = rederive_taps(old_plan, plan, tn, ops, plan_path)
     return rep
 
 
@@ -121,7 +176,7 @@ def main(argv=None):
     ap.add_argument("--report")
     a = ap.parse_args(argv)
     plan = json.load(open(a.plan))
-    rep = apply(plan, a.types, a.gap_um, a.seam_gap_um or a.gap_um, a.seam_re, a.grid_um)
+    rep = apply(plan, a.types, a.gap_um, a.seam_gap_um or a.gap_um, a.seam_re, a.grid_um, plan_path=a.plan)
     if not rep:
         sys.exit("no type matched")
     with open(a.out, "x") as f:

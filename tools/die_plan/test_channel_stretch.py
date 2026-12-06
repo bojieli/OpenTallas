@@ -32,3 +32,9 @@ def test_seam_gap_applies_to_matching_instances():
     t = p["partition_types"]["t"]
     a, b = C.box(t["hard_cores"][0]), C.box(t["hard_cores"][1])
     assert b[0] - a[2] >= 80 - 1e-6
+
+
+def test_subst_follows_tap_indices_in_names_and_tap_keys():
+    o = {"reset": {"bank_taps": [{"tap": 3, "sinks": ["x"]}]}, "a": "rst_n_t3 clk_t10 u_clk_t3x", "k": {"clk_t3": 1}}
+    r = C._subst(o, {3: 7, 10: 12})
+    assert r["reset"]["bank_taps"][0]["tap"] == 7 and r["a"] == "rst_n_t7 clk_t12 u_clk_t3x" and "clk_t7" in r["k"]
