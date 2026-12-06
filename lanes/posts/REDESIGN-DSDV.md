@@ -17,3 +17,4 @@
 - 2026-12-04 09:53 PST [REDESIGN-DSDV] g2b gate READY (g0 PASS, bind 0 errors; chain was killed by a systemd signal, post-gate steps run by hand). Place-only kit launched, unit rdsgn-dsdv-run2.
 - 2026-12-04 16:21 PST [REDESIGN-DSDV] run-item place-only lepw_mu_C rc=0 KW_STAGE cell_check 2026-12-04 16:21 PST :: ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none epyc7 'bash -c '"'"'cd / && python3 -I /srv/opentallas-scratch2/claude/rt/0b6c10e8d9ea/tools/die_plan/cell_check.py --plan /srv/opentallas-scratch2/kit-store/snaps/eb5e55f39712cf3f6ff162609c8e9a
 KW_STAGE_RC cell_check 1. NEXT: render + endpoint read before route.
+- 2026-12-05 16:48 PST STAND-DOWN [REDESIGN-DSDV -> SVC2] stood down; successor SVC2. alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor) (row in lanes/LANE-STATUS.tsv; posts to REDESIGN-DSDV now redirect)
