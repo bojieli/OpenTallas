@@ -7,3 +7,4 @@
 - 2026-12-06 12:03 PST DONE [lanes-wt] ot-push-main otpush-tolerant-swine-1795558 on tolerant-swine: rc=0 after 1477 s, ended 12:03:54, log /srv/opentallas-scratch2/claude/lanes-wt/housekeep_push5.out, cmd: ot-push-main 
 - 2026-12-06 12:09 PST DONE [lanes-wt] ot-push-main otpush-tolerant-swine-2759485 on tolerant-swine: rc=0 after 32 s, ended 12:09:24, log /srv/opentallas-scratch2/claude/lanes-wt/host-drain-cache-push.out, cmd: ot-push-main 
 - 2026-12-06 12:25 PST DONE [lanes-wt] ot-push-main otpush-tolerant-swine-3219364 on tolerant-swine: rc=0 after 364 s, ended 12:25:30, log /srv/opentallas-scratch2/claude/lanes-wt/merge-gate-hosts-push.out, cmd: ot-push-main 
+- 2026-12-06 12:28 PST DONE [lanes-wt] ot-push-main otpush-tolerant-swine-3563368 on tolerant-swine: rc=0 after 28 s, ended 12:28:43, log /srv/opentallas-scratch2/claude/lanes-wt/derive-build-hosts-push.out, cmd: ot-push-main 
