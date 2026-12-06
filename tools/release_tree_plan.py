@@ -2341,6 +2341,9 @@ def refresh(log=lambda *a: None, old=None):
         mgd_file = pathlib.Path(__file__).resolve().parent.parent / merged_drc_gate.VERDICTS
         recs, gone = split_mgd(recs, merged_drc_gate.load_passed(mgd_file), merged_drc_gate.load_failed(mgd_file))
         res['retired_records'] += gone
+        # OWNER 12-06: merged DRC is stage 3.  A tile record waiting only for its merged DRC still counts for stage-1 TILE credit (exported routing +
+        # contract/LEF bind); a merged-DRC FAIL (real defect) stays out.
+        tile_recs = recs + [{k: v for k, v in g.items() if k != 'retired'} for g in gone if str(g.get('retired', '')).startswith('MERGED-DRC-PENDING')]
         names = retired_names()
         res['signed_records'] = recs; res['scanned'] = scanned
         ledger = load_ledger()
@@ -2410,7 +2413,7 @@ def refresh(log=lambda *a: None, old=None):
                 except Exception as e:
                     errs.append('DIGEST-KEEP %s: %s' % (d, e))
             try:   # after digest-keep: an abutment credit is recomputed from its tiles each refresh, never carried by the ledger
-                got = abutment_credit(ent['die'], st, tm, composition_doc(ent['die']), recs, names)
+                got = abutment_credit(ent['die'], st, tm, composition_doc(ent['die']), tile_recs, names)
                 ent['abutment_credited'], ent['abutment_waiting'], ent['abutment_tiles'], ent['abutment_obligations'] = got[0], got[1], sorted(got[2]), got[3]
             except Exception as e:
                 errs.append('ABUTMENT %s: %s' % (d, e))

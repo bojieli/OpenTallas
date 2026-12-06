@@ -67,3 +67,17 @@ def test_negative_controls_unsigned_tile_lef_mismatch_unexported_do_not_count():
     assert not credit(good, [rows[0], row("tile_b", REC2, lef=LEF_BAD)], a, b)[0]         # LEF mismatch
     assert not credit(good, [rows[0], row("tile_b", REC2, odb="", exp="")], a, b)[0]      # no exported record
     assert not credit(good, rows, dict(a, lef_sha256=None), b)[0]                          # composition names no LEF
+
+
+def test_tile_waiting_only_for_merged_drc_still_credits_stage_one():
+    """OWNER 12-06: merged DRC is stage 3.  split_mgd drops the record from the signed-off set, the tile credit keeps it (a FAIL stays out)."""
+    r = rec(REC1, "tile_a")
+    r["mgd_need"] = REC1
+    kept, gone = R.split_mgd([r], set(), set())
+    assert not kept and gone[0]["retired"].startswith("MERGED-DRC-PENDING")
+    tile_recs = kept + [{k: v for k, v in g.items() if k != "retired"} for g in gone if str(g.get("retired", "")).startswith("MERGED-DRC-PENDING")]
+    a = dict(module="tile_a", count=1, contract=CON, lef_sha256=LEF)
+    assert credit(tile_recs, [row("tile_a", REC1)], a)[0] == {"t": ["tile_a"]}
+    r["odb_sha"] = "ff" * 32
+    kept, gone = R.split_mgd([r], set(), {"ff" * 32})                     # real merged-DRC FAIL of this database
+    assert not [g for g in gone if str(g["retired"]).startswith("MERGED-DRC-PENDING")]
