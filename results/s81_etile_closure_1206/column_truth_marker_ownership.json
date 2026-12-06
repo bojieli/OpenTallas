@@ -1,0 +1,46 @@
+{
+ "schema": "opentallas.merged_seam_obs.v1",
+ "markers": 2,
+ "obstructions": 1,
+ "nets": 1,
+ "trims": 1,
+ "without_parent": {
+  "M4.S.5": 1
+ },
+ "rows": [
+  {
+   "category": "M4.S.5",
+   "nm": [
+    717228.0,
+    1048860.0,
+    717229.0,
+    1048860.0
+   ],
+   "master": "ot_v41_bf_col3_c",
+   "parent": [
+    [
+     "net124118",
+     [
+      717228,
+      1048860,
+      717229,
+      1048884
+     ],
+     "rect_patch"
+    ]
+   ]
+  },
+  {
+   "category": "M4.S.5",
+   "nm": [
+    717228.0,
+    1048836.0,
+    717229.0,
+    1048836.0
+   ],
+   "master": "ot_v41_bf_col3_c",
+   "parent": []
+  }
+ ],
+ "trim_markers": 2
+}

@@ -1,0 +1,144 @@
+{
+ "filled": {
+  "dsfd_qbank_N": "/core0/dsfd_qbank_N.gds",
+  "dsfd_qbank_S": "/core1/dsfd_qbank_S.gds",
+  "ot_s81_cfg7_seq": "/core2/ot_s81_cfg7_seq.gds",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_he": "/core3/ot_v41_rom_elem_q_qxpq_w10_gb_he.gds",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_hw": "/core4/ot_v41_rom_elem_q_qxpq_w10_gb_hw.gds"
+ },
+ "hard_core_insts": [
+  {
+   "inst": "",
+   "master": "ot_v41_rom_elem_q_qxpq_w10_gb_he",
+   "bbox": [
+    9.324,
+    133.93200000000002,
+    277.704,
+    355.332
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_v41_rom_elem_q_qxpq_w10_gb_hw",
+   "bbox": [
+    280.908,
+    133.93200000000002,
+    549.288,
+    355.332
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_qbank_N",
+   "bbox": [
+    190.092,
+    363.996,
+    250.572,
+    372.636
+   ]
+  },
+  {
+   "inst": "",
+   "master": "dsfd_qbank_S",
+   "bbox": [
+    460.044,
+    81.996,
+    520.524,
+    107.916
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_s81_cfg7_seq",
+   "bbox": [
+    432.108,
+    17.292,
+    449.38800000000003,
+    69.132
+   ]
+  }
+ ],
+ "empty_allowed": [
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_rom_4096x72_m8",
+   "bbox": [
+    1.0,
+    1.0,
+    -1.0,
+    -1.0
+   ]
+  }
+ ],
+ "missing": [],
+ "nested_empty": {},
+ "nested_cells_empty": {
+  "ot_v41_rom_elem_q_qxpq_w10_gb_he": [
+   "ot_rom_4096x274_m8"
+  ],
+  "ot_v41_rom_elem_q_qxpq_w10_gb_hw": [
+   "ot_rom_4096x274_m8"
+  ]
+ },
+ "dbu": 0.00025
+}

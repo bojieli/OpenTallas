@@ -1,0 +1,13 @@
+{
+ "master": "ot_v41_rom_elem_q_qxpq_w10_gb_hw",
+ "empty_cells": [
+  "ot_rom_4096x274_m8"
+ ],
+ "dbu": 0.00025,
+ "pin_shapes_to_drawing": 794,
+ "db": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/logic/ot_v41_rom_elem_q_qxpq_w10_gb_hw.odb",
+ "gds": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/logic/ot_v41_rom_elem_q_qxpq_w10_gb_hw.gds",
+ "db_sha256": "7dcdc62058a77eeb199c355ba063846eca2ead7820badfa9bcd423c84cd8704d",
+ "view_lef": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/etile_seed/macros/ot_v41_rom_elem_q_qxpq_w10_gb_hw.lef",
+ "view_lef_sha256": "afd38224d9191315cc83ccc604befb83f7ea267fcfbeb46bdfd80ee1e93a780b"
+}
