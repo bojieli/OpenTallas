@@ -80,3 +80,11 @@ The runners are identical.
 The admitted units are codex3-headclk-r-cugr-e13.service
 (oth-ubuntu-846142-1796571079) and codex3-headclk-h-cugr-e13.service
 (oth-ubuntu-855589-1796571110).
+
+The first CUGR launches stopped in the kit's native non-port GRT hook.
+That hook requires BC/FF even when ORFS incremental repair is disabled.
+Both retries now use the kit's FF GRT config and preserve their original
+CTS checkpoint hashes. Both logs are written separately from the first
+launches. The epyc13 retries are codex3-headclk-r-cugr-ff-e13.service
+(oth-ubuntu-931949-1796571338) and codex3-headclk-h-cugr-ff-e13.service
+(oth-ubuntu-931797-1796571338).
