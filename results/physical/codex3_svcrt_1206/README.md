@@ -23,3 +23,13 @@ EXTRACTED TT setup, internal FF hold, router DRC, fresh DRC, all-layer shorts, m
 ## Sibling handoff
 
 SVC-ARRIVAL's corrected probe bind passed across the 23 sibling types, epyc8 `oth-ubuntu-1465898-1796549995`. Its canonical whole-die readiness gate is epyc8 `oth-ubuntu-2483402-1796551628`. The earlier 24-type run refused the scope of the repriced event. This lane stopped its own redundant scoped gate by exact unit after the canonical gate took ownership. No plan, queue, or family configuration was changed.
+
+## Stock-reset CTS candidate
+
+Epyc9 `oth-ubuntu-2633427-1796558929` reused the exact corrected legal ODB and SDC from the epyc8 backup. Its sole physical hook change omits the optional T2 reset topology search. It retains native registered reset taps, post-CTS reset removal, and native timing and geometry gates. The registered reset leaf check passed 713 sinks, with a maximum hop of 299.943 µm against 300 µm.
+
+The stock-reset candidate completed native CTS, including the hook that stopped both predecessor builds. The exact pre- and post-subtree checkpoints remain available in `epyc9:/srv/opentallas-scratch2/claude/CODEX3-SVCRT/t4/stock-reset/synth/kit/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t4/base`. Post-CTS power binding checked 1,030,412 PG terminals with zero opens.
+
+Post-hook TT setup WNS is **ESTIMATE −351.17 ps**, TNS **ESTIMATE −72,804.2 ps**, with propagated clocks and placement RC. The native CTS raw hold estimate is −231.44 ps. Multi-scene repair is active before GRT. Detailed routing and EXTRACTED timing remain pending.
+
+The primary candidate on epyc13 `oth-ubuntu-2831392-1796548857` continues the T2 reset search. The sibling whole-die gate on epyc8 `oth-ubuntu-2483402-1796551628` returned NOT-READY because strict bind refused to emit with fewer than two workers. SVC-ARRIVAL started its retry on epyc10 `oth-ubuntu-1587649-1796567135` with a 300 GiB lease.
