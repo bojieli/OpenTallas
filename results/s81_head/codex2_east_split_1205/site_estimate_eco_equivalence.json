@@ -1,0 +1,1 @@
+{"added_buffers": {"BUFx10_ASAP7_75t_L": 1, "HB4xp67_ASAP7_75t_R": 7104}, "candidate_instances": 179176, "compared_nets": 135427, "original_instances": 172088, "permuted_cells": 1, "removed_buffers": {"BUFx12_ASAP7_75t_SL": 1, "BUFx6f_ASAP7_75t_L": 16}, "resized": 14, "verdict": "PASS"}
