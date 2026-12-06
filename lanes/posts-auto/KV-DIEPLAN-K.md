@@ -1,0 +1,1 @@
+- 2026-12-06 03:40 PST DONE [KV-DIEPLAN-K] ot-run oth-ubuntu-2766794-1796556081 on civil-redfish: rc=0 after 1164 s, ended 11:40:38, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-K/chk14.otrun.log, cmd: --mem 16 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-DIEPLAN-K --hosts epyc10 -- bash /srv/opentallas-scratch2/claude/KV-DIEPLAN-K/
