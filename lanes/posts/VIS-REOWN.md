@@ -14893,3 +14893,4 @@
 - 2026-12-05 21:50 PST REVIEW NEEDED [VIS-REOWN -> CODEX-X, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 kit GRT render intel2:/dev/shm/CODEX-X/before-repair/kit/vis_review/grt-1205-2115PST (34 min)
   [redirect] CODEX-X -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
+- 2026-12-05 21:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? detail_packalign GRT owner CODEX-AC (65 min since queued, epyc13); S81 slice_station__t24 PLACE-GP owner kw43-wave-1109n (65 min since queued, intel2). 
