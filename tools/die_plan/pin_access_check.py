@@ -245,6 +245,17 @@ def classify(d, pin, ev, min_sites=1):
     return "NO_TRACK"
 
 
+ACTION = {
+    "UNDER_PG": "pg_pin_notch.tcl with OT_PG_PIN_NOTCH_PINS=<--names file> before detail route, or move the stripe in the PDN",
+    "PIN_END": "extend the pin in the view (M5/M6 pin patch to the next on-track via) or trim the blocking stripe (pg_pin_notch.tcl)",
+    "OBSTRUCTION": "carve the obstruction in the view (pin-side OBS cut) or move the pin",
+    "NO_TRACK": "move the pin onto the track grid / lengthen it in the plan (pin_track_snap)",
+    "EDGE": "inset the pin from the die / instance edge",
+    "TOP_LAYER": "route with image openroad/orfs:asap7lock-ot6 and OT_DRT_TOP_WRONGWAY=1 (patch 80; OT_ORPATCH_PROFILE=ot6-drt)",
+    "PORT_CLOCK": "seeded / ECO route: OT_ECO_DRT_PRE_CHAIN=port_clock_reopen.tcl OT_ECO_REOPEN_PORT_CLOCKS=1 (DRT-0206)",
+}
+
+
 def run_check(d, down=False, min_sites=1, limit=0):
     rows, cnt = [], collections.Counter()
     for pin in d.pins:
@@ -258,7 +269,7 @@ def run_check(d, down=False, min_sites=1, limit=0):
             cnt["PORT_CLOCK"] += 1
         if c != "OK" or tag:
             rows.append(dict(cls=c, tag=tag, kind=pin["kind"], name=pin["name"], net=pin["net"], layer=pin["layer"], rect=pin["rect"],
-                             sites=len(ev["sites"]), planar=ev["planar"], reasons=dict(ev["reasons"])))
+                             sites=len(ev["sites"]), planar=ev["planar"], action=ACTION.get(c, "") or ACTION.get(tag, ""), reasons=dict(ev["reasons"])))
         if limit and sum(1 for _ in rows) >= limit:
             break
     return rows, cnt
