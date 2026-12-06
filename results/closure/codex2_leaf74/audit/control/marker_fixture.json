@@ -1,0 +1,108 @@
+{
+  "source_control": "b3.dKqKKqeC/summary.json",
+  "control_summary_sha256": "b102f6965bd62d2ad61104071de342d108f77721714e7b8cbef50169a1d12fee",
+  "implementation_sha256": "1c21a96796c4b624772eb7bd04f9678be6cee4fe3d4433f00a969ee9f02b1e20",
+  "input": "synthetic center and edge-touch rectangles on real B3 memory footprints",
+  "cases": 14,
+  "actual_merged_markers_tested": 0,
+  "examples": [
+    {
+      "mode": "inside",
+      "target": "u_bound.u_u_lf4_u_vn_u_a/u_h0",
+      "native_zone": "HARDCORE",
+      "supplemental_zone": "HARDCORE",
+      "hit": true
+    },
+    {
+      "mode": "touch_only",
+      "target": "u_bound.u_u_lf4_u_vn_u_a/u_h0",
+      "native_zone": "HARDCORE",
+      "supplemental_zone": "HARDCORE",
+      "hit": false
+    },
+    {
+      "mode": "inside",
+      "target": "u_bound.u_u_lf4_u_vn_u_b/u_h1",
+      "native_zone": "HARDCORE",
+      "supplemental_zone": "HARDCORE",
+      "hit": true
+    },
+    {
+      "mode": "touch_only",
+      "target": "u_bound.u_u_lf4_u_vn_u_b/u_h1",
+      "native_zone": "HARDCORE",
+      "supplemental_zone": "HARDCORE",
+      "hit": false
+    },
+    {
+      "mode": "inside",
+      "target": "u_bound.u_u_lf4_u_vp_u_b0",
+      "native_zone": "PARENT",
+      "supplemental_zone": "UNCHECKED",
+      "hit": true
+    },
+    {
+      "mode": "touch_only",
+      "target": "u_bound.u_u_lf4_u_vp_u_b0",
+      "native_zone": "PARENT",
+      "supplemental_zone": "PARENT",
+      "hit": false
+    },
+    {
+      "mode": "inside",
+      "target": "u_bound.u_u_lf4_u_vp_u_b1",
+      "native_zone": "PARENT",
+      "supplemental_zone": "UNCHECKED",
+      "hit": true
+    },
+    {
+      "mode": "touch_only",
+      "target": "u_bound.u_u_lf4_u_vp_u_b1",
+      "native_zone": "PARENT",
+      "supplemental_zone": "PARENT",
+      "hit": false
+    },
+    {
+      "mode": "inside",
+      "target": "u_bound.u_u_lf4_u_vq/g_xr.u_xm",
+      "native_zone": "HARDCORE",
+      "supplemental_zone": "HARDCORE",
+      "hit": true
+    },
+    {
+      "mode": "touch_only",
+      "target": "u_bound.u_u_lf4_u_vq/g_xr.u_xm",
+      "native_zone": "HARDCORE",
+      "supplemental_zone": "HARDCORE",
+      "hit": false
+    },
+    {
+      "mode": "inside",
+      "target": "u_bound.u_u_lf4_u_vsw/u_l.u_la.g_m\\[0\\].u_m",
+      "native_zone": "HARDCORE",
+      "supplemental_zone": "HARDCORE",
+      "hit": true
+    },
+    {
+      "mode": "touch_only",
+      "target": "u_bound.u_u_lf4_u_vsw/u_l.u_la.g_m\\[0\\].u_m",
+      "native_zone": "HARDCORE",
+      "supplemental_zone": "HARDCORE",
+      "hit": false
+    },
+    {
+      "mode": "inside",
+      "target": "u_bound.u_u_lf4_u_vsw/u_l.u_lb.g_m\\[0\\].u_m",
+      "native_zone": "HARDCORE",
+      "supplemental_zone": "HARDCORE",
+      "hit": true
+    },
+    {
+      "mode": "touch_only",
+      "target": "u_bound.u_u_lf4_u_vsw/u_l.u_lb.g_m\\[0\\].u_m",
+      "native_zone": "HARDCORE",
+      "supplemental_zone": "HARDCORE",
+      "hit": false
+    }
+  ]
+}

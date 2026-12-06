@@ -1,0 +1,180 @@
+{
+  "dbu_um": 1000,
+  "parent_instances": 27,
+  "independent_odb_boxes": 27,
+  "by_master": {
+    "ot_sram_1r1w_128x256_m1_r2c2": 5,
+    "ot_sram_1r1w_512x128_m4_r0c0": 2
+  },
+  "footprints": [
+    {
+      "path": "u_bound.u_u_lf4_u_vn_u_a/u_h0",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "S/R0",
+      "bbox_dbu": [
+        801708,
+        451452,
+        896532,
+        492516
+      ],
+      "bbox_um": [
+        801.708,
+        451.452,
+        896.532,
+        492.516
+      ],
+      "level": "nested"
+    },
+    {
+      "path": "u_bound.u_u_lf4_u_vn_u_b/u_h1",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "S/R0",
+      "bbox_dbu": [
+        810348,
+        213852,
+        905172,
+        254916
+      ],
+      "bbox_um": [
+        810.348,
+        213.852,
+        905.172,
+        254.916
+      ],
+      "level": "nested"
+    },
+    {
+      "path": "u_bound.u_u_lf4_u_vp_u_b0",
+      "master": "ot_sram_1r1w_512x128_m4_r0c0",
+      "orient": "FS",
+      "bbox_dbu": [
+        717228,
+        74508,
+        886596,
+        103668
+      ],
+      "bbox_um": [
+        717.228,
+        74.508,
+        886.596,
+        103.668
+      ],
+      "level": "top"
+    },
+    {
+      "path": "u_bound.u_u_lf4_u_vp_u_b1",
+      "master": "ot_sram_1r1w_512x128_m4_r0c0",
+      "orient": "FS",
+      "bbox_dbu": [
+        812268,
+        596172,
+        981636,
+        625332
+      ],
+      "bbox_um": [
+        812.268,
+        596.172,
+        981.636,
+        625.332
+      ],
+      "level": "top"
+    },
+    {
+      "path": "u_bound.u_u_lf4_u_vq/g_xr.u_xm",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "S/R0",
+      "bbox_dbu": [
+        316572,
+        587532,
+        411396,
+        628596
+      ],
+      "bbox_um": [
+        316.572,
+        587.532,
+        411.396,
+        628.596
+      ],
+      "level": "nested"
+    },
+    {
+      "path": "u_bound.u_u_lf4_u_vsw/u_l.u_la.g_m\\[0\\].u_m",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "FS/R0",
+      "bbox_dbu": [
+        185436,
+        887772,
+        280260,
+        928836
+      ],
+      "bbox_um": [
+        185.436,
+        887.772,
+        280.26,
+        928.836
+      ],
+      "level": "nested"
+    },
+    {
+      "path": "u_bound.u_u_lf4_u_vsw/u_l.u_lb.g_m\\[0\\].u_m",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "FS/R0",
+      "bbox_dbu": [
+        185436,
+        833772,
+        280260,
+        874836
+      ],
+      "bbox_um": [
+        185.436,
+        833.772,
+        280.26,
+        874.836
+      ],
+      "level": "nested"
+    }
+  ],
+  "invalid_native_bboxes": [
+    {
+      "inst": "",
+      "master": "ot_sram_1r1w_512x128_m4_r0c0",
+      "bbox": [
+        1.0,
+        1.0,
+        -1.0,
+        -1.0
+      ]
+    },
+    {
+      "inst": "",
+      "master": "ot_sram_1r1w_512x128_m4_r0c0",
+      "bbox": [
+        1.0,
+        1.0,
+        -1.0,
+        -1.0
+      ]
+    }
+  ],
+  "native_unnamed_empty_instances": 2,
+  "source": {
+    "routed_def_sha256": "1835d2e914053e5fb9c43ac73a546ca2cd766df1a66408597cc97834f2f1a520",
+    "native_cells_sha256": "2253c04e419d197523db649ed7c3c581ee74a2bd617a49618aed3dd3d4103ab9",
+    "nested_receipt_sha256": "fcc8f119f7c20ac4ada9a5784041fd4f2c0ab21900154008a0cec9aff8f0fecc",
+    "bound_lefs_sha256": {
+      "dsfd_su_t_rxsb": "83d5aff862cea7e07a99a49d2c4e45231a244882b70de62d6264e2b0d8153e30",
+      "dsfd_su_t_rxsf": "7b62b079dd79ad683e20791dcd3ce5dad5e90254bd7b90f6434608cae49fd014",
+      "ot_dsrom_su_hcpost_lane_pr": "6d30752d8cca3bd70a5f045cf5327ca4c2bc083cf3b21776251640b7e88764ec",
+      "ot_s81sl_ve_m": "d1253ccf988540e8ce501c584d745ebbb26de483e6fae81e03610bafa31da2b8",
+      "ot_s81sl_ve_s": "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304",
+      "ot_s81sl_vn_a": "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204",
+      "ot_s81sl_vn_b": "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956",
+      "ot_s81sl_vq": "bcd1a6c6d1a9780c106d1c7fcda6b1446e1187d6a73dc685eb83c7301d10c5ef",
+      "ot_s81sl_vs": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7",
+      "ot_s81sl_vsw": "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9",
+      "ot_sram_1r1w_512x128_m4_r0c0": "5cbda584527666aacb548f9288d8f986436edf9d106e01efdd6979d7ccf6de23"
+    }
+  },
+  "marker_data": "ABSENT",
+  "examined_markers": null
+}

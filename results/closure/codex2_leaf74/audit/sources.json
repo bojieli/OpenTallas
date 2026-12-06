@@ -1,0 +1,44 @@
+{
+  "schema": "opentallas.codex2_leaf74.audit_sources.v1",
+  "image_tag": "openroad/orfs:asap7lock",
+  "image_id": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "short_scan": {
+    "runtime_revision": "ec45ba4f2571",
+    "source": "tools/physloop/actions/short_scan.py",
+    "sha256": "4536e2d6dfb2ea4d05dce49ebe25327f557079228090b083dc5d6095763ce583"
+  },
+  "kit_tool_source": "/srv/opentallas-scratch2/claude/rt/35103437fd86",
+  "kit_files": {
+    "partition_ir.py": "d6be8ff7017f1bd28322ca1209355d8b83a84803c74b61970b352517b76f6888",
+    "signoff.py": "5378dc6bc2d198202c601d9e235c3f7eb471bef11d954fa21188028cd83c3ff2",
+    "signoff_profile.py": "9e804c486c854754f803ae650e9617a23b2506d2e7ab2cd965ef61e17d3fbdc7",
+    "sdc_lint.py": "e74b94b7886e28751c4ed20a25a664aafb6b2a9e9f08db8958a33162b8d89683",
+    "pair_skew.tcl": "fa7ed8c8ffc500f084c84455cc06d4157b64d4f4b87dff681f57cf536041399e",
+    "abstract_exact.py": "ab581a8d8645531f3b64fba76a02dc0b6c5ec25d7f423c6b6ccc8674dc530611",
+    "abstract_detail.py": "95254f1f88f4d1a53ce5d8c9bb776c6030b3f1f63685a06a302e0ec04300a042",
+    "kvpc_exact_m45.py": "709889254f7e69a770c8bcf01131ff9f19ecfefe88e0aeea9d410e93f44c9772",
+    "m8_grant.py": "f0934c00ad114b952d28ad594a7a6ce05b6884a50db4ae17f9f4a14456d2bfe9",
+    "merged_gds_drc.py": "a1ee6bfded764e3ff0177bdd982f5601d2451f2d982ef5e1b981e693d5c5a4ef",
+    "merged_gds_drc_pya.py": "b16b97b0bb85ea0749f6fc21d03bf4b95eb78d3668a96b176f67a5ffd1e28312",
+    "merged_net_witness.py": "759bd7570b340fbde35180651c27f92ffe7524427683f4939cd40b7439991570",
+    "merged_net_witness_odb.py": "02c8874097aa2603010645fcec8fc2d2c3e8cb281557619e7801c73121845b9c",
+    "merged_drc_record.py": "09ef82d446b7c1067f467ed10734984aa8c7d0cf091ba12fe3fe54b4dd20d3fd",
+    "nomcap/MANIFEST.json": "55dde3f760abfc6296537e5d26b87edfa6ef1e8560ecd6464e3caa7a0b3a0061",
+    "tools_rev.json": "cf2f5187e783b706926c4d58afc569c19b247fe70e53c4e190995bd709cb95ad",
+    "constraint.sdc": "bc3424202ed3a952e88e13b8c8c90fd8627597bc0ace73ac26c5aa80d8115d96"
+  },
+  "packed_logic": {
+    "core_map_sha256": "5c2f455d413c386adbb85698fd796ac36f2f598b44291e697c598a0bf98dcbb1",
+    "receipts_sha256": "32219cb525b97bdb1380c69af3f240c6ab633e3886c0e648853ad12ef19448f6"
+  },
+  "nested_source_odb_receipt_sha256": "fcc8f119f7c20ac4ada9a5784041fd4f2c0ab21900154008a0cec9aff8f0fecc",
+  "b3_control": {
+    "odb_sha256": "6cc4acd69e97418d52c160dcd86a5a85b5fa19306da39f114c124ec0a318037d",
+    "def_sha256": "1835d2e914053e5fb9c43ac73a546ca2cd766df1a66408597cc97834f2f1a520",
+    "nested_unit": "epyc9/oth-ubuntu-1857533-1796527597",
+    "parent_unit": "epyc10/oth-ubuntu-2376316-1796527700",
+    "receipt_sha256": "b102f6965bd62d2ad61104071de342d108f77721714e7b8cbef50169a1d12fee",
+    "measured_geometry_code_sha256": "b16461e352c5c641f67e82d9503ef96e4d5e9e33975924d45d62298042131e64",
+    "tested_code_sha256": "1c21a96796c4b624772eb7bd04f9678be6cee4fe3d4433f00a969ee9f02b1e20"
+  }
+}

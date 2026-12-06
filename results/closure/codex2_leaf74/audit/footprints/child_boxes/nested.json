@@ -1,0 +1,133 @@
+{
+  "ot_s81sl_vn_a": {
+    "master": "ot_s81sl_vn_a",
+    "odb_sha256": "3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53",
+    "block": "ot_s81sl_vn_a",
+    "dbu_um": 1000,
+    "die_dbu": [
+      0,
+      0,
+      356400,
+      164160
+    ],
+    "memories": [
+      {
+        "inst": "u_h0",
+        "master": "ot_sram_1r1w_128x256_m1_r2c2",
+        "orient": "R0",
+        "bbox_dbu": [
+          73440,
+          60480,
+          168264,
+          101544
+        ],
+        "xy_dbu": [
+          73440,
+          60480
+        ]
+      }
+    ]
+  },
+  "ot_s81sl_vn_b": {
+    "master": "ot_s81sl_vn_b",
+    "odb_sha256": "5f7472e812915fd747edc29a7709b2eea1c6e3941f0cd2633a0d047fec0bbcb9",
+    "block": "ot_s81sl_vn_b",
+    "dbu_um": 1000,
+    "die_dbu": [
+      0,
+      0,
+      356400,
+      172800
+    ],
+    "memories": [
+      {
+        "inst": "u_h1",
+        "master": "ot_sram_1r1w_128x256_m1_r2c2",
+        "orient": "R0",
+        "bbox_dbu": [
+          73440,
+          64800,
+          168264,
+          105864
+        ],
+        "xy_dbu": [
+          73440,
+          64800
+        ]
+      }
+    ]
+  },
+  "ot_s81sl_vq": {
+    "master": "ot_s81sl_vq",
+    "odb_sha256": "9e4df6ba54ba9220f59a4c60b856aa1d3aebfa9fc98c7b062b2fe69b5169fe45",
+    "block": "ot_s81sl_vq",
+    "dbu_um": 1000,
+    "die_dbu": [
+      0,
+      0,
+      172800,
+      129600
+    ],
+    "memories": [
+      {
+        "inst": "g_xr.u_xm",
+        "master": "ot_sram_1r1w_128x256_m1_r2c2",
+        "orient": "R0",
+        "bbox_dbu": [
+          55296,
+          2160,
+          150120,
+          43224
+        ],
+        "xy_dbu": [
+          55296,
+          2160
+        ]
+      }
+    ]
+  },
+  "ot_s81sl_vsw": {
+    "master": "ot_s81sl_vsw",
+    "odb_sha256": "1b153a66d6971fdb5acb6d36cf6bdc2a1a0fe7a141160c20f3763a3f51b6ce75",
+    "block": "ot_s81sl_vsw",
+    "dbu_um": 1000,
+    "die_dbu": [
+      0,
+      0,
+      224640,
+      224640
+    ],
+    "memories": [
+      {
+        "inst": "u_l.u_la.g_m\\[0\\].u_m",
+        "master": "ot_sram_1r1w_128x256_m1_r2c2",
+        "orient": "R0",
+        "bbox_dbu": [
+          107568,
+          64800,
+          202392,
+          105864
+        ],
+        "xy_dbu": [
+          107568,
+          64800
+        ]
+      },
+      {
+        "inst": "u_l.u_lb.g_m\\[0\\].u_m",
+        "master": "ot_sram_1r1w_128x256_m1_r2c2",
+        "orient": "R0",
+        "bbox_dbu": [
+          107568,
+          118800,
+          202392,
+          159864
+        ],
+        "xy_dbu": [
+          107568,
+          118800
+        ]
+      }
+    ]
+  }
+}
