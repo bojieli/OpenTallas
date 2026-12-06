@@ -75188,3 +75188,6 @@ epyc8 has no AGIdock key (I did not copy a key to it), so the stream still goes 
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 22:23 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc9 route oth-ubuntu-3039809-1796530469. Latest router line     elapsed time = 00:44:56, memory = 39306.39 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC/hold_route.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 22:23 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-PUB-R6, QC-PUB-R7, QC-PUB; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC coll_core PLACE-GP 41h20m intel2:/srv/opentallas-scratch2/claude/QC-PUB-R6/coll_v4_route_1203/gen/coll_core/vis_review/place-gp-1204-0445PST
+  [redirect] QC-PUB-R6 -> QC-PUB (chain end QC-PUB-R7 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] QC-PUB-R6 -> QC-PUB-R7 (stood down; chain QC-PUB-R6 > QC-PUB-R7)
