@@ -5880,7 +5880,8 @@ class Binder:
             for pn, bits in sorted(c.ports.items()):
                 dd = G.dirs[ci].get(pn)
                 if dd == "output":
-                    conns.append((pn, drv_w[(ci, pn)]))
+                    conns.append((pn, self.pc.intercept(p, (r, sv_id(r)), pn, "output", drv_w[(ci, pn)], len(bits), body)
+                                  if self.pc else drv_w[(ci, pn)]))     # PV-ELASTIC: plan_cells intercepts[] (absent = as before)
                 elif dd == "input":
                     e = [expr(self.sinks[(ci, pn, i)], ci, pn, i) for i in range(len(bits))]
                     if pn in core_gate_ports.get(c.module, ()):
@@ -6019,7 +6020,8 @@ class Binder:
                                         f"(.clk(clk), .d({_concat(e)}), .q({lk}));  // core_input_lockup (NK hold class)")
                             e = [lk]
                     e = emit_lp(e, (lambda rd_: not rd_) if lp_pre else (lambda rd_: True))
-                    conns.append((pn, _concat(e)))
+                    conns.append((pn, self.pc.intercept(p, (r, sv_id(r)), pn, "input", _concat(e), len(bits), body)
+                                  if self.pc else _concat(e)))
             conns += bumps.get(ci, [])
             if G.kind[ci] == "glue":
                 native = getattr(self, "_native_glue", None)
@@ -6057,6 +6059,8 @@ class Binder:
                 conns = [(pn, e) for pn, e in conns if pn not in hide]
             cs = ",\n".join(f"        .{pn}({e})" for pn, e in conns)
             insts.append(f"    // as-built {c.path}\n    {c.module}{pstr} {short_id('u_' + r, 90)} (\n{cs}\n    );")
+        if self.pc:
+            self.pc.intercept_check(p)     # PV-ELASTIC: an intercepts[] row that met no leaf pin is an error
         if ts_on and ts_cfg["r8_keep"]:
             # R8-KEEP (FABLE-FIX-QC-STRAP 11-21, sub-key "r8_keep": true; absent = nothing here runs): identical fixed pads of
             # several R8 strap sites stay one chain per site (ot_dp_dly_keep), so opt_merge cannot fold them into one flop

@@ -10,6 +10,13 @@ physical/die_plan/qwen_kvsys/bind/plan_cell_conns_v34.json) with, PER PLAN PARTI
   leaf_binds[]  = {inst, port, drivers[]}: a leaf input port driven straight from plan signals (LSB-first)
   bus_drivers[] = {bus, drivers[]}: an out bus assembled from plan signals (LSB-first)
   rewired[]     = {sink: {inst, port, bits?}, driver: entry}: an as-built leaf input whose driver the plan changes
+  intercepts[]  = {inst, port, cell, in, out}: plan cell CELL sits ON the whole pin PORT of leaf INST (PV-ELASTIC 12-06,
+                  e.g. the elastic front of a hardened P.V bank).  Leaf INPUT port: the cell input IN takes the
+                  expression the binder would have put on the pin (lane landing, pads, relay_depth / pipe stages and
+                  all) and the pin takes the cell output OUT.  Leaf OUTPUT port: the leaf drives IN and every consumer
+                  of the leaf output reads OUT.  Emission only: the bound graph, lanes and depths are unchanged (the
+                  cell's own latency is NOT in bind_latency).  Widths must be equal; IN must have no conns entry; an
+                  intercept whose leaf / port / cell is not found is an error (PLAN_CELL_INTERCEPT), never a constant.
   entry kinds   : {"bus": B, "bits": [lo, hi]}  (in bus: its registered q; out bus: its data d)
                   {"epoch": B}  (the in-boundary epoch of in bus B)   {"net": "clk" | "rst_n"}
                   {"inst": LEAF, "port": P, "bits": [lo, hi]}  {"cell": INST, "port": P, "bits": [lo, hi]}
@@ -93,6 +100,7 @@ class PlanCells:
                     B.extra_lib.append(f)
         # per plan type: leaf-bit drivers, plan out-bus bit drivers
         self.leafdrv, self.busdrv, self.celldrv, self.explicit = {}, {}, {}, {}
+        self.icpt, self.icpt_used = self._intercept_tables(), defaultdict(set)
         for tn, t in self.T.items():
             self.leafdrv[tn], self.busdrv[tn] = self._resolve(tn, t)
         # EFAULT-STAGE (opt-in asbuilt.efault_stage, bind_efault_stage.py; absent = nothing below runs)
@@ -181,6 +189,72 @@ class PlanCells:
 
     def ptype(self, p):
         return self.ptype0.get(p)
+
+    # ---------------------------------------------------------------- intercepts (PV-ELASTIC 12-06)
+    def _intercept_tables(self):
+        """{plan type: {(leaf inst, leaf port): row}} of the intercepts[] rows; a duplicate key or a cell input that is
+        also wired through conns is an error"""
+        out = {}
+        for tn, t in self.T.items():
+            tab = {}
+            for row in t.get("intercepts", []):
+                k = (row["inst"], row["port"])
+                c = t.get("cells", {}).get(row["cell"])
+                if k in tab:
+                    self.B.errors.append(f"PLAN_CELL_INTERCEPT {tn}: {k[0]}.{k[1]} intercepted twice")
+                elif c is None:
+                    self.B.errors.append(f"PLAN_CELL_INTERCEPT {tn}: {k[0]}.{k[1]} names unknown plan cell {row['cell']}")
+                elif c.get("conns", {}).get(row["in"]):
+                    self.B.errors.append(f"PLAN_CELL_INTERCEPT {tn}: {row['cell']}.{row['in']} has conns and an intercept")
+                else:
+                    tab[k] = row
+            if tab:
+                out[tn] = tab
+        return out
+
+    def _icpt_in_ports(self, pt):
+        return {(r["cell"], r["in"]): r for r in getattr(self, "icpt", {}).get(pt, {}).values()}
+
+    def intercept(self, p, names, port, direction, expr, nbits, body):
+        """bind emission hook for one leaf pin: names = the leaf's spellings (relative path, its SV id), direction
+        "input" | "output", expr = the pin's bound expression (input) or the leaf's driver wire (output), nbits its
+        width.  Returns what the leaf pin connects to (expr itself when the pin is not intercepted or the row is bad)."""
+        pt = self.ptype(p)
+        tab = getattr(self, "icpt", {}).get(pt)
+        if not tab:
+            return expr
+        row = next((tab[(n, port)] for n in names if (n, port) in tab), None)
+        if row is None:
+            return expr
+        self.icpt_used[p].add((row["inst"], row["port"]))
+        c = self.T[pt]["cells"][row["cell"]]
+        mod = self.iface.get(c["module"])
+        bad = None
+        if mod is None:
+            bad = f"module {c['module']} unknown"
+        elif mod.ports.get(row["in"], ("",))[0] != "input" or mod.ports.get(row["out"], ("",))[0] != "output":
+            bad = f"{c['module']}: {row['in']} must be an input and {row['out']} an output"
+        else:
+            wi, wo = (self.width(c["module"], row[k], c.get("params", {})) for k in ("in", "out"))
+            if wi != nbits or wo != nbits:
+                bad = f"widths pin {nbits} / {row['in']} {wi} / {row['out']} {wo} differ"
+        if bad:
+            self.B.errors.append(f"PLAN_CELL_INTERCEPT {p} ({pt}): {row['inst']}.{port} <-> {row['cell']}: {bad}")
+            return expr
+        iw, ow = f"ic_{row['cell']}__{row['in']}", f"pc_{row['cell']}__{row['out']}"
+        self.stats["intercepts"] += 1
+        if direction == "input":
+            body.append(f"    assign {iw} = {expr};  // plan intercept: bound driver of {row['inst']}.{port} -> {row['cell']}.{row['in']}")
+            return ow
+        body.append(f"    assign {expr} = {ow};  // plan intercept: consumers of {row['inst']}.{port} read {row['cell']}.{row['out']}")
+        return iw
+
+    def intercept_check(self, p):
+        """after the leaf instances of partition p were emitted: every intercepts[] row must have met its leaf pin"""
+        pt = self.ptype(p)
+        for k in sorted(set(getattr(self, "icpt", {}).get(pt, {})) - self.icpt_used[p]):
+            self.B.errors.append(f"PLAN_CELL_INTERCEPT {p} ({pt}): leaf pin {k[0]}.{k[1]} not found in the partition "
+                                 f"(the cell input stays an undriven wire)")
 
     # ---------------------------------------------------------------- analysis hooks
     def reserved_buses(self):
@@ -379,6 +453,7 @@ class PlanCells:
             _ptn = B.types[tn].get("split_of", tn)
             if not _P.types[_ptn].get("hard"):
                 inst_rst = {n: f"rst_n_t{k}" for n, k in _RT.leaf_cluster_inst_taps(_P, _ptn).items()}
+        icin = self._icpt_in_ports(pt)
         for inst, c in sorted(t["cells"].items()):
             mod = self.iface.get(c["module"])
             if mod is None:
@@ -392,6 +467,10 @@ class PlanCells:
                     continue
                 ents = c.get("conns", {}).get(port)
                 w = self.width(c["module"], port, c.get("params", {}))
+                if (inst, port) in icin:
+                    decl.append(f"    wire [{(w or 1) - 1}:0] ic_{inst}__{port};  // plan intercept: {icin[(inst, port)]['inst']}.{icin[(inst, port)]['port']}")
+                    cs.append(f"        .{port}(ic_{inst}__{port})")
+                    continue
                 cd = self.celldrv[pt]
                 if not ents and w and all((inst, port, j) in cd for j in range(w)):
                     atoms = [cd[(inst, port, j)] for j in range(w)]       # named as a sink of another cell's output

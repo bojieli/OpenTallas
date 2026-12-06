@@ -114,3 +114,70 @@ def test_plan_cell_lane_with_zero_bits_is_a_bind_error():
     assert [e.split()[1] for e in errs] == ["L495:", "L496:"]
     assert all(e.startswith("PLAN_CELL_LANE_EMPTY") and "pc_v3" in e for e in errs)
     assert cells.empty_lane_errors([{"id": "L7", "src": "pc_a", "oname": "i_x"}]) == []
+
+
+def _icpt_cells(rows, conns=None):
+    """PV-ELASTIC 12-06: a PlanCells with one front cell and intercepts[] rows, no binder run"""
+    from collections import defaultdict
+    binder = SimpleNamespace(plan={"partition_types": {"pv": {}}}, types={"pv": {}}, wavefront_plan=lambda: None, errors=[])
+    cells = PlanCells.__new__(PlanCells)
+    cells.B = binder
+    cells.ptype0 = {"pv_N_7": "pv"}
+    cells.T = {"pv": {"cells": {"el0": {"module": "front", "params": {}, "conns": dict({"clk": [{"net": "clk"}]}, **(conns or {}))}},
+                      "intercepts": rows}}
+    w = {"clk": 1, "pv2": 256, "o_pv2": 256, "bank_fault": 1, "sf": 1, "pvt2": 4}
+    cells.iface = {"front": SimpleNamespace(ports={"clk": ("input", None), "pv2": ("input", None), "pvt2": ("input", None),
+                                                   "bank_fault": ("input", None), "o_pv2": ("output", None), "sf": ("output", None)})}
+    cells.width = lambda m, port, params: w.get(port)
+    cells.busdrv, cells.celldrv, cells.efs_cfg = {}, {"pv": {}}, None
+    cells.stats = defaultdict(int)
+    cells.icpt, cells.icpt_used = cells._intercept_tables(), defaultdict(set)
+    return cells, binder
+
+
+def test_intercept_input_and_output_pin_of_a_hard_core():
+    rows = [{"inst": "pvg1_p0", "port": "s0__pv2", "cell": "el0", "in": "pv2", "out": "o_pv2"},
+            {"inst": "pvg1_p0", "port": "s0__fault", "cell": "el0", "in": "bank_fault", "out": "sf"}]
+    cells, binder = _icpt_cells(rows)
+    decl, body = [], []
+    cells.emit("pv_N_7", "pv", {}, {}, {}, {}, decl, body, [])
+    cell = body[-1]
+    assert ".pv2(ic_el0__pv2)" in cell and ".bank_fault(ic_el0__bank_fault)" in cell and ".o_pv2(pc_el0__o_pv2)" in cell
+    assert any(d.startswith("    wire [255:0] ic_el0__pv2;") for d in decl)
+    assert "PLAN_CELL_REF" in binder.errors[0] and "pvt2" in binder.errors[0] and len(binder.errors) == 1   # an input nobody drives stays an error
+    binder.errors.clear()
+    assert cells.intercept("pv_N_7", ("pvg1.p0", "pvg1_p0"), "s0__pv2", "input", "{a, b}", 256, body) == "pc_el0__o_pv2"
+    assert body[-1].startswith("    assign ic_el0__pv2 = {a, b};")
+    assert cells.intercept("pv_N_7", ("pvg1_p0",), "s0__fault", "output", "w_pvg1_p0_s0_fault", 1, body) == "ic_el0__bank_fault"
+    assert body[-1].startswith("    assign w_pvg1_p0_s0_fault = pc_el0__sf;")
+    assert cells.intercept("pv_N_7", ("pvg1_p0",), "s0__pe2", "input", "x", 32, body) == "x"      # not intercepted: as built
+    assert cells.intercept("hub_C", ("pvg1_p0",), "s0__pv2", "input", "x", 256, body) == "x"      # other partition: as built
+    cells.intercept_check("pv_N_7")
+    assert binder.errors == [] and cells.stats["intercepts"] == 2
+
+
+def test_intercept_fails_closed():
+    row = {"inst": "pvg1_p0", "port": "s0__pv2", "cell": "el0", "in": "pv2", "out": "o_pv2"}
+    cells, binder = _icpt_cells([row])
+    assert cells.intercept("pv_N_7", ("pvg1_p0",), "s0__pv2", "input", "x", 128, []) == "x"       # width mismatch: pin stays as built
+    assert "widths" in binder.errors[-1]
+    cells, binder = _icpt_cells([row])
+    cells.intercept_check("pv_N_7")                                                                # leaf pin never met
+    assert "not found in the partition" in binder.errors[-1]
+    for rows, conns, why in (([row, dict(row)], None, "intercepted twice"), ([dict(row, cell="nope")], None, "unknown plan cell"),
+                             ([row], {"pv2": [{"bus": "i_x", "bits": [0, 255]}]}, "has conns and an intercept"),
+                             ([dict(row, **{"in": "o_pv2"})], None, None)):
+        cells, binder = _icpt_cells(rows, conns)
+        if why is None:
+            cells.intercept("pv_N_7", ("pvg1_p0",), "s0__pv2", "input", "x", 256, [])
+            why = "must be an input"
+        assert any(why in e for e in binder.errors), (why, binder.errors)
+
+
+def test_no_intercepts_key_is_inert():
+    cells, binder = _icpt_cells([])
+    del cells.T["pv"]["intercepts"]
+    cells.icpt = cells._intercept_tables()
+    assert cells.icpt == {} and cells.intercept("pv_N_7", ("a",), "p", "input", "x", 1, []) == "x"
+    cells.intercept_check("pv_N_7")
+    assert binder.errors == []
