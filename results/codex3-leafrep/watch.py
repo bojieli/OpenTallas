@@ -11,6 +11,10 @@ from pathlib import Path
 LANE = Path("/srv/opentallas-scratch2/claude/CODEX3-LEAFREP")
 ARMS = (
     ("epyc10", "frozen-t74"),
+    ("epyc10", "clock-seat-t74"),
+    ("epyc13", "clock-seat-t74"),
+    ("epyc13", "frozen-fresh"),
+    ("epyc9", "frozen-fresh"),
     ("epyc10", "early-rcx-t74"),
     ("epyc10", "focused-pa-t74"),
     ("epyc9", "t53-retry"),
@@ -19,7 +23,7 @@ ARMS = (
 )
 POST = "lanes/posts/CODEX3-LEAFREP.md"
 MILESTONES = "lanes/posts/MILESTONES.md"
-STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "short", "merged", "resume_verified", "export")
+STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "fresh-retry", "fresh-highmem", "short", "short-packed", "vp-hold-paths", "merged", "resume_verified", "export")
 
 
 def digest_state(path):
@@ -145,7 +149,14 @@ while True:
                 progress = " / ".join(data["progress"])
                 route = f" official router DRC {data['router']}." if data["router"] is not None else ""
                 lines.append(f"{host} {arm} {summary}. {progress}{route}")
-            timing = "Prior ESTIMATE TT b0gap +0.57 ps at GRT and t53 -234.71 ps after GRT repair. Qualified EXTRACTED numbers, if any, are in stage-2 receipts."
+            timing_rows = []
+            for host, arm, data in state:
+                result = data["stage2"]
+                if result:
+                    tt = result["tt_setup_ps"]
+                    ff = result["ff_internal_hold_ps"]
+                    timing_rows.append(f"{host} {arm} EXTRACTED TT {tt:+.2f} ps, FF internal {ff:+.2f} ps")
+            timing = " / ".join(timing_rows) or "Prior ESTIMATE TT b0gap +0.57 ps at GRT and t53 -234.71 ps after GRT repair."
             publish(f"- {utc()} STATE CODEX3-LEAFREP | {' | '.join(lines)} | Original t74 pre_hat stage 1 exported on epyc9, official DRC 0, fresh advisory 1315, all-layer shorts 0; original timing excluded for seven displaced sites. {timing} Next: stage-1 export, clock/RCX timing, then filled merged verification. Durable scratch {LANE}, branch claude/codex3-leafrep-1206.")
             last_report = time.monotonic()
         if any(data["signed"] for _, _, data in state):
