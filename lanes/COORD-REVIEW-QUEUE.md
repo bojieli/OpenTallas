@@ -76174,3 +76174,5 @@ Rerun of the eligible-tree pass on epyc13 and epyc7 now finds 0 more deletable t
 2026-12-06 00:48:04 PST
 STATE CODEX3-HEADCLK. No lane unit yet. Existing H/West build on epyc9 headhl9-h-cts4.service / headhl9-w-cts4.service. Prior East R ESTIMATE (placement RC with measured GRT-clock tap arrivals) TT setup -186.00 ps, internal FF hold +1.90 ps; no EXTRACTED result. Preparing an R route baseline and a separately measured clock rebalance; will reuse H CTS checkpoint.
 - 2026-12-06 00:48 PST HOST-DOWN epyc8 since 12-06 08:45 UTC: timeout
+2026-12-06 00:48 PST
+STATE CODEX3-QCSEAM | Running: no race-3 units yet. Inherited completed epyc8 oth-ubuntu-4045044-1796529359 has 125 groups/50,491 bits at 833 ps, TT -19.309 ps and FF +3.775 ps in ctree/ILM static STA. EXTRACTED child ILMs only; modeled die RC and unrouted ECO, so no EXTRACTED parent timing. Two formerly negative unrestricted reset endpoints were repaired. Next: stage immutable evidence in the race-3 scratch, address compact-view SPEF annotation and measure propagated-clock/CPPR coverage, then check physical build path. PARENT-ALL.md absent from hub posts.
