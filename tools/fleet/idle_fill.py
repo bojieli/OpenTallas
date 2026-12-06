@@ -148,7 +148,16 @@ def run_once(dry=False, min_gb=48, min_idle=8, max_per_run=4, status=None, now=N
             hosts[h]["admits"] -= r["mem_gb"]; hosts[h]["idle"] -= r["threads"]
         launched += 1
     pending = [r for r in rows if not skip_reason(r, state, wave)]
-    line = f"{time.strftime('%FT%T', time.gmtime(now))}Z\tidle_hosts={','.join(free) or '-'}\tbacklog_pending={len(pending)}\tlaunched={launched}\t" + (";".join(acts) or ("idle host but backlog empty" if free and not pending else "nothing to do"))
+    wave_q = sum(1 for w in wave.values() if w.get("status") == "ENQUEUED")      # the wave's own rows (it launches them; never duplicated here)
+    if acts:
+        why = ";".join(acts)
+    elif free and not pending and wave_q:
+        why = f"idle host, backlog empty, wave has {wave_q} ENQUEUED rows: wave placement lag, not lack of work"
+    elif free and not pending:
+        why = "idle host, backlog empty AND no wave rows: lanes need to add work (idle_fill.py add)"
+    else:
+        why = "nothing to do"
+    line = f"{time.strftime('%FT%T', time.gmtime(now))}Z\tidle_hosts={','.join(free) or '-'}\tbacklog_pending={len(pending)}\twave_enqueued={wave_q}\tlaunched={launched}\t" + why
     if not dry:
         json.dump(state, open(st_path, "w"))
         open(os.path.join(D, "idle-events.tsv"), "a").write(line + "\n")

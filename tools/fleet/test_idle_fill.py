@@ -34,6 +34,13 @@ class IdleFill(unittest.TestCase):
         self.assertEqual(I.pick(rows, {}, wave, dict(admits=100, idle=40), ex)["id"], "c")
         self.assertIsNone(I.pick(rows, {"c": {}}, wave, dict(admits=100, idle=40), ex))
 
+    def test_wave_rows_explain_idle(self):
+        t = tempfile.mkdtemp(); I.D = t
+        import json
+        p = os.path.join(t, "w.json"); json.dump({"items": {"a": {"status": "ENQUEUED"}, "b": {"status": "RUNNING"}}}, open(p, "w"))
+        os.environ["KIT_WAVE_STATE"] = p
+        self.assertIn("wave has 1 ENQUEUED rows", I.run_once(status=ST)[0])
+
     def test_argv(self):
         r = row("x", portable="1", dir="/d")
         self.assertEqual(I.argv_for(r, "epyc7")[:3], ["ot-run", "--hosts", "epyc7"])
@@ -42,7 +49,7 @@ class IdleFill(unittest.TestCase):
     def test_run_once_dry_and_real(self):
         t = tempfile.mkdtemp(); I.D = t
         os.environ["KIT_WAVE_STATE"] = os.path.join(t, "none.json")
-        self.assertIn("idle host but backlog empty", I.run_once(status=ST)[0])
+        self.assertIn("backlog empty AND no wave rows", I.run_once(status=ST)[0])
         a = type("A", (), {c: "" for c in I.COLS})()
         a.id, a.stage, a.prio, a.kind, a.mem_gb, a.threads, a.portable, a.cmd = "i1", "1", "1", "arm", "48", "8", "0", "true"
         I.add(a)
