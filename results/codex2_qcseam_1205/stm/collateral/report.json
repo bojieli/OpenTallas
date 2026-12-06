@@ -1,0 +1,185 @@
+{
+  "E2": {
+    "fall": {
+      "groups": {
+        "sl_E2_sc->sl_E2_stm/x_fe_fw_i": {
+          "TT": 94.123817,
+          "bits": 554,
+          "FF": 419.442261
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_i": {
+          "TT": 315.753632,
+          "bits": 1,
+          "FF": 335.449005
+        }
+      },
+      "sha256": {
+        "receipt": "a50eaff80eed39b4a963680bd62d8c00c8f95999608586f3e4315f68609eb8d7",
+        "top": "5514c741d7d7f093dda46a5ec830cf5e2d77b9dab2ca1b7c7048fcdc58216b51",
+        "cone_verilog": "d0b61dc0e9c3ad69d190b888224c0a25fe0ba9555cf422e66769832cce24a44e",
+        "cone_spef": "38566e94ebdae599b9cf2f743017b60f26b26587d580c21e03804753016ccd8f",
+        "TT": "edf29dd1eee7425dc756444ad6f5029e3c0f60c0d7c58eee8f5044f013b4f979",
+        "FF": "71481fea30f672b276a95c2cc01d355cc7cbe572ab495d789b1d4b5ce3696701"
+      }
+    },
+    "rise": {
+      "groups": {
+        "sl_E2_sc->sl_E2_stm/x_fe_fw_i": {
+          "TT": 482.420319,
+          "bits": 554,
+          "FF": 27.803537
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_i": {
+          "TT": 699.937012,
+          "bits": 1,
+          "FF": -57.558403
+        }
+      },
+      "sha256": {
+        "receipt": "d9187a3bf5947d6aca57d6b44877a4a3b47c2b9235bc3ffccd22d52505d50bed",
+        "top": "5514c741d7d7f093dda46a5ec830cf5e2d77b9dab2ca1b7c7048fcdc58216b51",
+        "cone_verilog": "d0b61dc0e9c3ad69d190b888224c0a25fe0ba9555cf422e66769832cce24a44e",
+        "cone_spef": "38566e94ebdae599b9cf2f743017b60f26b26587d580c21e03804753016ccd8f",
+        "TT": "55b316c1586b4cc369ecd8dc869e7c90b230dee1fe5fc6072391eb3d4bb3ae23",
+        "FF": "22ac40f5a43537f245a509a71f679c7732f3bf72d625cb2b01a9fd23836c24b0"
+      }
+    },
+    "guard": {
+      "groups": {
+        "sl_E2_sc->sl_E2_stm/x_fe_fw_i": {
+          "TT": 482.420319,
+          "bits": 554,
+          "FF": 27.803537
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_i": {
+          "TT": 564.705627,
+          "bits": 1,
+          "FF": 33.592686
+        }
+      },
+      "sha256": {
+        "receipt": "f19fd5b56bfd33207f76cbe341367a3606f0f3b254c917f613a3e8eb37cf1d9b",
+        "top": "5514c741d7d7f093dda46a5ec830cf5e2d77b9dab2ca1b7c7048fcdc58216b51",
+        "cone_verilog": "d0b61dc0e9c3ad69d190b888224c0a25fe0ba9555cf422e66769832cce24a44e",
+        "cone_spef": "38566e94ebdae599b9cf2f743017b60f26b26587d580c21e03804753016ccd8f",
+        "TT": "671990edf60f1fc830ac5729fd6641fb115ce1bd25fccc0c68f723844c0352f0",
+        "FF": "4d0d910f680d7c0080f0f63ad3fe81991e8392583414005c7c483e6bd26d11a5"
+      }
+    }
+  },
+  "W0": {
+    "fall": {
+      "groups": {
+        "sl_W0_sc->sl_W0_stm/x_fe_fw_p1_i": {
+          "TT": 3.972822,
+          "bits": 553,
+          "FF": 504.812195
+        },
+        "sl_W0_sc->sl_W0_stm/cland_fstart_in_x_fe_fw_p1_i": {
+          "TT": 248.538971,
+          "bits": 1,
+          "FF": 410.929962
+        }
+      },
+      "sha256": {
+        "receipt": "0aa3ebefff98728e5de1967c5d9a675362ba99f1cfd23bbc77b553ebcec588d3",
+        "top": "4f20e6fcab8bce950afde637182a0532d704b40716fb4a159dda26fcfed6ada5",
+        "cone_verilog": "48113e7274a3823b6d0b1ef42a5bc2edf5c87b4a5719d874c6006cde6a5e0b61",
+        "cone_spef": "26fec61a18fd231b27bd0356e6aabfd68101441fd4b8c31ae78e572507a00a81",
+        "TT": "43af9a0969d26f8d8df947408c8ab07e1bd5688417f7ef000769de51bcb769ec",
+        "FF": "3169bd385d3fa9f8ce2a69767464f98fcc5dbf19a564c4f91317bf8c3430774a"
+      }
+    },
+    "rise": {
+      "groups": {
+        "sl_W0_sc->sl_W0_stm/x_fe_fw_p1_i": {
+          "TT": 396.574341,
+          "bits": 553,
+          "FF": 111.04895
+        },
+        "sl_W0_sc->sl_W0_stm/cland_fstart_in_x_fe_fw_p1_i": {
+          "TT": 628.414673,
+          "bits": 1,
+          "FF": 12.850165
+        }
+      },
+      "sha256": {
+        "receipt": "e3b51ae42cce47e24d9fac3041559ea2579b87c629460d5508553b32a497b30f",
+        "top": "4f20e6fcab8bce950afde637182a0532d704b40716fb4a159dda26fcfed6ada5",
+        "cone_verilog": "48113e7274a3823b6d0b1ef42a5bc2edf5c87b4a5719d874c6006cde6a5e0b61",
+        "cone_spef": "26fec61a18fd231b27bd0356e6aabfd68101441fd4b8c31ae78e572507a00a81",
+        "TT": "f2cd0f2ab5bca73537b84998903bf51c2e06987de82a71b55164a14740d47519",
+        "FF": "95621d4a387f7e5bdfb58980f1fcbe1c395f99f339e517a10104b390997349ad"
+      }
+    },
+    "guard": null
+  },
+  "W4": {
+    "fall": {
+      "groups": {
+        "sl_W4_sc->sl_W4_stm/x_fe_fw_p1_i": {
+          "TT": -2.114753,
+          "bits": 553,
+          "FF": 482.09436
+        },
+        "sl_W4_sc->sl_W4_stm/cland_fstart_in_x_fe_fw_p1_i": {
+          "TT": 287.634796,
+          "bits": 1,
+          "FF": 379.452026
+        }
+      },
+      "sha256": {
+        "receipt": "d2f68b1289a9adf66407ee49a768fa08e0c35b6f4c6dd79e96767239a6cda589",
+        "top": "00e3972c2f3e5f3d9c0b04816cd8293b9758c152906c547438586c281fc69b3e",
+        "cone_verilog": "b2d791a2950fe965d0d27fff8c9060c4fd99d5dfeebcd4e50631d8236696ebcc",
+        "cone_spef": "77bf0dec14c75bdb75fc0fadbd28f9c81bd7fa3cd5f1eb3eb1602bf1e8db19ba",
+        "TT": "99bc21926e269e8c1d9ba4689deac632fc55643f6b475cd22e7ab35e5c60042c",
+        "FF": "b8843951dcd5a70fe6ddd0b43bf57dff4388abd22aa505f7d712a4dddd230e50"
+      }
+    },
+    "rise": {
+      "groups": {
+        "sl_W4_sc->sl_W4_stm/x_fe_fw_p1_i": {
+          "TT": 377.516693,
+          "bits": 553,
+          "FF": 87.587715
+        },
+        "sl_W4_sc->sl_W4_stm/cland_fstart_in_x_fe_fw_p1_i": {
+          "TT": 658.92627,
+          "bits": 1,
+          "FF": -10.785151
+        }
+      },
+      "sha256": {
+        "receipt": "a99b2e826b720ce8bc4f33143c86eadb0c786acb4a375a799f6f989070a0c567",
+        "top": "00e3972c2f3e5f3d9c0b04816cd8293b9758c152906c547438586c281fc69b3e",
+        "cone_verilog": "b2d791a2950fe965d0d27fff8c9060c4fd99d5dfeebcd4e50631d8236696ebcc",
+        "cone_spef": "77bf0dec14c75bdb75fc0fadbd28f9c81bd7fa3cd5f1eb3eb1602bf1e8db19ba",
+        "TT": "3896ff2911a160f6352e058a7fb21655da8111528dd1b55b4928042ceddf2371",
+        "FF": "57ed55ee8c01b00a638758c21bd65cb0f962f3857c126ece80405e72d9d686d5"
+      }
+    },
+    "guard": {
+      "groups": {
+        "sl_W4_sc->sl_W4_stm/x_fe_fw_p1_i": {
+          "TT": 377.516693,
+          "bits": 553,
+          "FF": 87.587715
+        },
+        "sl_W4_sc->sl_W4_stm/cland_fstart_in_x_fe_fw_p1_i": {
+          "TT": 601.071167,
+          "bits": 1,
+          "FF": 37.712055
+        }
+      },
+      "sha256": {
+        "receipt": "07b1dda2cf7bde5a947a50cc4e3d1fecb0bb0d6450ae05ab231f600b71b108ae",
+        "top": "00e3972c2f3e5f3d9c0b04816cd8293b9758c152906c547438586c281fc69b3e",
+        "cone_verilog": "b2d791a2950fe965d0d27fff8c9060c4fd99d5dfeebcd4e50631d8236696ebcc",
+        "cone_spef": "77bf0dec14c75bdb75fc0fadbd28f9c81bd7fa3cd5f1eb3eb1602bf1e8db19ba",
+        "TT": "cbbe4c4f5020879bd95449789a0ace5c4b84dbe0e859182cbfd1b48dd5256a4a",
+        "FF": "63a889cf052ef8db67e21e33a6af5ee0880d00a295ca57f7a367cb856eb75d36"
+      }
+    }
+  }
+}
