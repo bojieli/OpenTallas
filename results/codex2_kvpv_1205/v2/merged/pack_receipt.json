@@ -1,0 +1,41 @@
+{
+  "unit": "oth-ubuntu-881191-1796523548",
+  "host": "epyc13",
+  "streams": {
+    "kv3_pv_pair": {
+      "gds_file": "kv3_pv_pair__6216df818b34.gds",
+      "capture_state": "native writer done; wrapper finalization pending",
+      "gds_sha256": "7acde868b6941fe3f61f8c058854f94d219814842af74082b0a00601dea8103d",
+      "gds_size": 192534912,
+      "def_sha256": "789231a52396854123ad47f5b1750db23704025b01fe54065ed7c57ef4020ec5",
+      "view_lef_sha256": "6216df818b34a867da5f8caec47a6a71a45486807366f62c60cfbf1976217ace",
+      "db_sha256": "5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2",
+      "empty_cells": [
+        "ot_sram_1r1w_32x128_m1"
+      ],
+      "pin_shapes_to_drawing": 1840
+    },
+    "kv_cland_w259_ns_fce84": {
+      "gds_file": "kv_cland_w259_ns_fce84__b3b83d05bbab.gds",
+      "capture_state": "native wrapper finalized",
+      "gds_sha256": "e0e19816a6345be69f5b055484166d612310873ce5309bd8ac9b1d3ec24e4ccc",
+      "gds_size": 9089714,
+      "def_sha256": "ce321b2224f52a42321f82d924d401d7fbee461db37d4e79cf9ac6eb944628e0",
+      "view_lef_sha256": "b3b83d05bbab235c41ab11bcbf8ad699b8ec986bc88ab8a38b32e03c87937640",
+      "db_sha256": "68409aeac6759653db8193414be810497317fdb119f13e9f3e14eec8aafcb228",
+      "empty_cells": [],
+      "pin_shapes_to_drawing": 561
+    },
+    "ot_qwen_tp8_pv_join_t": {
+      "gds_file": "ot_qwen_tp8_pv_join_t__22a1da211a7d.gds",
+      "capture_state": "native wrapper finalized",
+      "gds_sha256": "b965d2159dac52a5345aac096b8ff1ed682a8c226f8fca09df06b3b79392c72b",
+      "gds_size": 103767368,
+      "def_sha256": "0d7346fc179b43dd1fe0be3b1eff568081ca63af3855e789954be54db5f3ee8e",
+      "view_lef_sha256": "22a1da211a7d9dadd58ee989f618a5624b6830717b2798179e392bd9d0dfe503",
+      "db_sha256": "ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7",
+      "empty_cells": [],
+      "pin_shapes_to_drawing": 4697
+    }
+  }
+}
