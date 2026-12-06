@@ -83192,3 +83192,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/helper unit oth-ubuntu-2406872-1796580030 
   [redirect] REP-KV2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 10:24 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S7, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 ot_s81sl_leaf__t10 PLACE-GP 103h05m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/866fe34574/private/S7/ot_s81sl_leaf__t10_1202083914/gen/ot_s81sl_leaf__t10/vis_review/place-gp-1202-0300PST
   [redirect] S7 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 10:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 122 min, rt/current b5965366d2d7: exit 4 (see /home/ubuntu/merge-queue/log)
