@@ -1,0 +1,7 @@
+arm	checkpoint	TT_setup_ps	TT_TNS_ps	FF_internal_hold_ps	FF_internal_TNS_ps	FF_all_paths_hold_ps	FF_all_paths_TNS_ps	odb_sha256
+setup-first	branch	-40.162873	-345.202646	pending	pending	pending	pending	831586a4af25e7f06a44c19522a28c256fd4e2baa82d685274668a3f7db5673f
+setup-first	sized	5.237588	0	pending	pending	pending	pending	8fb23c24297251c2292ad95ae2a7370517e439234b08d00904f4b1c2b1cafaf2
+hold-first	buffered	-209.926743	-247.114330	pending	pending	pending	pending	867cfd79a1663b4b1964e59173052f639db84e8335b1bc866ee62c173c5a6153
+hold-first	sized-only	-206.947127	-216.050290	pending	pending	pending	pending	bcc834b7c2db65d598b28aadb9d6b9e09c113c6bf73c9a5b64eb20593d6ac320
+hold-joint	branch	-25.917379	-37.187586	3.009	0	-96.259	-192.324	415019b2f78d1f9f79c854e8d27c1143a123f559c3f982004c8d40be0ac4210d
+hold-joint	sized	-9.103163	-9.103163	3.009	0	-96.259	-192.324	420e0e2a78fcf5ae8bdfe74478df188698109652eeac3685f37311fb711d6778

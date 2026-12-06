@@ -1,0 +1,73 @@
+{
+  "inherited_status": "PROVISIONAL",
+  "source_proof": "/srv/opentallas-scratch2/claude/CODEX-AK/replay-source/overlay/provisional_views.json",
+  "verified_status": "FINAL",
+  "matches": {
+    "qfd_dv_s8x_prog_tt.lib": {
+      "sha256": "56ab946da0da9778e4a2d414be9e6be32ca7e414aa035931ee3e74d07a6a14ac",
+      "match": true,
+      "child_final": true,
+      "child_counted": "/srv/opentallas-scratch2/claude/CODEX-AK/source/qfd_dv_s8x_prog/signoff.json",
+      "source": "signed",
+      "final_sha256": {
+        "qfd_dv_s8x_prog_tt.lib": "56ab946da0da9778e4a2d414be9e6be32ca7e414aa035931ee3e74d07a6a14ac",
+        "qfd_dv_s8x_prog_ff.lib": "99544290c1d6a282054d5cd7abcf72d70d52982564934c072a88b633335c8070"
+      }
+    },
+    "qfd_dv_s8x_prog_ff.lib": {
+      "sha256": "99544290c1d6a282054d5cd7abcf72d70d52982564934c072a88b633335c8070",
+      "match": true,
+      "child_final": true,
+      "child_counted": "/srv/opentallas-scratch2/claude/CODEX-AK/source/qfd_dv_s8x_prog/signoff.json",
+      "source": "signed",
+      "final_sha256": {
+        "qfd_dv_s8x_prog_tt.lib": "56ab946da0da9778e4a2d414be9e6be32ca7e414aa035931ee3e74d07a6a14ac",
+        "qfd_dv_s8x_prog_ff.lib": "99544290c1d6a282054d5cd7abcf72d70d52982564934c072a88b633335c8070"
+      }
+    },
+    "qfd_dv_s8x_prog.lef": {
+      "sha256": "bc740a3a105e43fb29e17edeaad5c44365ddd4c7e1dbd49db2ceccfa3c8348f1",
+      "match": true,
+      "child_final": true,
+      "child_counted": "/srv/opentallas-scratch2/claude/CODEX-AK/source/qfd_dv_s8x_prog/signoff.json",
+      "source": "signed",
+      "final_sha256": {
+        "qfd_dv_s8x_prog_tt.lib": "56ab946da0da9778e4a2d414be9e6be32ca7e414aa035931ee3e74d07a6a14ac",
+        "qfd_dv_s8x_prog_ff.lib": "99544290c1d6a282054d5cd7abcf72d70d52982564934c072a88b633335c8070"
+      }
+    },
+    "qfd_dv_s8x_btab_tt.lib": {
+      "sha256": "2a4562b55e53735cdf7e4d06a4af6a98fd4ee6ed1c46374bbe88db2a6ec38dc5",
+      "match": true,
+      "child_final": true,
+      "child_counted": "/srv/opentallas-scratch2/claude/CODEX-AK/source/qfd_dv_s8x_btab/signoff.json",
+      "source": "signed",
+      "final_sha256": {
+        "qfd_dv_s8x_btab_tt.lib": "2a4562b55e53735cdf7e4d06a4af6a98fd4ee6ed1c46374bbe88db2a6ec38dc5",
+        "qfd_dv_s8x_btab_ff.lib": "4d62309b3c37e70cbb8e3a85dc03305f13835a537887e26ddc86c6f03f0258be"
+      }
+    },
+    "qfd_dv_s8x_btab_ff.lib": {
+      "sha256": "4d62309b3c37e70cbb8e3a85dc03305f13835a537887e26ddc86c6f03f0258be",
+      "match": true,
+      "child_final": true,
+      "child_counted": "/srv/opentallas-scratch2/claude/CODEX-AK/source/qfd_dv_s8x_btab/signoff.json",
+      "source": "signed",
+      "final_sha256": {
+        "qfd_dv_s8x_btab_tt.lib": "2a4562b55e53735cdf7e4d06a4af6a98fd4ee6ed1c46374bbe88db2a6ec38dc5",
+        "qfd_dv_s8x_btab_ff.lib": "4d62309b3c37e70cbb8e3a85dc03305f13835a537887e26ddc86c6f03f0258be"
+      }
+    },
+    "qfd_dv_s8x_btab.lef": {
+      "sha256": "c89c6cde6416ef42c030e270af8baf54a47599c64f39850b7d6440a9e665b668",
+      "match": true,
+      "child_final": true,
+      "child_counted": "/srv/opentallas-scratch2/claude/CODEX-AK/source/qfd_dv_s8x_btab/signoff.json",
+      "source": "signed",
+      "final_sha256": {
+        "qfd_dv_s8x_btab_tt.lib": "2a4562b55e53735cdf7e4d06a4af6a98fd4ee6ed1c46374bbe88db2a6ec38dc5",
+        "qfd_dv_s8x_btab_ff.lib": "4d62309b3c37e70cbb8e3a85dc03305f13835a537887e26ddc86c6f03f0258be"
+      }
+    }
+  }
+}

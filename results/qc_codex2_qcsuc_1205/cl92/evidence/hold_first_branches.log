@@ -1,0 +1,9 @@
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-4115629-1796524688 after 1 s
+CL92 branch buffers 42
+OT_PG_BOUND cl92_eco pg_terms=1261322 open=0
+[INFO DPL-0500] Runtime: 27.05s
+CL92 branch TT -209.92674349467853 tns -247.11432998690717
+[INFO DPL-0500] Runtime: 17.66s
+OT_PG_BOUND cl92_sized pg_terms=1261322 open=0
+CL92 sized TT -206.94712692928357 tns -216.05028963376952
+ot-run: RAN on epyc8 (unit oth-ubuntu-4115629-1796524688): exit 0

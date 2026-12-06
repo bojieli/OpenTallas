@@ -1,0 +1,5 @@
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-2249034-1796523134 after 1 s
+CL92 redistribution: 93 moves across 16 paths
+[INFO DPL-0500] Runtime: 33.34s
+CL92 spread TT -365.1474692769629 tns -1247.2499749549297
+ot-run: RAN on epyc8 (unit oth-ubuntu-2249034-1796523134): exit 0

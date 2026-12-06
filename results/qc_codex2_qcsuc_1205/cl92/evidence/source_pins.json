@@ -1,0 +1,11 @@
+{
+  "openroad_version": "6cb3f2b704604a8961573218e1c8adaae9fe9937",
+  "image_id": "sha256:2d12164ad3f65057cef6888375b4ce75f8f665524b41d6b9996074e22c9be2dd",
+  "stages": {
+    "cl92_paths.tcl": "b18d1fee80379e47bf0b9f0496dad292a02400a1e02447df1171885ad230787e",
+    "spread.tcl": "f3f07e7a09096ef55f8994ba9d5b13e3d0eaaa7295ea399f01fb6ca6984dd429",
+    "logic.tcl": "efe1d6183830e5e877551c3578ffb7dbcd5c2ac6f84108482046aac4289e7d94",
+    "branches.tcl": "e2c93965e5b56efc71af0968bdc7faf89326285e30146c03e0bd1571e852d895",
+    "hold_joint/branches.tcl": "ca98c92b1e6aaef5bc666d3b763c6ff3a68d458599cc901d92dfdfe01f4fa1e0"
+  }
+}

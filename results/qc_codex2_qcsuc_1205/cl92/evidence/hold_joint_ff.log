@@ -1,0 +1,4 @@
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-486660-1796525257 after 22 s
+CL92 calibrated placement FF raw -96.259 tns -192.324
+CL92 calibrated placement FF internal 3.009 tns 0.000
+ot-run: RAN on epyc8 (unit oth-ubuntu-486660-1796525257): exit 0

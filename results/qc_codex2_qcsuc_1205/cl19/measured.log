@@ -1,0 +1,19 @@
+OT_TT_SETUP_REPAIR before TT setup wns -178.94 tns -4100.51
+CL19_DRIVE critical paths 69 edited 307
+Total Placement Failures:          0
+OT_TT_SETUP_REPAIR drive TT setup wns -118.03 tns -719.47
+OT_TT_PATH_DUMP /work/drive.tsv endpoints 1690 nets 4496
+CL19_DRIVE internal FF wns -167.82787726657887 tns -153495.93302232632
+ot-run: RAN on epyc9 (unit oth-ubuntu-4063128-1796523518): exit 0
+CL19_MOVE unbranched unary cells 138
+Total Placement Failures:          0
+OT_TT_SETUP_REPAIR channel TT setup wns -115.80 tns -215.73
+ot-run: RAN on epyc9 (unit oth-ubuntu-120408-1796523902): exit 0
+CL19_LOCAL_OR source={u_bound.u_u_red.rd_v$_DFF_PN0_} QN 0 local={u_bound.u_u_red.rd_v$_DFF_PN0_} QN 1 old_tail=place178350 new=OR2x6_ASAP7_75t_SL local_OR(B=rd_v,A=east_terms) NAND_C=A
+CL19_RDV_BRANCH 4 cells from u_bound.u_u_red.rd_v$_DFF_PN0_/QN to rd_v and local busy gate
+CL19_OR3 core branch 12 buffers pruned 2 boolean identity C=core_busy B=rd_v A=other_state
+Total Placement Failures:          0
+OT_TT_SETUP_REPAIR or3 TT setup wns -23.57 tns -23.57
+OT_TT_PATH_DUMP /work/or3.tsv endpoints 1690 nets 4470
+ot-run: RAN on epyc9 (unit oth-ubuntu-655846-1796524800): exit 0
+128 OR3 and NAND/OR chain assignments match; both missing-branch controls differ.

@@ -1,0 +1,13 @@
+endpoint	slack_ps	arrival_ps	required_ps	launch_latency_ps	data_delay_ps	wire_delay_ps	cell_delay_ps	stages	startpoint	role	wire_cap_ff
+u_bound.u_u_red.ic[242]$_DFF_P_/D	-99.671	1155.498	1055.828	363.607	791.891	414.712	377.180	11	u_bound.u_u_red.ir[0][242]$_DFF_P_/QN	setup	240.8841
+u_bound.u_ist_x_ctl_o_0/q[57]$_DFF_P_/D	-89.453	1151.823	1062.370	336.438	815.385	407.099	408.286	21	u_bound.u_u_suvm_u_vm8q_u_ofbt.q$_DFF_P_/QN	setup	287.9569
+u_bound.u_u_red.ic[214]$_DFF_P_/D	-89.326	1131.189	1041.863	353.816	777.373	411.654	365.719	11	u_bound.u_u_red.ir[0][214]$_DFF_P_/QN	setup	240.1294
+u_bound.u_u_red.ic[226]$_DFF_P_/D	-80.300	1124.125	1043.825	344.750	779.375	384.193	395.182	14	u_bound.u_u_red.ir[0][226]$_DFF_P_/QN	setup	227.1435
+u_bound.u_bout_flt_o/q$_DFF_P_/D	-52.681	1115.989	1063.308	353.867	762.122	467.892	294.230	10	u_bound.g_u_suvm_procdff_61719_q[0]$_DFF_P_/QN	setup	254.4108
+u_bound.u_u_suvm_u_su8/red_busy	-46.322	1014.907	968.585	399.625	615.282	285.962	329.319	15	u_bound.u_u_red.u_core/busy	setup	231.3721
+u_bound.u_u_red.u_core/l_last0	-44.822	960.052	915.230	348.617	611.435	349.916	261.519	11	u_bound.u_u_red.ic[24]$_DFF_P_/QN	setup	181.6051
+u_bound.u_u_red.ic[290]$_DFF_P_/D	-41.293	1108.125	1066.833	366.767	741.358	434.076	307.281	11	u_bound.u_u_red.ir[0][290]$_DFF_P_/QN	setup	244.7850
+u_bound.u_u_red.ir[0][281]$_DFF_P_/D	-23.976	1072.567	1048.591	416.643	655.924	322.998	332.926	12	u_bound.u_lpad_x_su_l1_p1_i.q[194]$_DFF_P_/QN	setup	213.5240
+u_bound.u_u_suvm_u_vm8q_u_crh1.q[107]$_DFF_P_/D	-18.632	1088.931	1070.300	334.843	754.088	414.058	340.030	12	u_bound.u_pd2_x_su_l1_i_11.q$_DFF_P_/QN	setup	229.6816
+u_bound.u_u_suvm_u_vm8q_u_vc/addr[164]	-4.918	945.847	940.929	325.446	620.401	325.496	294.905	9	u_bound.u_u_suvm_u_vm8q_u_rdc.q[164]$_DFF_P_/QN	setup	159.7146
+u_bound.u_u_red.ir[0][268]$_DFF_P_/D	-2.722	1061.517	1058.795	402.567	658.950	321.868	337.082	11	u_bound.u_lpad_x_su_l1_p1_i.q[181]$_DFF_P_/QN	setup	210.7912

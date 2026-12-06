@@ -1,0 +1,35 @@
+{
+  "block": "slw_su_c__cl92142dac",
+  "clock_ps": 833,
+  "extraction": "post-CTS propagated clocks, rc_wire_cal placement estimate",
+  "base": "hold_first/branch.odb",
+  "branch_odb": "415019b2f78d1f9f79c854e8d27c1143a123f559c3f982004c8d40be0ac4210d",
+  "tt_setup_ps": -25.91737945731778,
+  "ff_internal_hold_ps": 3.009,
+  "ff_internal_tns_ps": 0,
+  "ff_all_ports_hold_ps": -96.259,
+  "ff_all_ports_tns_ps": -192.324,
+  "clock_sdc_sha256": "1a6a8003b0ef0fded06791805af6796fec74cc3294b07840454c1cc2c0104a22",
+  "ff_taps_sdc_sha256": "e7395d0b6b5cc3cbca9bc865ff8e45617d4d91c3ffb83200a606fdcf72beaa38",
+  "new_repeater_count": 39,
+  "evidence": {
+    "joint.log": [
+      "ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-187823-1796524956 after 43 s",
+      "CL92 redistribution: 36 moves across 1 paths",
+      "CL92 branch buffers 39",
+      "OT_PG_CONNECT cl92_eco rules=2 protected_rebound=0",
+      "OT_PG_BOUND cl92_eco pg_terms=1261400 open=0",
+      "[INFO DPL-0500] Runtime: 37.20s",
+      "CL92 branch TT -25.91737945731778 tns -37.187586492228654",
+      "[INFO DPL-0500] Runtime: 16.91s",
+      "OT_PG_CONNECT cl92_sized rules=2 protected_rebound=0",
+      "OT_PG_BOUND cl92_sized pg_terms=1261400 open=0",
+      "CL92 sized TT -9.103162704485952 tns -9.103162704485952"
+    ],
+    "ff.log": [
+      "ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-486660-1796525257 after 22 s",
+      "CL92 calibrated placement FF raw -96.259 tns -192.324",
+      "CL92 calibrated placement FF internal 3.009 tns 0.000"
+    ]
+  }
+}
