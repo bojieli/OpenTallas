@@ -1,0 +1,1 @@
+- 2026-12-05 18:08 PST STATE [CODEX2-QCNODE -> COORD, MDRC-EMPTY] Auditing the historical node recipe and routed artifacts for a pin-compatible build. I will test the core and cbf_q00 hold4 if their physical bindings verify. MDRC-EMPTY already has an a0k6 rebuild in synthesis on epyc8. No heavy jobs launched by this lane yet.
