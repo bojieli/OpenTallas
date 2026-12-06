@@ -82,12 +82,54 @@ def sums(host, tree, rels):
     return dict((l.split("  ", 1)[1], l.split("  ", 1)[0]) for l in r.stdout.split("\n") if "  " in l)
 
 
+REQUIRED = os.path.expanduser("~/coord/policy/required_files.tsv")    # "<sha256>\t<absolute path>" per line: single files every host must hold (e.g. a wave reference record)
+
+
+def required_files(path=REQUIRED):
+    out = []
+    if os.path.exists(path):
+        for l in open(path):
+            p = l.rstrip("\n").split("\t")
+            if len(p) == 2 and len(p[0]) == 64 and p[1].startswith("/"):
+                out.append((p[0], p[1]))
+    return out
+
+
+def check_required(hosts, entries, dry=False, log=print):
+    """each entry file must exist with its sha256 on every host; a host without it gets it from a host that has the right sha -> [(host, path, state)]"""
+    res = []
+    for sha, path in entries:
+        have = {}
+        for h in hosts:
+            r = sh(h, f"sha256sum {shlex.quote(path)} 2>/dev/null | cut -c1-64")
+            have[h] = r.stdout.strip()
+        donor = next((h for h, v in have.items() if v == sha), None)
+        for h in hosts:
+            if have[h] == sha:
+                continue
+            if not donor or dry:
+                res.append((h, path, "NO-DONOR" if not donor else "MISSING-OR-DIFFERENT"))
+                continue
+            d = os.path.dirname(path)
+            rx = f"mkdir -p {shlex.quote(d)} && tar -C {shlex.quote(d)} -xpf -"
+            tx = f"tar -C {shlex.quote(d)} -cf - {shlex.quote(os.path.basename(path))}"
+            pipe = f"set -o pipefail; {tx} | ssh -o ControlPath=none -o BatchMode=yes {h} {shlex.quote(rx)}"
+            r = sh(donor, pipe)
+            ok = r.returncode == 0 and sh(h, f"sha256sum {shlex.quote(path)} | cut -c1-64").stdout.strip() == sha
+            res.append((h, path, f"RESTORED from {donor}" if ok else "RESTORE-FAILED"))
+    for r in res:
+        log("required file: %s %s %s" % r)
+    return res
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cmd", choices=["scan", "restore"]); ap.add_argument("--hosts", default=",".join(HOSTS)); ap.add_argument("--dry", action="store_true"); ap.add_argument("--tree", action="append", default=[], help="verify/restore only this tree (repeatable); skips the find over all roots")
     ap.add_argument("--ledger", default=os.path.expanduser("~/coord/lanes/TREE-VERIFY-LEDGER.tsv"))
     a = ap.parse_args(argv)
     hosts = a.hosts.split(",")
+    if not a.tree:
+        check_required(hosts, required_files(), a.cmd == "scan" or a.dry)
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(len(hosts)) as ex:
         scans = dict(zip(hosts, ex.map(lambda h: scan(h, ROOTS, a.tree), hosts)))

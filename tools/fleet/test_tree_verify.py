@@ -50,3 +50,17 @@ class TV(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Required(unittest.TestCase):
+    def test_required_file_restored_from_donor(self):
+        import hashlib
+        t = tempfile.mkdtemp(); f = t + "/ref/kit_env_provenance.json"
+        os.makedirs(t + "/ref"); open(f, "w").write("{}")
+        sha = hashlib.sha256(b"{}").hexdigest()
+        lst = t + "/req.tsv"; open(lst, "w").write(f"{sha}\t{f}\nbad\tline\n")
+        self.assertEqual(V.required_files(lst), [(sha, f)])
+        self.assertEqual(V.check_required(["local"], [(sha, f)], log=lambda *_: None), [])          # present with the right sha: nothing to do
+        os.remove(f)
+        r = V.check_required(["local"], [(sha, f)], dry=True, log=lambda *_: None)
+        self.assertEqual(r, [("local", f, "NO-DONOR")])                                               # no host holds it: reported, never invented
