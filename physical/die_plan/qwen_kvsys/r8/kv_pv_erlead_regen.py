@@ -12,7 +12,7 @@ The e-read launched LEAD edges before out_valid puts E on the take edge of every
     ADV(p)   = max(0, LEAD - (DQ + RT + 2))      edges the request must reach the lead cell before the V port's pr pin
     DQ_min   = LEAD - RT - 2                     the boot DQ that gives ADV 0 (qkd_pv16_vport_be; needs the DQ bound >= it)
 Fails closed: a port whose halfwords disagree, an owner hop whose forward / backward / address depths differ, LEAD < 1,
-pr_valid and pr_t of a port landing at different depths (--allow-pr-skew reports the leads anyway),
+pr_valid and pr_t of a port arriving on different edges (landed stages + declared input pipe) (--allow-pr-skew reports the leads anyway),
 ADV > 0 larger than the pad of the pr landing (landed - bound stages), fewer / more than 16 ports."""
 import collections
 import json
@@ -59,6 +59,10 @@ def from_bind(bind, halves, ages, allow_pr_skew=False):
         if len(v) != 1:
             raise RuleError(f"{sink}.{port} <- {source}: depths {sorted(v)}")
         return v.pop()
+    pipes = json.load(open(bind + "/bind_core_input_pipe.json"))
+
+    def pipe(inst, port, bit):
+        return pipes.get(f"{inst}.{port}[{bit}]", pipes.get(f"{inst}.{port}", 0))
     A = json.load(open(ages))["ages"]["vport"]
     ports, cost, skew = {}, {}, []
     for v in json.load(open(halves)):
@@ -82,9 +86,14 @@ def from_bind(bind, halves, ages, allow_pr_skew=False):
                 raise RuleError(f"{vp}: the chain latency depends on the answering owner {sorted(ages_k)}")
             hdr = d(ctl, "in_valid", vp + ".out_valid")
             pr = {k: d(vp, "pr_valid", ctl + ".req_valid", k) for k in ("landed_stages", "asbuilt_stages", "bound_stages")}
-            pt = d(vp, "pr_t", ctl + ".req_t")
-            if pt != pr["landed_stages"]:
-                skew.append(f"{vp}: pr_valid lands at {pr['landed_stages']}, pr_t at {pt} (a request is issued on every edge: the tag must land with its valid)")
+            # arrival = landed stages + the declared core input pipe of the pin (bind_core_input_pipe.json); the binds
+            # equalise pr_t / pr_valid with a D1 input pipe on four ports, so landed stages alone are NOT the arrival
+            pv = {pr["landed_stages"] + pipe(vp, "pr_valid", 0)}
+            pt = {d(vp, "pr_t", ctl + ".req_t") + pipe(vp, "pr_t", i) for i in range(14)}
+            if pt != pv:
+                skew.append(f"{vp}: pr_valid arrives at {sorted(pv)}, pr_t at {sorted(pt)} (landed + input pipe; a request is "
+                            "issued on every edge: the tag must arrive with its valid)")
+            pr["landed_stages"] = pv.pop()
             cost[vp] = ages_k.pop()
             ports[vp] = dict(E=set(), halves=0, pr_pad=pr["landed_stages"] - pr["bound_stages"],
                              read_vs_header=[read + sum(f[:k]) - hdr for k in range(8)], **A[vp])

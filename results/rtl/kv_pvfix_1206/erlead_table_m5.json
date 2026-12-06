@@ -169,7 +169,7 @@
    "DQ": 15,
    "RT": 90,
    "DQ_min_for_ADV0": 15,
-   "pr_pad": 18,
+   "pr_pad": 19,
    "halves": 64,
    "read_vs_header": [
     5,
