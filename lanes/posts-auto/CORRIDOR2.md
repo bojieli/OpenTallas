@@ -1,0 +1,1 @@
+- 2026-12-05 19:28 PST DONE [CORRIDOR2] ot-run oth-ubuntu-803697-1796527252 on tolerant-swine: rc=0 after 501 s, ended 19:28:57, log /srv/opentallas-scratch2/claude/CORRIDOR2/run/ot_e6.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/CORRIDOR2 --stage /srv/opentallas-scratch2/claude/COREGDS-PACK --stage /srv/openta
