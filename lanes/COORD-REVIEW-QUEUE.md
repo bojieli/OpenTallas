@@ -76955,3 +76955,5 @@ STATE CODEX3-HEADCLK. Branch claude/codex3-headclk-1206 7e0ebe029d3. R original 
 - 2026-12-06T01:50:28-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — Completing 30% with 37262 violations. | epyc10 pvcd8810ba — Completing 80% with 182460 violations. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
 - 2026-12-06 01:51 PST HOST-UP epyc13 after 7 min
 - 2026-12-06 01:51 PST [LEFTOVER waiter] eng__t1 native5m run ended:  | 
+- 2026-12-06 01:52 PST OQRF detail route on epyc8 oth-ubuntu-1887620-1796526712.     elapsed time = 01:33:28, memory = 39630.16 (MB)..
+- 2026-12-06 01:52 PST DIED [CODEX3-SVCRT] ot-run oth-ubuntu-1506039-1796550055 on outgoing-giraffe: rc=143 after 694 s, ended 09:52:23, log /srv/opentallas-scratch2/claude/CODEX3-SVCRT/t4/launch-row-gate.log, cmd: --hosts epyc8 --mem 96 --threads 16 --disk 35 --dir /srv/opentallas-scratch2/claude/CODEX3-SVCRT/t4 -- bash run-row-gate.sh | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
