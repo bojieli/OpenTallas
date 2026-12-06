@@ -71443,3 +71443,5 @@ epyc9 btgroup active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Leg
 epyc9 legalroute active most_recent_odb=4_cts.odb | OT_HOLD_GATE INFO FF wns_ps -12.84 endpoints 37 (true negative slack): inside the advisory pre-repair limit -227.0 but below the blocking hold limit 0.0 ps; not a PASS, repair_timing -hold and the routed FF hold sign-off decide
 epyc8 btstream active most_recent_odb=3_3_place_gp.odb |    241000 |     +3.9% |   38125 |   94297 |         41697 |    129821
 epyc8 mus_eco active most_recent_odb=5_1_grt.odb |     elapsed time = 01:18:01, memory = 33303.49 (MB).
+- 2026-12-05 16:00 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-QC, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC cbx_q10__cl94a12200_h PLACE-GP render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-cbx_q10__cl94a12200_h-3371114-place-gp-1205-1530PST (30 min)
+  [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
