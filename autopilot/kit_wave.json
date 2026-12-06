@@ -14876,8 +14876,20 @@
       "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json"
      }
     },
-    "serdes__t13": {},
-    "serdes__t14": {},
+    "serdes__t13": {
+     "kit_rtl": {
+      "mode": "bind",
+      "bind_out": "/srv/opentallas-scratch2/claude/SERDES-ECO-STG/rebind_t2_t13_t14_t16_1206/out",
+      "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json"
+     }
+    },
+    "serdes__t14": {
+     "kit_rtl": {
+      "mode": "bind",
+      "bind_out": "/srv/opentallas-scratch2/claude/SERDES-ECO-STG/rebind_t2_t13_t14_t16_1206/out",
+      "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json"
+     }
+    },
     "serdes__t15__cla2127225": {
      "kit_rtl": {
       "mode": "bind",
@@ -14886,7 +14898,13 @@
      }
     },
     "serdes__t15__cla3d02796": {},
-    "serdes__t16": {},
+    "serdes__t16": {
+     "kit_rtl": {
+      "mode": "bind",
+      "bind_out": "/srv/opentallas-scratch2/claude/SERDES-ECO-STG/rebind_t2_t13_t14_t16_1206/out",
+      "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json"
+     }
+    },
     "serdes__t1__clb45db5be": {},
     "serdes__t1__clfe1f0815": {
      "kit_rtl": {
@@ -14895,7 +14913,13 @@
       "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json"
      }
     },
-    "serdes__t2": {},
+    "serdes__t2": {
+     "kit_rtl": {
+      "mode": "bind",
+      "bind_out": "/srv/opentallas-scratch2/claude/SERDES-ECO-STG/rebind_t2_t13_t14_t16_1206/out",
+      "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_formg2e_crs4_lgate_1201.json"
+     }
+    },
     "serdes__t3": {
      "kit_rtl": {
       "mode": "bind",
@@ -34183,7 +34207,9 @@
     "serdes__t2",
     "serdes__t3",
     "serdes__t15__cla2127225",
-    "serdes__t1__clfe1f0815"
+    "serdes__t1__clfe1f0815",
+    "serdes__t13",
+    "serdes__t14"
    ],
    "type_args_prev_kitops4_aor3": {
     "ot_s81sl_leaf__t62": [
@@ -38848,7 +38874,11 @@
     "serdes__t3@2:fix=c23f99a837aa",
     "serdes__t15__cla2127225@5:fix=c23f99a837aa",
     "serdes__t12@4:fix=c23f99a837aa",
-    "serdes__t1__clfe1f0815@3:fix=c23f99a837aa"
+    "serdes__t1__clfe1f0815@3:fix=c23f99a837aa",
+    "serdes__t2@2:fix=c23f99a837aa",
+    "serdes__t13@2:fix=c23f99a837aa",
+    "serdes__t14@2:fix=c23f99a837aa",
+    "serdes__t16@2:fix=c23f99a837aa"
    ],
    "bound_trees": [
     {
