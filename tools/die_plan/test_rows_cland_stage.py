@@ -80,3 +80,15 @@ def test_sidecar_patch():
     assert side["count_aligned"]["rows"][0] == {"port": "p1", "lat_cycles": 8, "rx_lat_counts": 5, "freg": 1}
     assert side["count_aligned"]["rows"][1] == {"port": "p2", "lat_cycles": 3}
     assert R.patch_sidecar(side, p, [dict(type=T, bus="attn_i2")]) == []        # idempotent
+
+
+def test_sidecar_bind_form():
+    p = {"partitions": [{"name": "a", "type": T}, {"name": "b", "type": "o"}],
+         "ports": [{"id": "p1", "src": {"part": "b", "bus": "y"}, "dst": {"part": "a", "bus": "attn_i2"}}]}
+    side = {"count_aligned": {"ports": {"p1": {"K": 5, "depth": 4, "sched_lat": 7, "tree": False}, "p2": {"sched_lat": 3}},
+                              "ring_cycles": {"p1": 7, "p2": 3}}}
+    assert R.patch_sidecar(side, p, [dict(type=T, bus="attn_i2")]) == ["p1"]
+    ca = side["count_aligned"]
+    assert ca["ports"]["p1"] == {"K": 5, "depth": 4, "sched_lat": 8, "tree": False, "freg": 1}
+    assert ca["ports"]["p2"] == {"sched_lat": 3} and ca["ring_cycles"] == {"p1": 8, "p2": 3}
+    assert R.patch_sidecar(side, p, [dict(type=T, bus="attn_i2")]) == []

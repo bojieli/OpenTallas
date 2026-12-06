@@ -145,6 +145,16 @@ def patch_sidecar(side, plan, freg):
 
     def walk(x):
         if isinstance(x, dict):
+            # the bind sidecar form (count_align_bind.annotate_table): count_aligned.ports = {pid: {K, depth, sched_lat, tree, freg}} and
+            # count_aligned.ring_cycles = {pid: added cycles}; K = sched_lat - 1 - .. - freg is unchanged by (+1, freg 1)
+            for k in ("ports",):
+                d = x.get(k)
+                if isinstance(d, dict):
+                    for q, v in d.items():
+                        if q in pid and isinstance(v, dict) and "sched_lat" in v and not v.get("freg"):
+                            v["sched_lat"] += 1
+                            v["freg"] = 1
+                            out.append(q)
             if x.get("port") in pid and "lat_cycles" in x and not x.get("freg"):
                 x["lat_cycles"] += 1
                 if x.get("rx_lat_counts") is not None:
@@ -157,6 +167,20 @@ def patch_sidecar(side, plan, freg):
             for v in x:
                 walk(v)
     walk(side)
+
+    def ring(x):
+        if isinstance(x, dict):
+            rc = x.get("ring_cycles")
+            if isinstance(rc, dict):
+                for q in out:
+                    if isinstance(rc.get(q), int):
+                        rc[q] += 1
+            for v in x.values():
+                ring(v)
+        elif isinstance(x, list):
+            for v in x:
+                ring(v)
+    ring(side)
     return out
 
 
