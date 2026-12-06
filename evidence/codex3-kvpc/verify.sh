@@ -43,20 +43,40 @@ case "$mode" in
         exit "$status"
         ;;
     route)
-        sha256sum "$base/5_2_route.odb" "$metrics" > route.inputs
+        test -s "$base/6_final.odb"
+        sha256sum "$base"/{5_2_route,6_final}.odb "$metrics" > route.inputs
         cat > fresh.tcl <<'TCL'
-read_db /in/5_2_route.odb
+read_db /in/6_final.odb
 drt::check_drc -output_file /out/fresh.rpt
 TCL
         "$scripts/nonroot-docker" run --rm -v "$out:/out" -v "$base:/in:ro" "$image" \
             "$openroad" -no_init -threads 8 -exit /out/fresh.tcl > fresh.log 2>&1
         test -f fresh.rpt
         awk '/^violation type:/{n++} END {print "Fresh DRT markers", n+0}' fresh.rpt
-        "$scripts/nonroot-docker" run --rm -e SS_DB=/in/5_2_route.odb -e SS_OUT=/out/shorts.json \
+        "$scripts/nonroot-docker" run --rm -e SS_DB=/in/6_final.odb -e SS_OUT=/out/shorts.json \
             -v "$out:/out" -v "$base:/in:ro" -v "$scripts:/checks:ro" "$image" \
             "$openroad" -python -exit /checks/short_scan.py > shorts.log 2>&1
         python3 -m json.tool shorts.json
         sha256sum -c route.inputs
+        ;;
+    export)
+        staged=$out/flow_run/results/$b
+        bundle=$out/exported
+        mkdir -p "$staged" "$bundle"
+        for ext in odb def v sdc spef; do
+            file=6_final.$ext
+            test -s "$base/$file"
+            ln "$base/$file" "$staged/$file"
+        done
+        "$scripts/nonroot-docker" run --rm -v "$kit:/work:ro" -v "$out/flow_run:/work/run" \
+            "$image" bash -c '
+source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1
+set -eu
+cd /OpenROAD-flow-scripts/flow
+exec make --no-print-directory DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=8 do-generate_abstract'
+        test -s "$staged/$top.lef"
+        ln "$staged"/6_final.{odb,def,v,sdc,spef} "$staged/$top.lef" "$metrics" "$bundle/"
+        (cd "$bundle"; sha256sum 6_final.{odb,def,v,sdc,spef} "$top.lef" 5_2_route.json > SHA256SUMS)
         ;;
     merged)
         test -s "$base/6_final.def"
@@ -69,13 +89,13 @@ TCL
             args+=(--core "$master=$kit/macros/$master.gds")
         done
         sha256sum "$base/6_final.def" "$kit"/macros/*.gds "$kit"/macros/*.lef > merged.inputs
-        python3 -I "$kit/merged_gds_drc.py" run --design "$top" --parent-def "$base/6_final.def" \
+        python3 -IB "$kit/merged_gds_drc.py" run --design "$top" --parent-def "$base/6_final.def" \
             "${args[@]}" --allow-empty '^(ot_rom_.*|ot_sram_1r1w_128x256_m1_r2c2)$' \
             --image "$image" --out "$out/merged"
         sha256sum -c merged.inputs
         ;;
     *)
-        printf 'usage: %s {sta|route|merged} KIT\n' "$0" >&2
+        printf 'usage: %s {sta|route|export|merged} KIT\n' "$0" >&2
         exit 2
         ;;
 esac

@@ -40,9 +40,18 @@ launch() {
     printf '%s %s %s ot-run client %s. Receipt %s\n' "$host" "$label" "$mode" "$!" "$out/receipt"
 }
 
-launch route 64
+if [[ ! -s "$kit/run/logs/$b/6_report.json" ]] && ! grep -q 'ot-run: RAN.*exit 0$' "$kit/route.receipt"; then
+    printf 'WAIT %s %s, final RCX/export stage still active\n' "$host" "$label"
+    exit 0
+fi
+if [[ -s "$base/6_final.odb" ]]; then
+    launch route 64
+fi
 if [[ -s "$base/6_final.spef" && -s "$base/6_final.odb" && -s "$base/6_final.v" && -s "$base/6_final.sdc" ]]; then
     launch sta 64
+    if [[ "$drc" == 0 && -s "$base/6_final.def" ]]; then
+        launch export 32
+    fi
 fi
 if [[ "$drc" == 0 && -s "$base/6_final.def" ]]; then
     launch merged 64
