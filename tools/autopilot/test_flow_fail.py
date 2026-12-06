@@ -59,6 +59,18 @@ def test_gate_that_died_on_its_own_error_is_tool():
     assert c("[ERROR DRT-0255] Maze Route cannot find path of net x", 1) == ("tool", "drt-nopath")
 
 
+def test_info_lines_are_not_verdicts():
+    assert c("[INFO DPL-0006] Core area: 1747248.54 um^2\n[INFO DPL-0020] Mirrored 30009 instances", 1) == ("unknown", "unknown")
+    assert c("[ERROR DPL-0033] detailed placement failed", 1) == ("design", "legalize")
+    assert c("Error: global_route.tcl, 198 DPL-0033", 1) == ("design", "legalize")
+
+
+def test_signoff_record_with_a_measured_fail_is_design_even_when_a_gate_did_not_run():
+    assert c("NOT_SIGNED hold_ff: FAIL WNS -202.14 ps < 0; merged_gds_drc: NOT RUN (exact-abstract view bound)", 1) == ("design", "timing")
+    assert c("NOT_SIGNED merged_gds_drc: NOT RUN (exact-abstract view bound; real-GDS DRC of the routed block)", 1) == ("tool", "receipt-missing")
+    assert c("NOT_SIGNED setup_tt: FAIL WNS -224.14 ps < -42 (P_die 833 ps)", 1) == ("design", "timing")
+
+
 def test_cancel_and_unknown():
     assert c("OT-RUN-CANCEL reason=design", 143) == ("cancel", "manual-cancel")
     assert c("OT-RUN-CANCEL reason=infra", 143) == ("infra", "infra-cancel")

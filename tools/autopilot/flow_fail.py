@@ -52,6 +52,9 @@ RULES = (
     (1, "resume-refused", T, "fix-flow", False,
      r"stage resume: goal \w+ unsupported|RESYNTH-GUARD|STAGE_RESUME make target|REVIEWED PLACE REFUSED|KW_PRIVATE_VISUAL refused|SEAL-GATE refused"
      r"|kit already routed / signed off|kit carries FAIL_\w+ from an earlier run|resume\.json unreadable"),
+    # a sign-off line that names a measured FAIL is a verdict even when the same record also lacks a receipt / a gate that did not run
+    (1, "timing", D, "none", False, r"\b(?:setup_tt|hold_ff)[:= ]+FAIL\b|\bWNS -[\d.]+ ps <"),
+    (1, "drc", D, "none", False, r"(?<![\w_])drc[:= ]+FAIL\b|\bdrc: \d*[1-9]\d* (?:violations|markers)"),
     (1, "receipt-missing", T, "rerun-signoff", True,
      r"SIGNOFF_MISSING|signoff tool failed without a record|no (?:router |route )?receipt|receipt (?:is )?missing|missing (?:router |route |drc )?receipt"
      r"|merged_gds_drc(?:\.py)?[: ]+NOT[ _]RUN|ff_ref_missing|LEC_MISSING|NOT RUN \(no \w+ verdict"),
@@ -75,7 +78,7 @@ RULES = (
     (2, "lec", D, "none", False, r"NOT EQUIVALENT|LEC_FAIL|LEC exit [1-9]"),
     (2, "geom", D, "none", False, r"AUTO-GEOM FAIL|GEOM VERDICT[^\n]*\bBAD\b"),
     (2, "drc", D, "none", False, r"MERGED_GDS_DRC[^\n]*FAIL|merged[- ]DRC FAIL|\bdrc[= ]+FAIL|M\d\.S\.\d|shorts? [1-9]\d* "),
-    (2, "legalize", D, "none", False, r"\[ERROR DPL-\d+\]|\bDPL-00\d\d\b"),
+    (2, "legalize", D, "none", False, r"\[ERROR DPL-\d+\]|Error: [^\n]*\bDPL-\d+"),
     (2, "buffer-cap", D, "none", False, r"RSZ-0060"),
     (2, "pin-access", D, "none", False, r"DRT-0073|No access point"),
     # ---- tier 3: kills

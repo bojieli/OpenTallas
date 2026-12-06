@@ -136,3 +136,19 @@ def test_cli(capsys):
         assert "FLOW_RESUME_CMD" in capsys.readouterr().out
     finally:
         shutil.rmtree(d)
+
+
+def test_kill_of_a_route_that_was_not_converging_is_not_resumed_automatically():
+    d = tempfile.mkdtemp()
+    try:
+        _, K = make_kit(d, "a")                                                  # complete through grt
+        (K / "FAIL_route").write_text("FAIL_route make exit 137 (see run_route.log)\n")
+        (K / "run_route.log").write_text("[INFO DRT-0195] Start 18th optimization iteration.\n    Completing 30% with 12273 violations.\n")
+        p = FR.plan(str(K), "route", "", 137)
+        assert p["action"] == "none" and p["origin"] == "design" and "iteration 18 with 12273 violations" in p["why"]
+        assert FR.plan(str(K), "route", "", 137, start="route", auto=False)["action"] == "resume"       # a lane may still order it
+        (K / "run_route.log").write_text("[INFO DRT-0195] Start 2nd optimization iteration.\n    Completing 30% with 12273 violations.\n")
+        p = FR.plan(str(K), "route", "", 137, mem=48)
+        assert (p["action"], p["from"], p["cls"], p["mem_gb"]) == ("resume", "route", "mem-kill", 72)   # an early kill is a kill
+    finally:
+        shutil.rmtree(d)

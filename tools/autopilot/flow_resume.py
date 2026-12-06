@@ -29,6 +29,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 import time
 
@@ -44,6 +45,30 @@ MAX_AUTO = 2                 # automatic resumes of ONE cause (class + start sta
 MAX_AUTO_KIT = 6             # automatic resumes per kit over all causes
 MEM_GROW = 1.5               # a kill (rc 137 / make Error 247) resumes with this much more memory, capped by the caller
 SIGNOFF_GOALS = ("route", "finish", "auto")
+KILL_CLASSES = ("mem-kill", "rc-kill", "stopped", "rc-term", "infra-cancel")
+DRT_NONCONV_ITER, DRT_NONCONV_VIOL = 8, 500     # a detail route killed at or after this iteration with this many violations left was not converging
+DRT_ITER_RE = re.compile(r"\[INFO DRT-0195\] Start (\d+)(?:st|nd|rd|th) optimization iteration")
+DRT_VIOL_RE = re.compile(r"Completing \d+% with (\d+) violations")
+
+
+def route_progress(K, base=None):
+    """where a detail route that did not finish stood: {iter, violations} from the newest route log (5_2_route.log, else run_route.log /
+    run_finish.log), or {} when no route ran.  FLOW-RESUME 12-06 (epyc9 LEAF-FTSTRIP A2R t60: FAIL_route 'make exit 137', DRT iteration 18 with
+    12,273 violations: the kill was the stop of a route that did not converge, not a memory kill): a kill of such a route is not resumed
+    automatically, the route would only be run into the same state again."""
+    cands = glob.glob(os.path.join(K, "run", "logs", "asap7", "*", "base", "5_2_route*.log")) + [os.path.join(K, n) for n in ("run_route.log", "run_finish.log")]
+    cands = [p for p in cands if os.path.isfile(p)]
+    for p in sorted(cands, key=os.path.getmtime, reverse=True):
+        try:
+            with open(p, "rb") as f:
+                f.seek(max(0, os.path.getsize(p) - 400000))
+                txt = f.read().decode("utf-8", "replace")
+        except OSError:
+            continue
+        it, vi = DRT_ITER_RE.findall(txt), DRT_VIOL_RE.findall(txt)
+        if it or vi:
+            return {"iter": int(it[-1]) if it else None, "violations": int(vi[-1]) if vi else None, "log": p}
+    return {}
 
 
 def _first_line(p, n=300):
@@ -84,6 +109,8 @@ def kit_state(K):
             out["final"] = ok
         except OSError:
             out["final"] = False
+    if out["built"] == "grt" and not out["routed"]:
+        out["drt"] = route_progress(K)
     for p in sorted(glob.glob(os.path.join(K, "signoff*", "signoff.json")), key=os.path.getmtime):
         try:
             with open(p) as f:
@@ -147,6 +174,13 @@ def plan(K, goal="route", text="", rc=None, start=None, auto=True, mem=None):
     nxt = st["next"]
     if nxt == "":
         d["why"] = "the kit is signed off"
+        return d
+    drt = st.get("drt") or {}
+    if (start is None and auto and v.cls in KILL_CLASSES and nxt == "route" and (drt.get("iter") or 0) >= DRT_NONCONV_ITER
+            and (drt.get("violations") or 0) >= DRT_NONCONV_VIOL):
+        d["why"] = (f"{v.cls} in the detail route at iteration {drt['iter']} with {drt['violations']} violations: the route was not converging, so the kill "
+                    "is read as its stop (a design result), not as a fleet failure; no automatic resume (--resume-from route routes again on the kept GRT database)")
+        d["origin"] = "design"
         return d
     signoff_goal = goal in SIGNOFF_GOALS
     if start in ("signoff", "finish") and SIDX[start] > SIDX[nxt]:
