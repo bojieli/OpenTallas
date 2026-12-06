@@ -1,0 +1,2 @@
+CHECK_TT -34.676483 u_bound.u_bin_i_head_Q_N_N__u_fts_s_b/q[15]$_DFF_P_/QN u_bound.u_ectl.u_cols.u_columns.u_q0/s3[15]
+CHECK_FF_INTERNAL 5.849904 negative_endpoints 0 endpoints_at_or_below_10 17 total_paths 4419

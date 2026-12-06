@@ -14,3 +14,7 @@ The matched DPL moved the q0 clock chain about 89–90 µm in Y. TT launch clock
 The separate hg-sk arm used different groups, cell masters and a fresh clock tree. Its −322.20 ps line is the in-memory TT after repair_design. That job stopped during repair_timing, before it saved a repaired database. Its saved 4_cts.odb and 4_1_cts.odb have the same SHA256 starting 5a9b1fb89474, and its saved database reads −954.21 ps in the LEAF-GATE census. The eco4 seed instead includes the accepted 34,291-cell TT repair. The stock census also omits the kit signal-wire calibration used in repair (placement R ×0.70, C ×1.75). The comparison across arms cannot isolate displacement.
 
 The original 5_1_grt.log recorded signal overflow 392003 and clock overflow 8. No detailed-route result is represented in these receipts.
+
+The quarter macro is 216 × 172.8 µm. Its clock pin rectangle is (108, 86.16)–(108.048, 86.64) µm on M5, at the macro center. Seeding delay cells at that pin places them inside the macro. Its eight buffers therefore had to move outside the footprint.
+
+Adding one BUFx4 to the ft1_o_3 data input cleared the remaining ft1_o_2 → ft1_o_3 internal hold miss. On the resulting legal placement, the direct STA check measured −34.676483 ps TT and +5.849904 ps worst internal FF. The separate FF query from all register clock pins found zero violating internal endpoints. Output-port FF remained −29.43 ps. The calibrated placement estimate on the preceding trim is −139.69 ps TT. These measurements precede routing.
