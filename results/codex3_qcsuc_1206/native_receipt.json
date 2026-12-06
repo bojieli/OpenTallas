@@ -1,0 +1,24 @@
+{
+  "evidence_scope": "EXTRACTED partition diagnostic with propagated local clocks; external tap-offset provenance and full merged DRC unqualified",
+  "record_sha256": "99890e4a25cb535ba2f8e77381f0a0bc6d13007cf8da8e10cce9be014a412f7f",
+  "record_path": "/srv/opentallas-scratch2/claude/CODEX3-QCSUC/station/candidate/native_signoff.json",
+  "final_odb_sha256": "05f36f4a78d076696398f969ac9d7793d2f4a625d6637953f63063797a1b4419",
+  "period_ps": 833.0,
+  "setup_tt_ps": 29.43,
+  "ff_internal_census": {
+    "trunc": 0.0,
+    "err": 0.0,
+    "core_n": 0.0,
+    "core_wns": 0.0
+  },
+  "ff_all_ps": -131.79,
+  "ff_port_starts": [
+    "arst_n",
+    "cland_tstart_in",
+    "start_i"
+  ],
+  "pg_connectivity": "PASS",
+  "router_drc": 0,
+  "native_record_verdict": "SIGNED",
+  "race_release_qualified": false
+}
