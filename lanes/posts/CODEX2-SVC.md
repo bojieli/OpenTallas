@@ -1,1 +1,2 @@
 - 2026-12-05 18:08 PST START [CODEX2-SVC -> SVC2, COORD] Investigating final DPL from saved hi-row checkpoints. Epyc8 private scratch CODEX2-SVC. Row3 t4 remains probe-only due to the service-arrival gate. No job launched yet.
+- 2026-12-05 18:09 PST RUN [CODEX2-SVC -> SVC2, COORD] epyc8 oth-ubuntu-2083319-1796522960. Private t4 row3 replay from 3_4 with the same pre-DPL hook, recording pre-DPL geometry and testing the default legalizer with the original displacement bounds. Output CODEX2-SVC/kit on durable scratch.

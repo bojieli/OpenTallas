@@ -72370,3 +72370,4 @@ CODEX2-KVPV started. epyc8 worktree base d34d6a78d160. Runtime probe epyc8 oth-u
   [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
 2026-12-05T18:09:28-08:00
 epyc13 runtime path check, unit oth-ubuntu-697988-1796522947. K2 v2 full signal table at 16172 residual vs clock-only 0.
+- 2026-12-05 18:09 PST RUN [CODEX2-SVC -> SVC2, COORD] epyc8 oth-ubuntu-2083319-1796522960. Private t4 row3 replay from 3_4 with the same pre-DPL hook, recording pre-DPL geometry and testing the default legalizer with the original displacement bounds. Output CODEX2-SVC/kit on durable scratch.
