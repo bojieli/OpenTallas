@@ -1104,3 +1104,14 @@ dddffea763e5ac1c3228768186544b81cd5f4261c65e8bca61dfa64788ead50f	0	def-scan:COUN
 a320c306540e4965aed4b96513c47a3defa1c125646959094a79494ac0a8403c	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/qfd_tile_nl_a0c shapes 6263211
 00bf38a3f49eb4edce47d73a50d87310bf1eedecd82ed7ef3c9c58b62071c2c6	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_kvsys/qkd_ahub shapes 2205646
 649604ee90e88e618b6d1f409f62b10904e24064a02acec22ed2a80c26d74155	5591	def-scan:COUNT-INTEG-2 12-06 unit qwen_kvsys/qkd_hr_cdc_ch shapes 2813575
+e13d0d15d28a823ae6eaaf2ebf465f744750f917e95dd0b3ca45a6b1251e3ac3	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_kvsys/kv3_hgland_e shapes 2711316
+968d5800611b48d1926092ac7ed9bcbfdff077e2451c2512fc4e780dbc04df08	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/qfd_qc_su_lane_w_l4 shapes 9127922
+835ee68007cbd7c4ca8ab3bddd95d9014421e03aa2caa11598c8c6ed3856e068	0	def-scan:COUNT-INTEG-2 12-06 unit s81_head/hd_ctl shapes 10349526
+c5f8129774511d74d94f10693a56ca3eda5bf8901b3ae3628bf887480ab12959	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/qfd_qc_su_lane_w_l5 shapes 9127918
+eabc0933e9aef147a58bb92dbc0ea18c86aeba377c97948f54445297e6509ab2	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/qfd_qc_su_lane_w_l1 shapes 9129381
+36a661e74a797153265a2ad3d1044519e46a2341191ab9ef7cb4f1571a8d3336	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/qfd_qc_su_lane_w_l6 shapes 9135935
+b0d8d86a4149384c6d2df5c8c4732b1a4c6d0204d9f95b427786ad34fe995a0d	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/qfd_qc_su_lane_w_l7 shapes 9118582
+587ae3f6652d51be535d5e3ee7675f5ee0a1cedc2ca3c5dfb87ef7bbedf59961	0	def-scan:COUNT-INTEG-2 12-06 unit s81_head/ot_s81hd_ctl shapes 10965162
+c3f87af770be9e5e2cca08986891164e5c1d71af87b9a3b4f204180b32ee6ab5	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/qfd_qc_su_lane_w_l0 shapes 9149717
+58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/coll_s shapes 11783317
+6237e0188a4304009dd74f9513b038f4737a549386e3af1f451ad132c0068f79	4	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/qfd_qc_coll_s_part shapes 12327660
