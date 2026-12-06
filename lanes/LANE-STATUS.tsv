@@ -203,3 +203,4 @@ BLK-S81-LPADRST	stood-down	LEAF-VP2	2026-12-05	16:47 PST | alert repoint by S81-
 REDESIGN-SVC	stood-down	SVC2	2026-12-05	16:47 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
 REDESIGN-DSDV	stood-down	SVC2	2026-12-05	16:48 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
 S81-SVC	stood-down	SVC2	2026-12-05	16:48 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
+S81-DSDVDENS	stood-down	SVC2	2026-12-05	16:49 PST | alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor)
