@@ -7,7 +7,7 @@ import ot_wave_retire as W
 class T(unittest.TestCase):
     def test_names(self):
         for n in ("posts/KIT-WAVE.md", "posts/SMELL-WATCH.md", "handoff/GATE-HOLES/flagged8/POST-ROUTE-EDIT-AUDIT.tsv", "handoff/S81-COL-REP/census-12-05.tsv",
-                  "handoff/WING-HOLD/counted_port_hold.tsv", "posts/AUTO-EXPORT.md"):
+                  "handoff/WING-HOLD/counted_port_hold.tsv", "posts/AUTO-EXPORT.md", "posts/PLATEAU-ACT.md"):
             self.assertTrue(G.is_generated(n), n)
         for n in ("posts/KV-PC-HUB.md", "posts/OPS-HYGIENE.md", "handoff/AUTOLOOP/specs/x/result.json", "handoff/DSDV/RUN.md"):
             self.assertFalse(G.is_generated(n), n)
