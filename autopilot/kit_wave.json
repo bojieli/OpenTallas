@@ -48813,33 +48813,12 @@
     ],
     "qfd_dv_s8x_vmr": [
      {
-      "host": "intel1",
-      "dir": "/srv/opentallas-scratch2/claude/die-hbm-97-drt73-pa/view_detail/qfd_dv_s8x_vmr",
+      "host": "intel2",
+      "dir": "/home/ubuntu/.local/state/ot-restore/qc-legacy-detail-1206/qfd_dv_s8x_vmr",
       "job": "COUNTED qfd_dv_s8x_vmr epyc2:/srv/opentallas-scratch2/claude/codex-signoff-wave-1030/vmrV1_declared_ft/signoff.json (KW-FIX-32 export_view) + DIE-HBM-97 M6 OBS detail (DRT-0073 clk access, same signed ODB)",
       "detailed_lef": "detail_view.lef",
       "detailed_receipt": "detail_receipt.json",
       "detail_bloat_factor": 1
-     },
-     {
-      "host": "epyc4",
-      "dir": "/srv/opentallas-scratch2/claude/die-hbm-97-drt73-pa/view_detail/qfd_dv_s8x_vmr",
-      "job": "COUNTED qfd_dv_s8x_vmr epyc2:/srv/opentallas-scratch2/claude/codex-signoff-wave-1030/vmrV1_declared_ft/signoff.json (KW-FIX-32 export_view) + DIE-HBM-97 M6 OBS detail (DRT-0073 clk access, same signed ODB)",
-      "detailed_lef": "detail_view.lef",
-      "detailed_receipt": "detail_receipt.json",
-      "detail_bloat_factor": 1
-     },
-     {
-      "host": "epyc7",
-      "dir": "/srv/opentallas-scratch2/claude/die-hbm-97-drt73-pa/view_detail/qfd_dv_s8x_vmr",
-      "job": "COUNTED qfd_dv_s8x_vmr epyc2:/srv/opentallas-scratch2/claude/codex-signoff-wave-1030/vmrV1_declared_ft/signoff.json (KW-FIX-32 export_view) + DIE-HBM-97 M6 OBS detail (DRT-0073 clk access, same signed ODB)",
-      "detailed_lef": "detail_view.lef",
-      "detailed_receipt": "detail_receipt.json",
-      "detail_bloat_factor": 1
-     },
-     {
-      "host": "epyc2",
-      "dir": "/srv/opentallas-scratch3/claude/kw32-views/qwen_compute/d7a7b7e271e8/qfd_dv_s8x_vmr",
-      "job": "COUNTED qfd_dv_s8x_vmr epyc2:/srv/opentallas-scratch2/claude/codex-signoff-wave-1030/vmrV1_declared_ft/signoff.json (KW-FIX-32 export_view)"
      }
     ],
     "qfd_qc_su_lane_w_l0": [
@@ -49055,32 +49034,8 @@
     ],
     "qfd_tile_nl_a0c": [
      {
-      "host": "intel1",
-      "dir": "/srv/opentallas-scratch2/claude/kw43-views/qwen_compute/nl_p1/qfd_tile_nl_a0c",
-      "job": "COUNTED qfd_tile_nl_a0c epyc2:/srv/opentallas-scratch3/claude/dq90_nl/resign_idleuck (SIGNED, routed LEC EQUIVALENT 52658/52658 lec/lec.json) signed view (KW-FIX-32 export_view, base lef c324040b) + DIE-QC-97 porous M6/M7 bloat-1 detailed abstract f1befcbbb969 (splice receipt, pin access rc 0); KW-FIX-43 11-10 COORD",
-      "detailed_lef": "detail_view.lef",
-      "detailed_receipt": "detail_receipt.json",
-      "detail_bloat_factor": 1
-     },
-     {
-      "host": "epyc7",
-      "dir": "/srv/opentallas-scratch2/claude/kw43-views/qwen_compute/nl_p1/qfd_tile_nl_a0c",
-      "job": "COUNTED qfd_tile_nl_a0c epyc2:/srv/opentallas-scratch3/claude/dq90_nl/resign_idleuck (SIGNED, routed LEC EQUIVALENT 52658/52658 lec/lec.json) signed view (KW-FIX-32 export_view, base lef c324040b) + DIE-QC-97 porous M6/M7 bloat-1 detailed abstract f1befcbbb969 (splice receipt, pin access rc 0); KW-FIX-43 11-10 COORD",
-      "detailed_lef": "detail_view.lef",
-      "detailed_receipt": "detail_receipt.json",
-      "detail_bloat_factor": 1
-     },
-     {
-      "host": "epyc4",
-      "dir": "/srv/opentallas-scratch3/claude/kw43-views/qwen_compute/nl_p1/qfd_tile_nl_a0c",
-      "job": "COUNTED qfd_tile_nl_a0c epyc2:/srv/opentallas-scratch3/claude/dq90_nl/resign_idleuck (SIGNED, routed LEC EQUIVALENT 52658/52658 lec/lec.json) signed view (KW-FIX-32 export_view, base lef c324040b) + DIE-QC-97 porous M6/M7 bloat-1 detailed abstract f1befcbbb969 (splice receipt, pin access rc 0); KW-FIX-43 11-10 COORD",
-      "detailed_lef": "detail_view.lef",
-      "detailed_receipt": "detail_receipt.json",
-      "detail_bloat_factor": 1
-     },
-     {
-      "host": "epyc2",
-      "dir": "/srv/opentallas-scratch3/claude/kw43-views/qwen_compute/nl_p1/qfd_tile_nl_a0c",
+      "host": "intel2",
+      "dir": "/home/ubuntu/.local/state/ot-restore/qc-legacy-detail-1206/qfd_tile_nl_a0c",
       "job": "COUNTED qfd_tile_nl_a0c epyc2:/srv/opentallas-scratch3/claude/dq90_nl/resign_idleuck (SIGNED, routed LEC EQUIVALENT 52658/52658 lec/lec.json) signed view (KW-FIX-32 export_view, base lef c324040b) + DIE-QC-97 porous M6/M7 bloat-1 detailed abstract f1befcbbb969 (splice receipt, pin access rc 0); KW-FIX-43 11-10 COORD",
       "detailed_lef": "detail_view.lef",
       "detailed_receipt": "detail_receipt.json",
@@ -49139,32 +49094,8 @@
     ],
     "qfd_tile_nk_a0c": [
      {
-      "host": "intel1",
-      "dir": "/srv/opentallas-scratch2/claude/kw43-views/qwen_compute/nk_p1/qfd_tile_nk_a0c",
-      "job": "COUNTED qfd_tile_nk_a0c intel1:/srv/opentallas-scratch2/claude/dq97/nk_eco2_resign_fc (SIGNED, routed LEC EQUIVALENT) signed view (KW-FIX-43 export_view, base lef 103f6e68) + DIE-QC-97 porous M6/M7 bloat-1 detailed abstract 53a7be5c8092 (splice receipt, pin access rc 0; abs-pinwin 186d8b810d); KW-FIX-43 11-10 COORD",
-      "detailed_lef": "detail_view.lef",
-      "detailed_receipt": "detail_receipt.json",
-      "detail_bloat_factor": 1
-     },
-     {
-      "host": "epyc7",
-      "dir": "/srv/opentallas-scratch2/claude/kw43-views/qwen_compute/nk_p1/qfd_tile_nk_a0c",
-      "job": "COUNTED qfd_tile_nk_a0c intel1:/srv/opentallas-scratch2/claude/dq97/nk_eco2_resign_fc (SIGNED, routed LEC EQUIVALENT) signed view (KW-FIX-43 export_view, base lef 103f6e68) + DIE-QC-97 porous M6/M7 bloat-1 detailed abstract 53a7be5c8092 (splice receipt, pin access rc 0; abs-pinwin 186d8b810d); KW-FIX-43 11-10 COORD",
-      "detailed_lef": "detail_view.lef",
-      "detailed_receipt": "detail_receipt.json",
-      "detail_bloat_factor": 1
-     },
-     {
-      "host": "epyc4",
-      "dir": "/srv/opentallas-scratch3/claude/kw43-views/qwen_compute/nk_p1/qfd_tile_nk_a0c",
-      "job": "COUNTED qfd_tile_nk_a0c intel1:/srv/opentallas-scratch2/claude/dq97/nk_eco2_resign_fc (SIGNED, routed LEC EQUIVALENT) signed view (KW-FIX-43 export_view, base lef 103f6e68) + DIE-QC-97 porous M6/M7 bloat-1 detailed abstract 53a7be5c8092 (splice receipt, pin access rc 0; abs-pinwin 186d8b810d); KW-FIX-43 11-10 COORD",
-      "detailed_lef": "detail_view.lef",
-      "detailed_receipt": "detail_receipt.json",
-      "detail_bloat_factor": 1
-     },
-     {
-      "host": "epyc2",
-      "dir": "/srv/opentallas-scratch3/claude/kw43-views/qwen_compute/nk_p1/qfd_tile_nk_a0c",
+      "host": "intel2",
+      "dir": "/home/ubuntu/.local/state/ot-restore/qc-legacy-detail-1206/qfd_tile_nk_a0c",
       "job": "COUNTED qfd_tile_nk_a0c intel1:/srv/opentallas-scratch2/claude/dq97/nk_eco2_resign_fc (SIGNED, routed LEC EQUIVALENT) signed view (KW-FIX-43 export_view, base lef 103f6e68) + DIE-QC-97 porous M6/M7 bloat-1 detailed abstract 53a7be5c8092 (splice receipt, pin access rc 0; abs-pinwin 186d8b810d); KW-FIX-43 11-10 COORD",
       "detailed_lef": "detail_view.lef",
       "detailed_receipt": "detail_receipt.json",
