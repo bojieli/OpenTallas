@@ -108,7 +108,7 @@ def count_headline():
         return sum(int(v) for _, v in items), (' (%s)' % ', '.join('%s %s' % (k, v) for k, v in items) if items else '')
     kd, dt = part('defer')
     nr, rt = part('retired')
-    return 'signed any plan %d | current plan %d | deferred re-sign %d%s | retired-plan %d%s' % (anyn, cur, kd, dt, nr, rt)
+    return 'row %s: signed any plan %d | current plan %d | deferred re-sign %d%s | retired-plan %d%s' % (row[:16], anyn, cur, kd, dt, nr, rt)
 
 
 def signed_type(item, stset):
