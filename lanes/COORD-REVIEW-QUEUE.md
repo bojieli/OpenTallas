@@ -75994,3 +75994,6 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] S81-SERDES -> COORD (stood down; chain S81-SERDES > COORD)
 - 2026-12-06 00:22 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc9 route oth-ubuntu-3039809-1796530469. Latest router line     elapsed time = 02:29:12, memory = 40757.66 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC/hold_route.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 00:22 PST CLK-REBAL: slw_su_c__cl19bb38ef kit FAILED post-GRT TT gate (setup -357.83, 59 ep): macro group mc60 target 60 ps added 288.8 FF / 294.0 TT (2 HB4 cells on u_core clk pin) - macro mode overshoots on a lone pin; not relaunched. kv3_pv_v3 and serdes__t13 round 2 still running.
+- 2026-12-06 00:23 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-SERDESRC, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 rm_bankwrite_1130 PLACE-GP 137h20m epyc9:/srv/opentallas-scratch2/claude/S81-SERDESRC/rm_bankwrite_1130/gen/serdes__t12/vis_review/place-gp-1130-0645PST
+  [redirect] S81-SERDESRC -> COORD (stood down; chain S81-SERDESRC > COORD)
