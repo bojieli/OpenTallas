@@ -118,6 +118,30 @@ def grid_patterns(kit):
     return pdn, (lambda n: default or any(re.match(p, esc(n)) for p in pats)), (lambda n: any(re.match(p, esc(n)) for p in published))
 
 
+def region_grids(pdn):
+    """[(pattern, connect layers, grid name)] of the PHY supply-region macro grids (voltage domain other than CORE, gen_phys PHY PG hook:
+    `define_pdn_grid -macro -name {ot_phy_pg_K_macro} -instances {...} -voltage_domains {ot_phy_pg_K}` + add_pdn_connect): the macro is powered by
+    the region's own VDDPHY straps, not by the tile grid, so its tile-strap reach / lane cuts are irrelevant (PHY views obstruct M1-M5)."""
+    out = []
+    for m in re.finditer(r'^define_pdn_grid\s+-macro\s+-name \{(\S+?)\}\s+-instances \{(.*?)\}\s+-voltage_domains \{(\S+?)\}', pdn, re.M):
+        if m[3] == 'CORE':
+            continue
+        lay = set()
+        for c in re.finditer(r'^add_pdn_connect -grid \{' + re.escape(m[1]) + r'\} -layers \{([^}]*)\}', pdn, re.M):
+            lay |= set(c[1].split())
+        if lay:
+            out += [(re.compile(q), lay, m[1]) for q in re.findall(r'\{(\^.*?\$)\}', m[2])]
+    return out
+
+
+def pin_layers(block):
+    out = set()
+    for pin in ('VDD', 'VSS'):
+        b = re.search(r'\bPIN\s+' + pin + r'\b(.*?)\bEND\s+' + pin + r'\b', block, re.S)
+        out |= set(re.findall(r'\bLAYER\s+(M\d+)\s*;', b[1])) if b else set()
+    return out
+
+
 def measured(kit):
     """{inst: [pin strings]} of the kit's own OT_PG_MACRO_REACH STOP records (measured on a floorplan/place DB)"""
     out = {}
@@ -181,6 +205,7 @@ def judge_kit(kit, plan=None):
     im = inst_masters(kit, plan, names, masters)
     im.update({s[0]: s[4] for s in sites if s[4]})
     pdn, has_grid, is_pub = grid_patterns(kit)
+    regions = region_grids(pdn)
     GP = _gp()
     stripes = GP.pg_top_stripes(pdn)
     ca = re.findall(r'[-\d.]+', cfg.get('CORE_AREA', ''))
@@ -219,6 +244,16 @@ def judge_kit(kit, plan=None):
             continue
         if inst in finds:
             m.update(verdict='UNPOWERED', why=[f"generator finding net={finds[inst]['net']}: {finds[inst]['reason']}"])
+            continue
+        esc = re.sub(r'(?<!\\)([\[\]])', r'\\\1', inst)
+        reg = next((r for r in regions if r[0].match(esc)), None)
+        if reg:                                    # PHY supply-region grid: own straps; judged by its connect layers vs the LEF pin layers
+            pl = pin_layers(block)
+            if pl & reg[1]:
+                m.update(verdict='POWERED', why=[f'PHY supply-region grid {reg[2]} (connect {" ".join(sorted(reg[1]))}, pins {" ".join(sorted(pl))})'])
+            else:
+                m.update(verdict='UNPOWERED', pins_missing=['VDD/VSS ' + '/'.join(sorted(pl))],
+                         why=[f'region grid {reg[2]} connects {" ".join(sorted(reg[1]))}, the LEF supply pins are on {" ".join(sorted(pl))}'])
             continue
         try:
             with tempfile.TemporaryDirectory() as td:
@@ -305,8 +340,9 @@ def judge_plan(plan_path, root=None, types=None):
             continue
         try:
             phy = {i for d in GP.phy_pg_domains(P, tn) for i in d[4]}
-        except (ValueError, KeyError, TypeError):
-            phy = set()
+        except (ValueError, KeyError, TypeError) as e:       # a PHY region that cannot be built is not "no region": never judge such a type
+            rec.update(verdict='NOT_RUN', reason=f'phy_pg_domains: {type(e).__name__}: {str(e)[:120]}')
+            continue
         try:
             pdn, core_ll = GP.core_pg_tile_pdn(P.types[tn])
             stripes = GP.pg_top_stripes(pdn)
@@ -316,6 +352,11 @@ def judge_plan(plan_path, root=None, types=None):
             if inst in phy:
                 continue
             f = None
+            try:                                   # the kit takes the gen-time LEF correction (lef_overrides/), so judge that view
+                import lef_override
+                lef = lef_override.select(lef, lambda l: C.resolve(l, root), log=lambda *_: None)
+            except (ImportError, ValueError, OSError):
+                pass
             for cand in (C.resolve(lef, root), Path(plan_path).parent / lef):
                 if Path(cand).is_file():
                     f = Path(cand)

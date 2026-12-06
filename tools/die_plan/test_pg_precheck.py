@@ -140,3 +140,22 @@ def test_kit_preflight_wiring_blocks_unpowered_and_off_switch_is_advisory(monkey
         Path(d, "pdn.tcl").write_text(PDN_TOP + GRID)
         Path(d, "config.mk").write_text("export MACRO_PLACEMENT_TCL = /work/missing.tcl\n")
         assert KP.pwr_precheck(d)[0] == []
+
+
+REGION = ("define_pdn_grid -name {ot_phy_pg_0} -voltage_domains {ot_phy_pg_0} -pins {M7}\n"
+          "define_pdn_grid -macro -name {ot_phy_pg_0_macro} -instances {{^u_m$}} -voltage_domains {ot_phy_pg_0} -halo {0}\n"
+          "add_pdn_connect -grid {ot_phy_pg_0_macro} -layers {LAYERS}\n")
+
+
+def test_phy_region_grid_powers_a_macro_whose_view_obstructs_the_tile_straps():
+    """positive: a blanket-obstructed PHY view on a VDDPHY region grid whose connect layers meet its pins = POWERED (not a lane-cut FAIL);
+    negative controls: same view with no region grid, and a region grid that connects other layers"""
+    view = lef("ot_phy_x", obs=dense_rows())
+    with tempfile.TemporaryDirectory() as d:
+        rec = PP.judge_kit(kit(d, "ot_phy_x", view, pdn=PDN_TOP + REGION.replace("LAYERS", "M5 M6")))
+        assert verdict(rec) == ("PASS", ["POWERED"]) and "region grid" in rec["macros"][0]["why"][0]
+    with tempfile.TemporaryDirectory() as d:
+        assert PP.judge_kit(kit(d, "ot_phy_x", view, pdn=PDN_TOP + GRID))["verdict"] == "FAIL"
+    with tempfile.TemporaryDirectory() as d:
+        rec = PP.judge_kit(kit(d, "ot_phy_x", view, pdn=PDN_TOP + REGION.replace("LAYERS", "M3 M4")))
+        assert rec["verdict"] == "FAIL" and "connects M3 M4" in rec["macros"][0]["why"][0]
