@@ -1,0 +1,18 @@
+{
+  "tt": {
+    "view_provenance": "/srv/opentallas-scratch2/claude/CODEX2-SERDES/oq/in/macros/ot_s81_kp4_dchn.provenance.json",
+    "signoff": "/srv/opentallas-scratch2/claude/CODEX2-SERDES/oq/in/macros/child_evidence/results/head_core_clockfreeze_release/kp4_e13a_signed/signoff.json",
+    "flow_tag": "flow-20261101-n-head",
+    "parent_flow_tag": "flow-20261108-eg-s81",
+    "flow_basis": "/srv/opentallas-scratch2/claude/CODEX2-SERDES/oq/in/macros/ot_s81_kp4_dchn.provenance.json",
+    "lec_verdict": "EQUIVALENT"
+  },
+  "ff": {
+    "view_provenance": "/srv/opentallas-scratch2/claude/CODEX2-SERDES/oq/in/macros/ot_s81_kp4_dchn.provenance.json",
+    "signoff": "/srv/opentallas-scratch2/claude/CODEX2-SERDES/oq/in/macros/child_evidence/results/head_core_clockfreeze_release/kp4_e13a_signed/signoff.json",
+    "flow_tag": "flow-20261101-n-head",
+    "parent_flow_tag": "flow-20261108-eg-s81",
+    "flow_basis": "/srv/opentallas-scratch2/claude/CODEX2-SERDES/oq/in/macros/ot_s81_kp4_dchn.provenance.json",
+    "lec_verdict": "EQUIVALENT"
+  }
+}

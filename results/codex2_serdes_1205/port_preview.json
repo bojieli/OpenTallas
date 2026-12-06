@@ -1,0 +1,56 @@
+{
+  "FF": {
+    "cland_tstart_in": {
+      "endpoints": 1,
+      "failing": 0,
+      "worst_ps": 25.173
+    },
+    "coll_i0": {
+      "endpoints": 513,
+      "failing": 0,
+      "worst_ps": 32.623
+    },
+    "ft0_i": {
+      "endpoints": 513,
+      "failing": 0,
+      "worst_ps": 47.68
+    },
+    "ft1_i": {
+      "endpoints": 513,
+      "failing": 0,
+      "worst_ps": 48.757
+    },
+    "ft2_i": {
+      "endpoints": 513,
+      "failing": 0,
+      "worst_ps": 38.316
+    }
+  },
+  "TT": {
+    "cland_tstart_in": {
+      "endpoints": 1,
+      "failing": 0,
+      "worst_ps": 635.522
+    },
+    "coll_i0": {
+      "endpoints": 513,
+      "failing": 0,
+      "worst_ps": 476.236
+    },
+    "ft0_i": {
+      "endpoints": 513,
+      "failing": 0,
+      "worst_ps": 141.959
+    },
+    "ft1_i": {
+      "endpoints": 513,
+      "failing": 0,
+      "worst_ps": 87.622
+    },
+    "ft2_i": {
+      "endpoints": 513,
+      "failing": 0,
+      "worst_ps": 74.305
+    }
+  }
+}
