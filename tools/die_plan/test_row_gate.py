@@ -262,6 +262,11 @@ def test_cow_gate_runs_as_a_cached_declared_action_by_default(tmp_path, monkeypa
     """COORD ruling 506f8ff: a copy-on-write gate is a declared ot_action action (sealed src, rt immutable, row/env inputs declared)"""
     import shutil as _sh
     monkeypatch.setattr(_sh, "which", lambda n, *a, **k: "/usr/bin/" + n)
+    # hermetic: a sparse lane clone (tools/die_plan only) has no tools/fleet/ot_action.py, so cached_gate_cmd returned None (ROWGATE-FIX 12-06)
+    (tmp_path / "tools" / "die_plan").mkdir(parents=True)
+    (tmp_path / "tools" / "fleet").mkdir()
+    (tmp_path / "tools" / "fleet" / "ot_action.py").write_text("")
+    monkeypatch.setattr(RG, "HERE", tmp_path / "tools" / "die_plan")
     row = tmp_path / "lane" / "PROP-X" / "die" / "rows" / "ROW_x.py"
     row.parent.mkdir(parents=True)
     row.write_text("")
