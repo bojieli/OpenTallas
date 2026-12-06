@@ -1,0 +1,24 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[WARNING ORD-0039] .openroad ignored with -python
+[INFO ORD-0030] Using 4 thread(s).
+PACKED_SCAN DEF exported
+PACKED_SCAN collected 15 layers from 286998 nets
+PACKED_SCAN M1 shapes 667659 pairs 0
+PACKED_SCAN M2 shapes 4203663 pairs 0
+PACKED_SCAN M3 shapes 5964239 pairs 0
+PACKED_SCAN M4 shapes 3109784 pairs 0
+PACKED_SCAN M5 shapes 1711543 pairs 0
+PACKED_SCAN M6 shapes 501498 pairs 0
+PACKED_SCAN M7 shapes 202526 pairs 0
+PACKED_SCAN M8 shapes 21475 pairs 0
+PACKED_SCAN V1 shapes 121753937 pairs 0
+PACKED_SCAN V2 shapes 4502273 pairs 0
+PACKED_SCAN V3 shapes 2475428 pairs 0
+PACKED_SCAN V4 shapes 2269677 pairs 0
+PACKED_SCAN V5 shapes 462916 pairs 0
+PACKED_SCAN V6 shapes 441074 pairs 0
+PACKED_SCAN V7 shapes 14156 pairs 0
+SHORT_SCAN shorts 0 net_pairs 0 shapes 148301848

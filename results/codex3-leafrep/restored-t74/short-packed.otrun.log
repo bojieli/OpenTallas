@@ -1,0 +1,8 @@
+ot-run: epyc10         admits     0 GB (avail 95, reserve 0, fresh 0, peak 348.1, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 387/96 running 95 disk 3929 GB 
+ot-run: -> epyc10 (will queue: admits 0 GB < 32 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/9336453a327c (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 32G is charged 9G (SIMPLE_PEAK: MemAvailable 94 - 48 headroom - 33 expected growth of 95 running [stage peaks 206 GB over 85 build procs] (x0) - 0 unstarted = 13 GB vs expected peak 9 GB of class 'packed_scan.sh' (p90 of its completed runs, else the request), admissible 13 GB); the cap stays 32G
+ot-heavy: admitted on civil-redfish as oth-ubuntu-377505-1796595988 after 1 s
+EVIDENCE_OUTPUT=/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-t74/evidence/short-packed.jQMw7h7P
+PACKED_SCAN 96 reference comparisons passed
+ot-run: RAN on epyc10 (unit oth-ubuntu-377505-1796595988): exit 0
