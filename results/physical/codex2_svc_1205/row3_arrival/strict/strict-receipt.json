@@ -1,0 +1,135 @@
+{
+  "scope": {
+    "requested": [
+      "svc_hi_dsdv_svc_rs__t4"
+    ],
+    "emitted": [
+      "svc_hi_dsdv_svc_rs__t4"
+    ],
+    "skipped": 402,
+    "of": 403,
+    "scoped_top": {
+      "path": "probe_top/s81_bound_top.sv",
+      "instances": 1
+    }
+  },
+  "service_type": "svc_hi_dsdv_svc_rs__t4",
+  "updated_plan_sha256": "1dcaf966182279e711bae039c35307eff7941fd0ffa25a38c806426312354d05",
+  "bind_exit": 0,
+  "bind_errors": 0,
+  "default_pre": {
+    "key": "bacdca735a5c9b71",
+    "result": "pass"
+  },
+  "arrival": {
+    "verdict": "UNDETERMINED",
+    "adoption_ok": true,
+    "functional_signoff_ok": false,
+    "conditions": [
+      "ROOT_GO_UNPROVEN"
+    ],
+    "misaligned_nodes": 0,
+    "torn_words": 0,
+    "undetermined": [
+      {
+        "code": "ROOT_GO_UNPROVEN",
+        "sid": 9,
+        "required_e_minus_w": 0,
+        "missing": "cs(rsv_11) - cs(rsv_05): GO emission time of u_s_4S (E q pin) relative to u_s_3S (W q pin); not in the bind (give --go-offset or svc_go_arrival.json)"
+      }
+    ]
+  },
+  "g0": {
+    "verdict": "PASS",
+    "errors": 0,
+    "warnings": 14647,
+    "pending_view": 0,
+    "plan_sha256": "1dcaf966182279e711bae039c35307eff7941fd0ffa25a38c806426312354d05"
+  },
+  "pinned_bind_rt": "d6fb421913ee",
+  "pinned_gen_rt": "193e964c8e2d",
+  "bind_host": "epyc8",
+  "strict_unit": "oth-ubuntu-2748204-1796527699",
+  "manifest": [
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actualv2/bind_report.json",
+      "sha256": "f91a53282ad8b5f4ad13a20cfbbe730cf25816c5d5a0d87f20cd8b4c00b00b17",
+      "size": 1718891
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actualv2/bind_errors_all.json",
+      "sha256": "449cec21be45d81b052f3b66254455c326312f559d333e7698ee7e124d8cf390",
+      "size": 131
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actualv2/bind_svc_arrival.json",
+      "sha256": "9c34f94884816b420879a525bc09685008d8e7dadd459cc62b411ee47b391e47",
+      "size": 18713
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actualv2/provenance_bind.json",
+      "sha256": "bf747ebee6f0a77b63392acd9d27e224d45b47cc6737c2aecf96351ef7897794",
+      "size": 538
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actualv2/provenance_elab.json",
+      "sha256": "47e28e7592428ec20a586000b05a5cf11959d0f5d5f1b610cefdac4341726789",
+      "size": 538
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actualv2/plan_gate_pre.json",
+      "sha256": "7469b9ab2b844895c574532db2d665326a3d15ecb4e94b4bdb7e2e6e64a276ff",
+      "size": 46
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actualv2/BIND_PROBE_ONLY.json",
+      "sha256": "8b5ec71f64258feee05063322ea2c5160d74340f6893a5ce87e45626a63c07e3",
+      "size": 202
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actualv2/bus_groups.json",
+      "sha256": "e24cfb6445eadcc1ac185fb4f9095ce95a7ef0cae9fd339af5b0990003922543",
+      "size": 2284473
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actualv2/bind_tool.json",
+      "sha256": "2065a91f08c854db1b0d9bcb128d0e0192270dcb4b5d338340ef00fd72bf837a",
+      "size": 1920
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/components/g0/g0_report.json",
+      "sha256": "cc6685462492aebda6b8e07c256665d679ceb1a0c4230e6d4fd57afb40ed7c9b",
+      "size": 4645045
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actual-rom-strict.json",
+      "sha256": "862d4ce5d19b4692a2240f71c382e31c3dd7d34551a0e4cdc01142003a1df552",
+      "size": 4123
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/baseline-rom-strict.json",
+      "sha256": "f64f85bb94a3065a9e0b1bf615502a13055dff487455de741bef24b2e9af422f",
+      "size": 4241
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/t4-bound-wrapper-diff.json",
+      "sha256": "b2422b6e1acd11d5efaf32ed4b9efc3bbd3bf9576f48e3168a71c8841c66b197",
+      "size": 2052
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/generation/inputs.json",
+      "sha256": "d30068c0adf9b2eba25515737e3dfa39312306ead7f00f2f420411263d70154f",
+      "size": 1919
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actual/PLAN_GATE_PRE_REFUSED.txt",
+      "sha256": "48a8844a0e70a9abe3cc0beb309759f2fb7152b747a77d1d8f982b5bb32ff222",
+      "size": 42
+    },
+    {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/orfs-yosys/sha256.txt",
+      "sha256": "1c9060a08a8c81a68feb3654bb9a2776a25243d162b791fbbe0012c4e0dc1e5f",
+      "size": 203
+    }
+  ]
+}

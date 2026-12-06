@@ -1,0 +1,999 @@
+{
+ "schema": "opentallas.die_plan.svc_arrival.v1",
+ "verdict": "UNDETERMINED",
+ "baseline": "bound",
+ "bind": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/actualv2",
+ "adoption_ok": true,
+ "conditions": [
+  "ROOT_GO_UNPROVEN"
+ ],
+ "functional_signoff_ok": false,
+ "rom_sha256": {
+  "/design/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs_roles.svh": "f2ebeb1dcb62dfc2945522a8efb8ff33764494505544461d31dc0c7d85fefd32",
+  "/design/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx_roles_h8.svh": "9f627c553b1a86d3a3376c393d5ec1f76a5b60624c8fb3117af816d683550163"
+ },
+ "tree": "/design",
+ "rom_hop": 5,
+ "rom_files": [
+  "/design/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs_roles.svh",
+  "/design/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx_roles_h8.svh"
+ ],
+ "e_minus_w": null,
+ "e_minus_w_source": null,
+ "misaligned_nodes": 0,
+ "torn_words": 0,
+ "errors": [],
+ "undetermined": [
+  {
+   "code": "ROOT_GO_UNPROVEN",
+   "sid": 9,
+   "required_e_minus_w": 0,
+   "missing": "cs(rsv_11) - cs(rsv_05): GO emission time of u_s_4S (E q pin) relative to u_s_3S (W q pin); not in the bind (give --go-offset or svc_go_arrival.json)"
+  }
+ ],
+ "nodes": [
+  {
+   "sid": 1,
+   "a": 79,
+   "b": 79,
+   "diff": 0,
+   "a_terms": [
+    "GO@05=0",
+    "dn 05>03 5+3",
+    "dn 03>01 5+5",
+    "dn 01>00 5+3",
+    "gd00=20",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "sg 00>01 5+8"
+   ],
+   "b_terms": [
+    "GO@05=0",
+    "dn 05>03 5+3",
+    "dn 03>01 5+5",
+    "gd01=37",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2"
+   ],
+   "a_halves": [
+    "W"
+   ],
+   "b_halves": [
+    "W"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 2,
+   "a": 76,
+   "b": 76,
+   "diff": 0,
+   "a_terms": [
+    "GO@05=0",
+    "dn 05>03 5+3",
+    "gd03=36",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2",
+    "sg 03>02 5+3"
+   ],
+   "b_terms": [
+    "GO@05=0",
+    "dn 05>03 5+3",
+    "dn 03>02 5+3",
+    "gd02=40",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0"
+   ],
+   "a_halves": [
+    "W"
+   ],
+   "b_halves": [
+    "W"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 3,
+   "a": 94,
+   "b": 94,
+   "diff": 0,
+   "a_terms": [
+    "GO@05=0",
+    "dn 05>03 5+3",
+    "dn 03>01 5+5",
+    "dn 01>00 5+3",
+    "gd00=20",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "sg 00>01 5+8",
+    "add@01 5",
+    "sg 01>03 5+5"
+   ],
+   "b_terms": [
+    "GO@05=0",
+    "dn 05>03 5+3",
+    "gd03=36",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2",
+    "sg 03>02 5+3",
+    "add@02 5",
+    "sg 02>03 5+8"
+   ],
+   "a_halves": [
+    "W"
+   ],
+   "b_halves": [
+    "W"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 4,
+   "a": 65,
+   "b": 65,
+   "diff": 0,
+   "a_terms": [
+    "GO@05=0",
+    "dn 05>04 5+3",
+    "gd04=37",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0"
+   ],
+   "b_terms": [
+    "GO@05=0",
+    "gd05=33",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2",
+    "sg 05>04 5+3"
+   ],
+   "a_halves": [
+    "W"
+   ],
+   "b_halves": [
+    "W"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 5,
+   "a": 107,
+   "b": 107,
+   "diff": 0,
+   "a_terms": [
+    "GO@05=0",
+    "dn 05>04 5+3",
+    "gd04=37",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "add@04 5",
+    "sg 04>06 5+3",
+    "add@06 5",
+    "sg 06>04 5+3",
+    "sg 04>05 5+11"
+   ],
+   "b_terms": [
+    "GO@05=0",
+    "dn 05>03 5+3",
+    "dn 03>01 5+5",
+    "dn 01>00 5+3",
+    "gd00=20",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "sg 00>01 5+8",
+    "add@01 5",
+    "sg 01>03 5+5",
+    "add@03 5",
+    "sg 03>05 5+3"
+   ],
+   "a_halves": [
+    "W"
+   ],
+   "b_halves": [
+    "W"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 6,
+   "a": 78,
+   "b": 78,
+   "diff": 0,
+   "a_terms": [
+    "GO@05=0",
+    "dn 05>04 5+3",
+    "gd04=37",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "add@04 5",
+    "sg 04>06 5+3"
+   ],
+   "b_terms": [
+    "GO@05=0",
+    "dn 05>07 5+6",
+    "gd07=30",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2",
+    "add@07 5",
+    "sg 07>06 5+3"
+   ],
+   "a_halves": [
+    "W"
+   ],
+   "b_halves": [
+    "W"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 7,
+   "a": 65,
+   "b": 65,
+   "diff": 0,
+   "a_terms": [
+    "GO@05=0",
+    "dn 05>07 5+6",
+    "gd07=30",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2"
+   ],
+   "b_terms": [
+    "GO@05=0",
+    "dn 05>07 5+6",
+    "dn 07>06 5+3",
+    "gd06=11",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "sg 06>07 5+10"
+   ],
+   "a_halves": [
+    "W"
+   ],
+   "b_halves": [
+    "W"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 8,
+   "a": 87,
+   "b": 87,
+   "diff": 0,
+   "a_terms": [
+    "GO@11=0",
+    "dn 11>09 5+5",
+    "dn 09>08 5+5",
+    "gd08=47",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0"
+   ],
+   "b_terms": [
+    "GO@11=0",
+    "dn 11>09 5+5",
+    "gd09=43",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2",
+    "sg 09>08 5+5"
+   ],
+   "a_halves": [
+    "E"
+   ],
+   "b_halves": [
+    "E"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 9,
+   "a": 135,
+   "b": 135,
+   "diff": 0,
+   "a_terms": [
+    "GO@11=0",
+    "dn 11>10 5+3",
+    "gd10=51",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "sg 10>12 5+3",
+    "add@12 5",
+    "sg 12>10 5+3",
+    "add@10 5",
+    "sg 10>11 5+10",
+    "add@11 5",
+    "sg 11>09 5+5"
+   ],
+   "b_terms": [
+    "GO@05=0",
+    "dn 05>04 5+3",
+    "gd04=37",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "add@04 5",
+    "sg 04>06 5+3",
+    "add@06 5",
+    "sg 06>04 5+3",
+    "sg 04>05 5+11",
+    "add@05 5",
+    "sg 05>07 5+6",
+    "sg 07>09 5+7"
+   ],
+   "a_halves": [
+    "E"
+   ],
+   "b_halves": [
+    "W"
+   ],
+   "cross": true,
+   "status": "UNDETERMINED",
+   "required_e_minus_w": 0
+  },
+  {
+   "sid": 10,
+   "a": 100,
+   "b": 100,
+   "diff": 0,
+   "a_terms": [
+    "GO@11=0",
+    "dn 11>10 5+3",
+    "gd10=51",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "sg 10>12 5+3",
+    "add@12 5",
+    "sg 12>10 5+3"
+   ],
+   "b_terms": [
+    "GO@11=0",
+    "dn 11>09 5+5",
+    "dn 09>08 5+5",
+    "gd08=47",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "add@08 5",
+    "sg 08>10 5+3"
+   ],
+   "a_halves": [
+    "E"
+   ],
+   "b_halves": [
+    "E"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 11,
+   "a": 120,
+   "b": 120,
+   "diff": 0,
+   "a_terms": [
+    "GO@11=0",
+    "dn 11>10 5+3",
+    "gd10=51",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "sg 10>12 5+3",
+    "add@12 5",
+    "sg 12>10 5+3",
+    "add@10 5",
+    "sg 10>11 5+10"
+   ],
+   "b_terms": [
+    "GO@11=0",
+    "gd11=43",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2",
+    "sg 11>13 5+5",
+    "add@13 5",
+    "sg 13>15 5+5",
+    "add@15 5",
+    "sg 15>13 5+8",
+    "sg 13>11 5+5"
+   ],
+   "a_halves": [
+    "E"
+   ],
+   "b_halves": [
+    "E"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 12,
+   "a": 87,
+   "b": 87,
+   "diff": 0,
+   "a_terms": [
+    "GO@11=0",
+    "dn 11>10 5+3",
+    "gd10=51",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "sg 10>12 5+3"
+   ],
+   "b_terms": [
+    "GO@11=0",
+    "dn 11>13 5+5",
+    "dn 13>12 5+5",
+    "gd12=47",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0"
+   ],
+   "a_halves": [
+    "E"
+   ],
+   "b_halves": [
+    "E"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 13,
+   "a": 77,
+   "b": 77,
+   "diff": 0,
+   "a_terms": [
+    "GO@11=0",
+    "gd11=43",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2",
+    "sg 11>13 5+5"
+   ],
+   "b_terms": [
+    "GO@11=0",
+    "dn 11>13 5+5",
+    "gd13=43",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2"
+   ],
+   "a_halves": [
+    "E"
+   ],
+   "b_halves": [
+    "E"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 14,
+   "a": 75,
+   "b": 75,
+   "diff": 0,
+   "a_terms": [
+    "GO@11=0",
+    "dn 11>13 5+5",
+    "dn 13>15 5+5",
+    "dn 15>14 5+4",
+    "gd14=26",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0"
+   ],
+   "b_terms": [
+    "GO@11=0",
+    "dn 11>13 5+5",
+    "dn 13>15 5+5",
+    "gd15=22",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2",
+    "sg 15>14 5+4"
+   ],
+   "a_halves": [
+    "E"
+   ],
+   "b_halves": [
+    "E"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  },
+  {
+   "sid": 15,
+   "a": 92,
+   "b": 92,
+   "diff": 0,
+   "a_terms": [
+    "GO@11=0",
+    "gd11=43",
+    "in cut 10+seam 2",
+    "out cut 10+seam 2",
+    "sg 11>13 5+5",
+    "add@13 5",
+    "sg 13>15 5+5"
+   ],
+   "b_terms": [
+    "GO@11=0",
+    "dn 11>13 5+5",
+    "dn 13>15 5+5",
+    "dn 15>14 5+4",
+    "gd14=26",
+    "in cut 10+seam 0",
+    "out cut 10+seam 0",
+    "add@14 5",
+    "sg 14>15 5+7"
+   ],
+   "a_halves": [
+    "E"
+   ],
+   "b_halves": [
+    "E"
+   ],
+   "cross": false,
+   "status": "ALIGNED"
+  }
+ ],
+ "torn": [],
+ "other_unequal_svc_sinks": [
+  {
+   "sink": "u_irg_01.$6",
+   "sink_part": "svc_2",
+   "src_part": "svc_0",
+   "stages": [
+    {
+     "asbuilt": 13,
+     "landed": 3,
+     "bits": 237
+    },
+    {
+     "asbuilt": 14,
+     "landed": 3,
+     "bits": 276
+    }
+   ]
+  },
+  {
+   "sink": "u_irg_03.$6",
+   "sink_part": "svc_6",
+   "src_part": "svc_4",
+   "stages": [
+    {
+     "asbuilt": 6,
+     "landed": 3,
+     "bits": 237
+    },
+    {
+     "asbuilt": 7,
+     "landed": 3,
+     "bits": 276
+    }
+   ]
+  },
+  {
+   "sink": "u_irg_05.$6",
+   "sink_part": "svc_10",
+   "src_part": "svc_8",
+   "stages": [
+    {
+     "asbuilt": 15,
+     "landed": 3,
+     "bits": 237
+    },
+    {
+     "asbuilt": 16,
+     "landed": 3,
+     "bits": 276
+    }
+   ]
+  },
+  {
+   "sink": "u_irg_06.$6",
+   "sink_part": "svc_12",
+   "src_part": "svc_10",
+   "stages": [
+    {
+     "asbuilt": 8,
+     "landed": 3,
+     "bits": 276
+    },
+    {
+     "asbuilt": 9,
+     "landed": 3,
+     "bits": 237
+    }
+   ]
+  },
+  {
+   "sink": "u_irg_07.u_rg3.$6",
+   "sink_part": "svc_14",
+   "src_part": "svc_12",
+   "stages": [
+    {
+     "asbuilt": 13,
+     "landed": 6,
+     "bits": 237
+    },
+    {
+     "asbuilt": 14,
+     "landed": 6,
+     "bits": 276
+    }
+   ]
+  },
+  {
+   "sink": "u_rsv_05.u.u.$driver$g_host.hp[291:1]",
+   "sink_part": "svc_5_rs",
+   "src_part": "seqhost",
+   "stages": [
+    {
+     "asbuilt": 71,
+     "landed": 11,
+     "bits": 242
+    },
+    {
+     "asbuilt": 77,
+     "landed": 11,
+     "bits": 49
+    }
+   ]
+  },
+  {
+   "sink": "u_rsv_05.u.u_program",
+   "sink_part": "svc_5_rs",
+   "src_part": "s_3S_C",
+   "stages": [
+    {
+     "asbuilt": 33,
+     "landed": 24,
+     "bits": 276
+    },
+    {
+     "asbuilt": 35,
+     "landed": 24,
+     "bits": 237
+    }
+   ]
+  },
+  {
+   "sink": "u_rsv_11.u.u.$driver$g_host.hp[291:1]",
+   "sink_part": "svc_11_rs",
+   "src_part": "seqhost",
+   "stages": [
+    {
+     "asbuilt": 63,
+     "landed": 16,
+     "bits": 49
+    },
+    {
+     "asbuilt": 70,
+     "landed": 16,
+     "bits": 242
+    }
+   ]
+  },
+  {
+   "sink": "u_rsv_11.u.u_program",
+   "sink_part": "svc_11_rs",
+   "src_part": "s_4S_C",
+   "stages": [
+    {
+     "asbuilt": 42,
+     "landed": 31,
+     "bits": 276
+    },
+    {
+     "asbuilt": 46,
+     "landed": 31,
+     "bits": 237
+    }
+   ]
+  }
+ ],
+ "slices": {
+  "00": {
+   "type": "dsdv_svc_rs_fv_0110101001",
+   "core": "dsdv_svc_rs_c",
+   "att": "dsdv_svc_att",
+   "cut_d": 10,
+   "seam_in": 0,
+   "seam_out": 0
+  },
+  "01": {
+   "type": "dsdv_svc_rs_fv_4224242442",
+   "core": "dsdv_svc_rs_c_j7_hi4",
+   "att": "dsdv_svc_att_cut",
+   "cut_d": 10,
+   "seam_in": 2,
+   "seam_out": 2
+  },
+  "02": {
+   "type": "dsdv_svc_rs_fv_1111101001",
+   "core": "dsdv_svc_rs_c",
+   "att": "dsdv_svc_att",
+   "cut_d": 10,
+   "seam_in": 0,
+   "seam_out": 0
+  },
+  "03": {
+   "type": "dsdv_svc_rs_fv_c66c2c2cc2",
+   "core": "dsdv_svc_rs_c_j7_hi4",
+   "att": "dsdv_svc_att_cut",
+   "cut_d": 10,
+   "seam_in": 2,
+   "seam_out": 2
+  },
+  "04": {
+   "type": "dsdv_svc_rs_fv_3333101001",
+   "core": "dsdv_svc_rs_c",
+   "att": "dsdv_svc_att",
+   "cut_d": 10,
+   "seam_in": 0,
+   "seam_out": 0
+  },
+  "05": {
+   "type": "dsdv_svc_rs_pvso_entry_fv_c66c0e0ee0",
+   "core": "dsdv_svc_rs_c_j7_hi4",
+   "att": "dsdv_svc_att_cut",
+   "cut_d": 10,
+   "seam_in": 2,
+   "seam_out": 2
+  },
+  "06": {
+   "type": "dsdv_svc_rs_fv_9999101001",
+   "core": "dsdv_svc_rs_c",
+   "att": "dsdv_svc_att",
+   "cut_d": 10,
+   "seam_in": 0,
+   "seam_out": 0
+  },
+  "07": {
+   "type": "dsdv_svc_rs_fv_c66c868448",
+   "core": "dsdv_svc_rs_c_j7_hi4",
+   "att": "dsdv_svc_att_cut",
+   "cut_d": 10,
+   "seam_in": 2,
+   "seam_out": 2
+  },
+  "08": {
+   "type": "dsdv_svc_rs_fv_1221101001",
+   "core": "dsdv_svc_rs_c",
+   "att": "dsdv_svc_att",
+   "cut_d": 10,
+   "seam_in": 0,
+   "seam_out": 0
+  },
+  "09": {
+   "type": "dsdv_svc_rs_fv_a44aa42442",
+   "core": "dsdv_svc_rs_c_j7_hi4",
+   "att": "dsdv_svc_att_cut",
+   "cut_d": 10,
+   "seam_in": 2,
+   "seam_out": 2
+  },
+  "10": {
+   "type": "dsdv_svc_rs_fv_a33a101001",
+   "core": "dsdv_svc_rs_c",
+   "att": "dsdv_svc_att",
+   "cut_d": 10,
+   "seam_in": 0,
+   "seam_out": 0
+  },
+  "11": {
+   "type": "dsdv_svc_rs_pvso_entry_fv_6aa60e0ee0",
+   "core": "dsdv_svc_rs_c_j7_hi4",
+   "att": "dsdv_svc_att_cut",
+   "cut_d": 10,
+   "seam_in": 2,
+   "seam_out": 2
+  },
+  "12": {
+   "type": "dsdv_svc_rs_fv_8888101001",
+   "core": "dsdv_svc_rs_c",
+   "att": "dsdv_svc_att",
+   "cut_d": 10,
+   "seam_in": 0,
+   "seam_out": 0
+  },
+  "13": {
+   "type": "dsdv_svc_rs_fv_aaaa868668",
+   "core": "dsdv_svc_rs_c_j7_hi4",
+   "att": "dsdv_svc_att_cut",
+   "cut_d": 10,
+   "seam_in": 2,
+   "seam_out": 2
+  },
+  "14": {
+   "type": "dsdv_svc_rs_fv_1111101001",
+   "core": "dsdv_svc_rs_c",
+   "att": "dsdv_svc_att",
+   "cut_d": 10,
+   "seam_in": 0,
+   "seam_out": 0
+  },
+  "15": {
+   "type": "dsdv_svc_rs_fv_cccc848448",
+   "core": "dsdv_svc_rs_c_j7_hi4",
+   "att": "dsdv_svc_att_cut",
+   "cut_d": 10,
+   "seam_in": 2,
+   "seam_out": 2
+  }
+ },
+ "lanes": {
+  "dn_01_00": 3,
+  "dn_03_01": 5,
+  "dn_03_02": 3,
+  "dn_05_03": 3,
+  "dn_05_04": 3,
+  "dn_05_07": 6,
+  "dn_07_06": 3,
+  "dn_09_08": 5,
+  "dn_11_09": 5,
+  "dn_11_10": 3,
+  "dn_11_13": 5,
+  "dn_13_12": 5,
+  "dn_13_15": 5,
+  "dn_15_14": 4,
+  "pr_00_01": 8,
+  "pr_01_03": 5,
+  "pr_02_03": 8,
+  "pr_03_05": 3,
+  "pr_04_05": 11,
+  "pr_06_07": 10,
+  "pr_07_05": 7,
+  "pr_08_09": 8,
+  "pr_09_07": 7,
+  "pr_09_11": 7,
+  "pr_10_11": 10,
+  "pr_12_13": 8,
+  "pr_13_11": 5,
+  "pr_14_15": 7,
+  "pr_15_13": 8,
+  "sg_00_01": 8,
+  "sg_01_03": 5,
+  "sg_02_03": 8,
+  "sg_03_02": 3,
+  "sg_03_05": 3,
+  "sg_04_05": 11,
+  "sg_04_06": 3,
+  "sg_05_04": 3,
+  "sg_05_07": 6,
+  "sg_06_04": 3,
+  "sg_06_07": 10,
+  "sg_07_06": 3,
+  "sg_07_09": 7,
+  "sg_08_10": 3,
+  "sg_09_08": 5,
+  "sg_10_11": 10,
+  "sg_10_12": 3,
+  "sg_11_09": 5,
+  "sg_11_13": 5,
+  "sg_12_10": 3,
+  "sg_13_11": 5,
+  "sg_13_15": 5,
+  "sg_14_15": 7,
+  "sg_15_13": 8,
+  "sg_15_14": 4,
+  "ss_01_00": 3,
+  "ss_02_03": 8,
+  "ss_03_01": 5,
+  "ss_03_02": 3,
+  "ss_04_05": 11,
+  "ss_04_06": 3,
+  "ss_05_03": 3,
+  "ss_05_04": 5,
+  "ss_06_04": 3,
+  "ss_06_07": 10,
+  "ss_07_05": 7,
+  "ss_07_06": 5,
+  "ss_08_09": 8,
+  "ss_09_07": 7,
+  "ss_09_11": 7,
+  "ss_10_08": 3,
+  "ss_10_12": 3,
+  "ss_11_10": 3,
+  "ss_11_13": 5,
+  "ss_12_10": 3,
+  "ss_13_11": 5,
+  "ss_13_15": 5,
+  "ss_14_15": 7,
+  "ss_15_13": 8,
+  "ss_15_14": 6,
+  "up_00_01": 8,
+  "up_01_03": 5,
+  "up_02_03": 8,
+  "up_03_05": 3,
+  "up_04_05": 11,
+  "up_06_07": 10,
+  "up_07_05": 7,
+  "up_08_09": 8,
+  "up_09_11": 7,
+  "up_10_11": 10,
+  "up_12_13": 8,
+  "up_13_11": 5,
+  "up_14_15": 7,
+  "up_15_13": 8
+ },
+ "census": [
+  {
+   "item": "gather node add (hrow)",
+   "kind": "static, sticky fault",
+   "cite": "rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx_hrow.sv:333",
+   "bind": "see nodes"
+  },
+  {
+   "item": "scatter / SM tap forwarding (hrow)",
+   "kind": "valid-driven (v travels with data; stray-valid check only)",
+   "cite": "rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx_hrow.sv:274",
+   "bind": "tap time minus share start, drift vs ROM assumption, per sid: {0: 48, 1: 46, 2: 48, 3: 57, 4: 56, 5: 68, 6: 62, 7: 58, 8: 37, 9: 48, 10: 47, 11: 62, 12: 37, 13: 52, 14: 43, 15: 52}"
+  },
+  {
+   "item": "P window pwin = jcs in [pio, pvo): classifies tap / root beats and P.V words",
+   "kind": "static",
+   "cite": "rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs.sv:198",
+   "bind": "tap drift range 37..68"
+  },
+  {
+   "item": "P beat injection pfire / fault on collision with an engine score beat",
+   "kind": "static (jcs == pio + 2 pk)",
+   "cite": "rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs.sv:529",
+   "bind": "per-sid share-start drift as tap drift"
+  },
+  {
+   "item": "root P beat 2-cycle cadence under pwin",
+   "kind": "static window, valid-driven beats",
+   "cite": "rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs.sv:637",
+   "bind": "root tap drift sid 09 = 48"
+  },
+  {
+   "item": "rs_pvslot_all P.V drain slots; return tree merges without arbitration",
+   "kind": "static (two words in a cycle = fault)",
+   "cite": "rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_att.sv:1226, rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs.sv:74",
+   "bind": "arrival-at-entry drift per owner sid: {0: 47, 1: 40, 2: 37, 3: 30, 4: 34, 5: 24, 6: 46, 7: 37, 8: 45, 9: 36, 10: 33, 11: 24, 12: 43, 13: 34, 14: 54, 15: 47}; per-half (min,max): {'W': (24, 47), 'E': (24, 54)} (unequal = windows overlap / gap)"
+  },
+  {
+   "item": "P return on the dn stream (entry pinj)",
+   "kind": "static window",
+   "cite": "rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs.sv:201",
+   "bind": "dn stages per link as lane table; P_ARR must cover the longest path"
+  },
+  {
+   "item": "up tree {done, fault, credits, acks}",
+   "kind": "valid-driven counters, no date",
+   "cite": "rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs.sv:1001",
+   "bind": "latency only"
+  },
+  {
+   "item": "RS_HOP / RS_PVW / RS_OFFMAX users in RTL",
+   "kind": "constants baked into generated ROM values (gd, rs_pvslot*)",
+   "cite": "rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs_roles.svh:57",
+   "bind": "ROM RS_HOP 5; physical hop = 5 + landed"
+  },
+  {
+   "item": "compiler PIO0 / P_ARR / P_PO_M / PIO_EARLY",
+   "kind": "static",
+   "cite": "tools/s81_dv/layer_prog/lower_svc.py:118",
+   "bind": "P_ARR measured on the zero-stage DV die; add the longest bound root->entry->owner path drift"
+  },
+  {
+   "item": "compiler PVS0 / KPV / PV_LAT",
+   "kind": "static",
+   "cite": "tools/s81_dv/layer_prog/lower_svc.py:87",
+   "bind": "PV_LAT drift range 24..54"
+  },
+  {
+   "item": "compiler SOT_W_LAT",
+   "kind": "static",
+   "cite": "tools/s81_dv/layer_prog/lower_svc.py:102",
+   "bind": "share-relative; moves with att cut + seam stages"
+  },
+  {
+   "item": "compiler DN_HOP = UP_HOP = RT_HOP = 5, GW_ARR, GW_SP",
+   "kind": "static",
+   "cite": "tools/s81_dv/layer_prog/lower_svc.py:106",
+   "bind": "bound hop is 5 + landed per link (3..11)"
+  }
+ ],
+ "bound_identity": {
+  "plan_sha256": "1dcaf966182279e711bae039c35307eff7941fd0ffa25a38c806426312354d05",
+  "bus_groups_sha256": "e24cfb6445eadcc1ac185fb4f9095ce95a7ef0cae9fd339af5b0990003922543"
+ }
+}

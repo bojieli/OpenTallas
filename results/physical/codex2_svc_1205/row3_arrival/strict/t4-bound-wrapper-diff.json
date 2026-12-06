@@ -1,0 +1,31 @@
+{
+  "method": "Count uncommented nonblank source lines as a multiset after replacing 20-hex source identifiers by SRC. This comparison is diagnostic and is not LEC.",
+  "original": {
+    "path": "/srv/opentallas-scratch2/claude/SVC-ARCH/row3/gate/bind/rtl/s81p_svc_hi_dsdv_svc_rs__t4.sv",
+    "sha256": "cfd0cb6a5bac2fdee57434faaec94dfdbe59de99a91dde0e3832e94894e6316b",
+    "line_difference": {
+      "ot_bind_native_614fe187358ff3dd10f7cf32 g_u_rsv_u_SRC (.RD_DATA(w_u_rsv_u_SRC_RD_DATA));": 2,
+      "ot_bind_native_4dd80d961f12355711ca86a2 g_u_rsv_u_SRC (.RD_ADDR({w_u_rsv_u_162_Y[2:1], 4'b1001}), .RD_DATA(w_u_rsv_u_SRC_RD_DATA));": 1,
+      "ot_bind_native_19ab48db7bec75f37243dabb g_u_rsv_u_SRC (.RD_DATA(w_u_rsv_u_SRC_RD_DATA));": 1
+    },
+    "native_macros": {
+      "ot_bind_native_614fe187358ff3dd10f7cf32": "e883f76b3e51c0f1a3f12178faa96673ad6579d54ae76ffbaa0dc0bd846c0489",
+      "ot_bind_native_4dd80d961f12355711ca86a2": "9463789bd89f5184d24db41eb125f7edec1f6801075e1649e35953ccace5b321",
+      "ot_bind_native_19ab48db7bec75f37243dabb": "dc7a1529e10ea8cd118dc412efb4740d34e6d260873edf33ea3b3c5026f1121a"
+    }
+  },
+  "corrected": {
+    "path": "actualv2/rtl/s81p_svc_hi_dsdv_svc_rs__t4.sv",
+    "sha256": "c47fc121fa5dc82c93c1ba307cb37440c553ef7d0d80ffb4fca9a0e977fb0261",
+    "line_difference": {
+      "ot_bind_native_450852e12d4957275948d8c6 g_u_rsv_u_SRC (.RD_ADDR({w_u_rsv_u_162_Y[2:1], 4'b1001}), .RD_DATA(w_u_rsv_u_SRC_RD_DATA));": 1,
+      "ot_bind_native_2b248867399bd73e105ee4dd g_u_rsv_u_SRC (.RD_DATA(w_u_rsv_u_SRC_RD_DATA));": 2,
+      "ot_bind_native_35a48ccdf191a4790609b7c5 g_u_rsv_u_SRC (.RD_DATA(w_u_rsv_u_SRC_RD_DATA));": 1
+    },
+    "native_macros": {
+      "ot_bind_native_450852e12d4957275948d8c6": "a1e479e4c7367c2f19b793112875ad52858c980dba1b3a1baac9cf540fde3775",
+      "ot_bind_native_2b248867399bd73e105ee4dd": "c888d9f821b68c66ec7d89f930c1ba2321b6d93aa35e3a56da9f228607bd933d",
+      "ot_bind_native_35a48ccdf191a4790609b7c5": "d9809a86d37ba2d861bb5748be4ebbfcc94bb7d1587d2980b89e4d1e42c18d79"
+    }
+  }
+}
