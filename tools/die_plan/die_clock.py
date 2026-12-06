@@ -1087,8 +1087,16 @@ def expand_pads(T, pads, snake_um=SNAKE_UM):
             p = pads.get((n["name"], bi), 0.0)
             tot = L + p
             m = int(max(0.0, min(p, tot - max(geo, PAD_CAP_UM))) // snake_um) if snake_um > 0 else 0
-            if CELL_MODE == "inv":
-                m -= m % 2                           # delay stages in pairs: a balance pad never flips the polarity
+            sw, last_um = snake_um, tot - m * snake_um
+            if CELL_MODE == "inv" and snake_um > 0:
+                # delay stages in PAIRS (a balance pad never flips the polarity), and the whole pad beyond the segment
+                # cap goes onto the stages in equal parts (<= snake_um each), so no segment is left longer than the
+                # cap: with the BUF rule an odd stage count dropped to 0 stages left 1290 um on one inverter (S81
+                # smoke 12-06: 582 of 588 max-slew violators were such pads)
+                exc = max(0.0, min(p, tot - max(geo, PAD_CAP_UM)))
+                m = 2 * math.ceil(exc / (2 * snake_um) - 1e-9) if exc > 1e-6 else 0
+                if m:
+                    sw, last_um = exc / m, tot - exc
             if m <= 0:
                 branches.append((tot, layer, load, geo))
                 continue
@@ -1096,14 +1104,14 @@ def expand_pads(T, pads, snake_um=SNAKE_UM):
             names = [f"s{stages + j}_{n['name']}" for j in range(m)]
             for j, sn in enumerate(names):
                 E.cells[sn] = dict(x=dx, y=dy, kind="snake", level=None)
-            branches.append((snake_um, layer, names[0], 0.0 if routes else min(geo, snake_um)))
+            branches.append((sw, layer, names[0], 0.0 if routes else min(geo, sw)))
             original_route=routes[bi] if routes else None
             if routes:routes[bi]=[[dx,dy],[dx,dy]]
             for j in range(m):
                 last = j == m - 1
                 item=dict(name=n["name"] if (last and load.startswith("port:")) else f"w_{names[j]}",
-                          drv=names[j],branches=[(tot-m*snake_um,layer,load,geo) if last
-                                                else (snake_um,layer,names[j+1],0.0 if routes else min(geo,snake_um))])
+                          drv=names[j],branches=[(last_um,layer,load,geo) if last
+                                                else (sw,layer,names[j+1],0.0 if routes else min(geo,sw))])
                 if routes:item["routes"]=[original_route if last else [[dx,dy],[dx,dy]]]
                 E.nets.append(item)
             stages += m
@@ -1357,6 +1365,7 @@ def cmd_sta(a):
 # ----------------------------------------------------------------------------------------------------------- balance
 R_DRV_KOHM = 0.12                       # BUFx24 effective drive (ASSUMED; only scales the pad step, STA closes it)
 STAGE_PS = 15.0                         # BUFx24 intrinsic (ASSUMED; only scales the pad step, STA closes it)
+INV_STAGE_PS = 9.0                      # CKINVDCx20 per stage at its own pin load (20-stage chain 9.8 TT / 8.0 FF)
 
 
 def load_tree(d):
@@ -1411,6 +1420,27 @@ def pad_step(T, tree, arrs, pads, damp=0.9, max_step_um=600.0, take_back=False, 
     def elen(net, bi):
         return nets[net]["branches"][bi][0] + pads.get((net, bi), 0.0)
 
+    inv = CELL_MODE == "inv"
+
+    def dly(net, bi):
+        """--cell inv: modelled delay of one padded branch as expand_pads builds it (the segment up to the cap, then
+        PAIRS of delay stages sharing the rest).  The first um beyond the cap already costs one inverter pair, a step
+        the per-um slope does not see (S81 smoke 12-06: a pass at slope only overshot, 4917 -> 1497 ps)."""
+        L, layer, load, geo = nets[net]["branches"][bi]
+        p = pads.get((net, bi), 0.0)
+        tot = L + p
+        r, c = layer_rc(layer, geo, net_leg_level(T, nets[net]))
+        cl = TAP_LOAD_FF if load.startswith("port:") else CLK_INV_CIN_FF
+        exc = max(0.0, min(p, tot - max(geo, PAD_CAP_UM)))
+        b_ = tot - exc
+        d_ = R_DRV_KOHM * c * b_ + r * c * b_ * b_ / 2 + r * b_ * cl
+        if exc > 1e-6:
+            m = 2 * math.ceil(exc / (2 * SNAKE_UM) - 1e-9)
+            w = exc / m
+            r2, c2 = layer_rc(layer, min(geo, SNAKE_UM))
+            d_ += m * (INV_STAGE_PS + R_DRV_KOHM * c2 * w + r2 * c2 * w * w / 2 + r2 * w * CLK_INV_CIN_FF)
+        return d_
+
     def add(targets, dps):
         """spread the pad over the leg / chain: always lengthen the currently shortest segment (keeps every segment
         short: slew), in steps of <= 50 um, until the delay deficit is covered."""
@@ -1424,10 +1454,25 @@ def pad_step(T, tree, arrs, pads, damp=0.9, max_step_um=600.0, take_back=False, 
                 um = min(50.0, room, need / sens(net, bi))
             else:                                   # every segment full: grow the shortest
                 um = min(50.0, need / sens(net, bi))
-            pads[(net, bi)] = pads.get((net, bi), 0.0) + um
-            need -= um * sens(net, bi)
+            if inv:
+                d0 = dly(net, bi)
+                pads[(net, bi)] = pads.get((net, bi), 0.0) + um
+                need -= max(dly(net, bi) - d0, 1e-6)
+            else:
+                pads[(net, bi)] = pads.get((net, bi), 0.0) + um
+                need -= um * sens(net, bi)
             moved += um
     def removable(targets):
+        if inv:
+            out_ = 0.0
+            for t in map(tuple, targets):
+                have = pads.get(t, 0.0)
+                if have > 1e-6:
+                    d1 = dly(*t)
+                    pads[t] = 0.0
+                    out_ += d1 - dly(*t)
+                    pads[t] = have
+            return out_
         return sum(pads.get(tuple(t), 0.0) * sens(*t) for t in targets)
 
     def rem(targets, dps):
@@ -1440,10 +1485,11 @@ def pad_step(T, tree, arrs, pads, damp=0.9, max_step_um=600.0, take_back=False, 
             if have <= 1e-6:
                 break
             um = min(50.0, have, need / sens(*t))
+            d0 = dly(*t) if inv else 0.0
             pads[t] = have - um
             if pads[t] <= 1e-6:
                 del pads[t]
-            need -= um * sens(*t)
+            need -= max(d0 - dly(*t), 1e-6) if inv else um * sens(*t)
     # bottom-up: the level each node's members can all reach (the lowest common level once surplus pad is taken
     # back), then every member moves to it: kids by their leg pads, taps by their chain pads
     level = {}
@@ -1486,11 +1532,30 @@ def eff_skew(tree, corner, tarr):
 
 def cmd_run(a):
     """build + STA-driven wire-pad balance (iterations) + final STA + report: the full die clock step."""
-    out = Path(a.out)
     cmd_build(a)
+    return balance(a, Path(a.out))
+
+
+def cmd_balance(a):
+    """the balance + report of `run` on an already built DIR (tree.json / place.json / nets.json): a second attempt
+    with other balance settings never repeats the build (QC r002p: build 1 h).  --resume starts from DIR/pads.json."""
+    global CELL_MODE, NDR_MODE, WIDE_LEVELS
+    out = Path(a.dir)
+    meta = json.loads((out / "tree.json").read_text())["meta"]
+    CELL_MODE = meta.get("cell_mode", "buf")
+    NDR_MODE = "4w" if str(meta.get("ndr", "")).startswith("4W") else "2w"
+    WIDE_LEVELS = int(a.wide_levels if getattr(a, "wide_levels", None) is not None else 0)
+    a.out = a.dir
+    pads = {}
+    if getattr(a, "resume", False):
+        pads = {(n, int(bi)): float(v) for n, bi, v in json.loads((out / "pads.json").read_text())}
+    return balance(a, out, pads)
+
+
+def balance(a, out, pads=None):
     T = load_tree(out)
     tree = json.loads((out / "tree.json").read_text())
-    pads = {}
+    pads = dict(pads or {})
     hist = []
     best = None
     def emit(pads):
@@ -1512,7 +1577,9 @@ def cmd_run(a):
         if it == a.iters or max(sk.values()) <= a.stop_ps:
             break
         pad_step(T, tree, [(x[0], x[3]) for x in arrs], pads, take_back=getattr(a, "take_back", False),
-                 corners=a.corner)
+                 corners=a.corner, max_step_um=float(getattr(a, "max_step_um", None) or 600.0),
+                 damp=float(getattr(a, "damp", None) or 0.9))
+        (out / "pads.json").write_text(json.dumps([[k[0], k[1], round(v, 3)] for k, v in sorted(pads.items())]) + "\n")
     if best[1] != hist[-1]["iter"]:                 # keep the best iteration (the loop may oscillate)
         pads = best[2]
         st = emit(pads)
@@ -1906,6 +1973,20 @@ def main(argv=None):
     u.add_argument("--take-back", action="store_true",
                    help="balance may take surplus pad back (lower insertion; oscillates on very unbalanced trees)")
     u.add_argument("--stop-ps", type=float, default=2.0)
+    u.add_argument("--max-step-um", type=float, default=600.0, help="largest pad added to one segment per balance pass")
+    u.add_argument("--damp", type=float, default=0.9, help="share of the measured deficit a balance pass pads")
+    k = sub.add_parser("balance", help="balance + report on a built DIR (no rebuild)")
+    k.add_argument("dir")
+    k.add_argument("--plan", required=True)
+    k.add_argument("--corner", action="append")
+    k.add_argument("--libdir")
+    k.add_argument("--iters", type=int, default=10)
+    k.add_argument("--take-back", action="store_true")
+    k.add_argument("--stop-ps", type=float, default=2.0)
+    k.add_argument("--max-step-um", type=float, default=600.0)
+    k.add_argument("--damp", type=float, default=0.9)
+    k.add_argument("--wide-levels", type=int, default=None)
+    k.add_argument("--resume", action="store_true", help="start from DIR/pads.json")
     s = sub.add_parser("sta")
     s.add_argument("dir")
     s.add_argument("--corner", action="append")
@@ -1919,9 +2000,10 @@ def main(argv=None):
     g.add_argument("--out")
     g.add_argument("--dpi", type=int, default=110)
     a = ap.parse_args(argv)
-    if a.cmd in ("sta", "run") and not a.corner:
+    if a.cmd in ("sta", "run", "balance") and not a.corner:
         a.corner = ["TT", "FF"]
-    return dict(build=cmd_build, run=cmd_run, sta=cmd_sta, report=cmd_report, render=cmd_render)[a.cmd](a)
+    return dict(build=cmd_build, run=cmd_run, sta=cmd_sta, report=cmd_report, render=cmd_render,
+                balance=cmd_balance)[a.cmd](a)
 
 
 if __name__ == "__main__":

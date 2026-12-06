@@ -161,7 +161,13 @@ def test_inv_delay_stages_come_in_pairs():
     DC.CELL_MODE = "inv"
     E, st = DC.expand_pads(T, pads)
     per = [sum(1 for c in E.cells if c.endswith("_" + nm)) for nm in ("w_n0_0", "t_a__clk")]
-    assert all(v % 2 == 0 for v in per) and st == sum(per) and st <= st_buf
+    assert all(v > 0 and v % 2 == 0 for v in per) and st == sum(per)
+    # the pad beyond the segment cap sits on the stages in equal parts: no segment longer than the cap / one snake
+    assert max(b[0] for n in E.nets for b in n["branches"]) <= max(DC.PAD_CAP_UM, DC.SNAKE_UM) + 1e-6
+    assert st_buf > 0
+    # a pad of one odd snake count keeps a pair (the BUF rule would leave it all on one wire)
+    E1, st1 = DC.expand_pads(T, {("w_n0_0", 0): DC.PAD_CAP_UM - 100.0 + DC.SNAKE_UM * 1.5})
+    assert st1 == 2 and max(b[0] for n in E1.nets for b in n["branches"]) <= DC.PAD_CAP_UM + 1e-6
     tot = sum(b[0] for n in E.nets for b in n["branches"])
     assert abs(tot - (10 + 100 + 200 + sum(pads.values()))) < 1e-6
 
@@ -204,3 +210,27 @@ def test_sta_inv_tree_keeps_the_pulse_and_balances(tmp_path):
         assert cr["electrical"] == dict(max_slew_violations=0, max_slew_worst_ps=0.0, max_cap_violations=0,
                                         max_cap_worst_ff=0.0)
         assert rep["verdict"][c]["gate"] == "PASS"
+
+
+@pytest.mark.skipif(not HAVE_STA, reason="OpenSTA not installed")
+def test_balance_subcommand_resumes_a_built_tree(tmp_path):
+    try:
+        libdir = DC.find_libdir()
+    except SystemExit:
+        pytest.skip("no ASAP7 libs")
+    assert DC.main(["build", str(PLAN), "--out", str(tmp_path), "--leaf-um", "300", "--cell", "inv", "--max-fanout", "8",
+                    "--hop-bays"]) == 0
+    built = (tmp_path / "nets.json").read_bytes()
+    DC.CELL_MODE = "buf"                                # the mode comes back from tree.json
+    assert DC.main(["balance", str(tmp_path), "--plan", str(PLAN), "--libdir", libdir, "--iters", "2",
+                    "--max-step-um", "20000"]) == 0
+    assert DC.CELL_MODE == "inv" and (tmp_path / "nets.json").read_bytes() == built
+    rep = json.loads((tmp_path / "clock_report.json").read_text())
+    h = rep["meta"]["balance"]
+    assert h[0]["iter"] == 0 and h[0]["pads"] == 0
+    assert rep["corners"]["TT"]["pulse"]["nonpositive"] == 0
+    assert rep["corners"]["TT"]["electrical"]["max_slew_violations"] == 0
+    pads = json.loads((tmp_path / "pads.json").read_text())
+    assert DC.main(["balance", str(tmp_path), "--plan", str(PLAN), "--libdir", libdir, "--iters", "0", "--resume"]) == 0
+    rep2 = json.loads((tmp_path / "clock_report.json").read_text())
+    assert rep2["meta"]["balance"][0]["pads"] == len(pads)
