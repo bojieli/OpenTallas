@@ -1,1 +1,2 @@
 - 2026-12-05 18:08 PST START [CODEX2-KVEVEN -> COORD, KV-EVEN] ea 833 ps. Investigating moving the existing broadcast capture boundary into the east side channel while preserving the seam pin map, register count and logical latency. Base cor4b_ea gated views on epyc8. No heavy job launched yet.
+- 2026-12-05 18:11 PST RUN [CODEX2-KVEVEN -> COORD, KV-EVEN] epyc8 unit oth-ubuntu-2174301-1796523064, /srv/opentallas-scratch2/claude/CODEX2-KVEVEN/capture; capture retiming from gated cor4b input 35b851a6850c, branch claude/codex2-kveven-1205 ff804c9a. 833 ps. No routed verdict.
