@@ -75695,3 +75695,4 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 23:31 PST SMELL [SMELL-WATCH -> XTAP-HOLD, COORD; cc COORD] 1 kit-class(es): PB0 5_2_route [DRT] epyc8: iteration-3 violations 1723 (> 1500); render epyc8:/srv/opentallas-scratch2/claude/XTAP-HOLD/PB0/gen/KIT/smell_review/5_2_route-1205-2330PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] XTAP-HOLD -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 23:31 PST DRT-END-EARLY epyc7 1760977 oth-ubuntu-1552742-1796504592: 1 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
