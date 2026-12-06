@@ -119,3 +119,34 @@ def test_die_trial_inverter_pads_keep_polarity():
     # default cell: the BUF netlist, unchanged
     assert D.tree_netlist(nodes(), [], tap_pad=pads) == D.tree_netlist(nodes(), [], tap_pad=pads, tap_pad_cell="buf")
     assert f"  {D.BUF} p0_t_part__ck_0" in D.tree_netlist(nodes(), [], tap_pad=pads)[0]
+
+
+def test_measured_pad_unit_replaces_the_chain_calibration(tmp_path):
+    """a padded measurement of the same tree gives the delay one pair really delivered on each tap"""
+    arr = B.load_arrivals(arrivals(tmp_path, ROWS))
+    groups = {"a": ["t_a__clk", "t_a__clk_t1", "t_a__clk_t2", "t_a__clk_c0"]}
+    pad1, _ = B.solve(arr, groups, cell="inv", keep_re=r"clk_c\d+$")
+    # the routed pairs delivered 26 ps TT / 20 ps FF on t_a__clk and 40 / 31 on t_a__clk_t1 (a spread chain)
+    gain = {"t_a__clk": (26.0, 20.0), "t_a__clk_t1": (40.0, 31.0)}
+    padded = {p: (r[0], r[1] + pad1.get(p, 0) // 2 * gain.get(p, (26.0, 20.0))[0],
+                  r[2] + pad1.get(p, 0) // 2 * gain.get(p, (26.0, 20.0))[1]) for p, r in ROWS.items()}
+    d2 = tmp_path / "cal"
+    d2.mkdir()
+    cal = B.load_arrivals(arrivals(d2, padded))
+    u = B.measured_units(arr, cal, pad1, "inv")
+    assert abs(u["TT"]["t_a__clk"] - 26.0) < 1e-9 and abs(u["FF"]["t_a__clk_t1"] - 31.0) < 1e-9
+    assert "t_a__clk_t2" not in u["TT"]
+    pad2, rep = B.solve(arr, groups, cell="inv", keep_re=r"clk_c\d+$", units=u)
+    assert pad2["t_a__clk"] < pad1["t_a__clk"] and pad2["t_a__clk_t1"] < pad1["t_a__clk_t1"]
+    for p in ("t_a__clk", "t_a__clk_t1"):
+        after = ROWS[p][1] + pad2[p] // 2 * gain[p][0]
+        assert abs(after - ROWS["t_a__clk_t2"][1]) <= gain[p][0]
+    assert rep["measured_unit_ps"]["TT"]["taps"] == 3 and rep["measured_unit_ps"]["TT"]["max"] == 40.0
+    # CLI form
+    out = tmp_path / "p1.json"
+    out.write_text(json.dumps({"pad": pad1, "cell": "inv"}))
+    out2 = tmp_path / "p2.json"
+    sp, sc = arrivals(tmp_path, ROWS), arrivals(d2, padded)
+    assert B.main(["solve", "--arr", sp[0], "--arr", sp[1], "--group", "a=a", "--keep-offset", r"clk_c\d+$",
+                   "--cal-arr", sc[0], "--cal-arr", sc[1], "--cal-pad", str(out), "--out", str(out2)]) == 0
+    assert json.loads(out2.read_text())["pad"] == pad2

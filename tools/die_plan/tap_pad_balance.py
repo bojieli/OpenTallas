@@ -31,6 +31,11 @@ cell delay is reported per corner as PREDICTED, never as a result.  The result i
 by contract): they are padded by the group's common shift only.
 --base FILE: a previous tap_pad.json the arrivals were measured WITH; the new counts are base + delta (delta may be
 negative, floor 0), so a second pass trims the first.
+--cal-arr CORNER=FILE (per corner) + --cal-pad FILE: a measurement of the SAME tree with the pads of FILE.  The delay
+one pad unit really delivered on each tap ((padded - unpadded arrival) / units) replaces the chain calibration for
+that tap; taps without a pad in FILE take the group median.  HEAD split die 12-06: the routed pairs delivered 26.1 ps
+TT (median; 20.6..64.1 where the packer spread a chain) against 18.27 ps of the unrouted chain, and pass 1 at 18.27
+widened the group from 341 to 481 ps: the second pass must use the measured gain.  --arr stays the UNPADDED tree.
 """
 import argparse
 import json
@@ -118,8 +123,25 @@ def spread(arr, groups, keep_re=None, key="late_ps"):
     return out
 
 
-def solve(arr, groups, cell="inv", pad_ps=None, keep_re=None, base=None, max_cells=None, key="late_ps"):
-    """-> (pad {port: cells}, report)"""
+def measured_units(arr, cal_arr, cal_pad, cell, key="late_ps", floor_ps=1.0):
+    """{corner: {port: ps one pad unit delivered}} from a padded measurement of the same tree"""
+    q = PAD_CELLS[cell][0]
+    out = {}
+    for c in arr:
+        if c not in cal_arr:
+            raise ValueError(f"--cal-arr: no file for corner {c}")
+        u = {}
+        for p, n in cal_pad.items():
+            if int(n) >= q and p in arr[c] and p in cal_arr[c]:
+                d = (cal_arr[c][p][key] - arr[c][p][key]) / (int(n) // q)
+                if d >= floor_ps:
+                    u[p] = d
+        out[c] = u
+    return out
+
+
+def solve(arr, groups, cell="inv", pad_ps=None, keep_re=None, base=None, max_cells=None, key="late_ps", units=None):
+    """-> (pad {port: cells}, report).  units {corner: {port: ps}}: measured per-tap pad unit (measured_units)."""
     if cell not in PAD_CELLS:
         raise ValueError(f"--cell {cell!r}: {sorted(PAD_CELLS)}")
     q, unit, _ = PAD_CELLS[cell]
@@ -139,16 +161,21 @@ def solve(arr, groups, cell="inv", pad_ps=None, keep_re=None, base=None, max_cel
         bal = [p for p in mem if not (keep and keep.search(p))]
         if not bal:
             continue
+        ut = {}
+        for c in corners:
+            got = [units[c][p] for p in mem if units and p in units.get(c, {})]
+            gmed = statistics.median(got) if got else unit[c]
+            ut[c] = {p: (units[c].get(p, gmed) if units else unit[c]) for p in mem}
         # the arrivals with the base pads removed (model), per corner
-        raw = {c: {p: arr[c][p][key] - base.get(p, 0) // q * unit[c] for p in mem} for c in corners}
+        raw = {c: {p: arr[c][p][key] - base.get(p, 0) // q * ut[c][p] for p in mem} for c in corners}
         tgt = {c: max(arr[c][p][key] for p in bal) for c in corners}
         med0 = {c: statistics.median(arr[c][p][key] for p in bal) for c in corners}
         res = {c: [] for c in corners}
         for p in bal:
             best = None
-            n_hi = max(int(math.ceil((tgt[c] - raw[c][p]) / unit[c])) for c in corners) + 1
+            n_hi = max(int(math.ceil((tgt[c] - raw[c][p]) / ut[c][p])) for c in corners) + 1
             for n in range(0, max(n_hi, 0) + 1):
-                e = max(abs(raw[c][p] + n * unit[c] - tgt[c]) for c in corners)
+                e = max(abs(raw[c][p] + n * ut[c][p] - tgt[c]) for c in corners)
                 if best is None or e < best[0] - 1e-9:
                     best = (e, n)
             n = best[1]
@@ -156,13 +183,13 @@ def solve(arr, groups, cell="inv", pad_ps=None, keep_re=None, base=None, max_cel
                 n = min(n, max_cells // q)
             pad[p] = n * q
             for c in corners:
-                res[c].append(raw[c][p] + n * unit[c] - tgt[c])
+                res[c].append(raw[c][p] + n * ut[c][p] - tgt[c])
         med1 = {c: tgt[c] + statistics.median(res[c]) for c in corners}
         for p in mem:
             if p in bal:
                 continue
             # keep-offset taps ride the common shift (the median tap's own pad count keeps both corners consistent)
-            shift_units = [(med1[c] - med0[c]) / unit[c] for c in corners]
+            shift_units = [(med1[c] - med0[c]) / ut[c][p] for c in corners]
             n = max(0, int(round(sum(shift_units) / len(shift_units)))) + base.get(p, 0) // q
             if max_cells is not None:
                 n = min(n, max_cells // q)
@@ -177,6 +204,9 @@ def solve(arr, groups, cell="inv", pad_ps=None, keep_re=None, base=None, max_cel
                                for c in corners})
     pad = {p: n for p, n in sorted(pad.items()) if n > 0}
     report = dict(tool="tap_pad_balance.py", cell=cell, cells_per_unit=q, unit_ps={c: unit[c] for c in corners},
+                  measured_unit_ps={c: dict(taps=len(units[c]), median=round(statistics.median(units[c].values()), 3),
+                                            min=round(min(units[c].values()), 3), max=round(max(units[c].values()), 3))
+                                    for c in corners if units and units.get(c)},
                   note="predicted_* is the pad model on the measured arrivals (STATIC); the result is the next "
                        "measured arrival file", groups=rep, taps_padded=len(pad), cells=sum(pad.values()))
     return pad, report
@@ -197,6 +227,8 @@ def main(argv=None):
             s.add_argument("--pad-ps", action="append", metavar="CORNER=PS", help="delay of one pad unit (override)")
             s.add_argument("--base", help="tap_pad.json the arrivals were measured with")
             s.add_argument("--max-cells", type=int)
+            s.add_argument("--cal-arr", action="append", metavar="CORNER=FILE", help="the same tree measured WITH --cal-pad")
+            s.add_argument("--cal-pad", help="tap_pad.json of the --cal-arr measurement")
             s.add_argument("--out", required=True)
             s.add_argument("--report")
     a = ap.parse_args(argv)
@@ -218,7 +250,16 @@ def main(argv=None):
     for s in a.pad_ps or []:
         c, v = s.split("=", 1)
         pad_ps[c] = float(v)
-    pad, report = solve(arr, groups, a.cell, pad_ps, a.keep_offset, base, a.max_cells)
+    units = None
+    if a.cal_arr or a.cal_pad:
+        if not (a.cal_arr and a.cal_pad):
+            ap.error("--cal-arr and --cal-pad go together")
+        rawc = json.loads(Path(a.cal_pad).read_text())
+        if rawc.get("cell", "buf") != a.cell:
+            ap.error(f"--cal-pad was built with cell {rawc.get('cell', 'buf')!r}, not {a.cell!r}")
+        calp = {k: v for k, v in rawc.get("pad", rawc).items() if k not in ("sites", "cell")}
+        units = measured_units(arr, load_arrivals(a.cal_arr), calp, a.cell)
+    pad, report = solve(arr, groups, a.cell, pad_ps, a.keep_offset, base, a.max_cells, units=units)
     report["measured"] = spread(arr, groups, a.keep_offset)
     doc = {"pad": pad}
     if a.cell != "buf":
