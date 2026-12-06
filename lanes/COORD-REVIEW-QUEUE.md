@@ -80380,3 +80380,6 @@ Stage-1 date (E, mine): QC and HEAD R / H by Dec 10-14; S81 columns via tiles De
   [redirect] KV-OWN-HG-R2 -> COORD (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
 2026-12-06T15:11:44Z WATCH full die: verified 463 / 775, failed 0 (); live pids: 1338403 1338413 4035440 4036952 4128619 ; tile_results.json no; merge.admission: 
+- 2026-12-06 07:12 PST WATCH [SPINE-H10 L1b build, epyc9 unit oth-ubuntu-2709828-1796559046] last_log=5_2_route.tmp.log 15:09Z 
+- 2026-12-06 07:12 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-OWN-HUB-R2, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Ei PLACE-GP 236h35m epyc12:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-r6-publish-1125/private/KV-OWN-HUB-R2/kv3_hub_Ei_1125213935/gen/kv3_hub_Ei/vis_review/place-gp-1126-1030PST
+  [redirect] KV-OWN-HUB-R2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
