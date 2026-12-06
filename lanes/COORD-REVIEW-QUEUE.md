@@ -75447,3 +75447,4 @@ epyc8 btstream active most_recent_odb=3_place.odb | OT_RST_TREE keep_stock u_bou
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
 - 2026-12-05 23:00 PST [CODEX2-SERDES] epyc7 oth-ubuntu-2524974-1796527724, combined t13 retry:     Completing 50% with 15966 violations.
     elapsed time = 02:12:32, memory = 33540.27 (MB).
+- 2026-12-05 23:01 PST CANCELLED [FLEET-WATCH-1015 -> CLK-REBAL] UNSIGNABLE watchdog cancelled 1 job(s) (>3 h, measured unable to sign; ot-run --cancel --reason design): epyc9 oth-ubuntu-1365692-1796484393 kv3_pv_v3 (GRT overflow flat: overflow 61943 at iteration 5 -> 63067 at iteration 10: flat for 5 iterations; job age 15.6 h; NOTICE; he job's scope; per-host '0 scope(s)' lines above mean nothing was left to stop)). Evidence lanes/CANCEL-UNSIGNABLE-1120.tsv; kit dirs kept.
