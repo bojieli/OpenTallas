@@ -1,6 +1,5 @@
 """Publish lane state and newly measured stage receipts to the coordination hub."""
 import json
-import os
 import re
 import shlex
 import subprocess
@@ -14,6 +13,7 @@ ARMS = (
     ("epyc10", "frozen-t74"),
     ("epyc10", "focused-pa-t74"),
     ("epyc8", "t53-native"),
+    ("epyc9", "trimmed-prehat"),
 )
 POST = "lanes/posts/CODEX3-LEAFREP.md"
 MILESTONES = "lanes/posts/MILESTONES.md"
@@ -30,7 +30,7 @@ def digest_state(path):
     log = path / "route.log"
     if log.is_file():
         for line in log.open(errors="replace"):
-            if re.search(r"optimization iteration|Completing \d+%|Complete \d+ unique inst patterns|\[ERROR", line):
+            if re.search(r"optimization iteration|Completing \d+%|Complete \d+ (?:unique inst patterns|groups)|\[ERROR", line):
                 progress.append(line.strip())
     manifest_path = path / "stage1/manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else None
@@ -48,7 +48,18 @@ def digest_state(path):
     if route_metrics and units.get("reroute", {}).get("status", "").startswith("ot-run: RAN"):
         router = json.loads(route_metrics[0].read_text()).get("detailedroute__route__drc_errors")
     signed = re.findall(r"^SIGNED_EXPORT_MANIFEST=(.+)$", (path / "deliver.log").read_text(), re.M) if (path / "deliver.log").exists() else []
-    return {"progress": progress[-2:], "units": units, "stage1": manifest, "stage2": timing, "router": router, "signed": signed}
+    merged = None
+    merge_log = logs.get("merged", "")
+    final = re.search(r"^ot-run: RAN on .*exit [01]$", merge_log, re.M)
+    outputs = re.findall(r"^EVIDENCE_OUTPUT=(.+)$", merge_log, re.M)
+    if final and len(outputs) == 1:
+        out = Path(outputs[0])
+        if (out / "owner_status.json").exists() and (out / "merged/verdict.json").exists():
+            owner = json.loads((out / "owner_status.json").read_text())
+            verdict = json.loads((out / "merged/verdict.json").read_text())
+            merged = {key: verdict.get(key) for key in ("new_hardcore", "new_parent", "new_unchecked", "parent_def_sha256")}
+            merged.update(status=owner["merged_status"], receipt=str(out / "merged/verdict.json"))
+    return {"progress": progress[-2:], "units": units, "stage1": manifest, "stage2": timing, "stage3": merged, "router": router, "signed": signed}
 
 
 def publish(line, milestone=False):
@@ -71,7 +82,7 @@ if len(sys.argv) > 1 and sys.argv[1] == "read":
 
 record = LANE / "watch-receipts.json"
 seen = set(json.loads(record.read_text())) if record.exists() else set()
-last_report = time.monotonic() - 1200 if "--immediate" in sys.argv else time.monotonic() - 1000
+last_report = time.monotonic() - 1200 if "--immediate" in sys.argv else time.monotonic()
 while True:
     state = []
     for host, arm in ARMS:
@@ -89,7 +100,7 @@ while True:
     try:
         for host, arm, data in state:
             path = LANE / arm
-            for stage in ("stage1", "stage2", "signed"):
+            for stage in ("stage1", "stage2", "stage3", "signed"):
                 value = data[stage]
                 key = f"{arm}:{stage}"
                 if not value or key in seen:
@@ -100,6 +111,9 @@ while True:
                 elif stage == "stage2":
                     counts = ", ".join(f"{c.upper()} {len(r)}" for c, r in value["corner_taps"].items())
                     detail = f"STAGE 2 EXTRACTED at 833 ps, TT setup {value['tt_setup_ps']:+.2f} ps, FF internal hold {value['ff_internal_hold_ps']:+.2f} ps ({value['ff_internal_hold_violators']} violators), pin-flop tap rows {counts}; timing pass {value['timing_pass']}; {host}:{path}/stage2.otrun.log."
+                elif stage == "stage3":
+                    unit = data["units"]["merged"]["unit"]
+                    detail = f"STAGE 3 filled merged {value['status']}, new hardcore {value['new_hardcore']}, parent {value['new_parent']}, unchecked {value['new_unchecked']}; parent DEF SHA256 {value['parent_def_sha256']}; {host}:{value['receipt']}; merged unit {unit}."
                 else:
                     detail = f"SIGNED EXPORT {host}:{value[0]}."
                 publish(f"- {utc()} MILESTONE CODEX3-LEAFREP | {arm} {detail}", milestone=True)
@@ -114,7 +128,7 @@ while True:
                 progress = " / ".join(data["progress"])
                 route = f" official router DRC {data['router']}." if data["router"] is not None else ""
                 lines.append(f"{host} {arm} {summary}. {progress}{route}")
-            timing = "Qualified EXTRACTED numbers, if any, are in stage-2 milestone receipts."
+            timing = "Prior ESTIMATE TT b0gap +0.57 ps at GRT and t53 -234.71 ps after GRT repair. Qualified EXTRACTED numbers, if any, are in stage-2 receipts."
             publish(f"- {utc()} STATE CODEX3-LEAFREP | {' | '.join(lines)} | Original t74 pre_hat stage 1 exported on epyc9, official DRC 0, fresh advisory 1315, all-layer shorts 0; original timing excluded for seven displaced sites. {timing} Next: stage-1 export, clock/RCX timing, then filled merged verification. Durable scratch {LANE}, branch claude/codex3-leafrep-1206.")
             last_report = time.monotonic()
         if any(data["signed"] for _, _, data in state):
