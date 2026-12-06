@@ -3,13 +3,25 @@
 set -euo pipefail
 host=$1
 case "$host" in epyc7|epyc8|epyc9|epyc10|epyc13) ;; *) exit 2 ;; esac
-while [[ ! -s fresh.log ]]; do
+base=run/results/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base
+final_ready() {
+    [[ -s "$base/6_final.odb" && -s "$base/6_final.def" && -s "$base/6_final.spef" ]] || return 1
+    grep -q 'RCX-0443.*nets finished' admission.log || return 1
+    [[ $(tail -n 1 "$base/6_final.def") == 'END DESIGN' ]] || return 1
+    [[ $(tail -n 1 "$base/6_final.spef") == '*END' ]] || return 1
+    # Require a completed report or a full minute without a write to the SPEF.
+    [[ -s fresh.log ]] || (( $(date +%s) - $(stat -c %Y "$base/6_final.spef") >= 60 ))
+}
+until final_ready; do
     if grep -Eq 'ot-run: (RAN|NOT COMPLETED|NOT RUN)' admission.log; then
-        [[ -s fresh.log ]] || { echo "Final database export stage did not complete"; exit 1; }
+        final_ready || { echo "Final database export stage did not complete"; exit 1; }
     fi
     sleep 45
 done
-mkdir routed-checks-started
+if ! mkdir routed-checks-started 2>/dev/null; then
+    [[ -d routed-checks-started ]] && exit 0
+    exit 1
+fi
 run_check() {
     local tag=$1 mem=$2 threads=$3
     shift 3

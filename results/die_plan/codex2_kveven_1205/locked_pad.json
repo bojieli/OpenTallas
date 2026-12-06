@@ -1,0 +1,117 @@
+{
+  "clock_ps": 833,
+  "setup_uncertainty_ps": 0,
+  "hold_uncertainty_ps": 25,
+  "host": "epyc10",
+  "rc": "global-route estimates",
+  "directories": {
+    "locked_grt": {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/locked_grt",
+      "unit": "oth-ubuntu-1469377-1796525058",
+      "odb_sha256": "73fe4aeec483806d2948530120cd884653e45841013f8217e9a086b8e9311edf",
+      "measurements": [
+        {
+          "group": "all",
+          "corner": "tt",
+          "mode": "max",
+          "worst_ps": 0.0,
+          "below_gate": 0
+        },
+        {
+          "group": "internal",
+          "corner": "tt",
+          "mode": "max",
+          "worst_ps": 0.0,
+          "below_gate": 0
+        },
+        {
+          "group": "all",
+          "corner": "ff",
+          "mode": "min",
+          "worst_ps": -64.77160500519767,
+          "below_gate": 1212
+        },
+        {
+          "group": "internal",
+          "corner": "ff",
+          "mode": "min",
+          "worst_ps": -61.645772066875324,
+          "below_gate": 92
+        }
+      ],
+      "routed_nets": 63525,
+      "full_overflow": 3,
+      "wirelength_um": 2737573
+    },
+    "locked_pad": {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/locked_pad",
+      "unit": "oth-ubuntu-2777540-1796528702",
+      "odb_sha256": "091181d3a8ec8c3581a6558c4b387a2b4814c0338a0a76032bbd3dabfffa15f8",
+      "measurements": [
+        {
+          "group": "all",
+          "corner": "tt",
+          "mode": "max",
+          "worst_ps": 0.0,
+          "below_gate": 0
+        },
+        {
+          "group": "internal",
+          "corner": "tt",
+          "mode": "max",
+          "worst_ps": 0.0,
+          "below_gate": 0
+        },
+        {
+          "group": "all",
+          "corner": "ff",
+          "mode": "min",
+          "worst_ps": -64.77160500519767,
+          "below_gate": 1130
+        },
+        {
+          "group": "internal",
+          "corner": "ff",
+          "mode": "min",
+          "worst_ps": 2.2052776359882262,
+          "below_gate": 0
+        }
+      ],
+      "edited_global_route_nets": 6409,
+      "full_overflow": null
+    }
+  },
+  "simulation": {
+    "checked": [
+      "RANK_SIM cycles=80 bus_mismatches=0 unknown_bus_samples=0 changed_bus_samples=1341",
+      "RANK_SIM PASS"
+    ],
+    "bypass": [
+      "RANK_SIM cycles=80 bus_mismatches=800 unknown_bus_samples=0 changed_bus_samples=1341",
+      "RANK_SIM DETECTED"
+    ],
+    "standard_cell_netlist_sha256": "d1987a2091916ceb84d3a3b90789d1a0fd4142dda0e250a7b9b99782a9edb533",
+    "scope": "Physical candidate versus its physical predecessor with a one-cycle input contract; behavioural hard macros.",
+    "unit": "oth-ubuntu-2946455-1796529125"
+  },
+  "structural_audit": {
+    "original_cells": 47275,
+    "candidate_cells": 47275,
+    "base_nonblock_area_um2": 7931.03886,
+    "candidate_nonblock_area_um2": 11105.77554,
+    "added_area_um2": 3174.736680000001,
+    "rank_flops_by_clock": {
+      "clk_t3": 3360,
+      "clk_t1": 1012,
+      "clk_t2": 748,
+      "clk": 1433
+    },
+    "inventory_equal": true,
+    "endpoints": {
+      "same cycle": 25324,
+      "input rank": 7444
+    },
+    "mismatches": 0,
+    "examples": []
+  }
+}

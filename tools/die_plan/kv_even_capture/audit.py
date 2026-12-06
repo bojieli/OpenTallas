@@ -79,6 +79,13 @@ def snapshot(filename, ingress):
 
     for name, (data, clock) in guards.items():
         launch, pin = drivers[data]
+        seen = set()
+        while launch in transparent and launch not in rank_clocks and launch not in guards:
+            prev, inverted, registers = transparent[launch]
+            if inverted or registers or launch in seen:
+                raise ValueError(f"{name} has an invalid delay chain ahead of its data pin")
+            seen.add(launch)
+            launch, pin = drivers[prev]
         if pin != "QN" or rank_clocks.get(launch) != clock:
             raise ValueError(f"{name} must guard its own rising-edge launch register")
 
