@@ -145,3 +145,23 @@ def test_station_offset_cannot_push_a_station_past_a_port():
     assert ledger[0]["form"] == "kept"
     assert ledger[0]["reason"] == "station offset would cross a port"
     assert out == t["ft_slots"]
+
+
+def test_exit_offset_shortens_last_hop_without_adding_stations():
+    t = mk()
+    ports = pins(t["ft_slots"][0])
+    _, before = FB.band_type(None, "t", t, pins=ports)
+    t["ft_band"]["exit_offsets_um"] = {"ft0": 32.4}
+    sites, after = FB.band_type(None, "t", t, pins=ports)
+    assert after[0]["form"] == "band"
+    assert after[0]["hops_um"][-1] < before[0]["hops_um"][-1]
+    assert max(after[0]["hops_um"]) <= FB.REACH
+    assert list(map(len, sites[0]["bit_sites_um"])) == [8, 8]
+
+
+def test_exit_offset_refuses_a_reversed_station_order():
+    t = mk()
+    t["ft_band"]["exit_offsets_um"] = {"ft0": -2000}
+    sites, ledger = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]))
+    assert sites == t["ft_slots"]
+    assert ledger[0]["form"] == "kept"
