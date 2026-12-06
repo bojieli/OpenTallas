@@ -9,7 +9,9 @@ What it does (config.mk and every other kit input stay byte-identical, so no pro
   1. writes <KIT>/../run_kit_stage1.sh = the kit's own runner (<KIT>/../run_kit.sh) with the stage-1 switch applied
      (stage1_runner below: the same edits gen_phys.RUN_KIT carries since 12-06): no OT_TOOLPLACE_CTS_REPAIR loop (SKIP_CTS_REPAIR_TIMING=1),
      no tt_setup_repair (cts / grt), no FF hold gate, no OT_PREGRT_FF_HOLD, no FF GRT hold margin / hold_after_tt, GRT with
-     SKIP_INCREMENTAL_REPAIR=1, no GRT timing policy stop, no LEC, no merged DRC, no timing sign-off;
+     SKIP_INCREMENTAL_REPAIR=1, no GRT timing policy stop, no LEC, no merged DRC, no timing sign-off, no per-stage layout render
+     (OT_LAYOUT_RENDER=0 unless set: KV-RESET measured 420 s of a 3,600 s budget after GRT on a 498,577-cell kit, blocking the next stage);
+     a core-kit runner (gen_core_kit_kv.py: KV ECTLK ...) gets the matching edits (CORE_EDITS);
   2. --from STAGE writes KIT/.resume_from (the runner's own in-place resume then starts no later than STAGE; without it the newest valid
      stage result is reused: kit_resume.py auto);
   3. prints (default) or with --launch runs through ot-run on THIS host, --dir KIT (the queued client protects the kit dir):
@@ -42,7 +44,7 @@ SWITCH = ('# STAGE1-PROFILE (stage1_resume.py): stage 1 = route + short scan + P
 # (required, old, new): text edits of a generated run_kit.sh
 EDITS = (
     (True, 'LECA=\nif { [ "${OT_LEC_ASYNC:-1}" != 0 ]', 'LECA=\n' + SWITCH + 'if [ -z "$S1" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ]'),
-    (True, '-e HUID=$(id -u) -e HGID=$(id -g) "${LEC_MATCH_DOCKER[@]}"', '-e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" "${LEC_MATCH_DOCKER[@]}"'),
+    (True, '-e HUID=$(id -u) -e HGID=$(id -g) "${LEC_MATCH_DOCKER[@]}"', '-e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" "${LEC_MATCH_DOCKER[@]}"'),
     (False, 'if [ -z "$LECA" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ]', 'if [ -z "$S1" ] && [ -z "$LECA" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ]'),
     (False, r'''  if [ \$rc = 0 ] && [ -f /work/lec_async.sh ] && {''', r'''  if [ \$rc = 0 ] && ''' + G + r'''[ -f /work/lec_async.sh ] && {'''),
     (False, r'''  if [ \$rc = 0 ] && [ -f /work/lec.py ] && { [ -f /work/lec_async.on ]''', r'''  if [ \$rc = 0 ] && ''' + G + r'''[ -f /work/lec.py ] && { [ -f /work/lec_async.on ]'''),
@@ -82,17 +84,59 @@ fi
 )
 
 
-def stage1_runner(text):
-    """-> (stage-1 runner text, [missed optional edits], [missed REQUIRED edits]).  A runner that already has the switch is returned unchanged."""
-    if "OT_S1" in text:
-        return text, [], []
+# the CORE-kit runner (gen_core_kit_kv.py / core_flow.py run_kit.sh, e.g. KV ECTLK q0..q3): a different, shorter template
+CORE_EDITS = (
+    EDITS[0],
+    (True, '-e HUID=$(id -u) -e HGID=$(id -g) -w /OpenROAD-flow-scripts/flow "$IMAGE"', '-e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -w /OpenROAD-flow-scripts/flow "$IMAGE"'),
+    (False, r'''  if [ \$rc = 0 ] && [ -f /work/lec_async.sh ] && {''', r'''  if [ \$rc = 0 ] && ''' + G + r'''[ -f /work/lec_async.sh ] && {'''),
+    (False, r'''  if [ \$rc = 0 ] && [ $GOAL != post ] && [ -f /work/lec.py ] && [ -n \"\$N\" ] && { [ -f /work/lec_async.on ]''',
+     r'''  if [ \$rc = 0 ] && ''' + G + r'''[ $GOAL != post ] && [ -f /work/lec.py ] && [ -n \"\$N\" ] && { [ -f /work/lec_async.on ]'''),
+    (False, r'''  if [ \$rc = 0 ] && [ $GOAL != post ] && [ -f /work/lec.py ] && [ -n \"\$N\" ] && [ ! -f /work/lec_async.on ]''',
+     r'''  if [ \$rc = 0 ] && ''' + G + r'''[ $GOAL != post ] && [ -f /work/lec.py ] && [ -n \"\$N\" ] && [ ! -f /work/lec_async.on ]'''),
+    # the FF hold-repair GRT (two-mode or BC) becomes: CTS without repair, GRT without incremental repair
+    (True, r'''if [ \$rc = 0 ] && [ -n \"\$HM\" ] && [ -n \"\$VF\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then \$M cts; rc=\$?;''',
+     r'''if [ \$rc = 0 ] && [ -n \"\$OT_S1\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then echo 'STAGE1-PROFILE CTS without repair, GRT without hold / setup repair (SKIP_INCREMENTAL_REPAIR=1; timing is stage 2)' | tee -a /work/STAGE1_ADVISORY.log; \$M cts SKIP_CTS_REPAIR_TIMING=1; rc=\$?; if [ \$rc = 0 ]; then \$M grt SKIP_INCREMENTAL_REPAIR=1; rc=\$?; fi; elif [ \$rc = 0 ] && [ -n \"\$HM\" ] && [ -n \"\$VF\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then \$M cts; rc=\$?;'''),
+    (False, r'''  if [ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh wait''',
+     r'''  if ''' + G + r'''[ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh wait'''),
+    (True, '''if [ $rc = 0 ] && { [ $GOAL = finish ] || [ $GOAL = route ] || [ $GOAL = post ]; } && [ -f "$K/signoff.py" ]; then''',
+     '''if [ $rc = 0 ] && [ -z "$S1" ] && { [ $GOAL = finish ] || [ $GOAL = route ] || [ $GOAL = post ]; } && [ -f "$K/signoff.py" ]; then'''),
+)
+
+
+def _apply(text, edits):
     missed, fatal = [], []
-    for required, old, new in EDITS:
+    for required, old, new in edits:
         if text.count(old) != 1:
             (fatal if required else missed).append(old.strip().splitlines()[0][:70])
             continue
         text = text.replace(old, new)
     return text, missed, fatal
+
+
+def stage1_runner(text):
+    """-> (stage-1 runner text, [missed optional edits], [missed REQUIRED edits]).  A runner that already has the switch is returned unchanged."""
+    if "OT_S1" in text:
+        return text, [], []
+    out = _apply(text, EDITS)
+    if out[2]:                                        # not the type-kit runner: the core-kit runner template
+        core = _apply(text, CORE_EDITS)
+        if not core[2]:
+            return core
+    return out
+
+
+def find_kit(path):
+    '''-> (kit dir, runner) for a kit dir, or for the gen dir above it (one sub-directory with config.mk); runner = run_kit.sh | run_kit_kv.sh beside the kit'''
+    kit = Path(path).resolve()
+    if not (kit / "config.mk").is_file():
+        subs = [d for d in kit.iterdir() if d.is_dir() and (d / "config.mk").is_file()] if kit.is_dir() else []
+        if len(subs) != 1:
+            return None, None
+        kit = subs[0]
+    for n in ("run_kit.sh", "run_kit_kv.sh"):
+        if (kit.parent / n).is_file():
+            return kit, kit.parent / n
+    return kit, None
 
 
 def stage1_recorded(kit):
@@ -133,17 +177,19 @@ def main(argv=None):
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--goal", default="route")
     ap.add_argument("--launch", action="store_true")
+    ap.add_argument("--runner", help="the kit's runner when it is not <kit parent>/run_kit.sh or run_kit_kv.sh")
     ap.add_argument("--stage", type=int, choices=(1, 2), default=1, help="2 = the timing pass (hold / setup repair + timing sign-off), after the stage-1 export")
     ap.add_argument("--force", action="store_true", help="--stage 2 without a stage-1 ROUTED record in the kit")
     a = ap.parse_args(argv)
-    kit = Path(a.kit).resolve()
-    src = kit.parent / "run_kit.sh"
-    if not (kit / "config.mk").is_file() or not src.is_file():
-        print("STAGE1-RESUME REFUSED: %s is not a kit (config.mk) with its runner %s" % (kit, src))
+    kit, src = find_kit(a.kit)
+    if a.runner:
+        src = Path(a.runner).resolve()
+    if kit is None or src is None or not src.is_file():
+        print("STAGE1-RESUME REFUSED: %s is not a kit (config.mk, or the gen dir above exactly one) with a runner beside it (run_kit.sh | run_kit_kv.sh); name it with --runner" % a.kit)
         return 2
     text, missed, fatal = stage1_runner(src.read_text())
     if fatal:
-        print("STAGE1-RESUME REFUSED: this runner is too old for the stage-1 switch (missing: %s); regenerate the kit" % "; ".join(fatal))
+        print("STAGE1-RESUME REFUSED: %s is neither a type-kit nor a core-kit runner this tool knows (anchors missing: %s)" % (src, "; ".join(fatal)))
         return 3
     if a.stage == 2:
         if not a.force and not stage1_recorded(kit):
@@ -152,7 +198,13 @@ def main(argv=None):
             return 4
         a.start = a.start or "cts"
     runner, cmd = plan(kit, a.unit, a.mem, a.threads, a.goal, stage=a.stage)
-    Path(runner).write_text(text)
+    Path(runner).write_text(text)                    # the original runner is not touched: it is the pre-stage-1 copy
+    try:
+        with open(kit / "STAGE1_ADVISORY.log", "a") as fh:
+            fh.write("STAGE1-RESUME runner retrofitted: %s = %s + stage-1 switch (%d optional steps absent); stage %d, resume-from %s\n"
+                     % (runner, src, len(missed), a.stage, a.start or "newest valid stage"))
+    except OSError:
+        pass
     for m in missed:
         print("STAGE1-RESUME note: step not in this runner (nothing to switch off): " + m)
     if a.start:
