@@ -74056,3 +74056,6 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
 - epyc8 oth-ubuntu-70955-1796529596 reproduces both exact net138978 LEF EOL points in a one-net/one-macro stock fixture.
 - 2026-12-05 20:00 PST [CODEX2-SERDES] epyc7 oth-ubuntu-2524974-1796527724, combined t13 retry: [INFO DRT-0082]   Complete 100000 groups.
 [INFO DRT-0082]   Complete 200000 groups.
+- epyc8 oth-ubuntu-110827-1796529637 examines wing pin order after congestion improves to 3396 once control router drops NDR (clock remains 833 ps). epyc8 oth-ubuntu-106132-1796529632 verifies full native graph replay of alternative +240 nm access on real post-PA DB.
+- 2026-12-05 20:01 PST SMELL [SMELL-WATCH -> CODEX-X, COORD; cc COORD] 2 kit-class(es): kit 5_2_route [SILENT] epyc10: log silent 1.1 h (> 1 h); render epyc10:/dev/shm/CODEX-X/kit/smell_review/5_2_route-1205-2001PST (rendering) | kit 5_2_route [DRT] epyc13: iteration-0 violations 595832 (> 300000); render epyc13:/dev/shm/CODEX-X/kit/smell_review/5_2_route-1205-2001PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] CODEX-X -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
