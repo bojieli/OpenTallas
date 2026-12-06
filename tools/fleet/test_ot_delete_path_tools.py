@@ -1,4 +1,9 @@
 import importlib.machinery, importlib.util, os, sys, tempfile, unittest, io, contextlib
+import subprocess
+from pathlib import Path
+
+import pytest
+
 H = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, H)
 import block_raw_rm as B
@@ -7,6 +12,9 @@ spec = importlib.util.spec_from_loader("ot_delete_cli", loader); D = importlib.u
 
 
 class FakeGuard:
+    def live_usage_refusal(self, t, *, fresh=False):
+        return None
+
     def __init__(self, refuse): self.r = refuse
     def refuse(self, t, protected=None): return self.r.get(os.path.basename(t))
     def load_list(self, p): return set(), None
@@ -87,3 +95,60 @@ class Cap(unittest.TestCase):
     def test_root_fallback_eligibility(self):
         self.assertFalse(D.root_fallback_ok("/tmp/x"))
         self.assertFalse(D.root_fallback_ok("/srv/opentallas-scratch2/claude"))
+
+
+@pytest.fixture
+def isolated_attempt():
+    # Every xdist worker names the shared basetemp in its arguments.
+    with tempfile.TemporaryDirectory(prefix="ot-delete-live-", dir="/tmp") as directory:
+        tree = Path(directory) / "wave" / "items" / "attempt"
+        tree.mkdir(parents=True)
+        yield tree
+
+
+@pytest.mark.parametrize("transition", ("manifest", "permissions", "fallback", "regular-file"))
+def test_live_transition_skips_delete_without_rescanning_tree(isolated_attempt, monkeypatch, capsys, transition):
+    tree = isolated_attempt
+    target = tree / "checkpoint" if transition == "regular-file" else tree
+    if transition == "regular-file":
+        target.write_text("preserved")
+    guard = D.load_guard()
+    walks = []
+    monkeypatch.delenv("OT_GUARD_LIST", raising=False)
+    monkeypatch.delenv("OT_GUARD_LEGACY", raising=False)
+    monkeypatch.setattr(guard, "container_mount_text", lambda: "")
+    monkeypatch.setattr(guard, "recent_write_refusal", lambda t: walks.append(t))
+    monkeypatch.setattr(D, "predelete", lambda t: None)
+    holders = []
+
+    def start(_t):
+        if transition == "regular-file":
+            args = ["bash", "-c", 'exec 3< "$1"; printf R; exec cat >/dev/null', "hold", str(target)]
+            holder = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            holders.append(holder)
+            assert holder.stdout.read(1) == b"R"
+        else:
+            holder = subprocess.Popen(["cat"], cwd=tree, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
+            holders.append(holder)
+
+    def unexpected_permissions(_t):
+        pytest.fail("changed permissions after a new user appeared")
+
+    def deny(t):
+        start(t)
+        raise PermissionError(t)
+
+    monkeypatch.setattr(D, "manifest", start if transition in ("manifest", "regular-file") else lambda t: None)
+    monkeypatch.setattr(D, "make_tree_writable", start if transition == "permissions" else unexpected_permissions)
+    try:
+        rc = D.main([str(target)], guard=guard, rmtree=deny if transition == "fallback" else None,
+                    root_ok=lambda t: True, rootrm=lambda t: pytest.fail("privileged deletion of a live tree"))
+    finally:
+        for holder in holders:
+            holder.stdin.close()
+            holder.wait(timeout=5)
+            if holder.stdout is not None:
+                holder.stdout.close()
+    assert rc == 0 and target.exists()
+    assert len(walks) == 1
+    assert "a running process or container uses it" in capsys.readouterr().out

@@ -9,6 +9,9 @@ _l.exec_module(D)
 
 
 class Guard:
+    def live_usage_refusal(self, t, *, fresh=False):
+        return None
+
     def __init__(self): self.seen = []
     def refuse(self, t, protected=None):
         self.seen.append(t); return None

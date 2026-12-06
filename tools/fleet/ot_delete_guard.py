@@ -915,6 +915,20 @@ def live_dir_above(text, t, min_comps=4, rx=None):
     return None
 
 
+def live_usage_refusal(target, ptext=None, *, fresh=False):
+    """Check current process and container use without walking the target tree."""
+    t = canon(os.path.abspath(target))
+    if ptext is None:
+        ptext = live_text(ttl=0) if fresh else live_text()
+    pt = canon_text(ptext + "\n" + container_mount_text())
+    if names_path(pt, t):
+        return "a running process or container uses it"
+    above = live_dir_above(pt, t)
+    if above:
+        return "inside a directory a running process or container uses: " + above
+    return None
+
+
 def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
     """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
     (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
@@ -930,12 +944,9 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     sr_ = sealed_refusal(t)
     if sr_:
         return sr_
-    pt = canon_text((live_text() if ptext is None else ptext) + "\n" + container_mount_text())
-    if names_path(pt, t) or names_path(pt, canon(ab)):
-        return "a running process or container uses it"
-    ld = live_dir_above(pt, t)
-    if ld:
-        return "inside a directory a running process or container uses: " + ld
+    used = live_usage_refusal(t, ptext)
+    if used:
+        return used
     sp_ = spool_refusal(t)
     if sp_:
         return sp_

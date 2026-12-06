@@ -65,6 +65,10 @@ def root_fallback_ok(t):
             and t.startswith(ROOT_OK) and t.rstrip("/").count("/") >= 4)
 
 
+def make_tree_writable(t):
+    subprocess.run(["find", t, "-type", "d", "-exec", "chmod", "u+w", "{}", "+"], check=False)
+
+
 def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     # FLEET-OPS 11-25 (COORD safety bug: KV-HGI-WGATE ran `ot-delete --help` and the tool took --help as a path): -h / --help print usage (exit 0); an argument that starts with
     # '-' and is not a known flag (--dry) is refused with exit 2 BEFORE anything is looked at or deleted; a literal path that starts with '-' goes after `--`.
@@ -80,13 +84,19 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
     if not targets:
         print(__doc__); return 2
     g = guard or load_guard()
-    rm = rmtree or (lambda t: (subprocess.run(["find", t, "-type", "d", "-exec", "chmod", "u+w", "{}", "+"], check=False), shutil.rmtree(t)))
+    rm = rmtree or shutil.rmtree
     lst = os.environ.get("OT_GUARD_LIST")
     protected = None
     if lst:
         protected, err = g.load_list(lst)
         if protected is None:
             print("SKIP all: guard list unreadable: %s" % err); return 0
+    def live_now(t):
+        reason = g.live_usage_refusal(t, fresh=True)
+        if reason:
+            print("SKIP %s: %s" % (t, reason))
+        return bool(reason)
+
     rc = 0
     for t in targets:
         t = os.path.abspath(t)
@@ -104,13 +114,21 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         predelete(t)
         if mf:
             print("MANIFEST %s -> %s" % (t, mf))
+        if live_now(t):
+            continue
         try:
             if os.path.isfile(t) and not os.path.islink(t):
-                os.unlink(t)                  # a single regular file: the guard and the manifest above apply as for a tree
+                os.unlink(t)
             else:
+                if rmtree is None:
+                    make_tree_writable(t)
+                    if live_now(t):
+                        continue
                 rm(t)
         except OSError as e:
             ok = (root_ok or root_fallback_ok)(t)
+            if ok and live_now(t):
+                continue
             r = (rootrm or sudo_rm)(t) if ok else None
             if r is None or r.returncode or os.path.lexists(t):
                 print("FAILED %s: %s%s" % (t, e, "" if r is None else " (root fallback rc %s: %s)" % (r.returncode, (r.stderr or "").strip()[:160])))

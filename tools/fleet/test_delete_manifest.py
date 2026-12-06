@@ -66,6 +66,11 @@ def test_ot_delete_writes_manifest_before_removing(tmp_path, monkeypatch):
         @staticmethod
         def refuse(p, *a):
             return ""
+
+        @staticmethod
+        def live_usage_refusal(p, *, fresh=False):
+            return None
+
     rc = OD.main([str(t)], guard=G, rmtree=lambda p: seen.append(list((tmp_path / "mf").rglob("*.jsonl.gz"))))
     assert rc == 0 and seen and seen[0]                                 # the manifest existed when rm ran
 

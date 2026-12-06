@@ -1,4 +1,6 @@
 import importlib.util, json, os, pathlib, subprocess, sys, tempfile, time, unittest
+from unittest.mock import patch
+
 H = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(H))
 import ot_delete_guard as g
@@ -40,10 +42,14 @@ class Guard(unittest.TestCase):
             self.assertIn(p, self.prot)
 
     def test_refuses_protected_whole_contained_and_inside(self):
-        self.assertIn("protected", g.refuse(f"{S}/kw45/src_kv_main_66e6", self.prot, ""))
-        self.assertIn("protected", g.refuse(f"{S}/kw45", self.prot, ""))                    # CONTAINS protected trees
-        self.assertIn("protected", g.refuse(f"{S}/bind/b1/out/sub", self.prot, ""))        # INSIDE a bind of record
-        self.assertIsNone(g.refuse(f"{S}/kw45/src_old_unreferenced", self.prot, ""))      # unprotected whole tree may go
+        # The fixture creates neither kit results nor keep markers.
+        # Do not walk the real host's kw45 tree while testing this predicate.
+        with (patch.object(g, "routed_unsigned_refusal", return_value=None),
+              patch.object(g, "nested_keep", return_value=None)):
+            self.assertIn("protected", g.refuse(f"{S}/kw45/src_kv_main_66e6", self.prot, ""))
+            self.assertIn("protected", g.refuse(f"{S}/kw45", self.prot, ""))
+            self.assertIn("protected", g.refuse(f"{S}/bind/b1/out/sub", self.prot, ""))
+            self.assertIsNone(g.refuse(f"{S}/kw45/src_old_unreferenced", self.prot, ""))
 
     def test_whole_tree_only(self):
         r = g.refuse(f"{S}/kw45/src_old_unreferenced/physical", self.prot, "")
