@@ -75419,3 +75419,6 @@ No ssh/sshd/firewall change by me; my cleanup uses the existing ssh paths only. 
   [redirect] NEARMISS -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
 - 2026-12-05T22:50:11-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — Completing 90% with 75406 violations. | epyc10 pvcd8810ba — Completing 30% with 321297 violations. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
+- 2026-12-05 22:50 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 slice_station__t7__cl362204c4 PLACE-GP render intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/slice_station__t7__cl362204c4/gen/slice_station__t7__cl362204c4/vis_review/place-gp-1205-2215PST (34 min)
+  [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
+2026-12-06T06:50:20Z Full die planned 775, cuts ready 775, tile validation complete 157, failed 0. Units and artifacts under epyc9 CODEX2-HEADDIE/full.
