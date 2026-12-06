@@ -27,7 +27,10 @@ def test_apply_adds_defines_and_rows():
         assert [r["name"] for r in rows] == ["kp4_lpl%d" % n for n in (0, 1, 2, 3, 4, 5, 6, 7, 8, 10)]   # 9 is swept by synthesis
         assert all(r["c"] == 2 and r["hold"] == 3 for r in rows)
         assert rep[t]["defines_added"] == R.DEFINES and len(rep[t]["mcp_added"]) == 10
-    assert "mcp" not in p["partition_types"]["serdes__t4"]            # only the named types
+    t4 = p["partition_types"]["serdes__t4"]                           # other serdes types: multicycle rows only
+    assert t4["verilog_defines"] == BASE and len(t4["mcp"]) == 10 and rep["serdes__t4"]["defines_added"] == []
+    q, _ = R.apply(plan(), mcp_all=False)
+    assert "mcp" not in q["partition_types"]["serdes__t4"]
 
 
 def test_idempotent():

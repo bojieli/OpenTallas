@@ -26,7 +26,9 @@ Declared: +1 pma_rck RX decoder latency per serdes leg (CHN_OREG; 0.833 ns on a 
 HBM_SWITCH_LATENCY kp4_leg_ns; the consumer is the valid-qualified rate-match FIFO behind an asynchronous pad-clock crossing).
 EQUIVALENCE_PENDING: structural changes = one 559-flop rank (u_chn_oreg), one 544-flop rank (u_dly.g_rq.rq_d), one 544-flop
 negedge rank (x_q__l_dly__lk), landings 0 / 5 / 6 on the chunk masters.  Exactness: rtl/dsrom_sys/s81_link/run_s81_kp4_lp_breg.sh.
-Types already carrying a define or a row of the same name are left as they are (idempotent)."""
+Types already carrying a define or a row of the same name are left as they are (idempotent).
+COORD 12-06: the landing multicycle rows (item 2, SDC only, no cell, no cycle) go to EVERY serdes type of the landed decoder form
+(serdes__*, 11 in plan 33aebeb712); the defines (item 1) only to TYPES / the types named on the command line."""
 import json
 import sys
 
@@ -44,9 +46,14 @@ def mcp_rows():
              "note": "landing %d ring -> read, LANDING-CONTRACT L5 (D %d, E %d)" % (n, D, E)} for n in LANDINGS]
 
 
-def apply(plan, types=TYPES):
+def landed_serdes_types(plan):
+    return sorted(tn for tn, t in plan["partition_types"].items() if tn.startswith("serdes__")
+                  and isinstance(t.get("verilog_defines"), list) and not [d for d in NEEDS if d not in t["verilog_defines"]])
+
+
+def apply(plan, types=TYPES, mcp_all=True):
     rep = {}
-    for tn in types:
+    for tn in list(types) + ([t for t in landed_serdes_types(plan) if t not in types] if mcp_all else []):
         t = plan["partition_types"].get(tn)
         if t is None:
             raise SystemExit("%s: no such type" % tn)
@@ -55,7 +62,7 @@ def apply(plan, types=TYPES):
             raise SystemExit("%s: not the landed KP4 decoder form (needs %s)" % (tn, " ".join(NEEDS)))
         if (t.get("module") or "") != "" and "serdes" not in tn:
             raise SystemExit("%s: not a serdes type" % tn)
-        added = [d for d in DEFINES if d not in v]
+        added = [d for d in DEFINES if d not in v] if tn in types else []
         v.extend(added)
         rows = t.setdefault("mcp", [])
         have = {r["name"]: r for r in rows}
