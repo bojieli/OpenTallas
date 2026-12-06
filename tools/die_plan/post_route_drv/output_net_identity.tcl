@@ -15,6 +15,9 @@ proc ot_output_net_identity {} {
     set replacement ot_export_internal_[$old getId]
     if {[$block findNet $replacement] ne "NULL"} {error "OT_OUTPUT_NET_IDENTITY duplicate $replacement"}
     $old rename $replacement
+    # ECO-GUARD 12-06: a FROZEN clock net renamed here must stay frozen under its new name (ot_clk_freeze_assert looked up the old
+    # name and failed OT_CLK_FREEZE post_chain on SERDES-ECO arm2i); no-op when no clock freeze is loaded.
+    if {[llength [info commands ot_clk_frozen_rename]]} { ot_clk_frozen_rename $name $replacement }
     if {[$old getName] ne $replacement || [$bt getNet] ne $actual} {error "OT_OUTPUT_NET_IDENTITY rename failed $name"}
     puts "OT_OUTPUT_NET_IDENTITY $name -> $replacement output_net=[$actual getName]"
     incr changed

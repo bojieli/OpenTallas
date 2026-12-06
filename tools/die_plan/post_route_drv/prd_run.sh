@@ -135,7 +135,17 @@ while [ -z "${OT_PRD_FINAL_ONLY:-}" ]; do
   rc=$?
   $DK run --rm -v "$D":/work "$IMAGE" chown -R $(id -u):$(id -g) /work >/dev/null 2>&1
   grep -h "^OT_PRD\|RSZ-00[0-9]*\|Inserted\|OT_CLK_FREEZE" $D/run/logs/asap7/*/base/5_1_grt.log 2>/dev/null | tail -n 16
-  ck=-
+  ck=-; sg=-
+  # ECO-GUARD 12-06: MANDATORY all-layer short scan of the database the router wrote, before the clock check / counts / finish
+  # (fail closed: shorts and a scan that did not run both stop the pass; rc 9).  The router's own count is not a record of the
+  # database (NEARDRC iterations re-route FIXED nets in the router only).  No opt-out.
+  if [ $rc = 0 ]; then
+    RB=$(ls -d $D/run/results/asap7/*/base 2>/dev/null | head -1)
+    RDB=$RB/5_2_route.odb; test -s "$RDB" || RDB=$RB/5_route.odb
+    python3 -I $HERE/../eco_route_gate.py "$RDB" --out $D/eco_route_gate.json --image "$IMAGE" --mem $MEM --cpus 2 > $D/eco_route_gate.out 2>&1; sg=$?
+    cat $D/eco_route_gate.out
+    [ $sg = 0 ] || rc=9
+  fi
   if [ $rc = 0 ]; then bash $D/clk_freeze_check.sh $D $IMAGE > $D/clk_freeze_check.log 2>&1; ck=$?; [ $ck = 0 ] || rc=5; fi
   ct="-"; cb="-"
   if [ $rc = 0 ]; then
@@ -144,7 +154,7 @@ while [ -z "${OT_PRD_FINAL_ONLY:-}" ]; do
   fi
   rev=$(grep -ho 'masters restored [0-9]*' $D/run/logs/asap7/*/base/5_1_grt.log 2>/dev/null | tail -n 1 | awk '{print $3}')
   st=$(echo "$ct" | awk '{print $4}'); sc=$(echo "$ct" | awk '{print $6}'); bt=$(echo "$cb" | awk '{print $4}'); bc=$(echo "$cb" | awk '{print $6}')
-  addres pass=$P dir=$D route_rc=$rc clk_check_rc=$ck tc_slew=${st:--} tc_cap=${sc:--} bc_slew=${bt:--} bc_cap=${bc:--} sink_masters_restored=${rev:--}
+  addres pass=$P dir=$D route_rc=$rc clk_check_rc=$ck short_gate_rc=$sg tc_slew=${st:--} tc_cap=${sc:--} bc_slew=${bt:--} bc_cap=${bc:--} sink_masters_restored=${rev:--}
   [ $rc = 0 ] || break
   if [ "$st$sc$bt$bc" = 0000 ] || [ $P -ge $MAXP ]; then FINAL=$D; break; fi
   B=$(ls -d $D/run/results/asap7/*/base)

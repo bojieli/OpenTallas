@@ -1064,6 +1064,14 @@ def stage_mismatch(pd):
     return "OT_PRD STAGE_MISMATCH" in t
 
 
+def trace_text(path):
+    """the text of a log, '' when unreadable (ECO-GUARD: DRT-0218 detection)"""
+    try:
+        return Path(path).read_text(errors="replace")
+    except OSError:
+        return ""
+
+
 def route_keep_rcx_logs(pd):
     """RCX cannot extract the kept-wire DRT checkpoint (NEARMISS serdes t13, Nov 22)."""
     marker = "[ERROR ODB-0420] tmg_conn::detachTilePins: tilepin inside iterm."
@@ -1193,6 +1201,20 @@ def iterate(n, src, root, kit, runner, so, mode, hm, mem, cpus, run, image=IMAGE
                     it["route_keep_rcx_logs"] = rcx_logs
                     return end("ERROR", f"ECO {v} RCX extraction failed on the route-kept detailed checkpoint "
                                f"(ODB-0420, {', '.join(rcx_logs)})")
+            if rc == 9:
+                try:
+                    gv = json.loads((pd / "eco_route_gate.json").read_text())
+                except (OSError, ValueError):
+                    gv = {}
+                it["short_gate"] = gv or {"status": "NOT_RUN"}
+                if gv.get("shorts"):
+                    return end("NOT_ROUTED_CLEAN", f"ECO {v} routed database holds {gv['shorts']} net-to-net metal overlaps the router did not "
+                               f"report (eco_route_gate.json): no finish / sign-off on a shorted route")
+                return end("ERROR", f"ECO {v} mandatory all-layer short scan did not run (eco_route_gate.out): fail closed")
+            if "DRT-0218" in trace_text(pd / "run_prd.log"):
+                it["guide_ingestion"] = True
+                return end("ERROR", f"ECO {v} detail_route stopped at guide ingestion (DRT-0218 Guide is not connected to design; "
+                           f"run_prd.log, OT_ECO_GUIDE_AUDIT)")
             return end("ERROR", f"ECO {v} route / clock-freeze check / finish failed (prd_result.json)")
         it.setdefault("route_receipt", {})[v] = pass_route_receipt(pd)
         print(f"ECO_ROUTE_BIND {pd}: {json.dumps(it['route_receipt'][v])}", flush=True)

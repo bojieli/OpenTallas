@@ -103,7 +103,7 @@ proc ot_prd_route_keep {{ref_odb ""}} {
 # the net's pins did not change, so its routed metal is the reference); reports the kept count vs the reference
 proc ot_prd_route_keep_restore {} {
   set b [ord::get_db_block]
-  set nre 0; set nrep 0
+  set nre 0; set nrep 0; set ngd 0
   dict for {k w} $::ot_prd_parked {
     set n [$b findNet $k]
     if {$n eq "NULL" || $n eq ""} { error "OT_PRD_ROUTE_KEEP FAIL: kept net $k vanished in the incremental GRT" }
@@ -111,12 +111,19 @@ proc ot_prd_route_keep_restore {} {
     if {$cur ne "NULL" && $cur ne ""} { odb::dbWire_destroy $cur; incr nrep }
     $w attach $n
     if {[$n getWire] eq "NULL" || [$n getWire] eq ""} { error "OT_PRD_ROUTE_KEEP FAIL: cannot re-attach the routed wire of $k" }
+    # ECO-GUARD 12-06 (SERDES-ECO arm2i eco3: >1000 DRT-0218 "Guide is not connected to design" on kept nets, 0 routed output):
+    # while the wire was parked the net looked unrouted to the stage's global route / incremental GRT, which wrote guides from
+    # the pin access of THAT moment; with the old wire back they no longer describe the net and DRT refuses the guide set
+    # before it routes anything.  A kept net is routed by its wire: its guides go, only the nets the ECO ripped keep theirs.
+    # (CODEX-R measured the same repair on arm4: guides only on the 7,220 edited nets, DRT reached iteration 0.)
+    incr ngd [llength [$n getGuides]]
+    $n clearGuides
     incr nre
   }
   set ::ot_prd_parked [dict create]
   set kept 0
   foreach n [$b getNets] { if {[$n getSigType] ni {POWER GROUND} && [$n getWire] ne "NULL"} { incr kept } }
   puts "OT_PRD_ROUTE_KEEP restore: re-attached $nre parked wires ($nrep replaced a GRT-time wire); kept routed $kept nets\
- (incl. frozen clock) after the incremental GRT"
+ (incl. frozen clock) after the incremental GRT; $ngd stale guides of kept nets dropped"
   return $nre
 }

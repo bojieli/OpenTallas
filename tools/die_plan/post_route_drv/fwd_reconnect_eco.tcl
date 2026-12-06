@@ -3,6 +3,7 @@
 # dead buffer to the clock net of a live export on the same source tap (landing_contract.json source_clock_port), route
 # only that leaf net; all other metal stays. OT_FWD_NARROW_PINS (exact ports) applies the Rect Only pin form of
 # prd_hook.tcl (dh59-prdpin) in the same DRT. Env: OT_FWD_IN, OT_FWD_CONTRACT, OT_FWD_OUT, THR; writes OT_FWD_OUT/{5_2_route.odb,eco_rcx.spef,eco_lec.v}.
+source [file join [file dirname [info script]] eco_drt_guard.tcl]
 read_db $::env(OT_FWD_IN)
 set b [ord::get_db_block]; set t [ord::get_db_tech]
 set o $::env(OT_FWD_OUT)
@@ -66,7 +67,7 @@ if {[info exists ::env(OT_FWD_NARROW_PINS)] && $::env(OT_FWD_NARROW_PINS) ne ""}
 }
 if {[info exists ::env(DRY)]} { puts "OT_FWD guides ok, dry"; exit 0 }
 set_thread_count $::env(THR)
-detailed_route -output_drc $o/5_route_drc.rpt -output_maze $o/maze.log -verbose 1 -drc_report_iter_step 5
+ot_eco_detailed_route -output_drc $o/5_route_drc.rpt -output_maze $o/maze.log -verbose 1 -drc_report_iter_step 5
 foreach l $leafs { puts "OT_FWD final [$l getName] wire [$l getWire]"; $l setDoNotTouch 1 }
 check_antennas -report_file $o/drt_antennas.log
 puts "OT_FWD routed [design_is_routed]"

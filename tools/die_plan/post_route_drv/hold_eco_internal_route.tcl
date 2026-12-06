@@ -4,6 +4,7 @@
 # OT_HEI_OUT (output dir), OT_HEI_LIBS (file, one TT liberty path per line), OT_HEI_PG_DIR (optional kit dir with
 # pg_track_truth.tcl / pg_pair_cap.tcl, replayed around the global route like the kit), OT_HEI_THREADS (default 4).
 # Only the nets of the new HB4 cells are ripped and re-routed; every other wire is kept.  Fails closed on a count mismatch.
+source [file join [file dirname [info script]] eco_drt_guard.tcl]
 foreach v {OT_HEI_IN OT_HEI_CELLS OT_HEI_OUT OT_HEI_LIBS} { if {![info exists ::env($v)]} { error "OT_HEI_ROUTE: $v unset" } }
 set fh [open $::env(OT_HEI_LIBS) r]
 foreach f [split [read $fh] \n] { if {$f ne ""} { read_liberty $f } }
@@ -52,7 +53,7 @@ pin_access
 global_route -guide_file $out/route.guide -congestion_report_file $out/grt_congestion.rpt -congestion_iterations 30 -verbose
 if {[llength [info commands ot_pgtt_remove]]} { ot_pgtt_remove }
 write_db $out/hei_grt.odb
-detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
+ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
 write_db $out/hei_routed.odb
 puts "OT_HEI_ROUTE_DONE nets [dict size $selected]"
 exit

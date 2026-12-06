@@ -101,7 +101,56 @@ proc ot_eco_drt_pre {} {
   puts "OT_ECO_DRT_PRE access points: STALE catalog (insts idx -1 $nneg / idx>=0 $npos) wiped: masters [dict size $masters]\
  mpins $nm block_aps_destroyed $nap insts_idx_reset [llength $insts]"
 }
+# ECO-GUARD 2026-12-06: guide / edit consistency of the database detail_route is about to read.  DRT-0218 "Guide is not connected to
+# design" (SERDES-ECO arm2i eco3: 1000+ nets, 6800 s lost, no routed DB) is raised AFTER the TT pass, once detail_route reads the
+# guides; the causes were (1) guides of nets that carry a kept wire (written while the wire was parked, see
+# ot_prd_route_keep_restore) and (2) a guide set that no longer reaches a pin the ECO moved (guides taken before the edit).
+# Here, before DRT starts:
+#   - route-keep (OT_PRD_FROM=route): the guides of every net that carries a wire are dropped (the wire routes it);
+#   - every other signal net with >= 2 terminals and no wire must have guides, and every instance pin must lie inside the 2-D
+#     extent of one of them: otherwise the guides are stale w.r.t. the cells -> error with the net list (fail closed; the
+#     alternative is DRT-0218 half an hour later).  OT_ECO_GUARD_AUDIT=warn reports instead (diagnosis only).
+proc ot_eco_guide_audit {} {
+  set b [ord::get_db_block]
+  set keep [expr {[info exists ::env(OT_PRD_FROM)] && $::env(OT_PRD_FROM) eq "route"}]
+  set ncl 0; set nwired 0; set nunw 0; set noguide {}; set uncov {}
+  foreach n [$b getNets] {
+    if {[$n isSpecial] || [$n getSigType] in {POWER GROUND}} continue
+    set w [$n getWire]
+    if {$w ne "NULL" && $w ne ""} {
+      incr nwired
+      if {$keep && [llength [$n getGuides]]} { $n clearGuides; incr ncl }
+      continue
+    }
+    set its [$n getITerms]
+    if {[llength $its] + [llength [$n getBTerms]] < 2} continue
+    incr nunw
+    set gs [$n getGuides]
+    if {![llength $gs]} { lappend noguide [$n getName]; continue }
+    set boxes {}
+    foreach g $gs { set r [$g getBox]; lappend boxes [list [$r xMin] [$r yMin] [$r xMax] [$r yMax]] }
+    foreach it $its {
+      if {[$it getInst] eq "NULL"} continue
+      set r [$it getBBox]
+      if {$r eq "NULL" || $r eq ""} continue
+      set px0 [$r xMin]; set py0 [$r yMin]; set px1 [$r xMax]; set py1 [$r yMax]
+      if {$px1 <= $px0 && $py1 <= $py0} continue
+      set hit 0
+      foreach bx $boxes {
+        lassign $bx x0 y0 x1 y1
+        if {$px0 <= $x1 && $px1 >= $x0 && $py0 <= $y1 && $py1 >= $y0} { set hit 1; break }
+      }
+      if {!$hit} { lappend uncov "[$n getName]:[[$it getInst] getName]/[[$it getMTerm] getName]"; break }
+    }
+  }
+  puts "OT_ECO_GUIDE_AUDIT wired_nets $nwired guides_dropped_on_kept_nets $ncl unwired_multiterm_nets $nunw without_guides [llength $noguide] pin_outside_guides [llength $uncov]"
+  if {[llength $noguide] || [llength $uncov]} {
+    set msg "OT_ECO_GUIDE_AUDIT FAIL: [llength $noguide] unwired nets without guides ([lrange $noguide 0 9]), [llength $uncov] nets with a pin outside every guide ([lrange $uncov 0 9]): the guides do not match the edited cells (detail_route would stop with DRT-0218 / leave nets open)"
+    if {[info exists ::env(OT_ECO_GUARD_AUDIT)] && $::env(OT_ECO_GUARD_AUDIT) eq "warn"} { puts "$msg (OT_ECO_GUARD_AUDIT=warn: continuing)" } else { error $msg }
+  }
+}
 ot_eco_drt_pre
+ot_eco_guide_audit
 # ECO-SHORT 12-05: ORFS detail_route.tcl reads DETAILED_ROUTE_END_ITERATION after this hook.  With FIXED-wired (frozen
 # clock) nets in the database the route ends before DRT's first NEARDRC iteration (clk_freeze.tcl ot_drt_fixed_end_iter).
 if {![llength [info procs ot_drt_fixed_end_iter]] && [file exists [file join [file dirname [info script]] clk_freeze.tcl]]} {

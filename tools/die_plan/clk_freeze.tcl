@@ -124,12 +124,30 @@ proc ot_clk_wire_types {net} {
 proc ot_clk_dump {path {tag ""} {nets_file ""}} {
   set block [ord::get_db_block]
   set nets [dict create]
-  foreach n [ot_clk_dbnets] { dict set nets [$n getName] $n }
+  # ECO-GUARD 12-06: a frozen clock net renamed by ot_output_net_identity (ot_clk_frozen_rename) is dumped under its PRE-ECO name,
+  # so the pre / post dumps and clk_geom_diff compare the same net instead of reporting it MISSING plus a new clock net.
+  set ren [dict create]; set rev [dict create]
+  if {$nets_file ne ""} {
+    set rf [file join [file dirname $nets_file] clk_freeze_renames.tsv]
+    if {[file exists $rf]} {
+      set fh [open $rf r]
+      foreach ln [split [read $fh] "\n"] {
+        set f [split $ln "\t"]
+        if {[llength $f] == 2} { dict set ren [lindex $f 0] [lindex $f 1]; dict set rev [lindex $f 1] [lindex $f 0] }
+      }
+      close $fh
+    }
+  }
+  foreach n [ot_clk_dbnets] {
+    set nm [$n getName]
+    if {[dict exists $rev $nm]} { set nm [dict get $rev $nm] }
+    dict set nets $nm $n
+  }
   if {$nets_file ne "" && [file exists $nets_file]} {
     set fh [open $nets_file r]
     foreach nm [split [read $fh] "\n"] {
       if {$nm eq "" || [dict exists $nets $nm]} continue
-      set dn [$block findNet $nm]
+      set dn [$block findNet [expr {[dict exists $ren $nm] ? [dict get $ren $nm] : $nm}]]
       dict set nets $nm $dn
     }
     close $fh
@@ -286,6 +304,7 @@ proc ot_clk_freeze {{dump_dir ""}} {
   set fh [open $dump_dir/clk_freeze_nets.txt w]
   foreach n $nets { puts $fh [$n getName] }
   close $fh
+  file delete -force [file join $dump_dir clk_freeze_renames.tsv]
   ot_clk_dump $dump_dir/clk_freeze_pre.tsv pre
   if {$mode != 1} {
     puts "OT_CLK_FREEZE OFF (OT_CLK_FREEZE=$mode): clock nets NOT locked -- diagnostic baseline only, never a sign-off route"
@@ -381,6 +400,36 @@ proc ot_drt_fixed_end_iter {want} {
   }
   puts "OT_DRT_FIXED_GUARD $n FIXED-wired nets: detailed_route ends at iteration $last (asked $want): NEARDRC iterations re-route FIXED nets in the router only"
   return $last
+}
+
+# ECO-GUARD 2026-12-06 (SERDES-ECO arm2i eco1, measured in intel2 SERDES-ECO/arm2i/eco1.log + eco3/i1t/run_prd.log):
+# output_net_identity.tcl renames the OLD net that carries an output BTerm name (fclk_out_ft0_o[0], a FROZEN clock net) to
+# ot_export_internal_<id> before write_verilog; ot_clk_freeze_assert then did findNet(old name) -> the BTerm net (or NULL) and
+# died with "OT_CLK_FREEZE FAIL post_chain", and clk_freeze_check dumped the old name as MISSING.  The bookkeeping must follow the
+# rename: ::ot_clk_frozen_nets, ::ot_clk_ops, ::ot_clk_tok and RESULTS_DIR/clk_freeze_renames.tsv (old<TAB>new), which
+# ot_clk_dump reads so pre and post dumps stay keyed by the pre-ECO name.  Returns 1 when a frozen net was renamed, 0 otherwise.
+proc ot_clk_frozen_rename {old new} {
+  if {![info exists ::ot_clk_frozen_nets]} { return 0 }
+  set i [lsearch -exact $::ot_clk_frozen_nets $old]
+  if {$i < 0} { return 0 }
+  if {[lsearch -exact $::ot_clk_frozen_nets $new] >= 0} {
+    error "OT_CLK_FREEZE FAIL: rename of frozen clock net $old onto frozen clock net $new"
+  }
+  foreach a {ot_clk_ops ot_clk_tok} {
+    if {![info exists ::${a}($old)]} { error "OT_CLK_FREEZE FAIL: frozen clock net $old has no $a record: rename refused" }
+  }
+  set ::ot_clk_frozen_nets [lreplace $::ot_clk_frozen_nets $i $i $new]
+  foreach a {ot_clk_ops ot_clk_tok} {
+    set ::${a}($new) [set ::${a}($old)]
+    unset ::${a}($old)
+  }
+  if {[info exists ::env(RESULTS_DIR)] && [file isdirectory $::env(RESULTS_DIR)]} {
+    set fh [open [file join $::env(RESULTS_DIR) clk_freeze_renames.tsv] a]
+    puts $fh "$old\t$new"
+    close $fh
+  }
+  puts "OT_CLK_FREEZE rename frozen clock net $old -> $new (freeze bookkeeping follows the net)"
+  return 1
 }
 
 # Restore ORIGINAL frozen-clock parasitics after native estimate_parasitics, retaining its DATA RC in memory.
