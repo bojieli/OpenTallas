@@ -124,14 +124,15 @@ WHOLE_TOPS = [x for x in os.environ.get("MQ_GATE_WHOLE_TOPS", "rtl").split(",") 
 # FLOW-HEALTH-1 11-16 (COORD): --needs names the script path: a host that does not hold /srv/.../mq-gate/ot-gate-remote (localhost, the hub) is skipped by
 # ot-run's NEEDS check instead of being picked (the clone of the intel2 mirror failed on localhost, exit 3) or refused for an undeclared script path
 GATE_SCRIPT = "/srv/opentallas-scratch2/claude/mq-gate/ot-gate-remote"
+GATE_BUILD_HOSTS = "epyc7,epyc8,epyc9,epyc10,epyc13"
 # Candidate and failing-baseline worktrees can coexist; an expanded baseline checkout used about 45 GB on epyc8.
-GATE_REMOTE = os.environ.get("MQ_GATE_REMOTE", f"ot-run --mem 48 --threads 16 --disk 60 --hosts epyc2,epyc9 --needs {GATE_SCRIPT} --dir "
+GATE_REMOTE = os.environ.get("MQ_GATE_REMOTE", f"ot-run --mem 48 --threads 16 --disk 60 --hosts {GATE_BUILD_HOSTS} --needs {GATE_SCRIPT} --dir "
                              f"/srv/opentallas-scratch2/claude/mq-gate -- bash {GATE_SCRIPT} "
                              "{key} 16")                       # '' = gate on the hub
 REDWATCH_LAUNCHER = shlex.quote(str(Path(__file__).resolve().with_name("ot-run")))
 REDWATCH_THREADS = max(1, min(XDIST, 4))
 REDWATCH_REMOTE = os.environ.get("MQ_REDWATCH_REMOTE",
-    f"{REDWATCH_LAUNCHER} --mem 48 --threads {REDWATCH_THREADS} --disk 60 --hosts epyc2,epyc7,epyc9 "
+    f"{REDWATCH_LAUNCHER} --mem 48 --threads {REDWATCH_THREADS} --disk 60 --hosts {GATE_BUILD_HOSTS} "
     f"--strict-host --needs {GATE_SCRIPT} --dir /srv/opentallas-scratch2/claude/mq-gate --max-wait 45 "
     f"-- bash {GATE_SCRIPT} --redwatch {{sha}} {{parent}} {REDWATCH_THREADS}" if GATE_REMOTE else "")
 GATE_REMOTE_TIMEOUT = int(os.environ.get("MQ_GATE_REMOTE_TIMEOUT", "1500"))   # 11-17: was 10800; ot-run re-placed one gate for 45 min
