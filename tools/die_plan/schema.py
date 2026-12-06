@@ -1951,6 +1951,8 @@ _MCP_GLOBS = {"type": "array", "minItems": 1, "items": {"type": "string", "patte
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["mcp"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "c", "from", "to"],
         "properties": {"name": {"type": "string", "minLength": 1}, "c": {"type": "integer", "minimum": 2, "maximum": 16},
+                       # LANDING-MCP 12-06: hold multiplier of a landing ring -> read pair (D - 1; emit.mcp_path_lines); absent = c - 1
+                       "hold": {"type": "integer", "minimum": 1, "maximum": 16}, "note": {"type": "string"},
                        "from": _MCP_GLOBS, "to": _MCP_GLOBS}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_depth"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "D"],

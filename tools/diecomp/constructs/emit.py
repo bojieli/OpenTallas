@@ -86,10 +86,19 @@ GLOB = r"[A-Za-z0-9_.$*]+(/[A-Za-z0-9_.$*]+)?"
 
 
 def mcp_path_lines(spec):
-    """-> the exact set_multicycle_path commands of one mcp_paths spec (setup C, hold C-1, per kind of capture)"""
+    """-> the exact set_multicycle_path commands of one mcp_paths spec (setup C, hold C-1, per kind of capture).
+    LANDING-MCP 12-06 (SERDES-ECO-STG): optional "hold" H >= C - 1 replaces the hold multiplier.  A landing ring -> read pair
+    (ot_pl_land D slots, read age E; LANDING-CONTRACT L5, the landed-parent record's per-landing sdc) is C = E, H = D - 1:
+    the slot read at edge m was written at m - E and is next written at m - E + D, so the hold check sits D - E edges
+    before the capture edge.  Absent = the access form (hold C - 1, check at the launch edge), byte for byte."""
     c = pos(spec, "c")
     if c < 2:
         die("c must be >= 2")
+    h = c - 1
+    if "hold" in spec:
+        h = pos(spec, "hold")
+        if h < c - 1 or h > 16:
+            die("hold must be in c - 1 .. 16 (a smaller value moves the hold check past the launch edge)")
     frm, to = spec.get("from") or die("from missing"), spec.get("to") or die("to missing")
     for g in list(frm) + list(to):
         if not isinstance(g, str) or not re.fullmatch(GLOB, g) or not g.strip("*./"):
@@ -102,7 +111,7 @@ def mcp_path_lines(spec):
         if objs:
             t = "[%s {%s}]" % (cmd, " ".join(objs))
             out += ["set_multicycle_path -setup %d -from %s -to %s" % (c, f, t),
-                    "set_multicycle_path -hold %d -from %s -to %s" % (c - 1, f, t)]
+                    "set_multicycle_path -hold %d -from %s -to %s" % (h, f, t)]
     return out
 
 

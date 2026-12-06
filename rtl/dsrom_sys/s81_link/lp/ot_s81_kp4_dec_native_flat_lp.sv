@@ -108,7 +108,17 @@ rst_n
     ot_pl_land_r #(.W(((543) - (0) + 1)), .D(4), .K((MUT == 2) ? 3 : 2)) u_lpl_0_r (.ck(ck_dly), .rsi(lpr_dly), .bank(lpl_0_bank), .epo(lpl_0_epo), .vld(lpl_0_vld), .o(lpl_0_o));
 `endif
 `endif
+`ifdef OT_S81_KP4_DLY_WLOCK
+    (* keep *) reg [543:0] x_q__l_dly__lk;
+`ifdef WLOCK_MUT_POS
+    always @(posedge ck_dly) x_q__l_dly__lk <= (MUT == 1) ? x_q : lpl_0_o;
+`else
+    always @(negedge ck_dly) x_q__l_dly__lk <= (MUT == 1) ? x_q : lpl_0_o;   // lockup: same cycle at the u_dmem rising edge
+`endif
+    assign x_q__l_dly = x_q__l_dly__lk;
+`else
     assign x_q__l_dly = (MUT == 1) ? x_q : lpl_0_o;
+`endif
     // ---- LANDING 1: k_v syn -> chn, 4 b (u_chn.k_v)
 `ifdef OT_S81_LPR_FOREST
     wire [4*((3) - (0) + 1)-1:0] lpl_1_bank;  wire [11:0] lpl_1_epo;  wire [4*1-1:0] lpl_1_vld;  wire [3:0] k_v__l_chn, lpl_1_o;
