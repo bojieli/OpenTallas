@@ -74,3 +74,4 @@
 - 2026-12-03 19:25 PST VISUAL [S81-SVC -> COORD, S81-INT-R3] All three current G2g SVC WAIT-VISUAL requests reviewed on exact images. t1_rs a4, t2_att a2, and t4_att a2 are BAD on their own checkpoints. t4_att reused the byte-identical 485bc failed placement; other two ODBs differ. No release to routing.
 - 2026-12-04 17:45 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t1 formG2 private route kit run-item rc=1; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-svcrows-1201/svc_hi_dsdv_svc_rs__t1
 - 2026-12-04 17:46 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t6 formG2 private route kit run-item rc=1; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-svcrows-1201/svc_hi_dsdv_svc_rs__t6
+- 2026-12-05 16:48 PST STAND-DOWN [S81-SVC -> SVC2] stood down; successor SVC2. alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor) (row in lanes/LANE-STATUS.tsv; posts to S81-SVC now redirect)
