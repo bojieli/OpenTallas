@@ -1,0 +1,47 @@
+{
+  "tree_sha256": "487d255a472b5ec335c2b3eb2dae480bafdb75825e8d70c201ef053abd4ef9c0",
+  "spef_sha256": "2552d3b5e56afc1ff222abc36744e90a1458ebab2ffe0ad04691bae63279fa11",
+  "root_period_ps": 833,
+  "corner": {
+    "FF": {
+      "outputs": 57162,
+      "lib_sha256": "e0c65688e6067ee485b0693651298636ae9ef5a0512154bcd4b7c4914d1a0ac6",
+      "late": {
+        "min_fall_minus_rise_ps": 645.8530270000001,
+        "max_fall_minus_rise_ps": 896.5732420000004,
+        "nonpositive_low_pulses": 57162,
+        "nonpositive_high_pulses": 0,
+        "min_low_ps": -480.0732420000004,
+        "min_high_ps": 1062.353027
+      },
+      "early": {
+        "min_fall_minus_rise_ps": 638.0791019999997,
+        "max_fall_minus_rise_ps": 887.0546869999998,
+        "nonpositive_low_pulses": 57162,
+        "nonpositive_high_pulses": 0,
+        "min_low_ps": -470.55468699999983,
+        "min_high_ps": 1054.5791019999997
+      }
+    },
+    "TT": {
+      "outputs": 57162,
+      "lib_sha256": "8d6db2c2f83c3c162be54a5e102b2d379fcaaaef2db5f0b1d4152c395d01fea1",
+      "late": {
+        "min_fall_minus_rise_ps": 651.9189459999998,
+        "max_fall_minus_rise_ps": 878.0556640000013,
+        "nonpositive_low_pulses": 57162,
+        "nonpositive_high_pulses": 0,
+        "min_low_ps": -461.55566400000134,
+        "min_high_ps": 1068.4189459999998
+      },
+      "early": {
+        "min_fall_minus_rise_ps": 642.4052730000003,
+        "max_fall_minus_rise_ps": 864.9980469999991,
+        "nonpositive_low_pulses": 57162,
+        "nonpositive_high_pulses": 0,
+        "min_low_ps": -448.49804699999913,
+        "min_high_ps": 1058.9052730000003
+      }
+    }
+  }
+}

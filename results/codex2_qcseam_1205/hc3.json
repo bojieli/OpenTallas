@@ -1,0 +1,142 @@
+{
+  "group": "sl_E1_st_b->sl_E1_hc3/b_hw_i",
+  "spec": {
+    "sl_E1_hc3/b_hw_i": {
+      "stages": 7
+    }
+  },
+  "report": {
+    "clock/reduced": {
+      "report_sha256": "ad951cf8ec0b6fdab3e1f8de44fcbd0d4ab4f45195d1a6e98a8e3e92081e6475",
+      "period_ps": 833.0,
+      "unc_setup_ps": 60,
+      "unc_hold_ps": 25.0,
+      "TT": {
+        "paths": 1575,
+        "worst": 609.035,
+        "neg": 0,
+        "tns": 0.0,
+        "launch": "13981.58",
+        "capture": "13952.04",
+        "start": "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[807]$_DFF_P_/CLK",
+        "end": "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[807]$_DFF_P_/D",
+        "bits": 1575,
+        "pair_skew": {
+          "n": 1575,
+          "max": 273.37,
+          "max_pair": [
+            "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[1270]$_DFF_P_/CLK",
+            "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[1270]$_DFF_P_/D"
+          ],
+          "min": -39.57,
+          "min_pair": [
+            "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[636]$_DFF_P_/CLK",
+            "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[636]$_DFF_P_/D"
+          ],
+          "p99": 81.52,
+          "over": 19,
+          "crpr_hold": 0.0,
+          "crpr_setup": 0.0,
+          "max_cppr": 273.37,
+          "min_cppr": -39.57
+        }
+      },
+      "FF": {
+        "paths": 1575,
+        "worst": -246.194,
+        "neg": 404,
+        "tns": -7669.343,
+        "launch": "11775.50",
+        "capture": "12037.60",
+        "start": "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[1270]$_DFF_P_/CLK",
+        "end": "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[1270]$_DFF_P_/D",
+        "bits": 1575,
+        "pair_skew": {
+          "n": 1575,
+          "max": 262.1,
+          "max_pair": [
+            "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[1270]$_DFF_P_/CLK",
+            "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[1270]$_DFF_P_/D"
+          ],
+          "min": -32.79,
+          "min_pair": [
+            "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[636]$_DFF_P_/CLK",
+            "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[636]$_DFF_P_/D"
+          ],
+          "p99": 84.02,
+          "over": 25,
+          "crpr_hold": 0.0,
+          "crpr_setup": 0.0,
+          "max_cppr": 262.1,
+          "min_cppr": -32.79
+        }
+      }
+    },
+    "family/hc7stitched": {
+      "report_sha256": "e6422a8254b65f5080c053e04e632a945c9265d7f9f11d9ce783f4f69cba0562",
+      "period_ps": 833.0,
+      "unc_setup_ps": 60,
+      "unc_hold_ps": 25.0,
+      "TT": {
+        "paths": 1575,
+        "worst": 138.974,
+        "neg": 0,
+        "tns": 0.0,
+        "launch": "13981.58",
+        "capture": "13952.04",
+        "start": "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[807]$_DFF_P_/CLK",
+        "end": "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[807]$_DFF_P_/D",
+        "bits": 1575,
+        "pair_skew": {
+          "n": 1575,
+          "max": 273.37,
+          "max_pair": [
+            "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[1270]$_DFF_P_/CLK",
+            "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[1270]$_DFF_P_/D"
+          ],
+          "min": -39.57,
+          "min_pair": [
+            "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[636]$_DFF_P_/CLK",
+            "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[636]$_DFF_P_/D"
+          ],
+          "p99": 81.52,
+          "over": 19,
+          "crpr_hold": 0.0,
+          "crpr_setup": 0.0,
+          "max_cppr": 273.37,
+          "min_cppr": -39.57
+        }
+      },
+      "FF": {
+        "paths": 1575,
+        "worst": 45.069,
+        "neg": 0,
+        "tns": 0.0,
+        "launch": "11775.50",
+        "capture": "12037.60",
+        "start": "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[1270]$_DFF_P_/CLK",
+        "end": "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[1270]$_DFF_P_/D",
+        "bits": 1575,
+        "pair_skew": {
+          "n": 1575,
+          "max": 262.1,
+          "max_pair": [
+            "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[1270]$_DFF_P_/CLK",
+            "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[1270]$_DFF_P_/D"
+          ],
+          "min": -32.79,
+          "min_pair": [
+            "sl_E1_st_b/u_bound.u_ft_b_hw_ctl_hc3_o_4/q[636]$_DFF_P_/CLK",
+            "sl_E1_hc3/u_bound.u_bin_b_hw_i/q[636]$_DFF_P_/D"
+          ],
+          "p99": 84.02,
+          "over": 25,
+          "crpr_hold": 0.0,
+          "crpr_setup": 0.0,
+          "max_cppr": 262.1,
+          "min_cppr": -32.79
+        }
+      }
+    }
+  }
+}

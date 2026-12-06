@@ -1,0 +1,740 @@
+{
+  "coll_f4->glue/arst_n": {
+    "src_type": "coll_ftc",
+    "src_pin": "rst_o_0",
+    "dst_type": "glue",
+    "dst_pin": "arst_n"
+  },
+  "coll_f4->glue/start_i": {
+    "src_type": "coll_ftc",
+    "src_pin": "start_o_0",
+    "dst_type": "glue",
+    "dst_pin": "start_i"
+  },
+  "coll_f4->native59/arst_n": {
+    "src_type": "coll_ftc",
+    "src_pin": "rst_o_1",
+    "dst_type": "native59",
+    "dst_pin": "arst_n"
+  },
+  "coll_f4->native59/start_i": {
+    "src_type": "coll_ftc",
+    "src_pin": "start_o_1",
+    "dst_type": "native59",
+    "dst_pin": "start_i"
+  },
+  "coll_f4->sl_W5_fw/cland_fstart_in_hr_wi": {
+    "src_type": "coll_ftc",
+    "src_pin": "cland_fstart_out_hr_hr_wi_o",
+    "dst_type": "slw_fw_v3",
+    "dst_pin": "cland_fstart_in_hr_wi"
+  },
+  "coll_f4->sl_W5_fw/dr_wi": {
+    "src_type": "coll_ftc",
+    "src_pin": "dr_o_dr_wi_o",
+    "dst_type": "slw_fw_v3",
+    "dst_pin": "dr_wi"
+  },
+  "coll_f4->sl_W5_fw/hr_wi": {
+    "src_type": "coll_ftc",
+    "src_pin": "hr_hr_wi_o",
+    "dst_type": "slw_fw_v3",
+    "dst_pin": "hr_wi"
+  },
+  "native59->coll_f4/cland_dn_fault_0": {
+    "src_type": "native59",
+    "src_pin": "cland_up_fault",
+    "dst_type": "coll_ftc",
+    "dst_pin": "cland_dn_fault_0"
+  },
+  "native59->coll_f4/cland_dn_ready_0": {
+    "src_type": "native59",
+    "src_pin": "cland_up_ready",
+    "dst_type": "coll_ftc",
+    "dst_pin": "cland_dn_ready_0"
+  },
+  "sl_E0_fe->sl_E0_sc/x_fe_fw_i": {
+    "src_type": "sle_fe_v1__cl8210183c",
+    "src_pin": "x_fw_o",
+    "dst_type": "sle_sc_v1__cl115da35f",
+    "dst_pin": "x_fe_fw_i"
+  },
+  "sl_E0_sc->sl_E0_fe/x_fw_p2_i": {
+    "src_type": "sle_sc_v1__cl115da35f",
+    "src_pin": "x_fw_fe_p2_o",
+    "dst_type": "sle_fe_v1__cl8210183c",
+    "dst_pin": "x_fw_p2_i"
+  },
+  "sl_E0_sc->sl_E0_fe/x_fw_st_b_i": {
+    "src_type": "sle_sc_v1__cl115da35f",
+    "src_pin": "x_fw_st_b_o",
+    "dst_type": "sle_fe_v1__cl8210183c",
+    "dst_pin": "x_fw_st_b_i"
+  },
+  "sl_E0_sc->sl_E0_fe/x_stm_i": {
+    "src_type": "sle_sc_v1__cl115da35f",
+    "src_pin": "x_stm_fe_o",
+    "dst_type": "sle_fe_v1__cl8210183c",
+    "dst_pin": "x_stm_i"
+  },
+  "sl_E0_sc->sl_E0_fe/x_stm_p1_i": {
+    "src_type": "sle_sc_v1__cl115da35f",
+    "src_pin": "x_stm_fe_p1_o",
+    "dst_type": "sle_fe_v1__cl8210183c",
+    "dst_pin": "x_stm_p1_i"
+  },
+  "sl_E0_st_a->sl_E0_hc0/b_hw_i": {
+    "src_type": "sle_st_a_v1__cl67389ecd",
+    "src_pin": "b_hw_ctl_hc0_o",
+    "dst_type": "sle_hc0__cl05696ed1",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_E0_st_b->sl_E0_hc3/b_hw_i": {
+    "src_type": "sle_st_b_v1__pvc5a85fd4__pv7b7fafb4",
+    "src_pin": "b_hw_ctl_hc3_o",
+    "dst_type": "slw_hc3__clccfc3e6b__pv39aac7a1",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_E0_stm->sl_E0_fw/x_stm_i": {
+    "src_type": "sle_stm_v1__cl27746664",
+    "src_pin": "x_fw_o",
+    "dst_type": "sle_fw_v1__clf58b4dfb",
+    "dst_pin": "x_stm_i"
+  },
+  "sl_E1_hc1->sl_E1_st_a/cland_dn_fault_0": {
+    "src_type": "sle_hc1__cl22c1ff36__pve230954c",
+    "src_pin": "cland_up_fault",
+    "dst_type": "sle_st_a_v2__pv30dda31f__pvd2ec7769",
+    "dst_pin": "cland_dn_fault_0"
+  },
+  "sl_E1_sc->sl_E1_stm/x_fe_i": {
+    "src_type": "sle_sc_v2",
+    "src_pin": "x_fe_stm_o",
+    "dst_type": "sle_stm_v2__cl7b3062fa",
+    "dst_pin": "x_fe_i"
+  },
+  "sl_E1_st_b->sl_E1_hc3/b_hw_i": {
+    "src_type": "sle_st_b_v2__cl14c98df5__pvcd986c42",
+    "src_pin": "b_hw_ctl_hc3_o",
+    "dst_type": "slw_hc3__clccfc3e6b__pvcca9ff41",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_E2_hc0->sl_E2_hc1/arst_n": {
+    "src_type": "sle_hc0__cl929603c0__cl38badc56",
+    "src_pin": "rst_o_0",
+    "dst_type": "sle_hc1__cl22c1ff36__pve289215f",
+    "dst_pin": "arst_n"
+  },
+  "sl_E2_hc0->sl_E2_hc1/start_i": {
+    "src_type": "sle_hc0__cl929603c0__cl38badc56",
+    "src_pin": "start_o_0",
+    "dst_type": "sle_hc1__cl22c1ff36__pve289215f",
+    "dst_pin": "start_i"
+  },
+  "sl_E2_hc1->sl_E2_st_a/cland_dn_fault_0": {
+    "src_type": "sle_hc1__cl22c1ff36__pve289215f",
+    "src_pin": "cland_up_fault",
+    "dst_type": "sle_st_a_v1__cl989804f6__cl18eece69",
+    "dst_pin": "cland_dn_fault_0"
+  },
+  "sl_E2_sc->sl_E2_fe/x_fw_i": {
+    "src_type": "sle_sc_v1__cl7479a5ec",
+    "src_pin": "x_fw_fe_o",
+    "dst_type": "sle_fe_v1__cl1cbb7497",
+    "dst_pin": "x_fw_i"
+  },
+  "sl_E2_sc->sl_E2_fe/x_stm_i": {
+    "src_type": "sle_sc_v1__cl7479a5ec",
+    "src_pin": "x_stm_fe_o",
+    "dst_type": "sle_fe_v1__cl1cbb7497",
+    "dst_pin": "x_stm_i"
+  },
+  "sl_E2_sc->sl_E2_stm/x_fe_i": {
+    "src_type": "sle_sc_v1__cl7479a5ec",
+    "src_pin": "x_fe_stm_o",
+    "dst_type": "sle_stm_v1__clbe630b9c",
+    "dst_pin": "x_fe_i"
+  },
+  "sl_E2_sc->sl_E2_stm/x_fe_p1_i": {
+    "src_type": "sle_sc_v1__cl7479a5ec",
+    "src_pin": "x_fe_stm_p1_o",
+    "dst_type": "sle_stm_v1__clbe630b9c",
+    "dst_pin": "x_fe_p1_i"
+  },
+  "sl_E2_st_a->sl_E2_hc0/b_hw_i": {
+    "src_type": "sle_st_a_v1__cl989804f6__cl18eece69",
+    "src_pin": "b_hw_ctl_hc0_o",
+    "dst_type": "sle_hc0__cl929603c0__cl38badc56",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_E2_st_b->sl_E2_hc3/b_hw_i": {
+    "src_type": "sle_st_b_v1__pv0e7b1dcc",
+    "src_pin": "b_hw_ctl_hc3_o",
+    "dst_type": "slw_hc3__clccfc3e6b__pv39aac7a1",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_E3_fw->sl_E3_stm/x_fw_i": {
+    "src_type": "sle_fw_v2__cl6740750e",
+    "src_pin": "x_stm_o",
+    "dst_type": "sle_stm_v2__cl55be2264",
+    "dst_pin": "x_fw_i"
+  },
+  "sl_E3_hc0->sl_E3_st_a/x_hc1_i": {
+    "src_type": "sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59",
+    "src_pin": "x_hc1_st_a_o",
+    "dst_type": "sle_st_a_v2__pv4242de79",
+    "dst_pin": "x_hc1_i"
+  },
+  "sl_E3_st_a->sl_E3_hc0/b_hw_i": {
+    "src_type": "sle_st_a_v2__pv4242de79",
+    "src_pin": "b_hw_ctl_hc0_o",
+    "dst_type": "sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_E3_st_b->sl_E3_hc3/b_hw_i": {
+    "src_type": "sle_st_b_v2__cl14c98df5__pv41c959f3",
+    "src_pin": "b_hw_ctl_hc3_o",
+    "dst_type": "slw_hc3__clccfc3e6b__pv39aac7a1",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_E4_fe->sl_E4_sc/x_fe_fw_i": {
+    "src_type": "sle_fe_v1__cl8210183c",
+    "src_pin": "x_fw_o",
+    "dst_type": "sle_sc_v1__cl115da35f",
+    "dst_pin": "x_fe_fw_i"
+  },
+  "sl_E4_hc0->sl_E4_st_a/cws0_i": {
+    "src_type": "sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631",
+    "src_pin": "cw_s0",
+    "dst_type": "sle_st_a_v1__cl989804f6__cled3c1d7b",
+    "dst_pin": "cws0_i"
+  },
+  "sl_E4_hc0->sl_E4_st_a/x_hc1_i": {
+    "src_type": "sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631",
+    "src_pin": "x_hc1_st_a_o",
+    "dst_type": "sle_st_a_v1__cl989804f6__cled3c1d7b",
+    "dst_pin": "x_hc1_i"
+  },
+  "sl_E4_sc->sl_E4_fe/x_fw_p2_i": {
+    "src_type": "sle_sc_v1__cl115da35f",
+    "src_pin": "x_fw_fe_p2_o",
+    "dst_type": "sle_fe_v1__cl8210183c",
+    "dst_pin": "x_fw_p2_i"
+  },
+  "sl_E4_sc->sl_E4_fe/x_fw_st_b_i": {
+    "src_type": "sle_sc_v1__cl115da35f",
+    "src_pin": "x_fw_st_b_o",
+    "dst_type": "sle_fe_v1__cl8210183c",
+    "dst_pin": "x_fw_st_b_i"
+  },
+  "sl_E4_sc->sl_E4_fe/x_stm_i": {
+    "src_type": "sle_sc_v1__cl115da35f",
+    "src_pin": "x_stm_fe_o",
+    "dst_type": "sle_fe_v1__cl8210183c",
+    "dst_pin": "x_stm_i"
+  },
+  "sl_E4_sc->sl_E4_fe/x_stm_p1_i": {
+    "src_type": "sle_sc_v1__cl115da35f",
+    "src_pin": "x_stm_fe_p1_o",
+    "dst_type": "sle_fe_v1__cl8210183c",
+    "dst_pin": "x_stm_p1_i"
+  },
+  "sl_E4_st_a->sl_E4_hc0/b_hw_i": {
+    "src_type": "sle_st_a_v1__cl989804f6__cled3c1d7b",
+    "src_pin": "b_hw_ctl_hc0_o",
+    "dst_type": "sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_E4_st_b->sl_E4_hc3/b_hw_i": {
+    "src_type": "sle_st_b_v1__pvc5a85fd4__pv38472fb8",
+    "src_pin": "b_hw_ctl_hc3_o",
+    "dst_type": "slw_hc3__clccfc3e6b__pv39aac7a1",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_E4_stm->sl_E4_fw/x_stm_i": {
+    "src_type": "sle_stm_v1__cl27746664",
+    "src_pin": "x_fw_o",
+    "dst_type": "sle_fw_v1__clf58b4dfb",
+    "dst_pin": "x_stm_i"
+  },
+  "sl_E5_fe->sl_E5_sc/x_su_l0_i": {
+    "src_type": "sle_fe_v3",
+    "src_pin": "x_su_l0_sc_o",
+    "dst_type": "sle_sc_v3",
+    "dst_pin": "x_su_l0_i"
+  },
+  "sl_E5_sc->sl_E5_stm/l9_eo_l9_wi_i": {
+    "src_type": "sle_sc_v3",
+    "src_pin": "l9_eo_l9_wi_o",
+    "dst_type": "sle_stm_v3",
+    "dst_pin": "l9_eo_l9_wi_i"
+  },
+  "sl_E5_st_b->sl_E5_hc3/b_hw_i": {
+    "src_type": "sle_st_b_v2__clfde1249e",
+    "src_pin": "b_hw_ctl_hc3_o",
+    "dst_type": "slw_hc3__cld86a7ad4__pv6c2c33ed",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_E5_stm->sl_E5_sc/arst_n": {
+    "src_type": "sle_stm_v3",
+    "src_pin": "rst_o_0",
+    "dst_type": "sle_sc_v3",
+    "dst_pin": "arst_n"
+  },
+  "sl_E5_stm->sl_E5_sc/start_i": {
+    "src_type": "sle_stm_v3",
+    "src_pin": "start_o_0",
+    "dst_type": "sle_sc_v3",
+    "dst_pin": "start_i"
+  },
+  "sl_W0_fe->sl_E0_fw/arst_n": {
+    "src_type": "slw_fe_v1__cl95cd1d0c",
+    "src_pin": "rst_o_1",
+    "dst_type": "sle_fw_v1__clf58b4dfb",
+    "dst_pin": "arst_n"
+  },
+  "sl_W0_fe->sl_E0_fw/start_i": {
+    "src_type": "slw_fe_v1__cl95cd1d0c",
+    "src_pin": "start_o_1",
+    "dst_type": "sle_fw_v1__clf58b4dfb",
+    "dst_pin": "start_i"
+  },
+  "sl_W0_hc0->sl_W0_st_a/cws0_i": {
+    "src_type": "slw_hc0__cl4f54b7a3__pvde134a90",
+    "src_pin": "cw_s0",
+    "dst_type": "slw_st_a_v1__clfc5867a6__pvf82a6c28",
+    "dst_pin": "cws0_i"
+  },
+  "sl_W0_hc0->sl_W0_st_a/x_hc1_i": {
+    "src_type": "slw_hc0__cl4f54b7a3__pvde134a90",
+    "src_pin": "x_hc1_st_a_o",
+    "dst_type": "slw_st_a_v1__clfc5867a6__pvf82a6c28",
+    "dst_pin": "x_hc1_i"
+  },
+  "sl_W0_sc->sl_W0_fe/x_fw_i": {
+    "src_type": "slw_sc_v1__cl63e5a7a2",
+    "src_pin": "x_fw_fe_o",
+    "dst_type": "slw_fe_v1__cl95cd1d0c",
+    "dst_pin": "x_fw_i"
+  },
+  "sl_W0_sc->sl_W0_fe/x_fw_p2_i": {
+    "src_type": "slw_sc_v1__cl63e5a7a2",
+    "src_pin": "x_fw_fe_p2_o",
+    "dst_type": "slw_fe_v1__cl95cd1d0c",
+    "dst_pin": "x_fw_p2_i"
+  },
+  "sl_W0_sc->sl_W0_fe/x_st_a_i": {
+    "src_type": "slw_sc_v1__cl63e5a7a2",
+    "src_pin": "x_st_a_fe_o",
+    "dst_type": "slw_fe_v1__cl95cd1d0c",
+    "dst_pin": "x_st_a_i"
+  },
+  "sl_W0_sc->sl_W0_fe/x_stm_i": {
+    "src_type": "slw_sc_v1__cl63e5a7a2",
+    "src_pin": "x_stm_fe_o",
+    "dst_type": "slw_fe_v1__cl95cd1d0c",
+    "dst_pin": "x_stm_i"
+  },
+  "sl_W0_sc->sl_W0_stm/x_fe_p1_i": {
+    "src_type": "slw_sc_v1__cl63e5a7a2",
+    "src_pin": "x_fe_stm_p1_o",
+    "dst_type": "slw_stm_v1__cle34a73c3",
+    "dst_pin": "x_fe_p1_i"
+  },
+  "sl_W0_st_a->sl_W0_hc0/b_hw_i": {
+    "src_type": "slw_st_a_v1__clfc5867a6__pvf82a6c28",
+    "src_pin": "b_hw_ctl_hc0_o",
+    "dst_type": "slw_hc0__cl4f54b7a3__pvde134a90",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_W0_st_b->sl_E0_st_a/cland_dn_fault_0": {
+    "src_type": "slw_st_b_v1__cle6023ec2",
+    "src_pin": "cland_up_fault",
+    "dst_type": "sle_st_a_v1__cl67389ecd",
+    "dst_pin": "cland_dn_fault_0"
+  },
+  "sl_W0_st_b->sl_E0_st_a/cland_dn_ready_0": {
+    "src_type": "slw_st_b_v1__cle6023ec2",
+    "src_pin": "cland_up_ready",
+    "dst_type": "sle_st_a_v1__cl67389ecd",
+    "dst_pin": "cland_dn_ready_0"
+  },
+  "sl_W0_st_b->sl_W0_hc3/b_hw_i": {
+    "src_type": "slw_st_b_v1__cle6023ec2",
+    "src_pin": "b_hw_ctl_hc3_o",
+    "dst_type": "slw_hc3__clccfc3e6b__pv39aac7a1",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_W1_fe->sl_W1_sc/x_su_l0_i": {
+    "src_type": "slw_fe_v2__cle312294d",
+    "src_pin": "x_su_l0_sc_o",
+    "dst_type": "slw_sc_v2",
+    "dst_pin": "x_su_l0_i"
+  },
+  "sl_W1_hc0->sl_W1_st_a/cws0_i": {
+    "src_type": "slw_hc0__cl4f54b7a3__pvd0aa3ddc",
+    "src_pin": "cw_s0",
+    "dst_type": "slw_st_a_v2__cl9f076a5c",
+    "dst_pin": "cws0_i"
+  },
+  "sl_W1_hc0->sl_W1_st_a/x_hc1_i": {
+    "src_type": "slw_hc0__cl4f54b7a3__pvd0aa3ddc",
+    "src_pin": "x_hc1_st_a_o",
+    "dst_type": "slw_st_a_v2__cl9f076a5c",
+    "dst_pin": "x_hc1_i"
+  },
+  "sl_W1_hc2->sl_W1_hc1/arst_n": {
+    "src_type": "slw_hc2__cl6bcaba89",
+    "src_pin": "rst_o_0",
+    "dst_type": "slw_hc1__cl3449ea95",
+    "dst_pin": "arst_n"
+  },
+  "sl_W1_hc2->sl_W1_hc1/start_i": {
+    "src_type": "slw_hc2__cl6bcaba89",
+    "src_pin": "start_o_0",
+    "dst_type": "slw_hc1__cl3449ea95",
+    "dst_pin": "start_i"
+  },
+  "sl_W1_hc3->sl_W1_st_b/cws3_i": {
+    "src_type": "slw_hc3__cld86a7ad4__pvfd488b8f",
+    "src_pin": "cw_s3",
+    "dst_type": "slw_st_b_v2__pva66d0f22__pvb80e2003",
+    "dst_pin": "cws3_i"
+  },
+  "sl_W1_sc->sl_W1_stm/x_fe_p1_i": {
+    "src_type": "slw_sc_v2",
+    "src_pin": "x_fe_stm_p1_o",
+    "dst_type": "slw_stm_v2__cl9beb65e6",
+    "dst_pin": "x_fe_p1_i"
+  },
+  "sl_W1_st_b->sl_W0_st_a/cland_dn_fault_0": {
+    "src_type": "slw_st_b_v2__pva66d0f22__pvb80e2003",
+    "src_pin": "cland_up_fault",
+    "dst_type": "slw_st_a_v1__clfc5867a6__pvf82a6c28",
+    "dst_pin": "cland_dn_fault_0"
+  },
+  "sl_W1_st_b->sl_W0_st_a/cland_dn_ready_0": {
+    "src_type": "slw_st_b_v2__pva66d0f22__pvb80e2003",
+    "src_pin": "cland_up_ready",
+    "dst_type": "slw_st_a_v1__clfc5867a6__pvf82a6c28",
+    "dst_pin": "cland_dn_ready_0"
+  },
+  "sl_W1_stm->sl_W1_fw/x_stm_i": {
+    "src_type": "slw_stm_v2__cl9beb65e6",
+    "src_pin": "x_fw_o",
+    "dst_type": "slw_fw_v2__cl8f84514c",
+    "dst_pin": "x_stm_i"
+  },
+  "sl_W1_stm->sl_W1_fw/x_stm_p1_i": {
+    "src_type": "slw_stm_v2__cl9beb65e6",
+    "src_pin": "x_fw_p1_o",
+    "dst_type": "slw_fw_v2__cl8f84514c",
+    "dst_pin": "x_stm_p1_i"
+  },
+  "sl_W1_stm->sl_W1_sc/cland_dn_fault_0": {
+    "src_type": "slw_stm_v2__cl9beb65e6",
+    "src_pin": "cland_up_fault",
+    "dst_type": "slw_sc_v2",
+    "dst_pin": "cland_dn_fault_0"
+  },
+  "sl_W2_hc2->sl_W2_hc1/arst_n": {
+    "src_type": "slw_hc2__cla3497502__cldc737267",
+    "src_pin": "rst_o_0",
+    "dst_type": "slw_hc1__cl68f9248e__cl144ee7b3",
+    "dst_pin": "arst_n"
+  },
+  "sl_W2_hc2->sl_W2_hc1/start_i": {
+    "src_type": "slw_hc2__cla3497502__cldc737267",
+    "src_pin": "start_o_0",
+    "dst_type": "slw_hc1__cl68f9248e__cl144ee7b3",
+    "dst_pin": "start_i"
+  },
+  "sl_W2_hc2->sl_W2_hc1/x_hc2_i": {
+    "src_type": "slw_hc2__cla3497502__cldc737267",
+    "src_pin": "x_hc1_o",
+    "dst_type": "slw_hc1__cl68f9248e__cl144ee7b3",
+    "dst_pin": "x_hc2_i"
+  },
+  "sl_W2_sc->sl_W2_stm/x_fe_fw_p1_i": {
+    "src_type": "slw_sc_v1__cl64543eaf__cl4590432d",
+    "src_pin": "x_fe_fw_p1_o",
+    "dst_type": "slw_stm_v1__cle34a73c3",
+    "dst_pin": "x_fe_fw_p1_i"
+  },
+  "sl_W2_sc->sl_W2_stm/x_fe_p1_i": {
+    "src_type": "slw_sc_v1__cl64543eaf__cl4590432d",
+    "src_pin": "x_fe_stm_p1_o",
+    "dst_type": "slw_stm_v1__cle34a73c3",
+    "dst_pin": "x_fe_p1_i"
+  },
+  "sl_W2_st_b->sl_W2_hc2/arst_n": {
+    "src_type": "slw_st_b_v1__cl6357f1cc__pv6ace3e48",
+    "src_pin": "rst_o_1",
+    "dst_type": "slw_hc2__cla3497502__cldc737267",
+    "dst_pin": "arst_n"
+  },
+  "sl_W2_st_b->sl_W2_hc2/start_i": {
+    "src_type": "slw_st_b_v1__cl6357f1cc__pv6ace3e48",
+    "src_pin": "start_o_1",
+    "dst_type": "slw_hc2__cla3497502__cldc737267",
+    "dst_pin": "start_i"
+  },
+  "sl_W2_st_b->sl_W2_hc3/arst_n": {
+    "src_type": "slw_st_b_v1__cl6357f1cc__pv6ace3e48",
+    "src_pin": "rst_o_1",
+    "dst_type": "slw_hc3__cld86a7ad4__pvfd488b8f",
+    "dst_pin": "arst_n"
+  },
+  "sl_W2_st_b->sl_W2_hc3/b_hw_i": {
+    "src_type": "slw_st_b_v1__cl6357f1cc__pv6ace3e48",
+    "src_pin": "b_hw_ctl_hc3_o",
+    "dst_type": "slw_hc3__cld86a7ad4__pvfd488b8f",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_W2_st_b->sl_W2_hc3/start_i": {
+    "src_type": "slw_st_b_v1__cl6357f1cc__pv6ace3e48",
+    "src_pin": "start_o_1",
+    "dst_type": "slw_hc3__cld86a7ad4__pvfd488b8f",
+    "dst_pin": "start_i"
+  },
+  "sl_W3_fe->sl_W3_sc/x_su_l0_i": {
+    "src_type": "slw_fe_v2__cle312294d",
+    "src_pin": "x_su_l0_sc_o",
+    "dst_type": "slw_sc_v2",
+    "dst_pin": "x_su_l0_i"
+  },
+  "sl_W3_hc0->sl_W3_st_a/cws0_i": {
+    "src_type": "slw_hc0__cl4f54b7a3__pvd0aa3ddc",
+    "src_pin": "cw_s0",
+    "dst_type": "slw_st_a_v2__cl9f076a5c",
+    "dst_pin": "cws0_i"
+  },
+  "sl_W3_hc0->sl_W3_st_a/x_hc1_i": {
+    "src_type": "slw_hc0__cl4f54b7a3__pvd0aa3ddc",
+    "src_pin": "x_hc1_st_a_o",
+    "dst_type": "slw_st_a_v2__cl9f076a5c",
+    "dst_pin": "x_hc1_i"
+  },
+  "sl_W3_hc2->sl_W3_hc1/arst_n": {
+    "src_type": "slw_hc2__cla3497502__cldc737267",
+    "src_pin": "rst_o_0",
+    "dst_type": "slw_hc1__cl68f9248e__cl144ee7b3",
+    "dst_pin": "arst_n"
+  },
+  "sl_W3_hc2->sl_W3_hc1/start_i": {
+    "src_type": "slw_hc2__cla3497502__cldc737267",
+    "src_pin": "start_o_0",
+    "dst_type": "slw_hc1__cl68f9248e__cl144ee7b3",
+    "dst_pin": "start_i"
+  },
+  "sl_W3_hc2->sl_W3_hc1/x_hc2_i": {
+    "src_type": "slw_hc2__cla3497502__cldc737267",
+    "src_pin": "x_hc1_o",
+    "dst_type": "slw_hc1__cl68f9248e__cl144ee7b3",
+    "dst_pin": "x_hc2_i"
+  },
+  "sl_W3_sc->sl_W3_stm/x_fe_p1_i": {
+    "src_type": "slw_sc_v2",
+    "src_pin": "x_fe_stm_p1_o",
+    "dst_type": "slw_stm_v2__cl1ca9c415",
+    "dst_pin": "x_fe_p1_i"
+  },
+  "sl_W3_st_b->sl_W2_st_a/cland_dn_fault_0": {
+    "src_type": "slw_st_b_v2__pva66d0f22__pv3d7bec84",
+    "src_pin": "cland_up_fault",
+    "dst_type": "slw_st_a_v1__clb036e152",
+    "dst_pin": "cland_dn_fault_0"
+  },
+  "sl_W3_st_b->sl_W2_st_a/cland_dn_ready_0": {
+    "src_type": "slw_st_b_v2__pva66d0f22__pv3d7bec84",
+    "src_pin": "cland_up_ready",
+    "dst_type": "slw_st_a_v1__clb036e152",
+    "dst_pin": "cland_dn_ready_0"
+  },
+  "sl_W3_st_b->sl_W3_hc2/arst_n": {
+    "src_type": "slw_st_b_v2__pva66d0f22__pv3d7bec84",
+    "src_pin": "rst_o_1",
+    "dst_type": "slw_hc2__cla3497502__cldc737267",
+    "dst_pin": "arst_n"
+  },
+  "sl_W3_st_b->sl_W3_hc2/start_i": {
+    "src_type": "slw_st_b_v2__pva66d0f22__pv3d7bec84",
+    "src_pin": "start_o_1",
+    "dst_type": "slw_hc2__cla3497502__cldc737267",
+    "dst_pin": "start_i"
+  },
+  "sl_W3_stm->sl_W3_fw/x_stm_i": {
+    "src_type": "slw_stm_v2__cl1ca9c415",
+    "src_pin": "x_fw_o",
+    "dst_type": "slw_fw_v2__cl8537f156",
+    "dst_pin": "x_stm_i"
+  },
+  "sl_W4_hc0->sl_W4_st_a/cws0_i": {
+    "src_type": "slw_hc0__cl4f54b7a3__pvde134a90",
+    "src_pin": "cw_s0",
+    "dst_type": "slw_st_a_v1__clfc5867a6__pvdf8e5ca4",
+    "dst_pin": "cws0_i"
+  },
+  "sl_W4_hc0->sl_W4_st_a/x_hc1_i": {
+    "src_type": "slw_hc0__cl4f54b7a3__pvde134a90",
+    "src_pin": "x_hc1_st_a_o",
+    "dst_type": "slw_st_a_v1__clfc5867a6__pvdf8e5ca4",
+    "dst_pin": "x_hc1_i"
+  },
+  "sl_W4_hc2->sl_W4_hc1/arst_n": {
+    "src_type": "slw_hc2__cla3497502__cl16607c7a",
+    "src_pin": "rst_o_0",
+    "dst_type": "slw_hc1__cl68f9248e__cle683a076",
+    "dst_pin": "arst_n"
+  },
+  "sl_W4_hc2->sl_W4_hc1/start_i": {
+    "src_type": "slw_hc2__cla3497502__cl16607c7a",
+    "src_pin": "start_o_0",
+    "dst_type": "slw_hc1__cl68f9248e__cle683a076",
+    "dst_pin": "start_i"
+  },
+  "sl_W4_sc->sl_W4_fe/cland_dn_fault_0": {
+    "src_type": "slw_sc_v1__cl64543eaf__cl5e017c6f",
+    "src_pin": "cland_up_fault",
+    "dst_type": "slw_fe_v1__clfe325744__cldb4efe33",
+    "dst_pin": "cland_dn_fault_0"
+  },
+  "sl_W4_sc->sl_W4_fe/cland_dn_ready_0": {
+    "src_type": "slw_sc_v1__cl64543eaf__cl5e017c6f",
+    "src_pin": "cland_up_ready",
+    "dst_type": "slw_fe_v1__clfe325744__cldb4efe33",
+    "dst_pin": "cland_dn_ready_0"
+  },
+  "sl_W4_sc->sl_W4_fe/x_fw_i": {
+    "src_type": "slw_sc_v1__cl64543eaf__cl5e017c6f",
+    "src_pin": "x_fw_fe_o",
+    "dst_type": "slw_fe_v1__clfe325744__cldb4efe33",
+    "dst_pin": "x_fw_i"
+  },
+  "sl_W4_sc->sl_W4_fe/x_fw_p2_i": {
+    "src_type": "slw_sc_v1__cl64543eaf__cl5e017c6f",
+    "src_pin": "x_fw_fe_p2_o",
+    "dst_type": "slw_fe_v1__clfe325744__cldb4efe33",
+    "dst_pin": "x_fw_p2_i"
+  },
+  "sl_W4_sc->sl_W4_fe/x_fw_st_b_i": {
+    "src_type": "slw_sc_v1__cl64543eaf__cl5e017c6f",
+    "src_pin": "x_fw_st_b_o",
+    "dst_type": "slw_fe_v1__clfe325744__cldb4efe33",
+    "dst_pin": "x_fw_st_b_i"
+  },
+  "sl_W4_sc->sl_W4_fe/x_stm_i": {
+    "src_type": "slw_sc_v1__cl64543eaf__cl5e017c6f",
+    "src_pin": "x_stm_fe_o",
+    "dst_type": "slw_fe_v1__clfe325744__cldb4efe33",
+    "dst_pin": "x_stm_i"
+  },
+  "sl_W4_sc->sl_W4_fe/x_stm_p1_i": {
+    "src_type": "slw_sc_v1__cl64543eaf__cl5e017c6f",
+    "src_pin": "x_stm_fe_p1_o",
+    "dst_type": "slw_fe_v1__clfe325744__cldb4efe33",
+    "dst_pin": "x_stm_p1_i"
+  },
+  "sl_W4_sc->sl_W4_stm/x_fe_p1_i": {
+    "src_type": "slw_sc_v1__cl64543eaf__cl5e017c6f",
+    "src_pin": "x_fe_stm_p1_o",
+    "dst_type": "slw_stm_v1__cle34a73c3",
+    "dst_pin": "x_fe_p1_i"
+  },
+  "sl_W4_st_a->sl_W4_hc0/b_hw_i": {
+    "src_type": "slw_st_a_v1__clfc5867a6__pvdf8e5ca4",
+    "src_pin": "b_hw_ctl_hc0_o",
+    "dst_type": "slw_hc0__cl4f54b7a3__pvde134a90",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_W4_st_b->sl_W4_hc2/start_i": {
+    "src_type": "slw_st_b_v1__cl6357f1cc__pvffd43fdc",
+    "src_pin": "start_o_1",
+    "dst_type": "slw_hc2__cla3497502__cl16607c7a",
+    "dst_pin": "start_i"
+  },
+  "sl_W4_st_b->sl_W4_hc3/arst_n": {
+    "src_type": "slw_st_b_v1__cl6357f1cc__pvffd43fdc",
+    "src_pin": "rst_o_1",
+    "dst_type": "slw_hc3__cld86a7ad4__pvfd488b8f",
+    "dst_pin": "arst_n"
+  },
+  "sl_W4_st_b->sl_W4_hc3/b_hw_i": {
+    "src_type": "slw_st_b_v1__cl6357f1cc__pvffd43fdc",
+    "src_pin": "b_hw_ctl_hc3_o",
+    "dst_type": "slw_hc3__cld86a7ad4__pvfd488b8f",
+    "dst_pin": "b_hw_i"
+  },
+  "sl_W5_fw->sl_W5_stm/x_fw_ctl_p1_i": {
+    "src_type": "slw_fw_v3",
+    "src_pin": "x_ctl_p1_o",
+    "dst_type": "slw_stm_v3",
+    "dst_pin": "x_fw_ctl_p1_i"
+  },
+  "sl_W5_hc2->sl_W5_hc1/arst_n": {
+    "src_type": "slw_hc2__cla3497502__cl16607c7a",
+    "src_pin": "rst_o_0",
+    "dst_type": "slw_hc1__cl68f9248e__cle683a076",
+    "dst_pin": "arst_n"
+  },
+  "sl_W5_hc2->sl_W5_hc1/start_i": {
+    "src_type": "slw_hc2__cla3497502__cl16607c7a",
+    "src_pin": "start_o_0",
+    "dst_type": "slw_hc1__cl68f9248e__cle683a076",
+    "dst_pin": "start_i"
+  },
+  "sl_W5_st_b->sl_W4_st_a/cland_dn_fault_0": {
+    "src_type": "slw_st_b_v2__pvc2ec5bfb",
+    "src_pin": "cland_up_fault",
+    "dst_type": "slw_st_a_v1__clfc5867a6__pvdf8e5ca4",
+    "dst_pin": "cland_dn_fault_0"
+  },
+  "sl_W5_st_b->sl_W4_st_a/cland_dn_ready_0": {
+    "src_type": "slw_st_b_v2__pvc2ec5bfb",
+    "src_pin": "cland_up_ready",
+    "dst_type": "slw_st_a_v1__clfc5867a6__pvdf8e5ca4",
+    "dst_pin": "cland_dn_ready_0"
+  },
+  "sl_W5_st_b->sl_W5_hc2/arst_n": {
+    "src_type": "slw_st_b_v2__pvc2ec5bfb",
+    "src_pin": "rst_o_1",
+    "dst_type": "slw_hc2__cla3497502__cl16607c7a",
+    "dst_pin": "arst_n"
+  },
+  "sl_W5_st_b->sl_W5_hc2/start_i": {
+    "src_type": "slw_st_b_v2__pvc2ec5bfb",
+    "src_pin": "start_o_1",
+    "dst_type": "slw_hc2__cla3497502__cl16607c7a",
+    "dst_pin": "start_i"
+  },
+  "sl_W5_st_b->sl_W5_hc3/arst_n": {
+    "src_type": "slw_st_b_v2__pvc2ec5bfb",
+    "src_pin": "rst_o_1",
+    "dst_type": "slw_hc3__cld86a7ad4__pvfd488b8f",
+    "dst_pin": "arst_n"
+  },
+  "sl_W5_su_l1->c_W5_bn_00/arst_n": {
+    "src_type": "slw_su_l1__clcc9d0155",
+    "src_pin": "rst_o_0",
+    "dst_type": "cbn_q00__cld7bf7197",
+    "dst_pin": "arst_n"
+  },
+  "sl_W5_su_l1->c_W5_bn_00/start_i": {
+    "src_type": "slw_su_l1__clcc9d0155",
+    "src_pin": "start_o_0",
+    "dst_type": "cbn_q00__cld7bf7197",
+    "dst_pin": "start_i"
+  },
+  "sl_W5_su_l1->coll_f3/arst_n": {
+    "src_type": "slw_su_l1__clcc9d0155",
+    "src_pin": "rst_o_2",
+    "dst_type": "coll_ftm",
+    "dst_pin": "arst_n"
+  },
+  "sl_W5_su_l1->coll_f3/start_i": {
+    "src_type": "slw_su_l1__clcc9d0155",
+    "src_pin": "start_o_2",
+    "dst_type": "coll_ftm",
+    "dst_pin": "start_i"
+  }
+}
