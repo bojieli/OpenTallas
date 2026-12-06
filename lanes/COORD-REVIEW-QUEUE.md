@@ -79398,3 +79398,5 @@ No DB opened; stage hours are the lanes' and REPLICATE's measurements; the "toda
   [redirect] REDESIGN-SVC -> COORD (chain end SVC2 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] REDESIGN-SVC -> SVC2 (stood down; chain REDESIGN-SVC > SVC2)
 - 2026-12-06T06:19:40-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
+- 2026-12-06 06:20 PST REVIEW NEEDED [VIS-REOWN -> CODEX3-KVEA, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? east_channel GRT render epyc13:/srv/opentallas-scratch2/claude/CODEX3-KVEA/east_channel/vis_review/grt-1206-0545PST (34 min)
+  [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
