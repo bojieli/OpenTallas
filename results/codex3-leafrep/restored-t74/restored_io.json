@@ -1,0 +1,14 @@
+{
+  "kit": "/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-t74/kit",
+  "frozen_clock_ports": 137,
+  "emitted_frozen_clock_ports": 137,
+  "missing_clock_ports": [],
+  "unchanged_clock_ports": 137,
+  "moved": [],
+  "early_window_port_count": 107,
+  "input_sha256": {
+    "plan_pins.json": "5683882ef5a01d358636a2c362345163c93050274b4982168a2a58248e852c3e",
+    "io.tcl": "d8f8839bccb8ded1f613b72da6a1a7d5473cfd541879752405fb6c9b60db51a6",
+    "constraint.sdc": "bc3424202ed3a952e88e13b8c8c90fd8627597bc0ace73ac26c5aa80d8115d96"
+  }
+}

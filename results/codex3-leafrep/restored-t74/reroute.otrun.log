@@ -1,0 +1,7 @@
+ot-run: epyc10         admits    80 GB (avail 377, reserve 0, fresh 0, peak 186, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 222/96 running 48 disk 556 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/171a54152144 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 56G is charged 9G (SIMPLE_PEAK: MemAvailable 377 - 48 headroom - 249 expected growth of 48 running [stage peaks 249 GB over 50 build procs] (x0) - 9 unstarted = 71 GB vs expected peak 9 GB of class 'reroute.sh' (p90 of its completed runs, else the request), admissible 71 GB); the cap stays 56G
+ot-heavy: admitted on civil-redfish as oth-ubuntu-3857397-1796547214 after 1 s
+router DRC 0
+ot-run: RAN on epyc10 (unit oth-ubuntu-3857397-1796547214): exit 0
