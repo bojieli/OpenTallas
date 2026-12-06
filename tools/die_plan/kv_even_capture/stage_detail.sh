@@ -13,12 +13,6 @@ ln "$kit"/*.tcl "$kit/vclk_ff.sdc" "$kit/constraint.sdc" .
 cp "$kit/config.mk" .
 ln "$db" "$base/5_1_grt.odb"
 cp "$kit/$base/4_cts.sdc" "$base/5_1_grt.sdc"
-cat >> "$base/5_1_grt.sdc" <<'SDC'
-set_clock_uncertainty 60 -setup [all_clocks]
-foreach {a b} {clk vclk vclk clk} {
-    set_clock_uncertainty -from [get_clocks $a] -to [get_clocks $b] -setup 60
-}
-SDC
 ln "$kit"/macros/*.lib macros/
 pack=/srv/opentallas-scratch2/claude/COREGDS-PACK
 gds=()

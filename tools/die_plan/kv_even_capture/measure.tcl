@@ -2,15 +2,16 @@ foreach lib $::env(LIBS) {read_liberty $lib}
 read_db $::env(DB)
 read_sdc /work/constraint.sdc
 if {$::env(CORNER) eq "ff"} {source /work/vclk_ff.sdc}
-set_clock_uncertainty 60 -setup [all_clocks]
+set setup_uncertainty $::env(SETUP_PS)
+set_clock_uncertainty $setup_uncertainty -setup [all_clocks]
 foreach {launch capture} {clk vclk vclk clk} {
-    set_clock_uncertainty -from [get_clocks $launch] -to [get_clocks $capture] -setup 60
+    set_clock_uncertainty -from [get_clocks $launch] -to [get_clocks $capture] -setup $setup_uncertainty
 }
 set_propagated_clock [get_clocks clk]
 source /work/setRC_rcx.tcl
 if {[info exists ::env(SPEF)]} {
     read_spef $::env(SPEF)
-} elseif {$::env(PREFIX) eq "placement"} {
+} elseif {[string match placement-* $::env(PREFIX)]} {
     estimate_parasitics -placement
 } else {
     set_routing_layers -signal M2-M7 -clock M4-M7

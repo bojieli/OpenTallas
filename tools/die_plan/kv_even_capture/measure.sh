@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # measure.sh placement|grt|final
 set -euo pipefail
+setup_ps=${2:-0}
+case "$setup_ps" in 0|60) ;; *) exit 2 ;; esac
 case "$1" in
   placement) db=/work/cor.odb; args=() ;;
   grt) db=/work/cor-grt.odb; args=() ;;
@@ -8,7 +10,7 @@ case "$1" in
          db=$base/6_final.odb; args=(-e SPEF="$base/6_final.spef") ;;
   *) exit 2 ;;
 esac
-docker run --rm -i --user "$(id -u):$(id -g)" --cpus=6 -e HOME=/tmp -e PREFIX="$1" \
+docker run --rm -i --user "$(id -u):$(id -g)" --cpus=6 -e HOME=/tmp -e PREFIX="$1-u$setup_ps" -e SETUP_PS="$setup_ps" \
   -e DB="$db" "${args[@]}" -v "$PWD:/work" -w /OpenROAD-flow-scripts/flow \
   openroad/orfs:asap7lock bash -s <<'CONTAINER'
 set -eo pipefail
