@@ -165,5 +165,27 @@
       "22a1da211a7d9dadd58ee989f618a5624b6830717b2798179e392bd9d0dfe503"
     ],
     "state": "launched"
+  },
+  "estimated_parasitic_warnings": {
+    "code": "EST-0026",
+    "meaning": "OpenROAD global-route RC estimator could not attach every reported pin to a saved route.",
+    "source_distinct_pins": 12,
+    "candidate_distinct_pins": 7,
+    "candidate_nets": [
+      "net255909",
+      "net255943",
+      "net255960",
+      "net255993",
+      "net256075",
+      "net256007",
+      "u_bound.pd19_i_astk_E_u_strip_g_er_chain_u_er_g_owner_N_u_owner_response_data_p_108\\[0\\]"
+    ],
+    "nets_in_reported_tt_path_union": 6,
+    "tt_path_union_nets": 13786,
+    "logs": [
+      "epyc9:v2-setup/before.log",
+      "epyc9:v2-setup/combined/run.log"
+    ],
+    "estimator_basis": "Incomplete guide attachments in the saved ODB qualify both timing estimates. Fresh routing and a pin-attachment repair are in flight."
   }
 }
