@@ -1,0 +1,883 @@
+{
+  "summary": {
+    "groups": 35,
+    "period_ps": 833,
+    "uncertainty_ps": {
+      "setup": 0,
+      "hold": 25
+    },
+    "tree_sha256": [
+      "11668344bd91cd0a567fe1286c346b0d2f80bb857a11a3e98fbe1ce07f98d73a  fullrefine/ctree.v",
+      "23628e473a677ec8d8a07fcd3e34c7ca8c312b0b9faf3ef71938918b9d9f9658  fullrefine/ctree.spef"
+    ],
+    "stage_counts": {
+      "3": 33,
+      "0": 2
+    },
+    "spec": {
+      "sl_W2_hc2/arst_n": {
+        "stages": 3
+      },
+      "sl_W2_hc2/start_i": {
+        "stages": 3
+      },
+      "sl_W4_hc1/arst_n": {
+        "stages": 3
+      },
+      "sl_W4_hc1/start_i": {
+        "stages": 3
+      },
+      "sl_W5_hc1/arst_n": {
+        "stages": 3
+      },
+      "sl_W5_hc1/start_i": {
+        "stages": 3
+      },
+      "sl_E5_sc/arst_n": {
+        "stages": 3
+      },
+      "sl_E5_sc/start_i": {
+        "stages": 3
+      },
+      "sl_W2_hc1/arst_n": {
+        "stages": 3
+      },
+      "sl_W2_hc1/start_i": {
+        "stages": 3
+      },
+      "sl_W3_hc1/arst_n": {
+        "stages": 3
+      },
+      "sl_W3_hc1/start_i": {
+        "stages": 3
+      },
+      "sl_E2_hc1/arst_n": {
+        "stages": 3
+      },
+      "sl_E2_hc1/start_i": {
+        "stages": 3
+      },
+      "sl_W1_hc1/arst_n": {
+        "stages": 3
+      },
+      "sl_W1_hc1/start_i": {
+        "stages": 3
+      },
+      "sl_W2_hc3/arst_n": {
+        "stages": 3
+      },
+      "sl_W2_hc3/start_i": {
+        "stages": 3
+      },
+      "native59/arst_n": {
+        "stages": 3
+      },
+      "native59/start_i": {
+        "stages": 3
+      },
+      "sl_E0_fw/arst_n": {
+        "stages": 3
+      },
+      "sl_E0_fw/start_i": {
+        "stages": 3
+      },
+      "sl_W3_hc2/arst_n": {
+        "stages": 3
+      },
+      "sl_W3_hc2/start_i": {
+        "stages": 3
+      },
+      "c_W5_bn_00/arst_n": {
+        "stages": 3
+      },
+      "c_W5_bn_00/start_i": {
+        "stages": 3
+      },
+      "coll_f3/arst_n": {
+        "stages": 3
+      },
+      "coll_f3/start_i": {
+        "stages": 3
+      },
+      "glue/arst_n": {
+        "stages": 3
+      },
+      "glue/start_i": {
+        "stages": 3
+      },
+      "sl_W4_hc2/start_i": {
+        "stages": 3
+      },
+      "sl_W5_hc3/arst_n": {
+        "stages": 3
+      },
+      "sl_W4_hc3/arst_n": {
+        "stages": 3
+      }
+    },
+    "contexts": [
+      {
+        "batch": 0,
+        "unit": "oth-ubuntu-1116586-1796525914",
+        "file": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/collateral/reset_refine/0/r3.json",
+        "source_sha256": "4e9cb9d3955dd2447fd514c002c0e8beba2545f87ba8a03e79533f457afc6b22"
+      },
+      {
+        "batch": 1,
+        "unit": "oth-ubuntu-1118090-1796525914",
+        "file": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/collateral/reset_refine/1/r3.json",
+        "source_sha256": "061a2eb02dd5a37611139a03097c8e2df9ff7a79a7b78d6e9b913c701c673d09"
+      },
+      {
+        "batch": 2,
+        "unit": "oth-ubuntu-1118249-1796525915",
+        "file": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/collateral/reset_refine/2/r3.json",
+        "source_sha256": "a36161ce97617ff5a6c2b94e2f18771ec70bc7748f22693f6de38a66f9a70fb0"
+      },
+      {
+        "batch": 3,
+        "unit": "oth-ubuntu-1733307-1796526536",
+        "file": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/collateral/reset_refine/3/r3.json",
+        "source_sha256": "e47dc81e5efc0a4bbe7df48d650a7325ca89e5d5edcaf56935b4b6e1ce4b9633"
+      },
+      {
+        "batch": 4,
+        "unit": "oth-ubuntu-1118157-1796525914",
+        "file": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/collateral/reset_refine/4/r3.json",
+        "source_sha256": "69474e90e96dd7f1ca92841b83c9dfd15f8ce697ce79aec67b8ad86dad45cd75"
+      },
+      {
+        "batch": 5,
+        "unit": "oth-ubuntu-1688556-1796526497",
+        "file": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/collateral/reset_refine/5/w5zero/verified.json",
+        "source_sha256": "ebb22aeb134efa41166bf5a79dbd003bc92ed4cbe96c1bd778e99f26c53dc961"
+      },
+      {
+        "batch": 6,
+        "unit": "oth-ubuntu-1116001-1796525914",
+        "file": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/collateral/reset_refine/6/r3.json",
+        "source_sha256": "238bbc0d1dcd5d0c1a388b4e075be8cfca9173dcfa51d3bd3e2af237842d44d2"
+      },
+      {
+        "batch": "W2_combined",
+        "unit": "oth-ubuntu-2048851-1796526897",
+        "file": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/collateral/reset_refine/2/w2both/verified.json",
+        "source_sha256": "f434789bd436ba2d597a841a518d3c8f1399cc5e9769f22ce24b5616f8f6f02b"
+      }
+    ],
+    "skew": {
+      "ABOVE_DESIGN_TARGET": 18,
+      "WITHIN_TARGET": 17
+    },
+    "TT": {
+      "group": "sl_W5_st_b->sl_W5_hc2/arst_n",
+      "slack_ps": -19.309
+    },
+    "FF": {
+      "group": "sl_W2_st_b->sl_W2_hc2/arst_n",
+      "slack_ps": 68.073
+    }
+  },
+  "groups": {
+    "sl_W2_st_b->sl_W2_hc2/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 642.433,
+        "start": "sl_W2_st_b/u_bound.u_rrl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc2/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 114.77
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 68.073,
+        "start": "sl_W2_st_b/u_bound.u_rrl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc2/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 88.95
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W2_st_b->sl_W2_hc2/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 638.607,
+        "start": "sl_W2_st_b/u_bound.u_srl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc2/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 109.42
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 72.883,
+        "start": "sl_W2_st_b/u_bound.u_srl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc2/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 83.65
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W4_hc2->sl_W4_hc1/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 637.73,
+        "start": "sl_W4_hc2/u_bound.u_rrl_282/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 105.92
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 74.229,
+        "start": "sl_W4_hc2/u_bound.u_rrl_282/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 79.87
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W4_hc2->sl_W4_hc1/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 638.093,
+        "start": "sl_W4_hc2/u_bound.u_srl_282/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 106.13
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 73.809,
+        "start": "sl_W4_hc2/u_bound.u_srl_282/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 80.09
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W5_hc2->sl_W5_hc1/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 637.577,
+        "start": "sl_W5_hc2/u_bound.u_rrl_282/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 105.77
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 74.271,
+        "start": "sl_W5_hc2/u_bound.u_rrl_282/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 79.82
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W5_hc2->sl_W5_hc1/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 637.94,
+        "start": "sl_W5_hc2/u_bound.u_srl_282/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 105.99
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 73.852,
+        "start": "sl_W5_hc2/u_bound.u_srl_282/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 80.04
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_E5_stm->sl_E5_sc/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 607.524,
+        "start": "sl_E5_stm/u_bound.u_rrl_80/q$_DFF_P_/CLK",
+        "end": "sl_E5_sc/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 79.44
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 86.78,
+        "start": "sl_E5_stm/u_bound.u_rrl_80/q$_DFF_P_/CLK",
+        "end": "sl_E5_sc/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 70.56
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_E5_stm->sl_E5_sc/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 609.263,
+        "start": "sl_E5_stm/u_bound.u_srl_80/q$_DFF_P_/CLK",
+        "end": "sl_E5_sc/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 79.25
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 85.323,
+        "start": "sl_E5_stm/u_bound.u_srl_80/q$_DFF_P_/CLK",
+        "end": "sl_E5_sc/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 70.36
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_W2_hc2->sl_W2_hc1/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 632.147,
+        "start": "sl_W2_hc2/u_bound.u_rrl_257/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 103.83
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 81.426,
+        "start": "sl_W2_hc2/u_bound.u_rrl_257/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 74.52
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W2_hc2->sl_W2_hc1/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 646.639,
+        "start": "sl_W2_hc2/u_bound.u_srl_257/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 110.61
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 75.056,
+        "start": "sl_W2_hc2/u_bound.u_srl_257/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 80.75
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W3_hc2->sl_W3_hc1/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 632.825,
+        "start": "sl_W3_hc2/u_bound.u_rrl_257/q$_DFF_P_/CLK",
+        "end": "sl_W3_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 104.5
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 80.637,
+        "start": "sl_W3_hc2/u_bound.u_rrl_257/q$_DFF_P_/CLK",
+        "end": "sl_W3_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 75.31
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W3_hc2->sl_W3_hc1/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 647.318,
+        "start": "sl_W3_hc2/u_bound.u_srl_257/q$_DFF_P_/CLK",
+        "end": "sl_W3_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 111.29
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 74.267,
+        "start": "sl_W3_hc2/u_bound.u_srl_257/q$_DFF_P_/CLK",
+        "end": "sl_W3_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 81.53
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_E2_hc0->sl_E2_hc1/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 596.676,
+        "start": "sl_E2_hc0/u_bound.u_rrl_41/q$_DFF_P_/CLK",
+        "end": "sl_E2_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 79.66
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 104.253,
+        "start": "sl_E2_hc0/u_bound.u_rrl_41/q$_DFF_P_/CLK",
+        "end": "sl_E2_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 60.01
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_E2_hc0->sl_E2_hc1/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 605.803,
+        "start": "sl_E2_hc0/u_bound.u_srl_41/q$_DFF_P_/CLK",
+        "end": "sl_E2_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 79.5
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 97.313,
+        "start": "sl_E2_hc0/u_bound.u_srl_41/q$_DFF_P_/CLK",
+        "end": "sl_E2_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 59.84
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_W1_hc2->sl_W1_hc1/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 628.02,
+        "start": "sl_W1_hc2/u_bound.u_rrl_262/q$_DFF_P_/CLK",
+        "end": "sl_W1_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 97.07
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 89.06,
+        "start": "sl_W1_hc2/u_bound.u_rrl_262/q$_DFF_P_/CLK",
+        "end": "sl_W1_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 65.62
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W1_hc2->sl_W1_hc1/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 628.397,
+        "start": "sl_W1_hc2/u_bound.u_srl_262/q$_DFF_P_/CLK",
+        "end": "sl_W1_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 97.49
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 88.834,
+        "start": "sl_W1_hc2/u_bound.u_srl_262/q$_DFF_P_/CLK",
+        "end": "sl_W1_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 66.09
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W2_st_b->sl_W2_hc3/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 611.096,
+        "start": "sl_W2_st_b/u_bound.u_rrl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc3/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 77.45
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 102.152,
+        "start": "sl_W2_st_b/u_bound.u_rrl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc3/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 57.65
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_W2_st_b->sl_W2_hc3/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 595.599,
+        "start": "sl_W2_st_b/u_bound.u_srl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc3/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 68.51
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 109.007,
+        "start": "sl_W2_st_b/u_bound.u_srl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc3/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 48.69
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "coll_f4->native59/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 583.88,
+        "start": "coll_f4/u_bound.u_rrl_60/q$_DFF_P_/CLK",
+        "end": "native59/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 48.97
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 114.012,
+        "start": "coll_f4/u_bound.u_rrl_60/q$_DFF_P_/CLK",
+        "end": "native59/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 39.11
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "coll_f4->native59/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 581.831,
+        "start": "coll_f4/u_bound.u_srl_60/q$_DFF_P_/CLK",
+        "end": "native59/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 48.71
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 115.334,
+        "start": "coll_f4/u_bound.u_srl_60/q$_DFF_P_/CLK",
+        "end": "native59/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 38.84
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_W0_fe->sl_E0_fw/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 296.11,
+        "start": "sl_W0_fe/u_bound.u_rrl_384/q$_DFF_P_/CLK",
+        "end": "sl_E0_fw/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 200.87
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 347.786,
+        "start": "sl_W0_fe/u_bound.u_rrl_384/q$_DFF_P_/CLK",
+        "end": "sl_E0_fw/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 171.69
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W0_fe->sl_E0_fw/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 295.312,
+        "start": "sl_W0_fe/u_bound.u_srl_384/q$_DFF_P_/CLK",
+        "end": "sl_E0_fw/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 200.12
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 348.134,
+        "start": "sl_W0_fe/u_bound.u_srl_384/q$_DFF_P_/CLK",
+        "end": "sl_E0_fw/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 170.89
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W3_st_b->sl_W3_hc2/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 611.384,
+        "start": "sl_W3_st_b/u_bound.u_rrl_274/q$_DFF_P_/CLK",
+        "end": "sl_W3_hc2/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 86.62
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 95.07,
+        "start": "sl_W3_st_b/u_bound.u_rrl_274/q$_DFF_P_/CLK",
+        "end": "sl_W3_hc2/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 63.3
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W3_st_b->sl_W3_hc2/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 606.961,
+        "start": "sl_W3_st_b/u_bound.u_srl_274/q$_DFF_P_/CLK",
+        "end": "sl_W3_hc2/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 81.26
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 100.322,
+        "start": "sl_W3_st_b/u_bound.u_srl_274/q$_DFF_P_/CLK",
+        "end": "sl_W3_hc2/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 58.0
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W5_su_l1->c_W5_bn_00/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 575.603,
+        "start": "sl_W5_su_l1/u_bound.u_rrl_124/q$_DFF_P_/CLK",
+        "end": "c_W5_bn_00/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 40.97
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 115.184,
+        "start": "sl_W5_su_l1/u_bound.u_rrl_124/q$_DFF_P_/CLK",
+        "end": "c_W5_bn_00/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 37.52
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_W5_su_l1->c_W5_bn_00/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 580.044,
+        "start": "sl_W5_su_l1/u_bound.u_srl_124/q$_DFF_P_/CLK",
+        "end": "c_W5_bn_00/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 44.63
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 112.438,
+        "start": "sl_W5_su_l1/u_bound.u_srl_124/q$_DFF_P_/CLK",
+        "end": "c_W5_bn_00/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 40.96
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_W5_su_l1->coll_f3/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 589.822,
+        "start": "sl_W5_su_l1/u_bound.u_rrl_158/q$_DFF_P_/CLK",
+        "end": "coll_f3/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 47.77
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 114.976,
+        "start": "sl_W5_su_l1/u_bound.u_rrl_158/q$_DFF_P_/CLK",
+        "end": "coll_f3/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 39.2
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_W5_su_l1->coll_f3/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 590.408,
+        "start": "sl_W5_su_l1/u_bound.u_srl_158/q$_DFF_P_/CLK",
+        "end": "coll_f3/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 47.77
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 114.669,
+        "start": "sl_W5_su_l1/u_bound.u_srl_158/q$_DFF_P_/CLK",
+        "end": "coll_f3/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 39.1
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "coll_f4->glue/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 571.815,
+        "start": "coll_f4/u_bound.u_rrl_137/q$_DFF_P_/CLK",
+        "end": "glue/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 40.33
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 118.435,
+        "start": "coll_f4/u_bound.u_rrl_137/q$_DFF_P_/CLK",
+        "end": "glue/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 36.37
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "coll_f4->glue/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 573.504,
+        "start": "coll_f4/u_bound.u_srl_137/q$_DFF_P_/CLK",
+        "end": "glue/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 40.19
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 117.385,
+        "start": "coll_f4/u_bound.u_srl_137/q$_DFF_P_/CLK",
+        "end": "glue/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 36.32
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_W4_st_b->sl_W4_hc2/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 577.846,
+        "start": "sl_W4_st_b/u_bound.u_srl_311/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc2/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 50.57
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 117.333,
+        "start": "sl_W4_st_b/u_bound.u_srl_311/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc2/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 40.69
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_W5_st_b->sl_W5_hc2/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": -19.309,
+        "start": "sl_W5_st_b/u_bound.u_rrl_60/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc2/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 741.58
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 683.015,
+        "start": "sl_W5_st_b/u_bound.u_rrl_60/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc2/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 649.92
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W5_st_b->sl_W5_hc2/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": -15.219,
+        "start": "sl_W5_st_b/u_bound.u_srl_60/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc2/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 736.9
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 679.191,
+        "start": "sl_W5_st_b/u_bound.u_srl_60/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc2/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 645.3
+      },
+      "timing": "PASS",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W5_st_b->sl_W5_hc3/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 587.32,
+        "start": "sl_W5_st_b/u_bound.u_rrl_60/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc3/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 55.99
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 122.191,
+        "start": "sl_W5_st_b/u_bound.u_rrl_60/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc3/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 38.55
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    },
+    "sl_W4_st_b->sl_W4_hc3/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 585.836,
+        "start": "sl_W4_st_b/u_bound.u_rrl_311/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc3/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 54.83
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 122.8,
+        "start": "sl_W4_st_b/u_bound.u_rrl_311/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc3/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 37.92
+      },
+      "timing": "PASS",
+      "skew": "WITHIN_TARGET"
+    }
+  }
+}

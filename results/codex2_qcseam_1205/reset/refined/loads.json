@@ -1,0 +1,212 @@
+{
+  "sl_W2_st_b->sl_W2_hc2/arst_n": {
+    "batch": 0,
+    "wire": "rstw_sl_W2_st_b_rst_o_1",
+    "total": 2,
+    "missing": []
+  },
+  "sl_W2_st_b->sl_W2_hc2/start_i": {
+    "batch": 0,
+    "wire": "stw_sl_W2_st_b_start_o_1",
+    "total": 2,
+    "missing": []
+  },
+  "sl_W4_hc2->sl_W4_hc1/arst_n": {
+    "batch": 0,
+    "wire": "rstw_sl_W4_hc2_rst_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W4_hc2->sl_W4_hc1/start_i": {
+    "batch": 0,
+    "wire": "stw_sl_W4_hc2_start_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W5_hc2->sl_W5_hc1/arst_n": {
+    "batch": 0,
+    "wire": "rstw_sl_W5_hc2_rst_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W5_hc2->sl_W5_hc1/start_i": {
+    "batch": 0,
+    "wire": "stw_sl_W5_hc2_start_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_E5_stm->sl_E5_sc/arst_n": {
+    "batch": 1,
+    "wire": "rstw_sl_E5_stm_rst_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_E5_stm->sl_E5_sc/start_i": {
+    "batch": 1,
+    "wire": "stw_sl_E5_stm_start_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W2_hc2->sl_W2_hc1/arst_n": {
+    "batch": 1,
+    "wire": "rstw_sl_W2_hc2_rst_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W2_hc2->sl_W2_hc1/start_i": {
+    "batch": 1,
+    "wire": "stw_sl_W2_hc2_start_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W3_hc2->sl_W3_hc1/arst_n": {
+    "batch": 1,
+    "wire": "rstw_sl_W3_hc2_rst_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W3_hc2->sl_W3_hc1/start_i": {
+    "batch": 1,
+    "wire": "stw_sl_W3_hc2_start_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_E2_hc0->sl_E2_hc1/arst_n": {
+    "batch": 2,
+    "wire": "rstw_sl_E2_hc0_rst_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_E2_hc0->sl_E2_hc1/start_i": {
+    "batch": 2,
+    "wire": "stw_sl_E2_hc0_start_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W1_hc2->sl_W1_hc1/arst_n": {
+    "batch": 2,
+    "wire": "rstw_sl_W1_hc2_rst_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W1_hc2->sl_W1_hc1/start_i": {
+    "batch": 2,
+    "wire": "stw_sl_W1_hc2_start_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W2_st_b->sl_W2_hc3/arst_n": {
+    "batch": 2,
+    "wire": "rstw_sl_W2_st_b_rst_o_1",
+    "total": 2,
+    "missing": []
+  },
+  "sl_W2_st_b->sl_W2_hc3/start_i": {
+    "batch": 2,
+    "wire": "stw_sl_W2_st_b_start_o_1",
+    "total": 2,
+    "missing": []
+  },
+  "coll_f4->native59/arst_n": {
+    "batch": 3,
+    "wire": "rstw_coll_f4_rst_o_1",
+    "total": 1,
+    "missing": []
+  },
+  "coll_f4->native59/start_i": {
+    "batch": 3,
+    "wire": "stw_coll_f4_start_o_1",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W0_fe->sl_E0_fw/arst_n": {
+    "batch": 3,
+    "wire": "rstw_sl_W0_fe_rst_o_1",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W0_fe->sl_E0_fw/start_i": {
+    "batch": 3,
+    "wire": "stw_sl_W0_fe_start_o_1",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W3_st_b->sl_W3_hc2/arst_n": {
+    "batch": 3,
+    "wire": "rstw_sl_W3_st_b_rst_o_1",
+    "total": 2,
+    "missing": []
+  },
+  "sl_W3_st_b->sl_W3_hc2/start_i": {
+    "batch": 3,
+    "wire": "stw_sl_W3_st_b_start_o_1",
+    "total": 2,
+    "missing": []
+  },
+  "sl_W5_su_l1->c_W5_bn_00/arst_n": {
+    "batch": 4,
+    "wire": "rstw_sl_W5_su_l1_rst_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W5_su_l1->c_W5_bn_00/start_i": {
+    "batch": 4,
+    "wire": "stw_sl_W5_su_l1_start_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W5_su_l1->coll_f3/arst_n": {
+    "batch": 4,
+    "wire": "rstw_sl_W5_su_l1_rst_o_2",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W5_su_l1->coll_f3/start_i": {
+    "batch": 4,
+    "wire": "stw_sl_W5_su_l1_start_o_2",
+    "total": 1,
+    "missing": []
+  },
+  "coll_f4->glue/arst_n": {
+    "batch": 4,
+    "wire": "rstw_coll_f4_rst_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "coll_f4->glue/start_i": {
+    "batch": 4,
+    "wire": "stw_coll_f4_start_o_0",
+    "total": 1,
+    "missing": []
+  },
+  "sl_W4_st_b->sl_W4_hc2/start_i": {
+    "batch": 5,
+    "wire": "stw_sl_W4_st_b_start_o_1",
+    "total": 2,
+    "missing": []
+  },
+  "sl_W5_st_b->sl_W5_hc2/arst_n": {
+    "batch": 5,
+    "wire": "rstw_sl_W5_st_b_rst_o_1",
+    "total": 2,
+    "missing": []
+  },
+  "sl_W5_st_b->sl_W5_hc2/start_i": {
+    "batch": 5,
+    "wire": "stw_sl_W5_st_b_start_o_1",
+    "total": 2,
+    "missing": []
+  },
+  "sl_W5_st_b->sl_W5_hc3/arst_n": {
+    "batch": 5,
+    "wire": "rstw_sl_W5_st_b_rst_o_1",
+    "total": 2,
+    "missing": []
+  },
+  "sl_W4_st_b->sl_W4_hc3/arst_n": {
+    "batch": 6,
+    "wire": "rstw_sl_W4_st_b_rst_o_1",
+    "total": 2,
+    "missing": []
+  }
+}

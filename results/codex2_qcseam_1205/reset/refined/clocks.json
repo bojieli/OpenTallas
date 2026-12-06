@@ -1,0 +1,422 @@
+{
+  "sl_W2_st_b->sl_W2_hc2/arst_n": {
+    "sl_W2_st_b/u_bound.u_rrl_327/q$_DFF_P_/CLK": {
+      "root_port": "clk_t201",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W2_hc2/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t2",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W2_st_b->sl_W2_hc2/start_i": {
+    "sl_W2_st_b/u_bound.u_srl_327/q$_DFF_P_/CLK": {
+      "root_port": "clk_t201",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W2_hc2/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t2",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W4_hc2->sl_W4_hc1/arst_n": {
+    "sl_W4_hc2/u_bound.u_rrl_282/q$_DFF_P_/CLK": {
+      "root_port": "clk_t5",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W4_hc1/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t10",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W4_hc2->sl_W4_hc1/start_i": {
+    "sl_W4_hc1/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t10",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W4_hc2/u_bound.u_srl_282/q$_DFF_P_/CLK": {
+      "root_port": "clk_t5",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W5_hc2->sl_W5_hc1/arst_n": {
+    "sl_W5_hc1/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t10",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W5_hc2/u_bound.u_rrl_282/q$_DFF_P_/CLK": {
+      "root_port": "clk_t5",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W5_hc2->sl_W5_hc1/start_i": {
+    "sl_W5_hc1/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t10",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W5_hc2/u_bound.u_srl_282/q$_DFF_P_/CLK": {
+      "root_port": "clk_t5",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_E5_stm->sl_E5_sc/arst_n": {
+    "sl_E5_stm/u_bound.u_rrl_80/q$_DFF_P_/CLK": {
+      "root_port": "clk_t37",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_E5_sc/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t43",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_E5_stm->sl_E5_sc/start_i": {
+    "sl_E5_sc/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t43",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_E5_stm/u_bound.u_srl_80/q$_DFF_P_/CLK": {
+      "root_port": "clk_t37",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W2_hc2->sl_W2_hc1/arst_n": {
+    "sl_W2_hc2/u_bound.u_rrl_257/q$_DFF_P_/CLK": {
+      "root_port": "clk_t8",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W2_hc1/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t10",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W2_hc2->sl_W2_hc1/start_i": {
+    "sl_W2_hc1/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t10",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W2_hc2/u_bound.u_srl_257/q$_DFF_P_/CLK": {
+      "root_port": "clk_t8",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W3_hc2->sl_W3_hc1/arst_n": {
+    "sl_W3_hc2/u_bound.u_rrl_257/q$_DFF_P_/CLK": {
+      "root_port": "clk_t8",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W3_hc1/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t10",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W3_hc2->sl_W3_hc1/start_i": {
+    "sl_W3_hc2/u_bound.u_srl_257/q$_DFF_P_/CLK": {
+      "root_port": "clk_t8",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W3_hc1/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t10",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_E2_hc0->sl_E2_hc1/arst_n": {
+    "sl_E2_hc0/u_bound.u_rrl_41/q$_DFF_P_/CLK": {
+      "root_port": "clk_t42",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_E2_hc1/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t17",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_E2_hc0->sl_E2_hc1/start_i": {
+    "sl_E2_hc0/u_bound.u_srl_41/q$_DFF_P_/CLK": {
+      "root_port": "clk_t42",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_E2_hc1/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t17",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W1_hc2->sl_W1_hc1/arst_n": {
+    "sl_W1_hc1/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t11",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W1_hc2/u_bound.u_rrl_262/q$_DFF_P_/CLK": {
+      "root_port": "clk_t5",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W1_hc2->sl_W1_hc1/start_i": {
+    "sl_W1_hc1/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t11",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W1_hc2/u_bound.u_srl_262/q$_DFF_P_/CLK": {
+      "root_port": "clk_t5",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W2_st_b->sl_W2_hc3/arst_n": {
+    "sl_W2_st_b/u_bound.u_rrl_327/q$_DFF_P_/CLK": {
+      "root_port": "clk_t201",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W2_hc3/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t1",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W2_st_b->sl_W2_hc3/start_i": {
+    "sl_W2_st_b/u_bound.u_srl_327/q$_DFF_P_/CLK": {
+      "root_port": "clk_t201",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W2_hc3/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t1",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "coll_f4->native59/arst_n": {
+    "coll_f4/u_bound.u_rrl_60/q$_DFF_P_/CLK": {
+      "root_port": "clk_t147",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "native59/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t59",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "coll_f4->native59/start_i": {
+    "coll_f4/u_bound.u_srl_60/q$_DFF_P_/CLK": {
+      "root_port": "clk_t147",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "native59/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t59",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W0_fe->sl_E0_fw/arst_n": {
+    "sl_E0_fw/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t63",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W0_fe/u_bound.u_rrl_384/q$_DFF_P_/CLK": {
+      "root_port": "clk_t64",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W0_fe->sl_E0_fw/start_i": {
+    "sl_E0_fw/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t63",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W0_fe/u_bound.u_srl_384/q$_DFF_P_/CLK": {
+      "root_port": "clk_t64",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W3_st_b->sl_W3_hc2/arst_n": {
+    "sl_W3_st_b/u_bound.u_rrl_274/q$_DFF_P_/CLK": {
+      "root_port": "clk_t114",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W3_hc2/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t2",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W3_st_b->sl_W3_hc2/start_i": {
+    "sl_W3_hc2/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t2",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W3_st_b/u_bound.u_srl_274/q$_DFF_P_/CLK": {
+      "root_port": "clk_t114",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W5_su_l1->c_W5_bn_00/arst_n": {
+    "sl_W5_su_l1/u_bound.u_rrl_124/q$_DFF_P_/CLK": {
+      "root_port": "clk_t2",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "c_W5_bn_00/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t1",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W5_su_l1->c_W5_bn_00/start_i": {
+    "sl_W5_su_l1/u_bound.u_srl_124/q$_DFF_P_/CLK": {
+      "root_port": "clk_t2",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "c_W5_bn_00/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t1",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W5_su_l1->coll_f3/arst_n": {
+    "sl_W5_su_l1/u_bound.u_rrl_158/q$_DFF_P_/CLK": {
+      "root_port": "clk_t8",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "coll_f3/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t29",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W5_su_l1->coll_f3/start_i": {
+    "coll_f3/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t29",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W5_su_l1/u_bound.u_srl_158/q$_DFF_P_/CLK": {
+      "root_port": "clk_t8",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "coll_f4->glue/arst_n": {
+    "glue/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t77",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "coll_f4/u_bound.u_rrl_137/q$_DFF_P_/CLK": {
+      "root_port": "clk_t8",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "coll_f4->glue/start_i": {
+    "coll_f4/u_bound.u_srl_137/q$_DFF_P_/CLK": {
+      "root_port": "clk_t8",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "glue/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t77",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W4_st_b->sl_W4_hc2/start_i": {
+    "sl_W4_st_b/u_bound.u_srl_311/q$_DFF_P_/CLK": {
+      "root_port": "clk_t119",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W4_hc2/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t1",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W5_st_b->sl_W5_hc2/arst_n": {
+    "sl_W5_st_b/u_bound.u_rrl_60/q$_DFF_P_/CLK": {
+      "root_port": "clk_t114",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W5_hc2/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t1",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W5_st_b->sl_W5_hc2/start_i": {
+    "sl_W5_hc2/u_bound.u_run_in/q$_DFF_P_/D": {
+      "root_port": "clk_t1",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W5_st_b/u_bound.u_srl_60/q$_DFF_P_/CLK": {
+      "root_port": "clk_t114",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W5_st_b->sl_W5_hc3/arst_n": {
+    "sl_W5_hc3/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t1",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W5_st_b/u_bound.u_rrl_60/q$_DFF_P_/CLK": {
+      "root_port": "clk_t114",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  },
+  "sl_W4_st_b->sl_W4_hc3/arst_n": {
+    "sl_W4_hc3/u_bound.u_rst_in/q$_DFF_P_/D": {
+      "root_port": "clk_t1",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    },
+    "sl_W4_st_b/u_bound.u_rrl_311/q$_DFF_P_/CLK": {
+      "root_port": "clk_t119",
+      "parent_net": "clk",
+      "pruned_tree_tap": true
+    }
+  }
+}
