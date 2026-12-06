@@ -1,0 +1,5 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+ODB_SHORT_SCAN sle_su_l1__cl5ea486db shapes 57052815 shorts 0 (pairs 0) macro_overlaps 4040 load 123s scan 232s

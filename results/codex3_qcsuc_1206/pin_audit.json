@@ -1,0 +1,2582 @@
+{
+  "archived_children": {
+    "qfd_qc_su_lane_w_l4": {
+      "lef_signal_pins": 1010,
+      "def_signal_pins": 1010,
+      "missing": [],
+      "extra": [],
+      "shape_or_direction_mismatches": 0,
+      "examples": {}
+    },
+    "qfd_qc_su_lane_w_l5": {
+      "lef_signal_pins": 1010,
+      "def_signal_pins": 1010,
+      "missing": [],
+      "extra": [],
+      "shape_or_direction_mismatches": 0,
+      "examples": {}
+    },
+    "qfd_qc_su_lane_w_l6": {
+      "lef_signal_pins": 1010,
+      "def_signal_pins": 1010,
+      "missing": [],
+      "extra": [],
+      "shape_or_direction_mismatches": 0,
+      "examples": {}
+    },
+    "qfd_qc_su_lane_w_l7": {
+      "lef_signal_pins": 1010,
+      "def_signal_pins": 1010,
+      "missing": [],
+      "extra": [],
+      "shape_or_direction_mismatches": 0,
+      "examples": {}
+    }
+  },
+  "partition": "sl_E0_su_l1",
+  "die_clock_basis": "QC-SEAMS r002p all-BUF analytical die clock tree (modeled die RC, failed electrical review)",
+  "clock_sites": [
+    {
+      "name": "clk",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          318608,
+          707040,
+          318640,
+          707808
+        ]
+      ],
+      "routed_xy_um": [
+        16708.704,
+        10885.344000000001
+      ],
+      "modeled": {
+        "xy_um": [
+          16708.704,
+          10885.344
+        ],
+        "port": "t_sl_E0_su_l1__clk",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.828,
+          "arrival_ps": 14119.704
+        },
+        "FF": {
+          "offset_ps": 18.944,
+          "arrival_ps": 11893.707
+        }
+      },
+      "site_distance_um": 1.8189894035458565e-12
+    },
+    {
+      "name": "clk_c0",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          224144,
+          35808,
+          224176,
+          36576
+        ]
+      ],
+      "routed_xy_um": [
+        16614.24,
+        10214.112
+      ],
+      "modeled": {
+        "xy_um": [
+          16614.24,
+          10214.112
+        ],
+        "port": "t_sl_E0_su_l1__clk_c0",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.805,
+          "arrival_ps": 14119.681
+        },
+        "FF": {
+          "offset_ps": 18.863,
+          "arrival_ps": 11893.626
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_c1",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          224144,
+          379680,
+          224176,
+          380448
+        ]
+      ],
+      "routed_xy_um": [
+        16614.24,
+        10557.984
+      ],
+      "modeled": {
+        "xy_um": [
+          16614.24,
+          10557.984
+        ],
+        "port": "t_sl_E0_su_l1__clk_c1",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.884,
+          "arrival_ps": 14119.76
+        },
+        "FF": {
+          "offset_ps": 18.802,
+          "arrival_ps": 11893.564
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_c2",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          295120,
+          759840,
+          295152,
+          760608
+        ]
+      ],
+      "routed_xy_um": [
+        16685.216,
+        10938.144
+      ],
+      "modeled": {
+        "xy_um": [
+          16685.216,
+          10938.144
+        ],
+        "port": "t_sl_E0_su_l1__clk_c2",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.797,
+          "arrival_ps": 14119.673
+        },
+        "FF": {
+          "offset_ps": 18.872,
+          "arrival_ps": 11893.635
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_c3",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          295120,
+          1096800,
+          295152,
+          1097568
+        ]
+      ],
+      "routed_xy_um": [
+        16685.216,
+        11275.104
+      ],
+      "modeled": {
+        "xy_um": [
+          16685.216,
+          11275.104
+        ],
+        "port": "t_sl_E0_su_l1__clk_c3",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.501,
+          "arrival_ps": 14119.377
+        },
+        "FF": {
+          "offset_ps": 19.235,
+          "arrival_ps": 11893.998
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t1",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          329360,
+          16928,
+          329392,
+          17696
+        ]
+      ],
+      "routed_xy_um": [
+        16719.456000000002,
+        10195.232
+      ],
+      "modeled": {
+        "xy_um": [
+          16719.456,
+          10195.232
+        ],
+        "port": "t_sl_E0_su_l1__clk_t1",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.674,
+          "arrival_ps": 14119.55
+        },
+        "FF": {
+          "offset_ps": 18.998,
+          "arrival_ps": 11893.761
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t10",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          534608,
+          199392,
+          534640,
+          200160
+        ]
+      ],
+      "routed_xy_um": [
+        16924.704,
+        10377.696
+      ],
+      "modeled": {
+        "xy_um": [
+          16924.704,
+          10377.696
+        ],
+        "port": "t_sl_E0_su_l1__clk_t10",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.824,
+          "arrival_ps": 14119.7
+        },
+        "FF": {
+          "offset_ps": 18.938,
+          "arrival_ps": 11893.7
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t11",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          599376,
+          199392,
+          599408,
+          200160
+        ]
+      ],
+      "routed_xy_um": [
+        16989.472,
+        10377.696
+      ],
+      "modeled": {
+        "xy_um": [
+          16989.472,
+          10377.696
+        ],
+        "port": "t_sl_E0_su_l1__clk_t11",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.738,
+          "arrival_ps": 14119.614
+        },
+        "FF": {
+          "offset_ps": 18.93,
+          "arrival_ps": 11893.692
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t12",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          448208,
+          221024,
+          448240,
+          221792
+        ]
+      ],
+      "routed_xy_um": [
+        16838.304,
+        10399.328
+      ],
+      "modeled": {
+        "xy_um": [
+          16838.304,
+          10399.328
+        ],
+        "port": "t_sl_E0_su_l1__clk_t12",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.824,
+          "arrival_ps": 14119.7
+        },
+        "FF": {
+          "offset_ps": 18.837,
+          "arrival_ps": 11893.6
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t13",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          566992,
+          231840,
+          567024,
+          232608
+        ]
+      ],
+      "routed_xy_um": [
+        16957.088000000003,
+        10410.144
+      ],
+      "modeled": {
+        "xy_um": [
+          16957.088,
+          10410.144
+        ],
+        "port": "t_sl_E0_su_l1__clk_t13",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.761,
+          "arrival_ps": 14119.637
+        },
+        "FF": {
+          "offset_ps": 18.975,
+          "arrival_ps": 11893.737
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t14",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          242592,
+          605296,
+          243360
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        10420.896
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          10420.896
+        ],
+        "port": "t_sl_E0_su_l1__clk_t14",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.805,
+          "arrival_ps": 14119.681
+        },
+        "FF": {
+          "offset_ps": 18.932,
+          "arrival_ps": 11893.694
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t15",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          534608,
+          253408,
+          534640,
+          254176
+        ]
+      ],
+      "routed_xy_um": [
+        16924.704,
+        10431.712
+      ],
+      "modeled": {
+        "xy_um": [
+          16924.704,
+          10431.712
+        ],
+        "port": "t_sl_E0_su_l1__clk_t15",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.756,
+          "arrival_ps": 14119.632
+        },
+        "FF": {
+          "offset_ps": 18.935,
+          "arrival_ps": 11893.697
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t16",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          556176,
+          275040,
+          556208,
+          275808
+        ]
+      ],
+      "routed_xy_um": [
+        16946.272,
+        10453.344000000001
+      ],
+      "modeled": {
+        "xy_um": [
+          16946.272,
+          10453.344
+        ],
+        "port": "t_sl_E0_su_l1__clk_t16",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.81,
+          "arrival_ps": 14119.686
+        },
+        "FF": {
+          "offset_ps": 18.871,
+          "arrival_ps": 11893.634
+        }
+      },
+      "site_distance_um": 1.8189894035458565e-12
+    },
+    {
+      "name": "clk_t17",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          599376,
+          275040,
+          599408,
+          275808
+        ]
+      ],
+      "routed_xy_um": [
+        16989.472,
+        10453.344000000001
+      ],
+      "modeled": {
+        "xy_um": [
+          16989.472,
+          10453.344
+        ],
+        "port": "t_sl_E0_su_l1__clk_t17",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.805,
+          "arrival_ps": 14119.681
+        },
+        "FF": {
+          "offset_ps": 18.93,
+          "arrival_ps": 11893.692
+        }
+      },
+      "site_distance_um": 1.8189894035458565e-12
+    },
+    {
+      "name": "clk_t18",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          448208,
+          296608,
+          448240,
+          297376
+        ]
+      ],
+      "routed_xy_um": [
+        16838.304,
+        10474.912
+      ],
+      "modeled": {
+        "xy_um": [
+          16838.304,
+          10474.912
+        ],
+        "port": "t_sl_E0_su_l1__clk_t18",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.853,
+          "arrival_ps": 14119.729
+        },
+        "FF": {
+          "offset_ps": 18.832,
+          "arrival_ps": 11893.595
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t19",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          502160,
+          296608,
+          502192,
+          297376
+        ]
+      ],
+      "routed_xy_um": [
+        16892.256,
+        10474.912
+      ],
+      "modeled": {
+        "xy_um": [
+          16892.256,
+          10474.912
+        ],
+        "port": "t_sl_E0_su_l1__clk_t19",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.732,
+          "arrival_ps": 14119.608
+        },
+        "FF": {
+          "offset_ps": 18.936,
+          "arrival_ps": 11893.698
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t2",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          491408,
+          16928,
+          491440,
+          17696
+        ]
+      ],
+      "routed_xy_um": [
+        16881.504,
+        10195.232
+      ],
+      "modeled": {
+        "xy_um": [
+          16881.504,
+          10195.232
+        ],
+        "port": "t_sl_E0_su_l1__clk_t2",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.715,
+          "arrival_ps": 14119.591
+        },
+        "FF": {
+          "offset_ps": 18.958,
+          "arrival_ps": 11893.721
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t20",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          566992,
+          296608,
+          567024,
+          297376
+        ]
+      ],
+      "routed_xy_um": [
+        16957.088000000003,
+        10474.912
+      ],
+      "modeled": {
+        "xy_um": [
+          16957.088,
+          10474.912
+        ],
+        "port": "t_sl_E0_su_l1__clk_t20",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.882,
+          "arrival_ps": 14119.758
+        },
+        "FF": {
+          "offset_ps": 18.78,
+          "arrival_ps": 11893.543
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t21",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          599376,
+          307424,
+          599408,
+          308192
+        ]
+      ],
+      "routed_xy_um": [
+        16989.472,
+        10485.728
+      ],
+      "modeled": {
+        "xy_um": [
+          16989.472,
+          10485.728
+        ],
+        "port": "t_sl_E0_su_l1__clk_t21",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.694,
+          "arrival_ps": 14119.57
+        },
+        "FF": {
+          "offset_ps": 18.974,
+          "arrival_ps": 11893.736
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t22",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          577808,
+          318240,
+          577840,
+          319008
+        ]
+      ],
+      "routed_xy_um": [
+        16967.904000000002,
+        10496.544
+      ],
+      "modeled": {
+        "xy_um": [
+          16967.904,
+          10496.544
+        ],
+        "port": "t_sl_E0_su_l1__clk_t22",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.873,
+          "arrival_ps": 14119.749
+        },
+        "FF": {
+          "offset_ps": 18.79,
+          "arrival_ps": 11893.553
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t23",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          350624,
+          605296,
+          351392
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        10528.928
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          10528.928
+        ],
+        "port": "t_sl_E0_su_l1__clk_t23",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.776,
+          "arrival_ps": 14119.652
+        },
+        "FF": {
+          "offset_ps": 18.959,
+          "arrival_ps": 11893.722
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t24",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          307792,
+          361440,
+          307824,
+          362208
+        ]
+      ],
+      "routed_xy_um": [
+        16697.888000000003,
+        10539.744
+      ],
+      "modeled": {
+        "xy_um": [
+          16697.888,
+          10539.744
+        ],
+        "port": "t_sl_E0_su_l1__clk_t24",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 4.043,
+          "arrival_ps": 14119.919
+        },
+        "FF": {
+          "offset_ps": 18.695,
+          "arrival_ps": 11893.458
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t25",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          16784,
+          371104,
+          16816,
+          371872
+        ]
+      ],
+      "routed_xy_um": [
+        16406.88,
+        10549.408
+      ],
+      "modeled": {
+        "xy_um": [
+          16406.88,
+          10549.408
+        ],
+        "port": "t_sl_E0_su_l1__clk_t25",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.827,
+          "arrival_ps": 14119.703
+        },
+        "FF": {
+          "offset_ps": 18.909,
+          "arrival_ps": 11893.672
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t26",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          113360,
+          371104,
+          113392,
+          371872
+        ]
+      ],
+      "routed_xy_um": [
+        16503.456000000002,
+        10549.408
+      ],
+      "modeled": {
+        "xy_um": [
+          16503.456,
+          10549.408
+        ],
+        "port": "t_sl_E0_su_l1__clk_t26",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.798,
+          "arrival_ps": 14119.674
+        },
+        "FF": {
+          "offset_ps": 18.939,
+          "arrival_ps": 11893.702
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t27",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          437392,
+          371104,
+          437424,
+          371872
+        ]
+      ],
+      "routed_xy_um": [
+        16827.488,
+        10549.408
+      ],
+      "modeled": {
+        "xy_um": [
+          16827.488,
+          10549.408
+        ],
+        "port": "t_sl_E0_su_l1__clk_t27",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.791,
+          "arrival_ps": 14119.667
+        },
+        "FF": {
+          "offset_ps": 18.876,
+          "arrival_ps": 11893.639
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t28",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          383008,
+          605296,
+          383776
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        10561.312
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          10561.312
+        ],
+        "port": "t_sl_E0_su_l1__clk_t28",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.896,
+          "arrival_ps": 14119.771
+        },
+        "FF": {
+          "offset_ps": 18.824,
+          "arrival_ps": 11893.587
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t29",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          599376,
+          426208,
+          599408,
+          426976
+        ]
+      ],
+      "routed_xy_um": [
+        16989.472,
+        10604.512
+      ],
+      "modeled": {
+        "xy_um": [
+          16989.472,
+          10604.512
+        ],
+        "port": "t_sl_E0_su_l1__clk_t29",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.751,
+          "arrival_ps": 14119.627
+        },
+        "FF": {
+          "offset_ps": 18.918,
+          "arrival_ps": 11893.681
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t3",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          199760,
+          37408,
+          199792,
+          38176
+        ]
+      ],
+      "routed_xy_um": [
+        16589.856000000003,
+        10215.712
+      ],
+      "modeled": {
+        "xy_um": [
+          16589.856,
+          10215.712
+        ],
+        "port": "t_sl_E0_su_l1__clk_t3",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.746,
+          "arrival_ps": 14119.622
+        },
+        "FF": {
+          "offset_ps": 18.99,
+          "arrival_ps": 11893.753
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t30",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          491408,
+          437024,
+          491440,
+          437792
+        ]
+      ],
+      "routed_xy_um": [
+        16881.504,
+        10615.328
+      ],
+      "modeled": {
+        "xy_um": [
+          16881.504,
+          10615.328
+        ],
+        "port": "t_sl_E0_su_l1__clk_t30",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.667,
+          "arrival_ps": 14119.543
+        },
+        "FF": {
+          "offset_ps": 19.068,
+          "arrival_ps": 11893.831
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t31",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          534608,
+          458592,
+          534640,
+          459360
+        ]
+      ],
+      "routed_xy_um": [
+        16924.704,
+        10636.896
+      ],
+      "modeled": {
+        "xy_um": [
+          16924.704,
+          10636.896
+        ],
+        "port": "t_sl_E0_su_l1__clk_t31",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.798,
+          "arrival_ps": 14119.674
+        },
+        "FF": {
+          "offset_ps": 18.868,
+          "arrival_ps": 11893.631
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t32",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          566992,
+          469408,
+          567024,
+          470176
+        ]
+      ],
+      "routed_xy_um": [
+        16957.088000000003,
+        10647.712
+      ],
+      "modeled": {
+        "xy_um": [
+          16957.088,
+          10647.712
+        ],
+        "port": "t_sl_E0_su_l1__clk_t32",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.824,
+          "arrival_ps": 14119.7
+        },
+        "FF": {
+          "offset_ps": 18.858,
+          "arrival_ps": 11893.621
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t33",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          469408,
+          605296,
+          470176
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        10647.712
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          10647.712
+        ],
+        "port": "t_sl_E0_su_l1__clk_t33",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.781,
+          "arrival_ps": 14119.657
+        },
+        "FF": {
+          "offset_ps": 18.885,
+          "arrival_ps": 11893.647
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t34",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          491408,
+          491040,
+          491440,
+          491808
+        ]
+      ],
+      "routed_xy_um": [
+        16881.504,
+        10669.344000000001
+      ],
+      "modeled": {
+        "xy_um": [
+          16881.504,
+          10669.344
+        ],
+        "port": "t_sl_E0_su_l1__clk_t34",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.759,
+          "arrival_ps": 14119.635
+        },
+        "FF": {
+          "offset_ps": 18.923,
+          "arrival_ps": 11893.686
+        }
+      },
+      "site_distance_um": 1.8189894035458565e-12
+    },
+    {
+      "name": "clk_t35",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          448208,
+          512608,
+          448240,
+          513376
+        ]
+      ],
+      "routed_xy_um": [
+        16838.304,
+        10690.912
+      ],
+      "modeled": {
+        "xy_um": [
+          16838.304,
+          10690.912
+        ],
+        "port": "t_sl_E0_su_l1__clk_t35",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.85,
+          "arrival_ps": 14119.726
+        },
+        "FF": {
+          "offset_ps": 18.875,
+          "arrival_ps": 11893.638
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t36",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          523792,
+          512608,
+          523824,
+          513376
+        ]
+      ],
+      "routed_xy_um": [
+        16913.888000000003,
+        10690.912
+      ],
+      "modeled": {
+        "xy_um": [
+          16913.888,
+          10690.912
+        ],
+        "port": "t_sl_E0_su_l1__clk_t36",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.881,
+          "arrival_ps": 14119.757
+        },
+        "FF": {
+          "offset_ps": 18.846,
+          "arrival_ps": 11893.608
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t37",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          556176,
+          512608,
+          556208,
+          513376
+        ]
+      ],
+      "routed_xy_um": [
+        16946.272,
+        10690.912
+      ],
+      "modeled": {
+        "xy_um": [
+          16946.272,
+          10690.912
+        ],
+        "port": "t_sl_E0_su_l1__clk_t37",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.854,
+          "arrival_ps": 14119.73
+        },
+        "FF": {
+          "offset_ps": 18.889,
+          "arrival_ps": 11893.651
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t38",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          512608,
+          605296,
+          513376
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        10690.912
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          10690.912
+        ],
+        "port": "t_sl_E0_su_l1__clk_t38",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.643,
+          "arrival_ps": 14119.519
+        },
+        "FF": {
+          "offset_ps": 19.093,
+          "arrival_ps": 11893.855
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t39",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          502160,
+          555808,
+          502192,
+          556576
+        ]
+      ],
+      "routed_xy_um": [
+        16892.256,
+        10734.112000000001
+      ],
+      "modeled": {
+        "xy_um": [
+          16892.256,
+          10734.112
+        ],
+        "port": "t_sl_E0_su_l1__clk_t39",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.733,
+          "arrival_ps": 14119.609
+        },
+        "FF": {
+          "offset_ps": 18.938,
+          "arrival_ps": 11893.701
+        }
+      },
+      "site_distance_um": 1.8189894035458565e-12
+    },
+    {
+      "name": "clk_t4",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          275408,
+          37408,
+          275440,
+          38176
+        ]
+      ],
+      "routed_xy_um": [
+        16665.504,
+        10215.712
+      ],
+      "modeled": {
+        "xy_um": [
+          16665.504,
+          10215.712
+        ],
+        "port": "t_sl_E0_su_l1__clk_t4",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.735,
+          "arrival_ps": 14119.611
+        },
+        "FF": {
+          "offset_ps": 18.999,
+          "arrival_ps": 11893.762
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t40",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          566624,
+          605296,
+          567392
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        10744.928
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          10744.928
+        ],
+        "port": "t_sl_E0_su_l1__clk_t40",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.733,
+          "arrival_ps": 14119.609
+        },
+        "FF": {
+          "offset_ps": 19.002,
+          "arrival_ps": 11893.765
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t41",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          566992,
+          609824,
+          567024,
+          610592
+        ]
+      ],
+      "routed_xy_um": [
+        16957.088000000003,
+        10788.128
+      ],
+      "modeled": {
+        "xy_um": [
+          16957.088,
+          10788.128
+        ],
+        "port": "t_sl_E0_su_l1__clk_t41",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.948,
+          "arrival_ps": 14119.824
+        },
+        "FF": {
+          "offset_ps": 18.825,
+          "arrival_ps": 11893.588
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t42",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          441104,
+          631392,
+          441136,
+          632160
+        ]
+      ],
+      "routed_xy_um": [
+        16831.2,
+        10809.696
+      ],
+      "modeled": {
+        "xy_um": [
+          16831.2,
+          10809.696
+        ],
+        "port": "t_sl_E0_su_l1__clk_t42",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.909,
+          "arrival_ps": 14119.785
+        },
+        "FF": {
+          "offset_ps": 18.807,
+          "arrival_ps": 11893.569
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t43",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          599376,
+          653024,
+          599408,
+          653792
+        ]
+      ],
+      "routed_xy_um": [
+        16989.472,
+        10831.328
+      ],
+      "modeled": {
+        "xy_um": [
+          16989.472,
+          10831.328
+        ],
+        "port": "t_sl_E0_su_l1__clk_t43",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.739,
+          "arrival_ps": 14119.615
+        },
+        "FF": {
+          "offset_ps": 18.944,
+          "arrival_ps": 11893.707
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t44",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          102608,
+          696224,
+          102640,
+          696992
+        ]
+      ],
+      "routed_xy_um": [
+        16492.704,
+        10874.528
+      ],
+      "modeled": {
+        "xy_um": [
+          16492.704,
+          10874.528
+        ],
+        "port": "t_sl_E0_su_l1__clk_t44",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.63,
+          "arrival_ps": 14119.506
+        },
+        "FF": {
+          "offset_ps": 19.102,
+          "arrival_ps": 11893.864
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t45",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          599376,
+          717792,
+          599408,
+          718560
+        ]
+      ],
+      "routed_xy_um": [
+        16989.472,
+        10896.096
+      ],
+      "modeled": {
+        "xy_um": [
+          16989.472,
+          10896.096
+        ],
+        "port": "t_sl_E0_su_l1__clk_t45",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.671,
+          "arrival_ps": 14119.547
+        },
+        "FF": {
+          "offset_ps": 18.998,
+          "arrival_ps": 11893.761
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t46",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          426576,
+          728608,
+          426608,
+          729376
+        ]
+      ],
+      "routed_xy_um": [
+        16816.672000000002,
+        10906.912
+      ],
+      "modeled": {
+        "xy_um": [
+          16816.672,
+          10906.912
+        ],
+        "port": "t_sl_E0_su_l1__clk_t46",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.839,
+          "arrival_ps": 14119.715
+        },
+        "FF": {
+          "offset_ps": 18.891,
+          "arrival_ps": 11893.653
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t47",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          599376,
+          728608,
+          599408,
+          729376
+        ]
+      ],
+      "routed_xy_um": [
+        16989.472,
+        10906.912
+      ],
+      "modeled": {
+        "xy_um": [
+          16989.472,
+          10906.912
+        ],
+        "port": "t_sl_E0_su_l1__clk_t47",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.736,
+          "arrival_ps": 14119.612
+        },
+        "FF": {
+          "offset_ps": 18.935,
+          "arrival_ps": 11893.697
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t48",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          523792,
+          739424,
+          523824,
+          740192
+        ]
+      ],
+      "routed_xy_um": [
+        16913.888000000003,
+        10917.728
+      ],
+      "modeled": {
+        "xy_um": [
+          16913.888,
+          10917.728
+        ],
+        "port": "t_sl_E0_su_l1__clk_t48",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.72,
+          "arrival_ps": 14119.596
+        },
+        "FF": {
+          "offset_ps": 18.949,
+          "arrival_ps": 11893.712
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t49",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          16784,
+          751264,
+          16816,
+          752032
+        ]
+      ],
+      "routed_xy_um": [
+        16406.88,
+        10929.568
+      ],
+      "modeled": {
+        "xy_um": [
+          16406.88,
+          10929.568
+        ],
+        "port": "t_sl_E0_su_l1__clk_t49",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.787,
+          "arrival_ps": 14119.663
+        },
+        "FF": {
+          "offset_ps": 18.97,
+          "arrival_ps": 11893.732
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t5",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          556176,
+          59040,
+          556208,
+          59808
+        ]
+      ],
+      "routed_xy_um": [
+        16946.272,
+        10237.344000000001
+      ],
+      "modeled": {
+        "xy_um": [
+          16946.272,
+          10237.344
+        ],
+        "port": "t_sl_E0_su_l1__clk_t5",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.816,
+          "arrival_ps": 14119.692
+        },
+        "FF": {
+          "offset_ps": 18.92,
+          "arrival_ps": 11893.683
+        }
+      },
+      "site_distance_um": 1.8189894035458565e-12
+    },
+    {
+      "name": "clk_t50",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          771808,
+          605296,
+          772576
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        10950.112000000001
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          10950.112
+        ],
+        "port": "t_sl_E0_su_l1__clk_t50",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.82,
+          "arrival_ps": 14119.696
+        },
+        "FF": {
+          "offset_ps": 18.9,
+          "arrival_ps": 11893.663
+        }
+      },
+      "site_distance_um": 1.8189894035458565e-12
+    },
+    {
+      "name": "clk_t51",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          804192,
+          605296,
+          804960
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        10982.496
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          10982.496
+        ],
+        "port": "t_sl_E0_su_l1__clk_t51",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.898,
+          "arrival_ps": 14119.774
+        },
+        "FF": {
+          "offset_ps": 18.852,
+          "arrival_ps": 11893.614
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t52",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          441104,
+          944608,
+          441136,
+          945376
+        ]
+      ],
+      "routed_xy_um": [
+        16831.2,
+        11122.912
+      ],
+      "modeled": {
+        "xy_um": [
+          16831.2,
+          11122.912
+        ],
+        "port": "t_sl_E0_su_l1__clk_t52",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.788,
+          "arrival_ps": 14119.664
+        },
+        "FF": {
+          "offset_ps": 18.929,
+          "arrival_ps": 11893.691
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t53",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          955424,
+          605296,
+          956192
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        11133.728
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          11133.728
+        ],
+        "port": "t_sl_E0_su_l1__clk_t53",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.805,
+          "arrival_ps": 14119.681
+        },
+        "FF": {
+          "offset_ps": 18.931,
+          "arrival_ps": 11893.693
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t54",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          16784,
+          1036448,
+          16816,
+          1037216
+        ]
+      ],
+      "routed_xy_um": [
+        16406.88,
+        11214.752
+      ],
+      "modeled": {
+        "xy_um": [
+          16406.88,
+          11214.752
+        ],
+        "port": "t_sl_E0_su_l1__clk_t54",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.796,
+          "arrival_ps": 14119.672
+        },
+        "FF": {
+          "offset_ps": 18.938,
+          "arrival_ps": 11893.701
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t55",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          405008,
+          1052640,
+          405040,
+          1053408
+        ]
+      ],
+      "routed_xy_um": [
+        16795.104000000003,
+        11230.944
+      ],
+      "modeled": {
+        "xy_um": [
+          16795.104,
+          11230.944
+        ],
+        "port": "t_sl_E0_su_l1__clk_t55",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.833,
+          "arrival_ps": 14119.709
+        },
+        "FF": {
+          "offset_ps": 18.881,
+          "arrival_ps": 11893.644
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t56",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          307792,
+          1063392,
+          307824,
+          1064160
+        ]
+      ],
+      "routed_xy_um": [
+        16697.888000000003,
+        11241.696
+      ],
+      "modeled": {
+        "xy_um": [
+          16697.888,
+          11241.696
+        ],
+        "port": "t_sl_E0_su_l1__clk_t56",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.741,
+          "arrival_ps": 14119.617
+        },
+        "FF": {
+          "offset_ps": 18.927,
+          "arrival_ps": 11893.689
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t57",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          1063392,
+          605296,
+          1064160
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        11241.696
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          11241.696
+        ],
+        "port": "t_sl_E0_su_l1__clk_t57",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.803,
+          "arrival_ps": 14119.679
+        },
+        "FF": {
+          "offset_ps": 18.877,
+          "arrival_ps": 11893.64
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t58",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          523792,
+          1074208,
+          523824,
+          1074976
+        ]
+      ],
+      "routed_xy_um": [
+        16913.888000000003,
+        11252.512
+      ],
+      "modeled": {
+        "xy_um": [
+          16913.888,
+          11252.512
+        ],
+        "port": "t_sl_E0_su_l1__clk_t58",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.821,
+          "arrival_ps": 14119.697
+        },
+        "FF": {
+          "offset_ps": 18.912,
+          "arrival_ps": 11893.675
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t59",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          124176,
+          1088224,
+          124208,
+          1088992
+        ]
+      ],
+      "routed_xy_um": [
+        16514.272,
+        11266.528
+      ],
+      "modeled": {
+        "xy_um": [
+          16514.272,
+          11266.528
+        ],
+        "port": "t_sl_E0_su_l1__clk_t59",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.236,
+          "arrival_ps": 14119.112
+        },
+        "FF": {
+          "offset_ps": 19.514,
+          "arrival_ps": 11894.276
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t6",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          16784,
+          60064,
+          16816,
+          60832
+        ]
+      ],
+      "routed_xy_um": [
+        16406.88,
+        10238.368
+      ],
+      "modeled": {
+        "xy_um": [
+          16406.88,
+          10238.368
+        ],
+        "port": "t_sl_E0_su_l1__clk_t6",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.813,
+          "arrival_ps": 14119.689
+        },
+        "FF": {
+          "offset_ps": 18.921,
+          "arrival_ps": 11893.684
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t60",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          469776,
+          1149792,
+          469808,
+          1150560
+        ]
+      ],
+      "routed_xy_um": [
+        16859.872000000003,
+        11328.096
+      ],
+      "modeled": {
+        "xy_um": [
+          16859.872,
+          11328.096
+        ],
+        "port": "t_sl_E0_su_l1__clk_t60",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.736,
+          "arrival_ps": 14119.612
+        },
+        "FF": {
+          "offset_ps": 18.925,
+          "arrival_ps": 11893.688
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t61",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          1247008,
+          605296,
+          1247776
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        11425.312
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          11425.312
+        ],
+        "port": "t_sl_E0_su_l1__clk_t61",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.777,
+          "arrival_ps": 14119.653
+        },
+        "FF": {
+          "offset_ps": 18.938,
+          "arrival_ps": 11893.701
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t62",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          545360,
+          1333408,
+          545392,
+          1334176
+        ]
+      ],
+      "routed_xy_um": [
+        16935.456000000002,
+        11511.712
+      ],
+      "modeled": {
+        "xy_um": [
+          16935.456,
+          11511.712
+        ],
+        "port": "t_sl_E0_su_l1__clk_t62",
+        "leaf": "n10_769",
+        "TT": {
+          "offset_ps": 3.719,
+          "arrival_ps": 14119.595
+        },
+        "FF": {
+          "offset_ps": 19.066,
+          "arrival_ps": 11893.829
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t63",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          502160,
+          1344224,
+          502192,
+          1344992
+        ]
+      ],
+      "routed_xy_um": [
+        16892.256,
+        11522.528
+      ],
+      "modeled": {
+        "xy_um": [
+          16892.256,
+          11522.528
+        ],
+        "port": "t_sl_E0_su_l1__clk_t63",
+        "leaf": "n10_769",
+        "TT": {
+          "offset_ps": 3.854,
+          "arrival_ps": 14119.729
+        },
+        "FF": {
+          "offset_ps": 18.928,
+          "arrival_ps": 11893.69
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t64",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          458960,
+          1355040,
+          458992,
+          1355808
+        ]
+      ],
+      "routed_xy_um": [
+        16849.056,
+        11533.344000000001
+      ],
+      "modeled": {
+        "xy_um": [
+          16849.056,
+          11533.344
+        ],
+        "port": "t_sl_E0_su_l1__clk_t64",
+        "leaf": "n10_769",
+        "TT": {
+          "offset_ps": 4.002,
+          "arrival_ps": 14119.878
+        },
+        "FF": {
+          "offset_ps": 18.757,
+          "arrival_ps": 11893.52
+        }
+      },
+      "site_distance_um": 1.8189894035458565e-12
+    },
+    {
+      "name": "clk_t65",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          605264,
+          1355040,
+          605296,
+          1355808
+        ]
+      ],
+      "routed_xy_um": [
+        16995.36,
+        11533.344000000001
+      ],
+      "modeled": {
+        "xy_um": [
+          16995.36,
+          11533.344
+        ],
+        "port": "t_sl_E0_su_l1__clk_t65",
+        "leaf": "n10_769",
+        "TT": {
+          "offset_ps": 3.913,
+          "arrival_ps": 14119.789
+        },
+        "FF": {
+          "offset_ps": 18.868,
+          "arrival_ps": 11893.631
+        }
+      },
+      "site_distance_um": 1.8189894035458565e-12
+    },
+    {
+      "name": "clk_t66",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          26960,
+          1382048,
+          26992,
+          1382816
+        ]
+      ],
+      "routed_xy_um": [
+        16417.056,
+        11560.352
+      ],
+      "modeled": {
+        "xy_um": [
+          16417.056,
+          11560.352
+        ],
+        "port": "t_sl_E0_su_l1__clk_t66",
+        "leaf": "n10_769",
+        "TT": {
+          "offset_ps": 4.09,
+          "arrival_ps": 14119.966
+        },
+        "FF": {
+          "offset_ps": 18.682,
+          "arrival_ps": 11893.444
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t67",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          91792,
+          1382048,
+          91824,
+          1382816
+        ]
+      ],
+      "routed_xy_um": [
+        16481.888000000003,
+        11560.352
+      ],
+      "modeled": {
+        "xy_um": [
+          16481.888,
+          11560.352
+        ],
+        "port": "t_sl_E0_su_l1__clk_t67",
+        "leaf": "n10_769",
+        "TT": {
+          "offset_ps": 3.973,
+          "arrival_ps": 14119.849
+        },
+        "FF": {
+          "offset_ps": 18.812,
+          "arrival_ps": 11893.575
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t68",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          167376,
+          1382048,
+          167408,
+          1382816
+        ]
+      ],
+      "routed_xy_um": [
+        16557.472,
+        11560.352
+      ],
+      "modeled": {
+        "xy_um": [
+          16557.472,
+          11560.352
+        ],
+        "port": "t_sl_E0_su_l1__clk_t68",
+        "leaf": "n10_769",
+        "TT": {
+          "offset_ps": 4.07,
+          "arrival_ps": 14119.946
+        },
+        "FF": {
+          "offset_ps": 18.712,
+          "arrival_ps": 11893.475
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t69",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          318608,
+          1382048,
+          318640,
+          1382816
+        ]
+      ],
+      "routed_xy_um": [
+        16708.704,
+        11560.352
+      ],
+      "modeled": {
+        "xy_um": [
+          16708.704,
+          11560.352
+        ],
+        "port": "t_sl_E0_su_l1__clk_t69",
+        "leaf": "n10_769",
+        "TT": {
+          "offset_ps": 4.099,
+          "arrival_ps": 14119.975
+        },
+        "FF": {
+          "offset_ps": 18.681,
+          "arrival_ps": 11893.443
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t7",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          491408,
+          112992,
+          491440,
+          113760
+        ]
+      ],
+      "routed_xy_um": [
+        16881.504,
+        10291.296
+      ],
+      "modeled": {
+        "xy_um": [
+          16881.504,
+          10291.296
+        ],
+        "port": "t_sl_E0_su_l1__clk_t7",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.838,
+          "arrival_ps": 14119.714
+        },
+        "FF": {
+          "offset_ps": 18.896,
+          "arrival_ps": 11893.658
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t70",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          556176,
+          296608,
+          556208,
+          297376
+        ]
+      ],
+      "routed_xy_um": [
+        16946.272,
+        10474.912
+      ],
+      "modeled": {
+        "xy_um": [
+          16946.272,
+          10474.912
+        ],
+        "port": "t_sl_E0_su_l1__clk_t70",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.874,
+          "arrival_ps": 14119.75
+        },
+        "FF": {
+          "offset_ps": 18.793,
+          "arrival_ps": 11893.556
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t71",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          441104,
+          782624,
+          441136,
+          783392
+        ]
+      ],
+      "routed_xy_um": [
+        16831.2,
+        10960.928
+      ],
+      "modeled": {
+        "xy_um": [
+          16831.2,
+          10960.928
+        ],
+        "port": "t_sl_E0_su_l1__clk_t71",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.858,
+          "arrival_ps": 14119.734
+        },
+        "FF": {
+          "offset_ps": 18.858,
+          "arrival_ps": 11893.621
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t72",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          441104,
+          544992,
+          441136,
+          545760
+        ]
+      ],
+      "routed_xy_um": [
+        16831.2,
+        10723.296
+      ],
+      "modeled": {
+        "xy_um": [
+          16831.2,
+          10723.296
+        ],
+        "port": "t_sl_E0_su_l1__clk_t72",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.828,
+          "arrival_ps": 14119.704
+        },
+        "FF": {
+          "offset_ps": 18.839,
+          "arrival_ps": 11893.602
+        }
+      },
+      "site_distance_um": 0.0
+    },
+    {
+      "name": "clk_t8",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          566992,
+          188640,
+          567024,
+          189408
+        ]
+      ],
+      "routed_xy_um": [
+        16957.088000000003,
+        10366.944
+      ],
+      "modeled": {
+        "xy_um": [
+          16957.088,
+          10366.944
+        ],
+        "port": "t_sl_E0_su_l1__clk_t8",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.859,
+          "arrival_ps": 14119.735
+        },
+        "FF": {
+          "offset_ps": 18.859,
+          "arrival_ps": 11893.622
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    },
+    {
+      "name": "clk_t9",
+      "routed_boxes_nm": [
+        [
+          "M7",
+          577808,
+          188640,
+          577840,
+          189408
+        ]
+      ],
+      "routed_xy_um": [
+        16967.904000000002,
+        10366.944
+      ],
+      "modeled": {
+        "xy_um": [
+          16967.904,
+          10366.944
+        ],
+        "port": "t_sl_E0_su_l1__clk_t9",
+        "leaf": "n10_768",
+        "TT": {
+          "offset_ps": 3.86,
+          "arrival_ps": 14119.736
+        },
+        "FF": {
+          "offset_ps": 18.855,
+          "arrival_ps": 11893.618
+        }
+      },
+      "site_distance_um": 3.637978807091713e-12
+    }
+  ],
+  "model_only_keys": []
+}
