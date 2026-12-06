@@ -2,6 +2,19 @@
 
 All runs use an 833 ps core clock. The stock t3 and redesigned row3 t4 are different netlists. Row3 entered these experiments with a failed service-arrival gate.
 
+## Placement milestone at 833 ps
+
+Both saved databases passed OpenROAD `check_placement`. Each row below uses its own SDC, ideal clocks and freshly estimated placement parasitics. Internal hold excludes top-level I/O paths.
+
+| Service netlist | Native TT WNS (ps) | Native TT TNS (ps) | Native internal FF slack (ps) | Durable ODB under CODEX2-SVC |
+| --- | ---: | ---: | ---: | --- |
+| Original row3 t4 | −26.719 | −362.229 | +0.656 | epyc8 `route/guarded/3_place.odb` |
+| Original row2 t4 | −35.016 | −650.674 | +3.352 | epyc8 `timing/last/last.odb` |
+
+The strongest row3 ODB SHA-256 is `0d9883b58235e786c9bd9a71194df2a2fc5f2646afc582feb3154f0d391b726d`. The row2 ODB SHA-256 is `19d4181b69000667e49d64bfce5d0950e8108b94aa3bb028e6a5927a34b93d8c`. The open DRC, routed export and propagated-clock timing requirements apply to the final routed database. The original row3 and row2 service-arrival checks each found 13 misaligned nodes and three torn words. Corrected role ROMs change the synthesized netlist and require an independent physical run.
+
+The [row3 implementation](t4_integrated/README.md), [row2 implementation](row2_t4/README.md) and [GO experiments](go_fixture/root-go.md) give the physical and functional scope. The [logic interiors](logic_interiors/) include physical views for all 22 hard logic instances across five masters. The five SRAM instances use two abstract-only masters.
+
 ## Stock hi t3
 
 The resized database contains 256,447 more movable instances than the globally placed database. Name-matching identifies all 256,447 as repair buffers. In the resized database, 161,916 new buffers overlap fixed macro interiors. A further 19,165 overlaps come from preexisting cells. Of 21,095 cells that require more than 50 µm of displacement in one direction to clear a fixed macro, 20,999 are new wire buffers. The stage balancer skipped t3 because the cell count exceeded its configured limit.
