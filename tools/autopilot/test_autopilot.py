@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """tests for tools/autopilot (no ssh, no ot-run, no systemd: the host / unit layer is faked)"""
+import os as _os_ap; _os_ap.environ.setdefault("AP_ARCHIVE_DETACH", "0")   # tests fake the probe by code; detached mode is covered by test_ap_detached.py
 import importlib
 import datetime
 import json

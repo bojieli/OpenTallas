@@ -226,6 +226,48 @@ def ssh_host(host):
     return "localhost" if host == "localhost" or host in HUB_ALIASES.get(HUB_NAME, (HUB_NAME,)) else host
 
 
+# OPS-HYGIENE 12-06 (wave stalled 02:44-03:17: one tick hung 26 min in retry_pending -> after_class -> archive on a 21 GB kit copy on a slow disk,
+# rpy timeout 3600 s > the service's start timeout, so ONE job's archive stopped every wave step).  A long host-side probe now runs DETACHED on the
+# host (own session, result file): the tick call returns at once with {"pending": true}, later ticks collect the result; a slow job can never hold the tick.
+DETACH_WRAPPER = r'''
+import json, os, subprocess, sys
+a = json.loads(sys.argv[1])
+d = os.path.expanduser("~/.local/state/ap-detached")
+os.makedirs(d, exist_ok=True)
+base = os.path.join(d, a["key"])
+res, pidf = base + ".out", base + ".pid"
+def alive():
+    try:
+        os.kill(int(open(pidf).read()), 0)
+        return True
+    except Exception:
+        return False
+def say(o):
+    print("AP_JSON " + json.dumps(o)); sys.exit(0)
+if os.path.exists(res) and not alive():
+    out = open(res).read()
+    for line in reversed(out.splitlines()):
+        if line.startswith("AP_JSON "):
+            os.rename(res, res + ".done"); print(line); sys.exit(0)
+    os.rename(res, res + ".bad")
+    say({"error": "detached probe produced no result: " + out[-300:]})
+if alive():
+    say({"pending": True, "since": os.path.getmtime(pidf)})
+open(base + ".py", "w").write(a["code"])
+p = subprocess.Popen(["python3", "-I", base + ".py", json.dumps(a["args"])], stdout=open(res, "w"), stderr=subprocess.STDOUT,
+                     stdin=subprocess.DEVNULL, start_new_session=True)
+open(pidf, "w").write(str(p.pid))
+say({"pending": True, "started": True})
+'''
+
+
+def rpy_detached(host, code, args, key, timeout=120):
+    """like rpy, but the probe runs detached on the host: -> its AP_JSON result, or {"pending": True} while it still runs (never blocks the tick)"""
+    import re as _re
+    if os.environ.get("AP_ARCHIVE_DETACH", "1") == "0":         # escape hatch / tests that fake the probe: the old blocking call
+        return rpy(host, code, args, timeout=3600)
+    return rpy(host, DETACH_WRAPPER, {"key": _re.sub(r"[^A-Za-z0-9_.-]", "_", str(key))[:120], "code": code, "args": args}, timeout=timeout)
+
 SSH_FAILS = {}          # host -> failed ssh calls in this tick process (a tick is one process)
 SSH_SKIP_AFTER = 2
 
@@ -4639,9 +4681,16 @@ def archive(st, j):
             + (f" + view/{view.get('module')} ({'complete' if not j.get('view_problems') else j['view_problems']})"
                if view else ""))
         return
-    r = rpy(host, PROBE_ARCHIVE, {"kit": j["path"], "dest": dest, "base": so["base"],
-                                  "signoff_dir": os.path.dirname(so["path"]), "record": rec, "view": view},
-            timeout=3600)
+    r = rpy_detached(host, PROBE_ARCHIVE, {"kit": j["path"], "dest": dest, "base": so["base"],
+                                           "signoff_dir": os.path.dirname(so["path"]), "record": rec, "view": view},
+                     "archive-" + str(j["id"]), timeout=180)
+    if r.get("pending"):                                   # OPS-HYGIENE 12-06: the copy runs on the host; this tick moves on, a later tick collects it
+        if not j.get("archive_running"):
+            log(f"ARCHIVE RUNNING {j['id']} {j['die']}/{j['type']} on {host} (detached); the tick does not wait")
+        j["archive_running"] = j.get("archive_running") or time.time()
+        set_status(st, j, "SIGNED", "archive running on host (detached)")
+        return
+    j.pop("archive_running", None)
     if r.get("error") or r.get("errors"):
         err = r.get("error") or r.get("errors")
         post = archive_backoff(j, err)
