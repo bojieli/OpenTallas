@@ -158,6 +158,12 @@ def merged_drc_required(kit):
     if not (kit / "merged_gds_drc.py").is_file():
         err.append(f"hard core(s) {hc} bound but no merged_gds_drc.py in the kit")
     sh = [p for p in _finish_scripts(kit) if "merged_gds_drc" in p.read_text(errors="replace")]
+    # LEAF-REG 12-06: a kit-wave / private-spec kit is W/gen/<item> and its runner is W/gen/run_kit.sh, BESIDE the kit dir (six stock S81
+    # leaf probes on plan 33aebeb712 were refused here before synth although that runner runs merged_gds_drc); the sibling runner counts
+    # when it names the merged DRC step
+    up = kit.parent / "run_kit.sh"
+    if not sh and up.is_file() and "merged_gds_drc" in up.read_text(errors="replace"):
+        sh = [up]
     if not sh and not (kit / "run_kit.sh").is_file():
         err.append("hard core(s) %s bound but no staged script runs the merged DRC step" % hc)
     return err

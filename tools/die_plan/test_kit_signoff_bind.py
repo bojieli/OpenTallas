@@ -112,3 +112,16 @@ def test_check_record_classes():
                            merged_gds_drc=dict(verdict="NOT RUN", reason="x"), netlist_alias=dict(verdict="FAIL")))
     got = {c for c, _ in KB.check_record(rec)}
     assert {"ff_ref_missing", "merged_drc_not_run", "netlist_alias"} <= got
+
+
+def test_kit_wave_layout_runner_beside_the_kit(tmp_path):
+    """LEAF-REG 12-06: W/gen/<item> kit with the runner at W/gen/run_kit.sh (kit-wave / private-spec layout)"""
+    k = tmp_path / "gen" / "item"
+    k.mkdir(parents=True)
+    mk(k, macros=("ot_foo_core",))
+    (k / "run_kit.sh").unlink()
+    assert "no staged script runs the merged DRC step" in issues(KB.check_kit(k))
+    (k.parent / "run_kit.sh").write_text("echo place only\n")
+    assert "no staged script runs the merged DRC step" in issues(KB.check_kit(k))          # a sibling runner without the step does not count
+    (k.parent / "run_kit.sh").write_text("python3 -I /work/merged_gds_drc.py kit --kit /work --local\n")
+    assert "merged DRC step" not in issues(KB.check_kit(k))
