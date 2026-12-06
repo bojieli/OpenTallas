@@ -19,3 +19,4 @@
 - 2026-12-06 06:22 PST DONE [KV-LAG] ot-push-main otpush-civil-redfish-1497591 on civil-redfish: rc=0 after 37 s, ended 14:22:00, log none, cmd: ot-push-main --dry-run
 - 2026-12-06 06:22 PST DONE [KV-LAG] ot-push-main otpush-civil-redfish-1516059 on civil-redfish: rc=0 after 49 s, ended 14:22:53, log none, cmd: ot-push-main 
 - 2026-12-06 06:32 PST DONE [KV-LAG] ot-run oth-ubuntu-1514808-1796566921 on civil-redfish: rc=0 after 637 s, ended 14:32:33, log none, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-LAG --hosts epyc10 -- python3 -I compile_run.py /srv/opentallas-scratch2/claude
+- 2026-12-06 06:46 PST DONE [KV-LAG] ot-push-main otpush-civil-redfish-2041917 on civil-redfish: rc=0 after 43 s, ended 14:46:07, log none, cmd: ot-push-main 
