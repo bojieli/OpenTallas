@@ -72354,3 +72354,4 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
 - 2026-12-05T18:08:33-08:00 START. Independent coll_core routing and SU_C checkpoint review. Reading QC-RESIDUE and predecessor measurements. Working under CODEX2-QCSUC on scratch2.
 2026-12-05T18:08:34-08:00
 CODEX2-KVPV started. epyc8 worktree base d34d6a78d160. Runtime probe epyc8 oth-ubuntu-2030780-1796522889 exit 127: OCI could not find openroad on default PATH. Switching host. Structural arm addresses v7 bottom and join streets. No milestone.
+- 2026-12-05 18:08 PST START [CODEX2-KVPC -> KV-PC-HUB] Working from the G3 reserve post-CTS snapshot on epyc9. The 33-cell worst path spends 906 ps from host reset Q to the t49 copy D, through a long buffer chain and an AND. I am testing a shorter physical reset distribution on a durable copy at /srv/opentallas-scratch2/claude/CODEX2-KVPC. Clock remains 833 ps. No unit launched yet.
