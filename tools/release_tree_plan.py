@@ -863,9 +863,14 @@ def rminimal(d):
         hf = ch.get('hold_ff') if isinstance(ch.get('hold_ff'), dict) else {}
         ff = _fin(hf.get('wns_ps'))
         if ff is None: ff = _fin(hf.get('sdc_wns_ps'))
-        if drc is None or int(drc) != 0 or tt is None or tt < -42.0 or ff is None: return False
+        # OWNER 12-06: a port-start (input-port) hold miss is the PARENT's job and never fails a record: when the record carries a complete
+        # internal FF census with no violator (internal_hold, opentallas.internal_ff_hold.v1) the raw all-start FF number is not consulted
+        ih = d.get('internal_hold') if isinstance(d.get('internal_hold'), dict) else {}
+        iw = _fin(ih.get('wns_ps'))
+        internal_ok = bool(ih.get('complete')) and iw is not None and iw >= 0.0 and not ih.get('violators')
+        if drc is None or int(drc) != 0 or tt is None or tt < -42.0 or (ff is None and not internal_ok): return False
         if period_problem(d): return False
-        return ff >= 0.0 or (bool(hf.get('port_only_needs_parent')) and hf.get('verdict') == 'PASS')
+        return internal_ok or ff >= 0.0 or (bool(hf.get('port_only_needs_parent')) and hf.get('verdict') == 'PASS')
     except Exception:
         return False
 def resign(f, x, load):
