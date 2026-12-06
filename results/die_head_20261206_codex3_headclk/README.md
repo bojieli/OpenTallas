@@ -88,3 +88,22 @@ CTS checkpoint hashes. Both logs are written separately from the first
 launches. The epyc13 retries are codex3-headclk-r-cugr-ff-e13.service
 (oth-ubuntu-931949-1796571338) and codex3-headclk-h-cugr-ff-e13.service
 (oth-ubuntu-931797-1796571338).
+
+The epyc9 clock fixture exited 137 in detailed-route optimization
+iteration 1 under a 96 GB allocation. Its completed initial iteration
+reported 14,073 intermediate markers and 46,489 um of routed wire. The
+job did not produce a completed clock ODB or SPEF. The recovery
+codex3-headclk-clock-region6-e10.service (oth-ubuntu-1090449-1796576767)
+starts from the byte-identical scoped checkpoint under a 224 GB
+allocation. Both clock source hashes are in regional6/input.sha256.
+Partition routing and stage-1 export continue independently. The
+timing6 services read the new clock coverage and RCX receipts from
+epyc10 when the partition and clock outputs are ready.
+
+Both conventional-grid R detailed routes reached optimization iteration 1
+and hit DRT-0255. The epyc9 regenerated-guide arm failed on
+u_ist_o_h2r1_p_1/net119590 near y=796.860 um. The epyc13 CUGR arm failed on
+net119808 and u_ist_i_rs3_p_0/net113745 near y=509.580 and y=505.590 um.
+The wider-worker arm uses the epyc13 CUGR checkpoint and replaces the
+0.57 um DRT GCell pitch with 5.70 um, preserving every guide rectangle
+and its net and layer. It uses four workers and goes straight to DRT.
