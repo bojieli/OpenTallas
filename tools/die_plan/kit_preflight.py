@@ -661,6 +661,28 @@ def macro_pg_connect(kit):
                     f'from this pdn.tcl; report only): ' + ' '.join(bad[:6])]
 
 
+def pwr_precheck(kit, plan_dir=None, plan=None, record=None):
+    """PWR-PRECHECK 12-06 (OWNER: powered macros stay a requirement, enforced STATICALLY before any placement / route job is admitted):
+    pg_precheck.judge_kit, per placed hard macro POWERED / PARTIAL / UNPOWERED.  Issues (launch blocked) only for a macro measured or
+    judged UNPOWERED (no macro grid, no tile strap vias any pin of a supply, every strap lane cut by macro OBS without a jog); an
+    unresolvable kit (NOT_RUN) or an import failure of a stale tool tree never blocks.  OT_PWR_PRECHECK=0 turns the gate into advisory."""
+    import os
+    try:
+        import pg_precheck
+    except ImportError as error:
+        return [], [f'pg_precheck not importable ({error}): not run']
+    src = plan or (Path(plan_dir) if plan_dir else None) or (Path(kit)/'kit_plan.json' if (Path(kit)/'kit_plan.json').is_file() else None)
+    rec = pg_precheck.judge_kit(kit, src)
+    if record is not None:
+        record.update(verdict=rec['verdict'], counts=rec.get('counts', {}), reason=rec.get('reason', ''))
+    lines = pg_precheck.lines(rec)
+    if rec['verdict'] != 'FAIL':
+        return [], lines if rec['verdict'] == 'NOT_RUN' else []
+    if os.environ.get('OT_PWR_PRECHECK') == '0':
+        return [], lines + ['OT_PWR_PRECHECK=0: gate off, findings advisory']
+    return pg_precheck.block_lines(rec), []
+
+
 def check(kit, plan_dir=None, contract=False, *, plan=None):
     kit = Path(kit).resolve()
     issues, checks = [], {}
@@ -772,6 +794,19 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
     checks['macro_pg_connect'] = dict(verdict='PASS', errors=[], advisory=_mpg)
     for _line in _mpg:
         print('KIT_PREFLIGHT ADVISORY macro_pg_connect: ' + _line, flush=True)
+    # PWR-PRECHECK 12-06: blocking static macro-power check (pg_precheck.py); the advisory macro_pg_connect above stays for its report
+    _pwr_rec, _pwr_adv = {}, []
+    def _pwr():
+        try:
+            errors, adv = pwr_precheck(kit, plan_dir, plan, _pwr_rec)
+        except Exception as error:      # a checker that cannot run is NOT_RUN (reported), never a launch block
+            return _pwr_adv.append(f'pg_precheck NOT_RUN ({type(error).__name__}: {str(error)[:160]})') or []
+        _pwr_adv.extend(adv)
+        return errors
+    run('pwr_precheck', _pwr)
+    checks['pwr_precheck'].update(record=_pwr_rec, advisory=_pwr_adv)
+    for _line in _pwr_adv:
+        print('KIT_PREFLIGHT ADVISORY pwr_precheck: ' + _line, flush=True)
     # CORE-CLK-COMP (OWNER 12-03): report-only, never an issue: cores whose balance value is zero / stale against the lib
     try:
         import core_clock_comp

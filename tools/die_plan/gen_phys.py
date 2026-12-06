@@ -6875,12 +6875,13 @@ def pg_top_stripes(pdn):
 _PG_REACH = {}
 
 
-def core_pg_reach(lef, x, y, orient, core_ll, stripes):
+def core_pg_reach(lef, x, y, orient, core_ll, stripes, missed=None):
     """{supply: (pin shapes a tile strap can via, pin shapes)} of a macro placed at (x, y, orient) (type frame) on the
     connect layer of core_pg_connect_layer: a pin shape counts when some strap of ITS net (pdngen: VSS at core origin
     + offset + k x pitch, VDD one width + spacing after it) crosses it over >= CORE_PG_VIA_RUN_UM where no OBS of the
     strap layer lies on or within CORE_PG_OBS_SPACE_UM beside the crossing.  M6 straps are horizontal, M5 / M7
-    vertical.  None = the tile grid has no strap on that layer in this text (not judged)."""
+    vertical.  None = the tile grid has no strap on that layer in this text (not judged).
+    missed (list, PWR-PRECHECK): bypasses the cache; gets (net, LEF-frame pin shape) of every unreached shape."""
     lo, hi = core_pg_connect_layer(lef)
     if hi not in stripes:
         return None
@@ -6890,7 +6891,7 @@ def core_pg_reach(lef, x, y, orient, core_ll, stripes):
     at = y if horiz else x
     st = Path(lef).stat()
     key = (str(lef), st.st_mtime_ns, st.st_size, orient, round((at - org - off) % pitch, 3), w, s, pitch)
-    if key in _PG_REACH:
+    if key in _PG_REACH and missed is None:
         return _PG_REACH[key]
     size = re.search(r"\bSIZE\s+([\d.]+)\s+BY\s+([\d.]+)", _lef_text(lef))
     W, H = float(size[1]), float(size[2])
@@ -6922,7 +6923,12 @@ def core_pg_reach(lef, x, y, orient, core_ll, stripes):
                 if not any(r[0] < q[2] - 1e-6 and r[2] > q[0] + 1e-6 and r[1] < q[3] - 1e-6 and r[3] > q[1] + 1e-6
                            for r in near):
                     got += 1
+                    hit = True
                     break
+            else:
+                hit = False
+            if not hit and missed is not None:
+                missed.append((net, (a, b, c, d)))
         out[net] = (got, len(shapes))
     _PG_REACH[key] = out
     return out
