@@ -8,3 +8,5 @@
 - 2026-12-06 10:27 PST DONE [KV-DIEPLAN-S] ot-push-main otpush-mighty-parakeet-881190 on mighty-parakeet: rc=0 after 1372 s, ended 18:27:20, log none, cmd: ot-push-main --max 20
 - 2026-12-06 10:27 PST DONE [KV-DIEPLAN-S] ot-push-main otpush-mighty-parakeet-1415799 on mighty-parakeet: rc=0 after 3 s, ended 18:27:26, log none, cmd: ot-push-main --max 20
 - 2026-12-06 10:53 PST DIED [KV-DIEPLAN-S] ot-push-main otpush-mighty-parakeet-1978381 on mighty-parakeet: rc=3 after 221 s, ended 18:53:47, log none, cmd: ot-push-main --max 20 | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-12-06 11:07 PST DONE [KV-DIEPLAN-S] ot-push-main otpush-mighty-parakeet-2066874 on mighty-parakeet: rc=0 after 754 s, ended 19:07:25, log none, cmd: ot-push-main --max 20
+- 2026-12-06 11:07 PST DONE [KV-DIEPLAN-S] ot-push-main otpush-mighty-parakeet-2369187 on mighty-parakeet: rc=0 after 4 s, ended 19:07:31, log none, cmd: ot-push-main --max 20
