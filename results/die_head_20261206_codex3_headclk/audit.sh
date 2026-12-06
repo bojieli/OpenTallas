@@ -18,7 +18,7 @@ if [ ! -s "$K/merged_gds_drc/verdict.json" ] && [ -s "$B/6_final.gds" ]; then
 fi
 docker run --rm --network none --user "$(id -u):$(id -g)"   -v "$B/6_final.odb:/input.odb:ro" -v "$O:/out" openroad/orfs:asap7lock bash -c   'source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; exec openroad -no_init -threads 6 -exit /out/geometry.tcl'   > "$O/geometry.log" 2>&1 &
 geom_pid=$!
-docker run --rm --network none --user "$(id -u):$(id -g)"   -v "$B/6_final.odb:/input.odb:ro" -v "$O:/out"   -e OT_SHORT_SCAN_ARGS='/input.odb --out /out/short_scan.json --no-macro --max-list 200'   openroad/orfs:asap7lock bash -c   'source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; exec openroad -no_init -python -exit /out/odb_short_scan.py'   > "$O/short.log" 2>&1 &
+docker run --rm --network none --user "$(id -u):$(id -g)"   -v "$B/6_final.odb:/input.odb:ro" -v "$O:/out"   -e OT_SHORT_SCAN_ARGS='/input.odb --out /out/short_scan.json --max-list 200'   openroad/orfs:asap7lock bash -c   'source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; exec openroad -no_init -python -exit /out/odb_short_scan.py'   > "$O/short.log" 2>&1 &
 scan_pid=$!
 if [ -n "${merged_pid:-}" ]; then wait "$merged_pid" || true; fi
 sta_rc=0; geom_rc=0; scan_rc=0
