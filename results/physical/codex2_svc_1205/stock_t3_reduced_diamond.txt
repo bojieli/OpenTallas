@@ -1,0 +1,14 @@
+chosen 512 from 21095 exit_um 50.008 79.121 project_um 52.089 81.279
+CAUSAL removed 598374; selected 512; fixed obstacles and row cuts retained.
+CAUSAL begin projected 1796523405
+Total Placement Failures:          0
+[INFO DPL-0500] Runtime: 21.19s
+CAUSAL end projected ms 21322
+CAUSAL begin inside 1796523426
+Total Placement Failures:          0
+[INFO DPL-0500] Runtime: 15.76s
+CAUSAL end inside ms 15872
+CAUSAL begin projected 1796523442
+Total Placement Failures:          0
+[INFO DPL-0500] Runtime: 13.95s
+CAUSAL end projected ms 14045

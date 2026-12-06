@@ -1,0 +1,34 @@
+CHAIN wire623101
+TRACE	-4	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_g_xsi_u_ib/_0779_	INVx8_ASAP7_75t_SL	581715	1044498	0	-
+TRACE	-3	wire623104	BUFx12f_ASAP7_75t_SL	573804	1045356	96	u_bound.u_u_rsv_u_att_u_a_u_eng_g_tr_1_g_x_u_tr
+TRACE	-2	wire623103	BUFx16f_ASAP7_75t_SL	430205	1045356	96	u_bound.u_u_rsv_u_att_u_a_u_eng_g_m_1_g_real_g_x_u_m_g_h4_0_u_h4
+TRACE	-1	wire623102	BUFx12f_ASAP7_75t_SL	320232	1045356	96	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_1_u_c
+TRACE	0	wire623101	BUFx16f_ASAP7_75t_SL	320232	1190841	79392	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_5_u_c
+TRACE	1	wire623100	BUFx12f_ASAP7_75t_SL	301419	1313196	96	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_5_u_c
+TRACE	2	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_4_u_c	ot_s81c_attn_hcore	69228	1054092	157680	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_4_u_c
+CHAIN wire617076
+TRACE	-2	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_g_xsi_u_ib/_0792_	INVx8_ASAP7_75t_SL	584248	1579132	0	-
+TRACE	-1	wire617077	BUFx16f_ASAP7_75t_SL	668904	1581036	96	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_2_u_c
+TRACE	0	wire617076	BUFx16f_ASAP7_75t_SL	668904	1730430	76404	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_6_u_c
+TRACE	1	wire617075	BUFx12f_ASAP7_75t_SL	690160	1848876	96	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_6_u_c
+TRACE	2	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_7_u_c	ot_s81c_attn_hcore	760428	1589772	157680	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_7_u_c
+CHAIN wire737689
+TRACE	-5	_230605_	INVx8_ASAP7_75t_SL	58089	638687	0	-
+TRACE	-4	wire737693	BUFx12f_ASAP7_75t_SL	63843	670334	0	-
+TRACE	-3	wire737692	BUFx12f_ASAP7_75t_SL	84780	793002	7020	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_0_u_c
+TRACE	-2	wire737691	BUFx12f_ASAP7_75t_SL	105717	915670	37461	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_0_u_c
+TRACE	-1	wire737690	BUFx12f_ASAP7_75t_SL	126655	1038338	7114	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_0_u_c
+TRACE	0	wire737689	BUFx12f_ASAP7_75t_SL	147593	1161007	79315	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_4_u_c
+TRACE	1	wire737688	BUFx12f_ASAP7_75t_SL	168531	1283675	29617	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_1_g_ts_u_t_u_hc_g_h_4_u_c
+TRACE	2	wire737687	BUFx12f_ASAP7_75t_SL	189469	1406343	37439	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_0_u_c
+TRACE	3	wire737686	BUFx12f_ASAP7_75t_SL	210407	1529011	16501	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_0_u_c
+TRACE	4	wire737685	BUFx12f_ASAP7_75t_SL	231345	1651679	0	-
+TRACE	5	wire737684	BUFx12f_ASAP7_75t_SL	252283	1774347	11227	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_2_g_ts_u_t_u_hc_g_h_5_u_c
+TRACE	6	wire737683	BUFx12f_ASAP7_75t_SL	273221	1897016	32165	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_1_u_c
+TRACE	7	wire737682	BUFx12f_ASAP7_75t_SL	294159	2019684	53103	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_1_u_c
+TRACE	8	wire737681	BUFx12f_ASAP7_75t_SL	315097	2142352	17170	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_5_u_c
+TRACE	9	wire737680	BUFx12f_ASAP7_75t_SL	336035	2265020	63673	u_bound.u_u_rsv_u_att_u_a_u_eng_g_t_3_g_ts_u_t_u_hc_g_h_5_u_c
+TRACE	10	wire737679	BUFx16f_ASAP7_75t_SL	356972	2387682	0	-
+TRACE	11	wire737678	BUFx16f_ASAP7_75t_SL	375852	2458920	1200	u_bound.u_u_rsv_u_att_u_a_u_sw_mem.g_b\[0\].g_m\[1\].u_mem
+TRACE	12	wire737677	BUFx16f_ASAP7_75t_SL	533829	2457562	4586	u_bound.u_u_rsv_u_att_u_a_u_qmem_mem.g_m\[2\].g_32.u_mem
+TRACE	13	u_bound.u_u_rsv_u_att_u_a_u_sw_mem.g_b\[1\].g_m\[1\].u_mem	ot_sram_1r1w_32x128_m1_r0c0	635040	2441340	20808	u_bound.u_u_rsv_u_att_u_a_u_sw_mem.g_b\[1\].g_m\[1\].u_mem
