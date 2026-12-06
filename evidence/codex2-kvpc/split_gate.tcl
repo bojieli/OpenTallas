@@ -180,7 +180,7 @@ if {[info exists ::env(KVPC_PORT)] && $::env(KVPC_PORT) eq "1"} {
 }
 set fixed {}
 foreach inst [$b getInsts] {
-    if {[$inst getPlacementStatus] eq "PLACED" && ![dict exists $added [$inst getId]]} {
+    if {![info exists ::env(KVPC_RELEGALIZE)] && [$inst getPlacementStatus] eq "PLACED" && ![dict exists $added [$inst getId]]} {
         $inst setPlacementStatus FIRM
         lappend fixed $inst
     }

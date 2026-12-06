@@ -1,0 +1,36 @@
+{
+  "design": "kv3_pc_v1__cl23f6a148",
+  "clock_ps": 833,
+  "host": "epyc9",
+  "directory": "/srv/opentallas-scratch2/claude/CODEX2-KVPC",
+  "parasitics": "post-CTS placement estimate",
+  "rc_calibration": "rc_wire_cal.tcl: signal C x1.75, R x0.7",
+  "forms": [
+    {
+      "form": "reserve before TT repair",
+      "odb": "seed/4_cts.odb",
+      "sha256": "07632051cb3e8648b8f923e5c9a5afd661eeec581c382eb6202c93cc9558605a",
+      "calibrated_wns_ps": -290.25,
+      "calibrated_tns_ps": -23769.23,
+      "log": "calibrated/seed.log",
+      "postcts_gate_wns_ps": -179.5
+    },
+    {
+      "form": "reset branch",
+      "odb": "kit/reset_branch.odb",
+      "sha256": "e7ea17702bcd7be94d9d6749425cf1f8c033bfaf9e13834060d25904ba84564b",
+      "calibrated_wns_ps": -403.98,
+      "calibrated_tns_ps": -24950.53,
+      "log": "calibrated/edited.log",
+      "postcts_gate_wns_ps": -265.39
+    },
+    {
+      "form": "seven SLG reset gate clusters",
+      "odb": "split2/split.odb",
+      "sha256": "b86c0ef4cd4d4e67cf9f259bb6a888d7735bc3acfb7dc57195ea145e1f03a2d0",
+      "calibrated_wns_ps": -210.39,
+      "calibrated_tns_ps": -21123.59,
+      "log": "split2/reload.log"
+    }
+  ]
+}
