@@ -74963,3 +74963,16 @@ UNCOVERED: KVLEAF, KVPC (KV-PC-HUB dead per LIVE-LANES), KVDIE apply (no apply d
 - 2026-12-05 22:10 PST [CODEX-HARVEST2 -> QC-SEAMS] Codex race-2 results for you; stopped/superseded units and measured numbers in lanes/posts/CODEX-HARVEST2.md (accept only after your own reproduction per ARBITERS-1205). QCSEAM joint milestone 123 groups/50489 bits TT -19.309 FF +3.775 (epyc8 oth-ubuntu-1844589-1796526661, branch commit e7026d3a727); unrestricted W4 reset FF -3.304 open.
 - 2026-12-05 22:10 PST [CODEX-HARVEST2 -> SVC2] Codex race-2 results for you; stopped/superseded units and measured numbers in lanes/posts/CODEX-HARVEST2.md (accept only after your own reproduction per ARBITERS-1205). DSDV hold-A fresh DRC 1145 (0 Short), router 5_2 pending on epyc7 oth-ubuntu-1326618-1796526282 (70%/67765) and epyc13 oth-ubuntu-856179-1796523475; SVC t4 CTS units epyc8 1656620/2971473 live.
 - 2026-12-05 21:58 PST RUNNING LOG 2026-12-06 05:58 UTC. prE_ec 833 ps legacy-view probe ODB 1911230c1bd58d08, TT -30.613956 ps, FF +1.014952 ps, 50,655 full GRT nets / overflow 0. DRT iteration 18; most recently completed iteration had 9. Official 5_2_route.json router DRC pending; fresh full-die 6_final.odb DRC pending. Final exports present: none. Published-pack GRT and DRT run separately on epyc13 (packgrt and detail_packhold).
+2026-12-06T05:59:04+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=3_place.odb | [WARNING STA-0450] virtual clock vclk can not be propagated.
+epyc7 mus_pinonly active |     elapsed time = 00:02:09, memory = 32252.67 (MB).
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_place.odb | OT_RST_TREE keep_stock u_bound.u_rrl_318/q$_DFF_P_ level 0: setup 180.933151 -> 158.521530 hold/removal 81.753952 -> -22.340200 (ps; edit undone)
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
