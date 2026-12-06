@@ -12714,6 +12714,12 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
         _TSITE.rekey_plan(raw, plan_path, types, P=S.Plan(raw, plan_path), log=lambda m: print(m, file=sys.stderr))
     # plan-relative declarations (hard-core pins_file for the reset wavefront) resolve against the plan file
     P = S.Plan(raw, plan_path)
+    # HEAD-HL9 12-05: clock.tap_offset.sites_required types must carry rows proven to sit at their own tap site (refuse, never time
+    # another place or fall back to the flat window)
+    if _TSITE.guard_types(raw):
+        _gerr = _TSITE.guard_errors(raw, P, types)
+        if _gerr:
+            raise gen_rtl.GenError("clock.tap_offset.sites_required: stale-keyed tap rows:\n  " + "\n  ".join(_gerr[:20]))
     # KV-KITS-23: hard PHY partitions may contain ordinary mapped boundary glue.
     # Explicit bound RTL is mandatory: a plan-only hard macro must never become
     # a synthesized shell merely because this switch is present.

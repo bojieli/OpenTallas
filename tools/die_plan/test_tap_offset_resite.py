@@ -42,3 +42,10 @@ def test_unmeasured_base_is_refused():
     except SystemExit:
         return
     raise AssertionError("accepted")
+
+
+def test_resite_stamps_the_new_grid_and_arms_the_gen_phys_guard():
+    new = {"clock": {}, "partition_types": {"H": {"clock": {}}}}
+    R.resite(new, base(), {"clk": (100, 2), "clk_t1": (0, 0)}, BS, set(), "H", "A", stamp_sites={"clk": (100.0, 2.0), "clk_t1": (0.0, 0.0)})
+    assert new["clock"]["tap_offset"]["sites_required"] == ["H"]
+    assert new["partition_types"]["H"]["clock"]["tap_sites_um"] == {"clk": [100.0, 2.0], "clk_t1": [0.0, 0.0]}

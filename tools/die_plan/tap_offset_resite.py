@@ -39,7 +39,7 @@ def die_sites(raw, P, tn):
     return {n: (o[0] + x, o[1] + y) for n, (x, y) in sites.items() if n not in core}, core
 
 
-def resite(new, base, nsites, bsites, ncore, tn, bt, tol_um=ADV.TOL_UM):
+def resite(new, base, nsites, bsites, ncore, tn, bt, tol_um=ADV.TOL_UM, stamp_sites=None):
     """rewrite new's rows of tn from base's rows of bt by die site -> report rows [(port, source port, dist, mode, row, window)]"""
     bck = base["clock"]
     off = ((bck.get("tap_offset") or {}).get("per_port_ps") or {}).get(bt) or {}
@@ -74,6 +74,12 @@ def resite(new, base, nsites, bsites, ncore, tn, bt, tol_um=ADV.TOL_UM):
             row_win[p] = w
         rep.append((p, near[0][4], round(d, 2), mode, row, w))
     new["clock"].setdefault("tap_offset", {}).setdefault("per_port_ps", {})[tn] = row_off
+    new["clock"]["tap_offset"].setdefault("sites_required", [])
+    if tn not in new["clock"]["tap_offset"]["sites_required"]:
+        new["clock"]["tap_offset"]["sites_required"].append(tn)      # gen_phys refuses stale-keyed rows of this type from now on
+    if stamp_sites:
+        import tap_site as TSITE
+        TSITE.stamp_type(new, tn, stamp_sites)
     if row_win:
         new["clock"].setdefault("tap_window", {}).setdefault("per_port_ps", {})[tn] = row_win
     n = sum(r[3] == "SITE" for r in rep)
@@ -95,7 +101,8 @@ def main(argv=None):
     for tn, bt in (x.split("=", 1) for x in a.map.split(",")):
         ns, ncore = die_sites(new, Pn, tn)
         bs, _ = die_sites(base, Pb, bt)
-        rep = resite(new, base, ns, bs, ncore, tn, bt)
+        import tap_site as TSITE
+        rep = resite(new, base, ns, bs, ncore, tn, bt, stamp_sites=TSITE.current_sites(Pn, new, tn))
         lines += [f"{tn}\t{p}\t{q}\t{d}\t{m}\t{r['TT']}\t{r['FF']}\t{r['tol']}\t{w}" for p, q, d, m, r, w in rep]
         print(f"TAP_RESITE {tn} from {bt}: ports {len(rep)} by-site {sum(x[3] == 'SITE' for x in rep)} "
               f"estimated {sum(x[3] == 'ESTIMATE' for x in rep)}")

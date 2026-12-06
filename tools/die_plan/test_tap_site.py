@@ -101,3 +101,21 @@ def test_stamp_from_baseline_then_rekey_renumber(monkeypatch):
     reps = TS.rekey_plan(raw, "p.json", log=lambda m: None)
     assert reps[0]["renamed"] == 2 and reps[0]["unsited"] == ["clk_t2"]
     assert raw["clock"]["tap_offset"]["per_port_ps"]["A"] == {"clk_t1": {"TT": 1}, "clk_t2": {"TT": 2}, "clk_c0": {"TT": 9}}
+
+
+def test_guard_refuses_unstamped_stale_and_missing_rows(monkeypatch):
+    raw = _plan()
+    raw["clock"]["tap_offset"]["sites_required"] = ["A"]
+    monkeypatch.setattr(TS, "current_sites", lambda P, r, tn: dict(NEW))
+    errs = TS.guard_errors(raw, None)
+    assert any("not current taps" in e or "stamped site" in e for e in errs) and any("without a row" in e for e in errs)
+    TS.rekey_type(raw, "A", NEW)
+    errs = TS.guard_errors(raw, None)
+    assert errs and all("without a row" in e for e in errs)          # t0/t3 of the new grid have no row
+    off = raw["clock"]["tap_offset"]["per_port_ps"]["A"]
+    off["clk_t0"], off["clk_t3"] = {"TT": 0}, {"TT": 0}
+    assert TS.guard_errors(raw, None) == []
+    del raw["partition_types"]["A"]["clock"]["tap_sites_um"]
+    assert "site stamp" in TS.guard_errors(raw, None)[0]
+    raw["clock"]["tap_offset"]["sites_required"] = []
+    assert TS.guard_errors(raw, None) == []                           # opt-in: legacy plans unchanged

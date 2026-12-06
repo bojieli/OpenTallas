@@ -259,6 +259,51 @@ def stamp_from_baseline(raw, braw, base_path, types=None, force=False):
     return n
 
 
+def guard_types(raw):
+    """types whose name-keyed tap rows must be site-proven: plan clock.tap_offset.sites_required = [type, ...] (or "*" = every type
+    with a per-port offset row).  HEAD-HL9 12-05: the HEAD East split renumbered clk_t<i> while the rows kept the old names (26 of 66
+    rows > 25 ps off at their own site) and a new type had no row at all (flat 200 ps window on every cross-tap pair)."""
+    req = ((raw.get("clock") or {}).get("tap_offset") or {}).get("sites_required")
+    if not req:
+        return []
+    off = ((raw.get("clock") or {}).get("tap_offset") or {}).get("per_port_ps") or {}
+    pt = raw.get("partition_types") or {}
+    if req == "*" or req is True:
+        return sorted(t for t in pt if off.get(t))
+    return sorted(t for t in req if t in pt)
+
+
+def guard_errors(raw, P, types=None, tol=TOL_UM):
+    """[message] for every guarded type whose per-port tap_offset rows are not proven to sit at their own current tap site:
+    no stamp; a row port that is not a current grid tap (stale name); a row whose stamped site is > tol from the current site of
+    the same name; a grid tap without a row (the type would take the flat window).  Run AFTER rekey_plan, so a renumbered
+    stamped type is already moved onto the current grid."""
+    errs = []
+    off = ((raw.get("clock") or {}).get("tap_offset") or {}).get("per_port_ps") or {}
+    for tn in guard_types(raw):
+        if types and tn not in types:
+            continue
+        rows = off.get(tn) or {}
+        st = _stamped(raw, tn)
+        if st is None:
+            errs.append(f"{tn}: tap_offset rows carry no clock.{STAMP} site stamp (cannot prove they sit at their own tap)")
+            continue
+        try:
+            cur = current_sites(P, raw, tn)
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{tn}: tap grid not evaluable ({type(e).__name__}: {str(e)[:80]})")
+            continue
+        bad = sorted(p for p in rows if not _is_core(p) and p not in cur)
+        moved = sorted(p for p in rows if p in cur and p in st and abs(st[p][0] - cur[p][0]) + abs(st[p][1] - cur[p][1]) > tol)
+        nostamp = sorted(p for p in rows if p in cur and p not in st)
+        missing = sorted(p for p in cur if p not in rows)
+        for what, ps in (("row ports that are not current taps", bad), ("rows whose stamped site is not the tap's current site", moved),
+                         ("rows without a site stamp", nostamp), ("grid taps without a row (flat window)", missing)):
+            if ps:
+                errs.append(f"{tn}: {len(ps)} {what}: {','.join(ps[:6])}")
+    return errs
+
+
 def needs_rekey(raw):
     return any(isinstance((t.get("clock") or {}).get(STAMP), dict) for t in (raw.get("partition_types") or {}).values())
 
