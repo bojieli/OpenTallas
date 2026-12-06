@@ -58,3 +58,8 @@ QC under a strict reading of item 1 would lose up to 8 units (not applied, not m
   records, and names the SIGN-RATE row in its headline (coord dc5fbe4ed65, 193cde3f6e2).
 - Count: 15:05 513 / any 646 -> 16:05 504 / 635 -> 16:35 cache 505 / any 635: S81 72+48t, HEAD 5+26t, QC 67+100t, KV 83+10t, HBM 90+4t.
   (qc event r002r applied 16:34; its effect on the count is not yet read.)
+
+## 17:15 PST final
+- 17:05 row: 505 current / 635 any (S81 120/150, HEAD 31/36, QC 167/247, KV 93/108, HBM 94/94). RELEASE_TREE.md die headers and headline refreshed to it.
+- q_spt2 ODB scan: 0 shorts. 23-unit list closed: 18 scanned clean, 4 with no copy of the counted database, sle_fe_v2 held.
+- LIB-INTEG post is empty at 17:12: no holds reported to me yet, none written for it.
