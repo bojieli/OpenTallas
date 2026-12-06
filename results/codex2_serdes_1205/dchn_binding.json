@@ -1,0 +1,22 @@
+{
+  "parent_def_sha256": "be7a23b8f6009d5c3c94188fcf10aef1ac6d9b30ecc3e2cfd2e392a042c6c21c",
+  "view_sha256": "521ab1f5e0e3d680ef1a0648a90f8c509c895e0bb94d12a2f4798fc1be208cab",
+  "source_odb_sha256": "3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6",
+  "signed_store_id": "7904569fa0c3591d93cc68218998b55355f9606466778f8af41c50dbb454705c",
+  "child_signoff": "SIGNED",
+  "child_equivalence": "EQUIVALENT",
+  "signed_db_provenance": "results/head_core_clockfreeze_release/kp4_e13a_signed/PROVENANCE.json",
+  "bound_view_receipt": "tools/die_plan/porous_views_data/ot_s81_kp4_dchn.lef.521ab1f5e0e3.receipt.json",
+  "etm_provenance": "results/dh58_proto_1103/views/ot_s81_kp4_dchn/provenance.json",
+  "tt_sha256": "e240e3b283041ef69f5e21e3004f64375fc02131141dc1e0f629b6d906c8a8f2",
+  "ff_sha256": "8bc587a4f5b91afe7eb947293e96a658105d1b688d844aa5fb2f1edee1925648",
+  "row20_source_def_sha256": "5f240e5c6f79b78183a9a80af17b3c55ce9fb71ceb964c75862218902e81b57c",
+  "child_gds_sha256": "f0d2a053e30082ea9a5eb035647aa9cb76fc7ec7058a53a232f0c195154ed36f",
+  "child_gds_properties": {
+    "master": "ot_s81_kp4_dchn",
+    "empty_cells": [],
+    "dbu": 0.00025,
+    "pin_shapes_to_drawing": 1069
+  },
+  "diagnostic_unit": "epyc9 oth-ubuntu-3947891-1796523338"
+}

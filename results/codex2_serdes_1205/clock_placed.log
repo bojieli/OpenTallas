@@ -1,0 +1,45 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 6 thread(s).
+CAPSKEW_INSERT targets 78 cells 387
+OT_PG_CONNECT capskew_eco rules=3 protected_rebound=0
+OT_PG_BOUND capskew_eco pg_terms=1376160 open=0
+[INFO DPL-0006] Core area: 3505022.67 um^2
+[INFO DPL-0007] Movable instances area: 71795.75 um^2
+[INFO DPL-0008] Fixed instances area within core: 658721.02 um^2
+[INFO DPL-0009] Utilization: 20.8%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (4 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 688075 cells
+[INFO DPL-0393]   height 300 row(s): 2 cells
+[INFO DPL-0393]   height 480 row(s): 2 cells
+[INFO DPL-0393]   height 512 row(s): 1 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |        136 |        20 |       116
+        1 |        109 |        15 |        94
+        2 |         68 |        10 |        58
+        3 |         16 |         2 |        14
+        4 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 4.
+[INFO DPL-0500] Runtime: 25.65s
+Placement Analysis
+---------------------------------
+total displacement        271.6 u
+average displacement        0.0 u
+max displacement            3.2 u
+original HPWL         8521644.9 u
+legalized HPWL        8522062.3 u
+delta HPWL                    0 %
+
+CAPSKEW_MOVED 23 max_displacement_um 1.836 new 387
+CAPSKEW_RIP nets 503 wires_destroyed 116
+CAPSKEW_INSERT_DONE
