@@ -72133,3 +72133,4 @@ e7 165 (98 %), e8 394 (95 %), e9 262 (97 %), e10 335 (96 %), e13 248 (97 %), hub
   [redirect] QC-FIX -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 2026-12-05 17:20 PST | PLATEAU-ECO | serdes__t1 CODEX-R arm2i (taken from CODEX-HARVEST) | MEASURED 5_2_route.json drc_errors 0 (iteration 6), unrouted 0; short scan + TT/FF census running | intel2:/dev/shm/CODEX-R/arm2i
 2026-12-05 17:21 PST | PLATEAU-ECO | serdes__t1 CODEX-R arm2i (taken from CODEX-HARVEST) | MEASURED 5_2_route.json drc_errors 0 (iteration 6), unrouted 0; short scan + TT/FF census running | intel2:/dev/shm/CODEX-R/arm2i
+- 2026-12-05 17:21 PST ALERT NO-PROGRESS qwen_kvsys: 48 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 772 min (last 04:29) and 0 private-spec launches for 60 min (last 19:00 ot-run VIS-REOWN kv3_pve); 48 current-plan row(s) behind family hold(s) with no eta: kv-types 48; 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x1
