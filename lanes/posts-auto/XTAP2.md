@@ -5,3 +5,5 @@
 - 2026-12-05 17:36 PST DONE [XTAP2] ot-run oth-ubuntu-2989271-1796520840 on renewed-glider: rc=0 after 139 s, ended 01:36:15 env=wave+0, log /srv/opentallas-scratch2/claude/XTAP-HOLD/lib/hooktest.otrun.log, cmd: --mem 40 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/XTAP-HOLD/G_rep_heal/gen/KIT -- bash /srv/opentallas-scratch2/claud
 - 2026-12-06 05:12 PST DONE [REDESIGN-COL] ot-run oth-ubuntu-3912272-1796560579 on tolerant-swine: rc=0 after 3403 s, ended 05:12:26, log /tmp/ct_et02p.log, cmd: --hosts epyc8 --mem 32 --threads 16 --disk 30 --dir /srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/gen_et02p -- bash ./chain_var.
   [filed under] XTAP2: REDESIGN-COL stood down (chain REDESIGN-COL > XTAP2)
+- 2026-12-06 08:22 PST DONE [REDESIGN-COL] ot-run oth-ubuntu-1263047-1796569455 on tolerant-swine: rc=0 after 4712 s, ended 08:22:40, log /tmp/ct_et02p.log, cmd: --hosts epyc8 --mem 32 --threads 16 --disk 30 --dir /srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/gen_et02p -- bash ./chain_var.
+  [filed under] XTAP2: REDESIGN-COL stood down (chain REDESIGN-COL > XTAP2)
