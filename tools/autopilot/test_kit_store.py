@@ -8,6 +8,8 @@ import unittest
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import kit_store as KS   # noqa: E402
@@ -715,3 +717,39 @@ class KitWaveSnap(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_rehydrate_final_bind_requires_exact_verified_local_directory(tmp_path):
+    root = tmp_path / "kit-store"
+    bind = str(tmp_path / "lane" / "bind")
+    payloads = {
+        "bind_report.json": json.dumps({"schema": "opentallas.die_plan.bind.v1", "plan_sha256": "plan",
+                                        "n_errors": 0, "errors": [], "probe_only": {"requested": ["hg"]}}),
+        "native_topology.d/_context.json": json.dumps({"plan_sha256": "plan", "run_id": "current"}),
+        "native_topology.d/_ended": json.dumps({"run_id": "current"}),
+        "native_topology.json": "{}",
+        "bind.f": f"{bind}/rtl/hg.sv\n",
+        "rtl/hg.sv": "module hg; endmodule\n",
+    }
+    store = KS.Store(str(root))
+    files = {rel: store.put_bytes(raw.encode()) for rel, raw in payloads.items()}
+    store.remember(bind, "dir", files)
+    completion = KS.bind_completion(lambda rel: store.blob(files[rel]))
+    man = {"files": {f"{bind}/{rel}": sha for rel, sha in files.items()}}
+    sid = KS.snap_id(man)
+    snap = root / "snaps" / sid
+    man.update(snap_id=sid, kit_inputs=str(snap / "root"))
+    for rel, sha in files.items():
+        KS.link_into(store, sha, str(snap / "root") + bind + "/" + rel)
+    (snap / "MANIFEST.json").write_text(json.dumps(man))
+    with pytest.raises(KS.StoreError, match="no verified snapshot"):
+        KS.rehydrate_bind(bind, completion, str(root))
+    KS.verify(str(snap))
+    with pytest.raises(KS.StoreError, match="different completed run"):
+        KS.rehydrate_bind(bind, dict(completion, **{"bind_report.json": "other"}), str(root))
+    assert KS.rehydrate_bind(bind, completion, str(root)) == {"snapshot": sid, "files": len(files)}
+    assert (Path(bind) / "bind.f").read_text() == payloads["bind.f"]
+    assert (Path(bind) / "rtl" / "hg.sv").read_text() == payloads["rtl/hg.sv"]
+    with pytest.raises(KS.StoreError, match="absent canonical"):
+        KS.rehydrate_bind(bind, completion, str(root))
+    store.commit()

@@ -159,3 +159,18 @@ def test_item_input_probe_ignores_stale_tool_pin_but_keeps_actual_bind_input():
     assert "t1" not in inputs
     assert inputs["t2"] == [old_bind]
     assert inputs["t3"] == [current_bind]
+
+
+def test_oversize_bind_uses_sealed_local_recovery_before_existing_tar(tmp_path, monkeypatch):
+    monkeypatch.setattr(KW, "_heal_path", lambda: str(tmp_path / "heal.json"))
+    c = cfg()
+    c["dies"]["s81"]["item_inputs"] = {"t62": {"kit_rtl": {"bind_out": P}}}
+    ap = AP()
+    ap.rpy = lambda *args, **kwargs: {"completion": {"bind_report.json": "test"}}
+    ap.rpy_detached = lambda *args, **kwargs: {"pending": True}
+    assert KW.sync_item_inputs(ap, c) == []
+    assert not ap.cmds
+    ap.rpy_detached = lambda host, *args, **kwargs: (
+        {"snapshot": "abc", "files": 6} if host == "epyc8" else {"error": "no verified snapshot"})
+    assert sorted(KW.sync_item_inputs(ap, c)) == [("epyc10", P, "epyc7"), ("epyc8", P, "epyc7")]
+    assert len(ap.cmds) == 1 and "tar" in ap.cmds[0][-1] and "300" in ap.cmds[0][-1]

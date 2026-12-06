@@ -887,6 +887,94 @@ def verify(snap_dir, mark=True, final_dir=None):
     return {"id": sid, "dir": d, "n_files": len(man["files"]), "host": socket.gethostname()}
 
 
+def rename_noreplace(source, destination):
+    """Publish a finished directory without replacing even an empty live destination."""
+    import ctypes
+    libc = ctypes.CDLL(None, use_errno=True)
+    rename = getattr(libc, "renameat2", None)
+    if rename is None:
+        raise StoreError("atomic no-replace rename unavailable; destination left untouched")
+    if rename(-100, os.fsencode(source), -100, os.fsencode(destination), 1):
+        err = ctypes.get_errno()
+        raise OSError(err, os.strerror(err), destination)
+
+
+BIND_COMPLETION_FILES = ("bind_report.json", f"{STREAM_DIR}/{STREAM_CTX}", f"{STREAM_DIR}/_ended")
+
+
+def bind_completion(file_for):
+    """Current whole-binder receipt identity, including the successful report bytes."""
+    payloads = {}
+    for rel in BIND_COMPLETION_FILES:
+        with open(file_for(rel), "rb") as f:
+            payloads[rel] = f.read()
+    rdoc, cdoc, edoc = map(json.loads, payloads.values())
+    if (not all(isinstance(d, dict) for d in (rdoc, cdoc, edoc))
+            or rdoc.get("schema") != "opentallas.die_plan.bind.v1"
+            or rdoc.get("n_errors") != 0 or rdoc.get("errors")
+            or not cdoc.get("run_id") or edoc.get("run_id") != cdoc["run_id"]
+            or not cdoc.get("plan_sha256") or rdoc.get("plan_sha256") != cdoc["plan_sha256"]):
+        raise StoreError("bind has no matching successful final report and completion marker")
+    return {name: hashlib.sha256(raw).hexdigest() for name, raw in payloads.items()}
+
+
+def sealed_bind_snapshot(snap_root, path, files):
+    """Identify an existing verified snapshot of this exact original directory."""
+    prefix = path + "/"
+    with os.scandir(snap_root) as entries:
+        for entry in entries:
+            if not re.fullmatch(r"[0-9a-f]{40}", entry.name) or not entry.is_dir(follow_symlinks=False):
+                continue
+            if not os.path.isdir(entry.path + "/root" + path):
+                continue
+            try:
+                seal = jload(os.path.join(entry.path, ".verified"))
+                man = jload(os.path.join(entry.path, "MANIFEST.json"))
+                if (isinstance(seal, dict) and isinstance(man, dict)
+                        and seal.get("id") == man.get("snap_id") == entry.name
+                        and seal.get("n_files") == len(man["files"])
+                        and man.get("kit_inputs") == os.path.join(entry.path, "root")
+                        and snap_id(man) == entry.name
+                        and {k[len(prefix):]: v for k, v in man["files"].items() if k.startswith(prefix)} == files):
+                    return entry.name
+            except (KeyError, OSError, TypeError, ValueError):
+                continue
+    raise StoreError("no verified snapshot matches the complete local bind path index")
+
+
+def rehydrate_bind(path, completion, store_root=None):
+    """Recreate an absent declared bind from exact immutable blobs already on this filesystem."""
+    import tempfile
+    if not os.path.isabs(path) or os.path.realpath(path) != path or os.path.lexists(path):
+        raise StoreError("bind destination must be an absent canonical path")
+    store = Store(store_root or store_root_for(path))
+    try:
+        record = store.recall(path)
+        if not record or record[0] != "dir":
+            raise StoreError("no complete local bind path index")
+        files = record[1]
+        required = (*BIND_COMPLETION_FILES, "bind.f", "native_topology.json")
+        if not all(rel in files for rel in required):
+            raise StoreError("local bind path index is incomplete")
+        if any(not rel or os.path.isabs(rel) or os.path.normpath(rel) != rel
+               or ".." in rel.split("/") or not re.fullmatch(r"[0-9a-f]{64}", sha)
+               for rel, sha in files.items()):
+            raise StoreError("invalid bind path index")
+        if bind_completion(lambda rel: store.blob(files[rel])) != completion:
+            raise StoreError("local bind is from a different completed run")
+        sid = sealed_bind_snapshot(os.path.join(store.root, "snaps"), path, files)
+        parent = os.path.dirname(path)
+        os.makedirs(parent, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix=".bind-rehydrate-", dir=parent) as temporary:
+            staged = os.path.join(temporary, "bind")
+            for rel, sha in files.items():
+                link_into(store, sha, os.path.join(staged, rel))
+            rename_noreplace(staged, path)
+    finally:
+        store.commit()
+    return {"snapshot": sid, "files": len(files)}
+
+
 def fetch(snap_dir, from_host, copy=None):
     """One destination-host writer per snapshot; publish only verified content.
 
@@ -927,14 +1015,7 @@ def fetch(snap_dir, from_host, copy=None):
                 raise StoreError("destination appeared during transfer; existing writer left untouched")
             # Linux atomic no-replace also protects a legacy destination that
             # appears after the check above, including an empty directory.
-            import ctypes
-            libc = ctypes.CDLL(None, use_errno=True)
-            rename = getattr(libc, "renameat2", None)
-            if rename is None:
-                raise StoreError("atomic no-replace rename unavailable; destination left untouched")
-            if rename(-100, os.fsencode(partial), -100, os.fsencode(d), 1):
-                err = ctypes.get_errno()
-                raise OSError(err, os.strerror(err), d)
+            rename_noreplace(partial, d)
             return dict(result, dir=d, reused=False)
         except Exception as exc:
             raise StoreError(f"KIT-SNAP FETCH failed; partial retained at {partial}: {exc}") from exc

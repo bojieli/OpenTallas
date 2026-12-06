@@ -7028,6 +7028,42 @@ def heal_stop_note(AP, tries, key, what):
         AP.log("KIT-WAVE %s: STOPPED after %d self-heal tries (needs an owner)" % (what, SELF_HEAL_MAX_TRIES))
 
 
+BIND_REHYDRATE_PROBE = r"""
+import json, os, subprocess, sys
+sys.path.insert(0, "/srv/opentallas-scratch2/claude/rt/current/tools/autopilot")
+from kit_store import StoreError, bind_completion, rehydrate_bind
+a = json.loads(sys.argv[1])
+path = a["path"]
+try:
+    if "completion" in a:
+        result = rehydrate_bind(path, a["completion"])
+    else:
+        result = {}
+        size = int(subprocess.check_output(["du", "-sm", "--", path], timeout=10).split()[0])
+        if size > a["max_mb"] and not os.path.islink(path):
+            result = {"completion": bind_completion(lambda rel: os.path.join(path, rel))}
+except (OSError, subprocess.SubprocessError, StoreError, TypeError, ValueError, KeyError) as e:
+    result = {"error": str(e)}
+print("AP_JSON " + json.dumps(result))
+"""
+
+
+def local_bind_rehydrate(AP, die_cfg, item, path, source, target, donors):
+    override = (die_cfg.get("item_inputs") or {}).get(item) or {}
+    bind_out = (override.get("kit_rtl") or {}).get("bind_out")
+    if path != bind_out:
+        return {}
+    key = source, path
+    if key not in donors:
+        donors[key] = AP.rpy(source, BIND_REHYDRATE_PROBE, {"path": path, "max_mb": ITEM_SYNC_MAX_MB}, timeout=15)
+    completion = donors[key].get("completion")
+    if not completion:
+        return {}
+    tag = hashlib.sha256(json.dumps([path, completion], sort_keys=True).encode()).hexdigest()[:24]
+    return AP.rpy_detached(target, BIND_REHYDRATE_PROBE, {"path": path, "completion": completion},
+                           "bind-rehydrate-" + tag, timeout=20)
+
+
 def sync_item_inputs(AP, cfg, run=None):
     """FIX-SELFCONT 11-14 (COORD fail class KIT_NOT_SELF_CONTAINED / 'landed_sidecar_aor3.json missing'): an item's own input
     (type_args --clock-landing sidecar, item_env file, item plan) existed on ONE gen host (epyc7); every other host was
@@ -7042,6 +7078,9 @@ def sync_item_inputs(AP, cfg, run=None):
     inc = cfg.get("_item_incomplete") or {}
     done = []
     attempted = set()
+    donors = {}
+    local_rehydrate = (run is None and not getattr(AP, "DRY", False)
+                       and hasattr(AP, "rpy") and hasattr(AP, "rpy_detached"))
     if not inc:
         return done
     if run is None:
@@ -7056,7 +7095,7 @@ def sync_item_inputs(AP, cfg, run=None):
                     continue
                 for part in str(why).split("; "):
                     p = part.split(": ")[0].replace(" missing", "").strip()
-                    if not _ITEM_SYNC_OK.match(p) or ".." in p or len(done) >= ITEM_SYNC_MAX_PER_TICK:
+                    if not _ITEM_SYNC_OK.match(p) or ".." in p or len(attempted) >= ITEM_SYNC_MAX_PER_TICK:
                         continue
                     hk = "item|%s|%s|%s|%s" % (h, die, item, p)
                     live.add(hk)
@@ -7078,19 +7117,32 @@ def sync_item_inputs(AP, cfg, run=None):
                     if not src:
                         continue
                     attempted.add((h, sp))
-                    q = shlex.quote(sp)
-                    pipe = (f"{' '.join(ssh)} {src} 'test -e {q} && [ $(du -sm {q} | cut -f1) -le {ITEM_SYNC_MAX_MB} ] && "
-                            f"tar -C / --hard-dereference -cf - {shlex.quote(sp.lstrip('/'))}' | "
-                            f"{' '.join(ssh).replace('-n ', '')} {h} 'mkdir -p {shlex.quote(os.path.dirname(sp))} && "
-                            f"{tar_extract_cmd([sp])}'")
-                    try:
-                        # The existing backoff retries on later ticks. An SSH or tar
-                        # failure must not stall every other die in this tick.
-                        rc = run(["bash", "-c", "set -o pipefail; " + pipe])
-                    except Exception as e:
-                        AP.log(f"KIT-WAVE ITEM-SYNC {src}->{h} {p}: skipped: {e}")
-                        continue
-                    AP.log(f"KIT-WAVE ITEM-SYNC {die}/{item}: {p} {src}->{h} rc={rc} (item input missing on {h}; self-heal FIX-SELFCONT)")
+                    restored = {}
+                    if local_rehydrate:
+                        restored = local_bind_rehydrate(AP, cfg["dies"][die], item, sp, src, h, donors)
+                        if restored.get("pending"):
+                            continue
+                        if restored.get("snapshot"):
+                            AP.log(f"KIT-WAVE ITEM-SYNC {die}/{item}: {sp} on {h} rehydrated from local "
+                                   f"sealed snapshot {restored['snapshot'][:12]} ({restored['files']} files)")
+                        elif restored.get("error"):
+                            AP.log(f"KIT-WAVE ITEM-SYNC {die}/{item}: local bind recovery on {h} unavailable: "
+                                   f"{restored['error'][:240]}")
+                    rc = 0
+                    if not restored.get("snapshot"):
+                        q = shlex.quote(sp)
+                        pipe = (f"{' '.join(ssh)} {src} 'test -e {q} && [ $(du -sm {q} | cut -f1) -le {ITEM_SYNC_MAX_MB} ] && "
+                                f"tar -C / --hard-dereference -cf - {shlex.quote(sp.lstrip('/'))}' | "
+                                f"{' '.join(ssh).replace('-n ', '')} {h} 'mkdir -p {shlex.quote(os.path.dirname(sp))} && "
+                                f"{tar_extract_cmd([sp])}'")
+                        try:
+                            # The existing backoff retries on later ticks. An SSH or tar
+                            # failure must not stall every other die in this tick.
+                            rc = run(["bash", "-c", "set -o pipefail; " + pipe])
+                        except Exception as e:
+                            AP.log(f"KIT-WAVE ITEM-SYNC {src}->{h} {p}: skipped: {e}")
+                            continue
+                        AP.log(f"KIT-WAVE ITEM-SYNC {die}/{item}: {p} {src}->{h} rc={rc} (item input missing on {h}; self-heal FIX-SELFCONT)")
                     if rc != 0:                                  # the same host + path failed (disk full, no route): every item waits 5 min, then 10, 20 ... 2 h
                         _n = int(tries.get(bk + "#n") or 0) + 1
                         tries[bk + "#n"], tries[bk] = _n, time.time() + min(7200, 300 * 2 ** (_n - 1))
