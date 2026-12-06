@@ -16,7 +16,7 @@ def audit(def_path, pins_path):
     }
     if not frozen:
         raise ValueError("No frozen clock pin rows")
-    routed, row, dbu, pin_section = {}, [], None, False
+    routed, aliases, row, dbu, pin_section = {}, {}, [], None, False
     for line in def_path.open():
         if line.startswith("UNITS DISTANCE MICRONS "):
             dbu = int(line.split()[3])
@@ -35,9 +35,16 @@ def audit(def_path, pins_path):
         if row and left.rstrip().endswith(";"):
             entry = " ".join(row)
             row = []
-            name = entry.split()[1]
+            def_name = entry.split()[1]
+            name = def_name
+            if name not in frozen and name.startswith("fclk_in_") and name.endswith("[0]"):
+                name = name[:-3]
             if name not in frozen:
                 continue
+            if name in routed:
+                raise ValueError(f"{name}: more than one matching DEF pin")
+            if name != def_name:
+                aliases[name] = def_name
             places = re.findall(r"\+ (?:PLACED|FIXED|COVER)\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)\s+(\S+)", entry)
             shapes = re.findall(r"\+ LAYER (\S+)\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)\s*\(\s*(-?\d+)\s+(-?\d+)\s*\)", entry)
             if len(places) != 1 or len(shapes) != 1:
@@ -58,7 +65,7 @@ def audit(def_path, pins_path):
     }
     return dict(def_sha256=digest(def_path), freeze_sha256=digest(pins_path),
                 frozen_clock_ports=len(frozen), matched_clock_ports=len(routed)-len(mismatches),
-                missing=missing, mismatches=mismatches)
+                aliases=aliases, missing=missing, mismatches=mismatches)
 
 
 if __name__ == "__main__":
