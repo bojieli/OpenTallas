@@ -23402,6 +23402,65 @@ def stage1_routed_counts(st):
     return out
 
 
+def stage2_enabled(cfg, die):
+    """STAGE1-PROFILE (COORD 12-06): stage2_auto is ON by default; die option stage2_auto false or env OT_STAGE2_AUTO=0 turns it off"""
+    if die not in PPV.ACTIVE_DIES or os.environ.get("OT_STAGE2_AUTO") == "0":
+        return False
+    d = (cfg.get("dies") or {}).get(die) or {}
+    if d.get("enabled") is False:
+        return False
+    v = d.get("stage2_auto", cfg.get("stage2_auto", True))
+    return v is not False and str(v).lower() not in ("0", "false", "off", "no")
+
+
+def stage2_pass(AP, cfg, st, notices, unlaunched=None, rt=None, ap_dir=None):
+    """STAGE1-PROFILE (COORD 12-06): ONE stage-2 (timing pass) job per ROUTED item, STRICTLY LOWEST PRIORITY.
+    Slot accounting: called from _step_locked after every stage-1 launch of this tick (infra relaunch, picks, GRT arms) and after follow_queue.
+    unlaunched[die] = stage-1 candidates of the die the wave wanted this tick that did NOT start (load hold, launch defer / refusal, pilot-first
+    skip); a die with unlaunched[die] > 0 launches no stage 2 this tick.  The wave passes no ot-run priority, so stage 2 gets the default one and
+    the ordering above is its only rank.  rec["stage2"] is written (and saved) BEFORE the ssh launch and never cleared after a result; only
+    stage1_resume rc 4 (no ROUTED record yet) clears it, to retry next tick.  Never gated on the export.  -> number launched"""
+    unlaunched = unlaunched or {}
+    rt = rt or RT_CURRENT
+    n = 0
+    for rec in sorted((st.get("items") or {}).values(), key=lambda r: (str(r.get("die")), str(r.get("item")))):
+        if rec.get("status") != "ENQUEUED" or rec.get("q_status") != "ROUTED" or rec.get("stage2") or ":" not in str(rec.get("kit") or ""):
+            continue
+        die = rec.get("die")
+        if not stage2_enabled(cfg, die) or unlaunched.get(die, 0) > 0 or _plan_current(cfg, st, rec) is False:
+            continue
+        host, _, kit = str(rec["kit"]).partition(":")
+        mem, thr = place_mem_gb(cfg, die, rec["item"]), int(opt(cfg, die, "place_threads"))
+        cmd = (f"python3 -I {shlex.quote(rt)}/tools/autopilot/stage1_resume.py {shlex.quote(kit)} --stage 2 "
+               f"--mem {mem} --threads {thr} --launch")
+        if AP.DRY:
+            AP.log(f"KIT-WAVE STAGE2 would launch {die}/{rec['item']} on {host}: {cmd}")
+            continue
+        rec["stage2"] = {"state": "LAUNCHING", "t": time.time(), "mem": mem, "threads": thr}
+        save_state(st, ap_dir)
+        try:
+            rc, out, err = AP.sh(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", AP.ssh_host(host), cmd], timeout=180)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            # The remote launch may have succeeded before transport broke. Preserve the claim for diagnosis.
+            rec["stage2"].update(state="UNKNOWN", out=str(exc)[-200:])
+            save_state(st, ap_dir)
+            notices.setdefault(die, []).append(f"{rec['item']} STAGE-2 launch state unknown on {host}: {type(exc).__name__}")
+            continue
+        tail = " ".join(str(out or err or "").split())[-200:]
+        if rc == 4:
+            rec.pop("stage2", None)                       # not ready (no stage1*/signoff.json ROUTED record yet): next tick, not a result
+            rec["stage2_notready"] = int(rec.get("stage2_notready") or 0) + 1
+            save_state(st, ap_dir)
+            continue
+        rec["stage2"].update(state="QUEUED" if rc == 0 else "FAILED", rc=rc, out=tail, launched=time.time())
+        rec["updated"] = time.time()
+        AP.log(f"KIT-WAVE STAGE2 {die}/{rec['item']} on {host}: rc {rc} {tail}")
+        notices.setdefault(die, []).append(f"{rec['item']} STAGE-2 {'LAUNCHED' if rc == 0 else f'launch FAILED rc {rc}'} (timing pass of the ROUTED kit)")
+        n += 1
+        save_state(st, ap_dir)
+    return n
+
+
 ADMITTED = "ot-heavy: admitted on"            # ot-run echoes the host's admission line (OT_RUN_START stripped)
 PILOT_FAIL_CLASSES = ("PLAN", "RTL", "TIMING", "ROUTING")        # WAVE-PILOT-FIX 11-17: FLOW is a tool / flow failure, never a class-wide verdict
 PILOT_INFRA_CLASSES = ("INFRA", "INFRA-SSH", "FLOW")             # OWNER 06:1x rule 1: these never hold a family
@@ -24756,12 +24815,22 @@ def _step(AP, ap_dir):
         nl += 1
         if rec:
             notices.setdefault(die, []).append(f"{r['item']} LAUNCHED ({rec['unit']})")
+        else:
+            held[die] = held.get(die, 0) + 1                 # STAGE1-PROFILE: a stage-1 candidate that did not start blocks this die's stage 2 this tick
     try:                                                 # KW-FIX-44 GRTARM_1111: halving-off arms
         nl += grt_arm_launches(AP, cfg, st, notices, ap_dir, nl, stagger)
     except Exception as e:                               # an arm problem never stops the wave
         AP.log(f"KIT-WAVE GRT-ARM launches skipped: {type(e).__name__}: {e}")
     if nl and not AP.DRY:
         save_state(st, ap_dir)
+    try:                                                 # STAGE1-PROFILE: stage 2 of ROUTED items, strictly after every stage-1 launch of this tick
+        for _d, _ok, _why, _picks, _skip in res:
+            _n = sum(len(its) for w, its in _skip.items() if w.startswith("PILOT-FIRST"))
+            if _n:
+                held[_d] = held.get(_d, 0) + _n
+        stage2_pass(AP, cfg, st, notices, unlaunched=held, ap_dir=ap_dir)
+    except Exception as e:                               # a stage-2 problem never stops the wave
+        AP.log(f"KIT-WAVE STAGE2 skipped: {type(e).__name__}: {e}")
     # TICK-FAST 11-29 (OWNER 07:17 via COORD 20093ee: retry_enqueue took 166 s before any launch): the enqueue resend, auto visual review, gate rules and the
     # visual queue run AFTER this tick's launches; they send finished kits on, they never decide a launch
     # TICK-FAST 11-29: the skew table (tools_lag_rows 83 s every 3rd tick) and the live-rt pin list (71 s) are reports, never launch inputs (a die whose tools are
@@ -24987,6 +25056,10 @@ def write_stages(st, ap_dir, cfg=None):
             v.update(stage=r["q_stage"], status=r.get("q_status") or "", **{"class": r.get("q_class") or ""},
                      reason=(r.get("q_reason") or "")[:240],
                      evidence=f"autopilot job {r.get('q_id', '')} | {r.get('evidence') or ''}")
+            if isinstance(r.get("stage2"), dict) and r.get("q_status") == "ROUTED":      # STAGE1-PROFILE: the timing pass of the ROUTED item
+                s2 = r["stage2"]
+                v.update(stage="stage2", status=s2.get("state") or "QUEUED",
+                         reason=f"stage 2 (timing) launched {time.strftime('%m-%d %H:%M', time.localtime(s2.get('launched') or s2.get('t') or 0))} rc {s2.get('rc', '-')}: {s2.get('out', '')}"[:240])
         if v["plan_current"] == "no" and v.get("status") == "FAIL":
             # KW-FIX-4/HBMRS 11-03 (DIE-HBM-61, COORD 17:1x): a FAIL on a superseded plan block can never relaunch
             # or count as such (its current block is another key), so the class burn-down skips it: SUPERSEDED here,
