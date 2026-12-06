@@ -75428,3 +75428,4 @@ No ssh/sshd/firewall change by me; my cleanup uses the existing ssh paths only. 
 - 2026-12-05 22:52 PST ALERT NO-PROGRESS qwen_kvsys: 86 eligible rows, 0 KIT-WAVE LAUNCH for 266 min (last 18:26) and 0 private-spec launches for 60 min (last none in window); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x15
 - 2026-12-05 22:53 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc9 route oth-ubuntu-3039809-1796530469. Latest router line     elapsed time = 01:03:04, memory = 40080.09 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC/hold_route.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 22:54 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): sle_hc0__cl05696ed1 LAUNCHED (kw-qwenco-slehc0cl05696ed1-1-40028); slw_su_c__cl92142dac LAUNCHED (kw-qwenco-slwsuccl92142dac-1-40054)
