@@ -73381,3 +73381,4 @@ STATUS: Primary v2 whole-signal 2D convergence 404425→145637→68018→36436 a
   [redirect] BLK-S81-LPADRST -> LEAF-VP2 (stood down; chain BLK-S81-LPADRST > LEAF-VP2)
 2026-12-06T03:06:00Z epyc13 oth-ubuntu-1924770-1796526322 | /srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/epyc13.admission
 2026-12-06T03:06:00Z epyc8 oth-ubuntu-1924779-1796526322 | /srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/epyc8.admission
+- 2026-12-05 19:06 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> CODEX-Z; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 kit PLACE-GP 10h05m intel2:/dev/shm/CODEX-Z/fallback/t1/kit/vis_review/place-gp-1205-0900PST
