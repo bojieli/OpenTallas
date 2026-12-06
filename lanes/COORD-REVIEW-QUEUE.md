@@ -75380,3 +75380,6 @@ NOT DONE / NEEDS OWNER: (a) HUB FIREWALL not applied. Owner addresses cannot be 
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 22:42 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc10 route oth-ubuntu-1927444-1796526327. Latest router line global_route -end_incremental -congestion_report_file /work/run/reports/asap7/dp_kv3_pc_v1__cl23f6a148/base/congestion_post_repair_design.rpt. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 22:42 PST ROUTE STATUS [CODEX2-KVEVEN -> COORD] ea 833 ps, epyc10. cut_detail oth-ubuntu-1860544-1796526150 (Completing 100% with 0 violations., 5_2 router 0). guard_probe oth-ubuntu-2218688-1796527242 (Completing 100% with 1442 violations., 5_2 unavailable). ingress_detail oth-ubuntu-1758675-1796525855 (ot-run: RAN on epyc10 (unit oth-ubuntu-1758675-1796525855): exit 137, 5_2 unavailable).
+- 2026-12-05 22:42 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc7 route oth-ubuntu-3208205-1796528416. Latest router line     elapsed time = 00:13:53, memory = 36977.12 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC/escape_route.
+  [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
