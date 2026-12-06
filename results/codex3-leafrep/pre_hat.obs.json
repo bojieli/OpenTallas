@@ -1,0 +1,132 @@
+{
+ "schema": "opentallas.merged_seam_obs.v1",
+ "markers": 6,
+ "obstructions": 2,
+ "nets": 2,
+ "trims": 3,
+ "without_parent": {
+  "M4.S.5": 3
+ },
+ "rows": [
+  {
+   "category": "M4.S.5",
+   "nm": [
+    311148.0,
+    934212.0,
+    311149.0,
+    934212.0
+   ],
+   "master": "dsfd_su_t_rxsb",
+   "parent": []
+  },
+  {
+   "category": "M4.S.5",
+   "nm": [
+    311148.0,
+    934236.0,
+    311149.0,
+    934236.0
+   ],
+   "master": "dsfd_su_t_rxsb",
+   "parent": [
+    [
+     "u_bound.w_u_lf4_u_cst_rar_0_Y\\[20\\]",
+     [
+      311148,
+      934236,
+      311149,
+      934260
+     ],
+     "rect_patch"
+    ],
+    [
+     "u_bound.w_u_lf4_u_cst_rar_0_Y\\[20\\]",
+     [
+      311148,
+      934236,
+      311149,
+      934260
+     ],
+     "rect_patch"
+    ]
+   ]
+  },
+  {
+   "category": "M4.S.5",
+   "nm": [
+    311148.0,
+    934260.0,
+    311149.0,
+    934260.0
+   ],
+   "master": "dsfd_su_t_rxsb",
+   "parent": [
+    [
+     "u_bound.w_u_lf4_u_cst_rar_0_Y\\[20\\]",
+     [
+      311148,
+      934236,
+      311149,
+      934260
+     ],
+     "rect_patch"
+    ],
+    [
+     "u_bound.w_u_lf4_u_cst_rar_0_Y\\[20\\]",
+     [
+      311148,
+      934236,
+      311149,
+      934260
+     ],
+     "rect_patch"
+    ]
+   ]
+  },
+  {
+   "category": "M4.S.5",
+   "nm": [
+    311148.0,
+    934284.0,
+    311149.0,
+    934284.0
+   ],
+   "master": "dsfd_su_t_rxsb",
+   "parent": []
+  },
+  {
+   "category": "M4.S.5",
+   "nm": [
+    451547.0,
+    859044.0,
+    451548.0,
+    859044.0
+   ],
+   "master": "dsfd_su_t_rxsb",
+   "parent": []
+  },
+  {
+   "category": "M4.S.5",
+   "nm": [
+    451547.0,
+    859068.0,
+    451548.0,
+    859068.0
+   ],
+   "master": "dsfd_su_t_rxsb",
+   "parent": [
+    [
+     "net177588",
+     [
+      451547,
+      859068,
+      451548,
+      859092
+     ],
+     "rect_patch"
+    ]
+   ]
+  }
+ ],
+ "trim_markers": 6
+}
