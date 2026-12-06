@@ -74741,3 +74741,6 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] CODEX-AC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
 - 2026-12-05T21:20:03-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — Completing 10% with 207138 violations. | epyc10 pvcd8810ba — Completing 10% with 379749 violations. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
+- 2026-12-05 21:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> REDESIGN-SERDES, COORD; cc FP-CONVERGE-S81] 2 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 t1_breg_b PLACE-GP 29h20m intel2:/srv/opentallas-scratch2/claude/REDESIGN-SERDES/t1_breg_b/gen/serdes__t1__clb45db5be/vis_review/place-gp-1204-1545PST | S81 t1_breg_b GRT 28h20m intel2:/srv/opentallas-scratch2/claude/REDESIGN-SERDES/t1_breg_b/gen/serdes__t1__clb45db5be/vis_review/grt-1204-1645PST
+  [redirect] REDESIGN-SERDES -> COORD (stood down; chain REDESIGN-SERDES > COORD)
+2026-12-06T05:20:17Z Full die planned 775, cuts ready 775, tile validation complete 105, failed 1. Units and artifacts under epyc9 CODEX2-HEADDIE/full.
