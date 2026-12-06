@@ -1,0 +1,134 @@
+[
+ {
+  "net": "u_bound_u_u_t6_ck_cbp2_tree",
+  "layer": "M4",
+  "bbox_dbu": [
+   2799748,
+   335472,
+   2799932,
+   335568
+  ],
+  "parent": {
+   "u_bound_u_u_t6_ck_cbp2_tree": [
+    "segment"
+   ]
+  },
+  "child": {}
+ },
+ {
+  "net": "u_bound_u_u_t6_ck_cbp2_tree",
+  "layer": "V4",
+  "bbox_dbu": [
+   2799792,
+   335472,
+   2799888,
+   335568
+  ],
+  "parent": {},
+  "child": {}
+ },
+ {
+  "net": "u_bound_u_u_t6_ck_cbp2_tree",
+  "layer": "M5",
+  "bbox_dbu": [
+   2799792,
+   335428,
+   2799888,
+   335612
+  ],
+  "parent": {},
+  "child": {
+   "ck": [
+    "terminal"
+   ]
+  }
+ },
+ {
+  "net": "u_bound_u_u_t7_ck_cb0_tree",
+  "layer": "M4",
+  "bbox_dbu": [
+   2799748,
+   1856112,
+   2799932,
+   1856208
+  ],
+  "parent": {
+   "u_bound_u_u_t7_ck_cb0_tree": [
+    "segment"
+   ]
+  },
+  "child": {}
+ },
+ {
+  "net": "u_bound_u_u_t7_ck_cb0_tree",
+  "layer": "V4",
+  "bbox_dbu": [
+   2799792,
+   1856112,
+   2799888,
+   1856208
+  ],
+  "parent": {},
+  "child": {}
+ },
+ {
+  "net": "u_bound_u_u_t7_ck_cb0_tree",
+  "layer": "M5",
+  "bbox_dbu": [
+   2799792,
+   1856068,
+   2799888,
+   1856252
+  ],
+  "parent": {},
+  "child": {
+   "ck": [
+    "terminal"
+   ]
+  }
+ },
+ {
+  "net": "u_bound_u_u_t8_ck_cb0_tree",
+  "layer": "M4",
+  "bbox_dbu": [
+   2385028,
+   3584304,
+   2385212,
+   3584400
+  ],
+  "parent": {
+   "u_bound_u_u_t8_ck_cb0_tree": [
+    "segment"
+   ]
+  },
+  "child": {}
+ },
+ {
+  "net": "u_bound_u_u_t8_ck_cb0_tree",
+  "layer": "V4",
+  "bbox_dbu": [
+   2385072,
+   3584304,
+   2385168,
+   3584400
+  ],
+  "parent": {},
+  "child": {}
+ },
+ {
+  "net": "u_bound_u_u_t8_ck_cb0_tree",
+  "layer": "M5",
+  "bbox_dbu": [
+   2385072,
+   3584260,
+   2385168,
+   3584444
+  ],
+  "parent": {},
+  "child": {
+   "ck": [
+    "terminal"
+   ]
+  }
+ }
+]

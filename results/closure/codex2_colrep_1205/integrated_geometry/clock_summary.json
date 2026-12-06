@@ -1,0 +1,71 @@
+{
+ "clock_records": [
+  {
+   "clock": "u_bound_u_u_t6_ck_cbp2_tree",
+   "window": 5,
+   "true_pin_box_nm": [
+    699948,
+    83832,
+    700068,
+    84312
+   ],
+   "original_cut_centre_nm": [
+    700008,
+    83880
+   ],
+   "new_cut_centre_nm": [
+    699960,
+    83880
+   ],
+   "removed_mergerule": "V4.M5.AUX.2",
+   "new_parent_markers": 0,
+   "new_merged_markers": 0
+  },
+  {
+   "clock": "u_bound_u_u_t7_ck_cb0_tree",
+   "window": 6,
+   "true_pin_box_nm": [
+    699948,
+    463992,
+    700068,
+    464472
+   ],
+   "original_cut_centre_nm": [
+    700008,
+    464040
+   ],
+   "new_cut_centre_nm": [
+    699960,
+    464040
+   ],
+   "removed_mergerule": "V4.M5.AUX.2",
+   "new_parent_markers": 0,
+   "new_merged_markers": 0
+  },
+  {
+   "clock": "u_bound_u_u_t8_ck_cb0_tree",
+   "window": 17,
+   "true_pin_box_nm": [
+    596268,
+    895992,
+    596388,
+    896472
+   ],
+   "original_cut_centre_nm": [
+    596328,
+    896088
+   ],
+   "new_cut_centre_nm": [
+    596280,
+    896088
+   ],
+   "removed_mergerule": "V4.M5.AUX.2",
+   "new_parent_markers": 0,
+   "new_merged_markers": 0
+  }
+ ],
+ "stock_deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",
+ "selected_sha256": "ac288eff5cddf242e82d364e3ee03f840bafe0491f69bd4ddf59711e47d515f1",
+ "physical_additions_sha256": "a37f0611809b560fa654aa567057726ef4e8fb428fd93966ea85297404a44ee7",
+ "checks": "Local physical clips and the stock deck, parent and merged, all 143 S.5 additions in scope, with the original 125 nm crop-edge exclusion."
+}
