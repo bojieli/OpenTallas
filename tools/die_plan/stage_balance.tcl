@@ -21,6 +21,15 @@
 # Guards (FABLE review 11-29): no leg ends below min(its slack, 0); chained neighbours are not pushed into failure; rigid
 # group moves only (no per-bit snap); destination density cap; moved cells become PLACED; failure -> STAGEBAL_FAILED.
 set ::sb_kind_re {^(st[0-9]+|lst[0-9]+|st0_explicit|hl|relay|rank|cst:.*|ist:.*|relay_mid)$}
+# SVC2 12-05: place_regions.tcl binds its members through a dbGroup (odb dbRegion + dbGroup); dbInst getRegion stays NULL
+# for them, so a getRegion test alone never froze a PLACE-REGION member.  Measured (dsdv_slice_lepw_mu_C__t1 pg1b): 147
+# fenced delivery flops moved out of their box after GPL, the resizer buffered them there, DPL pulled the flops back:
+# post-place TT -338.93 ps on QN -> inverter 365 um away.
+proc sb_in_region {i} {
+  if {[$i getRegion] ne "NULL"} { return 1 }
+  set g [$i getGroup]
+  return [expr {$g ne "NULL" && [$g getRegion] ne "NULL"}]
+}
 proc sb_env {n d} { if {[info exists ::env($n)] && $::env($n) ne ""} { return $::env($n) }; return $d }
 proc sb_mem_gb {} {
   set gb 0.0
@@ -388,7 +397,7 @@ proc stage_balance_run {} {
     set ar [expr {[sb_um [expr {[$b xMax] - [$b xMin]}]] * [sb_um [expr {[$b yMax] - [$b yMin]}]]}]
     puts $fh [join [list I $nm $kind [format %.4f $x] [format %.4f $y] [format %.4f $ar]] "\t"]
     set st [$i getPlacementStatus]
-    if {($st ne "PLACED" && $st ne "FIRM") || [$i getRegion] ne "NULL" || [dict exists $frz $nm] || [regexp -- $fre $nm]
+    if {($st ne "PLACED" && $st ne "FIRM") || [sb_in_region $i] || [dict exists $frz $nm] || [regexp -- $fre $nm]
         || ($ftk && [regexp {^l?st[0-9]+$} $kind])} { puts $fh [join [list F $nm] "\t"]; incr nfrz }
     foreach it [$i getITerms] {
       set mt [[$it getMTerm] getName]
