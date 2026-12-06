@@ -1,0 +1,1 @@
+- 2026-12-06 01:20 PST DONE [DIECLK] ot-run oth-ubuntu-2669716-1796548411 on mighty-parakeet: rc=0 after 425 s, ended 09:20:33, log /srv/opentallas-scratch2/claude/DIECLK/smoke/s81.otrun, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/DIECLK/smoke --mem 32 --threads 2 -- bash /srv/opentallas-scratch2/claude/DIECLK/smoke/
