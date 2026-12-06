@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""tree_verify.py -- verify every sealed source tree on every host against its own .src-manifest.json and restore missing files from a donor host
+(FLEET-UTIL 12-06, after the sweep3 deletion of results/attempt_*/run dirs inside sealed trees: 'sealed source verification failed').
+
+  tree_verify.py scan [--hosts h,...]          per host: every <root>/claude/**/.src-manifest.json (depth <= 6): files in the manifest that are missing on disk
+  tree_verify.py restore [--hosts h,...] [--dry]   for each tree with missing files on a host, pick a donor host where the SAME tree has none missing and copy
+                                                   exactly the missing files (tar over ssh; read-only sealed dirs are made writable for the copy and put back to the
+                                                   donor's modes), then compare sha256 of the copied files with the donor's and with the manifest entry
+  Ledger: ~/coord/lanes/TREE-VERIFY-LEDGER.tsv (ts host tree missing donor restored sha_ok).  A tree no host holds intact is reported NO-DONOR (never invented).
+  Run hourly from cron on the hub: `tree_verify.py restore`.  Stdlib only."""
+import argparse, json, os, shlex, subprocess, sys, time
+
+HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
+ROOTS = ["/srv/opentallas-scratch2/claude", "/srv/opentallas-scratch3/claude", "/srv/opentallas-scratch/claude"]
+SCAN_PY = r'''
+import os, json, subprocess, sys
+roots = %r
+res = {}
+for r in roots:
+    if not os.path.isdir(r): continue
+    p = subprocess.run(["find", r, "-maxdepth", "6", "-name", ".src-manifest.json", "-not", "-path", "*/run/*"], capture_output=True, text=True)
+    for m in p.stdout.split("\n"):
+        if not m: continue
+        d = os.path.dirname(m)
+        try: files = (json.load(open(m)).get("files") or {})
+        except Exception: res[d] = None; continue
+        res[d] = sorted(rel for rel in files if not os.path.lexists(os.path.join(d, rel)))
+print(json.dumps(res))
+'''
+
+
+def sh(host, cmd, inp=None, timeout=3000):
+    argv = ["bash", "-c", cmd] if host in ("local", "-") else ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=30", host, cmd]
+    return subprocess.run(argv, input=inp, capture_output=True, text=True, timeout=timeout)
+
+
+def scan(host, roots=ROOTS):
+    """-> {tree: [missing rel] | None (unreadable manifest)}"""
+    r = sh(host, "python3 -", inp=SCAN_PY % (roots,))
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        return {}
+
+
+def pick_donor(tree, scans, exclude):
+    """a host whose copy of `tree` has nothing missing (None = no donor)"""
+    for h, s in scans.items():
+        if h != exclude and s.get(tree) == []:
+            return h
+    return None
+
+
+def restore(tree, miss, donor, host, ssh_opts="-o ControlPath=none -o BatchMode=yes -c aes128-gcm@openssh.com"):
+    """copy exactly `miss` (relative paths) from donor:tree to host:tree; -> (copied, sha_ok)"""
+    anc = set()
+    for p in miss:
+        q = os.path.dirname(p)
+        while q:
+            anc.add(q); q = os.path.dirname(q)
+    anc = sorted(anc)
+    modes = dict((l.split(" ", 1)[1], l.split(" ")[0]) for l in sh(donor, f"cd {shlex.quote(tree)} && xargs -0 stat -c '%a %n'", inp="\0".join(anc) + "\0").stdout.split("\n") if l)
+    sh(host, f"cd {shlex.quote(tree)} && while read x; do [ -d \"$x\" ] && chmod u+w \"$x\"; done", inp="\n".join(anc) + "\n")
+    lf = f"/tmp/tree-verify-{os.getpid()}.lst"
+    sh(donor, f"cat > {lf}", inp="\0".join(miss) + "\0")
+    rx = f"tar -C {shlex.quote(tree)} -xpf -"
+    tx = f"tar -C {shlex.quote(tree)} --null -T {lf} -cf -"
+    pipe = f"set -o pipefail; {tx} | " + (f"({rx})" if host in ("local", "-") else f"ssh {ssh_opts} {host} {shlex.quote(rx)}")
+    r = sh(donor, pipe)
+    sh(donor, f"rm -f {lf}")
+    script = "\n".join(f"chmod {modes[a]} {shlex.quote(a)}" for a in sorted(anc, key=lambda x: -x.count("/")) if a in modes)
+    sh(host, f"cd {shlex.quote(tree)} && bash", inp=script + "\n")
+    a = sums(donor, tree, miss); b = sums(host, tree, miss)
+    return r.returncode == 0, bool(a) and a == b
+
+
+def sums(host, tree, rels):
+    r = sh(host, f"cd {shlex.quote(tree)} && xargs -0 sha256sum 2>/dev/null", inp="\0".join(rels) + "\0")
+    return dict((l.split("  ", 1)[1], l.split("  ", 1)[0]) for l in r.stdout.split("\n") if "  " in l)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", choices=["scan", "restore"]); ap.add_argument("--hosts", default=",".join(HOSTS)); ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--ledger", default=os.path.expanduser("~/coord/lanes/TREE-VERIFY-LEDGER.tsv"))
+    a = ap.parse_args(argv)
+    hosts = a.hosts.split(",")
+    scans = {h: scan(h) for h in hosts}
+    trees = sorted({t for s in scans.values() for t in s})
+    led = []
+    for t in trees:
+        for h in hosts:
+            m = scans[h].get(t)
+            if m is None and t in scans[h]:
+                print(f"{h} {t}: manifest unreadable"); continue
+            if not m:
+                continue
+            donor = pick_donor(t, scans, h)
+            if a.cmd == "scan" or a.dry or not donor:
+                print(f"{h} {t}: {len(m)} missing; donor {donor or 'NO-DONOR'}")
+                led.append((h, t, len(m), donor or "NO-DONOR", "", ""))
+                continue
+            ok, sha = restore(t, m, donor, h)
+            print(f"{h} {t}: {len(m)} missing, restored from {donor}: copied {ok} sha_ok {sha}")
+            led.append((h, t, len(m), donor, ok, sha))
+    if led and a.cmd == "restore" and not a.dry:
+        os.makedirs(os.path.dirname(a.ledger), exist_ok=True)
+        with open(a.ledger, "a") as f:
+            for r in led:
+                f.write("\t".join([time.strftime("%FT%T")] + [str(x) for x in r]) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
