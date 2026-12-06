@@ -114,6 +114,7 @@ def test_tiny_body_define_is_realized_for_its_type(tmp_path, monkeypatch):
 
 @needs_yosys
 def test_tiny_define_that_changes_another_type_fails(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")
     monkeypatch.setenv("OT_BIND_TYPE_DEFINES", "on")
     out = tmp_path / "o"
     rc = _run(_tiny(tmp_path, {"ta": ["OT_TDX"]}, die_ifdef=True), out, "elab", "bind")
@@ -126,6 +127,7 @@ def test_tiny_define_that_changes_another_type_fails(tmp_path, monkeypatch):
 
 @needs_yosys
 def test_tiny_dead_define_fails_and_warn_mode_passes(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")
     monkeypatch.setenv("OT_BIND_TYPE_DEFINES", "on")
     out = tmp_path / "o"
     plan = _tiny(tmp_path, {"ts": ["OT_NOTHING_READS_THIS"]})

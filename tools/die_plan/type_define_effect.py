@@ -587,7 +587,17 @@ def bind_check(plan, ab, out, base, roots=None):
     for name, define in rec.get("no_change", []) or []:
         msgs.append(f"TYPE_DEFINE_NOEFFECT {name}: enabling {define} changed no cell of this type")
     msgs = notes + msgs
-    return (msgs, []) if mode() == "on" else ([], msgs)
+    if mode() == "on":
+        noeff = [m for m in msgs if m.startswith("TYPE_DEFINE_NOEFFECT")]
+        if noeff:
+            try:                                          # STAGE1-PROFILE: a define without effect is a lint finding in stage 1
+                import stage_profile as _SP
+                if _SP.advisory("TYPE_DEFINE_NOEFFECT", f"{len(noeff)} define(s) without effect; first: {noeff[0][:200]}"):
+                    return [m for m in msgs if m not in noeff], noeff
+            except ImportError:
+                pass
+        return (msgs, [])
+    return ([], msgs)
 
 
 
