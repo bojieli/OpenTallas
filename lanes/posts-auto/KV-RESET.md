@@ -9,3 +9,4 @@
 - 2026-12-06 06:43 PST DIED [KV-RESET] ot-push-main otpush-tolerant-swine-3030014 on tolerant-swine: rc=4 after 129 s, ended 06:43:01, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-06 06:46 PST DIED [KV-RESET] ot-push-main otpush-tolerant-swine-3112607 on tolerant-swine: rc=3 after 124 s, ended 06:46:34, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-12-06 06:47 PST DIED [KV-RESET] ot-push-main otpush-tolerant-swine-3087102 on tolerant-swine: rc=4 after 227 s, ended 06:47:03, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-06 06:51 PST DIED [KV-RESET] ot-push-main otpush-tolerant-swine-3188707 on tolerant-swine: rc=4 after 256 s, ended 06:51:05, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
