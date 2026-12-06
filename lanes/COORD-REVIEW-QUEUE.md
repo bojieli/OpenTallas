@@ -72305,3 +72305,16 @@ FAILED [AUTOPILOT c1b0ae617593] 2026-12-05 17:32:45 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-05 17:55 PST RUNNING LOG 2026-12-06 01:55 UTC. prE_ec 833 ps legacy-view probe ODB 1911230c1bd58d08, TT -30.613956 ps, FF +1.014952 ps, 50,655 full GRT nets / overflow 0. DRT iteration 18; most recently completed iteration had 9. Official 5_2_route.json router DRC pending; fresh full-die 6_final.odb DRC pending. Final exports present: none. Published-pack GRT and DRT run separately on epyc13 (packgrt and detail_packhold).
 - 2026-12-05 17:56 PST RESULT [QC-RESIDUE] sle_su_c CTS done: setup ws -96.99 ps (post-place measure -404.22), hold -196.50 before repair; now GRT. cl92: GRT TT before repair -271.43 (CTS +11.43), repair running. sle_su_l1: final GRT table overflow 37 (H 3, V 0), TT after GRT repair +20.06, detail route stage.
 - 2026-12-05 17:56 PST DIED [CODEX-X] ot-run oth-ubuntu-2198844-1796509080 on tolerant-swine: rc=2 after 13135 s, ended 17:56:51, log none, cmd: --hosts intel2 --mem 88 --threads 8 --disk 8 --dir /dev/shm/CODEX-X/control-merge -- python3 -I /dev/shm/CODEX-X/before-repair/measure_merge | class=NO-LOG cause=rc 2 after 13135 s: no log at none (the job named no log; stdout/stderr were not files)
+2026-12-06T01:58:57+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=3_place.odb | [WARNING STA-0450] virtual clock vclk can not be propagated.
+epyc7 mus_pinonly active | [INFO DRT-0195] Start 2nd optimization iteration.
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
