@@ -1,0 +1,23 @@
+total gp_movable 365764 resized_movable 622211 new in resized 256447 shared 365764
+threshold_nm_gt 0
+GP 19142 {'logic/other': 19142}
+3_4_new 161916 {'wire': 161241, 'load_slew': 521, 'fanout': 154}
+3_4_shared 19165 {'logic/other': 19165}
+threshold_nm_gt 1000
+GP 12775 {'logic/other': 12775}
+3_4_new 140475 {'wire': 140030, 'load_slew': 335, 'fanout': 110}
+3_4_shared 12790 {'logic/other': 12790}
+threshold_nm_gt 10000
+GP 5259 {'logic/other': 5259}
+3_4_new 95520 {'wire': 95428, 'load_slew': 57, 'fanout': 35}
+3_4_shared 5259 {'logic/other': 5259}
+threshold_nm_gt 25000
+GP 1289 {'logic/other': 1289}
+3_4_new 59776 {'wire': 59763, 'load_slew': 2, 'fanout': 11}
+3_4_shared 1289 {'logic/other': 1289}
+threshold_nm_gt 50000
+GP 96 {'logic/other': 96}
+3_4_new 20999 {'wire': 20999}
+3_4_shared 96 {'logic/other': 96}
+shared crossing obstacle boundary at resize: into 23 out 0
+new_instance_classes {'wire': 250097, 'load_slew': 4247, 'fanout': 2103}

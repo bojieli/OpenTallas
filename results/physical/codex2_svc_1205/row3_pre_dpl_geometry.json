@@ -1,0 +1,97 @@
+{
+  "movable": 343621,
+  "macros": 27,
+  "overlapping_macro": 62703,
+  "macro_depth_ge_um": {
+    "1": 55446,
+    "5": 40650,
+    "10": 33365,
+    "20": 21078,
+    "50": 2438,
+    "80": 0
+  },
+  "max_depth_um": 69.582,
+  "excess_same_origin": 384,
+  "maximum_at_one_origin": 9,
+  "by_macro": {
+    "u_bound.u_u_rsv_u_u_sx.g_r\\[0\\].g_h\\[1\\].u_hrow": 3525,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_l_6_u_sml": 1990,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_l_0_u_sml": 3813,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_l_1_u_sml": 3073,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_l_3_u_sml": 3634,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_p_1_u_smd": 2220,
+    "u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank\\[0\\].u_mem": 94,
+    "u_bound.u_u_rsv_u_u_sx.g_r\\[2\\].g_h\\[0\\].u_hrow": 5174,
+    "u_bound.u_u_rsv_u_u_sx.g_r\\[2\\].g_h\\[1\\].u_hrow": 4664,
+    "u_bound.u_u_rsv_u_u_sx.g_r\\[1\\].g_h\\[1\\].u_hrow": 4521,
+    "u_bound.u_u_rsv_u_u_sx.g_r\\[3\\].g_h\\[0\\].u_hrow": 3830,
+    "u_bound.u_u_rsv_u_u_sx.g_r\\[3\\].g_h\\[1\\].u_hrow": 5169,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_l_4_u_sml": 2763,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_p_2_u_smd": 1445,
+    "u_bound.u_u_rsv_u_u_sx.g_r\\[1\\].g_h\\[0\\].u_hrow": 2935,
+    "u_bound.u_u_rsv_u_u_sx.g_r\\[0\\].g_h\\[0\\].u_hrow": 2698,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_l_2_u_sml": 4028,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_p_0_u_smd": 1762,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_u_smc": 1881,
+    "u_bound.u_u_rsv_u_u_pbuf_mem.g_m\\[0\\].g_160.u_mem": 325,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_l_7_u_sml": 220,
+    "u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank\\[1\\].u_mem": 34,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_u_smr": 1464,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_p_3_u_smd": 721,
+    "u_bound.u_u_rsv_u_u_sms_u_smh_g_l_5_u_sml": 695,
+    "u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank\\[2\\].u_mem": 20,
+    "u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank\\[3\\].u_mem": 5
+  },
+  "deepest": [
+    [
+      69.582,
+      "wire238625",
+      "u_bound.u_u_rsv_u_u_sx.g_r\\[2\\].g_h\\[1\\].u_hrow"
+    ],
+    [
+      69.558,
+      "wire177499",
+      "u_bound.u_u_rsv_u_u_sx.g_r\\[2\\].g_h\\[0\\].u_hrow"
+    ],
+    [
+      69.542,
+      "wire174710",
+      "u_bound.u_u_rsv_u_u_sx.g_r\\[2\\].g_h\\[1\\].u_hrow"
+    ],
+    [
+      69.523,
+      "wire209837",
+      "u_bound.u_u_rsv_u_u_sx.g_r\\[2\\].g_h\\[1\\].u_hrow"
+    ],
+    [
+      69.51,
+      "wire168433",
+      "u_bound.u_u_rsv_u_u_sx.g_r\\[1\\].g_h\\[1\\].u_hrow"
+    ],
+    [
+      69.5,
+      "wire170888",
+      "u_bound.u_u_rsv_u_u_sx.g_r\\[3\\].g_h\\[0\\].u_hrow"
+    ],
+    [
+      69.486,
+      "wire209913",
+      "u_bound.u_u_rsv_u_u_sx.g_r\\[2\\].g_h\\[1\\].u_hrow"
+    ],
+    [
+      69.481,
+      "wire238883",
+      "u_bound.u_u_rsv_u_u_sx.g_r\\[1\\].g_h\\[1\\].u_hrow"
+    ],
+    [
+      69.458,
+      "wire195997",
+      "u_bound.u_u_rsv_u_u_sx.g_r\\[2\\].g_h\\[1\\].u_hrow"
+    ],
+    [
+      69.456,
+      "u_bound.u_bin_attn_i1/wire235299",
+      "u_bound.u_u_rsv_u_u_sx.g_r\\[1\\].g_h\\[1\\].u_hrow"
+    ]
+  ]
+}
