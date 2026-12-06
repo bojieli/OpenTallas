@@ -1,0 +1,1 @@
+- 2026-12-06 00:54 PST DONE [CODEX3-COLREP] ot-run oth-ubuntu-3819677-1796547138 on civil-redfish: rc=0 after 121 s, ended 08:54:14, log /srv/opentallas-scratch2/claude/CODEX3-COLREP/seed_paths_ff.otrun.log, cmd: --hosts epyc10 --dir /srv/opentallas-scratch2/claude/CODEX3-COLREP --mem 24 --threads 4 -- bash jobs/measure_seed.sh ff
