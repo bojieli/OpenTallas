@@ -75704,3 +75704,6 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
 - 2026-12-06 07:34 UTC [CODEX-K] native5p: 5_2_route in progress, calibrated GRT TT -62.3 / full FF -28.65 ps, router DRC pending, fresh final DRC pending. native5m: 5_2_route, calibrated GRT TT -15.98 / full FF -3.73 ps, router DRC 4, fresh final DRC pending. Final extracted timing and ROM-only merged count require the respective reports.
 - 2026-12-05 23:34 PST [CODEX2-SERDES] epyc7 oth-ubuntu-531943-1796529870, t13 merged-spacing repair:     Completing 80% with 6306 violations.
     elapsed time = 02:20:48, memory = 33772.94 (MB).
+- 2026-12-05 23:40 PST REVIEW NEEDED [VIS-REOWN -> NEARMISS, FP-CONVERGE-QC, COORD, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC sle_fw_v2__cl69f5e854 PLACE-GP render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/NEARMISS/sle_fw_v2__cl69f5e854_1205033545/gen/sle_fw_v2__cl69f5e854/vis_review/place-gp-1205-2300PST (39 min)
+  [redirect] NEARMISS -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
