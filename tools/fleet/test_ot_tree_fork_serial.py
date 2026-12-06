@@ -1,10 +1,12 @@
 """P-FORK-SERIAL (COORD 11-28 22:50): per-destination-host disk guard, one fork per destination host (bounded queue), shared same-manifest base."""
 import json
 import os
+import queue
 import threading
 import time
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -143,27 +145,53 @@ def test_shared_base_on_destination_disk(tmp_path, monkeypatch):
     assert TF.shared_base(str(src), str(tmp)) == ""
 
 
-def test_queue_is_fifo_and_only_head_time_counts(tmp_path):
-    first = TF.DestForkLock(out=lambda *_: None)
-    first.__enter__()
+def test_queue_is_fifo_and_only_head_time_counts(monkeypatch):
+    now = 10.0
+    polls = queue.Queue()
+    resume = {name: threading.Semaphore(0) for name in ("a", "b")}
+    a_holds_lock = threading.Event()
+    release_a = threading.Event()
     order, msgs = [], []
 
-    def waiter(name, wait_s):
-        with TF.DestForkLock(wait_s=wait_s, poll_s=0.05, out=msgs.append):
-            order.append(name)
-            time.sleep(0.3)
+    def poll(_interval):
+        name = threading.current_thread().name
+        polls.put(name)
+        assert resume[name].acquire(timeout=15)
 
-    a = threading.Thread(target=waiter, args=("a", 0.6))
-    a.start()
-    time.sleep(0.2)
-    b = threading.Thread(target=waiter, args=("b", 0.6))           # b waits behind a longer than its bound, yet never gives up
-    b.start()
-    time.sleep(0.4)
-    first.__exit__()
-    a.join(5)
-    b.join(5)
+    monkeypatch.setattr(TF, "time", SimpleNamespace(time=lambda: now, time_ns=time.time_ns, sleep=poll))
+
+    def waiter(name, wait_s):
+        with TF.DestForkLock(wait_s=wait_s, out=msgs.append):
+            order.append(name)
+            if name == "a":
+                a_holds_lock.set()
+                assert release_a.wait(15)
+
+    a = threading.Thread(name="a", target=waiter, args=("a", 10), daemon=True)
+    b = threading.Thread(name="b", target=waiter, args=("b", 1), daemon=True)
+    try:
+        with TF.DestForkLock(out=lambda *_: None):
+            a.start()
+            assert polls.get(timeout=15) == "a"
+            b.start()
+            assert polls.get(timeout=15) == "b"
+            now += 2                      # b has been queued for longer than its head budget.
+            resume["b"].release()
+            assert polls.get(timeout=15) == "b"
+            assert order == []
+        resume["a"].release()
+        assert a_holds_lock.wait(15)
+        resume["b"].release()
+        assert polls.get(timeout=15) == "b"  # b reaches the head and starts a fresh budget.
+        assert order == ["a"]
+    finally:
+        release_a.set()
+        for thread in (a, b):
+            if thread.ident is not None:
+                resume[thread.name].release()
+                thread.join(15)
     assert order == ["a", "b"]
-    assert any("position 2 of 2" in m for m in msgs)
+    assert any("position 2 of 2" in message for message in msgs)
 
 
 def test_plan_fork_is_served_before_a_bulk_fork_and_two_forks_run_together(tmp_path, monkeypatch):
