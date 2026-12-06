@@ -75961,3 +75961,5 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] REDESIGN-COL -> COORD (chain end XTAP2 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] REDESIGN-COL -> XTAP2 (stood down; chain REDESIGN-COL > XTAP2)
 - 2026-12-06T00:19:39-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
+- 2026-12-06 00:20 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 slice_station__t17 GRT render intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/slice_station__t17/gen/slice_station__t17/vis_review/grt-1205-2345PST (34 min)
+  [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
