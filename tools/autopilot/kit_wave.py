@@ -10508,7 +10508,13 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
     if other_tree and sp.get("gen_tools_manifest_sha"):  # FLOW-PRIVSPEC-R1: the wave's gen_tools_pin belongs to the wave tree, never to --tree
         sp.pop("gen_tools_manifest_sha", None)
     if not sp.get("gen_tools_manifest_sha"):
-        sp.update(rt_tools_fields(cfg, die))
+        kit_rtl = sp.get("kit_rtl") or {}
+        scoped_bind = bind_out or (kit_rtl.get("bind_out") if kit_rtl.get("mode") == "bind" else None)
+        default_bind = (cfg["dies"][die].get("kit_rtl") or {}).get("bind_out")
+        if not rt and not other_tree and scoped_bind and scoped_bind != default_bind:
+            sp.update(rt_tools_fields(cfg, die, bind_out=scoped_bind))
+        else:
+            sp.update(rt_tools_fields(cfg, die))
     ti = None
     if other_tree:                                       # FLOW-PRIVSPEC-R1 (item 7a): plan / bind / rt of --tree come from the tree, not the live wave
         ti = resolve_tree_inputs(cfg, die, item, sp, tree, host=host, bind_out=bind_out, rt=rt, plan=plan, probe=probe, rt_root=rt_root, fork_of=fork_of)
@@ -19224,8 +19230,12 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
     latest = latest_only(getattr(AP, "AP_DIR", None))
     if not sp.get("gen_tools_manifest_sha"):
         kit_rtl = sp.get("kit_rtl") or {}
-        bind_out = kit_rtl.get("bind_out") if latest and kit_rtl.get("mode") == "bind" else None
-        sp.update(rt_tools_fields(cfg, die, bind_out=bind_out) if bind_out else rt_tools_fields(cfg, die))
+        bind_out = kit_rtl.get("bind_out") if kit_rtl.get("mode") == "bind" else None
+        default_bind = (cfg["dies"][die].get("kit_rtl") or {}).get("bind_out")
+        if bind_out and (latest or bind_out != default_bind):
+            sp.update(rt_tools_fields(cfg, die, bind_out=bind_out))
+        else:
+            sp.update(rt_tools_fields(cfg, die))
     sp["item_disk_gb"] = item_disk_gb(cfg, die, r["item"], r.get("replicas"))
     sp["host_fall_gb_h"] = dict(cfg.get("_disk_fall") or {})
     _ret = spec_retired(cfg, sp)

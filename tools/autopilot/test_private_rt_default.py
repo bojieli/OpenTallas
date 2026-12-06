@@ -49,3 +49,19 @@ def test_private_spec_explicit_rt_wins_and_missing_snapshot_keeps_tree_tools(mon
     monkeypatch.setattr(KW, "private_rt_fields", missing)
     sp = KW.private_spec(c, D, I, "intel2")
     assert not sp.get("tools_sha") and "no rt snapshot" in sp["private_rt_default_unavailable"]
+
+
+def test_same_tree_private_spec_uses_the_explicit_bind_tools(monkeypatch, _no_plan_probe):
+    c = wave_cfg()
+    scoped = "/srv/opentallas-scratch2/claude/lane/scoped/bind"
+    calls = []
+
+    def rt_fields(cfg, die, root=None, bind_out=None):
+        calls.append(bind_out)
+        return {"tools_rt": "/rt/scoped", "tools_sha": "s" * 12}
+
+    monkeypatch.setattr(KW, "rt_tools_fields", rt_fields)
+    monkeypatch.setattr(KW, "apply_bind_landing", lambda *a, **k: None)
+    sp = KW.private_spec(c, D, I, "intel2", bind_out=scoped)
+    assert calls == [scoped]
+    assert sp["kit_rtl"]["bind_out"] == scoped and sp["tools_rt"] == "/rt/scoped"
