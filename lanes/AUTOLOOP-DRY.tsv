@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-05 19:22 PST
+# AUTOLOOP dry list 2026-12-05 19:32 PST
 # SETUP rows 77 measured (+15 left out: HBM parked 15) | HELD-REDESIGN 68, NOT-AUTO 4, WATCH 5
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 1, S81 3; held for redesign: KV 26, S81 42
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -19,7 +19,7 @@ WATCH	QC	cbx_q10__cl89936551_h	grt	-167.76	epyc10		QC-CB-SPREAD-R2 (lane silent)
 HELD-REDESIGN	KV	kv3_hgi_v3	grt	-174.08	epyc9	kv	KV-OWN-HG-R2+KV-ALLFIX	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100k-r5b-1203/items/kv3_hgi_v3/attempt_2/gen/kv3_hgi_v3
 HELD-REDESIGN	S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	grt	-178.32	epyc8	s81_col	S81-OWN-COLH10+S81-ALLFIX-INT	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/private/S81-NNFD-R3/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97_1203072546/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97
 HELD-REDESIGN	KV	kv3_hgi_v7	grt	-196.89	epyc10	kv	KV-OWN-HG-R2+KV-ALLFIX	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/items/kv3_hgi_v7/gen/kv3_hgi_v7
-HELD-REDESIGN	KV	kv3_pv_v8e	grt	-201.96	epyc9	kv	KV-OWN-PV-R2+KV-ALLFIX	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-SPREAD-PREP/kv3_pv_v8e_1204063444/gen/kv3_pv_v8e
+HELD-REDESIGN	KV	kv3_pv_v8e	grt	-201.96	epyc9	kv	KV-OWN-PV-R2+KV-ALLFIX	family kv under redesign (OWNER 12-03): no rebuild; NOPROG running epyc8 1_2_yosys /srv/opentallas-scratch2/claude/CODEX2-KVPV/v8/wave/physical/kv3_pv_v8e	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-SPREAD-PREP/kv3_pv_v8e_1204063444/gen/kv3_pv_v8e
 HELD-REDESIGN	S81	ot_s81sl_leaf__t27	grt	-227.33	epyc10	s81_leaf	LEAF-VP2	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/TOOL-TAPASSIGN/lat/B8_t27_cts/gen/ot_s81sl_leaf__t27
 HELD-REDESIGN	KV	kv3_hgi_v8	grt	-233.59	epyc9	kv	KV-OWN-HG-R2+KV-ALLFIX	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100g-c2-lockup-1130/items/kv3_hgi_v8/attempt_7/gen/kv3_hgi_v8
 HELD-REDESIGN	S81	serdes__t15__cla3d02796	grt	-240.72	epyc10	s81_misc	S81-SERDES-TAPSKEW+S81-ALLFIX-INT	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-SERDES/t15_unfold_1203/gen/serdes__t15__cla3d02796
