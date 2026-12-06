@@ -4,3 +4,4 @@
 - 2026-12-06 07:15 PST DIED [RETIRE-FIX] ot-push-main otpush-tolerant-swine-4098490 on tolerant-swine: rc=3 after 1 s, ended 07:15:26, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-12-06 07:24 PST DIED [RETIRE-FIX] ot-push-main otpush-tolerant-swine-201822 on tolerant-swine: rc=3 after 1 s, ended 07:24:01, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-12-06 07:24 PST DONE [RETIRE-FIX] ot-push-main otpush-tolerant-swine-228543 on tolerant-swine: rc=0 after 12 s, ended 07:24:47, log none, cmd: ot-push-main 
+- 2026-12-06 07:25 PST DIED [RETIRE-FIX] ot-push-main otpush-tolerant-swine-3924813 on tolerant-swine: rc=1 after 902 s, ended 07:25:55, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 1, no log line
