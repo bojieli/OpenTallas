@@ -10,3 +10,4 @@
 - 2026-12-06 09:45 PST DONE [TILES2] ot-push-main otpush-tolerant-swine-1225383 on tolerant-swine: rc=0 after 34 s, ended 09:45:33, log none, cmd: ot-push-main 
 - 2026-12-06 09:53 PST DIED [TILES2] ot-push-main otpush-tolerant-swine-1734466 on tolerant-swine: rc=4 after 10 s, ended 09:53:38, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-06 09:54 PST DIED [TILES2] ot-push-main otpush-tolerant-swine-1746886 on tolerant-swine: rc=4 after 20 s, ended 09:54:06, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-06 09:56 PST DONE [TILES2] ot-push-main otpush-tolerant-swine-1772574 on tolerant-swine: rc=0 after 112 s, ended 09:56:04, log none, cmd: ot-push-main 
