@@ -83173,3 +83173,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/helper unit oth-ubuntu-2406872-1796580030 
   [redirect] QC-TIMING-SUC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 10:22 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> REDESIGN-COL, XTAP2; cc FP-CONVERGE-S81] 2 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 gen3r PLACE-GP 51h35m epyc7:/srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/gen3r/ot_s81_bftile__t1/vis_review/place-gp-1204-0630PST | S81 gen3r GRT 50h50m epyc7:/srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/gen3r/ot_s81_bftile__t1/vis_review/grt-1204-0715PST
   [redirect] REDESIGN-COL -> XTAP2 (stood down; chain REDESIGN-COL > XTAP2)
+- 2026-12-06 10:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel2 /usr/local/bin/ot-heavy-reconcile differs from main tools/fleet/ot-heavy-reconcile (live-only copy)
