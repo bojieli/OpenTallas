@@ -76631,3 +76631,5 @@ Method: kw43-wave-1109n item/private trees >1.5 GB protected ONLY by an ancestor
   - intel2 pid 974157 206 h lane LEC-R3 (last post 143 h ago): bash waiter.sh
   - epyc8 pid 1711434 171 h lane kv-int-r3 (last post 103 h ago): bash -c until grep -q "RAN on" /srv/opentallas-scratch2/claude/kv-int-r3/pcin/fork8.out; do sleep 10; done; ta
   - epyc8 pid 1728094 171 h lane kv-int-r3 (last post 103 h ago): bash -c until grep -q "RAN on" /srv/opentallas-scratch2/claude/kv-int-r3/pcin/fork8.out; do sleep 15; done; ta
+- 2026-12-06 01:17 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-R3-FW, QC-PUB; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC slw_fw_v3 PLACE-GP 148h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/QC-R3-FW/slw_fw_v3_1130033319/gen/slw_fw_v3/vis_review/place-gp-1129-2100PST
+  [redirect] QC-R3-FW -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
