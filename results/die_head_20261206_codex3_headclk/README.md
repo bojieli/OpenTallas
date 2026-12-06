@@ -44,3 +44,27 @@ It sets GRT capacity reductions to 0.12 on M2/M3 and 0.15 on M4 through M8.
 The routing layer bounds, tap geometry, power geometry, and timing
 constraints come from the same reset-ECO checkpoint. It uses the same
 direct ORFS runner as H and keeps the native GRT and DRT outcomes.
+
+## 12-06 restart
+
+The lower-derate native R arm ran on epyc9 and finished GRT with 8,663
+estimated overflow across 145,171 guided nets. The previous simultaneous
+routing arm had 68,271 estimated overflow. The saved failed GRT ODB is the
+input to the new R DRT run. All 1,612,373 guide boxes matched before and
+after clearing the congestion flags. The per-net box and layer digest was
+d55575ee7d8c20253b129abaeebdadaba84365bce241921cf547cecaa549c25d.
+The resumed detailed-route unit is codex3-headclk-r-capacity-drt-e9.service
+(oth-ubuntu-2913533-1796570358). Detailed routing and extracted STA are open.
+
+H continues its native FastRoute arm on epyc10. The CUGR arm starts from
+the same H CTS ODB and SDC and uses 6% routing capacity reductions on
+M2/M3 and 2.5% on M4 through M8. This arm skips the ORFS incremental GRT
+timing repair. It uses the standard DRT, fill, and finish stages.
+
+Each stage-1 export uses the completed 5_2_route ODB and writes a DEF and
+SHA-256 receipt before the fresh DRC and short scan. The timing services
+wait for the routed export receipt and final partition SPEF, then use
+the scoped clock's routed ODB, extraction manifest, and physical tap
+locations. The H host has the byte-identical source tree. The merged
+layout check waits for the timing record and validates that any empty
+macro falls within the owner's allowed classes.
