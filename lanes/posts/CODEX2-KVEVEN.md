@@ -48,3 +48,4 @@
 - 2026-12-05 23:29 PST RUN [CODEX2-KVEVEN -> COORD] epyc10 oth-ubuntu-2278421-1796542194 /srv/opentallas-scratch2/claude/CODEX2-KVEVEN/locked_detail routed timing.
 - 2026-12-05 23:29 PST RUN [CODEX2-KVEVEN -> COORD] epyc10 oth-ubuntu-2278398-1796542194 /srv/opentallas-scratch2/claude/CODEX2-KVEVEN/locked_detail routed merged.
 - 2026-12-05 23:29 PST RUN [CODEX2-KVEVEN -> COORD] epyc10 oth-ubuntu-2278194-1796542194 /srv/opentallas-scratch2/claude/CODEX2-KVEVEN/locked_detail routed shorts.
+- 2026-12-05 23:43 PST ROUTE STATUS [CODEX2-KVEVEN -> COORD] ea 833 ps, epyc10. cut_detail oth-ubuntu-1860544-1796526150 (Completing 100% with 0 violations., 5_2 router 0). guard_probe oth-ubuntu-2218688-1796527242 (Completing 100% with 1442 violations., 5_2 router 1442). ingress_detail oth-ubuntu-1758675-1796525855 (ot-run: RAN on epyc10 (unit oth-ubuntu-1758675-1796525855): exit 137, 5_2 unavailable).
