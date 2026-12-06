@@ -44,3 +44,9 @@ def test_resign_entry_without_database_file_gets_the_hash(tmp_path, monkeypatch)
     verdicts = tmp_path / "v.tsv"
     verdicts.write_text("\t".join([BAD, "r", "h:/k", "kv", "qkd_ahub", "FAIL", "89", "d"]) + "\n")
     assert G.latest_verdicts(G._rows(verdicts))[got["/k/sign_je/signoff.json"]][5] == "FAIL"
+
+
+def test_a_false_pass_hold_follows_the_database_other_evidence_holds_do_not():
+    why = G.LOGIC_EMPTY_HOLD + ": cbf: node empty; record 38d05ccfc27a database 61d58a295f71"
+    assert G.hold_ids(why) == ({"38d05ccfc27a"}, {"61d58a295f71"})
+    assert G.hold_ids("KNOWN-DEFECT[C-PARENT-PAIR]: x; record 38d05ccfc27a database 61d58a295f71")[1] == set()
