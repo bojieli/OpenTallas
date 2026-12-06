@@ -84790,3 +84790,4 @@ epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.s
 epyc9: ok
 epyc10: codex3-headclk-h-direct-e10.service,codex3-headclk-h-merged7-e10.service,codex3-headclk-h-stage1-e10.service,codex3-headclk-h-timing7-e10.service
 epyc13: ok
+2026-12-06 13:25 PST | CODEX3-COLHOLD | pv6a2b031b standard single-pass GRT retry admitted epyc8 oth-ubuntu-9947-1796591860 after 448 s memory wait. Starts at the hash-recorded CTS checkpoints with clock-first disabled and no optional tap pre-pass. Original pva8c07948 run remains active; no new routed or timing evidence.
