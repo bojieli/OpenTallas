@@ -26,6 +26,17 @@ proc clock_root {net} {
     error "clock depth exceeded"
 }
 set donors {}
+set arrivals {}
+set profile [open /work/input-arrivals.tsv]
+while {[gets $profile row] >= 0} {
+    lassign [split $row "\t"] name arrival
+    dict set arrivals $name $arrival
+}
+close $profile
+set clkbuf [[ord::get_db] findMaster BUFx16f_ASAP7_75t_R]
+set banknets {}
+set banksizes {}
+set nbank 0
 set instances {}
 set macros 0
 foreach inst [$block getInsts] {
@@ -40,17 +51,31 @@ foreach inst [$block getInsts] {
     if {![string match clkbuf_leaf_* $name]} continue
     set net [[signal_pin $inst OUTPUT] getNet]
     set root [clock_root $net]
-    if {$root ne ""} {dict lappend donors $root [list $net {*}[$inst getLocation]]}
+    if {$root ne ""} {
+        set parent [[signal_pin $inst INPUT] getNet]
+        set source [driver $parent]
+        if {$source ne "NULL"} {dict set donors $root $parent [$source getLocation]}
+    }
 }
 if {$macros != 4} {error "found $macros hard children"}
 set moved 0
 set copies 0
 set loads {}
+proc near_clock {branches x y} {
+    set best Inf
+    set result {}
+    dict for {net loc} $branches {
+        lassign $loc dx dy
+        set dist [expr {abs($dx-$x)+abs($dy-$y)}]
+        if {$dist<$best} {set best $dist; set result [list $net $dist]}
+    }
+    return $result
+}
 set report [open /work/moved.tsv w]
 set f [open /work/baseline.tsv r]
 while {[gets $f line] >= 0} {
     lassign [split $line "\t"] slack endpoint start
-    if {$slack > 40 || ![string match a_bt_i* $start] || ![string match lkf_*/D $endpoint]} continue
+    if {$slack > 25 || ![string match a_bt_i* $start] || ![string match lkf_*/D $endpoint]} continue
     set inst [dict get $instances [string range $endpoint 0 end-2]]
     set d [$inst findITerm D]
     set q [$inst findITerm QN]
@@ -60,6 +85,7 @@ while {[gets $f line] >= 0} {
     if {$root eq "" || ![dict exists $donors $root]} continue
     lassign [$inst getLocation] x y
     set net [$d getNet]
+    set da [dict get $arrivals "[$inst getName]/D"]
     set chain {}
     set best {}
     set score Inf
@@ -69,27 +95,38 @@ while {[gets $f line] >= 0} {
         lassign [$buf getLocation] bx by
         lappend chain $buf
         set dist [expr {abs($x-$bx)+abs($y-$by)}]
-        set cost [expr {abs($dist-230000)}]
-        if {$dist >= 90000 && $dist <= 350000 && $cost < $score} {
-            set score $cost
-            set best [list $net $bx $by [lreverse [lrange $chain 0 end-1]]]
+        set before "[$buf getName]/[[[signal_pin $buf INPUT] getMTerm] getName]"
+        if {![dict exists $arrivals $before]} break
+        set saved [expr {$da-[dict get $arrivals $before]-30}]
+        lassign [near_clock [dict get $donors $root] $bx $by] parent ckdist
+        if {$ckdist<=160000 && $saved>40 && $dist<=340000} {
+            # Prefer the nearest useful register cut with 45 ps predicted input margin.
+            set missing [expr {max(0,45-$slack-$saved)}]
+            set cost [expr {$dist+0.4*$ckdist+2500*$missing}]
+            if {$cost<$score} {
+                set score $cost
+                set best [list $net $bx $by [lreverse [lrange $chain 0 end-1]] $parent]
+            }
         }
         set net [[signal_pin $buf INPUT] getNet]
     }
     if {![llength $best]} continue
-    lassign $best net bx by tail
-    set nearest Inf
-    set newclk ""
-    foreach donor [dict get $donors $root] {
-        lassign $donor leaf dx dy
-        if {![dict exists $loads $leaf]} {dict set loads $leaf [expr {[llength [$leaf getITerms]]-1}]}
-        set used [dict get $loads $leaf]
-        if {$used >= 16} continue
-        set cost [expr {abs($bx-$dx)+abs($by-$dy)+3000*$used}]
-        if {$cost < $nearest} {set nearest $cost; set newclk $leaf}
+    lassign $best net bx by tail parent
+    set key [list $parent [expr {$bx/32000}] [expr {$by/32000}]]
+    if {![dict exists $banksizes $key] || [dict get $banksizes $key]>=10} {
+        incr nbank
+        set driver [odb::dbInst_create $block $clkbuf retclk_$nbank]
+        $driver setPlacementStatus PLACED
+        $driver setLocation $bx $by
+        set newclk [odb::dbNet_create $block retclknet_$nbank]
+        $newclk setSigType CLOCK
+        [$driver findITerm A] connect $parent
+        [$driver findITerm Y] connect $newclk
+        dict set banknets $key $newclk
+        dict set banksizes $key 0
     }
-    if {$newclk eq ""} continue
-    dict incr loads $newclk
+    dict incr banksizes $key
+    set newclk [dict get $banknets $key]
     set out [$q getNet]
     incr moved
     $d connect $net
@@ -98,7 +135,13 @@ while {[gets $f line] >= 0} {
     $inst setLocation $bx $by
     # Recreate only the non-inverting buffer suffix on the registered side.
     # Existing branches of the original broadcast tree still carry unregistered data.
-    set prev $q
+    set launch [odb::dbInst_create $block $clkbuf retlaunch_$moved]
+    $launch setLocation $bx $by
+    $launch setPlacementStatus PLACED
+    set local [odb::dbNet_create $block retlaunchwire_$moved]
+    $q connect $local
+    [$launch findITerm A] connect $local
+    set prev [$launch findITerm Y]
     foreach src $tail {
         incr copies
         set buf [odb::dbInst_create $block [$src getMaster] "retbuf_$copies"]
@@ -115,7 +158,7 @@ while {[gets $f line] >= 0} {
 close $f
 close $report
 if {!$moved} {error "no registers moved"}
-puts "RETIMED registers=$moved cloned_buffers=$copies"
+puts "RETIMED registers=$moved cloned_buffers=$copies new_clock_leaves=$nbank"
 detailed_placement -max_displacement {200 60}
 check_placement
 source /work/pg_connect.tcl
