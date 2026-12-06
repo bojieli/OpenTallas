@@ -1,0 +1,24 @@
+# syn.sh 16 0 (DEPTH CRCREG): yosys 0.68 + abc -D 833, ASAP7 RVT TT NLDM; landing store + its boundary registers + CRC16 tree
+  mapped 10009 $_DFF_P_ cells to \DFFHQNx1_ASAP7_75t_R cells.
+    42642 5.51E+03 cells
+       30   11.372   DFFASRHQNx1_ASAP7_75t_R
+    10009 2.92E+03   DFFHQNx1_ASAP7_75t_R
+   Chip area for module '\pe_land_wrap': 5514.053940
+# OpenSTA, ideal clock 833 ps, NO buffering / sizing of high-fanout nets, no wires (NOT a closure result):
+Startpoint: _75581_ (rising edge-triggered flip-flop clocked by ck)
+Endpoint: _74484_ (rising edge-triggered flip-flop clocked by ck)
+              -19777.9   slack (VIOLATED)
+wns max -19777.87
+    30    0.0    0.0 ^ rst_n (in)
+     7   59.4   59.4 v _75581_/QN (DFFHQNx1_ASAP7_75t_R)
+  1917 10195.0 10254.3 ^ _68687_/Y (NAND2xp33_ASAP7_75t_R)
+     1 2596.9 12851.3 ^ _68725_/Y (OA222x2_ASAP7_75t_R)
+     1   52.4 12903.7 v _68726_/Y (OAI211xp5_ASAP7_75t_R)
+     1  215.7 13119.4 ^ _68729_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+     1   47.2 13166.6 v _68730_/Y (AOI21xp33_ASAP7_75t_R)
+     1   87.0 13253.6 v _68783_/Y (XNOR2xp5_ASAP7_75t_R)
+     2   38.3 13291.9 ^ _68784_/Y (NOR4xp25_ASAP7_75t_R)
+     4   36.2 13328.1 v _68785_/Y (NAND2xp33_ASAP7_75t_R)
+    19   80.1 13408.2 ^ _68793_/Y (NAND3xp33_ASAP7_75t_R)
+  1105 5649.2 19057.4 v _47122_/Y (NAND5xp2_ASAP7_75t_R)
+     1 1393.8 20451.2 ^ _64787_/Y (NAND2xp33_ASAP7_75t_R)
