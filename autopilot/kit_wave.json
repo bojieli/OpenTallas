@@ -47783,7 +47783,6 @@
    },
    "gen_hosts": [
     "epyc8",
-    "epyc9",
     "epyc10",
     "epyc13"
    ],
@@ -57748,7 +57747,6 @@
    "rollback_tree": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002r_1205",
    "prev_gen_hosts_derive": [
     "epyc8",
-    "epyc7",
     "epyc9",
     "epyc10",
     "epyc13"
