@@ -32,9 +32,13 @@ def snapshot(filename, ingress):
             inputs.add(name)
         elif port.getIoType() == "OUTPUT":
             endpoints[("port", name)] = net
+    nonblock_area = 0
     for cell in block.getInsts():
         name = cell.getName()
-        master = cell.getMaster().getName()
+        m = cell.getMaster()
+        if not m.isBlock():
+            nonblock_area += m.getWidth() * m.getHeight()
+        master = m.getName()
         new_ff = ingress and name.startswith("ingress_ff_")
         if not (new_ff or unary(master)):
             inventory[name] = master
@@ -71,13 +75,14 @@ def snapshot(filename, ingress):
             return root, parity ^ inverted, ranks + registered
         return driver, 0, 0
 
-    return inventory, {end: source(net) for end, net in endpoints.items()}, inputs
+    area_um2 = nonblock_area / block.getDbUnitsPerMicron() ** 2
+    return inventory, {end: source(net) for end, net in endpoints.items()}, inputs, area_um2
 
 
 def main():
     ingress = os.environ["VARIANT"] == "ingress"
-    before, sources, inputs = snapshot("/work/input.odb", False)
-    after, changed, _ = snapshot("/work/cor.odb", ingress)
+    before, sources, inputs, old_area = snapshot("/work/input.odb", False)
+    after, changed, _, area = snapshot("/work/cor.odb", ingress)
     clocks = {"clk", "clk_t1", "clk_t2", "clk_t3", "clk_c1", "clk_c2", "clk_c3", "clk_c4"}
     mismatches = []
     classes = collections.Counter()
@@ -90,7 +95,8 @@ def main():
             mismatches.append((end, expected, changed.get(end)))
         classes["input rank" if delayed else "same cycle"] += 1
     summary = dict(original_cells=len(before), candidate_cells=len(after),
-                   inventory_equal=before == after, endpoints=dict(classes),
+                   base_nonblock_area_um2=old_area, candidate_nonblock_area_um2=area,
+                   added_area_um2=area - old_area, inventory_equal=before == after, endpoints=dict(classes),
                    mismatches=len(mismatches), examples=sorted(mismatches)[:15])
     with open("/work/connectivity.json", "x") as f:
         json.dump(summary, f, indent=2)
