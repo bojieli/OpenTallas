@@ -292,12 +292,13 @@ for root, dirs, files in os.walk(K):
         new, changed = txt, False
         # a path that is only named in a comment is not read (pg_pair_cap.tcl line 1 named drt0255-proof/... and failed 6 QC kits):
         # whole-line # comments and trailing "  # ..." comments are not scanned (.mk .sh .tcl .sdc .py; .f has none)
-        code = "\n".join("" if ln.lstrip().startswith("#") else re.split(r"(?:\s|;)#", ln, 1)[0] for ln in txt.splitlines())
+        code = "\n".join("" if ln.lstrip().startswith("#") else re.split(r"(?:\s|;)#", ln, maxsplit=1)[0] for ln in txt.splitlines())
         for m in sorted(set(pat.findall(code)), key=len, reverse=True):
             a = m.rstrip("/")
             if a.startswith(K.rstrip("/")) or a.startswith(W.rstrip("/")): continue
             if re.search(r"[*?\[]", a) or re.fullmatch(r"/(?:srv|home)/[^/]+(?:/claude)?", a) or a.rstrip("/").endswith("/claude"): continue   # globs / roots of the script's own search, not files
-            if re.fullmatch(r"/srv/[^/]+/claude/rt(?:/.*)?", a): continue   # STAGE1-PROFILE 12-06 (LEAF-REG t13 / t3: kit_resume.py RT_ROOT -> IMPOSSIBLE BIGDIR): the fleet runtime root and its snapshots are the tools every host has, never a kit input to copy in
+            # kit_resume discovers the runtime from its root. Concrete tool files are still kit inputs.
+            if re.fullmatch(r"/srv/[^/]+/claude/rt", a): continue
             if MODE != "copy":
                 rows.append((os.path.relpath(p, K), "OUTSIDE", a)); continue
             r = copy_in(a)
@@ -4808,6 +4809,8 @@ RULES = [
     # then it is the failure of the kit, not the deletion process"; aggressive cleanup runs on all hosts): a missing absolute
     # path outside the item's own job folder is KIT_NOT_SELF_CONTAINED.  The fix is in the kit recipe (copy the file into the
     # kit at staging), never a restore or a cleanup guard.  Class FLOW (no blind retry), the reason carries the name.
+    ("FLOW", r"^selfcontained$", r"(?m)^SELFCONT\t[^\t]+\t(?:MISSING|IMPOSSIBLE[^\t]*|OUTSIDE)\t",
+     "KIT_NOT_SELF_CONTAINED: kit recipe must copy the file into the kit at staging"),
     ("FLOW", None, lambda t: kit_not_self_contained(t), "KIT_NOT_SELF_CONTAINED: kit recipe must copy the file into the kit at staging"),
     ("FLOW", r"^kit_topology$", r"No such file|can.t open file|ImportError|ModuleNotFoundError",
      "captured source cohort lacks canonical topology preparation capability/input"),

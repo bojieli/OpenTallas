@@ -37,6 +37,33 @@ class T(unittest.TestCase):
             rows = [l for l in r.stdout.splitlines() if l.startswith("SELFCONT\t")]
             self.assertEqual(len(rows), 1, r.stdout); self.assertTrue(rows[0].endswith("/other/real.tcl"))
 
+    def test_runtime_search_root_is_skipped_but_concrete_tool_is_scanned(self):
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            kit = Path(d) / "kit"
+            kit.mkdir()
+            runtime = "/srv/opentallas-scratch2/claude/rt"
+            helper = f"{runtime}/current/tools/die_plan/odb_short_scan.py"
+            (kit / "signoff.py").write_text(f'RT_ROOT = "{runtime}"\nHELPER = "{helper}"\n')
+            result = subprocess.run(
+                [sys.executable, "-I", "-Werror::DeprecationWarning", "-c", kw.SELFCONT_PY, str(kit), d],
+                check=True, capture_output=True, text=True,
+            )
+            self.assertEqual(result.stdout.splitlines(), [
+                f"SELFCONT\tsignoff.py\tOUTSIDE\t{helper}", "SELFCONT_COUNT 1 BAD 0",
+            ])
+
+    def test_classification_reports_the_scan_error(self):
+        log = (
+            "SELFCONT\tkit_resume.py\tIMPOSSIBLE BIGDIR\t/srv/scratch/claude/rt\n"
+            "SELFCONT_COUNT 1 BAD 1\n"
+            "<string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument"
+        )
+        cls, why = kw.classify("selfcontained", log)
+        self.assertEqual(cls, "FLOW")
+        self.assertIn("IMPOSSIBLE BIGDIR", why)
+        self.assertNotIn("DeprecationWarning", why)
+
     def test_copy_in(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:
