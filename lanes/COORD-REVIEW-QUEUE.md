@@ -73969,3 +73969,5 @@ Additional exact units (all epyc8): oth-ubuntu-2523980-1796527434, oth-ubuntu-25
 - 2026-12-05T19:49:56-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — Completing 10% with 566824 violations. | epyc10 pvcd8810ba — Completing 90% with 344974 violations. | intel2 pv110cabb8 pre-repair DRT — Completing 30% with 27 violations.
 - 2026-12-05 19:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC cbn_q11__cl49ae4555 PLACE-GP owner kw43-wave-1109n (64 min since queued, epyc13). 
 - 2026-12-05 19:50 PST ALERT NO-PROGRESS qwen_kvsys: 85 eligible rows, 0 KIT-WAVE LAUNCH for 84 min (last 18:26) and 0 private-spec launches for 60 min (last 19:00 ot-run VIS-REOWN kv3_pve); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x1
+2026-12-05T19:50:14-08:00 Composite initial epyc8 GRT launcher oth-ubuntu-3731837-1796528959 exited during immutable staging (copytree supplied str to Path-only hardlink helper). Corrected exact input handling; no router launched in that unit.
+2026-12-06T03:50:15Z Full die planned 775, cuts ready 661, tile validation complete 57, failed 0. Units and artifacts under epyc9 CODEX2-HEADDIE/full.
