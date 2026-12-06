@@ -1,0 +1,10 @@
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-3081395-1796528104 after 1 s
+RESULT step=before wns=-104.24383620220458 tns=-884.799237415557
+SPUR_PROOF sx45 fanin=BUFx12f_ASAP7_75t_SL parity=1 old=12 new=13
+RESULT step=spur wns=-35.01565718047586 tns=-650.6738507348506
+SX_LEAF long=25.0
+RESULT step=final wns=-35.01565718047586 tns=-650.6738507348506
+RESULT step=kit wns=-17.856383110211752 tns=-190.16993611447094
+RESULT step=calibrated wns=-35.240366321557886 tns=-395.369766285042
+LAST_FINISHED
+ot-run: RAN on epyc8 (unit oth-ubuntu-3081395-1796528104): exit 0

@@ -1,0 +1,1 @@
+{"schema": "opentallas.pg_rail_check.v1", "rows": 29282, "bad": 0, "no_rail": 0, "no_stack_via": 0, "same_polarity": 0, "blocking": 1, "verdict": "PASS"}

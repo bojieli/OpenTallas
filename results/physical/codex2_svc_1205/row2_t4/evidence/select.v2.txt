@@ -1,0 +1,5 @@
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-591330-1796525349 after 2 s
+RESULT step=before wns=-715.8466070760238 tns=-84400.00021510571
+RESULT step=repaired wns=-136.3167362218503 tns=-13321.670930761547
+RESULT step=legal wns=-136.3167362218503 tns=-13321.670930761547
+ot-run: RAN on epyc8 (unit oth-ubuntu-591330-1796525349): exit 0

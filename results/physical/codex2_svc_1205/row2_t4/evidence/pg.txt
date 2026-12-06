@@ -1,0 +1,3 @@
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-3810397-1796524399 after 3 s
+PG_PIN_CHECK RESULT PASS pins=8767 bad_pins=0 cells=0 bad_cells=0 fixed_under_crossing=0 band_um=80 dbu=1000
+ot-run: RAN on epyc8 (unit oth-ubuntu-3810397-1796524399): exit 0

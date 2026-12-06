@@ -1,0 +1,4 @@
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-3433172-1796528567 after 1 s
+svc_arrival_check: FAIL baseline=bound misaligned_nodes=13 torn_words=3
+   ROOT_GO_UNPROVEN sid 9 needs e_minus_w 9
+ot-run: RAN on epyc8 (unit oth-ubuntu-3433172-1796528567): exit 1

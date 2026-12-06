@@ -1,0 +1,6 @@
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-1497136-1796526289 after 235 s
+RESULT step=before wns=-136.3167362218503 tns=-9853.761401795353
+FSTART constrained WEN=472
+CLAND_COMPACT fraction=0.30 targets=495 moved=432 max_dbu=93150
+RESULT step=legal wns=-136.3167362218503 tns=-3445.1455159783213
+ot-run: RAN on epyc8 (unit oth-ubuntu-1497136-1796526289): exit 0
