@@ -6464,7 +6464,22 @@
     "kv3_pc_v3@3:fix=b39e204f609b",
     "kv3_pc_v1__cl23f6a148@2:fix=b39e204f609b",
     "kv3_pv@6",
-    "kv3_pv_v3e@2"
+    "kv3_pv_v3e@2",
+    "kv3_hg@4:fix=029eee4ef740",
+    "kv3_hg_v1__r889141819@6:fix=029eee4ef740",
+    "kv3_hg_v1__r88f4bfb40@6:fix=029eee4ef740",
+    "kv3_hg_v1p2@4:fix=029eee4ef740",
+    "kv3_hg_v1p3__r81da466fe@4:fix=029eee4ef740",
+    "kv3_hg_v1p3__r838481cd7@6:fix=029eee4ef740",
+    "kv3_hg_v1p3__r8c662a835@6:fix=029eee4ef740",
+    "kv3_hg_v1p4@4:fix=029eee4ef740",
+    "kv3_hg_v1p6@4:fix=029eee4ef740",
+    "kv3_hgi_v1__cl141fc26e@6:fix=029eee4ef740",
+    "kv3_hgi_v2__cle0015330@4:fix=029eee4ef740",
+    "kv3_hgi_v3@5:fix=029eee4ef740",
+    "kv3_hgi_v4@5:fix=029eee4ef740",
+    "kv3_hgi_v7@5:fix=029eee4ef740",
+    "kv3_hgi_v8@6:fix=029eee4ef740"
    ],
    "hold_release_on": {
     "kv3_hg*": "event_adopt:KV-D28",
