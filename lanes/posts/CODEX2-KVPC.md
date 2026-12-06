@@ -100,3 +100,4 @@
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 21:43 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc9 route oth-ubuntu-3773119-1796523121. Latest router line [INFO GRT-0102] Start extra iteration 27/60. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 21:49 PST RUN epyc10 oth-ubuntu-3714935-1796532242 guided TT STA, /srv/opentallas-scratch2/claude/CODEX2-KVPC/checks/guided.receipt. Global-route estimate; detailed-route milestone tracked separately.
