@@ -1,0 +1,1 @@
+- 2026-12-05 18:20 PST DONE [CODEX2-BFT] ot-run oth-ubuntu-3346180-1796523235 on loved-redfish: rc=0 after 409 s, ended 02:20:40, log /srv/opentallas-scratch2/claude/CODEX2-BFT/r1/try.log, cmd: --hosts epyc7 --mem 32 --threads 8 --dir /srv/opentallas-scratch2/claude/CODEX2-BFT/r1 -- bash try.sh
