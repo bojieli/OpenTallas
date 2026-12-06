@@ -72024,3 +72024,4 @@ e7 165 (98 %), e8 394 (95 %), e9 262 (97 %), e10 335 (96 %), e13 248 (97 %), hub
   [redirect] KV-GEOM-STUCK -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 17:10 PST REVIEW NEEDED [VIS-REOWN -> QC-ALLFIX, FP-CONVERGE-QC, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC work GRT render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/so_457516_pg_96381-grt-1205-1630PST (39 min)
   [redirect] QC-ALLFIX -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 17:10 PST [CODEX-R] arm3 DRT iteration 3 at 60%, 821 in-progress markers; arm2i DRT iteration 3 at 50%, 22 in-progress markers. Seed router DRC 0, fresh seed standalone 1656.
