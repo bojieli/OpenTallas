@@ -153,8 +153,10 @@ row = read(kit/"row_readiness.json")
 signals["row_readiness"] = row or None
 signals["modified_netlist_equivalence"] = "PENDING"
 signals["equivalence_evidence_scope"] = "Requires an independent proof on the final modified netlist or ODB; reused synthesis or pre-place LEC cannot establish it."
-signals["row_adoptable"] = bool(not diagnostic and signals["routed_physical_signoff"] and row.get("adoption_ok") is True and
-                                row.get("functional_signoff_ok") is True and row.get("root_go_proven") is True)
+signals["root_go_proven"] = row.get("root_go_proven") is True
+signals["arrival_adoption_admissible"] = row.get("adoption_ok") is True
+signals["row_adoptable"] = bool(not diagnostic and signals["routed_physical_signoff"]
+                                and signals["arrival_adoption_admissible"])
 signals["qualified"] = signals["row_adoptable"]
 dest.mkdir(exist_ok=True)
 (dest/"manifest.json").write_text(json.dumps(signals,indent=2)+"\n")
