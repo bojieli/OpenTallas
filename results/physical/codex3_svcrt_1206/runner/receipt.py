@@ -40,7 +40,7 @@ cov=read(audit/"coverage.json"); merged=read(kit/"merged_gds_drc/verdict.json")
 native_cells=read(kit/"merged_gds_drc/parent_cells.json")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from clock_period import core_clock_period
-from tap_sink_receipt import record as record_tap_sinks
+from timing_witness import tap_witness
 final_sdc = base/"6_final.sdc"
 final_clock = core_clock_period(final_sdc) if final_sdc.is_file() else None
 expected = set()
@@ -93,37 +93,7 @@ for p in audit.iterdir():
     if p.is_file():save(p,Path("audit")/p.name)
 layout=("routed/6_final.gds" in files or "evidence/merged.gds" in files)
 routed=all("routed/6_final."+ext in files for ext in ("odb","v","sdc","spef","def")) and layout
-# The receipt requires a fresh STA row witness from each final-route corner.
-# Both logs must come from this attempt and the session must load its own final
-# ODB and SPEF before propagating the physical clock trees.
-corner_witness = {}
-tap_scope = {}
-for name in ("tt", "ff"):
-    c = (rec.get("corners") or {}).get(name, {})
-    session = so.parent/name/"session.tcl"
-    log = so.parent/name/"sta.log"
-    program = text(session)
-    corner_log = text(log)
-    measured = re.findall(r" (clk(?:_t[0-9]+|_c[0-9]+)?)=-?[0-9.]+\(", next(
-        (line for line in corner_log.splitlines() if line.startswith("OT_TAP_RC mean(min-max,sinks):")), ""))
-    sites = dict((row[0], row[1:]) for row in re.findall(
-        r"^SVCRT_TAP_SITE (\S+) (-?\d+) (-?\d+) (-?\d+) (-?\d+)$", corner_log,re.M))
-    site_units = re.search(r"^SVCRT_TAP_DONE (\d+)$", corner_log,re.M)
-    if site_units:
-        tap_scope[name] = record_tap_sinks(out, so.parent/name, measured, sites)
-    required = (base/"6_final.odb",base/"6_final.spef",base/"6_final.sdc")
-    if (c.get("done") is True and c.get("rc") == 0 and not c.get("errors")
-            and c.get("parasitics") == "spef" and measured and site_units
-            and tap_scope[name]["valid"]
-            and len(set(measured)) == len(measured) and set(measured) <= set(sites)
-            and "read_db /base/6_final.odb" in program
-            and "read_spef /base/6_final.spef" in program
-            and "set_propagated_clock [all_clocks]" in program
-            and all(f.is_file() and log.stat().st_mtime_ns >= f.stat().st_mtime_ns for f in required)):
-        corner_witness[name] = {"basis":"EXTRACTED", "tap_rows":len(measured),
-                                "tap_sites_dbu":{p:sites[p] for p in sorted(measured)},
-                                "dbu_per_um":int(site_units[1]), "log_sha256":sha(log),
-                                "session_sha256":sha(session)}
+corner_witness, tap_scope = tap_witness(out, so, rec)
 extracted = set(corner_witness) == {"tt", "ff"}
 # This tile signs against a type-wide interface budget. Qualification of
 # site-specific parent timing remains separate from measured tile insertion.

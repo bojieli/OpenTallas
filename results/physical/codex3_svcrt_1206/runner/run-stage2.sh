@@ -46,6 +46,8 @@ set -e
 echo "SVCRT_STAGE2_NATIVE_SIGNOFF_RC=$timing_rc"
 sha256sum --check "$out/provenance/stage2-inputs.sha256"
 test -s "$kit/signoff/signoff.json"
+cp -p "$route/timing_witness.py" "$out/timing_witness.py"
+python3 -I "$out/timing_witness.py" "$out"
 # Geometry is run from the exact final ODB without changing its contents.
 PATH="$out/bin:$PATH" bash "$out/audit-geometry.sh" "$out" "$image" 16 6_final.odb \
     > "$route/geometry.log" 2>&1
