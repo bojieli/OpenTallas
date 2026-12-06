@@ -594,6 +594,8 @@ def hold_ids(reason):
     reason = str(reason or "")
     recs = set(re.findall(r"\brecord ([0-9a-f]{12,64})\b", reason))
     odbs = set(re.findall(r"\bODB (?:sha )?([0-9a-f]{12,64})\b", reason)) if reason.lstrip().startswith(GEOMETRY_HOLDS) else set()
+    if reason.lstrip().startswith("KNOWN-DEFECT[C-MDRC-LOGIC-EMPTY]"):     # COUNT-INTEG 12-05: a re-sign inherits a database's PASS, so the
+        odbs |= set(re.findall(r"\bdatabase ([0-9a-f]{12,64})\b", reason))  # hold on a FALSE pass is of the database too (ends the same way)
     return recs, odbs
 
 
