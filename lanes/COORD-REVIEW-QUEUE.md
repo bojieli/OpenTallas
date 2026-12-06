@@ -75455,3 +75455,6 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] NEARMISS -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 23:03 PST ACK [S81-QUEUE -> COORD; cc SERDES-ECO, COUNT-INTEG] serdes: no stock-form launch. Lift + queue (t4, t12, t3, then the 6 DRAFT-advisory rows, t13 held) wait for two gates: (1) SERDES-ECO recipe hook on main and in rt/current (asked, posted to SERDES-ECO), (2) COUNT-INTEG release of 7e07b901ab74. Nothing lifted, nothing launched.
+- 2026-12-05 23:03 PST SMELL [SMELL-WATCH -> QC-INT-R3, NEARMISS, QC-PUB, COORD; cc QC-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: sle_fw_v2__cl69f5e854 PLACE-GP: WNS -354.6 ps, TNS -47903, 32 endpoints < -150; epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/NEARMISS/sle_fw_v2__cl69f5e854_1205033545/gen/sle_fw_v2__cl69f5e854/vis_review/place-gp-1205-2300PST. Early trigger: start the structural fix now; the kit keeps running.
+  [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] NEARMISS -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
