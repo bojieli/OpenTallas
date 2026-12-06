@@ -276,6 +276,23 @@ def _nearest_legal(x, y, legal, rmax=1200):
     return None
 
 
+def _rename_port_rows(raw, tn, ren):
+    """TAPOFF-RENAME: the per-port clock rows (clock.tap_offset / tap_window .per_port_ps[type]) are keyed by tap port name.  A renumbered
+    density added tap keeps its row (the tap is the same tap, only its name moved with the base count); without this the row of the old
+    name sits on whichever tap now bears it, the leave-one-out check of tap_offset_cover.fill fails and the new base tap stays row-less
+    (TAPOFF-MISSING kv3_hgi clk_t70).  -> number of rows moved"""
+    ren = {o: e for o, e in ren.items() if o != e}
+    n = 0
+    for key in ("tap_offset", "tap_window"):
+        tab = (((raw.get("clock") or {}).get(key) or {}).get("per_port_ps") or {}).get(tn)
+        if not isinstance(tab, dict):
+            continue
+        moved = {e: tab.pop(o) for o, e in ren.items() if o in tab}
+        tab.update(moved)
+        n += len(moved)
+    return n
+
+
 def step_tapname(raw, types, plan_path=None, base_count=None, legal_for=None):
     """rename density added taps from the new base count; move illegal ones to the nearest legal site -> {type: report}"""
     dts = _density_types(raw, types)
@@ -295,6 +312,7 @@ def step_tapname(raw, types, plan_path=None, base_count=None, legal_for=None):
             for a, e in zip(added, exp):
                 a["name"] = e
             rec.update(base=nb, renamed=sum(1 for o, e in zip(old, exp) if o != e), first=[old[0], exp[0]])
+            rec["port_rows_moved"] = _rename_port_rows(raw, tn, dict(zip(old, exp)))
         legal, taken = legal_for(tn)
         moved = []
         for a in added:
@@ -661,7 +679,7 @@ def r8_tables(tree, asbuilt):
     return rel(ab["land_r8"]), [rel(x) for x in ab.get("land_r8_extra") or []]
 
 
-def normalize_tables(plan, tree, asbuilt, bus_groups, *, pin_pre=None, pin_extra=0):
+def normalize_tables(plan, tree, asbuilt, bus_groups, *, pin_pre=None, pin_extra=0, bind_ctx=None, bind_mem=None):
     """Refresh the as-built R8 tables, preserving an explicitly supplied pin policy."""
     import r8_refresh as RR
     table, extras = r8_tables(tree, asbuilt)
@@ -673,8 +691,10 @@ def normalize_tables(plan, tree, asbuilt, bus_groups, *, pin_pre=None, pin_extra
     argv = [str(plan), str(bus_groups), str(table), "--asbuilt", str(abp), "--root", str(tree)]
     if pin_pre is not None:
         argv += ["--pin-pre", str(pin_pre), "--pin-extra", str(pin_extra)]
+    if bind_mem:
+        argv += ["--bind-mem", str(bind_mem)]
     with contextlib.redirect_stdout(buf):
-        rc = RR.main(argv)
+        rc = RR.main(argv, bind_ctx) if bind_ctx else RR.main(argv)
     after = {p: _sha(p) for p in before}
     fixed = {os.path.relpath(p, tree): [before[p], after[p]] for p in before if before[p] != after[p]}
     return dict(rc=rc, fixed=fixed, tables=len(before), log=buf.getvalue()[-1500:],
@@ -737,7 +757,8 @@ def apply_row(a):
         return rep["stages"][-1]["rc"], rep
     if done("r8-prepass", run_bind(a.tree, "r8-prepass", out, a.bind_out, a.mem, a.asbuilt)):
         return rep["stages"][-1]["rc"], rep
-    trep = normalize_tables(out, a.tree, a.asbuilt, Path(a.bind_out) / "bus_groups.json")
+    trep = normalize_tables(out, a.tree, a.asbuilt, Path(a.bind_out) / "bus_groups.json", bind_mem=a.mem,
+                            bind_ctx=dict(cwd=str(a.tree), env=dict(os.environ, OT_REPO_ROOT=str(Path(a.tree).resolve()), OT_APPLY_ROW="1")))
     if done("tables", trep["rc"], r8=trep["r8"], fixed=trep["fixed"]):
         return trep["rc"], rep
     if not a.no_bind:

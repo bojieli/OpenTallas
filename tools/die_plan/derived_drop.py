@@ -518,6 +518,37 @@ def rstnode_stale(tn, t, S, base_raw=None, BS=None):
     return out
 
 
+def resetchain_stale(tn, t, S):
+    """C-RESETCHAIN (KV-INTEG 12-05): FAIL lines when reset_refresh.construct -- the row gate's last plan step: origin node from the
+    first input ring band, landing_raw_branches rebuilt as literal D-chains of the solved tree INCLUDING branches that end on the
+    landing ring relay cland_reset_<band> -- would change the type.  rstnode_stale above skips ring-final branches, so KV m1
+    c4831ba76411 passed PRE with 0 findings and the strict bind failed 9 EMIT on kv3_hgi*.  Needs the landing sidecar the bind
+    reads (Solver.sidecar: path or parsed dict; None = not checked, as before)."""
+    sc = getattr(S, "sidecar", None)
+    if not sc:
+        return []
+    import copy
+    import reset_refresh as RF
+    if not isinstance(sc, dict):
+        sc = S.sidecar = json.loads(Path(sc).read_text())
+    view = dict(S.raw)
+    view["partition_types"] = dict(S.raw["partition_types"])
+    view["partition_types"][tn] = copy.deepcopy(t)
+    try:
+        rep = S._run(lambda: RF.construct(view, sc, Path(S.plan_path).parent, {tn}, tree_fn=lambda r, k: S.tree(k))).get(tn) or {}
+    except Exception as e:  # noqa: BLE001 - report-only on a checker crash, never a silent pass
+        return [f"WARN DERIVEDNAME {tn}: RESETCHAIN not checked ({type(e).__name__}: {str(e)[:160]})"]
+    if rep.get("failed"):
+        return [f"WARN DERIVEDNAME {tn}: RESETCHAIN not checked ({rep['failed'][:200]})"]
+    if not (rep.get("finals") or rep.get("chains")):
+        return []
+    ex = "; ".join(f"{c['name']}: {c['was'][0]}..{c['was'][-1]} -> {c['now'][0]}..{c['now'][-1]}" for c in (rep.get("changed") or [])[:MAX_LIST])
+    org = f"{rep.get('finals')} final(s) {rep.get('was')} -> origin node {rep.get('origin_raw')} (band {rep.get('band')}), " if rep.get("finals") else ""
+    return [f"FAIL DERIVEDNAME {tn}: stale landing reset chains -- {org}{rep.get('chains')} landing_raw_branches chain(s) are not the "
+            f"literal D-chain of the solved reset tree ({ex or '-'}); strict bind EMIT 'D != literal predecessor' / 'origin reset "
+            f"phase/equation differs'; fix: the row gate's RESETCHAIN step (reset_refresh.construct) (C-RESETCHAIN)"]
+
+
 def derivedname_type(tn, t, S, base_raw=None, BS=None):
     out = []
     ck = t.get("clock") or {}
@@ -558,6 +589,7 @@ def derivedname_type(tn, t, S, base_raw=None, BS=None):
         # recorded clock.landing_origin_raw (the node the bind takes by rule; reset_refresh step 2 records it)
         import reset_refresh as RF
         out += RF.origin_stale(tn, t)
+        out += resetchain_stale(tn, t, S)
     # c. consumers / START keys / bands
     fs = fstart_pins(t)
     lc = ck.get("landing_contract") or {}
@@ -879,7 +911,7 @@ def reset_tree_types(raw, classes=CLASSES, broadcast=lambda: False):
 
 
 def findings(raw, plan_path, tree=None, classes=CLASSES, bind_rtl=None, solver=None, budget_s=None, base=None,
-             base_solver=None, scope=None, plan_obj=None):
+             base_solver=None, scope=None, plan_obj=None, sidecar=None):
     """FAIL / WARN lines of the three classes (a type the solver cannot build is WARN ... not checked: the bind names it).
     scope (PRE-SPEED-1125, a plan_gate_pre --types set): the per-type checks judge only these types; the die-wide relay check stays"""
     want = {c.upper() for c in classes}
@@ -890,6 +922,8 @@ def findings(raw, plan_path, tree=None, classes=CLASSES, bind_rtl=None, solver=N
     if scope is not None:
         todo = [(tn, t) for tn, t in todo if tn in scope]
     S = solver or Solver(raw, plan_path, tree, plan_obj=plan_obj)
+    if sidecar and getattr(S, "sidecar", None) is None:
+        S.sidecar = sidecar                    # C-RESETCHAIN: the landing sidecar the bind reads (ring band faces)
     base_raw = None
     if base:
         try:

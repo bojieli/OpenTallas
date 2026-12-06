@@ -129,8 +129,45 @@ def _fill_window(tab, sites, miss, r):
     return True
 
 
-def fill(raw, plan_path=None, max_tol=40.0, types=None, form="all", port_results=None):
-    """extend raw's per_port_ps tables in place -> [report row dict]."""
+def rekey(braw, raw, plan_path, base_path, types, shifts, exact_um=1.0):
+    """FRAME-SHIFT / density re-solve: a per-port offsets row is keyed by tap NAME, but a type widened by frame_shift_um re-solves its density
+    base taps, so the name of a base tap no longer names the tap that was measured (leave-one-out p95 18 -> 61 ps on KV kv3_hgi, so fill
+    SKIPped and the new base taps stayed row-less: TAPOFF-MISSING).  Rows follow the tap by SITE instead: a new port within exact_um of an
+    old port moved by the type's dx keeps that port's row (the added taps); the row of any other new port is dropped, and the OLD rows at
+    their shifted sites become the points fill estimates the dropped / missing ports from.  braw / base_path: the UNSHIFTED base plan;
+    shifts {type: dx}; only those types (and only those with a per-port offsets table) are touched.
+    -> ({type: {kept, dropped}}, {type: [(x, y, TT, FF)]} for fill(extra_known=))"""
+    rep, extra = {}, {}
+    old_tab = ((braw.get("clock") or {}).get("tap_offset") or {}).get("per_port_ps") or {}
+    new_tab = ((raw.get("clock") or {}).get("tap_offset") or {}).get("per_port_ps") or {}
+    Pb, Pn = S.Plan(braw, Path(base_path)), (S.Plan(raw, Path(plan_path)) if plan_path else S.Plan(raw))
+    for tn in sorted(types):
+        dx = float(shifts.get(tn) or 0.0)
+        ot, nt = old_tab.get(tn), new_tab.get(tn)
+        if not dx or not ot or not isinstance(nt, dict):
+            continue
+        osites, ocore, owhy = type_ports(Pb, braw, tn)
+        nsites, ncore, nwhy = type_ports(Pn, raw, tn)
+        if owhy or nwhy:
+            continue
+        pts = [(n, osites[n][0] + dx, osites[n][1]) for n in osites if n in ot]
+        extra[tn] = [(x, y, float(ot[n]["TT"]), float(ot[n]["FF"])) for n, x, y in pts]
+        kept, dropped = 0, 0
+        for p, (x, y) in sorted(nsites.items()):
+            hit = min(((abs(x - ox) + abs(y - oy), n) for n, ox, oy in pts), default=None)
+            if hit and hit[0] <= exact_um:
+                nt[p] = dict(ot[hit[1]])
+                kept += 1
+            elif p in nt:
+                del nt[p]
+                dropped += 1
+        rep[tn] = dict(kept=kept, dropped=dropped, old_points=len(pts))
+    return rep, extra
+
+
+def fill(raw, plan_path=None, max_tol=40.0, types=None, form="all", port_results=None, extra_known=None):
+    """extend raw's per_port_ps tables in place -> [report row dict].  extra_known {type: [(x, y, TT, FF)]}: further sited rows (the old rows of a
+    frame-shifted type, see rekey) that join the listed ones as the points the missing ports are estimated from."""
     P = S.Plan(raw, Path(plan_path)) if plan_path else S.Plan(raw)
     rep = []
     nwin = 0
@@ -156,6 +193,7 @@ def fill(raw, plan_path=None, max_tol=40.0, types=None, form="all", port_results
             rep.append(r)
             continue
         known = [(sites[p][0], sites[p][1], float(tab[p]["TT"]), float(tab[p]["FF"])) for p in tab if p in sites]
+        known += list((extra_known or {}).get(tn) or [])
         if miss and len(known) < 4:
             r["status"] = f"SKIP fewer than 4 listed sited taps ({len(known)})"
             rep.append(r)
