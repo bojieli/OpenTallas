@@ -4,7 +4,7 @@ set -euo pipefail
 host=$1
 kit=$(realpath "$2")
 label=$3
-image_tag=${4:-openroad/orfs:asap7lock}
+image_tag=${4:-openroad/orfs:asap7lock-ot6}
 case "$host" in epyc8|epyc9|epyc10|epyc13) ;; *) exit 2 ;; esac
 [[ "$label" =~ ^[a-zA-Z0-9_-]+$ ]]
 scripts=$(realpath "$(dirname "$0")")
@@ -42,19 +42,26 @@ launch() {
     printf '%s %s %s ot-run client %s. Receipt %s\n' "$host" "$label" "$mode" "$!" "$out/receipt"
 }
 
-if [[ ! -s "$kit/run/logs/$b/6_report.json" ]] && ! grep -q 'ot-run: RAN.*exit 0$' "$kit/route.receipt"; then
-    printf 'WAIT %s %s, final RCX/export stage still active\n' "$host" "$label"
+stage1=$lane/qualified/$label/stage1
+if [[ ! -s "$stage1/exported/SHA256SUMS" ]]; then
+    launch stage1 48
     exit 0
 fi
-if [[ "$drc" == 0 && -s "$base/6_final.odb" ]]; then
-    launch route 64
+
+launch route 64
+if [[ ! -s "$base/6_final.spef" || ! -s "$base/6_final.odb" ||
+      ! -s "$base/6_final.v" || ! -s "$base/6_final.sdc" ]]; then
+    printf 'WAIT %s %s, routed RCX artifacts unavailable\n' "$host" "$label"
+    exit 0
 fi
-if [[ -s "$base/6_final.spef" && -s "$base/6_final.odb" && -s "$base/6_final.v" && -s "$base/6_final.sdc" ]]; then
-    launch sta 64
-    if [[ "$drc" == 0 && -s "$base/6_final.def" ]]; then
-        launch export 32
-    fi
+if [[ ! -s "$kit/run/logs/$b/6_report.json" ]] &&
+   ! grep -q 'ot-run: RAN.*exit 0$' "$kit/route.receipt"; then
+    printf 'WAIT %s %s, finish stage still writing artifacts\n' "$host" "$label"
+    exit 0
 fi
-if [[ "$drc" == 0 && -s "$base/6_final.def" ]]; then
+launch sta 64
+
+sta_receipt=$lane/qualified/$label/sta/receipt
+if grep -q 'ot-run: RAN' "$sta_receipt" && [[ -s "$base/6_final.def" ]]; then
     launch merged 64
 fi

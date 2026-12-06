@@ -27,6 +27,31 @@ print(f"Router DRC {count} from {sys.argv[1]}")
 PY
 
 case "$mode" in
+    stage1)
+        bundle=$out/exported
+        mkdir -p "$bundle"
+        sha256sum "$base/5_2_route.odb" "$base/5_1_grt.sdc" "$metrics" > stage1.inputs
+        ln "$base/5_2_route.odb" "$bundle/"
+        ln "$base/5_1_grt.sdc" "$bundle/5_2_route.sdc"
+        ln "$metrics" "$bundle/"
+        cat > stage1.tcl <<'TCL'
+read_db /in/5_2_route.odb
+write_def /out/exported/5_2_route.def
+write_verilog /out/exported/5_2_route.v
+write_abstract_lef -bloat_occupied_layers /out/exported/kv3_pc_v1__cl23f6a148.lef
+TCL
+        "$scripts/nonroot-docker" run --rm -v "$out:/out" -v "$bundle:/in:ro" "$image" \
+            "$openroad" -no_init -threads 8 -exit /out/stage1.tcl > stage1.log 2>&1
+        sha256sum -c stage1.inputs
+        (
+            cd "$bundle"
+            for file in 5_2_route.{odb,def,v,sdc,json} "$top.lef"; do
+                test -s "$file"
+            done
+            sha256sum 5_2_route.{odb,def,v,sdc,json} "$top.lef" > .SHA256SUMS.tmp
+            mv .SHA256SUMS.tmp SHA256SUMS
+        )
+        ;;
     sta)
         test -s "$base/6_final.odb"
         test -s "$base/6_final.spef"
@@ -43,17 +68,16 @@ case "$mode" in
         exit "$status"
         ;;
     route)
-        test -s "$base/6_final.odb"
-        sha256sum "$base"/{5_2_route,6_final}.odb "$metrics" > route.inputs
+        sha256sum "$base/5_2_route.odb" "$metrics" > route.inputs
         cat > fresh.tcl <<'TCL'
-read_db /in/6_final.odb
+read_db /in/5_2_route.odb
 drt::check_drc -output_file /out/fresh.rpt
 TCL
         "$scripts/nonroot-docker" run --rm -v "$out:/out" -v "$base:/in:ro" "$image" \
             "$openroad" -no_init -threads 8 -exit /out/fresh.tcl > fresh.log 2>&1
         test -f fresh.rpt
         awk '/^violation type:/{n++} END {print "Fresh DRT markers", n+0}' fresh.rpt
-        "$scripts/nonroot-docker" run --rm -e SS_DB=/in/6_final.odb -e SS_OUT=/out/shorts.json \
+        "$scripts/nonroot-docker" run --rm -e SS_DB=/in/5_2_route.odb -e SS_OUT=/out/shorts.json \
             -v "$out:/out" -v "$base:/in:ro" -v "$scripts:/checks:ro" "$image" \
             "$openroad" -python -exit /checks/short_scan.py > shorts.log 2>&1
         python3 -m json.tool shorts.json
@@ -95,7 +119,7 @@ exec make --no-print-directory DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run
         sha256sum -c merged.inputs
         ;;
     *)
-        printf 'usage: %s {sta|route|export|merged} KIT\n' "$0" >&2
+        printf 'usage: %s {stage1|sta|route|export|merged} KIT\n' "$0" >&2
         exit 2
         ;;
 esac
