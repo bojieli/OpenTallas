@@ -16,7 +16,7 @@ import os
 import re
 import sys
 
-COLS = ["lane", "die", "classes", "agent", "last_post", "status", "integrator"]
+COLS = ["lane", "die", "classes", "agent", "last_post", "status", "integrator", "evidence"]   # LEDGER-INTEG 12-05: evidence = why the status is what it is
 # TABLE-HYGIENE 12-05 (FABLE-REVIEW-R3 Q27): the five die / fleet integrators are dead; their notices go to COORD, QC ones to the live QC publisher
 INTEGRATOR = {"S81": "COORD", "HEAD": "COORD", "QC": "QC-PUB", "KV": "COORD", "FLEET": "COORD"}
 # TABLE-HYGIENE 12-05: lanes also stamp "2026-12-05T08:14:30-08:00" / without the "- " bullet (CODEX-* posts were absent from LIVE-LANES.tsv)
@@ -65,9 +65,16 @@ def last_post(posts_dir, lane):
     for d in (posts_dir, posts_dir.rstrip("/") + "-auto"):
         try:
             with open(post_file(d, lane), errors="replace") as fh:
+                seen = set()
                 for ln in fh:
                     m = STAMP.match(ln)
                     if m:
+                        # LEDGER-INTEG 12-05: a line whose text (stamp removed) repeats an earlier line of the file is a templated heartbeat
+                        # (CODEX-R 18:40 and 19:10 identical, CODEX-AC prE_ec 17:55 = 18:25): it never advances last_post
+                        body = " ".join(ln[m.end():].split())
+                        if body in seen:
+                            continue
+                        seen.add(body)
                         last = max(last, hub_stamp(*m.groups(default="")))
         except OSError:
             pass
@@ -105,17 +112,37 @@ def running_job_lanes(proc="/proc"):
     return out
 
 
-def build(spec, dead_rows, posts_dir, active_since="", running=()):
+def build(spec, dead_rows, posts_dir, active_since="", running=(), pins=None, heartbeats=None):
     """live = posted since `active_since`, or an ot-run job of the lane runs (`running`, casefolded lane dir names), or a die integrator; dead otherwise"""
     running = {x.casefold() for x in running}
+    pins = {k.casefold(): v for k, v in (pins or {}).items()}                  # lane -> "YYYY-MM-DD HH:MM" the lane was pinned dead
+    heartbeats = {k.casefold(): v for k, v in (heartbeats or {}).items()}      # lane -> "YYYY-MM-DD HH:MM" of lanes/heartbeat/<LANE>
     out, seen = [], set()
+
+    def fin(rows):
+        """LEDGER-INTEG 12-05: heartbeat-liveness. A heartbeat file written by the running agent (bin/lane-heartbeat.sh) within the window makes a lane live;
+        a PINNED lane (agent known gone, lanes/DEAD-PINS.tsv) stays dead whatever its post file, auto lines or jobs say, until a heartbeat newer than the pin."""
+        for x in rows:
+            k = x["lane"].casefold()
+            hb = heartbeats.get(k, "")
+            fresh = bool(hb) and (not active_since or hb >= active_since)
+            if k in pins:
+                alive = fresh and hb > pins[k]
+                x["status"] = "live" if alive else "dead"
+                x["evidence"] = "heartbeat after pin" if alive else "pinned dead since %s (post/job activity not trusted)" % pins[k]
+            elif fresh:
+                x["status"], x["evidence"] = "live", "heartbeat %s" % hb
+            else:
+                x["evidence"] = ("running ot-run job" if k in running and not (x["last_post"] and (not active_since or x["last_post"] >= active_since))
+                                 else "post %s" % x["last_post"]) if x["status"] == "live" else "no heartbeat, no recent distinct post or job"
+        return rows
     for r in spec:
         d = r["die"].upper()
         lp = last_post(posts_dir, r["lane"])
         # COORD 11-26 14:52: a lane with no post in the window is pruned from the live map (die integrators stay: notices fall through to them)
         live = (not active_since) or r["lane"] in INTEGRATOR.values() or (lp != "" and lp >= active_since) or r["lane"].casefold() in running
         out.append({"lane": r["lane"], "die": d, "classes": r.get("classes", ""), "agent": r.get("agent", "") or "-",
-                    "last_post": lp, "status": "live" if live else "dead", "integrator": INTEGRATOR.get(d, "COORD")})
+                    "last_post": lp, "status": "live" if live else "dead", "integrator": INTEGRATOR.get(d, "COORD"), "evidence": ""})
         seen.add(r["lane"])
     for r in dead_rows:
         if r["lane"] in seen:
@@ -124,7 +151,7 @@ def build(spec, dead_rows, posts_dir, active_since="", running=()):
         lp = last_post(posts_dir, r["lane"])      # COORD 1.21: a stood-down lane that posts again, or runs a job, is live again (it was dead whatever its last post)
         live = bool(active_since) and ((lp != "" and lp >= active_since) or r["lane"].casefold() in running)
         out.append({"lane": r["lane"], "die": d, "classes": r.get("owns", ""), "agent": r.get("claude_agent", "") or "-",
-                    "last_post": lp, "status": "live" if live else "dead", "integrator": INTEGRATOR.get(d, "COORD")})
+                    "last_post": lp, "status": "live" if live else "dead", "integrator": INTEGRATOR.get(d, "COORD"), "evidence": ""})
         seen.add(r["lane"])
     if active_since:  # every other lane with a posts file: live when it posted since `active_since` ("YYYY-MM-DD HH:MM"), else dead
         have = {x["lane"].casefold() for x in out}
@@ -135,9 +162,9 @@ def build(spec, dead_rows, posts_dir, active_since="", running=()):
             lp = last_post(posts_dir, lane)
             d = infer_die(lane)
             out.append({"lane": lane, "die": d, "classes": "", "agent": "-", "last_post": lp,
-                        "status": "live" if (lp and lp >= active_since) or lane.casefold() in running else "dead", "integrator": INTEGRATOR.get(d, "COORD")})
+                        "status": "live" if (lp and lp >= active_since) or lane.casefold() in running else "dead", "integrator": INTEGRATOR.get(d, "COORD"), "evidence": ""})
             have.add(lane.casefold())
-    return out
+    return fin(out)
 
 
 def resolve(name, rows):
@@ -158,6 +185,8 @@ def main(argv=None):
     b.add_argument("--out", required=True)
     b.add_argument("--dead-out", default="", help="write the dead rows here (post_redirect reads both files); --out then holds live lanes only")
     b.add_argument("--active-hours", type=float, default=0, help="also add every posting lane: live when it posted within this many hours")
+    b.add_argument("--pins", default="", help="DEAD-PINS.tsv (lane, since, reason): lanes whose agent is gone; never revived by post mtime, auto lines or jobs")
+    b.add_argument("--heartbeat-dir", default="", help="lanes/heartbeat: <LANE> files touched by the live agent (bin/lane-heartbeat.sh)")
     r = sub.add_parser("resolve")
     r.add_argument("name")
     r.add_argument("--map", default="/home/ubuntu/coord/lanes/LIVE-LANES.tsv")
@@ -168,7 +197,13 @@ def main(argv=None):
     since = ""
     if a.active_hours:
         since = (datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-8))) - datetime.timedelta(hours=a.active_hours)).strftime("%Y-%m-%d %H:%M")
-    rows = build(read_tsv(a.spec), read_tsv(a.dead_from) if a.dead_from else [], a.posts, since, running_job_lanes() if since else ())
+    pins = {r["lane"]: r["since"] for r in read_tsv(a.pins) if r.get("lane")} if a.pins else {}
+    hbs = {}
+    if a.heartbeat_dir and os.path.isdir(a.heartbeat_dir):
+        for f in os.listdir(a.heartbeat_dir):
+            t = datetime.datetime.fromtimestamp(os.path.getmtime(os.path.join(a.heartbeat_dir, f)), datetime.timezone(datetime.timedelta(hours=-8)))
+            hbs[f] = t.strftime("%Y-%m-%d %H:%M")
+    rows = build(read_tsv(a.spec), read_tsv(a.dead_from) if a.dead_from else [], a.posts, since, running_job_lanes() if since else (), pins, hbs)
     live_rows = [x for x in rows if x["status"] == "live"] if a.dead_out else rows
     for path, rs in ((a.out, live_rows), (a.dead_out, [x for x in rows if x["status"] != "live"])):
         if not path:

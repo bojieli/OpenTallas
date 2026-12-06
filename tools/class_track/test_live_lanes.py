@@ -77,3 +77,20 @@ def test_iso_unbulleted_auto_dir_and_utc_stamps(tmp_path):
     assert ll.last_post(str(posts), "CODEX-A") == "2026-11-26 09:41"
     assert ll.last_post(str(posts), "J") == "2026-11-26 09:50"
     assert ll.last_post(str(posts), "U") == "2026-11-26 09:00"
+
+
+def test_templated_post_and_pin_and_heartbeat_ledger_integ(tmp_path):
+    posts = tmp_path / "posts"
+    posts.mkdir()
+    (posts / "CODEX-R.md").write_text("- 2026-12-05 18:40 PST [CODEX-R] arm3 DRT complete\n- 2026-12-05 19:10 PST [CODEX-R] arm3 DRT complete\n")
+    (posts / "CODEX-K.md").write_text("- 2026-12-05 19:00 PST [CODEX-K] real news\n")
+    (posts / "ALIVE.md").write_text("- 2026-12-05 10:00 PST old\n")
+    (posts / "OLD.md").write_text("- 2026-12-05 10:00 PST old\n")
+    since = "2026-12-05 13:10"
+    assert ll.last_post(str(posts), "CODEX-R") == "2026-12-05 18:40"        # the 19:10 repeat does not count
+    rows = ll.build([], [], str(posts), since, running={"codex-k"}, pins={"CODEX-K": "2026-12-05 19:05", "CODEX-R": "2026-12-05 19:05"},
+                    heartbeats={"alive": "2026-12-05 19:08", "CODEX-R": "2026-12-05 19:09", "old": "2026-12-05 09:00"})
+    by = {r["lane"]: r for r in rows}
+    assert by["CODEX-K"]["status"] == "dead" and "pinned" in by["CODEX-K"]["evidence"]     # fresh post + running job, still dead
+    assert by["CODEX-R"]["status"] == "live" and by["CODEX-R"]["evidence"] == "heartbeat after pin"
+    assert by["OLD"]["status"] == "dead"                                                   # stale heartbeat does not revive
