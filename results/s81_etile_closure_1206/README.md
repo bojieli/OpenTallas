@@ -39,5 +39,11 @@ The native router DRC and the independent all-layer short count are zero. The
 fresh advisory DRC check reported 72 markers. The ODB, DEF, Verilog, SDC, SPEF,
 LEF and both corner timing libraries are retained on epyc8.
 
-A diagnostic stock BEOL rerun found none of the 16 original markers in their
-physical windows. The complete populated merged DRC verdict is pending.
+The complete stock merged DRC is **PASS** with zero new hard-core, parent or
+unchecked markers. The five hard-logic layouts were populated. Only the
+4096x72 and nested 4096x274 generated ROMs were left empty. The exact parent and
+child ownership check witnessed all 153 same-pin landings.
+
+The fixed-tip ETILE is **SIGNED** under the race gates at 833 ps. Final
+receipt: `fixed_tips/signoff.json`. Routed export and both timing libraries:
+`epyc8:/srv/opentallas-scratch2/claude/CODEX3-COLREP/etile_fixed_tips_timing`.

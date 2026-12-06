@@ -1,0 +1,94 @@
+{
+ "verdict": "PASS",
+ "problems": [],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 0,
+ "gating_categories": {},
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 233091,
+ "hard_cores": [
+  "dsfd_qbank_N",
+  "dsfd_qbank_S",
+  "ot_s81_cfg7_seq",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_he",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_hw"
+ ],
+ "empty_allowed": [
+  "ot_rom_4096x72_m8"
+ ],
+ "same_pin_landings": {
+  "SHORT.M4": 44,
+  "SHORT.M5": 109
+ },
+ "parent_def": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/etile_fixed_tips_export/run/results/asap7/dp_ot_s81_etile__t1/base/6_final.def",
+ "parent_def_sha256": "37cbe5609b8201f4c47272f1ba9d927efaa19e344d9205258b65cf2eeb37b22a",
+ "allow_empty": "ot_rom_4096x72_m8|ot_rom_4096x274_m8",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "dsfd_qbank_N",
+  "dsfd_qbank_S",
+  "ot_s81_cfg7_seq",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_he",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_hw"
+ ],
+ "tool_sha256": "21eba91f1782e7b4376a1bbee8307f9d6ca0969f0e8e9e04f130581f8d056e19",
+ "core_sha256": {
+  "dsfd_qbank_N": "22b3454fee0bd15eab7fdb33ba8d2905f3c6791063821ead411e157ed6d87bcc",
+  "dsfd_qbank_S": "c7b46c80a159c8fd64e67733ada8ea2cc6d497d9a7694d20fad202214666c72e",
+  "ot_s81_cfg7_seq": "d655d144740d6bee97c4691cf3b6d906b13e79dde71dc6d7ce8c5773960a7aff",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_he": "2564718df5b3779e7889a5de368e73bbe4426227a3aeb37c9218e942efb6790b",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_hw": "ff47802330644b67c89ed6c6e30625d37d8495d35c94d3c85a0190dcd4d32e98"
+ },
+ "core_db_sha256": {
+  "dsfd_qbank_N": "7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede",
+  "dsfd_qbank_S": "9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b",
+  "ot_s81_cfg7_seq": "470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_he": "2985382832f7b6809979c32ab82c18cec3bd65e71943c145a0587c683e7fb69a",
+  "ot_v41_rom_elem_q_qxpq_w10_gb_hw": "7dcdc62058a77eeb199c355ba063846eca2ead7820badfa9bcd423c84cd8704d"
+ },
+ "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",
+ "nested_logic_checked": true,
+ "nested_empty_cells": {
+  "ot_v41_rom_elem_q_qxpq_w10_gb_he": [
+   "ot_rom_4096x274_m8"
+  ],
+  "ot_v41_rom_elem_q_qxpq_w10_gb_hw": [
+   "ot_rom_4096x274_m8"
+  ]
+ },
+ "exact": "unknown",
+ "core_exact": {
+  "dsfd_qbank_N": {
+   "exact": "unknown",
+   "view_db": null,
+   "core_db": "7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede",
+   "why": "view names no source database (no dsfd_qbank_N.odb.sha): bound view of dsfd_qbank_N is not among the known views (no source-DB digest)"
+  },
+  "dsfd_qbank_S": {
+   "exact": "unknown",
+   "view_db": null,
+   "core_db": "9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b",
+   "why": "view names no source database (no dsfd_qbank_S.odb.sha): bound view of dsfd_qbank_S is not among the known views (no source-DB digest)"
+  },
+  "ot_s81_cfg7_seq": {
+   "exact": "unknown",
+   "view_db": null,
+   "core_db": "470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542",
+   "why": "view names no source database (no ot_s81_cfg7_seq.odb.sha): bound view of ot_s81_cfg7_seq is not among the known views (no source-DB digest)"
+  },
+  "ot_v41_rom_elem_q_qxpq_w10_gb_he": {
+   "exact": "unknown",
+   "view_db": null,
+   "core_db": "2985382832f7b6809979c32ab82c18cec3bd65e71943c145a0587c683e7fb69a",
+   "why": "view names no source database (no ot_v41_rom_elem_q_qxpq_w10_gb_he.odb.sha): bound view of ot_v41_rom_elem_q_qxpq_w10_gb_he is not among the known views (no source-DB digest)"
+  },
+  "ot_v41_rom_elem_q_qxpq_w10_gb_hw": {
+   "exact": "unknown",
+   "view_db": null,
+   "core_db": "7dcdc62058a77eeb199c355ba063846eca2ead7820badfa9bcd423c84cd8704d",
+   "why": "view names no source database (no ot_v41_rom_elem_q_qxpq_w10_gb_hw.odb.sha): bound view of ot_v41_rom_elem_q_qxpq_w10_gb_hw is not among the known views (no source-DB digest)"
+  }
+ }
+}
