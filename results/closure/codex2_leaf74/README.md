@@ -40,3 +40,18 @@ The t74 landing collector graph has 501 relays. The original bound RTL implement
 The generator now stores the complete native graph and its bound RTL SHA-256 in `clock.landing_contract.bound_native_reset`, alongside the independently checked collector tree. Gen checks exact graph and source RTL identity against the captured reset receipt before accepting this representation. Legacy rows still use their existing reset identity checks. The receipt comes from the measured kit's `rtl/bound_reset.json` or the target bound RTL's adjacent `.reset_tree.json`. Supply `--bound-reset RECEIPT` for a separately stored receipt.
 
 The receipt-pinned t74 and t10 complete-plan SHA-256 prefixes are `575e5311` and `c8f87b3f`. Physical placements match the preceding t74 measured-pin row. All plan outputs and source receipts are kept on lane scratch; this branch carries the generator, static differences and hashes.
+
+## Emitting a source-bound physical kit
+
+Set TYPE to the full type name, PLAN to the generated full plan, ASBUILT to the original as-built manifest, and BIND to its verified native bind output. SOURCE is the corresponding repository snapshot. RTL and PHYS are fresh lane-owned output directories. The original source paths recorded by the native bind must resolve on the generation host. Run the three commands inside the admitted job.
+
+```sh
+python3 -I tools/die_plan/bind.py kit-rtl "$PLAN" --asbuilt "$ASBUILT" --out "$BIND" --type "$TYPE" --kit "$RTL" --src-tree "$SOURCE"
+python3 -I tools/die_plan/kit_topology.py prepare-stations "$PLAN" "$TYPE" "$RTL" --asbuilt "$ASBUILT"
+LANDING=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["clock_landing_table"])' "$ASBUILT")
+OT_REPO_ROOT="$SOURCE" python3 -I tools/die_plan/gen.py phys "$PLAN" --types "$TYPE" --out "$PHYS" --rtl-root "$SOURCE" --trial --clock-landing "$SOURCE/$LANDING" --kit-rtl "$TYPE=$RTL/kit_rtl.f"
+```
+
+The station preparation command emits the native-bank and bus placement Tcl and records the implemented register stages in `kit_topology.json`. A bare bind followed directly by physical generation emits relay sites alone for this source. Run the placement comparison against `$PHYS/$TYPE` after all three commands finish.
+
+For t74, all 51 emitted RTL files match the measured kit byte-for-byte. Source preparation confirmed both two-stage bus chains. The six-file physical placement comparison found the same 730 native-bank, 189 feedthrough-bit and three clock-pin differences reported by the plan comparison. All other compared calls and pin shapes match. The 833 ps clock and report-only stage-balance setting appear in the emitted kit. See `materialized-t74-receipt.json` and `materialized-t74-geometry.json`.
