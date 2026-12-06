@@ -104,7 +104,7 @@ CORE_EDITS = (
      r'''  if [ \$rc = 0 ] && ''' + G + r'''[ $GOAL != post ] && [ -f /work/lec.py ] && [ -n \"\$N\" ] && [ ! -f /work/lec_async.on ]'''),
     # the FF hold-repair GRT (two-mode or BC) becomes: CTS without repair, GRT without incremental repair
     (True, r'''if [ \$rc = 0 ] && [ -n \"\$HM\" ] && [ -n \"\$VF\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then \$M cts; rc=\$?;''',
-     r'''if [ \$rc = 0 ] && [ -n \"\$OT_S1\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then echo 'STAGE1-PROFILE CTS without repair, GRT without hold / setup repair (SKIP_INCREMENTAL_REPAIR=1; timing is stage 2)' | tee -a /work/STAGE1_ADVISORY.log; \$M cts SKIP_CTS_REPAIR_TIMING=1; rc=\$?; if [ \$rc = 0 ]; then \$M grt SKIP_INCREMENTAL_REPAIR=1; rc=\$?; fi; elif [ \$rc = 0 ] && [ -n \"\$HM\" ] && [ -n \"\$VF\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then \$M cts; rc=\$?;'''),
+     r'''if [ \$rc = 0 ] && [ -n \"\$OT_S1\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then echo 'STAGE1-PROFILE CTS without repair, GRT without hold / setup repair (SKIP_INCREMENTAL_REPAIR=1; timing is stage 2)' | tee -a /work/STAGE1_ADVISORY.log; \$M cts SKIP_CTS_REPAIR_TIMING=1; rc=\$?; if [ \$rc = 0 ]; then \$M grt SKIP_INCREMENTAL_REPAIR=1 OT_CORE_DRV_REPAIR=0; rc=\$?; fi; elif [ \$rc = 0 ] && [ -n \"\$HM\" ] && [ -n \"\$VF\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then \$M cts; rc=\$?;'''),
     (False, r'''  if [ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh wait''',
      r'''  if ''' + G + r'''[ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh wait'''),
     (True, '''if [ $rc = 0 ] && { [ $GOAL = finish ] || [ $GOAL = route ] || [ $GOAL = post ]; } && [ -f "$K/signoff.py" ]; then''',
@@ -215,6 +215,40 @@ def stage1_runner(text):
         if not core[2]:
             return core
     return out
+
+
+HOOK_GATE = ('# STAGE1-PROFILE (stage1_resume.py): stage 1 = exported detailed routing only; this repair is stage 2\n'
+             'if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n  puts "%s NOT RUN: stage 1 (stage1_resume.py; OT_STAGE=2 restores it)"\n  return\n}\n')
+# post-GRT kit hooks of a core kit that repair timing OUTSIDE the ORFS incremental-repair block (ECTLK q1 end-to-end run 12-06:
+# core_drv_repair.tcl ran BECAUSE of SKIP_INCREMENTAL_REPAIR=1 and died EST-0104; core_final_repair.tcl is the two-mode final timing repair)
+CORE_HOOKS = ("core_final_repair.tcl", "core_drv_repair.tcl")
+
+
+def gate_core_hooks(kit):
+    '''give an old core kit's own post-GRT repair hooks the stage-1 gate new kits have (mtime kept, old file kept beside the kit, recorded)'''
+    import json
+    import time
+    done = []
+    for name in CORE_HOOKS:
+        f = Path(kit) / name
+        if not f.is_file():
+            continue
+        text = f.read_text()
+        if "::env(OT_S1)" in text:
+            continue
+        st = f.stat()
+        bak = Path(str(kit) + "." + name + ".pre_stage1")
+        if not bak.exists():
+            bak.write_text(text)
+            os.utime(bak, ns=(st.st_atime_ns, st.st_mtime_ns))
+        f.write_text(HOOK_GATE % name.split(".")[0].upper().replace("CORE_", "OT_CORE_") + text)
+        os.utime(f, ns=(st.st_atime_ns, st.st_mtime_ns))
+        done.append(name)
+    if done:
+        with open(Path(kit) / "stage1_config_changes.jsonl", "a") as fh, open(Path(kit) / "STAGE1_ADVISORY.log", "a") as lg:
+            fh.write(json.dumps(dict(hooks=done, label="kit hook gated for stage 1 (post-GRT repair): " + ", ".join(done), at=time.strftime("%Y-%m-%dT%H:%M:%S%z"))) + "\n")
+            lg.write("STAGE1-RESUME kit hook gated for stage 1 (mtime kept, old file beside the kit as <KIT>.<hook>.pre_stage1): %s\n" % ", ".join(done))
+    return done
 
 
 def find_kit(path):
@@ -334,6 +368,8 @@ def main(argv=None):
     for n in write_sets(kit, sets, a.start) if sets else ():
         print("STAGE1-RESUME " + n["label"] + " (first read at %s)" % n["first_stage"])
     Path(runner).write_text(text)                    # the original runner is not touched: it is the pre-stage-1 copy
+    for h in gate_core_hooks(kit):
+        print("STAGE1-RESUME kit hook gated for stage 1: " + h)
     try:
         with open(kit / "STAGE1_ADVISORY.log", "a") as fh:
             fh.write("STAGE1-RESUME runner retrofitted: %s = %s + stage-1 switch (%d optional steps absent); stage %d, resume-from %s\n"

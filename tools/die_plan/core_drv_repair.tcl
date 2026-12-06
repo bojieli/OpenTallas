@@ -4,6 +4,11 @@
 # so without this file no repair_design runs after placement.  Self-gated: it runs only when the kit sets SKIP_INCREMENTAL_REPAIR=1
 # (otherwise the in-GRT repair_design already ran) and OT_CORE_DRV_REPAIR is not 0.  A post-route ECO chain skips it
 # (post_route_drv/post_grt_chain.py): the PRD hook already runs repair_design.  One incremental GRT session, no hold or setup repair here.
+# STAGE1-PROFILE 12-06: stage 1 = exported detailed routing only; this repair is stage 2 (the stage-1 runner exports OT_S1 into the flow container)
+if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {
+  puts "OT_CORE_DRV_REPAIR NOT RUN: stage 1 (timing / DRV repair is stage 2; OT_STAGE=2 restores it)"
+  return
+}
 if {![info exists ::env(SKIP_INCREMENTAL_REPAIR)] || $::env(SKIP_INCREMENTAL_REPAIR) ne "1" ||
     ([info exists ::env(OT_CORE_DRV_REPAIR)] && $::env(OT_CORE_DRV_REPAIR) eq "0")} {
   puts "OT_CORE_DRV_REPAIR not run: in-GRT repair_design active or opted out"

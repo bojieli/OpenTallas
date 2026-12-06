@@ -1,5 +1,10 @@
 # Final timing repair AFTER every kit/clock/DRV post-GRT mutation. Acceptance is
 # still the released TT/FF/DRV policy; this hook changes no constraint or corner.
+# STAGE1-PROFILE 12-06: stage 1 = exported detailed routing only; this repair is stage 2 (the stage-1 runner exports OT_S1 into the flow container)
+if {[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {
+  puts "OT_CORE_FINAL_REPAIR NOT RUN: stage 1 (timing / DRV repair is stage 2; OT_STAGE=2 restores it)"
+  return
+}
 if {![info exists ::ot_mm_active] || ![llength [info commands ot_mm_sc]] ||
     [string toupper [ot_mm_sc]] ne "TC" || ![llength [info commands repair_timing_helper]]} {
   puts "OT_CORE_FINAL_REPAIR NOT RUN: no active TT/FF two-mode repair session; existing gates unchanged"

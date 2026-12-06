@@ -232,3 +232,27 @@ def test_launch_queues_the_new_client_then_stops_the_old_unit(tmp_path, monkeypa
     assert R.main([str(k), "--unit", "oth-ubuntu-9-9", "--launch"]) == 0
     assert order == [("queue", True, str(k)), ("stop", "oth-ubuntu-9-9")]
     assert "stopped after the new client was queued" in capsys.readouterr().out
+
+
+def test_core_kit_post_grt_repair_hooks_are_gated(tmp_path, capsys):
+    '''ECTLK q1 end-to-end run: core_drv_repair.tcl runs BECAUSE of SKIP_INCREMENTAL_REPAIR=1 (died EST-0104) and core_final_repair.tcl repairs timing'''
+    import os
+    die_plan = Path(__file__).resolve().parents[1] / "die_plan"
+    for name in R.CORE_HOOKS:                                            # the sources new kits copy carry the gate first
+        t = (die_plan / name).read_text()
+        assert t.index("::env(OT_S1)") < t.index("OT_CORE_") + 400 and "NOT RUN: stage 1" in t
+    out = R.stage1_runner((Path(__file__).with_name("stage1_core_runner_fixture.sh.txt")).read_text())[0]
+    assert "grt SKIP_INCREMENTAL_REPAIR=1 OT_CORE_DRV_REPAIR=0" in out             # old hook copies obey this knob
+    k = tmp_path / "gen" / "core__1x1"
+    k.mkdir(parents=True)
+    (k / "config.mk").write_text("x\n")
+    (k / "run_kit_kv.sh").write_text((Path(__file__).with_name("stage1_core_runner_fixture.sh.txt")).read_text())
+    old = "puts begin\nrepair_timing\n"
+    (k / "core_final_repair.tcl").write_text(old)
+    os.utime(k / "core_final_repair.tcl", ns=(10**18, 10**18))
+    assert R.main([str(k)]) == 0
+    new = (k / "core_final_repair.tcl").read_text()
+    assert new.endswith(old) and new.startswith("# STAGE1-PROFILE") and "::env(OT_S1)" in new and (k / "core_final_repair.tcl").stat().st_mtime_ns == 10**18
+    assert Path(str(k) + ".core_final_repair.tcl.pre_stage1").read_text() == old
+    assert "kit hook gated for stage 1" in (k / "STAGE1_ADVISORY.log").read_text() and "kit hook gated" in capsys.readouterr().out
+    assert R.main([str(k)]) == 0 and (k / "core_final_repair.tcl").read_text() == new      # idempotent
