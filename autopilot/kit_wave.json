@@ -23339,92 +23339,7 @@
     "svc_hi_dsdv_svc_pvso_entry__t1@13",
     "svc_hi_dsdv_svc_pvso_entry__t2@13"
    ],
-   "rebuild_counted": [
-    "slice_station__t17",
-    "slice_station__t21",
-    "slice_station__t22",
-    "slice_station__t24__cl66b71008",
-    "slice_station__t25",
-    "slice_station__t26",
-    "slice_station__t28",
-    "slice_station__t29__cl2e5c855a",
-    "slice_station__t30__cl1653104c",
-    "slice_station__t40__cl1ea9de02",
-    "slice_station__t40__clc8fb2c8c",
-    "slice_station__t42__cl4bd1432c",
-    "slice_station__t8",
-    "dsdv_slice_c1x_C__t1",
-    "dsdv_slice_c1x_C__t10",
-    "dsdv_slice_c1x_C__t3",
-    "dsdv_slice_c1x_C__t4",
-    "dsdv_slice_c1x_C__t5",
-    "dsdv_slice_c1x_C__t6",
-    "dsdv_slice_c1x_C__t7",
-    "dsdv_slice_c1x_C__t8",
-    "dsdv_slice_c1x_C__t9",
-    "dsdv_slice_c3x_C__t1",
-    "dsdv_slice_iq_C__t1",
-    "dsdv_slice_kv512_C__t1",
-    "dsdv_slice_lepe_mu_C__t1",
-    "dsdv_slice_lepe_nh_mus_C__t1",
-    "dsdv_slice_lepw_mu_C__t1",
-    "dsdv_slice_lepw_mus_C__t1",
-    "eng__t1",
-    "gunit__t1",
-    "ot_s81sl_kv_leaf__t3",
-    "ot_s81sl_kv_leaf__t4",
-    "ot_s81sl_kv_leaf__t5",
-    "ot_s81sl_leaf__t1",
-    "ot_s81sl_leaf__t11",
-    "ot_s81sl_leaf__t12",
-    "ot_s81sl_leaf__t13",
-    "ot_s81sl_leaf__t2",
-    "ot_s81sl_leaf__t21",
-    "ot_s81sl_leaf__t22",
-    "ot_s81sl_leaf__t28",
-    "ot_s81sl_leaf__t29",
-    "ot_s81sl_leaf__t30",
-    "ot_s81sl_leaf__t34",
-    "ot_s81sl_leaf__t35",
-    "ot_s81sl_leaf__t39",
-    "ot_s81sl_leaf__t40__cl86ea32b3__sid5S",
-    "ot_s81sl_leaf__t40__clf8bbdae1",
-    "ot_s81sl_leaf__t41",
-    "ot_s81sl_leaf__t44__clf4ea6d4b",
-    "ot_s81sl_leaf__t47",
-    "ot_s81sl_leaf__t50",
-    "ot_s81sl_leaf__t51",
-    "ot_s81sl_leaf__t53__clb66fa5cb",
-    "ot_s81sl_leaf__t54__cl706d9749",
-    "ot_s81sl_leaf__t55",
-    "ot_s81sl_leaf__t56",
-    "ot_s81sl_leaf__t6",
-    "ot_s81sl_leaf__t60",
-    "ot_s81sl_leaf__t61",
-    "ot_s81sl_leaf__t65",
-    "ot_s81sl_leaf__t7",
-    "ot_s81sl_leaf__t72",
-    "ot_s81sl_leaf__t73",
-    "ot_s81sl_leaf__t74",
-    "ot_s81sl_leaf__t75",
-    "seqhost__t1",
-    "svc_hi_dsdv_svc_pvso_entry__t1",
-    "svc_hi_dsdv_svc_pvso_entry__t2",
-    "svc_hi_dsdv_svc_rs__t1",
-    "svc_hi_dsdv_svc_rs__t2",
-    "svc_hi_dsdv_svc_rs__t3",
-    "svc_hi_dsdv_svc_rs__t4",
-    "svc_hi_dsdv_svc_rs__t5",
-    "svc_hi_dsdv_svc_rs__t6",
-    "svc_lo_dsdv_svc_rs__t1",
-    "svc_lo_dsdv_svc_rs__t2",
-    "svc_lo_dsdv_svc_rs__t3",
-    "svc_lo_dsdv_svc_rs__t4",
-    "svc_lo_dsdv_svc_rs__t5",
-    "svc_lo_dsdv_svc_rs__t6",
-    "svc_lo_dsdv_svc_rs__t7",
-    "svc_lo_dsdv_svc_rs_w__t1"
-   ],
+   "rebuild_counted": [],
    "rebuild_counted_prev_kw43fb_added": [
     "slice_station__t17",
     "slice_station__t21",
@@ -39570,56 +39485,7 @@
    "cell_cap_exceptions": {
     "*": "r703"
    },
-   "resign_items": {
-    "ot_s81sl_leaf__t40__clf8bbdae1": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@1 LIVE"
-    },
-    "serdes__t3": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@2 LIVE"
-    },
-    "slice_station__t24__cl66b71008": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@23 COUNTED"
-    },
-    "slice_station__t27": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): UNMEASURED@12 COUNTED"
-    },
-    "slice_station__t29__cl2e5c855a": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@11 COUNTED"
-    },
-    "slice_station__t30__cl1653104c": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@42 COUNTED"
-    },
-    "slice_station__t31": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@17 COUNTED"
-    },
-    "slice_station__t40__cl1ea9de02": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): UNMEASURED@23 COUNTED"
-    },
-    "slice_station__t42__cl4bd1432c": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@33 COUNTED"
-    },
-    "slice_station__t43": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@11 COUNTED"
-    },
-    "slice_station__t49": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@10 COUNTED"
-    },
-    "slice_station__t7__cl362204c4": {
-     "since": 1795519396.0,
-     "why": "TYPE-CONTRACT-SPEC SDC audit 11-24 (COORD ruling): kept row carried onto the current plan; its kit SDC differs from a fresh current-plan generation (or kit+plan gone while counted): SDC-DIFF@12 COUNTED"
-    }
-   },
+   "resign_items": {},
    "kit_rtl_mem_gb": 16,
    "hold_event_items": {
     "c7a25cccbad1b60f80492cd26b520c2848f9062abb6323a8c6729954eb782037": [
