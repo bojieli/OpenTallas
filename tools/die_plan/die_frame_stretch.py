@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """die_frame_stretch.py PLAN_IN PLAN_OUT --types REGEX [--elastic REGEX] [--gap-um 100] [--seam-gap-um G2 --seam-re RE]
-                        [--cluster-re RE] [--no-cross] [--passive-x elastic|rigid] [--passive-y elastic|rigid] [--grid-um 8.64] [--report R.json]
+                        [--cluster-re RE] [--split-multi] [--reset-post] [--no-cross] [--passive-x elastic|rigid] [--passive-y elastic|rigid] [--grid-um 8.64] [--report R.json]
 (COL-DIEFRAME 2026-12-06; the die-level form of channel_stretch.py)
 
 RADICAL channel arm in the DIE frame.  channel_stretch.py stretches one type in its own frame, so its faces and bus windows
@@ -28,7 +28,7 @@ Partitions that are not --elastic (default: the --types regex) and are cut by a 
 S81: --elastic '^col_' --passive-x rigid --passive-y elastic  (x steps only arise inside the two column wings: the serdes
 rows under / over the wings stay whole and follow the middle; y steps cut every middle type).
 
-The reset side is re-derived after the move (die_frame_reset.py, --no-reset-post skips): every landing reference rst_rl_<k> and
+With --reset-post the reset side is re-derived after the move (die_frame_reset.py; opt-in until proven die-wide): every landing reference rst_rl_<k> and
 reset_tree_anchor follows its place through the map onto the re-solved tree, reset.die_relays are re-planned, tap window rows
 of the re-derived taps are filled.
 
@@ -777,15 +777,17 @@ def main(argv=None):
     ap.add_argument("--no-retap", action="store_true")
     ap.add_argument("--split-multi", action="store_true", help="a type whose instances are cut differently by the die map gets one copy "
                     "per differing instance (<type>__i1, ...); rows outside partition_types that name the type follow the copy")
-    ap.add_argument("--no-reset-post", action="store_true", help="skip die_frame_reset.post (landing references / anchors re-sited "
-                    "through the map, reset.die_relays re-planned, tap window rows filled)")
+    ap.add_argument("--reset-post", action="store_true", help="run die_frame_reset.post after the move (landing references / anchors "
+                    "re-sited through the map, reset.die_relays re-planned, tap window rows filled).  OPT-IN until its first die-wide "
+                    "run on the S81 column plan is judged; it becomes the default then")
+    ap.add_argument("--no-reset-post", action="store_true", help="never run die_frame_reset.post (wins over --reset-post)")
     ap.add_argument("--repo-root", help="tree root for repo-relative plan inputs (default: 3 levels above the plan)")
     ap.add_argument("--report")
     a = ap.parse_args(argv)
     raw = json.load(open(a.plan))
     new, rep = apply(raw, a.types, a.elastic, a.gap_um, a.seam_gap_um, a.seam_re, a.grid_um, not a.no_cross,
                      (a.passive_x, a.passive_y), plan_path=a.plan, retap=not a.no_retap, cluster_re=a.cluster_re,
-                     reset_post=not a.no_reset_post, repo_root=a.repo_root, split_multi=a.split_multi)
+                     reset_post=a.reset_post and not a.no_reset_post, repo_root=a.repo_root, split_multi=a.split_multi)
     if rep["placement_errors"]:
         print("\n".join(rep["placement_errors"][:20]), file=sys.stderr)
         sys.exit("die_frame_stretch: %d placement errors, nothing written" % len(rep["placement_errors"]))
