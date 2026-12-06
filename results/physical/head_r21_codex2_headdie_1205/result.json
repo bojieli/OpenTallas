@@ -53,5 +53,71 @@
   "source_router_report_total": 3,
   "candidate_router_5_2_route_json": null,
   "timing": null,
-  "equivalence": "PENDING"
+  "equivalence": "PENDING",
+  "source_kit_static": {
+    "plan_sha256": "24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56",
+    "parts": 359,
+    "types": 27,
+    "hard_cores": 1814,
+    "hard_cores_with_view": 0,
+    "closed_views": 0,
+    "kit_sha256": "11baeb24e2397afd6568076806fe3f95014124e82267415d99d0322900ff5ae4",
+    "block_metal_status": "UNVERIFIED",
+    "missing_block_metal_types": [
+      "hd_host_e",
+      "hd_lep0N",
+      "hd_mesh"
+    ],
+    "sta_status": "NEEDS_PARENT"
+  },
+  "replay": {
+    "unit": "epyc9 oth-ubuntu-437145-1796524380",
+    "odb_byte_identical": true,
+    "def_byte_identical": true
+  },
+  "full_route_launch": {
+    "tiles": 775,
+    "plan_unit": "epyc9 oth-ubuntu-3954253-1796523345",
+    "worker_units": {
+      "0": "epyc7 oth-ubuntu-3425271-1796523478",
+      "1": "epyc13 oth-ubuntu-939894-1796523796",
+      "2": "epyc10 oth-ubuntu-844390-1796523476",
+      "3": "epyc13 oth-ubuntu-857709-1796523478"
+    },
+    "clock_rule_nets": 49201,
+    "seam_terminals": 4963,
+    "seam_lines_through_clock_cells": 0,
+    "seams_sha256": "a69edacc51b11774fa6dadc23b3d6977035d30360f600b13adce40a4a5879e23",
+    "inventory": "epyc9:/srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/tiles",
+    "master_runbook": "epyc9:/srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/RUN.md"
+  },
+  "first_full_route_tile": {
+    "name": "t0_4",
+    "scope": "single full-run tile outside the eight-tile proof",
+    "router_drc": 0,
+    "fresh_drc": 0,
+    "all_layer": {
+      "db": "/work/routed.odb",
+      "shapes": 472,
+      "shorts": 0,
+      "by_layer": {},
+      "examples": [],
+      "net_pairs": 0
+    }
+  },
+  "scalable_search": {
+    "host": "epyc13",
+    "unit": "oth-ubuntu-1037354-1796524216",
+    "geometry_screen_counts": [
+      287,
+      100,
+      98,
+      28,
+      1,
+      0
+    ],
+    "track_translations_equal": true,
+    "delta_from_replayed_edits": "Drops one M4 patch contained within existing metal of the same net.",
+    "solver": "epyc9:/srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/eco"
+  }
 }

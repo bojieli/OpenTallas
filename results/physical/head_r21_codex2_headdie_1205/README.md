@@ -20,3 +20,5 @@ SS_DB=candidate.odb SS_OUT=shorts.json openroad -threads 4 -no_init -python -exi
 ```
 
 The two input checksums in replay.py bind the edits to this specific region. edits.json stores coordinates and translations in integer nanometres. DEF and ODB hashes identify the routed output. Compare marker categories when repeating GDS or report generation, since those formats may include timestamps.
+
+An independent run of the committed replay reproduced both database and DEF checksums. The 775-tile full-die reroute uses the same clock, allocator and routing rule. Its seam allocation matches the regional allocation byte for byte. result.json identifies the admitted units and the durable run directory. The source kit contains plan abstracts and records zero closed views. Its obstruction inventory covers 24 of 27 placed types. This vehicle can measure die metal, but filled-hierarchy DRC and TT/FF release timing require the actual logic views.
