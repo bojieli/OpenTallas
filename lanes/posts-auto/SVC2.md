@@ -7,3 +7,4 @@
 - 2026-12-05 15:01 PST DONE [SVC2] ot-push-main otpush-loved-redfish-2901000 on loved-redfish: rc=0 after 52 s, ended 23:01:14, log none, cmd: ot-push-main 
 - 2026-12-05 16:05 PST DONE [SVC2] ot-push-main otpush-loved-redfish-1045020 on loved-redfish: rc=0 after 40 s, ended 00:05:57, log none, cmd: ot-push-main 
 - 2026-12-05 16:12 PST DIED [SVC2] ot-run oth-ubuntu-1163904-1796515953 on loved-redfish: rc=139 after 11 s, ended 00:12:38, log /srv/opentallas-scratch2/claude/DSDV/xsl/q.log, cmd: --mem 20 --threads 4 --dir /srv/opentallas-scratch2/claude/DSDV --hosts epyc7 -- bash /srv/opentallas-scratch2/claude/DSDV/xsl/q.sh | class=CRASH-SEGV cause=SIGSEGV (rc 139)
+- 2026-12-05 16:24 PST DONE [SVC2] ot-push-main otpush-loved-redfish-1371379 on loved-redfish: rc=0 after 49 s, ended 00:24:15, log none, cmd: ot-push-main 
