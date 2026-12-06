@@ -1,0 +1,10 @@
+{
+  "checked_pairs": 66,
+  "posedge_negedge_equivalent": true,
+  "max_flush_half_edges": 17,
+  "moved_polarity_mutants_caught": 66,
+  "extra_stage_mutants_caught": 66,
+  "flush_histogram": {
+    "16": 66
+  }
+}

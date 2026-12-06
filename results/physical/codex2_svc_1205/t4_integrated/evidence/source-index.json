@@ -1,0 +1,94 @@
+{
+  "candidate_both.tcl": {
+    "bytes": 5132,
+    "sha256": "f3f1c63544f3b1cf5819297763c859a04cb31978e1606eb3fbeaf53de00eb652"
+  },
+  "compose_both.sh": {
+    "bytes": 544,
+    "sha256": "5a406c5c65b6a6db3f899a9bd7baaa4c554d1c37984c49cf6ea2138b6a1ad850"
+  },
+  "multi_reset.tcl": {
+    "bytes": 6948,
+    "sha256": "27060377cd181c01a8132368175e5d7b4be11bfc1ca4b822ff0f89189e2ae979"
+  },
+  "svc_reset_rebind.tcl": {
+    "bytes": 6445,
+    "sha256": "664981e390941a7ed5601930e024d96265a1b5e167f0c27f9997a773a2047cb2"
+  },
+  "seat.tcl": {
+    "bytes": 2406,
+    "sha256": "27dd8c56fae3b5f75385994030540efa81458e13b32f69c8e61bae787e7df2db"
+  },
+  "compact_bounded.tcl": {
+    "bytes": 2829,
+    "sha256": "201e6f2eb13cc9b86fa6c70a1babdbdffa0520dc3591369cb5be4cfa48741562"
+  },
+  "apply_fall.tcl": {
+    "bytes": 945,
+    "sha256": "9a0625746d4e38ae2c2edcc490246983b1f28604214b06cf1604beccc8f7c76b"
+  },
+  "fall_swaps.tsv": {
+    "bytes": 2808,
+    "sha256": "524babbba9a595407f9bb83389757d49c5d572299aa40bf90ce35050d25554fa"
+  },
+  "fit_moves.tsv": {
+    "bytes": 23238,
+    "sha256": "43b588b5e42da2cf0eb6f75d8f231ad842cc13fbaa027a8f9eda0dea5f845741"
+  },
+  "fit_moves_platform.tsv": {
+    "bytes": 15632,
+    "sha256": "af9242bcf6e0cd561e6cc96c750116e2e53cc265fa340ea133a64d0db8577b54"
+  },
+  "candidate2/reset-rebind.tsv": {
+    "bytes": 26788,
+    "sha256": "25520ab3cb6567a8739af49e0d6597d9ee28c9217d91feb1af72cc65507c857d"
+  },
+  "candidate2/reset-waveforms.tsv": {
+    "bytes": 12757,
+    "sha256": "7f7d58bcc980d9916eeb475b72a59a99fba1e934d5bcc40c548d33f2c1b95a1f"
+  },
+  "candidate2/reset-proof.json": {
+    "bytes": 210,
+    "sha256": "fbfb0796415e562853e841c256cf3e7c0fef0a9a6a70effbb29879def9c78605"
+  },
+  "final.sh": {
+    "bytes": 590,
+    "sha256": "279ff0f877aaf03034a21300f96d8a89028dd852a61a72832b04b15bc733470c"
+  },
+  "final.tcl": {
+    "bytes": 4215,
+    "sha256": "5676d8b4412d1a21e2ea1e111850c03c27c4dd31239b8474edabb6708befdca3"
+  },
+  "relay100/reset-waveforms.tsv": {
+    "bytes": 137,
+    "sha256": "f8a67963e7619fc8be19177df09029f130e624ff2c3a36f71cbda21187423559"
+  },
+  "relay100/reset-rebind.tsv": {
+    "bytes": 351,
+    "sha256": "bb738648162d2481be31213062dd1f8c5033bb77695f73eee74d3a1e4fa7602d"
+  },
+  "final/reset-waveforms.tsv": {
+    "bytes": 137,
+    "sha256": "f8a67963e7619fc8be19177df09029f130e624ff2c3a36f71cbda21187423559"
+  },
+  "final/reset-proof.json": {
+    "bytes": 206,
+    "sha256": "9109bdf0c92aa235abceb0fec4e66453a7437a5f617608fc7cd13fb4de6fadf4"
+  },
+  "final/hrow_vt.tsv": {
+    "bytes": 809,
+    "sha256": "cd0cda32344f1011da35d3f8229f0cf5cb6d75ed07451d168a3e500449f05e45"
+  },
+  "waveproof.py": {
+    "bytes": 2019,
+    "sha256": "e8000bb7f49fb562cb94284c0d38d18090385553a55bda3f2c16eabf15bccbc7"
+  },
+  "ff.tcl": {
+    "bytes": 1429,
+    "sha256": "95a10a0a366fddae151c2cf4277c6363359ddbe53a6e008279a5c03d30e8e998"
+  },
+  "fresh_native.tcl": {
+    "bytes": 900,
+    "sha256": "3793d2f80c056606fd12b9311da984ae8b613286ae65dfdd4236c1b8e192fa3a"
+  }
+}
