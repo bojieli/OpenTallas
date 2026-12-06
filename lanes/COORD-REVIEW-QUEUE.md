@@ -79780,3 +79780,218 @@ STATE CODEX3-HEADCLK. Branch claude/codex3-headclk-1206 at 4a5d348be53. epyc9 R 
 - 2026-12-06 06:45 PST DIED [CODEX3-COLREP] ot-run oth-ubuntu-2192132-1796568316 on renewed-glider: rc=1 after 8 s, ended 14:45:19, log none, cmd: --hosts epyc9 --dir /srv/opentallas-scratch2/claude/CODEX3-COLREP --mem 42 --threads 12 -- bash jobs/route_spine10_fixed_tip.sh | class=SETUP cause=died after 8 s with no log: the command failed at start (rc 1)
 - 2026-12-06 06:45 PST [LEAF-REG-L1] t11 STOPPED: width 80 refused "ot_s81sl_leaf__t11: 3 slot(s) not banded: ft3 hop 402.0 um > budget 394.9; ft2 hop 1063.7 um; ft4 hop 413.6 um" (gateD); width 60 passed ft_band (5 slots banded) but normalize crashed "added tap clk_t19 violates outline/halo/tap spacing" (gateA). gateC t60 (vpreg + ft_band w60 --grow) running epyc8 LEAF-REG/L1/gateC.
 - 2026-12-06 06:45 PST TOOL-ABORT p5 full ot6 replay ENDED: END { "outcome": "FAILED-NO-VERDICT", "violations": 2845, "rc": 137} violations 337284. 119242. 93480. 42387. 31141. 26029. 22978. 20842. 18489. 16018. 12369. 9527. 6809. 6007. 4995. 3120.
+## FLEET-TRIAGE 12-06 06:45 PST (read-only; nothing stopped or changed)
+Measured 14:3x UTC via docker stats/inspect (RSS = docker MemUsage; cap = --memory), ot-run --status, ps on each host. Value classes: a=critical path, b=ladder arm/live lane, c=duplicate/probe/diagnostic, d=unsignable by evidence, e=orphan (lane post stale >=1 day), b-low=live lane but low value by owner policy. Class assignment is by lane dir + lane post mtime; (d)/(e) rely on the quoted log evidence only.
+### Headline
+1. Memory (ot-run --status): epyc7 admits 52 GB, epyc8 0 (24 ot-heavy waiters = 408 GB), epyc9 68, epyc10 0 (7 waiters = 448 GB), epyc13 0 (5 waiters = 243 GB). Threads 231-657 on 96 cores per host.
+2. Stopping every (c)/(d)/(e) job I can evidence frees only ~52 GB (tier 1) and ~330 GB more if tier 2 is confirmed, spread over 6 hosts. The waiting critical path needs far more on epyc10 alone (ECTLK-REHARDEN 6x64 = 384 GB, KV-PVFIX 3x120 = 360 GB, KV-DIEPLAN-M 24, KV-LAG 8, KV-PAIR2 2x16 = ~810 GB). Stopping junk cannot admit it; paired lanes/ladders (CODEX*, LEAF74, LEAFREP, QCSUC, QCNODE, HEADDIE) hold most memory and are class b.
+3. The hub holds 5 containers (126 GB) and 716 GB available but is "DRAINING": scratch2 only 271 GB free (93%), new job dirs refused. Freeing ~700 GB of disk on intel2 (ot-delete of own/finished dirs by owners) would give the critical kits a free 588 GB admit window with 112 cores at load 34.
+4. 65 hub-side ot-run waiters (kit-wave `ot-jobs`): 32 x 48 GB + 1 x 112 on epyc9 (oldest 23.7 h), 8x48 + 4x112 epyc10 (39 h), 12x48 + 5x112 + 2x72 epyc8 (14 h). They are in the same FIFO as the critical lanes and take freed memory first unless the critical rows use --priority plan / --direct.
+5. Stale waiters (never admit anything useful; each would take memory when freed): epyc8 4 waiters 8-12 GB, ~10.4 days old (noprog vis/smell_review 11-25/26); epyc10 6 waiters 8-20 GB (79 GB total), ~10.5 days; epyc7 PG-AUDIT 7 waiters (5x14, 2x8 = 86 GB), 50 h; epyc9 QC-PUB-R6 4 waiters (44 GB, 31-47 h), noprog-review 2 waiters (21 GB, 62-100 h). Total 287 GB of stale demand. Recommend kill (the ot-run client PIDs; commands visible with `ps -eo pid,etimes,args | grep "ot-run --mem"` on the host).
+### Critical-path state at snapshot
+Running: ECTLK-REHARDEN 7 kvcore-qkd_ectlk_* (epyc10, 0.1-0.2 GB each yet, 64 GB cap, 0.1 h), KV-PC-HUB so_1760238_pg_48596 (epyc7, 60.3 GB), KV-REFLOOR s11d_p2 / s12a / s11d_p1 (epyc7, 14.8+1.8+2.9), KV-EC ec8 / KV-EA2 ec9 (epyc13, 5 GB each, 0.0 h), COL-PLAN2 eco2-base-2972924 (epyc8, 28.7), LEAF-REG leaf t2/t5/t7/t13 (epyc8, 47 GB), SERDES-ECO arm2i (hub 19.7). Waiting: KV-PVFIX 3x120 epyc10 (179 min), KV-PC-HUB 120 epyc7 (249 min) and 8 epyc8, KV-REFLOOR 40+2x48 epyc7, SERDES-ECO 2x64 epyc13 (340 min), SVC-ARRIVAL 18x12 epyc8 (5 min), COL-PLAN2 48 epyc8, LEAF-REG 6x48 epyc8 (up to 179 min), KV-DIEPLAN-M 24 epyc10, SVC2 48+56, CODEX2-KVPV 100 epyc13 (745 min).
+### Recommendation (NOT executed)
+TIER 1 (evidence, stop by container name; frees RSS now):
+- epyc8 (40.7 GB): drcabort-router-3155399 27.6 (c TOOL-ABORT, verdict measured), otc-3834696-24385 9.6 (e KV-PUB-R4), dpkit-svc_hi_dsdv_svc_rs__t4-1040460 3.5 (c SVC-ARCH probe).
+- epyc10 (6.0 GB): dpkit-hd_lep0N_h-2228881 (e HEAD-CTL-SHIFT).
+- epyc7 (4.8 GB): dpkit-dsdv_slice_c1x_C__t9-2232107 (c DSDV d1).
+- epyc9, epyc13: none with evidence strong enough.
+- Plus the stale waiters above (admission relief of 287 GB, 0 GB RSS).
+TIER 2 (confirm owner first; GB if stopped): epyc13 110.7 = dpkit-kv3_pv_v3e-2491716 25.0 (c old KV-A5t9 attempt_3) + otc-827348-9322 22.5 (d CODEX2-KVPV v2 GRT overflow flat 4319) + LEC-NEW otc-2351358-26278 49.0 / otc-77526-26025 14.2 (equivalence PENDING is acceptable); epyc10 74.5 = eco2-base-652083 (ECO2 session silent 8.6 h); epyc8 43.2 = dpkit-col_h10_r0_p1__t1__cl574cc59d__pvd7af8531-1338216 (S81-NNFD-R3 orphan, but DRT violations still falling 4253->814, may finish in ~1 h); epyc7 22.8 = otc-953264-8129 (d CODEX2-KVPV v2-detour GRT overflow 5977 at 24/60); epyc9 27.0 = dpkit-KIT-1986106 (e COL-STUCK37, DRT it17 viol 38: let finish); hub 36.1 LEC-NEW otc-2214349-4567 and 28.8 otc-2093343-9648 (d kv3_pv_v12e GRT overflow 303336 at 10/10 after 16 h; KV-DIEPLAN owns v12e, ask).
+OWNERLESS CANDIDATES (no lane post): COREGDS-PACK dir holds 26.4 (epyc7) + 38.4 (epyc8) + 89.0 (epyc9) + 38.3 (epyc13) GB of kits; ask COORD who owns it before any stop.
+Per-host if tier1: epyc7 4.8, epyc8 40.7, epyc9 0, epyc10 6.0, epyc13 0, hub 0. Tier1+tier2: epyc7 27.6, epyc8 83.9, epyc9 27.0, epyc10 80.5, epyc13 110.7, hub 64.9.
+Caveat: several "stale log" signals were discarded because the log predates the container (e.g. SO DONE in LEC/DRC-SLIVER/CODEX2-SERDES logs), so they are NOT used as evidence.
+Other levers: (i) free hub disk and send ECTLK/KV-PVFIX there; (ii) put the critical rows on --priority plan; (iii) cut hub kit-wave waiters of old-plan types.
+### Full per-host tables (containers >= 3 GB, sorted by RSS)
+### epyc7  (containers 44, sum RSS 627 GB, ['Mem:']; free/avail GB 55/328)
+| RSS GB | cap GB | cpus | age h | container (exact unit) | owner lane / dir | value | note |
+|---|---|---|---|---|---|---|---|
+| 60.3 | 120 | 0 | 0.6 | so_1760238_pg_48596 | KV-PC-HUB/sysc_eco2 | a |  |
+| 51.7 | 112 | 8 | 4.6 | otc-770589-21176 | CODEX2-DSDV/nh | b |  |
+| 33.3 | 56 | 0 | 11.3 | otc-2577162-22337 | CODEX2-QCSUC/early_vb | b |  |
+| 29.5 | 48 | 8 | 3.1 | dpkit-cbf_q00_s2-703900 | ot-jobs/cbf_q00_s2-route-loved-redfish-399791-1796 | b | kit-wave row |
+| 29.1 | 48 | 0 | 11.7 | otc-1270712-2939 | CODEX2-QCSUC/cl19 | b |  |
+| 28.2 | 40 | 4 | 1.0 | otc-3823043-4377 | CODEX3-QCSEAM/w4-reset | b |  |
+| 26.7 | 48 | 16 | 17.7 | dpkit-dsdv_slice_lepw_mu_C__t1-1620068 | DSDV/pg1 | b |  |
+| 26.4 | 64 | 16 | 21.9 | dpkit-kit-2185315 | COREGDS-PACK | e? | COREGDS-PACK has no lane post: owner unknown |
+| 26.1 | 48 | 8 | 2.3 | dpkit-cbf_q01-2361684 | ot-jobs/cbf_q01-route-loved-redfish-2252184-179655 | b | kit-wave row |
+| 24.1 | 48 | 8 | 5.4 | dpkit-slw_st_a_v1__clb036e152-2720124 | ot-jobs/slw_st_a_v1__clb036e152-route-loved-redfis | b | kit-wave row |
+| 22.8 | 96 | 16 | 10.6 | otc-953264-8129 | CODEX2-KVPV/v2-detour-full | d | CODEX2-KVPV/v2-detour-full GRT iter 24/60 overflow 29427 spike then 5977 (min 5977); 10.4 h |
+| 22.3 | 30 | 4 | 0.5 | otc-141440-31979 | CODEX3-QCSEAM/w3-reset | b |  |
+| 22.3 | 48 | 8 | 3.1 | dpkit-sle_sc_v1__cl115da35f-793429 | ot-jobs/sle_sc_v1__cl115da35f-route-loved-redfish- | b | kit-wave row |
+| 17.8 | 72 | 8 | 5.5 | dpkit-cbf_q00__cl870de686-2362780 | ot-jobs/cbf_q00__cl870de686-route-loved-redfish-19 | b | kit-wave row |
+| 15.1 | 48 | 8 | 2.0 | dpkit-serdes__t4-2743924 | ot-jobs/serdes__t4-place-loved-redfish-2741650-179 | b | kit-wave row |
+| 14.8 | 40 | 16 | 0.3 | admiring_jemison | KV-REFLOOR/s11d_p2 | a |  |
+| 13.4 | 48 | 8 | 1.3 | dpkit-cbn_q00__cld7bf7197-3457727 | ot-jobs/cbn_q00__cld7bf7197-route-loved-redfish-17 | b | kit-wave row |
+| 13.1 | 48 | 8 | 1.4 | dpkit-cbf_q01_s2-3365811 | ot-jobs/cbf_q01_s2-route-loved-redfish-1737882-179 | b | kit-wave row |
+| 12.6 | 48 | 8 | 0.9 | dpkit-cbn_q00__cl622f65d2-3853307 | ot-jobs/cbn_q00__cl622f65d2-route-loved-redfish-24 | b | kit-wave row |
+| 12.5 | 72 | 8 | 2.6 | dpkit-cbf_q11-1923340 | ot-jobs/cbf_q11-route-loved-redfish-1740070-179655 | b | kit-wave row |
+| 11.4 | 64 | 16 | 5.8 | dpkit-kit-1505622 | DSDV-PG/pg3 | b |  |
+| 11.3 | 64 | 16 | 5.7 | dpkit-kit-1672749 | DSDV-PG/pg4 | b |  |
+| 10.2 | 48 | 8 | 3.0 | dpkit-sle_su_c-827208 | ot-jobs/sle_su_c-route-loved-redfish-412426-179655 | b | kit-wave row |
+| 8.7 | 48 | 8 | 2.6 | dpkit-slw_fw_v1__clf51c11d8__cl592e3d37-1958357 | ot-jobs/slw_fw_v1__clf51c11d8__cl592e3d37-route-lo | b | kit-wave row |
+| 8.7 | 48 | 8 | 3.1 | dpkit-sle_fw_v1__clf58b4dfb-761182 | ot-jobs/sle_fw_v1__clf58b4dfb-route-loved-redfish- | b | kit-wave row |
+| 8.6 | 48 | 8 | 2.6 | dpkit-slw_fw_v3-1937220 | ot-jobs/slw_fw_v3-route-loved-redfish-1739722-1796 | b | kit-wave row |
+| 8.4 | 48 | 8 | 2.4 | dpkit-sle_fw_v1__cl9d029624-2264772 | ot-jobs/sle_fw_v1__cl9d029624-route-loved-redfish- | b | kit-wave row |
+| 7.2 | 48 | 8 | 1.2 | dpkit-slw_st_b_v1__cl6357f1cc__pv6ace3e48-3589113 | ot-jobs/slw_st_b_v1__cl6357f1cc__pv6ace3e48-route- | b | kit-wave row |
+| 6.9 | 14 | 2 | 0.2 | ap-render-dpkit-dsdv_slice_lepw_mu_C__t1-1620068-933309 | DSDV/pg1 | b |  |
+| 4.8 | 8 | 2 | 0.2 | ap-render-dpkit-sle_fw_v1__cl9d029624-2264772-940686 | ot-jobs/sle_fw_v1__cl9d029624-route-loved-redfish- | b | kit-wave row |
+| 4.8 | 48 | 8 | 11.3 | dpkit-dsdv_slice_c1x_C__t9-2232107 | DSDV/d1 | c | DSDV d1/kit 11.2 h, DSDV post last 12-05 19:18; DSDV-PG pg3/pg4 are the live arms |
+| 4.7 | 48 | 8 | 1.4 | dpkit-native59-3329889 | ot-jobs/native59-route-loved-redfish-2014516-17965 | b | kit-wave row |
+| 4.0 | 24 | 4 | 0.8 | codex2-headdie-route-t27_2 | CODEX2-HEADDIE/full | b |  |
+| 3.9 | 48 | 8 | 1.6 | dpkit-sle_fw_v2__cl69f5e854-3171708 | ot-jobs/sle_fw_v2__cl69f5e854-route-loved-redfish- | b | kit-wave row |
+| 3.0 | 32 | 16 | 0.4 | dpkit-ot_s81_etile__t5-581746 | REDESIGN-COL/bftile | b |  |
+Free if tier-1 stopped: 4.8 GB; tier-2 (confirm first): 22.8 GB; COREGDS-PACK ownerless-candidate: 26.4 GB; containers under 3 GB omitted.
+### epyc8  (containers 36, sum RSS 717 GB, ['Mem:']; free/avail GB 23/75)
+| RSS GB | cap GB | cpus | age h | container (exact unit) | owner lane / dir | value | note |
+|---|---|---|---|---|---|---|---|
+| 43.9 | 84 | 0 | 10.7 | otc-156952-3656 | CODEX2-QCSUC/cl19 | b |  |
+| 43.2 | 72 | 8 | 68.9 | dpkit-col_h10_r0_p1__t1__cl574cc59d__pvd7af8531-1338216 | priv:S81-NNFD-R3 | e | S81-NNFD-R3, post last 12-03, 68.7 h old; DRT it14 viol 4253,3487,2366,1355,1090,814 (falling ~25%/it): may finish in ~1 h; stop only if no owner |
+| 37.9 | 72 | 8 | 8.8 | dpkit-cbn_q11__cl5cc92dfe-257367 | kw43-wave-1109n/runs | b | kit-wave row |
+| 37.5 | 72 | 8 | 2.0 | dpkit-cbn_q00__cldbcda913-27320 | ot-jobs/cbn_q00__cldbcda913-route-outgoing-giraffe | b | kit-wave row |
+| 37.2 | 72 | 8 | 2.0 | dpkit-cbf_q00__cl1b5a6458-4188930 | ot-jobs/cbf_q00__cl1b5a6458-route-outgoing-giraffe | b | kit-wave row |
+| 36.7 | 120 | 0 | 11.6 | otc-1889479-2097 | CODEX2-SERDES/oq | b |  |
+| 36.4 | 72 | 8 | 9.6 | dpkit-cbx_q10__cl94a12200_h-2384347 | ot-jobs/cbx_q10__cl94a12200_h-route-outgoing-giraf | b | kit-wave row |
+| 36.0 | 72 | 8 | 6.6 | dpkit-cbx_q10__cl89936551_h-1437044 | ot-jobs/cbx_q10__cl89936551_h-route-outgoing-giraf | b | kit-wave row |
+| 35.6 | 72 | 8 | 6.7 | dpkit-cbx_q10__cl89936551-1404005 | ot-jobs/cbx_q10__cl89936551-route-outgoing-giraffe | b | kit-wave row |
+| 31.6 | 48 | 8 | 17.6 | dpkit-slw_su_c__cl92142dac-157460 | COREGDS-PACK | e? | COREGDS-PACK has no lane post: owner unknown |
+| 28.7 | 48 | 8 | 0.7 | eco2-base-2972924 | priv:S81-COL-REP | b | kit-wave row |
+| 27.6 | 72 | 40 | 21.8 | drcabort-router-3155399 | TOOL-ABORT/p5 | c | TOOL-ABORT p5 full_ot6 replay; DPL verdict already MEASURED 12-05 16:3x, lane post stale 20 h |
+| 26.4 | 48 | 16 | 13.0 | dpkit-dsdv_slice_lepw_mu_C__t1-1266645 | SVC2/pg2 | b |  |
+| 26.1 | 72 | 8 | 8.4 | dpkit-hd_serdes-1351311 | ot-jobs/hd_serdes-route-outgoing-giraffe-1021150-1 | b | kit-wave row |
+| 24.4 | 48 | 8 | 6.6 | dpkit-sle_su_l1__cl5ea486db-1542780 | ot-jobs/sle_su_l1__cl5ea486db-route-outgoing-giraf | b | kit-wave row |
+| 22.9 | 64 | 0 | 11.3 | codex2-colrep-route-2689484 | CODEX2-COLREP/wing | b |  |
+| 22.9 | 64 | 0 | 12.2 | codex2-colrep-route-3642603 | CODEX2-COLREP/wing | b |  |
+| 18.1 | 72 | 8 | 9.2 | dpkit-cbn_q01__cldd6ea846-3263675 | ot-jobs/cbn_q01__cldd6ea846-route-outgoing-giraffe | b | kit-wave row |
+| 12.8 | 48 | 8 | 2.1 | dpkit-ot_s81sl_leaf__t2-3945623 | priv:LEAF-REG | b | kit-wave row |
+| 12.0 | 48 | 8 | 2.1 | dpkit-ot_s81sl_leaf__t7-3952162 | priv:LEAF-REG | b | kit-wave row |
+| 11.6 | 48 | 8 | 2.1 | dpkit-ot_s81sl_leaf__t13-3943914 | priv:LEAF-REG | b | kit-wave row |
+| 11.3 | 48 | 8 | 2.1 | dpkit-ot_s81sl_leaf__t5-3948511 | priv:LEAF-REG | b | kit-wave row |
+| 10.9 | 48 | 8 | 8.8 | dpkit-seqhost__t1-240674 | ot-jobs/seqhost__t1-route-outgoing-giraffe-3768185 | b | kit-wave row |
+| 10.0 | 48 | 12 | 17.9 | dpkit-svc_hi_dsdv_svc_rs__t1-3612444 | CODEX-AJ/pmem8 | b |  |
+| 9.6 | 64 | 0 | 26.0 | otc-3834696-24385 | priv:KV-PUB-R4 | e | KV-PUB-R4 kv3_hg_v1p5, lane post last 12-03 10:48, 25.8 h, 1 pid, no log |
+| 8.9 | 112 | 8 | 6.5 | dpkit-slw_hc3__clccfc3e6b__pv39aac7a1-1686364 | ot-jobs/slw_hc3__clccfc3e6b__pv39aac7a1-route-outg | b | kit-wave row |
+| 8.8 | 48 | 8 | 3.9 | dpkit-slw_fe_v2__cle312294d-4096285 | ot-jobs/slw_fe_v2__cle312294d-route-outgoing-giraf | b | kit-wave row |
+| 8.4 | 48 | 8 | 3.8 | dpkit-slw_fe_v1__clfe325744__cl08d14f0d-153199 | ot-jobs/slw_fe_v1__clfe325744__cl08d14f0d-route-ou | b | kit-wave row |
+| 7.3 | 112 | 8 | 5.2 | dpkit-slw_hc2__cla3497502__cl16607c7a-1225098 | ot-jobs/slw_hc2__cla3497502__cl16607c7a-route-outg | b | kit-wave row |
+| 7.2 | 112 | 8 | 5.2 | dpkit-sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304-1253201 | ot-jobs/sle_hc0__cl929603c0__cl4baa7c9c__pvcaa9330 | b | kit-wave row |
+| 7.2 | 112 | 8 | 5.2 | dpkit-sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9-1226919 | ot-jobs/sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc | b | kit-wave row |
+| 5.7 | 112 | 8 | 14.0 | dpkit-slw_hc2__cla3497502__cl16607c7a-3296602 | ot-jobs/slw_hc2__cla3497502__cl16607c7a-route-outg | b | kit-wave row |
+| 5.3 | 48 | 8 | 2.1 | dpkit-serdes__t3-3957607 | COREGDS-PACK | e? | COREGDS-PACK has no lane post: owner unknown |
+| 3.5 | 48 | 8 | 8.5 | dpkit-svc_hi_dsdv_svc_rs__t4-1040460 | SVC-ARCH/row3 | c | SVC-ARCH row3 probe, post last 12-05 22:11; SVC-ARRIVAL ladder is the live family |
+Free if tier-1 stopped: 40.7 GB; tier-2 (confirm first): 43.2 GB; COREGDS-PACK ownerless-candidate: 38.4 GB; containers under 3 GB omitted.
+### epyc9  (containers 40, sum RSS 727 GB, ['Mem:']; free/avail GB 43/235)
+| RSS GB | cap GB | cpus | age h | container (exact unit) | owner lane / dir | value | note |
+|---|---|---|---|---|---|---|---|
+| 56.2 | 144 | 0 | 3.4 | otc-1486948-19825 | CODEX3-HEADCLK/clock | b |  |
+| 45.7 | 112 | 8 | 5.0 | eco2-base-4133996 | ot-jobs/sle_hc0__cl05696ed1-route-renewed-glider-1 | b | kit-wave row |
+| 40.2 | 80 | 0 | 2.9 | otc-2004435-12668 | CODEX3-KVPC/cugr_top_layer_ot6 | a |  |
+| 39.5 | 72 | 0 | 12.2 | otc-337566-17305 | CODEX2-QCSUC/holdinc | b |  |
+| 38.9 | 96 | 16 | 12.4 | dpkit-serdes__t13-4137738 | CLK-REBAL/ad_serdes__t13 | b |  |
+| 37.4 | 96 | 16 | 22.2 | dpkit-coll_core-2559779 | QC-RESIDUE/coll_r1 | b |  |
+| 34.5 | 72 | 8 | 23.7 | dpkit-kv3_pv-985998 | ot-jobs/kv3_pv-route-renewed-glider-948067-1796482 | b | kit-wave row |
+| 32.5 | 72 | 8 | 14.2 | dpkit-ot_s81sl_leaf__t74-1869666 | COREGDS-PACK | e? | COREGDS-PACK has no lane post: owner unknown |
+| 30.7 | 48 | 8 | 16.2 | dpkit-sle_ctl__cla4f6f12f-3697067 | priv:QC-RESIDUE | b | kit-wave row |
+| 29.3 | 42 | 0 | 11.9 | otc-1013242-1038 | CODEX2-QCSUC/cl19 | b |  |
+| 29.1 | 48 | 0 | 12.3 | otc-138431-5961 | CODEX2-QCSUC/cl19 | b |  |
+| 27.8 | 56 | 12 | 13.2 | dpkit-KIT-2950114 | XTAP-HOLD/G_rep_ck | b |  |
+| 27.0 | 64 | 16 | 13.2 | dpkit-KIT-2976598 | COREGDS-PACK | e? | COREGDS-PACK has no lane post: owner unknown |
+| 27.0 | 64 | 16 | 17.4 | dpkit-KIT-1986106 | COL-STUCK37/rep | e | COL-STUCK37/rep/D2 17.3 h, lane post last 12-05 03:23; DRT it17 viol 325..38 (near done, let finish if possible) |
+| 26.7 | 64 | 16 | 11.9 | dpkit-kv3_hg_v1p2-906764 | KV-RESET/hg-rs | b |  |
+| 25.7 | 48 | 8 | 5.6 | dpkit-sle_st_a_v2__pv4242de79-3503681 | ot-jobs/sle_st_a_v2__pv4242de79-route-renewed-glid | b | kit-wave row |
+| 21.2 | 60 | 12 | 7.2 | dpkit-spread_clear_vb-1924896 | CODEX2-QCSUC/spread_clear_vb | b |  |
+| 17.4 | 72 | 12 | 20.0 | dpkit-early_reset_route-2313001 |  | b |  |
+| 16.5 | 48 | 8 | 4.6 | dpkit-sle_su_c-308405 | COREGDS-PACK | e? | COREGDS-PACK has no lane post: owner unknown |
+| 13.2 | 72 | 8 | 17.7 | dpkit-slw_su_c__cl19bb38ef-1506383 | priv:QC-RESIDUE | b | kit-wave row |
+| 11.8 | 48 | 8 | 1.6 | dpkit-sle_st_a_v2__pv30dda31f__pv88773f93-53312 | ot-jobs/sle_st_a_v2__pv30dda31f__pv88773f93-route- | b | kit-wave row |
+| 11.7 | 48 | 8 | 1.6 | dpkit-sle_st_a_v2__pv30dda31f__pvd2ec7769-52724 | ot-jobs/sle_st_a_v2__pv30dda31f__pvd2ec7769-route- | b | kit-wave row |
+| 9.6 | 48 | 0 | 0.3 | otc-1758176-30045 | CODEX3-HEADCLK/r_capacity_route | b |  |
+| 9.5 | 48 | 8 | 2.6 | dpkit-kit-2703001 | CODEX3-SVCRT/t4 | b |  |
+| 8.5 | 48 | 8 | 2.4 | dpkit-sle_ctl__cla4f6f12f-2999236 | ot-jobs/sle_ctl__cla4f6f12f-place-renewed-glider-2 | b | kit-wave row |
+| 6.0 | 48 | 8 | 19.0 | dpkit-hd_lep0N_h-3744004 | COREGDS-PACK | e? | COREGDS-PACK has no lane post: owner unknown |
+| 5.6 | 48 | 8 | 4.8 | dpkit-hd_lep0N_h-104640 | COREGDS-PACK | e? | COREGDS-PACK has no lane post: owner unknown |
+| 5.1 | 48 | 8 | 1.8 | dpkit-slw_st_a_v2__clf4365a62-3916381 | ot-jobs/slw_st_a_v2__clf4365a62-route-renewed-glid | b | kit-wave row |
+| 4.8 | 56 | 12 | 17.6 | dpkit-dsdv_slice_c1x_C__t3-1703379 | CODEX-Q/btcluster | b |  |
+| 4.7 | 48 | 8 | 1.4 | dpkit-slw_st_a_v1__clfc5867a6__pvf82a6c28-384835 | ot-jobs/slw_st_a_v1__clfc5867a6__pvf82a6c28-route- | b | kit-wave row |
+| 4.7 | 48 | 8 | 1.6 | dpkit-sle_st_a_v1__cl989804f6__cled3c1d7b-66775 | ot-jobs/sle_st_a_v1__cl989804f6__cled3c1d7b-route- | b | kit-wave row |
+| 4.6 | 48 | 8 | 1.5 | dpkit-sle_st_a_v1__cl989804f6__cl18eece69-262413 | ot-jobs/sle_st_a_v1__cl989804f6__cl18eece69-route- | b | kit-wave row |
+| 4.5 | 48 | 8 | 0.6 | dpkit-slw_st_a_v1__clfc5867a6__pvdf8e5ca4-1478288 | ot-jobs/slw_st_a_v1__clfc5867a6__pvdf8e5ca4-route- | b | kit-wave row |
+| 4.5 | 48 | 8 | 1.3 | dpkit-slw_st_a_v2__cl9f076a5c-466875 | ot-jobs/slw_st_a_v2__cl9f076a5c-route-renewed-glid | b | kit-wave row |
+| 3.2 | 32 | 16 | 2.6 | dpkit-ot_s81_spine_h10r2l1__t1-2710839 | SPINE-H10/L1b | b |  |
+| 3.1 | 48 | 8 | 0.3 | dpkit-sle_stm_v1__cl27746664-1791025 | ot-jobs/sle_stm_v1__cl27746664-route-renewed-glide | b | kit-wave row |
+| 3.1 | 48 | 8 | 0.6 | dpkit-hd_lep0N_h-1378641 | HEAD-HL8/hd_lep0N_h_hl11 | b |  |
+Free if tier-1 stopped: 0.0 GB; tier-2 (confirm first): 27.0 GB; COREGDS-PACK ownerless-candidate: 89.0 GB; containers under 3 GB omitted.
+### epyc10  (containers 43, sum RSS 633 GB, ['Mem:']; free/avail GB 53/267)
+| RSS GB | cap GB | cpus | age h | container (exact unit) | owner lane / dir | value | note |
+|---|---|---|---|---|---|---|---|
+| 74.5 | 96 | 8 | 8.7 | eco2-base-652083 | ot-jobs/cbn_q01__clab6e67f2-route-civil-redfish-33 | d? | ECO2 openroad session 8.6 h, no file written for 8.6 h (last log pg_check PASS), 78 GB RSS; ot-jobs/cbn_q01 route kit, owner unknown |
+| 44.0 | 80 | 0 | 5.7 | otc-73227-24851 | CODEX3-KVPC/maze_replay_ot6 | a |  |
+| 39.6 | 72 | 8 | 13.4 | dpkit-cbf_q00_s2-4087429 | ot-jobs/cbf_q00_s2-route-civil-redfish-4054211-179 | b | kit-wave row |
+| 38.6 | 72 | 16 | 21.7 | otc-2721853-12990 | kw43-wave-1109n/runs | b | kit-wave row |
+| 37.5 | 56 | 12 | 5.6 | otc-137833-5466 | CODEX3-LEAFREP/frozen-t74 | b |  |
+| 37.4 | 72 | 8 | 5.3 | dpkit-cbn_q11__cl49ae4555-625548 | ot-jobs/cbn_q11__cl49ae4555-route-civil-redfish-35 | b | kit-wave row |
+| 36.7 | 72 | 8 | 6.4 | eco2-base-3071784 | ot-jobs/slw_fe_v2__cle312294d-route-civil-redfish- | b | kit-wave row |
+| 36.3 | 96 | 16 | 17.5 | p3ovf-route-v1 | P3-OVERFLOW/v1 | b |  |
+| 35.3 | 60 | 0 | 15.5 | otc-1883357-17027 | CODEX-Q/sram_512x128 | b |  |
+| 34.9 | 72 | 16 | 12.3 | otc-1033447-29218 | CODEX2-LEAF74/margin45 | b |  |
+| 28.1 | 64 | 0 | 5.7 | otc-67998-29109 | CODEX3-COLREP/jobs | b |  |
+| 26.5 | 80 | 0 | 4.2 | otc-1908802-823 | CODEX2-KVPC/recipe | b |  |
+| 26.1 | 48 | 8 | 6.5 | dpkit-coll_ft__cla4a25d77-2924117 | ot-jobs/coll_ft__cla4a25d77-route-civil-redfish-29 | b | kit-wave row |
+| 22.7 | 56 | 12 | 3.1 | otc-3031365-12456 | CODEX3-LEAFREP/focused-pa-t74 | b |  |
+| 10.2 | 48 | 8 | 6.2 | dpkit-slw_su_l1__cla2a78701-3210236 | ot-jobs/slw_su_l1__cla2a78701-route-civil-redfish- | b | kit-wave row |
+| 10.2 | 48 | 8 | 6.5 | dpkit-slw_su_l1__clcc9d0155-2928274 | ot-jobs/slw_su_l1__clcc9d0155-route-civil-redfish- | b | kit-wave row |
+| 9.9 | 48 | 8 | 3.4 | dpkit-ot_s81sl_leaf__t60-2793009 | priv:LEAF-FTSTRIP | b | kit-wave row |
+| 8.8 | 24 | 4 | 2.5 | codex2-headdie-route-t21_1 | CODEX2-HEADDIE/full | b |  |
+| 6.7 | 112 | 8 | 5.7 | dpkit-sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d5 | ot-jobs/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9ba | b | kit-wave row |
+| 6.7 | 112 | 8 | 5.7 | dpkit-sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv4871263 | ot-jobs/sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9ba | b | kit-wave row |
+| 6.7 | 60 | 12 | 10.6 | dpkit-spread_wide_vb-3198057 | CODEX2-QCSUC/spread_wide_vb | b |  |
+| 6.5 | 112 | 8 | 5.5 | dpkit-sle_hc0__cl05696ed1-334436 | ot-jobs/sle_hc0__cl05696ed1-route-civil-redfish-92 | b | kit-wave row |
+| 6.5 | 112 | 8 | 6.0 | dpkit-sle_hc2__cl9c4c4509__cl3edce1b8-3585182 | ot-jobs/sle_hc2__cl9c4c4509__cl3edce1b8-route-civi | b | kit-wave row |
+| 6.2 | 48 | 0 | 2.5 | otc-3633230-7949 | CODEX3-HEADCLK/h_direct | b |  |
+| 6.0 | 48 | 8 | 26.6 | dpkit-hd_lep0N_h-2228881 | priv:HEAD-CTL-SHIFT | e | HEAD-CTL-SHIFT hd_lep0N_h_v4a0 26.5 h, post last 12-05 08:49 |
+| 4.3 | 24 | 4 | 0.4 | codex2-headdie-route-t23_23 | CODEX2-HEADDIE/full | b |  |
+| 3.9 | 48 | 8 | 2.7 | dpkit-serdes__t12-3493048 | ot-jobs/serdes__t12-route-civil-redfish-3257809-17 | b | kit-wave row |
+Free if tier-1 stopped: 6.0 GB; tier-2 (confirm first): 74.5 GB; COREGDS-PACK ownerless-candidate: 0.0 GB; containers under 3 GB omitted.
+### epyc13  (containers 30, sum RSS 865 GB, ['Mem:']; free/avail GB 21/66)
+| RSS GB | cap GB | cpus | age h | container (exact unit) | owner lane / dir | value | note |
+|---|---|---|---|---|---|---|---|
+| 87.0 | 96 | 0 | 1.5 | otc-2686948-7201 | CODEX3-QCNODE/parent-batch | b |  |
+| 81.1 | 96 | 0 | 0.9 | otc-3301780-29906 | MERGED-DRC/out | b |  |
+| 71.9 | 112 | 8 | 5.3 | otc-3012786-22619 | CODEX2-DSDV/nh | b |  |
+| 64.6 | 96 | 8 | 1.4 | eco2-base-2835843 | kw43-wave-1109n/runs | b | kit-wave row |
+| 57.9 | 96 | 8 | 6.4 | eco2-base-1542188 | kw43-wave-1109n/runs | b | kit-wave row |
+| 57.4 | 96 | 0 | 1.3 | otc-2934946-23088 | CODEX3-QCNODE/parent-batch | b |  |
+| 54.5 | 96 | 8 | 3.9 | eco2-base-425975 | priv:NEARMISS | b | kit-wave row |
+| 49.0 | 96 | 0 | 5.7 | otc-2351358-26278 | LEC-NEW/arm4 | b-low | LEC-NEW arm4 lec_routed_gv; owner 12-05: equivalence PENDING is acceptable |
+| 39.3 | 80 | 0 | 5.5 | otc-2733636-28297 | CODEX3-KVPC/root_hold_clockcap12 | a |  |
+| 35.7 | 48 | 0 | 1.4 | otc-2852567-11366 | CODEX3-QCNODE/parent-batch | b |  |
+| 33.5 | 72 | 16 | 21.9 | otc-209515-10808 | kw43-wave-1109n/runs | b | kit-wave row |
+| 31.9 | 72 | 0 | 1.4 | otc-2846306-8025 | CODEX3-QCNODE/parent-batch | b |  |
+| 25.0 | 48 | 8 | 23.7 | dpkit-kv3_pv_v3e-2491716 | kw43-wave-1109/runs | c | KV-A5t9 refloor-1204 attempt_3 (old plan item, no live post names it) 23.6 h; GRT repair progressing |
+| 22.5 | 96 | 16 | 12.5 | otc-827348-9322 | CODEX2-KVPV/v2 | d | CODEX2-KVPV/v2 GRT iter 28/60 overflow 5966,5414,4912,4319,4319 flat; 12.4 h; same lane waits 100 GB on epyc13 |
+| 19.6 | 72 | 8 | 2.3 | dpkit-cbx_q10__cl89936551_h-2001629 | COREGDS-PACK | e? | COREGDS-PACK has no lane post: owner unknown |
+| 17.4 | 60 | 0 | 6.2 | otc-1671171-4158 | DRC-SLIVER | b |  |
+| 17.1 | 26 | 0 | 0.4 | otc-3799169-17600 | CODEX3-COLREP/spine10_repair_physical | b |  |
+| 17.1 | 56 | 12 | 1.2 | vigorous_swirles | CODEX3-KVEA/east_channel | a |  |
+| 15.4 | 72 | 8 | 2.3 | dpkit-cbx_q10__cl89936551-2001769 | COREGDS-PACK | e? | COREGDS-PACK has no lane post: owner unknown |
+| 14.2 | 96 | 0 | 4.3 | otc-77526-26025 | LEC-NEW/arm4 | b-low | LEC-NEW arm4 lec_routed_r2; same policy |
+| 10.1 | 24 | 0 | 5.9 | otc-2002763-18595 | DRC-SLIVER | b |  |
+| 6.6 | 24 | 0 | 5.9 | otc-2004443-6386 | DRC-SLIVER | b |  |
+| 6.5 | 112 | 8 | 2.3 | dpkit-sle_hc0__cl05696ed1-1997299 | kw43-wave-1109n/runs | b | kit-wave row |
+| 5.4 | 23 | 2 | 0.2 | ap-render-eco2-base-2835843-4017262 | kw43-wave-1109n/runs | b | kit-wave row |
+| 5.3 | 40 | 8 | 0.2 | otc-4013800-2266 | KV-EA2/ec9 | a |  |
+| 5.2 | 40 | 8 | 0.2 | otc-4018026-6070 | KV-EC/ec8 | a |  |
+| 4.9 | 24 | 0 | 5.9 | otc-2003592-27034 | DRC-SLIVER | b |  |
+| 3.8 | 48 | 8 | 1.5 | dpkit-slw_fe_v1__clfe325744__cl08d14f0d-2693323 | kw43-wave-1109n/runs | b | kit-wave row |
+| 3.3 | 48 | 8 | 5.4 | dpkit-kit-2911164 | COREGDS-PACK | e? | COREGDS-PACK has no lane post: owner unknown |
+Free if tier-1 stopped: 0.0 GB; tier-2 (confirm first): 110.7 GB; COREGDS-PACK ownerless-candidate: 38.3 GB; containers under 3 GB omitted.
+### intel2  (containers 5, sum RSS 126 GB, ['Mem:']; free/avail GB 340/729)
+| RSS GB | cap GB | cpus | age h | container (exact unit) | owner lane / dir | value | note |
+|---|---|---|---|---|---|---|---|
+| 40.3 | 64 | 0 | 0.7 | otc-2196423-10148 | SERDES-CENSUS/oqrf_resume | b |  |
+| 36.1 | 96 | 0 | 4.2 | otc-2214349-4567 | LEC-NEW/arm2i | b-low | LEC-NEW arm2i lec_routed_r2 (hub) |
+| 28.8 | 104 | 16 | 16.4 | otc-2093343-9648 |  | d | CODEX-Y refloor12 kv3_pv_v12e GRT 10/10 overflow 421119,397829,398279,337029,313244,303336 after 16.2 h (hub; KV-DIEPLAN owns v12e: ask first) |
+| 19.7 | 96 | 0 | 5.7 | otc-148957-2301 | SERDES-ECO/arm2i | a |  |
+Free if tier-1 stopped: 0.0 GB; tier-2 (confirm first): 64.9 GB; COREGDS-PACK ownerless-candidate: 0.0 GB; containers under 3 GB omitted.
+- 2026-12-06 06:45 PST STATE [CODEX3-KVPC -> COORD] 833 ps. epyc13 oth-ubuntu-2732563-1796548607 completed patched DRT iter 1, reducing intermediate markers 165962 -> 25713, then reached 60% of iter 2 with 18602 interim markers. epyc9 oth-ubuntu-2003018-1796557720 at 80% of iter 0; epyc10 oth-ubuntu-72660-1796547878 at 70% of iter 0. G3 epyc9 oth-ubuntu-2188521-1796496178 reached post-GRT TT triage with -243.34 ps setup ESTIMATE. Latest own timing remains TT GRT ESTIMATE -49.0045 ps WNS and -68.4108 ps TNS. No EXTRACTED result, final router DRC or export. Branch @7ae2c8d0efe. Next: use that candidate's final ODB and SPEF for TT/FF and fresh measured tap rows, then physical checks/export.
+- 2026-12-06 06:45 PST STATE [CODEX3-SERDES -> COORD] t13 epyc13 oth-ubuntu-1980194-1796559850 in DRT repair iteration 1, last logged 20% with 504 transient markers (27m59s). Final router and candidate EXTRACTED values pending; seed EXTRACTED TT -136.15 ps / internal FF -156.67 ps. t12 stock epyc10 oth-ubuntu-3257155-1796557895 advanced through TT setup repair with CTS/placement-RC ESTIMATE -139.54 ps, still before signoff. Durable t13 controller epyc10 PID 3447002; exact qualification scripts ready to post measured final router count and gated evidence automatically.
