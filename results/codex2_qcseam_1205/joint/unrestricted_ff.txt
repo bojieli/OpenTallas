@@ -1,0 +1,10 @@
+WORST min -3.304024 {sl_W4_st_b/u_bound.u_rrl_311/q$_DFF_P_/QN} {sl_W4_hc2/u_bound.u_rst_in/q$_DFF_P_/D}
+WORST min -0.341061 {sl_W3_st_b/u_bound.u_rrl_274/q$_DFF_P_/QN} {sl_W3_hc3/u_bound.u_rst_in/q$_DFF_P_/D}
+WORST min 3.774758 {coll_f4/u_bound.u_cland_fstart_hr_hr_wi_o/q$_SDFF_PN0_/QN} {sl_W5_fw/u_bound.u_cland_hr_wi/u_ring.g_wreg.fs_q$_DFF_N_/D}
+WORST min 5.064394 {sl_W5_st_b/u_bound.u_srl_60/q$_DFF_P_/QN} {sl_W5_hc3/u_bound.u_run_in/q$_DFF_P_/D}
+WORST min 5.608847 {sl_W4_st_b/u_bound.u_srl_311/q$_DFF_P_/QN} {sl_W4_hc3/u_bound.u_run_in/q$_DFF_P_/D}
+WORST max 104.647850 {sl_W5_st_b/u_bound.u_rrl_60/q$_DFF_P_/QN} {sl_W5_hc2/u_bound.u_rst_in/q$_DFF_P_/D}
+WORST max 109.079857 {sl_W5_st_b/u_bound.u_srl_60/q$_DFF_P_/QN} {sl_W5_hc2/u_bound.u_run_in/q$_DFF_P_/D}
+WORST max 353.718842 {sl_E2_sc/u_bound.u_ft_x_fe_stm_o_2/q[485]$_DFF_P_/QN} {sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.dch[7].sd_c[165]$_DFFE_NP_/D}
+WORST max 353.776550 {sl_E2_sc/u_bound.u_ft_x_fe_stm_o_2/q[485]$_DFF_P_/QN} {sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.dch[7].sd_c[101]$_DFFE_NP_/D}
+WORST max 354.445374 {sl_E2_sc/u_bound.u_ft_x_fe_stm_o_2/q[485]$_DFF_P_/QN} {sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.dch[7].sd_c[229]$_DFFE_NP_/D}

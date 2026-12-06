@@ -1,0 +1,62 @@
+{
+  "sl_W2_sc->sl_W2_stm/x_fe_fw_p1_i": {
+    "bits": 553,
+    "TT": -191.064,
+    "FF": 647.071,
+    "sha256": "faa996bae7228ab7952d5f115d75d3610c10d078eb51b41d80a823c5dc7fe256"
+  },
+  "sl_W2_sc->sl_W2_stm/x_fe_p1_i": {
+    "bits": 545,
+    "TT": -63.567,
+    "FF": 529.262,
+    "sha256": "faa996bae7228ab7952d5f115d75d3610c10d078eb51b41d80a823c5dc7fe256"
+  },
+  "sl_W1_sc->sl_W1_stm/x_fe_p1_i": {
+    "bits": 545,
+    "TT": -48.128,
+    "FF": 491.962,
+    "sha256": "bdbaa4bfd345a6d82e739c843ab6f87a29541dcaa63d78a33fbf8262a785a550"
+  },
+  "sl_W4_sc->sl_W4_stm/x_fe_p1_i": {
+    "bits": 545,
+    "TT": -56.589,
+    "FF": 479.511,
+    "sha256": "ccfafc6a0f0fd5f5eea18b500fdf181d51ed27951b875c23cd62b4032ca9bf7f"
+  },
+  "sl_W3_sc->sl_W3_stm/x_fe_p1_i": {
+    "bits": 545,
+    "TT": -36.081,
+    "FF": 493.559,
+    "sha256": "a3891ba4575b73fb505902eefb8a72d2ac96189809786229efe663758000f73e"
+  },
+  "sl_E1_sc->sl_E1_stm/x_fe_i": {
+    "bits": 545,
+    "TT": 0.083,
+    "FF": 491.986,
+    "sha256": "1d811dfee4fa48ad1118135e01f230af4b4f096448f7dc6a533292bd6eae0562"
+  },
+  "sl_E2_sc->sl_E2_stm/x_fe_i": {
+    "bits": 545,
+    "TT": -208.134,
+    "FF": 630.68,
+    "sha256": "71384dbd3457061db07eb1793b89184998a47c6dc005a7a80245942809236c6e"
+  },
+  "sl_E2_sc->sl_E2_stm/x_fe_p1_i": {
+    "bits": 545,
+    "TT": -187.108,
+    "FF": 560.596,
+    "sha256": "71384dbd3457061db07eb1793b89184998a47c6dc005a7a80245942809236c6e"
+  },
+  "sl_W0_sc->sl_W0_stm/x_fe_p1_i": {
+    "bits": 545,
+    "TT": -74.848,
+    "FF": 523.096,
+    "sha256": "d748b23fb31ed9f222c86c8a8937c1d245deb6b8a08b8eda51c0063bc71366f0"
+  },
+  "sl_E5_sc->sl_E5_stm/l9_eo_l9_wi_i": {
+    "bits": 515,
+    "TT": -78.815,
+    "FF": 551.963,
+    "sha256": "4cef09abbfffc4d0c92537ecdc5f6d7babc04ae279a717f51dd757dac6b131d4"
+  }
+}
