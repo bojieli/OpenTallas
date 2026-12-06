@@ -73604,3 +73604,5 @@ v2-central independent bounded-arc candidate scoring epyc7 oth-ubuntu-1971950-17
 - 2026-12-06T03:19:29+00:00 epyc7 oth-ubuntu-2035659-1796527165 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5_grt/merged.otrun.log
 - 2026-12-06T03:19:29+00:00 epyc7 oth-ubuntu-2035988-1796527165 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5_grt/fresh.otrun.log
 - 2026-12-06T03:19:29+00:00 epyc7 oth-ubuntu-2035642-1796527165 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5_grt/short.otrun.log
+- 2026-12-05 19:19 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-R3-SUCPAD, QC-PUB; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC slw_su_c__cl19bb38ef PLACE-GP 134h20m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002i_1130/private/QC-R3-SUCPAD/slw_su_c__cl19bb38ef_1130103858/gen/slw_su_c__cl19bb38ef/vis_review/place-gp-1130-0445PST
+  [redirect] QC-R3-SUCPAD -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
