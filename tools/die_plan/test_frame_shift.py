@@ -140,3 +140,56 @@ def test_follow_depth_mutants_are_killed():
         ns = dict(SR.__dict__)
         exec(src.replace(a, b, 1), ns)
         assert (run(ns["_carry_cland_copies"]), run(ns["_carry_cland_copies"], True)) != good, "mutant survived: " + name
+
+
+def _shallower_case():
+    """the widened type re-solves a SHALLOWER tree (tap depth 5 -> 4, KV kv3_hgi_v3 rst_rl_276: 0 relays at depth 10, the successor at 9)"""
+    def mk():
+        br = {"name": "b", "base": "rst_rl_7", "stages": [{"original": "rst_rl_9"}]}
+        return {"partition_types": {"T": {"outline_um": [1000.0, 500.0], "clock": {"landing_raw_branches": [br]}}}}
+    base, raw = mk(), mk()
+    raw[FS.KEY] = {"T": [100.0, 200.0]}
+    OLD0 = {"rst_rl_7": (3, (500.0, 100.0), "wire"), "rst_rl_9": (4, (600.0, 100.0), "wire"), "rst_rl_t": (5, (700.0, 100.0), "tap")}
+    NEW = {"rst_rl_7": (3, (123.0, 9.0), "wire"), "rst_rl_21": (2, (602.0, 100.0), "wire"), "rst_rl_22": (3, (702.0, 110.0), "wire"),
+           "rst_rl_23": (3, (702.0, 400.0), "wire"), "rst_rl_t": (4, (800.0, 100.0), "tap")}
+    return base, raw, OLD0, NEW
+
+
+def test_identity_remap_frame_branch_follows_a_shallower_resolved_tree():
+    """fails without the depth-delta from the tree depths: delta 0..+3 only, so no relay of old depth+0 / kind wire is found"""
+    import landing_remap as LR
+    base, raw, OLD0, NEW = _shallower_case()
+    sb = FS.shifted_base(base, raw)
+    new = copy.deepcopy(base)
+    rec = LR.identity_remap(sb, new, ["T"], lambda r, tn: OLD0 if r is base else NEW, tol_um=50.0)
+    assert sorted((r["old"], r["new"]) for r in rec) == [("rst_rl_7", "rst_rl_21"), ("rst_rl_9", "rst_rl_22")]
+    # tolerance still binds: nothing within 5 um -> the reference is refused, not guessed
+    import pytest
+    with pytest.raises(LR.RemapError):
+        LR.identity_remap(sb, copy.deepcopy(base), ["T"], lambda r, tn: OLD0 if r is base else NEW, tol_um=5.0)
+    assert LR.frame_depth_delta(OLD0, NEW) == -1
+
+
+def test_pre_landremap_judges_the_shifted_frame(tmp_path):
+    """plan_gate_pre.check_landremap: a frame_shift_um type whose stale reference has a shifted-frame successor is FAIL LANDREMAP
+    (landing_remap fixes it), never LANDREMAP-NOREMAP; an unplaceable one (far beyond tol) stays NOREMAP"""
+    import json
+    import plan_gate_pre as G
+
+    def typ(cy, with_shift):
+        t = {"outline_um": [1000.0, 500.0],
+             "hard_cores": [{"inst": "c", "origin_um": [100.0, cy], "outline_um": [50.0, 40.0]}],
+             "clock": {"landing_raw_branches": [{"base": "rst_rl_7", "stages": [{"raw_reset": "rst_rl_7"}]}]}}
+        return t
+    base = {"partition_types": {"T": typ(500.0, False)}}
+    new = {"partition_types": {"T": typ(700.0, True)}, FS.KEY: {"T": [100.0, 200.0]}}
+    b, n = tmp_path / "base.json", tmp_path / "new.json"
+    b.write_text(json.dumps(base)); n.write_text(json.dumps(new))
+    OLD = {"rst_rl_7": (3, (500.0, 100.0), "wire"), "rst_rl_t": (5, (700.0, 100.0), "tap")}
+    NEW = {"rst_rl_21": (2, (602.0, 100.0), "wire"), "rst_rl_t": (4, (800.0, 100.0), "tap")}
+    f = G.check_landremap(str(n), str(b), tree_fn=lambda r, p, tn: OLD if "base" in p else NEW)
+    assert any(x.startswith("FAIL LANDREMAP T:") for x in f) and not any("NOREMAP" in x for x in f), f
+    G._frame_placeable.__defaults__[0].clear()
+    FAR = {"rst_rl_21": (2, (990.0, 490.0), "wire"), "rst_rl_t": (4, (800.0, 100.0), "tap")}
+    f = G.check_landremap(str(n), str(b), tree_fn=lambda r, p, tn: OLD if "base" in p else FAR)
+    assert any("FAIL LANDREMAP-NOREMAP T" in x for x in f), f
