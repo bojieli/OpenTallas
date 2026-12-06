@@ -572,3 +572,18 @@ The allowlist holds build inputs only: physical/die_plan/, tools/die_plan/ and r
 The view is append-only and dedups, so the old path still works: appending directly to the queue and then running coord-commit.sh. Readers that use offsets or line counts (k5 inbox, loopgaps, autopilot) keep working.
 
 On a push conflict, coord-commit.sh replays only the caller's own files onto origin.
+
+## Tile-composed types (OWNER 12-06; wired by COUNT-INTEG-2, logic by COL-TILES)
+A tile-composed column type COUNTS AS SIGNED OFF, labelled "signed off (tile-composed)" and always reported beside built-signed, never merged silently.
+Derivation (tools/release_tree_plan.py abutment_credit -> plan entry `abutment_credited`; tools/count_hourly.py composed_by_die):
+  1. the composition entry (physical/die_plan/<die>/diecomp/composition.json) is form abutted, glue none, every tile (or ETILE variant) has count >= 1 and
+     variant counts add up to the tile count;
+  2. EVERY tile unit has a signed record that survived all count filters (timing, DRC, merged DRC, holds, revocations) AND a lanes/TILE-CONTRACTS.tsv row bound
+     by that records signoff.json sha256 whose contract and abstract-LEF sha256 equal the composition entrys (both non-null) AND an exported record
+     (odb sha256 + export path); a record of one variant never credits another;
+  3. one composition check per type (tools/composition_check.py, lanes/TILE-COMPOSED-WAITS.tsv) is consistent.
+  A type with one unsigned tile, a LEF/contract mismatch or no exported tile record does NOT count (tools/test_tile_contract_credit.py, test_tile_composed_count.py).
+Headline: total = built-signed + tile-composed (the composed types sit in signed_types once; never added twice).  SIGN-RATE row carries `composed=<die>:<n>`
+after any=; headline() prints "current plan N (built-signed X + signed off (tile-composed) Y)"; ROUTED-TIER-RATE.tsv gets `signed_off_tile_composed=N` rows
+(these types have no record of their own, so they are not in the record-based tier counts); the explorer census marks each such type
+composition="signed off (tile-composed)" with its tiles and reports summary.tile_composed (inside current, not added to any).
