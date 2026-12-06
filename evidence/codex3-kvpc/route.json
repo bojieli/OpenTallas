@@ -82,5 +82,20 @@
         "tns_ps": -68.4108
       }
     }
+  },
+  "cugr_top_layer_replay": {
+    "host": "epyc8",
+    "client_pid_at_launch": 1612083,
+    "path": "/srv/opentallas-scratch2/claude/CODEX3-KVPC/cugr_top_layer_ot6/kit/route.receipt",
+    "source_kit": "/srv/opentallas-scratch2/claude/CODEX2-KVPC/router",
+    "source_unit": "oth-ubuntu-3960452-1796524530",
+    "source_failure": "DRT-0255 in iteration 1 on net302576 at top access-point index 7 of 8",
+    "source_iteration_0_intermediate_drc": 104726,
+    "odb_sha256": "17e34ae4365b27b812592447621a2a96924fea52fc973b5b8b2421070d52af21",
+    "stage_sdc_sha256": "b6973d4c133fba301bfa73a7969f49be775b319832a2e9d7124be4401cafc45c",
+    "guide_sha256": "dc67ff34cc9f647ce4b149c01ab239a632e5fa253ff0f73cfbb6a497018a0726",
+    "image": "openroad/orfs:asap7lock-ot6",
+    "switch": "OT_DRT_TOP_WRONGWAY=1",
+    "recipe": "replay_ot6.sh"
   }
 }
