@@ -1,0 +1,1203 @@
+{
+ "schema": "opentallas.kv_pvfix_trunk_rows.v1",
+ "types": {
+  "kv3_pv": [
+   {
+    "inst": "u_pv_u_T0Q0_3_r0",
+    "port": "a",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 4,
+    "die_inst": "pvw_0__u_T0Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q0_3_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 4,
+    "die_inst": "pvw_0__u_T0Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q0_3_r0",
+    "port": "y",
+    "bits": [
+     256,
+     257
+    ],
+    "D": 4,
+    "die_inst": "pvw_0__u_T0Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_3_r0",
+    "port": "a",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 4,
+    "die_inst": "pvw_0__u_T0Q1_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_3_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 4,
+    "die_inst": "pvw_0__u_T0Q1_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_3_r0",
+    "port": "y",
+    "bits": [
+     256,
+     257
+    ],
+    "D": 4,
+    "die_inst": "pvw_0__u_T0Q1_3_r0"
+   }
+  ],
+  "kv3_pve": [
+   {
+    "inst": "u_pv_u_T1Q0_3_r0",
+    "port": "a",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 5,
+    "die_inst": "pvw_0__u_T1Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q0_3_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 5,
+    "die_inst": "pvw_0__u_T1Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q0_3_r0",
+    "port": "y",
+    "bits": [
+     256,
+     257
+    ],
+    "D": 5,
+    "die_inst": "pvw_0__u_T1Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_3_r0",
+    "port": "a",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 5,
+    "die_inst": "pvw_0__u_T1Q1_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_3_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 5,
+    "die_inst": "pvw_0__u_T1Q1_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_3_r0",
+    "port": "y",
+    "bits": [
+     256,
+     257
+    ],
+    "D": 5,
+    "die_inst": "pvw_0__u_T1Q1_3_r0"
+   }
+  ],
+  "kv3_pv_v2": [
+   {
+    "inst": "u_pv_u_T0Q1_12_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 1,
+    "die_inst": "pvw_0__u_T0Q1_12_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_12_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 1,
+    "die_inst": "pvw_0__u_T0Q1_12_r0"
+   }
+  ],
+  "kv3_pv_v3": [
+   {
+    "inst": "u_pv_u_T0Q1_18_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 2,
+    "die_inst": "pvw_0__u_T0Q1_18_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_18_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 2,
+    "die_inst": "pvw_0__u_T0Q1_18_r0"
+   }
+  ],
+  "kv3_pv_v4": [
+   {
+    "inst": "u_pv_u_T0Q1_24_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 7,
+    "die_inst": "pvw_0__u_T0Q1_24_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_24_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 7,
+    "die_inst": "pvw_0__u_T0Q1_24_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_27_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 4,
+    "die_inst": "pvw_0__u_T0Q1_27_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_27_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 4,
+    "die_inst": "pvw_0__u_T0Q1_27_r0"
+   }
+  ],
+  "kv3_pv_v5": [
+   {
+    "inst": "u_pv_u_T0Q1_30_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 12,
+    "die_inst": "pvw_0__u_T0Q1_30_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_30_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 12,
+    "die_inst": "pvw_0__u_T0Q1_30_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_33_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 8,
+    "die_inst": "pvw_0__u_T0Q1_33_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_33_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 8,
+    "die_inst": "pvw_0__u_T0Q1_33_r0"
+   }
+  ],
+  "kv3_pv_v6": [
+   {
+    "inst": "u_pv_u_T0Q1_36_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 13,
+    "die_inst": "pvw_0__u_T0Q1_36_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_36_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 13,
+    "die_inst": "pvw_0__u_T0Q1_36_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_39_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 8,
+    "die_inst": "pvw_0__u_T0Q1_39_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_39_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 8,
+    "die_inst": "pvw_0__u_T0Q1_39_r0"
+   }
+  ],
+  "kv3_pv_v7": [
+   {
+    "inst": "u_pv_u_T0Q1_42_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 18,
+    "die_inst": "pvw_0__u_T0Q1_42_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_42_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 18,
+    "die_inst": "pvw_0__u_T0Q1_42_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_45_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 12,
+    "die_inst": "pvw_0__u_T0Q1_45_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_45_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 12,
+    "die_inst": "pvw_0__u_T0Q1_45_r0"
+   }
+  ],
+  "kv3_pv_v2e": [
+   {
+    "inst": "u_pv_u_T1Q1_12_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 2,
+    "die_inst": "pvw_0__u_T1Q1_12_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_12_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 2,
+    "die_inst": "pvw_0__u_T1Q1_12_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_15_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 1,
+    "die_inst": "pvw_0__u_T1Q1_15_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_15_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 1,
+    "die_inst": "pvw_0__u_T1Q1_15_r0"
+   }
+  ],
+  "kv3_pv_v3e": [
+   {
+    "inst": "u_pv_u_T1Q1_18_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 3,
+    "die_inst": "pvw_0__u_T1Q1_18_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_18_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 3,
+    "die_inst": "pvw_0__u_T1Q1_18_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_21_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 1,
+    "die_inst": "pvw_0__u_T1Q1_21_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_21_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 1,
+    "die_inst": "pvw_0__u_T1Q1_21_r0"
+   }
+  ],
+  "kv3_pv_v4e": [
+   {
+    "inst": "u_pv_u_T1Q1_24_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 3,
+    "die_inst": "pvw_0__u_T1Q1_24_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_24_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 3,
+    "die_inst": "pvw_0__u_T1Q1_24_r0"
+   }
+  ],
+  "kv3_pv_v5e": [
+   {
+    "inst": "u_pv_u_T1Q1_30_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 4,
+    "die_inst": "pvw_0__u_T1Q1_30_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_30_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 4,
+    "die_inst": "pvw_0__u_T1Q1_30_r0"
+   }
+  ],
+  "kv3_pv_v6e": [
+   {
+    "inst": "u_pv_u_T1Q1_36_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 7,
+    "die_inst": "pvw_0__u_T1Q1_36_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_36_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 7,
+    "die_inst": "pvw_0__u_T1Q1_36_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_39_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 2,
+    "die_inst": "pvw_0__u_T1Q1_39_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_39_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 2,
+    "die_inst": "pvw_0__u_T1Q1_39_r0"
+   }
+  ],
+  "kv3_pv_v7e": [
+   {
+    "inst": "u_pv_u_T1Q1_42_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 8,
+    "die_inst": "pvw_0__u_T1Q1_42_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_42_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 8,
+    "die_inst": "pvw_0__u_T1Q1_42_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_45_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 2,
+    "die_inst": "pvw_0__u_T1Q1_45_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_45_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 2,
+    "die_inst": "pvw_0__u_T1Q1_45_r0"
+   }
+  ],
+  "kv3_hub_C": [
+   {
+    "inst": "u_pvS_u_RH_r0",
+    "port": "a0",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 14,
+    "die_inst": "pvw_0__u_RH_r0"
+   },
+   {
+    "inst": "u_pvS_u_RH_r0",
+    "port": "a0t",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 14,
+    "die_inst": "pvw_0__u_RH_r0"
+   },
+   {
+    "inst": "u_pvS_u_RH_r0",
+    "port": "a0v",
+    "bits": [
+     0,
+     30
+    ],
+    "D": 14,
+    "die_inst": "pvw_0__u_RH_r0"
+   },
+   {
+    "inst": "u_pvS_u_RH_r0",
+    "port": "a1",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 3,
+    "die_inst": "pvw_0__u_RH_r0"
+   },
+   {
+    "inst": "u_pvS_u_RH_r0",
+    "port": "a1t",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 3,
+    "die_inst": "pvw_0__u_RH_r0"
+   },
+   {
+    "inst": "u_pvS_u_RH_r0",
+    "port": "a1v",
+    "bits": [
+     0,
+     30
+    ],
+    "D": 3,
+    "die_inst": "pvw_0__u_RH_r0"
+   },
+   {
+    "inst": "u_pvS_u_RH_r0",
+    "port": "b0",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 2,
+    "die_inst": "pvw_0__u_RH_r0"
+   },
+   {
+    "inst": "u_pvS_u_RH_r0",
+    "port": "ep",
+    "bits": [
+     0,
+     15
+    ],
+    "D": 99,
+    "die_inst": "pvw_0__u_RH_r0"
+   },
+   {
+    "inst": "u_pvN_u_RH_r0",
+    "port": "a0",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 12,
+    "die_inst": "pvw_1__u_RH_r0"
+   },
+   {
+    "inst": "u_pvN_u_RH_r0",
+    "port": "a0t",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 12,
+    "die_inst": "pvw_1__u_RH_r0"
+   },
+   {
+    "inst": "u_pvN_u_RH_r0",
+    "port": "a0v",
+    "bits": [
+     0,
+     30
+    ],
+    "D": 12,
+    "die_inst": "pvw_1__u_RH_r0"
+   },
+   {
+    "inst": "u_pvN_u_RH_r0",
+    "port": "b0",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 7,
+    "die_inst": "pvw_1__u_RH_r0"
+   },
+   {
+    "inst": "u_pvN_u_RH_r0",
+    "port": "b1",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 4,
+    "die_inst": "pvw_1__u_RH_r0"
+   },
+   {
+    "inst": "u_pvN_u_RH_r0",
+    "port": "ep",
+    "bits": [
+     0,
+     15
+    ],
+    "D": 94,
+    "die_inst": "pvw_1__u_RH_r0"
+   }
+  ],
+  "kv3_pv_v8": [
+   {
+    "inst": "u_pv_u_T0Q0_3_r0",
+    "port": "a",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 4,
+    "die_inst": "pvw_1__u_T0Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q0_3_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 4,
+    "die_inst": "pvw_1__u_T0Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q0_3_r0",
+    "port": "y",
+    "bits": [
+     256,
+     257
+    ],
+    "D": 4,
+    "die_inst": "pvw_1__u_T0Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_3_r0",
+    "port": "a",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 4,
+    "die_inst": "pvw_1__u_T0Q1_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_3_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 4,
+    "die_inst": "pvw_1__u_T0Q1_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_3_r0",
+    "port": "y",
+    "bits": [
+     256,
+     257
+    ],
+    "D": 4,
+    "die_inst": "pvw_1__u_T0Q1_3_r0"
+   }
+  ],
+  "kv3_pv_v8e": [
+   {
+    "inst": "u_pv_u_T1Q0_3_r0",
+    "port": "a",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 5,
+    "die_inst": "pvw_1__u_T1Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q0_3_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 5,
+    "die_inst": "pvw_1__u_T1Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q0_3_r0",
+    "port": "y",
+    "bits": [
+     256,
+     257
+    ],
+    "D": 5,
+    "die_inst": "pvw_1__u_T1Q0_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_3_r0",
+    "port": "a",
+    "bits": [
+     0,
+     257
+    ],
+    "D": 5,
+    "die_inst": "pvw_1__u_T1Q1_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_3_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 5,
+    "die_inst": "pvw_1__u_T1Q1_3_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_3_r0",
+    "port": "y",
+    "bits": [
+     256,
+     257
+    ],
+    "D": 5,
+    "die_inst": "pvw_1__u_T1Q1_3_r0"
+   }
+  ],
+  "kv3_pv_v2n": [
+   {
+    "inst": "u_pv_u_T0Q1_12_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 1,
+    "die_inst": "pvw_1__u_T0Q1_12_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_12_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 1,
+    "die_inst": "pvw_1__u_T0Q1_12_r0"
+   }
+  ],
+  "kv3_pv_v3n": [
+   {
+    "inst": "u_pv_u_T0Q1_18_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 2,
+    "die_inst": "pvw_1__u_T0Q1_18_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_18_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 2,
+    "die_inst": "pvw_1__u_T0Q1_18_r0"
+   }
+  ],
+  "kv3_pv_v4n": [
+   {
+    "inst": "u_pv_u_T0Q1_24_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 7,
+    "die_inst": "pvw_1__u_T0Q1_24_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_24_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 7,
+    "die_inst": "pvw_1__u_T0Q1_24_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_27_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 4,
+    "die_inst": "pvw_1__u_T0Q1_27_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_27_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 4,
+    "die_inst": "pvw_1__u_T0Q1_27_r0"
+   }
+  ],
+  "kv3_pv_v5n": [
+   {
+    "inst": "u_pv_u_T0Q1_30_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 12,
+    "die_inst": "pvw_1__u_T0Q1_30_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_30_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 12,
+    "die_inst": "pvw_1__u_T0Q1_30_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_33_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 8,
+    "die_inst": "pvw_1__u_T0Q1_33_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_33_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 8,
+    "die_inst": "pvw_1__u_T0Q1_33_r0"
+   }
+  ],
+  "kv3_pv_v6n": [
+   {
+    "inst": "u_pv_u_T0Q1_36_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 13,
+    "die_inst": "pvw_1__u_T0Q1_36_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_36_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 13,
+    "die_inst": "pvw_1__u_T0Q1_36_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_39_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 8,
+    "die_inst": "pvw_1__u_T0Q1_39_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_39_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 8,
+    "die_inst": "pvw_1__u_T0Q1_39_r0"
+   }
+  ],
+  "kv3_pv_v12": [
+   {
+    "inst": "u_pv_u_T0Q1_42_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 18,
+    "die_inst": "pvw_1__u_T0Q1_42_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_42_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 18,
+    "die_inst": "pvw_1__u_T0Q1_42_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_45_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 12,
+    "die_inst": "pvw_1__u_T0Q1_45_r0"
+   },
+   {
+    "inst": "u_pv_u_T0Q1_45_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 12,
+    "die_inst": "pvw_1__u_T0Q1_45_r0"
+   }
+  ],
+  "kv3_pv_v2ne": [
+   {
+    "inst": "u_pv_u_T1Q1_12_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 1,
+    "die_inst": "pvw_1__u_T1Q1_12_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_12_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 1,
+    "die_inst": "pvw_1__u_T1Q1_12_r0"
+   }
+  ],
+  "kv3_pv_v3ne": [
+   {
+    "inst": "u_pv_u_T1Q1_18_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 2,
+    "die_inst": "pvw_1__u_T1Q1_18_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_18_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 2,
+    "die_inst": "pvw_1__u_T1Q1_18_r0"
+   }
+  ],
+  "kv3_pv_v4ne": [
+   {
+    "inst": "u_pv_u_T1Q1_24_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 3,
+    "die_inst": "pvw_1__u_T1Q1_24_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_24_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 3,
+    "die_inst": "pvw_1__u_T1Q1_24_r0"
+   }
+  ],
+  "kv3_pv_v5ne": [
+   {
+    "inst": "u_pv_u_T1Q1_30_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 4,
+    "die_inst": "pvw_1__u_T1Q1_30_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_30_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 4,
+    "die_inst": "pvw_1__u_T1Q1_30_r0"
+   }
+  ],
+  "kv3_pv_v6ne": [
+   {
+    "inst": "u_pv_u_T1Q1_36_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 8,
+    "die_inst": "pvw_1__u_T1Q1_36_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_36_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 8,
+    "die_inst": "pvw_1__u_T1Q1_36_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_39_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 3,
+    "die_inst": "pvw_1__u_T1Q1_39_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_39_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 3,
+    "die_inst": "pvw_1__u_T1Q1_39_r0"
+   }
+  ],
+  "kv3_pv_v12e": [
+   {
+    "inst": "u_pv_u_T1Q1_42_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 9,
+    "die_inst": "pvw_1__u_T1Q1_42_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_42_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 9,
+    "die_inst": "pvw_1__u_T1Q1_42_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_45_r0",
+    "port": "s",
+    "bits": [
+     0,
+     0
+    ],
+    "D": 3,
+    "die_inst": "pvw_1__u_T1Q1_45_r0"
+   },
+   {
+    "inst": "u_pv_u_T1Q1_45_r0",
+    "port": "y",
+    "bits": [
+     256,
+     256
+    ],
+    "D": 3,
+    "die_inst": "pvw_1__u_T1Q1_45_r0"
+   }
+  ]
+ }
+}
