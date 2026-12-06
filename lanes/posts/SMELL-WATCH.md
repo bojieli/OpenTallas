@@ -3057,3 +3057,4 @@
 - 2026-12-05 20:03 PST PLATEAU-REPAIR [SMELL-WATCH -> NEARMISS, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: dsdv_slice_lepe_mu_LP__t2 epyc13 oth-ubuntu-158198-1796473976: DRT plateau at 16 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] NEARMISS -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 20:15 PST SMELL [SMELL-WATCH -> CODEX2-COLREP; cc COORD] 1 kit-class(es): vt_pre-fresh job [SILENT] epyc10: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
