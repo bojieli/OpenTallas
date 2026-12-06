@@ -1,0 +1,34 @@
+{
+  "schema": "opentallas.codex3_leafrep.route_export.v1",
+  "host": "renewed-glider",
+  "arm": "prehat-stage1",
+  "tier": "routed+DRC",
+  "router_drc": 0,
+  "antenna_violating_nets": 0,
+  "contents": {
+    "5_2_route.json": {
+      "sha256": "de5b1adeb61ff1cf3a5b12fa2339784acf19e65d589b3c4b015999d4d1b38210",
+      "bytes": 5031
+    },
+    "5_2_route.odb": {
+      "sha256": "1b5ee045166198f13717b19f9cd137ab773f7c326af4be2e9d4f8be5974af088",
+      "bytes": 943492423
+    },
+    "6_final.sdc": {
+      "sha256": "0f5f53271e56af9f9d5569400e242488546e2aa098926ac4cd1bf760be3bf8de",
+      "bytes": 1910616
+    },
+    "reroute.otrun.log": {
+      "sha256": "c36e9919d5909bdd82ecaab1eeebf865874792d61a7874f6d9e41b581277fa4d",
+      "bytes": 84351
+    },
+    "routed.def": {
+      "sha256": "513091fc91d970e474a2b92a88020eafc4f3bfc02b7f4952e8ff130902c166b9",
+      "bytes": 605095522
+    },
+    "routed.v": {
+      "sha256": "31908cf95dc3c86f57b44ee506164583ee77bfe891f17343b242487f2c4809fa",
+      "bytes": 50767558
+    }
+  }
+}
