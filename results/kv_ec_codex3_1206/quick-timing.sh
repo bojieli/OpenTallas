@@ -3,6 +3,13 @@ set -euo pipefail
 root=$(cd .. && pwd)
 base=$PWD/run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base
 cmp config.mk "$root/quick-template/reference.config.mk"
+exec 9>quick-timing.lock
+flock 9
+if [[ -s quick-timing/result.txt ]]; then
+    sha256sum -c quick-timing/inputs.sha256
+    cat quick-timing/result.txt
+    exit
+fi
 mkdir quick-timing
 sha256sum "$base"/6_final.{odb,spef} >quick-timing/inputs.sha256
 measure() {
@@ -31,3 +38,5 @@ wait "$tt_pid"
 wait "$ff_pid"
 sha256sum -c quick-timing/inputs.sha256
 grep -E "^SO (STD_WNS_(MAX|MIN)|STD_MIN_NONPORT)" quick-timing/{tt,ff}/sta.log
+test -s quick-timing/tt/sta.log && test -s quick-timing/ff/sta.log
+grep -E "^SO (STD_WNS_(MAX|MIN)|STD_MIN_NONPORT)" quick-timing/{tt,ff}/sta.log >quick-timing/result.txt

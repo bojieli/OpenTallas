@@ -31,7 +31,9 @@ jq -e '.verdict == "SIGNED" and .policy.period_ps == 833 and .checks.setup_tt.wn
     .checks.short_scan.verdict == "PASS" and .checks.short_scan.shorts == 0 and
     .checks.short_scan.short_pairs == 0 and .checks.short_scan.odb_sha256 == .inputs.odb_sha256 and
     .checks.merged_gds_drc.verdict == "PASS"' signoff/signoff.json >/dev/null
+src_commit=$(jq -er '.provenance.commit | select(test("^[0-9a-f]{40}$"))' PROVENANCE.json)
 python3 -I "$tools/autopilot/export_view.py" --kit "$PWD" --base "$base" \
     --signoff "$PWD/signoff/signoff.json" --out "$PWD/routed-view" --die kv \
+    --src-commit "$src_commit" \
     --note "CODEX3-KVEC routed, 833 ps, equivalence pending" >export.json
 jq -e '.complete == true' export.json >/dev/null
