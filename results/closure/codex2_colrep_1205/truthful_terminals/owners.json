@@ -1,0 +1,1097 @@
+[
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[734]",
+  "layer": "M5",
+  "rect": [
+   82704,
+   194435,
+   82728,
+   198413
+  ],
+  "line": 205671,
+  "actual": {
+   "xb_data[734]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[734]",
+  "layer": "M5",
+  "rect": [
+   82704,
+   198413,
+   82728,
+   198528
+  ],
+  "line": 206635,
+  "actual": {
+   "xb_data[734]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[534]",
+  "layer": "M5",
+  "rect": [
+   60768,
+   193907,
+   60792,
+   198413
+  ],
+  "line": 205573,
+  "actual": {
+   "xb_data[534]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[534]",
+  "layer": "M5",
+  "rect": [
+   60768,
+   198413,
+   60792,
+   198528
+  ],
+  "line": 206460,
+  "actual": {
+   "xb_data[534]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[864]",
+  "layer": "M5",
+  "rect": [
+   96960,
+   196069,
+   96984,
+   198413
+  ],
+  "line": 205735,
+  "actual": {
+   "xb_data[864]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[864]",
+  "layer": "M5",
+  "rect": [
+   96960,
+   198413,
+   96984,
+   198528
+  ],
+  "line": 206747,
+  "actual": {
+   "xb_data[864]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[888]",
+  "layer": "M5",
+  "rect": [
+   99600,
+   192613,
+   99624,
+   198413
+  ],
+  "line": 205747,
+  "actual": {
+   "xb_data[888]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[888]",
+  "layer": "M5",
+  "rect": [
+   99600,
+   198413,
+   99624,
+   198528
+  ],
+  "line": 206767,
+  "actual": {
+   "xb_data[888]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[910]",
+  "layer": "M5",
+  "rect": [
+   102000,
+   197843,
+   102024,
+   198413
+  ],
+  "line": 205758,
+  "actual": {
+   "xb_data[910]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[910]",
+  "layer": "M5",
+  "rect": [
+   102000,
+   198413,
+   102024,
+   198528
+  ],
+  "line": 206786,
+  "actual": {
+   "xb_data[910]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[944]",
+  "layer": "M5",
+  "rect": [
+   105744,
+   197221,
+   105768,
+   198413
+  ],
+  "line": 205774,
+  "actual": {
+   "xb_data[944]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[944]",
+  "layer": "M5",
+  "rect": [
+   105744,
+   198413,
+   105768,
+   198528
+  ],
+  "line": 206814,
+  "actual": {
+   "xb_data[944]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[836]",
+  "layer": "M5",
+  "rect": [
+   93888,
+   192179,
+   93912,
+   192901
+  ],
+  "line": 204810,
+  "actual": {
+   "xb_data[836]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[836]",
+  "layer": "M5",
+  "rect": [
+   93888,
+   193043,
+   93912,
+   198413
+  ],
+  "line": 205721,
+  "actual": {
+   "xb_data[836]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[836]",
+  "layer": "M5",
+  "rect": [
+   93888,
+   198413,
+   93912,
+   198528
+  ],
+  "line": 206722,
+  "actual": {
+   "xb_data[836]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[202]",
+  "layer": "M5",
+  "rect": [
+   24336,
+   196069,
+   24360,
+   198413
+  ],
+  "line": 205412,
+  "actual": {
+   "xb_data[202]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[202]",
+  "layer": "M5",
+  "rect": [
+   24336,
+   198413,
+   24360,
+   198528
+  ],
+  "line": 206161,
+  "actual": {
+   "xb_data[202]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[422]",
+  "layer": "M5",
+  "rect": [
+   48480,
+   196069,
+   48504,
+   198413
+  ],
+  "line": 205519,
+  "actual": {
+   "xb_data[422]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[422]",
+  "layer": "M5",
+  "rect": [
+   48480,
+   198413,
+   48504,
+   198528
+  ],
+  "line": 206359,
+  "actual": {
+   "xb_data[422]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[380]",
+  "layer": "M5",
+  "rect": [
+   43872,
+   196117,
+   43896,
+   198413
+  ],
+  "line": 205498,
+  "actual": {
+   "xb_data[380]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[380]",
+  "layer": "M5",
+  "rect": [
+   43872,
+   198413,
+   43896,
+   198528
+  ],
+  "line": 206323,
+  "actual": {
+   "xb_data[380]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[342]",
+  "layer": "M5",
+  "rect": [
+   39696,
+   193091,
+   39720,
+   198413
+  ],
+  "line": 205480,
+  "actual": {
+   "xb_data[342]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[342]",
+  "layer": "M5",
+  "rect": [
+   39696,
+   198413,
+   39720,
+   198528
+  ],
+  "line": 206288,
+  "actual": {
+   "xb_data[342]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[246]",
+  "layer": "M5",
+  "rect": [
+   29184,
+   196069,
+   29208,
+   198413
+  ],
+  "line": 205433,
+  "actual": {
+   "xb_data[246]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[246]",
+  "layer": "M5",
+  "rect": [
+   29184,
+   198413,
+   29208,
+   198528
+  ],
+  "line": 206202,
+  "actual": {
+   "xb_data[246]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[373]",
+  "layer": "M4",
+  "rect": [
+   303,
+   98016,
+   4565,
+   98040
+  ],
+  "line": 27099,
+  "actual": {
+   "c0[373]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[373]",
+  "layer": "M4",
+  "rect": [
+   192,
+   98016,
+   303,
+   98040
+  ],
+  "line": 175530,
+  "actual": {
+   "c0[373]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[416]",
+  "layer": "M4",
+  "rect": [
+   303,
+   108768,
+   4669,
+   108792
+  ],
+  "line": 27260,
+  "actual": {
+   "c0[416]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[416]",
+  "layer": "M4",
+  "rect": [
+   192,
+   108768,
+   303,
+   108792
+  ],
+  "line": 175574,
+  "actual": {
+   "c0[416]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[465]",
+  "layer": "M4",
+  "rect": [
+   303,
+   121056,
+   4025,
+   121080
+  ],
+  "line": 26559,
+  "actual": {
+   "c0[465]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[465]",
+  "layer": "M4",
+  "rect": [
+   192,
+   121056,
+   303,
+   121080
+  ],
+  "line": 175623,
+  "actual": {
+   "c0[465]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[472]",
+  "layer": "M4",
+  "rect": [
+   303,
+   122784,
+   4565,
+   122808
+  ],
+  "line": 27127,
+  "actual": {
+   "c0[472]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[472]",
+  "layer": "M4",
+  "rect": [
+   192,
+   122784,
+   303,
+   122808
+  ],
+  "line": 175630,
+  "actual": {
+   "c0[472]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[601]",
+  "layer": "M4",
+  "rect": [
+   303,
+   172656,
+   4025,
+   172680
+  ],
+  "line": 26628,
+  "actual": {
+   "c0[601]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[601]",
+  "layer": "M4",
+  "rect": [
+   192,
+   172656,
+   303,
+   172680
+  ],
+  "line": 175829,
+  "actual": {
+   "c0[601]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[718]",
+  "layer": "M4",
+  "rect": [
+   303,
+   149856,
+   5177,
+   149880
+  ],
+  "line": 27649,
+  "actual": {
+   "c0[718]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c0[718]",
+  "layer": "M4",
+  "rect": [
+   192,
+   149856,
+   303,
+   149880
+  ],
+  "line": 175738,
+  "actual": {
+   "c0[718]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "x1[180]",
+  "layer": "M5",
+  "rect": [
+   101808,
+   307,
+   101832,
+   1811
+  ],
+  "line": 177655,
+  "actual": {
+   "x1[180]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "x1[180]",
+  "layer": "M5",
+  "rect": [
+   101808,
+   192,
+   101832,
+   307
+  ],
+  "line": 206784,
+  "actual": {
+   "x1[180]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "x1[30]",
+  "layer": "M5",
+  "rect": [
+   77904,
+   307,
+   77928,
+   1141
+  ],
+  "line": 177589,
+  "actual": {
+   "x1[30]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "x1[30]",
+  "layer": "M5",
+  "rect": [
+   77904,
+   192,
+   77928,
+   307
+  ],
+  "line": 206595,
+  "actual": {
+   "x1[30]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[264]",
+  "layer": "M5",
+  "rect": [
+   31152,
+   196117,
+   31176,
+   198413
+  ],
+  "line": 205442,
+  "actual": {
+   "xb_data[264]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "xb_data[264]",
+  "layer": "M5",
+  "rect": [
+   31152,
+   198413,
+   31176,
+   198528
+  ],
+  "line": 206217,
+  "actual": {
+   "xb_data[264]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[100]",
+  "layer": "M4",
+  "rect": [
+   115693,
+   32112,
+   116337,
+   32136
+  ],
+  "line": 174525,
+  "actual": {
+   "c1[100]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[100]",
+  "layer": "M4",
+  "rect": [
+   116337,
+   32112,
+   116448,
+   32136
+  ],
+  "line": 176712,
+  "actual": {
+   "c1[100]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[172]",
+  "layer": "M4",
+  "rect": [
+   114577,
+   50160,
+   116337,
+   50184
+  ],
+  "line": 174597,
+  "actual": {
+   "c1[172]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[172]",
+  "layer": "M4",
+  "rect": [
+   116337,
+   50160,
+   116448,
+   50184
+  ],
+  "line": 176784,
+  "actual": {
+   "c1[172]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[361]",
+  "layer": "M4",
+  "rect": [
+   115189,
+   94992,
+   116337,
+   95016
+  ],
+  "line": 174775,
+  "actual": {
+   "c1[361]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[361]",
+  "layer": "M4",
+  "rect": [
+   116337,
+   94992,
+   116448,
+   95016
+  ],
+  "line": 176963,
+  "actual": {
+   "c1[361]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[374]",
+  "layer": "M4",
+  "rect": [
+   115693,
+   98256,
+   116337,
+   98280
+  ],
+  "line": 174788,
+  "actual": {
+   "c1[374]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[374]",
+  "layer": "M4",
+  "rect": [
+   116337,
+   98256,
+   116448,
+   98280
+  ],
+  "line": 176976,
+  "actual": {
+   "c1[374]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[531]",
+  "layer": "M4",
+  "rect": [
+   115153,
+   137568,
+   116337,
+   137592
+  ],
+  "line": 174945,
+  "actual": {
+   "c1[531]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[531]",
+  "layer": "M4",
+  "rect": [
+   116337,
+   137568,
+   116448,
+   137592
+  ],
+  "line": 177134,
+  "actual": {
+   "c1[531]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[693]",
+  "layer": "M4",
+  "rect": [
+   115585,
+   195696,
+   116337,
+   195720
+  ],
+  "line": 175173,
+  "actual": {
+   "c1[693]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[693]",
+  "layer": "M4",
+  "rect": [
+   116337,
+   195696,
+   116448,
+   195720
+  ],
+  "line": 177362,
+  "actual": {
+   "c1[693]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[719]",
+  "layer": "M4",
+  "rect": [
+   114577,
+   150096,
+   116337,
+   150120
+  ],
+  "line": 174995,
+  "actual": {
+   "c1[719]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "dsfd_bf_front_roots",
+  "pin": "c1[719]",
+  "layer": "M4",
+  "rect": [
+   116337,
+   150096,
+   116448,
+   150120
+  ],
+  "line": 177184,
+  "actual": {
+   "c1[719]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "ot_s81_sstn_base566",
+  "pin": "xb[151]",
+  "layer": "M5",
+  "rect": [
+   66288,
+   26773,
+   66312,
+   29933
+  ],
+  "line": 15713,
+  "actual": {
+   "xb[151]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "ot_s81_sstn_base566",
+  "pin": "xb[151]",
+  "layer": "M5",
+  "rect": [
+   66288,
+   29933,
+   66312,
+   30048
+  ],
+  "line": 16259,
+  "actual": {
+   "xb[151]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "ot_s81_sstn_base566",
+  "pin": "xb[221]",
+  "layer": "M5",
+  "rect": [
+   75936,
+   27349,
+   75960,
+   29933
+  ],
+  "line": 15747,
+  "actual": {
+   "xb[221]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "ot_s81_sstn_base566",
+  "pin": "xb[221]",
+  "layer": "M5",
+  "rect": [
+   75936,
+   29933,
+   75960,
+   30048
+  ],
+  "line": 16329,
+  "actual": {
+   "xb[221]": [
+    "segment"
+   ]
+  }
+ },
+ {
+  "master": "ot_s81_sstn_base566",
+  "pin": "xb[265]",
+  "layer": "M5",
+  "rect": [
+   81984,
+   29653,
+   82008,
+   29933
+  ],
+  "line": 15769,
+  "actual": {
+   "xb[265]": [
+    "segment",
+    "via_wire"
+   ]
+  }
+ },
+ {
+  "master": "ot_s81_sstn_base566",
+  "pin": "xb[265]",
+  "layer": "M5",
+  "rect": [
+   81984,
+   29933,
+   82008,
+   30048
+  ],
+  "line": 16371,
+  "actual": {
+   "xb[265]": [
+    "segment"
+   ]
+  }
+ }
+]
