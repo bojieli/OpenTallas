@@ -11,7 +11,7 @@ kit, out = (Path(v).resolve() for v in sys.argv[1:3])
 log, = (kit/"run/logs/asap7").glob("*/base/5_3_fillcell.log")
 fill = re.search(r'^filler_placement "([^"]+)"', log.read_text(), re.M).group(1)
 assert all(re.fullmatch(r"[A-Za-z0-9_]+", cell) for cell in fill.split())
-libfiles = json.loads((kit/"signoff/tt/libraries.json").read_text())["libraries"]
+libfiles = json.loads((kit/"seed_signoff/libraries.json").read_text())["libraries"]
 cmds = [f'read_liberty {{{lib["path"]}}}' for lib in libfiles] + [
     "cd /out",
     "read_db /out/5_2_route.odb",
@@ -19,9 +19,13 @@ cmds = [f'read_liberty {{{lib["path"]}}}' for lib in libfiles] + [
     "source /work/pg_connect.tcl",
     "ot_pg_connect_all codex_r_finish",
     "ot_pg_require_bound codex_r_finish",
+    "source /work/output_net_identity.tcl",
+    "set renamed [ot_output_net_identity]",
+    "set ant [check_antennas]",
+    'set f [open /out/final_bind.antenna.json w]',
+    'puts $f [format {{"renamed": %d, "antenna_nets": %d}} $renamed $ant]',
+    "close $f",
     "write_db /out/6_final.odb",
-    "source /OpenROAD-flow-scripts/flow/scripts/deleteRoutingObstructions.tcl",
-    "deleteRoutingObstructions",
     "write_def /out/6_final.def",
     "set ::env(REPORTS_DIR) /out",
     "source /OpenROAD-flow-scripts/flow/scripts/util.tcl",

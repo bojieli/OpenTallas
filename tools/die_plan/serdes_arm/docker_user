@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $(id -u) != 0 && ${1:-} == run ]]
+shift
+exec docker run --user "$(id -u):$(id -g)" -e HOME=/tmp "$@"

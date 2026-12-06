@@ -6,7 +6,7 @@ Origin (measured, 12-05/06): serdes__t1__clb45db5be seed (REDESIGN-SERDES t1_bre
 (HB4xp67) inserted on the routed DB, only the touched nets re-routed, then the kit's own finish -> TT -32.14 / FF +7.88 / DRC 0.
 
   run.py --kit KIT --base RESULTS_BASE --first-signoff SIGNOFF_DIR --out OUT [--name N] [--dry-run] [--image IMG] [--threads N]
-         [--rt RT_ROOT] [--stage plan|route|all]
+         [--rt RT_ROOT] [--stage plan|route|finish|all]
 
   KIT            the seed kit (mounted /work read-only; config.mk, pg_connect.tcl, nomcap/, macros/, signoff.py)
   RESULTS_BASE   <run>/results/asap7/<design>/base with 5_2_route.odb (no fillers), 6_final.spef, ot_clock_taps.json
@@ -83,7 +83,7 @@ def build_steps(a):
                    [OPENROAD, "-no_init", "-threads", "12", "-metrics", "/out/5_2_route.json", "-exit", "/out/route.tcl"],
                    env=dict(X_IN="/out/native_guides.odb", X_OUT="/out/5_2_route.odb", X_DIR="/out", X_THREADS="12"))
     steps += [("rt", "grt", guides), ("rt", "route", route),
-              ("fin", "finish", ["bash", str(HERE / "finish.sh"), str(kit), str(out / "fin"), str(r2)])]
+              ("fin", "finish", ["bash", str(HERE / "finish.sh"), str(kit), str(out / "fin"), str(r2), str(so)])]
     return steps
 
 
@@ -122,7 +122,7 @@ def main(argv=None):
     ap.add_argument("--image", default="openroad/orfs:asap7lock")
     ap.add_argument("--threads", type=int, default=12)
     ap.add_argument("--rt", default=str(HERE.parent.parent.parent))
-    ap.add_argument("--stage", default="all", choices=("plan", "route", "all"))
+    ap.add_argument("--stage", default="all", choices=("plan", "route", "finish", "all"))
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     steps = build_steps(a)
@@ -130,6 +130,8 @@ def main(argv=None):
         steps = [s for s in steps if s[0] == "r1" and s[1] in ("plan1",)]
     elif a.stage == "route":
         steps = [s for s in steps if s[0] in ("r2", "rt")]
+    elif a.stage == "finish":
+        steps = [s for s in steps if s[0] == "fin"]
     log = []
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

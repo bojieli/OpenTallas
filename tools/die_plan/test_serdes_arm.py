@@ -76,7 +76,7 @@ def test_driver_step_order_and_paths(tmp_path):
     assert "/out/insert.tcl" in steps["insert2"] and "E_IN=/in/5_2_route.odb" in steps["insert2"]
     assert "/out/seat.py" in steps["seat2"] and "-python" in steps["seat2"]
     assert "/out/route_changed.tcl" in steps["grt"] and "/out/route.tcl" in steps["route"]
-    assert "--predict" in steps["preview_tt"] and steps["finish"][-1].endswith("r2")
+    assert "--predict" in steps["preview_tt"] and steps["finish"][-2].endswith("r2") and steps["finish"][-1] == ns.first_signoff
 
 
 def test_stock_flow_untouched_when_the_key_is_off(monkeypatch):
@@ -107,4 +107,5 @@ def test_capskew_fallback_runs_the_arm_driver_only_with_the_key(tmp_path, monkey
 
 def test_finish_script_keeps_the_merged_drc_modules():
     t = (ARM / "finish.sh").read_text()
-    assert "merged_gds_drc.py merged_gds_drc_pya.py" in t and "do-5_3_fillcell" in t and "signoff.py run" in t
+    assert "docker_user" in t and "extract.py" in t and "signoff.py" in t
+    assert "seed_signoff" in t and "sudo" not in t
