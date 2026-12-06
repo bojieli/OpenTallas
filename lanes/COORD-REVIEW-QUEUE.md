@@ -83487,3 +83487,4 @@ STATE CODEX3-HEADCLK. Evidence branch claude/codex3-headclk-1206 688d617b3fc9. e
 - 2026-12-06 10:46 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the automatic cleanup timer has not completed a pass for 182 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc13
 - 2026-12-06 10:46 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-C9-ROWS, COORD; cc S81-INT-R3] 1 kit-class(es): bk_sel__t2 4_1_cts [CTS] epyc7: post-CTS hold -67 ps (< -50); render epyc7:/srv/opentallas-scratch2/claude/noprog-review/smell_review/dpkit-bk_sel__t2-849989-4_1_cts-1206-1045PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-06 10:47 PST HOST-DOWN epyc13 since 12-06 18:45 UTC: timeout
