@@ -1,0 +1,202 @@
+{
+ "bind_dir": "actual",
+ "expect": "headers/dsdv_svc_rs_roles.svh",
+ "slices": {
+  "0": {
+   "module": "dsdv_svc_rs_c$dv_die.u_rsv_00.u",
+   "gd": 20,
+   "role": 334092,
+   "pvs": 185,
+   "expect_gd": 20,
+   "expect_pvs": 185
+  },
+  "1": {
+   "module": "dsdv_svc_rs_c_j7_hi4$dv_die.u_rsv_01.u",
+   "gd": 37,
+   "role": 610893,
+   "pvs": 225,
+   "expect_gd": 37,
+   "expect_pvs": 225
+  },
+  "2": {
+   "module": "dsdv_svc_rs_c$dv_die.u_rsv_02.u",
+   "gd": 40,
+   "role": 659727,
+   "pvs": 305,
+   "expect_gd": 40,
+   "expect_pvs": 305
+  },
+  "3": {
+   "module": "dsdv_svc_rs_c_j7_hi4$dv_die.u_rsv_03.u",
+   "gd": 36,
+   "role": 592590,
+   "pvs": 286,
+   "expect_gd": 36,
+   "expect_pvs": 286
+  },
+  "4": {
+   "module": "dsdv_svc_rs_c$dv_die.u_rsv_04.u",
+   "gd": 37,
+   "role": 608520,
+   "pvs": 41,
+   "expect_gd": 37,
+   "expect_pvs": 41
+  },
+  "5": {
+   "module": "dsdv_svc_rs_c_j7_hi4$dv_die.u_rsv_05.u.u",
+   "gd": 33,
+   "role": 540905,
+   "pvs": 105,
+   "expect_gd": 33,
+   "expect_pvs": 105
+  },
+  "6": {
+   "module": "dsdv_svc_rs_c$dv_die.u_rsv_06.u",
+   "gd": 11,
+   "role": 184587,
+   "pvs": 165,
+   "expect_gd": 11,
+   "expect_pvs": 165
+  },
+  "7": {
+   "module": "dsdv_svc_rs_c_j7_hi4$dv_die.u_rsv_07.u",
+   "gd": 30,
+   "role": 494666,
+   "pvs": 125,
+   "expect_gd": 30,
+   "expect_pvs": 125
+  },
+  "8": {
+   "module": "dsdv_svc_rs_c$dv_die.u_rsv_08.u",
+   "gd": 47,
+   "role": 774402,
+   "pvs": 90,
+   "expect_gd": 47,
+   "expect_pvs": 90
+  },
+  "9": {
+   "module": "dsdv_svc_rs_c_j7_hi4$dv_die.u_rsv_09.u",
+   "gd": 43,
+   "role": 707139,
+   "pvs": 153,
+   "expect_gd": 43,
+   "expect_pvs": 153
+  },
+  "10": {
+   "module": "dsdv_svc_rs_c$dv_die.u_rsv_10.u",
+   "gd": 51,
+   "role": 837888,
+   "pvs": 28,
+   "expect_gd": 51,
+   "expect_pvs": 28
+  },
+  "11": {
+   "module": "dsdv_svc_rs_c_j7_hi4$dv_die.u_rsv_11.u.u",
+   "gd": 43,
+   "role": 704740,
+   "pvs": 215,
+   "expect_gd": 43,
+   "expect_pvs": 215
+  },
+  "12": {
+   "module": "dsdv_svc_rs_c$dv_die.u_rsv_12.u",
+   "gd": 47,
+   "role": 774401,
+   "pvs": 52,
+   "expect_gd": 47,
+   "expect_pvs": 52
+  },
+  "13": {
+   "module": "dsdv_svc_rs_c_j7_hi4$dv_die.u_rsv_13.u",
+   "gd": 43,
+   "role": 707685,
+   "pvs": 235,
+   "expect_gd": 43,
+   "expect_pvs": 235
+  },
+  "14": {
+   "module": "dsdv_svc_rs_c$dv_die.u_rsv_14.u",
+   "gd": 26,
+   "role": 432390,
+   "pvs": 252,
+   "expect_gd": 26,
+   "expect_pvs": 252
+  },
+  "15": {
+   "module": "dsdv_svc_rs_c_j7_hi4$dv_die.u_rsv_15.u",
+   "gd": 22,
+   "role": 365639,
+   "pvs": 313,
+   "expect_gd": 22,
+   "expect_pvs": 313
+  }
+ },
+ "mismatches": [],
+ "n_slices": 16,
+ "active_defines": [
+  "DSFD_CRS4_LGATE",
+  "DSFD_PQ_STATIC_X2",
+  "OT_ATTN_HCORE",
+  "OT_BKQ_ECO3",
+  "OT_COLL_NATIVE32",
+  "OT_COLL_NATIVE32_OFF",
+  "OT_GUNIT_BF_C1REG",
+  "OT_GUNIT_BF_FWPIPE",
+  "OT_GUNIT_BF_M1REG",
+  "OT_GUNIT_BF_SVREG",
+  "OT_IDX_HSLICE_FASTPAD",
+  "OT_IDX_HSLICE_FP_CS",
+  "OT_IDX_HSLICE_HARD",
+  "OT_IDX_RG3_PRIME",
+  "OT_S81C_HCORE_CTLA",
+  "OT_S81C_HCORE_RST_TIMED",
+  "OT_S81ENG_RR_N32",
+  "OT_S81ENG_TAP_N32R2",
+  "OT_S81SL_CRR_PRE2",
+  "OT_S81SL_KV_TRANSPORT",
+  "OT_S81SL_VP_CFX",
+  "OT_S81SL_VP_SRAMREG",
+  "OT_S81_CFG7_RDX",
+  "OT_S81_SERDES_RST_TREE",
+  "OT_S81_SERDES_RXNEG",
+  "OT_S81_SERDES_RXPIPE",
+  "OT_S81_SERDES_TXPIPE",
+  "OT_S81_SH_APIPE10",
+  "OT_S81_SH_APIPE9",
+  "OT_S81_SH_P192",
+  "OT_S81_SH_RSZ",
+  "OT_S81_SH_SRAM",
+  "OT_S81_SVC_PBUF_RDREG",
+  "OT_SVC_ALLQ",
+  "OT_SVC_ATT_K",
+  "OT_SVC_ATT_LAND_SRAM",
+  "OT_SVC_ATT_MEM_MACRO",
+  "OT_SVC_BCAST",
+  "OT_SVC_ENG_XS",
+  "OT_SVC_GP",
+  "OT_SVC_H8",
+  "OT_SVC_H8_REUSE_RT2",
+  "OT_SVC_HMUX_OH",
+  "OT_SVC_LTAP_D",
+  "OT_SVC_MERGE_H4",
+  "OT_SVC_NATIVE_RT2_CALENDAR",
+  "OT_SVC_PFIRE_LA",
+  "OT_SVC_PP_OH",
+  "OT_SVC_PTAP_D",
+  "OT_SVC_SETAP_D",
+  "OT_SVC_SMW_LA",
+  "OT_SVC_SOW_STG",
+  "OT_SVC_SRX",
+  "S81CTRL_NATIVE32",
+  "S81CTRL_SRAM_FIFO",
+  "S81CTRL_SRAM_P192",
+  "S81_HOSTB_LAND_OBS",
+  "SU_SMU_T"
+ ],
+ "header_sha256": "f2ebeb1dcb62dfc2945522a8efb8ff33764494505544461d31dc0c7d85fefd32",
+ "elaboration_script_sha256": "ed7fa50b6ef3492d70159b3855748d97be4754b478d496170e14b2bddb848d3a",
+ "opposite_slot_mutant_mismatches": [
+  10,
+  12
+ ]
+}

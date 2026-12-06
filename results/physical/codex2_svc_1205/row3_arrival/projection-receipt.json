@@ -1,0 +1,247 @@
+{
+  "row3_actual": {
+    "misaligned_nodes": 13,
+    "torn_words": 3,
+    "conditions": [
+      "ROOT_GO_UNPROVEN"
+    ],
+    "undetermined": [
+      {
+        "code": "ROOT_GO_UNPROVEN",
+        "sid": 9,
+        "required_e_minus_w": 9,
+        "missing": "cs(rsv_11) - cs(rsv_05): GO emission time of u_s_4S (E q pin) relative to u_s_3S (W q pin); not in the bind (give --go-offset or svc_go_arrival.json)"
+      }
+    ],
+    "functional_signoff_ok": false,
+    "verdict": "FAIL",
+    "rom_sha256": {
+      "/srv/opentallas-scratch2/claude/SVC-ARCH/row3/gate/tree/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs_roles.svh": "002d869f660b0f45b585e64cfa7cd6e8e0d04cbb8a48ea3966595a03dcfca130",
+      "/srv/opentallas-scratch2/claude/SVC-ARCH/row3/gate/tree/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx_roles_h8.svh": "f64595c619aac357affa397bca841bf101b11ca5182434a5b7a54d2236a77f24"
+    },
+    "sha256": "c14c00dd3518ad82031303c29c74671d894b5dddb7154f3eb75e9a33ddc5ea03"
+  },
+  "historical_rom_with_projected_pads": {
+    "misaligned_nodes": 10,
+    "torn_words": 0,
+    "conditions": [
+      "ROOT_GO_UNPROVEN"
+    ],
+    "undetermined": [
+      {
+        "code": "ROOT_GO_UNPROVEN",
+        "sid": 9,
+        "required_e_minus_w": 0,
+        "missing": "cs(rsv_11) - cs(rsv_05): GO emission time of u_s_4S (E q pin) relative to u_s_3S (W q pin); not in the bind (give --go-offset or svc_go_arrival.json)"
+      }
+    ],
+    "functional_signoff_ok": false,
+    "verdict": "FAIL",
+    "rom_sha256": {
+      "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/old_headers/dsdv_svc_rs_roles.svh": "97e12552e7cb6c8140b7b8f8aac5e4849abb2e93b056b5e250189c8f4347754f",
+      "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/old_headers/dsdv_svc_sx_roles_h8.svh": "9f627c553b1a86d3a3376c393d5ec1f76a5b60624c8fb3117af816d683550163"
+    },
+    "sha256": "294a3cd5b28306f9a4eee15d4e4176e94aac779a805b1bd2f2bbeb1e97055219"
+  },
+  "regenerated_rom_with_projected_pads": {
+    "misaligned_nodes": 0,
+    "torn_words": 0,
+    "conditions": [
+      "ROOT_GO_UNPROVEN"
+    ],
+    "undetermined": [
+      {
+        "code": "ROOT_GO_UNPROVEN",
+        "sid": 9,
+        "required_e_minus_w": 0,
+        "missing": "cs(rsv_11) - cs(rsv_05): GO emission time of u_s_4S (E q pin) relative to u_s_3S (W q pin); not in the bind (give --go-offset or svc_go_arrival.json)"
+      }
+    ],
+    "functional_signoff_ok": false,
+    "verdict": "UNDETERMINED",
+    "rom_sha256": {
+      "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/headers/dsdv_svc_rs_roles.svh": "f2ebeb1dcb62dfc2945522a8efb8ff33764494505544461d31dc0c7d85fefd32",
+      "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival/headers/dsdv_svc_sx_roles_h8.svh": "9f627c553b1a86d3a3376c393d5ec1f76a5b60624c8fb3117af816d683550163"
+    },
+    "sha256": "01c84941b9a4eeb4a428dc8c9201334dcaeca6b9e7e55432c12ac5bf197826cf"
+  },
+  "compiler_terms_cycles_static": {
+    "live": {
+      "pv_pin": 121,
+      "p_frame": 154,
+      "score_tap": 158,
+      "status_after_pv": 0,
+      "p_frame_to_entry": {
+        "E": 12,
+        "W": 24
+      }
+    },
+    "uniform": {
+      "pv_pin": 45,
+      "p_frame": 71,
+      "score_tap": 81,
+      "status_after_pv": 0,
+      "p_frame_to_entry": {
+        "E": 5,
+        "W": 10
+      }
+    },
+    "excess": {
+      "pv_pin": 76,
+      "p_frame": 83,
+      "score_tap": 77,
+      "status_after_pv": 0
+    },
+    "sot_w_lat_extra_by_head": {
+      "12": 20,
+      "13": 24,
+      "15": 20,
+      "14": 24,
+      "8": 20,
+      "9": 24,
+      "11": 20,
+      "10": 24,
+      "2": 20,
+      "3": 24,
+      "0": 20,
+      "4": 24,
+      "1": 20,
+      "5": 24,
+      "6": 20,
+      "7": 24
+    }
+  },
+  "pad_edits": {
+    "row": "S10-SVC-TORNPAD-1203",
+    "edits": {
+      "rsv__svc_0__svc_1": {
+        "cycles_before": 6,
+        "cycles": 8
+      },
+      "attn__svc_14__svc_15": {
+        "cycles_before": 5,
+        "cycles": 7
+      },
+      "hbm__svc_9__svc_8": {
+        "cycles_before": 3,
+        "cycles": 5
+      }
+    },
+    "refused": [],
+    "input_plan_sha256": "b7937c5e1e0cf76463b0eb559715e831f1f4bf4232634fe6495e57a378024b5d"
+  },
+  "required_equal_entry_go": "No producer issued-word receipt",
+  "netlist_replay": {
+    "host": "epyc8",
+    "unit": "oth-ubuntu-2495537-1796523357",
+    "workdir": "/srv/opentallas-scratch2/claude/CODEX2-SVC/arrival",
+    "design": "row3 redesigned RTL",
+    "status": "PENDING",
+    "kit_runtime": "193e964c8e2d",
+    "bind_runtime": "d6fb421913ee"
+  },
+  "static_model_inputs": {
+    "input_hashes": {
+      "padded_lat.json": "3f0f7f787afe81c347fefa65527db77a371687af0356f4c6c15346274c2ae3d7",
+      "/srv/opentallas-scratch2/claude/SVC-ARCH/row3/gate/bind/bind_svc_arrival.json": "c14c00dd3518ad82031303c29c74671d894b5dddb7154f3eb75e9a33ddc5ea03",
+      "/srv/opentallas-scratch2/claude/SVC-ARCH/row3/gate/bind/bus_groups.json": "ef16dbf83f31801e789ed2df283133be16efacb78a507d4fc5741e14f00cf619",
+      "/srv/opentallas-scratch2/claude/SVC-ARCH/row3/gate/bind/asbuilt.ys": "818eb53416001516958b6a48792c2e79199cc8841c4b1aa4b1c75b2e1dfa3659"
+    },
+    "edits": [
+      {
+        "lane": "rsv__svc_0__svc_1",
+        "before": 6,
+        "after": 8,
+        "sink": "u_rsv_01.$12",
+        "bits": [
+          [
+            0,
+            49
+          ]
+        ]
+      },
+      {
+        "lane": "hbm__svc_9__svc_8",
+        "before": 3,
+        "after": 5,
+        "sink": "u_rsv_08.$0",
+        "bits": [
+          [
+            0,
+            681
+          ]
+        ]
+      },
+      {
+        "lane": "attn__svc_14__svc_15",
+        "before": 5,
+        "after": 7,
+        "sink": "u_rsv_15.$12",
+        "bits": [
+          [
+            0,
+            513
+          ]
+        ]
+      },
+      {
+        "lane": "attn__svc_14__svc_15",
+        "before": 5,
+        "after": 7,
+        "sink": "u_rsv_15.$17",
+        "bits": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "lane": "attn__svc_14__svc_15",
+        "before": 5,
+        "after": 7,
+        "sink": "u_rsv_15.$21",
+        "bits": [
+          [
+            0,
+            1075
+          ]
+        ]
+      },
+      {
+        "lane": "attn__svc_14__svc_15",
+        "before": 5,
+        "after": 7,
+        "sink": "u_rsv_15.$29",
+        "bits": [
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "lane": "attn__svc_14__svc_15",
+        "before": 5,
+        "after": 7,
+        "sink": "u_rsv_15.$33",
+        "bits": [
+          [
+            0,
+            14
+          ]
+        ]
+      }
+    ],
+    "misaligned_nodes": 0,
+    "torn_words": 0,
+    "root": [
+      {
+        "code": "ROOT_GO_UNPROVEN",
+        "sid": 9,
+        "required_e_minus_w": 0,
+        "missing": "cs(rsv_11) - cs(rsv_05): GO emission time of u_s_4S (E q pin) relative to u_s_3S (W q pin); not in the bind (give --go-offset or svc_go_arrival.json)"
+      }
+    ]
+  }
+}

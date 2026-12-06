@@ -1,0 +1,19 @@
+{
+ "row": "S10-SVC-TORNPAD-1203",
+ "edits": {
+  "rsv__svc_0__svc_1": {
+   "cycles_before": 6,
+   "cycles": 8
+  },
+  "attn__svc_14__svc_15": {
+   "cycles_before": 5,
+   "cycles": 7
+  },
+  "hbm__svc_9__svc_8": {
+   "cycles_before": 3,
+   "cycles": 5
+  }
+ },
+ "refused": [],
+ "input_plan_sha256": "b7937c5e1e0cf76463b0eb559715e831f1f4bf4232634fe6495e57a378024b5d"
+}
