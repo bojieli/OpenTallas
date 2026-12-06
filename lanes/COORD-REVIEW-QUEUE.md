@@ -71694,3 +71694,5 @@ Not checked: timing numbers (taken from posts unless named), merged marker valid
   [redirect] S81-SERDES -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05T16:27:57-08:00 Physical checkpoints observed | hi t1 4_1_cts.tmp.log, newest DB 3_place.odb | hi t6 4_1_cts.tmp.log, newest DB 3_place.odb | hi t3 3_5_place_dp.tmp.log, newest DB 3_4_place_resized.odb | lo t3 3_3_place_gp.tmp.log, newest DB 3_2_place_iop.odb
 - 2026-12-05 16:28 PST HOST-DOWN epyc13 since 12-06 00:25 UTC: timeout
+- 2026-12-05 16:28 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-SERDESRC, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 rm_bankwrite_1130 PLACE-GP 129h20m epyc9:/srv/opentallas-scratch2/claude/S81-SERDESRC/rm_bankwrite_1130/gen/serdes__t12/vis_review/place-gp-1130-0645PST
+  [redirect] S81-SERDESRC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
