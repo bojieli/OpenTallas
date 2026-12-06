@@ -83,6 +83,40 @@ def launch_line(root, kind, tiles2='/srv/opentallas-scratch2/claude/TILES2'):
     return 'ot-run --mem %d --threads %d --dir %s -- bash %s/chain_spine.sh %s %s__t1' % (MEM, THREADS, g, tiles2, g, kind)
 
 
+MACRO_PREFIX = ('dsfd_node_', 'ot_s81_sstn_', 'ot_rom_', 'ot_v41_')   # hard cores / ROM macros come from LEF views, not RTL
+_KW = set('module input output wire reg assign always if else begin end for generate endgenerate genvar parameter localparam function endfunction case endcase integer initial'.split())
+
+
+def instantiated(text):
+    return set(re.findall(r'^\s*(\w+)\s+(?:#\s*\(.*?\)\s*)?\w+\s*\(', text, re.M | re.S)) - _KW
+
+
+def defined(text):
+    return set(re.findall(r'^\s*module\s+(\w+)', text, re.M))
+
+
+def rtl_closure(rtlkit, rtl_root):
+    """modules the kit RTL instantiates but nothing in rtlkit defines (the clock-landing monitors of landing spines, a FIFO, ...): find each
+    `module NAME` under rtl_root, copy that file into rtlkit, repeat until closed.  -> [files copied].  Hard-core/ROM masters are skipped."""
+    import shutil
+    copied = []
+    while True:
+        txt = ''.join(open(os.path.join(rtlkit, f), errors='replace').read() for f in sorted(os.listdir(rtlkit)) if f.endswith(('.sv', '.v')))
+        missing = sorted(m for m in instantiated(txt) - defined(txt) if not m.startswith(MACRO_PREFIX))
+        new = []
+        for m in missing:
+            hit = subprocess.run(['grep', '-rlE', '^\\s*module\\s+%s\\b' % m, rtl_root, '--include=*.sv', '--include=*.v'], capture_output=True, text=True).stdout.split()
+            if hit and os.path.basename(hit[0]) not in os.listdir(rtlkit): new.append(hit[0])
+        if not new: return copied
+        for f in sorted(set(new)):
+            shutil.copy(f, rtlkit); copied.append(os.path.basename(f))
+        fl = os.path.join(rtlkit, 'files.f'); have = open(fl).read().split()
+        with open(fl, 'a') as o:
+            for f in sorted(set(new)):
+                q = os.path.abspath(os.path.join(rtlkit, os.path.basename(f)))
+                if q not in have: o.write(q + '\n')
+
+
 def proof_ok(work):
     f = os.path.join(work, 'proof', 'cut-equivalence.json')
     try: d = json.load(open(f))
@@ -93,7 +127,7 @@ def proof_ok(work):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('verb', choices=('plan', 'run', 'chain'))
+    ap.add_argument('verb', choices=('plan', 'run', 'chain', 'fix'))
     ap.add_argument('kind')
     ap.add_argument('--member'); ap.add_argument('--root', default='.'); ap.add_argument('--bound'); ap.add_argument('--tmpl-kit')
     ap.add_argument('--kinds-json'); ap.add_argument('--dry-run', action='store_true')
@@ -124,6 +158,8 @@ def main(argv=None):
         if not proof_ok(p['work']): raise SystemExit('recompose proof is not rc 0: %s/proof/cut-equivalence.json' % p['work'])
     if os.path.exists(os.path.join(p['kit'], 'mini_spine.json')): print('RESUME kit reused', p['kit'])
     elif subprocess.call(cmds['kit']): raise SystemExit('spine_tile_kit failed')
+    added = rtl_closure(os.path.join(p['kit'], 'rtlkit'), os.path.join(os.environ.get('OT_GEN_WT', REPO), 'rtl'))
+    print('RTL closure added', added or 'nothing')
     if subprocess.call(cmds['gen'], env=dict(os.environ, OT_GEN_WT=os.environ.get('OT_GEN_WT', REPO))): raise SystemExit('gen.py phys failed')
     print('KIT READY', p['gen']); print(launch_line(root, kind)); return 0
 

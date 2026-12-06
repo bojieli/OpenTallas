@@ -64,3 +64,15 @@ def test_flex_floorplan_for_a_kind_with_more_cores():
     e = next(h for h in t['hard_cores'] if h['inst'] == 'u_r2.u_t3__payload')
     assert e['physical_inst'] == 'u_bound.u_u_t3_payload' and e['origin_um'][1] != next(h for h in t['hard_cores'] if h['inst'] == 'u_r2.u_t2__payload')['origin_um'][1]
     assert {tp['name'] for tp in t['clock']['taps']} >= {'u_r2.u_n5', 'u_r2.u_n6', 'u_r2.u_n7'}
+
+
+def test_rtl_closure_adds_the_landing_modules(tmp_path):
+    kit = tmp_path / 'rtlkit'; kit.mkdir(); (tmp_path / 'rtl' / 'common').mkdir(parents=True)
+    (kit / 'top.sv').write_text('module top (input clk);\n  ot_dp_clk_landing #(.W(1)) u_l (.clk(clk));\n  dsfd_node_NNfd u_n (.clk(clk));\nendmodule\n')
+    (kit / 'files.f').write_text(str(kit / 'top.sv') + '\n')
+    (tmp_path / 'rtl' / 'common' / 'ot_dp_clk_landing.sv').write_text('module ot_dp_clk_landing #(parameter W=1) (input clk);\n  ot_meso_fifo u_f (.clk(clk));\nendmodule\nmodule ot_dp_landing_collect (input clk);\nendmodule\n')
+    (tmp_path / 'rtl' / 'common' / 'ot_meso_fifo.sv').write_text('module ot_meso_fifo (input clk);\nendmodule\n')
+    got = S.rtl_closure(str(kit), str(tmp_path / 'rtl'))
+    assert sorted(got) == ['ot_dp_clk_landing.sv', 'ot_meso_fifo.sv']       # the macro master is skipped
+    assert (kit / 'ot_meso_fifo.sv').exists() and 'ot_dp_clk_landing.sv' in (kit / 'files.f').read_text()
+    assert S.rtl_closure(str(kit), str(tmp_path / 'rtl')) == []
