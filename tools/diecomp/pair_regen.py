@@ -100,10 +100,8 @@ def gen_script(text, knobs, rv, T):
     """the committed qc_pair_image_gen.sh with every D2D_* value replaced by the derived one (comments kept)"""
     want = dict(D2D_DIE_STAGES=",".join(str(x) for x in knobs["CST"]) + "/" + rv["KST"],
                 D2D_HEAD_PREPARE_EDGES=knobs["HEAD_PREPARE_EDGES"], D2D_HOST_STAGES=rv["HRT"], D2D_EMB_STAGES=rv["EMBRT"],
-                D2D_CAL_OFS=knobs["CAL_OFS"], D2D_COMPUTE_RECORD_TXD=knobs["COMPUTE_RECORD_TXD"],
+                D2D_CAL_OFS=knobs["CAL_OFS"], D2D_PHY_EDGES=knobs.get("LINK_PHY", 5), D2D_COMPUTE_RECORD_TXD=knobs["COMPUTE_RECORD_TXD"],
                 D2D_ATTN_SERVICE_PAD=rv["SERVICE_PAD"], D2D_TOKEN_PERIOD=T)
-    if "LINK_PHY" in knobs:   # a profile without the knob (link phy 5, the historical image) keeps a script without the export
-        want["D2D_PHY_EDGES"] = knobs["LINK_PHY"]
     for k, v in want.items():
         text, n = re.subn(rf"(?m)^(export (?:[^#\n]*? )?{k}=)[^\s#]+", lambda m: m.group(1) + str(v), text)
         if n != 1:
