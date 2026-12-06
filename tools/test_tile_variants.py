@@ -5,8 +5,8 @@ import release_tree_plan as R  # noqa: E402
 
 C0, C1, L0, L1 = "c0" * 32, "c1" * 32, "a0" * 32, "a1" * 32
 S0, S1 = "5" * 64, "6" * 64
-ROWS = [dict(die="s81", module="ot_s81_etile__t1", rec=S0, contract=C0, lef_sha256=L0),
-        dict(die="s81", module="ot_s81_etile__t2", rec=S1, contract=C1, lef_sha256=L1)]
+ROWS = [dict(die="s81", module="ot_s81_etile__t1", rec=S0, contract=C0, lef_sha256=L0, odb_sha256="o", export="/x"),
+        dict(die="s81", module="ot_s81_etile__t2", rec=S1, contract=C1, lef_sha256=L1, odb_sha256="o", export="/x")]
 
 
 def rec(name, sha):
@@ -50,4 +50,4 @@ def test_variant_counts_must_add_up_and_contract_is_required():
 def test_tiles_without_variants_unchanged():
     d = R.composition_doc("s81", read=lambda p: json.dumps(dict(schema="diecomp.composition.v1", types=dict(t=dict(form="abutted", glue="none",
         tiles=[dict(module="ot_s81_etile", count=1, contract=C0, lef_sha256=L0)])))))
-    assert credit([rec("ot_s81_etile__t1", S0)], d, rows=[dict(die="s81", module="ot_s81_etile", rec=S0, contract=C0, lef_sha256=L0)])[0] == {"t": ["ot_s81_etile"]}
+    assert credit([rec("ot_s81_etile__t1", S0)], d, rows=[dict(die="s81", module="ot_s81_etile", rec=S0, contract=C0, lef_sha256=L0, odb_sha256="o", export="/x")])[0] == {"t": ["ot_s81_etile"]}

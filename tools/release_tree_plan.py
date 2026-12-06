@@ -2084,7 +2084,7 @@ def tile_contract_rows(path=None):
     for ln in lines:
         f = [x.strip() for x in ln.split('\t')]
         if len(f) >= 5 and f[0] and not f[0].startswith('#') and f[0] != 'die':
-            out.append(dict(die=f[0], module=f[1], rec=f[2], contract=f[3], lef_sha256=f[4]))
+            out.append(dict(die=f[0], module=f[1], rec=f[2], contract=f[3], lef_sha256=f[4], odb_sha256=f[6] if len(f) > 6 else '', export=f[7] if len(f) > 7 else ''))
     return out
 
 
@@ -2094,6 +2094,7 @@ def tile_attrs(r, die, module, rows):
     for row in rows:
         if row['die'] == die and row['module'] == module and row['rec'] and row['rec'] == r.get('mgd_need'):
             for a in ('contract', 'lef_sha256'): out.setdefault(a, row[a])
+            if row.get('odb_sha256') and row.get('export'): out['export'] = row['export']   # OWNER 12-06: a tile counts only with an EXPORTED record bound by db hash
     return out
 
 
@@ -2136,7 +2137,8 @@ def abutment_credit(die, st, tm, doc, recs, names, contract_rows=None, require=N
                 why.append('tile %s: composition names no stage contract / abstract LEF sha256' % t['module'])
                 continue
             hit = [r for r in recs if t['module'] in (rec_keys(r) if exact else tile_keys(r)) and not name_retired(r, die, names, (t['module'],))
-                   and all(not t.get(a) or (tile_attrs(r, die, t['module'], crows) if need else r).get(a) == t[a] for a in ('contract', 'lef_sha256'))]
+                   and all(not t.get(a) or (tile_attrs(r, die, t['module'], crows) if need else r).get(a) == t[a] for a in ('contract', 'lef_sha256'))
+                   and (not need or tile_attrs(r, die, t['module'], crows).get('export'))]
             if not hit:
                 why.append('tile %s not signed off%s' % (t['module'], ' with the listed contract / LEF' if t.get('contract') or t.get('lef_sha256') else ''))
                 continue

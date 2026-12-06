@@ -12,7 +12,7 @@ LEF10 = "10" * 32
 GOOD = "b21c20c8ed57e04abda49650a7515eec46d9043bde65ea25d488ace2d925934a"
 HELD_A = "53353ce65a1b55321f5d48cc90d769a4c8a1819b91540f71e013e43649cb1f01"
 HELD_B = "a9532e99500a" + "0" * 52
-ROWS = [dict(die="s81", module="ot_s81_bftile", rec=GOOD, contract=H9, lef_sha256=LEF9)]
+ROWS = [dict(die="s81", module="ot_s81_bftile", rec=GOOD, contract=H9, lef_sha256=LEF9, odb_sha256="o", export="/x")]
 
 
 def rec(sha, path="/k/%s/signoff/signoff.json", **kw):
@@ -53,7 +53,7 @@ def test_held_records_do_not_credit_even_with_a_matching_contract():
     rb = rec(HELD_B, "/srv/opentallas-scratch2/claude/COL-BFT/s1bld/ot_s81_bftile__t1/signoff/signoff.json")
     rows = [dict(host="epyc7", dir=d, state="HOLD", reason="KNOWN-DEFECT[C-MERGED-DRC]: x", date="12-05") for d in (
         "/srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/gen3/ot_s81_bftile__t1/signoff/", "/srv/opentallas-scratch2/claude/COL-BFT/s1bld/ot_s81_bftile__t1/signoff/")]
-    crows = ROWS + [dict(die="s81", module="ot_s81_bftile", rec=HELD_A, contract=H9, lef_sha256=LEF9), dict(die="s81", module="ot_s81_bftile", rec=HELD_B, contract=H9, lef_sha256=LEF9)]
+    crows = ROWS + [dict(die="s81", module="ot_s81_bftile", rec=HELD_A, contract=H9, lef_sha256=LEF9, odb_sha256="o", export="/x"), dict(die="s81", module="ot_s81_bftile", rec=HELD_B, contract=H9, lef_sha256=LEF9, odb_sha256="o", export="/x")]
     assert len(credit([ra, rb], comp(H9, LEF9), crows)[0]) == 1      # without the counter's filters the contract alone would credit
     kept, held = R.split_dnc([ra, rb], rows)
     assert not kept and len(held) == 2
@@ -62,3 +62,10 @@ def test_held_records_do_not_credit_even_with_a_matching_contract():
     assert not kept and not credit(kept, comp(H9, LEF9), crows)[0]
     kept, held = R.split_dnc([rec(GOOD), ra, rb], rows)
     assert [k["mgd_need"] for k in kept] == [GOOD] and credit(kept, comp(H9, LEF9), crows)[0]
+
+
+def test_a_bound_record_without_an_exported_record_does_not_credit():
+    # OWNER 12-06: contract + LEF + record id match, but the row carries no odb sha / export path
+    bare = [dict(r, odb_sha256="", export="") for r in ROWS]
+    assert credit([rec(GOOD)], comp(H9, LEF9), bare)[0] == {}
+    assert credit([rec(GOOD)], comp(H9, LEF9))[0] == {"t": ["ot_s81_bftile"]}
