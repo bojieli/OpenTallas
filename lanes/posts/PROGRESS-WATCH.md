@@ -1076,3 +1076,4 @@
 - 2026-12-05 17:21 PST ALERT NO-PROGRESS qwen_kvsys: 48 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 772 min (last 04:29) and 0 private-spec launches for 60 min (last 19:00 ot-run VIS-REOWN kv3_pve); 48 current-plan row(s) behind family hold(s) with no eta: kv-types 48; 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x1
 - 2026-12-05 17:23 PST ALERT STUCK-STATE qwen_compute: 2 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. phy_serdes, 2026-12-05 12:00)
 - 2026-12-05 18:16 PST ALERT STUCK-STATE s81: 33 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. col_h9_r2__t1__clce45cab5__pvdc7d4221, 2026-12-03 15:08)
+- 2026-12-05 19:29 PST ALERT NO-PROGRESS qwen_compute: 51 eligible rows, 0 KIT-WAVE LAUNCH for 63 min (last 18:25) and 0 private-spec launches for 60 min (last 14:20 ot-run QC-RESIDUE sle_ctl__cla4f6f12f); 65 hold(s): 0 without eta, 9 overdue, next eta 12-07 09:00; NO-LAUNCH x7
