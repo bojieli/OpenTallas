@@ -1,0 +1,9 @@
+{
+  "routed_odb_sha256": "8a4db47f6993b56be01913a971d44199a45c80defba05c574bda7c45e522bd79",
+  "router_drc_5_2_route_json": 101945,
+  "fresh_openroad_drt_check_drc_advisory": 43082,
+  "all_layer_shorts": 25827,
+  "all_layer_short_pairs": 16325,
+  "all_layer_macro_overlaps": 3005,
+  "short_scan_shapes": 48675758
+}

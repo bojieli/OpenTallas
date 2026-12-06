@@ -167,4 +167,13 @@ The final router count for this arm is 101945 DRC violations from the
 linked 5_2_route.json. The exported DEF is 291961402 bytes and ends
 with END DESIGN. The ODB and DEF hashes are in the paired
 r_initial_export/routed.sha256. This establishes Stage 1 for East R.
-Fresh DRC, all-layer shorts and extracted timing are pending.
+Fresh OpenROAD DRC counted 43082 advisory violations. The all-layer
+scan found 25827 shorts across 16325 net pairs and 3005 macro overlaps.
+Both checks used the exported ODB hash. The DRC and short checks fail.
+
+On epyc8, standard filler placement failed with DPL-0050 for SLVTN.
+A separate Stage 2 extraction from the same routed ODB ran RCX on
+1969211 routed wires and emitted a complete SPEF with 145426 nets.
+The subsequent VDD connectivity check reported two unconnected M5
+shapes and exited PSM-0069. The SPEF remains available for timing.
+This route has no passing merged DRC or extracted timing result.
