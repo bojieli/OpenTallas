@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""etile_cut.py WORK K: cut ETILE cluster K out of a region netlist and prove the recomposition (COL-TILES 12-06, adapted from mkkind.py/gs.py/gw.py of SPINE-H10).
+"""etile_cut.py WORK K (or bf for BFTILE): cut ETILE cluster K out of a region netlist and prove the recomposition (COL-TILES 12-06, adapted from mkkind.py/gs.py/gw.py of SPINE-H10).
 
 WORK = a mkkind.py work dir (kinds/<name>/work: patched parse.py/trace.py, ecut_<K>.json = member set of cluster K = 12 cores + owned relays, kitrtl/<region>_bound.sv).
 Writes WORK/et_rtl_<K>/ot_s81_etcut_k<K>.sv + _bound.sv (the tile; ports i_*/o_* by net, names as gs.py), <region>_bound_recomposed.sv (region with the tile as instance
 u_spine), ports.json, and WORK/proof_et<K>/ with the yosys elaborations and check_cut_equivalence.py result (cell/parameter/port-bit/net comparison; the checker also
-rejects a mutation: a bit swap on a tile relay input).  Prints MEMBERS n, PROOF rc, and the tile's variant signature.
+rejects a mutation: a bit swap on a tile relay input).  Prints MEMBERS n, PROOF rc, and the ETILE variant signature. BFTILE uses WORK/bf_rtl and WORK/proof_bf.
   python3 etile_cut.py WORK K            (run with cwd anywhere; needs yosys: $OT_YOSYS or ~/.local/opentallas-tools/yosys-0.68/bin/yosys)"""
-import glob, json, os, re, shutil, subprocess, sys
+import glob, json, os, re, shutil, subprocess, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from etile_variant import signature  # noqa: E402
@@ -14,10 +14,17 @@ from etile_variant import signature  # noqa: E402
 W = os.path.abspath(sys.argv[1]); K = sys.argv[2]
 os.chdir(W)
 g = open("gs.py").read()
-TOP = "ot_s81_etcut_k%s" % K
-OUT = "et_rtl_%s" % K
-rep = [("members=set(S['spine']); TOP='ot_s81_spine_h9r2'", "members=set(json.load(open('spine_members.json'))['tiles']['ETILE%s']); TOP='%s'" % (K, TOP)),
-       ("OUTD=Path('spine_rtl')", "OUTD=Path('%s')" % OUT),
+BF = K == "bf"
+MEMBER_KEY = "BFTILE" if BF else "ETILE" + K
+TOP = "ot_s81_bftile_cut" if BF else "ot_s81_etcut_k%s" % K
+OUT = "bf_rtl" if BF else "et_rtl_%s" % K
+member_stmt = re.compile(r"^members=set\(S\['spine'\]\); TOP='ot_s81_spine_\w+'$", re.M)
+g, matched = member_stmt.subn(
+    f"members=set(json.load(open('spine_members.json'))['tiles'][{MEMBER_KEY!r}]); TOP={TOP!r}", g
+)
+if matched != 1:
+    raise ValueError("Expected one spine membership statement in gs.py")
+rep = [("OUTD=Path('spine_rtl')", "OUTD=Path('%s')" % OUT),
        ("open('spine_rtl/ports.json','w')", "open('%s/ports.json','w')" % OUT)]
 for a, b in rep:
     assert g.count(a) == 1, a
@@ -55,18 +62,20 @@ for _s in stmts:
         _gl.add(_s)
 removed |= _gl''')
 a2 = "assert len(stmts)-len([s for s in stmts if not s])-len(surv)==len(members),(len(removed),len(members))"
-assert a2 in g or True
 g = g.replace(a2, "assert len(stmts)-len([s for s in stmts if not s])-len(surv)==len(members)+len(_gl),(len(removed),len(members),len(_gl))")
 # the spine template names its TOP in the header text; the tile is a plain module
-g = g.replace("SPINE = complement of BFTILE + 4 ETILE cuts (spine_members.json)", "ETILE cluster %s cut (ecut_%s.json members)" % (K, K))
+g = g.replace("SPINE = complement of BFTILE + 4 ETILE cuts (spine_members.json)", f"{MEMBER_KEY} cut (spine_members.json)")
 open("etgs_%s.py" % K, "w").write(g)
 r = subprocess.run([sys.executable, "-I", "etgs_%s.py" % K], capture_output=True, text=True, timeout=1500)
 open("etgs_%s.out" % K, "w").write(r.stdout + r.stderr)
 if r.returncode:
     print("GEN FAIL", r.stderr[-800:]); sys.exit(1)
-print("MEMBERS", len(json.load(open("spine_members.json"))["tiles"]["ETILE%s" % K]), r.stdout.strip().splitlines()[-1])
-PR = "proof_et%s" % K
-shutil.rmtree(PR, ignore_errors=True); os.makedirs(PR)
+print("MEMBERS", len(json.load(open("spine_members.json"))["tiles"][MEMBER_KEY]), r.stdout.strip().splitlines()[-1])
+PR = "proof_bf" if BF else "proof_et%s" % K
+if os.path.exists(PR):
+    PR = tempfile.mkdtemp(prefix=PR + ".retry.", dir=".")
+else:
+    os.mkdir(PR)
 for f in glob.glob(OUT + "/*.sv"): shutil.copy(f, PR)
 shutil.copy("proof/check_cut_equivalence.py", PR); shutil.copy("proof/dup.json", PR)
 stem = [os.path.basename(p)[:-3] for p in glob.glob("kitrtl/*_bound.sv")][0]
@@ -80,8 +89,10 @@ for ys in ("original", "recomposed"):
     r = subprocess.run([Y, "-q", "-s", ys + ".ys"], cwd=PR, capture_output=True, text=True, timeout=1500)
     if r.returncode: print("YOSYS FAIL", ys, r.stderr[-600:]); sys.exit(1)
 r = subprocess.run([sys.executable, "-I", "check_cut_equivalence.py"], cwd=PR, capture_output=True, text=True)
+open(PR + "/check.log", "w").write(r.stdout + r.stderr)
 def _sig():
     return signature(open("%s/%s_bound.sv" % (OUT, TOP)).read())
-print("SIGNATURE", json.dumps(_sig(), sort_keys=True))
-print("PROOF rc", r.returncode, (r.stdout + r.stderr)[-500:].replace("\n", " "))
+if not BF:
+    print("SIGNATURE", json.dumps(_sig(), sort_keys=True))
+print("PROOF", PR, "rc", r.returncode, (r.stdout + r.stderr)[-500:].replace("\n", " "))
 sys.exit(r.returncode)

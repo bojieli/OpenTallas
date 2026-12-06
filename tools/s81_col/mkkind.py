@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""mkkind.py KIND KINDS_DIR NAME: spine cut + recompose proof of one column region netlist (S81-COL-ONEBUILD-PREP pipeline; COL-SPINE2 / SPINE-H10).
+"""mkkind.py KIND KINDS_DIR NAME [INSTANCE_PREFIX]: spine cut + recompose proof of one column region netlist (S81-COL-ONEBUILD-PREP pipeline; COL-SPINE2 / SPINE-H10).
 
 Input  KINDS_DIR/NAME/<type>_bound.sv  (the as-built region bound netlist of one type name; KIND = the spine kind whose tile clusters apply,
-       e.g. ot_s81_spine_h10r2).  Output KINDS_DIR/NAME/work: tile cuts (ecut_*.json), spine_members.json, spine_rtl/ (spine, bound, bus
+       e.g. ot_s81_spine_h10r2). INSTANCE_PREFIX overrides the kind default for rebound h9r0 regions. Output KINDS_DIR/NAME/work: tile cuts (ecut_*.json), spine_members.json, spine_rtl/ (spine, bound, bus
        wrapper, recomposed region, bus_map.json) and proof/cut-equivalence.json.  The last three stdout lines give RESET ROOT, PROOF rc and
        the instance partition.  Needs yosys ($OT_YOSYS, default ~/.local/opentallas-tools/yosys-0.68/bin/yosys).
 The scripts under spinecut/ are the h9r2 originals; this driver rewrites them per kind (text patches, each asserted).
@@ -37,8 +37,11 @@ if _nflop:
     open(EXTRA,'w').write("module ot_h9r0_aff #(parameter integer W = 1) (input wire ck, input wire rn, input wire [W-1:0] d, output reg [W-1:0] q);\n    always @(posedge ck or negedge rn) if (!rn) q <= {W{1'b0}}; else q <= d;\nendmodule\n")
 open(W+'/kitrtl/'+os.path.basename(sv),'w').write(_txt)
 print('behavioural flops replaced by ot_h9r0_aff instances:',_nflop)
-for f in ('qs_out.json','lef_outputs.json','check_cut_equivalence.py'): shutil.copy(T+'/'+f if f!='check_cut_equivalence.py' else T+'/proof/'+f,W+'/'+f)
-pfx=P['pfx']; OLD='col_h9_r2__t1__clce45cab5__pvfd79e8b6_bound'
+for f in ('qs_out.json','lef_outputs.json','check_cut_equivalence.py'): shutil.copyfile(T+'/'+f if f!='check_cut_equivalence.py' else T+'/proof/'+f, W+'/'+f)
+pfx=P['pfx']
+if len(sys.argv) == 5:
+    pfx=sys.argv[4]
+OLD='col_h9_r2__t1__clce45cab5__pvfd79e8b6_bound'
 def sub(s): return s.replace(OLD,stem)
 par=sub(open(T+'/parse.py').read())
 _o='    if m: return ["CONST"]*int(m[1])'
@@ -158,11 +161,11 @@ run(['python3','-I','rs2.py'],'rs2.out')
 run(['python3','-I','rs3.py'],'rs3.out')
 run(['python3','-I','gs.py'],'gs.out'); run(['python3','-I','gw.py'],'gw.out')
 PR=W+'/proof'; os.makedirs(PR,exist_ok=True)
-for f in glob.glob(W+'/spine_rtl/*.sv'): shutil.copy(f,PR)
-shutil.copy(W+'/check_cut_equivalence.py',PR);
+for f in glob.glob(W+'/spine_rtl/*.sv'): shutil.copyfile(f,PR+'/'+os.path.basename(f))
+
 # SPINE-H10 12-06: glue cells that the cut keeps inside the spine are anonymous glue like the parent-level ones, and a spine-internal net
 # u_spine.u_bound.w_<name> carries the original net name <name>; the comparison itself (cell map + connected terminal classes) is unchanged.
-_c=open(PR+'/check_cut_equivalence.py').read()
+_c=open(W+'/check_cut_equivalence.py').read()
 _c1="        canonical = cell_name(name, cell)\n        pins = cell[\"connections\"]\n        signature"
 assert _c.count(_c1)==1
 _c=_c.replace(_c1,"        canonical = cell_name(name, cell)\n        if canonical.startswith(\"$\"):\n            anon.append((name, cell)); continue\n        pins = cell[\"connections\"]\n        signature")
