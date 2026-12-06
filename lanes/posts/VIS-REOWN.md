@@ -14302,3 +14302,5 @@
   [redirect] KV-CTSCRASH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 17:09 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-GEOM-STUCK, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pv_v12 PLACE-GP 66h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/items/kv3_pv_v12/gen/kv3_pv_v12/vis_review/place-gp-1202-2300PST
   [redirect] KV-GEOM-STUCK -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 17:10 PST REVIEW NEEDED [VIS-REOWN -> QC-ALLFIX, FP-CONVERGE-QC, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC work GRT render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/so_457516_pg_96381-grt-1205-1630PST (39 min)
+  [redirect] QC-ALLFIX -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
