@@ -84,8 +84,7 @@
     }
   },
   "cugr_top_layer_replay": {
-    "host": "epyc8",
-    "client_pid_at_launch": 1612083,
+    "host": "epyc9",
     "path": "/srv/opentallas-scratch2/claude/CODEX3-KVPC/cugr_top_layer_ot6/kit/route.receipt",
     "source_kit": "/srv/opentallas-scratch2/claude/CODEX2-KVPC/router",
     "source_unit": "oth-ubuntu-3960452-1796524530",
@@ -96,6 +95,14 @@
     "guide_sha256": "dc67ff34cc9f647ce4b149c01ab239a632e5fa253ff0f73cfbb6a497018a0726",
     "image": "openroad/orfs:asap7lock-ot6",
     "switch": "OT_DRT_TOP_WRONGWAY=1",
-    "recipe": "replay_ot6.sh"
+    "recipe": "replay_ot6.sh",
+    "original_waiter": {
+      "host": "epyc8",
+      "pid": 1612083,
+      "started": false
+    },
+    "client_pid": 2000079,
+    "unit": "oth-ubuntu-2003018-1796557720",
+    "image_id": "sha256:564af5a390ba03c19b6717262f34c674d66548fc9bfe022eec10c9f40aee9749"
   }
 }
