@@ -1,0 +1,1 @@
+- 2026-12-05 18:14 PST DONE [CODEX2-KVLEAF] ot-run oth-ubuntu-3742337-1796523074 on renewed-glider: rc=0 after 186 s, ended 02:14:18, log /srv/opentallas-scratch2/claude/CODEX2-KVLEAF/sta/unit.log, cmd: --mem 32 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/CODEX2-KVLEAF -- bash /srv/opentallas-scratch2/claude/CODEX2-KVLEAF
