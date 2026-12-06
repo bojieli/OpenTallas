@@ -2060,6 +2060,15 @@ def composition_doc(die, read=None):
     return doc
 
 
+def tile_keys(r):
+    """COL-TILES 12-05: record keys for the abutment tile match only: rec_keys plus the variant-suffix strip (ot_s81_bftile__t1 -> ot_s81_bftile).
+    Kept out of rec_keys, whose other users match plan cores such as slice_station__t30 that must not credit their base name."""
+    ks = set(rec_keys(r))
+    for k in list(ks):
+        ks.add(re.sub(r"__t\d+$", "", k))
+    return ks
+
+
 def abutment_credit(die, st, tm, doc, recs, names):
     """-> (credited {type: [tile module]}, waiting {type: [why]}, tiles set, obligations {type: [..]}); st gains the credited types.  A tile
     is signed when a record that survived every count filter (timing, DRC, merged DRC, holds, revocations) bears its module name; a contract /
@@ -2080,7 +2089,7 @@ def abutment_credit(die, st, tm, doc, recs, names):
             continue
         refs, why = [], []
         for t in tiles:
-            hit = [r for r in recs if t['module'] in rec_keys(r) and not name_retired(r, die, names, (t['module'],))
+            hit = [r for r in recs if t['module'] in tile_keys(r) and not name_retired(r, die, names, (t['module'],))
                    and all(not t.get(a) or r.get(a) == t[a] for a in ('contract', 'lef_sha256'))]
             if not hit:
                 why.append('tile %s not signed off%s' % (t['module'], ' with the listed contract / LEF' if t.get('contract') or t.get('lef_sha256') else ''))

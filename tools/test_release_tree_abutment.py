@@ -56,3 +56,14 @@ def test_archive_needs_every_tile_and_tiles_are_not_any_plan_units():
         assert ("kv_hgi" in ent["signed_types"]) is ok and ("kv_hgi" in ent["pending_archive_types"]) is not ok
         m = C.any_plan_members(dict(plans=dict(p=ent)), [("qwen_kvsys", n, "t") for n in names])
         assert not m["retired"] and not m["defer"]
+
+
+def test_variant_suffix_record_credits_its_tile_but_not_plan_core_keys():
+    # COL-TILES 12-05: the signed BFTILE export is named ot_s81_bftile__t1; the composition names the module ot_s81_bftile
+    d = R.composition_doc("qwen_kvsys", read=lambda p: json.dumps(dict(schema="diecomp.composition.v1", types=dict(kv_hgi=dict(
+        form="abutted", glue="none", tiles=[dict(module="ot_s81_bftile", count=2)])))))
+    assert credit([rec("ot_s81_bftile__t1")], d)[1][0] == {"kv_hgi": ["ot_s81_bftile"]}
+    assert not credit([rec("ot_s81_bftile__t1x")], d)[1][0] and not credit([rec("other_bftile__t1")], d)[1][0]
+    assert not credit([rec("ot_s81_bftile__t1", contract="z")], R.composition_doc("qwen_kvsys", read=lambda p: json.dumps(dict(schema="diecomp.composition.v1", types=dict(kv_hgi=dict(
+        form="abutted", glue="none", tiles=[dict(module="ot_s81_bftile", count=2, contract="abc")]))))))[1][0]
+    assert "ot_s81_bftile" not in R.rec_keys(dict(name="ot_s81_bftile__t1", top=None))
