@@ -74541,3 +74541,8 @@ epyc8 btstream active most_recent_odb=3_place.odb | OT_CLOCK_TAPS WARN clk_t21 k
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
 - 2026-12-05 21:00 PST SMELL [SMELL-WATCH -> KV-RESET; cc COORD] 2 kit-class(es): kv3_hg_v1p2 4_1_cts [CTS] epyc9: CTS stage 2.1 h (> 2 h); render epyc9:/srv/opentallas-scratch2/claude/KV-RESET/hg-rs/gen/kv3_hg_v1p2/smell_review/4_1_cts-1205-2100PST (rendering) | kv3_hg_v1p2 4_1_cts [CTS] epyc9: CTS stage 2.1 h (> 2 h); render epyc9:/srv/opentallas-scratch2/claude/KV-RESET/hg-rssk/gen/kv3_hg_v1p2/smell_review/4_1_cts-1205-2100PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
 - 2026-12-05 21:00 PST epyc7 /srv/opentallas-scratch2/claude/CODEX2-KVPC/escape_route/checks/guided.receipt: OT_TT_SETUP_REPAIR measure TT setup wns -339.11 tns -1901.11 with global-route RC
+- 2026-12-05 21:00 PST [CODEX2-SERDES] epyc7 oth-ubuntu-2524974-1796527724, combined t13 retry: [INFO DRT-0194] Start detail routing.
+[INFO DRT-0195] Start 0th optimization iteration.
+- 2026-12-05 21:00 PST PLATEAU-REPAIR [SMELL-WATCH -> CODEX-Q, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: 1760977 epyc7 oth-ubuntu-1552742-1796504592: DRT plateau at 1 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] CODEX-Q -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
