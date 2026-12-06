@@ -15525,3 +15525,4 @@
   [redirect] S81-CRS4 -> XTAP2 (stood down; chain S81-CRS4 > XTAP2)
 - 2026-12-06 02:20 PST REVIEW NEEDED [VIS-REOWN -> QC-ALLFIX, FP-CONVERGE-QC, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC work GRT render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/so_539952_pg_71344-grt-1206-0145PST (34 min)
   [redirect] QC-ALLFIX -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 02:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC sle_su_l1__cl5ea486db GRT owner QC-ALLFIX (64 min since queued, intel2). 
