@@ -206,6 +206,15 @@ def main(argv=None):
         Path(a.plan_out).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
     else:
         shutil.copyfile(a.plan_in, a.plan_out)
+    if rep["freg"]:
+        parts = {r["name"]: r["type"] for r in raw.get("partitions", [])}
+        want = {(r["type"], r["bus"]) for r in rep["freg"]}
+        rep["crossings_plus_one"] = sorted(q["id"] for q in raw.get("ports", [])
+                                           if (parts.get(q["dst"]["part"], "").split("__")[0], q["dst"]["bus"]) in {(t.split("__")[0], b) for t, b in want}
+                                           or (parts.get(q["dst"]["part"]), q["dst"]["bus"]) in want)
+        rep["note"] = ("the landing sidecar (the --clock-landing json = count_align_bind table) must carry count_aligned.ports[pid].sched_lat+1 and "
+                       "freg=1 for crossings_plus_one; plan clock.landing_network.count_aligned_cycles is DERIVED from it by clock_landing_plan "
+                       "(re-run it, or add +1 to those entries); --sidecar does the sidecar part")
     if a.sidecar:
         side = json.loads(Path(a.sidecar[0]).read_text())
         rep["sidecar_patched"] = patch_sidecar(side, raw, rep["freg"]) if rep["freg"] else []
