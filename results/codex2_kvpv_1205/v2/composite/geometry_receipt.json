@@ -1,0 +1,30 @@
+{
+  "host": "epyc8",
+  "unit_build": "oth-ubuntu-3443206-1796528581",
+  "unit_verify": "oth-ubuntu-3873175-1796529155",
+  "unit_grt": "oth-ubuntu-3764223-1796529014",
+  "checkpoint_sha256": "b8d480758c0c41b7047cde4112712295542af5c0c4b951ad8c36c943ea22a557",
+  "seed_sha256": "1806b3de8fe72697dc6df8d1ad2d53723df1b1e1bf6e145a6e28d89db409fb95",
+  "period_ps": 833,
+  "timing_model": "post-CTS placement RC, independent saved-ODB reloads",
+  "tt_setup_ps": -5.44153611059528,
+  "ff_internal_hold_ps": 0.5807576641814194,
+  "central_cells_seated": 1269,
+  "north_station_and_face_FFs": 4032,
+  "east_buffers_and_FFs": 2050,
+  "open_pg_terminals": 0,
+  "pg_terminals": 932428,
+  "measured_functional_pin_digest": {
+    "stage": "composite",
+    "collapsed_buffers": 28,
+    "non_eco_instances": 466186,
+    "functional_iterms": 885155,
+    "bterms": 17391,
+    "sha256": "7109d34ade3ebbcabeecab1904659cc782d81e66a31954c8a0c41a333a133a1c",
+    "HB4_Y_function": {
+      "ff": "A",
+      "tt": "A"
+    }
+  },
+  "routed_measurements": "pending"
+}

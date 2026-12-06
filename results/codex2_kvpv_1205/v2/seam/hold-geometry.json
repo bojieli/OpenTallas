@@ -1,0 +1,163 @@
+{
+  "captures": 22,
+  "segments": 45,
+  "max_driver_to_first_buffer_um": 144.235,
+  "max_inserted_output_to_next_input_um": 3.876,
+  "rows": [
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_1/eq$_DFF_PN0_/RESETN",
+      "segments_um": [
+        103.465,
+        1.865,
+        3.876
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_2/eq$_DFF_PN0_/RESETN",
+      "segments_um": [
+        114.414,
+        1.715
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ft_ft13_o_4/eq$_DFF_PN0_/RESETN",
+      "segments_um": [
+        29.063,
+        1.716
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/eq$_DFF_PN0_/RESETN",
+      "segments_um": [
+        109.608,
+        1.337
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[529]$_DFF_P_/D",
+      "segments_um": [
+        131.892,
+        2.248
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[490]$_DFF_P_/D",
+      "segments_um": [
+        130.771,
+        2.248
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[512]$_DFF_P_/D",
+      "segments_um": [
+        138.264,
+        1.87
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[514]$_DFF_P_/D",
+      "segments_um": [
+        143.772,
+        1.87
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[489]$_DFF_P_/D",
+      "segments_um": [
+        136.698,
+        1.87
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[485]$_DFF_P_/D",
+      "segments_um": [
+        139.249,
+        1.87
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[530]$_DFF_P_/D",
+      "segments_um": [
+        141.895,
+        2.248
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[527]$_DFF_P_/D",
+      "segments_um": [
+        144.042,
+        1.87
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[487]$_DFF_P_/D",
+      "segments_um": [
+        141.571,
+        2.518
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_1/q[70]$_DFF_P_/D",
+      "segments_um": [
+        131.999,
+        1.87
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_1/q[542]$_DFF_P_/D",
+      "segments_um": [
+        127.873,
+        2.14
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_2/q[656]$_DFF_P_/D",
+      "segments_um": [
+        144.235,
+        2.248
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_1/q[500]$_DFF_P_/D",
+      "segments_um": [
+        124.11,
+        2.248
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[448]$_DFF_P_/D",
+      "segments_um": [
+        142.565,
+        2.248
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[346]$_DFF_P_/D",
+      "segments_um": [
+        134.249,
+        2.248
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[230]$_DFF_P_/D",
+      "segments_um": [
+        135.582,
+        2.248
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[378]$_DFF_P_/D",
+      "segments_um": [
+        137.718,
+        1.87
+      ]
+    },
+    {
+      "endpoint": "u_bound.u_ist_o_vport_W_N_vo_0/q[472]$_DFF_P_/D",
+      "segments_um": [
+        140.563,
+        2.248
+      ]
+    }
+  ]
+}

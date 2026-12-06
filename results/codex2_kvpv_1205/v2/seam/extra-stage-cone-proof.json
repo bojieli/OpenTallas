@@ -1,0 +1,11 @@
+{
+  "unit": "oth-ubuntu-3538531-1796528699",
+  "method": "native Yosys clk2fflogic and SAT temporal induction",
+  "property": "All 671 data and the epoch of the actual generated four-station output cone equal the original output delayed by one data register and one asynchronous-reset epoch register following five rising clocks.",
+  "inputs": "arbitrary 671-bit data, clock level and reset level",
+  "induction": "PASS",
+  "reachable_fill": "PASS, SAT witness at up to 12 time steps",
+  "one_bit_mutation": "FAIL as expected, SAT counterexample at up to 12 time steps",
+  "scope": "production RTL output cone",
+  "log_sha256": "64caa3ba2c6128ea40dd60b4c05deb13b56ddda99631bcad551d559adb107462"
+}

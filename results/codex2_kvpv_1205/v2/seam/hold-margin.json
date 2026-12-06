@@ -1,0 +1,14 @@
+{
+  "unit": "oth-ubuntu-3309914-1796528388",
+  "odb_sha256": "1806b3de8fe72697dc6df8d1ad2d53723df1b1e1bf6e145a6e28d89db409fb95",
+  "buffers_total": 28,
+  "incremental_capture_buffers": 5,
+  "incremental_max_displacement_um": 0.4,
+  "incremental_total_displacement_um": 1.4,
+  "pg_opens_saved_reload": 0,
+  "pg_terminals": 932428,
+  "clock_ps": 833,
+  "tt_setup_ps": -5.44153611059528,
+  "ff_internal_hold_ps": 3.236910739445875,
+  "model": "native propagated clock, calibrated placement parasitics"
+}

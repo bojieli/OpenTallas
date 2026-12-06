@@ -1,0 +1,39 @@
+{
+  "type": "kv3_pv_v7",
+  "scope": "Static plan checks prior to physical implementation",
+  "plan_sha256": "78e94c44d68606924423b039b98f39aa85923e018ae781be6263f3dc09fdcecb",
+  "base_sha256": "5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971",
+  "g0": {
+    "verdict": "PASS",
+    "warnings": 5297,
+    "errors": 0,
+    "pending_view": 0
+  },
+  "g0_completeness": {
+    "hard_cores": 4,
+    "complete:internal_station": 4
+  },
+  "zero_cost_structural_row": {
+    "geometry_sha256": "687443f41496252cebb0cbee92280101ee780467fba23068d355fe1744a3cf5a",
+    "plan_output_sha256": "954ef49af07938e5a89d3a76c7a9dc777e694a334745c6fb71cfbcaf74826526",
+    "literal_branch_solve": {
+      "starts": {},
+      "branches": {
+        "kv3_pv_v7": {
+          "target": "rst_n_t17",
+          "branches": 58,
+          "stages": 179,
+          "maxhop": 292.944,
+          "unresolved": []
+        }
+      }
+    },
+    "reprice_lanes": {},
+    "r8_table_hits": {},
+    "collector_drop_count": 166
+  },
+  "units": {
+    "structural_replay": "epyc8 oth-ubuntu-1205324-1796525986",
+    "canonical_g0": "epyc8 oth-ubuntu-2517718-1796527428"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "sha256": "e0d2e2698620ca8d33bf29b49d3fe1dbbd2cbf5a27a2fa137b8448c88e3e850f",
+  "west_ff_stages": {
+    "0": {
+      "cells": 672,
+      "masters": {
+        "DFFASRHQNx1_ASAP7_75t_R": 1,
+        "DFFHQNx1_ASAP7_75t_R": 671
+      },
+      "area_um2": 196.04268
+    },
+    "1": {
+      "cells": 672,
+      "masters": {
+        "DFFASRHQNx1_ASAP7_75t_R": 1,
+        "DFFHQNx1_ASAP7_75t_R": 671
+      },
+      "area_um2": 196.04268
+    },
+    "2": {
+      "cells": 672,
+      "masters": {
+        "DFFASRHQNx1_ASAP7_75t_R": 1,
+        "DFFHQNx1_ASAP7_75t_R": 671
+      },
+      "area_um2": 196.04268
+    },
+    "3": {
+      "cells": 672,
+      "masters": {
+        "DFFASRHQNx1_ASAP7_75t_R": 1,
+        "DFFHQNx1_ASAP7_75t_R": 671
+      },
+      "area_um2": 196.04268
+    }
+  }
+}

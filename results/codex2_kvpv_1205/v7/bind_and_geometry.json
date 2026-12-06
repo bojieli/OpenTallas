@@ -1,0 +1,136 @@
+{
+  "type": "kv3_pv_v7",
+  "scope": "Scoped bound RTL and generated diagnostic kit at 833 ps; route and timing unmeasured.",
+  "plan_sha256": "78e94c44d68606924423b039b98f39aa85923e018ae781be6263f3dc09fdcecb",
+  "confirmed_bind": {
+    "probe": {
+      "requested": [
+        "kv3_pv_v7"
+      ],
+      "emitted": [
+        "kv3_pv_v7"
+      ],
+      "skipped": 92,
+      "of": 93,
+      "scoped_top": {
+        "path": "probe_top/qwen_kvsys_bound_top.sv",
+        "instances": 1
+      },
+      "out_of_scope_warnings": 0
+    },
+    "errors": 0,
+    "proof": {
+      "unbound": 0,
+      "tied": 0,
+      "undriven": 0,
+      "multiply_bound": 0,
+      "straps": 3094,
+      "plan_driven": 1935
+    },
+    "crossings": 2908,
+    "crossing_bits": 486472
+  },
+  "emitted_kit": {
+    "period_ps": 833,
+    "verdict": "PASS",
+    "contract_binding": true,
+    "issues": [],
+    "clock_geometry_errors": [],
+    "forwarded_clocks_checked": 58,
+    "input_clocks_checked": 9,
+    "repaired_input_coordinates_um": {
+      "fclk_in_i_astk_W__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data": [
+        2.144,
+        271.968
+      ],
+      "fclk_in_i_slg_W_N_rsp_d1": [
+        2.144,
+        1409.824
+      ]
+    },
+    "before_after_sha256": {
+      "io.tcl": {
+        "baseline": "19f82f16afc640cd747fc4ac8950b6ea404dc2b00f133d660430349dff1bf610",
+        "reconciled": "19f82f16afc640cd747fc4ac8950b6ea404dc2b00f133d660430349dff1bf610",
+        "identical": true
+      },
+      "macro_place.tcl": {
+        "baseline": "68ae59d32a87975a3c532a1a87e39e852725cdca29e51463ad7984f4eb8f905b",
+        "reconciled": "68ae59d32a87975a3c532a1a87e39e852725cdca29e51463ad7984f4eb8f905b",
+        "identical": true
+      },
+      "constraint.sdc": {
+        "baseline": "50669310b5c71c29a5fcfc3022c73406b2d44c1e3d625ddffe2f669b0f1bcba7",
+        "reconciled": "50669310b5c71c29a5fcfc3022c73406b2d44c1e3d625ddffe2f669b0f1bcba7",
+        "identical": true
+      },
+      "landing_exports.tcl": {
+        "baseline": "a2553a27275fdb567525fecab4b443cddb0434ed0c646a714b7d0af703395119",
+        "reconciled": "a2553a27275fdb567525fecab4b443cddb0434ed0c646a714b7d0af703395119",
+        "identical": true
+      },
+      "rtl/kv3_pv_v7_part_bound.sv": {
+        "baseline": "6354723fe5c261261cfb2568685886891c05c04993d1bf3c65719d65785fa4b0",
+        "reconciled": "6354723fe5c261261cfb2568685886891c05c04993d1bf3c65719d65785fa4b0",
+        "identical": true
+      }
+    }
+  },
+  "geometry": {
+    "generated_srams": 6,
+    "physical_macros": 20,
+    "actual_sram_size_um": [
+      94.824,
+      41.064
+    ],
+    "macro_channels": {
+      "errors": [],
+      "info": {
+        "applies": true,
+        "macros": 20,
+        "columns": 2,
+        "min_channel_um": 10.8,
+        "min_channel_note": "10.8 um = 2x4.32 halo + 8 rows, HBM-MU-QUAD-6 ASK pending COORD ruling"
+      }
+    },
+    "clock_entry_clear": {
+      "errors": [
+        "io.tcl: clock entry clk_c0 (204.768, 1192.35) over macro kv3_pv_pair#0 [15.12, 1097.28, 395.28, 1287.36]",
+        "io.tcl: clock entry clk_c1 (204.768, 898.528) over macro kv3_pv_pair#1 [15.12, 803.52, 395.28, 993.6]",
+        "io.tcl: clock entry clk_c2 (204.768, 138.272) over macro kv3_pv_pair#2 [15.12, 43.2, 395.28, 233.28]",
+        "io.tcl: clock entry clk_c3 (204.768, 432.032) over macro kv3_pv_pair#3 [15.12, 336.96, 395.28, 527.04]",
+        "io.tcl: clock entry clk_c5 (838.56, 915.872) over macro kv3_pv_pair#5 [647.616, 820.8, 1027.776, 1010.88]",
+        "io.tcl: clock entry clk_c6 (838.56, 1192.35) over macro kv3_pv_pair#6 [647.616, 1097.28, 1027.776, 1287.36]",
+        "io.tcl: clock entry clk_c7 (838.56, 432.032) over macro kv3_pv_pair#7 [647.616, 336.96, 1027.776, 527.04]",
+        "io.tcl: clock entry clk_c8 (838.56, 190.112) over macro kv3_pv_pair#8 [647.616, 95.04, 1027.776, 285.12]"
+      ],
+      "info": {
+        "applies": true,
+        "entries": 144,
+        "macros": 20,
+        "core_tap_via_stack_over_macro": [
+          "clk_c4 over ot_qwen_tp8_pv_join_t#4 (macro metal <= M5, entry M7)",
+          "clk_c9 over ot_qwen_tp8_pv_join_t#9 (macro metal <= M5, entry M7)",
+          "clk_c11 over kv_cland_w1057_ns_94a44#11 (macro metal <= M5, entry M7)",
+          "clk_c12 over kv_cland_w259_ns_fce84#12 (macro metal <= M5, entry M7)",
+          "clk_c13 over kv_cland_w257_ns_69586#13 (macro metal <= M5, entry M7)"
+        ]
+      }
+    },
+    "macro_pin_grid": {
+      "errors": [],
+      "info": {
+        "applies": true,
+        "macros": 20,
+        "pins": 32900,
+        "tracks": "make_tracks.tcl",
+        "worst_off_nm": 0.0
+      }
+    }
+  },
+  "units": {
+    "elab_and_bind": "epyc10 oth-ubuntu-2208833-1796527222",
+    "preflight": "epyc10 oth-ubuntu-2479361-1796527946",
+    "geometry": "epyc10 oth-ubuntu-2250419-1796527352"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "unit": "oth-ubuntu-3616914-1796528793",
+  "database_snapshots": [
+    {
+      "stage": "pg_legal",
+      "collapsed_buffers": 0,
+      "non_eco_instances": 466186,
+      "functional_iterms": 885155,
+      "bterms": 17391,
+      "sha256": "7109d34ade3ebbcabeecab1904659cc782d81e66a31954c8a0c41a333a133a1c",
+      "HB4_Y_function": {
+        "ff": "A",
+        "tt": "A"
+      }
+    },
+    {
+      "stage": "hold_legal",
+      "collapsed_buffers": 23,
+      "non_eco_instances": 466186,
+      "functional_iterms": 885155,
+      "bterms": 17391,
+      "sha256": "7109d34ade3ebbcabeecab1904659cc782d81e66a31954c8a0c41a333a133a1c",
+      "HB4_Y_function": {
+        "ff": "A",
+        "tt": "A"
+      }
+    },
+    {
+      "stage": "margin_legal",
+      "collapsed_buffers": 28,
+      "non_eco_instances": 466186,
+      "functional_iterms": 885155,
+      "bterms": 17391,
+      "sha256": "7109d34ade3ebbcabeecab1904659cc782d81e66a31954c8a0c41a333a133a1c",
+      "HB4_Y_function": {
+        "ff": "A",
+        "tt": "A"
+      }
+    }
+  ]
+}

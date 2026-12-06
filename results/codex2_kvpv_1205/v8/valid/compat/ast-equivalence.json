@@ -1,0 +1,14 @@
+{
+  "coretap_mean.py": {
+    "line": 96,
+    "source": "e711ed8c4043e82fe908e10b407c707db53bb2ab237d3f235870c7da98f6b7cd",
+    "compatible": "6a0bb7f69ad836f57747b5722dc58abb6240b71710b949b6fccd82d3444475fd",
+    "ast_equal": true
+  },
+  "latency_consumers.py": {
+    "line": 274,
+    "source": "be487219f8362e5651d3fc682b968bddbaa555284a8ffb5b142987bab8c6c318",
+    "compatible": "5b01305df08067006b63bd2c483e4f80bbb60b4cedd0ac52bcf3e09497b298e3",
+    "ast_equal": true
+  }
+}
