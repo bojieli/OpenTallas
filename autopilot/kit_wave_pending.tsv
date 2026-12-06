@@ -238,3 +238,4 @@ c92647a21554	src	s81_head	hd_host@2	KW-FIX-22	KW-FIX-22 10:3x COORD 10:2x (5): s
 bb571e585ad9	hub	s81	serdes__t15__cla2127225@5	COORD	Retired gen cohort ac15acf omitted staged output_net_identity despite OT_SERDES_FINAL_BIND=1; promoted snapshot has exact scripts
 bb571e585ad9	hub	s81	serdes__t3@2	COORD	Retired ac15acf generator omitted staged output_net_identity.tcl and finish hook despite OT_SERDES_FINAL_BIND=1; promoted runtime has exact helpers. Canonical wave lineage is separate from the already-live private CTS continuation.
 0b4201d1600c	hub	qwen_kvsys	kv3_pv_v5n@1	COORD	Old worker completed 13:22 with exact SELFCONT kit_resume runtime root false positive, fixed in deployed scanner; existing attempt 1 retained.
+0b4201d1600c	hub	qwen_kvsys	kv3_pv_v5e@1	COORD	Late old worker 13:33 exact SELFCONT runtime-root false positive; retry on deployed scanner while preserving original attempt.
