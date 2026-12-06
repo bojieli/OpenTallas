@@ -124,6 +124,38 @@
       "ff_all_hold_ps": -163.64032416777724,
       "ff_negative_internal_endpoints": 0,
       "ff_log": "ff_after/ff.log"
+    },
+    {
+      "form": "repeaters on PRG and boot wires",
+      "odb": "wires/split.odb",
+      "sha256": "c2f014790735f14694d94d4b77dcae927d3f2a040685122604951432f03d9c12",
+      "calibrated_wns_ps": -62.72,
+      "calibrated_tns_ps": -2298.6,
+      "log": "wires/tt.log"
+    },
+    {
+      "form": "dedicated HSL buffer pair pruning",
+      "odb": "prune/split.odb",
+      "sha256": "cfaade7281b2c7323fa677a9c5a80dd4058033a6b1a6b0ded2c83d43d9ad6a55",
+      "calibrated_wns_ps": -41.69,
+      "calibrated_tns_ps": -464.93,
+      "log": "prune/tt.log"
+    },
+    {
+      "form": "matched footprint data VT swaps",
+      "odb": "residual/polish.odb",
+      "sha256": "cd73af84984f406d8b6b56d309944b89137b3ef47ea11e372c952a66698807e5",
+      "calibrated_wns_ps": -55.92160090691344,
+      "calibrated_tns_ps": -1523.122412063614,
+      "log": "residual/polish.log"
+    },
+    {
+      "form": "HSL pruning, 13 surviving VT swaps and 969 hold pads",
+      "odb": "candidate/split.odb",
+      "sha256": "a139cbe6f7e7caf8a7809d510632bb01d5194a1cd90dfda6063dbdfa16b4e4d8",
+      "calibrated_wns_ps": -60.48,
+      "calibrated_tns_ps": -654.13,
+      "log": "candidate/tt.log"
     }
   ]
 }
