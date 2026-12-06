@@ -1,0 +1,200 @@
+{
+  "stage": "static_plan_row",
+  "unit": "oth-ubuntu-2376632-1796523259",
+  "host": "epyc8",
+  "source_plan": "plan_s81_formG2g_nonsvc_1203.json",
+  "source_plan_sha256": "33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a",
+  "row_tool_commit": "180f597bf70bcd498d8ebb54d7d2d4ed975cea83",
+  "row_command": "ft_band.py row INPUT OUTPUT REPORT --types ^ot_s81sl_leaf__t51$ --dx 51.84 --width 60",
+  "output_plan_sha256": "2641129c7476afaf1c693573f21e4fd3ac75fc354c8d314052b3f159ff0b9531",
+  "allocator_receipt": {
+    "ot_s81sl_leaf__t51": {
+      "dx_um": 51.84,
+      "dy_um": 0.0,
+      "grow_um": [
+        0.0,
+        0.0
+      ],
+      "outline_um": [
+        1442.88,
+        1226.88
+      ],
+      "ledger": [
+        {
+          "form": "band",
+          "len_um": 1560.5,
+          "need_stations": 5,
+          "hops_um": [
+            306.3,
+            266.8,
+            266.8,
+            264.3,
+            269.2,
+            307.1
+          ],
+          "budget_um": 394.9,
+          "path": [
+            [
+              201.11,
+              0.0
+            ],
+            [
+              201.11,
+              34.32
+            ],
+            [
+              34.32,
+              34.32
+            ],
+            [
+              34.32,
+              1192.56
+            ],
+            [
+              34.32,
+              1226.88
+            ],
+            [
+              201.11,
+              1226.88
+            ]
+          ],
+          "slot": "ft3",
+          "width": 668,
+          "stations": 6,
+          "usable": "WSE"
+        },
+        {
+          "form": "band",
+          "len_um": 1834.4,
+          "need_stations": 5,
+          "hops_um": [
+            345.6,
+            267.8,
+            267.8,
+            268.1,
+            267.8,
+            321.0,
+            356.5
+          ],
+          "budget_um": 394.9,
+          "path": [
+            [
+              338.1,
+              1226.88
+            ],
+            [
+              34.32,
+              1226.88
+            ],
+            [
+              34.32,
+              1192.56
+            ],
+            [
+              34.32,
+              34.32
+            ],
+            [
+              338.1,
+              34.32
+            ],
+            [
+              338.1,
+              0.0
+            ]
+          ],
+          "slot": "ft1",
+          "width": 597,
+          "stations": 7,
+          "usable": "WSE"
+        },
+        {
+          "form": "band",
+          "len_um": 1230.4,
+          "need_stations": 4,
+          "hops_um": [
+            366.8,
+            313.7,
+            313.7,
+            366.8
+          ],
+          "budget_um": 394.9,
+          "path": [
+            [
+              36.08,
+              1226.88
+            ],
+            [
+              34.32,
+              1226.88
+            ],
+            [
+              34.32,
+              1192.56
+            ],
+            [
+              34.32,
+              34.32
+            ],
+            [
+              36.08,
+              34.32
+            ],
+            [
+              36.08,
+              0.0
+            ]
+          ],
+          "slot": "ft0",
+          "width": 276,
+          "stations": 4,
+          "usable": "WSE"
+        },
+        {
+          "form": "band",
+          "len_um": 1352.9,
+          "need_stations": 4,
+          "hops_um": [
+            273.2,
+            270.5,
+            273.5,
+            270.5,
+            273.2
+          ],
+          "budget_um": 394.9,
+          "path": [
+            [
+              97.32,
+              0.0
+            ],
+            [
+              97.32,
+              34.32
+            ],
+            [
+              34.32,
+              34.32
+            ],
+            [
+              34.32,
+              1192.56
+            ],
+            [
+              34.32,
+              1226.88
+            ],
+            [
+              97.32,
+              1226.88
+            ]
+          ],
+          "slot": "ft2",
+          "width": 276,
+          "stations": 5,
+          "usable": "WSE"
+        }
+      ]
+    }
+  }
+}
