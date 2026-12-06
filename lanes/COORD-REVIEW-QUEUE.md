@@ -83207,3 +83207,11 @@ STATE CODEX3-HEADCLK. Branch claude/codex3-headclk-1206 c42fefcb0b9a. epyc9 R co
   [redirect] S81-DSDVDENS -> SVC2 (stood down; chain S81-DSDVDENS > SVC2)
 - 2026-12-06 10:25 PST STATE NOT-READY [KV-DIEPLAN-M] ot-run oth-ubuntu-1937194-1796579173 on civil-redfish: rc=1 after 2335 s, ended 18:24:59, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-M/y397.44.otrun.log, cmd: --mem 130 --threads 16 --priority die --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-DIEPLAN-M -- ./run_gate_m.sh y397.44 397.44 0 | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=KV-DIEPLAN die=qwen_kvsys plan=- seconds=1812.3 why=row apply rc 1 (script rows_kv_pvg
 - 2026-12-06 10:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbf_q01 signed but not counted for 2.3 h: missing gate merged-GDS DRC (retired record cbf_q01: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+2026-12-06 10:25 PST | CODEX3-HEADCLK | H default-clock native arm epyc8 oth-ubuntu-3061949-1796581388 removed local NDR from 558 clock nets in the checksum-matched H CTS seed. It is in native GRT pin access. Clocks are still 833 ps and tap sites are unchanged. No route export or EXTRACTED timing. | h_default_clock/admission.log
+# UNIT-FAIL 2026-12-06 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-715052-1796578457.scope,class-track-livelanes.service,signed-store-ingest.service
+epyc7: oth-ubuntu-164116-1796575973.scope
+epyc8: explorer-count-watch.service
+epyc9: codex3-headclk-r-capacity-drt-e9.service,codex3-headclk-r-merged6-e9.service,codex3-headclk-r-stage1-e9.service,codex3-headclk-r-timing6-e9.service
+epyc10: ok
+epyc13: codex3-headclk-r-cugr-ff-e13.service,codex3-headclk-r-cugr-ff-merged6-e13.service,codex3-headclk-r-cugr-ff-stage1-e13.service,codex3-headclk-r-cugr-ff-timing6-e13.service
