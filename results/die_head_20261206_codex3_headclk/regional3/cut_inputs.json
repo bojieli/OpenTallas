@@ -1,0 +1,13 @@
+{
+  "window_um": [
+    6897.326,
+    7629.62,
+    9418.18,
+    16433.32
+  ],
+  "root": "ck_b0",
+  "target_taps": 311,
+  "clock_cells_on_paths": 1217,
+  "clock_cells_with_branch_loads": 1243,
+  "clock_nets": 1218
+}
