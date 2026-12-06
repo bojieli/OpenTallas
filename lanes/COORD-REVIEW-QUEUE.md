@@ -76934,3 +76934,4 @@ STATE CODEX3-HEADCLK. Branch claude/codex3-headclk-1206 7e0ebe029d3. R original 
 - 2026-12-06 01:49 PST NOTICE [FLEET-WATCH-1015 -> NEARMISS] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc8 oth-ubuntu-1915776-1796522705 ot_s81sl_leaf__t53 (DESIGN-FAIL: overflow 14143 at round 10 > 1000; overflow 14143 -> 14143 over 4.2 h; job 7.7 h, 12 GB). Notice only, the watchdog does not cancel: NEARMISS decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
 - 2026-12-06 01:49 PST HOST-UP epyc8 after 5 min
 - 2026-12-06 01:49 PST DRT-END-EARLY epyc7 1760977 oth-ubuntu-1552742-1796504592: 1 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
+- 2026-12-06 01:49 PST HOST-UP epyc13 after 5 min
