@@ -7,3 +7,4 @@
 - 2026-12-06 02:08 PST DONE [SVC-ARRIVAL] ot-push-main otpush-tolerant-swine-1689746 on tolerant-swine: rc=0 after 24 s, ended 02:08:03, log none, cmd: ot-push-main 
 - 2026-12-06 02:48 PST DONE [SVC-ARRIVAL] ot-run oth-ubuntu-1465898-1796549995 on outgoing-giraffe: rc=0 after 4116 s, ended 10:48:17, log /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/bind23.log, cmd: --hosts epyc8 --no-spill --mem 100 --threads 16 --dir /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable -- bash bind23.sh
 - 2026-12-06 02:52 PST DIED [SVC-ARRIVAL] ot-push-main otpush-tolerant-swine-2652433 on tolerant-swine: rc=4 after 105 s, ended 02:52:03, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-06 02:54 PST DONE [SVC-ARRIVAL] ot-push-main otpush-tolerant-swine-2701635 on tolerant-swine: rc=0 after 109 s, ended 02:54:25, log none, cmd: ot-push-main 
