@@ -72224,3 +72224,4 @@ All numbers measured.
 - 2026-12-05 17:40 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-QC, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC cbf_q00_s2 PLACE-GP render intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-cbf_q00_s2-3314770-place-gp-1205-1700PST (39 min)
   [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 17:40 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC work GRT owner QC-ALLFIX (69 min since queued, intel2). 
+- 2026-12-05 17:40 PST [CODEX-R] arm3 DRT iteration 5 at 100%, 37 in-progress markers; arm2i DRT complete, exporting/extracting. Seed router DRC 0, fresh seed standalone 1656.
