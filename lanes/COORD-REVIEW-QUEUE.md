@@ -74442,3 +74442,7 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
 - 2026-12-05 20:34 PST DIED [BFT-GENERIC] ot-run oth-ubuntu-2084655-1796531655 on loved-redfish: rc=1 after 12 s, ended 04:34:22, log none, cmd: --hosts epyc7 --mem 16 --dir /srv/opentallas-scratch2/claude/BFT-GENERIC -- bash stage.sh | class=NO-LOG cause=rc 1 after 12 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-05 20:34 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc13 route oth-ubuntu-1958110-1796528106. Latest router line    307000 |     +0.2% |      29 |    2629 |          2736 |    107432. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 20:34 PST [CODEX2-SERDES] epyc7 oth-ubuntu-531943-1796529870, t13 merged-spacing repair: [INFO DRT-0245] skipped writing guide updates to database.
+[INFO DRT-0181] Start track assignment.
+- 2026-12-05 20:35 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc8 route oth-ubuntu-3960452-1796524530. Latest router line [INFO GRT-0117] Start extra iteration 3/10. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
+  [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
