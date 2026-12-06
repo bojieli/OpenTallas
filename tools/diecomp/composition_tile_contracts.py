@@ -78,6 +78,7 @@ def apply_spines(doc):
                 t["contract"] = c
                 if c:
                     t["form"] = form; n += 1
+                    t["lef_sha256"] = T.SPINE_FORMS[t["module"]][form].get("lef_sha256")       # null until that spine kind has a routed export
                     lab, rs = T.spine_label_of(t["module"], k)
                     if lab: t["label"] = lab; t["reset"] = dict(rs, stage="stage 1 only: reset-depth table required before a stage-2 timing claim")
                 else:

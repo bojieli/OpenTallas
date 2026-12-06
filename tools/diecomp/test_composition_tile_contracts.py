@@ -54,7 +54,9 @@ def test_committed_composition_spine_contracts():
     for k, v in d["types"].items():
         for t in v["tiles"]:
             if t["module"] in T.SPINE_FORMS and t["contract"]:
-                assert t["module"] == T.SPINE_MODULE_OF[k] and t["contract"] == T.spine_form_of(t["module"], k)[1] and t["lef_sha256"] is None, k; got.add(k)
+                assert t["module"] == T.SPINE_MODULE_OF[k] and t["contract"] == T.spine_form_of(t["module"], k)[1], k; got.add(k)
+                assert t["lef_sha256"] == T.SPINE_FORMS[t["module"]][t["form"]].get("lef_sha256"), k
+                assert (t["lef_sha256"] is None) == (t["module"] != "ot_s81_spine_h10r2l1"), k            # only the l1 spine has a routed export so far
             elif t["module"].startswith("ot_s81_spine_"): assert t["contract"] is None, k
     assert got == set(T.SPINE_MODULE_OF) and len(got) == 12
 

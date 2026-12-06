@@ -1959,7 +1959,7 @@
      "module": "ot_s81_spine_h10r2l1",
      "count": 1,
      "contract": "7d2b436c45bd9785110d2227d5a8a22d34beab0275d2ae48d0f5060f01a0c3d0",
-     "lef_sha256": null,
+     "lef_sha256": "8554b9509e5dd09363b64661373aad7bf9fc55a3e434f342535d3a713c7fe3ad",
      "form": "h10_r2_l1",
      "label": "own spine (reference cut of its class)",
      "reset": {

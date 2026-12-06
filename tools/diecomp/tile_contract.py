@@ -45,7 +45,9 @@ SPINE_FORMS = {
                    "col_h10_r2__t1__cl1f5d6c2a__pvf1512c16": dict(reset_relays=400, depth_differs=0, netlist_identical=False)}),
     },
     # clock-landing regions: the landing monitor + collect chain sit in the spine (misc_in 13 / 13 / 19 bits, 1 / 1 / 3 landings)
-    "ot_s81_spine_h10r2l1": {"h10_r2_l1": dict(cut_class="189b389b143260aedf2165b7f4cd8860f63d849dea7a1ec1bb540c30990e3d32", reference="col_h10_r2__t1__cl1f5d6c2a__pvec003743",
+    # l1 LEF: abstract of the routed export ot_s81_spine_h10r2l1__t1__ax_f902fe57b3 (record bac7262d89c2..., router DRC 0, short scan 0, pg PASS,
+    # NOT SIGNED: merged GDS DRC not run), lanes/TILE-CONTRACTS.tsv row of 12-06.
+    "ot_s81_spine_h10r2l1": {"h10_r2_l1": dict(lef_sha256="8554b9509e5dd09363b64661373aad7bf9fc55a3e434f342535d3a713c7fe3ad", cut_class="189b389b143260aedf2165b7f4cd8860f63d849dea7a1ec1bb540c30990e3d32", reference="col_h10_r2__t1__cl1f5d6c2a__pvec003743",
                                                reset={"col_h10_r2__t1__cl1f5d6c2a__pvec003743": dict(reset_relays=431, depth_differs=0, netlist_identical=True)})},
     "ot_s81_spine_h10r2l2": {"h10_r2_l2": dict(cut_class="4eb0ce45b47d9cddf3df074bede7557014704207dfde6c59050349682cce0426", reference="col_h10_r2__t1__cl8b686b3e",
                                                reset={"col_h10_r2__t1__cl8b686b3e": dict(reset_relays=423, depth_differs=0, netlist_identical=True)})},
