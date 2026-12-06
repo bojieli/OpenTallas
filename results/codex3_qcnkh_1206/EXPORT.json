@@ -1,0 +1,99 @@
+{
+  "master": "qfd_tile_nk_a0c",
+  "timing_class": "EXTRACTED",
+  "period_ps": 833,
+  "scoped_physical_verdict": "PASS",
+  "corners": {
+    "tt": {
+      "clock_measurement": "FF_VCLK applied mode pin_flop_mean clock vclk latency_ps 733.254921 samples 2584 missing 0 clocks 1 forwarded_excluded 0",
+      "setup_ps": 8.05,
+      "worst_standardized_hold_ps": -53.11,
+      "whole_hold_violators": 1093,
+      "log_sha256": "9958189544bace1495cfcfdbfff340f9b01db1022b11101a97fc934940208d2c",
+      "internal_hold_ps": 18.063495,
+      "internal_hold_violators": 0,
+      "physical_clock_rows": 27,
+      "clock_basis": "propagated clock on routed SPEF",
+      "worst_related_pair_skew_ps": {
+        "max": 466.2,
+        "min": 429.32
+      }
+    },
+    "ff": {
+      "clock_measurement": "FF_VCLK applied mode pin_flop_mean clock vclk latency_ps 585.998634 samples 2584 missing 0 clocks 1 forwarded_excluded 0",
+      "setup_ps": 210.69,
+      "worst_standardized_hold_ps": -41.25,
+      "whole_hold_violators": 1069,
+      "log_sha256": "1012c9d40877558253e400847fdf53cf3120db3f3e29e536745a4f973ee48409",
+      "internal_hold_ps": 7.994383,
+      "internal_hold_violators": 0,
+      "physical_clock_rows": 27,
+      "clock_basis": "propagated clock on routed SPEF",
+      "worst_related_pair_skew_ps": {
+        "max": 373.31,
+        "min": 350.58
+      }
+    }
+  },
+  "router_drc": 0,
+  "fresh_drt_markers": 456,
+  "short_scan": {
+    "db": "/qual/base/6_final.odb",
+    "shapes": 21282977,
+    "shorts": 0,
+    "by_layer": {},
+    "examples": [],
+    "net_pairs": 0
+  },
+  "merged_drc": "PASS",
+  "structural_route_equivalence": "EQUIVALENT",
+  "rtl_equivalence": "PENDING",
+  "methodology_pair_skew_gate_ps": 80,
+  "baseline_related_pair_skew_ps": {
+    "tt_max": 466.19,
+    "tt_min": 429.36,
+    "ff_max": 373.3,
+    "ff_min": 350.61
+  },
+  "methodology_pair_skew_gate": "FAIL_INHERITED",
+  "sha256": {
+    "base/6_final.def": "3878b5235af0b7a016b7db8b571b18cac7e653f25a778ca3962970642e8c09ee",
+    "base/6_final.odb": "5a5bf603105a363e4ee79b0a9c0c5fd989f344945d33cc6fee31bdd798385061",
+    "base/6_final.spef": "802c7d53a22836384c775fd022cfe3f6a4cf0a12244b15c00eebf1e4d297ffc6",
+    "base/6_final.v": "5461ddf136e42d035396d486241290681aa4c3bb6a44ab0a1969895c5f329385",
+    "base/merged.gds": "2ed8f4e9a4423bccc76e649208b2ab8f12527d543305dbd894c4642818f34db9",
+    "base/merged.gds.json": "a921880e17dc14cc4a95d4013097d7466381bba65cd8cfd9ea68bf57a8575d75",
+    "constraints/golden.sdc": "ef592f27ddd2bbf54c108dee799e87d7f7806814547cdf5f85f29f7184e860ca",
+    "qualification/5_2_route.json": "7c6e2d5ee9314fddf3685083687978a3eaa0944479862cee7e2fdc5247f087b5",
+    "qualification/RUNTIME_QUALIFICATION.json": "c15cc3da23e0ba2f210fa37d6865cb31dfb17c64669ccdfc5981b2fe1172711c",
+    "qualification/equivalence.json": "102a852183cd4f7c217c4dc4ecbf71a53a3c070cdecd8904192706890eea4e1c",
+    "qualification/equivalence_inputs.sha256": "cd61951f3412745d24bdf953209e0ad1ba1df6da6a5aa319558735ad5bc2281d",
+    "qualification/ff/internal_hold.log": "c9c99645b1696e2e0aa0e8c8e4660133705595d46442e72cf3b8a85bafb0de14",
+    "qualification/ff/pair_skew.tsv": "22500cd9df06380e8771799ffcd616d9be8cce9312e4e21d9a9573bfe5a6ac76",
+    "qualification/ff/physical_clock.tsv": "f7d1acfb348b348cb0cf654e7509a9eba3dbcca885e730cf9ce5f52a3e67ba9b",
+    "qualification/ff/run.log": "1012c9d40877558253e400847fdf53cf3120db3f3e29e536745a4f973ee48409",
+    "qualification/fresh.rpt": "04f765dca5957030a6b1a98d5018306b76788131572f697dbb2994e855479943",
+    "qualification/interface.json": "37b78d01474909e1ffb8ff38cf02785cf4f5e12e1a3d81b35bc2d5d40f369d71",
+    "qualification/liberty.json": "208b048ce397c8a180f493bb9bc3b4e92793da0d81cf725f17be15d7337d7430",
+    "qualification/merged_drc.json": "953458315e400bce6ebd575d4c9db43e972e3a375bec9e26fbda5170ade8f0db",
+    "qualification/merged_hierarchy.json": "1fee9db069a960e97a60baba74ed013c93395402987f78b4d4488d852e694fe4",
+    "qualification/short_scan.json": "2e92dc1c36ba0c05af5ff5affa9f9e173955206e8dbfb17b48ad90b91e2cfec0",
+    "qualification/tt/internal_hold.log": "5e71f1235af1de0ca024ca06cfd542a3495fe27cd00557e5f526d4016a406a88",
+    "qualification/tt/pair_skew.tsv": "a12ca025696094183117f3a606974d20f8cae0fae004a5ec58f4ff89bd4b3515",
+    "qualification/tt/physical_clock.tsv": "5eab5cce9b7de9382b4b3c055a1a36fd573d376bd0dc709acc1bbdd8d798d25b",
+    "qualification/tt/run.log": "9958189544bace1495cfcfdbfff340f9b01db1022b11101a97fc934940208d2c",
+    "view/qfd_tile_nk_a0c.lef": "6d45c28519e2a4422a5b9f4268c2d46d37aab1a2aab6d195f8488bf4f389804f",
+    "view/qfd_tile_nk_a0c_ff.lib": "08d8bc049d7afa90ffb85c0040c75a73f8f4b58a51cddf059a411b8acb6f0c81",
+    "view/qfd_tile_nk_a0c_tt.lib": "81161f757e13fca6e2c8fa46c74fe0562dfe5238609895c3cb477142a591a35b"
+  },
+  "filled_masters": [
+    "ot_qwen_tile_lsl_rawfault_m3",
+    "ot_qwen_tile_node",
+    "ot_qwen_tile_romleaf"
+  ],
+  "nested_empty_cells": {
+    "ot_qwen_tile_romleaf": [
+      "ot_rom_4096x266_m8"
+    ]
+  }
+}

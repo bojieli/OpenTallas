@@ -54,3 +54,12 @@ oth-ubuntu-2448008-1796558301. The same pinned merged BEOL deck and
 window comparison run against this stream in oth-ubuntu-2578918-1796558514.
 The stock deck job was memory-queued. The active job reuses the merged,
 parent-only and macro-only streams and runs three window-deck workers.
+
+## Scoped race closure
+
+Strict merged DRC passed in oth-ubuntu-2578918-1796558514 with zero new
+hard-core, parent or unchecked markers. The only empty cell is the
+generated ROM inside the filled romleaf. The checksum-verified final
+bundle is epyc8:/srv/opentallas-scratch2/claude/CODEX3-QCNKH/export/5a5bf603105a.
+The scope is the 833 ps physical race criteria. The parent hold and
+related-pair skew observations above remain part of the handoff.
