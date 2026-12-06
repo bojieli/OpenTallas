@@ -71611,3 +71611,14 @@ epyc8 mus_eco active most_recent_odb=5_1_grt.odb |     elapsed time = 01:18:01, 
   [redirect] QC-R3-OVERSIZE-R2 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 16:23 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-R3-SUCPAD, QC-PUB; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC slw_su_c__cl19bb38ef PLACE-GP 131h20m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002i_1130/private/QC-R3-SUCPAD/slw_su_c__cl19bb38ef_1130103858/gen/slw_su_c__cl19bb38ef/vis_review/place-gp-1130-0445PST
   [redirect] QC-R3-SUCPAD -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 16:23 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-TIMING-SUC, QC-PUB; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC slw_su_c__cl19bb38ef PLACE-GP 106h35m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002l_1201/private/QC-TIMING-SUC/slw_su_c__cl19bb38ef_1201115400/gen/slw_su_c__cl19bb38ef/vis_review/place-gp-1201-0530PST
+  [redirect] QC-TIMING-SUC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+2026-12-05T16:23:41-08:00
+Live physical-stage samples. Any DRT iteration markers here are provisional; the gate is 5_2_route.json with the fresh 6_final.odb diagnostic reported alongside.
+- v7 targeted upper layers (epyc7): Completing 90% with 521133 violations.
+- v7 central and south endpoint relocation (intel2): Completing 20% with 131815 violations.
+- v7 incremental DRT (intel2): [INFO DRT-0195] Start 1st optimization iteration.
+- v7 south-face relocation (intel2): Completing 40% with 247879 violations.
+- v12e saved AP (epyc8): [INFO GRT-9130] OT congestion iteration 15/50: 2D overflow 353505 (H 153019 V 200486) max 18 on 159156 edges, delta -3561.
+- v7e expanded views (epyc9): [INFO DRT-0082]   Complete 100000 groups.
+- v7 FF-only native (epyc10): [INFO GRT-9130] OT congestion iteration 3/10: 2D overflow 90501 (H 58007 V 32494) max 16 on 37458 edges, delta -128173.
