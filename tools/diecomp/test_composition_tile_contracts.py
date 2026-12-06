@@ -32,7 +32,12 @@ def test_spine_contract_only_for_measured_type_names():
     d = {"types": {f["members"][0]: {"tiles": [{"module": "ot_s81_spine_h10r2", "count": 1, "contract": None, "lef_sha256": None}]},
                    "col_h10_r2__t1__cl8b686b3e": {"tiles": [{"module": "ot_s81_spine_h10r2", "count": 1, "contract": "stale", "lef_sha256": None}]}}}
     assert C.apply_spines(d) == 1
-    assert d["types"][f["members"][0]]["tiles"][0] == {"module": "ot_s81_spine_h10r2", "count": 1, "contract": c, "lef_sha256": None, "form": "h10_r2_n"}
+    x = d["types"][f["members"][0]]["tiles"][0]
+    assert {a: x[a] for a in ("module", "count", "contract", "lef_sha256", "form")} == {"module": "ot_s81_spine_h10r2", "count": 1, "contract": c, "lef_sha256": None, "form": "h10_r2_n"}
+    assert x["label"] == "inherited spine, reset relay tree differs" and x["reset"]["reset_relays"] == 403 and x["reset"]["depth_differs"] == 0 and "stage 1" in x["reset"]["stage"]
+    assert T.spine_label_of("ot_s81_spine_h10r2", f["reference"])[0] == "built spine (reference cut)"
+    assert T.spine_label_of("ot_s81_spine_h10r2", "col_h10_r2__t1__cl1f5d6c2a__pv16277ca6")[0] == "inherited spine, netlist identical"
+    assert set(f["reset"]) == set(f["members"]) and T.spine_label_of("ot_s81_spine_h10r2", "col_h10_r2__t1__cl8b686b3e") == (None, None)
     assert d["types"]["col_h10_r2__t1__cl8b686b3e"]["tiles"][0]["contract"] is None
 
 

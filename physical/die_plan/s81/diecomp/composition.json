@@ -1284,7 +1284,14 @@
      "count": 1,
      "contract": "c8723b843768338073f0d0375e59a359f36616f81eeaf559e12b8765f4ae9b9b",
      "lef_sha256": null,
-     "form": "h10_r2_n"
+     "form": "h10_r2_n",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "reset_relays": 403,
+      "depth_differs": 0,
+      "netlist_identical": false,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -1337,7 +1344,14 @@
      "count": 1,
      "contract": "c8723b843768338073f0d0375e59a359f36616f81eeaf559e12b8765f4ae9b9b",
      "lef_sha256": null,
-     "form": "h10_r2_n"
+     "form": "h10_r2_n",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "reset_relays": 414,
+      "depth_differs": 0,
+      "netlist_identical": true,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -1390,7 +1404,14 @@
      "count": 1,
      "contract": "c8723b843768338073f0d0375e59a359f36616f81eeaf559e12b8765f4ae9b9b",
      "lef_sha256": null,
-     "form": "h10_r2_n"
+     "form": "h10_r2_n",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "reset_relays": 414,
+      "depth_differs": 0,
+      "netlist_identical": false,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -1443,7 +1464,14 @@
      "count": 1,
      "contract": "c8723b843768338073f0d0375e59a359f36616f81eeaf559e12b8765f4ae9b9b",
      "lef_sha256": null,
-     "form": "h10_r2_n"
+     "form": "h10_r2_n",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "reset_relays": 400,
+      "depth_differs": 0,
+      "netlist_identical": false,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -1548,7 +1576,14 @@
      "count": 1,
      "contract": "c8723b843768338073f0d0375e59a359f36616f81eeaf559e12b8765f4ae9b9b",
      "lef_sha256": null,
-     "form": "h10_r2_n"
+     "form": "h10_r2_n",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "reset_relays": 400,
+      "depth_differs": 0,
+      "netlist_identical": false,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -1809,7 +1844,14 @@
      "count": 1,
      "contract": "c8723b843768338073f0d0375e59a359f36616f81eeaf559e12b8765f4ae9b9b",
      "lef_sha256": null,
-     "form": "h10_r2_n"
+     "form": "h10_r2_n",
+     "label": "built spine (reference cut)",
+     "reset": {
+      "reset_relays": 414,
+      "depth_differs": 0,
+      "netlist_identical": true,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {

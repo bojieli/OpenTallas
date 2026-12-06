@@ -32,8 +32,12 @@ def apply_spines(doc):
             if t["module"] in T.SPINE_FORMS:
                 form, c = T.spine_form_of(t["module"], k)
                 t["contract"] = c
-                if c: t["form"] = form; n += 1
-                else: t.pop("form", None)
+                if c:
+                    t["form"] = form; n += 1
+                    lab, rs = T.spine_label_of(t["module"], k)
+                    if lab: t["label"] = lab; t["reset"] = dict(rs, stage="stage 1 only: reset-depth table required before a stage-2 timing claim")
+                else:
+                    for a in ("form", "label", "reset"): t.pop(a, None)
     return n
 
 
