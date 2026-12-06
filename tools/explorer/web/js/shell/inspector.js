@@ -29,7 +29,8 @@ function recordSection(s) {
     defects.length ? h('div.banner.bad', { dataset: { testid: 'record-defect' } }, h('div', h('b', 'Known defect. '), defects.map((d) => d.class + (d.text ? ': ' + d.text : '')).join(' · '))) : null,
     kv([['known defect', defects.length ? defects.map((d) => d.class).join(', ') : 'none recorded'], ['setup TT (WNS)', ps(s.tt_setup_wns_ps)], ['hold FF (WNS)', ps(s.ff_hold_wns_ps)],
       ['internal hold', s.internal_hold_wns_ps == null ? null : ps(s.internal_hold_wns_ps)], ['port hold', s.port_hold || 'not recorded'], ['parent check', s.parent_check || 'not run'],
-      ['DRC', s.drc == null ? 'not recorded' : String(s.drc)], ['probe-through', s.probe_through ? 'yes (estimate mode past triage stops)' : 'no'], ['LEC', s.lec || 'none exported'],
+      ['reporting tier', s.tier ? h('span', { dataset: { testid: 'record-tier' } }, s.tier.label + ' (' + (s.tier.evidence || 'EXTRACTED') + '; not the signed-off count)') : null],
+      ['router DRC (5_2_route)', s.tier && s.tier.router_drc != null ? h('span', { dataset: { testid: 'record-router-drc' } }, String(s.tier.router_drc)) : null], ['DRC', s.drc == null ? 'not recorded' : String(s.drc)], ['probe-through', s.probe_through ? 'yes (estimate mode past triage stops)' : 'no'], ['LEC', s.lec || 'none exported'],
       ['record verdict', s.verdict || 'not recorded'], ['export unit', h('span.mono', s.unit)], ['record', s.record ? h('span.mono', s.record.slice(0, 16) + '…') : null]]));
 }
 function actions(n, view) {

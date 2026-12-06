@@ -39,7 +39,7 @@ def summarize(rec, record_sha=None, lec_verdict=None):
         port_hold = 'met' if ff is not None and ff >= 0 else None
     return dict(record=record_sha, verdict=rec.get('verdict'), tt_setup_wns_ps=tt, ff_hold_wns_ps=ff,
                 internal_hold_wns_ps=_num(_d(rec.get('internal_hold')).get('wns_ps')), port_hold=port_hold, parent_check=parent,
-                drc=_num(drc), probe_through=probe, lec=lec_verdict or _d(ch.get('lec')).get('verdict'), reasons=reasons[:4], tier_evidence=tier_evidence(rec))
+                drc=_num(drc), probe_through=probe, lec=lec_verdict or _d(ch.get('lec')).get('verdict'), reasons=reasons[:4], tier_evidence=tier_evidence(rec), tier=tier_label(rec))
 
 
 HEX64 = set('0123456789abcdef')
@@ -95,6 +95,27 @@ def tier_evidence(rec):
                 merged_drc=merged.get('verdict'), label='EXTRACTED',
                 internal_ff_ps=_num(_d(rec.get('internal_hold')).get('wns_ps')),
                 hold_port_only=bool(hf.get('port_only_needs_parent')) and hf.get('verdict') == 'PASS')
+
+
+def tier_label(rec, ev=None):
+    """TIER-ROUTED 12-06: the reporting tier a record shows in the explorer, from the record alone (EXTRACTED; the counter's signed-off count is not decided here).
+    ROUTED needs a router DRC count from 5_2_route.json, an all-layer short scan of 0 on the record's own database hash, powered macros;
+    +DRC when that count is 0; +TIMING when TT >= -42 ps and the internal FF hold is >= 0 (an ESTIMATE never qualifies: everything here is read from the record).
+    A record without a short-scan result shows 'ROUTED (short scan UNVERIFIED)' when the rest holds, so the label never claims evidence it lacks."""
+    ev = ev or tier_evidence(rec)
+    rec = _d(rec)
+    own = _d(rec.get('inputs')).get('odb_sha256')
+    bound = ev['short_scan_odb'] is None or own is None or own == ev['short_scan_odb']
+    base = ev['drc_router'] is not None and 'route' in str(ev['drc_router_source'] or '') and ev['power'] == 'POWERED' and bound
+    if not base or ev['short_scan'] not in ('PASS', 'NONE'):
+        return dict(label='not in a routed tier', routed=False, router_drc=ev['drc_router'], basis=None)
+    verified = ev['short_scan'] == 'PASS'
+    ff, tt = ev['ff_ps'], ev['tt_ps']
+    hf = _d(_d(rec.get('checks')).get('hold_ff'))
+    ok_hold = ff is not None and (ff >= 0 or (hf.get('port_only_needs_parent') and hf.get('verdict') == 'PASS' and (ev['internal_ff_ps'] is None or ev['internal_ff_ps'] >= 0)))
+    parts = ['ROUTED'] + (['DRC'] if ev['drc_router'] == 0 else []) + (['TIMING'] if tt is not None and tt >= -42.0 and ok_hold else [])
+    return dict(label='+'.join(parts) + ('' if verified else ' (short scan UNVERIFIED)'), routed=True, router_drc=ev['drc_router'],
+                basis='RECORD-SCAN' if verified else 'UNVERIFIED', evidence='EXTRACTED')
 
 
 def from_dir(path):

@@ -742,7 +742,8 @@ def signoff_record(r):
 def closure_record_fields(r, fallback, metrics=False):
     s = signoff_record(r or fallback) or {}
     out = dict(known_defect=', '.join(d['class'] for d in s.get('known_defect') or []) or None, probe_through=s.get('probe_through'),
-               port_hold=s.get('port_hold'), record_lec=s.get('lec'))
+               port_hold=s.get('port_hold'), record_lec=s.get('lec'),
+               tier=(s.get('tier') or {}).get('label'), router_drc=(s.get('tier') or {}).get('router_drc'))   # TIER-ROUTED 12-06: reporting tier, never the signed-off count
     if metrics:
         out.update(tt_wns=s.get('tt_setup_wns_ps'), ff_wns=s.get('ff_hold_wns_ps'), drc=s.get('drc'), lec=s.get('lec'), verdict=s.get('verdict'))
     return out

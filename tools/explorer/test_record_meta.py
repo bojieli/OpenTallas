@@ -69,3 +69,40 @@ def test_legacy_export_takes_its_figures_from_the_signed_store(tmp_path, monkeyp
     monkeypatch.setattr(server, '_SIG', dict(key=None, by_unit={}, by_name={}, defects={}))
     got = server.signoff_record(dict(die='s81', name='x', archive=dict(units=['x'])))
     assert got['record'] == rid and got['tt_setup_wns_ps'] == 12.5 and got['unit'] == 'x'
+
+
+def _routed(drc=3, scan='PASS', power='PASS', tt=10.0, ff=5.0):
+    h = 'a' * 64
+    r = dict(verdict='NOT SIGNED', inputs=dict(odb_sha256=h),
+             checks=dict(drc=dict(count=drc, source='5_2_route.json'), setup_tt=dict(wns_ps=tt), hold_ff=dict(wns_ps=ff),
+                         pg_connectivity=dict(verdict=power, macros_without_supply_pin=0, open_macro_supply_iterms=0)))
+    if scan:
+        r['checks']['short_scan'] = dict(verdict=scan, shorts=0 if scan == 'PASS' else 2, odb_sha256=h)
+    return r
+
+
+def test_tier_label_routed_with_open_drc_and_timing():
+    t = record_meta.summarize(_routed())['tier']
+    assert t['label'] == 'ROUTED+TIMING' and t['router_drc'] == 3 and t['evidence'] == 'EXTRACTED'
+    assert record_meta.summarize(_routed(drc=0))['tier']['label'] == 'ROUTED+DRC+TIMING'
+    assert record_meta.summarize(_routed(tt=-80))['tier']['label'] == 'ROUTED'
+
+
+def test_tier_label_never_claims_missing_evidence():
+    assert record_meta.summarize(_routed(scan=None))['tier']['label'].endswith('(short scan UNVERIFIED)')
+    assert not record_meta.summarize(_routed(scan='FAIL'))['tier']['routed']
+    assert not record_meta.summarize(_routed(power='FAIL'))['tier']['routed']
+    assert not record_meta.summarize({})['tier']['routed']
+
+
+def test_closure_fields_carry_the_tier_not_the_signed_count(monkeypatch):
+    monkeypatch.setattr(server, 'signoff_record', lambda r: record_meta.summarize(_routed()))
+    f = server.closure_record_fields({}, {})
+    assert f['tier'] == 'ROUTED+TIMING' and f['router_drc'] == 3 and 'signed' not in f['tier'].lower()
+
+
+def test_inspector_and_closure_render_the_tier():
+    root = pathlib.Path(server.__file__).resolve().parent / 'web' / 'js'
+    ins, clo = (root / 'shell' / 'inspector.js').read_text(), (root / 'views' / 'closure.js').read_text()
+    assert 'record-tier' in ins and 'record-router-drc' in ins and 'not the signed-off count' in ins
+    assert "'Reporting tier'" in clo and 'row-tier' in clo
