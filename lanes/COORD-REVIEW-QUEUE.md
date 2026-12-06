@@ -75274,3 +75274,4 @@ FAILED [AUTOPILOT 4ab4b0a76b1b] 2026-12-05 22:29:30 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] DSDV -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 22:31 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOLCRASH, COORD; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC cbf_q01 PLACE-GP 119h05m epyc13:/srv/opentallas-scratch2/claude/TOOLCRASH/cbf_q01_nopath/gen/cbf_q01/vis_review/place-gp-1130-2300PST
   [redirect] TOOLCRASH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 22:31 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 9f2a00cc7a93: exit 6 (see /home/ubuntu/merge-queue/log)
