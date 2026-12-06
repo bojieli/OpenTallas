@@ -1,0 +1,24 @@
+{
+  "master": "sle_fw_v1__clf58b4dfb",
+  "recovered": 3,
+  "pins": {
+    "fclk_out_art_eo[0]": {
+      "driver": "wire339300",
+      "driver_input": "cland_fwd_net_fclk_out_art_eo",
+      "internal_wire": "ot_physical_internal_fclk_out_art_eo",
+      "port_wire": "ot_fwb_n_fclk_out_art_eo_0__4"
+    },
+    "fclk_out_arv_eo[0]": {
+      "driver": "wire339301",
+      "driver_input": "cland_fwd_net_fclk_out_arv_eo",
+      "internal_wire": "ot_physical_internal_fclk_out_arv_eo",
+      "port_wire": "ot_fwb_n_fclk_out_arv_eo_0__3"
+    },
+    "fclk_out_x_st_a_fe_o[0]": {
+      "driver": "wire339302",
+      "driver_input": "cland_fwd_net_fclk_out_x_st_a_fe_o",
+      "internal_wire": "ot_physical_internal_fclk_out_x_st_a_fe_o",
+      "port_wire": "ot_fwb_n_fclk_out_x_st_a_fe_o_0__9"
+    }
+  }
+}
