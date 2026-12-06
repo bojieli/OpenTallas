@@ -71,8 +71,8 @@ def test_plan_stops_the_old_unit_inside_the_new_job(tmp_path):
     assert runner == str(k.parent / "run_kit_stage1.sh")
     assert cmd[cmd.index("--dir") + 1] == str(k) and cmd[cmd.index("--mem") + 1] == "48"
     inner = cmd[-1]
-    assert inner.index("ot-heavy-stop") < inner.index("run_kit_stage1.sh") < inner.index("stage1_backfill.py")
-    assert "--unit oth-ubuntu-1-2" in inner and "OT_STAGE=1 bash" in inner and inner.endswith("exit $rc")
+    assert "ot-heavy-stop" not in inner and inner.index("run_kit_stage1.sh") < inner.index("stage1_backfill.py")      # the stop is main()'s, before admission
+    assert "OT_STAGE=1 bash" in inner and inner.endswith("exit $rc")
 
 
 def test_main_dry_writes_runner_and_resume_from(tmp_path, capsys):
@@ -210,3 +210,25 @@ def test_fleet_name_and_runner_inside_a_core_kit(tmp_path):
     (k / "run_kit_kv.sh").write_text((Path(__file__).with_name("stage1_core_runner_fixture.sh.txt")).read_text())
     assert R.find_kit(k) == (k, k / "run_kit_kv.sh") and R.find_kit(k.parent) == (k, k / "run_kit_kv.sh")
     assert R.main([str(k.parent)]) == 0 and (k.parent / "run_kit_stage1.sh").is_file()
+
+
+def test_launch_queues_the_new_client_then_stops_the_old_unit(tmp_path, monkeypatch, capsys):
+    import gen_phys
+    k = tmp_path / "out" / "kit"
+    k.mkdir(parents=True)
+    (k / "config.mk").write_text("x\n")
+    (k.parent / "run_kit.sh").write_text(gen_phys.RUN_KIT)
+    order = []
+
+    class P:
+        pid, returncode = 4242, None
+        def __init__(self, cmd, **kw):
+            order.append(("queue", cmd[2].endswith("ot-run"), cmd[cmd.index("--dir") + 1]))
+        def poll(self):
+            return None
+    monkeypatch.setattr(R.subprocess, "Popen", P)
+    monkeypatch.setattr(R.subprocess, "call", lambda cmd, **kw: order.append(("stop", cmd[-1])) or 0)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    assert R.main([str(k), "--unit", "oth-ubuntu-9-9", "--launch"]) == 0
+    assert order == [("queue", True, str(k)), ("stop", "oth-ubuntu-9-9")]
+    assert "stopped after the new client was queued" in capsys.readouterr().out

@@ -21,8 +21,9 @@ What it does (config.mk and every other kit input stay byte-identical, so no pro
   2. --from STAGE writes KIT/.resume_from (the runner's own in-place resume then starts no later than STAGE; without it the newest valid
      stage result is reused: kit_resume.py auto);
   3. prints (default) or with --launch runs through ot-run on THIS host, --dir KIT (the queued client protects the kit dir):
-       [ot-heavy-stop --unit UNIT;]  bash run_kit_stage1.sh KIT route MEM THREADS;  stage1_backfill.py run KIT --local
-     The old unit is stopped INSIDE the new job, after admission, so the kit dir is never unattended and never run twice at once.
+       bash run_kit_stage1.sh KIT route MEM THREADS;  stage1_backfill.py run KIT --local
+     With --unit the old unit is stopped (ot-heavy-stop) right AFTER the new client is queued and BEFORE its admission: the kit dir is
+     never unattended (the queued client names it), never run twice, and the old unit's memory does not block the new job.
      The last step writes the stage-1 record (short scan + PG connectivity) with the current signoff.py and spools the tier ROUTED export.
 A kit generated since 12-06 already runs this way: it needs no resume tool, only a plain restart of its run_kit.sh.
 
@@ -277,9 +278,7 @@ def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None, stage=1, mod
     kit = str(Path(kit).resolve())
     runner = os.path.join(os.path.dirname(kit), "run_kit_stage1.sh")
     rt = Path(rt) if rt else HERE.parent
-    inner = []
-    if unit:
-        inner.append("python3 -I %s --unit %s || true" % (shlex.quote(str(rt / "fleet" / "ot-heavy-stop")), shlex.quote(unit)))
+    inner = []      # the old unit is stopped by main() right after this client is queued (not inside the job: its memory would block the admission)
     if stage == 2 and mode == "eco":
         inner += stage2_eco_inner(kit, runner, mem, threads, rt)
     else:
@@ -352,6 +351,16 @@ def main(argv=None):
         return 0
     log = open(str(kit) + ".stage1_resume.log", "a")
     p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    if a.unit:
+        # KV-RESET 12-06 (first real use, hg-rs): the old unit held ~29 GB and the new job waited for memory behind it.  Order now: the new
+        # client is queued first (its command line names the kit dir, so the kit is never unattended), then the old unit is stopped here.
+        import time
+        time.sleep(8)
+        if p.poll() is None:
+            rc = subprocess.call(["python3", "-I", str(HERE.parent / "fleet" / "ot-heavy-stop"), "--unit", a.unit])
+            print("STAGE1-RESUME old unit %s stopped after the new client was queued (ot-heavy-stop rc %d)" % (a.unit, rc))
+        else:
+            print("STAGE1-RESUME the new ot-run client ended at once (rc %s, see the log): old unit %s NOT stopped" % (p.returncode, a.unit))
     print("STAGE1-RESUME queued ot-run client pid %d (log %s.stage1_resume.log)" % (p.pid, kit))
     return 0
 
