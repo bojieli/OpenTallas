@@ -1,0 +1,26 @@
+{
+  "FF": {
+    "coll_o0": {
+      "endpoints": 123,
+      "failing": 0,
+      "worst_ps": 33.486
+    },
+    "ft5_o": {
+      "endpoints": 4,
+      "failing": 0,
+      "worst_ps": 40.198
+    }
+  },
+  "TT": {
+    "coll_o0": {
+      "endpoints": 123,
+      "failing": 0,
+      "worst_ps": 478.404
+    },
+    "ft5_o": {
+      "endpoints": 4,
+      "failing": 0,
+      "worst_ps": 416.436
+    }
+  }
+}
