@@ -21,6 +21,7 @@ LEF_ET00 = "8c8d9ae9f48e865bb8d404a3d19d70b3fdfc0e204ebdbef80aa97c9391a14f66"   
 # export stays null (null never credits).
 LEF_ETILE = {"ET00": LEF_ET00,
              "ET04": "6511fc56ff8189feb1a5af5878a74eb8bfcfa3ff8c65acded38b7fbaae6650cd",   # epyc7 export_routed/89d47a88e49fb6ca
+             "ET01": "c3b3b2156483ce53882d37562b80170d4b6e4d973512779ffc90067bacb4a4ec",   # INDEX ot_s81_etile__t2__ax_8293cace77 / rerun base lef
              "ET02": "4ad79b41ad9430e76343404b3ac09a7551597883d3234fbca13425dae385877b",   # epyc8 export_gen2/f651c88718a47680
              "ET02": "4ad79b41ad9430e76343404b3ac09a7551597883d3234fbca13425dae385877b",   # epyc8 export_gen2/f651c88718a47680
              "ET03": "70d940d619891641bf26e612a8b37ab55ee0ae74f4ac2642a9f1f5242a99515c"}   # epyc9 export_gen2/81d5ebb9bd3ed582 ot_s81_etile__t4.lef

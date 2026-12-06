@@ -66,7 +66,7 @@ def test_etile_variants_are_written_per_type_and_add_up():
     assert C.apply_etile(d, [("col_h9_r2__x", "ET00", "3"), ("col_h9_r2__x", "ET01", "1")]) == 1
     vs = d["types"]["col_h9_r2__x"]["tiles"][0]["variants"]
     assert [v["module"] for v in vs] == ["ot_s81_etile__t1", "ot_s81_etile__t2"] and [v["count"] for v in vs] == [3, 1]
-    assert vs[0]["lef_sha256"] == C.LEF_ET00 and vs[1]["lef_sha256"] is None and vs[0]["contract"] != vs[1]["contract"]
+    assert vs[0]["lef_sha256"] == C.LEF_ET00 and vs[1]["lef_sha256"] == C.LEF_ETILE["ET01"] and vs[0]["contract"] != vs[1]["contract"]
     import pytest
     with pytest.raises(AssertionError):
         C.apply_etile(d, [("col_h9_r2__x", "ET00", "3")])
