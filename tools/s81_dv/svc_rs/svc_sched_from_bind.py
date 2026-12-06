@@ -14,6 +14,16 @@ ring, which the bind replaces) is recorded, never subtracted.
 A lane word = all bits of one lane class on one directed slice link (valid + data).  Bits at different depths = a torn
 word: error, no output.  --torn-max evaluates as if every torn word were padded to its longest bit and marks the
 table hypothetical, listing the pad each member needs.
+
+SVC-ARRIVAL 12-06 (REVIEW-SVCR change d), for netlists with the redesign knobs (row3: OT_SVC_ATT_K, core cut registers):
+ * attention displacement: the registers each way are core cut registers (g_cutr) + plain stages (g_attk) + the cut
+   wrapper's CUT_D; the wrapper netlist alone shows only its own part (row3: 5 in / 0 out instead of 10).  With --tree
+   the depth is read from the bound sources by svc_arrival_check.cut_of (the law the arrival gate uses) and the wrapper
+   reading is kept as cut_wrapper_netlist.  Without --tree a bind whose asbuilt.ys carries an OT_SVC_CUT* / OT_SVC_ATT_K
+   define is refused: the wrapper reading would be silently short.
+ * attention seam, input side: where the netlist no longer has the cq / chw driver sinks (the stream registers moved
+   with the knobs) the seam depth is taken from all attention-side sinks of that slice, which must then sit at ONE
+   landed depth; the basis is recorded per slice (seam_in_basis).
 """
 import argparse, gzip, hashlib, json, re, sys
 from collections import defaultdict
@@ -141,6 +151,28 @@ def netlist_facts(path):
     return faces, att
 
 
+def source_cut(bind_dir, tree, att):
+    """att with the displacement of the bound sources (svc_arrival_check.cut_of) when a tree is given; else unchanged,
+    refused when the bind declares registers the wrapper netlist cannot show"""
+    ys = Path(bind_dir) / 'asbuilt.ys'
+    if tree is None:
+        if ys.is_file():
+            knobs = sorted(set(re.findall(r'-D(OT_SVC_(?:CUT\w*|ATT_K))\b', ys.read_text())))
+            if knobs:
+                raise LatError(f'the bind declares {knobs}: attention registers outside the cut wrapper; pass --tree')
+        return att, 'attention cut wrapper netlist'
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'die_plan'))
+    import svc_arrival_check as SAC
+    try:
+        src = SAC.Sources(bind_dir, tree)
+        types, _ = SAC.die_slices(src)
+        depth = {s: SAC.cut_of(src, types[s])[2] for s in range(16)}
+    except SAC.Undetermined as e:
+        raise LatError(f'bound sources: {e}')
+    return ({s: (att[s][0], depth[s], depth[s]) for s in att},
+            'bound sources (svc_arrival_check.cut_of: g_cutr + g_attk + CUT_D), each way')
+
+
 def nbits(m):
     return sum(b - a + 1 for a, b in m['sink_bits'])
 
@@ -205,6 +237,14 @@ def build(bus, faces, att, torn_max=False):
     for sid in range(16):
         name, ci, co = att[sid]
         out = dict(attention_module=name, cut_in=ci, cut_out=co)
+        basis = 'cq/chw driver sinks'
+        if not seam.get((sid, 'in')) and seam.get((sid, 'in_other')) and seam.get((sid, 'out')):
+            other = sorted({m['landed_stages'] for m, _ in seam[sid, 'in_other']})
+            if len(other) != 1:
+                raise LatError(f'slice {sid}: no cq/chw seam sink and the other attention sinks land at {other}')
+            seam[sid, 'in'] = seam[sid, 'in_other']
+            basis = 'all attention-side sinks (no cq/chw driver sink in this netlist; one landed depth)'
+        out['seam_in_basis'] = basis
         for d in ('in', 'out'):
             ms = seam.get((sid, d), [])
             stages = sorted({m['landed_stages'] for m, _ in ms})
@@ -256,6 +296,7 @@ def main(argv=None):
     ap.add_argument('bind_dir', type=Path)
     ap.add_argument('--out', type=Path, default=Path('svc_sched_lat.json'))
     ap.add_argument('--torn-max', action='store_true')
+    ap.add_argument('--tree', type=Path, help='die source tree: read the attention displacement from the bound sources')
     a = ap.parse_args(argv)
     bg = a.bind_dir / 'bus_groups.json'
     nl = a.bind_dir / 'asbuilt.json'
@@ -263,13 +304,16 @@ def main(argv=None):
         nl = a.bind_dir / 'asbuilt.json.gz'
     try:
         faces, att = netlist_facts(nl)
+        wrapper = {str(s): [att[s][1], att[s][2]] for s in sorted(att)}
+        att, cut_basis = source_cut(a.bind_dir, a.tree, att)
         res = build(json.loads(bg.read_text()), faces, att, a.torn_max)
     except LatError as e:
         print(f'ERROR: {e}', file=sys.stderr)
         return 1
     prov = json.loads((a.bind_dir / 'provenance_bind.json').read_text())['provenance']
     out = dict(schema=SCHEMA, plan_sha256=prov['plan_sha256'], bus_groups_sha256=sha(bg), bind_dir=str(a.bind_dir),
-               netlist=str(nl), rom_assumes_between_wrapper_stages=0, **res)
+               netlist=str(nl), rom_assumes_between_wrapper_stages=0, cut_basis=cut_basis,
+               cut_wrapper_netlist=wrapper, **res)
     a.out.write_text(json.dumps(out, indent=1) + '\n')
     print(f"{a.out}: " + ', '.join(f"{c} {len(v)} links" for c, v in out['edges'].items()) +
           f"; torn {len(out['torn'])}{' HYPOTHETICAL' if out['hypothetical'] else ''}")

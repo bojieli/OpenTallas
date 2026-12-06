@@ -255,6 +255,39 @@ class FromBind(unittest.TestCase):
         self.assertEqual(r['edges']['pr']['0>1']['delta'], 8)
         self.assertEqual([(p['bits'], p['pad']) for p in r['torn'][0]['pads']], [(50, 2)])
 
+    def seam_bus(self, in_sinks, in_depths=(2, 2)):
+        bus, faces, att = self.fixture(8)
+        mem = lambda src, st: dict(sink_port='i', sink_bits=[[0, 7]], source=src, asbuilt_stages=0, landed_stages=st, lane='seam')
+        bus['landing'].append(dict(sink='u_rsv_01.u.$3', sink_part='svc_1_rs', src_part='svc_1',
+                                   members=[mem('u_rsv_01.u.u_att.$driver$l_d.Q', 2)]))
+        for sink, st in zip(in_sinks, in_depths):
+            bus['landing'].append(dict(sink=sink, sink_part='svc_1', src_part='svc_1_rs', members=[mem('u_rsv_01.u.$9.Y', st)]))
+        return bus, faces, att
+
+    def test_seam_from_stream_driver_sinks(self):
+        r = B.build(*self.seam_bus(['u_rsv_01.u.u_att.$driver$cq_d', 'u_rsv_01.u.u_att.u_a.$402'], (2, 3)))
+        s = r['slices']['1']
+        self.assertEqual((s['seam_in'], s['seam_out'], s['seam_in_basis']), (2, 2, 'cq/chw driver sinks'))
+
+    def test_seam_without_stream_driver_sinks(self):        # row3 netlist: REVIEW-SVCR change d
+        r = B.build(*self.seam_bus(['u_rsv_01.u.u_att.u_a.$402', 'u_rsv_01.u.u_att.u_a.u_rn_a']))
+        s = r['slices']['1']
+        self.assertEqual((s['seam_in'], s['seam_out'], s['A_in']), (2, 2, 3))
+        self.assertIn('all attention-side sinks', s['seam_in_basis'])
+        with self.assertRaisesRegex(B.LatError, 'no cq/chw seam sink'):
+            B.build(*self.seam_bus(['u_rsv_01.u.u_att.u_a.$402', 'u_rsv_01.u.u_att.u_a.u_rn_a'], (2, 3)))
+
+    def test_knob_bind_needs_the_tree(self):
+        import tempfile
+        att = {s: ('m', 5, 0) for s in range(16)}
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(B.source_cut(d, None, att)[0], att)                       # no asbuilt.ys: as before
+            (Path(d) / 'asbuilt.ys').write_text('read_slang -DOT_SVC_H8 -DOT_SVC_SETAP_D=3 x.sv\n')
+            self.assertEqual(B.source_cut(d, None, att)[0], att)
+            (Path(d) / 'asbuilt.ys').write_text('read_slang -DOT_SVC_H8 -DOT_SVC_ATT_K=10 x.sv\n')
+            with self.assertRaisesRegex(B.LatError, 'pass --tree'):
+                B.source_cut(d, None, att)
+
 
 if __name__ == '__main__':
     unittest.main()
