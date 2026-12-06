@@ -1,0 +1,21 @@
+{
+  "design": "kv3_hgcol_ea",
+  "period_ps": 833,
+  "full_two_rank": {
+    "host": "epyc13",
+    "unit": "oth-ubuntu-2013195-1796547030",
+    "status": "CANCELLED_AFTER_EIGHT_ROUTING_PASSES",
+    "intermediate_drc_violations_by_pass": [63192, 27336, 21149, 16679, 15591, 14724, 13894, 13390],
+    "timing": "NO_FINAL_EXTRACTION"
+  },
+  "shared_first_rank": {
+    "host": "epyc9",
+    "unit": "oth-ubuntu-1786188-1796557028",
+    "path": "/srv/opentallas-scratch2/claude/CODEX3-KVEA/shared_rank",
+    "seed_odb_sha256": "be1b360489843088544f983645b891b4d18ff458e64a04427f88f13718c97db1",
+    "status": "DETAIL_ROUTE_ACTIVE",
+    "intermediate_drc_violations_first_pass": 42906,
+    "timing": "PENDING_EXTRACTED"
+  },
+  "equivalence": "PENDING"
+}

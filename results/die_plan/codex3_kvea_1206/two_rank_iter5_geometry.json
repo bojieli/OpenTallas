@@ -1,0 +1,76 @@
+{
+  "route_iteration": 5,
+  "status": "INTERMEDIATE_DRT_ONLY",
+  "report": "run/reports/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base/5_route_drc.rpt-5.rpt",
+  "report_sha256": "2c87e1eba91001b90cab7cb423bf10cc652efec0b7d7e2df1210606515263a48",
+  "markers": 14724,
+  "rules": {
+    "Short": 7100,
+    "Lef58EolKeepOut": 3782,
+    "Lef58CutSpacingTable": 1518,
+    "Metal Spacing": 1441,
+    "Lef58SpacingEndOfLine": 763,
+    "Cut Short": 117,
+    "Recheck": 2,
+    "Corner Spacing": 1
+  },
+  "layers": {
+    "M3": 3800,
+    "M5": 3079,
+    "M4": 3070,
+    "M2": 1545,
+    "M7": 954,
+    "V4": 858,
+    "M6": 640,
+    "V3": 325,
+    "V6": 293,
+    "V5": 96,
+    "V2": 63,
+    "M1": 1
+  },
+  "top_25um_bins_xy_lower_left": {
+    "275,600": 4144,
+    "250,600": 2063,
+    "275,575": 1939,
+    "275,400": 1206,
+    "275,425": 936,
+    "275,375": 832,
+    "275,450": 658,
+    "275,500": 577,
+    "275,550": 517,
+    "225,600": 485,
+    "275,475": 452,
+    "275,525": 428
+  },
+  "top_25um_short_bins_xy_lower_left": {
+    "275,600": 1891,
+    "250,600": 1066,
+    "275,575": 830,
+    "275,400": 665,
+    "275,425": 503,
+    "275,375": 407,
+    "275,450": 333,
+    "275,500": 318
+  },
+  "marker_macro_instances": {
+    "u_head2_e2": 152
+  },
+  "marker_net_counts": {
+    "VDD": 1076,
+    "VSS": 297,
+    "net53729": 162,
+    "net51799": 133,
+    "net51720": 131,
+    "net53741": 129,
+    "net51812": 129,
+    "net44146": 127,
+    "net52596": 126,
+    "net53739": 120,
+    "net53753": 120,
+    "net51853": 115,
+    "net51792": 114,
+    "net42815": 112,
+    "ingress_q_3108": 107,
+    "net40573": 106
+  }
+}

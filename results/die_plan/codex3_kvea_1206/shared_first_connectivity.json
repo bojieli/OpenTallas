@@ -1,0 +1,20 @@
+{
+  "original_cells": 47275,
+  "candidate_cells": 47275,
+  "base_nonblock_area_um2": 7931.03886,
+  "candidate_nonblock_area_um2": 11748.50568,
+  "added_area_um2": 3817.4668200000006,
+  "rank_flops_by_clock": {
+    "clk_t3": 5073,
+    "clk_t1": 1567,
+    "clk_t2": 1004,
+    "clk": 1965
+  },
+  "inventory_equal": true,
+  "endpoints": {
+    "same cycle": 25324,
+    "input rank": 7444
+  },
+  "mismatches": 0,
+  "examples": []
+}
