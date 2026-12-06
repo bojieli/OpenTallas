@@ -75755,3 +75755,6 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: checkpoint 3_place.odb. See each kit for current-stage details.
 - 2026-12-05 23:51 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3, QC-PUB] WAIT-VISUAL qwen_compute/slw_su_l1__clcc9d0155: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for qwen_compute/slw_su_l1__clcc9d0155; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002r_1205/items/slw_su_l1__clcc9d0155/gen/slw_su_l1__clcc9d01
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 23:52 PST OQRF detail route on epyc8 oth-ubuntu-1887620-1796526712.     elapsed time = 03:16:37, memory = 39531.67 (MB)..
+- 2026-12-05 23:53 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc9 route oth-ubuntu-3039809-1796530469. Latest router line     elapsed time = 02:05:49, memory = 40859.01 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC/hold_route.
+  [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
