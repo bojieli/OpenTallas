@@ -1,0 +1,76 @@
+{
+  "verdict": "QUALIFICATION_PENDING",
+  "type": "dsdv_slice_lepe_nh_mus_LP__t1",
+  "clock_period_ps": 833,
+  "host": "epyc13",
+  "lane_scratch": "/srv/opentallas-scratch2/claude/CODEX3-DSDVPG/nh",
+  "timing_basis": "EXTRACTED from the native detailed route, propagated clocks. VT preliminary reused native route SPEF after pin and routing obstruction shape verification.",
+  "checks": {
+    "native_tt": {
+      "PG": "808604 1490 rebuffer213420/VDD",
+      "PARASITICS": "spef",
+      "UNC_POLICY": "nominal setup 0 hold 25 kinds setup errors 0",
+      "SDC_WNS_MAX": "-97.46",
+      "STD_WNS_MAX": "-97.46",
+      "STD_TNS_MAX": "-1743.19",
+      "STD_WNS_MIN": "-33.85",
+      "STD_MIN_START": "port 1108 other 0 reg 0 trunc 0 err 0 oport 238",
+      "STD_MIN_NONPORT": "n 238 wns -10.21 core_n 0 core_wns 0.00",
+      "OVERLAY": "applied vclk in_min -40 out_min 10",
+      "PAIR_TARGETS": "pins 6 unmatched 0",
+      "CK_ERRORS": "0",
+      "UNMEASURED_TAP_SINKS": "0",
+      "unit": "oth-ubuntu-2258345-1796547446"
+    },
+    "native_ff": {
+      "PG": "808604 1490 rebuffer213420/VDD",
+      "PARASITICS": "spef",
+      "UNC_POLICY": "nominal setup 0 hold 25 kinds setup errors 0",
+      "SDC_WNS_MAX": "0.04",
+      "STD_WNS_MAX": "0.04",
+      "STD_TNS_MAX": "0.00",
+      "STD_WNS_MIN": "-46.81",
+      "STD_MIN_START": "port 1228 other 1 reg 1 trunc 0 err 0 oport 424",
+      "STD_MIN_NONPORT": "n 425 wns -16.08 core_n 1 core_wns -0.17",
+      "OVERLAY": "applied vclk in_min -40 out_min 10",
+      "PAIR_TARGETS": "pins 6 unmatched 0",
+      "CK_ERRORS": "0",
+      "UNMEASURED_TAP_SINKS": "0",
+      "unit": "oth-ubuntu-2258554-1796547447"
+    },
+    "vt_replay_tt": {
+      "PG": "808604 1490 rebuffer213420/VDD",
+      "PARASITICS": "spef",
+      "UNC_POLICY": "nominal setup 0 hold 25 kinds setup errors 0",
+      "SDC_WNS_MAX": "-37.73",
+      "STD_WNS_MAX": "-37.73",
+      "STD_TNS_MAX": "-804.87",
+      "STD_WNS_MIN": "-33.15",
+      "STD_MIN_START": "port 1108 other 0 reg 0 trunc 0 err 0 oport 261",
+      "STD_MIN_NONPORT": "n 261 wns -10.90 core_n 0 core_wns 0.00",
+      "OVERLAY": "applied vclk in_min -40 out_min 10",
+      "unit": "oth-ubuntu-2503047-1796547978"
+    },
+    "vt_replay_ff": {
+      "PG": "808604 1490 rebuffer213420/VDD",
+      "PARASITICS": "spef",
+      "UNC_POLICY": "nominal setup 0 hold 25 kinds setup errors 0",
+      "SDC_WNS_MAX": "34.69",
+      "STD_WNS_MAX": "34.69",
+      "STD_TNS_MAX": "0.00",
+      "STD_WNS_MIN": "-46.44",
+      "STD_MIN_START": "port 1237 other 0 reg 0 trunc 0 err 0 oport 398",
+      "STD_MIN_NONPORT": "n 398 wns -16.45 core_n 0 core_wns 0.00",
+      "OVERLAY": "applied vclk in_min -40 out_min 10",
+      "unit": "oth-ubuntu-2503052-1796547978"
+    }
+  },
+  "native_router_drc": 0,
+  "supply_rebind": {
+    "unit": "oth-ubuntu-2498602-1796547972",
+    "native_open_terminals": 1490,
+    "post_rebind_open_terminals": 0,
+    "total_terminals": 808604,
+    "physical_contact_check": "PENDING"
+  }
+}
