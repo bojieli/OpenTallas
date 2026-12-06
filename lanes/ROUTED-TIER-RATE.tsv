@@ -14,3 +14,11 @@
 2026-12-06 03:05 qwen_kvsys records=162 signed_off=151 routed=101 routed_drc=101 routed_timing=101 routed_unverified=101 EXTRACTED
 2026-12-06 03:05 s81 records=459 signed_off=413 routed=351 routed_drc=351 routed_timing=342 routed_unverified=350 EXTRACTED
 2026-12-06 03:05 s81_head records=220 signed_off=197 routed=159 routed_drc=159 routed_timing=159 routed_unverified=159 EXTRACTED
+2026-12-06 04:05 ? records=1314 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 EXTRACTED
+2026-12-06 04:05 _ records=1 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 EXTRACTED
+2026-12-06 04:05 audit records=15 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 EXTRACTED
+2026-12-06 04:05 hbm records=108 signed_off=104 routed=99 routed_drc=99 routed_timing=99 routed_unverified=99 EXTRACTED
+2026-12-06 04:05 qwen_compute records=608 signed_off=516 routed=412 routed_drc=412 routed_timing=411 routed_unverified=412 EXTRACTED
+2026-12-06 04:05 qwen_kvsys records=162 signed_off=151 routed=101 routed_drc=101 routed_timing=101 routed_unverified=101 EXTRACTED
+2026-12-06 04:05 s81 records=459 signed_off=413 routed=351 routed_drc=351 routed_timing=342 routed_unverified=299 EXTRACTED
+2026-12-06 04:05 s81_head records=220 signed_off=197 routed=159 routed_drc=159 routed_timing=159 routed_unverified=159 EXTRACTED
