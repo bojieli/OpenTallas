@@ -1,0 +1,1 @@
+- 2026-12-05 16:31 PST DIED [KV-EC] ot-run oth-ubuntu-3757261-1796516906 on mighty-parakeet: rc=1 after 184 s, ended 00:31:24, log none, cmd: --hosts epyc13 --no-spill --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/KV-EC/an -- bash both.sh | class=NO-LOG cause=rc 1 after 184 s: no log at none (the job named no log; stdout/stderr were not files)
