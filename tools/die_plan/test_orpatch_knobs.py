@@ -12,9 +12,11 @@ IMG = {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot1"}
 
 
 def test_unset_is_stock():
-    assert GP.orpatch_lines({}) == []
+    """ROUTER-DEFAULT-1206: unset is no longer stock (the ot6 router is the default); OT_ORPATCH_PROFILE=stock is."""
+    STOCK = {"OT_ORPATCH_PROFILE": "stock"}
+    assert GP.orpatch_lines(STOCK) == []
     with tempfile.TemporaryDirectory() as d:
-        assert GP.write_orfs_image(d, {}) is None
+        assert GP.write_orfs_image(d, STOCK) is None
         assert not (Path(d) / "orfs_image").exists()
 
 
@@ -191,12 +193,13 @@ def test_ot5_res_profile():
         assert l in out
     assert GP.orpatch_post_gpl_lines([], None, P)[-1] == "export POST_GLOBAL_PLACE_TCL = /work/orpatch_post_gpl.tcl"
     with tempfile.TemporaryDirectory() as d:
-        assert GP.write_orfs_image(d, P) == "openroad/orfs:asap7lock-ot5"
+        assert GP.write_orfs_image(d, P) == "openroad/orfs:asap7lock-ot6"                            # ROUTER-DEFAULT-1206: the router part is default
+        assert GP.write_orfs_image(d, {**P, "OT_ORPATCH_ROUTER": "stock"}) == "openroad/orfs:asap7lock-ot5"
         assert GP.write_orfs_image(d, {**P, "OT_KIT_ORFS_IMAGE": "asap7lock-ot4"}) == "openroad/orfs:asap7lock-ot4"   # explicit wins
     ex = GP.orpatch_lines({**P, "OT_KIT_ORFS_IMAGE": "asap7lock-ot4", "OT_RSZ_DNT_SKIP": "1"})
     assert ex == ["# TOOL-ORPATCH (gen env OT_RSZ_DNT_SKIP): repair skips dont_touch loads / nets instead of RSZ-3006 (O5) (patched image)",
                   "export OT_RSZ_DNT_SKIP = 1"]                         # an explicit arm is never mixed with the profile
-    for off in ({}, {"OT_ORPATCH_PROFILE": "off"}, {"OT_ORPATCH_PROFILE": ""}):
+    for off in ({"OT_ORPATCH_PROFILE": "off"}, {"OT_ORPATCH_PROFILE": "stock"}, {"OT_ORPATCH_ROUTER": "stock"}):
         assert GP.orpatch_lines(off) == [] and GP.orpatch_post_gpl_lines([], None, off) == []
     with pytest.raises(SystemExit):
         GP.orpatch_lines({"OT_ORPATCH_PROFILE": "ot9"})
@@ -208,11 +211,28 @@ def test_ot6_drt_profile_opt_in():
     P = {"OT_ORPATCH_PROFILE": "ot6-drt"}
     out = GP.orpatch_lines(P)
     assert "export OT_DRT_TOP_WRONGWAY = 1" in out
-    assert [l for l in out if "DRT_TOP_WRONGWAY" not in l] == GP.orpatch_lines({"OT_ORPATCH_PROFILE": "ot5-res"})
+    assert out == GP.orpatch_lines({"OT_ORPATCH_PROFILE": "ot5-res"})            # ROUTER-DEFAULT-1206: every profile carries the ot6 router
     with tempfile.TemporaryDirectory() as d:
         assert GP.write_orfs_image(d, P) == "openroad/orfs:asap7lock-ot6"
-    assert not any("DRT_TOP_WRONGWAY" in l for l in GP.orpatch_lines({"OT_ORPATCH_PROFILE": "ot5-res"}) + GP.orpatch_lines({}))
+    ot5 = GP.orpatch_lines({"OT_ORPATCH_PROFILE": "ot5-res", "OT_ORPATCH_ROUTER": "stock"})
+    assert ot5 and not any("DRT_TOP_WRONGWAY" in l for l in ot5) and [l for l in out if "DRT_TOP_WRONGWAY" not in l] == ot5
     alone = GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": "asap7lock-ot6", "OT_DRT_TOP_WRONGWAY": "1"})
     assert alone[-1] == "export OT_DRT_TOP_WRONGWAY = 1" and not any("NET_LAYERS" in l for l in alone)
     with pytest.raises(SystemExit):
         GP.orpatch_lines({"OT_DRT_TOP_WRONGWAY": "1"})                      # no image: the stock binary has no knob
+
+
+def test_router_default_1206():
+    """ROUTER-DEFAULT-1206 (OWNER 12-06): no profile = image ot6 + OT_DRT_TOP_WRONGWAY=1 only (no layer-budget knob); off / stock / OT_ORPATCH_ROUTER=stock
+    revert byte for byte; an explicit image or knob in the gen env wins whole."""
+    out = GP.orpatch_lines({})
+    assert out[-1] == "export OT_DRT_TOP_WRONGWAY = 1" and not any("NET_LAYERS" in l or "OT_EST" in l for l in out)
+    with tempfile.TemporaryDirectory() as d:
+        assert GP.write_orfs_image(d, {}) == "openroad/orfs:asap7lock-ot6"
+        assert (Path(d) / "orfs_image").read_text() == "openroad/orfs:asap7lock-ot6\n"
+    for rev in ({"OT_ORPATCH_PROFILE": "stock"}, {"OT_ORPATCH_PROFILE": "off"}, {"OT_ORPATCH_ROUTER": "stock"}):
+        with tempfile.TemporaryDirectory() as d2:                             # a fresh kit dir: no orfs_image file at all
+            assert GP.orpatch_lines(rev) == [] and GP.write_orfs_image(d2, rev) is None and not (Path(d2) / "orfs_image").exists()
+    with tempfile.TemporaryDirectory() as d:
+        assert GP.write_orfs_image(d, {"OT_KIT_ORFS_IMAGE": "asap7lock-ot5"}) == "openroad/orfs:asap7lock-ot5"
+    assert GP.orpatch_lines({"OT_KIT_ORFS_IMAGE": "asap7lock-ot5"}) == []          # explicit arm: no default WRONGWAY mixed in

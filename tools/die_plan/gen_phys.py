@@ -314,22 +314,38 @@ ORPATCH_PROFILES = {
     "ot5-res": {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot5", "OT_GRT_NET_LAYERS": "100 M6-M8", "OT_GRT_NET_LAYERS_SOFT": "1",
                 "OT_GRT_NET_LAYERS_BUDGET": "0.3", "OT_GRT_NET_LAYERS_RESIDUAL": "1", "OT_EST_NET_LAYERS": "1"},
 }
-# TOOL-DRT0255 12-04: opt-in only (no die default): ot5-res knobs on image ot6 with the patch-80 DRT fix on.
+# TOOL-DRT0255 12-04: ot5-res knobs on image ot6 with the patch-80 DRT fix on (the router part is now also the default of every profile, see ORPATCH_ROUTER_DEFAULT).
 ORPATCH_PROFILES["ot6-drt"] = {**ORPATCH_PROFILES["ot5-res"], "OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot6", "OT_DRT_TOP_WRONGWAY": "1"}
 
 
+# ROUTER-DEFAULT-1206 (OWNER 12-06, COORD): the patched detailed router (image ot6 = ot5 + patch 80, OT_DRT_TOP_WRONGWAY=1) is the DEFAULT of every kit
+# gen.  Router only: the ot5-res layer-budget knobs stay opt-in / die_gen_env (a profile that selects them gets the ot6 router too).  Revert switches:
+#   OT_ORPATCH_PROFILE=stock (or off)   no patched image, no knob: the stock asap7lock kit exactly as before this change
+#   OT_ORPATCH_ROUTER=stock             keep the profile's other knobs but route with the stock binary (image ot5 for ot5-res, none for no profile)
+# An explicit OT_KIT_ORFS_IMAGE / knob in the gen env still wins whole (an arm is never mixed with the default).
+ORPATCH_ROUTER_DEFAULT = {"OT_KIT_ORFS_IMAGE": "openroad/orfs:asap7lock-ot6", "OT_DRT_TOP_WRONGWAY": "1"}
+ORPATCH_REVERT_NAMES = ("off", "stock")
+
+
 def orpatch_env(env=None):
-    """the gen env with OT_ORPATCH_PROFILE expanded (see ORPATCH_PROFILES).  An unknown profile raises."""
+    """the gen env with OT_ORPATCH_PROFILE expanded (see ORPATCH_PROFILES) and the default router applied.  An unknown profile raises."""
     env = os.environ if env is None else env
     name = (env.get("OT_ORPATCH_PROFILE", "") or "").strip()
-    if not name or name == "off":
+    if name in ORPATCH_REVERT_NAMES:
         return env
-    if name not in ORPATCH_PROFILES:
-        raise SystemExit(f"OT_ORPATCH_PROFILE={name!r}: one of {sorted(ORPATCH_PROFILES)} or off")
+    router_stock = (env.get("OT_ORPATCH_ROUTER", "") or "").strip() == "stock"
     own = {"OT_KIT_ORFS_IMAGE", "OT_GRT_NET_LAYERS", "OT_GPL_TD_OVERFLOW", *(k for k, _, _ in ORPATCH_FLAG_KNOBS)}
-    if any((env.get(k, "") or "").strip() for k in own):
+    explicit = any((env.get(k, "") or "").strip() for k in own)
+    if not name:
+        return env if (explicit or router_stock) else {**env, **ORPATCH_ROUTER_DEFAULT}
+    if name not in ORPATCH_PROFILES:
+        raise SystemExit(f"OT_ORPATCH_PROFILE={name!r}: one of {sorted(ORPATCH_PROFILES)} or off / stock")
+    if explicit:
         return env
-    return {**env, **ORPATCH_PROFILES[name]}
+    out = {**env, **ORPATCH_PROFILES[name]}
+    if not router_stock:
+        out.update(ORPATCH_ROUTER_DEFAULT)
+    return out
 
 
 def orpatch_lines(env=None):
@@ -12931,6 +12947,8 @@ def write_phys(raw, out, rtl_root=None, types=None, util=0.5, proof=False, kit_r
     # out/, so both were silently dropped (docker env OT_FLOW_TAG= empty; stock router image on edge_outline / off arms).
     # Copy them into every kit dir as well.
     for k in kits:
+        if not Path(k).is_dir():                # ROUTER-DEFAULT-1206: orfs_image is now always written; a bound-only type has no kit dir
+            continue
         for f in ("flow_tag", "grt_transition_mode", "orfs_image"):
             if (out / f).is_file():
                 (Path(k) / f).write_text((out / f).read_text())
