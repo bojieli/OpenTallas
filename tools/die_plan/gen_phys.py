@@ -127,6 +127,24 @@ def install_loop_strip(kd, die):
         hook.write_text(hook.read_text().rstrip("\n") + "\n" + LOOP_STRIP_HOOK)
 
 
+def install_svc_site_pack(kd, die, type_name):
+    """OT_S81_SVC_SITE_PACK=1 at kit generation seats S81 service high rows before DPL."""
+    if die != "s81" or not type_name.startswith("svc_hi_") or os.environ.get("OT_S81_SVC_SITE_PACK") != "1":
+        return
+    kd = Path(kd)
+    config = kd / "config.mk"
+    lines = config.read_text().splitlines()
+    chain = "svc_pre_dpl_chain.tcl"
+    entry = "svc_site_pack.tcl"
+    previous = f"export PRE_DETAIL_PLACE_TCL = /work/{chain}"
+    if previous not in lines:
+        lines += stage_hook_lines(lines, kd, "PRE_DETAIL_PLACE_TCL", [entry], chain)
+        lines.append("export OT_S81_SVC_SITE_PACK = 1")
+        config.write_text("\n".join(lines) + "\n")
+    for filename in (entry, "svc_site_pack.cpp"):
+        shutil.copyfile(Path(__file__).with_name(filename), kd / filename)
+
+
 def install_stn_reach(kd):
     """TOOLPLACE-BOUNDED 11-29 (OWNER: hops guaranteed within reach, as an algorithm; stn_reach.py / stn_reach.tcl).  Every
     OT_TOOLPLACE=1 kit gets the post-detailed-place hop-length check (report: RESULTS_DIR/stn_reach_check.json, advisory).
@@ -10804,6 +10822,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     _hf = _HSC.kit_findings(kd)
     if _hf:
         raise ValueError(f"type {tn}: hold stages do not see the sign-off SDC ({len(_hf)}): " + "; ".join(_hf[:4]))
+    install_svc_site_pack(kd, P.name, tn)
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)
