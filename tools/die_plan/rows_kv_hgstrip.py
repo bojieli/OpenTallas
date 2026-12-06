@@ -55,6 +55,137 @@ class Map:
         return r6(x + self.d_origin(xx) + (self.s if self.inside(xx) else 0.0))
 
 
+def map_sidecar_regions(M, side, plan, base):
+    """Clock landing table regions (die-frame box_um, mode native_partition_origins: one box = the bounding box of the region's partitions)
+    follow the die re-plan.  The as-built sidecar predates the base refloor (its boxes lie up to 2 x 112.32 um west of the base plan
+    partitions), so a pure edge map would carry that stale offset (and puts edges strictly inside a grown column).  Each region box is
+    therefore rebuilt as the bounding box of its partitions in the NEW plan (origin + type outline: a column partition grows with the
+    column); the plain edge map x + d_origin(x) (column edge grows with the column) is computed alongside as a cross-check and counted.
+    A region with a partition that is not in the plan keeps the edge map.  Returns (report, violations)."""
+    rep, viol = dict(regions=0, boxes_changed=0, rebuilt_from_plan=0, edge_map_fallback=0, rebuilt_differs_from_edge_map=0,
+                     stale_vs_base_plan=0, dx_max=0.0), []
+    pt = plan["partition_types"]
+    newp = {p["name"]: p for p in plan["partitions"]}
+    bpt = base["partition_types"]
+    oldp = {p["name"]: p for p in base["partitions"]}
+
+    def bbox(parts, P, T):
+        rs = [(P[n]["origin_um"][0], P[n]["origin_um"][1], P[n]["origin_um"][0] + T[P[n]["type"]]["outline_um"][0],
+               P[n]["origin_um"][1] + T[P[n]["type"]]["outline_um"][1]) for n in parts]
+        return [r6(min(r[0] for r in rs)), r6(min(r[1] for r in rs)), r6(max(r[2] for r in rs)), r6(max(r[3] for r in rs))]
+    for r in side.get("regions") or []:
+        bx = r.get("box_um")
+        if not bx:
+            continue
+        rep["regions"] += 1
+        a_, y0, b_, y1 = bx
+        edge = [r6(a_ + M.d_origin(a_)), y0, r6(b_ + M.d_origin(b_)), y1]
+        ps = r.get("parts") or []
+        if ps and all(n in newp for n in ps):
+            nb = bbox(ps, newp, pt)
+            rep["rebuilt_from_plan"] += 1
+            if nb != edge:
+                rep["rebuilt_differs_from_edge_map"] += 1
+            if all(n in oldp for n in ps) and max(abs(x - y) for x, y in zip(bx, bbox(ps, oldp, bpt))) > 1e-3:
+                rep["stale_vs_base_plan"] += 1
+        else:
+            nb = edge
+            rep["edge_map_fallback"] += 1
+        if nb != list(bx):
+            rep["boxes_changed"] += 1
+            rep["dx_max"] = max(rep["dx_max"], abs(nb[0] - a_), abs(nb[2] - b_))
+            r["box_um"] = nb
+    # every partition centre falls in exactly one region box (the clock_landings rule when the table has no part_region)
+    if side.get("regions") and "part_region" not in side:
+        bad = []
+        for p in plan["partitions"]:
+            w, h = pt[p["type"]]["outline_um"]
+            x, y = p["origin_um"][0] + w / 2, p["origin_um"][1] + h / 2
+            n = sum(1 for r in side["regions"] if r["box_um"][0] <= x < r["box_um"][2] and r["box_um"][1] <= y < r["box_um"][3])
+            if n != 1:
+                bad.append([p["name"], n])
+        rep["partitions_not_in_one_region"] = bad[:20]
+        rep["partitions_checked"] = len(plan["partitions"])
+        if bad:
+            viol.append(f"{len(bad)} partition centres not in exactly one sidecar region: {bad[:5]}")
+    return rep, viol
+
+
+def shift_collector_geometry(side, gtypes, sw, base):
+    """Type-local x coordinates of collector.types.<grown type> follow the plan: the re-plan moves every landing_contract point of a
+    grown type by the west strip (east-face points included), so the sidecar copy does the same:
+    bands[].rect_um, bus_geometry[].window_um of N/S faces (E/W windows are y ranges; the face x comes from the outline),
+    local_sources[].xy_um / pin_xy_um / status_pins_xy_um / band.rect_um, children[] and mask.children[] points, mask.up_xy,
+    collector_root_xy, reset_entry_um.  NOT moved: tree (the soft plan landing_contract.collector_tree wins,
+    landing_collector.effective_tree) and edges[].hop_um (stale after the re-plan; the planner reads plan nodes).
+    Self-check: a local source / child / root that equalled the base plan before must equal the shifted frame after."""
+    n = dict(types=0, bands=0, ns_windows=0, local_sources=0, children=0, mask_points=0, roots=0, checked=0)
+    bad = []
+
+    def pt(v):
+        if v:
+            v[0] = r6(v[0] + sw)
+
+    def rect(v):
+        if v:
+            v[0], v[2] = r6(v[0] + sw), r6(v[2] + sw)
+
+    def points(d):
+        pt(d.get("xy_um"))
+        pt(d.get("pin_xy_um"))
+        for q in d.get("status_pins_xy_um") or []:
+            pt(q)
+    for tn, t in ((side.get("collector") or {}).get("types") or {}).items():
+        if tn not in gtypes:
+            continue
+        n["types"] += 1
+        lc = (((base["partition_types"].get(tn) or {}).get("clock") or {}).get("landing_contract") or {})
+        want = []
+        bsrc = {q.get("name"): q for q in lc.get("collector_local_sources") or []}
+        for q in t.get("local_sources") or []:
+            o = bsrc.get(q.get("name"))
+            for f in ("xy_um", "pin_xy_um"):
+                if o and q.get(f) and o.get(f) and abs(q[f][0] - o[f][0]) < 0.05:
+                    want.append((q, f, o[f][0] + sw))
+        broot = lc.get("collector_root_xy")
+        for f in ("collector_root_xy", "reset_entry_um"):
+            if broot and t.get(f) and abs(t[f][0] - broot[0]) < 0.05:
+                want.append((t, f, broot[0] + sw))
+        for v in (t.get("bands") or {}).values():
+            if v.get("rect_um"):
+                rect(v["rect_um"])
+                n["bands"] += 1
+        for g in (t.get("bus_geometry") or {}).values():
+            if g.get("face") in ("N", "S") and g.get("window_um"):
+                g["window_um"] = [r6(x + sw) for x in g["window_um"]]
+                n["ns_windows"] += 1
+        for q in t.get("local_sources") or []:
+            points(q)
+            rect((q.get("band") or {}).get("rect_um"))
+            n["local_sources"] += 1
+        for q in t.get("children") or []:
+            points(q)
+            n["children"] += 1
+        mk = t.get("mask") or {}
+        for q in mk.get("children") or []:
+            points(q)
+            n["mask_points"] += 1
+        if mk.get("up_xy"):
+            pt(mk["up_xy"])
+            n["mask_points"] += 1
+        for f in ("collector_root_xy", "reset_entry_um"):
+            if t.get(f):
+                pt(t[f])
+                n["roots"] += 1
+        for d, f, x in want:
+            n["checked"] += 1
+            if abs(d[f][0] - x) > 0.05:
+                bad.append([tn, d.get("name"), f, d[f][0], r6(x)])
+    n.update(shift_um=sw, not_moved="tree (plan collector_tree wins), edges[].hop_um (stale)", mismatches=bad[:10])
+    viol = [f"{len(bad)} sidecar collector points not in the shifted frame: {bad[:3]}"] if bad else []
+    return n, viol
+
+
 def boxes_of(t):
     bx = [(c["origin_um"][0], c["origin_um"][1], c["origin_um"][0] + c["outline_um"][0], c["origin_um"][1] + c["outline_um"][1]) for c in t.get("hard_cores") or []]
     for c in t.get("contents") or []:
@@ -190,6 +321,9 @@ def refit_insert(plan, base, grown, rep, R, S, limit=405.0, rounds=8):
 
 def main(argv):
     pin, pout, report = argv[:3]
+    asbuilt = None
+    if "--asbuilt" in argv[3:]:
+        asbuilt = argv[argv.index("--asbuilt") + 1]      # as-built json whose clock_landing_table sidecar carries die-frame region boxes
     tools = Path(os.environ.get("OT_KVS_TOOLS") or Path.cwd() / "tools" / "die_plan")
     sys.path.insert(0, str(tools))
     import rigid_refloor as R
@@ -403,6 +537,23 @@ def main(argv):
             rep["monitor_relays"] = "skipped: provider form, run reach_relay_plan"
     except Exception as e:  # noqa: BLE001
         viol.append(f"monitor relays: {type(e).__name__}: {str(e)[:200]}")
+    if asbuilt:
+        sc = Path(json.loads(Path(asbuilt).read_text())["clock_landing_table"])
+        if not sc.is_absolute():
+            sc = Path.cwd() / sc                     # the row runs in the launch tree
+        side = json.loads(sc.read_text())
+        rep["sidecar_regions"], sv = map_sidecar_regions(M, side, plan, base)
+        rep["sidecar_regions"]["sidecar"] = str(sc)
+        viol += sv
+        rep["sidecar_collector_geometry"], gv = shift_collector_geometry(side, set(gtypes), s, base)
+        viol += gv
+        if not viol:
+            real = sc.resolve()                      # write the fork own file; tmp + rename never touches a shared (hard-linked / overlay lower) inode
+            if not real.is_relative_to(Path.cwd().resolve().parent):     # launch tree links into the fork next to it (OUT/tree)
+                raise SystemExit(f"{real} lies outside the gate out dir {Path.cwd().resolve().parent}; the gate must run on a private fork")
+            tmp = real.with_name(real.name + f".{os.getpid()}.tmp")
+            tmp.write_text(json.dumps(side, separators=(",", ":")) + "\n")
+            os.replace(tmp, real)
     Path(pout).write_text(json.dumps(plan, indent=1))
     rep.update(strip_um=s, strip_east_um=se, die_old=[W0, H0], die_new=[newW, H0], grown_x_um=tot * len(cols), violations=viol)
     Path(report).write_text(json.dumps(rep, indent=1, default=str))
