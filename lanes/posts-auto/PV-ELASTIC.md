@@ -1,0 +1,1 @@
+- 2026-12-06 07:43 PST DONE [PV-ELASTIC] ot-run oth-ubuntu-381083-1796571644 on loved-redfish: rc=0 after 187 s, ended 15:43:46, log none, cmd: --mem 40 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/PV-ELASTIC/wt -- bash ../build.sh d8 +define+DEPTH=8
