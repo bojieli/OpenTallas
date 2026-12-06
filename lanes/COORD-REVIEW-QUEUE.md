@@ -84783,3 +84783,10 @@ FAILED [AUTOPILOT c816949eed71] 2026-12-06 13:20:45 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-06T21:24:37Z STATE [CODEX3-QCNODE live watch] Node 98d4d8d2c8f1 and nk 5a5bf603105a EXTRACTED TT/internal FF +12.90/+8.25 ps and +8.05/+7.994383 ps at 833 ps, signed nk filled BEOL PASS, only ROM empty. Parent recoveries active [94e09c2c=epyc8/oth-ubuntu-2802566-1796580876 baafcca6=epyc8/oth-ubuntu-2802842-1796580876 61d58a29=epyc9/oth-ubuntu-3793781-1796580907 b353a1f9=epyc9/oth-ubuntu-3778091-1796580874 a0a3c821=epyc10/oth-ubuntu-1468588-1796577817 ec7b6d5a=epyc10/oth-ubuntu-1468572-1796577817 1a4ecfd1=epyc13/oth-ubuntu-1310942-1796581309 fba3ac39=epyc13/oth-ubuntu-1231069-1796581122 bedb9975=epyc13/oth-ubuntu-484590-1796579302 207cb033=epyc13/oth-ubuntu-441215-1796579196 8cd17350=epyc13/oth-ubuntu-440922-1796579196 e8692919=epyc13/oth-ubuntu-864540-1796580209 9d13c03e=epyc13/oth-ubuntu-441220-1796579196 de788517=epyc13/oth-ubuntu-4172819-1796578276] and terminal []. Next: continue exact parent deck qualification. No registry edits.
 - 2026-12-06 13:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/serdes__t13 signed but not counted for 4.7 h: missing gate merged-GDS DRC (retired record serdes__t13: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
 - 2026-12-06 13:25 PST RUNNING LOG 2026-12-06 21:25 UTC. prE_ec 833 ps legacy-view probe ODB 1911230c1bd58d08, TT -30.613956 ps, FF +1.014952 ps, 50,655 full GRT nets / overflow 0. Official 5_2_route.json router DRC pending; fresh full-die 6_final.odb DRC pending. Final exports present: none. Published-pack GRT and DRT run separately on epyc13 (packgrt and detail_packhold).
+# UNIT-FAIL 2026-12-06 13:25:01 (hourly; failed systemd user/system units per live host)
+intel2: class-track-livelanes.service,signed-store-ingest.service
+epyc7: ok
+epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: codex3-headclk-h-direct-e10.service,codex3-headclk-h-merged7-e10.service,codex3-headclk-h-stage1-e10.service,codex3-headclk-h-timing7-e10.service
+epyc13: ok
