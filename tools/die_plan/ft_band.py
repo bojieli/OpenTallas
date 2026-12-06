@@ -149,7 +149,7 @@ def _at(path, s):
     return path[-1], np.zeros(2)
 
 
-def band_slot(slot, a, b, w, h, width, use, alloc, budget=REACH):
+def _band_slot(slot, a, b, w, h, width, use, alloc, budget=REACH):
     """-> (sites [(k-1) x (n x 2) cell centres], ledger).  sites None + ledger.reason when the slot cannot be banded."""
     k = int(slot.get("stations", 1))
     d = MARGIN + width / 2.0
@@ -202,6 +202,25 @@ def band_slot(slot, a, b, w, h, width, use, alloc, budget=REACH):
         led.update(form="kept", reason="hop %.1f um > budget %.1f" % (max(hops), budget))
         return None, led
     return sites, led
+
+
+def band_slot(slot, a, b, w, h, width, use, alloc, budget=REACH, add_stations=False, max_stations=60):
+    """_band_slot; add_stations (LEAF-REG2 12-06, COORD: hop budget advisory, latency last): a slot whose hops exceed the budget gets one more
+    station (+1 cycle each, reported as added_stations in the ledger) until every hop fits or max_stations is reached."""
+    k0 = int(slot.get("stations", 1))
+    sites, led = _band_slot(slot, a, b, w, h, width, use, alloc, budget)
+    if sites is not None or not add_stations or not str(led.get("reason", "")).startswith("hop "):
+        return sites, led
+    k = max(k0 + 1, int(led.get("need_stations", k0 + 1)))
+    while k <= max_stations:
+        sites, led = _band_slot(dict(slot, stations=k), a, b, w, h, width, use, alloc, budget)
+        if sites is not None:
+            led.update(stations_used=k, added_stations=k - k0)
+            return sites, led
+        if not str(led.get("reason", "")).startswith("hop "):
+            return None, led
+        k += 1
+    return None, led
 
 
 def reserved_rects(t):
@@ -265,8 +284,8 @@ def band_type(P, tn, t, slots=None, pins=None, reach=REACH):
         except KeyError as ex:
             ledger.append(dict(slot=name, form="kept", reason="pin missing %s" % (ex,)))
             continue
-        sites, led = band_slot(s, a, b, w, h, width, use, alloc, reach)
-        led.update(slot=name, width=int(s["width"]), stations=int(s["stations"]), usable=use)
+        sites, led = band_slot(s, a, b, w, h, width, use, alloc, reach, bool(cfg.get("allow_long_hops")))
+        led.update(slot=name, width=int(s["width"]), stations=int(led.get("stations_used", s["stations"])), usable=use)
         ledger.append(led)
         if sites is not None:
             done[name] = ([a.mean(axis=0).round(4).tolist()] + [np.asarray(q)[np.argmin(np.abs(np.asarray(q) - np.asarray(q).mean(axis=0)).sum(axis=1))].round(4).tolist() for q in sites],
@@ -274,7 +293,7 @@ def band_type(P, tn, t, slots=None, pins=None, reach=REACH):
     for s in slots:
         if s["name"] in done:
             regs, bs = done[s["name"]]
-            s = dict(s, regs_um=regs, bit_site_cell_um=list(CELL), bit_sites_um=bs)
+            s = dict(s, regs_um=regs, bit_site_cell_um=list(CELL), bit_sites_um=bs, stations=len(regs))
         out.append(s)
     return out, ledger
 
@@ -329,7 +348,7 @@ def grow_outline(t, gx, gy):
     return LG.grow_row(t, gx, gy, ycut=max(x[3] for x in b) + 0.01, xcut=max(x[2] for x in b) + 0.01)
 
 
-def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False, grow=False):
+def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False, grow=False, allow_long_hops=False):
     """plan row (the probed A2 form): core block shifted +dx / +dy inside the outline (leaf_grow.shift_row: pins stay), then the ft
     slots written onto the band as explicit plan sites (any generator realises them; set_key also writes partition_types.<t>.ft_band).
     dx None = per type, both axes, from the W / S band need (shift_need); a number = x shift only.  grow: a type whose shift does not
@@ -365,7 +384,7 @@ def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False, 
                 raise ValueError("%s: shift check %s" % (tn, "; ".join(bad)))
         else:
             t = copy.deepcopy(base)
-        t["ft_band"] = dict(width_um=float(width), sides=sides, reach_um=float(reach))
+        t["ft_band"] = dict(width_um=float(width), sides=sides, reach_um=float(reach), **({"allow_long_hops": True} if allow_long_hops else {}))
         work["partition_types"][tn] = t
         how[tn] = dict(dx_um=sx, dy_um=sy, grow_um=g, outline_um=t["outline_um"])
     if grown:
@@ -398,12 +417,12 @@ def main(argv=None):
     r = sp.add_parser("row")
     r.add_argument("plan"); r.add_argument("out"); r.add_argument("report")
     r.add_argument("--types", required=True); r.add_argument("--dx", type=float, help="x shift only; omit = per type x and y from the band need"); r.add_argument("--grow", action="store_true")
-    r.add_argument("--width", type=float, default=60.0); r.add_argument("--sides", default=SIDES); r.add_argument("--reach", type=float, default=REACH); r.add_argument("--set-key", action="store_true")
+    r.add_argument("--width", type=float, default=60.0); r.add_argument("--sides", default=SIDES); r.add_argument("--reach", type=float, default=REACH); r.add_argument("--set-key", action="store_true"); r.add_argument("--allow-long-hops", action="store_true", help="hop budget advisory: add stations (cycles) until every hop fits")
     a = ap.parse_args(argv)
     import re
     P = json.load(open(a.plan))
     if a.cmd == "row":
-        rep = plan_row(P, a.types, a.dx, a.width, a.sides, a.reach, a.set_key, a.grow)
+        rep = plan_row(P, a.types, a.dx, a.width, a.sides, a.reach, a.set_key, a.grow, a.allow_long_hops)
         Path(a.out).write_text(json.dumps(P, separators=(",", ":")))
         Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
         print({k: len(v["ledger"]) for k, v in rep.items()})

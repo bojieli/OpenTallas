@@ -124,3 +124,16 @@ def test_band_leaves_landing_rects_free():
     for st in out[0]["bit_sites_um"]:
         for a, b in st:
             assert not (a < r[2] and a + FB.CELL[0] > r[0] and b < r[3] and b + FB.CELL[1] > r[1])
+
+
+def test_allow_long_hops_adds_stations_instead_of_refusing():
+    t = mk()
+    t["ft_slots"][0]["stations"] = 2
+    t["ft_band"]["reach_um"] = 150.0
+    refused, led0 = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]))
+    assert led0[0]["form"] == "kept" and refused[0].get("bit_sites_um") is None
+    t["ft_band"]["allow_long_hops"] = True
+    out, led = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]))
+    assert led[0]["form"] == "band" and led[0]["added_stations"] >= 1, led
+    assert out[0]["stations"] == led[0]["stations"] > 2 and len(out[0]["regs_um"]) == out[0]["stations"]
+    assert max(led[0]["hops_um"]) <= 150.0 + 1e-6
