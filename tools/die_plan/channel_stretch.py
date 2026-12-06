@@ -117,7 +117,7 @@ def _subst(o, idx_map):
     return o
 
 
-def rederive_taps(old_plan, new_plan, tn, ops, plan_path):
+def rederive_taps(old_plan, new_plan, tn, ops, plan_path, mpt_fn=None):
     """grid+explicit clock taps after a stretch: the R4 grid is derived from the outline, so its tap count (and every added tap
     name clk_t<n_grid + i>) changes.  Added taps are renamed behind the new grid; every old tap (grid + added) is mapped to the nearest
     new tap by site (Manhattan, ties lower index) and each clk_t<i> / rst_n_t<i> / rr_t<i> name and 'tap' index of the type follows.
@@ -129,7 +129,9 @@ def rederive_taps(old_plan, new_plan, tn, ops, plan_path):
     if ck.get("tap_mode") != "grid+explicit":
         return {"skipped": "tap_mode %s" % ck.get("tap_mode")}
     Po, Pn = S.Plan(old_plan, plan_path), S.Plan(new_plan, plan_path)
-    go = [(n, mp(ops, 0, x), mp(ops, 1, y)) for n, x, y in S._grid_taps(Po, tn)]
+    if mpt_fn is None:
+        mpt_fn = lambda q: mpt(ops, q)
+    go = [(n,) + tuple(mpt_fn([x, y])[:2]) for n, x, y in S._grid_taps(Po, tn)]      # mpt_fn: die_frame_stretch.py passes the die map
     ao = [(e["name"], e["xy"][0], e["xy"][1]) for e in (t_new.get("clock") or {}).get("added_taps") or []]    # already stretched
     old_all = go + ao
     gn = S._grid_taps(Pn, tn)

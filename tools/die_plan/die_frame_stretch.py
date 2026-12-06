@@ -1,0 +1,630 @@
+#!/usr/bin/env python3
+"""die_frame_stretch.py PLAN_IN PLAN_OUT --types REGEX [--elastic REGEX] [--gap-um 100] [--seam-gap-um G2 --seam-re RE]
+                        [--no-cross] [--passive-x elastic|rigid] [--passive-y elastic|rigid] [--grid-um 8.64] [--report R.json]
+(COL-DIEFRAME 2026-12-06; the die-level form of channel_stretch.py)
+
+RADICAL channel arm in the DIE frame.  channel_stretch.py stretches one type in its own frame, so its faces and bus windows
+move while the die's partitions / ports / lanes stay: 149 schema errors 'port geometry != src type geometry != dst type
+geometry in the die frame'.  Here ONE monotone step map per die axis is solved on the hard cores of every --types partition
+placed in the die (every facing core pair of a partition >= --gap-um apart, --seam-re instances >= --seam-gap-um, and, unless
+--no-cross, facing cores of two neighbouring --types partitions too) and that one map moves everything:
+
+  * partitions (origin; a partition a step falls into grows, its type outline with it), die outline, die channels / io / pg
+    rows, clock feed taps and landing relays, reset die relays, port windows (xo_* / x_*_out / rt_* / fi_* ...);
+  * every coordinate row of every type a step cuts (the type-frame restriction of the die map, through the instance's
+    orient): hard cores and contents (rigid, moved by their die-frame lower-left corner; a point inside a core follows the
+    core), taps, relay sites / polylines / rank sites, internal stations, ft slots (windows, regs, bit sites), bus windows
+    (rigid, moved by their die-frame low end), band / keep-out rects (corner by corner);
+  * grid+explicit clock taps are re-derived on the new outline (channel_stretch.rederive_taps).
+
+Abutment and port agreement hold by construction: two faces on one die line map to one line, a window is moved by the same
+step count from both sides, every shift is a multiple of --grid-um (8.64 = the PG / track period, so on-track pins stay
+on-track in both frames).
+
+Partitions that are not --elastic (default: the --types regex) and are cut by a step are PASSIVE:
+  elastic (default)  they stretch with the die map (empty bands open inside them; their types change);
+  rigid              they keep their type and move as one body with the uncut partitions they share ports with (their
+                     rigid cluster); refused when the cluster's uncut members disagree.
+S81: --elastic '^col_' --passive-x rigid --passive-y elastic  (x steps only arise inside the two column wings: the serdes
+rows under / over the wings stay whole and follow the middle; y steps cut every middle type).
+
+NOT recomputed here (the static gate lists them): path-length rows (relay_depth / relay_branch path_um and stages,
+internal_stations stage counts), sink_bins_file, die lane latency; a hop that crosses a new band is longer.
+--report lists per type what moved and every numeric row the walker did not know (so nothing is skipped silently)."""
+import argparse, bisect, copy, json, math, re, sys
+from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import channel_stretch as CS
+
+EPS = 1e-6
+DIE_PART = "$die"
+FLIP = {0: ("MY", "R180"), 1: ("MX", "R180")}
+
+POINT_KEYS = {"xy", "xy_um", "pin_xy_um", "tap_um", "sites_um", "bit_sites_um", "regs_um", "from_um", "to_um", "src_um",
+              "line_um", "polyline_um", "local_taps_um", "centre_um", "collector_egress_um", "sink_sites_um", "pin_um",
+              "root_um", "relay_sites", "tap", "origin_um"}
+RECT_KEYS = {"rect_um", "rects_um", "origin_rect_um", "reseated_from_um", "resited_from_um", "resized_from_um",
+             "tap_windows_um", "band_tap_windows_um", "keepouts_um", "tap_reserved_um", "box_um", "bbox_um", "exclude_um",
+             "esd_um", "core_strip_um", "phy_macro_um"}
+BOX_PARENTS = {"hard_cores", "contents"}          # rigid bodies: origin_um + outline_um
+RIGID_RECT_PARENTS = {"macro_under_ft"}           # rigid rect_um
+# lengths, sizes, limits, counts: never coordinates
+LENGTH_KEYS = {"outline_um", "halo_um", "track_offset_um", "bit_site_cell_um", "max_hop_um", "reach_um", "plan_reach_um",
+               "tap_reach_um", "tol_um", "max_extent_um", "max_pin_to_band_hop_um", "tap_offset_um", "pin_slide_um",
+               "path_um", "span_um", "stage_um", "stage0_um", "relay_um", "grid_um", "tap_pitch_um", "tap_radius_um",
+               "tap_span_um", "tap_clear_um", "station_res_um", "pitch_um", "width_um", "offset_um", "rep_um",
+               "phy_pg_clip_um", "phy_pg_floor_um", "phy_pg_south_notch_um", "phy_pg_west_notch_um", "bits", "window_um", "in_window_um", "out_window_um"}
+
+
+def isnum(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+class Step:
+    """monotone step map in integer grid units: n(v) = cumulative steps of every threshold u <= v"""
+
+    def __init__(self, thr):                     # [(u, cumulative n)] sorted by u
+        self.u = [u for u, _ in thr]
+        self.c = [c for _, c in thr]
+
+    def __call__(self, v):
+        i = bisect.bisect_right(self.u, v + EPS)
+        return self.c[i - 1] if i else 0
+
+    @property
+    def total(self):
+        return self.c[-1] if self.c else 0
+
+    def cuts(self, lo, hi):
+        """a threshold in (lo, hi]: the far edge moves more than the near edge"""
+        return self(hi) != self(lo)
+
+
+def ceil_units(v, grid):
+    k = v / grid
+    return int(round(k)) if abs(k - round(k)) < 1e-9 else int(math.ceil(k))
+
+
+def part_rect(part, types):
+    w, h = types[part["type"]]["outline_um"]
+    x, y = part["origin_um"]
+    return [x, y, x + w, y + h]
+
+
+def type_to_die(part, wh, pt):
+    """type-frame point -> die frame (schema.Plan.to_die)"""
+    w, h = wh
+    o = part.get("orient", "R0")
+    x, y = pt[0], pt[1]
+    X = w - x if o in FLIP[0] else x
+    Y = h - y if o in FLIP[1] else y
+    return part["origin_um"][0] + X, part["origin_um"][1] + Y
+
+
+def die_cores(part, types):
+    """[(die box, inst)] of the hard cores and placed contents of one partition"""
+    t = types[part["type"]]
+    wh = t["outline_um"]
+    out = []
+    for key in BOX_PARENTS:
+        for c in t.get(key) or []:
+            if not (isinstance(c.get("origin_um"), list) and isinstance(c.get("outline_um"), list)):
+                continue
+            b = CS.box(c)
+            p0, p1 = type_to_die(part, wh, b[:2]), type_to_die(part, wh, b[2:])
+            out.append(([min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1])], c.get("inst", ""), key))
+    return out
+
+
+def solve_axis(groups, cross, ax, gap, seam_gap, seam_rx, grid):
+    """groups: {part: [(die box, inst)]}; cross: [(part a, part b)] neighbouring pairs.  Longest path over the core low edges:
+    n(b.lo) - n(a.lo) >= ceil((g - sep) / grid) for every facing pair with 0 <= sep < g; n monotone.  -> Step"""
+    o = 1 - ax
+    cores = []                                   # (lo, box, seam, group)
+    for g, lst in groups.items():
+        for b, inst in lst:
+            cores.append((b[ax], b, bool(seam_rx and seam_rx.search(inst)), g))
+    idx_of = defaultdict(list)
+    for i, c in enumerate(cores):
+        idx_of[c[3]].append(i)
+    preds = defaultdict(list)
+
+    def pairs(ia, ib):
+        for i in ia:
+            a = cores[i][1]
+            for j in ib:
+                if i == j:
+                    continue
+                b = cores[j][1]
+                sep = b[ax] - a[ax + 2]
+                if sep < -EPS:
+                    continue
+                g = seam_gap if (cores[i][2] or cores[j][2]) else gap
+                if sep < g - EPS and min(a[o + 2], b[o + 2]) - max(a[o], b[o]) > EPS:
+                    preds[j].append((i, ceil_units(g - sep, grid)))
+
+    for g, ia in idx_of.items():
+        pairs(ia, ia)
+    for ga, gb in cross:
+        if ga in idx_of and gb in idx_of:
+            pairs(idx_of[ga], idx_of[gb])
+            pairs(idx_of[gb], idx_of[ga])
+    order = sorted(range(len(cores)), key=lambda i: cores[i][0])
+    n = {}
+    run, thr, k = 0, [], 0
+    while k < len(order):
+        j = k
+        while j < len(order) and cores[order[j]][0] - cores[order[k]][0] <= EPS:
+            j += 1
+        grp = order[k:j]
+        val = run
+        for b in grp:
+            for a, need in preds.get(b, ()):
+                if a not in n:
+                    raise SystemExit("die_frame_stretch: zero-width core in a facing pair")
+                val = max(val, n[a] + need)
+        for b in grp:
+            n[b] = val
+        if val > run:
+            thr.append((cores[order[k]][0], val))
+            run = val
+        k = j
+    return Step(thr)
+
+
+class Field:
+    """the die displacement: per partition and axis either the die step map (elastic) or one constant (rigid body)"""
+
+    def __init__(self, raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None, grid=8.64, cross=True,
+                 passive=("elastic", "elastic")):
+        self.grid = grid
+        self.types = raw["partition_types"]
+        self.parts = {p["name"]: p for p in raw["partitions"]}
+        self.rect = {n: part_rect(p, self.types) for n, p in self.parts.items()}
+        rx, ex = re.compile(types_re), re.compile(elastic_re or types_re)
+        sel = [n for n, p in self.parts.items() if rx.search(p["type"]) and self.types[p["type"]].get("hard_cores")]
+        if not sel:
+            raise SystemExit("die_frame_stretch: no partition type matched --types")
+        self.selected = sel
+        self.cores = {n: die_cores(p, self.types) for n, p in self.parts.items()}
+        groups = {n: [(b, i) for b, i, k in self.cores[n] if k == "hard_cores"] for n in sel}
+        seam_rx = re.compile(seam_re) if seam_re else None
+        g2 = seam_gap or gap
+        near = []
+        if cross:
+            m = max(gap, g2)
+            for i, a in enumerate(sel):
+                ra = self.rect[a]
+                for b in sel[i + 1:]:
+                    rb = self.rect[b]
+                    if ra[0] - m < rb[2] and rb[0] - m < ra[2] and ra[1] - m < rb[3] and rb[1] - m < ra[3]:
+                        near.append((a, b))
+        self.step = [solve_axis(groups, near, ax, gap, g2, seam_rx, grid) for ax in (0, 1)]
+        # per partition, per axis: None = the die step map, int = rigid constant
+        self.const = {}
+        self.rigid_cut = [[], []]
+        for ax in (0, 1):
+            st = self.step[ax]
+            cut = {n: st.cuts(r[ax], r[ax + 2]) for n, r in self.rect.items()}
+            elastic = {n: bool(ex.search(self.parts[n]["type"])) or (cut[n] and passive[ax] == "elastic") for n in self.parts}
+            need = [n for n in self.parts if cut[n] and not elastic[n]]
+            val = {}
+            if need:
+                adj = defaultdict(set)
+                for pr in raw.get("ports", []):
+                    a, b = pr["src"]["part"], pr["dst"]["part"]
+                    if a in self.parts and b in self.parts and not elastic[a] and not elastic[b]:
+                        adj[a].add(b); adj[b].add(a)
+                seen = set()
+                for s in need:
+                    if s in seen:
+                        continue
+                    comp, stack = [], [s]
+                    seen.add(s)
+                    while stack:
+                        u = stack.pop()
+                        comp.append(u)
+                        for v in adj[u]:
+                            if v not in seen:
+                                seen.add(v); stack.append(v)
+                    vals = sorted({st(self.rect[u][ax]) for u in comp if not cut[u]})
+                    if len(vals) != 1:
+                        raise SystemExit("die_frame_stretch: axis %s rigid cluster of %s (%d partitions) has %s: no single rigid move "
+                                         "(make it elastic or stretch it)" % ("xy"[ax], s, len(comp), "no uncut member" if not vals else "uncut members at steps %s" % vals))
+                    for u in comp:
+                        if cut[u]:
+                            val[u] = vals[0]
+                self.rigid_cut[ax] = sorted(val)
+            for n in self.parts:
+                self.const.setdefault(n, [None, None])[ax] = val.get(n) if n in val else (None if elastic[n] and cut[n] else st(self.rect[n][ax]))
+        # cut rigid bodies of elastic partitions: a point inside one follows it
+        self.cutbox = {}
+        for n in self.parts:
+            cb = [[], []]
+            for ax in (0, 1):
+                if self.const[n][ax] is None:
+                    st = self.step[ax]
+                    cb[ax] = [(b, st(b[ax])) for b, _, _ in self.cores[n] if st.cuts(b[ax], b[ax + 2])]
+            self.cutbox[n] = cb
+
+    # ---- step counts
+    def n_plain(self, part, ax, v):
+        c = self.const[part][ax]
+        return self.step[ax](v) if c is None else c
+
+    def n_pt(self, part, Q):
+        out = []
+        for ax in (0, 1):
+            c = self.const[part][ax]
+            if c is None:
+                for b, nb in self.cutbox[part][ax]:
+                    if b[0] - EPS <= Q[0] <= b[2] + EPS and b[1] - EPS <= Q[1] <= b[3] + EPS:
+                        c = nb
+                        break
+                else:
+                    c = self.step[ax](Q[ax])
+            out.append(c)
+        return out
+
+    def edges(self, part):
+        """(n_lo, n_hi) per axis of the partition rect"""
+        r = self.rect[part]
+        return [(self.n_plain(part, ax, r[ax]), self.n_plain(part, ax, r[ax + 2])) for ax in (0, 1)]
+
+    def changed(self, part):
+        return any(lo != hi for lo, hi in self.edges(part))
+
+    def new_origin(self, part):
+        e = self.edges(part)
+        o = self.parts[part]["origin_um"]
+        return [round(o[0] + e[0][0] * self.grid, 6), round(o[1] + e[1][0] * self.grid, 6)]
+
+    def new_outline(self, part):
+        e = self.edges(part)
+        w, h = self.types[self.parts[part]["type"]]["outline_um"]
+        return [round(w + (e[0][1] - e[0][0]) * self.grid, 6), round(h + (e[1][1] - e[1][0]) * self.grid, 6)]
+
+    # ---- die-frame rows
+    def locate(self, Q, tol=600.0):
+        """partition holding die point Q (else the nearest within tol, else None)"""
+        best, bd = None, None
+        for n, r in self.rect.items():
+            dx = max(r[0] - Q[0], 0.0, Q[0] - r[2])
+            dy = max(r[1] - Q[1], 0.0, Q[1] - r[3])
+            d = dx + dy
+            if d <= EPS:
+                return n
+            if d <= tol and (bd is None or d < bd):
+                best, bd = n, d
+        return best
+
+    def die_pt(self, Q, part=None):
+        part = part or self.locate(Q)
+        n = self.n_pt(part, Q) if part else [self.step[0](Q[0]), self.step[1](Q[1])]
+        return [round(Q[0] + n[0] * self.grid, 6), round(Q[1] + n[1] * self.grid, 6)] + list(Q[2:])
+
+    def die_rect(self, r, W, H, W2, H2):
+        c = [(r[0] + r[2]) / 2.0, (r[1] + r[3]) / 2.0]
+        part = None
+        for n, q in self.rect.items():
+            if q[0] - EPS <= c[0] <= q[2] + EPS and q[1] - EPS <= c[1] <= q[3] + EPS:
+                part = n
+                break
+        a, b = self.die_pt(r[:2], part), self.die_pt(r[2:], part)
+        out = [a[0], a[1], b[0], b[1]]
+        for i, (old, new) in enumerate(((W, W2), (H, H2), (W, W2), (H, H2))):      # rows on the die outline stay on it
+            if abs(r[i]) <= EPS:
+                out[i] = 0.0
+            elif abs(r[i] - old) <= EPS:
+                out[i] = new
+        return out
+
+    def face_window(self, part, die_face, win):
+        """die-frame window on a partition face: rigid, by the step count at its low end"""
+        ax = 1 if die_face in "EW" else 0
+        n = self.n_plain(part, ax, min(win))
+        return [round(v + n * self.grid, 6) for v in win]
+
+
+class TypeMap:
+    """the type-frame restriction of the field through one instance"""
+
+    def __init__(self, F, part):
+        self.F, self.part = F, part
+        self.p = F.parts[part]
+        self.wh = F.types[self.p["type"]]["outline_um"]
+        self.e = F.edges(part)
+        o = self.p.get("orient", "R0")
+        self.flip = [o in FLIP[0], o in FLIP[1]]
+        self.g = F.grid
+
+    def _d(self, n):
+        """type-frame shift (um) of a die step count pair"""
+        return [((self.e[ax][1] - n[ax]) if self.flip[ax] else (n[ax] - self.e[ax][0])) * self.g for ax in (0, 1)]
+
+    def pt(self, q):
+        d = self._d(self.F.n_pt(self.part, type_to_die(self.p, self.wh, q)))
+        return [round(q[0] + d[0], 6), round(q[1] + d[1], 6)] + list(q[2:])
+
+    def rect(self, r):
+        a, b = self.pt(r[:2]), self.pt(r[2:])
+        return [a[0], a[1], b[0], b[1]]
+
+    def rigid(self, box):
+        """type-frame shift of a rigid body: by the step count at its die-frame lower-left corner (plain map: the body itself)"""
+        p0, p1 = type_to_die(self.p, self.wh, box[:2]), type_to_die(self.p, self.wh, box[2:])
+        lo = [min(p0[0], p1[0]), min(p0[1], p1[1])]
+        return self._d([self.F.n_plain(self.part, ax, lo[ax]) for ax in (0, 1)])
+
+    def window(self, face, win):
+        """1-D window along a type face: rigid, by the step count at its die-frame low end"""
+        ax = 1 if face in "EW" else 0
+        ext = self.wh[ax]
+        base = self.p["origin_um"][ax]
+        die = [base + (ext - v if self.flip[ax] else v) for v in win]
+        n = self.F.n_plain(self.part, ax, min(die))
+        d = ((self.e[ax][1] - n) if self.flip[ax] else (n - self.e[ax][0])) * self.g
+        return [round(v + d, 6) for v in win]
+
+
+def _is_pt(v):
+    return isinstance(v, list) and len(v) in (2, 3) and all(isnum(x) for x in v)
+
+
+def _map_pts(v, f):
+    if _is_pt(v):
+        return f(v)
+    if isinstance(v, list):
+        return [_map_pts(x, f) for x in v]
+    if isinstance(v, dict):
+        return {k: _map_pts(x, f) for k, x in v.items()}
+    return v
+
+
+def _map_rects(v, f):
+    if isinstance(v, list) and len(v) == 4 and all(isnum(x) for x in v):
+        return f(v)
+    if isinstance(v, list):
+        return [_map_rects(x, f) for x in v]
+    if isinstance(v, dict):
+        return {k: _map_rects(x, f) for k, x in v.items()}
+    return v
+
+
+def walk(o, pt, rect, unknown, path=""):
+    """generic row walker: point / rect keys through pt / rect; everything it does not know and that looks like a coordinate is
+    counted in `unknown`"""
+    if isinstance(o, dict):
+        for k, v in list(o.items()):
+            if k in POINT_KEYS:
+                o[k] = _map_pts(v, pt)
+            elif k in RECT_KEYS:
+                o[k] = _map_rects(v, rect)
+            elif k in LENGTH_KEYS or isnum(v) or isinstance(v, (str, bool)) or v is None:
+                continue
+            elif isinstance(v, list) and v and all(isnum(x) for x in v):
+                if len(v) in (2, 3, 4) and any(isinstance(x, float) for x in v) and re.search(r"_um$|xy|rect|site|window|line", k):
+                    unknown[path + "." + k] += 1
+            else:
+                walk(v, pt, rect, unknown, path + "." + (k if not re.search(r"\d", k) else "*"))
+    elif isinstance(o, list):
+        for x in o:
+            walk(x, pt, rect, unknown, path)
+
+
+def map_type(t, M, unknown):
+    """every coordinate row of one type through TypeMap M (in place); outline_um set by the caller"""
+    for key in BOX_PARENTS:
+        for c in t.get(key) or []:
+            if isinstance(c.get("origin_um"), list) and isinstance(c.get("outline_um"), list):
+                d = M.rigid(CS.box(c))
+                c["origin_um"] = [round(c["origin_um"][0] + d[0], 6), round(c["origin_um"][1] + d[1], 6)]
+    for key in RIGID_RECT_PARENTS:
+        for c in t.get(key) or []:
+            if isinstance(c, dict) and isinstance(c.get("rect_um"), list) and len(c["rect_um"]) == 4:
+                d = M.rigid(c["rect_um"])
+                r = c["rect_um"]
+                c["rect_um"] = [round(r[0] + d[0], 6), round(r[1] + d[1], 6), round(r[2] + d[0], 6), round(r[3] + d[1], 6)]
+    for b in t.get("buses") or []:
+        if b.get("window_um") and b.get("face") in ("N", "S", "E", "W"):
+            old = list(b["window_um"])
+            b["window_um"] = M.window(b["face"], old)
+            if isinstance(b.get("pin_um"), list) and all(isnum(x) for x in b["pin_um"]):
+                d = b["window_um"][0] - old[0]
+                b["pin_um"] = [round(x + d, 6) for x in b["pin_um"]]
+    for s in (t.get("ft_slots") or []):
+        for fk, wk in (("in_face", "in_window_um"), ("out_face", "out_window_um")):
+            if s.get(wk) and s.get(fk) in ("N", "S", "E", "W"):
+                s[wk] = M.window(s[fk], s[wk])
+    for s in t.get("spare_slots") or []:
+        if s.get("window_um") and s.get("face") in ("N", "S", "E", "W"):
+            s["window_um"] = M.window(s["face"], s["window_um"])
+    skip = BOX_PARENTS | RIGID_RECT_PARENTS | {"buses", "spare_slots", "outline_um"}
+    for k in list(t):
+        if k in skip:
+            continue
+        if k in POINT_KEYS:
+            t[k] = _map_pts(t[k], M.pt)
+        elif k in RECT_KEYS:
+            t[k] = _map_rects(t[k], M.rect)
+        elif isinstance(t[k], (dict, list)):
+            walk(t[k], M.pt, M.rect, unknown, "." + k)
+
+
+def channel_gap(ra, rb):
+    """schema.Plan.channel_rect for two placed rects"""
+    if ra[2] <= rb[0] + EPS or rb[2] <= ra[0] + EPS:
+        l, r = (ra, rb) if ra[2] <= rb[0] + EPS else (rb, ra)
+        return [l[2], max(l[1], r[1]), r[0], min(l[3], r[3])], 0
+    lo, hi = (ra, rb) if ra[3] <= rb[1] + EPS else (rb, ra)
+    return [max(lo[0], hi[0]), lo[3], min(lo[2], hi[2]), hi[1]], 1
+
+
+def legalize_added_taps(new, tns, plan_path):
+    """an added tap that the re-derived grid (or the outline / a halo) no longer leaves legal (taps.grid_explicit_sites: clear
+    from the outline, every placement box and every earlier tap) moves to the nearest legal site (schema.tap_clear).
+    -> {type: [[name, old xy, new xy]]}"""
+    import schema as S
+    from placement_obstacles import placement_boxes
+    P = S.Plan(new, plan_path)
+    out = {}
+    eps = 1e-8
+    for tn in tns:
+        t = new["partition_types"][tn]
+        table = (t.get("clock") or {}).get("added_taps") or []
+        if not table:
+            continue
+        clear = S.type_tap_clear(t)
+        w, h = t["outline_um"]
+        boxes = list(placement_boxes(t, halo=clear).values())
+        taken = [(x, y) for _, x, y in S._grid_taps(P, tn)]
+        for p in table:
+            x, y = map(float, p["xy"])
+            legal = (clear - eps <= x <= w - clear + eps and clear - eps <= y <= h - clear + eps
+                     and not any(abs(x - a) < clear - eps and abs(y - b) < clear - eps for a, b in taken)
+                     and not any(a + eps < x < c - eps and b + eps < y < d - eps for a, b, c, d in boxes))
+            if not legal:
+                nx, ny = S.tap_clear(t, x, y, taken, strict=True)
+                out.setdefault(tn, []).append([p["name"], [x, y], [round(nx, 6), round(ny, 6)]])
+                p["xy"] = [round(nx, 6), round(ny, 6)]
+                x, y = p["xy"]
+            taken.append((x, y))
+    return out
+
+
+def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None, grid=8.64, cross=True,
+          passive=("elastic", "elastic"), plan_path=None, retap=True):
+    """-> (new plan, report)"""
+    F = Field(raw, types_re, elastic_re, gap, seam_gap, seam_re, grid, cross, passive)
+    new = copy.deepcopy(raw)
+    old_types = raw["partition_types"]
+    W, H = raw["die"]["outline_um"]
+    W2, H2 = round(W + F.step[0].total * grid, 6), round(H + F.step[1].total * grid, 6)
+    rep = {"die_outline_um": [[W, H], [W2, H2]], "steps": [len(F.step[0].u), len(F.step[1].u)],
+           "selected_partitions": len(F.selected), "rigid_cut": {"x": F.rigid_cut[0], "y": F.rigid_cut[1]}, "types": {}}
+    unknown = defaultdict(int)
+    # types: one map per type, identical through every instance
+    by_type = defaultdict(list)
+    for n, p in F.parts.items():
+        by_type[p["type"]].append(n)
+    maps = {}
+    for tn, insts in sorted(by_type.items()):
+        ch = [n for n in insts if F.changed(n)]
+        if not ch:
+            continue
+        outs = []
+        for n in insts:
+            t = copy.deepcopy(old_types[tn])
+            M = TypeMap(F, n)
+            map_type(t, M, unknown if n == insts[0] else defaultdict(int))
+            t["outline_um"] = F.new_outline(n)
+            outs.append((n, t, M))
+        for n, t, _ in outs[1:]:
+            if t != outs[0][1]:
+                raise SystemExit("die_frame_stretch: type %s: instances %s and %s are cut differently by the die map (split the type "
+                                 "or keep it rigid)" % (tn, outs[0][0], n))
+        new["partition_types"][tn] = outs[0][1]
+        maps[tn] = outs[0][2]
+        rep["types"][tn] = {"outline_um": [old_types[tn]["outline_um"], outs[0][1]["outline_um"]],
+                            "selected": bool(re.search(types_re, tn))}
+    # die rows
+    for p in new["partitions"]:
+        p["origin_um"] = F.new_origin(p["name"])
+    new["die"]["outline_um"] = [W2, H2]
+    nrect = {p["name"]: part_rect(p, new["partition_types"]) for p in new["partitions"]}
+    dpt = lambda q: F.die_pt(q)
+    drect = lambda r: F.die_rect(r, W, H, W2, H2)
+    for c in new["die"].get("channels") or []:
+        if "between" in c and all(n in nrect for n in c["between"]):
+            r, vert = channel_gap(nrect[c["between"][0]], nrect[c["between"][1]])
+            if "rect_um" in c:
+                c["rect_um"] = [round(v, 6) for v in r]
+            if "width_um" in c:
+                w = round(r[2] - r[0] if not vert else r[3] - r[1], 6)
+                if abs(w - c["width_um"]) > 1e-3:
+                    rep.setdefault("channel_width_changed", []).append([c.get("name"), c["width_um"], w])
+                    c["width_um"] = w
+        elif "rect_um" in c:
+            c["rect_um"] = drect(c["rect_um"])
+    for k in ("io", "pg"):
+        if k in new["die"]:
+            walk({k: new["die"][k]}, dpt, drect, unknown, ".die")
+    for k in ("clock", "reset"):
+        if isinstance(new.get(k), dict):
+            ins = new[k].pop("in_sites", None) if k == "reset" else None
+            walk(new[k], dpt, drect, unknown, "." + k)
+            if ins is not None:
+                new[k]["in_sites"] = {tn: (maps[tn].pt(v) if tn in maps and _is_pt(v) else v) for tn, v in ins.items()}
+    for pr in new.get("ports") or []:
+        ends = [(s, pr[s]["part"]) for s in ("src", "dst") if pr[s]["part"] in F.parts]
+        if not ends:
+            continue
+        part = ends[0][1]
+        face = pr.get("face")
+        if face and pr.get("window_um"):
+            old = list(pr["window_um"])
+            pr["window_um"] = F.face_window(part, face, old)
+            d = pr["window_um"][0] - old[0]
+            for sg in pr.get("segments") or []:          # a multi-window port is one rigid body: its envelope is the window
+                if sg.get("window_um"):
+                    sg["window_um"] = [round(v + d, 6) for v in sg["window_um"]]
+    # overlaps / die bounds (the map is monotone; rigid bodies are the only way to break it)
+    names = sorted(nrect, key=lambda n: nrect[n][0])
+    bad = []
+    for i, a in enumerate(names):
+        ra = nrect[a]
+        if ra[0] < -EPS or ra[1] < -EPS or ra[2] > W2 + EPS or ra[3] > H2 + EPS:
+            bad.append("partition %s outside the die" % a)
+        for b in names[i + 1:]:
+            rb = nrect[b]
+            if rb[0] >= ra[2] - EPS:
+                break
+            if min(ra[3], rb[3]) - max(ra[1], rb[1]) > EPS:
+                bad.append("partitions %s and %s overlap" % (a, b))
+    rep["placement_errors"] = bad
+    # grid+explicit clock taps follow the new outlines
+    if retap and plan_path:
+        for tn, M in maps.items():
+            ck = new["partition_types"][tn].get("clock") or {}
+            if ck.get("tap_mode") == "grid+explicit":
+                rep["types"][tn]["taps"] = CS.rederive_taps(raw, new, tn, None, plan_path, mpt_fn=M.pt)
+        moved = legalize_added_taps(new, [tn for tn in maps if "taps" in rep["types"][tn]], plan_path)
+        for tn, lst in moved.items():
+            rep["types"][tn]["added_taps_resited"] = lst
+    rep["unknown_rows"] = dict(sorted(unknown.items()))
+    rep["types_changed"] = len(maps)
+    return new, rep
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("plan"); ap.add_argument("out")
+    ap.add_argument("--types", required=True, help="partition types that get the gap rule")
+    ap.add_argument("--elastic", help="partition types that always stretch with the die map (default: --types)")
+    ap.add_argument("--gap-um", type=float, default=100.0)
+    ap.add_argument("--seam-gap-um", type=float, default=None)
+    ap.add_argument("--seam-re", default=None)
+    ap.add_argument("--no-cross", action="store_true", help="no gap rule between cores of two neighbouring partitions")
+    ap.add_argument("--passive-x", choices=("elastic", "rigid"), default="elastic")
+    ap.add_argument("--passive-y", choices=("elastic", "rigid"), default="elastic")
+    ap.add_argument("--grid-um", type=float, default=8.64)
+    ap.add_argument("--no-retap", action="store_true")
+    ap.add_argument("--report")
+    a = ap.parse_args(argv)
+    raw = json.load(open(a.plan))
+    new, rep = apply(raw, a.types, a.elastic, a.gap_um, a.seam_gap_um, a.seam_re, a.grid_um, not a.no_cross,
+                     (a.passive_x, a.passive_y), plan_path=a.plan, retap=not a.no_retap)
+    if rep["placement_errors"]:
+        print("\n".join(rep["placement_errors"][:20]), file=sys.stderr)
+        sys.exit("die_frame_stretch: %d placement errors, nothing written" % len(rep["placement_errors"]))
+    with open(a.out, "x") as f:
+        json.dump(new, f, separators=(",", ":")); f.write("\n")
+    if a.report:
+        json.dump(rep, open(a.report, "w"), indent=1)
+    print(json.dumps({k: v for k, v in rep.items() if k != "types"}))
+
+
+if __name__ == "__main__":
+    main()
