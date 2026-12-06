@@ -93,7 +93,7 @@ def read_table(path, limit):
             raise RowError("%s: not a tt_path_dump v1 table" % path)
         for ln in f:
             w = ln.rstrip("\n").split("\t")
-            if len(w) < 12 or w[0] != "E" or w[11] != "setup":
+            if len(w) < 12 or w[0] != "E" or w[11] not in ("setup", "recovery"):   # recovery = the async-pin check; -setup covers it
                 continue
             if float(w[2]) < limit:
                 rows.append((w[10], w[1], float(w[2])))

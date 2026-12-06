@@ -85,6 +85,14 @@ def test_idempotent_and_byte_copy_without_reset_pairs(tmp_path):
     assert (tmp_path / "o2.json").read_bytes() == pin.read_bytes()             # no table = off
 
 
+def test_recovery_checks_of_async_pins_are_read(tmp_path):
+    tab = tmp_path / "r.tsv"
+    tab.write_text("#tt_path_dump v1 endpoints 1 n 100\n"
+                   "E\tu_x.g_rsreg.rq$_DFF_PN0_/RESETN\t-293.0\t0\t0\t0\t0\t0\t0\t20\tu_rrl_364/q$_DFF_P_/QN\trecovery\t1.0\n")
+    assert W.read_table(str(tab), -42.0) == [("u_rrl_364/q$_DFF_P_/QN", "u_x.g_rsreg.rq$_DFF_PN0_/RESETN", -293.0)]
+
+
+
 def test_refusals():
     with pytest.raises(W.RowError, match="2..4"):
         W.apply(plan(), {T: TABLE}, c=5)
