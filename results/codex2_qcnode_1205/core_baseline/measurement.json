@@ -1,0 +1,22 @@
+{
+  "core": "qfd_tile_nk_a0c",
+  "input_odb_sha256_prefix": "bfa23d1f",
+  "pre_and_post_router_def_identical": true,
+  "def_sha256": "d6e39af2a2293ed5fced23da2ca8df60342f4dfba0ace0af31d4c0339f1c02cd",
+  "def_bytes": 208138457,
+  "native_router_unit": "epyc13 oth-ubuntu-874467-1796523528",
+  "router_json_sha256": "a08fabaf9bebb17e05376fbe3689b9302173e07fd598a45b76bffbf94f707658",
+  "fresh_check_and_scan_unit": "epyc13 oth-ubuntu-767073-1796523200",
+  "fresh_drt_markers": 456,
+  "fresh_drt_short_markers": 0,
+  "fresh_drt_report_sha256_prefix": "85f5cbf74d17d7f9",
+  "timing_scope": "Original six child timing views, independently re-extracted SPEF",
+  "period_ps": 833,
+  "tt_setup_ps": 8.05,
+  "internal_ff_hold_violators": 0,
+  "internal_ff_hold_wns_ps": 0.00,
+  "port_start_ff_hold_violators": 1068,
+  "port_start_ff_hold_wns_ps": -41.25,
+  "routed_evidence_dir": "epyc13:/srv/opentallas-scratch2/claude/CODEX2-QCNODE/core-qual",
+  "merged_status": "Full strict merged DRC requires the rebuilt routed node"
+}

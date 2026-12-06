@@ -1,0 +1,27 @@
+{
+ "stage": "3_2_place_iop",
+ "design": "ot_qwen_tile_node",
+ "dbu": 1000,
+ "expected_outline_um": [
+  47.52,
+  432.0
+ ],
+ "actual_outline_um": [
+  47.52,
+  432.0
+ ],
+ "signal_pins": 2567,
+ "signal_shapes": 2567,
+ "mismatch": [],
+ "extra_terminals": [],
+ "pg": {
+  "VDD": {
+   "required": 10,
+   "missing": []
+  },
+  "VSS": {
+   "required": 10,
+   "missing": []
+  }
+ }
+}
