@@ -1,6 +1,7 @@
 """Validate closure evidence before giving a routed handoff a signed label."""
 import argparse
 import json
+import math
 import re
 from pathlib import Path
 
@@ -35,9 +36,11 @@ def main():
     short = record(paths["short"] / "short_scan.json")
     fresh = record(paths["fresh"] / "counts.json")
     merged = record(paths["merged"] / "owner_status.json")
+    merged_verdict = record(paths["merged"] / "merged/verdict.json")
     tt = timing["checks"]["setup_tt"]
     ff = timing["internal_hold"]
     odb_sha = digest(routed / "6_final.odb")
+    def_sha = digest(routed / "6_final.def")
     if not (
         timing["policy"]["period_ps"] == 833
         and timing["policy"]["uncertainty_setup_ps"] == 0
@@ -47,27 +50,40 @@ def main():
         and router["detailedroute__route__drc_errors"] == 0
         and router["detailedroute__antenna__violating__nets"] == 0
         and short["shapes"] > 0 and short["shorts"] == 0 and short["net_pairs"] == 0
-        and merged["merged_status"] == "PASS"
+        and merged["merged_status"] == merged_verdict["verdict"] == "PASS"
+        and merged_verdict["parent_def_sha256"] == def_sha
+        and fresh["router_metrics_sha256"] == digest(router_json)
         and not merged["streamed_empty_inventory"]["unmodelled_nonmemory"]
         and clock["matched_clock_ports"] == clock["frozen_clock_ports"]
-        and clock["def_sha256"] == digest(routed / "6_final.def")
+        and clock["def_sha256"] == def_sha
         and clock["freeze_sha256"] == digest(kit / "plan_pins.json")
         and odb_sha == fresh["odb_sha256"] == (paths["short"] / "sha256").read_text().split()[0]
     ):
         raise SystemExit("Route, extraction, or audited geometry falls outside the race criteria")
     if not Path(timing["inputs"]["odb"]).samefile(routed / "6_final.odb"):
         raise SystemExit("The timing report targets another database")
+    plan_pins = record(kit / "plan_pins.json")
+    frozen = {pin["name"] for pin in plan_pins["pins"]}
+    tap_rows = {}
     for corner in ("tt", "ff"):
         row = timing["corners"][corner]
         session = (paths["timing"] / corner / "session.tcl").read_text()
         log = (paths["timing"] / corner / "sta.log").read_text()
         if not row["done"] or row["parasitics"] not in ("spef", "rcx") or "read_spef" not in session or "set_propagated_clock" not in session:
             raise SystemExit(f"{corner} has no propagated extracted timing")
-        if not any(line.startswith("SO_CKP ") for line in log.splitlines()):
-            raise SystemExit(f"{corner} has no routed tap row observations")
+        measured = row.get("port_pinflops") or {}
+        ports = {
+            port: {"count": item["n"], "min_ps": item["min"], "max_ps": item["max"]}
+            for port, item in measured.items()
+            if port in frozen and item["n"] > 0 and math.isfinite(item["min"]) and math.isfinite(item["max"])
+        }
+        if not ports or not any(line.startswith("SO_CKP ") for line in log.splitlines()):
+            raise SystemExit(f"{corner} has no extracted tap rows keyed to frozen pin names")
+        tap_rows[corner] = ports
     print(json.dumps(dict(period_ps=833, tt_setup_ps=tt["wns_ps"], ff_internal_hold_ps=ff["wns_ps"],
         router_drc=0, fresh_drc=fresh["fresh_total"], all_layer_short_pairs=0,
         merged_drc=merged["merged_status"], odb_sha256=odb_sha, tap_sites=clock,
+        measured_tap_rows=tap_rows,
         evidence={key: str(value) for key, value in paths.items()}, equivalence="PENDING"), indent=2))
 
 
