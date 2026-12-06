@@ -15,7 +15,7 @@ class FakeGuard:
 def run(args, guard, rm):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        rc = D.main(args, guard=guard, rmtree=rm)
+        rc = D.main(args, guard=guard, rmtree=rm, root_ok=lambda t: False)   # hermetic: a pytest tmp under /srv would take the sudo root fallback
     return rc, out.getvalue()
 
 
