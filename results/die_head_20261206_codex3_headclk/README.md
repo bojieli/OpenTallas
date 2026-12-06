@@ -72,8 +72,11 @@ macro falls within the owner's allowed classes.
 The CUGR arms are on epyc13. The H waiter on epyc10 was still in memory
 admission and was canceled before it started. The epyc13 H input ODB and SDC
 match the original checkpoint SHA-256 values. R uses the reset ECO CTS
-checkpoint, disables the GRT-RC tap prepass, and applies the same layer
-derates and incremental-repair setting as H. The runners are identical.
+checkpoint and uses the same incremental-repair setting as H. The R
+configuration edit deleted the last line before appending its replacement.
+The running R log confirms the default M2/M3 layer adjustments of 0.40.
+The H log confirms the configured 0.06 and 0.025 layer adjustments.
+The runners are identical.
 The admitted units are codex3-headclk-r-cugr-e13.service
 (oth-ubuntu-846142-1796571079) and codex3-headclk-h-cugr-e13.service
 (oth-ubuntu-855589-1796571110).
