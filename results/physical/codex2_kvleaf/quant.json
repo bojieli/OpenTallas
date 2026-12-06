@@ -1,0 +1,64 @@
+{
+  "database": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/quant/quant.odb",
+  "sha256": "f50f690a9440f7c8e86c872f0fa4fc38b4852490992ab7d77c60ba7d8dfbf1af",
+  "period_ps": 833,
+  "basis": "kit_calibrated_placement",
+  "TT": {
+    "reported_slack_cut_ps": 300,
+    "path_limit_per_endpoint": 8,
+    "groups": {
+      "internal": {
+        "pairs_below_gate": 5,
+        "endpoints_below_gate": 5,
+        "worst_ps": -64.16,
+        "start": "u_bound.u_rrl_340/q$_DFF_P_/QN",
+        "end": "u_bound.u_ft_ft1_o_3/eq$_DFF_PN0_/RESETN"
+      },
+      "input_port": {
+        "pairs_below_gate": 0,
+        "endpoints_below_gate": 0,
+        "worst_ps": 9.74,
+        "start": "cland_fstart_in_i_astk_Q__u_strip_u_strip_g_ep_N__u_ep_zo_d1[0]",
+        "end": "u_bound.u_cland_i_astk_Q__u_strip_u_strip_g_ep_N__u_ep_zo_d1/t_rst_n"
+      },
+      "output_port": {
+        "pairs_below_gate": 0,
+        "endpoints_below_gate": 0,
+        "worst_ps": 252.34,
+        "start": "u_bound.u_bout_o_ectl_Q_N_kf/q$_DFF_P_/QN",
+        "end": "o_ectl_Q_N_kf[0]"
+      }
+    },
+    "pair_tsv_sha256": "f174e73a2bb6a3a782e8f8b9c6d712c4cc39ecfae8841e0ad3affbc1dbf3e4fd",
+    "libs_receipt_sha256": "b31f44fdd832c08392c58a962a71698e82bb7810bafce603408c25ffd504eb92"
+  },
+  "FF": {
+    "reported_slack_cut_ps": 300,
+    "path_limit_per_endpoint": 8,
+    "groups": {
+      "output_port": {
+        "pairs_below_gate": 2607,
+        "endpoints_below_gate": 2607,
+        "worst_ps": -27.75,
+        "start": "u_bound.u_bout_o_ectl_Q_N_rq/q[36]$_DFF_P_/QN",
+        "end": "o_ectl_Q_N_rq[36]"
+      },
+      "internal": {
+        "pairs_below_gate": 38,
+        "endpoints_below_gate": 38,
+        "worst_ps": -5.57,
+        "start": "u_bound.u_hst0_t2_rls_a.q[223]$_DFF_P_/QN",
+        "end": "u_bound.u_head0_e2/g_front_1_u_front__q_data_in[201]"
+      },
+      "input_port": {
+        "pairs_below_gate": 0,
+        "endpoints_below_gate": 0,
+        "worst_ps": 48.54,
+        "start": "cland_tstart_in[0]",
+        "end": "u_bound.u_cland_origin/s0$_SDFF_PN0_/D"
+      }
+    },
+    "pair_tsv_sha256": "ef3c4d126e106e2611f46ffc46eb0550670028cf152a8419a6e3a75562e70a04",
+    "libs_receipt_sha256": "1846440363d464c7b596226c3c3c04843f563fedde2c2bca69f3f6f92a3f0a70"
+  }
+}

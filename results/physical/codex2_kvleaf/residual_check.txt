@@ -1,0 +1,2 @@
+CHECK_TT -33.839710 u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.so_q[411]$_DFF_P_/QN u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.xo[210]$_SDFF_PP0_/D
+CHECK_FF_INTERNAL 7.957607 negative_endpoints 0 endpoints_at_or_below_10 40 total_paths 3922

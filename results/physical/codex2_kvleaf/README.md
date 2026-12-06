@@ -18,3 +18,15 @@ The original 5_1_grt.log recorded signal overflow 392003 and clock overflow 8. N
 The quarter macro is 216 × 172.8 µm. Its clock pin rectangle is (108, 86.16)–(108.048, 86.64) µm on M5, at the macro center. Seeding delay cells at that pin places them inside the macro. Its eight buffers therefore had to move outside the footprint.
 
 Adding one BUFx4 to the ft1_o_3 data input cleared the remaining ft1_o_2 → ft1_o_3 internal hold miss. On the resulting legal placement, the direct STA check measured −34.676483 ps TT and +5.849904 ps worst internal FF. The separate FF query from all register clock pins found zero violating internal endpoints. Output-port FF remained −29.43 ps. The calibrated placement estimate on the preceding trim is −139.69 ps TT. These measurements precede routing.
+
+## Calibrated placement candidate
+
+Two legal ECO passes used the kit's calibrated signal wire RC and the same 833 ps constraints. Each inserted BUFx4 delay stages on individual clock pins. Discrete difference constraints used 22.1 ps TT and 16.5 ps FF per stage, based on measured interstage delays at q0. All gates were reread after detailed placement.
+
+| Pass | Added buffers | Targeted pins | Estimated TT worst, ps | Estimated internal FF worst, ps |
+|---|---:|---:|---:|---:|
+| Trim starting point, calibrated RC | 0 | 0 | −139.69 | +7.08 |
+| First discrete plan | 2,626 | 1,207 | −64.16 | −5.57 |
+| Correction using the measured first-pass slack | 87 | 86 | −33.84 | +7.96 |
+
+The independent register-start FF query on the final legalized placement found zero internal violators. Output-port FF was −27.75 ps. This candidate precedes global and detailed routing. The two tab-separated plans contain the instance, clock terminal, and number of stages. Each pass used its own plan as /out/plan.tsv and its own Tcl file. The resulting database is durable at epyc9:/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/residual/residual.odb.
