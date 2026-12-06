@@ -1,10 +1,10 @@
-# AUTOLOOP dry list 2026-12-05 16:22 PST
+# AUTOLOOP dry list 2026-12-05 16:42 PST
 # SETUP rows 75 measured (+15 left out: HBM parked 15) | HELD-REDESIGN 66, NOT-AUTO 4, WATCH 5
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 1, S81 3; held for redesign: KV 29, S81 37
 action	die	type	stage	wns	host	family	owner	why	kit
 WATCH	QC	cbn_q11__cl5cc92dfe	signoff	-50.5	epyc10		QC-CB-SPREAD-R2 (lane silent)	TYPE-STATUS live: epyc10 5_2_route (KIT-WAVE)	/srv/opentallas-scratch2/claude/QC-PG/eco5cc/eco2_x1
 WATCH	QC	cbn_q01__clab6e67f2	signoff	-69.2	epyc10		QC-CB-SPREAD-R2 (lane silent)	TYPE-STATUS live: epyc10 ? (KIT-WAVE)	/srv/opentallas-scratch2/claude/ot-jobs/cbn_q01__clab6e67f2-route-civil-redfish-3301246-1796444902/work/eco2_20261205_170730_3374559/x1
-WATCH	QC	cbn_q11__cl49ae4555	signoff	-82.0	epyc10		QC-CB-SPREAD-R2 (lane silent)	kit-wave row RUNNING/- kw-qwenco-cbnq11cl49ae4555-3-98168	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/items/cbn_q11__cl49ae4555/attempt_2/gen/cbn_q11__cl49ae4555/eco2_20261205_132650_3910526/x1
+WATCH	QC	cbn_q11__cl49ae4555	signoff	-82.0	epyc10		QC-CB-SPREAD-R2 (lane silent)	NOPROG running epyc13 1_2_yosys wen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/items/cbn_q11__cl49ae4555/attempt_3/gen/cbn_q11__cl49ae4555	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/items/cbn_q11__cl49ae4555/attempt_2/gen/cbn_q11__cl49ae4555/eco2_20261205_132650_3910526/x1
 NOT-AUTO	S81	serdes__t1__clb45db5be	signoff	-111.0	intel2	s81_misc	S81-SERDES-TAPSKEW+S81-ALLFIX-INT	family s81_misc is not in the auto list: not launched	/srv/opentallas-scratch2/claude/REDESIGN-SERDES/t1_breg_b/gen/serdes__t1__clb45db5be
 HELD-REDESIGN	S81	serdes__t3	signoff	-118.2	epyc7	s81_misc	S81-SERDES-TAPSKEW+S81-ALLFIX-INT	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/serdes__t3/gen/serdes__t3
 HELD-REDESIGN	S81	col_h9_r0_p4__t1__cl8ef405e8__pv91095415	signoff	-159.7	epyc10	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h9_r0_p4__t1__cl8ef405e8__pv91095415_1203230103/gen/col_h9_r0_p4__t1__cl8ef405e8__pv91095415
