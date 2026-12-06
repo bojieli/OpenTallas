@@ -682,6 +682,9 @@ def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None
             if k not in ("partition_types", "partitions", "ports", "lanes"):
                 follow(new[k])
         rep["split_types"] = dict(sorted(split_of.items()))
+    old_view = raw
+    if split_of:                                 # a split copy starts from its parent type (tap re-derivation, reset post-steps)
+        old_view = dict(raw, partition_types=dict(raw["partition_types"], **{n: raw["partition_types"][t] for n, t in split_of.items()}))
     # die rows
     for p in new["partitions"]:
         p["origin_um"] = F.new_origin(p["name"])
@@ -742,7 +745,7 @@ def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None
         for tn, M in maps.items():
             ck = new["partition_types"][tn].get("clock") or {}
             if ck.get("tap_mode") == "grid+explicit":
-                rep["types"][tn]["taps"] = CS.rederive_taps(raw, new, tn, None, plan_path, mpt_fn=M.pt)
+                rep["types"][tn]["taps"] = CS.rederive_taps(old_view, new, tn, None, plan_path, mpt_fn=M.pt)
         moved = legalize_added_taps(new, [tn for tn in maps if "taps" in rep["types"][tn]], plan_path)
         for tn, lst in moved.items():
             rep["types"][tn]["added_taps_resited"] = lst
@@ -751,9 +754,6 @@ def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None
     if reset_post and plan_path:
         import die_frame_reset as DR
         root = repo_root or str(Path(plan_path).resolve().parents[3])
-        old_view = raw
-        if split_of:                             # a split copy starts from its parent type
-            old_view = dict(raw, partition_types=dict(raw["partition_types"], **{n: raw["partition_types"][t] for n, t in split_of.items()}))
         rep["reset_post"] = DR.post(old_view, new, {tn: M.pt for tn, M in maps.items()}, plan_path, root)
     rep["unknown_rows"] = dict(sorted(unknown.items()))
     rep["types_changed"] = len(maps)

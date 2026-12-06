@@ -221,3 +221,16 @@ def test_split_multi_gives_a_differently_cut_instance_its_own_type():
     assert {p["name"]: p["type"] for p in new["partitions"]}["u2"] == "sta2__i1"
     assert new["budgets"]["some_types"] == ["sta2", "row", "sta2__i1"] and "sta2__i1" in new["reset"]["in_sites"]
     assert not rep["placement_errors"]
+
+
+def test_split_copy_taps_are_rederived_from_the_parent_type(monkeypatch):
+    # LEAF-REG2 RDA100r: KeyError serdes__t16__i1 in rederive_taps (the copy is not a type of the input plan)
+    raw = plan()
+    raw["partition_types"]["sta2"] = {"outline_um": [400.0, 100.0], "buses": [], "clock": {"tap_mode": "grid+explicit"}}
+    raw["partitions"] += [{"name": "u1", "type": "sta2", "origin_um": [0.0, 700.0]}, {"name": "u2", "type": "sta2", "origin_um": [800.0, 700.0]}]
+    raw["die"]["outline_um"] = [1200.0, 800.0]
+    seen = []
+    monkeypatch.setattr(D.CS, "rederive_taps", lambda old, new, tn, ops, path, mpt_fn=None: seen.append((tn, old["partition_types"][tn] is raw["partition_types"]["sta2"])) or {})
+    monkeypatch.setattr(D, "legalize_added_taps", lambda new, tns, path: {})
+    D.apply(raw, "^col_", gap=50.0, grid=10.0, split_multi=True, plan_path="x.json")
+    assert ("sta2__i1", True) in seen
