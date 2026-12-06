@@ -1,0 +1,74 @@
+{
+  "w4-reset": {
+    "period_ps": 833.0,
+    "source_odb_sha256": "746cceff271b49a64f2b017653bbbdfae8f596cc432b95f254710209eceb5e28",
+    "timing": {
+      "TT": {
+        "reset_input_slack_ps": 842.671387,
+        "clock_path": {
+          "tap": "clk_t1",
+          "capture_pin": "u_bound.u_rst_in/q$_DFF_P_/CLK",
+          "kit_tap_arrival_ps": 803.400024,
+          "capture_clock_arrival_ps": 1060.594971,
+          "extracted_tap_to_capture_ps": 257.194947,
+          "reported_uncertainty_delay_ps": null
+        },
+        "overall_setup_ps": -48.980042,
+        "register_start_hold_ps": null,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "feade27f6c03f446664d9cdabeb3392bb8e7cc2d2667fb062846c1bede9b9dc5"
+      },
+      "FF": {
+        "reset_input_slack_ps": -94.344604,
+        "clock_path": {
+          "tap": "clk_t1",
+          "capture_pin": "u_bound.u_rst_in/q$_DFF_P_/CLK",
+          "kit_tap_arrival_ps": -9.4,
+          "capture_clock_arrival_ps": 192.125046,
+          "extracted_tap_to_capture_ps": 201.525046,
+          "reported_uncertainty_delay_ps": 12.5
+        },
+        "overall_setup_ps": null,
+        "register_start_hold_ps": 42.749748,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "192c0c1755bf048da51d4b4c91eda8be33717c39a24d89923a6f68da7c5650b9"
+      }
+    }
+  },
+  "w3-reset": {
+    "period_ps": 833.0,
+    "source_odb_sha256": "16161f21fad27a96a9fe40dda84c75c954f98b316a137f39c2622754eca6fa4d",
+    "timing": {
+      "TT": {
+        "reset_input_slack_ps": 788.26947,
+        "clock_path": {
+          "tap": "clk_t1",
+          "capture_pin": "u_bound.u_rst_in/q$_DFF_P_/CLK",
+          "kit_tap_arrival_ps": 820.099976,
+          "capture_clock_arrival_ps": 1079.69873,
+          "extracted_tap_to_capture_ps": 259.598754,
+          "reported_uncertainty_delay_ps": null
+        },
+        "overall_setup_ps": 21.838198,
+        "register_start_hold_ps": null,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "f5a3c8cabd44d26586e7bfde602092ab97ab19c85199f193c066c02fd8ea7dcf"
+      },
+      "FF": {
+        "reset_input_slack_ps": -57.688896,
+        "clock_path": {
+          "tap": "clk_t1",
+          "capture_pin": "u_bound.u_rst_in/q$_DFF_P_/CLK",
+          "kit_tap_arrival_ps": 7.7,
+          "capture_clock_arrival_ps": 208.442383,
+          "extracted_tap_to_capture_ps": 200.742383,
+          "reported_uncertainty_delay_ps": 12.5
+        },
+        "overall_setup_ps": null,
+        "register_start_hold_ps": 10.094315,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "edb0dc71f26b2aa6f01dfb673b68ec4ab54520eca6029f784c4a43748f186a44"
+      }
+    }
+  }
+}
