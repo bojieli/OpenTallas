@@ -1,0 +1,137 @@
+{
+  "host": "epyc7",
+  "export": "/srv/opentallas-scratch2/claude/CODEX2-BFT/export/e813e6db3769909a",
+  "sha256_manifest": {
+    "6_final.spef": "c14b13948edd858228c74f1adfea09373bbb50087c29efb7bec9fc9e45c4776d",
+    "6_final.def": "ae93a78bfa4406f3ce670a786436481717a206b819526b693d15b075ca9baab8",
+    "6_final.odb": "e813e6db3769909a188f0f6f96dfc63c5db8fb994d87d7e5a0802047d55bdba2",
+    "6_final.v": "4f006a8429008fca8963c1c179da7a05d9be281ddd5549bf94d6fb1bf611464e",
+    "6_final.sdc": "0e5dcd584875b43238c76475ac13d0483ea2be323a502bd8b45acc252111cb38",
+    "ot_s81_bftile__t1.lef": "46578105a036d379a3e4e781fa34203def344f217878fa65184c17e1fc426673",
+    "ot_s81_bftile__t1_tc.lib": "fcd61759eee2d71994bb6e9b1585303b697551d2f517cb2a96fb9069c1f4dcd1",
+    "ot_s81_bftile__t1_bc.lib": "b0d030db2cc8410e35140a78d09e97601a3bae13bde71ff746df4e88ea772b73",
+    "5_2_route.json": "5d05ca6c06db5ca17f4779ea7a02c8b43d1e5c215787b1f5e417b384049f09e1",
+    "constraint.sdc": "b4ef8e764e70738d805fabdfb1fd0fba8dfcb485168c712fb258224d71204993",
+    "signoff.json": "b21c20c8ed57e04abda49650a7515eec46d9043bde65ea25d488ace2d925934a",
+    "fresh.rpt": "6530e60ffec19120886c389a74799d22e83830af9344a4fd897505bee719289c",
+    "shorts.json": "c455a1657383fb41ccfb79ca30b6737a8fb4ec14e7d46c8f87c614d1170258da",
+    "eco.tcl": "3de8ab5a2e81effaa6168fa5bf24068ad9471953a3d9980caff5c21bd62d7e42",
+    "cut_obs.tcl": "af57cd8216c8663fd8f3c78f4301497a3513f89f27e723d95228a551a1dd0826",
+    "merged.gds": "f0a879118a6b2b6fbe4e2d8b49c01c33536888362bade8e7f31cb1a6a8e5299f",
+    "verdict.json": "aba9f32a8ab3d057ba407c90292b71c2ef6229e81e34892c91d966c82d43a522",
+    "run_meta.json": "b4b1a70d00b661d862f3806d06519f1f891073d5d6777932e48f60fbe8b74de0",
+    "parent_cells.json": "1feacf64b6a3ee554974fec05d965580483fae698d04d108a7af3d8109a7078b",
+    "net_witness.json": "33302e962a01ffb55a540b4a5ce9403d541599457cf6ec1b1908dc1e72d05776",
+    "derived_view_provenance.json": "0847e5f8e9ec2ed67cf8e14abee8a3cf9362a70face59ce0af1b17c8f0fea5fb",
+    "ot_s81_bftile__t1_ff.lib": "a4ad2182afb847cfd167de130c4e3e39aa9128de9925216a916c4108bfe32898",
+    "ot_s81_bftile__t1_tt.lib": "bcc733e0864b0be29a4f3892837e6b217579d882f9a1fcc886037396221c5b91",
+    "timing_inputs.sha256": "be06da14d3b16047ecd178fd464c08544fb1ae9acc4978b87ca9a4ed097bc6bb",
+    "timing_inputs.verified": "e8664c018ad02ee88fb16b0d1520cfbc998ad05229d38572f7d27eb70d76d139",
+    "view/ot_s81_bftile__t1.lef": "5237b7466b08179d53f5be236def4225ea6ea74f10fbb62ab2fea4240f3add7e",
+    "view/ot_s81_bftile__t1.gds": "f0a879118a6b2b6fbe4e2d8b49c01c33536888362bade8e7f31cb1a6a8e5299f",
+    "view/ot_s81_bftile__t1_tt.lib": "bcc733e0864b0be29a4f3892837e6b217579d882f9a1fcc886037396221c5b91",
+    "view/ot_s81_bftile__t1_ff.lib": "a4ad2182afb847cfd167de130c4e3e39aa9128de9925216a916c4108bfe32898",
+    "view/abstract_exact_receipt.json": "b8d9b1dac34db3f45b5e238fefc3c267dc79b4809f79ce54c1e45df990712b01",
+    "view/ot_s81_bftile__t1.gds.json": "beb0a6d4f5be6c1b7056675663702db64a2466840f968701a42514575c8bd907"
+  },
+  "units": {
+    "route": "oth-ubuntu-3683874-1796524195",
+    "finish": "oth-ubuntu-428474-1796525236",
+    "fresh": "oth-ubuntu-619219-1796525456",
+    "timing": "oth-ubuntu-627190-1796525465",
+    "short": "oth-ubuntu-619352-1796525456",
+    "merged": "oth-ubuntu-618886-1796525456",
+    "signoff": "oth-ubuntu-605348-1796529925",
+    "export": "oth-ubuntu-641260-1796529963"
+  },
+  "signoff": "SIGNED",
+  "period_ps": 833.0,
+  "tt_setup": {
+    "verdict": "PASS",
+    "wns_ps": 182.63,
+    "tns_ps": 0.0,
+    "violators": 0.0,
+    "sdc_wns_ps": 182.63,
+    "vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 263.462101 samples 1244 missing 0 clocks 1 forwarded_excluded 0",
+    "reason": null
+  },
+  "ff_hold": {
+    "verdict": "PASS",
+    "wns_ps": 6.57,
+    "tns_ps": 0.0,
+    "violators": 0.0,
+    "sdc_wns_ps": -1.56,
+    "overlay": "applied vclk in_min -40 out_min 73",
+    "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 213.127662 samples 1244 missing 0 clocks 1 forwarded_excluded 0",
+    "reason": null
+  },
+  "internal_hold": {
+    "schema": "opentallas.internal_ff_hold.v1",
+    "complete": true,
+    "wns_ps": 0.0,
+    "violators": 0,
+    "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+    "reason": null
+  },
+  "router": {
+    "detailedroute__route__drc_errors__iter:0": 41,
+    "detailedroute__route__drc_errors__iter:1": 41,
+    "detailedroute__route__drc_errors__iter:2": 41,
+    "detailedroute__route__drc_errors__iter:3": 0,
+    "detailedroute__route__drc_errors": 0,
+    "detailedroute__antenna_diodes_count": 0,
+    "detailedroute__antenna__violating__nets": 0,
+    "detailedroute__antenna__violating__pins": 0
+  },
+  "fresh_drt": {
+    "total": 129,
+    "by_type": {
+      "Corner Spacing": 4,
+      "Lef58EolKeepOut": 52,
+      "Metal Spacing": 67,
+      "Lef58SpacingEndOfLine": 5,
+      "Min Width": 1
+    },
+    "identical_to_s2": 129,
+    "added_from_s2": 0,
+    "removed_from_s2": [
+      "violation type: Cut Short\n\tsrcs: net:clk_c6\n\tbbox = (541.5960, 101.3880) - (541.6200, 101.4120) on Layer V4"
+    ]
+  },
+  "all_layer_short": {
+    "db": "/work/run/results/asap7/dp_ot_s81_bftile__t1/base/6_final.odb",
+    "shapes": 24747952,
+    "shorts": 0,
+    "by_layer": {},
+    "examples": [],
+    "net_pairs": 0
+  },
+  "merged": {
+    "verdict": "PASS",
+    "parent_def_sha256": "ae93a78bfa4406f3ce670a786436481717a206b819526b693d15b075ca9baab8",
+    "gating_categories": {},
+    "new_hardcore": 0,
+    "new_parent": 0,
+    "new_unchecked": 0,
+    "merged_markers": 437007,
+    "same_pin_landings": {
+      "SHORT.M4": 336,
+      "SHORT.M5": 1
+    },
+    "hard_cores": [
+      "dsfd_bf_front_roots",
+      "ot_s81_cfg7_seq_bfp",
+      "ot_s81_sstn_base566",
+      "ot_s81_sstn_payload536",
+      "ot_v41_bf16_half",
+      "ot_v41_bf_col3_c"
+    ],
+    "empty_allowed": [
+      "ot_rom_4096x72_m8"
+    ],
+    "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9"
+  },
+  "filled_logic_instances": 10,
+  "allowed_empty_rom_instances": 7,
+  "equivalence": "PENDING"
+}
