@@ -1,5 +1,5 @@
 {
- "name": "qkd_pv_ctl_tbfe1-e1-COMMIT",
+ "name": "qkd_pv_ctl_tbfe1-e1-0efd6b03b",
  "block": "ot_qwen_tp8_pv_wide_ctl_tbf",
  "ref_tile": true,
  "owner": "Claude:PV-ELASTIC-KITS",
@@ -8,7 +8,7 @@
  "peak_ram_gb": 24,
  "source": {
   "branch": "claude/pv-elastic-kits",
-  "commit": "COMMIT",
+  "commit": "0efd6b03b",
   "extra_paths": [
    "physical/asap7_memory_macros/ot_sram_1r1w_32x128_m1",
    "results/arch/kv_floor1_1020",
@@ -196,7 +196,7 @@
   },
   {
    "from": "{RUN}/record/route",
-   "to": "results/rtl/ref_tile/qkd_pv_ctl_tbfe1/qkd_pv_ctl_tbfe1-e1-COMMIT"
+   "to": "results/rtl/ref_tile/qkd_pv_ctl_tbfe1/qkd_pv_ctl_tbfe1-e1-0efd6b03b"
   }
  ],
  "cycles_added": 0,
