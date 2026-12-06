@@ -1,0 +1,20 @@
+ot-run: epyc9          admits     0 GB (avail 220, reserve 0, fresh 0, peak 73.4, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 164/96 running 48 disk 244 GB 
+ot-run: -> epyc9 (will queue: admits 0 GB < 16 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/87852ad73f28 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on renewed-glider as oth-ubuntu-767016-1796564399 after 2 s
+611abf12c777521b0868cc8e632ab40ce61e30c04b3a0bc36f2d2a4e2313a03e  /srv/opentallas-scratch2/claude/CODEX2-LEAF74/pre_hat/gen/ot_s81sl_leaf__t74/run/results/asap7/dp_ot_s81sl_leaf__t74/base/6_final.odb
+62b66238b3f052f6c0fa47dd7b3168ef4058c8e6eeb96c34621673dc41601682  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/merged-prehat/obs.tcl
+8a05e258870c9a06c9ef778817211604b89e41fd55fd088516fc659c6775f1e9  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/merged-prehat/db-trim/clk_freeze.tcl
+2e6bfcbd2c9a4e73d3e253b20d74b569726c2158aa1deff97ac6936fde3f92bc  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/merged-prehat/db-trim/seam_trim.tcl
+84cae9a1d491ff7c6bea546046dfd919e8e736514eafe98ca5e079534954c797  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/merged-prehat/db-trim/trim.tcl
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+seam trim: 3 RECT patch tips pulled back on 2 nets (0 on clock nets skipped)
+TRIM_WIRE_ENCODING_VERIFIED u_bound.w_u_lf4_u_cst_rar_0_Y\[20\] 94
+TRIM_WIRE_ENCODING_VERIFIED net177588 107
+c5de0ef6b010b19603a4cc5de97305da85914cccd2c78049de5407a7dc4a4b20  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/merged-prehat/db-trim/native-test/trimmed.odb
+9b0aef2d721bb1d56ba7161c03b436bbdeb4fa6cfbe7e28e2fca14643f5b8bf4  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/merged-prehat/db-trim/native-test/trimmed.def
+ot-run: RAN on epyc9 (unit oth-ubuntu-767016-1796564399): exit 0
