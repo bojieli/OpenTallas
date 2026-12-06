@@ -84936,3 +84936,10 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/helper unit oth-ubuntu-2406872-1796580030 
 - 2026-12-06T13:51:41-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — job exited;     Completing 60% with 23553 violations. | epyc10 pvcd8810ba — Completing 80% with 31715 violations. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
 2026-12-06T21:51:48Z Full die planned 775, cuts ready 775, tile validation complete 672, failed 1. Units and artifacts under epyc9 CODEX2-HEADDIE/full.
 - 2026-12-06 13:52 PST DIED [QC-PUB] ot-run oth-ubuntu-53099-1796593905 on ubuntu: rc=1 after 69 s, ended 13:52:11, log none, cmd: --mem 18 --threads 2 --dir /srv/opentallas-scratch2/claude/QC-PUB/r002t-landing-capture-1206 --stage /srv/opentallas-scratch2/claude/QC-PUB/ | class=NO-LOG cause=rc 1 after 69 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-06 13:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-06 13:52 PST: 395 running jobs, PROGRESSING 360, PLATEAU 15, SLOW 14, NO-PROGRESS 6 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 sle_st_a_v2__pv4242de79 postcts_gate_FF stage 8.7 h job 12.7 h: no new meaningful log line for 8.2 h; last: SO DONE 1
+  NO-PROGRESS epyc13 tool extract stage 5.7 h job 5.7 h: last event 5.7 h ago, log write 5.7 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 tool extract stage 4.2 h job 4.2 h: last event 4.2 h ago, log write 4.2 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kit 6_report stage 2.0 h job 2.0 h: last event 1.2 h ago, log write 1.2 h ago (139 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kit 6_report stage 2.0 h job 2.0 h: last event 1.2 h ago, log write 1.2 h ago (139 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 cbx_q10__cl89936551 6_report stage 1.5 h job 9.4 h: last event 1.1 h ago, log write 1.0 h ago (32 lines), cpu idle (hung)

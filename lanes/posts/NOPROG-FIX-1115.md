@@ -1654,3 +1654,10 @@
   NO-PROGRESS epyc9 sle_st_a_v2__pv4242de79 postcts_gate_FF stage 7.7 h job 11.7 h: no new meaningful log line for 7.2 h; last: SO DONE 1
   NO-PROGRESS epyc8 dsdv_slice_lepw_mu_C__t1 5_1_grt stage 7.4 h job 19.1 h: grt_overflow best 0 last 443851 rows 2 window-gain 0.0%; stagnant 6.9 h; last event 0.3 h ago, log write 0.3 h ago (1328 lines)
   NO-PROGRESS epyc13 mgd run stage 2.3 h job 2.3 h: last event 2.3 h ago, log write 1.8 h ago (1 lines), cpu idle (hung)
+- 2026-12-06 13:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-06 13:52 PST: 395 running jobs, PROGRESSING 360, PLATEAU 15, SLOW 14, NO-PROGRESS 6 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 sle_st_a_v2__pv4242de79 postcts_gate_FF stage 8.7 h job 12.7 h: no new meaningful log line for 8.2 h; last: SO DONE 1
+  NO-PROGRESS epyc13 tool extract stage 5.7 h job 5.7 h: last event 5.7 h ago, log write 5.7 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 tool extract stage 4.2 h job 4.2 h: last event 4.2 h ago, log write 4.2 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kit 6_report stage 2.0 h job 2.0 h: last event 1.2 h ago, log write 1.2 h ago (139 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kit 6_report stage 2.0 h job 2.0 h: last event 1.2 h ago, log write 1.2 h ago (139 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 cbx_q10__cl89936551 6_report stage 1.5 h job 9.4 h: last event 1.1 h ago, log write 1.0 h ago (32 lines), cpu idle (hung)
