@@ -1,0 +1,13 @@
+{
+  "markers": 753,
+  "by_type": {
+    "Corner Spacing": 163,
+    "Lef58EolKeepOut": 398,
+    "Lef58SpacingEndOfLine": 78,
+    "Metal Spacing": 89,
+    "Min Width": 25
+  },
+  "report_sha256": "813a24647fbd3c524375e53a63d2290c040a9bb1f308b9abae445d794e17e1e3",
+  "report_path": "epyc13:/srv/opentallas-scratch2/claude/CODEX3-QCSUC/station/fresh.rpt",
+  "router_metric": 0
+}
