@@ -9,3 +9,4 @@
 - 2026-12-06 03:40 PST DIED [KV-PVFIX] ot-run oth-ubuntu-1991719-1796553514 on civil-redfish: rc=143 after 3733 s, ended 11:40:43, log /srv/opentallas-scratch2/claude/KV-PVFIX/tC2.otrun.log, cmd: --mem 120 --threads 16 --dir /srv/opentallas-scratch2/claude/KV-PVFIX --hosts epyc10 -- ./run_pilot_erlead.sh tC2 kv3_hg,kv3_hgi,kv3_hgi_v3, | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
 - 2026-12-06 06:37 PST DONE [KV-PVFIX] ot-push-main otpush-civil-redfish-1848696 on civil-redfish: rc=0 after 1 s, ended 14:37:33, log none, cmd: ot-push-main --help
 - 2026-12-06 06:38 PST DONE [KV-PVFIX] ot-push-main otpush-civil-redfish-1849884 on civil-redfish: rc=0 after 43 s, ended 14:38:20, log none, cmd: ot-push-main --dry-run
+- 2026-12-06 06:39 PST DONE [KV-PVFIX] ot-push-main otpush-civil-redfish-1869116 on civil-redfish: rc=0 after 55 s, ended 14:39:18, log none, cmd: ot-push-main 
