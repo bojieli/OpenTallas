@@ -23115,6 +23115,66 @@ def kpg_rules_pass(AP, cfg, st):
         KPG.reset_cache()
 
 
+
+PLACE_HANDOFF_PROBE = r"""
+import json, os, sys
+a = json.loads(sys.argv[1])
+tool = "/srv/opentallas-scratch2/claude/rt/current/tools/fleet/place_handoff.py"
+os.execv(sys.executable, [sys.executable, "-I", tool, a["action"], *a["args"]])
+"""
+
+
+def placement_handoff_identity(rec):
+    if not rec or not rec.get("dir"):
+        return None
+    directory = Path(rec["dir"])
+    try:
+        result = json.loads((directory / "result.json").read_text())
+        spec = json.loads((directory / "spec.json").read_text())
+        if (result["verdict"] != "PASS" or result["stage"] != "geom"
+                or result["kit"] != rec.get("kit")
+                or result["preplace_lec"]["verdict"] not in ("SKIPPED", "EQUIVALENT")):
+            return None
+        host, kit = result["kit"].split(":", 1)
+        work, odb = spec["work"], result["odb"]
+        if not (host and kit.startswith(work + "/gen/") and odb.startswith(kit + "/run/results/")):
+            return None
+        return {"host": host, "event": rec["event"], "work": work, "kit": kit, "odb": odb}
+    except (KeyError, OSError, TypeError, ValueError):
+        return None
+
+
+def placement_handoff_receipt(rec, identity=None):
+    identity = identity or placement_handoff_identity(rec)
+    if not identity:
+        return None
+    receipt = PPV.load(Path(rec["dir"]) / "route_handoff.json")
+    if (all(receipt.get(k) == v for k, v in identity.items())
+            and all(re.fullmatch(r"[a-f0-9]{64}", str(receipt.get(k, ""))) for k in ("sha", "odb_sha256"))):
+        return receipt
+    return None
+
+
+def placement_handoff_pending(AP, rec):
+    identity = placement_handoff_identity(rec)
+    if not identity or placement_handoff_receipt(rec, identity):
+        return False
+    key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:24]
+    args = [identity[k] for k in ("work", "kit", "odb")]
+    result = AP.rpy_detached(identity["host"], PLACE_HANDOFF_PROBE,
+                             {"action": "publish", "args": args}, "route-handoff-publish-" + key, timeout=20)
+    if result.get("pending"):
+        return True
+    if (not result.get("error") and all(result.get(k) == identity[k] for k in ("work", "kit", "odb"))
+            and all(re.fullmatch(r"[a-f0-9]{64}", str(result.get(k, ""))) for k in ("sha", "odb_sha256"))):
+        PPV.write(Path(rec["dir"]) / "route_handoff.json", dict(result, host=identity["host"], event=identity["event"]))
+        AP.log(f"KIT-WAVE ROUTE-HANDOFF {rec['die']}/{rec['item']}@{rec['attempt']} placed {result['odb_sha256'][:12]} "
+               f"archive {result['sha'][:12]}")
+    else:
+        AP.log(f"KIT-WAVE ROUTE-HANDOFF {rec['die']}/{rec['item']}@{rec['attempt']} archive unavailable: {result.get('error', 'invalid receipt')}")
+    return False
+
+
 def enqueue_pass(AP, cfg, st, rec, notices):
     # An already submitted row is immutable here, even if a hold is added later.
     if rec.get("status") == "ENQUEUED":
@@ -23173,6 +23233,8 @@ def enqueue_pass(AP, cfg, st, rec, notices):
             "--lane", d.get("lane", LANE)]
     if AP.DRY:
         AP.log("KIT-WAVE would enqueue: " + " ".join(argv))
+        return
+    if required_route_review(cfg, rec) and placement_handoff_pending(AP, rec):
         return
     if cfg.get("_enqueue_down"):                         # the coord remote failed earlier this tick: do not repeat the backoff
         rc, out, err = 1, "", "enqueue: NOT SUBMITTED: " + cfg["_enqueue_down"]

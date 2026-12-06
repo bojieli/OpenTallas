@@ -2905,6 +2905,9 @@ def submit(st, j, attempt_note=""):
     else:
         argv += ["--", "bash", runner, kit, j["goal"], str(mem), str(thr)]
     argv = evac_wrap(j, argv)
+    if n == 1 and (receipt := j.get("route_handoff")):
+        helper = HERE.parent / "fleet" / "place_handoff.py"
+        argv = [sys.executable, "-I", str(helper), "route", ssh_host(j["host"]), json.dumps(receipt), *argv]
     if DRY:
         log(f"would SUBMIT {j['id']} {j['die']}/{j['type']} {attempt_note}: {' '.join(argv)}")
         return
@@ -4061,6 +4064,7 @@ def admit_new(st, rows, only_new=False, budget=None):
     review_snapshot = None
     for rid, r in sorted(rows.items(), key=lambda kv: (die_priority(kv[1].get("die")), kv[1]["line"])):
         j = st["jobs"].get(rid)
+        handoff = None
         if only_new and j is not None:
             continue
         if not r["error"] and r.get("mode") == "withdraw":
@@ -4094,6 +4098,8 @@ def admit_new(st, rows, only_new=False, budget=None):
                 review_snapshot = wave_review_snapshot()
             if hold_wave_submission(st, r, review_snapshot, event):
                 continue
+            reviewed = review_snapshot[1].get((canonical_die(r["die"]), r["type"], event, r["kit"]))
+            handoff = KW.placement_handoff_receipt(reviewed)
             if j is not None:
                 j.pop("wave_review_reason", None)
         if r["mode"] != "adopt" and r["geom"].upper() == "AUTO":
@@ -4168,6 +4174,19 @@ def admit_new(st, rows, only_new=False, budget=None):
         if p.get("error"):
             log(f"HOLD {rid}: kit probe on {r['host']} failed ({p['error'][:200]}); retry next tick")
             continue
+        if handoff and not p["exists"] and not DRY:
+            recovery = rpy_detached(r["host"], KW.PLACE_HANDOFF_PROBE,
+                                    {"action": "restore", "args": [json.dumps(handoff)]},
+                                    "route-handoff-restore-" + handoff["sha"][:24], timeout=20)
+            if recovery.get("pending"):
+                continue
+            if recovery.get("error"):
+                log(f"ROUTE-HANDOFF {rid} {r['die']}/{r['type']}: {recovery['error'][:200]}")
+            else:
+                p = rpy(r["host"], PROBE_KIT, {"kit": r["path"], "runner": r["runner"]}, timeout=120)
+                if p.get("error"):
+                    continue
+                log(f"ROUTE-HANDOFF {rid} {r['die']}/{r['type']}: {recovery.get('status')} {handoff['odb_sha256'][:12]}")
         # a placed kit (GEOM review is done on 3_place) continues in its run dir: run_kit.sh's make is incremental.
         # A kit that already routed, signed off or failed a gate is never relaunched: that needs a fresh kit.
         la = p.get("log_age_s")
@@ -4203,6 +4222,10 @@ def admit_new(st, rows, only_new=False, budget=None):
             set_status(st, j, "REJECTED", why)
             continue
         j["runner"] = p["runner"]
+        if handoff:
+            j["route_handoff"] = handoff
+        else:
+            j.pop("route_handoff", None)
         j["stage_resume"] = p.get("resume")              # KW-RESUME-1: reused steps + source attempt (PROVENANCE)
         j.pop("hold_why", None)
         trial_why = ("mode trial" if r["mode"] == "trial" else f"goal {r.get('goal')} (diagnostic)" if r.get("goal") in ("cts", "grt")
