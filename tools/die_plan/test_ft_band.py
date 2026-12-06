@@ -142,3 +142,8 @@ def test_allow_long_hops_adds_stations_instead_of_refusing():
 def test_radius_scale_default_and_allow_long_hops_flag_in_cli():
     import inspect
     assert "skip_refused" in inspect.signature(FB.plan_row).parameters
+
+
+def test_added_tap_keys_names_the_keys_row_gate_compares():
+    P = {"partition_types": {"t": {"clock": {"added_taps": [{"name": "clk_t1"}, {"name": "clk_t2"}]}}, "u": {}}}
+    assert FB.added_tap_keys(P) == {"partition_types.t.clock.added_taps[name=clk_t1]", "partition_types.t.clock.added_taps[name=clk_t2]"}

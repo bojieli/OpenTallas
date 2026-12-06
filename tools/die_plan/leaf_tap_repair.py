@@ -30,9 +30,11 @@ def main(argv=None):
     r.add_argument("plan"); r.add_argument("out"); r.add_argument("report"); r.add_argument("--types", required=True)
     a = ap.parse_args(argv)
     Q = json.load(open(a.plan))
+    import ft_band as FB
+    before = FB.added_tap_keys(Q)
     rep = run(Q, a.types, a.plan)
     Path(a.out).write_text(json.dumps(Q, separators=(",", ":")))
-    Path(a.report).write_text(json.dumps(rep, indent=1, default=str) + "\n")
+    Path(a.report).write_text(json.dumps(dict(rep, intended_drops=sorted(before - FB.added_tap_keys(Q))), indent=1, default=str) + "\n")
     print({k: dict(mode=v.get("mode"), moved=len(v.get("legal_moves", [])), renamed=v.get("renamed")) for k, v in rep.items()})
 
 

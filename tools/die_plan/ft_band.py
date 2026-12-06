@@ -414,6 +414,12 @@ def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False, 
     return rep
 
 
+def added_tap_keys(P):
+    """{'partition_types.<t>.clock.added_taps[name=<n>]'}: the plan keys row_gate COMPOSEDROP compares (a retap renumbers / drops added taps)."""
+    return {"partition_types.%s.clock.added_taps[name=%s]" % (tn, e.get("name")) for tn, t in P.get("partition_types", {}).items()
+            for e in ((t.get("clock") or {}).get("added_taps") or [])}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -431,9 +437,10 @@ def main(argv=None):
     import re
     P = json.load(open(a.plan))
     if a.cmd == "row":
+        before = added_tap_keys(P)
         rep = plan_row(P, a.types, a.dx, a.width, a.sides, a.reach, a.set_key, a.grow, a.allow_long_hops, a.skip_refused)
         Path(a.out).write_text(json.dumps(P, separators=(",", ":")))
-        Path(a.report).write_text(json.dumps(rep, indent=1) + "\n")
+        Path(a.report).write_text(json.dumps(dict(rep, intended_drops=sorted(before - added_tap_keys(P))), indent=1) + "\n")
         print({k: len(v.get("ledger", [])) for k, v in rep.items()}); print("REFUSED", {k: v["refused"] for k, v in rep.items() if "refused" in v})
         return
     rep = {}
