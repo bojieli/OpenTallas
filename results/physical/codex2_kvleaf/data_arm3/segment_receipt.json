@@ -1,0 +1,13 @@
+{
+  "base": 481632,
+  "new": 481350,
+  "untouched": 480738,
+  "untouched_different": 0,
+  "missing": [],
+  "extra": [],
+  "dirty_missing": [],
+  "deleted": 817,
+  "added": 535,
+  "new_segments": 5993982,
+  "first_different": []
+}
