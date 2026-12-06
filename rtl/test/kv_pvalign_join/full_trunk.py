@@ -16,6 +16,16 @@ import subprocess
 INST = r"pvw_[01]__u_(?:T[01]Q[01]_\d+_r0|RH_r0)"
 SINK = re.compile(rb'"('+INST.encode()+rb'|pvw_[01]__u_s\d+_j)\.(\w+)\[(\d+)\]": (\[[^\]]*?\](?:", [^\]]+\])?)')
 PORT = re.compile(r"(\w+)\.(\w+)\[(\d+)\]")
+HELD_Y_MODES = ("balanced_held_y", "balanced_held_y_select_mutant")
+REPAIRED_MODES = ("balanced_join_repaired", *HELD_Y_MODES)
+
+
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def load_graph(bind):
@@ -56,7 +66,7 @@ def load_graph(bind):
     return inputs,go
 
 
-def make_top(inputs,go,pair,mode,output,bank_extra=0):
+def make_top(inputs, go, pair, mode, output, bank_extra=0, join_pads=None, header_floor=0):
     prefix=f"pvw_{pair}__u_"
     nodes={n:v for n,v in inputs.items() if n.startswith(prefix)}
     shift={prefix+"ctl":0}
@@ -68,8 +78,9 @@ def make_top(inputs,go,pair,mode,output,bank_extra=0):
     for j in range(32):
         n=prefix+f"s{j}_j"
         a,z,local_go_pipe=go[n]
-        if mode=="balanced_join_repaired":
-            z+=bank_extra-local_go_pipe
+        if mode in REPAIRED_MODES:
+            go_adjust = -local_go_pipe if join_pads is None else join_pads[n]
+            z += bank_extra + go_adjust
         # Generator rs_timing requires head columns 0 and 8 to have equal
         # valid age. Restore this invariant only on the generator reference.
         # The asbuilt case retains the actual command-strip repeater schedule.
@@ -88,6 +99,7 @@ def make_top(inputs,go,pair,mode,output,bank_extra=0):
     pending=set(nodes)
     count=0
     extra=[]
+    saved_held_y_bits = 0
     # A single wire transports each consecutive range with identical depth.
     for n in nodes:
         if "_T" in n:
@@ -100,7 +112,10 @@ def make_top(inputs,go,pair,mode,output,bank_extra=0):
             if any(r[0] not in shift for r in edges):
                 continue
             pending.remove(n)
-            shift[n]=max(shift[src]+z-a for src,_,_,a,z in edges)
+            hdr = n.endswith("RH_r0")
+            shift[n] = max(shift[src] + z - a for src, _, _, a, z in edges)
+            if hdr:
+                shift[n] = max(shift[n], header_floor)
             wires=[]
             for port,bits in specs.items():
                 indices=sorted(bits)
@@ -109,10 +124,22 @@ def make_top(inputs,go,pair,mode,output,bank_extra=0):
                 lines.append(f"wire [{len(bits)-1}:0] {wire};")
                 wires.append(f".{port}({wire})")
                 def edge(k):
-                    src,sp,bit,a,z=bits[k]
-                    d=a if mode in ("gold","asbuilt") else a+shift[n]-shift[src] if mode.startswith("balanced") else z
-                    assert not mode.startswith("balanced") or d>=z
-                    return src,sp,bit,d
+                    src, sp, bit, asbuilt, landed = bits[k]
+                    if mode in ("gold", "asbuilt"):
+                        return src, sp, bit, asbuilt
+                    if not mode.startswith("balanced"):
+                        return src, sp, bit, landed
+                    target = asbuilt + shift[n] - shift[src]
+                    assert target >= landed
+                    if mode in HELD_Y_MODES and port == "y" and k < 256:
+                        # The join holds y between its y_valid pulses. Keep the
+                        # solved select age, but allow y to arrive before it.
+                        assert src.endswith("_j") and sp == "y"
+                        return src, sp, bit, landed
+                    if (mode == "balanced_held_y_select_mutant" and
+                            n == prefix + "T0Q0_3_r0" and port == "s"):
+                        target += 1
+                    return src, sp, bit, target
                 lo=0
                 while lo<len(bits):
                     src,sp,bit,d=edge(lo)
@@ -125,6 +152,9 @@ def make_top(inputs,go,pair,mode,output,bank_extra=0):
                         for bit_index in range(lo,hi+1):
                             added=d-bits[bit_index][-1]
                             if added==0:
+                                if mode in HELD_Y_MODES and port == "y" and bit_index < 256:
+                                    src_bit, _, _, asbuilt, landed = bits[bit_index]
+                                    saved_held_y_bits += asbuilt + shift[n] - shift[src_bit] - landed
                                 continue
                             if extra and extra[-1][:2]==[n,port] and extra[-1][3]==bit_index-1 and extra[-1][4]==added:
                                 extra[-1][3]=bit_index
@@ -136,7 +166,6 @@ def make_top(inputs,go,pair,mode,output,bank_extra=0):
                     else:
                         lines.append(f"assign {q}={a};")
                     lo=hi+1
-            hdr=n.endswith("RH_r0")
             if hdr:
                 wires.extend([".o_beat(beat)",".o_valid(valid)",".o_data(data)",".o_epoch(epoch)"])
             else:
@@ -145,6 +174,8 @@ def make_top(inputs,go,pair,mode,output,bank_extra=0):
             module="qkd_pv_rs_hd_f" if hdr else "qkd_rlyi_258s"
             lines.append(module+" "+n+"("+",".join(wires)+");")
         assert len(pending)<before,pending
+    if output is None:
+        return shift[prefix + "RH_r0"]
     lines.append("endmodule")
     output.write_text("\n".join(lines))
     if mode.startswith("balanced"):
@@ -152,7 +183,10 @@ def make_top(inputs,go,pair,mode,output,bank_extra=0):
         # paths, stage counts and signed receiver timing stay separately auditable.
         output.with_suffix(".pads.json").write_text(json.dumps({
             "fields":["instance","port","lo","hi","additional_cycles"],
-            "intervals":extra,"header_additional_cycles":shift[prefix+"RH_r0"]
+            "intervals": extra,
+            "header_additional_cycles": shift[prefix + "RH_r0"],
+            "added_register_bits": sum((hi - lo + 1) * cycles for _, _, lo, hi, cycles in extra),
+            "saved_held_y_register_bits": saved_held_y_bits,
         },indent=1)+"\n")
     return shift[prefix+"RH_r0"]
 
@@ -160,7 +194,15 @@ def make_top(inputs,go,pair,mode,output,bank_extra=0):
 def main():
     p=argparse.ArgumentParser();p.add_argument("bind",type=Path);p.add_argument("out",type=Path)
     p.add_argument("--bank-extra",type=int,default=0,help="uniform added bank command/data latency; replay canonical and integrated corrected trunk only")
+    p.add_argument("--held-y", action="store_true",
+                   help="replay existing held y paths, timing only the injector controls and moving trunk words")
+    p.add_argument("--held-join-rows", type=Path,
+                   help="use measured retained-sum join-go rows and align both pair headers")
     args=p.parse_args()
+    if args.held_join_rows and not args.held_y:
+        p.error("--held-join-rows requires --held-y")
+    if args.bank_extra < 0:
+        p.error("--bank-extra must be nonnegative")
     out=args.out;out.mkdir(exist_ok=True,parents=True)
     inputs,go=load_graph(args.bind)
     trunk="rtl/qwen_sys/split_20261014/qkd_pv_rtrunk.sv"
@@ -168,34 +210,89 @@ def main():
     md=json.loads((args.bind/"bind_sources.json").read_text())
     assert {v for k,v in md["sha256"].items() if k.endswith("/"+trunk)}=={hashlib.sha256(src).hexdigest()}
     lib=out/"rtrunk.sv";lib.write_bytes(src)
-    summary={}
+    bind_plan_sha = json.loads((args.bind / "provenance_bind.json").read_text())["provenance"]["plan_sha256"]
+    join_pads = None
+    if args.held_join_rows:
+        join_rows = json.loads(args.held_join_rows.read_text())
+        assert join_rows["plan_sha256"] == bind_plan_sha
+        for name, digest in join_rows["input_sha256"].items():
+            assert file_sha256(args.bind / name) == digest, name
+        join_pads = join_rows["go_pad_cycles"]
+        assert len(join_pads) == 64
+
+    def simulate(pair, mode, header_floor=0):
+        stem = f"p{pair}-{mode}"
+        top = out / (stem + ".sv")
+        image = out / (stem + ".vvp")
+        shift = make_top(inputs, go, pair, mode, top, args.bank_extra, join_pads, header_floor)
+        subprocess.run(["iverilog", "-g2012", "-s", "tb", "-o", image,
+                        top, lib, args.bind / "rtl/bind_cells.sv"], check=True)
+        raw = subprocess.check_output(["vvp", image], text=True)
+        (out / (stem + ".log")).write_text(raw)
+        ys = [line.split() for line in raw.splitlines() if line.startswith("Y ")]
+        return shift, {int(row[1]): tuple(row[2:]) for row in ys}
+
+    summary = {}
+    gold = {}
     for pair in range(2):
-        expected=None
-        modes=("gold","balanced_join_repaired") if args.bank_extra else ("gold","asbuilt","bound","balanced","balanced_join_repaired")
+        shift, expected = simulate(pair, "gold")
+        assert len(expected) == 64, (pair, len(expected))
+        for idx, (beat, epoch, data) in enumerate(expected.values()):
+            assert int(beat, 16) == idx % 32 and int(epoch, 16) == (0x61ed if idx < 32 else 0x5f02)
+            want = sum((0xc0de0000 + (idx // 32) * 0x10000 + (idx % 32) * 32 + k) << (32 * k)
+                       for k in range(16))
+            assert int(data, 16) == want, (pair, idx, data, hex(want))
+        gold[pair] = expected
+        summary[f"p{pair}-gold"] = dict(count=len(expected), shift=0, computed_fix_shift=shift,
+                                       wrong_edges=0, wrong_values=0,
+                                       first_edge=min(expected))
+
+    common_first = None
+    if join_pads is not None:
+        common_first = max(min(gold[pair]) + make_top(inputs, go, pair, "balanced_held_y", None,
+                                                     args.bank_extra, join_pads)
+                           for pair in range(2))
+        modes = HELD_Y_MODES
+    else:
+        modes = ("balanced_join_repaired",) if args.bank_extra else ("asbuilt", "bound", "balanced", "balanced_join_repaired")
+        if args.held_y:
+            modes += HELD_Y_MODES
+    for pair in range(2):
+        expected = gold[pair]
+        floor = 0 if common_first is None else common_first - min(expected)
         for mode in modes:
-            stem=f"p{pair}-{mode}"
-            top=out/(stem+".sv");image=out/(stem+".vvp")
-            shift=make_top(inputs,go,pair,mode,top,args.bank_extra)
-            subprocess.run(["iverilog","-g2012","-s","tb","-o",image,top,lib,args.bind/"rtl/bind_cells.sv"],check=True)
-            raw=subprocess.check_output(["vvp",image],text=True);(out/(stem+".log")).write_text(raw)
-            ys=[line.split() for line in raw.splitlines() if line.startswith("Y ")]
-            seq={int(r[1]):tuple(r[2:]) for r in ys}
-            if mode=="gold":
-                expected=seq
-                assert len(expected)==64, (pair,len(expected))
-                for idx,(beat,epoch,data) in enumerate(expected.values()):
-                    assert int(beat,16)==idx%32 and int(epoch,16)==(0x61ed if idx<32 else 0x5f02)
-                    want=sum((0xc0de0000+(idx//32)*0x10000+(idx%32)*32+k)<<(32*k) for k in range(16))
-                    assert int(data,16)==want,(pair,idx,data,hex(want))
-            offset=(0 if mode=="gold" else min(seq)-min(expected)) if seq else 0
-            aligned={k-offset:v for k,v in seq.items()}
-            summary[stem]=dict(count=len(seq),shift=offset,computed_fix_shift=shift,
-                               wrong_edges=len(set(expected)^set(aligned)),
-                               wrong_values=sum(expected[k]!=aligned[k] for k in expected.keys()&aligned.keys()))
-            print(stem,summary[stem],flush=True)
-            if mode.startswith("balanced"):
-                assert shift==offset and expected==aligned
-        (out/"summary.json").write_text(json.dumps(summary,indent=2)+"\n")
+            shift, seq = simulate(pair, mode, floor)
+            offset = min(seq) - min(expected) if seq else 0
+            aligned = {k - offset: v for k, v in seq.items()}
+            stem = f"p{pair}-{mode}"
+            summary[stem] = dict(count=len(seq), shift=offset, computed_fix_shift=shift,
+                                 first_edge=min(seq, default=None),
+                                 wrong_edges=len(set(expected) ^ set(aligned)),
+                                 wrong_values=sum(expected[k] != aligned[k]
+                                                  for k in expected.keys() & aligned.keys()))
+            print(stem, summary[stem], flush=True)
+            if mode == "balanced_held_y_select_mutant":
+                assert expected != aligned, (pair, "one-cycle select fault escaped")
+            elif mode.startswith("balanced"):
+                assert shift == offset and expected == aligned
+                if common_first is not None:
+                    assert min(seq) == common_first
+        (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    if args.held_y:
+        input_paths = ("bind_sinks.json", "bus_groups.json", "bind_core_input_pipe.json",
+                       "bind_sources.json", "rtl/bind_cells.sv")
+        receipt = {
+            "plan_sha256": bind_plan_sha,
+            "held_join_rows_sha256": file_sha256(args.held_join_rows) if args.held_join_rows else None,
+            "common_first_edge": common_first,
+            "input_sha256": {name: file_sha256(args.bind / name) for name in input_paths},
+            "trunk_rtl_sha256": file_sha256(lib),
+            "replay_sha256": file_sha256(Path(__file__)),
+            "bank_extra_cycles": args.bank_extra,
+            "pairs": {str(pair): json.loads((out / f"p{pair}-balanced_held_y.pads.json").read_text())
+                      for pair in range(2)},
+        }
+        (out / "held_y_rows.json").write_text(json.dumps(receipt, indent=2) + "\n")
 
 
 if __name__=="__main__":

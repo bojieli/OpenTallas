@@ -1,0 +1,386 @@
+{
+  "go_plus_return_by_leaf": {
+    "pvw_0__u_s0_j": 179,
+    "pvw_0__u_s1_j": 179,
+    "pvw_0__u_s2_j": 179,
+    "pvw_0__u_s3_j": 179,
+    "pvw_0__u_s4_j": 179,
+    "pvw_0__u_s5_j": 179,
+    "pvw_0__u_s6_j": 179,
+    "pvw_0__u_s7_j": 179,
+    "pvw_0__u_s8_j": 179,
+    "pvw_0__u_s9_j": 179,
+    "pvw_0__u_s10_j": 179,
+    "pvw_0__u_s11_j": 179,
+    "pvw_0__u_s12_j": 179,
+    "pvw_0__u_s13_j": 179,
+    "pvw_0__u_s14_j": 179,
+    "pvw_0__u_s15_j": 179,
+    "pvw_0__u_s16_j": 179,
+    "pvw_0__u_s17_j": 179,
+    "pvw_0__u_s18_j": 179,
+    "pvw_0__u_s19_j": 179,
+    "pvw_0__u_s20_j": 179,
+    "pvw_0__u_s21_j": 179,
+    "pvw_0__u_s22_j": 179,
+    "pvw_0__u_s23_j": 179,
+    "pvw_0__u_s24_j": 179,
+    "pvw_0__u_s25_j": 179,
+    "pvw_0__u_s26_j": 179,
+    "pvw_0__u_s27_j": 179,
+    "pvw_0__u_s28_j": 179,
+    "pvw_0__u_s29_j": 179,
+    "pvw_0__u_s30_j": 179,
+    "pvw_0__u_s31_j": 179,
+    "pvw_1__u_s0_j": 178,
+    "pvw_1__u_s1_j": 181,
+    "pvw_1__u_s2_j": 178,
+    "pvw_1__u_s3_j": 178,
+    "pvw_1__u_s4_j": 178,
+    "pvw_1__u_s5_j": 178,
+    "pvw_1__u_s6_j": 178,
+    "pvw_1__u_s7_j": 178,
+    "pvw_1__u_s8_j": 178,
+    "pvw_1__u_s9_j": 181,
+    "pvw_1__u_s10_j": 178,
+    "pvw_1__u_s11_j": 178,
+    "pvw_1__u_s12_j": 178,
+    "pvw_1__u_s13_j": 178,
+    "pvw_1__u_s14_j": 178,
+    "pvw_1__u_s15_j": 178,
+    "pvw_1__u_s16_j": 178,
+    "pvw_1__u_s17_j": 181,
+    "pvw_1__u_s18_j": 178,
+    "pvw_1__u_s19_j": 178,
+    "pvw_1__u_s20_j": 178,
+    "pvw_1__u_s21_j": 178,
+    "pvw_1__u_s22_j": 178,
+    "pvw_1__u_s23_j": 178,
+    "pvw_1__u_s24_j": 178,
+    "pvw_1__u_s25_j": 181,
+    "pvw_1__u_s26_j": 178,
+    "pvw_1__u_s27_j": 178,
+    "pvw_1__u_s28_j": 178,
+    "pvw_1__u_s29_j": 178,
+    "pvw_1__u_s30_j": 178,
+    "pvw_1__u_s31_j": 178
+  },
+  "production_join": {
+    "profiles": [
+      {
+        "depth": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "pvw_0__u_s0_j",
+          "pvw_0__u_s1_j",
+          "pvw_0__u_s2_j",
+          "pvw_0__u_s3_j",
+          "pvw_0__u_s4_j",
+          "pvw_0__u_s5_j",
+          "pvw_0__u_s6_j",
+          "pvw_0__u_s7_j",
+          "pvw_0__u_s8_j",
+          "pvw_0__u_s9_j",
+          "pvw_0__u_s10_j",
+          "pvw_0__u_s11_j",
+          "pvw_0__u_s12_j",
+          "pvw_0__u_s13_j",
+          "pvw_0__u_s14_j",
+          "pvw_0__u_s15_j",
+          "pvw_1__u_s0_j",
+          "pvw_1__u_s7_j",
+          "pvw_1__u_s8_j",
+          "pvw_1__u_s15_j"
+        ],
+        "shift": 0,
+        "actual": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "fixed_common_stage": 1,
+        "fixed": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "held_go_add": 0,
+        "held_exact": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        }
+      },
+      {
+        "depth": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "names": [
+          "pvw_0__u_s16_j",
+          "pvw_0__u_s17_j",
+          "pvw_0__u_s18_j",
+          "pvw_0__u_s19_j",
+          "pvw_0__u_s20_j",
+          "pvw_0__u_s21_j",
+          "pvw_0__u_s22_j",
+          "pvw_0__u_s23_j",
+          "pvw_1__u_s16_j",
+          "pvw_1__u_s23_j"
+        ],
+        "shift": 0,
+        "actual": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "fixed_common_stage": 1,
+        "fixed": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "held_go_add": 0,
+        "held_exact": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        }
+      },
+      {
+        "depth": [
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "names": [
+          "pvw_0__u_s24_j",
+          "pvw_0__u_s25_j",
+          "pvw_0__u_s26_j",
+          "pvw_0__u_s27_j",
+          "pvw_0__u_s28_j",
+          "pvw_0__u_s29_j",
+          "pvw_0__u_s30_j",
+          "pvw_0__u_s31_j",
+          "pvw_1__u_s24_j",
+          "pvw_1__u_s31_j"
+        ],
+        "shift": 0,
+        "actual": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "fixed_common_stage": 1,
+        "fixed": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "held_go_add": 0,
+        "held_exact": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        }
+      },
+      {
+        "depth": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "pvw_1__u_s1_j",
+          "pvw_1__u_s9_j",
+          "pvw_1__u_s17_j",
+          "pvw_1__u_s25_j"
+        ],
+        "shift": 0,
+        "actual": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "fixed_common_stage": 0,
+        "fixed": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "held_go_add": 0,
+        "held_exact": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        }
+      },
+      {
+        "depth": [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "names": [
+          "pvw_1__u_s2_j",
+          "pvw_1__u_s3_j",
+          "pvw_1__u_s4_j",
+          "pvw_1__u_s5_j",
+          "pvw_1__u_s6_j",
+          "pvw_1__u_s10_j",
+          "pvw_1__u_s11_j",
+          "pvw_1__u_s12_j",
+          "pvw_1__u_s13_j",
+          "pvw_1__u_s14_j"
+        ],
+        "shift": 0,
+        "actual": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 4
+        },
+        "fixed_common_stage": 2,
+        "fixed": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "held_go_add": 1,
+        "held_exact": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "one_stage_early_go_mutant": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 4
+        }
+      },
+      {
+        "depth": [
+          1,
+          2,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "names": [
+          "pvw_1__u_s18_j",
+          "pvw_1__u_s19_j",
+          "pvw_1__u_s20_j",
+          "pvw_1__u_s21_j",
+          "pvw_1__u_s22_j"
+        ],
+        "shift": 0,
+        "actual": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 4
+        },
+        "fixed_common_stage": 2,
+        "fixed": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "held_go_add": 1,
+        "held_exact": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "one_stage_early_go_mutant": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 4
+        }
+      },
+      {
+        "depth": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0
+        ],
+        "names": [
+          "pvw_1__u_s26_j",
+          "pvw_1__u_s27_j",
+          "pvw_1__u_s28_j",
+          "pvw_1__u_s29_j",
+          "pvw_1__u_s30_j"
+        ],
+        "shift": 0,
+        "actual": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "fixed_common_stage": 1,
+        "fixed": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        },
+        "held_go_add": 0,
+        "held_exact": {
+          "observations": 4,
+          "valid_edges": 0,
+          "bad_words": 0
+        }
+      }
+    ],
+    "negative": {
+      "observations": 4,
+      "valid_edges": 0,
+      "bad_words": 4
+    },
+    "reference_count": 4
+  },
+  "bind_core_input_pipe.json": "9baca5deafdc16edb8c5e8f993e9c432e4448b3d41062999f0bb405577aa8340",
+  "bus_groups.json": "82f7b2e6edb8963b7402d1604646abcd859d8aa5b921dd9000559cbd95addad0",
+  "bind_sources.json": "dcf8456eaace0acf12cf81fd03b4a5897032c7872ac6d92cd0db3d1d29a21697"
+}

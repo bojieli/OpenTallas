@@ -57,6 +57,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bind",type=Path)
     parser.add_argument("out",type=Path)
+    parser.add_argument("--held-join", action="store_true",
+                        help="retain sum pipes and repair the join-go and controller return flags only")
     args=parser.parse_args()
     out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
@@ -76,8 +78,14 @@ def main():
                     +[source("rtl/hdc/"+n+".sv") for n in
                       ("ot_hdc_fp32_add_lat","ot_hdc_fastfp","ot_hdc_prefix")]}
     results={}
-    tests,flags=profiles(args.bind)
+    if args.held_join:
+        pipe = json.loads((args.bind / "bind_core_input_pipe.json").read_text())
+        paths, flags, fault_flags = production_join_paths(args.bind, pipe, return_faults=True)
+        tests = {"production_join": paths}
+    else:
+        tests,flags=profiles(args.bind)
     results["go_plus_return_by_leaf"]=flags
+    go_pads = {}
     for name,items in tests.items():
         kind="join" if name=="production_join" else name
         binary=out/name
@@ -102,14 +110,55 @@ def main():
             high=max(depth)
             fixed=scores(ref,replay((high,)*width),high)
             assert fixed["valid_edges"]==fixed["bad_words"]==0
-            result.append(dict(depth=depth,names=names,shift=shift,actual=actual,
-                               fixed_common_stage=high,fixed=fixed))
+            item = dict(depth=depth, names=names, shift=shift, actual=actual,
+                        fixed_common_stage=high, fixed=fixed)
+            if args.held_join:
+                # The held tree sum for bank b must arrive by its first
+                # operand slot (go + 1 + b // 2). No early-sum delay is needed.
+                added = max(0, *(d - shift - (1 + b // 2) for b, d in enumerate(depth[:-1])))
+                fixed_depth = (*depth[:-1], shift + added)
+                held = scores(ref, replay(fixed_depth), shift + added)
+                assert held["valid_edges"] == held["bad_words"] == 0
+                item.update(held_go_add=added, held_exact=held)
+                if added:
+                    mutant_depth = (*depth[:-1], shift + added - 1)
+                    bad = scores(ref, replay(mutant_depth), shift + added - 1)
+                    assert bad["valid_edges"] or bad["bad_words"]
+                    item["one_stage_early_go_mutant"] = bad
+                for leaf in names:
+                    go_pads[leaf] = added
+            result.append(item)
         mutant=(3,)+(0,)*(width-1)
         negative=scores(ref,replay(mutant),0)
         assert negative["valid_edges"] or negative["bad_words"]
         results[name]=dict(profiles=result,negative=negative,reference_count=len(ref))
     for name in ("bind_core_input_pipe.json","bus_groups.json","bind_sources.json"):
         results[name]=sha((args.bind/name).read_bytes())
+    if args.held_join:
+        assert len(go_pads) == 64 and sum(go_pads.values()) > 0
+        target = max(age + go_pads[leaf] for table in (flags, fault_flags) for leaf, age in table.items())
+        intervals = []
+        for leaf, added in sorted(go_pads.items()):
+            if added:
+                intervals.append([leaf, "join_go", 0, 0, added])
+            pair, column = leaf.split("__u_s")
+            index = int(column.removesuffix("_j"))
+            for port, table in (("col_valid", flags), ("col_fault", fault_flags)):
+                delta = target - table[leaf] - added
+                if delta:
+                    intervals.append([pair + "__u_ctl", port, index, index, delta])
+        provenance = json.loads((args.bind / "provenance_bind.json").read_text())["provenance"]
+        receipt = {
+            "plan_sha256": provenance["plan_sha256"],
+            "input_sha256": {name: results[name] for name in
+                             ("bind_core_input_pipe.json", "bus_groups.json", "bind_sources.json")},
+            "go_pad_cycles": go_pads,
+            "go_plus_return_cycles": target,
+            "fields": ["instance", "port", "lo", "hi", "additional_cycles"],
+            "intervals": intervals,
+            "added_register_bits": sum(row[-1] for row in intervals),
+        }
+        (out / "held_join_rows.json").write_text(json.dumps(receipt, indent=2) + "\n")
     (out/"verdict.json").write_text(json.dumps(results,indent=2)+"\n")
 
 
