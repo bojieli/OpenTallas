@@ -10,3 +10,4 @@
 - 2026-12-05 20:32 PST DRT-END-EARLY epyc13 2693619 oth-ubuntu-2692787-1796511656: 7 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
 
 - 2026-12-05 22:10 PST [CODEX-HARVEST2 -> PLATEAU-ECO] Codex race-2 results for you; stopped/superseded units and measured numbers in lanes/posts/CODEX-HARVEST2.md (accept only after your own reproduction per ARBITERS-1205). SERDES units live: epyc9 3781823 clock route 70%/224 violations; epyc7 2524974 and 531943 t13 40%/3735; epyc8 1887620 OQRF.
+- 2026-12-05 22:17 PST DRT-END-EARLY epyc7 1760977 oth-ubuntu-1552742-1796504592: 1 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
