@@ -18,40 +18,44 @@ proc driver {net} {
     foreach t [$net getITerms] {if {[$t getIoType] eq "OUTPUT"} {return [$t getInst]}}
     error "no driver for [$net getName]"
 }
-set name {lkf_nk_head2_e0_g_front_0_u_front_q_data_in[294]$_DFF_P_}
-set ff [dict get $byname $name]
-set ck [$ff findITerm CLK]
-set original [driver [$ck getNet]]
-if {![string match kvsk2_* [$original getName]] || ![string match BUF* [[$original getMaster] getName]]} {
-    error "the selected flop has no previous second-skew branch"
-}
-set delay [driver [[$original findITerm A] getNet]]
-if {![string match HB4* [[$delay getMaster] getName]]} {error "no hold buffer preceding skew driver"}
-set fast [odb::dbInst_create $b [$original getMaster] rank_final_clock]
-$fast setPlacementStatus PLACED
-$fast setLocation {*}[$original getLocation]
-set n [odb::dbNet_create $b rank_final_clock_net]
-$n setSigType CLOCK
-[$fast findITerm A] connect [[$delay findITerm A] getNet]
-[$fast findITerm Y] connect $n
-$ck connect $n
-puts "RESIDUAL one clock stage removed for $name"
+set guard [expr {[file exists /work/headroom.ps] ? 6.0 : 0.0}]
+if {$guard==0} {
+    set name {lkf_nk_head2_e0_g_front_0_u_front_q_data_in[294]$_DFF_P_}
+    set ff [dict get $byname $name]
+    set ck [$ff findITerm CLK]
+    set original [driver [$ck getNet]]
+    if {![string match kvsk2_* [$original getName]] || ![string match BUF* [[$original getMaster] getName]]} {
+        error "the selected flop has no previous second-skew branch"
+    }
+    set delay [driver [[$original findITerm A] getNet]]
+    if {![string match HB4* [[$delay getMaster] getName]]} {error "no hold buffer preceding skew driver"}
+    set fast [odb::dbInst_create $b [$original getMaster] rank_final_clock]
+    $fast setPlacementStatus PLACED
+    $fast setLocation {*}[$original getLocation]
+    set n [odb::dbNet_create $b rank_final_clock_net]
+    $n setSigType CLOCK
+    [$fast findITerm A] connect [[$delay findITerm A] getNet]
+    [$fast findITerm Y] connect $n
+    $ck connect $n
+    puts "RESIDUAL one clock stage removed for $name"
+ }
+set prefix [expr {$guard>0 ? "guard6" : "rank_final"}]
 set buf [[ord::get_db] findMaster BUFx2_ASAP7_75t_R]
 set f [open /work/min.tsv]
 set k 0
 while {[gets $f line]>=0} {
     lassign [split $line "\t"] slack pin launch
-    if {$slack >= 0} continue
+    if {$slack >= $guard} continue
     set pos [string last / $pin]
     if {$pos<0 || ![string match */* $launch]} {error "min.tsv must contain internal paths only"}
     set i [dict get $byname [string range $pin 0 $pos-1]]
     if {[[$i getMaster] isBlock]} {error "no standard-cell site at a hard pin"}
     set p [$i findITerm [string range $pin $pos+1 end]]
     if {$p eq "NULL" || [$p getIoType] ne "INPUT"} {error "missing pin $pin"}
-    set pre [odb::dbInst_create $b $buf rank_final_hold_[incr k]]
+    set pre [odb::dbInst_create $b $buf ${prefix}_hold_[incr k]]
     $pre setLocation {*}[$i getLocation]
     $pre setPlacementStatus PLACED
-    set mid [odb::dbNet_create $b rank_final_data_$k]
+    set mid [odb::dbNet_create $b ${prefix}_data_$k]
     [$pre findITerm A] connect [$p getNet]
     [$pre findITerm Y] connect $mid
     $p connect $mid
