@@ -1,0 +1,113 @@
+{
+  "kit": "/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-t74/kit",
+  "frozen_clock_ports": 137,
+  "emitted_frozen_clock_ports": 137,
+  "missing_clock_ports": [],
+  "unchanged_clock_ports": 130,
+  "moved": [
+    {
+      "port": "clk_c17",
+      "frozen": [
+        "M7",
+        1066.016,
+        607.456
+      ],
+      "emitted": [
+        "M7",
+        1377.056,
+        806.176
+      ],
+      "early_window_row": false
+    },
+    {
+      "port": "clk_c2",
+      "frozen": [
+        "M7",
+        989.792,
+        285.216
+      ],
+      "emitted": [
+        "M7",
+        989.792,
+        164.256
+      ],
+      "early_window_row": false
+    },
+    {
+      "port": "clk_c8",
+      "frozen": [
+        "M7",
+        1066.016,
+        451.936
+      ],
+      "emitted": [
+        "M7",
+        1377.056,
+        166.816
+      ],
+      "early_window_row": false
+    },
+    {
+      "port": "clk_t101",
+      "frozen": [
+        "M7",
+        804.576,
+        189.024
+      ],
+      "emitted": [
+        "M7",
+        804.576,
+        275.424
+      ],
+      "early_window_row": true
+    },
+    {
+      "port": "clk_t103",
+      "frozen": [
+        "M7",
+        837.024,
+        189.024
+      ],
+      "emitted": [
+        "M7",
+        837.024,
+        275.424
+      ],
+      "early_window_row": true
+    },
+    {
+      "port": "clk_t104",
+      "frozen": [
+        "M7",
+        869.408,
+        189.024
+      ],
+      "emitted": [
+        "M7",
+        869.408,
+        275.424
+      ],
+      "early_window_row": true
+    },
+    {
+      "port": "clk_t2",
+      "frozen": [
+        "M7",
+        934.176,
+        152.864
+      ],
+      "emitted": [
+        "M7",
+        934.176,
+        49.184
+      ],
+      "early_window_row": true
+    }
+  ],
+  "early_window_port_count": 107,
+  "input_sha256": {
+    "plan_pins.json": "5683882ef5a01d358636a2c362345163c93050274b4982168a2a58248e852c3e",
+    "io.tcl": "a59025bad347df8acea8ccfb84da1e27b8a62c5031a57df6d1dc5b0a9c7a3490",
+    "constraint.sdc": "bc3424202ed3a952e88e13b8c8c90fd8627597bc0ace73ac26c5aa80d8115d96"
+  }
+}
