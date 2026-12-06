@@ -468,6 +468,17 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
         if rc:
             print("KIT_PREFLIGHT FAIL: autopilot stopped before physical runner", flush=True)
             return rc
+    # KIT-BIND 12-06: sign-off binding (FF binding files, merged-DRC modules, alias step, view shas, finish-script excludes): fail closed, also
+    # under R-MINIMAL (a kit without them signs with ff_ref_missing / merged_gds_drc NOT RUN / no merged check at all)
+    _bind = next((c for c in ([preflight.parent / "kit_signoff_bind.py"] if preflight.is_file() else []) + [kit / "kit_signoff_bind.py"]
+                  if c.is_file()), None)
+    if _bind is None:
+        print("KIT_SIGNOFF_BIND NA (no kit_signoff_bind.py in this runtime)", flush=True)
+    else:
+        _rc = run([sys.executable, "-I", str(_bind), str(kit), "--out", str(kit / ("kit_signoff_bind_" + str(time.time_ns()) + ".json"))])
+        if _rc:
+            print("KIT_SIGNOFF_BIND FAIL: autopilot stopped before physical runner", flush=True)
+            return _rc
     if preflight_only:
         # PREFLIGHT-EARLY-1122 (COORD 21:0x, HEAD w13): kit_wave runs this exact route-chain preflight at gen, before place
         print(f"KIT_PREFLIGHT ROUTE-CHAIN {'PASS' if preflight.is_file() else 'NA (no kit_preflight.py)'}: preflight-only, no runner", flush=True)

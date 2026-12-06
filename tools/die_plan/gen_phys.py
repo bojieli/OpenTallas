@@ -10608,7 +10608,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     # layer, M4/M5 94-100 % blocked over 2-40 % real metal); the post-abstract step re-forms the blanket routing layers M4-M6
     # from the exact export of the same 6_final.odb (abstract_exact.py form: grown by >= min spacing, merged, pin zones open).
     # MERGED-GDS-DRC 11-25: the post-route gate signoff.py requires for kits that bind an exact-abstract view
-    for _ae in ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py"):
+    for _ae in ("abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "kit_signoff_bind.py"):
         shutil.copyfile(Path(__file__).with_name(_ae), kd / _ae)
     shutil.copyfile(Path(__file__).with_name("native_pin_contract.py"), kd / "native_pin_contract.py")
     # SERDES-ECO 12-05 (arm4 recipe): OT_SERDES_FINAL_BIND=1 (gen env) -> run_kit.sh makes the exported 6_final.odb/.v/.def ONE database after the

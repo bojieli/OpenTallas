@@ -82,7 +82,8 @@ MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larg
 PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec58d0d8",
                      "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8",     # f5d86f3007e (core ODBs by digest)
                      "659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7",     # e8fb3c07e86 (before CORRIDOR-GATE)
-     "4732a098f2a88a253f196d5436e1800f330dd9c90afd65615cd84a45d17fab72"}     # d34d6a78d16 (before MDRC-EMPTY clip edge / layout empties)
+     "4732a098f2a88a253f196d5436e1800f330dd9c90afd65615cd84a45d17fab72",     # d34d6a78d16 (before MDRC-EMPTY clip edge / layout empties)
+                     "90c77baa6d9264a0058db1d084e2ab741dbfcac63e698d8ca9ebc6d02b072f40"}     # 171a5415214 (before KIT-BIND hard-core gate)
 
 
 def tool_sha256():
@@ -313,6 +314,24 @@ def judge(cmp, cells, hier=None):
     if hier:
         v["hierarchical_report_only"] = dict(new_hardcore=hier.get("new_hardcore"), new_parent=hier.get("new_parent"))
     return v
+
+
+GENERATED_MACRO = re.compile(r"(?:^|_)(?:sram|rom|dram|pma|phy|pll|cam)(?:_|\d|$)", re.I)    # generated memory / analog macros: empty-allowed
+
+
+def is_hard_core(lef_path):
+    """KIT-BIND 12-06: True for a macro view that fills a hard logic core (not a generated memory / PMA); a core GDS beside the view or
+    in a pack for exactly these LEF bytes, or the declaration OT_MDRC_HARD_CORES (regex over master names), also makes it one."""
+    try:
+        m = macro_name(lef_path)
+    except OSError:
+        return True
+    pat = os.environ.get("OT_MDRC_HARD_CORES")
+    if pat and re.search(pat, m):
+        return True
+    if _candidates(lef_path):
+        return True
+    return not GENERATED_MACRO.search(m)
 
 
 def needs_gate(lef_path):
@@ -898,6 +917,10 @@ def kit_plan(kit):
     kit = Path(kit)
     lefs = sorted(str(p) for p in (kit / "macros").glob("*.lef")) if (kit / "macros").is_dir() else []
     gated = [l for l in lefs if needs_gate(l)]
+    # KIT-BIND 12-06: a hard LOGIC core bound with a blanket view (not gated) was answered NOT-REQUIRED, so a SIGNED record carried no
+    # merged-DRC check at all (arm4 dchn, sle_st_a, hd_host, kv3_sys_SD).  Generated memories / PMA stay empty-allowed (owner 12-05);
+    # every other macro view is a hard core and takes the gate; a core without GDS for these LEF bytes is NOT RUN (never judged as empty).
+    gated = gated + [l for l in lefs if l not in gated and is_hard_core(l)]
     first, first_empty, first_used = _selection(lefs, _first_gds_of)
     try:
         cores, allow_empty, used = _selection(lefs, core_gds_of)
