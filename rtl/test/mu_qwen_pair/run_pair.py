@@ -161,8 +161,10 @@ def rec_mode(work, a):
     assert cimg in (face_include(), REC / 'd2d_cal_image.svh'), \
         f'--cimg {cimg} is neither the include the bound u_cseq reads ({face_include()}) nor the compute record\'s own image'
     link_on = not a.no_link
-    if a.bound_onet and (not link_on or a.qc_fdi or a.epb is not None):
+    if a.bound_onet and (not link_on or a.qc_fdi):
         raise ValueError('bound-onet uses the committed QC FDI and epoch paths')
+    if (a.epb is not None or a.ctl_no_fdi) and a.bound_onet and not a.ctl_bound:
+        raise ValueError('bound-onet: --epb / --ctl-no-fdi are CONTROLS, name them with --ctl-bound (never a PASS verdict)')
     ctl_c = None
     if a.ctl_compute_period:                 # CONTROL: the compute die alone (face T END and sequencer) on another period
         cd = work / 'ctl'; cd.mkdir(parents=True, exist_ok=True)
@@ -174,6 +176,10 @@ def rec_mode(work, a):
     T, H = link['T'], link['H']
     per = sv_int(cimg, 'D2D_TOKEN_PERIOD')
     overrides, bench = [], list(BENCH_BUILT)
+    if a.bound_onet and a.epb is not None and a.epb != BOUND_EPOCH_EDGES:   # KV-PAIR 12-06: package sweep on the bound pair
+        overrides.append(f'CONTROL: bound epoch path = {a.epb} edges = KV relay 5 + package {a.epb - 10} + QC relay 5 (declared package 3)')
+    if a.bound_onet and a.ctl_no_fdi:
+        overrides.append('CONTROL: bound pair WITHOUT the QC FDI glue station (the as-built direct crossing)')
     if a.qc_fdi:
         overrides.append(f'CONTROL: {a.qc_fdi} station on each compute FDI crossing (the bound QC die glue u_bout / u_bin)')
     if ctl_c:
@@ -215,8 +221,8 @@ def rec_mode(work, a):
         txc, txk = txdp(cimg, 'C'), txdp(krec / 'd2d_cal_image.svh', 'K')
         (sdir / 'mu_pair_link_cfg.svh').write_text(f"    localparam [31:0] MU_LINK_TXDP_C = 32'h{txc:08x};\n"
                                                    f"    localparam [31:0] MU_LINK_TXDP_K = 32'h{txk:08x};\n")
-        link = dict(txdp_c=f'{txc:08x}', txdp_k=f'{txk:08x}', epb=BOUND_EPOCH_EDGES if a.bound_onet else (a.epb if a.epb is not None else EPB),
-                    qc_fdi=int(a.bound_onet or a.qc_fdi), phy_lat=5)
+        link = dict(txdp_c=f'{txc:08x}', txdp_k=f'{txk:08x}', epb=(a.epb if a.epb is not None else BOUND_EPOCH_EDGES) if a.bound_onet else (a.epb if a.epb is not None else EPB),
+                    qc_fdi=int((a.bound_onet and not a.ctl_no_fdi) or a.qc_fdi), phy_lat=5)
         if a.bound_onet:
             with (sdir / 'mu_pair_link_cfg.svh').open('a') as cfg:
                 cfg.write("    localparam integer DEFAULT_EPB = 13, DEFAULT_QCFDI = 1;\n")
@@ -226,7 +232,7 @@ def rec_mode(work, a):
         bench = [item for item in bench if not item.startswith('one fwd_epoch')]
         bench.append('D2D link: real die masters / slot link / PHY model (mu_pair_link.sv); its producers are tag shift '
                      'registers of TXDP depth, the face->master relays (4/5/6) and forwarded epoch path are declared in the link manifest')
-        if a.epb is not None and a.epb != EPB:
+        if a.epb is not None and a.epb != EPB and not a.bound_onet:
             overrides.append(f'CONTROL: epoch package delay EPB = {a.epb} (declared {EPB})')
     else:
         overrides.append('CONTROL: no D2D link in the vehicle (--no-link)')
@@ -246,7 +252,7 @@ def rec_mode(work, a):
     if sub is not None:
         sinputs.append(blob(ROOT / CSEQ))
     sinputs += [blob(HERE / 'mk_kv_tb.py'), blob(HERE / 'run_pair.py'), blob(ROOT / 'rtl/test/mu_qwen_1018/tb_mu_kv_boot.sv')]
-    plus = [f'+T11={krec}/target11.hex'] + ([f'+EPB={a.epb}'] if link_on and a.epb is not None else []) + ([f'+QCFDI={a.qc_fdi}'] if a.qc_fdi else [])
+    plus = [f'+T11={krec}/target11.hex'] + ([f'+EPB={a.epb}'] if link_on and a.epb is not None else []) + ([f'+QCFDI={a.qc_fdi}'] if a.qc_fdi else []) + (['+QCFDI=0'] if a.bound_onet and a.ctl_no_fdi else [])
     man = dict(mode='rec', record=str(REC.relative_to(ROOT)), kv_record=str(krec.relative_to(ROOT)), link=link,
                compute_include_substituted=sub is not None, source_sha=subprocess.check_output(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'], text=True).strip(),
                frame=dict(T=T, H=H), face_rom=face_src, face_T_end=fper,
@@ -328,6 +334,8 @@ if __name__ == '__main__':
     ap.add_argument('--record'); ap.add_argument('--cimg'); ap.add_argument('--kviamap'); ap.add_argument('--events')
     ap.add_argument('--ctl-compute-period', type=int); ap.add_argument('--qc-fdi', type=int, default=0, choices=[0, 1])
     ap.add_argument('--bound-onet', action='store_true', help='compose3 QC FDI station and 5+3+5 epoch path')
+    ap.add_argument('--ctl-bound', action='store_true', help='CONTROL: allow --epb / --ctl-no-fdi on the bound pair (KV-PAIR 12-06)')
+    ap.add_argument('--ctl-no-fdi', action='store_true', help='CONTROL: bound pair without the QC FDI glue station')
     ap.add_argument('--kv-record'); ap.add_argument('--no-link', action='store_true'); ap.add_argument('--epb', type=int)
     ap.add_argument('--tag', default='rec'); ap.add_argument('--ctl-face-period', type=int); ap.add_argument('--skip-build', action='store_true')
     ap.add_argument('names', nargs='*'); ap.add_argument('--verilator', default=str(Path.home() / '.local/opentallas-tools/verilator-5.050/bin/verilator'))
