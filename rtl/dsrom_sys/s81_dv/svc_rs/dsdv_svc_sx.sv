@@ -31,9 +31,32 @@
 // MUT (bench negative controls): bit 0 = the right operand's flags are not ORed in; bit 1 = right scatter split off by
 // one head slot.  DSDV_SX_MUT_ORDER (define) = role ROM of a tree whose tiles 0..3 sum as a chain (((t0+t1)+t2)+t3).
 // ---------------------------------------------------------------------------------------------------------------------
+// RTL-STAGES (12-06): extra relay stations per lane class, default 0 = byte-identical netlist.  Pure register stages in the
+// closed dsfd_dvrly_276 relay chain of every face lane (same station master, same instance form), for hop wires the placer
+// leaves longer than one clock (service t4: scatter OUT A -> B and gather IN C -> leaf pin).
+//   OT_SVC_SX_XSO / OT_SVC_SX_XSI : scatter lane, OUT / IN chain.  The scatter is a tree flood with no operand alignment (no role-ROM
+//                                   term depends on it), so any depth per class is functionally safe; the scatter beat reaches the leaf
+//                                   taps / below-node results XSO + XSI cycles per hop later (calendar: edge class 'scatter', +XSO+XSI).
+//   OT_SVC_SX_XGO / OT_SVC_SX_XGI : gather lane, OUT / IN chain.  Operands of a node must still meet: the SAME total
+//                                   X = XGO + XGI is on every gather hop (every face) and the role ROM must be the one made with
+//                                   svc_rs_embed.py --link-extra X --rom-lx (dsdv_svc_sx_roles_lx*.svh, selected by -DOT_SVC_SX_LX in
+//                                   dsdv_svc_sx_hrow); hop = T_OUT + T_IN + X.
+`ifndef OT_SVC_SX_XSO
+`define OT_SVC_SX_XSO 0
+`endif
+`ifndef OT_SVC_SX_XSI
+`define OT_SVC_SX_XSI 0
+`endif
+`ifndef OT_SVC_SX_XGO
+`define OT_SVC_SX_XGO 0
+`endif
+`ifndef OT_SVC_SX_XGI
+`define OT_SVC_SX_XGI 0
+`endif
 module dsdv_svc_sx #(
     parameter integer MUT = 0,
     parameter integer NR = 1,              // relay stations per hop half (IN: NR, OUT: NR + 1)
+    parameter integer XSO = `OT_SVC_SX_XSO, XSI = `OT_SVC_SX_XSI, XGO = `OT_SVC_SX_XGO, XGI = `OT_SVC_SX_XGI,   // RTL-STAGES extra stations
     parameter integer FX = 5,
     parameter integer F12 = 1,
     // S81-P9-FACE (10-23): gather / scatter face masks (bit f = face N / E / S / W; svc_rs_faces.py from the role ROM).
@@ -94,46 +117,46 @@ module dsdv_svc_sx #(
         wire [HW:0] rrt [0:1]; wire [38:0] trt [0:1]; wire [1:0] rf;
         for (f = 0; f < 4; f = f + 1) begin : g_f
             // ---- IN stations (C): face f -> leaf; NR deep.  Gather: one station per half; scatter: the 2 halves share one
-            wire [551:0] gin [0:NR]; wire [275:0] sin [0:NR];
+            wire [551:0] gin [0:NR+XGI]; wire [275:0] sin [0:NR+XSI];
             if (FM_GI[f]) begin : g_gi
                 assign gin[0] = {6'd0, gi_v[f], g_half(gi_d[W*f +: W], r, 1), 6'd0, gi_v[f], g_half(gi_d[W*f +: W], r, 0)};
-                for (j = 0; j < NR; j = j + 1) begin : g_c
+                for (j = 0; j < NR + XGI; j = j + 1) begin : g_c
                     dsdv_sx_rly_in #(.F(f)) u_g0 (.ck(ck), .rs(rst), .i(gin[j][275:0]),   .o(gin[j+1][275:0]));
                     dsdv_sx_rly_in #(.F(f)) u_g1 (.ck(ck), .rs(rst), .i(gin[j][551:276]), .o(gin[j+1][551:276]));
                 end
             end else begin : g_gi0
-                for (j = 0; j <= NR; j = j + 1) begin : g_z assign gin[j] = '0; end
+                for (j = 0; j <= NR + XGI; j = j + 1) begin : g_z assign gin[j] = '0; end
             end
             if (FM_SI[f]) begin : g_si
                 assign sin[0] = {si_v[f], s_half(si_d[SW*f +: SW], r, 1), si_v[f], s_half(si_d[SW*f +: SW], r, 0)};
-                for (j = 0; j < NR; j = j + 1) begin : g_c
+                for (j = 0; j < NR + XSI; j = j + 1) begin : g_c
                     dsdv_sx_rly_in #(.F(f)) u_s  (.ck(ck), .rs(rst), .i(sin[j]),          .o(sin[j+1]));
                 end
             end else begin : g_si0
-                for (j = 0; j <= NR; j = j + 1) begin : g_z assign sin[j] = '0; end
+                for (j = 0; j <= NR + XSI; j = j + 1) begin : g_z assign sin[j] = '0; end
             end
-            assign lgi[f] = gin[NR][HW:0]; assign lgi[4 + f] = gin[NR][276 +: HW + 1];
-            assign lsi[f] = sin[NR][HSW:0]; assign lsi[4 + f] = sin[NR][HSW + 1 +: HSW + 1];
+            assign lgi[f] = gin[NR+XGI][HW:0]; assign lgi[4 + f] = gin[NR+XGI][276 +: HW + 1];
+            assign lsi[f] = sin[NR+XSI][HSW:0]; assign lsi[4 + f] = sin[NR+XSI][HSW + 1 +: HSW + 1];
             // ---- OUT stations (A, B): leaf -> face f; NR + 1 deep ----
-            wire [551:0] gout [0:NR+1]; wire [275:0] sout [0:NR+1];
-            assign face_gout[4*r + f] = gout[NR+1];
-            assign face_sout[4*r + f] = sout[NR+1];
+            wire [551:0] gout [0:NR+1+XGO]; wire [275:0] sout [0:NR+1+XSO];
+            assign face_gout[4*r + f] = gout[NR+1+XGO];
+            assign face_sout[4*r + f] = sout[NR+1+XSO];
             assign gout[0] = {6'd0, lgo[4 + f], 6'd0, lgo[f]};
             assign sout[0] = {lso[4 + f], lso[f]};
             if (FM_GO[f]) begin : g_go
-                for (j = 0; j <= NR; j = j + 1) begin : g_ab
+                for (j = 0; j <= NR + XGO; j = j + 1) begin : g_ab
                     dsdv_sx_rly_out #(.F(f)) u_g0 (.ck(ck), .rs(rst), .i(gout[j][275:0]),   .o(gout[j+1][275:0]));
                     dsdv_sx_rly_out #(.F(f)) u_g1 (.ck(ck), .rs(rst), .i(gout[j][551:276]), .o(gout[j+1][551:276]));
                 end
             end else begin : g_go0
-                for (j = 1; j <= NR + 1; j = j + 1) begin : g_z assign gout[j] = '0; end
+                for (j = 1; j <= NR + 1 + XGO; j = j + 1) begin : g_z assign gout[j] = '0; end
             end
             if (FM_SO[f]) begin : g_so
-                for (j = 0; j <= NR; j = j + 1) begin : g_ab
+                for (j = 0; j <= NR + XSO; j = j + 1) begin : g_ab
                     dsdv_sx_rly_out #(.F(f)) u_s  (.ck(ck), .rs(rst), .i(sout[j]),          .o(sout[j+1]));
                 end
             end else begin : g_so0
-                for (j = 1; j <= NR + 1; j = j + 1) begin : g_z assign sout[j] = '0; end
+                for (j = 1; j <= NR + 1 + XSO; j = j + 1) begin : g_z assign sout[j] = '0; end
             end
         end
         for (b = 0; b < 2; b = b + 1) begin : g_h

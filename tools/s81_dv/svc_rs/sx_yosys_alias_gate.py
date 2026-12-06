@@ -1,14 +1,14 @@
 from pathlib import Path
 import subprocess
 import argparse
-a=argparse.ArgumentParser();a.add_argument('--out',type=Path,required=True);args=a.parse_args()
+a=argparse.ArgumentParser();a.add_argument('--out',type=Path,required=True);a.add_argument('--ref',default='b1a212543',help='revision of the old dsdv_svc_sx.sv (RTL-STAGES: HEAD proves the default-0 netlist identical)');args=a.parse_args()
 w=Path(__file__).resolve().parents[3];d=args.out;d.mkdir(parents=True,exist_ok=True)
 p='rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx.sv'
-old=subprocess.check_output(['git','-C',str(w),'show','b1a212543:'+p],text=True)
+old=subprocess.check_output(['git','-C',str(w),'show',args.ref+':'+p],text=True)
 new=(w/p).read_text()
 (d/'old.sv').write_text(old.replace('module dsdv_svc_sx #(','module sx_old #('))
 (d/'new.sv').write_text(new.replace('module dsdv_svc_sx #(','module sx_new #('))
-mut=new.replace('assign face_gout[4*r + f] = gout[NR+1];','assign face_gout[4*r + f] = gout[NR];')
+mut=new.replace('assign face_gout[4*r + f] = gout[NR+1+XGO];','assign face_gout[4*r + f] = gout[NR+XGO];')
 (d/'mut.sv').write_text(mut.replace('module dsdv_svc_sx #(','module sx_new #('))
 (d/'old.sv').write_text(old.replace('module dsdv_svc_sx #(','module sx_old #(').replace('dsdv_sx_rly_', 'old_sx_rly_'))
 h=(w/'rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx_hrow.sv').read_text();h=h[h.index('module dsdv_svc_sx_hrow #('):];h=h[:h.index(');')+2]

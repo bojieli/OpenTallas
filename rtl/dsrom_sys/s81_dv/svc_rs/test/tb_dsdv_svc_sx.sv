@@ -29,9 +29,17 @@ module tb_dsdv_svc_sx;
 `endif
 `else
 `ifdef OT_SVC_H8
+`ifdef SX_LX
+`include "dsdv_svc_sx_roles_lx_h8.svh"   // RTL-STAGES: link-extra ROM (same offsets the hrow reads)
+`else
 `include "dsdv_svc_sx_roles_h8.svh"
+`endif
+`else
+`ifdef SX_LX
+`include "dsdv_svc_sx_roles_lx.svh"
 `else
 `include "dsdv_svc_sx_roles.svh"
+`endif
 `endif
 `endif
 `ifdef SX_FMASK
@@ -39,6 +47,9 @@ module tb_dsdv_svc_sx;
 `endif
 `ifndef MUT
 `define MUT 0
+`endif
+`ifndef SX_TAIL
+`define SX_TAIL 200   // drain window after the last source beat; RTL-STAGES depths need more (sx_bench.sh sets it)
 `endif
     reg ck = 0, rst = 0;
     always #0.5 ck = ~ck;
@@ -236,7 +247,7 @@ module tb_dsdv_svc_sx;
     initial begin
         integer tot;
         rst = 0; repeat (5) @(posedge ck); rst = 1;
-        wait (cyc > T0 + slot_c[NB-1] + 200);
+        wait (cyc > T0 + slot_c[NB-1] + `SX_TAIL);
         tot = 0; for (int i = 0; i < 16; i++) tot += nt[i];
         $display("SX root %0d/%0d beats (err %0d)  taps %0d/%0d (err %0d)  golden %0d  fault %b",
                  nr, NB, err, tot, 16*NB, terr, ng, flt);

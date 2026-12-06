@@ -224,6 +224,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--nr', type=int, default=1); ap.add_argument('--fx', type=int, default=5)
     ap.add_argument('--root', default=os.path.join(os.path.dirname(__file__), '..', '..', '..'))
     ap.add_argument('--link-extra', type=int, default=0)
+    ap.add_argument('--rom-lx', action='store_true', help='RTL-STAGES: write the link-extra ROM as *_lx*.svh (-DOT_SVC_SX_LX) instead of *_group72*.svh')
     ap.add_argument('--heads', type=int, default=16, choices=(16, 8))   # S81-SVCRS R5: 8 = the H 8 ROMs (*_h8.svh)
     ap.add_argument('--lat', help='svc_sched_lat.json of a bound plan (or env OT_SVC_SCHED_LAT); needs --out')
     ap.add_argument('--out', help='write every output into this directory instead of the tree')
@@ -244,7 +245,7 @@ def main():
     rd = os.path.join(a.root, 'rtl/dsrom_sys/s81_dv/svc_rs'); od = os.path.join(a.root, 'results/arch/s81_dv_1016/svc_rs')
     if a.out: rd = od = a.out
     os.makedirs(rd, exist_ok=True); os.makedirs(od, exist_ok=True)
-    suffix = ('_group72' if a.link_extra else '') + ('_h8' if a.heads == 8 else '')
+    suffix = (('_lx' if a.rom_lx else '_group72') if a.link_extra else '') + ('_h8' if a.heads == 8 else '')
     open(os.path.join(rd, f'dsdv_svc_sx_roles{suffix}.svh'), 'w').write(svh(base, 'sx_role'))
     if mut: open(os.path.join(rd, f'dsdv_svc_sx_roles_mut_order{suffix}.svh'), 'w').write(svh(mut, 'sx_role'))
     loads = {}

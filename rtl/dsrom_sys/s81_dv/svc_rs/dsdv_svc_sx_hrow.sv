@@ -51,12 +51,16 @@ module dsdv_svc_sx_hrow #(
 `ifdef DSDV_SX_MUT_ORDER
 `ifdef OT_SVC_GROUP72
 `include "dsdv_svc_sx_roles_mut_order_group72_h8.svh"
+`elsif OT_SVC_SX_LX   // RTL-STAGES: ROM of svc_rs_embed.py --link-extra X --rom-lx
+`include "dsdv_svc_sx_roles_mut_order_lx_h8.svh"
 `else
 `include "dsdv_svc_sx_roles_mut_order_h8.svh"
 `endif
 `else
 `ifdef OT_SVC_GROUP72
 `include "dsdv_svc_sx_roles_group72_h8.svh"
+`elsif OT_SVC_SX_LX   // RTL-STAGES: ROM of svc_rs_embed.py --link-extra X --rom-lx
+`include "dsdv_svc_sx_roles_lx_h8.svh"
 `else
 `include "dsdv_svc_sx_roles_h8.svh"
 `endif
@@ -65,12 +69,16 @@ module dsdv_svc_sx_hrow #(
 `ifdef DSDV_SX_MUT_ORDER
 `ifdef OT_SVC_GROUP72
 `include "dsdv_svc_sx_roles_mut_order_group72.svh"
+`elsif OT_SVC_SX_LX   // RTL-STAGES: ROM of svc_rs_embed.py --link-extra X --rom-lx
+`include "dsdv_svc_sx_roles_mut_order_lx.svh"
 `else
 `include "dsdv_svc_sx_roles_mut_order.svh"
 `endif
 `else
 `ifdef OT_SVC_GROUP72
 `include "dsdv_svc_sx_roles_group72.svh"
+`elsif OT_SVC_SX_LX   // RTL-STAGES: ROM of svc_rs_embed.py --link-extra X --rom-lx
+`include "dsdv_svc_sx_roles_lx.svh"
 `else
 `include "dsdv_svc_sx_roles.svh"
 `endif
