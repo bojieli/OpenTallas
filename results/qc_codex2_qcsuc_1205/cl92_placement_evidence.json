@@ -1,0 +1,54 @@
+{
+  "block": "slw_su_c__cl92142dac",
+  "period_ps": 833,
+  "corner": "TT",
+  "stage": "post-CTS propagated clock, kit-calibrated placement parasitics",
+  "base_odb_sha256": "7555074176050f024f699d05ced85314174ec7abcf53e8c78b12e2dd672882aa",
+  "rc_overlay_sha256": "0ffa4f36de4737bd65db486363b8ec2a6dafe654999e7869d974d269ab75ea2b",
+  "sdc_sha256": "1a6a8003b0ef0fded06791805af6796fec74cc3294b07840454c1cc2c0104a22",
+  "stages": [
+    {
+      "label": "source",
+      "unit": "oth-ubuntu-2091226-1796522969",
+      "TT_ps": -271.42788125644284,
+      "TNS_ps": -1858.56,
+      "endpoints_reported_below_minus42": 16,
+      "odb": "cts_input.odb",
+      "report_sha256": "2b00348c2a2b74fce5ecaef9678c0f9e932717234a733d596bb6ad90e1a32a3a"
+    },
+    {
+      "label": "repeaters",
+      "unit": "oth-ubuntu-2249034-1796523134",
+      "TT_ps": -365.1474692769629,
+      "TNS_ps": -1247.2499749549297,
+      "endpoints_reported_below_minus42": 7,
+      "odb": "spread.odb",
+      "report_sha256": "04d9804408dfcc30e9ad193683ca7bacfb0b2c2f06727efe8617f52deb3b5649"
+    },
+    {
+      "label": "logic",
+      "unit": "oth-ubuntu-2622065-1796523478",
+      "TT_ps": -605.0878711169842,
+      "TNS_ps": -1148.241395446264,
+      "endpoints_reported_below_minus42": 2,
+      "odb": "logic.odb",
+      "report_sha256": "013b786fff358e31147cde2ab94649511a67b5677e775a4512aef2f3cbc09ae4"
+    },
+    {
+      "label": "all_fanin",
+      "unit": "oth-ubuntu-3107648-1796523851",
+      "TT_ps": -40.16287318781027,
+      "TNS_ps": -345.2026456267838,
+      "endpoints_reported_below_minus42": 0,
+      "odb": "branch.odb",
+      "report_sha256": "f5a05b71b72236dfdea1b7eefa9c4944bfc9eb457ec43e2f4c03f52f84f4050d"
+    }
+  ],
+  "edited_source_to_load_branches": 56,
+  "branch_inserted_repeaters": 122,
+  "FF_status": "pending",
+  "router_drc_status": "pending",
+  "fresh_drc_status": "pending",
+  "short_scan_status": "pending",
+  "export_status": "pending"
+}

@@ -1,1 +1,3 @@
 EAST_MOVE straight3 paths 38 cells 312
+OT_TT_SETUP_REPAIR control TT setup wns -431.33 tns -2609.45
+OT_TT_SETUP_REPAIR straight3 TT setup wns -898.04 tns -1964.89
