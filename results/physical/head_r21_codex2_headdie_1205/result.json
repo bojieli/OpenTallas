@@ -1,0 +1,57 @@
+{
+  "scope": "R21 stitched die metal and exported pins in eight tiles. Macro interiors outside this deck.",
+  "clock_ps": 833,
+  "source_commit": "d34d6a78d160bd9ce442bb5b0e798df09d213afc",
+  "image": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "artifact_host": "epyc9",
+  "artifact_root": "/srv/opentallas-scratch2/claude/CODEX2-HEADDIE/candidate",
+  "source_region": "/srv/opentallas-scratch2/claude/HEAD-NDR/w120",
+  "input_odb_sha256": "1345ab3595740dced9fa27e61331fb97ef8c74a626a75bd3b10357d06d890e57",
+  "odb_sha256": "f6ea789464140ab9ca4f555a4515a92be15fea45957877b61f52749a4c2a644d",
+  "confirmed_deck_sha256": "2910415b76156a56b1c7ee5e9de63bee2f446f76ee0fa749b0da5bd644718edd",
+  "artifact_sha256": {
+    "candidate.def": "3a905439a267764f227515bbc826dcf29811197b322893a20c81352af1af293e",
+    "candidate.gds": "1ec42d990403284b2f893528a9791cc2020524f0e48b961cf412d1a2b140330a",
+    "wband.lyrdb": "7aeb56212bf911a08f2b95c2dff8df442f85e3fc4145023a1e3820ae5fe044a5",
+    "connectivity.json": "f9811dc211da74290a07e06ad3986f69a8a4a5c0765a4660c9f67a685d004b8e",
+    "shorts.json": "6f673ee126e0d3d025a4f0ff4138079af39d7732ccee362a76aa502ee7a442ac"
+  },
+  "source_raw_markers": {
+    "M4.S.5": 106,
+    "M5.S.5": 2,
+    "V7.M8.AUX.2": 1298,
+    "M8.S.7": 17,
+    "M8.S.8": 60,
+    "M9.S.8": 102
+  },
+  "candidate_raw_markers": {
+    "V7.M8.AUX.2": 1298
+  },
+  "separately_reported": [
+    "V7.M8.AUX.2"
+  ],
+  "source_wband_total": 287,
+  "candidate_wband_total": 0,
+  "source_fresh_drt_by_tile": {
+    "t14_24": 6,
+    "t15_24": 25,
+    "t15_22": 31,
+    "t14_23": 18,
+    "t14_21": 17,
+    "t14_22": 21,
+    "t15_23": 39,
+    "t15_21": 8
+  },
+  "candidate_short_scan": {
+    "db": "candidate.odb",
+    "shapes": 29101,
+    "shorts": 0,
+    "by_layer": {},
+    "examples": [],
+    "net_pairs": 0
+  },
+  "source_router_report_total": 3,
+  "candidate_router_5_2_route_json": null,
+  "timing": null,
+  "equivalence": "PENDING"
+}
