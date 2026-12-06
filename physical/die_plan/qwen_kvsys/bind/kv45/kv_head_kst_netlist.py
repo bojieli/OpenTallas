@@ -53,7 +53,7 @@ def leaves(head, t):
     return [f"{head}__g_t_{t}__u_kst0", f"{head}__g_t_{t}__u_kst1"]
 
 
-def derive(text, depth):
+def derive(text, depth, rank=0):
     """the netlist with `depth` kt stations a lane on every head and HXK 13 + depth on every ECTL"""
     if depth not in (1, 2):
         raise ValueError(f"depth {depth}: 1 or 2 (0 is the netlist of record)")
@@ -91,7 +91,7 @@ def derive(text, depth):
         if "qkd_ectl3_kiss_st #(" in line:
             old = f".HXK({HXK0})"
             assert line.count(old) == 1, line[:160]
-            line = line.replace(old, f".HXK({HXK0 + depth})")
+            line = line.replace(old, f".HXK({HXK0 + depth + rank})")
             n["ectl"] += 1
         out.append(line)
     assert n == dict(stk=N_HEADS * LANES, wire=3 * N_HEADS, ectl=N_ECTL) and len(heads) == N_HEADS, (n, len(heads))
@@ -144,10 +144,18 @@ def build_event(depth):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--depth", type=int, default=2)
+    ap.add_argument("--rank", type=int, default=0, help="KV-LAG: declared head front-rank lag R (kv_rank_lag.py): ECTL HXK = 13 + depth + R; with --rank the netlist is written to --rank-out only")
+    ap.add_argument("--rank-out")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--event", action="store_true")
     a = ap.parse_args()
-    net = derive(gzip.decompress(SRC.read_bytes()).decode(), a.depth)
+    net = derive(gzip.decompress(SRC.read_bytes()).decode(), a.depth, a.rank)
+    if a.rank:
+        if not a.rank_out:
+            sys.exit("--rank needs --rank-out (the committed netlist of record is never rewritten)")
+        Path(a.rank_out).write_bytes(gzip.compress(net.encode(), mtime=0))
+        print(f"wrote {a.rank_out}: depth {a.depth} rank {a.rank}: {N_ECTL} ECTL HXK {HXK0 + a.depth + a.rank}")
+        sys.exit(0)
     f_net, f_map, f_cmp = outs(a.depth)
     if a.check:
         ok = f_net.is_file() and gzip.decompress(f_net.read_bytes()).decode() == net

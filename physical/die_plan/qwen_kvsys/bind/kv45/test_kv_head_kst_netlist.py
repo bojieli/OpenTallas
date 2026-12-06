@@ -80,3 +80,13 @@ def test_committed_depth_two_netlist_is_fresh():
     m = _mod()
     net = m.derive(gzip.decompress(m.SRC.read_bytes()).decode(), 2)
     assert gzip.decompress(m.outs(2)[0].read_bytes()).decode() == net
+
+
+def test_rank_raises_only_the_ectl_hxk():
+    """KV-LAG 12-06: --rank R = the declared head front-rank lag; ECTL HXK 13 + depth + R, nothing else differs from rank 0"""
+    m = _mod()
+    src = gzip.decompress(m.SRC.read_bytes()).decode()
+    base, ranked = m.derive(src, 2), m.derive(src, 2, 4)
+    assert re.findall(r"[.]HXK\((\d+)\)", base) == ["15"] * 32
+    assert re.findall(r"[.]HXK\((\d+)\)", ranked) == ["19"] * 32
+    assert re.sub(r"[.]HXK\(\d+\)", "", base) == re.sub(r"[.]HXK\(\d+\)", "", ranked)

@@ -26,6 +26,26 @@ cp "$H/asbuilt_rtl6/kv_flags.env" "$H/asbuilt_rtl6/SOURCE_COMMIT" "$AS/"
 for f in "$H"/asbuilt_rtl6/*.json.gz; do zcat "$f" > "$AS/$(basename "${f%.gz}")"; done
 BG=$B/bus_groups.json; [ -f "$BG" ] || { zcat "$B/bus_groups.json.gz" > "$O/bus_groups.json"; BG=$O/bus_groups.json; }
 KST=${KST:-$(python3 "$H/kst.py" "$BG")}; echo "KST $KST"
+# KV-LAG 12-06: the head kt station depth OT_KV_HEAD_KST of the compile follows the BOUND die: the ECTL HXK in its netlist is
+# 13 + KST + R (R = the declared front-rank lag, OT_KV_RANK_DECLARED).  Before this the compile ran at KST 0 on a kst2 die
+# (d_qk 3 instead of 5).  An explicit OT_KV_HEAD_KST is kept; a netlist with mixed HXK values is refused.
+NL=$(ls "$B"/die_bound_native_mission_lc*.v 2>/dev/null | head -1 || true)
+if [ -z "${OT_KV_HEAD_KST:-}" ] && [ -n "$NL" ]; then
+  HX=$(grep -o '[.]HXK([0-9]*)' "$NL" | sort -u | sed 's/[^0-9]//g' | tr '\n' ' ')
+  set -- $HX
+  if [ "$#" = 1 ]; then
+    RL=0
+    [ -z "${OT_KV_RANK_DECLARED:-}" ] || RL=$(python3 -I -c "import sys;sys.path.insert(0,'$R/tools/qwen_kv_die');import kv_rank_lag;print(kv_rank_lag.load(sys.argv[1])['R'])" "$OT_KV_RANK_DECLARED")
+    case "$NL" in
+      *_kst[0-9].v|*_kst[0-9].v.gz) KD=$(echo "$NL" | sed 's/.*_kst\([0-9]\)[.]v.*/\1/') ;;   # the netlist names its station depth
+      *) KD=$(( $1 - 13 - RL )) ;;
+    esac
+    [ "$KD" = "$(( $1 - 13 - RL ))" ] || echo "WARN: ECTL HXK $1 != 13 + KST $KD + R $RL (hardened ECTLK / bound netlist not rebuilt for the declared rank)" >&2
+    [ "$KD" -ge 0 ] && [ "$KD" -le 2 ] || { echo "REFUSED: bound die ECTL HXK $1 - 13 - R $RL = KST $KD outside 0..2" >&2; exit 5; }
+    export OT_KV_HEAD_KST=$KD
+  elif [ "$#" -gt 1 ]; then echo "REFUSED: bound die ECTL HXK values differ: $HX" >&2; exit 5; fi
+fi
+echo "HEAD_KST ${OT_KV_HEAD_KST:-0} (die netlist ${NL:-none})"
 # TOK-KV-4 10-29: the HOST record relay of THIS bind (landed out + back) -> pair image TXD K[1] + WITNESS placements
 HRT=${HRT:-$(python3 "$H/kst.py" --host-rt "$BG")}; echo "HRT $HRT"
 # KV-FN-7 10-31: the embedding provider relay of THIS bind (kvs_emb row_tx across lanes) -> TXD K[2] + earlier K port-2 slots

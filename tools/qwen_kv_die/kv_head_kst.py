@@ -44,14 +44,29 @@ def depth(env=None):
     return d
 
 
+RANK_FLAG = 'OT_KV_RANK_DECLARED'
+
+
+def rank_lag(env=None):
+    """KV-LAG 12-06: the declared head front-rank lag R (cycles) of the die = max over the head columns of their declared
+    NET register ranks relative to the flat compiled column (kv_rank_lag.py).  OT_KV_RANK_DECLARED = path of the declared
+    table; unset = 0 = byte-identical outputs everywhere.  The score leaves the head R edges later whichever column carries
+    the rank, because the K-tree adds all lanes at one edge (the other columns are padded to R by their lane stations)."""
+    p = (os.environ if env is None else env).get(RANK_FLAG)
+    if not p:
+        return 0
+    import kv_rank_lag
+    return kv_rank_lag.load(p)['R']
+
+
 def hxk(base, kst=None):
-    """control-tile score tag depth for a head with kst stations"""
-    return base + (depth() if kst is None else kst)
+    """control-tile score tag depth for a head with kst stations (+ the declared front-rank lag)"""
+    return base + (depth() if kst is None else kst) + rank_lag()
 
 
 def d_qk(base, kst=None):
-    """attention calendar D_QK for a head with kst stations"""
-    return base + (depth() if kst is None else kst)
+    """attention calendar D_QK for a head with kst stations (+ the declared front-rank lag)"""
+    return base + (depth() if kst is None else kst) + rank_lag()
 
 
 def leaves(kst):
