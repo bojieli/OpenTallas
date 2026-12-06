@@ -14,22 +14,26 @@ esac
 kit="$out/kit"
 rel=asap7/dp_svc_hi_dsdv_svc_rs__t4/base
 base="$kit/run/results/$rel"
-export PATH="$parent/bin:$PATH" SIGNOFF_DOCKER="$parent/bin/docker"
+support="$parent"
+if [[ -s "$out/provenance/followup-source" ]]; then support="$out"; fi
+export PATH="$support/bin:$PATH" SIGNOFF_DOCKER="$support/bin/docker"
 export SVC_ROUTE_SCRIPTS="$out/flow-scripts"
 (cd "$route/export" && sha256sum --check SHA256SUMS)
 image=$(head -1 "$out/provenance/stage1-image")
 test "$(docker image inspect --format '{{.Id}}' "$image")" = "$(tail -1 "$out/provenance/stage1-image")"
 test ! -e "$kit/signoff/signoff.json"
-cp -p "$parent/synth/input.json" "$out/input.json"
-synthsrc="$parent/synth/kit/run/results/$rel"
-for f in "$synthsrc"/1*; do
-    [[ -f "$f" ]] || continue
-    if [[ ! -e "$base/${f##*/}" ]]; then ln "$f" "$base/${f##*/}"; fi
-done
-for f in audit.sh audit-geometry.sh coverage.py fresh.tcl short_scan.py receipt.py clock_period.py tap_sink_receipt.py; do
-    cp -p "$parent/$f" "$out/$f"
-done
-cp -a "$parent/bin" "$out/bin"
+if [[ "$support" != "$out" ]]; then
+    cp -p "$parent/synth/input.json" "$out/input.json"
+    synthsrc="$parent/synth/kit/run/results/$rel"
+    for f in "$synthsrc"/1*; do
+        [[ -f "$f" ]] || continue
+        if [[ ! -e "$base/${f##*/}" ]]; then ln "$f" "$base/${f##*/}"; fi
+    done
+    for f in audit.sh audit-geometry.sh coverage.py fresh.tcl short_scan.py receipt.py clock_period.py tap_sink_receipt.py; do
+        cp -p "$parent/$f" "$out/$f"
+    done
+    cp -a "$parent/bin" "$out/bin"
+fi
 set +e
 docker run --rm --cpus=16 --memory=64g --memory-swap=64g -v "$kit:/work" \
     -w /OpenROAD-flow-scripts/flow -e OT_DEFER_PARTITION_IR=1 "$image" bash -c '
