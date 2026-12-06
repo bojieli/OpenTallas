@@ -461,7 +461,8 @@ def bind_summary(bind_dir):
     for x in e:
         k = str(x).split()[0] if str(x).split() else "?"
         cl[k] = cl.get(k, 0) + 1
-    return dict(report=True, errors=len(e), classes=cl, first=[str(x)[:240] for x in e[:12]])
+    return dict(report=True, errors=len(e), classes=cl, first=[str(x)[:240] for x in e[:12]],
+                advisories=[str(x)[:240] for x in (r.get("advisories") or [])[:12]])
 
 
 def r8_only(rep):
@@ -868,6 +869,13 @@ def gate(a):
         return finish()
     prel = os.path.relpath(plan, tree)
     benv = dict(base_env, OT_PLAN_GATE_PRE="off")              # PRE-DIFF below is this gate's PRE
+    lat_last = bool(getattr(a, "latency_last", False))
+    if lat_last:                                          # LATENCY-LAST: the bind turns the single 'pair image stale' class into an advisory
+        benv["OT_BIND_LATENCY_LAST"] = "1"
+        R["latency_last"] = dict(enabled=True, env="OT_BIND_LATENCY_LAST=1", pair_regen="skipped (--latency-last)",
+                                 advisory_only=["die LAT receipt (lane_asbuilt_latency, incl. unobserved lanes, INTERNAL_PIPE_UNACKED)",
+                                                "PARAM_REGEN pair image stale for this bind"],
+                                 note="OWNER 12-06: the latency calendar is done last; compile derives from the bound netlist at the end")
 
     # 3b G0 on the composed plan, before the long bind / LAT
     t0 = time.time()
@@ -939,7 +947,7 @@ def gate(a):
             if not tr2["rc"]:
                 r["bind"], s["bind2"] = run_logged(cmd, str(L), benv, str(out / "logs/bind2.log"))
                 r["bind_report"] = bind_summary(B)
-        if not a.no_pair_regen and (B / "bind_report.json").is_file() and (tree / PR.PAIR_REL).is_file():
+        if not a.no_pair_regen and not lat_last and (B / "bind_report.json").is_file() and (tree / PR.PAIR_REL).is_file():
             # KV-PAIR-REGEN 12-05: a row that moves the d2d lanes leaves pair_image_txdp.json (or the boot image it names) stale:
             # regenerate it here; stale seams are bound again once
             t1 = time.time()
@@ -1010,6 +1018,9 @@ def gate(a):
         R["bind"] = dict(rc=cr["bind"], **br, dir=str(out / "bind"), log=str(out / "logs/bind.log"))
         if cr["bind"] or not br["report"] or br["errors"]:
             done("NOT", f"strict bind rc {cr['bind']} errors {br['errors']} {br['classes']}")
+        if lat_last and br.get("advisories"):
+            R["latency_last"]["bind_advisories"] = br["advisories"]
+            print(f"row_gate: WARN latency-last advisory (not blocking): {len(br['advisories'])} bind advisory(ies): {br['advisories'][0][:200]}", flush=True)
     if "bind" in cr and not cr["bind"] and cr["bind_report"].get("report") and not cr["bind_report"].get("errors"):
         # GENDRY-AT-GATE: dry-generate every changed type, kit-RTL ones included, from THIS gate's finished bind
         gcmd = gendry_pre_cmd(L, prel, a.base, a.asbuilt, out / "bind", out / "pre_gendry.json", LB)
@@ -1032,8 +1043,13 @@ def gate(a):
         nf = sm.get("failed")
         R["latency"] = dict(rc=cr["lat"], fail=nf, passed=sm.get("passed"), unobserved=sm.get("unobserved"), verdict=sm.get("verdict"),
                             scope=sm.get("scope"), json=str(out / "latency.json"))
-        if cr["lat"] not in (0, 5) or nf:                       # 5 = lanes of unbound types unobserved (a scoped bind)
-            done("NOT", f"latency check rc {cr['lat']} (fail {nf})")
+        block, adv = latency_decision(lat_last, cr["lat"], nf, R["latency"])
+        if adv:
+            R["latency"]["advisory"] = adv
+            R["latency_last"]["latency_advisory"] = adv
+            print(f"row_gate: WARN latency-last advisory (not blocking): {adv}", flush=True)
+        if block:
+            done("NOT", block)
     if a.die == "s81":
         import svc_arrival_check as SAC
         # blocking for svc-touching events only (OWNER slim plan check); ROOT_GO_UNPROVEN is reported, never refuses adoption
@@ -1041,7 +1057,9 @@ def gate(a):
                                                      out / "bind" if "bind" in cr else None, sha(plan))
         if refuse:
             done("NOT", refuse)
-    if cow_whole and not whole_latency_complete(cr.get("lat"), R.get("latency", {})):
+    if lat_last and cow_whole and not whole_latency_complete(cr.get("lat"), R.get("latency", {})):
+        R["latency_last"]["whole_cow_latency_incomplete"] = "advisory only: the whole copy-on-write gate does not need a complete die LAT receipt"
+    elif cow_whole and not whole_latency_complete(cr.get("lat"), R.get("latency", {})):
         done("NOT", "whole copy-on-write gate requires a complete die LAT receipt with zero unobserved lanes")
     shutil.copy2(plan, out / "plan.json")
     R["plan"]["copy"] = str(out / "plan.json")
@@ -1143,6 +1161,20 @@ def row_bind_scope(types, base, candidate):
     base_prices = (base.get("latency") or {}).get("lanes")
     candidate_prices = (candidate.get("latency") or {}).get("lanes")
     return types if candidate_prices == base_prices else []
+
+
+def latency_decision(latency_last, rc, nfail, receipt):
+    """-> (blocking reason or None, advisory text or None) of the die LAT receipt.  Default: rc not in (0, 5) or failed lanes block.
+    --latency-last (OWNER 12-06, the latency calendar is done last): never blocks, the verdict (incl. unobserved lanes and
+    INTERNAL_PIPE_UNACKED) is recorded as an advisory."""
+    bad = rc not in (0, 5) or bool(nfail)
+    msg = f"latency check rc {rc} (fail {nfail})"
+    if not latency_last:
+        return (msg if bad else None), None
+    parts = [f"verdict={receipt.get('verdict')}", f"rc={rc}", f"fail={nfail}", f"unobserved={receipt.get('unobserved')}", f"scope={receipt.get('scope')}"]
+    if not whole_latency_complete(rc, receipt):
+        parts.append("receipt not a complete die PASS")
+    return None, "LAT receipt " + " ".join(parts)
 
 
 def whole_latency_complete(rc, receipt):
@@ -1321,6 +1353,10 @@ def main(argv=None):
     g.add_argument("--die-ctree", help="die clock Verilog of the cut for the G0 START tap port check")
     g.add_argument("--no-r8", action="store_true", help="do not refresh R8 tables (the strict bind still checks them)")
     g.add_argument("--no-pair-regen", action="store_true", help="do not regenerate a stale Qwen pair image (kv_pair_regen.py)")
+    g.add_argument("--latency-last", action="store_true",
+                   help="LATENCY-LAST (OWNER 12-06): the latency calendar is done last. The die LAT receipt (unobserved lanes, INTERNAL_PIPE_UNACKED) and the "
+                        "PARAM_REGEN 'pair image stale' bind class become ADVISORY lines in ROW-READY.json, the pair hook is skipped (as --no-pair-regen); "
+                        "every other bind / PRE / G0 / GENDRY check stays blocking")
     g.add_argument("--pair-compiler-root", help="checkout the pair image is compiled from (default OT_PAIR_COMPILER_ROOT, the recipe, this tree)")
     g.add_argument("--pair-allow-t-change", action="store_true", help="accept a regenerated pair image whose token period moved")
     g.add_argument("--r8-pin-pre", type=Path, help="source-relative pre-derive R8 table (required when the source R8 table is a deliberate pin)")

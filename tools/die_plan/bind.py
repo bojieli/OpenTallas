@@ -1354,6 +1354,7 @@ class Binder:
                     if leaf and h.get("parent_id_straps") and "parent_id_leaf" not in h:
                         h["parent_id_leaf"] = leaf
         self.errors, self.warns = [], []
+        self.advisories = []                      # LATENCY-LAST: downgraded latency-derived errors (OT_BIND_LATENCY_LAST=1)
         import reset_boot_contract
         try:
             self.reset_boot_contract = reset_boot_contract.check_binding(plan, self.base)
@@ -3360,7 +3361,12 @@ class Binder:
                 try:
                     r = mod.regen(self)
                 except Exception as e:      # the hook names the inconsistency (e.g. asymmetric relay legs)
-                    self.errors.append(f"PARAM_REGEN {f.name}: {e}")
+                    msg = f"PARAM_REGEN {f.name}: {e}"
+                    if latency_last_advisory(msg):
+                        self.advisories.append(msg)
+                        print(f"bind: WARN LATENCY_LAST advisory (not an error): {msg[:300]}", flush=True)
+                    else:
+                        self.errors.append(msg)
                     return
             finally:
                 sys.path[:] = saved_path
@@ -6337,7 +6343,8 @@ class Binder:
                               tied=c.get("tied", 0),
                               undriven=c.get("undriven", 0), multiply_bound=c.get("multi_driven", 0),
                               straps=c.get("strap", 0), plan_driven=c.get("plan_driven", 0)),
-                   errors=self.errors[:2000], n_errors=len(self.errors), warnings=self.warns[:500])
+                   errors=self.errors[:2000], n_errors=len(self.errors), warnings=self.warns[:500],
+                   advisories=list(getattr(self, "advisories", []))[:200])
         if self.R.internal_primitive_constants:
             rep["internal_primitive_literals"] = c.get("internal_primitive_literals", 0)
         if getattr(self, "glue_moved", None):
@@ -7039,7 +7046,18 @@ def error_records(errors, types=()):
     return recs
 
 
-def write_all_errors(out, errors, types=()):
+LATENCY_LAST_ENV = "OT_BIND_LATENCY_LAST"
+_LL_STALE = re.compile(r"^PARAM_REGEN \S+: pair image \S+ is stale for this bind")
+
+
+def latency_last_advisory(msg, environ=None):
+    """LATENCY-LAST (OWNER 12-06: the latency calendar is done last): with OT_BIND_LATENCY_LAST=1 exactly ONE error class, the
+    PARAM_REGEN 'pair image ... is stale for this bind' of the pair hook, is an advisory.  Every other message stays an error."""
+    env = os.environ if environ is None else environ
+    return env.get(LATENCY_LAST_ENV) == "1" and bool(_LL_STALE.match(str(msg)))
+
+
+def write_all_errors(out, errors, types=(), advisories=()):
     """OUT/bind_errors_all.json (every error, structured) + a one-line summary per class / type on stdout"""
     recs = error_records(errors, types)
     by_cls, by_type = {}, {}
@@ -7049,7 +7067,8 @@ def write_all_errors(out, errors, types=()):
             by_type[r["type"]] = by_type.get(r["type"], 0) + 1
     _fresh_write_text(Path(out) / "bind_errors_all.json", json.dumps(dict(
         schema="opentallas.bind_errors_all.v1", verdict="FAIL" if recs else "PASS", n_errors=len(recs),
-        by_class=by_cls, by_type=by_type, errors=recs), indent=1) + "\n")
+        by_class=by_cls, by_type=by_type, errors=recs,
+        advisories=[dict(cls="PARAM_REGEN", advisory=True, error=str(x)) for x in advisories]), indent=1) + "\n")
     if recs:
         print(f"BIND_ALL_ERRORS {len(recs)} error(s) on {len(by_type)} type(s); classes "
               + ", ".join(f"{k}={v}" for k, v in sorted(by_cls.items())) + f"; full list {Path(out) / 'bind_errors_all.json'}")
@@ -7471,7 +7490,7 @@ def cmd_bind(a):
         bind_stream.mark_ended(getattr(B, "_stream", None))
     except Exception as exc:
         print(f"bind: WARN BIND_STREAM mark_ended: {type(exc).__name__}: {exc}", flush=True)
-    write_all_errors(out, B.errors, B.types)     # BIND-ALL-ERRORS: the full list (bind_report keeps the first 2000)
+    write_all_errors(out, B.errors, B.types, getattr(B, "advisories", ()))     # BIND-ALL-ERRORS: the full list (bind_report keeps the first 2000)
     try:                                     # BIND-GEN-TOOLSKEW (FLOW-FIX-0400): the tool sha + reset/relay generator hashes this bind ran with; kit prep compares them with the gen rt
         import bind_tool_stamp
         bind_tool_stamp.stamp(out)
