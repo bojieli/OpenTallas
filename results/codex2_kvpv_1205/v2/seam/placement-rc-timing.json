@@ -1,0 +1,24 @@
+{
+  "rc_basis": "post-CTS estimate_parasitics -placement with native SIGNAL/CLOCK set_wire_rc; retained CTS tree",
+  "period_ps": 833,
+  "base": {
+    "tt": {
+      "setup_ps": -5.44153611059528,
+      "internal_hold_ps": 17.978188382450355
+    },
+    "ff": {
+      "setup_ps": 0.0,
+      "internal_hold_ps": 4.810117582021434
+    }
+  },
+  "seam": {
+    "tt": {
+      "setup_ps": -5.44153611059528,
+      "internal_hold_ps": -36.44129442648136
+    },
+    "ff": {
+      "setup_ps": 0.0,
+      "internal_hold_ps": -51.165488512694424
+    }
+  }
+}

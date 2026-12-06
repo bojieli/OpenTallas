@@ -9,17 +9,17 @@ for master in kv3_pv_pair ot_qwen_tp8_pv_join_t kv_cland_w259_ns_fce84; do
   lef="$kit/macros/$master.lef"
   digest=$(sha256sum "$lef"|cut -c1-12)
   stream="pack/${master}__${digest}.gds"
-  python3 - "$lef" "$stream" <<'PY'
+  if [[ ! -s $stream ]]; then stream="$stream.work/core.gds"; fi
+  python3 - "$master" "$lef" "$stream" <<'CHECK'
 import hashlib,json,sys
 from pathlib import Path
-lef,stream=map(Path,sys.argv[1:])
-with stream.with_suffix(".gds.json").open() as f:
-    provenance=json.load(f)
-assert stream.stat().st_size > 0
-assert hashlib.file_digest(lef.open("rb"),"sha256").hexdigest()==provenance["view_lef_sha256"]
-with open(provenance["db"],"rb") as f:
-    assert hashlib.file_digest(f,"sha256").hexdigest()==provenance["db_sha256"]
-PY
+master,lef,stream=sys.argv[1:]
+receipt=json.loads(Path("pack_receipt.json").read_text())["streams"][master]
+for path,key in [(lef,"view_lef_sha256"),(stream,"gds_sha256"),(Path("src")/master/"6_final.odb","db_sha256")]:
+    with open(path,"rb") as f:
+        if hashlib.file_digest(f,"sha256").hexdigest()!=receipt[key]:
+            raise ValueError(f"{master} digest mismatch for {key}")
+CHECK
   args+=(--core "$master=$stream" --lef "$lef")
 done
 args+=(--lef "$kit/macros/ot_sram_1r1w_128x256_m1_r2c2.lef" --lef inner/ot_sram_1r1w_32x128_m1.lef)

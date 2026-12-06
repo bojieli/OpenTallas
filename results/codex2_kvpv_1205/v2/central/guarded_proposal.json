@@ -1,0 +1,14 @@
+{
+  "input": "exact FF CTS, congestion-5.rpt (2D iteration 4)",
+  "eligible": 10507,
+  "moves": 1291,
+  "nets": 14104,
+  "unchanged_connection_count": true,
+  "model": "sum driver-to-sink Manhattan distances and cheaper-L directional congestion integrals (geometric proxy)",
+  "before_star_um": 735919.8160000034,
+  "after_star_um": 707946.2300000036,
+  "before_congestion_integral": 72909.52467907229,
+  "after_congestion_integral": 60151.622895008586,
+  "longest_per_net_increase_um": 7.95799999999997,
+  "peak_move_manhattan_um": 80.0
+}

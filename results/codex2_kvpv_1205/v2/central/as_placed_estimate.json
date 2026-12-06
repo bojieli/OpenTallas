@@ -1,0 +1,12 @@
+{
+  "placed": 1269,
+  "max_move": 80.19,
+  "nets_evaluated": 14104,
+  "estimate": "exact placed pin offsets applied to original net driver/load centroids, sum Manhattan and minimum-L integral",
+  "before_star_um": 735919.816,
+  "after_star_um": 708634.292,
+  "before_congestion_integral": 72909.52467907219,
+  "after_congestion_integral": 60394.3232739596,
+  "worst_net_max_arc_change_um": 9.20999999999998,
+  "p99_net_max_arc_change_um": 1.4040000000000532
+}

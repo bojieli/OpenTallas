@@ -1,0 +1,32 @@
+{
+  "proposed": 1291,
+  "seated": 1269,
+  "unseated": 22,
+  "unseated_names": [
+    "wire311837",
+    "_39216_",
+    "wire288885",
+    "wire344069",
+    "_40176_",
+    "wire288837",
+    "wire288758",
+    "_39888_",
+    "_40127_",
+    "wire288702",
+    "wire288753",
+    "wire288781",
+    "wire288709",
+    "wire288860",
+    "wire288651",
+    "wire288712",
+    "wire288846",
+    "hold381691",
+    "wire288699",
+    "hold378478",
+    "hold380263",
+    "hold380476"
+  ],
+  "pre_pg_status": "1",
+  "pre_pg_issue": "OT_PG_OPEN central_before open_pg_terms=137490 of 932372 first=rebuffer375439(BUFx3_ASAP7_75t_L dont_touch=0)",
+  "reloaded_required_pg_terms": "932372"
+}
