@@ -105,7 +105,30 @@ def collector_drop_list(base, candidate, output_path):
     return len(intended)
 
 
-def finish_row(base_path, output_path, report_path, asbuilt_path):
+def sync_input_landings(clock):
+    """Match two legacy nominal pin declarations to the existing io.tcl edge-clock sites."""
+    names = {
+        "fclk_in_i_astk_W__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data": 271.968,
+        "fclk_in_i_slg_W_N_rsp_d1": 1409.824,
+    }
+    edges = {edge["port"]: edge["tap_um"] for edge in clock["edge_clocks"]}
+    updates = {}
+    for pin in clock["landing_contract"]["pins"]:
+        name = pin["name"]
+        if name not in names:
+            continue
+        y = names[name]
+        if (name in updates or pin["dir"] != "in" or pin["kind"] != "clock" or
+                pin["xy_um"] not in ([3.104, y], [2.144, y]) or edges.get(name) != [2.144, y]):
+            raise ValueError(f"unexpected input clock geometry for {name}")
+        updates[name] = {"nominal_before": pin["xy_um"], "physical_um": edges[name]}
+        pin["xy_um"] = list(edges[name])
+    if updates.keys() != names.keys():
+        raise ValueError("expected both ASTK and SLG input clocks")
+    return updates
+
+
+def finish_row(base_path, output_path, report_path, asbuilt_path, *, physical_inputs=False):
     """Resolve forwarded clocks on the new tap grid and price the emitted row against its as-built contract."""
     import retap
     import rows_kv_solved_landing
@@ -142,11 +165,13 @@ def finish_row(base_path, output_path, report_path, asbuilt_path):
         (p["name"], p.get("xy_um")) for p in clock["landing_contract"]["pins"]
     ]:
         raise ValueError("a landing pin moved while assigning forwarded-clock sources")
+    pin_updates = sync_input_landings(clock) if physical_inputs else {}
     payload = (json.dumps(candidate, indent=1) + "\n").encode()
     tmp = output_path.with_name(output_path.name + ".composed")
     tmp.write_bytes(payload)
     tmp.replace(output_path)
     event = json.loads(report_path.read_bytes())
+    event["input_clock_declarations"] = pin_updates
     event["collector_drop_count"] = collector_drop_list(base, candidate, output_path)
     event["geometry_sha256"] = event["plan_output_sha256"]
     event["plan_output_sha256"] = hashlib.sha256(payload).hexdigest()
@@ -165,8 +190,11 @@ def main():
     ap.add_argument("--repo", default=".")
     ap.add_argument("--east-corridor", action="store_true", help="keep the original station counts and both joins")
     ap.add_argument("--asbuilt", type=Path, help="complete the row against this native as-built manifest")
+    ap.add_argument("--sync-input-landings", action="store_true", help="reconcile legacy declarations with the two physical clock inputs")
     ap.add_argument("--bins-dir", help="destination for the remapped sink bins, relative to the private candidate tree")
     args = ap.parse_args()
+    if args.sync_input_landings and not args.asbuilt:
+        ap.error("--sync-input-landings requires --asbuilt")
     if Path(args.plan).resolve() == Path(args.output).resolve():
         ap.error("choose a private output distinct from the base plan")
     row_args = [args.plan, args.output, args.report, "--repo", args.repo, "--jobs", "1", "--types", "kv3_pv_v7"]
@@ -202,7 +230,8 @@ def main():
     if not row["applied"]:
         raise SystemExit(f"kv3_pv_v7 geometry reverted: {row['reason']}")
     if args.asbuilt:
-        finish_row(Path(args.plan), Path(args.output), Path(args.report), args.asbuilt)
+        finish_row(Path(args.plan), Path(args.output), Path(args.report), args.asbuilt,
+                   physical_inputs=args.sync_input_landings)
     return 0
 
 

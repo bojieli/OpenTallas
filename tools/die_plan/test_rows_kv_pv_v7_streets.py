@@ -3,10 +3,25 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rows_kv_pv_v7_streets import collector_drop_list, east_corridor_targets, keep_interface, route_response_station, targets
+from rows_kv_pv_v7_streets import collector_drop_list, east_corridor_targets, keep_interface, route_response_station, sync_input_landings, targets
 
 
 class StreetsTest(unittest.TestCase):
+    def test_input_declarations_follow_checked_existing_physical_pins(self):
+        source = "fclk_in_i_astk_W__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data"
+        ring = "fclk_in_i_slg_W_N_rsp_d1"
+        edges = [{"port": source, "tap_um": [2.144, 271.968]}, {"port": ring, "tap_um": [2.144, 1409.824]}]
+        pins = [{"name": e["port"], "dir": "in", "kind": "clock", "xy_um": [3.104, e["tap_um"][1]]} for e in edges]
+        clock = {"edge_clocks": edges, "landing_contract": {"pins": pins}}
+        original = copy.deepcopy(edges)
+        changes = sync_input_landings(clock)
+        self.assertEqual(len(changes), 2)
+        self.assertEqual(edges, original)
+        self.assertEqual([pin["xy_um"] for pin in pins], [e["tap_um"] for e in edges])
+        edges[0]["tap_um"][0] = 3.104
+        with self.assertRaisesRegex(ValueError, "unexpected input clock geometry"):
+            sync_input_landings(clock)
+
     def test_declare_only_rebuilt_collector_rows(self):
         from compose_drop_guard import findings_for_pre
 

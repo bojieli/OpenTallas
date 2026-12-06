@@ -1,0 +1,9 @@
+{
+  "legalized_reference_FFs": 4032,
+  "fresh_native_hook_FFs": 4032,
+  "coordinate_mismatch": 0,
+  "fresh_native_all_station_hook_total": 9992,
+  "fresh_native_all_station_missing": 0,
+  "baseline_fwd_slots_over405": 4,
+  "trial_fwd_slots_over405": 4
+}

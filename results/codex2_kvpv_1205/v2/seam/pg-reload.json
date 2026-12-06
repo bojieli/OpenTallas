@@ -1,0 +1,8 @@
+{
+  "original_odb_open_pg_terms": 137490,
+  "saved_rebound_odb_pg_terms": 932372,
+  "saved_rebound_odb_open_pg_terms": 0,
+  "native_connection_rules": 2,
+  "database": "epyc8 seam-hold/pg_legal.odb",
+  "scope": "seam placement DB with original CTS"
+}
