@@ -9681,6 +9681,22 @@
       "proof": {
        "type": "string"
       },
+      "sites_required": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        {
+         "enum": [
+          "*",
+          true
+         ]
+        }
+       ]
+      },
       "schema": {
        "type": "string"
       },
