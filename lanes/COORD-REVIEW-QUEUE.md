@@ -74080,3 +74080,6 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
 - 2026-12-05 20:03 PST PLATEAU-REPAIR [SMELL-WATCH -> NEARMISS, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: dsdv_slice_lepe_mu_LP__t2 epyc13 oth-ubuntu-158198-1796473976: DRT plateau at 16 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] NEARMISS -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- epyc10 oth-ubuntu-3130164-1796529734 serializes 152 true native net routes for exact replay of mixed ECO on precomputed PA.
+- epyc8 oth-ubuntu-177707-1796529715 measures real front→wing permutation, 14,255 crossings per side and median y mismatch 9.435 um; existing source-metal exposure buys <1 um mean. This fallback would require child reroute.
+- 2026-12-05 20:03 PST DIED [CODEX2-KVPV] ot-run oth-ubuntu-261556-1796529812 on outgoing-giraffe: rc=2 after 12 s, ended 04:03:39, log /srv/opentallas-scratch2/claude/CODEX2-KVPV/pair-edge/launch-seat.log, cmd: --hosts epyc8 --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/CODEX2-KVPV/pair-edge -- bash seat.sh | class=SETUP cause=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad: can't open file '/work/seat.py': [Errno 2] No such
