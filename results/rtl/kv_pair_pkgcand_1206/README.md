@@ -32,3 +32,9 @@ interposer of about 3.3 reticles (docs/ARCH_SPEC_QWEN3.md), so pad-to-pad flight
 zero package tolerance, so P = 0 is a timing REQUIREMENT on the two forwarded bumps (epoch strobe and link reset): launch
 flop to capture flop across the package within one clock period, same edge relation on both. No package or IO timing model
 exists to check it.
+
+## Re-pin at package 0 (commit edfd04d272)
+
+bench_repin/: the same four cases run from the clean re-pin commit (unit oth-ubuntu-518081-1796554411): the matched case has no control
+argument and reads REC VERDICT PASS (360/360, 13714/13714, 12707/12707, K-C start -7); package -1, +1 and station removed abort at 4264, 4265, 4264.
+qc_pair_image_gen.sh reproduces the include byte for byte; pair_link_latency.py check on the m5 + QC compose3 binds: LINK_PHY 6 CAL_OFS -7 PASS.
