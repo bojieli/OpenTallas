@@ -1,0 +1,81 @@
+{
+  "host": "epyc9",
+  "source": "/srv/opentallas-scratch2/claude/LEAF-VP/b0gap/gen/ot_s81sl_leaf__t74",
+  "kit": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/pre_hat/gen/ot_s81sl_leaf__t74",
+  "files": [
+    {
+      "source": "5_1_grt_pre_hat.odb",
+      "target": "run/results/asap7/dp_ot_s81sl_leaf__t74/base/5_1_grt.odb",
+      "bytes": 792444785,
+      "sha256": "4813a64a965ff15038038e1d0e969adb306d768f98af5c5cabb45f2379ec87de"
+    },
+    {
+      "source": "hat_snap/route.guide",
+      "target": "run/results/asap7/dp_ot_s81sl_leaf__t74/base/route.guide",
+      "bytes": 83273700,
+      "sha256": "9697f97aa724eae3340f4d51b9fd7daab16686c75e1740b3bde60b403d36df26"
+    },
+    {
+      "source": "hat_snap/5_1_grt.sdc",
+      "target": "run/results/asap7/dp_ot_s81sl_leaf__t74/base/5_1_grt.sdc",
+      "bytes": 1910616,
+      "sha256": "0f5f53271e56af9f9d5569400e242488546e2aa098926ac4cd1bf760be3bf8de"
+    },
+    {
+      "source": "kit_plan.json",
+      "target": "kit_plan.json",
+      "bytes": 289036852,
+      "sha256": "bcde5907366e2bc9af03f009f164bf7146b20f91312ee46eb3abd61ca99642b2"
+    },
+    {
+      "source": "config.mk",
+      "target": "config.mk",
+      "bytes": 17690,
+      "sha256": "92f206b70eda205e9d3caf00a290d63c9d1944b6d181a8084699a01d5c21ba3f"
+    },
+    {
+      "source": "constraint.sdc",
+      "target": "constraint.sdc",
+      "bytes": 22253,
+      "sha256": "bc3424202ed3a952e88e13b8c8c90fd8627597bc0ace73ac26c5aa80d8115d96"
+    },
+    {
+      "source": "macro_place.tcl",
+      "target": "macro_place.tcl",
+      "bytes": 3014,
+      "sha256": "ff46c1db7d40f5621ce49a6817a5ba8fbafe28389fc1fb33052840ecb5a3b89a"
+    },
+    {
+      "source": "istations.tcl",
+      "target": "istations.tcl",
+      "bytes": 378267,
+      "sha256": "27b365f71fe20c9277ad32d17963d18f8b859d56fd8ab8023807225aee87b827"
+    },
+    {
+      "source": "io.tcl",
+      "target": "io.tcl",
+      "bytes": 665333,
+      "sha256": "a59025bad347df8acea8ccfb84da1e27b8a62c5031a57df6d1dc5b0a9c7a3490"
+    },
+    {
+      "source": "landing_placement.tcl",
+      "target": "landing_placement.tcl",
+      "bytes": 124001,
+      "sha256": "48c01898b01dd31e1314049d34de8317061e5153c081de01ceafdd51b1393113"
+    },
+    {
+      "source": "kit_env_provenance.json",
+      "target": "kit_env_provenance.json",
+      "bytes": 9582,
+      "sha256": "2866f9b62bfcc1d6b33c3555ea56e69599374a0101509b528a20f4957670639b"
+    }
+  ],
+  "clock_ps": 833,
+  "post_grt_estimate_ps": {
+    "tt_setup": 0.57,
+    "ff_internal_hold": 22.3
+  },
+  "timing_source": "hat_before.txt (internal FF hold followed by TT setup); hat_gate_before_{TT,FF}.log",
+  "generator_caveat": "Kit plan JSON predates private placement moves. macro_place.tcl, io.tcl, istations.tcl and landing_placement.tcl identify the physical form.",
+  "router_unit": "oth-ubuntu-3646859-1796522934"
+}
