@@ -1,0 +1,1 @@
+- 2026-12-05 17:33 PST DONE [COL-D2-RESUME] ot-run oth-ubuntu-2927385-1796520666 on renewed-glider: rc=0 after 127 s, ended 01:33:10 env=wave+0, log /srv/opentallas-scratch2/claude/COL-D2-RESUME/D2ck/log/ck.otrun.log, cmd: --hosts epyc9 --mem 48 --threads 8 --dir /srv/opentallas-scratch2/claude/COL-D2-RESUME/D2ck/gen/KIT --disk 10 -- bash /srv/opentallas-scratc
