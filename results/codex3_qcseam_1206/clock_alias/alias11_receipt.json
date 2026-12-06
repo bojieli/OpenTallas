@@ -1,0 +1,70 @@
+{
+  "scope": "ESTIMATE \u2014 propagated static ILM parent with modeled die wires and unrouted ECO cells",
+  "period_ps": 833.0,
+  "setup_uncertainty_ps": 0.0,
+  "hold_uncertainty_ps": 25.0,
+  "corners": {
+    "TT": {
+      "groups": 125,
+      "bits": 50491,
+      "slack_threshold_ps": -42,
+      "below_gate": 0,
+      "worst_slack_ps": -19.308998,
+      "worst_connection": [
+        "sl_W5_st_b->sl_W5_hc2/arst_n",
+        "sl_W5_st_b/rst_o_1[0]",
+        "sl_W5_hc2/arst_n"
+      ],
+      "changed_slacks": 0,
+      "signed_most_changed_ps": 0.0,
+      "most_changed_connection": [
+        "coll_f4->glue/arst_n",
+        "coll_f4/rst_o_0[0]",
+        "glue/arst_n"
+      ],
+      "changed_leaves": 0,
+      "spef_1648_warnings": [],
+      "sha256": "f845937100a6ae453ba86db1fc70f0604e0317d74b7febf2f930f024a96250ed"
+    },
+    "FF": {
+      "groups": 125,
+      "bits": 50491,
+      "slack_threshold_ps": 0,
+      "below_gate": 0,
+      "worst_slack_ps": 3.774758,
+      "worst_connection": [
+        "coll_f4->sl_W5_fw/cland_fstart_in_hr_wi",
+        "coll_f4/cland_fstart_out_hr_hr_wi_o[0]",
+        "sl_W5_fw/cland_fstart_in_hr_wi[0]"
+      ],
+      "changed_slacks": 0,
+      "signed_most_changed_ps": 0.0,
+      "most_changed_connection": [
+        "coll_f4->glue/arst_n",
+        "coll_f4/rst_o_0[0]",
+        "glue/arst_n"
+      ],
+      "changed_leaves": 0,
+      "spef_1648_warnings": [],
+      "sha256": "430b10659bf2cc1f40535eac3dc04fa7b9ce826897081c3ee1bebf69f31265b9"
+    }
+  },
+  "native_verdict": {
+    "setup_FF": 104.648,
+    "setup_FF_neg_endpoints": 0,
+    "hold_FF": 3.775,
+    "hold_FF_neg_endpoints": 0,
+    "setup_TT": -19.309,
+    "setup_TT_neg_endpoints": 2,
+    "hold_TT": 73.618,
+    "hold_TT_neg_endpoints": 0,
+    "raw_pair_basis": "visible_clock_pins",
+    "clock_endpoint_coverage": {
+      "TT": "UNEXPANDED_CHILD_ETM",
+      "FF": "UNEXPANDED_CHILD_ETM"
+    },
+    "status": "NOT RUN (expanded clock endpoint coverage incomplete)",
+    "expanded_child_flop_pairs": "NOT RUN",
+    "gate": "OWNER 12.25: setup_TT >= 0, hold_FF >= 0 ps (OWNER 11-02); related pair skew (CPPR) is a TARGET (WARN only, pairskew_*_over counts pairs > 80 ps as INFO); expanded endpoint coverage for marked child ETMs; ffspread_*_info is INFO"
+  }
+}
