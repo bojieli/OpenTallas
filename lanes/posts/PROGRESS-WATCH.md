@@ -1082,3 +1082,4 @@
 - 2026-12-05 20:51 PST ALERT NO-PROGRESS qwen_kvsys: 86 eligible rows, 0 KIT-WAVE LAUNCH for 145 min (last 18:26) and 0 private-spec launches for 60 min (last none in window); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x7
 - 2026-12-05 21:41 PST ALERT NO-PROGRESS s81: 244 eligible rows, 0 KIT-WAVE LAUNCH for 145 min (last 19:16) and 0 private-spec launches for 60 min (last 17:36 ot-run NEARMISS ot_s81sl_leaf__t53__clb66fa5cb_1205173311); 97 hold(s): 0 without eta, 95 overdue, next eta 12-06 09:00; NO-LAUNCH x6
 - 2026-12-05 21:52 PST ALERT NO-PROGRESS qwen_kvsys: 86 eligible rows, 0 KIT-WAVE LAUNCH for 206 min (last 18:26) and 0 private-spec launches for 60 min (last none in window); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x10
+- 2026-12-05 22:52 PST ALERT NO-PROGRESS qwen_kvsys: 86 eligible rows, 0 KIT-WAVE LAUNCH for 266 min (last 18:26) and 0 private-spec launches for 60 min (last none in window); 2 hold(s): 0 without eta, 2 overdue; NO-LAUNCH x15
