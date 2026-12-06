@@ -506,3 +506,25 @@ latency by wire length. The root leg starts at the tile entry on the clock port 
 RTL ENA/SE kept) instead of creating a tied one; `OT_PT_NO_IO=1` skips read_db/write_db for an in-flow caller. ocv and
 corr walk the ICG node; eco refuses split plans (fail closed). Without the flag nothing changes (DIE-QC-18 nk s0 regenerated
 byte-identical, CHECKED); a geometry with ungated clusters and no flag fails closed.
+
+## Equivalence after a post-route netlist edit (mandatory for sign-off candidates; LEC-NEW, owner 2026-12-06)
+
+Applies to every candidate whose routed database was edited after the route: eco2 / eco_loop sessions, capskew or
+serdes-arm ECOs, hold pads, clock retaps, hand edits, and the `output_net_identity` rewrite of `6_final.*`. Run both
+checks after the finish step and before export, through ot-run, on the exact `6_final.odb` / `6_final.v` that is signed:
+
+1. Structural: `eco_struct_equiv_run.sh SEED.odb KIT/.../6_final.odb KIT/eco_struct_equiv` (SEED = the routed database
+   the edit started from). Buffers, inverter pairs, ties, resizes, net renames and retaps inside one buffer tree pass;
+   anything else is listed. Exit 0 EQUIVALENT, 4 DIFFERENT_DECLARED (latch bypass, added register rank: check the
+   listed pins against the declared change and its lag-consumer spec, never against golden), 1 DIFFERENT.
+2. Formal: `lec.py KIT --netlist KIT/.../6_final.v --out KIT/lec_routed` (kit RTL vs final netlist). auto_export reads
+   `KIT/lec_routed*/lec.json`; its `netlist_sha256` must be the exported `6_final.v`.
+
+Record: `KIT/EQUIVALENCE_PENDING.json` `equivalence` = PASS (formal EQUIVALENT, or structural EQUIVALENT against a seed
+that is itself proved) | DEFECT (undeclared difference) | PENDING (not run, or a declared cycle change whose consumers
+are not yet updated), with the two result paths. The count does not gate on it (owner 11-29 / 12-05); a DEFECT is a
+known defect on that record. Keep the seed database until the structural check has run: without it only the formal
+check is possible (cbn_q11__cl49ae4555 eco49, 12-06).
+Known formal-model limits (12-06, KV ec3): a falling-edge flop in front of a rising-edge flop on the same clock is read
+by lec.py as a full register (model it as a wire to compare); a core clock pin moved to a per-core clock port by
+`clock_taps.tcl` differs from kit RTL by name.
