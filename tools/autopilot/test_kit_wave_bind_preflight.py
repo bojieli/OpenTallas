@@ -40,6 +40,29 @@ def test_item_override_on_old_bind_is_held_and_the_rest_launch():
     assert all(c["plan"] == "/p/vF.json" and c["asbuilt"] == "/a.json" for c in p.calls)
 
 
+def test_scoped_group_moves_to_host_that_holds_the_bind_and_discards_old_verdict():
+    c = cfg(gen_hosts=["h", "copy"])
+    p = Probe(stale={("/b/vD", "t_old")})
+    seen = []
+
+    def rpy(host, code, args, timeout=600):
+        if code is KW.PROBE_BIND and args["bind_out"] == "/b/vD":
+            seen.append(host)
+            if host == "copy":
+                return {"stale": []}
+        return p(host, code, args, timeout)
+
+    st = {}
+    assert "t_old" in KW.bind_preflight(None, c, st, "kv", ROWS, now=10, rpy=rpy)
+    c["_item_incomplete"] = {"h": {"kv": {"t_old": "/b/vD missing"}}}
+    assert KW.bind_preflight(None, c, st, "kv", ROWS, now=20, rpy=rpy) == {}
+    assert seen == ["h", "copy"]
+    c["_item_incomplete"]["copy"] = {"kv": {"t_old": "/b/vD missing"}}
+    out = KW.bind_preflight(None, c, st, "kv", ROWS, now=30, rpy=rpy)
+    assert "no gen host holds" in out["t_old"]
+    assert seen == ["h", "copy"]
+
+
 def test_cached_until_ttl():
     p, st = Probe(stale={("/b/vD", "t_old")}), {}
     KW.bind_preflight(None, cfg(), st, "kv", ROWS, now=100.0, rpy=p)
@@ -77,7 +100,9 @@ def test_probe_code_runs_the_source_kit_topology(tmp_path, monkeypatch):
         "    return tn == 'ok' or os.environ.get('OT_NATIVE_RESET_SCOPE') == 'selected'\n")
     plan = tmp_path / "plan.json"
     plan.write_text(json.dumps({"partition_types": {"ok": {}, "bad": {}, "flat": {}}}))
-    args = {"src": str(tmp_path / "src"), "plan": str(plan), "bind_out": "/b", "asbuilt": "",
+    bind = tmp_path / "bind"
+    bind.mkdir()
+    args = {"src": str(tmp_path / "src"), "plan": str(plan), "bind_out": str(bind), "asbuilt": "",
             "types": ["ok", "bad", "flat", "absent"]}
     def run(a):
         r = subprocess.run([sys.executable, "-I", "-", json.dumps(a)], input=KW.PROBE_BIND, capture_output=True, text=True)
@@ -85,6 +110,7 @@ def test_probe_code_runs_the_source_kit_topology(tmp_path, monkeypatch):
     assert run(args) == {"stale": ["bad"]}
     assert run(dict(args, scope="selected")) == {"stale": []}
     assert "error" in run(dict(args, plan=str(tmp_path / "missing.json")))
+    assert "bind package missing" in run(dict(args, bind_out=str(tmp_path / "absent")))["error"]
 
 
 def test_verdict_stands_while_inputs_are_unchanged_and_is_reprobed_when_they_change():

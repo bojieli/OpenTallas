@@ -15312,6 +15312,8 @@ try:
     src_tools = str(Path(a["src"]) / "tools" / "die_plan")
     sys.path.insert(0, _rt if not a.get("gen_tools_manifest_sha") and os.path.isfile(_rt + "/kit_topology.py") else src_tools)
     import kit_topology as kt
+    if not Path(a["bind_out"]).is_dir():
+        raise FileNotFoundError("bind package missing on probe host: " + a["bind_out"])
     raw = json.loads(Path(a["plan"]).read_text())
     ab = a.get("asbuilt") or None
     out = {"stale": [t for t in a["types"] if t in (raw.get("partition_types") or {}) and kt.has_topology(raw, t, ab)
@@ -15797,21 +15799,41 @@ def bind_preflight(AP, cfg, st, die, rows, now=None, rpy=None):
     for k in [k for k, v in cache.items() if now - float(v.get("t") or 0) > BIND_PREFLIGHT_TTL_S]:
         del cache[k]
     out = {}
-    ph = bind_probe_host(cfg, die, st) if groups else d.get("gen_host")
-    # COORD 11-20 (tick time): the groups of one die probe in parallel (thread pool, each rpy has its own ssh timeout); results merge in order
+    if not groups:
+        return out
+    preferred = bind_probe_host(cfg, die, st)
+    incomplete = cfg.get("_item_incomplete") or {}
+    avoid = set(cfg.get("bind_probe_avoid_hosts") or ()) | set(d.get("bind_probe_avoid_hosts") or ())
+    alternates = None
+    if incomplete and not d.get("_bind_probe_pin"):
+        eligible = gen_hosts(cfg, die)
+        alternates = sorted(eligible, key=avoid.__contains__)
+
+    def _one(kv):
+        _, (_, items) = kv
+        host = preferred
+        sub = {}
+        if alternates is not None:
+            # A die-wide probe host can lack just this item's sealed bind.
+            def ready(h):
+                gaps = (incomplete.get(h) or {}).get(die) or {}
+                return not any(item in gaps for item in items)
+            if not ready(host):
+                host = next((h for h in alternates if ready(h)), None)
+            if host is None:
+                return {item: f"{BIND_PREFLIGHT_PENDING} no gen host holds the group's inputs" for item in items}
+        _bind_preflight_groups(AP, d, st, die, [kv], cache, now, rpy, sub, host=host)
+        return sub
+
+    # Probe distinct bind inputs in parallel, and publish their results in plan order.
     if len(groups) > 1 and not os.environ.get("OT_BIND_PREFLIGHT_SERIAL"):
         from concurrent.futures import ThreadPoolExecutor
-        ordered = list(groups.items())
-
-        def _one(kv):
-            sub = {}
-            _bind_preflight_groups(AP, d, st, die, [kv], cache, now, rpy, sub, host=ph)
-            return sub
-        with ThreadPoolExecutor(max_workers=min(8, len(ordered))) as ex:
-            for sub in ex.map(_one, ordered):
+        with ThreadPoolExecutor(max_workers=min(8, len(groups))) as ex:
+            for sub in ex.map(_one, groups.items()):
                 out.update(sub)
-        return out
-    _bind_preflight_groups(AP, d, st, die, list(groups.items()), cache, now, rpy, out, host=ph)
+    else:
+        for kv in groups.items():
+            out.update(_one(kv))
     return out
 
 
@@ -15821,6 +15843,11 @@ def _bind_preflight_groups(AP, d, st, die, group_items, cache, now, rpy, out, ho
     ph = host or d.get("gen_host")
     for key, (g, items) in group_items:
         c = cache.get(key)
+        if c and (c.get("host") != ph if c.get("host") else c.get("stale")):
+            # A verdict taken from a different copy, or a stale legacy verdict
+            # with unidentified origin, cannot judge this host's inputs.
+            cache.pop(key, None)
+            c = None
         if c and c.get("sig") and now - float(c.get("sig_t") or 0) >= BIND_SIG_RECHECK_S:
             # WAVE-TICK-1119 (COORD 2): the verdict stands while the plan, the bind and kit_topology.py are byte-for-byte what they were (size + mtime walk);
             # a changed or unreadable signature drops the entry and the full probe below runs
@@ -15852,7 +15879,7 @@ def _bind_preflight_groups(AP, d, st, die, group_items, cache, now, rpy, out, ho
             sg = rpy(ph, PROBE_BIND_SIG, g, timeout=120)
             c = cache[key] = {"t": now, "relay": dict((old_c or {}).get("relay") or {}, **(p.get("relay") or {})), "checked": sorted(set(items) | set((old_c or {}).get("checked") or ())),
                               "stale": sorted(set(p["stale"]) | (set((old_c or {}).get("stale") or ()) if old_c and isinstance(sg, dict) and sg.get("sig") == old_c.get("sig") else set())),
-                              "sig": sg.get("sig") if isinstance(sg, dict) else None, "sig_t": now}
+                              "sig": sg.get("sig") if isinstance(sg, dict) else None, "sig_t": now, "host": ph}
         for item in items:
             if item in c["stale"]:
                 rw = (c.get("relay") or {}).get(item)
