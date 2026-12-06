@@ -1,0 +1,90 @@
+"""PV-ELASTIC 12-06: latency-insensitive P.V bank front (define OT_KV_PV_ELASTIC).
+(1) with the define OFF the pair control tile and the V port are token for token the files before the change (the
+    elastic blocks removed, comments and white space ignored): closed kits and binds are untouched;
+(2) the V port with the define ON still passes its lock-step bench against the closed r6 module (old outputs unchanged);
+(3) unit bench of qkd_pv_el_front: independent delays on both V lanes and both E lanes up to DEPTH - 2 PASS for both
+    bank kinds (first half PA / PB) and for a deep front (DEPTH 128, delay 126); negative controls FAIL: delay beyond
+    DEPTH (overflow fault), order rule off (MUT 2), E not joined (MUT 3), E valid one edge after its word.
+The column lock-step bench (real control tile, V ports, bank tiles and join; Verilator) is
+rtl/test/kv_pv_elastic_1206/sweep.sh and is not run here (minutes)."""
+import hashlib
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+R = Path(__file__).resolve().parents[3]
+CTL = R / "rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbf.sv"
+VPORT = R / "rtl/qwen_sys/kv_bootage_20261019/qkd_pv16_vport_b.sv"
+FRONT = R / "rtl/qwen_sys/kv_pv_elastic_20261206/qkd_pv_el_front.sv"
+TBF = R / "rtl/test/kv_pv_elastic_1206/tb_kvpe_front.sv"
+VB = [R / "rtl/test/kv_bootage_1019/tb_kvba_vport.sv", R / "rtl/qwen_sys/static_kv_20261014/qkd_pv16_vport.sv", VPORT]
+# sha256 of tokens() of the two files at main ea1fc32862e (before PV-ELASTIC)
+OLD = {CTL: "a8b7aea0352b7439d84ae7d9d3d1e0f8daa23ed2f2de6479ea2dcaeabb14c867", VPORT: "b3a31067e6a5d9dcfed39698698f407ad53d4500588bf262843631ee881a92d2"}
+have = pytest.mark.skipif(not (CTL.is_file() and VPORT.is_file()), reason="RTL missing (sparse tree)")
+sim = pytest.mark.skipif(shutil.which("iverilog") is None or not (FRONT.is_file() and TBF.is_file()),
+                         reason="iverilog or the bench sources missing (sparse tree)")
+
+
+def define_off(text):
+    """The text a preprocessor keeps with OT_KV_PV_ELASTIC undefined (the blocks are not nested)."""
+    out, state = [], None                      # None outside, "if" inside the elastic part, "else" inside the old part
+    for line in text.splitlines():
+        s = line.strip()
+        if state is None and s == "`ifdef OT_KV_PV_ELASTIC":
+            state = "if"
+        elif state == "if" and s == "`else":
+            state = "else"
+        elif state in ("if", "else") and s == "`endif":
+            state = None
+        elif state != "if":
+            out.append(line)
+    assert state is None
+    return "\n".join(out).replace("`define OT_PVW_WG 8", "").replace("`OT_PVW_WG'", "8'")
+
+
+def tokens(text):
+    return hashlib.sha256(re.sub(r"\s+", "", re.sub(r"//[^\n]*", "", text)).encode()).hexdigest()
+
+
+@have
+@pytest.mark.parametrize("f", [CTL, VPORT], ids=["ctl_tbf", "vport_b"])
+def test_define_off_is_the_old_file(f):
+    assert "OT_KV_PV_ELASTIC" in f.read_text()
+    assert tokens(define_off(f.read_text())) == OLD[f]
+
+
+@pytest.mark.skipif(shutil.which("iverilog") is None or not all(f.is_file() for f in VB), reason="iverilog or sources missing")
+def test_vport_lockstep_with_define(tmp_path):
+    out = tmp_path / "t.vvp"
+    subprocess.run(["iverilog", "-g2012", "-DOT_KV_PV_ELASTIC", "-Ptb_kvba_vport.NCYC=800", "-o", str(out), *map(str, VB)],
+                   check=True, capture_output=True)
+    assert "KVBA_VPORT PASS" in subprocess.run(["vvp", str(out)], check=True, capture_output=True, text=True, cwd=tmp_path,
+                                               timeout=300).stdout
+
+
+def front(tmp_path, **p):
+    out = tmp_path / "f.vvp"
+    subprocess.run(["iverilog", "-g2012", "-s", "tb", *[f"-Ptb.{k}={v}" for k, v in p.items()], "-o", str(out), str(TBF), str(FRONT)],
+                   check=True, capture_output=True)
+    return subprocess.run(["vvp", str(out)], check=True, capture_output=True, text=True, cwd=tmp_path, timeout=300).stdout
+
+
+@sim
+@pytest.mark.parametrize("p", [dict(), dict(HI=1), dict(DV0=6), dict(DV1=6), dict(DE0=6), dict(DE1=6), dict(HI=1, DV0=6, DE1=3),
+                               dict(HI=1, DV1=5, DE0=6), dict(DV0=3, DV1=1, DE0=6, DE1=2), dict(DV0=6, DV1=6, DE0=6, DE1=6),
+                               dict(DEPTH=16, DV1=14, DE0=9), dict(DEPTH=128, HI=1, DV0=126, DE1=74),
+                               dict(DEPTH=128, DV1=74, DE0=126, NB=9, LASTN=16),
+                               dict(EDEPTH=128, VLATE=120, DV0=3, DE1=5), dict(EDEPTH=128, HI=1, VLATE=126, DV1=6),
+                               dict(EDEPTH=256, VLATE=250, NB=20)])
+def test_front_skew_pass(tmp_path, p):
+    assert "PASS" in front(tmp_path, **p)
+
+
+@sim
+@pytest.mark.parametrize("p", [dict(DV0=9), dict(DE1=12), dict(DEPTH=16, DE1=40), dict(MUT=2, HI=1, DV1=5), dict(MUT=3, DE0=2),
+                               dict(MUT=3, DV1=3), dict(ETL=1), dict(VLATE=40), dict(EDEPTH=16, VLATE=120)])
+def test_front_negative_controls_fail(tmp_path, p):
+    assert "FAIL" in front(tmp_path, **p)
