@@ -1,0 +1,1 @@
+18:16 PST epyc10 v12e inspection oth-ubuntu-812434-1796523346 also confirmed the nested plan collector_local_sources[].band stayed at the old soft-band position. Checking the hard landing macro footprint against its band.
