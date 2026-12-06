@@ -155,8 +155,10 @@ def read_object(store, sha):
 class HashCache:
     """(dev, ino, size, mtime_ns, ctime_ns, salt) -> digest.  salt names the normalization a digest was made under ('' = raw bytes).
     WAL, synchronous=NORMAL, puts batched into short transactions (<= 500 rows / 2 s; flushed at close): one fsync per file made a 20k-file
-    walk on a busy disk take many minutes.  Transactions stay short so a parallel stage never waits long; any sqlite error is a cache miss.
+    walk on a busy disk take many minutes.  SQLite contention is bounded because the cache is optional.
     A file changed in the last 2 s is never cached (an mtime tick can hide a same-size rewrite)."""
+
+    BUSY_TIMEOUT_S = 0.25
 
     def __init__(self, store, path=None):
         p = path or os.path.join(store, "index", "hash.sqlite")
@@ -165,7 +167,7 @@ class HashCache:
         self.pending, self.t_flush = {}, time.time()
         try:
             os.makedirs(os.path.dirname(p), exist_ok=True)
-            self.db = sqlite3.connect(p, timeout=30, isolation_level=None)
+            self.db = sqlite3.connect(p, timeout=self.BUSY_TIMEOUT_S, isolation_level=None)
             self.db.execute("pragma journal_mode=wal")
             self.db.execute("pragma synchronous=normal")
             self.db.execute("create table if not exists h2 (dev int, ino int, size int, mtime int, ctime int, salt text, sha text, "
@@ -196,7 +198,8 @@ class HashCache:
             self.flush()
 
     def flush(self):
-        rows, self.pending, self.t_flush = [k + (v,) for k, v in self.pending.items()], {}, time.time()
+        rows = [k + (v,) for k, v in self.pending.items()]
+        self.pending = {}
         if self.db is None or not rows:
             return
         try:
@@ -208,6 +211,9 @@ class HashCache:
                 self.db.execute("rollback")
             except sqlite3.Error:
                 pass
+        finally:
+            # Start the next batch after this transaction has settled.
+            self.t_flush = time.time()
 
     def close(self):
         try:

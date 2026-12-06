@@ -547,6 +547,30 @@ def test_declared_input_tree_digest_is_cached_across_attempts(env):
     hc.close()
 
 
+def test_optional_hash_cache_batches_after_a_busy_write(tmp_path, monkeypatch):
+    import sqlite3
+    from types import SimpleNamespace
+
+    hc = CAS.HashCache(str(tmp_path / "store"))
+    assert hc.db.execute("pragma busy_timeout").fetchone()[0] == 250
+    hc.db.close()
+    now = [100.0]
+    monkeypatch.setattr(CAS, "time", SimpleNamespace(time=lambda: now[0]))
+
+    class BusyDB:
+        def execute(self, sql):
+            pass
+
+        def executemany(self, sql, rows):
+            now[0] += 30
+            raise sqlite3.OperationalError("database is locked")
+
+    hc.db = BusyDB()
+    hc.pending[(1, 2, 3, 4, 5, "")] = "sha"
+    hc.flush()
+    assert hc.pending == {} and hc.t_flush == 130.0
+
+
 @need_bwrap
 def test_declared_w_key_is_name_tree_plus_opened_files(env):
     inp = mk(env["tmp"] / "rw" / "in" / "a.txt", "a")
