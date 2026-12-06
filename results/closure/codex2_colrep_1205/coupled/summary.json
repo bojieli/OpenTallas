@@ -1,0 +1,1074 @@
+[
+ {
+  "cluster": 0,
+  "calibrated": 2,
+  "total": 2,
+  "options": 81,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 1,
+  "calibrated": 6,
+  "total": 6,
+  "options": 172,
+  "fix": 6,
+  "patches": 2
+ },
+ {
+  "cluster": 2,
+  "calibrated": 2,
+  "total": 2,
+  "options": 77,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 3,
+  "calibrated": 2,
+  "total": 2,
+  "options": 77,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 4,
+  "calibrated": 2,
+  "total": 2,
+  "options": 35,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 5,
+  "calibrated": 2,
+  "total": 2,
+  "options": 105,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 6,
+  "calibrated": 4,
+  "total": 4,
+  "options": 77,
+  "fix": 4,
+  "patches": 1
+ },
+ {
+  "cluster": 7,
+  "calibrated": 2,
+  "total": 2,
+  "options": 77,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 8,
+  "calibrated": 2,
+  "total": 2,
+  "options": 167,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 9,
+  "calibrated": 2,
+  "total": 2,
+  "options": 163,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 10,
+  "calibrated": 2,
+  "total": 2,
+  "options": 77,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 11,
+  "calibrated": 4,
+  "total": 4,
+  "options": 154,
+  "fix": 4,
+  "patches": 2
+ },
+ {
+  "cluster": 12,
+  "calibrated": 2,
+  "total": 2,
+  "options": 77,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 13,
+  "calibrated": 2,
+  "total": 2,
+  "options": 69,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 14,
+  "calibrated": 2,
+  "total": 2,
+  "options": 116,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 15,
+  "calibrated": 2,
+  "total": 2,
+  "options": 64,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 16,
+  "calibrated": 2,
+  "total": 2,
+  "options": 58,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 17,
+  "calibrated": 2,
+  "total": 2,
+  "options": 132,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 18,
+  "calibrated": 2,
+  "total": 2,
+  "options": 91,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 19,
+  "calibrated": 2,
+  "total": 2,
+  "options": 132,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 20,
+  "calibrated": 2,
+  "total": 2,
+  "options": 155,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 21,
+  "calibrated": 2,
+  "total": 2,
+  "options": 91,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 22,
+  "calibrated": 2,
+  "total": 2,
+  "options": 91,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 23,
+  "calibrated": 2,
+  "total": 2,
+  "options": 134,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 24,
+  "calibrated": 2,
+  "total": 2,
+  "options": 89,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 25,
+  "calibrated": 2,
+  "total": 2,
+  "options": 135,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 26,
+  "calibrated": 2,
+  "total": 2,
+  "options": 57,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 27,
+  "calibrated": 2,
+  "total": 2,
+  "options": 223,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 28,
+  "calibrated": 2,
+  "total": 2,
+  "options": 89,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 29,
+  "calibrated": 2,
+  "total": 2,
+  "options": 118,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 30,
+  "calibrated": 2,
+  "total": 2,
+  "options": 91,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 31,
+  "calibrated": 2,
+  "total": 2,
+  "options": 91,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 32,
+  "calibrated": 2,
+  "total": 2,
+  "options": 77,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 33,
+  "calibrated": 2,
+  "total": 2,
+  "options": 77,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 34,
+  "calibrated": 4,
+  "total": 4,
+  "options": 77,
+  "fix": 4,
+  "patches": 1
+ },
+ {
+  "cluster": 35,
+  "calibrated": 4,
+  "total": 4,
+  "options": 101,
+  "fix": 4,
+  "patches": 1
+ },
+ {
+  "cluster": 36,
+  "calibrated": 4,
+  "total": 4,
+  "options": 101,
+  "fix": 4,
+  "patches": 1
+ },
+ {
+  "cluster": 37,
+  "calibrated": 2,
+  "total": 2,
+  "options": 142,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 38,
+  "calibrated": 4,
+  "total": 4,
+  "options": 101,
+  "fix": 4,
+  "patches": 1
+ },
+ {
+  "cluster": 39,
+  "calibrated": 2,
+  "total": 2,
+  "options": 65,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 40,
+  "calibrated": 2,
+  "total": 2,
+  "options": 98,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 41,
+  "calibrated": 4,
+  "total": 4,
+  "options": 182,
+  "fix": 4,
+  "patches": 2
+ },
+ {
+  "cluster": 42,
+  "calibrated": 2,
+  "total": 2,
+  "options": 94,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 43,
+  "calibrated": 2,
+  "total": 2,
+  "options": 74,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 44,
+  "calibrated": 2,
+  "total": 2,
+  "options": 106,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 45,
+  "calibrated": 2,
+  "total": 2,
+  "options": 74,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 46,
+  "calibrated": 2,
+  "total": 2,
+  "options": 158,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 47,
+  "calibrated": 2,
+  "total": 2,
+  "options": 158,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 48,
+  "calibrated": 2,
+  "total": 2,
+  "options": 158,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 49,
+  "calibrated": 2,
+  "total": 2,
+  "options": 105,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 50,
+  "calibrated": 2,
+  "total": 2,
+  "options": 59,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 51,
+  "calibrated": 2,
+  "total": 2,
+  "options": 101,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 52,
+  "calibrated": 2,
+  "total": 2,
+  "options": 67,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 53,
+  "calibrated": 2,
+  "total": 2,
+  "options": 77,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 54,
+  "calibrated": 2,
+  "total": 2,
+  "options": 124,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 55,
+  "calibrated": 2,
+  "total": 2,
+  "options": 134,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 56,
+  "calibrated": 2,
+  "total": 2,
+  "options": 115,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 57,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 58,
+  "calibrated": 2,
+  "total": 2,
+  "options": 137,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 59,
+  "calibrated": 4,
+  "total": 4,
+  "options": 134,
+  "fix": 4,
+  "patches": 2
+ },
+ {
+  "cluster": 60,
+  "calibrated": 2,
+  "total": 2,
+  "options": 158,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 61,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 62,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 63,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 64,
+  "calibrated": 2,
+  "total": 2,
+  "options": 111,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 65,
+  "calibrated": 4,
+  "total": 4,
+  "options": 108,
+  "fix": 4,
+  "patches": 2
+ },
+ {
+  "cluster": 66,
+  "calibrated": 2,
+  "total": 2,
+  "options": 141,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 67,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 68,
+  "calibrated": 2,
+  "total": 2,
+  "options": 57,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 69,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 70,
+  "calibrated": 4,
+  "total": 4,
+  "options": 108,
+  "fix": 4,
+  "patches": 2
+ },
+ {
+  "cluster": 71,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 72,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 73,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 74,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 75,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 76,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 77,
+  "calibrated": 6,
+  "total": 6,
+  "options": 162,
+  "fix": 6,
+  "patches": 3
+ },
+ {
+  "cluster": 78,
+  "calibrated": 2,
+  "total": 2,
+  "options": 94,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 79,
+  "calibrated": 2,
+  "total": 2,
+  "options": 54,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 80,
+  "calibrated": 2,
+  "total": 2,
+  "options": 125,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 81,
+  "calibrated": 2,
+  "total": 2,
+  "options": 169,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 82,
+  "calibrated": 2,
+  "total": 2,
+  "options": 150,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 83,
+  "calibrated": 2,
+  "total": 2,
+  "options": 198,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 84,
+  "calibrated": 2,
+  "total": 2,
+  "options": 178,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 85,
+  "calibrated": 2,
+  "total": 2,
+  "options": 64,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 86,
+  "calibrated": 2,
+  "total": 2,
+  "options": 93,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 87,
+  "calibrated": 2,
+  "total": 2,
+  "options": 120,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 88,
+  "calibrated": 2,
+  "total": 2,
+  "options": 198,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 89,
+  "calibrated": 2,
+  "total": 2,
+  "options": 149,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 90,
+  "calibrated": 2,
+  "total": 2,
+  "options": 169,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 91,
+  "calibrated": 2,
+  "total": 2,
+  "options": 151,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 92,
+  "calibrated": 2,
+  "total": 2,
+  "options": 102,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 93,
+  "calibrated": 2,
+  "total": 2,
+  "options": 120,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 94,
+  "calibrated": 2,
+  "total": 2,
+  "options": 198,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 95,
+  "calibrated": 2,
+  "total": 2,
+  "options": 113,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 96,
+  "calibrated": 2,
+  "total": 2,
+  "options": 93,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 97,
+  "calibrated": 2,
+  "total": 2,
+  "options": 120,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 98,
+  "calibrated": 2,
+  "total": 2,
+  "options": 149,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 99,
+  "calibrated": 2,
+  "total": 2,
+  "options": 93,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 100,
+  "calibrated": 2,
+  "total": 2,
+  "options": 93,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 101,
+  "calibrated": 2,
+  "total": 2,
+  "options": 149,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 102,
+  "calibrated": 2,
+  "total": 2,
+  "options": 93,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 103,
+  "calibrated": 2,
+  "total": 2,
+  "options": 64,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 104,
+  "calibrated": 2,
+  "total": 2,
+  "options": 91,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 105,
+  "calibrated": 2,
+  "total": 2,
+  "options": 118,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 106,
+  "calibrated": 2,
+  "total": 2,
+  "options": 83,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 107,
+  "calibrated": 2,
+  "total": 2,
+  "options": 191,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 108,
+  "calibrated": 2,
+  "total": 2,
+  "options": 89,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 109,
+  "calibrated": 2,
+  "total": 2,
+  "options": 94,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 110,
+  "calibrated": 2,
+  "total": 2,
+  "options": 105,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 111,
+  "calibrated": 2,
+  "total": 2,
+  "options": 81,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 112,
+  "calibrated": 2,
+  "total": 2,
+  "options": 90,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 113,
+  "calibrated": 2,
+  "total": 2,
+  "options": 55,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 114,
+  "calibrated": 2,
+  "total": 2,
+  "options": 136,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 115,
+  "calibrated": 2,
+  "total": 2,
+  "options": 64,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 116,
+  "calibrated": 2,
+  "total": 2,
+  "options": 58,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 117,
+  "calibrated": 2,
+  "total": 2,
+  "options": 155,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 118,
+  "calibrated": 4,
+  "total": 4,
+  "options": 61,
+  "fix": 4,
+  "patches": 1
+ },
+ {
+  "cluster": 119,
+  "calibrated": 4,
+  "total": 4,
+  "options": 149,
+  "fix": 4,
+  "patches": 1
+ },
+ {
+  "cluster": 120,
+  "calibrated": 2,
+  "total": 2,
+  "options": 57,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 121,
+  "calibrated": 2,
+  "total": 2,
+  "options": 163,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 122,
+  "calibrated": 2,
+  "total": 2,
+  "options": 107,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 123,
+  "calibrated": 2,
+  "total": 2,
+  "options": 77,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 124,
+  "calibrated": 2,
+  "total": 2,
+  "options": 77,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 125,
+  "calibrated": 2,
+  "total": 2,
+  "options": 84,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 126,
+  "calibrated": 2,
+  "total": 2,
+  "options": 101,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 127,
+  "calibrated": 4,
+  "total": 4,
+  "options": 208,
+  "fix": 4,
+  "patches": 2
+ },
+ {
+  "cluster": 128,
+  "calibrated": 2,
+  "total": 2,
+  "options": 77,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 129,
+  "calibrated": 2,
+  "total": 2,
+  "options": 107,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 130,
+  "calibrated": 2,
+  "total": 2,
+  "options": 101,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 131,
+  "calibrated": 2,
+  "total": 2,
+  "options": 107,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 132,
+  "calibrated": 2,
+  "total": 2,
+  "options": 107,
+  "fix": 2,
+  "patches": 1
+ },
+ {
+  "cluster": 133,
+  "calibrated": 2,
+  "total": 2,
+  "options": 107,
+  "fix": 2,
+  "patches": 1
+ }
+]
