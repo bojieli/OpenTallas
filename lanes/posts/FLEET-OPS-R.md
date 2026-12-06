@@ -2403,3 +2403,4 @@
   [redirect] FLEET-OPS-R5 -> COORD (chain end FLEET-OPS-R7 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] FLEET-OPS-R5 -> FLEET-OPS-R7 (stood down; chain FLEET-OPS-R5 > FLEET-OPS-R7)
 - 2026-12-05 21:55 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays a173e5a9dc5f: exit 6 (see /home/ubuntu/merge-queue/log)
+- 2026-12-05 21:58 PST STATE tools sync recovered after 3 min (rt/current 9270597a017e)
