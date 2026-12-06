@@ -167,9 +167,7 @@ def shift_collector_geometry(side, gtypes, sw, base):
             points(q)
             n["children"] += 1
         mk = t.get("mask") or {}
-        mch = mk.get("children")
-        # mask.children is a list of child points (hg/hgi types) or an INT count (the 30 kv3_pv* types, value 1): the int
-        # carries no coordinates (the child geometry is the type-level children[] above, shifted there), nothing to shift
+        mch = mk.get("children")          # an int count (no coordinates) for the 30 kv3_pv* types: nothing to shift
         for q in (mch if isinstance(mch, list) else []):
             points(q)
             n["mask_points"] += 1
@@ -368,7 +366,7 @@ def main(argv):
     asbuilt = None
     if "--asbuilt" in argv[3:]:
         asbuilt = argv[argv.index("--asbuilt") + 1]      # as-built json whose clock_landing_table sidecar carries die-frame region boxes
-    tools = Path(os.environ.get("OT_KVS_TOOLS") or Path.cwd() / "tools" / "die_plan")
+    tools = Path(os.environ.get("OT_KVS_TOOLS") or os.environ.get("OT_DIE_PLAN_TOOLS") or Path.cwd() / "tools" / "die_plan")
     sys.path.insert(0, str(tools))
     import rigid_refloor as R
     import schema as S
@@ -416,7 +414,10 @@ def main(argv):
         st = FS.shift_type(t, s, tot)
         st['density_added_moved'] = len(FS.relegalize_density_added(plan, tn, pin))
         old_fs = (plan.get(FS.KEY) or {}).get(tn) or [0.0, 0.0]
-        plan.setdefault(FS.KEY, {})[tn] = [r6(old_fs[0] + s), r6(old_fs[1] + tot)]
+        _dc = getattr(FS, "decl_cuts", None)  # cuts form needs frame_shift cuts support (KV-DIEPLAN-N); absent on older tools
+        _cuts = _dc(old_fs) if _dc else []
+        plan.setdefault(FS.KEY, {})[tn] = [r6(old_fs[0] + s), r6(old_fs[1] + tot)] + (
+            [[[r6(c + s), g] for c, g in _cuts]] if _cuts else [])  # CUTS form (KV-DIEPLAN-N): cuts follow the west strip
         # edge registers of the ft slots stay at the faces
         for sl in t.get("ft_slots") or []:
             for j, rg in enumerate(sl.get("regs_um") or []):
