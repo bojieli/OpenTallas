@@ -1,0 +1,1 @@
+- 2026-12-05 18:33 PST DIED [KV-PVALIGN] ot-run oth-ubuntu-1187986-1796524390 on civil-redfish: rc=1 after 7 s, ended 02:33:13, log none, cmd: --mem 40 --threads 8 --dir /srv/opentallas-scratch2/claude/KV-PVALIGN --hosts epyc10 -- ./run.sh ctrl 0 300 0 0 | class=SETUP cause=died after 7 s with no log: the command failed at start (rc 1)
