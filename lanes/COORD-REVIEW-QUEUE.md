@@ -75472,3 +75472,5 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] BLK-S81-LPADRST -> LEAF-VP2 (stood down; chain BLK-S81-LPADRST > LEAF-VP2)
 - 2026-12-05 23:06 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> CODEX-AC, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 detail_packalign GRT 2h20m epyc13:/srv/opentallas-scratch2/claude/CODEX-AC/detail_packalign/vis_review/grt-1205-2045PST
   [redirect] CODEX-AC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 23:06 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> CODEX-X, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 kit GRT 1h50m intel2:/dev/shm/CODEX-X/before-repair/kit/vis_review/grt-1205-2115PST
+  [redirect] CODEX-X -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
