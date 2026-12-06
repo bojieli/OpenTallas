@@ -1,0 +1,22 @@
+{
+  "type": "ot_s81_kp4_dchn",
+  "views_status": "signoff",
+  "flow_tag": "flow-20261101-n-head",
+  "export": {
+    "files_sha256": {
+      "ot_s81_kp4_dchn_tt.lib": "e240e3b283041ef69f5e21e3004f64375fc02131141dc1e0f629b6d906c8a8f2",
+      "ot_s81_kp4_dchn_ff.lib": "8bc587a4f5b91afe7eb947293e96a658105d1b688d844aa5fb2f1edee1925648",
+      "ot_s81_kp4_dchn.lef": "16155b5365b05f92666d964fd5e3a05c26cc5855bcb6d6ce9207bc27b6974ddb"
+    },
+    "signoff": "child_evidence/kp4_e13a_signed/signoff.json",
+    "signoff_sha256": "7904569fa0c3591d93cc68218998b55355f9606466778f8af41c50dbb454705c"
+  },
+  "chain": {
+    "lec_verdict": "EQUIVALENT"
+  },
+  "legacy_signed_export": "child_evidence/dh58_proto_1103_provenance.json",
+  "qualification": "child_evidence/kp4_e13a_signed/PROVENANCE.json",
+  "lec": "child_evidence/kp4_e13a_signed/lec.json",
+  "parent_geometry_consumption": "child_evidence/reowned_t13_geometry.json",
+  "geometry_scope": "The export hashes describe the archived signed view. The separate geometry attestation identifies the consumed LEF and the two same-net landing extensions. Both consumed timing libraries are byte-identical to the signed export."
+}
