@@ -1,0 +1,1 @@
+- 2026-12-05 18:28 PST DIED [CODEX2-PVALIGN] ot-run oth-ubuntu-1054698-1796524098 on civil-redfish: rc=1 after 17 s, ended 02:28:30, log /srv/opentallas-scratch2/claude/CODEX2-PVALIGN/path/job2.log, cmd: --hosts epyc10 --mem 4 --threads 1 --dir /srv/opentallas-scratch2/claude/CODEX2-PVALIGN/path -- bash run.sh | class=TEST-FAIL cause=AssertionError
