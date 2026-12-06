@@ -1,30 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-11-29 14:00:22	outgoing-giraffe	PILOT-TOOLPLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/PILOT-TOOLPLACE/ot_s81sl_leaf__t12_1129090512/gen/ot_s81sl_leaf__t12:grt	124	1811	yes	-
-2026-11-29 14:02:51	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w12_1126/private/HEAD-EAST-R5/hd_lep0N_1129023612/gen/hd_lep0N:grt	124	1808	yes	-
-2026-11-29 14:04:15	tolerant-swine	KV-LANDREACH	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/KV-LANDREACH/kv3_pv_1129060531/gen/kv3_pv:grt	124	1845	yes	-
-2026-11-29 14:07:09	renewed-glider	TOOL-MULTIVT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-MULTIVT/ot_s81sl_leaf__t12_1129090443/gen/ot_s81sl_leaf__t12:grt	124	1808	yes	-
-2026-11-29 14:08:05	outgoing-giraffe	TOOL-WIREPIPE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/TOOL-WIREPIPE/kv3_pv_v4e_1129082226/gen/kv3_pv_v4e:grt	124	1813	yes	-
-2026-11-29 14:08:32	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-INT-R3-BITORDER/ot_s81sl_kv_leaf__t4_1129114736/gen/ot_s81sl_kv_leaf__t4:cts	124	1811	yes	-
-2026-11-29 14:08:37	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-INT-R3-BITORDER/ot_s81sl_kv_leaf__t4_1129114822/gen/ot_s81sl_kv_leaf__t4:cts	124	1809	yes	-
-2026-11-29 14:09:47	renewed-glider	TOOL-MULTIVT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/TOOL-MULTIVT/kv3_pv_v6ne_1129090317/gen/kv3_pv_v6ne:grt	124	1808	yes	-
-2026-11-29 14:11:02	tolerant-swine	TOOL-ORPATCH	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/TOOL-ORPATCH/kv3_pv_1129055837/gen/kv3_pv:grt	124	1808	yes	-
-2026-11-29 14:11:42	renewed-glider	TOOL-MULTIVT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-MULTIVT/glue_1129105741/gen/glue:cts	124	1809	yes	-
-2026-11-29 14:12:43	renewed-glider	TOOL-MULTIVT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-MULTIVT/glue_1129105741/gen/glue:cts	124	60	yes	-
-2026-11-29 14:13:07	tolerant-swine	KV-LANDREACH	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/KV-LANDREACH/kv3_pv_1129060408/gen/kv3_pv:grt	124	1845	yes	-
-2026-11-29 14:15:21	renewed-glider	TOOL-STAGEBAL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-STAGEBAL/ot_s81sl_leaf__t12_1129080523/gen/ot_s81sl_leaf__t12:grt	124	1808	yes	-
-2026-11-29 14:15:21	renewed-glider	TOOL-STAGEBAL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-STAGEBAL/ot_s81sl_leaf__t12_1129080547/gen/ot_s81sl_leaf__t12:grt	124	1808	yes	-
-2026-11-29 14:15:36	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-INT-R3-BITORDER/ot_s81sl_kv_leaf__t3_1129114649/gen/ot_s81sl_kv_leaf__t3:cts	124	1809	yes	-
-2026-11-29 14:17:44	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-INT-R3-BITORDER/ot_s81sl_kv_leaf__t3_1129114605/gen/ot_s81sl_kv_leaf__t3:cts	124	1810	yes	-
-2026-11-29 14:18:41	outgoing-giraffe	PILOT-TOOLPLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/PILOT-TOOLPLACE/ot_s81sl_leaf__t12_1129090222/gen/ot_s81sl_leaf__t12:cts	124	1811	yes	-
-2026-11-29 14:23:46	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-INT-R3-BITORDER/ot_s81sl_leaf__t33_1129114952/gen/ot_s81sl_leaf__t33:cts	124	1810	yes	-
-2026-11-29 14:24:26	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/REVIEW-NOW-QC/sle_ctl__cla4f6f12f_1129003219/gen/sle_ctl__cla4f6f12f:grt	124	1846	yes	-
-2026-11-29 14:24:43	outgoing-giraffe	PILOT-TOOLPLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/PILOT-TOOLPLACE/ot_s81sl_leaf__t27_1129090538/gen/ot_s81sl_leaf__t27:route	124	1811	yes	-
-2026-11-29 14:25:51	tolerant-swine	TOOL-ORPATCH	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/TOOL-ORPATCH/kv3_pv_1129055730/gen/kv3_pv:grt	124	1808	yes	-
-2026-11-29 14:26:11	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-INT-R3-BITORDER/ot_s81sl_leaf__t33_1129114905/gen/ot_s81sl_leaf__t33:cts	124	1815	yes	-
-2026-11-29 14:28:42	civil-redfish	TOOL-TAPASSIGN	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-TAPASSIGN/ot_s81sl_leaf__t27_1129133738/gen/ot_s81sl_leaf__t27:cts	0	1025	no	-
-2026-11-29 14:29:15	renewed-glider	TOOL-WIREPIPE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-WIREPIPE/tt_ctlm_1129122406/gen/tt_ctlm:cts	124	1808	yes	-
-2026-11-29 14:29:18	renewed-glider	TOOL-WIREPIPE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-WIREPIPE/tt_ctlm_1129122331/gen/tt_ctlm:cts	124	1810	yes	-
-2026-11-29 14:29:43	loved-redfish	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-INT-R3-BITORDER/ot_s81sl_kv_leaf__t4_1129114822/gen/ot_s81sl_kv_leaf__t4:cts	0	1266	no	-
 2026-11-29 14:30:15	renewed-glider	TOOL-WIREPIPE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-WIREPIPE/tt_ctlm_1129122406/gen/tt_ctlm:cts	124	61	yes	-
 2026-11-29 14:30:19	renewed-glider	TOOL-WIREPIPE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-WIREPIPE/tt_ctlm_1129122331/gen/tt_ctlm:cts	124	61	yes	-
 2026-11-29 14:30:34	outgoing-giraffe	PILOT-TOOLPLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/PILOT-TOOLPLACE/ot_s81sl_leaf__t12_1129090512/gen/ot_s81sl_leaf__t12:grt	124	1811	yes	-
@@ -6698,6 +6672,7 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-06 14:10:45	renewed-glider	-	kit	/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_w_hl11/gen/hd_lep0N_w:cts	1	1272	no	-
 2026-12-06 14:19:45	renewed-glider	-	kit	/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_hl11/gen/hd_lep0N:cts	124	1817	yes	-
 2026-12-06 14:21:09	outgoing-giraffe	SVC-ARCH	kit	/srv/opentallas-scratch2/claude/SVC-ARCH/row3/probe/kit-wave/kit/gen/svc_hi_dsdv_svc_rs__t4:grt	124	1815	yes	-
+2026-12-06 14:25:20	tolerant-swine	LEAF-FTSTRIP	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-FTSTRIP/ot_s81sl_leaf__t60_1205215157/gen/ot_s81sl_leaf__t60:route	124	1828	yes	-
 2026-12-06 14:28:06	outgoing-giraffe	LEAF-REG	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_kv_leaf__t5_1206111639/gen/ot_s81sl_kv_leaf__t5:cts	124	1816	yes	-
 2026-12-06 14:31:59	outgoing-giraffe	-	status	oth-ubuntu-3813965-1796567193	1	230	no	-
 2026-12-06 14:36:39	renewed-glider	-	kit	/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_h_hl11/gen/hd_lep0N_h:cts	124	1815	yes	-
@@ -6787,3 +6762,8 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-06 21:51:03	renewed-glider	-	kit	/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_hl11/gen/hd_lep0N:grt	1	1213	no	-
 2026-12-06 21:52:58	outgoing-giraffe	LEAF-REG	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_kv_leaf__t5_1206181821/gen/ot_s81sl_kv_leaf__t5:cts	124	1825	yes	-
 2026-12-06 21:59:05	renewed-glider	-	kit	/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_w_w13/gen/hd_lep0N_w:route	124	1819	yes	-
+2026-12-06 22:09:54	civil-redfish	ECTLK-REHARDEN	kit	/srv/opentallas-scratch2/claude/ECTLK-REHARDEN/k19_q3_wide/qkd_ectlk_q3__302.4x172.8:place	0	2563	no	-
+2026-12-06 22:15:02	renewed-glider	-	kit	/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_h_hl11/gen/hd_lep0N_h:grt	124	1819	yes	-
+2026-12-06 22:16:39	civil-redfish	ECTLK-REHARDEN	kit	/srv/opentallas-scratch2/claude/ECTLK-REHARDEN/k19_tagged_q0/qkd_ectlk_q0_tagcap__216x172.8:place	1	790	no	-
+2026-12-06 22:23:21	outgoing-giraffe	LEAF-REG	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_kv_leaf__t5_1206181821/gen/ot_s81sl_kv_leaf__t5:cts	124	1823	yes	-
+2026-12-06 22:29:24	renewed-glider	-	kit	/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_w_w13/gen/hd_lep0N_w:route	124	1819	yes	-
