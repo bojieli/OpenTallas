@@ -138,13 +138,14 @@ def rebalance(SR, t, base, reach=405.0, rounds=12, span=240.0, step=4.32):
     return out
 
 
-def install(SR):
+def install(SR, target_fn=None):
+    target_fn = target_fn or targets
     import numpy as np
     state = {}
 
     def edge_flips(M, cores, W, H, cfg, windows=None):
         t = M.t
-        move, flip = targets(t)
+        move, flip = target_fn(t)
         pos = M.cbb[:, :2].copy()
         flips = {}
         for inst in set(move) | set(flip):
@@ -176,7 +177,7 @@ def install(SR):
     SR.legalize_type = SR._legalize_type          # one pass: the targets are relative to the base type
 
 
-def main(argv=None):
+def main(argv=None, target_fn=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("plan_in")
     ap.add_argument("plan_out")
@@ -190,7 +191,7 @@ def main(argv=None):
     sys.path.insert(0, str(Path(a.tools or Path(__file__).resolve().parent)))
     import json
     import street_rule as SR
-    install(SR)
+    install(SR, target_fn)
     types = a.types or ",".join(t for t in json.loads(Path(a.plan_in).read_text())["partition_types"] if t.startswith("kv3_pv"))
     cmd = ["legalize", a.plan_in, "--types", types, "--die", "qwen_kvsys", "--repo", a.repo, "--out-plan", a.plan_out,
            "--event", a.event, "--out", a.event + ".rows.json", "--rs-halving", "off", "--jobs", a.jobs,
