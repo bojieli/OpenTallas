@@ -15,4 +15,4 @@ done
 [[ -e "$b/6_final.sdc" ]] || ln "$d/seed/6_final.sdc" "$b/6_final.sdc"
 [[ -e "$l/5_2_route.json" ]] || ln "$o/5_2_route.json" "$l/5_2_route.json"
 [[ -e "$r/5_route_drc.rpt" ]] || ln "$o/5_route_drc.rpt" "$r/5_route_drc.rpt"
-exec python3 "$d/src/tools/die_plan/signoff.py" run --kit "$d/kit" --base "$b" --out "$o/signoff" --name serdes__t13 --corners tt,ff --docker "$d/scripts/docker-user" --ff-vclk bound-ff --ff-bound-ps 202.5
+exec python3 "$d/src/tools/die_plan/signoff.py" run --kit "$d/${a}_kit" --base "$b" --out "$o/signoff" --name serdes__t13 --corners tt,ff --docker "$d/scripts/docker-user" --ff-vclk bound-ff --ff-bound-ps 202.5

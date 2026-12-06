@@ -1,0 +1,73 @@
+{
+  "filled_core_source": {
+    "exact": "true",
+    "view_db": "3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6",
+    "core_db": "3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6"
+  },
+  "original_lef_sha256": "521ab1f5e0e3d680ef1a0648a90f8c509c895e0bb94d12a2f4798fc1be208cab",
+  "candidate_lef_sha256": "257218c991a23d0004730cd7180a39fb80645d18716226dffcc7f840572feed5",
+  "original_signed_gds_sha256": "f0d2a053e30082ea9a5eb035647aa9cb76fc7ec7058a53a232f0c195154ed36f",
+  "changed_pin_layer": "M5",
+  "changed_access": [
+    {
+      "pin": "cw_q[266]",
+      "source_net": "cw_q[266]",
+      "new_access_nm": [
+        134508,
+        138001,
+        134532,
+        138048
+      ],
+      "signed_m5_overlaps_nm": [
+        [
+          "wire",
+          134508,
+          138012,
+          134532,
+          138080
+        ],
+        [
+          "VIA45",
+          134508,
+          138001,
+          134532,
+          138047
+        ]
+      ],
+      "all_added_area_covered_by_bound_net": true
+    },
+    {
+      "pin": "cw_q[414]",
+      "source_net": "cw_q[414]",
+      "new_access_nm": [
+        177132,
+        138001,
+        177156,
+        138048
+      ],
+      "signed_m5_overlaps_nm": [
+        [
+          "wire",
+          177132,
+          138012,
+          177156,
+          138080
+        ],
+        [
+          "VIA45",
+          177132,
+          138001,
+          177156,
+          138047
+        ]
+      ],
+      "all_added_area_covered_by_bound_net": true
+    }
+  ],
+  "unchanged_tt_ff": {
+    "ot_s81_kp4_dchn_tt.lib": "e240e3b283041ef69f5e21e3004f64375fc02131141dc1e0f629b6d906c8a8f2",
+    "ot_s81_kp4_dchn_ff.lib": "8bc587a4f5b91afe7eb947293e96a658105d1b688d844aa5fb2f1edee1925648"
+  },
+  "verification_unit": "epyc9 oth-ubuntu-465006-1796524424",
+  "binding_scope": "Applies only to parent routed with this pin-ownership update, not the original T13 database."
+}

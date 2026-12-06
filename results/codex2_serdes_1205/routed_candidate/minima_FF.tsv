@@ -1,0 +1,3 @@
+input	cland_tstart_in[0]	u_bound.u_cland_origin/s0$_SDFF_PN0_/D	25.172905
+output	u_bound.u_bout_coll_o0/q[169]$_DFF_P_/QN	coll_o0[169]	-8.625447
+internal	u_bound.u_core.u_txl.q[171]$_DFF_P_/QN	u_bound.u_core.u_ptx/d[171]	10.332026

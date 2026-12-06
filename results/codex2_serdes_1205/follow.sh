@@ -28,7 +28,11 @@ test -f "$o/unrouted.txt"
 test ! -s "$o/unrouted.txt"
 run export 72 8
 pids=()
-for spec in 'TT 48 4' 'FF 48 4' 'drc 72 8' 'scan 96 1'; do
+specs=('TT 48 4' 'FF 48 4' 'drc 72 8' 'scan 96 1')
+if [[ $arm == combined ]]; then
+  specs=('TT 48 4' 'FF 48 4' 'drc 72 8' 'native 128 8' 'merged 72 4')
+fi
+for spec in "${specs[@]}"; do
   read -r step mem threads <<< "$spec"
   run "$step" "$mem" "$threads" & pids+=("$!")
 done
