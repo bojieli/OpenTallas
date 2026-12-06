@@ -4156,3 +4156,7 @@ t	kit	die	type	stage	trigger	value	render	owner
 1796535004	/srv/opentallas-scratch2/claude/CODEX2-COLREP/vt10/hold/inputs	?	inputs	run	SILENT	log silent 1.1 h (> 1 h)	no-odb-yet	CODEX2-COLREP
 1796535004	/srv/opentallas-scratch2/claude/CODEX2-SERDES/native_guides/m5	?	m5	readback	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	CODEX2-SERDES
 1796535004	/srv/opentallas-scratch2/claude/CODEX2-COLREP/hold/inputs	?	inputs	run	SILENT	log silent 1.0 h (> 1 h)	no-odb-yet	CODEX2-COLREP
+1796535905	/srv/opentallas-scratch2/claude/CODEX2-KVPV/seam-seat-probe2/grt/kit	?	kit	5_1_grt	GRT	overflow 7751 at iteration 10 (> 1000 at iteration >= 10)	epyc9:/srv/opentallas-scratch2/claude/CODEX2-KVPV/seam-seat-probe2/grt/kit/smell_review/5_1_grt-1205-2145PST (rendering)	CODEX2-KVPV
+1796535905	/srv/opentallas-scratch2/claude/CODEX2-COLREP/final_tests/truth_pre-fresh	?	truth_pre-fresh	job	SILENT	log silent 1.5 h (> 1 h)	no-odb-yet	CODEX2-COLREP
+1796535905	/srv/opentallas-scratch2/claude/CODEX2-SVC/route/guarded/cts/kit	?	kit	4_1_cts	CTS	CTS stage 2.1 h (> 2 h)	epyc8:/srv/opentallas-scratch2/claude/CODEX2-SVC/route/guarded/cts/kit/smell_review/4_1_cts-1205-2145PST (rendering)	CODEX2-SVC
+1796535905	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002o_1204/items/sle_hc0__cl05696ed1/attempt_4/gen/sle_hc0__cl05696ed1	QC	sle_hc0	signoff	SILENT	log silent 1.1 h (> 1 h)	epyc9:/srv/opentallas-scratch2/claude/noprog-review/smell_review/eco2-base-3471223-signoff-1205-2145PST (rendering)	kw43-wave-1109n
