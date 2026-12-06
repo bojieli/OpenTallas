@@ -29,7 +29,7 @@ def test_only_timing_drc_and_physical_defects_refuse():
     assert not AE.metadata_only_pass(rec(reasons=["unconstrained: FAIL"]))
     assert AE.metadata_only_pass(rec(profile="full", reasons=[]))
     assert AE.metadata_only_pass(rec("SMELL-MIDSTAGE"))
-    assert not AE.metadata_only_pass(rec(reasons=["merged_gds_drc: FAIL 5 markers"]))
+    assert AE.metadata_only_pass(rec(reasons=["merged_gds_drc: FAIL 5 markers"]))           # OWNER 12-06: merged DRC is stage 3, the export (stage 1) is not gated by it
     assert AE.metadata_only_pass(rec(checks=dict(pg=dict(verdict="REPORT", open_terms=4))))   # census report-only (COORD 12-03)
     assert not AE.metadata_only_pass(rec(checks=dict(pg_connectivity=dict(verdict="FAIL"))))
     assert not AE.metadata_only_pass(rec(signed_period_ps=1000))

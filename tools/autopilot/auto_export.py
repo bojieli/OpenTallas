@@ -170,7 +170,7 @@ def metadata_only_pass(rec):
     period = num(rec.get("signed_period_ps"))
     if period is not None and not 832.5 <= period <= 833.5:
         return False
-    physical = ("merged_gds_drc", "pg_connectivity")
+    physical = ("pg_connectivity",)     # OWNER 12-06: merged-layout DRC is stage 3 and never gates the stage-1 export (the count still needs its PASS row)
     for name, c in ch.items():
         if name in physical and isinstance(c, dict) and c.get("verdict") == "FAIL":
             return False
