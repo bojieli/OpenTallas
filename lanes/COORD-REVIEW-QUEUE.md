@@ -84055,3 +84055,5 @@ FAILED [AUTOPILOT 05fb100bbc59] 2026-12-06 12:12:19 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] HEAD-INT-R3 -> COORD (chain end HEAD-INT-R4 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] HEAD-INT-R3 -> HEAD-INT-R4 (stood down; chain HEAD-INT-R3 > HEAD-INT-R4)
 - 2026-12-06 12:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 570 unsigned rows, 107 changed since 2026-12-06 11:12, 0 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
+- 2026-12-06 12:12 PST GEOM [COORD -> QC-SEAMS, HEAD-QUEUE, KIT-WAVE, QC-PUB] Viewed exact placement images for the active QC sle_hc0__cl05696ed1 and HEAD hd_serdes probe arms. GRT reports zero overflow on both. HC0 has concentrated lower-band RUDY and -1337 ps placement-estimate setup for the timing path investigation. HEAD pin usage and fanout remain local-access concerns after GRT. Existing detailed routes continue. Findings in results/geom_review/coord-hc0-head-serdes-probe-1206.md.
+  [redirect] QC-SEAMS -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
