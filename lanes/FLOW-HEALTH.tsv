@@ -1,5 +1,4 @@
 hour	launches	fail_pre_pr	fail_pre_pr_by_class	fail_in_pr	fail_in_pr_by_stage	passes	preflight_refused	breakers_open
-2026-12-04 05	5	0		0		2	0	
 2026-12-04 06	1	0		0		5	0	
 2026-12-04 07	1	0		0		1	0	
 2026-12-04 08	3	0		0		0	0	
@@ -47,9 +46,9 @@ hour	launches	fail_pre_pr	fail_pre_pr_by_class	fail_in_pr	fail_in_pr_by_stage	pa
 2026-12-06 02	4	0		7	7x src_manifest	12	0	
 2026-12-06 03	11	3	3x FLOW[design:preflight]: kit recipe / preflight @preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, P	0		18	0	
 2026-12-06 04	4	0		0		6	0	
-2026-12-06 05	0	0		0		4	0	CLASS qwen_compute|preflight|FLOW: kit recipe / preflight @preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFLIGHT-EARLY-N) | CLASS s81|kit_snap|FLOW: KIT_INPUT_MISSING: a kit input exists on no die host; restore it or repoint the die config @<id>: KIT_INPUT_MISSING: N original-kit file(s) name
+2026-12-06 05	1	0		0		8	0	
 
-# SKEW 2026-12-06 05:07 closure of tools/die_plan/gen.py, tools/die_plan/gen_phys.py, tools/die_plan/bind.py = 442 modules vs origin/main
+# SKEW 2026-12-06 06:07 closure of tools/die_plan/gen.py, tools/die_plan/gen_phys.py, tools/die_plan/bind.py = 442 modules vs origin/main
 die	host	tree	n_differ_from_main	modules
 hbm	epyc7	/srv/opentallas-scratch2/claude/kw45/src_hbm_main_d6b0b70323	445	tools/die_bind_unread_manifest.py tools/die_plan/abstract_cutout.py tools/die_plan/abstract_detail.py tools/die_plan/abstract_exact.py tools/die_plan/abut_g0.py tools/die_plan/abut_netlist.py tools/die_plan/added_tap_recentre.py tools/die_plan/adv_bitscycle.py tools/die_plan/adv_bus_channel.py tools/die_plan/adv_clk_land_obs.py tools/die_plan/adv_fence_geom.py tools/die_plan/adv_fpconv.py tools/die_plan/adv_fpconv2.py tools/die_plan/adv_ft_outside.py tools/die_plan/adv_geom_static.py tools/die_plan/adv_ist_price.py tools/die_plan/adv_phase_bind.py tools/die_plan/adv_reset_names.py tools/die_plan/adv_route_demand.py tools/die_plan/adv_seatgap.py ...
 hbm	intel2	/srv/opentallas-scratch2/claude/kw45/src_hbm_main_d6b0b70323	445	tools/die_bind_unread_manifest.py tools/die_plan/abstract_cutout.py tools/die_plan/abstract_detail.py tools/die_plan/abstract_exact.py tools/die_plan/abut_g0.py tools/die_plan/abut_netlist.py tools/die_plan/added_tap_recentre.py tools/die_plan/adv_bitscycle.py tools/die_plan/adv_bus_channel.py tools/die_plan/adv_clk_land_obs.py tools/die_plan/adv_fence_geom.py tools/die_plan/adv_fpconv.py tools/die_plan/adv_fpconv2.py tools/die_plan/adv_ft_outside.py tools/die_plan/adv_geom_static.py tools/die_plan/adv_ist_price.py tools/die_plan/adv_phase_bind.py tools/die_plan/adv_reset_names.py tools/die_plan/adv_route_demand.py tools/die_plan/adv_seatgap.py ...
