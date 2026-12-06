@@ -6,6 +6,7 @@ Rule: every core V4/V5/V6 cut within 50 nm of a signal pin on the metal below or
 
   core_cut_keepout.py form --lef view.lef --cuts cuts.json --out new.lef [--tcl add.tcl --origin X_NM Y_NM]     (add.tcl: the same shapes as
                            block obstructions on an existing parent DB, orientation N, for a drt::check_drc replay)
+  klayout -b -r core_cut_keepout.py -rd gds=core.gds -rd lef=view.lef -rd out=new.lef   form OBS directly from the matching layout
   klayout -b -r core_cut_keepout.py -rd gds=core.gds -rd out=cuts.json                                            core cuts from the real GDS
 
 The 1 nm parent line-end patches beside core pins (M4/M5.S.5, the other class of the same run) are NOT expressed as OBS: a 48 nm edge band was
@@ -31,7 +32,8 @@ def cut_obs(cuts, signal_pins, cell=1000):
                         grid.setdefault((i, j), []).append(r)
         for c in cuts.get(cl, []):
             x0, y0, x1, y1 = c
-            near = grid.get((int(x0 // cell), int(y0 // cell)), []) + grid.get((int(x1 // cell), int(y1 // cell)), [])
+            near = (r for i in range(x0 // cell, x1 // cell + 1)
+                    for j in range(y0 // cell, y1 // cell + 1) for r in grid.get((i, j), ()))
             if any(x0 < r[2] and x1 > r[0] and y0 < r[3] and y1 > r[1] for r in near):
                 got.setdefault(cl, []).append(tuple(c))
     return got
@@ -132,8 +134,83 @@ def klayout_cuts(gds_path, out_path):
     print("CUTS", {c: len(v) for c, v in got.items()})
 
 
+
+def form_from_gds(gds_path, lef_path, out_path):
+    """Intersect the hierarchical cut shapes with access windows in macro-local coordinates."""
+    from pathlib import Path
+    import tempfile
+    import pya
+
+    if Path(out_path).resolve() in (Path(lef_path).resolve(), Path(gds_path).resolve()):
+        raise ValueError("output must be a separate derived view")
+    with open(lef_path) as stream:
+        masters = [t[1] for line in stream if (t := line.split()) and t[0] == "MACRO"]
+    if len(masters) != 1:
+        raise ValueError("expected a single-macro LEF")
+    layout = pya.Layout()
+    layout.read(gds_path)
+    top = layout.cell(masters[0])
+    if top is None or top not in layout.top_cells():
+        raise ValueError(f"missing GDS top for LEF master {masters[0]}")
+    _, _, _, pins = lef_pins(lef_path)
+    scale = layout.dbu * 1000
+    with open(lef_path) as stream:
+        existing = existing_cut_obs(stream)
+    add = {}
+    for cut_layer, adjacent in CUT_METALS.items():
+        li = layout.find_layer(GDS_CUT[cut_layer], 0)
+        if li is None:
+            continue
+        windows = pya.Region()
+        for metal in adjacent:
+            for x0, y0, x1, y1 in pins.get(metal, []):
+                windows.insert(pya.Box(*(round(v / scale) for v in
+                                        (x0 - NEAR, y0 - NEAR, x1 + NEAR, y1 + NEAR))))
+        cuts = pya.Region(top.begin_shapes_rec(li))
+        hits = cuts.interacting(windows.merged())
+        rects = set()
+        for poly in hits.each():
+            if not poly.is_box():
+                raise ValueError(f"nonrectangular cut on {cut_layer} of {masters[0]}")
+            box = poly.bbox()
+            rect = tuple(round(v * scale) for v in (box.left, box.bottom, box.right, box.top))
+            rects.add(rect)
+        missing = rects - existing.get(cut_layer, set())
+        if missing:
+            add[cut_layer] = sorted(missing)
+    with tempfile.NamedTemporaryFile(dir=Path(out_path).parent, delete=False) as tmp:
+        temp = Path(tmp.name)
+    try:
+        splice(lef_path, temp, add)
+        temp.replace(out_path)
+    finally:
+        temp.unlink(missing_ok=True)
+    print("CORE-CUT-KEEPOUT", masters[0], {l: len(rs) for l, rs in add.items()})
+
+
+def existing_cut_obs(lines):
+    obs = False
+    layer = None
+    existing = {}
+    for line in lines:
+        tokens = line.split()
+        if tokens == ["OBS"]:
+            obs = True
+            layer = None
+        elif tokens == ["END"]:
+            obs = False
+        elif obs and tokens[:1] == ["LAYER"]:
+            layer = tokens[1]
+        elif obs and layer in CUT_METALS and tokens[:1] == ["RECT"]:
+            existing.setdefault(layer, set()).add(tuple(round(float(v) * 1000) for v in tokens[-5:-1]))
+    return existing
+
+
 if __name__ == "__main__":
     if "gds" in globals() and "out" in globals():      # klayout -r with -rd gds= out=
-        klayout_cuts(gds, out)                          # noqa: F821
+        if "lef" in globals():
+            form_from_gds(gds, lef, out)                # noqa: F821
+        else:
+            klayout_cuts(gds, out)                      # noqa: F821
     else:
         sys.exit(main())

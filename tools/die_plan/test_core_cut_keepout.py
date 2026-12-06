@@ -18,3 +18,23 @@ def test_splice_only_adds_to_obs(tmp_path):
     new = (tmp_path / "b.lef").read_text()
     assert "LAYER V5 ;\n        RECT 0.500 0.272 0.524 0.304 ;" in new and "RECT 0.700 0.500" not in new
     assert all(ln in new for ln in lef.read_text().splitlines())
+
+
+def test_cut_across_diagonal_bin_boundary():
+    cuts = {"V4": [(970, 970, 1030, 1030)]}
+    pins = {"M4": [(1060, 910, 1070, 925)]}
+    assert K.cut_obs(cuts, pins) == cuts
+
+
+def test_existing_obstructions_exclude_pins():
+    lines = """PIN ck
+    PORT
+      LAYER V4 ;
+      RECT 1 1 2 2 ;
+    END
+  END ck
+  OBS
+    LAYER V4 ;
+    RECT MASK 1 0.002 0.003 0.026 0.027 ;
+  END"""
+    assert K.existing_cut_obs(lines.splitlines()) == {"V4": {(2, 3, 26, 27)}}
