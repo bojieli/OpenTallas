@@ -63,7 +63,7 @@ TCL
         printf '%s\n' "$image" > sta.image
         sha256sum "$base"/6_final.{odb,spef,v,sdc} "${sdc_inputs[@]}" "$metrics" > sta.inputs
         set +e
-        python3 "$scripts/signoff_taps.py" "$kit" run --base "$base" --kit "$kit" \
+        OT_AUTO_EXPORT=0 python3 "$scripts/signoff_taps.py" "$kit" run --base "$base" --kit "$kit" \
             --sdc "$kit/constraint.sdc" --corners tt,ff --name "$top" \
             --image "$image" --docker "$scripts/nonroot-docker" --retain-child-clock-witness \
             --out "$out/signoff"
