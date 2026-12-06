@@ -1,0 +1,143 @@
+{
+  "odb_sha256": "bfa23d1f3970648140f3965ea90a5e66bf21a652a1baa7d6842e063ca845d145",
+  "spef_sha256": "727af5656e75a7b302bde6a23ddcfaaaf80525e04ba6b023987fc91d6841a0bf",
+  "period_ps": 833,
+  "class_of_measurement": "EXTRACTED",
+  "output": "qfd_tile_nk_a0c",
+  "corners": {
+    "tt": {
+      "setup_wns_ps": 8.05,
+      "all_start_hold_wns_ps": -53.1,
+      "internal_hold_wns_ps": -3.59,
+      "internal_hold_violators": 5,
+      "clock_measurement": "applied mode pin_flop_mean clock vclk latency_ps 733.249323 samples 2584 missing 0 clocks 1 forwarded_excluded 0",
+      "uncertainty_policy": "nominal setup 0 hold 25 kinds setup errors 0",
+      "start_census": "port 1093 other 5 reg 5 trunc 0 err 0 oport 0",
+      "run_log_sha256": "8b751a9db3e117419a2f62d64f18c1bcae29c9ebbdc38a704d973477f9ffecba",
+      "liberty_receipt": {
+        "status": "LOADED",
+        "corner": "TT",
+        "source": "ORFS make print corner LIB_FILES",
+        "config": "/work/config.mk",
+        "config_sha256": "e6209117322d34e65bfb0bbe9ad1e7be297fbbecf6f9552607c2d6c74d80270d",
+        "libraries": [
+          {
+            "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz",
+            "sha256": "fe9f1c18e88ab129d63ad82adc256f3a85c7e38e47dabbe0a96749b41087dea1",
+            "replay_path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz",
+            "replay_sha256": "fe9f1c18e88ab129d63ad82adc256f3a85c7e38e47dabbe0a96749b41087dea1"
+          },
+          {
+            "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz",
+            "sha256": "8d6db2c2f83c3c162be54a5e102b2d379fcaaaef2db5f0b1d4152c395d01fea1",
+            "replay_path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz",
+            "replay_sha256": "8d6db2c2f83c3c162be54a5e102b2d379fcaaaef2db5f0b1d4152c395d01fea1"
+          },
+          {
+            "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz",
+            "sha256": "bbe6d904d58c7367de1ed7639e4eae386c65fa0a5af26ae62dc5e4e2ec52b08b",
+            "replay_path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz",
+            "replay_sha256": "bbe6d904d58c7367de1ed7639e4eae386c65fa0a5af26ae62dc5e4e2ec52b08b"
+          },
+          {
+            "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib",
+            "sha256": "57a0b403485b99ebd676942af4673ac086b86c7c75fbdc3e5c0038501dd22ba3",
+            "replay_path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib",
+            "replay_sha256": "57a0b403485b99ebd676942af4673ac086b86c7c75fbdc3e5c0038501dd22ba3"
+          },
+          {
+            "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz",
+            "sha256": "073ac4b6b08f272b6953b0ad54d1d9743767a7d15a0e2964ed86cf44c3dbe00e",
+            "replay_path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz",
+            "replay_sha256": "073ac4b6b08f272b6953b0ad54d1d9743767a7d15a0e2964ed86cf44c3dbe00e"
+          },
+          {
+            "path": "/work/macros/ot_qwen_tile_lsl_rawfault_m3_tt.lib",
+            "sha256": "73f6bade0756b5e39be284070f91316bbe8af8b0b62061fe1ebbe5543e7aefbc",
+            "replay_path": "/base/sta/views/ot_qwen_tile_lsl_rawfault_m3/ot_qwen_tile_lsl_rawfault_m3_tt.lib",
+            "replay_sha256": "73f6bade0756b5e39be284070f91316bbe8af8b0b62061fe1ebbe5543e7aefbc"
+          },
+          {
+            "path": "/work/macros/ot_qwen_tile_node_tt.lib",
+            "sha256": "ebfd470cb11555215eec8d694252d332f6ed3285cdd30a682c36311e9d08871b",
+            "replay_path": "/base/sta/rebuilt_node/ot_qwen_tile_node_tt.lib",
+            "replay_sha256": "db75726b3bf1543e1b40dc9a6355551095f986bc3e00ed1b71e6352420d9d1b8"
+          },
+          {
+            "path": "/work/macros/ot_qwen_tile_romleaf_tt.lib",
+            "sha256": "e98ea295abdf3b1ae7cd81a00ca81511fe278642d31be6d4cae47dd82162a3d5",
+            "replay_path": "/base/sta/views/ot_qwen_tile_romleaf/ot_qwen_tile_romleaf_tt.lib",
+            "replay_sha256": "e98ea295abdf3b1ae7cd81a00ca81511fe278642d31be6d4cae47dd82162a3d5"
+          }
+        ]
+      }
+    },
+    "ff": {
+      "setup_wns_ps": 210.69,
+      "all_start_hold_wns_ps": -41.25,
+      "internal_hold_wns_ps": -26.49,
+      "internal_hold_violators": 308,
+      "clock_measurement": "applied mode pin_flop_mean clock vclk latency_ps 585.995565 samples 2584 missing 0 clocks 1 forwarded_excluded 0",
+      "uncertainty_policy": "nominal setup 0 hold 25 kinds setup errors 0",
+      "start_census": "port 1068 other 308 reg 308 trunc 0 err 0 oport 0",
+      "run_log_sha256": "a095bed7187c05ff33c29d5ff8c33aa26b8fe513689df37f19fbd64c91a9ca5c",
+      "liberty_receipt": {
+        "status": "LOADED",
+        "corner": "FF",
+        "source": "ORFS make print corner LIB_FILES",
+        "config": "/work/config.mk",
+        "config_sha256": "e6209117322d34e65bfb0bbe9ad1e7be297fbbecf6f9552607c2d6c74d80270d",
+        "libraries": [
+          {
+            "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz",
+            "sha256": "9e3848d247f9bbc8d405ee55617af98797b6d5be9a1af02988ec5d59ca9dad99",
+            "replay_path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz",
+            "replay_sha256": "9e3848d247f9bbc8d405ee55617af98797b6d5be9a1af02988ec5d59ca9dad99"
+          },
+          {
+            "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz",
+            "sha256": "e0c65688e6067ee485b0693651298636ae9ef5a0512154bcd4b7c4914d1a0ac6",
+            "replay_path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz",
+            "replay_sha256": "e0c65688e6067ee485b0693651298636ae9ef5a0512154bcd4b7c4914d1a0ac6"
+          },
+          {
+            "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz",
+            "sha256": "cc9651e9235bcd29bba0737b7ba7a8afddde7462df3ff48d3870c22d05c86fb3",
+            "replay_path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz",
+            "replay_sha256": "cc9651e9235bcd29bba0737b7ba7a8afddde7462df3ff48d3870c22d05c86fb3"
+          },
+          {
+            "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz",
+            "sha256": "0c93d44fcc6a30182d71031997771ea3fc0d09235201e9252f71daf48a1c7a38",
+            "replay_path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib.gz",
+            "replay_sha256": "0c93d44fcc6a30182d71031997771ea3fc0d09235201e9252f71daf48a1c7a38"
+          },
+          {
+            "path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib",
+            "sha256": "d9b6e75c8720cdd450cff15178528502cc8df34c5ab6b0ffb53fc99d664b5302",
+            "replay_path": "/OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib",
+            "replay_sha256": "d9b6e75c8720cdd450cff15178528502cc8df34c5ab6b0ffb53fc99d664b5302"
+          },
+          {
+            "path": "/work/macros/ot_qwen_tile_lsl_rawfault_m3_ff.lib",
+            "sha256": "7bd0aca597671baa15aeed24f5d80ce928520f88fff6bdeb91fbaa76c7b06c24",
+            "replay_path": "/base/sta/views/ot_qwen_tile_lsl_rawfault_m3/ot_qwen_tile_lsl_rawfault_m3_ff.lib",
+            "replay_sha256": "7bd0aca597671baa15aeed24f5d80ce928520f88fff6bdeb91fbaa76c7b06c24"
+          },
+          {
+            "path": "/work/macros/ot_qwen_tile_node_ff.lib",
+            "sha256": "6c445b01c69dd4e5c4ddcfd49557106d2dbe7683b28e4213b87a1c98f3160040",
+            "replay_path": "/base/sta/rebuilt_node/ot_qwen_tile_node_ff.lib",
+            "replay_sha256": "04dc4b3189b072f2adb917f5b597202ef9133932a687a40c268650bfafe82843"
+          },
+          {
+            "path": "/work/macros/ot_qwen_tile_romleaf_ff.lib",
+            "sha256": "ca24daa2f721436df5caf866fa45c2df4f9cf4e95652385b4a3db0a45cb16a8d",
+            "replay_path": "/base/sta/views/ot_qwen_tile_romleaf/ot_qwen_tile_romleaf_ff.lib",
+            "replay_sha256": "ca24daa2f721436df5caf866fa45c2df4f9cf4e95652385b4a3db0a45cb16a8d"
+          }
+        ]
+      }
+    }
+  }
+}
