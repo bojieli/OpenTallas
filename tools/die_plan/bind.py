@@ -4272,6 +4272,19 @@ class Binder:
                 raise BindError(f"reset lane trees {tn}: {exc}") from exc
             f.write_text(txt2)
             self.__dict__.setdefault("_reset_lane_trees", {})[tn] = receipt
+        timebase_trees = t.get("timebase_trees")
+        if timebase_trees:
+            # KV-RESET 12-06: forwarded-timebase tree (li_tb; ot_li_tb_root + ot_li_tb_relay stages only; timebase_tree.py)
+            import timebase_tree
+            try:
+                txt2, receipt = timebase_tree.apply(f.read_text(), timebase_trees)
+                proof = timebase_tree.prove(txt2, timebase_trees)
+                if not proof["ok"]:
+                    raise timebase_tree.TimebaseError("; ".join(proof["errors"][:3]))
+            except timebase_tree.TimebaseError as exc:
+                raise BindError(f"timebase trees {tn}: {exc}") from exc
+            f.write_text(txt2)
+            self.__dict__.setdefault("_timebase_trees", {})[tn] = receipt
         import bound_groups
         try:
             files.extend(bound_groups.materialize(self, tn, f))

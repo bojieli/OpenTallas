@@ -2649,6 +2649,24 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]['r
                                                                  'sinks': {'type': 'array', 'items': {
                                                                      'type': 'array', 'minItems': 2, 'maxItems': 2,
                                                                      'items': {'type': 'string'}}}}}}}}}
+# KV-RESET 12-06: forwarded-timebase tree (li_tb[6:0], OT_LI_HBM_TIMEBASE): ot_li_tb_root (one per domain, hclk) + ot_li_tb_relay stages
+# only, any depth (timebase_tree.py; realised at the bind by timebase_tree.apply); class "timebase", not a latency lane
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]['timebase_trees'] = {
+    'type': 'array', 'items': {'type': 'object', 'additionalProperties': False,
+                               'required': ['name', 'bus', 'src', 'clk', 'nodes', 'P', 'W'],
+                               'properties': {'name': {'type': 'string', 'pattern': '^[A-Za-z_][A-Za-z_0-9]*$'},
+                                              'bus': {'type': 'string', 'pattern': '^[A-Za-z_][A-Za-z_0-9]*$'},
+                                              'clk': {'type': 'string', 'pattern': '^[A-Za-z_][A-Za-z_0-9]*$'},
+                                              'P': {'type': 'integer', 'minimum': 2},
+                                              'W': {'type': 'integer', 'minimum': 1, 'maximum': 16},
+                                              'src': {'type': 'object', 'minProperties': 1, 'maxProperties': 1},
+                                              'nodes': {'type': 'array', 'minItems': 1, 'items': {
+                                                  'type': 'object', 'additionalProperties': False, 'required': ['id', 'parent', 'sinks'],
+                                                  'properties': {'id': {'type': 'string', 'pattern': '^[A-Za-z_][A-Za-z_0-9]*$'},
+                                                                 'parent': {'type': ['string', 'null']},
+                                                                 'sinks': {'type': 'array', 'items': {
+                                                                     'type': 'array', 'minItems': 2, 'maxItems': 2,
+                                                                     'items': {'type': 'string'}}}}}}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores"]["items"]["properties"]["bound_group"] = {'additionalProperties': False,
  'properties': {'kind': {'const': 'exact_post_bind_group'},
                 'members': {'items': {'additionalProperties': False,
