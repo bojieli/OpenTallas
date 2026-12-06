@@ -8,8 +8,8 @@ with every declared input pipe (bind_core_input_pipe.json) counted.  skew > 0: t
 (a relay_depth sink row); skew < 0: the V half is LATE, which a pad cannot fix: the header of that vport is lengthened by
 H = max(-skew) (relay_depth sink rows on the pair control header pins, which the vport boot word DQ absorbs) and every half of that
 vport gets +H.  The 4 late halves of vport_WN_3 (6 late in the live binds) give H = 5.  Inputs only bind_sinks.json and
-bind_core_input_pipe.json; the output records their sha256 and the rows script refuses nothing about them (the gate's strict bind
-checks the landed depths).  Not a physical or functional proof: the receiver benches (CODEX2 / KV-PVFIX) are.
+bind_core_input_pipe.json; the output records their sha256.  Not a physical or functional proof: the receiver benches are.
+half_skews() is also the lane model of kv_pv_receiver_regen.py (elastic front sizing).
 """
 import collections, hashlib, json, re, sys
 from pathlib import Path
@@ -22,18 +22,24 @@ def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def derive(sinks, pipes):
-    """sinks: {"<leaf>.<port>[i]": ["pin", "<src leaf>.<port>[j]", stages, glue]|...}; pipes {"<leaf>.<port>[i]": D}"""
+def _strip(x):
+    return re.sub(r"\[\d+\]$", "", x)
+
+
+def depths(sinks, pipes):
+    """-> (slice map (native leaf, sK) -> (pair, column, bank), command depth per slice, header depth per (pair, vport))
+    every depth = bound stages + declared input pipe of that sink bit"""
     def depth(key, d):
-        return d[2] + pipes.get(key, pipes.get(re.sub(r"\[\d+\]$", "", key), 0))
-    slc = {}                                             # (native leaf, sK) -> (pair, column, bank)
+        return d[2] + pipes.get(key, pipes.get(_strip(key), 0))
+    slc = {}
     for key, d in sinks.items():
         m = SINK.match(key)
         if not m or d[0] != "pin":
             continue
         j = re.match(r"^pvw_(\d)__u_s(\d+)_j$", m[1])
         if j and m[2].startswith("ts") and m[2][2:].isdigit():
-            s = NATIVE.match(re.sub(r"\[\d+\]$", "", d[1]).rsplit(".", 1)[0] + "." + re.sub(r"\[\d+\]$", "", d[1]).rsplit(".", 1)[1])
+            src, port = _strip(d[1]).rsplit(".", 1)
+            s = NATIVE.match(src + "." + port)
             if s and s[3] == "ts":
                 slc[(s[1], s[2])] = (int(j[1]), int(j[2]), 2 * int(m[2][2:]) + int(m[3]) // 512)
     cmd, hdr = {}, {}
@@ -46,13 +52,19 @@ def derive(sinks, pipes):
             cmd.setdefault(slc[(n[1], n[2])], set()).add(depth(key, d))
         c = re.match(r"^pvw_(\d)__u_ctl$", m[1])
         if c and m[2] in ("in_t", "in_valid", "in_epoch"):
-            v = re.sub(r"\[\d+\]$", "", d[1]).split(".")[0]
-            hdr.setdefault((int(c[1]), v), set()).add(depth(key, d))
+            hdr.setdefault((int(c[1]), _strip(d[1]).split(".")[0]), set()).add(depth(key, d))
     for name, tab in (("command", cmd), ("header", hdr)):
         bad = {k: v for k, v in tab.items() if len(v) != 1}
         if bad:
             raise SystemExit(f"{name} depths not uniform per slice / vport: {list(bad.items())[:3]}")
-    halves = []
+    return slc, {k: next(iter(v)) for k, v in cmd.items()}, {k: next(iter(v)) for k, v in hdr.items()}, depth
+
+
+def half_skews(sinks, pipes):
+    """-> [{sink, port, lo, skew, vport, pair, col, bank, src_pipe}] per 128-b pv2 half; skew = command + header - V depth
+    (declared pipes counted); sinks: {"<leaf>.<port>[i]": ["pin", "<src leaf>.<port>[j]", stages, glue]|...}"""
+    slc, cmd, hdr, depth = depths(sinks, pipes)
+    out = []
     for key, d in sorted(sinks.items()):
         m = SINK.match(key)
         if not m or d[0] != "pin" or int(m[3]) % 128:
@@ -61,10 +73,14 @@ def derive(sinks, pipes):
         if not (n and n[3] == "pv2"):
             continue
         k, c, b = slc[(n[1], n[2])]
-        v = re.sub(r"\[\d+\]$", "", d[1]).split(".")[0]
-        skew = next(iter(cmd[(k, c, b)])) + next(iter(hdr[(k, v)])) - depth(key, d)
-        halves.append(dict(sink=n[1], port=f"{n[2]}__pv2", lo=int(m[3]), skew=skew, vport=v, pair=k,
-                           src_pipe=pipes.get(key, pipes.get(f"{m[1]}.{m[2]}", 0))))
+        v = _strip(d[1]).split(".")[0]
+        out.append(dict(sink=n[1], port=f"{n[2]}__pv2", lo=int(m[3]), skew=cmd[(k, c, b)] + hdr[(k, v)] - depth(key, d), vport=v,
+                        pair=k, col=c, bank=b, src_pipe=pipes.get(key, pipes.get(f"{m[1]}.{m[2]}", 0))))
+    return out
+
+
+def derive(sinks, pipes):
+    halves = half_skews(sinks, pipes)
     need = collections.defaultdict(int)                  # (pair, vport) -> header lengthening
     for h in halves:
         if h["skew"] < 0:
@@ -79,8 +95,7 @@ def derive(sinks, pipes):
         ports = collections.defaultdict(list)
         for key, d in sinks.items():
             m = SINK.match(key)
-            if d[0] == "pin" and m and m[1] == f"pvw_{k}__u_ctl" and m[2] in ("in_t", "in_valid", "in_epoch") \
-                    and re.sub(r"\[\d+\]$", "", d[1]).split(".")[0] == v:
+            if d[0] == "pin" and m and m[1] == f"pvw_{k}__u_ctl" and m[2] in ("in_t", "in_valid", "in_epoch") and _strip(d[1]).split(".")[0] == v:
                 ports[m[2]].append(int(m[3]))
         hdr_rows.append(dict(pair=k, vport=v, D=D, inst=f"pv{'N' if k else 'S'}__u_ctl",
                              ports={p: [min(x), max(x), len(x)] for p, x in ports.items()}))
