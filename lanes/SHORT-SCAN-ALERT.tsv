@@ -3,3 +3,5 @@
 649604ee90e88e618b6d1f409f62b10904e24064a02acec22ed2a80c26d74155	qwen_kvsys	qkd_hr_cdc_ch	/home/ubuntu/signed-export-1114/Qwen_ROM/qkd_hr_cdc_ch	SHORTS 5591	2026-12-06 10:49:44
 6237e0188a4304009dd74f9513b038f4737a549386e3af1f451ad132c0068f79	qwen_compute	qfd_qc_coll_s_part	/home/ubuntu/signed-export-1114/qwen_compute/qfd_qc_coll_s_part__ax_6237e0188a	SHORTS 4	2026-12-06 10:51:21
 aeb22b93217c48ed6c8a7aa38feac1e0a281cc366e9d7bf72800957226647c3f	qwen_compute	sle_st_a_v1__cl989804f6__cl18eece69	/home/ubuntu/signed-export-1114/qwen_compute/sle_st_a_v1__cl989804f6__cl18eece69__ax_aeb22b9321	SHORTS 1	2026-12-06 10:51:50
+57933f22d56961c24617901920e0a8220b88192ad3de7edbc8951b45b74e7d07	qwen_compute	slw_st_a_v1__clfc5867a6__pvf82a6c28	/home/ubuntu/signed-export-1114/qwen_compute/slw_st_a_v1__clfc5867a6__pvf82a6c28__ax_57933f22d5	SHORTS 2	2026-12-06 11:03:43
+55bee3298a3edf609dc1bd661bd749ae808a38c71229683850f89a0824d49d5e	s81	slice_station__t50__cl39451317	/home/ubuntu/signed-export-1114/s81/slice_station__t50__cl39451317__ax_55bee3298a	SHORTS 1	2026-12-06 11:03:46
