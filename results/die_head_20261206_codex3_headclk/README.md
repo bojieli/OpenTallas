@@ -164,6 +164,7 @@ epyc13:/srv/opentallas-scratch2/claude/CODEX3-HEADCLK/r_initial_export/routed_ex
 The exported ODB is a hardlink to ORFS's completed 310523163-byte
 5_2_route.odb. The route reports 7708887 um of wire and 1916101 vias.
 The final router count for this arm is 101945 DRC violations from the
-linked 5_2_route.json. The DEF writer was still running when these
-metrics were recorded. Fresh DRC, all-layer shorts and extracted
-timing are pending.
+linked 5_2_route.json. The exported DEF is 291961402 bytes and ends
+with END DESIGN. The ODB and DEF hashes are in the paired
+r_initial_export/routed.sha256. This establishes Stage 1 for East R.
+Fresh DRC, all-layer shorts and extracted timing are pending.
