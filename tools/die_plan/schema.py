@@ -982,6 +982,13 @@ SCHEMA = {
                     # PG-CORECONN-1 10-28 (opt-in): pdngen macro grids land every placed non-PHY macro's LEF PG pins
                     # on the tile strap layer above them (gen_phys.core_pg_grids); off = kit PDN unchanged
                     "core_pg_connect": {"type": "boolean"},
+                    # BFT-GENERIC 12-05 (opt-in, default off): real hard-core V4/V5/V6 cuts as cut OBS of the staged abstracts
+                    # (core_cut_keepout.py: true = pin selection | pin | reach) and the POST_PDN step that ends parent M6 PG
+                    # stripes >= 48 nm from real core M6 metal (core_m6_clear.py)
+                    "core_cut_keepout": {"oneOf": [{"type": "boolean"}, {"enum": ["pin", "reach"]}]},
+                    "core_m6_clear": {"type": "boolean"},
+                    # clock_pin_access.py rule A: {master: pins.json of the signed child's BTerm shapes}; extra advertised ports are cut
+                    "clock_pin_reconcile": {"type": "object", "additionalProperties": {"type": "string"}},
                     # hard cores built on PLATFORM tracks (macros inside): a per-core placement offset puts their
                     # boundary pins on the plan tracks (COORD 10-23 08:36; A0: y +0.012)
                     "hard_cores": {"type": "array", "items": {

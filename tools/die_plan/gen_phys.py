@@ -9185,6 +9185,20 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
         # DIE-QC-97 11-09: a hard core with clock_entry_access gets its access abstract by construction (cbx_q10 NL
         # DRT-0073: the signed blanket-OBS LEF was staged, the M5 ck had no access point)
         stage_clock_entry_lefs(P, tn, kd, macros, lambda q: _CR.resolve(q, base))
+        # BFT-GENERIC 12-05 (opt-in plan type keys, default off = kit bytes unchanged; tools/die_plan/core_cut_keepout.py, core_m6_clear.py):
+        # core_cut_keepout: true | "pin" | "reach" adds the real V4/V5/V6 cuts of every hard core GDS as cut OBS of its staged abstract
+        # (BFTILE: 13 -> 0 cut-spacing markers); core_m6_clear: true derives the PG step pg_core_m6_clear.tcl (stripes end >= 48 nm from core M6)
+        _cck = P.types[tn].get("core_cut_keepout")
+        if _cck:
+            import core_cut_keepout as _CCK
+            _CCK.stage_kit(kd, select="pin" if _cck is True else _cck)
+        if P.types[tn].get("core_m6_clear"):
+            import core_m6_clear as _CM6
+            _CM6.stage_kit(kd)
+        _cpr = P.types[tn].get("clock_pin_reconcile")      # {master: signed-child pin shapes json}: drop LEF ports the signed child lacks
+        if _cpr:
+            import clock_pin_access as _CPA
+            _CPA.stage_kit(kd, {m: _CR.resolve(f, base) for m, f in _cpr.items()})
     srcs = []
     for f in rtl_files:
         dst = kd / "rtl" / Path(f).name
@@ -9404,6 +9418,8 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     if isolated_pg:
         (kd / "pg_isolated_stripe_cut.tcl").write_text(isolated_pg)
         post_pdn.append("/work/pg_isolated_stripe_cut.tcl")
+    if (kd / "pg_core_m6_clear.tcl").is_file():     # BFT-GENERIC: opt-in core_m6_clear (written by core_m6_clear.stage_kit)
+        post_pdn.append("/work/pg_core_m6_clear.tcl")
     if pg_pin_check_mode():     # PG-PINBAND-1: pin-access check right after PDN (last POST_PDN step), fails the kit early
         shutil.copyfile(Path(__file__).with_name("pg_pin_check.tcl"), kd / "pg_pin_check.tcl")
         shutil.copyfile(Path(__file__).with_name("pg_cell_keepout.tcl"), kd / "pg_cell_keepout.tcl")

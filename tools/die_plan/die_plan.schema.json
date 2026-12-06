@@ -4661,6 +4661,28 @@
      "core_pg_connect": {
       "type": "boolean"
      },
+     "core_cut_keepout": {
+      "oneOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "enum": [
+         "pin",
+         "reach"
+        ]
+       }
+      ]
+     },
+     "core_m6_clear": {
+      "type": "boolean"
+     },
+     "clock_pin_reconcile": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
      "hard_cores": {
       "type": "array",
       "items": {
