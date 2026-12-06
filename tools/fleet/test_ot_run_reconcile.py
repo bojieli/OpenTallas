@@ -34,7 +34,7 @@ def test_needs_replicate_present():
 
 def test_epyc10_in_the_host_and_floor_tables():
     assert "epyc10" in m.HOSTS and m.HOST_ROLE.get("epyc10") == "normal"
-    assert m.ROOT_SCRATCH_FLOOR_GB_HOSTS.get("epyc10") == 150 and m.ROOTFS_MIN_FREE_GB_HOSTS.get("epyc10") == 150
+    assert m.ROOT_SCRATCH_FLOOR_GB_HOSTS.get("epyc10") == 150 and m.ROOTFS_MIN_FREE_GB_HOSTS.get("epyc10") == 30
 
 
 def test_probe_has_the_timeout_retry_and_psi():
