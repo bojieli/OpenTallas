@@ -19,3 +19,4 @@
 - 2026-12-05 23:31 PST DRT-END-EARLY epyc7 1760977 oth-ubuntu-1552742-1796504592: 1 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
 - 2026-12-05 23:47 PST DRT-END-EARLY epyc7 1760977 oth-ubuntu-1552742-1796504592: 1 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
 - 2026-12-06 00:01 PST DRT-END-EARLY epyc7 1760977 oth-ubuntu-1552742-1796504592: 1 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
+- 2026-12-06 00:15 PST DRT-END-EARLY epyc7 1760977 oth-ubuntu-1552742-1796504592: 1 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
