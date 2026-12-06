@@ -469,10 +469,12 @@ def test_core_pin_relay_site_farther_than_margin_but_within_reach(monkeypatch):
     monkeypatch.setattr(RT, "pin_table_dir", lambda P, tn, c: None)
     monkeypatch.setattr(RT, "blockages", lambda t, clear=RT.CLEAR_UM: [])
     for dist, ok in ((176.76, True), (181.0, False)):
-        monkeypatch.setattr(RT, "push_off", lambda p, boxes, bo, step=2.16, d=dist: (p[0] + d, p[1]))
-        monkeypatch.setattr(RT, "_free", lambda p, boxes, bo: True)
+        projected = (101.0 + dist, 101.0)
+        monkeypatch.setattr(RT, "push_off", lambda p, boxes, bo: projected)
+        # The stock projection is the only opening, including in the over-reach case.
+        monkeypatch.setattr(RT, "_free", lambda p, boxes, bo: p == projected)
         if ok:
-            RT.core_reset_targets(P, "fa")
+            assert RT.core_reset_targets(P, "fa")[0]["xy"] == list(projected)
         else:
             with pytest.raises(RT.ResetError, match="exceeds reach"):
                 RT.core_reset_targets(P, "fa")
