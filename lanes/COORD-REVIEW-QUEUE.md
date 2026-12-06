@@ -74403,3 +74403,4 @@ epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc
 epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
 epyc8 btstream active most_recent_odb=3_place.odb | OT_CLOCK_TAPS sink region rule: cap pass and cap recheck keep every receiving tap inside W+H <= 300 um
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
+- 2026-12-05 20:30 PST AUTO-EXPORT s81/ot_s81_bftile__t1 (spool epyc7:/srv/opentallas-scratch2/claude/CODEX2-BFT/export/e813e6db3769909a/signoff.json) RTX-FULL-AGI-META s81/ot_s81_bftile__t1__ax_e813e6db37 (full record rtx-pro, metadata+display AGIdock), ODB sha e813e6db3769, record b21c20c8ed57, TT 182.63 FF 6.57, INDEX rows on both
