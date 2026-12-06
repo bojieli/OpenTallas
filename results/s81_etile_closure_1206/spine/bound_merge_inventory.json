@@ -1,0 +1,99 @@
+{
+  "required": true,
+  "gated": [
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/ot_s81_sstn_base566.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_LLd.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_LLfd.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_LLfu.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_NNfd.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_NNfu.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/ot_s81_sstn_payload536.lef"
+  ],
+  "cores": [
+    [
+      "dsfd_node_LLd",
+      "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_LLd.gds"
+    ],
+    [
+      "dsfd_node_LLfd",
+      "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_LLfd.gds"
+    ],
+    [
+      "dsfd_node_LLfu",
+      "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_LLfu.gds"
+    ],
+    [
+      "dsfd_node_NNfd",
+      "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_NNfd.gds"
+    ],
+    [
+      "dsfd_node_NNfu",
+      "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_NNfu.gds"
+    ],
+    [
+      "ot_s81_sstn_base566",
+      "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/ot_s81_sstn_base566.gds"
+    ],
+    [
+      "ot_s81_sstn_payload536",
+      "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/ot_s81_sstn_payload536.gds"
+    ]
+  ],
+  "lefs": [
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_LLd.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_LLfd.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_LLfu.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_NNfd.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/dsfd_node_NNfu.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/ot_s81_sstn_base566.lef",
+    "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/macros/ot_s81_sstn_payload536.lef"
+  ],
+  "allow_empty": "",
+  "parent_def": null,
+  "design": "ot_s81_spine_h10r2__t1",
+  "exact": "unknown",
+  "core_exact": {
+    "dsfd_node_LLd": {
+      "exact": "unknown",
+      "view_db": null,
+      "core_db": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b",
+      "why": "view names no source database (no dsfd_node_LLd.odb.sha): bound view of dsfd_node_LLd is not among the known views (no source-DB digest)"
+    },
+    "dsfd_node_LLfd": {
+      "exact": "true",
+      "view_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
+      "core_db": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777"
+    },
+    "dsfd_node_LLfu": {
+      "exact": "true",
+      "view_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6",
+      "core_db": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6"
+    },
+    "dsfd_node_NNfd": {
+      "exact": "unknown",
+      "view_db": null,
+      "core_db": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8",
+      "why": "view names no source database (no dsfd_node_NNfd.odb.sha): bound view of dsfd_node_NNfd is not among the known views (no source-DB digest)"
+    },
+    "dsfd_node_NNfu": {
+      "exact": "unknown",
+      "view_db": null,
+      "core_db": "6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed",
+      "why": "view names no source database (no dsfd_node_NNfu.odb.sha): bound view of dsfd_node_NNfu is not among the known views (no source-DB digest)"
+    },
+    "ot_s81_sstn_base566": {
+      "exact": "unknown",
+      "view_db": null,
+      "core_db": null,
+      "why": "view names no source database (no ot_s81_sstn_base566.odb.sha): bound view of ot_s81_sstn_base566 is not among the known views (no source-DB digest)"
+    },
+    "ot_s81_sstn_payload536": {
+      "exact": "unknown",
+      "view_db": null,
+      "core_db": "4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679",
+      "why": "view names no source database (no ot_s81_sstn_payload536.odb.sha): bound view of ot_s81_sstn_payload536 is not among the known views (no source-DB digest)"
+    }
+  },
+  "no_core_gds": [],
+  "corridor_views": {}
+}

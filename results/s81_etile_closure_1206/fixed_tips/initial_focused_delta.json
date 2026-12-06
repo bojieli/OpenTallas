@@ -1,0 +1,183 @@
+{
+  "check": "diagnostic stock BEOL at original marker locations using final fully populated GDS",
+  "target_count": 16,
+  "remaining_targets": 8,
+  "rows": [
+    {
+      "master": "dsfd_qbank_N",
+      "category": "M5.S.5",
+      "bbox_dbu": [
+        973584,
+        1490540,
+        973584,
+        1490544
+      ],
+      "present_after": true
+    },
+    {
+      "master": "dsfd_qbank_N",
+      "category": "M5.S.5",
+      "bbox_dbu": [
+        973680,
+        1490540,
+        973680,
+        1490544
+      ],
+      "present_after": true
+    },
+    {
+      "master": "dsfd_qbank_N",
+      "category": "M5.S.5",
+      "bbox_dbu": [
+        947280,
+        1490452,
+        947280,
+        1490544
+      ],
+      "present_after": false
+    },
+    {
+      "master": "dsfd_qbank_N",
+      "category": "M5.S.5",
+      "bbox_dbu": [
+        947376,
+        1490452,
+        947376,
+        1490544
+      ],
+      "present_after": false
+    },
+    {
+      "master": "dsfd_qbank_N",
+      "category": "M5.S.5",
+      "bbox_dbu": [
+        957456,
+        1490540,
+        957456,
+        1490544
+      ],
+      "present_after": false
+    },
+    {
+      "master": "dsfd_qbank_N",
+      "category": "M5.S.5",
+      "bbox_dbu": [
+        957552,
+        1490540,
+        957552,
+        1490544
+      ],
+      "present_after": false
+    },
+    {
+      "master": "dsfd_qbank_N",
+      "category": "V4.S.1-2-3",
+      "bbox_dbu": [
+        789264,
+        1489968,
+        789360,
+        1490064
+      ],
+      "present_after": false
+    },
+    {
+      "master": "ot_s81_cfg7_seq",
+      "category": "M4.S.5",
+      "bbox_dbu": [
+        1728432,
+        246288,
+        1728436,
+        246288
+      ],
+      "present_after": true
+    },
+    {
+      "master": "ot_s81_cfg7_seq",
+      "category": "M4.S.5",
+      "bbox_dbu": [
+        1728432,
+        246384,
+        1728436,
+        246384
+      ],
+      "present_after": true
+    },
+    {
+      "master": "ot_s81_cfg7_seq",
+      "category": "M4.S.5",
+      "bbox_dbu": [
+        1728432,
+        254736,
+        1728436,
+        254736
+      ],
+      "present_after": true
+    },
+    {
+      "master": "ot_s81_cfg7_seq",
+      "category": "M4.S.5",
+      "bbox_dbu": [
+        1728432,
+        254832,
+        1728436,
+        254832
+      ],
+      "present_after": true
+    },
+    {
+      "master": "ot_s81_cfg7_seq",
+      "category": "M4.S.5",
+      "bbox_dbu": [
+        1728432,
+        170544,
+        1728436,
+        170544
+      ],
+      "present_after": true
+    },
+    {
+      "master": "ot_s81_cfg7_seq",
+      "category": "M4.S.5",
+      "bbox_dbu": [
+        1728432,
+        170448,
+        1728436,
+        170448
+      ],
+      "present_after": true
+    },
+    {
+      "master": "ot_s81_cfg7_seq",
+      "category": "V4.S.1-2-3",
+      "bbox_dbu": [
+        1741008,
+        275568,
+        1741104,
+        275664
+      ],
+      "present_after": false
+    },
+    {
+      "master": "ot_s81_cfg7_seq",
+      "category": "V4.S.1-2-3",
+      "bbox_dbu": [
+        1733328,
+        275760,
+        1733424,
+        275856
+      ],
+      "present_after": false
+    },
+    {
+      "master": "ot_s81_cfg7_seq",
+      "category": "V4.S.1-2-3",
+      "bbox_dbu": [
+        1733520,
+        275760,
+        1733616,
+        275856
+      ],
+      "present_after": false
+    }
+  ]
+}

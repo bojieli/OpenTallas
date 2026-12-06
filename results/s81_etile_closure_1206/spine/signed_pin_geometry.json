@@ -1,0 +1,38 @@
+{
+  "dsfd_node_LLfd": {
+    "physical_signal_pins": 196,
+    "bound_signal_pins": 196,
+    "exact_signal_pins": 196,
+    "missing_in_db": [],
+    "missing_in_lef": [],
+    "no_overlap": [],
+    "nonidentical_matching_pins": {}
+  },
+  "dsfd_node_LLfu": {
+    "physical_signal_pins": 196,
+    "bound_signal_pins": 196,
+    "exact_signal_pins": 196,
+    "missing_in_db": [],
+    "missing_in_lef": [],
+    "no_overlap": [],
+    "nonidentical_matching_pins": {}
+  },
+  "dsfd_node_NNfu": {
+    "physical_signal_pins": 202,
+    "bound_signal_pins": 202,
+    "exact_signal_pins": 202,
+    "missing_in_db": [],
+    "missing_in_lef": [],
+    "no_overlap": [],
+    "nonidentical_matching_pins": {}
+  },
+  "ot_s81_sstn_payload536": {
+    "physical_signal_pins": 1074,
+    "bound_signal_pins": 1074,
+    "exact_signal_pins": 1074,
+    "missing_in_db": [],
+    "missing_in_lef": [],
+    "no_overlap": [],
+    "nonidentical_matching_pins": {}
+  }
+}
