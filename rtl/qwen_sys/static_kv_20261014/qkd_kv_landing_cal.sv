@@ -32,6 +32,23 @@
 // Faults (sticky, never move a slot): a pass start while a pass is still putting, vgo before the layer's kgo.
 // MUT (bench negative controls): 1 = V sector uses o[7] for the 128 bit, 2 = phase drifts one unit a beat,
 // 3 = K sector = stream index (no order / segment mapping).
+//
+// LI-RESETORIGIN 12-06 (verilog define OT_LI_RESET_ORIGIN, opt-in, default OFF = the text above, same netlist):
+// the calendar no longer depends on the cycle this leaf leaves reset.  The free-running phase counter q (origin = the
+// reset release edge, PH0) is REMOVED; the origin of every pass is its own START event (kgo / vgo as captured here,
+// registered data that travels with the stream it times).  The start is assumed to cross to the HBM side as late as it
+// physically can: A - k0 = XU + 768 (the latest HBM edge of any phase) + SL (boot constant 6, u, reset value 768 = one
+// more HBM edge for an asynchronous / in-window capture of the start toggle by qkd_static_kv_phase_launch).  Every pop
+// of the return ring (r_put) then is NOT EARLIER than the row's publication for ANY core / HBM phase, and the ring
+// (qkd_static_kv_return_slots, the dual-clock FIFO at the PHY edge) holds the row for the difference (<= (768 + SL) u,
+// 2.46 core edges at SL 768).  Pop edges are a fixed function of the start edge and the boot constants only
+// (deterministic in core cycles; the compile uses ta = XU + 768 + SL instead of the phase).  The reset of this leaf
+// then is quiescent state only (inputs idle => every flop holds its reset value), so its release may be multicycle /
+// skewed per consumer by any number of cycles before the first start.  PH0 and MUT 2 have no meaning in this form.
+// Pass-start constant t0 is registered (boot constants are static; valid from the 2nd edge after the last write).
+// OT_LI_RESET_ORIGIN_MUT (bench only): 1 = early origin (ta = XU: earliest phase assumed, pops before publication),
+// 2 = no in-window slack (SL forced 0: fails when the start toggle is captured one HBM edge late).
+// Bench: tools/qwen_static_kv/run_li_reset_origin.sh.
 module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0, parameter integer SAME_CLOCK = 0) (
     input wire ck, rst_n,
     input wire cfg_we, input wire [7:0] cfg_addr, input wire [63:0] cfg_data,
@@ -53,6 +70,12 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
     always @(posedge ck) begin ad_q <= cfg_addr; cd_q <= cfg_data; ctx_q <= ctx_t; ep_q <= epoch; ly_q <= layer; end
     // ---- boot constants ----
     reg [1:0] s_c; reg [2:0] e_c; reg [9:0] xu_c; reg [7:0] h0_c; reg [3:0] rc_c, ld_c, kg_c, vg_c; reg [8:0] kp_c, vp_c;
+`ifdef OT_LI_RESET_ORIGIN
+    reg [10:0] sl_c;                                    // boot constant 6: in-window slack of the start crossing (u)
+    always @(posedge ck or negedge rn)
+        if (!rn) sl_c <= 11'd768;
+        else if (we_q && ad_q == 8'd6) sl_c <= cd_q[10:0];
+`endif
     always @(posedge ck or negedge rn)
         if (!rn) begin s_c <= 0; e_c <= 0; xu_c <= 0; h0_c <= 0; rc_c <= 0; ld_c <= 0; kg_c <= 0; vg_c <= 0; kp_c <= 9'h1ff; vp_c <= 9'h1ff; end
         else if (we_q) case (ad_q)
@@ -65,11 +88,13 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
             default: ;
         endcase
     // ---- core / HBM phase: q = u until the next HBM edge at / after this edge ----
+`ifndef OT_LI_RESET_ORIGIN
     reg [9:0] q;
     always @(posedge ck or negedge rn)
         if (!rn) q <= 10'(PH0);
         else if (SAME_CLOCK) q <= 0;
         else q <= (q >= 10'd625) ? q - 10'd625 : q + ((MUT == 2) ? 10'd144 : 10'd143);
+`endif
     // ---- closed-form stream lengths (latched T of the layer) ----
     reg [13:0] t_l;
     // K row t = 512 a + 128 s + 64 b + 8 c + e; V row t = 512 a + 128 s + 64 b + 16 l + 2 c + par (e = {l, par})
@@ -99,11 +124,31 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
     reg act, vpass, have_layer;
     reg [8:0] i, n; reg [7:0] nb0; reg kb;
     reg signed [19:0] d;                                // u until put i becomes visible, at the next edge
+`ifdef OT_LI_RESET_ORIGIN
+    // start-event origin: the latest crossing of any phase + the in-window slack (no phase state)
+`ifdef OT_LI_RESET_ORIGIN_MUT
+    wire [11:0] ta_li = (`OT_LI_RESET_ORIGIN_MUT == 1) ? {2'b0, xu_c} : {2'b0, xu_c} + 12'd768;
+`else
+    wire [11:0] ta_li = {2'b0, xu_c} + 12'd768 + {1'b0, sl_c};
+`endif
+    wire [11:0] ta = SAME_CLOCK ? ((xu_c == 0) ? 12'd0 : ((xu_c <= 625) ? 12'd625 : 12'd1250)) : ta_li;
+    wire signed [19:0] t0_ratio = $signed({8'b0, ta}) + $signed({2'b0, h0_c, 9'b0}) + $signed({3'b0, h0_c, 8'b0})
+`else
     wire [10:0] ta = SAME_CLOCK ? ((xu_c == 0) ? 11'd0 : ((xu_c <= 625) ? 11'd625 : 11'd1250))
                                      : ((q >= xu_c) ? {1'b0, q} : {1'b0, q} + 11'd768);     // A - k0 in u (XU < 768: at most one HBM edge later)
     wire signed [19:0] t0_ratio = $signed({9'b0, ta}) + $signed({2'b0, h0_c, 9'b0}) + $signed({3'b0, h0_c, 8'b0})
+`endif
                           + $signed({6'b0, rc_c, 9'b0}) + $signed({9'b0, rc_c, 6'b0}) + $signed({10'b0, rc_c, 5'b0})
                           + $signed({11'b0, rc_c, 4'b0}) + $signed({15'b0, rc_c}) - 20'sd625;
+`ifdef OT_LI_RESET_ORIGIN
+    wire signed [19:0] t0 = SAME_CLOCK
+        ? $signed({8'b0, ta}) + $signed({12'b0, h0_c}) * 20'sd625
+          + $signed({16'b0, rc_c}) * 20'sd625 - 20'sd625
+        : t0_ratio;
+    reg signed [19:0] t0_li;                            // boot constants only: static after boot
+    always @(posedge ck) t0_li <= t0;
+    wire signed [19:0] t0_s = t0_li;
+`else
     wire signed [19:0] t0 = SAME_CLOCK
         ? $signed({9'b0, ta}) + $signed({12'b0, h0_c}) * 20'sd625
           + $signed({16'b0, rc_c}) * 20'sd625 - 20'sd625
@@ -131,6 +176,7 @@ module qkd_kv_landing_cal #(parameter integer MUT = 0, parameter integer PH0 = 0
     wire signed [19:0] t0_s = SAME_CLOCK ? c0_r : ((q >= xu_c) ? s0 : s1);
 `else
     wire signed [19:0] t0_s = t0;
+`endif
 `endif
     wire start = kgo_q | vgo_q;
     // ring pacing: put i + 1 starts a paced front block -> GAP more HBM edges (768 u each)
