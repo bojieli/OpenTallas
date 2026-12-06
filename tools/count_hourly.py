@@ -486,9 +486,9 @@ def run(now=None, scan=None, commit=None, force=None):
 
 def _tier_report(stamp):
     """TIER-ROUTED 12-06 (OWNER): signed-off / routed / routed+drc / routed+timing per die -> lanes/ROUTED-TIER-RATE.tsv, printed beside the headline.
-    Runs the immutable deploy copy of tools/autopilot/routed_tier.py (coord/tools/tier-1206, git archive of main); reads only, never touches the
+    Runs the pinned tier snapshot with the exact Stage 2 receipt join; reads only, never touches the
     SIGN-RATE row, and any failure is only logged."""
-    tool = COORD / "tools" / "tier-1206" / "tools" / "autopilot" / "routed_tier.py"
+    tool = COORD / "tools" / "tier-stage2-1206" / "tools" / "autopilot" / "routed_tier.py"
     if not tool.is_file():
         return
     try:
