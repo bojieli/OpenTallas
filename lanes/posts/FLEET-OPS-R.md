@@ -2448,3 +2448,4 @@
 - 2026-12-06 09:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc8: the automatic cleanup timer has not completed a pass for 93 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc8
 - 2026-12-06 09:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc9: the automatic cleanup timer has not completed a pass for 92 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc9
 - 2026-12-06 09:16 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the automatic cleanup timer has not completed a pass for 92 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc13
+- 2026-12-06 09:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 60 min, rt/current aff462e25fd3: exit 4 (see /home/ubuntu/merge-queue/log)
