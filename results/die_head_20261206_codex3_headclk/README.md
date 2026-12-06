@@ -7,3 +7,7 @@ The clock candidate pads early R taps using the existing die clock builder. The 
 The full evidence, kit inputs, and artifacts live under /srv/opentallas-scratch2/claude/CODEX3-HEADCLK. The R baseline is on epyc8, and the H build and clock candidate are on epyc13. This branch records the trial scripts. The private die plan and routed databases stay on the compute hosts.
 
 The reset ECO moves the R origin-reset D input to the local u_rrl_125 raw relay. In the CTS seed, the old source is 747.630 um away by Manhattan distance. The local relay is 13.932 um away and shares the capture flop's clk_t27 leaf. Both generated RTL cones deliver rst_root_n after six rising-edge stages. The ECO preserves the release cycle and removes the seven private buffers on the old branch. Routed timing and full equivalence remain pending.
+
+The first combo detailed-route attempt stopped at pin access. Its global-route ODB and guides are retained. The access retry loads that ODB, keeps the clock connectivity and macro geometry, and installs the native M1–M3 tracks from the generated clock kit. Its extraction measures the clock fixture with the data nets removed. A separate physical partition route and merged DRC are still required for each block.
+
+The original R global route with clock-first reservations stopped at 130651 overflow. The reset ECO route uses simultaneous clock and data global routing, with M2/M3 adjustment 0.40 and M4–M8 adjustment 0.15. The same timing constraints and real tap sites feed this recovery.
