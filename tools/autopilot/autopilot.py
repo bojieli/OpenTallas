@@ -281,7 +281,11 @@ RETIRED_ERROR = "RETIRED-HOST"
 
 
 def host_retired(host):
-    return str(host or "").split(".")[0] in RETIRED_HOSTS
+    name = str(host or "").split(".")[0]
+    if name in RETIRED_HOSTS:
+        return True
+    cfg = wave_config_snapshot()
+    return name in (cfg.get("retired_hosts") or ())
 
 
 def ssh_skipped(host):
@@ -360,21 +364,26 @@ def cell_waiver_for(die, typ):
     return ""
 
 
-_STOPS_CFG = {}
+_WAVE_CFG = {}
 
 
-def stops_off_for(die):
-    """WAVE-PILOT-FIX 11-18 (COORD / OWNER r703: remove all safety stops): True when the committed kit_wave.json has stops_off true and DIE is not excluded (hbm is)"""
+def wave_config_snapshot():
+    """Read the live wave configuration once per on-disk revision."""
     p = AP_DIR / "kit_wave.json"
     try:
         s = p.stat()
         key = (str(p), s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
-        if _STOPS_CFG.get("key") != key:                  # FLOW-SPEED 11-30: parse the 5 MB config once per version, not per call (27 s a tick)
-            _STOPS_CFG.update(cfg=json.loads(p.read_text()), key=key)
+        if _WAVE_CFG.get("key") != key:
+            _WAVE_CFG.update(cfg=json.loads(p.read_text()), key=key)
     except (OSError, ValueError):
-        return False
+        return {}
+    return _WAVE_CFG["cfg"]
+
+
+def stops_off_for(die):
+    """Whether stop rules are disabled for this die in the live wave configuration."""
     import flow_guard as _FG
-    return _FG.stops_off_die(_STOPS_CFG["cfg"], die)
+    return _FG.stops_off_die(wave_config_snapshot(), die)
 
 
 _COORD_BAD_UTF8 = set()
@@ -4682,9 +4691,16 @@ def archive(st, j):
     if j.get("archive_posted") and ARCHIVE_PERMANENT_RE.search(previous_error):
         set_status(st, j, "SIGNED-NOT-ARCHIVED", "archive path gone (permanent): " + previous_error[-160:])
         return
+    host = ssh_host(j.get("probe") or j.get("host"))
+    if host_retired(host):
+        # Local relocation ends with the retired origin. Indexed exports keep
+        # their independent receipts.
+        j.pop("archive_running", None)
+        set_status(st, j, "SIGNED-NOT-ARCHIVED", f"local archive origin retired: {host}")
+        log(f"ARCHIVE RETIRED {j['id']} {j['die']}/{j['type']}: {host}; exact independent exports are unaffected")
+        return
     if not archive_due(j):                                           # backed off after repeated failures (archive_backoff)
         return
-    host = ssh_host(j.get("probe") or j["host"])
     so = j["signoff"]
     sha = j["src"].split("@")[1][:10]
     dest = f"{ARCHIVE_ROOT}/{j['die']}/{j['type']}__{sha}"
