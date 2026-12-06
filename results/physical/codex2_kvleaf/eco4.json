@@ -1,0 +1,57 @@
+{
+  "database": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/kit/eco4.odb",
+  "sha256": "40e06823b162621c5094d9cef45f66136ad37d11d018a22aa529592b48ac0cc7",
+  "period_ps": 833,
+  "basis": "placement",
+  "TT": {
+    "reported_slack_cut_ps": 300,
+    "path_limit_per_endpoint": 8,
+    "groups": {
+      "internal": {
+        "pairs_below_gate": 1,
+        "endpoints_below_gate": 1,
+        "worst_ps": -73.53,
+        "start": "u_bound.u_ectl.u_cols.u_columns.u_q0/so[16]",
+        "end": "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.so_q[30]$_DFF_P_/D"
+      },
+      "input_port": {
+        "pairs_below_gate": 0,
+        "endpoints_below_gate": 0,
+        "worst_ps": 25.41,
+        "start": "cland_fstart_in_i_astk_Q__u_strip_u_strip_g_ep_N__u_ep_zo_d1[0]",
+        "end": "u_bound.u_cland_i_astk_Q__u_strip_u_strip_g_ep_N__u_ep_zo_d1/t_rst_n"
+      }
+    },
+    "pair_tsv_sha256": "629711522ceb8e8327cda41c513e2165ab50ee5f6bc84b867b2dbaa0868e1e80",
+    "libs_receipt_sha256": "b31f44fdd832c08392c58a962a71698e82bb7810bafce603408c25ffd504eb92"
+  },
+  "FF": {
+    "reported_slack_cut_ps": 300,
+    "path_limit_per_endpoint": 8,
+    "groups": {
+      "output_port": {
+        "pairs_below_gate": 2932,
+        "endpoints_below_gate": 2932,
+        "worst_ps": -29.43,
+        "start": "u_bound.u_bout_o_ectl_Q_N_rq/q[36]$_DFF_P_/QN",
+        "end": "o_ectl_Q_N_rq[36]"
+      },
+      "internal": {
+        "pairs_below_gate": 0,
+        "endpoints_below_gate": 0,
+        "worst_ps": 5.85,
+        "start": "u_bound.u_rrl_534/q$_DFF_P_/QN",
+        "end": "u_bound.u_ist_o_ectl_Q_N_rq_2/eq$_DFF_PN0_/RESETN"
+      },
+      "input_port": {
+        "pairs_below_gate": 0,
+        "endpoints_below_gate": 0,
+        "worst_ps": 42.65,
+        "start": "cland_tstart_in[0]",
+        "end": "u_bound.u_cland_origin/s0$_SDFF_PN0_/D"
+      }
+    },
+    "pair_tsv_sha256": "7803474906c3ca5c542bde81c3d9f66dd3d841c9cbda38500b4653e72cd2a535",
+    "libs_receipt_sha256": "1846440363d464c7b596226c3c3c04843f563fedde2c2bca69f3f6f92a3f0a70"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "database": "/srv/opentallas-scratch2/claude/CODEX2-KVLEAF/legal/placed.odb",
+  "sha256": "58d3dee901b4479f50513e796ecfde70b3f459a0d77ea5ebbde3621aed999620",
+  "period_ps": 833,
+  "basis": "kit_calibrated_placement",
+  "TT": {
+    "reported_slack_cut_ps": 300,
+    "path_limit_per_endpoint": 8,
+    "groups": {
+      "internal": {
+        "pairs_below_gate": 1292,
+        "endpoints_below_gate": 733,
+        "worst_ps": -211.52,
+        "start": "u_bound.u_ectl.u_cols.u_columns.u_q0/so[16]",
+        "end": "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.so_q[30]$_DFF_P_/D"
+      },
+      "input_port": {
+        "pairs_below_gate": 0,
+        "endpoints_below_gate": 0,
+        "worst_ps": 9.74,
+        "start": "cland_fstart_in_i_astk_Q__u_strip_u_strip_g_ep_N__u_ep_zo_d1[0]",
+        "end": "u_bound.u_cland_i_astk_Q__u_strip_u_strip_g_ep_N__u_ep_zo_d1/t_rst_n"
+      }
+    },
+    "pair_tsv_sha256": "a2faf5e8c3186a2a51e7359c904aed38a4d8071e5581f186ebe3f5630ceecc1b",
+    "libs_receipt_sha256": "b31f44fdd832c08392c58a962a71698e82bb7810bafce603408c25ffd504eb92"
+  },
+  "FF": {
+    "reported_slack_cut_ps": 300,
+    "path_limit_per_endpoint": 8,
+    "groups": {
+      "output_port": {
+        "pairs_below_gate": 2607,
+        "endpoints_below_gate": 2607,
+        "worst_ps": -27.75,
+        "start": "u_bound.u_bout_o_ectl_Q_N_rq/q[36]$_DFF_P_/QN",
+        "end": "o_ectl_Q_N_rq[36]"
+      },
+      "internal": {
+        "pairs_below_gate": 0,
+        "endpoints_below_gate": 0,
+        "worst_ps": 7.08,
+        "start": "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.rn_q9$_DFF_P_/QN",
+        "end": "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.jv_q$_DFF_PN0_/RESETN"
+      },
+      "input_port": {
+        "pairs_below_gate": 0,
+        "endpoints_below_gate": 0,
+        "worst_ps": 48.54,
+        "start": "cland_tstart_in[0]",
+        "end": "u_bound.u_cland_origin/s0$_SDFF_PN0_/D"
+      }
+    },
+    "pair_tsv_sha256": "690a388adcd026b21f2723b4e09b9e556a2ca7a6db5ea87e1ea67eb6889a1fa0",
+    "libs_receipt_sha256": "1846440363d464c7b596226c3c3c04843f563fedde2c2bca69f3f6f92a3f0a70"
+  }
+}
