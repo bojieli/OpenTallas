@@ -2429,3 +2429,6 @@
 - 2026-12-06 07:24 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays b868597eeb0a: exit 6 (see /home/ubuntu/merge-queue/log)
 - 2026-12-06 07:27 PST NEEDS-ACTION [OT-TOOLS-SYNC -> RETIRE-FIX] rt/current replay FAILED on main f7a8b9d7893b, current stays b868597eeb0a (attempt 1/3): tools/autopilot/test_publish_gate.py::Gate::test_good_tree_passes_and_applies, tools/autopilot/test_publish_gate.py::test_inline_static_reads_bound_param_checker_from_candidate
 - 2026-12-06 07:30 PST ALERT [OT-TOOLS-SYNC -> COORD] replay gate BLOCKED main f7a8b9d7893b after 3 failures: tools/autopilot/test_publish_gate.py::Gate::test_good_tree_passes_and_applies, tools/autopilot/test_publish_gate.py::test_inline_static_reads_bound_param_checker_from_candidate
+- 2026-12-06 07:33 PST NEEDS-ACTION [OT-TOOLS-SYNC -> FLEET-OPS-R5, FLEET-OPS-R7, COORD] rt/current replay FAILED on main a1e27413f398, current stays b868597eeb0a (attempt 1/3): tools/autopilot/test_publish_gate.py::Gate::test_good_tree_passes_and_applies, tools/autopilot/test_publish_gate.py::test_inline_static_reads_bound_param_checker_from_candidate
+  [redirect] FLEET-OPS-R5 -> COORD (chain end FLEET-OPS-R7 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] FLEET-OPS-R5 -> FLEET-OPS-R7 (stood down; chain FLEET-OPS-R5 > FLEET-OPS-R7)
