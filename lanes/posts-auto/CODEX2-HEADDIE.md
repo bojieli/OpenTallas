@@ -1,0 +1,1 @@
+- 2026-12-05 18:11 PST DONE [CODEX2-HEADDIE] ot-run oth-ubuntu-3660338-1796522951 on renewed-glider: rc=0 after 146 s, ended 02:11:30, log /srv/opentallas-scratch2/claude/CODEX2-HEADDIE/checks/admission.log, cmd: --hosts epyc9 --priority die --mem 32 --threads 4 --dir /srv/opentallas-scratch2/claude/CODEX2-HEADDIE -- bash checks/run.sh
