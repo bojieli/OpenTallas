@@ -15038,3 +15038,4 @@
   [redirect] CODEX-X -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 23:07 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> CODEX-Z, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 kit PLACE-GP 14h05m intel2:/dev/shm/CODEX-Z/fallback/t1/kit/vis_review/place-gp-1205-0900PST
   [redirect] CODEX-Z -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 23:07 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> FABLE-KV-PV-CLKRST; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV v8 PLACE-GP 166h05m epyc9:/srv/opentallas-scratch2/claude/FABLE-KV-PV-CLKRST/v8/vis_review/place-gp-1129-0100PST
