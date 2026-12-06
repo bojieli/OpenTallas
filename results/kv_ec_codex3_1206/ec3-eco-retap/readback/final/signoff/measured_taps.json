@@ -1,0 +1,105 @@
+{
+  "source": "EXTRACTED, native signoff SO_CKP rows by routed clock source port",
+  "signoff_sha256": "54baba086ad149673432e260bbd90641af0d09af42e4f7050f745050e5244120",
+  "odb_sha256": "6862bebdc86c1d8ac66ab23c146feb0377f6b1cef510a9243c7e3eb95f883595",
+  "spef_sha256": "23ea395e2b39eaac92a6ce86578c9f10e314f01c7c0a20990b33b579b6a14273",
+  "sdc_sha256": "a643dab178c7fefc2d3ef231267bce3748d95b480df8d8a9d14af66eaede601f",
+  "corners": {
+    "tt": {
+      "sta_log_sha256": "798952d0f0607ebd106d2ae670af73224a06982ca94aa48af3eb4158d7effb3a",
+      "sta_session_sha256": "e098f9c3bc2d2c203c068cc7ee905700ea6eabe18088d37c133b4de0404cd8b9",
+      "libraries_sha256": "c67066f629cc597048c3455a3296ac7b4a85c1de07697a72ee28768e85f3ca61",
+      "tap_rows_sha256": "33b54a57dbb310d83672a52caa67f57d3fa4434576a6b1dabc72a0e9484febf3",
+      "taps": {
+        "clk": {
+          "samples": 845,
+          "late_max_ps": 278.06,
+          "early_min_ps": 222.3
+        },
+        "clk_c1": {
+          "samples": 1,
+          "late_max_ps": 13.87,
+          "early_min_ps": 13.87
+        },
+        "clk_c2": {
+          "samples": 1,
+          "late_max_ps": 166.76,
+          "early_min_ps": 166.76
+        },
+        "clk_c3": {
+          "samples": 1,
+          "late_max_ps": 152.76,
+          "early_min_ps": 152.76
+        },
+        "clk_c4": {
+          "samples": 1,
+          "late_max_ps": 135.78,
+          "early_min_ps": 135.78
+        },
+        "clk_t1": {
+          "samples": 1004,
+          "late_max_ps": 462.57,
+          "early_min_ps": 317.9
+        },
+        "clk_t2": {
+          "samples": 573,
+          "late_max_ps": 330.37,
+          "early_min_ps": 247.55
+        },
+        "clk_t3": {
+          "samples": 3396,
+          "late_max_ps": 349.32,
+          "early_min_ps": 281.42
+        }
+      }
+    },
+    "ff": {
+      "sta_log_sha256": "81bdc1a12583e1385d1870f2d92a24f4dcc0b5ecddbc82377c9d4cd061316eb6",
+      "sta_session_sha256": "03febf0137253c80c37f13fdd4ea11f5de7ff6ace2278fff9e0a8b4f983e40b3",
+      "libraries_sha256": "875875c2162f5945d0adea7db25ca83e1f6d542f44eae5d4b9a303d124c5fd61",
+      "tap_rows_sha256": "eb106fccb595ff7f0cdbab82777daf629fd1911b71c9fef63e671d0e7db294f0",
+      "taps": {
+        "clk": {
+          "samples": 845,
+          "late_max_ps": 224.59,
+          "early_min_ps": 179.31
+        },
+        "clk_c1": {
+          "samples": 1,
+          "late_max_ps": 14.2,
+          "early_min_ps": 14.2
+        },
+        "clk_c2": {
+          "samples": 1,
+          "late_max_ps": 139.06,
+          "early_min_ps": 139.06
+        },
+        "clk_c3": {
+          "samples": 1,
+          "late_max_ps": 129.6,
+          "early_min_ps": 129.6
+        },
+        "clk_c4": {
+          "samples": 1,
+          "late_max_ps": 115.37,
+          "early_min_ps": 115.37
+        },
+        "clk_t1": {
+          "samples": 1004,
+          "late_max_ps": 380.09,
+          "early_min_ps": 255.84
+        },
+        "clk_t2": {
+          "samples": 573,
+          "late_max_ps": 270.3,
+          "early_min_ps": 200.93
+        },
+        "clk_t3": {
+          "samples": 3396,
+          "late_max_ps": 277.06,
+          "early_min_ps": 225.55
+        }
+      }
+    }
+  }
+}

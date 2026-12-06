@@ -1,0 +1,71 @@
+{
+ "schema": "opentallas.autopilot.gates.v1",
+ "id": "export-view:54baba086ad1",
+ "die": "kv",
+ "type": "kv3_hgcol_ec",
+ "src": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec3-eco-retap-readback",
+ "geom": "n/a (view export of a signed run; geometry was reviewed at sign-off)",
+ "preflight": "PASS (kit_preflight before runner)",
+ "signoff": "SIGNED",
+ "signoff_record": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec3-eco-retap-readback/signoff/signoff.json",
+ "tt_wns_ps": -22.4,
+ "ff_wns_ps": 0.43,
+ "gates": {},
+ "routed_lec": null,
+ "routed_lec_all_shown": null,
+ "routed_lec_record": null,
+ "lec_tool": null,
+ "admission_tools_sha256": null,
+ "view_complete": true,
+ "view_problems": [],
+ "pin_access": {
+  "ok": false,
+  "top_layer": "M7",
+  "signal_pins": 7717,
+  "without_access": [
+   "clk",
+   "clk_c1",
+   "clk_c2",
+   "clk_c3",
+   "clk_c4",
+   "clk_t1",
+   "clk_t2",
+   "clk_t3"
+  ],
+  "n_without_access": 8,
+  "form": {
+   "needed": true,
+   "layers": [
+    "M6",
+    "M7"
+   ],
+   "bloat_factor": 0,
+   "pg_layer": false,
+   "enclosed": [
+    "clk",
+    "clk_c1",
+    "clk_c2",
+    "clk_c3",
+    "clk_c4",
+    "clk_t1",
+    "clk_t2",
+    "clk_t3"
+   ],
+   "pin_window": {
+    "margin_um": 1.0,
+    "top_layer": "M7",
+    "clear_um": 0.05,
+    "pins": [
+     "clk",
+     "clk_c1",
+     "clk_c2",
+     "clk_c3",
+     "clk_c4",
+     "clk_t1",
+     "clk_t2",
+     "clk_t3"
+    ]
+   }
+  }
+ }
+}

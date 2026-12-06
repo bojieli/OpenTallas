@@ -1,0 +1,2 @@
+AC_FRESH_DRC die_box_dbu=0 0 319680 1520640
+AC_FRESH_DRC markers=260

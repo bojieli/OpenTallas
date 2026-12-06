@@ -1,0 +1,89 @@
+{
+ "schema": "opentallas.odb_short_scan.v1",
+ "shapes": 33669601,
+ "shorts": 0,
+ "short_pairs": 0,
+ "macro_overlaps": 0,
+ "per_layer": {
+  "M3": {
+   "shapes": 1137909,
+   "net": 0,
+   "macro": 0
+  },
+  "M2": {
+   "shapes": 671175,
+   "net": 0,
+   "macro": 0
+  },
+  "V2": {
+   "shapes": 912157,
+   "net": 0,
+   "macro": 0
+  },
+  "M1": {
+   "shapes": 132361,
+   "net": 0,
+   "macro": 0
+  },
+  "V1": {
+   "shapes": 28575639,
+   "net": 0,
+   "macro": 0
+  },
+  "M4": {
+   "shapes": 652071,
+   "net": 0,
+   "macro": 0
+  },
+  "V3": {
+   "shapes": 555652,
+   "net": 0,
+   "macro": 0
+  },
+  "M5": {
+   "shapes": 343241,
+   "net": 0,
+   "macro": 0
+  },
+  "M6": {
+   "shapes": 73847,
+   "net": 0,
+   "macro": 0
+  },
+  "V4": {
+   "shapes": 507800,
+   "net": 0,
+   "macro": 0
+  },
+  "V5": {
+   "shapes": 77065,
+   "net": 0,
+   "macro": 0
+  },
+  "M7": {
+   "shapes": 18410,
+   "net": 0,
+   "macro": 0
+  },
+  "V6": {
+   "shapes": 12274,
+   "net": 0,
+   "macro": 0
+  }
+ },
+ "sites": [],
+ "macro_sites": [],
+ "truncated": false,
+ "block": "kv3_hgcol_ec",
+ "db": "/input.odb",
+ "source": "odb",
+ "stats": {
+  "nets": 55133,
+  "wired": 53545,
+  "fixed_wired": 0,
+  "special": 2,
+  "macros": 0
+ },
+ "load_s": 59.7,
+ "scan_s": 141.7
+}

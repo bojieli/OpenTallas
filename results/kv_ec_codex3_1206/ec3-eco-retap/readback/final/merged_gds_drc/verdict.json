@@ -1,0 +1,39 @@
+{
+ "verdict": "PASS",
+ "problems": [],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 0,
+ "gating_categories": {},
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 390522,
+ "hard_cores": [
+  "kv3_head_eighth_e0",
+  "kv3_head_eighth_e2",
+  "kv3_head_eighth_e6"
+ ],
+ "empty_allowed": [],
+ "parent_def": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec3-eco-retap-readback/run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/6_final.def",
+ "parent_def_sha256": "26176801ef4a96c8c93255d7bc259eb67f1a80e62eb2e7b412dce735a6320b4a",
+ "allow_empty": "",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "kv3_head_eighth_e0",
+  "kv3_head_eighth_e2",
+  "kv3_head_eighth_e6"
+ ],
+ "tool_sha256": "90c77baa6d9264a0058db1d084e2ab741dbfcac63e698d8ca9ebc6d02b072f40",
+ "core_sha256": {
+  "kv3_head_eighth_e0": "5faac65cf8b92208cc97cf7b7338ca70651eafff15ab77d2e0c85b0a5f8c8b00",
+  "kv3_head_eighth_e2": "b22091cc79d3aebe5a3e9bdd5ac6ac31c8a54853fa44855827fdc07c59c81833",
+  "kv3_head_eighth_e6": "e448c7f6569e34e76e1aa907f1f62dc51ff9e710924b6da0cd781be3069906b7"
+ },
+ "core_db_sha256": {
+  "kv3_head_eighth_e0": "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914",
+  "kv3_head_eighth_e2": "2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38",
+  "kv3_head_eighth_e6": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd"
+ },
+ "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",
+ "nested_logic_checked": true
+}
