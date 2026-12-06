@@ -74454,3 +74454,4 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
 - 2026-12-06 04:39 UTC [CODEX-K] native5p: 5_2_route in progress, calibrated GRT TT -62.3 / full FF -28.65 ps, router DRC pending, fresh final DRC pending. native5m: 5_2_route in progress, calibrated GRT TT -15.98 / full FF -3.73 ps, router DRC pending, fresh final DRC pending. Final extracted timing and ROM-only merged count require the respective reports.
 - 2026-12-05 20:39 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc7 route oth-ubuntu-3208205-1796528416. Latest router line [INFO GRT-0117] Start extra iteration 1/1. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC/escape_route.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 20:40 PST [CODEX-R] arm3 DRT complete, exporting/extracting; arm2i DRT complete, exporting/extracting. Seed router DRC 0, fresh seed standalone 1656.
