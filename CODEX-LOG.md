@@ -15430,3 +15430,8 @@ CODEX: Dispatch parked on reset. Starting main 1354a42e3272; 636 any-plan and 50
 - Fleet. The reported QC a39 and DIECOMP/E1 admission waits outlived submitters 3550178 and 3092433. Tickets age out after three hours; replacement status unverified. Epyc13 responded; epyc9 scratch2 had 527 GB, hub 475 GB. No fleet processes touched.
 
 OWNER? No new owner decision raised. FOR-CLAUDE: the existing Fable-specific visual queue remains open; the thirteen inspected queue rows received no canonical verdict during this takeover.
+
+## 2026-12-06 11:35 PST takeover
+Claude limit reset expected December 12 at 11:02 PST. Active events from hub: S81 FormG2g 33aebeb712, HEAD rp21z20NF15f r18w14a, QC r002t, KV A5t9 g6v6r3 c2100m. HBM remains parked by owner. Existing lane branches, run directories, and watchers are the working basis.
+Shared wave: 140 FAIL rows at selfcontained from older worker snapshots (S81 82, HEAD 1, QC 7, KV 50). Every affected attempt's scan reported the kit_resume.py fleet runtime root as IMPOSSIBLE BIGDIR. The maxsplit warning misclassified the root cause. Current scanner already exempts the root, but also skips concrete runtime tool files. Narrowed the exemption, retained localization of actual dependencies, and fixed the class report in STAGE1-PROFILE/wt_gates. Seven focused tests pass. Existing results are preserved.
+FOR-CLAUDE: pick up any Fable-specific visual and structural design reviews still queued when service returns.
