@@ -69,7 +69,7 @@ EDITS = (
     (False, r'''&& grep -q '^export OT_PREGRT_FF_HOLD = 1' /work/config.mk; then''', r'''&& ''' + G + r'''grep -q '^export OT_PREGRT_FF_HOLD = 1' /work/config.mk; then'''),
     (True, r'''  HM=; if [ \$rc = 0 ] && [ ! -f /work/HOLD_SKIPPED_SETUP ]; then''', r'''  HM=; if [ \$rc = 0 ] && ''' + G + r'''[ ! -f /work/HOLD_SKIPPED_SETUP ]; then'''),
     (True, r'''      if grep -q '^export OT_GRT_NONPORT_HOLD = 1' /work/config.mk; then \
-''', r'''      if [ -n \"\$OT_S1\" ]; then echo 'STAGE1-PROFILE GRT without hold / setup repair (SKIP_INCREMENTAL_REPAIR=1; timing is stage 2)' | tee -a /work/STAGE1_ADVISORY.log; \$M grt SKIP_INCREMENTAL_REPAIR=1; rc=\$?; \
+''', r'''      if [ -n \"\$OT_S1\" ]; then echo 'STAGE1-PROFILE GRT without hold / setup repair (SKIP_INCREMENTAL_REPAIR=1; timing is stage 2)' | tee -a /work/STAGE1_ADVISORY.log; \$M grt SKIP_INCREMENTAL_REPAIR=1 OT_GRT_NONPORT_HOLD=0; rc=\$?; \
       elif grep -q '^export OT_GRT_NONPORT_HOLD = 1' /work/config.mk; then \
 '''),
     (False, r'''    if [ \$rc = 0 ]; then python3 -I /work/legacy_gate.py /work grt; rc=\$?; \
@@ -104,7 +104,7 @@ CORE_EDITS = (
      r'''  if [ \$rc = 0 ] && ''' + G + r'''[ $GOAL != post ] && [ -f /work/lec.py ] && [ -n \"\$N\" ] && [ ! -f /work/lec_async.on ]'''),
     # the FF hold-repair GRT (two-mode or BC) becomes: CTS without repair, GRT without incremental repair
     (True, r'''if [ \$rc = 0 ] && [ -n \"\$HM\" ] && [ -n \"\$VF\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then \$M cts; rc=\$?;''',
-     r'''if [ \$rc = 0 ] && [ -n \"\$OT_S1\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then echo 'STAGE1-PROFILE CTS without repair, GRT without hold / setup repair (SKIP_INCREMENTAL_REPAIR=1; timing is stage 2)' | tee -a /work/STAGE1_ADVISORY.log; \$M cts SKIP_CTS_REPAIR_TIMING=1; rc=\$?; if [ \$rc = 0 ]; then \$M grt SKIP_INCREMENTAL_REPAIR=1 OT_CORE_DRV_REPAIR=0; rc=\$?; fi; elif [ \$rc = 0 ] && [ -n \"\$HM\" ] && [ -n \"\$VF\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then \$M cts; rc=\$?;'''),
+     r'''if [ \$rc = 0 ] && [ -n \"\$OT_S1\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then echo 'STAGE1-PROFILE CTS without repair, GRT without hold / setup repair (SKIP_INCREMENTAL_REPAIR=1; timing is stage 2)' | tee -a /work/STAGE1_ADVISORY.log; \$M cts SKIP_CTS_REPAIR_TIMING=1; rc=\$?; if [ \$rc = 0 ]; then \$M grt SKIP_INCREMENTAL_REPAIR=1 OT_CORE_DRV_REPAIR=0 OT_GRT_NONPORT_HOLD=0; rc=\$?; fi; elif [ \$rc = 0 ] && [ -n \"\$HM\" ] && [ -n \"\$VF\" ] && { [ $GOAL = finish ] || [ $GOAL = route ]; }; then \$M cts; rc=\$?;'''),
     (False, r'''  if [ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh wait''',
      r'''  if ''' + G + r'''[ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh wait'''),
     (True, '''if [ $rc = 0 ] && { [ $GOAL = finish ] || [ $GOAL = route ] || [ $GOAL = post ]; } && [ -f "$K/signoff.py" ]; then''',
@@ -204,8 +204,13 @@ def _apply(text, edits):
 
 
 def stage1_runner(text):
-    """-> (stage-1 runner text, [missed optional edits], [missed REQUIRED edits]).  A runner that already has the switch is returned unchanged."""
+    """Return the stage-1 runner text and the optional/required edits that could not be applied."""
     if "OT_S1" in text:
+        # Existing stage-1 runners still source the hold adapter through PRE_GLOBAL_ROUTE_TCL.
+        # Turn off that adapter for the TT GRT invocation without touching the kit or stage 2.
+        skip_grt_repair = r"\$M grt SKIP_INCREMENTAL_REPAIR=1"
+        for command in (skip_grt_repair, skip_grt_repair + " OT_CORE_DRV_REPAIR=0"):
+            text = text.replace(command + ";", command + " OT_GRT_NONPORT_HOLD=0;")
         return text, [], []
     out = _apply(text, EDITS)
     if not out[2]:                                    # old type-kit runner: its ENV-PROVENANCE exit 14 is a line in stage 1 (a --set changes an OT_* export)

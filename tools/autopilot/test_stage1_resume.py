@@ -21,6 +21,17 @@ def test_current_runner_is_left_alone():
     assert R.stage1_runner(t) == (t, [], [])
 
 
+def test_stage1_grt_disables_the_ff_hold_adapter():
+    import gen_phys
+
+    for extra in ("", " OT_CORE_DRV_REPAIR=0"):
+        corrected = r"\$M grt SKIP_INCREMENTAL_REPAIR=1" + extra + " OT_GRT_NONPORT_HOLD=0;"
+        assert corrected in (gen_phys.RUN_KIT if not extra else
+                             R.stage1_runner((Path(__file__).with_name("stage1_core_runner_fixture.sh.txt")).read_text())[0])
+        old = "# OT_S1\n" + corrected.replace(" OT_GRT_NONPORT_HOLD=0", "")
+        assert R.stage1_runner(old) == ("# OT_S1\n" + corrected, [], [])
+
+
 def _pre_profile_runner():
     import ast
     here = Path(__file__).resolve().parent
