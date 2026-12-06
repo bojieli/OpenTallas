@@ -1,0 +1,1 @@
+- 2026-12-05 18:08 PST DIED [CODEX2-KVPV] ot-run oth-ubuntu-2030780-1796522889 on outgoing-giraffe: rc=127 after 7 s, ended 02:08:12, log none, cmd: --hosts epyc8 --threads 1 --mem 2 --dir /srv/opentallas-scratch2/claude/CODEX2-KVPV -- docker run --rm --user 1000:1000 openroad/orfs:asap7l | class=SETUP cause=command could not start (rc 127)
