@@ -1,5 +1,4 @@
 # STRAP-EVIDENCE-COUNT: <scan_host>:<kit dir> verification kit_plan_sha256 bind_plan_sha256 date (signed_store_ingest strap_sweep)
-epyc13:/srv/opentallas-scratch2/claude/QC-FW/west_a6_finish/eco2_r/x1	VERIFIED	7b32cc67155f001d4c29f38ce91c7fe493920f73f63d40013ad2c30d6c49eac5		2026-12-06
 epyc13:/srv/opentallas-scratch2/claude/SERDES-ECO/arm4/kit2	VERIFIED	0c4f8581e6e7af3aa0ac5f1436b1c0a9e4efdaca32790fd6cf078b9588be99e2		2026-12-06
 epyc2:/srv/opentallas-scratch2/claude/auto-resign/eco/s81_head/hd_ctl__32610931/x1	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		carried
 epyc2:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/kv101ns_3465fe9/items/kv3_phy/gen/kv3_phy	NO-VERDICT			carried
