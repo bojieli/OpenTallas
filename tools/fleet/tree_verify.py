@@ -15,12 +15,15 @@ ROOTS = ["/srv/opentallas-scratch2/claude", "/srv/opentallas-scratch3/claude", "
 SCAN_PY = r'''
 import os, json, subprocess, sys
 roots = %r
+only = %r
 res = {}
-for r in roots:
+mans = [os.path.join(t, ".src-manifest.json") for t in only]
+for r in ([] if only else roots):
     if not os.path.isdir(r): continue
     p = subprocess.run(["find", r, "-maxdepth", "6", "-name", ".src-manifest.json", "-not", "-path", "*/run/*"], capture_output=True, text=True)
-    for m in p.stdout.split("\n"):
-        if not m: continue
+    mans += [x for x in p.stdout.split("\n") if x]
+if True:
+    for m in mans:
         d = os.path.dirname(m)
         try: files = (json.load(open(m)).get("files") or {})
         except Exception: res[d] = None; continue
@@ -34,9 +37,9 @@ def sh(host, cmd, inp=None, timeout=3000):
     return subprocess.run(argv, input=inp, capture_output=True, text=True, timeout=timeout)
 
 
-def scan(host, roots=ROOTS):
-    """-> {tree: [missing rel] | None (unreadable manifest)}"""
-    r = sh(host, "python3 -", inp=SCAN_PY % (roots,))
+def scan(host, roots=ROOTS, only=()):
+    """-> {tree: [missing rel] | None (unreadable manifest)}; only = scan just these tree dirs (no find)"""
+    r = sh(host, "python3 -", inp=SCAN_PY % (roots, list(only)))
     try:
         return json.loads(r.stdout)
     except ValueError:
@@ -81,11 +84,13 @@ def sums(host, tree, rels):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["scan", "restore"]); ap.add_argument("--hosts", default=",".join(HOSTS)); ap.add_argument("--dry", action="store_true")
+    ap.add_argument("cmd", choices=["scan", "restore"]); ap.add_argument("--hosts", default=",".join(HOSTS)); ap.add_argument("--dry", action="store_true"); ap.add_argument("--tree", action="append", default=[], help="verify/restore only this tree (repeatable); skips the find over all roots")
     ap.add_argument("--ledger", default=os.path.expanduser("~/coord/lanes/TREE-VERIFY-LEDGER.tsv"))
     a = ap.parse_args(argv)
     hosts = a.hosts.split(",")
-    scans = {h: scan(h) for h in hosts}
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(len(hosts)) as ex:
+        scans = dict(zip(hosts, ex.map(lambda h: scan(h, ROOTS, a.tree), hosts)))
     trees = sorted({t for s in scans.values() for t in s})
     led = []
     for t in trees:
