@@ -1,0 +1,15 @@
+{
+  "status": "WITHDRAWN",
+  "reason": "The measured constraint files inherited tap offsets indexed by pre-split names. The split moved tap sites. The earlier CTS timing record is reproducible under those files, and cannot qualify the split die.",
+  "independent_same_odb_check": {
+    "kit_tt_setup_ps": 23.89,
+    "kit_internal_ff_hold_ps": 1.57,
+    "site_rekeyed_estimated_clock_tt_setup_ps": -128.29,
+    "site_rekeyed_estimated_clock_ff_hold_ps": -124.16,
+    "ff_violating_endpoints": 4309,
+    "site_matched_grid_rows": 8,
+    "interpolated_grid_rows": 58
+  },
+  "source": "intel2:~/coord/lanes/posts/HEAD-HL8.md and CODEX2-HEAD.md",
+  "next_required_evidence": "Split die clock GRT and TT/FF arrivals at the actual tap sites, followed by a fresh R half timing evaluation."
+}
