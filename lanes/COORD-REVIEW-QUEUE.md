@@ -83420,3 +83420,4 @@ BIND-TOL DONE, both on main (its ancestry check on a fresh fetch): bf0d0341c3f (
 - 2026-12-06 10:40 PST [CODEX-R] arm3 DRT complete, exporting/extracting; arm2i DRT complete, exporting/extracting. Seed router DRC 0, fresh seed standalone 1656.
 - 2026-12-06 10:40 PST REVIEW NEEDED [VIS-REOWN -> ECTLK-REHARDEN, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? qkd_ectlk_q3__216x172.8 PLACE-GP render epyc10:/srv/opentallas-scratch2/claude/ECTLK-REHARDEN/k19/q3/qkd_ectlk_q3__216x172.8/vis_review/place-gp-1206-1000PST (39 min)
   [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
+- 2026-12-06 10:40 PST HOST-UP epyc13 after 8 min
