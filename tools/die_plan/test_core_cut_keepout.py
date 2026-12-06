@@ -38,3 +38,22 @@ def test_existing_obstructions_exclude_pins():
     RECT MASK 1 0.002 0.003 0.026 0.027 ;
   END"""
     assert K.existing_cut_obs(lines.splitlines()) == {"V4": {(2, 3, 26, 27)}}
+
+
+def test_form_preserves_prior_output_on_invalid_input_and_skips_existing_cuts(tmp_path):
+    import pytest
+
+    a, b, c = [tmp_path / (name + ".lef") for name in "abc"]
+    a.write_text("MACRO m\n  OBS\n  END\nEND m\n")
+    cut = {"V4": [(101, 202, 125, 226)]}
+    assert K.splice(a, b, cut) == cut
+    assert K.splice(b, c, cut) == {}
+    previous = c.read_bytes()
+    assert previous == b.read_bytes()
+    a.write_text("MACRO m\nEND m\n")
+    with pytest.raises(ValueError, match="no OBS"):
+        K.splice(a, c, cut)
+    assert c.read_bytes() == previous
+    with pytest.raises(ValueError, match="separate derived view"):
+        K.splice(b, b, cut)
+    assert b.read_bytes() == previous

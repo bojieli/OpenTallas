@@ -13,6 +13,8 @@ The 1 nm parent line-end patches beside core pins (M4/M5.S.5, the other class of
 replayed on the routed hd_host_e DB and flagged about 2000 legal parent shapes besides the patches.  merged_seam_obs trims them after the route."""
 import json
 import sys
+import tempfile
+from pathlib import Path
 
 GDS_CUT = {"V4": 45, "V5": 55, "V6": 65}
 CUT_METALS = {"V4": ("M4", "M5"), "V5": ("M5", "M6"), "V6": ("M6", "M7")}
@@ -32,8 +34,8 @@ def cut_obs(cuts, signal_pins, cell=1000):
                         grid.setdefault((i, j), []).append(r)
         for c in cuts.get(cl, []):
             x0, y0, x1, y1 = c
-            near = (r for i in range(x0 // cell, x1 // cell + 1)
-                    for j in range(y0 // cell, y1 // cell + 1) for r in grid.get((i, j), ()))
+            near = (r for i in range(int(x0 // cell), int(x1 // cell) + 1)
+                    for j in range(int(y0 // cell), int(y1 // cell) + 1) for r in grid.get((i, j), ()))
             if any(x0 < r[2] and x1 > r[0] and y0 < r[3] and y1 > r[1] for r in near):
                 got.setdefault(cl, []).append(tuple(c))
     return got
@@ -70,20 +72,36 @@ def lef_pins(path):
 
 def splice(lef_in, lef_out, add):
     """append the shapes to the macro's OBS; every other byte unchanged"""
-    block = "".join("      LAYER %s ;\n" % l + "".join("        RECT %.3f %.3f %.3f %.3f ;\n" % tuple(v / 1000.0 for v in r) for r in rs)
-                    for l, rs in sorted(add.items()))
-    in_obs, done = False, False
-    with open(lef_in) as fi, open(lef_out, "w") as fo:
-        for ln in fi:
-            s = ln.strip()
-            if s == "OBS":
-                in_obs = True
-            elif in_obs and s == "END":
-                fo.write(block)
-                in_obs, done = False, True
-            fo.write(ln)
-    if not done:
-        raise SystemExit("core_cut_keepout: %s has no OBS section" % lef_in)
+    src, dst = Path(lef_in), Path(lef_out)
+    if src.resolve() == dst.resolve():
+        raise ValueError("output must be a separate derived view")
+    with src.open() as fi:
+        existing = existing_cut_obs(fi)
+    missing = {layer: sorted(set(rs) - existing.get(layer, set())) for layer, rs in add.items()}
+    missing = {layer: rs for layer, rs in missing.items() if rs}
+    block = "".join("      LAYER %s ;\n" % layer + "".join(
+        "        RECT %.3f %.3f %.3f %.3f ;\n" % tuple(v / 1000 for v in rect) for rect in rs)
+        for layer, rs in sorted(missing.items()))
+    in_obs = done = False
+    with tempfile.NamedTemporaryFile(dir=dst.parent, delete=False) as temp:
+        tmp = Path(temp.name)
+    try:
+        with src.open(newline="") as fi, tmp.open("w", newline="") as fo:
+            for ln in fi:
+                token = ln.strip()
+                if token == "OBS":
+                    in_obs = True
+                elif in_obs and token == "END":
+                    fo.write(block)
+                    in_obs, done = False, True
+                fo.write(ln)
+        if not done:
+            raise ValueError(f"core_cut_keepout: {src} has no OBS section")
+        tmp.chmod(src.stat().st_mode & 0o666)
+        tmp.replace(dst)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return missing
 
 
 def tcl(path, add, ox, oy):
@@ -137,8 +155,6 @@ def klayout_cuts(gds_path, out_path):
 
 def form_from_gds(gds_path, lef_path, out_path):
     """Intersect the hierarchical cut shapes with access windows in macro-local coordinates."""
-    from pathlib import Path
-    import tempfile
     import pya
 
     if Path(out_path).resolve() in (Path(lef_path).resolve(), Path(gds_path).resolve()):
@@ -154,8 +170,6 @@ def form_from_gds(gds_path, lef_path, out_path):
         raise ValueError(f"missing GDS top for LEF master {masters[0]}")
     _, _, _, pins = lef_pins(lef_path)
     scale = layout.dbu * 1000
-    with open(lef_path) as stream:
-        existing = existing_cut_obs(stream)
     add = {}
     for cut_layer, adjacent in CUT_METALS.items():
         li = layout.find_layer(GDS_CUT[cut_layer], 0)
@@ -175,17 +189,10 @@ def form_from_gds(gds_path, lef_path, out_path):
             box = poly.bbox()
             rect = tuple(round(v * scale) for v in (box.left, box.bottom, box.right, box.top))
             rects.add(rect)
-        missing = rects - existing.get(cut_layer, set())
-        if missing:
-            add[cut_layer] = sorted(missing)
-    with tempfile.NamedTemporaryFile(dir=Path(out_path).parent, delete=False) as tmp:
-        temp = Path(tmp.name)
-    try:
-        splice(lef_path, temp, add)
-        temp.replace(out_path)
-    finally:
-        temp.unlink(missing_ok=True)
-    print("CORE-CUT-KEEPOUT", masters[0], {l: len(rs) for l, rs in add.items()})
+        if rects:
+            add[cut_layer] = rects
+    added = splice(lef_path, out_path, add)
+    print("CORE-CUT-KEEPOUT", masters[0], {layer: len(rs) for layer, rs in added.items()})
 
 
 def existing_cut_obs(lines):
