@@ -2,6 +2,7 @@ set -euo pipefail
 d=/srv/opentallas-scratch2/claude/CODEX2-SERDES
 a=${1:?candidate}
 export OT_CORE_GDS_PACK=/srv/opentallas-scratch2/claude/CODEX2-SERDES/merged/pack
+export OT_AUTO_EXPORT=0
 [[ "$a" =~ ^[a-zA-Z0-9_-]+$ ]]
 o=$d/$a
 root=$o/orfs
