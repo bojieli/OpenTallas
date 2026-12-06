@@ -78585,3 +78585,17 @@ STATE [CODEX3-COLREP] ETILE SIGNED on epyc8 etile_fixed_tips_timing, 833 ps EXTR
 2026-12-06 04:56 PST | CODEX3-COLREP | h10_r2 SPINE official native 5_2_route.json DRC 0 and antenna 0 after iteration 6 (21982, 2865, 1764, 55, 7, 7, 0); exact JSON SHA e0ea3d7f8a5a22fdbf9530b73968868b581d12af3d74e59da857f45ba81b905f. epyc13 oth-ubuntu-3814997-1796551482, CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1. Final export in progress; no EXTRACTED timing or merged sign-off yet.
 - 2026-12-06 04:57 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
 2026-12-06 04:57 PST | CODEX3-HEADCLK | R epyc9 oth-ubuntu-1633757-1796556650 exited 2 in DRT iteration 1 (DRT-0255). All three fatal worker boxes named u_ist_o_h2r1_p_0/net113399 near y=796.86 um. The original checkpoint and maze logs are preserved. epyc9 codex3-headclk-r-maze-audit-e9.service is inspecting net terminals, guide rectangles, and nearby geometry. No EXTRACTED timing.
+- 2026-12-06 04:59 PST DIED [ECO-GUARD] ot-run oth-ubuntu-4000986-1796546901 on tolerant-swine: rc=1 after 15069 s, ended 04:59:15 env=wave+2, log /srv/opentallas-scratch2/claude/ECO-GUARD/eco4.log, cmd: --mem 96 --threads 16 --dir /srv/opentallas-scratch2/claude/SERDES-ECO/arm2i --stage /srv/opentallas-scratch2/claude/ECO-GUARD/rt -- python3 | class=SSH-DROP cause=ot-run: intel1 skipped: SSH probe exit 255: ssh: Could not resolve hostname intel1: Temporary failure in name 
+2026-12-06T12:59:15+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=4_cts.odb | [INFO GRT-0102] Start extra iteration 6/10
+epyc7 mus_pinonly active | [INFO PSM-0040] All shapes on net VSS are connected. router=0 fresh_final=1923
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=4_cts.odb | cp /work/run/results/asap7/dp_dsdv_slice_c1x_C__t3/base/4_1_cts.odb /work/run/results/asap7/dp_dsdv_slice_c1x_C__t3/base/4_cts.odb
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
