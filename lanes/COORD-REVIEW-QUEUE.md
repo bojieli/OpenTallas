@@ -73738,3 +73738,20 @@ Independent two-ODB PG master/pin-type audit epyc7 oth-ubuntu-2246930-1796527414
 - epyc8 oth-ubuntu-2731448-1796527674 validated cut coalescence on actual prefill native net. All raw tokens outside the two branches survived; physical polygon union identical. New routed result pending.
 - 2026-12-05 19:28 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOLCRASH, COORD; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC cbf_q01 PLACE-GP 116h05m epyc13:/srv/opentallas-scratch2/claude/TOOLCRASH/cbf_q01_nopath/gen/cbf_q01/vis_review/place-gp-1130-2300PST
   [redirect] TOOLCRASH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+2026-12-05T19:28:59-08:00
+Timed v2 exact-view full-route epyc7 oth-ubuntu-1050090-1796525935 continues native pin access (14,827 pins, 447 unique inst patterns, 100,000 groups completed). Blank startup verified with all 4,059,406 old guides discarded, all six M6-M8 DB properties present. Durable combined GRT estimate remains TT -41.7111 ps / FF +5.6510 ps at 833 ps, full-route outcome pending. Separate intact SHA-verified winning.odb also available epyc13:/srv/opentallas-scratch2/claude/CODEX2-KVPV/v2-timed-full.
+- 2026-12-05 19:29 PST DIED [CODEX2-LEAF74] ot-run oth-ubuntu-1631333-1796526749 on mighty-parakeet: rc=1 after 1000 s, ended 03:29:05, log /srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/original-host.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row --mem 20 --threads 2 -- env OT_LANE=CODEX2-LEAF74 TMPDIR=/srv/ | class=DESIGN-FAIL cause=gen phys: ERROR type ot_s81sl_leaf__t74: physical collector_tree differs from captured bound reset identity; p
+2026-12-06T03:29:04Z epyc7 oth-ubuntu-2530993-1796527729 repeats hierarchy inventory after fixing DEF component indentation parsing. First run counted zero parent instances and is invalid; new parser asserts exactly 29. Combined native detail router completed pin access and reached track assignment.
+2026-12-06T03:29:00+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=3_place.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc7 mus_pinonly active |     elapsed time = 00:00:02, memory = 32614.14 (MB).
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
