@@ -5,3 +5,4 @@
 - 2026-12-06 03:38 PST DIED [OPS-HYGIENE] ot-push-main otpush-tolerant-swine-3615917 on tolerant-swine: rc=4 after 60 s, ended 03:38:22, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-06 03:39 PST DIED [OPS-HYGIENE] ot-push-main otpush-tolerant-swine-3637844 on tolerant-swine: rc=4 after 57 s, ended 03:39:22, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-06 03:41 PST DONE [OPS-HYGIENE] ot-push-main otpush-tolerant-swine-3678800 on tolerant-swine: rc=0 after 106 s, ended 03:41:20, log none, cmd: ot-push-main 
+- 2026-12-06 04:09 PST DONE [OPS-HYGIENE] ot-push-main otpush-tolerant-swine-147579 on tolerant-swine: rc=0 after 21 s, ended 04:09:31, log none, cmd: ot-push-main 
