@@ -1,0 +1,11 @@
+# Optional 45 ps post-hold GRT setup repair
+
+This arm starts from the archived post-hold, globally routed t74 database on epyc9, `margin45/input/after_hold.odb`. The source SHA-256 starts with `2e071c01`. The plan generator, earlier CTS repair and initial GRT settings stay as used to produce that database. The GRT repair opens the captured b0gap kit, keeps its 833 ps clocks and changes the TT setup margin only in this separate process.
+
+The archived `repair.sh` and `pair.sh` are the two scripts that produced the results. For replay, copy them into a fresh lane arm and set their directory variables to the private replay locations. Use the measured source kit with its original config, constraint.sdc, timing libraries, repair Tcl and gate Tcl. The repair kit is mounted read-only. The gates require a separate writable kit copy. Full file hashes are in `identity.json`.
+
+1. Stage the original post-hold ODB at `input/after_hold.odb`. Run `repair.sh` in an admitted 32 GB, eight-thread job. It sets `OT_TT_SETUP_RC=grt`, `OT_TT_SETUP_MARGIN=45` and `OT_TT_SETUP_GUIDE=/candidate/route.guide` for one OpenROAD 26Q3-1510-g6cb3f2b704 invocation. The script writes `margin45.odb` and a new `route.guide`.
+2. In the private gate kit's `run/results/asap7/dp_ot_s81sl_leaf__t74/base/`, stage the repaired database as `5_1_grt.odb`, its new `route.guide`, and the archived matching `5_1_grt.sdc`. The source kit's `constraint.sdc` drives the repair session. The staged `5_1_grt.sdc` accompanies the database into detail route. The recorded epyc9 and epyc10 hashes agree for all three route inputs.
+3. Run `pair.sh` from the private arm in another admitted 32 GB, eight-thread job. It launches fresh TT and FF OpenROAD processes on the repaired database with `OT_POSTCTS_GRT=1`. Keep their JSON receipts and library manifests with the arm.
+
+The repair resized 50 instances (10 upsizes and 40 VT replacements) and inserted six buffers. In-session TT setup went from +0.57 to +50.71 ps. The fresh TT gate reported +50.71 ps setup and a pin-register arrival-band advisory. The fresh FF gate reported +30.00 ps internal hold and −51.67 ps all-path hold. These are GRT RC estimates. The routed export and extracted timing must be measured on the selected DRT output.

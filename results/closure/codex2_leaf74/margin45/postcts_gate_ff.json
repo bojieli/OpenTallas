@@ -1,0 +1,1 @@
+{"corner": "FF", "pinreg_n": 6258, "pinreg_mean_ps": 366.09, "pinreg_min_ps": 276.15, "pinreg_max_ps": 418.66, "bound_ps": 364.5000, "dev_ps": 1.59, "tol_ps": 20.0, "setup_wns_est_ps": 146.80, "hold_wns_est_ps": -51.67, "hold_wns_internal_est_ps": 30.00, "rc": "/work/setRC_rcx.tcl", "parasitics": "global_routing", "verdict": "PASS", "band_policy": "gate", "band_verdict": "PASS"}

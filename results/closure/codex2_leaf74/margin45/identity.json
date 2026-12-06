@@ -1,0 +1,52 @@
+{
+  "stage": "after FF hold repair and global routing, before detailed route",
+  "clock_ps": 833,
+  "repair_rc": "grt",
+  "tt_setup_margin_ps": 45,
+  "source_odb_bytes": 803379489,
+  "target_odb_bytes": 804119638,
+  "route_guide_bytes": 87529665,
+  "gate_parasitics": "global_routing",
+  "source_kit": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/pre_hat/gen/ot_s81sl_leaf__t74",
+  "fresh_gate_kit": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/margin45/gen/ot_s81sl_leaf__t74",
+  "epyc9_sha256": {
+    "input/after_hold.odb": "2e071c01700d6707841de2145955cc47a030b500a55e22f65354717e30d4f82f",
+    "margin45.odb": "5c1c9c81d3d0be83dc34a0a847c602111e467c010019f79ccc379c505de35e32",
+    "route.guide": "8b73f63247ea689514a8e62b98bccb1f88b6934deb9176da289d95462ab635f0",
+    "gen/ot_s81sl_leaf__t74/run/results/asap7/dp_ot_s81sl_leaf__t74/base/5_1_grt.sdc": "0f5f53271e56af9f9d5569400e242488546e2aa098926ac4cd1bf760be3bf8de",
+    "../pre_hat/gen/ot_s81sl_leaf__t74/tt_setup_repair.tcl": "12a158d6d16b2cee09c772f73d4554be91e35658a319cafe3b26765c72023ffb",
+    "../pre_hat/gen/ot_s81sl_leaf__t74/config.mk": "92f206b70eda205e9d3caf00a290d63c9d1944b6d181a8084699a01d5c21ba3f",
+    "../pre_hat/gen/ot_s81sl_leaf__t74/constraint.sdc": "bc3424202ed3a952e88e13b8c8c90fd8627597bc0ace73ac26c5aa80d8115d96",
+    "gen/ot_s81sl_leaf__t74/postcts_gate.tcl": "91644f6d439f5dbef6c2b16d04dbbf8140eb3495e0fd1bbd27788c57c30f14c9",
+    "gen/ot_s81sl_leaf__t74/postcts_gate_tt.json": "03ec4bf41608db428c8fbabc2d47e95a17d5fc0b7b5fef146f25d96701344f63",
+    "gen/ot_s81sl_leaf__t74/postcts_gate_tt.libraries.json": "22df77906de0f7f27a5255bc3c67a24f182068262a9ddc1af2063992a263a35e",
+    "gen/ot_s81sl_leaf__t74/postcts_gate_ff.json": "47672b5c4ebcafdd574710c7356f9b43b2113a407c809b1d66ea88d88528b925",
+    "gen/ot_s81sl_leaf__t74/postcts_gate_ff.libraries.json": "c70410feb6bec172a876176d54f0fb45cc81ad20d21871d9c34d9b738d569a67",
+    "repair.sh": "076fed6321e4cc0c593250e4562e5991b7f4b63d9e3cdb3ba03513f72003165b",
+    "pair.sh": "6eac3ee14a63708bfbddb036bf0844592067f6f8415f9d7b18234145b9c505fb"
+  },
+  "epyc10_route_inputs_sha256": {
+    "5_1_grt.odb": "5c1c9c81d3d0be83dc34a0a847c602111e467c010019f79ccc379c505de35e32",
+    "5_1_grt.sdc": "0f5f53271e56af9f9d5569400e242488546e2aa098926ac4cd1bf760be3bf8de",
+    "route.guide": "8b73f63247ea689514a8e62b98bccb1f88b6934deb9176da289d95462ab635f0"
+  },
+  "units": {
+    "repair": "epyc9 oth-ubuntu-3712937-1796523029",
+    "gates": "epyc9 oth-ubuntu-4141949-1796523636",
+    "route": "epyc10 oth-ubuntu-1032774-1796524040",
+    "epyc9_hash": "oth-ubuntu-2851554-1796529951",
+    "epyc10_hash": "oth-ubuntu-3185933-1796529951"
+  },
+  "repair_log_excerpt": [
+    "OpenROAD 26Q3-1510-g6cb3f2b704 ",
+    "OT_TT_SETUP_REPAIR multivt lvt+slvt sizing_leakage_limit 1000",
+    "OT_TT_SETUP_REPAIR rc basis grt",
+    "OT_TT_SETUP_REPAIR before TT setup wns 0.57 tns 0.00",
+    "OT_TT_SETUP_REPAIR after_design TT setup wns 0.57 tns 0.00",
+    "[INFO RSZ-0040] Inserted 6 buffers.",
+    "[INFO RSZ-0051] Resized 50 instances: 10 up, 0 up match, 0 down, 40 VT",
+    "OT_TT_SETUP_REPAIR after TT setup wns 50.71 tns 0.00",
+    "OT_TT_SETUP_REPAIR cells 6 added; wns 0.57 -> 50.71 tns 0.00 -> 0.00",
+    "OT_TT_SETUP_REPAIR wrote /candidate/margin45.odb"
+  ]
+}

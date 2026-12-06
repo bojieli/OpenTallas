@@ -55,3 +55,5 @@ OT_REPO_ROOT="$SOURCE" python3 -I tools/die_plan/gen.py phys "$PLAN" --types "$T
 The station preparation command emits the native-bank and bus placement Tcl and records the implemented register stages in `kit_topology.json`. A bare bind followed directly by physical generation emits relay sites alone for this source. Run the placement comparison against `$PHYS/$TYPE` after all three commands finish.
 
 For t74, all 51 emitted RTL files match the measured kit byte-for-byte. Source preparation confirmed both two-stage bus chains. The six-file physical placement comparison found the same 730 native-bank, 189 feedthrough-bit and three clock-pin differences reported by the plan comparison. All other compared calls and pin shapes match. The 833 ps clock and report-only stage-balance setting appear in the emitted kit. See `materialized-t74-receipt.json` and `materialized-t74-geometry.json`.
+
+The optional post-hold GRT repair and the input hashes verified on both route hosts are in [margin45](margin45/README.md).
