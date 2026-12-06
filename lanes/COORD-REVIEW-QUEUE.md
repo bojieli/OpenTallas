@@ -71423,3 +71423,16 @@ Live physical-stage samples. Any DRT iteration markers here are provisional; the
   STATIONCORE 30 type(s): sle_sc_v1__cl115da35f (type sle_sc_v1__cl115da35f: bus_chain_in bus:x_su_l1_i: 15 of 60 stati); sle_sc_v1__cl7479a5ec (type sle_sc_v1__cl7479a5ec: bus_chain_in bus:x_su_l1_i: 15 of 60 stati); sle_sc_v3 (type sle_sc_v3: bus_chain_in bus:x_su_l1_i: 20 of 60 station sites ins); sle_st_a_v2__pv30dda31f__pv88773f93 (type sle_st_a_v2__pv30dda31f__pv88773f93: bus_chain_relay_sites bus:x_); sle_st_a_v2__pv4242de79 (type sle_st_a_v2__pv4242de79: bus_chain_relay_sites bus:x_fe_o: 0 of 7); sle_st_b_v1__pv0e7b1dcc (type sle_st_b_v1__pv0e7b1dcc: bus_chain bus:x_fe_o: 0 of 771 station s); +24 more Rows /srv/opentallas-scratch2/claude/precheck-runs/qwen_compute_qwen_compute_qc_r002q_1205_12051959/place_precheck/place_precheck.tsv
   [redirect] QC-WAVE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05T15:57:55-08:00 Physical checkpoints observed | hi t1 4_1_cts.tmp.log, newest DB 3_place.odb | hi t6 4_1_cts.tmp.log, newest DB 3_place.odb | hi t3 3_5_place_dp.tmp.log, newest DB 3_4_place_resized.odb | lo t3 3_3_place_gp.tmp.log, newest DB 3_2_place_iop.odb
+2026-12-05T23:58:54+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=3_place.odb | OT_RST_TREE keep_stock u_bound.u_u_s_0N_u_sl_u_xg.u_s.u_rst/rst_x\[21\]$_DFF_P_ level 0: setup 630.523804 -> 609.468750 hold/removal -1.537737 -> -34.523163 (ps; edit undone)
+epyc7 mus_pinonly active |     elapsed time = 02:19:56, memory = 34877.37 (MB).
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router |     elapsed time = 00:46:23, memory = 34497.05 (MB).
+epyc9 restore active most_recent_odb=4_cts.odb | [INFO GRT-0088] Layer M8      Track-Pitch = 0.0800  line-2-Via Pitch: 0.0800
+epyc9 spread active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc9 btgroup active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc9 legalroute active most_recent_odb=4_cts.odb | OT_HOLD_GATE INFO FF wns_ps -12.84 endpoints 37 (true negative slack): inside the advisory pre-repair limit -227.0 but below the blocking hold limit 0.0 ps; not a PASS, repair_timing -hold and the routed FF hold sign-off decide
+epyc8 btstream active most_recent_odb=3_3_place_gp.odb |    241000 |     +3.9% |   38125 |   94297 |         41697 |    129821
+epyc8 mus_eco active most_recent_odb=5_1_grt.odb |     elapsed time = 01:18:01, memory = 33303.49 (MB).
