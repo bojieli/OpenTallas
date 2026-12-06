@@ -34,14 +34,16 @@ import base64
 import json
 import os
 import re
-import select
 import signal
 import shlex
 import subprocess
 import sys
 import tempfile
 import time
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack
+
+sys.path.append(os.path.dirname(os.path.realpath(__file__)))
+from live_workdir import WorkDirectoryUnavailable, hold_directory
 
 DEFAULT_BACKEND = "/home/ubuntu/.local/lib/kw23/ot-run"
 
@@ -1042,10 +1044,6 @@ def run_sealed(argv, conf, orig):
     return subprocess.call([backend] + list(orig))
 
 
-class ReturnParentUnavailable(OSError):
-    pass
-
-
 def copy_back_spec(argv):
     if "--job" not in argv:
         return None
@@ -1060,29 +1058,8 @@ def return_parent(cb):
     return cb["to"], os.path.dirname(cb["path"].rstrip("/"))
 
 
-@contextmanager
 def hold_return_parent(host, directory):
-    """Keep a live cwd in the source tree until its sealed client has returned the result."""
-    # The delete guard sees this cwd even if the source host never runs the job.
-    # Closing the client's pipe, including on exit, releases the remote process.
-    command = f"cd -- {shlex.quote(directory)} && printf R && exec cat >/dev/null"
-    try:
-        holder = subprocess.Popen(on(host, command, n=False), stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    except OSError as exc:
-        raise ReturnParentUnavailable(f"{host}:{directory}: {exc}") from exc
-    with holder:
-        try:
-            ready, _, _ = select.select([holder.stdout], [], [], 30)
-            if not ready or holder.stdout.read(1) != b"R" or holder.poll() is not None:
-                raise ReturnParentUnavailable(f"{host}:{directory}: no live return-parent acknowledgement")
-            yield holder
-        finally:
-            holder.stdin.close()
-            try:
-                holder.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                holder.kill()
-                holder.wait()
+    return hold_directory(lambda command: on(host, command, n=False), directory)
 
 
 def returned_host(out):
@@ -1183,7 +1160,7 @@ def main():
 
             try:
                 rc, argv = rehand(argv, conf, why, protect_return)
-            except ReturnParentUnavailable as exc:
+            except WorkDirectoryUnavailable as exc:
                 log(conf, f"RETURN-PARENT {exc}")
                 print(f"ot-run: NOT RUN: ot-run-sealed return parent unavailable: {exc}",
                       file=sys.stderr, flush=True)

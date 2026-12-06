@@ -386,7 +386,8 @@ class PlaceAsync(unittest.TestCase):
                 {"unit": "kwp-x", "argv": ["ot-run"], "kit": "/w/gen/T", "host": "intel1", "started": 1.0,
                  "log": str(Path(d) / "place.live.log"), "launch": "launched"}))
             f = Fake(d)
-            rc, res = self.go(d, f)
+            with patch.object(KW, "hold_generation_directory", side_effect=AssertionError("watcher started a generation holder")):
+                rc, res = self.go(d, f)
             self.assertEqual(res["verdict"], "PASS")
             self.assertFalse([c for c in f.calls if "rm -rf" in c or "gen.py" in c or c.startswith("systemd-run")])
 

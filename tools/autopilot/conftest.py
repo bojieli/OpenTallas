@@ -1,6 +1,9 @@
 """WAVE-PILOT-FIX 11-18: the code default is stops_off ON (flow_guard.STOPS_OFF_DEFAULT = True).  The existing wave tests build configs without the key and exercise the
 legacy hold / breaker / pilot / dedupe / probe paths (still live for hbm and for stops_off false), so they run with the default OFF; test_stops_default.py checks the
 real default."""
+from contextlib import nullcontext
+from types import SimpleNamespace
+
 import pytest
 
 import flow_guard
@@ -68,3 +71,11 @@ def _no_live_drain_caps(monkeypatch):
     def load_caps(*a, **k):
         return real(*a, **k) if _HD.KIT_WAVE_JSON != live else {}
     monkeypatch.setattr(_HD, "load_caps", load_caps)
+
+
+@pytest.fixture(autouse=True)
+def _no_remote_generation_holder(monkeypatch):
+    """Pipeline tests use fake generation hosts unless they explicitly exercise a local holder."""
+    import kit_wave as wave
+
+    monkeypatch.setattr(wave, "hold_generation_directory", lambda *_: nullcontext(SimpleNamespace(poll=lambda: None)))

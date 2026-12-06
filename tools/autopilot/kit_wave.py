@@ -72,6 +72,8 @@ import stat
 import subprocess
 import sys
 import time
+from contextlib import ExitStack
+from functools import wraps
 from pathlib import Path
 
 # python3 -I does not put the script directory on sys.path: the sibling modules below (and every CLI subcommand) need it
@@ -95,6 +97,7 @@ import private_place_review as PPV
 import plan_visual_review as PVR
 import published_place_ready as PPR
 import env_effect as EE
+
 OOM_KILL_FREE = 3                                # FABLE-FIX-S81-LEPE 11-19: free retries of an OOM kill on the same inputs before INFRA-REPEAT
 
 # A main merge can happen during a long tick. Never release a merged fix with
@@ -12646,7 +12649,26 @@ def run_item(spec_path, resume_reviewed=False, from_publication=None, from_priva
         return _run_item(spec_path, resume_reviewed)
 
 
-def _run_item(spec_path, resume_reviewed=False, prepared=None):
+def hold_generation_directory(command_argv, directory):
+    # Control-only entry points do not need the fleet-side holder.
+    fleet = str(Path(__file__).resolve().parents[1] / "fleet")
+    if fleet not in sys.path:
+        sys.path.append(fleet)
+    from live_workdir import hold_directory
+
+    return hold_directory(command_argv, directory)
+
+
+def _with_generation_scope(run):
+    @wraps(run)
+    def scoped(*args, **kwargs):
+        with ExitStack() as active_work:
+            return run(*args, **kwargs, active_work=active_work)
+    return scoped
+
+
+@_with_generation_scope
+def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     """the per-item pipeline; prints KW_STAGE lines, writes result.json next to SPEC (never raises).  FLOW-PRIVSPEC-R1: a private spec (or --goal)
     continues after AUTO-GEOM PASS through the wave stage chain (private_chain) to its goal; a wave spec stops at AUTO-GEOM (the tick enqueues it)."""
     spec_bytes = Path(spec_path).read_bytes()
@@ -12809,10 +12831,16 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         except (OSError, subprocess.SubprocessError):
             return ""
 
+    generation_holder = None
+
     def run(stage, argv, timeout=None, idempotent=False):
         """idempotent: the stage may be rerun after any ssh rc 255 (mkdir/probes); every stage is rerun when ot-run
         says NOT RUN or the ssh transport dropped before 'RAN on' (the command never started)"""
         res["stage"] = stage
+        if generation_holder is not None and generation_holder.poll() is not None:
+            msg = f"NOT-RUN SETUP: generation work-directory protection lost on {G}:{W}"
+            print(msg, flush=True)
+            return 75, msg
         txt_all = ""
         roam = isinstance(argv, ROAM.RoamArgv)
         if roam:                                         # replicate the small attempt dir to every candidate host first
@@ -13723,10 +13751,21 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
     mkdir = f"mkdir -p {q(W)}/logs {q(sp['root'])}"
     if not own_rtl and not sp.get("kit_rtl_reuse"):
         mkdir += f" && rm -rf {q(W)}/gen {q(W)}/rtl {q(W)}/geom"
-    if not review_private_plan:
+    def mkdir_generation_work():
+        nonlocal generation_holder
         rc, txt = run("mkdir", idempotent=True, argv=remote(mkdir))
         if rc:
             return fail("mkdir", txt)
+        try:
+            generation_holder = active_work.enter_context(hold_generation_directory(remote, W))
+        except OSError as exc:
+            return fail("mkdir", f"NOT-RUN SETUP: cannot protect generation work directory on {G}: {exc}")
+        return None
+
+    if not review_private_plan:
+        _work_failure = mkdir_generation_work()
+        if _work_failure is not None:
+            return _work_failure
     _smc = src_manifest_cmd(sp)                          # SRC-TREE-1115: refuse a src tree that drifted from its manifest, before any gen
     if _smc:
         _mrc, _mtxt = run("src_manifest", remote(_smc), idempotent=True)
@@ -13750,9 +13789,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             print(f"KW_STAGE plan_visual {now_s()} :: {plan_review}", flush=True)
             res["cls"] = "PLAN-VISUAL"
             return fail("plan_visual", plan_review)
-        rc, txt = run("mkdir", idempotent=True, argv=remote(mkdir))
-        if rc:
-            return fail("mkdir", txt)
+        _work_failure = mkdir_generation_work()
+        if _work_failure is not None:
+            return _work_failure
 
     def compose_rt():
         """Compose from a verified host-local runtime, or mirror the pinned tools before composition."""

@@ -3,10 +3,13 @@ import json
 import re
 import tempfile
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 
 import kit_wave as KW
+
+REAL_HOLDER = KW.hold_generation_directory
 
 
 def fake_run_factory(calls, fail_stage=None):
@@ -93,6 +96,40 @@ class Clean(unittest.TestCase):
     def test_gen_on_hub_is_refused_by_the_hub_guard(self):
         # FLEET-WATCH-R8 11-21 (COORD URGENT, owner 11-12 capped build host): the hub is a capped build host again, ot-run HOST_RESERVE bounds it
         self.go(gen_host="intel2")      # no hub-guard RuntimeError any more
+
+
+def test_generation_holder_survives_mkdir_and_releases_after_failure(tmp_path, monkeypatch):
+    path = spec(tmp_path, gen_host="intel2")
+    data = json.loads(path.read_text())
+    work = tmp_path / "actual-attempt"
+    data["work"] = str(work)
+    path.write_text(json.dumps(data))
+    observed = []
+
+    @contextmanager
+    def hold(argv_for, directory):
+        assert directory == str(work) and work.is_dir()
+        with REAL_HOLDER(argv_for, directory) as holder:
+            observed.append(holder)
+            yield holder
+
+    def fake_run(argv, **kwargs):
+        command = " ".join(argv)
+        if command.startswith("bash -c mkdir -p "):
+            work.mkdir()
+        elif "probe-active-generation-holder" in command:
+            holder = observed[0]
+            assert holder.poll() is None
+            assert Path(f"/proc/{holder.pid}/cwd").resolve() == work.resolve()
+        return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+    monkeypatch.setattr(KW, "hold_generation_directory", hold)
+    monkeypatch.setattr(KW, "src_manifest_cmd", lambda _sp: "probe-active-generation-holder")
+    monkeypatch.setattr(KW, "src_manifest_verdict", lambda *_: ("fixture stop after live work check", None))
+    monkeypatch.setattr(KW.subprocess, "run", fake_run)
+    assert KW.run_item(path) == 1
+    assert len(observed) == 1 and observed[0].poll() == 0
+    assert json.loads((tmp_path / "result.json").read_text())["stage"] == "src_manifest"
 
 
 if __name__ == "__main__":
