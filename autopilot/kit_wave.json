@@ -39126,7 +39126,8 @@
     "eng__t1": "owner=COORD eta=2026-12-05 21:00 [S81-QUEUE 12-05 17:0x PST re-own from dead lane AUTO-ADVANCE; KEPT, release condition UNMET: ft1 corridor row not published; zero-overflow GRT exists only on CODEX-K private six/nine-buffer forms, which the wave row does not build] | was: owner=AUTO-ADVANCE eta=2026-12-04 12:00 [S81-IDLE 12-03 18:01 PST re-own: previous owner lane stopped, eta passed] KEPT: G2g carries the ftreseat form that measured GRT-0116 overflow 2350 (12-02); ft1 corridor gate r2 READY 11:35 (S81-OWN-ENG/ft1corridor_r2_1203/gate) awaits render/review/place/publish. Lift: that row published or a place-reviewed GRT pass. | was: owner=S81-ROWS-R2-OWNERLESS eta=2026-12-02 04:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane S81-OWNERLESS (was eta 2026-12-01 08:00): private builds of these types are live or counted (no KIT-WAVE duplicate), lift when the private owner reports or its delta is adopted] [S81-FORMG2, COORD relay 12-01 02:2x] live private build of this type (S81-OWNERLESS / S81-OWN lanes): no KIT-WAVE duplicate on FormG2c/d adoption. Lift: the private owner reports its verdict or its delta is adopted.",
     "bk_sel__t2": "owner=COORD eta=2026-12-05 21:00 [S81-QUEUE 12-05 17:0x PST re-own from dead lane S81-PUB-R5; KEPT, release condition UNMET: no non-BAD BKSEL form published since 33aebeb712] | was: owner=S81-PUB-R5 eta=2026-12-04 12:00 [S81-IDLE 12-03 18:01 PST re-own: previous owner lane stopped, eta passed] KEPT: BKSEL candidate review BAD (S81-PUB-R5 12-03) and private native_route2 GRT-0116 overflow 3732. Lift: reviewed non-BAD BKSEL form published. | was: owner=S81-ROWS-R2-OWNERLESS eta=2026-12-02 04:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane S81-OWNERLESS (was eta 2026-12-01 08:00): private builds of these types are live or counted (no KIT-WAVE duplicate), lift when the private owner reports or its delta is adopted] [S81-FORMG2, COORD relay 12-01 02:2x] live private build of this type (S81-OWNERLESS / S81-OWN lanes): no KIT-WAVE duplicate on FormG2c/d adoption. Lift: the private owner reports its verdict or its delta is adopted.",
     "serdes__t13": "owner=COORD eta=2026-12-05 21:00 [S81-QUEUE 12-05 17:0x PST re-own from dead lane S81-SERDES-REDESIGN; KEPT, release condition UNMET: serdes redesign not delivered (rep serdes__t1__clb45db5be route ended 12-05 02:25 TT -111.04 / FF -200.43); s81-serdes family hold also applies] | was: owner=S81-SERDES-REDESIGN eta=2026-12-05 12:00 [12-03 18:2x] measured defects on G2g form: u_core.u_enc soft region (GRT overflow 12814, epyc2 t13_wide; no-guide probe GRT 0) and LPL landing class (Fable S81 setup review C5: write-valid to read mux 854-905 ps). Routed t13_noenc_pad TT -136, internal FF -157 (rck branch u_dly SRAM vs LPL, 160 ps). Lift: the S81 serdes redesign (OWNER 12-03 via COORD: no new serdes variant builds meanwhile; FIX-S81-SERDES-LPL stopped) covers encoder-guide removal (ops intel2 /srv/opentallas-scratch2/claude/NEARMISS-S81SETUP/t13_noenc_g2g/ops.json), LPL LOCALVLD and the rck SRAM-branch clock balance.",
-    "gunit__t1": "owner=COORD eta=2026-12-05 21:00 [S81-QUEUE 12-05 17:0x PST re-own from dead lane COORD; KEPT, release condition UNMET: no row published since the hold with the sa_d rank row, l1f_bf PG view 3f280d68d3da and OT_KEEP_WIRES] | was: owner=COORD (from GUNIT) eta=2026-12-05 12:00 post-CTS TT -207.98: L1F0 sa_d relay needs +1 rank row, cland half-cycle ring -197; stock launch also lacks the repaired l1f_bf PG view 3f280d68d3da and OT_KEEP_WIRES=ot_dp_dly:r. Lift: row published with those three."
+    "gunit__t1": "owner=COORD eta=2026-12-05 21:00 [S81-QUEUE 12-05 17:0x PST re-own from dead lane COORD; KEPT, release condition UNMET: no row published since the hold with the sa_d rank row, l1f_bf PG view 3f280d68d3da and OT_KEEP_WIRES] | was: owner=COORD (from GUNIT) eta=2026-12-05 12:00 post-CTS TT -207.98: L1F0 sa_d relay needs +1 rank row, cland half-cycle ring -197; stock launch also lacks the repaired l1f_bf PG view 3f280d68d3da and OT_KEEP_WIRES=ot_dp_dly:r. Lift: row published with those three.",
+    "svc_hi_dsdv_svc_rs__t4": "owner=SVC2 eta=2026-12-06 09:00 [S81-QUEUE 12-05 S81-SVC representative: exempt from the s81-svc family hold; SVC2 17:13: no kit for the wave, only the redesigned form is worth building (stock hi builds measured -1647 to -4792 ps; best redesigned post-place TT -342.54). Release this item hold when the redesigned form is a published plan row/kit]"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
@@ -77653,7 +77654,7 @@
    "exempt_prev_s81queue1205": [],
    "lift_on_prev_s81queue1205": null,
    "lift_on": [
-    "col_h9_r2__t1__clce45cab5__pvdc7d4221_*"
+    "col_h9_r2__t1__clce45cab5__pvdc7d4221_[0-9]*"
    ],
    "representative": {
     "item": "col_h9_r2__t1__clce45cab5__pvdc7d4221",
@@ -77680,7 +77681,7 @@
    "lift_on_prev_s81queue1205": null,
    "lift_on": [
     "ot_s81sl_leaf__t74",
-    "ot_s81sl_leaf__t74_*"
+    "ot_s81sl_leaf__t74_[0-9]*"
    ],
    "representative": {
     "item": "ot_s81sl_leaf__t74",
@@ -77695,15 +77696,28 @@
     "svc_*"
    ],
    "exempt": [
-    "svc_rs_core*"
+    "svc_hi_dsdv_svc_rs__t4"
    ],
    "since": 1796350445,
    "why": "OWNER 12-03: no new variant build until the redesign representative signs off (REDESIGN-SVC: stock t4 not relaunched; its private redesign sign-off lifts)",
    "lift_on": [
+    "svc_hi_dsdv_svc_rs__t4",
+    "svc_hi_dsdv_svc_rs__t4_[0-9]*"
+   ],
+   "exempt_prev_s81queue1205": [
+    "svc_rs_core*"
+   ],
+   "lift_on_prev_s81queue1205": [
     "svc_hi_dsdv_svc_rs__t4*",
     "svc_rs_core*",
     "ot_s81_svc_rs_tile*"
-   ]
+   ],
+   "representative": {
+    "item": "svc_hi_dsdv_svc_rs__t4",
+    "form": "redesigned netlist (REDESIGN-SVC row2 / SVC-ARCH row3); no wave kit yet, so the t4 item hold keeps the stock form unbuilt",
+    "owner": "SVC2",
+    "recorded": "S81-QUEUE 12-05, named by SVC2 17:13"
+   }
   },
   "s81-dsdv": {
    "die": "s81",
@@ -77722,7 +77736,7 @@
    "lift_on_prev_s81queue1205": null,
    "lift_on": [
     "dsdv_slice_lepw_mu_C__t1",
-    "dsdv_slice_lepw_mu_C__t1_*"
+    "dsdv_slice_lepw_mu_C__t1_[0-9]*"
    ],
    "representative": {
     "item": "dsdv_slice_lepw_mu_C__t1",
@@ -77747,7 +77761,7 @@
    "lift_on_prev_s81queue1205": null,
    "lift_on": [
     "serdes__t1__clb45db5be",
-    "serdes__t1__clb45db5be_*"
+    "serdes__t1__clb45db5be_[0-9]*"
    ],
    "representative": {
     "item": "serdes__t1__clb45db5be",
