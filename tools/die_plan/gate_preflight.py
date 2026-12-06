@@ -16,6 +16,14 @@ that the gate container (bwrap, declared inputs only) could not see.  Every one 
               a plan key written by two rows without `overrides` fails here, not after the fork.  A row that cannot be applied
               without the fork (it reads the launch tree by relative path) is reported WARN (the gate itself decides), never FAIL.
 
+  composedrop the same dry apply, then the gate's own COMPOSEDROP rule on it (COORD 12-06: leaf RA200 was refused after a 31 min fork because the
+              band row's retap dropped four added clock taps clk_t16..clk_t19 that no row declared): every plan path a row's step drops
+              (taps, instances, any key) must be named by a row op, the script's drop list, the row meta's intended_drops or a derived
+              tap rule.  Undeclared drop = FAIL in seconds.  The gate repeats the check after NORMALIZE; a drop NORMALIZE itself makes is
+              only seen there.  OT_ROW_GATE_PREFLIGHT_DROPS=warn reports without failing.
+  With an applied fork already in the gate dir (a resumed gate) the dry apply runs on the fork's base plan in its launch tree, so rows that
+  need the tree are checked too.
+
 run(...) -> {verdict PASS|FAIL, checks: [{check, verdict PASS|WARN|FAIL, detail}], seconds}.  FAIL = the gate would fail on a tool / path
 cause; nothing here judges the design.  Stdlib only; row_gate hands in its own apply / keyclash functions."""
 import ast
@@ -191,13 +199,17 @@ def row_meta_ok(row_meta, prior_writes, n_rows, out=None):
     return _c("row-meta", "PASS", ("none" if meta is None else f"{len(meta)} entries") + where), meta, prior
 
 
-def keyclash_dry(specs, meta, prior, plan_in, cwd, env, apply_rows, KC, row_id, overrides, drop_failed=False, tmp_root=None):
-    """apply the rows to the base plan in a scratch dir and run the gate's own KEYCLASH check"""
+def keyclash_dry(specs, meta, prior, plan_in, cwd, env, apply_rows, KC, row_id, overrides, drop_failed=False, tmp_root=None, drop_check=None,
+                 environ=None):
+    """apply the rows to the base plan in a scratch dir and run the gate's own KEYCLASH check, then (drop_check) its COMPOSEDROP rule.
+    -> one check record, or [keyclash record, composedrop record]"""
     work = tempfile.mkdtemp(prefix="gate_preflight.", dir=tmp_root)
     try:
-        wr = []
+        wr, declared = [], []
+        intend = {i: list(m.get("intended_drops") or []) for i, m in enumerate(meta or []) if isinstance(m, dict)}
         try:
-            rc, recs = apply_rows(specs, plan_in, os.path.join(work, "plan.json"), work, cwd or work, env, drop_failed=drop_failed, writes_out=wr)
+            rc, recs = apply_rows(specs, plan_in, os.path.join(work, "plan.json"), work, cwd or work, env, drop_failed=drop_failed, writes_out=wr,
+                                  declared_out=declared, intend=intend)
         except Exception as e:                           # noqa: BLE001 - a row that needs the fork is the gate's business
             return _c("keyclash", "WARN", f"rows not applied without the fork ({type(e).__name__}: {e}); the gate checks KEYCLASH after APPLY")
         if rc or len(wr) != len(specs):
@@ -218,12 +230,27 @@ def keyclash_dry(specs, meta, prior, plan_in, cwd, env, apply_rows, KC, row_id, 
         clashes = KC.check(krows, prior or {})
         if clashes:
             return _c("keyclash", "FAIL", KC.describe(clashes) + " (declare `overrides` on the later row / in the row meta)")
-        return _c("keyclash", "PASS", f"{len(specs)} rows, {sum(len(w) for w in wr)} plan keys written, 0 clashes")
+        kc = _c("keyclash", "PASS", f"{len(specs)} rows, {sum(len(w) for w in wr)} plan keys written, 0 clashes")
+        if drop_check is None:
+            return kc
+        try:
+            named, unnamed = drop_check(work, len(specs), plan_in, os.path.join(work, "plan.json"), declared, intend)
+        except Exception as e:                           # noqa: BLE001 - the gate's own check after NORMALIZE decides
+            return [kc, _c("composedrop", "WARN", f"drop check not run on the dry plan ({type(e).__name__}: {str(e)[:200]}); the gate checks COMPOSEDROP after NORMALIZE")]
+        if unnamed:
+            per_row = "; ".join(f"row {i} {os.path.basename(r.get('path') or '?')}: {(r.get('drops') or {}).get('undeclared', [])[:4]}"
+                                for i, r in enumerate(recs) if (r.get("drops") or {}).get("undeclared"))
+            warn = (os.environ if environ is None else environ).get("OT_ROW_GATE_PREFLIGHT_DROPS") == "warn"
+            return [kc, _c("composedrop", "WARN" if warn else "FAIL",
+                           f"COMPOSEDROP {len(unnamed)} undeclared drop(s) after APPLY (no row op, script drop list or intended_drops names them): {unnamed[:8]}"
+                           + (f" [{per_row}]" if per_row else "") + "; declare them (row meta intended_drops, or the script's drop list) - the gate "
+                           "would refuse the same after the fork")]
+        return [kc, _c("composedrop", "PASS", f"{len(named)} declared drop(s), 0 undeclared after APPLY (NORMALIZE drops are checked by the gate)")]
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
 
-def run(a, specs, src, rt, env, apply_rows, KC, roots=None, lane="row", tmp_root=None):
+def run(a, specs, src, rt, env, apply_rows, KC, roots=None, lane="row", tmp_root=None, drop_check=None, plan_in=None, cwd=None):
     """a = the parsed row_gate args.  -> the preflight record"""
     t0 = time.time()
     out = str(Path(a.out).resolve())
@@ -240,8 +267,10 @@ def run(a, specs, src, rt, env, apply_rows, KC, roots=None, lane="row", tmp_root
         checks.append(imports_resolve([s["path"] for s in specs if s.get("kind") == "script"], rt))
     if all(c["verdict"] != "FAIL" for c in checks):
         penv = dict(env, OT_DIE_PLAN_TOOLS=str(Path(rt) / "tools/die_plan"), PYTHONDONTWRITEBYTECODE="1")
-        checks.append(keyclash_dry(specs, meta, prior, str(Path(src) / a.base), None, penv, apply_rows, KC,
-                                   getattr(a, "row_id", None) or lane, getattr(a, "overrides", None), getattr(a, "drop_failed_rows", False), tmp_root))
+        got = keyclash_dry(specs, meta, prior, plan_in or str(Path(src) / a.base), cwd, penv if not cwd else dict(env, PYTHONDONTWRITEBYTECODE="1"),
+                           apply_rows, KC, getattr(a, "row_id", None) or lane, getattr(a, "overrides", None), getattr(a, "drop_failed_rows", False),
+                           tmp_root, drop_check)
+        checks += got if isinstance(got, list) else [got]
     bad = [c for c in checks if c["verdict"] == "FAIL"]
     return {"schema": "row-gate-preflight.v1", "verdict": "FAIL" if bad else "PASS", "checks": checks, "seconds": round(time.time() - t0, 2),
             "rt": str(rt), "src": str(src)}

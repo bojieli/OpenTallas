@@ -930,7 +930,9 @@ def gate(a):
     except OSError:
         pass
     if unnamed and os.environ.get("OT_COMPOSE_DROP") != "warn":
-        done("NOT", f"COMPOSEDROP {len(unnamed)} undeclared drop(s) (no row op, script drop list or intended_drops names them): {unnamed[:5]}")
+        done("NOT", f"COMPOSEDROP {len(unnamed)} undeclared drop(s) (no row op, script drop list or intended_drops names them): {unnamed[:5]}"
+                    + ("" if getattr(a, "cow", False) else f"; the fork is kept: declare them (row meta intended_drops) and run again with the same --out "
+                       f"(or --resume-fork {out}; --reuse-fork when a row file changes): the gate restarts at APPLY on it, no new fork"))
         return finish()
     nfail = {k: [tn for tn, x in v.items() if isinstance(x, dict) and (x.get("failed") or x.get("bank_failed"))]
              for k, v in nrep["steps"].items() if isinstance(v, dict)}
@@ -1420,6 +1422,17 @@ def gendry_pre_cmd(L, prel, base, asbuilt, bind_dir, out_json, base_tree=None):
     return cmd
 
 
+def static_drop_check(work, n_specs, base_path, plan_path, declared, intend):
+    """the gate's COMPOSEDROP rule (P-COMPOSE-DROP-FORM) on a dry-applied plan, for the pre-flight: the same frame, declared patterns, ledger
+    intended_drops and derived tap rules as gate() uses after NORMALIZE.  Works on copies.  -> (named, unnamed)"""
+    braw0 = json.loads(Path(base_path).read_text())
+    raw = json.loads(Path(plan_path).read_text())
+    braw = RN.frame_base(braw0, raw, Path(base_path).resolve())
+    derived = derived_drop_lines([], row_tap_types(work, n_specs)) + row_normalize_drops(work, n_specs)
+    pats = CDG.declared_pats(declared) + CDG.load_drop_list_lines([x for v in (intend or {}).values() for x in v] + derived)
+    return CDG.seal(copy.deepcopy(braw), copy.deepcopy(raw), pats)
+
+
 def localise_option_files(a, argv):
     """the row-meta / prior-writes files are copied into the gate dir (OUT/inputs), which every gate container sees, and argv is re-pointed at the copies"""
     out = Path(a.out).resolve()
@@ -1457,7 +1470,10 @@ def preflight_stage(a, argv, environ=None):
     src = Path(a.src).resolve()
     roots = [str(src), rt, str(out)] + gate_inputs(a, env) if a.cow else None
     lane = a.lane or env.get("OT_LANE") or "row"
-    rec = GPF.run(a, specs, src, rt, dict(env, OT_LANE=lane), apply_rows, KC, roots=roots, lane=lane, tmp_root=str(out))
+    kept = (out / "tree" / a.base).is_file() and (out / "launch" / "tools" / "die_plan").is_dir() and not a.cow   # a resumed gate: its applied fork
+    rec = GPF.run(a, specs, src, rt, dict(env, OT_LANE=lane), apply_rows, KC, roots=roots, lane=lane, tmp_root=str(out), drop_check=static_drop_check,
+                  plan_in=str(out / "tree" / a.base) if kept else None, cwd=str(out / "launch") if kept else None)
+    rec["on_fork"] = bool(kept)
     (out / "PREFLIGHT.json").write_text(json.dumps(rec, indent=1) + "\n")
     for c in rec["checks"]:
         if c["verdict"] != "PASS":

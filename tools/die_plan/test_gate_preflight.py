@@ -197,3 +197,58 @@ def test_outputs_and_system_paths_named_by_rows_never_fail(tmp_path):
                        env=["OT_BIND_YOSYS=/usr/bin/env", "X=/no/such/value"])
     rec = run(a, src, rt, roots=[str(src), str(rt), a.out, str(tmp_path)])
     assert by(rec)["inputs"]["verdict"] == "PASS" and rec["verdict"] == "PASS"
+
+
+def drop_ops(tmp_path, name, path):
+    f = tmp_path / name
+    f.write_text(json.dumps({"ops": [{"op": "replace", "path": path, "old": {"clk_t16": 1, "clk_t17": 2}, "value": {"clk_t16": 1}}]}))
+    return f"ops:{f}"
+
+
+def test_undeclared_drop_of_an_added_tap_fails_in_the_preflight_and_a_declared_one_passes(tmp_path, monkeypatch):
+    """leaf RA200 12-06: a band row's retap dropped added clock taps no row declared; the gate said COMPOSEDROP after a 31 min fork"""
+    rt = full_rt(tmp_path)
+    row = tmp_path / "retap.py"                               # a script row that silently drops one added tap
+    row.write_text("import json, sys\np = json.load(open(sys.argv[1]))\ndel p['partition_types']['t60']['clock']['added_taps']['clk_t17']\n"
+                   "json.dump(p, open(sys.argv[2], 'w'))\n")
+    a, src = gate_args(tmp_path, [f"script:{row}"])
+    (src / "plan.json").write_text(json.dumps({"partition_types": {"t60": {"clock": {"added_taps": {"clk_t16": {"x": 1}, "clk_t17": {"x": 2}}}}}}))
+
+    def go():
+        return GPF.run(a, [RG.parse_spec(s) for s in a.row], src, rt, dict(os.environ), RG.apply_rows, KC, drop_check=RG.static_drop_check)
+    rec = go()
+    c = by(rec)["composedrop"]
+    assert rec["verdict"] == "FAIL" and c["verdict"] == "FAIL" and "clk_t17" in c["detail"] and "intended_drops" in c["detail"] and rec["seconds"] < 30
+    meta = tmp_path / "meta.json"
+    meta.write_text(json.dumps([{"group": 0, "ids": ["BAND"], "overrides": [], "intended_drops": ["partition_types.t60.clock.added_taps.clk_t17 # retap"]}]))
+    a.row_meta = str(meta)
+    rec = go()
+    assert rec["verdict"] == "PASS" and by(rec)["composedrop"]["verdict"] == "PASS" and "1 declared" in by(rec)["composedrop"]["detail"]
+    a.row_meta = None
+    monkeypatch.setenv("OT_ROW_GATE_PREFLIGHT_DROPS", "warn")
+    rec = go()
+    assert rec["verdict"] == "PASS" and by(rec)["composedrop"]["verdict"] == "WARN"
+
+
+def test_preflight_of_a_resumed_gate_applies_the_rows_in_its_kept_fork(tmp_path, monkeypatch):
+    rt = full_rt(tmp_path)
+    monkeypatch.delenv("OT_ROW_GATE_PREFLIGHT", raising=False)
+    monkeypatch.delenv("OT_ROW_GATE_PREFLIGHT_DONE", raising=False)
+    monkeypatch.setattr(RG, "rt_dir", lambda rt_=None: str(rt))
+    monkeypatch.setattr(RG, "gate", lambda a: 0)
+    row = tmp_path / "needs_tree.py"                          # reads the launch tree by relative path: cannot apply without a fork
+    row.write_text("import json, sys\nopen('tools/die_plan/marker.txt').read()\np = json.load(open(sys.argv[1]))\np['b'] = 9\njson.dump(p, open(sys.argv[2], 'w'))\n")
+    a, src = gate_args(tmp_path, [])
+    out = tmp_path / "gate"
+    argv = ["gate", "--die", "x", "--src", str(src), "--base", "plan.json", "--asbuilt", "ab.json", "--out", str(out), "--local", "--row", f"script:{row}",
+            "--preflight-only"]
+    assert RG.main(argv) == 0
+    rec = json.loads((out / "PREFLIGHT.json").read_text())
+    assert by(rec)["keyclash"]["verdict"] == "WARN" and rec["on_fork"] is False
+    (out / "tree").mkdir()                                    # the fork an earlier NOT-READY run left
+    (out / "tree" / "plan.json").write_text((src / "plan.json").read_text())
+    (out / "launch" / "tools" / "die_plan").mkdir(parents=True)
+    (out / "launch" / "tools" / "die_plan" / "marker.txt").write_text("x")
+    assert RG.main(argv) == 0
+    rec = json.loads((out / "PREFLIGHT.json").read_text())
+    assert rec["on_fork"] is True and by(rec)["keyclash"]["verdict"] == "PASS" and by(rec)["composedrop"]["verdict"] == "PASS"
