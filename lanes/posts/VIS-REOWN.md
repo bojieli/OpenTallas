@@ -14855,3 +14855,4 @@
   [redirect] REDESIGN-SVC -> SVC2 (stood down; chain REDESIGN-SVC > SVC2)
 - 2026-12-05 21:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> REP-KV2, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hgcol_o__319.68x1520.64 PLACE-GP 36h50m epyc7:/srv/opentallas-scratch2/claude/REP-KV2/runs/p3p_o/kv3_hgcol_o__319.68x1520.64/vis_review/place-gp-1204-0815PST
   [redirect] REP-KV2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 21:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 slice_station__t21 PLACE-GP owner kw43-wave-1109n (65 min since queued, intel2). 
