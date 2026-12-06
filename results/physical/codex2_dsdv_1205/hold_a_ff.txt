@@ -1,0 +1,5 @@
+SO PG 9748672 0 -
+SO STD_WNS_MIN -46.44
+SO STD_TNS_MIN -17300.51
+SO STD_MIN_START port 1237 other 0 reg 0 trunc 0 err 0 oport 398
+SO STD_MIN_NONPORT n 398 wns -16.45 core_n 0 core_wns 0.00
