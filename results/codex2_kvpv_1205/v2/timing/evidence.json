@@ -1,0 +1,169 @@
+{
+  "schema": "opentallas.kv_pv_v2_timing_eco.v1",
+  "clock_ps": 833,
+  "host": "epyc9",
+  "basis": "independent TT and FF reload, GRT guide-based RC, canonical kit SDC, FF core-tap overlay, 60 ps setup / 25 ps hold uncertainty",
+  "source_kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100j-k3hgr-1203/items/kv3_pv_v2/attempt_4/gen/kv3_pv_v2",
+  "private_work": "/srv/opentallas-scratch2/claude/CODEX2-KVPV/v2-setup",
+  "source_prestages": {
+    "4_cts": "45046202fe05ffdccc2407144c2c9780b7bfed18e5c2593f68825637caaa7c86",
+    "5_1_pre_tt": "1a1e2a31d2e3dad3d877368b5b1d880ea8df34620b9085907ecc28b3d30bdc31",
+    "5_1_pre_hat": "041a7669242cda5c19c29a3ecc3d2ec936f547052d78776dbab8d67655fbb547",
+    "written_odb": "041a7669242cda5c19c29a3ecc3d2ec936f547052d78776dbab8d67655fbb547",
+    "saved_guide": "630c8ef854a0854004bd1d4ac76412ebf7229cdccf0a5f011e89eb7ddcf28a4e",
+    "saved_sdc": "b0e3d12bc2808291e87062eff4827357f72320c7256dd302fdb2b949a44ea3b4",
+    "canonical_sdc": "0379454c523ac4727c84b7e5ccd833b3fce42224cc47e8a16144716b66a67e8d",
+    "config": "2fdf77793a4a5d2b4f6b33554713b661f21693464ee43aab35bc1e2937907c9e"
+  },
+  "source_run_route": {
+    "log_sha256": "c271122bcfbde82af41aff63d750c5723b64564f2a30eae3517794645426dc1e",
+    "full_signal_3d_overflow": 17289,
+    "clock_nets": 4134,
+    "signal_nets": 389398,
+    "reserved_clock_runs": 86669,
+    "signal_demand": 31719266,
+    "rolled_back_FF_trial_full_signal_3d_overflow": 16172
+  },
+  "stages": [
+    {
+      "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100j-k3hgr-1203/items/kv3_pv_v2/attempt_4/gen/kv3_pv_v2/run/results/asap7/dp_kv3_pv_v2/base/5_1_grt.odb",
+      "odb_sha256": "041a7669242cda5c19c29a3ecc3d2ec936f547052d78776dbab8d67655fbb547",
+      "unit": "oth-ubuntu-3915706-1796523286",
+      "kind": "original(reloaded)",
+      "TT_setup_ps": -161.77592598864976,
+      "FF_internal_hold_ps": -15.057538549356764,
+      "below_minus42": 37,
+      "open_pg": 596,
+      "pg_terms": 1014824
+    },
+    {
+      "odb": "5_1_grt.odb",
+      "odb_sha256": "0ab075bdf25855d7cc032b7584e918f79f3786f83e3b2a8216721cd3a603e56b",
+      "unit": "oth-ubuntu-4023363-1796523452",
+      "kind": "85 exclusive pure buffer removals and 20 moves",
+      "reload_tt_unit": "oth-ubuntu-50627-1796523787",
+      "TT_setup_ps": -65.0486331466027,
+      "FF_internal_hold_ps": -15.057538549356764,
+      "below_minus42": 7,
+      "rerouted_signal_nets": 62,
+      "incremental_overflow": 0,
+      "incremental_demand": 12949,
+      "rerouted_wire_um": 7492,
+      "restored_latch_origins": 37,
+      "minimum_guides_per_changed_net": 6
+    },
+    {
+      "odb": "shared-std/5_1_grt.odb",
+      "odb_sha256": "4df1c4c558c9b6ed08a8f1f4dacc5de2acf99b3b27ced34ac63ee1b6c2179a24",
+      "unit": "oth-ubuntu-327564-1796524210",
+      "kind": "7 data buffer moves in remaining 3 branched trees",
+      "TT_setup_ps": -62.09088798669882,
+      "FF_internal_hold_ps": -15.057538549356764
+    },
+    {
+      "odb": "shared-upper/5_1_grt.odb",
+      "odb_sha256": "5ec5c78aa3471d27ee587450b164e5e5eea655f5e5f3dc174cd8e2bd035bcce2",
+      "unit": "oth-ubuntu-351594-1796524238",
+      "kind": "7 data buffer moves plus M6-M8 on six data nets",
+      "TT_setup_ps": -41.71113454631836,
+      "FF_internal_hold_ps": -15.057538549356764,
+      "rerouted_signal_nets": 10,
+      "incremental_demand": 1051,
+      "incremental_overflow": 0,
+      "rerouted_wire_um": 617
+    },
+    {
+      "odb": "hold/5_1_grt.odb",
+      "odb_sha256": "7ac756bfc8019af71ee7c61933e841284ea505670c08b5293b74668aa816fc0d",
+      "unit": "oth-ubuntu-537785-1796524570",
+      "kind": "supply rebinding and single data-only BUFx4f-to-HB4xp67 swap on first stage",
+      "TT_setup_ps": -65.0486331466027,
+      "FF_internal_hold_ps": 5.650993561978623
+    },
+    {
+      "odb": "combined/5_1_grt.odb",
+      "odb_sha256": "972111e7d54392aa7e98e6141d590f94a5c104db4b79357c761bdb6d6c87d87d",
+      "unit": "oth-ubuntu-634256-1796524755",
+      "kind": "supply rebinding and same hold swap on shared-upper",
+      "TT_setup_ps": -41.71113454631836,
+      "FF_internal_hold_ps": 5.650993561978623,
+      "open_pg": 0,
+      "pg_terms": 1014654,
+      "incremental_reroute_nets": 0
+    }
+  ],
+  "combined_clock_signature": {
+    "net_count": 4148,
+    "fields": "sorted guides and attached pin identity, cell location/master for each CLOCK net",
+    "original_sha256": "f042eb73fc8749d9dfc42a80ed23e6c8381efb70a317e34f1bba622c7942a88d",
+    "combined_sha256": "f042eb73fc8749d9dfc42a80ed23e6c8381efb70a317e34f1bba622c7942a88d"
+  },
+  "accepted_timing_changes": {
+    "latency_cycles": 0,
+    "outline_growth_um2": 0,
+    "cell_area_delta_um2": -17.88966,
+    "targets": {
+      "endpoints": "aa4bcead7fe204d144a5c650f8aa369fffb9e6a4af458d105aa14a3ce701f7de",
+      "actions.tsv": "46e7b1d1e86d057161e459f4f00e5cacae4dcce54a4238e67cc1c27fe8fa055e",
+      "second/actions.tsv": "36c4fb959c172c1f7c27745ac4cec05841da92f42022a548f778b4992e251e1a",
+      "second/branches.tsv": "da89736779dca4beb390775b7b5f436e02ab7193e9cc7985b78b6e3ec020eb97"
+    },
+    "single_hold_path": "u_bound.u_ft_ft2_o_2/eq$_DFF_PN0_/QN\tu_bound.u_ft_ft2_o_3/eq$_DFF_PN0_/D\t-15.057538549356764"
+  },
+  "measurement_limits": [
+    "Incremental overflow totals cover changed nets only.",
+    "In-process first ECO TT 0 ps is invalid because unrelated wire RC was absent.",
+    "12 unique pre-existing missing-pin-route warnings on source reload, 7 on combined TT reload.",
+    "No native 5_2 router DRC, fresh DRT, all-layer short scan, merged DRC or routed export for the combined 5_1 database."
+  ],
+  "native_log_sha256": {
+    "before.log": "e9166599337b524650b07fbe5b5b7ab9eee686b59d29d26f0ff10b52d753180a",
+    "reload.log": "42475be15b4ad00285032d65b0b257bab1c8a33a8b17a98fdbbb87e3156fb002",
+    "eco.log": "935962d8ded1c0b7c479f05d0333c2256389ed5aa09939726b96d75ce24be1c1",
+    "shared-std/run.log": "6a979847521fab614c5258e9b92a729186c7d6fdbf1669fcf43df88834a2349e",
+    "shared-upper/run.log": "840e7d2fbb29761ad35e4c6c6e8cf71603a10db1b746471471f483bc4a58a6a1",
+    "hold/run3.log": "490a81098d9ac92a0132d13cc10bbd8a7f2c3e06428e39a097dc5f7df5c1e49e",
+    "combined/run.log": "2697cbb0ecf2da963b3db4237a1929dd23805f9a02e68bc6a7ed3f70aa0f0ae8",
+    "baseline_pg.log": "f618bc515c4618813c0d009435a68fa7fac172b9d60d23d523d7ad7c546568b6"
+  },
+  "executed_source_sha256": {
+    "common.tcl": "042ec22e928955d23fbd9c8efc25a0e490e49ba4aee951a74ac839c865044797",
+    "eco.tcl": "27069a2072d2f4a60cae8e8e097e4bb75200e82d6df54184182f904dc2dbfa87",
+    "shared.tcl": "067c3ff9f7f5955253d0fd9076af9dd28b0dae6abdd65ca13eb7ad4635799cda",
+    "hold_pg.tcl": "22e3f010a8211972fbc8991795c2e413081b26cfb9cd68ca87897a47d220f440",
+    "plan.py": "b2c4ad5e696b69ed409a4b9f9c8cd737fe0c1fa9789620aa53512e62c137ebb1",
+    "shared_plan.py": "bec2139f5d65ebf5c9d9b9da44929883e93ee015243dc6b58ed6a043ca415bc0",
+    "geometry.tcl": "c819e77982dc0c7d907ce385911a188e49589746cd0446b554172037e7896c20",
+    "inventory.tcl": "365418711bdb34f20da52d1abd2d6058e8805709c3c6c6088991e5de2b858268",
+    "branches.tcl": "71f22933da1a6da7fd89fa4fbb5f03e17e09ba4401a16621591379af9a9ac230",
+    "launch": "e6a287016e4c97e78df03e756bc870e2d2025ae495f6b5e9280a2c8670f7363e",
+    "before.sh": "f807400a5ef8bcd00c7b62e9c79c68d0dc1b9e6b165d81d5cc9ad1dfa75db4bc",
+    "eco.sh": "e872e4feb1df2f7204f1604a5c85fb61b53bc06024eb522a32e3347dffbefc25",
+    "reload.sh": "590796f91dbd89d0f337d7bfbfcbc2892f7c7afe2d940f6b087bdb1ffa4f00a4",
+    "shared.sh": "fe9cec95e2f49eba6009999cfe8b77ab52003a853bb1d0f8f1c92a9f37a1ca19",
+    "hold_pg.sh": "bf3ed943cde1f686ece72627fd5ad71406fa174aac0873dea0b08c09cf07ac7f"
+  },
+  "image": "openroad/orfs:asap7lock-ot6",
+  "image_config_digest": "sha256:564af5a390ba03c19b6717262f34c674d66548fc9bfe022eec10c9f40aee9749",
+  "comparison": {
+    "host": "epyc13",
+    "kit": "/srv/opentallas-scratch2/claude/K2/s_kv3_pv_v2/work/gen/kv3_pv_v2",
+    "retained_5_1_grt_odb_sha256": "b73bc08663cdf63ef9a3038b78a85292a919103ab6fc04f2832de11df4669b7c",
+    "odb_bytes": 852476266,
+    "guide_sha256": "a9189d59f3d083b50a98ea4e0a3146cad19f66ab9279e3c4902435d75cc7380b",
+    "config_sha256": "2fdf77793a4a5d2b4f6b33554713b661f21693464ee43aab35bc1e2937907c9e",
+    "note": "Distinct December 3 sibling. Timing ECO used the December 5 epyc9 wave attempt_4 (852476482 bytes)."
+  },
+  "full_grt_trial": {
+    "host": "epyc7",
+    "unit": "oth-ubuntu-1050090-1796525935",
+    "workspace": "/srv/opentallas-scratch2/claude/CODEX2-KVPV/v2-timed-full",
+    "input_sha256": "972111e7d54392aa7e98e6141d590f94a5c104db4b79357c761bdb6d6c87d87d",
+    "source_views": [
+      "6216df818b34a867da5f8caec47a6a71a45486807366f62c60cfbf1976217ace",
+      "b3b83d05bbab235c41ab11bcbf8ad699b8ec986bc88ab8a38b32e03c87937640",
+      "22a1da211a7d9dadd58ee989f618a5624b6830717b2798179e392bd9d0dfe503"
+    ],
+    "state": "launched"
+  }
+}
