@@ -1,0 +1,24 @@
+{
+  "prototype": "existing routed west stage 2 FF footprints in nanometers",
+  "dimensions": [
+    {
+      "x_nm": 1404,
+      "y_nm": 270,
+      "count": 1
+    },
+    {
+      "x_nm": 1134,
+      "y_nm": 270,
+      "count": 622
+    },
+    {
+      "x_nm": 1080,
+      "y_nm": 270,
+      "count": 49
+    }
+  ],
+  "reference_area_um2": 205.11144,
+  "conservative_reserved_um2": 254.74176,
+  "additional_latency_cycles": 1,
+  "period_ps": 833
+}
