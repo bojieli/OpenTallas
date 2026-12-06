@@ -1,0 +1,134 @@
+# Insert a synchronous input rank through unary trees; every original input sink
+# receives its original value one clock later, including the seam feedthroughs.
+read_db /work/input.odb
+set b [ord::get_db_block]
+set unit [$b getDbUnitsPerMicron]
+set dff [[ord::get_db] findMaster DFFHQNx1_ASAP7_75t_R]
+set inv [[ord::get_db] findMaster INVx3_ASAP7_75t_R]
+foreach m [list $dff $inv] {if {$m eq "NULL"} {error "missing sequential or inverter master"}}
+set leaves {}
+set hard {}
+set macros 0
+foreach inst [$b getInsts] {
+    set master [$inst getMaster]
+    if {[$master isBlock]} {
+        if {![regexp {kv3_head_eighth_(e[026])$} [$master getName] -> s] ||
+            [[$master getLib] getName] ne "gate_$s"} {error "ungated child [$inst getName]"}
+        lappend hard [$inst getBBox]
+        incr macros
+    }
+    if {![string match clkbuf_leaf_* [$inst getName]]} continue
+    set o [$inst findITerm Y]
+    if {$o eq "NULL"} continue
+    set net [$o getNet]
+    if {$net eq "NULL"} continue
+    lassign [$inst getLocation] x y
+    lappend leaves [list $net $x $y [expr {[llength [$net getITerms]]-1}]]
+}
+if {$macros != 4 || ![llength $leaves]} {error "unexpected macro or clock inventory"}
+proc legal {x y} {
+    global hard b unit
+    set halo [expr {5*$unit}]
+    set core [$b getCoreArea]
+    set x [expr {int(max([$core xMin]+$unit,min([$core xMax]-$unit,$x)))}]
+    set y [expr {int(max([$core yMin]+$unit,min([$core yMax]-$unit,$y)))}]
+    foreach box $hard {
+        set l [expr {[$box xMin]-$halo}]
+        set r [expr {[$box xMax]+$halo}]
+        set bot [expr {[$box yMin]-$halo}]
+        set top [expr {[$box yMax]+$halo}]
+        if {$x<$l || $x>$r || $y<$bot || $y>$top} continue
+        set d [expr {min($x-$l,$r-$x,$y-$bot,$top-$y)}]
+        if {$d==$x-$l} {set x $l} elseif {$d==$r-$x} {set x $r} elseif {$d==$y-$bot} {set y $bot} else {set y $top}
+    }
+    return [list $x $y]
+}
+proc downstream {p} {
+    set i [$p getInst]
+    if {![regexp {^(BUF|INV|HB)} [[$i getMaster] getName]]} {return ""}
+    set o [$i findITerm Y]
+    if {$o eq "NULL" || [$o getNet] eq "NULL"} {return ""}
+    return [$o getNet]
+}
+set clocks {clk clk_t1 clk_t2 clk_t3 clk_c1 clk_c2 clk_c3 clk_c4}
+set cuts {}
+set originals {}
+set inputs 0
+foreach port [$b getBTerms] {
+    if {[$port getIoType] ne "INPUT" || [$port getName] in $clocks || [$port getSigType] in {POWER GROUND}} continue
+    set bb [$port getBBox]
+    set px [$bb xMin]
+    set py [$bb yMin]
+    set root [$port getNet]
+    if {[llength [$root getBTerms]] != 1} {error "input net aliases a port: [$port getName]"}
+    set todo [list [list $root $px $py 0]]
+    set seen {}
+    incr inputs
+    while {[llength $todo]} {
+        lassign [lindex $todo end] net x y cost
+        set todo [lreplace $todo end end]
+        if {[dict exists $seen $net]} {error "loop in input tree [$port getName]"}
+        dict set seen $net 1
+        foreach p [$net getITerms] {
+            if {[$p getIoType] ne "INPUT" || [$p getSigType] in {POWER GROUND}} continue
+            lassign [[$p getInst] getLocation] tx ty
+            if {[[[$p getInst] getMaster] isBlock]} {lassign [$p getAvgXY] ok tx ty; if {!$ok} {error "missing hard pin location"}}
+            set distance [expr {abs($tx-$x)+abs($ty-$y)}]
+            set next [downstream $p]
+            set newcost [expr {$cost+$distance+32000}]
+            if {$next ne "" && ![llength [$next getBTerms]] && $newcost<240000} {
+                lappend todo [list $next $tx $ty $newcost]
+                continue
+            }
+            set portion [expr {min(0.75,max(0.0,(200000.-$cost)/max(1,$distance)))}]
+            lassign [legal [expr {$x+($tx-$x)*$portion}] [expr {$y+($ty-$y)*$portion}]] fx fy
+            # A net may feed several nearby consumers. Share a new rank locally.
+            set key [list $net [expr {$fx/24000}] [expr {$fy/24000}]]
+            dict lappend cuts $key [list $p $fx $fy]
+            if {[dict exists $originals $p]} {error "multiple boundary sources for [$p getName]"}
+            dict set originals $p $net
+        }
+    }
+}
+set count 0
+set extra {}
+foreach key [dict keys $cuts] {
+    lassign $key oldnet
+    set group [dict get $cuts $key]
+    lassign [lindex $group 0] first fx fy
+    set best Inf
+    set clock ""
+    foreach row $leaves {
+        lassign $row leaf lx ly initial
+        set added 0
+        if {[dict exists $extra $leaf]} {set added [dict get $extra $leaf]}
+        if {$added>=10 || $initial+$added>=32} continue
+        set score [expr {abs($lx-$fx)+abs($ly-$fy)+3000*$added+500*$initial}]
+        if {$score<$best} {set best $score; set clock $leaf}
+    }
+    if {$clock eq ""} {error "clock leaf capacity exhausted"}
+    dict incr extra $clock
+    incr count
+    set ff [odb::dbInst_create $b $dff ingress_ff_$count]
+    set buf [odb::dbInst_create $b $inv ingress_pol_$count]
+    foreach i [list $ff $buf] {$i setPlacementStatus PLACED; $i setLocation $fx $fy}
+    set qn [odb::dbNet_create $b ingress_qn_$count]
+    set q [odb::dbNet_create $b ingress_q_$count]
+    [$ff findITerm CLK] connect $clock
+    [$ff findITerm D] connect $oldnet
+    [$ff findITerm QN] connect $qn
+    [$buf findITerm A] connect $qn
+    [$buf findITerm Y] connect $q
+    foreach item $group {
+        lassign $item p
+        if {[$p getNet] ne $oldnet} {error "inconsistent cut at [$p getName]"}
+        $p connect $q
+    }
+}
+puts "INGRESS inputs=$inputs register_groups=$count cut_pins=[dict size $originals] clock_leaves=[dict size $extra]"
+detailed_placement -max_displacement {200 60}
+check_placement
+source /work/pg_connect.tcl
+ot_pg_connect_all ingress
+ot_pg_require_bound ingress
+write_db /work/cor.odb
