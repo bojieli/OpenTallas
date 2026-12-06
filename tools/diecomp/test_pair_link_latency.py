@@ -116,7 +116,8 @@ def test_valid_and_flit_on_different_stations_refused(tmp_path):
         L.derive(*binds(tmp_path, rx=RX_SPLIT))
 
 
-def test_check_names_a_stale_image_and_stale_knobs(tmp_path):
+def test_check_names_a_stale_image_and_stale_knobs(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")
     qc, kv, prof = binds(tmp_path, knobs=dict(CAL_OFS=-8))
     d = L.derive(qc, kv, prof)
     old = tmp_path / "old.svh"
@@ -128,6 +129,8 @@ def test_check_names_a_stale_image_and_stale_knobs(tmp_path):
     prof.write_text(json.dumps(dict(knobs=dict(LINK_PHY=6, CAL_OFS=-10), link=dict(phy_macro_lat=5, package_epoch_edges=3))))
     assert L.check(d, new, prof)[0] == []
     assert L.main(["check", "--qc-bind", str(qc), "--kv-bind", str(kv), "--image", str(old), "--profile", str(prof)]) == 1
+    monkeypatch.delenv("OT_LATENCY_STRICT")                 # OWNER 12-06: the stale image is advisory by default (rc 0), LinkError stays FAIL
+    assert L.main(["check", "--qc-bind", str(qc), "--kv-bind", str(kv), "--image", str(old), "--profile", str(prof)]) == 0
 
 
 def test_elastic_window_replaces_the_exact_numbers(tmp_path):

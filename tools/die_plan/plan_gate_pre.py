@@ -4301,7 +4301,7 @@ def gate_levels_sig():
     reusable PRE record made under the old levels no longer vouch for the plan (77f2 passed bind as WARN START-SETTLE, was promoted to FAIL
     an hour later, and nothing re-judged the live plan)."""
     levels = sorted((k, v) for k, v in globals().items() if k.endswith("_LEVEL") and isinstance(v, str))
-    policy = [sorted(GP.REPORT_ONLY), sorted(GP.SKIP_IN_BLOCK)]            # GATE-SPEEDUP: moving a class back to blocking voids old records
+    policy = [sorted(GP.REPORT_ONLY), sorted(GP.SKIP_IN_BLOCK), sorted(GP.latency_classes())]            # GATE-SPEEDUP: moving a class back to blocking voids old records
     return hashlib.sha256(json.dumps([levels, policy]).encode()).hexdigest()[:12]
 
 

@@ -47,8 +47,21 @@ BLOCKING_ADV = ("ADV-SITE-OFF-OUTLINE", "ADV-PHASE-BIND")
 SKIP_IN_BLOCK = ("ADVISORY", "TREEPRE", "ABSPATH", "TOOLSTALE", "ROWS", "R8STALE", "R8BOUND", "DEPTH", "RSTREACH", "TAPREACH",
                  "STALETABLE", "STNINV", "INOUTLINE", "STNXREF", "HALOCORNER", "FTSITE", "FENCEGEOM", "STRAPREACH",
                  "SOFTREACH", "RSTPIN", "RSTNAMES", "LATPKG", "ABSTRACT-BLANKET-OBS")
+# LATENCY-ADVISORY (OWNER 12-06: the latency calendar is done last; a stage added anywhere changes these counts): the latency-pricing PRE
+# classes are report-only unless OT_LATENCY_STRICT=1.  Structural classes (SCHEMA, INPUT, GEOM, ROWSINK, RELAYSINK, LANDREMAP, GENDRY ...) still block.
+LATENCY_ONLY = {
+    "ISTPRICE": "stored latency row short of the live station counts (latency pricing)",
+    "ISTCYC": "fixed_cycles not re-priced after a station change (latency pricing; ISTCYC-KIT too)",
+    "FIXEDCYC": "lane fixed_cycles vs its latency table row (latency pricing)",
+}
 TIERS = ("block", "report", "all")
 PREFIX = "WARN REPORT-ONLY "
+
+
+def latency_classes(environ=None):
+    """the latency-pricing PRE classes that are report-only now: all of LATENCY_ONLY, none under OT_LATENCY_STRICT=1"""
+    import os
+    return {} if (os.environ if environ is None else environ).get("OT_LATENCY_STRICT") == "1" else dict(LATENCY_ONLY)
 
 
 def token_class(token):
@@ -56,7 +69,7 @@ def token_class(token):
     t = str(token).rstrip(":").upper()
     if t.startswith("ADV-"):
         return None if any(t == b or t.startswith(b + "-") for b in BLOCKING_ADV) else "ADVISORY"
-    for c in REPORT_ONLY:
+    for c in {**REPORT_ONLY, **latency_classes()}:
         if t == c or t.startswith(c + "-"):
             return c
     return None

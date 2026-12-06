@@ -325,3 +325,9 @@ def test_rs_rom_is_the_one_the_bound_slice_includes(tmp_path):
     (d / "cores.sv").write_text(cores)
     rep = run(d, go_offset=0)[1]
     assert rep["rom_hop"] == 5 and rep["rom_files"][0].endswith("/dsdv_svc_rs_roles.svh")
+
+
+@pytest.fixture(autouse=True)
+def _latency_strict(monkeypatch):
+    """these tests assert the refusing (hard) mode; the default is advisory (OWNER 12-06), see test_row_gate_latency_last.py"""
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")

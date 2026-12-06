@@ -135,3 +135,27 @@ def test_flag_parses_default_off_and_pair_hook_is_guarded():
     assert "if not a.no_pair_regen and not lat_last and" in src       # (3) hook skipped
     assert 'benv["OT_BIND_LATENCY_LAST"] = "1"' in src                # (2) bind env only with the flag
     assert "lat_last = bool(getattr(a, \"latency_last\", False))" in src
+
+
+def test_pre_latency_pricing_classes_are_report_only_by_default(monkeypatch):
+    import gate_policy as GP
+    lines = ["FAIL ISTPRICE 3 lane(s) over-cycle; fix", "FAIL ISTCYC lane L: x", "FAIL ISTCYC-KIT lane L", "FAIL FIXEDCYC lane L: fixed_cycles 3 != 4",
+             "FAIL SCHEMA bad", "FAIL GEOM overlap", "FAIL ROWSINK m: sink gone", "FAIL RELAYSINK x", "FAIL LANDREMAP y", "FAIL GENDRY t", "FAIL INPUT z"]
+    monkeypatch.delenv("OT_LATENCY_STRICT", raising=False)
+    d = GP.demote(lines)
+    assert d[:4] == ["WARN REPORT-ONLY " + x[5:] for x in lines[:4]]
+    assert d[4:] == lines[4:]                                    # structural classes keep blocking
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")
+    assert GP.demote(lines) == lines
+
+
+def test_svc_arrival_gate_is_advisory_by_default(monkeypatch):
+    import svc_arrival_check as SAC
+    monkeypatch.setattr(SAC, "svc_touched", lambda b, r, t: ["svc_0"])
+    monkeypatch.setattr(SAC, "gate_record", lambda d, s=None: (False, "FAIL: misaligned nodes 2, torn words 0"))
+    monkeypatch.delenv("OT_LATENCY_STRICT", raising=False)
+    rec, refuse = SAC.gate_decision({}, {}, [], "bind", "sha")
+    assert refuse is None and "misaligned" in rec["advisory"]
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")
+    rec, refuse = SAC.gate_decision({}, {}, [], "bind", "sha")
+    assert refuse and "misaligned" in refuse

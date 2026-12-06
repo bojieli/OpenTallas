@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 
@@ -35,8 +36,8 @@ def snapshot(bind_out, type_name=None):
         endpoint = dict(width=row["width"], delivered=age["delivered"],
                         source_bits_sha256=digest(row["source_bits"]))
         if (row["source_bit_order"] != "lsb_first" or len(row["source_bits"]) != row["width"] or
-                age["verdict"] != "PASS" or age["delivered"] != row["plan_cycles"]):
-            raise ValueError(f"{lane} has an invalid source bit order, width or age")
+                (os.environ.get("OT_LATENCY_STRICT") == "1" and (age["verdict"] != "PASS" or age["delivered"] != row["plan_cycles"]))):
+            raise ValueError(f"{lane} has an invalid source bit order, width or age")     # the age is advisory unless OT_LATENCY_STRICT=1 (OWNER 12-06)
         for side, port_key, face in (("src", "bus_out", "bout"), ("dst", "bus_in", "bin")):
             tn, inst, port = age[side + "_type"], row[side], row[port_key]
             if type_name is not None and tn != type_name:

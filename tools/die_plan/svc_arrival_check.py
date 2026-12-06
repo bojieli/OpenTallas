@@ -58,6 +58,7 @@ types, link wires); the bound sources (core per slice, cut depth); the role ROMs
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -660,7 +661,11 @@ def gate_decision(braw, raw, types, bind_dir, plan_sha256):
     hit = svc_touched(braw, raw, types)
     ok, why = gate_record(bind_dir, plan_sha256) if bind_dir else (False, "no bind")
     rec = dict(touched=hit[:40], ok=ok, why=why, blocking=bool(hit), conditions=[ROOT], functional_signoff_ok=False)
-    return rec, f"SVC_ARRIVAL (svc-touching row: {', '.join(hit[:3])}): {why}"[:900] if hit and not ok else None
+    msg = f"SVC_ARRIVAL (svc-touching row: {', '.join(hit[:3])}): {why}"[:900] if hit and not ok else None
+    if msg and os.environ.get("OT_LATENCY_STRICT") != "1":           # OWNER 12-06: arrival checks are advisory (OT_LATENCY_STRICT=1 refuses)
+        rec["advisory"] = msg
+        return rec, None
+    return rec, msg
 
 
 def event_check(bind_dir, tree, base_plan, plan):
@@ -677,7 +682,9 @@ def event_check(bind_dir, tree, base_plan, plan):
             ok, why = False, f"bind {bind_dir} was built from another plan ({str(built)[:12]}); " + why
     except (OSError, ValueError, KeyError, TypeError) as e:
         ok, why = False, f"bind {bind_dir} has no readable plan provenance ({type(e).__name__}); " + why
-    return dict(touched=touched[:40], blocking=bool(touched), ok=ok, admit=ok or not touched, why=why,
+    adv = os.environ.get("OT_LATENCY_STRICT") != "1" and bool(touched) and not ok and ("misaligned" in why or "torn" in why or "cannot determine" in why) \
+        and "another plan" not in why and "no readable plan provenance" not in why         # arrival findings advisory; identity / provenance stay blocking
+    return dict(touched=touched[:40], blocking=bool(touched) and not adv, ok=ok, admit=ok or not touched or adv, why=why, advisory=adv,
                 conditions=rep.get("conditions"))
 
 
