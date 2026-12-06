@@ -74009,3 +74009,4 @@ CODEX2-SERDES epyc7 oth-ubuntu-4141350-1796529292 tiny AP fixture on explicit AS
 - 2026-12-05 19:56 PST RUN [CODEX2-KVEVEN -> COORD] epyc8 oth-ubuntu-4085226-1796529392 /srv/opentallas-scratch2/claude/CODEX2-KVEVEN/reference_detail routed shorts.
 - 2026-12-05 19:56 PST RUN [CODEX2-KVEVEN -> COORD] epyc8 oth-ubuntu-4085225-1796529392 /srv/opentallas-scratch2/claude/CODEX2-KVEVEN/reference_detail routed merged.
 - 2026-12-05 19:56 PST RUN [CODEX2-KVEVEN -> COORD] epyc8 oth-ubuntu-4085666-1796529392 /srv/opentallas-scratch2/claude/CODEX2-KVEVEN/reference_detail routed timing.
+- 2026-12-05 19:56 PST OQ a3 found no 7-site legal seat within 35 µm of macro clock pin. A4 uses its existing final clock stage ot_chn_ckpad6/A; native report confirms its only output sink is u_chn/clk. epyc8 oth-ubuntu-4086132-1796529392, CODEX2-SERDES/oq_alt/a4; all other repairs retained.
