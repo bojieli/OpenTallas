@@ -37,3 +37,11 @@
 
 - 2026-12-06 07:13 PST STEP [COL-PLAN2] gapped representative stage1 resume (hold repair off) on rt f50dfab016e6 ended rc 2: KW_DRIVER_REEXEC /srv/opentallas-scratch2/claude/rt/f50dfab016e6/tools/autopilot/kit_wave.py -> /srv/opentallas-scratch2/claude/rt/ca0974f021c0/tools/autopilot/kit_wave.py (private run-item drives from rt/current; result tools stay pinned) KW_LAUNCH_ENV restored nothing goal=None KW_PRIVATE_VISUAL refused: no unchanged private spec with an exact held placement 
 - 2026-12-06 PST [COL-PLAN2 -> COORD] MERGED GAPPED PLAN BUILT ON THE LIVE SOURCE. tree epyc8 S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_colgap_1206 (hardlink copy of the live src), plan plan_s81_formG2g_nonsvc_1203_colgap_1206.json sha 108aacaa1c34. col_plan_event_1205: 216/216 col types gapped 39.744 um, 456 col3_c moved, 84 added taps re-sited, 0 deferred. DIFF vs live plan: top-level keys identical; exactly the 216 col_ partition_types differ, no non-col type changed. SWITCH IMPACT (kit_wave_state.json 08:5x): live wave attempts on s81 = 2, bk_sel__t2 and dsdv_slice_c1x_C__t9 (both non-col, event 33aebeb712); their plan blocks are unchanged so supersede_on_switch keeps them; 0 live column wave attempts exist to cancel. Arm A is a private chain, not in wave state, unaffected. Static gate (schema/hashes/contained/PRE/G0, live bind_out 1203103800) running epyc8 COL-PLAN/sg.otrun.log. NOT applied yet; next: apply (bind-first if bind_matches refuses) when the gate result is in.
+
+- 2026-12-06 07:44 PST STEP [COL-PLAN2] gapped representative resume on rt 87852ad73f28 (config restored) ended rc 1:     import json     f KW_STAGE_RC chain_probe 0 
+
+- 2026-12-06 07:45 PST STEP [COL-PLAN2] gapped representative resume on rt 87852ad73f28 (config restored) ended rc 1:     import json     f KW_STAGE_RC chain_probe 0 
+
+- $(TZ=America/Los_Angeles date +%Y-%m-%d STEP [COL-PLAN2] arm A REBUILD (stage-1 knobs, rt b868597eeb0a) run-item ended rc %H:%M: PST)
+
+- $rc STEP [COL-PLAN2] arm A REBUILD (stage-1 knobs, rt b868597eeb0a) run-item ended rc $(tail -3 runitem7.log | tr n :  | cut -c1-400)
