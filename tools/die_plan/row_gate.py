@@ -68,6 +68,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import row_normalize as RN  # noqa: E402
 import row_gate_cow as COW  # noqa: E402
+import kv_pair_regen as PR  # noqa: E402
 import row_keyclash as KC  # noqa: E402
 import compose_drop_guard as CDG  # noqa: E402
 
@@ -289,6 +290,22 @@ def fork_sidecar(tree, asbuilt):
                 raise ValueError(f"collector sidecar {c} is outside the fork {root}")
             return c.resolve()
     raise ValueError(f"collector sidecar {t} not found")
+
+
+def resetchain_sidecar(launch, tree, asbuilt):
+    """the landing sidecar the strict bind of this gate will read (as-built clock_landing_table, resolved in the LAUNCH tree where the
+    bind runs and where a row edits it, else in the fork tree); None when the as-built names none.  C-RESETCHAIN reads its
+    collector bus_geometry (ring band faces)."""
+    abp = next((p for p in (Path(launch) / asbuilt, Path(tree) / asbuilt) if p.is_file()), None)
+    if abp is None:
+        raise ValueError(f"as-built {asbuilt} not found in the launch or fork tree")
+    t = json.loads(abp.read_text()).get("clock_landing_table")
+    if not isinstance(t, str) or not t:
+        return None
+    for c in ([Path(t)] if os.path.isabs(t) else [Path(launch) / t, Path(tree) / t, abp.resolve().parent / t]):
+        if c.is_file():
+            return c
+    raise ValueError(f"landing sidecar {t} not found")
 
 
 def reattach_collectors(base, plan, types, tree, asbuilt, report):
@@ -731,9 +748,18 @@ def gate(a):
             import tap_offset_cover
 
             row_pattern = "^(?:" + "|".join(re.escape(tn) for tn in row_types) + ")$"
+            import frame_shift as FS
+
+            shifts = {tn: float(v[0]) for tn, v in (raw.get(FS.KEY) or {}).items()
+                      if float(v[0]) != float((braw0.get(FS.KEY) or {}).get(tn, [0.0])[0]) and tn in row_types}
+            extra = {}
+            if shifts:                           # FRAME-SHIFT: rows follow the tap by site, not by the re-solved name
+                with RN.in_tree(L):
+                    rk, extra = tap_offset_cover.rekey(braw0, raw, plan.resolve(), (tree / a.base).resolve(), row_types, shifts)
+                R.setdefault("row_taps", {})["rekey"] = rk
             with RN.in_tree(L):
-                cover = tap_offset_cover.fill(raw, plan.resolve(), types=row_pattern)
-            R["row_taps"] = {"types": row_types, "raw_repick": repick, "tap_offset_cover": cover}
+                cover = tap_offset_cover.fill(raw, plan.resolve(), types=row_pattern, extra_known=extra)
+            R["row_taps"] = dict(R.get("row_taps") or {}, types=row_types, raw_repick=repick, tap_offset_cover=cover)
         if tap_types:
             with RN.in_tree(L):                  # C-TAPDERIVE-RAWBRANCH-REPICK: last normalize step, derive-touched types only
                 repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), tap_types)
@@ -781,6 +807,19 @@ def gate(a):
                 nrep["solved_landings"] = solved.derive_selected(
                     raw, plan.resolve(), side, landing_types, base=braw0
                 )
+        if "resetchain" not in a.skip_normalize:
+            # C-RESETCHAIN (KV-INTEG 12-05): LAST plan-phase step.  retap / raw repick / reach re-solve the reset tree and select
+            # relays by geometry; the landing origin node and the landing_raw_branches D-chains are then rebuilt from the final tree
+            # by the bind's own rules (reset_refresh.construct), so the strict bind does not find them (KV m1: 9 EMIT on kv3_hgi*).
+            import reset_refresh as RR
+
+            t1 = time.time()
+            rc_types = set(RN.touched_types(raw, braw)) | set(tap_types) | set(reach_types)
+            with RN.in_tree(L):
+                rcr = RR.construct(raw, resetchain_sidecar(L, tree, a.asbuilt), plan.resolve().parent, rc_types) if rc_types else {}
+            nrep["steps"]["resetchain"] = rcr
+            nrep["seconds"]["resetchain"] = round(time.time() - t1, 1)
+            nrep["changed"]["resetchain"] = sum(1 for v in rcr.values() if v.get("chains") or v.get("finals"))
     except Exception as e:  # noqa: BLE001 - a normalize crash is a named NOT-READY, never a silent pass
         nrep = dict(error=f"{type(e).__name__}: {str(e)[:20000]}")
     (out / "normalize_plan.json").write_text(json.dumps(nrep, indent=1, default=str) + "\n")
@@ -879,7 +918,7 @@ def gate(a):
                 r["r8"] = dict(rc=2, r8=f"R8 refresh not run: r8-prepass rc {r['r8_prepass']} wrote no bus_groups.json", fixed={})
                 return r, s
         try:
-            tr = RN.normalize_tables(str(plan), str(tree), a.asbuilt, str(B / "bus_groups.json"), **r8_pin) if not a.no_r8 else dict(rc=0, r8="skipped", fixed={})
+            tr = RN.normalize_tables(str(plan), str(tree), a.asbuilt, str(B / "bus_groups.json"), bind_mem=a.bind_mem, bind_ctx=dict(cwd=str(L), env=benv), **r8_pin) if not a.no_r8 else dict(rc=0, r8="skipped", fixed={})
         except Exception as e:  # noqa: BLE001
             tr = dict(rc=2, r8=f"R8 refresh crashed: {type(e).__name__}: {str(e)[:300]}", fixed={})
         s["r8"] = round(time.time() - t0, 1)
@@ -894,12 +933,30 @@ def gate(a):
             # R8 LOOP (bind_r8_loop of the die bind scripts): the pre-pass bus groups can price a member one stage off the full bind
             # (KV g4 11-25: pv_v_pads_ffkpv 68 members bound 43 vs table 42 after the pre-pass refresh) -> refresh from THIS bind, bind again once
             t1 = time.time()
-            tr2 = RN.normalize_tables(str(plan), str(tree), a.asbuilt, str(B / "bus_groups.json"), **r8_pin)
+            tr2 = RN.normalize_tables(str(plan), str(tree), a.asbuilt, str(B / "bus_groups.json"), bind_mem=a.bind_mem, bind_ctx=dict(cwd=str(L), env=benv), **r8_pin)
             s["r8_loop"] = round(time.time() - t1, 1)
             r["r8_loop"] = tr2
             if not tr2["rc"]:
                 r["bind"], s["bind2"] = run_logged(cmd, str(L), benv, str(out / "logs/bind2.log"))
                 r["bind_report"] = bind_summary(B)
+        if not a.no_pair_regen and (B / "bind_report.json").is_file() and (tree / PR.PAIR_REL).is_file():
+            # KV-PAIR-REGEN 12-05: a row that moves the d2d lanes leaves pair_image_txdp.json (or the boot image it names) stale:
+            # regenerate it here; stale seams are bound again once
+            t1 = time.time()
+
+            def rebind():
+                r["bind"], s["bind_pair"] = run_logged(cmd, str(L), benv, str(out / "logs/bind_pair.log"))
+                r["bind_report"] = bind_summary(B)
+                return r["bind"]
+            errs = json.loads((B / "bind_report.json").read_text()).get("errors")
+            try:
+                pr = PR.gate_step(B, tree, plan, out / "pair_regen", errs, tools=a.pair_compiler_root,
+                                  allow_t_change=a.pair_allow_t_change, rebind=rebind)
+            except Exception as e:  # noqa: BLE001 - a crash is a named NOT-READY
+                pr = dict(receipt={}, rebind_rc=None, why=f"PAIR-REGEN crashed: {type(e).__name__}: {str(e)[:300]}")
+            if pr is not None:
+                r["pair_regen"] = pr
+                s["pair_regen"] = round(time.time() - t1, 1)
         if r["bind"] == 0 and (B / "bind_report.json").is_file():
             lat_cmd = [sys.executable, "-I", "-B", "tools/die_plan/lane_asbuilt_latency.py", str(B), prel,
                        "--asbuilt", a.asbuilt, "--json", str(out / "latency.json")]
@@ -941,6 +998,13 @@ def gate(a):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(L / rel, dst)
             R["r8"].setdefault("tables", {})[rel] = sha(dst)
+    if cr.get("pair_regen"):
+        pr = cr["pair_regen"]
+        R["pair_regen"] = dict({k: pr["receipt"].get(k) for k in ("verdict", "values", "pad", "period", "compute_cobind_required",
+                                                                    "image_changed", "installed", "tools", "recipe")},
+                               rebind_rc=pr["rebind_rc"], why=pr["why"], dir=str(out / "pair_regen"))
+        if pr["why"]:
+            done("NOT", pr["why"])
     if "bind" in cr:
         br = cr["bind_report"]
         R["bind"] = dict(rc=cr["bind"], **br, dir=str(out / "bind"), log=str(out / "logs/bind.log"))
@@ -1251,11 +1315,14 @@ def main(argv=None):
     g.add_argument("--tap-manifest", type=Path, help="native placed sink bins manifest for per-cut tap derivation")
     g.add_argument("--kv-solved-landings", metavar="TYPE_REGEX",
                    help="derive KV START and raw landing branches on the final taps for matching types")
-    g.add_argument("--skip-normalize", action="append", default=[], choices=RN.STEPS)
+    g.add_argument("--skip-normalize", action="append", default=[], choices=RN.STEPS + ("resetchain",))
     g.add_argument("--g0-baseline", help="PATH:SHA256 of a pinned reviewed G0 record (publish_gate g0_baseline); without it G0 must be clean")
     g.add_argument("--native-reset-receipt", help="HEAD native reset release receipt for G0")
     g.add_argument("--die-ctree", help="die clock Verilog of the cut for the G0 START tap port check")
     g.add_argument("--no-r8", action="store_true", help="do not refresh R8 tables (the strict bind still checks them)")
+    g.add_argument("--no-pair-regen", action="store_true", help="do not regenerate a stale Qwen pair image (kv_pair_regen.py)")
+    g.add_argument("--pair-compiler-root", help="checkout the pair image is compiled from (default OT_PAIR_COMPILER_ROOT, the recipe, this tree)")
+    g.add_argument("--pair-allow-t-change", action="store_true", help="accept a regenerated pair image whose token period moved")
     g.add_argument("--r8-pin-pre", type=Path, help="source-relative pre-derive R8 table (required when the source R8 table is a deliberate pin)")
     g.add_argument("--r8-pin-pre-sha256", help="expected SHA-256 of the sealed pre-derive R8 table")
     g.add_argument("--r8-pin-extra", type=int, help="deliberate R8 pin extra cycles from the sealed main R8 table")
