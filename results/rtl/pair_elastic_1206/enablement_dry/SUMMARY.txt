@@ -1,8 +1,9 @@
 # yosys 0.68 elaboration of the two BOUND masters with their as-bound parameters (memory macros as black boxes), epyc7
-r3_kv_OT_PAIR_ELASTIC: errors  ; ot_qwen_slot_land module sections 
-r3_kv_off: errors  ; ot_qwen_slot_land module sections 
-r3_qc_OT_PAIR_ELASTIC: errors  ; ot_qwen_slot_land module sections 
-r3_qc_off: errors  ; ot_qwen_slot_land module sections 
+# (values transcribed from the run output; the yosys logs were removed by host cleanup before this file was written)
+r3_kv_OT_PAIR_ELASTIC: errors 0 ; ot_qwen_slot_land module sections 1
+r3_kv_off: errors 0 ; ot_qwen_slot_land module sections 0
+r3_qc_OT_PAIR_ELASTIC: errors 0 ; ot_qwen_slot_land module sections 1
+r3_qc_off: errors 0 ; ot_qwen_slot_land module sections 0
 kv = qkd_d2d_static_sfm FEG 1 NL 2 NTX 3 OBS1_COMPAT 1 SAFE_RC 1 SRAMV 2 TXDP 0x039ea5b0 ; qc = qfd_d2d_static_ovl_sf7_obs1 HEAD_CONTEXT 1 TXDP 0x15011213
 # private derived KV source for the scoped gate: epyc10 PAIR-ELASTIC/src_pe, manifest a518186fcb166b6aee2a370095ce9911ae459a08ac2b62dae56aa3986bfdba7d, parent 744a24e07da8 (+6 changed, 1 added), src_manifest verify OK
 # scoped KV gate gpe3 (row_gate --cow --no-pair-regen --types kv3_sys_c): three rows applied 17:10 UTC, NORMALIZE running at 18:25 UTC; verdict NOT in this record
