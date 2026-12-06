@@ -84,7 +84,8 @@ SVC_ROUTE_SCRIPTS="$out/flow-scripts"
 mv "$SVC_ROUTE_SCRIPTS" "$out/flow-scripts-synth"
 cp -p "$kit/signoff.py" "$out/provenance/signoff-native.py"
 python3 -I "$route/add-tap-witness.py" "$kit/signoff.py"
-sha256sum "$out/provenance/signoff-native.py" "$kit/signoff.py" "$route/add-tap-witness.py" > "$out/provenance/signoff-scripts.sha256"
+sha256sum "$out/provenance/signoff-native.py" "$kit/signoff.py" "$route/add-tap-witness.py" \
+    "$route/tap_sink_receipt.py" > "$out/provenance/signoff-active-sha256.txt"
 source "$route/flow-env.sh"
 export OT_LEC_ASYNC=0
 set +e
