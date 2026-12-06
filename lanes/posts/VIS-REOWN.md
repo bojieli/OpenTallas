@@ -14942,3 +14942,6 @@
   [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
 - 2026-12-05 22:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KV-PHYS-R4, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Eo PLACE-GP 60h05m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100h-c3-1201/private/KV-PHYS-R4/kv3_hub_Eo_1203062413/gen/kv3_hub_Eo/vis_review/place-gp-1203-1000PST
   [redirect] KV-PHYS-R4 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 22:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 kit GRT owner CODEX-X (64 min since queued, intel2). 
+- 2026-12-05 22:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KVT-HUBWI, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Wi PLACE-GP 97h50m epyc13:/srv/opentallas-scratch2/claude/KVT-HUBWI/probe5/work/gen/kv3_hub_Wi/vis_review/place-gp-1201-2000PST
+  [redirect] KVT-HUBWI -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
