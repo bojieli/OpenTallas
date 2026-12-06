@@ -236,6 +236,19 @@ def _kit(tmp, sdc_text):
     return kit, base
 
 
+def test_native_final_router_counter_without_orfs_stage(tmp_path):
+    metrics = tmp_path / "5_2_route.json"
+    disc = {"metrics": {"5_2_route.json": str(metrics)}}
+    for final_count in (0, 4):
+        metrics.write_text(json.dumps({"route__drc_errors__iter:0": 17,
+                                       "route__drc_errors": final_count}))
+        result = signoff.route_counts(disc)
+        assert result["drc"] == final_count
+        assert result["drc_source"] == "5_2_route.json:route__drc_errors"
+    metrics.write_text(json.dumps({"route__drc_errors__iter:0": 0}))
+    assert signoff.route_counts(disc)["drc"] is None
+
+
 def test_discover_and_route_counts(tmp_path):
     kit, base = _kit(tmp_path, GOOD_SDC)
     assert signoff.find_base(kit / "run") == base

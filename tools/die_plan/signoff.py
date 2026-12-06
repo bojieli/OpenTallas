@@ -2742,6 +2742,11 @@ def route_counts(disc):
         m = json.loads(Path(mp).read_text())
         if "detailedroute__route__drc_errors" in m:
             r["drc"], r["drc_source"] = int(m["detailedroute__route__drc_errors"]), "5_2_route.json"
+        elif "route__drc_errors" in m:
+            # Direct detailed_route sessions without an ORFS metrics stage emit
+            # the same final router counter without the detailedroute__ prefix.
+            r["drc"] = int(m["route__drc_errors"])
+            r["drc_source"] = "5_2_route.json:route__drc_errors"
         if "detailedroute__antenna__violating__nets" in m:
             r["antenna_nets"] = int(m["detailedroute__antenna__violating__nets"])
             r["antenna_source"] = "5_2_route.json"

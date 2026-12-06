@@ -2,6 +2,7 @@
 # Environment: X_IN, X_OUT, X_DIR, X_THREADS (default 8).  Only the ripped (wire-less) nets are routed; every kept wire stays.
 set in $::env(X_IN); set out $::env(X_OUT); set dir $::env(X_DIR)
 set_thread_count [expr {[info exists ::env(X_THREADS)] ? $::env(X_THREADS) : 8}]
+utl::set_metrics_stage "detailedroute__{}"
 read_db $in
 detailed_route -output_drc $dir/5_route_drc.rpt -output_maze $dir/maze.log -droute_end_iter 64 -verbose 1 -drc_report_iter_step 5
 set blk [ord::get_db_block]; set n 0; set fp [open $dir/unrouted.txt w]
