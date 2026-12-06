@@ -19,9 +19,24 @@ def apply(doc):
                 for t in v["tiles"]:
                     if t["module"] == "ot_s81_bftile":
                         t["contract"] = T.contract_of("ot_s81_bftile", form, T.FORMS["ot_s81_bftile"][form]); t["lef_sha256"] = lef; n += 1
+    apply_spines(doc)
+    return n
+
+
+def apply_spines(doc):
+    """SPINE-H10 12-06: spine contract for the type names measured into a spine form (tile_contract.SPINE_FORMS); LEF stays as it is (null
+    until a signed spine export exists), every other spine keeps a null contract.  -> number of spine tiles set"""
+    n = 0
+    for k, v in doc["types"].items():
+        for t in v["tiles"]:
+            if t["module"] in T.SPINE_FORMS:
+                form, c = T.spine_form_of(t["module"], k)
+                t["contract"] = c
+                if c: t["form"] = form; n += 1
+                else: t.pop("form", None)
     return n
 
 
 if __name__ == "__main__":
     d = json.load(open(sys.argv[1])); n = apply(d)
-    open(sys.argv[1], "w").write(json.dumps(d, indent=1) + "\n"); print("bftile tiles set:", n)
+    open(sys.argv[1], "w").write(json.dumps(d, indent=1) + "\n"); print("bftile tiles set:", n, "spine tiles with a contract:", sum(1 for v in d["types"].values() for x in v["tiles"] if x["module"] in T.SPINE_FORMS and x["contract"]))
