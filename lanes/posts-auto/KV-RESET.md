@@ -15,3 +15,4 @@
 - 2026-12-06 06:58 PST DONE [KV-RESET] ot-push-main otpush-tolerant-swine-3403984 on tolerant-swine: rc=0 after 138 s, ended 06:58:07, log /tmp/kvr_push.log, cmd: ot-push-main 
 - 2026-12-06 08:26 PST DONE [KV-RESET] ot-push-main otpush-tolerant-swine-2273789 on tolerant-swine: rc=0 after 152 s, ended 08:26:11, log /tmp/kvr_push2.log, cmd: ot-push-main 
 - 2026-12-06 08:41 PST DONE [KV-RESET] ot-run oth-ubuntu-497034-1796575090 on civil-redfish: rc=0 after 226 s, ended 16:41:49, log none, cmd: --mem 64 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-RESET -- bash tool/pos_run2.sh
+- 2026-12-06 08:43 PST DONE [KV-RESET] ot-push-main otpush-tolerant-swine-2818041 on tolerant-swine: rc=0 after 144 s, ended 08:43:28, log /tmp/kvr_push3.log, cmd: ot-push-main 
