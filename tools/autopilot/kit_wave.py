@@ -22372,7 +22372,8 @@ def visual_signoff_gated(cfg, rec):
     gated too: under the route gate they were held as stale WAIT-FORM and never routed; in signoff mode they route, so their
     count needs a verdict like any other."""
     return not (visual_gate_mode(cfg) not in ("signoff", "advisory") or cfg.get("wait_visual", True) is False
-                or (rec.get("kind") or "type") != "type")
+                or (rec.get("kind") or "type") != "type"
+                or rec.get("q_status") == "ROUTED")        # STAGE1-PROFILE (COORD 12-06): a stage-1 ROUTED item never waits for or is held by a visual verdict
 
 
 def signoff_visual_gate(ap_dir, job):
@@ -22552,7 +22553,7 @@ def visual_queue_publish(cfg, st):
             h = VISUAL_SIGNOFF + ": routed, verdict needed before SIGNED counts"
         elif rec.get("status") == "ROUTE-HELD" and h.startswith("WAIT-VISUAL"):
             pass
-        elif rec.get("status") == "ENQUEUED" and rec.get("visual_pending") and rec.get("q_status") not in ("FAIL", "CANCELLED", "SIGNED"):
+        elif rec.get("status") == "ENQUEUED" and rec.get("visual_pending") and rec.get("q_status") not in ("FAIL", "CANCELLED", "SIGNED", "ROUTED"):
             h = "WAIT-VISUAL-ADVISORY: routed anyway, verdict pending"       # FLEET-WATCH-R5 11-21: the GEOM queue stays as an advisory list
         else:
             continue

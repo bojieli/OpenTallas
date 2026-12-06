@@ -63,3 +63,12 @@ def test_routed_pilot_proves_class_for_pilot_purposes_only():
     assert signed == {"cls_a"} and live == {"cls_b": 1}
     assert K.kpg_pilot_state(st, "s81", "a") == "SIGNED" and K.kpg_pilot_state(st, "s81", "b") == "LIVE"
     assert "ROUTED" not in K.SIGNED_Q and "ROUTED" not in K.TEMPLATE_SIGNED_JOB and "ROUTED" not in K.GRT_ARM_SIGNED
+
+
+def test_routed_skips_visual_gate_signed_does_not():
+    cfg = {"visual_gate": "signoff"}
+    with mock.patch.object(K, "visual_gate_mode", return_value="signoff"):
+        base = {"die": "s81", "item": "a", "kind": "type", "status": "ENQUEUED"}
+        assert K.visual_signoff_gated(cfg, dict(base, q_status="SIGNED")) is True
+        assert K.visual_signoff_gated(cfg, dict(base, q_status="RUNNING")) is True
+        assert K.visual_signoff_gated(cfg, dict(base, q_status="ROUTED")) is False
