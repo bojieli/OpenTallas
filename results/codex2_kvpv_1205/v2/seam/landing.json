@@ -1,0 +1,21 @@
+{
+  "E": {
+    "pins": 672,
+    "endpoint_classes": {
+      "kv_cland_w672_ns_3ae78": 672
+    },
+    "max_um": 279.55,
+    "p90_um": 276.24600000000004,
+    "over405": 0
+  },
+  "W": {
+    "pins": 672,
+    "endpoint_classes": {
+      "DFFLQNx1_ASAP7_75t_R": 2687,
+      "DFFLQNx2_ASAP7_75t_R": 1
+    },
+    "max_um": 343.428,
+    "p90_um": 317.726,
+    "over405": 0
+  }
+}

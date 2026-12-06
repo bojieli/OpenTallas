@@ -1,0 +1,62 @@
+{
+  "E": [
+    {
+      "bits": 672,
+      "reachable": 671,
+      "over405": 0,
+      "maximum": 389.86,
+      "p90": 376.181
+    },
+    {
+      "bits": 672,
+      "reachable": 672,
+      "over405": 0,
+      "maximum": 389.59,
+      "p90": 375.857
+    },
+    {
+      "bits": 672,
+      "reachable": 672,
+      "over405": 0,
+      "maximum": 17.903,
+      "p90": 12.737
+    }
+  ],
+  "W": [
+    {
+      "bits": 672,
+      "reachable": 671,
+      "over405": 0,
+      "maximum": 402.857,
+      "p90": 397.673
+    },
+    {
+      "bits": 672,
+      "reachable": 672,
+      "over405": 0,
+      "maximum": 403.127,
+      "p90": 397.457
+    },
+    {
+      "bits": 672,
+      "reachable": 672,
+      "over405": 0,
+      "maximum": 402.857,
+      "p90": 397.42
+    },
+    {
+      "bits": 672,
+      "reachable": 672,
+      "over405": 0,
+      "maximum": 402.317,
+      "p90": 397.187
+    },
+    {
+      "bits": 672,
+      "reachable": 672,
+      "over405": 0,
+      "maximum": 18.165,
+      "p90": 13.981
+    }
+  ]
+}

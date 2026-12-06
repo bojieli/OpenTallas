@@ -1,0 +1,37 @@
+{
+  "fixed_updates": {
+    "L2393": 1
+  },
+  "affected_compiler_lanes": {
+    "L2393": {
+      "src": {
+        "bus": "o_vport_W_N_vo",
+        "part": "pv_S_2"
+      },
+      "dst": {
+        "bus": "i_vport_W_N_vo_d2",
+        "part": "pv_S_3"
+      },
+      "changes": {
+        "cycles": [
+          8,
+          9
+        ],
+        "fixed": [
+          3,
+          4
+        ],
+        "natural": [
+          8,
+          9
+        ]
+      }
+    }
+  },
+  "sv_sha256": "5c5bba8c94bf6d6a816522e9bf8dcaf575610171d952cd9f1fcd7ec2dfa0071d",
+  "compiler_sha256": "93d4ec52b6562864dca741c6b5512d11ecd1a727ee1e5c59e6e20aa734ad7d85",
+  "west_new_stations": 4,
+  "rtl_before_sha256": "bcf8705f91c6dccfa3aba7564ce90ac32345aa1faa5d199ee43b8bdfbbd4374c",
+  "rtl_after_sha256": "c40dbe131336bb3af48e6a3f1898686c5cf65e58084deb04375096b0fd70320c",
+  "new_registers_per_v2": 672
+}

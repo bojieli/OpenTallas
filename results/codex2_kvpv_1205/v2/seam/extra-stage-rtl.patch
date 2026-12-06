@@ -1,0 +1,20 @@
+--- a/rtl/kv3_pv_v2_part_bound.sv
++++ b/rtl/kv3_pv_v2_part_bound.sv
+@@ -37548,7 +37548,7 @@
+     ot_dp_st #(.W(268)) u_bout_o_vport_E_N_vo_d1 (.clk(clk), .rst_n(rst_n), .d(i_vport_E_N_vo_p_q[267:0]), .ea(rst_n), .q(o_vport_E_N_vo_d1[267:0]), .eq(o_vport_E_N_vo_d1[268]));
+     ot_dp_st #(.W(268)) u_bout_o_vport_E_N_vo_d2 (.clk(clk), .rst_n(rst_n), .d(o_vport_E_N_vo_d2_is2_q), .ea(o_vport_E_N_vo_d2_is2_eq), .q(o_vport_E_N_vo_d2[267:0]), .eq(o_vport_E_N_vo_d2[268]));
+     ot_dp_st #(.W(268)) u_bout_o_vport_E_N_vo_d3 (.clk(clk), .rst_n(rst_n), .d(o_vport_E_N_vo_d3_is2_q), .ea(o_vport_E_N_vo_d3_is2_eq), .q(o_vport_E_N_vo_d3[267:0]), .eq(o_vport_E_N_vo_d3[268]));
+-    ot_dp_st #(.W(671)) u_bout_o_vport_W_N_vo (.clk(clk), .rst_n(rst_n), .d(o_vport_W_N_vo_is2_q), .ea(o_vport_W_N_vo_is2_eq), .q(o_vport_W_N_vo[670:0]), .eq(o_vport_W_N_vo[671]));
++    ot_dp_st #(.W(671)) u_bout_o_vport_W_N_vo (.clk(clk), .rst_n(rst_n), .d(o_vport_W_N_vo_is3_q), .ea(o_vport_W_N_vo_is3_eq), .q(o_vport_W_N_vo[670:0]), .eq(o_vport_W_N_vo[671]));
+     ot_dp_st #(.W(1056)) u_ft_ft0_o_0 (.clk(clk), .rst_n(rst_n), .d(ft0_i[1055:0]), .ea(ft0_i[1056]), .q(ft0_o_s0[1055:0]), .eq(ft0_o_s0[1056]));
+     ot_dp_st #(.W(1056)) u_ft_ft0_o_1 (.clk(clk), .rst_n(rst_n), .d(ft0_o_s0[1055:0]), .ea(ft0_o_s0[1056]), .q(ft0_o_s1[1055:0]), .eq(ft0_o_s1[1056]));
+     ot_dp_st #(.W(1056)) u_ft_ft0_o_2 (.clk(clk), .rst_n(rst_n), .d(ft0_o_s1[1055:0]), .ea(ft0_o_s1[1056]), .q(ft0_o_s2[1055:0]), .eq(ft0_o_s2[1056]));
+@@ -76265,5 +76265,8 @@
+     ot_dp_lk #(.W(1)) u_fl_pd4_ram_pdram_5_255_sg1 (.clk(clk), .d(pd4_ram_pdram_5_255_sgq0), .q(fl_pd4_ram_pdram_5_255_sg1));
+     ot_dp_lk #(.W(1)) u_fl_pd4_ram_pdram_5_255_sg2 (.clk(clk), .d(pd4_ram_pdram_5_255_sgq1), .q(fl_pd4_ram_pdram_5_255_sg2));
+     ot_dp_lk #(.W(1)) u_fl_pd4_ram_pdram_5_255_sg3 (.clk(clk), .d(pd4_ram_pdram_5_255_sgq2), .q(fl_pd4_ram_pdram_5_255_sg3));
++    wire [670:0] o_vport_W_N_vo_is3_q;
++    wire o_vport_W_N_vo_is3_eq;  // kit_istations
++    ot_dp_st #(.W(671)) u_ist_o_vport_W_N_vo_3 (.clk(clk), .rst_n(rst_n), .d(o_vport_W_N_vo_is2_q), .ea(o_vport_W_N_vo_is2_eq), .q(o_vport_W_N_vo_is3_q), .eq(o_vport_W_N_vo_is3_eq));  // kit_istations: FIRM plan station
+ endmodule
+ `default_nettype wire

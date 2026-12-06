@@ -1,0 +1,68 @@
+{
+  "total_checked_FFs": 5376,
+  "changed_local_clock_nets": 0,
+  "changed_root_taps": 0,
+  "banks": {
+    "E": [
+      {
+        "bank": "u_bin_i_vport_E_N_vo_d3_p",
+        "taps": {
+          "clk_t46": 367,
+          "clk_t47": 305
+        }
+      },
+      {
+        "bank": "u_ist_o_vport_E_N_vo_0",
+        "taps": {
+          "clk_t54": 400,
+          "clk_t55": 272
+        }
+      },
+      {
+        "bank": "u_bout_o_vport_E_N_vo",
+        "taps": {
+          "clk_t73": 304,
+          "clk_t62": 368
+        }
+      }
+    ],
+    "W": [
+      {
+        "bank": "u_bin_i_vport_W_N_vo_d3_p",
+        "taps": {
+          "clk_t4": 477,
+          "clk_t5": 195
+        }
+      },
+      {
+        "bank": "u_ist_o_vport_W_N_vo_0",
+        "taps": {
+          "clk_t17": 537,
+          "clk_t81": 108,
+          "clk_t18": 27
+        }
+      },
+      {
+        "bank": "u_ist_o_vport_W_N_vo_1",
+        "taps": {
+          "clk_t40": 646,
+          "clk_t39": 26
+        }
+      },
+      {
+        "bank": "u_ist_o_vport_W_N_vo_2",
+        "taps": {
+          "clk_t53": 439,
+          "clk_t54": 233
+        }
+      },
+      {
+        "bank": "u_bout_o_vport_W_N_vo",
+        "taps": {
+          "clk_t69": 85,
+          "clk_t73": 587
+        }
+      }
+    ]
+  }
+}
