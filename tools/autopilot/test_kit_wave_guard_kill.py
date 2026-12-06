@@ -77,6 +77,12 @@ class Step(unittest.TestCase):
 
 
 class QueueRoute(unittest.TestCase):
+    def test_missing_queue_discards_unconsumed_previous_collection(self):
+        stale = ({"die": "hbm", "item": "t1"}, "FAIL", "signoff", "TIMING", "old")
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(KW, "QUEUE_OUTCOMES", [stale]):
+            self.assertEqual(KW.follow_queue({}, d, {}), 0)
+            self.assertEqual(KW.QUEUE_OUTCOMES, [])
+
     def outcome(self, hit):
         rec = {"die": "qwen_compute", "item": "slw_st_b_v1", "attempt": 3, "q_updated": time.time(), "q_hosts": ["epyc10"], "block_sha": "b1"}
         st = {}

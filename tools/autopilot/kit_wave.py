@@ -23315,6 +23315,7 @@ def queue_class(j):
 def follow_queue(st, ap_dir, notices, stops=None):
     """join ENQUEUED wave items with their autopilot queue job (same kit path); a new terminal queue state is reported
     once to the die owner's grouped notice"""
+    QUEUE_OUTCOMES.clear()  # A failed or interrupted previous collect cannot contribute to this tick.
     try:
         jobs = json.loads((Path(ap_dir) / "state.json").read_text()).get("jobs") or {}
     except (OSError, ValueError):
