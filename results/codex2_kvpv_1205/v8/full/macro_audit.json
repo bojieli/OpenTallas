@@ -1,0 +1,50 @@
+{
+  "generated_srams": 7,
+  "physical_macros": 18,
+  "actual_sram_size_um": [
+    94.824,
+    41.064
+  ],
+  "macro_channels": {
+    "errors": [],
+    "info": {
+      "applies": true,
+      "macros": 18,
+      "columns": 3,
+      "min_channel_um": 10.8,
+      "min_channel_note": "10.8 um = 2x4.32 halo + 8 rows, HBM-MU-QUAD-6 ASK pending COORD ruling"
+    }
+  },
+  "clock_entry_clear": {
+    "errors": [
+      "io.tcl: clock entry clk_c0 (241.44, 138.272) over macro kv3_pv_pair#0 [52.224, 43.2, 432.384, 233.28]",
+      "io.tcl: clock entry clk_c1 (241.44, 432.032) over macro kv3_pv_pair#1 [52.224, 336.96, 432.384, 527.04]",
+      "io.tcl: clock entry clk_c2 (241.44, 1192.35) over macro kv3_pv_pair#2 [52.224, 1097.28, 432.384, 1287.36]",
+      "io.tcl: clock entry clk_c3 (241.44, 898.528) over macro kv3_pv_pair#3 [52.224, 803.52, 432.384, 993.6]",
+      "io.tcl: clock entry clk_c5 (827.68, 432.032) over macro kv3_pv_pair#5 [637.2, 336.96, 1017.36, 527.04]",
+      "io.tcl: clock entry clk_c6 (827.68, 1192.35) over macro kv3_pv_pair#6 [637.2, 1097.28, 1017.36, 1287.36]",
+      "io.tcl: clock entry clk_c7 (827.68, 898.528) over macro kv3_pv_pair#7 [637.2, 803.52, 1017.36, 993.6]",
+      "io.tcl: clock entry clk_c8 (827.68, 138.272) over macro kv3_pv_pair#8 [637.2, 43.2, 1017.36, 233.28]"
+    ],
+    "info": {
+      "applies": true,
+      "entries": 145,
+      "macros": 18,
+      "core_tap_via_stack_over_macro": [
+        "clk_c4 over ot_qwen_tp8_pv_join_t#4 (macro metal <= M5, entry M7)",
+        "clk_c9 over ot_qwen_tp8_pv_join_t#9 (macro metal <= M5, entry M7)",
+        "clk_c10 over kv_cland_w1057_ns_94a44#10 (macro metal <= M5, entry M7)"
+      ]
+    }
+  },
+  "macro_pin_grid": {
+    "errors": [],
+    "info": {
+      "applies": true,
+      "macros": 18,
+      "pins": 54025,
+      "tracks": "make_tracks.tcl",
+      "worst_off_nm": 0.0
+    }
+  }
+}

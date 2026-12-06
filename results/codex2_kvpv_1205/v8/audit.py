@@ -46,11 +46,19 @@ def audit(kit, original):
         result[name]={"source":src,"pin_um":p["xy_um"],"source_um":taps[src],
                       "manhattan_um":round(sum(abs(a-b) for a,b in zip(p["xy_um"],taps[src])),4)}
     oldrtl=(original/"rtl/kv3_pv_v8e_part_bound.sv").read_text()
+    moved_taps={}
     for name,rec in result.items():
         pattern=rf"(assign\s+{name}\s*=\s*)clk(?:_t[0-9]+)?(\s*;)"
+        previous=re.search(rf"assign\s+{name}\s*=\s*(clk(?:_t[0-9]+)?)\s*;",oldrtl).group(1)
+        if previous!=rec["source"]:
+            assert moved_taps.setdefault(previous,rec["source"])==rec["source"]
         oldrtl,n=re.subn(pattern,lambda m:m[1]+rec["source"]+m[2],oldrtl)
         assert n==1,(name,n)
-    assert oldrtl==rtl,"emitted bound RTL differs beyond the declared forwarded clock assignments"
+    for previous,new in moved_taps.items():
+        old=f"input wire {previous}  /* planned physical tap: forwarded-clock export only */"
+        assert oldrtl.count(old)==1,previous
+        oldrtl=oldrtl.replace(old,old.replace(previous,new,1))
+    assert oldrtl==rtl,"emitted bound RTL differs beyond the declared forwarded clock assignments and their two export-only tap declarations"
     assert not errors,errors
     return {"period_ps":833,"type":"kv3_pv_v8e","original_geometry_errors":before,
             "geometry_errors":errors,"ft0_clock_input_um":edges["fclk_in_ft0_i"],"outputs":result,

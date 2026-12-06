@@ -1,0 +1,85 @@
+{
+ "tree": "/srv/opentallas-scratch3/claude/CODEX-J/kit",
+ "plan": "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json",
+ "plan_sha256": "0ca36f2a22e164a17e44980c8e455f923f56242c355b95da047609ba5ad40a3d",
+ "result": "FAIL",
+ "findings": [
+  "FAIL GENDRY-SKIPPED 1 changed type(s) were NOT generated, so nothing is proven for them: kv3_pv_v8e (a kit-RTL type needs --elab-dir with a finished bind OUT; a timeout needs $OT_PRE_GENDRY_TIMEOUT_S or a rerun)"
+ ],
+ "advisories": [],
+ "passes": [
+  "PASS START-SETTLE root_settle_cycles 734 >= ready bound 734; boot_budget raw_reset_release_max_cycles 385 == plan max release 385; sidecar /srv/opentallas-scratch3/claude/CODEX-J/kit/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_kvdie_row6_1201.json"
+ ],
+ "pre_record": {
+  "record": "PRE-RECORD-1125",
+  "passes": [
+   "PASS START-SETTLE root_settle_cycles 734 >= ready bound 734; boot_budget raw_reset_release_max_cycles 385 == plan max release 385; sidecar /srv/opentallas-scratch3/claude/CODEX-J/kit/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_kvdie_row6_1201.json"
+  ],
+  "levels": "9c2e293d3cbc",
+  "tree": "/srv/opentallas-scratch3/claude/CODEX-J/kit",
+  "plan": "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json",
+  "plan_sha256": "0ca36f2a22e164a17e44980c8e455f923f56242c355b95da047609ba5ad40a3d",
+  "asbuilt": "physical/die_plan/qwen_kvsys/plan_of_record/asbuilt_C3_ROW6.json",
+  "asbuilt_sha256": "8ad03fb85a0a8898d53079bab0931414fb3e7d6d89329f4137717bb9b77025fa",
+  "baseline": "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-INT-R3.json",
+  "baseline_sha256": "5974a7f6a57773dd911f1169c9432520e3086d03ce51831f7c45f1ce25f75971",
+  "types": [
+   "kv3_pv_v8e"
+  ],
+  "skip": [
+   "ABSPATH",
+   "ABSTRACT-BLANKET-OBS",
+   "ADVISORY",
+   "DEPTH",
+   "FENCEGEOM",
+   "FTSITE",
+   "HALOCORNER",
+   "INOUTLINE",
+   "LATPKG",
+   "R8BOUND",
+   "R8STALE",
+   "ROWS",
+   "RSTNAMES",
+   "RSTPIN",
+   "RSTREACH",
+   "SOFTREACH",
+   "STALETABLE",
+   "STNINV",
+   "STNXREF",
+   "STRAPREACH",
+   "TAPREACH",
+   "TOOLSTALE",
+   "TREEPRE"
+  ],
+  "tools": "/srv/opentallas-scratch3/claude/CODEX-J/kit/tools/die_plan",
+  "result": "FAIL",
+  "fails": [
+   "FAIL GENDRY-SKIPPED 1 changed type(s) were NOT generated, so nothing is proven for them: kv3_pv_v8e (a kit-RTL type needs --elab-dir with a finished bind OUT; a timeout needs $OT_PRE_GENDRY_TIMEOUT_S or a rerun)"
+  ],
+  "warns": [
+   "WARN TAPNAME 38 density type(s) with a clock section identical to base physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-INT-R3.json not re-solved (OT_TAPNAME_ALL=1 solves all)",
+   "WARN MONLEG-REACH-SRC-SUMMARY 109 sources on 10 types over 405 um (20 over 900, max 1356); fix: rows_s81_monleg.py PLAN_IN PLAN_OUT --src, then rows_s81_monleg_src.py for the rest; listed 8 types",
+   "WARN GENDRY-KITRTL kv3_pv_v8e: kit-RTL type (no bus.leaf / contents[].bind, a pad no contents[].bind names, or the landing observer is not a plan leaf: the kit builds it from the bound RTL via bind.py kit-rtl); not generated dry without a finished error-free bind OUT (--elab-dir with bind_report.json)",
+   "WARN GENDRY-SUMMARY 0 changed type(s) generated dry (0 kit-RTL from the bound RTL), 1 kit-RTL classified not generated, 1 failed; wave kit_rtl mode bind (default for die qwen_kvsys (kit_wave.json not readable here; every live wave die runs kit_rtl bind/script)); clock-landing /srv/opentallas-scratch3/claude/CODEX-J/kit/physical/die_plan/qwen_kvsys/plan_of_record/sidecar_kvdie_row6_1201.json (as-built clock_landing_table (as the wave))",
+   "WARN ROWSINK skipped: asbuilt.compose renames table members (bind _compose_rename)"
+  ],
+  "advisories": 0,
+  "seconds": 1138,
+  "time": 1796526328,
+  "reset_forms": {
+   "kv3_pv_v8e": "de4d0d37e991f088041f9c0ff770c18a858fb6fd86482ae92d886b1d46c24ec1"
+  },
+  "crash_warn": false
+ },
+ "reset_forms": {
+  "kv3_pv_v8e": "de4d0d37e991f088041f9c0ff770c18a858fb6fd86482ae92d886b1d46c24ec1"
+ },
+ "reset_receipt": {
+  "resign_required": [],
+  "no_receipt": []
+ },
+ "base": "physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-INT-R3.json",
+ "inherited": [],
+ "gone": [],
+ "changed": []
+}

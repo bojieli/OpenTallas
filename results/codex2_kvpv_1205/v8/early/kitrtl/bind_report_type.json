@@ -1,0 +1,23 @@
+{
+ "basis": {
+  "kind": "bind_stream_record",
+  "records": {
+   "kv3_pv_v8e": {
+    "context_sha256": "bb429403b37b24d29358bf295e6f3d31c89ecb1382f9aee0a5a695fcc03fc587",
+    "plan_sha256": "0ca36f2a22e164a17e44980c8e455f923f56242c355b95da047609ba5ad40a3d",
+    "run_id": "20261206T023332-7-c2277243b75a"
+   }
+  }
+ },
+ "errors": [],
+ "n_errors": 0,
+ "proof": {
+  "multiply_bound": 0,
+  "tied": 0,
+  "unbound": 0,
+  "undriven": 0
+ },
+ "schema": "opentallas.bind_report_type.v1",
+ "type": "kv3_pv_v8e",
+ "unmapped": 0
+}
