@@ -111,3 +111,16 @@ def test_shift_row_y_moves_cores_not_pins():
     import pytest
     with pytest.raises(ValueError):
         LG.shift_row(t, 0.0, dy=400.0)
+
+
+def test_band_leaves_landing_rects_free():
+    t = mk()
+    base, _ = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]))
+    x, y = base[0]["bit_sites_um"][0][0]
+    t["clock"] = dict(band_fixed_um=dict(monitor=dict(rect_um=[x - 3.0, y - 3.0, x + 6.0, y + 3.0])))
+    out, led = FB.band_type(None, "t", t, pins=pins(t["ft_slots"][0]))
+    assert led[0]["form"] == "band", led
+    r = t["clock"]["band_fixed_um"]["monitor"]["rect_um"]
+    for st in out[0]["bit_sites_um"]:
+        for a, b in st:
+            assert not (a < r[2] and a + FB.CELL[0] > r[0] and b < r[3] and b + FB.CELL[1] > r[1])

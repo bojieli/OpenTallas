@@ -204,6 +204,28 @@ def band_slot(slot, a, b, w, h, width, use, alloc, budget=REACH):
     return sites, led
 
 
+def reserved_rects(t):
+    """(x0, y0, x1, y1) areas of the type the ft band must leave free: every clock landing / reader-start band rectangle of the plan
+    (kit OT_CLAND reserves them for their flops; t60 u_cland_monitor_0 had no legal site under band ft registers) and the exact
+    internal-station banks."""
+    out = []
+
+    def walk(o, key=""):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, str(k))
+        elif isinstance(o, list):
+            if "rect" in key and len(o) == 4 and all(isinstance(v, (int, float)) for v in o):
+                out.append(tuple(map(float, o)))
+            else:
+                for v in o:
+                    walk(v, key)
+    walk(t.get("clock") or {})
+    import ft_spread
+    out += [(x, y, x + cw, y + ch) for x, y, cw, ch in ft_spread.exact_station_sites(t)]
+    return out
+
+
 def band_type(P, tn, t, slots=None, pins=None, reach=REACH):
     """-> (slots with the banded ones carrying regs_um / bit_sites_um, ledger).  Off (cfg absent / falsy) = slots unchanged."""
     slots = list(t.get("ft_slots", []) or []) if slots is None else list(slots)
@@ -222,6 +244,8 @@ def band_type(P, tn, t, slots=None, pins=None, reach=REACH):
     want = cfg.get("slots")
     alloc = RowAllocator((MARGIN, MARGIN, w - MARGIN, h - MARGIN), blocked=boxes, cell_size=CELL, column_pitch=2.16, row_pitch=.27,
                          origin=(MARGIN, MARGIN))
+    for r in reserved_rects(t):
+        alloc.reserve_rectangle(r)
     for s in slots:                                   # sites the plan fixed for slots we do not band stay reserved
         if s.get("bit_sites_um") and (want is not None and s["name"] not in want):
             cw, ch = s.get("bit_site_cell_um") or CELL
@@ -335,7 +359,7 @@ def plan_row(raw, types_re, dx, width, sides=SIDES, reach=REACH, set_key=False, 
                 work["partition_types"][tn] = t
         base = t
         if sx or sy:
-            t = LG.shift_row(base, sx, dy=sy)
+            t = LG.shift_row(base, sx, **({"dy": sy} if sy else {}))
             bad = [x for x in LG.check_rows(base, t, tn) if "RASTER" not in x and not (sy and "y moved without --dy" in x)]   # outline unchanged by the shift
             if bad:
                 raise ValueError("%s: shift check %s" % (tn, "; ".join(bad)))
