@@ -74,6 +74,12 @@ CHECKS (each PASS / FAIL / NOT RUN; SIGNED only if every blocking check PASSes):
                 islands with terminals, floating shapes, no terminal) is verdict REPORT: recorded, never a reason.
                 Log, census, island dumps and PSM error files in <out>/pg_connectivity/.  Records from before the gate
                 (no policy.pg_connectivity, no result) carry no such check.
+  short_scan    (LIB-INTEG 12-05) metal overlap between two DIFFERENT nets on any layer of the final routed ODB, read from    blocking
+                the database geometry (odb_short_scan.py --no-macro, same image), never from the router's count (ECO-SHORT:
+                DRT re-routes FIXED nets in its own model, so its 0 need not describe the database).  PASS only for a scan
+                that ran, read routed shapes and found 0; shorts = FAIL; not run / crashed / no report = NOT RUN; both block
+                every profile.  Net-against-macro overlaps are not scanned here (merged-GDS DRC / check_drc cover them).
+                Records from before the gate (no policy.short_scan, no result) carry no such check.
 
 OCV / DERATES: the verdict applies NO timing derate; (OWNER 12.24b/c) TT setup is nominal (no setup uncertainty), FF
 hold keeps the 25 ps hold uncertainty.  For visibility
@@ -103,6 +109,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 
@@ -411,6 +418,7 @@ SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualifi
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
 OPTIONAL_SIGNOFF_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl",      # PG-AUDIT: a missing checker never blocks
                            "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
+                           "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
                            "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
 
@@ -2577,6 +2585,89 @@ def pg_connectivity_guard(rec):
     return rec
 
 
+# ---- all-layer short scan (LIB-INTEG 12-05, ECO-SHORT / REVIEW-R3 Q1) ------------------------------------------------
+SHORT_SCAN_TOOL = "odb_short_scan.py"
+SHORT_SCAN_SCHEMA = "opentallas.signoff_short_scan.v1"
+SHORT_SCAN_FALLBACK = "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/odb_short_scan.py"
+
+
+def short_scan_tool(fallback=SHORT_SCAN_FALLBACK):
+    """the scanner next to this signoff.py, else (a kit whose signoff.py was refreshed alone) the runtime release copy"""
+    for p in (os.environ.get("OT_SHORT_SCAN_TOOL"), HERE / SHORT_SCAN_TOOL, fallback):
+        if p and Path(p).is_file():
+            return Path(p)
+    return None
+
+
+def short_scan_result(report, rc, **info):
+    """report: the odb_short_scan JSON (None when unreadable).  -> the record entry.  A scan that did not run, did not
+    exit 0 or read no signal wire is NOT RUN, never zero shorts."""
+    def not_run(why):
+        return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="NOT RUN", reason=why, shorts=None)
+    if not isinstance(report, dict):
+        return not_run(f"ERROR: no readable scan report (rc {rc})")
+    stats = report.get("stats") or {}
+    n = report.get("shorts")
+    if rc != 0 or not isinstance(n, int):
+        return not_run(f"ERROR: scan exit {rc}, shorts {n!r}")
+    if not report.get("shapes") or not stats.get("wired"):
+        return not_run(f"ERROR: nothing routed was read (shapes {report.get('shapes')}, wired nets {stats.get('wired')})")
+    sites = report.get("sites") or []
+    return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n,
+                short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
+                fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),
+                first=[dict(layer=x["layer"], a=x["a"], b=x["b"], bbox_um=x["bbox_um"]) for x in sites[:20]])
+
+
+def run_short_scan(disc, out, image=IMAGE, docker="sudo docker"):
+    """scan the final routed database in the sign-off image; evidence in <out>/short_scan/; never raises"""
+    t0 = time.time()
+    info = dict(odb=disc.get("odb"), image=image, scope="net/net (signal and supply), every layer, database geometry")
+    try:
+        db = Path(disc["odb"]).resolve()
+        tool = short_scan_tool()
+        if not db.is_file() or tool is None:
+            return short_scan_result(None, None, **info) | dict(
+                reason=f"ERROR: routed database missing: {db}" if tool else f"ERROR: {SHORT_SCAN_TOOL} not in this sign-off bundle")
+        od = Path(out).resolve() / "short_scan"
+        od.mkdir(parents=True, exist_ok=True)
+        for old in (od / "short_scan.json", od / "scan.log"):
+            old.unlink(missing_ok=True)
+        shutil.copyfile(tool, od / SHORT_SCAN_TOOL)
+        info.update(odb_sha256=_sha_file(db), tool_sha256=_sha_file(od / SHORT_SCAN_TOOL), tool=str(tool), log=str(od / "scan.log"))
+        stage = " --label org.opentallas.stage=routed-final-signoff" if final_routed_inputs(disc) else ""
+        cmd = (f"{docker} run --rm --network none --name so_{os.getpid()}_short_{info['odb_sha256'][:10]}{stage} "
+               f"-v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out "
+               f"-e OT_SHORT_SCAN_ARGS={shlex.quote('/input.odb --out /out/short_scan.json --no-macro --max-list 200')} "
+               f"{shlex.quote(image)} {OPENROAD} -no_init -python -exit /out/{SHORT_SCAN_TOOL}")
+        (od / "cmd.sh").write_text(cmd + "\n")
+        with open(od / "scan.log", "w") as lf:
+            rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
+        try:
+            rep = json.loads((od / "short_scan.json").read_text())
+        except (OSError, ValueError):
+            rep = None
+        info.update(report_file=str(od / "short_scan.json"), wall_s=round(time.time() - t0, 1))
+        return short_scan_result(rep, rc, **info)
+    except Exception as exc:  # noqa: BLE001 - fail closed: a crash of the scan is not zero shorts
+        return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="NOT RUN", shorts=None, reason=f"ERROR: {type(exc).__name__}: {str(exc)[:200]}")
+
+
+def short_scan_check(rec):
+    """-> checks.short_scan, or None for a record from before the gate (no policy.short_scan and no result)"""
+    res = rec.get("short_scan")
+    if res is None:
+        if (rec.get("policy") or {}).get("short_scan") != "required":
+            return None
+        return dict(verdict="NOT RUN", shorts=None, reason="no short-scan result in the record")
+    keep = {k: res.get(k) for k in ("verdict", "shorts", "short_pairs", "reason", "odb_sha256", "report_file", "scope")}
+    keep["verdict"] = res.get("verdict") if res.get("verdict") in ("PASS", "FAIL") else "NOT RUN"
+    if keep["verdict"] == "PASS" and res.get("shorts") != 0:
+        keep["verdict"] = "FAIL" if isinstance(res.get("shorts"), int) else "NOT RUN"
+    keep["first"] = (res.get("first") or [])[:3]
+    return {k: v for k, v in keep.items() if v is not None or k == "shorts"}
+
+
 # ---- record checks -------------------------------------------------------------------------------------------------
 INSERTION_BAND_SCHEMA = "opentallas.insertion_band.v1"
 
@@ -3376,6 +3467,9 @@ def evaluate(rec, insertion_target=None):
         e = sdc_lint.ft_model_errors(fm.get("declaration") or {}, fm.get("model"), require_characterised=True)
         put("ft_interface", "FAIL" if e else "PASS", errors=e[:10], model=fm.get("path"),
             arcs=(fm.get("model") or {}).get("arcs"))
+    sc = short_scan_check(rec)                        # LIB-INTEG 12-05: database-geometry shorts, every new sign-off
+    if sc is not None:
+        put("short_scan", sc.pop("verdict"), **sc)
     # OT_LEC_SUPERSET_VEC obligation (only kits whose LEC receipts used the flag; re-read on every evaluation, so a
     # 'verdict' re-run sees a routed LEC finished after the corner sessions)
     lp = lec_superset_problems(kit_lec_receipts((rec.get("inputs") or {}).get("kit")))
@@ -3391,7 +3485,7 @@ def evaluate(rec, insertion_target=None):
             (("lec_superset",) if "lec_superset" in ch else ()) + (("timing_modes",) if "timing_modes" in ch else ()) + \
             (("netlist_alias",) if "netlist_alias" in ch else ()) + (("fwd_pads",) if "fwd_pads" in ch else ()) + \
             (("merged_gds_drc",) if "merged_gds_drc" in ch else ()) + \
-            (("pg_connectivity",) if "pg_connectivity" in ch else ()) + \
+            (("pg_connectivity",) if "pg_connectivity" in ch else ()) + (("short_scan",) if "short_scan" in ch else ()) + \
             (("latch_swap",) if ch.get("latch_swap", {}).get("verdict") in ("PASS", "FAIL") else ()):
         v = ch[k]["verdict"]
         if v != "PASS" and not (k == "pg_connectivity" and v != "FAIL"):          # REPORT: never a reason
@@ -3715,7 +3809,7 @@ def cmd_run(a):
                .astimezone().isoformat(timespec="seconds"), host=os.uname().nodename, inputs=disc,
                policy=dict(period_ps=PERIOD_PS, **mrec,
                            spread_max_ps=SPREAD_MAX_PS, spread_corners=list(SPREAD_CORNERS),
-                           pg_connectivity="required",
+                           pg_connectivity="required", short_scan="required",
                            insertion_tol_ps=INSERTION_TOL_PS, fanout_max=FANOUT_MAX,
                            ff_vclk=a.ff_vclk, ff_vclk_contract=a.ff_vclk_contract, insertion_bound=bound,
                            ff_vclk_bound_ps=disc.get("ff_bound_ps"),
@@ -3782,6 +3876,7 @@ def cmd_run(a):
     rec["latch_swap"] = latch_swap_check(disc)
     # PG-AUDIT 12-03: after the corner sessions (their memory is free again); ODB only
     rec["pg_connectivity"] = run_pg_connectivity(disc, out, a.image, a.docker)
+    rec["short_scan"] = run_short_scan(disc, out, a.image, a.docker)   # LIB-INTEG 12-05: shorts on the database geometry
     rec["children"] = child_bindings(rec["corners"])   # QC-PARENT-ECO 12-05: which child views this record was timed with
     if rec["children"]["unbound"]:
         print(f"SIGNOFF ADVISORY children: {rec['children']['unbound']} of {len(rec['children']['masters'])} macro masters "
