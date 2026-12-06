@@ -84,6 +84,7 @@ def classify(d, index, refs, now):
 
 REF_RX = re.compile(r"kw[0-9]+-wave-[0-9a-z]+/runs/[A-Za-z0-9_./-]+")
 ITEM_PREFIX_RX = re.compile(r"^(.*/items/[^/]+|.*/private/[^/]+/[^/]+)")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # RETIRE-FIX 12-06: python3 -I drops the script dir; the import below failed on every host
 import generated_tables as _GT      # OWNER 12-05: generated audit / census / listing tables never protect
 CENSUS_RX = re.compile(r"(TYPE-STATUS|OWNERS|SIGN-RATE|COUNT-|PLACE-CAUSES|CLASSES|CENSUS|CLOSED|closed-list|STATUS\.tsv|\.tsv$)", re.I)
 MAX_PATHS_PER_FILE = 200

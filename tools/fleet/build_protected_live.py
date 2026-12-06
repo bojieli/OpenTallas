@@ -100,6 +100,7 @@ def lane_dir_names(base):
     return sorted(out)
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # RETIRE-FIX 12-06: python3 -I drops the script dir; the import below failed on every host
 import generated_tables as _GT
 
 

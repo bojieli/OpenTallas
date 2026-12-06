@@ -99,3 +99,12 @@ class R(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_runs_under_isolated_python_from_other_cwd():
+    """RETIRE-FIX 12-06: the units run python3 -I (no script dir on sys.path); every import must still resolve."""
+    import subprocess, tempfile
+    here = os.path.dirname(os.path.abspath(__file__))
+    for mod in ("ot_wave_retire.py", "build_protected_live.py"):
+        r = subprocess.run([sys.executable, "-I", os.path.join(here, mod), "--help"], cwd=tempfile.gettempdir(), capture_output=True, text=True)
+        assert "ModuleNotFoundError" not in r.stderr, r.stderr
