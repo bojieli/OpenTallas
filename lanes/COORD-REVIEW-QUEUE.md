@@ -78996,3 +78996,16 @@ STATE CODEX3-HEADCLK. Branch claude/codex3-headclk-1206 at a6b36302d5c. epyc9 R 
 2026-12-06 05:56 PST
 STATE [CODEX3-COLREP] Two composition tiles SIGNED at 833 ps. ETILE epyc8 etile_fixed_tips_timing EXTRACTED TT +46.13 ps / internal FF +3.306411 ps, native 0, fresh 72 advisory, shorts 0, populated merged PASS. h10_r2 BFTILE epyc13 bft10_repair_export EXTRACTED TT +183.71 ps / internal FF +23.488281 ps, zero internal negatives, 21 exact measured tap rows per corner, native 0 BOUND-IDENTICAL, fresh 209 advisory, all-layer shorts 0/24,616,040, full populated merged PASS 0/0/0 with 314 exact same-pin landings and only ROM empty. Canonical signoff SIGNED, branch 53f6c9512da. Stock BFT wrapper returned 127 after complete PASS; exact input hashes, completed run records and canonical rejudge independently verified. Spine generator structural replay complete. Its routed seed EXTRACTED TT +13.67 ps / internal FF +11.004489 ps at 833 ps with 10 measured taps each, official native/antenna 0, fresh 230, shorts 0, merged FAIL 42 (40 M5 line ends, 2 V4 enclosure). Targeted spine repair running epyc13 oth-ubuntu-2939513-1796563461 DRT iter1 after 25 markers in iter0, not final. Export, stock seven-layout merge and exact timing staged. Full column epyc10 oth-ubuntu-67247-1796547863 native iter0 80%, latest interim 26 after 3h59 iteration elapsed, still active. Next: qualify spine repair from exact new ODB, continue native column and sealed follow-up checks.
 - 2026-12-06 05:57 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
+2026-12-06T13:59:17+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=4_cts.odb | [INFO GRT-0102] Start extra iteration 8/10
+epyc7 mus_pinonly exited | ot-run: RAN on epyc7 (unit oth-ubuntu-1552742-1796504592): exit 0 router=0 fresh_final=1923
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=4_cts.odb | cp /work/run/results/asap7/dp_dsdv_slice_c1x_C__t3/base/4_1_cts.odb /work/run/results/asap7/dp_dsdv_slice_c1x_C__t3/base/4_cts.odb
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
