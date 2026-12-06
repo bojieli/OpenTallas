@@ -1,0 +1,1 @@
+- 2026-12-06 00:49 PST DONE [COL-PLAN2-ckwi] ot-run oth-ubuntu-948256-1796546726 on loved-redfish: rc=0 after 229 s, ended 08:49:08 env=wave+0, log /srv/opentallas-scratch2/claude/COL-PLAN2-ckwi/b6ec_base.otlog, cmd: --hosts epyc7 --dir /srv/opentallas-scratch2/claude/COL-PLAN2-ckwi --mem 60 --threads 8 --priority plan --plan-job g0 -- bash /srv/opentalla
