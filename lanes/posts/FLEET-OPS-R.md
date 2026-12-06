@@ -2402,3 +2402,4 @@
 - 2026-12-05 21:54 PST NEEDS-ACTION [OT-TOOLS-SYNC -> FLEET-OPS-R5, FLEET-OPS-R7, COORD] rt/current replay FAILED on main 9f2a00cc7a93, current stays a173e5a9dc5f (attempt 1/3): tools/autopilot/test_publish_apply.py::test_bind_first_observes_remote_scope_and_still_stops_stalled_launch[False]
   [redirect] FLEET-OPS-R5 -> COORD (chain end FLEET-OPS-R7 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] FLEET-OPS-R5 -> FLEET-OPS-R7 (stood down; chain FLEET-OPS-R5 > FLEET-OPS-R7)
+- 2026-12-05 21:55 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays a173e5a9dc5f: exit 6 (see /home/ubuntu/merge-queue/log)
