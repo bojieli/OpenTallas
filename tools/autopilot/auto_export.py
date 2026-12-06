@@ -57,6 +57,24 @@ WINDOW_H = float(os.environ.get('OT_AUTO_EXPORT_WINDOW_H', 72))
 SCAN_H = float(os.environ.get('OT_AUTO_EXPORT_SCAN_H', 6))
 LANE = 'AUTO-EXPORT'
 RESERVE_GB = float(os.environ.get('OT_RTX_RESERVE_GB', 0))   # OWNER 12-06: export is never blocked by disk space (0 = no reserve gate; compress still runs below 100 GB)
+# OWNER 12-06 (COORD): the small record first.  A host unit's INDEX row (signoff json, hashes, metadata) is written as soon as its small files are copied
+# and verified, with no disk or archive dependency; the bulk payload (database, DEF, SPEF, netlist, Liberty/LEF, reports) is copied afterwards, best effort,
+# and never blocks the row or the count.  OT_RTX_SMALL_FIRST=0 restores the old all-or-nothing copy.
+SMALL_FIRST = os.environ.get('OT_RTX_SMALL_FIRST', '1') != '0'
+BULK_SUFFIX = ('.odb', '.def', '.spef', '.v', '.gds', '.lib', '.lef', '.gz', '.zst', '.rpt', '.log', '.png', '.svg', '.webp')
+LOST_FILE = os.environ.get('OT_RTX_LOST', os.path.join(os.path.expanduser('~'), '.local/state/ot-auto-export/pending_lost.txt'))
+
+
+def is_bulk(name):
+    return os.path.basename(name).lower().endswith(BULK_SUFFIX)
+
+
+def pending_lost(path=None):
+    """unit keys '<die>/<unit>' whose source is gone (terminated host / unreadable): the record stays pending, never retried"""
+    try:
+        return {ln.split('#')[0].strip() for ln in open(path or LOST_FILE) if ln.split('#')[0].strip()}
+    except OSError:
+        return set()
 SRC_TAG = 'AUTO-EXPORT-1118'
 
 
@@ -2032,6 +2050,11 @@ def rtx_pull(a):
             reports.append(dict(key=u['key'], ok=True, note='already in rtx INDEX', record_row=bool(u.get('supersedes'))))
             continue
         needs_copy = not os.path.exists(dest)
+        bulk_files = collections.OrderedDict()           # small-first: bulk files copied after the INDEX row (best effort)
+        if k in pending_lost():
+            if needs_copy:
+                say('PENDING-LOST %s (record kept, no retry)' % k)
+            continue
         if u.get('stage_only') and not needs_copy:
             continue                      # full copy already staged; it is indexed when the archive can take the record
         if needs_copy:
@@ -2065,9 +2088,12 @@ def rtx_pull(a):
             if u.get('mode') == 'host':     # OWNER split 11-18: the full record comes straight from the build host
                 err = None
                 groups = collections.OrderedDict()
+                small_first = SMALL_FIRST and not u.get('stage_only')
                 for d, f in u['files']:
-                    if not (substitute and f == 'signoff.json'):
+                    if not (substitute and f == 'signoff.json') and not (small_first and is_bulk(f)):
                         groups.setdefault(d, []).append(f)
+                    elif small_first and is_bulk(f):
+                        bulk_files.setdefault(d, []).append(f)
                 for d, fs in groups.items():
                     src = subprocess.Popen(SSH + [u['host'], 'nice -n 10 tar cf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -2091,7 +2117,7 @@ def rtx_pull(a):
                     reports.append(dict(key=u['key'], ok=False, err='rsync rc %d %s' % (c.returncode, c.stderr[-200:])))
                     continue
             os.rename(part, dest)
-        bad = [f for f, s in u['shas'].items() if stored_sha(dest, f) != s]
+        bad = [f for f, s in u['shas'].items() if not (bulk_files and is_bulk(f)) and stored_sha(dest, f) != s]
         if bad:
             say('rtx FAIL', k, 'sha mismatch or missing %s' % bad[:5])
             reports.append(dict(key=u['key'], ok=False, err='rtx sha mismatch %s' % bad[:5]))
@@ -2110,6 +2136,16 @@ def rtx_pull(a):
                         f.write(row)
         say('rtx done', k)
         reports.append(dict(key=u['key'], ok=True, record_row=bool(u.get('supersedes'))))
+        for d, fs in bulk_files.items():              # best effort, after the row: a failure here is logged, never retried, never uncounts
+            try:
+                src = subprocess.Popen(SSH + [u['host'], 'nice -n 10 tar cf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                dst = subprocess.run(['tar', 'xf', '-', '-C', dest], stdin=src.stdout, capture_output=True, timeout=6 * 3600)
+                src.stdout.close()
+                src.wait()
+                say('rtx bulk %s %s' % (k, 'ok' if not (src.returncode or dst.returncode) else 'FAILED (record kept, row counted) rc %s/%s' % (src.returncode, dst.returncode)))
+            except Exception as exc:       # noqa: BLE001
+                say('rtx bulk %s FAILED (record kept, row counted): %s' % (k, exc))
     send_receipts(a.hub, reports)
     try:      # FLEET-OPS 11-25: legacy-row record shas -> hub, unioned into the delete guard exported list
         leg = legacy_record_shas()
