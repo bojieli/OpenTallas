@@ -3,6 +3,9 @@
 set incremental [file exists /work/incremental-rank]
 if {$incremental} {foreach lib $::env(LIBS) {read_liberty $lib}}
 read_db /work/input.odb
+set shared_first_rank [file exists /work/shared-first-rank]
+if {$shared_first_rank} {source /work/pre_detail.tcl}
+set gated_library_prefix [expr {$shared_first_rank ? "corr2_" : "gate_"}]
 if {$incremental} {
     read_sdc /work/constraint.sdc
     set_clock_uncertainty 0 -setup [all_clocks]
@@ -31,7 +34,7 @@ foreach inst [$b getInsts] {
     set master [$inst getMaster]
     if {[$master isBlock]} {
         if {![regexp {kv3_head_eighth_(e[026])$} [$master getName] -> s] ||
-            [[$master getLib] getName] ne "gate_$s"} {error "ungated child [$inst getName]"}
+            [[$master getLib] getName] ne [format %s%s $gated_library_prefix $s]} {error "ungated child [$inst getName]"}
         lappend hard [$inst getBBox]
         incr macros
     }
@@ -98,7 +101,10 @@ foreach inst [$b getInsts] {
     incr unskew
 }
 puts "INGRESS prior second-skew capture pins restored=$unskew"
-if {$two} {
+if {$shared_first_rank} {
+    if {!$two} {error "shared first rank requires two-rank mode"}
+    source /work/shared_first_cut.tcl
+} elseif {$two} {
     source /work/two_cut.tcl
 } else {
 set cuts {}

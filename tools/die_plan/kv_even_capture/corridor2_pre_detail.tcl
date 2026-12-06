@@ -9,15 +9,19 @@ proc ea_sig {i} {
 }
 set ea_bound 0
 foreach tag {e0 e2 e6} {
- read_lef -library /work/macros/corr2_$tag.lef
  set lib [[ord::get_db] findLib corr2_$tag]
+ if {$lib eq "NULL"} {
+  read_lef -library /work/macros/corr2_$tag.lef
+  set lib [[ord::get_db] findLib corr2_$tag]
+ }
  if {$lib eq "NULL"} {error "lib corr2_$tag missing"}
  set name kv3_head_eighth_$tag
  set nm [$lib findMaster $name]
  foreach i [$ea_block getInsts] {
   if {[[$i getMaster] getName] ne $name} continue
   set before [ea_sig $i]
-  if {![$i swapMaster $nm] || $before ne [ea_sig $i]} {error "macro pin or placement drift: [$i getName]"}
+  if {[$i getMaster] ne $nm && ![$i swapMaster $nm]} {error "macro rebind failed: [$i getName]"}
+  if {$before ne [ea_sig $i]} {error "macro pin or placement drift: [$i getName]"}
   incr ea_bound
  }
 }

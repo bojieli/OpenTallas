@@ -1,0 +1,58 @@
+{
+  "design": "kv3_hgcol_ea",
+  "period_ps": 833,
+  "lane": "CODEX3-KVEA",
+  "host": "epyc9",
+  "build": {
+    "path": "/srv/opentallas-scratch2/claude/CODEX3-KVEA/shared_rank",
+    "unit": "oth-ubuntu-1662844-1796556719"
+  },
+  "simulation": {
+    "unit": "oth-ubuntu-1715285-1796556818",
+    "contract": "positive-edge physical gate netlist comparison with canonical head-eighth behavioral models",
+    "check": [
+      "RANK_SIM cycles=80 bus_mismatches=0 unknown_bus_samples=0 changed_bus_samples=1341",
+      "RANK_SIM PASS",
+      "compare.sv:431: $finish called at 1122000 (1ps)"
+    ],
+    "negative_control": [
+      "MISMATCH fk_e1_0_o cycle 32",
+      "MISMATCH fk_e1_1_o cycle 32",
+      "MISMATCH fk_e3_0_o cycle 32",
+      "MISMATCH fk_e3_1_o cycle 32",
+      "MISMATCH fk_e5_0_o cycle 32",
+      "RANK_SIM cycles=80 bus_mismatches=800 unknown_bus_samples=0 changed_bus_samples=1341",
+      "RANK_SIM DETECTED",
+      "compare.sv:431: $finish called at 1122000 (1ps)"
+    ]
+  },
+  "implementation": {
+    "first_rank": "one shared register per nonclock input port",
+    "second_rank": "per routed branch, with a 950 ps cumulative reference-RCX cut",
+    "first_rank_flops": 3060,
+    "second_rank_flops": 6549,
+    "total_rank_flops": 9609,
+    "clock_leaves": 982,
+    "latency_delta_cycles": 2,
+    "latency_delta_ps": 1666,
+    "max_legalization_displacement_um": 7.6,
+    "power_ground_open": 0
+  },
+  "corridor2_lef_sha_prefix": {
+    "e0": "3161c991cebe",
+    "e2": "ad774f5d732e",
+    "e6": "4372cc780702"
+  },
+  "hashes": {
+    "input.odb": "3240c83583587cf699e049e5213b1849f2e1b5b0f4c6a9e910f51f7758554a84",
+    "input-arrivals.tsv": "ec2dcd9dfbda7d2400f483300ebaabf4fe7a69aeb79de95aa2d3b0a8edfd0eb2",
+    "cor.odb": "4c366b2fd32672e09bd2bd21776dd9edfbfec25a684deb7078ae3cd026a12fe0",
+    "two_cut.tcl": "2fe07fe7d64db89b40c094bf1d88aeef894fd875f8594112f90749cd39dcea21",
+    "retime.tcl": "789e2573df2a9584626cd450541d70829ac6fe8299cfb66a1216957a5087f078",
+    "pre_detail.tcl": "57964e7978a8bff9e4bbf2026d8d89441c178b7b32da99c6f8087ff61340c792",
+    "build_and_audit.sh": "45f3a6ba36172cd485a2376af0fb76dc25e9e2441813b146181259a55bd4ebb9",
+    "build_shared.sh": "a63837fc5ccd3241aa70ea9a35f9e5b663f8dc828ee70bb1977518d5d096d16d"
+  },
+  "timing": "PENDING_EXTRACTED",
+  "equivalence": "PENDING"
+}
