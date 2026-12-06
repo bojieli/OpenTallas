@@ -1,0 +1,18 @@
+{
+  "tt": {
+    "sha256": "81161f757e13fca6e2c8fa46c74fe0562dfe5238609895c3cb477142a591a35b",
+    "pins": 2586,
+    "buses": 6,
+    "celsius": 25.0,
+    "voltage": 0.7,
+    "timing_groups": 4138
+  },
+  "ff": {
+    "sha256": "08d8bc049d7afa90ffb85c0040c75a73f8f4b58a51cddf059a411b8acb6f0c81",
+    "pins": 2586,
+    "buses": 6,
+    "celsius": 0.0,
+    "voltage": 0.77,
+    "timing_groups": 4138
+  }
+}

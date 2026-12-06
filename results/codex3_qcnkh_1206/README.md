@@ -18,3 +18,29 @@ Independent verification is under
 epyc8:/srv/opentallas-scratch2/claude/CODEX3-QCNKH. The signed timing scope
 requires measured routed clock rows and the physical closure claim also
 requires the all-layer short scan and strict filled merged DRC.
+
+## Independently qualified routed export
+
+The routed bundle is at
+epyc8:/srv/opentallas-scratch2/claude/CODEX3-QCNKH/routed-export/5a5bf603105a.
+The final RCX SPEF and propagated clocks give +8.05 ps TT setup,
++18.063495 ps TT internal hold and +7.994383 ps FF internal hold at 833 ps.
+Both corners have zero negative internal endpoints. Each corner has 27
+physical tap keys measured in the candidate itself. The same inputs,
+fixed wire clock checks, golden 833 ps SDC and input-start hold scope
+were used across the proof. The 1,093 TT and 1,069 FF input-port-start
+violations belong to parent integration. The inherited maximum
+related-pair skew is 466.20 ps TT and 373.31 ps FF, above the methodology
+80 ps gate.
+
+Native router DRC is 0. Fresh advisory DRT is 456 markers with no Short
+category. The independent all-layer scan is 0 shorts across 21,282,977
+shapes. Both generated ETMs have all 2,586 bound pins and 4,138 timing
+groups. TT is 25 °C at 0.70 V and FF is 0 °C at 0.77 V.
+
+Independent timing, short scan and fresh DRC ran in
+oth-ubuntu-1694093-1796557185. The standardized clock and internal slack
+readout ran in oth-ubuntu-2073496-1796557727. The routed bundle was sealed
+in oth-ubuntu-2216621-1796557944. The strict filled merged DRC verdict on
+this candidate remains pending. Its source layout uses the exact three
+filled children of the independently checked original nk.
