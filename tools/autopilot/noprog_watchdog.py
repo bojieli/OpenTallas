@@ -1214,7 +1214,8 @@ def lane_own_kit(kit):
     return ""
 
 
-BAD_VERDICTS = ("NO-PROGRESS", "CANCEL-NOW", "DESIGN-FAIL", GRT_STUCK)      # GRT_LABEL is deliberately NOT here: it never cancels; GRT-STUCK does (FLOW-FLEET-R1)
+BOX_STALL, FLAT_STALL = "DRT-BOX-STALL", "DRT-FLAT-STALL"      # ROUTE-PRECHECK R5 (drt_marker_watch.py)
+BAD_VERDICTS = ("NO-PROGRESS", "CANCEL-NOW", "DESIGN-FAIL", GRT_STUCK, BOX_STALL, FLAT_STALL)      # GRT_LABEL is deliberately NOT here: it never cancels; GRT-STUCK does (FLOW-FLEET-R1)
 
 
 def decide(rows, reported, now, act):
@@ -1459,6 +1460,10 @@ def scan(now=None, act=False, probe_s=4):
         end_early_pass(rows, now, act)
     except Exception as e:      # never stops the scan
         print(f"noprog end-early pass failed: {e!r}", file=sys.stderr)
+    try:
+        marker_box_pass(rows, now)
+    except Exception as e:      # never stops the scan
+        print(f"noprog marker-box pass failed: {e!r}", file=sys.stderr)
     reported = state.setdefault("reported", {})
     cancel_units = decide(rows, reported, now, act)
     actions = [do_cancel(u, [r for r in rows if r["unit"] == u and r["verdict"] in BAD_VERDICTS] if u is None else [r for r in rows if r["unit"] == u], now) for u in cancel_units] if act else []
@@ -1505,7 +1510,7 @@ def do_cancel(unit, rs, now):
 
 
 # ---------------------------------------------------------------- hub
-ORDER = {UNSIGNABLE: 0, GRT_STUCK: 0, "GRT-LABEL": 1, "DESIGN-FAIL": 0, "NO-PROGRESS": 0, "CANCEL-NOW": 0, "NO-DATA": 2, "YOUNG": 2, "EXCLUDED": 3, "KEEP": 3, "PROGRESS": 4}
+ORDER = {UNSIGNABLE: 0, GRT_STUCK: 0, BOX_STALL: 0, FLAT_STALL: 0, "GRT-LABEL": 1, "DESIGN-FAIL": 0, "NO-PROGRESS": 0, "CANCEL-NOW": 0, "NO-DATA": 2, "YOUNG": 2, "EXCLUDED": 3, "KEEP": 3, "PROGRESS": 4}
 
 
 def md_table(reports):
@@ -2411,6 +2416,47 @@ def end_early_pass(rows, now, act, run=subprocess.run, tool=None, off=None):
             r.update(verdict=LOW_PLATEAU_VERDICT, why="%d violations; end-early already applied, waiting for the running iteration" % n)
         elif stalled:
             r.update(verdict=LOW_PLATEAU_VERDICT, why="%d violations (<= %d): not cancelled, the routed database is worth more than the slot; %s" % (n, limit, r["end_early"][:200]))
+    return rows
+
+
+# ---------------------------------------------------------------- R5 runtime early stop (ROUTE-PRECHECK 12-06): drt_marker_watch.py holds the rules
+def marker_watch_module():
+    """drt_marker_watch next to this file (host install: ~/.local/bin/drt_marker_watch.py) or in the rt tree; None when absent"""
+    here = os.path.dirname(os.path.realpath(__file__))
+    for d in (here, "/srv/opentallas-scratch2/claude/rt/current/tools/autopilot"):
+        if os.path.isfile(os.path.join(d, "drt_marker_watch.py")):
+            if d not in sys.path:
+                sys.path.append(d)
+            import drt_marker_watch
+            return drt_marker_watch
+    return None
+
+
+def marker_box_pass(rows, now, off=None, mod=None):
+    """HOST: a running detailed route (5_2_route) whose iteration-5/10 DRC reports keep > 1000 markers in one 100 um box, or whose totals were flat for 10 iterations above 5
+    markers while its own setup is outside the gate, gets the verdict DRT-BOX-STALL / DRT-FLAT-STALL; decide() then cancels the exact unit (two passes, kit and databases kept).
+    Never for KEEP / EXCLUDED rows or the unsignable_exempt() classes (proof, plan priority, ECO, hold-only, LEC, HBM); jobs <= DF_MIN_AGE_H are not judged.
+    Off: <state>/policy/drt-marker-watch.off."""
+    if os.path.exists(os.path.join(STATE_DIR, "policy", "drt-marker-watch.off") if off is None else off):
+        return rows
+    mod = mod or marker_watch_module()
+    if mod is None:
+        return rows
+    for r in rows:
+        if not str(r.get("stage") or "").startswith("5_2_route") or not r.get("log") or r.get("verdict") in ("KEEP", "EXCLUDED") + tuple(BAD_VERDICTS):
+            continue
+        if plateau_exempt(r):
+            continue
+        try:
+            tot = mod.totals(read_text(r["log"]))
+            reps = mod.summarise_reports(os.path.dirname(r["log"]).replace("/logs/", "/reports/"), read=lambda p: read_text(p, cap=256 * 2**20))
+            setup = latest_setup_ex([r.get("kit"), r.get("work")], now - float(r.get("age_h") or 0) * 3600)
+        except (OSError, ValueError):
+            continue
+        cls, why, rec = mod.decide(tot, reps, setup[0] if setup else None, float(r.get("age_h") or 0), DF_MIN_AGE_H)
+        r["marker_watch"] = rec
+        if cls:
+            r.update(verdict=cls, why=why, klass="DRT-ROUTE-DEMAND", detail=(r.get("detail") or "") + " | R5 " + why)
     return rows
 
 
