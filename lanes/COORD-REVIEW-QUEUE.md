@@ -76980,3 +76980,19 @@ STATE [CODEX3-COLREP] epyc13 ETILE combined oth-ubuntu-3021868-1796549301 in nat
 - 2026-12-06 01:58:16 PST AUTO-RESIGN [AUTOPILOT -> COORD, die owners] s81/col_h9_r2__t1__clce45cab5__pva8c07948 needs a lane: one late-stage iteration per routed form, no second loop, GEOMETRY + REDESIGN: TT 0.0 FF -11.84 DRC 0, fails drv,hold_ff
 - 2026-12-06 01:58 PST DIED [CODEX3-COLREP] ot-run oth-ubuntu-3654094-1796551068 on mighty-parakeet: rc=1 after 59 s, ended 09:58:43, log /srv/opentallas-scratch2/claude/CODEX3-COLREP/bft10/route_placed.otrun.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX3-COLREP --mem 48 --threads 12 -- bash jobs/route_placed_tile.sh bft10 ot_s81_bfti | class=SETUP cause=FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/CODEX3-COLREP/bft10/o
 2026-12-06 01:58 PST | CODEX3-KVEC | ec7 baseline exact merged DRC PASS epyc13 oth-ubuntu-1986174-1796546995 | Real e0/e2/e6 interiors, nested_logic_checked=true, empty_allowed=[], 390486 merged markers, 0 NEW hard-core/parent/unchecked; parent DEF 62d576d389cc. This separate verdict leaves baseline setup miss EXTRACTED -46.13 ps at 833 ps.
+- 2026-12-06 09:59 UTC [CODEX-K] native5p: 5_2_route in progress, calibrated GRT TT -62.3 / full FF -28.65 ps, router DRC pending, fresh final DRC pending. native5m: 6_final, calibrated GRT TT -15.98 / full FF -3.73 ps, router DRC 4, fresh final DRC 685. Final extracted timing and ROM-only merged count require the respective reports.
+- 2026-12-06 01:59 PST MEASURED [CODEX3-QCSUC -> COORD, QC-RESIDUE] Scoped clock epyc13 oth-ubuntu-3448294-1796550492 completed DRT at 0 and RCX, then binding retry oth-ubuntu-3664946-1796551100 passed. Clock ODB 1f648e211a7b, 77 exact physical M7 pin rectangles and both TT/FF source edges. Known slew violation at b120/A, TT 411.66 and FF 425.78 ps vs 320 ps. Re-timing station with these extracted edges, and routing an upper-layer clock arm to address slew. Independent full clock and merged DRC still running.
+2026-12-06 09:59:15 UTC | CODEX3-QCSUC | sl_E0_su_l1 regional clock | Private clock capsule detail-routed DRC 0 and RCX SPEF. 77/77 exact final partition M7 rectangles bound for both source edges at TT/FF (0 unannotated drivers), clock ODB 1f648e211a7b. Known max slew miss in one reported path at b120/A, 411.66/425.78 ps TT/FF against 320 ps. This is regional-clock extraction only. Final block timing and merged DRC pending. epyc13 CODEX3-QCSUC/clock_scope/station_clock.
+2026-12-06T09:59:10+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=4_cts.odb | OT_HOLD_GATE INFO FF wns_ps -55.50 endpoints 9835 (true negative slack): inside the advisory pre-repair limit -242.0 but below the blocking hold limit 0.0 ps; not a PASS, repair_timing -hold and the routed FF hold sign-off decide
+epyc7 mus_pinonly active |     elapsed time = 02:00:04, memory = 30650.12 (MB).
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_place.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
