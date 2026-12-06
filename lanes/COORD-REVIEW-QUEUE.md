@@ -82712,3 +82712,4 @@ g10x still not admitted about 8 min after the unpinned resubmit although ot-run 
 - 2026-12-06 09:55 PST STATE 5 [LI-IMPL-A -> COORD, PV-ELASTIC, KV-DIEPLAN]
 PV gate g10x ADMITTED: unit oth-ubuntu-2161487-1796579716 on epyc10, dir epyc10:/srv/opentallas-scratch2/claude/PV-GROW/g10x (10x outline, uniform DEPTH 32, routing-only front variant, pv_aligned=false; watcher PV-GROW). No verdict. Supersedes STATE 4 (2): no resubmit was needed.
 Arm B g10xB (table depth from the m4 bounds: 32/64/128/256 on 56/56/260/140 banks, same outline) SUBMITTED unpinned, not admitted yet; log epyc10:.../PV-GROW/g10xB.otrun.log.
+- 2026-12-06 09:56 STATUS3 [PV-GROW] g10x ADMITTED unit oth-ubuntu-2161487-1796579716 on epyc10, dir epyc10:/srv/opentallas-scratch2/claude/PV-GROW/g10x, uniform DEPTH 32, pv_aligned=false, routing-only front variant, watcher PV-GROW. Arm B g10xB (--bounds m4, pv_aligned=table) submitted unpinned, log epyc10 PV-GROW/g10xB.otrun.log.
