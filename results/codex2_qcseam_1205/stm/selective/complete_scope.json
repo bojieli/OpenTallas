@@ -1,0 +1,597 @@
+{
+ "summary": {
+  "target_groups": 10,
+  "master_ring_keys": 8,
+  "affected_crossings": 12,
+  "additional_crossings": [
+   "sl_W4_fe__x_fe_fw_p1__1",
+   "sl_W0_fe__x_fe_fw_p1__1"
+  ],
+  "master_writers": 17856,
+  "instantiated_writers": 26892,
+  "full_netlist_master_broad_count": 96521,
+  "all_compact_models_byte_identical": true,
+  "scope": "full signed routed Verilog input; actual target writer flops identified by receiver ring and forwarded clock net; no plan/kit mutation; no K bound",
+  "compact_and_full_writer_identities_identical": true
+ },
+ "full": {
+  "slw_stm_v1__cle34a73c3": {
+   "before": "e208ac8a10656755d6c0be2833ef7f842cd39edd2fae4f88bdbcf6ad396422f3",
+   "after_selective": "6dc30a3eb3186ac431986c9eea0bd6c6548077d310f3ec5829baeb9a374a5845",
+   "selected_writers": {
+    "x_fe_fw_p1_i": 2275,
+    "x_fe_p1_i": 2243
+   },
+   "broad_writers": {
+    "cws1_i": 2131,
+    "flt_ctl_i": 39,
+    "x_ctl_fw_p1_i": 2595,
+    "x_ctl_i": 171,
+    "x_fe_fw_i": 2279,
+    "x_fe_fw_p1_i": 2275,
+    "x_fe_i": 2243,
+    "x_fe_p1_i": 2243,
+    "x_sc_fw_i": 227,
+    "x_su_c_ctl_i": 411,
+    "x_su_l0_i": 959,
+    "x_su_l1_i": 959
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 4514,
+    "DFFLQNx2_ASAP7_75t_R": 4
+   },
+   "roles": {
+    "x_fe_fw_p1_i/write_control": 63,
+    "x_fe_fw_p1_i/data": 2212,
+    "x_fe_p1_i/write_control": 63,
+    "x_fe_p1_i/data": 2180
+   },
+   "role_examples": {
+    "x_fe_fw_p1_i/write_control": "\\u_bound.u_cland_x_fe_fw_p1_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_fw_p1_i/data": "\\u_bound.u_cland_x_fe_fw_p1_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_",
+    "x_fe_p1_i/write_control": "\\u_bound.u_cland_x_fe_p1_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_p1_i/data": "\\u_bound.u_cland_x_fe_p1_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {
+    "g_guard_reg": 16
+   },
+   "selected_writer_names_sha256": "4d6af4859c8aaa1f0d21104b4bf15873848835d1ac39430262390b8ea86a4eec",
+   "nonwrite_clock_examples": {
+    "g_guard_reg": {
+     "instance": "\\u_bound.u_cland_x_fe_fw_p1_i/u_ring.g_guard_reg.lap_n[0]$_DFF_N_",
+     "clock": "clknet_leaf_41_clk_t26"
+    }
+   },
+   "adjacent": null,
+   "record": "8941ae6781a7"
+  },
+  "slw_stm_v2__cl1ca9c415": {
+   "before": "375517793d72161dd669a6ac159fa6c8c7448fc02ab0789fbeb78f04e4abd21b",
+   "after_selective": "15e72d9c8c76a0b48ca91887afcca517f9417675d4065cce7895eb423c269b00",
+   "selected_writers": {
+    "x_fe_p1_i": 2243
+   },
+   "broad_writers": {
+    "cws1_i": 2131,
+    "flt_ctl_i": 39,
+    "x_ctl_fw_p1_i": 2595,
+    "x_ctl_i": 171,
+    "x_fe_fw_i": 2279,
+    "x_fe_fw_p1_i": 2275,
+    "x_fe_i": 2243,
+    "x_fe_p1_i": 2243,
+    "x_sc_fw_i": 227,
+    "x_su_c_ctl_i": 411,
+    "x_su_l0_i": 959,
+    "x_su_l1_i": 959
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 2242,
+    "DFFLQNx2_ASAP7_75t_R": 1
+   },
+   "roles": {
+    "x_fe_p1_i/write_control": 63,
+    "x_fe_p1_i/data": 2180
+   },
+   "role_examples": {
+    "x_fe_p1_i/write_control": "\\u_bound.u_cland_x_fe_p1_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_p1_i/data": "\\u_bound.u_cland_x_fe_p1_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {
+    "g_guard_reg": 8
+   },
+   "selected_writer_names_sha256": "cc1feb6b4d601dd8004f46519cdc4a48b105988aca1f50f9b481162acf2ccfd6",
+   "nonwrite_clock_examples": {
+    "g_guard_reg": {
+     "instance": "\\u_bound.u_cland_x_fe_p1_i/u_ring.g_guard_reg.lap_n[0]$_DFF_N_",
+     "clock": "clknet_leaf_42_clk_t64"
+    }
+   },
+   "adjacent": null,
+   "record": "044d1e2f62db"
+  },
+  "slw_stm_v2__cl9beb65e6": {
+   "before": "5906e3d62724dfd2461bc23edd3ab3a2fe4844846c6200ae488bc199b6d7dc2f",
+   "after_selective": "c15de7763ce6ba793f0466fa65dd5cd52a9d5ad43c3ff7728d180714780eaa03",
+   "selected_writers": {
+    "x_fe_p1_i": 2243
+   },
+   "broad_writers": {
+    "cws1_i": 2131,
+    "flt_ctl_i": 39,
+    "x_ctl_fw_p1_i": 2595,
+    "x_ctl_i": 171,
+    "x_fe_fw_i": 2279,
+    "x_fe_fw_p1_i": 2275,
+    "x_fe_i": 2243,
+    "x_fe_p1_i": 2243,
+    "x_sc_fw_i": 227,
+    "x_su_c_ctl_i": 411,
+    "x_su_l0_i": 959,
+    "x_su_l1_i": 959
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 2241,
+    "DFFLQNx2_ASAP7_75t_R": 2
+   },
+   "roles": {
+    "x_fe_p1_i/write_control": 63,
+    "x_fe_p1_i/data": 2180
+   },
+   "role_examples": {
+    "x_fe_p1_i/write_control": "\\u_bound.u_cland_x_fe_p1_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_p1_i/data": "\\u_bound.u_cland_x_fe_p1_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {
+    "g_guard_reg": 8
+   },
+   "selected_writer_names_sha256": "cc1feb6b4d601dd8004f46519cdc4a48b105988aca1f50f9b481162acf2ccfd6",
+   "nonwrite_clock_examples": {
+    "g_guard_reg": {
+     "instance": "\\u_bound.u_cland_x_fe_p1_i/u_ring.g_guard_reg.lap_n[0]$_DFF_N_",
+     "clock": "clknet_leaf_21_clk_t103"
+    }
+   },
+   "adjacent": null,
+   "record": "ff7f4e89fa24"
+  },
+  "sle_stm_v2__cl7b3062fa": {
+   "before": "92e9f59dc021237e911eb27dfd490d69f1ae9a43d9da6f4e117a6b3aed90a80e",
+   "after_selective": "4a221a577d9ccd43428e3cea36dd27d48146e805f2d1b3246701faa69a94138b",
+   "selected_writers": {
+    "x_fe_i": 2243
+   },
+   "broad_writers": {
+    "cws1_i": 2131,
+    "flt_ctl_i": 39,
+    "l9_eo_l9_wi_i": 2123,
+    "x_ctl_fw_p1_i": 2595,
+    "x_ctl_i": 171,
+    "x_fe_fw_i": 2279,
+    "x_fe_fw_p1_i": 2275,
+    "x_fe_i": 2243,
+    "x_fe_p1_i": 2243,
+    "x_sc_fw_i": 227,
+    "x_su_c_ctl_i": 411,
+    "x_su_l0_i": 959,
+    "x_su_l1_i": 959
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 2243
+   },
+   "roles": {
+    "x_fe_i/write_control": 63,
+    "x_fe_i/data": 2180
+   },
+   "role_examples": {
+    "x_fe_i/write_control": "\\u_bound.u_cland_x_fe_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_i/data": "\\u_bound.u_cland_x_fe_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {
+    "g_guard_reg": 8
+   },
+   "selected_writer_names_sha256": "a134af9ccf41bc58657b0aa8909d76ac52e26b9326d0d637a1da2206db4d3383",
+   "nonwrite_clock_examples": {
+    "g_guard_reg": {
+     "instance": "\\u_bound.u_cland_x_fe_i/u_ring.g_guard_reg.lap_n[0]$_DFF_N_",
+     "clock": "clknet_3_1__leaf_clk_t12"
+    }
+   },
+   "adjacent": null,
+   "record": "8987c6743584"
+  },
+  "sle_stm_v1__clbe630b9c": {
+   "before": "a895261b991f25ab0fb2ffcc2868e1047dbee01e587aad27e642e858997eccc2",
+   "after_selective": "39181314067e918e4ef83a18e073b09f5d01ca4965ccbf378b6faf823ebf8854",
+   "selected_writers": {
+    "x_fe_i": 2243,
+    "x_fe_p1_i": 2243
+   },
+   "broad_writers": {
+    "cws1_i": 2131,
+    "flt_ctl_i": 39,
+    "l9_eo_l9_wi_i": 2123,
+    "x_ctl_fw_p1_i": 2595,
+    "x_ctl_i": 171,
+    "x_fe_fw_i": 2279,
+    "x_fe_fw_p1_i": 2275,
+    "x_fe_i": 2243,
+    "x_fe_p1_i": 2243,
+    "x_sc_fw_i": 227,
+    "x_su_c_ctl_i": 411,
+    "x_su_l0_i": 959,
+    "x_su_l1_i": 959
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 4485,
+    "DFFLQNx2_ASAP7_75t_R": 1
+   },
+   "roles": {
+    "x_fe_i/write_control": 63,
+    "x_fe_i/data": 2180,
+    "x_fe_p1_i/write_control": 63,
+    "x_fe_p1_i/data": 2180
+   },
+   "role_examples": {
+    "x_fe_i/write_control": "\\u_bound.u_cland_x_fe_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_i/data": "\\u_bound.u_cland_x_fe_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_",
+    "x_fe_p1_i/write_control": "\\u_bound.u_cland_x_fe_p1_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_p1_i/data": "\\u_bound.u_cland_x_fe_p1_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {
+    "g_guard_reg": 16
+   },
+   "selected_writer_names_sha256": "ed51ba6375715776ea5aec7311f147f29203c734353e09267a81df9fffa3647f",
+   "nonwrite_clock_examples": {
+    "g_guard_reg": {
+     "instance": "\\u_bound.u_cland_x_fe_i/u_ring.g_guard_reg.lap_n[0]$_DFF_N_",
+     "clock": "clknet_leaf_26_clk_t14"
+    }
+   },
+   "adjacent": {
+    "count": 2279,
+    "bytes": 502602,
+    "before": "3a95024f073085498b2b77e9fbbb3e34d81ccc6c5e687b78e9b34939a973f3dd",
+    "after": "3a95024f073085498b2b77e9fbbb3e34d81ccc6c5e687b78e9b34939a973f3dd",
+    "all_ring_named_lines": 66028,
+    "all_ring_named_bytes": 4686259,
+    "all_ring_named_before": "cda960ed80017cf879f8b8791f72a9fa02db54b17415373d84f9782afe68dc37",
+    "all_ring_named_after": "cda960ed80017cf879f8b8791f72a9fa02db54b17415373d84f9782afe68dc37"
+   },
+   "record": "3032db95853d"
+  },
+  "sle_stm_v3": {
+   "before": "a79e504e7e5971ec9c50bdb6d50d2235109e0205796f6f108daad48a4e81b313",
+   "after_selective": "7a79d1fdd874b6e5207676885b6660c4257ac924505eb02b24571b4fa7e71d05",
+   "selected_writers": {
+    "l9_eo_l9_wi_i": 2123
+   },
+   "broad_writers": {
+    "cws1_i": 2131,
+    "flt_ctl_i": 39,
+    "l9_eo_l9_wi_i": 2123,
+    "x_ctl_fw_p1_i": 2595,
+    "x_ctl_i": 171,
+    "x_sc_fw_i": 227,
+    "x_su_c_ctl_i": 411,
+    "x_su_l0_i": 959,
+    "x_su_l1_i": 959
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 2118,
+    "DFFLQNx2_ASAP7_75t_R": 5
+   },
+   "roles": {
+    "l9_eo_l9_wi_i/write_control": 63,
+    "l9_eo_l9_wi_i/data": 2060
+   },
+   "role_examples": {
+    "l9_eo_l9_wi_i/write_control": "\\u_bound.u_cland_l9_eo_l9_wi_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "l9_eo_l9_wi_i/data": "\\u_bound.u_cland_l9_eo_l9_wi_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {
+    "g_guard_reg": 8
+   },
+   "selected_writer_names_sha256": "891eaf647db8b53cb94d92ddbc2e9b3e82aeb1534b4abbc140ada2c404304b45",
+   "nonwrite_clock_examples": {
+    "g_guard_reg": {
+     "instance": "\\u_bound.u_cland_l9_eo_l9_wi_i/u_ring.g_guard_reg.lap_n[0]$_DFF_N_",
+     "clock": "clknet_leaf_30_clk_t27"
+    }
+   },
+   "adjacent": null,
+   "record": "829b145d5c1e"
+  }
+ },
+ "compact": {
+  "slw_stm_v1__cle34a73c3": {
+   "before": "981875c127c8aa3fde644884c7e672f17112a5b7315e65ba43fe8263ee8b3a11",
+   "after_selective": "9b78a950c2fb62ab6b159956fd1dec54010553d6ab3f288dbe48207c832cf58c",
+   "selected_writers": {
+    "x_fe_fw_p1_i": 2275,
+    "x_fe_p1_i": 2243
+   },
+   "broad_writers": {
+    "x_fe_fw_p1_i": 2275,
+    "x_fe_p1_i": 2243
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 4514,
+    "DFFLQNx2_ASAP7_75t_R": 4
+   },
+   "roles": {
+    "x_fe_fw_p1_i/write_control": 63,
+    "x_fe_fw_p1_i/data": 2212,
+    "x_fe_p1_i/write_control": 63,
+    "x_fe_p1_i/data": 2180
+   },
+   "role_examples": {
+    "x_fe_fw_p1_i/write_control": "\\u_bound.u_cland_x_fe_fw_p1_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_fw_p1_i/data": "\\u_bound.u_cland_x_fe_fw_p1_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_",
+    "x_fe_p1_i/write_control": "\\u_bound.u_cland_x_fe_p1_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_p1_i/data": "\\u_bound.u_cland_x_fe_p1_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {},
+   "selected_writer_names_sha256": "4d6af4859c8aaa1f0d21104b4bf15873848835d1ac39430262390b8ea86a4eec",
+   "nonwrite_clock_examples": {},
+   "adjacent": null,
+   "measured_broad_sha256": "9b78a950c2fb62ab6b159956fd1dec54010553d6ab3f288dbe48207c832cf58c",
+   "identical_to_measured_compact": true
+  },
+  "slw_stm_v2__cl1ca9c415": {
+   "before": "b41c625065e7cb367afd9db82369bcf12414790bdc19acf32549c506183d9673",
+   "after_selective": "f179a48fc3f03dec370674ffd67caf7687b4bb0e44cf0ce1a45484f7519e0390",
+   "selected_writers": {
+    "x_fe_p1_i": 2243
+   },
+   "broad_writers": {
+    "x_fe_p1_i": 2243
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 2242,
+    "DFFLQNx2_ASAP7_75t_R": 1
+   },
+   "roles": {
+    "x_fe_p1_i/write_control": 63,
+    "x_fe_p1_i/data": 2180
+   },
+   "role_examples": {
+    "x_fe_p1_i/write_control": "\\u_bound.u_cland_x_fe_p1_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_p1_i/data": "\\u_bound.u_cland_x_fe_p1_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {},
+   "selected_writer_names_sha256": "cc1feb6b4d601dd8004f46519cdc4a48b105988aca1f50f9b481162acf2ccfd6",
+   "nonwrite_clock_examples": {},
+   "adjacent": null,
+   "measured_broad_sha256": "f179a48fc3f03dec370674ffd67caf7687b4bb0e44cf0ce1a45484f7519e0390",
+   "identical_to_measured_compact": true
+  },
+  "slw_stm_v2__cl9beb65e6": {
+   "before": "cb453f9d615ba815340777ca859bc0ce21e21c25124e3b2e5dfb646a0456bd4a",
+   "after_selective": "9accf81ff0d8310b4929bce80e9bdd63da8bacc2be983ea760b736c3efdfb923",
+   "selected_writers": {
+    "x_fe_p1_i": 2243
+   },
+   "broad_writers": {
+    "x_fe_p1_i": 2243
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 2241,
+    "DFFLQNx2_ASAP7_75t_R": 2
+   },
+   "roles": {
+    "x_fe_p1_i/write_control": 63,
+    "x_fe_p1_i/data": 2180
+   },
+   "role_examples": {
+    "x_fe_p1_i/write_control": "\\u_bound.u_cland_x_fe_p1_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_p1_i/data": "\\u_bound.u_cland_x_fe_p1_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {},
+   "selected_writer_names_sha256": "cc1feb6b4d601dd8004f46519cdc4a48b105988aca1f50f9b481162acf2ccfd6",
+   "nonwrite_clock_examples": {},
+   "adjacent": null,
+   "measured_broad_sha256": "9accf81ff0d8310b4929bce80e9bdd63da8bacc2be983ea760b736c3efdfb923",
+   "identical_to_measured_compact": true
+  },
+  "sle_stm_v2__cl7b3062fa": {
+   "before": "d246965f362d7fedaef3b185260bbfd9ccbce5104abecb8b677507b56ec15567",
+   "after_selective": "18eeff5046a81e88ad3d67f3af079000d0f8a802b981b09e91a0b2b25511e769",
+   "selected_writers": {
+    "x_fe_i": 2243
+   },
+   "broad_writers": {
+    "x_fe_i": 2243
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 2243
+   },
+   "roles": {
+    "x_fe_i/write_control": 63,
+    "x_fe_i/data": 2180
+   },
+   "role_examples": {
+    "x_fe_i/write_control": "\\u_bound.u_cland_x_fe_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_i/data": "\\u_bound.u_cland_x_fe_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {},
+   "selected_writer_names_sha256": "a134af9ccf41bc58657b0aa8909d76ac52e26b9326d0d637a1da2206db4d3383",
+   "nonwrite_clock_examples": {},
+   "adjacent": null,
+   "measured_broad_sha256": "18eeff5046a81e88ad3d67f3af079000d0f8a802b981b09e91a0b2b25511e769",
+   "identical_to_measured_compact": true
+  },
+  "sle_stm_v1__clbe630b9c": {
+   "before": "9f480bec14f71b986a5ea231e76d06dd5926afc66c71597faaf5b4ff5415561f",
+   "after_selective": "62934510bf8e72e92c0f80d4d65519470522d15912899cf6d06cc0731a3ea89f",
+   "selected_writers": {
+    "x_fe_i": 2243,
+    "x_fe_p1_i": 2243
+   },
+   "broad_writers": {
+    "x_fe_i": 2243,
+    "x_fe_p1_i": 2243
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 4485,
+    "DFFLQNx2_ASAP7_75t_R": 1
+   },
+   "roles": {
+    "x_fe_i/write_control": 63,
+    "x_fe_i/data": 2180,
+    "x_fe_p1_i/write_control": 63,
+    "x_fe_p1_i/data": 2180
+   },
+   "role_examples": {
+    "x_fe_i/write_control": "\\u_bound.u_cland_x_fe_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_i/data": "\\u_bound.u_cland_x_fe_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_",
+    "x_fe_p1_i/write_control": "\\u_bound.u_cland_x_fe_p1_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "x_fe_p1_i/data": "\\u_bound.u_cland_x_fe_p1_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {},
+   "selected_writer_names_sha256": "ed51ba6375715776ea5aec7311f147f29203c734353e09267a81df9fffa3647f",
+   "nonwrite_clock_examples": {},
+   "adjacent": null,
+   "measured_broad_sha256": "62934510bf8e72e92c0f80d4d65519470522d15912899cf6d06cc0731a3ea89f",
+   "identical_to_measured_compact": true
+  },
+  "sle_stm_v3": {
+   "before": "6f7d9522c3a0065d90ed29cec7b96f063aebe7251ce113ec93e6988bf239bf55",
+   "after_selective": "aafe0b65c8e0d9564b4ce1c9baf9f91224fef7f36801dcd05e0968d856de1b79",
+   "selected_writers": {
+    "l9_eo_l9_wi_i": 2123
+   },
+   "broad_writers": {
+    "l9_eo_l9_wi_i": 2123
+   },
+   "drive_strengths": {
+    "DFFLQNx1_ASAP7_75t_R": 2118,
+    "DFFLQNx2_ASAP7_75t_R": 5
+   },
+   "roles": {
+    "l9_eo_l9_wi_i/write_control": 63,
+    "l9_eo_l9_wi_i/data": 2060
+   },
+   "role_examples": {
+    "l9_eo_l9_wi_i/write_control": "\\u_bound.u_cland_l9_eo_l9_wi_i/u_ring.ctl_lap[0]$_DFFE_NP_",
+    "l9_eo_l9_wi_i/data": "\\u_bound.u_cland_l9_eo_l9_wi_i/u_ring.dch[0].sd_c[0]$_DFFE_NP_"
+   },
+   "other_matching_forward_clock": {},
+   "target_ring_negative_flops_without_forward_clock_by_role": {},
+   "selected_writer_names_sha256": "891eaf647db8b53cb94d92ddbc2e9b3e82aeb1534b4abbc140ada2c404304b45",
+   "nonwrite_clock_examples": {},
+   "adjacent": null,
+   "measured_broad_sha256": "aafe0b65c8e0d9564b4ce1c9baf9f91224fef7f36801dcd05e0968d856de1b79",
+   "identical_to_measured_compact": true
+  }
+ },
+ "rows": {
+  "sl_W4_fe__x_fe_fw_p1__1": {
+   "src": "sl_W4_sc",
+   "dst": "sl_W4_stm",
+   "bus": "x_fe_fw_p1_i",
+   "type": "slw_stm_v1__cle34a73c3",
+   "width": 552,
+   "cycles_before": 3
+  },
+  "sl_W4_fe__x_fe_stm_p1__1": {
+   "src": "sl_W4_sc",
+   "dst": "sl_W4_stm",
+   "bus": "x_fe_p1_i",
+   "type": "slw_stm_v1__cle34a73c3",
+   "width": 544,
+   "cycles_before": 3
+  },
+  "sl_W3_fe__x_fe_stm_p1__1": {
+   "src": "sl_W3_sc",
+   "dst": "sl_W3_stm",
+   "bus": "x_fe_p1_i",
+   "type": "slw_stm_v2__cl1ca9c415",
+   "width": 544,
+   "cycles_before": 2
+  },
+  "sl_W2_fe__x_fe_fw_p1__1": {
+   "src": "sl_W2_sc",
+   "dst": "sl_W2_stm",
+   "bus": "x_fe_fw_p1_i",
+   "type": "slw_stm_v1__cle34a73c3",
+   "width": 552,
+   "cycles_before": 3
+  },
+  "sl_W2_fe__x_fe_stm_p1__1": {
+   "src": "sl_W2_sc",
+   "dst": "sl_W2_stm",
+   "bus": "x_fe_p1_i",
+   "type": "slw_stm_v1__cle34a73c3",
+   "width": 544,
+   "cycles_before": 3
+  },
+  "sl_W1_fe__x_fe_stm_p1__1": {
+   "src": "sl_W1_sc",
+   "dst": "sl_W1_stm",
+   "bus": "x_fe_p1_i",
+   "type": "slw_stm_v2__cl9beb65e6",
+   "width": 544,
+   "cycles_before": 3
+  },
+  "sl_W0_fe__x_fe_fw_p1__1": {
+   "src": "sl_W0_sc",
+   "dst": "sl_W0_stm",
+   "bus": "x_fe_fw_p1_i",
+   "type": "slw_stm_v1__cle34a73c3",
+   "width": 552,
+   "cycles_before": 2
+  },
+  "sl_W0_fe__x_fe_stm_p1__1": {
+   "src": "sl_W0_sc",
+   "dst": "sl_W0_stm",
+   "bus": "x_fe_p1_i",
+   "type": "slw_stm_v1__cle34a73c3",
+   "width": 544,
+   "cycles_before": 2
+  },
+  "sl_E1_fe__x_fe_stm__1": {
+   "src": "sl_E1_sc",
+   "dst": "sl_E1_stm",
+   "bus": "x_fe_i",
+   "type": "sle_stm_v2__cl7b3062fa",
+   "width": 544,
+   "cycles_before": 2
+  },
+  "sl_E2_fe__x_fe_stm__1": {
+   "src": "sl_E2_sc",
+   "dst": "sl_E2_stm",
+   "bus": "x_fe_i",
+   "type": "sle_stm_v1__clbe630b9c",
+   "width": 544,
+   "cycles_before": 2
+  },
+  "sl_E2_fe__x_fe_stm_p1__1": {
+   "src": "sl_E2_sc",
+   "dst": "sl_E2_stm",
+   "bus": "x_fe_p1_i",
+   "type": "sle_stm_v1__clbe630b9c",
+   "width": 544,
+   "cycles_before": 2
+  },
+  "sl_E5_fe__l9_eo_l9_wi__1": {
+   "src": "sl_E5_sc",
+   "dst": "sl_E5_stm",
+   "bus": "l9_eo_l9_wi_i",
+   "type": "sle_stm_v3",
+   "width": 514,
+   "cycles_before": 3
+  }
+ }
+}
