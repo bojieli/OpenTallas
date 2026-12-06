@@ -90,3 +90,5 @@
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 21:29 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc7 route oth-ubuntu-1146319-1796526053. Latest router line [WARNING RSZ-0104] Net net247360 only has one pin. Check if it is intended to be dangling.. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 21:34 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc13 route oth-ubuntu-1958110-1796528106. Latest router line global_route -end_incremental -congestion_report_file /work/run/reports/asap7/dp_kv3_pc_v1__cl23f6a148/base/congestion_post_repair_design.rpt. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
+  [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
