@@ -1,0 +1,14 @@
+gp.tsv.gz all_instances 508799 candidate_movable 336515 fixed_blocks 98 max_depth_nm 79318
+resized.tsv.gz all_instances 787540 candidate_movable 615256 fixed_blocks 98 max_depth_nm 79416
+new_resize_instances 278741 types {'wire': 272959, 'load_slew': 3681, 'fanout': 2101}
+listed_stagebal_moves 21410 matched_3_4_candidates 21410 listed_and_new 0
+threshold_gt_nm GP 3_4_new 3_4_existing 3_4_existing_listed_moves 3_4_total
+0 34413 157535 30274 1552 187809
+1000 29290 139876 25579 1491 165455
+10000 15690 94035 13880 1051 107915
+25000 7058 55984 6384 567 62368
+50000 1633 19373 1495 157 20868
+100000 0 0 0 0 0
+3_4_new_macro_types {'wire': 156564, 'load_slew': 602, 'fanout': 369}
+existing_entered 249 listed_stagebal 140
+existing_left 4388 listed_stagebal 1540

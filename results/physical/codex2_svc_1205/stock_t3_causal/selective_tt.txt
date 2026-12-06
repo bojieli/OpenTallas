@@ -1,0 +1,4 @@
+ time 1ps
+worst slack max -2662.52
+tns max -20218886.00
+ot-run: RAN on epyc8 (unit oth-ubuntu-245001-1796525014): exit 0

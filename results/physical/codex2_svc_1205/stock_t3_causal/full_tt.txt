@@ -1,0 +1,4 @@
+tns max -24058114.00
+wns max -2644.14
+worst slack max -2644.14
+clk period_min = 3477.14 fmax = 287.59
