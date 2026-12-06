@@ -25,7 +25,14 @@ def main(argv):
     DF.main([plan, out] + rest + ["--report", report])
     after = tap_keys(json.load(open(out)))
     r = json.load(open(report))
-    r["intended_drops"] = sorted(before - after)
+    drops = set(before - after)
+    # name-keyed tap tables of every type whose taps the stretch renumbered: row_gate COMPOSEDROP (RD100: 644 clock.tap_window.per_port_ps.<type>.clk_t<n>
+    # drops); the drop list takes fnmatch patterns over the dotted path
+    for tn, v in (r.get("types") or {}).items():
+        if isinstance(v, dict) and v.get("taps"):
+            for tab in ("tap_window", "tap_offset"):
+                drops.add("clock.%s.per_port_ps.%s.*" % (tab, tn))
+    r["intended_drops"] = sorted(drops)
     Path(report).write_text(json.dumps(r, indent=1) + "\n")
     print("intended_drops", len(r["intended_drops"]))
 
