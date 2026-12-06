@@ -1,0 +1,12 @@
+clean_lead40_s1	PASS	OK	FORMS seed 1 N 400 lead 0..40 mut 0 : delivered 400 wrong 0 form-mismatch/err 0 abort_at -1 cause 00
+clean_lead40_s2	PASS	OK	FORMS seed 2 N 400 lead 0..40 mut 0 : delivered 400 wrong 0 form-mismatch/err 0 abort_at -1 cause 00
+clean_lead40_s3	PASS	OK	FORMS seed 3 N 400 lead 0..40 mut 0 : delivered 400 wrong 0 form-mismatch/err 0 abort_at -1 cause 00
+clean_lead40_s4	PASS	OK	FORMS seed 4 N 400 lead 0..40 mut 0 : delivered 400 wrong 0 form-mismatch/err 0 abort_at -1 cause 00
+clean_lead0	PASS	OK	FORMS seed 5 N 400 lead 0..0 mut 0 : delivered 400 wrong 0 form-mismatch/err 0 abort_at -1 cause 00
+clean_lead60	PASS	OK	FORMS seed 6 N 400 lead 0..60 mut 0 : delivered 400 wrong 0 form-mismatch/err 0 abort_at -1 cause 00
+mut_read_before_arrival	PASS	OK	FORMS seed 7 N 400 lead 0..20 mut 1 : delivered 126 wrong 0 form-mismatch/err 0 abort_at 360 cause 04
+mut_bad_crc	PASS	OK	FORMS seed 7 N 400 lead 0..20 mut 2 : delivered 128 wrong 0 form-mismatch/err 0 abort_at 361 cause 01
+mut_stale_epoch	PASS	OK	FORMS seed 7 N 400 lead 0..20 mut 3 : delivered 128 wrong 0 form-mismatch/err 0 abort_at 361 cause 02
+mut_duplicate	PASS	OK	FORMS seed 7 N 400 lead 0..20 mut 4 : delivered 129 wrong 0 form-mismatch/err 0 abort_at 362 cause 02
+mut_dropped	PASS	OK	FORMS seed 7 N 400 lead 0..20 mut 5 : delivered 129 wrong 0 form-mismatch/err 0 abort_at 362 cause 02
+mut_renumbered	PASS	OK	FORMS seed 7 N 400 lead 0..20 mut 6 : delivered 128 wrong 0 form-mismatch/err 0 abort_at 361 cause 02

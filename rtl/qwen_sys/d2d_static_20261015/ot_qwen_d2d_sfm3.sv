@@ -150,9 +150,19 @@ module ot_qwen_static_slot_ctl_sfm3 #(
     wire write_collision=cmd_wv && ((v2 && cmd_ws==s2)||(v3 && cmd_ws==s3)||(v4 && cmd_ws==s4)||
         ((|w_at_ws) && !(v1 && s1==cmd_ws)));
     wire unread_slot=v1 && !(|w_at_s1) && !(cmd_wv && cmd_ws==s1);
+`ifdef OT_PAIR_ELASTIC
+    // PAIR-ELASTIC 12-06: latency-insensitive receive (ot_qwen_slot_land): frames land by their own header, the RX
+    // calendar event is the read date.  Cause bits [3:0] = {overwrite, not arrived, format/epoch/order, crc}.
+    wire [3:0] l_fault; wire l_take; wire [FW-1:0] l_data;
+    ot_qwen_slot_land #(.FW(FW),.CW(CW),.PW(PW)) u_land(.clk(clk),.rst_n(rst_n),.epoch_begin(eb_c[0]),.epoch_abort(epoch_abort),
+        .rv(rv),.rf(rf),.rx_crc(rx_crc),.re(re),.ev(ev),.es(es),.fault(l_fault),.take(l_take),.data(l_data));
+    wire [7:0] new_fault={cmd_wv && (cmd_ov!==1'b1),write_collision,unread_slot,v3 && !p_tx_up,l_fault};
+    assign rx_v_nx = l_take && !epoch_abort;
+`else
     wire [7:0] new_fault={cmd_wv && (cmd_ov!==1'b1),write_collision,unread_slot,v3 && !p_tx_up,
                           rv && !ev,ev && !rv,slot_bad,crc_bad};
     assign rx_v_nx = ev && rv && !slot_bad && !crc_bad && !epoch_abort;
+`endif
     // epoch_abort / cmd_wv / v1 copies on their masters' D nets: [12:4] -> ab_c (end halt), [3:0] written quarters
     wire ab_d  = eb_c[0] ? 1'b0 : (epoch_abort | (|new_fault));
     wire cwv_d = eb_c[0] ? 1'b0 : (wr_v && !epoch_abort);
@@ -169,13 +179,27 @@ module ot_qwen_static_slot_ctl_sfm3 #(
         q_pin<=q_data;
         rf<=p_rx_flit;
         p_tx_flit<={tx_crc,body};
+`ifdef OT_PAIR_ELASTIC
+        rx_flit<=l_data;
+`else
         rx_flit<=rf[FW-1:0];
+`endif
     end
+`ifdef OT_PAIR_ELASTIC
+    // the STATUS header copies follow the word that goes to rx_flit (the landed frame), as built they follow rf
+    wire hk_d = l_data[547:543] == 5'd0 && l_data[542:539] == 4'd15 && l_data[538:533] == 6'd63 && l_data[516:512] == 5'd0 &&
+                l_data[511:156] == 356'd0;
+`else
     wire hk_d = rf[547:543] == 5'd0 && rf[542:539] == 4'd15 && rf[538:533] == 6'd63 && rf[516:512] == 5'd0 &&
                 rf[511:156] == 356'd0;
+`endif
     (* keep = "true", dont_touch = "true" *) always @(posedge clk) begin
         hk_c <= (MUTFO == 9) ? {hk_c[NG-1:1], hk_d} : {NG{hk_d}};   // MUTFO 9 (bench mutant): copies hold, master only
+`ifdef OT_PAIR_ELASTIC
+        he_c <= {NG{l_data[532:517]}};
+`else
         he_c <= {NG{rf[532:517]}};
+`endif
     end
     (* keep = "true", dont_touch = "true" *) always @(posedge clk) cws_c <= {4{wr_slot}};
     // s1 master and copies share one D net (hold on epoch_begin, as built)
