@@ -1,0 +1,12 @@
+{
+ "verdict": "PASS",
+ "failures": [],
+ "facts": {
+  "F": 5,
+  "H": 1467195,
+  "T": 293439,
+  "link_token_period": 293439,
+  "record_image_period": 293439,
+  "compute_image_period": 293439
+ }
+}

@@ -1,0 +1,1 @@
+RECIPE: commit dca78fbeb6 BIND=/srv/opentallas-scratch2/claude/KV-DIEPLAN/merge5/m5/bind KST=97,97,95,95,95,77,77 HRT=161 EMBRT=155 F=5 SERVICE_PAD=164 LINK_PHY=6 CAL_OFS=-10 bash physical/die_plan/qwen_kvsys/boot_v36/run_mu833.sh BIND OUT
