@@ -493,6 +493,31 @@ def push_off(p, boxes, box_out, step=2.16):
     return best[1] if best else p
 
 
+def _nearby_reset_pin_site(pin, boxes, bounds, reach):
+    """Find the closest legal site from obstacle-face intersections.
+
+    A blocked projection on all four sides can hide a site off both axes.
+    Search the intersection candidates only for core pin sites whose stock
+    projection is unreachable. Existing legal projections stay unchanged.
+    """
+    x, y = pin
+    x0, y0, x1, y1 = bounds
+    xs, ys = {x, x0, x1}, {y, y0, y1}
+    for left, bottom, right, top in boxes:
+        if left <= x + reach and right >= x - reach and bottom <= y + reach and top >= y - reach:
+            xs.update((left, right))
+            ys.update((bottom, top))
+    best = None
+    for qx in xs:
+        for qy in ys:
+            site = (qx, qy)
+            distance = _man(pin, site)
+            pick = (distance, site)
+            if distance <= reach + 1e-6 and (best is None or pick < best) and _free(site, boxes, bounds):
+                best = pick
+    return None if best is None else best[1]
+
+
 def _seg_hits(p, q, walls):
     """the axis-parallel segment p -> q runs through the interior of a wall box."""
     lx, hx = min(p[0], q[0]), max(p[0], q[0])
@@ -2704,13 +2729,20 @@ def core_reset_targets(P, tn):
             ox, oy = c["origin_um"]
             dx, dy = c.get("track_offset_um", [0, 0])
             pin = (ox + dx + x, oy + dy + y)
-            site = push_off(pin, boxes, (CLEAR_UM, CLEAR_UM, w-CLEAR_UM, h-CLEAR_UM))
-            if not _free(site, boxes, (CLEAR_UM, CLEAR_UM, w-CLEAR_UM, h-CLEAR_UM)):
-                raise ResetError(f"type {tn}: no legal reset relay site for {c['inst']}.{name}")
-            # LEGAL-SITE (42eeacf87f) follow-up: a legal site can sit farther from the pin than the old sliver site; the pin hop is
-            # one relay-output wire, so it may use the margin up to the type reach itself (relay_um), never beyond it.
-            if _man(pin, site) > relay_um(P, tn) + 1e-6:
-                raise ResetError(f"type {tn}: reset relay -> {c['inst']}.{name} exceeds reach ({_man(pin, site):g} um)")
+            bounds = (CLEAR_UM, CLEAR_UM, w - CLEAR_UM, h - CLEAR_UM)
+            site = push_off(pin, boxes, bounds)
+            legal = _free(site, boxes, bounds)
+            reach = relay_um(P, tn)
+            # Preserve an in-reach stock projection. A nearby diagonal opening
+            # can be missed by axis projections when all four faces are blocked.
+            if not legal or _man(pin, site) > reach + 1e-6:
+                closer = _nearby_reset_pin_site(pin, boxes, bounds, reach)
+                if closer is not None:
+                    site = closer
+                elif not legal:
+                    raise ResetError(f"type {tn}: no legal reset relay site for {c['inst']}.{name}")
+                else:
+                    raise ResetError(f"type {tn}: reset relay -> {c['inst']}.{name} exceeds reach ({_man(pin, site):g} um)")
             if domain_contract is not None:
                 roots={root for (inst,module,_),root in domain_contract['macro_pins'].items()
                        if inst==c['inst'] and module==c['module']}

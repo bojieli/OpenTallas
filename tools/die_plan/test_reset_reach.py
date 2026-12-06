@@ -119,3 +119,16 @@ def test_mutant_pre_ignores_origin_branch_is_caught(tmp_path, monkeypatch):
     monkeypatch.setattr(RR, "origin_branch", lambda branches: None)
     with pytest.raises(AssertionError):
         test_unbranched_source_follows_the_origin_branch()
+
+
+def test_core_reset_pin_can_reach_a_diagonal_opening():
+    from reset_tree import _free, _man, _nearby_reset_pin_site, push_off
+
+    pin, bounds = (5, 5), (0, 0, 10, 10)
+    boxes = [(3, 3, 7, 7), (7, 4, 10, 6), (0, 4, 3, 6), (4, 7, 6, 10), (4, 0, 6, 3)]
+    reach = 3.1
+    assert _man(pin, push_off(pin, boxes, bounds)) > reach
+    site = _nearby_reset_pin_site(pin, boxes, bounds, reach)
+    assert _free(site, boxes, bounds)
+    assert _man(pin, site) == pytest.approx(3)
+    assert _nearby_reset_pin_site(pin, boxes, bounds, 2.9) is None
