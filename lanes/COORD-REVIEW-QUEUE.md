@@ -72577,3 +72577,4 @@ epyc8 v7 reset sidecar re-solve unit oth-ubuntu-2612895-1796523471. epyc13 stati
 2026-12-06T02:20:14Z epyc13 oth-ubuntu-857709-1796523478 | /srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/epyc13.admission
 2026-12-06T02:20:14Z epyc7 oth-ubuntu-3425271-1796523478 | /srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/epyc7.admission
 2026-12-06T02:20:15Z Full die planned 0, cuts ready 0, tile validation complete 0, failed 0. Units and artifacts under epyc9 CODEX2-HEADDIE/full.
+- 18:20 PST. All 1784 OQ missing clocks traced to six open rck stage-zero A pins (r101 400, r70 399, r99 398, r93 333, r67 203, r57 51). Baseline OQRF entire missing set traced to r69/r70. T13 clock edit topology checked on all 3699 distinct baseline leaf drivers: no difference between modeled number of new buffers and actual upstream targets. Child metal attribution tests epyc9 oth-ubuntu-4087119-1796523556 (no zstd CLI), oth-ubuntu-4115970-1796523596 (libzstd retry).
