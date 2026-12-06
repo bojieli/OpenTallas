@@ -56,6 +56,7 @@ class Riders:
         self.pc = pc
         self.B = pc.B
         self.inputs = defaultdict(dict)
+        self.complete = set()
         self.leaf_inputs = defaultdict(set)
         self.groups = defaultdict(list)
         self.outputs = defaultdict(dict)
@@ -94,8 +95,10 @@ class Riders:
             w = self.target_width(part, kind, name, port)
             if set(bits) != set(range(w)):
                 B.errors.append(f"PLAN_RIDER_WIDTH {part}.{name}.{port}: rider slices drive {sorted(bits)}, expected {w} bits")
-            elif kind == "inst":
-                self.leaf_inputs[name].add(port)
+            else:
+                self.complete.add((part, inst, port))
+                if kind == "inst":
+                    self.leaf_inputs[name].add(port)
         wired = defaultdict(set)
         for ports in self.outputs.values():
             for (kind, name, pin), _ in ports.values():
@@ -261,10 +264,11 @@ class Riders:
         return rows
 
     def input_wires(self, p, kind, name, port):
-        bits = self.inputs.get((p, (kind, name), port))
-        if bits and set(bits) == set(range(len(bits))):
-            return [self.wire(*bits[i]) for i in range(len(bits))]
-        return None
+        target = (p, (kind, name), port)
+        if target not in self.complete:
+            return None
+        bits = self.inputs[target]
+        return [self.wire(*bits[i]) for i in range(len(bits))]
 
     def wire(self, ci, pn, i):
         from bind import short_id

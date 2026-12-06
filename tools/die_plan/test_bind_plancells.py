@@ -203,6 +203,8 @@ module front(input wire [7:0] data, input wire tag, output wire [7:0] y);
     assign y = data ^ {8{tag}};
 endmodule
 """
+    if mode == "partial":
+        replacement = replacement.replace("input wire tag", "input wire [1:0] tag")
     (base / "leaves.sv").write_text(replacement)
     plan["asbuilt"]["substitute_inst"] = [{"inst": r"p[01]\.u_b", "module": "lf_b_valid"}]
     if mode == "on":
@@ -225,7 +227,7 @@ endmodule
             row["riders"] = [{"data": {"inst": "core", "port": "d0", "bits": data_bits},
                               "source": {"port": "missing" if mode == "reference" else "valid",
                                          "bits": [0, 1] if mode == "width" else [0, 0]},
-                              "sink": {"cell": "front0", "port": "tag"}}]
+                              "sink": {"cell": "front0", "port": "tag", "bits": [0, 0]}}]
         plan["partition_types"]["ts"]["relay_depth"] = [
             {"inst": "core", "port": "d0", "side": "sink", "D": 2}]
     (base / "riders.json").write_text(json.dumps({"types": {"ts": row}}))
@@ -264,11 +266,13 @@ def test_rider_errors_are_named(tmp_path):
 
     if not HAVE_YOSYS:
         pytest.skip("no Yosys or docker")
-    for mode, kind in (("reference", "REF"), ("width", "WIDTH"), ("path", "PATH")):
+    for mode, kind in (("reference", "REF"), ("width", "WIDTH"), ("partial", "WIDTH"), ("path", "PATH")):
         out, rc = _rider_bind(tmp_path / mode, mode)
         assert rc != 0
         errs = json.loads((out / "bind_report.json").read_text())["errors"]
         assert any(e.startswith(f"PLAN_RIDER_{kind} ") for e in errs), errs
+        if mode == "partial":
+            assert any(e.startswith("PLAN_CELL_REF ") and "front0.tag" in e for e in errs), errs
 
 
 def test_absent_and_empty_riders_bind_identically(tmp_path):
