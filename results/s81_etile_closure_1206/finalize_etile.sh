@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 route=$(realpath "$1")
 [[ $route = "$root"/* ]]
-final=$root/etile_final
+final=$root/etile_final_checked
 rel=asap7/dp_ot_s81_etile__t1/base
 base=$final/run/results/$rel
 logs=$final/run/logs/$rel
@@ -24,6 +24,7 @@ ln "$route/router.rpt" "$reports/5_route_drc.rpt"
 ln "$seed/run/results/$rel/6_final.sdc" "$base/"
 if [[ -f "$route/antenna.rpt" ]]; then ln "$route/antenna.rpt" "$reports/"; fi
 cat > "$final/export.tcl" <<'TCL'
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz
 read_db /base/6_final.odb
 if {![design_is_routed]} {error "Export source is unrouted"}
 write_verilog /base/6_final.v

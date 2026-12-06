@@ -1,0 +1,46 @@
+[
+  {
+    "master": "dsfd_qbank_N",
+    "layer": "V4",
+    "marker_nm": [
+      197316.0,
+      372492.0,
+      197340.0,
+      372516.0
+    ],
+    "child_cuts": 1
+  },
+  {
+    "master": "ot_s81_cfg7_seq",
+    "layer": "V4",
+    "marker_nm": [
+      435252.0,
+      68892.0,
+      435276.0,
+      68916.0
+    ],
+    "child_cuts": 1
+  },
+  {
+    "master": "ot_s81_cfg7_seq",
+    "layer": "V4",
+    "marker_nm": [
+      433332.0,
+      68940.0,
+      433356.0,
+      68964.0
+    ],
+    "child_cuts": 2
+  },
+  {
+    "master": "ot_s81_cfg7_seq",
+    "layer": "V4",
+    "marker_nm": [
+      433380.0,
+      68940.0,
+      433404.0,
+      68964.0
+    ],
+    "child_cuts": 2
+  }
+]

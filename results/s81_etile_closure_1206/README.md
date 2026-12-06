@@ -9,3 +9,9 @@ The original `5_2_route.json` records zero router DRC and zero antenna violation
 The original merged verdict counted 16 markers with three filled masters. It declared both ROM-element logic masters empty. The full-deck recipe uses both restreamed signed logic layouts and limits empty cells to the generated ROMs. The incremental repair uses the measured 30-pin hold census. Its plan requested 51 HB4 cells, which were placed legally before incremental rerouting.
 
 All runtime paths and unit logs are in the epyc10 lane directory. See the hub lane post for current status.
+
+## Combined route
+
+The combined ECO completed native detailed route on epyc13 in unit `oth-ubuntu-3021868-1796549301`. The exported route database has SHA-256 `904dbeebd32369c589b33fa74b73158033667227677953918b1913921846da66`. All 447 frozen clock wires kept their pre-route geometry after the separately measured 1 nm clock patch trim.
+
+The exact database has router DRC 0 and antenna violations 0. Fresh native DRC found 68 advisory markers. The independent all-layer short scan found zero short pairs over 7,764,952 shapes. All 12 physical core tap roots match their declared clock keys on the candidate. The final routed timing and fully populated merged verdict are separate gates.

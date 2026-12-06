@@ -1,0 +1,7 @@
+TOTAL 68
+7 violation type: Corner Spacing
+41 violation type: Lef58EolKeepOut
+1 violation type: Min Width
+1 violation type: Short
+9 violation type: Lef58SpacingEndOfLine
+9 violation type: Metal Spacing
