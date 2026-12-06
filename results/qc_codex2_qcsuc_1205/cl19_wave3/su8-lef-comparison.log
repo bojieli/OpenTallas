@@ -1,0 +1,18 @@
+non-RECT statements identical True
+total rectangles historic 12733 R4 77162
+added total 75149 distinct signal pins 1547
+added <OBS> M2 1
+added <OBS> M3 1
+added <OBS> M4 67535
+added <OBS> M5 5989
+added SIGNAL M4 734
+added SIGNAL M5 813
+added VDD M5 38
+added VSS M5 38
+removed total 10720 distinct signal pins 0
+removed <OBS> M2 158
+removed <OBS> M3 2938
+removed <OBS> M4 4084
+removed <OBS> M5 3476
+removed VDD M5 32
+removed VSS M5 32

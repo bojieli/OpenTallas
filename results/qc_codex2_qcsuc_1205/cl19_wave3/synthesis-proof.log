@@ -1,0 +1,4 @@
+historic synthesis 3e413eca85a2a3381427605cbd42fe874ee482598cfa87edda83722d5b39b4e0
+R4 synthesis 602fd9ae0d083a91a24b57fdfdf9ea5c422a778a85869ba4636e4d24c59fec4e
+patched historic synthesis 602fd9ae0d083a91a24b57fdfdf9ea5c422a778a85869ba4636e4d24c59fec4e
+PASS: exact byte equality after the six D-pin edits

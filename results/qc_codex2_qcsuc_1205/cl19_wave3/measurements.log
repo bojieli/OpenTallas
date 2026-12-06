@@ -1,0 +1,31 @@
+OT_POSTCTS_GATE TT (global_routing) pinreg n 5576 mean 303.49 bound 250.00 dev 53.49 tol 20.0 setup_est -357.83 hold_est -108.61 ADVISORY band dev > tol (not a gate, OWNER 11-03) SETUP_TRIAGE setup_est -357.83 < -150 ps (PLAN-TRIAGE) FAIL
+CL19_BRANCH 1 u_bound.u_u_red.ir\[0\]\[248\]$_DFF_P_/QN -> u_bound.u_u_red.ic\[248\]$_DFF_P_/D parity 1 old 27 new 17
+CL19_BRANCH 2 u_bound.u_u_red.ir\[0\]\[260\]$_DFF_P_/QN -> u_bound.u_u_red.ic\[260\]$_DFF_P_/D parity 1 old 22 new 15
+CL19_BRANCH 3 u_bound.u_u_suvm_u_vm8q_u_vwa.q\[413\]$_DFF_P_/QN -> u_bound.u_u_suvm_u_vm8q_u_va/w16_data[356] parity 1 old 16 new 9
+CL19_BRANCH 4 u_bound.u_u_suvm_u_vm8q_u_vwa.q\[339\]$_DFF_P_/QN -> u_bound.u_u_suvm_u_vm8q_u_va/w16_data[282] parity 1 old 16 new 9
+Total Placement Failures:          0
+CL19_RESET_INCOMPLETE unexpected prior reset capture u_bound.u_u_suvm_u_vm8q_u_rsa.q$_DFF_P_
+OT_GRT_PG_REPLAY temporary geometry removed
+CL19_DIRECT setup -67.79854482720636 hold -198.88896165090165
+ot-run: RAN on epyc8 (unit oth-ubuntu-619479-1796525374): exit 0
+CL19_ROUTE_FF GRT internal WNS -196.00629452831697 TNS -8740.982909705153 endpoints 64
+ot-run: RAN on epyc8 (unit oth-ubuntu-2469054-1796527373): exit 0
+CL19_BASE_DIRECT_RELOADED TT GRT -67.79854482720636
+CL19_BRANCH 1 u_bound.u_u_suvm_u_vm8q_u_vwb.q\[76\]$_DFF_P_/QN -> u_bound.u_u_suvm_u_vm8q_u_vb/w16_data[19] parity 1 old 10 new 6
+CL19_BRANCH 2 u_bound.u_u_red.ic\[282\]$_DFF_P_/QN -> u_bound.u_u_red.u_core/l_out[254] parity 1 old 13 new 10
+Total Placement Failures:          0
+CL19_R4_RESET u_bound.u_u_suvm_u_vm8q_u_rsa.q$_DFF_P_/D net397651 -> u_bound.rst_n_t16 {u_bound.u_rrl_118/q$_DFF_P_} QN 1
+CL19_R4_RESET u_bound.u_u_suvm_u_vm8q_u_rsc.q$_DFF_P_/D net319829 -> u_bound.rst_n_t4 {u_bound.u_rrl_114/q$_DFF_P_} QN 1
+CL19_R4_RESET all 6 synthesized paths matched: 2 reconnected, 4 already matched
+CL19_GUIDES registered 7 pins across 6 original nets for incremental route
+OT_GRT_PG_REPLAY temporary geometry removed
+CL19_R4_WAVE2 GRT TT setup -39.4489997801238 tns -1060.201930487028
+ot-run: RAN on epyc8 (unit oth-ubuntu-2698582-1796527639): exit 0
+CL19_WAVE2_RELOADED GRT TT setup -39.4489997801238
+CL19_TARGET_HOLD 283 noninverting endpoint buffers on 64 captures
+Total Placement Failures:          0
+OT_GRT_PG_REPLAY temporary geometry removed
+CL19_WAVE3 GRT TT setup -39.4489997801238 tns -1060.201930487028
+ot-run: RAN on epyc8 (unit oth-ubuntu-3413784-1796528546): exit 0
+CL19_WAVE3_FF GRT internal WNS 7.803008239548603 TNS 0 endpoints 0
+ot-run: RAN on epyc8 (unit oth-ubuntu-4144374-1796529452): exit 0
