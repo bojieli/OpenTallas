@@ -1,3 +1,2 @@
 die	type	family	attempt	state	render_dir	auto_geom	host
-qwen_kvsys	kv3_hg_v1	kv#_hg_v#	2	WAIT-VISUAL-PROBE-GRT@nosha:/srv/p	intel1:/k/kv3_hg_v1/run/layout_review	/g/auto_geom.png	intel1
 s81_head	hd_lep0N	hd_lep#N	hd_lep0N_hl8_cts	WAIT-VISUAL-PROBE-GRT@a5e15362746a	epyc9:/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_hl8/gen/hd_lep0N/run/layout_review	epyc9:/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_hl8/geom/auto_geom.png	epyc9
