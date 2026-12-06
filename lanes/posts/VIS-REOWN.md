@@ -15861,3 +15861,4 @@
   [redirect] KV-ALLFIX -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 05:10 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-QC, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC cbx_q10__cl89936551 PLACE-GP render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbx_q10__cl89936551/gen/cbx_q10__cl89936551/vis_review/place-gp-1206-0430PST (39 min)
   [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 05:10 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: ? ot_s81_spine_h10r2__t1 PLACE-GP owner CODEX3-COLREP (69 min since queued, epyc13). 
