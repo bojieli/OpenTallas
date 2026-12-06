@@ -228,3 +228,29 @@ def test_live_base_default(tmp_path):
     r = subprocess.run([sys.executable, str(HERE / "gen_lane_latcheck.py"), str(new), "--rtl", str(d), "--fixed-in-core"],
                        capture_output=True, text=True, env=dict(os.environ, OT_COORD=str(coord)))
     assert "LATCHECK_BASE " + str(lp) in r.stdout
+
+
+def _station_plan(regs, fixed, new_lane=True):
+    pt = {"H": {"internal_stations": [{"conn": "bus:o", "regs_um": [[1, 1]] * regs}] if regs else []}, "R": {}}
+    lanes = [{"id": "L1", "ports": ["L1_0"], "fixed_cycles": fixed}] if new_lane else []
+    return dict(partitions=[{"name": "h", "type": "H"}, {"name": "r", "type": "R"}], partition_types=pt, lanes=lanes,
+                ports=[{"id": "L1_0", "src": {"part": "h", "bus": "o"}, "dst": {"part": "r", "bus": "i"}}])
+
+
+def test_station_count_catches_a_doubled_price():
+    """HEAD hl7: one new station, lane priced +2 cycles; the in-core allowance passed it."""
+    base = _station_plan(1, 1, new_lane=True)
+    errs = G.station_count_check(_station_plan(2, 3), base, [])
+    assert len(errs) == 1 and errs[0].startswith("STATION_COUNT L1")
+    assert G.station_count_check(_station_plan(2, 2), base, []) == []
+    assert G.station_count_check(_station_plan(2, 3), base, [], {"L1": 1}) == []
+
+
+def test_station_count_new_lane_and_unchanged_depth():
+    empty = _station_plan(0, 0, new_lane=False)
+    assert G.station_count_check(_station_plan(2, 2), empty, []) == []
+    assert G.station_count_check(_station_plan(2, 3), empty, [])
+    assert G.station_count_check(_station_plan(1, 5), _station_plan(1, 1), []) == []      # no station change: not judged here
+    recs = [{"lane": "L1", "verdict": "PASS"}]
+    G.station_count_check(_station_plan(1, 1), _station_plan(0, 1), recs)
+    assert recs[0]["verdict"] == "FAIL" and recs[0]["class"] == ["STATION_COUNT"]

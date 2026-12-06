@@ -28,6 +28,8 @@ cycle change is checked against the RTL it claims (both FAIL, exit 4):
   UNREALIZED_PLAN_CYCLES  a lane's table cycles changed vs the base while its RTL-observed stages (delivered minus plan-derived
                           kit_ist) did not and both end
                           types' RTL is byte-identical to the base: plan bookkeeping only
+  STATION_COUNT           (--fixed-in-core) a lane whose end-bus internal_stations depth changed vs the base changes
+                          fixed_cycles by a different number (new lane: base 0 / 0).  --incore-delta LANE=N declares in-core cycles.
 Default base (LATCHECK-BASE-1122, COORD 20:5x): without --base-plan the base is the LIVE plan of the plan's die:
 $OT_LATCHECK_BASE_PLAN, else kit_wave.json dies.<die>.plan ($OT_COORD or ~/coord/autopilot/kit_wave.json), with RTL
 <base dir>/published; --no-base opts out.  A base that is the plan itself, or one that cannot be read, prints
@@ -214,6 +216,47 @@ def realized_check(plan, recs, rtl_dirs, base_plan, base_recs, base_rtl):
     return errs
 
 
+def _station_depth(plan, lane):
+    """internal_stations registers on the two end buses of a lane (istation_respace.reprice: rows conn bus:<bus>, one count per bus)"""
+    ports, parts = {x["id"]: x for x in plan.get("ports", [])}, parts_of(plan)
+    hp = [ports[q] for q in lane.get("ports", []) if q in ports]
+    if not hp:
+        return 0
+    n = 0
+    for p, end in ((hp[0], "src"), (hp[-1], "dst")):
+        tn = parts.get(p[end]["part"], {}).get("type")
+        rows = plan.get("partition_types", {}).get(tn, {}).get("internal_stations") or []
+        n += max((len(e.get("regs_um") or []) for e in rows if e.get("conn") == "bus:" + p[end]["bus"]), default=0)
+    return n
+
+
+def station_count_check(plan, base_plan, recs, incore=None):
+    """STATION_COUNT (HEAD-HL8 12-05, --fixed-in-core): a lane whose end-bus station depth changed vs the base must change
+    fixed_cycles by exactly that many cycles (a lane not in the base counts as depth 0 / fixed 0).  reclassify() takes
+    fixed_cycles on trust, so HEAD plan hl7 (reprice() applied, then added again: +2 cycles for one new station) passed
+    LATCHECK as FIXED_IN_CORE.  A real in-core change on the same lane is declared as incore[lane] = cycles."""
+    incore = incore or {}
+    base = {x["id"]: x for x in base_plan.get("lanes", [])}
+    by = {r["lane"]: r for r in recs}
+    errs = []
+    for ln in plan.get("lanes", []):
+        b = base.get(ln["id"])
+        d = _station_depth(plan, ln) - (_station_depth(base_plan, b) if b else 0)
+        if not d:
+            continue
+        f = int(ln.get("fixed_cycles", 0) or 0) - int((b or {}).get("fixed_cycles", 0) or 0)
+        want = d + int(incore.get(ln["id"], 0))
+        if f != want:
+            r = by.get(ln["id"])
+            if r is not None:
+                r["verdict"] = "FAIL"
+                r["class"] = list(r.get("class", [])) + ["STATION_COUNT"]
+            errs.append(f"STATION_COUNT {ln['id']}: end-bus stations changed by {d:+d} but fixed_cycles changed by {f:+d}"
+                        f"{' (new lane)' if b is None else ''}; expected {want:+d} (declare a real in-core change with "
+                        f"--incore-delta {ln['id']}=N)")
+    return errs
+
+
 def live_base(plan_path, plan, env=None):
     """(base plan path, base rtl dirs, why) of the LIVE plan of this plan's die, or (None, None, why)"""
     env = os.environ if env is None else env
@@ -261,7 +304,8 @@ def annotate_unbuilt_stations(plan, rows, module_of, type_of, landing_of, record
             record["unbuilt_stations"] = priced - built
 
 
-def run(plan, rtl_dirs, landings=None, fixed_in_core=False, base_plan=None, base_rtl=None, base_landings=None):
+def run(plan, rtl_dirs, landings=None, fixed_in_core=False, base_plan=None, base_rtl=None, base_landings=None,
+        incore=None):
     parts = parts_of(plan)
     rows, bad = lane_rows(plan)
     land = {}
@@ -278,6 +322,8 @@ def run(plan, rtl_dirs, landings=None, fixed_in_core=False, base_plan=None, base
     if base_plan is not None:
         brecs, _, _ = run(base_plan, base_rtl, base_landings, fixed_in_core)
         errs += realized_check(plan, recs, rtl_dirs, base_plan, brecs, base_rtl)
+        if fixed_in_core:
+            errs += station_count_check(plan, base_plan, recs, incore)
     return recs, errs, src
 
 
@@ -292,6 +338,8 @@ def main(argv=None):
     ap.add_argument("--base-rtl", action="append", help="RTL dir(s) of --base-plan (repeatable)")
     ap.add_argument("--base-landings", help="gen_clock_landings.json of --base-plan")
     ap.add_argument("--no-base", action="store_true", help="no base plan (not even the live-plan default)")
+    ap.add_argument("--incore-delta", action="append", default=[], metavar="LANE=N",
+                    help="STATION_COUNT: declared in-core cycle change of a lane whose station depth also changed")
     ap.add_argument("--tsv")
     ap.add_argument("--json")
     a = ap.parse_args(argv)
@@ -308,7 +356,8 @@ def main(argv=None):
     print(f"LATCHECK_BASE {a.base_plan} ({why})" if base is not None else
           f"LATCHECK_BASE NONE ({why}; in-core cycle changes unchecked)")
     recs, errs, src = run(plan, a.rtl, landings, a.fixed_in_core, base, a.base_rtl,
-                          json.loads(Path(a.base_landings).read_text()) if a.base_landings else None)
+                          json.loads(Path(a.base_landings).read_text()) if a.base_landings else None,
+                          {k: int(v) for k, v in (x.split("=", 1) for x in a.incore_delta)})
     sm_fixed = sum(1 for r in recs if r.get("fixed_in_core"))
     sm = LAL.summary(recs)
     unbuilt = [r for r in recs if r.get("unbuilt_stations")]
