@@ -2,7 +2,7 @@
 
 The candidate `972111e7d543` measured **−41.711 ps TT setup and +5.651 ps FF internal hold at 833 ps** in independent OpenROAD sessions after reloading the saved ODB. Both use global-route parasitics and the kit clock constraints. Placement passed, and the native supply audit found 0 open terminals out of 1,014,654. The archived parent had 596 open terminals out of 1,014,824.
 
-OpenROAD’s GRT RC estimator emitted EST-0026 for 12 distinct pin attachments in the source and seven in the candidate. Six of those seven candidate nets occur in the TT report’s 13,786-net union. These incomplete guide attachments qualify both timing estimates. The full-route run starts from empty guides.
+OpenROAD’s GRT RC estimator emitted EST-0026 for 12 distinct pin attachments in the source and seven in the candidate. Six of those seven candidate nets occur in the TT report’s 13,786-net union. These incomplete guide attachments qualify both timing estimates. A separate seven-buffer move restored all attachments, with zero EST-0026 at either corner. That ODB measured −44.0092 ps TT and +5.6510 ps FF. Its new worst setup endpoint is pvg0_p0/s1__bc[10]. The full-route run starts from empty guides.
 
 The first change removed 85 unbranched data buffers and moved 20 on paths from latches to four pair macros. The second change moved seven buffers in three remaining trees and assigned six data nets to M6–M8. A smaller, noninverting hold cell replaced one buffer on the only failing internal FF path, between feedthrough stages 2 and 3. These changes preserve the outline, cycle count and the clock signature across 4,148 nets. The data cells occupy 17.88966 µm² less area.
 

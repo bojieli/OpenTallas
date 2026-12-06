@@ -1,0 +1,98 @@
+{
+  "units": [
+    "oth-ubuntu-4058962-1796529371",
+    "oth-ubuntu-80637-1796529606"
+  ],
+  "generic_solver": {
+    "landing_members_before": 5956,
+    "retimed_landing_members": 48,
+    "retimed_sink_pins": 5368,
+    "landing_pad_changes_bits": 776,
+    "increased_pad_bits": 776,
+    "decreased_pad_bits": 0,
+    "final_arrival_changes_bits": 6144,
+    "total_pad_ff_delta": 776
+  },
+  "downstream_lane_counts": {
+    "L2263": {
+      "total": 415,
+      "changed": 256
+    },
+    "L2275": {
+      "total": 287,
+      "changed": 256
+    },
+    "L2276": {
+      "total": 159,
+      "changed": 159
+    },
+    "L2290": {
+      "total": 543,
+      "changed": 415
+    },
+    "L2291": {
+      "total": 415,
+      "changed": 415
+    },
+    "L2292": {
+      "total": 287,
+      "changed": 159
+    },
+    "L2366": {
+      "total": 543,
+      "changed": 256
+    },
+    "L2393": {
+      "total": 671,
+      "changed": 671
+    },
+    "L2523": {
+      "total": 415,
+      "changed": 256
+    },
+    "L2543": {
+      "total": 287,
+      "changed": 159
+    },
+    "L2566": {
+      "total": 256,
+      "changed": 256
+    },
+    "L2748": {
+      "total": 256,
+      "changed": 256
+    },
+    "L2757": {
+      "total": 128,
+      "changed": 128
+    },
+    "L2758": {
+      "total": 128,
+      "changed": 128
+    },
+    "L2830": {
+      "total": 128,
+      "changed": 31
+    },
+    "L2831": {
+      "total": 128,
+      "changed": 128
+    }
+  },
+  "production_landing": {
+    "base_lane": "L2393",
+    "main_r8_sha256": "56218317ef91721f48e6c09f8702106e191d545c93cbdbad6016be8214ac29ec",
+    "semantic_r8_sha256": "ae57c831d440f2c672ae89e046673867c680aec391860a25206bbecb1378c7b0",
+    "main_r8_errors": 0,
+    "compensated_members": 56,
+    "total_compensated_landing_pins": 6144,
+    "pins_whose_pad_is_shortened": 5368,
+    "additional_fabric_source_flops": 672,
+    "unchanged_terminal_arrivals": 6144,
+    "unadjusted_semantic_landing_members": 2074,
+    "minimum_remaining_pad": 51,
+    "maximum_remaining_pad": 90
+  },
+  "additional_external_latency_cycles": 0,
+  "scope": "Static comparison of native binder per-bit forwarding, native R8 solver and explicit V owner pad table against original final arrival. Full-chip behavior remains independent."
+}

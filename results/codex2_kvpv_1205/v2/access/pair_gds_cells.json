@@ -1,0 +1,8 @@
+{
+ "master": "kv3_pv_pair",
+ "empty_cells": [
+  "ot_sram_1r1w_32x128_m1"
+ ],
+ "dbu": 0.00025,
+ "pin_shapes_to_drawing": 1840
+}

@@ -1,0 +1,31 @@
+{
+  "source": "972111e7d54392aa7e98e6141d590f94a5c104db4b79357c761bdb6d6c87d87d",
+  "host": "epyc7",
+  "directory": "/srv/opentallas-scratch2/claude/CODEX2-KVPV/v2-attach",
+  "rejected_edit_unit": "oth-ubuntu-3371554-1796528591",
+  "accepted_edit_unit": "oth-ubuntu-3936820-1796529105",
+  "actual_clock_ps": 833,
+  "legal_existing_buffers_moved": 7,
+  "displacement_um_each": 3.24,
+  "affected_data_nets": 14,
+  "incremental_wire_um": 561,
+  "fresh_tt_setup_ps": -44.009240696141205,
+  "fresh_ff_internal_hold_ps": 5.650993561978623,
+  "tt_distinct_EST_0026": 0,
+  "ff_distinct_EST_0026": 0,
+  "original_overlap_path_count": 590,
+  "original_overlap_hits": 0,
+  "new_worst_tt_endpoint": "u_bound.u_pvg0_p0/s1__bc[10]",
+  "sha256": {
+    "5_1_grt.odb": "553dba4ad8bc93c3f44e35224f1e5debbdd16d3f50f9d2ee0422f919dc9c8209",
+    "tt.log": "1da1919a8db827fed590616cccd3fd8b8d38853b360f3eade987ce830aeb6722",
+    "ff.log": "2232124816afbd092a9fb9a11d43fa0b79f8485e5c1ab4c97b297f4c979cda4d",
+    "move.tsv": "bb71d8955816bb4ec917a5582265046d4e7fb59dfcac1f59c825d80b752d66c1",
+    "overlap.tsv": "a834b279f2cb0a32a4f9d043900765defc49364488e9e75117a3917f279220b7",
+    "repair.tcl": "417dadc279b2f311513f8aba8c1a6ee6d90034f9fcec0d62c84541591460b8b3",
+    "clock_before.tsv": "f042eb73fc8749d9dfc42a80ed23e6c8381efb70a317e34f1bba622c7942a88d",
+    "clock_after.tsv": "f042eb73fc8749d9dfc42a80ed23e6c8381efb70a317e34f1bba622c7942a88d",
+    "attach_tt.tsv": "854c1e72894908f03d25805e58d0e260b013ca7ca0964f6555ca7c9744750f43",
+    "attach_ff.tsv": "1fefbb5aa80b6ef1fcd8903c338d6258f3f811c4f684681be266a3228aa49536"
+  }
+}

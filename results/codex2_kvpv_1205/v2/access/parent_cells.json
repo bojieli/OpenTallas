@@ -1,0 +1,97 @@
+{
+  "filled": {
+    "kv3_pv_pair": "/merge/pack/kv3_pv_pair__6216df818b34.gds"
+  },
+  "hard_core_insts": [
+    {
+      "inst": "u_bound.u_pvg0_p0",
+      "master": "kv3_pv_pair",
+      "bbox": [
+        15.120000000000001,
+        1097.28,
+        395.28000000000003,
+        1287.3600000000001
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg0_p1",
+      "master": "kv3_pv_pair",
+      "bbox": [
+        15.120000000000001,
+        803.52,
+        395.28000000000003,
+        993.6
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg0_p2",
+      "master": "kv3_pv_pair",
+      "bbox": [
+        15.120000000000001,
+        43.2,
+        395.28000000000003,
+        233.28
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg0_p3",
+      "master": "kv3_pv_pair",
+      "bbox": [
+        15.120000000000001,
+        336.96,
+        395.28000000000003,
+        527.04
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg2_p0",
+      "master": "kv3_pv_pair",
+      "bbox": [
+        552.576,
+        803.52,
+        932.736,
+        993.6
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg2_p1",
+      "master": "kv3_pv_pair",
+      "bbox": [
+        552.576,
+        1097.28,
+        932.736,
+        1287.3600000000001
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg2_p2",
+      "master": "kv3_pv_pair",
+      "bbox": [
+        552.576,
+        336.96,
+        932.736,
+        527.04
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg2_p3",
+      "master": "kv3_pv_pair",
+      "bbox": [
+        552.576,
+        43.2,
+        932.736,
+        233.28
+      ]
+    }
+  ],
+  "empty_allowed": [],
+  "nested_empty": {
+    "kv3_pv_pair": [
+      "ot_sram_1r1w_32x128_m1"
+    ]
+  },
+  "missing": [
+    "kv3_pv_pair>ot_sram_1r1w_32x128_m1"
+  ],
+  "dbu": 0.00025
+}

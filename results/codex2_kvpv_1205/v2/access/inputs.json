@@ -1,0 +1,107 @@
+{
+  "pins": [
+    {
+      "port": "clk_c0",
+      "name": "u_bound.u_pvg0_p0",
+      "pin": "s1__clk[0]",
+      "x": 15120,
+      "y": 1097280,
+      "orient": "FN",
+      "px": 204768,
+      "py": 1192352,
+      "ndr": ""
+    },
+    {
+      "port": "clk_c1",
+      "name": "u_bound.u_pvg0_p1",
+      "pin": "s1__clk[0]",
+      "x": 15120,
+      "y": 803520,
+      "orient": "FN",
+      "px": 204768,
+      "py": 898528,
+      "ndr": ""
+    },
+    {
+      "port": "clk_c2",
+      "name": "u_bound.u_pvg0_p2",
+      "pin": "s1__clk[0]",
+      "x": 15120,
+      "y": 43200,
+      "orient": "S",
+      "px": 204768,
+      "py": 138272,
+      "ndr": ""
+    },
+    {
+      "port": "clk_c3",
+      "name": "u_bound.u_pvg0_p3",
+      "pin": "s1__clk[0]",
+      "x": 15120,
+      "y": 336960,
+      "orient": "S",
+      "px": 204768,
+      "py": 432032,
+      "ndr": ""
+    },
+    {
+      "port": "clk_c5",
+      "name": "u_bound.u_pvg2_p0",
+      "pin": "s1__clk[0]",
+      "x": 552576,
+      "y": 803520,
+      "orient": "N",
+      "px": 743520,
+      "py": 898528,
+      "ndr": ""
+    },
+    {
+      "port": "clk_c6",
+      "name": "u_bound.u_pvg2_p1",
+      "pin": "s1__clk[0]",
+      "x": 552576,
+      "y": 1097280,
+      "orient": "N",
+      "px": 743520,
+      "py": 1192352,
+      "ndr": ""
+    },
+    {
+      "port": "clk_c7",
+      "name": "u_bound.u_pvg2_p2",
+      "pin": "s1__clk[0]",
+      "x": 552576,
+      "y": 336960,
+      "orient": "FS",
+      "px": 743520,
+      "py": 432032,
+      "ndr": ""
+    },
+    {
+      "port": "clk_c8",
+      "name": "u_bound.u_pvg2_p3",
+      "pin": "s1__clk[0]",
+      "x": 552576,
+      "y": 43200,
+      "orient": "FS",
+      "px": 743520,
+      "py": 138272,
+      "ndr": ""
+    }
+  ],
+  "pg": {
+    "VDD": {
+      "pg_body_sha256": "f88258077dd547cfc59c363343360e3a265e6f01c572e69112626f32a1ea1c43",
+      "new_paths": 1704269,
+      "connections": 9
+    },
+    "VSS": {
+      "pg_body_sha256": "295d35507818531f4a92ca7df997dd953d4467a409cd06840c6726e85eba8417",
+      "new_paths": 1708050,
+      "connections": 9
+    }
+  },
+  "donor": "v2/kit/run/results/asap7/dp_kv3_pv_v2/base/4_cts.odb",
+  "source_def_sha256": "5f7b93316c8256b1ae4f5f328af1b6c6c67a959d8f4a82ff6176ccb31f8d4054",
+  "view_sha256": "6216df818b34a867da5f8caec47a6a71a45486807366f62c60cfbf1976217ace"
+}

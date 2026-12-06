@@ -186,6 +186,9 @@
       "epyc9:v2-setup/before.log",
       "epyc9:v2-setup/combined/run.log"
     ],
-    "estimator_basis": "Incomplete guide attachments in the saved ODB qualify both timing estimates. Fresh routing and a pin-attachment repair are in flight."
+    "estimator_basis": "Incomplete attachments qualify the original timing estimate. Repaired guide estimates and their hashes are in attachment-repair.json.",
+    "warning_free_candidate": "attachment-repair.json",
+    "original_top_paths_checked": 590,
+    "original_top_paths_with_missing_nets": 0
   }
 }
