@@ -1,0 +1,50 @@
+{
+  "grtclock": {
+    "TT_census": "OT_CR_PAIRS TT max n 25559 worst -80.965454",
+    "TT_below_minus42": 33,
+    "TT_worst_path": [
+      -80.97,
+      "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.u_sc0/rd_out[127]",
+      "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.xa[231]$_DFF_P_/D"
+    ],
+    "FF_census": "OT_CR_PAIRS FF min n 102062 worst -67.961967",
+    "FF_worst_internal_pair": [
+      -67.96,
+      "u_bound.u_hst0_t2_rls_a.q[323]$_DFF_P_/QN",
+      "u_bound.u_head0_e2/g_front_1_u_front__q_data_in[301]"
+    ],
+    "FF_internal_below_zero": 571
+  },
+  "grtadjust": {
+    "TT_census": "OT_CR_PAIRS TT max n 25102 worst -47.117977",
+    "TT_below_minus42": 1,
+    "TT_worst_path": [
+      -47.12,
+      "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.u_sc0/rd_out[52]",
+      "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.xa[88]$_DFF_P_/D"
+    ],
+    "FF_census": "OT_CR_PAIRS FF min n 102134 worst -24.044003",
+    "FF_worst_internal_pair": [
+      0.04,
+      "u_bound.u_bin_i_astk_Q__u_strip_u_strip_g_ep_N__u_ep_zo_d1/q[426]$_DFF_P_/QN",
+      "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.zq[426]$_DFF_P_/D"
+    ],
+    "FF_internal_below_zero": 0
+  },
+  "grtfinal": {
+    "TT_census": "OT_CR_PAIRS TT max n 25102 worst -41.975422",
+    "TT_below_minus42": 0,
+    "TT_worst_path": [
+      -41.98,
+      "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.u_sc0/rd_out[31]",
+      "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.xa[33]$_DFF_P_/D"
+    ],
+    "FF_census": "OT_CR_PAIRS FF min n 102134 worst -24.044003",
+    "FF_worst_internal_pair": [
+      0.04,
+      "u_bound.u_bin_i_astk_Q__u_strip_u_strip_g_ep_N__u_ep_zo_d1/q[426]$_DFF_P_/QN",
+      "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.zq[426]$_DFF_P_/D"
+    ],
+    "FF_internal_below_zero": 0
+  }
+}
