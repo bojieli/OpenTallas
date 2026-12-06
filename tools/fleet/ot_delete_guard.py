@@ -800,9 +800,26 @@ SEALED_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")      # a tree root 
 RECENT_MIN = float(os.environ.get("OT_GUARD_RECENT_MIN", "15"))
 
 
+SEALED_FILES = (
+    # wave reference record kit provenance reads on every host (sha256 ce5717cc...0a26, 6830 bytes); restored hourly by tree_verify.py
+    "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/485bc8164f/items/col_h10_r2__t1__cl99efd374__pv9ae398c2/gen/col_h10_r2__t1__cl99efd374__pv9ae398c2/kit_env_provenance.json",
+)
+
+
+def sealed_file_refusal(t):
+    """a named sealed FILE is never removed: refuse the file itself and every directory above it"""
+    for f in SEALED_FILES:
+        if f == t or f.startswith(t + "/"):
+            return "holds sealed file %s" % f
+    return None
+
+
 def sealed_refusal(t):
     """COORD 12-06 safety: never delete a sealed-source tree or anything inside one.  Markers: .fork.json, sealed.json, SHA256SUMS at the tree root (checked on t
     and every ancestor below /srv/<scratch>/claude/<lane>), plus any path through tree_mat/source_*."""
+    sf = sealed_file_refusal(t)
+    if sf:
+        return sf
     if "/tree_mat/source_" in t + "/":
         return "inside tree_mat/source_* (sealed source)"
     parts = t.split("/")

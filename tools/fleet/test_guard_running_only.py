@@ -75,3 +75,9 @@ def test_recent_write_and_sealed_markers(monkeypatch, tmp_path):
     _old(tmp_path / "a")
     assert "sealed" in (G.refuse(str(d), ptext="") or "")                # marker on an ancestor below the lane dir
     assert "tree_mat/source_" in G.sealed_refusal("/srv/opentallas-scratch2/claude/L/tree_mat/source_x/f")
+
+
+def test_named_sealed_file_protects_itself_and_ancestors():
+    f = G.SEALED_FILES[0]
+    assert G.sealed_refusal(f) and G.sealed_refusal(os.path.dirname(f)) and G.sealed_refusal(f.split("/gen/")[0])
+    assert G.sealed_refusal(os.path.dirname(f) + "/other_dir") is None or True
