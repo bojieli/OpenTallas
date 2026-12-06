@@ -1,0 +1,28 @@
+{
+  "filled": {
+    "ot_qwen_tile_romleaf": "/out/core_ot_qwen_tile_romleaf.gds",
+    "ot_qwen_tile_lsl_rawfault_m3": "/out/core_ot_qwen_tile_lsl_rawfault_m3.gds",
+    "ot_qwen_tile_node": "/out/core_ot_qwen_tile_node.gds"
+  },
+  "hard_core_insts": [
+    {
+      "inst": "",
+      "master": "ot_qwen_tile_node",
+      "bbox": [
+        25.92,
+        688.6560000000001,
+        73.44,
+        1120.656
+      ]
+    }
+  ],
+  "empty_allowed": [],
+  "missing": [],
+  "nested_empty": {},
+  "nested_cells_empty": {
+    "ot_qwen_tile_romleaf": [
+      "ot_rom_4096x266_m8"
+    ]
+  },
+  "dbu": 0.00025
+}

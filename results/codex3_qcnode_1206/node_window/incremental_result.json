@@ -1,0 +1,36 @@
+{
+  "verdict": "PASS",
+  "problems": [],
+  "mode": "flat-windows-location-v1",
+  "new_hardcore": 0,
+  "gating_categories": {},
+  "new_parent": 0,
+  "new_unchecked": 0,
+  "merged_markers": 35996,
+  "hard_cores": [
+    "ot_qwen_tile_lsl_rawfault_m3",
+    "ot_qwen_tile_node",
+    "ot_qwen_tile_romleaf"
+  ],
+  "empty_allowed": [],
+  "node_window_in_previous_deck": 5,
+  "recomputed_windows": 1,
+  "prior_pass_windows_disjoint_from_node": 18,
+  "inherited_parent_def_sha256": "d6e39af2a2293ed5fced23da2ca8df60342f4dfba0ace0af31d4c0339f1c02cd",
+  "unchanged_child_def_sha256": {
+    "ot_qwen_tile_lsl_rawfault_m3": "f821ee10038a4e5a92822065bbaedb48185d598f82f94d3421d4c0114feb1bc8",
+    "ot_qwen_tile_romleaf": "684937f2264fd68d3c91a80e83107d101b1ba7babb5c26c77655b50b5c71f32f"
+  },
+  "gds_sha256": "07b44978f12970f46705a9f05b20c374a7c52091cdc3ab755168b739e009bbfe",
+  "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",
+  "node_odb_sha256": "98d4d8d2c8f129e2b8a3467dc3e8555ca7acd1b25c939276d14bc70f063d4213",
+  "original_tool_sha256": "19275f73fd6daeda1d15f7929612eba550d7d68b1ffc795817c6cb63aca62aef",
+  "current_tool_sha256": "f63002156c1f3ce411ae0b2b47db3a2f2fa6ef63a050f1fb2e457f10d8cbf028",
+  "original_pya_sha256": "5cd5bc0324f3a21718c9f73f81fb16c841ff9db0809396ed1c7b7d260e4face2",
+  "current_pya_sha256": "5cd5bc0324f3a21718c9f73f81fb16c841ff9db0809396ed1c7b7d260e4face2",
+  "raw_deck_results": {
+    "merged": "174f1e7dc0c27c490aa67852945e7b3f492b9f67b85118428a529eaf601e63ef",
+    "parent_only": "5bf70bd7db0906c4082680f5808a3282c5b0f1b034e6e12c4fe43df2f4d00d4a",
+    "macros_only": "5624591249f83039946f7429e041caba44cffb6283d5ef840d462b910e75e6a1"
+  }
+}

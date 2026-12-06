@@ -24,3 +24,13 @@ The replay read re-extracted routed SPEF, propagated the routed clock, and
 retained the original nk SDC. EXTRACTED TT setup was +8.05 ps and internal FF
 hold was −26.49 ps across 308 violating endpoints. The worst port-start FF
 path was −41.25 ps. This is the baseline for the core hold ECO.
+
+The filled nk layout `07b44978f129` passed the incremental merged DRC in
+epyc8 unit `oth-ubuntu-830748-1796548962` with zero new hard-core, parent
+or unchecked markers. The changed node occupies one of the 19 deck windows.
+The other 18 windows are disjoint from both node layouts. The parent,
+rawfault and romleaf DEF digests, platform deck digest and clipping code
+match the prior passing comparison. The hierarchy contains 1 filled node,
+10 filled romleaf wrappers and 8 filled rawfault blocks. The generated ROM
+is the only empty layout. A fresh all-window rerun and the nk hold ECO
+remain in progress.

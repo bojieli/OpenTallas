@@ -1,0 +1,25 @@
+{
+ "nk_router_replay_5_2_route_json_sha256": "a08fabaf9bebb17e05376fbe3689b9302173e07fd598a45b76bffbf94f707658",
+ "nk_router_drc": 0,
+ "master": "qfd_tile_nk_a0c",
+ "db": "/srv/opentallas-scratch2/claude/CODEX3-QCNODE/m4-fallback/input/6_final.odb",
+ "db_sha256": "bfa23d1f3970648140f3965ea90a5e66bf21a652a1baa7d6842e063ca845d145",
+ "parent_def_sha256": "d6e39af2a2293ed5fced23da2ca8df60342f4dfba0ace0af31d4c0339f1c02cd",
+ "gds_sha256": "07b44978f12970f46705a9f05b20c374a7c52091cdc3ab755168b739e009bbfe",
+ "empty_cells": [
+  "ot_rom_4096x266_m8"
+ ],
+ "nested_child_odb_sha256": {
+  "ot_qwen_tile_romleaf": "2c0516b0b7f2290708fdee3e0cdf91f0ae446c013ecdfa5f54d9ce55d5aaffec",
+  "ot_qwen_tile_lsl_rawfault_m3": "eab70b0b790f969e107958b218b0b3411b1387dd81b42d2151061aa002056ae4",
+  "ot_qwen_tile_node": "98d4d8d2c8f129e2b8a3467dc3e8555ca7acd1b25c939276d14bc70f063d4213"
+ },
+ "instances": {
+  "ot_qwen_tile_lsl_rawfault_m3": 8,
+  "ot_qwen_tile_node": 1,
+  "ot_qwen_tile_romleaf": 10
+ },
+ "bindings_sha256": "81f15678622dfa98f78659f3bb31b692b969f00410b3a50f56091b8800af17ca",
+ "hierarchy_sha256": "db229ab5575515ef9e36fdf9b03f087014740df6dbc95aa40deccc646dff9c8e",
+ "core_drc_at_export": "PENDING"
+}
