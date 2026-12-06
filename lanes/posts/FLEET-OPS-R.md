@@ -2411,3 +2411,4 @@
 - 2026-12-05 22:39 PST ALERT [OT-TOOLS-SYNC -> COORD] replay gate BLOCKED main e07021ce17ec after 3 failures: tools/autopilot/test_publish_apply.py::test_bind_first_observes_remote_scope_and_still_stops_stalled_launch[False]
 - 2026-12-05 22:45 PST STATE [OT-TOOLS-SYNC] replay ok after 3 failures: main c8b8e06fd8da passes (earlier failing: e07021ce17ec)
 - 2026-12-05 23:05 PST HOST-REPORT 2026-12-05 23:05 | tolera L148.13/112 units0 free312G | loved- L210.49/96 units38 free226G | outgoi L189.18/96 units50 free588G | renewe L219.88/96 units34 free523G | civil- L183.62/96 units28 free651G | mighty L49.94/96 units15 free452G | HOST-CAPS 2 flagged: intel1:unread epyc2:unread | TOOL-COPY ok
+- 2026-12-05 23:16 PST STATE tools sync recovered after 44 min (rt/current c8b8e06fd8da)
