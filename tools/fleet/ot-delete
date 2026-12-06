@@ -22,6 +22,17 @@ def manifest(t):
         return None
 
 
+def predelete(t):
+    """RETIRE-FIX 12-06: <= 60 s record of any routed DB / sign-off json the tree holds (pre_delete_export.py); never stops the delete"""
+    try:
+        sp = importlib.util.spec_from_file_location("pre_delete_export", os.path.join(HERE, "pre_delete_export.py"))
+        m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+        return m.record(t)
+    except Exception as e:                    # noqa: BLE001
+        print("ot-delete: pre-delete record not written for %s: %s" % (t, e), file=sys.stderr)
+        return None
+
+
 def load_guard():
     for c in (os.path.join(HERE, "ot_delete_guard.py"), os.environ.get("OT_DELETE_GUARD", "")):
         if c and os.path.isfile(c):
@@ -90,6 +101,7 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
         if dry:
             print("WOULD-DELETE %s" % t); continue
         mf = manifest(t)
+        predelete(t)
         if mf:
             print("MANIFEST %s -> %s" % (t, mf))
         try:

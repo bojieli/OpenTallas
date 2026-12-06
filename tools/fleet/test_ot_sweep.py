@@ -26,3 +26,16 @@ def test_sweep_deletes_all_but_running_and_infra(monkeypatch, tmp_path):
     assert not os.path.exists(os.path.join(root, "laneA", "w2"))
     assert not os.path.exists(os.path.join(root, "laneB"))         # .keep / signed do not hold anything back
     assert os.path.isdir(os.path.join(root, "rt", "keepme"))       # infra
+
+
+def test_sweep_records_before_delete(monkeypatch, tmp_path):
+    import pre_delete_export as PX
+    seen = []
+    monkeypatch.setattr(PX, "record", lambda p: seen.append(p))
+    monkeypatch.setenv("OT_GUARD_LEGACY", "0")
+    monkeypatch.setattr(G, "container_mount_text", lambda timeout=8: "")
+    monkeypatch.setattr(G, "live_text", lambda *a, **k: "")
+    root = str(tmp_path / "srv" / "x" / "y" / "claude")
+    os.makedirs(root + "/laneA/w9")
+    S.main(["--roots", root, "--apply"])
+    assert seen == [root + "/laneA/w9"] and not os.path.exists(root + "/laneA/w9")

@@ -8,6 +8,7 @@ import argparse, glob, json, os, shutil, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_delete_guard as G
+import pre_delete_export as PX
 
 INFRA = {"rt", "rt-data", "hub-coord", "autopilot", "ot-jobs", "ot-job-failed-logs", "_ot_autoclean_ctl", "signed-keep", "fleet-ops-r", ".push-tmp", "lost+found"}
 
@@ -58,6 +59,7 @@ def run(a):
                     if log:
                         log.write(json.dumps({"t": int(time.time()), "path": cp, "dry": True}) + "\n")
                     continue
+                PX.record(cp)            # <= 60 s, never blocks the delete
                 try:
                     rm(cp)
                     tot["deleted"] += 1
