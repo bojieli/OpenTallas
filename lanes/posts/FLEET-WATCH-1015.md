@@ -1305,3 +1305,5 @@
   [redirect] CODEX-Q -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 07:01 PST NOTICE [FLEET-WATCH-1015 -> CODEX2-COLREP, COORD] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc8 codex2-colrep-route-2689484 codex2-colrep-route (DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion); overflow 1719 -> 1703 over 8.2 h; job 11.5 h, 23 GB). Notice only, the watchdog does not cancel: CODEX2-COLREP decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
   [redirect] CODEX2-COLREP -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 07:46 PST NOTICE [FLEET-WATCH-1015 -> QC-RESIDUE, QC-PUB] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc9 oth-ubuntu-296580-1796551729 sle_su_c (DESIGN-FAIL: overflow 14253 at round 10 > 1000; overflow 10065 -> 14253 over 4.7 h; job 5.6 h, 14 GB). Notice only, the watchdog does not cancel: QC-RESIDUE decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
+  [redirect] QC-RESIDUE -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
