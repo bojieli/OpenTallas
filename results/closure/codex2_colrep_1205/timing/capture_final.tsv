@@ -1,0 +1,10 @@
+u_bound.u_d7_6_Y_r19_s1/wire63157	BUFx12f_ASAP7_75t_R
+wire145489	BUFx6f_ASAP7_75t_R
+u_bound.u_rrl_83/wire62094	BUFx12_ASAP7_75t_R
+u_bound.u_rrl_83/wire135672	BUFx6f_ASAP7_75t_R
+u_bound.u_rrl_83/wire135671	BUFx12f_ASAP7_75t_R
+u_bound.u_rrl_83/wire62093	BUFx12f_ASAP7_75t_R
+max_length103134	BUFx12f_ASAP7_75t_SL
+clkbuf_leaf_27_clk_t50	BUFx24_ASAP7_75t_SL
+clkbuf_2_2__f_clk_t50	BUFx24_ASAP7_75t_SL
+clkbuf_0_clk_t50	BUFx24_ASAP7_75t_SL

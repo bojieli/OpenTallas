@@ -1,0 +1,198 @@
+{
+  "period_ps": 833,
+  "design": "col_h9_r2__t1__clce45cab5__pvdc7d4221",
+  "basis": "native prefill routing, FF/TT OpenSTA with original kits constraints and no hold exceptions",
+  "seed": "original extracted final SPEF and source prefill ODB",
+  "pre": "ten footprint/pin-identical threshold swaps and all 143 extensions plus 10 shifted via nets, fully routed pre-DRT ODB and fresh RCX",
+  "tt_setup_uncertainty_ps": 0,
+  "internal_ff_hold_uncertainty_ps": 25,
+  "stages": {
+    "seed": {
+      "TT": {
+        "whole_wns_ps": 65.89162,
+        "captures": {
+          "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D": 619.89325,
+          "u_bound.u_rrl_83/q$_DFF_P_/D": 603.361938
+        },
+        "related_pair_skew": [
+          {
+            "check": "max",
+            "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+            "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+            "signed_ps": -14.127560232779501,
+            "cppr_ps": -4.1058739353273834e-05
+          },
+          {
+            "check": "min",
+            "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+            "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+            "signed_ps": 145.8724079028695,
+            "cppr_ps": -1.214306433183765e-05
+          },
+          {
+            "check": "max",
+            "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+            "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+            "signed_ps": -56.022825267731946,
+            "cppr_ps": -4.474502673972455e-05
+          },
+          {
+            "check": "min",
+            "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+            "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+            "signed_ps": 109.9771836099439,
+            "cppr_ps": 5.204170427930421e-06
+          }
+        ],
+        "log_sha256": "bbbec127dd65910e21c649147b0fcf0dd23de2970d93e5af7816571631f35107"
+      },
+      "FF": {
+        "whole_wns_ps": -54.54898,
+        "captures": {
+          "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D": -21.22455,
+          "u_bound.u_rrl_83/q$_DFF_P_/D": -12.552793
+        },
+        "related_pair_skew": [
+          {
+            "check": "max",
+            "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+            "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+            "signed_ps": -27.881363884318944,
+            "cppr_ps": 3.743749793467669e-05
+          },
+          {
+            "check": "min",
+            "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+            "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+            "signed_ps": 132.1185504749023,
+            "cppr_ps": 8.673617379884035e-07
+          },
+          {
+            "check": "max",
+            "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+            "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+            "signed_ps": -57.975707568047596,
+            "cppr_ps": -6.797950702731894e-06
+          },
+          {
+            "check": "min",
+            "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+            "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+            "signed_ps": 108.02430477907521,
+            "cppr_ps": -1.0408340855860843e-05
+          }
+        ],
+        "log_sha256": "4cb8fdd19249d6bdc1c60bc53f45072c1d110369eb413d696d74c3526caa71d8",
+        "internal_negative_ends": 2,
+        "internal_min_ps": -21.22455,
+        "near_ends_below_25": 25
+      }
+    },
+    "pre": {
+      "TT": {
+        "whole_wns_ps": 65.89162,
+        "captures": {
+          "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D": 567.092712,
+          "u_bound.u_rrl_83/q$_DFF_P_/D": 570.819031
+        },
+        "related_pair_skew": [
+          {
+            "check": "max",
+            "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+            "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+            "signed_ps": -48.373083316732846,
+            "cppr_ps": 3.7003817065682485e-05
+          },
+          {
+            "check": "min",
+            "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+            "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+            "signed_ps": 111.62696114674908,
+            "cppr_ps": -8.673617379884035e-06
+          },
+          {
+            "check": "max",
+            "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+            "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+            "signed_ps": -56.022825267731946,
+            "cppr_ps": -2.306098329001446e-05
+          },
+          {
+            "check": "min",
+            "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+            "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+            "signed_ps": 109.97717667105,
+            "cppr_ps": 8.673617379884035e-06
+          }
+        ],
+        "log_sha256": "053b4d458a3a28fe69eda30e5809fb57e64e96a3a0aad5d074807161005c6896"
+      },
+      "FF": {
+        "whole_wns_ps": -54.54898,
+        "captures": {
+          "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D": 7.190692,
+          "u_bound.u_rrl_83/q$_DFF_P_/D": 3.854667
+        },
+        "related_pair_skew": [
+          {
+            "check": "max",
+            "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+            "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+            "signed_ps": -47.15050572201562,
+            "cppr_ps": -1.7206291558592737e-05
+          },
+          {
+            "check": "min",
+            "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+            "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+            "signed_ps": 112.8494884344855,
+            "cppr_ps": -1.1275702593849246e-05
+          },
+          {
+            "check": "max",
+            "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+            "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+            "signed_ps": -57.975707568047596,
+            "cppr_ps": -3.23851219733898e-05
+          },
+          {
+            "check": "min",
+            "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+            "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+            "signed_ps": 108.0242839623935,
+            "cppr_ps": -0.0
+          }
+        ],
+        "log_sha256": "b7c6ff06087698b0c4788af7d633eb53535a64291cd01bdb1827b76fbfb42cf6",
+        "internal_negative_ends": 0,
+        "internal_min_ps": 3.854667,
+        "near_ends_below_25": 25
+      }
+    }
+  },
+  "units": {
+    "seed_sta": "oth-ubuntu-1344697-1796524692",
+    "pre_rcx": "oth-ubuntu-1318990-1796524624",
+    "pre_sta": "oth-ubuntu-1463566-1796525044",
+    "drt": "oth-ubuntu-1230545-1796524465"
+  },
+  "inputs_sha256": [
+    "c570ac5891e03ad70b9523e09714907596aedd709edc736e5b60691020c9d583  ../prefill.odb",
+    "6a8014354783118dbe9bb59f8ec5183a10835ebf8aa3abf57483ca6c4a8ec594  ../capture_final.tsv",
+    "6ac44948ad280e7d92a91fdc1038cbceae52ebe8ee187ac21d3f077a0c5133c1  ../../merged/moves.tsv",
+    "375850d38abdf4ce27eb80d0c647f30a546643e78bdbf9fd334a8170b28b0f84  ../../trim/grow.tsv",
+    "d84056e53b98ace29ac83f7aad7dcb80e3e76bf86ccccf7d11e086dd06023373  ../../trim/attach.tsv"
+  ],
+  "VT_substitutions": [
+    "u_bound.u_d7_6_Y_r19_s1/wire63157\tBUFx12f_ASAP7_75t_R",
+    "wire145489\tBUFx6f_ASAP7_75t_R",
+    "u_bound.u_rrl_83/wire62094\tBUFx12_ASAP7_75t_R",
+    "u_bound.u_rrl_83/wire135672\tBUFx6f_ASAP7_75t_R",
+    "u_bound.u_rrl_83/wire135671\tBUFx12f_ASAP7_75t_R",
+    "u_bound.u_rrl_83/wire62093\tBUFx12f_ASAP7_75t_R",
+    "max_length103134\tBUFx12f_ASAP7_75t_SL",
+    "clkbuf_leaf_27_clk_t50\tBUFx24_ASAP7_75t_SL",
+    "clkbuf_2_2__f_clk_t50\tBUFx24_ASAP7_75t_SL",
+    "clkbuf_0_clk_t50\tBUFx24_ASAP7_75t_SL"
+  ]
+}
