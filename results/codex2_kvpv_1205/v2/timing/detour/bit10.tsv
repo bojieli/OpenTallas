@@ -1,0 +1,4 @@
+u_bound.u_pvg0_p0	s1__bc[10]	net458831	2	wire458851	BUFx4f_ASAP7_75t_SL	265734 1094850
+wire458851	A	net256007	2	place256008	BUFx12f_ASAP7_75t_SL	327456 1088370
+place256008	A	net256008	3	place256009	BUFx12f_ASAP7_75t_SL	359316 1088370
+place256009	A	u_bound.pd2_i_pvw_u_ctl_cmd_18_pvg0_p0_28\[0\]	2	u_bound.u_fl_pd2_i_pvw_u_ctl_cmd_18_pvg0_p0_28_o/q$_DLATCH_N_	DLLx3_ASAP7_75t_R	390420 1092150

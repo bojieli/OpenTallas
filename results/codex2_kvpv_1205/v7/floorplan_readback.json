@@ -1,0 +1,285 @@
+{
+  "database": "/w/spec-gen/kv3_pv_v7/run/results/asap7/dp_kv3_pv_v7/base/2_2_floorplan_macro.odb",
+  "database_bytes": 117623828,
+  "dbu_per_um": 1000,
+  "macro_origins": {
+    "u_pvg2_p0": {
+      "xy_um": [
+        647.616,
+        820.8
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    },
+    "u_pvg2_p3": {
+      "xy_um": [
+        647.616,
+        95.04
+      ],
+      "orient": "MX",
+      "status": "LOCKED"
+    }
+  },
+  "input_clocks": {
+    "fclk_in_i_astk_W__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data": [
+      {
+        "layer": "M7",
+        "xy_um": [
+          2.144,
+          271.968
+        ]
+      }
+    ],
+    "fclk_in_i_kvs_ctl_dcfg__age_vport__N_N": [
+      {
+        "layer": "M7",
+        "xy_um": [
+          34.08,
+          1517.984
+        ]
+      }
+    ],
+    "fclk_in_i_pvw__u_TNQN_N_rN_b": [
+      {
+        "layer": "M7",
+        "xy_um": [
+          16.8,
+          2.656
+        ]
+      }
+    ],
+    "fclk_in_i_pvw__u_ctl_cmd": [
+      {
+        "layer": "M7",
+        "xy_um": [
+          263.008,
+          1517.984
+        ]
+      }
+    ],
+    "fclk_in_i_pvw__u_ctl_req_t": [
+      {
+        "layer": "M7",
+        "xy_um": [
+          284.064,
+          1517.984
+        ]
+      }
+    ],
+    "fclk_in_i_pvw__u_ctl_req_valid": [
+      {
+        "layer": "M7",
+        "xy_um": [
+          303.072,
+          1517.984
+        ]
+      }
+    ],
+    "fclk_in_i_slg_E_N_rsp_d1": [
+      {
+        "layer": "M7",
+        "xy_um": [
+          462.88,
+          2.656
+        ]
+      }
+    ],
+    "fclk_in_i_slg_W_N_rsp": [
+      {
+        "layer": "M7",
+        "xy_um": [
+          551.456,
+          2.656
+        ]
+      }
+    ],
+    "fclk_in_i_slg_W_N_rsp_d1": [
+      {
+        "layer": "M7",
+        "xy_um": [
+          2.144,
+          1409.824
+        ]
+      }
+    ]
+  },
+  "all_macros": {
+    "u_bound.u_pvg0_p0": {
+      "xy_um": [
+        15.12,
+        1097.28
+      ],
+      "orient": "MY",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pvg0_p1": {
+      "xy_um": [
+        15.12,
+        803.52
+      ],
+      "orient": "MY",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pvg0_p2": {
+      "xy_um": [
+        15.12,
+        43.2
+      ],
+      "orient": "R180",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pvg0_p3": {
+      "xy_um": [
+        15.12,
+        336.96
+      ],
+      "orient": "R180",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pv_u_g0_j": {
+      "xy_um": [
+        102.384,
+        604.8
+      ],
+      "orient": "MX",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pvg2_p0": {
+      "xy_um": [
+        647.616,
+        820.8
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pvg2_p1": {
+      "xy_um": [
+        647.616,
+        1097.28
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pvg2_p2": {
+      "xy_um": [
+        647.616,
+        336.96
+      ],
+      "orient": "MX",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pvg2_p3": {
+      "xy_um": [
+        647.616,
+        95.04
+      ],
+      "orient": "MX",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pv_u_g2_j": {
+      "xy_um": [
+        709.776,
+        604.8
+      ],
+      "orient": "MX",
+      "status": "LOCKED"
+    },
+    "u_bound.u_cland_i_slg_W_N_rsp": {
+      "xy_um": [
+        552.972,
+        432.012
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    },
+    "u_bound.u_cland_i_slg_W_N_rsp_d1": {
+      "xy_um": [
+        129.612,
+        1347.852
+      ],
+      "orient": "MX",
+      "status": "LOCKED"
+    },
+    "u_bound.u_cland_i_pvw__u_TNQN_N_rN_b": {
+      "xy_um": [
+        233.292,
+        241.548
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    },
+    "u_bound.u_cland_i_astk_W__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data": {
+      "xy_um": [
+        146.892,
+        267.468
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pdram_0.g_b\\[0\\].u_m": {
+      "xy_um": [
+        355.6,
+        688.236
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pdram_1.g_b\\[0\\].u_m": {
+      "xy_um": [
+        390.16,
+        740.076
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pdram_2.g_b\\[0\\].u_m": {
+      "xy_um": [
+        303.76,
+        623.436
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pdram_3.g_b\\[0\\].u_m": {
+      "xy_um": [
+        502.48,
+        830.796
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pdram_4.g_b\\[0\\].u_m": {
+      "xy_um": [
+        368.56,
+        558.636
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    },
+    "u_bound.u_pdram_5.g_b\\[0\\].u_m": {
+      "xy_um": [
+        472.24,
+        886.956
+      ],
+      "orient": "R0",
+      "status": "LOCKED"
+    }
+  },
+  "all_bterm_count": 15862,
+  "input_clock_actual_names": [
+    "fclk_in_i_astk_W__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data[0]",
+    "fclk_in_i_kvs_ctl_dcfg__age_vport__N_N[0]",
+    "fclk_in_i_pvw__u_TNQN_N_rN_b[0]",
+    "fclk_in_i_pvw__u_ctl_cmd[0]",
+    "fclk_in_i_pvw__u_ctl_req_t[0]",
+    "fclk_in_i_pvw__u_ctl_req_valid[0]",
+    "fclk_in_i_slg_E_N_rsp_d1[0]",
+    "fclk_in_i_slg_W_N_rsp[0]",
+    "fclk_in_i_slg_W_N_rsp_d1[0]"
+  ],
+  "io_tcl_pin_count": 15806,
+  "io_tcl_layer_xy_size_mismatch_count": 0,
+  "io_tcl_mismatch_sample": [],
+  "mismatches": [],
+  "sha256": "18451092df2afd5881872383bce6510c6a51b55aeaa784773ded8b1b9fb3c450"
+}

@@ -1,0 +1,43 @@
+[
+  {
+    "previous": "congestion-5.rpt",
+    "current": "congestion-10.rpt",
+    "regions": {
+      "all": {
+        "cleared_edge_count": 8060,
+        "cleared_weight": 12747,
+        "previous_total_overflow": 22647,
+        "current_total_overflow": 9041,
+        "persistent_edge_count": 3744,
+        "previous_weight_on_persistent_edges": 9900,
+        "current_weight_on_persistent_edges": 7676,
+        "new_edge_count": 1160,
+        "new_weight": 1365,
+        "current_zero_capacity_weight_on_persistent_edges": 1397
+      },
+      "central": {
+        "cleared_edge_count": 4405,
+        "cleared_weight": 7489,
+        "previous_total_overflow": 9976,
+        "current_total_overflow": 2156,
+        "persistent_edge_count": 988,
+        "previous_weight_on_persistent_edges": 2487,
+        "current_weight_on_persistent_edges": 1726,
+        "new_edge_count": 359,
+        "new_weight": 430
+      },
+      "other": {
+        "cleared_edge_count": 3655,
+        "cleared_weight": 5258,
+        "previous_total_overflow": 12671,
+        "current_total_overflow": 6885,
+        "persistent_edge_count": 2756,
+        "previous_weight_on_persistent_edges": 7413,
+        "current_weight_on_persistent_edges": 5950,
+        "new_edge_count": 801,
+        "new_weight": 935,
+        "current_zero_capacity_weight_on_persistent_edges": 1397
+      }
+    }
+  }
+]

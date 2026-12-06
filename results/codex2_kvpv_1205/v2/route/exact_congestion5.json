@@ -1,0 +1,88 @@
+{
+  "source": "kit/run/reports/asap7/dp_kv3_pv_v2/base/congestion-5.rpt",
+  "sum_2d_marker_excess": 22647,
+  "direction": {
+    "Horizontal": 10450,
+    "Vertical": 12197
+  },
+  "capacity": {
+    "zero": 1917,
+    "positive": 20730
+  },
+  "macros": {
+    "u_bound.u_pvg0_p3": 1090,
+    "outside": 15346,
+    "u_bound.u_pv_u_g2_j": 21,
+    "u_bound.u_pvg0_p1": 1182,
+    "u_bound.u_pdram_0.g_b\\[0\\].u_m": 4309,
+    "u_bound.u_pvg2_p0": 322,
+    "u_bound.u_pvg2_p3": 110,
+    "u_bound.u_pvg2_p2": 64,
+    "u_bound.u_cland_i_pvw__u_TNQN_N_rN_b_d3": 8,
+    "u_bound.u_pv_u_g0_j": 156,
+    "u_bound.u_pdram_3.g_b\\[0\\].u_m": 37,
+    "u_bound.u_pdram_5.g_b\\[0\\].u_m": 2
+  },
+  "top_50um_bins": [
+    [
+      "400,650",
+      4267
+    ],
+    [
+      "1000,200",
+      4053
+    ],
+    [
+      "450,650",
+      3699
+    ],
+    [
+      "1000,1500",
+      2031
+    ],
+    [
+      "350,650",
+      2010
+    ],
+    [
+      "1050,200",
+      1718
+    ],
+    [
+      "150,800",
+      701
+    ],
+    [
+      "950,1500",
+      573
+    ],
+    [
+      "1000,150",
+      425
+    ],
+    [
+      "350,450",
+      387
+    ],
+    [
+      "0,450",
+      225
+    ],
+    [
+      "1050,150",
+      187
+    ],
+    [
+      "150,750",
+      156
+    ],
+    [
+      "350,800",
+      139
+    ],
+    [
+      "0,400",
+      132
+    ]
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "host": "epyc7",
+  "base_directory": "/srv/opentallas-scratch2/claude/CODEX2-KVPV",
+  "clock_period_ps": 833,
+  "units": {
+    "v2-detour": "oth-ubuntu-3003311-1796528223",
+    "v2-attach": "oth-ubuntu-3936820-1796529105",
+    "v2-detour-attach": "oth-ubuntu-121890-1796529487",
+    "v2-detour-upper": "oth-ubuntu-217307-1796529581",
+    "v2-detour-full": "oth-ubuntu-951811-1796530284"
+  },
+  "databases": {
+    "start": {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-KVPV/v2-timed-full/winning.odb",
+      "sha256": "972111e7d54392aa7e98e6141d590f94a5c104db4b79357c761bdb6d6c87d87d"
+    },
+    "657_buffer_eco": {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-KVPV/v2-detour/5_1_grt.odb",
+      "sha256": "36a522ce2d41820df5acd1d90bbcbe8795b8bf52bce4148711a823d0fd6199bb"
+    },
+    "7_pin_reattachment_only": {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-KVPV/v2-attach/5_1_grt.odb",
+      "sha256": "553dba4ad8bc93c3f44e35224f1e5debbdd16d3f50f9d2ee0422f919dc9c8209"
+    },
+    "detour_with_7_reattached": {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-KVPV/v2-detour-attach/5_1_grt.odb",
+      "sha256": "9cfec3feb518d8e9badf4979542f593c186fd4c5d556310302d49f9c597f1ad7"
+    },
+    "detour_with_7_reattached_and_8_ranges": {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-KVPV/v2-detour-upper/5_1_grt.odb",
+      "sha256": "c54de1c0cac3024cbd6163bebf1983bcebf7297c448fecdccbf3b5ef03059283"
+    }
+  },
+  "final_odb_estimate": {
+    "tt_setup_ps": -41.71113454631836,
+    "ff_internal_hold_ps": 5.650993561978623,
+    "missing_tt_est_0026": 0,
+    "missing_ff_est_0026": 0
+  },
+  "native_edits": {
+    "buffers_removed": 657,
+    "nonoverlap_candidates_in_plan": 1018,
+    "candidate_physical_identity_matches": 657,
+    "incident_net_incremental_routed_count": 657,
+    "incident_incremental_wire_um": 40101,
+    "static_total_hpwl_reduction_um": 13423.28,
+    "pin_attachments_repaired": 7,
+    "incremental_attachment_net_count": 14
+  },
+  "clock_signature_sha256": "f042eb73fc8749d9dfc42a80ed23e6c8381efb70a317e34f1bba622c7942a88d",
+  "evidence": {
+    "v2-detour/otrun.log": "80d1ea00fc7800daccc6c94d24f278b7373e592862b239b33b0c1a73b4f2aec5",
+    "v2-detour/actual.tsv": "e7bc5ef995dfad263fbf475a9807c53035307c49bd04c7657cc7fb12988a1a97",
+    "v2-detour/detour_tt.tsv": "166d4feb90d8ac349801e64cab9b576b98650de9d6c150dfaf102482bea8a358",
+    "v2-detour/detour_ff.tsv": "1fefbb5aa80b6ef1fcd8903c338d6258f3f811c4f684681be266a3228aa49536",
+    "v2-detour-upper/repair.log": "8e7a37d7cac9725e3b9547d8380ef2048e43158d7256358d62f13dfee25a995e",
+    "v2-detour-upper/tt.log": "ec4d3e6b697634469151f0a450df6cf44e74a236db8d19db55f79261dca2e918",
+    "v2-detour-upper/ff.log": "2232124816afbd092a9fb9a11d43fa0b79f8485e5c1ab4c97b297f4c979cda4d",
+    "v2-detour-upper/attach_tt.tsv": "166d4feb90d8ac349801e64cab9b576b98650de9d6c150dfaf102482bea8a358",
+    "v2-detour-upper/attach_ff.tsv": "1fefbb5aa80b6ef1fcd8903c338d6258f3f811c4f684681be266a3228aa49536",
+    "v2-detour-upper/attach_paths.tsv": "295887537fbd715f816e21444518711aeaf42cdfd36aaeefd9218f87e03497ff",
+    "v2-detour-upper/bit10.tsv": "46dda3ed1a814b46d3e36fab8866f29abe448eddc9d223f35d27ee79178126e8",
+    "v2-detour-upper/added_ranges.tsv": "fc7e4ffc0cfd40d2fe7e635771d930527419f26b5b980aaa7ca0b91888b4c933",
+    "v2-timed-full/timed_congestion5.json": "a27218e9785cc72dcbce59cfee86ffc4b4facd6e99a30b94522b5f6f31ceb369",
+    "v2-detour-full/selected-input.sha256": "d5822071df1d6f7bfcc0bfb0a3a6068cfd3f99ae24c17dc5b9d9732ce416f660"
+  }
+}
