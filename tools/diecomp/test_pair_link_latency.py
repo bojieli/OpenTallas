@@ -128,3 +128,31 @@ def test_check_names_a_stale_image_and_stale_knobs(tmp_path):
     prof.write_text(json.dumps(dict(knobs=dict(LINK_PHY=6, CAL_OFS=-10), link=dict(phy_macro_lat=5, package_epoch_edges=3))))
     assert L.check(d, new, prof)[0] == []
     assert L.main(["check", "--qc-bind", str(qc), "--kv-bind", str(kv), "--image", str(old), "--profile", str(prof)]) == 1
+
+
+def test_elastic_window_replaces_the_exact_numbers(tmp_path):
+    """PAIR-ELASTIC 12-06: with the latency-insensitive receive an image compiled with link slack passes for every
+    package edge count inside the window, and the exact check still refuses the same image"""
+    def img(phy, ofs):
+        f = tmp_path / f"i{phy}_{ofs}.svh"
+        f.write_text(f"// GENERATED\n// pinreg=1 txl=6 phy={phy} token_cycles_through_L35=1\nlocalparam integer D2D_CAL_OFS = {ofs};  // x\n")
+        return f
+    slack = img(11, -7)                                   # as-built hop 6 + 5 slack, compiled for package 0
+    for pkg in (-2, -1, 0, 1, 2, 3):
+        qc, kv, prof = binds(tmp_path / f"p{pkg}", pkg=pkg, knobs=dict(LINK_PHY=11, CAL_OFS=-7))
+        d = L.derive(qc, kv, prof)
+        assert d["CAL_OFS"] == -7 - pkg
+        bad, _ = L.check(d, slack, prof, elastic=64)
+        assert bad == [] and d["elastic"]["c_to_k_margin"] == 5 - pkg and d["elastic"]["k_to_c_margin"] == 5 + pkg
+        assert L.check(d, slack, prof)[0]                 # the exact check refuses the slack image
+        assert L.main(["check", "--elastic", "--qc-bind", str(qc), "--kv-bind", str(kv), "--image", str(slack), "--profile", str(prof)]) == 0
+    # today's exact image: inside the window only at its own package value (margin 0 both ways)
+    qc, kv, prof = binds(tmp_path / "x0", pkg=0, knobs=dict(LINK_PHY=6, CAL_OFS=-7))
+    assert L.check(L.derive(qc, kv, prof), img(6, -7), prof, elastic=64)[0] == []
+    qc, kv, prof = binds(tmp_path / "x1", pkg=1, knobs=dict(LINK_PHY=6, CAL_OFS=-7))
+    bad, _ = L.check(L.derive(qc, kv, prof), img(6, -7), prof, elastic=64)
+    assert len(bad) == 1 and "C->K" in bad[0] and "AFTER" in bad[0]
+    # too early for the store, and knobs that are not the image's
+    qc, kv, prof = binds(tmp_path / "x2", pkg=0, knobs=dict(LINK_PHY=6, CAL_OFS=-7))
+    bad, _ = L.check(L.derive(qc, kv, prof), img(30, -7), prof, elastic=16)
+    assert sum("early" in b for b in bad) == 2 and sum("profile knob" in b for b in bad) == 1

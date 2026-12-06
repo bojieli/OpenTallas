@@ -139,15 +139,28 @@ module ot_qwen_static_slot_ctl_s7 #(parameter integer FW = 548, CW = 16, PW = FW
     wire write_collision=cmd_wv && ((v2 && cmd_ws==s2)||(v3 && cmd_ws==s3)||(v4 && cmd_ws==s4)||
         (w_at_cmd && !(v1 && s1==cmd_ws)));
     wire unread_slot=v1 && !w_at_s1 && !(cmd_wv && cmd_ws==s1);
+`ifdef OT_PAIR_ELASTIC
+    // PAIR-ELASTIC 12-06: latency-insensitive receive (ot_qwen_slot_land): frames land by their own header, the RX
+    // calendar event is the read date.  Cause bits [3:0] = {overwrite, not arrived, format/epoch, crc}.
+    wire [3:0] l_fault; wire l_take; wire [FW-1:0] l_data;
+    ot_qwen_slot_land #(.FW(FW),.CW(CW),.PW(PW)) u_land(.clk(clk),.rst_n(rst_n[0]),.epoch_begin(epoch_begin),.epoch_abort(ea),
+        .rv(rv),.rf(rf),.rx_crc(rx_crc),.re(re),.ev(ev),.es(es),.fault(l_fault),.take(l_take),.data(l_data));
+    wire [7:0] new_fault={cmd_wv && (cmd_ov!==1'b1),write_collision,unread_slot,v3 && !p_tx_up,l_fault};
+`else
     wire [7:0] new_fault={cmd_wv && (cmd_ov!==1'b1),write_collision,unread_slot,v3 && !p_tx_up,
                           rv && !ev,ev && !rv,slot_bad,crc_bad};
+`endif
     always @(posedge clk)begin
         cmd_ws<=wr_slot;cmd_ov<=wr_observed_v;
         cmd_oh<=64'd1<<wr_slot_d;
         q_pin<=q_data;
         rf<=p_rx_flit;
         p_tx_flit<={tx_crc,body};
+`ifdef OT_PAIR_ELASTIC
+        rx_flit<=l_data;
+`else
         rx_flit<=rf[FW-1:0];
+`endif
     end
     // epoch_abort: internal register + two kept copies, same D (reset 0; epoch_begin 0; else sticky on any new fault)
     wire ea_d = epoch_begin ? 1'b0 : (ea | (|new_fault));
@@ -177,7 +190,11 @@ module ot_qwen_static_slot_ctl_s7 #(parameter integer FW = 548, CW = 16, PW = FW
             v1<=rd_v && !ea;v2<=v1;v3<=v2;v4<=v3;
             p_tx_v<=v3 && !ea;
             rv<=p_rx_v;ev<=rx_expect_v;
+`ifdef OT_PAIR_ELASTIC
+            rx_v<=l_take && !ea;
+`else
             rx_v<=ev && rv && !slot_bad && !crc_bad && !ea;
+`endif
             if(!ea)begin
                 fault_cause<=fault_cause|new_fault;
                 if(|new_fault)ea<=1'b1;

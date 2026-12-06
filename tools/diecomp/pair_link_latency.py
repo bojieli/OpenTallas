@@ -22,6 +22,14 @@ qkd_d2d_cal_seq EP_SKEW "package bump edges").  A measured package replaces that
   pair_link_latency.py derive --qc-bind DIR --kv-bind DIR [--profile JSON] [--json OUT]
   pair_link_latency.py check  --qc-bind DIR --kv-bind DIR --image d2d_cal_image.svh [--profile JSON] [--json OUT]
         exit 1 when the image header phy or D2D_CAL_OFS differs from the derived value, or the profile knobs do
+  pair_link_latency.py check --elastic [DEPTH] ...      PAIR-ELASTIC 12-06, for a pair built with +define+OT_PAIR_ELASTIC
+        (latency-insensitive receive, rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv): the two numbers are no longer
+        exact.  A frame only has to ARRIVE NO LATER THAN its compiled read date, on both dies:
+          C->K margin = (image phy - image CAL_OFS) - (as-built C->K hop - derived CAL_OFS)   >= 0
+          K->C margin = (image phy + image CAL_OFS) - (as-built K->C hop + derived CAL_OFS)   >= 0
+        and less than DEPTH - 1 edges early (landing store entries, default 64).  The margins are the edges of package /
+        relay / station depth the pair still absorbs in each direction; exit 1 only outside the window.  The profile knobs
+        must then equal the IMAGE (the compile), not the derived as-built values.
 Stdlib only."""
 import argparse
 import hashlib
@@ -200,10 +208,33 @@ def image_values(text):
     return dict(LINK_PHY=int(m.group(1)) if m else 5, CAL_OFS=int(o.group(1)) if o else 0)
 
 
-def check(d, image, profile=None):
-    """-> list of findings (empty = the image and the profile knobs are the derived values)"""
+def elastic_window(d, iv, depth=64):
+    """PAIR-ELASTIC: -> (findings, {margins}) of an image against the as-built pair with the latency-insensitive receive"""
+    c2k = (iv["LINK_PHY"] - iv["CAL_OFS"]) - (d["phy"]["c_to_k"] - d["CAL_OFS"])
+    k2c = (iv["LINK_PHY"] + iv["CAL_OFS"]) - (d["phy"]["k_to_c"] + d["CAL_OFS"])
+    bad = []
+    for name, m in (("C->K", c2k), ("K->C", k2c)):
+        if m < 0:
+            bad.append(f"elastic {name}: frames arrive {-m} edge(s) AFTER their compiled read date (compile more link slack: phy {iv['LINK_PHY']})")
+        elif m > depth - 2:
+            bad.append(f"elastic {name}: frames arrive {m} edges early, more than the {depth}-entry landing store holds")
+    return bad, dict(depth=depth, c_to_k_margin=c2k, k_to_c_margin=k2c,
+                     absorbs=f"a further CAL_OFS shift of -{c2k}..+{k2c} edges (K start minus C start), or {min(c2k, k2c)} more station(s) each way")
+
+
+def check(d, image, profile=None, elastic=None):
+    """-> list of findings (empty = the image and the profile knobs are the derived values; elastic = landing-store
+    depth: the image only has to keep both arrival margins inside the window, the knobs equal the image)"""
     bad = []
     iv = image_values(Path(image).read_text())
+    if elastic:
+        bad, win = elastic_window(d, iv, elastic)
+        d["elastic"] = win
+        knobs = json.loads(Path(profile or PROFILE).read_text()).get("knobs", {})
+        for k, dflt in (("LINK_PHY", 5), ("CAL_OFS", None)):
+            if knobs.get(k, dflt) != iv[k]:
+                bad.append(f"profile knob {k} {knobs.get(k, dflt)} != {iv[k]} of the image")
+        return bad, iv
     for k in ("LINK_PHY", "CAL_OFS"):
         if iv[k] != d[k]:
             bad.append(f"image {image}: {k} {iv[k]} != {d[k]} of the bound pair")
@@ -219,6 +250,8 @@ def main(argv=None):
     ap.add_argument("cmd", choices=["derive", "check"])
     ap.add_argument("--qc-bind", required=True); ap.add_argument("--kv-bind", required=True)
     ap.add_argument("--profile"); ap.add_argument("--image"); ap.add_argument("--json")
+    ap.add_argument("--elastic", nargs="?", type=int, const=64, default=None, metavar="DEPTH",
+                    help="check: window check for a pair built with +define+OT_PAIR_ELASTIC (landing store entries, default 64)")
     a = ap.parse_args(argv)
     try:
         d = derive(a.qc_bind, a.kv_bind, a.profile)
@@ -226,7 +259,7 @@ def main(argv=None):
         if a.cmd == "check":
             if not a.image:
                 ap.error("check needs --image")
-            bad, iv = check(d, a.image, a.profile)
+            bad, iv = check(d, a.image, a.profile, a.elastic)
             d["image"] = dict(path=a.image, **iv)
         d["verdict"] = "FAIL" if bad else "PASS"
         d["findings"] = bad
@@ -237,6 +270,9 @@ def main(argv=None):
     e = d.get("epoch", {})
     print(f"LINK_PHY {d.get('LINK_PHY')} CAL_OFS {d.get('CAL_OFS')} (epoch {e.get('kv_relay')} + package {e.get('package')} "
           f"{str(e.get('package_basis') or 'DECLARED').split(',')[0].split(' ')[0] if e else ''} + {e.get('qc_relay')}, EP_SKEW {e.get('kv_ep_skew')}) {d['verdict']}")
+    if d.get("elastic"):
+        w = d["elastic"]
+        print(f"  ELASTIC window (depth {w['depth']}): C->K margin {w['c_to_k_margin']}, K->C margin {w['k_to_c_margin']} edges; absorbs {w['absorbs']}")
     for f in d["findings"]:
         print("  " + f)
     return 0 if d["verdict"] == "PASS" else 1

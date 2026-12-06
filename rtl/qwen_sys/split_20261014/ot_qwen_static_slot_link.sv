@@ -12,6 +12,8 @@
 //           cycle (rx_kill vetoes rx_v in the compare cycle); only a CRC fault's report (fault_cause[0], epoch_abort
 //           and what epoch_abort stops on the transmit side) is ONE cycle later.
 //   ABREP   four kept copies of epoch_abort, one per 16 entries of the written map (0 added cycles).
+// PAIR-ELASTIC 12-06 opt-in +define+OT_PAIR_ELASTIC (off = this file is unchanged after preprocessing): the receive
+//   becomes latency-insensitive, see ot_qwen_slot_land.sv (slot-addressed landing store; rx_expect_v is the READ date).
 module ot_qwen_static_slot_ctl #(
     parameter integer FW=548, CW=16, PW=FW+19+CW, MUT=0, SAFE=0, UP_SYNC=0,
     parameter integer RXPIPE=0, ABREP=0
@@ -112,8 +114,18 @@ module ot_qwen_static_slot_ctl #(
     end
     assign rx_kill=crc_late;
     wire abort_now=epoch_abort || crc_late;          // the original's epoch_abort in this cycle
+`ifdef OT_PAIR_ELASTIC
+    // PAIR-ELASTIC 12-06: latency-insensitive receive (ot_qwen_slot_land): frames land by their own header, the RX
+    // calendar event is the read date.  Cause bits [3:0] = {overwrite, not arrived, format/epoch, crc}.
+    wire [3:0] l_fault; wire l_take; wire [FW-1:0] l_data;
+    ot_qwen_slot_land #(.FW(FW),.CW(CW),.PW(PW)) u_land(.clk(clk),.rst_n(rst_n),.epoch_begin(epoch_begin),.epoch_abort(epoch_abort),
+        .rv(rv),.rf(rf),.rx_crc(rx_crc),.re(re),.ev(ev),.es(es),.fault(l_fault),.take(l_take),.data(l_data));
+    initial if(RXPIPE)$error("ot_qwen_static_slot_ctl: OT_PAIR_ELASTIC is an RXPIPE=0 form");
+    wire [7:0] new_fault={cmd_wv && (cmd_ov!==1'b1),write_collision,unread_slot,phy_fault,l_fault};
+`else
     wire [7:0] new_fault={cmd_wv && (cmd_ov!==1'b1),write_collision,unread_slot,phy_fault,
                           rv && !ev,ev && !rv,slot_bad,RXPIPE ? 1'b0 : crc_bad};
+`endif
     // Payload registers have no reset/epoch enable. Validity controls their
     // observation; clocked pin registers stay real while reset fanout is small.
     always @(posedge clk)begin
@@ -121,7 +133,11 @@ module ot_qwen_static_slot_ctl #(
         q_pin<=q_data;
         rf<=p_rx_flit;
         p_tx_flit<={tx_crc,body};
+`ifdef OT_PAIR_ELASTIC
+        rx_flit<=l_data;
+`else
         rx_flit<=rf[FW-1:0];
+`endif
     end
     if(!SAFE)begin:g_original_control
     reg[63:0]written_q;
@@ -169,7 +185,11 @@ module ot_qwen_static_slot_ctl #(
             p_tx_v<=v3 && !epoch_abort;
             rv<=p_rx_v;ev<=rx_expect_v;
             es<=rx_expect_slot;re<=epoch;
+`ifdef OT_PAIR_ELASTIC
+            rx_v<=l_take && !epoch_abort;
+`else
             rx_v<=ev && rv && !slot_bad && !(RXPIPE ? crc_late : crc_bad) && !epoch_abort;
+`endif
             // Latch the first failing boundary. Later traffic belongs to an
             // aborted epoch and cannot poison its already established cause.
             if(!abort_now)begin
@@ -226,7 +246,11 @@ module ot_qwen_static_slot_ctl #(
                 v1<=rd_v && !epoch_abort;v2<=v1;v3<=v2;v4<=v3;
                 p_tx_v<=v3 && !epoch_abort;
                 rv<=p_rx_v;ev<=rx_expect_v;
+`ifdef OT_PAIR_ELASTIC
+                rx_v<=l_take && !epoch_abort;
+`else
                 rx_v<=ev && rv && !slot_bad && !crc_bad && !epoch_abort;
+`endif
                 if(!epoch_abort)begin
                     fault_cause<=fault_cause|new_fault;
                     if(|new_fault)epoch_abort<=1'b1;

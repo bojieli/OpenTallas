@@ -1,0 +1,4 @@
+rtl/qwen_sys/split_20261014/ot_qwen_static_slot_link.sv preprocessed(define off) HEAD 7611889322c796a5 NEW 7611889322c796a5 IDENTICAL
+rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_sfm.sv preprocessed(define off) HEAD fb5fd27297bbd812 NEW fb5fd27297bbd812 IDENTICAL
+rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_safe7.sv preprocessed(define off) HEAD 663b1c237a006f30 NEW 663b1c237a006f30 IDENTICAL
+rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_static.sv preprocessed(define off) HEAD c278df5f8ca5dd6c NEW c278df5f8ca5dd6c IDENTICAL

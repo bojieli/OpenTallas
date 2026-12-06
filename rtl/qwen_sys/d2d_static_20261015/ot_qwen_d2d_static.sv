@@ -27,6 +27,12 @@
 //   (link_reset_seen) -> retrain (retrained) -> HOST recovery_clear -> forwarded epoch strobe -> both ends begin
 //   epoch+1 on the same compiled cycle -> the HOST replays the aborted token from its checkpoint. No transparent
 //   retransmission exists in the normal path.
+// PAIR-ELASTIC 2026-12-06, opt-in +define+OT_PAIR_ELASTIC (add rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv): the slot
+//   link receives latency-insensitively.  A frame is taken on its own header (valid + CRC + epoch + slot) into a
+//   slot-addressed landing store; the RX calendar event (rx_expect at r) is then the READ date of that slot, not the
+//   pin-arrival cycle; rx_event / rx_payload stay at r + 2.  The link works for any package edge count / link register
+//   depth with  arrival <= read date : the compiler's link latency (d2d_link_calendar.py --phy, OT_KV_LINK_PHY) is an
+//   UPPER BOUND with slack, and CAL_OFS a window (tools/diecomp/pair_link_latency.py check --elastic).
 // =====================================================================================================================
 
 // ---------------------------------------------------------------------------------------------------------------------

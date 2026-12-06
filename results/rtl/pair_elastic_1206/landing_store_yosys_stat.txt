@@ -1,0 +1,9 @@
+yosys 0.68 generic synth (proc; memory_map; techmap) of ot_qwen_slot_land, FW 548: flop cells per link end
+D=64
+    72963 cells
+       70   $_DFFE_PN0P_
+    35456   $_DFFE_PP_
+D=16
+    18783 cells
+       22   $_DFFE_PN0P_
+     8864   $_DFFE_PP_
