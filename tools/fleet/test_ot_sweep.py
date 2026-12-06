@@ -1,0 +1,28 @@
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ot_sweep as S
+import ot_delete_guard as G
+
+
+def mk(root):
+    for p in ("laneA/w1/x", "laneA/w2", "rt/keepme", "laneB/sub"):
+        os.makedirs(os.path.join(root, p), exist_ok=True)
+    open(os.path.join(root, "laneB/.keep"), "w").write("")
+    open(os.path.join(root, "laneA/w1/x/f"), "w").write("1")
+    open(os.path.join(root, "laneB/sub/signoff.json"), "w").write('{"verdict":"SIGNED"}')
+
+
+def test_sweep_deletes_all_but_running_and_infra(monkeypatch, tmp_path):
+    monkeypatch.setenv("OT_GUARD_LEGACY", "0")
+    monkeypatch.setattr(G, "container_mount_text", lambda timeout=8: "")
+    root = str(tmp_path / "srv" / "x" / "y" / "claude")
+    os.makedirs(root); mk(root)
+    busy = os.path.join(root, "laneA", "w1")
+    monkeypatch.setattr(G, "live_text", lambda *a, **k: "python job.py " + busy + "/x/f")
+    S.main(["--roots", root])          # dry run deletes nothing
+    assert os.path.isdir(os.path.join(root, "laneA", "w2"))
+    S.main(["--roots", root, "--apply"])
+    assert os.path.isdir(busy)                                    # running process uses it
+    assert not os.path.exists(os.path.join(root, "laneA", "w2"))
+    assert not os.path.exists(os.path.join(root, "laneB"))         # .keep / signed do not hold anything back
+    assert os.path.isdir(os.path.join(root, "rt", "keepme"))       # infra
