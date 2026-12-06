@@ -31,35 +31,19 @@ class T(unittest.TestCase):
 
     def test_unsigned_old_deleted(self):
         d = mk(self.t, "s81", "p1", "items", "a", "NOT SIGNED")
-        self.assertEqual(self.cls(d), ("delete-candidate", "unsigned"))
+        self.assertEqual(self.cls(d), ("delete-candidate", "running-only"))
         d = mk(self.t, "s81", "p1", "items", "b", "SMELL-MIDSTAGE")
         self.assertEqual(self.cls(d)[0], "delete-candidate")
         d = mk(self.t, "s81", "p1", "items", "c")
         self.assertEqual(self.cls(d)[0], "delete-candidate")
 
-    def test_young_kept(self):
-        d = mk(self.t, "s81", "p1", "items", "a", "NOT SIGNED", age=self.now - 3600)
-        self.assertEqual(self.cls(d), ("keep", "young"))
-        d = mk(self.t, "s81", "p1", "items", "b", "NOT SIGNED", age=self.now - 2 * 86400)
-        self.assertEqual(self.cls(d), ("keep", "young"))  # items: 72 h
-        d = mk(self.t, "s81", "p1", "private/FAM", "u", "NOT SIGNED", age=self.now - 2 * 86400 - 3600)
-        self.assertEqual(self.cls(d)[0], "delete-candidate")  # private: 48 h
-
-    def test_signed_never_gated_by_archive(self):
-        # OWNER 12-06: archive is best-effort and never gates a delete
-        d = mk(self.t, "s81", "p1", "items", "a", "SIGNED")
+    def test_no_hold_back_rule(self):
+        # OWNER 12-06: only a running process / container protects (checked by ot-delete); hbm, .keep, hubref, young, signed all go
+        for kind, kw in (("hbm", {}), ("s81", {"keep": True})):
+            d = mk(self.t, kind, "p1", "items", "k" + kind, "SIGNED", **kw)
+            self.assertEqual(self.cls(d, refs={"x"})[0], "delete-candidate")
+        d = mk(self.t, "s81", "p1", "items", "y", "NOT SIGNED", age=self.now - 60)
         self.assertEqual(self.cls(d)[0], "delete-candidate")
-        self.assertEqual(self.cls(d, index={"zz"})[0], "delete-candidate")
-        d = mk(self.t, "s81", "p1", "items", "b", "LOCAL_PASS_NEEDS_PARENT")
-        self.assertEqual(self.cls(d)[0], "delete-candidate")
-
-    def test_hbm_keep_hubref(self):
-        d = mk(self.t, "hbm", "p1", "items", "a", "NOT SIGNED")
-        self.assertEqual(self.cls(d), ("keep", "hbm"))
-        d = mk(self.t, "s81", "p1", "items", "b", "NOT SIGNED", keep=True)
-        self.assertEqual(self.cls(d), ("keep", "keep"))
-        d = mk(self.t, "s81", "p1", "items", "c", "NOT SIGNED")
-        self.assertEqual(self.cls(d, refs={"runs/s81/kit-wave/s81/p1/items/c"}), ("keep", "hubref"))
 
     def test_candidates_and_run(self):
         a = mk(self.t, "s81", "p1", "items", "a", "NOT SIGNED")
@@ -72,11 +56,6 @@ class T(unittest.TestCase):
         self.assertEqual(r, 0); self.assertTrue(os.path.isdir(a))  # dry run
         W.main(["--roots", os.path.join(self.t, "runs"), "--refs", refs, "--ot-delete", fake, "--log", log, "--apply"])
         self.assertFalse(os.path.exists(a)); self.assertFalse(os.path.exists(b))
-
-    def test_no_refs_fails_closed(self):
-        a = mk(self.t, "s81", "p1", "items", "a", "NOT SIGNED")
-        r = W.main(["--roots", os.path.join(self.t, "runs"), "--ot-delete", "/bin/false", "--apply"])
-        self.assertEqual(r, 3); self.assertTrue(os.path.isdir(a))
 
 
 class R(unittest.TestCase):

@@ -12,6 +12,7 @@ The protected list is built on the hub (build_protected) and pushed to every hos
 or older-than-MAX_AGE_H list fails CLOSED for any tree root.  usage: ot_delete_guard.py build COORD_DIR OUT | check PATH [LIST]"""
 import re
 import stat
+import subprocess
 import glob, json, os, re, sys, time
 import importlib.util as _ilu
 _nr = _ilu.spec_from_file_location("not_record", os.path.join(os.path.dirname(os.path.realpath(__file__)), "not_record.py"))   # the shared canary / test predicate, loaded by path (the guard itself is loaded by path)
@@ -783,7 +784,37 @@ def protect_d_refusal(target):
     return None
 
 
+def container_mount_text(timeout=8):
+    """Host source paths of every running container mount (docker), best effort: a container job that mounts a path uses it."""
+    try:
+        ids = subprocess.run(["docker", "ps", "-q"], capture_output=True, text=True, timeout=timeout).stdout.split()
+        if not ids:
+            return ""
+        return subprocess.run(["docker", "inspect", "--format", "{{range .Mounts}}{{.Source}}{{println}}{{end}}"] + ids,
+                              capture_output=True, text=True, timeout=timeout).stdout
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
+    """OWNER 12-06 (COORD relay, hosts being terminated): NO hold-back rule.  Only (a) a symlink / alias, (b) a path too shallow to be a job folder and
+    (c) a path a RUNNING process or container uses (cwd, open file, command line, docker mount) is refused.  Listings, protect.d, leases, .keep,
+    ages, signed-unexported, ancestor protects: all gone.  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
+    if os.environ.get("OT_GUARD_LEGACY") == "1":
+        return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs)
+    ab = os.path.abspath(target)
+    t = canon(ab)
+    if os.path.islink(target) or canon(os.path.realpath(target)) != t:
+        return "symlink or realpath differs"
+    if len([x for x in t.split("/") if x]) < 5:
+        return "too shallow to be a job folder"
+    pt = (live_text() if ptext is None else ptext) + "\n" + container_mount_text()
+    if names_path(pt, t) or names_path(pt, ab):
+        return "a running process or container uses it"
+    return None
+
+
+def refuse_legacy(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
     """None = allowed.  protected/ptext may be passed in (tests, batch callers); otherwise loaded.  protect.d only ever adds a refusal: a target the
     other rules already refuse keeps its own reason."""
     return (_refuse(target, protected=protected, ptext=ptext, why_list=why_list, current=current, allow=allow, trimmed_dirs=trimmed_dirs)

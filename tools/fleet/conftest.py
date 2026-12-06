@@ -36,3 +36,6 @@ os.environ.setdefault("OT_PROBE_HOLD_S", "0")
 os.environ.setdefault("OT_TREE_COPY_LOCK_DIR", os.path.join(tempfile.gettempdir(), "ot-tree-copy-test-%d" % os.getpid()))
 os.environ.setdefault("OT_TREE_FORK_GUARD_GB", "0")
 os.environ.setdefault("OT_TREE_FORK_GUARD_PCT", "0")
+
+# GUARD-RUNNING-ONLY 12-06: the pre-12-06 guard rule tests exercise the legacy rule set (OT_GUARD_LEGACY=1); test_guard_running_only.py clears it
+os.environ.setdefault("OT_GUARD_LEGACY", "1")

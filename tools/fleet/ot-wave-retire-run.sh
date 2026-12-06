@@ -12,14 +12,7 @@ exec 8>"$D/lock"; flock -n 8 || { echo "another wave-retire pass is running: ski
 [ -f "$T/ot_wave_retire.py" ] && [ -f "$T/ot-delete" ] || { echo "ot_wave_retire.py / ot-delete missing in rt/current: nothing done" >&2; exit 3; }
 SSH="ssh -o BatchMode=yes -o ConnectTimeout=20 -o ControlPath=none"; HUB=ubuntu@185.8.106.226; HC=$C/hub-coord
 fresh() { [ -s "$1" ] && [ $(( $(date +%s) - $(stat -c %Y "$1") )) -lt "$2" ]; }
-if ! fresh "$D/refs.txt" 3000; then
-  $SSH $HUB "python3 -I $T/ot_wave_retire.py --emit-refs $HC" > "$D/refs.new" 2>/dev/null && [ -s "$D/refs.new" ] && mv -f "$D/refs.new" "$D/refs.txt"
-fi
-if ! fresh "$D/index.txt" 21600; then
-  $SSH $HUB "ssh -i ~/.ssh/agidock_ot -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 ubuntu@155.103.253.53 'cut -f4 /archive/opentallas-signed-*/INDEX.tsv | sort -u'" > "$D/index.new" 2>/dev/null && [ -s "$D/index.new" ] && mv -f "$D/index.new" "$D/index.txt"
-fi
-[ -s "$D/refs.txt" ] || { echo "no hub refs list: nothing done" >&2; exit 3; }
-[ -s "$D/index.txt" ] || : > "$D/index.txt"      # no INDEX: signed items are all kept, unsigned ones still go
+: > "$D/refs.txt"; : > "$D/index.txt"      # OWNER 12-06: no hub refs, no archive index: only a running process / container protects a path
 ROOTS=$(ls -d /srv/opentallas-scratch*/claude/kw[0-9]*-wave-*/runs 2>/dev/null | paste -sd,)
 [ -n "$ROOTS" ] || { echo "no wave roots"; exit 0; }
 A=; [ "${1:-}" = apply ] && A=--apply

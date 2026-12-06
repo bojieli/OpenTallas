@@ -53,30 +53,10 @@ def signoffs(d):
 
 
 def classify(d, index, refs, now):
-    """-> (decision, reason): decision 'delete-candidate' or 'keep'"""
-    rel = d[d.index("kw43-wave"):] if "kw43-wave" in d else d
-    if "/hbm/" in d or "/kit-wave/hbm/" in d:
-        return "keep", "hbm"
-    if os.path.exists(os.path.join(d, ".keep")):
-        return "keep", "keep"
-    if any(rel == r or rel.endswith("/" + r) or d.endswith("/" + r) for r in refs):
-        return "keep", "hubref"
-    sos = signoffs(d)
-    signed = False
-    for f in sos:
-        v = verdict_of(f)
-        if v is None or str(v).startswith(SIGNED_V):
-            signed = True   # OWNER 12-06: archive never gates a delete (best-effort, async); no signed-noindex keep
-    private = "/private/" in d
-    hours = 48 if private else 72   # OWNER 12-06: signed items age out like unsigned ones
-    ref = sos[0] if sos else (os.path.join(d, "logs") if os.path.isdir(os.path.join(d, "logs")) else d)
-    try:
-        age_h = (now - os.stat(ref).st_mtime) / 3600
-    except OSError:
-        return "keep", "stat"
-    if age_h < hours:
-        return "keep", "young"
-    return "delete-candidate", "signed-indexed" if signed else "unsigned"
+    """OWNER 12-06 (COORD relay): no hold-back rule.  Every item / private-kit dir is a delete candidate; only a RUNNING process / container
+    that uses it protects it, and that is checked by ot-delete (guard) after this.  Archive is best-effort elsewhere and never gates a delete.
+    -> (decision, reason)"""
+    return "delete-candidate", "running-only"
 
 
 REF_RX = re.compile(r"kw[0-9]+-wave-[0-9a-z]+/runs/[A-Za-z0-9_./-]+")
@@ -139,9 +119,6 @@ def ot_delete(cmd, d, dry):
 def run(args):
     index = load_set(args.index)
     refs = load_set(args.refs)
-    if not refs and not args.allow_no_refs:
-        print("no hub reference list: nothing done (fail closed)", file=sys.stderr)
-        return 3
     now = time.time()
     t0 = time.time()
     tot = {"delete": 0, "mb": 0}
