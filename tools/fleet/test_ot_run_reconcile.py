@@ -43,5 +43,5 @@ def test_probe_has_the_timeout_retry_and_psi():
 
 
 def test_second_roots_per_host_and_inputhold_kept():
-    assert "epyc2" in m.ROOT_SCRATCH_ROOTS_HOSTS and callable(m.second_roots)
+    assert "epyc7" in m.ROOT_SCRATCH_ROOTS_HOSTS and "epyc2" not in m.ROOT_SCRATCH_ROOTS_HOSTS and callable(m.second_roots)     # terminated hosts are never listed
     assert callable(m.spec_local_inputs) and callable(m.holders_of) and callable(m.soft_pin_ok)
