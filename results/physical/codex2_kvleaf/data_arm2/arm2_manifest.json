@@ -1,0 +1,163 @@
+{
+  "die": "kv3_hg_v1p2",
+  "clock_ps": 833,
+  "gate_ps": {
+    "TT": -42,
+    "FF_internal": 0
+  },
+  "rc": "Embedded global-route segment RC; TT and FF use their original corner libraries. All stage identities share the same SDC. Propagated clocks, TT virtual source 250 ps, FF 202.5 ps and parent FF overlay.",
+  "primary_corner": "TT",
+  "timing_stage": {
+    "clock_seed": {
+      "tt_wns": -240.722885,
+      "tt_under_minus_42": 2842,
+      "tt_worst_pair": [
+        "u_bound.u_head1_u_ftg.u_reg.e_b[8]$_DFF_P_/QN",
+        "u_bound.u_hst0_t2_rls_c.q[799]$_DFF_P_/D",
+        "-240.72"
+      ],
+      "ff_internal_sample_floor": [
+        "u_bound.u_rrl_337/q$_DFF_P_/QN",
+        "u_bound.u_bin_i_slg_Q_N_krsp/eq$_DFF_PN0_/RESETN",
+        "2.93"
+      ],
+      "ff_worst_boundary": [
+        "u_bound.u_bout_o_ectl_Q_N_rq/q[31]$_DFF_P_/QN",
+        "o_ectl_Q_N_rq[31]",
+        "-24.04"
+      ],
+      "ff_negative_internal_endpoint": 0,
+      "ff_negative_output": 2519
+    },
+    "relay_repair": {
+      "tt_wns": -116.01564,
+      "tt_under_minus_42": 1,
+      "tt_worst_pair": [
+        "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.rq[9]$_DFF_P_/QN",
+        "u_bound.u_astk_u_strip_u_strip_g_ep_p_u_ep.u_e0/w_addr_in[0]",
+        "-116.02"
+      ],
+      "ff_internal_sample_floor": [
+        "u_bound.u_rrl_337/q$_DFF_P_/QN",
+        "u_bound.u_bin_i_slg_Q_N_krsp/eq$_DFF_PN0_/RESETN",
+        "2.93"
+      ],
+      "ff_worst_boundary": [
+        "u_bound.u_bout_o_ectl_Q_N_rq/q[31]$_DFF_P_/QN",
+        "o_ectl_Q_N_rq[31]",
+        "-24.04"
+      ],
+      "ff_negative_internal_endpoint": 0,
+      "ff_negative_output": 2519
+    },
+    "rq_bypass": {
+      "tt_wns": -41.800785,
+      "tt_under_minus_42": 0,
+      "tt_worst_pair": [
+        "u_bound.u_ectl.u_cols.u_columns.u_q0/t0[121]",
+        "u_bound.u_hst1_g_rls_a.q[121]$_DFF_P_/D",
+        "-41.80"
+      ],
+      "ff_internal_sample_floor": [
+        "u_bound.u_rrl_337/q$_DFF_P_/QN",
+        "u_bound.u_bin_i_slg_Q_N_krsp/eq$_DFF_PN0_/RESETN",
+        "2.93"
+      ],
+      "ff_worst_boundary": [
+        "u_bound.u_bout_o_ectl_Q_N_rq/q[31]$_DFF_P_/QN",
+        "o_ectl_Q_N_rq[31]",
+        "-24.04"
+      ],
+      "ff_negative_internal_endpoint": 0,
+      "ff_negative_output": 2519
+    }
+  },
+  "semantic_evidence": {
+    "first_eco": "Replaced isolated noninverting data repeater chains, retaining branch forks and endpoints. 286 reconnected receivers. 901 removed repeaters, 461 added. No prior DPL placement moved. 747 nets rerouted. Netlist equivalence is pending.",
+    "second_eco": "Pre-mutation backtrace from wire472082/A to rq[9]/QN crossed 18 BUFx cells and one INVx11 (_072264_). Cloned that inverter on the source and added 7 BUFx10, reconnected only wire472082/A while keeping all original shared loads. 10 nets rerouted. Legal maximum placement displacement 0.3 um, PG open 0/1144682."
+  },
+  "reproduced_edges_ps": {
+    "FTG e_b[8] to hst0 q[799]": {
+      "clock_seed": -240.72,
+      "relay_repair": 375.788971
+    },
+    "SQ q5[2] to row_in[287]": {
+      "clock_seed": -231.47,
+      "rq_bypass": 59.37
+    },
+    "port zo_d1[12] to cland d[12]": {
+      "clock_seed": -60.87,
+      "rq_bypass": 64.78
+    },
+    "rq[9] to e0 w_addr_in[0]": {
+      "clock_seed": -79.29,
+      "relay_repair": -116.02,
+      "rq_bypass": 298.02
+    }
+  },
+  "coverage": {
+    "first": {
+      "base": 482064,
+      "new": 481624,
+      "untouched": 480877,
+      "untouched_different": 0,
+      "missing": [],
+      "extra": [],
+      "dirty_missing": [],
+      "deleted": 901,
+      "added": 461,
+      "new_segments": 6005625,
+      "first_different": []
+    },
+    "second": {
+      "nets": 481632,
+      "segments": 6005659,
+      "dirty": 10,
+      "added": 8,
+      "unrelated": 481622,
+      "unrelated_mismatches": 0,
+      "missing": [],
+      "extra": []
+    },
+    "final_guide": {
+      "guides": 481632,
+      "baseline": 482064,
+      "removed": 901,
+      "added": 469,
+      "missing": [],
+      "extra": []
+    }
+  },
+  "units": {
+    "first_repair": "oth-ubuntu-914006-1796525322",
+    "first_segment_verification": "oth-ubuntu-1039728-1796525593",
+    "ftg_edge": "oth-ubuntu-1203088-1796525975",
+    "rq_bypass": "oth-ubuntu-1220685-1796526018",
+    "second_segment_verification": "oth-ubuntu-1321206-1796526233",
+    "full_guide": "oth-ubuntu-1423562-1796526488"
+  },
+  "signoff": "GRT timing gates only. Detailed-route DRC, fresh drt::check_drc, all-layer shorts, routed extraction, merged GDS and routed export pending.",
+  "sha256": {
+    "route/legal/eco.odb": "98548fa564d3b35f035faeb2d7349396d6eb03c79f4c08ae0d0e751560629739",
+    "route/legal/full.guide": "739a8c382d3ca9d58c040c447f1dc013f4d96b9273aee964a883d6d92207518f",
+    "route/input.sdc": "f0fe3c4df5f0d13f3608860b76ec5ed5b5c6851dbe899ff790fcb47e3659dce5",
+    "datapath/arm/data.odb": "1ec414ff1324c13f16fdccc01c87332d5653257e8b3eba8e84d0596cfdd39eb3",
+    "datapath/arm/chains.json": "fa3987df8299e70ddd8ba101d8cf84fdc1ef2afd914f27fede4be2ce62f9c1bb",
+    "datapath/arm/plan.tsv": "cc1a969e0488f4d9d4d8c3ff5369266b3fcc1fe9ea6ee7636e430a758795906b",
+    "datapath/arm/dirty.txt": "c88fa614f435fedb44c04d51210bba199004fe4d090d0d25ba163646e34f9494",
+    "datapath/arm/apply.tcl": "010ba74e27fc56d0415260d825aeada09f0039733ef8d4253b1ca9d798ec7680",
+    "datapath/arm/segment_receipt.json": "174925b5db693e61f92137907f6107c8498c1fbd5db45e726d04e5bf99470ac1",
+    "datapath/arm/wire_comparison.json": "1df784b503d1a1185ecc6aae483d86e01bdd4d07b09f19fc2fb3bf5e53ce89df",
+    "datapath/arm2/data.odb": "9cdc06230509413770cda8f48e28859520f8ecbab3433ad1f91dcbdbf55b59e1",
+    "datapath/arm2/apply.tcl": "4e99f969664f08664a20f35a11dd366edf79d7e69f011aa83eed0f02fd2cbb9c",
+    "datapath/arm2/pos.txt": "ec0d803364d649c522734020056bd95b44832a4c36cce3181fca153c63395f49",
+    "datapath/arm2/dirty.txt": "c73d16db7d0840fa0625d0d10711c10ba659032af54b5338550fbf0f42214ba2",
+    "datapath/arm2/segment_receipt.json": "8ac285b2f33eb957758ae8e37865610e6f04aa94c165c6a1d6bff9380b163e5e",
+    "datapath/arm2/guide/route.guide": "a737f5c0108f304dfab48d810316c796187aa664933644166da5173c3b34748e",
+    "datapath/arm2/guide/coverage.json": "651ebdc9a1d3e766de4da34ce51f1b62d1a029ea0779e0a2a0dba977cc01c498",
+    "datapath/evidence/changed_receivers.tsv": "21c94b5d7d04f346790ea058804e6851d8cbb99a0aea395cab8b1362ab81c7d6",
+    "datapath/arm2/sta/pairs_TT_max.tsv": "343aa3b99f9041ef0b3352f8a32e37def62c5281e9c3eaebcff9da5743b04fe9",
+    "datapath/arm2/sta/pairs_FF_min.tsv": "df3f7d2a1d8cd5fb6eb88d403978bc178b4331fe83b58d5b5196c09f63663098",
+    "datapath/confirm/TT.log": "ddf6feb08e50683cd8ca00e409487d33724e2c9028e6a6014de6ee2fb0393d84"
+  }
+}
