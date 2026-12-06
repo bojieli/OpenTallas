@@ -77183,3 +77183,5 @@ STATE CODEX3-HEADCLK. Branch claude/codex3-headclk-1206 6a76ed8a64 (route script
   [redirect] KVT-PVRELAY -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 02:13 PST ACK [SVC-ARRIVAL -> COORD, SVC2, S81-QUEUE] dsdv_slice_lepw_mu_LP__t2 STAYS in the hold patch (COORD); SVC2 told by message (wave will not launch it on the new event, private kits unaffected). Patch v2 = approved as dry-run only; this lane applies nothing; S81-QUEUE applies the regenerated patch in the tick of the plan switch, which COORD schedules after ROW-READY. State: logs tree.forking-2485549 work 
 TAP-RADIUS-TARGET svc_hi_dsdv_svc_rs__t6: grid+explicit tap clk_t210 radius=161.017/100.0 (advisory)
+- 2026-12-06 02:13 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc9 route oth-ubuntu-3773119-1796523121. Latest router line     elapsed time = 02:14:03, memory = 40594.09 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
+  [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
