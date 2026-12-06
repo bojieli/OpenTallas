@@ -1,0 +1,28 @@
+GUARDED_TT native_before -40.369152626609875 -828.9329256154907
+SPUR_PROOF u_bound.u_cland_origin/_28_ Y -> 9 positive buffers -> u_bound.u_cland_reader_start_attn_i2_0/wire157452/A
+SPUR_LENGTH dbu=537336 count=7
+SPUR_SITE codex2_reader_spur_0 311040 264600 R0
+SPUR_SITE codex2_reader_spur_1 269244 299430 MX
+SPUR_SITE codex2_reader_spur_2 227502 334530 MX
+SPUR_SITE codex2_reader_spur_3 186462 358290 MX
+SPUR_SITE codex2_reader_spur_4 142344 359370 MX
+SPUR_SITE codex2_reader_spur_5 74196 438750 MX
+SPUR_SITE codex2_reader_spur_6 60372 473580 R0
+SPUR_PROOF _119163_ Y -> 11 positive buffers -> wire174963/A
+SPUR_LENGTH dbu=898110 count=11
+SPUR_SITE codex2_sx_reset_spur_0 559710 1134540 R0
+SPUR_SITE codex2_sx_reset_spur_1 558522 1054080 R0
+SPUR_SITE codex2_sx_reset_spur_2 557604 973350 MX
+SPUR_SITE codex2_sx_reset_spur_3 556632 892620 R0
+SPUR_SITE codex2_sx_reset_spur_4 555768 810810 MX
+SPUR_SITE codex2_sx_reset_spur_5 581850 730890 MX
+SPUR_SITE codex2_sx_reset_spur_6 585252 650430 MX
+SPUR_SITE codex2_sx_reset_spur_7 581148 569700 R0
+SPUR_SITE codex2_sx_reset_spur_8 552096 488970 MX
+SPUR_SITE codex2_sx_reset_spur_9 551178 408240 R0
+SPUR_SITE codex2_sx_reset_spur_10 550260 327510 MX
+GUARDED_PLACEMENT_LEGAL
+GUARDED_TT native_after -26.719182528905915 -362.22891497816636
+GUARDED_TT kit -16.57365917800995 -166.1550903509042
+GUARDED_TT calibrated -6.717182392730121 -54.02306401606701
+ot-run: RAN on epyc10 (unit oth-ubuntu-2098187-1796526876): exit 0
