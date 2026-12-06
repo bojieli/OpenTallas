@@ -1,0 +1,137 @@
+[
+  {
+    "category": "SHORT.M4",
+    "bbox_dbu": [
+      1157572,
+      454796,
+      1157756,
+      454804
+    ],
+    "window": 0,
+    "master": "kv3_head_eighth_e0",
+    "count": 1,
+    "layer": "M4",
+    "inst": "u_head2_e0",
+    "pose": [
+      293760,
+      69120,
+      "FS",
+      864000,
+      864000
+    ],
+    "local": [
+      863812,
+      478316,
+      863996,
+      478324
+    ],
+    "parent_nets": {
+      "net5948": [
+        "via_wire"
+      ]
+    },
+    "child_nets": {
+      "g_front_0_u_front__f_t2[207]": [
+        "terminal"
+      ]
+    },
+    "core_odb": "/cores/kv3_head_eighth_e0__77bf22569002.odb",
+    "pin_binding": {
+      "g_front_0_u_front__f_t2[207]": {
+        "core_net": "g_front_0_u_front__f_t2[207]",
+        "parent_net": "net5948"
+      }
+    },
+    "same_pin_witness": "g_front_0_u_front__f_t2[207]"
+  },
+  {
+    "category": "SHORT.M5",
+    "bbox_dbu": [
+      438768,
+      2626580,
+      438864,
+      2626796
+    ],
+    "window": 1,
+    "master": "kv3_head_eighth_e6",
+    "count": 1,
+    "layer": "M5",
+    "inst": "u_head2_e4",
+    "pose": [
+      224640,
+      2626560,
+      "N",
+      864000,
+      864000
+    ],
+    "local": [
+      214128,
+      20,
+      214224,
+      236
+    ],
+    "parent_nets": {
+      "kvlkq_2223": [
+        "via_wire"
+      ]
+    },
+    "child_nets": {
+      "g_front_3_u_front__q_data_in[175]": [
+        "terminal"
+      ]
+    },
+    "core_odb": "/cores/kv3_head_eighth_e6__37e42e905c9d.odb",
+    "pin_binding": {
+      "g_front_3_u_front__q_data_in[175]": {
+        "core_net": "g_front_3_u_front__q_data_in[175]",
+        "parent_net": "kvlkq_2223"
+      }
+    },
+    "same_pin_witness": "g_front_3_u_front__q_data_in[175]"
+  },
+  {
+    "category": "SHORT.M5",
+    "bbox_dbu": [
+      694316,
+      2626580,
+      694324,
+      2626796
+    ],
+    "window": 2,
+    "master": "kv3_head_eighth_e6",
+    "count": 1,
+    "layer": "M5",
+    "inst": "u_head2_e4",
+    "pose": [
+      224640,
+      2626560,
+      "N",
+      864000,
+      864000
+    ],
+    "local": [
+      469676,
+      20,
+      469684,
+      236
+    ],
+    "parent_nets": {
+      "kvlkq_2521": [
+        "via_wire"
+      ]
+    },
+    "child_nets": {
+      "g_front_3_u_front__q_data_in[443]": [
+        "terminal"
+      ]
+    },
+    "core_odb": "/cores/kv3_head_eighth_e6__37e42e905c9d.odb",
+    "pin_binding": {
+      "g_front_3_u_front__q_data_in[443]": {
+        "core_net": "g_front_3_u_front__q_data_in[443]",
+        "parent_net": "kvlkq_2521"
+      }
+    },
+    "same_pin_witness": "g_front_3_u_front__q_data_in[443]"
+  }
+]
