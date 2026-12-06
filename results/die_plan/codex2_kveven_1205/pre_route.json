@@ -1,0 +1,311 @@
+{
+  "lane": "CODEX2-KVEVEN",
+  "tile": "kv3_hgcol_ea",
+  "scope": "Pre-route evidence. GRT uses estimated parasitics. Placement uses placement RC. No sign-off.",
+  "source_odb_sha256": "35b851a6850c739e8cb7613d1184cbcb63e889d06bc564d39c96743ac491115c",
+  "setup_gate_ps": -42,
+  "internal_hold_gate_ps": 0,
+  "rows": [
+    {
+      "host_dir": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/reference_nominal",
+      "stage": "grt",
+      "clock_ps": 833,
+      "setup_uncertainty_ps": 0,
+      "hold_uncertainty_ps": 25,
+      "odb_sha256": "3240c83583587cf699e049e5213b1849f2e1b5b0f4c6a9e910f51f7758554a84",
+      "measurements": [
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "all",
+          "worst_ps": -247.76669703878363,
+          "endpoints_below_gate": 25,
+          "log": "grt-u0-tt.log"
+        },
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "internal",
+          "worst_ps": -123.89134212520106,
+          "endpoints_below_gate": 2,
+          "log": "grt-u0-tt.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "all",
+          "worst_ps": -36.69625729071754,
+          "endpoints_below_gate": 1068,
+          "log": "grt-u0-ff.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "internal",
+          "worst_ps": -0.5658529223368634,
+          "endpoints_below_gate": 2,
+          "log": "grt-u0-ff.log"
+        }
+      ],
+      "host": "epyc8"
+    },
+    {
+      "host_dir": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/reference_sta",
+      "stage": "grt",
+      "clock_ps": 833,
+      "setup_uncertainty_ps": 60,
+      "hold_uncertainty_ps": 25,
+      "odb_sha256": "3240c83583587cf699e049e5213b1849f2e1b5b0f4c6a9e910f51f7758554a84",
+      "measurements": [
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "all",
+          "worst_ps": -307.76670224295407,
+          "endpoints_below_gate": 321,
+          "log": "grt-tt.log"
+        },
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "internal",
+          "worst_ps": -183.8913473293715,
+          "endpoints_below_gate": 4,
+          "log": "grt-tt.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "all",
+          "worst_ps": -36.69625729071754,
+          "endpoints_below_gate": 1068,
+          "log": "grt-ff.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "internal",
+          "worst_ps": -0.5658529223368634,
+          "endpoints_below_gate": 2,
+          "log": "grt-ff.log"
+        }
+      ],
+      "host": "epyc8"
+    },
+    {
+      "host_dir": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/capture",
+      "stage": "placement",
+      "clock_ps": 833,
+      "setup_uncertainty_ps": 0,
+      "hold_uncertainty_ps": 25,
+      "odb_sha256": "476813acd07c80ebf4fef832f5421433228f38ffb236afb502b3fdf78ab7e3f8",
+      "measurements": [
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "all",
+          "worst_ps": -835.5365321923479,
+          "endpoints_below_gate": 256,
+          "log": "placement-u0-tt.log"
+        },
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "internal",
+          "worst_ps": -835.5365321923479,
+          "endpoints_below_gate": 159,
+          "log": "placement-u0-tt.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "all",
+          "worst_ps": -705.6523726897278,
+          "endpoints_below_gate": 1351,
+          "log": "placement-u0-ff.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "internal",
+          "worst_ps": -96.8041206621613,
+          "endpoints_below_gate": 331,
+          "log": "placement-u0-ff.log"
+        }
+      ],
+      "host": "epyc8"
+    },
+    {
+      "host_dir": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/capture2_place",
+      "stage": "placement",
+      "clock_ps": 833,
+      "setup_uncertainty_ps": 0,
+      "hold_uncertainty_ps": 25,
+      "odb_sha256": "e7807f8a0bc9820f89c18dd419626f63837a1b64fe32cbd3be6eaf9af04bf924",
+      "measurements": [
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "all",
+          "worst_ps": -134.8389183478667,
+          "endpoints_below_gate": 172,
+          "log": "placement-u0-tt.log"
+        },
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "internal",
+          "worst_ps": -134.8389183478667,
+          "endpoints_below_gate": 1,
+          "log": "placement-u0-tt.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "all",
+          "worst_ps": -96.8041206621613,
+          "endpoints_below_gate": 1352,
+          "log": "placement-u0-ff.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "internal",
+          "worst_ps": -96.8041206621613,
+          "endpoints_below_gate": 452,
+          "log": "placement-u0-ff.log"
+        }
+      ],
+      "host": "epyc8"
+    },
+    {
+      "host_dir": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/ingress2",
+      "stage": "placement",
+      "clock_ps": 833,
+      "setup_uncertainty_ps": 60,
+      "hold_uncertainty_ps": 25,
+      "odb_sha256": "61893e8083927c0f8c371350e3ee73577d03722dbbcaf8396c3029316b92534d",
+      "measurements": [
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "all",
+          "worst_ps": -190.95164414923306,
+          "endpoints_below_gate": 97,
+          "log": "placement-tt.log"
+        },
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "internal",
+          "worst_ps": -190.95164414923306,
+          "endpoints_below_gate": 97,
+          "log": "placement-tt.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "all",
+          "worst_ps": -117.70212629394109,
+          "endpoints_below_gate": 4554,
+          "log": "placement-ff.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "internal",
+          "worst_ps": -96.8041206621613,
+          "endpoints_below_gate": 446,
+          "log": "placement-ff.log"
+        }
+      ],
+      "host": "epyc10"
+    },
+    {
+      "host_dir": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/ingress3",
+      "stage": "placement",
+      "clock_ps": 833,
+      "setup_uncertainty_ps": 0,
+      "hold_uncertainty_ps": 25,
+      "odb_sha256": "f7e4f1d99a8ba72979b4852163e282129dd564258b76a9df53f1281ea8e8d429",
+      "measurements": [
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "all",
+          "worst_ps": -158.8496562862259,
+          "endpoints_below_gate": 92,
+          "log": "placement-u0-tt.log"
+        },
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "internal",
+          "worst_ps": -53.01403781610457,
+          "endpoints_below_gate": 86,
+          "log": "placement-u0-tt.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "all",
+          "worst_ps": -198.57085499749982,
+          "endpoints_below_gate": 7131,
+          "log": "placement-u0-ff.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "internal",
+          "worst_ps": -198.57085499749982,
+          "endpoints_below_gate": 3504,
+          "log": "placement-u0-ff.log"
+        }
+      ],
+      "host": "epyc10"
+    },
+    {
+      "host_dir": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/clockrank2",
+      "stage": "placement",
+      "clock_ps": 833,
+      "setup_uncertainty_ps": 0,
+      "hold_uncertainty_ps": 25,
+      "odb_sha256": "6d37d5f6b3b8976a07285635949ba449a2a25957d08eb0a8476419bf66cf0401",
+      "measurements": [
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "all",
+          "worst_ps": -148.9254281405976,
+          "endpoints_below_gate": 4,
+          "log": "placement-u0-tt.log"
+        },
+        {
+          "corner": "tt",
+          "mode": "max",
+          "scope": "internal",
+          "worst_ps": 0,
+          "endpoints_below_gate": 0,
+          "log": "placement-u0-tt.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "all",
+          "worst_ps": -168.64057440163967,
+          "endpoints_below_gate": 4037,
+          "log": "placement-u0-ff.log"
+        },
+        {
+          "corner": "ff",
+          "mode": "min",
+          "scope": "internal",
+          "worst_ps": -168.64057440163967,
+          "endpoints_below_gate": 2587,
+          "log": "placement-u0-ff.log"
+        }
+      ],
+      "host": "epyc10"
+    }
+  ]
+}
