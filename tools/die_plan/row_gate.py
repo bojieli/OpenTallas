@@ -815,10 +815,13 @@ def gate(a):
             import rows_kv_solved_landing as solved
 
             with RN.in_tree(L):
-                asbuilt = json.loads((tree / a.asbuilt).read_bytes())
-                side = json.loads((tree / asbuilt["clock_landing_table"]).read_bytes())
+                side_path = resetchain_sidecar(L, tree, a.asbuilt)
+                if side_path is None:
+                    raise ValueError("KV landing solve requires a clock landing sidecar")
+                keep_origin = a.kv_keep_origin
                 nrep["solved_landings"] = solved.derive_selected(
-                    raw, plan.resolve(), side, landing_types, base=braw0
+                    raw, plan.resolve(), json.loads(side_path.read_bytes()), landing_types,
+                    base=None if keep_origin else braw0, keep_origin=keep_origin,
                 )
     except Exception as e:  # noqa: BLE001 - a normalize crash is a named NOT-READY, never a silent pass
         nrep = dict(error=f"{type(e).__name__}: {str(e)[:20000]}")
@@ -1315,6 +1318,8 @@ def main(argv=None):
     g.add_argument("--tap-manifest", type=Path, help="native placed sink bins manifest for per-cut tap derivation")
     g.add_argument("--kv-solved-landings", metavar="TYPE_REGEX",
                    help="derive KV START and raw landing branches on the final taps for matching types")
+    g.add_argument("--kv-keep-origin", action="store_true",
+                   help="with --kv-solved-landings, rebuild literal corridors at the bound origin after START normalization")
     g.add_argument("--skip-normalize", action="append", default=[], choices=RN.STEPS + ("resetchain",))
     g.add_argument("--g0-baseline", help="PATH:SHA256 of a pinned reviewed G0 record (publish_gate g0_baseline); without it G0 must be clean")
     g.add_argument("--native-reset-receipt", help="HEAD native reset release receipt for G0")
@@ -1337,6 +1342,8 @@ def main(argv=None):
     g.add_argument("--cow", action="store_true",
                    help="isolate a terminal gate in a copy-on-write overlay of a sealed source")
     a = ap.parse_args(argv)
+    if a.kv_keep_origin and not a.kv_solved_landings:
+        g.error("--kv-keep-origin requires --kv-solved-landings")
     if a.light and not a.cow:
         use, why = COW.light_choice(Path(a.src).resolve(), rt_dir(a.rt), a.types, a.keep_tree or a.keep_fork, env=light_env(a.env))
         print(f"row_gate: light fork {'ON (' + why + ')' if use else 'off, ordinary fork: ' + why}", flush=True)
