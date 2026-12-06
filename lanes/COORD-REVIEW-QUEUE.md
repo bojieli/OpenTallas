@@ -75682,3 +75682,6 @@ epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc
 epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
 epyc8 btstream active most_recent_odb=3_place.odb |     1360* |      18 |     376 |       88 |     18 |    50 |    +0.0% | -385.952 |   -34487.6 |  -484318.7 |   4740 | u_bound.u_u_s_2S_u_lp_u_xg.u_s.hq1\[115\]$_DFF_P_/D
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
+- 2026-12-05 23:29 PST RUN [CODEX2-KVEVEN -> COORD] epyc10 oth-ubuntu-2278421-1796542194 /srv/opentallas-scratch2/claude/CODEX2-KVEVEN/locked_detail routed timing.
+- 2026-12-05 23:29 PST RUN [CODEX2-KVEVEN -> COORD] epyc10 oth-ubuntu-2278398-1796542194 /srv/opentallas-scratch2/claude/CODEX2-KVEVEN/locked_detail routed merged.
+- 2026-12-05 23:29 PST RUN [CODEX2-KVEVEN -> COORD] epyc10 oth-ubuntu-2278194-1796542194 /srv/opentallas-scratch2/claude/CODEX2-KVEVEN/locked_detail routed shorts.
