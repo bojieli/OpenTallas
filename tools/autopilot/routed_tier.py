@@ -245,6 +245,20 @@ def summary_line(items):
     return "signed-off %(signed_off)d | routed %(routed)d | routed+drc %(routed_drc)d | routed+timing %(routed_timing)d | tiers overlap, not summed" % n
 
 
+def rate_lines(items, stamp):
+    """one lanes/ROUTED-TIER-RATE.tsv line per die: the four counts side by side (records, EXTRACTED), never summed into SIGN-RATE"""
+    return ["%s %s records=%d signed_off=%d routed=%d routed_drc=%d routed_timing=%d routed_unverified=%d EXTRACTED" % (
+        stamp, d, v.get("records", 0), v.get("signed_off", 0), v.get("routed", 0), v.get("routed_drc", 0), v.get("routed_timing", 0),
+        v.get("routed_unverified", 0)) for d, v in per_die(items).items()]
+
+
+def rate_lines(items, stamp):
+    """one lanes/ROUTED-TIER-RATE.tsv line per die: the four counts side by side (records, EXTRACTED), never summed into SIGN-RATE"""
+    return ["%s %s records=%d signed_off=%d routed=%d routed_drc=%d routed_timing=%d routed_unverified=%d EXTRACTED" % (
+        stamp, d, v.get("records", 0), v.get("signed_off", 0), v.get("routed", 0), v.get("routed_drc", 0), v.get("routed_timing", 0),
+        v.get("routed_unverified", 0)) for d, v in per_die(items).items()]
+
+
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source")
 
@@ -264,11 +278,27 @@ def main(argv=None):
     ap.add_argument("--coord", default=str(Path.home() / "coord"))
     ap.add_argument("--write-tsv")
     ap.add_argument("--write-json")
+    ap.add_argument("--rate-row", metavar="STAMP", help="append the per-die four-count lines to <coord>/lanes/ROUTED-TIER-RATE.tsv (hourly hook)")
+    ap.add_argument("--rate-row", metavar="STAMP", help="append the per-die four-count lines to <coord>/lanes/ROUTED-TIER-RATE.tsv (hourly hook)")
     ap.add_argument("--write-unverified", help="list the records counted with short-scan basis UNVERIFIED (signed before the gate)")
     a = ap.parse_args(argv)
     items = classify_all(a.index, a.coord, a.cache)
     if a.write_tsv:
         Path(a.write_tsv).write_text(to_tsv(items))
+    if a.rate_row:
+        lines = rate_lines(items, a.rate_row)
+        p = Path(a.coord) / "lanes" / "ROUTED-TIER-RATE.tsv"
+        old = p.read_text() if p.exists() else ""
+        if not any(ln.startswith(a.rate_row[:13]) and lines[0].split(" ", 2)[2:] == ln.split(" ", 2)[2:] for ln in old.splitlines()):
+            with open(p, "a") as f:
+                f.write("\n".join(lines) + "\n")
+    if a.rate_row:
+        lines = rate_lines(items, a.rate_row)
+        p = Path(a.coord) / "lanes" / "ROUTED-TIER-RATE.tsv"
+        old = p.read_text() if p.exists() else ""
+        if not any(ln.startswith(a.rate_row[:13]) and lines[0].split(" ", 2)[2:] == ln.split(" ", 2)[2:] for ln in old.splitlines()):
+            with open(p, "a") as f:
+                f.write("\n".join(lines) + "\n")
     if a.write_unverified:
         Path(a.write_unverified).write_text("\n".join("\t".join(str(c.get(k) or "") for k in ("die", "element", "record", "odb_sha256", "plan"))
                                                      for c in items if c.get("routed") and c.get("short_basis") == "UNVERIFIED") + "\n")

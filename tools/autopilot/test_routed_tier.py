@@ -164,3 +164,9 @@ def test_summary_counts_are_separate():
     n = T.summary_line(items)
     assert n.startswith("signed-off 1 | routed 2 | routed+drc 1 | routed+timing 2")
     assert T.per_die(items)["s81"]["signed_off"] == 1
+
+
+def test_rate_lines_keep_the_four_counts_apart():
+    items = [c(rec(drc=0), clean=True), c(rec(drc=4))]
+    (line,) = T.rate_lines(items, "2026-12-06 10:05")
+    assert "signed_off=1 routed=2 routed_drc=1 routed_timing=2" in line and line.endswith("EXTRACTED")
