@@ -104,3 +104,5 @@
 - 2026-12-05 21:53 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc9 route oth-ubuntu-3039809-1796530469. Latest router line     elapsed time = 00:12:39, memory = 36358.83 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC/hold_route.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 21:54 PST epyc10 /srv/opentallas-scratch2/claude/CODEX2-KVPC/checks/guided.receipt: OT_TT_SETUP_REPAIR measure TT setup wns -250.92 tns -5045.69 with global-route RC
+- 2026-12-05 21:57 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc7 route oth-ubuntu-1146319-1796526053. Latest router line ot-run: RAN on epyc7 (unit oth-ubuntu-1146319-1796526053): exit 143. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
+  [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
