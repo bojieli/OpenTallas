@@ -121,8 +121,111 @@ def rule(B, e_min_pad=0):
     return rows
 
 
+def _receiver_member(leaf, port):
+    if NATIVE.fullmatch(leaf):
+        match = NPORT.fullmatch(port)
+        return match and match[2] in {"pv2", "pe2", "bc"}
+    if re.fullmatch(BANK, leaf):
+        return port in {"pv2", "pe2", "bc"}
+    return re.fullmatch(r"pvw_\d__u_ctl", leaf) and port in {"in_t", "in_valid"}
+
+
+def receiver_view(B):
+    """Build a check-only member view from *all* bank sink bits. R8 pad generation still addresses crossing rows.
+    An unchanged intra hop keeps its as-built flops. Changed intra hops have an explicit bus_groups.internal row.
+    Both kinds can have an additional core-input pipe, specified per pin or per bit."""
+    from types import SimpleNamespace
+
+    names = RC._load(B.dir / "bind_names.json")
+    sinks = RC._load(B.dir / "bind_sinks.json")
+    if names is None or sinks is None:
+        return B, dict(complete=False, reason="bind_names.json and bind_sinks.json required for receiver coverage")
+    partitions = {leaf: pin.split(".", 1)[0] for pin, leaf in names.items()}
+    pipes = RC._load(B.dir / "bind_core_input_pipe.json") or {}
+    indexed = {}
+
+    def index(leaf, m):
+        port = m["sink_port"]
+        if _receiver_member(leaf, port):
+            for lo, hi in m["sink_bits"]:
+                for i in range(lo, hi + 1):
+                    pin = f"{leaf}.{port}[{i}]"
+                    if pin in indexed:
+                        raise SystemExit(f"{pin}: repeated bound member")
+                    indexed[pin] = m
+
+    for _, _, group, member in B.M:
+        index(group["sink"], member)
+    for member in B.bg_meta.get("internal", []):
+        index(member["sink"], member)
+
+    seen = collections.defaultdict(set)
+    grouped = collections.defaultdict(list)
+    intra_v = collections.defaultdict(set)
+    for pin, desc in sinks.items():
+        if not pin.startswith(("native_composite_pv_", "pvw_")):
+            continue
+        name, bit = pin.rsplit("[", 1)
+        leaf, port = name.rsplit(".", 1)
+        if not _receiver_member(leaf, port):
+            continue
+        if desc[0] != "pin":
+            raise SystemExit(f"{pin}: expected a receiver driver, got {desc[0]}")
+        source = desc[1].rsplit("[", 1)[0]
+        src_part = partitions.get(source.rsplit(".", 1)[0])
+        part = partitions.get(leaf)
+        if not part or not src_part:
+            raise SystemExit(f"{pin} <- {source}: missing partition identity")
+        row = indexed.pop(pin, None)
+        if row is None:
+            if src_part != part:
+                raise SystemExit(f"{pin} <- {source}: missing crossing member")
+            asbuilt = landed = desc[2]
+            lane = None
+        else:
+            if row["source"] != source:
+                raise SystemExit(f"{pin}: crossing/internal row source differs from bind_sinks")
+            asbuilt = row["asbuilt_stages"]
+            landed = row.get("landed_stages", row.get("bound_stages"))
+            if part == src_part and landed != desc[2]:
+                raise SystemExit(f"{pin}: internal landed depth differs from bind_sinks")
+            lane = row.get("lane")
+        landed += pipes.get(pin, pipes.get(name, 0))
+        i = int(bit[:-1])
+        grouped[leaf, port, source, part, src_part, lane, asbuilt, landed].append(i)
+        if port == "pv2" or port.endswith("__pv2"):
+            if not re.fullmatch(V_SRC, source):
+                raise SystemExit(f"{pin}: unexpected PV V-word source {source}")
+            bank = legacy(dict(sink=leaf, port=port))["sink"]
+            seen[bank].add(i)
+            if part == src_part:
+                intra_v[bank, source].add(i)
+    if indexed:
+        raise SystemExit(f"{next(iter(indexed))}: member absent from sink inventory")
+
+    view = SimpleNamespace(M=[], used_m=set())
+    for (leaf, port, source, part, src_part, lane, asbuilt, landed), bits in grouped.items():
+        ranges = []
+        for i in sorted(bits):
+            if ranges and ranges[-1][1] == i - 1:
+                ranges[-1][1] = i
+            else:
+                ranges.append([i, i])
+        g = dict(sink=leaf, sink_part=part, src_part=src_part)
+        m = dict(sink_port=port, source=source, asbuilt_stages=asbuilt, bound_stages=landed,
+                 landed_stages=landed, lane=lane, sink_bits=ranges)
+        view.M.append((len(view.M), 0, g, m))
+    # 32 stripes per side, eight banks per stripe, both 128-bit V halves per bank.
+    expected = {f"pvw_{side}__u_s{stripe}_b{bank}" for side in range(2) for stripe in range(32) for bank in range(8)}
+    word = set(range(256))
+    complete = seen.keys() == expected and all(bits == word for bits in seen.values())
+    return view, dict(complete=complete, v_bits=sum(map(len, seen.values())),
+                      intra_v_ports=len(intra_v), intra_v_bits=sum(map(len, intra_v.values())))
+
+
 def check(B):
-    rows = rule(B)
+    view, coverage = receiver_view(B)
+    rows = rule(view)
     bad = [r for r in rows if r["vdh"] != 0]
     by = collections.Counter((r["kind"], r["vdh"]) for r in bad)
     banks = {r["sink"] for r in rows}
@@ -130,7 +233,7 @@ def check(B):
              e_members=sum(r["kind"] == "E" for r in rows), bad=len(bad),
              worst_v=min((r["vdh"] for r in bad if r["kind"] == "V"), default=0),
              worst_e=min((r["vdh"] for r in bad if r["kind"] == "E"), default=0),
-             verdict="PASS" if not bad and len(banks) == 512 else "FAIL")
+             coverage=coverage, verdict="PASS" if not bad and len(banks) == 512 and coverage["complete"] else "FAIL")
     return s, dict(sorted(((f"{k}:{v}", n) for (k, v), n in by.items())))
 
 

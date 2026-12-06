@@ -214,8 +214,9 @@ def _repad(B, T, old):
 
 def test_core8n_check_non_vacuous_and_table_reproduces():
     B, T = _core8n()
-    s, _ = P.check(B)
-    assert s["verdict"] == "PASS" and s["banks"] == 512 and s["members"] > 2000
+    rows = P.rule(B)   # this historic fixture pins the crossing-only R8 table
+    assert len({r["sink"] for r in rows}) == 512 and len(rows) > 2000
+    assert all(r["vdh"] == 0 for r in rows)
     _repad(B, dict(members=[]), T)                 # == the bind made without the table
     s, _ = P.check(B)
     assert s["verdict"] == "FAIL" and s["banks"] == 512 and s["bad"] > 0
@@ -236,8 +237,7 @@ def test_core8n_check_fails_on_a_wrong_member():
     bad = copy.deepcopy(T)
     bad["members"][0]["landed"] += 1               # one wrong member (one stage late)
     _repad(B, bad, T)
-    s, h = P.check(B)
-    assert s["verdict"] == "FAIL" and s["bad"] == 1 and s["banks"] == 512, (s, h)
+    assert sum(r["vdh"] != 0 for r in P.rule(B)) == 1
 
 
 if __name__ == "__main__":
@@ -303,3 +303,45 @@ def test_empty_guard_mutants_are_killed(tmp_path):
             except SystemExit as e:
                 msg = str(e)
             assert (needle in msg) == expect, f"mutant {k}: {fn.__module__} -> {msg[:80]!r}"
+
+
+def test_intra_v_member_and_core_pipe(tmp_path):
+    import pytest
+    # Golden header delta +2, command delta +3. One half-word stays inside the
+    # bank partition. Its as-built 11 flops are retained before a +1 core pipe.
+    leaf = "native_composite_pv_S_0_pvg0_p0"
+    ctl = "pvw_0__u_ctl"
+    vp = "vport_A"
+    D = write(tmp_path, [
+        dict(sink=ctl, sink_part="hub", src_part="pv", members=[
+            mk("in_t", [0, 0], vp + ".out_t", 4, 6),
+            mk("in_valid", [0, 0], vp + ".out_valid", 4, 6)]),
+        dict(sink=leaf, sink_part="pv", src_part="hub", members=[
+            mk("s0__bc", [0, 0], ctl + ".cmd", 6, 9)])])
+    (D / "bind_names.json").write_text(json.dumps({"hub.ctl": ctl, "pv.pair": leaf, "pv.vp": vp}))
+    name = leaf + ".s0__pv2"
+    sinks = {name + f"[{i}]": ["pin", vp + f".out_v_hi[{i}]", 11, False] for i in range(128)}
+    sinks.update({leaf + ".s0__bc[0]": ["pin", ctl + ".cmd[0]", 9, False],
+                  ctl + ".in_t[0]": ["pin", vp + ".out_t[0]", 6, False],
+                  ctl + ".in_valid[0]": ["pin", vp + ".out_valid[0]", 6, False]})
+    (D / "bind_sinks.json").write_text(json.dumps(sinks))
+    (D / "bind_core_input_pipe.json").write_text(json.dumps({name: 1}))
+    s, h = P.check(RC.Bound(D))
+    assert h == {"V:-4": 1}
+    assert s["coverage"]["intra_v_bits"] == 128
+    assert s["coverage"]["intra_v_ports"] == 1
+    assert not s["coverage"]["complete"]
+
+    # Add four physical stages through an R8 INNER pad. Keep the core pipe.
+    B = RC.Bound(D)
+    B.bg_meta["internal"] = [dict(sink=leaf, sink_port="s0__pv2", sink_bits=[[0, 127]],
+                                  source=vp + ".out_v_hi", asbuilt_stages=11, landed_stages=15)]
+    for i in range(128):
+        sinks[name + f"[{i}]"][2] = 15
+    (D / "bind_sinks.json").write_text(json.dumps(sinks))
+    assert P.check(B)[0]["bad"] == 0
+    (D / "bind_core_input_pipe.json").write_text(json.dumps({name: 1, name + "[127]": 2}))
+    assert P.check(B)[1] == {"V:1": 1}
+    B.M = [t for t in B.M if t[3]["sink_port"] != "s0__bc"]
+    with pytest.raises(SystemExit, match="missing crossing member"):
+        P.check(B)
