@@ -11,7 +11,7 @@ def test_records_routed_db_and_signoff_then_caller_deletes(monkeypatch, tmp_path
     (t / "signoff.json").write_text('{"verdict": "SIGNED"}')
     row = P.record(str(tmp_path / "kit"))
     assert row["routed_dbs"] == [["results/6_final.odb", 10]] or row["routed_dbs"] == [("results/6_final.odb", 10)]
-    assert row["enqueued"] == 1 and len(row["signoffs"]) == 1
+    assert row["enqueued"] == 0 and len(row["signoffs"]) == 1
     assert os.path.isfile(str(tmp_path / "state" / "records" / row["signoffs"][0][:16] / "signoff.json"))
     assert json.loads(open(tmp_path / "state" / "log.jsonl").read())["path"].endswith("kit")
 

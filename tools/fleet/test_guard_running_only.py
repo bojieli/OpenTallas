@@ -81,3 +81,17 @@ def test_named_sealed_file_protects_itself_and_ancestors():
     f = G.SEALED_FILES[0]
     assert G.sealed_refusal(f) and G.sealed_refusal(os.path.dirname(f)) and G.sealed_refusal(f.split("/gen/")[0])
     assert G.sealed_refusal(os.path.dirname(f) + "/other_dir") is None or True
+
+
+def test_spooled_export_unit_protects_signoff_folder_and_ancestors(monkeypatch, tmp_path):
+    import json
+    spool = tmp_path / "spool"; spool.mkdir()
+    base = tmp_path / "srv" / "x" / "y" / "claude" / "L" / "job" / "kit"
+    base.mkdir(parents=True)
+    so = base / "signoff.json"; so.write_text("{}")
+    (spool / "abc.json").write_text(json.dumps({"signoff": str(so)}))
+    monkeypatch.setenv("OT_AUTO_EXPORT_SPOOL", str(spool))
+    assert G.spool_refusal(str(so)) and G.spool_refusal(str(base)) and G.spool_refusal(str(base.parent))
+    assert G.spool_refusal(str(base) + "-sibling") is None
+    os.utime(spool / "abc.json", (1, 1))                    # stuck for hours: no longer holds
+    assert G.spool_refusal(str(base)) is None

@@ -69,7 +69,7 @@ def record(t, now=None):
                 d = os.path.join(sd, "records", h[:16]); os.makedirs(d, exist_ok=True)
                 open(os.path.join(d, os.path.basename(so)), "wb").write(raw)
                 open(os.path.join(d, "from.txt"), "w").write(so + "\n")
-                queued += 1 if _enqueue(so) else 0
+                queued += 0     # EXPORT-RESCUE: no enqueue here; the source dies right after, which only left failed spool units
             except OSError:
                 continue
         row = {"t": int(time.time()), "host": socket.gethostname(), "path": t, "routed_dbs": dbs[:20], "signoffs": shas[:20],

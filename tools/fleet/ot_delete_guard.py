@@ -784,6 +784,56 @@ def protect_d_refusal(target):
     return None
 
 
+SPOOL_MAX_H = float(os.environ.get("OT_GUARD_SPOOL_MAX_H", "6"))
+
+
+def spool_dirs():
+    base = os.environ.get("OT_AUTO_EXPORT_SPOOL") or os.path.expanduser("~/.local/state/ot-auto-export/spool")
+    return [base, os.path.join(base, "failed")]
+
+
+def spooled_export_paths():
+    """EXPORT-RESCUE 12-06: every signoff path named by a queued (spool/) or set-aside (spool/failed/) auto-export unit on this host.  A unit is queued from
+    its sign-off until the hub writes the INDEX row and drops the spool file; the pull still needs its source, so it counts as a running client."""
+    out = []
+    for d in spool_dirs():
+        try:
+            names = os.listdir(d)
+        except OSError:
+            continue
+        for n in names:
+            if not n.endswith(".json"):
+                continue
+            try:
+                if time.time() - os.path.getmtime(os.path.join(d, n)) > SPOOL_MAX_H * 3600:
+                    continue          # bounded: an export stuck for hours must not hold a dir for ever (archive never blocks)
+            except OSError:
+                continue
+            try:
+                with open(os.path.join(d, n)) as fh:
+                    j = json.load(fh)
+            except Exception:  # noqa: BLE001
+                continue
+            for k in ("signoff", "odb"):
+                v = j.get(k)
+                if isinstance(v, str) and v.startswith("/"):
+                    out.append(canon(v))
+    return out
+
+
+def spool_refusal(t, paths=None):
+    paths = spooled_export_paths() if paths is None else paths
+    for v in paths:
+        if v == t or v.startswith(t + "/"):
+            return "a queued auto-export unit (spool) still needs it: " + v[:200]
+        d = os.path.dirname(v)
+        while len([x for x in d.split("/") if x]) >= 5:    # the signoff folder and its parents, never above job-folder depth
+            if t == d:
+                return "a queued auto-export unit (spool) still needs it: " + v[:200]
+            d = os.path.dirname(d)
+    return None
+
+
 def container_mount_text(timeout=8):
     """Host source paths of every running container mount (docker), best effort: a container job that mounts a path uses it."""
     try:
@@ -886,6 +936,9 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     ld = live_dir_above(pt, t)
     if ld:
         return "inside a directory a running process or container uses: " + ld
+    sp_ = spool_refusal(t)
+    if sp_:
+        return sp_
     return recent_write_refusal(t)
 
 
