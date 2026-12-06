@@ -2118,11 +2118,24 @@ def abutment_credit(die, st, tm, doc, recs, names, contract_rows=None, require=N
         refs, why = [], []
         need = (die in TILE_CONTRACT_DIES) if require is None else require
         crows = (tile_contract_rows() if contract_rows is None else contract_rows) if need else []
+        # COL-TILES 12-06 (COORD): a tile whose positions are different designs (ETILE ET00..ET04: relay flops at the boundary differ) lists
+        # "variants": [{module: <record name, exact>, count, contract, lef_sha256}]; counts must add up to the tile count and EVERY variant needs its own
+        # signed record matching its own contract + LEF (a record of one variant never credits another: the match is the exact record name).
+        units = []
         for t in tiles:
+            vs = t.get('variants')
+            if vs is None:
+                units.append((t, False)); continue
+            if not (isinstance(vs, list) and vs and all(isinstance(v, dict) and v.get('module') and int(v.get('count') or 0) >= 1 for v in vs)
+                    and sum(int(v['count']) for v in vs) == int(t.get('count') or 0)):
+                why.append('tile %s: variants unusable (need module and count per variant, counts adding up to the tile count)' % t['module'])
+                continue
+            units += [(v, True) for v in vs]
+        for t, exact in units:
             if need and not (t.get('contract') and t.get('lef_sha256')):
                 why.append('tile %s: composition names no stage contract / abstract LEF sha256' % t['module'])
                 continue
-            hit = [r for r in recs if t['module'] in tile_keys(r) and not name_retired(r, die, names, (t['module'],))
+            hit = [r for r in recs if t['module'] in (rec_keys(r) if exact else tile_keys(r)) and not name_retired(r, die, names, (t['module'],))
                    and all(not t.get(a) or (tile_attrs(r, die, t['module'], crows) if need else r).get(a) == t[a] for a in ('contract', 'lef_sha256'))]
             if not hit:
                 why.append('tile %s not signed off%s' % (t['module'], ' with the listed contract / LEF' if t.get('contract') or t.get('lef_sha256') else ''))
