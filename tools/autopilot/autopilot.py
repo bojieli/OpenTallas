@@ -1612,7 +1612,7 @@ def classify(c, client):
         # an explicit ot-run --cancel (exit 143 = SIGTERM): an operator decision, never an infra crash or a resubmit
         return "CANCELLED", "cancelled", client["cancelled"]
     """pure function: (classify-probe result, client outcome) -> (class, kind, reasons)
-    class: SIGNED | NEAR-MISS | STRUCTURAL | CRASH ; kind refines it (infra / tool / ...)"""
+    class: SIGNED | ROUTED (stage 1) | NEAR-MISS | STRUCTURAL | CRASH ; kind refines it (infra / tool / ...)"""
     if client.get("admission_tools_fail"):
         return "CRASH", "admission-tools", client["admission_tools_fail"]
     if client.get("flow_refresh_partial"):
@@ -1625,9 +1625,9 @@ def classify(c, client):
     s1 = c.get("stage1")
     if isinstance(s1, dict) and not so and c.get("goal") != "grt":
         # STAGE1-PROFILE 12-06 (OWNER rule 1): a stage-1 kit ends at its routed record; no timing sign-off exists and none is missing.
-        # ROUTED = the existing routed-not-signed class (review.tsv, terminal, never resubmitted as infra); timing is stage 2.
+        # ROUTED = its own terminal class (never review.tsv / structural.tsv, never SIGNED, never resubmitted); timing is stage 2.
         if s1.get("tier") == "ROUTED":
-            return "NEAR-MISS", "routed", f"STAGE1 ROUTED (router DRC {s1.get('drc')}, short scan 0, PG PASS; tier ROUTED export; timing is stage 2): {s1.get('path')}"
+            return "ROUTED", "stage1", f"STAGE1 ROUTED (router DRC {s1.get('drc')}, short scan 0, PG PASS; tier ROUTED export; timing is stage 2): {s1.get('path')}"
         return "STRUCTURAL", "routed-not-signed", "STAGE1 NOT-ROUTED: " + "; ".join(str(r) for r in (s1.get("reasons") or []))[:400]
     if c.get("goal") == "grt" and (so or c.get("route_odb")):
         return "STRUCTURAL", "diagnostic-overrun", "GRT-only runner produced detailed-route/signoff output; no release scope"
@@ -3992,7 +3992,7 @@ def lbl_queue_hold(r, j=None):
     submitted (a running or resumed kit), diagnostic goals cts / grt / place / geom, probe kits (probe in the kit path or OT_PROBE_THROUGH in the row), HBM."""
     if os.environ.get("AP_LBL_GATE") == "0" or r.get("mode") == "adopt" or queued_wave_event(r):
         return ""
-    if j and (j.get("attempts") or j.get("status") in ("RUNNING", "DONE", "SIGNED", "FAILED")):
+    if j and (j.get("attempts") or j.get("status") in ("RUNNING", "DONE", "SIGNED", "ROUTED", "FAILED")):
         return ""
     if canonical_die(r.get("die") or "") == "hbm":
         return ""
@@ -4630,6 +4630,10 @@ def after_class(st, j):
             return
         j.pop("visual_gate", None)
         archive(st, j)
+    elif cls == "ROUTED":
+        # STAGE1-PROFILE: finished-good stage-1 result; terminal, the routed checkpoint is kept for export and stage 2 (never reclaimed here)
+        j["delete_pending"] = False
+        log(f"ROUTED {j['id']} {j['die']}/{j['type']}: stage-1 routed record kept (not a sign-off; timing is stage 2)")
     elif cls == "WAIT-PARENT":
         j["delete_pending"] = False
         tsv_append("provisional.tsv", j["id"], [j["die"], j["type"], j["src"],

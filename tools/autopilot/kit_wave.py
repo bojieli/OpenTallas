@@ -3604,7 +3604,7 @@ def dedup_enqueued(AP, cfg, st, notices, jobs, hash_fn, max_probes=16):
     items = st.get("items") or {}
     groups = {}
     for rec in items.values():
-        if rec.get("status") != "ENQUEUED" or rec.get("q_status") in ("SIGNED", "FAIL", "CANCELLED", "SIGNED-LINKED"):
+        if rec.get("status") != "ENQUEUED" or rec.get("q_status") in ("SIGNED", "ROUTED", "FAIL", "CANCELLED", "SIGNED-LINKED"):
             continue
         g = dedup_group(cfg, rec.get("die"), rec.get("item"))
         if g and ((cfg.get("dies") or {}).get(rec["die"]) or {}).get("kit_dedup_cancel", True) is not False and rec.get("kit"):
@@ -16739,7 +16739,7 @@ def inflight_disk_gb(st, host):
     tot = 0.0
     for r in (st.get("items") or {}).values():
         status = r.get("status")
-        if status == "ENQUEUED" and r.get("q_status") in ("FAIL", "SIGNED", "CANCELLED", "WITHDRAWN", "TRIAL-SIGNED"):
+        if status == "ENQUEUED" and r.get("q_status") in ("FAIL", "SIGNED", "ROUTED", "CANCELLED", "WITHDRAWN", "TRIAL-SIGNED"):
             continue  # follow_queue retains ENQUEUED to keep terminal result evidence linked
         if status in ("RUNNING", "LAUNCHING", "ENQUEUED") and r.get("gen_host") == host:
             tot += float(r.get("item_disk_gb") or 0)
@@ -18327,7 +18327,7 @@ def cancel_rows_core(AP, cfg, st, die, item_glob, why, owner, verdict, jobs, dry
     return stops, done
 
 
-QJOB_TERMINAL = ("CANCELLED", "SIGNED", "TRIAL-SIGNED", "ARCHIVED", "REJECTED", "WITHDRAWN", "CRASH", "ORPHAN", "DONE", "REVIEW")
+QJOB_TERMINAL = ("CANCELLED", "SIGNED", "ROUTED", "TRIAL-SIGNED", "ARCHIVED", "REJECTED", "WITHDRAWN", "CRASH", "ORPHAN", "DONE", "REVIEW")
 CANCEL_COPY_FIELDS = ("status", "class", "updated", "reason", "stopped_containers", "reclaim")
 
 
@@ -23237,6 +23237,10 @@ def queue_class(j):
     so = j.get("signoff") if isinstance(j.get("signoff"), dict) else {}
     if stt == "ARCHIVED":
         return "count", "SIGNED", "", f"signed off, archived {j.get('archive', '')} flow {j.get('flow_tag', '')}"
+    if stt == "ROUTED":
+        # STAGE1-PROFILE 12-06 (OWNER: stage 1 = exported detailed routing only): a finished-good stage-1 result, terminal, never a FAIL,
+        # never relaunched for stage 1 and never counted as signed off (timing is stage 2)
+        return "stage1", "ROUTED", "", str(j.get("reasons") or "stage-1 routed record")[:300]
     if stt == "SIGNED":
         if j.get("visual_gate"):                     # OWNER 11-13: archive (count) waits for / was refused by the visual verdict
             return "visual", "RUNNING", "", str(j["visual_gate"])[:300]
@@ -23377,7 +23381,19 @@ def follow_queue(st, ap_dir, notices, stops=None):
             else:
                 msg = f"{rec['item']} {stage} FAIL {cls} ({why[:160]}) job {j.get('id')}"
             notices.setdefault(rec["die"], []).append(msg)
+        elif (status, cls) != old and status == "ROUTED":
+            notices.setdefault(rec["die"], []).append(f"{rec['item']} STAGE-1 ROUTED (not signed off; timing is stage 2) job {j.get('id')}")
+    st["stage1_routed"] = stage1_routed_counts(st)
     return n
+
+
+def stage1_routed_counts(st):
+    """STAGE1-PROFILE: per-die count of wave items whose stage-1 result is ROUTED (queue job class ROUTED).  Never part of the signed count."""
+    out = {}
+    for r in (st.get("items") or {}).values():
+        if r.get("status") == "ENQUEUED" and r.get("q_status") == "ROUTED" and r.get("die"):
+            out[r["die"]] = out.get(r["die"], 0) + 1
+    return out
 
 
 ADMITTED = "ot-heavy: admitted on"            # ot-run echoes the host's admission line (OT_RUN_START stripped)
@@ -26206,7 +26222,8 @@ def main(argv=None):
                 (Path(AP.AP_DIR) / "OWNERS.tsv").write_text(Path(a.owners).read_text())
         st = step(AP)
         print(f"{now_s()} kit-wave step: " + ", ".join(f"{k} {v}" for k, v in sorted(
-            __import__("collections").Counter(r.get("status") for r in st["items"].values()).items())))
+            __import__("collections").Counter(r.get("status") for r in st["items"].values()).items()))
+            + ("; stage1 routed " + ", ".join(f"{k} {v}" for k, v in sorted(stage1_routed_counts(st).items())) if stage1_routed_counts(st) else ""))
         return 0
     AP.DRY = True
     cfg = load_config(Path(a.config).read_text() if a.config else read_config_text(AP))

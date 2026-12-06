@@ -79,7 +79,7 @@ def test_chain_not_routed_is_a_failure_with_reasons(tmp_path, monkeypatch):
 
 def test_autopilot_classifies_stage1_as_routed_never_infra():
     cls, kind, why = AP.classify({"stage1": {"tier": "ROUTED", "drc": 3, "path": "/k/stage1/signoff.json"}, "goal": "route"}, {})
-    assert (cls, kind) == ("NEAR-MISS", "routed") and why.startswith("STAGE1 ROUTED (router DRC 3")
+    assert (cls, kind) == ("ROUTED", "stage1") and why.startswith("STAGE1 ROUTED (router DRC 3")
     cls, kind, why = AP.classify({"stage1": {"tier": "NOT-ROUTED", "reasons": ["short_scan: FAIL shorts 2"]}, "goal": "route"}, {})
     assert (cls, kind) == ("STRUCTURAL", "routed-not-signed") and "short_scan" in why
     assert "s1_records" in AP.PROBE_CLASSIFY if hasattr(AP, "PROBE_CLASSIFY") else True
