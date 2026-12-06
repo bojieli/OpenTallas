@@ -445,7 +445,10 @@ def reseat_face_bus(t, moved_boxes, reach=200.0):
             raise ValueError(f"face-bus {e['conn']} stage {j}: no legal block within {reach:g} um of its site")
         e["bit_sites_um"][j] = shift_sites(blk, *d)
         if j < len(e.get("regs_um") or []):
-            e["regs_um"][j] = [round(e["regs_um"][j][0] + d[0], 4), round(e["regs_um"][j][1] + d[1], 4)]
+            was = list(e["regs_um"][j])
+            e["regs_um"][j] = [round(was[0] + d[0], 4), round(was[1] + d[1], 4)]
+            if inn(e["regs_um"][j]) and not inn(was):     # LEAF-REG 12-06 (t74 leafdn_i0: LR.seat had already cleared the register; the block shift put it under the second moved core)
+                e["regs_um"][j] = was
         for c in cells(e["bit_sites_um"][j], cell):
             occ.add(c)
         e["note"] = (e.get("note") or "") + " | REDESIGN-LEAF face-bus stage re-seated for a moved core"
@@ -471,7 +474,11 @@ def apply_moves(P, tn, moves, root=None):
         bare = sorted(n for n in lanes if not all((c, n) in lane_groups(base) for c in ("hi", "ho")))
         if bare:
             raise ValueError(f"lane(s) without hi and ho station rows (the vn link is not re-sitable, its hop unchecked): {bare}")
-        r["lane_rows"], why = resite_lane_rows(t, lanes)
+        # LEAF-REG 12-06: a moved NON-lane core (vn) drags the vn end of hi / ho rows; a lane whose row is now over HOP and longer than in the base is re-spaced too
+        was = {(c, n): max((max(LR._hops(e)) for e in es if e.get("regs_um") and e.get("from_um") and e.get("to_um")), default=0.0) for (c, n), es in lane_groups(base).items()}
+        grew = {n for (c, n), es in lane_groups(t).items() for e in es if e.get("from_um") and e.get("to_um") and max(LR._hops(e)) > max(HOP, was.get((c, n), 0.0)) + 1e-6}
+        r["lanes_respaced"] = sorted(grew - lanes)
+        r["lane_rows"], why = resite_lane_rows(t, lanes | grew)
         if why:
             raise ValueError(why)
         r["seated"] = len(LR.seat(t))
