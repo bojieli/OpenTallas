@@ -15287,3 +15287,4 @@
 - 2026-12-06 00:30 PST REVIEW NEEDED [VIS-REOWN -> NEARMISS, FP-CONVERGE-QC, QC-PUB; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): QC sle_fw_v2__cl69f5e854 GRT render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/NEARMISS/sle_fw_v2__cl69f5e854_1205033545/gen/sle_fw_v2__cl69f5e854/vis_review/grt-1206-0000PST (30 min)
   [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 00:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC slw_fe_v1__clfe325744__cl08d14f0d GRT owner kw43-wave-1109n (60 min since queued, epyc13). 
+- 2026-12-06 00:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 slice_station__t17 GRT owner kw43-wave-1109n (64 min since queued, intel2). 
