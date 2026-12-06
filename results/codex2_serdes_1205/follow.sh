@@ -29,7 +29,7 @@ test ! -s "$o/unrouted.txt"
 run export 72 8
 pids=()
 specs=('TT 48 4' 'FF 48 4' 'drc 72 8' 'scan 96 1')
-if [[ $arm == combined ]]; then
+if [[ $arm == combined || $arm == m5 ]]; then
   specs=('TT 48 4' 'FF 48 4' 'drc 72 8' 'native 128 8' 'merged 72 4')
 fi
 for spec in "${specs[@]}"; do

@@ -1,0 +1,22 @@
+{
+  "tt": {
+    "worst_all_ps": -41.69631323554986,
+    "worst_internal_ps": -41.696312,
+    "fail_internal_endpoints": 0,
+    "limiting_pair": [
+      "u_bound.u_rrl_623/q$_DFF_N_/QN",
+      "u_bound.u_rrl_624/state$_DFF_P_/D"
+    ],
+    "no_clock_messages": []
+  },
+  "ff": {
+    "worst_all_ps": -20.14093067047496,
+    "worst_internal_ps": 0.590639,
+    "fail_internal_endpoints": 0,
+    "limiting_pair": [
+      "u_bound.u_core.u_dec.u_lpl_6_w.g_chunk[22].u_local/data[0][10]$_DFFE_PP_/QN",
+      "u_bound.u_core.u_dec.u_lpl_6_r.g_chunk[22].u_local/o[10]$_SDFF_PN0_/D"
+    ],
+    "no_clock_messages": []
+  }
+}
