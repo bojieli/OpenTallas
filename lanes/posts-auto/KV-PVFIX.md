@@ -10,3 +10,4 @@
 - 2026-12-06 06:37 PST DONE [KV-PVFIX] ot-push-main otpush-civil-redfish-1848696 on civil-redfish: rc=0 after 1 s, ended 14:37:33, log none, cmd: ot-push-main --help
 - 2026-12-06 06:38 PST DONE [KV-PVFIX] ot-push-main otpush-civil-redfish-1849884 on civil-redfish: rc=0 after 43 s, ended 14:38:20, log none, cmd: ot-push-main --dry-run
 - 2026-12-06 06:39 PST DONE [KV-PVFIX] ot-push-main otpush-civil-redfish-1869116 on civil-redfish: rc=0 after 55 s, ended 14:39:18, log none, cmd: ot-push-main 
+- 2026-12-06 07:10 PST DONE [KV-PVFIX] ot-push-main otpush-civil-redfish-2587368 on civil-redfish: rc=0 after 42 s, ended 15:10:08, log none, cmd: ot-push-main --no-test
