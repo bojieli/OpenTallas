@@ -186,6 +186,47 @@ def shift_collector_geometry(side, gtypes, sw, base):
     return n, viol
 
 
+def widen_die_ft_bands(plan, base, gtypes):
+    """die_ft_bands[].span_um of an NS band is a type-frame x span (die_trial.ft_band_rects).  A band that covered the full
+    old type width is a column road: it covers the full new width.  Left at the old width, its east edge falls inside the
+    grown type and the die ownership map differs between instances (m4 GENDRY kv3_hgi_v7).  EW bands are y spans: kept.
+    A partial NS span in a grown type has no rule here: named violation."""
+    rep, viol = {}, []
+    for tn in sorted(gtypes):
+        t = plan["partition_types"][tn]
+        old_w, new_w = base["partition_types"][tn]["outline_um"][0], t["outline_um"][0]
+        for b in t.get("die_ft_bands") or []:
+            if b.get("dir") != "NS":
+                continue
+            lo, hi = b["span_um"]
+            if abs(lo) < EPS and abs(hi - old_w) < 1e-3:
+                b["span_um"] = [lo, r6(new_w)]
+                rep.setdefault(tn, []).append([[lo, hi], b["span_um"]])
+            elif abs(hi - new_w) > 1e-3 or abs(lo) > EPS:
+                viol.append(f"{tn}: partial NS die_ft_band {b['span_um']} in a grown type: no mapping rule")
+    return rep, viol
+
+
+def relay_sites_in_cores(plan, base, gtypes):
+    """grown types: relay_sites move with the contents; -> ({type: [n sites, n inside a hard core]}, violations)"""
+    def inside(t, x, y):
+        return any(c["origin_um"][0] < x < c["origin_um"][0] + c["outline_um"][0] and c["origin_um"][1] < y < c["origin_um"][1] + c["outline_um"][1]
+                   for c in t.get("hard_cores") or [])
+    rep, viol = {}, []
+    for tn in sorted(gtypes):
+        t, b = plan["partition_types"][tn], base["partition_types"][tn]
+        rs, rb = t.get("relay_sites") or {}, b.get("relay_sites") or {}
+        if not rs:
+            continue
+        new = sum(inside(t, *v) for v in rs.values())
+        old = sum(inside(b, *v) for v in rb.values())
+        still = sum(1 for k, v in rs.items() if rb.get(k) == v)
+        rep[tn] = [len(rs), new]
+        if new > old or still:
+            viol.append(f"{tn}: relay_sites not in the shifted frame ({new} inside a hard core, base {old}; {still} unmoved)")
+    return rep, viol
+
+
 def boxes_of(t):
     bx = [(c["origin_um"][0], c["origin_um"][1], c["origin_um"][0] + c["outline_um"][0], c["origin_um"][1] + c["outline_um"][1]) for c in t.get("hard_cores") or []]
     for c in t.get("contents") or []:
@@ -412,6 +453,10 @@ def main(argv):
     for n, p in parts.items():
         p["origin_um"] = [r6(p["origin_um"][0] + M.d_origin(p["origin_um"][0])), p["origin_um"][1]]
     plan["die"]["outline_um"] = [newW, H0]
+    rep["die_ft_bands_widened"], fv = widen_die_ft_bands(plan, base, set(gtypes))
+    viol += fv
+    rep["relay_sites"], rv = relay_sites_in_cores(plan, base, set(gtypes))
+    viol += rv
     # ---- ports: N/S windows through g; E/W unchanged
     nmap, ewn = 0, 0
     for pr in plan["ports"]:

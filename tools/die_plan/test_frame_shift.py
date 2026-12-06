@@ -193,3 +193,9 @@ def test_pre_landremap_judges_the_shifted_frame(tmp_path):
     FAR = {"rst_rl_21": (2, (990.0, 490.0), "wire"), "rst_rl_t": (4, (800.0, 100.0), "tap")}
     f = G.check_landremap(str(n), str(b), tree_fn=lambda r, p, tn: OLD if "base" in p else FAR)
     assert any("FAIL LANDREMAP-NOREMAP T" in x for x in f), f
+
+
+def test_top_level_relay_sites_move_with_the_contents():
+    t = {"outline_um": [100.0, 50.0], "relay_sites": {"a.q": [30.0, 5.0]}, "hard_cores": [{"origin_um": [20.0, 1.0], "outline_um": [5.0, 5.0]}]}
+    FS.shift_type(t, 12.0, 20.0)
+    assert t["relay_sites"] == {"a.q": [42.0, 5.0]} and t["hard_cores"][0]["origin_um"] == [32.0, 1.0] and t["outline_um"] == [120.0, 50.0]
