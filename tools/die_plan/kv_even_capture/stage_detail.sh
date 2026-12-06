@@ -26,4 +26,4 @@ for item in e0__de3bf772e5e0 e2__070fb2655ae3 e6__3796388a9905; do
     gds+=("/work/macros/$master.gds")
 done
 printf '\nexport ADDITIONAL_GDS = %s\noverride export PRE_DETAIL_ROUTE_TCL = /work/pre_detail.tcl\n' "${gds[*]}" >> config.mk
-cp "$here"/{detail.sh,pre_detail.tcl,fresh.tcl} .
+cp "$here"/{detail.sh,pre_detail.tcl,fresh.tcl,shorts.sh,merged.sh,measure.sh,measure.tcl} .
