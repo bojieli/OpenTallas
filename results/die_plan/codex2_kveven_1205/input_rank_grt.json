@@ -52,7 +52,13 @@
       ],
       "full_global_overflow": 2,
       "wirelength_um": 2722360,
-      "routed_nets": 60784
+      "routed_nets": 60784,
+      "script_revisions": {
+        "ingress.tcl": "cea0e144",
+        "run.sh": "ff804c9a",
+        "global.tcl": "ff804c9a",
+        "hold.tcl": "ff804c9a"
+      }
     },
     "cut1": {
       "directory": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/cut1",
@@ -103,7 +109,65 @@
         ],
         "changed": 4
       },
-      "full_global_overflow": null
+      "full_global_overflow": null,
+      "script_revisions": {
+        "residual.tcl": "c5107038",
+        "measure.sh": "c5107038",
+        "measure.tcl": "b5d1a5eb"
+      },
+      "connectivity_audit": "cut1_connectivity.json"
+    },
+    "guard6": {
+      "parent": "cut1",
+      "odb_sha256": "473a14cd2c81dea95e7df6159013a4987463c1a75259d6d972db9649b15bd7b4",
+      "directory": "/srv/opentallas-scratch2/claude/CODEX2-KVEVEN/guard6",
+      "script_revisions": {
+        "residual.tcl": "efe37093",
+        "measure.sh": "c5107038",
+        "measure.tcl": "b5d1a5eb"
+      },
+      "headroom_ps": 6,
+      "hold_buffers": 142,
+      "full_global_overflow": null,
+      "guide_delta": {
+        "before": 60788,
+        "after": 60930,
+        "identical": 60632,
+        "added": 142,
+        "removed": 0,
+        "changed": 156
+      },
+      "timing": [
+        {
+          "group": "all",
+          "corner": "tt",
+          "mode": "max",
+          "worst_ps": -23.09885625343963,
+          "below_gate": 0
+        },
+        {
+          "group": "internal",
+          "corner": "tt",
+          "mode": "max",
+          "worst_ps": -23.09885625343963,
+          "below_gate": 0
+        },
+        {
+          "group": "all",
+          "corner": "ff",
+          "mode": "min",
+          "worst_ps": -75.40312848706525,
+          "below_gate": 2602
+        },
+        {
+          "group": "internal",
+          "corner": "ff",
+          "mode": "min",
+          "worst_ps": 5.519529300130148,
+          "below_gate": 0
+        }
+      ]
     }
-  }
+  },
+  "script_directory": "tools/die_plan/kv_even_capture"
 }
