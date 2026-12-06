@@ -1,2 +1,3 @@
 - 2026-12-06 07:51 PST DONE [TILES2] ot-push-main otpush-loved-redfish-987009 on loved-redfish: rc=0 after 26 s, ended 15:51:22, log none, cmd: ot-push-main 
 - 2026-12-06 07:53 PST DIED [TILES2] ot-push-main otpush-tolerant-swine-1222900 on tolerant-swine: rc=6 after 4 s, ended 07:53:28, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 6, no log line
+- 2026-12-06 07:53 PST DIED [TILES2] ot-push-main otpush-tolerant-swine-1231005 on tolerant-swine: rc=6 after 6 s, ended 07:53:40, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 6, no log line
