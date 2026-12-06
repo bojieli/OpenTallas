@@ -15172,3 +15172,5 @@
   [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
 - 2026-12-06 00:08 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> HEAD-C, COORD; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD replay PLACE-GP 119h35m epyc13:/srv/opentallas-scratch2/claude/HEAD-C/lep/replay/gen/hd_lep0N/vis_review/place-gp-1201-0030PST
   [redirect] HEAD-C -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 00:08 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> HEAD-FULL-DIE, COORD; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD hd_mesh_e PLACE-GP 50h50m epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-FULL-DIE/hd_mesh_e_1203204912/gen/hd_mesh_e/vis_review/place-gp-1203-2115PST
+  [redirect] HEAD-FULL-DIE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
