@@ -22,5 +22,13 @@
   "synth-placed.tsv": {
     "sha256": "53067f1dab1edecd86ec997ae231b817023c0d2ec88579ecbbdd2bb6d65ddc64",
     "bytes": 4283143
+  },
+  "matched.full.json": {
+    "sha256": "49e3b7c560832cca0371f8232202c2abef52360c929516020650dc1dacf74d62",
+    "bytes": 135909638
+  },
+  "exact-t10.full.json": {
+    "sha256": "8120ee080a6eebd31a248a7b0529eb25c81890ee8768c7a5ca3a955b2c88ed98",
+    "bytes": 135906451
   }
 }

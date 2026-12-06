@@ -155,19 +155,49 @@ def placed_sites(t, face_flops, placed_dump, initial_dump):
     return sites, {k:v[:2] for k,v in by_ft.items() if v}, missing
 
 
-def repair_sites(t, legalized, face_flops, placed_dump, initial_dump):
-    """Preserve unobstructed measured sites. Visit conflicted sites after reserving all good rows."""
+def restore_clock(t, legalized, emitted, expected):
+    """Keep the native grid; restore measured pins individually if the native rules permit."""
     import copy
+    import leaf_resite as R
+    clock = t["clock"]
+    for key in ("taps", "tap_mode", "added_taps"):
+        if key in legalized["clock"]:
+            clock[key] = copy.deepcopy(legalized["clock"][key])
+        else:
+            clock.pop(key, None)
+    if clock["tap_mode"] != "grid+explicit":
+        raise ValueError("measured-clock repair expects grid+explicit clock geometry")
+    added = {r["name"]: r for r in clock.get("added_taps", [])}
+    cores = {f"clk_c{i}": r for i, r in enumerate(r for r in clock["taps"] if r.get("kind") == "core")}
+    inherited_added = set(R.H.added_tap_errors(t))
+    inherited_core = set(R.H.core_tap_errors(t))
+    restored, retained = [], []
+    for name, wanted in expected.items():
+        if name not in emitted or all(abs(a-b)<1e-5 for a,b in zip(wanted,emitted[name])):
+            continue
+        record = added.get(name) or cores.get(name)
+        if record is None:      # grid taps are determined by the native grid generator
+            retained.append(name)
+            continue
+        old = record["xy"]
+        record["xy"] = list(wanted)
+        if set(R.H.added_tap_errors(t)) - inherited_added or set(R.H.core_tap_errors(t)) - inherited_core:
+            record["xy"] = old
+            retained.append(name)
+        else:
+            restored.append(name)
+    return {"restored_clock_records": restored, "retained_native_clock_records": retained}
+
+
+def repair_sites(t, legalized, face_flops, placed_dump, initial_dump, emitted):
+    """Preserve unobstructed measured sites. Visit conflicted sites after reserving all good rows."""
     import leaf_resite as R
     soft, ft, skipped = placed_sites(t, face_flops, placed_dump, initial_dump)
     result = {"banks_with_unresolved_odb_names": skipped, "from_odb": 0, "nearest_free": 0}
-    # Measured individual TAP positions fail the current explicit halo rule. Keep
-    # the planner's generated local clock grid and its validated core-tap records.
-    for k in ("taps", "tap_mode", "added_taps"):
-        if k in legalized["clock"]:
-            t["clock"][k] = copy.deepcopy(legalized["clock"][k])
-        else:
-            t["clock"].pop(k, None)
+    expected = {r["name"]: r["xy"] for r in t["clock"]["taps"] if r.get("kind") != "core"}
+    expected.update({f"clk_c{i}": r["xy"] for i,r in enumerate(
+        r for r in t["clock"]["taps"] if r.get("kind") == "core")})
+    result.update(restore_clock(t, legalized, emitted, expected))
     hard = R.hard_rects(t, halo=0)
     occ = R.Occ()
     for e in t["internal_stations"]:

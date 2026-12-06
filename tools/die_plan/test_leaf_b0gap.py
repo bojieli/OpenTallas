@@ -119,3 +119,24 @@ def test_floorplan_permutation_and_escaped_feedthrough_join(tmp_path):
     assert soft == {("soft",2):(5.,1.), ("soft",1):(6.,2.)}
     assert ft == {("ft0",1,3):(1.,2.)}
     assert missing == 0
+
+
+def test_matching_measured_clock_pins_preserves_native_halo_and_grid(monkeypatch):
+    import copy
+    import leaf_kit_sites as S
+    import leaf_resite as R
+    legal = {"clock":{"tap_mode":"grid+explicit",
+                      "taps":[{"kind":"core","name":"block.clk","xy":[10.,20.]}],
+                      "added_taps":[{"name":"clk_t2","xy":[15.,25.]}]}}
+    t = copy.deepcopy(legal)
+    def bad_added(t):
+        return [p["name"] for p in t["clock"]["added_taps"] if p["xy"][0]<10]
+    monkeypatch.setattr(R.H, "added_tap_errors", bad_added)
+    monkeypatch.setattr(R.H, "core_tap_errors", lambda t: [])
+    emitted = {"clk_t1":[20.,30.],"clk_t2":[15.,25.],"clk_c0":[10.,20.]}
+    expected = {"clk_t1":[24.,30.],"clk_t2":[4.,25.],"clk_c0":[11.,20.]}
+    rep = S.restore_clock(t, legal, emitted, expected)
+    assert rep["restored_clock_records"] == ["clk_c0"]
+    assert rep["retained_native_clock_records"] == ["clk_t1","clk_t2"]
+    assert t["clock"]["taps"][0]["xy"] == [11.,20.]
+    assert t["clock"]["added_taps"] == legal["clock"]["added_taps"]

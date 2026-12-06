@@ -1,0 +1,136 @@
+[
+  {
+    "type": "ot_s81sl_leaf__t10",
+    "input": {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/exact-bind/rtl/s81p_ot_s81sl_leaf__t10.sv",
+      "sha256": "77bfd4881fd628d45b23c9f83b3de0ba799d9eaaf76d7662e969215e35c1ea81"
+    },
+    "bits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "connections": {
+      "g_v": {
+        "via": "w_28_Y",
+        "leafdn_i0_q": [
+          34,
+          34
+        ]
+      },
+      "g_c": {
+        "via": "w_28_Y",
+        "leafdn_i0_q": [
+          33,
+          32
+        ]
+      },
+      "g_d": {
+        "via": "w_28_Y",
+        "leafdn_i0_q": [
+          31,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "type": "ot_s81sl_leaf__t74",
+    "input": {
+      "path": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/exact-bind/rtl/s81p_ot_s81sl_leaf__t74.sv",
+      "sha256": "d55b8312392d775e760a537535be8485e491624f1d6808fdaffce12b5e821ea5"
+    },
+    "bits": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "connections": {
+      "g_v": {
+        "via": "w_28_Y",
+        "leafdn_i0_q": [
+          34,
+          34
+        ]
+      },
+      "g_c": {
+        "via": "w_28_Y",
+        "leafdn_i0_q": [
+          33,
+          32
+        ]
+      },
+      "g_d": {
+        "via": "w_28_Y",
+        "leafdn_i0_q": [
+          31,
+          0
+        ]
+      }
+    }
+  }
+]

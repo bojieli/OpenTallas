@@ -297,13 +297,15 @@ def main():
                 import schema
                 if a.repair_with:
                     legalized = copy.deepcopy(t)
+                    native = schema.Plan(plan, str(a.plan_in))
+                    emitted = {name: (x, y) for name,x,y in gen_phys.tap_pins(native, tn) if name.startswith("clk")}
                 result["measured_fields"] = leaf_kit_sites.import_sites(t, a.kit)
                 provenance["kit_files"].extend(file_identity(a.kit / f) for f in
                     ("ft_stations.txt", "ft_bit_sites.tcl", "landing_placement.tcl", "io.tcl"))
                 if a.repair_with:
                     logged = a.kit / "run/results/asap7" / ("dp_" + tn) / "base/ot_face_flops.txt"
                     result["placement_inputs"] = [file_identity(p) for p in (logged, a.repair_with, a.initial_masters)]
-                    result["placement_repair"] = leaf_kit_sites.repair_sites(t, legalized, logged, a.repair_with, a.initial_masters)
+                    result["placement_repair"] = leaf_kit_sites.repair_sites(t, legalized, logged, a.repair_with, a.initial_masters, emitted)
                 result["measured_field_checks"] = R.check_type(tn, t, base)
                 errors = list(result["measured_field_checks"]["fail"])
                 try:
