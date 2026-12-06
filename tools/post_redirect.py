@@ -138,7 +138,23 @@ def load_live_map(coord):
     # P-DEAD-LANE-ROUTING (COORD 11-28 19:56): the map is rebuilt hourly, so a lane resumed mid-hour (START post) stayed "dead" and its notices were
     # redirected away.  A lane whose own posts file was written within LIVE_FRESH_H hours is live now, whatever the map says.
     now = time.time()
+    # LEDGER-INTEG 12-05: lanes/DEAD-PINS.tsv lanes (agent known gone) are NOT revived by a fresh post-file mtime (dead Codex lanes kept
+    # appending templated monitor lines); only a lanes/heartbeat/<LANE> file written within LIVE_FRESH_H hours revives them.
+    pinned = set()
+    try:
+        pinned = {ln.split("\t")[0].casefold() for ln in (Path(coord) / "lanes" / "DEAD-PINS.tsv").read_text().splitlines()[1:] if ln.strip()}
+    except OSError:
+        pass
     for key, (st, integ) in list(out.items()):
+        if st == "dead" and key in pinned:
+            for nm in (key, key.upper()):
+                try:
+                    if now - (Path(coord) / "lanes" / "heartbeat" / nm).stat().st_mtime < LIVE_FRESH_H * 3600:
+                        out[key] = ("live", integ)
+                        break
+                except OSError:
+                    continue
+            continue
         if st == "dead":
             for nm in (key, key.upper()):
                 try:
