@@ -628,7 +628,6 @@
    "gen_hosts": [
     "epyc10",
     "epyc8",
-    "epyc9",
     "epyc13",
     "intel2"
    ],
@@ -6226,7 +6225,6 @@
    "prev_gen_hosts_derive": [
     "epyc10",
     "epyc8",
-    "epyc7",
     "epyc9",
     "epyc13",
     "intel2"
