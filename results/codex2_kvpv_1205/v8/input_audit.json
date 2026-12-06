@@ -1,0 +1,71 @@
+{
+  "period_ps": 833,
+  "type": "kv3_pv_v8e",
+  "original_geometry_errors": [
+    "landing_contract.json: clock fclk_in_ft0_i conflicts with budget plan tap"
+  ],
+  "geometry_errors": [],
+  "ft0_clock_input_um": [
+    1074.272,
+    422.304
+  ],
+  "outputs": {
+    "fclk_out_ft1_o": {
+      "source": "clk_t28",
+      "pin_um": [
+        1076.896,
+        549.9307
+      ],
+      "source_um": [
+        17.76,
+        469.792
+      ],
+      "manhattan_um": 1139.2747
+    },
+    "fclk_out_ft2_o": {
+      "source": "clk_t28",
+      "pin_um": [
+        1076.896,
+        552.2347
+      ],
+      "source_um": [
+        17.76,
+        469.792
+      ],
+      "manhattan_um": 1141.5787
+    },
+    "fclk_out_ft5_o": {
+      "source": "clk_t119",
+      "pin_um": [
+        521.2088,
+        1517.984
+      ],
+      "source_um": [
+        329.376,
+        1452.576
+      ],
+      "manhattan_um": 257.2408
+    },
+    "fclk_out_o_vport_E_N_vo_d1": {
+      "source": "clk_t11",
+      "pin_um": [
+        1076.896,
+        301.728
+      ],
+      "source_um": [
+        37.792,
+        275.424
+      ],
+      "manhattan_um": 1065.408
+    }
+  },
+  "scope": "Generated kit geometry and declared RTL, SDC and placement Tcl; physical timing and DRC unmeasured.",
+  "sha256": {
+    "budget.json": "ee3ab57a0d46238b29f9bac3e1d9f765988bb6e19e6b7769da552695efaba3d8",
+    "landing_contract.json": "a626c67cff41c7d6ed1829b8368d548f378ea06685fad6d343d838c72f48bcf9",
+    "io.tcl": "adecb925fdf6d84bd3b98a01bd6437b4aa7d9208adb230a037b56e61a89f777a",
+    "constraint.sdc": "f0f0333b7d3ad85c8634eca9ba13c20ce59338a75cb90259615ab2ae4c0f79d8",
+    "landing_exports.tcl": "340d221c74e4089242ac1d7e0b98d5c67cb3b9ecc1272c2dee760d2fa384d50c",
+    "rtl/kv3_pv_v8e_part_bound.sv": "fb91e8dfc223a1145d64f8428ba806cf01816bc8c078675985b27c50f218b679"
+  }
+}

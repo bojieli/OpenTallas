@@ -1,0 +1,29 @@
+{
+  "corner": "TT native generated SDC",
+  "model": "declared source port latency, excludes buffered export and data route delay",
+  "tap_latency_ps": {
+    "clk_t11": {
+      "early": -23.9,
+      "late": 10.5
+    },
+    "clk_t14": {
+      "early": -5.2,
+      "late": 29.2
+    },
+    "clk_t28": {
+      "early": -15.7,
+      "late": 18.7
+    },
+    "clk_t30": {
+      "early": -17.8,
+      "late": 16.6
+    },
+    "clk_t119": {
+      "early": -23.6,
+      "late": 10.8
+    }
+  },
+  "balance_cts": true,
+  "clock_period_ps": 833,
+  "phase_qualification": "pending actual TT/FF routed data minus fclk windows at sender and receiver"
+}
