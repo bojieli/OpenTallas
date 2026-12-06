@@ -155,7 +155,21 @@
       "sha256": "a139cbe6f7e7caf8a7809d510632bb01d5194a1cd90dfda6063dbdfa16b4e4d8",
       "calibrated_wns_ps": -60.48,
       "calibrated_tns_ps": -654.13,
-      "log": "candidate/tt.log"
+      "log": "candidate/tt.log",
+      "ff_internal_hold_ps": 0.0018873791418627661,
+      "ff_all_hold_ps": -163.64032416777724,
+      "ff_negative_internal_endpoints": 0,
+      "ff_log": "candidate_ff/ff.log"
+    },
+    {
+      "form": "hold buffers moved onto dedicated HSL3 fast inputs",
+      "odb": "branchhold/split.odb",
+      "sha256": "2fce8dccd2193a5f46e160d52dc69c1d68d911b1564d54209724f1023f114262",
+      "calibrated_wns_ps": -38.86,
+      "calibrated_tns_ps": -550.15,
+      "log": "branchhold/tt.log",
+      "pg_terms": 1038834,
+      "open_pg_terms": 0
     }
   ]
 }
