@@ -93,3 +93,16 @@ def test_module_form(contracts, tmp_path):
     assert B.main(["apply", "--top", str(top), "--contracts", str(contracts), "--die", "HEAD", "--form", "module",
                    "--out", str(tmp_path / "o2.v"), "--chains-v", str(d)]) == 0
     assert (d / "phbchain_w4_k4" / "6_final.v").is_file() and (d / "phbchain_w1_k8" / "source_ilm.json").is_file()
+
+
+def test_refine_adds_extra_for_thin_hold_margin():
+
+    rc = {"chains": [dict(inst="sp0", type="hd_spn", port="cland_dn_fault_x_i"),
+                     dict(inst="sp1", type="hd_spn", port="ok_i")]}
+    ds = {"corners": {"FF": {"seams": {
+        "ctl->phb_sp0_cland_dn_fault_x_i/a": {"min": {"worst": -24.1}},
+        "phb_sp0_cland_dn_fault_x_i->sp0/cland_dn_fault_x_i": {"min": {"worst": -24.1}},
+        "ctl->phb_sp1_ok_i/a": {"min": {"worst": 12.0}}}}}}
+    adj = B.refine(rc, ds, 10.0)
+    assert adj == {"hd_spn": {"cland_dn_fault_x_i": 34.1}}
+    assert B.stages(65.7 + 34.1) > B.stages(65.7)

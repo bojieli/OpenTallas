@@ -108,6 +108,35 @@ def chain_module(n, k):
     return "\n".join(L + ["endmodule", ""])
 
 
+def _sid_like(inst, port):
+    return re.sub(r"[^A-Za-z0-9_]", "_", inst), re.sub(r"[^A-Za-z0-9_]", "_", port)
+
+
+def refine(receipt, die_sta, min_slack_ps=10.0):
+    """Closed-loop sizing from a die_sta.json run of a buffered parent: for every chain whose FF hold seam group
+    (ending at / starting from phb_<inst>_<port>) has worst slack < min_slack_ps, the shortfall is the capture-side
+    latency the contract did not model.  Returns {type: {port: extra_ps}} (max over instances), to be passed as
+    apply --adjust so one more stage is added where the margin is under min_slack_ps."""
+    seams = die_sta["corners"]["FF"]["seams"]
+    worst = {}
+    for g, v in seams.items():
+        m = v.get("min") or {}
+        if m.get("worst") is None:
+            continue
+        for end in g.split("->"):
+            end = end.split("/")[0]
+            if end.startswith(HB_PREFIX + "_"):
+                worst[end] = min(worst.get(end, 1e18), m["worst"])
+    adj = defaultdict(dict)
+    for c in receipt["chains"]:
+        i, p = _sid_like(c["inst"], c["port"])
+        w = worst.get(f"{HB_PREFIX}_{i}_{p}")
+        if w is not None and w < min_slack_ps:
+            extra = min_slack_ps - w
+            adj[c["type"]][c["port"]] = max(adj[c["type"]].get(c["port"], 0.0), extra)
+    return {t: dict(p) for t, p in adj.items()}
+
+
 def apply(text, contracts, cell_ps=CELL_FF_MIN_PS, margin_ps=MARGIN_PS, types=None, form="inline"):
     """(new netlist text, receipt).  form 'inline': HB4 cells in the parent; 'module': one phbchain_w<n>_k<k>
     instance per chain (receipt['modules'] = {name: verilog}; die_sta takes each as a partition).
@@ -189,9 +218,9 @@ def check(text, contracts, types=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["apply", "plan", "check"])
+    ap.add_argument("cmd", choices=["apply", "plan", "check", "refine"])
     ap.add_argument("--top")
-    ap.add_argument("--contracts", required=True)
+    ap.add_argument("--contracts", required=False)
     ap.add_argument("--die")
     ap.add_argument("--out")
     ap.add_argument("--receipt")
@@ -199,15 +228,29 @@ def main(argv=None):
     ap.add_argument("--cell-ps", type=float, default=CELL_FF_MIN_PS)
     ap.add_argument("--form", choices=["inline", "module"], default="inline")
     ap.add_argument("--chains-v", help="module form: file (suffix) = all phbchain_* modules, or a PARTS dir = one <module>/6_final.v each")
+    ap.add_argument("--adjust", help="json {type: {port: extra_ps}} from refine; added to the contract need")
+    ap.add_argument("--receipt-in", help="refine: buf.json of the buffered run")
+    ap.add_argument("--die-sta", help="refine: die_sta.json of the buffered run")
+    ap.add_argument("--min-slack-ps", type=float, default=10.0)
     ap.add_argument("--types", help="comma list; default all contracted types of the die")
     a = ap.parse_args(argv)
-    c = load_contracts(a.contracts, a.die)
+    c = load_contracts(a.contracts, a.die) if a.contracts else {}
     types = set(a.types.split(",")) if a.types else None
     if a.cmd == "plan":
         for t, ports in sorted(c.items()):
             for p, need in sorted(ports.items()):
                 print(f"{t}\t{p}\t{need}\t{stages(need, a.cell_ps, a.margin_ps)}")
         return 0
+    if a.cmd == "refine":
+        adj = refine(json.load(open(a.receipt_in)), json.load(open(a.die_sta)), a.min_slack_ps)
+        Path(a.out).write_text(json.dumps(adj, indent=1) + "\n")
+        print(f"REFINE ports {sum(len(p) for p in adj.values())}")
+        return 0
+    if a.adjust:
+        for t, ports in json.load(open(a.adjust)).items():
+            for port, extra in ports.items():
+                if t in c and port in c[t]:
+                    c[t][port] += extra
     text = Path(a.top).read_text()
     if a.cmd == "check":
         bad = check(text, c, types)
