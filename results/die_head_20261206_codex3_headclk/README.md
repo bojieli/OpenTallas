@@ -114,8 +114,9 @@ uses the same 5.70 um worker recipe with the normalized FastRoute seed.
 Native DRT reopened the new GCell pitch and 1,612,373 guide boxes were
 preserved in the grid change.
 
-The local7 clock fixture retains all 220 R/H target taps and eight
-shared stages from ck_b284 through ck_b8308. The input stem at ck_b284
+The local7 clock fixture retains all 220 R/H target taps. The shared
+chain from ck_b284 through ck_b8308 has eight edges and nine clock
+cells, counting both endpoints. The input stem at ck_b284
 is specific to the fixture. The region is 2.00452562904 square mm
 with 877 clock nets. The full-root scope is 22.1928423598 square mm.
 The local arm routes with the same scoped obstruction check and
