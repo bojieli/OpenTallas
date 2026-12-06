@@ -7391,6 +7391,53 @@
         "inst",
         "D"
        ],
+       "allOf": [
+        {
+         "if": {
+          "properties": {
+           "D": {
+            "minimum": 17
+           }
+          }
+         },
+         "then": {
+          "type": "object",
+          "required": [
+           "side",
+           "port",
+           "bits"
+          ],
+          "properties": {
+           "side": {
+            "const": "sink"
+           },
+           "inst": {
+            "type": "string",
+            "pattern": "^(?:pv[NS]_u_RH_r0|pv_u_T[01]Q[01]_[0-9]+_r0)$"
+           },
+           "port": {
+            "enum": [
+             "a0",
+             "a0t",
+             "a0v",
+             "a1",
+             "a1t",
+             "a1v",
+             "ep",
+             "s",
+             "y"
+            ]
+           },
+           "lockup": {
+            "const": false
+           },
+           "lockup_cycles": {
+            "const": 0
+           }
+          }
+         }
+        }
+       ],
        "properties": {
         "inst": {
          "type": "string",
@@ -7417,7 +7464,7 @@
         "D": {
          "type": "integer",
          "minimum": 1,
-         "maximum": 16
+         "maximum": 255
         },
         "path_um": {
          "type": "number"

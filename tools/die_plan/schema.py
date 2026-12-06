@@ -1944,13 +1944,28 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["m
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["name", "c", "from", "to"],
         "properties": {"name": {"type": "string", "minLength": 1}, "c": {"type": "integer", "minimum": 2, "maximum": 16},
                        "from": _MCP_GLOBS, "to": _MCP_GLOBS}}}
+# Long sink delays are restricted to the PV result header and injector
+# alignment data. Reset, lockup and other relay rows keep their 16-stage cap.
+_PV_LONG_RELAY = {
+    "type": "object", "required": ["side", "port", "bits"],
+    "properties": {
+        "side": {"const": "sink"},
+        "inst": {"type": "string", "pattern": r"^(?:pv[NS]_u_RH_r0|pv_u_T[01]Q[01]_[0-9]+_r0)$"},
+        "port": {"enum": ["a0", "a0t", "a0v", "a1", "a1t", "a1v", "ep", "s", "y"]},
+        "lockup": {"const": False},
+        "lockup_cycles": {"const": 0},
+    },
+}
+
+
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["relay_depth"] = {
     "type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["inst", "D"],
+        "allOf": [{"if": {"properties": {"D": {"minimum": 17}}}, "then": _PV_LONG_RELAY}],
         "properties": {"inst": {"type": "string", "minLength": 1}, "port": {"type": "string"},
                        "side": {"enum": ["source", "sink"]},     # sink = a direct core-to-core wire (no relay on it)
                        "bits": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 0}},
                        # RESET-RELAY-GEN-1530 11-21 (COORD): up to 16 (a reset release leg; rst_n held >= 64 clocks)
-                       "D": {"type": "integer", "minimum": 1, "maximum": 16}, "path_um": {"type": "number"},
+                       "D": {"type": "integer", "minimum": 1, "maximum": 255}, "path_um": {"type": "number"},
                        "stages_existing": {"type": "integer", "minimum": 0}, "note": {"type": "string"},
                        # wire_pipe core-pin ingress rows (KV-PCIN 11-29): the face bus whose leg the row stages
                        "ingress_bus": {"type": "string"},
@@ -2992,6 +3007,10 @@ def validate_structure(obj):
             except ValueError as e:
                 errs.append(f"partition type {tn}: {e}")
     if not errs:
+        for name, part in obj.get("partition_types", {}).items():
+            for idx, relay in enumerate(part.get("relay_depth", ())):
+                if relay["D"] > 16:
+                    _check(relay, _PV_LONG_RELAY, f"$.partition_types.{name}.relay_depth[{idx}]", errs)
         errs += _id_strap_errors(obj)
     return errs
 

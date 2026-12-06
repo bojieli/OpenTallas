@@ -59,6 +59,23 @@ def test_raw_branch_local_reset_consumer_schema():
     assert any("landing_raw_branches" in error for error in schema.validate(p))
 
 
+def test_long_pv_result_relay_scope():
+    def with_relay(**overrides):
+        plan = copy.deepcopy(EX)
+        relay = dict(side="sink", inst="pvN_u_RH_r0", port="ep", D=223, bits=[0, 15])
+        relay.update(overrides)
+        next(iter(plan["partition_types"].values()))["relay_depth"] = [relay]
+        return plan
+
+    assert not schema.validate_structure(with_relay())
+    assert schema.validate_structure(with_relay(D=256))
+    assert schema.validate_structure(with_relay(side="source"))
+    assert schema.validate_structure(with_relay(port="rst_n"))
+    assert schema.validate_structure(with_relay(inst="other"))
+    assert schema.validate_structure(with_relay(lockup=True))
+    assert not schema.validate_structure(with_relay(port="rst_n", D=16))
+
+
 def test_structure_errors():
     assert any("missing 'die'" in e for e in errs_of(lambda p: p.pop("die")))
     assert any("unknown key" in e for e in errs_of(lambda p: p.update(extra=1)))
