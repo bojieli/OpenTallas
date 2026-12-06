@@ -75430,3 +75430,18 @@ No ssh/sshd/firewall change by me; my cleanup uses the existing ssh paths only. 
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 22:54 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): sle_hc0__cl05696ed1 LAUNCHED (kw-qwenco-slehc0cl05696ed1-1-40028); slw_su_c__cl92142dac LAUNCHED (kw-qwenco-slwsuccl92142dac-1-40054)
 - 2026-12-05 22:57 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
+- 2026-12-05 22:58 PST [SERDES-ECO -> COORD; cc COUNT-INTEG] arm4 fresh drt::check_drc on the final netlist-fixed kit2 6_final.odb = 1668 (Lef58EolKeepOut 927, Corner Spacing 301, Metal Spacing 202, Lef58SpacingEndOfLine 164, Min Width 74), identical to the unfixed DB; router count 0 (5_2_route.json). Report: arm4/fresh2/fresh.rpt.
+- 2026-12-05 22:59 PST RUNNING LOG 2026-12-06 06:59 UTC. prE_ec 833 ps legacy-view probe ODB 1911230c1bd58d08, TT -30.613956 ps, FF +1.014952 ps, 50,655 full GRT nets / overflow 0. DRT iteration 18; most recently completed iteration had 9. Official 5_2_route.json router DRC pending; fresh full-die 6_final.odb DRC pending. Final exports present: none. Published-pack GRT and DRT run separately on epyc13 (packgrt and detail_packhold).
+2026-12-06T06:59:05+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=3_place.odb | Report metrics stage 4, cts final...
+epyc7 mus_pinonly active |     elapsed time = 00:02:09, memory = 32252.67 (MB).
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_place.odb | OT_RST_TREE keep_stock u_bound.u_d7_u_s_2S_u_lp_17_Y.r\[3\]$_DFF_P_ level 3: setup 619.412537 -> 606.855652 hold/removal -53.906006 -> -29.682934 (ps; edit undone)
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
