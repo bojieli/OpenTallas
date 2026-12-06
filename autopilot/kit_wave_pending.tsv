@@ -240,3 +240,4 @@ bb571e585ad9	hub	s81	serdes__t3@2	COORD	Retired ac15acf generator omitted staged
 0b4201d1600c	hub	qwen_kvsys	kv3_pv_v5n@1	COORD	Old worker completed 13:22 with exact SELFCONT kit_resume runtime root false positive, fixed in deployed scanner; existing attempt 1 retained.
 0b4201d1600c	hub	qwen_kvsys	kv3_pv_v5e@1	COORD	Late old worker 13:33 exact SELFCONT runtime-root false positive; retry on deployed scanner while preserving original attempt.
 0b4201d1600c	hub	qwen_kvsys	kv3_pv_v7e@1	COORD	Late old worker 13:45 exact SELFCONT runtime-root false positive; retry on deployed scanner while preserving original attempt.
+eb1e73448bd0	src	qwen_compute	sle_ctl__cla4f6f12f@3	QC-PUB	Exact r002t clock landing sidecar path now live; restored hashes of all 65 original face/land/netlist/signoff capture inputs from E13 on E8/E9/E10, keeping design views and active siblings intact.
