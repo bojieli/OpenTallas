@@ -84963,3 +84963,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/helper unit oth-ubuntu-2406872-1796580030 
 - 2026-12-06 13:56 PST HOST-UP epyc13 after 5 min
 - 2026-12-06 13:57 PST HOST-UP epyc13 after 6 min
 - 2026-12-06 13:57 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
+- 2026-12-06 13:58 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 774e6dd701 owner COORD s81/place/FLOW tool input file missing (stale path / pruned worktree) @plac: 1 item(s) failed and not answered: ot_s81sl_leaf__t40__cl86ea32b3__sid5S. Owner: post RESULT or ACK naming 774e6dd701 (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repeat.
