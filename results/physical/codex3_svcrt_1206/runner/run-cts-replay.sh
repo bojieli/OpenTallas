@@ -12,6 +12,12 @@ for ext in odb sdc; do
     test ! -e "$b/4_1_replayed_cts.$ext"
 done
 test -s "$k/cts_post_after_subtree.tcl"
+# Reuse the native setup through its load_design boundary, including the
+# legalization fallback and stage-variable initialization.
+prelude="$k/cts_replay_prelude.tcl"
+grep -Fxq 'load_design 3_place.odb 3_place.sdc' "$out/flow-scripts/cts.tcl"
+sed -n '/^load_design 3_place\.odb 3_place\.sdc$/q;p' "$out/flow-scripts/cts.tcl" > "$prelude"
+test -s "$prelude"
 exec docker run --rm --user "$(id -u):$(id -g)" --cpus=8 --memory=48g --memory-swap=48g \
     -v "$k:/work" -v "$out/flow-scripts:/OpenROAD-flow-scripts/flow/scripts" \
     -v "$w/cts-replay.tcl:/cts-replay.tcl:ro" \

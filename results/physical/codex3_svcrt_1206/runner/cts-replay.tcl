@@ -1,8 +1,6 @@
 # Rebuild OpenSTA state on the exact balanced clock tree, then run the
 # remaining native hooks. Keep the replay independent of the failed result.
-source $::env(SCRIPTS_DIR)/load.tcl
-erase_non_stage_variables cts
-source /work/routecut.tcl
+source /work/cts_replay_prelude.tcl
 load_design 4_1_before_tap_balance.odb 4_1_before_tap_balance.sdc
 set_dont_use $::env(DONT_USE_CELLS)
 set_placement_padding -global \
