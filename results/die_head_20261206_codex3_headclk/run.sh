@@ -18,6 +18,7 @@ for corner in TT FF; do
   test -s "$O/combo_$corner.spef"
   test -s "$O/arr_$corner.txt"
   grep -qx OT_DONE "$O/extract_$corner.log"
-  python3 -I -B tools/trial_tap_arrivals.py "$K/clock/tree.json" "$O/arr_$corner.txt" "$corner" "$O/tap_arrivals_$corner.json" --physical-paths
+  python3 -I -B export_taps.py "$K/clock/tree.json" "$O/arr_$corner.txt" "$corner" "$O/tap_arrivals_$corner.json"
 done
-sha256sum "$K/clock/tree.json" "$O"/combo_drt.odb "$O"/*.spef "$O"/tap_arrivals_*.json > "$O/extracted.sha256"
+sha256sum "$K/clock/tree.json" "$O"/combo_drt.odb "$O"/*.spef "$O"/tap_arrivals_*.json > "$O/extracted.sha256.inprogress"
+mv "$O/extracted.sha256.inprogress" "$O/extracted.sha256"

@@ -72,7 +72,18 @@ def main():
             raise ValueError(f'{tap}: detailed-route pin {layer} {center} vs die tree {sites[tap]}')
 
     args.output.mkdir(parents=True, exist_ok=True)
-    receipt = {'clock_odb_sha256': digest(routed_clock), 'tree_sha256': digest(treefile),
+    manifest = {}
+    for entry in (args.clock / 'extracted.sha256').read_text().splitlines():
+        sha, filename = entry.split(maxsplit=1)
+        manifest[Path(filename).resolve()] = sha
+    sources = [treefile, routed_clock]
+    for corner in ('TT', 'FF'):
+        sources.extend([args.clock / f'tap_arrivals_{corner}.json',
+                        args.clock / f'combo_{corner}.spef'])
+    hashes = {path: digest(path) for path in sources}
+    if any(manifest.get(path.resolve()) != sha for path, sha in hashes.items()):
+        raise ValueError('clock sample, SPEF, tree or routed ODB differs from completed extraction manifest')
+    receipt = {'clock_odb_sha256': hashes[routed_clock], 'tree_sha256': hashes[treefile],
                'partition_odb_sha256': digest(args.odb), 'origin_um': origin,
                'physical_pins': physical, 'die_sites_um': sites, 'corners': {}}
     for corner, name in [('TT', 'constraint.sdc'), ('FF', 'core_taps_ff.sdc')]:
@@ -87,6 +98,8 @@ def main():
             tap = row['port'].removeprefix(f't_{args.part}__')
             if tap in measured:
                 raise ValueError(f'duplicate measured tap {tap}')
+            if tap not in sites or row.get('xy_um') != sites[tap]:
+                raise ValueError(f'{corner} tap arrival at the wrong die site: {tap}')
             measured[tap] = (float(row['early_ps']) + float(row['late_ps'])) / 2
         if measured.keys() != sites.keys():
             raise ValueError(f'{corner} measured tap coverage differs from die tree')
@@ -94,7 +107,7 @@ def main():
         offsets = {tap: round(value - common, 1) for tap, value in measured.items()}
         output = args.output / name
         output.write_text(replace_rows((args.source_kit / name).read_text(), offsets, True))
-        receipt['corners'][corner] = {'sample_sha256': digest(sample), 'spef_sha256': digest(spef),
+        receipt['corners'][corner] = {'sample_sha256': hashes[sample], 'spef_sha256': hashes[spef],
                                       'common_ps': common, 'arrival_ps': measured,
                                       'offset_ps': offsets, 'sdc_sha256': digest(output)}
     (args.output / 'tap_receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
