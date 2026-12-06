@@ -22,7 +22,8 @@
       "calibrated_wns_ps": -403.98,
       "calibrated_tns_ps": -24950.53,
       "log": "calibrated/edited.log",
-      "postcts_gate_wns_ps": -265.39
+      "postcts_gate_wns_ps": -265.39,
+      "postcts_gate_ff_internal_hold_ps": -329.87
     },
     {
       "form": "seven SLG reset gate clusters",
@@ -31,6 +32,38 @@
       "calibrated_wns_ps": -210.39,
       "calibrated_tns_ps": -21123.59,
       "log": "split2/reload.log"
+    },
+    {
+      "form": "SLG landing flop copy after gate split",
+      "odb": "landing/split.odb",
+      "sha256": "db96a152509421ea8698a830a68c599b0e8987256ea07f32282a2d8d8b8d2190",
+      "calibrated_wns_ps": -210.39,
+      "calibrated_tns_ps": -20332.32,
+      "log": "landing/tt.log"
+    },
+    {
+      "form": "TT-repaired parent after full legalization and reset edits",
+      "odb": "legal/split.odb",
+      "sha256": "7d048d27be19eec8f991c0c441a166e76a2902121fd9ce41025ce5eebb1dfc4b",
+      "calibrated_wns_ps": -154.25,
+      "calibrated_tns_ps": -4979.6,
+      "log": "legal/tt.log"
+    },
+    {
+      "form": "TT-repaired legal split with landing flop copy",
+      "odb": "qualified_landing/split.odb",
+      "sha256": "719377d458a10f65ffe891a066e43ae056a4d9eb2cfbe584441928cad7ce2ad1",
+      "calibrated_wns_ps": -154.25,
+      "calibrated_tns_ps": -4511.64,
+      "log": "qualified_landing/tt.log"
+    },
+    {
+      "form": "466 same-footprint data path swaps on original-seed split",
+      "odb": "polish2/polish.odb",
+      "sha256": "1cef89866afb97661e26ce35d143e0c7941e72b8f6443f3d8c0e346ce6a55127",
+      "calibrated_wns_ps": -210.391038765432,
+      "calibrated_tns_ps": -17436.743674222398,
+      "log": "polish2/polish.log"
     }
   ]
 }

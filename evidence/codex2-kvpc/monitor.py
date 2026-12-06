@@ -1,3 +1,4 @@
+import sys
 import pathlib
 import re
 import subprocess
@@ -5,7 +6,8 @@ import time
 
 root = pathlib.Path.cwd()
 checks = root / "checks"
-scripts = root / "wt/evidence/codex2-kvpc"
+host = sys.argv[1] if len(sys.argv) > 1 else "epyc9"
+scripts = root / (sys.argv[2] if len(sys.argv) > 2 else "wt/evidence/codex2-kvpc")
 route_log = root / "router/route.receipt"
 base = root / "router/run/results/asap7/dp_kv3_pc_v1__cl23f6a148/base"
 metrics = root / "router/run/logs/asap7/dp_kv3_pc_v1__cl23f6a148/base/5_2_route.json"
@@ -35,18 +37,21 @@ while True:
         receipt = checks / (name + ".receipt")
         if ready and name not in jobs and not receipt.exists():
             with receipt.open("x") as out:
-                jobs[name] = subprocess.Popen([str(pathlib.Path.home()/".local/bin/ot-run"), "--hosts", "epyc9", "--dir", str(checks), "--mem", str(mem), "--threads", "8", "--", "bash", str(scripts/"check_route.sh"), name], stdout=out, stderr=subprocess.STDOUT)
+                jobs[name] = subprocess.Popen([str(pathlib.Path.home()/".local/bin/ot-run"), "--hosts", host, "--dir", str(checks), "--mem", str(mem), "--threads", "8", "--", "bash", str(scripts/"check_route.sh"), name], stdout=out, stderr=subprocess.STDOUT)
         if receipt.is_file() and name not in reported:
             with receipt.open() as stream:
                 admission = re.search(r"admitted on \S+ as (oth-\S+)", stream.read(12000))
-            if admission and post(f"RUN [CODEX2-KVPC -> KV-PC-HUB] epyc9 {admission[1]} {name} on the durable original-memory route, {receipt}."):
+            if admission and post(f"RUN [CODEX2-KVPC -> KV-PC-HUB] {host} {admission[1]} {name} on the durable original-memory route, {receipt}."):
                 reported.add(name)
     progress = tail(route_log).strip().splitlines()
     ended = any("ot-run: RAN" in line for line in progress)
     complete = ended and all(proc.poll() is not None for proc in jobs.values())
     if complete or time.monotonic() >= next_update:
         status = progress[-1][:250] if progress else "waiting for route log"
-        if post(f"STATUS [CODEX2-KVPC -> KV-PC-HUB] epyc9 route oth-ubuntu-3773119-1796523121. Latest router line {status}. Checks with receipts {sorted(jobs)}. Durable directory {root}."):
+        with route_log.open() as stream:
+            found = re.search(r"admitted on \S+ as (oth-\S+)", stream.read(12000))
+        route_unit = found[1] if found else "awaiting admission"
+        if post(f"STATUS [CODEX2-KVPC -> KV-PC-HUB] {host} route {route_unit}. Latest router line {status}. Checks with receipts {sorted(jobs)}. Durable directory {root}."):
             next_update = time.monotonic() + 1750
             if complete:
                 break
