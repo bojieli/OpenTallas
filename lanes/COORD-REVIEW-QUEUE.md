@@ -73847,3 +73847,4 @@ Epyc8 private die-growth dependency census oth-ubuntu-3267526-1796528330: wideni
   [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 19:40 PST [CODEX-R] arm3 DRT complete, exporting/extracting; arm2i DRT complete, exporting/extracting. Seed router DRC 0, fresh seed standalone 1656.
 - 2026-12-05 19:40 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: KV kv3_pv_v12e PLACE-GP owner KV-ALLFIX (69 min since queued, intel2). 
+2026-12-06T03:41:01Z Hold-A direct all-layer scan on saved routed ODB 1f2a3906c6f9 finished: shorts 0, net pairs 0, 167911760 shapes, epyc7 CODEX2-DSDV/nh/hold_scan/shorts.json. Fresh TT/FF exact-ODB reruns both exited 0. Merged input inventory measured 2 east logic + 2 lnland logic (both logic layouts present); 25 parent SRAM instances across 3 masters lack GDS here; east layout additionally contains 2 empty SRAM master types. No merged pass, no policy exception taken.
