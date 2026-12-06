@@ -1,0 +1,2 @@
+die	module	record_signoff_sha256	contract	lef_sha256	evidence
+s81	ot_s81_bftile	b21c20c8ed57e04abda49650a7515eec46d9043bde65ea25d488ace2d925934a	e588a5630bca3409ebe56bdfe6f518160a8335026768166c92f8800c916d6907	46578105a036d379a3e4e781fa34203def344f217878fa65184c17e1fc426673	COL-TILES 12-05: BFTILE h9_r2 form export epyc7:/srv/opentallas-scratch2/claude/CODEX2-BFT/export/e813e6db3769909a (LEF = ot_s81_bftile__t1.lef of that export; station_in cc1 xa2 xb1 payload1 from REDESIGN-COL-H10 facts, not re-measured on the netlist)

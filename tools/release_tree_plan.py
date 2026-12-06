@@ -2069,7 +2069,35 @@ def tile_keys(r):
     return ks
 
 
-def abutment_credit(die, st, tm, doc, recs, names):
+# COL-TILES 12-05 (COORD ruling: no over-crediting by tile name).  A tile of a die in TILE_CONTRACT_DIES counts only when the composition names
+# BOTH a stage contract and an abstract-LEF sha for it and the signed record carries the same two values.  Records do not carry them in
+# signoff.json, so lanes/TILE-CONTRACTS.tsv binds them: '<die>\t<module>\t<sha256 of the record signoff.json (the record's mgd_need)>\t<contract>\t<lef_sha256>\t<evidence>'.
+# contract = tools/tile_contract.py contract_of(...) (sha256 of the canonical stage table of the tile boundary); lef_sha256 = sha256 of the exported abstract LEF.
+TILE_CONTRACT_DIES = ('s81',)
+TILE_CONTRACTS = pathlib.Path(__file__).resolve().parent.parent / 'lanes' / 'TILE-CONTRACTS.tsv'
+
+
+def tile_contract_rows(path=None):
+    out = []
+    try: lines = pathlib.Path(path or TILE_CONTRACTS).read_text().splitlines()
+    except OSError: return out
+    for ln in lines:
+        f = [x.strip() for x in ln.split('\t')]
+        if len(f) >= 5 and f[0] and not f[0].startswith('#') and f[0] != 'die':
+            out.append(dict(die=f[0], module=f[1], rec=f[2], contract=f[3], lef_sha256=f[4]))
+    return out
+
+
+def tile_attrs(r, die, module, rows):
+    """-> {contract, lef_sha256} of record r for tile `module`: the record's own fields, else its TILE-CONTRACTS row (keyed on the signoff.json sha256)"""
+    out = {a: r.get(a) for a in ('contract', 'lef_sha256') if r.get(a)}
+    for row in rows:
+        if row['die'] == die and row['module'] == module and row['rec'] and row['rec'] == r.get('mgd_need'):
+            for a in ('contract', 'lef_sha256'): out.setdefault(a, row[a])
+    return out
+
+
+def abutment_credit(die, st, tm, doc, recs, names, contract_rows=None, require=None):
     """-> (credited {type: [tile module]}, waiting {type: [why]}, tiles set, obligations {type: [..]}); st gains the credited types.  A tile
     is signed when a record that survived every count filter (timing, DRC, merged DRC, holds, revocations) bears its module name; a contract /
     lef_sha256 given for a tile must also be on that record."""
@@ -2088,9 +2116,14 @@ def abutment_credit(die, st, tm, doc, recs, names):
             waiting[k] = ['composition entry unusable (needs glue "none" and tiles with module and count)']
             continue
         refs, why = [], []
+        need = (die in TILE_CONTRACT_DIES) if require is None else require
+        crows = (tile_contract_rows() if contract_rows is None else contract_rows) if need else []
         for t in tiles:
+            if need and not (t.get('contract') and t.get('lef_sha256')):
+                why.append('tile %s: composition names no stage contract / abstract LEF sha256' % t['module'])
+                continue
             hit = [r for r in recs if t['module'] in tile_keys(r) and not name_retired(r, die, names, (t['module'],))
-                   and all(not t.get(a) or r.get(a) == t[a] for a in ('contract', 'lef_sha256'))]
+                   and all(not t.get(a) or (tile_attrs(r, die, t['module'], crows) if need else r).get(a) == t[a] for a in ('contract', 'lef_sha256'))]
             if not hit:
                 why.append('tile %s not signed off%s' % (t['module'], ' with the listed contract / LEF' if t.get('contract') or t.get('lef_sha256') else ''))
                 continue
