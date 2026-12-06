@@ -1,0 +1,1 @@
+- 2026-12-05 16:55 PST DONE [LIB-INTEG] ot-run oth-ubuntu-1918440-1796518360 on loved-redfish: rc=0 after 155 s, ended 00:55:10, log none, cmd: --mem 48 --threads 2 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/LIB-INTEG -- bash /srv/opentallas-scratch2/claude/LIB-INTEG/one.sh 
