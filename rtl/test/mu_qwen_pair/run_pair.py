@@ -105,7 +105,10 @@ LINK = ['rtl/lib/ot_rst_pipe.sv', 'rtl/qwen_sys/split_20261014/ot_qwen_crc_paral
         'physical/asap7_memory_macros_v2/ot_sram_1r1w_64x512_m1_r2c2/ot_sram_1r1w_64x512_m1_r2c2.v',
         'rtl/test/mu_qwen_pair/mu_pair_link.sv']
 EPB = 11
-BOUND_EPOCH_EDGES = 5 + 3 + 5  # KV relay, modeled package, QC relay
+# KV relay 5 + package + QC relay 5.  KV-PAIR 12-06: the package edges are the ONE number of tools/diecomp/pair_profile.json
+# link.package_epoch_edges (the value pair_link_latency.py compiles CAL_OFS from), no longer a literal here.
+PACKAGE_EDGES = int(json.loads((ROOT / 'tools/diecomp/pair_profile.json').read_text())['link']['package_epoch_edges'])
+BOUND_EPOCH_EDGES = 5 + PACKAGE_EDGES + 5
 KTILE = ['physical/die_plan/qwen_kvsys/dcal_rom/bind/position2144b19/qkd_d2d_cal_seq_bc4_rom64.sv',
          'rtl/qwen_sys/d2d_static_20261015/ot_qwen_d2d_cal_seq_rom64_core.sv',
          'physical/asap7_memory_macros_v2/ot_rom_64x32_m2/ot_rom_64x32_m2.v']
@@ -177,7 +180,7 @@ def rec_mode(work, a):
     per = sv_int(cimg, 'D2D_TOKEN_PERIOD')
     overrides, bench = [], list(BENCH_BUILT)
     if a.bound_onet and a.epb is not None and a.epb != BOUND_EPOCH_EDGES:   # KV-PAIR 12-06: package sweep on the bound pair
-        overrides.append(f'CONTROL: bound epoch path = {a.epb} edges = KV relay 5 + package {a.epb - 10} + QC relay 5 (declared package 3)')
+        overrides.append(f'CONTROL: bound epoch path = {a.epb} edges = KV relay 5 + package {a.epb - 10} + QC relay 5 (pair_profile package {PACKAGE_EDGES})')
     if a.bound_onet and a.ctl_no_fdi:
         overrides.append('CONTROL: bound pair WITHOUT the QC FDI glue station (the as-built direct crossing)')
     if a.qc_fdi:
@@ -225,7 +228,7 @@ def rec_mode(work, a):
                     qc_fdi=int((a.bound_onet and not a.ctl_no_fdi) or a.qc_fdi), phy_lat=5)
         if a.bound_onet:
             with (sdir / 'mu_pair_link_cfg.svh').open('a') as cfg:
-                cfg.write("    localparam integer DEFAULT_EPB = 13, DEFAULT_QCFDI = 1;\n")
+                cfg.write(f"    localparam integer DEFAULT_EPB = {BOUND_EPOCH_EDGES}, DEFAULT_QCFDI = 1;\n")
         else:
             with (sdir / 'mu_pair_link_cfg.svh').open('a') as cfg:
                 cfg.write("    localparam integer DEFAULT_EPB = 11, DEFAULT_QCFDI = 0;\n")
