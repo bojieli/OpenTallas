@@ -6,13 +6,17 @@ O=$(realpath -m "$2")
 P=/OpenROAD-flow-scripts/flow/platforms/asap7
 test -s "$B/6_final.odb"
 mkdir -p "$O"
-cp geometry.tcl odb_short_scan.py "$O/"
+cp geometry.tcl odb_short_scan.py merged_audit.py "$O/"
 python3 -I -B "$K/signoff.py" run --run-dir "$K/run" --kit "$K" --corners TT,FF   --out "$O/sta" --docker "$PWD/docker_user.sh" > "$O/sta.log" 2>&1 &
 sta_pid=$!
 if [ ! -s "$K/merged_gds_drc/verdict.json" ] && [ -s "$B/6_final.gds" ]; then
+  core_packs=()
+  for pack in /srv/opentallas-scratch/claude/COREGDS-PACK /srv/opentallas-scratch2/claude/COREGDS-PACK; do
+    if [ -d "$pack" ]; then core_packs+=(-v "$pack:$pack:ro"); fi
+  done
   docker run --rm --network none --user "$(id -u):$(id -g)" \
-    -e HOME=/work -v "$K:/work" openroad/orfs:asap7lock bash -c \
-    'source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; exec python3 -I /work/merged_gds_drc.py kit --kit /work --local' \
+    -e HOME=/work -v "$K:/work" -v "$O:/out" "${core_packs[@]}" openroad/orfs:asap7lock bash -c \
+    'source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; exec python3 -I -B /out/merged_audit.py' \
     > "$O/merged.log" 2>&1 &
   merged_pid=$!
 fi
