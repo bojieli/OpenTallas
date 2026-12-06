@@ -34,6 +34,22 @@ def ring_write_fall(plan, tn=None):
             return False
     return tn is None or only is None or tn in only or tn.split("__")[0] in only
 
+def ring_monitor_edge(plan, tn=None):
+    """QC-SEAMS 12-05 (opt-in clock.ring_hold.monitor_write_edge "rise" | "fall"; absent = None = legacy text).
+    The reverse-status monitor rings u_cland_monitor_<i> write on fclk_in_cland_dn_<i>, but their data pins
+    cland_dn_ready_<i> / cland_dn_fault_<i> were constrained against the local vclk (they are no landing band with an
+    fclk_in_<b>), so a kit never saw the forwarded-clock capture insertion (QC r002p parent STA: 13 seam groups, FF hold
+    to -139 ps).  "rise": the kit times those pins against fclk_in_cland_dn_<i> (landing_contract.ring_input_ports);
+    "fall": the same, and the monitor ring writes on the falling edge (ot_dp_clk_landing WNEG=1, T/2 hold by structure).
+    The optional ring_hold.monitor_edge_types list scopes it to those receiver types ("<base>__<suffix>" matches base)."""
+    rh = (plan.get("clock") or {}).get("ring_hold") or {}
+    edge = rh.get("monitor_write_edge")
+    only = rh.get("monitor_edge_types")
+    if edge is None or (tn is not None and only is not None and tn not in only and tn.split("__")[0] not in only):
+        return None
+    return edge
+
+
 def ring_read_lockup(plan, tn=None):
     """SELLK-1 (S81-ALLFIX-SVC SERDES-RING 11-24, COORD 05:0x R1): True when the plan opts into the read-select
     launch-side lockup of the count-aligned landing rings (clock.ring_hold.read_lockup true): every one-hot read select
@@ -2686,9 +2702,11 @@ class Landings:
                                                        body+"\n"+"\n".join(logic))
                     logic.extend(added)
                     monitor_reset_copies.extend(copies)
+                    mon_p = ", .WNEG(1)" if "fall" in (ring_monitor_edge(self.plan, key),
+                                                       ring_monitor_edge(self.plan, tn)) else ""   # QC-SEAMS 12-05
                     logic += [f"    wire [1:0] cland_dn_word_{i};",
                               f"    wire cland_dn_trained_{i}, cland_dn_guard_{i};",
-                              f"    ot_dp_clk_landing #(.W(2)) u_cland_monitor_{i} (",
+                              f"    ot_dp_clk_landing #(.W(2){mon_p}) u_cland_monitor_{i} (",
                               f"        .fclk(fclk_in_cland_dn_{i}), .clk(clk), .rst_n({reset}),",
                               f"        .d({{{ch['fault']}, {ch['ready']}}}), .q(cland_dn_word_{i}),",
                               f"        .ready(cland_dn_trained_{i}), .fault(cland_dn_guard_{i}));"]

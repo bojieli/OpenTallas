@@ -9706,6 +9706,18 @@
         "type": "string"
        }
       },
+      "monitor_write_edge": {
+       "enum": [
+        "rise",
+        "fall"
+       ]
+      },
+      "monitor_edge_types": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
       "read_lockup": {
        "type": "boolean"
       },

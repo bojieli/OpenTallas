@@ -552,6 +552,23 @@ def ring_input_ports(P,tn):
         # at the full-cycle capture for a rise writer -- the same source-synchronous launch on both edges.
         if pins.get(f"cland_fstart_in_{b}",{}).get("dir")=="in":sel.append(f"cland_fstart_in_{b}")
         out.append((ck,sel))
+    return out+monitor_input_ports(P,tn,pins)
+
+
+def monitor_input_ports(P,tn,pins=None):
+    """QC-SEAMS 12-05: [(fclk_in_cland_dn_<i>, [cland_dn_ready_<i>, cland_dn_fault_<i>])] of the seam status monitor rings
+    of tn, only under the plan opt-in clock.ring_hold.monitor_write_edge (clock_landings.ring_monitor_edge); else []."""
+    import clock_landings as CL
+    if CL.ring_monitor_edge({"clock":P.clock},tn) is None:return []
+    if pins is None:pins={p["name"]:p for p in P.types[tn].get("clock",{}).get("landing_contract",{}).get("pins",[])}
+    out=[]
+    for ck,p in sorted(pins.items()):
+        m=re.fullmatch(r"fclk_in_cland_dn_(\d+)",ck)
+        if not m or p.get("kind")!="clock" or p.get("dir")!="in":continue
+        sel=[f"cland_dn_{k}_{m[1]}" for k in ("ready","fault")]
+        missing=[n for n in sel if pins.get(n,{}).get("dir")!="in"]
+        if missing:raise ValueError(f"{tn}: monitor ring clock {ck} without input pins {missing}")
+        out.append((ck,sel))
     return out
 
 
@@ -560,8 +577,9 @@ def ring_fall_clocks(P,tn):
     the plan sets clock.ring_hold.write_edge "fall" (and tn is in the optional write_fall_types): clock_landings adds
     WNEG=1 to the plain ot_dp_clk_landing rings and (HEAD-RINGHOLD-1) WFALL=1 to the count-aligned ones."""
     import clock_landings as CL
-    if not CL.ring_write_fall({"clock":P.clock},tn):return set()
-    return {ck for ck,_sel in ring_input_ports(P,tn)}
+    mon={ck for ck,_sel in monitor_input_ports(P,tn)}
+    data={ck for ck,_sel in ring_input_ports(P,tn)}-mon if CL.ring_write_fall({"clock":P.clock},tn) else set()
+    return data|(mon if CL.ring_monitor_edge({"clock":P.clock},tn)=="fall" else set())
 
 
 def ring_sender_ps(P,tn):

@@ -91,6 +91,15 @@ def test_registered_monitor_replaces_long_die_status_vectors():
     b="module b_mod (\n input wire clk,\n input wire [4:0] y\n);\n wire rst_root_n, rst_n_t0;\n ot_dp_rgate u_rrl_0 (.clk(clk),.d(rst_root_n),.run(run),.q(rst_n_t0));\n wire [4:0] y_q; assign y_q=y;\nendmodule\n"
     aa=c.type_rtl("A",a);bb=c.type_rtl("B",b)
     assert "ot_dp_clk_landing #(.W(2)) u_cland_monitor_0" in aa
+    # QC-SEAMS 12-05: opt-in falling-edge monitor write; "rise" / type scope keep the monitor ring text
+    for rh, wneg in ((dict(monitor_write_edge="fall"), True), (dict(monitor_write_edge="rise"), False),
+                     (dict(monitor_write_edge="fall", monitor_edge_types=["B"]), False)):
+        p["clock"] = dict(p.get("clock") or {}, ring_hold=dict(sender_ps=-85, **rh))
+        got = Landings(p, t).type_rtl("A", a)
+        assert ("ot_dp_clk_landing #(.W(2), .WNEG(1)) u_cland_monitor_0" in got) == wneg
+        assert ("ot_dp_clk_landing #(.W(2)) u_cland_monitor_0" in got) == (not wneg)
+    p["clock"].pop("ring_hold")
+    assert Landings(p, t).type_rtl("A", a) == aa
     # A terminal START-gated tap has no rr_t0 copy until a boot monitor needs it.
     terminal=a.replace("wire rr_t0;", "wire rst_n_t0;\n ot_dp_rgate u_rrl_0 (.clk(clk),.d(rst_root_n),.run(run),.q(rst_n_t0));")
     terminal_out=Landings(p,t).type_rtl("A",terminal)

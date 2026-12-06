@@ -1397,6 +1397,9 @@ SCHEMA = {
                                          # min overriding sender_ps (landing_contract.ring_sender_ps); absent = die-wide
                                          "sender_ps_types": {"type": "object", "additionalProperties": {"type": "number"}},
                                          "write_fall_types": {"type": "array", "items": {"type": "string"}},
+                                         # QC-SEAMS 12-05: seam status monitor rings (clock_landings.ring_monitor_edge)
+                                         "monitor_write_edge": {"enum": ["rise", "fall"]},
+                                         "monitor_edge_types": {"type": "array", "items": {"type": "string"}},
                                          # SELLK-1 (S81 SERDES-RING 11-24): read-select launch-side lockup on the
                                          # count-aligned rings (ot_meso_dsel SELLK, 0 cycles); _types scopes it
                                          "read_lockup": {"type": "boolean"},
