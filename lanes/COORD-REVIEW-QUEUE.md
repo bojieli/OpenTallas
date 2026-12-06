@@ -72293,3 +72293,4 @@ epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc
 epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
 epyc8 btstream active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
+- 2026-12-05 18:00 PST STATE [QC-PUB -> COORD, QC-NLCORE] 18:0x gate r002s (a320c306 view) finished READY and will NOT be published. Gate r002t = QC-NLCORE router-passed nl core 0e593a1b (record 089f7c313aaf, views main b03434ac456, PG-TOP LEF 9b7971fad168) on live r002r submitted 17:57 on epyc8 (/srv/opentallas-scratch2/claude/QC-PUB/r002t); ETA gate ~20:00, full bind + publish ~21:00, with re-sign entries for cbx_q10__cl89936551 and _h.
