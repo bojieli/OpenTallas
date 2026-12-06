@@ -605,7 +605,7 @@ def legalize_added_taps(new, tns, plan_path):
 
 
 def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None, grid=8.64, cross=True,
-          passive=("elastic", "elastic"), plan_path=None, retap=True, cluster_re=None, reset_post=False, repo_root=None):
+          passive=("elastic", "elastic"), plan_path=None, retap=True, cluster_re=None, reset_post=False, repo_root=None, split_multi=False):
     """-> (new plan, report)"""
     F = Field(raw, types_re, elastic_re, gap, seam_gap, seam_re, grid, cross, passive, cluster_re)
     new = copy.deepcopy(raw)
@@ -620,7 +620,7 @@ def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None
     by_type = defaultdict(list)
     for n, p in F.parts.items():
         by_type[p["type"]].append(n)
-    maps = {}
+    maps, split_of = {}, {}
     for tn, insts in sorted(by_type.items()):
         ch = [n for n in insts if F.changed(n)]
         if not ch:
@@ -632,14 +632,56 @@ def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None
             map_type(t, M, unknown if n == insts[0] else defaultdict(int))
             t["outline_um"] = F.new_outline(n)
             outs.append((n, t, M))
-        for n, t, _ in outs[1:]:
-            if t != outs[0][1]:
-                raise SystemExit("die_frame_stretch: type %s: instances %s and %s are cut differently by the die map (split the type "
-                                 "or keep it rigid)" % (tn, outs[0][0], n))
-        new["partition_types"][tn] = outs[0][1]
-        maps[tn] = outs[0][2]
-        rep["types"][tn] = {"outline_um": [old_types[tn]["outline_um"], outs[0][1]["outline_um"]],
-                            "selected": bool(re.search(types_re, tn))}
+        groups = [[outs[0]]]                     # instances with one and the same mapped type
+        for o in outs[1:]:
+            for g in groups:
+                if o[1] == g[0][1]:
+                    g.append(o)
+                    break
+            else:
+                groups.append([o])
+        if len(groups) > 1 and not split_multi:
+            raise SystemExit("die_frame_stretch: type %s: instances %s and %s are cut differently by the die map (--split-multi gives "
+                             "each its own copy of the type, or keep it rigid)" % (tn, groups[0][0][0], groups[1][0][0]))
+        for gi, g in enumerate(groups):
+            name = tn if gi == 0 else "%s__i%d" % (tn, gi)
+            if name != tn:
+                if name in new["partition_types"]:
+                    raise SystemExit("die_frame_stretch: --split-multi: type name %s exists" % name)
+                split_of[name] = tn
+                for n, _, _ in g:
+                    next(p for p in new["partitions"] if p["name"] == n)["type"] = name
+            new["partition_types"][name] = g[0][1]
+            maps[name] = g[0][2]
+            rep["types"][name] = {"outline_um": [old_types[tn]["outline_um"], g[0][1]["outline_um"]],
+                                  "selected": bool(re.search(types_re, tn)), **({"split_of": tn, "instances": [n for n, _, _ in g]} if name != tn else {})}
+    if split_of:
+        # rows outside partition_types that name a split type follow it: a list of type names gains the copy, a dict keyed by
+        # the type gains the copy's key (reset.in_sites is then moved by the copy's own map below)
+        by_old = defaultdict(list)
+        for name, tn in sorted(split_of.items()):
+            by_old[tn].append(name)
+
+        def follow(o):
+            if isinstance(o, dict):
+                for tn, names in by_old.items():
+                    if tn in o:
+                        for name in names:
+                            o.setdefault(name, copy.deepcopy(o[tn]))
+                for v in o.values():
+                    follow(v)
+            elif isinstance(o, list):
+                if o and all(isinstance(x, str) for x in o):
+                    for tn, names in by_old.items():
+                        if tn in o:
+                            o.extend(n for n in names if n not in o)
+                else:
+                    for v in o:
+                        follow(v)
+        for k in new:
+            if k not in ("partition_types", "partitions", "ports", "lanes"):
+                follow(new[k])
+        rep["split_types"] = dict(sorted(split_of.items()))
     # die rows
     for p in new["partitions"]:
         p["origin_um"] = F.new_origin(p["name"])
@@ -709,7 +751,10 @@ def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None
     if reset_post and plan_path:
         import die_frame_reset as DR
         root = repo_root or str(Path(plan_path).resolve().parents[3])
-        rep["reset_post"] = DR.post(raw, new, {tn: M.pt for tn, M in maps.items()}, plan_path, root)
+        old_view = raw
+        if split_of:                             # a split copy starts from its parent type
+            old_view = dict(raw, partition_types=dict(raw["partition_types"], **{n: raw["partition_types"][t] for n, t in split_of.items()}))
+        rep["reset_post"] = DR.post(old_view, new, {tn: M.pt for tn, M in maps.items()}, plan_path, root)
     rep["unknown_rows"] = dict(sorted(unknown.items()))
     rep["types_changed"] = len(maps)
     return new, rep
@@ -730,6 +775,8 @@ def main(argv=None):
     ap.add_argument("--passive-y", choices=("elastic", "rigid"), default="elastic")
     ap.add_argument("--grid-um", type=float, default=8.64)
     ap.add_argument("--no-retap", action="store_true")
+    ap.add_argument("--split-multi", action="store_true", help="a type whose instances are cut differently by the die map gets one copy "
+                    "per differing instance (<type>__i1, ...); rows outside partition_types that name the type follow the copy")
     ap.add_argument("--no-reset-post", action="store_true", help="skip die_frame_reset.post (landing references / anchors re-sited "
                     "through the map, reset.die_relays re-planned, tap window rows filled)")
     ap.add_argument("--repo-root", help="tree root for repo-relative plan inputs (default: 3 levels above the plan)")
@@ -738,7 +785,7 @@ def main(argv=None):
     raw = json.load(open(a.plan))
     new, rep = apply(raw, a.types, a.elastic, a.gap_um, a.seam_gap_um, a.seam_re, a.grid_um, not a.no_cross,
                      (a.passive_x, a.passive_y), plan_path=a.plan, retap=not a.no_retap, cluster_re=a.cluster_re,
-                     reset_post=not a.no_reset_post, repo_root=a.repo_root)
+                     reset_post=not a.no_reset_post, repo_root=a.repo_root, split_multi=a.split_multi)
     if rep["placement_errors"]:
         print("\n".join(rep["placement_errors"][:20]), file=sys.stderr)
         sys.exit("die_frame_stretch: %d placement errors, nothing written" % len(rep["placement_errors"]))

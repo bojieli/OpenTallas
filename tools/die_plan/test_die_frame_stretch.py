@@ -203,3 +203,21 @@ def test_reset_resite_rewrites_references_through_the_map(monkeypatch):
     ck = new["partition_types"]["t"]["clock"]
     assert ck["landing_local_resets"][0]["raw"] == "rst_rl_9" and ck["landing_contract"]["collector_egress_um"][0]["node"] == "rst_rl_9"
     assert list(ck["reset_tree_anchor"]["relays"]) == ["rst_rl_9"] and rep["classes"] == {"same_depth": 1} and not rep["errors"]
+
+
+def test_split_multi_gives_a_differently_cut_instance_its_own_type():
+    raw = plan()
+    # two instances of one type: u1 over the columns (cut by their x steps), u2 over the station (no x step)
+    raw["partition_types"]["sta2"] = {"outline_um": [400.0, 100.0], "buses": []}
+    raw["partitions"] += [{"name": "u1", "type": "sta2", "origin_um": [0.0, 700.0]}, {"name": "u2", "type": "sta2", "origin_um": [800.0, 700.0]}]
+    raw["die"]["outline_um"] = [1200.0, 800.0]
+    raw["reset"]["in_sites"]["sta2"] = [350.0, 50.0]
+    raw["budgets"] = {"some_types": ["sta2", "row"]}
+    with pytest.raises(SystemExit, match="cut differently"):
+        D.apply(copy.deepcopy(raw), "^col_", gap=50.0, grid=10.0)
+    new, rep = D.apply(raw, "^col_", gap=50.0, grid=10.0, split_multi=True)
+    T = new["partition_types"]
+    assert rep["split_types"] == {"sta2__i1": "sta2"} and T["sta2__i1"]["outline_um"] != T["sta2"]["outline_um"]
+    assert {p["name"]: p["type"] for p in new["partitions"]}["u2"] == "sta2__i1"
+    assert new["budgets"]["some_types"] == ["sta2", "row", "sta2__i1"] and "sta2__i1" in new["reset"]["in_sites"]
+    assert not rep["placement_errors"]
