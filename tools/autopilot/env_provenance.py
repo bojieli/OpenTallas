@@ -311,7 +311,25 @@ def check(kit):
             f.write(time.strftime("%F %T %Z ") + " | ".join(lines) + "\n")
     except OSError:
         pass
+    if not ok and _stage1_advisory(kit, lines):
+        return 0
     return 0 if ok else REFUSE_RC
+
+
+def _stage1_advisory(kit, lines):
+    """STAGE1-PROFILE: stage 1 = exported detailed routing only; the provenance refusal is one STAGE1-ADVISORY line.  The checker is copied into
+    kits, so stage_profile.py is looked for next to it, in ../die_plan (rt tools) and in the kit; not found = the old refusal."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for d in (here, os.path.join(here, "..", "die_plan"), os.path.join(os.path.abspath(kit), "__flow__")):
+        if os.path.isfile(os.path.join(d, "stage_profile.py")):
+            sys.path.insert(0, d)
+            try:
+                import stage_profile as SP
+            except ImportError:
+                return False
+            fail = next((ln for ln in lines if ln.startswith("ENV-PROVENANCE FAIL")), "")
+            return SP.advisory("ENV-PROVENANCE", fail[:300], kit=kit)
+    return False
 
 
 def write(kit, decl):

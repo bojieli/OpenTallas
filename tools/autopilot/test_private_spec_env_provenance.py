@@ -112,7 +112,8 @@ def test_stale_private_spec_refused_at_run_item():
     assert "stale private spec" in why and "OT_PLACE_MAX_FANOUT" in why
 
 
-def test_check_cli_and_config_ot(tmp_path):
+def test_check_cli_and_config_ot(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")
     k = tmp_path / "lanes" / "kit"
     k.mkdir(parents=True)
     (k / "config.mk").write_text("export OT_PGCAP = 1\noverride export OT_X := a b\nexport DESIGN = d\n")

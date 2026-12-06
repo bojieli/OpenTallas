@@ -31,7 +31,8 @@ def test_record_names_its_kit(tmp_path):
     assert r.returncode == 0 and "copied" not in r.stdout
 
 
-def test_copied_wave_kit_with_config_edit_is_refused(tmp_path):
+def test_copied_wave_kit_with_config_edit_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")
     src = tmp_path / "kit-wave" / "k"
     src.mkdir(parents=True)
     (src / "config.mk").write_text("export OT_PGCAP = 1\nexport OT_IO_HOLD = 1\n")
@@ -64,3 +65,16 @@ def test_run_kit_falls_back_to_rt_checker_outside_the_wave():
     rk = gen_phys.RUN_KIT
     assert 'env_provenance.py" check "$K"' in rk
     assert '"${K#*/kit-wave/}" = "$K"' in rk and "rt/current/tools}/autopilot/env_provenance.py" in rk
+
+
+def test_stage1_default_makes_the_refusal_an_advisory_line(tmp_path, monkeypatch):
+    k = tmp_path / "lanes" / "kit"
+    k.mkdir(parents=True)
+    (k / "config.mk").write_text("export OT_PGCAP = 1\n")
+    for e in ("OT_STAGE", "OT_STAGE1_STRICT"):
+        monkeypatch.delenv(e, raising=False)
+    r = subprocess.run([sys.executable, "-I", EP.__file__, "check", str(k)], capture_output=True, text=True)
+    assert r.returncode == 0 and "STAGE1-ADVISORY ENV-PROVENANCE" in r.stderr
+    monkeypatch.setenv("OT_STAGE", "2")
+    r = subprocess.run([sys.executable, "-I", EP.__file__, "check", str(k)], capture_output=True, text=True)
+    assert r.returncode == EP.REFUSE_RC and "STAGE1-ADVISORY" not in r.stderr

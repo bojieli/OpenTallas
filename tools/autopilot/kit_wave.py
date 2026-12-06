@@ -13373,7 +13373,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         if why:
             return fail("plan_visual", why)
         why = "" if prepare_publication else private_spec_stale(sp, started=(Path(spec_path).parent / "result.json").exists())
-        if why:
+        if why and not _s1_advisory("ENV-PROVENANCE", why):
             return fail("private_spec", "ENV-PROVENANCE " + why)
 
     def route_preflight(runner, core, strict=False):
@@ -13464,7 +13464,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             # scripts of this attempt's rt tools before PLACE: verbatim copies of older main versions are replaced (KIT/flow_refresh.jsonl).
             flow_refresh("place", resume=explicit_resume)
             _epw = env_provenance_record(K)
-            if _epw and sp.get("private"):
+            if _epw and sp.get("private") and not _s1_advisory("ENV-PROVENANCE", _epw):
                 return fail("env_provenance", "ENV-PROVENANCE " + _epw, f"{G}:{K}")
             if explicit_resume:
                 explicit_rs = resume_prepare(sp, K, prun0, run, remote, res)
@@ -13572,7 +13572,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
         receipt = f"{W}/.reviewed_station_floorplan.done"
         memory, threads = sp["place_mem_gb"], sp["place_threads"]
         why = env_provenance_record(K)
-        if why:
+        if why and not _s1_advisory("ENV-PROVENANCE", why):
             return fail("env_provenance", "ENV-PROVENANCE " + why, f"{G}:{K}")
         # The producer-side start guard also covers an interrupted controller.
         marker = f"{W}/.reviewed_station_floorplan.started"
