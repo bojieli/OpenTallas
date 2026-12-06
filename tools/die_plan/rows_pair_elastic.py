@@ -29,6 +29,7 @@ Fallback = this row not applied: the exact package-0 image (LINK_PHY 6 / CAL_OFS
 usage: rows_pair_elastic.py IN OUT REPORT [--asbuilt AB.json] [--off]
        rows_pair_elastic.py recipe BASE_RECIPE OUT_RECIPE [--slack 5]"""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -141,7 +142,12 @@ def main(argv=None):
     if abp is not None:
         ab = json.loads(abp.read_text())
         rep["asbuilt"] = dict(path=str(abp), defines=apply_asbuilt(ab, off))
-        abp.write_text(json.dumps(ab, indent=1) + "\n")
+        # tmp + os.replace writes a NEW inode (the tree file is read-only and may be a shared link; under --cow the
+        # overlay shows the lower link count): never write through the existing file
+        real = Path(os.path.realpath(abp))
+        tmp = real.with_name(real.name + f".pair-elastic-{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(ab, indent=1) + "\n")
+        os.replace(tmp, real)
     else:
         rep["asbuilt"] = None
         rep["warning"] = ("no --asbuilt: the bind elaborates the dissolved master WITHOUT the define (BIND_IGNORED) "

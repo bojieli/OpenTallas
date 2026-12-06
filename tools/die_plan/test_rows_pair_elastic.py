@@ -79,9 +79,12 @@ def test_asbuilt_gets_the_die_wide_define(tmp_path):
     """the master is dissolved: the bind elab reads only the as-built defines, so the row sets it there too"""
     (tmp_path / "in.json").write_text(json.dumps(plan()))
     (tmp_path / "ab.json").write_text(json.dumps({"top": "qfd_die", "rtl_roots": ["rtl"]}))
+    (tmp_path / "ab.json").chmod(0o444)                  # a sealed tree file is read-only: the row replaces it, never writes through
+    ino = (tmp_path / "ab.json").stat().st_ino
     a = [str(tmp_path / "in.json"), str(tmp_path / "out.json"), str(tmp_path / "rep.json"), "--asbuilt", str(tmp_path / "ab.json")]
     assert R.main(a) == 0
     assert json.loads((tmp_path / "ab.json").read_text())["defines"] == ["OT_PAIR_ELASTIC"]
+    assert (tmp_path / "ab.json").stat().st_ino != ino
     assert json.loads((tmp_path / "rep.json").read_text())["asbuilt"]["defines"] == ["OT_PAIR_ELASTIC"]
     with pytest.raises(SystemExit, match="already set"):
         R.apply_asbuilt({"defines": ["-DOT_PAIR_ELASTIC"]})
