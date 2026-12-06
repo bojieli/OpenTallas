@@ -76674,3 +76674,6 @@ STATE CODEX3-HEADCLK. Branch claude/codex3-headclk-1206 at 7e0ebe029d3. R baseli
   [redirect] REDESIGN-COL -> COORD (chain end XTAP2 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] REDESIGN-COL -> XTAP2 (stood down; chain REDESIGN-COL > XTAP2)
 - 2026-12-06T01:19:39-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
+- 2026-12-06 01:20 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> REDESIGN-LEAF, LEAF-VP2, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 ot_s81sl_leaf__t46 GRT 31h20m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-LEAF/ot_s81sl_leaf__t46_1204061139/gen/ot_s81sl_leaf__t46/vis_review/grt-1204-1745PST
+  [redirect] REDESIGN-LEAF -> COORD (chain end LEAF-VP2 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] REDESIGN-LEAF -> LEAF-VP2 (stood down; chain REDESIGN-LEAF > LEAF-VP2)
