@@ -1,0 +1,117 @@
+{
+  "payload_sim_verdicts": [
+    "PAYLOAD_TEST sid=1 role=04124d mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=0 role=01990c mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=2 role=04110f mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=3 role=040ace mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=4 role=040908 mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=6 role=01910b mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=7 role=040c4a mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=5 role=0400e9 mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=8 role=055102 mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=9 role=054a43 mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=10 role=054900 mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=11 role=0540e4 mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=12 role=055101 mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=13 role=054c65 mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=14 role=02d906 mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=15 role=02d447 mut=0 writes=34548 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=9 role=054a43 mut=1 writes=34548 wrerr=34548 outputerr=1752 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=1 role=04124d mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=3 role=040ace mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=0 role=01990c mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=2 role=04110f mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=6 role=01910b mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=5 role=0400e9 mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=4 role=040908 mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=7 role=040c4a mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=8 role=055102 mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=9 role=054a43 mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=10 role=054900 mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=11 role=0540e4 mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=12 role=055101 mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=13 role=054c65 mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=14 role=02d906 mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=15 role=02d447 mut=0 writes=34504 wrerr=0 outputerr=0 resets=229 gathers=1752",
+    "PAYLOAD_TEST sid=9 role=054a43 mut=1 writes=34504 wrerr=34504 outputerr=1752 resets=229 gathers=1752",
+    "ALL_PAYLOAD_SIM_PASS"
+  ],
+  "payload_restrap_proof": {
+    "direct.mutant": {
+      "induction_length_2_pass": false,
+      "counterexample": true
+    },
+    "direct.normal": {
+      "induction_length_2_pass": true,
+      "counterexample": false
+    },
+    "staged.mutant": {
+      "induction_length_2_pass": false,
+      "counterexample": true
+    },
+    "staged.normal": {
+      "induction_length_2_pass": true,
+      "counterexample": false
+    }
+  },
+  "mask_sim_verdicts": [
+    "PAYLOAD_TEST sid=9 role=054a43 mut=0 writes=32364 wrerr=0 outputerr=0 resets=229 gathers=1712",
+    "PAYLOAD_TEST sid=10 role=054900 mut=0 writes=32364 wrerr=0 outputerr=0 resets=229 gathers=1712",
+    "PAYLOAD_TEST sid=9 role=054a43 mut=0 writes=32364 wrerr=32412 outputerr=37836 resets=229 gathers=1712",
+    "PAYLOAD_TEST sid=9 role=054a43 mut=0 writes=32320 wrerr=0 outputerr=0 resets=229 gathers=1712",
+    "PAYLOAD_TEST sid=10 role=054900 mut=0 writes=32320 wrerr=0 outputerr=0 resets=229 gathers=1712",
+    "PAYLOAD_TEST sid=9 role=054a43 mut=0 writes=32320 wrerr=32368 outputerr=37836 resets=229 gathers=1712",
+    "ALL_PAYLOAD_SIM_PASS"
+  ],
+  "mask_restrap_proof": {
+    "direct.mutant": {
+      "induction_length_2_pass": false,
+      "counterexample": true
+    },
+    "direct.normal": {
+      "induction_length_2_pass": true,
+      "counterexample": false
+    },
+    "staged.mutant": {
+      "induction_length_2_pass": false,
+      "counterexample": true
+    },
+    "staged.normal": {
+      "induction_length_2_pass": true,
+      "counterexample": false
+    }
+  },
+  "production_target_mapping": {
+    "t4_sid": 9,
+    "known_standard_cell_area_um2": {
+      "direct": [
+        1106.06796,
+        1003.62888,
+        1001.4273
+      ],
+      "staged": [
+        1193.92704,
+        1091.06514,
+        1089.98622
+      ]
+    },
+    "cell_counts": {
+      "direct": [
+        7670,
+        7176,
+        7142
+      ],
+      "staged": [
+        8206,
+        7704,
+        7691
+      ]
+    },
+    "variants": [
+      "original",
+      "early_payload",
+      "early_payload_and_mask"
+    ],
+    "SRAM_macros_per_variant": 4
+  }
+}

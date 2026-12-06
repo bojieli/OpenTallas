@@ -1,1 +1,5 @@
 ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-3434601-1796528569 after 1 s
+FF_HOLD kit ALL=-133.6796234609208 TNS=-312550.4418887149 INTERNAL=2.527533747961158 START=u_bound.u_rrl_155/q$_DFF_P_/QN END=u_bound.u_ft_ft1_o_1/eq$_DFF_PN0_/RESETN
+FF_HOLD calibrated ALL=-132.64281392965609 TNS=-308987.26900660625 INTERNAL=3.428535247195928 START=u_bound.g_u_rsv_u_driver_g_cutr_3_u_cutr_o_q[22]$_DFF_P_/QN END=u_bound.g_u_rsv_u_driver_g_cutr_4_u_cutr_o_q[22]$_DFF_P_/D
+FF_HOLD platform ALL=-133.35016477704684 TNS=-311397.23102396826 INTERNAL=3.352484969705223 START=u_bound.g_u_rsv_u_driver_g_cutr_3_u_cutr_o_q[22]$_DFF_P_/QN END=u_bound.g_u_rsv_u_driver_g_cutr_4_u_cutr_o_q[22]$_DFF_P_/D
+ot-run: RAN on epyc8 (unit oth-ubuntu-3434601-1796528569): exit 0
