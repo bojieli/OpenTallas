@@ -88,3 +88,12 @@ def test_landing_macro_is_exported_under_its_own_name():
 def test_parent_record_keeps_the_item_name():          # negative control
     die, el, _, how = AE.infer(dict(signoff=KIT + "/signoff/signoff.json", name="dp_sle_ctl__cla4f6f12f"), [])
     assert (die, el, how) == ("qwen_compute", "sle_ctl__cla4f6f12f", "wave path")
+
+
+def test_owner_allowance_is_exactly_rom_sram_phy_pma(tmp_path):          # OWNER 12-05
+    ok = ["ot_rom_4096x274_m8", "ot_sram_1r1w_32x64_m1", "ot_sram_1r1w2c_64x546_m1", "d2d_sram_x", "ot_qkvd_ucie_x64_phy", "ot_s81_pma_rxm", "ot_s81_pma_txm"]
+    no = ["ot_qwen_tile_node", "ot_qwen_tile_lsl_rawfault_m3", "ot_qwen_tile_romleaf", "ot_s81_kp4_dchn", "my_sram_wrapper", "qkd_sram_ctl", "ot_s81_pmaxx_logic_not"]
+    (tmp_path / "core_c.gds.json").write_text(json.dumps(dict(empty_cells=ok)))
+    assert M.nested_logic_empty(tmp_path, None) == {}
+    (tmp_path / "core_c.gds.json").write_text(json.dumps(dict(empty_cells=ok + no)))
+    assert M.nested_logic_empty(tmp_path, None) == {"c": sorted(no)}
