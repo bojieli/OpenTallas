@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# measure.sh placement|grt|final|profile
+# measure.sh placement|grt|final|profile|rankclock
 set -euo pipefail
 setup_ps=${2:-0}
 case "$setup_ps" in 0|60) ;; *) exit 2 ;; esac
 case "$1" in
   placement) db=/work/cor.odb; args=() ;;
+  rankclock) db=/work/rank.odb; args=() ;;
   grt|profile) db=/work/cor-grt.odb; args=() ;;
   final) base=/work/run/results/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base
          db=$base/6_final.odb; args=(-e SPEF="$base/6_final.spef") ;;
@@ -31,6 +32,9 @@ for CORNER in tt ff; do
   done
   [[ -n $LIBS ]]
   export LIBS CORNER
+  if [[ $PREFIX == rankclock-* ]]; then
+    exec openroad -threads 6 -exit /work/rank_clock.tcl
+  fi
   if [[ $PREFIX == profile-* ]]; then
     exec openroad -threads 6 -exit /work/profile.tcl
   fi
