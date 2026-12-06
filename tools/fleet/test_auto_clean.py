@@ -143,6 +143,26 @@ def test_hub_watchdog_alerts_once_an_hour_for_a_stale_host_and_sums_freed(tmp_pa
     assert HUB.freed_since(logs["h1"], now - 3600) == 60 and HUB.freed_since(logs["h1"], now) == 0
 
 
+def test_watchdog_follows_enabled_wave_retirement_and_counts_only_completed_applies():
+    now = time.time()
+    rows = [
+        dict(t=now - 7000, summary=True, applied=True, gb=1.5),
+        dict(t=now - 70, summary=True, applied=False, gb=900),
+    ]
+
+    def run(cmd, **kw):
+        assert "is-enabled ot-wave-retire.timer" in cmd[-1]
+        out = "ot-wave-retire.timer\n---\n" + "\n".join(map(json.dumps, rows))
+        return types.SimpleNamespace(stdout=out, stderr="", returncode=0)
+
+    logs, alerts = HUB.watchdog(["worker"], {}, now=now, run=run, poster=lambda _: None)
+    assert len(alerts) == 1 and "status ot-wave-retire.timer" in alerts[0]
+    assert HUB.freed_since(logs["worker"], now - 8000) == 1.5
+    rows.append(dict(t=now - 40, summary=True, applied=True, gb=2.25))
+    logs, alerts = HUB.watchdog(["worker"], {}, now=now, run=run, poster=lambda _: None)
+    assert not alerts and HUB.freed_since(logs["worker"], now - 8000) == 3.75
+
+
 def test_installer_refuses_on_hub_and_localhost_and_unit_runs_the_full_pass():
     for hn in ("tolerant-swine", "ubuntu"):
         r = subprocess.run(["bash", "-c", "hostname() { echo %s; }; export -f hostname; bash %s" % (hn, H / "install_auto_clean.sh")], capture_output=True, text=True, timeout=30)

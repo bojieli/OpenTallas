@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""auto_clean_hub (FLEET-OPS-R, COORD 11-18, OWNER: aggressive cleanup automated on each host): WATCHDOG + 4-hourly report only.  The cleanup itself is the user timer ot-auto-clean on each build host
-(install_auto_clean.sh).  This hub cron (every 15 min) alerts when a host last pass is older than 90 min and posts the 4-hourly report.
-The per-host pass (formerly driven from here):  Per host (intel2 epyc7 epyc8 epyc9 epyc10 epyc13) it runs tools/fleet/ot-auto-retire-run.sh apply with AC_FULL=1 over ssh:
-  source trees superseded (reference proof), failed / cancelled / superseded kit-wave attempts at once (30 min quiet), old-event attempts and idle lane trees after 12 h,
-  every delete through ot_delete_guard (live process, protected refs, SIGNED not in the signed store, git work not pushed / bare repo, hub post of the last 24 h, pending adoption).
-Log: ~/.local/state/auto-clean/<host>.log (one line per run: time, df before, df after, deleted, refused, failed) + log.jsonl per tree on each host.
-Every 4 h (state file) it posts one INFO to FLEET-OPS-R: GB freed per host since the last report and the top 5 writers per host (lane_quota scan, last 4 h).
+"""Watch the configured scratch maintenance timer and report reclaimed space.
+
+Hosts that enable ot-auto-clean use its completion stamp and disk log.
+Hosts with only ot-wave-retire enabled use its applied completion summaries.
+The hub cron alerts on stale completion and reports reclaimed space every four hours.
 usage: auto_clean_hub.py [--hosts h1,h2] [--report] [--dry]"""
 import concurrent.futures as cf, fcntl, json, os, re, subprocess, sys, time
 
@@ -18,21 +16,55 @@ POST = os.path.expanduser("~/coord/bin/post.sh")
 SSH = ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none"]
 
 
+def retirement_summary(line):
+    """Parse a completed, applied wave retirement pass."""
+    if not line.startswith("{"):
+        return None
+    try:
+        row = json.loads(line)
+    except ValueError:
+        return None
+    if (row.get("summary") is True and row.get("applied") is True
+            and isinstance(row.get("t"), (int, float)) and isinstance(row.get("gb"), (int, float))):
+        return row
+    return None
+
+
 def read_status(host, run=subprocess.run):
-    """-> (age_s of the host's last pass or None, [host.log lines]) over ssh"""
-    cmd = "cat ~/.local/state/auto-clean/last-pass 2>/dev/null; echo ---; tail -n 120 ~/.local/state/auto-clean/host.log 2>/dev/null"
+    """Return last completion age, report lines, and the timer responsible for them."""
+    legacy = "ot-auto-clean.timer"
+    retire = "ot-wave-retire.timer"
+    cmd = (
+        f"legacy=$(systemctl --user is-enabled {legacy} 2>/dev/null); "
+        f"retire=$(systemctl --user is-enabled {retire} 2>/dev/null); "
+        'if [ "$legacy" = disabled ] && [ "$retire" = enabled ]; then '
+        f"echo {retire}; echo ---; "
+        "journalctl --user-unit=ot-wave-retire.service --since '5 hours ago' "
+        "--grep='summary.*true' --no-pager -o cat 2>/dev/null; "
+        "else cat ~/.local/state/auto-clean/last-pass 2>/dev/null; echo ---; "
+        "tail -n 120 ~/.local/state/auto-clean/host.log 2>/dev/null; fi"
+    )
     try:
         r = run(SSH + [host, cmd], capture_output=True, text=True, timeout=60)
         head, _, tail = (r.stdout or "").partition("---\n")
-        return (time.time() - float(head.strip())) if head.strip() else None, tail.splitlines()
+        lines = tail.splitlines()
+        if head.strip() == retire:
+            last = max((row["t"] for line in lines if (row := retirement_summary(line))), default=None)
+            return time.time() - last if last is not None else None, lines, retire
+        return time.time() - float(head.strip()) if head.strip() else None, lines, legacy
     except Exception:
-        return None, []
+        return None, [], legacy
 
 
 def freed_since(lines, since):
     """GB freed (sum of positive after-before) by passes logged after `since` (epoch)"""
     tot = 0.0
     for l in lines:
+        row = retirement_summary(l)
+        if row:
+            if row["t"] > since:
+                tot += row["gb"]
+            continue
         m = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) .*before_gb=(\d+) free_gb=(\d+)", l)
         if not m:
             continue
@@ -49,11 +81,11 @@ def watchdog(hosts, st, now=None, run=subprocess.run, poster=None):
     now = now or time.time(); alerts, logs = [], {}
     al = st.setdefault("alerted", {})
     for h in hosts:
-        age, lines = read_status(h, run); logs[h] = lines
+        age, lines, timer = read_status(h, run); logs[h] = lines
         if (age is None or age > STALE_S) and now - al.get(h, 0) >= 3600:
             al[h] = now
-            t = "ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] %s: the automatic cleanup timer has not completed a pass for %s (limit %d min): check `systemctl --user status ot-auto-clean.timer` on %s" % (
-                h, "ever" if age is None else "%d min" % (age / 60), STALE_S // 60, h)
+            t = "ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] %s: the cleanup timer has not completed a pass for %s (limit %d min): check `systemctl --user status %s` on %s" % (
+                h, "ever" if age is None else "%d min" % (age / 60), STALE_S // 60, timer, h)
             alerts.append(t)
             (poster or (lambda x: subprocess.run(["bash", POST, "FLEET-OPS-R", x], capture_output=True, timeout=120)))(t)
     return logs, alerts
