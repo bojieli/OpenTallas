@@ -1,0 +1,32 @@
+# hold_eco_internal plan: capture_pin	n_hb4
+u_bound.u_u_lpl_18_w.u_y_w.g_chunk[0].r[11]$_DFF_PN0_/RESETN	2
+u_bound.u_u_lpl_18_w.u_y_w.g_chunk[0].r[15]$_DFF_PN0_/RESETN	2
+u_bound.u_u_lpl_18_w.u_y_w.g_chunk[0].r[1]$_DFF_PN0_/RESETN	2
+u_bound.u_u_lpl_18_w.u_y_w.g_chunk[0].r[20]$_DFF_PN0_/RESETN	2
+u_bound.u_u_lpl_18_w.u_y_w.g_chunk[0].r[2]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20a_1.u.o[19]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20a_1.u.o[56]$_DFF_PN0_/D	2
+u_bound.u_u_y_rt_20a_1.u.o[58]$_DFF_PN0_/D	2
+u_bound.u_u_y_rt_20a_1.u.o[60]$_DFF_PN0_/D	2
+u_bound.u_u_y_rt_20a_1.u.o[61]$_DFF_PN0_/D	1
+u_bound.u_u_y_rt_20a_1.u.o[62]$_DFF_PN0_/D	1
+u_bound.u_u_y_rt_20a_2.u.o[15]$_DFF_PN0_/D	1
+u_bound.u_u_y_rt_20a_2.u.o[19]$_DFF_PN0_/RESETN	1
+u_bound.u_u_y_rt_20a_2.u.o[20]$_DFF_PN0_/D	1
+u_bound.u_u_y_rt_20a_3.u.o[11]$_DFF_PN0_/RESETN	1
+u_bound.u_u_y_rt_20a_3.u.o[15]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20a_3.u.o[1]$_DFF_PN0_/RESETN	1
+u_bound.u_u_y_rt_20a_3.u.o[20]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20a_3.u.o[2]$_DFF_PN0_/RESETN	1
+u_bound.u_u_y_rt_20b_0.u.o[48]$_DFF_PN0_/RESETN	1
+u_bound.u_u_y_rt_20b_0.u.o[52]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20b_0.u.o[53]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20b_0.u.o[54]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20b_0.u.o[55]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20b_0.u.o[57]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20b_0.u.o[58]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20b_0.u.o[59]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20b_0.u.o[60]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20b_0.u.o[61]$_DFF_PN0_/RESETN	2
+u_bound.u_u_y_rt_20b_0.u.o[62]$_DFF_PN0_/RESETN	2
+# summary {"endpoints": 30, "hb4": 51, "nets_left_unpadded": 0, "pad_siblings": true, "partial": 0, "selected_over_negative": "30 of 30", "skipped": 0, "target_ps": 10.0, "touched_net_coverage": "not_measured", "unmodified_touched_siblings": 0, "worst_ff_ps": -28.508}

@@ -1,0 +1,11 @@
+# S81 ETILE routed seed and repair
+
+The seed is `ot_s81_etile__t1` from COL-TILES' completed route, copied to epyc10 at `/srv/opentallas-scratch2/claude/CODEX3-COLREP/etile_seed`. The tooling is pinned to `4d12c951c6f9612a9ac161de95950505f557757c`. The clock period is 833 ps.
+
+The detailed-route SPEF and propagated-clock replay returned TT setup +46.13 ps and internal FF hold −28.508446 ps. All 30 endpoint slacks agreed within 0.006 ps of the original report. Targeted TT setup and reset recovery slack across the 30 hold endpoints was at least +680.327881 ps. Both corner sessions measured 12 physical core clock-pin arrivals. Source-latency offsets in these seed sessions came from the kit's plan contract. The seed report does not qualify the tile for release.
+
+The original `5_2_route.json` records zero router DRC and zero antenna violations. A fresh native check found 67 markers, including one Short marker between `clk_c2` and the west ROM-element macro. The independent same-ODB all-layer scan found zero shorts and zero net pairs over 7,763,791 shapes. The input hashes bind these checks to the retained ODB.
+
+The original merged verdict counted 16 markers with three filled masters. It declared both ROM-element logic masters empty. The full-deck recipe uses both restreamed signed logic layouts and limits empty cells to the generated ROMs. The incremental repair uses the measured 30-pin hold census. Its plan requested 51 HB4 cells, which were placed legally before incremental rerouting.
+
+All runtime paths and unit logs are in the epyc10 lane directory. See the hub lane post for current status.
