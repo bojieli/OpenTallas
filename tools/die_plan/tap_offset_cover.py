@@ -142,7 +142,8 @@ def rekey(braw, raw, plan_path, base_path, types, shifts, exact_um=1.0):
     new_tab = ((raw.get("clock") or {}).get("tap_offset") or {}).get("per_port_ps") or {}
     Pb, Pn = S.Plan(braw, Path(base_path)), (S.Plan(raw, Path(plan_path)) if plan_path else S.Plan(raw))
     for tn in sorted(types):
-        dx = float(shifts.get(tn) or 0.0)
+        dx = shifts.get(tn) or 0.0            # a float (uniform shift) or a callable x -> x' (CUTS form)
+        dx = dx if callable(dx) else float(dx)
         ot, nt = old_tab.get(tn), new_tab.get(tn)
         if not dx or not ot or not isinstance(nt, dict):
             continue
@@ -150,7 +151,7 @@ def rekey(braw, raw, plan_path, base_path, types, shifts, exact_um=1.0):
         nsites, ncore, nwhy = type_ports(Pn, raw, tn)
         if owhy or nwhy:
             continue
-        pts = [(n, osites[n][0] + dx, osites[n][1]) for n in osites if n in ot]
+        pts = [(n, (dx(osites[n][0]) if callable(dx) else osites[n][0] + dx), osites[n][1]) for n in osites if n in ot]
         extra[tn] = [(x, y, float(ot[n]["TT"]), float(ot[n]["FF"])) for n, x, y in pts]
         kept, dropped = 0, 0
         for p, (x, y) in sorted(nsites.items()):

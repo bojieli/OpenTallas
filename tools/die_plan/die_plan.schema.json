@@ -12621,10 +12621,13 @@
    "additionalProperties": {
     "type": "array",
     "items": {
-     "type": "number"
+     "type": [
+      "number",
+      "array"
+     ]
     },
     "minItems": 2,
-    "maxItems": 2
+    "maxItems": 3
    }
   },
   "gpl_td": {

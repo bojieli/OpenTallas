@@ -852,8 +852,10 @@ def gate(a):
             row_pattern = "^(?:" + "|".join(re.escape(tn) for tn in row_types) + ")$"
             import frame_shift as FS
 
-            shifts = {tn: float(v[0]) for tn, v in (raw.get(FS.KEY) or {}).items()
-                      if float(v[0]) != float((braw0.get(FS.KEY) or {}).get(tn, [0.0])[0]) and tn in row_types}
+            # CUTS form: the value is the base-frame -> declared-frame point map (a number for a uniform shift)
+            shifts = {tn: (FS.point_fn(v) if FS.decl_cuts(v) else float(v[0])) for tn, v in (raw.get(FS.KEY) or {}).items()
+                      if (list(v) != list((braw0.get(FS.KEY) or {}).get(tn, [0.0]))
+                          if FS.decl_cuts(v) else float(v[0]) != float((braw0.get(FS.KEY) or {}).get(tn, [0.0])[0])) and tn in row_types}
             extra = {}
             if shifts:                           # FRAME-SHIFT: rows follow the tap by site, not by the re-solved name
                 with RN.in_tree(L):

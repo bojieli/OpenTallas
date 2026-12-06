@@ -1004,7 +1004,7 @@ def _frame_placeable(raw, braw, tn, tb, tw, v, _memo={}):
         sb = FS.shifted_base(braw, raw)
         fo = FS.origin_of(sb)
         dx = float((fo[1].get(tn) or [0.0])[0]) if fo else 0.0
-        if not dx:
+        if not dx and not FS.decl_cuts(fo[1].get(tn) or [0.0, 0.0] if fo else [0.0, 0.0]):
             _memo[key] = None
         else:
             tbs = LR.frame_ident(tb, fo, tn, dx)

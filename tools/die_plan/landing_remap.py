@@ -240,6 +240,16 @@ def _frame_dx(old_raw, tn):
     return float((fo[1].get(tn) or [0.0])[0]) if fo else 0.0
 
 
+def _frame_cuts(old_raw, tn):
+    """CUTS form of the declaration (frame_shift.py): [[x_cut, gap]] of type tn when old_raw is a frame-shifted base, else []"""
+    try:
+        import frame_shift as FS
+    except ImportError:
+        return []
+    fo = FS.origin_of(old_raw)
+    return (FS.decl_cuts(fo[1].get(tn) or [0.0, 0.0])) if fo else []
+
+
 def frame_depth_delta(tb, tw):
     """FRAME-SHIFT: depth change of the re-solved tree = deepest relay/tap of NEW minus OLD (every tap of a tree sits at the same
     depth, so the max depth is the tap depth; a widened type usually solves a SHALLOWER tree: delta < 0)"""
@@ -269,7 +279,9 @@ def frame_ident(tb0, fo, tn, dx):
     """FRAME-SHIFT: identities read on the UNSHIFTED base moved into the shifted frame (+dx; the old east face +dw)"""
     w0 = float(fo[0]["partition_types"][tn]["outline_um"][0])
     dw = float(fo[1][tn][1])
-    return {n: (d, (round(xy[0] + (dw if xy[0] >= w0 - 5.0 else dx), 2), xy[1]) if xy else xy, k) for n, (d, xy, k) in tb0.items()}
+    import frame_shift as FS
+    cf = FS.cut_fn(FS.decl_cuts(fo[1][tn]))          # CUTS form: interior points also cross every cut at or west of them
+    return {n: (d, (round(xy[0] + dw if xy[0] >= w0 - 5.0 else cf(xy[0] + dx), 2), xy[1]) if xy else xy, k) for n, (d, xy, k) in tb0.items()}
 
 
 def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None, preserve_paths=None, tol_um=None):
@@ -296,7 +308,8 @@ def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None,
             skipped.append(f"{tn}: identity pass skipped (reset tree not built: {type(e).__name__})")
             continue
         dx = _frame_dx(old_raw, tn)
-        if dx:
+        fcut = bool(_frame_cuts(old_raw, tn))
+        if dx or fcut:
             # FRAME-SHIFT: OLD is the base seen in the frame a row declared (frame_shift.py).  The shifted base re-solves its taps and
             # relays on a wider outline, which is not the tree the plan names were bound to: read the identity on the UNSHIFTED base
             # (the bound geometry) and move it by dx; the NEW relay is then the nearest same-depth, same-kind one within tol_um.
@@ -309,7 +322,7 @@ def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None,
                 skipped.append(f"{tn}: frame identity not built ({type(e).__name__}); rebuilt shifted base used")
             if tb0:
                 tb = frame_ident(tb0, fo, tn, dx)
-        depth_delta = [frame_depth_delta(tb, tw) if dx else 0]
+        depth_delta = [frame_depth_delta(tb, tw) if (dx or fcut) else 0]
         stale = {pth: v for pth, v in same.items() if tb.get(v) != tw.get(v)}
         if not stale:
             continue
@@ -319,7 +332,7 @@ def identity_remap(old_raw, new_raw, names, ident_fn, strict=True, skipped=None,
         bad = []
         for pth, v in sorted(stale.items()):
             cand = inv.get(tb.get(v), [])
-            if not cand and dx and tb.get(v):
+            if not cand and (dx or fcut) and tb.get(v):
                 got = frame_successor(tb[v], tw, depth_delta, tol_um)
                 if got:
                     cand = [got]
