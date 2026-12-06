@@ -36,3 +36,15 @@ def test_collector_geometry_moves_with_grown_types_only():
     assert a["mask"]["up_xy"] == a["collector_root_xy"] == a["reset_entry_um"] == [120.32, 9.0]
     assert a["tree"] == before["collector"]["types"]["a"]["tree"] and side["collector"]["edges"] == [{"hop_um": 5.0}]
     assert (r["types"], r["ns_windows"], r["checked"]) == (1, 2, 4)
+
+
+def test_int_mask_children_count_is_skipped_and_dict_case_unchanged():
+    # kv3_pv* sidecar types carry mask.children as an INT count (no coordinates): no exception, nothing else changes
+    side, ref = _side(), _side()
+    side["collector"]["types"]["a"]["mask"]["children"] = 1
+    r, viol = R.shift_collector_geometry(side, {"a"}, 112.32, BASE)
+    r2, _ = R.shift_collector_geometry(ref, {"a"}, 112.32, BASE)
+    a, a2 = side["collector"]["types"]["a"], ref["collector"]["types"]["a"]
+    assert not viol and a["mask"]["children"] == 1
+    assert a["children"] == a2["children"] and a["mask"]["up_xy"] == a2["mask"]["up_xy"]
+    assert r["mask_points"] == r2["mask_points"] - 1

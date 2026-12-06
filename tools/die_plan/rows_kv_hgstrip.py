@@ -167,7 +167,10 @@ def shift_collector_geometry(side, gtypes, sw, base):
             points(q)
             n["children"] += 1
         mk = t.get("mask") or {}
-        for q in mk.get("children") or []:
+        mch = mk.get("children")
+        # mask.children is a list of child points (hg/hgi types) or an INT count (the 30 kv3_pv* types, value 1): the int
+        # carries no coordinates (the child geometry is the type-level children[] above, shifted there), nothing to shift
+        for q in (mch if isinstance(mch, list) else []):
             points(q)
             n["mask_points"] += 1
         if mk.get("up_xy"):

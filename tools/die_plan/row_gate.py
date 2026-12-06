@@ -214,7 +214,17 @@ def apply_row(s, plan_in, plan_out, report, cwd, env, log):
             lf.flush()
             rc = subprocess.run([sys.executable, "-I", s["path"], *args], cwd=cwd, env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
         ok = os.path.isfile(plan_out) and os.path.getsize(plan_out) > 0
-        return dict(rc=rc if ok else (rc or 2), applied=None, conflicts=[] if ok else ["no plan written"])
+        why = ["no plan written"]
+        if not ok:    # name the exception of the row (its traceback is only in the apply log): class + file:line of the last frame
+            try:
+                tail = Path(log).read_text(errors="replace").splitlines()[-40:]
+                exc = next((x for x in reversed(tail) if re.match(r"^\w+(\.\w+)*(Error|Exception|Exit)\b", x)), None)
+                frame = next((x.strip() for x in reversed(tail) if x.lstrip().startswith("File ")), "")
+                if exc:
+                    why.append(f"{exc[:200]} @ {frame[:200]}")
+            except OSError:
+                pass
+        return dict(rc=rc if ok else (rc or 2), applied=None, conflicts=[] if ok else why)
     raw = json.loads(Path(plan_in).read_text())
     if s["kind"] == "ops":
         ops = json.loads(Path(s["path"]).read_text())
