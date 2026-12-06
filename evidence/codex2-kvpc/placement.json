@@ -193,6 +193,24 @@
       "calibrated_tns_ps": -551.68,
       "log": "root_all/tt.log",
       "pg_terms": 1038834,
+      "open_pg_terms": 0,
+      "ff_internal_hold_ps": -42.41998419196591,
+      "ff_all_hold_ps": -189.30102006077604,
+      "ff_negative_internal_endpoints": 598,
+      "ff_log": "root_all_ff/ff.log"
+    },
+    {
+      "form": "27 shortened clock roots plus 885 positive hold buffers on 598 measured capture endpoints",
+      "odb": "root_hold/split.odb",
+      "sha256": "9f050cfa86c943f76b94e40edabc0bf45c21febfeb308cea41b52619c39fabac",
+      "calibrated_wns_ps": -38.855,
+      "calibrated_tns_ps": -551.68,
+      "log": "root_hold/tt.log",
+      "ff_internal_hold_ps": 0.01074140776324839,
+      "ff_all_hold_ps": -189.30102006077604,
+      "ff_negative_internal_endpoints": 0,
+      "ff_log": "root_hold_ff/ff.log",
+      "pg_terms": 1040604,
       "open_pg_terms": 0
     }
   ]
