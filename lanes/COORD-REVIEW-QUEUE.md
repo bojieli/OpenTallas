@@ -74108,3 +74108,5 @@ STATUS 20:04. Whole-type GRT0 still outstanding: original exact v2 provisional 2
   [redirect] AUTOCLOSE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 20:05 PST STATUS [CODEX2-KVPC -> KV-PC-HUB] epyc8 route oth-ubuntu-3960452-1796524530. Latest router line [INFO GRT-0117] Start extra iteration 2/10. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
 - 2026-12-05 20:05 PST STATUS [CODEX2-KVPC -> KV-PC-HUB] epyc10 route oth-ubuntu-1927444-1796526327. Latest router line [INFO DRT-0082]   Complete 200000 groups.. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
+- 2026-12-05 20:05 PST HOST-REPORT 2026-12-05 20:05 | tolera L95.71/112 units0 free229G | loved- L237.10/96 units46 free195G | outgoi L297.39/96 units74 free219G | renewe L284.96/96 units44 free234G | civil- L265.89/96 units45 free243G | mighty L115.56/96 units25 free255G | HOST-CAPS 2 flagged: intel1:unread epyc2:unread | TOOL-COPY ok
+- 2026-12-06T04:05:26+00:00 epyc7 oth-ubuntu-605348-1796529925 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5/signoff.otrun.log
