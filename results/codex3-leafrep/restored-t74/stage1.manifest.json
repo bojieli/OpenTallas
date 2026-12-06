@@ -1,0 +1,38 @@
+{
+  "schema": "opentallas.codex3_leafrep.route_export.v1",
+  "host": "civil-redfish",
+  "arm": "frozen-t74",
+  "tier": "routed+DRC",
+  "router_drc": 0,
+  "antenna_violating_nets": 0,
+  "contents": {
+    "5_1_grt.sdc": {
+      "sha256": "0f5f53271e56af9f9d5569400e242488546e2aa098926ac4cd1bf760be3bf8de",
+      "bytes": 1910616
+    },
+    "5_2_route.json": {
+      "sha256": "85badd028cd8017f7b33851e1517ec99fd2533f5dc9a4543ce31b004326de766",
+      "bytes": 1246
+    },
+    "5_2_route.odb": {
+      "sha256": "1eabba1392d73c5172d0fa4abb28472b9e620fe076487dd9fc886669926dbb5c",
+      "bytes": 944210349
+    },
+    "constraint.sdc": {
+      "sha256": "bc3424202ed3a952e88e13b8c8c90fd8627597bc0ace73ac26c5aa80d8115d96",
+      "bytes": 22253
+    },
+    "reroute.otrun.log": {
+      "sha256": "4cf1665c6a1fd0c8042c4cb4a6b73835c6ef0769cce5009b50ee7601f3cd4c47",
+      "bytes": 800
+    },
+    "routed.def": {
+      "sha256": "507adaeb8ae5a46ab2d37bd633380f555c6e7ce8a2e8749c80441bed9a6536d9",
+      "bytes": 605102891
+    },
+    "routed.v": {
+      "sha256": "31908cf95dc3c86f57b44ee506164583ee77bfe891f17343b242487f2c4809fa",
+      "bytes": 50767558
+    }
+  }
+}

@@ -1,0 +1,11 @@
+ot-run: epyc10         admits    40 GB (avail 221, reserve 0, fresh 0, peak 812.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 400/96 running 79 disk 3986 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/1ea8d86e68ca (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-1452194-1796589099 after 1 s
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-t74/stage1/manifest.json
+ot-run: RAN on epyc10 (unit oth-ubuntu-1452194-1796589099): exit 0
