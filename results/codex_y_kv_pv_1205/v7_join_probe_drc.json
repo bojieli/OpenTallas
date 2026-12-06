@@ -1,0 +1,78 @@
+{
+  "scope": "Standalone 4621-pin join view with actual MX track phase. Fixture ports/pins are synthetic. Counts from detailed_route.",
+  "macro": "ot_qwen_tp8_pv_join_t",
+  "placed_phase_um": [
+    102.384,
+    604.8
+  ],
+  "shifted_fixture": "ports changes only p0 x 111.048 to 111.096 um",
+  "results": [
+    {
+      "fixture": "probe",
+      "view": "stock",
+      "def_sha256": "e4dc5621ef0409a07973ba61e5617fcd4ba078d91e044743885d32f56b021c77",
+      "view_sha256": "dd2dfba96f1989dd9381274a92e885b312b490fa7c5d7586d8796f49d0dd34a0",
+      "drc": 1,
+      "report": [
+        "violation type: Metal Spacing",
+        "\tsrcs: net:p0 net:p493",
+        "\tbbox = (110.9640, 207.1600) - (111.0240, 207.3600) on Layer M5"
+      ]
+    },
+    {
+      "fixture": "probe",
+      "view": "m5",
+      "def_sha256": "e4dc5621ef0409a07973ba61e5617fcd4ba078d91e044743885d32f56b021c77",
+      "view_sha256": "22a1da211a7d9dadd58ee989f618a5624b6830717b2798179e392bd9d0dfe503",
+      "drc": 1,
+      "report": [
+        "violation type: Metal Spacing",
+        "\tsrcs: net:p0 net:p493",
+        "\tbbox = (110.9640, 207.1600) - (111.0240, 207.3600) on Layer M5"
+      ]
+    },
+    {
+      "fixture": "probe",
+      "view": "guarded-m45",
+      "def_sha256": "e4dc5621ef0409a07973ba61e5617fcd4ba078d91e044743885d32f56b021c77",
+      "view_sha256": "9722b9ac085cbb8c0e3cf74fced0b25f195997613f8bcb7cfa8b19903435e812",
+      "drc": 2,
+      "report": [
+        "violation type: Metal Spacing",
+        "\tsrcs: inst:u0 net:p1059",
+        "\tbbox = (24.6240, 23.7000) - (24.7320, 23.7480) on Layer M4",
+        "violation type: Metal Spacing",
+        "\tsrcs: net:p0 net:p493",
+        "\tbbox = (110.9640, 207.1600) - (111.0240, 207.3600) on Layer M5"
+      ]
+    },
+    {
+      "fixture": "ports",
+      "view": "stock",
+      "def_sha256": "9a79d63677e2b7778d265f371a5f3046799b87faa5a10d1e9eba30727fd6a703",
+      "view_sha256": "dd2dfba96f1989dd9381274a92e885b312b490fa7c5d7586d8796f49d0dd34a0",
+      "drc": 0,
+      "report": []
+    },
+    {
+      "fixture": "ports",
+      "view": "m5",
+      "def_sha256": "9a79d63677e2b7778d265f371a5f3046799b87faa5a10d1e9eba30727fd6a703",
+      "view_sha256": "22a1da211a7d9dadd58ee989f618a5624b6830717b2798179e392bd9d0dfe503",
+      "drc": 0,
+      "report": []
+    },
+    {
+      "fixture": "ports",
+      "view": "guarded-m45",
+      "def_sha256": "9a79d63677e2b7778d265f371a5f3046799b87faa5a10d1e9eba30727fd6a703",
+      "view_sha256": "9722b9ac085cbb8c0e3cf74fced0b25f195997613f8bcb7cfa8b19903435e812",
+      "drc": 1,
+      "report": [
+        "violation type: Metal Spacing",
+        "\tsrcs: inst:u0 net:p1059",
+        "\tbbox = (24.6240, 23.7000) - (24.7320, 23.7480) on Layer M4"
+      ]
+    }
+  ]
+}

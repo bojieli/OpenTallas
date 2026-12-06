@@ -1,0 +1,345 @@
+{
+  "scope": "Static generated macro positions after native PINBAND and SRAM grid corrections",
+  "plan_sha256": "38aec38c09bc8b8be5cb83670e2a1dc0f50313aa3b565041f6d7d8c8b82ba982",
+  "macro_place_sha256": "4903c3efe5fed77e46d672e46f4c92c7ae3e510e9e15361eb506e2fd703ce83c",
+  "outline_um": [
+    1080.0,
+    1520.64
+  ],
+  "cores": [
+    {
+      "inst": "u_bound.u_pvg1_p0",
+      "orient": "R180",
+      "expected_physical_lower_left_um": [
+        52.224,
+        43.2
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg1_p1",
+      "orient": "R180",
+      "expected_physical_lower_left_um": [
+        52.224,
+        336.96
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg1_p2",
+      "orient": "MY",
+      "expected_physical_lower_left_um": [
+        52.224,
+        1097.28
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg1_p3",
+      "orient": "MY",
+      "expected_physical_lower_left_um": [
+        52.224,
+        803.52
+      ]
+    },
+    {
+      "inst": "u_bound.u_pv_u_g1_j",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        164.16,
+        604.8
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg3_p0",
+      "orient": "MX",
+      "expected_physical_lower_left_um": [
+        650.16,
+        336.96
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg3_p1",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        650.16,
+        1097.28
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg3_p2",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        650.16,
+        803.52
+      ]
+    },
+    {
+      "inst": "u_bound.u_pvg3_p3",
+      "orient": "MX",
+      "expected_physical_lower_left_um": [
+        650.16,
+        43.2
+      ]
+    },
+    {
+      "inst": "u_bound.u_pv_u_g3_j",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        770.256,
+        604.8
+      ]
+    },
+    {
+      "inst": "u_bound.u_cland_i_slg_E_N_rsp",
+      "orient": "MX",
+      "expected_physical_lower_left_um": [
+        699.852,
+        1391.052
+      ]
+    },
+    {
+      "inst": "u_bound.u_cland_ft57_i",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        751.692,
+        535.884
+      ]
+    },
+    {
+      "inst": "u_bound.u_cland_i_pvw__u_TNQN_N_rN_b_d1",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        8.652,
+        241.548
+      ]
+    },
+    {
+      "inst": "u_bound.u_cland_i_pvw__u_TNQN_N_rN_b_d2",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        449.292,
+        388.428
+      ]
+    },
+    {
+      "inst": "u_bound.u_cland_i_pvw__u_TNQN_N_rN_b_d3",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        440.652,
+        103.308
+      ]
+    },
+    {
+      "inst": "u_bound.u_cland_i_astk_E__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data",
+      "orient": "MY",
+      "expected_physical_lower_left_um": [
+        717.132,
+        604.812
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_0.g_b\\[0\\].u_m",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        480.88,
+        601.836
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_1.g_b\\[0\\].u_m",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        480.88,
+        688.236
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_2.g_b\\[0\\].u_m",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        493.84,
+        740.076
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_3.g_b\\[0\\].u_m",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        493.84,
+        813.516
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_4.g_b\\[0\\].u_m",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        493.84,
+        865.356
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_5.g_b\\[0\\].u_m",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        480.88,
+        917.196
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_6.g_b\\[0\\].u_m",
+      "orient": "R0",
+      "expected_physical_lower_left_um": [
+        493.84,
+        969.036
+      ]
+    }
+  ],
+  "pinband_moves": [
+    {
+      "inst": "u_bound.u_cland_ft57_i",
+      "master": "kv_cland_w523_ns_23deb",
+      "orient": "R0",
+      "x": 751.6919999999999,
+      "y": 535.6919999999999,
+      "rows": 1,
+      "step": 0.192,
+      "dy": 0.192,
+      "y_new": 535.884,
+      "rows_left": 0
+    },
+    {
+      "inst": "u_bound.u_cland_i_pvw__u_TNQN_N_rN_b_d1",
+      "master": "kv_cland_w259_ns_fce84",
+      "orient": "R0",
+      "x": 8.652000000000001,
+      "y": 241.932,
+      "rows": 1,
+      "step": 0.192,
+      "dy": -0.384,
+      "y_new": 241.548,
+      "rows_left": 0
+    },
+    {
+      "inst": "u_bound.u_cland_i_pvw__u_TNQN_N_rN_b_d2",
+      "master": "kv_cland_w259_ns_fce84",
+      "orient": "R0",
+      "x": 449.292,
+      "y": 388.812,
+      "rows": 1,
+      "step": 0.192,
+      "dy": -0.384,
+      "y_new": 388.428,
+      "rows_left": 0
+    },
+    {
+      "inst": "u_bound.u_cland_i_pvw__u_TNQN_N_rN_b_d3",
+      "master": "kv_cland_w259_ns_fce84",
+      "orient": "R0",
+      "x": 440.652,
+      "y": 103.69200000000001,
+      "rows": 1,
+      "step": 0.192,
+      "dy": -0.384,
+      "y_new": 103.308,
+      "rows_left": 0
+    }
+  ],
+  "native_sram_snaps": [
+    {
+      "inst": "u_bound.u_pdram_0.g_b[0].u_m",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "R0",
+      "plan_um": [
+        480.88,
+        601.84
+      ],
+      "off_track_pins": 819,
+      "snapped_um": [
+        480.88,
+        601.836
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_1.g_b[0].u_m",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "R0",
+      "plan_um": [
+        480.88,
+        688.24
+      ],
+      "off_track_pins": 819,
+      "snapped_um": [
+        480.88,
+        688.236
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_2.g_b[0].u_m",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "R0",
+      "plan_um": [
+        493.84,
+        740.08
+      ],
+      "off_track_pins": 819,
+      "snapped_um": [
+        493.84,
+        740.076
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_3.g_b[0].u_m",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "R0",
+      "plan_um": [
+        493.84,
+        813.52
+      ],
+      "off_track_pins": 819,
+      "snapped_um": [
+        493.84,
+        813.516
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_4.g_b[0].u_m",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "R0",
+      "plan_um": [
+        493.84,
+        865.36
+      ],
+      "off_track_pins": 819,
+      "snapped_um": [
+        493.84,
+        865.356
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_5.g_b[0].u_m",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "R0",
+      "plan_um": [
+        480.88,
+        917.2
+      ],
+      "off_track_pins": 819,
+      "snapped_um": [
+        480.88,
+        917.196
+      ]
+    },
+    {
+      "inst": "u_bound.u_pdram_6.g_b[0].u_m",
+      "master": "ot_sram_1r1w_128x256_m1_r2c2",
+      "orient": "R0",
+      "plan_um": [
+        493.84,
+        969.04
+      ],
+      "off_track_pins": 819,
+      "snapped_um": [
+        493.84,
+        969.036
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+ "parent_def": "/srv/opentallas-scratch2/claude/CODEX-AG/strict-regenerated/parent.def",
+ "parent_def_sha256": "564c3c9c74a8930bb9a704f74cbf69ef95becbe754fc05eaf1d250af12dea6af",
+ "allow_empty": "",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "ot_s81_kp4_dchn"
+ ],
+ "tool_sha256": "659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7",
+ "core_sha256": {
+  "ot_s81_kp4_dchn": "5f240e5c6f79b78183a9a80af17b3c55ce9fb71ceb964c75862218902e81b57c"
+ },
+ "core_db_sha256": {
+  "ot_s81_kp4_dchn": null
+ }
+}

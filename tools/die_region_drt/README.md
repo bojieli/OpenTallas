@@ -61,33 +61,57 @@ merged-GDS sign-off) cut to M4-M9 / V3-V8, on the wires, vias and block pins of 
 router stacks NDR vias on different tracks (VIA78 on the M7 track, VIA89 on the M9 track): deck M8.L.1.  Patches only,
 routes unchanged.  HEAD rule windows: M8.L.1 13 / 6 / 3 -> 0 with 14 / 6 / 3 patches, no other class changed.
 
-## M8 / M9 deck corrections (HEAD-NDR 2026-12-05)
+## M8 / M9 deck corrections (HEAD-NDR 2026-12-05; reviewed by CODEX-DECKREV, fixed by HEAD-DECKFIX the same day)
 
 Checked against the ASAP7 DRM (`asap7_pdk_r1p7/docs/asap7_drm_201207a.pdf`, 3.18, Tables 3.18.1 / 3.18.2 and Fig.
-3.18.1).  `die_deck.py` applies both corrections and also runs the uncorrected platform rules (`platform_upper` in
-`die_deck.json`).
+3.18.1).  `die_deck.py` runs four forms of the deck on the same metal and writes them side by side in `die_deck.json`
+(`counts`, `side_by_side`):
 
-- `M8/M9.W.2-W.4`: the DRM asks width >= 60 / 80 / 120 nm for length 400-1200 / 1200-1800 / >= 1800 nm.  The platform
-  code tests `with_length(0..400)`, `(400..1200)`, `(1200..1800)`: one band short of its own messages; short 40 nm
-  metal is flagged and nothing >= 1800 nm is checked for 120 nm.
-- `M8/M9.S.4-S.8`: the platform code selects every polygon with an EDGE of length in the band, so a wire's run length
-  sets its spacing (any wire longer than 1 um would need 1 um).  Read that way S.1 (side-to-side 40 nm, both edges
-  >= 80 nm) and S.2 can never bind.  Fig. 3.18.1(b) labels the selecting dimension W1, drawn as the width of Fig.
-  3.18.1(a); the PDK tech LEF `SPACINGTABLE` of M8 / M9 is width-indexed (0.5 um only for width >= 0.5 um, 1 um for
-  width >= 1 um).  The deck now selects shapes by width (opening).  The table prose says "edges": this is a reading of
-  the figure and the LEF, not a foundry statement.
+| mode (report file) | M8 / M9 W.2-W.4 | M8 / M9 S.4-S.8 | status |
+|---|---|---|---|
+| `platform` (`platform.lyrdb`) | platform | platform | unmodified rules (no V5 / V7 AUX.2 fix either) |
+| `wband` (`wband.lyrdb`) | DRM length bands | platform | CONFIRMED corrections only: the headline (`markers`, `total`) |
+| `full` (`die.lyrdb`) | DRM length bands | by shape width | UNDECIDED reading of S.4-S.8; never claim zero on this alone |
+| `edge` (`edge.lyrdb`) | DRM length bands | between facing edges | literal reading of the table prose (diagnostic) |
 
-Measured (HEAD R21, 8 stitched 600 um tiles x 8400-9600 y 12600-15000 um, 461 nets checked, 53 seam wires, 0 seam
-spacing violations; whole R21 die metal for the first row):
+`clean_only_under_undecided_reading` is true when `full` is empty and the headline is not.
 
-| | platform M8/M9 | corrected M8/M9 | router DRC | fresh drt::check_drc (8 tiles) |
-|---|---|---|---|---|
-| whole die, 80 nm rule | 9,140 (11,313 all classes) | 37,278 (39,453 all classes) | - | - |
-| 8 tiles, 80 nm rule (route of record) | 680 | 1,522 | 3 | 4,691 |
-| 8 tiles, 3W rule `OT_DIECK_NDR3W` | 449 (270 M8.W.2, 179 S.7 / S.8) | 0 | 3 (M3 clock to obstruction) | 165 |
+- `M8/M9.W.2-W.4` (confirmed): the DRM asks width >= 60 / 80 / 120 nm for length 400-1200 / 1200-1800 / >= 1800 nm.  The
+  platform code tests `with_length(0..400)`, `(400..1200)`, `(1200..1800)`: one band short of its own messages; short
+  40 nm metal is flagged and nothing >= 1800 nm is checked for 120 nm.  Boundary test: L = 399 / 400 / 401,
+  1199 / 1200 / 1201, 1799 / 1800 / 1801 nm on M8 and M9.
+- `M8/M9.S.4-S.8` (undecided).  For width: Fig. 3.18.1(b) labels the selecting dimension W1; read as edge lengths, S.1
+  (40 nm, both edges >= 80 nm) and S.2 (43 nm) can never bind because S.5-S.8 ask more of the same pairs; and the PDK
+  tech LEF `SPACINGTABLE` of M8 / M9 is width-indexed (0.5 um only for width >= 0.5 um AND parallel run >= 1.8 um, 1 um
+  for width >= 1 um AND that run).  Against: the table prose says "edges", and in the same figure W1 / W2 label the
+  explicitly edge-qualified S.1-S.3 (on every drawn shape that dimension is both the shorter side, "width" by section
+  1.2.2 note 9, and the facing edge).  The DRM says these rules "will be revised".  The LEF table does not support the
+  unconditional (run-length independent) DRM categories under either reading.
+- `full` thresholds: the first form (48b70abbd42) selected with `sized(-(T/2-1))` and fired 1 nm early on all five
+  rules (width T-1 selected).  `ot_wide` now removes width T-1 and keeps width T; boundary test at T-1 / T / T+1 with
+  gap T-1 (and gap T clean) for T = 60 / 80 / 120 / 500 / 1000 nm.  Markers of lower categories are cumulative (a wide
+  shape closer than 60 nm is reported by every rule it breaks).
+- Tip to tip (600 x 60 nm wires end to end, 100 nm apart): legal under both DRM readings (facing edges 60 nm,
+  shape width 60 nm; S.4 asks 60 nm).  The platform form reports M8.S.7 because `polygons.interacting(long edges)`
+  also takes a gap marker that only touches a long SIDE edge.  This is a platform deck artefact: `platform` and `wband`
+  keep it (their S rules are unmodified), `edge` and `full` do not report it.  On the w120 region 32 of the 179 platform
+  S.7 / S.8 markers have no area overlap with any facing-edge marker (M8.S.7 2, M8.S.8 6, M9.S.8 24); the other 147 are
+  violations under the literal reading.
 
-Left in the region under the corrected deck: M4.S.5 106, M5.S.5 2 (112 / 2 before), V7.M8.AUX.2 (unsatisfiable).
-Die PG metal and block bodies are not in the deck layout.
+Measured (HEAD R21, 8 stitched 600 um tiles x 8400-9600 y 12600-15000 um; w120: 461 nets checked, 53 seam wires, 0 seam
+spacing violations; marker counts without the unsatisfiable V7.M8.AUX.2; "upper" = M8 / M9 only):
+
+| metal | platform all / upper | wband all / upper | full all / upper | edge all / upper | router DRC | fresh drt::check_drc (8 tiles) |
+|---|---|---|---|---|---|---|
+| 8 tiles, 3W rule `OT_DIECK_NDR3W` | 1,327 / 449 | 287 / 179 | 108 / 0 | 258 / 150 | 3 (M3 clock to obstruction) | 165 |
+| 8 tiles, 80 nm rule (route of record) | 1,555 / 680 | 1,858 / 1,744 | 1,636 / 1,522 | 1,815 / 1,701 | 3 | 4,691 |
+| whole die, 80 nm rule | 34,445 / 9,138 | 43,903 / 41,728 | 39,453 / 37,278 | 43,084 / 40,909 | - | - |
+
+The 3W rule clears every confirmed M8 / M9 width marker in the region; 179 platform-form S.7 / S.8 markers (150 under
+the literal reading) remain unless the width reading of S.4-S.8 is accepted.  The threshold fix changes no `full` count on
+this metal (it has no shape of width T-1).  `platform` totals now include the 23,132 + 11 V5 / V6 AUX.2 markers of the
+whole die that earlier tables had already patched out (not part of this review).  Left under every form: M4.S.5 106,
+M5.S.5 2 in the w120 region, V7.M8.AUX.2 (unsatisfiable).  Die PG metal and block bodies are not in the deck layout.
 
 ## Router gcell speed
 

@@ -810,6 +810,16 @@ def gate(a):
             nrep["steps"]["resetchain"] = rcr
             nrep["seconds"]["resetchain"] = round(time.time() - t1, 1)
             nrep["changed"]["resetchain"] = sum(1 for v in rcr.values() if v.get("chains") or v.get("finals"))
+        landing_types = getattr(a, "kv_solved_landings", None)
+        if landing_types:
+            import rows_kv_solved_landing as solved
+
+            with RN.in_tree(L):
+                asbuilt = json.loads((tree / a.asbuilt).read_bytes())
+                side = json.loads((tree / asbuilt["clock_landing_table"]).read_bytes())
+                nrep["solved_landings"] = solved.derive_selected(
+                    raw, plan.resolve(), side, landing_types, base=braw0
+                )
     except Exception as e:  # noqa: BLE001 - a normalize crash is a named NOT-READY, never a silent pass
         nrep = dict(error=f"{type(e).__name__}: {str(e)[:20000]}")
     (out / "normalize_plan.json").write_text(json.dumps(nrep, indent=1, default=str) + "\n")
@@ -1303,6 +1313,8 @@ def main(argv=None):
     g.add_argument("--mem", type=int, default=96, help="ot-run --mem for the whole gate (GB)")
     g.add_argument("--bind-mem", type=int, default=48)
     g.add_argument("--tap-manifest", type=Path, help="native placed sink bins manifest for per-cut tap derivation")
+    g.add_argument("--kv-solved-landings", metavar="TYPE_REGEX",
+                   help="derive KV START and raw landing branches on the final taps for matching types")
     g.add_argument("--skip-normalize", action="append", default=[], choices=RN.STEPS + ("resetchain",))
     g.add_argument("--g0-baseline", help="PATH:SHA256 of a pinned reviewed G0 record (publish_gate g0_baseline); without it G0 must be clean")
     g.add_argument("--native-reset-receipt", help="HEAD native reset release receipt for G0")

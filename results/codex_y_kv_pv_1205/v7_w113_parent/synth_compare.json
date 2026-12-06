@@ -1,0 +1,21 @@
+{
+  "reference": {
+    "io": 15861,
+    "nets": 189294,
+    "instance__count": 165831,
+    "instance__area__stdcell": 29300.6,
+    "instance__count__stdcell": 165811,
+    "instance__count__macros": 20,
+    "instance__area__macros": 684694
+  },
+  "hard_child": {
+    "io": 15862,
+    "nets": 186186,
+    "instance__count": 162608,
+    "instance__area__stdcell": 28875.4,
+    "instance__count__stdcell": 162587,
+    "instance__count__macros": 21,
+    "instance__area__macros": 685709
+  },
+  "scope": "mapped and linked v7 post-synthesis ORFS metrics; area in square microns"
+}

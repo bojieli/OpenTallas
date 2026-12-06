@@ -193,7 +193,8 @@ def hold_blocker(die, state, now):
     """F5: -> None (nothing known), '' (every hold within its eta, no pending event: stay silent) or the blocker text"""
     pend = (state.get("pending_event") or {}).get(die)
     holds = (state.get("holds") or {}).get(die) or []
-    if not pend and not holds:
+    fam = (state.get("family_held") or {}).get(die) or {}
+    if not pend and not holds and not fam:
         return None
     etas, noterm = [], 0
     for h in holds:
@@ -207,9 +208,11 @@ def hold_blocker(die, state, now):
         except ValueError:
             noterm += 1
     overdue = sum(1 for e in etas if e < now)
-    if not pend and holds and not noterm and not overdue:
+    if not pend and holds and not fam and not noterm and not overdue:
         return ""
     parts = [f"blocker: plan event {pend} pending (the wave waits for it)"] if pend else []
+    if fam:
+        parts.append(f"{sum(fam.values())} current-plan row(s) behind family hold(s) with no eta: " + ", ".join(f"{n} {c}" for n, c in sorted(fam.items(), key=lambda kv: -kv[1])))
     if holds:
         parts.append(f"{len(holds)} hold(s): {noterm} without eta, {overdue} overdue" + (f", next eta {min(e for e in etas if e >= now):%m-%d %H:%M}" if any(e >= now for e in etas) else ""))
     return "; ".join(parts)
@@ -338,7 +341,7 @@ def detect(events, now, state=None, parked=PARKED_DEFAULT):
     for r in rows:
         # FLOW-FIX-2045: a row whose type is signed on this plan block is terminal (the wave prints "signed off on this plan block" and never relaunches it) and a row retired by OWNER r711
         # (resign-defer) waits for spare capacity on purpose; neither is stuck (16 s81 / 18 s81_head rows read STUCK-STATE although 28 of 34 were signed)
-        if r.get("_terminal") or r.get("_launch_held"):
+        if r.get("_terminal") or r.get("_launch_held") or r.get("_family_held"):
             continue
         if r.get("status") == "CANCELLED" and r.get("class") == "SUPERSEDED" and r.get("plan_current") == "yes" and (r["die"], r["item"]) not in succ:
             try:
@@ -359,6 +362,7 @@ def load_state(coord):
     st = {"parked": [], "known": [], "rows": [], "eligible": {}}
     configured_pending = {}
     launch_holds = {}
+    families = {}
     try:
         tp = json.load(open(ap / ".tick.progress"))
         if not tp.get("done"):
@@ -367,7 +371,9 @@ def load_state(coord):
     except (OSError, ValueError, TypeError):
         pass
     try:
-        for die, v in (json.load(open(ap / "kit_wave.json")).get("dies") or {}).items():
+        kw = json.load(open(ap / "kit_wave.json"))
+        families = {n: f for n, f in (kw.get("family_hold") or {}).items() if isinstance(f, dict) and not f.get("lifted")}
+        for die, v in (kw.get("dies") or {}).items():
             if isinstance(v, dict):
                 st["known"].append(die)
                 pending = v.get("event_pending")
@@ -418,6 +424,25 @@ def load_state(coord):
             continue
         if r.get("plan_current") == "yes" and r.get("status") == "CANCELLED" and cls in ("SUPERSEDED", "QUEUE-CANCELLED", ""):
             st["eligible"][r["die"]] = st["eligible"].get(r["die"], 0) + 1
+    # FAMILY-HOLD (S81-QUEUE 12-05): the wave refuses family-held rows without a repeating log line, so they read as stuck and the NO-PROGRESS
+    # text named only the per-item holds.  They are held on purpose (not stuck) and are named in the blocker.  A family the wave lifted is open.
+    try:
+        lifted = json.load(open(ap / "kit_wave_state.json")).get("family_hold_lifted") or {}
+    except (OSError, ValueError, AttributeError):
+        lifted = {}
+    held_items = {}
+    for r in st["rows"]:
+        item = r.get("item") or ""
+        if r.get("_terminal") or r.get("plan_current") != "yes" or r.get("status") in ("SIGNED", "RUNNING", "LINT-ADVISORY"):
+            continue
+        for name, f in families.items():
+            hit = lambda key: any(fnmatch.fnmatchcase(item, p) for p in (f.get(key) or ()))
+            if f.get("die") == r.get("die") and hit("match") and not hit("exempt") and lifted.get(name) != f.get("since"):
+                r["_family_held"] = name
+                held_items.setdefault((r["die"], name), set()).add(item)
+                break
+    for (die, name), items in held_items.items():
+        st.setdefault("family_held", {}).setdefault(die, {})[name] = len(items)
     for d in st["known"]:
         st["eligible"].setdefault(d, 0)
     return st

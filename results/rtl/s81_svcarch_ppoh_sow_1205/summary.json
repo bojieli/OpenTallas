@@ -1,0 +1,66 @@
+{
+ "schema": "opentallas.s81_svcarch_bench.v1",
+ "lane": "SVC2 (jobs launched by SVC-ARCH)",
+ "date": "2026-12-05",
+ "host": "epyc8",
+ "vehicle": "16-slice tb_svc_lower H16, ALLQ profile, image all, T=128; wt RTL + apply_svcarch.py",
+ "equivalence": "PENDING",
+ "runs": {
+  "arch_s1": {
+   "expect": "PASS",
+   "verdict": "PASS",
+   "cycles": "3532",
+   "sc": "2048",
+   "sc_err": "0",
+   "se": "2048",
+   "se_err": "0",
+   "pv": "8192",
+   "pv_err": "0",
+   "gw_W": "192",
+   "gw_E": "192",
+   "gw_errors": "0"
+  },
+  "arch_s2": {
+   "expect": "PASS",
+   "verdict": "PASS",
+   "cycles": "3532",
+   "sc": "2048",
+   "sc_err": "0",
+   "se": "2048",
+   "se_err": "0",
+   "pv": "8192",
+   "pv_err": "0",
+   "gw_W": "192",
+   "gw_E": "192",
+   "gw_errors": "0"
+  },
+  "mut_pp_s1": {
+   "expect": "FAIL",
+   "verdict": "FAIL",
+   "cycles": "3532",
+   "sc": "2048",
+   "sc_err": "0",
+   "se": "2048",
+   "se_err": "0",
+   "pv": "8192",
+   "pv_err": "4096",
+   "gw_W": "192",
+   "gw_E": "192",
+   "gw_errors": "0"
+  },
+  "mut_sow_s1": {
+   "expect": "FAIL",
+   "verdict": "FAIL",
+   "cycles": "3532",
+   "sc": "2048",
+   "sc_err": "0",
+   "se": "2048",
+   "se_err": "0",
+   "pv": "8192",
+   "pv_err": "0",
+   "gw_W": "192",
+   "gw_E": "192",
+   "gw_errors": "512"
+  }
+ }
+}

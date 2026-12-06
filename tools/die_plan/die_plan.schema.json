@@ -4523,6 +4523,10 @@
          }
         }
        },
+       "landing_origin_raw": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+       },
        "landing_raw_branches": {
         "type": "array",
         "minItems": 1,
@@ -9701,6 +9705,18 @@
        }
       },
       "write_fall_types": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      },
+      "monitor_write_edge": {
+       "enum": [
+        "rise",
+        "fall"
+       ]
+      },
+      "monitor_edge_types": {
        "type": "array",
        "items": {
         "type": "string"

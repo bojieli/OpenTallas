@@ -60,3 +60,26 @@ def test_core_odb_map_lets_the_witness_see_def_cores(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_MDRC_CORE_ODB_MAP", str(tmp_path / "given.json"))
     monkeypatch.setenv("OT_MDRC_CORE_ODB_MAP", str(MDR.core_odb_map({"ot_core": d}, tmp_path)))
     assert MGD.core_odbs(cores) == {"ot_core": str(other)}
+
+
+def test_rom_only_empty_requires_a_layout_for_sram_and_logic(tmp_path, monkeypatch):
+    import json
+    p = tmp_path / "parent"
+    p.mkdir()
+    monkeypatch.setattr(M, "extract", lambda odb, out: p)
+    out = tmp_path / "result"
+    args = ["--rom-only-empty", "--odb", str(tmp_path / "unused.odb"), "--out", str(out)]
+    for name, expected in (("ot_rom_4096x72_m8", "NA"), ("ot_rom_64x32_m2", "NA"),
+                           ("ot_sram_1r1w_32x546_m1", "UNVERIFIABLE"),
+                           ("ot_qwen_tile_romleaf", "UNVERIFIABLE"), ("ot_rom_64x32_m2_wrapper", "UNVERIFIABLE")):
+        (p / "views.json").write_text(json.dumps({"design": "example", "views": {name: dict(view(), insts=1)}}))
+        M.main(args)
+        assert json.loads((out / "record.json").read_text())["verdict"] == expected
+
+
+def test_rom_only_empty_rejects_memories_left_empty_inside_a_core(tmp_path):
+    import json
+    (tmp_path / "core_ot_a.gds.json").write_text(json.dumps(
+        {"empty_cells": ["ot_rom_4096x274_m8$1", "ot_rom_64x32_m2", "ot_sram_1r1w_32x546_m1"]}))
+    (tmp_path / "core_ot_b.gds.json").write_text(json.dumps({"empty_cells": ["ot_rom_4096x72_m8"]}))
+    assert M.nested_non_rom_empty(tmp_path) == {"ot_a": ["ot_sram_1r1w_32x546_m1"]}

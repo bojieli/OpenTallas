@@ -1,0 +1,51 @@
+{
+  "die": "qwen_kvsys",
+  "base": "ot_dp_clk_landing_cas",
+  "params": {
+    "W": 113,
+    "DEPTH": 4,
+    "CONTROL_STATUS_COPY": 1,
+    "STATUS_REG": 1,
+    "GUARD_REG": 1,
+    "WFALL": 1,
+    "WREG": 1,
+    "DSREP": 8,
+    "RSTREP": 5,
+    "NARROW": 1
+  },
+  "param_order": [
+    "W",
+    "DEPTH",
+    "CONTROL_STATUS_COPY",
+    "STATUS_REG",
+    "GUARD_REG",
+    "WFALL",
+    "WREG",
+    "DSREP",
+    "RSTREP",
+    "NARROW"
+  ],
+  "orient": "ns",
+  "n_inst": 1,
+  "items": [
+    "kv3_pv_v7"
+  ],
+  "bases": [
+    "kv3_pv_v7"
+  ],
+  "uses": [
+    [
+      "kv3_pv_v7",
+      "u_bound.u_cland_i_pvw__u_ctl_req_t",
+      "MX"
+    ]
+  ],
+  "master": "kv_cland_w113_ns_541f9_f17280",
+  "outline_um": [
+    58.752,
+    17.28
+  ],
+  "param_text": "#(.W(113), .DEPTH(4), .CONTROL_STATUS_COPY(1), .STATUS_REG(1), .GUARD_REG(1), .WFALL(1), .WREG(1), .DSREP(8), .RSTREP(5), .NARROW(1))",
+  "generator": "tools/die_plan/cland_ring_master.py",
+  "cells": 3256
+}

@@ -378,6 +378,23 @@ def judge(rec, die=None):
                 period_problem=pprob, legacy_verdict=rec.get("verdict"))
 
 
+def short_scan_guard(rec):
+    """LIB-INTEG 12-05: DRC 0 of this profile is the router's count; a record that carries the database-geometry short scan
+    (signoff.py checks.short_scan) is SIGNED only when that scan PASSed.  Records without the check are unchanged."""
+    c = (rec.get("checks") or {}).get("short_scan")
+    if not c or c.get("verdict") == "PASS":
+        return rec
+    n = c.get("shorts")
+    why = f"short_scan: {c.get('verdict')}" + (f" ({n} different-net metal overlaps in the routed database)" if n else
+                                                f" ({str(c.get('reason') or 'no scan result')[:200]})")
+    rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("short_scan:")] + [why]
+    rec["verdict"] = "NOT SIGNED"
+    for k in ("local_verdict", "release_qualified"):
+        if k in rec:
+            rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    return rec
+
+
 def apply(rec, value=None):
     """signoff.py hook: under the minimal profile, keep the legacy verdict/reasons as legacy_* and set the record's
     verdict/reasons from judge(); legacy profile: the record is returned unchanged (profile='legacy' stamped)."""
@@ -391,7 +408,7 @@ def apply(rec, value=None):
                setup_within_tolerance=j["setup_within_tolerance"], die_period_ps=j["die_period_ps"],
                **({"signed_period_ps": signed_period_ps(rec)} if signed_period_ps(rec) is not None else {}),
                profile_rule="R-MINIMAL + R-PERIOD (OWNER 2026-11-13)")
-    return rec
+    return short_scan_guard(rec)
 
 
 def die_gate_thresholds(value=None):

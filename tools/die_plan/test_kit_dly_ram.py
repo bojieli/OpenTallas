@@ -88,6 +88,13 @@ TYPE = {"outline_um": [1200.0, 900.0], "pad_ram": {"min_flops": 1024, "keepout_u
 PINS = [("i_x", b, "M5", 600.0, 900.0, "N") for b in range(NB)] + [("i_y", b, "M5", 0.0, 450.0, "W") for b in range(64)]
 
 
+def test_planned_outline_matches_staged_sram_lef():
+    lef = ROOT / kr.MACRO_DIR / f"{kr.MACRO}.lef"
+    size = re.search(r"^\s*SIZE\s+([\d.]+)\s+BY\s+([\d.]+)\s*;", lef.read_text(), re.MULTILINE)
+    assert size is not None
+    assert kr.MACRO_UM == tuple(map(float, size.groups()))
+
+
 def test_plan_chunks_sites_and_counts():
     txt = bound_text()
     chunks, st, cand = kr.plan(txt, TYPE, PINS, kr.cfg_of(TYPE))

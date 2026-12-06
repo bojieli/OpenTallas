@@ -1,0 +1,151 @@
+{
+ "schema": "opentallas.abstract_exact.v4",
+ "base": "/dev/shm/CODEX-Y/full/macros/ot_qwen_tp8_pv_join_t.lef",
+ "base_sha256": "dd2dfba96f1989dd9381274a92e885b312b490fa7c5d7586d8796f49d0dd34a0",
+ "detail": "base-detail.lef",
+ "detail_sha256": "cb984387c514165cc3da80893bb189e4ba0d46f49504b8db91a368bf9c229501",
+ "layers": [
+  "M4",
+  "M5"
+ ],
+ "blanket": {
+  "M4": {
+   "obs_pct": 100.0,
+   "rects": 1,
+   "metal_pct": 17.07
+  },
+  "M5": {
+   "obs_pct": 100.0,
+   "rects": 1,
+   "metal_pct": 14.57
+  }
+ },
+ "stale": {},
+ "obs_before": {
+  "M4": [
+   100.0,
+   1
+  ],
+  "M5": [
+   100.0,
+   1
+  ],
+  "M6": [
+   0.0,
+   0
+  ],
+  "M7": [
+   0.0,
+   0
+  ]
+ },
+ "splice": {
+  "rects": {
+   "M4": 92687,
+   "M5": 16188
+  },
+  "pin_clear": null,
+  "pg_pin_layers": {
+   "VSS": [
+    "M5"
+   ],
+   "VDD": [
+    "M5"
+   ]
+  },
+  "problems": []
+ },
+ "pin_stack_rects": 5936,
+ "pin_wire_merge": {
+  "merged_rects": 5477,
+  "pins": 4992,
+  "skipped_long": 0
+ },
+ "pin_metal_to_obs": {},
+ "regrow": {
+  "M4": {
+   "grow_um": 0.048,
+   "exact_rects": 89222,
+   "rects": 193670,
+   "exact_area_pct": 16.36,
+   "blocked_pct": 56.58,
+   "slivers_found": 5218,
+   "regrown": 5047,
+   "dropped": 171
+  },
+  "M5": {
+   "grow_um": 0.048,
+   "exact_rects": 14176,
+   "rects": 48145,
+   "exact_area_pct": 14.03,
+   "blocked_pct": 44.27,
+   "slivers_found": 1154,
+   "regrown": 1064,
+   "dropped": 90
+  }
+ },
+ "real_metal_exposed_um2": {},
+ "pin_rects_added": 16405,
+ "view_eol_lint": {
+  "verdict": "EOL-REMAINS",
+  "before": {
+   "M4": {
+    "pins": 1
+   }
+  },
+  "after": {
+   "M4": {
+    "pins": 1
+   }
+  },
+  "moved": 0,
+  "changed": false
+ },
+ "check_ok": false,
+ "obs_after": {
+  "M4": [
+   56.58,
+   193670
+  ],
+  "M5": [
+   44.27,
+   48145
+  ],
+  "M6": [
+   0.0,
+   0
+  ],
+  "M7": [
+   0.0,
+   0
+  ]
+ },
+ "lef_bytes_before": 669933,
+ "lef_bytes_after": 11533564,
+ "obs_rects_before": 4704,
+ "obs_rects_after": 257930,
+ "pins_without_access": [],
+ "pin_eol": {
+  "M4": {
+   "pins": 4,
+   "shapes": 5,
+   "example": [
+    "ts1[30]",
+    [
+     281,
+     9180,
+     297,
+     9204
+    ],
+    [
+     289,
+     9228,
+     4742,
+     9252
+    ]
+   ]
+  }
+ },
+ "out_sha256": "4435dff37bed48e06b8e11201b5ec0c2fc1645e22de205b48e8c388a16d1f2fb",
+ "verdict": "CHECK-FAIL"
+}

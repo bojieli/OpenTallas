@@ -1,0 +1,39 @@
+{
+  "type": "kv3_pv_v7e",
+  "stage": "clock-only global routing",
+  "baseline_host": "epyc7",
+  "baseline_kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100k-r5b-1203/items/kv3_pv_v7e/attempt_4/gen/kv3_pv_v7e",
+  "baseline_logs": [
+    "run/logs/asap7/dp_kv3_pv_v7e/base/5_1_grt.log",
+    "run/reports/asap7/dp_kv3_pv_v7e/base/congestion_clock_first.rpt"
+  ],
+  "legacy_grid_cell": [
+    1872,
+    161
+  ],
+  "local_edge_capacity": 18,
+  "weighted_usage_before": 3609,
+  "abort_limit": 3400,
+  "source_nets_at_reported_edge": 15,
+  "vertical_edges_over_3000_in_saved_report": 101,
+  "distinct_clock_nets_on_these_edges": 18,
+  "buffer_instances_checked": 36,
+  "instances_actually_displaced": 32,
+  "x_columns_before": 1,
+  "x_columns_after": 9,
+  "preserved_constraint_ps": 833,
+  "ndr_preserved": "CTS_NDR_0",
+  "placement_check": "PASS",
+  "corrected_replay_log": "epyc7:/dev/shm/CODEX-Y/clockpilot/clock-pg.log",
+  "pg_track_guard_count": 4465,
+  "obs_sliver_cells_cut": 27820,
+  "selected_clock_nets": 8424,
+  "routed_nets": 8421,
+  "final_clock_overflow": 0,
+  "wire_vias": 284395,
+  "global_routing_time": "00:02:27",
+  "full_signal_route": null,
+  "router_drc": null,
+  "fresh_final_odb_drc": null,
+  "release_timing": null
+}

@@ -1,0 +1,21 @@
+{
+  "method": "restore a single local rectangle from the original M4 blanket",
+  "original_failed_receipt_sha256": "dbd3d33b907e1cbab7cb472a5254dc031bf60a5d567bcbc46d3c85a4f8710f42",
+  "view_sha256": "9722b9ac085cbb8c0e3cf74fced0b25f195997613f8bcb7cfa8b19903435e812",
+  "pins_unchanged": true,
+  "obs_removals": 0,
+  "pins_without_access": [],
+  "static_eol": {},
+  "pin": "ts1[360]",
+  "guard_rect_nm": [
+    0,
+    61260,
+    6245,
+    62052
+  ],
+  "routing_layers": [
+    "M4",
+    "M5"
+  ],
+  "base_sha256": "dd2dfba96f1989dd9381274a92e885b312b490fa7c5d7586d8796f49d0dd34a0"
+}

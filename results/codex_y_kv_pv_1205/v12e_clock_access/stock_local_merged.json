@@ -1,0 +1,101 @@
+{
+ "merged_markers": 2375,
+ "parent_only_markers": 8,
+ "macros_only_markers": 2360,
+ "new_markers": 7,
+ "new_hardcore": 7,
+ "new_unchecked": 0,
+ "new_parent": 0,
+ "per_category": {
+  "'V5.S.1-2-3'": {
+   "HARDCORE": 7
+  }
+ },
+ "new": [
+  {
+   "category": "'V5.S.1-2-3'",
+   "bbox": [
+    241.884,
+    898.672,
+    241.908,
+    898.704
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "kv3_pv_pair"
+  },
+  {
+   "category": "'V5.S.1-2-3'",
+   "bbox": [
+    241.884,
+    1192.432,
+    241.908,
+    1192.464
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "kv3_pv_pair"
+  },
+  {
+   "category": "'V5.S.1-2-3'",
+   "bbox": [
+    241.884,
+    138.096,
+    241.908,
+    138.128
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "kv3_pv_pair"
+  },
+  {
+   "category": "'V5.S.1-2-3'",
+   "bbox": [
+    241.884,
+    431.856,
+    241.908,
+    431.888
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "kv3_pv_pair"
+  },
+  {
+   "category": "'V5.S.1-2-3'",
+   "bbox": [
+    840.636,
+    431.856,
+    840.66,
+    431.888
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "kv3_pv_pair"
+  },
+  {
+   "category": "'V5.S.1-2-3'",
+   "bbox": [
+    840.636,
+    898.672,
+    840.66,
+    898.704
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "kv3_pv_pair"
+  },
+  {
+   "category": "'V5.S.1-2-3'",
+   "bbox": [
+    840.636,
+    138.096,
+    840.66,
+    138.128
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "kv3_pv_pair"
+  }
+ ],
+ "halo_um": 1.0
+}

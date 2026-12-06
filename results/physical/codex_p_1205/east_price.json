@@ -1,0 +1,18 @@
+{
+ "hgi_WS_0": {
+  "tN": "L475",
+  "eN": "L472",
+  "prior_tN": 9,
+  "prior_eN": 9,
+  "tN_cycles": 26,
+  "eN_cycles": 26
+ },
+ "hgi_ES_0": {
+  "tN": "L411",
+  "eN": "L408",
+  "prior_tN": 9,
+  "prior_eN": 9,
+  "tN_cycles": 26,
+  "eN_cycles": 26
+ }
+}

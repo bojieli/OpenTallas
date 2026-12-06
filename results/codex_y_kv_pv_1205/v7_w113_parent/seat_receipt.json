@@ -1,0 +1,56 @@
+{
+  "source_sha256": "99793e6e91e33e8c48f0658d798e04aa6d0aa7be16c4d70da0742e43de3b3814",
+  "plan": "/dev/shm/CODEX-Y/ring-parent/source/physical/die_plan/qwen_kvsys/plan_of_record/CODEX_Y_HARD113.json",
+  "module": "kv_cland_w113_ns_541f9_f17280",
+  "bind": [
+    {
+      "inst": "cl_i_pvw__u_ctl_req_t",
+      "physical_inst": "u_bound.u_cland_i_pvw__u_ctl_req_t",
+      "master": "kv_cland_w113_ns_541f9_f17280",
+      "base": "ot_dp_clk_landing_cas",
+      "params": {
+        "W": 113,
+        "DEPTH": 4,
+        "CONTROL_STATUS_COPY": 1,
+        "STATUS_REG": 1,
+        "GUARD_REG": 1,
+        "WFALL": 1,
+        "WREG": 1,
+        "DSREP": 8,
+        "RSTREP": 5,
+        "NARROW": 1
+      },
+      "cycles_changed": 0
+    }
+  ],
+  "clock_tap": {
+    "budget_owner": "SIGNED:kv_cland_w113_ns_541f9_f17280/signoff.json sha256 9cfb4a00dcd879b671f5e764122aebfa355e24c808ac1f7d876155fc57efabac",
+    "insertion_basis": "pin_register_mean SPEF n=203 (kv_cland_w113_ns_541f9_f17280 signed view)",
+    "insertion_ff_ps": 193.664,
+    "insertion_ps": 255.991,
+    "kind": "core",
+    "name": "cl_i_pvw__u_ctl_req_t.clk",
+    "note": "CODEX-Y: hard ring core clock pin on its own early tap (KV-ASTK-EARLYTAP form; signed clock_contract means; hard_ring_seat.py)",
+    "xy": [
+      399.816,
+      1477.5
+    ]
+  },
+  "origin_um": [
+    371.52,
+    1477.44
+  ],
+  "track_offset_um": [
+    0.012,
+    0.012
+  ],
+  "obstacles": 1038,
+  "pin_um": [
+    284.064,
+    1517.984
+  ],
+  "native_cells": 3256,
+  "soft_kind": null,
+  "ports": 243,
+  "view": "/dev/shm/CODEX-Y/ring-parent/explicit-model/view"
+}

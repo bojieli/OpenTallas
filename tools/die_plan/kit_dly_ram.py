@@ -50,7 +50,7 @@ INLANE = re.compile(r"^([A-Za-z_]\w*)_q\[(\d+)\]$")
 IDENT = re.compile(r"[A-Za-z_]\w*")
 MACRO = "ot_sram_1r1w_128x256_m1_r2c2"
 MACRO_DIR = "physical/asap7_memory_macros_v2/ot_sram_1r1w_128x256_m1_r2c2"
-MACRO_UM = (94.824, 41.04)
+MACRO_UM = (94.824, 41.064)
 WM, DMAX, DMIN_RAM = 256, 130, 4
 DEFAULTS = dict(min_d=8, min_flops=4096, hop_um=300.0, clear_um=10.0, edge_um=10.0, grid_um=4.32, max_macros=16, max_resid=8,
                 keepout_um=(), wide_min_d=0)

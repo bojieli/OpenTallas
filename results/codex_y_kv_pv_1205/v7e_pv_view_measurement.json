@@ -1,0 +1,48 @@
+{
+  "type": "kv3_pv_v7e",
+  "period_ps": 833,
+  "stages": "matching 4_cts databases before the pre-GRT clock placement hook",
+  "model": "routecut.py placed-pin pattern-routing estimate",
+  "stock": {
+    "segments": 334459,
+    "bin_um": 5.0,
+    "max_layer": "M8",
+    "overflow_h": 2405,
+    "overflow_v": 3504,
+    "n_cuts": 4,
+    "verdict": "FAIL",
+    "usage": 0.1955
+  },
+  "exact": {
+    "segments": 334863,
+    "bin_um": 5.0,
+    "max_layer": "M8",
+    "overflow_h": 162,
+    "overflow_v": 155,
+    "n_cuts": 0,
+    "verdict": "PASS",
+    "usage": 0.1746
+  },
+  "master": "kv3_pv_pair",
+  "instances_rebound": 8,
+  "pins_per_master": 1670,
+  "clock_pin_restored": "s1__clk[0]",
+  "master_obstructions": [
+    10221,
+    251529
+  ],
+  "changed_view_layers": [
+    "M4",
+    "M5"
+  ],
+  "base_lef_sha256": "25ada09fdd3be06646804a725d7d828bf962fdc92e2f6c5458c1f2f1d7c2fa39",
+  "exact_lef_sha256": "6216df818b34a867da5f8caec47a6a71a45486807366f62c60cfbf1976217ace",
+  "view_origin": "epyc10:/srv/opentallas-scratch2/claude/abstract-exact/formed5/kv3_pv_pair_25ada09f",
+  "geometry_placement_and_per_pin_net_check": "passed for all eight instances",
+  "eol_static_check": "VIEW_EOL_RULE PASS",
+  "evidence": "epyc9:/dev/shm/CODEX-Y/overcore/{cuts.log,physical.log}",
+  "full_global_overflow": null,
+  "router_drc": null,
+  "fresh_final_odb_drc": null,
+  "merged_drc": null
+}

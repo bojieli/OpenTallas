@@ -1,0 +1,147 @@
+{
+  "scope": "Isolated eight-clock fixture, exact v12e parent tap and macro coordinates. Native router log and fresh check on fixture ODB. The whole-row 5_2 count remains separate.",
+  "plan_sha256": "38aec38c09bc8b8be5cb83670e2a1dc0f50313aa3b565041f6d7d8c8b82ba982",
+  "comparison": [
+    {
+      "arm": "stock",
+      "def_sha256": "d5199d50921d6bbba6e89e3c729f2f65b58108ed9f9603c61082cbd7d286d5d0",
+      "routed_clock_nets": 8,
+      "router_log_and_report_markers": 0,
+      "fresh_check_markers": 0,
+      "design_is_routed": true,
+      "v5_sites_dbu": [
+        [
+          241896,
+          138144
+        ],
+        [
+          241896,
+          431904
+        ],
+        [
+          241896,
+          1192416
+        ],
+        [
+          241896,
+          898656
+        ],
+        [
+          840648,
+          431904
+        ],
+        [
+          840648,
+          1192160
+        ],
+        [
+          840648,
+          898656
+        ],
+        [
+          840648,
+          138144
+        ]
+      ],
+      "new_local_merged_markers": 7,
+      "geometric_shorts": 0
+    },
+    {
+      "arm": "child_via_obstructions",
+      "def_sha256": "c5e3edd50d38ba8aaa3cca0f94b60b17995478a3196204d5c78a2f31f8bfe8a5",
+      "routed_clock_nets": 8,
+      "router_log_and_report_markers": 0,
+      "fresh_check_markers": 0,
+      "design_is_routed": true,
+      "v5_sites_dbu": [
+        [
+          241896,
+          138208
+        ],
+        [
+          241896,
+          431968
+        ],
+        [
+          241896,
+          1192352
+        ],
+        [
+          241896,
+          898592
+        ],
+        [
+          840648,
+          431968
+        ],
+        [
+          840648,
+          1192160
+        ],
+        [
+          840648,
+          898400
+        ],
+        [
+          840648,
+          138400
+        ]
+      ],
+      "new_local_merged_markers": 0,
+      "geometric_shorts": 0
+    },
+    {
+      "arm": "parent_via_obstructions",
+      "def_sha256": "f57c8e592987ca195e227eff3666aa26bd6f446433ee857fec6c9b0e4dd7054e",
+      "routed_clock_nets": 8,
+      "router_log_and_report_markers": 0,
+      "fresh_check_markers": 0,
+      "design_is_routed": true,
+      "v5_sites_dbu": [
+        [
+          241896,
+          138208
+        ],
+        [
+          241896,
+          431968
+        ],
+        [
+          241896,
+          1192352
+        ],
+        [
+          241896,
+          898592
+        ],
+        [
+          840648,
+          431968
+        ],
+        [
+          840648,
+          1192160
+        ],
+        [
+          840648,
+          898400
+        ],
+        [
+          840648,
+          138400
+        ]
+      ],
+      "new_local_merged_markers": 0,
+      "geometric_shorts": 0,
+      "obstructions_added": 48,
+      "repeat_obstructions_added": 0
+    }
+  ],
+  "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",
+  "clip_um": [
+    12,
+    12
+  ],
+  "fixture_strict_merged": "ERROR: kv3_pv_pair>ot_sram_1r1w_32x128_m1 missing GDS",
+  "missing_sram_intersections_with_test_windows": 0
+}

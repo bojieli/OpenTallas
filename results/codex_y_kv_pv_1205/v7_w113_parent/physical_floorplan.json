@@ -1,0 +1,26 @@
+{
+  "master": "kv_cland_w113_ns_541f9_f17280",
+  "instance": "u_bound.u_cland_i_pvw__u_ctl_req_t",
+  "orientation": "MX",
+  "status": "LOCKED",
+  "bbox_dbu": [
+    371532,
+    1477452,
+    430284,
+    1494732
+  ],
+  "dbu_per_um": 1000,
+  "iterms": 245,
+  "unconnected": [],
+  "clock": "clk_c14",
+  "fclk": "fclk_in_i_pvw__u_ctl_req_t[0]",
+  "power": {
+    "VDD": "VDD",
+    "VSS": "VSS"
+  },
+  "num_io": 15864,
+  "plan_pins": 15806,
+  "checked_input_bits": 113,
+  "distinct_output_nets": 113,
+  "forwarded_clock_top_bit": 0
+}

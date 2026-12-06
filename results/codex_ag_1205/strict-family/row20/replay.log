@@ -1,0 +1,8 @@
+ot-run: DRAIN: epyc13 DRAINING (114 of 100000 GB scratch free): --dir /srv/opentallas-scratch2/claude/CODEX-AG/strict-regenerated already holds data there, the job may run there
+ot-run: epyc13         admits     0 GB (avail 364, reserve 0, fresh 0, peak 321.1, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 230/96 running 55 disk 114 GB 
+ot-run: -> epyc13 (will queue: admits 0 GB < 64 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/d6fb421913ee (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 64G is charged 6G (SIMPLE_PEAK: MemAvailable 363 - 48 headroom - 279 expected growth of 55 running [stage peaks 279 GB over 59 build procs] (x0) - 0 unstarted = 36 GB vs expected peak 6 GB of class 'replay.sh' (p90 of its completed runs, else the request), admissible 36 GB); the cap stays 64G
+ot-heavy: admitted on mighty-parakeet as oth-ubuntu-3436241-1796498188 after 2 s
+{"verdict": "ERROR", "problems": ["merged-GDS DRC run rc 1 (see /srv/opentallas-scratch2/claude/CODEX-AG/strict-regenerated/merged/run.log)"]}
+ot-run: RAN on epyc13 (unit oth-ubuntu-3436241-1796498188): exit 2

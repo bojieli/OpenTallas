@@ -2,7 +2,10 @@
 """Full merged-layout DRC of one routed block that contains macros (OWNER 11-30: required before such a block counts as signed
 off), plus the static view check that explains the C-HIDDEN-MACRO-SHORT class without a DRC run.
 
-  merged_drc_record.py --odb 6_final.odb --def 6_final.def[.zst] [--cores DIR]... --out OUT [--static-only]
+  merged_drc_record.py --odb 6_final.odb --def 6_final.def[.zst] [--cores DIR]... --out OUT [--static-only] [--rom-only-empty]
+
+--rom-only-empty includes SRAM, PHY and logic wrappers in the search for physical cores. Only generated ROM leaves
+may remain empty at the parent or underneath a selected core. Use a fresh output directory for a separate audit.
 
 DIR holds one sub-directory per candidate core build, each with its signed 6_final.odb (+ optionally 6_final.def[.zst]).
 Steps: (1) dump every block-macro master AS THE ROUTER SAW IT from the block's own ODB (geometry + LEF); (2) for every
@@ -39,6 +42,23 @@ TOL = 0.002
 
 def generated(master):
     return re.match(GENERATED, master) is not None
+
+
+def generated_rom(master):
+    """The memory compiler's ROM leaf names. Logic wrappers need their own layout."""
+    return re.fullmatch(r"ot_rom_\d+x\d+_m\d+", master) is not None
+
+
+def nested_non_rom_empty(mgd):
+    """--rom-only-empty: -> {core master: [non-ROM cells its layout built in this run carries empty]}.  Core builds take no
+    --allow-empty, and merged_gds_drc lets generated memories stay empty inside a core; this policy does not."""
+    got = {}
+    for p in sorted(Path(mgd).glob("core_*.gds.json")):
+        cells = sorted(c for c in json.loads(p.read_text()).get("empty_cells") or []
+                       if not generated_rom(re.sub(r"\$\d+$", "", c)))    # KLayout renames repeated nested leaves NAME$N
+        if cells:
+            got[p.name[len("core_"):-len(".gds.json")]] = cells
+    return got
 
 
 def extract(odb, out, mem_gb=48):
@@ -263,6 +283,8 @@ def main(argv=None):
     ap.add_argument("--signoff", help="the block's sign-off record (default: signoff.json beside --odb)")
     ap.add_argument("--core-cache", help="where core extractions are kept (default OUT/cores)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--rom-only-empty", action="store_true",
+                    help="require physical interiors for every instantiated non-ROM master, including nested cells")
     ap.add_argument("--static-only", action="store_true")
     ap.add_argument("--mem-gb", type=int, default=64)
     a = ap.parse_args(argv)
@@ -291,9 +313,13 @@ def main(argv=None):
         parent = json.loads((extract(a.odb, out / "p") / "views.json").read_text())
         views = parent["views"]
         rec.update(design=parent["design"], macros={m: v["insts"] for m, v in views.items()})
-        hard = sorted(m for m in views if not generated(m))
+        if a.rom_only_empty:
+            rec["empty_policy"] = "rom-only"
+        exempt = generated_rom if a.rom_only_empty else generated
+        hard = sorted(m for m in views if not exempt(m))
         if not hard:
-            return done("NA", why="only generated memory / hard-IP abstract macros (no layout exists)" if views else "no macro instances")
+            reason = "only generated ROM macros" if a.rom_only_empty else "only generated memory / hard-IP abstract macros (no layout exists)"
+            return done("NA", why=reason if views else "no macro instances")
         chosen, missing, static, usual = {}, {}, {}, {}      # usual[m] = the pick without database knowledge, where it differs
         for m in hard:
             want, unnamed, geom = named_source(m, views[m], registry, libs.get(m))
@@ -373,7 +399,7 @@ def main(argv=None):
                 else:
                     (out / "coredef" / m).mkdir(parents=True, exist_ok=True)
                     cores.append("%s=%s" % (m, plain_def(src, out / "coredef" / m / (m + ".def"))))
-            empty = sorted(set(lefs) - set(chosen))
+            empty = sorted(m for m in set(lefs) - set(chosen) if not a.rom_only_empty or generated_rom(m))
             cmd = [sys.executable, "-I", str(HERE / "merged_gds_drc.py"), "run", "--parent-def", str(pdef), "--design", parent["design"],
                    "--out", str(out / "mgd"), "--mem-gb", str(a.mem_gb)]
             for c in cores:
@@ -431,6 +457,12 @@ def main(argv=None):
                         % (", ".join(names), ", ".join(sorted(v["nested_logic_empty"]))))
         if v["verdict"] != "PASS":
             return done("ERROR", why=str(v.get("problems"))[:600])
+        inner = nested_non_rom_empty(out / "mgd") if a.rom_only_empty else {}
+        if inner:
+            names = sorted({c for cells in inner.values() for c in cells})
+            rec["rom_only_nested_empty"] = inner
+            return done("UNVERIFIABLE", why="no matching core layout for %s: non-ROM cells empty inside the filled core(s) %s"
+                        % (", ".join(names), ", ".join(sorted(inner))))
         if missing:
             return done("UNVERIFIABLE", why="cores checked pass; no matching core layout for %s: regenerate the core GDS"
                         % ", ".join(sorted(missing)))
