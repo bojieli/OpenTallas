@@ -20,14 +20,33 @@ def read_kit(path):
     tables = {}
     macros = MACRO.findall(read("macro_place.tcl"))
     tables["macro_sites"] = {n: (*xy((x, y)), o) for n, x, y, o in macros}
-    taps = re.findall(r"^place_pin -pin_name (clk\w*) -layer \w+ -location \{([\d.]+) ([\d.]+)\}", read("io.tcl"), re.M)
-    tables["clock_pins"] = {n: xy((x, y)) for n, x, y in taps}
+    pins = {}
+    for line in read("io.tcl").splitlines():
+        if not line.startswith("place_pin "):
+            continue
+        fields = split(line.split(";#", 1)[0])
+        opts = dict(zip(fields[1::2], fields[2::2]))
+        name = opts["-pin_name"]
+        if name in pins:
+            raise ValueError(f"{path}: duplicate physical pin {name}")
+        pins[name] = (opts["-layer"], *xy(split(opts["-location"])), *xy(split(opts["-pin_size"])))
+    clocks = {n for n in pins if re.fullmatch(r"clk(?:_t\d+|_c\d+)?", n)}
+    tables["clock_pins"] = {n: pins[n] for n in clocks}
+    tables["other_pins"] = {n: shape for n,shape in pins.items() if n not in clocks}
     landing = re.findall(r"^set (cland_(?:optional_)?groups) \{\n(.*?)\n\}", read("landing_placement.tcl"), re.M | re.S)
     tables["landing_windows"] = {kind+":"+tag+":"+name: xy(split(rect)) for kind, body in landing
                                  for name, rect, tag in (split(row) for row in split(body))}
     ft = re.findall(r"^dict set ff_bit_sites \{([^}]+)\} \{([\d.]+) ([\d.]+)\}", read("ft_bit_sites.tcl"), re.M)
     tables["ft_bit_sites"] = {name: xy((x,y)) for name,x,y in ft}
+    stations = {}
+    for line in read("ft_stations.txt").splitlines():
+        if line.startswith("#") or not line.strip():
+            continue
+        slot, depth, entry, exit_, *points = line.split()
+        stations[slot] = (depth, entry, exit_, *xy(points))
+    tables["ft_station_records"] = stations
     prefix = "rs_place_all [dict create "
+    other_calls = {}
     for line in read("istations.tcl").splitlines():
         if line.startswith(prefix):
             fields = split(line.removeprefix(prefix).removesuffix("]"))
@@ -50,6 +69,12 @@ def read_kit(path):
             if m:
                 tables.setdefault("bus:"+m[1], {}).update(
                     {f"{m[2]}:{i}": xy(split(v)) for i,v in enumerate(split(points))})
+        elif m := re.match(r"^([a-zA-Z]+_\w+) ", line):
+            # A new placement/graph hook must remain visible even when its semantics are unknown here.
+            name = m[1]
+            other_calls.setdefault(name, []).append(line)
+    tables["other_istation_calls"] = {name: (len(lines), hashlib.sha256("\n".join(lines).encode()).hexdigest())
+                                       for name,lines in other_calls.items()}
     required = {"macro_sites","clock_pins","landing_windows","ft_bit_sites","relay_sites",
                 "native_bank_sites","bus:leafdn_i0","bus:leafup_o0"}
     missing = sorted(k for k in required if not tables.get(k))
