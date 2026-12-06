@@ -1,0 +1,6 @@
+quick-timing/tt/sta.log:SO STD_WNS_MAX -22.40
+quick-timing/tt/sta.log:SO STD_WNS_MIN 1.71
+quick-timing/tt/sta.log:SO STD_MIN_NONPORT n 0 wns 0.00 core_n 0 core_wns 0.00
+quick-timing/ff/sta.log:SO STD_WNS_MAX 0.00
+quick-timing/ff/sta.log:SO STD_WNS_MIN 0.43
+quick-timing/ff/sta.log:SO STD_MIN_NONPORT n 0 wns 0.00 core_n 0 core_wns 0.00

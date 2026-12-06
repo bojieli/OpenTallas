@@ -1,0 +1,8 @@
+    845 clk
+      1 clk_c1
+      1 clk_c2
+      1 clk_c3
+      1 clk_c4
+   1004 clk_t1
+    573 clk_t2
+   3396 clk_t3

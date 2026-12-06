@@ -1,0 +1,3 @@
+The combined four-buffer plus one-flop launch retap passed the exact extracted timing readback. At 833 ps, TT setup WNS is -22.40 ps and FF hold WNS over all paths is +0.43 ps with no negative endpoints. The TT worst endpoint moved to e4 q_data_in[126], with the original e0 q_data_in[201] at -22.29 ps. Both corners consumed fresh clock tap data for all eight source ports.
+
+Native router DRC 0 and antenna violations 0 came from epyc13 unit oth-ubuntu-180111-1796553187. On epyc8 the routed stage and extracted stage were each copied with SHA-256 validation. Native-clock timing readback unit oth-ubuntu-1479465-1796556866 completed. Merged DRC unit oth-ubuntu-1607860-1796557051 and formal sign-off with the all-layer short scan and routed export are pending.
