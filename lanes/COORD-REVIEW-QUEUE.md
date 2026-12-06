@@ -76789,3 +76789,4 @@ epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc
 epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
 epyc8 btstream active most_recent_odb=3_place.odb | [WARNING STA-0450] virtual clock vclk can not be propagated.
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
+- 2026-12-06 01:29 PST STATE [QC-PUB watcher] PB[] R002U[running 1 row_gate: light fork off, ordinary fork: --keep-tree/--keep-fork needs a materialized fork ] CBX[('cbx_q10__cl89936551', 'r002r_1205', 'ENQUEUED', 'RUNNING', 'geom'), ('cbx_q10__cl89936551', 'r002t_1205', 'RUNNING', None, 'kit_rtl'), ('cbx_q10__cl89936551_h', 'r002r_1205', 'ENQUEUED', 'RUNNING', 'geom'), ('cbx_q10__cl89936551_h', 'r002t_1205', 'RUNNING', None, 'kit_rtl')]
