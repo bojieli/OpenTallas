@@ -1544,3 +1544,4 @@ time	die	signed_types	signed_cores
 2026-12-05 17:05 505 s81=72+48t head=5+26t qc=67+100t kv=83+10t hbm=90+4t any=635 defer=head:4,kv:1,qc:6 retired=head:1,kv:14,qc:74,s81:30 auto
 2026-12-05 17:32:41 PST	AUTOPILOT +1 qwen_compute/coll_ft__cla4a25d77 signed off (signoff + routed LEC EQUIVALENT all_shown) archive epyc10:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/coll_ft__cla4a25d77__eb1e73448b view /srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/coll_ft__cla4a25d77__eb1e73448b/view/coll_ft__cla4a25d77
 2026-12-05 18:05 504 s81=72+48t head=5+26t qc=67+100t kv=82+10t hbm=90+4t any=634 defer=head:4,kv:1,qc:6 retired=head:1,kv:14,qc:74,s81:30 auto
+2026-12-05 19:05 505 s81=72+48t head=5+26t qc=68+100t kv=82+10t hbm=90+4t any=635 defer=head:4,kv:1,qc:6 retired=head:1,kv:14,qc:74,s81:30 auto
