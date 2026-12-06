@@ -236,3 +236,4 @@ c92647a21554	src	s81_head	hd_host@2	KW-FIX-22	KW-FIX-22 10:3x COORD 10:2x (5): s
 0b4201d1600c	hub	s81_head	hd_st_n3_turn@1	COORD	SELFCONT kit_resume runtime root scanner fixed; only this attempt had the confirmed BIGDIR root error
 0b4201d1600c	hub	s81	dsdv_slice_lepe_nh_mus_C__t1@3	COORD	Late result from prior wave worker; exact kit_resume BIGDIR runtime-root scan
 bb571e585ad9	hub	s81	serdes__t15__cla2127225@5	COORD	Retired gen cohort ac15acf omitted staged output_net_identity despite OT_SERDES_FINAL_BIND=1; promoted snapshot has exact scripts
+bb571e585ad9	hub	s81	serdes__t3@2	COORD	Retired ac15acf generator omitted staged output_net_identity.tcl and finish hook despite OT_SERDES_FINAL_BIND=1; promoted runtime has exact helpers. Canonical wave lineage is separate from the already-live private CTS continuation.
