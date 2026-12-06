@@ -1,59 +1,82 @@
-lane	die	classes	agent	model	last_post	post_age_h	status	integrator	evidence
-QC-RESIDUE	QC	SU_C, sul1, coll_core, sle_ctl	-	sonnet-default	2026-12-06 01:42	5	live	QC-PUB	running ot-run job
-QC-PUB	QC	live QC publisher; holds the re-sign-defer rows; QC notices of dead lanes land here	-	sonnet-default	2026-12-06 04:01	2	live	QC-PUB	post 2026-12-06 04:01
-VIS-REOWN	ALL	render census, VIS-CAUSES	a8d3b2a5bc9130a3e	agent-id-fable-or-sonnet	2026-12-06 06:25	0	live	COORD	post 2026-12-06 06:06
-CODEX-HARVEST3	-	2026-12-06 05:10	live	codex	2026-12-06 04:01	2	live		
-CODEX2-BFT	-	2026-12-06 04:36	live	codex	2026-12-05 20:36	10	stale-post-10h		
-CODEX2-HEADDIE	-	2026-12-06 05:50	live	codex	2026-12-06 06:20	0	live		
-CODEX2-KVEVEN	-	2026-12-06 04:30	live	codex	2026-12-06 04:30	2	live		
-CODEX2-LEAF74	-	2026-12-06 04:39	live	codex	2026-12-06 06:38	0	live		
-CODEX2-SERDES	-	2026-12-06 05:52	live	codex	2026-12-06 06:27	0	live		
-CODEX3-COLHOLD	-	2026-12-06 05:52	live	codex	2026-12-06 06:31	0	live		
-CODEX3-COLREP	-	2026-12-06 06:04	live	codex	2026-12-06 06:38	0	live		
-CODEX3-HEADCLK	-	2026-12-06 06:00	live	codex	2026-12-06 06:44	0	live		
-CODEX3-KVEA	-	2026-12-06 06:01	live	codex	2026-12-06 06:32	0	live		
-CODEX3-KVEC	-	2026-12-06 04:54	live	codex	2026-12-06 04:54	1	ENDED-codex		Codex agent ended (REVIEW-R10 item 8); post refreshed by monitor only
-CODEX3-KVPC	-	2026-12-06 06:04	live	codex	2026-12-06 06:25	0	live		
-CODEX3-KVPVROW	-	2026-12-06 04:09	live	codex	2026-12-06 04:09	2	ENDED-codex		Codex agent ended (REVIEW-R10 item 8); post refreshed by monitor only
-CODEX3-LEAFREP	-	2026-12-06 06:03	live	codex	2026-12-06 06:29	0	live		
-CODEX3-QCNKH	-	2026-12-06 05:24	live	codex	2026-12-06 05:24	1	ENDED-codex		Codex agent ended (REVIEW-R10 item 8); post refreshed by monitor only
-CODEX3-QCSEAM	-	2026-12-06 05:58	live	codex	2026-12-06 06:30	0	ENDED-codex		Codex agent ended (REVIEW-R10 item 8); post refreshed by monitor only
-CODEX3-SERDES	-	2026-12-06 06:05	live	codex	2026-12-06 06:30	0	live		
-CODEX3-SVCRT	-	2026-12-06 05:55	live	codex	2026-12-06 06:36	0	live		
-COUNT-INTEG-2	-	2026-12-06 06:06	live	agent-id-fable-or-sonnet	2026-12-06 06:06	0	live		
-DIECLK	-	2026-12-06 05:42	live	agent-id-fable-or-sonnet	2026-12-06 06:41	0	live		
-DSDV-PG	-	2026-12-06 04:07	live	agent-id-fable-or-sonnet	2026-12-06 06:37	0	live		
-ECO-GUARD	-	2026-12-06 04:59	live	agent-id-fable-or-sonnet	2026-12-06 04:59	1	live		
-FLEET-OPS-R	FLEET	-	2026-12-06 06:05	agent-id-fable-or-sonnet	2026-12-06 06:05	0	live	post 2026-12-06 06:05	
-FLEET-WATCH-1015	FLEET	-	2026-12-06 06:01	agent-id-fable-or-sonnet	2026-12-06 06:01	0	live	post 2026-12-06 06:01	
-HEAD-DECKFIX	HEAD	-	2026-12-06 05:11	agent-id-fable-or-sonnet	2026-12-06 06:11	0	live	post 2026-12-06 05:11	
-HEAD-HL8	HEAD	-	2026-12-06 04:49	agent-id-fable-or-sonnet	2026-12-06 06:30	0	live	post 2026-12-06 04:49	
-HOURLY-WRITEUP	-	2026-12-06 05:09	live	agent-id-fable-or-sonnet	2026-12-06 06:09	0	live		
-KIT-WAVE	-	2026-12-06 06:01	live	agent-id-fable-or-sonnet	2026-12-06 06:40	0	live		
-KV-DIEPLAN-J	KV	-	2026-12-06 05:56	agent-id-fable-or-sonnet	2026-12-06 05:56	0	live	post 2026-12-06 05:56	
-KV-EA2	KV	-	2026-12-06 05:56	agent-id-fable-or-sonnet	2026-12-06 06:40	0	live	post 2026-12-06 05:56	
-KV-REFLOOR	KV	-	2026-12-06 05:55	agent-id-fable-or-sonnet	2026-12-06 06:37	0	live	post 2026-12-06 05:55	
-LEAF-REG	-	2026-12-06 06:06	live	agent-id-fable-or-sonnet	2026-12-06 06:45	0	live		
-LEC-NEW	-	2026-12-06 05:33	live	agent-id-fable-or-sonnet	2026-12-06 05:33	1	live		
-MERGED-DRC	-	2026-12-03 07:28	live	agent-id-fable-or-sonnet	2026-12-03 07:28	71	stale-post-71h		
-MILESTONES	-	2026-12-06 06:05	live	agent-id-fable-or-sonnet	2026-12-06 06:40	0	live		
-NEARMISS	-	2026-12-06 04:55	live	agent-id-fable-or-sonnet	2026-12-06 04:55	1	live		
-NOPROG-FIX-1115	-	2026-12-06 05:22	live	agent-id-fable-or-sonnet	2026-12-06 06:22	0	live		
-OPS-HYGIENE	-	2026-12-06 04:09	live	agent-id-fable-or-sonnet	2026-12-06 04:10	2	live		
-OPS-WRITEUP	-	2026-12-06 05:12	live	agent-id-fable-or-sonnet	2026-12-06 06:12	0	live		
-ORPHAN-WATCH	-	2026-12-06 05:17	live	agent-id-fable-or-sonnet	2026-12-06 06:17	0	live		
-PRECHECK-1119	-	2026-12-06 05:36	live	agent-id-fable-or-sonnet	2026-12-06 06:38	0	live		
-PWR-PRECHECK	-	2026-12-06 06:03	live	agent-id-fable-or-sonnet	2026-12-06 06:03	0	live		
-QC-INTEGRATOR	QC	-	2026-12-06 05:44	agent-id-fable-or-sonnet	2026-12-06 06:23	0	live	post 2026-12-06 05:44	
-QC-SEAMS	QC	-	2026-12-06 04:10	agent-id-fable-or-sonnet	2026-12-06 06:16	0	live	post 2026-12-06 04:10	
-ROWGATE-FIX	-	2026-12-06 04:11	live	agent-id-fable-or-sonnet	2026-12-06 04:11	2	live		
-S81-QUEUE	S81	-	2026-12-06 05:10	agent-id-fable-or-sonnet	2026-12-06 06:08	0	live	post 2026-12-06 05:10	
-SERDES-CENSUS	-	2026-12-06 06:03	live	agent-id-fable-or-sonnet	2026-12-06 06:03	0	live		
-SERDES-ECO-STG	-	2026-12-06 06:06	live	agent-id-fable-or-sonnet	2026-12-06 06:35	0	live		
-SERDES-REP	-	2026-12-06 05:33	live	agent-id-fable-or-sonnet	2026-12-06 05:33	1	live		
-SMELL-WATCH	-	2026-12-06 06:02	live	agent-id-fable-or-sonnet	2026-12-06 06:32	0	live		
-SPINE-H10	-	2026-12-06 05:42	live	agent-id-fable-or-sonnet	2026-12-06 06:42	0	live		
-TABLE-AUTO	-	2026-12-06 05:12	live	agent-id-fable-or-sonnet	2026-12-06 06:12	0	live		
-TOOL-ABORT	-	2026-12-05 09:08	live	agent-id-fable-or-sonnet	2026-12-05 18:16	12	stale-post-12h		
-XTAP2	-	2026-12-06 05:12	live	agent-id-fable-or-sonnet	2026-12-06 05:12	1	live		
-kw43-wave-1109n	-	2026-11-27 17:18	live	agent-id-fable-or-sonnet	2026-11-27 17:18	205	stale-post-205h		
+lane	die	classes	agent	last_post	status	integrator	evidence
+QC-PUB	QC	live QC publisher; holds the re-sign-defer rows; QC notices of dead lanes land here	-	2026-12-06 04:01	live	QC-PUB	post 2026-12-06 04:01
+QC-DRT-ECO	QC	stuck DRT kits	ae50cb7de3567ae22	2026-12-06 06:30	live	QC-PUB	post 2026-12-06 06:30
+VIS-REOWN	ALL	render census, VIS-CAUSES	a8d3b2a5bc9130a3e	2026-12-06 07:06	live	COORD	post 2026-12-06 07:06
+CLOSE-WHY			-	2026-12-06 06:15	live	COORD	post 2026-12-06 06:15
+CODEX-AJ			-	2026-12-06 06:44	live	COORD	post 2026-12-06 06:44
+CODEX-HARVEST3			-	2026-12-06 05:10	live	COORD	post 2026-12-06 05:10
+CODEX2-HEADDIE			-	2026-12-06 06:50	live	COORD	post 2026-12-06 06:50
+CODEX2-KVPV			-	2026-12-06 06:53	live	COORD	post 2026-12-06 06:53
+CODEX2-LEAF74			-	2026-12-06 06:37	live	COORD	post 2026-12-06 06:37
+CODEX2-QCSUC			-	2026-12-06 06:38	live	COORD	post 2026-12-06 06:38
+CODEX2-SERDES			-	2026-12-06 06:52	live	COORD	post 2026-12-06 06:52
+CODEX3-COLHOLD			-	2026-12-06 06:51	live	COORD	post 2026-12-06 06:51
+CODEX3-COLREP			-	2026-12-06 06:53	live	COORD	post 2026-12-06 06:53
+CODEX3-HEADCLK			-	2026-12-06 07:05	live	COORD	post 2026-12-06 07:05
+CODEX3-KVEA			-	2026-12-06 07:02	live	COORD	post 2026-12-06 07:02
+CODEX3-KVPC			-	2026-12-06 07:03	live	COORD	post 2026-12-06 07:03
+CODEX3-KVPVROW			-	2026-12-06 06:47	live	COORD	post 2026-12-06 06:47
+CODEX3-LEAFREP			-	2026-12-06 06:49	live	COORD	post 2026-12-06 06:49
+CODEX3-QCNKH			-	2026-12-06 05:24	live	COORD	post 2026-12-06 05:24
+CODEX3-QCSEAM			-	2026-12-06 06:30	live	COORD	post 2026-12-06 06:30
+CODEX3-SERDES			-	2026-12-06 06:54	live	COORD	post 2026-12-06 06:54
+CODEX3-SVCRT			-	2026-12-06 06:56	live	COORD	post 2026-12-06 06:56
+COL-PLAN2-ckwi			-	2026-12-06 06:13	live	COORD	post 2026-12-06 06:13
+COL-PLAN2			-	2026-12-06 07:15	live	COORD	post 2026-12-06 07:15
+COUNT-INTEG-2			-	2026-12-06 06:06	live	COORD	post 2026-12-06 06:06
+DIECLK			-	2026-12-06 06:41	live	COORD	post 2026-12-06 06:41
+ECTLK-REHARDEN			-	2026-12-06 06:35	live	COORD	post 2026-12-06 06:35
+FLEET-OPS-R	FLEET		-	2026-12-06 07:05	live	COORD	post 2026-12-06 07:05
+FLEET-WATCH-1015	FLEET		-	2026-12-06 07:01	live	COORD	post 2026-12-06 07:01
+HEAD-DECKFIX	HEAD		-	2026-12-06 06:11	live	COORD	post 2026-12-06 06:11
+HEAD-HL8	HEAD		-	2026-12-06 06:47	live	COORD	post 2026-12-06 06:47
+HOURLY-WRITEUP			-	2026-12-06 06:09	live	COORD	post 2026-12-06 06:09
+KIT-WAVE			-	2026-12-06 07:00	live	COORD	post 2026-12-06 07:00
+KV-DIEPLAN-I	KV		-	2026-12-06 06:27	live	COORD	post 2026-12-06 06:27
+KV-DIEPLAN-J	KV		-	2026-12-06 05:56	live	COORD	post 2026-12-06 05:56
+KV-DIEPLAN-M	KV		-	2026-12-06 06:51	live	COORD	post 2026-12-06 06:51
+KV-DIEPLAN-R	KV		-	2026-12-06 06:48	live	COORD	post 2026-12-06 06:48
+KV-EA2	KV		-	2026-12-06 07:10	live	COORD	post 2026-12-06 07:10
+KV-EC	KV		-	2026-12-06 06:37	live	COORD	post 2026-12-06 06:37
+KV-LAG	KV		-	2026-12-06 06:48	live	COORD	post 2026-12-06 06:48
+KV-PAIR	KV		-	2026-12-06 06:45	live	COORD	post 2026-12-06 06:45
+KV-PAIR2	KV		-	2026-12-06 06:58	live	COORD	post 2026-12-06 06:58
+KV-PC-HUB	KV		-	2026-12-06 06:50	live	COORD	post 2026-12-06 06:50
+KV-PVALIGN	KV		-	2026-12-06 06:25	live	COORD	post 2026-12-06 06:25
+KV-PVFIX	KV		-	2026-12-06 06:40	live	COORD	post 2026-12-06 06:40
+KV-REFLOOR	KV		-	2026-12-06 06:50	live	COORD	post 2026-12-06 06:50
+KV-RESET	KV		-	2026-12-06 06:58	live	COORD	post 2026-12-06 06:58
+LAUNCH-RECONCILE			-	2026-12-06 07:03	live	COORD	post 2026-12-06 07:03
+LEAF-REG			-	2026-12-06 07:10	live	COORD	post 2026-12-06 07:10
+LEC-NEW			-	2026-12-06 06:51	live	COORD	post 2026-12-06 06:51
+LEFTOVER			-	2026-12-06 06:10	live	COORD	post 2026-12-06 06:10
+MERGED-DRC			-	2026-12-03 07:28	live	COORD	running ot-run job
+MILESTONES			-	2026-12-06 07:03	live	COORD	post 2026-12-06 07:03
+MULTICYCLE-ROWS			-	2026-12-06 07:00	live	COORD	post 2026-12-06 07:00
+NOPROG-FIX-1115			-	2026-12-06 06:22	live	COORD	post 2026-12-06 06:22
+OPS-WRITEUP			-	2026-12-06 06:12	live	COORD	post 2026-12-06 06:12
+ORPHAN-WATCH			-	2026-12-06 05:17	live	COORD	post 2026-12-06 05:17
+PARENT-HOLD-BUF			-	2026-12-06 06:58	live	COORD	post 2026-12-06 06:58
+PARK-STALE			-	2026-12-06 06:17	live	COORD	post 2026-12-06 06:17
+PRECHECK-1119			-	2026-12-06 06:53	live	COORD	post 2026-12-06 06:53
+PWR-PRECHECK			-	2026-12-06 06:03	live	COORD	post 2026-12-06 06:03
+QC-INTEGRATOR	QC		-	2026-12-06 06:57	live	QC-PUB	post 2026-12-06 06:57
+QC-SEAMS	QC		-	2026-12-06 06:16	live	QC-PUB	post 2026-12-06 06:16
+REDESIGN-COL			-	2026-12-05 16:50	live	COORD	running ot-run job
+RETIRE-FIX			-	2026-12-06 06:49	live	COORD	post 2026-12-06 06:49
+REVIEW-COLREP			-	2026-12-06 06:12	live	COORD	post 2026-12-06 06:12
+ROUTE-PRECHECK			-	2026-12-06 07:00	live	COORD	post 2026-12-06 07:00
+ROUTE-ROOT			-	2026-12-06 06:21	live	COORD	post 2026-12-06 06:21
+S81-QUEUE	S81		-	2026-12-06 06:08	live	COORD	post 2026-12-06 06:08
+SERDES-CENSUS			-	2026-12-06 06:03	live	COORD	post 2026-12-06 06:03
+SERDES-ECO-STG			-	2026-12-06 06:40	live	COORD	post 2026-12-06 06:40
+SERDES-REP			-	2026-12-06 05:33	live	COORD	post 2026-12-06 05:33
+SMELL-WATCH			-	2026-12-06 07:01	live	COORD	post 2026-12-06 07:01
+SPINE-H10			-	2026-12-06 06:42	live	COORD	post 2026-12-06 06:42
+SVC-ARRIVAL			-	2026-12-06 07:10	live	COORD	post 2026-12-06 07:10
+SVC2			-	2026-12-06 06:48	live	COORD	post 2026-12-06 06:48
+TABLE-AUTO			-	2026-12-06 06:12	live	COORD	post 2026-12-06 06:12
+TOOL-ABORT			-	2026-12-06 06:45	live	COORD	post 2026-12-06 06:45
+XTAP2			-	2026-12-06 05:12	live	COORD	post 2026-12-06 05:12
+kw43-wave-1109n			-	2026-11-27 17:18	live	COORD	running ot-run job
+mq-gate			-	2026-12-05 08:23	live	COORD	running ot-run job
