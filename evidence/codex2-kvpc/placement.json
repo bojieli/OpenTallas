@@ -169,7 +169,11 @@
       "calibrated_tns_ps": -550.15,
       "log": "branchhold/tt.log",
       "pg_terms": 1038834,
-      "open_pg_terms": 0
+      "open_pg_terms": 0,
+      "ff_internal_hold_ps": 0.0018873791418627661,
+      "ff_all_hold_ps": -163.64032416777724,
+      "ff_negative_internal_endpoints": 0,
+      "ff_log": "branchhold_ff/ff.log"
     }
   ]
 }
