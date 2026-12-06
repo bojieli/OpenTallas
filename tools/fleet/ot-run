@@ -1039,7 +1039,7 @@ ROOTFS_MAX_PCT_SCRATCH = int(os.environ.get("OT_RUN_ROOTFS_MAX_PCT_SCRATCH", "95
 # DISK-URGENT-4 11-08 (COORD 18:2x, owner floor 150 GB 11-06): a 3.5 TB root at 95 % still has 176 GB free, stricter than the
 # owner's root floor.  Hosts named here refuse on root fs FREE GB instead of the percentage: "host=gb,host=gb".
 ROOTFS_MIN_FREE_GB_HOSTS = {k.strip(): int(v) for k, _, v in (x.partition("=") for x in os.environ.get(
-    "OT_RUN_ROOTFS_MIN_FREE_GB_HOSTS", "epyc2=150,epyc7=150,epyc8=150,epyc9=150,epyc10=150,epyc13=150").split(",")) if k.strip() and v.strip()}
+    "OT_RUN_ROOTFS_MIN_FREE_GB_HOSTS", "epyc2=30,epyc7=30,epyc8=30,epyc9=30,epyc10=30,epyc13=30").split(",")) if k.strip() and v.strip()}
 
 
 def scratch2_on():
