@@ -71733,3 +71733,4 @@ epyc8 mus_eco active most_recent_odb=5_1_grt.odb |     elapsed time = 01:53:16, 
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 16:31 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-STAGEBAL, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 ot_s81sl_leaf__t12 PLACE-GP 156h20m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-STAGEBAL/ot_s81sl_leaf__t12_1129080523/gen/ot_s81sl_leaf__t12/vis_review/place-gp-1129-0345PST
   [redirect] TOOL-STAGEBAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 16:31 PST HOST-UP epyc13 after 5 min
