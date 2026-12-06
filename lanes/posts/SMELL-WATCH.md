@@ -3373,3 +3373,5 @@
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-06 10:32 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: hd_serdes epyc8 oth-ubuntu-1019254-1796537552: DRT plateau at 3 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 10:33 PST RENDER [SMELL-WATCH -> QC-INT-R3, kw43-wave-1109n, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: sle_hc0 PLACE-GP on intel2: intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-sle_hc0__cl929603c0__cl4baa7c9c__p-place-gp-1206-1030PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
