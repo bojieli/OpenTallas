@@ -567,7 +567,7 @@ def _bind(v, out):
 # COUNT-INTEG 12-05 (COORD): generated memories and ROM leaves have no layout and may be empty inside a core; any OTHER empty cell
 # inside a filled core is logic that this run never checked.  Seen as a false PASS: core DEF qfd_tile_nk_a0c built with
 # --allow-empty over ot_qwen_tile_node / ot_qwen_tile_lsl_rawfault_m3 while parent_cells listed nothing empty.
-NESTED_MAY_BE_EMPTY = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)|(^|_)rom(leaf)?(_|$)"
+NESTED_MAY_BE_EMPTY = r"^(ot_sram_|ot_rom_|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)"   # COORD 12-05: only the ROM macro cell itself; wrappers (ot_qwen_tile_romleaf) hold routed logic
 
 
 def layout_empties(out):

@@ -19,9 +19,12 @@ WHY = G.LOGIC_EMPTY_HOLD + ": cbf: node empty; database 61d58a295f71; record 38d
 def test_nested_logic_empty_names_logic_only(tmp_path):
     (tmp_path / "core_nk.gds.json").write_text(json.dumps(dict(empty_cells=[
         "ot_qwen_tile_lsl_rawfault_m3", "ot_qwen_tile_node", "ot_qwen_tile_romleaf", "ot_sram_1r1w_32x64_m1", "ot_rom_4096x274_m8"])))
-    assert M.nested_logic_empty(tmp_path, None) == {"nk": ["ot_qwen_tile_lsl_rawfault_m3", "ot_qwen_tile_node"]}
-    (tmp_path / "core_nk.gds.json").write_text(json.dumps(dict(empty_cells=["ot_qwen_tile_romleaf", "ot_sram_1r1w_32x64_m1"])))
+    assert M.nested_logic_empty(tmp_path, None) == {"nk": ["ot_qwen_tile_lsl_rawfault_m3", "ot_qwen_tile_node", "ot_qwen_tile_romleaf"]}
+    (tmp_path / "core_nk.gds.json").write_text(json.dumps(dict(empty_cells=["ot_rom_4096x274_m8", "ot_sram_1r1w_32x64_m1"])))
     assert M.nested_logic_empty(tmp_path, None) == {}
+    for wrapper in ("ot_qwen_tile_romleaf", "my_rom_wrapper", "rom_ctl"):      # negative control: wrapper names are logic
+        (tmp_path / "core_nk.gds.json").write_text(json.dumps(dict(empty_cells=[wrapper])))
+        assert M.nested_logic_empty(tmp_path, None) == {"nk": [wrapper]}
 
 
 def test_prebuilt_core_gds_input_is_read(tmp_path):
