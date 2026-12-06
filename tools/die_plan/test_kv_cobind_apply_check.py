@@ -21,8 +21,6 @@ def test_unrebound_kv_side_and_missing_bind_fail(tmp_path):
     assert r["b"]["verdict"] == "FAIL"
 
 
-@pytest.mark.skipif(not (C.ROOT / C.RECORD / "kv_profile/kv_dcal.profile.json").is_file(),
-                    reason="the pair record (and the compute include pinned to it) is applied with the KV row, not landed with the tools")
 def test_committed_record_passes_a_and_old_kv_profile_fails_it():
     rec = C.ROOT / C.RECORD
     assert C.check_a(C.ROOT, rec, rec / "kv_profile/kv_dcal.profile.json")[0]
