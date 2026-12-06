@@ -143,3 +143,17 @@ detail route and local7 has six complete tap-arrival samples. Each
 tap sites, uses its own clock SPEF and the partition's detailed-route
 SPEF, and preserves the standard TT/FF checks. The result identifies
 the ck_b284 stimulus scope. Full-root timing remains open.
+
+The original H native epyc10 arm (oth-ubuntu-3632256-1796559178)
+terminated during GRT output. The kit/run output directory was absent
+and the process could not save a guide ODB or metrics. There is no
+final congestion measurement for that attempt.
+
+The R first-pass export arm (epyc13 oth-ubuntu-331016-1796589189)
+restores 0.57 um GCell pitch from the larger-grid CUGR checkpoint.
+It preserves the hash of all 1,297,923 guide boxes by net and layer.
+Native DRT passed pin access and is running with droute_end_iter 0.
+The standard complete-design connectivity check still runs. If it
+passes, the Stage 1 service immediately exports the ODB/DEF and
+reports router DRC, fresh geometry DRC, and all-layer shorts against
+that ODB. The ordinary optimization arms continue independently.
