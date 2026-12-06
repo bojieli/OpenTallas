@@ -304,3 +304,4 @@
 - 2026-12-06 10:13 PST DONE 10:13 hourly: 640 any / 508 current (+0 / -1 vs 09:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-06 11:06 PST DONE 11:05 hourly: 640 any / 508 current (+0 / +0 vs 10:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-06 12:14 PST DONE 12:14 hourly: 640 any / 508 current (+0 / +0 vs 10:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-06 13:12 PST DONE 13:12 hourly: 642 any / 509 current (+2 / +1 vs 12:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
