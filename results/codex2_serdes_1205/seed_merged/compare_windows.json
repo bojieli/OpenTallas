@@ -1,0 +1,99 @@
+{
+ "mode": "flat-windows-location-v1",
+ "windows": 1,
+ "dbu": 0.00025,
+ "tolerance_dbu": 1,
+ "margin_um": 5.0,
+ "halo_um": 1.0,
+ "merged_markers": 142290,
+ "parent_only_markers": 30369,
+ "macros_only_markers": 111919,
+ "new_markers": 4,
+ "new_hardcore": 4,
+ "new_unchecked": 0,
+ "new_parent": 0,
+ "per_category": {
+  "M5.S.5": {
+   "HARDCORE": 4
+  }
+ },
+ "new": [
+  {
+   "category": "M5.S.5",
+   "bbox": [
+    1335.9,
+    820.894,
+    1335.9,
+    820.895
+   ],
+   "bbox_dbu": [
+    5343600,
+    3283576,
+    5343600,
+    3283580
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "ot_s81_kp4_dchn",
+   "window": 0
+  },
+  {
+   "category": "M5.S.5",
+   "bbox": [
+    1335.876,
+    820.894,
+    1335.876,
+    820.895
+   ],
+   "bbox_dbu": [
+    5343504,
+    3283576,
+    5343504,
+    3283580
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "ot_s81_kp4_dchn",
+   "window": 0
+  },
+  {
+   "category": "M5.S.5",
+   "bbox": [
+    1356.276,
+    809.029,
+    1356.276,
+    809.039
+   ],
+   "bbox_dbu": [
+    5425104,
+    3236116,
+    5425104,
+    3236156
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "ot_s81_kp4_dchn",
+   "window": 0
+  },
+  {
+   "category": "M5.S.5",
+   "bbox": [
+    1356.3,
+    809.029,
+    1356.3,
+    809.039
+   ],
+   "bbox_dbu": [
+    5425200,
+    3236116,
+    5425200,
+    3236156
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "ot_s81_kp4_dchn",
+   "window": 0
+  }
+ ],
+ "locations": "new_markers.jsonl"
+}

@@ -1,0 +1,60 @@
+{
+  "commit": "9372ee22f525e259c631b9c686d706e374fbeab8",
+  "scope": "committed release macro directory, no private or external analog layout implied",
+  "masters": {
+    "ot_s81_pma_rxm": {
+      "files": [
+        "physical/asap7_memory_macros/ot_s81_pma_rxm/ot_s81_pma_rxm.json",
+        "physical/asap7_memory_macros/ot_s81_pma_rxm/ot_s81_pma_rxm.lef",
+        "physical/asap7_memory_macros/ot_s81_pma_rxm/ot_s81_pma_rxm_bb.v",
+        "physical/asap7_memory_macros/ot_s81_pma_rxm/ot_s81_pma_rxm_ff.lib",
+        "physical/asap7_memory_macros/ot_s81_pma_rxm/ot_s81_pma_rxm_ss.lib",
+        "physical/asap7_memory_macros/ot_s81_pma_rxm/ot_s81_pma_rxm_tt.lib"
+      ],
+      "layout_files": [],
+      "claim_boundary": "placement/connection abstract of analog IP; footprint and timing assumed",
+      "generator": "tools/mem_compiler/s81_pma_gen.py v1.1"
+    },
+    "ot_s81_pma_txm": {
+      "files": [
+        "physical/asap7_memory_macros/ot_s81_pma_txm/ot_s81_pma_txm.json",
+        "physical/asap7_memory_macros/ot_s81_pma_txm/ot_s81_pma_txm.lef",
+        "physical/asap7_memory_macros/ot_s81_pma_txm/ot_s81_pma_txm_bb.v",
+        "physical/asap7_memory_macros/ot_s81_pma_txm/ot_s81_pma_txm_ff.lib",
+        "physical/asap7_memory_macros/ot_s81_pma_txm/ot_s81_pma_txm_ss.lib",
+        "physical/asap7_memory_macros/ot_s81_pma_txm/ot_s81_pma_txm_tt.lib"
+      ],
+      "layout_files": [],
+      "claim_boundary": "placement/connection abstract of analog IP; footprint and timing assumed",
+      "generator": "tools/mem_compiler/s81_pma_gen.py v1.1"
+    },
+    "ot_sram_1r1w2c_64x546_m1": {
+      "files": [
+        "physical/asap7_memory_macros/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1.json",
+        "physical/asap7_memory_macros/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1.lef",
+        "physical/asap7_memory_macros/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1.v",
+        "physical/asap7_memory_macros/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1_bb.v",
+        "physical/asap7_memory_macros/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1_ff.lib",
+        "physical/asap7_memory_macros/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1_ss.lib",
+        "physical/asap7_memory_macros/ot_sram_1r1w2c_64x546_m1/ot_sram_1r1w2c_64x546_m1_tt.lib"
+      ],
+      "layout_files": [],
+      "claim_boundary": "abstract views from a calibrated analytical model on measured ASAP7 bitcells and ASAP7 standard-cell FO4; no transistor layout, no SPICE of the macro, not silicon; ASAP7 is a predictive PDK and nothing here is a foundry N7 number",
+      "generator": "tools/mem_compiler/sram_gen.py v1.0"
+    },
+    "ot_sram_1r1w_32x546_m1": {
+      "files": [
+        "physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1.json",
+        "physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1.lef",
+        "physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1.v",
+        "physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1_bb.v",
+        "physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1_ff.lib",
+        "physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1_ss.lib",
+        "physical/asap7_memory_macros/ot_sram_1r1w_32x546_m1/ot_sram_1r1w_32x546_m1_tt.lib"
+      ],
+      "layout_files": [],
+      "claim_boundary": "abstract views from a calibrated analytical model on measured ASAP7 bitcells and ASAP7 standard-cell FO4; no transistor layout, no SPICE of the macro, not silicon; ASAP7 is a predictive PDK and nothing here is a foundry N7 number",
+      "generator": "tools/mem_compiler/sram_gen.py v1.0"
+    }
+  }
+}

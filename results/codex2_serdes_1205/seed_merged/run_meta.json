@@ -1,0 +1,17 @@
+{
+ "parent_def": "/srv/opentallas-scratch2/claude/CODEX2-SERDES/merged/input/parent.def",
+ "parent_def_sha256": "be7a23b8f6009d5c3c94188fcf10aef1ac6d9b30ecc3e2cfd2e392a042c6c21c",
+ "allow_empty": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "ot_s81_kp4_dchn"
+ ],
+ "tool_sha256": "4732a098f2a88a253f196d5436e1800f330dd9c90afd65615cd84a45d17fab72",
+ "core_sha256": {
+  "ot_s81_kp4_dchn": "f0d2a053e30082ea9a5eb035647aa9cb76fc7ec7058a53a232f0c195154ed36f"
+ },
+ "core_db_sha256": {
+  "ot_s81_kp4_dchn": null
+ }
+}
