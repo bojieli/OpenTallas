@@ -77350,3 +77350,6 @@ FAILED [AUTOPILOT 69d797010471] 2026-12-06 02:19:54 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] TOOL-ORPATCH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 02:23 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-RCCAL, COORD; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD hd_tile PLACE-GP 160h35m epyc9:/srv/opentallas-scratch2/claude/TOOL-RCCAL/ab/hd_A/hd_tile/vis_review/place-gp-1129-0930PST
   [redirect] TOOL-RCCAL -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 02:23 PST 833 ps KV-PC status. Native placement TT -41.71 ps (primary) and -34.39 ps (reserve). epyc9 inverter: checkpoint 4_cts.odb. epyc9 reserve without reset replication: checkpoint 5_1_grt.odb. epyc9 long reset-D legs: checkpoint 5_1_grt.odb. epyc9 strict CTS tap measurement: checkpoint 4_cts.odb
+  Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, held at COORD request pending owner SRAM ruling. epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
+  setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: checkpoint 3_place.odb. See each kit for current-stage details.
