@@ -1,0 +1,7 @@
+{
+  "cells": 1104,
+  "nets": 38841,
+  "terminal_bits": 83897,
+  "recomposed_terminal_bits": 83897,
+  "rejected_mutation": "swap bits 0 and 1 of input i at first spine relay with a 2+ bit input"
+}
