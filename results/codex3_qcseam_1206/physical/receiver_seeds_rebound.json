@@ -1,0 +1,122 @@
+{
+  "w3-reset": {
+    "host": "epyc13",
+    "unit": "oth-ubuntu-1002224-1796571537",
+    "period_ps": 833,
+    "source_odb_sha256": "16161f21fad27a96a9fe40dda84c75c954f98b316a137f39c2622754eca6fa4d",
+    "source_signoff_json_sha256": "a4916d59fcb4934b432e43e192899980c87213e5e603bd182abf814aaaadbc69",
+    "scope": "Archived ODB/SPEF with freshly measured per-corner pin-flop virtual-clock latency",
+    "archives": {
+      "TT": {
+        "receiver_setup_ps": 31.38,
+        "virtual_clock_reference": "applied mode pin_flop_mean clock vclk latency_ps 257.261287 samples 2627 missing 0 clocks 1 forwarded_excluded 0"
+      },
+      "FF": {
+        "receiver_setup_ps": 227.1,
+        "virtual_clock_reference": "applied mode pin_flop_mean clock vclk latency_ps 200.396470 samples 2627 missing 0 clocks 1 forwarded_excluded 0"
+      }
+    },
+    "rebound_timing": {
+      "TT": {
+        "reset_input_slack_ps": 779.641418,
+        "clock_path": {
+          "tap": "clk_t1",
+          "capture_pin": "u_bound.u_rst_in/q$_DFF_P_/CLK",
+          "kit_tap_arrival_ps": 820.099976,
+          "capture_clock_arrival_ps": 1079.69873,
+          "extracted_tap_to_capture_ps": 259.598754,
+          "reported_uncertainty_delay_ps": null
+        },
+        "overall_setup_ps": 21.838198,
+        "register_start_hold_ps": null,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "1a766e5bf269f54159ceaa634c1ddcc9fc0699b12e3836f67b076e5294d85691",
+        "measured_virtual_clock": {
+          "name": "vclk",
+          "latency_ps": 258.628055,
+          "pin_flop_samples": 2627
+        }
+      },
+      "FF": {
+        "reset_input_slack_ps": -107.292412,
+        "clock_path": {
+          "tap": "clk_t1",
+          "capture_pin": "u_bound.u_rst_in/q$_DFF_P_/CLK",
+          "kit_tap_arrival_ps": 7.7,
+          "capture_clock_arrival_ps": 208.442383,
+          "extracted_tap_to_capture_ps": 200.742383,
+          "reported_uncertainty_delay_ps": 12.5
+        },
+        "overall_setup_ps": null,
+        "register_start_hold_ps": 10.094315,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "7725de92d5acf9bfd3e46764a1d92d03ffa20259a00b0714edf27e06ecca219a",
+        "measured_virtual_clock": {
+          "name": "vclk",
+          "latency_ps": 200.39647,
+          "pin_flop_samples": 2627
+        }
+      }
+    }
+  },
+  "w4-reset": {
+    "host": "epyc13",
+    "unit": "oth-ubuntu-1001786-1796571536",
+    "period_ps": 833,
+    "source_odb_sha256": "746cceff271b49a64f2b017653bbbdfae8f596cc432b95f254710209eceb5e28",
+    "source_signoff_json_sha256": "9ff25e3134328fb5924d07cc01d14854e79c027e575a20d869ed1d7affd12b28",
+    "scope": "Archived ODB/SPEF with freshly measured per-corner pin-flop virtual-clock latency",
+    "archives": {
+      "TT": {
+        "receiver_setup_ps": -40.58,
+        "virtual_clock_reference": "applied mode pin_flop_mean clock vclk latency_ps 250.937373 samples 2830 missing 0 clocks 1 forwarded_excluded 0"
+      },
+      "FF": {
+        "receiver_setup_ps": 134.99,
+        "virtual_clock_reference": "applied mode pin_flop_mean clock vclk latency_ps 195.449054 samples 2830 missing 0 clocks 1 forwarded_excluded 0"
+      }
+    },
+    "rebound_timing": {
+      "TT": {
+        "reset_input_slack_ps": 783.467285,
+        "clock_path": {
+          "tap": "clk_t1",
+          "capture_pin": "u_bound.u_rst_in/q$_DFF_P_/CLK",
+          "kit_tap_arrival_ps": 803.400024,
+          "capture_clock_arrival_ps": 1060.594971,
+          "extracted_tap_to_capture_ps": 257.194947,
+          "reported_uncertainty_delay_ps": null
+        },
+        "overall_setup_ps": -48.980042,
+        "register_start_hold_ps": null,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "1fbfa0360a335934d5914219f2cdbb1dc1383caeb3ea06821ce1dc5c0525d90f",
+        "measured_virtual_clock": {
+          "name": "vclk",
+          "latency_ps": 254.653133,
+          "pin_flop_samples": 2830
+        }
+      },
+      "FF": {
+        "reset_input_slack_ps": -94.344643,
+        "clock_path": {
+          "tap": "clk_t1",
+          "capture_pin": "u_bound.u_rst_in/q$_DFF_P_/CLK",
+          "kit_tap_arrival_ps": -9.4,
+          "capture_clock_arrival_ps": 192.125046,
+          "extracted_tap_to_capture_ps": 201.525046,
+          "reported_uncertainty_delay_ps": 12.5
+        },
+        "overall_setup_ps": null,
+        "register_start_hold_ps": 42.749748,
+        "evidence": "EXTRACTED \u2014 receiver-local diagnostic with propagated clock taps",
+        "log_sha256": "ed7e1202fabe42d4b538ababd30b90afc03ebef69cef38a5cdc95719b52874b1",
+        "measured_virtual_clock": {
+          "name": "vclk",
+          "latency_ps": 195.449054,
+          "pin_flop_samples": 2830
+        }
+      }
+    }
+  }
+}
