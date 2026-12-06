@@ -306,8 +306,8 @@ def apply_lane_trees(text, rows):
                 c = calls.get(s[0])
                 if c is None:
                     raise PortRelayError(f"{name}: sink {s[0]} is not an emitted instance")
-                if c["module"].startswith(TREE_CELLS):
-                    raise PortRelayError(f"{name}: sink {s[0]} is a reset-tree relay ({c['module']})")
+                if s[0].startswith("u_lrt_"):
+                    raise PortRelayError(f"{name}: sink {s[0]} is a lane-tree relay")
                 pn, lo, hi = c["ports"].get(s[1], (None, 0, 0))
                 if pn != net:
                     raise PortRelayError(f"{name}: sink {s[0]}.{s[1]} is {pn!r}, not the lane net {net!r}")

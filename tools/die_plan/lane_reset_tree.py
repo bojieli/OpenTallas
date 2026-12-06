@@ -199,11 +199,15 @@ def verify(name, rows, sites, src_xy, pos, hop=HOP_UM, fan=FAN, leaf_sinks=LEAF_
                 errors=errs)
 
 
-def consumers_of(sv, net, ports, keep=()):
-    """[(inst, port)] of every emitted instance whose listed port is exactly `net`, minus keep; ([...], [kept...])"""
+def consumers_of(sv, net, ports, keep=(), modules=()):
+    """[(inst, port)] of every emitted instance whose listed port is exactly `net`, minus keep; ([...], [kept...]).  `modules`
+    (names or prefixes): only instances of those modules are consumers (kv3_pc: ot_dp_rgate, the lane & wavefront reset gate,
+    port d; the lane's data forwarders / pin registers also read the net and stay on it)"""
     calls = RC._calls(sv)
     got, kept = [], []
     for inst, c in calls.items():
+        if modules and not any(c["module"].startswith(m) for m in modules):
+            continue
         for p in ports:
             e = c["ports"].get(p)
             if e and e[0] == net:
@@ -213,7 +217,7 @@ def consumers_of(sv, net, ports, keep=()):
 
 def plan_lane(tn, t, sv, spec, pos, hop=HOP_UM, fan=FAN):
     """spec {name, net, ports, src_xy, keep}; mutates t; -> report"""
-    cons, kept = consumers_of(sv, spec["net"], spec["ports"], spec.get("keep") or ())
+    cons, kept = consumers_of(sv, spec["net"], spec["ports"], spec.get("keep") or (), spec.get("modules") or ())
     miss = sorted({i for i, _ in cons if i not in pos})
     if miss:
         raise LaneTreeError(f"{tn}: consumers without a position: {miss[:6]} ({len(miss)})")
@@ -243,6 +247,7 @@ def main(argv=None):
     ap.add_argument("--ports", action="append", required=True, help="comma list per --net")
     ap.add_argument("--src-xy", action="append", required=True, help="X,Y per --net")
     ap.add_argument("--keep", action="append", default=[], help="comma list of instances left on the net, per --net (may be empty)")
+    ap.add_argument("--modules", action="append", default=[], help="comma list per --net: only instances of these modules (prefix) are consumers")
     ap.add_argument("--positions", required=True)
     ap.add_argument("--hop", type=float, default=HOP_UM)
     ap.add_argument("--fan", type=int, default=FAN)
@@ -251,13 +256,14 @@ def main(argv=None):
     if not (len(a.name) == len(a.ports) == len(a.src_xy) == n):
         raise SystemExit("--net/--name/--ports/--src-xy must be given the same number of times")
     keep = a.keep + [""] * (n - len(a.keep))
+    mods = a.modules + [""] * (n - len(a.modules))
     raw = json.loads(Path(a.plan).read_text())
     t = raw["partition_types"][a.type]
     sv = Path(a.rtl).read_text()
     pos = {k: tuple(v) for k, v in json.loads(Path(a.positions).read_text()).items()}
     reps = []
     for i in range(n):
-        spec = dict(name=a.name[i], net=a.net[i], ports=a.ports[i].split(","), keep=[x for x in keep[i].split(",") if x],
+        spec = dict(name=a.name[i], net=a.net[i], ports=a.ports[i].split(","), keep=[x for x in keep[i].split(",") if x], modules=[x for x in mods[i].split(",") if x],
                     src_xy=[float(x) for x in a.src_xy[i].split(",")])
         reps.append(plan_lane(a.type, t, sv, spec, pos, a.hop, a.fan))
     Path(a.out_plan).write_text(json.dumps(raw, indent=1) + "\n")
