@@ -1,0 +1,1 @@
+- 2026-12-06 07:26 PST DONE [COL-DIEFRAME] ot-run oth-ubuntu-1955147-1796570500 on outgoing-giraffe: rc=0 after 274 s, ended 15:26:08, log /srv/opentallas-scratch2/claude/COL-DIEFRAME/run_rep12.otlog, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/COL-DIEFRAME --mem 20 --threads 1 --priority plan --plan-job g0 -- bash /srv/opentallas-
