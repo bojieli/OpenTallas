@@ -3058,3 +3058,4 @@
   [redirect] NEARMISS -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 20:15 PST SMELL [SMELL-WATCH -> CODEX2-COLREP; cc COORD] 1 kit-class(es): vt_pre-fresh job [SILENT] epyc10: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-05 20:16 PST SMELL [SMELL-WATCH -> CODEX2-HEADDIE; cc COORD] 1 kit-class(es): candidate report_check [SILENT] epyc9: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
