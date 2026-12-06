@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rows_kv_pvalign.py PLAN_IN PLAN_OUT REPORT --tables TABLES.json [--types REGEX] [--header 0|1]
+"""rows_kv_pvalign.py PLAN_IN PLAN_OUT REPORT --tables TABLES.json [--types REGEX] [--header 0|1] [--etable E.json]
 (KV-PVALIGN 12-06; script row for row_gate, plan-owned relay_depth rows; needs the relay_depth D cap 128, main 75bde2371c4)
 
 PV receiver alignment of the bound KV die (CODEX2-PVALIGN bit-exact verdict: V early 19..73 on 64 intra-partition halfwords,
@@ -7,6 +7,7 @@ crossing halfwords off by 1 / 2, one vport 6 late, joins with declared input pip
 kv_pvalign_tables.py.  Per selected pv type this row
   * adds relay_depth sink rows {inst pvgG_pP, port sK__pv2, side sink, bits [lo, lo+127 (merged)], D = add} (note "KV-PVALIGN V");
     kv3_pv_v1n: its clock.core_link_pipe.sources vport D4 entry is deleted and each affected half gets D = add + src_pipe;
+  * with --etable E.json adds E sink rows (port sK__pe2, 16-b halves, D = common phase - late_by, note "KV-PVALIGN E");
   * adds the header lengthening rows (note "KV-PVALIGN HDR") on the pair control pins of the late vport (the type that holds the
     control leaf; independent of --types; --header 0 turns it off);
   * deletes the declared input pipes of the pv joins (relay_depth sink rows pv_u_g*_j ts0-3 / sf / join_go; kv3_pv_v1n
@@ -76,6 +77,14 @@ def apply(plan, tabs, sel, header=True):
                 rep["errors"].append(f"{tn}: {r['sink']} has a source pipe outside kv3_pv_v1n")
             if D > 0:
                 want[tn].append((m[2], r["port"], r["lo"], r["lo"] + 127, D, "V"))
+    for r in tabs.get("e_rows", []):               # E sink pads at the common phase (table --etable: sink, port s?__pe2, half, add_stages)
+        m = SINK.match(r["sink"])
+        if not m:
+            rep["errors"].append(f"bad E sink {r['sink']}")
+            continue
+        tn = host(m[1], m[2])
+        if tn and sel.search(tn) and r["add_stages"] > 0:
+            want[tn].append((m[2], r["port"], 16 * r["half"], 16 * r["half"] + 15, r["add_stages"], "E"))
     if header:                                     # header rows: the type that holds the control leaf, independent of --types
         for h in tabs.get("hdr", []):
             tn = next((n for n, t in types.items() if any(x.get("inst") == h["inst"] for x in t.get("hard_cores", []) + t.get("contents", []))), None)
@@ -132,6 +141,8 @@ def main(argv):
     if not opt("--tables"):
         sys.exit("--tables TABLES.json (kv_pvalign_tables.py output) is required")
     tabs = json.loads(Path(opt("--tables")).read_text())
+    if opt("--etable"):                            # E pads: list of {sink, port, half, add_stages} (common phase - late_by)
+        tabs["e_rows"] = json.loads(Path(opt("--etable")).read_text())
     plan = json.loads(Path(pin).read_text())
     rep = apply(plan, tabs, re.compile(opt("--types", r"^kv3_pv")), header=opt("--header", "1") != "0")
     rep["tables"] = dict(path=opt("--tables"), bind=tabs.get("bind"))

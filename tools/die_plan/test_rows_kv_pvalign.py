@@ -122,3 +122,17 @@ def test_tables_generator_skew_and_late_header():
     t = KT.derive(sinks, pipes)
     assert [(h["vport"], h["D"]) for h in t["hdr"]] == [("vport_WS_0", 10)] and t["hdr"][0]["ports"]["in_t"] == [0, 0, 1]
     assert {r["lo"]: r["add"] for r in t["v_rows"]} == {0: 10}          # the late half is now on time, the other gets +10
+
+
+def test_e_pads_as_sink_rows_up_to_115_stages_and_merge_halves():
+    tabs = copy.deepcopy(TABS)
+    tabs["e_rows"] = [{"sink": "native_composite_pv_S_3_pvg0_p0", "port": "s0__pe2", "half": 0, "add_stages": 115},
+                      {"sink": "native_composite_pv_S_3_pvg0_p0", "port": "s0__pe2", "half": 1, "add_stages": 115},
+                      {"sink": "native_composite_pv_S_3_pvg0_p1", "port": "s1__pe2", "half": 1, "add_stages": 3},
+                      {"sink": "native_composite_pv_S_3_pvg0_p1", "port": "s1__pe2", "half": 0, "add_stages": 0}]
+    q = copy.deepcopy(plan())
+    rep = R.apply(q, tabs, re.compile(r"^kv3_pv"), True)
+    assert rep["errors"] == []
+    e = {(r["inst"], r["port"], tuple(r["bits"]), r["D"]) for r in q["partition_types"]["kv3_pv_v3"]["relay_depth"] if r.get("note") == "KV-PVALIGN E"}
+    assert e == {("pvg0_p0", "s0__pe2", (0, 31), 115), ("pvg0_p1", "s1__pe2", (16, 31), 3)}
+    assert rep["flops"]["E"] == 32 * 115 + 16 * 3
