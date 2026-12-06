@@ -76053,3 +76053,6 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] SVC-ARCH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 00:31 PST [CODEX2-SERDES] epyc7 oth-ubuntu-2524974-1796527724, combined t13 retry: 
 [INFO DRT-0195] Start 1st optimization iteration.
+- 2026-12-06 00:31 PST RUNNING LOG 2026-12-06 08:31 UTC. prE_ec 833 ps legacy-view probe ODB 1911230c1bd58d08, TT -30.613956 ps, FF +1.014952 ps, 50,655 full GRT nets / overflow 0. DRT iteration 18; most recently completed iteration had 9. Official 5_2_route.json router DRC pending; fresh full-die 6_final.odb DRC pending. Final exports present: none. Published-pack GRT and DRT run separately on epyc13 (packgrt and detail_packhold).
+- 2026-12-06 00:31 PST SMELL [SMELL-WATCH -> S81-INT-R3, CODEX-X, COORD; cc S81-INT-R3] 1 kit-class(es): kit 6_report [SILENT] intel2: log silent 3.5 h (> 1 h); render intel2:/dev/shm/CODEX-X/before-repair/kit/smell_review/6_report-1206-0030PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
