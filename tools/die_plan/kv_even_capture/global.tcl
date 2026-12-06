@@ -1,7 +1,8 @@
 foreach lib $::env(LIBS) {read_liberty $lib}
 read_db /work/cor.odb
 read_sdc /work/constraint.sdc
-set_clock_uncertainty 60 -setup [all_clocks]
+set_clock_uncertainty 0 -setup [all_clocks]
+foreach {a b} {clk vclk vclk clk} {set_clock_uncertainty -from [get_clocks $a] -to [get_clocks $b] -setup 0}
 set_propagated_clock [get_clocks clk]
 source /work/setRC_rcx.tcl
 set_routing_layers -signal M2-M7 -clock M4-M7
