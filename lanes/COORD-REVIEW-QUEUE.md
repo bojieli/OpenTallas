@@ -82264,3 +82264,4 @@ STATE CODEX3-HEADCLK. Branch claude/codex3-headclk-1206 a252191a2f36. Both conve
   [redirect] HEAD-HL9 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 09:30 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOLCRASH, COORD; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC cbf_q01 PLACE-GP 130h05m epyc13:/srv/opentallas-scratch2/claude/TOOLCRASH/cbf_q01_nopath/gen/cbf_q01/vis_review/place-gp-1130-2300PST
   [redirect] TOOLCRASH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 09:30 PST HOST-UP epyc13 after 7 min
