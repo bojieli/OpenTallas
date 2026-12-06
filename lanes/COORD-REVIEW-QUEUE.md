@@ -82204,3 +82204,12 @@ FAILED [AUTOPILOT 67bbb7cb84a9] 2026-12-06 09:18:17 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] S7 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 09:25 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-CRS4, XTAP2; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 col_h10_r2__t1__cl1f5d6c2a__pv0c1de895 PLACE-GP 127h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/s81_formg2_hp_parentpilot_m3reserve_1130/private/S81-CRS4/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895_1201081144/gen/col_h10_r2__t1__cl1f5d6c2a__pv0c1de895/vis_review/place-gp-1201-0200PST
   [redirect] S81-CRS4 -> XTAP2 (stood down; chain S81-CRS4 > XTAP2)
+- 2026-12-06 09:25 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> S81-DSDVDENS, SVC2; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 dsdv_slice_kv512_C__t1 PLACE-GP 147h50m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-DSDVDENS/dsdv_slice_kv512_C__t1_1130110304/gen/dsdv_slice_kv512_C__t1/vis_review/place-gp-1130-0515PST
+  [redirect] S81-DSDVDENS -> SVC2 (stood down; chain S81-DSDVDENS > SVC2)
+# UNIT-FAIL 2026-12-06 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ot-git-mirror.service,signed-store-ingest.service
+epyc7: oth-ubuntu-164116-1796575973.scope
+epyc8: explorer-count-watch.service,ot-autoclean.service
+epyc9: codex3-headclk-clock-region5-e9.service,codex3-headclk-r-capacity-drt-e9.service,codex3-headclk-r-merged6-e9.service,codex3-headclk-r-stage1-e9.service,codex3-headclk-r-timing6-e9.service
+epyc10: ok
+epyc13: codex3-headclk-r-cugr-ff-e13.service,codex3-headclk-r-cugr-ff-merged6-e13.service,codex3-headclk-r-cugr-ff-stage1-e13.service,codex3-headclk-r-cugr-ff-timing6-e13.service,ot-autoclean.service
