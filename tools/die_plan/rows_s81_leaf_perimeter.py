@@ -34,6 +34,7 @@ def apply(raw, types, width=WIDTH_UM, path=None):
         raise ValueError(f"no feed-through leaf matches {types!r}")
     candidate = copy.deepcopy(raw)
     report = {}
+    intended_drops = []
     for name in names:
         leaf = candidate["partition_types"][name]
         before = leaf["outline_um"]
@@ -47,6 +48,12 @@ def apply(raw, types, width=WIDTH_UM, path=None):
             raise ValueError(f"{name}: insufficient perimeter depth after growth")
         leaf["ft_band"]["allow_long_hops"] = True
         report[name] = {"before_um": before, "outline_um": leaf["outline_um"], "growth_um": growth}
+        if any(growth.values()):
+            for key in ("tap_offset", "tap_window"):
+                per_port = ((candidate.get("clock") or {}).get(key) or {}).get("per_port_ps") or {}
+                if name in per_port:
+                    del per_port[name]
+                    intended_drops.append(f"DROP clock.{key}.per_port_ps.{name}")
     leaf_grow.retap_plan(candidate, path, names)
     model = schema.Plan(candidate, path)
     for name in names:
@@ -58,6 +65,8 @@ def apply(raw, types, width=WIDTH_UM, path=None):
         leaf["ft_slots"] = slots
         del leaf["ft_band"]
         report[name]["slots"] = ledger
+    if intended_drops:
+        report["intended_drops"] = intended_drops
     return candidate, report
 
 

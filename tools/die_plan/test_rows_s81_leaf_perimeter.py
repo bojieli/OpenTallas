@@ -21,6 +21,10 @@ def plan():
 
 def test_grows_all_sides_and_emits_stations(monkeypatch):
     raw = plan()
+    raw["clock"] = {
+        "tap_offset": {"per_port_ps": {"leaf": {"clk_t0": 1}, "untouched": {"clk_t0": 2}}},
+        "tap_window": {"per_port_ps": {"leaf": {"clk_t0": 25}}, "per_type_ps": {"leaf": 40}},
+    }
     before = copy.deepcopy(raw)
 
     def pins(model, name):
@@ -40,6 +44,13 @@ def test_grows_all_sides_and_emits_stations(monkeypatch):
     assert row.ft_band.usable_sides(leaf, row.WIDTH_UM) == "WSEN"
     assert all(growth > 0 for growth in report["leaf"]["growth_um"].values())
     assert "ft_band" not in leaf
+    assert new["clock"]["tap_offset"]["per_port_ps"] == {"untouched": {"clk_t0": 2}}
+    assert new["clock"]["tap_window"]["per_port_ps"] == {}
+    assert new["clock"]["tap_window"]["per_type_ps"] == {"leaf": 40}
+    assert report["intended_drops"] == [
+        "DROP clock.tap_offset.per_port_ps.leaf",
+        "DROP clock.tap_window.per_port_ps.leaf",
+    ]
     slot = leaf["ft_slots"][0]
     assert slot["stations"] > 2
     assert len(slot["bit_sites_um"]) == slot["stations"] - 1
