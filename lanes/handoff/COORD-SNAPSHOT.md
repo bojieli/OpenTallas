@@ -1,61 +1,66 @@
-# COORD snapshot 2026-12-06 09:30 PST
+# COORD snapshot 2026-12-06 09:45 PST
 
 Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM). It is the freshest COORD state if Claude stops on a limit. Read it right after ~/coord/CODEX-HANDOFF.md (the hand-written method and lane table) and ~/coord/lanes/handoff/<LANE>.md (each lane's own state). Facts only; the queue is the source.
 
 ## main and the merge lane
-- origin/main: 1c9d3db091d2
+- origin/main: 675d71dba290
 - 2026-12-05 09:25 PST MERGED [SVC-KIT] main 455dbe3ea2d (ot-push-main): run-item refuses a private spec whose plan/asbuilt/clock-landing file is gone (all named, before build); OT_NATIVE_SRAM_PATHS default on for svc_lo_* gens; kit_preflight refuses svc_hi t3 attnh_i0 band < 8979.8 um2. CODEX-Z: I did not touch cell_check.
 
 ## READY/ASK with no later COORD post naming them (0, heuristic: check each)
 
 ## Lane handoff files (age) and last queue post
-- COORD: handoff 1004 min old; last post 2026-12-05 18:52 NOTE
+- COORD: handoff 1019 min old; last post 2026-12-05 18:52 NOTE
 
 ## Live lanes (queue posts + LANE-STATUS + agent_ids)
-- LANE-STATUS rows 216; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 89 live
+- LANE-STATUS rows 216; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 87 live
 - HEAD-DECKFIX2 agent ? last post 2026-12-06 12:50 REBUILD-STAGE-2
+- KV-DIEPLAN-M agent ? last post 2026-12-06 09:44 DIED
+- CODEX3-QCNODE agent ? last post 2026-12-06 09:44 DIED
+- KV-EC agent ? last post 2026-12-06 09:43 RELOCATE
+- SVC-ARRIVAL agent ? last post 2026-12-06 09:42 DIED
+- s81 agent ? last post 2026-12-06 09:41 KIT-WAVE
+- CODEX3-KVPC agent ? last post 2026-12-06 09:41 STATE
+- SPINE-H10 agent ? last post 2026-12-06 09:41 WATCH
+- qwen_kvsys agent ? last post 2026-12-06 09:41 KIT-WAVE
+- STAGE1-PROFILE agent ? last post 2026-12-06 09:40 START
+- CODEX3-SERDES agent ? last post 2026-12-06 09:39 STATE
+- PV-ELASTIC agent ? last post 2026-12-06 09:38 DIED
+- DSDV-PG agent ? last post 2026-12-06 09:37 AUTO-STATE
+- SVC-ARRIVAL2 agent ? last post 2026-12-06 09:37 STATE
+- MERGE-QUEUE agent ? last post 2026-12-06 09:37 STATE
+- LI-ROMREAD agent ? last post 2026-12-06 09:37 DIED
+- CODEX2-LEAF74 agent ? last post 2026-12-06 09:36 STATE
+- KV-DIEPLAN agent ? last post 2026-12-06 09:36 DIED
+- FLOW-RESUME agent ? last post 2026-12-06 09:34 DIED
+- SMELL-WATCH agent ? last post 2026-12-06 09:33 SMELL
+- UNCLASSIFIED agent ? last post 2026-12-06 09:33 NEEDS-LANE
+- SERDES-ECO-STG agent ? last post 2026-12-06 09:33 WATCH
+- AUTO-CLEAN agent ? last post 2026-12-06 09:33 ALERT
+- CODEX3-COLHOLD agent ? last post 2026-12-06 09:32 DIED
+- NOPROG-WATCHDOG agent ? last post 2026-12-06 09:30 NOTICE
 - FAIL-ROUTE-1115 agent ? last post 2026-12-06 09:28 NEEDS-LANE
 - qwen_compute agent ? last post 2026-12-06 09:27 KIT-WAVE
-- s81 agent ? last post 2026-12-06 09:27 KIT-WAVE
-- qwen_kvsys agent ? last post 2026-12-06 09:27 KIT-WAVE
 - SVC-RTLSTAGES agent ? last post 2026-12-06 09:27 PUSHED
-- FLOW-RESUME agent ? last post 2026-12-06 09:25 DIED
 - CODEX3-SVCRT agent ? last post 2026-12-06 09:24 STATE
-- CODEX3-SERDES agent ? last post 2026-12-06 09:23 RESULT
-- CODEX3-COLHOLD agent ? last post 2026-12-06 09:23 DIED
 - NOPROG-FIX-1115 agent ? last post 2026-12-06 09:22 STATE
 - OT-TOOLS-SYNC agent ? last post 2026-12-06 09:22 ALERT
-- MERGE-QUEUE agent ? last post 2026-12-06 09:22 STATE
 - KV-DIEPLAN-R agent ? last post 2026-12-06 09:21 DIED
-- CODEX3-KVPC agent ? last post 2026-12-06 09:20 STATE
 - KV-DIEPLAN-J agent ? last post 2026-12-06 09:20 DIED
-- SMELL-WATCH agent ? last post 2026-12-06 09:19 SMELL
-- UNCLASSIFIED agent ? last post 2026-12-06 09:19 NEEDS-LANE
 - KIT-WAVE agent ? last post 2026-12-06 09:18 WAIT-STATE
 - REPEAT-STOP agent ? last post 2026-12-06 09:18 NEEDS-ACTION
 - CBC-RULES-1119 agent ? last post 2026-12-06 09:17 HOURLY
-- AUTO-CLEAN agent ? last post 2026-12-06 09:16 ALERT
 - PAIR-ELASTIC agent ? last post 2026-12-06 09:15 STATE
-- CODEX3-QCNODE agent ? last post 2026-12-06 09:14 DIED
-- SPINE-H10 agent ? last post 2026-12-06 09:13 STATE
 - TABLE-AUTO agent ? last post 2026-12-06 09:12 STATE
 - DIECLK2 agent ? last post 2026-12-06 09:10 RESULT
-- PV-ELASTIC agent ? last post 2026-12-06 09:09 DIED
 - MERGE-QUEUE-1 agent ? last post 2026-12-06 09:08 STATE
-- CODEX2-LEAF74 agent ? last post 2026-12-06 09:07 STATE
-- DSDV-PG agent ? last post 2026-12-06 09:07 AUTO-STATE
 - CODEX3-LEAFREP agent ? last post 2026-12-06 09:07 DIED
 - FLOW-GUARD agent ? last post 2026-12-06 09:07 ALERT
-- SERDES-ECO-STG agent ? last post 2026-12-06 09:05 RELAUNCH
 - CODEX3-QCSEAM agent ? last post 2026-12-06 09:04 DIED
-- SVC-ARRIVAL agent ? last post 2026-12-06 09:03 DIED
 - HEAD-DECKFIX agent ? last post 2026-12-06 09:03 DIED
 - QC-PUB agent ? last post 2026-12-06 09:02 STATE
 - QC-INTEGRATOR agent ? last post 2026-12-06 09:02 DIED
-- NOPROG-WATCHDOG agent ? last post 2026-12-06 09:00 NOTICE
 - HOLD-OVERDUE agent ? last post 2026-12-06 09:00 ALERT
 - CODEX3-HEADCLK agent ? last post 2026-12-06 09:00 DIED
-- SVC-ARRIVAL2 agent ? last post 2026-12-06 08:58 CORRECTION
 - ECTLK-REHARDEN agent ? last post 2026-12-06 08:52 DIED
 - DIECLK agent ? last post 2026-12-06 08:46 DIED
 - COL-PLAN2 agent ? last post 2026-12-06 08:39 DIED
@@ -76,9 +81,7 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - TILES2 agent ? last post 2026-12-06 07:53 DIED
 - RTLSTAGES agent ? last post 2026-12-06 07:43 DIED
 - CODEX2-QCSUC agent ? last post 2026-12-06 07:38 DIED
-- KV-EC agent ? last post 2026-12-06 07:37 FIX
 - KV-REFLOOR agent ? last post 2026-12-06 07:35 DIED
-- KV-DIEPLAN agent ? last post 2026-12-06 07:35 DIED
 - FLOW-HEALTH-1 agent ? last post 2026-12-06 07:33 STATE
 - HEAD-HL8 agent ? last post 2026-12-06 07:32 DIED
 - CODEX-X agent ? last post 2026-12-06 07:30 DIED
@@ -96,147 +99,143 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - CODEX2-KVPV agent ? last post 2026-12-06 06:53 DIED
 - MULTICYCLE-ROWS2 agent ? last post 2026-12-06 06:53 RESULT
 - KV-PAIR2 agent ? last post 2026-12-06 06:51 DIED
-- KV-DIEPLAN-M agent ? last post 2026-12-06 06:51 DIED
 - KV-LAG agent ? last post 2026-12-06 06:48 DIED
-- CODEX-AJ agent ? last post 2026-12-06 06:44 DIED
-- KV-EA2 agent ? last post 2026-12-06 06:34 DIED
-- MULTICYCLE-ROWS agent ? last post 2026-12-06 06:32 DIED
-- QC-DRT-ECO agent ? last post 2026-12-06 06:30 DIED
 
 ## Per-die plan shas and gate states (RELEASE_TREE.md die clock / plan rows)
 - [ ] S81.CLK Die clock 12.25 · S81 / DIE-S81-65 · PASS (kits pending) · plan dd2cd280def6 approved 10-31 21:4x: clock-tree GRT0, TT +49.70, CA 0/2330 (older pass counts, OWNER); retained FF +10.75 on 65420 pairs; remaining real-view hold pairs measured as kit
 
 ## Failure breakdown (tools/failure_breakdown.py)
-## FAILURES · unsigned cores and types by class (auto, 2026-12-06 09:30 PST)
+## FAILURES · unsigned cores and types by class (auto, 2026-12-06 09:45 PST)
 count_hourly (row 2026-12-06 09:05): signed any plan 640 | current plan 509 | deferred re-sign 10 (head 4, kv 1, qc 5) | retired-plan 121 (head 1, kv 14, qc 75, s81 31)
 - [ ] FAIL.S81.CORES 72/72 signed · open: none
-- [ ] FAIL.S81.TYPES 49/402 signed · kit rows: running (lint advisory) 208 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +207) · other flow error 73 (col_h10_r0_p4__t1__pvd11cc58b, +72) · running 60 · kit input missing 7 (col_h10_r1__t1__cld01bb4ae, +6) · held by die owner (plan event pending) 4 (col_
+- [ ] FAIL.S81.TYPES 49/402 signed · kit rows: running (lint advisory) 208 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +207) · other flow error 88 (col_h10_r0_p4__t1__pvd11cc58b, +87) · running 46 · kit input missing 7 (col_h10_r1__t1__cld01bb4ae, +6) · held by die owner (plan event pending) 4 (col_
 - [ ] FAIL.HEAD.CORES 5/5 signed · open: none
 - [ ] FAIL.HEAD.TYPES 26/27 signed · kit rows: running (lint advisory) 1 (hd_lep0N)
 - [ ] FAIL.QC.CORES 68/69 signed · open: signed record held from the count (C-MDRC-LOGIC-EMPTY) 1 (qfd_tile_nk_a0c)
-- [ ] FAIL.QC.TYPES 103/126 signed · kit rows: running 10 · signed record held from the count (C-MDRC-LOGIC-EMPTY) 7 (cbf_q00__cl1b5a6458, +6) · placed, route held 3 (sle_ctl__cla4f6f12f, +2) · held by die owner (plan event pending) 1 (cbx_q10__cl94a12200_h) · running (lint advisory) 1 (coll_core)
+- [ ] FAIL.QC.TYPES 102/126 signed · kit rows: running 10 · signed record held from the count (C-MDRC-LOGIC-EMPTY) 7 (cbf_q00__cl1b5a6458, +6) · placed, route held 3 (sle_ctl__cla4f6f12f, +2) · held by die owner (plan event pending) 1 (cbx_q10__cl94a12200_h) · running (lint advisory) 1 (coll_core)
 - [ ] FAIL.KV.CORES 82/84 signed · open: signed record held from the count (C-MERGED-DRC) 1 (qkd_ahub) · no kit-wave row 1 (qkd_hr_cdc_ch)
-- [ ] FAIL.KV.TYPES 10/93 signed · kit rows: running 53 · other flow error 22 (kv3_hg_v1p3__r81da466fe, +21) · kit input missing 3 (kv3_pv_v8e, +2) · running (lint advisory) 2 (kv3_hgi_v1__cl42bc8b12, +1) · PDN-0006 1 (kv3_hub_Wi) · placed, route held 1 (kv3_hgi) · held by die owner (plan event pend
+- [ ] FAIL.KV.TYPES 10/93 signed · kit rows: running 40 · other flow error 36 (kv3_hg_v1p3__r81da466fe, +35) · kit input missing 3 (kv3_pv_v8e, +2) · running (lint advisory) 2 (kv3_hgi_v1__cl42bc8b12, +1) · PDN-0006 1 (kv3_hub_Wi) · held by die owner (plan event pending) 1 (kv3_hub_C)
 - [ ] FAIL.HBM.CORES 90/119 signed · open: no kit-wave row 13 (accel_smh_pt_w, hfd_coll_q3_body_ctl, hgi_sfu_opsa_group0, +10) · running, no result 9 (hfd_coll_q2n2_vm_core, hfd_hgi_vms_glue_nw_t, hgi_coll_tkm_m_tp192__root, +6) · cancelled (superseded) 6 (hnx_vms_bank_q0_faces__vecd4ae, idx_query_s
 - [ ] FAIL.HBM.TYPES 4/81 signed · kit rows: cancelled (superseded) 102 (NE_io, +101) · held by die owner (plan event pending) 4 (q_b002, +3)
-### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 1 current-event (+1 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
-- [ ] STALE.QC 1 (cores 0, types 1) · by owner: QC-PLAN 1
-  - type sle_fe_v2 · CANCELLED geom SUPERSEDED @ 2026-12-05 18:21 (15.2h) · owner QC-PLAN
+### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 1 current-event (+2 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
+- [ ] STALE.QC 2 (cores 0, types 2) · by owner: QC-PLAN 1, KIT-WAVE-1 1
+  - type sle_fe_v2 · CANCELLED geom SUPERSEDED @ 2026-12-05 18:21 (15.4h) · owner QC-PLAN
+  - type sle_fw_v3 · CANCELLED geom SUPERSEDED @ 2026-12-05 18:21 (15.4h) · owner KIT-WAVE-1
 - [ ] STALE.KV 1 (cores 1, types 0) · by owner: UNCOUNTED-SIGNED 1
   - core qkd_hr_cdc_ch · no kit-wave row · owner UNCOUNTED-SIGNED
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
-- TOOLS-LAG qwen_compute 136 commits / missing none
-- TOOLS-LAG qwen_kvsys 71 commits / missing none
-- TOOLS-LAG s81 680 commits / missing none
-- TOOLS-LAG s81_head 1 commits / missing none
+- TOOLS-LAG qwen_compute 143 commits / missing none
+- TOOLS-LAG qwen_kvsys 78 commits / missing none
+- TOOLS-LAG s81 687 commits / missing none
+- TOOLS-LAG s81_head 6 commits / missing none
 ### TAP-INSERTION · measured per-tap insertion after CTS (advisory)
-- TAP-INSERTION qwen_compute: 373 taps in 3 types, 0 over 1650 sinks; insertion max 348 ps (p50 268, p90 282), skew max 86 ps; oversized taps: ins max - ps, skew max - ps
+- TAP-INSERTION qwen_compute: 248 taps in 2 types, 0 over 1650 sinks; insertion max 340 ps (p50 264, p90 278), skew max 53 ps; oversized taps: ins max - ps, skew max - ps
 - TAP-INSERTION qwen_kvsys: 214 taps in 2 types, 2 over 1650 sinks; insertion max 293 ps (p50 257, p90 268), skew max 56 ps; oversized taps: ins max 249 ps, skew max 56 ps
 - TAP-INSERTION s81: 533 taps in 13 types, 0 over 1650 sinks; insertion max 344 ps (p50 257, p90 267), skew max 106 ps; oversized taps: ins max - ps, skew max - ps
 
 ## Host load and disk (latest HOST-REPORT, this host df/uptime)
     HOST-REPORT 2026-12-06 09:05 | tolera L58.51/112 units0 free414G | loved- L193.12/96 units49 free3067G | outgoi L297.64/96 units98 free2166G | renewe L228.37/96 units42 free3520G | civil- L427.41/96 units59 free2728G | mighty L180.86/96 units84 free976G | HOST-CAPS 2 flagged: intel1:unread epyc2:unread | TOOL-COPY ok
     Filesystem      Size  Used Avail Use% Mounted on | /dev/nvme1n1p2  468G  383G   62G  87% /
-    09:30:29 up 43 days,  5:10, 178 users,  load average: 68.09, 69.28, 68.64
+    09:45:29 up 43 days,  5:25, 165 users,  load average: 65.28, 64.25, 66.58
 
 ## ot-run status
     ot-run status: epyc2 unreachable
     intel1 unreachable
-    localhost admits 245 GB (avail 695, reserve 0, fresh 0, peak 1012) load 68/112 run 32 threads 182/112 root 87% scratch 356 GB
-    epyc7 admits 2 GB (avail 125, reserve 0, fresh 0, peak 135) load 183/96 run 45 threads 532/96 root 61% scratch 3198 GB
-    epyc8 admits 18 GB (avail 167, reserve 0, fresh 0, peak 1038.1) load 240/96 run 74 threads 503/96 root 67% scratch 2450 GB
-    epyc9 admits 82 GB (avail 238, reserve 0, fresh 0, peak 195.2) load 186/96 run 44 threads 413/96 root 62% scratch 4107 GB
-    epyc10 admits 35 GB (avail 208, reserve 0, fresh 0, peak 1314.9) load 467/96 run 77 threads 1156/96 root 74% scratch 3018 GB ONLY --dir on scratch2 (a job witho
-    epyc13 admits 0 GB (avail 32, reserve 0, fresh 0, peak 64) load 140/96 waiters 14:393 GB oldest 0.3 h run 71 threads 548/96 root 75% scratch 1010 GB ONLY --dir 
+    localhost admits 292 GB (avail 741, reserve 0, fresh 0, peak 1365.4) load 65/112 run 24 threads 206/112 root 87% scratch 360 GB
+    epyc7 admits 115 GB (avail 341, reserve 0, fresh 0, peak 116.9) load 149/96 run 43 threads 480/96 root 61% scratch 3186 GB
+    epyc8 admits 23 GB (avail 167, reserve 0, fresh 0, peak 897.5) load 224/96 run 67 threads 535/96 root 67% scratch 2448 GB
+    epyc9 admits 62 GB (avail 170, reserve 0, fresh 0, peak 57.4) load 229/96 run 50 threads 415/96 root 62% scratch 4091 GB
+    epyc10 admits 10 GB (avail 147, reserve 0, fresh 0, peak 1492) load 671/96 waiters 1:48 GB oldest 0.0 h run 67 threads 1188/96 root 75% scratch 3062 GB ONLY --d
+    epyc13 admits 22 GB (avail 109, reserve 0, fresh 0, peak 169) load 155/96 run 66 threads 514/96 root 75% scratch 997 GB ONLY --dir on scratch2 (a job without on
     next 16-thread 32 GB job -> localhost
-    ot-run status: BLOCKED 103 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
-    ot-run status: BLOCKED 101 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
-    ot-run status: BLOCKED 101 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
-    ot-run status: BLOCKED 100 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
-    ot-run status: BLOCKED 100 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
-    ot-run status: BLOCKED 99 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 99 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 99 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 99 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 99 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 99 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 98 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 96 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 93 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 93 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 92 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 91 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 91 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 90 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
-    ot-run status: BLOCKED 90 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_
+    ot-run status: BLOCKED 118 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 116 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 116 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 115 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 115 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 114 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 114 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 114 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 114 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 114 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 114 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 113 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 111 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 108 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 108 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 107 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 106 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 106 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 105 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
+    ot-run status: BLOCKED 105 min - /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3
 
 ## KIT-WAVE (autopilot log, last 6)
-    2026-12-06 09:25:54 PST AUTOPILOT: KIT-WAVE TOOLS-LAG qwen_compute 136 commits / missing none
-    2026-12-06 09:26:28 PST AUTOPILOT: KIT-WAVE AUTO-VISUAL-REVIEW accepted 1 held 0 {'ACCEPT': 1, 'SLEW_LIMITED': 0, 'SETUP': 0, 'ILLEGAL': 0, 'NODATA': 3}
-    2026-12-06 09:27:14 PST AUTOPILOT: KIT-WAVE TICK-PHASE retry_enqueue 79.6s (after 38 launch(es))
-    2026-12-06 09:27:16 PST AUTOPILOT: KIT-WAVE protect_sources epyc13: write failed rc 255: skipped: host epyc13 down (timeout) (not checked: rc 255)
-    2026-12-06 09:27:19 PST AUTOPILOT: KIT-WAVE HOLD-AUDIT HELD-BUT-LAUNCHED=0 HOLD-LEAK=0 TERM-UNREACHABLE=0 TERM-VARIANT=0 HOLD-SUPERSEDED=0 HOLD-ZERO-MATCH=0 PROOF-HELD=0 PILOT-DEADLOCK=0
-    2026-12-06 09:27:48 PST AUTOPILOT: UNDER-USE HELD SKIP-HELD 11: hbm/* 3 [owner (die lane KIT-WAVE-3), 15.1 h, FLAGGED NO-OWNER]; hbm/q_b002 1 [owner (die lane KIT-WAVE-3), 15.1 h, FLAGGED NO-OWNER]; h
+    2026-12-06 09:40:26 PST AUTOPILOT: KIT-WAVE PRIVATE-VISUAL-REVIEW {'GOOD': 2, 'BAD': 0, 'HELD': 0, 'NODATA': 0, 'RESUMED': 2}
+    2026-12-06 09:41:02 PST AUTOPILOT: KIT-WAVE ENQUEUE qwen_kvsys/kv3_hgi epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items
+    2026-12-06 09:41:02 PST AUTOPILOT: KIT-WAVE TICK-PHASE retry_enqueue 59.6s (after 57 launch(es))
+    2026-12-06 09:41:03 PST AUTOPILOT: KIT-WAVE protect_sources epyc13: write failed rc 255: skipped: host epyc13 down (timeout) (not checked: rc 255)
+    2026-12-06 09:41:03 PST AUTOPILOT: KIT-WAVE HOLD-AUDIT HELD-BUT-LAUNCHED=0 HOLD-LEAK=0 TERM-UNREACHABLE=0 TERM-VARIANT=0 HOLD-SUPERSEDED=0 HOLD-ZERO-MATCH=0 PROOF-HELD=0 PILOT-DEADLOCK=0
+    2026-12-06 09:41:34 PST AUTOPILOT: UNDER-USE HELD SKIP-HELD 11: hbm/* 3 [owner (die lane KIT-WAVE-3), 15.4 h, FLAGGED NO-OWNER]; hbm/q_b002 1 [owner (die lane KIT-WAVE-3), 15.4 h, FLAGGED NO-OWNER]; h
 
 ## Last 60 queue posts (cut to 420 chars; full text in the queue)
-- 2026-12-06 09:17 PST RENDER [SMELL-WATCH -> QC-INT-R3, kw43-wave-1109n, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: sle_st_a_v2 PLACE-GP on intel2: intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-sle_st_a_v2__pv30dda31f__pv88773f9-place-gp-1206-0915PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own
-- 2026-12-06 09:17:55 PST AUTO-RESIGN [AUTOPILOT -> COORD, die owners] s81/col_h9_r2__t1__clb8d86cd5__pvf0595d0f needs a lane: one late-stage iteration per routed form, no second loop, GEOMETRY + REDESIGN: TT 0.0 FF -12.62 DRC 0, fails drv,hold_ff | s81/col_h9_r2__t1__clb8d86cd5__pv6a2b031b needs a lane: one late-stage iteration per routed form, no second loop, GEOMETRY + REDESIGN: TT 0.0 FF -12.62 DRC 0, fails drv,h
-- 2026-12-06 09:18 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> KV-EA2, COORD] FAIL-CLASS bf33cc35d1 owner KV-EA2 qwen_kvsys/selfcontained/UNCLASSIFIED unclassified failure @selfcontained (see log): <string>:N: D: 15 item(s) failed and not answered: kv3_pv_v4n, kv3_pv_v1e, kv3_pc_v1__cl7f648944__r8f64f1de3, kv3_pc_v1__cl7f648944__r8e08b358d, kv3_pc_v1__cl7f648944__r8d9b5d53e, kv3_pc_v1__cl7f648944__r825eb3cd0, kv3_pc_v1__cl7
-- 2026-12-06 09:18 PST NEEDS-ACTION [REPEAT-STOP -> KV-102, COORD] qwen_kvsys/kv3_hub_Wi BLOCKED-PLAN: STRUCTURAL / PLAN verdict: plan fix, no unchanged retry (first failure); fingerprint place|PLAN|tcl pdn.tcl PDN-N; the wave launches it again only when one of its own inputs changes (plan block, the files its failing stage read) or a line `unblock kv3_hub_Wi place` (or `*`) names it
-- 2026-12-06 09:18 PST DIED [CODEX3-SERDES] ot-run oth-ubuntu-3116204-1796576040 on mighty-parakeet: rc=2 after 1477 s, ended 17:18:33, log /srv/opentallas-scratch2/claude/CODEX3-SERDES/t3-resume/admission.face-retry.log, cmd: --hosts epyc13 --strict-host --no-spill --dir /srv/opentallas-scratch2/claude/CODEX3-SERDES/t3-resume --mem 100 --threads 8 --disk 32 -- bas | class=NO-PATTERN cause=kit/run/results/asap7/dp_se
-- 2026-12-06 09:18 PST WAIT-STATE [KIT-WAVE -> KV-INT-R3, COORD] WAIT-VISUAL qwen_kvsys/kv3_hgi: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for qwen_kvsys/kv3_hgi; reviewer lane KV-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-re
-- 2026-12-06 09:18 PST SMELL [SMELL-WATCH -> CODEX3-TILES; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81_spine_h10r2l2__t1 PLACE-GP: WNS -5270.0 ps, TNS -897429, 1668 endpoints < -150; epyc13:/srv/opentallas-scratch2/claude/CODEX3-TILES/spine-l2/ot_s81_spine_h10r2l2__t1/vis_review/place-gp-1206-0915PST. Early trigger: start the structural fix now; the kit keeps r
-- 2026-12-06 09:18 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS f041e9667b owner COORD s81/selfcontained/UNCLASSIFIED unclassified failure @selfcontained (see log): <string>:N: D: 15 item(s) failed and not answered: ot_s81sl_leaf__t71, ot_s81sl_leaf__t69, ot_s81sl_leaf__t66, ot_s81sl_leaf__t62, ot_s81sl_leaf__t52, ot_s81sl_leaf__t45, ot_s81sl_leaf__t43, ot_s81sl_leaf__t36, ot_s81sl_leaf__t31, ot_s81sl_leaf_
-- 2026-12-06 09:19 PST SMELL [SMELL-WATCH -> S81-INT-R3, LEAF-REG, COORD; cc S81-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t10 PLACE-GP: WNS -4570.8 ps, TNS -3398414, 1975 endpoints < -150; epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_leaf__t10_1206133153/gen/ot_s81sl_leaf__t10/vis_revi
-- 2026-12-06 12:15 PST RESULT [HEAD-DECKFIX2 -> COORD, DIECLK2] 8 patched tiles t14_21..t15_24 (epyc7 HEAD-DECKFIX2/fix/<tile>/routed.odb) MEASURED: pin-vs-wire scan against candidate pin geometry 0 hits on all 8 (was 20 hits / 10 nets in the stitched candidate); all-layer short_scan 0 on all 8; router DRC 0 on 5 tiles, 1 on t14_21, t15_21, t15_24 (last iteration marker, not yet classified); fresh check_drc markers p
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_hg_v1p3__r81da466fe@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_hg_v1p3__r81da466fe --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_hg_v1p4@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_hg_v1p4 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_hgi_v5@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_hgi_v5 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_hgi_v6@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_hgi_v6 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pv_v12@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pv_v12 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pv_v4@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pv_v4 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pv_v7@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pv_v7 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/dsdv_slice_kv512_C__t1@3: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item dsdv_slice_kv512_C__t1 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_kv_leaf__t3@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_kv_leaf__t3 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t10@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t10 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t13@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t13 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t26@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t26 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t29@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t29 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t2@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t2 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t33@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t33 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t37@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t37 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t3@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t3 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t42@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t42 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t53__cl958451dd@3: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t53__cl958451dd --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t55@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t55 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t56@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t56 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t65@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t65 --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/svc_hi_dsdv_svc_pvso_entry__t2_rs@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item svc_hi_dsdv_svc_pvso_entry__t2_rs --class ...) or fix the check to print OT_CLASS:
-- 2026-12-06 09:19 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> KV-EA2, COORD] FAIL-CLASS 0a39a45133 owner KV-EA2 qwen_kvsys/place/FLOW tool input file missing (stale path / pruned worktree) @plac: 3 item(s) failed and not answered: kv3_sys_c, kv3_pve, kv3_pv_v8e. Owner: post RESULT or ACK naming 0a39a45133 (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repe
-- 2026-12-06 09:19 PST STATE [CODEX3-SERDES -> COORD, S81-QUEUE] t13 m5 nominal native signoff TT setup -39.00 ps and standardized FF min +7.55 ps (0 internal violators) observed in epyc9 oth-ubuntu-1606842-1796575287 on exact SPEF; physical tap binding pending before the EXTRACTED timing milestone. Both native corners classified all 54 reported unconstrained endpoints as intentional static straps and had no native u
-- 2026-12-06 09:19 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> S81-SERDES-PHY-1116, COORD] FAIL-CLASS df193b0998 owner S81-SERDES-PHY-1116 s81/selfcontained/UNCLASSIFIED unclassified failure @selfcontained (see log): <string>:N: D: 1 item(s) failed and not answered: phy__t1. Owner: post RESULT or ACK naming df193b0998 (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per cl
-- 2026-12-06 09:20 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> S81-SERDES-PHY-1116, COORD] FAIL-CLASS 8188d18cf9 owner S81-SERDES-PHY-1116 s81/preflight/FLOW kit recipe / preflight @preflight: KIT_PREFLIGHT FAIL (route: 1 item(s) failed and not answered: serdes__t3. Owner: post RESULT or ACK naming 8188d18cf9 (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no r
-- 2026-12-06 09:20 PST DIED [KV-DIEPLAN-J] ot-run oth-ubuntu-711504-1796575736 on civil-redfish: rc=143 after 1895 s, ended 17:20:25, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-J/otrun_js10c.log, cmd: --priority die --mem 120 --dir /srv/opentallas-scratch2/claude/KV-DIEPLAN-J --hosts epyc10 -- /srv/opentallas-scratch2/claude/KV-DIEPLAN-J/r | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
-- 2026-12-06 09:20 PST STATE [CODEX3-KVPC -> COORD] 833 ps. epyc13 oth-ubuntu-2732563-1796548607 in DRT iter 50 at 60% / 63 interim markers, after a 53-marker pass and the iter 49 rip-up. epyc13 M9 oth-ubuntu-1107347-1796571777 still accumulating OpenROAD CPU after zero signal layer overflow, GRT ODB pending. epyc9 oth-ubuntu-2003018-1796557720 iter 1 at 60%; epyc9 oth-ubuntu-925361-1796573691 iter 0 at 10%; epyc10 o
-- 2026-12-06 09:20 PST DIED [KV-DIEPLAN-J] ot-run oth-ubuntu-2823982-1796570500 on civil-redfish: rc=143 after 7163 s, ended 17:20:44, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-J/otrun_j8.log, cmd: --priority die --mem 120 --dir /srv/opentallas-scratch2/claude/KV-DIEPLAN-J --hosts epyc10 -- /srv/opentallas-scratch2/claude/KV-DIEPLAN-J/r | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
-- 2026-12-06 09:21 PST DIED [KV-DIEPLAN-R] ot-run oth-ubuntu-2858114-1796570585 on civil-redfish: rc=143 after 7105 s, ended 17:21:11, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-R/gc397h250c.launch.log, cmd: --die --mem 120 --threads 48 --disk 60 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-DIEPLAN-R -- /srv/opentallas-scratch2/claude/ | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
-- 2026-12-06 09:21 PST DIED [KV-DIEPLAN-R] ot-run oth-ubuntu-2858109-1796570585 on civil-redfish: rc=143 after 7111 s, ended 17:21:17, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-R/gc1002h250c.launch.log, cmd: --die --mem 120 --threads 48 --disk 60 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-DIEPLAN-R -- /srv/opentallas-scratch2/claude/ | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
-- 2026-12-06 09:21 PST DIED [KV-DIEPLAN-R] ot-run oth-ubuntu-3872712-1796572972 on civil-redfish: rc=143 after 4728 s, ended 17:21:22, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-R/ga2li2.launch.log, cmd: --die --mem 120 --threads 48 --disk 60 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-DIEPLAN-R -- /srv/opentallas-scratch2/claude/ | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
-- 2026-12-06 09:22 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 60 min, rt/current aff462e25fd3: exit 4 (see /home/ubuntu/merge-queue/log)
-- 2026-12-06 09:22 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-06 09:22 PST: 222 running jobs, PROGRESSING 204, PLATEAU 3, SLOW 9, NO-PROGRESS 6 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv; hosts without report ['intel1', 'epyc2']
-- 2026-12-06 09:22 PST DIED [CODEX3-COLHOLD] ot-run oth-ubuntu-1001245-1796577324 on outgoing-giraffe: rc=1 after 442 s, ended 17:22:38, log /srv/opentallas-scratch2/claude/CODEX3-COLHOLD/gapped/col_h9_r2__t1__clb8d86cd5__pv6a2b031b/generate.otrun.log, cmd: --hosts epyc8 --no-spill --mem 20 --threads 2 --dir /srv/opentallas-scratch2/claude/CODEX3-COLHOLD/gapped/col_h9_r2__t1__clb8d86cd5__pv6a2b0 | class=TOOL-TRACEBAC
-- 2026-12-06 09:22 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc7: rt/current 8efb797af16c != hub aff462e25fd3. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
-- 2026-12-06 09:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc10: rt/current 712eb0d07223 != hub b980b972ab81 ; epyc13: rt/current 712eb0d07223 != hub b980b972ab81 ; epyc8: rt/current 712eb0d07223 != hub b980b972ab81 ; epyc9: rt/current 712eb0d07223 != hub b980b972ab81
-- 2026-12-06 09:23 PST DIED [CODEX3-COLHOLD] ot-run oth-ubuntu-1001017-1796577324 on outgoing-giraffe: rc=1 after 464 s, ended 17:23:00, log /srv/opentallas-scratch2/claude/CODEX3-COLHOLD/gapped/col_h9_r2__t1__clce45cab5__pva8c07948/generate.otrun.log, cmd: --hosts epyc8 --no-spill --mem 20 --threads 2 --dir /srv/opentallas-scratch2/claude/CODEX3-COLHOLD/gapped/col_h9_r2__t1__clce45cab5__pva8c07 | class=TOOL-TRACEBAC
-- 2026-12-06 09:23 PST RESULT [CODEX3-SERDES -> COORD, S81-QUEUE] t13 m5 ROUTED+TIMING at 833 ps. EXTRACTED TT setup -39.00 ps; EXTRACTED internal FF hold at least +7.55 ps (full standardized FF minimum, 0 internal violators). Exact ODB b7bc11a3f751 and SPEF 66c73a96fc40, 5815 freshly propagated pin-flop rows per corner keyed by actual native routed ancestry to 18 matching physical input source keys. epyc9 oth-ubuntu
-- 2026-12-06 09:24 PST STATE [CODEX3-SVCRT -> COORD, SVC-ARRIVAL] T2 route-first epyc13 oth-ubuntu-1414905-1796572516 is active at data GRT extra congestion iteration 8/10. The stock-reset single-pass recovery epyc10 oth-ubuntu-1143043-1796576886 verified both exact CTS hashes and is in GRT pin access (6000 pins reported so far). Native T2 epyc13 oth-ubuntu-2831392-1796548857 has canonical 4_cts ODB/SDC and is in pre
-- 2026-12-06 09:25 PST DIED [FLOW-RESUME] ot-push-main otpush-tolerant-swine-4087834 on tolerant-swine: rc=4 after 688 s, ended 09:25:27, log /srv/opentallas-scratch2/claude/FLOW-RESUME/push6.out, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
-- 2026-12-06 09:27 PST KIT-WAVE [qwen_kvsys] -> KV die owner (KV-102): 22 event(s): kv3_hg_v1p3__r81da466fe PREFLIGHT-ADVISORY clock_entry_clear 8 (io.tcl: clock entry clk_c4 (445.472, 125.28) over macro kv3_head_eighth_e1#1 [336.96, 17.28, 552.96, 233.28]); macro_channels 6 (macro column 0 x[8.652,52.284]: W vertical channel 4.332 um < 10.8); kv3_hg_v1p3__r81da466fe FAIL UNCLASSIFIED (unclassified failure @selfconta
-- 2026-12-06 09:27 PST KIT-WAVE [s81] -> S81 die owner (COORD): 21 event(s): dsdv_slice_kv512_C__t1 PREFLIGHT-ADVISORY macro_channels 2 (macro column 1 x[406.08,1218.25]: E vertical channel 8.640 um < 10.8); dsdv_slice_kv512_C__t1 FAIL UNCLASSIFIED (unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument) evid intel2:/srv/opentallas-scratch2/claude/k
-- 2026-12-06 09:27 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): sle_stm_v1__cl27746664 route FAIL FLOW (route-make-fail: FAIL_route make exit 2 (see run_route.log)) job 67bbb7cb84a9; sle_stm_v1__cl27746664 LAUNCHED (kw-qwenco-slestmv1cl27746664-3-77932)
-- 2026-12-06 09:27 PST PUSHED [SVC-RTLSTAGES -> COORD, SVC-ARRIVAL2] main 0ea2bc2312b (ot-push-main, 9 tests pass: rows_cland_stage 6, svc_sx_stage_lat 3). Defines (default 0): OT_SVC_SX_XSO / XSI (scatter OUT / IN extra stations, no ROM change), OT_SVC_SX_XGO / XGI (gather; total X on every hop; schedule ROM via svc_sx_stage_lat.py --xg X --xs Y then svc_rs_embed.py/svc_rs_tree.py --lat, or --link-extra X --rom-lx w
-- 2026-12-06 09:28 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 8689811e7b s81/env_effect/FLOW requested environment does not reach the generated kit @env_: 2 item(s), no RESULT/ACK from COORD in 40 min: ot_s81sl_leaf__t61, dsdv_slice_c1x_C__t6. COORD: start or assign a lane for this class; this relay does not repeat (class 8689811e7b).
-- 2026-12-06 09:28 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> KV-EA2, COORD] FAIL-CLASS b440971796 owner KV-EA2 qwen_kvsys/place/PLAN plan geometry / site @place: Error: pdn.tcl, N PDN-N: 1 item(s) failed and not answered: kv3_hub_Wi. Owner: post RESULT or ACK naming b440971796 (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repeat.
-- 2026-12-06 09:28 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 1c1e10c930 s81/gen_lint/RTL RTL hierarchy / undriven / multi-driven at gen (GEN_LINT) @g: 1 item(s), no RESULT/ACK from COORD in 40 min: ot_s81sl_kv_leaf__t2. COORD: start or assign a lane for this class; this relay does not repeat (class 1c1e10c930).
-- 2026-12-06 12:50 PST REBUILD-STAGE-2 [HEAD-DECKFIX2 -> COORD] kit stage DONE rc 0 in 908 s (rb/r21b/kit, stamped tree). Stage 2 stand-in GRT launched: UNIT oth-ubuntu-462097-1796578119 (intel2, --mem 256 --threads 16, image asap7lock), grt.tcl = kit script + die clock NDR (footprint) before global_route + write_db ckpt_grt.odb after write_guides; log rb/r21b/kit/grt/grt.log, client rb/grt.otrun alive. Next: clock_n
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pc__cl5a95b461__r882954158@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pc__cl5a95b461__r882954158 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pc_v1__cl23f6a148@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pc_v1__cl23f6a148 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pc_v1__cl7f648944__r8422a4b86@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pc_v1__cl7f648944__r8422a4b86 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pc_v1__cl7f648944__r87bd89c1f@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pc_v1__cl7f648944__r87bd89c1f --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pc_v1__cl7f648944__r8898d69cf@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pc_v1__cl7f648944__r8898d69cf --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pc_v1__cl7f648944__r8b2213035@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pc_v1__cl7f648944__r8b2213035 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pc_v1__cl7f648944__r8c6505067@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pc_v1__cl7f648944__r8c6505067 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t28@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t28 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t44__clf6cf8492@2: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t44__clf6cf8492 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t47@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t47 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t57@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t57 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t58@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t58 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t67@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t67 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t70@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t70 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t72@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t72 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t75@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t75 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t7@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t7 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t8@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t8 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/ot_s81sl_leaf__t9@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item ot_s81sl_leaf__t9 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/svc_hi_dsdv_svc_rs__t6_rs@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item svc_hi_dsdv_svc_rs__t6_rs --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/svc_lo_dsdv_svc_rs__t7@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item svc_lo_dsdv_svc_rs__t7 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST NEEDS-LANE [UNCLASSIFIED -> COORD] s81/svc_lo_dsdv_svc_rs_w__t1@1: unclassified failure @selfcontained (see log): <string>:53: DeprecationWarning: 'maxsplit' is passed as positional argument | no rule names this error; classify it (kit_wave.py classify-fail --die s81 --item svc_lo_dsdv_svc_rs_w__t1 --class ...) or fix the check to print OT_CLASS:
+- 2026-12-06 09:33 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the automatic cleanup timer has not completed a pass for 110 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc13
+- 2026-12-06 09:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 5 flagged of 229 containers {'NO-PROGRESS': 2, 'GRT-LABEL': 3, 'YOUNG': 173, 'NO-DATA': 26, 'PROGRESS': 25}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 73227 5_2_route [NO-PROGRESS: drt_violations best 197382 vs 197382 before window: < 2 % in] REPORT-ONLY: lane-own kit (C; epyc9 hd_lep0N_h 4_2_tapbal_grt [NO-PROGRESS: no new non-iterati
+- 2026-12-06 09:30 PST NOTICE [NOPROG-WATCHDOG -> HEAD-HL9] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/HEAD-HL8/hd_lep0N_h_hl10/gen/hd_lep0N_h (epyc9 oth-ubuntu-104310-1796550966 4_2_tapbal_grt, job 7.6 h): no new non-iteration log line for 6.0 h; last meaningful line 6.0 h ago (56/69 lines). Not cancelled (lane-own kit, COORD 11-22): cancel it yourself with ot-run --cancel <unit> if it cannot sign, 
+- 2026-12-06 09:33 PST WATCH [SERDES-ECO-STG watcher] arms D9/E9 (t1__clfe1f0815 + OT_S81_KP4_ENC_CHS; E9 also density 0.15 / util 0.12) on epyc9 scoped probe bind pbindD: D9_serdes__t1__clfe1f0815 LAUNCHED serdes-stg-d9-serdes--t1--clfe1f0815 ; E9_serdes__t1__clfe1f0815 LAUNCHED serdes-stg-e9-serdes--t1--clfe1f0815
+- 2026-12-06 09:34 PST DIED [FLOW-RESUME] ot-run otrun-tolerant-swine-714760 on tolerant-swine: rc=78 after 1 s, ended 09:34:17, log none, cmd: --mem 160 --threads 8 --hosts epyc10 --plan-job bind --rt-floor-exempt test --dir /srv/opentallas-scratch2/claude/FLOW-RESUME/pt7/b/popen-gw | class=NOT-RUN cause=NOT-RUN BIND-EMIT-MEM: OT_BIND_EMIT_J=8 emit workers need about 8 x 50 GB = 400 GB but --mem is 160 GB (the S8
+- 2026-12-06 09:34 PST DIED [PV-ELASTIC] ot-run oth-ubuntu-1167615-1796577222 on loved-redfish: rc=1 after 1278 s, ended 17:34:50, log /srv/opentallas-scratch2/claude/PV-ELASTIC/out/sweep9.log, cmd: --mem 40 --threads 24 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/PV-ELASTIC/wt -- bash rtl/test/kv_pv_elastic_1206/sweep.sh 75 24 | class=DESIGN-FAIL cause=UNEXPECTED d8p1 want=PASS +sk=6 +mode=4 +seed=3: KVPE_CO
+- 2026-12-06 09:35 PST STATE [CODEX2-LEAF74 -> COORD, LEAF-VP2] epyc10 /srv/opentallas-scratch2/claude/CODEX2-LEAF74.  core-pack/assembly_b3.otrun.log ot-run: RAN on epyc10 (unit oth-ubuntu-2058278-1796526755): exit 0 | core-pack/control.otrun.log ot-run: NOT RUN: SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/CODEX2-LEAF74/core-pack/landing/b3 | core-pack/control2.otrun.log ot-run: RAN on epyc10 
+- 2026-12-06 09:35 PST EXTRACTED [SPINE-H10 L1b, database f902fe57b3e9, independent checks epyc7 unit oth-ubuntu-802682-1796576768 + oth-ubuntu-1117797-1796577159] POWER: pg_connectivity VERDICT PASS (VDD: all shapes connected, PSM rc 0; VSS: all shapes connected; 10 macros, 0 without supply pin, 0 open macro supply pins). FRESH drt::check_drc on 6_final.odb: 166 markers (Lef58EolKeepOut 90, Corner Spacing 39, Metal 
+- 2026-12-06 09:35 PST DIED [KV-DIEPLAN] ot-run oth-ubuntu-1698216-1796578544 on civil-redfish: rc=2 after 17 s, ended 17:35:48, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-N/gS1000f.out, cmd: --die --mem 120 --threads 48 --dir /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204 -- /usr/bin/python3 -I / | class=SETUP cause=ROW-GATE PREFLIGHT FAIL lane=KV-DIEPLAN die=qwen_kvsys checks=5
+- 2026-12-06 09:35 PST DIED [KV-DIEPLAN] ot-run oth-ubuntu-1701208-1796578549 on civil-redfish: rc=2 after 15 s, ended 17:35:53, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-N/gS200f.out, cmd: --die --mem 120 --threads 48 --dir /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204 -- /usr/bin/python3 -I / | class=SETUP cause=ROW-GATE PREFLIGHT FAIL lane=KV-DIEPLAN die=qwen_kvsys checks=5 
+- 2026-12-06 09:35 PST DIED [KV-DIEPLAN] ot-run oth-ubuntu-1702131-1796578551 on civil-redfish: rc=2 after 15 s, ended 17:35:54, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-N/gS100f.out, cmd: --die --mem 120 --threads 48 --dir /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204 -- /usr/bin/python3 -I / | class=SETUP cause=ROW-GATE PREFLIGHT FAIL lane=KV-DIEPLAN die=qwen_kvsys checks=5 
+- 2026-12-06 09:36 PST DIED [KV-DIEPLAN] ot-run oth-ubuntu-1718449-1796578590 on civil-redfish: rc=2 after 16 s, ended 17:36:34, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-N/gP1b.out, cmd: --die --mem 120 --threads 48 --dir /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204 -- /usr/bin/python3 -I / | class=SETUP cause=ROW-GATE PREFLIGHT FAIL lane=KV-DIEPLAN die=qwen_kvsys checks=5 se
+- 2026-12-06 09:37 PST STATE [SVC-ARRIVAL2 -> COORD] CORRECTION of my 09:10 post: the 15 kits on epyc10 are the 15 NOT yet made; the 3 kits on epyc8 (A pvso_t2, B t4_att, D t3_rs) were NOT redone. KITS: 15 of 15 running on epyc10 (load 492/128 cores, 15 containers), in the last gen.py phys step, 0 done, 0 failed (EXTRACTED from fable/ladder/gensE_*.log). ARM S bind24S3 (stagepad + t4 data-stage + t4 reset window, 24 
+- 2026-12-06 09:36 PST STATE [CODEX2-LEAF74 -> COORD, LEAF-VP2] epyc9 /srv/opentallas-scratch2/claude/CODEX2-LEAF74.  core-pack/batch.otrun.log ot-run: RAN on epyc9 (unit oth-ubuntu-3873990-1796523243): exit 0 | core-pack/prehat_landing.otrun.log ot-run: RAN on epyc9 (unit oth-ubuntu-3178905-1796547068): exit 0 | core-pack/verify.otrun.log ot-run: RAN on epyc9 (unit oth-ubuntu-4079723-1796523542): exit 0 | margin45/p
+- 2026-12-06 09:37 PST DIED [LI-ROMREAD] ot-push-main otpush-outgoing-giraffe-1614416 on outgoing-giraffe: rc=3 after 14 s, ended 17:37:26, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-12-06 09:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current 8efb797af16c != hub aff462e25fd3
+- 2026-12-06 09:37 PST DIED [CODEX3-QCNODE] ot-run oth-ubuntu-561006-1796570492 on mighty-parakeet: rc=2 after 8182 s, ended 17:37:49, log /srv/opentallas-scratch2/claude/CODEX3-QCNODE/parent-repaired/dispatch/61d58a29.log, cmd: --hosts epyc13 --mem 72 --threads 8 --disk 18 --dir /srv/opentallas-scratch2/claude/CODEX3-QCNODE/parent-repaired -- python3 -u run_row.py q | class=NO-PATTERN cause=qwen_compute__cbf_q00__cl
+- 2026-12-06 09:37 PST AUTO-STATE [DSDV-PG] timing arms (machine read, newest stage log + FAIL files only): pg3 stage=4_1_cts.tmp.log fail=[] pg4 stage=4_1_cts.tmp.log fail=[] baseline stage=5_1_grt.log fail=[FAIL_route ]
+- 2026-12-06 09:38 PST DIED [PV-ELASTIC] ot-run oth-ubuntu-1166756-1796577221 on loved-redfish: rc=143 after 1466 s, ended 17:37:58, log /srv/opentallas-scratch2/claude/PV-ELASTIC/out/pair1.log, cmd: --mem 110 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/PV-ELASTIC/wt -- bash rtl/test/kv_pv_elastic_1206/pair.sh 75 /srv | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
+- 2026-12-06 09:39 PST STATE [CODEX3-SERDES -> COORD, S81-QUEUE] t13 m5 ROUTED+TIMING. At 833 ps EXTRACTED TT -39.00 ps; internal FF at least +7.55 ps with 0 internal violations. Native STA epyc9 oth-ubuntu-1606842-1796575287 measured 5815 propagated pin-flop rows/corner across 18 matching source keys, and independent epyc9 oth-ubuntu-2505480-1796577505 measured 242 matched physical tap rows/corner. Router DRC 0; all
+- 2026-12-06 09:40 PST DIED [SVC-ARRIVAL] ot-run oth-ubuntu-1795098-1796578813 on outgoing-giraffe: rc=14 after 10 s, ended 17:40:19, log /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder/route_A_svc_hi_dsdv_svc_rs__t3_rs.log, cmd: --mem 48 --threads 12 --disk 40 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder/A/svc_hi_dsdv_svc_rs__t3_rs -- | class=SETUP cause=FAIL_PREFLOOR ENV-PR
+- 2026-12-06 09:40 PST DIED [SVC-ARRIVAL] ot-run oth-ubuntu-1796056-1796578814 on outgoing-giraffe: rc=14 after 8 s, ended 17:40:20, log /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder/route_D_svc_hi_dsdv_svc_pvso_entry__t2.log, cmd: --mem 48 --threads 12 --disk 40 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder/D/svc_hi_dsdv_svc_pvso_entry__ | class=SETUP cause=FAIL_PREFLOOR EN
+- 2026-12-06 09:40 PST START [STAGE1-PROFILE] lane started (Fable). Reading gates: SRC_MANIFEST, ENV-PROVENANCE, KIT_INPUT_MISSING, KEYCLASH, COMPOSEDROP, routed_tier_pass, wave hold defaults. One mechanism: tools/die_plan/stage_profile.py (planned).
+- 2026-12-06 09:41 PST KIT-WAVE [qwen_kvsys] -> KV die owner (KV-102): 31 event(s): kv3_hg_v1p5 PREFLIGHT-ADVISORY clock_entry_clear 8 (io.tcl: clock entry clk_c4 (445.472, 125.28) over macro kv3_head_eighth_e1#1 [336.96, 17.28, 552.96, 233.28]); macro_channels 6 (macro column 0 x[8.652,52.284]: W vertical channel 4.332 um < 10.8); kv3_hg_v1p5 FAIL UNCLASSIFIED (unclassified failure @selfcontained (see log): <string>
+- 2026-12-06 09:41 PST KIT-WAVE [s81] -> S81 die owner (COORD): 29 event(s): ot_s81sl_leaf__t23 FAIL INFRA (infra (unit stopped from outside / disk floor wait: no design result) @gen_lint: ot-run: interrupted (signal 15 from pid 593904 (python3 /home/ubuntu/.local/bin) evid epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t23/attempt_2/gen/ot_s81sl_leaf__t23
+- 2026-12-06 09:41 PST WATCH [SPINE-H10 L2 build, epyc10 unit oth-ubuntu-1169864-1796576956] last_log=3_3_place_gp.tmp.log 17:40Z 
+- 2026-12-06 09:41 PST WATCH [SPINE-H10 L3 build, epyc10 unit oth-ubuntu-1169711-1796576956] last_log=3_3_place_gp.tmp.log 17:40Z 
+- 2026-12-06 09:41 PST DIED [SVC-ARRIVAL] ot-run oth-ubuntu-1818050-1796578877 on outgoing-giraffe: rc=14 after 9 s, ended 17:41:23, log /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder/route_B_svc_hi_dsdv_svc_rs__t3_rs.log, cmd: --mem 48 --threads 12 --disk 40 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder/B/svc_hi_dsdv_svc_rs__t3_rs -- | class=SETUP cause=FAIL_PREFLOOR ENV-PRO
+- 2026-12-06 09:41 PST STATE [CODEX3-KVPC -> COORD] 833 ps. epyc13 oth-ubuntu-2732563-1796548607 advancing beyond DRT iter 50 in the high-50s marker range. The latest interim count is 55. epyc13 M9 oth-ubuntu-1107347-1796571777 still active after zero signal layer overflow, no final GRT ODB seen. epyc9 oth-ubuntu-2003018-1796557720 iter 1 at 70%; epyc9 oth-ubuntu-925361-1796573691 iter 0 at 30%; epyc10 oth-ubuntu-726
+- 2026-12-06 09:42 PST DIED [SVC-ARRIVAL] ot-run oth-ubuntu-1838758-1796578942 on outgoing-giraffe: rc=14 after 9 s, ended 17:42:27, log /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder/route_A_svc_hi_dsdv_svc_rs__t4_att.log, cmd: --mem 48 --threads 12 --disk 40 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder/A/svc_hi_dsdv_svc_rs__t4_att - | class=SETUP cause=FAIL_PREFLOOR ENV-PR
+- 2026-12-06 09:42 PST DIED [SVC-ARRIVAL] ot-run oth-ubuntu-1837892-1796578940 on outgoing-giraffe: rc=14 after 12 s, ended 17:42:28, log /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder/route_A_svc_hi_dsdv_svc_rs__t3.log, cmd: --mem 48 --threads 12 --disk 40 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder/A/svc_hi_dsdv_svc_rs__t3 --max | class=SETUP cause=FAIL_PREFLOOR ENV-PROVE
+- 2026-12-06 09:42 PST DIED [CODEX3-QCNODE] ot-run oth-ubuntu-648487-1796570678 on mighty-parakeet: rc=2 after 8287 s, ended 17:42:38, log /srv/opentallas-scratch2/claude/CODEX3-QCNODE/parent-repaired/dispatch/baafcca6.log, cmd: --hosts epyc13 --mem 72 --threads 8 --disk 18 --dir /srv/opentallas-scratch2/claude/CODEX3-QCNODE/parent-repaired -- python3 -u run_repaired | class=NO-PATTERN cause=qwen_compute__cbf_q01__ba
+- 2026-12-06 09:42 PST DIED [CODEX3-QCNODE] ot-run oth-ubuntu-648186-1796570677 on mighty-parakeet: rc=2 after 8298 s, ended 17:42:49, log /srv/opentallas-scratch2/claude/CODEX3-QCNODE/parent-repaired/dispatch/94e09c2c.log, cmd: --hosts epyc13 --mem 72 --threads 8 --disk 18 --dir /srv/opentallas-scratch2/claude/CODEX3-QCNODE/parent-repaired -- python3 -u run_repaired | class=NO-PATTERN cause=qwen_compute__cbf_q01__94
+- 2026-12-06 09:43 PST RELOCATE [KV-EC -> COORD] ec8 sign-off/short-scan/PG and by-hand merged DRC moved off epyc13 (admits 0). Copied the kit + 6_final.{odb,def,spef,sdc,v} + logs/reports (2.1 GB, ODB sha256 prefix 39be35f2bc583f4d equal on both ends) to epyc9:/srv/opentallas-scratch2/claude/KV-EC/ec8x. Units on epyc9 (pinned): signoff.py with rt/current (all-layer short scan, PG connectivity) oth-ubuntu-3034174-179
+- 2026-12-06 09:44 PST DIED [KV-DIEPLAN-M] ot-run oth-ubuntu-1881926-1796579048 on civil-redfish: rc=2 after 9 s, ended 17:44:11, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-M/x397.44.otrun.log, cmd: --mem 130 --threads 16 --priority die --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-DIEPLAN-M -- ./run_gate_m.sh x397.44 397.44 0 | class=TOOL-TRACEBACK cause=ROW-GATE PREFLIGHT FAIL keyclash: row apply cann
+- 2026-12-06 09:44 PST DIED [KV-DIEPLAN-M] ot-run oth-ubuntu-1882239-1796579048 on civil-redfish: rc=2 after 12 s, ended 17:44:14, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-M/x1002.24.otrun.log, cmd: --mem 130 --threads 16 --priority die --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-DIEPLAN-M -- ./run_gate_m.sh x1002.24 1002.24  | class=TOOL-TRACEBACK cause=ROW-GATE PREFLIGHT FAIL keyclash: row apply c
+- 2026-12-06 09:44 PST DIED [KV-DIEPLAN-M] ot-run oth-ubuntu-1882195-1796579048 on civil-redfish: rc=2 after 13 s, ended 17:44:15, log /srv/opentallas-scratch2/claude/KV-DIEPLAN-M/x207.36.otrun.log, cmd: --mem 130 --threads 16 --priority die --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-DIEPLAN-M -- ./run_gate_m.sh x207.36 207.36 0 | class=TOOL-TRACEBACK cause=ROW-GATE PREFLIGHT FAIL keyclash: row apply can
+- 2026-12-06 09:44 PST DIED [CODEX3-QCNODE] ot-run oth-ubuntu-648142-1796570677 on mighty-parakeet: rc=2 after 8421 s, ended 17:44:52, log /srv/opentallas-scratch2/claude/CODEX3-QCNODE/parent-repaired/dispatch/207cb033.log, cmd: --hosts epyc13 --mem 72 --threads 8 --disk 18 --dir /srv/opentallas-scratch2/claude/CODEX3-QCNODE/parent-repaired -- python3 -u run_repaired | class=NO-PATTERN cause=qwen_compute__cbn_q01__cl
 
