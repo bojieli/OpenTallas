@@ -1,5 +1,7 @@
 """routed_tier: four reporting tiers as flags; negative controls; the headline never moves (TIER-ROUTED 12-06)."""
 import copy
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -33,6 +35,48 @@ def flags(x):
 def test_open_drc_timing_good_is_routed_and_timing_not_drc():
     x = c(rec(drc=7))
     assert flags(x) == (False, True, False, True) and x["drc_router"] == 7 and x["tier"] == "ROUTED+TIMING"
+
+
+def store_stage2(lanes, *, db=H, parasitics="rcx"):
+    timing = rec(drc=0, tt=24.60, ff=5.42, db=db)
+    timing["schema"] = "opentallas.signoff.v1"
+    timing["corners"] = {corner: {"done": True, "parasitics": parasitics} for corner in ("tt", "ff")}
+    raw = json.dumps(timing).encode()
+    receipt = hashlib.sha256(raw).hexdigest()
+    directory = lanes / "stage2_timing"
+    directory.mkdir(exist_ok=True)
+    (directory / f"{receipt}.json").write_bytes(raw)
+    return [R, H, receipt]
+
+
+def test_stage2_updates_only_timing_on_exact_indexed_stage1(tmp_path):
+    stage1 = dict(rec(drc=64, tt=None, ff=None), stage=1, tier="ROUTED")
+    result = c(stage1)
+    binding = store_stage2(tmp_path)
+    T.join_stage2_timing(result, stage1, tmp_path, binding)
+    assert flags(result) == (False, True, False, True)
+    assert result["drc_router"] == 64 and result["power_basis"] == "pg_connectivity"
+    assert result["short_basis"] == "RECORD-SCAN"
+    assert (result["tier"], result["tt_ps"], result["ff_ps"], result["stage2_record"]) == ("ROUTED+TIMING", 24.60, 5.42, binding[2])
+    assert c(stage1)["tt_ps"] is None
+
+
+def test_stage2_rejects_different_odb_wrong_binding_and_estimated_receipt(tmp_path):
+    stage1 = dict(rec(drc=64, tt=None, ff=None), stage=1, tier="ROUTED")
+    wrong_db = store_stage2(tmp_path, db="c" * 64)
+    estimated = store_stage2(tmp_path, parasitics="estimate")
+    exact = store_stage2(tmp_path)
+    for binding in (wrong_db, estimated, ["f" * 64, *exact[1:]], [R, "c" * 64, exact[2]]):
+        result = c(stage1)
+        T.join_stage2_timing(result, stage1, tmp_path, binding)
+        assert result["tier"] == "ROUTED" and result["tt_ps"] is None
+    unexported = c(stage1, row=dict(ROW, status="NOT-EXPORTED"))
+    T.join_stage2_timing(unexported, stage1, tmp_path, exact)
+    assert not unexported["routed"] and not unexported["routed_timing"]
+    (tmp_path / "stage2_timing" / f"{exact[2]}.json").write_text("{}")
+    result = c(stage1)
+    T.join_stage2_timing(result, stage1, tmp_path, exact)
+    assert not result["routed_timing"] and result["tt_ps"] is None
 
 
 def test_drc_zero_timing_bad_is_routed_drc_only():

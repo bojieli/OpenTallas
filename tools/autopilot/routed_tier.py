@@ -13,11 +13,15 @@ Four tiers, flags on each record (a type counts in every tier it meets; NOT a la
 The record's "tier" label is its highest meeting set; the four counts are reported per die and never merged or added to a headline.
 Values read from a record are EXTRACTED; values from a static check or inferred are ESTIMATE.  Read-only: writes nothing unless
 --write-tsv / --write-json are given.
+An indexed Stage 1 receipt may have separate native timing. Each row in lanes/STAGE2-TIMING.tsv names the Stage 1 receipt SHA,
+ODB SHA and Stage 2 receipt SHA in that order. The unchanged native Stage 2 JSON is lanes/stage2_timing/<receipt SHA>.json.
 
     python3 routed_tier.py [--index <agidock_archive_index.json>] [--coord ~/coord] [--cache <release cache>] [--write-tsv F] [--write-json F]
 """
 import gzip
+import hashlib
 import json
+import math
 import os
 import re
 import sys
@@ -68,6 +72,45 @@ def merged_column(coord, rid, db):
     return last
 
 
+def timing_passes(evidence):
+    tt, ff = evidence["tt_ps"], evidence["ff_ps"]
+    internal = evidence["internal_ff_ps"]
+    ok_hold = (ff is not None and ff >= 0) or (evidence["hold_port_only"] and (internal is None or internal >= 0))
+    return tt is not None and tt >= -42.0 and ok_hold
+
+
+def join_stage2_timing(result, stage1, lanes, binding):
+    """Read a separately retained native timing receipt for this exact indexed Stage 1 result."""
+    if not binding or not result["routed"] or result["signed_off"] or stage1.get("stage") != 1:
+        return
+    if result["tt_ps"] is not None or result["ff_ps"] is not None:
+        return
+    route_record, odb, timing_record = binding[:3]
+    if (route_record != result["record"] or odb != result["odb_sha256"]
+            or stage1.get("tier") != RT1 or not HEX64.fullmatch(timing_record)):
+        return
+    try:
+        raw = (lanes / "stage2_timing" / f"{timing_record}.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != timing_record:
+            return
+        timing = json.loads(raw)
+        if timing.get("schema") != "opentallas.signoff.v1" or timing["inputs"]["odb_sha256"] != odb:
+            return
+        for corner in ("tt", "ff"):
+            native = timing["corners"][corner]
+            if native.get("done") is not True or native.get("parasitics") not in ("rcx", "spef"):
+                return
+        evidence = record_meta.tier_evidence(timing)
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError, AttributeError):
+        return
+    if any(v is None or not math.isfinite(v) for v in (evidence["tt_ps"], evidence["ff_ps"])):
+        return
+    result.update(tt_ps=evidence["tt_ps"], ff_ps=evidence["ff_ps"], stage2_record=timing_record)
+    result["routed_timing"] = timing_passes(evidence)
+    if result["routed_timing"]:
+        result["tier"] = RT1 + ("+DRC" if result["routed_drc"] else "") + "+TIMING"
+
+
 def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=None, merged=None):
     """-> dict(tier, reason, + columns).  rec: signoff record dict or None; row: INDEX row dict (die, element, record, sha256, status).
     clean: the counter already credits this row.  Pure: no file access."""
@@ -94,10 +137,7 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
         return done(("signed off by the counter; not ROUTED: " if clean else "") + why)
     out["routed"] = True
     out["routed_drc"] = ev["drc_router"] == 0
-    tt, ff = ev["tt_ps"], ev["ff_ps"]
-    internal = ev["internal_ff_ps"]
-    ok_hold = (ff is not None and ff >= 0) or (ev["hold_port_only"] and (internal is None or internal >= 0))
-    out["routed_timing"] = out["timing_label"] == "EXTRACTED" and tt is not None and tt >= -42.0 and ok_hold
+    out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
     return done("routed export, hash-bound, router DRC %s recorded, short scan 0, powered" % ev["drc_router"])
 
 
@@ -181,8 +221,10 @@ def classify_all(index_json, coord, cache_path=None):
     head = lines[0].split("\t")
     rows = [dict(zip(head, ln.split("\t"))) for ln in lines[1:]]
     clean = {(r["die"], r["element"], r["record"], r["sha256"]) for r in CH.archived_index_rows(index_json)}
+    lanes = Path(coord) / "lanes"
     scans, pwr = load_sidecars(coord)
-    recdb = load_record_dbs(Path(coord) / "lanes" / "RECORD-DB.tsv")
+    recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
+    stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
     names = {}
     if cache_path and Path(cache_path).exists():
         names = current_plan_names(json.loads(Path(cache_path).read_text()))
@@ -191,6 +233,7 @@ def classify_all(index_json, coord, cache_path=None):
         rec = index_record(a, r, Path(coord) / "signed-store")
         c = classify_record(rec, r, clean=(r["die"], r["element"], r["record"], r["sha256"]) in clean, scans=scans, pwr=pwr,
                             record_db=recdb, merged=merged_column(coord, r["record"], r["sha256"]))
+        join_stage2_timing(c, rec, lanes, stage2.get(r["record"]))
         c["plan"] = "current" if in_current_plan(r["die"], r["element"], names) else "any"
         c["source"] = "INDEX"
         out.append(c)
@@ -253,7 +296,7 @@ def rate_lines(items, stamp):
 
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
-        "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source")
+        "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record")
 
 
 def to_tsv(items):
