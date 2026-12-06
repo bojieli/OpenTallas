@@ -452,3 +452,18 @@ def test_r8_prepass_on_unnormalized_plan_names_apply_row(monkeypatch, capsys):
     monkeypatch.setattr(bind, "_bind_through_landings", other)
     with pytest.raises(ValueError):                                           # other head errors are not relabelled
         bind.cmd_r8_prepass(argparse.Namespace())
+
+
+def test_tapname_carries_per_port_rows_of_renumbered_added_taps():
+    """TAPOFF-RENAME (KV-DIEPLAN kv3_hgi clk_t70): the density base grows 3 -> 4, the added taps clk_t3.. become clk_t4..; their
+    tap_offset / tap_window rows move with them, the new base tap clk_t3 is left row-less (tap_offset_cover.fill estimates it)"""
+    def row(v):
+        return {"TT": v, "FF": v, "tol": 5.0}
+    raw = {"partition_types": {"pv": {"clock": {"tap_mode": "density", "added_taps": [
+        {"name": "clk_t3", "xy": [10.0, 10.0]}, {"name": "clk_t4", "xy": [20.0, 10.0]}]}}},
+        "clock": {"tap_offset": {"per_port_ps": {"pv": {"clk_t0": row(0.0), "clk_t3": row(3.0), "clk_t4": row(4.0)}}},
+                  "tap_window": {"per_port_ps": {"pv": {"clk_t3": 30, "clk_t4": 40}}}}}
+    rep = RN.step_tapname(raw, ["pv"], base_count=lambda tn: 4, legal_for=lambda tn: ((lambda x, y: True), []))
+    assert rep["pv"]["renamed"] == 2 and rep["pv"]["port_rows_moved"] == 4
+    assert raw["clock"]["tap_offset"]["per_port_ps"]["pv"] == {"clk_t0": row(0.0), "clk_t4": row(3.0), "clk_t5": row(4.0)}
+    assert raw["clock"]["tap_window"]["per_port_ps"]["pv"] == {"clk_t4": 30, "clk_t5": 40}

@@ -99,6 +99,73 @@ def origin_stale(tn, t):
             f"tools/die_plan/reset_refresh.py BASE PLAN OUT --bind-out BIND (C-RST-DEPENDENT-STALE)"]
 
 
+def sidecar_geoms(sidecar):
+    """{type: bus_geometry} of a landing sidecar (the as-built clock_landing_table: collector.types[type].bus_geometry); {} without one"""
+    if not sidecar:
+        return {}
+    side = sidecar if isinstance(sidecar, dict) else json.loads(Path(sidecar).read_text())
+    return {tn: (g or {}).get("bus_geometry") or {} for tn, g in (((side or {}).get("collector") or {}).get("types") or {}).items()}
+
+
+def construct(new_raw, sidecar, plan_dir, types=None, tree_fn=None, nodes_fn=None):
+    """C-RESETCHAIN (KV-INTEG 12-05, FABLE-REVIEW P10 / R2 N12): the reset-tree-derived landing tables of NEW by construction from
+    NEW alone -- no OLD plan, no bind feedback -- as the LAST plan-phase step of a row gate (after retap / raw repick, which re-solve
+    the tree and leave the chains behind it).  Per soft type with landing_raw_branches:
+      1. origin: when the origin branch ends on a tap reset node rst_n_t<i>, the origin node is the ring reset node of the FIRST input
+         ring band in name order (the node the bind visits first, clock_landings._origin_rtl legacy rule; equal to the bind's pick on
+         16 of 16 KV binds: kv3_hgi_v3..v8 on base 5974a7f6a577 and m1 c4831ba76411, hub_Ei / hub_Wi / io_cor / io_cor_v1 on m1).
+         Every final on the old origin node is renamed to it.  clock.landing_origin_raw is updated only when the plan already
+         records it (the m1 runtime schema does not carry the key); without it the bind picks the same node by the same rule.
+      2. chains: landing_remap.rstnode_apply over the NEW tree with the ring parents (landing_remap.ring_parents), so branches that end
+         on cland_reset_<band> are literal D-chains too.
+    sidecar = path / dict of the landing sidecar the bind will read.  -> {type: {origin_raw, was, finals, chains, [failed]}}; a type
+    whose chain cannot be built is named ('failed'), never guessed."""
+    if tree_fn is None:
+        import reset_tree as RT
+        import schema
+        plans = {}
+
+        def tree_fn(raw, tn):
+            if id(raw) not in plans:
+                plans[id(raw)] = schema.Plan(raw, Path(plan_dir) / "die_plan.json")
+            return RT.for_type(plans[id(raw)], tn)
+    geoms = sidecar_geoms(sidecar)
+    nodes_fn = nodes_fn or LR.ring_nodes
+    pt, out = new_raw["partition_types"], {}
+    for tn in sorted(pt):
+        t = pt[tn]
+        if (types and tn not in types) or not isinstance(t, dict) or t.get("hard") or not ((t.get("clock") or {}).get("landing_raw_branches")):
+            continue
+        try:
+            tree = tree_fn(new_raw, tn)
+            nodes = nodes_fn(new_raw, tn, geoms.get(tn))
+            was, rec = origin_final(t), dict(origin_raw=None, finals=0)
+            if isinstance(was, str) and was.startswith(RSTNODE_PREFIX):
+                if not nodes:
+                    raise ValueError("no input ring band with face geometry (landing sidecar bus_geometry): origin node unknown")
+                import origin_raw as OR
+                band = sorted(nodes)[0]
+                pick, n, ck = nodes[band], 0, t["clock"]
+                for b in ck["landing_raw_branches"]:
+                    st = b.get("stages") or []
+                    if st and st[-1].get("original") == was and was != pick:
+                        st[-1]["original"] = pick
+                        n += 1
+                if OR.KEY in ck:                 # only a plan that already records the node keeps it in step (older schemas lack the key)
+                    ck[OR.KEY] = pick
+                rec = dict(origin_raw=pick, finals=n, band=band, recorded=OR.KEY in ck)
+            new = {r["q"]: r for r in tree.get("relays") or []}
+            ring = {f"cland_reset_{b}": new[n]["d"] for b, n in nodes.items() if n in new and new[n].get("d")}
+            ch, bad = LR.rstnode_apply(t, {}, tree, ring=ring)
+            rec.update(was=was, chains=len(ch), changed=[dict(name=c["name"], was=c["was"], now=c["now"]) for c in ch])
+            if bad:
+                rec["failed"] = "reset chain not constructible: " + json.dumps(bad)[:600]
+        except Exception as e:  # noqa: BLE001 - named, fails the gate (fail closed)
+            rec = dict(failed=f"{type(e).__name__}: {str(e)[:400]}")
+        out[tn] = rec
+    return out
+
+
 def refresh(old_raw, new_raw, root, plan_dir, types=None, resets="rstnode", tree_fn=None, picks=None, raw_fn=None, **kw):
     """regenerate new_raw's reset-tree-derived tables in place (steps 1-4 of the module doc).  picks = {type: bind origin node}
     (bind_origin_picks), tree_fn(raw, tn) -> reset tree, raw_fn(raw, tn) -> raw-branch report: injectable.

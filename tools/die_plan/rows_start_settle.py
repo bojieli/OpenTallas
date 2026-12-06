@@ -55,6 +55,8 @@ def main(argv=None):
     ap.add_argument("report")
     ap.add_argument("--asbuilt", required=True)
     a = ap.parse_args(argv)
+    ab_dir = str(Path(a.asbuilt).resolve().parent)   # the plan-of-record folder holds the relative pin tables (pins/...)
+    os.environ["OT_PLAN_ROOT"] = os.pathsep.join(x for x in (ab_dir, os.environ.get("OT_PLAN_ROOT", "")) if x)
     raw = json.loads(Path(a.plan_in).read_text())
     ab = json.loads(Path(a.asbuilt).read_text())
     sc = Path(ab["clock_landing_table"])
@@ -65,8 +67,7 @@ def main(argv=None):
     rep["plan_updated"] = apply_plan(raw, rep["new"]["settle"])
     rep["sidecar"] = str(sc)
     real = sc.resolve()                         # the launch tree links design data into the private fork: write the fork's own file
-    if real.stat().st_nlink != 1:
-        raise SystemExit(f"{real} is shared (nlink {real.stat().st_nlink}); the gate must run on a private fork")
+    # tmp + os.replace writes a new inode, never through a shared link; under --cow the overlay shows the lower link count
     tmp = real.with_name(real.name + f".{os.getpid()}.tmp")
     tmp.write_text(json.dumps(new, separators=(",", ":")) + "\n")
     os.replace(tmp, real)

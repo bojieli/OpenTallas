@@ -73,6 +73,9 @@ REGEN_BY_KIND = {
 }
 
 
+REGEN_KINDS = ("kv_pv_v_landing",)      # kinds r8_regen_pvv.regen_pv_v rebuilds inside the refresh
+
+
 def underived(bus_groups, summary, tables, clock=os.path.getmtime):
     """-> [(table basename, stale members, recipe)]: tables named by the bind's r8_stale_all.json that this refresh did not rebound.
     tables = {basename: parsed table or None}.  Silent (empty) when the stale report is absent or older than bus_groups."""
@@ -97,12 +100,13 @@ def _write(path, obj):
     tmp.write_text(json.dumps(obj, indent=1)); os.replace(tmp, path)
 
 
-def main(argv=None):
+def main(argv=None, regen_ctx=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("plan"); ap.add_argument("bus_groups"); ap.add_argument("table")
     ap.add_argument("--asbuilt", required=True, help="asbuilt json (its land_r8_extra list, paths relative to --root)")
     ap.add_argument("--root", default=None, help="tree root the asbuilt paths are relative to (default: cwd); also the write-guard root")
     ap.add_argument("--pin-pre"); ap.add_argument("--pin-extra")
+    ap.add_argument("--bind-mem", type=int, default=84, help="mem (GB) of the r8-prepass an auto-regenerated table (REGEN_KINDS) runs")
     A = ap.parse_args(argv)
     root = Path(A.root or ".")
     tool = next((t for t in (HERE / "land_r8_derive.py", Path.cwd() / "tools/die_plan/land_r8_derive.py") if t.is_file()), None)
@@ -144,6 +148,21 @@ def main(argv=None):
             _write(p, X)
         summary[p.name] = dict(rebound=n, delta=delta)
     bad = underived(A.bus_groups, summary, parsed)
+    if bad:     # R8-REGEN-PVV 12-05: a table whose kind has a regenerator is regenerated here (a derive step), not left to hand install
+        by_name = {Path(xf).name: (Path(xf) if Path(xf).is_absolute() else root / xf) for xf in extras}
+        left = []
+        for name, n, recipe in bad:
+            kind = (parsed.get(name) or {}).get("kind")
+            if kind not in REGEN_KINDS:
+                left.append((name, n, recipe)); continue
+            import r8_regen_pvv as RG
+            ctx = dict(regen_ctx or {}); ctx.setdefault("mem", A.bind_mem)
+            ok, info = RG.regen_pv_v(by_name[name], A.table, A.plan, A.asbuilt, A.bus_groups, str(root), ctx, n)
+            if not ok:
+                print(f"R8_REFRESH FAIL REGEN {name}: {info}; regenerate by hand: {recipe}"); return 5
+            summary[name]["regenerated"] = info
+            print(f"R8_REFRESH REGEN {name} kind {kind}: {json.dumps(info)}")
+        bad = left
     if bad:
         for name, n, recipe in bad:
             print(f"R8_REFRESH FAIL UNDERIVED {name}: {n} stale member(s) in the bind's r8_stale_all.json and this refresh rebound 0 "

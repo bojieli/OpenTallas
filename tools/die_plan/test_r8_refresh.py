@@ -87,6 +87,7 @@ def _run_main(tmp_path, monkeypatch, stale_by_table, stale_age=0, rebound_member
 
 
 def test_underived_stale_table_fails_loudly(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(RR, "REGEN_KINDS", ())     # no regenerator: the generic UNDERIVED failure
     assert _run_main(tmp_path, monkeypatch, {"pv_v_pads.json": 68}) == 5
     out = capsys.readouterr().out
     assert "UNDERIVED pv_v_pads.json: 68" in out and "kv_pv_v_pads.py pads" in out and "R8_REFRESH OK" not in out
@@ -118,7 +119,7 @@ def test_underived_mutants_are_killed(tmp_path, monkeypatch):
         def go(d, by, age=0, reb=False):
             import os
             table = d / "r8.json"; table.write_text(json.dumps(dict(members=[_m("a", 9)])))
-            (d / "x.json").write_text(json.dumps(dict(kind="kv_pv_v_landing", members=[_m("a", 7) if reb else _m("pvw_q", 7)])))
+            (d / "x.json").write_text(json.dumps(dict(kind="kv_other_landing", members=[_m("a", 7) if reb else _m("pvw_q", 7)])))
             ab = d / "ab.json"; ab.write_text(json.dumps(dict(land_r8_extra=["x.json"])))
             bg = d / "bus_groups.json"; bg.write_text("{}")
             sf = d / "r8_stale_all.json"; sf.write_text(json.dumps(dict(by_table={"x.json": by}))); t = os.path.getmtime(bg) + age; os.utime(sf, (t, t))

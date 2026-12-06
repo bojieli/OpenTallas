@@ -164,3 +164,27 @@ def test_fill_with_census_reuses_sibling_ports_and_keeps_failed_status(tmp_path,
         assert calls == ["src"]
         assert C.main(["census", str(out), "--out", str(separate)]) == verdict
         assert combined.read_bytes() == separate.read_bytes()
+
+
+def test_rekey_follows_the_tap_by_site_and_fill_estimates_the_rest(monkeypatch):
+    """TAPOFF-REKEY (KV-DIEPLAN kv3_hgi clk_t70): a type widened by frame_shift_um re-solves its density base, so the row of a NAME no longer
+    describes the same tap (leave-one-out p95 18 -> 61 ps, fill SKIPped, new ports row-less).  A new port at an old port's site + dx keeps
+    that row; a re-solved port is dropped and estimated from the old rows at their shifted sites."""
+    import tap_offset_cover as T
+    old_sites = {f"clk_t{i}": (float(i * 100), 50.0) for i in range(6)}
+    new_sites = {"clk_t0": (100.0, 50.0), "clk_t1": (350.0, 50.0), "clk_t2": (400.0, 50.0), "clk_t3": (600.0, 50.0), "clk_t4": (700.0, 50.0),
+                 "clk_t5": (999.0, 50.0), "clk_t6": (200.0, 50.0)}          # dx=100: t0..t5 -> 100..600; t0 stays, t2 / t3 / t6 coincide with old t3 / t5 / t1
+    rows = {f"clk_t{i}": {"TT": 10.0 * i, "FF": 10.0 * i, "tol": 5.0} for i in range(6)}
+    braw = {"clock": {"tap_offset": {"per_port_ps": {"T": rows}}}, "tag": "old"}
+    raw = {"partition_types": {"T": {}}, "clock": {"tap_offset": {"per_port_ps": {"T": {"clk_t0": {"TT": 99.0, "FF": 99.0, "tol": 5.0}, "clk_t1": {"TT": 77.0, "FF": 77.0, "tol": 5.0}}}}},
+           "tag": "new"}
+    monkeypatch.setattr(T.S, "Plan", lambda r, p=None: r)
+    monkeypatch.setattr(T, "type_ports", lambda P, r, tn: (old_sites if r["tag"] == "old" else new_sites, set(), None))
+    rk, extra = T.rekey(braw, raw, None, "/x/base.json", ["T"], {"T": 100.0})
+    tab = raw["clock"]["tap_offset"]["per_port_ps"]["T"]
+    assert rk["T"]["kept"] == 4 and tab["clk_t0"]["TT"] == 0.0 and tab["clk_t2"]["TT"] == 30.0 and tab["clk_t3"]["TT"] == 50.0 and tab["clk_t6"]["TT"] == 10.0
+    assert "clk_t1" not in tab and "clk_t5" not in tab and len(extra["T"]) == 6      # the name-keyed row 77 is not trusted
+    rep = T.fill(raw, None, types="^T$", extra_known=extra)
+    assert rep[0]["status"] == "ESTIMATED" and set(new_sites) <= set(tab)
+    assert 0.0 <= tab["clk_t5"]["TT"] <= 50.0
+    assert T.rekey(braw, raw, None, "/x/base.json", ["T"], {})[0] == {}              # no frame shift: untouched
