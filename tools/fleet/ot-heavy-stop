@@ -8,7 +8,10 @@ A container belongs to a scope when the pid in its name (dpkit-<item>-<pid>[-lec
 Containers are stopped first (docker stop -t 20), then the scope; nothing else is touched."""
 import argparse, os, re, subprocess, sys
 
-sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))       # /usr/local/bin/ot-heavy-stop is a symlink into rt/current/tools/fleet
+# Inline ot-run cancellation uses python -c. Resolve the installed launcher there
+# so the optional ledger is still loaded from the target host's runtime.
+script_path = globals().get("__file__", "/usr/local/bin/ot-heavy-stop")
+sys.path.insert(0, os.path.dirname(os.path.realpath(script_path)))
 try:
     import ot_kill_ledger as KL     # FLOW-RESUME 12-06: who / why / when of every stop
 except ImportError:                 # an older runtime beside this file: the stop still works

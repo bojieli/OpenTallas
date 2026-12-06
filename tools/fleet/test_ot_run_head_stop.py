@@ -27,3 +27,26 @@ def test_host_run_ships_the_real_head_copy(monkeypatch):
     import base64, re
     b = re.search(r"printf %s (\S+) \| base64 -d", cmd).group(1)
     assert base64.b64decode(b) == pathlib.Path(RUN.HEAD_STOP).read_bytes()
+
+
+def test_inline_match_dry_run_reaches_read_only_queries(tmp_path, monkeypatch):
+    import os
+
+    log = tmp_path / "commands"
+    ledger = tmp_path / "ledger"
+    monkeypatch.setenv("OT_KILL_LEDGER_DIR", str(ledger))
+    monkeypatch.setenv("STOP_TEST_CALLS", str(log))
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    for name in ("docker", "systemctl"):
+        stub = tmp_path / name
+        stub.write_text('#!/bin/sh\nprintf "%s %s\\n" "${0##*/}" "$*" >> "$STOP_TEST_CALLS"\n')
+        stub.chmod(0o755)
+    cmd = RUN.head_stop_cmd("ot-heavy-stop --match example-test-peer --dry-run")
+    result = subprocess.run(["bash", "-c", cmd], capture_output=True, text=True, timeout=10)
+    assert result.returncode == 1 and result.stderr == ""
+    assert "0 scope(s) matched" in result.stdout
+    calls = log.read_text().splitlines()
+    assert len(calls) == 3
+    assert all(call.startswith("docker ps --format ") for call in calls[:2])
+    assert calls[2].startswith("systemctl --user list-units ")
+    assert not ledger.exists()
