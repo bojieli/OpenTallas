@@ -78599,3 +78599,4 @@ epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc
 epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
 epyc8 btstream active most_recent_odb=4_cts.odb | cp /work/run/results/asap7/dp_dsdv_slice_c1x_C__t3/base/4_1_cts.odb /work/run/results/asap7/dp_dsdv_slice_c1x_C__t3/base/4_cts.odb
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
+2026-12-06 04:59 PST | CODEX3-KVPC | kv3_pc clock-cap retry initial detailed routing (milestone open) | epyc13 completed DRT iteration 0 with 165962 intermediate markers. Iteration 1 started under the asserted M8 patch. No final DRC, routed ODB, or EXTRACTED timing yet. | epyc13:/srv/opentallas-scratch2/claude/CODEX3-KVPC/root_hold_clockcap12/kit/route.receipt, oth-ubuntu-2732563-1796548607
