@@ -6,6 +6,10 @@ DEF `NEW M4 ( x y ) RECT ( a b c d )`) pokes 1..MAX_NM into the macro box next t
 by 1 nm at 24 nm spacing (deck: adjacent-track parallel run must be 0 or >= 44 nm).  The tech LEF has no such rule and the macro view has the pin
 flush at the macro edge, so the router cannot see it.  Repair: pull the patch tip back to the pin edge (zero projection), nothing else moves.
   python3 -I seam_tip_trim.py --def 6_final.def --markers new_markers.jsonl --out 6_final.trim.def --report trim.json
+DEF -> ODB: build the ODB with seam_trim_odb.py (restores block properties, global-connect rules and supply connections the DEF round trip drops, exits 3 when the
+supply-connected iterm count differs from the original; ETILE 12-06: 398,182 open std-cell supply terminals without it), never a bare read_def/write_db.
+DEF -> ODB: build the ODB with seam_trim_odb.py (restores block properties, global-connect rules and supply connections the DEF round trip drops, exits 3 when
+the rule or supply-iterm count differs from the original; ETILE 12-06: 0 of 2 rules survived, 398,182 open std-cell supply terminals at 6_final), never a bare read_def/write_db.
 Only markers category M4.S.5 / M5.S.5, zone HARDCORE, extent <= MAX_NM; only RECT patches (a wire segment end is reported UNMAPPED, never edited).
 A marker pair (parent edge + child edge) is one violation.  Every edit is reported; the caller re-runs the full merged DRC on --out."""
 import argparse, collections, json, re, sys
