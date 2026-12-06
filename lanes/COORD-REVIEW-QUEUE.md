@@ -74024,3 +74024,26 @@ Detour ECO epyc7 oth-ubuntu-3003311-1796528223 independently reloaded TT -41.711
 - epyc8 oth-ubuntu-4192672-1796529502 proves child-derived LEF terminal geometries against exact signed layout and net ownership (31 pins). Independent parent variant epyc8 oth-ubuntu-4165590-1796529474 clears 302/302 compact stock markers using 73 in-place growths, 46 via-joined rectangles, 24 trims; native check pending.
 - 2026-12-05 19:58 PST Clock-first epyc13 routed all 6675 clock nets in 4m05, 351143 um wire and 38 total GRT overflow. Only clk_t28/t47/t58 lost their NDR in the clock-only phase; all three are among the independently selected 27 moved in root_all/root_hold. Data phase still required. epyc8 CUGR demoted 22 NDRs after iteration 1. Fully padded root_hold ODB SHA 9f050cfa86c943f76b94e40edabc0bf45c21febfeb308cea41b52619c39fabac, post-CTS TT -38.855 ps, internal FF +0.010741 ps on 0 negative internal endpoints, all FF -189.3010 ps. epyc9 hold_route/ is in fleet admission queue for full FastRoute+DRT. Branch 35689c2e34; no routed milestone yet.
 - 2026-12-05 19:58 PST RESULT [KV-EC] ec1 (old views, ECO1): router DRC 0, fresh drt::check_drc 305 markers (full die); STA/GDS/merged pending. ec2 (same ECO db, route-from-guides, old views): router DRC 0, fresh pending. Both diagnostic only (old shas fail the merged gate). Counting arm ec3 (CORRIDOR2 views) still routing.
+- epyc8 oth-ubuntu-4173295-1796529486, oth-ubuntu-4187384-1796529499, oth-ubuntu-4187433-1796529499 measure a +240 nm native M5 lane shift on net158294. Compact native and physical stock decks clear both V4 and M6 additions; full ODB proof pending.
+- epyc8 oth-ubuntu-10006-1796529513 checks physical mixed parent replacement on whole ODB native focus.
+- epyc8 oth-ubuntu-58978-1796529579 tests reclassifying 63 signed existing metal rectangles from OBS to their actual signal terminal in two private views; geometry footprint unchanged, focused native DRT running. Whole-ODB test of net158294 +240 nm epyc8 oth-ubuntu-45590-1796529561.
+- epyc8 measured real-GDS/PG and exact LEF track/obstruction census of 1,056 pair-edge GCells (whole-v2 map10), unit oth-ubuntu-5677-1796529508. Includes original physical track grid, routed pair and real cut inventory. No routing obstacles changed.
+- 19:59 PST auxiliary scoped PRE and real dry generation from finished v8e bind PASS, findings=0, epyc10 oth-ubuntu-2835218-1796528805 exit 0. Captured valid/target-pre-orfs.json; two AST-equivalent quoting fixes apply only to auxiliary checker Python3.10 compatibility. Strict bind, signed-hash macro physical setup, IVR-relevant source reach checks and wave-native full preflight remain as recorded. epyc8 whole-type GRT unit now at GPL iteration 330, 0.3027 density overflow on stage 3_1. This is placement density only. GRT track overflow unmeasured.
+2026-12-06 03:59 UTC combined6 unit oth-ubuntu-1781158-1796525910 on epyc10 still pending. Most recently written gate log pre.log, receipts present ['ROW-WRITES.json', 'frame_reset_audit.json', 'normalize_plan.json', 'tap_reach.json'].
+2026-12-05T19:59:29-08:00
+Critical qualification resolved: attachment-only TT fresh reload, zero EST-0026, setup -44.00924 ps (fails by 2.00924). New worst pvg0_p0/s1__bc[10], previously outside 25/group sample. Earlier -41.711 estimate with 7 missing attachments is not a clean timing pass. Targeted repair active. Composite b8d4807 placement RC remains independent; its mapped functional digest matched 466186 original cells/885155 functional ITerms/17391 BTerms after checking 28 noninverting hold buffers.
+2026-12-05T19:59:54-08:00
+Warning-free attachment-only TT is -44.00924 ps with new worst pvg0_p0/s1__bc[10]. Moving all seven data cells fixed every EST-0026 on TT and preserved clocks, but missing pin attachments had masked this extra 2 ps setup miss. Detour+attach target two non-clock nets on repaired wire458851, new M6-M8 arm epyc7 oth-ubuntu-217307-1796529581 v2-detour-upper; native edit + independent TT/FF.
+2026-12-06T03:59:01+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=3_place.odb | [WARNING STA-0450] virtual clock vclk can not be propagated.
+epyc7 mus_pinonly active |     elapsed time = 00:09:24, memory = 31119.14 (MB).
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_4_place_resized.odb | [INFO DPL-0326] Random improver cost string is (a).
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
