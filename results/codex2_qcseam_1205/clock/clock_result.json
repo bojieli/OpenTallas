@@ -1,0 +1,207 @@
+{
+  "host": "epyc8",
+  "root": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/clock",
+  "scope": "QC r002p static hierarchical parent; four included instances; extracted routed child ILMs; modeled die tree and zero-length parent data abutments",
+  "route_signoff": "not measured",
+  "instances": {
+    "members": [
+      "sl_E1_hc3",
+      "sl_E1_st_b",
+      "sl_E2_hc0",
+      "sl_E2_hc1"
+    ],
+    "missing_forward_clock": {
+      "sl_E1_st_b/fclk_in_b_hw_ctl_hc3_i": "clk",
+      "sl_E1_st_b/fclk_in_x_ctl_i": "clk",
+      "sl_E1_st_b/fclk_in_x_fw_ctl_p2_i": "clk",
+      "sl_E1_st_b/fclk_in_x_hc1_i": "clk",
+      "sl_E1_st_b/fclk_in_x_st_a_i": "clk",
+      "sl_E1_st_b/fclk_in_x_su_l0_ctl_i": "clk",
+      "sl_E2_hc0/fclk_in_rsf_i": "clk",
+      "sl_E2_hc0/fclk_in_rsn_i": "clk",
+      "sl_E2_hc1/fclk_in_b_hw_i": "clk",
+      "sl_E1_hc3/fclk_in_cland_dn_0": "clk"
+    }
+  },
+  "full_tree_taps": 57162,
+  "data_and_clock_receipts": {
+    "prior_parent": {
+      "native_aggregate": "FAIL",
+      "native_reason": "seam timing path coverage incomplete: TT 6, FF 6 seam(s) without a timed arc",
+      "corners": {
+        "FF": {
+          "groups": 19,
+          "bits": 3663,
+          "worst_ps": -524.525,
+          "worst_group": "sl_E2_hc0->sl_E2_hc1/rs_n1",
+          "failing_groups": 13,
+          "data_pair_skew_diagnostic_ps": 262.1,
+          "opensta_exit": 0
+        },
+        "TT": {
+          "groups": 19,
+          "bits": 3663,
+          "worst_ps": 454.947,
+          "worst_group": "sl_E1_st_b->sl_E1_hc3/cland_rstart_in",
+          "failing_groups": 0,
+          "data_pair_skew_diagnostic_ps": 273.37,
+          "opensta_exit": 0
+        }
+      },
+      "period_ps": 833.0,
+      "setup_uncertainty_ps": 60,
+      "hold_uncertainty_ps": 25.0,
+      "sha256": "6b02ce21daa900ff68bf2989651450c634171ae7dac81d8517639833dc57427a"
+    },
+    "original_electrically_repaired": {
+      "native_aggregate": "FAIL",
+      "native_reason": "seam timing path coverage incomplete: TT 6, FF 6 seam(s) without a timed arc",
+      "corners": {
+        "FF": {
+          "groups": 19,
+          "bits": 3663,
+          "worst_ps": -248.481,
+          "worst_group": "sl_E1_st_b->sl_E1_hc3/b_hw_i",
+          "failing_groups": 5,
+          "data_pair_skew_diagnostic_ps": 264.38,
+          "opensta_exit": 0
+        },
+        "TT": {
+          "groups": 19,
+          "bits": 3663,
+          "worst_ps": 4.723,
+          "worst_group": "sl_E2_hc1->sl_E2_hc0/x_hc1_i",
+          "failing_groups": 0,
+          "data_pair_skew_diagnostic_ps": 276.36,
+          "opensta_exit": 0
+        }
+      },
+      "period_ps": 833.0,
+      "setup_uncertainty_ps": 60,
+      "hold_uncertainty_ps": 25.0,
+      "sha256": "3adb46a2a768e5c3a83c2b1882d18efdaa15fa7da691aaa08f51684d8ca486f7"
+    },
+    "five_edit_parent": {
+      "native_aggregate": "FAIL",
+      "native_reason": "seam timing path coverage incomplete: TT 6, FF 6 seam(s) without a timed arc",
+      "corners": {
+        "FF": {
+          "groups": 19,
+          "bits": 3663,
+          "worst_ps": 34.667,
+          "worst_group": "sl_E1_hc3->sl_E1_st_b/cws3_i",
+          "failing_groups": 0,
+          "data_pair_skew_diagnostic_ps": 264.38,
+          "opensta_exit": 0
+        },
+        "TT": {
+          "groups": 19,
+          "bits": 3663,
+          "worst_ps": 64.723,
+          "worst_group": "sl_E2_hc1->sl_E2_hc0/x_hc1_i",
+          "failing_groups": 0,
+          "data_pair_skew_diagnostic_ps": 276.36,
+          "opensta_exit": 0
+        }
+      },
+      "period_ps": 833.0,
+      "setup_uncertainty_ps": 0.0,
+      "hold_uncertainty_ps": 25.0,
+      "sha256": "2b7a096d480f226091653a2633100218cc5db31ba617d365e9b8bf5cb272d3b5"
+    }
+  },
+  "conventional_tree_repair": {
+    "replaced_buffers": 782865,
+    "positive_terminal_buffers": 4898,
+    "added_fanout_inverters": 30030,
+    "added_wire_repeaters": 56608,
+    "cell_area_original_um2": 344567.53620000003,
+    "cell_area_repaired_um2": 483881.82732
+  },
+  "full_tree_electrical": {
+    "load_ff": 3,
+    "input_slew_ps": 20,
+    "corners": {
+      "fullrefine-pp-FF": {
+        "high_min_ps": 390.5478519999997,
+        "low_min_ps": 385.2333980000003,
+        "lib": "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/tools/die_plan/nomcap_libs/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz",
+        "sha256": "38f65face2b60ad180003e52af7fe705d3394709eb53575c53540bc4471f8c05",
+        "max slew": {
+          "count": 0,
+          "worst": null,
+          "leaf_count": 0,
+          "leaf_worst": null
+        },
+        "max capacitance": {
+          "count": 0,
+          "worst": null,
+          "leaf_count": 0,
+          "leaf_worst": null
+        }
+      },
+      "fullrefine-pp-TT": {
+        "high_min_ps": 404.421875,
+        "low_min_ps": 385.40331999999944,
+        "lib": "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/tools/die_plan/nomcap_libs/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz",
+        "sha256": "52d5cf40461d3755b3450fb7126b84d6ce9ad5c293cbf365e1c3ed72f4a8ce64",
+        "max slew": {
+          "count": 0,
+          "worst": null,
+          "leaf_count": 0,
+          "leaf_worst": null
+        },
+        "max capacitance": {
+          "count": 0,
+          "worst": null,
+          "leaf_count": 0,
+          "leaf_worst": null
+        }
+      }
+    }
+  },
+  "parent_data_eco": {
+    "HB4xp67_ASAP7_75t_R": 11037,
+    "destinations": {
+      "sl_E1_hc3/b_hw_i": {
+        "stages": 7
+      },
+      "sl_E2_hc0/arst_n": {
+        "stages": 3
+      },
+      "sl_E2_hc0/start_i": {
+        "stages": 3
+      },
+      "sl_E2_hc1/arst_n": {
+        "stages": 3
+      },
+      "sl_E2_hc1/start_i": {
+        "stages": 3
+      }
+    }
+  },
+  "linked_forward_clock_witnesses": {
+    "FF": {
+      "linked_pass": 6,
+      "min_period_min_pulse_violations": 0,
+      "receipt_sha256": "d2613d55bfd27a35a6d921e98b3418a3188c9cc265c8619d7b8c42b04dcd570b"
+    },
+    "TT": {
+      "linked_pass": 6,
+      "min_period_min_pulse_violations": 0,
+      "receipt_sha256": "bcc125f802194c56720e323ae8ddbe63dfe5e6dff6e829b80373210c32a7dc36"
+    }
+  },
+  "input_sha256": {
+    "fullrefine/ctree.v": "11668344bd91cd0a567fe1286c346b0d2f80bb857a11a3e98fbe1ce07f98d73a",
+    "fullrefine/ctree.spef": "23628e473a677ec8d8a07fcd3e34c7ca8c312b0b9faf3ef71938918b9d9f9658",
+    "pair/clean.v": "9a0e484631a9c609bc0bd2d765a9f82d89d528b15aad445e39c02447194b2a62",
+    "fix5/seam_cells.v": "a940d4d4295bd876538af643cba857bb8963bfd8392d91e134951ff0ca3f6c97",
+    "clock_witnesses.json": "01b1767ea163252f7a9174f87a59609f239b01b16fe3386c899497aeb598579d",
+    "braced-sdc.patch": "ff7c602d8c77c779b8ab507cba6bd5c9da7f54571b1f9b0c525c12da9e69cf35",
+    "confirm_full/ctree.v": "3af5665d4e22d8504e5881ed48b9e7892d13af9b695d36a8c64d14a044810564",
+    "confirm_full/ctree.spef": "9e92727ca6deced49ce6e7ac9f7680efa5121bd7957e74bd18d1b112cdbd1b58",
+    "confirm_refine/ctree.v": "3af5665d4e22d8504e5881ed48b9e7892d13af9b695d36a8c64d14a044810564",
+    "confirm_refine/ctree.spef": "9e92727ca6deced49ce6e7ac9f7680efa5121bd7957e74bd18d1b112cdbd1b58"
+  }
+}
