@@ -83088,3 +83088,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/helper unit oth-ubuntu-2406872-1796580030 
   - intel2 pid 142543 153 h lane S81-COREGDS (last post 150 h ago): bash -c while ! grep -qE 'LIB_DONE|VIEWS_DONE|Traceback|Error ' /srv/opentallas-scratch2/claude/S81-COREGDS/ru
   - intel2 pid 1085595 153 h lane MERGED-DRC (last post 75 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
   - intel2 pid 1847725 153 h lane MERGED-DRC (last post 75 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
+- 2026-12-06 10:17 PST ALERT [VIEW-CANARY -> COORD, QC-PUB] 3 counted child view(s) have no live copy at any staged path (kits that bind them fail INFRA-VIEW-MISSING): qwen_compute/qfd_dv_s8x_btab, qwen_compute/qfd_dv_s8x_prog, s81/dsdv_eng_rr_e
