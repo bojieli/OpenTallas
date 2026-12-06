@@ -1,0 +1,123 @@
+row	action	old_owner	new_owner	reason
+ot_s81sl_leaf__t40__clf8bbdae1	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t60	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t40__cl86ea32b3__sid5S	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t57	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t75	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t9	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t12	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+col_h10_r2__t1__clac068e56	KEEP	S81-COL-R2	XTAP2	column: no exact parent 46/46 PG + review recorded for this item; s81-columns family hold also applies
+ot_s81sl_kv_leaf__t4	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t1	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t13	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t14	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t15	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t16	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t21	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t24__cl2456157b	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t25__cl431c660f	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t31	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t35	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t37	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t38	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t44__clf4ea6d4b	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t47	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t5	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t50	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t51	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t53__cl958451dd	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t54__cl501e5681	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t54__cl706d9749	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t55	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t59	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t68	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t72	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t74	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t8	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+phy__t1	KEEP	S81-ROWS-R2-SERDES	COORD	no measurable release term; reset staging fix not on the live plan; needs a die-integrator retire-or-release decision
+ot_s81sl_leaf__t39	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t70	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t28	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t58	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_kv_leaf__t1	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_kv_leaf__t2	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_kv_leaf__t3	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t10	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t11	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t17	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t22	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t23	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t25__cl55642d17	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t26	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t27	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t29	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t3	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t33	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t34	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t36	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t4	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t40__cl86ea32b3	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t41	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t42	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t43	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t44__clf6cf8492	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t45	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t46	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t52	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t53__clb66fa5cb	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t56	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t61	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t62	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t65	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t66	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t67	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t69	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t7	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t71	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+ot_s81sl_leaf__t73	KEEP	S81-LEAF-GEN	LEAF-VP2	no S81 row published since FormG2g 33aebeb712 (12-03 12:44), so no leaf court/resite row with GRT probe <= 500 is published (t74 b0gap overflow 0 is a private probe)
+dsdv_slice_c1x_C__t1	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_c1x_C__t10	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_c1x_C__t3	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_c1x_C__t4	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_c1x_C__t5	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_c1x_C__t6	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_c1x_C__t7	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_c1x_C__t8	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_c1x_C__t9	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_c3x_C__t1	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_iq_C__t1	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_kv512_C__t1	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_lepe_mu_C__t1	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_lepe_nh_mus_C__t1	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_lepw_mu_C__t1	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+dsdv_slice_lepw_mus_C__t1	KEEP	S81-INT-R3	SVC2	no row published since FormG2g 33aebeb712 removes the measured setup/congestion class
+eng__t1	KEEP	AUTO-ADVANCE	COORD	ft1 corridor row not published; zero-overflow GRT exists only on CODEX-K private six/nine-buffer forms, which the wave row does not build
+bk_sel__t2	KEEP	S81-PUB-R5	COORD	no non-BAD BKSEL form published since 33aebeb712
+serdes__t13	KEEP	S81-SERDES-REDESIGN	COORD	serdes redesign not delivered (rep serdes__t1__clb45db5be route ended 12-05 02:25 TT -111.04 / FF -200.43); s81-serdes family hold also applies
+gunit__t1	KEEP	COORD	COORD	no row published since the hold with the sa_d rank row, l1f_bf PG view 3f280d68d3da and OT_KEEP_WIRES
+iqf__t1	RELEASE	S81-ROWS-R2-OWNERLESS	-	release condition met: the private owner reported and the type is counted (record c1a43bf0f9d6, TT +55.26 FF +6.45 DRC 0; sign-off counter cache lists iqf__t1 12-05); hold only blocked a duplicate kit
+seqhost__t1	RELEASE	AUTO-ADVANCE	-	release condition met ('its sign-off verdict'): eco2 sign-off PASS 12-03 21:08 (NEARMISS gen/nearmiss_eco of s81_row_S81-OWN-SEQHOST_1201) and the sign-off counter cache lists seqhost__t1 12-05; seqhost__t1 is in rebuild_counted (SIGNED-UNVERSIONED), so the wave rebuilds it once on the current plan
+record:j7-serdes-no-start-1122	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan a6771d121e (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:j7-t5-band-overlap-1122	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan a6771d121e (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:j7-slice-t46-reach-1122	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan a6771d121e (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:j7-leaf-j8-regrid-1122	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan a6771d121e (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:j7-c1x-j8-1122	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan a6771d121e (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:j7-kvleaf-t234-j8-1122	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan a6771d121e (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:j7-svc-split-j8-1122	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan a6771d121e (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:j7-lep-j8-1122	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan a6771d121e (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:j7-dsdv-j8-1122	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan a6771d121e (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:j7-bksel-j8-1122	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan a6771d121e (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:j7-eng-j8-1122	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan a6771d121e (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:col3-pg-omission-866fe34574-1201	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan 866fe34574 (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:crs4-hidden-macro-short-866fe34574-pv11b6518d	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan 866fe34574 (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:col3-pg-omission-485bc8164f-1201	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan 485bc8164f (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:crs4-hidden-macro-short-485bc8164f-pv11b6518d	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan 485bc8164f (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:s81-serdes-t16-cong-reset-1203	RETIRE	-	-	[S81-QUEUE 12-05 17:0x PST] retired: bound to superseded plan 485bc8164f (current 33aebeb712); inert on s81 (stops_off skips records; route holds need the current plan sha)
+record:col3-pg-omission-33aebeb712-1201	KEEP	-	-	route hold on the current plan; release is an explicit decision (release []), not met by this census; items 26
+record:crs4-hidden-macro-short-33aebeb712-pv11b6518d	KEEP	-	-	route hold on the current plan; release is an explicit decision (release []), not met by this census; items 1
+record:s81-serdes-t16-cong-reset-1203-33aebeb712	KEEP	-	-	route hold on the current plan; release is an explicit decision (release []), not met by this census; items 1
+family:s81-columns	KEEP	REDESIGN-* (dead)	-	OWNER 12-03: release = representative sign-off after 12-03 18:14; none recorded (lift_on/exempt [])
+family:s81-leaf	KEEP	REDESIGN-* (dead)	-	OWNER 12-03: release = representative sign-off after 12-03 18:14; none recorded (lift_on/exempt ["ot_s81sl_leafcore*"])
+family:s81-svc	KEEP	REDESIGN-* (dead)	-	OWNER 12-03: release = representative sign-off after 12-03 18:14; none recorded (lift_on/exempt ["svc_hi_dsdv_svc_rs__t4*", "svc_rs_core*", "ot_s81_svc_rs_tile*"])
+family:s81-dsdv	KEEP	REDESIGN-* (dead)	-	OWNER 12-03: release = representative sign-off after 12-03 18:14; none recorded (lift_on/exempt ["dsdv_slice_c1x_C__t4*", "dsdv_slice_lepw_mu_C__t1*"])
+family:s81-serdes	KEEP	REDESIGN-* (dead)	-	OWNER 12-03: release = representative sign-off after 12-03 18:14; none recorded (lift_on/exempt ["serdes__t1__clb45db5be*"])
