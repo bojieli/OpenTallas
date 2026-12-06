@@ -33,3 +33,28 @@
 | hbm | 90/119 + 4/81 = 94 | 94 |
 | total | 513 | 646 -> 643 |
 QC under a strict reading of item 1 would lose up to 8 units (not applied, not measured by a count run).
+
+## 16:55 PST update (COORD rulings, PARENT2 and REVIEW-R4)
+- Logic-empty: every counted CB merged PASS used one nk core GDS (sha d6e39af2a229) with ot_qwen_tile_node + lsl_rawfault_m3 empty. Held (record id,
+  class C-MDRC-LOGIC-EMPTY): 11 records of 7 cb types + 2 records of core qfd_tile_nk_a0c (coord eeceff208d7). Main @6e45cb2f506: such a run is now
+  UNVERIFIABLE, filled PASS marked nested_logic=filled ends the hold by itself, queue keeps/re-runs these records; landing macros export under their
+  own name (test_mdrc_logic_empty_1205.py). Hub counter copies carry the release rule + INDEXROW. The merged-DRC fix is active only after an rt
+  promotion containing 6e45cb2f506: until then the queue/kit tools can still publish this false PASS for a NEW cb record.
+- Mistake holds: sle_fe_v2, hd_ctl_n__pregrt_1114, sle_ctl__cla4f6f12f (INDEXROW). My first sle_ctl hold (record id bc6130f064dd) also removed core
+  sle_cland_w517_n_s10; narrowed on COORD approval (95ecef5ace8); 16:35 cache: 505, core back.
+- C-PARENT-PAIR: six 11-24 lane-core records held (866c8b3eee6); all eight qfd_qc_su_lane_w_l0..l7 cores still counted on 16:05 and 16:35.
+- qkd_ahub -> LIB-INTEG: none of the 5 credited records consumed ot_nhb_zh 281bb3 (all five kits use FF lib 478af7f087e3), so no pairing hold.
+  BUT credited record 2b8090627b37 is a RE-SIGN of k_s2 database 00bf38a3f49e, whose merged DRC FAILS (89 markers); the FAIL misses it because the
+  re-sign carries no ODB sha. Not held (no instruction). Other credited records are on ODB 36f134bda9bd (8e4373f79727, b6aadb8bf3eb) and 39fba597d827
+  (62caf26a3ce2, c94614c8e7bb), no merged rows. Not swept: other re-signs of merged-FAIL databases.
+- View preserved: rtx-pro signed-export qwen_kvsys/ot_nhb_zh__view_478af7f087 + AGIdock same path (LEF/TT/FF lib/provenance, sha256 verified);
+  source sign-off 58f093ab9941 and its DB not found. No INDEX row added.
+- 23 unscanned counted units: scanned 0 shorts: 6 sta_cland, q_spb1, vsN1, slw_fe_v1__clfe325744__cl08d14f0d, slw_hc3 x2, sle_hc2, qkd_ahub (3 DBs),
+  dsdv_eng_rr_h1, ot_s81hd_lep_pair, sle_fw_v3, hbm idx_tail_native; q_spt2 still running; sle_fe_v2 now held. NO COPY FOUND of the counted database
+  (rtx export and AGIdock hold only other records; bounded search of live hosts): kv3_head_eighth_e2 (ODB 2818b490504c), ot_qwen_tp8_pv_join_t
+  (7a4a8aeacb7f), ot_hbm_hc_bank128_pair_core (aad36c4a56e6), ot_hgi_coll_gq_land (ab1c04e76a3e / fe2a4bdf02c8).
+- R4 (1): nl core 1d3d0ce525dc is NOT counted (current or any-plan; MERGED-DRC UNVERIFIABLE) -> no hold. Re-check if a PASS row appears for a320c306.
+- R4 (6f): die headers in RELEASE_TREE.md were 11-26 hand figures; failure_breakdown.py now rewrites them from the count cache, labels held
+  records, and names the SIGN-RATE row in its headline (coord dc5fbe4ed65, 193cde3f6e2).
+- Count: 15:05 513 / any 646 -> 16:05 504 / 635 -> 16:35 cache 505 / any 635: S81 72+48t, HEAD 5+26t, QC 67+100t, KV 83+10t, HBM 90+4t.
+  (qc event r002r applied 16:34; its effect on the count is not yet read.)

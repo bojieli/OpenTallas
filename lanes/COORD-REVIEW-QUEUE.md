@@ -71849,3 +71849,37 @@ AO (QC slw_su_l0 four-child rebind TT +8.77/FF +4.05, router 0, fresh 521/488/45
 - 2026-12-05 16:49 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): col_h9_r0_p5__t1__pvf71da13a queue job 88bb6e1ddbe9 CANCELLED -> row CANCELLED (retry col_h9_r0_p5__t1__pvf71da13a@1 relaunches)
 - 2026-12-05 16:49 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 4 event(s): slw_su_c__cl92142dac LAUNCHED (kw-qwenco-slwsuccl92142dac-1-18046); slw_su_c__cl19bb38ef LAUNCHED (kw-qwenco-slwsuccl19bb38ef-1-18076); sle_su_c LAUNCHED (kw-qwenco-slesuc-1-18123); sle_su_l1__cl5ea486db LAUNCHED (kw-qwenco-slesul1cl5ea486db-1-18124)
 - 2026-12-05 16:49 PST ALERT [HOLD-OVERDUE -> KV-PUB, QC-PUB, COORD] holds past their ETA: qwen_compute/coll_core [owner QC-PUB]; qwen_compute/coll_s [owner QC-PUB]; qwen_compute/coll_ucie [owner QC-PUB]; qwen_compute/phy_serdes_b [owner QC-PUB]; qwen_compute/sle_fe_v2 [owner QC-PUB]; qwen_compute/sle_hc1__cl22c1ff36__pve230954c [owner QC-PUB]; qwen_compute/sle_hc1__cl7d360508__pv77c16c8a [owner QC-PUB]; qwen_compute/slw_hc2__cl6bcaba89 [owner QC-PUB]; qwen_compute/slw_sc_v2 [owner QC-PUB]; qwen_kvsys/kv3_hub_C [owner KV-PUB]; qwen_kvsys/kv3_hub_Wo [owner KV-PUB] -- set a new eta= or delete the key (kit_wave_edit)
+## 16:55 PST update (COORD rulings, PARENT2 and REVIEW-R4)
+- Logic-empty: every counted CB merged PASS used one nk core GDS (sha d6e39af2a229) with ot_qwen_tile_node + lsl_rawfault_m3 empty. Held (record id,
+  class C-MDRC-LOGIC-EMPTY): 11 records of 7 cb types + 2 records of core qfd_tile_nk_a0c (coord eeceff208d7). Main @6e45cb2f506: such a run is now
+  UNVERIFIABLE, filled PASS marked nested_logic=filled ends the hold by itself, queue keeps/re-runs these records; landing macros export under their
+  own name (test_mdrc_logic_empty_1205.py). Hub counter copies carry the release rule + INDEXROW. The merged-DRC fix is active only after an rt
+  promotion containing 6e45cb2f506: until then the queue/kit tools can still publish this false PASS for a NEW cb record.
+- Mistake holds: sle_fe_v2, hd_ctl_n__pregrt_1114, sle_ctl__cla4f6f12f (INDEXROW). My first sle_ctl hold (record id bc6130f064dd) also removed core
+  sle_cland_w517_n_s10; narrowed on COORD approval (95ecef5ace8); 16:35 cache: 505, core back.
+- C-PARENT-PAIR: six 11-24 lane-core records held (866c8b3eee6); all eight qfd_qc_su_lane_w_l0..l7 cores still counted on 16:05 and 16:35.
+- qkd_ahub -> LIB-INTEG: none of the 5 credited records consumed ot_nhb_zh 281bb3 (all five kits use FF lib 478af7f087e3), so no pairing hold.
+  BUT credited record 2b8090627b37 is a RE-SIGN of k_s2 database 00bf38a3f49e, whose merged DRC FAILS (89 markers); the FAIL misses it because the
+  re-sign carries no ODB sha. Not held (no instruction). Other credited records are on ODB 36f134bda9bd (8e4373f79727, b6aadb8bf3eb) and 39fba597d827
+  (62caf26a3ce2, c94614c8e7bb), no merged rows. Not swept: other re-signs of merged-FAIL databases.
+- View preserved: rtx-pro signed-export qwen_kvsys/ot_nhb_zh__view_478af7f087 + AGIdock same path (LEF/TT/FF lib/provenance, sha256 verified);
+  source sign-off 58f093ab9941 and its DB not found. No INDEX row added.
+- 23 unscanned counted units: scanned 0 shorts: 6 sta_cland, q_spb1, vsN1, slw_fe_v1__clfe325744__cl08d14f0d, slw_hc3 x2, sle_hc2, qkd_ahub (3 DBs),
+  dsdv_eng_rr_h1, ot_s81hd_lep_pair, sle_fw_v3, hbm idx_tail_native; q_spt2 still running; sle_fe_v2 now held. NO COPY FOUND of the counted database
+  (rtx export and AGIdock hold only other records; bounded search of live hosts): kv3_head_eighth_e2 (ODB 2818b490504c), ot_qwen_tp8_pv_join_t
+  (7a4a8aeacb7f), ot_hbm_hc_bank128_pair_core (aad36c4a56e6), ot_hgi_coll_gq_land (ab1c04e76a3e / fe2a4bdf02c8).
+- R4 (1): nl core 1d3d0ce525dc is NOT counted (current or any-plan; MERGED-DRC UNVERIFIABLE) -> no hold. Re-check if a PASS row appears for a320c306.
+- R4 (6f): die headers in RELEASE_TREE.md were 11-26 hand figures; failure_breakdown.py now rewrites them from the count cache, labels held
+  records, and names the SIGN-RATE row in its headline (coord dc5fbe4ed65, 193cde3f6e2).
+- Count: 15:05 513 / any 646 -> 16:05 504 / 635 -> 16:35 cache 505 / any 635: S81 72+48t, HEAD 5+26t, QC 67+100t, KV 83+10t, HBM 90+4t.
+  (qc event r002r applied 16:34; its effect on the count is not yet read.)
+2026-12-05 16:49 PST | SVC-KIT | census svc rows: CLOSED, route milestone NOT met | all 4 placements stopped: hi t1/t3/t6 not legalized (final diamond DPL silent 2.1-3.3 h; pre-DPL setup -1647..-2233 ps), lo t3 GP not converged (iter 2320 ovf 0.52, 4.8 h). Kit classes cleared in real flow: MPL-0020 (178/178 macros), CLAND ring (hi t3/t6), missing row plan | intel2:~/coord/lanes/posts/SVC-KIT.md
+- 2026-12-05 16:49 PST HANDOFF [SVC-KIT -> SVC2 (a71dba8d4e5601e63), COORD] All 4 SVC-KIT placements STOPPED per COORD (>3 h, measured unable to sign); units stopped by exact name (runitem-svckit-{lo3,hit3,hit6,hit1e}, svckit-placewatch, kwp-190cb8e26c91ebd744f4/b5d3d9bdd8c59395ca07/32d55f49095c0eda9bdc/129ca5d9a19e22022f1e); 0 processes / containers left on the kit paths; databases and logs kept. None legalized; no post-place timing, no route, no DRC.
+  Root W=/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/SVC-KIT
+  DB (sha256 first 16; each under $W/<dir>/run/results/asap7/dp_<type>/base/):
+   svc_lo t3  epyc7 svc_lo_dsdv_svc_rs__t3_1205085631/gen/svc_lo_dsdv_svc_rs__t3  3_2_place_iop.odb dc41ed3e4e0becad. NOT CONVERGED: GP (3_3) from ~11:58, at stop ~4.8 h openroad, iter 2320, overflow 0.52 (0.70 -> 0.52 over the last 2 h with HPWL swings up to +63%), 34.8 GB RSS; no 3_3 db.
+   svc_hi t3  epyc8 svc_hi_dsdv_svc_rs__t3_1205090105/gen/svc_hi_dsdv_svc_rs__t3  3_4_place_resized.odb 83bdd939b58c35ed. NOT LEGALIZED: 3_5 ~3.6 h, final diamond DPL log silent since 13:26 (3.3 h). Pre-final-DPL (OT_LOOP_STRIP, placement RC) setup WNS -2233.37 ps, TNS -15.59M. util 60.2%.
+   svc_hi t6  epyc9 svc_hi_dsdv_svc_rs__t6_1205085954/gen/svc_hi_dsdv_svc_rs__t6  3_4_place_resized.odb db3b9d3b6e63ed20. NOT LEGALIZED: 3_5 ~3.6 h, silent since 13:50 (2.9 h). Same basis WNS -1967.20, TNS -12.42M. util 74.9%.
+   svc_hi t1  epyc9 svc_hi_dsdv_svc_rs__t1_1205102404/gen/svc_hi_dsdv_svc_rs__t1  3_4_place_resized.odb 2459e2be166ea632. NOT LEGALIZED: 3_5 ~2.6 h, silent since 14:42 (2.1 h). Same basis WNS -1647.36, TNS -16.09M. util 71.1%.
+  PACKAGING FIXES (main 455dbe3ea2d): (1) gen_phys native_sram_paths_on: planned-SRAM-name projection through the kit elaboration default on for svc_lo_* (OT_NATIVE_SRAM_PATHS=1 any type, =0 off); lo t3 real kit: rtl_lint 178/178, 7 genblk aliases (<kit>/native_sram_paths.json), 2_2 178 MPL-0035, no MPL-0020, PDN passed. (2) kit_wave run-item spec_inputs_refusal: private spec whose plan/asbuilt/--clock-landing is absent is refused before build (hi t1/t6 deleted row plan). (3) kit_preflight cland_measured_need: only svc_hi t3 u_cland_attnh_i0 < 8979.8 um2; formG2g has 9615 and hi t3/t6 passed ring placement into GP.
+  OPEN for the redesign: diamond DPL with -max_displacement = whole outline (gen_phys _dpl_args) over ~1.72M um2 fixed of the core does not finish on these 3 hi rows after the STAGEBAL flop moves (an earlier diamond pass in the same stage did finish); cause inside DPL not measured. Specs: intel2:/srv/opentallas-scratch2/claude/SVC-KIT/kits/{svc_lo_dsdv_svc_rs__t3,svc_hi_dsdv_svc_rs__t3,svc_hi_dsdv_svc_rs__t6,svc_hi_dsdv_svc_rs__t1_c} (rt 5d91c6065e81 / d6fb421913ee, plan formG2g, probe-through).
