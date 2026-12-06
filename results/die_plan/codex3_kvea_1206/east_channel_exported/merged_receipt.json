@@ -1,0 +1,15 @@
+{
+  "unit": "oth-ubuntu-139398-1796568825",
+  "verdict": "PASS",
+  "export_stage": "routed+DRC",
+  "parent_def_sha256": "77f6d9d1ce17a44dad015079f19a22950dde19b87ccb68ca83795a4ffd0e2493",
+  "filled_gds_sha256": "9cb1e881f0f6d095c13c98dc9821d5d7198c4644fc05f123eb1fed21413be033",
+  "new_parent": 0,
+  "new_hardcore": 0,
+  "new_unchecked": 0,
+  "empty_allowed": [],
+  "cross_boundary_short_windows": 4,
+  "cross_boundary_geometric_shorts": 0,
+  "signoff": "FAIL_EXTRACTED_TIMING",
+  "equivalence": "PENDING"
+}
