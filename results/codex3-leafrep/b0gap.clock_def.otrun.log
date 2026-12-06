@@ -1,0 +1,108 @@
+ot-run: epyc9          admits     0 GB (avail 236, reserve 0, fresh 0, peak 226, headroom 0, waiters 9/334 GB, oldest 0.2 h) load 194/96 running 46 disk 2058 GB 
+ot-run: -> epyc9 (will queue: admits 0 GB < 8 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/16922e05b730 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on renewed-glider as oth-ubuntu-483756-1796572790 after 3 s
+{
+  "def_sha256": "fa1d04f4500c54a7b00eff4bda377232c64cf1336f338be76b089c75bd46aef5",
+  "freeze_sha256": "5683882ef5a01d358636a2c362345163c93050274b4982168a2a58248e852c3e",
+  "frozen_clock_ports": 137,
+  "matched_clock_ports": 130,
+  "aliases": {
+    "fclk_in_cland_dn_0": "fclk_in_cland_dn_0[0]",
+    "fclk_in_cland_dn_1": "fclk_in_cland_dn_1[0]",
+    "fclk_in_ft0_i": "fclk_in_ft0_i[0]",
+    "fclk_in_ft1_i": "fclk_in_ft1_i[0]",
+    "fclk_in_ft2_i": "fclk_in_ft2_i[0]",
+    "fclk_in_ft3_i": "fclk_in_ft3_i[0]",
+    "fclk_in_ft4_i": "fclk_in_ft4_i[0]",
+    "fclk_in_ft5_i": "fclk_in_ft5_i[0]"
+  },
+  "missing": [],
+  "mismatches": {
+    "clk_c17": {
+      "frozen": [
+        "M7",
+        1066.016,
+        607.456
+      ],
+      "routed": [
+        "M7",
+        1377.056,
+        806.176
+      ]
+    },
+    "clk_c2": {
+      "frozen": [
+        "M7",
+        989.792,
+        285.216
+      ],
+      "routed": [
+        "M7",
+        989.792,
+        164.256
+      ]
+    },
+    "clk_c8": {
+      "frozen": [
+        "M7",
+        1066.016,
+        451.936
+      ],
+      "routed": [
+        "M7",
+        1377.056,
+        166.816
+      ]
+    },
+    "clk_t101": {
+      "frozen": [
+        "M7",
+        804.576,
+        189.024
+      ],
+      "routed": [
+        "M7",
+        804.576,
+        275.424
+      ]
+    },
+    "clk_t103": {
+      "frozen": [
+        "M7",
+        837.024,
+        189.024
+      ],
+      "routed": [
+        "M7",
+        837.024,
+        275.424
+      ]
+    },
+    "clk_t104": {
+      "frozen": [
+        "M7",
+        869.408,
+        189.024
+      ],
+      "routed": [
+        "M7",
+        869.408,
+        275.424
+      ]
+    },
+    "clk_t2": {
+      "frozen": [
+        "M7",
+        934.176,
+        152.864
+      ],
+      "routed": [
+        "M7",
+        934.176,
+        49.184
+      ]
+    }
+  }
+}
+ot-run: RAN on epyc9 (unit oth-ubuntu-483756-1796572790): exit 1
