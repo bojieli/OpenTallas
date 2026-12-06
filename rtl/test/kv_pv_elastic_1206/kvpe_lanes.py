@@ -5,7 +5,8 @@ Per bind and side (pv_N / pv_S, 256 banks = one pair) and rotation r in (0, 4): 
 slot (i + r) % 8 (the slot's first-half role HI = slot >> 2 is NOT the die's bank index: both roles are run).  Delay of a lane =
 its arrival relative to the legal take + BASE: V half BASE - v_skew (early = shorter), E half BASE + e_late.  Command delay
 (i * 7) % 41 and tree-sum delay i % 4 are not from the bind (the front ignores take timing; they only exercise the margins).
-Prints one line per file: name, banks, max spread, max delay."""
+Also writes each pair as four 8-column files lanes8_*_g<0..3>.txt for NCOL=8 builds.
+Prints one line per 32-column file: name, banks, max spread, max delay."""
 import json
 import sys
 from pathlib import Path
@@ -42,6 +43,9 @@ def main(src, out):
                 cols = lanes(banks, table, rot)
                 f = out / f"lanes_{bind}_{side}_r{rot}.txt"
                 f.write_text("".join(" ".join(map(str, c)) + "\n" for c in cols))
+                for g in range(4):   # the same pair in four 8-column groups (NCOL=8 builds)
+                    (out / f"lanes8_{bind}_{side}_r{rot}_g{g}.txt").write_text(
+                        "".join(" ".join(map(str, c)) + "\n" for c in cols[8 * g:8 * g + 8]))
                 spread = max(max(table[b]["e_late"]) + max(table[b]["v_skew"]) for b in banks)
                 print(f.name, "banks", len(banks), "max_e_late+max_v_early", spread, "max_delay", max(max(c[:32]) for c in cols))
 

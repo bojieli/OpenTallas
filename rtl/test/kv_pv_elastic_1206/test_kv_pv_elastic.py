@@ -115,3 +115,26 @@ def test_lanes_generator(tmp_path):
     assert len(rows) == 32 and all(len(r) == 48 for r in rows)
     assert rows[0][2 * 4] == 80 and rows[0][2 * 4 + 1] == 79 and rows[0][16 + 2 * 4] == 94 and rows[0][16 + 2 * 4 + 1] == 209   # bank 0 -> slot 4
     assert rows[0][2 * 3 + 1] == 85                                                                             # bank 7 (5 late) -> slot 3
+
+
+TJ = [R / "rtl/test/kv_pv_elastic_1206/tb_kvpe_tagjoin.sv", R / "rtl/qwen_sys/kv_pv_elastic_20261206/qkd_pv_el_tagjoin.sv", FRONT]
+
+
+def tagjoin(tmp_path, **p):
+    out = tmp_path / "j.vvp"
+    subprocess.run(["iverilog", "-g2012", "-s", "tb", *[f"-Ptb.{k}={v}" for k, v in p.items()], "-o", str(out), *map(str, TJ)],
+                   check=True, capture_output=True)
+    return subprocess.run(["vvp", str(out)], check=True, capture_output=True, text=True, timeout=300).stdout
+
+
+@pytest.mark.skipif(shutil.which("iverilog") is None or not all(f.is_file() for f in TJ), reason="iverilog or sources missing")
+def test_split_piece_valid_join(tmp_path):
+    """A piece on two sub-routes: equal depth PASS; unequal depth must FAULT (fail closed); and the negative control of
+    the join itself: without its bad output the same unequal depths give torn words and NO fault."""
+    for da, db in ((0, 0), (3, 3), (17, 17)):
+        assert " NOFAULT PASS" in tagjoin(tmp_path, DA=da, DB=db)
+    for da, db in ((3, 4), (4, 3), (0, 9), (12, 2)):
+        r = tagjoin(tmp_path, DA=da, DB=db)
+        assert " FAULT " in r and r.strip().splitlines()[0].endswith("FAIL")
+    r = tagjoin(tmp_path, DA=3, DB=5, NOJOIN=1)
+    assert " NOFAULT " in r and "torn=0 " not in r

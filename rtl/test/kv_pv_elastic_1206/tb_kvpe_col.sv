@@ -12,7 +12,14 @@
 // plusargs: seed, sk (max delay, edges), mode (0 random 0..sk per lane, 1 one random lane per bank = sk rest 0,
 //           2 all lanes of half PB = sk rest 0, 3 V lanes sk E lanes 0, 4 E lanes sk V lanes 0, 5 = delays from the file
 //           +lanes=FILE: per column 16 V, 16 E, 8 command, 8 tree-sum decimal numbers), emut (1 = E valid one edge after
-//           its word), fia.  defines: LC (the die's LC bank tiles ot_qwen_tp8_pv_slice_lc_t with copy pins bcx), DEPTH, EDEPTH, PAIR, NCOL, FMUT (front MUT), VMUT (V port MUT; 9 = tag late), MAXD, ELD.
+//           its word), fia.
+// COMPILED-RECEIVER form (kv_pv_receiver_regen.py outputs): define DEPSEL = every bank has the four table depths 32 / 64 /
+//   128 / 256 as real fronts and the lane file selects one per bank (8 more numbers per column: 0..3), so one build serves
+//   every depth table; ELDRAIN / ELJGO = the regen's EL_DRAIN / EL_JGO; CMDD = command trunk depth: every bank command AND
+//   join_go arrive CMDD edges late (control tile TRUNK_D = CMDD), so V can be EARLY against the command as on the die
+//   (lane files then give V = CMDD - early, E = CMDD + late, command = CMDD).  RTV = V round trip (FIA = RTV + 15): long
+//   enough that init (16 edges, CMDD late) ends before the earliest V row, as the regen's init check requires on the die.
+//   defines: LC (the die's LC bank tiles ot_qwen_tp8_pv_slice_lc_t with copy pins bcx), DEPTH, EDEPTH, PAIR, NCOL, FMUT (front MUT), VMUT (V port MUT; 9 = tag late), MAXD, ELD.
 `ifndef DEPTH
  `define DEPTH 8
 `endif
@@ -44,6 +51,23 @@
 `ifndef ELD
  `define ELD 200
 `endif
+`ifndef ELDRAIN
+ `define ELDRAIN `ELD
+`endif
+`ifndef ELJGO
+ `define ELJGO `ELD
+`endif
+`ifndef RTV
+ `define RTV 60
+`endif
+`ifndef CMDD
+ `define CMDD 0
+`endif
+`ifdef DEPSEL
+ `define KVPE_DUT g_sel.u_bank
+`else
+ `define KVPE_DUT u.`KVPE_BANK.u_bank
+`endif
 module kvpe_vdly #(parameter integer W=1,parameter integer MAXD=`MAXD)(input wire clk,input wire[W-1:0] d,input wire[8:0] n,output wire[W-1:0] q);
  // ring buffer (one write per edge; a shift line of MAXD stages per lane made the 32-column build hours long)
  reg[W-1:0] m[0:511];reg[8:0] wp=0;integer i;
@@ -58,12 +82,14 @@ module kvpe_column(
  input wire[1023:0] pv,input wire[15:0] vt,       // per V port k: this column's 128-b piece and its valid pair
  input wire[127:0] pe,                            // per port: the E word on the calendar edge (REF)
  input wire[127:0] ed,input wire[15:0] et,        // per port: the E word and valid pair out of qkd_pv_el_etag (DUT)
- input wire[143:0] dV,dE,input wire[71:0] dC,input wire[23:0] dT,   // delays: 9 b per V / E half lane and command, 3 b per tree sum
+ input wire[143:0] dV,dE,input wire[71:0] dC,input wire[23:0] dT,input wire[15:0] dS,   // dS: table depth bucket per bank (DEPSEL)
+   // delays: 9 b per V / E half lane and command, 3 b per tree sum
  output wire[511:0] yR,output wire yvR,cfR,output wire[511:0] yD,output wire yvD,cfD,output wire[7:0] sfD,
  output reg[127:0] nR,nD                          // takes per bank since clr
 );
  genvar l;
- wire[4095:0] tsD;
+ wire[4095:0] tsD;wire jgo;
+ kvpe_vdly #(.W(1)) djg(clk,cmdD[31],9'(`CMDD),jgo);   // join_go rides the command trunk
  ot_qwen_tp8_pv_col #(.RESET_PIN(1),.LC(`KVPE_LC)) colR(.clk(clk),.rst_n(rst_n),.pv(pv),.pe(pe),.cmd(cmdR),.y(yR),.y_valid(yvR),.fault(cfR));
  generate for(l=0;l<8;l=l+1)begin:g_bank
   localparam integer PA=l,PB=l^4;
@@ -79,22 +105,41 @@ module kvpe_column(
   kvpe_vdly #(.W(18)) dea(clk,eas,dE[18*l+:9],ea);
   kvpe_vdly #(.W(18)) deb(clk,ebs,dE[18*l+9+:9],eb);
   kvpe_vdly #(.W(29)) dc(clk,{bcx0,bc0},dC[9*l+:9],{bcx,bc});
+`ifdef DEPSEL
+  wire[255:0] fv[0:3];wire[31:0] fe[0:3];wire[22:0] fc[0:3];wire[5:0] fx[0:3];wire[3:0] fs;wire bf;
+  wire[1:0] sel=dS[2*l+:2];
+  genvar dd;
+  for(dd=0;dd<4;dd=dd+1)begin:g_f
+   qkd_pv_el_front #(.DEPTH(32<<dd),.HI(l>>2),.MUT(`FMUT)) f(.clk(clk),.rst_n(rst_n),
+    .pv2({vb[127:0],va[127:0]}),.pvt2({vb[129:128],va[129:128]}),.pe2({eb[15:0],ea[15:0]}),.pet2({eb[17:16],ea[17:16]}),
+    .bc(bc),.bank_fault(bf),.bcx(bcx),.o_bcx(fx[dd]),.o_pv2(fv[dd]),.o_pe2(fe[dd]),.o_bc(fc[dd]),.sf(fs[dd]));
+  end
+  assign sfD[l]=fs[sel];
+  begin:g_sel
+`ifdef LC
+   ot_qwen_tp8_pv_slice_lc_t #(.RESET_PIN(1),.G(4)) u_bank(.clk(clk),.rst_n(rst_n),.pv2(fv[sel]),.pe2(fe[sel]),.bc(fc[sel]),.bcx(fx[sel]),.ts(ts0),.fault(bf));
+`else
+   ot_qwen_tp8_pv_slice_t #(.RESET_PIN(1)) u_bank(.clk(clk),.rst_n(rst_n),.pv2(fv[sel]),.pe2(fe[sel]),.bc(fc[sel]),.ts(ts0),.fault(bf));
+`endif
+  end
+`else
   ot_qwen_tp8_pv_slice_el_t #(.RESET_PIN(1),.DEPTH(`DEPTH),.HI(l>>2),.MUT(`FMUT),.EDEPTH(`EDEPTH),.LC(`KVPE_LC)) u(.clk(clk),.rst_n(rst_n),
    .pv2({vb[127:0],va[127:0]}),.pvt2({vb[129:128],va[129:128]}),.pe2({eb[15:0],ea[15:0]}),.pet2({eb[17:16],ea[17:16]}),
    .bc(bc),.bcx(bcx),.ts(ts0),.fault(sfD[l]));
+`endif
   kvpe_vdly #(.W(512),.MAXD(4)) dt(clk,ts0,{6'd0,dT[3*l+:3]},tsD[512*l+:512]);
   always @(posedge clk)
    if(clr)begin nR[16*l+:16]<=0;nD[16*l+:16]<=0;end
    else begin
     if(colR.g_bank[l].`KVPE_BANK.u_bank.take)nR[16*l+:16]<=nR[16*l+:16]+1'b1;
-    if(u.`KVPE_BANK.u_bank.take)nD[16*l+:16]<=nD[16*l+:16]+1'b1;
+    if(`KVPE_DUT.take)nD[16*l+:16]<=nD[16*l+:16]+1'b1;
    end
  end endgenerate
  ot_qwen_tp8_pv_join_t #(.RESET_PIN(1)) joinD(.clk(clk),.rst_n(rst_n),.ts0(tsD[1023:0]),.ts1(tsD[2047:1024]),.ts2(tsD[3071:2048]),
-  .ts3(tsD[4095:3072]),.join_go(cmdD[31]),.sf(sfD),.y(yD),.y_valid(yvD),.fault(cfD));
+  .ts3(tsD[4095:3072]),.join_go(jgo),.sf(sfD),.y(yD),.y_valid(yvD),.fault(cfD));
 endmodule
 module tb;
- localparam integer RTV=60,DQV=10,NCTX=10,NC=`NCOL;   // long V round trip: init (16 edges + command delay) ends before the first row
+ localparam integer RTV=`RTV,DQV=10,NCTX=10,NC=`NCOL;   // long V round trip: init (16 edges + command delay) ends before the first row
  reg clk=0,rst_n=0,start=0;reg[13:0] ctx=0;
  always #416 clk=~clk;
  integer seed,sk,mode,emut,fia;
@@ -119,7 +164,7 @@ module tb;
   for(g=0;g<4;g=g+1)begin:g_e assign peP[k][16*g+:16]=eword(ot,g);end
   kvpe_vdly #(.W(15),.MAXD(RTV)) l0(clk,{q0v,q0t},9'(RTV),{i0v,i0t});
   kvpe_vdly #(.W(15),.MAXD(RTV)) l1(clk,{q1v,q1t},9'(RTV),{i1v,i1t});
-  qkd_pv16_vport_b #(.MUT(`VMUT),.DQ(15),.RT(63)) vp(.ck(clk),.rst_n(rst_n),.cfg_age({8'(DQV),8'(RTV)}),.pr_valid(rqv[k]),.pr_t(rqt[14*k+:14]),
+  qkd_pv16_vport_b #(.MUT(`VMUT),.DQ(15),.RT((RTV>63)?RTV:63)) vp(.ck(clk),.rst_n(rst_n),.cfg_age({8'(DQV),8'(RTV)}),.pr_valid(rqv[k]),.pr_t(rqt[14*k+:14]),
    .vq0_valid(q0v),.vq0_t(q0t),.vq1_valid(q1v),.vq1_t(q1t),
    .in0_valid(i0v),.in0_vflag(1'b1),.in0_t(i0t),.in0_epoch(16'h5a17),.in0_d(d0),
    .in1_valid(i1v),.in1_vflag(1'b1),.in1_t(i1t),.in1_epoch(16'h5a17),.in1_d(d1),
@@ -134,11 +179,11 @@ module tb;
  ot_qwen_tp8_pv_wide_ctl_tbf #(.RESET_PIN(1)) ctlR(.clk(clk),.rst_n(rst_n),.cfg_fia(8'(fia)),.pair_id(1'(`PAIR)),.start(start),
   .context_len(ctx),.epoch(16'h5a17),.in_valid(hv),.in_t(ht),.in_epoch(he),.req_valid(rqv),.req_t(rqt),.cmd(cmdR),
   .col_valid(yvR),.col_fault(cfR),.out_epoch(),.fault(fR),.busy(busyR),.out_age(oaR));
- ot_qwen_tp8_pv_wide_ctl_tbf #(.RESET_PIN(1),.EL_DRAIN(`ELD),.EL_JGO(`ELD)) ctlD(.clk(clk),.rst_n(rst_n),.cfg_fia(8'(fia)),.pair_id(1'(`PAIR)),.start(start),
+ ot_qwen_tp8_pv_wide_ctl_tbf #(.RESET_PIN(1),.EL_DRAIN(`ELDRAIN),.EL_JGO(`ELJGO),.TRUNK_D(`CMDD)) ctlD(.clk(clk),.rst_n(rst_n),.cfg_fia(8'(fia)),.pair_id(1'(`PAIR)),.start(start),
   .context_len(ctx),.epoch(16'h5a17),.in_valid(hv),.in_t(ht),.in_epoch(he),.req_valid(),.req_t(),.cmd(cmdD),
   .col_valid(yvD),.col_fault(cfD),.out_epoch(),.fault(fD),.busy(busyD),.out_age(oaD));
  // ---- columns ----
- integer dV[0:16*NC-1],dE[0:16*NC-1],dC[0:8*NC-1],dT[0:8*NC-1];
+ integer dV[0:16*NC-1],dE[0:16*NC-1],dC[0:8*NC-1],dT[0:8*NC-1],dS[0:8*NC-1];
  integer nR[0:8*NC-1],nD[0:8*NC-1];
  reg clr=0;
  generate
@@ -146,16 +191,16 @@ module tb;
  for(c=0;c<NC;c=c+1)begin:g_col
   localparam integer H=c/8,GS=c%8;
   wire[1023:0] pvC;wire[127:0] peC,edC;wire[15:0] vtC,etC;
-  wire[143:0] dVp,dEp;wire[71:0] dCp;wire[23:0] dTp;wire[127:0] nRp,nDp;
+  wire[143:0] dVp,dEp;wire[71:0] dCp;wire[23:0] dTp;wire[127:0] nRp,nDp;wire[15:0] dSp;
   for(k=0;k<8;k=k+1)begin:g_port
    assign pvC[128*k+:128]=pvP[k][128*GS+:128];assign peC[16*k+:16]=peP[k][16*H+:16];assign edC[16*k+:16]=edP[k][16*H+:16];
    assign vtC[2*k+:2]=vtP[k][2*GS+:2];assign etC[2*k+:2]=etP[k][2*H+:2];
-   assign dCp[9*k+:9]=9'(dC[8*c+k]);assign dTp[3*k+:3]=3'(dT[8*c+k]);
+   assign dCp[9*k+:9]=9'(dC[8*c+k]);assign dTp[3*k+:3]=3'(dT[8*c+k]);assign dSp[2*k+:2]=2'(dS[8*c+k]);
    always @*begin nR[8*c+k]=int'(nRp[16*k+:16]);nD[8*c+k]=int'(nDp[16*k+:16]);end
   end
   for(k=0;k<16;k=k+1)begin:g_ln assign dVp[9*k+:9]=9'(dV[16*c+k]);assign dEp[9*k+:9]=9'(dE[16*c+k]);end
   kvpe_column u(.clk(clk),.rst_n(rst_n),.clr(clr),.emut(emut!=0),.cmdR(cmdR),.cmdD(cmdD),.pv(pvC),.vt(vtC),.pe(peC),.ed(edC),.et(etC),
-   .dV(dVp),.dE(dEp),.dC(dCp),.dT(dTp),.yR(yR[512*c+:512]),.yvR(yvR[c]),.cfR(cfR[c]),.yD(yD[512*c+:512]),.yvD(yvD[c]),.cfD(cfD[c]),
+   .dV(dVp),.dE(dEp),.dC(dCp),.dT(dTp),.dS(dSp),.yR(yR[512*c+:512]),.yvR(yvR[c]),.cfR(cfR[c]),.yD(yD[512*c+:512]),.yvD(yvD[c]),.cfD(cfD[c]),
    .sfD(sfD[8*c+:8]),.nR(nRp),.nD(nDp));
  end endgenerate
  integer ctxs[0:NCTX-1];
@@ -175,9 +220,16 @@ module tb;
      for(j=0;j<16;j=j+1)nrd=nrd+$fscanf(fd,"%d",dE[16*b+j]);
      for(j=0;j<8;j=j+1)nrd=nrd+$fscanf(fd,"%d",dC[8*b+j]);
      for(j=0;j<8;j=j+1)nrd=nrd+$fscanf(fd,"%d",dT[8*b+j]);
+`ifdef DEPSEL
+     for(j=0;j<8;j=j+1)nrd=nrd+$fscanf(fd,"%d",dS[8*b+j]);
+`endif
     end
     $fclose(fd);
+`ifdef DEPSEL
+    if(nrd!=56*NC)begin $display("KVPE_COL BADCFG lanes file has %0d of %0d numbers",nrd,56*NC);$finish;end
+`else
     if(nrd!=48*NC)begin $display("KVPE_COL BADCFG lanes file has %0d of %0d numbers",nrd,48*NC);$finish;end
+`endif
    end
    for(b=0;b<8*NC;b=b+1)begin
     pick=$urandom%4;
@@ -191,14 +243,14 @@ module tb;
        default:begin dV[2*b+j]=0;dE[2*b+j]=sk;end
       endcase
      end
-     dC[b]=$urandom%((sk>40?40:sk)+1);dT[b]=$urandom%4;
+     dC[b]=`CMDD+$urandom%((sk>40?40:sk)+1);dT[b]=$urandom%4;dS[b]=0;
     end
     lo=dV[2*b];hi=dV[2*b];
     for(j=0;j<2;j=j+1)begin
      if(dV[2*b+j]<lo)lo=dV[2*b+j];if(dE[2*b+j]<lo)lo=dE[2*b+j];if(dV[2*b+j]>hi)hi=dV[2*b+j];if(dE[2*b+j]>hi)hi=dE[2*b+j];
     end
     if(hi-lo>spread)spread=hi-lo;if(hi-lo>0)nskew=nskew+1;if(hi>dmax)dmax=hi;
-    if(dC[b]>40||dT[b]>4||lo<0)begin $display("KVPE_COL BADCFG bank %0d command %0d / tree %0d delay",b,dC[b],dT[b]);$finish;end
+    if(dC[b]>`CMDD+40||dC[b]<`CMDD||dT[b]>4||lo<0)begin $display("KVPE_COL BADCFG bank %0d command %0d / tree %0d delay",b,dC[b],dT[b]);$finish;end
    end
   end
  endtask
@@ -210,12 +262,12 @@ module tb;
   if(!$value$plusargs("fia=%d",fia))fia=RTV+DQV+5;
   ctxs[0]=1;ctxs[1]=100;ctxs[2]=128;ctxs[3]=129;ctxs[4]=200;ctxs[5]=256;ctxs[6]=257;ctxs[7]=300;ctxs[8]=513;ctxs[9]=777;
   lanes;
-  if(dmax>`MAXD||dmax+24>`ELD)begin $display("KVPE_COL BADCFG delay %0d (MAXD %0d ELD %0d)",dmax,`MAXD,`ELD);$finish;end
+  if(dmax>`MAXD||(`CMDD==0&&dmax+24>`ELDRAIN))begin $display("KVPE_COL BADCFG delay %0d (MAXD %0d ELD %0d)",dmax,`MAXD,`ELD);$finish;end
   repeat(40)@(negedge clk);rst_n=1;repeat(40)@(negedge clk);
   for(ci=0;ci<NCTX;ci=ci+1)begin
    clr=1;@(negedge clk);clr=0;
    ctx=14'(ctxs[ci]);gR=0;gD=0;start=1;@(negedge clk);start=0;
-   for(w=0;w<6000&&!(gR&&gD&&!busyR&&!busyD);w=w+1)begin
+   for(w=0;w<9000&&!(gR&&gD&&!busyR&&!busyD);w=w+1)begin
     @(posedge clk);#1;
     if(yvR[0]&&!gR)begin gR=1;yRs=yR;if(yvR!==32'hffffffff)err=err+1;end
     if(yvD[0]&&!gD)begin gD=1;yDs=yD;if(yvD!==32'hffffffff)err=err+1;end
@@ -233,8 +285,14 @@ module tb;
    if(fR!==0||fD!==0)begin rst_n=0;repeat(40)@(negedge clk);rst_n=1;repeat(40)@(negedge clk);end
   end
   if(distinct<3)err=err+1;
-  $display("KVPE_COL pair=%0d ncol=%0d depth=%0d edepth=%0d sk=%0d mode=%0d seed=%0d emut=%0d fmut=%0d vmut=%0d fia=%0d spread=%0d skewed_banks=%0d dmax=%0d runs=%0d distinct=%0d errors=%0d %s",
-   `PAIR,NC,`DEPTH,`EDEPTH,sk,mode,seed,emut,`FMUT,`VMUT,fia,spread,nskew,dmax,runs,distinct,err,(err==0)?"PASS":"FAIL");
+  $display("KVPE_COL pair=%0d ncol=%0d depth=%0d edepth=%0d depsel=%0d eldrain=%0d eljgo=%0d cmdd=%0d sk=%0d mode=%0d seed=%0d emut=%0d fmut=%0d vmut=%0d fia=%0d spread=%0d skewed_banks=%0d dmax=%0d runs=%0d distinct=%0d errors=%0d %s",
+   `PAIR,NC,`DEPTH,`EDEPTH,
+`ifdef DEPSEL
+   1,
+`else
+   0,
+`endif
+   `ELDRAIN,`ELJGO,`CMDD,sk,mode,seed,emut,`FMUT,`VMUT,fia,spread,nskew,dmax,runs,distinct,err,(err==0)?"PASS":"FAIL");
   $finish;
  end
 endmodule
