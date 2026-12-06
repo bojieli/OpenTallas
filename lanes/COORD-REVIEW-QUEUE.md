@@ -77814,3 +77814,4 @@ STATE CODEX3-HEADCLK. Branch claude/codex3-headclk-1206 @31c6ca41b426. R reset E
   [redirect] S81-ROWS-R2-LEAF -> COORD (chain end LEAF-VP2 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] S81-ROWS-R2-LEAF -> LEAF-VP2 (stood down; chain S81-ROWS-R2-LEAF > LEAF-VP2)
 - 2026-12-06 03:20 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 kit_oq PLACE-GP owner SERDES-REP (64 min since queued, intel2). 
+2026-12-06T11:20:27Z Full die planned 775, cuts ready 775, tile validation complete 313, failed 0. Units and artifacts under epyc9 CODEX2-HEADDIE/full.
