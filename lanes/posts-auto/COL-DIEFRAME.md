@@ -13,3 +13,4 @@
 - 2026-12-06 10:37 PST DONE [COL-DIEFRAME] ot-push-main otpush-outgoing-giraffe-3383566 on outgoing-giraffe: rc=0 after 96 s, ended 18:37:37, log none, cmd: ot-push-main 
 - 2026-12-06 10:58 PST DIED [COL-DIEFRAME] ot-push-main otpush-outgoing-giraffe-3975650 on outgoing-giraffe: rc=3 after 84 s, ended 18:58:42, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-12-06 11:01 PST DONE [COL-DIEFRAME] ot-push-main otpush-outgoing-giraffe-4026697 on outgoing-giraffe: rc=0 after 134 s, ended 19:01:29, log none, cmd: ot-push-main 
+- 2026-12-06 11:26 PST DONE [COL-DIEFRAME] ot-run oth-ubuntu-2973932-1796581201 on outgoing-giraffe: rc=0 after 4007 s, ended 19:26:43, log /srv/opentallas-scratch2/claude/COL-DIEFRAME/live216s.otlog, cmd: --hosts epyc8 --dir /srv/opentallas-scratch2/claude/COL-DIEFRAME --mem 40 --threads 2 --priority plan --plan-job g0 -- bash /srv/opentallas-
