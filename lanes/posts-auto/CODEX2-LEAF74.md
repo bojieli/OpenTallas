@@ -1,0 +1,1 @@
+- 2026-12-05 18:18 PST DONE [CODEX2-LEAF74] ot-run oth-ubuntu-3873990-1796523243 on renewed-glider: rc=0 after 288 s, ended 02:18:48, log /srv/opentallas-scratch2/claude/CODEX2-LEAF74/core-pack/batch.otrun.log, cmd: --mem 24 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/CODEX2-LEAF74/core-pack -- bash /srv/opentallas-scratch2/claude/COD
