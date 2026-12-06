@@ -12,7 +12,7 @@ pytestmark = pytest.mark.skipif(CV.pya is None, reason="klayout Python module no
 
 def test_selftest_cases(tmp_path):
     res = CV.selftest_cases(tmp_path)
-    assert len(res) == 12
+    assert len(res) == 19
     assert [n for n, want, got in res if want != got] == []
 
 

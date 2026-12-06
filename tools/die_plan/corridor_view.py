@@ -31,8 +31,20 @@ make runs check on its own output and writes nothing usable when it fails.  With
 (hard link of the core GDS) and .gds.json (the core receipt + "corridor": this receipt) so merged_gds_drc.core_gds_of() fills the
 core with its real layout for the new LEF bytes; without that entry the merged-layout DRC would leave the core EMPTY.
 
-What this gate does NOT prove: cut (V3/V4/V5) spacing of parent vias to core cuts, end-of-line and wide-metal rules, and the
-signed core's timing under the parent wires.  The merged-layout DRC with real interiors judges the first two
+  CUT KEEP-OUT     (rule v2, CORRIDOR2 12-05) --cut-layer V4=45 --cut-layer V5=55: the metal OBS says nothing about core CUTS, and a pin
+                   shape is not OBS, so a parent via can sit on a core pin 32 nm from the core's own cut of that net (V5.S.1-2-3,
+                   limit 33 nm; KV even tile e2, packr4 merged DRC).  Every real core cut (whole GDS layer, merged) whose guard-
+                   grown shape reaches an open area or a pin shape of one of its two metals becomes a cut-layer OBS (the cut itself,
+                   rounded outward to 1 nm; the router adds its own cut spacing).  The cut is taken from the whole core and grown
+                   by the guard BEFORE the selection, like the metal.  check recomputes the required set from the GDS and the view:
+                   required cut not covered by an OBS rect = FAIL; OBS cut not on a real core cut = FAIL; base cut OBS dropped = FAIL.
+                   Existing LEF cut OBS of the base stays.  The cut selection reuses the BFT constants of core_cut_keepout.py
+                   (GDS_CUT, CUT_METALS, NEAR) and its splice rule (a cut OBS block is added to the macro's one OBS section).
+                   `cutprobe` replays a parent via at given rectangles against the view's cut OBS (the negative control of the
+                   two V5.S.1-2-3 markers): clear / blocked by cut spacing, per layer.
+
+What this gate does NOT prove: end-of-line and wide-metal rules, cut spacing of vias the parent builds on cut layers not named with
+--cut-layer, and the signed core's timing under the parent wires.  The merged-layout DRC with real interiors judges the first two
 (merged_gds_drc.py), corridor_retime.py reports the third.
 Needs klayout's Python module (pya / klayout.db).  Die-agnostic: any single-MACRO abstract and its GDS.
 """
@@ -70,6 +82,14 @@ def _klayout():
 pya = _klayout()
 
 DEFAULT_GUARD_NM = 48
+DEFAULT_CUT_SPACE_NM = 33                      # V4/V5 min cut-to-cut spacing of the deck (V5.S.1-2-3)
+RULE = "grow-before-clip-v2"
+try:
+    from core_cut_keepout import CUT_METALS, GDS_CUT, NEAR as BFT_NEAR   # the BFT lane's cut constants (one definition)
+except ImportError:                                                     # pragma: no cover - tool copied alone
+    CUT_METALS = {"V4": ("M4", "M5"), "V5": ("M5", "M6"), "V6": ("M6", "M7")}
+    GDS_CUT = {"V4": 45, "V5": 55, "V6": 65}
+    BFT_NEAR = 50
 DEFAULT_SPACE_NM = 24
 DEFAULT_ALLOW_EMPTY = r"ot_(sram|rom)_"
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -154,15 +174,21 @@ class Lef:
                 out.setdefault(pin, []).append(tuple(float(x) for x in g[1:5]))
         return out
 
-    def text_without(self, layers):
-        """the view bytes with the OBS geometry of `layers` removed (the part a corridor view may not change)"""
-        keep = [ln for L, ls in self.blocks for ln in (ls[:1] if L in layers else ls)]
+    def text_without(self, layers, cuts=()):
+        """the view bytes with the OBS geometry of `layers` removed and the OBS blocks of the cut layers `cuts` dropped whole
+        (the part a corridor view may not change)"""
+        keep = [ln for L, ls in self.blocks if L not in cuts for ln in (ls[:1] if L in layers else ls)]
         return "".join(self.head + keep + self.tail)
 
-    def with_obs(self, new):
-        """text with the OBS of each layer in `new` {layer: [(x0,y0,x1,y1) nm ints]} replaced (first block of the layer)"""
+    def with_obs(self, new, cuts=None):
+        """text with the OBS of each layer in `new` {layer: [(x0,y0,x1,y1) nm ints]} replaced (first block of the layer);
+        `cuts` {cut layer: [rects nm]} are written as ONE block per cut layer at the end of the OBS section (they replace the
+        layer's blocks: callers pass the union with the base cut OBS)"""
+        cuts = cuts or {}
         out, done = list(self.head), set()
         for L, ls in self.blocks:
+            if L in cuts:
+                continue
             if L not in new:
                 out += ls
             elif L not in done:
@@ -172,6 +198,10 @@ class Lef:
         missing = set(new) - done
         if missing:
             raise ValueError("%s: no OBS on layer(s) %s to open" % (self.path, sorted(missing)))
+        for L in sorted(cuts):
+            if cuts[L]:
+                out.append("    LAYER %s ;\n" % L)
+                out += ["      RECT %.3f %.3f %.3f %.3f ;\n" % tuple(v / 1000.0 for v in r) for r in cuts[L]]
         return "".join(out + self.tail)
 
 
@@ -259,6 +289,17 @@ def parse_layers(a):
     return out
 
 
+def parse_cut_layers(a):
+    """--cut-layer V5=55 (repeat) -> {name: gds number}; the two metals of each cut come from CUT_METALS"""
+    out = {}
+    for s in getattr(a, "cut_layer", None) or []:
+        L, n = s.split("=")
+        if L not in CUT_METALS:
+            raise SystemExit("--cut-layer %s: no metal pair known (CUT_METALS: %s)" % (L, sorted(CUT_METALS)))
+        out[L] = int(n)
+    return out
+
+
 # --------------------------------------------------------------------------------------------------------------- provenance
 def provenance(core, gds, gds_receipt, base_lef, allow_empty, odb=None):
     """-> (record, problems).  The GDS must be tied to a signed ODB and to the base view bytes and have no empty cell."""
@@ -308,13 +349,78 @@ def provenance(core, gds, gds_receipt, base_lef, allow_empty, odb=None):
     return rec, P
 
 
+# ----------------------------------------------------------------------------------------------------------------------- cuts
+def cut_reach(core, view, cut, guard_nm):
+    """Region: where a parent via of `cut` could stand on this view: the open area (macro minus OBS) and the pin shapes of
+    both metals of the cut, widened by the guard"""
+    macro = pya.Region(core.box((0, 0, view.w, view.h)))
+    reach = pya.Region()
+    for m in CUT_METALS[cut]:
+        reach += macro - core.region(view.obs_rects(m))              # open area (pins are not OBS, so they are inside it)
+        reach += core.region([r for rs in view.pin_rects(m).values() for r in rs])
+    return reach.merged().sized(guard_nm * core.nm)
+
+
+def cuts_required(core, view, cut, num, guard_nm):
+    """-> (all real cuts of the layer, the ones a parent via could reach).  Grown-then-selected over the WHOLE core."""
+    real = core.metal(num)
+    if real.is_empty():
+        return real, real
+    return real, real.interacting(cut_reach(core, view, cut, guard_nm))
+
+
+def cut_geometry_check(core, base, new, cuts, guard_nm):
+    """-> ({cut: stats}, problems): every reachable real cut is a cut OBS of the view; no OBS cut is invented; base cut OBS kept"""
+    P, stats = [], {}
+    for cut, num in sorted(cuts.items()):
+        real, need = cuts_required(core, new, cut, num, guard_nm)
+        have = core.region(new.obs_rects(cut))
+        was = core.region(base.obs_rects(cut))
+        missing = need - have
+        invented = have - was - real.sized(core.nm)                  # a cut OBS must lie on a real cut (1 nm outward rounding)
+        dropped = was - have
+        st = dict(gds_layer=num, metals=list(CUT_METALS[cut]), real_cuts=real.count(), reachable_cuts=need.count(),
+                  obs_rects_base=len(base.obs_rects(cut)), obs_rects_new=len(new.obs_rects(cut)),
+                  missing_cuts=missing.merged().count(), missing_um2=round(core.um2(missing), 6),
+                  invented_um2=round(core.um2(invented), 6), dropped_base_um2=round(core.um2(dropped), 6))
+        if not missing.is_empty():
+            mm = missing.merged()
+            st["missing_examples_um"] = [[round(v * core.dbu, 4) for v in (b.left, b.bottom, b.right, b.top)]
+                                         for b in (mm[i].bbox() for i in range(min(5, mm.count())))]
+            P.append("FAIL %s: %d real core cut(s) reachable by a parent via (guard %d nm) are not cut OBS of the view" %
+                     (cut, st["missing_cuts"], guard_nm))
+        if not invented.is_empty():
+            P.append("FAIL %s: %.6f um2 of cut OBS not on a real core cut" % (cut, st["invented_um2"]))
+        if not dropped.is_empty():
+            P.append("FAIL %s: base cut OBS removed (%.6f um2)" % (cut, st["dropped_base_um2"]))
+        stats[cut] = st
+    return stats, P
+
+
+def cut_probe(core, view, cut, rects_um, space_nm=DEFAULT_CUT_SPACE_NM):
+    """a parent via cut of `cut` standing at each rect (um): -> [{rect, blocked, why}].  Blocked = it overlaps / is closer than
+    space_nm to a cut OBS of the view (what the router honours).  Negative control: the same rect is clear on a view without
+    the cut OBS."""
+    obs = core.region(view.obs_rects(cut))
+    out = []
+    for r in rects_um:
+        b = core.region([r])
+        near = (obs & b.sized(space_nm * core.nm)) if not obs.is_empty() else pya.Region()
+        # growing the via by space_nm and overlapping an OBS cut with positive area = gap < space_nm: 32 nm blocked, 33 nm clear
+        out.append(dict(rect_um=list(r), blocked=not near.is_empty(),
+                        nearest_obs_um=[[round(v * core.dbu, 4) for v in (x.bbox().left, x.bbox().bottom, x.bbox().right, x.bbox().top)]
+                                        for x in near.each()][:3]))
+    return out
+
+
 # -------------------------------------------------------------------------------------------------------------------- check
-def geometry_check(core, base, new, layers, windows, guard_nm):
+def geometry_check(core, base, new, layers, windows, guard_nm, cuts=None):
     """-> ({layer: stats}, problems): the three geometry rules, recomputed from the GDS and the two LEF texts"""
     P, stats = [], {}
     if base.master != new.master or (base.w, base.h) != (new.w, new.h):
         P.append("FAIL master / SIZE differ from the base view")
-    if base.text_without(set(layers)) != new.text_without(set(layers)):
+    cuts = cuts or {}
+    if base.text_without(set(layers), set(cuts)) != new.text_without(set(layers), set(cuts)):
         P.append("FAIL the view differs from the base outside the OBS of %s" % sorted(layers))
     macro = pya.Region(core.box((0, 0, base.w, base.h)))
     W = core.region(windows) & macro
@@ -346,24 +452,28 @@ def geometry_check(core, base, new, layers, windows, guard_nm):
         if opened.is_empty():
             P.append("FAIL %s: nothing opened (not a corridor view of this base)" % L)
         stats[L] = st
-    return stats, P
+    cs, cp = cut_geometry_check(core, base, new, cuts, guard_nm)
+    for c, v in cs.items():
+        stats[c] = v
+    return stats, P + cp
 
 
 def tool_sha():
     return sha256_file(__file__)
 
 
-def run_check(base_lef, new_lef, gds, gds_receipt, layers, windows, guard_nm, space_nm, allow_empty, odb=None, need_provenance=True):
+def run_check(base_lef, new_lef, gds, gds_receipt, layers, windows, guard_nm, space_nm, allow_empty, odb=None, need_provenance=True,
+              cuts=None):
     base, new = Lef(base_lef), Lef(new_lef)
     core = Core(gds, base.master)
     prov, P = provenance(core, gds, gds_receipt, base_lef, allow_empty, odb)
     if not need_provenance:
         prov["provenance_problems"], P = P, []
-    stats, P2 = geometry_check(core, base, new, layers, windows, guard_nm)
+    stats, P2 = geometry_check(core, base, new, layers, windows, guard_nm, cuts)
     P += P2
     return dict(tool="corridor_view.py", tool_sha256=tool_sha(), master=base.master, verdict="PASS" if not P else "FAIL", problems=P,
                 base_lef_sha256=sha256_file(base_lef), lef_sha256=sha256_file(new_lef), layers=layers, windows_um=windows,
-                guard_nm=guard_nm, space_nm=space_nm, metal_to_parent_wire_nm=guard_nm + space_nm, rule="grow-before-clip-v1",
+                guard_nm=guard_nm, space_nm=space_nm, metal_to_parent_wire_nm=guard_nm + space_nm, rule=RULE, cut_layers=cuts or {},
                 layer_stats=stats, **prov)
 
 
@@ -381,11 +491,25 @@ def make(a):
         real = core.metal(num, W.sized(g + core.nm))             # everything that can reach a window by the guard
         inside = (real.sized(g) & W) - pins                      # grow, THEN cut to the window
         new[L] = nm_rects(core, (obs_b - W) + inside)
+    cuts = parse_cut_layers(a)
+    cut_obs = {}
+    if cuts:
+        tmpl = Lef(a.base_lef)
+        mid = tempfile.mkstemp(prefix="corridor_mid.", suffix=".lef", dir=str(Path(a.out).parent))[1]
+        try:
+            Path(mid).write_text(tmpl.with_obs(new))
+            view = Lef(mid)                                       # the metal-opened view decides which cuts a parent can reach
+            for cut, num in sorted(cuts.items()):
+                _, need = cuts_required(core, view, cut, num, a.guard_nm)
+                old = {tuple(round(v * 1000) for v in r) for r in base.obs_rects(cut)}
+                cut_obs[cut] = sorted(old | set(nm_rects(core, need)))
+        finally:
+            os.unlink(mid)
     out = Path(a.out)
     tmp = Path(tempfile.mkstemp(prefix=out.name + ".", suffix=".tmp", dir=str(out.parent))[1])
     try:
-        tmp.write_text(base.with_obs(new))
-        rec = run_check(a.base_lef, tmp, a.gds, a.gds_receipt, layers, windows, a.guard_nm, a.space_nm, a.allow_empty, a.odb)
+        tmp.write_text(base.with_obs(new, cut_obs))
+        rec = run_check(a.base_lef, tmp, a.gds, a.gds_receipt, layers, windows, a.guard_nm, a.space_nm, a.allow_empty, a.odb, cuts=cuts)
         if rec["verdict"] != "PASS":
             print(json.dumps(rec, indent=1))
             print("corridor_view make: REFUSED, no view written", file=sys.stderr)
@@ -418,7 +542,7 @@ def file_pack(pack, lef, gds, gds_receipt, rec):
     meta = json.loads(Path(gds_receipt or str(gds) + ".json").read_text())
     meta.update(view_lef=str(Path(lef).resolve()), view_lef_sha256=rec["lef_sha256"], gds_sha256=rec["gds_sha256"],
                 corridor={k: rec[k] for k in ("verdict", "tool_sha256", "base_lef_sha256", "lef_sha256", "layers", "windows_um",
-                                              "guard_nm", "space_nm", "rule", "odb_sha256", "odb_verified", "gds_empty_cells")})
+                                              "guard_nm", "space_nm", "rule", "cut_layers", "odb_sha256", "odb_verified", "gds_empty_cells")})
     Path(str(dst) + ".json").write_text(json.dumps(meta, indent=1) + "\n")
     return dst
 
@@ -426,7 +550,9 @@ def file_pack(pack, lef, gds, gds_receipt, rec):
 def check(a):
     r = json.loads(Path(a.receipt).read_text())
     rec = run_check(a.base_lef, a.lef, a.gds, a.gds_receipt, r["layers"], r["windows_um"], r["guard_nm"], r["space_nm"],
-                    r.get("allow_empty", ""), a.odb)
+                    r.get("allow_empty", ""), a.odb, cuts=r.get("cut_layers") or {})
+    if r.get("rule") != rec.get("rule"):
+        rec["problems"].append("FAIL receipt rule %s is not %s (no cut keep-out coverage)" % (r.get("rule"), RULE))
     for k in ("base_lef_sha256", "lef_sha256", "gds_sha256", "odb_sha256"):
         if r.get(k) != rec.get(k):
             rec["problems"].append("FAIL receipt %s %s != measured %s" % (k, str(r.get(k))[:12], str(rec.get(k))[:12]))
@@ -437,10 +563,19 @@ def check(a):
     return 0 if rec["verdict"] == "PASS" else 1
 
 
+def cutprobe(a):
+    view = Lef(a.lef)
+    core = Core(a.gds, view.master)
+    rects = [[float(x) for x in r.split(",")] for r in a.rect]
+    res = cut_probe(core, view, a.cut, rects, a.cut_space_nm)
+    print(json.dumps(dict(lef=str(a.lef), lef_sha256=sha256_file(a.lef), cut=a.cut, space_nm=a.cut_space_nm, probes=res), indent=1))
+    return 0 if not any(r["blocked"] for r in res) else 1
+
+
 def audit(a):
     base = Lef(a.base_lef)
     rec = run_check(a.base_lef, a.lef, a.gds, a.gds_receipt, parse_layers(a), parse_windows(a, base), a.guard_nm, a.space_nm,
-                    a.allow_empty, a.odb, need_provenance=False)
+                    a.allow_empty, a.odb, need_provenance=False, cuts=parse_cut_layers(a))
     print(json.dumps(rec, indent=1))
     return 0 if rec["verdict"] == "PASS" and not rec["provenance_problems"] else 1
 
@@ -488,6 +623,10 @@ def synth(d, empty_child=False, receipt="full"):
     top.shapes(m4).insert(B(9.5, 15.0, 10.5, 15.024))          # inside the window
     top.shapes(m5).insert(B(12.020, 2.0, 12.044, 18.0))        # 20 nm outside the right window edge, parallel to it
     top.shapes(m5).insert(B(10.0, 1.0, 10.024, 19.0))          # inside
+    v4 = ly.layer(45, 0)
+    top.shapes(v4).insert(B(9.0, 10.0, 9.024, 10.024))          # a core V4 cut ON the pin (reachable: pins are not OBS)
+    top.shapes(v4).insert(B(11.0, 8.0, 11.024, 8.024))          # a core V4 cut in the open window (reachable)
+    top.shapes(v4).insert(B(1.0, 1.0, 1.024, 1.024))            # a core V4 cut under base OBS, far from window and pins (not reachable)
     child = ly.create_cell("syn_child")
     if not empty_child:
         child.shapes(m4).insert(B(0.0, 0.0, 0.5, 0.024))
@@ -521,7 +660,7 @@ def clip_first_view(base_lef, gds, layers, windows, guard_nm, out):
 
 
 def _ns(**k):
-    d = dict(gds_receipt=None, window=None, cross=None, guard_nm=DEFAULT_GUARD_NM, space_nm=DEFAULT_SPACE_NM,
+    d = dict(gds_receipt=None, cut_layer=None, window=None, cross=None, guard_nm=DEFAULT_GUARD_NM, space_nm=DEFAULT_SPACE_NM,
              allow_empty=DEFAULT_ALLOW_EMPTY, odb=None, receipt=None, pack=None)
     d.update(k)
     return argparse.Namespace(**d)
@@ -593,7 +732,47 @@ def selftest_cases(d):
     (d / "ok" / "forged.json").write_text(json.dumps(rj))
     rc, _ = quiet(check, _ns(base_lef=str(lef), lef=str(good), gds=str(gds), receipt=str(d / "ok" / "forged.json")))
     res.append(("NC9 receipt with another LEF sha FAILS", True, rc == 1))
+    # ---- cut keep-out (rule v2)
+    (d / "cut").mkdir()
+    l4, g4, _ = synth(d / "cut")
+    cut_new = d / "cut" / "new.lef"
+    rc, _ = quiet(make, _ns(base_lef=str(l4), gds=str(g4), layer=["M4=40", "M5=50"], cut_layer=["V4=45"], window=[wtxt], out=str(cut_new)))
+    o = CV_obs(cut_new, "V4")
+    res.append(("positive: cut make PASS, the pin cut and the window cut are OBS, the unreachable cut is not", True,
+                rc == 0 and sorted(o) == [(9.0, 10.0, 9.024, 10.024), (11.0, 8.0, 11.024, 8.024)]))
+    rc, _ = quiet(check, _ns(base_lef=str(l4), lef=str(cut_new), gds=str(g4), receipt=str(d / "cut" / "new.corridor.json")))
+    res.append(("positive: check of the cut receipt PASS", True, rc == 0))
+    cj = lambda lef: run_check(l4, lef, g4, None, L, win, 48, 24, DEFAULT_ALLOW_EMPTY, cuts={"V4": 45})   # noqa: E731
+    old = d / "ok" / "clip_old.lef"
+    quiet(make, _ns(base_lef=str(l4), gds=str(g4), layer=["M4=40", "M5=50"], window=[wtxt], out=str(old)))
+    r = cj(old)
+    res.append(("NC10 metal-only view (the old gate) FAILS the cut check: 2 reachable cuts uncovered", True,
+                r["verdict"] == "FAIL" and r["layer_stats"]["V4"]["missing_cuts"] == 2))
+    t = cut_new.read_text()
+    (d / "cut" / "dropcut.lef").write_text(t.replace("      RECT 9.000 10.000 9.024 10.024 ;\n", ""))
+    r = cj(d / "cut" / "dropcut.lef")
+    res.append(("NC11 view with the pin cut OBS removed FAILS", True, r["verdict"] == "FAIL" and r["layer_stats"]["V4"]["missing_cuts"] == 1))
+    (d / "cut" / "inv.lef").write_text(t.replace("    LAYER V4 ;\n", "    LAYER V4 ;\n      RECT 15.000 15.000 15.024 15.024 ;\n"))
+    r = cj(d / "cut" / "inv.lef")
+    res.append(("NC12 cut OBS that is not on a real core cut FAILS", True, r["verdict"] == "FAIL" and r["layer_stats"]["V4"]["invented_um2"] > 0))
+    # NC13 the two V5.S.1-2-3 markers: parent via 32 nm below a core cut on a pin; clear on the old view, blocked on the new one, 33 nm clear
+    cv = Core(g4, "syn_core")
+    probe = [(9.0, 9.944, 9.024, 9.968), (9.0, 9.943, 9.024, 9.967)]          # gap to the core cut (y 10.000): 32 nm and 33 nm
+    on_old = cut_probe(cv, Lef(old), "V4", probe)
+    on_new = cut_probe(cv, Lef(cut_new), "V4", probe)
+    res.append(("NC13 parent via 32 nm from a core pin cut: clear on the old view, blocked on the new; 33 nm clear on both", True,
+                [x["blocked"] for x in on_old] == [False, False] and [x["blocked"] for x in on_new] == [True, False]))
+    # NC14 a v1 receipt does not satisfy the v2 check
+    rj = json.loads((d / "cut" / "new.corridor.json").read_text())
+    rj["rule"] = "grow-before-clip-v1"
+    (d / "cut" / "v1.json").write_text(json.dumps(rj))
+    rc, _ = quiet(check, _ns(base_lef=str(l4), lef=str(cut_new), gds=str(g4), receipt=str(d / "cut" / "v1.json")))
+    res.append(("NC14 receipt of rule v1 FAILS the check", True, rc == 1))
     return res
+
+
+def CV_obs(lef, layer):
+    return sorted(Lef(lef).obs_rects(layer))
 
 
 def selftest(_a=None):
@@ -619,6 +798,7 @@ def main(argv=None):
             p.add_argument("--layer", action="append", help="NAME=GDSNUMBER (repeat)")
             p.add_argument("--window", action="append", help="x0,y0,x1,y1 um in macro coordinates (repeat)")
             p.add_argument("--cross", help="LO,HI: a horizontal and a vertical band LO..HI um across the macro")
+            p.add_argument("--cut-layer", action="append", help="NAME=GDSNUMBER of a cut layer to keep out (V4=45, V5=55; repeat)")
             p.add_argument("--guard-nm", type=int, default=DEFAULT_GUARD_NM)
             p.add_argument("--space-nm", type=int, default=DEFAULT_SPACE_NM, help="layer min spacing the router keeps to OBS (recorded)")
             p.add_argument("--allow-empty", default=DEFAULT_ALLOW_EMPTY, help="regex of generated memories that may be empty")
@@ -635,8 +815,14 @@ def main(argv=None):
     common(u, True)
     u.add_argument("--lef", required=True)
     sub.add_parser("selftest")
+    q = sub.add_parser("cutprobe")
+    q.add_argument("--lef", required=True)
+    q.add_argument("--gds", required=True)
+    q.add_argument("--cut", required=True)
+    q.add_argument("--rect", action="append", required=True, help="x0,y0,x1,y1 um of a parent via cut (repeat); exit 0 iff none blocked")
+    q.add_argument("--cut-space-nm", type=int, default=DEFAULT_CUT_SPACE_NM)
     a = ap.parse_args(argv)
-    return dict(make=make, check=check, audit=audit, selftest=selftest)[a.cmd](a)
+    return dict(make=make, check=check, audit=audit, selftest=selftest, cutprobe=cutprobe)[a.cmd](a)
 
 
 if __name__ == "__main__":

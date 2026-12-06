@@ -856,6 +856,19 @@ def _selection(lefs, choose):
     return cores, "|".join(sorted(set(empty), key=empty.index)) or "", used
 
 
+_CUT_METALS = {"V4": ("M4", "M5"), "V5": ("M5", "M6"), "V6": ("M6", "M7")}      # = core_cut_keepout.CUT_METALS
+
+
+def _corridor_cut_missing(c):
+    """cut layers a corridor receipt must carry: every cut that touches a corridor metal layer (rule v2 of corridor_view.py)"""
+    have = set((c.get("cut_layers") or {}))
+    need = {cut for cut, ms in _CUT_METALS.items() if set(ms) & set(c.get("layers") or {})}
+    miss = sorted(need - have)
+    if c.get("rule") != "grow-before-clip-v2":
+        miss = miss or sorted(need)
+    return miss
+
+
 def corridor_views(used):
     """{master: corridor receipt summary} of the bound views that corridor_view.py made (the pack entry of the view bytes says so)"""
     out = {}
@@ -869,7 +882,10 @@ def corridor_views(used):
         except OSError:
             sha = None
         ok = c.get("verdict") == "PASS" and c.get("lef_sha256") == sha == meta.get("view_lef_sha256")
-        out[m] = dict(lef_sha256=sha, verdict="PASS" if ok else "FAIL", base_lef_sha256=c.get("base_lef_sha256"),
+        miss = _corridor_cut_missing(c)
+        if miss:                       # CORRIDOR2 12-05: a metal-only corridor view cannot keep parent vias off core cuts (V5.S.1-2-3)
+            ok = False
+        out[m] = dict(cut_layers=c.get("cut_layers"), cut_layers_missing=miss, rule=c.get("rule"),lef_sha256=sha, verdict="PASS" if ok else "FAIL", base_lef_sha256=c.get("base_lef_sha256"),
                       odb_sha256=c.get("odb_sha256"), odb_verified=c.get("odb_verified"), guard_nm=c.get("guard_nm"),
                       layers=sorted(c.get("layers") or {}), windows_um=c.get("windows_um"), tool_sha256=c.get("tool_sha256"),
                       empty_cells=c.get("gds_empty_cells"))
@@ -1063,7 +1079,8 @@ def gate_check(kit):
             why.append("gated view(s) %s have no core GDS for these LEF bytes (the merged DRC would leave the core EMPTY): file it "
                        "with corridor_view.py make --pack or core_gds_pack.py" % kp["no_core_gds"])
         if bad_cv:
-            why.append("corridor receipt of %s is not PASS for the bound LEF bytes" % bad_cv)
+            why.append("corridor receipt of %s is not PASS for the bound LEF bytes (or has no cut-layer keep-out, rule "
+                       "grow-before-clip-v2: remake it with corridor_view.py make --cut-layer V4=45 --cut-layer V5=55)" % bad_cv)
         return dict(verdict="NOT RUN", reason="; ".join(why), gated=[Path(g).name for g in kp["gated"]],
                     no_core_gds=kp.get("no_core_gds"), corridor_views=cv)
     try:
