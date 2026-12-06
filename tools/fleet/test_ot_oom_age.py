@@ -256,3 +256,15 @@ def test_routed_final_signoff_inventory_requires_producer_label_and_signoff_name
     assert names == {"a": "so_1762351_ff_64868", "b": "so_1762351_tt_64868",
                      "c": "dpkit-probe-99", "d": "prd-fin-4242"}
     assert late == {"a"}
+
+
+def test_docker_clients_are_waiters_not_victims():
+    """FLEET-UTIL 12-06: a small docker client at adj 500 goes to -100; a docker process holding real memory is left alone"""
+    import importlib.machinery, importlib.util, pathlib
+    P = str(pathlib.Path(__file__).with_name("ot-oom-age"))
+    ld = importlib.machinery.SourceFileLoader("ot_oom_age_dk", P)
+    M = importlib.util.module_from_spec(importlib.util.spec_from_loader("ot_oom_age_dk", ld)); ld.exec_module(M)
+    assert M.waiter_adj("docker", 500, 18) == -100
+    assert M.waiter_adj("docker.real", 800, 2) == -100
+    assert M.waiter_adj("docker", -100, 18) is None            # already at or below
+    assert M.waiter_adj("docker", 500, 400) is None            # above WAITER_RSS_MB: left to the normal rule

@@ -13,7 +13,8 @@ STARTADJ, STEP, FLOOR, MAXMANAGED = 800, 100, 0, 800
 # WAITERADJ_1400 (FLEET-WATCH-1400, FABLE-FLOW-1400 class 3): the ot-run / ot-heavy waiters and their helpers (ssh to post.sh, sleep, tee, timeout, git fetch, flock) run at the user session's
 # oom_score_adj 200 (epyc8 earlyoom log: 'oom_score 800, oom_score_adj 200, VmRSS 3 MiB').  earlyoom ranks by score, so 3 to 8 of them died BEFORE every build: nothing was freed and the queue clients
 # and posts were lost.  They hold a few MB, so they are set to WAITER_ADJ (never raised: a plan job's -1000 or a die's -999 stays; a process above WAITER_RSS_MB is left alone).
-WAITER_COMMS = {"ot-heavy", "ot-heavy-exit", "ot-heavy-reconcile", "ot-run", "ot-job", "ssh", "sleep", "tee", "flock", "timeout", "git", "git-remote-http", "git-upload-pack", "sg"}
+WAITER_COMMS = {"ot-heavy", "ot-heavy-exit", "ot-heavy-reconcile", "ot-run", "ot-job", "ssh", "sleep", "tee", "flock", "timeout", "git", "git-remote-http", "git-upload-pack", "sg",
+                "docker", "docker.real", "docker-init"}   # FLEET-UTIL 12-06: the docker CLIENTS (2-18 MB, adj 500 -> oom_score 1000) were earlyoom's first victims; killing one frees nothing and kills the job (make Error 247/241)
 WAITER_ADJ, WAITER_RSS_MB = -100, 256
 
 
