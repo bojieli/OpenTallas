@@ -15317,3 +15317,5 @@
   [redirect] HEAD-WEST -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 01:10 PST REVIEW NEEDED [VIS-REOWN -> KV-EC, FP-CONVERGE-KV, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? ec5 GRT render epyc13:/srv/opentallas-scratch2/claude/KV-EC/ec5/vis_review/grt-1206-0030PST (39 min)
   [redirect] FP-CONVERGE-KV -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 01:10 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> K2, COORD; cc FP-CONVERGE-KV] 2 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_pv_v2 PLACE-GP 94h05m epyc13:/srv/opentallas-scratch2/claude/K2/s_kv3_pv_v2/work/gen/kv3_pv_v2/vis_review/place-gp-1202-0245PST | KV kv3_pv_v3 PLACE-GP 93h35m epyc9:/srv/opentallas-scratch2/claude/K2/e9_kv3_pv_v3/work/gen/kv3_pv_v3/vis_review/place-gp-1202-0330PST
+  [redirect] K2 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
