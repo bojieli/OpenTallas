@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# measure.sh placement|grt|final
+# measure.sh placement|grt|final|profile
 set -euo pipefail
 setup_ps=${2:-0}
 case "$setup_ps" in 0|60) ;; *) exit 2 ;; esac
 case "$1" in
   placement) db=/work/cor.odb; args=() ;;
-  grt) db=/work/cor-grt.odb; args=() ;;
+  grt|profile) db=/work/cor-grt.odb; args=() ;;
   final) base=/work/run/results/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base
          db=$base/6_final.odb; args=(-e SPEF="$base/6_final.spef") ;;
   *) exit 2 ;;
@@ -31,6 +31,9 @@ for CORNER in tt ff; do
   done
   [[ -n $LIBS ]]
   export LIBS CORNER
+  if [[ $PREFIX == profile-* ]]; then
+    exec openroad -threads 6 -exit /work/profile.tcl
+  fi
   openroad -threads 6 -exit /work/measure.tcl > "/work/$PREFIX-$CORNER.log" 2>&1
   grep '^TIMING ' "/work/$PREFIX-$CORNER.log"
 done
