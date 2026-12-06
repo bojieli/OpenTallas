@@ -15315,3 +15315,5 @@
   [redirect] HEAD-R7 -> HEAD-R18 (stood down; chain HEAD-R7 > HEAD-R18)
 - 2026-12-06 01:09 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> HEAD-WEST, COORD; cc FP-CONVERGE-HEAD] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): HEAD hd_lep0N_w PLACE-GP 143h05m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/TOOL-AB/hd_lep0N_w_1130082901/gen/hd_lep0N_w/vis_review/place-gp-1130-0200PST
   [redirect] HEAD-WEST -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 01:10 PST REVIEW NEEDED [VIS-REOWN -> KV-EC, FP-CONVERGE-KV, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? ec5 GRT render epyc13:/srv/opentallas-scratch2/claude/KV-EC/ec5/vis_review/grt-1206-0030PST (39 min)
+  [redirect] FP-CONVERGE-KV -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
