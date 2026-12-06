@@ -1,0 +1,50 @@
+{
+  "compiler": "lower_svc.Job.schedule",
+  "fixture": "test_lower_svc_h8.synth(8)",
+  "tag": 33,
+  "calendar": "3S west ring ingress",
+  "scope": "GO headers only",
+  "other_frames": [
+    "CFG",
+    "OWN_ROW",
+    "WIN_LOAD",
+    "SOT",
+    "ATTN_Q0",
+    "SMJ",
+    "ATTN_Q1",
+    "SMJ.1",
+    "SMJ_SO",
+    "SMJ_OP0",
+    "SMJ_OP8",
+    "SMJ_OP1",
+    "SMJ_OP9",
+    "SMJ_OP2",
+    "SMJ_OP10",
+    "SMJ_OP3",
+    "SMJ_OP11",
+    "SMJ_OP4",
+    "SMJ_OP12",
+    "SMJ_OP5",
+    "SMJ_OP13",
+    "SMJ_OP6",
+    "SMJ_OP14",
+    "SMJ_OP7",
+    "SMJ_OP15"
+  ],
+  "headers": [
+    {
+      "name": "GO",
+      "cycle": 3133,
+      "word": "d0908000001848060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001012902050197"
+    },
+    {
+      "name": "GO.1",
+      "cycle": 4174,
+      "word": "d0908000001848060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000012902050197"
+    }
+  ],
+  "issue_ages": {
+    "east": 79,
+    "west": 65
+  }
+}

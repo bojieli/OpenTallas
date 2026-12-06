@@ -1,0 +1,7 @@
+# Two GO headers on the service compiler fixture
+
+The test programs two real VP SRAMs, executes CTL and XR logic, and observes the full GO words at the slice headers and service-entry registers. The two requested header dates come from lower_svc.Job.schedule on the H8 fixture. The simulation at 833 ps observed both slices at 3133 and 4174, followed by both service-entry registers at 3136 and 4177. Moving the west RDOUT command one cycle early or late changes the east-minus-west arrival by one cycle, as recorded in receipt.json.
+
+The fixture covers two of 27 frame groups. It models the transport stages by depth and asserts the unused arithmetic cluster receives no transaction. A common broadcast RDOUT in the underlying directed test produced an east-minus-west entry difference of 14 clocks. The compiled positive test compensates by scheduling the west command 14 clocks later. A full program needs a shared CTL and VP calendar, SRAM row reservations, sequencer injection and the realized clock-landing transport. The production root GO verdict remains unproven.
+
+The read-only tree and bind paths used to reproduce this fixture are available under epyc8 /srv/opentallas-scratch2/claude/CODEX2-SVC/go_witness. compile_go_fixture.py creates the CTL images and fixture-gold.hex. The admitted nonroot container used admit-fixture.sh and fixture.sh. The receipt names the units and durable logs.

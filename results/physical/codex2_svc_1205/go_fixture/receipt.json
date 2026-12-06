@@ -1,0 +1,193 @@
+{
+  "scope": "directed H8 GO-only compiler fixture; aggregate stage transport; original production root remains unproven",
+  "clock_ps": 833,
+  "fixture": {
+    "compiler": "lower_svc.Job.schedule",
+    "fixture": "test_lower_svc_h8.synth(8)",
+    "tag": 33,
+    "calendar": "3S west ring ingress",
+    "scope": "GO headers only",
+    "other_frames": [
+      "CFG",
+      "OWN_ROW",
+      "WIN_LOAD",
+      "SOT",
+      "ATTN_Q0",
+      "SMJ",
+      "ATTN_Q1",
+      "SMJ.1",
+      "SMJ_SO",
+      "SMJ_OP0",
+      "SMJ_OP8",
+      "SMJ_OP1",
+      "SMJ_OP9",
+      "SMJ_OP2",
+      "SMJ_OP10",
+      "SMJ_OP3",
+      "SMJ_OP11",
+      "SMJ_OP4",
+      "SMJ_OP12",
+      "SMJ_OP5",
+      "SMJ_OP13",
+      "SMJ_OP6",
+      "SMJ_OP14",
+      "SMJ_OP7",
+      "SMJ_OP15"
+    ],
+    "headers": [
+      {
+        "name": "GO",
+        "cycle": 3133,
+        "word": "d0908000001848060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001012902050197"
+      },
+      {
+        "name": "GO.1",
+        "cycle": 4174,
+        "word": "d0908000001848060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000012902050197"
+      }
+    ],
+    "issue_ages": {
+      "east": 79,
+      "west": 65
+    }
+  },
+  "path_projection": {
+    "attn__s_3S_C__svc_5": [
+      24,
+      513,
+      "attn_o0",
+      "attn_i2"
+    ],
+    "attn__s_4S_C__svc_11": [
+      31,
+      513,
+      "attn_o0",
+      "attn_i2"
+    ],
+    "dn_s_3S_L0": [
+      13,
+      594,
+      "leafdn_o4",
+      "leafdn_i0"
+    ],
+    "dn_s_4S_L0": [
+      11,
+      595,
+      "leafdn_o4",
+      "leafdn_i0"
+    ],
+    "up_s_3S_L0": [
+      10,
+      668,
+      "leafup_o0",
+      "leafup_i4"
+    ],
+    "up_s_4S_L0": [
+      10,
+      668,
+      "leafup_o0",
+      "leafup_i4"
+    ],
+    "xring__s_3S_C__s_4S_C": [
+      8,
+      1104,
+      "xring_o0",
+      "xring_i0"
+    ]
+  },
+  "clock_landing_descriptor_matches": 9,
+  "original_probe_emitted": {
+    "requested": [
+      "svc_hi_dsdv_svc_rs__t4"
+    ],
+    "emitted": [
+      "svc_hi_dsdv_svc_rs__t4"
+    ],
+    "skipped": 402,
+    "of": 403,
+    "scoped_top": {
+      "path": "probe_top/s81_bound_top.sv",
+      "instances": 1
+    }
+  },
+  "original_clock_landing_implemented": false,
+  "g2g_stock_clock_landing_implemented": true,
+  "compiler_fixture_records": {
+    "0": {
+      "0": {
+        "E": {
+          "bo": 3102,
+          "q": 3133,
+          "cs": 3136
+        },
+        "W": {
+          "bo": 3108,
+          "q": 3133,
+          "cs": 3136
+        },
+        "cs_e_minus_w": 0
+      },
+      "1": {
+        "W": {
+          "bo": 4149,
+          "q": 4174,
+          "cs": 4177
+        },
+        "E": {
+          "bo": 4143,
+          "q": 4174,
+          "cs": 4177
+        },
+        "cs_e_minus_w": 0
+      }
+    }
+  },
+  "passed_fixture_modes": [
+    0
+  ],
+  "units": {
+    "full2.log": "oth-ubuntu-1230580-1796526010",
+    "realvp1.log": "oth-ubuntu-1399776-1796526195",
+    "quick.log": "oth-ubuntu-1302594-1796526088",
+    "full1.log": "oth-ubuntu-1162798-1796525949",
+    "realvp2.log": "oth-ubuntu-1449196-1796526241",
+    "realvp3.log": "oth-ubuntu-1478344-1796526268",
+    "quick2.log": "oth-ubuntu-1361798-1796526146",
+    "fixture.log": "oth-ubuntu-1725461-1796526529",
+    "witness3.log": "oth-ubuntu-1003032-1796525792",
+    "witness2.log": "oth-ubuntu-971455-1796525759",
+    "witness.log": "oth-ubuntu-935139-1796525715"
+  },
+  "source_sha256": {
+    "full.sv": "6c804bfc68717bcea045321d87967cc4dbf6b672ccde0fcad43576cf02205b32",
+    "expanded.sv": "ac8526423a379d6a6544ede540706122d2eeb1bce6b187508a3a42f16e9a91c3",
+    "debug.sv": "4403233140e4545b16ee9d34f16dce214ec0eff76b35ee26cc844749d35e05f4",
+    "fixture.sv": "8678d495782848315665ea34ce263164eaf5887fa87cbb4ace6bfe9a248cc49e",
+    "entry.sv": "2dd604aaa0f1ba81455027e5341bbddbddaa6d971e5a16e02ac9ff6ee388a1e3",
+    "no_post.sv": "8233d15e8e7ad4011ba87cd776de385976187ed2c87dd5f681cfbf7da0a655d3",
+    "cone.sv": "c6c4772c75552b5b6c5f4351fb7b91a32e0b7104ed5de8897b54c0ea8905ca5c",
+    "compile_go_fixture.py": "9c4559d554662584ea512b6234499b6680f3b5c5498c1e19f3d49743a6a65a59",
+    "fixture.json": "eced40f200a90b4f79a7c5788e560cc62a2734ce95e288350277ba3cb5fd3582",
+    "ctl_0.hex": "472730dc108ffdc0d7227a981f159dd9f84099992d2e91e3ab9e5d64ae37dc94",
+    "ctl_-1.hex": "f45de32d8a7f609a067201b07563f99822e087e257276cba453b95a72f028bc1",
+    "ctl_1.hex": "6abc6eab9e37ce4b8c05a891ad4c5f7cc3b9434a3653628391a2334af1d50546",
+    "fixture-gold.hex": "22ba46905221593559aee7a07ac9242ea8b8b5c674151576a14e8813927bc5d1",
+    "fixture.sh": "6771774c6c959ec06f75dffcfa1ac73e7dab2906e5b11c8a91221f8e84931429",
+    "admit-fixture.sh": "7a63e5e65780066453501cb07f7ea1a8a2d38366f6b9fa317bb63f43228a42a3",
+    "bind/structural_full/e43837929a2f_dsdv_svc_rs_c_j7_hi4.sv": "ff7e54ce48efced21d46f6c7f1589b4b7463f0b3ebcc8bed77b32a2210642dca",
+    "bind/structural_tops/interfaces.sv": "bea29bf8baa7f579879960a41420f2a94250f84da582c80827d9bb52e9ad1b86",
+    "bind/structural_tops/471c4c5731b3_die_j6_h8_gp1076.v": "96579a39c05d7b4fd5e49bf486ffdfba0a4d5b8dbd523e105c15970c982bf22b",
+    "tree/rtl/dsrom_sys/s81_dv/slice/ot_s81sl_xrt.sv": "d2a543e4fd9f25b13ccece85058652ecb9ccae366353738b6da20346e9c030a9",
+    "tree/rtl/dsrom_sys/s81_dv/slice/ot_s81sl_vp.sv": "f34ffd60b924d11d688ea8548e8015d251e68f23aa9eabc1ee34e82588f12d5e",
+    "tree/rtl/dsrom_sys/s81_dv/slice/ot_s81sl_rstop.sv": "a58233df315d0a127c50a0b46f9ea203f86a4c84b130b05c30c0230c3f6a3483",
+    "tree/rtl/dsrom_sys/s81_dv/slice/ot_s81sl_rstopt_xo.sv": "72ee7d2d3a650589619d51a4484f5d2cd28cb7f8df48c093bf282e62374ccc16",
+    "tree/rtl/dsrom_sys/s81_ctrl/ot_s81_svc_job_a0.sv": "0d49d693f8d1ed9334ac3f00de40f25dd0cbf1e7a5452e2a2bfb8170062f4d31",
+    "tree/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs.sv": "e56767111248fd4e5e504db4bdf410cbdbee1e11bf048532513202bc95a52d5d",
+    "tree/physical/die_plan/s81/bind/source_modules/portfix178/dsdv_idx_bsplit.sv": "72aea0b663c551aea3741e5dffa8cf0dfe1f6c592f72a92c8f67e4b501505308",
+    "tree/physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0.v": "81f49b14882474c38ffc2a67b0e19d509c68b48aa80af4b6cb0acdb3c45bf4ec",
+    "tree/tools/s81_dv/layer_prog/lower_svc.py": "dd15c59f1cfa4362013eff103ed6fcf11f7ef8e957995947fe1a9ed1f400a97b",
+    "tree/tools/s81_dv/layer_prog/lower_vpx.py": "d1ba73e00290d779b58d6bd4f92e8b4b9339b4689fc94b6a8281834c5cad2a62",
+    "tree/tools/s81_dv/layer_prog/test_lower_svc_h8.py": "93d87a3ea805e8d7985566b7122f39f63da9e48cc51c6eccb5dada9587d14b3b",
+    "../arrival/source/rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_rs_roles.svh": "f2ebeb1dcb62dfc2945522a8efb8ff33764494505544461d31dc0c7d85fefd32"
+  }
+}
