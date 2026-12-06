@@ -1,0 +1,11 @@
+{
+  "guide_nets": 482064,
+  "segment_nets": 482064,
+  "segment_records": 6018779,
+  "zero_segment_sections": 0,
+  "guide_only": 0,
+  "guide_only_examples": [],
+  "guide_only_n_guiderects_hist": {},
+  "segment_only": 0,
+  "dirty_missing": []
+}

@@ -1,0 +1,31 @@
+ot-run: epyc9          admits   142 GB (avail 381, reserve 0, fresh 0, peak 180.4, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 216/96 running 59 disk 184 GB 
+ot-run: -> epyc9
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/180f597bf70b (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 64G is charged 8G (SIMPLE_PEAK: MemAvailable 379 - 48 headroom - 179 expected growth of 57 running [stage peaks 179 GB over 61 build procs] (x0) - 27 unstarted = 125 GB vs expected peak 8 GB of class 'native_recount/run.sh' (p90 of its completed runs, else the request), admissible 125 GB); the cap stays 64G
+ot-heavy: admitted on renewed-glider as oth-ubuntu-480871-1796524453 after 2 s
+OpenROAD 6cb3f2b704604a8961573218e1c8adaae9fe9937 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 8 thread(s).
+SAVED_LAYER_BOUNDS 2 8
+[WARNING GRT-0300] Timing is not available, setting critical nets percentage to 0.
+
+[INFO GRT-0096] Final congestion report:
+Layer         Resource        Demand        Usage (%)    Max H / Max V / Total Congestion
+---------------------------------------------------------------------------------------
+M1                   0             0            0.00%             0 /  0 /  0
+M2            21293190       8874825           41.68%            11 /  1 / 820574
+M3            24310218       13717227           56.43%             1 / 14 / 1785329
+M4            24601543       6379632           25.93%            10 /  1 / 332458
+M5            23542171       6252466           26.56%             0 / 12 / 420551
+M6            21119961       3224529           15.27%            10 /  1 / 300442
+M7            32464587       3266708           10.06%             1 / 12 / 114867
+M8            22527255       1011171            4.49%             9 /  0 / 35505
+---------------------------------------------------------------------------------------
+Total        169858925       42726558           25.15%            42 / 41 / 3809726
+
+[INFO GRT-0018] Total wirelength: 25586844 um
+[INFO GRT-0014] Routed nets: 482064
+RECOUNT_DONE
+ot-run: RAN on epyc9 (unit oth-ubuntu-480871-1796524453): exit 0
