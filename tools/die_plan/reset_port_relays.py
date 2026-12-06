@@ -205,3 +205,131 @@ def apply_inst_taps(text, rows):
     for lo, hi, net in sorted(patches, reverse=True):
         text = text[:lo] + net + text[hi:]
     return text, receipts
+
+
+# KV-RESET 12-06 (COORD "tapped reset release tree"): a LANE-DELIVERED reset (a data-lane bit that reset logic of many
+# sub-instances consumes, e.g. kv3_pc `i_host_hbm_rst_n_q[0]` -> hbm_rst_n / hrst_n ports of u_hsl* / u_prg_* / u_lrg_*)
+# was ONE net: 52 repeaters, 10 AND2 reset gates over x 108..1137 um, south group ~1200 um from the source (recovery
+# -190 ps after CTS; no plan knob).  reset.lane_trees realises an EQUAL-DEPTH tree of ot_dp_rrelay stages on that net.
+LANE_MAX_FANOUT = 8
+LANE_MAX_NODES = 4096
+
+
+def lane_names(row):
+    """relay instance names of a lane tree row, in node order (parents first)"""
+    return [f"u_lrt_{row['name']}_{n['id']}" for n in row["nodes"]]
+
+
+def _lane_depths(row):
+    """-> ({id: depth}, {id: children}); depth of a node = relay stages from the lane net (first relay = 1)"""
+    nodes = row["nodes"]
+    ids = [n["id"] for n in nodes]
+    depth, kids = {}, {i: [] for i in ids}
+    for n in nodes:
+        p = n["parent"]
+        if p is None:
+            depth[n["id"]] = 1
+        else:
+            if p not in depth:
+                raise PortRelayError(f"{row['name']}: node {n['id']} parent {p!r} is not an earlier node")
+            depth[n["id"]] = depth[p] + 1
+            kids[p].append(n["id"])
+    return depth, kids
+
+
+def apply_lane_trees(text, rows):
+    """reset.lane_trees -> (RTL, receipts).  Row {"name", "net", "nodes": [{"id", "parent": null|id, "sinks": [[inst, port]..]}]}
+    nodes parents first; a node with sinks is a LEAF and has no children; a node without sinks has >= 1 child (pad / tap).
+    The row's nodes become ot_dp_rrelay u_lrt_<name>_<id> (d = parent q or the lane net, q = lrt_<name>_<id>); every sink port
+    (currently exactly the lane net) is re-pointed to its leaf relay.  EQUAL DEPTH is enforced here: every leaf is at the same
+    stage count D, so every moved consumer asserts / releases exactly D clocks after the lane net (consumers not named keep
+    the lane net, D = 0).  Fail closed: net declared once, names new, unique sinks, instance emitted, port == net, fan-out
+    <= LANE_MAX_FANOUT, no empty row.  An empty list leaves the bytes untouched."""
+    if not rows:
+        return text, []
+    if not isinstance(rows, list):
+        raise PortRelayError("lane_trees must be a list")
+    calls = RC._calls(text)
+    names, seen, receipts, patches, add = set(), set(), [], [], []
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {"name", "net", "nodes"}:
+            raise PortRelayError(f"lane_trees row needs exactly name, net, nodes: {row}")
+        name, net, nodes = row["name"], row["net"], row["nodes"]
+        if not isinstance(name, str) or not _ID.fullmatch(name) or name in names:
+            raise PortRelayError(f"bad or duplicate lane tree name {name!r}")
+        names.add(name)
+        m = re.fullmatch(r"([A-Za-z_]\w*)(\[\d+\])?", net) if isinstance(net, str) else None
+        if not m:
+            raise PortRelayError(f"{name}: net must be an identifier or one bit select, got {net!r}")
+        base = m.group(1)
+        decl = list(re.finditer(rf"(?m)^[ \t]*wire\b[^;\n]*\b{re.escape(base)}\b[^;\n]*;[^\n]*$", text))
+        if len(decl) != 1:
+            raise PortRelayError(f"{name}: lane net {base} must be declared exactly once as a wire")
+        if not isinstance(nodes, list) or not nodes or len(nodes) > LANE_MAX_NODES:
+            raise PortRelayError(f"{name}: nodes must be a non-empty list (<= {LANE_MAX_NODES})")
+        ids = set()
+        for n in nodes:
+            if not isinstance(n, dict) or set(n) != {"id", "parent", "sinks"}:
+                raise PortRelayError(f"{name}: node needs exactly id, parent, sinks: {n}")
+            if not isinstance(n["id"], str) or not _ID.fullmatch(n["id"]) or n["id"] in ids:
+                raise PortRelayError(f"{name}: bad or duplicate node id {n['id']!r}")
+            ids.add(n["id"])
+            if not isinstance(n["sinks"], list):
+                raise PortRelayError(f"{name}: node {n['id']} sinks must be a list")
+        depth, kids = _lane_depths(row)
+        insts = lane_names(row)
+        for n, i in zip(nodes, insts):
+            q = f"lrt_{name}_{n['id']}"
+            for ident in (i, q):
+                if re.search(rf"\b{re.escape(ident)}\b", text):
+                    raise PortRelayError(f"{name}: identifier {ident} already exists in the emitted RTL")
+            if len(kids[n["id"]]) + len(n["sinks"]) > LANE_MAX_FANOUT:
+                raise PortRelayError(f"{name}: node {n['id']} fan-out {len(kids[n['id']]) + len(n['sinks'])} > {LANE_MAX_FANOUT}")
+            if n["sinks"] and kids[n["id"]]:
+                raise PortRelayError(f"{name}: node {n['id']} has sinks and children (a leaf has no children)")
+            if not n["sinks"] and not kids[n["id"]]:
+                raise PortRelayError(f"{name}: node {n['id']} has neither sinks nor children")
+        leaf_depths = {depth[n["id"]] for n in nodes if n["sinks"]}
+        if len(leaf_depths) != 1:
+            raise PortRelayError(f"{name}: unequal leaf depths {sorted(leaf_depths)}: consumers would release on different edges")
+        D = leaf_depths.pop()
+        moved = 0
+        p0 = len(patches)
+        for n in nodes:
+            q = f"lrt_{name}_{n['id']}"
+            for s in n["sinks"]:
+                if not isinstance(s, list) or len(s) != 2 or not all(isinstance(x, str) for x in s):
+                    raise PortRelayError(f"{name}: sink must be [instance, port]: {s!r}")
+                if tuple(s) in seen:
+                    raise PortRelayError(f"{name}: bad or duplicate sink {s!r}")
+                seen.add(tuple(s))
+                c = calls.get(s[0])
+                if c is None:
+                    raise PortRelayError(f"{name}: sink {s[0]} is not an emitted instance")
+                if c["module"].startswith(TREE_CELLS):
+                    raise PortRelayError(f"{name}: sink {s[0]} is a reset-tree relay ({c['module']})")
+                pn, lo, hi = c["ports"].get(s[1], (None, 0, 0))
+                if pn != net:
+                    raise PortRelayError(f"{name}: sink {s[0]}.{s[1]} is {pn!r}, not the lane net {net!r}")
+                patches.append((lo, hi, q))
+                moved += 1
+        first_use = min([lo for lo, _hi, _q in patches[p0:]] or [len(text)])
+        if decl[0].end() > first_use:
+            raise PortRelayError(f"{name}: lane net {base} is declared after its first consumer instance")
+        lines = []
+        for n, i in zip(nodes, insts):
+            q = f"lrt_{name}_{n['id']}"
+            d = net if n["parent"] is None else f"lrt_{name}_{n['parent']}"
+            lines.append(f"    wire {q};")
+            lines.append(f"    (* keep = \"true\" *) ot_dp_rrelay {i} (.clk(clk), .d({d}), .q({q}));  "
+                         f"// reset.lane_trees {name}: stage {depth[n['id']]}/{D}")
+        add.append((decl[0].end(), "\n" + "\n".join(lines)))
+        receipts.append(dict(name=name, net=net, depth=D, relays=insts, moved=moved,
+                             max_fanout=max(len(kids[n["id"]]) + len(n["sinks"]) for n in nodes), cycles_added=D))
+    for lo, hi, q in sorted(patches, reverse=True):
+        text = text[:lo] + q + text[hi:]
+    for pos, blk in sorted(add, reverse=True):
+        # patches above only touch instance port text, never a declaration line: positions in `add` are declaration ends,
+        # shifted by the patches that lie before them (none: sinks are instances, declared after their wires)
+        text = text[:pos] + blk + text[pos:]
+    return text, receipts

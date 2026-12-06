@@ -2636,6 +2636,19 @@ SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]['r
                                               'port': {'type': 'string', 'pattern': '^[A-Za-z_][A-Za-z_0-9]*$'},
                                               'sinks': {'type': 'array', 'minItems': 1, 'uniqueItems': True,
                                                         'items': {'type': 'string', 'pattern': '^[A-Za-z_][A-Za-z_0-9]*$'}}}}}
+# KV-RESET 12-06: equal-depth relay tree on a LANE-DELIVERED reset net (lane_reset_tree.py plans it, reset_port_relays.apply_lane_trees
+# realises it at the bind): consumers' reset ports move onto their leaf relay, every consumer D clocks after the lane net
+SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]['reset']["properties"]['lane_trees'] = {
+    'type': 'array', 'items': {'type': 'object', 'additionalProperties': False, 'required': ['name', 'net', 'nodes'],
+                               'properties': {'name': {'type': 'string', 'pattern': '^[A-Za-z_][A-Za-z_0-9]*$'},
+                                              'net': {'type': 'string', 'pattern': r'^[A-Za-z_][A-Za-z_0-9]*(\[[0-9]+\])?$'},
+                                              'nodes': {'type': 'array', 'minItems': 1, 'items': {
+                                                  'type': 'object', 'additionalProperties': False, 'required': ['id', 'parent', 'sinks'],
+                                                  'properties': {'id': {'type': 'string', 'pattern': '^[A-Za-z_][A-Za-z_0-9]*$'},
+                                                                 'parent': {'type': ['string', 'null']},
+                                                                 'sinks': {'type': 'array', 'items': {
+                                                                     'type': 'array', 'minItems': 2, 'maxItems': 2,
+                                                                     'items': {'type': 'string'}}}}}}}}}
 SCHEMA["properties"]["partition_types"]["additionalProperties"]["properties"]["hard_cores"]["items"]["properties"]["bound_group"] = {'additionalProperties': False,
  'properties': {'kind': {'const': 'exact_post_bind_group'},
                 'members': {'items': {'additionalProperties': False,

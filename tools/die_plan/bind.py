@@ -4235,6 +4235,16 @@ class Binder:
                 raise BindError(f"reset inst taps {tn}: {exc}") from exc
             f.write_text(txt2)
             self.__dict__.setdefault("_reset_inst_taps", {})[tn] = receipt
+        lane_trees = t.get("reset", {}).get("lane_trees")
+        if lane_trees:
+            # KV-RESET 12-06: equal-depth relay tree on a lane-delivered reset net (lane_reset_tree.py; apply_lane_trees)
+            import reset_port_relays
+            try:
+                txt2, receipt = reset_port_relays.apply_lane_trees(f.read_text(), lane_trees)
+            except reset_port_relays.PortRelayError as exc:
+                raise BindError(f"reset lane trees {tn}: {exc}") from exc
+            f.write_text(txt2)
+            self.__dict__.setdefault("_reset_lane_trees", {})[tn] = receipt
         import bound_groups
         try:
             files.extend(bound_groups.materialize(self, tn, f))
