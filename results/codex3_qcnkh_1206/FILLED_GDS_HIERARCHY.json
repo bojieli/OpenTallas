@@ -1,0 +1,208 @@
+{
+ "filled": {
+  "ot_qwen_tile_romleaf": "/core0/core_ot_qwen_tile_romleaf.gds",
+  "ot_qwen_tile_lsl_rawfault_m3": "/core1/core_ot_qwen_tile_lsl_rawfault_m3.gds",
+  "ot_qwen_tile_node": "/core2/core_ot_qwen_tile_node.gds"
+ },
+ "hard_core_insts": [
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_lsl_rawfault_m3",
+   "bbox": [
+    299.856,
+    564.48,
+    415.2,
+    704.88
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_lsl_rawfault_m3",
+   "bbox": [
+    86.4,
+    564.48,
+    201.744,
+    704.88
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_lsl_rawfault_m3",
+   "bbox": [
+    299.856,
+    1011.288,
+    415.2,
+    1151.688
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_lsl_rawfault_m3",
+   "bbox": [
+    299.856,
+    713.4,
+    415.2,
+    853.8000000000001
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_lsl_rawfault_m3",
+   "bbox": [
+    299.856,
+    862.272,
+    415.2,
+    1002.672
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_node",
+   "bbox": [
+    25.92,
+    688.6560000000001,
+    73.44,
+    1120.656
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_lsl_rawfault_m3",
+   "bbox": [
+    86.4,
+    862.272,
+    201.744,
+    1002.672
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_lsl_rawfault_m3",
+   "bbox": [
+    86.4,
+    1011.288,
+    201.744,
+    1151.688
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_lsl_rawfault_m3",
+   "bbox": [
+    86.4,
+    713.4,
+    201.744,
+    853.8000000000001
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_romleaf",
+   "bbox": [
+    9.288,
+    4.8,
+    182.088,
+    114.96000000000001
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_romleaf",
+   "bbox": [
+    9.288,
+    117.12,
+    182.088,
+    227.28
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_romleaf",
+   "bbox": [
+    9.288,
+    229.44,
+    182.088,
+    339.6
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_romleaf",
+   "bbox": [
+    9.288,
+    454.08,
+    182.088,
+    564.24
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_romleaf",
+   "bbox": [
+    9.288,
+    341.76,
+    182.088,
+    451.92
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_romleaf",
+   "bbox": [
+    261.408,
+    4.8,
+    434.208,
+    114.96000000000001
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_romleaf",
+   "bbox": [
+    261.408,
+    117.12,
+    434.208,
+    227.28
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_romleaf",
+   "bbox": [
+    261.408,
+    229.44,
+    434.208,
+    339.6
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_romleaf",
+   "bbox": [
+    261.408,
+    454.08,
+    434.208,
+    564.24
+   ]
+  },
+  {
+   "inst": "",
+   "master": "ot_qwen_tile_romleaf",
+   "bbox": [
+    261.408,
+    341.76,
+    434.208,
+    451.92
+   ]
+  }
+ ],
+ "empty_allowed": [],
+ "missing": [],
+ "nested_empty": {},
+ "nested_cells_empty": {
+  "ot_qwen_tile_romleaf": [
+   "ot_rom_4096x266_m8"
+  ]
+ },
+ "dbu": 0.00025
+}

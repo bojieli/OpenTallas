@@ -1,0 +1,16 @@
+{
+  "master": "qfd_tile_nk_a0c",
+  "db": "/srv/opentallas-scratch2/claude/CODEX3-QCNKH/routed-export/5a5bf603105a/base/6_final.odb",
+  "db_sha256": "5a5bf603105a363e4ee79b0a9c0c5fd989f344945d33cc6fee31bdd798385061",
+  "parent_def_sha256": "3878b5235af0b7a016b7db8b571b18cac7e653f25a778ca3962970642e8c09ee",
+  "gds_sha256": "2ed8f4e9a4423bccc76e649208b2ab8f12527d543305dbd894c4642818f34db9",
+  "nested_child_odb_sha256": {
+    "ot_qwen_tile_romleaf": "2c0516b0b7f2290708fdee3e0cdf91f0ae446c013ecdfa5f54d9ce55d5aaffec",
+    "ot_qwen_tile_lsl_rawfault_m3": "eab70b0b790f969e107958b218b0b3411b1387dd81b42d2151061aa002056ae4",
+    "ot_qwen_tile_node": "98d4d8d2c8f129e2b8a3467dc3e8555ca7acd1b25c939276d14bc70f063d4213"
+  },
+  "empty_cells": [
+    "ot_rom_4096x266_m8"
+  ],
+  "merged_drc": "PENDING"
+}

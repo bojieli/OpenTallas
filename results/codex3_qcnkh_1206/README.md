@@ -44,3 +44,13 @@ readout ran in oth-ubuntu-2073496-1796557727. The routed bundle was sealed
 in oth-ubuntu-2216621-1796557944. The strict filled merged DRC verdict on
 this candidate remains pending. Its source layout uses the exact three
 filled children of the independently checked original nk.
+
+The filled stream at
+epyc8:/srv/opentallas-scratch2/claude/CODEX3-QCNKH/m4-fallback/stream/5a5bf603105a/merged.gds
+has SHA-256 2ed8f4e9a4423bccc76e649208b2ab8f12527d543305dbd894c4642818f34db9.
+It contains one node, ten romleaf and eight rawfault logic instances.
+Only the nested generated ROM is empty. Geometry export ran in
+oth-ubuntu-2448008-1796558301. The same pinned merged BEOL deck and
+window comparison run against this stream in oth-ubuntu-2578918-1796558514.
+The stock deck job was memory-queued. The active job reuses the merged,
+parent-only and macro-only streams and runs three window-deck workers.

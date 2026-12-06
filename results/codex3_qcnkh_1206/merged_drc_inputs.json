@@ -1,0 +1,23 @@
+{
+ "parent_def": "/srv/opentallas-scratch2/claude/CODEX3-QCNKH/routed-export/5a5bf603105a/base/6_final.def",
+ "parent_def_sha256": "3878b5235af0b7a016b7db8b571b18cac7e653f25a778ca3962970642e8c09ee",
+ "allow_empty": "^ot_rom_4096x266_m8$",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "ot_qwen_tile_lsl_rawfault_m3",
+  "ot_qwen_tile_node",
+  "ot_qwen_tile_romleaf"
+ ],
+ "tool_sha256": "f63002156c1f3ce411ae0b2b47db3a2f2fa6ef63a050f1fb2e457f10d8cbf028",
+ "core_sha256": {
+  "ot_qwen_tile_romleaf": "791239c807e13235a08721f7a5577ae3b4cb275976635d88b8d509e2156b020a",
+  "ot_qwen_tile_lsl_rawfault_m3": "5cbbca177ad88b817988df42918639c14e2f250d9a345b3ac087c8c7d007f737",
+  "ot_qwen_tile_node": "a122c9e27a58006cc6c101fdf79134d4e68df04b2f86aaabdfac220bf9ef442f"
+ },
+ "core_db_sha256": {
+  "ot_qwen_tile_romleaf": "2c0516b0b7f2290708fdee3e0cdf91f0ae446c013ecdfa5f54d9ce55d5aaffec",
+  "ot_qwen_tile_lsl_rawfault_m3": "eab70b0b790f969e107958b218b0b3411b1387dd81b42d2151061aa002056ae4",
+  "ot_qwen_tile_node": "98d4d8d2c8f129e2b8a3467dc3e8555ca7acd1b25c939276d14bc70f063d4213"
+ }
+}
