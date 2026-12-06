@@ -1,0 +1,15 @@
+{
+  "design": "kv3_hgcol_ea",
+  "period_ps": 833,
+  "checkpoint": "b3aed03294f2fcc987635c4c9e74fa053416c00b5ed8204a33514e0f5db7d601",
+  "host": "epyc9",
+  "unit": "oth-ubuntu-183575-1796551265",
+  "router_iteration": 0,
+  "intermediate_drc_violations": 113939,
+  "full_route_seed_same_iteration_violations": 63192,
+  "status": "CANCELLED_AFTER_ITERATION_0",
+  "final_router_drc": null,
+  "extracted_tt_setup_ps": null,
+  "extracted_ff_internal_hold_ps": null,
+  "evidence": "/srv/opentallas-scratch2/claude/CODEX3-KVEA/two_reuse/detail-admission.log"
+}
