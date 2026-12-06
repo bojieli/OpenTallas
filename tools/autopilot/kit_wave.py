@@ -6778,12 +6778,13 @@ def _deep_probe_cmd(paths):
     return "; ".join([fn] + [f"ckd {q(p)}" for p in paths] + ["true"])
 
 
-def _src_probe_cmd(trees, files):
+def _src_probe_cmd(trees, files, *, count_files=False):
     q = shlex.quote
     parts = []
-    for t in trees:
-        parts.append(f"echo T {q(t)} $(find {q(t.rstrip('/') + '/')} -maxdepth {SRC_PROBE_DEPTH} -type f 2>/dev/null "
-                     "| wc -l)")
+    if count_files:
+        for t in trees:
+            parts.append(f"echo T {q(t)} $(find {q(t.rstrip('/') + '/')} -maxdepth {SRC_PROBE_DEPTH} -type f 2>/dev/null "
+                         "| wc -l)")
     parts += [f"test -e {q(f)} || echo M {q(f)}" for f in files]
     # plan package manifest (plan_package.py PACKAGE.json) next to a probed plan: every listed file must exist, and match its
     # sha256 up to 300 MB hashed per plan dir (KW-FIX-45 11-12 COORD: check the REQUIRED list, not the largest copy)
@@ -6903,7 +6904,8 @@ def src_incomplete(AP, cfg, run=None):
         files = sorted({f for die in ds for f in src_inputs(cfg, die)[1]})
         dps = sorted({p for die in ds for p in deep_inputs(cfg, die)}
                      | {p for die in ds for ps in item_inputs(cfg, die).values() for p in ps})
-        return dps, _src_probe_cmd(trees, files) + ("; " + _deep_probe_cmd(dps) if dps else "")
+        source_cmd = _src_probe_cmd(trees, files, count_files=bool(cfg.get("src_count_check")))
+        return dps, source_cmd + ("; " + _deep_probe_cmd(dps) if dps else "")
     # WF-1 11-14 (#4): one probe per host, all hosts at once (was serial: 49 s of a 149 s wave step); results are consumed in the
     # same sorted order below
     from concurrent.futures import ThreadPoolExecutor

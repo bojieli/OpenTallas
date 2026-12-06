@@ -46,6 +46,19 @@ def test_pruned_copy_dropped_and_logged():
     assert "2/158" in bad2["intel2"]["qwen_kvsys"]
 
 
+def test_file_census_runs_only_when_the_comparison_is_enabled():
+    def probe(h, cmd):
+        assert "test -e /p/plan_of_record/plan_c.json" in cmd
+        assert "/s/src/PACKAGE.json" in cmd
+        assert ("echo T /s/src" in cmd) == bool(c.get("src_count_check"))
+        return 0, ""
+
+    c = cfg()
+    assert K.src_incomplete(FakeAP(), c, run=probe) == {}
+    c["src_count_check"] = True
+    assert K.src_incomplete(FakeAP(), c, run=probe) == {}
+
+
 def test_unreachable_never_dropped_and_whole_copies_kept():
     c = cfg()
     bad = K.src_incomplete(FakeAP(), c, run=fake({"epyc5": (4000, 158, []), "intel2": (3990, 158, [])}))
