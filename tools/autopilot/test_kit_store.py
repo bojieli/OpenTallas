@@ -662,6 +662,32 @@ class KitWaveSnap(unittest.TestCase):
         self.assertEqual(self.K.classify("kit_snap", why)[0], "FLOW")
         self.assertIn("face_guard.json", why)
 
+    def test_stage1_strict_snapshot_accepts_missing_later_records_only(self):
+        from unittest.mock import patch
+
+        self.sp.update(kind="type", kit_snap_view_refs="strict", restore_queue=False)
+        ledger = "/srv/old-child/lec/lec.json"
+        physical = "/srv/old-child/lec/6_final.odb"
+
+        def stage(*paths):
+            doc = {
+                "id": "a" * 40, "dir": "/d", "map": {}, "n_files": 1,
+                "view_refs_missing": [{"path": p, "by": "/srv/src/view/provenance.json"} for p in paths],
+            }
+            return self.stage({"kit_snap": (0, "KW_KIT_SNAP " + json.dumps(doc)), "kit_snap_refs": (0, "")})
+
+        with patch.dict(os.environ, {"OT_STAGE": "1", "OT_STAGE1_STRICT": "0"}):
+            mp, why, res = stage(ledger)
+            self.assertEqual((mp, why), ({}, ""))
+            self.assertEqual(res["kit_snap"]["view_refs_missing"], [ledger])
+            mp, why, _ = stage(ledger, physical)
+            self.assertIsNone(mp)
+            self.assertIn(physical, why)
+        with patch.dict(os.environ, {"OT_STAGE": "2"}):
+            mp, why, _ = stage(ledger)
+            self.assertIsNone(mp)
+            self.assertIn(ledger, why)
+
     def test_flag_off_spec_has_no_snapshot_key(self):
         src = (HERE / "kit_wave.py").read_text()
         self.assertIn('| ({"kit_snap": True} if kit_snap_on(cfg, die, item) else {})', src)

@@ -14754,8 +14754,12 @@ def kit_snap_stage(sp, run, remote, res, W, plan, G, hub):
     if vmiss:
         names = "; ".join(f"{m['path']} (named by {m['by']})" for m in vmiss[:5])
         if sp.get("kit_snap_view_refs") == "strict":
-            return None, (f"{KIT_INPUT_MISSING}: {len(vmiss)} original-kit file(s) named by this type's child views exist on "
-                          f"no die host: {names}")
+            # Classify names so a physical input inside a directory named lec is still required.
+            missing_names = [os.path.basename(os.path.normpath(m["path"])) for m in vmiss]
+            if not (_s1_later_inputs(missing_names) and _s1_advisory(
+                    KIT_INPUT_MISSING, f"kit snapshot: {len(vmiss)} later-stage child view record(s) absent: {names}")):
+                return None, (f"{KIT_INPUT_MISSING}: {len(vmiss)} original-kit file(s) named by this type's child views exist on "
+                              f"no die host: {names}")
         print(f"KW_KIT_SNAP_VIEWREF_MISSING {len(vmiss)} (advisory; gen fails if it reads them): {names}", flush=True)
     res["kit_snap"] = {k: doc.get(k) for k in ("id", "dir", "n_files", "reused", "bytes_copied", "restored", "copied_from", "host",
                                               "view_refs")} | {"view_refs_missing": [m["path"] for m in vmiss[:20]]} \
