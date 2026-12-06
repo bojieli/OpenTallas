@@ -134,11 +134,12 @@ def record_run(tmp_path, monkeypatch, named, builds, exact_builds=(), pins=lambd
     (tmp_path / "p.def").write_text("DESIGN p ;\n")
     false = {n: f for n, (_, f) in list(builds.items()) + list(dict(exact_builds).items())}
 
-    def extract(odb, out, mem_gb=48):
+    def extract(odb, out, mem_gb=48, *, views_only=False):
         out = Path(out)
         (out / "lef").mkdir(parents=True, exist_ok=True)
         (out / "views.json").write_text(json.dumps(dict(design="p", views={"ot_core": dict(insts=1)})))
-        (out / "self.json").write_text(json.dumps(dict(name=Path(odb).parent.name)))
+        if not views_only:
+            (out / "self.json").write_text(json.dumps(dict(name=Path(odb).parent.name)))
         return out
 
     def passing(cmd, env=None):

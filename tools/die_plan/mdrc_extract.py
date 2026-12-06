@@ -41,28 +41,33 @@ for name, (m, n) in used.items():
         if v["obs"]:
             f.write("  OBS\n"); geo(v["obs"], "    "); f.write("  END\n")
         f.write("END %s\nEND LIBRARY\n" % name)
-# the block's own metal, by net class
-pg = {}
-for net in blk.getNets():
-    st = net.getSigType()
-    if st not in ("POWER", "GROUND"): continue
-    sh = pg.setdefault(st, [])
-    for w in net.getSWires():
-        for s in w.getWires():
-            if s.isVia():
-                x, y = s.getViaXY()
-                via = s.getTechVia() or s.getBlockVia()
-                for b in via.getBoxes():
-                    sh.append([b.getTechLayer().getName(), um(x + b.xMin()), um(y + b.yMin()), um(x + b.xMax()), um(y + b.yMax())])
-            else:
-                sh.append(box(s))
-bterms = {}
-for t in blk.getBTerms():
-    rs = []
-    for p in t.getBPins():
-        rs += [box(b) for b in p.getBoxes()]
-    bterms[t.getName()] = dict(use=t.getSigType(), rects=rs)
 d = blk.getDieArea()
 json.dump(dict(design=blk.getName(), die=[um(d.xMin()), um(d.yMin()), um(d.xMax()), um(d.yMax())], views=views), open(out + "/views.json", "w"))
-json.dump(dict(design=blk.getName(), die=[um(d.xMin()), um(d.yMin()), um(d.xMax()), um(d.yMax())], pg=pg, bterms=bterms), open(out + "/self.json", "w"))
-print("MDRC_EXTRACT_DONE", blk.getName(), len(views), {k: len(v) for k, v in pg.items()}, len(bterms))
+
+# The parent scan needs only the block masters above. Core matching still needs every own PG shape.
+if os.environ.get("MDRC_VIEWS_ONLY") == "1":
+    print("MDRC_EXTRACT_DONE", blk.getName(), len(views), "views-only")
+else:
+    # the block's own metal, by net class
+    pg = {}
+    for net in blk.getNets():
+        st = net.getSigType()
+        if st not in ("POWER", "GROUND"): continue
+        sh = pg.setdefault(st, [])
+        for w in net.getSWires():
+            for s in w.getWires():
+                if s.isVia():
+                    x, y = s.getViaXY()
+                    via = s.getTechVia() or s.getBlockVia()
+                    for b in via.getBoxes():
+                        sh.append([b.getTechLayer().getName(), um(x + b.xMin()), um(y + b.yMin()), um(x + b.xMax()), um(y + b.yMax())])
+                else:
+                    sh.append(box(s))
+    bterms = {}
+    for t in blk.getBTerms():
+        rs = []
+        for p in t.getBPins():
+            rs += [box(b) for b in p.getBoxes()]
+        bterms[t.getName()] = dict(use=t.getSigType(), rects=rs)
+    json.dump(dict(design=blk.getName(), die=[um(d.xMin()), um(d.yMin()), um(d.xMax()), um(d.yMax())], pg=pg, bterms=bterms), open(out + "/self.json", "w"))
+    print("MDRC_EXTRACT_DONE", blk.getName(), len(views), {k: len(v) for k, v in pg.items()}, len(bterms))

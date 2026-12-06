@@ -66,7 +66,7 @@ def test_rom_only_empty_requires_a_layout_for_sram_and_logic(tmp_path, monkeypat
     import json
     p = tmp_path / "parent"
     p.mkdir()
-    monkeypatch.setattr(M, "extract", lambda odb, out: p)
+    monkeypatch.setattr(M, "extract", lambda odb, out, *, views_only=False: p)
     out = tmp_path / "result"
     args = ["--rom-only-empty", "--odb", str(tmp_path / "unused.odb"), "--out", str(out)]
     for name, expected in (("ot_rom_4096x72_m8", "NA"), ("ot_rom_64x32_m2", "NA"),
@@ -83,3 +83,26 @@ def test_rom_only_empty_rejects_memories_left_empty_inside_a_core(tmp_path):
         {"empty_cells": ["ot_rom_4096x274_m8$1", "ot_rom_64x32_m2", "ot_sram_1r1w_32x546_m1"]}))
     (tmp_path / "core_ot_b.gds.json").write_text(json.dumps({"empty_cells": ["ot_rom_4096x72_m8"]}))
     assert M.nested_non_rom_empty(tmp_path) == {"ot_a": ["ot_sram_1r1w_32x546_m1"]}
+
+
+def test_parent_extract_skips_own_pg_but_core_requires_it(tmp_path, monkeypatch):
+    out = tmp_path / "extract"
+    calls = []
+
+    def run(cmd, stdout, stderr):
+        views_only = "MDRC_VIEWS_ONLY=1" in cmd
+        calls.append(views_only)
+        (out / "views.json").write_text("{}")
+        if not views_only:
+            (out / "self.json").write_text("{}")
+        stdout.write("MDRC_EXTRACT_DONE\n")
+
+    monkeypatch.setattr(M.subprocess, "call", run)
+    odb = tmp_path / "input.odb"
+    assert M.extract(odb, out, views_only=True) == out
+    assert not (out / "self.json").exists()
+    assert M.extract(odb, out, views_only=True) == out
+    assert M.extract(odb, out) == out
+    assert (out / "self.json").exists()
+    assert M.extract(odb, out) == out
+    assert calls == [True, False]

@@ -61,21 +61,26 @@ def nested_non_rom_empty(mgd):
     return got
 
 
-def extract(odb, out, mem_gb=48):
+def extract(odb, out, mem_gb=48, *, views_only=False):
     out = Path(out).resolve()
-    if (out / "views.json").is_file() and (out / "self.json").is_file():
-        return out
+    log = out / "extract.log"
+    if (out / "views.json").is_file():
+        if (out / "self.json").is_file() or (
+            views_only and log.is_file() and "MDRC_EXTRACT_DONE" in log.read_text()
+        ):
+            return out
     out.mkdir(parents=True, exist_ok=True)
     odb = Path(odb).resolve()
     cmd = ["docker", "run", "--rm", "--memory", "%dg" % mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()),
            "-v", "%s:/o" % out, "-v", "%s:/db:ro" % odb.parent, "-v", "%s:/tool:ro" % HERE,
-           "-e", "MDRC_ODB=/db/%s" % odb.name, "-e", "MDRC_OUT=/o", IMAGE, OPENROAD, "-python", "-no_splash", "-exit",
+           "-e", "MDRC_ODB=/db/%s" % odb.name, "-e", "MDRC_OUT=/o",
+           "-e", "MDRC_VIEWS_ONLY=%d" % views_only, IMAGE, OPENROAD, "-python", "-no_splash", "-exit",
            "/tool/mdrc_extract.py"]
-    with open(out / "extract.log", "w") as fh:
+    with log.open("w") as fh:
         subprocess.call(cmd, stdout=fh, stderr=subprocess.STDOUT)
-    if "MDRC_EXTRACT_DONE" not in (out / "extract.log").read_text():
+    if "MDRC_EXTRACT_DONE" not in log.read_text():
         (out / "views.json").unlink(missing_ok=True)
-        raise RuntimeError("extract failed: %s" % (out / "extract.log"))
+        raise RuntimeError("extract failed: %s" % log)
     return out
 
 
@@ -310,7 +315,7 @@ def main(argv=None):
         return 0 if verdict in ("PASS", "NA") else 1
 
     try:
-        parent = json.loads((extract(a.odb, out / "p") / "views.json").read_text())
+        parent = json.loads((extract(a.odb, out / "p", views_only=True) / "views.json").read_text())
         views = parent["views"]
         rec.update(design=parent["design"], macros={m: v["insts"] for m, v in views.items()})
         if a.rom_only_empty:

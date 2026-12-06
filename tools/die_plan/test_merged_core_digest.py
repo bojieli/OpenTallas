@@ -35,13 +35,16 @@ def record(tmp_path, monkeypatch, builds, source=SHA_B):
     (parent / "signoff.json").write_text(json.dumps(dict(corners={c: dict(clock_endpoint_coverage=dict(
         models=[dict(master=MASTER, liberty_sha256=h * 64)])) for c, h in (("tt", "1"), ("ff", "5"))})))
 
-    def extract(odb, out, mem_gb=48):
+    def extract(odb, out, mem_gb=48, *, views_only=False):
         out = Path(out)
         (out / "lef").mkdir(parents=True, exist_ok=True)
         if Path(odb).parent == parent:
+            assert views_only
             (out / "views.json").write_text(json.dumps(dict(design="top", views={MASTER: VIEW})))
             (out / "lef" / (MASTER + ".lef")).write_text("MACRO %s\nEND %s\n" % (MASTER, MASTER))
-        (out / "self.json").write_text(json.dumps(SELF))
+        else:
+            assert not views_only
+            (out / "self.json").write_text(json.dumps(SELF))
         return out
 
     def mgd(cmd, **kw):
