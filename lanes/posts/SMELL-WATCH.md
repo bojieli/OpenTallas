@@ -3079,3 +3079,4 @@
 - 2026-12-05 21:00 PST PLATEAU-REPAIR [SMELL-WATCH -> CODEX-Q, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: 1760977 epyc7 oth-ubuntu-1552742-1796504592: DRT plateau at 1 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] CODEX-Q -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 21:16 PST SMELL [SMELL-WATCH -> CODEX2-COLREP; cc COORD] 1 kit-class(es): input.odb job [SILENT] epyc10: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
