@@ -1098,3 +1098,9 @@ dfa901519e28f705e8d0f9d365a54c4f92c124bf390ddba60823f873cef8cf4e	0	def-scan:COUN
 c00d6a8e025e859a3065f533ffb9953f088a359a43103a9398532af608a2e4d2	0	def-scan:COUNT-INTEG-2 12-06 unit hbm/ot_hbm_idx_query_static shapes 3568446
 7405afeed12932ecb79c6d37f7f6aeae345dbbceeaaaacda44edd42c5f81e5a2	0	def-scan:COUNT-INTEG-2 12-06 unit s81_head/hd_tile shapes 6240147
 68815b07d435a0ad938127d6d1769a9d23100c9a30303b4229a0d02ad4d34a11	1	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/qfd_tile_nl_a0c shapes 6263220
+2900737b4eafaab6e2379d32ee9456c9aaf6884e8ad6809699607ae0a62af6a8	0	def-scan:COUNT-INTEG-2 12-06 unit s81_head/hd_host_e shapes 6305550
+bfa23d1f3970648140f3965ea90a5e66bf21a652a1baa7d6842e063ca845d145	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/qfd_tile_nk_a0c shapes 6218669
+dddffea763e5ac1c3228768186544b81cd5f4261c65e8bca61dfa64788ead50f	0	def-scan:COUNT-INTEG-2 12-06 unit s81_head/ot_s81hd_tile_p shapes 6400419
+a320c306540e4965aed4b96513c47a3defa1c125646959094a79494ac0a8403c	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/qfd_tile_nl_a0c shapes 6263211
+00bf38a3f49eb4edce47d73a50d87310bf1eedecd82ed7ef3c9c58b62071c2c6	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_kvsys/qkd_ahub shapes 2205646
+649604ee90e88e618b6d1f409f62b10904e24064a02acec22ed2a80c26d74155	5591	def-scan:COUNT-INTEG-2 12-06 unit qwen_kvsys/qkd_hr_cdc_ch shapes 2813575
