@@ -1,1 +1,2 @@
 - 2026-12-05 02:01 PST DONE [lanes-wt] ot-push-main otpush-tolerant-swine-517182 on tolerant-swine: rc=0 after 114 s, ended 02:01:53, log none, cmd: ot-push-main 
+- 2026-12-06 09:54 PST DIED [lanes-wt] ot-push-main otpush-tolerant-swine-1802101 on tolerant-swine: rc=2 after 1 s, ended 09:54:39, log /tmp/hk_push.out, cmd: ot-push-main  | class=PUSH-REFUSED cause= | ot-push-main: log /tmp/ot-push-main.ubuntu.1796579678.log
