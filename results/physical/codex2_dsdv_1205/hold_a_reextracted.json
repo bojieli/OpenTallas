@@ -1,0 +1,17 @@
+{
+  "basis": "hold-A, 833 ps, same-image source signoff Tcl, RCX re-extracted from saved hold-A ODB; complete internal FF census",
+  "tt": {
+    "PG": "9748672 0 -",
+    "UNC_POLICY": "nominal setup 0 hold 25 kinds setup errors 0",
+    "STD_WNS_MAX": "-39.08",
+    "STD_TNS_MAX": "-809.17",
+    "STD_NVIOL_MAX": "45"
+  },
+  "ff": {
+    "PG": "9748672 0 -",
+    "UNC_POLICY": "nominal setup 0 hold 25 kinds setup errors 0",
+    "STD_WNS_MIN": "-46.44",
+    "STD_MIN_START": "port 1237 other 0 reg 0 trunc 0 err 0 oport 398",
+    "STD_MIN_NONPORT": "n 398 wns -16.45 core_n 0 core_wns 0.00"
+  }
+}
