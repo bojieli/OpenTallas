@@ -3,3 +3,4 @@
 - 2026-12-06 08:10 PST DONE [FLOW-RESUME] ot-push-main otpush-tolerant-swine-1802265 on tolerant-swine: rc=0 after 79 s, ended 08:10:19, log /srv/opentallas-scratch2/claude/FLOW-RESUME/push3.out, cmd: ot-push-main 
 - 2026-12-06 08:17 PST DONE [FLOW-RESUME] ot-push-main otpush-tolerant-swine-2064301 on tolerant-swine: rc=0 after 30 s, ended 08:17:28, log /srv/opentallas-scratch2/claude/FLOW-RESUME/push4.out, cmd: ot-push-main 
 - 2026-12-06 08:24 PST DONE [FLOW-RESUME] ot-push-main otpush-tolerant-swine-2272452 on tolerant-swine: rc=0 after 37 s, ended 08:24:14, log /srv/opentallas-scratch2/claude/FLOW-RESUME/push5.out, cmd: ot-push-main 
+- 2026-12-06 09:25 PST DIED [FLOW-RESUME] ot-push-main otpush-tolerant-swine-4087834 on tolerant-swine: rc=4 after 688 s, ended 09:25:27, log /srv/opentallas-scratch2/claude/FLOW-RESUME/push6.out, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed

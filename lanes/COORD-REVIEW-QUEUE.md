@@ -82213,3 +82213,4 @@ epyc8: explorer-count-watch.service,ot-autoclean.service
 epyc9: codex3-headclk-clock-region5-e9.service,codex3-headclk-r-capacity-drt-e9.service,codex3-headclk-r-merged6-e9.service,codex3-headclk-r-stage1-e9.service,codex3-headclk-r-timing6-e9.service
 epyc10: ok
 epyc13: codex3-headclk-r-cugr-ff-e13.service,codex3-headclk-r-cugr-ff-merged6-e13.service,codex3-headclk-r-cugr-ff-stage1-e13.service,codex3-headclk-r-cugr-ff-timing6-e13.service,ot-autoclean.service
+- 2026-12-06 09:25 PST DIED [FLOW-RESUME] ot-push-main otpush-tolerant-swine-4087834 on tolerant-swine: rc=4 after 688 s, ended 09:25:27, log /srv/opentallas-scratch2/claude/FLOW-RESUME/push6.out, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
