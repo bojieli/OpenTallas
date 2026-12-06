@@ -1,8 +1,8 @@
-# AUTOLOOP dry list 2026-12-06 01:12 PST
+# AUTOLOOP dry list 2026-12-06 01:22 PST
 # SETUP rows 75 measured (+15 left out: HBM parked 15) | HELD-REDESIGN 71, NOT-AUTO 2, WATCH 2
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 2; held for redesign: KV 26, S81 45
 action	die	type	stage	wns	host	family	owner	why	kit
-HELD-REDESIGN	S81	serdes__t3	signoff	-118.2	epyc7	s81_misc	S81-SERDES-TAPSKEW+S81-ALLFIX-INT	family s81-serdes under redesign (OWNER 12-03): no rebuild; kit-wave row RUNNING/- kw-s81-serdest3-1-45349	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/serdes__t3/gen/serdes__t3
+HELD-REDESIGN	S81	serdes__t3	signoff	-118.2	epyc7	s81_misc	S81-SERDES-TAPSKEW+S81-ALLFIX-INT	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/serdes__t3/gen/serdes__t3
 HELD-REDESIGN	S81	col_h9_r0_p4__t1__cl8ef405e8__pv91095415	signoff	-159.7	epyc10	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/bd45c5abbe/private/TIMING-FUNDAMENTAL/col_h9_r0_p4__t1__cl8ef405e8__pv91095415_1203230103/gen/col_h9_r0_p4__t1__cl8ef405e8__pv91095415
 HELD-REDESIGN	S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	signoff	-218.8	epyc8	s81_col	S81-OWN-COLH10+S81-ALLFIX-INT	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_colfix1/private/S81-COLROUTE-HOPS/col_h10_r1__t1__cl95b37463__pv69c7e9a6_1201194209/gen/col_h10_r1__t1__cl95b37463__pv69c7e9a6/eco2_20261202_215917_1285041/x1
 HELD-REDESIGN	S81	serdes__t16	signoff	-224.1	epyc10	s81_misc	SERDES-ECO	family s81-serdes under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/S81-SERDES/t16_rrlpad_1203/gen/serdes__t16
