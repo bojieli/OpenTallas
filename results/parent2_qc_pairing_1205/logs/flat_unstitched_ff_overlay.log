@@ -1,0 +1,73 @@
+ot-run: localhost      admits   259 GB (avail 387, reserve 0, fresh 0, peak 431.6, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 193/112 running 24 disk 359 GB 
+ot-run: -> localhost (will queue: admits 259 GB < 200 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/9bf6df0f3f20 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on tolerant-swine as oth-ubuntu-2998340-1796511562 after 2 s
+mv: cannot stat '/srv/opentallas-scratch2/claude/QC-PARENT-ECO/sweep/rec/sle_su_l0__cl086d85ba__436f85ce96ea/6_final.spef.tmp.FF': No such file or directory
+rc 0 sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1104 FF
+F2_OVERLAY 436f85ce96ea
+F2 sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1104 FF u_bound.u_lane0 l0o data=761 viol=0 reg_start=0 worst_viol=0 worst_in=32.583630
+F2 sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1104 FF u_bound.u_lane1 l1o data=761 viol=0 reg_start=0 worst_viol=0 worst_in=48.818493
+F2 sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1104 FF u_bound.u_lane2 l2 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=61.055813
+F2 sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1104 FF u_bound.u_lane3 l3 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=49.121014
+F2_INT sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1104 FF viol_paths=7 reg2reg_viol=7 reg2reg_worst_viol=-9.502926 all_wns=-9.502926261675231
+F2_EX sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1104 FF u_bound.u_lane1/u_u_head1.u_h.u_lane.u_tap0_ring.genblk1.g_f.u.g_sl[0].u_s/q[0]$_DFF_P_/QN -> u_bound.u_lane1/u_u_head1.u_h.u_lane.g_native_bank[0].u_tlm/wd_in[0] -9.502926
+F2_EX sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1104 FF u_bound.u_lane1/u_u_head1.u_h.u_lane.u_tap0_ring.genblk1.g_f.u.g_sl[0].u_s/q[3]$_DFF_P_/QN -> u_bound.u_lane1/u_u_head1.u_h.u_lane.g_native_bank[0].u_tlm/wd_in[3] -8.814630
+F2_EX sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1104 FF u_bound.u_lane2/u_u_lrly2.u_od.genblk1.g_line.line[307]$_DFF_P_/QN -> u_bound.u_ist_x_ctl_o__u_lane2_6_0/q[330]$_DFF_P_/D -6.276618
+F2_EX sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1104 FF u_bound.u_lane1/u_u_head1.u_h.g_ron[4].u_c/q$_DFF_P_/QN -> u_bound.u_lane1/u_u_head1.u_h.u_lane.g_native_bank[0].u_tlm/r_ce_in -2.825559
+rc 0 sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1124 FF
+F2_OVERLAY 436f85ce96ea
+F2 sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1124 FF u_bound.u_lane0 l0 data=761 viol=748 reg_start=748 worst_viol=-77.947510 worst_in=-77.947510
+F2 sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1124 FF u_bound.u_lane1 l1 data=761 viol=202 reg_start=202 worst_viol=-56.353172 worst_in=-56.353172
+F2 sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1124 FF u_bound.u_lane2 l2 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=61.055813
+F2 sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1124 FF u_bound.u_lane3 l3 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=49.121014
+F2_INT sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1124 FF viol_paths=953 reg2reg_viol=953 reg2reg_worst_viol=-77.947510 all_wns=-77.94750986949242
+F2_EX sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1124 FF u_bound.u_rrl_58/q$_DFF_P_/QN -> u_bound.u_lane1/u_u_rsq1.rt$_DFF_PN0_/RESETN -39.608345
+F2_EX sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1124 FF u_bound.u_rrl_54/q$_DFF_P_/QN -> u_bound.u_lane0/u_u_rsq0.rt$_DFF_PN0_/RESETN -13.248347
+F2_EX sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane0_0_2/q[425]$_DFF_P_/QN -> u_bound.u_lane0/ot_fcap_00082_ff/D -77.947510
+F2_EX sle_su_l0__cl086d85ba__436f85ce96ea__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane0_0_2/q[422]$_DFF_P_/QN -> u_bound.u_lane0/ot_fcap_00079_ff/D -77.177460
+rc 0 sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1124 FF
+F2_OVERLAY 3cf01dd8e66d
+F2 sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1124 FF u_bound.u_lane0 l0 data=761 viol=432 reg_start=432 worst_viol=-58.510948 worst_in=-58.510948
+F2 sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1124 FF u_bound.u_lane1 l1 data=761 viol=136 reg_start=136 worst_viol=-48.207634 worst_in=-48.207634
+F2 sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1124 FF u_bound.u_lane2 l2 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=56.966515
+F2 sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1124 FF u_bound.u_lane3 l3 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=44.997837
+F2_INT sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1124 FF viol_paths=570 reg2reg_viol=568 reg2reg_worst_viol=-58.510948 all_wns=-58.51094632201759
+F2_EX sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1124 FF u_bound.u_rrl_60/q$_DFF_P_/QN -> u_bound.u_lane1/u_u_rsq1.rt$_DFF_PN0_/RESETN -25.016960
+F2_EX sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane0_0_7/q[407]$_DFF_P_/QN -> u_bound.u_lane0/ot_fcap_00064_ff/D -58.510948
+F2_EX sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane0_0_7/q[410]$_DFF_P_/QN -> u_bound.u_lane0/ot_fcap_00067_ff/D -56.594620
+F2_EX sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane0_0_7/q[387]$_DFF_P_/QN -> u_bound.u_lane0/ot_fcap_00044_ff/D -55.907612
+rc 0 sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1104 FF
+F2_OVERLAY 3cf01dd8e66d
+F2 sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1104 FF u_bound.u_lane0 l0o data=761 viol=0 reg_start=0 worst_viol=0 worst_in=86.788788
+F2 sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1104 FF u_bound.u_lane1 l1o data=761 viol=0 reg_start=0 worst_viol=0 worst_in=63.409973
+F2 sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1104 FF u_bound.u_lane2 l2 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=56.966515
+F2 sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1104 FF u_bound.u_lane3 l3 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=44.997837
+F2_INT sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1104 FF viol_paths=118 reg2reg_viol=116 reg2reg_worst_viol=-34.798359 all_wns=-49.05571801722841
+F2_EX sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1104 FF u_bound.u_lane0/ot_prs_00024_ff/QN -> u_bound.u_ist_x_su_c_o__u_lane0_0_0/q[35]$_DFF_P_/D -34.798359
+F2_EX sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1104 FF u_bound.u_lane0/u_u_lrly0.u_odr.q[74]$_DFF_P_/QN -> u_bound.u_ist_x_su_c_o__u_lane0_0_0/q[115]$_DFF_P_/D -34.614368
+F2_EX sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1104 FF u_bound.u_lane0/u_u_lrly0.u_odr.q[70]$_DFF_P_/QN -> u_bound.u_ist_x_su_c_o__u_lane0_0_0/q[160]$_DFF_P_/D -34.101097
+F2_EX sle_su_l0__cl7a55c676__3cf01dd8e66d__ov_lanes1104 FF u_bound.u_lane0/u_u_lrly0.u_odr.q[66]$_DFF_P_/QN -> u_bound.u_ist_x_su_c_o__u_lane0_0_0/q[156]$_DFF_P_/D -33.758026
+rc 0 slw_su_l0__cl76fb247e__6051d1a44ca6__ov_lanes1124 FF
+F2_OVERLAY 6051d1a44ca6
+F2 slw_su_l0__cl76fb247e__6051d1a44ca6__ov_lanes1124 FF u_bound.u_lane0 l0 data=761 viol=533 reg_start=533 worst_viol=-46.920135 worst_in=-46.920135
+F2 slw_su_l0__cl76fb247e__6051d1a44ca6__ov_lanes1124 FF u_bound.u_lane1 l1 data=761 viol=283 reg_start=283 worst_viol=-70.078804 worst_in=-70.078804
+F2 slw_su_l0__cl76fb247e__6051d1a44ca6__ov_lanes1124 FF u_bound.u_lane2 l2 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=36.273094
+F2 slw_su_l0__cl76fb247e__6051d1a44ca6__ov_lanes1124 FF u_bound.u_lane3 l3 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=70.816162
+F2_INT slw_su_l0__cl76fb247e__6051d1a44ca6__ov_lanes1124 FF viol_paths=821 reg2reg_viol=819 reg2reg_worst_viol=-70.078804 all_wns=-104.68961850394845
+F2_EX slw_su_l0__cl76fb247e__6051d1a44ca6__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane1_1_8/q[365]$_DFF_P_/QN -> u_bound.u_lane1/ot_fcap_00022_ff/D -70.078804
+F2_EX slw_su_l0__cl76fb247e__6051d1a44ca6__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane1_1_8/q[372]$_DFF_P_/QN -> u_bound.u_lane1/ot_fcap_00029_ff/D -69.589722
+F2_EX slw_su_l0__cl76fb247e__6051d1a44ca6__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane1_1_8/q[136]$_DFF_P_/QN -> u_bound.u_lane1/u_u_lrly1.c_wrom[136]$_DFF_P_/D -66.232185
+F2_EX slw_su_l0__cl76fb247e__6051d1a44ca6__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane1_1_8/q[360]$_DFF_P_/QN -> u_bound.u_lane1/ot_fcap_00017_ff/D -65.394020
+rc 0 slw_su_l0__cl1e5219ea__6893bd29d5f8__ov_lanes1124 FF
+F2_OVERLAY 6893bd29d5f8
+F2 slw_su_l0__cl1e5219ea__6893bd29d5f8__ov_lanes1124 FF u_bound.u_lane0 l0 data=761 viol=416 reg_start=416 worst_viol=-47.776505 worst_in=-47.776505
+F2 slw_su_l0__cl1e5219ea__6893bd29d5f8__ov_lanes1124 FF u_bound.u_lane1 l1 data=761 viol=294 reg_start=294 worst_viol=-75.334404 worst_in=-75.334404
+F2 slw_su_l0__cl1e5219ea__6893bd29d5f8__ov_lanes1124 FF u_bound.u_lane2 l2 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=86.096268
+F2 slw_su_l0__cl1e5219ea__6893bd29d5f8__ov_lanes1124 FF u_bound.u_lane3 l3 data=761 viol=0 reg_start=0 worst_viol=0 worst_in=37.368721
+F2_INT slw_su_l0__cl1e5219ea__6893bd29d5f8__ov_lanes1124 FF viol_paths=729 reg2reg_viol=727 reg2reg_worst_viol=-75.334404 all_wns=-75.33440568156635
+F2_EX slw_su_l0__cl1e5219ea__6893bd29d5f8__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane1_1_8/q[364]$_DFF_P_/QN -> u_bound.u_lane1/ot_fcap_00021_ff/D -75.334404
+F2_EX slw_su_l0__cl1e5219ea__6893bd29d5f8__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane1_1_8/q[359]$_DFF_P_/QN -> u_bound.u_lane1/ot_fcap_00016_ff/D -69.390747
+F2_EX slw_su_l0__cl1e5219ea__6893bd29d5f8__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane1_1_8/q[357]$_DFF_P_/QN -> u_bound.u_lane1/ot_fcap_00014_ff/D -69.370895
+F2_EX slw_su_l0__cl1e5219ea__6893bd29d5f8__ov_lanes1124 FF u_bound.u_ist_x_su_c_i__u_lane1_1_8/q[360]$_DFF_P_/QN -> u_bound.u_lane1/ot_fcap_00017_ff/D -68.840126
+F2_DONE
+ot-run: RAN on localhost (unit oth-ubuntu-2998340-1796511562): exit 0

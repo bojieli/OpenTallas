@@ -1,0 +1,106 @@
+ot-run: localhost      admits   172 GB (avail 301, reserve 0, fresh 0, peak 176.7, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 227/112 running 28 disk 304 GB 
+ot-run: -> localhost (will queue: admits 172 GB < 90 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/c31ceecfd79f (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on tolerant-swine as oth-ubuntu-3292857-1796512470 after 2 s
+rc 0 6893bd29d5f8 pub
+E 6893bd29d5f8 pub u_bound.u_lane2 IN viol=0 reg=0 worst_reg=0 min=88.353981
+E 6893bd29d5f8 pub u_bound.u_lane2 OUT viol=0 reg=0 worst_reg=0 min=27.980646
+E 6893bd29d5f8 pub u_bound.u_lane0 IN viol=0 reg=0 worst_reg=0 min=39.916321
+E 6893bd29d5f8 pub u_bound.u_lane0 OUT viol=0 reg=0 worst_reg=0 min=76.184029
+E 6893bd29d5f8 pub u_bound.u_lane1 IN viol=0 reg=0 worst_reg=0 min=46.389282
+E 6893bd29d5f8 pub u_bound.u_lane1 OUT viol=0 reg=0 worst_reg=0 min=129.453949
+E 6893bd29d5f8 pub u_bound.u_lane3 IN viol=0 reg=0 worst_reg=0 min=33.158226
+E 6893bd29d5f8 pub u_bound.u_lane3 OUT viol=0 reg=0 worst_reg=0 min=76.133736
+E_WNS 6893bd29d5f8 pub hold_wns=-60.14183619613304 nviol=2
+rc 0 6051d1a44ca6 stale
+E 6051d1a44ca6 stale u_bound.u_lane1 IN viol=0 reg=0 worst_reg=0 min=61.346733
+E 6051d1a44ca6 stale u_bound.u_lane1 OUT viol=0 reg=0 worst_reg=0 min=235.054749
+E 6051d1a44ca6 stale u_bound.u_lane0 IN viol=0 reg=0 worst_reg=0 min=53.441402
+E 6051d1a44ca6 stale u_bound.u_lane0 OUT viol=0 reg=0 worst_reg=0 min=167.891205
+E 6051d1a44ca6 stale u_bound.u_lane3 IN viol=0 reg=0 worst_reg=0 min=79.613541
+E 6051d1a44ca6 stale u_bound.u_lane3 OUT viol=0 reg=0 worst_reg=0 min=148.187241
+E 6051d1a44ca6 stale u_bound.u_lane2 IN viol=0 reg=0 worst_reg=0 min=52.660500
+E 6051d1a44ca6 stale u_bound.u_lane2 OUT viol=0 reg=0 worst_reg=0 min=162.059235
+E_WNS 6051d1a44ca6 stale hold_wns=-104.68961850394845 nviol=2
+rc 0 6051d1a44ca6 pub
+E 6051d1a44ca6 pub u_bound.u_lane1 IN viol=0 reg=0 worst_reg=0 min=50.140087
+E 6051d1a44ca6 pub u_bound.u_lane1 OUT viol=0 reg=0 worst_reg=0 min=139.503601
+E 6051d1a44ca6 pub u_bound.u_lane3 IN viol=0 reg=0 worst_reg=0 min=69.306587
+E 6051d1a44ca6 pub u_bound.u_lane3 OUT viol=0 reg=0 worst_reg=0 min=48.981068
+E 6051d1a44ca6 pub u_bound.u_lane0 IN viol=0 reg=0 worst_reg=0 min=41.173038
+E 6051d1a44ca6 pub u_bound.u_lane0 OUT viol=0 reg=0 worst_reg=0 min=69.105080
+E 6051d1a44ca6 pub u_bound.u_lane2 IN viol=0 reg=0 worst_reg=0 min=38.811371
+E 6051d1a44ca6 pub u_bound.u_lane2 OUT viol=0 reg=0 worst_reg=0 min=61.405216
+E_WNS 6051d1a44ca6 pub hold_wns=-104.68961850394845 nviol=2
+rc 0 436f85ce96ea pub
+E 436f85ce96ea pub u_bound.u_lane3 IN viol=0 reg=0 worst_reg=0 min=59.325905
+E 436f85ce96ea pub u_bound.u_lane3 OUT viol=0 reg=0 worst_reg=0 min=112.739151
+E 436f85ce96ea pub u_bound.u_lane1 IN viol=0 reg=0 worst_reg=0 min=16.209118
+E 436f85ce96ea pub u_bound.u_lane1 OUT viol=0 reg=0 worst_reg=0 min=85.037148
+E 436f85ce96ea pub u_bound.u_lane0 IN viol=0 reg=0 worst_reg=0 min=16.662060
+E 436f85ce96ea pub u_bound.u_lane0 OUT viol=0 reg=0 worst_reg=0 min=92.834572
+E 436f85ce96ea pub u_bound.u_lane2 IN viol=0 reg=0 worst_reg=0 min=62.802029
+E 436f85ce96ea pub u_bound.u_lane2 OUT viol=0 reg=0 worst_reg=0 min=42.914173
+E_WNS 436f85ce96ea pub hold_wns=5.385539258310302 nviol=0
+rc 0 436f85ce96ea stale
+E 436f85ce96ea stale u_bound.u_lane3 IN viol=0 reg=0 worst_reg=0 min=73.009071
+E 436f85ce96ea stale u_bound.u_lane3 OUT viol=0 reg=0 worst_reg=0 min=220.554047
+E 436f85ce96ea stale u_bound.u_lane1 IN viol=0 reg=0 worst_reg=0 min=26.625050
+E 436f85ce96ea stale u_bound.u_lane1 OUT viol=0 reg=0 worst_reg=0 min=189.069183
+E 436f85ce96ea stale u_bound.u_lane0 IN viol=0 reg=0 worst_reg=0 min=27.529993
+E 436f85ce96ea stale u_bound.u_lane0 OUT viol=0 reg=0 worst_reg=0 min=191.928940
+E 436f85ce96ea stale u_bound.u_lane2 IN viol=0 reg=0 worst_reg=0 min=76.651535
+E 436f85ce96ea stale u_bound.u_lane2 OUT viol=0 reg=0 worst_reg=0 min=143.906799
+E_WNS 436f85ce96ea stale hold_wns=5.385539258310302 nviol=0
+rc 0 6893bd29d5f8 stale
+E 6893bd29d5f8 stale u_bound.u_lane2 IN viol=0 reg=0 worst_reg=0 min=102.203148
+E 6893bd29d5f8 stale u_bound.u_lane2 OUT viol=0 reg=0 worst_reg=0 min=128.842056
+E 6893bd29d5f8 stale u_bound.u_lane0 IN viol=0 reg=0 worst_reg=0 min=50.235260
+E 6893bd29d5f8 stale u_bound.u_lane0 OUT viol=0 reg=0 worst_reg=0 min=171.444672
+E 6893bd29d5f8 stale u_bound.u_lane1 IN viol=0 reg=0 worst_reg=0 min=56.935097
+E 6893bd29d5f8 stale u_bound.u_lane1 OUT viol=0 reg=0 worst_reg=0 min=225.327530
+E 6893bd29d5f8 stale u_bound.u_lane3 IN viol=0 reg=0 worst_reg=0 min=43.627323
+E 6893bd29d5f8 stale u_bound.u_lane3 OUT viol=0 reg=0 worst_reg=0 min=182.988647
+E_WNS 6893bd29d5f8 stale hold_wns=-60.14183619613304 nviol=2
+rc 0 96fee7704ed7 pub
+E 96fee7704ed7 pub u_bound.u_lane2 IN viol=0 reg=0 worst_reg=0 min=8.491541
+E 96fee7704ed7 pub u_bound.u_lane2 OUT viol=0 reg=0 worst_reg=0 min=98.318718
+E 96fee7704ed7 pub u_bound.u_lane1 IN viol=0 reg=0 worst_reg=0 min=24.423269
+E 96fee7704ed7 pub u_bound.u_lane1 OUT viol=0 reg=0 worst_reg=0 min=109.054794
+E 96fee7704ed7 pub u_bound.u_lane3 IN viol=0 reg=0 worst_reg=0 min=48.508671
+E 96fee7704ed7 pub u_bound.u_lane3 OUT viol=0 reg=0 worst_reg=0 min=71.087883
+E 96fee7704ed7 pub u_bound.u_lane0 IN viol=0 reg=0 worst_reg=0 min=8.206990
+E 96fee7704ed7 pub u_bound.u_lane0 OUT viol=0 reg=0 worst_reg=0 min=122.929665
+E_WNS 96fee7704ed7 pub hold_wns=-3.381878124399623 nviol=2
+rc 0 3cf01dd8e66d stale
+E 3cf01dd8e66d stale u_bound.u_lane3 IN viol=0 reg=0 worst_reg=0 min=58.212852
+E 3cf01dd8e66d stale u_bound.u_lane3 OUT viol=0 reg=0 worst_reg=0 min=182.434937
+E 3cf01dd8e66d stale u_bound.u_lane0 IN viol=0 reg=0 worst_reg=0 min=56.963600
+E 3cf01dd8e66d stale u_bound.u_lane0 OUT viol=0 reg=0 worst_reg=0 min=141.033432
+E 3cf01dd8e66d stale u_bound.u_lane2 IN viol=0 reg=0 worst_reg=0 min=56.027462
+E 3cf01dd8e66d stale u_bound.u_lane2 OUT viol=0 reg=0 worst_reg=0 min=266.826508
+E 3cf01dd8e66d stale u_bound.u_lane1 IN viol=0 reg=0 worst_reg=0 min=41.462776
+E 3cf01dd8e66d stale u_bound.u_lane1 OUT viol=0 reg=0 worst_reg=0 min=174.376175
+E_WNS 3cf01dd8e66d stale hold_wns=-49.05571801722841 nviol=2
+rc 0 3cf01dd8e66d pub
+E 3cf01dd8e66d pub u_bound.u_lane3 IN viol=0 reg=0 worst_reg=0 min=46.386673
+E 3cf01dd8e66d pub u_bound.u_lane3 OUT viol=0 reg=0 worst_reg=0 min=82.605560
+E 3cf01dd8e66d pub u_bound.u_lane0 IN viol=0 reg=0 worst_reg=0 min=46.871231
+E 3cf01dd8e66d pub u_bound.u_lane0 OUT viol=0 reg=0 worst_reg=0 min=44.974831
+E 3cf01dd8e66d pub u_bound.u_lane2 IN viol=0 reg=0 worst_reg=0 min=45.641712
+E 3cf01dd8e66d pub u_bound.u_lane2 OUT viol=0 reg=0 worst_reg=0 min=161.074814
+E 3cf01dd8e66d pub u_bound.u_lane1 IN viol=0 reg=0 worst_reg=0 min=31.047331
+E 3cf01dd8e66d pub u_bound.u_lane1 OUT viol=0 reg=0 worst_reg=0 min=78.764496
+E_WNS 3cf01dd8e66d pub hold_wns=-49.05571801722841 nviol=2
+rc 0 96fee7704ed7 stale
+E 96fee7704ed7 stale u_bound.u_lane2 IN viol=0 reg=0 worst_reg=0 min=22.340464
+E 96fee7704ed7 stale u_bound.u_lane2 OUT viol=0 reg=0 worst_reg=0 min=199.466812
+E 96fee7704ed7 stale u_bound.u_lane1 IN viol=0 reg=0 worst_reg=0 min=34.019619
+E 96fee7704ed7 stale u_bound.u_lane1 OUT viol=0 reg=0 worst_reg=0 min=205.844849
+E 96fee7704ed7 stale u_bound.u_lane3 IN viol=0 reg=0 worst_reg=0 min=62.251011
+E 96fee7704ed7 stale u_bound.u_lane3 OUT viol=0 reg=0 worst_reg=0 min=171.626373
+E 96fee7704ed7 stale u_bound.u_lane0 IN viol=0 reg=0 worst_reg=0 min=17.919443
+E 96fee7704ed7 stale u_bound.u_lane0 OUT viol=0 reg=0 worst_reg=0 min=219.176682
+E_WNS 96fee7704ed7 stale hold_wns=-3.381878124399623 nviol=2
+E_DONE
+ot-run: RAN on localhost (unit oth-ubuntu-3292857-1796512470): exit 0

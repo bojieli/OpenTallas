@@ -1,0 +1,18 @@
+ot-run: DRAIN: epyc13 DRAINING (88 of 100000 GB scratch free): --dir /srv/opentallas-scratch2/claude/QC-NLCORE already holds data there, the job may run there
+ot-run: epyc13         admits   220 GB (avail 375, reserve 0, fresh 0, peak 68.5, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 174/96 running 31 disk 88 GB 
+ot-run: -> epyc13
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/193e964c8e2d (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 70G is charged 6G (SIMPLE_PEAK: MemAvailable 375 - 48 headroom - 108 expected growth of 31 running [stage peaks 108 GB over 31 build procs] (x0) - 6 unstarted = 214 GB vs expected peak 6 GB of class 'full.sh:c#' (p90 of its completed runs, else the request), admissible 214 GB); the cap stays 70G
+ot-heavy: admitted on mighty-parakeet as oth-ubuntu-1805309-1796507536 after 1 s
+SCAN_RC 0
+CHK_RC 0
+ODB_SHORT_SCAN qfd_tile_nl_a0c shapes 22118203 shorts 0 (pairs 0) macro_overlaps 9328 load 51s scan 93s
+markers 496
+     57 violation type: Corner Spacing
+    301 violation type: Lef58EolKeepOut
+     62 violation type: Lef58SpacingEndOfLine
+     63 violation type: Metal Spacing
+     13 violation type: Min Width
+orig 497 new 496 removed 1 added 0
+REMOVED Short | 	srcs: net:clknet_leaf_3_ck_de net:VDD | 	bbox = (79.2210, 1065.0880) - (79.2940, 1065.1200) on Layer M6
+ot-run: RAN on epyc13 (unit oth-ubuntu-1805309-1796507536): exit 0

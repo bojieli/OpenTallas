@@ -1,0 +1,381 @@
+{
+ "schema": "opentallas.odb_short_scan.v1",
+ "shapes": 22118203,
+ "shorts": 0,
+ "short_pairs": 0,
+ "macro_overlaps": 9328,
+ "per_layer": {
+  "M2": {
+   "shapes": 1284183,
+   "net": 0,
+   "macro": 0
+  },
+  "M3": {
+   "shapes": 1444516,
+   "net": 0,
+   "macro": 0
+  },
+  "M1": {
+   "shapes": 275230,
+   "net": 0,
+   "macro": 0
+  },
+  "V1": {
+   "shapes": 16124502,
+   "net": 0,
+   "macro": 0
+  },
+  "V2": {
+   "shapes": 946653,
+   "net": 0,
+   "macro": 0
+  },
+  "M4": {
+   "shapes": 623405,
+   "net": 0,
+   "macro": 8910
+  },
+  "V3": {
+   "shapes": 406438,
+   "net": 0,
+   "macro": 0
+  },
+  "M5": {
+   "shapes": 351875,
+   "net": 0,
+   "macro": 418
+  },
+  "V4": {
+   "shapes": 349018,
+   "net": 0,
+   "macro": 0
+  },
+  "M6": {
+   "shapes": 123018,
+   "net": 0,
+   "macro": 0
+  },
+  "M7": {
+   "shapes": 35277,
+   "net": 0,
+   "macro": 0
+  },
+  "V6": {
+   "shapes": 23452,
+   "net": 0,
+   "macro": 0
+  },
+  "V5": {
+   "shapes": 130600,
+   "net": 0,
+   "macro": 0
+  },
+  "RVTN": {
+   "shapes": 18,
+   "net": 0,
+   "macro": 0
+  },
+  "RVTP": {
+   "shapes": 18,
+   "net": 0,
+   "macro": 0
+  }
+ },
+ "sites": [],
+ "macro_sites": [
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5873",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[1\\].g_single.g_col\\[0\\].u_leaf:OBS",
+   "bbox_um": [
+    195.276,
+    172.752,
+    195.288,
+    172.776
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5874",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[0\\].g_single.g_col\\[0\\].u_leaf:OBS",
+   "bbox_um": [
+    195.276,
+    42.576,
+    195.288,
+    42.6
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5874",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[0\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    42.576,
+    268.332,
+    42.6
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5875",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[1\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    172.752,
+    268.332,
+    172.776
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5876",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[2\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    302.928,
+    268.332,
+    302.952
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5884",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[2\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    303.024,
+    268.332,
+    303.048
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5891",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[1\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    172.944,
+    268.332,
+    172.968
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5892",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[2\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    303.12,
+    268.332,
+    303.144
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5893",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[4\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    433.296,
+    268.332,
+    433.32
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5900",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[2\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    303.216,
+    268.332,
+    303.24
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5901",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[4\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    433.392,
+    268.332,
+    433.416
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5907",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[1\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    173.136,
+    268.332,
+    173.16
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5908",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[2\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    303.312,
+    268.332,
+    303.336
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5915",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[1\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    173.232,
+    268.332,
+    173.256
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5916",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[2\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    303.408,
+    268.332,
+    303.432
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5923",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[1\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    173.328,
+    268.332,
+    173.352
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5924",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[2\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    303.504,
+    268.332,
+    303.528
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5930",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[1\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    173.424,
+    268.332,
+    173.448
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5931",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[2\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    303.6,
+    268.332,
+    303.624
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  },
+  {
+   "cls": "macro",
+   "layer": "M4",
+   "a": "net5938",
+   "b": "inst:u_g.u_tile.u_tile.u_logic.g_rom_pipe.g_rph.g_rb\\[1\\].g_single.g_col\\[1\\].u_leaf:OBS",
+   "bbox_um": [
+    268.32,
+    173.52,
+    268.332,
+    173.544
+   ],
+   "w_nm": 12,
+   "h_nm": 24
+  }
+ ],
+ "truncated": true,
+ "block": "qfd_tile_nl_a0c",
+ "db": "/db/6_final.odb",
+ "source": "odb",
+ "stats": {
+  "nets": 114730,
+  "wired": 114686,
+  "fixed_wired": 1426,
+  "special": 2,
+  "macros": 18
+ },
+ "load_s": 49.0,
+ "scan_s": 90.1,
+ "macro_sites_truncated_from": 2000
+}

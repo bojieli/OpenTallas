@@ -113,6 +113,7 @@ def id_match(value, prefixes):
 def hold_identities(dnc_path, superseded=()):
     """-> (record id prefixes, ODB sha prefixes) of every HOLD row of the file (a C-MERGED-DRC hold whose key is superseded by a newer
     PASS holds nothing); an unreadable file holds nothing by identity"""
+    import os
     recs, odbs = set(), set()
     try:
         with open(dnc_path) as fh:
@@ -122,12 +123,41 @@ def hold_identities(dnc_path, superseded=()):
                     continue
                 if "KNOWN-DEFECT[C-MERGED-DRC]" in line and f[0].strip().rstrip("/") + "/" in superseded:
                     continue
+                if logic_released(f[2], os.path.join(os.path.dirname(str(dnc_path)), "MERGED-DRC.tsv")):
+                    continue
                 r, o = hold_ids(f[2])
                 recs |= r
                 odbs |= o
     except (OSError, UnicodeError):
         return set(), set()
     return recs, odbs
+
+
+# COUNT-INTEG 12-05 (COORD): a merged-DRC PASS is FALSE when a filled hard core leaves LOGIC cells empty (qfd_tile_nk_a0c with
+# ot_qwen_tile_node / ot_qwen_tile_lsl_rawfault_m3 empty while the parent verdict listed no empty cell).  Such records are held
+# by evidence rows of class LOGIC_EMPTY_HOLD naming "record <id>" (and optionally "database <odb>"); a hold of that class ends by
+# itself once the LATEST decisive verdict of that record / database is a PASS the queue marked FILLED_MARK.  The row is never edited.
+LOGIC_EMPTY_HOLD = "KNOWN-DEFECT[C-MDRC-LOGIC-EMPTY]"
+FILLED_MARK = "nested_logic=filled"
+
+
+def logic_released(reason, verdicts_path):
+    import re
+    reason = str(reason or "")
+    if "KNOWN-DEFECT[C-MDRC-LOGIC-EMPTY]" not in reason:
+        return False
+    keys = re.findall(r"\b(?:record|database) ([0-9a-f]{12,64})\b", reason)
+    last = None
+    try:
+        with open(verdicts_path) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if len(f) >= 6 and not line.startswith("#") and f[5] in ("PASS", "FAIL") and any(
+                        f[0].startswith(k) or f[1].startswith(k) for k in keys):
+                    last = f
+    except OSError:
+        return False
+    return bool(last) and last[5] == "PASS" and "nested_logic=filled" in "\t".join(last[6:])
 
 
 def hold_key(where, die, element):

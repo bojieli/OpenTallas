@@ -1,0 +1,69 @@
+ot-run: localhost      admits   405 GB (avail 540, reserve 0, fresh 0, peak 184.7, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 149/112 running 16 disk 421 GB 
+ot-run: -> localhost
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/193e964c8e2d (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on tolerant-swine as oth-ubuntu-1631803-1796507479 after 2 s
+rc 1 qkd_ahub__0ad80942c984 new
+rc 0 qkd_ahub__1b7a7fc59278 new
+P2_WNS qkd_ahub__1b7a7fc59278 new hold_wns=-97.15864263091633 nviol=904
+rc 0 qkd_ahub__4627d6c4f645 new
+P2_WNS qkd_ahub__4627d6c4f645 new hold_wns=-97.15864263091633 nviol=904
+rc 0 qkd_ahub__eco-kvahub-e new
+P2_WNS qkd_ahub__eco-kvahub-e new hold_wns=-94.38561081565398 nviol=908
+rc 0 col_h9_r2__t1__clce45cab5__pv7a260fc0__85751f318cfc new
+P2_WNS col_h9_r2__t1__clce45cab5__pv7a260fc0__85751f318cfc new hold_wns=-52.52170941386729 nviol=321
+rc 0 sle_st_a_v1__cl67389ecd__7d1d2be3bf84 old
+P2_WNS sle_st_a_v1__cl67389ecd__7d1d2be3bf84 old hold_wns=-84.52565070562046 nviol=1038
+rc 0 sle_st_a_v1__cl67389ecd__7d1d2be3bf84 new
+P2_WNS sle_st_a_v1__cl67389ecd__7d1d2be3bf84 new hold_wns=-84.52565070562046 nviol=1038
+rc 0 sle_st_a_v1__cl67389ecd__9c48bfdf2bd2 new
+P2_WNS sle_st_a_v1__cl67389ecd__9c48bfdf2bd2 new hold_wns=-77.53227257883559 nviol=1038
+rc 0 sle_st_a_v1__cl67389ecd__9c48bfdf2bd2 old
+P2_WNS sle_st_a_v1__cl67389ecd__9c48bfdf2bd2 old hold_wns=-77.53227257883559 nviol=1038
+rc 0 sle_st_a_v1__cl989804f6__cl18eece69__0be5e8840ff4 new
+P2_WNS sle_st_a_v1__cl989804f6__cl18eece69__0be5e8840ff4 new hold_wns=-85.32685703233048 nviol=1036
+rc 0 sle_st_a_v1__cl989804f6__cl18eece69__0be5e8840ff4 old
+P2_WNS sle_st_a_v1__cl989804f6__cl18eece69__0be5e8840ff4 old hold_wns=-85.32685703233048 nviol=1036
+rc 0 sle_st_a_v1__cl989804f6__cl18eece69__a5b1f9bde228 new
+P2_WNS sle_st_a_v1__cl989804f6__cl18eece69__a5b1f9bde228 new hold_wns=10.35346812423916 nviol=0
+rc 0 sle_st_a_v1__cl989804f6__cl18eece69__a5b1f9bde228 old
+P2_WNS sle_st_a_v1__cl989804f6__cl18eece69__a5b1f9bde228 old hold_wns=10.35346812423916 nviol=0
+rc 0 sle_st_a_v1__cl989804f6__cled3c1d7b__966b6c064ef8 new
+P2_WNS sle_st_a_v1__cl989804f6__cled3c1d7b__966b6c064ef8 new hold_wns=-80.35287745089323 nviol=1036
+rc 0 sle_st_a_v1__cl989804f6__cled3c1d7b__966b6c064ef8 old
+P2_WNS sle_st_a_v1__cl989804f6__cled3c1d7b__966b6c064ef8 old hold_wns=-80.35287745089323 nviol=1036
+rc 137 slw_st_a_v1__clb036e152__7ff9d50463f5 new
+rc 137 sle_st_a_v1__cl989804f6__cled3c1d7b__2135e92441b5 old
+rc 137 sle_st_a_v1__cl989804f6__cled3c1d7b__2135e92441b5 new
+rc 0 slw_st_a_v1__clb036e152__aa44ea78c8ca old
+P2_WNS slw_st_a_v1__clb036e152__aa44ea78c8ca old hold_wns=11.309592196866829 nviol=0
+rc 0 slw_st_a_v1__clb036e152__aa44ea78c8ca new
+P2_WNS slw_st_a_v1__clb036e152__aa44ea78c8ca new hold_wns=11.309592196866829 nviol=0
+rc 0 slw_st_a_v1__clb036e152__e51172713063 old
+P2_WNS slw_st_a_v1__clb036e152__e51172713063 old hold_wns=-73.35772296726186 nviol=1036
+rc 0 slw_st_a_v1__clb036e152__e51172713063 new
+P2_WNS slw_st_a_v1__clb036e152__e51172713063 new hold_wns=-73.35772296726186 nviol=1036
+rc 0 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__0abf78b119ed new
+P2_WNS slw_st_a_v1__clfc5867a6__pvdf8e5ca4__0abf78b119ed new hold_wns=-71.08411110383491 nviol=1036
+rc 0 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__0abf78b119ed old
+P2_WNS slw_st_a_v1__clfc5867a6__pvdf8e5ca4__0abf78b119ed old hold_wns=-71.08411110383491 nviol=1036
+rc 0 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__51f4efbeac6d new
+P2_WNS slw_st_a_v1__clfc5867a6__pvdf8e5ca4__51f4efbeac6d new hold_wns=-70.6639194429109 nviol=1036
+rc 0 slw_st_a_v1__clfc5867a6__pvdf8e5ca4__51f4efbeac6d old
+P2_WNS slw_st_a_v1__clfc5867a6__pvdf8e5ca4__51f4efbeac6d old hold_wns=-70.6639194429109 nviol=1036
+rc 0 slw_st_a_v1__clfc5867a6__pvf82a6c28__0ec104dafe29 new
+P2_WNS slw_st_a_v1__clfc5867a6__pvf82a6c28__0ec104dafe29 new hold_wns=-63.133581948120494 nviol=1036
+rc 0 slw_st_a_v1__clfc5867a6__pvf82a6c28__0ec104dafe29 old
+P2_WNS slw_st_a_v1__clfc5867a6__pvf82a6c28__0ec104dafe29 old hold_wns=-63.133581948120494 nviol=1036
+rc 0 slw_st_a_v1__clfc5867a6__pvf82a6c28__7c70cadaf8c2 old
+P2_WNS slw_st_a_v1__clfc5867a6__pvf82a6c28__7c70cadaf8c2 old hold_wns=-64.28810287604144 nviol=1036
+rc 0 slw_st_a_v1__clfc5867a6__pvf82a6c28__7c70cadaf8c2 new
+P2_WNS slw_st_a_v1__clfc5867a6__pvf82a6c28__7c70cadaf8c2 new hold_wns=-64.28810287604144 nviol=1036
+rc 0 slw_su_l1__cla2a78701__913a48bbdc71 new
+P2_WNS slw_su_l1__cla2a78701__913a48bbdc71 new hold_wns=-75.4943471866905 nviol=6
+rc 0 slw_su_l1__clcc9d0155__221e2c49d93d new
+P2_WNS slw_su_l1__clcc9d0155__221e2c49d93d new hold_wns=-70.1492339244259 nviol=18
+rc 0 slw_su_l1__clcc9d0155__b576c3c0df0c new
+P2_WNS slw_su_l1__clcc9d0155__b576c3c0df0c new hold_wns=-59.140262368253175 nviol=10
+rc 137 slw_st_a_v1__clb036e152__7ff9d50463f5 old
+SWEEP_DONE
+ot-run: RAN on localhost (unit oth-ubuntu-1631803-1796507479): exit 0

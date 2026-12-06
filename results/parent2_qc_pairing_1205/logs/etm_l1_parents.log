@@ -1,0 +1,46 @@
+ot-run: localhost      admits   147 GB (avail 314, reserve 0, fresh 0, peak 242, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 194/112 running 27 disk 295 GB 
+ot-run: -> localhost (will queue: admits 147 GB < 60 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/c31ceecfd79f (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on tolerant-swine as oth-ubuntu-3561517-1796513401 after 3 s
+rc 0 913a48bbdc71 cons
+E 913a48bbdc71 cons u_bound.u_lane7 IN viol=0 reg=0 worst_reg=0 min=46.450539
+E 913a48bbdc71 cons u_bound.u_lane7 OUT viol=0 reg=0 worst_reg=0 min=67.189751
+E 913a48bbdc71 cons u_bound.u_lane6 IN viol=0 reg=0 worst_reg=0 min=44.315910
+E 913a48bbdc71 cons u_bound.u_lane6 OUT viol=0 reg=0 worst_reg=0 min=90.177170
+E 913a48bbdc71 cons u_bound.u_lane5 IN viol=0 reg=0 worst_reg=0 min=64.708519
+E 913a48bbdc71 cons u_bound.u_lane5 OUT viol=0 reg=0 worst_reg=0 min=120.566917
+E 913a48bbdc71 cons u_bound.u_lane4 IN viol=0 reg=0 worst_reg=0 min=50.826286
+E 913a48bbdc71 cons u_bound.u_lane4 OUT viol=0 reg=0 worst_reg=0 min=43.498150
+E_WNS 913a48bbdc71 cons hold_wns=-75.4943471866905 nviol=2
+rc 0 913a48bbdc71 pub
+E 913a48bbdc71 pub u_bound.u_lane5 IN viol=82 reg=82 worst_reg=-40.584286 min=-40.584286
+E 913a48bbdc71 pub u_bound.u_lane5 OUT viol=0 reg=0 worst_reg=0 min=139.862320
+E 913a48bbdc71 pub u_bound.u_lane4 IN viol=342 reg=342 worst_reg=-61.700924 min=-61.700924
+E 913a48bbdc71 pub u_bound.u_lane4 OUT viol=0 reg=0 worst_reg=0 min=65.490585
+E 913a48bbdc71 pub u_bound.u_lane7 IN viol=1 reg=1 worst_reg=-5.484058 min=-5.484058
+E 913a48bbdc71 pub u_bound.u_lane7 OUT viol=0 reg=0 worst_reg=0 min=60.497883
+E 913a48bbdc71 pub u_bound.u_lane6 IN viol=3 reg=3 worst_reg=-16.978947 min=-16.978947
+E 913a48bbdc71 pub u_bound.u_lane6 OUT viol=0 reg=0 worst_reg=0 min=94.670662
+E_WNS 913a48bbdc71 pub hold_wns=-75.4943471866905 nviol=430
+rc 0 221e2c49d93d pub
+E 221e2c49d93d pub u_bound.u_lane4 IN viol=172 reg=172 worst_reg=-52.357853 min=-52.357853
+E 221e2c49d93d pub u_bound.u_lane4 OUT viol=0 reg=0 worst_reg=0 min=57.915367
+E 221e2c49d93d pub u_bound.u_lane5 IN viol=108 reg=108 worst_reg=-55.924931 min=-55.924931
+E 221e2c49d93d pub u_bound.u_lane5 OUT viol=0 reg=0 worst_reg=0 min=131.448822
+E 221e2c49d93d pub u_bound.u_lane7 IN viol=0 reg=0 worst_reg=0 min=5.881573
+E 221e2c49d93d pub u_bound.u_lane7 OUT viol=0 reg=0 worst_reg=0 min=55.477734
+E 221e2c49d93d pub u_bound.u_lane6 IN viol=0 reg=0 worst_reg=0 min=27.765152
+E 221e2c49d93d pub u_bound.u_lane6 OUT viol=0 reg=0 worst_reg=0 min=84.027977
+E_WNS 221e2c49d93d pub hold_wns=-70.1492339244259 nviol=282
+rc 0 221e2c49d93d cons
+E 221e2c49d93d cons u_bound.u_lane6 IN viol=0 reg=0 worst_reg=0 min=46.966068
+E 221e2c49d93d cons u_bound.u_lane6 OUT viol=0 reg=0 worst_reg=0 min=100.546463
+E 221e2c49d93d cons u_bound.u_lane4 IN viol=0 reg=0 worst_reg=0 min=54.091843
+E 221e2c49d93d cons u_bound.u_lane4 OUT viol=0 reg=0 worst_reg=0 min=36.950638
+E 221e2c49d93d cons u_bound.u_lane5 IN viol=0 reg=0 worst_reg=0 min=50.916271
+E 221e2c49d93d cons u_bound.u_lane5 OUT viol=0 reg=0 worst_reg=0 min=111.397308
+E 221e2c49d93d cons u_bound.u_lane7 IN viol=0 reg=0 worst_reg=0 min=65.411438
+E 221e2c49d93d cons u_bound.u_lane7 OUT viol=0 reg=0 worst_reg=0 min=59.280941
+E_WNS 221e2c49d93d cons hold_wns=-70.1492339244259 nviol=2
+E_DONE
+ot-run: RAN on localhost (unit oth-ubuntu-3561517-1796513401): exit 0

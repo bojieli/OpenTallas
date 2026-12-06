@@ -607,6 +607,8 @@ def dnc_rows(path=None):
             st = f[1]
             if st == 'HOLD' and 'KNOWN-DEFECT[C-MERGED-DRC]' in ln and (h + ':' + d.rstrip('/') + '/') in sup:
                 st = 'CLEARED-SUPERSEDED'          # newer merged-DRC PASS of the same record(s); the row itself stays
+            if st == 'HOLD' and gate is not None and gate.logic_released(ln, pathlib.Path(path or COUNT_DNC).parent / 'MERGED-DRC.tsv'):
+                st = 'CLEARED-FILLED'              # COUNT-INTEG 12-05: a filled merged-DRC PASS ends a logic-empty evidence hold
             out.append(dict(host=h, dir=d.rstrip('/') + '/', state=st, reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
             if st == 'HOLD' and gate is not None:      # ECO-SHORT 12-05: the record id (and, for geometry defects, the database) the row names
                 out[-1]['rec_ids'], out[-1]['odb_ids'] = gate.hold_ids(out[-1]['reason'])

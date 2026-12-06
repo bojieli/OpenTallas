@@ -1,0 +1,18 @@
+ot-run: localhost      admits   139 GB (avail 311, reserve 0, fresh 0, peak 85.8, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 209/112 running 28 disk 298 GB 
+ot-run: -> localhost (will queue: admits 139 GB < 160 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/c31ceecfd79f (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on tolerant-swine as oth-ubuntu-3484344-1796513115 after 2 s
+STITCH_OK 436f85ce96ea {"modules": {"qfd_qc_su_lane_w_l0": {"core_nets": 279143, "port_nets": 1064, "c_scale": 1.0, "r_scale": 1.0, "port_nets_kept_in_core": 0}, "qfd_qc_su_lane_w_l1": {"core_nets": 278303, "port_nets": 1010, "c_scale": 1.0, "r_scale": 1.0, "port_nets_kept_in_core": 0}, "qfd_qc_su_lane_w_l2": {"core_nets"
+STITCH_OK 3cf01dd8e66d {"modules": {"qfd_qc_su_lane_w_l0": {"core_nets": 279143, "port_nets": 1064, "c_scale": 1.0, "r_scale": 1.0, "port_nets_kept_in_core": 0}, "qfd_qc_su_lane_w_l1": {"core_nets": 278303, "port_nets": 1010, "c_scale": 1.0, "r_scale": 1.0, "port_nets_kept_in_core": 0}, "qfd_qc_su_lane_w_l2": {"core_nets"
+rc 0 436f85ce96ea
+ST_REGS 192597
+ST_WNS 4.046985 u_bound.u_lane3/u_u_rsq3.u_rsq.g_nr[1].g_h.d_h.genblk1.g_line.line[291]$_DFF_P_/QN -> u_bound.u_lane3/u_u_rsq3.u_rsq.g_nr[1].g_h.d_h.genblk1.g_line.line[323]$_DFF_P_/D
+ST_NVIOL 0
+ST_COMPLETE
+rc 0 3cf01dd8e66d
+ST_REGS 223198
+ST_WNS 3.453293 u_bound.u_ist_x_su_c_i__u_lane3_3_5/q[463]$_DFF_P_/QN -> u_bound.u_ist_x_su_c_i__u_lane3_3_6/q[463]$_DFF_P_/D
+ST_NVIOL 0
+ST_COMPLETE
+ST_DONE
+ot-run: RAN on localhost (unit oth-ubuntu-3484344-1796513115): exit 0
