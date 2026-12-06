@@ -15288,3 +15288,4 @@
   [redirect] FP-CONVERGE-QC -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 00:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC slw_fe_v1__clfe325744__cl08d14f0d GRT owner kw43-wave-1109n (60 min since queued, epyc13). 
 - 2026-12-06 00:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: S81 slice_station__t17 GRT owner kw43-wave-1109n (64 min since queued, intel2). 
+- 2026-12-06 01:00 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC sle_fw_v2__cl69f5e854 GRT owner NEARMISS (60 min since queued, epyc13). 
