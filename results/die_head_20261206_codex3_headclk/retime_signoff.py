@@ -2,6 +2,7 @@
 from functools import wraps
 import json
 import math
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -55,8 +56,11 @@ def post_timing(part, out):
         hold = 'internal FF hold >= 0 ps (zero violating endpoints)'
     else:
         hold = f'internal FF hold {core_wns:+.2f} ps ({int(core_n)} violating endpoints)'
+    slew = os.environ.get('CODEX3_LOCAL_SLEW_PS')
+    basis = (f'site-checked local clock RCX at {slew} ps entry slew (ck_b284 scope)'
+             if slew else 'site-checked full-root scoped die-clock RCX')
     text = (f'{part} EXTRACTED TT setup {setup:+.2f} ps, {hold}. '
-            'Partition detailed-route SPEF and site-checked scoped die-clock RCX rows. '
+            f'Partition detailed-route SPEF and {basis}. '
             f'| {socket.gethostname().split(".")[0]}:{record}')
     append = """cd ~/coord/lanes/posts && IFS= read -r entry &&
 printf '%s | CODEX3-HEADCLK | %s\n' "$(TZ=America/Los_Angeles date '+%F %R %Z')" "$entry" >> MILESTONES.md"""

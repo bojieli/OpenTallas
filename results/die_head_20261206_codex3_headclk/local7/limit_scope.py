@@ -53,6 +53,9 @@ Path('export_local.py').write_text(export)
 extract = Path('../out/extract.tcl').read_text()
 driver = 'set_driving_cell -lib_cell BUFx24_ASAP7_75t_R -pin Y [get_ports root]'
 assert extract.count(driver) == 1
-Path('extract_local.tcl').write_text(extract.replace(
-    driver, 'set_input_transition $::env(START_SLEW_PS) [get_ports root]'
-))
+extract = extract.replace(driver, 'set_input_transition $::env(START_SLEW_PS) [get_ports root]')
+write_spef = 'write_spef /out/combo_$::env(CORNER).spef\n'
+assert extract.count(write_spef) == 1
+archive_spef = ('file copy -force /out/combo_$::env(CORNER).spef '
+                '/out/combo_$::env(CORNER)-$::env(START_SLEW_PS).spef\n')
+Path('extract_local.tcl').write_text(extract.replace(write_spef, write_spef + archive_spef))

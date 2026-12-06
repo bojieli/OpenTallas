@@ -133,3 +133,13 @@ native FastRoute with 0.06 M2/M3 and 0.025 upper-layer reductions,
 without the separate conservative per-GCell PG adjustment. Existing
 physical PG and OBS geometry is retained. The arm skips incremental
 GRT timing repair and continues to native DRT.
+
+The epyc10 full-root clock retry also exited 137, during track
+assignment under the 224 GB allocation. It emitted no routed clock
+database or SPEF. The current timing7 services are a local-root
+sensitivity check. They run only after a partition has an exported
+detail route and local7 has six complete tap-arrival samples. Each
+30, 120, and 300 ps entry-slew sample binds the exact physical R/H
+tap sites, uses its own clock SPEF and the partition's detailed-route
+SPEF, and preserves the standard TT/FF checks. The result identifies
+the ck_b284 stimulus scope. Full-root timing remains open.
