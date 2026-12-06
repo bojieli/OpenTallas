@@ -14,7 +14,9 @@ sign-off).  Row status:
   STALE          it differs from the exported view of the newest child record (the parent was closed against an older
                  or unexported child generation: the Q4 class; the pair needs a flat or ETM re-time)
   MATCH-OLDER    it is the exported view of an older child record and the newest child record has no exported view
-  UNRESOLVED     no record of the child element has an exported view lib (nothing to compare against)
+                 (an older generation by identity; the newest cannot be compared)
+  UNRESOLVED     the newest child record has no exported view lib and the consumed Liberty is no exported view of an
+                 older one either (nothing to compare against)
   NO-CHILD-RECORD  no INDEX element with the master's name
 Nothing here is a timing verdict: STALE says the pair was never timed together, not that it fails.
 """
@@ -106,7 +108,8 @@ def classify(consumed_ff, child_rows, libs):
         return "UNRESOLVED", hit, newest["record"]
     if newest["record"] in have:
         return ("MATCH-NEWEST" if consumed_ff in have[newest["record"]] else "STALE"), hit, newest["record"]
-    return ("MATCH-OLDER" if hit in {r["record"] for r in child_rows} else "STALE"), hit, newest["record"]
+    # the newest child record exported no view: only a positive match to an older exported view is a finding
+    return ("MATCH-OLDER" if hit in {r["record"] for r in child_rows} else "UNRESOLVED"), hit, newest["record"]
 
 
 def census(root):

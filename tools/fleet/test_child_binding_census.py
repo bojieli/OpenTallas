@@ -79,3 +79,13 @@ def test_index_and_children_block(tmp_path):
     assert C.main(["index", str(root), str(out)]) == 0 and json.loads(out.read_text())["schema"] == "opentallas.child_index.v1"
     doc = dict(children=dict(masters=[dict(master="lane", libs=dict(ff="aa", tt="bb"))]))
     assert C.parent_models(doc) == {"lane": {"ff": "aa", "tt": "bb"}}       # a current record's children block is read first
+
+
+def test_newest_child_without_view_is_not_called_stale(tmp_path):
+    """S81 col_h9/h10 12-05: the newest child record exported no view and the consumed Liberty matches no exported
+    view: nothing can be compared, so the row is UNRESOLVED, never STALE"""
+    root = export(tmp_path, [
+        ("lane", "a", "2026-11-04T10:00:00+00:00", {}, "lane a ff"),
+        ("lane", "b", "2026-12-03T10:00:00+00:00", {}, None),
+        ("parent", "p1", "2026-11-29T00:00:00+00:00", {"lane": "some unexported lane ff"}, None)])
+    assert rows(root)[("parent", digest("recp1")[:12], "lane")]["status"] == "UNRESOLVED"
