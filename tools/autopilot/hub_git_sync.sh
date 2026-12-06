@@ -31,6 +31,12 @@
 set -uo pipefail
 C=${HUB_SYNC_COORD:-$HOME/coord}; R=${HUB_SYNC_REPO:-$HOME/OpenTallas}; B=${HUB_SYNC_BRANCH:-coord/state}
 URL=git@github.com:bojieli/OpenTallas.git
+# Only this shell owns .coord.lock. Detached Git maintenance used to inherit fd 9
+# from ExecStartPre and keep the hub locked after the sync had exited.
+export GIT_CONFIG_COUNT=$(( ${GIT_CONFIG_COUNT:-0} + 2 ))
+export "GIT_CONFIG_KEY_$((GIT_CONFIG_COUNT-2))=gc.auto" "GIT_CONFIG_VALUE_$((GIT_CONFIG_COUNT-2))=0"
+export "GIT_CONFIG_KEY_$((GIT_CONFIG_COUNT-1))=maintenance.auto" "GIT_CONFIG_VALUE_$((GIT_CONFIG_COUNT-1))=false"
+git() { command git "$@" 9>&-; }
 # COORD-COMMIT-SPEED-1 11-13: lanes/handoff/<LANE>.md is lane-appended text like lanes/*.md; three dirty handoffs made the sync
 # FAIL 07:05-08:22 ("non-log local edits") while the autopilot read a stale checkout.
 # FLOW-HEALTH-2 11-19: a lane that appends to a root <LANE>-FIX-*.md in the hub tree (FABLE-FIX-QC.md, HUB-SYNC-FAILED 11:48-18:xx) is an append log too
@@ -113,7 +119,7 @@ fleet_alert() {   # HUB-SYNC-FAILED older than FLEET_AFTER_MIN: ONE FLEET line i
     "$(date '+%Y-%m-%d %H:%M %Z')" "$(hostname)" "$age" "$since" "$1" >> lanes/COORD-REVIEW-QUEUE.md
   : > "$mk"
   git commit -q -m "hub $(hostname): FLEET line, HUB-SYNC-FAILED ${age} min" -- lanes/COORD-REVIEW-QUEUE.md >/dev/null 2>&1 \
-    && timeout 60 git push -q origin "HEAD:$B" >/dev/null 2>&1 || true
+    && timeout 60 git push -q origin "HEAD:$B" >/dev/null 2>&1 9>&- || true
 }
 dedupe_latest() {   # HANDOFF.md: ONE "DIE-CI LATEST:" line (die_ci_cron.sh replaces it in place); $1 = the line to keep
   [ -f HANDOFF.md ] || return 0
