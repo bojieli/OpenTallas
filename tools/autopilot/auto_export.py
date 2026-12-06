@@ -163,7 +163,7 @@ def metadata_only_pass(rec):
 
 
 def routed_tier_pass(rec):
-    """TIER-ROUTED 12-06 (OWNER, narrowest path): True when a record that is NOT a clean sign-off (router DRC > 0 from 5_2_route.json) still meets
+    """TIER-ROUTED 12-06 (OWNER, narrowest path; OWNER tier ruling 12-06 b: router DRC ANY, 0 included, independent of timing): True when a record that is NOT a clean sign-off (router DRC count from 5_2_route.json, any value >= 0) still meets
     tier ROUTED: all-layer short scan of its own database = 0, macros powered (pg_connectivity / pg evidence), database hash bound (64 hex in
     the short-scan report, equal to inputs.odb_sha256 when the record carries one).  Such a record is exported with tier ROUTED and its DRC
     count, never as signed off (the counter's gates are untouched: the record's verdict stays NOT SIGNED and the INDEX source carries no
@@ -173,7 +173,7 @@ def routed_tier_pass(rec):
         return x if isinstance(x, dict) else {}
     drc = d(ch.get("drc"))
     n = drc.get("count")
-    if not isinstance(n, (int, float)) or isinstance(n, bool) or n <= 0 or "5_2_route" not in str(drc.get("source") or ""):
+    if not isinstance(n, (int, float)) or isinstance(n, bool) or n < 0 or "5_2_route" not in str(drc.get("source") or ""):
         return False
     ss = d(ch.get("short_scan")) or d(rec.get("short_scan"))
     h = ss.get("odb_sha256")

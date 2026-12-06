@@ -32,7 +32,13 @@ def test_never_counts_as_signed_off():
 
 
 def test_clean_records_do_not_take_the_tier_path_and_rules_unchanged():
-    assert not AE.routed_tier_pass(rec(drc=0))             # DRC 0 is the clean path, not this one
+    # OWNER tier ruling 12-06 b: router DRC 0 with timing open is a routed record too (it exports as tier ROUTED, never signed off)
+    r0 = rec(drc=0, tt=-200.0)
+    assert AE.routed_tier_pass(r0) and not AE.r_minimal_pass(r0) and not CS.counts_signed(r0)
+    assert not AE.routed_tier_pass(rec(drc=0, source=""))   # unbound / missing 5_2_route.json still fails
+    assert not AE.routed_tier_pass(rec(drc=-1))
+    assert not AE.routed_tier_pass(rec(drc=0, scan=None))   # DRC 0 does not waive the short scan
+    assert not AE.routed_tier_pass(rec(drc=None))           # no count at all
     assert not AE.metadata_only_pass(rec(drc=3))           # the clean gate still refuses DRC != 0
     assert AE.r_minimal_measured(rec(drc=3)) == "DRC 3 != 0"
 
