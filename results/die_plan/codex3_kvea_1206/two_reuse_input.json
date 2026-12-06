@@ -1,0 +1,17 @@
+{
+  "design": "kv3_hgcol_ea",
+  "period_ps": 833,
+  "input_latency_delta_cycles": 2,
+  "physical_alternative": "Retain native routes for nets whose endpoints are unchanged in the two-rank design.",
+  "native_source_odb": "8968c32e1b3f65eb903c545d09d653e0197de75516f355de6c9fa4863743fc66",
+  "global_source_odb": "fc49e8fffdbeb8f2ed5b477b68ebf09b23522d367b0a54abccb4a28913cc0dee",
+  "seed_odb": "b3aed03294f2fcc987635c4c9e74fa053416c00b5ed8204a33514e0f5db7d601",
+  "retained_native_wires": 32982,
+  "reopened_native_wires": 14801,
+  "corridor2_lef_sha_prefix": {"e0": "3161c991cebe", "e2": "ad774f5d732e", "e6": "4372cc780702"},
+  "host": "epyc9",
+  "run": "/srv/opentallas-scratch2/claude/CODEX3-KVEA/two_reuse",
+  "unit": "oth-ubuntu-183575-1796551265",
+  "status_at_commit": "DETAIL_ROUTE_ACTIVE",
+  "equivalence": "PENDING"
+}
