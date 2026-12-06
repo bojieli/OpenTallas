@@ -41,8 +41,17 @@ def sha256(path):
 
 
 def macro_name(lef):
+    # KITBIND-FIX 12-06: a LEF PROPERTYDEFINITIONS block declares "MACRO width INTEGER ;" (ot_rom_*.lef): that is a property type, not the
+    # cell, and it made a bogus hard core named "width" (merged_drc_required refused the gapped S81 column family)
+    indef = False
     with open(lef, errors="replace") as fh:
         for ln in fh:
+            if re.match(r"\s*PROPERTYDEFINITIONS\b", ln):
+                indef = True
+            elif re.match(r"\s*END\s+PROPERTYDEFINITIONS\b", ln):
+                indef = False
+            if indef:
+                continue
             m = re.match(r"\s*MACRO\s+(\S+)", ln)
             if m:
                 return m.group(1)

@@ -125,3 +125,16 @@ def test_kit_wave_layout_runner_beside_the_kit(tmp_path):
     assert "no staged script runs the merged DRC step" in issues(KB.check_kit(k))          # a sibling runner without the step does not count
     (k.parent / "run_kit.sh").write_text("python3 -I /work/merged_gds_drc.py kit --kit /work --local\n")
     assert "merged DRC step" not in issues(KB.check_kit(k))
+
+
+def test_property_definitions_macro_is_not_a_core(tmp_path):
+    """KITBIND-FIX 12-06: ot_rom_*.lef PROPERTYDEFINITIONS lines (MACRO width INTEGER ;) are not macro names"""
+    k = mk(tmp_path, macros=("ot_foo_core",))
+    rom = LEF.replace("MACRO %s\n", "PROPERTYDEFINITIONS\n  MACRO width INTEGER ;\n  MACRO depth INTEGER ;\nEND PROPERTYDEFINITIONS\nMACRO %s\n")
+    (k / "macros" / "ot_rom_4096x72_m8.lef").write_text(rom % ("ot_rom_4096x72_m8", "ot_rom_4096x72_m8"))
+    assert KB.macro_name(k / "macros" / "ot_rom_4096x72_m8.lef") == "ot_rom_4096x72_m8"
+    assert KB.hard_cores(k) == ["ot_foo_core"]                      # the ROM is a generated memory, "width" is nothing
+    assert KB.check_kit(k)["verdict"] == "PASS"                     # the kit runner runs merged_gds_drc.py
+    (k / "run_kit.sh").unlink()
+    assert "no staged script runs the merged DRC step" in issues(KB.check_kit(k))   # a real hard core without the step still fails
+    assert "width" not in issues(KB.check_kit(k))
