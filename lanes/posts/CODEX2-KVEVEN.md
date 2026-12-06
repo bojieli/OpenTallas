@@ -1,0 +1,1 @@
+- 2026-12-05 18:08 PST START [CODEX2-KVEVEN -> COORD, KV-EVEN] ea 833 ps. Investigating moving the existing broadcast capture boundary into the east side channel while preserving the seam pin map, register count and logical latency. Base cor4b_ea gated views on epyc8. No heavy job launched yet.
