@@ -11,6 +11,9 @@ import os
 import odb
 
 
+CLOCK_PORTS = {"clk", "clk_t1", "clk_t2", "clk_t3", "clk_c1", "clk_c2", "clk_c3", "clk_c4"}
+
+
 def unary(master):
     return master.startswith(("BUF", "INV", "HB"))
 
@@ -88,18 +91,24 @@ def snapshot(filename, ingress):
             return root, parity ^ inverted, ranks + registered
         return driver, 0, 0
 
+    clock_counts = collections.Counter()
+    for instance, net in rank_clocks.items():
+        (kind, name), parity, ranks = source(net)
+        if kind != "port" or name not in CLOCK_PORTS or parity or ranks:
+            raise ValueError(f"{instance} clock is not a positive-edge tile clock: {source(net)}")
+        clock_counts[name] += 1
+
     area_um2 = nonblock_area / block.getDbUnitsPerMicron() ** 2
-    return inventory, {end: source(net) for end, net in endpoints.items()}, inputs, area_um2
+    return inventory, {end: source(net) for end, net in endpoints.items()}, inputs, area_um2, dict(clock_counts)
 
 
 def main():
     ingress = os.environ["VARIANT"] == "ingress"
-    before, sources, inputs, old_area = snapshot("/work/input.odb", False)
-    after, changed, _, area = snapshot("/work/cor.odb", ingress)
-    clocks = {"clk", "clk_t1", "clk_t2", "clk_t3", "clk_c1", "clk_c2", "clk_c3", "clk_c4"}
+    before, sources, inputs, old_area, _ = snapshot("/work/input.odb", False)
+    after, changed, _, area, clock_counts = snapshot("/work/cor.odb", ingress)
     mismatches = []
     classes = collections.Counter()
-    data_inputs = inputs - clocks
+    data_inputs = inputs - CLOCK_PORTS
     for end in sources.keys() | changed.keys():
         root, parity, ranks = sources.get(end, (("missing", ""), 0, 0))
         delayed = ingress and root[0] == "port" and root[1] in data_inputs
@@ -109,7 +118,7 @@ def main():
         classes["input rank" if delayed else "same cycle"] += 1
     summary = dict(original_cells=len(before), candidate_cells=len(after),
                    base_nonblock_area_um2=old_area, candidate_nonblock_area_um2=area,
-                   added_area_um2=area - old_area, inventory_equal=before == after, endpoints=dict(classes),
+                   added_area_um2=area - old_area, rank_flops_by_clock=clock_counts, inventory_equal=before == after, endpoints=dict(classes),
                    mismatches=len(mismatches), examples=sorted(mismatches)[:15])
     with open("/work/connectivity.json", "x") as f:
         json.dump(summary, f, indent=2)
