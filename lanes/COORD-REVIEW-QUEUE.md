@@ -76306,3 +76306,17 @@ Stamp note: the brief said "changed since 01:20" but hub time was 00:53; R7's "0
 S81 0-2 / 3-15 (re-signs excluded; t53 or t74 if routed timing holds; serdes t4 only if the hook reproduces). KV 0 / 0-1. QC 0-2 / 3-10 (su_l1 route done, sign-off running; node a0k10t unlocks nk parents if merged passes). HEAD 0 / 0. HBM parked.
 Not checked: merged marker validity, QC post-apply bind, epyc8/9/10 sshd -T, CODEX3 job internals, the -80 GB disk delta beyond one sample.
 - 2026-12-06 00:59 PST STATE NOT-READY [KV-PVALIGN] ot-run oth-ubuntu-4050921-1796547530 on civil-redfish: rc=1 after 21 s, ended 08:59:07, log /srv/opentallas-scratch2/claude/KV-PVALIGN/pB.otrun.log, cmd: --mem 120 --threads 16 --dir /srv/opentallas-scratch2/claude/KV-PVALIGN --hosts epyc10 -- ./run_pilot.sh pB ^kv3_pv_v3n$ | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=KV-PVALIGN die=qwen_kvsys plan=- seconds=0.2 why=[Errno 2] No such file or directory: 
+- 2026-12-06 00:59 PST RUN epyc9 oth-ubuntu-3187792-1796547093 guided TT STA, /srv/opentallas-scratch2/claude/CODEX2-KVPC/hold_route/checks/guided.receipt. Global-route estimate; detailed-route milestone tracked separately.
+2026-12-06T08:59:09+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=4_cts.odb | OT_HOLD_GATE INFO FF wns_ps -55.50 endpoints 9835 (true negative slack): inside the advisory pre-repair limit -242.0 but below the blocking hold limit 0.0 ps; not a PASS, repair_timing -hold and the routed FF hold sign-off decide
+epyc7 mus_pinonly active |     elapsed time = 02:00:04, memory = 30650.12 (MB).
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_place.odb | [WARNING STA-0450] virtual clock vclk can not be propagated.
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143

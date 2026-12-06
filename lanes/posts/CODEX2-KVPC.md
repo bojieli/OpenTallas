@@ -188,3 +188,4 @@
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 00:51 PST RUN epyc9 oth-ubuntu-3051548-1796546706 guided TT STA, /srv/opentallas-scratch2/claude/CODEX2-KVPC/checks/guided.receipt. Global-route estimate; detailed-route milestone tracked separately.
 - 2026-12-06 00:54 PST epyc9 /srv/opentallas-scratch2/claude/CODEX2-KVPC/checks/guided.receipt: OT_TT_SETUP_REPAIR measure TT setup wns -543.03 tns -96759.20 with global-route RC
+- 2026-12-06 00:59 PST RUN epyc9 oth-ubuntu-3187792-1796547093 guided TT STA, /srv/opentallas-scratch2/claude/CODEX2-KVPC/hold_route/checks/guided.receipt. Global-route estimate; detailed-route milestone tracked separately.
