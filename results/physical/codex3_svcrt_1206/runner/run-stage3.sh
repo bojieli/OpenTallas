@@ -4,7 +4,7 @@ source ../require-fleet.sh
 route=$(pwd -P)
 out="$route/synth"
 kit="$out/kit"
-export PATH="$route/../stock-reset/bin:$PATH"
+export PATH="$out/bin:$PATH"
 test -s "$kit/signoff/signoff.json"
 test -s "$out/audit/geometry.sha256"
 test ! -e "$kit/merged_gds_drc/verdict.json"

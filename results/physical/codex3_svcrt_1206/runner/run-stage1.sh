@@ -2,7 +2,19 @@
 set -euo pipefail
 source ../require-fleet.sh
 route=$(pwd -P)
-parent=$(realpath ../stock-reset)
+case "${1:-stock-reset}" in
+    stock-reset)
+        parent=$(realpath ../stock-reset)
+        seed_odb=4_1_cts.odb
+        seed_sdc=4_cts.sdc
+        ;;
+    t2-subtree)
+        parent=$(realpath ..)
+        seed_odb=4_1_before_tap_balance.odb
+        seed_sdc=4_1_before_tap_balance.sdc
+        ;;
+    *) echo "usage: $0 [stock-reset|t2-subtree]" >&2; exit 2 ;;
+esac
 out="$route/synth"
 kit="$out/kit"
 seed="$parent/synth/kit"
@@ -22,10 +34,16 @@ cp -al "$seed/macros" "$kit/macros"
 cp -a "$parent/synth/flow-scripts" "$SVC_ROUTE_SCRIPTS"
 cp -a "$seed/run/objects" "$kit/run/"
 cp -a "$parent/synth/provenance/." "$out/provenance/"
-cp -p "$seed/run/results/$rel/4_1_cts.odb" "$base/4_cts.odb"
-cp -p "$seed/run/results/$rel/4_cts.sdc" "$base/4_cts.sdc"
-cmp "$seed/run/results/$rel/4_1_cts.odb" "$base/4_cts.odb"
-cmp "$seed/run/results/$rel/4_cts.sdc" "$base/4_cts.sdc"
+seed_base="$seed/run/results/$rel"
+for f in "$seed_odb" "$seed_sdc"; do
+    test -s "$seed_base/$f"
+    test ! -e "$seed_base/$f.1"
+done
+# Route targets only read the immutable CTS or subtree result.
+ln "$seed_base/$seed_odb" "$base/4_cts.odb"
+ln "$seed_base/$seed_sdc" "$base/4_cts.sdc"
+printf '%s\n' "$seed_base/$seed_odb" "$seed_base/$seed_sdc" > "$out/provenance/stage1-source"
+printf '%s\n' "${1:-stock-reset}" > "$out/provenance/stage1-seed-kind"
 cat > "$kit/grt_stage1_pre.tcl" <<'TCL'
 source /work/grt_pre.tcl
 TCL
