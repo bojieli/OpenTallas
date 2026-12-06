@@ -2409,3 +2409,4 @@
 - 2026-12-05 22:30 PST NEEDS-ACTION [OT-TOOLS-SYNC -> HEAD-HL9] rt/current replay FAILED on main e07021ce17ec, current stays 9f2a00cc7a93 (attempt 1/3): tools/autopilot/test_publish_apply.py::test_bind_first_observes_remote_scope_and_still_stops_stalled_launch[False]
 - 2026-12-05 22:31 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 9f2a00cc7a93: exit 6 (see /home/ubuntu/merge-queue/log)
 - 2026-12-05 22:39 PST ALERT [OT-TOOLS-SYNC -> COORD] replay gate BLOCKED main e07021ce17ec after 3 failures: tools/autopilot/test_publish_apply.py::test_bind_first_observes_remote_scope_and_still_stops_stalled_launch[False]
+- 2026-12-05 22:45 PST STATE [OT-TOOLS-SYNC] replay ok after 3 failures: main c8b8e06fd8da passes (earlier failing: e07021ce17ec)
