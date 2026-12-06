@@ -1,0 +1,14 @@
+{
+  "tt": [
+    "SO STD_WNS_MAX 29.43",
+    "SO STD_WNS_MIN -184.10",
+    "SO STD_MIN_START port 3 other 18 reg 18 trunc 0 err 0 oport 0",
+    "SO STD_MIN_NONPORT n 18 wns -18.26 core_n 18 core_wns -18.26"
+  ],
+  "ff": [
+    "SO STD_WNS_MAX 91.69",
+    "SO STD_WNS_MIN -186.68",
+    "SO STD_MIN_START port 3 other 199 reg 199 trunc 0 err 0 oport 0",
+    "SO STD_MIN_NONPORT n 199 wns -37.90 core_n 199 core_wns -37.90"
+  ]
+}
