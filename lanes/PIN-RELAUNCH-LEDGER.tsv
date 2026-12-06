@@ -1,0 +1,57 @@
+ts	target_host	client_machine	client_pid	mem_gb	dir	dir_on_hosts	decision	result
+2026-12-06T07:57:03	epyc8	intel2	1158704	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_pc_v1__cl7f648944__r8422a4b86	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1033217	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_pc_v1__cl4ea58a5c__r8afe1e027	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1055912	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hg_v1p4	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1079522	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_pc_v1__cl23f6a148	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1090490	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hg_v1__r8dffc461a	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1112349	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hgi_v2__cl2862d491	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1134543	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hg_v1p3__r81da466fe	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1137228	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hg_v1p3__r838481cd7	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1141473	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hg_v1__r889141819	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1148476	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hg_v1__r88f4bfb40	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1149476	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hgi_v3	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1158704	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_pc_v1__cl7f648944__r8422a4b86	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1159016	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_pc__cl5a95b461__r85c02c25c	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1160197	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hg_v1p5	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1167113	16	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/serdes__t14/attempt_2	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1178260	16	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/serdes__t16/attempt_2	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1187889	16	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/serdes__t2/attempt_2	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1194214	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hgi_v2__cle0015330	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc8	epyc8	4099323	32	/srv/opentallas-scratch2/claude/CODEX3-TILES/bf04a	epyc8	dir only on one host	SKIP
+2026-12-06T07:57:03	epyc8	epyc8	4099300	32	/srv/opentallas-scratch2/claude/CODEX3-TILES/bf03	epyc8	dir only on one host	SKIP
+2026-12-06T07:57:03	epyc8	epyc8	4099208	32	/srv/opentallas-scratch2/claude/CODEX3-TILES/bf00	epyc8	dir only on one host	SKIP
+2026-12-06T07:57:03	epyc8	epyc8	4099257	32	/srv/opentallas-scratch2/claude/CODEX3-TILES/bf02	epyc8	dir only on one host	SKIP
+2026-12-06T07:57:03	epyc8	epyc8	4099493	32	/srv/opentallas-scratch2/claude/CODEX3-TILES/bf04b	epyc8	dir only on one host	SKIP
+2026-12-06T07:57:03	epyc8	intel2	1264865	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hg_v1p3__r8c662a835	epyc8	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:03	epyc9	epyc9	3556290	32	/srv/opentallas-scratch2/claude/CODEX3-TILES/spine-l3	epyc13,epyc8,epyc9	ok	RELAUNCHED 392573
+2026-12-06T07:57:04	epyc9	epyc9	3556262	32	/srv/opentallas-scratch2/claude/CODEX3-TILES/spine-l2	epyc13,epyc8,epyc9	ok	RELAUNCHED 393704
+2026-12-06T07:57:06	epyc9	epyc9	3578842	48	/srv/opentallas-scratch2/claude/CODEX3-COLHOLD/pv1489a898/hold2_cached	epyc9	dir only on one host	SKIP
+2026-12-06T07:57:06	epyc9	epyc9	3601930	12	/srv/opentallas-scratch2/claude/CODEX3-TILES	epyc13,epyc8,epyc9	ok	RELAUNCHED 394672
+2026-12-06T07:57:07	epyc9	intel2	634599	80	/srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/gen_et03p	epyc7,epyc9	ok	RELAUNCHED 1364792
+2026-12-06T07:57:09	epyc9	epyc9	3280799	64	/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/trimmed-prehat	epyc13,epyc9	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:09	epyc9	epyc9	3696718	48	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_leaf__t2_1206151103/gen/ot_s81sl_leaf__t2		parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:09	epyc9	intel2	777246	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hgi_v1__cl141fc26e	epyc9	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:09	epyc9	intel2	821048	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hgi_v4	epyc9	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:09	epyc9	epyc9	3379921	80	/srv/opentallas-scratch2/claude/CODEX3-KVPC/g3_early_native_ot6/kit	epyc9	dir only on one host	SKIP
+2026-12-06T07:57:09	epyc9	intel2	868346	16	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hgi_v7	epyc9	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:09	epyc9	epyc9	3696718	48	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_leaf__t2_1206151103/gen/ot_s81sl_leaf__t2		parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:09	epyc9	intel2	1021734	40	/srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/gen_et03p	epyc7,epyc9	ok	RELAUNCHED 1366781
+2026-12-06T07:57:11	epyc10	epyc10	2659839	60	/srv/opentallas-scratch2/claude/CODEX3-QCNODE/parent/timing	epyc10	dir only on one host	SKIP
+2026-12-06T07:57:11	epyc10	epyc8	2813745	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	ok	RELAUNCHED 203249
+2026-12-06T07:57:12	epyc10	epyc10	3636254	16	/srv/opentallas-scratch2/claude/PAIR-ELASTIC	epyc10,epyc7	parent consumes exit status (not detached)	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3670337	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3668475	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3671334	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3666178	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3672353	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3676209	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3675068	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3675533	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3679164	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3678561	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3685910	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3681645	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3683385	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3688513	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	3690478	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	multi-host list already	SKIP
+2026-12-06T07:57:12	epyc10	epyc8	2813745	12	/srv/opentallas-scratch2/claude/SVC-ARRIVAL/fable/ladder	epyc10,epyc7,epyc8,epyc9	ok	GONE
