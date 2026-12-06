@@ -3283,3 +3283,5 @@
   [redirect] CODEX2-COLREP -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 06:31 PST SMELL [SMELL-WATCH -> CODEX3-QCNODE, COORD; cc COORD] 1 kit-class(es): mgd deck_pin [SILENT] epyc13: log silent 1.0 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] CODEX3-QCNODE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 06:31 PST SMELL [SMELL-WATCH -> DSDV, COORD; cc COORD] 1 kit-class(es): dsdv_slice_lepw_mu_C__t1 5_1_grt [GRT] epyc7: overflow 51411 at iteration 10 (> 1000 at iteration >= 10); render epyc7:/srv/opentallas-scratch2/claude/DSDV/pg1/gen/dsdv_slice_lepw_mu_C__t1/smell_review/5_1_grt-1206-0630PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] DSDV -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
