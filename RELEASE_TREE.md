@@ -5,7 +5,7 @@
 Plans 11:36: count 152 flat (S81 50/58 + 4/205 types, HEAD 4/4 + 12/25, QC 16/19, KV 26/32, HBM 40/103). Merged I118-I126 since 10:40: QC coll_core fold + ring ff class (tag e-qc), KV PV taps (tag b-kv), HEAD l48ue (tag a-head), wave prune + resume fixes. 9 core gaps from CORE-FORMS-2 all owned. intel2 scratch2 142 after 49 GB move.
 
 <!-- BREAKDOWN BEGIN -->
-## FAILURES · unsigned cores and types by class (auto, 2026-12-05 18:10 PST)
+## FAILURES · unsigned cores and types by class (auto, 2026-12-05 18:14 PST)
 count_hourly (row 2026-12-05 18:05): signed any plan 634 | current plan 504 | deferred re-sign 11 (head 4, kv 1, qc 6) | retired-plan 119 (head 1, kv 14, qc 74, s81 30)
 - [ ] FAIL.S81.CORES 72/72 signed · open: none
 - [ ] FAIL.S81.TYPES 48/402 signed · kit rows: cancelled (superseded) 146 (col_h10_r0_p1__t1__cl574cc59d__pv67036687, +145) · held by die owner (plan event pending) 94 (bk_sel__t2, +93) · other flow error 76 (col_h10_r0_p4__t1__pv07945c1e, +75) · running (lint advisory) 16 (col_h10_r0_p1__t1__cl911743eb, +15) · stopped (ruling/infra) 6 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +5) · congestion 4 (s81sl_kv_leaf__t5, +3) · placed, route held 4 (s81sl_leaf__t24__cl81374cd8, +3) · macro placement 3 (svc_lo_dsdv_svc_rs__t2, +2) · timing after route 2 (col_h10_r1__t1__cl95b37463__pv0713a75a, +1) · stopped by the wave (not a kit failure) 2 (col_h9_r1__t1__cl49d7a23e__pvb2dac3cf, +1) · hold after CTS 1 (serdes__t1__clb45db5be)
@@ -19,17 +19,17 @@ count_hourly (row 2026-12-05 18:05): signed any plan 634 | current plan 504 | de
 - [ ] FAIL.HBM.TYPES 4/81 signed · kit rows: cancelled (superseded) 99 (NW_io, +98) · held by die owner (plan event pending) 7 (NE_io, +6)
 ### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 7 current-event (+2 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
 - [ ] STALE.S81 5 (cores 0, types 5) · by owner: S81-INT-R3 5
-  - type svc_hi_dsdv_svc_rs__t6_rs · CANCELLED geom SUPERSEDED @ 2026-12-03 17:50 (48.3h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_pvso_entry__t2_rs · CANCELLED gen_lint SUPERSEDED @ 2026-12-03 18:56 (47.2h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t5_att · CANCELLED preflight SUPERSEDED @ 2026-12-03 18:56 (47.2h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t3_rs · CANCELLED place HUNG @ 2026-12-04 00:17 (41.9h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t6_rs · CANCELLED geom SUPERSEDED @ 2026-12-03 17:50 (48.4h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_pvso_entry__t2_rs · CANCELLED gen_lint SUPERSEDED @ 2026-12-03 18:56 (47.3h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t5_att · CANCELLED preflight SUPERSEDED @ 2026-12-03 18:56 (47.3h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t3_rs · CANCELLED place HUNG @ 2026-12-04 00:17 (42h) · owner S81-INT-R3
   - type svc_hi_dsdv_svc_pvso_entry__t1_rs · CANCELLED place SUPERSEDED @ 2026-12-04 02:12 (40h) · owner S81-INT-R3
 - [ ] STALE.QC 1 (cores 0, types 1) · by owner: QC-PLAN 1
-  - type sle_fe_v2 · CANCELLED geom SUPERSEDED @ 2026-12-02 19:21 (70.8h) · owner QC-PLAN
+  - type sle_fe_v2 · CANCELLED geom SUPERSEDED @ 2026-12-02 19:21 (70.9h) · owner QC-PLAN
 - [ ] STALE.KV 3 (cores 2, types 1) · by owner: KIT-WAVE-1 1, UNCOUNTED-SIGNED 1, FAM-KV-HUBC-SYSC-R2 1
   - core qkd_hr_cdc_ch · no kit-wave row · owner UNCOUNTED-SIGNED
-  - core qkd_ahub · CANCELLED geom SUPERSEDED @ 2026-12-02 19:21 (70.8h) · owner KIT-WAVE-1
-  - type kv3_sys_c · CANCELLED preflight SUPERSEDED @ 2026-12-03 18:56 (47.2h) · owner FAM-KV-HUBC-SYSC-R2
+  - core qkd_ahub · CANCELLED geom SUPERSEDED @ 2026-12-02 19:21 (70.9h) · owner KIT-WAVE-1
+  - type kv3_sys_c · CANCELLED preflight SUPERSEDED @ 2026-12-03 18:56 (47.3h) · owner FAM-KV-HUBC-SYSC-R2
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
 - TOOLS-LAG qwen_compute 19 commits / missing none
 - TOOLS-LAG qwen_kvsys 19 commits / missing none
