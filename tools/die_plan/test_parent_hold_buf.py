@@ -1,0 +1,95 @@
+import sys
+from pathlib import Path
+import pytest
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import parent_hold_buf as B
+
+HDR = "die\ttype\trecord12\tclass\tport_or_lane_input\tsender\tinsts\tneg_bits_or_ep\tparent_worst_ff_hold_ps\tparent_min_arrival_ps_ff\trequired_min_arrival_ps_ff\trequired_added_min_delay_ps\tkit_in_min_assumed_ps\tkit_ff_hold_at_in_min_ps\tcounted_type_status\tnote\n"
+
+
+def row(die, t, port, need):
+    return f"{die}\t{t}\t-\tINPUT-PORT-START\t{port}\ts\t1\t1\t-1\t0\t0\t{need}\t-\t-\tx\tn\n"
+
+
+TOP = """module p (clk);
+    input clk;
+    wire [3:0] w_a;
+    wire w_b;
+    wire w_c;
+    wire [1:0] w_keep;
+    rx_t u0 (
+        .clk(clk),
+        .x_i(w_a),
+        .f_i(w_b),
+        .keep_i(w_keep),
+        .ok_i(w_c)
+    );
+    other_t u1 (
+        .x_i(w_a)
+    );
+endmodule
+"""
+
+
+@pytest.fixture
+def contracts(tmp_path):
+    p = tmp_path / "c.tsv"
+    p.write_text(HDR + row("HEAD", "rx_t", "x_i", 100.0) + row("HEAD", "rx_t", "x_i", 120.0)
+                 + row("HEAD", "rx_t", "f_i", 258.5) + row("HEAD", "rx_t", "ok_i", 0) + row("QC", "other_t", "x_i", 50))
+    return p
+
+
+def test_sizing_and_worst_sender(contracts):
+    c = B.load_contracts(contracts, "HEAD")
+    assert c == {"rx_t": {"x_i": 120.0, "f_i": 258.5}}          # max over rows, zero ask dropped, other die excluded
+    assert B.stages(258.5) == 8 and B.stages(120.0) == 4 and B.stages(0) == 0
+    assert B.stages(37.41 - 5) == 1 and B.stages(37.41 * 2 - 5 + 0.1) == 3
+
+
+def test_apply_bus_and_scalar(contracts):
+    c = B.load_contracts(contracts, "HEAD")
+    out, rec = B.apply(TOP, c)
+    assert rec["cells"] == 4 * 4 + 1 * 8 and rec["ports"] == 2 and rec["types"] == ["rx_t"]
+    assert ".x_i(phb_u0_x_i_s3)" in out and ".f_i(phb_u0_f_i_s7)" in out
+    assert ".keep_i(w_keep)" in out and ".ok_i(w_c)" in out        # untouched ports
+    assert "other_t u1 (\n        .x_i(w_a)" in out                # other types untouched
+    assert "wire [3:0] phb_u0_x_i_s0;" in out and "wire phb_u0_f_i_s0;" in out
+    # bit order: msb of the net lands on the msb of the chain bus
+    assert "HB4xp67_ASAP7_75t_R phb_u0_x_i_b3_h0 (.A(w_a[3]), .Y(phb_u0_x_i_s0[3]));" in out
+    assert "phb_u0_x_i_b0_h3 (.A(phb_u0_x_i_s2[0]), .Y(phb_u0_x_i_s3[0]));" in out
+    assert not B.check(out, c) and B.check(TOP, c)
+    again, rec2 = B.apply(out, c)                                  # idempotent
+    assert again == out and rec2["cells"] == 0 and len(rec2["skipped"]) == 2
+
+
+def test_complex_connection_refused(contracts):
+    c = B.load_contracts(contracts, "HEAD")
+    with pytest.raises(ValueError):
+        B.apply(TOP.replace(".f_i(w_b)", ".f_i({w_b, w_c})"), c)
+
+
+def test_cli(tmp_path, contracts):
+    top = tmp_path / "t.v"
+    top.write_text(TOP)
+    out = tmp_path / "o.v"
+    rc = B.main(["apply", "--top", str(top), "--contracts", str(contracts), "--die", "HEAD", "--out", str(out), "--receipt", str(tmp_path / "r.json")])
+    assert rc == 0 and B.main(["check", "--top", str(out), "--contracts", str(contracts), "--die", "HEAD"]) == 0
+    assert B.main(["check", "--top", str(top), "--contracts", str(contracts), "--die", "HEAD"]) == 1
+
+
+def test_module_form(contracts, tmp_path):
+    c = B.load_contracts(contracts, "HEAD")
+    out, rec = B.apply(TOP, c, form="module")
+    assert sorted(rec["modules"]) == ["phbchain_w1_k8", "phbchain_w4_k4"] and rec["cells"] == 24
+    assert "phbchain_w4_k4 phb_u0_x_i (\n        .a(w_a),\n        .y(phb_u0_x_i_o)\n    );" in out and ".x_i(phb_u0_x_i_o)" in out
+    assert "phbchain_w1_k8 phb_u0_f_i (\n        .a(w_b),\n        .y(phb_u0_f_i_o)\n    );" in out and not B.check(out, c)
+    v = rec["modules"]["phbchain_w4_k4"]
+    assert "input [3:0] a;" in v and "HB4xp67_ASAP7_75t_R h3_3 (.A(s2[3]), .Y(y[3]));" in v and "h0_0 (.A(a[0]), .Y(s0[0]))" in v
+    top = tmp_path / "t.v"; top.write_text(TOP)
+    assert B.main(["apply", "--top", str(top), "--contracts", str(contracts), "--die", "HEAD", "--form", "module",
+                   "--out", str(tmp_path / "o.v"), "--chains-v", str(tmp_path / "c.v"), "--receipt", str(tmp_path / "r.json")]) == 0
+    assert (tmp_path / "c.v").read_text().count("endmodule") == 2
+    d = tmp_path / "parts"
+    assert B.main(["apply", "--top", str(top), "--contracts", str(contracts), "--die", "HEAD", "--form", "module",
+                   "--out", str(tmp_path / "o2.v"), "--chains-v", str(d)]) == 0
+    assert (d / "phbchain_w4_k4" / "6_final.v").is_file() and (d / "phbchain_w1_k8" / "source_ilm.json").is_file()

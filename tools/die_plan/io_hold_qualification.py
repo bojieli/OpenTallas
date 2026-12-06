@@ -63,26 +63,6 @@ def kit_policy(inputs):
                 provisional_views_allowed=True)
 
 
-def port_hold_policy(record, ports):
-    """KW-FIX-24 (COORD 11-06 13:2x item 4): the io_hold_parent obligation for a kit whose every FF hold violator
-    starts at an input port.  Same record shape as kit_policy; an existing option-A policy (record io_hold or the
-    kit's sdc_lint_ctx) is kept and widened by the port-start ports."""
-    inputs = record.get('inputs') or {}
-    base = record.get('io_hold') or kit_policy(inputs)
-    if base:
-        base = dict(base)
-        base['input_ports'] = sorted(set(base.get('input_ports') or ()) | set(ports))
-        base.setdefault('port_start_hold_ports', sorted(set(ports)))
-        return base
-    budget = Path(inputs.get('kit') or '')/'budget.json'
-    meta = json.loads(budget.read_text()) if budget.is_file() else {}
-    return dict(mode='sender_min', die=meta.get('die'), receiver_type=meta.get('type'),
-                input_ports=sorted(set(ports)), plan_sha256=(meta.get('io_hold') or {}).get('plan_sha256'),
-                requirement='real parent FF hold and TT/FF related-pair CPPR',
-                provisional_views_allowed=True, basis='ff_hold_port_start_only',
-                port_start_hold_ports=sorted(set(ports)))
-
-
 def apply_obligation(record):
     policy = record.get('io_hold') or kit_policy(record.get('inputs') or {})
     if not policy: return record
@@ -119,11 +99,22 @@ def apply_obligation(record):
         rc=digest(sp) if sp and Path(sp).is_file() else None
         if not rc or any(r.get('receiver_spef_sha256')!=rc for r in rows):
             why.append('parent receiver parasitics differ from this routed kit')
-    record['parent_qualification']=dict(status='NEEDS_PARENT' if why else 'PASS',problems=why,
+    # PARENT-HOLD-BUF (OWNER 12-06: "the parent adds delay buffers; this is mechanical and should not block closure";
+    # COORD ruling: port-start hold is the parent's job).  The obligation stays on record (parent_qualification
+    # status CONTRACT, release_qualified False until a matching receipt), but missing / stale / failing parent PAPER
+    # (receipt absent, plan / netlist / parasitics digest, coverage, port-start hold) never withholds SIGNED: the
+    # parent closes it by tools/die_plan/parent_hold_buf.py chains.  Only a measured NEGATIVE parent TT setup on the
+    # kit's own ports is a real defect and keeps LOCAL_PASS_NEEDS_PARENT.
+    real = [w for w in why if w == 'parent lacks passing actual TT setup evidence' and receipt and any(
+            isinstance(r.get('setup_tt_ps'), (int, float)) and (r['setup_tt_ps'] < 0 or r.get('setup_neg')) for r in receipt.get('ports', []))]
+    status = 'PASS' if not why else 'NEEDS_PARENT' if real else 'CONTRACT'
+    record['parent_qualification']=dict(status=status,problems=why,blocks_closure=bool(real),
+        parent_hold_contract='tools/die_plan/parent_hold_buf.py' if why else None,
         provisional_views_allowed=True, release_qualified=not why and local=='SIGNED')
     record['release_qualified'] = not why and local=='SIGNED'
-    record.setdefault('checks',{})['io_hold_parent'] = dict(verdict='NOT RUN' if why else 'PASS', required=True, problems=why)
-    if why:
+    record.setdefault('checks',{})['io_hold_parent'] = dict(verdict='NOT RUN' if why else 'PASS', required=bool(real), problems=why,
+                                                           blocking=bool(real))
+    if real:
         if local=='SIGNED':record['verdict']='LOCAL_PASS_NEEDS_PARENT'
         record['reasons'].append('io_hold_parent: NEEDS_PARENT; '+'; '.join(why))
     return record

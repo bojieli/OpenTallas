@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""PARENT-HOLD-BUF: the parent adds the delay buffers (OWNER 12-06: "the parent adds delay buffers; this is mechanical
+and should not block closure").
+
+Reads lanes/PARENT-HOLD-CONTRACTS.tsv (die, type, port, sender, 'required_added_min_delay_ps' = the added FF min
+delay the parent must put in front of the receiver's input port) and rewrites a structural parent netlist so every
+connection of a contracted receiver input port runs through one chain of HB4xp67 cells per bit:
+
+    python3 tools/die_plan/parent_hold_buf.py apply --top parent.v --contracts PARENT-HOLD-CONTRACTS.tsv --die HEAD \
+        --out parent_buf.v --receipt parent_buf.json [--margin-ps 5] [--cell-ps 37.41] [--types t1,t2]
+    python3 tools/die_plan/parent_hold_buf.py plan  --contracts ... --die HEAD       # stage counts only
+    python3 tools/die_plan/parent_hold_buf.py check --top parent_buf.v --contracts ... --die HEAD   # chains present?
+
+Sizing: k = ceil((required_added_ps + margin_ps) / cell_ps).  cell_ps defaults to the abutted HB4xp67 FF minimum of
+die_sta_related.HB4_ABUTTED (37.41 ps; wire only slows a stage, so hold holds for any placement).  Per (type, port)
+the worst row over all senders wins (type-hardened, as hold_demand_die_sta).  The chain sits on the PARENT side of
+the receiver port (the receiver kit stays as signed).  A port is padded on every bit of every instance of the type;
+the setup cost (k x HB4 TT late) is reported per chain in the receipt, and the die STA (die_sta.py ilm/flat) is the
+judge of both slacks.  Port-start hold is the parent's job and never a closure blocker (io_hold_qualification).
+
+Parent hook: run `apply` on the structural parent (cluster top.v / die_top.v) before die_sta or before the final
+parent route/ECO; the receipt (schema opentallas.parent_hold_buf.v1) lists every chain."""
+import argparse
+import csv
+import json
+import math
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+SCHEMA = "opentallas.parent_hold_buf.v1"
+CELL = "HB4xp67_ASAP7_75t_R"
+CELL_FF_MIN_PS = 37.41           # die_sta_related.HB4_ABUTTED ff_early_ps
+CELL_TT_LATE_PS = 67.67          # die_sta_related.HB4_ABUTTED tt_late_ps
+CELL_AREA_UM2 = 0.1021
+MARGIN_PS = 5.0
+HB_PREFIX = "phb"                # instance / wire prefix of every cell this tool adds
+
+
+def load_contracts(path, die=None):
+    """{type: {port: required_added_ps}} (max over senders) for one die (None = all dies)."""
+    out = defaultdict(dict)
+    with open(path) as f:
+        for r in csv.DictReader(f, delimiter="\t"):
+            if die and r["die"] != die:
+                continue
+            need = float(r["required_added_min_delay_ps"])
+            if need <= 0:
+                continue
+            cur = out[r["type"]].get(r["port_or_lane_input"], 0.0)
+            out[r["type"]][r["port_or_lane_input"]] = max(cur, need)
+    return {t: dict(p) for t, p in out.items()}
+
+
+def stages(need_ps, cell_ps=CELL_FF_MIN_PS, margin_ps=MARGIN_PS):
+    return 0 if need_ps <= 0 else int(math.ceil((need_ps + margin_ps) / cell_ps - 1e-9))
+
+
+def _sid(s):
+    return re.sub(r"[^A-Za-z0-9_]", "_", s)
+
+
+WIRE = re.compile(r"^\s*wire\s*(?:\[\s*(\d+)\s*:\s*(\d+)\s*\])?\s*([^;]+);", re.M)
+INST = re.compile(r"^    (\S+) (\S+) \(\n(.*?)\n    \);", re.S | re.M)
+CONN = re.compile(r"\.(\w+)\(([^()]*)\)")
+
+
+def wire_widths(text):
+    """{net: (msb, lsb)} for every `wire [m:l] a, b;`; scalars map to None."""
+    w = {}
+    for m in WIRE.finditer(text):
+        rng = (int(m[1]), int(m[2])) if m[1] is not None else None
+        for n in m[3].split(","):
+            n = n.strip()
+            if n:
+                w[n] = rng
+    return w
+
+
+def _bits(expr, widths):
+    """[(net, index|None)] msb first of `net` / `net[i]`; None when not simple or undeclared."""
+    expr = expr.strip()
+    m = re.fullmatch(r"([A-Za-z_]\w*)\s*\[\s*(\d+)\s*\]", expr)
+    if m:
+        return [(m[1], int(m[2]))]
+    if re.fullmatch(r"[A-Za-z_]\w*", expr) and expr in widths:
+        rng = widths[expr]
+        if rng is None:
+            return [(expr, None)]
+        hi, lo = rng
+        step = -1 if hi >= lo else 1
+        return [(expr, i) for i in range(hi, lo + step, step)]
+    return None
+
+
+def chain_module(n, k):
+    """Verilog of the n-bit, k-stage HB4 chain module phbchain_w<n>_k<k> (ports a / y, the partition form)."""
+    rng = f"[{n - 1}:0] " if n > 1 else ""
+    L = [f"module phbchain_w{n}_k{k} (a, y);", f"    input {rng}a;", f"    output {rng}y;"]
+    L += [f"    wire {rng}s{s};" for s in range(k - 1)]
+    for i in range(n):
+        ix = f"[{i}]" if n > 1 else ""
+        for s in range(k):
+            src = f"a{ix}" if s == 0 else f"s{s - 1}{ix}"
+            dst = f"y{ix}" if s == k - 1 else f"s{s}{ix}"
+            L.append(f"    {CELL} h{i}_{s} (.A({src}), .Y({dst}));")
+    return "\n".join(L + ["endmodule", ""])
+
+
+def apply(text, contracts, cell_ps=CELL_FF_MIN_PS, margin_ps=MARGIN_PS, types=None, form="inline"):
+    """(new netlist text, receipt).  form 'inline': HB4 cells in the parent; 'module': one phbchain_w<n>_k<k>
+    instance per chain (receipt['modules'] = {name: verilog}; die_sta takes each as a partition).
+    Raises ValueError on a contracted connection that is not a simple net."""
+    widths = wire_widths(text)
+    decls, insts, chains, skipped, modules = [], [], [], [], {}
+
+    def repl(m):
+        mod, inst, body = m[1], m[2], m[3]
+        if mod not in contracts or (types and mod not in types):
+            return m[0]
+        new = body
+        for pm in list(CONN.finditer(body)):
+            port, expr = pm[1], pm[2]
+            need = contracts[mod].get(port)
+            if need is None:
+                continue
+            k = stages(need, cell_ps, margin_ps)
+            if not expr.strip():
+                skipped.append(dict(inst=inst, type=mod, port=port, why="open"))
+                continue
+            if expr.strip().startswith(HB_PREFIX + "_"):
+                skipped.append(dict(inst=inst, type=mod, port=port, why="already buffered"))
+                continue
+            bits = _bits(expr, widths)
+            if bits is None:
+                raise ValueError(f"{inst}.{port}({expr.strip()}): not a simple declared net or bit-select")
+            base = f"{HB_PREFIX}_{_sid(inst)}_{_sid(port)}"
+            n = len(bits)
+            rng = f"[{n - 1}:0] " if n > 1 else ""
+            if form == "module":
+                mname = f"phbchain_w{n}_k{k}"
+                modules[mname] = chain_module(n, k)
+                decls.append(f"    wire {rng}{base}_o;")
+                insts.append(f"    {mname} {base} (\n        .a({expr.strip()}),\n        .y({base}_o)\n    );")
+                new = new.replace(pm[0], f".{port}({base}_o)", 1)
+                chains.append(dict(inst=inst, type=mod, port=port, bits=n, stages=k, need_ps=need, module=mname,
+                                   ff_added_ps_model=round(k * cell_ps, 2), tt_cost_ps_model=round(k * CELL_TT_LATE_PS, 2)))
+                continue
+            for s in range(k):
+                decls.append(f"    wire {rng}{base}_s{s};")
+            for i, (net, idx) in enumerate(bits):
+                src = net if idx is None else f"{net}[{idx}]"
+                pos = n - 1 - i
+                for s in range(k):
+                    dst = f"{base}_s{s}" + (f"[{pos}]" if n > 1 else "")
+                    insts.append(f"    {CELL} {base}_b{pos}_h{s} (.A({src}), .Y({dst}));")
+                    src = dst
+            new = new.replace(pm[0], f".{port}({base}_s{k - 1})", 1)
+            chains.append(dict(inst=inst, type=mod, port=port, bits=n, stages=k, need_ps=need,
+                               ff_added_ps_model=round(k * cell_ps, 2), tt_cost_ps_model=round(k * CELL_TT_LATE_PS, 2)))
+        return m[0].replace(body, new, 1)
+
+    out = INST.sub(repl, text)
+    end = out.rfind("endmodule")
+    if end < 0:
+        raise ValueError("no endmodule in parent netlist")
+    if insts:
+        out = (out[:end] + "    // PARENT-HOLD-BUF delay chains (tools/die_plan/parent_hold_buf.py)\n"
+               + "\n".join(decls + insts) + "\n" + out[end:])
+    rec = dict(schema=SCHEMA, cell=CELL, cell_ff_min_ps=cell_ps, margin_ps=margin_ps, chains=chains, cells=sum(c["bits"] * c["stages"] for c in chains),
+               area_um2=round(sum(c["bits"] * c["stages"] for c in chains) * CELL_AREA_UM2, 3), form=form, modules=modules, skipped=skipped,
+               types=sorted({c["type"] for c in chains}), ports=len({(c["type"], c["port"]) for c in chains}))
+    return out, rec
+
+
+def check(text, contracts, types=None):
+    """[problem]: every connection of a contracted port must be driven from a phb_ chain."""
+    bad = []
+    for m in INST.finditer(text):
+        mod, inst = m[1], m[2]
+        if mod not in contracts or (types and mod not in types):
+            continue
+        for pm in CONN.finditer(m[3]):
+            if pm[1] in contracts[mod] and pm[2].strip() and not pm[2].strip().startswith(HB_PREFIX + "_"):
+                bad.append(f"{inst}.{pm[1]} not buffered")
+    return bad
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", choices=["apply", "plan", "check"])
+    ap.add_argument("--top")
+    ap.add_argument("--contracts", required=True)
+    ap.add_argument("--die")
+    ap.add_argument("--out")
+    ap.add_argument("--receipt")
+    ap.add_argument("--margin-ps", type=float, default=MARGIN_PS)
+    ap.add_argument("--cell-ps", type=float, default=CELL_FF_MIN_PS)
+    ap.add_argument("--form", choices=["inline", "module"], default="inline")
+    ap.add_argument("--chains-v", help="module form: file (suffix) = all phbchain_* modules, or a PARTS dir = one <module>/6_final.v each")
+    ap.add_argument("--types", help="comma list; default all contracted types of the die")
+    a = ap.parse_args(argv)
+    c = load_contracts(a.contracts, a.die)
+    types = set(a.types.split(",")) if a.types else None
+    if a.cmd == "plan":
+        for t, ports in sorted(c.items()):
+            for p, need in sorted(ports.items()):
+                print(f"{t}\t{p}\t{need}\t{stages(need, a.cell_ps, a.margin_ps)}")
+        return 0
+    text = Path(a.top).read_text()
+    if a.cmd == "check":
+        bad = check(text, c, types)
+        print("\n".join(bad) or "PASS")
+        return 1 if bad else 0
+    out, rec = apply(text, c, a.cell_ps, a.margin_ps, types, a.form)
+    Path(a.out).write_text(out)
+    if a.chains_v:
+        cv = Path(a.chains_v)
+        if cv.suffix:                                   # one file with every module
+            cv.write_text("\n".join(rec["modules"][m] for m in sorted(rec["modules"])))
+        else:                                           # a PARTS dir: <dir>/<module>/6_final.v + source_ilm.json (die_sta partition form)
+            for m, v in rec["modules"].items():
+                (cv / m).mkdir(parents=True, exist_ok=True)
+                (cv / m / "6_final.v").write_text(v)
+                (cv / m / "source_ilm.json").write_text(json.dumps(dict(module=m, type=m, clock_ports=[], cells=0, note="PARENT-HOLD-BUF chain")) + "\n")
+    if a.receipt:
+        Path(a.receipt).write_text(json.dumps({k: v for k, v in rec.items() if k != "modules"} | {"module_names": sorted(rec["modules"])}, indent=1) + "\n")
+    print(f"PARENT_HOLD_BUF chains {len(rec['chains'])} ports {rec['ports']} cells {rec['cells']} area_um2 {rec['area_um2']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

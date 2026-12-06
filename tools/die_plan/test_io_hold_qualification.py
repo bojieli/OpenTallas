@@ -46,8 +46,11 @@ def a_record(tmp_path):
 def test_signoff_defers_only_A_and_keeps_actual_views_available(tmp_path):
     r=a_record(tmp_path)
     signoff.evaluate(r)
-    assert r['local_verdict']=='SIGNED' and r['verdict']=='LOCAL_PASS_NEEDS_PARENT'
-    assert r['parent_qualification']['provisional_views_allowed']
+    # PARENT-HOLD-BUF: missing parent paper never withholds SIGNED; the contract stays on record
+    assert r['local_verdict']=='SIGNED' and r['verdict']=='SIGNED' and r['release_qualified'] is False
+    pq=r['parent_qualification']
+    assert pq['provisional_views_allowed'] and pq['status']=='CONTRACT' and pq['blocks_closure'] is False
+    assert pq['parent_hold_contract'].endswith('parent_hold_buf.py')
     legacy=record();signoff.evaluate(legacy)
     assert legacy['verdict']=='SIGNED' and 'parent_qualification' not in legacy
 
@@ -70,7 +73,11 @@ def test_matching_parent_receipt_is_required(tmp_path,mutation):
     if mutation=='wrong_die':proof['plan']='other'
     if mutation=='old_schema':proof['schema']='opentallas.io_hold_parent.v1'
     signoff.evaluate(r)
-    assert (r['verdict']=='SIGNED') == (mutation is None)
+    # a stale / partial / failing parent RECEIPT is paper (parent_hold_buf.py closes it); only a measured negative
+    # parent TT setup on the kit's own ports still holds the verdict
+    assert (r['verdict']=='SIGNED') == (mutation!='negative_setup')
+    assert r['release_qualified'] == (mutation is None)
+    assert r['parent_qualification']['blocks_closure'] == (mutation=='negative_setup')
 
 
 def test_budget_netlist_detection_requires_no_caller_flag(tmp_path):
