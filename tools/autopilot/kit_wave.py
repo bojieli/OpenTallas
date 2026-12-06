@@ -22419,7 +22419,8 @@ def visual_verdicts():
                     v[r[:3]] = r[3]
                     ts[r[:3]] = verdict_line_ts(ln)
                     if kit := re.search(r"(?:^|\s)kit=([^\s`]+)", ln):
-                        key = (*r[:3], kit[1])
+                        location = kit[1].rstrip(".,;")
+                        key = (*r[:3], location)
                         exact[key] = r[3]
                         if "GEOM VERDICT [AUTO-VISUAL-REVIEW" not in ln:
                             viewed[key] = r[3]
@@ -22765,9 +22766,13 @@ def exact_kit_visual_verdict(rec, viewed_only=False, index=None):
     visual_verdicts()
     key = (rec["die"], rec["item"], int(rec.get("attempt") or 0), kit)
     index = index or ("viewed" if viewed_only else "exact")
-    if index in ("viewed", "auto") and rec.get("started"):
-        # The coord log records minute precision. A previous launch can reuse a kit path.
-        build_minute = int(float(rec["started"])) // 60 * 60
+    # The coord log records minute precision. A previous launch can reuse a kit path.
+    build_minute = int(float(rec["started"])) // 60 * 60 if rec.get("started") else None
+    if index == "exact" and (_VISUAL_CACHE.get("viewed") or {}).get(key) == "BAD":
+        reviewed = (_VISUAL_CACHE.get("viewed_ts") or {}).get(key)
+        if build_minute is None or (reviewed is not None and reviewed >= build_minute):
+            return "BAD"
+    if index in ("viewed", "auto") and build_minute is not None:
         reviewed = (_VISUAL_CACHE.get(index + "_ts") or {}).get(key)
         if reviewed is None or reviewed < build_minute:
             return None
@@ -23256,7 +23261,11 @@ def auto_visual_review_step(AP, cfg, st):
     import auto_visual_review as AVR
     # every row the route gate can hold for a viewed placement is reviewed: required_route_review also covers current-event types of a die
     # with no (or a stale-event) review_before_route policy, which otherwise waited for a human reviewer forever (HEAD, after an adopt)
-    AVR.auto_review_pass(cfg, st, lambda c, r: review_before_route(c, r) or required_route_review(c, r), review_kit_location, log=AP.log)
+    def needs_automatic_review(c, r):
+        needs_review = review_before_route(c, r) or required_route_review(c, r)
+        return needs_review and exact_kit_visual_verdict(r, viewed_only=True) != "BAD"
+
+    AVR.auto_review_pass(cfg, st, needs_automatic_review, review_kit_location, log=AP.log)
     AVR.private_review_pass(cfg, st, log=AP.log)
     AVR.sample_request_pass(cfg, st, log=AP.log)       # explicit ACCEPT / HELD / NODATA answer to every wave sample GEOM REQ       # private kits: the measured verdict and the controller resume (OWNER 12-01)
 

@@ -433,7 +433,9 @@ def lane_verdict(text, kit, since):
     found = None
     for ln in text.splitlines():
         m = _LANE_LINE.match(ln)
-        if (m and "kit=" + kit in ln.split() and m[1] >= floor and not m[2].startswith("AUTO-VISUAL-REVIEW")
+        kit_word = "kit=" + kit
+        if (m and any(token.rstrip(".,;") == kit_word for token in ln.split()) and m[1] >= floor
+                and not m[2].startswith("AUTO-VISUAL-REVIEW")
                 and not m[2].startswith("CODEX-PLACEMENT-AGENT")):
             found = (m[3], m[2])
     return found
