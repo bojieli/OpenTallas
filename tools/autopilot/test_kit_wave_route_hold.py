@@ -34,6 +34,22 @@ class RouteHold(unittest.TestCase):
     def hold(self):
         self.cfg["dies"]["qc"]["route_hold_items"] = {"cbf_q0*": "native reset redesign"}
 
+    def test_capsule_capture_never_strands_a_reviewed_live_kit(self):
+        self.rec["kit"] = self.result["kit"] = "epyc13:/retained/work/gen/cbf_q01"
+        self.spec["work"] = "/retained/work"
+        self.result.update(odb="/retained/work/gen/cbf_q01/run/results/base/3_place.odb",
+                           preplace_lec={"verdict": "SKIPPED"})
+        (self.jd / "spec.json").write_text(json.dumps(self.spec))
+        (self.jd / "result.json").write_text(json.dumps(self.result))
+        self.ap.rpy_detached = lambda *_, **__: {"pending": True}
+        self.assertTrue(KW.placement_handoff_pending(self.ap, self.rec))
+        self.rec["route_handoff_requested_at"] -= KW.PLACE_HANDOFF_GRACE_S + 1
+        self.assertFalse(KW.placement_handoff_pending(self.ap, self.rec))
+        self.assertIn("still pending", self.logs[-1])
+        self.ap.rpy_detached = lambda *_, **__: {"error": "store disk floor"}
+        self.assertFalse(KW.placement_handoff_pending(self.ap, self.rec))
+        self.assertIn("store disk floor", self.logs[-1])
+
     def test_completed_geometry_hold_release_once_and_protect(self):
         self.hold()
         KW.collect(self.ap, self.cfg, self.st, self.notices)

@@ -58,9 +58,9 @@ def publish(work, kit, odb):
         # Preserve mode, mtime and same-path links. ORFS uses prerequisite times
         # on resume, and wave plandir uses links to independently pinned inputs.
         with tempfile.TemporaryDirectory(prefix="place-handoff-", dir=tmp_root) as temporary:
-            packed = Path(temporary) / "placement.tar"
+            packed = Path(temporary) / "placement.tar.zst"
             subprocess.run(["tar", "--format=pax", "--pax-option=delete=atime,delete=ctime",
-                            "-cf", str(packed), "."], check=True, timeout=360)
+                            "-I", "zstd -1 -T1", "-cf", str(packed), "."], check=True, timeout=360)
             odb_sha = store.sha_file(odb)
             if checkpoint_stat(odb) != before:
                 raise ValueError("placement checkpoint changed during archive")

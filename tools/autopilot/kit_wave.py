@@ -23116,6 +23116,7 @@ def kpg_rules_pass(AP, cfg, st):
 
 
 
+PLACE_HANDOFF_GRACE_S = 180
 PLACE_HANDOFF_PROBE = r"""
 import json, os, sys
 a = json.loads(sys.argv[1])
@@ -23164,7 +23165,11 @@ def placement_handoff_pending(AP, rec):
     result = AP.rpy_detached(identity["host"], PLACE_HANDOFF_PROBE,
                              {"action": "publish", "args": args}, "route-handoff-publish-" + key, timeout=20)
     if result.get("pending"):
-        return True
+        now = time.time()
+        started = rec.setdefault("route_handoff_requested_at", now)
+        if now - started < PLACE_HANDOFF_GRACE_S:
+            return True
+        result = {"error": "capture still pending after the route handoff grace period"}
     if (not result.get("error") and all(result.get(k) == identity[k] for k in ("work", "kit", "odb"))
             and all(re.fullmatch(r"[a-f0-9]{64}", str(result.get(k, ""))) for k in ("sha", "odb_sha256"))):
         PPV.write(Path(rec["dir"]) / "route_handoff.json", dict(result, host=identity["host"], event=identity["event"]))
