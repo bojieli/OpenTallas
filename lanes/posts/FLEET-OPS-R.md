@@ -2495,3 +2495,4 @@
 - 2026-12-06 11:16 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc9: the automatic cleanup timer has not completed a pass for 212 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc9
 - 2026-12-06 11:16 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the automatic cleanup timer has not completed a pass for 209 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc10
 - 2026-12-06 11:17 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the automatic cleanup timer has not completed a pass for 214 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc13
+- 2026-12-06 11:21 PST NEEDS-ACTION [OT-TOOLS-SYNC -> ROWS_KV_HGSTRIP] rt/current replay FAILED on main cdd31f803b59, current stays 32c12e29d15e (attempt 1/3): tools/autopilot/test_publish_apply.py::test_bind_first_observes_remote_scope_and_still_stops_stalled_launch[False]
