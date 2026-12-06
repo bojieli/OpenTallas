@@ -171,3 +171,35 @@ def test_free_core_between_cluster_members_joins_the_body_and_other_rows_still_s
     p, q = (D.CS.box(x) for x in new["partition_types"]["col_c"]["hard_cores"])
     assert q[0] - p[2] >= 50.0 - 1e-6
     assert all(one(g) for g in geoms(new).values())
+
+
+def test_reset_pick_keeps_the_place_and_prefers_the_same_depth():
+    import die_frame_reset as R
+    rel = [{"q": "rst_rl_1", "depth": 7, "xy": [10.0, 10.0]}, {"q": "rst_rl_2", "depth": 8, "xy": [100.0, 0.0]},
+           {"q": "rst_rl_3", "depth": 8, "xy": [900.0, 0.0]}, {"q": "rst_rl_4", "depth": 8, "xy": [101.0, 0.0]}]
+    assert R.pick(8, [110.0, 0.0], rel, 300.0)[0]["q"] == "rst_rl_4" and R.pick(8, [110.0, 0.0], rel, 300.0)[1] == "same_depth"
+    assert R.pick(8, [110.0, 0.0], rel, 300.0, ported={"rst_rl_4"})[0]["q"] == "rst_rl_2"       # a ported relay is never picked
+    r, c = R.pick(9, [12.0, 10.0], rel, 300.0)                                                  # no relay of that depth: nearest place
+    assert (r["q"], c) == ("rst_rl_1", "resited")
+    r, c = R.pick(7, [880.0, 0.0], rel, 300.0)                                                  # same depth exists but 880 um away
+    assert (r["q"], c) == ("rst_rl_3", "resited")
+    assert R.pick(8, [0.0, 0.0], [], 300.0) == (None, "unresolved")
+
+
+def test_reset_resite_rewrites_references_through_the_map(monkeypatch):
+    import die_frame_reset as R
+    import reset_anchor as RA
+    import reset_tree as RT
+    old = {"partition_types": {"t": {"clock": {"landing_local_resets": [{"raw": "rst_rl_5"}], "landing_contract": {"collector_egress_um": [{"node": "rst_rl_5"}]},
+                                               "reset_tree_anchor": {"tol_um": 300.0, "relays": {"rst_rl_5": {"depth": 3, "xy": [100.0, 50.0]}}}}}}}
+    new = copy.deepcopy(old)
+    tree = {"relays": [{"q": "rst_rl_9", "depth": 3, "xy": [100.0, 550.0]}, {"q": "rst_rl_5", "depth": 3, "xy": [100.0, 2000.0]}]}
+    monkeypatch.setattr(S, "Plan", lambda raw, path=None: None)
+    monkeypatch.setattr(RT, "wavefront", lambda P: True)
+    monkeypatch.setattr(RT, "for_type", lambda P, tn: tree)
+    monkeypatch.setattr(RA, "ported", lambda tr: set())
+    monkeypatch.setattr(RA, "record", lambda t, tr, root, tol: {"tol_um": tol, "relays": {n: 1 for n in sorted({c[k] for c, k in RA.refs(t)})}})
+    rep = R.resite(old, new, {"t": lambda q: [q[0], q[1] + 500.0]}, None, None)
+    ck = new["partition_types"]["t"]["clock"]
+    assert ck["landing_local_resets"][0]["raw"] == "rst_rl_9" and ck["landing_contract"]["collector_egress_um"][0]["node"] == "rst_rl_9"
+    assert list(ck["reset_tree_anchor"]["relays"]) == ["rst_rl_9"] and rep["classes"] == {"same_depth": 1} and not rep["errors"]

@@ -28,6 +28,10 @@ Partitions that are not --elastic (default: the --types regex) and are cut by a 
 S81: --elastic '^col_' --passive-x rigid --passive-y elastic  (x steps only arise inside the two column wings: the serdes
 rows under / over the wings stay whole and follow the middle; y steps cut every middle type).
 
+The reset side is re-derived after the move (die_frame_reset.py, --no-reset-post skips): every landing reference rst_rl_<k> and
+reset_tree_anchor follows its place through the map onto the re-solved tree, reset.die_relays are re-planned, tap window rows
+of the re-derived taps are filled.
+
 NOT recomputed here (the static gate lists them): path-length rows (relay_depth / relay_branch path_um and stages,
 internal_stations stage counts), sink_bins_file, die lane latency; a hop that crosses a new band is longer.
 --report lists per type what moved and every numeric row the walker did not know (so nothing is skipped silently)."""
@@ -601,7 +605,7 @@ def legalize_added_taps(new, tns, plan_path):
 
 
 def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None, grid=8.64, cross=True,
-          passive=("elastic", "elastic"), plan_path=None, retap=True, cluster_re=None):
+          passive=("elastic", "elastic"), plan_path=None, retap=True, cluster_re=None, reset_post=False, repo_root=None):
     """-> (new plan, report)"""
     F = Field(raw, types_re, elastic_re, gap, seam_gap, seam_re, grid, cross, passive, cluster_re)
     new = copy.deepcopy(raw)
@@ -700,6 +704,12 @@ def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None
         moved = legalize_added_taps(new, [tn for tn in maps if "taps" in rep["types"][tn]], plan_path)
         for tn, lst in moved.items():
             rep["types"][tn]["added_taps_resited"] = lst
+    # the reset side: landing references follow their place through the map, anchors re-recorded, die reset relays re-planned,
+    # tap window rows filled (die_frame_reset.py; PRE classes DERIVEDNAME / LANDREMAP / TAPOFF-MISSING)
+    if reset_post and plan_path:
+        import die_frame_reset as DR
+        root = repo_root or str(Path(plan_path).resolve().parents[3])
+        rep["reset_post"] = DR.post(raw, new, {tn: M.pt for tn, M in maps.items()}, plan_path, root)
     rep["unknown_rows"] = dict(sorted(unknown.items()))
     rep["types_changed"] = len(maps)
     return new, rep
@@ -720,11 +730,15 @@ def main(argv=None):
     ap.add_argument("--passive-y", choices=("elastic", "rigid"), default="elastic")
     ap.add_argument("--grid-um", type=float, default=8.64)
     ap.add_argument("--no-retap", action="store_true")
+    ap.add_argument("--no-reset-post", action="store_true", help="skip die_frame_reset.post (landing references / anchors re-sited "
+                    "through the map, reset.die_relays re-planned, tap window rows filled)")
+    ap.add_argument("--repo-root", help="tree root for repo-relative plan inputs (default: 3 levels above the plan)")
     ap.add_argument("--report")
     a = ap.parse_args(argv)
     raw = json.load(open(a.plan))
     new, rep = apply(raw, a.types, a.elastic, a.gap_um, a.seam_gap_um, a.seam_re, a.grid_um, not a.no_cross,
-                     (a.passive_x, a.passive_y), plan_path=a.plan, retap=not a.no_retap, cluster_re=a.cluster_re)
+                     (a.passive_x, a.passive_y), plan_path=a.plan, retap=not a.no_retap, cluster_re=a.cluster_re,
+                     reset_post=not a.no_reset_post, repo_root=a.repo_root)
     if rep["placement_errors"]:
         print("\n".join(rep["placement_errors"][:20]), file=sys.stderr)
         sys.exit("die_frame_stretch: %d placement errors, nothing written" % len(rep["placement_errors"]))
