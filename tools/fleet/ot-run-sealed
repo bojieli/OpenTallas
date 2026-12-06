@@ -34,12 +34,14 @@ import base64
 import json
 import os
 import re
+import select
 import signal
 import shlex
 import subprocess
 import sys
 import tempfile
 import time
+from contextlib import ExitStack, contextmanager
 
 DEFAULT_BACKEND = "/home/ubuntu/.local/lib/kw23/ot-run"
 
@@ -1040,6 +1042,49 @@ def run_sealed(argv, conf, orig):
     return subprocess.call([backend] + list(orig))
 
 
+class ReturnParentUnavailable(OSError):
+    pass
+
+
+def copy_back_spec(argv):
+    if "--job" not in argv:
+        return None
+    try:
+        with open(argv[argv.index("--job") + 1]) as spec:
+            return json.load(spec).get("copy_back")
+    except (OSError, ValueError):
+        return None
+
+
+def return_parent(cb):
+    return cb["to"], os.path.dirname(cb["path"].rstrip("/"))
+
+
+@contextmanager
+def hold_return_parent(host, directory):
+    """Keep a live cwd in the source tree until its sealed client has returned the result."""
+    # The delete guard sees this cwd even if the source host never runs the job.
+    # Closing the client's pipe, including on exit, releases the remote process.
+    command = f"cd -- {shlex.quote(directory)} && printf R && exec cat >/dev/null"
+    try:
+        holder = subprocess.Popen(on(host, command, n=False), stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    except OSError as exc:
+        raise ReturnParentUnavailable(f"{host}:{directory}: {exc}") from exc
+    with holder:
+        try:
+            ready, _, _ = select.select([holder.stdout], [], [], 30)
+            if not ready or holder.stdout.read(1) != b"R" or holder.poll() is not None:
+                raise ReturnParentUnavailable(f"{host}:{directory}: no live return-parent acknowledgement")
+            yield holder
+        finally:
+            holder.stdin.close()
+            try:
+                holder.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                holder.kill()
+                holder.wait()
+
+
 def returned_host(out):
     """Use the backend's terminal receipt, not the host selected before admission.
 
@@ -1067,7 +1112,7 @@ def sealed_ap(argv, conf):
         return False
 
 
-def rehand(argv, conf, why):
+def rehand(argv, conf, why, protect_return=None):
     """KW-FIX-44 COORD 15:5x (load imbalance class): a sealed autopilot job waits at most conf rehand_after_s (600) on
     its host; when ot-heavy has not admitted it by then the client is cancelled there (never started: NOT RUN, exit 75)
     and the job is placed again on another qualifying host -- a holder that admits now, or a fetch host -- (the host it
@@ -1081,6 +1126,8 @@ def rehand(argv, conf, why):
         # rehand_slow_mult x rehand_after_s (default 3 x 600 s) for as long as it waits; a move still counts toward rehand_max.
         bounded = after > 0 and sealed_ap(argv, conf) and (n < rounds or slow)
         a = with_max_wait(argv, after * int(conf.get("rehand_slow_mult", 3)) if slow else after) if bounded else argv
+        if protect_return is not None:
+            protect_return(argv)
         rc = run_sealed(a, conf, sys.argv[1:])
         if not (bounded and rc and not_admitted(LAST_OUT)):
             return rc, argv
@@ -1122,21 +1169,43 @@ def main():
     if argv[0] != backend_of(conf):
         log(conf, f"{why} pid {os.getpid()}")
         print(f"ot-run-sealed: {why}", file=sys.stderr, flush=True)
-        rc, argv = rehand(argv, conf, why)
-        try:
-            cb = json.load(open(argv[argv.index("--job") + 1])).get("copy_back") if "--job" in argv else None
-        except (OSError, ValueError):
-            cb = None
-        if cb and not LAST_UNSEALED:
-            crc, actual = return_copy(cb, LAST_OUT)
-            if actual is None:
-                log(conf, f"COPY-BACK REFUSED {cb['path']}: no terminal RAN receipt")
-                print("ot-run-sealed: copy-back REFUSED: no terminal RAN receipt", file=sys.stderr, flush=True)
-            else:
-                log(conf, f"COPY-BACK {cb['path']} {actual} -> {cb['to']} rc {crc}")
-                print(f"ot-run-sealed: copy-back {actual} -> {cb['to']} rc {crc}", file=sys.stderr, flush=True)
-            if crc and not rc:
-                rc = 97
+        with ExitStack() as holders:
+            protected = {}
+
+            def protect_return(args):
+                cb = copy_back_spec(args)
+                if not cb:
+                    return
+                parent = return_parent(cb)
+                holder = protected.get(parent)
+                if holder is None or holder.poll() is not None:
+                    protected[parent] = holders.enter_context(hold_return_parent(*parent))
+
+            try:
+                rc, argv = rehand(argv, conf, why, protect_return)
+            except ReturnParentUnavailable as exc:
+                log(conf, f"RETURN-PARENT {exc}")
+                print(f"ot-run: NOT RUN: ot-run-sealed return parent unavailable: {exc}",
+                      file=sys.stderr, flush=True)
+                sys.exit(75)
+            cb = copy_back_spec(argv)
+            if cb and not LAST_UNSEALED:
+                parent = return_parent(cb)
+                if protected[parent].poll() is not None:
+                    crc = 97
+                    msg = f"copy-back REFUSED: live return-parent protection lost for {parent[0]}:{parent[1]}"
+                    log(conf, msg)
+                    print(f"ot-run-sealed: {msg}", file=sys.stderr, flush=True)
+                else:
+                    crc, actual = return_copy(cb, LAST_OUT)
+                    if actual is None:
+                        log(conf, f"COPY-BACK REFUSED {cb['path']}: no terminal RAN receipt")
+                        print("ot-run-sealed: copy-back REFUSED: no terminal RAN receipt", file=sys.stderr, flush=True)
+                    else:
+                        log(conf, f"COPY-BACK {cb['path']} {actual} -> {cb['to']} rc {crc}")
+                        print(f"ot-run-sealed: copy-back {actual} -> {cb['to']} rc {crc}", file=sys.stderr, flush=True)
+                if crc and not rc:
+                    rc = 97
         sys.exit(rc)
     elif why in ("not a pilot dir",) or why.startswith("kit/runner") or why.startswith("capacity"):
         p = parse(sys.argv[1:])

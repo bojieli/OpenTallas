@@ -4,7 +4,12 @@ wave files 97); run/layout_review (advisory renders) is copied apart and a race 
 first waits for run/layout_review to be quiet."""
 import importlib.machinery
 import importlib.util
+import json
+
+from contextlib import contextmanager
 from pathlib import Path
+
+import pytest
 
 HERE = Path(__file__).resolve().parent
 RACE = "tar: kit/%s: file changed as we read it"
@@ -120,3 +125,95 @@ def test_self_copy_on_the_holder_is_skipped_and_k_is_kept(tmp_path, monkeypatch,
 def test_same_host_with_a_stage_dir_still_copies(tmp_path, monkeypatch):
     m, K, cnt, _l, _q, _ = setup(tmp_path, monkeypatch, races=0)
     assert m.copy_back("epyc7", "epyc7", K, stage=str(tmp_path / "jobhost" / "kit")) == 0 and cnt.read_text().strip() == "1"
+
+
+def test_return_parent_process_spans_rehand_and_copyback(tmp_path, monkeypatch):
+    m = load()
+    parents = []
+    launch_specs = []
+    holders = []
+    for i in (1, 2):
+        parent = tmp_path / f"return-{i}"
+        parent.mkdir()
+        parents.append(parent)
+        spec = tmp_path / f"job-{i}.json"
+        spec.write_text(json.dumps({"schema": "opentallas.ot_job.v1",
+                                    "copy_back": {"to": "localhost", "path": str(parent / "kit")}}))
+        launch_specs.append(["sealed-backend", "--job", str(spec), "--hosts", f"epyc{i}", "--", "place"])
+    old_hold = m.hold_return_parent
+
+    @contextmanager
+    def hold(host, path):
+        with old_hold(host, path) as process:
+            holders.append(process)
+            yield process
+
+    seen = []
+
+    def run_sealed(argv, _conf, _orig):
+        index = len(seen)
+        seen.append(argv)
+        assert Path(f"/proc/{holders[index].pid}/cwd").resolve() == parents[index].resolve()
+        assert all(p.poll() is None for p in holders)
+        if index == 0:
+            m.LAST_OUT[:] = ["ot-run: NOT RUN on epyc1: ot-heavy exit 75\n"]
+            return 75
+        m.LAST_OUT[:] = ["ot-run: RAN on epyc2 (unit test): exit 0\n"]
+        return 0
+
+    def return_copy(cb, _out):
+        assert m.return_parent(cb) == ("localhost", str(parents[1]))
+        assert all(p.poll() is None for p in holders)
+        return 0, "epyc2"
+
+    monkeypatch.setattr(m, "load_conf", lambda: {"backend": "backend", "rehand_after_s": 1})
+    monkeypatch.setattr(m, "decide", lambda *_args, exclude=(): (launch_specs[bool(exclude)], "test"))
+    monkeypatch.setattr(m, "hold_return_parent", hold)
+    monkeypatch.setattr(m, "run_sealed", run_sealed)
+    monkeypatch.setattr(m, "return_copy", return_copy)
+    with pytest.raises(SystemExit) as result:
+        m.main()
+    assert result.value.code == 0
+    assert len(seen) == 2 and all(p.poll() == 0 for p in holders)
+
+
+def test_missing_return_parent_refuses_to_start(tmp_path, monkeypatch, capsys):
+    m = load()
+    spec = tmp_path / "job.json"
+    spec.write_text(json.dumps({"copy_back": {"to": "localhost", "path": str(tmp_path / "missing" / "kit")}}))
+    monkeypatch.setattr(m, "load_conf", lambda: {"backend": "backend"})
+    monkeypatch.setattr(m, "decide", lambda *_args: (["sealed-backend", "--job", str(spec), "--", "place"], "test"))
+    monkeypatch.setattr(m, "run_sealed", lambda *_args: pytest.fail("started without a return parent"))
+    with pytest.raises(SystemExit) as result:
+        m.main()
+    assert result.value.code == 75
+    assert "return parent unavailable" in capsys.readouterr().err
+
+
+def test_interrupted_guard_keeps_return_on_execution_host(tmp_path, monkeypatch, capsys):
+    m = load()
+    spec = tmp_path / "job.json"
+    spec.write_text(json.dumps({"copy_back": {"to": "localhost", "path": str(tmp_path / "kit")}}))
+    holders = []
+    old_hold = m.hold_return_parent
+
+    @contextmanager
+    def hold(host, path):
+        with old_hold(host, path) as process:
+            holders.append(process)
+            yield process
+
+    def run_sealed(*_args):
+        holders[0].terminate()
+        holders[0].wait()
+        return 0
+
+    monkeypatch.setattr(m, "load_conf", lambda: {"backend": "backend"})
+    monkeypatch.setattr(m, "decide", lambda *_args: (["sealed-backend", "--job", str(spec), "--", "place"], "test"))
+    monkeypatch.setattr(m, "hold_return_parent", hold)
+    monkeypatch.setattr(m, "run_sealed", run_sealed)
+    monkeypatch.setattr(m, "return_copy", lambda *_args: pytest.fail("copied without the live guard"))
+    with pytest.raises(SystemExit) as result:
+        m.main()
+    assert result.value.code == 97
+    assert "live return-parent protection lost" in capsys.readouterr().err
