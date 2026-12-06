@@ -4,7 +4,7 @@
   "streams": {
     "kv3_pv_pair": {
       "gds_file": "kv3_pv_pair__6216df818b34.gds",
-      "capture_state": "native writer done; wrapper finalization pending",
+      "capture_state": "native wrapper finalized",
       "gds_sha256": "7acde868b6941fe3f61f8c058854f94d219814842af74082b0a00601dea8103d",
       "gds_size": 192534912,
       "def_sha256": "789231a52396854123ad47f5b1750db23704025b01fe54065ed7c57ef4020ec5",

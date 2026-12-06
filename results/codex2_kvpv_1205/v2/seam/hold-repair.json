@@ -1,0 +1,22 @@
+{
+  "source_odb_sha256": "cd7437f28e4d222015261ce5a56a8c948598013e3b327f55f1b75945ed1c8978",
+  "saved_odb_sha256": "27429f09205449e3cb3f2b2ab82ff49ad3cfcd51c6c7e478ba16fca9d4c6ce76",
+  "units": {
+    "eco": "oth-ubuntu-2792537-1796527754",
+    "independent_pg_taps_geometry": "oth-ubuntu-2986501-1796527983"
+  },
+  "timing_model": "placement estimated RC with 1.1 signal scale, propagated clocks, native TT/FF library/corner checks",
+  "clock_ps": 833,
+  "tt_setup_ps": -5.44153611059528,
+  "ff_internal_hold_ps": 0.041744385725905886,
+  "original_ff_internal_hold_ps": -51.1654885,
+  "capture_pins": 22,
+  "reset_capture_pins": 4,
+  "inserted_HB4xp67": 23,
+  "legal_max_displacement_um": 0.6,
+  "pg_open_after_reload": 0,
+  "pg_terms": 932418,
+  "clocked_flops_checked": 5376,
+  "changed_root_taps": 0,
+  "changed_leaf_nets": 0
+}
