@@ -48806,23 +48806,8 @@
     ],
     "qfd_dv_s8_crh_rp1": [
      {
-      "host": "epyc9",
-      "dir": "/srv/opentallas-scratch2/claude/epyc4views-1114/qfd_dv_s8_crh_rp1",
-      "job": "COUNTED qfd_dv_s8_crh_rp1 intel2:/srv/opentallas-scratch2/claude/wt/rm25/physical/die_plan/qwen_compute/ft_physical_1106/crh/signoff.json (KW-FIX-32 export_view)"
-     },
-     {
-      "host": "epyc10",
-      "dir": "/srv/opentallas-scratch2/claude/epyc4views-1114/qfd_dv_s8_crh_rp1",
-      "job": "COUNTED qfd_dv_s8_crh_rp1 intel2:/srv/opentallas-scratch2/claude/wt/rm25/physical/die_plan/qwen_compute/ft_physical_1106/crh/signoff.json (KW-FIX-32 export_view)"
-     },
-     {
       "host": "epyc8",
-      "dir": "/srv/opentallas-scratch2/claude/epyc4views-1114/qfd_dv_s8_crh_rp1",
-      "job": "COUNTED qfd_dv_s8_crh_rp1 intel2:/srv/opentallas-scratch2/claude/wt/rm25/physical/die_plan/qwen_compute/ft_physical_1106/crh/signoff.json (KW-FIX-32 export_view)"
-     },
-     {
-      "host": "epyc4",
-      "dir": "/srv/opentallas-scratch3/claude/kw32-views/qwen_compute/44dc4253eb6c/qfd_dv_s8_crh_rp1",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/ft_physical_1106/crh",
       "job": "COUNTED qfd_dv_s8_crh_rp1 intel2:/srv/opentallas-scratch2/claude/wt/rm25/physical/die_plan/qwen_compute/ft_physical_1106/crh/signoff.json (KW-FIX-32 export_view)"
      }
     ],
