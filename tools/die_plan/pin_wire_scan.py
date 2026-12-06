@@ -21,6 +21,11 @@ def overlaps(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
+def exempt(wire_net, pin_net, own_nets):
+    """a wire is not a short against a shape when it is the pin's own net, or (OBS check) a net with an ITerm on that instance"""
+    return wire_net == pin_net or wire_net in own_nets
+
+
 def parse_bbox(argv):
     """['--bbox', 'x0,y0,x1,y1'] anywhere in argv (um) -> (x0, y0, x1, y1) floats, else None; the flag and value are removed from argv"""
     if "--bbox" not in argv:
@@ -64,11 +69,11 @@ def main():
         p=odb.Point(b.xMin(),b.yMin()); q=odb.Point(b.xMax(),b.yMax()); tr.apply(p); tr.apply(q)
         return (min(p.getX(),q.getX()),min(p.getY(),q.getY()),max(p.getX(),q.getX()),max(p.getY(),q.getY()))
     res=collections.Counter(); ex=collections.defaultdict(list); seen=set()
-    def chk(layer,b,kind,name,net):
+    def chk(layer,b,kind,name,net,own=()):
         for gx in range(b[0]//G,b[2]//G+1):
             for gy in range(b[1]//G,b[3]//G+1):
                 for wb,wn in wires.get((layer,gx,gy),()):
-                    if wn==net: continue
+                    if exempt(wn,net,own): continue
                     if overlaps(wb,b):
                         k=(kind,layer,name,wn,b,wb)
                         if k in seen: continue
@@ -83,8 +88,9 @@ def main():
         nets={}
         for it in inst.getITerms():
             n=it.getNet(); nets[it.getMTerm().getName()]=n.getName() if n else None
+        own={it.getNet().getName() for it in inst.getITerms() if it.getNet()}
         for ob in m.getObstructions():
-            chk(ob.getTechLayer().getName(),TR(tr,ob),"obs",inst.getName(),None)
+            chk(ob.getTechLayer().getName(),TR(tr,ob),"obs",inst.getName(),None,own)
         for mt in m.getMTerms():
             for mp in mt.getMPins():
                 for g in mp.getGeometry():

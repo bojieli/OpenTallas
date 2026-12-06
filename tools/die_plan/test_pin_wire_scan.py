@@ -12,6 +12,11 @@ class T(unittest.TestCase):
         self.assertFalse(P.overlaps((0, 0, 10, 10), (10, 0, 20, 10)))   # abut is not a short
         self.assertFalse(P.overlaps((0, 0, 10, 10), (0, 11, 10, 20)))
 
+    def test_exempt(self):
+        self.assertTrue(P.exempt("a", "a", ()))
+        self.assertTrue(P.exempt("a", None, {"a"}))
+        self.assertFalse(P.exempt("a", None, {"b"}))
+
     def test_bbox(self):
         a = ["x", "--bbox", "1,2,3.5,4", "y"]
         self.assertEqual(P.parse_bbox(a), (1.0, 2.0, 3.5, 4.0))
