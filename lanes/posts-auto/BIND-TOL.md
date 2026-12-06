@@ -1,2 +1,3 @@
 - 2026-12-06 10:17 PST DONE [BIND-TOL] ot-push-main otpush-civil-redfish-2111862 on civil-redfish: rc=0 after 1438 s, ended 18:17:23, log none, cmd: ot-push-main 
 - 2026-12-06 10:24 PST DIED [BIND-TOL] ot-push-main otpush-civil-redfish-2856449 on civil-redfish: rc=4 after 381 s, ended 18:24:45, log /tmp/bindtol_push2.log, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
+- 2026-12-06 10:39 PST DONE [BIND-TOL] ot-push-main otpush-civil-redfish-3020285 on civil-redfish: rc=0 after 864 s, ended 18:39:31, log /tmp/bindtol_push3.log, cmd: ot-push-main 
