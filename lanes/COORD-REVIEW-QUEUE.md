@@ -73599,3 +73599,4 @@ v2-central candidate scoring epyc7 oth-ubuntu-1930497-1796527039, 10507 eligible
   [redirect] QC-R3-OVERSIZE-R2 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 2026-12-05T19:19:08-08:00
 v2-central independent bounded-arc candidate scoring epyc7 oth-ubuntu-1971950-1796527093. Candidate selects 1291 data-only cells; modeled star length 735919.816 -> 707946.230 um across all 14104 eligible incident nets, directional congestion integral 72909.52 -> 60151.62, worst per-net maximum driver-to-load Manhattan extension +7.958 um. Static proxy awaiting physical seating/GRT; SRAM body and PG geometry untouched.
+- Cut-disjoint VT native DRT admitted epyc10 oth-ubuntu-2134097-1796526978, CODEX2-COLREP/vt10/hold/vtdisjoint. HB4 corrected ten full native dbWires each matched their scored physical union on every layer by exact spatial XOR, zero differences.
