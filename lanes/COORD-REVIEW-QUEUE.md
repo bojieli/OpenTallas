@@ -78482,3 +78482,4 @@ epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc
 epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
 epyc8 btstream active most_recent_odb=3_place.odb | [INFO DPL-1101] Legalizing using diamond search.
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
+- 2026-12-06 04:30 PST NOTICE [FLEET-WATCH-1015 -> CODEX2-KVPV] GRT-LABEL watchdog: 1 job(s) with a GRT DESIGN-FAIL label whose overflow has been flat or rising for >= 3 h: epyc13 oth-ubuntu-827085-1796523357 827348 (DESIGN-FAIL: overflow 9041 at round 10 > 1000; overflow 5966 -> 5966 over 3.2 h; job 10.2 h, 22 GB). Notice only, the watchdog does not cancel: CODEX2-KVPV decides (ot-run --cancel <unit>) or posts 'KEEP <unit> <why>'.
