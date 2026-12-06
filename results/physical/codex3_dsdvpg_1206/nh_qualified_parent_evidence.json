@@ -1,0 +1,54 @@
+{
+  "type": "dsdv_slice_lepe_nh_mus_LP__t1",
+  "host": "epyc13",
+  "workdir": "/srv/opentallas-scratch2/claude/CODEX3-DSDVPG/nh/qualified",
+  "period_ps": 833,
+  "basis": "EXTRACTED from final supply-bound ODB with own detailed-route RCX SPEF, propagated exact taps",
+  "state": "MERGED_AND_FINAL_SCAN_PENDING",
+  "corners": {
+    "tt": {
+      "unit": "oth-ubuntu-3646521-1796551053",
+      "sink_rows": 43891,
+      "source_taps": 68,
+      "std_wns_setup_ps": -37.73,
+      "std_tns_setup_ps": -804.87,
+      "std_wns_hold_ps": -33.15,
+      "internal_hold_measurement": "n 261 wns -10.90 core_n 0 core_wns 0.00"
+    },
+    "ff": {
+      "unit": "oth-ubuntu-3647188-1796551053",
+      "sink_rows": 43891,
+      "source_taps": 68,
+      "std_wns_setup_ps": 34.69,
+      "std_tns_setup_ps": 0.0,
+      "std_wns_hold_ps": -46.44,
+      "internal_hold_measurement": "n 398 wns -16.45 core_n 0 core_wns 0.00"
+    }
+  },
+  "native_router_drc": 0,
+  "parent_route_geometry": "Identical routing, placement, signal and clock nets. Verified 29 component master substitutions and 1490 new supply-terminal bindings.",
+  "native_fresh_drc": {
+    "total": 1135,
+    "types": {
+      "Metal Spacing": 140,
+      "Corner Spacing": 202,
+      "Lef58EolKeepOut": 651,
+      "Min Width": 36,
+      "Lef58SpacingEndOfLine": 106
+    }
+  },
+  "final_supply_census": {
+    "verdict": "PASS",
+    "terminals": 808604,
+    "unchanged": 807114,
+    "additions": 1490,
+    "addition_list_sha256": "ad1e62222124f657cddc9a5e72ac17028d6a1493e9dbcaf4e1044041af3d9ac2"
+  },
+  "rcx_metadata_comparison": {
+    "verdict": "PASS",
+    "expected_vt_master_fields_changed": 58,
+    "unique_cell_instances": 29,
+    "other_non_date_changes": 0,
+    "normalized_source_spef_sha256": "13156daa450fef0bef9bb526ddfd870d25b1e0f1eeac7079e731d9b06ac4843c"
+  }
+}

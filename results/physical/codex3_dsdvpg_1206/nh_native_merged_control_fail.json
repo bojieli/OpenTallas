@@ -1,0 +1,43 @@
+{
+ "verdict": "FAIL",
+ "problems": [
+  "4 NEW DRC markers at hard cores (real GDS vs abstract; flat windows, by category+location)"
+ ],
+ "mode": "flat-windows-location-v1",
+ "new_hardcore": 4,
+ "gating_categories": {
+  "M5.AUX.3": 4
+ },
+ "new_parent": 0,
+ "new_unchecked": 0,
+ "merged_markers": 571249,
+ "hard_cores": [
+  "dsfd_coll_lane_e_safe8_ntf",
+  "ot_s81_mu72_lnland_nst"
+ ],
+ "empty_allowed": [
+  "ot_sram_1r1w_128x256_m1_r2c2",
+  "ot_sram_1r1w_32x128_m1",
+  "ot_sram_1r1w_512x128_m4_r2c2"
+ ],
+ "parent_def": "/srv/opentallas-scratch2/claude/CODEX3-DSDVPG/nh/rcx/6_final.def",
+ "parent_def_sha256": "f96c2d50bb7511cbcbce8efca8b7e75fb1886c915d386d7aded6578c1490c7d6",
+ "allow_empty": "^ot_sram_1r1w(_128x256_m1_r2c2|_32x128_m1|_512x128_m4_r2c2|2c_256x64_m1|2c_32x64_m1)$",
+ "halo_um": 1.0,
+ "deck": "beol",
+ "cores": [
+  "dsfd_coll_lane_e_safe8_ntf",
+  "ot_s81_mu72_lnland_nst"
+ ],
+ "tool_sha256": "4732a098f2a88a253f196d5436e1800f330dd9c90afd65615cd84a45d17fab72",
+ "core_sha256": {
+  "dsfd_coll_lane_e_safe8_ntf": "27a991bf8babd75767517466fa8dbd9b6814cf8e49ef007755b469bb52cf03f1",
+  "ot_s81_mu72_lnland_nst": "32f33fca2c9c7e3dffd82166cf8989bd04d04400e6dd746be23c01490e325a86"
+ },
+ "core_db_sha256": {
+  "dsfd_coll_lane_e_safe8_ntf": null,
+  "ot_s81_mu72_lnland_nst": null
+ },
+ "deck_sha256": "d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9",
+ "nested_logic_checked": true
+}
