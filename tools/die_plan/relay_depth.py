@@ -132,6 +132,7 @@ def _align_group(src_mod, src_port):
 
 def _is_read_loop(src_mod, src_port, sink_mod, sink_port):
     return any(a.search(src_mod) and b.search(src_port) and c.search(sink_mod) and d.search(sink_port) for a, b, c, d in READ_LOOP)
+D_MAX = 4          # --max-d
 RELAY_MOD = re.compile(r"^(ot_s81_rly|dsfd_rly_\d+_[A-Z]+)$")
 TRANSPORT_MOD = re.compile(r"^(ot_dp_dly|ot_dp_dly_keep)$")
 
@@ -373,9 +374,9 @@ def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=Non
                 runs.append(dict(inst=rel, port=port, side="sink", bits=[b, b], D=d, path_um=L, stages_existing=0))
         out += runs
     for r in out:
-        if r["D"] > 4:
-            unfixed.append(dict(inst=r["inst"], reason=f"D={r['D']} > 4 (schema max)", path_um=r["path_um"]))
-            r["D"] = 4
+        if r["D"] > D_MAX:
+            unfixed.append(dict(inst=r["inst"], reason=f"D={r['D']} > {D_MAX} (--max-d; schema max 128)", path_um=r["path_um"]))
+            r["D"] = D_MAX
     return out, dict(type=tn, paths_measured=seen, paths_traced=len(res["paths"]), paths_netlist=n_netlist, skipped_no_pins=nopin, rows=len(out), extra_cycles=sum(r["D"] for r in out), unfixed=unfixed,
                      read_loops=loops, flight_measured=flight, aligned_groups=aligned,
                      inf_routes=sum(1 for v in router.cache.values() if v == float("inf")))
@@ -461,6 +462,8 @@ def main(argv):
     ap.add_argument("--repo")
     ap.add_argument("--plan-dir", help="directory the plan's pins_file / lef paths are relative to (default: the plan's)")
     ap.add_argument("--limit", type=float, default=LIMIT)
+    ap.add_argument("--max-d", type=int, default=4, help="largest D of one row (COL-DIEFRAME 12-06: the radical 100-um channel form needs up to ~10 "
+                    "at --limit 250; the schema takes 128); a row over it is capped and listed as unfixed")
     ap.add_argument("--out-plan")
     ap.add_argument("--report")
     ap.add_argument("--pin-w", type=float, help="CORE-PIN-RELAY-1930: seat both chain ends at their core pins (hop share, "
@@ -468,6 +471,8 @@ def main(argv):
     ap.add_argument("--netlist-dir", help="DIR/<type>/1_2_yosys.v (+ bound_macro_paths.json) of each type's kit: adds the "
                                           "core-to-core paths of cores nested in a kept wrapper (core_conns_from_netlist)")
     a = ap.parse_args(argv[1:])
+    global D_MAX
+    D_MAX = a.max_d
     plan = json.loads(Path(a.plan).read_text())
     plan_dir = Path(a.plan_dir or Path(a.plan).resolve().parent)
     reports, cache = [], {}
