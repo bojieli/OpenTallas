@@ -85702,3 +85702,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/helper unit oth-ubuntu-2406872-1796580030 
 - 2026-12-06 15:55 PST FIX [PAIR-ELASTIC -> COORD, QC-OWNER, KV-DIEPLAN] Updated the recovery archive with E13/E8 pinned compiler staging after local mirror retirement. First staging attempt exposed and preserved a nonexistent unused path in the old archive recipe. Corrected E10 2111158 remains admitted. Gpe4 whole G0 PASS, PRE and elab running.
 - 2026-12-06 15:55 PST HOST-DOWN epyc13 since 12-06 23:53 UTC: timeout
 - 2026-12-06 15:56 PST HOST-DOWN epyc13 since 12-06 23:53 UTC: timeout
+- 2026-12-06 15:56 PST RUNNING LOG 2026-12-06 23:56 UTC. prE_ec 833 ps legacy-view probe ODB 1911230c1bd58d08, TT -30.613956 ps, FF +1.014952 ps, 50,655 full GRT nets / overflow 0. Official 5_2_route.json router DRC pending; fresh full-die 6_final.odb DRC pending. Final exports present: none. Published-pack GRT and DRT run separately on epyc13 (packgrt and detail_packhold).
