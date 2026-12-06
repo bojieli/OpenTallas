@@ -59,3 +59,11 @@ Per die: once die GRT passes with overflow 0 INCLUDING the die clock, the die pl
 0. BEFORE any layer / feedthrough / island / clock-latency / CPPR decision or proposal: read ~/coord/METHODOLOGY.md section 12 (canonical physical-infrastructure rules + decision history). Never re-impose a superseded line from 12.6; contradicting 12.x needs a new OWNER decision.
 
 COORD-ABSENT RULE (OWNER 2026-10-27 23:3x): if COORD is usage-limited or silent, keep working, do not stop at check-in. An ASK with no COORD reply in 30 min takes the lane default (12.14e). Die owners keep merging die-local changes through the intel2 merge.lock with tests passing (12.14c). When your 2.5 h slice ends, write PARKED and start the next step from your PARKED line if no COORD is present. All owner rules and gates still apply. Shared tools/flow/rtl/common changes wait for a ROOT-MERGE approval. Owner questions go as plain text into COORD-REVIEW-QUEUE.md under OWNER?.
+
+STAGE 1 PROFILE (STAGE1-PROFILE 12-06, main d71e27d6875 / baaa7cd437b / f4c1e54c6d7; details ~/coord/lanes/posts/STAGE1-PROFILE.md):
+- New kits run stage 1 by default: route + short scan + PG record + export, no CTS/GRT timing repair, no SETUP_TRIAGE / hold / LEC stops. The switch is in run_kit.sh (env OT_STAGE, kit file K/stage; OT_STAGE=2 = old full flow). Do NOT hand-edit config.mk and do not add OT_PREGRT_FF_HOLD=0 / OT_TOOLPLACE_CTS_REPAIR=0 / OT_GRT_NONPORT_HOLD=0 keys to arms: stage 1 ignores those knobs.
+- Existing kit, one line on the kit host (no bind, no gen, kit inputs untouched; prints only without --launch):
+  python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/stage1_resume.py KIT [--unit oth-...] [--from cts|grt|route] [--mem GB] [--launch]
+- Routed DB without a short-scan / PG record: python3 -I .../tools/autopilot/stage1_backfill.py run KIT   (then it exports as tier ROUTED).
+- Stage 2 (timing) only after the stage-1 record exists: stage1_resume.py KIT --stage 2 [--launch].
+- A paperwork gate that still stops a stage-1 launch: report it to STAGE1-PROFILE with the exact line; registered classes print "STAGE1-ADVISORY <CODE>" and go on.
