@@ -33,6 +33,7 @@ RT_FILES = ("tools/autopilot/rt_launch_tree.sh", "tools/fleet/ot-tree-fork", "to
             "tools/die_plan/row_gate.py", "tools/die_plan/row_normalize.py", "tools/die_plan/bind.py")
 IMPORT_DIRS = ("tools/die_plan", "tools/autopilot", "tools/fleet", "tools/flow_canary", "tools")
 GATE_MODULES = ("row_normalize", "row_gate_cow", "kv_pair_regen", "row_keyclash", "compose_drop_guard", "gen_phys", "goal_table", "publish_gate")
+SCRATCH_PREFIX = "/srv/opentallas-scratch"
 PATH_RE = re.compile(r"(?<![\w.-])/[\w.@+=/-]+")
 STDLIB = set(getattr(sys, "stdlib_module_names", ())) | {"__future__"}
 
@@ -143,7 +144,7 @@ def spec_paths(specs):
     return out
 
 
-def inputs_visible(src, base, asbuilt, specs, named, env_kv, roots=None, out=None):
+def inputs_visible(src, base, asbuilt, specs, named, env_kv, roots=None, out=None, scratch=None):
     """named = [(what, path)] option paths; env_kv = ['K=V']; roots = declared roots of the gate container (None = no container: existence only)"""
     paths = [("base plan", str(Path(src) / base)), ("as-built", str(Path(src) / asbuilt))] + spec_paths(specs) + [(w, p) for w, p in named if p]
     for kv in env_kv or []:
@@ -156,14 +157,11 @@ def inputs_visible(src, base, asbuilt, specs, named, env_kv, roots=None, out=Non
         if not p:
             continue
         if what.startswith(("row arg", "--env")) and not os.path.exists(p):
-            if out and os.path.realpath(p).startswith(os.path.realpath(out).rstrip("/") + "/"):
-                continue                               # an output the row writes into the gate dir
-            if what.startswith("row arg") and os.path.isdir(os.path.dirname(p)):
-                continue                               # an output file beside existing files: not an input
+            continue                                   # an output the row writes, or a value that is not a file: only the row can tell
         if not os.path.exists(p):
             miss.append(f"{what}: {p}")
-        elif roots is not None and not any((os.path.realpath(p) + "/").startswith(r) for r in rr):
-            hidden.append(f"{what}: {p}")
+        elif roots is not None and os.path.realpath(p).startswith(SCRATCH_PREFIX) and not any((os.path.realpath(p) + "/").startswith(r) for r in rr):
+            hidden.append(f"{what}: {p}")              # the system (/usr, /etc ...) is visible in the container; lane data only when declared
     if miss:
         return _c("inputs", "FAIL", "missing: " + "; ".join(miss[:8]))
     if hidden:

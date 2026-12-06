@@ -108,7 +108,8 @@ def test_row_meta_must_parse_and_match_the_rows(tmp_path):
     assert rec["verdict"] == "FAIL" and by(rec)["inputs"]["verdict"] == "FAIL" and "--row-meta" in by(rec)["inputs"]["detail"]
 
 
-def test_input_outside_the_declared_roots_is_invisible_in_the_container(tmp_path):
+def test_input_outside_the_declared_roots_is_invisible_in_the_container(tmp_path, monkeypatch):
+    monkeypatch.setattr(GPF, "SCRATCH_PREFIX", str(tmp_path))            # lane data lives under the scratch roots; the system is always visible
     rt = full_rt(tmp_path)
     a, src = gate_args(tmp_path, [ops(tmp_path, "r1.json", "/a/x", 1, 5)])
     meta = tmp_path / "elsewhere" / "meta.json"
@@ -186,3 +187,13 @@ def test_adopt_fork_moves_a_kept_fork_into_the_new_gate_dir(tmp_path):
     assert RG.adopt_fork(old, new, key, data, False, msgs.append)
     assert (new / "tree" / "f").read_text() == "x" and not (old / "tree").exists() and (new / RG.FORK_STATE).is_file()
     assert RG.fork_reuse(new, key, data)[0]
+
+
+def test_outputs_and_system_paths_named_by_rows_never_fail(tmp_path):
+    rt = full_rt(tmp_path)
+    row = tmp_path / "row.py"
+    row.write_text("import sys, shutil\nshutil.copyfile(sys.argv[1], sys.argv[2])\n")
+    a, src = gate_args(tmp_path, [f"script:{row}::{{in}} {{out}} --dump /nonexistent/dir/out.json --tool /usr/bin/env"],
+                       env=["OT_BIND_YOSYS=/usr/bin/env", "X=/no/such/value"])
+    rec = run(a, src, rt, roots=[str(src), str(rt), a.out, str(tmp_path)])
+    assert by(rec)["inputs"]["verdict"] == "PASS" and rec["verdict"] == "PASS"

@@ -474,6 +474,30 @@ def route_reuse_stale(kit, run=subprocess.run):
     return "; ".join(upstream)
 
 
+def kit_image(kit):
+    try:
+        line = (Path(kit) / "orfs_image").read_text().splitlines()[0].strip()
+    except (OSError, IndexError):
+        line = ""
+    return os.environ.get("OT_KIT_ORFS_IMAGE") or line or "openroad/orfs:asap7lock"
+
+
+def merged_drc_rerun(kit, mem, run=subprocess.call):
+    """FLOW-RESUME 12-06 (sign-off chain: STA -> signoff.py -> merged DRC -> export, resumed without a route): the runner's in-flow merged-DRC step,
+    run again when the kit ships merged_gds_drc.py and holds no VERDICT of it (never run, or verdict ERROR = an input / tool problem such as a
+    core GDS that was not reachable then).  A PASS or FAIL verdict is a result and stays.  The earlier output dir is kept beside the new one.
+    -> None (nothing to do) or the tool's exit code"""
+    kit = Path(kit)
+    tool, d = kit / "merged_gds_drc.py", kit / "merged_gds_drc"
+    if not tool.is_file() or load(d / "verdict.json").get("verdict") in ("PASS", "FAIL"):
+        return None
+    if d.exists():
+        os.replace(d, kit / ("merged_gds_drc.prev_" + str(time.time_ns())))
+    rc = run([sys.executable, "-I", str(tool), "kit", "--kit", str(kit), "--image", kit_image(kit), "--mem-gb", str(mem)])
+    print(f"MERGED_GDS_DRC rc {rc} ({d / 'verdict.json'}: {load(d / 'verdict.json').get('verdict') or 'no verdict'}; signoff-only resume)", flush=True)
+    return rc
+
+
 def signoff_only_command(kit, out):
     """the runner's own sign-off call (run_kit.sh tail) on the kit's existing final database: same image, corners and flow tag"""
     kit = Path(kit)
@@ -575,6 +599,7 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
         # and the earlier sign-off step ended on a tool / infra cause.  No runner, no route: a NEW sign-off record on the existing final database
         # (the same call as the runner's tail), then the gates and the routed LEC as always.  Earlier records stay where they are.
         print(f"SIGNOFF-ONLY {kit}: physical runner not started; sign-off re-run on the existing routed database", flush=True)
+        merged_drc_rerun(kit, mem, run)
     rc = 0 if (proof_only or signoff_only) else run(command)
     if goal in ("cts", "grt"):
         return rc

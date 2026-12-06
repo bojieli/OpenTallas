@@ -141,3 +141,22 @@ def test_reused_route_made_stale_by_the_run_does_not_sign(monkeypatch):
         assert rc == 1 and rcpt["verdict"] == "ROUTE_REUSE_STALE" and not any("--netlist" in c for c in calls)
         # the real check: no resume plan with a reused route = nothing to verify
         assert SC.route_reuse_stale(k) == ""
+
+
+def test_signoff_only_reruns_a_merged_drc_that_left_no_verdict(monkeypatch):
+    monkeypatch.setenv("OT_SIGNOFF_PROFILE", "legacy")
+    with tempfile.TemporaryDirectory() as t:
+        k, b = vehicle(t)
+        (k / "merged_gds_drc.py").write_text("")
+        (k / "merged_gds_drc").mkdir()
+        (k / "merged_gds_drc" / "verdict.json").write_text(json.dumps({"verdict": "ERROR", "problems": ["exact-abstract view without its core GDS"]}))
+        calls = []
+        assert SC.continue_kit(k, "runner.sh", "route", 48, 8, fake_run(k, b, calls), refresh=None, so_tool=None, signoff_only=True, late=False) == 0
+        m = next(c for c in calls if "merged_gds_drc.py" in c[2])
+        assert m[3:6] == ["kit", "--kit", str(k)] and "--local" not in m and m[m.index("--mem-gb") + 1] == "48"
+        assert calls.index(m) < next(i for i, c in enumerate(calls) if "--run-dir" in c)               # before the sign-off that gates it
+        assert len(list(k.glob("merged_gds_drc.prev_*/verdict.json"))) == 1                             # the earlier output is kept
+        # a FAIL (or PASS) verdict is a result: not run again
+        (k / "merged_gds_drc").mkdir()
+        (k / "merged_gds_drc" / "verdict.json").write_text(json.dumps({"verdict": "FAIL"}))
+        assert SC.merged_drc_rerun(k, 48, lambda c, **kw: calls.append("again") or 0) is None and "again" not in calls
