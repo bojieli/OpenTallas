@@ -19,6 +19,18 @@
     "examples": [],
     "net_pairs": 0
   },
-  "merged_drc": "PENDING",
-  "fresh_drc": "PENDING"
+  "merged_drc": {
+    "verdict": "FAIL",
+    "new_hardcore": 397,
+    "new_parent": 0,
+    "new_unchecked": 0,
+    "same_pin_landings": {
+      "SHORT.M4": 311,
+      "SHORT.M5": 5
+    }
+  },
+  "fresh_drc": {
+    "advisory": true,
+    "count": 31
+  }
 }
