@@ -73227,3 +73227,7 @@ epyc13 stored GCELL database counter diagnostic oth-ubuntu-1192190-1796524871. M
 2026-12-06T02:50:15Z Full die planned 775, cuts ready 206, tile validation complete 14, failed 0. Units and artifacts under epyc9 CODEX2-HEADDIE/full.
 - epyc8 oth-ubuntu-656069-1796525416, merged/guard_test.sh: isolated negative control checks whether a known FIXED/FIXED short appears in the native router record; no column geometry changed by this control.
 - v8e full opened-view build actual-macro geometry cross-check on epyc10 oth-ubuntu-1608155-1796525434; /srv/opentallas-scratch2/claude/CODEX2-KVPV/v8/full-geometry-unit.log. Raw native gen's rectangle-only PIN_FACE_BLOCKED diagnostic counts 10 interior taps (8 pair, 2 join); this run uses actual LEF shapes and 7 inferred delay SRAMs.
+- 2026-12-06T02:50:57+00:00 epyc7 oth-ubuntu-618886-1796525456 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5/merged.otrun.log
+- 2026-12-06T02:51:00+00:00 epyc7 oth-ubuntu-619219-1796525456 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5/fresh.otrun.log
+- 2026-12-06T02:51:00+00:00 epyc7 oth-ubuntu-619352-1796525456 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5/short.otrun.log
+- 2026-12-06T02:51:08+00:00 epyc7 oth-ubuntu-627190-1796525465 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5/timing.otrun.log
