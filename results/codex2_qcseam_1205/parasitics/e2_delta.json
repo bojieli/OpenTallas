@@ -1,0 +1,3574 @@
+{
+  "TT": {
+    "before": {
+      "data": {
+        "sl_E2_sc->sl_E2_stm/cland_dn_fault_0": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 65.087,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/fault_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][1]$_DFFE_PP_/D",
+            "launch": "13995.46",
+            "capture": "14044.77",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 708.953,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/fault_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][1]$_DFFE_PP_/D",
+            "launch": "13995.46",
+            "capture": "14044.77",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_dn_ready_0": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 80.047,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/ready_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][0]$_DFFE_PP_/D",
+            "launch": "13995.26",
+            "capture": "14045.07",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 686.352,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/ready_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][0]$_DFFE_PP_/D",
+            "launch": "13995.26",
+            "capture": "14045.07",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_l9_eo_l9_wi_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -510.569,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_l9_eo_l9_wi_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13990.98",
+            "capture": "14138.89",
+            "neg": 1,
+            "tns": -510.569
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1163.689,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_l9_eo_l9_wi_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13990.98",
+            "capture": "14138.89",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -510.383,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14007.37",
+            "capture": "14172.62",
+            "neg": 1,
+            "tns": -510.383
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1162.342,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14007.37",
+            "capture": "14172.62",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -414.889,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14028.50",
+            "capture": "14109.57",
+            "neg": 1,
+            "tns": -414.889
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1057.187,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14028.50",
+            "capture": "14109.57",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 206.297,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13990.75",
+            "capture": "14018.78",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 494.969,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13990.75",
+            "capture": "14018.78",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 61.423,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13988.84",
+            "capture": "14068.07",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 666.175,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13988.84",
+            "capture": "14068.07",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_sc_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -395.172,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13994.65",
+            "capture": "14010.05",
+            "neg": 1,
+            "tns": -395.172
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1137.189,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13994.65",
+            "capture": "14010.05",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/l9_eo_l9_wi_i": {
+          "min": {
+            "bits": 515,
+            "paths": 515,
+            "worst": -440.71,
+            "start": "sl_E2_sc/u_bound.u_ft_l9_eo_l9_wi_o_2/q[450]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.dch[7].sd_c[130]$_DFFE_NP_/D",
+            "launch": "13991.34",
+            "capture": "14137.23",
+            "neg": 515,
+            "tns": -182821.535
+          },
+          "max": {
+            "bits": 515,
+            "paths": 515,
+            "worst": 1012.832,
+            "start": "sl_E2_sc/u_bound.u_ft_l9_eo_l9_wi_o_2/q[383]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.dch[5].sd_c[127]$_DFFE_NP_/D",
+            "launch": "14000.03",
+            "capture": "14132.13",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_fw_i": {
+          "min": {
+            "bits": 554,
+            "paths": 554,
+            "worst": -399.264,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_o_2/q[313]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.dch[4].sd_c[121]$_DFFE_NP_/D",
+            "launch": "13979.10",
+            "capture": "14182.57",
+            "neg": 554,
+            "tns": -169994.298
+          },
+          "max": {
+            "bits": 554,
+            "paths": 554,
+            "worst": 938.026,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_o_2/q[199]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.dch[3].sd_c[135]$_DFFE_NP_/D",
+            "launch": "14007.86",
+            "capture": "14179.15",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_fw_p1_i": {
+          "min": {
+            "bits": 553,
+            "paths": 553,
+            "worst": -315.835,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_p1_o_2/q[18]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.dch[0].sd_c[146]$_DFFE_NP_/D",
+            "launch": "13984.06",
+            "capture": "14120.25",
+            "neg": 553,
+            "tns": -116501.9
+          },
+          "max": {
+            "bits": 553,
+            "paths": 553,
+            "worst": 836.732,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_p1_o_2/q[319]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.dch[4].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13996.91",
+            "capture": "14109.20",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 328.915,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_o_2/q[228]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.dch[3].sd_c[100]$_DFFE_NP_/D",
+            "launch": "13967.01",
+            "capture": "14021.07",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 201.312,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_o_2/q[485]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.dch[7].sd_c[101]$_DFFE_NP_/D",
+            "launch": "13981.16",
+            "capture": "14021.31",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 239.163,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_p1_o_3/q[277]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[4].sd_c[149]$_DFFE_NP_/D",
+            "launch": "13987.51",
+            "capture": "14076.56",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 213.494,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_p1_o_3/q[380]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[5].sd_c[124]$_DFFE_NP_/D",
+            "launch": "14005.84",
+            "capture": "14062.09",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_sc_fw_i": {
+          "min": {
+            "bits": 49,
+            "paths": 49,
+            "worst": -391.458,
+            "start": "sl_E2_sc/u_bound.u_bout_x_fw_o/q[45]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.s_d[0][45]$_DFFE_NP_/D",
+            "launch": "13996.68",
+            "capture": "14011.05",
+            "neg": 49,
+            "tns": -18618.636
+          },
+          "max": {
+            "bits": 49,
+            "paths": 49,
+            "worst": 1062.126,
+            "start": "sl_E2_sc/u_bound.u_bout_x_fw_o/eq$_DFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.s_d[0][48]$_DFFE_NP_/D",
+            "launch": "13995.87",
+            "capture": "14010.29",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/arst_n": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 28.168,
+            "start": "sl_E2_stm/u_bound.u_rrl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_rst_in/q$_DFF_P_/D",
+            "launch": "13968.58",
+            "capture": "13995.54",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 752.766,
+            "start": "sl_E2_stm/u_bound.u_rrl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_rst_in/q$_DFF_P_/D",
+            "launch": "13968.58",
+            "capture": "13995.54",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -498.929,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13986.52",
+            "capture": "14082.49",
+            "neg": 1,
+            "tns": -498.929
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1228.541,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13986.52",
+            "capture": "14082.49",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p2_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -439.79,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13984.68",
+            "capture": "14035.25",
+            "neg": 1,
+            "tns": -439.79
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1168.853,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13984.68",
+            "capture": "14035.25",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -422.622,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13991.85",
+            "capture": "14026.30",
+            "neg": 1,
+            "tns": -422.622
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1153.674,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13991.85",
+            "capture": "14026.30",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -570.394,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13963.92",
+            "capture": "14128.57",
+            "neg": 1,
+            "tns": -570.394
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1289.991,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13963.92",
+            "capture": "14128.57",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p2_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -520.221,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13974.98",
+            "capture": "14096.40",
+            "neg": 1,
+            "tns": -520.221
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1238.32,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13974.98",
+            "capture": "14096.40",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -427.606,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_sc_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13998.90",
+            "capture": "14041.82",
+            "neg": 1,
+            "tns": -427.606
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1180.878,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_sc_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13998.90",
+            "capture": "14041.82",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_st_b_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -478.122,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_st_b_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13987.29",
+            "capture": "14062.37",
+            "neg": 1,
+            "tns": -478.122
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1216.383,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_st_b_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13987.29",
+            "capture": "14062.37",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -594.46,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13977.15",
+            "capture": "14157.09",
+            "neg": 1,
+            "tns": -594.46
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1324.215,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13977.15",
+            "capture": "14157.09",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -489.315,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14002.33",
+            "capture": "14092.69",
+            "neg": 1,
+            "tns": -489.315
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1217.485,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14002.33",
+            "capture": "14092.69",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/start_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 28.822,
+            "start": "sl_E2_stm/u_bound.u_srl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_run_in/q$_DFF_P_/D",
+            "launch": "13968.56",
+            "capture": "13995.22",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 752.112,
+            "start": "sl_E2_stm/u_bound.u_srl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_run_in/q$_DFF_P_/D",
+            "launch": "13968.56",
+            "capture": "13995.22",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_ctl_p1_i": {
+          "min": {
+            "bits": 537,
+            "paths": 537,
+            "worst": -488.002,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p1_o_3/q[223]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.dch[3].sd_c[159]$_DFFE_NP_/D",
+            "launch": "13983.61",
+            "capture": "14084.85",
+            "neg": 537,
+            "tns": -250591.068
+          },
+          "max": {
+            "bits": 537,
+            "paths": 537,
+            "worst": 1194.282,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p1_o_3/q[127]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.dch[1].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13990.69",
+            "capture": "14078.49",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_ctl_p2_i": {
+          "min": {
+            "bits": 537,
+            "paths": 537,
+            "worst": -439.723,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p2_o_3/q[305]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.dch[4].sd_c[113]$_DFFE_NP_/D",
+            "launch": "13987.56",
+            "capture": "14044.73",
+            "neg": 537,
+            "tns": -222939.998
+          },
+          "max": {
+            "bits": 537,
+            "paths": 537,
+            "worst": 1102.288,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p2_o_3/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "14002.72",
+            "capture": "14032.68",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_i": {
+          "min": {
+            "bits": 540,
+            "paths": 540,
+            "worst": -434.433,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_o_3/q[247]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.dch[3].sd_c[119]$_DFFE_NP_/D",
+            "launch": "13985.58",
+            "capture": "14037.50",
+            "neg": 540,
+            "tns": -223990.783
+          },
+          "max": {
+            "bits": 540,
+            "paths": 540,
+            "worst": 1127.956,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_o_3/q[447]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.dch[6].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13998.88",
+            "capture": "14035.29",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_p1_i": {
+          "min": {
+            "bits": 540,
+            "paths": 540,
+            "worst": -566.78,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p1_o_3/q[9]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.dch[0].sd_c[137]$_DFFE_NP_/D",
+            "launch": "13965.16",
+            "capture": "14140.03",
+            "neg": 540,
+            "tns": -292556.959
+          },
+          "max": {
+            "bits": 540,
+            "paths": 540,
+            "worst": 1232.635,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p1_o_3/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13966.04",
+            "capture": "14116.01",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_p2_i": {
+          "min": {
+            "bits": 539,
+            "paths": 539,
+            "worst": -521.704,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p2_o_3/q[228]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.dch[3].sd_c[100]$_DFFE_NP_/D",
+            "launch": "13972.93",
+            "capture": "14101.68",
+            "neg": 539,
+            "tns": -267861.108
+          },
+          "max": {
+            "bits": 539,
+            "paths": 539,
+            "worst": 1209.729,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p2_o_3/q[383]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.dch[5].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13982.47",
+            "capture": "14087.36",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_i": {
+          "min": {
+            "bits": 49,
+            "paths": 49,
+            "worst": -430.679,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_sc_o_3/q[43]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.s_d[0][43]$_DFFE_NP_/D",
+            "launch": "13998.58",
+            "capture": "14044.37",
+            "neg": 49,
+            "tns": -19718.288
+          },
+          "max": {
+            "bits": 49,
+            "paths": 49,
+            "worst": 1139.176,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_sc_o_3/q[23]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.s_d[0][23]$_DFFE_NP_/D",
+            "launch": "13998.95",
+            "capture": "14038.68",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_st_b_i": {
+          "min": {
+            "bits": 259,
+            "paths": 259,
+            "worst": -475.491,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_st_b_o_3/q[59]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.dch[0].sd_c[123]$_DFFE_NP_/D",
+            "launch": "13981.07",
+            "capture": "14066.98",
+            "neg": 259,
+            "tns": -118208.983
+          },
+          "max": {
+            "bits": 259,
+            "paths": 259,
+            "worst": 1165.048,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_st_b_o_3/eq$_DFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.dch[4].sd_c[130]$_DFFE_NP_/D",
+            "launch": "13991.22",
+            "capture": "14065.51",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_stm_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": -582.445,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_o/q[60]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.dch[0].sd_c[124]$_DFFE_NP_/D",
+            "launch": "13976.27",
+            "capture": "14159.85",
+            "neg": 545,
+            "tns": -309030.656
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 1288.654,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_o/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13974.38",
+            "capture": "14153.92",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_stm_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": -493.942,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_p1_o/q[223]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.dch[3].sd_c[159]$_DFFE_NP_/D",
+            "launch": "13992.47",
+            "capture": "14092.28",
+            "neg": 545,
+            "tns": -240437.798
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 1086.221,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_p1_o/q[509]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.dch[7].sd_c[125]$_DFFE_NP_/D",
+            "launch": "14007.95",
+            "capture": "14090.29",
+            "neg": 0,
+            "tns": 0.0
+          }
+        }
+      },
+      "warnings": {
+        "Warning 1652": 1169
+      },
+      "input_report_sha256": "c65ad8ec8889f9e7aba078393b0f732f64fc58480bca2290be6d73032413327c"
+    },
+    "after": {
+      "data": {
+        "sl_E2_sc->sl_E2_stm/cland_dn_fault_0": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 65.087,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/fault_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][1]$_DFFE_PP_/D",
+            "launch": "13995.46",
+            "capture": "14044.77",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 708.953,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/fault_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][1]$_DFFE_PP_/D",
+            "launch": "13995.46",
+            "capture": "14044.77",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_dn_ready_0": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 80.047,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/ready_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][0]$_DFFE_PP_/D",
+            "launch": "13995.26",
+            "capture": "14045.07",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 686.352,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/ready_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][0]$_DFFE_PP_/D",
+            "launch": "13995.26",
+            "capture": "14045.07",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_l9_eo_l9_wi_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -537.495,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_l9_eo_l9_wi_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13990.98",
+            "capture": "14164.62",
+            "neg": 1,
+            "tns": -537.495
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1190.618,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_l9_eo_l9_wi_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13990.98",
+            "capture": "14164.62",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -530.974,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14007.37",
+            "capture": "14192.43",
+            "neg": 1,
+            "tns": -530.974
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1182.934,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14007.37",
+            "capture": "14192.43",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -414.889,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14028.50",
+            "capture": "14109.57",
+            "neg": 1,
+            "tns": -414.889
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1057.187,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14028.50",
+            "capture": "14109.57",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 206.297,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13990.75",
+            "capture": "14018.78",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 494.969,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13990.75",
+            "capture": "14018.78",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 61.423,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13988.84",
+            "capture": "14068.07",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 666.175,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13988.84",
+            "capture": "14068.07",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_sc_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -395.172,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13994.65",
+            "capture": "14010.05",
+            "neg": 1,
+            "tns": -395.172
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1137.189,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13994.65",
+            "capture": "14010.05",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/l9_eo_l9_wi_i": {
+          "min": {
+            "bits": 515,
+            "paths": 515,
+            "worst": -467.636,
+            "start": "sl_E2_sc/u_bound.u_ft_l9_eo_l9_wi_o_2/q[450]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.dch[7].sd_c[130]$_DFFE_NP_/D",
+            "launch": "13991.34",
+            "capture": "14162.96",
+            "neg": 515,
+            "tns": -196689.922
+          },
+          "max": {
+            "bits": 515,
+            "paths": 515,
+            "worst": 1039.759,
+            "start": "sl_E2_sc/u_bound.u_ft_l9_eo_l9_wi_o_2/q[383]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.dch[5].sd_c[127]$_DFFE_NP_/D",
+            "launch": "14000.03",
+            "capture": "14157.85",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_fw_i": {
+          "min": {
+            "bits": 554,
+            "paths": 554,
+            "worst": -419.855,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_o_2/q[313]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.dch[4].sd_c[121]$_DFFE_NP_/D",
+            "launch": "13979.10",
+            "capture": "14202.38",
+            "neg": 554,
+            "tns": -181402.001
+          },
+          "max": {
+            "bits": 554,
+            "paths": 554,
+            "worst": 958.617,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_o_2/q[199]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.dch[3].sd_c[135]$_DFFE_NP_/D",
+            "launch": "14007.86",
+            "capture": "14198.96",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_fw_p1_i": {
+          "min": {
+            "bits": 553,
+            "paths": 553,
+            "worst": -315.835,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_p1_o_2/q[18]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.dch[0].sd_c[146]$_DFFE_NP_/D",
+            "launch": "13984.06",
+            "capture": "14120.25",
+            "neg": 553,
+            "tns": -116501.9
+          },
+          "max": {
+            "bits": 553,
+            "paths": 553,
+            "worst": 836.732,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_p1_o_2/q[319]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.dch[4].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13996.91",
+            "capture": "14109.20",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 328.915,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_o_2/q[228]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.dch[3].sd_c[100]$_DFFE_NP_/D",
+            "launch": "13967.01",
+            "capture": "14021.07",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 201.312,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_o_2/q[485]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.dch[7].sd_c[101]$_DFFE_NP_/D",
+            "launch": "13981.16",
+            "capture": "14021.31",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 239.163,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_p1_o_3/q[277]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[4].sd_c[149]$_DFFE_NP_/D",
+            "launch": "13987.51",
+            "capture": "14076.56",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 213.494,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_p1_o_3/q[380]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[5].sd_c[124]$_DFFE_NP_/D",
+            "launch": "14005.84",
+            "capture": "14062.09",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_sc_fw_i": {
+          "min": {
+            "bits": 49,
+            "paths": 49,
+            "worst": -391.458,
+            "start": "sl_E2_sc/u_bound.u_bout_x_fw_o/q[45]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.s_d[0][45]$_DFFE_NP_/D",
+            "launch": "13996.68",
+            "capture": "14011.05",
+            "neg": 49,
+            "tns": -18618.636
+          },
+          "max": {
+            "bits": 49,
+            "paths": 49,
+            "worst": 1062.126,
+            "start": "sl_E2_sc/u_bound.u_bout_x_fw_o/eq$_DFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.s_d[0][48]$_DFFE_NP_/D",
+            "launch": "13995.87",
+            "capture": "14010.29",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/arst_n": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 28.168,
+            "start": "sl_E2_stm/u_bound.u_rrl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_rst_in/q$_DFF_P_/D",
+            "launch": "13968.58",
+            "capture": "13995.54",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 752.766,
+            "start": "sl_E2_stm/u_bound.u_rrl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_rst_in/q$_DFF_P_/D",
+            "launch": "13968.58",
+            "capture": "13995.54",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -524.19,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13986.52",
+            "capture": "14106.53",
+            "neg": 1,
+            "tns": -524.19
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1253.802,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13986.52",
+            "capture": "14106.53",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p2_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -458.761,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13984.68",
+            "capture": "14053.62",
+            "neg": 1,
+            "tns": -458.761
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1187.824,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13984.68",
+            "capture": "14053.62",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -446.66,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13991.85",
+            "capture": "14049.25",
+            "neg": 1,
+            "tns": -446.66
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1177.711,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13991.85",
+            "capture": "14049.25",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -599.004,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13963.92",
+            "capture": "14155.74",
+            "neg": 1,
+            "tns": -599.004
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1318.605,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13963.92",
+            "capture": "14155.74",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p2_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -520.221,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13974.98",
+            "capture": "14096.40",
+            "neg": 1,
+            "tns": -520.221
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1238.32,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13974.98",
+            "capture": "14096.40",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -427.606,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_sc_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13998.90",
+            "capture": "14041.82",
+            "neg": 1,
+            "tns": -427.606
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1180.878,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_sc_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13998.90",
+            "capture": "14041.82",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_st_b_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -478.122,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_st_b_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13987.29",
+            "capture": "14062.37",
+            "neg": 1,
+            "tns": -478.122
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1216.383,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_st_b_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13987.29",
+            "capture": "14062.37",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -628.34,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13977.15",
+            "capture": "14189.93",
+            "neg": 1,
+            "tns": -628.34
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1358.096,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "13977.15",
+            "capture": "14189.93",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -489.315,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14002.33",
+            "capture": "14092.69",
+            "neg": 1,
+            "tns": -489.315
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1217.485,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "14002.33",
+            "capture": "14092.69",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/start_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 28.822,
+            "start": "sl_E2_stm/u_bound.u_srl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_run_in/q$_DFF_P_/D",
+            "launch": "13968.56",
+            "capture": "13995.22",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 752.112,
+            "start": "sl_E2_stm/u_bound.u_srl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_run_in/q$_DFF_P_/D",
+            "launch": "13968.56",
+            "capture": "13995.22",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_ctl_p1_i": {
+          "min": {
+            "bits": 537,
+            "paths": 537,
+            "worst": -513.263,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p1_o_3/q[223]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.dch[3].sd_c[159]$_DFFE_NP_/D",
+            "launch": "13983.61",
+            "capture": "14108.89",
+            "neg": 537,
+            "tns": -264156.862
+          },
+          "max": {
+            "bits": 537,
+            "paths": 537,
+            "worst": 1219.545,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p1_o_3/q[127]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.dch[1].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13990.69",
+            "capture": "14102.53",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_ctl_p2_i": {
+          "min": {
+            "bits": 537,
+            "paths": 537,
+            "worst": -458.696,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p2_o_3/q[305]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.dch[4].sd_c[113]$_DFFE_NP_/D",
+            "launch": "13987.56",
+            "capture": "14063.09",
+            "neg": 537,
+            "tns": -233127.97
+          },
+          "max": {
+            "bits": 537,
+            "paths": 537,
+            "worst": 1121.263,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p2_o_3/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "14002.72",
+            "capture": "14051.05",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_i": {
+          "min": {
+            "bits": 540,
+            "paths": 540,
+            "worst": -458.471,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_o_3/q[247]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.dch[3].sd_c[119]$_DFFE_NP_/D",
+            "launch": "13985.58",
+            "capture": "14060.46",
+            "neg": 540,
+            "tns": -236970.676
+          },
+          "max": {
+            "bits": 540,
+            "paths": 540,
+            "worst": 1151.991,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_o_3/q[447]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.dch[6].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13998.88",
+            "capture": "14058.25",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_p1_i": {
+          "min": {
+            "bits": 540,
+            "paths": 540,
+            "worst": -595.393,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p1_o_3/q[9]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.dch[0].sd_c[137]$_DFFE_NP_/D",
+            "launch": "13965.16",
+            "capture": "14167.21",
+            "neg": 540,
+            "tns": -308007.348
+          },
+          "max": {
+            "bits": 540,
+            "paths": 540,
+            "worst": 1261.249,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p1_o_3/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13966.04",
+            "capture": "14143.19",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_p2_i": {
+          "min": {
+            "bits": 539,
+            "paths": 539,
+            "worst": -521.704,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p2_o_3/q[228]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.dch[3].sd_c[100]$_DFFE_NP_/D",
+            "launch": "13972.93",
+            "capture": "14101.68",
+            "neg": 539,
+            "tns": -267861.108
+          },
+          "max": {
+            "bits": 539,
+            "paths": 539,
+            "worst": 1209.729,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p2_o_3/q[383]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.dch[5].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13982.47",
+            "capture": "14087.36",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_i": {
+          "min": {
+            "bits": 49,
+            "paths": 49,
+            "worst": -430.679,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_sc_o_3/q[43]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.s_d[0][43]$_DFFE_NP_/D",
+            "launch": "13998.58",
+            "capture": "14044.37",
+            "neg": 49,
+            "tns": -19718.288
+          },
+          "max": {
+            "bits": 49,
+            "paths": 49,
+            "worst": 1139.176,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_sc_o_3/q[23]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.s_d[0][23]$_DFFE_NP_/D",
+            "launch": "13998.95",
+            "capture": "14038.68",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_st_b_i": {
+          "min": {
+            "bits": 259,
+            "paths": 259,
+            "worst": -475.491,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_st_b_o_3/q[59]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.dch[0].sd_c[123]$_DFFE_NP_/D",
+            "launch": "13981.07",
+            "capture": "14066.98",
+            "neg": 259,
+            "tns": -118208.983
+          },
+          "max": {
+            "bits": 259,
+            "paths": 259,
+            "worst": 1165.048,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_st_b_o_3/eq$_DFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.dch[4].sd_c[130]$_DFFE_NP_/D",
+            "launch": "13991.22",
+            "capture": "14065.51",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_stm_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": -616.326,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_o/q[60]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.dch[0].sd_c[124]$_DFFE_NP_/D",
+            "launch": "13976.27",
+            "capture": "14192.69",
+            "neg": 545,
+            "tns": -327495.504
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 1322.534,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_o/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "13974.38",
+            "capture": "14186.76",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_stm_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": -493.942,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_p1_o/q[223]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.dch[3].sd_c[159]$_DFFE_NP_/D",
+            "launch": "13992.47",
+            "capture": "14092.28",
+            "neg": 545,
+            "tns": -240437.798
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 1086.221,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_p1_o/q[509]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.dch[7].sd_c[125]$_DFFE_NP_/D",
+            "launch": "14007.95",
+            "capture": "14090.29",
+            "neg": 0,
+            "tns": 0.0
+          }
+        }
+      },
+      "warnings": {},
+      "input_report_sha256": "7851183a196a811593b85507ecf13a5ecb885e20a7b8b2f073f54c15f2ba1d51"
+    },
+    "difference_ps": {
+      "sl_E2_sc->sl_E2_stm/cland_dn_fault_0": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/cland_dn_ready_0": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_l9_eo_l9_wi_i": {
+        "min": -26.926,
+        "max": 26.929
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_i": {
+        "min": -20.591,
+        "max": 20.592
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_sc_fw_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/l9_eo_l9_wi_i": {
+        "min": -26.926,
+        "max": 26.927
+      },
+      "sl_E2_sc->sl_E2_stm/x_fe_fw_i": {
+        "min": -20.591,
+        "max": 20.591
+      },
+      "sl_E2_sc->sl_E2_stm/x_fe_fw_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/x_fe_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/x_fe_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/x_sc_fw_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/arst_n": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p1_i": {
+        "min": -25.261,
+        "max": 25.261
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p2_i": {
+        "min": -18.971,
+        "max": 18.971
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_i": {
+        "min": -24.038,
+        "max": 24.037
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p1_i": {
+        "min": -28.61,
+        "max": 28.614
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p2_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_st_b_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_i": {
+        "min": -33.88,
+        "max": 33.881
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/start_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_ctl_p1_i": {
+        "min": -25.261,
+        "max": 25.263
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_ctl_p2_i": {
+        "min": -18.973,
+        "max": 18.975
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_fe_i": {
+        "min": -24.038,
+        "max": 24.035
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_fe_p1_i": {
+        "min": -28.613,
+        "max": 28.614
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_fe_p2_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_st_b_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/x_stm_fe_i": {
+        "min": -33.881,
+        "max": 33.88
+      },
+      "sl_E2_stm->sl_E2_sc/x_stm_fe_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      }
+    }
+  },
+  "FF": {
+    "before": {
+      "data": {
+        "sl_E2_sc->sl_E2_stm/cland_dn_fault_0": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 35.131,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/fault_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][1]$_DFFE_PP_/D",
+            "launch": "11818.81",
+            "capture": "11857.61",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 746.721,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/fault_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][1]$_DFFE_PP_/D",
+            "launch": "11818.81",
+            "capture": "11857.61",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_dn_ready_0": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 44.825,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/ready_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][0]$_DFFE_PP_/D",
+            "launch": "11818.59",
+            "capture": "11857.91",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 732.245,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/ready_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][0]$_DFFE_PP_/D",
+            "launch": "11818.59",
+            "capture": "11857.91",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_l9_eo_l9_wi_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -523.101,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_l9_eo_l9_wi_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11820.48",
+            "capture": "11937.09",
+            "neg": 1,
+            "tns": -523.101
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1210.085,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_l9_eo_l9_wi_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11820.48",
+            "capture": "11937.09",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -530.322,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11830.64",
+            "capture": "11965.20",
+            "neg": 1,
+            "tns": -530.322
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1213.921,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11830.64",
+            "capture": "11965.20",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -447.053,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11851.14",
+            "capture": "11913.33",
+            "neg": 1,
+            "tns": -447.053
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1124.213,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11851.14",
+            "capture": "11913.33",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 139.218,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11819.29",
+            "capture": "11855.58",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 594.106,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11819.29",
+            "capture": "11855.58",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 37.77,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11821.13",
+            "capture": "11884.82",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 709.678,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11821.13",
+            "capture": "11884.82",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_sc_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -427.399,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11823.50",
+            "capture": "11831.29",
+            "neg": 1,
+            "tns": -427.399
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1185.604,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11823.50",
+            "capture": "11831.29",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/l9_eo_l9_wi_i": {
+          "min": {
+            "bits": 515,
+            "paths": 515,
+            "worst": -468.066,
+            "start": "sl_E2_sc/u_bound.u_ft_l9_eo_l9_wi_o_2/q[450]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.dch[7].sd_c[130]$_DFFE_NP_/D",
+            "launch": "11822.05",
+            "capture": "11935.68",
+            "neg": 515,
+            "tns": -210047.056
+          },
+          "max": {
+            "bits": 515,
+            "paths": 515,
+            "worst": 1108.467,
+            "start": "sl_E2_sc/u_bound.u_ft_l9_eo_l9_wi_o_2/q[383]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.dch[5].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11830.52",
+            "capture": "11930.62",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_fw_i": {
+          "min": {
+            "bits": 554,
+            "paths": 554,
+            "worst": -443.995,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_o_2/q[313]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.dch[4].sd_c[121]$_DFFE_NP_/D",
+            "launch": "11811.46",
+            "capture": "11974.64",
+            "neg": 554,
+            "tns": -201346.092
+          },
+          "max": {
+            "bits": 554,
+            "paths": 554,
+            "worst": 1044.767,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_o_2/q[373]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.dch[5].sd_c[117]$_DFFE_NP_/D",
+            "launch": "11835.76",
+            "capture": "11964.04",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_fw_p1_i": {
+          "min": {
+            "bits": 553,
+            "paths": 553,
+            "worst": -367.831,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_p1_o_2/q[26]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.dch[0].sd_c[154]$_DFFE_NP_/D",
+            "launch": "11813.19",
+            "capture": "11919.90",
+            "neg": 553,
+            "tns": -159997.549
+          },
+          "max": {
+            "bits": 553,
+            "paths": 553,
+            "worst": 956.484,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_p1_o_2/q[319]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.dch[4].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11826.55",
+            "capture": "11912.77",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 235.66,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_o_2/q[228]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.dch[3].sd_c[100]$_DFFE_NP_/D",
+            "launch": "11802.74",
+            "capture": "11857.71",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 358.304,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_o_2/q[485]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.dch[7].sd_c[101]$_DFFE_NP_/D",
+            "launch": "11815.12",
+            "capture": "11858.04",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 168.178,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_p1_o_3/q[369]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[5].sd_c[113]$_DFFE_NP_/D",
+            "launch": "11810.72",
+            "capture": "11878.67",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 371.19,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_p1_o_3/q[380]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[5].sd_c[124]$_DFFE_NP_/D",
+            "launch": "11836.87",
+            "capture": "11878.86",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_sc_fw_i": {
+          "min": {
+            "bits": 49,
+            "paths": 49,
+            "worst": -425.126,
+            "start": "sl_E2_sc/u_bound.u_bout_x_fw_o/q[45]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.s_d[0][45]$_DFFE_NP_/D",
+            "launch": "11825.68",
+            "capture": "11832.10",
+            "neg": 49,
+            "tns": -20396.652
+          },
+          "max": {
+            "bits": 49,
+            "paths": 49,
+            "worst": 1135.382,
+            "start": "sl_E2_sc/u_bound.u_bout_x_fw_o/eq$_DFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.s_d[0][48]$_DFFE_NP_/D",
+            "launch": "11824.79",
+            "capture": "11831.30",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/arst_n": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 15.333,
+            "start": "sl_E2_stm/u_bound.u_rrl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_rst_in/q$_DFF_P_/D",
+            "launch": "11804.00",
+            "capture": "11818.90",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 772.178,
+            "start": "sl_E2_stm/u_bound.u_rrl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_rst_in/q$_DFF_P_/D",
+            "launch": "11804.00",
+            "capture": "11818.90",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -519.153,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11818.82",
+            "capture": "11898.46",
+            "neg": 1,
+            "tns": -519.153
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1269.58,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11818.82",
+            "capture": "11898.46",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p2_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -468.847,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11817.43",
+            "capture": "11856.77",
+            "neg": 1,
+            "tns": -468.847
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1218.904,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11817.43",
+            "capture": "11856.77",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -455.429,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11821.28",
+            "capture": "11848.71",
+            "neg": 1,
+            "tns": -455.429
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1207.69,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11821.28",
+            "capture": "11848.71",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -564.69,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11799.20",
+            "capture": "11927.23",
+            "neg": 1,
+            "tns": -564.69
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1306.853,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11799.20",
+            "capture": "11927.23",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p2_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -537.349,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11804.47",
+            "capture": "11907.58",
+            "neg": 1,
+            "tns": -537.349
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1276.647,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11804.47",
+            "capture": "11907.58",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -455.206,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_sc_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11827.64",
+            "capture": "11858.70",
+            "neg": 1,
+            "tns": -455.206
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1218.347,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_sc_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11827.64",
+            "capture": "11858.70",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_st_b_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -493.858,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_st_b_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11816.99",
+            "capture": "11876.52",
+            "neg": 1,
+            "tns": -493.858
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1252.083,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_st_b_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11816.99",
+            "capture": "11876.52",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -591.923,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11806.96",
+            "capture": "11954.45",
+            "neg": 1,
+            "tns": -591.923
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1341.387,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11806.96",
+            "capture": "11954.45",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -502.181,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11830.08",
+            "capture": "11900.03",
+            "neg": 1,
+            "tns": -502.181
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1250.927,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11830.08",
+            "capture": "11900.03",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/start_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 15.873,
+            "start": "sl_E2_stm/u_bound.u_srl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_run_in/q$_DFF_P_/D",
+            "launch": "11803.98",
+            "capture": "11818.55",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 771.673,
+            "start": "sl_E2_stm/u_bound.u_srl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_run_in/q$_DFF_P_/D",
+            "launch": "11803.98",
+            "capture": "11818.55",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_ctl_p1_i": {
+          "min": {
+            "bits": 537,
+            "paths": 537,
+            "worst": -515.085,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p1_o_3/q[223]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.dch[3].sd_c[159]$_DFFE_NP_/D",
+            "launch": "11816.19",
+            "capture": "11900.95",
+            "neg": 537,
+            "tns": -267546.487
+          },
+          "max": {
+            "bits": 537,
+            "paths": 537,
+            "worst": 1243.007,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p1_o_3/q[127]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.dch[1].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11823.05",
+            "capture": "11894.16",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_ctl_p2_i": {
+          "min": {
+            "bits": 537,
+            "paths": 537,
+            "worst": -479.88,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p2_o_3/q[495]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.dch[7].sd_c[111]$_DFFE_NP_/D",
+            "launch": "11817.79",
+            "capture": "11871.42",
+            "neg": 537,
+            "tns": -244472.708
+          },
+          "max": {
+            "bits": 537,
+            "paths": 537,
+            "worst": 1168.686,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p2_o_3/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11834.71",
+            "capture": "11854.36",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_i": {
+          "min": {
+            "bits": 540,
+            "paths": 540,
+            "worst": -474.076,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_o_3/q[6]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.dch[0].sd_c[134]$_DFFE_NP_/D",
+            "launch": "11815.41",
+            "capture": "11861.97",
+            "neg": 540,
+            "tns": -246574.689
+          },
+          "max": {
+            "bits": 540,
+            "paths": 540,
+            "worst": 1188.706,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_o_3/q[447]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.dch[6].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11828.20",
+            "capture": "11857.55",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_p1_i": {
+          "min": {
+            "bits": 540,
+            "paths": 540,
+            "worst": -567.781,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p1_o_3/q[9]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.dch[0].sd_c[137]$_DFFE_NP_/D",
+            "launch": "11800.73",
+            "capture": "11938.94",
+            "neg": 540,
+            "tns": -295679.148
+          },
+          "max": {
+            "bits": 540,
+            "paths": 540,
+            "worst": 1265.305,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p1_o_3/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11801.98",
+            "capture": "11916.11",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_p2_i": {
+          "min": {
+            "bits": 539,
+            "paths": 539,
+            "worst": -541.937,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p2_o_3/q[228]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.dch[3].sd_c[100]$_DFFE_NP_/D",
+            "launch": "11802.39",
+            "capture": "11912.90",
+            "neg": 539,
+            "tns": -280993.415
+          },
+          "max": {
+            "bits": 539,
+            "paths": 539,
+            "worst": 1253.641,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p2_o_3/q[383]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.dch[5].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11812.09",
+            "capture": "11898.72",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_i": {
+          "min": {
+            "bits": 49,
+            "paths": 49,
+            "worst": -457.786,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_sc_o_3/q[43]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.s_d[0][43]$_DFFE_NP_/D",
+            "launch": "11827.30",
+            "capture": "11861.62",
+            "neg": 49,
+            "tns": -21413.041
+          },
+          "max": {
+            "bits": 49,
+            "paths": 49,
+            "worst": 1182.662,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_sc_o_3/q[23]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.s_d[0][23]$_DFFE_NP_/D",
+            "launch": "11827.78",
+            "capture": "11856.00",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_st_b_i": {
+          "min": {
+            "bits": 259,
+            "paths": 259,
+            "worst": -499.008,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_st_b_o_3/q[59]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.dch[0].sd_c[123]$_DFFE_NP_/D",
+            "launch": "11810.62",
+            "capture": "11881.04",
+            "neg": 259,
+            "tns": -125061.441
+          },
+          "max": {
+            "bits": 259,
+            "paths": 259,
+            "worst": 1214.525,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_st_b_o_3/eq$_DFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.dch[4].sd_c[130]$_DFFE_NP_/D",
+            "launch": "11820.91",
+            "capture": "11879.75",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_stm_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": -587.501,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_o/q[60]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.dch[0].sd_c[124]$_DFFE_NP_/D",
+            "launch": "11806.27",
+            "capture": "11957.47",
+            "neg": 545,
+            "tns": -313386.647
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 1315.549,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_o/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11804.27",
+            "capture": "11951.39",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_stm_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": -510.836,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_p1_o/q[175]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.dch[2].sd_c[111]$_DFFE_NP_/D",
+            "launch": "11821.03",
+            "capture": "11903.69",
+            "neg": 545,
+            "tns": -255040.263
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 1139.502,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_p1_o/q[509]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.dch[7].sd_c[125]$_DFFE_NP_/D",
+            "launch": "11836.07",
+            "capture": "11897.55",
+            "neg": 0,
+            "tns": 0.0
+          }
+        }
+      },
+      "warnings": {
+        "Warning 1652": 1169
+      },
+      "input_report_sha256": "c65ad8ec8889f9e7aba078393b0f732f64fc58480bca2290be6d73032413327c"
+    },
+    "after": {
+      "data": {
+        "sl_E2_sc->sl_E2_stm/cland_dn_fault_0": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 35.131,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/fault_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][1]$_DFFE_PP_/D",
+            "launch": "11818.81",
+            "capture": "11857.61",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 746.721,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/fault_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][1]$_DFFE_PP_/D",
+            "launch": "11818.81",
+            "capture": "11857.61",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_dn_ready_0": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 44.825,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/ready_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][0]$_DFFE_PP_/D",
+            "launch": "11818.59",
+            "capture": "11857.91",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 732.245,
+            "start": "sl_E2_sc/u_bound.u_cland_collect_rst_root_n/ready_o$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_monitor_0/u_ring.s_d[0][0]$_DFFE_PP_/D",
+            "launch": "11818.59",
+            "capture": "11857.91",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_l9_eo_l9_wi_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -547.726,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_l9_eo_l9_wi_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11820.48",
+            "capture": "11959.92",
+            "neg": 1,
+            "tns": -547.726
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1234.711,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_l9_eo_l9_wi_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11820.48",
+            "capture": "11959.92",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -549.219,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11830.64",
+            "capture": "11982.88",
+            "neg": 1,
+            "tns": -549.219
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1232.818,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11830.64",
+            "capture": "11982.88",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -447.053,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11851.14",
+            "capture": "11913.33",
+            "neg": 1,
+            "tns": -447.053
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1124.213,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_fw_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11851.14",
+            "capture": "11913.33",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 139.218,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11819.29",
+            "capture": "11855.58",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 594.106,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11819.29",
+            "capture": "11855.58",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 37.77,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11821.13",
+            "capture": "11884.82",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 709.678,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fe_stm_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11821.13",
+            "capture": "11884.82",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_sc_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -427.399,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11823.50",
+            "capture": "11831.29",
+            "neg": 1,
+            "tns": -427.399
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1185.604,
+            "start": "sl_E2_sc/u_bound.u_cland_fstart_x_fw_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11823.50",
+            "capture": "11831.29",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/l9_eo_l9_wi_i": {
+          "min": {
+            "bits": 515,
+            "paths": 515,
+            "worst": -492.691,
+            "start": "sl_E2_sc/u_bound.u_ft_l9_eo_l9_wi_o_2/q[450]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.dch[7].sd_c[130]$_DFFE_NP_/D",
+            "launch": "11822.05",
+            "capture": "11958.51",
+            "neg": 515,
+            "tns": -222729.148
+          },
+          "max": {
+            "bits": 515,
+            "paths": 515,
+            "worst": 1133.093,
+            "start": "sl_E2_sc/u_bound.u_ft_l9_eo_l9_wi_o_2/q[383]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_l9_eo_l9_wi_i/u_ring.dch[5].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11830.52",
+            "capture": "11953.44",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_fw_i": {
+          "min": {
+            "bits": 554,
+            "paths": 554,
+            "worst": -462.893,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_o_2/q[313]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.dch[4].sd_c[121]$_DFFE_NP_/D",
+            "launch": "11811.46",
+            "capture": "11992.32",
+            "neg": 554,
+            "tns": -211815.426
+          },
+          "max": {
+            "bits": 554,
+            "paths": 554,
+            "worst": 1063.665,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_o_2/q[373]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_i/u_ring.dch[5].sd_c[117]$_DFFE_NP_/D",
+            "launch": "11835.76",
+            "capture": "11981.72",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_fw_p1_i": {
+          "min": {
+            "bits": 553,
+            "paths": 553,
+            "worst": -367.831,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_p1_o_2/q[26]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.dch[0].sd_c[154]$_DFFE_NP_/D",
+            "launch": "11813.19",
+            "capture": "11919.90",
+            "neg": 553,
+            "tns": -159997.549
+          },
+          "max": {
+            "bits": 553,
+            "paths": 553,
+            "worst": 956.484,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_fw_p1_o_2/q[319]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_fw_p1_i/u_ring.dch[4].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11826.55",
+            "capture": "11912.77",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 235.66,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_o_2/q[228]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.dch[3].sd_c[100]$_DFFE_NP_/D",
+            "launch": "11802.74",
+            "capture": "11857.71",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 358.304,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_o_2/q[485]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_i/u_ring.dch[7].sd_c[101]$_DFFE_NP_/D",
+            "launch": "11815.12",
+            "capture": "11858.04",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 168.178,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_p1_o_3/q[369]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[5].sd_c[113]$_DFFE_NP_/D",
+            "launch": "11810.72",
+            "capture": "11878.67",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 371.19,
+            "start": "sl_E2_sc/u_bound.u_ft_x_fe_stm_p1_o_3/q[380]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[5].sd_c[124]$_DFFE_NP_/D",
+            "launch": "11836.87",
+            "capture": "11878.86",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_sc->sl_E2_stm/x_sc_fw_i": {
+          "min": {
+            "bits": 49,
+            "paths": 49,
+            "worst": -425.126,
+            "start": "sl_E2_sc/u_bound.u_bout_x_fw_o/q[45]$_DFF_P_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.s_d[0][45]$_DFFE_NP_/D",
+            "launch": "11825.68",
+            "capture": "11832.10",
+            "neg": 49,
+            "tns": -20396.652
+          },
+          "max": {
+            "bits": 49,
+            "paths": 49,
+            "worst": 1135.382,
+            "start": "sl_E2_sc/u_bound.u_bout_x_fw_o/eq$_DFF_PN0_/CLK",
+            "end": "sl_E2_stm/u_bound.u_cland_x_sc_fw_i/u_ring.s_d[0][48]$_DFFE_NP_/D",
+            "launch": "11824.79",
+            "capture": "11831.30",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/arst_n": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 15.333,
+            "start": "sl_E2_stm/u_bound.u_rrl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_rst_in/q$_DFF_P_/D",
+            "launch": "11804.00",
+            "capture": "11818.90",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 772.178,
+            "start": "sl_E2_stm/u_bound.u_rrl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_rst_in/q$_DFF_P_/D",
+            "launch": "11804.00",
+            "capture": "11818.90",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -542.233,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11818.82",
+            "capture": "11919.88",
+            "neg": 1,
+            "tns": -542.233
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1292.66,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11818.82",
+            "capture": "11919.88",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p2_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -486.392,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11817.43",
+            "capture": "11873.20",
+            "neg": 1,
+            "tns": -486.392
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1236.449,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_ctl_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11817.43",
+            "capture": "11873.20",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -477.599,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11821.28",
+            "capture": "11869.23",
+            "neg": 1,
+            "tns": -477.599
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1229.86,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11821.28",
+            "capture": "11869.23",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -590.909,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11799.20",
+            "capture": "11951.45",
+            "neg": 1,
+            "tns": -590.909
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1333.071,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11799.20",
+            "capture": "11951.45",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p2_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -537.349,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11804.47",
+            "capture": "11907.58",
+            "neg": 1,
+            "tns": -537.349
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1276.647,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_fe_p2_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11804.47",
+            "capture": "11907.58",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -455.206,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_sc_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11827.64",
+            "capture": "11858.70",
+            "neg": 1,
+            "tns": -455.206
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1218.347,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_sc_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11827.64",
+            "capture": "11858.70",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_st_b_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -493.858,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_st_b_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11816.99",
+            "capture": "11876.52",
+            "neg": 1,
+            "tns": -493.858
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1252.083,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fw_st_b_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11816.99",
+            "capture": "11876.52",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -623.435,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11806.96",
+            "capture": "11983.93",
+            "neg": 1,
+            "tns": -623.435
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1372.897,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11806.96",
+            "capture": "11983.93",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_p1_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": -502.181,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11830.08",
+            "capture": "11900.03",
+            "neg": 1,
+            "tns": -502.181
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 1250.927,
+            "start": "sl_E2_stm/u_bound.u_cland_fstart_x_fe_p1_o/q$_SDFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.g_wreg.fs_q$_DFF_N_/D",
+            "launch": "11830.08",
+            "capture": "11900.03",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/start_i": {
+          "min": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 15.873,
+            "start": "sl_E2_stm/u_bound.u_srl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_run_in/q$_DFF_P_/D",
+            "launch": "11803.98",
+            "capture": "11818.55",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 1,
+            "paths": 1,
+            "worst": 771.673,
+            "start": "sl_E2_stm/u_bound.u_srl_65/q$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_run_in/q$_DFF_P_/D",
+            "launch": "11803.98",
+            "capture": "11818.55",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_ctl_p1_i": {
+          "min": {
+            "bits": 537,
+            "paths": 537,
+            "worst": -538.165,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p1_o_3/q[223]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.dch[3].sd_c[159]$_DFFE_NP_/D",
+            "launch": "11816.19",
+            "capture": "11922.37",
+            "neg": 537,
+            "tns": -279940.583
+          },
+          "max": {
+            "bits": 537,
+            "paths": 537,
+            "worst": 1266.088,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p1_o_3/q[127]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p1_i/u_ring.dch[1].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11823.05",
+            "capture": "11915.58",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_ctl_p2_i": {
+          "min": {
+            "bits": 537,
+            "paths": 537,
+            "worst": -497.425,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p2_o_3/q[495]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.dch[7].sd_c[111]$_DFFE_NP_/D",
+            "launch": "11817.79",
+            "capture": "11887.85",
+            "neg": 537,
+            "tns": -253894.336
+          },
+          "max": {
+            "bits": 537,
+            "paths": 537,
+            "worst": 1186.231,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_ctl_p2_o_3/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_ctl_p2_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11834.71",
+            "capture": "11870.79",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_i": {
+          "min": {
+            "bits": 540,
+            "paths": 540,
+            "worst": -496.245,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_o_3/q[6]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.dch[0].sd_c[134]$_DFFE_NP_/D",
+            "launch": "11815.41",
+            "capture": "11882.50",
+            "neg": 540,
+            "tns": -258545.881
+          },
+          "max": {
+            "bits": 540,
+            "paths": 540,
+            "worst": 1210.875,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_o_3/q[447]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_i/u_ring.dch[6].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11828.20",
+            "capture": "11878.08",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_p1_i": {
+          "min": {
+            "bits": 540,
+            "paths": 540,
+            "worst": -594.0,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p1_o_3/q[9]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.dch[0].sd_c[137]$_DFFE_NP_/D",
+            "launch": "11800.73",
+            "capture": "11963.16",
+            "neg": 540,
+            "tns": -309837.045
+          },
+          "max": {
+            "bits": 540,
+            "paths": 540,
+            "worst": 1291.522,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p1_o_3/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p1_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11801.98",
+            "capture": "11940.33",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_fe_p2_i": {
+          "min": {
+            "bits": 539,
+            "paths": 539,
+            "worst": -541.937,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p2_o_3/q[228]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.dch[3].sd_c[100]$_DFFE_NP_/D",
+            "launch": "11802.39",
+            "capture": "11912.90",
+            "neg": 539,
+            "tns": -280993.415
+          },
+          "max": {
+            "bits": 539,
+            "paths": 539,
+            "worst": 1253.641,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_fe_p2_o_3/q[383]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_fe_p2_i/u_ring.dch[5].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11812.09",
+            "capture": "11898.72",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_i": {
+          "min": {
+            "bits": 49,
+            "paths": 49,
+            "worst": -457.786,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_sc_o_3/q[43]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.s_d[0][43]$_DFFE_NP_/D",
+            "launch": "11827.30",
+            "capture": "11861.62",
+            "neg": 49,
+            "tns": -21413.041
+          },
+          "max": {
+            "bits": 49,
+            "paths": 49,
+            "worst": 1182.662,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_sc_o_3/q[23]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_i/u_ring.s_d[0][23]$_DFFE_NP_/D",
+            "launch": "11827.78",
+            "capture": "11856.00",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_fw_st_b_i": {
+          "min": {
+            "bits": 259,
+            "paths": 259,
+            "worst": -499.008,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_st_b_o_3/q[59]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.dch[0].sd_c[123]$_DFFE_NP_/D",
+            "launch": "11810.62",
+            "capture": "11881.04",
+            "neg": 259,
+            "tns": -125061.441
+          },
+          "max": {
+            "bits": 259,
+            "paths": 259,
+            "worst": 1214.525,
+            "start": "sl_E2_stm/u_bound.u_ft_x_fw_st_b_o_3/eq$_DFF_PN0_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_fw_st_b_i/u_ring.dch[4].sd_c[130]$_DFFE_NP_/D",
+            "launch": "11820.91",
+            "capture": "11879.75",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_stm_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": -619.012,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_o/q[60]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.dch[0].sd_c[124]$_DFFE_NP_/D",
+            "launch": "11806.27",
+            "capture": "11986.95",
+            "neg": 545,
+            "tns": -330560.098
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 1347.06,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_o/q[191]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_i/u_ring.dch[2].sd_c[127]$_DFFE_NP_/D",
+            "launch": "11804.27",
+            "capture": "11980.88",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_E2_stm->sl_E2_sc/x_stm_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": -510.836,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_p1_o/q[175]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.dch[2].sd_c[111]$_DFFE_NP_/D",
+            "launch": "11821.03",
+            "capture": "11903.69",
+            "neg": 545,
+            "tns": -255040.263
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 1139.502,
+            "start": "sl_E2_stm/u_bound.u_bout_x_fe_p1_o/q[509]$_DFF_P_/CLK",
+            "end": "sl_E2_sc/u_bound.u_cland_x_stm_fe_p1_i/u_ring.dch[7].sd_c[125]$_DFFE_NP_/D",
+            "launch": "11836.07",
+            "capture": "11897.55",
+            "neg": 0,
+            "tns": 0.0
+          }
+        }
+      },
+      "warnings": {},
+      "input_report_sha256": "7851183a196a811593b85507ecf13a5ecb885e20a7b8b2f073f54c15f2ba1d51"
+    },
+    "difference_ps": {
+      "sl_E2_sc->sl_E2_stm/cland_dn_fault_0": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/cland_dn_ready_0": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_l9_eo_l9_wi_i": {
+        "min": -24.625,
+        "max": 24.626
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_i": {
+        "min": -18.897,
+        "max": 18.897
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_fw_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_fe_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/cland_fstart_in_x_sc_fw_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/l9_eo_l9_wi_i": {
+        "min": -24.625,
+        "max": 24.626
+      },
+      "sl_E2_sc->sl_E2_stm/x_fe_fw_i": {
+        "min": -18.898,
+        "max": 18.898
+      },
+      "sl_E2_sc->sl_E2_stm/x_fe_fw_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/x_fe_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/x_fe_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_sc->sl_E2_stm/x_sc_fw_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/arst_n": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p1_i": {
+        "min": -23.08,
+        "max": 23.08
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_ctl_p2_i": {
+        "min": -17.545,
+        "max": 17.545
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_i": {
+        "min": -22.17,
+        "max": 22.17
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p1_i": {
+        "min": -26.219,
+        "max": 26.218
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_fe_p2_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_fw_st_b_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_i": {
+        "min": -31.512,
+        "max": 31.51
+      },
+      "sl_E2_stm->sl_E2_sc/cland_fstart_in_x_stm_fe_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/start_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_ctl_p1_i": {
+        "min": -23.08,
+        "max": 23.081
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_ctl_p2_i": {
+        "min": -17.545,
+        "max": 17.545
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_fe_i": {
+        "min": -22.169,
+        "max": 22.169
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_fe_p1_i": {
+        "min": -26.219,
+        "max": 26.217
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_fe_p2_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/x_fw_st_b_i": {
+        "min": 0.0,
+        "max": 0.0
+      },
+      "sl_E2_stm->sl_E2_sc/x_stm_fe_i": {
+        "min": -31.511,
+        "max": 31.511
+      },
+      "sl_E2_stm->sl_E2_sc/x_stm_fe_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,548 @@
+{
+  "summary": {
+    "groups": 60,
+    "passing": 60,
+    "bits": 44035,
+    "buffers": 180865,
+    "buffer_master": "HB4xp67_ASAP7_75t_R",
+    "area_um2_liberty": 18459.0819,
+    "stages": {
+      "4": 59,
+      "7": 1
+    },
+    "worst_ff": [
+      42.782,
+      "sl_E1_st_b->sl_E1_hc3/b_hw_i"
+    ],
+    "worst_tt": [
+      202.901,
+      "sl_E1_st_b->sl_E1_hc3/b_hw_i"
+    ],
+    "period_ps": 833,
+    "tt_setup_uncertainty_ps": 0,
+    "ff_hold_uncertainty_ps": 25
+  },
+  "clock": "fullrefine",
+  "views": "collision-corrected compact signed ILMs",
+  "method": "Twelve actual-instance loaded clock cones. One target result per measured parent seam group.",
+  "sources": [
+    {
+      "die_sta_sha256": "4ec1730b97afb85d30dfe5a202e2e114e0d181e8d1c7ac9a0071b14aee4ba65d",
+      "spec_sha256": "497f7a053cead7e19a130b1524e8e4ebf9c947a6b267cb68aed4a6b3b84f43b3",
+      "top_sha256": "2e40e4308062f759ad35a0aefd424ac5c497b03f965feadb3ec43280956ff9e3",
+      "tree_v_sha256": "f596cb08cbc3490d69ef5339febd7860dd92ca3dcd7c9b9193a8e2bdc62763b0",
+      "tree_spef_sha256": "87f903e322af43377afe44d239615c2f963f111e4b26d566f45878e1fea45cef",
+      "unit": "oth-ubuntu-2008030-1796527130"
+    },
+    {
+      "die_sta_sha256": "9474ee00395066054817b6883759b3485f899dd85debdccdd43228fe7a12d1b4",
+      "spec_sha256": "fae706e3926f8ecf27bfc734c06fbf75dc9d990c7886d8af8d1b9701a59ab88f",
+      "top_sha256": "9a0e484631a9c609bc0bd2d765a9f82d89d528b15aad445e39c02447194b2a62",
+      "tree_v_sha256": "3af5665d4e22d8504e5881ed48b9e7892d13af9b695d36a8c64d14a044810564",
+      "tree_spef_sha256": "9e92727ca6deced49ce6e7ac9f7680efa5121bd7957e74bd18d1b112cdbd1b58",
+      "unit": "oth-ubuntu-2008575-1796527130"
+    },
+    {
+      "die_sta_sha256": "909d0cfb247570711b61529e3a1ec1cd1483962bdbac0c9fffd213e952d28450",
+      "spec_sha256": "f5cabc60f7a90ce651b731f99fa87c4fe72d31c0a38c265811d51272e74ff9dd",
+      "top_sha256": "27940acee59fce6f72e0ce7e4713b838d3525d9084c015d4449791daf5b530a4",
+      "tree_v_sha256": "32e04f78eab2f263c250d939f9003ca16cf7a9a9ace271362dbe5a2cbac15c4e",
+      "tree_spef_sha256": "a1562583fbec061da4b313ba995b1ef7fab1e4e0542cd4e09588faca341c2e01",
+      "unit": "oth-ubuntu-2007313-1796527129"
+    },
+    {
+      "die_sta_sha256": "457e7a52e54185ed17848344fe255f51f59a69e45917f85c4d5582e377b97d2b",
+      "spec_sha256": "f050cc92af99a80462f7a35056725f7df4a23ddec42bc72caafe9b5bd7a284b7",
+      "top_sha256": "ee9ef7243a7d46f9c13dae62ce2ba34b0e1a52aa537ed2045298caf1edea93d4",
+      "tree_v_sha256": "9ac7224625b709e5ddb2318d1eb9a16af01357d351c8192ece7ed35a01c3d44a",
+      "tree_spef_sha256": "dd000e45e39d7b022cff466319224ec8a1bd098953976b8a25dab5c5ba8abfc8",
+      "unit": "oth-ubuntu-2008535-1796527130"
+    },
+    {
+      "die_sta_sha256": "ced184a450ec04ffc2a056e45e01263db80301cba73c536e7536000bc013b12d",
+      "spec_sha256": "80f95b39d440f783f705000a16c5c7d8e88a40defba52c81140f82d2386e7a69",
+      "top_sha256": "fe9a173290e6b9186905d6266054144fa37a5708822cbd1279e8e50a618ebd59",
+      "tree_v_sha256": "513f20733ded5869d3932ab26db8b4942130b158ddea4dabd82323dd44d4b04d",
+      "tree_spef_sha256": "e1391c1afe59dbca1b6bbb1860be09a59d809306889870ba2acad0476fdd8e81",
+      "unit": "oth-ubuntu-2007552-1796527129"
+    },
+    {
+      "die_sta_sha256": "2ecd0aa7b70a839a5507626940e5600f4a72a05b3c3932a92312c127b89857bf",
+      "spec_sha256": "2949d1e98f83886ed3c33d91f1e5b4b720e7ed9d5618e83dfe38536ca70d6067",
+      "top_sha256": "ea6c649801c9249c9a0b6622fa10f3bcf05cd89bca436382d29b861f9c147f25",
+      "tree_v_sha256": "a5d5234fdaee2f8ac5163aacb5c75732e673378df611335577c51fee994c6d21",
+      "tree_spef_sha256": "aab7dda2bfb8fc3b9293b812ed9d22f8cb6b6aaaf47b52220d84e6f5a9082397",
+      "unit": "oth-ubuntu-2008264-1796527130"
+    },
+    {
+      "die_sta_sha256": "4d29314391da06f22d66e9e594b078eecd6705137903f7576cb2edbc25d86cd2",
+      "spec_sha256": "6933dae41b939cc9c48a9ff6279cf3685801fb197d7f413b83530a8df607e9a5",
+      "top_sha256": "c84444aee596c8efa24947964de85e451f58fb5e1872117129d9400197292af7",
+      "tree_v_sha256": "5524a243590c1203b33e28854831bc208d19a04065a63f1aa603e89aa6e9f9bb",
+      "tree_spef_sha256": "88283fffafe6ad15f74e66bdb376d75aa7e5fa3b72395df765efe02130fe009d",
+      "unit": "oth-ubuntu-1875034-1796526176"
+    },
+    {
+      "die_sta_sha256": "2dd9aa73bf980f7498665e2f1f98daa633e2259b95a6881549a949d2420bf04a",
+      "spec_sha256": "0985ad02e2177873ea7256bea3b095806554b901171b552ecac0e527170dc73b",
+      "top_sha256": "db8b7f7ed1a0ca23712794420b8b398e8b5fef465d8bc421dc6a3f3ec8bbe479",
+      "tree_v_sha256": "41465b18566e221273a35472d53ca497a11a8cd71d45990a3650b72339914991",
+      "tree_spef_sha256": "64478cf8540bf78a53dd551b7295cebf50a38d004f6dd916ab6a8b1dfe11a848",
+      "unit": "oth-ubuntu-1875180-1796526176"
+    },
+    {
+      "die_sta_sha256": "8bbc3a60dfc9d6c0f5235fc52a352f15c399e83888c59d2fddb10724161ce71e",
+      "spec_sha256": "128404f4b7e80ea43add31afb990f6e05618b4314241ed6a681f6c405335f72b",
+      "top_sha256": "a3667da6baf0bc5cfb9b3f293cb30cf488cfa447f42811c9b1f78b65257c8c4e",
+      "tree_v_sha256": "ba95eba1e9c27623cf8af4b6b75fcd4a51f2dab8291d9e56e8ef5eeecc323962",
+      "tree_spef_sha256": "823443275f60babbd512c693f23bdeaa065e563bdae3ffccf1764c1e454dcfb6",
+      "unit": "oth-ubuntu-1874624-1796526175"
+    },
+    {
+      "die_sta_sha256": "f381cd7b65bfa4849c04d71c0ead3c197dfd00c0b5902b27069e16e73946c28b",
+      "spec_sha256": "3d8da6d4640286128001aae032a889e45044ff72ca69276c9a4f13efc66e508a",
+      "top_sha256": "e6a8622b3a2f7e8a627de270408bc6b48ba25fe8cbec1eadf5f1619486fae016",
+      "tree_v_sha256": "1fdf4468c121b0c43be9b79776e7c21281c1d8c10ab703a740a7b552ab70d6f4",
+      "tree_spef_sha256": "751755233fd770cb5e06af14e5dfdb89eb14add50230e8225d9fb555f623dcb3",
+      "unit": "oth-ubuntu-1874957-1796526176"
+    },
+    {
+      "die_sta_sha256": "ff02d5e32586bf264b3ff2878c70a9ee4b10b04d0385168e27cee9abe5996981",
+      "spec_sha256": "000fd6ced52e8ec212300e5751ccddd520ebe2355ee523edc30a3805efd2166d",
+      "top_sha256": "4f5419bca27a4703232690a1261bc098262e9e313b1c1f3072b273b220fc81cd",
+      "tree_v_sha256": "cc366d30a866414a2701c014b828dbc55045387d1e8c4be557f1d3fd56819ca6",
+      "tree_spef_sha256": "9d88a9c59af444b693d07c77eb02c78d5dd99f7d0605589d0ecfd796c334bd09",
+      "unit": "oth-ubuntu-1874326-1796526175"
+    },
+    {
+      "die_sta_sha256": "09796cecba2175af6be043409ba386b774ef7de7067f53071e7aa15c5f95252a",
+      "spec_sha256": "68084a0adcf63fce31e1d33d9fdb0599af7970739cba5a0e3bd3d98cb8aeec5d",
+      "top_sha256": "247c43529f6b48b5d9570c52b0b56a9e4c27255e0686c88650b87cb8e5013c26",
+      "tree_v_sha256": "24e8eda6f172b66eeb1815d38456d1ba559912810db50d62ec27faa2701c18ed",
+      "tree_spef_sha256": "e9e1ff1a4f93f00c442b3c20221b5e15dd8964fddcdd0155f294814deb95348d",
+      "unit": "oth-ubuntu-1875188-1796526176"
+    }
+  ],
+  "rows": {
+    "sl_E0_sc->sl_E0_fe/x_fw_p2_i": {
+      "stages": 4,
+      "FF": 134.349,
+      "FF_bits": 539,
+      "TT": 466.536,
+      "TT_bits": 539
+    },
+    "sl_E0_sc->sl_E0_fe/x_fw_st_b_i": {
+      "stages": 4,
+      "FF": 150.429,
+      "FF_bits": 259,
+      "TT": 479.523,
+      "TT_bits": 259
+    },
+    "sl_E0_sc->sl_E0_fe/x_stm_i": {
+      "stages": 4,
+      "FF": 127.279,
+      "FF_bits": 545,
+      "TT": 502.911,
+      "TT_bits": 545
+    },
+    "sl_E0_sc->sl_E0_fe/x_stm_p1_i": {
+      "stages": 4,
+      "FF": 140.198,
+      "FF_bits": 545,
+      "TT": 475.859,
+      "TT_bits": 545
+    },
+    "sl_E0_stm->sl_E0_fw/x_stm_i": {
+      "stages": 4,
+      "FF": 116.653,
+      "FF_bits": 545,
+      "TT": 368.265,
+      "TT_bits": 545
+    },
+    "sl_E0_st_a->sl_E0_hc0/b_hw_i": {
+      "stages": 4,
+      "FF": 141.031,
+      "FF_bits": 1574,
+      "TT": 375.715,
+      "TT_bits": 1574
+    },
+    "sl_E0_st_b->sl_E0_hc3/b_hw_i": {
+      "stages": 4,
+      "FF": 145.246,
+      "FF_bits": 1575,
+      "TT": 416.406,
+      "TT_bits": 1575
+    },
+    "sl_E0_fe->sl_E0_sc/x_fe_fw_i": {
+      "stages": 4,
+      "FF": 151.551,
+      "FF_bits": 554,
+      "TT": 467.398,
+      "TT_bits": 554
+    },
+    "sl_E1_st_b->sl_E1_hc3/b_hw_i": {
+      "stages": 7,
+      "FF": 42.782,
+      "FF_bits": 1575,
+      "TT": 202.901,
+      "TT_bits": 1575
+    },
+    "sl_E2_sc->sl_E2_fe/x_fw_i": {
+      "stages": 4,
+      "FF": 153.291,
+      "FF_bits": 540,
+      "TT": 461.581,
+      "TT_bits": 540
+    },
+    "sl_E2_sc->sl_E2_fe/x_stm_i": {
+      "stages": 4,
+      "FF": 159.575,
+      "FF_bits": 545,
+      "TT": 421.99,
+      "TT_bits": 545
+    },
+    "sl_E2_st_a->sl_E2_hc0/b_hw_i": {
+      "stages": 4,
+      "FF": 146.699,
+      "FF_bits": 1574,
+      "TT": 417.701,
+      "TT_bits": 1574
+    },
+    "sl_E2_st_b->sl_E2_hc3/b_hw_i": {
+      "stages": 4,
+      "FF": 136.223,
+      "FF_bits": 1575,
+      "TT": 416.138,
+      "TT_bits": 1575
+    },
+    "sl_E3_st_a->sl_E3_hc0/b_hw_i": {
+      "stages": 4,
+      "FF": 132.236,
+      "FF_bits": 1574,
+      "TT": 424.995,
+      "TT_bits": 1574
+    },
+    "sl_E3_st_b->sl_E3_hc3/b_hw_i": {
+      "stages": 4,
+      "FF": 138.607,
+      "FF_bits": 1575,
+      "TT": 370.1,
+      "TT_bits": 1575
+    },
+    "sl_E3_hc0->sl_E3_st_a/x_hc1_i": {
+      "stages": 4,
+      "FF": 151.847,
+      "FF_bits": 517,
+      "TT": 383.512,
+      "TT_bits": 517
+    },
+    "sl_E3_fw->sl_E3_stm/x_fw_i": {
+      "stages": 4,
+      "FF": 164.256,
+      "FF_bits": 550,
+      "TT": 390.281,
+      "TT_bits": 550
+    },
+    "sl_E4_sc->sl_E4_fe/x_fw_p2_i": {
+      "stages": 4,
+      "FF": 134.317,
+      "FF_bits": 539,
+      "TT": 463.976,
+      "TT_bits": 539
+    },
+    "sl_E4_sc->sl_E4_fe/x_fw_st_b_i": {
+      "stages": 4,
+      "FF": 148.261,
+      "FF_bits": 259,
+      "TT": 476.115,
+      "TT_bits": 259
+    },
+    "sl_E4_sc->sl_E4_fe/x_stm_i": {
+      "stages": 4,
+      "FF": 125.111,
+      "FF_bits": 545,
+      "TT": 500.91,
+      "TT_bits": 545
+    },
+    "sl_E4_sc->sl_E4_fe/x_stm_p1_i": {
+      "stages": 4,
+      "FF": 138.521,
+      "FF_bits": 545,
+      "TT": 468.305,
+      "TT_bits": 545
+    },
+    "sl_E4_stm->sl_E4_fw/x_stm_i": {
+      "stages": 4,
+      "FF": 103.012,
+      "FF_bits": 545,
+      "TT": 387.492,
+      "TT_bits": 545
+    },
+    "sl_E4_st_a->sl_E4_hc0/b_hw_i": {
+      "stages": 4,
+      "FF": 114.765,
+      "FF_bits": 1574,
+      "TT": 357.32,
+      "TT_bits": 1574
+    },
+    "sl_E4_st_b->sl_E4_hc3/b_hw_i": {
+      "stages": 4,
+      "FF": 128.655,
+      "FF_bits": 1575,
+      "TT": 443.96,
+      "TT_bits": 1575
+    },
+    "sl_E4_fe->sl_E4_sc/x_fe_fw_i": {
+      "stages": 4,
+      "FF": 153.607,
+      "FF_bits": 554,
+      "TT": 460.845,
+      "TT_bits": 554
+    },
+    "sl_E4_hc0->sl_E4_st_a/cws0_i": {
+      "stages": 4,
+      "FF": 134.836,
+      "FF_bits": 517,
+      "TT": 425.504,
+      "TT_bits": 517
+    },
+    "sl_E4_hc0->sl_E4_st_a/x_hc1_i": {
+      "stages": 4,
+      "FF": 112.199,
+      "FF_bits": 517,
+      "TT": 476.801,
+      "TT_bits": 517
+    },
+    "sl_E5_st_b->sl_E5_hc3/b_hw_i": {
+      "stages": 4,
+      "FF": 140.538,
+      "FF_bits": 1575,
+      "TT": 386.081,
+      "TT_bits": 1575
+    },
+    "sl_E5_fe->sl_E5_sc/x_su_l0_i": {
+      "stages": 4,
+      "FF": 164.005,
+      "FF_bits": 39,
+      "TT": 423.786,
+      "TT_bits": 39
+    },
+    "sl_W0_sc->sl_W0_fe/x_fw_i": {
+      "stages": 4,
+      "FF": 154.293,
+      "FF_bits": 540,
+      "TT": 439.904,
+      "TT_bits": 540
+    },
+    "sl_W0_sc->sl_W0_fe/x_fw_p2_i": {
+      "stages": 4,
+      "FF": 144.637,
+      "FF_bits": 539,
+      "TT": 419.715,
+      "TT_bits": 539
+    },
+    "sl_W0_sc->sl_W0_fe/x_st_a_i": {
+      "stages": 4,
+      "FF": 161.387,
+      "FF_bits": 259,
+      "TT": 439.708,
+      "TT_bits": 259
+    },
+    "sl_W0_sc->sl_W0_fe/x_stm_i": {
+      "stages": 4,
+      "FF": 147.071,
+      "FF_bits": 545,
+      "TT": 445.859,
+      "TT_bits": 545
+    },
+    "sl_W0_st_a->sl_W0_hc0/b_hw_i": {
+      "stages": 4,
+      "FF": 165.897,
+      "FF_bits": 1574,
+      "TT": 329.058,
+      "TT_bits": 1574
+    },
+    "sl_W0_st_b->sl_W0_hc3/b_hw_i": {
+      "stages": 4,
+      "FF": 142.687,
+      "FF_bits": 1575,
+      "TT": 409.357,
+      "TT_bits": 1575
+    },
+    "sl_W0_hc0->sl_W0_st_a/cws0_i": {
+      "stages": 4,
+      "FF": 122.434,
+      "FF_bits": 517,
+      "TT": 457.987,
+      "TT_bits": 517
+    },
+    "sl_W0_hc0->sl_W0_st_a/x_hc1_i": {
+      "stages": 4,
+      "FF": 136.312,
+      "FF_bits": 517,
+      "TT": 427.48,
+      "TT_bits": 517
+    },
+    "sl_W1_stm->sl_W1_fw/x_stm_i": {
+      "stages": 4,
+      "FF": 151.299,
+      "FF_bits": 545,
+      "TT": 419.043,
+      "TT_bits": 545
+    },
+    "sl_W1_stm->sl_W1_fw/x_stm_p1_i": {
+      "stages": 4,
+      "FF": 147.775,
+      "FF_bits": 544,
+      "TT": 448.152,
+      "TT_bits": 544
+    },
+    "sl_W1_fe->sl_W1_sc/x_su_l0_i": {
+      "stages": 4,
+      "FF": 155.401,
+      "FF_bits": 39,
+      "TT": 474.046,
+      "TT_bits": 39
+    },
+    "sl_W1_hc0->sl_W1_st_a/cws0_i": {
+      "stages": 4,
+      "FF": 131.01,
+      "FF_bits": 517,
+      "TT": 425.595,
+      "TT_bits": 517
+    },
+    "sl_W1_hc0->sl_W1_st_a/x_hc1_i": {
+      "stages": 4,
+      "FF": 122.065,
+      "FF_bits": 517,
+      "TT": 418.455,
+      "TT_bits": 517
+    },
+    "sl_W1_hc3->sl_W1_st_b/cws3_i": {
+      "stages": 4,
+      "FF": 161.222,
+      "FF_bits": 517,
+      "TT": 431.97,
+      "TT_bits": 517
+    },
+    "sl_W2_hc2->sl_W2_hc1/x_hc2_i": {
+      "stages": 4,
+      "FF": 139.057,
+      "FF_bits": 2,
+      "TT": 537.733,
+      "TT_bits": 2
+    },
+    "sl_W2_st_b->sl_W2_hc3/b_hw_i": {
+      "stages": 4,
+      "FF": 121.793,
+      "FF_bits": 1575,
+      "TT": 439.628,
+      "TT_bits": 1575
+    },
+    "sl_W3_stm->sl_W3_fw/x_stm_i": {
+      "stages": 4,
+      "FF": 162.053,
+      "FF_bits": 545,
+      "TT": 416.475,
+      "TT_bits": 545
+    },
+    "sl_W3_hc2->sl_W3_hc1/x_hc2_i": {
+      "stages": 4,
+      "FF": 138.284,
+      "FF_bits": 2,
+      "TT": 538.399,
+      "TT_bits": 2
+    },
+    "sl_W3_fe->sl_W3_sc/x_su_l0_i": {
+      "stages": 4,
+      "FF": 155.4,
+      "FF_bits": 39,
+      "TT": 474.047,
+      "TT_bits": 39
+    },
+    "sl_W3_hc0->sl_W3_st_a/cws0_i": {
+      "stages": 4,
+      "FF": 135.639,
+      "FF_bits": 517,
+      "TT": 418.434,
+      "TT_bits": 517
+    },
+    "sl_W3_hc0->sl_W3_st_a/x_hc1_i": {
+      "stages": 4,
+      "FF": 124.689,
+      "FF_bits": 517,
+      "TT": 411.834,
+      "TT_bits": 517
+    },
+    "sl_W4_sc->sl_W4_fe/x_fw_i": {
+      "stages": 4,
+      "FF": 145.235,
+      "FF_bits": 540,
+      "TT": 475.603,
+      "TT_bits": 540
+    },
+    "sl_W4_sc->sl_W4_fe/x_fw_p2_i": {
+      "stages": 4,
+      "FF": 144.288,
+      "FF_bits": 539,
+      "TT": 462.1,
+      "TT_bits": 539
+    },
+    "sl_W4_sc->sl_W4_fe/x_fw_st_b_i": {
+      "stages": 4,
+      "FF": 118.2,
+      "FF_bits": 259,
+      "TT": 497.948,
+      "TT_bits": 259
+    },
+    "sl_W4_sc->sl_W4_fe/x_stm_i": {
+      "stages": 4,
+      "FF": 125.73,
+      "FF_bits": 545,
+      "TT": 462.093,
+      "TT_bits": 545
+    },
+    "sl_W4_sc->sl_W4_fe/x_stm_p1_i": {
+      "stages": 4,
+      "FF": 151.029,
+      "FF_bits": 545,
+      "TT": 460.344,
+      "TT_bits": 545
+    },
+    "sl_W4_st_a->sl_W4_hc0/b_hw_i": {
+      "stages": 4,
+      "FF": 132.655,
+      "FF_bits": 1574,
+      "TT": 380.019,
+      "TT_bits": 1574
+    },
+    "sl_W4_st_b->sl_W4_hc3/b_hw_i": {
+      "stages": 4,
+      "FF": 160.309,
+      "FF_bits": 1575,
+      "TT": 404.209,
+      "TT_bits": 1575
+    },
+    "sl_W4_hc0->sl_W4_st_a/cws0_i": {
+      "stages": 4,
+      "FF": 157.581,
+      "FF_bits": 517,
+      "TT": 413.124,
+      "TT_bits": 517
+    },
+    "sl_W4_hc0->sl_W4_st_a/x_hc1_i": {
+      "stages": 4,
+      "FF": 159.857,
+      "FF_bits": 517,
+      "TT": 370.539,
+      "TT_bits": 517
+    },
+    "sl_W5_fw->sl_W5_stm/x_fw_ctl_p1_i": {
+      "stages": 4,
+      "FF": 168.915,
+      "FF_bits": 537,
+      "TT": 425.056,
+      "TT_bits": 537
+    }
+  }
+}

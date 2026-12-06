@@ -22,3 +22,11 @@ The 4-instance E1/W0 cut uses the 123-group compact ILMs, rising-edge SC writers
 | W0 SC → STM x_fe_p1_i | +316.114 → +316.114 | +122.498 → +122.498 | 0.000 / 0.000 |
 
 The measured changes arise on the E1 capture clock. Launch arrival times match on both corners. Warning 1652 count drops from 894 to zero per corner. Other warning classes are absent in both arms of this four-instance cut. e1w0_delta.json records min/max for each corner with report hashes. Unit oth-ubuntu-542317-1796525313 exited 0.
+
+## E2 two-instance replay
+
+The E2 SC/STM pair uses full ILMs and the original all-buffer die tree, byte-identical SHA-256 bdd421e7cf95005b0a77f9ec7efa82da28912d391c07cab2b6179dba76a6e616. Both 545-bit historical groups preserve each slack on both corners. For x_fe_i and x_fe_p1_i respectively, TT setup remains +201.312 / +213.494 ps and FF hold remains +235.660 / +168.178 ps. Both corners remove 1,169 warning 1652 messages and have zero remaining diagnostics.
+
+The broader harness finds paths for 34 groups among 50 possible E2 pairings. Fourteen of these 34 groups change, all outside the historical 123-group inventory. Their TT setup shifts +18.971 to +33.881 ps; FF hold changes −17.545 to −31.512 ps. e2_delta.json (SHA-256 0b832ed443c6c2106d181f78c96dabbc7420cbba3cc474fba371a9b2fcd3c3cf) covers every timed group. Unit oth-ubuntu-294954-1796525068 exited 0.
+
+These are static timing measurements. Neither run tests a routed top-level clock wire or signs off all parent seams, pulse widths, DRC, export or functional equivalence.
