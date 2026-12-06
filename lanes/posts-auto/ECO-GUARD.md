@@ -1,3 +1,4 @@
 - 2026-12-06 00:47 PST DONE [ECO-GUARD] ot-push-main otpush-tolerant-swine-3898495 on tolerant-swine: rc=0 after 142 s, ended 00:47:24, log none, cmd: ot-push-main 
 - 2026-12-06 00:49 PST DONE [ECO-GUARD] ot-run oth-ubuntu-3967394-1796546852 on tolerant-swine: rc=0 after 139 s, ended 00:49:37 env=wave+2, log /srv/opentallas-scratch2/claude/ECO-GUARD/drt_retry/otrun.log, cmd: --mem 96 --threads 16 --dir /srv/opentallas-scratch2/claude/ECO-GUARD/drt_retry -- bash /srv/opentallas-scratch2/claude/ECO-GUARD/drt_retry/
 - 2026-12-06 00:54 PST DONE [ECO-GUARD] ot-run oth-ubuntu-4060224-1796547020 on tolerant-swine: rc=0 after 255 s, ended 00:54:21, log none, cmd: --mem 60 --threads 4 --dir /srv/opentallas-scratch2/claude/SERDES-ECO/arm2i --stage /srv/opentallas-scratch2/claude/ECO-GUARD/diag -- bash /
+- 2026-12-06 00:55 PST DONE [ECO-GUARD] ot-push-main otpush-tolerant-swine-4187087 on tolerant-swine: rc=0 after 25 s, ended 00:55:18, log none, cmd: ot-push-main 
