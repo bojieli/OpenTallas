@@ -174,3 +174,14 @@ def test_boot_stage_zero_of_the_die_bind_does_not_override_the_type_define(tmp_p
     assert f.read_text() == "    ot_pdie_serdes_col #(.HOLD_EDGES(64), .LOCKSAFE(1)) u_core (\n"
     f.write_text(line.replace("(0)", "(3)"))
     assert G.serdes_boot_stage_param(tmp_path, ["OT_S81_SERDES_BOOT_RELEASE3"]) == [] and "(3)" in f.read_text()
+
+
+def test_h_density_gen_env_replaces_the_form_density():
+    # SERDES-H-DENSITY 12-06: the H-form line is the last PLACE_DENSITY of a serdes config.mk, so it needs its own knob
+    out = G.serdes_h_lines([], _kit(), BOOT, {'OT_SERDES_H_DENSITY': '0.15'}, 'post_global_boot3.tcl')
+    assert 'export PLACE_DENSITY = 0.15' in out and 'export PLACE_DENSITY = 0.3' not in out
+    try:
+        G.serdes_h_lines([], _kit(), BOOT, {'OT_SERDES_H_DENSITY': '0'}, 'post_global_boot3.tcl')
+    except ValueError:
+        return
+    raise AssertionError('density 0 must be refused')

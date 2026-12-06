@@ -8920,8 +8920,14 @@ def serdes_h_lines(cfg, kd, names, env, post_gpl):
     spread placement (PLACE_DENSITY 0.30: 0.5 clumped the XOR plates, DRT-0255), AM metadata reflow before resize
     (h4_meta_reflow.tcl, sources gp_noconverge_gate itself), clock leaf slew 165 ps, boot release placed locally.  Gen env
     OT_SERDES_H_FORM=0 opts out; an explicit PRE_RESIZE_TCL in the kit config is kept."""
+    # SERDES-H-DENSITY 12-06 (SERDES-ECO-STG): gen env OT_SERDES_H_DENSITY=D replaces the form's 0.30.  The line below is the LAST
+    # PLACE_DENSITY of a serdes config.mk, so OT_CONS_UTIL alone never changed the placed density of a serdes kit (arms with
+    # OT_CONS_UTIL 0.20 / 0.18 generated PLACE_DENSITY 0.3 like the baseline).  Unset = 0.30, byte for byte.
+    dens = float(env.get("OT_SERDES_H_DENSITY") or SERDES_H_DENSITY)
+    if not 0.02 <= dens <= 1.0:
+        raise ValueError(f"OT_SERDES_H_DENSITY={dens}: must be in [0.02, 1]")
     out = [f"# SERDES-H-FORM: PHY-region serdes placement form (H17 lineage)",
-           f"export PLACE_DENSITY = {SERDES_H_DENSITY:g}",
+           f"export PLACE_DENSITY = {dens:g}",
            f"export OT_CLK_LEAF_SLEW_PS = {SERDES_H_LEAF_SLEW_PS}"]
     if SERDES_DEC_CORE not in names and not any(re.match(r"\s*(?:override\s+)?export\s+PRE_RESIZE_TCL\b", c) for c in cfg):
         shutil.copyfile(Path(__file__).with_name("h4_meta_reflow.tcl"), Path(kd) / "h4_meta_reflow.tcl")
