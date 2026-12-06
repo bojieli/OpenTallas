@@ -1,0 +1,231 @@
+{
+  "host": "mighty-parakeet",
+  "inputs": {
+    "base": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base",
+    "orfs": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/run",
+    "design": "hc_kv3_hgcol_ec__319_68x1520_64",
+    "kit": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7",
+    "odb": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/6_final.odb",
+    "spef": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/6_final.spef",
+    "sdc": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/constraint.sdc",
+    "sdc_source": "kit",
+    "synth": null,
+    "final_v": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/6_final.v",
+    "metrics": {
+      "5_2_route.json": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/run/logs/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/5_2_route.json",
+      "6_report.json": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/run/logs/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/6_report.json"
+    },
+    "drc_rpt": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/run/reports/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/5_route_drc.rpt",
+    "pins": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/pins.json",
+    "sdc_lint_ctx": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/sdc_lint.json",
+    "record": null,
+    "library_config": null,
+    "ff_bound_ps": 202.5,
+    "tt_vclk": "rebind",
+    "odb_sha256": "db5561c0300db9b74fc7b13aec8a7f725cb0fdf196f76f9cd40454e5d9c080a2"
+  },
+  "policy": {
+    "period_ps": 833.0,
+    "margin_policy": "nominal OWNER 12.24b/c (setup uncertainty 0, hold unchanged)",
+    "margin_policy_switch": "OT_MARGIN_POLICY=legacy | signoff.py run --margin-policy legacy",
+    "margin_policy_rule": "OWNER 12.24b/c 2026-10-31: nominal setup (setup clock uncertainty 0, hold 25 kept; legacy setup 60 = A/B only)",
+    "uncertainty_setup_ps": 0.0,
+    "uncertainty_hold_ps": 25.0,
+    "uncertainty_source": {
+      "setup": "in-session override after read_sdc",
+      "hold": "golden SDC as written"
+    },
+    "sdc_uncertainty_ps": {
+      "setup": 0.0,
+      "hold": 25.0
+    },
+    "sdc_uncertainty_overridden": {
+      "setup": {
+        "sdc": 0.0,
+        "signoff": 0.0,
+        "changed": false
+      }
+    },
+    "spread_max_ps": 80.0,
+    "spread_corners": [
+      "tt",
+      "ff"
+    ],
+    "pg_connectivity": "required",
+    "short_scan": "required",
+    "insertion_tol_ps": 40.0,
+    "fanout_max": 64,
+    "ff_vclk": "bound-ff",
+    "ff_vclk_contract": "declared core FF insertion /srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/sdc_lint.json",
+    "insertion_bound": null,
+    "ff_vclk_bound_ps": 202.5,
+    "tt_vclk": "rebind",
+    "tt_vclk_contract": "hard_core_latency clock_contract: TT IO vs the routed TT pin-register mean (COORD 11-08 02:06, OWNER 11-03 insertion band -> die STA)",
+    "hold_overlay": "set_output_delay -min 0 / set_input_delay -min -40 vs the IO virtual clock",
+    "clock_pin_cap": "nominal-r708",
+    "clock_pin_cap_rule": "OWNER r708 (NOMCAP-1118): nominal input-pin load, no rise/fall_capacitance_range, on clock buffer/inverter input pins and sequential CLK pins (tools/die_plan/nomcap.py, nomcap_libs/MANIFEST.json); data pins keep the range; per corner: corners.<c>.clock_pin_cap",
+    "derate": "none in the verdict (OWNER 12.24b/c: setup uncertainty 0, no spice clock factor; hold uncertainty per policy); ocv5_* = flat late 1.05 / early 0.95, information only",
+    "engine": "OpenSTA in OpenROAD (openroad/orfs:latest), one process per corner",
+    "libs": "Exact routed-kit ORFS make TC/BC_LIB_FILES including macro views; hashed receipt",
+    "corner_rule": "setup TT / hold FF / uncertainty 0-25 ps (nominal) / related pair skew CPPR INFO (target 80); spread INFO; SS information only (owner 2026-10-24, AGENTS.md c7ce2ed69a; OWNER 12.24b)"
+  },
+  "verdict": "NOT SIGNED",
+  "reasons": [
+    "setup_tt: FAIL WNS -46.13 ps < -42 (P_die 833 ps)",
+    "merged_gds_drc: NOT RUN (exact-abstract view bound; real-GDS DRC of the routed block)"
+  ],
+  "checks": {
+    "setup_tt": {
+      "verdict": "FAIL",
+      "wns_ps": -46.13,
+      "tns_ps": -275.03,
+      "violators": 17.0,
+      "sdc_wns_ps": -46.13,
+      "vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 296.282926 samples 5822 missing 0 clocks 1 forwarded_excluded 0",
+      "reason": null
+    },
+    "hold_ff": {
+      "verdict": "PASS",
+      "wns_ps": 0.23,
+      "tns_ps": 0.0,
+      "violators": 0.0,
+      "sdc_wns_ps": -22.3,
+      "overlay": "applied vclk in_min -40 out_min 0",
+      "ff_vclk_reference": "applied mode bound_ff clock vclk latency_ps 202.500000",
+      "reason": null
+    },
+    "drc": {
+      "verdict": "PASS",
+      "count": 0,
+      "source": "5_2_route.json",
+      "binding": "FLOW-UNEDITED",
+      "odb_sha256": "db5561c0300db9b74fc7b13aec8a7f725cb0fdf196f76f9cd40454e5d9c080a2",
+      "seed": {
+        "path": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/run/results/asap7/hc_kv3_hgcol_ec__319_68x1520_64/base/5_2_route.odb",
+        "sha256": "b718e79d8a16a37f8f9a0f4e55948d7129335352509c62c522fcd880561479bb",
+        "anchor": "router log sha1 964eabfc885724ee36f0 (5_2_route.log)"
+      },
+      "digest": null,
+      "report_count": 0,
+      "added": null,
+      "note": "final DB is the flow's own output of the router DB (router log sha1 964eabfc885724ee36f0 (5_2_route.log)): no sign of an edit, geometry not compared"
+    },
+    "short_scan": {
+      "verdict": "PASS",
+      "shorts": 0,
+      "short_pairs": 0,
+      "odb_sha256": "db5561c0300db9b74fc7b13aec8a7f725cb0fdf196f76f9cd40454e5d9c080a2",
+      "report_file": "/srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/signoff-measure/short_scan/short_scan.json",
+      "scope": "net/net (signal and supply), every layer, database geometry",
+      "first": []
+    },
+    "merged_gds_drc": {
+      "verdict": "NOT RUN",
+      "reason": "exact-abstract views ['kv3_head_eighth_e0.lef', 'kv3_head_eighth_e2.lef', 'kv3_head_eighth_e6.lef'] bound; no merged-GDS DRC verdict at /srv/opentallas-scratch2/claude/CODEX3-KVEC/ec7/merged_gds_drc/verdict.json",
+      "corridor_views": {
+        "kv3_head_eighth_e0": {
+          "cut_layers": {
+            "V4": 45,
+            "V5": 55
+          },
+          "cut_layers_missing": [],
+          "rule": "grow-before-clip-v2",
+          "lef_sha256": "3161c991cebec74c46739ae2cf0b683069a197058e0167f1eec8a988e9cdffc7",
+          "verdict": "PASS",
+          "base_lef_sha256": "8169f9f4bf4303d85fd0b67b412539b5ac5fe495d1bb4a96852382de54d4e517",
+          "odb_sha256": "77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914",
+          "odb_verified": true,
+          "guard_nm": 48,
+          "layers": [
+            "M4",
+            "M5"
+          ],
+          "windows_um": [
+            [
+              0.0,
+              96.0,
+              216.0,
+              120.0
+            ],
+            [
+              96.0,
+              0.0,
+              120.0,
+              216.0
+            ]
+          ],
+          "tool_sha256": "3ae986c94ce57393c1ba0e1d26bbca79b64cc04cfa149d63eacedad20485dd82",
+          "empty_cells": []
+        },
+        "kv3_head_eighth_e2": {
+          "cut_layers": {
+            "V4": 45,
+            "V5": 55
+          },
+          "cut_layers_missing": [],
+          "rule": "grow-before-clip-v2",
+          "lef_sha256": "ad774f5d732ec19769f4b994b502c4d35b1090b1d9d28e6ea27b198534e49734",
+          "verdict": "PASS",
+          "base_lef_sha256": "04a8f2f4c0a8d6400419e1a5645a96a08b23e42b223aa2300d14312a66e94199",
+          "odb_sha256": "2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38",
+          "odb_verified": true,
+          "guard_nm": 48,
+          "layers": [
+            "M4",
+            "M5"
+          ],
+          "windows_um": [
+            [
+              0.0,
+              96.0,
+              216.0,
+              120.0
+            ],
+            [
+              96.0,
+              0.0,
+              120.0,
+              216.0
+            ]
+          ],
+          "tool_sha256": "3ae986c94ce57393c1ba0e1d26bbca79b64cc04cfa149d63eacedad20485dd82",
+          "empty_cells": []
+        },
+        "kv3_head_eighth_e6": {
+          "cut_layers": {
+            "V4": 45,
+            "V5": 55
+          },
+          "cut_layers_missing": [],
+          "rule": "grow-before-clip-v2",
+          "lef_sha256": "4372cc7807029a1f64db6a73dee1ef4cd1d09cd63bdd2464bf28f5bb0e174981",
+          "verdict": "PASS",
+          "base_lef_sha256": "33326630df92df20f4d2dcdeaba51574ff66246a37b43536d5c16d928a099281",
+          "odb_sha256": "37e42e905c9d9df5465a1fe65697af3788f0ef2e02cdaf811703a48210aef4dd",
+          "odb_verified": true,
+          "guard_nm": 48,
+          "layers": [
+            "M4",
+            "M5"
+          ],
+          "windows_um": [
+            [
+              0.0,
+              96.0,
+              216.0,
+              120.0
+            ],
+            [
+              96.0,
+              0.0,
+              120.0,
+              216.0
+            ]
+          ],
+          "tool_sha256": "3ae986c94ce57393c1ba0e1d26bbca79b64cc04cfa149d63eacedad20485dd82",
+          "empty_cells": []
+        }
+      }
+    }
+  }
+}

@@ -41,6 +41,11 @@ def main():
         "corners": {},
     }
     for corner in ("tt", "ff"):
+        corner_record = json.loads((directory / corner / "corner.json").read_text())
+        if corner_record["rc"] != 0 or not corner_record["done"] or corner_record["parasitics"] != "spef":
+            raise ValueError(f"{corner} native signoff did not complete with SPEF")
+        if set(corner_record["clock_ports"]) != ports:
+            raise ValueError(f"{corner} native signoff clock port keys differ from the SDC")
         sta_log = directory / corner / "sta.log"
         log = sta_log.read_text()
         if not re.search(r"^SO CK_ERRORS 0$", log, re.M) or not re.search(r"^SO DONE 1$", log, re.M):
@@ -63,6 +68,8 @@ def main():
             rows.append(f"{source}\t{pin_input}\t{pin_output}\t{late_ps}\t{early_ps}\n")
         if set(arrivals) != ports:
             raise ValueError(f"{corner} tap keys differ: {set(arrivals) ^ ports}")
+        if sum(map(len, arrivals.values())) != corner_record["insertion_pinflops"]["n"]:
+            raise ValueError(f"{corner} tap row count differs from native signoff pin-flop census")
         rows_path = directory / corner / "measured_tap_rows.tsv"
         rows_path.write_text("tap_port\tboundary_input\tboundary_output\tlate_ps\tearly_ps\n" + "".join(rows))
         report["corners"][corner] = {
