@@ -74737,3 +74737,7 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] REDESIGN-LEAF -> COORD (chain end LEAF-VP2 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] REDESIGN-LEAF -> LEAF-VP2 (stood down; chain REDESIGN-LEAF > LEAF-VP2)
 - 2026-12-05T21:19:38-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
+- 2026-12-05 21:20 PST REVIEW NEEDED [VIS-REOWN -> CODEX-AC, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? detail_packalign GRT render epyc13:/srv/opentallas-scratch2/claude/CODEX-AC/detail_packalign/vis_review/grt-1205-2045PST (35 min)
+  [redirect] CODEX-AC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
+- 2026-12-05T21:20:03-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — Completing 10% with 207138 violations. | epyc10 pvcd8810ba — Completing 10% with 379749 violations. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2

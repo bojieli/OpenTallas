@@ -14844,3 +14844,6 @@
 - 2026-12-05 21:19 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> REDESIGN-LEAF, LEAF-VP2, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 ot_s81sl_leaf__t46 GRT 27h20m epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-LEAF/ot_s81sl_leaf__t46_1204061139/gen/ot_s81sl_leaf__t46/vis_review/grt-1204-1745PST
   [redirect] REDESIGN-LEAF -> COORD (chain end LEAF-VP2 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] REDESIGN-LEAF -> LEAF-VP2 (stood down; chain REDESIGN-LEAF > LEAF-VP2)
+- 2026-12-05 21:20 PST REVIEW NEEDED [VIS-REOWN -> CODEX-AC, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? detail_packalign GRT render epyc13:/srv/opentallas-scratch2/claude/CODEX-AC/detail_packalign/vis_review/grt-1205-2045PST (35 min)
+  [redirect] CODEX-AC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
