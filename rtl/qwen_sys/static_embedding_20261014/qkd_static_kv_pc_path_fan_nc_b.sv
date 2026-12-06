@@ -101,6 +101,9 @@ module qkd_static_kv_pc_path_emb_nc_b #(parameter integer MU = 0, CORE_CLOCK = 0
     output wire [260:0] her,
     output wire hcompletion_v,
     output wire hcompletion_we
+`ifdef OT_LI_HBM_TIMEBASE
+    ,input wire [7:0] li_tb   // forwarded timebase -> PC scheduler (LI-RESETORIGIN 12-06)
+`endif
 );
     wire [287:0] es_merged;
     // hard child: no #() overrides (its defaults ROW0 24427 / MUT 0 are the production values; ref_tile rtl gate)
@@ -185,6 +188,9 @@ module qkd_static_kv_pc_path_emb_nc_b #(parameter integer MU = 0, CORE_CLOCK = 0
         .return_fault_core(return_fault_core),
         .return_idle_hbm(return_idle_hbm),
         .return_idle_core(return_idle_core)
+`ifdef OT_LI_HBM_TIMEBASE
+        ,.li_tb(li_tb)
+`endif
     );
 endmodule
 
@@ -278,6 +284,9 @@ module qkd_static_kv_pc_path_fan_nc_b #(parameter integer MU = 0, CORE_CLOCK = 0
     output wire [260:0] her,              // -> slice ctrl_er
     output wire hcompletion_v,            // -> slice ctrl_completion_v / _we (boot window only)
     output wire hcompletion_we
+`ifdef OT_LI_HBM_TIMEBASE
+    ,input wire [7:0] li_tb   // forwarded timebase -> PC scheduler (LI-RESETORIGIN 12-06)
+`endif
 );
     wire [287:0] s_wes;
     wire [317:0] s_es_context;
@@ -406,5 +415,8 @@ module qkd_static_kv_pc_path_fan_nc_b #(parameter integer MU = 0, CORE_CLOCK = 0
         .her(her),
         .hcompletion_v(hcompletion_v),
         .hcompletion_we(hcompletion_we)
+`ifdef OT_LI_HBM_TIMEBASE
+        ,.li_tb(li_tb)
+`endif
     );
 endmodule

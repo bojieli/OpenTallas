@@ -84,7 +84,7 @@ module qkd_ctrl_pc_sched_nc #(
 `ifdef OT_LI_HBM_TIMEBASE
     // LI-RESETORIGIN 12-06: forwarded HBM timebase (ot_li_tb_root / ot_li_tb_relay, rtl/lib/ot_li_timebase.sv): the
     // same value on every tap of the die on every hclk edge, whatever the relay depth of the tap.
-    ,input wire [6:0]   li_tb
+    ,input wire [7:0]   li_tb
 `endif
 );
     localparam integer LW  = CVL + 1;              // column delay in front of the pcport
@@ -105,33 +105,35 @@ module qkd_ctrl_pc_sched_nc #(
 `ifdef OT_LI_HBM_TIMEBASE
     // LI-RESETORIGIN 12-06 (verilog define OT_LI_HBM_TIMEBASE, opt-in, default OFF = the `else text, same netlist; adds
     // the li_tb port).  The scheduler origin is no longer "dly(pc) edges after THIS leaf's hbm reset release".  The
-    // only state of the scheduler that depends on its origin is periodic with the per-bank refresh period (118 hclk
-    // edges, even): the row-slot parity (ot_qkd_static_kv_timing.phase) and the refresh counter (ref_c).  So the
+    // only state of the scheduler that depends on its origin is periodic with the per-bank refresh period LI_P (=
+    // ot_qkd_static_kv_timing T_REFIPB: 118 hclk edges, or 144 controller edges when CORE_CLOCK = 1 as the KV plan
+    // binds it; even): the row-slot parity (ot_qkd_static_kv_timing.phase) and the refresh counter (ref_c).  So the
     // scheduler is released on the first edge, after the leaf's own release, on which the forwarded die timebase equals
     // the PC's strap dly(pc): the same parity and refresh phase as a release at timebase 0 for ANY release edge of the
-    // leaf (at most 118 edges later than the counted strap).  The reset of this leaf then only has to arrive; its
+    // leaf (at most LI_P edges later than the counted strap).  The timebase root / relays must use P = LI_P.  The reset of this leaf then only has to arrive; its
     // release edge may be multicycle / skewed.  f_early (traffic before hgo) is unchanged.
     // OT_LI_HBM_TIMEBASE_MUT (bench only): 1 = origin one edge early, 2 = one edge late (parity flip + refresh phase
-    // shift), 3 = origin 59 edges off (odd half period: parity flip, refresh half a period off).
+    // shift), 3 = origin 59 edges off (odd: parity flip, refresh phase off).
     // Bench: tools/qwen_static_kv/run_li_hbm_timebase.sh.
 `ifdef OT_LI_HBM_TIMEBASE_MUT
     localparam integer LI_TM = `OT_LI_HBM_TIMEBASE_MUT;
 `else
     localparam integer LI_TM = 0;
 `endif
+    localparam integer LI_P = CORE_CLOCK ? (2*((118*1024)/(2*833))) : 118;   // == T_REFIPB of the scheduler
     reg [6:0] dsel;
     reg       hgo;
-    (* keep *) reg [6:0] tb_q;                        // pin flop
+    (* keep *) reg [7:0] tb_q;                        // pin flop
     reg [1:0] h_up;                                   // the release as registered data (strap dsel captured by then)
     always @(posedge hclk) begin pc_q <= pc; dsel <= dtab[pc_q]; tb_q <= li_tb; end
-    wire [6:0] tb_m = (LI_TM == 1) ? ((tb_q == 7'd117) ? 7'd0 : tb_q + 7'd1)
-                    : (LI_TM == 2) ? ((tb_q == 7'd0) ? 7'd117 : tb_q - 7'd1)
-                    : (LI_TM == 3) ? ((tb_q >= 7'd59) ? tb_q - 7'd59 : tb_q + 7'd59) : tb_q;
+    wire [7:0] tb_m = (LI_TM == 1) ? ((tb_q == 8'(LI_P - 1)) ? 8'd0 : tb_q + 8'd1)
+                    : (LI_TM == 2) ? ((tb_q == 8'd0) ? 8'(LI_P - 1) : tb_q - 8'd1)
+                    : (LI_TM == 3) ? ((tb_q >= 8'(LI_P - 59)) ? tb_q - 8'(LI_P - 59) : tb_q + 8'd59) : tb_q;
     always @(posedge hclk or negedge h_rn)
         if (!h_rn) begin h_up <= 2'b0; hgo <= 1'b0; end
         else begin
             h_up <= {h_up[0], 1'b1};
-            if (h_up[1] && tb_m == dsel) hgo <= 1'b1;
+            if (h_up[1] && tb_m == {1'b0, dsel}) hgo <= 1'b1;
         end
 `else
     reg [6:0] dsel, dcnt;
@@ -592,7 +594,7 @@ module qkd_ctrl_pc_host_static_nc #(
     // domains plus actual upstream quiet, front idle and return-ring idle.
     output wire idle_core,idle_hbm,output wire drain_fault_core,drain_fault_hbm
 `ifdef OT_LI_HBM_TIMEBASE
-    ,input wire [6:0] li_tb                           // forwarded HBM timebase -> u_sched (LI-RESETORIGIN 12-06)
+    ,input wire [7:0] li_tb                           // forwarded HBM timebase -> u_sched (LI-RESETORIGIN 12-06)
 `endif
 );
 

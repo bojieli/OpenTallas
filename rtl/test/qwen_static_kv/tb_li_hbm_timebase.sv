@@ -4,30 +4,31 @@
 // ot_qkd_static_kv_timing) for 8 PC straps (two per HBM channel share the row bus by cycle parity), each beside a GOLD
 // copy = the fixed-release text released at the nominal edge (what the die compile assumes today).
 // DUT p: its hbm reset is released S[p] edges late and (LI form) its timebase tap sits behind R[p] forwarding relays.
-// Checked on every hclk edge once both run: the scheduler's row-slot parity (phase) and refresh counter mod 118 equal
+// Checked on every hclk edge once both run: the scheduler's row-slot parity (phase) and refresh counter mod PER (144 with CORE_CLOCK 1, 118 with 0) equal
 // the GOLD's; every REFpb row command of the DUT is on a GOLD refresh edge mod 118; >= 2 refreshes; no fault; and the
 // two PCs of a channel never drive a row command on the same edge.
 // +S0..+S7 / +R0..+R7, or +SEED=n +NMAX=N +RMAX=M (random).  +TB0=k: edge the root leaves reset (default 5 = the origin equal to today's counted strap at zero skew).
 module tb_li_hbm_timebase;
- localparam integer NP = 8, PER = 118;
+ parameter integer CC = 1;                          // CORE_CLOCK of the controller (1 = the KV plan binding)
+ localparam integer NP = 8, PER = CC ? 144 : 118;
  integer PCS [0:NP-1];
  integer S[0:NP-1], R[0:NP-1], SEED=1, NMAX=-1, RMAX=0, TB0=5, x, i, errors=0, cmp=0;
  reg hck=0; always #0.512 hck=~hck;
  integer cyc=0; always @(posedge hck) cyc<=cyc+1;
  localparam integer EB = 8, RMX = 16;
  reg [NP-1:0] hr=0; reg hr_gold=0, tb_rst=0;
- wire [6:0] tb_root; ot_li_tb_root u_root(.clk(hck),.rst_n(tb_rst),.q(tb_root));
- wire [6:0] tbc [0:RMX];  assign tbc[0]=tb_root;
+ wire [7:0] tb_root; ot_li_tb_root #(.P(PER),.W(8)) u_root(.clk(hck),.rst_n(tb_rst),.q(tb_root));
+ wire [7:0] tbc [0:RMX];  assign tbc[0]=tb_root;
  genvar gr, gp;
  generate for (gr = 0; gr < RMX; gr = gr + 1) begin : g_rel
-  ot_li_tb_relay u_r(.clk(hck),.d(tbc[gr]),.q(tbc[gr+1]));
+  ot_li_tb_relay #(.P(PER),.W(8)) u_r(.clk(hck),.d(tbc[gr]),.q(tbc[gr+1]));
  end endgenerate
  wire [327:0] po_d [0:NP-1], po_g [0:NP-1]; wire [NP-1:0] fo_d, fo_g;
  reg [4:0] pcv [0:NP-1];
  wire [NP-1:0] ph_d, ph_g, go_d, go_g; wire [7:0] rc_d [0:NP-1], rc_g [0:NP-1];
  generate for (gp = 0; gp < NP; gp = gp + 1) begin : g_pc
-  wire [6:0] tap = tbc[R[gp]];
-  qkd_ctrl_pc_sched_nc #(.ELASTIC(1)) u_d(.pll_hbm(hck),.hrst(hr[gp]),.pc(pcv[gp]),.po(po_d[gp]),.pi_v(1'b0),.ki(33'b0),.ko(),.fi(1'b0),.fo(fo_d[gp]),
+  wire [7:0] tap = tbc[R[gp]];
+  qkd_ctrl_pc_sched_nc #(.CORE_CLOCK(CC),.ELASTIC(1)) u_d(.pll_hbm(hck),.hrst(hr[gp]),.pc(pcv[gp]),.po(po_d[gp]),.pi_v(1'b0),.ki(33'b0),.ko(),.fi(1'b0),.fo(fo_d[gp]),
    .static_cmd_owner(1'b0),.static_cmd(43'b0),.reserved_rd(1'b0),.reserved_static_col(1'b0),.reserved_write_col(1'b0),
    .static_epoch(16'b0),.expected_raw_valid(1'b0),.corrected_epoch(),.idle_hbm(),.drain_fault_hbm(),
    .p_col_v(),.p_col_we(),.p_col_sr(),.p_w_v(),.p_w_d(),.p_wd(288'b0),.p_kv_v(1'b0),.p_em_v(1'b0),.p_fault(1'b0),
@@ -37,7 +38,7 @@ module tb_li_hbm_timebase;
    ,.li_tb(tap)
 `endif
    );
-  qkd_ctrl_pc_sched_nc_gold #(.ELASTIC(1)) u_g(.pll_hbm(hck),.hrst(hr_gold),.pc(pcv[gp]),.po(po_g[gp]),.pi_v(1'b0),.ki(33'b0),.ko(),.fi(1'b0),.fo(fo_g[gp]),
+  qkd_ctrl_pc_sched_nc_gold #(.CORE_CLOCK(CC),.ELASTIC(1)) u_g(.pll_hbm(hck),.hrst(hr_gold),.pc(pcv[gp]),.po(po_g[gp]),.pi_v(1'b0),.ki(33'b0),.ko(),.fi(1'b0),.fo(fo_g[gp]),
    .static_cmd_owner(1'b0),.static_cmd(43'b0),.reserved_rd(1'b0),.reserved_static_col(1'b0),.reserved_write_col(1'b0),
    .static_epoch(16'b0),.expected_raw_valid(1'b0),.corrected_epoch(),.idle_hbm(),.drain_fault_hbm(),
    .p_col_v(),.p_col_we(),.p_col_sr(),.p_w_v(),.p_w_d(),.p_wd(288'b0),.p_kv_v(1'b0),.p_em_v(1'b0),.p_fault(1'b0),

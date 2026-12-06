@@ -1,6 +1,6 @@
 """LI-RESETORIGIN 12-06: OT_LI_HBM_TIMEBASE bench, short form (release skew 0..6 edges, 4 seeds).
 
-Full form: bash tools/qwen_static_kv/run_li_hbm_timebase.sh OUT 240 64
+Full form: bash tools/qwen_static_kv/run_li_hbm_timebase.sh OUT 300 64
 """
 import shutil
 import subprocess

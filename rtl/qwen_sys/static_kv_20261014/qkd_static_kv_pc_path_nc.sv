@@ -83,6 +83,9 @@ module qkd_static_kv_pc_path_nc #(parameter integer MU = 0, CORE_CLOCK = 0) (
     output wire return_fault_core,
     output wire return_idle_hbm,
     output wire return_idle_core
+`ifdef OT_LI_HBM_TIMEBASE
+    ,input wire [7:0] li_tb   // forwarded timebase -> PC scheduler (LI-RESETORIGIN 12-06)
+`endif
 );
     wire [281:0] controller_co;
     wire static_cmd_owner;
@@ -139,6 +142,9 @@ module qkd_static_kv_pc_path_nc #(parameter integer MU = 0, CORE_CLOCK = 0) (
         .idle_hbm(idle_hbm),
         .drain_fault_core(drain_fault_core),
         .drain_fault_hbm(drain_fault_hbm)
+`ifdef OT_LI_HBM_TIMEBASE
+        ,.li_tb(li_tb)
+`endif
     );
     qkd_controller_hbm_calendar #(.CORE_CLOCK(CORE_CLOCK),.N(16), .ROW0(64), .MUT(0)) u_calendar (
         .hck(cal_hck),
