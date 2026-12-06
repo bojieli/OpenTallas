@@ -77352,7 +77352,7 @@
  ],
  "host_drain": {
   "epyc10": 40,
-  "intel2": 40,
+  "intel2": 100000,
   "epyc13": 40
  },
  "min_rt": "6d2e187f0d65",
