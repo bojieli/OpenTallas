@@ -311,21 +311,34 @@ if not os.environ.get('XDG_RUNTIME_DIR'):
 units = [l.split()[0][:-6] for l in subprocess.run(['systemctl', '--user', 'list-units', '--type=scope', '--state=active', '--no-legend', '--plain', 'oth-*'],
          capture_output=True, text=True).stdout.splitlines() if l.split()]
 out, now = [], time.time()
+eligible = {}
 for u in units:
-    if len(out) >= cap:
-        break
     m = re.search(r'-(\d{10})$', u)
     t0 = float(m.group(1)) if m else 0.0
-    if not t0 or now - t0 < min_age:
-        continue
-    pids = []
-    for root, dirs, files in os.walk('/sys/fs/cgroup/user.slice'):
-        if os.path.basename(root) == u + '.scope':
-            try:
-                pids = [int(x) for x in open(os.path.join(root, 'cgroup.procs')).read().split()]
-            except OSError:
-                pass
+    if t0 and now - t0 >= min_age:
+        eligible[u + '.scope'] = t0
+scopes = {}
+if eligible:
+    # A host can have hundreds of active scopes. Resolve their paths in one
+    # cgroup walk rather than traversing the entire tree for each scope.
+    for root, dirs, _ in os.walk('/sys/fs/cgroup/user.slice'):
+        name = os.path.basename(root)
+        if name in eligible:
+            scopes[name] = root
             dirs[:] = []
+            if len(scopes) == len(eligible):
+                break
+for name, t0 in eligible.items():
+    if len(out) >= cap:
+        break
+    root = scopes.get(name)
+    if not root:
+        continue
+    try:
+        pids = [int(x) for x in open(os.path.join(root, 'cgroup.procs')).read().split()]
+    except OSError:
+        continue
+    u = name[:-6]
     hit = None
     explicit_resume = False
     for p in pids:
