@@ -12,7 +12,6 @@ LANE = Path("/srv/opentallas-scratch2/claude/CODEX3-LEAFREP")
 ARMS = (
     ("epyc10", "frozen-t74"),
     ("epyc10", "focused-pa-t74"),
-    ("epyc8", "t53-native"),
     ("epyc9", "t53-retry"),
     ("epyc10", "t60-native"),
     ("epyc9", "trimmed-prehat"),
@@ -82,6 +81,7 @@ if len(sys.argv) > 1 and sys.argv[1] == "read":
     print(json.dumps(digest_state(LANE / sys.argv[2])))
     sys.exit(0)
 
+collector = Path(__file__).read_text()
 record = LANE / "watch-receipts.json"
 seen = set(json.loads(record.read_text())) if record.exists() else set()
 last_report = time.monotonic()
@@ -102,8 +102,11 @@ while True:
             if host == "epyc10":
                 data = digest_state(path)
             else:
-                command = shlex.join(["python3", str(LANE / "watch.py"), "read", arm])
-                output = subprocess.check_output(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", host, command], text=True, timeout=30)
+                command = shlex.join(["python3", "-", "read", arm])
+                output = subprocess.check_output(
+                    ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", host, command],
+                    input=collector, text=True, timeout=30,
+                )
                 data = json.loads(output)
             state.append((host, arm, data))
         except (OSError, ValueError, subprocess.SubprocessError) as error:
