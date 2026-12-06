@@ -9715,7 +9715,9 @@
      "OT_CONS_KIT": "1",
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
-     "OT_CONS_STRIP_ROWS": "1"
+     "OT_CONS_STRIP_ROWS": "1",
+     "OT_SERDES_FINAL_BIND": "1",
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
     },
     "serdes__t13": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -9733,7 +9735,9 @@
      "OT_CONS_KIT": "1",
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
-     "OT_CONS_STRIP_ROWS": "1"
+     "OT_CONS_STRIP_ROWS": "1",
+     "OT_SERDES_FINAL_BIND": "1",
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
     },
     "serdes__t15__cla2127225": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -9741,7 +9745,9 @@
      "OT_CONS_KIT": "1",
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
-     "OT_CONS_STRIP_ROWS": "1"
+     "OT_CONS_STRIP_ROWS": "1",
+     "OT_SERDES_FINAL_BIND": "1",
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
     },
     "serdes__t15__cla3d02796": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -9750,7 +9756,9 @@
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
      "OT_CONS_STRIP_ROWS": "1",
-     "OT_GRT_POST_MAX_S": "0"
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_SERDES_FINAL_BIND": "1",
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
     },
     "serdes__t16": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -9759,7 +9767,9 @@
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
      "OT_CONS_STRIP_ROWS": "1",
-     "OT_GRT_POST_MAX_S": "0"
+     "OT_GRT_POST_MAX_S": "0",
+     "OT_SERDES_FINAL_BIND": "1",
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
     },
     "serdes__t1__clb45db5be": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -9775,7 +9785,9 @@
      "OT_CONS_KIT": "1",
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
-     "OT_CONS_STRIP_ROWS": "1"
+     "OT_CONS_STRIP_ROWS": "1",
+     "OT_SERDES_FINAL_BIND": "1",
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
     },
     "serdes__t2": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -9783,7 +9795,9 @@
      "OT_CONS_KIT": "1",
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
-     "OT_CONS_STRIP_ROWS": "1"
+     "OT_CONS_STRIP_ROWS": "1",
+     "OT_SERDES_FINAL_BIND": "1",
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
     },
     "serdes__t3": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -9791,7 +9805,9 @@
      "OT_CONS_KIT": "1",
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
-     "OT_CONS_STRIP_ROWS": "1"
+     "OT_CONS_STRIP_ROWS": "1",
+     "OT_SERDES_FINAL_BIND": "1",
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
     },
     "serdes__t4": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -9800,7 +9816,9 @@
      "OT_CONS_KIT": "1",
      "OT_CONS_UTIL": "0.25",
      "OT_CONS_MAX_LAYER": "M9",
-     "OT_CONS_STRIP_ROWS": "1"
+     "OT_CONS_STRIP_ROWS": "1",
+     "OT_SERDES_FINAL_BIND": "1",
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
     },
     "slice_station__t12": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -77769,7 +77787,8 @@
     "form": "arm route on seed REDESIGN-SERDES/t1_breg_b",
     "owner": "PLATEAU-ECO / LEFTOVER (CODEX-R arms)",
     "recorded": "S81-QUEUE 12-05 17:3x PST, COORD decision: keep the 12-03 hold, name a representative"
-   }
+   },
+   "lifted": true
   },
   "kv-types": {
    "die": "qwen_kvsys",
