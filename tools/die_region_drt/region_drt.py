@@ -1035,6 +1035,7 @@ def cut(db=None, reg=None):
                  intruder_pins=0, internal_nets=0, boundary_nets=0, unroutable_single_terminal=0,
                  unroutable_boundary=0)
     nobs, ipins = 0, {}       # ipins: net name -> [(layer, rect, inst, mterm)], every in-window pin shape
+    pgpins = []               # (layer, rect) supply / unconnected pins of intruders in the window
     iin = set()               # (inst, mterm) of the intruder pins that became in-window terminals
     bodies = []
     for i in insts:
@@ -1058,6 +1059,16 @@ def cut(db=None, reg=None):
         for it in i.getITerms():
             net = it.getNet()
             if net is None or net.getSigType() in ('POWER', 'GROUND') or net.isSpecial():
+                # a supply / unconnected pin of the intruder is fixed metal too (HEAD-DECKFIX2 12-06: 32 clock wires on M7 over sp0 / sp1 /
+                # shim VDD-VSS strips); never a terminal, so only an obstruction, clipped to the window
+                for mp in it.getMTerm().getMPins():
+                    for g in mp.getGeometry():
+                        if g.getTechLayer() is None or g.getTechLayer().getName() not in layers:
+                            continue
+                        r = place(i, g)
+                        if overlaps(r):
+                            pgpins.append((g.getTechLayer().getName(), odb.Rect(max(r.xMin(), x0), max(r.yMin(), y0),
+                                                                                min(r.xMax(), x1), min(r.yMax(), y1))))
                 continue
             shapes = [(g, place(i, g)) for mp in it.getMTerm().getMPins() for g in mp.getGeometry()
                       if g.getTechLayer() is not None]
@@ -1383,6 +1394,11 @@ def cut(db=None, reg=None):
     # metal shape of the die: without an obstruction the tile router runs a wire of another net over it (HEAD-DECKFIX2 12-06: 10
     # landing_cland_* nets on M7 over the abutted data pins of sp0/sp1/ctl, 20 real shorts in the stitched die).
     stats['abutted_pin_obs'] = 0
+    stats['pg_pin_obs'] = 0
+    for ln, r in pgpins:
+        if lvl[ln] >= MIN_LVL and r.xMax() > r.xMin() and r.yMax() > r.yMin():
+            odb.dbObstruction_create(block, layers[ln], r.xMin(), r.yMin(), r.xMax(), r.yMax())
+            stats['pg_pin_obs'] += 1
     for nm in sorted(abut_nets | dead):
         for ln, r, _i, _m in ipins.get(nm, ()):
             odb.dbObstruction_create(block, layers[ln], r.xMin(), r.yMin(), r.xMax(), r.yMax())

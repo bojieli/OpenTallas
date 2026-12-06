@@ -75,6 +75,8 @@ class ClockRule(unittest.TestCase):
         self.assertIn('abut_nets | dead', cut)
         self.assertIn('ipins.get(nm', cut)
         self.assertIn('dbObstruction_create', cut)
+        self.assertIn('pgpins', src)
+        self.assertIn("stats['pg_pin_obs']", src)
 
     def test_rule_is_the_kit_footprint(self):
         # ASAP7 M8/M9: minimum width 40, pitch 80 dbu -> 2W = 80, spacing to the 5-track footprint edge = 160
