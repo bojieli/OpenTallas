@@ -1,0 +1,51 @@
+{
+  "kit": "/srv/opentallas-scratch2/claude/K2/s_kv3_pv_v2/work/gen/kv3_pv_v2",
+  "original_cts_to_grt": {
+    "clock_nets": 4134,
+    "signal_nets": 389398,
+    "reserved_clock_runs": 86669,
+    "clock_demand": 324576,
+    "clock_overflow": 0,
+    "signal_demand": 31719266,
+    "signal_overflow": 17289,
+    "signal_max_h": 22,
+    "signal_max_v": 25,
+    "source_log": "run_route.log",
+    "source_log_sha256": "57a00de75d66e0f039a14415a3a8c85504e2fa0056d337b5cef39cab98e338a0"
+  },
+  "ff_after_tt_retry": {
+    "clock_nets": 4148,
+    "signal_nets": 430610,
+    "reserved_clock_runs": 86826,
+    "clock_demand": 326570,
+    "clock_overflow": 0,
+    "signal_demand": 31751323,
+    "signal_overflow": 16172,
+    "signal_max_h": 20,
+    "signal_max_v": 19,
+    "source_log": "hold_after_tt_grt.log",
+    "source_log_sha256": "bf349afb8ccc1cf5f21868ac00ab468734f88717ad4543554410a9e12a71bd7c"
+  },
+  "retained_pre_hat": {
+    "before_hold_setup_ps": [
+      -15.06,
+      -161.78
+    ],
+    "retry_hold_setup_ps": [
+      5.42,
+      -175.8
+    ],
+    "decision": [
+      "OT_HOLD_AFTER_TT RESTORE before: TT setup fell -161.78 -> -175.80 (guard 0.50 ps)",
+      "OT_HOLD_AFTER_TT RESTORE keep script rc 1: 5_1_grt.odb + GRT sidecars unchanged"
+    ],
+    "restored_db_sha256": "b73bc08663cdf63ef9a3038b78a85292a919103ab6fc04f2832de11df4669b7c",
+    "snapshot_db_sha256": "b73bc08663cdf63ef9a3038b78a85292a919103ab6fc04f2832de11df4669b7c"
+  },
+  "spatial_evidence": {
+    "baseline_spatial.json": "2D congestion.rpt from the rolled-back FF retry",
+    "summary.json": "FF retry congestion nets cross-referenced with the restored ODB",
+    "face_path_summary.json": "BTerm-to-register connectivity and distances read directly from the restored ODB",
+    "baseline-full-signal.json": "5_1_grt.log from the rolled-back FF retry"
+  }
+}

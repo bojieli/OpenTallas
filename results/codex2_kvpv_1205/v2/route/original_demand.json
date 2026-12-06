@@ -1,0 +1,23 @@
+{
+  "segment_set": "retained pre-setup-repair signal segments; unweighted per-layer runs aggregated at marked edge",
+  "edge_set": "rolled-back FF trial congestion.rpt; no original capacity assumption",
+  "routed_net_sections": 385121,
+  "windows": {
+    "north": {
+      "ff_report_edges": 667,
+      "ff_report_excess": 2036,
+      "ff_report_demand": 15792,
+      "original_unit_edge_crossings": 15666,
+      "original_distinct_crossing_nets": 3436,
+      "original_occupied_marked_edges": 667
+    },
+    "east": {
+      "ff_report_edges": 787,
+      "ff_report_excess": 1555,
+      "ff_report_demand": 20304,
+      "original_unit_edge_crossings": 20248,
+      "original_distinct_crossing_nets": 3477,
+      "original_occupied_marked_edges": 787
+    }
+  }
+}
