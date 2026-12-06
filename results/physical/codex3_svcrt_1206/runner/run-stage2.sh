@@ -8,7 +8,7 @@ seed_kind=stock-reset
 if [[ -s "$seed_record" ]]; then read -r seed_kind < "$seed_record"; fi
 case "$seed_kind" in
     stock-reset) parent=$(realpath ../stock-reset) ;;
-    t2-subtree) parent=$(realpath ..) ;;
+    t2-subtree|t2-complete) parent=$(realpath ..) ;;
     *) echo "invalid stage-1 seed kind $seed_kind" >&2; exit 2 ;;
 esac
 kit="$out/kit"

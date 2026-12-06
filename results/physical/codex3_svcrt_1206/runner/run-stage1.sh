@@ -13,11 +13,20 @@ case "${1:-stock-reset}" in
         seed_odb=4_1_before_tap_balance.odb
         seed_sdc=4_1_before_tap_balance.sdc
         ;;
-    *) echo "usage: $0 [stock-reset|t2-subtree]" >&2; exit 2 ;;
+    t2-complete)
+        parent=$(realpath ..)
+        seed_odb=4_1_cts.odb
+        seed_sdc=4_cts.sdc
+        ;;
+    *) echo "usage: $0 [stock-reset|t2-subtree|t2-complete] [native-clock-policy|single-pass|single-pass-coarse]" >&2; exit 2 ;;
 esac
 case "${2:-native-clock-policy}" in
     native-clock-policy) grt_overrides=() ;;
     single-pass) grt_overrides=(OT_GRT_CLOCK_FIRST=0) ;;
+    single-pass-coarse)
+        grt_overrides=(OT_GRT_CLOCK_FIRST=0 OT_CLK_LEAF_GRT=0
+                       'GLOBAL_ROUTE_ARGS=-congestion_report_iter_step 1 -verbose -congestion_iterations 1')
+        ;;
     *) echo "invalid global routing mode $2" >&2; exit 2 ;;
 esac
 out="$route/synth"
