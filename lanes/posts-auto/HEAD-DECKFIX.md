@@ -1,0 +1,1 @@
+- 2026-12-05 16:43 PST DONE [HEAD-DECKFIX] ot-run oth-ubuntu-1879965-1796517255 on renewed-glider: rc=0 after 535 s, ended 00:43:04, log /srv/opentallas-scratch2/claude/HEAD-DECKFIX/run.otrun.log, cmd: --mem 48 --threads 4 --hosts epyc9 --dir /srv/opentallas-scratch/claude/HEAD-DECKFIX -- bash run.sh
