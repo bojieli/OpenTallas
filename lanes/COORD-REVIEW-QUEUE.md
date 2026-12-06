@@ -73839,3 +73839,4 @@ For the small positive pre-route hold margin, epyc8 oth-ubuntu-3181779-179652822
 2026-12-05T19:39:20-08:00
 Epyc8 private die-growth dependency census oth-ubuntu-3267526-1796528330: widening at x of v2 central/east corridor cuts 18 placed types; growing in y cuts 10 placements spanning eight types including HG/HGI/PHY/PC and sibling PV. No die edit/publication. Exact v2 GDS pack native wrapper finalized all 3 in oth-ubuntu-881191-1796523548 exit 0, same captured SHA values.
 2026-12-05T19:39:30-08:00 epyc8 v2 neighboring partition bounds census oth-ubuntu-3289264-1796528359.
+- 2026-12-05 19:39 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] loved-redfish: s81_head: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst hd_ctl_n 533: u_cland_w3u_i/g_freg.u_face/q -> u_cland_w3u_i/u_ring.dch.sd_c 392.9 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
