@@ -2489,3 +2489,4 @@
 - 2026-12-06 11:02 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the automatic cleanup timer has not completed a pass for 195 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc10
 - 2026-12-06 11:03 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the automatic cleanup timer has not completed a pass for 199 min (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc13
 - 2026-12-06 11:03 PST WARN replay of 32c12e29d15e timed out after 480s; flipping anyway (fail-open)
+- 2026-12-06 11:05 PST HOST-REPORT 2026-12-06 11:05 | tolera L236.86/112 units0 free1475G | loved- L272.87/96 units58 free3730G | outgoi L313.51/96 units85 free3234G | renewe L222.73/96 units50 free5180G | civil- L360.07/96 units101 free3532G | mighty L141.05/96 units57 free1069G | HOST-CAPS 2 flagged: intel1:unread epyc2:unread | TOOL-COPY ok
