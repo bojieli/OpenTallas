@@ -15,18 +15,17 @@ pin() {
         ln "$src" "$dest"
     fi
 }
+parts="$here/parts-rebound"
 for part in "$source"/*/; do
     master=$(basename "$part")
-    dst="$here/parts/$master"
+    dst="$parts/$master"
     mkdir -p "$dst"
     case "$master" in
         sle_fw_v1__clf58b4dfb|tt_ctlm)
             alias_input=( "$lane"/clock_alias/"$master"__ax_* )
             test -s "${alias_input[0]}/restored.json"
-            for f in 6_final.v 6_final.spef; do
-                pin "${alias_input[0]}/ilm2/$f" "$dst/$f"
-            done
-            pin "${alias_input[0]}/ilm2/ilm.json" "$dst/source_ilm.json"
+            export QC_ALIAS_SOURCE="${alias_input[0]}/ilm2"
+            python3 "$here/rebind_module.py" "$QC_ALIAS_SOURCE" "$dst" "$master"
             ;;
         *)
             for f in 6_final.v 6_final.spef source_ilm.json; do
@@ -40,4 +39,4 @@ export PYTHONDONTWRITEBYTECODE=1 QCSEAM_FAST_READOUT=1
 export QCSEAM_INPUTS="$(dirname "$lane")/PARENT-HOLD/qc"
 export TARGETS="$lane/replay/inherited/integrate/reset125/targets.json"
 export ECO_SPEC="$lane/replay/inherited/integrate/reset125/spec.json"
-python3 "$here/fast/dual_sta.py" --top "$here/top.v" --tree "$tree" --parts "$here/parts" --out "$out" --setup-uncertainty 0 --threads 4
+python3 "$here/fast/dual_sta.py" --top "$here/top.v" --tree "$tree" --parts "$parts" --out "$out" --setup-uncertainty 0 --threads 4
