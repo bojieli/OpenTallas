@@ -872,3 +872,4 @@
 - 2026-12-06 14:06 PST HOST-UP epyc13 after 5 min
 - 2026-12-06 14:15 PST HOST-DOWN epyc13 since 12-06 22:13 UTC: timeout
 - 2026-12-06 14:15 PST HOST-DOWN epyc13 since 12-06 22:13 UTC: timeout
+- 2026-12-06 14:19 PST HOST-UP epyc13 after 5 min
