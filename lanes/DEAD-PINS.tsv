@@ -11,3 +11,16 @@ CODEX-X	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, L
 CODEX-AC	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-AC newer than since
 CODEX-AN	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-AN newer than since
 CODEX-HARVEST	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-HARVEST newer than since
+WING-NM	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/WING-NM newer than since
+ECO-SHORT	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/ECO-SHORT newer than since
+COL-PLAN	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/COL-PLAN newer than since
+LEAF-VP	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/LEAF-VP newer than since
+XTAP-HOLD	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/XTAP-HOLD newer than since
+STATION-PILE	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/STATION-PILE newer than since
+PARENT-HOLD	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/PARENT-HOLD newer than since
+QC-PARENT-ECO	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/QC-PARENT-ECO newer than since
+SVC-ARCH	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/SVC-ARCH newer than since
+DSDV	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/DSDV newer than since
+HEAD-PDN	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/HEAD-PDN newer than since
+CORRIDOR-GATE	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/CORRIDOR-GATE newer than since
+LEAF-GATE	2026-12-05 19:20	Fable lane stopped by model limit until 2026-12-11 (COORD 12-05); successor named in ARBITERS-1205.md; revived only by lanes/heartbeat/LEAF-GATE newer than since
