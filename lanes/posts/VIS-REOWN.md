@@ -14938,3 +14938,5 @@
   [redirect] KV-OWN-RSTREACH -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 22:20 PST REVIEW NEEDED [VIS-REOWN -> LEFTOVER, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? kit GRT render epyc13:/srv/opentallas-scratch2/claude/LEFTOVER/serdes_arm4/kit/vis_review/grt-1205-2145PST (34 min)
   [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
+- 2026-12-05 22:20 PST REVIEW NEEDED [VIS-REOWN -> kw43-wave-1109n, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 slice_station__t24 GRT render intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/slice_station__t24__cl66b71008/gen/slice_station__t24__cl66b71008/vis_review/grt-1205-2145PST (34 min)
+  [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
