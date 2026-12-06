@@ -10,6 +10,8 @@ REBALANCE (300 s) pick or move the waiter; after the stage the host that RAN it 
 later reader, result.json and the place stage still look at G:W).  Any copy failure drops that host for the stage; with no
 other host the stage is pinned to G exactly as before.  Only stages whose --dir is W roam (never the shared lane root).
 """
+import fcntl
+import os
 import re
 import shlex
 import subprocess
@@ -84,8 +86,10 @@ class RoamArgv(list):
 class Roamer:
     def __init__(self, ops, W, G, candidates, hub_names=("localhost",), max_mb=MAX_MB, enabled=True):
         self.ops, self.W, self.G, self.max_mb = ops, W, G, max_mb
+        self.hub = hub_names[-1] if len(hub_names) > 1 else ""
+        # FLEET-UTIL 12-06 (OWNER: the hub is a compute host): the hub's real name is a roam / repin target; only the alias "localhost" stays out (ot-run names the hub that way)
         self.others = [] if not enabled else [h for h in dict.fromkeys(candidates or [])
-                                              if h != G and h not in hub_names and h]
+                                              if h != G and h != "localhost" and h]
         self.log = []
         self.snaps = []                    # verified kit snapshot dirs this kit reads (set once kit_snap_stage returned)
         self.snap_verify = None            # sd -> shell command that verifies sd on the host it runs on
@@ -120,6 +124,8 @@ class Roamer:
         """the host that ran the stage copies W home -> (ok, note); a stage that ran on G needs nothing"""
         ran = RAN_RE.findall(txt or "")
         h = ran[-1] if ran else self.G
+        if h == "localhost" and self.hub in self.others:      # ot-run reports a hub run as localhost
+            h = self.hub
         if h == self.G or h == "localhost" or h not in self.others:
             return True, ""
         rc, t = self.ops.copy(h, self.G, self.W, delete=False)
@@ -132,7 +138,8 @@ class Roamer:
 # a stage whose attempt dir is over MAX_MB (after place it is 4+ GB) never roams, and geom runs where the placed checkpoint is.  A single-host-pinned stage that has
 # not been admitted within REPIN_S is re-submitted on a host that admits it now: the attempt dir (kit, geom tools) is copied there, the stage runs there, the outputs are
 # copied back to the home host.  The client stopped is this process's own child (SIGTERM makes ot-run cancel its queued waiter).
-REPIN_S = 1800
+REPIN_STAGES = frozenset(("preflight_route", "preflight", "gen_lint", "cell_check"))   # FLEET-UTIL 12-06: small attempt-dir stages also re-pin (geom always did)
+REPIN_S = 600     # FLEET-UTIL 12-06 (COORD): was 1800
 ADMITTED_RE = re.compile(r"ot-heavy: admitted on|ot-run: RAN on")
 ADMITS_RE = re.compile(r"(?:ot-run status:|\|)\s*(\S+) admits (\d+) GB")
 
@@ -152,7 +159,10 @@ def arg_after(argv, flag):
 
 def parse_admits(status_text):
     """`ot-run --status` text -> {host: GB it admits now}"""
-    return {h: int(g) for h, g in ADMITS_RE.findall(status_text or "")}
+    out = {h: int(g) for h, g in ADMITS_RE.findall(status_text or "")}
+    if "localhost" in out:                                  # the hub is "localhost" in ot-run's status, "intel2" in the die host lists
+        out.setdefault("intel2", out["localhost"])
+    return out
 
 
 def pick_alt(admits, mem, exclude, candidates):
@@ -161,8 +171,28 @@ def pick_alt(admits, mem, exclude, candidates):
     return best[0][1] if best else ""
 
 
+KILL_SWITCH = os.path.expanduser("~/coord/policy/repick.off")     # COORD 12-06: this file stops every repin / repick
+MAX_MOVES = 4                                                      # at most this many attempt-dir copies for a repin at a time (flock slots)
+SLOT_DIR = os.path.expanduser("~/.local/state")
+
+
+def take_slot(n=MAX_MOVES, slot_dir=SLOT_DIR):
+    """-> an open locked file (keep it open while copying) or None when all n slots are busy"""
+    os.makedirs(slot_dir, exist_ok=True)
+    for i in range(n):
+        f = open(os.path.join(slot_dir, f"repin-slot-{i}.lock"), "w")
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return f
+        except OSError:
+            f.close()
+    return None
+
+
 def is_movable(argv, others, home_dir, repin_s=REPIN_S):
     d = arg_after(argv, "--dir")
+    if os.path.exists(KILL_SWITCH):
+        return False
     return bool(single_pin(argv) and others and repin_s and d and (d == home_dir or d.startswith(home_dir.rstrip("/") + "/")))
 
 
@@ -195,8 +225,15 @@ def run_watch(argv, ef, live, others, home_dir, ops, status_fn, log, repin_s=REP
         if not alt:
             t0 = clock()                                   # nothing admits it now: look again in repin_s
             continue
+        slot = take_slot()
+        if slot is None:                                   # bounded concurrency: <= MAX_MOVES copies at once
+            t0 = clock() - repin_s + 60
+            continue
         log(f"KW_REPIN {d[-60:]}: not admitted on {pin} after {int(clock() - t0)} s; copying the attempt dir to {alt}")
-        rc, txt = ops.copy(pin, alt, d)
+        try:
+            rc, txt = ops.copy(pin, alt, d)
+        finally:
+            slot.close()
         if rc:
             log(f"KW_REPIN: copy to {alt} failed (rc {rc}: {txt[-120:]}); stays pinned to {pin}")
             t0 = clock()

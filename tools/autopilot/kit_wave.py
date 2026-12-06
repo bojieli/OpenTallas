@@ -12742,7 +12742,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None):
             # ('ot-heavy: admitted on') or it still waits in the memory queue (cancel_class_volume)
             live = out / f"{stage}.live.log"
             with open(live, "w") as ef:
-                if stage == "geom" and not roam and sp.get("place_spill", True) and ROAM.is_movable(argv, roamer.others, W, int(sp.get("repin_s", ROAM.REPIN_S))):   # REPIN-1121 (spill=false rows stay pinned): a geom stage pinned to one host that does not admit it moves after ROAM.REPIN_S
+                if (stage == "geom" or stage in ROAM.REPIN_STAGES) and not roam and sp.get("place_spill", True) and ROAM.is_movable(argv, roamer.others, W, int(sp.get("repin_s", ROAM.REPIN_S))):   # REPIN-1121 (spill=false rows stay pinned): a geom stage pinned to one host that does not admit it moves after ROAM.REPIN_S
                     p = ROAM.run_watch(argv, ef, live, roamer.others, W, roamer.ops, _status_text, lambda m: print(m, flush=True),
                                        repin_s=int(sp.get("repin_s", ROAM.REPIN_S)), timeout=timeout)
                 else:
