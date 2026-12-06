@@ -1,0 +1,100 @@
+[
+  {
+    "description": "baseline_cpu_profile",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-2208899-1796523092",
+    "log": "run.log",
+    "exit": 143
+  },
+  {
+    "description": "geometry_3_4",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-2259120-1796523144",
+    "log": "geom.log",
+    "exit": 0
+  },
+  {
+    "description": "obstacle_depth",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-2383539-1796523265",
+    "log": "census.log",
+    "exit": 0
+  },
+  {
+    "description": "geometry_3_3",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-2481588-1796523347",
+    "log": "gp.log",
+    "exit": 0
+  },
+  {
+    "description": "reduced_dpl_control",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-2510173-1796523369",
+    "log": "micro.log",
+    "exit": 0
+  },
+  {
+    "description": "checkpoint_name_join",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-2561783-1796523421",
+    "log": "compare.log",
+    "exit": 0
+  },
+  {
+    "description": "net_trace",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-3004691-1796523763",
+    "log": "trace.log",
+    "exit": 0
+  },
+  {
+    "description": "full_site_pack_and_orfs",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-3812364-1796524400",
+    "log": "full/full.log",
+    "exit": 0
+  },
+  {
+    "description": "selective_site_pack_dpl",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-3878681-1796524448",
+    "log": "warm.log",
+    "exit": 0
+  },
+  {
+    "description": "full_displacement_attribution",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-4042091-1796524599",
+    "log": "attribute.log",
+    "exit": 0
+  },
+  {
+    "description": "selective_legal_tt",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-245001-1796525014",
+    "log": "warm_tt/tt.log",
+    "exit": 0
+  },
+  {
+    "description": "stock_t1_geometry_join",
+    "host": "epyc9",
+    "unit": "oth-ubuntu-734025-1796524954",
+    "log": "t1/run.log",
+    "exit": 0
+  },
+  {
+    "description": "stock_t6_geometry_join",
+    "host": "epyc9",
+    "unit": "oth-ubuntu-734279-1796524954",
+    "log": "t6/run.log",
+    "exit": 0
+  },
+  {
+    "description": "final_stock_advisory_station_reach",
+    "host": "epyc8",
+    "unit": "oth-ubuntu-1822551-1796526643",
+    "log": "reach/run.log",
+    "exit": 0
+  }
+]

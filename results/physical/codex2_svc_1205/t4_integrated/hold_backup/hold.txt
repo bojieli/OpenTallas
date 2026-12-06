@@ -1,0 +1,13 @@
+FF_NEGATIVE before.native total=29 service_so=29
+FF_NEGATIVE before.kit total=33 service_so=33
+FF_NEGATIVE before.cal total=19 service_so=19
+SO_HOLD_BUFFERS 33
+SO_HOLD_LEGAL
+FF_HOLD after.native ALL=-129.35882972084397 TNS=-308162.3004653829 INTERNAL=0.6557532321151093 START=u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank[0].u_wr/q[23]$_DFF_P_/QN END=u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank[0].u_mem/wd_in[23]
+FF_NEGATIVE after.native total=0 service_so=0
+FF_HOLD after.kit ALL=-130.22133423654603 TNS=-309743.4854324427 INTERNAL=0.014488410529251124 START=u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank[0].u_wr/q[23]$_DFF_P_/QN END=u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank[0].u_mem/wd_in[23]
+FF_NEGATIVE after.kit total=0 service_so=0
+FF_HOLD after.cal ALL=-127.63648522470957 TNS=-304964.40339433344 INTERNAL=1.3401502183800025 START=u_bound.u_rrl_288/q$_DFF_P_/QN END=u_bound.u_u_rsv_u_u_sx.g_r[2].g_f[2].g_go.g_ab[1].u_g1.genblk1.genblk1.g_ns.u.u.g_rsreg.rq$_DFF_PN0_/RESETN
+FF_NEGATIVE after.cal total=0 service_so=0
+SO_HOLD_FINISHED
+ot-run: RAN on epyc10 (unit oth-ubuntu-1859044-1796526148): exit 0

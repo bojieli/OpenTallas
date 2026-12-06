@@ -1,0 +1,3 @@
+STATION_METADATA named 8577
+OT_STNREACH_CHECK WARN: station hops 9749 path max 806 um over 405: 447 over 580: 11, direct max 805 um over 405: 14 over 580: 4; all hops 122580 path max 4018 um over 405: 46589 over 580: 34888, direct max 2910 um over 405: 44517 over 580: 31728
+ot-run: RAN on epyc8 (unit oth-ubuntu-1822551-1796526643): exit 0
