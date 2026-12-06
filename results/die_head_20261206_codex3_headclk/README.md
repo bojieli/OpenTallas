@@ -107,3 +107,19 @@ net119808 and u_ist_i_rs3_p_0/net113745 near y=509.580 and y=505.590 um.
 The wider-worker arm uses the epyc13 CUGR checkpoint and replaces the
 0.57 um DRT GCell pitch with 5.70 um, preserving every guide rectangle
 and its net and layer. It uses four workers and goes straight to DRT.
+
+The larger-worker native-guide R arm on epyc9
+(codex3-headclk-r-large-native-e9.service, oth-ubuntu-2561800-1796577662)
+uses the same 5.70 um worker recipe with the normalized FastRoute seed.
+Native DRT reopened the new GCell pitch and 1,612,373 guide boxes were
+preserved in the grid change.
+
+The local7 clock fixture retains all 220 R/H target taps and eight
+shared stages from ck_b284 through ck_b8308. The input stem at ck_b284
+is specific to the fixture. The region is 2.00452562904 square mm
+with 877 clock nets. The full-root scope is 22.1928423598 square mm.
+The local arm routes with the same scoped obstruction check and
+sweeps input slew at 30, 120, and 300 ps. Its output remains separate
+from the full-root RCX bundle used by the timing6 services.
+Its epyc9 unit is codex3-headclk-clock-local7-e9.service
+(oth-ubuntu-2767420-1796578285).
