@@ -63,3 +63,10 @@ QC under a strict reading of item 1 would lose up to 8 units (not applied, not m
 - 17:05 row: 505 current / 635 any (S81 120/150, HEAD 31/36, QC 167/247, KV 93/108, HBM 94/94). RELEASE_TREE.md die headers and headline refreshed to it.
 - q_spt2 ODB scan: 0 shorts. 23-unit list closed: 18 scanned clean, 4 with no copy of the counted database, sle_fe_v2 held.
 - LIB-INTEG post is empty at 17:12: no holds reported to me yet, none written for it.
+
+## 18:35 PST (COORD rulings: qkd_ahub, class census, database search, CODEX2-REVIEW)
+- Held (record id, C-MERGED-DRC): all five credited qkd_ahub records (2b8090627b37 -> 00bf38a3f49e 89 markers; 62caf26a3ce2, c94614c8e7bb -> 39fba597d827 51; 8e4373f79727, b6aadb8bf3eb -> 36f134bda9bd 47). 18:05 row: 504 / 634, KV cores 82 (qkd_ahub out).
+- Class fix on main 280bc5be600 + 288c44699e2: signoff.py records inputs.odb_sha256; signed_store takes a database hash from the record or lanes/RECORD-DB.tsv for entries without a database file. Hub copies + lanes/RECORD-DB.tsv (1671 records) live (coord 71ced3cf889). Census of 2019 counted-credit records: 5 on failed/short-held databases (the five above, all held); 342 records have no resolvable database hash (every unit still has at least one that does); not held.
+- Databases found and short-scanned, 0 shorts each: kv3_head_eighth_e2 2818b490504c (COREGDS-PACK, 9.8M shapes, copy in signed export), ot_hbm_hc_bank128_pair_core aad36c4a56e6, ot_hgi_coll_gq_land ab1c04e76a3e, ot_qwen_tp8_pv_join_t 7a4a8aeacb7f (the last three in /archive/opentallas-signed-1106 under retired-host trees).
+- Unfindable: ot_hgi_coll_gq_land fe2a4bdf02c8 (second counted database of that core; its core has ab1c04e76a3e clean). Search done: codex-shm-keep tarballs, signed-export, signed-kvahub; AGIdock full hash of both signed archives and by-name search of the other archives (last run still going).
+- Not held: no new holds beyond the above; LIB-INTEG post is empty.
