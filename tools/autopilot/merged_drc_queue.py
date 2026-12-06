@@ -47,7 +47,7 @@ VIEW_REV = os.environ.get("MDRC_VIEW_REV", "main")
 VIEW_STORE = os.environ.get("MDRC_VIEW_STORE", "~/coord/signed-store")                            # on HUB; '' = not asked
 
 EXPORT = Path(os.environ.get("MDRC_EXPORT", "/home/ubuntu/signed-export-1114"))
-HOST = os.environ.get("MDRC_HOST", "epyc2")
+HOST = os.environ.get("MDRC_HOST", "epyc7")
 WORK = os.environ.get("MDRC_WORK", "/srv/opentallas-scratch3/claude/MERGED-DRC")
 HUB = os.environ.get("MDRC_HUB", "intel2")
 # VIEWS-DRC 12-01: producer databases of bound views that are no signed export of their own (an unsigned child, or a view rebuilt after the

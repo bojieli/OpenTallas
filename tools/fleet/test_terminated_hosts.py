@@ -104,7 +104,7 @@ def test_terminated_constant():
     spec = importlib.util.spec_from_file_location("host_caps_t", T / "fleet" / "host_caps.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
-    assert m.TERMINATED_HOSTS == ("epyc11", "epyc12")
+    assert m.TERMINATED_HOSTS == ("epyc1", "epyc2", "epyc3", "epyc4", "epyc5", "epyc6", "epyc11", "epyc12", "intel1")
     assert not set(m.TERMINATED_HOSTS) & set(m.HOSTS)
 
 

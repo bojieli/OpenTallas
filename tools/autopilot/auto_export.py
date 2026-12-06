@@ -1350,7 +1350,7 @@ def queue_view_packs(units, state=None):
     return len(jobs)
 
 
-TERMINATED_HOSTS = ('epyc11', 'epyc12')     # removed by the provider (tools/fleet/host_caps.TERMINATED_HOSTS): their odb copies are gone
+TERMINATED_HOSTS = ("epyc1", "epyc2", "epyc3", "epyc4", "epyc5", "epyc6", "epyc11", "epyc12", "intel1")     # removed by the provider (tools/fleet/host_caps.TERMINATED_HOSTS): their odb copies are gone
 
 
 def view_pack_pending(state=None):
