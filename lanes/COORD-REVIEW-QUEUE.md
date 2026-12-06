@@ -73600,3 +73600,7 @@ v2-central candidate scoring epyc7 oth-ubuntu-1930497-1796527039, 10507 eligible
 2026-12-05T19:19:08-08:00
 v2-central independent bounded-arc candidate scoring epyc7 oth-ubuntu-1971950-1796527093. Candidate selects 1291 data-only cells; modeled star length 735919.816 -> 707946.230 um across all 14104 eligible incident nets, directional congestion integral 72909.52 -> 60151.62, worst per-net maximum driver-to-load Manhattan extension +7.958 um. Static proxy awaiting physical seating/GRT; SRAM body and PG geometry untouched.
 - Cut-disjoint VT native DRT admitted epyc10 oth-ubuntu-2134097-1796526978, CODEX2-COLREP/vt10/hold/vtdisjoint. HB4 corrected ten full native dbWires each matched their scored physical union on every layer by exact spatial XOR, zero differences.
+- 2026-12-05 19:19 PST DIED [CODEX2-KVPV] ot-run oth-ubuntu-2033432-1796527164 on loved-redfish: rc=139 after 11 s, ended 03:19:29, log /srv/opentallas-scratch2/claude/CODEX2-KVPV/v2-central/seat.log, cmd: --mem 22 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/CODEX2-KVPV/v2-central -- bash /srv/opentallas-scratch2/claude/CODE | class=CRASH-SEGV cause=SIGSEGV (rc 139)
+- 2026-12-06T03:19:29+00:00 epyc7 oth-ubuntu-2035659-1796527165 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5_grt/merged.otrun.log
+- 2026-12-06T03:19:29+00:00 epyc7 oth-ubuntu-2035988-1796527165 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5_grt/fresh.otrun.log
+- 2026-12-06T03:19:29+00:00 epyc7 oth-ubuntu-2035642-1796527165 /srv/opentallas-scratch2/claude/CODEX2-BFT/build5_grt/short.otrun.log
