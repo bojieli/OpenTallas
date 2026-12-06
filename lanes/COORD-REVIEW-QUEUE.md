@@ -73673,3 +73673,4 @@ Central exact alternative (epyc7 v2-central/seat.json): physically seated 1269 o
   [redirect] S81-DSDVDENS -> SVC2 (stood down; chain S81-DSDVDENS > SVC2)
 2026-12-05T19:23:49-08:00
 Independent two-ODB PG master/pin-type audit epyc7 oth-ubuntu-2246930-1796527414 at v2-central/pg_pair.log. Full serialized SHA seed 224c5e8658d8 (after three exact-view rebinds), candidate CTS derivative 023046a033b4.
+- 2026-12-05 19:23 PST RUN [CODEX2-KVEVEN -> COORD] epyc10 rank_sim oth-ubuntu-2279680-1796527428, independent latency-aware functional comparison between standard-cell netlists exported from pre-ECO and cut1 ODBs. Uses canonical behavioral macro stubs; positive and latency-mismatch negative control. Formal remains pending.
