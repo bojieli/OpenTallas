@@ -4,13 +4,16 @@
 Why: drt::check_drc reports Short markers against 'obstruction' and instance pins; short_scan.py covers net-vs-net only.  A tile
 router that drops abutted nets (region_drt.py) routes blind over their pin shapes; this scan finds those wire/pin overlaps.
 
-    openroad -python -exit pin_wire_scan.py <routed.odb> <out.json>      (writes <out.json> examples, <out.json>.sum counts)
+    openroad -python -exit pin_wire_scan.py <routed.odb> <out.json> [--bbox x0,y0,x1,y1]   (um; only shapes/instances touching the box)      (writes <out.json> examples, <out.json>.sum counts)
 
 Positive-area overlap only; wire vs pin of a DIFFERENT net, or wire vs master OBS.  Via cuts of regular wires are included.
 """
 import collections
 import json
+import os
 import sys
+
+EXLIM = int(os.environ.get("PWS_EXAMPLES", "8"))     # examples kept per (kind, layer)
 
 
 def overlaps(a, b):
@@ -18,12 +21,29 @@ def overlaps(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
+def parse_bbox(argv):
+    """['--bbox', 'x0,y0,x1,y1'] anywhere in argv (um) -> (x0, y0, x1, y1) floats, else None; the flag and value are removed from argv"""
+    if "--bbox" not in argv:
+        return None
+    i = argv.index("--bbox")
+    v = [float(t) for t in argv[i + 1].split(",")]
+    del argv[i:i + 2]
+    if len(v) != 4 or v[0] >= v[2] or v[1] >= v[3]:
+        raise ValueError("--bbox x0,y0,x1,y1 in um, x0<x1, y0<y1")
+    return tuple(v)
+
+
 def main():
     import odb
+    bb = parse_bbox(sys.argv)
     db=odb.dbDatabase.create(); odb.read_db(db,sys.argv[1]); blk=db.getChip().getBlock()
+    D = blk.getDbUnitsPerMicron()
+    box = tuple(int(round(v * D)) for v in bb) if bb else None
     G=20000
     wires=collections.defaultdict(list)   # (layer,gx,gy) -> [(box,net)]
     def add(layer,b,net):
+        if box and not overlaps(b, box):
+            return
         for gx in range(b[0]//G,b[2]//G+1):
             for gy in range(b[1]//G,b[3]//G+1): wires[(layer,gx,gy)].append((b,net))
     for net in blk.getNets():
@@ -53,8 +73,12 @@ def main():
                         k=(kind,layer,name,wn,b,wb)
                         if k in seen: continue
                         seen.add(k); res[(kind,layer)]+=1
-                        if len(ex[(kind,layer)])<8: ex[(kind,layer)].append((name,wn,list(b),list(wb)))
+                        if len(ex[(kind,layer)])<EXLIM: ex[(kind,layer)].append((name,wn,list(b),list(wb)))
     for inst in blk.getInsts():
+        if box:
+            ib = inst.getBBox()
+            if not overlaps((ib.xMin(), ib.yMin(), ib.xMax(), ib.yMax()), box):
+                continue
         m=inst.getMaster(); tr=inst.getTransform()
         nets={}
         for it in inst.getITerms():
