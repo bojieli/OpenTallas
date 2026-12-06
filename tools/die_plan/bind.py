@@ -2825,7 +2825,8 @@ class Binder:
         """INNER:<part>:<sink>.<port><-<source leaf>@<as-built> members of an extra pad table: every intra-partition sink
         bit of that edge (top-level or inside an OR) gets `landed` kept stages instead of the as-built count (0 = direct);
         ot_dp_dly instances no sink uses any more are dropped (intra_dly rebuilt from the sinks)."""
-        want, noop = {}, 0
+        want, exact, noop = {}, {}, 0
+        self.pv_shared_v_ports = set()
         for m in inner:
             if m["sink"] == m["source"] and m["landed"] == m["asbuilt"]:
                 noop += 1          # a leaf's own loop (no binder edge), unchanged: nothing to realise
@@ -2836,13 +2837,33 @@ class Binder:
                 self._r8_bad("inner_no_leaf", m, None)
                 self.errors.append(f"R8_STALE {m['id']}: no such sink / source leaf in this bind")
                 continue
-            want[(ci, m["sink_port"], sci, int(m["asbuilt"]))] = (int(m["landed"]), m)
+            edge = (ci, m["sink_port"], sci, int(m["asbuilt"]))
+            if m.get("share_source_taps"):
+                for lo, hi in m["sink_bits"]:
+                    for bit in range(lo, hi + 1):
+                        key = edge + (m["source_port"], bit)
+                        if key in exact:
+                            raise BindError(f"Repeated PV V INNER edge: {m['id']}[{bit}]")
+                        exact[key] = m
+            else:
+                want[edge] = (int(m["landed"]), m)
         hit, changed = set(), [0]
 
-        def fix(ci, pn, d):
+        exact_hit = set()
+
+        def fix(ci, pn, bit, d):
             if not isinstance(d, tuple) or not d:
                 return d
             if d[0] == "int":
+                key = (ci, pn, d[1], d[4], d[2], bit)
+                if key in exact and d[3] == exact[key]["source_lo"] + bit - exact[key]["sink_bits"][0][0]:
+                    row = exact[key]
+                    exact_hit.add(key)
+                    self.pv_shared_v_ports.add((d[1], d[2]))
+                    if row["landed"] != d[4]:
+                        changed[0] += 1
+                        return ("int", d[1], d[2], d[3], row["landed"])
+                    return d
                 w = want.get((ci, pn, d[1], d[4]))
                 if w is None:
                     return d
@@ -2852,10 +2873,10 @@ class Binder:
                     return ("int", d[1], d[2], d[3], w[0])
                 return d
             if d[0] in ("or", "and"):
-                return (d[0], tuple(fix(ci, pn, u) for u in d[1]))
+                return (d[0], tuple(fix(ci, pn, bit, u) for u in d[1]))
             return d
         for k, d in list(self.sinks.items()):
-            nd = fix(k[0], k[1], d)
+            nd = fix(k[0], k[1], k[2], d)
             if nd != d:
                 self.__dict__.setdefault('_inner_original', {}).setdefault(k, d)
                 self.sinks[k] = nd
@@ -2865,7 +2886,11 @@ class Binder:
                 self._r8_bad("inner_no_edge", w[1], None)
         for i in miss[:30]:
             self.errors.append(f"R8_STALE {i}: no intra-partition sink bit of this edge at that as-built depth")
-        st["stale"] += len(miss)
+        unseen = {exact[key]["id"]: exact[key] for key in exact.keys() - exact_hit}
+        for row in unseen.values():
+            self._r8_bad("inner_no_edge", row, None)
+            self.errors.append(f"R8_STALE {row['id']}: not all PV V bits match the as-built source and depth")
+        st["stale"] += len(miss) + len(unseen)
         # rebuild the kept-stage set from what the sinks use
         used = defaultdict(set)
 
@@ -5208,6 +5233,7 @@ class Binder:
                 ps_row["max_spread_um"] = max(ps_row["max_spread_um"], round(max(v[0] for v in ps_bits[pk].values()), 3))
                 ps_row["tail_depths"][str(kd)] = ps_row["tail_depths"].get(str(kd), 0) + 1
         dly_w = {}
+        previous_v_tap = {}
         for (sci, spn, st) in sorted(self.intra_dly[p], key=lambda x: (F.cells[x[0]].path, x[1], x[2])):
             W = len(F.cells[sci].ports[spn])
             nm = short_id(f"d{st}_{self.rel_of(sci)}__{spn}", 90)
@@ -5223,7 +5249,11 @@ class Binder:
                                 f"// pipe tail of the readers that are not split ({st} stages with the trunk)")
                 continue
             decl.append(f"    wire [{W - 1}:0] {nm};")
-            body.append(f"    ot_dp_dly #(.W({W}), .D({st})) u_{nm} (.clk(clk), .d({drv_w[(sci, spn)]}), .q({nm}));")
+            source = (sci, spn)
+            depth, data = previous_v_tap.get(source, (0, drv_w[source]))
+            body.append(f"    ot_dp_dly #(.W({W}), .D({st - depth})) u_{nm} (.clk(clk), .d({data}), .q({nm}));")
+            if source in getattr(self, "pv_shared_v_ports", set()):
+                previous_v_tap[source] = (st, nm)
         orn = {}
         pads = {}
         PT = getattr(self, "ptree", None)

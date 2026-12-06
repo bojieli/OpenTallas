@@ -73,7 +73,7 @@ REGEN_BY_KIND = {
 }
 
 
-REGEN_KINDS = ("kv_pv_v_landing",)      # kinds r8_regen_pvv.regen_pv_v rebuilds inside the refresh
+REGEN_KINDS = ("kv_pv_v_landing", "kv_pv_shared_v")
 
 
 def underived(bus_groups, summary, tables, clock=os.path.getmtime):
@@ -139,9 +139,20 @@ def main(argv=None, regen_ctx=None):
         print(f"R8_REFRESH FAIL derive rc {r.returncode}"); return r.returncode
     derived = json.loads(Path(A.table).read_text())
     summary, parsed = {}, {}
+    import r8_regen_pvc as PVC
     for xf in extras:
         p = Path(xf) if Path(xf).is_absolute() else root / xf
         cur = json.loads(p.read_text())
+        if cur.get("kind") == PVC.KIND:
+            try:
+                new = PVC.from_census(cur, Path(A.bus_groups))
+            except (KeyError, ValueError) as exc:
+                print(f"R8_REFRESH FAIL REGEN {p.name}: {exc}")
+                return 5
+            if new != cur:
+                _write(p, new)
+            summary[p.name] = dict(rebound=len(new["members"]), census_sha256=new["census_sha256"])
+            continue
         parsed[p.name] = cur
         X, n, delta = rebound_extra(derived, cur)
         if n:
