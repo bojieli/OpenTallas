@@ -1,0 +1,13 @@
+lane	since	reason
+CODEX-B3	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-B3 newer than since
+CODEX-G3	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-G3 newer than since
+CODEX-K	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-K newer than since
+CODEX-Q	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-Q newer than since
+CODEX-R	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-R newer than since
+CODEX-S	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-S newer than since
+CODEX-T	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-T newer than since
+CODEX-W	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-W newer than since
+CODEX-X	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-X newer than since
+CODEX-AC	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-AC newer than since
+CODEX-AN	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-AN newer than since
+CODEX-HARVEST	2026-12-05 19:18	first-race Codex lane, agent gone (COORD order 12-05, LEDGER-INTEG); posts are monitor/templated lines; revived only by lanes/heartbeat/CODEX-HARVEST newer than since
