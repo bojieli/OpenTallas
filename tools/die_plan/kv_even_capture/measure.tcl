@@ -10,6 +10,8 @@ set_propagated_clock [get_clocks clk]
 source /work/setRC_rcx.tcl
 if {[info exists ::env(SPEF)]} {
     read_spef $::env(SPEF)
+} elseif {$::env(PREFIX) eq "placement"} {
+    estimate_parasitics -placement
 } else {
     set_routing_layers -signal M2-M7 -clock M4-M7
     set_macro_extension 0

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# measure.sh grt|final
+# measure.sh placement|grt|final
 set -euo pipefail
 case "$1" in
+  placement) db=/work/cor.odb; args=() ;;
   grt) db=/work/cor-grt.odb; args=() ;;
   final) base=/work/run/results/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base
          db=$base/6_final.odb; args=(-e SPEF="$base/6_final.spef") ;;
