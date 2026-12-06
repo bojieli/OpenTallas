@@ -76320,3 +76320,4 @@ epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc
 epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
 epyc8 btstream active most_recent_odb=3_place.odb | [WARNING STA-0450] virtual clock vclk can not be propagated.
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
+- 2026-12-06 00:59 PST DIED [LEC-NEW] ot-run oth-ubuntu-4142724-1796547193 on tolerant-swine: rc=2 after 368 s, ended 00:59:17 env=wave+2, log /srv/opentallas-scratch2/claude/LEC-NEW/arm2i/lec_routed.otrun.log, cmd: --mem 64 --threads 8 --hosts intel2 --dir /srv/opentallas-scratch2/claude/LEC-NEW --stage /srv/opentallas-scratch2/claude/SERDES-ECO/arm2i/k | class=DESIGN-FAIL cause=LEC UNPROVEN: serdes__t1__clb45db5be yosys gold.ys failed: returncode=1; ERROR: Module `ot_s81_pma_rxm' refere
