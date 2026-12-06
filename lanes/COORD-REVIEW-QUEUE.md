@@ -75035,3 +75035,6 @@ epyc8 has no AGIdock key (I did not copy a key to it), so the stream still goes 
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 22:12 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc13 route oth-ubuntu-1958110-1796528106. Latest router line ot-run: RAN on epyc13 (unit oth-ubuntu-1958110-1796528106): exit 2. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 22:12 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc7 route oth-ubuntu-3208205-1796528416. Latest router line [INFO DRT-0195] Start 0th optimization iteration.. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC/escape_route.
+  [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 22:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 573 unsigned rows, 92 changed since 2026-12-05 21:12, 0 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
