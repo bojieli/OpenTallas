@@ -1,0 +1,35 @@
+{
+  "module": "ot_qwen_tile_node",
+  "source_commit": "70882888310bf6a1bc7e532b9bc6613db6618405",
+  "historical_signed_freeze": "2d0edc11e23:results/codex_qc_a0_2340/views/ot_qwen_tile_node/provenance.json",
+  "generator": "physical/die_plan/qwen_compute/cores/legacy/gen_core_kit_qc.py",
+  "generator_args": [
+    "--module",
+    "ot_qwen_tile_node_triton",
+    "--recipes",
+    "results/codex_qc_a0_2340/recipes.json",
+    "--plan",
+    "physical/die_plan/qwen_compute/cores/a0/children_plan.json",
+    "--master-slice",
+    "results/codex_qc_a0_2340/slices",
+    "--seam-hold",
+    "25,25"
+  ],
+  "regenerated": {
+    "kit_hash": "388e80e3b8db66e0",
+    "recipe_sha256": "d524a1fdb02c37c47c05c17642efd8be0795efcc7946a8f298e6996590ce2adc",
+    "spec_sha256": "cd3cccb126daa39f8e04878476ba0cd07d9fecc365724d0d7ff29df3804b201a",
+    "pins_sha256": "93903d00962826d6876b6f881739e94bb1646cc25003c931f1cca6102269a42e",
+    "pins_placed_canon_sha256": "15aaa9f5bc925897d92c0bebc731b2371728cd9fdd02a0cc1e511e8ab847017f",
+    "period_ps": 833.0,
+    "pins": 2567,
+    "master_plan": {
+      "slice_sha256": "6f441847cd8f2927bd15da509e82f490e8fa7bdebb84ce3b53744f738f078c86",
+      "master_plan_sha256": "a0-child-contract:qc-cores-1027-a0clk-r3@f217587b2 (no frozen QC master plan yet)",
+      "type": "ot_qwen_tile_node",
+      "frozen": false
+    }
+  },
+  "historical_node_lef_sha256": "2e7e7adc15fccf93bdbbb29afc9f89c9e2a9c4deee20833115ad300f47f169c0",
+  "scope": "Generator input recovery and freeze comparison. Routed node, core and parent measurements are separate."
+}
