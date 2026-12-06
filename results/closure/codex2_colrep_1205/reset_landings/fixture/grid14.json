@@ -1,0 +1,17 @@
+{
+	"route__net": 1,
+	"route__net__special": 0,
+	"route__drc_errors__iter:0": 0,
+	"route__wirelength__iter:0": 20,
+	"route__drc_errors": 0,
+	"route__wirelength": 20,
+	"route__vias": 71,
+	"route__vias__singlecut": 71,
+	"route__vias__multicut": 0,
+	"route__drc_errors": 0,
+	"flow__warnings__count": 19,
+	"flow__errors__count": 0,
+	"flow__warnings__count:GRT-0008": 1,
+	"flow__warnings__count:GRT-0039": 18,
+	"flow__warnings__type_count": 2
+}

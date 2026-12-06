@@ -1,0 +1,95 @@
+{
+  "period_ps": 833,
+  "setup_uncertainty_ps": 0,
+  "hold_uncertainty_ps": 25,
+  "TT": {
+    "worst_slack_ps": 65.89162,
+    "targets_ps": {
+      "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D": 567.092712,
+      "u_bound.u_rrl_83/q$_DFF_P_/D": 570.819031
+    },
+    "related_pairs": [
+      {
+        "analysis": "max",
+        "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+        "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+        "signed_ps": -48.373083316732846,
+        "cppr_ps": 3.7003817065682485e-05
+      },
+      {
+        "analysis": "min",
+        "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+        "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+        "signed_ps": 111.62696114674908,
+        "cppr_ps": -8.673617379884035e-06
+      },
+      {
+        "analysis": "max",
+        "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+        "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+        "signed_ps": -56.022825267731946,
+        "cppr_ps": -2.306098329001446e-05
+      },
+      {
+        "analysis": "min",
+        "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+        "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+        "signed_ps": 109.97717667105,
+        "cppr_ps": 8.673617379884035e-06
+      }
+    ]
+  },
+  "FF": {
+    "worst_slack_ps": -54.54898,
+    "targets_ps": {
+      "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D": 7.190692,
+      "u_bound.u_rrl_83/q$_DFF_P_/D": 3.854667
+    },
+    "related_pairs": [
+      {
+        "analysis": "max",
+        "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+        "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+        "signed_ps": -47.15050572201562,
+        "cppr_ps": -1.7206291558592737e-05
+      },
+      {
+        "analysis": "min",
+        "launch": "u_bound.u_d7_6_Y_r19_s0/q$_DFF_P_",
+        "capture": "u_bound.u_d7_6_Y_r19_s1/q$_DFF_P_/D",
+        "signed_ps": 112.8494884344855,
+        "cppr_ps": -1.1275702593849246e-05
+      },
+      {
+        "analysis": "max",
+        "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+        "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+        "signed_ps": -57.975707568047596,
+        "cppr_ps": -3.23851219733898e-05
+      },
+      {
+        "analysis": "min",
+        "launch": "u_bound.u_rrl_82/q$_DFF_P_",
+        "capture": "u_bound.u_rrl_83/q$_DFF_P_/D",
+        "signed_ps": 108.0242839623935,
+        "cppr_ps": -0.0
+      }
+    ],
+    "internal_negative_ends": 0,
+    "minimum_internal_hold_ps": 3.854667,
+    "ends_below_25_ps": 25
+  },
+  "sha256": {
+    "pre_drt.odb": "76df07483fb990897b72f68114e4d0aabdcff38505e4cb475063212c8eba041d",
+    "pre.spef": "19e0f6f0bb3bbd5e7d4d405db3f734d378f4f39f3b5d251d94389eab07a435f4",
+    "inputs.sha256": "672226287bdb7c5f2ab025168feda62ea4f366a63b0859bdf8e205800cadba74",
+    "spec/cut_disjoint/SHA256SUMS": "5a01c531d56072c3e8188551b3221b8498d32d96fdac1603ca64b74b13d1ef46",
+    "extract_pre.log": "592fdbcb47c915209c8599d59a3deb32a8462e82e2c2fcbe8cb30a26fe8528aa",
+    "pre_TT.log": "053b4d458a3a28fe69eda30e5809fb57e64e96a3a0aad5d074807161005c6896",
+    "pre_FF.log": "b7c6ff06087698b0c4788af7d633eb53535a64291cd01bdb1827b76fbfb42cf6",
+    "pre_ff_near.tsv": "b204e2467c63bed28e3549f2df3fd5aeab2201bb12b200ca4b622ee6a6457d0a"
+  },
+  "stage": "pre-DRT, cut-disjoint VT, extracted actual routed physical wires",
+  "native_router_drc": null,
+  "ot_run": "oth-ubuntu-2258596-1796527376"
+}

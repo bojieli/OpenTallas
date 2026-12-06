@@ -1,0 +1,9 @@
+{
+	"route__net": 1,
+	"route__net__special": 0,
+	"flow__warnings__count": 19,
+	"flow__errors__count": 1,
+	"flow__warnings__count:GRT-0008": 1,
+	"flow__warnings__count:GRT-0039": 18,
+	"flow__warnings__type_count": 2
+}
