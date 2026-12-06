@@ -43,3 +43,11 @@ Selective intervention moved only the 161,915 newly inserted repair buffers inte
 The selective input ODB SHA-256 is `ddddf60ed9ad7cebe9aadd0047a5aa7823bf0404ae790c592d5418f20910cf27`. Its legal output ODB is `epyc8:/srv/opentallas-scratch2/claude/CODEX2-SVC/stock/warm/legal.odb`, SHA-256 `d1cd125565df590745853258cf01c2830cb999347313d0445da1e36f8bdfccb3`. A separate whole-row pack took 157 s, then native diamond took 25.23 s with zero additional displacement. The 161,915 overlapping repair buffers accounted for 89.55% of the displacement in that whole-row pack.
 
 The parameterized two-relay SX alternative in `sx_nr2` is a separate experiment. At 833 ps two simulated seeds each matched 64 root beats and 1,024 tap beats across 16 H8 slices. Reusing the old launch calendar missed all 64 root beats and 1,024 tap beats in the negative control. The modeled root age grows from 91 to 103 cycles. This alternative has no placement or routing result and is separate from the legal t4 placement measurements. The corrected role/arrival projection does not prove the source GO phases.
+
+### Whole-row result and controls
+
+The original row3 t4 reached the legal placement target at 833 ps. An independent reopen reproduced native WNS −40.369 ps and TNS −828.933 ps. The unchanged SDC, ODB hashes, measured alternate RC results, timing report and input-specific replay are in t4_integrated. Pre-CTS native internal hold on this setup candidate was −2.530 ps. The separate corrected-ROM row must be synthesized and measured independently.
+
+The t4 negotiation control used the pre-DPL checkpoint without the site pack. At iteration 280 it still reported 68,036 violations across 11,826 cells and 56,210 sites. The lane stopped this control after the legal t4 timing milestone. This control used negotiation. The full-stock t3 causal A/B above used diamond.
+
+Stock t3 full-pack ORFS completed in 2,220 s including timing and power reporting. Native post-place TT WNS was −2,644.14 ps. The final database hash and durable location are in stock_t3_causal/checkpoints.sha256. This isolated run omitted the sidecar listing named stations from its advisory reach report. That omission occurred after the placement and timing measurements.
