@@ -1,0 +1,246 @@
+{
+  "TT": {
+    "before": {
+      "data": {
+        "sl_E1_sc->sl_E1_stm/x_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 208.456,
+            "start": "sl_E1_sc/u_bound.u_ft_x_fe_stm_o_2/q[394]$_DFF_P_/CLK",
+            "end": "sl_E1_stm/u_bound.u_cland_x_fe_i/u_ring.dch[6].sd_c[10]$_DFFE_NP_/D",
+            "launch": "12302.97",
+            "capture": "12499.99",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 341.234,
+            "start": "sl_E1_sc/u_bound.u_ft_x_fe_stm_o_2/q[447]$_DFF_P_/CLK",
+            "end": "sl_E1_stm/u_bound.u_cland_x_fe_i/u_ring.dch[6].sd_c[127]$_DFFE_NP_/D",
+            "launch": "12302.92",
+            "capture": "12492.48",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_W0_sc->sl_W0_stm/x_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 179.335,
+            "start": "sl_W0_sc/u_bound.u_ft_x_fe_stm_p1_o_2/q[288]$_DFF_P_/CLK",
+            "end": "sl_W0_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[4].sd_c[160]$_DFFE_NP_/D",
+            "launch": "12562.46",
+            "capture": "12694.83",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 316.114,
+            "start": "sl_W0_sc/u_bound.u_ft_x_fe_stm_p1_o_2/q[220]$_DFF_P_/CLK",
+            "end": "sl_W0_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[3].sd_c[156]$_DFFE_NP_/D",
+            "launch": "12548.29",
+            "capture": "12694.84",
+            "neg": 0,
+            "tns": 0.0
+          }
+        }
+      },
+      "warnings": {
+        "Warning 1652": 894
+      },
+      "input_report_sha256": "cdc8609cfa165fa2fcfb9dd798a8fca66e12b2c60da6bda48d73580111b7bff3"
+    },
+    "after": {
+      "data": {
+        "sl_E1_sc->sl_E1_stm/x_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 172.207,
+            "start": "sl_E1_sc/u_bound.u_ft_x_fe_stm_o_2/q[394]$_DFF_P_/CLK",
+            "end": "sl_E1_stm/u_bound.u_cland_x_fe_i/u_ring.dch[6].sd_c[10]$_DFFE_NP_/D",
+            "launch": "12302.97",
+            "capture": "12536.24",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 377.483,
+            "start": "sl_E1_sc/u_bound.u_ft_x_fe_stm_o_2/q[447]$_DFF_P_/CLK",
+            "end": "sl_E1_stm/u_bound.u_cland_x_fe_i/u_ring.dch[6].sd_c[127]$_DFFE_NP_/D",
+            "launch": "12302.92",
+            "capture": "12528.73",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_W0_sc->sl_W0_stm/x_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 179.335,
+            "start": "sl_W0_sc/u_bound.u_ft_x_fe_stm_p1_o_2/q[288]$_DFF_P_/CLK",
+            "end": "sl_W0_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[4].sd_c[160]$_DFFE_NP_/D",
+            "launch": "12562.46",
+            "capture": "12694.83",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 316.114,
+            "start": "sl_W0_sc/u_bound.u_ft_x_fe_stm_p1_o_2/q[220]$_DFF_P_/CLK",
+            "end": "sl_W0_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[3].sd_c[156]$_DFFE_NP_/D",
+            "launch": "12548.29",
+            "capture": "12694.84",
+            "neg": 0,
+            "tns": 0.0
+          }
+        }
+      },
+      "warnings": {},
+      "input_report_sha256": "783ec894c4fa6bacfcce1a38d474fe5581aa4397c33fcb30607b859f73fe0811"
+    },
+    "difference_ps": {
+      "sl_E1_sc->sl_E1_stm/x_fe_i": {
+        "min": -36.249,
+        "max": 36.249
+      },
+      "sl_W0_sc->sl_W0_stm/x_fe_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      }
+    }
+  },
+  "FF": {
+    "before": {
+      "data": {
+        "sl_E1_sc->sl_E1_stm/x_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 147.704,
+            "start": "sl_E1_sc/u_bound.u_ft_x_fe_stm_o_2/q[394]$_DFF_P_/CLK",
+            "end": "sl_E1_stm/u_bound.u_cland_x_fe_i/u_ring.dch[6].sd_c[10]$_DFFE_NP_/D",
+            "launch": "10726.63",
+            "capture": "10885.55",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 445.939,
+            "start": "sl_E1_sc/u_bound.u_ft_x_fe_stm_o_2/q[147]$_DFF_P_/CLK",
+            "end": "sl_E1_stm/u_bound.u_cland_x_fe_i/u_ring.dch[2].sd_c[147]$_DFFE_NP_/D",
+            "launch": "10738.02",
+            "capture": "10875.08",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_W0_sc->sl_W0_stm/x_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 122.498,
+            "start": "sl_W0_sc/u_bound.u_ft_x_fe_stm_p1_o_2/q[288]$_DFF_P_/CLK",
+            "end": "sl_W0_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[4].sd_c[160]$_DFFE_NP_/D",
+            "launch": "10942.18",
+            "capture": "11046.96",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 451.438,
+            "start": "sl_W0_sc/u_bound.u_ft_x_fe_stm_p1_o_2/q[220]$_DFF_P_/CLK",
+            "end": "sl_W0_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[3].sd_c[156]$_DFFE_NP_/D",
+            "launch": "10928.83",
+            "capture": "11047.12",
+            "neg": 0,
+            "tns": 0.0
+          }
+        }
+      },
+      "warnings": {
+        "Warning 1652": 894
+      },
+      "input_report_sha256": "cdc8609cfa165fa2fcfb9dd798a8fca66e12b2c60da6bda48d73580111b7bff3"
+    },
+    "after": {
+      "data": {
+        "sl_E1_sc->sl_E1_stm/x_fe_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 114.981,
+            "start": "sl_E1_sc/u_bound.u_ft_x_fe_stm_o_2/q[394]$_DFF_P_/CLK",
+            "end": "sl_E1_stm/u_bound.u_cland_x_fe_i/u_ring.dch[6].sd_c[10]$_DFFE_NP_/D",
+            "launch": "10726.63",
+            "capture": "10918.27",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 478.662,
+            "start": "sl_E1_sc/u_bound.u_ft_x_fe_stm_o_2/q[147]$_DFF_P_/CLK",
+            "end": "sl_E1_stm/u_bound.u_cland_x_fe_i/u_ring.dch[2].sd_c[147]$_DFFE_NP_/D",
+            "launch": "10738.02",
+            "capture": "10907.80",
+            "neg": 0,
+            "tns": 0.0
+          }
+        },
+        "sl_W0_sc->sl_W0_stm/x_fe_p1_i": {
+          "min": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 122.498,
+            "start": "sl_W0_sc/u_bound.u_ft_x_fe_stm_p1_o_2/q[288]$_DFF_P_/CLK",
+            "end": "sl_W0_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[4].sd_c[160]$_DFFE_NP_/D",
+            "launch": "10942.18",
+            "capture": "11046.96",
+            "neg": 0,
+            "tns": 0.0
+          },
+          "max": {
+            "bits": 545,
+            "paths": 545,
+            "worst": 451.438,
+            "start": "sl_W0_sc/u_bound.u_ft_x_fe_stm_p1_o_2/q[220]$_DFF_P_/CLK",
+            "end": "sl_W0_stm/u_bound.u_cland_x_fe_p1_i/u_ring.dch[3].sd_c[156]$_DFFE_NP_/D",
+            "launch": "10928.83",
+            "capture": "11047.12",
+            "neg": 0,
+            "tns": 0.0
+          }
+        }
+      },
+      "warnings": {},
+      "input_report_sha256": "783ec894c4fa6bacfcce1a38d474fe5581aa4397c33fcb30607b859f73fe0811"
+    },
+    "difference_ps": {
+      "sl_E1_sc->sl_E1_stm/x_fe_i": {
+        "min": -32.723,
+        "max": 32.723
+      },
+      "sl_W0_sc->sl_W0_stm/x_fe_p1_i": {
+        "min": 0.0,
+        "max": 0.0
+      }
+    }
+  }
+}

@@ -108,6 +108,34 @@
       "setup_uncertainty_ps": 0.0,
       "hold_uncertainty_ps": 25.0,
       "sha256": "2b7a096d480f226091653a2633100218cc5db31ba617d365e9b8bf5cb272d3b5"
+    },
+    "native_clock_classification_fixed": {
+      "native_aggregate": "PASS",
+      "native_reason": null,
+      "corners": {
+        "FF": {
+          "groups": 19,
+          "bits": 3663,
+          "worst_ps": 34.667,
+          "worst_group": "sl_E1_hc3->sl_E1_st_b/cws3_i",
+          "failing_groups": 0,
+          "data_pair_skew_diagnostic_ps": 264.38,
+          "opensta_exit": 0
+        },
+        "TT": {
+          "groups": 19,
+          "bits": 3663,
+          "worst_ps": 64.723,
+          "worst_group": "sl_E2_hc1->sl_E2_hc0/x_hc1_i",
+          "failing_groups": 0,
+          "data_pair_skew_diagnostic_ps": 276.36,
+          "opensta_exit": 0
+        }
+      },
+      "period_ps": 833.0,
+      "setup_uncertainty_ps": 0.0,
+      "hold_uncertainty_ps": 25.0,
+      "sha256": "d3d0a7011ccae2a8cadbe2046ed0963eca1606ea35db185769e8eff22db7402f"
     }
   },
   "conventional_tree_repair": {
@@ -145,6 +173,42 @@
         "low_min_ps": 385.40331999999944,
         "lib": "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/tools/die_plan/nomcap_libs/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz",
         "sha256": "52d5cf40461d3755b3450fb7126b84d6ce9ad5c293cbf365e1c3ed72f4a8ce64",
+        "max slew": {
+          "count": 0,
+          "worst": null,
+          "leaf_count": 0,
+          "leaf_worst": null
+        },
+        "max capacitance": {
+          "count": 0,
+          "worst": null,
+          "leaf_count": 0,
+          "leaf_worst": null
+        }
+      },
+      "fullrefine-standalone-FF": {
+        "high_min_ps": 390.5478519999997,
+        "low_min_ps": 385.2333989999988,
+        "lib": "/home/ubuntu/.cache/opentallas/asap7_nldm/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz",
+        "sha256": "e0c65688e6067ee485b0693651298636ae9ef5a0512154bcd4b7c4914d1a0ac6",
+        "max slew": {
+          "count": 0,
+          "worst": null,
+          "leaf_count": 0,
+          "leaf_worst": null
+        },
+        "max capacitance": {
+          "count": 0,
+          "worst": null,
+          "leaf_count": 0,
+          "leaf_worst": null
+        }
+      },
+      "fullrefine-standalone-TT": {
+        "high_min_ps": 404.421875,
+        "low_min_ps": 385.4033209999998,
+        "lib": "/home/ubuntu/.cache/opentallas/asap7_nldm/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz",
+        "sha256": "8d6db2c2f83c3c162be54a5e102b2d379fcaaaef2db5f0b1d4152c395d01fea1",
         "max slew": {
           "count": 0,
           "worst": null,
