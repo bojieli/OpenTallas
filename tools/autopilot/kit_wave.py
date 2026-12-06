@@ -9160,6 +9160,18 @@ def src_manifest_cmd(sp):
     return cmd
 
 
+def _s1_advisory(code, detail="", **kw):
+    """STAGE1-PROFILE: True = stage 1 and `code` is paperwork (one STAGE1-ADVISORY line printed): the caller goes on.  ImportError = old behaviour."""
+    try:
+        dd = str(Path(__file__).resolve().parents[1] / "die_plan")
+        if dd not in sys.path:
+            sys.path.insert(0, dd)
+        import stage_profile as _SP
+    except ImportError:
+        return False
+    return _SP.advisory(code, detail, **kw)
+
+
 def src_manifest_verdict(sp, rc, txt):
     """-> (refuse_text or '', note).  A tree whose manifest does not verify is refused before any gen, naming the drifted
     file(s); no manifest is a note ('verify') or a refusal ('require', or when adoption pinned a hash)."""
@@ -9180,6 +9192,8 @@ def src_manifest_verdict(sp, rc, txt):
     # (not in the manifest) change no tracked content; they are a note, never a refusal.  Any missing / changed tracked file still refuses.
     if lines and all(ln.startswith("SRC_MANIFEST DRIFT") and ln.rstrip().endswith("(extra: not in the manifest)") for ln in lines) and not missing:
         return "", f"KW_NOTE src_manifest: {len(lines)} extra file(s) in {sp.get('src')} not in the manifest (first: {lines[0][22:150]}); tracked files match, not refused"
+    if _s1_advisory("SRC_MANIFEST", f"{sp.get('src')}: {len(lines)} finding(s); first: {lines[0][:200]}"):
+        return "", ""
     return (f"SRC_MANIFEST FAIL {sp.get('src')}: tree is not main {sp.get('src_sha', '')[:12]} + its overlay manifest "
             f"({len(lines)} finding(s); first: {lines[0][:300]})\n" + "\n".join(lines[:20])
             + ("\nOT_CLASS: flow src_manifest: published tree shares inodes with another path (cp -al copy); unshare it"

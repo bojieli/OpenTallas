@@ -714,7 +714,8 @@ def test_every_plan_type_gets_a_row_variants_included():
     assert {"hd_ctl_e", "hd_spn_eshim_rx"} <= {r["item"] for r in picks}                                       # exempt from only_items
 
 
-def test_src_manifest_extra_files_alone_never_refuse_a_kit():
+def test_src_manifest_extra_files_alone_never_refuse_a_kit(monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")
     sp = {"src": "/t", "src_sha": "abc"}
     extra = "SRC_MANIFEST DRIFT physical/x/clock_contract.json.SONNET-DISABLED-1120 (extra: not in the manifest)\n" * 3
     assert KW.src_manifest_verdict(sp, 1, extra)[0] == ""

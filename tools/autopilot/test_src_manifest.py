@@ -1,5 +1,6 @@
 """SRC-TREE-1115: die src tree = main sha + overlay manifest; read-only publish; kit gen refuses a drifted tree."""
 import json, os, shutil, stat, subprocess, tempfile, unittest
+from unittest import mock
 import src_manifest as SM
 import kit_wave as KW
 
@@ -247,6 +248,7 @@ class KitWave(Base):
     def test_old_spec_without_key_is_not_checked(self):
         self.assertIsNone(KW.src_manifest_cmd({"src": self.out}))
 
+    @mock.patch.dict(os.environ, {"OT_STAGE": "2"})
     def test_refusal_names_drifted_file(self):
         self.build()
         os.chmod(self.out + "/tools/die_plan/a.py", 0o644)
@@ -257,6 +259,7 @@ class KitWave(Base):
         self.assertIn("tools/die_plan/a.py", why)
 
 
+    @mock.patch.dict(os.environ, {"OT_STAGE": "2"})
     def test_shared_inode_refusal_is_flow(self):
         txt = "SRC_MANIFEST NOT-READY 4 file(s) share an inode with another path (cp -al copy elsewhere): x\nSRC_MANIFEST DRIFT a (hardlinked, nlink 2)\n"
         why, _n = KW.src_manifest_verdict(self.sp(), 1, txt)
@@ -270,6 +273,7 @@ class KitWave(Base):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertEqual(KW.src_manifest_verdict(self.sp(), 0, p.stdout), ("", ""))
 
+    @mock.patch.dict(os.environ, {"OT_STAGE": "2"})
     def test_missing_manifest_policy(self):
         txt = "SRC_MANIFEST MISSING /x/.src-manifest.json (tree not built by src_manifest.py build)"
         self.assertEqual(KW.src_manifest_verdict(self.sp(), 1, txt)[0], "")          # verify mode: note only
@@ -347,6 +351,7 @@ class AdoptGuard(Base):
 
 class DefaultRequire(unittest.TestCase):
     """TOOLS-CONVERGE-1115 (r219): a tree without a manifest is refused unless the die opts down to verify"""
+    @mock.patch.dict(os.environ, {"OT_STAGE": "2"})
     def test_no_manifest_refused_by_default(self):
         sp = {"src": "/x/tree", "src_sha": "a" * 40}
         why, note = KW.src_manifest_verdict(sp, 1, "SRC_MANIFEST MISSING /x/tree/.src-manifest.json")
@@ -542,3 +547,27 @@ class RetireGuard(Base):
                 raise RuntimeError("boom")
 
         self.assertEqual(SM.retire(d + "/b_d3", [], guard=G), [])
+
+
+class Stage1Advisory(unittest.TestCase):
+    """STAGE1-PROFILE: in stage 1 a drifted src tree is one STAGE1-ADVISORY line, never a refusal"""
+    SP = {"src": "/t", "src_sha": "abc"}
+    TXT = "SRC_MANIFEST DRIFT physical/y.json (modified: not the manifest content)\n"
+
+    def test_default_stage_is_advisory(self):
+        import io, contextlib
+        buf = io.StringIO()
+        with mock.patch.dict(os.environ, {}, clear=False), contextlib.redirect_stderr(buf):
+            os.environ.pop("OT_STAGE", None)
+            os.environ.pop("OT_STAGE1_STRICT", None)
+            self.assertEqual(KW.src_manifest_verdict(self.SP, 1, self.TXT), ("", ""))
+        self.assertIn("STAGE1-ADVISORY SRC_MANIFEST:", buf.getvalue())
+
+    def test_stage2_refuses(self):
+        with mock.patch.dict(os.environ, {"OT_STAGE": "2"}):
+            self.assertTrue(KW.src_manifest_verdict(self.SP, 1, self.TXT)[0].startswith("SRC_MANIFEST FAIL"))
+
+    def test_strict_refuses(self):
+        with mock.patch.dict(os.environ, {"OT_STAGE1_STRICT": "SRC_MANIFEST"}):
+            os.environ.pop("OT_STAGE", None)
+            self.assertTrue(KW.src_manifest_verdict(self.SP, 1, self.TXT)[0].startswith("SRC_MANIFEST FAIL"))
