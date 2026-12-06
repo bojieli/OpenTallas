@@ -1,0 +1,1 @@
+- 2026-12-05 18:35 PST DONE [CODEX2-DSDV] ot-run oth-ubuntu-716036-1796523003 on mighty-parakeet: rc=0 after 1525 s, ended 02:35:25, log /srv/opentallas-scratch2/claude/CODEX2-DSDV/nh/probe.log, cmd: --hosts localhost --dir /srv/opentallas-scratch2/claude/CODEX2-DSDV/nh --mem 24 --threads 4 --disk 4 -- /srv/opentallas-scratch2/claude/CODE
