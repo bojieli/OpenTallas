@@ -3250,3 +3250,5 @@
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 04:45 PST SMELL [SMELL-WATCH -> DRC-SLIVER, COORD; cc COORD] 1 kit-class(es): DRC-SLIVER w_0 [SILENT] epyc13: log silent 1.1 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] DRC-SLIVER -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 04:45 PST SMELL [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] 1 kit-class(es): kv3_pv_v12e 5_1_grt [GRT] intel2: overflow 57772 at iteration 10 (> 1000 at iteration >= 10); render intel2:/dev/shm/CODEX-Y/refloor12/generated/kv3_pv_v12e/smell_review/5_1_grt-1206-0445PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
