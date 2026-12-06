@@ -1,0 +1,4 @@
+FF_HOLD kit ALL=-130.22133423654603 TNS=-309793.9908103024 INTERNAL=-2.710109925090303 START=u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank[1].u_wr/q[24]$_DFF_P_/QN END=u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank[1].u_mem/wd_in[24]
+FF_HOLD calibrated ALL=-127.63648522470957 TNS=-304986.8849665827 INTERNAL=-2.1346813291277855 START=u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank[1].u_wr/q[24]$_DFF_P_/QN END=u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank[1].u_mem/wd_in[24]
+FF_HOLD native ALL=-129.35882972084397 TNS=-308201.6645331014 INTERNAL=-2.5295321494134684 START=u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank[1].u_wr/q[24]$_DFF_P_/QN END=u_bound.u_u_rsv_u_g_smt_u_tgt.g_bank[1].u_mem/wd_in[24]
+ot-run: RAN on epyc10 (unit oth-ubuntu-1763862-1796525865): exit 0

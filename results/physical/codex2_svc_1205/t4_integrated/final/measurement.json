@@ -1,0 +1,11 @@
+{
+  "legal": true,
+  "clock_period_ps": 833.0,
+  "native_wns_ps": -40.369152626609875,
+  "native_tns_ps": -828.9329256154907,
+  "odb_sha256": "13f1b152817f0e332e25b7d755e71d6415f5ec32f838292f06488e5308c5fa1d",
+  "sdc_sha256": "922957943218b1d1c316515a029158d919f6e508f97201a21d07bbe249287147",
+  "producer": "epyc10:/srv/opentallas-scratch2/claude/CODEX2-SVC/path_eco/runtime/final/final.odb",
+  "source_sdc": "epyc10:path_eco/kit/run/results/asap7/dp_svc_hi_dsdv_svc_rs__t4/base/2_floorplan.sdc",
+  "scope": "Original row3 diagnostic only. Arrival 13/3 NOT-READY; root GO unproven."
+}
