@@ -5,3 +5,4 @@
 - 2026-12-05 18:06 PST DONE [HEAD-HL8] ot-push-main otpush-loved-redfish-3171479 on loved-redfish: rc=0 after 31 s, ended 02:06:08, log /tmp/headhl8_push.log, cmd: ot-push-main 
 - 2026-12-05 22:17 PST DONE [HEAD-HL8] ot-run oth-ubuntu-2071897-1796517778 on tolerant-swine: rc=0 after 20098 s, ended 22:17:45, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/HEAD-HL8/hd_lep0N_hl8_cts/chain_a1.live.log, cmd: --mem 48 --threads 8 --dir /srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_hl8/gen/hd_lep0N --stage /srv/opentallas-scratch/claude/HEAD-HL8
 - 2026-12-05 22:23 PST DONE [HEAD-HL8] ot-push-main otpush-loved-redfish-2442007 on loved-redfish: rc=0 after 96 s, ended 06:23:06, log none, cmd: ot-push-main 
+- 2026-12-05 22:36 PST DIED [HEAD-HL8] ot-push-main otpush-loved-redfish-2611211 on loved-redfish: rc=4 after 359 s, ended 06:36:38, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
