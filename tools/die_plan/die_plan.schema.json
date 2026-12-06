@@ -3364,6 +3364,39 @@
        "landing_contract": {
         "type": "object",
         "properties": {
+         "bound_native_reset": {
+          "type": "object",
+          "description": "Immutable native reset graph and source RTL identity when the landing collectors use a distinct physical tree.",
+          "additionalProperties": false,
+          "required": [
+           "schema",
+           "plan_type",
+           "tree",
+           "tree_sha256",
+           "bound_rtl_sha256"
+          ],
+          "properties": {
+           "schema": {
+            "const": "opentallas.bound_reset_source.v1"
+           },
+           "plan_type": {
+            "type": "string",
+            "minLength": 1
+           },
+           "tree": {
+            "type": "object",
+            "minProperties": 1
+           },
+           "tree_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+           },
+           "bound_rtl_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+           }
+          }
+         },
          "bands": {
           "type": "object",
           "additionalProperties": {

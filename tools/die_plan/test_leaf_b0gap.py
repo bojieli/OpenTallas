@@ -140,3 +140,29 @@ def test_matching_measured_clock_pins_preserves_native_halo_and_grid(monkeypatch
     assert rep["retained_native_clock_records"] == ["clk_t1","clk_t2"]
     assert t["clock"]["taps"][0]["xy"] == [11.,20.]
     assert t["clock"]["added_taps"] == legal["clock"]["added_taps"]
+
+
+def test_collector_and_captured_native_reset_have_independent_identities():
+    import copy
+    import bound_reset_contract as BRC
+    source = {"schema":BRC.SCHEMA, "plan_type":"leaf", "bound_rtl_sha256":"1"*64,
+              "tree":{"root":[20,10], "relays":[{"q":"rst_rl_0","xy":[2,5]}]}}
+    source["tree_sha256"] = BRC.digest(source["tree"])
+    collector = {"root":[2,1], "relays":[{"q":"rst_rl_0","xy":[4,3]}]}
+    t = {"clock":{"landing_contract":{"collector_tree":collector}}}
+    BRC.pin_native_tree(t, "leaf", source)
+    c = t["clock"]["landing_contract"]
+    assert c["collector_tree"] == collector
+    assert BRC.pinned_native_tree(c, source, "leaf") == source["tree"]
+    assert BRC.pinned_native_tree({"collector_tree":collector}, None, "leaf") == collector
+    with pytest.raises(ValueError, match="needs a captured RTL"):
+        BRC.pinned_native_tree(c, None, "leaf")
+    for mutation in ("rtl","coordinate"):
+        bad = copy.deepcopy(source)
+        if mutation == "rtl":
+            bad["bound_rtl_sha256"] = "2"*64
+        else:
+            bad["tree"]["relays"][0]["xy"] = [1,8]
+            bad["tree_sha256"] = BRC.digest(bad["tree"])
+        with pytest.raises(ValueError, match="differs from captured"):
+            BRC.pinned_native_tree(c, bad, "leaf")

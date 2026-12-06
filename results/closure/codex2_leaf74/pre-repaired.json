@@ -1,0 +1,87 @@
+{
+ "tree": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/source",
+ "plan": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/repaired.full.json",
+ "plan_sha256": "971dd534e2e285b5bc9b58e146d7a7be4a858164c8194ec803b62de037a734c7",
+ "result": "FAIL",
+ "findings": [
+  "FAIL GENDRY ot_s81sl_leaf__t74: kit generator rc=1: gen phys: ERROR type ot_s81sl_leaf__t74: physical collector_tree differs from captured bound reset identity; preserve original IDs/edges/coordinates"
+ ],
+ "advisories": [],
+ "passes": [
+  "PASS START-SETTLE root_settle_cycles 1245 >= ready bound 1222; boot_budget raw_reset_release_max_cycles 331 == plan max release 331; sidecar /srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/source/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json"
+ ],
+ "pre_record": {
+  "record": "PRE-RECORD-1125",
+  "passes": [
+   "PASS START-SETTLE root_settle_cycles 1245 >= ready bound 1222; boot_budget raw_reset_release_max_cycles 331 == plan max release 331; sidecar /srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/source/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json"
+  ],
+  "levels": "9c2e293d3cbc",
+  "tree": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/source",
+  "plan": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/native-row/repaired.full.json",
+  "plan_sha256": "971dd534e2e285b5bc9b58e146d7a7be4a858164c8194ec803b62de037a734c7",
+  "asbuilt": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/physical/die_plan/s81/plan_of_record/native_bind/asbuilt_c10b_r11_rstreach2_1129landties.json",
+  "asbuilt_sha256": "9e4211590364af1daf0df83b8a7d33e9b6c0e9ab458ace7242bc02cacaff4c7a",
+  "baseline": "/srv/opentallas-scratch2/claude/LEAF-VP/b0gap/gen/ot_s81sl_leaf__t74/kit_plan.json",
+  "baseline_sha256": "bcde5907366e2bc9af03f009f164bf7146b20f91312ee46eb3abd61ca99642b2",
+  "types": [
+   "ot_s81sl_leaf__t74"
+  ],
+  "skip": [
+   "ABSPATH",
+   "ABSTRACT-BLANKET-OBS",
+   "ADVISORY",
+   "DEPTH",
+   "FENCEGEOM",
+   "FTSITE",
+   "HALOCORNER",
+   "INOUTLINE",
+   "LATPKG",
+   "R8BOUND",
+   "R8STALE",
+   "ROWS",
+   "RSTNAMES",
+   "RSTPIN",
+   "RSTREACH",
+   "SOFTREACH",
+   "STALETABLE",
+   "STNINV",
+   "STNXREF",
+   "STRAPREACH",
+   "TAPREACH",
+   "TOOLSTALE",
+   "TREEPRE"
+  ],
+  "tools": "/srv/opentallas-scratch2/claude/CODEX2-LEAF74/wt/tools/die_plan",
+  "result": "FAIL",
+  "fails": [
+   "FAIL GENDRY ot_s81sl_leaf__t74: kit generator rc=1: gen phys: ERROR type ot_s81sl_leaf__t74: physical collector_tree differs from captured bound reset identity; preserve original IDs/edges/coordinates"
+  ],
+  "warns": [
+   "WARN GEOM-INHERITED 3 station/relay sites lie over other hard cores (tolerated: adopted plans carry them; --baseline-plan refuses new ones, --strict-cores all)",
+   "WARN LANDREMAP-ADVISORY ot_s81sl_leaf__t74: 2 stale landing reset reference(s) are re-picked by the bind itself (reset_tree_anchor / LOCAL-RESET-RAW-1; GATE-AGREE-R1), no landing_remap needed",
+   "WARN MONLEG-REACH-SRC-SUMMARY 1 sources on 1 types over 405 um (0 over 900, max 438); fix: rows_s81_monleg.py PLAN_IN PLAN_OUT --src, then rows_s81_monleg_src.py for the rest",
+   "WARN SEATMATCH-UNKNOWN ot_s81sl_leaf__t74: 26 of 72 relay_sites keys not judged on the bound RTL (first: u_u_lf4_u_crr_rxsb/q); the kit read (kit_gen_lint seat_miss) FAILS on any key still UNKNOWN in the kit's own RTL",
+   "WARN GENDRY-SUMMARY 1 changed type(s) generated dry (1 kit-RTL from the bound RTL), 0 kit-RTL classified not generated, 1 failed; wave kit_rtl mode bind (default for die s81 (kit_wave.json not readable here; every live wave die runs kit_rtl bind/script)); clock-landing /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2e_leafv2_1201/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json (as-built clock_landing_table (as the wave))",
+   "WARN RELAYSINK 65 relay_depth row(s) on generated inbound lane-pad inputs: strict bind requires each named pad and applies its input stages",
+   "WARN ENTRYFOOT ot_s81sl_leaf__t74: 1 early core tap(s) did not follow their moved hard core since the baseline (clk_c2 u_lf.u_vn.u_b.clk: core moved (+0,-120.96) tap moved (-4.32,-120.96)); shift each tap xy by its core's delta"
+  ],
+  "advisories": 0,
+  "seconds": 2281,
+  "time": 1796527651,
+  "reset_forms": {
+   "ot_s81sl_leaf__t74": "24f2bfa23f3ba0da3bc81879e3b4703328727e821658ee9f1e4b4c0d211f66c0"
+  },
+  "crash_warn": false
+ },
+ "reset_forms": {
+  "ot_s81sl_leaf__t74": "24f2bfa23f3ba0da3bc81879e3b4703328727e821658ee9f1e4b4c0d211f66c0"
+ },
+ "reset_receipt": {
+  "resign_required": [],
+  "no_receipt": []
+ },
+ "base": "/srv/opentallas-scratch2/claude/LEAF-VP/b0gap/gen/ot_s81sl_leaf__t74/kit_plan.json",
+ "inherited": [],
+ "gone": [],
+ "changed": []
+}

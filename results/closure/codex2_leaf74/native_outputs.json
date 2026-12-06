@@ -30,5 +30,13 @@
   "exact-t10.full.json": {
     "sha256": "8120ee080a6eebd31a248a7b0529eb25c81890ee8768c7a5ca3a955b2c88ed98",
     "bytes": 135906451
+  },
+  "final-t74.full.json": {
+    "sha256": "575e53111476069748a4be18221ded337e7cdebdb2e0c955054529d3f966eb26",
+    "bytes": 135993252
+  },
+  "final-t10.full.json": {
+    "sha256": "c8f87b3f1e0f33e42750d41bbcbf2940d427424961cc0a86023ccf2ffc4777f2",
+    "bytes": 136018851
   }
 }

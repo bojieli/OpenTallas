@@ -12207,7 +12207,10 @@ def install_bound_native_reset(P, tn, rtl_files, source_contract=None, cap_scope
     import bound_reset_contract as BRC
     source_contract = source_contract or BRC.kit(rtl_files, tn)
     landing_contract = P.types[tn].get("clock", {}).get("landing_contract", {})
-    declared_tree = landing_contract.get("collector_tree")
+    try:
+        declared_tree = BRC.pinned_native_tree(landing_contract, source_contract, tn)
+    except ValueError as exc:
+        raise gen_rtl.GenError(f"type {tn}: {exc}") from exc
     if source_contract:
         BRC.validate(source_contract, tn)
         tree = copy.deepcopy(source_contract["tree"])

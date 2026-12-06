@@ -522,3 +522,19 @@ def test_indexed_native_reset_refuses_cyclic_wrapper(tmp_path):
     plan.types["t"]["module"] = "bound"
     with pytest.raises(gen_rtl.GenError, match="wrapper hierarchy contains a cycle"):
         G.install_bound_native_reset(plan, "t", [rtl])
+
+
+def test_distinct_collector_and_native_trees_are_both_preserved(tmp_path, monkeypatch):
+    import bound_reset_contract as B
+    p, f = fixture(tmp_path)
+    receipt = B.emitted(f, "t", tree())
+    t = p.types["t"]
+    collector = t["clock"]["landing_contract"]["collector_tree"]
+    collector["relays"][0]["xy"] = [30, 30]
+    B.pin_native_tree(t, "t", receipt)
+    def unexpected_solve(*args):
+        pytest.fail("explicit native identity must be verified directly")
+    monkeypatch.setattr(R, "for_type", unexpected_solve)
+    out = G.install_bound_native_reset(p, "t", [f], source_contract=receipt)
+    assert out["native_paths"]["u_rst_in"] == "u_bound.u_rst_in"
+    assert t["clock"]["landing_contract"]["collector_tree"]["relays"][0]["xy"] == [30, 30]

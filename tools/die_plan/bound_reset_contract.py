@@ -42,6 +42,33 @@ def validate(record,tn):
   raise ValueError('bound reset tree content differs from receipt')
  return record
 
+def pinned_native_tree(contract, source_record, tn):
+    """The native graph and the landing collector graph may be distinct in a bound kit."""
+    if 'bound_native_reset' not in contract:
+        return contract.get('collector_tree')
+    if not source_record:
+        raise ValueError(f"{tn}: bound_native_reset needs a captured RTL reset receipt")
+    record = contract['bound_native_reset']
+    if not isinstance(record, dict) or not isinstance(record.get('tree'), dict):
+        raise ValueError(f"{tn}: bound_native_reset must declare a complete native graph and source identity")
+    declared = validate(record, tn)
+    source = validate(source_record, tn)
+    rtl_sha = declared.get('bound_rtl_sha256')
+    if (not isinstance(rtl_sha, str) or not re.fullmatch(r'[0-9a-f]{64}', rtl_sha)
+            or rtl_sha != source.get('bound_rtl_sha256') or declared['tree'] != source['tree']):
+        raise ValueError(f"{tn}: declared bound_native_reset differs from captured native graph or RTL identity")
+    return declared['tree']
+
+
+def pin_native_tree(t, tn, source_record):
+    """Carry the complete immutable bound reset graph alongside the physical collector event."""
+    r = validate(source_record, tn)
+    contract = t['clock']['landing_contract']
+    contract['bound_native_reset'] = {
+        'schema': SCHEMA, 'plan_type': tn, 'tree': json.loads(json.dumps(r['tree'], sort_keys=True)),
+        'tree_sha256': r['tree_sha256'], 'bound_rtl_sha256': r['bound_rtl_sha256']}
+    pinned_native_tree(contract, source_record, tn)
+
 def source(bound,tn,bind_out,repo):
  """Read an emission receipt, or exact clean bind-provenance plan's serialized tree.
 

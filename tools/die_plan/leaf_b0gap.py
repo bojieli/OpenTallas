@@ -227,6 +227,7 @@ def main():
     source.add_argument("--kit", type=Path)
     source.add_argument("--bound-rtl", type=Path)
     source.add_argument("--vs-bits", type=Path)
+    p.add_argument("--bound-reset", type=Path, help="explicit original bound reset receipt when absent beside the source RTL")
     p.add_argument("--as-drawn", action="store_true", help="import measured soft, FT, clock and collector geometry; write diagnostic plan even if static validation refuses it")
     p.add_argument("--repair-with", type=Path, metavar="PLACED.tsv", help="import measured fields and repair obstructed sites with mapped placed ODB locations")
     p.add_argument("--initial-masters", type=Path, metavar="FLOORPLAN.tsv", help="floorplan ODB instance widths needed to reconstruct original soft bank bit ordering")
@@ -319,6 +320,23 @@ def main():
                 if errors:
                     result["physical_errors"] = errors
                     result["result"] = "REFUSED measured-field physical geometry; diagnostic plan written"
+            receipt = a.bound_reset
+            if receipt is None and a.kit:
+                candidate = a.kit / "rtl" / "bound_reset.json"
+                if candidate.is_file():
+                    receipt = candidate
+            if receipt is None and a.bound_rtl:
+                candidate = a.bound_rtl.with_suffix(".reset_tree.json")
+                if candidate.is_file():
+                    receipt = candidate
+            if receipt:
+                import bound_reset_contract as BRC
+                source_record = read(receipt)
+                if a.bound_rtl and source_record.get("bound_rtl_sha256") != file_identity(a.bound_rtl)["sha256"]:
+                    raise ValueError("bound reset receipt differs from the supplied RTL")
+                BRC.pin_native_tree(t, tn, source_record)
+                result["bound_native_reset"] = dict(file_identity(receipt),
+                    tree_sha256=source_record["tree_sha256"], bound_rtl_sha256=source_record["bound_rtl_sha256"])
             a.plan_out.write_text(json.dumps(plan, separators=(",", ":")) + "\n")
     except (OSError, KeyError, ValueError, StopIteration) as exc:
         result = {"type": tn, "result": f"REFUSED {exc}"}
