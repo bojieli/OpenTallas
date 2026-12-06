@@ -81647,3 +81647,4 @@ RISKS of this re-harden: the signed pcc closed after ECO rounds (eco2/i2); this 
 - 2026-12-06 08:37 PST AUTO-STATE [DSDV-PG] timing arms (machine read, newest stage log + FAIL files only): pg3 stage=4_1_cts.tmp.log fail=[] pg4 stage=4_1_cts.tmp.log fail=[] baseline stage=5_1_grt.log fail=[FAIL_route ]
 - 2026-12-06 08:37 PST HOST-UP epyc8 after 5 min
 - 2026-12-06 08:38 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 03be0f6efb owner COORD s81/src_manifest/UNCLASSIFIED unclassified failure @src_manifest (see log): SRC_MANIFEST W: 2 item(s) failed and not answered: dsdv_slice_lepw_mu_LP__t2, dsdv_slice_lepe_mu_C__t1. Owner: post RESULT or ACK naming 03be0f6efb (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repeat.
+- 2026-12-06 08:38 PST HOST-UP epyc8 after 5 min
