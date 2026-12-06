@@ -1,0 +1,138 @@
+{
+ "source": "OpenROAD ot_face_flops.txt emitted after setLocation",
+ "planned": 8872,
+ "placed_keys": 8860,
+ "distinct_instances": 8860,
+ "missing": 12,
+ "coordinate_mismatches": 0,
+ "duplicates": 0,
+ "placed_by_slot": {
+  "ft0": 831,
+  "ft1": 3576,
+  "ft2": 1108,
+  "ft3": 3345
+ },
+ "examples": {
+  "missing": [
+   [
+    "ft1",
+    1,
+    595
+   ],
+   [
+    "ft1",
+    1,
+    596
+   ],
+   [
+    "ft1",
+    2,
+    595
+   ],
+   [
+    "ft1",
+    2,
+    596
+   ],
+   [
+    "ft1",
+    3,
+    595
+   ],
+   [
+    "ft1",
+    3,
+    596
+   ],
+   [
+    "ft1",
+    4,
+    595
+   ],
+   [
+    "ft1",
+    4,
+    596
+   ]
+  ],
+  "wrong": [],
+  "duplicates": []
+ },
+ "ft1_wrapper_evidence": [
+  "assign ft1_o[597] = b_ft1_o[595];",
+  "assign ft1_o[594:0] = b_ft1_o[594:0];",
+  "assign ft1_o[596:595] = 2'd0;  // spare plan bits (bound carries 595)",
+  ".ft1_i({ft1_i[597], ft1_i[594:0]}),"
+ ],
+ "inactive_keys": "ft1 spare data bits 595 and 596 in all six planned internal stages",
+ "measured_station_hop": "OT_FT_LANE on: 1819 slot bits, max placed station hop 361.3 um, 0 hops > 405 um (plan reach)",
+ "logic_view_added_pin_rectangles": [
+  {
+   "master": "ot_s81sl_ve_s",
+   "new_rectangles": 298,
+   "layers": [
+    {
+     "layer": "M4",
+     "proposed_area_um2": 0.20076,
+     "uncovered_um2": 0.0,
+     "fragments": 0
+    },
+    {
+     "layer": "M5",
+     "proposed_area_um2": 0.066552,
+     "uncovered_um2": 0.0,
+     "fragments": 0
+    }
+   ]
+  },
+  {
+   "master": "ot_s81sl_vn_a",
+   "new_rectangles": 6,
+   "layers": [
+    {
+     "layer": "M4",
+     "proposed_area_um2": 0.0059039999999999995,
+     "uncovered_um2": 0.0,
+     "fragments": 0
+    }
+   ]
+  },
+  {
+   "master": "ot_s81sl_vn_b",
+   "new_rectangles": 9,
+   "layers": [
+    {
+     "layer": "M4",
+     "proposed_area_um2": 0.0056159999999999995,
+     "uncovered_um2": 0.0,
+     "fragments": 0
+    },
+    {
+     "layer": "M5",
+     "proposed_area_um2": 0.003384,
+     "uncovered_um2": 0.0,
+     "fragments": 0
+    }
+   ]
+  },
+  {
+   "master": "ot_s81sl_vs",
+   "new_rectangles": 89,
+   "layers": [
+    {
+     "layer": "M4",
+     "proposed_area_um2": 0.079536,
+     "uncovered_um2": 0.0,
+     "fragments": 0
+    },
+    {
+     "layer": "M5",
+     "proposed_area_um2": 0.007896,
+     "uncovered_um2": 0.0,
+     "fragments": 0
+    }
+   ]
+  }
+ ],
+ "logic_view_method": "Check union of added LEF pin rectangles against hierarchical GDS drawing shapes (datatype 0) on the same layer; same-net identity is not established by this check."
+}
