@@ -18,3 +18,18 @@
 - Latency kit serdes__t13 launched (epyc9 CLK-REBAL/ad_serdes__t13, unit container dpkit-serdes__t13-2624708; reruns from floorplan because the source kit dropped intermediate stage results). Static on census dump with +79 ps FF on u_bound.u_core.u_dec.u_chn: TT setup worst on macro pairs -71.3 -> -11.6 ps, FF hold worst on macro pairs +79.7; the -42.6 FF port-pair hold remains.
 - Still running, no result yet: slw_su_c__cl19bb38ef (epyc13, CTS post hook), kv3_pv_v3 (epyc9), cbn_q00__cl622f65d2 (epyc10). Not running: ot_s81sl_leaf__t12 (not needed). t26 / kv3_hg_v1p2 are LEAF-GATE's.
 - 08:41 PST CLK-REBAL: COORD retargeted the milestone to routed TT setup >= -42 and FF hold >= 0 on t26 or kv3_hg_v1p2 (80 ps pair skew = INFO); forwarded to LEAF-GATE, which owns those two arms.
+
+## 2026-12-05 18:30 PST CLK-REBAL: PROBLEMS FIRST, corrected list on routed SPEF, t13 round 2
+PROBLEMS
+1. Census verdicts from databases without SPEF are not reliable (SERDES-CENSUS on t13). Every 4_cts census in my list is an ESTIMATE: treat SKEW-FIXABLE / M0 there as unproven (also LEAF-GATE's pruning defect, fixed in 4c261be019). Only 4 census types have a routed database: t13, col_h9 pvb6ec679e, pvf390b1f5, pv6827937d.
+2. cbn_q00__cl622f65d2 latency kit FAILED (exit 6): post-GRT TT triage, setup est -195.46 < -150. Same stop as its source kit (-250.08, TNS -22273 -> -18364, 109 failing ends both; the +54.6 ps is the one added HB4 cell, 55 ps for a 10 ps target). Underlying: post-place u_bound.u_lpad_nb_i00 r[1]->r[2] -397 ps, 1616 um / 18 stages. Not a clock problem; not relaunched. Needs die-owner pipeline/placement.
+3. My first t13 latency kit (u_chn only, from the estimate) was stopped (could not sign off against 776 routed internal hold ends) and relaunched from the latency step as round 2.
+4. Sinklat overshoot: one HB4 at a macro / lone pin adds 55-79 ps FF for 10-30 ps targets.
+OT_SINKLAT confirmed in both swapped kits: slw_su_c__cl19bb38ef (mc60, 2 cells; now GRT), kv3_pv_v3 (rb10..rb90 + mc groups; CTS done).
+CORRECTED, routed+SPEF in sign-off frame (internal = reg/macro both ends; fail TT < -42, FF < 0)
+- col_h9 pvb6ec679e: TT 0; FF internal 14 ep worst -4.84 (matches signoff.json exactly). Estimate list said M0 -55/-21: superseded.
+- col_h9 pvf390b1f5: TT 0; FF internal 157 ep worst -9.62 (matches signoff).
+- col_h9 pv6827937d: TT 0; FF internal 157 ep worst -9.62; port 0 (matches signoff).
+  (in-port FF counts of the pvb/pvf dumps, 975/897 at -42.4, disagree with signoff.json port 0: my port frame is off there; do not use them.) These three are small internal hold residuals, hold-fix class.
+- serdes__t13: TT 188 ep to -136.15, FF internal 776 ep to -156.67 (SERDES-CENSUS).
+t13 round 2 (epyc9 CLK-REBAL/ad_serdes__t13, route running): remove the 18 delaybuf_otstb INVx4 on the private feed of clkbuf_0_rck_r86 (new clk_region_trim.tcl, main 58f0a3af5f2), add FF latency rck_r97 95 / r65 30 / r94 30 / r95 40 / r96 55 / r85 55 ps (sinklat), source chn_ck_pad.tcl which the kit's cts_post.tcl did not hook (main's cts_post.tcl already has the hook; the kit was an older copy). STATIC prediction on the routed SPEF pairs (not a result): internal TT failing pairs 205 -> 0, FF 1446 -> ~466 (worst -157 -> -85); input-port hold not treated. Round 2 does not close t13 by itself.
