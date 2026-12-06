@@ -85229,3 +85229,6 @@ epyc13: ok
   bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+- 2026-12-06 14:37 PST 833 ps KV-PC status. Native placement TT -41.71 ps (primary) and -34.39 ps (reserve). epyc9 inverter: checkpoint 4_cts.odb. epyc9 reserve without reset replication: checkpoint 4_cts.odb, stage 5_1_grt. epyc9 long reset-D legs: checkpoint 5_1_grt.odb. epyc9 strict CTS tap measurement: checkpoint 4_cts.odb
+  Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, held at COORD request pending owner SRAM ruling. epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
+  setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: checkpoint 3_place.odb. See each kit for current-stage details.
