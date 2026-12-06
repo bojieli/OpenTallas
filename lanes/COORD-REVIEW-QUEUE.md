@@ -74819,3 +74819,7 @@ epyc8 btstream active most_recent_odb=3_place.odb | OT_CLOCK_TAPS WARN clk_t80 k
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
 - 2026-12-05 21:29 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc7 route oth-ubuntu-1146319-1796526053. Latest router line [WARNING RSZ-0104] Net net247360 only has one pin. Check if it is intended to be dangling.. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 21:30 PST [CODEX2-SERDES] epyc7 oth-ubuntu-2524974-1796527724, combined t13 retry:     Completing 10% with 2489 violations.
+    elapsed time = 00:27:07, memory = 33511.73 (MB).
+- 2026-12-05 21:31 PST CANCELLED [FLEET-WATCH-1015 -> KV-ALLFIX, COORD] DESIGN-FAIL watchdog (LAUNCH-GUARD 11-23; STAGE-PLATEAU 11-25 DRT-PLATEAU / HOLD-STALL): 1 container unit(s) measured unable to sign (GRT failed, DRT plateau or flat pregrt_ff_hold TNS) intel2 oth-ubuntu-4125615-1796518662 4128700 5_1_grt 4.5 h [DESIGN-FAIL GRT-LABEL] (GRT-LABEL DESIGN-FAIL: overflow 30881 at round 10 > 1000; overflow 30881 -> 30881, no 2 % fall in 2.0 h; grt rounds 2 overflow 5:43945 -> 10:30881; 20.3 GB; cope; per-host '0 scope(s)' lines above mean nothing was left to stop)). Evidence lanes/CANCEL-DESIGN-FAIL.tsv; kit dirs kept; no unchanged retry.
+  [redirect] KV-ALLFIX -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
