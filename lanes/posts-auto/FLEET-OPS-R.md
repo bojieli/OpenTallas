@@ -5,3 +5,4 @@
 - 2026-12-06 14:16 PST DIED [FLEET-OPS-R] ot-push-main otpush-outgoing-giraffe-2405446 on outgoing-giraffe: rc=4 after 61 s, ended 22:16:56, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-06 14:18 PST DIED [FLEET-OPS-R] ot-push-main otpush-outgoing-giraffe-2476302 on outgoing-giraffe: rc=4 after 24 s, ended 22:18:17, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-06 14:19 PST DONE [FLEET-OPS-R] ot-push-main otpush-outgoing-giraffe-2511155 on outgoing-giraffe: rc=0 after 42 s, ended 22:19:39, log none, cmd: ot-push-main 
+- 2026-12-06 15:00 PST DIED [FLEET-OPS-R] ot-push-main otpush-outgoing-giraffe-3658528 on outgoing-giraffe: rc=4 after 405 s, ended 23:00:19, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
