@@ -1,0 +1,61 @@
+{
+  "macro_sites": {
+    "common": 27,
+    "different": 0,
+    "examples": [],
+    "only_measured": [],
+    "only_generated": []
+  },
+  "clock_pins": {
+    "generation_error": "ot_s81sl_leaf__t74: explicit tap clk_t30 violates outline/halo/tap spacing"
+  },
+  "declared_clock_sites": {
+    "common": 129,
+    "different": 0,
+    "examples": [],
+    "only_measured": [],
+    "only_generated": []
+  },
+  "landing_windows": {
+    "common": 87,
+    "different": 0,
+    "examples": [],
+    "only_measured": [],
+    "only_generated": []
+  },
+  "native_bank_sites": {
+    "common": 14995,
+    "different": 0,
+    "examples": [],
+    "only_measured": [],
+    "only_generated": []
+  },
+  "relay_sites": {
+    "common": 72,
+    "different": 0,
+    "examples": [],
+    "only_measured": [],
+    "only_generated": []
+  },
+  "ft_bit_sites": {
+    "common": 13788,
+    "different": 0,
+    "examples": [],
+    "only_measured": [],
+    "only_generated": []
+  },
+  "bus:leafup_o0": {
+    "common": 1338,
+    "different": 0,
+    "examples": [],
+    "only_measured": [],
+    "only_generated": []
+  },
+  "bus:leafdn_i0": {
+    "common": 1192,
+    "different": 0,
+    "examples": [],
+    "only_measured": [],
+    "only_generated": []
+  }
+}

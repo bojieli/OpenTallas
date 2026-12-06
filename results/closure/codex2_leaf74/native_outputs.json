@@ -1,0 +1,26 @@
+{
+  "drawn.full.json": {
+    "sha256": "2acdc2b750415c2e2939ac1169545ee2d0a4afcb5c59fec8cd202dd59272502d",
+    "bytes": 135910589
+  },
+  "repaired.full.json": {
+    "sha256": "971dd534e2e285b5bc9b58e146d7a7be4a858164c8194ec803b62de037a734c7",
+    "bytes": 135909628
+  },
+  "t74.full.json": {
+    "sha256": "721939e3b4ea77fc7f6d66ee6e606d4253251b19564375afe1a1c97831443496",
+    "bytes": 135906832
+  },
+  "t10.full.json": {
+    "sha256": "8120ee080a6eebd31a248a7b0529eb25c81890ee8768c7a5ca3a955b2c88ed98",
+    "bytes": 135906451
+  },
+  "placed.tsv": {
+    "sha256": "d4ec777268e5eb10a9eb3c05513046492c9940f4d302ef42bede5f54fd2bc407",
+    "bytes": 5014701
+  },
+  "synth-placed.tsv": {
+    "sha256": "53067f1dab1edecd86ec997ae231b817023c0d2ec88579ecbbdd2bb6d65ddc64",
+    "bytes": 4283143
+  }
+}
