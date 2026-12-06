@@ -66,6 +66,7 @@ import fail_cause as FC  # noqa: E402
 import kit_wave as KW  # noqa: E402
 from kit_wave import latest_only  # noqa: E402
 import kit_resume as KR  # noqa: E402
+import merged_drc_gate as MDG  # noqa: E402  (COUNT-INTEG-2 12-06: the SIGN-RATE '+1' line asks the counter's own merged-DRC predicate)
 sys.path.insert(1, str(Path(__file__).resolve().parents[1] / "die_plan"))
 import signoff_profile as SP  # noqa: E402  (OWNER 11-13 R-MINIMAL; OT_SIGNOFF_PROFILE=legacy keeps the old gates)
 import wave_balance as WB  # noqa: E402
@@ -903,6 +904,14 @@ if so:
         measured.setdefault("ff", {}).update(census)
     if measured:
         out["signoff"]["corners"] = measured
+    # COUNT-INTEG-2 12-06: what the SIGN-RATE '+1' line needs to ask merged_drc_gate.mgd_needed / passed (the counter's own predicate)
+    try:
+        import hashlib as _hl
+        out["signoff"]["record_sha"] = _hl.sha256(open(so[-1], "rb").read()).hexdigest()
+    except Exception:
+        pass
+    out["signoff"]["mgd"] = {"generated": d.get("generated"), "checks": {"merged_gds_drc": c.get("merged_gds_drc")},
+                             "corners": {n: {"macro_libs": v.get("macro_libs")} for n, v in corners.items() if isinstance(v, dict)}}
     try:
         out["signoff"]["odb_bytes"] = os.path.getsize(out["signoff"]["odb"])
     except Exception:
@@ -4729,9 +4738,11 @@ def archive(st, j):
         prov_write_ok(j)
     versioned = record_signed(st, j, host, so)
     if versioned and j.get("chain_version", 1) >= 2:
+        why = sign_rate_not_counted(so, host)
         coord_append("lanes/SIGN-RATE.tsv",
-                     f"{now_s()}\tAUTOPILOT +1 {j['die']}/{j['type']} signed off (signoff + routed LEC EQUIVALENT "
-                     f"all_shown) archive {j['archive']} view {r.get('view') or 'none'}"
+                     (f"{now_s()}\tAUTOPILOT +1 {j['die']}/{j['type']} signed off (signoff + routed LEC EQUIVALENT all_shown)" if not why
+                      else f"{now_s()}\tAUTOPILOT EVENT (not counted: {why}) {j['die']}/{j['type']} archived")
+                     + f" archive {j['archive']} view {r.get('view') or 'none'}"
                      f"{' INCOMPLETE ' + '; '.join(j.get('view_problems') or []) if j.get('view_problems') else ''}")
     log(f"RELOCATED {j['id']} {j['die']}/{j['type']} -> {j['archive']} "
         + ("(already there)" if r.get("exists") else f"({r.get('files')} files, MD5SUMS)") + f"; export {mirror}"
@@ -4851,6 +4862,32 @@ def record_failure(st, j):
     j["delete_pending"] = False
     log(f"KEEP {j['id']} failed physical checkpoints for owner diagnosis; no automatic bulk deletion")
     set_status(st, j, "DONE-" + cls, j.get("reasons", "")[:200])
+
+
+def sign_rate_not_counted(so, host=None, coord=None):
+    """COUNT-INTEG-2 12-06 (COORD): why the hourly counter would NOT count this archived record, '' when it would.  The autopilot class
+    SIGNED is the R-MINIMAL judge (signoff_profile.judge), which never reads the merged-layout DRC; the counter does
+    (merged_drc_gate.mgd_needed + a PASS row).  Text only: the '+1 ... signed off' line is written only when this returns ''."""
+    so = so or {}
+    verdict = so.get("verdict")
+    if verdict != "SIGNED":
+        return "record verdict %s" % (verdict or "unknown")
+    mgd = so.get("mgd")
+    if not isinstance(mgd, dict):
+        return ""                                       # an older probe result: nothing known, the line keeps its old meaning
+    if not MDG.mgd_needed(mgd):
+        return ""
+    try:
+        done = MDG.load_passed(str((coord or COORD) / MDG.VERDICTS))
+    except Exception:
+        done = set()
+    ids = {so.get("record_sha")}
+    if host and so.get("path"):
+        ids.add("%s:%s/" % (host, os.path.dirname(so["path"]).rstrip("/")))
+    if MDG.passed(ids, done):
+        return ""
+    own = (((mgd.get("checks") or {}).get("merged_gds_drc") or {}).get("verdict")) or "hard-core macros bound"
+    return "merged DRC %s, no PASS row in %s" % (own, MDG.VERDICTS)
 
 
 def coord_append(rel, line):
