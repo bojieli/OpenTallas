@@ -1,0 +1,44 @@
+{
+  "dsfd_node_LLd": {
+    "odb": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/child_witness_odb/dsfd_node_LLd.odb",
+    "odb_sha256": "625a3c96038737b9eff28e06d9ddb7ba39ac70e6037bab3cfd699395f92d185b",
+    "proof": "routed source stream receipt",
+    "gds_sha256": "dc29d505924a170bda5eec7c327441d4dcab2aa15f92c591f55607ce39991d7f"
+  },
+  "dsfd_node_LLfd": {
+    "odb": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/child_witness_odb/dsfd_node_LLfd.odb",
+    "odb_sha256": "6e611fdfc18b0b2d85410e845e27e1811b00451ae4d9a00584526eeba0966777",
+    "proof": "routed source stream receipt",
+    "gds_sha256": "5be161b57158daf2e3f5a812ef9b4d8289900b393063c071d14e022bbb47d933"
+  },
+  "dsfd_node_LLfu": {
+    "odb": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/child_witness_odb/dsfd_node_LLfu.odb",
+    "odb_sha256": "8484e2f66fe786054fde7c97eeaaee035812da3709fa167e9a8d35f2227482f6",
+    "proof": "routed source stream receipt",
+    "gds_sha256": "e42c028ac6551d787c2411c3cce8d7b7c279bb34c557f9d1e61564f19fb9bcfd"
+  },
+  "dsfd_node_NNfd": {
+    "odb": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/child_witness_odb/dsfd_node_NNfd.odb",
+    "odb_sha256": "4bcf0ec3316bb26590502d6e3a7488c3c0241a28d8ffc3756837caf96ea678d8",
+    "proof": "routed source stream receipt",
+    "gds_sha256": "7c6e16369a7dba2dba35ddf796d971c2506cece0511111a2493660009f74c256"
+  },
+  "dsfd_node_NNfu": {
+    "odb": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/child_witness_odb/dsfd_node_NNfu.odb",
+    "odb_sha256": "6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed",
+    "proof": "routed source stream receipt",
+    "gds_sha256": "77f32454051ae8ca11a5cb778b2ead3b1a670e2e3066c9d536d6aff2ab13f260"
+  },
+  "ot_s81_sstn_base566": {
+    "odb": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/child_witness_odb/ot_s81_sstn_base566.odb",
+    "odb_sha256": "f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771",
+    "proof": "exact stock-column witnessed GDS bytes",
+    "gds_sha256": "827db9a8098dada6c910de74bdd0d490f4ab241bfc559de992104feb1c125f41"
+  },
+  "ot_s81_sstn_payload536": {
+    "odb": "/srv/opentallas-scratch2/claude/CODEX3-COLREP/spine10/ot_s81_spine_h10r2__t1/child_witness_odb/ot_s81_sstn_payload536.odb",
+    "odb_sha256": "4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679",
+    "proof": "routed source stream receipt",
+    "gds_sha256": "64bb8a61de2f9530fd5b69631854da5d4811f0d8a0c6b35798daca8a1bc5eb59"
+  }
+}

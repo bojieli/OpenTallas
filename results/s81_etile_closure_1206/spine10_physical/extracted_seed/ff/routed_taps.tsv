@@ -1,0 +1,11 @@
+physical_tap	endpoint	routed_net	min_rise_ps	max_rise_ps	min_fall_ps	max_fall_ps
+clk_c2	u_bound.u_u_n25/clk[0]	clk_c2_tb0_tree	-55.657417	17.342588	361.879456	434.879425
+clk_c3	u_bound.u_u_n26/clk[0]	clk_c3_tb0_tree	-57.866238	15.133767	359.731995	432.731995
+clk_c0	u_bound.u_u_n27/clk[0]	clk_c0	-72.951241	0.048761	343.548767	416.548767
+clk_c1	u_bound.u_u_n28/clk[0]	clk_c1_tb0_tree	-57.832184	15.167824	359.765320	432.765320
+clk_c4	u_bound.u_u_n29/clk[0]	clk_c4	-72.952934	0.047066	343.547089	416.547089
+clk_c5	u_bound.u_u_n30/clk[0]	clk_c5	-72.950745	0.049259	343.549286	416.549255
+clk_c6	u_bound.u_u_t7/ck	clk_c6	-72.948380	0.051626	343.551636	416.551636
+clk_c7	u_bound.u_u_t7_payload/ck	clk_c7	-72.954300	0.045701	343.545715	416.545715
+clk_c8	u_bound.u_u_t8/ck	clk_c8	-72.940697	0.059305	343.559326	416.559326
+clk_c9	u_bound.u_u_t8_payload/ck	clk_c9	-72.952293	0.047711	343.547729	416.547729
