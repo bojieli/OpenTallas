@@ -1,0 +1,218 @@
+[
+  {
+    "offset_ps": 850,
+    "delta_K": 0,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=850 extra=0 i=35 old=0/0 new=0/0"
+  },
+  {
+    "offset_ps": 850,
+    "delta_K": 1,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=850 extra=1 i=35 old=0/0 new=0/1"
+  },
+  {
+    "offset_ps": 1000,
+    "delta_K": 0,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=1000 extra=0 i=35 old=0/0 new=0/0"
+  },
+  {
+    "offset_ps": 1000,
+    "delta_K": 1,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=1000 extra=1 i=35 old=0/0 new=0/1"
+  },
+  {
+    "offset_ps": 1200,
+    "delta_K": 0,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=1200 extra=0 i=35 old=0/0 new=0/0"
+  },
+  {
+    "offset_ps": 1200,
+    "delta_K": 1,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=1200 extra=1 i=35 old=0/0 new=0/1"
+  },
+  {
+    "offset_ps": 1400,
+    "delta_K": 0,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=1400 extra=0 i=35 old=0/1 new=0/0"
+  },
+  {
+    "offset_ps": 1400,
+    "delta_K": 1,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=1400 extra=1 i=35 old=0/1 new=1/0"
+  },
+  {
+    "offset_ps": 1600,
+    "delta_K": 0,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=1600 extra=0 i=35 old=0/1 new=0/0"
+  },
+  {
+    "offset_ps": 1600,
+    "delta_K": 1,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=1600 extra=1 i=35 old=0/1 new=1/0"
+  },
+  {
+    "offset_ps": 1800,
+    "delta_K": 0,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=1800 extra=0 i=35 old=1/0 new=0/1"
+  },
+  {
+    "offset_ps": 1800,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=1800 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 1950,
+    "delta_K": 0,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=1950 extra=0 i=35 old=1/0 new=0/1"
+  },
+  {
+    "offset_ps": 1950,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=1950 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 2100,
+    "delta_K": 0,
+    "status": "pass",
+    "detail": "PASS offset=2100 extra=0 checked_words=75"
+  },
+  {
+    "offset_ps": 2100,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=2100 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 2300,
+    "delta_K": 0,
+    "status": "pass",
+    "detail": "PASS offset=2300 extra=0 checked_words=75"
+  },
+  {
+    "offset_ps": 2300,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=2300 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 2450,
+    "delta_K": 0,
+    "status": "pass",
+    "detail": "PASS offset=2450 extra=0 checked_words=75"
+  },
+  {
+    "offset_ps": 2450,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=2450 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 2600,
+    "delta_K": 0,
+    "status": "pass",
+    "detail": "PASS offset=2600 extra=0 checked_words=75"
+  },
+  {
+    "offset_ps": 2600,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=2600 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 2750,
+    "delta_K": 0,
+    "status": "pass",
+    "detail": "PASS offset=2750 extra=0 checked_words=75"
+  },
+  {
+    "offset_ps": 2750,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=2750 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 2850,
+    "delta_K": 0,
+    "status": "pass",
+    "detail": "PASS offset=2850 extra=0 checked_words=75"
+  },
+  {
+    "offset_ps": 2850,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=2850 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 3050,
+    "delta_K": 0,
+    "status": "pass",
+    "detail": "PASS offset=3050 extra=0 checked_words=75"
+  },
+  {
+    "offset_ps": 3050,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=3050 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 3250,
+    "delta_K": 0,
+    "status": "pass",
+    "detail": "PASS offset=3250 extra=0 checked_words=75"
+  },
+  {
+    "offset_ps": 3250,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=3250 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 3450,
+    "delta_K": 0,
+    "status": "pass",
+    "detail": "PASS offset=3450 extra=0 checked_words=75"
+  },
+  {
+    "offset_ps": 3450,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=3450 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 3650,
+    "delta_K": 0,
+    "status": "pass",
+    "detail": "PASS offset=3650 extra=0 checked_words=75"
+  },
+  {
+    "offset_ps": 3650,
+    "delta_K": 1,
+    "status": "pass",
+    "detail": "PASS offset=3650 extra=1 checked_words=75"
+  },
+  {
+    "offset_ps": 3850,
+    "delta_K": 0,
+    "status": "pass",
+    "detail": "PASS offset=3850 extra=0 checked_words=75"
+  },
+  {
+    "offset_ps": 3850,
+    "delta_K": 1,
+    "status": "fail",
+    "detail": "FATAL: compare.sv:46: status offset=3850 extra=1 i=35 old=1/0 new=0/1"
+  }
+]

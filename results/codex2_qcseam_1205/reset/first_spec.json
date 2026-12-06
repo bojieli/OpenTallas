@@ -1,0 +1,20 @@
+{
+  "sl_W2_hc2/arst_n": {
+    "stages": 3
+  },
+  "sl_W2_hc2/start_i": {
+    "stages": 3
+  },
+  "sl_W4_hc1/arst_n": {
+    "stages": 3
+  },
+  "sl_W4_hc1/start_i": {
+    "stages": 3
+  },
+  "sl_W5_hc1/arst_n": {
+    "stages": 3
+  },
+  "sl_W5_hc1/start_i": {
+    "stages": 3
+  }
+}

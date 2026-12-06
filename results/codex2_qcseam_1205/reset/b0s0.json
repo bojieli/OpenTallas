@@ -1,0 +1,139 @@
+{
+  "summary": {
+    "source_file": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/reset/b0s0/measure/die_sta.json",
+    "source_sha256": "e7513574c42a7485d344a6027c1b63788c48f1302f9bcb019ab9002b55f98847",
+    "tree": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/reset/b0s0/tree",
+    "period_ps": 833.0,
+    "setup_uncertainty_ps": 0.0,
+    "hold_uncertainty_ps": 25.0,
+    "groups": 6,
+    "timing": {
+      "FAIL": 6
+    },
+    "skew": {
+      "ABOVE_DESIGN_TARGET": 6
+    }
+  },
+  "groups": {
+    "sl_W2_st_b->sl_W2_hc2/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 837.645,
+        "start": "sl_W2_st_b/u_bound.u_rrl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc2/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 114.85
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": -54.69,
+        "start": "sl_W2_st_b/u_bound.u_rrl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc2/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 88.64
+      },
+      "timing": "FAIL",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W2_st_b->sl_W2_hc2/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 833.465,
+        "start": "sl_W2_st_b/u_bound.u_srl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc2/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 109.49
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": -50.253,
+        "start": "sl_W2_st_b/u_bound.u_srl_327/q$_DFF_P_/CLK",
+        "end": "sl_W2_hc2/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 83.35
+      },
+      "timing": "FAIL",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W4_hc2->sl_W4_hc1/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 835.988,
+        "start": "sl_W4_hc2/u_bound.u_rrl_282/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 109.05
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": -51.817,
+        "start": "sl_W4_hc2/u_bound.u_rrl_282/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 82.1
+      },
+      "timing": "FAIL",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W4_hc2->sl_W4_hc1/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 836.544,
+        "start": "sl_W4_hc2/u_bound.u_srl_282/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 109.27
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": -52.286,
+        "start": "sl_W4_hc2/u_bound.u_srl_282/q$_DFF_P_/CLK",
+        "end": "sl_W4_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 82.33
+      },
+      "timing": "FAIL",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W5_hc2->sl_W5_hc1/arst_n": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 836.138,
+        "start": "sl_W5_hc2/u_bound.u_rrl_282/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 109.2
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": -51.889,
+        "start": "sl_W5_hc2/u_bound.u_rrl_282/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc1/u_bound.u_rst_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 82.17
+      },
+      "timing": "FAIL",
+      "skew": "ABOVE_DESIGN_TARGET"
+    },
+    "sl_W5_hc2->sl_W5_hc1/start_i": {
+      "TT": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": 836.694,
+        "start": "sl_W5_hc2/u_bound.u_srl_282/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 109.42
+      },
+      "FF": {
+        "bits": 1,
+        "paths": 1,
+        "worst_ps": -52.358,
+        "start": "sl_W5_hc2/u_bound.u_srl_282/q$_DFF_P_/CLK",
+        "end": "sl_W5_hc1/u_bound.u_run_in/q$_DFF_P_/D",
+        "max_abs_related_skew_ps": 82.4
+      },
+      "timing": "FAIL",
+      "skew": "ABOVE_DESIGN_TARGET"
+    }
+  }
+}

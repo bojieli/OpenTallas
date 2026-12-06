@@ -1,0 +1,22 @@
+{
+  "count_straps_checked": 373,
+  "crossings": 95,
+  "depth_hist": {
+    "4": 95
+  },
+  "from_sc": 39,
+  "instances": 8,
+  "phase_evidence": {
+    "UNTRACED": 2525
+  },
+  "plan_sha256": "325d7d59af02bb2f9f60991ee8a7bf962227da5ecade35bcac928f2e588cf4fb",
+  "post_falling_types": 117,
+  "prior_falling_types": 123,
+  "realized": "r002p unchanged",
+  "report_scope": "The plus-one column is an unadopted sensitivity. A physical phase interval and 100 ps guards decide the required K and DEPTH.",
+  "sidecar": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002p_1204/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json",
+  "sidecar_sha256": "8229d69d03e0f6a57d9d6b10806978380bb43217b9da46a9b04a9132298412d8",
+  "tree_ports": 0,
+  "types": 6,
+  "width_sum": 31125
+}
