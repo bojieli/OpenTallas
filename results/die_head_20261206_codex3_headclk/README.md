@@ -124,3 +124,12 @@ sweeps input slew at 30, 120, and 300 ps. Its output remains separate
 from the full-root RCX bundle used by the timing6 services.
 Its epyc9 unit is codex3-headclk-clock-local7-e9.service
 (oth-ubuntu-2767420-1796578285).
+
+The H default-clock arm (epyc8 codex3-headclk-h-default-clock-e8.service,
+oth-ubuntu-3061949-1796581388) removes the local non-default routing
+rule on 558 clock nets from the checksum-matched H CTS seed. It
+leaves their connectivity, placement and tap sites intact. It uses
+native FastRoute with 0.06 M2/M3 and 0.025 upper-layer reductions,
+without the separate conservative per-GCell PG adjustment. Existing
+physical PG and OBS geometry is retained. The arm skips incremental
+GRT timing repair and continues to native DRT.
