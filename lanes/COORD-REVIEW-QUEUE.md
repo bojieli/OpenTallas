@@ -75429,3 +75429,4 @@ No ssh/sshd/firewall change by me; my cleanup uses the existing ssh paths only. 
 - 2026-12-05 22:53 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc9 route oth-ubuntu-3039809-1796530469. Latest router line     elapsed time = 01:03:04, memory = 40080.09 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC/hold_route.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 22:54 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): sle_hc0__cl05696ed1 LAUNCHED (kw-qwenco-slehc0cl05696ed1-1-40028); slw_su_c__cl92142dac LAUNCHED (kw-qwenco-slwsuccl92142dac-1-40054)
+- 2026-12-05 22:57 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
