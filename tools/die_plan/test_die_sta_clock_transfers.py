@@ -50,6 +50,17 @@ def seams():
             seam('fclk_data', 'receiver_clock')]
 
 
+def test_clock_ports_preserve_braced_bus_bits(tmp_path):
+    sdc = tmp_path / "bus.sdc"
+    sdc.write_text(
+        "create_clock -period 833 [get_ports {fclk_in[0]}]\n"
+        "create_clock -period 833 [get_ports clk]\n"
+        "create_clock -period 833 [get_ports {tap[1] tap[2]}]\n"
+        "set_input_delay -clock clk 0 [get_ports {data[0]}]\n"
+    )
+    assert D.sdc_clock_ports(sdc) == {"fclk_in[0]", "clk", "tap[1]", "tap[2]"}
+
+
 def test_only_clock_with_both_explicit_and_library_witnesses_is_classified(tmp_path):
     parts = fixture_parts(tmp_path)
     data, clocks = D.classify_clock_transfers(seams(), parts, {'a': 'sender', 'b': 'receiver'}, CELLS)

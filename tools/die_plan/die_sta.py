@@ -1145,7 +1145,8 @@ def sdc_clock_ports(sdc):
     out = set()
     for line in text.splitlines():
         if line.strip().startswith("create_clock"):
-            out.update(re.findall(r"get_ports\s+\{?([^}\]\s]+)\}?", line))
+            for braced, bare in re.findall(r"get_ports\s+(?:\{([^}]*)\}|([^\]\s]+))", line):
+                out.update((braced or bare).split())
     return out or None
 
 
