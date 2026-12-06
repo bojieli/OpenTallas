@@ -81391,3 +81391,4 @@ STATE CODEX3-QCSEAM | epyc13 four active units. W3 oth-ubuntu-504061-1796570331 
   - intel2 pid 1847725 151 h lane MERGED-DRC (last post 73 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
 - 2026-12-06 08:17 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-INT-R3, QC-PUB; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC tt_ctlm PLACE-GP 126h35m epyc13:/srv/opentallas-scratch2/claude/QC-INT-R3/tt_proof2_b7d798867af6/route/gen/tt_ctlm/vis_review/place-gp-1201-0130PST
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 08:17 PST HOST-DOWN epyc13 since 12-06 16:14 UTC: timeout
