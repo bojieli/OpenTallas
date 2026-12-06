@@ -16,7 +16,7 @@ parent_sha=$(sha256sum "$base/6_final.def" | cut -d" " -f1)
 jq -e --arg parent "$parent_sha" '
     .verdict == "PASS" and .parent_def_sha256 == $parent and .empty_allowed == [] and
     (.cores | sort) == ["kv3_head_eighth_e0", "kv3_head_eighth_e2", "kv3_head_eighth_e6"] and
-    .new_hardcore == 0 and .new_parent == 0 and .new_unchecked == 0
+    .nested_logic_checked and .new_hardcore == 0 and .new_parent == 0 and .new_unchecked == 0
 ' merged_gds_drc/verdict.json >/dev/null
 OT_AUTO_EXPORT=0 python3 -I "$tools/die_plan/signoff.py" run --docker "$root/docker-user" \
     --base "$base" --kit "$PWD" --name kv3_hgcol_ec --corners tt,ff --out "$PWD/signoff" >signoff.log 2>&1 || signoff_exit=$?
@@ -26,6 +26,7 @@ if [[ ${signoff_exit:-0} != 0 ]]; then
 fi
 jq -e '.verdict == "SIGNED" and .policy.period_ps == 833 and .checks.setup_tt.wns_ps >= -42 and
     .checks.hold_ff.verdict == "PASS" and .checks.drc.count == 0 and
+    .internal_hold.complete and .internal_hold.violators == 0 and .internal_hold.wns_ps >= 0 and
     .checks.drc.odb_sha256 == .inputs.odb_sha256 and
     .checks.short_scan.verdict == "PASS" and .checks.short_scan.shorts == 0 and
     .checks.short_scan.short_pairs == 0 and .checks.short_scan.odb_sha256 == .inputs.odb_sha256 and

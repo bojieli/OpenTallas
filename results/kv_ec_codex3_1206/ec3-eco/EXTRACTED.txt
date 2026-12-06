@@ -1,0 +1,9 @@
+Clock period 833 ps. Final router DRC 0 and antenna net/pin violations 0.
+Extracted canonical TT setup WNS -45.92 ps on ac_drcf_480 to head3 e0 q_data_in[201].
+One endpoint is below -42 ps. Next worst is -21.27 ps.
+FF internal hold has zero negative endpoints. The sole -0.28 ps path starts at a_bt_i[995],
+a parent hold obligation. The native readback measured 5,822 pin-flop rows and eight source tap
+ports per corner on the exact ODB and SPEF in extracted-inputs.sha256.
+Epyc13 timing unit oth-ubuntu-97307-1796552977, raw reports under ec3-eco/quick-timing.
+Setup failed, so the merged job was stopped before a verdict and the kit was not signed.
+The routed checkpoint seeds ec3-eco-retap oth-ubuntu-180111-1796553187.
