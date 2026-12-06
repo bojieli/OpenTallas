@@ -1,0 +1,19 @@
+{
+  "design": "kv3_hgcol_ea",
+  "period_ps": 833,
+  "latency_delta_cycles": 2,
+  "host": "epyc13",
+  "unit": "oth-ubuntu-2386674-1796561689",
+  "path": "/srv/opentallas-scratch2/claude/CODEX3-KVEA/east_channel",
+  "source_placement_sha256": "4c366b2fd32672e09bd2bd21776dd9edfbfec25a684deb7078ae3cd026a12fe0",
+  "moved_placement_sha256": "6e0ab373b2a0ec6b81a7aeb2b196ff387b1386f69f804130a6afea616cd1caba",
+  "westward_move_um": {"u_head2_e2":17.28, "u_head2_e4":17.28},
+  "east_channel_width_um": {"before":30.24, "after":47.52},
+  "per_macro": {"left_rows_recut":816, "right_rows_recut":816, "endcaps_relocated":1632, "well_taps_relocated":408},
+  "placement": "PASS",
+  "supply_grid": {"VDD_shapes_connected":true, "VSS_shapes_connected":true, "bound_terminals":198884, "open_terminals":0},
+  "netlist": {"signal_port_groups":44, "signal_connectivity_identical":true, "regenerated_explicit_supply_ports":["VDD", "VSS"]},
+  "routing": "GRT_BUILD_ACTIVE",
+  "timing": "PENDING_EXTRACTED",
+  "equivalence": "PENDING"
+}
