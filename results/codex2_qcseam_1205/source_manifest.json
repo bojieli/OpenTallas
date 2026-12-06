@@ -1,0 +1,112 @@
+{
+  "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002p_1204/tools/die_plan/die_clock.py": {
+    "bytes": 85321,
+    "sha256": "9b6d8fdd5c210ff97f0c6f2df1e4d4e278a3522c7847313c783e11942e78f32e",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/parent_hold.py": {
+    "bytes": 42346,
+    "sha256": "bd1dc8b981852397d965d01329be3c49f096a7b82717930c9641459f19ae6b5e",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/tools/die_plan/die_sta.py": {
+    "bytes": 121733,
+    "sha256": "1975b4f0bfd86361372e7535a541e37f86092fd4b14cf9069138d1e08ef008db",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/plan_roll_qwen_compute_r002p.json": {
+    "bytes": 147777314,
+    "sha256": "325d7d59af02bb2f9f60991ee8a7bf962227da5ecade35bcac928f2e588cf4fb",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/top_rst.v": {
+    "bytes": 1712208,
+    "sha256": "f79529d638e90744725d5d78d4e5f67c550aec62889494fdcba25bc3a427b123",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/collect/receipt.json": {
+    "bytes": 4219108,
+    "sha256": "d2fed2e364ed4d5a2ef3e3fe2eb6f75a4be6ac71c15afed0d7420146a0cdec20",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/records.json": {
+    "bytes": 5342776,
+    "sha256": "768b9538993ea6775ff8a6a6d6d790f5f3f5b7ef94d581351a4cecf1777780ef",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/sel.json": {
+    "bytes": 41685,
+    "sha256": "c82bb0b0851ddd6f688f47881a2b957d04158039efd78265210651de722fe78c",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/qc_parent_split.tsv": {
+    "bytes": 90375,
+    "sha256": "7e77ed9e0bd2e81b2c5db07cf4758dec5d944702a5fdc82286d66cc7ef2bca80",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/fast/integrated/manifest.json": {
+    "bytes": 71037,
+    "sha256": "619f9eafd1dd70f3d24c3c2380cd280dd5d714f095e48f1ddcf63f69191e46a4",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/fast/integrated/targets.json": {
+    "bytes": 4308,
+    "sha256": "a7e4a2bb84816fa3bd9863a4bfd6defe8b91d1c54b6938ea3b05f3d0ba56e0b0",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/integrate/trial1/spec.json": {
+    "bytes": 5317,
+    "sha256": "9bbe808a54a3ee271635a111ee749ded5943a1fd4e9940f81211811dc871c903",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/integrate/trial1/ring_swaps.json": {
+    "bytes": 380,
+    "sha256": "27033fe1c9491cb3084425913ea32149550a32883e1713c4a52d86404eaf0294",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/clock/tree/ctree.v": {
+    "bytes": 59261428,
+    "sha256": "487d255a472b5ec335c2b3eb2dae480bafdb75825e8d70c201ef053abd4ef9c0",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/clock/tree/ctree.spef": {
+    "bytes": 361987176,
+    "sha256": "2552d3b5e56afc1ff222abc36744e90a1458ebab2ffe0ad04691bae63279fa11",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/clock/invtree/ctree.v": {
+    "bytes": 62392888,
+    "sha256": "66ed274792da188e81ba7bad2f6d24622e2527d0c4a1a33dc2557df6fe9b06c0",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/clock/invtree/ctree.spef": {
+    "bytes": 361987176,
+    "sha256": "2552d3b5e56afc1ff222abc36744e90a1458ebab2ffe0ad04691bae63279fa11",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/clock/fullclean/ctree.v": {
+    "bytes": 78191292,
+    "sha256": "5312702f93ea125bd22c4c1b9b7a27259f2a3c84dceb7ad6ffa08580ae82dd0b",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/clock/fullclean/ctree.spef": {
+    "bytes": 404934633,
+    "sha256": "534bd488e6d7af92360aa62296880396089f9690317bd0a696877363c3700502",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/tools/die_plan/nomcap_libs/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz": {
+    "bytes": 68310,
+    "sha256": "38f65face2b60ad180003e52af7fe705d3394709eb53575c53540bc4471f8c05",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/tools/die_plan/nomcap_libs/asap7sc7p5t_INVBUF_RVT_SS_nldm_220122.lib.gz": {
+    "bytes": 68149,
+    "sha256": "a2565f52429f2e7571645b4f874ea4b34ee2b5aecda846780e89536ed4d424c3",
+    "host": "epyc8"
+  },
+  "/srv/opentallas-scratch2/claude/PARENT-HOLD/qc/tools/die_plan/nomcap_libs/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz": {
+    "bytes": 68224,
+    "sha256": "52d5cf40461d3755b3450fb7126b84d6ce9ad5c293cbf365e1c3ed72f4a8ce64",
+    "host": "epyc8"
+  }
+}

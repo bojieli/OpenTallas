@@ -1,0 +1,42 @@
+{
+  "FF": [
+    {
+      "group": "sl_E1_st_b->sl_E1_hc3/b_hw_i",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "653.650",
+      "reduced": "653.650"
+    },
+    {
+      "group": "sl_E1_st_b->sl_E1_hc3/b_hw_i",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-246.194",
+      "reduced": "-246.194"
+    }
+  ],
+  "TT": [
+    {
+      "group": "sl_E1_st_b->sl_E1_hc3/b_hw_i",
+      "mm": "max",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "609.035",
+      "reduced": "609.035"
+    },
+    {
+      "group": "sl_E1_st_b->sl_E1_hc3/b_hw_i",
+      "mm": "min",
+      "delta_ps": 0.0,
+      "paths_equal": true,
+      "endpoints_equal": true,
+      "reference": "-245.310",
+      "reduced": "-245.310"
+    }
+  ]
+}
