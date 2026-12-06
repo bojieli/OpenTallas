@@ -48892,7 +48892,7 @@
     ],
     "sle_cland_w2_e_200": [
      {
-      "host": "intel1",
+      "host": "intel2",
       "dir": "/srv/opentallas-scratch3/claude/kw40/views_ev/f8ddb7e7b970/sle_cland_w2_e_200",
       "job": "COUNTED sle_cland_w2_e_200 intel1:<retired tree src_9d13c>/physical/ref_tile/qc_sul1_split_1106/views/sle_cland_w2_e_200/landing_evidence/signoff.json (KW-FIX-32 export_view)",
       "dir_prev_kw40": "/srv/opentallas-scratch3/claude/kw32-views/qwen_compute/f8ddb7e7b970/sle_cland_w2_e_200"
@@ -48912,7 +48912,7 @@
     ],
     "sle_cland_w515_s_200": [
      {
-      "host": "intel1",
+      "host": "intel2",
       "dir": "/srv/opentallas-scratch3/claude/kw40/views_ev/b51a052363ed/sle_cland_w515_s_200",
       "job": "COUNTED sle_cland_w515_s_200 intel1:<retired tree src_9d13c>/physical/ref_tile/qc_sul1_split_1106/views/sle_cland_w515_s_200/landing_evidence/signoff.json (KW-FIX-32 export_view)",
       "dir_prev_kw40": "/srv/opentallas-scratch3/claude/kw32-views/qwen_compute/b51a052363ed/sle_cland_w515_s_200"
@@ -48932,7 +48932,7 @@
     ],
     "sle_cland_w515_s_201": [
      {
-      "host": "intel1",
+      "host": "intel2",
       "dir": "/srv/opentallas-scratch3/claude/kw40/views_ev/aa83de0f7b0f/sle_cland_w515_s_201",
       "job": "COUNTED sle_cland_w515_s_201 intel1:<retired tree src_9d13c>/physical/ref_tile/qc_sul1_split_1106/views/sle_cland_w515_s_201/landing_evidence/signoff.json (KW-FIX-32 export_view)",
       "dir_prev_kw40": "/srv/opentallas-scratch3/claude/kw32-views/qwen_compute/aa83de0f7b0f/sle_cland_w515_s_201"
@@ -48952,7 +48952,7 @@
     ],
     "sle_cland_w517_n_200": [
      {
-      "host": "intel1",
+      "host": "intel2",
       "dir": "/srv/opentallas-scratch3/claude/kw40/views_ev/fdd5bdfda330/sle_cland_w517_n_200",
       "job": "COUNTED sle_cland_w517_n_200 intel1:<retired tree src_9d13c>/physical/ref_tile/qc_sul1_split_1106/views/sle_cland_w517_n_200/landing_evidence/signoff.json (KW-FIX-32 export_view)",
       "dir_prev_kw40": "/srv/opentallas-scratch3/claude/kw32-views/qwen_compute/fdd5bdfda330/sle_cland_w517_n_200"
@@ -48972,7 +48972,7 @@
     ],
     "sle_cland_w765_e_200": [
      {
-      "host": "intel1",
+      "host": "intel2",
       "dir": "/srv/opentallas-scratch3/claude/kw40/views_ev/72583c996d8a/sle_cland_w765_e_200",
       "job": "COUNTED sle_cland_w765_e_200 intel1:<retired tree src_9d13c>/physical/ref_tile/qc_sul1_split_1106/views/sle_cland_w765_e_200/landing_evidence/signoff.json (KW-FIX-32 export_view)",
       "dir_prev_kw40": "/srv/opentallas-scratch3/claude/kw32-views/qwen_compute/72583c996d8a/sle_cland_w765_e_200"
@@ -48992,7 +48992,7 @@
     ],
     "sle_cland_w767_e_200": [
      {
-      "host": "intel1",
+      "host": "intel2",
       "dir": "/srv/opentallas-scratch3/claude/kw40/views_ev/e74200543ac4/sle_cland_w767_e_200",
       "job": "COUNTED sle_cland_w767_e_200 intel1:<retired tree src_9d13c>/physical/ref_tile/qc_sul1_split_1106/views/sle_cland_w767_e_200/landing_evidence/signoff.json (KW-FIX-32 export_view)",
       "dir_prev_kw40": "/srv/opentallas-scratch3/claude/kw32-views/qwen_compute/e74200543ac4/sle_cland_w767_e_200"
@@ -49673,7 +49673,7 @@
     ],
     "qfd_dv_s8_station_tail1_h16_n9_s11": [
      {
-      "host": "epyc2",
+      "host": "epyc9",
       "dir": "/srv/opentallas-scratch3/claude/qc-tail1-param/views_1116/qfd_dv_s8_station_tail1_h16_n9_s11",
       "job": "SIGNED qfd_dv_s8_station_tail1_h16_n9_s11 QC-TYPES-R 11-16 param master; complete=true own routedLEC EQUIVALENT; BOTH archives; CODEX 11-17 registers omitted source to release WAIT-CHILD L2 parents",
       "counted": true
