@@ -1,0 +1,8 @@
+ot-run: epyc9          admits     0 GB (avail 90, reserve 0, fresh 0, peak 218.6, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 395/96 running 39 disk 3615 GB 
+ot-run: -> epyc9 (will queue: admits 0 GB < 72 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/712eb0d07223 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 72G is charged 8G (SIMPLE_PEAK: MemAvailable 91 - 48 headroom - 32 expected growth of 39 running [stage peaks 111 GB over 24 build procs] (x0) - 0 unstarted = 11 GB vs expected peak 8 GB of class 'resume_verified.sh' (p90 of its completed runs, else the request), admissible 11 GB); the cap stays 72G
+ot-heavy: admitted on renewed-glider as oth-ubuntu-2324066-1796576957 after 1 s
+GDS_RECORDS_MATCH bytes=1348599516 records=139460800 date_records_differing=973
+VERIFIED_MACRO_ONLY_BASELINE_SHA256=75dcf2c74e5fffce97f24812477af609f2efc5f64bd64e48d30e602303a2353f
+VERIFIED_MACRO_ONLY_CANDIDATE_SHA256=4a831ef9491986b27e43764639b67c2b06675956e1a2bab37490a88d35e16c38

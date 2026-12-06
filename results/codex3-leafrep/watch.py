@@ -18,7 +18,7 @@ ARMS = (
 )
 POST = "lanes/posts/CODEX3-LEAFREP.md"
 MILESTONES = "lanes/posts/MILESTONES.md"
-STAGE_PREFIXES = ("reroute", "finish", "clock_def", "stage1", "timing", "stage2", "fresh", "short", "merged", "export")
+STAGE_PREFIXES = ("reroute", "finish", "clock_def", "stage1", "timing", "stage2", "fresh", "short", "merged", "resume_verified", "export")
 
 
 def digest_state(path):
@@ -50,16 +50,18 @@ def digest_state(path):
         router = json.loads(route_metrics[0].read_text()).get("detailedroute__route__drc_errors")
     signed = re.findall(r"^SIGNED_EXPORT_MANIFEST=(.+)$", (path / "deliver.log").read_text(), re.M) if (path / "deliver.log").exists() else []
     merged = None
-    merge_log = logs.get("merged", "")
+    merged_stage = "resume_verified" if "resume_verified" in logs else "merged"
+    merge_log = logs.get(merged_stage, "")
     final = re.search(r"^ot-run: RAN on .*exit [01]$", merge_log, re.M)
-    outputs = re.findall(r"^EVIDENCE_OUTPUT=(.+)$", merge_log, re.M)
+    outputs = ([str(path / "retry")] if merged_stage == "resume_verified"
+               else re.findall(r"^EVIDENCE_OUTPUT=(.+)$", merge_log, re.M))
     if final and len(outputs) == 1:
         out = Path(outputs[0])
         if (out / "owner_status.json").exists() and (out / "merged/verdict.json").exists():
             owner = json.loads((out / "owner_status.json").read_text())
             verdict = json.loads((out / "merged/verdict.json").read_text())
             merged = {key: verdict.get(key) for key in ("new_hardcore", "new_parent", "new_unchecked", "parent_def_sha256")}
-            merged.update(status=owner["merged_status"], receipt=str(out / "merged/verdict.json"))
+            merged.update(status=owner["merged_status"], receipt=str(out / "merged/verdict.json"), unit=units[merged_stage]["unit"])
     return {"progress": progress[-2:], "units": units, "stage1": manifest, "stage2": timing, "stage3": merged, "router": router, "signed": signed}
 
 
@@ -126,7 +128,7 @@ while True:
                     counts = ", ".join(f"{c.upper()} {len(r)}" for c, r in value["corner_taps"].items())
                     detail = f"STAGE 2 EXTRACTED at 833 ps, TT setup {value['tt_setup_ps']:+.2f} ps, FF internal hold {value['ff_internal_hold_ps']:+.2f} ps ({value['ff_internal_hold_violators']} violators), pin-flop tap rows {counts}; timing pass {value['timing_pass']}; {host}:{path}/stage2.otrun.log."
                 elif stage == "stage3":
-                    unit = data["units"]["merged"]["unit"]
+                    unit = value["unit"]
                     detail = f"STAGE 3 filled merged {value['status']}, new hardcore {value['new_hardcore']}, parent {value['new_parent']}, unchecked {value['new_unchecked']}; parent DEF SHA256 {value['parent_def_sha256']}; {host}:{value['receipt']}; merged unit {unit}."
                 else:
                     detail = f"SIGNED EXPORT {host}:{value[0]}."
