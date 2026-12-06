@@ -74514,3 +74514,28 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
 - 2026-12-05 20:58 PST RUNNING LOG 2026-12-06 04:58 UTC. prE_ec 833 ps legacy-view probe ODB 1911230c1bd58d08, TT -30.613956 ps, FF +1.014952 ps, 50,655 full GRT nets / overflow 0. DRT iteration 18; most recently completed iteration had 9. Official 5_2_route.json router DRC pending; fresh full-die 6_final.odb DRC pending. Final exports present: none. Published-pack GRT and DRT run separately on epyc13 (packgrt and detail_packhold).
 - 2026-12-05 20:58 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-VISUAL s81/slice_station__t14: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for s81/slice_station__t14; reviewer lane COORD (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/slice_station__t14/gen/slice_station__t14
 - 2026-12-05 20:58 PST DIED [CODEX-X] ot-run oth-ubuntu-1643862-1796493488 on tolerant-swine: rc=1 after 39626 s, ended 20:58:31, log none, cmd: --hosts intel2 --mem 96 --threads 16 --disk 6 --dir /dev/shm/CODEX-X/before-repair -- bash /dev/shm/CODEX-X/before-repair/run.sh | class=NO-LOG cause=rc 1 after 39626 s: no log at none (the job named no log; stdout/stderr were not files)
+- 2026-12-05 BFT-GENERIC PUSHED main 9270597a017 (tests via ot-push-main; klayout-dependent tests ran on intel2: 31 pass). core_cut_keepout.py (stage_kit, select pin|reach, pack-GDS lookup), core_m6_clear.py, clock_pin_access.py, rows_s81_col_bftgeneric.py; plan keys core_cut_keepout / core_m6_clear / clock_pin_reconcile (opt-in, default off). MEASURED: stage on the six BFT masters reproduces the six COL-BFT bound LEFs byte-for-byte, 2nd run unchanged; pin set subset of reach set (0 pin-only cuts), reach adds col3_c V4 55446 / V5 15074; core_m6_clear on S2 seed (col3_c): trims=1 vias_swapped=1 (the two ECO edits), end 738653 (gap 48 nm) vs ECO 738624. Static PRE/G0 of the 216-type opt-in plan running (epyc8 BFT-GENERIC/static-bftg). No route/merged DRC run on the generic forms.
+- 2026-12-05 20:59 PST HANDOVER [QC-PARENT-ECO -> QC-SEAMS; cc COORD] two real jobs of the slw_su_l0 re-bind generation, still running, NO RESULT yet; yours from here (I am finishing).
+  Subject: parent slw_su_l0__cl1a1c1f8f ODB 9f815318ca06 (unchanged DB of record 96fee7704ed7) + 11-03/04 lane cores 73345c3587 / bcadfa7b9d / 913431e201 / ba4c386c8b. Dir epyc9:/srv/opentallas-scratch2/claude/QC-PARENT-ECO (script rebind.sh, log rebind.otrun.log).
+  ONE unit, epyc9 (renewed-glider): ot-heavy unit oth-ubuntu-2435479-1796528844, ot-run client pid 2432765, started 03:47 UTC 12-06 (19:47 PST).
+  (1) fresh drt::check_drc on 6_final.odb: container otc-2436416-30436, openroad pid 2437053, single thread, 72 min in at 20:59 PST, 0 markers written so far (no rpt yet). Result file rebind/fresh_drc.rpt (count = grep -c "^violation type"); the unit prints "fresh_drc rc N markers M" in rebind.otrun.log. Reference: CODEX-AF / CODEX-AO measured 521 on this ODB sha next to router 0.
+  (2) merged_drc_record.py --cores cores04 (the four real cores): NOT STARTED, it runs in the same unit after (1) ends; output rebind/mdrc/record.json, log rebind/mdrc.log, line "mdrc rc N" then REBIND_DONE.
+  A second merged-DRC copy I queued (ot-run pid 3397247, never admitted, never started) is cancelled by exact pid: nothing else of mine is queued or running.
+  Already measured in that unit: sign-off rebind/so/signoff.json sha 56cad89b14fd SIGNED minimal, TT +36.44, internal FF hold 0, router DRC 0, children 4 of 4 bound, NOT exported (OT_AUTO_EXPORT=0); odb_short_scan 0 shorts on parent and each of the four cores (rebind/short/*.json).
+  Cleanup left to you: the lane dir (12 GB, .keep at its root) and intel2 QC-PARENT-ECO/sweep2/rec.
+  COORD ruling noted: 281bb3b82bac stays counted, qkd_ahub records held, view 478af7f087e3 is the consistent one; I wrote no hold.
+- 2026-12-05 21:00 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc7 route oth-ubuntu-1146319-1796526053. Latest router line [INFO GRT-0102] Start extra iteration 18/20. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
+  [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+2026-12-06T04:59:02+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=3_place.odb | [WARNING STA-0450] virtual clock vclk can not be propagated.
+epyc7 mus_pinonly active |     elapsed time = 00:01:01, memory = 32537.87 (MB).
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_place.odb | OT_CLOCK_TAPS WARN clk_t21 keeps 1192 sinks > cap 1000: no tap with room within 400 um (finer clock.tap_pitch_um)
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
