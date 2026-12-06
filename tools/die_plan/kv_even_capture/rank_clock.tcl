@@ -49,7 +49,7 @@ detailed_placement
 clock_tree_synthesis -clk_nets $names -root_buf BUFx24_ASAP7_75t_R \
     -buf_list {BUFx12f_ASAP7_75t_R BUFx16f_ASAP7_75t_R BUFx24_ASAP7_75t_R} \
     -sink_clustering_enable -sink_clustering_size 16 -sink_clustering_max_diameter 65 \
-    -obstruction_aware
+    -obstruction_aware -dont_use_dummy_load
 detailed_placement -max_displacement {200 60}
 check_placement
 source /work/pg_connect.tcl
