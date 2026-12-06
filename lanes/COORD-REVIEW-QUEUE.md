@@ -84424,3 +84424,4 @@ epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.s
 epyc9: ok
 epyc10: codex3-headclk-clock-region6-e10.service,codex3-headclk-h-direct-e10.service,codex3-headclk-h-merged7-e10.service,codex3-headclk-h-stage1-e10.service,codex3-headclk-h-timing7-e10.service
 epyc13: ok
+- 2026-12-06 12:25 PST ALERT NO-ADVANCE qwen_kvsys: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_hgi_v4 x2@kit_rtl, kv3_hgi_v3 x2@kit_rtl)
