@@ -28,5 +28,20 @@ dict for {kv_key kv_value} $::ot_ps_source_witnesses {
     puts $kv_path_file [join [list $kv_launch $kv_endpoint $kv_check $kv_source $kv_root_edge $kv_root_arrival $kv_pin $kv_late $kv_early] \t]
 }
 close $kv_path_file
-if {!$kv_tap_rows} {error "KVPC tap observation returned zero measured source rows"}
+if {!$kv_tap_rows || $::ot_ps_method ne "tag"} {error "KVPC tap observation did not retain source tags"}
 puts "KVPC_ROUTED_TAPS $kv_tap_rows path_witnesses [dict size $::ot_ps_source_witnesses]"
+
+if {$kvpc_routed_corner eq "ff"} {
+    set paths [find_timing_paths -path_delay min -from [all_registers -clock_pins] \
+        -to [all_registers -data_pins] -group_path_count 1 -endpoint_path_count 1]
+    if {![llength $paths]} {error "KVPC internal FF path set is empty"}
+    set min_slack Inf
+    foreach p $paths {
+        set slack [get_property $p slack]
+        if {$slack >= $min_slack} continue
+        set min_slack $slack
+        set launch [get_full_name [get_property $p startpoint]]
+        set capture [get_full_name [get_property $p endpoint]]
+    }
+    puts [format "KVPC_FF_REGISTER_WNS_PS %.9f %s %s" $min_slack $launch $capture]
+}

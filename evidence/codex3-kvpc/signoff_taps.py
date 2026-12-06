@@ -10,7 +10,8 @@ def with_tap_rows(session_tcl, observer):
         anchor = "so PAIR_DONE 1\n"
         if corner not in ("tt", "ff") or tcl.count(anchor) != 1:
             raise ValueError("The pinned sign-off session has no unique pair report anchor")
-        return tcl.replace(anchor, observer + "\n" + anchor, 1)
+        observation = f"set kvpc_routed_corner {corner}\n{observer}\n"
+        return tcl.replace(anchor, observation + anchor, 1)
 
     return session
 
