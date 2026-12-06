@@ -1,0 +1,68 @@
+{
+  "die": "s81_head",
+  "partition": "hd_lep0N",
+  "analysis": "post-CTS, propagated clocks and calibrated placement-estimated RC",
+  "period_ps": 833,
+  "candidate": "Private hl8 plan with hl3 R landing-status implementation. Entire R partition type matches the exact source kit. H seam station depths and latency table are from hl8.",
+  "setup_tt_ps": 23.89,
+  "internal_hold_ff_ps": 1.57,
+  "baseline_calibrated_ps": {
+    "TT_setup": 23.8909,
+    "FF_hold": -125.1874
+  },
+  "first_trial": {
+    "method": "stock platform RC, serialized CTS SDC; full FF repair at 8 ps",
+    "TT_setup_ps": -108.627,
+    "FF_hold_ps": 7.8953,
+    "verdict": "FAIL"
+  },
+  "accepted_eco": {
+    "method": "kit RC, golden SDC, real clocks propagated, FF vclk and tap overlay; repair_timing -hold -hold_margin 2 -max_buffer_percent 35 -allow_setup_violations, detailed_placement, check_placement, PG rebind and assert",
+    "additional_cycles_in_R_ECO": 0,
+    "added_cell_area_um2_from_liberty": 196.36344,
+    "open_pg_iterms": 0,
+    "structural_equivalence": {
+      "compared_nets": 135444,
+      "compared_pins": 336133,
+      "inserted": {
+        "HB4xp67_ASAP7_75t_R": 1924
+      },
+      "original_instances": 172088,
+      "verdict": "PASS"
+    }
+  },
+  "split_bench": {
+    "positive": "PASS",
+    "vdepth_mutant_errors": 130,
+    "transcript": [
+      "LEPK_SPLIT release gap A<->B min ref=5 dut=4 (collisions dut 0)",
+      "LEPK_SPLIT KTX=1111 KRX=2000 TXI=2222 PIN=6 POUT=8 PLW=3 sent=1420 landed=80 ri ref=1420 dut=1420 rt ref=720 dut=720 lw ref=80 dut=80",
+      "LEPK_SPLIT c0 cycle check mismatches 0"
+    ]
+  },
+  "router_drc": null,
+  "routed_export": null,
+  "merged_drc": null,
+  "location": "epyc7:/srv/opentallas-scratch2/claude/CODEX2-HEAD",
+  "sha256": {
+    "kit/constraint.sdc": "14c9147d8ed6e5fae3b60373ddd6248411963b674beb0cd23f76deec4a1f8cd8",
+    "kit/core_taps_ff.sdc": "4a2b24511ef371ee60f6499ba7ff7e5d13f1e4d49b1c1b795e9197b3a45000de",
+    "kit/config.mk": "6681239ba1280b568f9988c0920f2049cf0b7734d611485d7a6cb3fa2b9baa79",
+    "kit/setRC_rcx.tcl": "365a649fc66d3e08ee9a1055b49946d2c38758a7cc83837a7f908bb580946329",
+    "kit/run/results/asap7/dp_hd_lep0N/base/4_cts.odb": "b8c731531fdcc2eca3e9cc4c6e1be2de3b5c75ccfefadfa313ec8af2eb681704",
+    "calibrated/hold/result.odb": "223f5b9c492fa8b46e30c133a3c4561079a3be3771fd8566566a43d1323901ca",
+    "hybrid/plan_hl8.json": "a5e15362746afeb02e54e748d22c83fbe280d5e2f60ace5138b7585acad38b59",
+    "hybrid/plan.json": "c3988c3f2426c01b73c84151a788433248f239c5125c94ba933e17fb85868468",
+    "receipt/kit_plan.json": "a4782d382eeeee004ed6b802a26e8f644447d451bf864ed3773d277eb6735daf",
+    "receipt/postcts_gate.tcl": "91644f6d439f5dbef6c2b16d04dbbf8140eb3495e0fd1bbd27788c57c30f14c9",
+    "hybrid/bench/tools/s81_head/head_lep_c0hoist_bench.sh": "b738fa9ddf748a9719344042a8f389af0770c2f1331e7cb6223c1796dad6f667",
+    "hybrid/result/sources.sha256": "8959f814995f82de0e4d8998c2cc699698c419651084cb8b728d06aaa99a9d59",
+    "hybrid/result/case_plan/run.log": "7967a6d8150c0908a663f8f8e48fcf970ef64b671a01d520891b70d0fd48dc18",
+    "hybrid/result/case_plan_vdepth/run.log": "fff2e0975e83e3c2015b51c63463687a4b98cf30674cc1f5fce42ca069dd9eec",
+    "hybrid/result/case_plan/defines.txt": "ff9a42c2cd1287ff26788fd665b96212f4efbde3df2860bcd331ed33dad820c3",
+    "driver/stage.tcl": "99bf3e065f8c62987861aad036195863c8c7168c81e3c27cfe5192282b795744",
+    "driver/calinside.sh": "32c88a3f3e8c9f5ba8e366fd0d5229ef18c3633e3a46940394f00ee08f05bbe8",
+    "driver/calibrated.sh": "3eb634938b506d64896c6d92b755234a7f4b4143b5665f8e13a5d5977e43f485",
+    "equivalence/check.py": "3507c690ec41aaf5060a31e373cb139f611b96f8975d7dea5c3dd81278600f7a"
+  }
+}
