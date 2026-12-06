@@ -199,6 +199,16 @@ def row_meta_ok(row_meta, prior_writes, n_rows, out=None):
     return _c("row-meta", "PASS", ("none" if meta is None else f"{len(meta)} entries") + where), meta, prior
 
 
+def _s1_adv(code, detail, environ=None):
+    """STAGE1-PROFILE: True = stage 1 and `code` is bookkeeping (one STAGE1-ADVISORY line printed); ImportError = the old FAIL"""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import stage_profile as SP
+    except ImportError:
+        return False
+    return SP.advisory(code, detail, environ=environ)
+
+
 def keyclash_dry(specs, meta, prior, plan_in, cwd, env, apply_rows, KC, row_id, overrides, drop_failed=False, tmp_root=None, drop_check=None,
                  environ=None):
     """apply the rows to the base plan in a scratch dir and run the gate's own KEYCLASH check, then (drop_check) its COMPOSEDROP rule.
@@ -229,7 +239,8 @@ def keyclash_dry(specs, meta, prior, plan_in, cwd, env, apply_rows, KC, row_id, 
             krows.append(dict(m, writes=w))
         clashes = KC.check(krows, prior or {})
         if clashes:
-            return _c("keyclash", "FAIL", KC.describe(clashes) + " (declare `overrides` on the later row / in the row meta)")
+            return _c("keyclash", "WARN" if _s1_adv("KEYCLASH", KC.describe(clashes), environ) else "FAIL",
+                      KC.describe(clashes) + " (declare `overrides` on the later row / in the row meta)")
         kc = _c("keyclash", "PASS", f"{len(specs)} rows, {sum(len(w) for w in wr)} plan keys written, 0 clashes")
         if drop_check is None:
             return kc
@@ -240,7 +251,8 @@ def keyclash_dry(specs, meta, prior, plan_in, cwd, env, apply_rows, KC, row_id, 
         if unnamed:
             per_row = "; ".join(f"row {i} {os.path.basename(r.get('path') or '?')}: {(r.get('drops') or {}).get('undeclared', [])[:4]}"
                                 for i, r in enumerate(recs) if (r.get("drops") or {}).get("undeclared"))
-            warn = (os.environ if environ is None else environ).get("OT_ROW_GATE_PREFLIGHT_DROPS") == "warn"
+            warn = ((os.environ if environ is None else environ).get("OT_ROW_GATE_PREFLIGHT_DROPS") == "warn"
+                    or _s1_adv("COMPOSEDROP", f"{len(unnamed)} undeclared drop(s) after APPLY: {unnamed[:8]}", environ))
             return [kc, _c("composedrop", "WARN" if warn else "FAIL",
                            f"COMPOSEDROP {len(unnamed)} undeclared drop(s) after APPLY (no row op, script drop list or intended_drops names them): {unnamed[:8]}"
                            + (f" [{per_row}]" if per_row else "") + "; declare them (row meta intended_drops, or the script's drop list) - the gate "

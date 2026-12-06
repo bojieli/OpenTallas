@@ -120,7 +120,8 @@ def test_bad_input_rc2(tmp_path):
     assert G.main([p, p, "--row", "broken"]) == 2
 
 
-def test_pre_findings_level_is_caller_choice():
+def test_pre_findings_level_is_caller_choice(monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")
     a, b = _plan(), _plan()
     del b["partition_types"]["st_a"]["landing_relay_start_copy"]
     lines = G.findings_for_pre(a, b)
@@ -130,6 +131,7 @@ def test_pre_findings_level_is_caller_choice():
 
 
 def test_plan_gate_pre_composedrop_class(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")
     import plan_gate_pre as P
     assert "COMPOSEDROP" in P.CLASSES
     a, b = _plan(), _plan()
@@ -290,3 +292,14 @@ def test_plan_drop_pats_reads_adopted_row_drop_lists(tmp_path):
     pats = CDG.plan_drop_pats({}, plan)
     assert CDG.intended("DROP", "partition_types.t.clock.relays[name=r1].tap", pats)
     assert not CDG.intended("DROP", "partition_types.t.clock.other", pats)
+
+
+def test_stage1_default_findings_for_pre_is_warn_with_advisory_line(monkeypatch, capsys):
+    monkeypatch.delenv("OT_STAGE", raising=False)
+    monkeypatch.delenv("OT_STAGE1_STRICT", raising=False)
+    a, b = _plan(), _plan()
+    del b["partition_types"]["st_a"]["landing_relay_start_copy"]
+    assert G.findings_for_pre(a, b, level="FAIL")[0].startswith("WARN COMPOSEDROP")
+    assert "STAGE1-ADVISORY COMPOSEDROP" in capsys.readouterr().err
+    monkeypatch.setenv("OT_STAGE", "2")
+    assert G.findings_for_pre(a, b, level="FAIL")[0].startswith("FAIL COMPOSEDROP")

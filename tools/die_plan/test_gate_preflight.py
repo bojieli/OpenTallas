@@ -81,7 +81,8 @@ def test_row_script_import_that_resolves_nowhere_fails(tmp_path):
     assert GPF.imports_resolve([str(row)], rt)["verdict"] == "PASS"
 
 
-def test_keyclash_without_overrides_fails_before_the_fork_and_overrides_pass(tmp_path):
+def test_keyclash_without_overrides_fails_before_the_fork_and_overrides_pass(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")
     rt = full_rt(tmp_path)
     rows = [ops(tmp_path, "r1.json", "/a/x", 1, 5), ops(tmp_path, "r2.json", "/a/x", 5, 6)]
     a, src = gate_args(tmp_path, rows)
@@ -132,6 +133,7 @@ def test_script_row_that_needs_the_fork_is_a_warning_not_a_failure(tmp_path):
 
 
 def test_main_stops_with_rc_2_before_any_fork_and_copies_the_row_meta_into_the_gate_dir(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")
     rt = full_rt(tmp_path)
     monkeypatch.delenv("OT_ROW_GATE_PREFLIGHT", raising=False)
     monkeypatch.delenv("OT_ROW_GATE_PREFLIGHT_DONE", raising=False)
@@ -206,6 +208,7 @@ def drop_ops(tmp_path, name, path):
 
 
 def test_undeclared_drop_of_an_added_tap_fails_in_the_preflight_and_a_declared_one_passes(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")
     """leaf RA200 12-06: a band row's retap dropped added clock taps no row declared; the gate said COMPOSEDROP after a 31 min fork"""
     rt = full_rt(tmp_path)
     row = tmp_path / "retap.py"                               # a script row that silently drops one added tap

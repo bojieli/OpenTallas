@@ -398,6 +398,13 @@ def findings_for_pre(prev, new, drop_list=None, level="WARN", max_list=6, plan_p
     lines, silent = report([f for f in found if not f[3]], max_list)
     if not silent:
         return []
+    if level == "FAIL":
+        try:                                              # STAGE1-PROFILE: stage 1 reports the drop, the bind is the authority
+            import stage_profile as _SP
+            if _SP.advisory("COMPOSEDROP", f"{len(silent)} plan paths the baseline carries are missing"):
+                level = "WARN"
+        except ImportError:
+            pass
     return [f"{level} COMPOSEDROP {len(silent)} plan paths the baseline carries are missing (compose_drop_guard.py; "
             f"--drop-list names intended drops)"] + [f"{level} COMPOSEDROP {ln[len('SILENT '):]}" for ln in lines[:max_list]]
 

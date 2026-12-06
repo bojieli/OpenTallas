@@ -188,6 +188,8 @@ def flags(die, item, T):
         if not st.startswith("FAIL") or CLEARED.search(st) or (long_ and _cleared(r)):
             continue
         pre = cls.startswith("PRE:") or cls in PRE_CLASSES
+        if cls.replace("PRE:", "") in ("COMPOSEDROP", "KEYCLASH") and _s1_advisory(cls.replace("PRE:", ""), f"{die}/{item}: {st[:80]}"):
+            continue                                  # STAGE1-PROFILE: bookkeeping class, the bind is the authority
         fl.append(dict(rule=cls if cls.startswith("PRE:") else ("PRE:" + cls if pre else "FP:" + cls), source="FP",
                        proven=pre or proven_cell in TRUE, detail=st[:80]))
     if not clean:
@@ -203,6 +205,17 @@ def flags(die, item, T):
             f["proven"] = True
             f["hand"] = True                          # FLOW-0730 F9: place probes only
     return fl
+
+
+def _s1_advisory(code, detail):
+    try:
+        dd = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "die_plan")
+        if dd not in sys.path:
+            sys.path.insert(0, dd)
+        import stage_profile as SP
+    except ImportError:
+        return False
+    return SP.advisory(code, detail)
 
 
 def fp_rows(die, item, T):

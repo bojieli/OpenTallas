@@ -72,6 +72,10 @@ import kv_pair_regen as PR  # noqa: E402
 import latency_policy as LP  # noqa: E402
 import row_keyclash as KC  # noqa: E402
 import compose_drop_guard as CDG  # noqa: E402
+try:
+    import stage_profile as SP  # noqa: E402  STAGE1-PROFILE: stage 1 = exported detailed routing only; bookkeeping classes are one advisory line
+except ImportError:             # a clone without it keeps the old refusals
+    SP = None
 import gate_preflight as GPF  # noqa: E402
 
 SCHEMA = "row-ready.v1"
@@ -800,7 +804,7 @@ def gate(a):
     (out / "ROW-WRITES.json").write_text(json.dumps(dict(
         rows=[dict(ids=r.get("ids"), writes=[KC.SEP.join(p) for p in r["writes"]]) for r in krows], clashes=clashes), indent=1) + "\n")
     R["keyclash"] = clashes
-    if clashes:
+    if clashes and not (SP and SP.advisory("KEYCLASH", KC.describe(clashes))):
         done("NOT", KC.describe(clashes))
         return finish()
 
@@ -929,7 +933,7 @@ def gate(a):
                                                    + "".join(f"#UNNAMED DROP {p}\n" for p in unnamed))
     except OSError:
         pass
-    if unnamed and os.environ.get("OT_COMPOSE_DROP") != "warn":
+    if unnamed and os.environ.get("OT_COMPOSE_DROP") != "warn" and not (SP and SP.advisory("COMPOSEDROP", f"{len(unnamed)} undeclared drop(s): {unnamed[:5]}")):
         done("NOT", f"COMPOSEDROP {len(unnamed)} undeclared drop(s) (no row op, script drop list or intended_drops names them): {unnamed[:5]}"
                     + ("" if getattr(a, "cow", False) else f"; the fork is kept: declare them (row meta intended_drops) and run again with the same --out "
                        f"(or --resume-fork {out}; --reuse-fork when a row file changes): the gate restarts at APPLY on it, no new fork"))
