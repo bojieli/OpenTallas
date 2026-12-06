@@ -72918,3 +72918,4 @@ epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc
 epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
 epyc8 btstream active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
+- 2026-12-05 18:29 PST DIED [CODEX2-KVPV] ot-run oth-ubuntu-1061146-1796524108 on civil-redfish: rc=1 after 44 s, ended 02:29:08, log /srv/opentallas-scratch2/claude/CODEX2-KVPV/v8/preflight.log, cmd: --hosts epyc10 --mem 12 --threads 2 --dir /srv/opentallas-scratch2/claude/CODEX2-KVPV/v8 -- bash /srv/opentallas-scratch2/claude/CODEX2-KVPV | class=PREFLIGHT-FAIL cause=- hook_sources: tt_setup_repair.tcl:537 sources grt_pg_replay.tcl, which is not staged in the kit; regenerate 
