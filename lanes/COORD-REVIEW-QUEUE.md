@@ -71719,3 +71719,5 @@ epyc8 mus_eco active most_recent_odb=5_1_grt.odb |     elapsed time = 01:53:16, 
   [redirect] TOOL-AB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 16:30 PST ALERT STUCK-STATE qwen_kvsys: 32 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. kv3_hg_v1__r889141819, 2026-12-03 17:50)
 - 2026-12-05 16:30 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC cbx_q10__cl94a12200_h PLACE-GP owner kw43-wave-1109n (60 min since queued, intel2). 
+- 2026-12-05 16:30 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> TOOL-CLKSKEW, COORD; cc FP-CONVERGE-KV] 2 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV A PLACE-GP 155h35m epyc9:/srv/opentallas-scratch2/claude/TOOL-CLKSKEW/ab/A/kv3_pv_v4/vis_review/place-gp-1129-0430PST | KV B PLACE-GP 154h05m epyc9:/srv/opentallas-scratch2/claude/TOOL-CLKSKEW/ab/B/kv3_pv_v4/vis_review/place-gp-1129-0600PST
+  [redirect] TOOL-CLKSKEW -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
