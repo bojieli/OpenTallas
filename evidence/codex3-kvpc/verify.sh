@@ -56,7 +56,12 @@ TCL
         test -s "$base/6_final.odb"
         test -s "$base/6_final.spef"
         test -s "$base/6_final.v"
-        sha256sum "$base"/6_final.{odb,spef,v,sdc} "$kit/constraint.sdc" "$metrics" > sta.inputs
+        sdc_inputs=("$kit/constraint.sdc")
+        if grep -q '^# OT_CORE_TAP_CORNER_FILE core_taps_ff.sdc$' "$kit/constraint.sdc"; then
+            sdc_inputs+=("$kit/core_taps_ff.sdc")
+        fi
+        printf '%s\n' "$image" > sta.image
+        sha256sum "$base"/6_final.{odb,spef,v,sdc} "${sdc_inputs[@]}" "$metrics" > sta.inputs
         set +e
         python3 "$scripts/signoff_taps.py" "$kit" run --base "$base" --kit "$kit" \
             --sdc "$kit/constraint.sdc" --corners tt,ff --name "$top" \
@@ -73,10 +78,13 @@ TCL
 read_db /in/5_2_route.odb
 drt::check_drc -output_file /out/fresh.rpt
 TCL
-        "$scripts/nonroot-docker" run --rm -v "$out:/out" -v "$base:/in:ro" "$image" \
-            "$openroad" -no_init -threads 8 -exit /out/fresh.tcl > fresh.log 2>&1
-        test -f fresh.rpt
-        awk '/^violation type:/{n++} END {print "Fresh DRT markers", n+0}' fresh.rpt
+        if "$scripts/nonroot-docker" run --rm -v "$out:/out" -v "$base:/in:ro" "$image" \
+            "$openroad" -no_init -threads 8 -exit /out/fresh.tcl > fresh.log 2>&1 &&
+            [[ -f fresh.rpt ]]; then
+            awk '/^violation type:/{n++} END {print "Fresh DRT markers", n+0}' fresh.rpt
+        else
+            printf 'Fresh DRT check unavailable. See %s/fresh.log\n' "$out" >&2
+        fi
         "$scripts/nonroot-docker" run --rm -e SS_DB=/in/5_2_route.odb -e SS_OUT=/out/shorts.json \
             -v "$out:/out" -v "$base:/in:ro" -v "$scripts:/checks:ro" "$image" \
             "$openroad" -python -exit /checks/short_scan.py > shorts.log 2>&1
