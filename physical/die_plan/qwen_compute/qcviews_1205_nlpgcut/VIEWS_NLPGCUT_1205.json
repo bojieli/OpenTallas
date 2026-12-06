@@ -1,0 +1,66 @@
+{
+ "schema": "opentallas.view_bind_by_sha.v1",
+ "lane": "QC-NLCORE",
+ "date": "2026-12-05",
+ "rule": "views bind by path+sha (COORD 11-11); bytes not in git. Replaces the PG-TOP view of the shorted core ODB 68815b07 with the view of the router-passed core 0e593a1b (CODEX-AN: one M6 VDD stripe cut 0.600 um over the rawfault_m3 clk pin, clock and signal routing unchanged). Supersedes qcviews_1205_nlfix (a320c306: no router DRC record). Apply: rows_qc_pgtop_views.py PLAN_IN PLAN_OUT REPORT --views this-file. Libraries unchanged: exported TT lib byte-identical (5177024e), exported BC lib 1628ec94 identical, exact FF regeneration equals that of the old ODB (61f286a7 stays bound).",
+ "source_dirs": [
+  "/srv/opentallas-scratch2/claude/qc-views-nlpgcut-1205"
+ ],
+ "modules": {
+  "qfd_tile_nl_a0c": {
+   "path": "physical/die_plan/qwen_compute/qcviews_1205_nlpgcut/views/qfd_tile_nl_a0c/qfd_tile_nl_a0c.lef",
+   "sha256": "9b7971fad1686bbe3a4cb1fea824dbf986ec87bccc2437d68d8bec551717a6d8",
+   "bytes": 1652576,
+   "replaces": {
+    "path": "physical/die_plan/qwen_compute/qcviews_1203_pgtop/views/qfd_tile_nl_a0c/qfd_tile_nl_a0c.lef",
+    "sha256": "d5f1a3c3c705381b02f79362284398a5c846c211d10ec4d9d414e86fbfcb28f6"
+   },
+   "lib_unchanged": "physical/die_plan/qwen_compute/qcviews_1111/views/qfd_tile_nl_a0c/qfd_tile_nl_a0c_tt.lib",
+   "delta_vs_replaced": {
+    "VDD_M6_pin": "rect 6.516 1064.928 451.596 1065.216 split into 6.516-78.96 and 79.56-451.596",
+    "OBS_M6_added": [
+     "79.221 1065.088 79.294 1065.12"
+    ],
+    "signal_pins": "identical"
+   },
+   "core_odb": {
+    "record": "qwen_compute__qfd_tile_nl_a0c__089f7c313aaf",
+    "sha256": "0e593a1b4435e40ec47d582ce51c4eda97a65df7801d2afd130d2e7f679af246",
+    "path": "epyc9:/srv/opentallas-scratch2/claude/QC-NLCORE/an/kit/run/results/asap7/kq_qfd_tile_nl_a0c_vB2/base/6_final.odb"
+   },
+   "core_pg_dump": {
+    "file": "dump_nl.tsv",
+    "sha256": "73462cfb0cf20578b3a6d86bc66b2879c7ba17d90508e2c63ef8036374be3021"
+   },
+   "splice": {
+    "top_layer": "M6",
+    "nets": {
+     "VDD": {
+      "pins_before": {
+       "M5": 718
+      },
+      "pins_after": {
+       "M6": 267
+      },
+      "min_vias_down_per_strap": 16,
+      "vias_down": 26547
+     },
+     "VSS": {
+      "pins_before": {
+       "M5": 714
+      },
+      "pins_after": {
+       "M6": 266
+      },
+      "min_vias_down_per_strap": 24,
+      "vias_down": 26805
+     }
+    },
+    "obs_rects_moved": 533,
+    "base_sha256": "710fd71ec606fd5d7cb8beb168f907932d54fea1e2a0d0ee8a9935f34e66e1d4",
+    "pg_sha256": "73462cfb0cf20578b3a6d86bc66b2879c7ba17d90508e2c63ef8036374be3021",
+    "out_sha256": "9b7971fad1686bbe3a4cb1fea824dbf986ec87bccc2437d68d8bec551717a6d8"
+   }
+  }
+ }
+}
