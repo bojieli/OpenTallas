@@ -375,3 +375,15 @@ def test_deep_sink_pad_74_115_128_stages_emit_and_declare():
         stages = re.findall(r"ot_dp_dly #\(\.W\(3\), \.D\(1\)\) (u_y_xd_\w+) \(", text)
         assert len(stages) == depth and len(set(stages)) == depth
         assert sorted(b.core_input_pipe.values()) == [depth] * 3
+
+
+def test_li_sequencer_read_loop_is_not_fixed_latency():
+    """LI-ROMREAD 12-06: the _li sequencers return a valid per ROM, so their loops take rows; the pinned sequencers stay refused"""
+    import relay_depth as R
+    for seq in ("ot_s81_cfg7_seq", "ot_s81_cfg7_seq_bfp"):
+        assert R._is_read_loop(seq, "a", "ot_rom_4096x72_m8", "addr_in") and R._is_read_loop("ot_rom_4096x72_m8", "rd_out", seq, "q3")
+        assert R._li_loop(seq, "a", "ot_rom_4096x72_m8", "addr_in") is None
+    for seq in ("ot_s81_cfg7_seq_li", "ot_s81_cfg7_seq_li_bf", "ot_s81_cfg7_seq_li_bfp"):
+        assert not R._is_read_loop(seq, "ce2", "ot_rom_4096x72_m8", "ce_in") and not R._is_read_loop("ot_rom_4096x72_m8", "rd_out", seq, "q3")
+        assert R._li_loop(seq, "ce2", "ot_rom_4096x72_m8", "ce_in") == "f" and R._li_loop(seq, "a", "ot_rom_4096x72_m8", "addr_in") == "f"
+        assert R._li_loop("ot_rom_4096x72_m8", "rd_out", seq, "q3") == "r"

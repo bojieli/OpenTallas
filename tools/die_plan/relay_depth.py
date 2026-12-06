@@ -48,8 +48,11 @@ LIMIT = _CBC.REACH_UM_PER_HOP
 GRID_UM = 4.0
 PAD_UM = 6.5
 # a fixed-latency read loop: (source module, source port) -> (sink module, sink port); never pipelined by a row
-READ_LOOP = ((re.compile(r"^ot_s81_cfg7_seq"), re.compile(r"^(a|ce\d+)$"), re.compile(r"^ot_rom_"), re.compile(r"^(addr_in|ce_in)$")),
-             (re.compile(r"^ot_rom_"), re.compile(r"^rd_out$"), re.compile(r"^ot_s81_cfg7_seq"), re.compile(r"^q\d+$")),
+# LI-ROMREAD 12-06 (main 5a5d504f9a6, +define+OT_S81_CFG7_LI): the latency-insensitive sequencers ot_s81_cfg7_seq_li / _li_bf /
+# _li_bfp return a valid per ROM, so their read loops are NOT fixed-latency: the two patterns below no longer match them and
+# the loops take ordinary sink rows (LI_LOOP: one forward depth per ROM, forward + return <= LI_LOOP_MAX).
+READ_LOOP = ((re.compile(r"^ot_s81_cfg7_seq(?!_li)"), re.compile(r"^(a|ce\d+)$"), re.compile(r"^ot_rom_"), re.compile(r"^(addr_in|ce_in)$")),
+             (re.compile(r"^ot_rom_"), re.compile(r"^rd_out$"), re.compile(r"^ot_s81_cfg7_seq(?!_li)"), re.compile(r"^q\d+$")),
              # FABLE-FIX-S81-SLICEC 11-20: the Engram gate core delays dd / copy internally by the FIXED latency of the two
              # norm cores (ot_s81sl_eg: egn.o_* -> egg.n_*, "a norm-pair valid mismatch is a sticky fault"); a stage on that
              # wire shifts the norms against dd inside egg.  Never a row; over the reach = core placement.
@@ -127,6 +130,20 @@ def _align_group(src_mod, src_port):
     for i, (a, b) in enumerate(ALIGN_GROUP):
         if a.search(src_mod) and b.search(src_port):
             return i
+    return None
+
+
+LI_SEQ = re.compile(r"^ot_s81_cfg7_seq_li")
+LI_LOOP_MAX = 50          # forward + return stages per ROM (boot-quiet window 63 edges, LI-ROMREAD)
+
+
+def _li_loop(src_mod, src_port, sink_mod, sink_port):
+    """'f' = a forward link of a latency-insensitive read loop (sequencer a / ce<k> -> ROM addr_in / ce_in: the links into one
+    ROM carry ONE depth), 'r' = its return link (ROM rd_out -> sequencer q<k>), None = neither"""
+    if LI_SEQ.search(src_mod) and re.search(r"^(a|ce\d+)$", src_port) and sink_mod.startswith("ot_rom_") and sink_port in ("addr_in", "ce_in"):
+        return "f"
+    if src_mod.startswith("ot_rom_") and src_port == "rd_out" and LI_SEQ.search(sink_mod) and re.search(r"^q\d+$", sink_port):
+        return "r"
     return None
 
 
@@ -237,6 +254,7 @@ def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=Non
     rows, unfixed, seen, direct, srcdirect = {}, [], 0, {}, {}
     nopin = 0
     leaf_cache, loops, flight, agroup, aligned = {}, [], [], defaultdict(list), []
+    li_links = []           # (dir, rom core, sequencer core, sink leaf, sink port)
 
     def leaf_rel(core):
         """bound leaf name (bind rel_of: the instance of the type module minus its u_) of hard core `core`, None when the core
@@ -298,6 +316,11 @@ def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=Non
             gi = _align_group(hcs[src_core].get("module", ""), src_port)
             if gi is not None and leaf_rel(p["core"]) is not None:
                 agroup[(src_core, gi)].append((leaf_rel(p["core"]), p["port"], p["bit_ranges"], round(worst, 1)))
+            li = _li_loop(hcs[src_core].get("module", ""), src_port, hcs[p["core"]].get("module", ""), p["port"])
+            if li:
+                if li == "f" and leaf_rel(p["core"]) is not None:       # addr_in and ce_in of ONE ROM: one forward depth
+                    agroup[(p["core"], "li_f")].append((leaf_rel(p["core"]), p["port"], p["bit_ranges"], round(worst, 1)))
+                li_links.append((li, p["core"] if li == "f" else src_core, src_core if li == "f" else p["core"], leaf_rel(p["core"]), p["port"]))
             if loop or padded > limit:
                 (loops if loop else flight).append(dict(
                     core=p["core"], port=p["port"], partner=p["partner"], path_um=round(worst, 1),
@@ -360,6 +383,21 @@ def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=Non
                     if cur.get(bit, (0, 0))[0] < dmax:
                         cur[bit] = (dmax, L)
             aligned.append(dict(source=src_core, sink=rel, port=port, D=dmax, path_um=L))
+    # LI-ROMREAD: per ROM the forward depth Df (addr_in / ce_in, aligned above) and the return depth Dr (sequencer q<k>); the valid
+    # leaf u_<seq>_rv<k> is a soft leaf the frame wires (its row is Df + Dr + 1 on rv<k>, or ce at Df and rv<k> at Dr): listed here
+    li_loops = {}
+    for d_, rom, seq, rel, port in li_links:
+        e = li_loops.setdefault((seq, rom), dict(sequencer=seq, rom=rom, Df=0, Dr=0))
+        dd = max((v[0] for v in direct.get((rel, port), {}).values()), default=0) if rel is not None else 0
+        if d_ == "f":
+            e["Df"] = max(e["Df"], dd)
+        else:
+            e["Dr"] = max(e["Dr"], dd)
+            e["q"] = port
+    for e in li_loops.values():
+        if e["Df"] + e["Dr"] > LI_LOOP_MAX:
+            unfixed.append(dict(core=e["rom"], partner=e["sequencer"], extra=e["Df"] + e["Dr"],
+                                reason=f"latency-insensitive read loop needs {e['Df']} + {e['Dr']} stages > {LI_LOOP_MAX} (boot-quiet window)"))
     out = sorted(rows.values(), key=lambda r: r["inst"])
     for (rel, port), v in sorted(srcdirect.items()):
         out.append(dict(inst=rel, port=port, side="source", D=v["D"], path_um=v["path_um"], stages_existing=0))
@@ -379,6 +417,7 @@ def type_rows(plan, tn, text, repo=None, plan_dir=None, limit=LIMIT, netlist=Non
             r["D"] = D_MAX
     return out, dict(type=tn, paths_measured=seen, paths_traced=len(res["paths"]), paths_netlist=n_netlist, skipped_no_pins=nopin, rows=len(out), extra_cycles=sum(r["D"] for r in out), unfixed=unfixed,
                      read_loops=loops, flight_measured=flight, aligned_groups=aligned,
+                     li_loops=sorted(li_loops.values(), key=lambda e: (e["sequencer"], e["rom"])),
                      inf_routes=sum(1 for v in router.cache.values() if v == float("inf")))
 
 
