@@ -1,0 +1,16 @@
+tt SO PARASITICS spef
+tt SO STD_WNS_MAX 29.43
+tt SO STD_WNS_MIN -210.92
+tt SO STD_MIN_START port 3 other 0 reg 0 trunc 0 err 0 oport 0
+tt SO STD_MIN_START_PORTS arst_n cland_tstart_in start_i
+tt SO STD_MIN_NONPORT n 0 wns 0.00 core_n 0 core_wns 0.00
+tt SO SLEW_VIOL 0
+tt SO CAP_VIOL 0
+ff SO PARASITICS spef
+ff SO STD_WNS_MAX 91.69
+ff SO STD_WNS_MIN -206.34
+ff SO STD_MIN_START port 3 other 0 reg 0 trunc 0 err 0 oport 0
+ff SO STD_MIN_START_PORTS arst_n cland_tstart_in start_i
+ff SO STD_MIN_NONPORT n 0 wns 0.00 core_n 0 core_wns 0.00
+ff SO SLEW_VIOL 0
+ff SO CAP_VIOL 0
