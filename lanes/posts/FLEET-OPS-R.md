@@ -2507,3 +2507,6 @@
 - 2026-12-06 11:53 PST NEEDS-ACTION [OT-TOOLS-SYNC -> FLEET-OPS-R5, FLEET-OPS-R7, COORD] rt/current replay FAILED on main c21b52eeb17e, current stays 0b4201d1600c (attempt 1/3): tools/autopilot/test_publish_apply.py::test_bind_first_observes_remote_scope_and_still_stops_stalled_launch[False]
   [redirect] FLEET-OPS-R5 -> COORD (chain end FLEET-OPS-R7 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] FLEET-OPS-R5 -> FLEET-OPS-R7 (stood down; chain FLEET-OPS-R5 > FLEET-OPS-R7)
+- 2026-12-06 11:59 PST NEEDS-ACTION [OT-TOOLS-SYNC -> FLEET-OPS-R5, FLEET-OPS-R7, COORD] rt/current replay FAILED on main 8b1c7fbe29ec, current stays 0b4201d1600c (attempt 1/3): tools/autopilot/test_publish_apply.py::test_bind_first_observes_remote_scope_and_still_stops_stalled_launch[False]
+  [redirect] FLEET-OPS-R5 -> COORD (chain end FLEET-OPS-R7 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] FLEET-OPS-R5 -> FLEET-OPS-R7 (stood down; chain FLEET-OPS-R5 > FLEET-OPS-R7)
