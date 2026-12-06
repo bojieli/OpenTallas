@@ -6,6 +6,11 @@ set unit [$b getDbUnitsPerMicron]
 set dff [[ord::get_db] findMaster DFFHQNx1_ASAP7_75t_R]
 set inv [[ord::get_db] findMaster INVx3_ASAP7_75t_R]
 foreach m [list $dff $inv] {if {$m eq "NULL"} {error "missing sequential or inverter master"}}
+set arrivals {}
+set f [open /work/input-arrivals.tsv]
+while {[gets $f line]>=0} {lassign [split $line "\t"] key at; dict set arrivals $key $at}
+close $f
+set upstream {}
 set leaves {}
 set hard {}
 set macros 0
@@ -22,8 +27,17 @@ foreach inst [$b getInsts] {
     if {$o eq "NULL"} continue
     set net [$o getNet]
     if {$net eq "NULL"} continue
-    lassign [$inst getLocation] x y
-    lappend leaves [list $net $x $y [expr {[llength [$net getITerms]]-1}]]
+    # Source the new leaf from the existing leaf's input tree. Adding another
+    # buffer after an endpoint leaf delays the new launch and loads its neighbours.
+    set parent [[$inst findITerm A] getNet]
+    if {$parent eq "NULL" || [dict exists $upstream $parent]} continue
+    foreach source [$parent getITerms] {
+        if {[$source getIoType] ne "OUTPUT"} continue
+        lassign [[$source getInst] getLocation] x y
+        lappend leaves [list $parent $x $y [expr {[llength [$parent getITerms]]-1}]]
+        dict set upstream $parent 1
+        break
+    }
 }
 if {$macros != 4 || ![llength $leaves]} {error "unexpected macro or clock inventory"}
 proc legal {x y} {
@@ -51,6 +65,25 @@ proc downstream {p} {
     return [$o getNet]
 }
 set clocks {clk clk_t1 clk_t2 clk_t3 clk_c1 clk_c2 clk_c3 clk_c4}
+set unskew 0
+foreach inst [$b getInsts] {
+    if {![string match lkf_* [$inst getName]]} continue
+    set clk [$inst findITerm CLK]
+    if {$clk eq "NULL"} continue
+    set net [$clk getNet]
+    if {![string match kvsk2n_* [$net getName]]} continue
+    while {[string match kvsk2n_* [$net getName]]} {
+        set prev ""
+        foreach t [$net getITerms] {
+            if {[$t getIoType] eq "OUTPUT"} {set prev [[[$t getInst] findITerm A] getNet]; break}
+        }
+        if {$prev eq "" || $prev eq "NULL"} {error "broken skew branch"}
+        set net $prev
+    }
+    $clk connect $net
+    incr unskew
+}
+puts "INGRESS prior second-skew capture pins restored=$unskew"
 set cuts {}
 set originals {}
 set inputs 0
@@ -61,7 +94,9 @@ foreach port [$b getBTerms] {
     set py [$bb yMin]
     set root [$port getNet]
     if {[llength [$root getBTerms]] != 1} {error "input net aliases a port: [$port getName]"}
-    set todo [list [list $root $px $py 0]]
+    # With a 250 ps virtual clock the bulk data bus starts at 416.6 ps.
+    # The arrival table already includes the individual port delay of each bus.
+    set todo [list [list $root $px $py 416.6]]
     set seen {}
     incr inputs
     while {[llength $todo]} {
@@ -75,12 +110,14 @@ foreach port [$b getBTerms] {
             if {[[[$p getInst] getMaster] isBlock]} {lassign [$p getAvgXY] ok tx ty; if {!$ok} {error "missing hard pin location"}}
             set distance [expr {abs($tx-$x)+abs($ty-$y)}]
             set next [downstream $p]
-            set newcost [expr {$cost+$distance+32000}]
-            if {$next ne "" && ![llength [$next getBTerms]] && $newcost<240000} {
+            set key "[[$p getInst] getName]/[[$p getMTerm] getName]"
+            set newcost [dict get $arrivals $key]
+            if {$next ne "" && ![llength [$next getBTerms]] && $newcost<810.0} {
                 lappend todo [list $next $tx $ty $newcost]
                 continue
             }
-            set portion [expr {min(0.75,max(0.0,(200000.-$cost)/max(1,$distance)))}]
+            set portion [expr {min(0.90,max(0.05,(790.0-$cost)/max(1.,$newcost-$cost)))}]
+            if {$next eq "" && $newcost<750} {set portion 0.15}
             lassign [legal [expr {$x+($tx-$x)*$portion}] [expr {$y+($ty-$y)*$portion}]] fx fy
             # A net may feed several nearby consumers. Share a new rank locally.
             set key [list $net [expr {$fx/24000}] [expr {$fy/24000}]]
