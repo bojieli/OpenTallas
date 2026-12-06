@@ -1,0 +1,336 @@
+{
+  "type": "ot_s81sl_leaf__t74",
+  "moves": {
+    "u_lf.u_vn.u_b": [
+      [
+        622.08,
+        198.72
+      ],
+      [
+        622.08,
+        77.76
+      ]
+    ],
+    "u_lf.u_vp.g_ln[0].u_l": [
+      [
+        1036.8,
+        330.48
+      ],
+      [
+        1347.84,
+        45.36
+      ]
+    ],
+    "u_lf.u_vp.g_ln[3].u_l": [
+      [
+        1036.8,
+        486.0
+      ],
+      [
+        1347.84,
+        684.72
+      ]
+    ],
+    "u_lf.u_vp.u_b0": [
+      [
+        717.12,
+        126.36
+      ],
+      [
+        799.2,
+        307.8
+      ]
+    ]
+  },
+  "rigid": {
+    "lanes": 4,
+    "clock": 9,
+    "ends": 188,
+    "regs": 114,
+    "core_taps": [
+      [
+        "u_lf.u_vn.u_b.clk",
+        [
+          989.352,
+          164.28
+        ],
+        [
+          985.032,
+          164.28
+        ]
+      ]
+    ],
+    "taps_moved": [
+      [
+        "clk_t78",
+        798.24,
+        109.664,
+        798.24,
+        68.624
+      ],
+      [
+        "clk_t95",
+        687.52,
+        107.04,
+        687.52,
+        68.16
+      ],
+      [
+        "clk_t101",
+        804.6,
+        189.0,
+        804.6,
+        260.28
+      ],
+      [
+        "clk_t103",
+        837.0,
+        189.0,
+        837.0,
+        260.28
+      ],
+      [
+        "clk_t104",
+        869.4,
+        189.0,
+        869.4,
+        260.28
+      ]
+    ]
+  },
+  "lane_rows": [
+    {
+      "cls": "hi",
+      "lane": "u_lf.u_vp.g_ln[0].u_l",
+      "rows": 10,
+      "stages": 3,
+      "path_um": 627.1,
+      "worst_hop_um": 304.2
+    },
+    {
+      "cls": "hi",
+      "lane": "u_lf.u_vp.g_ln[2].u_l",
+      "rows": 10,
+      "stages": 3,
+      "path_um": 682.3,
+      "worst_hop_um": 338.0
+    },
+    {
+      "cls": "hi",
+      "lane": "u_lf.u_vp.g_ln[3].u_l",
+      "rows": 10,
+      "stages": 3,
+      "path_um": 740.0,
+      "worst_hop_um": 352.4
+    },
+    {
+      "cls": "ho",
+      "lane": "u_lf.u_vp.g_ln[0].u_l",
+      "rows": 8,
+      "stages": 3,
+      "path_um": 653.7,
+      "worst_hop_um": 325.9
+    },
+    {
+      "cls": "ho",
+      "lane": "u_lf.u_vp.g_ln[2].u_l",
+      "rows": 8,
+      "stages": 3,
+      "path_um": 630.4,
+      "worst_hop_um": 322.0
+    },
+    {
+      "cls": "ho",
+      "lane": "u_lf.u_vp.g_ln[3].u_l",
+      "rows": 8,
+      "stages": 3,
+      "path_um": 709.1,
+      "worst_hop_um": 341.7
+    }
+  ],
+  "seated": 111,
+  "face_bus": [],
+  "hop_fix": {
+    "resited": 9,
+    "grown": 0,
+    "left": 0
+  },
+  "banks": {
+    "banks": 40,
+    "ft": 4,
+    "max_um": 6.5
+  },
+  "sinks_seated": 0,
+  "check": {
+    "type": "ot_s81sl_leaf__t74",
+    "pass": true,
+    "fail": [],
+    "moved": [
+      "u_lf.u_vn.u_b",
+      "u_lf.u_vp.g_ln[0].u_l",
+      "u_lf.u_vp.g_ln[3].u_l",
+      "u_lf.u_vp.u_b0"
+    ],
+    "counts": {
+      "bank_in_core": [
+        1,
+        1
+      ],
+      "ft_in_core": [
+        0,
+        0
+      ],
+      "station_in_core": [
+        0,
+        0
+      ],
+      "relay_in_core": [
+        8,
+        0
+      ],
+      "sink_in_core": [
+        2,
+        2
+      ],
+      "start_in_core": [
+        0,
+        0
+      ],
+      "hop_over": [
+        0,
+        0
+      ],
+      "bank_overlap": [
+        0,
+        0
+      ]
+    },
+    "bank_drift_max_um": [
+      8.7,
+      8.7
+    ]
+  },
+  "result": "REFUSED as-drawn physical geometry; diagnostic plan written",
+  "inputs": {
+    "type": "ot_s81sl_leaf__t74",
+    "kit": "/srv/opentallas-scratch2/claude/LEAF-VP/b0gap/gen/ot_s81sl_leaf__t74",
+    "kit_files": [
+      {
+        "path": "/srv/opentallas-scratch2/claude/LEAF-VP/b0gap/gen/ot_s81sl_leaf__t74/bound_macro_paths.json",
+        "sha256": "ca931678cd9291411734ef09b9165ad9471ed5381f16fa775aa6ffc9a3d72fc8"
+      },
+      {
+        "path": "/srv/opentallas-scratch2/claude/LEAF-VP/b0gap/gen/ot_s81sl_leaf__t74/istations.tcl",
+        "sha256": "27b365f71fe20c9277ad32d17963d18f8b859d56fd8ab8023807225aee87b827"
+      },
+      {
+        "path": "/srv/opentallas-scratch2/claude/LEAF-VP/b0gap/gen/ot_s81sl_leaf__t74/macro_place.tcl",
+        "sha256": "ff46c1db7d40f5621ce49a6817a5ba8fbafe28389fc1fb33052840ecb5a3b89a"
+      },
+      {
+        "path": "/srv/opentallas-scratch2/claude/LEAF-VP/b0gap/gen/ot_s81sl_leaf__t74/ft_stations.txt",
+        "sha256": "900650b5c8f03a4e6bc0bc4074a804fbfbe8f1a9725d8f78a1439625423bf765"
+      },
+      {
+        "path": "/srv/opentallas-scratch2/claude/LEAF-VP/b0gap/gen/ot_s81sl_leaf__t74/ft_bit_sites.tcl",
+        "sha256": "b8d412bfb6c4ae82baff4962403f58d4ecb731fee4588c0dd1171b75a160efe3"
+      },
+      {
+        "path": "/srv/opentallas-scratch2/claude/LEAF-VP/b0gap/gen/ot_s81sl_leaf__t74/landing_placement.tcl",
+        "sha256": "48c01898b01dd31e1314049d34de8317061e5153c081de01ceafdd51b1393113"
+      },
+      {
+        "path": "/srv/opentallas-scratch2/claude/LEAF-VP/b0gap/gen/ot_s81sl_leaf__t74/io.tcl",
+        "sha256": "a59025bad347df8acea8ccfb84da1e27b8a62c5031a57df6d1dc5b0a9c7a3490"
+      }
+    ]
+  },
+  "cycles_added": 0,
+  "stage_balance": "report",
+  "face_site_counts": {
+    "bus:leafup_o0": [
+      669,
+      669
+    ],
+    "bus:leafdn_i0": [
+      596,
+      596
+    ]
+  },
+  "face_sites_relocated_by_planner": {
+    "bus:leafup_o0": [
+      0,
+      0
+    ],
+    "bus:leafdn_i0": [
+      0,
+      0
+    ]
+  },
+  "measured_fields": {
+    "native_banks": 102,
+    "relays": 72,
+    "ft_sites": 13788,
+    "collector_windows": 32,
+    "clock_pins": 129
+  },
+  "as_drawn_check": {
+    "type": "ot_s81sl_leaf__t74",
+    "pass": false,
+    "fail": [
+      "bank_in_core: 4 new (['g_u_lf4_u_vp_g_ln_0_u_cst_hi_gd_s_1_u', 'g_u_lf4_u_vp_g_ln_0_u_cst_ho_gd_s_1_u', 'g_u_lf4_u_vp_g_ln_3_u_cst_hi_gd_s_1_u'])",
+      "ft_in_core: 4 new (['ft0.3', 'ft1.3', 'ft2.3'])",
+      "bank_stale: 24 soft banks off their station (['g_u_lf4_u_vp_g_ln_0_u_cst_hi_gd_s_0_u', 'g_u_lf4_u_vp_g_ln_0_u_cst_hi_gd_s_1_u', 'g_u_lf4_u_vp_g_ln_0_u_cst_hi_gd_s_2_u'], worst 203 um)"
+    ],
+    "moved": [
+      "u_lf.u_vn.u_b",
+      "u_lf.u_vp.g_ln[0].u_l",
+      "u_lf.u_vp.g_ln[3].u_l",
+      "u_lf.u_vp.u_b0"
+    ],
+    "counts": {
+      "bank_in_core": [
+        1,
+        5
+      ],
+      "ft_in_core": [
+        0,
+        4
+      ],
+      "station_in_core": [
+        0,
+        0
+      ],
+      "relay_in_core": [
+        8,
+        6
+      ],
+      "sink_in_core": [
+        2,
+        2
+      ],
+      "start_in_core": [
+        0,
+        0
+      ],
+      "hop_over": [
+        0,
+        0
+      ],
+      "bank_overlap": [
+        0,
+        0
+      ]
+    },
+    "bank_drift_max_um": [
+      8.7,
+      202.9
+    ]
+  },
+  "physical_errors": [
+    "bank_in_core: 4 new (['g_u_lf4_u_vp_g_ln_0_u_cst_hi_gd_s_1_u', 'g_u_lf4_u_vp_g_ln_0_u_cst_ho_gd_s_1_u', 'g_u_lf4_u_vp_g_ln_3_u_cst_hi_gd_s_1_u'])",
+    "ft_in_core: 4 new (['ft0.3', 'ft1.3', 'ft2.3'])",
+    "bank_stale: 24 soft banks off their station (['g_u_lf4_u_vp_g_ln_0_u_cst_hi_gd_s_0_u', 'g_u_lf4_u_vp_g_ln_0_u_cst_hi_gd_s_1_u', 'g_u_lf4_u_vp_g_ln_0_u_cst_hi_gd_s_2_u'], worst 203 um)",
+    "ot_s81sl_leaf__t74: explicit tap clk_t30 violates outline/halo/tap spacing"
+  ]
+}

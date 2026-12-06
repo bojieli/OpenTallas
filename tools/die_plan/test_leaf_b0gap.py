@@ -104,3 +104,18 @@ def test_bound_vs_packed_offsets():
     assert paths["g_d"]["leafdn_i0_q"] == [67, 36]
     with pytest.raises(ValueError, match="cannot prove packed alias"):
         B.vs_consumer_bits(rtl.replace("= leafdn_i0_q", "= other"), "leaf")
+
+
+def test_floorplan_permutation_and_escaped_feedthrough_join(tmp_path):
+    from leaf_kit_sites import placed_sites
+    bank = {"id": "soft", "bit_sites_um": [[1,2],[2,2],[3,2]], "bit_site_cell_um": [1, .27]}
+    face = tmp_path / "face"
+    face.write_text("b[10]\tsoftcs:soft\t0\t0\t-\nb[2]\tsoftcs:soft\t0\t0\t-\nf[3]\tlst1\t0\t0\tft0_i[3]\n")
+    mapped = tmp_path / "final"
+    mapped.write_text("b\\[2\\]\tDFF\t5000\t1000\t6000\t1270\nb\\[10\\]\tDFF\t6000\t2000\t7000\t2270\nf\\[3\\]\tDFF\t1000\t2000\t2000\t2270\n")
+    initial = tmp_path / "initial"
+    initial.write_text("b\\[2\\]\tDFF\t0\t0\t1300\t270\nb\\[10\\]\tDFF\t0\t0\t1000\t270\n")
+    soft, ft, missing = placed_sites({"clock":{"soft_reg_banks":[bank]}}, face, mapped, initial)
+    assert soft == {("soft",2):(5.,1.), ("soft",1):(6.,2.)}
+    assert ft == {("ft0",1,3):(1.,2.)}
+    assert missing == 0

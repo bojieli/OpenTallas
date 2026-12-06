@@ -8,3 +8,20 @@ python3 tools/die_plan/leaf_b0gap.py "$KIT/kit_plan.json" "$OUT/t10.json" "$OUT/
 ```
 
 The first invocation imports measured macro movements and south-face flop-site intent and reruns native per-type legalization. The second derives the macro court and packed stages from the target leaf's topology, its own generated face pins and its VS data/control/valid connections. Explicit independently traced VS input indices may be supplied with `--vs-bits FILE.json` for RTL whose aliases the parser cannot prove. Reports for both commands are included. Their physical results are static. The exact six-file court2-to-b0gap kit replay and its input and output hashes are in `kit_replay.json`. Route metrics belong to the exact kit and ODB.
+
+## Measured pre-placement intent and legal repairs
+
+```sh
+python3 tools/die_plan/leaf_b0gap.py "$KIT/kit_plan.json" "$OUT/drawn.json" "$OUT/drawn-report.json" --type t74 --kit "$KIT" --as-drawn --root "$SOURCE"
+```
+
+This diagnostic overlays the measured native soft banks, feedthrough stages, relays, collector windows and clock pins on the generated row. It writes the diagnostic plan and returns status 2 if physical checks fail. The measured placement hook deferred obstructed soft flops to the nearest legal site. Source-plan checks reject several original requests.
+
+To reproduce the repaired candidate, use the same OpenROAD build used for the kit and run `dump_placed.tcl` twice under a non-root admitted container. Set `ODB_INPUT` to the measured `2_1_floorplan.odb` or `5_1_grt_pre_hat.odb` and `PLACED_TSV` to the respective persistent output file. Run the generator and checker using those files.
+
+```sh
+python3 tools/die_plan/leaf_b0gap.py "$KIT/kit_plan.json" "$OUT/repaired.json" "$OUT/repaired-report.json" --type t74 --kit "$KIT" --root "$SOURCE" --initial-masters "$OUT/floorplan.tsv" --repair-with "$OUT/placed.tsv"
+OT_REPO_ROOT="$SOURCE" python3 results/closure/codex2_leaf74/compare_row.py "$OUT/repaired.json" "$KIT" "$SOURCE" "$OUT/geometry.json"
+```
+
+The repair reserves unobstructed measured sites and joins original flop names to the pre-HAT database. It reconstructs the placement hook's Tcl dictionary ordering and edge-permutation using original master widths. Where the realized location conflicts with a reserved planned footprint, it selects a legal nearby site and records the count. It retains the native clock generator and places representative stations toward measured bank centroids subject to row reach and obstacles. These changes require independent routing to establish timing and DRC for this candidate.

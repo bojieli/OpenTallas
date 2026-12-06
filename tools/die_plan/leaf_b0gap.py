@@ -227,9 +227,18 @@ def main():
     source.add_argument("--kit", type=Path)
     source.add_argument("--bound-rtl", type=Path)
     source.add_argument("--vs-bits", type=Path)
+    p.add_argument("--as-drawn", action="store_true", help="import measured soft, FT, clock and collector geometry; write diagnostic plan even if static validation refuses it")
+    p.add_argument("--repair-with", type=Path, metavar="PLACED.tsv", help="import measured fields and repair obstructed sites with mapped placed ODB locations")
+    p.add_argument("--initial-masters", type=Path, metavar="FLOORPLAN.tsv", help="floorplan ODB instance widths needed to reconstruct original soft bank bit ordering")
     p.add_argument("--pins", type=Path)
     p.add_argument("--root", type=Path)
     a = p.parse_args()
+    if bool(a.repair_with) != bool(a.initial_masters):
+        p.error("--repair-with and --initial-masters must be supplied together")
+    if a.repair_with and (not a.kit or a.as_drawn):
+        p.error("--repair-with requires --kit and is incompatible with --as-drawn")
+    if a.as_drawn and not a.kit:
+        p.error("--as-drawn requires --kit")
     if a.pins and a.kit:
         p.error("--kit imports the measured face banks directly")
     if len({path.resolve() for path in (a.plan_in, a.plan_out, a.report)}) != 3:
@@ -265,6 +274,9 @@ def main():
                 pins = [dict(bus=b, bit=i, x=x, face=f) for b, i, _, x, _, f in gen_phys.type_pins(model, tn)]
                 provenance["pins"] = {"source": "gen_phys.type_pins", "type": tn}
             moves, banks = derive(t, pins, bits)
+        if a.as_drawn or a.repair_with:
+            import copy
+            base = copy.deepcopy(t)
         result = R.apply_moves(plan, tn, moves, a.root, face_banks=banks)
         result["inputs"] = provenance
         if result["result"] == "moved":
@@ -279,6 +291,32 @@ def main():
             result["face_sites_relocated_by_planner"] = {
                 name: [sum(tuple(v) != tuple(w) for v, w in zip(src, dst)) for src, dst in zip(stages, actual[name])]
                 for name, stages in banks.items()}
+            if a.as_drawn or a.repair_with:
+                import gen_phys
+                import leaf_kit_sites
+                import schema
+                if a.repair_with:
+                    legalized = copy.deepcopy(t)
+                result["measured_fields"] = leaf_kit_sites.import_sites(t, a.kit)
+                provenance["kit_files"].extend(file_identity(a.kit / f) for f in
+                    ("ft_stations.txt", "ft_bit_sites.tcl", "landing_placement.tcl", "io.tcl"))
+                if a.repair_with:
+                    logged = a.kit / "run/results/asap7" / ("dp_" + tn) / "base/ot_face_flops.txt"
+                    result["placement_inputs"] = [file_identity(p) for p in (logged, a.repair_with, a.initial_masters)]
+                    result["placement_repair"] = leaf_kit_sites.repair_sites(t, legalized, logged, a.repair_with, a.initial_masters)
+                result["measured_field_checks"] = R.check_type(tn, t, base)
+                errors = list(result["measured_field_checks"]["fail"])
+                try:
+                    check_face_sites(t)
+                except ValueError as exc:
+                    errors.append(str(exc))
+                try:
+                    list(gen_phys.tap_pins(schema.Plan(plan, str(a.plan_in)), tn))
+                except ValueError as exc:
+                    errors.append(str(exc))
+                if errors:
+                    result["physical_errors"] = errors
+                    result["result"] = "REFUSED measured-field physical geometry; diagnostic plan written"
             a.plan_out.write_text(json.dumps(plan, separators=(",", ":")) + "\n")
     except (OSError, KeyError, ValueError, StopIteration) as exc:
         result = {"type": tn, "result": f"REFUSED {exc}"}
