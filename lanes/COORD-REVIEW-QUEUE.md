@@ -74841,3 +74841,5 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
 - 2026-12-05 21:34 PST ROUTE STATUS [CODEX2-KVEVEN -> COORD] ea 833 ps, epyc10. cut_detail oth-ubuntu-1860544-1796526150 (Completing 40% with 11392 violations., 5_2 unavailable). guard_probe oth-ubuntu-2218688-1796527242 (Completing 20% with 15530 violations., 5_2 unavailable). ingress_detail oth-ubuntu-1758675-1796525855 (Completing 30% with 12385 violations., 5_2 unavailable).
 - 2026-12-05 21:34 PST [CODEX2-SERDES] epyc7 oth-ubuntu-531943-1796529870, t13 merged-spacing repair:     Completing 30% with 3015 violations.
     elapsed time = 00:46:52, memory = 33368.48 (MB).
+- 2026-12-05 21:35 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc8 route oth-ubuntu-3960452-1796524530. Latest router line [INFO GRT-0117] Start extra iteration 6/10. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
+  [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
