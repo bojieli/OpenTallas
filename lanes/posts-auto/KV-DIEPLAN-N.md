@@ -1,0 +1,1 @@
+- 2026-12-06 09:52 PST DIED [KV-DIEPLAN-N] ot-push-main otpush-civil-redfish-1786085 on civil-redfish: rc=4 after 753 s, ended 17:52:17, log none, cmd: ot-push-main --dry-run | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
