@@ -26,13 +26,14 @@ What it does (config.mk and every other kit input stay byte-identical, so no pro
      The last step writes the stage-1 record (short scan + PG connectivity) with the current signoff.py and spools the tier ROUTED export.
 A kit generated since 12-06 already runs this way: it needs no resume tool, only a plain restart of its run_kit.sh.
 
-STAGE 2 (timing, after the stage-1 export; OWNER rule 1: never before it):
-    python3 -I stage1_resume.py KIT --stage 2 [--from cts] [--mem GB] [--launch]
-  runs the SAME runner with OT_STAGE=2: hold / setup repair, timing gates and the timing sign-off are back on, resumed in place from the
-  kit's CTS database (default --from cts: the repairs act on 4_cts / 5_1_grt, so GRT and the detail route are redone; the stage-1 routed
-  database in KIT/run is REPLACED, which is why the tool refuses until a stage-1 record with tier ROUTED exists in KIT/stage1*/, i.e.
-  the stage-1 result was recorded and spooled for export first; --force skips that check).  It is not a post-route ECO on the exported
-  database: that ECO pass does not exist in this tool.
+STAGE 2 (timing, after the stage-1 export; OWNER rule 1: never before it; refused until KIT/stage1*/signoff.json says tier ROUTED, --force skips):
+    python3 -I stage1_resume.py KIT --stage 2 [--mem GB] [--launch]                (--mode eco, the default)
+  a resume FROM THE ROUTED DATABASE: the timing sign-off of the existing 6_final.odb (new record KIT/signoff_stage2_<ts>/), and when it is not
+  SIGNED the late-stage ECO loop on that database (tools/die_plan/eco_loop.py --owner-override: post-route repair_design / repair_timing
+  -setup / -hold on extracted parasitics, incremental route of the touched nets, sign-off of the pass dir KIT/eco_<ts>).  KIT/run (the
+  exported stage-1 database) is not rewritten.
+    python3 -I stage1_resume.py KIT --stage 2 --mode cts [--from cts] [--launch]
+  the old full flow (hold / setup repair in CTS / GRT, new detail route) from the kit's CTS database; it REPLACES the routed database.
 """
 import argparse
 import re
@@ -46,7 +47,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 G = r'[ -z \"\$OT_S1\" ] && '
 SWITCH = ('# STAGE1-PROFILE (stage1_resume.py): stage 1 = route + short scan + PG + export only; OT_STAGE=2|3 restores the full flow\n'
-          'S1=1; ST=$(head -1 "$K/stage" 2>/dev/null); ST=${OT_STAGE:-${ST:-1}}; case "$ST" in 2|3) S1=;; esac\n'
+          'S1=1; ST=$(head -1 "$K/stage" 2>/dev/null); ST=${OT_STAGE:-${ST:-1}}; case "$ST" in 2|3) S1=;; esac; [ "${GOAL:-}" != post ] || S1=\n'
           'if [ -n "$S1" ]; then echo "STAGE1-PROFILE stage 1: route + short scan + PG + export only; hold / setup repair, timing gates, LEC and merged DRC are not run" | tee -a "$K/STAGE1_ADVISORY.log"; echo "STAGE1-PROFILE: LEC is stage 3" > "$K/lec_preplace.off"; fi\n')
 # (required, old, new): text edits of a generated run_kit.sh
 EDITS = (
@@ -223,10 +224,22 @@ def find_kit(path):
         if len(subs) != 1:
             return None, None
         kit = subs[0]
-    for n in ("run_kit.sh", "run_kit_kv.sh"):
-        if (kit.parent / n).is_file():
-            return kit, kit.parent / n
+    for c in (kit.parent / "run_kit.sh", kit.parent / "run_kit_kv.sh", kit / "run_kit_kv.sh", kit / "run_kit.sh", kit / "run_kit_hbm.sh"):
+        if c.is_file():                               # a core kit carries its runner inside the kit (gen_core_kit_kv.py copies run_kit_kv.sh)
+            return kit, c
     return kit, None
+
+
+def fleet_name(node=None, ot_run=None):
+    '''the fleet name ot-run knows this host by (its NODE_HOST table: civil-redfish -> epyc10 ...); the hub is "localhost"; else the node name'''
+    import ast
+    node = node or socket.gethostname().split(".")[0]
+    try:
+        m = re.search(r"^NODE_HOST = (\{.*?\})", Path(ot_run or HERE.parent / "fleet" / "ot-run").read_text(), re.M | re.S)
+        name = ast.literal_eval(m.group(1)).get(node, node) if m else node
+    except (OSError, ValueError, SyntaxError):
+        name = node
+    return "localhost" if name == "intel2" else name
 
 
 def stage1_recorded(kit):
@@ -242,18 +255,39 @@ def stage1_recorded(kit):
     return None
 
 
-def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None, stage=1):
+def stage2_eco_inner(kit, runner, mem, threads, rt):
+    '''stage 2 FROM THE ROUTED DATABASE (no re-route of the kit): the timing sign-off of the existing 6_final.odb (the runner's own sign-off
+    call), and when it is not SIGNED the late-stage ECO loop on that routed database (eco_loop.py: post-route repair_design / repair_timing
+    -setup / -hold on the extracted parasitics, incremental route of the touched nets, sign-off of the pass dir).  KIT/run is not written.'''
+    import time
+    sys.path.insert(0, str(Path(rt) / "autopilot"))
+    import signoff_chain as SC
+    so = os.path.join(kit, "signoff_stage2_%s" % time.strftime("%Y%m%d_%H%M%S"))
+    sign = " ".join(shlex.quote(c) for c in SC.signoff_only_command(kit, so))
+    eco = ("python3 -I %s run --kit %s --signoff %s --runner %s --mem %d --cpus %d --owner-override"
+           % (shlex.quote(str(Path(rt) / "die_plan" / "eco_loop.py")), shlex.quote(kit), shlex.quote(so + "/signoff.json"), shlex.quote(runner), mem, threads))
+    return ["export OT_STAGE=2 SIGNOFF_DOCKER=${SIGNOFF_DOCKER:-docker}",
+            "%s > %s.log 2>&1; grep -E '^SIGNOFF|^  - ' %s.log | head -12" % (sign, shlex.quote(so), shlex.quote(so)),
+            "if python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get(\"verdict\") == \"SIGNED\" else 1)' %s/signoff.json; "
+            "then echo 'STAGE2 SIGNED on the stage-1 routed database (no ECO needed)'; rc=0; "
+            "else echo 'STAGE2 timing open on the routed database: post-route ECO loop'; %s; rc=$?; fi" % (shlex.quote(so), eco)]
+
+
+def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None, stage=1, mode="eco"):
     kit = str(Path(kit).resolve())
     runner = os.path.join(os.path.dirname(kit), "run_kit_stage1.sh")
     rt = Path(rt) if rt else HERE.parent
     inner = []
     if unit:
         inner.append("python3 -I %s --unit %s || true" % (shlex.quote(str(rt / "fleet" / "ot-heavy-stop")), shlex.quote(unit)))
-    inner.append("OT_STAGE=%d bash %s %s %s %d %d; rc=$?" % (stage, shlex.quote(runner), shlex.quote(kit), goal, mem, threads))
+    if stage == 2 and mode == "eco":
+        inner += stage2_eco_inner(kit, runner, mem, threads, rt)
+    else:
+        inner.append("OT_STAGE=%d bash %s %s %s %d %d; rc=$?" % (stage, shlex.quote(runner), shlex.quote(kit), goal, mem, threads))
     if stage == 1:
         inner.append("[ $rc != 0 ] || SIGNOFF_DOCKER=docker python3 -I %s run %s --local" % (shlex.quote(str(rt / "autopilot" / "stage1_backfill.py")), shlex.quote(kit)))
     inner.append("exit $rc")
-    cmd = ["python3", "-I", str(rt / "fleet" / "ot-run"), "--mem", str(mem), "--threads", str(threads), "--hosts", socket.gethostname().split(".")[0],
+    cmd = ["python3", "-I", str(rt / "fleet" / "ot-run"), "--mem", str(mem), "--threads", str(threads), "--hosts", fleet_name(ot_run=rt / "fleet" / "ot-run"),
            "--dir", kit, "--", "bash", "-c", "; ".join(inner)]
     return runner, cmd
 
@@ -271,6 +305,9 @@ def main(argv=None):
                     help="write KEY=VAL into config.mk (repeatable); accepted only when the variable is first read at or after the --from stage")
     ap.add_argument("--runner", help="the kit's runner when it is not <kit parent>/run_kit.sh or run_kit_kv.sh")
     ap.add_argument("--stage", type=int, choices=(1, 2), default=1, help="2 = the timing pass (hold / setup repair + timing sign-off), after the stage-1 export")
+    ap.add_argument("--mode", choices=("eco", "cts"), default="eco",
+                    help="--stage 2: eco (default) = timing sign-off of the routed database, then the post-route ECO loop on it when timing is open; "
+                         "cts = re-run the full flow from the CTS database (replaces the routed database)")
     ap.add_argument("--force", action="store_true", help="--stage 2 without a stage-1 ROUTED record in the kit")
     a = ap.parse_args(argv)
     kit, src = find_kit(a.kit)
@@ -288,12 +325,13 @@ def main(argv=None):
             print("STAGE1-RESUME REFUSED: --stage 2 replaces the routed database and %s has no stage-1 ROUTED record (stage1*/signoff.json); "
                   "run stage 1 / stage1_backfill.py first, or --force" % kit)
             return 4
-        a.start = a.start or "cts"
+        if a.mode == "cts":
+            a.start = a.start or "cts"
     sets, bad = check_sets(a.sets, a.start)
     if bad:
         print("STAGE1-RESUME REFUSED --set: " + "; ".join(bad))
         return 5
-    runner, cmd = plan(kit, a.unit, a.mem, a.threads, a.goal, stage=a.stage)
+    runner, cmd = plan(kit, a.unit, a.mem, a.threads, a.goal, stage=a.stage, mode=a.mode)
     for n in write_sets(kit, sets, a.start) if sets else ():
         print("STAGE1-RESUME " + n["label"] + " (first read at %s)" % n["first_stage"])
     Path(runner).write_text(text)                    # the original runner is not touched: it is the pre-stage-1 copy

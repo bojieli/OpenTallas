@@ -100,9 +100,14 @@ def test_stage2_needs_the_stage1_record_then_runs_the_full_flow(tmp_path, capsys
     (k / "stage1" / "signoff.json").write_text(json.dumps(dict(profile="stage1", tier="NOT-ROUTED")))
     assert R.main([str(k), "--stage", "2"]) == 4
     (k / "stage1" / "signoff.json").write_text(json.dumps(dict(profile="stage1", tier="ROUTED")))
-    assert R.main([str(k), "--stage", "2"]) == 0
+    assert R.main([str(k), "--stage", "2", "--mode", "cts"]) == 0
     out = capsys.readouterr().out
     assert "OT_STAGE=2 bash" in out and "stage1_backfill.py" not in out.split("STAGE1-RESUME DRY")[1] and (k / ".resume_from").read_text() == "cts\n"
+    (k / ".resume_from").unlink()
+    assert R.main([str(k), "--stage", "2"]) == 0                 # default: resume FROM the routed database (sign-off, then post-route ECO)
+    out = capsys.readouterr().out.split("STAGE1-RESUME DRY")[1]
+    assert "signoff.py run --run-dir" in out and "signoff_stage2_" in out and "eco_loop.py run --kit" in out and "--owner-override" in out
+    assert "run_kit_stage1.sh %s route" % k not in out and not (k / ".resume_from").exists()      # the kit is not re-routed
 
 
 def test_core_kit_runner_is_retrofitted(tmp_path, capsys):
@@ -172,3 +177,36 @@ def test_stage1_grt0116_retry_limit_and_render_reach_the_container(tmp_path):
     # the wrapper reads an empty value as unset (its own default 500) and retries once with OT_GRT_ALLOW_CONGESTION=1
     w = (Path(__file__).resolve().parents[2] / "physical" / "common_flow" / "grt183_make.sh").read_text()
     assert "RESID_MAX=${OT_GRT_RESID_MAX:-$(cfg_num OT_GRT_RESID_MAX 500)}" in w and "exec env OT_GRT_ALLOW_CONGESTION=1 bash" in w
+
+
+def test_committed_kv_core_runner_has_the_switch_and_post_is_stage2(tmp_path):
+    '''new KV core kits (gen_core_kit_kv.py copies this file) need no retrofit'''
+    src = Path(__file__).resolve().parents[2] / "physical" / "die_plan" / "qwen_kvsys" / "cores" / "harden" / "run_kit_kv.sh"
+    if not src.is_file():
+        import pytest
+        pytest.skip("core runner not in this sparse checkout")
+    t = src.read_text()
+    assert subprocess.run(["bash", "-n"], input=t, capture_output=True, text=True).returncode == 0
+    assert R.stage1_runner(t) == (t, [], []) and "grt SKIP_INCREMENTAL_REPAIR=1" in t and '"$K/signoff.py" stage1 --run-dir "$K/run"' in t
+    line = next(x for x in t.splitlines() if x.startswith("S1=1; ST="))
+    def s1(goal, stage=None):
+        env = {"PATH": "/usr/bin:/bin", "K": str(tmp_path), "GOAL": goal}
+        if stage:
+            env["OT_STAGE"] = stage
+        return subprocess.run(["bash", "-c", line + '; echo "[$S1]"'], env=env, capture_output=True, text=True).stdout.strip()
+    assert s1("route") == "[1]" and s1("route", "2") == "[]" and s1("post") == "[]"        # an ECO pass sign-off (GOAL=post) is stage 2
+
+
+def test_fleet_name_and_runner_inside_a_core_kit(tmp_path):
+    f = tmp_path / "ot-run"
+    f.write_text('X = 1\nNODE_HOST = {"civil-redfish": "epyc10", "tolerant-swine": "intel2",\n             "loved-redfish": "epyc7"}\nY = 2\n')
+    assert R.fleet_name("civil-redfish", f) == "epyc10" and R.fleet_name("tolerant-swine", f) == "localhost" and R.fleet_name("other", f) == "other"
+    assert R.fleet_name("x", tmp_path / "missing") == "x"
+    real = Path(__file__).resolve().parents[1] / "fleet" / "ot-run"
+    assert R.fleet_name("civil-redfish", real) == "epyc10"                      # the pin ot-run accepts, not the node name
+    k = tmp_path / "gen" / "core__1x1"
+    k.mkdir(parents=True)
+    (k / "config.mk").write_text("x\n")
+    (k / "run_kit_kv.sh").write_text((Path(__file__).with_name("stage1_core_runner_fixture.sh.txt")).read_text())
+    assert R.find_kit(k) == (k, k / "run_kit_kv.sh") and R.find_kit(k.parent) == (k, k / "run_kit_kv.sh")
+    assert R.main([str(k.parent)]) == 0 and (k.parent / "run_kit_stage1.sh").is_file()

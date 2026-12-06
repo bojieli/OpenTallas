@@ -11780,7 +11780,7 @@ LECA=
 # (signoff.py stage1: short scan + PG connectivity) and the export spool.  env OT_STAGE=2|3 or K/stage = 2|3 is the full flow (timing).
 S1=1; ST=$(head -1 "$K/stage" 2>/dev/null); ST=${OT_STAGE:-${ST:-1}}; case "$ST" in 2|3) S1=;; esac
 # stage 1 also: no per-stage layout render (OT_LAYOUT_RENDER=0 unless set; KV-RESET: 420 s of a 3,600 s budget after GRT, blocking the next stage) and the
-# existing GRT-0116 residual retry of grt183_make.sh (one re-run of the stage with -allow_congestion when the last congestion report is small and
+# existing GRT-0116 residual retry of the GRT make wrapper (one re-run of the stage with -allow_congestion when the last congestion report is small and
 # concentrated) takes residuals up to 5,000 instead of 500 (OT_GRT_RESID_MAX; ECTLK q2 passed GRT-0116 with allow-congestion, candidates 97..3,700).
 if [ -n "$S1" ]; then echo "STAGE1-PROFILE stage 1: route + short scan + PG + export only; hold / setup repair, timing gates, LEC and merged DRC are not run (OT_STAGE=2 restores them)" | tee -a "$K/STAGE1_ADVISORY.log"; echo "STAGE1-PROFILE: LEC is stage 3" > "$K/lec_preplace.off"; fi
 if [ -z "$S1" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ] || [ -f "$K/lec_async.on" ] || [ -f "$K/lec_async.identity" ]; } && [ -f "$K/lec_async.sh" ] && [ -f "$K/lec.py" ]; then
