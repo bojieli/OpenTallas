@@ -43,3 +43,5 @@
 - 2026-12-05 21:53 UTC [CODEX-K] native5p: 5_1_grt, calibrated GRT TT -62.3 / full FF -28.65 ps, router DRC pending, fresh final DRC pending. native5m: 5_1_grt, calibrated GRT TT pending / full FF pending ps, router DRC pending, fresh final DRC pending. Final extracted timing and ROM-only merged count require the respective reports.
 
 - 2026-12-06 00:18 UTC [CODEX-K] native5p: 5_2_route in progress, calibrated GRT TT -62.3 / full FF -28.65 ps, router DRC pending, fresh final DRC pending. native5m: 5_2_route in progress, calibrated GRT TT -15.98 / full FF -3.73 ps, router DRC pending, fresh final DRC pending. Final extracted timing and ROM-only merged count require the respective reports.
+
+- 2026-12-06 02:43 UTC [CODEX-K] native5p: 5_2_route in progress, calibrated GRT TT -62.3 / full FF -28.65 ps, router DRC pending, fresh final DRC pending. native5m: 5_2_route in progress, calibrated GRT TT -15.98 / full FF -3.73 ps, router DRC pending, fresh final DRC pending. Final extracted timing and ROM-only merged count require the respective reports.
