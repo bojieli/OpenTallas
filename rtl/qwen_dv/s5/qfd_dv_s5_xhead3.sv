@@ -30,7 +30,7 @@
 // forwarding of a same-edge descriptor write dropped).
 // =====================================================================================================================
 // QC-TRANSPORT-FIX-3 11-08: N_PAD / S_PAD = extra edges on this column's N / S corridor word (bind hook qc_fabric_transport.py; 0 = as-built, no flop).
-module qfd_dv_s5_xhead3 #(parameter integer HEAD_MUT = 0, parameter integer N_PAD = 0, parameter integer S_PAD = 0, parameter integer SPLIT_STICKY_FAULT =
+module qfd_dv_s5_xhead3 #(parameter integer HEAD_MUT = 0, parameter integer N_PAD = 0, parameter integer S_PAD = 0, parameter integer LEAF_BANK_PIPE = 0, parameter integer SPLIT_STICKY_FAULT =
 `ifdef OT_QC_XH_SPLIT_FAULT
  1
 `else
@@ -204,10 +204,14 @@ module qfd_dv_s5_xhead3 #(parameter integer HEAD_MUT = 0, parameter integer N_PA
     always @(posedge ck or negedge rr[2])
         if (!rr[2]) gq_c[NGQ-1:24] <= {(NGQ-24){1'b0}}; else gq_c[NGQ-1:24] <= {(NGQ-24){gl4[7]}};
     wire g_q = gq_c[24];
-    reg [8:0] gdx;                                           // g_q delayed DX - FILL_LEAD = 9
+    // The banked leaf adds one edge between its select and response.
+    localparam integer LEAF_READ_EDGES = (LEAF_BANK_PIPE == 0) ? 0 : 1;
+    localparam integer GO_DELAY = 9 + LEAF_READ_EDGES;
+    reg [GO_DELAY-1:0] gdx;
     always @(posedge ck or negedge rr[5])
-        if (!rr[5]) gdx <= 9'd0; else gdx <= {gdx[7:0], gq_c[26]};
-    wire g_dx = gdx[8];
+        if (!rr[5]) gdx <= {GO_DELAY{1'b0}};
+        else gdx <= {gdx[GO_DELAY-2:0], gq_c[26]};
+    wire g_dx = gdx[GO_DELAY-1];
 
     // ib hold registers (ib_q for the check, ib_c + ib_c2 on the way out), enables from kept go copies
     reg [IBW-1:0] ib_q, ib_c, ib_c2;
@@ -598,7 +602,7 @@ module qfd_dv_s5_xhead3 #(parameter integer HEAD_MUT = 0, parameter integer N_PA
     // ------------------------------------------------------------------------------------------------- answers
     // delay lines QD = 8 of ph_now / (rd_now && ph_now < NE) / pool_now: 7 plain stages, the 8th as kept per-chunk
     // decoded copies (one-hot phase e < NE, valid, pool)
-    localparam integer QD = 8;
+    localparam integer QD = 8 + LEAF_READ_EDGES;
     reg  [2:0]   phl [1:QD-1];
     reg          vdl [1:QD-1];
     reg          pdl [1:QD-1];
@@ -660,15 +664,32 @@ module qfd_dv_s5_xhead3 #(parameter integer HEAD_MUT = 0, parameter integer N_PA
         if (MUT == 3) begin na = na + 1'b1; nb = nb + 1'b1; sa = sa + 1'b1; sb = sb + 1'b1; end
         if (VDc[16]) begin tn = {1'b1, nb, 1'b1, na}; ts = {1'b1, sb, 1'b1, sa}; end
         else begin tn = 8'd0; ts = 8'd0; miss = 1'b0; end
+        // A scheduled read without all four valid leaf replies has no response packet.
+        // Keep the existing sticky miss, and do not emit a stale partial answer.
+        if (LEAF_BANK_PIPE != 0 && miss) begin
+            xo = 256'd0;
+            tn = 8'd0;
+            ts = 8'd0;
+        end
     end
+    wire [IBW-1:0] answer_ib;
+    generate
+        if (LEAF_BANK_PIPE != 0) begin : g_banked_answer_ib
+            reg [IBW-1:0] ib_pipe;
+            always @(posedge ck) ib_pipe <= ib_c2;
+            assign answer_ib = ib_pipe;
+        end else begin : g_direct_answer_ib
+            assign answer_ib = ib_c2;
+        end
+    endgenerate
     (* keep = "true" *) reg [CW-1:0] n_q, s_q;
     always @(posedge ck) begin
 `ifdef OT_S5_XH3_MUT_RETAG
-        n_q <= {retag(tn, 1), xo[127:0], ib_c2, g_dx};
+        n_q <= {retag(tn, 1), xo[127:0], answer_ib, g_dx};
 `else
-        n_q <= {retag(tn, 0), xo[127:0], ib_c2, g_dx};
+        n_q <= {retag(tn, 0), xo[127:0], answer_ib, g_dx};
 `endif
-        s_q <= {retag(ts, 1), xo[255:128], ib_c2, g_dx};
+        s_q <= {retag(ts, 1), xo[255:128], answer_ib, g_dx};
     end
     generate if (N_PAD == 0) begin : g_n_nopad
         assign n_d = n_q;

@@ -1,0 +1,50 @@
+{
+  "period_ps": 833,
+  "trial": "QC r002p W4 slw_hc2__cla3497502__cl16607c7a",
+  "scope": "Extracted local receiver with archive-derived clock constraints and fresh corner-local reference measurement",
+  "reset_eco": {
+    "host": "epyc9",
+    "route_unit": "oth-ubuntu-2354778-1796577041",
+    "rcx_unit": "oth-ubuntu-1129816-1796585828",
+    "timing_unit": "oth-ubuntu-1203639-1796586086",
+    "routed_odb_sha256": "968c89a18d793aa86629bbb9868d3a731350c7e5f20255ebd0c04ef8eb7709cc",
+    "spef_sha256": "5b5a534688f083b716472c19873dd3a17866bfbd444612c21463c6e34054a316",
+    "router_metrics_sha256": "15f82c2b5345b5a8800a3d1dd117334866d34a09cfdf3b688f1c4fe0e87f42d1",
+    "router_drc_errors": 0,
+    "all_layer_short_scan": 0,
+    "fresh_drt": {
+      "unit": "oth-ubuntu-1130105-1796585828",
+      "markers": 1613,
+      "report_sha256": "3dbbe2f7afbbca5b71b8fdb138d3ae31dc8534546f441b90a13c63d6f2179d1e",
+      "advisory": true
+    },
+    "extracted_slack_ps": {
+      "tt_setup": -48.980042,
+      "ff_register_start_hold": 42.749748,
+      "ff_scalar_reset_port_hold": -48.228672
+    }
+  },
+  "banked_read_candidate": {
+    "rtl_sha256": "89eed5dd7a06cbf57e647c6712d8b2112a814d70f2a787cc32e91765b2c66c41",
+    "production_leaf_sha256": "62b4db78abecfa41b213ce4be6dea1d60049b478210880321ae5df95c8a03946",
+    "bench_sha256": "71d570955e39d70a8e67f9953ce57a0b6d710733a8a3053a9387d0501671edae",
+    "bench_cases": 8,
+    "bench_comparisons": 397184,
+    "missing_response_cycles": 164,
+    "head_parameters": {
+      "N_PAD": 3,
+      "S_PAD": 1,
+      "LEAF_BANK_PIPE": 1
+    },
+    "leaf_parameters": {
+      "NCH": 4,
+      "READ_PIN_PIPE": 1,
+      "FILL_PIPE": 1,
+      "BANK_PIPE": 1
+    },
+    "bench_host": "epyc9",
+    "bench_unit": "oth-ubuntu-3584852-1796592535",
+    "feature_latency_increment_edges": 1,
+    "full_receiver_route": "pending"
+  }
+}
