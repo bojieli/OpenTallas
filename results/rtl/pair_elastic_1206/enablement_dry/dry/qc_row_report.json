@@ -1,0 +1,31 @@
+{
+ "schema": "opentallas.row.pair_elastic.v1",
+ "die": "qwen_compute",
+ "type": "glue",
+ "module": "qfd_qc_glue_part",
+ "master": "qfd_d2d_static_ovl_sf7_obs1",
+ "define": "OT_PAIR_ELASTIC",
+ "state": "on",
+ "cells_delta": 73000,
+ "landing_store": {
+  "file": "rtl/qwen_sys/split_20261014/ot_qwen_slot_land.sv",
+  "entries": 64,
+  "flops": 35526
+ },
+ "cobind_requirements": [
+  "both dies carry OT_PAIR_ELASTIC in the same cut",
+  "pair image compiled with OT_KV_LINK_PHY = as-built hop + 5 (pair_recipe_elastic.json), CAL_OFS as derived",
+  "tools/diecomp/pair_link_latency.py check --elastic PASS on both binds (replaces the exact check)",
+  "one QC glue rebuild and one kv3_sys_c rebuild (the define changes their logic)"
+ ],
+ "fallback": "row not applied: exact package-0 image, LINK_PHY 6 / CAL_OFS -7",
+ "asbuilt": {
+  "path": "qc_asbuilt.json",
+  "defines": [
+   "OT_QFD_UP4_CK_ENTRIES",
+   "OT_S8_CROM_ALIGN",
+   "OT_QC_SRAM_MIF",
+   "OT_PAIR_ELASTIC"
+  ]
+ }
+}
