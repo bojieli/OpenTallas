@@ -10698,6 +10698,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         if _tt in ("grt", "both") and _hold_after_tt_on():     # HOLD-AFTER-TT 11-17: hold repair after the GRT TT setup repair
             shutil.copyfile(Path(__file__).with_name("hold_after_tt.sh"), kd / "hold_after_tt.sh")
             shutil.copyfile(Path(__file__).with_name("hold_after_tt_keep.py"), kd / "hold_after_tt_keep.py")
+    import stage_profile as _STG; _STG.write_kit_marker(kd)     # STAGE1-PROFILE 12-06: K/stage = gen env OT_STAGE (default 1), read by run_kit.sh
     _pps = postplace_stop_ps()       # PLACE-SETUP-STOP: run_kit measures TT setup of 3_place.odb and stops below this (flag file read by run_kit.sh)
     if probe_through():              # PROBE-THROUGH-1122: measure post-place setup at the normal stop, record it, never stop (run_kit.sh)
         _pps = -300.0 if _pps is None else _pps
@@ -11774,7 +11775,12 @@ export OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}"
 rm -f "$K/lec_preplace.off"
 if [ "${OT_PREPLACE_LEC:-0}" != 1 ] && [ "${OT_SIGNOFF_PROFILE:-minimal}" != legacy ]; then echo "R-MINIMAL: pre-place LEC dropped" > "$K/lec_preplace.off"; fi
 LECA=
-if { [ "${OT_LEC_ASYNC:-1}" != 0 ] || [ -f "$K/lec_async.on" ] || [ -f "$K/lec_async.identity" ]; } && [ -f "$K/lec_async.sh" ] && [ -f "$K/lec.py" ]; then
+# STAGE1-PROFILE 12-06 (OWNER rule 1: stage 1 = exported detailed routing only; tools/die_plan/stage_profile.py).  S1=1 (DEFAULT) runs
+# synth .. CTS .. GRT .. detail route .. 6_final.odb without hold / setup repair, timing stops, LEC or merged DRC, then the stage-1 record
+# (signoff.py stage1: short scan + PG connectivity) and the export spool.  env OT_STAGE=2|3 or K/stage = 2|3 is the full flow (timing).
+S1=1; ST=$(head -1 "$K/stage" 2>/dev/null); ST=${OT_STAGE:-${ST:-1}}; case "$ST" in 2|3) S1=;; esac
+if [ -n "$S1" ]; then echo "STAGE1-PROFILE stage 1: route + short scan + PG + export only; hold / setup repair, timing gates, LEC and merged DRC are not run (OT_STAGE=2 restores them)" | tee -a "$K/STAGE1_ADVISORY.log"; echo "STAGE1-PROFILE: LEC is stage 3" > "$K/lec_preplace.off"; fi
+if [ -z "$S1" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ] || [ -f "$K/lec_async.on" ] || [ -f "$K/lec_async.identity" ]; } && [ -f "$K/lec_async.sh" ] && [ -f "$K/lec.py" ]; then
   LECA=1; bash "$K/lec_async.sh" start "$K" "$NAME" "$IMAGE" "$MEM" "$CPUS" docker "$GOAL" || exit $?
 fi
 # KIT-OPS-1 11-13 (COORD: two serdes kits sat >1 h in a blocking inline LEC): async LEC requested but the kit has no
@@ -11782,7 +11788,7 @@ fi
 # WF-1 11-14 (COORD/OWNER: LEC is advisory under R-MINIMAL; a missing LEC script must never fail a build; it killed both TYPE-GUNIT-L1F
 # forms with exit 13): async LEC requested but the kit has no lec_async.sh = WARN, mark the in-flow LEC a no-op and go on (never the
 # blocking inline LEC, never exit 13).  The routed LEC is the advisory post-route one.
-if [ -z "$LECA" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ] || [ -f "$K/lec_async.on" ] || [ -f "$K/lec_async.identity" ]; } && [ -f "$K/lec.py" ] && [ ! -f "$K/lec_async.sh" ]; then
+if [ -z "$S1" ] && [ -z "$LECA" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ] || [ -f "$K/lec_async.on" ] || [ -f "$K/lec_async.identity" ]; } && [ -f "$K/lec.py" ] && [ ! -f "$K/lec_async.sh" ]; then
   echo "LEC_ASYNC KIT WARNING: async LEC is on but $K/lec_async.sh is missing; LEC skipped, flow continues (LEC is advisory, R-MINIMAL). Copy tools/die_plan/lec_async.sh into the kit to get the async LEC." >&2
   echo "LEC skipped: lec_async.sh missing" > "$K/lec_preplace.off"
 fi
@@ -11834,7 +11840,7 @@ KWCHILD
 )
 [ ${#CHILD_RO[@]} = 0 ] || echo "KWCHILD read-only child records: ${CHILD_RO[*]}"
 docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="${MEM}g" -v "$K":/work "${CHILD_RO[@]}" -e OT_FLOW_TAG="$FT" \
-  -e HUID=$(id -u) -e HGID=$(id -g) "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" -e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
+  -e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" "${LEC_MATCH_DOCKER[@]}" "${GRTD[@]}" -e OT_KIT_IR=${OT_KIT_IR:-defer} -e OT_LEC_HINTS_PRESEED="${OT_LEC_HINTS_PRESEED:-0}" -e OT_LEC_EARLY_COMPARE="${OT_LEC_EARLY_COMPARE:-0}" -e OT_LEC_SUPERSET_VEC="${OT_LEC_SUPERSET_VEC:-$LEC_SUPERSET_DEFAULT}" -w /OpenROAD-flow-scripts/flow "$GIMAGE" bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; \
   M='make DESIGN_CONFIG=/work/config.mk WORK_HOME=/work/run FLOW_VARIANT=base NUM_CORES=$CPUS'; ${KWRS_F}${KWRS_M}${KWRS_G}rc=0; if [ -f /work/orfs_hold_mm.py ] && grep -q 'def patch_intermediate_power' /work/orfs_hold_mm.py; then python3 -I /work/orfs_hold_mm.py /OpenROAD-flow-scripts/flow/scripts --metrics-only > /work/orfs_metrics.log 2>&1 || { cat /work/orfs_metrics.log; echo 'INTERMEDIATE_POWER optimization unavailable: full power reporting retained'; }; fi; \
   python3 -I /work/native_bb.py /OpenROAD-flow-scripts/flow/scripts/synth_preamble.tcl --physical-synth /OpenROAD-flow-scripts/flow/scripts/synth.tcl || exit 9; \
   [ ! -f /work/abc_kit.script ] || cp /work/abc_kit.script /OpenROAD-flow-scripts/flow/scripts/abc_speed.script || exit 9; \
@@ -11862,20 +11868,20 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
       if [ \$fg != 0 ]; then if [ \$FG != 0 ]; then echo 'FAIL_PREFLOOR face_guard_odb' | tee -a /work/FAIL_PREFLOOR; rc=\$fg; else echo 'WARN face_guard_odb ADVISORY (R-MINIMAL; export OT_FACE_GUARD_GATE = 1 restores the stop)'; fi; fi; fi; fi; \
   if [ \$rc = 0 ] && [ -s /work/1_synth_odb.v ] && [ \"\${OT_FLOORPLAN_REPAIR:-auto}\" = auto ]; then FPN=\$(grep -cE '^ +[^ ]+ +[^ ]+ +[(]' /work/1_synth_odb.v); FPC=\${OT_FLOORPLAN_REPAIR_MAX_INST:-1500000}; \
     if [ \"\${FPN:-0}\" -gt \"\$FPC\" ]; then M=\"\$M REMOVE_ABC_BUFFERS=1\"; echo \"OT_FLOORPLAN_REPAIR SKIPPED class=SIZE: \$FPN instances > \$FPC: the floorplan-stage repair_timing (wire-load model, every endpoint) is not run, only remove_buffers (S81 svc_lo_dsdv_svc_rs__t7: 4,992,695 instances, 45,249 endpoints, RSZ-0505 runtime 21,913 s, then 30 min per metrics report); OT_FLOORPLAN_REPAIR=on keeps it\" | tee -a /work/floorplan_repair_skipped.log; fi; fi; \
-  if [ \$rc = 0 ] && [ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh check-synth /work '$NAME'; rc=\$?; fi; \
-  if [ \$rc = 0 ] && [ -f /work/lec.py ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; } && [ ! -f /work/lec_async.ready ]; then if [ -f /work/lec_preplace.off ]; then printf '1\\necho LEC_PREPLACE_DROPPED R-MINIMAL\\n' > /work/lec_async.ready; else printf '1\\npython3 -I /work/lec.py /work --netlist %s --out /work/lec > /work/lec_run.log 2>&1\\n' \$LN > /work/lec_async.ready; fi; echo 'LEC_ASYNC: pre-route LEC runs beside the flow (lec_async.log)'; fi; \
-  if [ \$rc = 0 ] && [ -f /work/lec.py ] && [ ! -f /work/lec_preplace.off ] && [ ! -f /work/lec_async.on ] && [ ! -f /work/lec_async.identity ]; then python3 -I /work/lec.py /work --netlist \$LN --out /work/lec > /work/lec_run.log 2>&1; lr=\$?; tail -1 /work/lec_run.log; \
+  if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh check-synth /work '$NAME'; rc=\$?; fi; \
+  if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/lec.py ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; } && [ ! -f /work/lec_async.ready ]; then if [ -f /work/lec_preplace.off ]; then printf '1\\necho LEC_PREPLACE_DROPPED R-MINIMAL\\n' > /work/lec_async.ready; else printf '1\\npython3 -I /work/lec.py /work --netlist %s --out /work/lec > /work/lec_run.log 2>&1\\n' \$LN > /work/lec_async.ready; fi; echo 'LEC_ASYNC: pre-route LEC runs beside the flow (lec_async.log)'; fi; \
+  if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/lec.py ] && [ ! -f /work/lec_preplace.off ] && [ ! -f /work/lec_async.on ] && [ ! -f /work/lec_async.identity ]; then python3 -I /work/lec.py /work --netlist \$LN --out /work/lec > /work/lec_run.log 2>&1; lr=\$?; tail -1 /work/lec_run.log; \
     if [ \$lr = 1 ]; then echo 'FAIL_PREFLOOR LEC NOT EQUIVALENT (lec/lec.json)' | tee -a /work/FAIL_PREFLOOR; rc=5; elif [ \$lr != 0 ]; then echo \"LEC WARNING (exit \$lr): not proved, recorded in lec/lec.json; the flow continues\"; fi; fi; \
   if [ \$rc = 0 ] && [ -f /work/hop_census.on ] && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; }; then \$M place; rc=\$?; \
     if [ \$rc = 0 ]; then PO=\$(ls /work/run/results/asap7/*/base/3_place.odb 2>/dev/null | head -1); GATE=1 ODB=\$PO TAG='$NAME' OUT=/work/hop_census.json openroad -python -exit /work/hop_census.py > /work/hop_census.log 2>&1; hc=\$?; grep -h -E '^HOPSUM|^OT_HOP_CENSUS' /work/hop_census.log; \
       if [ \$hc != 0 ] && ! grep -q warn /work/hop_census.on; then echo 'FAIL_POSTPLACE hop census (GENBUG-5.2: zero-logic hops over reach / across a hard core, see hop_census.log)' | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=6; fi; fi; fi; \
-  if [ \$rc = 0 ] && [ -f /work/postplace_setup_stop.on ] && [ -f /work/postplace_setup_stop.py ] && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; }; then \$M place; rc=\$?; \
+  if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/postplace_setup_stop.on ] && [ -f /work/postplace_setup_stop.py ] && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; }; then \$M place; rc=\$?; \
     if [ \$rc = 0 ]; then PP3=\$(ls /work/run/results/asap7/*/base/3_place.odb 2>/dev/null | head -1); \
       if [ -n \"\$PP3\" ]; then OT_TT_SETUP_MEASURE=1 OT_POSTPLACE_WORST=1 ODB=\"\$PP3\" openroad -exit /work/tt_setup_repair.tcl > /work/postplace_setup.log 2>&1; \
         python3 -I /work/postplace_setup_stop.py --log /work/postplace_setup.log --stop \$(head -1 /work/postplace_setup_stop.on) --marker \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS) --json /work/place_setup_stop.json; ppr=\$?; \
         if [ \$ppr = 6 ] && [ ! -f /work/probe_through.on ]; then rc=6; fi; fi; fi; fi; \
   if [ \$rc = 0 ] && { [ $GOAL = cts ] || [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; }; then \
-    \$M cts SKIP_CTS_REPAIR_TIMING=\$(grep -q '^export OT_TOOLPLACE_CTS_REPAIR = 1' /work/config.mk && echo 0 || echo 1); rc=\$?; \
+    \$M cts SKIP_CTS_REPAIR_TIMING=\$([ -z \"\$OT_S1\" ] && grep -q '^export OT_TOOLPLACE_CTS_REPAIR = 1' /work/config.mk && echo 0 || echo 1); rc=\$?; \
     G5X=; G5F=\$(ls /work/run/results/asap7/*/base/5_1_grt.odb 2>/dev/null | head -1); C4F=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); \
     if [ \$rc = 0 ] && [ -n \"\$G5F\" ] && [ -n \"\$C4F\" ] && [ \"\$G5F\" -nt \"\$C4F\" ]; then G5X=1; echo \"OT_CTS_HOOKS_SKIPPED 5_1_grt.odb is newer than 4_cts.odb (resumed goal, FLOW-OPS-1000): tapbal / private_leaf / tt_setup cts / pregrt_ff_hold are not re-run, 4_cts.odb is kept so GRT is not redone on a rewritten CTS DB\" | tee -a /work/cts_hooks_skipped.log; fi; \
     if [ \$rc = 0 ] && [ -z \"\$G5X\" ] && grep -Eq '^export OT_(TAP_GRT_PRE|PINREG_PAD) = 1' /work/config.mk; then TB=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); [ -z \"\$TB\" ] || cp -p \"\$TB\" /work/4_cts_pretapbal.odb; \
@@ -11888,10 +11894,10 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
     if [ \$rc = 0 ] && [ -z \"\$G5X\" ] && [ -f /work/private_leaf.tcl ] && [ $GOAL != cts ]; then PL4=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); \
       if [ -n \"\$PL4\" ]; then cp -p \"\$PL4\" /work/4_cts_pre_leaf.odb; ODB=\"\$PL4\" OUT=\"\$PL4.pl\" openroad -exit /work/private_leaf.tcl > /work/private_leaf.log 2>&1; plrc=\$?; grep -h 'OT_PRIVATE_LEAF' /work/private_leaf.log | tail -6; \
         if [ \$plrc = 0 ] && [ -s \"\$PL4.pl\" ]; then mv -f \"\$PL4.pl\" \"\$PL4\"; else rm -f \"\$PL4.pl\"; if [ \$plrc != 0 ]; then echo \"OT_PRIVATE_LEAF FALLBACK step rc \$plrc (private_leaf.log): 4_cts.odb unchanged\" | tee -a /work/private_leaf_fallback.log; else grep -h 'OT_PRIVATE_LEAF FALLBACK' /work/private_leaf.log | tee -a /work/private_leaf_fallback.log; fi; fi; fi; fi; \
-    if [ \$rc = 0 ] && [ -z \"\$G5X\" ] && [ -f /work/tt_setup_repair.tcl ] && grep -Eq '^(cts|both)' /work/tt_setup_repair.on 2>/dev/null && [ $GOAL != cts ]; then TC4=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); \
+    if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -z \"\$G5X\" ] && [ -f /work/tt_setup_repair.tcl ] && grep -Eq '^(cts|both)' /work/tt_setup_repair.on 2>/dev/null && [ $GOAL != cts ]; then TC4=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); \
       if [ -n \"\$TC4\" ]; then cp -p \"\$TC4\" /work/4_cts_pre_tt.odb; ODB=\"\$TC4\" OUT=\"\$TC4.tt\" openroad -exit /work/tt_setup_repair.tcl > /work/tt_setup_repair.log 2>&1; trc=\$?; grep -h 'OT_TT_SETUP_REPAIR' /work/tt_setup_repair.log | tail -3; \
         if [ \$trc = 0 ] && [ -s \"\$TC4.tt\" ] && OT_TT_PATH_DUMP=/work/tt_paths_cts.tsv OT_TT_SETUP_MEASURE=1 ODB=\"\$TC4.tt\" openroad -exit /work/tt_setup_repair.tcl > /work/tt_setup_measure.log 2>&1 && ( KL=\$(python3 -I /work/tt_setup_keep.py /work/tt_setup_repair.log /work/tt_setup_measure.log); kk=\$?; echo \"\$KL\" | tee -a /work/tt_setup_keep.log; exit \$kk ); then mv -f \"\$TC4.tt\" \"\$TC4\"; elif [ \$trc != 0 ] || [ ! -s \"\$TC4.tt\" ]; then rm -f \"\$TC4.tt\"; ST=TCL_ERROR; [ \$trc -ge 128 ] && ST=CRASH; [ \$trc = 0 ] && ST=NO_OUTPUT; echo \"FAIL_POSTCTS CTS_REPAIR_\$ST tt_setup_repair step rc \$trc (tt_setup_repair.log: \$(grep -h -m1 -E '^(\\[ERROR|Error)' /work/tt_setup_repair.log | cut -c1-160)): the CTS repair did not run; 4_cts.odb is UNREPAIRED and is not sent to GRT\" | tee -a /work/tt_setup_repair_fallback.log \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=4; else rm -f \"\$TC4.tt\"; echo \"OT_TT_SETUP_REPAIR FALLBACK keep step (measure / keep decision, tt_setup_keep.log): 4_cts.odb unchanged\" | tee -a /work/tt_setup_repair_fallback.log; fi; fi; fi; \
-    if [ \$rc = 0 ]; then C=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); S=\$(ls /work/run/results/asap7/*/base/4_cts.sdc 2>/dev/null | head -1); \
+    if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ]; then C=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); S=\$(ls /work/run/results/asap7/*/base/4_cts.sdc 2>/dev/null | head -1); \
       PLIBS=\"\$(\$M print-BC_LIB_FILES 2>/dev/null | sed -n 's/^BC_LIB_FILES *[:=] *//p')\" ODB=\"\$C\" SDC=\"\$S\" PLATFORM_DIR=/OpenROAD-flow-scripts/flow/platforms/asap7 \
         OT_VCLK_TT=\$(sed -n 's/^export OT_VCLK_TT = //p' /work/config.mk) OT_VCLK_FF=\$(sed -n 's/^export OT_VCLK_FF = //p' /work/config.mk) \
         OT_HOLD_IN_MIN=\$(sed -n 's/^export OT_HOLD_IN_MIN = //p' /work/config.mk) OT_HOLD_OUT_MIN=\$(sed -n 's/^export OT_HOLD_OUT_MIN = //p' /work/config.mk) \
@@ -11900,7 +11906,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
         LAYER_PARASITICS_FILE=\$(sed -n 's/^export LAYER_PARASITICS_FILE = //p' /work/config.mk) \
         openroad -exit /work/hold_gate.tcl > /work/hold_gate.log 2>&1; rc=\$?; tail -3 /work/hold_gate.log; \
       if [ \$rc != 0 ]; then { grep -h 'OT_HOLD_GATE FAIL' /work/hold_gate.log || echo 'NOT RUN (no OT_HOLD_GATE verdict, see hold_gate.log)'; } | sed 's/^/FAIL_POSTCTS FF structural hold gate: /' | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=4; fi; fi; fi; \
-  if [ \$rc = 0 ] && [ -z \"\$G5X\" ] && { [ $GOAL = route ] || [ $GOAL = grt ] || [ $GOAL = finish ]; } && grep -q '^export OT_PREGRT_FF_HOLD = 1' /work/config.mk; then C=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); S=\$(ls /work/run/results/asap7/*/base/4_cts.sdc 2>/dev/null | head -1); \
+  if [ \$rc = 0 ] && [ -z \"\$G5X\" ] && { [ $GOAL = route ] || [ $GOAL = grt ] || [ $GOAL = finish ]; } && [ -z \"\$OT_S1\" ] && grep -q '^export OT_PREGRT_FF_HOLD = 1' /work/config.mk; then C=\$(ls /work/run/results/asap7/*/base/4_cts.odb 2>/dev/null | head -1); S=\$(ls /work/run/results/asap7/*/base/4_cts.sdc 2>/dev/null | head -1); \
     PLIBS=\"\$(\$M print-BC_LIB_FILES 2>/dev/null | sed -n 's/^BC_LIB_FILES *[:=] *//p')\" TLIBS=\"\$(\$M print-TC_LIB_FILES 2>/dev/null | sed -n 's/^TC_LIB_FILES *[:=] *//p')\" ODB=\"\$C\" SDC=\"\$S\" PLATFORM_DIR=/OpenROAD-flow-scripts/flow/platforms/asap7 \
       OT_VCLK_TT=\$(sed -n 's/^export OT_VCLK_TT = //p' /work/config.mk) OT_VCLK_FF=\$(sed -n 's/^export OT_VCLK_FF = //p' /work/config.mk) \
       OT_HOLD_IN_MIN=\$(sed -n 's/^export OT_HOLD_IN_MIN = //p' /work/config.mk) OT_HOLD_OUT_MIN=\$(sed -n 's/^export OT_HOLD_OUT_MIN = //p' /work/config.mk) \
@@ -11911,7 +11917,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
     rm -f \"\$C.pg_tmp\"; if [ \$pgrc -ge 128 ]; then echo \"OT_PREGRT_FF_HOLD CRASH step rc \$pgrc (pregrt_ff_hold.log): the tool died (signal \$((pgrc-128))); 4_cts.odb is the UNREPAIRED copy and is not sent to GRT\" | tee -a /work/pregrt_ff_hold_fallback.log; echo \"FAIL_POSTCTS pregrt_ff_hold crashed rc \$pgrc (pregrt_ff_hold.log): no unrepaired 4_cts.odb goes to GRT\" | tee -a /work/FAIL_POSTCTS; rc=9; \
     elif [ \$pgrc != 0 ]; then echo \"OT_PREGRT_FF_HOLD FALLBACK step rc \$pgrc (pregrt_ff_hold.log): 4_cts.odb unchanged, the in-flow GRT hold repair takes the whole debt\" | tee -a /work/pregrt_ff_hold_fallback.log; echo \"PREGRT_HOLD_FALLBACK tool rc \$pgrc: 4_cts.odb unchanged (pregrt_ff_hold.log)\" | tee -a /work/pregrt_ff_hold_fallback.log; \
     elif grep -q 'OT_PREGRT_FF_HOLD FALLBACK' /work/pregrt_ff_hold.log; then grep -h 'OT_PREGRT_FF_HOLD FALLBACK' /work/pregrt_ff_hold.log | tail -1 | sed 's/^.*OT_PREGRT_FF_HOLD FALLBACK */PREGRT_HOLD_FALLBACK guard /' | tee -a /work/pregrt_ff_hold_fallback.log; fi; fi; \
-  HM=; if [ \$rc = 0 ] && [ ! -f /work/HOLD_SKIPPED_SETUP ]; then HMR=\$(\$M print-OT_HOLD_FF_MARGIN 2> /work/hold_margin_read.log); hmr=\$?; \
+  HM=; if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ ! -f /work/HOLD_SKIPPED_SETUP ]; then HMR=\$(\$M print-OT_HOLD_FF_MARGIN 2> /work/hold_margin_read.log); hmr=\$?; \
     if [ \$hmr != 0 ]; then cat /work/hold_margin_read.log; echo 'FAIL_POSTCTS hold margin Make read' | tee -a /work/FAIL_POSTCTS; rc=9; \
     else HM=\$(printf '%s\\n' \"\$HMR\" | sed -nE 's/^OT_HOLD_FF_MARGIN[[:space:]]*[:=][[:space:]]*//p'); \
       if [ -n \"\$HM\" ] && ! python3 -c 'import math,re,sys; s=sys.argv[1].strip(); valid=re.fullmatch(r\"[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]+)?\",s); x=float(s) if valid else float(\"nan\"); sys.exit(not math.isfinite(x))' \"\$HM\" > /work/hold_margin_value.log 2>&1; then \
@@ -11937,19 +11943,20 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
       else grep -h OT_POSTCTS_GATE /work/postcts_gate_*.log | sed 's/^/OT_POSTCTS_ADVISORY pre-route insertion gate (not a stop, OWNER 11-03 19:12; signoff.json insertion_band): /' | tee -a /work/postcts_advisory.log; fi; fi; fi; \
   if [ \$rc = 0 ] && { [ $GOAL = grt ] || [ $GOAL = route ] || [ $GOAL = finish ]; }; then \
     if [ -z \"\$HM\" ]; then \
-      if grep -q '^export OT_GRT_NONPORT_HOLD = 1' /work/config.mk; then \
+      if [ -n \"\$OT_S1\" ]; then echo 'STAGE1-PROFILE GRT without hold / setup repair (SKIP_INCREMENTAL_REPAIR=1; timing is stage 2)' | tee -a /work/STAGE1_ADVISORY.log; \$M grt SKIP_INCREMENTAL_REPAIR=1; rc=\$?; \
+      elif grep -q '^export OT_GRT_NONPORT_HOLD = 1' /work/config.mk; then \
         MF=\$M; if [ -f /work/macro_ff_repair.mk ]; then MF=\"\$M DESIGN_CONFIG=/work/macro_ff_repair.mk\"; fi; \
         GRT_SKIP=; if [ -f /work/HOLD_SKIPPED_SETUP ]; then GRT_SKIP=SKIP_INCREMENTAL_REPAIR=1; fi; \
         OT_VCLK_CORNER=ff \$MF grt CORNER=BC CORNERS=bc \$GRT_SKIP; rc=\$?; \
       else \$M grt; rc=\$?; fi; \
     fi; \
-    if [ \$rc = 0 ]; then python3 -I /work/legacy_gate.py /work grt; rc=\$?; \
+    if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ]; then python3 -I /work/legacy_gate.py /work grt; rc=\$?; \
       if [ \$rc != 0 ]; then echo 'FAIL_POSTCTS final GRT released TT/FF policy (grt_policy.json)' | tee -a \$( [ -f /work/probe_through.on ] && echo /work/PROBE_STOPS.log || echo /work/FAIL_POSTCTS); [ -f /work/probe_through.on ] || rc=6; fi; fi; fi; \
   if [ \$rc = 0 ] && [ $GOAL != grt ]; then \$M $GOAL; rc=\$?; fi; \
   if [ \$rc = 0 ] && [ $GOAL = place ] && [ -f /work/postplace_measure.on ]; then PPM=\$(ls /work/run/results/asap7/*/base/3_place.odb 2>/dev/null | head -1); \
     if [ -n \"\$PPM\" ]; then OT_TT_SETUP_MEASURE=1 OT_POSTPLACE_WORST=1 ODB=\"\$PPM\" openroad -exit /work/tt_setup_repair.tcl > /work/postplace_setup.log 2>&1; \
       python3 -I /work/postplace_setup_stop.py --log /work/postplace_setup.log --report-only --json /work/place_setup_stop.json; fi; fi; \
-  if [ \$rc = 0 ] && [ -f /work/core_infra_post.v ] && [ -f /work/lec.py ]; then python3 -I /work/lec.py /work --netlist /work/core_infra_post.v --out /work/lec_post > /work/lec_post.log 2>&1; lr=\$?; tail -1 /work/lec_post.log; \
+  if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/core_infra_post.v ] && [ -f /work/lec.py ]; then python3 -I /work/lec.py /work --netlist /work/core_infra_post.v --out /work/lec_post > /work/lec_post.log 2>&1; lr=\$?; tail -1 /work/lec_post.log; \
     if [ \$lr != 0 ]; then echo \"FAIL_POSTPLACE clock-gate copy LEC exit \$lr (lec_post/lec.json): copies not proved equivalent\" | tee -a /work/FAIL_POSTCTS; rc=5; fi; fi; \
   if [ \$rc = 0 ] && [ $GOAL = route ]; then \$M do-finish; rc=\$?; fi; \
   if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then if grep -q '^export BC_LIB_FILES' /work/config.mk; then \$M do-generate_abstract \"CORNERS=tc bc\"; else \$M do-generate_abstract; fi; rc=\$?; fi; \
@@ -11962,11 +11969,11 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
         python3 -I /work/abstract_exact.py form --base \"\$L.blanket\" --detail /work/abstract_exact_b0.lef --out \"\$L\" --receipt /work/abstract_exact_receipt.json >> /work/abstract_exact.log 2>&1; ar=\$?; \
         [ \$ar = 2 ] && cp \"\$L.blanket\" \"\$L\"; echo \"ABSTRACT_EXACT rc \$ar \$L\" | tee -a /work/abstract_exact.log; rm -f /work/abstract_exact_b0.lef; \
       else echo \"ABSTRACT_EXACT export failed \$L (blanket view kept)\" | tee -a /work/abstract_exact.log; fi; done; fi; \
-  if [ \$rc = 0 ] && [ -f /work/merged_gds_drc.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then python3 -I /work/merged_gds_drc.py kit --kit /work --local > /work/merged_gds_drc.log 2>&1; echo \"MERGED_GDS_DRC rc \$? (/work/merged_gds_drc/verdict.json; signoff.py gates it when an exact-abstract view is bound)\" | tee -a /work/merged_gds_drc.log; fi; \
+  if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/merged_gds_drc.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then python3 -I /work/merged_gds_drc.py kit --kit /work --local > /work/merged_gds_drc.log 2>&1; echo \"MERGED_GDS_DRC rc \$? (/work/merged_gds_drc/verdict.json; signoff.py gates it when an exact-abstract view is bound)\" | tee -a /work/merged_gds_drc.log; fi; \
   if [ \$rc = 0 ] && [ -f /work/serdes_final_bind.on ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then bash /work/serdes_final_bind.sh post >> /work/serdes_final_bind.log 2>&1; echo \"SERDES_FINAL_BIND post rc \$?\" | tee -a /work/serdes_final_bind.log; fi; \
   O=\$(ls /work/run/results/asap7/*/base/5_route.odb /work/run/results/asap7/*/base/6_final.odb 2>/dev/null | tail -1); \
   if [ \$rc = 0 ] && [ $GOAL != grt ] && [ -n \"\$O\" ]; then ODB=\$O PINS=/work/audit_pins.json OUT=/work/pin_audit.json openroad -python -exit /work/pin_audit.py; rc=\$?; fi; \
-  if [ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh wait /work '$NAME' '$GOAL' \$rc; fi; chown -R \$HUID:\$HGID /work; exit \$rc" > "$K/run_$GOAL.log" 2>&1
+  if [ -z \"\$OT_S1\" ] && [ -f /work/lec_async.sh ] && { [ -f /work/lec_async.on ] || [ -f /work/lec_async.identity ]; }; then bash /work/lec_async.sh wait /work '$NAME' '$GOAL' \$rc; fi; chown -R \$HUID:\$HGID /work; exit \$rc" > "$K/run_$GOAL.log" 2>&1
 rc=$?
 [ -z "$LECA" ] || rc=$(bash "$K/lec_async.sh" finish "$K" "$rc" 5 "$NAME" "$GOAL")
 if [ -n "$GRTM" ] && [ $rc = 0 ]; then GL=$(ls "$K"/run/logs/asap7/*/base/5_1_grt.log 2>/dev/null | tail -1)  # GRTM
@@ -11993,7 +12000,13 @@ if [ $rc != 0 ] && ! ls "$K"/FAIL_* >/dev/null 2>&1; then
   echo "FAIL_route ${FE:-make exit $rc (see run_$GOAL.log)}" | tee -a "$K/FAIL_route"
 fi
 # Route success alone is not sign-off. Preserve previous failed verdicts.
-if [ $rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then
+if [ $rc = 0 ] && [ -n "$S1" ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then
+  # STAGE1-PROFILE: the stage-1 record (router DRC count, all-layer short scan, PG connectivity, database sha256) + export spool; never changes rc
+  S1O="$K/stage1"; [ ! -e "$S1O/signoff.json" ] || S1O="$K/stage1_$(date +%Y%m%d_%H%M%S)_$$"
+  SIGNOFF_DOCKER=${SIGNOFF_DOCKER:-docker} python3 -I "$K/signoff.py" stage1 --run-dir "$K/run" --kit "$K" --out "$S1O" --image "$IMAGE" > "$S1O.log" 2>&1
+  grep -E '^STAGE1|^AUTO_EXPORT|^  - ' "$S1O.log" | head -12
+fi
+if [ $rc = 0 ] && [ -z "$S1" ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then
   SO="$K/signoff"; [ ! -e "$SO/signoff.json" ] || SO="$K/signoff_$(date +%Y%m%d_%H%M%S)_$$"
   # KW-FIX-32 11-07 (COORD 19:0x, FLOW-CHILD-ETM-CONTEXT at sign-off, DIE-HBM-89 q_spb2 vE): signoff.py runs on the
   # host and counts an unexpanded child ETM only with the parent flow tag; give it the GRT gate's FT (env, else

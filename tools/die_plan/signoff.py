@@ -3943,6 +3943,70 @@ def droop_check_tcl(disc, margins_path=None):
     return DD.derate_tcl(fr, cls["wire"] if cls else ()), info
 
 
+STAGE1_PROFILE = "stage1"
+
+
+def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior=None, scan=None, pg=None):
+    """STAGE1-PROFILE 12-06 (OWNER rule 1: stage 1 = exported detailed routing only): the stage-1 record of ONE routed database, written
+    as <out>/signoff.json so the exporter reads it like any record.  It carries exactly what tier ROUTED asks for (auto_export.routed_tier_pass):
+    the router DRC count from 5_2_route.json (any value), the all-layer short scan of THIS database (odb sha256 bound), PG connectivity,
+    inputs.odb_sha256.  No timing, no LEC, no merged DRC: profile "stage1", verdict NOT SIGNED always (never counted as signed off).
+    The same call is the BACKFILL of a routed database whose record lacks the scan / PG result (prior = that record: its DRC count is
+    used when the route metrics are gone).  tier ROUTED = scan PASS with 0 shorts and PG PASS; anything else is NOT-ROUTED with reasons.
+    scan / pg: injectable runners (tests).  -> the record."""
+    import socket
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    rc_ = route_counts(disc) if disc.get("metrics") is not None else dict(drc=None, drc_source=None)
+    drc, src = rc_.get("drc"), rc_.get("drc_source")
+    pr = prior if isinstance(prior, dict) else {}
+    if drc is None and isinstance(((pr.get("checks") or {}).get("drc") or {}).get("count"), (int, float)):
+        drc, src = (pr["checks"]["drc"]["count"], str(pr["checks"]["drc"].get("source") or "prior record"))
+    ss = (scan or run_short_scan)(disc, out, image, docker)
+    pgc = (pg or run_pg_connectivity)(disc, out, image, docker)
+    ss, pgc = (ss if isinstance(ss, dict) else {}), (pgc if isinstance(pgc, dict) else {})
+    odb = disc.get("odb")
+    sha = ss.get("odb_sha256") or (_sha_file(odb) if odb and Path(odb).is_file() else None)
+    why = []
+    if not isinstance(drc, (int, float)) or "5_2_route" not in str(src or ""):
+        why.append(f"drc: router DRC count from 5_2_route.json not recorded ({drc!r} from {src!r})")
+    if ss.get("verdict") != "PASS" or ss.get("shorts") != 0:
+        why.append(f"short_scan: {ss.get('verdict')} shorts {ss.get('shorts')!r} {ss.get('reason') or ''}".rstrip())
+    if pgc.get("verdict") != "PASS" or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
+        why.append(f"pg_connectivity: {pgc.get('verdict')} {pgc.get('reason') or ''}".rstrip())
+    tier = "ROUTED" if not why else "NOT-ROUTED"
+    rec = dict(schema=SCHEMA, profile=STAGE1_PROFILE, stage=1, name=name or pr.get("name") or disc.get("design") or Path(disc["base"]).name,
+               generated=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), host=socket.gethostname(),
+               verdict="NOT SIGNED", tier=tier,
+               reasons=why + ["stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)"],
+               inputs=dict(base=disc.get("base"), odb=odb, odb_sha256=sha, kit=disc.get("kit"), design=disc.get("design")),
+               checks=dict(drc=dict(count=drc, source=src, verdict="INFO"), short_scan=ss, pg_connectivity=pgc),
+               pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"))
+    (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
+    return rec
+
+
+def cmd_stage1(a):
+    base = Path(a.base).resolve() if a.base else find_base(a.run_dir)
+    disc = discover(base, kit=a.kit, record=a.record)
+    prior = None
+    if a.record:
+        try:
+            prior = json.loads(Path(a.record).read_text())
+        except (OSError, ValueError) as exc:
+            print(f"STAGE1 prior record unreadable ({exc}); going on without it")
+    rec = stage1_record(disc, a.out, image=a.image, docker=a.docker, name=a.name, prior=prior)
+    ss, pgc = rec["checks"]["short_scan"], rec["checks"]["pg_connectivity"]
+    print(f"STAGE1 {rec['tier']} {rec['name']} router DRC {rec['checks']['drc']['count']} ({rec['checks']['drc']['source']}), "
+          f"short scan {ss.get('verdict')} shorts {ss.get('shorts')}, pg {pgc.get('verdict')}, odb sha256 {str(rec['inputs']['odb_sha256'])[:16]} "
+          f"-> {Path(a.out) / 'signoff.json'}")
+    for r in rec["reasons"]:
+        print(f"  - {r}")
+    if rec["tier"] == "ROUTED":
+        auto_export_enqueue(Path(a.out) / "signoff.json", rec)
+    return 0 if rec["tier"] == "ROUTED" else 3
+
+
 def auto_export_enqueue(signoff, rec):
     """AUTO-EXPORT-1118 (OWNER r711): an R-MINIMAL SIGNED record is spooled for the hub export to AGIdock + rtx-pro
     (tools/autopilot/auto_export.py drain).  Inline, not a bundle import, so every kit copy of signoff.py carries it.
@@ -3954,7 +4018,8 @@ def auto_export_enqueue(signoff, rec):
         # before, every macro block waited for the 6-hourly scan to be exported at all.
         why = rec.get("reasons") or []
         mgd_only = rec.get("verdict") == "NOT SIGNED" and why and all(str(r).startswith("merged_gds_drc: NOT RUN") for r in why)
-        if rec.get("profile") != "minimal" or not (rec.get("verdict") == "SIGNED" or mgd_only) or os.environ.get("OT_AUTO_EXPORT", "1") == "0":
+        stage1 = rec.get("profile") == STAGE1_PROFILE and rec.get("tier") == "ROUTED"     # STAGE1-PROFILE: a routed stage-1 record is spooled as tier ROUTED
+        if os.environ.get("OT_AUTO_EXPORT", "1") == "0" or not (stage1 or (rec.get("profile") == "minimal" and (rec.get("verdict") == "SIGNED" or mgd_only))):
             return None
         if "PYTEST_CURRENT_TEST" in os.environ and not os.environ.get("OT_AUTO_EXPORT_SPOOL"):
             return None
@@ -4139,6 +4204,17 @@ def main(argv=None):
     r.add_argument("--droop-check", action="store_true",
                    help="12.4a b2 INFO: also re-time TT setup at the 0.665 V droop (data_droop.py class derate); "
                         "recorded as info_droop665, never a reason (cores with TT setup slack < 25 ps)")
+    s1 = sub.add_parser("stage1", help="STAGE1-PROFILE: stage-1 record (router DRC count + all-layer short scan + PG connectivity) of a routed "
+                        "database, spooled for the tier ROUTED export; also the backfill of a record without scan / PG (--record)")
+    g1 = s1.add_mutually_exclusive_group(required=True)
+    g1.add_argument("--run-dir")
+    g1.add_argument("--base")
+    s1.add_argument("--kit")
+    s1.add_argument("--record", help="prior sign-off record of the same database (backfill: name and DRC count are carried)")
+    s1.add_argument("--name")
+    s1.add_argument("--out", required=True)
+    s1.add_argument("--image", default=IMAGE)
+    s1.add_argument("--docker", default=os.environ.get("SIGNOFF_DOCKER", "sudo docker"))
     v = sub.add_parser("verdict")
     v.add_argument("record")
     v.add_argument("--insertion-target", type=float)
@@ -4170,6 +4246,8 @@ def main(argv=None):
         return 1 if lp else 0
     if a.cmd == "refresh-coverage":
         return cmd_refresh_coverage(a)
+    if a.cmd == "stage1":
+        return cmd_stage1(a)
     if a.cmd == "bundle":
         print("SIGNOFF_BUNDLE " + " ".join(copy_signoff_bundle(a.out, extra=a.extra)))
         return 0

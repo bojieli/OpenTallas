@@ -1,0 +1,104 @@
+"""STAGE1-PROFILE: the stage-1 record (signoff.py stage1) passes the exporter's tier ROUTED predicate and is spooled; run_kit.sh stage switch."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import gen_phys
+import signoff
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "autopilot"))
+SHA = "ab" * 32
+
+
+def _disc(tmp_path, drc=7):
+    base = tmp_path / "run" / "results" / "asap7" / "d" / "base"
+    base.mkdir(parents=True)
+    (base / "6_final.odb").write_bytes(b"odb")
+    m = tmp_path / "5_2_route.json"
+    m.write_text(json.dumps({"detailedroute__route__drc_errors": drc}))
+    return dict(base=str(base), odb=str(base / "6_final.odb"), kit=str(tmp_path), design="d", metrics={"5_2_route.json": str(m)}, record=None)
+
+
+def _scan(shorts=0, verdict="PASS"):
+    return lambda disc, out, image, docker: dict(verdict=verdict, shorts=shorts, odb_sha256=SHA, shapes=10)
+
+
+def _pg(verdict="PASS"):
+    return lambda disc, out, image, docker: dict(verdict=verdict, macros_without_supply_pin=0, open_macro_supply_iterms=0)
+
+
+def test_routed_record_passes_export_predicate_and_is_never_signed(tmp_path):
+    import auto_export
+    rec = signoff.stage1_record(_disc(tmp_path), tmp_path / "stage1", scan=_scan(), pg=_pg())
+    assert rec["tier"] == "ROUTED" and rec["verdict"] == "NOT SIGNED" and rec["profile"] == "stage1"
+    assert rec["checks"]["drc"] == dict(count=7, source="5_2_route.json", verdict="INFO")      # DRC open still exports as ROUTED
+    assert rec["inputs"]["odb_sha256"] == SHA
+    stored = json.loads((tmp_path / "stage1" / "signoff.json").read_text())
+    assert auto_export.routed_tier_pass(stored) is True
+    assert not auto_export.r_minimal_pass(stored) and not auto_export.metadata_only_pass(stored)
+
+
+def test_shorts_or_unpowered_is_not_routed(tmp_path):
+    import auto_export
+    a = signoff.stage1_record(_disc(tmp_path), tmp_path / "a", scan=_scan(3, "FAIL"), pg=_pg())
+    b = signoff.stage1_record(_disc(tmp_path / "x"), tmp_path / "b", scan=_scan(), pg=_pg("NOT RUN"))
+    assert a["tier"] == b["tier"] == "NOT-ROUTED"
+    assert any(r.startswith("short_scan:") for r in a["reasons"]) and any(r.startswith("pg_connectivity:") for r in b["reasons"])
+    assert not auto_export.routed_tier_pass(a) and not auto_export.routed_tier_pass(b)
+
+
+def test_backfill_carries_prior_drc_when_metrics_are_gone(tmp_path):
+    d = _disc(tmp_path)
+    d["metrics"] = {}
+    prior = dict(name="t1", checks=dict(drc=dict(count=0, source="5_2_route.json")))
+    rec = signoff.stage1_record(d, tmp_path / "s", prior=prior, scan=_scan(), pg=_pg())
+    assert rec["tier"] == "ROUTED" and rec["name"] == "t1" and rec["checks"]["drc"]["count"] == 0
+    assert signoff.stage1_record(d, tmp_path / "s2", scan=_scan(), pg=_pg())["tier"] == "NOT-ROUTED"      # no DRC count anywhere
+
+
+def test_spool_takes_stage1_routed_only(tmp_path, monkeypatch):
+    monkeypatch.setenv("OT_AUTO_EXPORT_SPOOL", str(tmp_path / "spool"))
+    monkeypatch.delenv("OT_AUTO_EXPORT", raising=False)
+    rec = signoff.stage1_record(_disc(tmp_path), tmp_path / "stage1", scan=_scan(), pg=_pg())
+    p = signoff.auto_export_enqueue(tmp_path / "stage1" / "signoff.json", rec)
+    assert p and json.loads(Path(p).read_text())["signoff"].endswith("stage1/signoff.json")
+    bad = dict(rec, tier="NOT-ROUTED")
+    assert signoff.auto_export_enqueue(tmp_path / "stage1" / "signoff.json", bad) is None
+
+
+def test_run_kit_stage_switch():
+    rk = gen_phys.RUN_KIT
+    assert subprocess.run(["bash", "-n"], input=rk, capture_output=True, text=True).returncode == 0
+    assert 'S1=1; ST=$(head -1 "$K/stage" 2>/dev/null); ST=${OT_STAGE:-${ST:-1}}; case "$ST" in 2|3) S1=;; esac' in rk
+    assert '-e OT_S1="$S1"' in rk and "$M grt SKIP_INCREMENTAL_REPAIR=1" in rk.replace("\\", "")
+    assert '"$K/signoff.py" stage1 --run-dir "$K/run" --kit "$K" --out "$S1O"' in rk
+    flat = rk.replace("\\", "")
+    for step in ("/work/hold_gate.tcl", "/work/pregrt_ff_hold.tcl", "legacy_gate.py /work grt", "python3 -I /work/merged_gds_drc.py kit", "bash /work/lec_async.sh wait",
+                 "print-OT_HOLD_FF_MARGIN"):
+        lines = flat.splitlines()
+        i = next(n for n, x in enumerate(lines) if step in x)
+        assert any('[ -z "$OT_S1" ]' in x for x in lines[max(0, i - 8):i + 1]), step
+
+
+def _switch(env_stage, kit_stage, tmp_path):
+    k = tmp_path / "k"
+    k.mkdir(exist_ok=True)
+    if kit_stage:
+        (k / "stage").write_text(kit_stage + "\n")
+    elif (k / "stage").exists():
+        (k / "stage").unlink()
+    line = next(x for x in gen_phys.RUN_KIT.splitlines() if x.startswith("S1=1; ST="))
+    env = {"PATH": "/usr/bin:/bin", "K": str(k)}
+    if env_stage:
+        env["OT_STAGE"] = env_stage
+    return subprocess.run(["bash", "-c", line + '; echo "[$S1]"'], env=env, capture_output=True, text=True).stdout.strip()
+
+
+def test_stage_switch_default_is_stage1(tmp_path):
+    assert _switch(None, None, tmp_path) == "[1]"
+    assert _switch(None, "1", tmp_path) == "[1]"
+    assert _switch(None, "2", tmp_path) == "[]"
+    assert _switch("2", None, tmp_path) == "[]"
+    assert _switch("1", "2", tmp_path) == "[1]"        # env wins
+    assert _switch("junk", None, tmp_path) == "[1]"
