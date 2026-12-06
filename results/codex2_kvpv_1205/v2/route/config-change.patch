@@ -1,0 +1,9 @@
+--- /srv/opentallas-scratch2/claude/K2/s_kv3_pv_v2/work/gen/kv3_pv_v2/config.mk	2026-12-02 06:19:22.511169505 +0000
++++ kit/config.mk	2026-12-06 02:12:28.784129785 +0000
+@@ -176,3 +176,6 @@
+ export OT_STAGEBAL_UNCHAIN_TREE = 1
+ export OT_GRT_MEASURED_HOLD = 1
+ export OT_SIGNOFF_SDC_SHA = 0379454c523ac472
++
++# Whole-type exact-abstract route screen. Full signal GRT must close before repair.
++override export GLOBAL_ROUTE_ARGS = -congestion_report_iter_step 5 -verbose -congestion_iterations 60

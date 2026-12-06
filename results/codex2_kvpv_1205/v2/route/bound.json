@@ -1,0 +1,47 @@
+{
+  "kv3_pv_pair": {
+    "instances": 8,
+    "pins": 1670,
+    "clock_classes_restored": [
+      "s1__clk[0]"
+    ],
+    "obs_before": 10221,
+    "obs_after": 251529,
+    "layers": [
+      "M4",
+      "M5"
+    ],
+    "base_sha256": "25ada09fdd3be06646804a725d7d828bf962fdc92e2f6c5458c1f2f1d7c2fa39",
+    "out_sha256": "6216df818b34a867da5f8caec47a6a71a45486807366f62c60cfbf1976217ace"
+  },
+  "kv_cland_w259_ns_fce84": {
+    "instances": 4,
+    "pins": 543,
+    "clock_classes_restored": [
+      "clk",
+      "fclk"
+    ],
+    "obs_before": 7,
+    "obs_after": 15313,
+    "layers": [
+      "M4",
+      "M5"
+    ],
+    "base_sha256": "4b25c2cf530025eeb67f8b38ad0ac76902880371f66ed19ecc8be8a06b212187",
+    "out_sha256": "b3b83d05bbab235c41ab11bcbf8ad699b8ec986bc88ab8a38b32e03c87937640"
+  },
+  "ot_qwen_tp8_pv_join_t": {
+    "instances": 2,
+    "pins": 4623,
+    "clock_classes_restored": [
+      "clk"
+    ],
+    "obs_before": 7,
+    "obs_after": 39237,
+    "layers": [
+      "M5"
+    ],
+    "base_sha256": "dd2dfba96f1989dd9381274a92e885b312b490fa7c5d7586d8796f49d0dd34a0",
+    "out_sha256": "22a1da211a7d9dadd58ee989f618a5624b6830717b2798179e392bd9d0dfe503"
+  }
+}

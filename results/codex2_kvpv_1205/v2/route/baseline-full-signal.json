@@ -1,0 +1,11 @@
+{
+  "clock_nets": 4148,
+  "signal_nets": 430610,
+  "reserved_clock_runs": 86826,
+  "clock_demand": 326570,
+  "clock_overflow": 0,
+  "signal_demand": 31751323,
+  "signal_overflow": 16172,
+  "signal_max_h": 20,
+  "signal_max_v": 19
+}
