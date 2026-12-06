@@ -1,0 +1,18 @@
+{
+  "stage": "post-CTS",
+  "odb_sha256": "223f5b9c492fa8b46e30c133a3c4561079a3be3771fd8566566a43d1323901ca",
+  "all_layer_short_scan": {
+    "shapes": 41219225,
+    "shorts": 0,
+    "by_layer": {},
+    "examples": [],
+    "net_pairs": 0
+  },
+  "direct_check_on_untouched_database": "DRT-0001: GCELLGRID is undefined",
+  "fresh_drt_check": {
+    "gcellgrid": "created in memory only, X 1584 and Y 2608 with 540 DBU step",
+    "markers": 0,
+    "marker_report_bytes": 0
+  },
+  "router_5_2_record": null
+}

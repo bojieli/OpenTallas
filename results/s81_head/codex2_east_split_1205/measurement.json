@@ -1,4 +1,5 @@
 {
+  "qualification": "WITHDRAWN: inherited pre-split tap rows; archived diagnostic only",
   "die": "s81_head",
   "partition": "hd_lep0N",
   "analysis": "post-CTS, propagated clocks and calibrated placement-estimated RC",
@@ -15,21 +16,6 @@
     "TT_setup_ps": -108.627,
     "FF_hold_ps": 7.8953,
     "verdict": "FAIL"
-  },
-  "accepted_eco": {
-    "method": "kit RC, golden SDC, real clocks propagated, FF vclk and tap overlay; repair_timing -hold -hold_margin 2 -max_buffer_percent 35 -allow_setup_violations, detailed_placement, check_placement, PG rebind and assert",
-    "additional_cycles_in_R_ECO": 0,
-    "added_cell_area_um2_from_liberty": 196.36344,
-    "open_pg_iterms": 0,
-    "structural_equivalence": {
-      "compared_nets": 135444,
-      "compared_pins": 336133,
-      "inserted": {
-        "HB4xp67_ASAP7_75t_R": 1924
-      },
-      "original_instances": 172088,
-      "verdict": "PASS"
-    }
   },
   "split_bench": {
     "positive": "PASS",
@@ -64,5 +50,20 @@
     "driver/calinside.sh": "32c88a3f3e8c9f5ba8e366fd0d5229ef18c3633e3a46940394f00ee08f05bbe8",
     "driver/calibrated.sh": "3eb634938b506d64896c6d92b755234a7f4b4143b5665f8e13a5d5977e43f485",
     "equivalence/check.py": "3507c690ec41aaf5060a31e373cb139f611b96f8975d7dea5c3dd81278600f7a"
+  },
+  "diagnostic_eco": {
+    "method": "kit RC, golden SDC, real clocks propagated, FF vclk and tap overlay; repair_timing -hold -hold_margin 2 -max_buffer_percent 35 -allow_setup_violations, detailed_placement, check_placement, PG rebind and assert",
+    "additional_cycles_in_R_ECO": 0,
+    "added_cell_area_um2_from_liberty": 196.36344,
+    "open_pg_iterms": 0,
+    "structural_equivalence": {
+      "compared_nets": 135444,
+      "compared_pins": 336133,
+      "inserted": {
+        "HB4xp67_ASAP7_75t_R": 1924
+      },
+      "original_instances": 172088,
+      "verdict": "PASS"
+    }
   }
 }

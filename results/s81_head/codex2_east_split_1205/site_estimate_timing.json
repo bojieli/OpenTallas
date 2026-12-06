@@ -1,0 +1,10 @@
+{
+  "odb_sha256": "7bd64b4afb679092cff2fece5d3ec02960e3a48042e74b9b403d7ec02f160f77",
+  "period_ps": 833,
+  "stage": "post-CTS with estimated tap arrivals, 8 site-matched and 58 interpolated glue rows",
+  "qualified": false,
+  "tt_setup_ps": -15.5155,
+  "ff_internal_hold_ps": 1.4995,
+  "ff_all_hold_ps": 1.0127,
+  "die_clock_site_validation": "All 68 clock port names, routing layers, and pin rectangles from the repaired ODB match the generated split die macro LEF."
+}
