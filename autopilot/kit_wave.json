@@ -77474,7 +77474,7 @@
     "note": "lift_on is the private-kit dir form only (<item>_<stamp>): the old abutted wave row of this item is q_status SIGNED (485bc8164f, DNC merged DRC) and must not lift the family; a wave-built sign-off of the published gapped form needs a manual lift. The matcher cannot tell a private abutted (PB0) kit of this type from the gapped one.",
     "recorded": "S81-QUEUE 12-05 17:3x PST, COORD decision: keep the 12-03 hold, name a representative"
    },
-   "lifted": true,
+   "lifted": false,
    "lifted_by": "LAUNCH-RECONCILE OWNER 12-06 stage 1 = detailed route + export only; timing/probe/review conditions removed"
   },
   "s81-leaf": {
