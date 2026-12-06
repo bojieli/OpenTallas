@@ -1,0 +1,64 @@
+# ECO-GUARD 2026-12-06: guarded detailed_route for the ECO scripts that call the router directly (capskew_eco_route.tcl,
+# fwd_reconnect_eco.tcl, hold_eco_internal_route.tcl, serdes_arm/route.tcl).  Self-contained (needs no clk_freeze.tcl): those
+# scripts run from a read-only tool directory in a bare openroad session.  The ORFS detail_route.tcl stage has the same two
+# guards through eco_drt_pre.tcl (ot_drt_fixed_end_iter, ECO-SHORT 12-05) and clk_freeze_check.sh.
+#
+#   ot_eco_detailed_route ARGS == detailed_route ARGS, except
+#   (1) -droute_end_iter is capped at 22 (OT_ECO_DRT_MAX_ITER overrides, 0 = no cap, diagnosis only): DRT 6cb3f2b704 re-routes
+#       every net near a marker from iteration 23 on (RipUpMode::NEARDRC; FlexDRWorker::initRipUpNetsFromMarkers has no isFixed
+#       test) and io::Writer::updateDbConn never writes a FIXED net back, so late iterations change the router's copy of a frozen
+#       clock net, not the database: its violation count then describes a layout nobody holds (ECO2 c72dabec9742: 6 real
+#       clock/data M2 shorts under a recorded DRC 0).  An ECO routes a few nets; iterations 0..22 are enough, and what remains
+#       is the database's own marker count.
+#   (2) every FIXED-wired net's whole wire (opcode + data stream) is taken before the router and compared after: any change,
+#       or a vanished wire, is an error (fail closed).  The same fixed-wire guard the ORFS stage has through clk_freeze.tcl.
+proc ot_edg_wire_ops {w} {
+  set l {}
+  set n [$w length]
+  for {set i 0} {$i < $n} {incr i} { lappend l [$w getOpcode $i] [$w getData $i] }
+  return $l
+}
+proc ot_edg_fixed_snapshot {} {
+  set snap [dict create]
+  set dec [odb::dbWireDecoder]
+  foreach net [[ord::get_db_block] getNets] {
+    if {[$net isSpecial]} continue
+    set w [$net getWire]
+    if {$w eq "NULL" || $w eq ""} continue
+    $dec begin $w
+    $dec next
+    if {[$dec getWireType] ne "FIXED"} continue
+    dict set snap [$net getName] [ot_edg_wire_ops $w]
+  }
+  return $snap
+}
+proc ot_eco_detailed_route {args} {
+  set want 64
+  set i [lsearch -exact $args -droute_end_iter]
+  if {$i >= 0} {
+    set want [lindex $args [expr {$i + 1}]]
+    set args [lreplace $args $i [expr {$i + 1}]]
+  }
+  set cap 22
+  if {[info exists ::env(OT_ECO_DRT_MAX_ITER)] && $::env(OT_ECO_DRT_MAX_ITER) ne ""} { set cap $::env(OT_ECO_DRT_MAX_ITER) }
+  set end $want
+  if {$cap == 0} {
+    puts "OT_ECO_DRT cap OFF (OT_ECO_DRT_MAX_ITER=0): diagnosis only, the router's late iterations are not a record of the database"
+  } elseif {$end > $cap} {
+    puts "OT_ECO_DRT cap: detailed_route ends at iteration $cap (asked $want)"
+    set end $cap
+  }
+  set snap [ot_edg_fixed_snapshot]
+  puts "OT_ECO_DRT guard: [dict size $snap] FIXED-wired nets snapshotted, droute_end_iter $end"
+  uplevel 1 [list detailed_route -droute_end_iter $end {*}$args]
+  set bad {}
+  set block [ord::get_db_block]
+  dict for {nm ops} $snap {
+    set n [$block findNet $nm]
+    if {$n eq "NULL" || $n eq "" || [$n getWire] eq "NULL" || [$n getWire] eq "" || [ot_edg_wire_ops [$n getWire]] ne $ops} { lappend bad $nm }
+  }
+  if {[llength $bad]} {
+    error "OT_ECO_DRT FAIL: [llength $bad] FIXED-wired nets changed in detailed_route: [lrange $bad 0 19]"
+  }
+  puts "OT_ECO_DRT guard OK: [dict size $snap] FIXED-wired nets carry their pre-route wire"
+}
