@@ -175,3 +175,34 @@ def test_kit_plan_copy_resolves_bound_instance_names_without_plan_argument():
             physical_master="ot_blk_x")], contents=[])))))
         rec = PP.judge_kit(k)
         assert verdict(rec) == ("PASS", ["POWERED"]), rec
+
+
+def jog_rows():
+    """M6 OBS that cuts every full-width strap lane but leaves a free jog window beside both supply pin pairs (x 10 / 20): the xrt1 class"""
+    out = []
+    for _a, y, _c, d in dense_rows():
+        out += [(0.0, y, 5.0, d), (25.5, y, 33.0, d), (33.5, y, 40.0, d)]
+    return out
+
+
+def _orient(k, o):
+    f = Path(k)/"macro_place.tcl"
+    f.write_text(f.read_text().replace(" 4.32 4.32 R0\n", f" 4.32 4.32 {o}\n"))
+    return k
+
+
+def test_jog_powers_mirrored_macros_only_with_the_orientation_aware_tool():
+    new = (HERE/"pg_macro_jog.tcl").read_text()
+    assert "proc ot_pgj_map" in new
+    old = "proc ot_pg_macro_jog {} {\n  # R0 only\n}\n"
+    for o in ("R0", "MX", "MY", "R180"):
+        with tempfile.TemporaryDirectory() as d:
+            rec = PP.judge_kit(_orient(kit(d, "ot_blk_x", lef("ot_blk_x", obs=jog_rows()), extra={"pg_macro_jog.tcl": new}), o))
+            assert verdict(rec) == ("PASS", ["PARTIAL"]), (o, rec["macros"][0]["why"])
+        with tempfile.TemporaryDirectory() as d:
+            rec = PP.judge_kit(_orient(kit(d, "ot_blk_x", lef("ot_blk_x", obs=jog_rows()), extra={"pg_macro_jog.tcl": old}), o))
+            want = ("PASS", ["PARTIAL"]) if o == "R0" else ("FAIL", ["UNPOWERED"])
+            assert verdict(rec) == want, (o, rec["macros"][0]["why"])
+            if o != "R0":
+                assert "jog handles R0 only" in rec["macros"][0]["why"][0]
+    assert PP.jog_orients(None) == PP.JOG_ORIENTS                       # plan stage judges with the tool in this tree

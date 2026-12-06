@@ -158,6 +158,20 @@ def measured(kit):
     return out
 
 
+JOG_ORIENTS = ('R0', 'MX', 'MY', 'R180')
+
+
+def jog_orients(kit):
+    """orientations the staged pg_macro_jog.tcl handles.  DSDV-PG 12-06: the tool maps master rects through the instance orientation
+    (proc ot_pgj_map: R0 / MX / MY / R180); a kit that still carries the older copy jogs R0 macros only.  kit None = plan stage: the
+    generated kit stages the tool beside this file."""
+    f = (Path(kit) if kit is not None else HERE)/'pg_macro_jog.tcl'
+    try:
+        return JOG_ORIENTS if 'proc ot_pgj_map' in f.read_text(errors='replace') else ('R0',)
+    except OSError:
+        return ('R0',)
+
+
 def corridor_verdict(block, orient, kit):
     """pg_reach_audit corridor judgement of one LEF MACRO block: every tile strap lane cut by strap-layer OBS (xrt1: 0 of 46 pins viad
     although gen_phys.core_pg_reach said 46/46).  UNREACHABLE and no jog -> UNPOWERED; UNREACHABLE + pg_macro_jog applies (R0, M5-only pins,
@@ -172,12 +186,13 @@ def corridor_verdict(block, orient, kit):
     staged = kit is None or (Path(kit)/'pg_macro_jog.tcl').is_file()       # kit None = plan stage: the generated kit stages the jog
     off = kit is not None and (Path(kit)/'config.mk').is_file() and re.search(
         r'^\s*export\s+OT_PG_JOG\s*[:?]?=\s*0\s*$', (Path(kit)/'config.mk').read_text(errors='replace'), re.M)
-    jog_ok = v.get('jog') == 'applies' and orient == 'R0' and staged and not off
+    handled = jog_orients(kit)
+    jog_ok = v.get('jog') == 'applies' and orient in handled and staged and not off
     if jog_ok:
         return dict(verdict='JOG', why=f'strap lanes cut ({detail}); powered by the floorplan pg_macro_jog (measured 47/47 on lepw_mu_C)')
     if verdict == 'UNREACHABLE' or (v.get('free_lanes') or 0) < 2:
         return dict(verdict='UNPOWERED', why=f"{verdict}: every tile strap lane cut by macro OBS ({detail}); jog {v.get('jog')}"
-                    f"{'' if orient == 'R0' else ', orient ' + orient + ' (jog handles R0 only)'}")
+                    f"{'' if orient in handled else ', orient ' + orient + ' (jog handles ' + '/'.join(handled) + ' only)'}")
     return dict(verdict='MARGINAL', why=f'MARGINAL: few free strap lanes ({detail}); VDD/VSS reach not guaranteed')
 
 
