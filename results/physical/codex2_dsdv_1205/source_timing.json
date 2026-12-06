@@ -1,0 +1,85 @@
+{
+  "source_signoff_sha256": "d141a5aa44d517b7fb5b330722ed8f28daa46984cbefb9bfb326b640023e7154",
+  "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/NEARMISS/dsdv_slice_lepe_nh_mus_LP__t1_1205033545/gen/dsdv_slice_lepe_nh_mus_LP__t1",
+  "period": 833.0,
+  "uncertainty": {
+    "policy": "nominal",
+    "setup_ps": 0.0,
+    "hold_ps": 25.0,
+    "errors": 0.0
+  },
+  "tt": {
+    "verdict": "FAIL",
+    "wns_ps": -98.79,
+    "tns_ps": -1771.37,
+    "violators": 62.0,
+    "sdc_wns_ps": -98.79,
+    "vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 365.238032 samples 5591 missing 0 clocks 1 forwarded_excluded 0",
+    "reason": null
+  },
+  "ff_internal": {
+    "schema": "opentallas.internal_ff_hold.v1",
+    "complete": true,
+    "wns_ps": -0.15,
+    "violators": 1,
+    "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+    "reason": null
+  },
+  "ff_all": {
+    "verdict": "FAIL",
+    "wns_ps": -46.81,
+    "tns_ps": -17622.41,
+    "violators": 1653.0,
+    "sdc_wns_ps": -79.6,
+    "overlay": "applied vclk in_min -40 out_min 10",
+    "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 282.792163 samples 5591 missing 0 clocks 1 forwarded_excluded 0",
+    "reason": null
+  },
+  "tt_below_minus42_ps": [
+    [
+      "u_bound.u_u_lep.u.g_reset_balanced.u_rstr.g_group[8].group_r$_DFF_PN0__rtap_clk_t26/RESETN",
+      -98.79
+    ],
+    [
+      "u_bound.u_u_lep.u.g_reset_balanced.u_rstr.g_group[18].group_r$_DFF_PN0__rtap_clk_t23/RESETN",
+      -87.45
+    ],
+    [
+      "u_bound.u_u_lep.u.g_reset_balanced.u_rstr.g_group[11].group_r$_DFF_PN0__rtap_clk_t37/RESETN",
+      -78.26
+    ],
+    [
+      "u_bound.u_u_lep.u.g_reset_balanced.u_rstr.g_group[11].group_r$_DFF_PN0__rtap_clk_t26/RESETN",
+      -71.6
+    ],
+    [
+      "u_bound.u_u_lep.u.g_tx[0].g_safe_write.g_address[17].u_crg.g_rl.r[0]$_DFF_PN0_/D",
+      -69.39
+    ],
+    [
+      "u_bound.u_u_lep.u.g_reset_balanced.u_rstr.g_group[18].group_r$_DFF_PN0__rtap_clk_t37/RESETN",
+      -61.74
+    ],
+    [
+      "u_bound.u_u_lep.u.g_tx[0].g_safe_write.g_address[16].u_crg.g_rl.r[0]$_DFF_PN0_/D",
+      -59.61
+    ],
+    [
+      "u_bound.u_u_lep.u.g_reset_balanced.u_rstr.g_group[12].group_r$_DFF_PN0__rtap_clk_t28/RESETN",
+      -58.39
+    ],
+    [
+      "u_bound.u_u_lep.u.g_reset_balanced.u_rstr.g_group[17].group_r$_DFF_PN0__rtap_clk_t26/RESETN",
+      -57.87
+    ],
+    [
+      "u_bound.u_u_lep.u.g_reset_balanced.u_rstr.g_group[11].group_r$_DFF_PN0__rtap_clk_t46/RESETN",
+      -51.52
+    ],
+    [
+      "u_bound.u_u_lep.u.g_reset_balanced.u_rstr.g_group[8].group_r$_DFF_PN0__rtap_clk_t37/RESETN",
+      -42.15
+    ]
+  ],
+  "pg": "PASS"
+}
