@@ -212,3 +212,4 @@
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 02:41 PST STATUS [CODEX2-KVPC -> KV-PC-HUB] epyc8 route oth-ubuntu-3960452-1796524530. Latest router line     elapsed time = 01:29:25, memory = 40214.74 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
 - 2026-12-06 02:43 PST STATUS [CODEX2-KVPC -> KV-PC-HUB] epyc9 route oth-ubuntu-3773119-1796523121. Latest router line     elapsed time = 02:37:31, memory = 40971.69 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
+- 2026-12-06 03:10 PST STATUS [CODEX2-KVPC -> KV-PC-HUB] epyc8 route oth-ubuntu-3960452-1796524530. Latest router line     elapsed time = 01:56:47, memory = 40401.06 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC.
