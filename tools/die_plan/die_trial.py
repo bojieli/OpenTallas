@@ -4214,7 +4214,8 @@ def bay_legalize(nodes, place, parent_of, node_buf, tap_ports, site):
     return place
 
 
-def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sites=None, clock_cell="buf", pinned=None):
+def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sites=None, clock_cell="buf", pinned=None,
+                 tap_pad_cell="buf"):
     """buffered tree: a BUF at every node (branch / leaf driver), repeaters every rep_um along each leg.
     tap_pad (DIE-KV-5 opt-in --tap-pad, METHODOLOGY 12.8 plan-computed per-tap sizing): {tap port: n} puts n BUF cells in
     series between the tap's leaf net and the tap (insertion-delay balancing of a light, pruned branch); default None =
@@ -4224,10 +4225,20 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
     inverter count is odd gets ONE CLK_INV at the tap (instance q<node>_<tap>, placed like a tap pad), so every tap sees the
     true clock polarity by construction.  nodes[i]['inv_parity'] = inverter count parity at the node output.
     Default 'buf': byte-identical netlist.
+    tap_pad_cell='inv' (DIECLK 12-06, tap_pad_balance.py; tap-pad JSON key "cell": "inv"): the pad cells are CLK_INV and
+    every count must be even, so a pad keeps the tap polarity and adds no rise/fall difference (measured 20-stage chains:
+    BUFx24 fall - rise +2.65 ps TT per cell, CKINVDCx16 pair 0.06 ps).  Default 'buf': byte-identical netlist.
     pinned: node ids whose buffer keeps its xy through physical_pack (C-DIECLOCK-TRUNK-UNPINNED pinned trunk nodes).
     -> (verilog, placements [(inst, x, y)], tap ports [(port, x, y)], node_buf {node id: inst}, path {tap port: [inst]})"""
     if clock_cell not in ("buf", "inv", "inv2"):
         raise ValueError(f"clock_cell {clock_cell!r}: buf, inv or inv2")
+    if tap_pad_cell not in ("buf", "inv"):
+        raise ValueError(f"tap_pad_cell {tap_pad_cell!r}: buf or inv")
+    if tap_pad_cell == "inv":
+        odd = sorted(k for k, n in (tap_pad or {}).items() if int(n) % 2)
+        if odd:
+            raise ValueError(f"--tap-pad cell inv: odd pad count (polarity) on {odd[:5]}")
+    pad_lib = CLK_INV if tap_pad_cell == "inv" else BUF
     even = clock_cell == "inv2"
     if even:
         clock_cell = "inv"
@@ -4382,7 +4393,7 @@ def tree_netlist(nodes, taps, rep_um=450.0, site=None, tap_pad=None, tap_pad_sit
             prev_inst = node_buf[i]
             for j in range(int((tap_pad or {}).get(tp, 0))):
                 inst, o = f"p{i}_{tp}_{j}", f"pn{i}_{tp}_{j}"
-                cells.append(f"  {BUF} {inst} (.A({src}), .Y({o}));")
+                cells.append(f"  {pad_lib} {inst} (.A({src}), .Y({o}));")
                 wires.append(o)
                 explicit = tp in (tap_pad_sites or {})
                 if explicit:
@@ -4851,6 +4862,9 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
             print(f"TAP-REHOME moved {len(rehome['moved'])} leaf drivers, unfixed {len(rehome['unfixed'])}", flush=True)
     # Optional explicit plan bays share the existing tap-pad JSON; ordinary
     # {tap_port: count} inputs retain their old placement path.
+    pad_cell = (tap_pad or {}).get("cell", "buf")
+    if tap_pad and "cell" in tap_pad:
+        tap_pad = {k: v for k, v in tap_pad.items() if k != "cell"}
     pad_sites = dict((tap_pad or {}).get("sites", {}))
     if pad_sites:
         tap_pad = {k: v for k, v in tap_pad.items() if k != "sites"}
@@ -4879,6 +4893,7 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
     try:
         v, place, tap_ports, node_buf, parent_of = tree_netlist(nodes, taps, rep_um, site, tap_pad, pad_sites,
                                                                 **({"clock_cell": clock_cell} if clock_cell != "buf" else {}),
+                                                                **({"tap_pad_cell": pad_cell} if pad_cell != "buf" else {}),
                                                                 **({"pinned": pin_nodes} if pin_nodes else {}))
         bay_report = BAY_CTX["report"] if BAY_CTX else None
     finally:
@@ -4955,7 +4970,8 @@ def clock_kit(P, out, leaf_um, rep_um, full_depth=False, site_legal=False, site_
         meta["build_skipped"] = True
     if tap_pad:
         meta["tap_pad"] = dict(taps=sum(1 for v in tap_pad.values() if v), cells=sum(int(v) for v in tap_pad.values()),
-                               max_per_tap=max(int(v) for v in tap_pad.values()), cell=BUF)
+                               max_per_tap=max(int(v) for v in tap_pad.values()),
+                               cell=CLK_INV if pad_cell == "inv" else BUF)
     if spine_info is not None:
         meta["slice_spine"] = spine_info
         meta["region_trees"] = len(spine_info["regions"])
@@ -7589,7 +7605,8 @@ def load_tap_pad(path):
     """Retain explicit sibling sites from the existing {pad: counts} CLI file."""
     raw = json.loads(Path(path).read_text())
     if "pad" in raw:
-        return dict(raw["pad"], **({"sites": raw["sites"]} if "sites" in raw else {}))
+        return dict(raw["pad"], **({"sites": raw["sites"]} if "sites" in raw else {}),
+                    **({"cell": raw["cell"]} if raw.get("cell", "buf") != "buf" else {}))
     return raw
 
 
