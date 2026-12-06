@@ -70,4 +70,8 @@ def test_reproduces_bksel_override_row(name, base_rel):
     row = json.loads((HERE / "lef_overrides" / "map.json").read_text())[name]
     assert hashlib.sha256(base.read_bytes()).hexdigest() == row["base_sha256"]
     new, ch = N.narrow_text(base.read_text())
-    assert len(ch) == 1 and hashlib.sha256(new.encode()).hexdigest() == row["sha256"]
+    # DSDV-PG 12-06: the override row also carries the detailed M6 OBS of the signed routed ODB (abstract_detail splice), so the
+    # narrowing is reproduced on everything before the OBS section (SIZE, every PIN) instead of on the whole file hash
+    cur = (HERE / "lef_overrides" / name).read_text()
+    assert hashlib.sha256(cur.encode()).hexdigest() == row["sha256"]
+    assert len(ch) == 1 and new[:new.index("\n  OBS\n")] == cur[:cur.index("\n  OBS\n")]

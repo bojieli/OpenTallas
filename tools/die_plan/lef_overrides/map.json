@@ -19,15 +19,15 @@
  },
  "dsdv_bksel_c.lef": {
   "base_sha256": "30d472575082edf355f9f2f1e4abde2b39295ec789457fd2c284e91afb0a3a0b",
-  "sha256": "ca6bb3734a4aa47fca082892c013aa77eacad0223ef92382344425531626f229",
-  "md5": "ac84b194f308056db59a1f403c4d4c27",
-  "source": "S81-BKSEL-R6 11-21 DRT-0073 (bk_sel__t2 GRT pin access, also alone in porous_views probe): the clock pin is the only 0.048-um M5 pin of the signed view (the child clock was routed wide), at the outline edge under the blanket M1-M6 OBS, and TritonRoute finds no access point; every 0.024-um data pin has access. The PORT rect is narrowed to the 0.024-um on-track centre of the same signed metal: ck[0] M5 386.388..386.436 -> 386.400..386.424 (view bksel_c_qrx_1117). Probe of the corrected view: 0 DRT-0073. Pins/OBS/SIZE/PG otherwise byte-identical; netlist, Liberty, LEC untouched."
+  "sha256": "9fcbb88a49d685110fa4e211fdc67a73fbe5b3c796cf1ff6ff06a4d0388c8fd1",
+  "md5": "4da5ef62a1aeff0a8d424b95eec5ec2b",
+  "source": "S81-BKSEL-R6 11-21 DRT-0073 (bk_sel__t2 GRT pin access, also alone in porous_views probe): the clock pin is the only 0.048-um M5 pin of the signed view (the child clock was routed wide), at the outline edge under the blanket M1-M6 OBS, and TritonRoute finds no access point; every 0.024-um data pin has access. The PORT rect is narrowed to the 0.024-um on-track centre of the same signed metal: ck[0] M5 386.388..386.436 -> 386.400..386.424 (view bksel_c_qrx_1117). Probe of the corrected view: 0 DRT-0073. Pins/OBS/SIZE/PG otherwise byte-identical; netlist, Liberty, LEC untouched. || DSDV-PG 12-06 PWR-PRECHECK UNPOWERED (bk_sel__t2): the signed view carried one blanket OBS rect on M6 over M5 supply pins, so no tile strap or pg_macro_jog could reach them; abstract_detail.py splice (bloat 0) of the SAME signed routed ODB replaces only the M6 OBS with the exact metal (M6 10435 rects); check_ok, pins identical; receipt dsdv_bksel_c.splice.json. Static plan-stage pg_precheck: UNPOWERED -> PARTIAL. The clock-pin narrowing above is kept (same one line)."
  },
  "dsdv_bksel_q.lef": {
   "base_sha256": "11447d06bb79742f78bcf1ecf500c0ab0c3fe63a24fb9a72c72194ae08040772",
-  "sha256": "b951833c5b928e3b94e65c3f240ba2a7f046ae8065f4abeace75d5496aced5f2",
-  "md5": "9ab5a4d1e0972c90c1358b0cd79e28f8",
-  "source": "S81-BKSEL-R6 11-21 DRT-0073 (bk_sel__t2 GRT pin access, also alone in porous_views probe): the clock pin is the only 0.048-um M5 pin of the signed view (the child clock was routed wide), at the outline edge under the blanket M1-M6 OBS, and TritonRoute finds no access point; every 0.024-um data pin has access. The PORT rect is narrowed to the 0.024-um on-track centre of the same signed metal: ck M5 304.548..304.596 -> 304.560..304.584 (view bksel_eco3_1117). Probe of the corrected view: 0 DRT-0073. Pins/OBS/SIZE/PG otherwise byte-identical; netlist, Liberty, LEC untouched."
+  "sha256": "59283d186cfe080fcb79f4079d4a266cb5536ee21f1f389ed5e4de8840e5889e",
+  "md5": "21fe7eadfe3c77a1bdad044c13dc658a",
+  "source": "S81-BKSEL-R6 11-21 DRT-0073 (bk_sel__t2 GRT pin access, also alone in porous_views probe): the clock pin is the only 0.048-um M5 pin of the signed view (the child clock was routed wide), at the outline edge under the blanket M1-M6 OBS, and TritonRoute finds no access point; every 0.024-um data pin has access. The PORT rect is narrowed to the 0.024-um on-track centre of the same signed metal: ck M5 304.548..304.596 -> 304.560..304.584 (view bksel_eco3_1117). Probe of the corrected view: 0 DRT-0073. Pins/OBS/SIZE/PG otherwise byte-identical; netlist, Liberty, LEC untouched. || DSDV-PG 12-06 PWR-PRECHECK UNPOWERED (bk_sel__t2): the signed view carried one blanket OBS rect on M6+M7 over M5 supply pins, so no tile strap or pg_macro_jog could reach them; abstract_detail.py splice (bloat 0) of the SAME signed routed ODB replaces only the M6+M7 OBS with the exact metal (M6 44381 rects, M7 16617 rects); check_ok, pins identical; receipt dsdv_bksel_q.splice.json. Static plan-stage pg_precheck: UNPOWERED -> PARTIAL. The clock-pin narrowing above is kept (same one line)."
  },
  "qkd_kvs_ctl.lef": {
   "base_sha256": "a2df4fbd0f8428d0677ef48284f5c8933e53c4586bd4e7e3a01bf0136d98c1aa",
@@ -46,5 +46,11 @@
   "sha256": "a18a0f164d454448f20737f6bdddce0c7a6f0d19434f80ac69a33c72a2d9ee89",
   "md5": "140e3b3a33cb5133b77d7c5194f816c4",
   "source": "HEAD-C 12-01: the LEF is byte-identical to the plan view vE28s_1122; this row only publishes the core's real GDS beside it (ot_s81hd_lep_pair.gds.gz, from the signed pair database sha256 44c8f27e422f, SIGNED 11-22 17:06 = the view's source_signoff), without which the merged-GDS DRC gate of every kit binding this exact-abstract view ends ERROR. Netlist, Liberty, LEF untouched."
+ },
+ "dsdv_gunit_l1f_bf.lef": {
+  "base_sha256": "34e6eb67639471426eae4b6353b5844f17e59fe15f1dbf79205c3a28d87f543f",
+  "source": "DSDV-PG 12-06 PWR-PRECHECK UNPOWERED (gunit__t1): the signed view carried one blanket OBS rect on M6 over M5 supply pins, so no tile strap or pg_macro_jog could reach them; abstract_detail.py splice (bloat 0) of the SAME signed routed ODB replaces only the M6 OBS with the exact metal (M6 114820 rects); check_ok, pins identical; receipt dsdv_gunit_l1f_bf.splice.json. Static plan-stage pg_precheck: UNPOWERED -> PARTIAL.",
+  "sha256": "3f280d68d3da95bd9ca6cc467ee7d892a86b4d5d20216c0809a61077fa3dd342",
+  "md5": "da63829681195d4117c0b4985f806bb7"
  }
 }
