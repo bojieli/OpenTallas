@@ -5,7 +5,7 @@
 Plans 11:36: count 152 flat (S81 50/58 + 4/205 types, HEAD 4/4 + 12/25, QC 16/19, KV 26/32, HBM 40/103). Merged I118-I126 since 10:40: QC coll_core fold + ring ff class (tag e-qc), KV PV taps (tag b-kv), HEAD l48ue (tag a-head), wave prune + resume fixes. 9 core gaps from CORE-FORMS-2 all owned. intel2 scratch2 142 after 49 GB move.
 
 <!-- BREAKDOWN BEGIN -->
-## FAILURES · unsigned cores and types by class (auto, 2026-12-05 17:11 PST)
+## FAILURES · unsigned cores and types by class (auto, 2026-12-05 17:12 PST)
 count_hourly: row 2026-12-05 17:05: signed any plan 635 | current plan 505 | deferred re-sign 11 (head 4, kv 1, qc 6) | retired-plan 119 (head 1, kv 14, qc 74, s81 30)
 - [ ] FAIL.S81.CORES 72/72 signed · open: none
 - [ ] FAIL.S81.TYPES 48/402 signed · kit rows: cancelled (superseded) 145 (col_h10_r0_p1__t1__cl574cc59d__pv67036687, +144) · held by die owner (plan event pending) 95 (bk_sel__t2, +94) · other flow error 76 (col_h10_r0_p4__t1__pv07945c1e, +75) · running (lint advisory) 16 (col_h10_r0_p1__t1__cl911743eb, +15) · stopped (ruling/infra) 6 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +5) · congestion 4 (s81sl_kv_leaf__t5, +3) · placed, route held 4 (s81sl_leaf__t24__cl81374cd8, +3) · macro placement 3 (svc_lo_dsdv_svc_rs__t2, +2) · timing after route 2 (col_h10_r1__t1__cl95b37463__pv0713a75a, +1) · stopped by the wave (not a kit failure) 2 (col_h9_r1__t1__cl49d7a23e__pvb2dac3cf, +1) · hold after CTS 1 (serdes__t1__clb45db5be)
@@ -27,7 +27,7 @@ count_hourly: row 2026-12-05 17:05: signed any plan 635 | current plan 505 | def
 - [ ] STALE.QC 3 (cores 2, types 1) · by owner: QC-PLAN 3
   - core qfd_tile_nk_a0c · no kit-wave row · owner QC-PLAN
   - core qfd_tile_nl_a0c · no kit-wave row · owner QC-PLAN
-  - type sle_fe_v2 · CANCELLED geom SUPERSEDED @ 2026-12-02 19:21 (69.8h) · owner QC-PLAN
+  - type sle_fe_v2 · CANCELLED geom SUPERSEDED @ 2026-12-02 19:21 (69.9h) · owner QC-PLAN
 - [ ] STALE.KV 2 (cores 1, types 1) · by owner: UNCOUNTED-SIGNED 1, FAM-KV-HUBC-SYSC-R2 1
   - core qkd_hr_cdc_ch · no kit-wave row · owner UNCOUNTED-SIGNED
   - type kv3_sys_c · CANCELLED preflight SUPERSEDED @ 2026-12-03 18:56 (46.3h) · owner FAM-KV-HUBC-SYSC-R2
