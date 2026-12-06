@@ -2,3 +2,4 @@
 - 2026-12-05 15:06 PST DONE [OPS-HYGIENE] ot-push-main otpush-tolerant-swine-3097602 on tolerant-swine: rc=0 after 172 s, ended 15:06:55, log /srv/opentallas-scratch2/claude/OPS-HYGIENE/push.out, cmd: ot-push-main 
 - 2026-12-05 15:07 PST DONE [OPS-HYGIENE] ot-push-main otpush-tolerant-swine-3140631 on tolerant-swine: rc=0 after 71 s, ended 15:07:29, log /srv/opentallas-scratch2/claude/OPS-HYGIENE/push2.out, cmd: ot-push-main 
 - 2026-12-05 22:21 PST DONE [OPS-HYGIENE] ot-push-main otpush-tolerant-swine-1397623 on tolerant-swine: rc=0 after 56 s, ended 22:21:30, log none, cmd: ot-push-main 
+- 2026-12-06 03:38 PST DIED [OPS-HYGIENE] ot-push-main otpush-tolerant-swine-3615917 on tolerant-swine: rc=4 after 60 s, ended 03:38:22, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
