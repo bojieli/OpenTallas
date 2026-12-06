@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-05 22:32 PST
+# AUTOLOOP dry list 2026-12-05 22:42 PST
 # SETUP rows 78 measured (+15 left out: HBM parked 15) | HELD-REDESIGN 72, NOT-AUTO 2, WATCH 4
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 0, S81 2; held for redesign: KV 27, S81 45
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -65,7 +65,7 @@ HELD-REDESIGN	KV	kv3_pc_v1__cl7f648944__r8422a4b86	place	-1653.6	intel2	kv	KV-IN
 HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t2_att	place	-1769.7	epyc8	s81_svc	S81-PLAN	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t2_att/attempt_2/gen/svc_hi_dsdv_svc_rs__t2_att
 HELD-REDESIGN	S81	dsdv_slice_c1x_C__t1	place	-2089.9	epyc7	s81_dsdv	SVC2	family s81-dsdv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/vl3s/b/C1s/dsdv_slice_c1x_C__t1/gen/dsdv_slice_c1x_C__t1
 HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t1_rs	place	-2145.8	epyc9	s81_svc	S81-PLAN	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t1_rs/attempt_4/gen/svc_hi_dsdv_svc_rs__t1_rs
-HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t4_att	place	-2443.5	epyc9	s81_svc	S81-PLAN	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t4_att/attempt_2/gen/svc_hi_dsdv_svc_rs__t4_att
+HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t4_att	place	-2443.5	epyc9	s81_svc	S81-PLAN	family s81-svc under redesign (OWNER 12-03): no rebuild; hub client svc_hi_dsdv_svc_rs__t4_att	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t4_att/attempt_2/gen/svc_hi_dsdv_svc_rs__t4_att
 HELD-REDESIGN	S81	svc_hi_dsdv_svc_rs__t5_att	place	-2645.0	intel2	s81_svc	S81-SVC-TIED (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_rs__t5_att_1201120823/gen/svc_hi_dsdv_svc_rs__t5_att
 HELD-REDESIGN	S81	svc_hi_dsdv_svc_pvso_entry__t2	place	-2739.5	intel2	s81_svc	S81-SVC-TIED (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2esvcrows_1201/private/S81-SVC/svc_hi_dsdv_svc_pvso_entry__t2_1201120753/gen/svc_hi_dsdv_svc_pvso_entry__t2
 HELD-REDESIGN	S81	svc_lo_dsdv_svc_rs__t6	place	-3178.9	epyc10	s81_svc	S81-SVC-TIED (lane silent)	family s81-svc under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2e_svc_1201/private/S81-SVC/svc_lo_dsdv_svc_rs__t6_1201172546/gen/svc_lo_dsdv_svc_rs__t6
