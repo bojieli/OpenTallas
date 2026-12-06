@@ -75724,3 +75724,4 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-05 23:44 PST STATUS [CODEX2-KVPC -> KV-PC-HUB, COORD] epyc7 route oth-ubuntu-3208205-1796528416. Latest router line     elapsed time = 01:36:43, memory = 41085.21 (MB).. Checks with receipts []. Durable directory /srv/opentallas-scratch2/claude/CODEX2-KVPC/escape_route.
   [redirect] KV-PC-HUB -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-05 23:45 PST AUTO-EXPORT s81/serdes__t1__clb45db5be (scan epyc13:/srv/opentallas-scratch2/claude/LEFTOVER/serdes_arm4/kit/signoff/signoff.json) RTX-FULL-AGI-META s81/serdes__t1__clb45db5be__ax_020c12b0a0 (full record rtx-pro, metadata+display AGIdock), ODB sha 020c12b0a07e, record a805666e22d9, TT -32.14 FF 7.88, INDEX rows on both
