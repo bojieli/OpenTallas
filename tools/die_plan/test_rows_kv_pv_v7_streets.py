@@ -1,10 +1,30 @@
 import copy
+import tempfile
 import unittest
+from pathlib import Path
 
-from rows_kv_pv_v7_streets import keep_interface, targets
+from rows_kv_pv_v7_streets import collector_drop_list, east_corridor_targets, keep_interface, route_response_station, targets
 
 
 class StreetsTest(unittest.TestCase):
+    def test_declare_only_rebuilt_collector_rows(self):
+        from compose_drop_guard import findings_for_pre
+
+        old = {"relays": [{"name": "u_rrl_0", "tap": 0}, {"name": "u_rrl_1", "tap": 1}],
+               "tap_depth": {"0": 2, "1": 3}, "tap_roles": {"0": "leaf", "1": "leaf"}}
+        def plan(tree):
+            return {"partition_types": {"kv3_pv_v7": {"clock": {"landing_contract": {"collector_tree": tree}}}}}
+        base = plan(old)
+        new = plan({"relays": [{"name": "u_rrl_0", "tap": None}],
+                    "tap_depth": {"0": 2}, "tap_roles": {"0": "leaf"}})
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "row.json"
+            self.assertEqual(collector_drop_list(base, new, out), 4)
+            self.assertEqual(findings_for_pre(base, new, drop_list=str(out) + ".drop_list"), [])
+            base["unrelated_row"] = {"value": 123}
+            with self.assertRaisesRegex(ValueError, "outside rebuilt collector"):
+                collector_drop_list(base, new, out)
+
     def test_hold_seam_coordinates_before_collector_reselection(self):
         seam = dict(pins=[{"xy_um": [9, 20]}], collector_root_xy=[10, 20],
                     collector_children=[{"node": "n1", "xy_um": [10, 22]}])
@@ -20,6 +40,25 @@ class StreetsTest(unittest.TestCase):
         self.assertEqual(candidate, base)
         candidate["clock"]["landing_contract"]["collector_children"][0]["node"] = "n2"
         self.assertEqual(base["clock"]["landing_contract"]["collector_children"][0]["node"], "n1")
+
+    def test_two_macro_profile_keeps_response_depth_and_checks_geometry(self):
+        from types import SimpleNamespace
+        coords = [(648.0, 95.04), (648.0, 820.8), (146.88, 267.84)]
+        dims = [(380.16, 190.08), (380.16, 190.08), (46.224, 49.68)]
+        model = SimpleNamespace(n=3, core_origin=coords.__getitem__, dim=dims, W=1080.0, H=1520.64)
+        cols = [{"inst": name, "origin_um": xy} for name, xy in
+                (("pvg2_p3", [648, 43.2]), ("pvg2_p0", [648, 803.52]))]
+        station = {"conn": "bus:o_astk_W__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data_p",
+                   "from_um": [0, 271.829], "to_um": [1080, 271.728], "regs_um": [[381.444, 271.829], [762.889, 271.829]]}
+        tile = {"hard_cores": cols, "internal_stations": [station]}
+        moved, flipped = east_corridor_targets(tile)
+        self.assertEqual(moved, {"pvg2_p3": [648, 95.04], "pvg2_p0": [648, 820.8]})
+        self.assertEqual(flipped, {})
+        route_response_station(model, tile)
+        self.assertEqual(station["regs_um"], [[345.6, 324.0], [734.4, 324.0]])
+        coords[2] = (340.0, 318.0)
+        with self.assertRaises(ValueError):
+            route_response_station(model, tile)
 
     def test_joins_centered_only_east_column_raised(self):
         cores = []

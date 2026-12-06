@@ -177,7 +177,7 @@ def install(SR, target_fn=None):
     SR.legalize_type = SR._legalize_type          # one pass: the targets are relative to the base type
 
 
-def main(argv=None, target_fn=None):
+def main(argv=None, target_fn=None, *, reach=None, added_registers=4):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("plan_in")
     ap.add_argument("plan_out")
@@ -195,8 +195,10 @@ def main(argv=None, target_fn=None):
     types = a.types or ",".join(t for t in json.loads(Path(a.plan_in).read_text())["partition_types"] if t.startswith("kv3_pv"))
     cmd = ["legalize", a.plan_in, "--types", types, "--die", "qwen_kvsys", "--repo", a.repo, "--out-plan", a.plan_out,
            "--event", a.event, "--out", a.event + ".rows.json", "--rs-halving", "off", "--jobs", a.jobs,
-           "--set", "rounds=1", "--set", "attempts=1", "--set", "face_passes=0", "--set", "resite_under=1", "--set", "add_regs=4",
+           "--set", "rounds=1", "--set", "attempts=1", "--set", "face_passes=0", "--set", "resite_under=1", "--set", f"add_regs={added_registers}",
            "--bins-dir", a.bins_dir or str(Path(a.plan_out).resolve().parent / "street_rule_bins")]
+    if reach is not None:
+        cmd.extend(["--set", f"reach={reach}"])
     return SR.main(cmd)
 
 
