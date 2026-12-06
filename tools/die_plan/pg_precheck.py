@@ -188,6 +188,10 @@ def has_supply_pins(block):
 def judge_kit(kit, plan=None):
     kit = Path(kit)
     rec = dict(schema=SCHEMA, kit=str(kit), verdict='NA', macros=[], reason='')
+    # DSDV-PG 12-06: a kit carries its own plan copy (kit_plan.json, with bound_macro_paths.json for bound instance names); without it the
+    # 47 macros of a dsdv_slice kit were UNJUDGED (NOT_RUN) whenever the preflight was called without --plan
+    if plan is None and (kit/'kit_plan.json').is_file() and (kit/'budget.json').is_file():
+        plan = kit/'kit_plan.json'
     if not (kit/'pdn.tcl').is_file():
         rec.update(verdict='NOT_RUN', reason='no pdn.tcl in the kit')
         return rec

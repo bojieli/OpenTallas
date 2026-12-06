@@ -159,3 +159,19 @@ def test_phy_region_grid_powers_a_macro_whose_view_obstructs_the_tile_straps():
     with tempfile.TemporaryDirectory() as d:
         rec = PP.judge_kit(kit(d, "ot_phy_x", view, pdn=PDN_TOP + REGION.replace("LAYERS", "M3 M4")))
         assert rec["verdict"] == "FAIL" and "connects M3 M4" in rec["macros"][0]["why"][0]
+
+
+def test_kit_plan_copy_resolves_bound_instance_names_without_plan_argument():
+    import json
+    with tempfile.TemporaryDirectory() as d:
+        k = kit(d, "ot_blk_x", lef("ot_blk_x"))
+        (k/"macro_place.tcl").write_text("place_macro -macro_name {u_bound.u_x_m} -location {4.32 4.32} -orientation R0 -exact\n")
+        (k/"pdn.tcl").write_text(PDN_TOP + GRID.replace("^u_m$", "^u_bound\\.u_x_m$"))
+        (k/"macros"/"other.lef").write_text(lef("ot_blk_y"))               # two staged masters: the single-master shortcut cannot resolve
+        assert PP.judge_kit(k)["verdict"] == "NOT_RUN"
+        (k/"budget.json").write_text(json.dumps(dict(type="t1")))
+        (k/"kit_plan.json").write_text(json.dumps(dict(partition_types=dict(t1=dict(hard_cores=[dict(
+            inst="u_c.u_m", module="ot_blk_x", origin_um=[4.32, 4.32], outline_um=[40.0, 30.0], physical_inst="u_bound.u_x_m",
+            physical_master="ot_blk_x")], contents=[])))))
+        rec = PP.judge_kit(k)
+        assert verdict(rec) == ("PASS", ["POWERED"]), rec
