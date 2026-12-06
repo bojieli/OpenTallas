@@ -143,3 +143,15 @@ def test_added_tap_that_the_new_grid_covers_is_resited(monkeypatch):
     moved = D.legalize_added_taps(new, ["t"], None)
     x, y = new["partition_types"]["t"]["clock"]["added_taps"][0]["xy"]
     assert moved["t"][0][0] == "clk_t1" and (abs(x - 200.0) >= 8.64 - 1e-6 or abs(y - 150.0) >= 8.64 - 1e-6)
+
+
+def test_cluster_keeps_its_spacing_and_is_pushed_from_the_rest():
+    raw = plan()
+    t = raw["partition_types"]["col_a"]
+    t["hard_cores"] = [core("u_s1", 0, 0), core("u_c1_0", 110, 0), core("x", 220, 0), core("d", 300, 200)]
+    new, rep = D.apply(raw, "^col_", gap=50.0, grid=10.0, cluster_re=r"^u_[sc](\d+)(?:_\d+)?$")
+    s, c, x = (D.CS.box(k) for k in new["partition_types"]["col_a"]["hard_cores"][:3])
+    assert c[0] - s[2] == 10.0                       # inside the cluster: the spacing of the input plan
+    assert x[0] - c[2] >= 50.0 - 1e-6                # cluster | other core: the gap
+    assert rep["clusters"]["n"] == 1 and rep["clusters"]["x"]["cluster_pairs"] == 1
+    assert all(one(g) for g in geoms(new).values())

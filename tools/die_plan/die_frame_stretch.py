@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """die_frame_stretch.py PLAN_IN PLAN_OUT --types REGEX [--elastic REGEX] [--gap-um 100] [--seam-gap-um G2 --seam-re RE]
-                        [--no-cross] [--passive-x elastic|rigid] [--passive-y elastic|rigid] [--grid-um 8.64] [--report R.json]
+                        [--cluster-re RE] [--no-cross] [--passive-x elastic|rigid] [--passive-y elastic|rigid] [--grid-um 8.64] [--report R.json]
 (COL-DIEFRAME 2026-12-06; the die-level form of channel_stretch.py)
 
 RADICAL channel arm in the DIE frame.  channel_stretch.py stretches one type in its own frame, so its faces and bus windows
@@ -118,14 +118,45 @@ def die_cores(part, types):
     return out
 
 
-def solve_axis(groups, cross, ax, gap, seam_gap, seam_rx, grid):
+def merge_intervals(iv):
+    out = []
+    for lo, hi in sorted(iv):
+        if out and lo <= out[-1][1] + EPS:
+            out[-1][1] = max(out[-1][1], hi)
+        else:
+            out.append([lo, hi])
+    return out
+
+
+def solve_axis(groups, cross, ax, gap, seam_gap, seam_rx, grid, cluster=None, stats=None):
     """groups: {part: [(die box, inst)]}; cross: [(part a, part b)] neighbouring pairs.  Longest path over the core low edges:
-    n(b.lo) - n(a.lo) >= ceil((g - sep) / grid) for every facing pair with 0 <= sep < g; n monotone.  -> Step"""
+    n(b.lo) - n(a.lo) >= ceil((g - sep) / grid) for every facing pair with 0 <= sep < g; n monotone.  -> Step
+    cluster: {(part, inst): key}.  The members of one cluster keep their spacing: the map takes NO step inside the span of their
+    low edges (a frozen interval, die-wide on this axis); a step a core inside a frozen interval needs is taken at the
+    interval start, and a pair whose two low edges lie in one frozen interval cannot be opened (counted in stats)."""
     o = 1 - ax
-    cores = []                                   # (lo, box, seam, group)
+    cluster = cluster or {}
+    span = {}
     for g, lst in groups.items():
         for b, inst in lst:
-            cores.append((b[ax], b, bool(seam_rx and seam_rx.search(inst)), g))
+            k = cluster.get((g, inst))
+            if k is not None:
+                lo, hi = span.get((g, k), (b[ax], b[ax]))
+                span[(g, k)] = (min(lo, b[ax]), max(hi, b[ax]))
+    frozen = merge_intervals([v for v in span.values() if v[1] > v[0] + EPS])
+    fstart = [f[0] for f in frozen]
+
+    def eff(v):
+        i = bisect.bisect_right(fstart, v + EPS) - 1
+        return frozen[i][0] if i >= 0 and v <= frozen[i][1] + EPS else v
+
+    cores = []                                   # (effective lo, box, seam, group, cluster key)
+    for g, lst in groups.items():
+        for b, inst in lst:
+            k = cluster.get((g, inst))
+            cores.append((eff(b[ax]), b, bool(seam_rx and seam_rx.search(inst)), g, None if k is None else (g, k)))
+    if stats is not None:
+        stats.update(frozen_intervals=len(frozen), frozen_um=round(sum(f[1] - f[0] for f in frozen), 3), waived_pairs=0, cluster_pairs=0)
     idx_of = defaultdict(list)
     for i, c in enumerate(cores):
         idx_of[c[3]].append(i)
@@ -143,7 +174,14 @@ def solve_axis(groups, cross, ax, gap, seam_gap, seam_rx, grid):
                     continue
                 g = seam_gap if (cores[i][2] or cores[j][2]) else gap
                 if sep < g - EPS and min(a[o + 2], b[o + 2]) - max(a[o], b[o]) > EPS:
-                    preds[j].append((i, ceil_units(g - sep, grid)))
+                    if cores[i][4] is not None and cores[i][4] == cores[j][4]:
+                        if stats is not None:
+                            stats["cluster_pairs"] += 1
+                    elif cores[j][0] - cores[i][0] <= EPS:
+                        if stats is not None:
+                            stats["waived_pairs"] += 1
+                    else:
+                        preds[j].append((i, ceil_units(g - sep, grid)))
 
     for g, ia in idx_of.items():
         pairs(ia, ia)
@@ -178,7 +216,7 @@ class Field:
     """the die displacement: per partition and axis either the die step map (elastic) or one constant (rigid body)"""
 
     def __init__(self, raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None, grid=8.64, cross=True,
-                 passive=("elastic", "elastic")):
+                 passive=("elastic", "elastic"), cluster_re=None):
         self.grid = grid
         self.types = raw["partition_types"]
         self.parts = {p["name"]: p for p in raw["partitions"]}
@@ -201,7 +239,18 @@ class Field:
                     rb = self.rect[b]
                     if ra[0] - m < rb[2] and rb[0] - m < ra[2] and ra[1] - m < rb[3] and rb[1] - m < ra[3]:
                         near.append((a, b))
-        self.step = [solve_axis(groups, near, ax, gap, g2, seam_rx, grid) for ax in (0, 1)]
+        # --cluster-re: cores whose instance names give the same capture groups form one cluster (fixed-latency loops)
+        cluster = {}
+        if cluster_re:
+            crx = re.compile(cluster_re)
+            for n in sel:
+                for b, i in groups[n]:
+                    m = crx.search(i)
+                    if m:
+                        cluster[(n, i)] = "/".join(x or "" for x in m.groups())
+        self.cluster_stats = [{}, {}]
+        self.clusters = len({(n, k) for (n, i), k in cluster.items()})
+        self.step = [solve_axis(groups, near, ax, gap, g2, seam_rx, grid, cluster, self.cluster_stats[ax]) for ax in (0, 1)]
         # per partition, per axis: None = the die step map, int = rigid constant
         self.const = {}
         self.rigid_cut = [[], []]
@@ -495,15 +544,16 @@ def legalize_added_taps(new, tns, plan_path):
 
 
 def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None, grid=8.64, cross=True,
-          passive=("elastic", "elastic"), plan_path=None, retap=True):
+          passive=("elastic", "elastic"), plan_path=None, retap=True, cluster_re=None):
     """-> (new plan, report)"""
-    F = Field(raw, types_re, elastic_re, gap, seam_gap, seam_re, grid, cross, passive)
+    F = Field(raw, types_re, elastic_re, gap, seam_gap, seam_re, grid, cross, passive, cluster_re)
     new = copy.deepcopy(raw)
     old_types = raw["partition_types"]
     W, H = raw["die"]["outline_um"]
     W2, H2 = round(W + F.step[0].total * grid, 6), round(H + F.step[1].total * grid, 6)
     rep = {"die_outline_um": [[W, H], [W2, H2]], "steps": [len(F.step[0].u), len(F.step[1].u)],
-           "selected_partitions": len(F.selected), "rigid_cut": {"x": F.rigid_cut[0], "y": F.rigid_cut[1]}, "types": {}}
+           "selected_partitions": len(F.selected), "clusters": {"n": F.clusters, "x": F.cluster_stats[0], "y": F.cluster_stats[1]},
+           "rigid_cut": {"x": F.rigid_cut[0], "y": F.rigid_cut[1]}, "types": {}}
     unknown = defaultdict(int)
     # types: one map per type, identical through every instance
     by_type = defaultdict(list)
@@ -606,6 +656,8 @@ def main(argv=None):
     ap.add_argument("--gap-um", type=float, default=100.0)
     ap.add_argument("--seam-gap-um", type=float, default=None)
     ap.add_argument("--seam-re", default=None)
+    ap.add_argument("--cluster-re", help="instance-name regex with capture groups: cores with equal groups (in one partition) are one "
+                    "cluster that keeps its spacing, e.g. a sequencer and its config ROMs (fixed-latency read loop)")
     ap.add_argument("--no-cross", action="store_true", help="no gap rule between cores of two neighbouring partitions")
     ap.add_argument("--passive-x", choices=("elastic", "rigid"), default="elastic")
     ap.add_argument("--passive-y", choices=("elastic", "rigid"), default="elastic")
@@ -615,7 +667,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     raw = json.load(open(a.plan))
     new, rep = apply(raw, a.types, a.elastic, a.gap_um, a.seam_gap_um, a.seam_re, a.grid_um, not a.no_cross,
-                     (a.passive_x, a.passive_y), plan_path=a.plan, retap=not a.no_retap)
+                     (a.passive_x, a.passive_y), plan_path=a.plan, retap=not a.no_retap, cluster_re=a.cluster_re)
     if rep["placement_errors"]:
         print("\n".join(rep["placement_errors"][:20]), file=sys.stderr)
         sys.exit("die_frame_stretch: %d placement errors, nothing written" % len(rep["placement_errors"]))
