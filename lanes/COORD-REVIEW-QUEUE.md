@@ -72167,3 +72167,16 @@ e7 165 (98 %), e8 394 (95 %), e9 262 (97 %), e10 335 (96 %), e13 248 (97 %), hub
 - 2026-12-05 17:28 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): dsdv_slice_lepw_mu_C__t1 LAUNCHED (kw-s81-dsdvslicelepwmuCt1-1-20288)
 - 2026-12-05 17:28 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> QC-R3-NKIF, QC-PUB; cc FP-CONVERGE-QC] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): QC cbx_q10__cl94a12200_h PLACE-GP 135h20m epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002h2_1129/items/cbx_q10__cl94a12200_h/attempt_2/gen/cbx_q10__cl94a12200_h/vis_review/place-gp-1130-0145PST
   [redirect] QC-R3-NKIF -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+2026-12-06T01:28:57+00:00
+CODEX-Q physical status
+epyc7 lepw active most_recent_odb=3_place.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc7 mus_pinonly active |     elapsed time = 01:05:01, memory = 33011.42 (MB).
+epyc7 NEARMISS final PG | ot-run: RAN on epyc7 (unit oth-ubuntu-1230061-1796504201): exit 0
+epyc7 NEARMISS final DRC | ot-run: RAN on epyc7 (unit oth-ubuntu-1268475-1796504251): exit 0
+epyc7 NH pin ECO router | ot-run: RAN on epyc7 (unit oth-ubuntu-1554099-1796504594): exit 2
+epyc9 restore exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3239641-1796490076): exit 143
+epyc9 spread exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3262852-1796490120): exit 143
+epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3462503-1796490476): exit 143
+epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
+epyc8 btstream active most_recent_odb=3_4_place_resized.odb | [INFO DPL-1101] Legalizing using diamond search.
+epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
