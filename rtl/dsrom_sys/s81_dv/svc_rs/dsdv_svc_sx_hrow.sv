@@ -186,7 +186,9 @@ module dsdv_svc_sx_hrow #(
                                ({NB{sb[2]}} & src_c[1][LO +: NB]) | ({NB{sb[3]}} & src_c[2][LO +: NB]) |
                                ({NB{sb[4]}} & src_c[3][LO +: NB]);
     end endgenerate
+`ifndef OT_SVC_LIJOIN
     wire a_v = opa[W], b_v = opb[W]; wire [W-1:0] a_d = opa[W-1:0], b_d = opb[W-1:0];
+`endif
 
     // ---------------- static decodes used once (registered, same form) ----------------
     reg node, r_rt;                 // node: r_ga != 0; r_rt: this slice is the gather root
@@ -202,6 +204,49 @@ module dsdv_svc_sx_hrow #(
                              w_so[2] == 3'(1 + i) || w_so[3] == 3'(1 + i);
             end
         end
+
+`ifdef OT_SVC_LIJOIN
+    // LI-SVCJOIN (12-06, -DOT_SVC_LIJOIN, default OFF = byte-identical): LATENCY-INSENSITIVE JOIN.  Each operand has its own
+    // LJD-entry FIFO written by its own valid; a word pair fires when BOTH heads are present and carry the same tag, and is
+    // registered once (join decision registered, +1 cycle) before the adder.  The fixed arrival offset between operand a
+    // and b (role ROM gd, INTERNAL_HOP) no longer has to be exact: any skew absorbed by the FIFO is legal; a_v != b_v is
+    // not a fault.  Faults: tag mismatch of two present heads (the pair is dropped so the stream cannot deadlock), a push
+    // into a full FIFO (the word is lost), the stray-valid check (unchanged).  Producer calendar and role ROM untouched.
+`ifndef OT_SVC_LIJOIN_D
+`define OT_SVC_LIJOIN_D 4
+`endif
+    localparam integer LJD = `OT_SVC_LIJOIN_D, LJP = $clog2(LJD);
+    reg [W-1:0] fa_m [0:LJD-1]; reg [W-1:0] fb_m [0:LJD-1];
+    reg [LJP:0] a_wp, a_rp, b_wp, b_rp;           // free-running pointers, one extra wrap bit
+    wire [LJP:0] a_cnt = a_wp - a_rp, b_cnt = b_wp - b_rp;
+    wire a_ne = a_cnt != 0, b_ne = b_cnt != 0;
+    wire a_push = node && opa[W], b_push = node && opb[W];
+    wire a_full = a_cnt == LJD, b_full = b_cnt == LJD;
+    wire [W-1:0] a_hd = fa_m[a_rp[LJP-1:0]], b_hd = fb_m[b_rp[LJP-1:0]];
+    wire lj_pair = a_ne && b_ne;
+`ifdef OT_SVC_LIJOIN_MUT1
+    wire lj_tagbad = 1'b0;     // negative control: tag compare removed -> the bench's wrong-tag mutant must go undetected (FAIL)
+`else
+    wire lj_tagbad = lj_pair && (a_hd[W-1 -: TW] != b_hd[W-1 -: TW]);
+`endif
+    always @(posedge ck or negedge rn)
+        if (!rn) begin a_wp <= '0; a_rp <= '0; b_wp <= '0; b_rp <= '0; end
+        else begin
+            if (a_push && !a_full) a_wp <= a_wp + 1'b1;
+            if (b_push && !b_full) b_wp <= b_wp + 1'b1;
+            if (lj_pair) begin a_rp <= a_rp + 1'b1; b_rp <= b_rp + 1'b1; end
+        end
+    always @(posedge ck) begin
+        if (a_push && !a_full) fa_m[a_wp[LJP-1:0]] <= opa[W-1:0];
+        if (b_push && !b_full) fb_m[b_wp[LJP-1:0]] <= opb[W-1:0];
+    end
+    reg a_v, lj_ovf, lj_tag; reg [W-1:0] a_d, b_d;
+    wire b_v = a_v;
+    always @(posedge ck or negedge rn)
+        if (!rn) begin a_v <= 1'b0; lj_ovf <= 1'b0; lj_tag <= 1'b0; end
+        else begin a_v <= lj_pair && !lj_tagbad; lj_ovf <= (a_push && a_full) || (b_push && b_full); lj_tag <= lj_tagbad; end
+    always @(posedge ck) begin a_d <= a_hd; b_d <= b_hd; end
+`endif
 
     // ---------------- the node row: 8 x qaddf (this half's heads) ----------------
     wire [N-1:0] fa = a_d[N-1:0], fb = (MUT[0]) ? '0 : b_d[N-1:0];
@@ -330,7 +375,11 @@ module dsdv_svc_sx_hrow #(
     end
 
     // ---------------- static-schedule checks (sticky; never re-time anything) ----------------
+`ifndef OT_SVC_LIJOIN
     wire mis = node && (a_v != b_v || (a_v && a_d[W-1 -: TW] != b_d[W-1 -: TW]));
+`else
+    wire mis = lj_ovf || lj_tag;
+`endif
     wire stray = |(gc_v & ~g_used) || |(sc_v & ~s_used);
     // S81U-SVCX3: the check is registered once beside the node (gate 2: face pin flop -> 5:1 operand mux -> tag compare
     // -> the S-face fault pin flop was the worst reg->reg path, -64.7 ps); the sticky fault reports one cycle later.
