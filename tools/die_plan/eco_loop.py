@@ -1471,8 +1471,8 @@ def _run_loop(kit, base_signoff, root=None, runner=None, max_iter=None, hold_mar
     res["route_hold_form"] = dict(requested=bool(route_hold_form), declared=declared)
 
     def done(verdict, reason):
-        if (capskew_enabled() and verdict not in ("PASS", "ABORTED", "ECO_OOM", "ERROR") and capskew_case(base_rec)
-                and "capskew" not in res):
+        if (((serdes_arm_enabled() and serdes_arm_case(base_rec)) or (capskew_enabled() and capskew_case(base_rec)))
+                and verdict not in ("PASS", "ABORTED", "ECO_OOM", "ERROR") and "capskew" not in res):
             root.mkdir(parents=True, exist_ok=True)
             r = capskew_fallback(res, kit, base_signoff, base_rec, root, run, tools)
             if r.get("exit") == 0 and (r.get("result") or {}).get("final_routed_db"):
@@ -1658,6 +1658,19 @@ def capskew_enabled(env=None):
     return str((os.environ if env is None else env).get("OT_CAPSKEW_ECO", "0")).strip() == "1"
 
 
+def serdes_arm_enabled(env=None):
+    """SERDES-ARM 12-06: OT_SERDES_ARM=1 selects the serdes capture-skew ECO (tools/die_plan/serdes_arm/run.py, CODEX-R arm4 recipe) as the late
+    fallback instead of capskew_eco_run.py; default off"""
+    return str((os.environ if env is None else env).get("OT_SERDES_ARM", "0")).strip() == "1"
+
+
+def serdes_arm_case(rec):
+    """the routed record has DRC 0 and fails TT setup and / or FF hold (the arm4 class: seed TT -111 / FF -200)"""
+    c = (rec or {}).get("checks") or {}
+    return ((c.get("drc") or {}).get("verdict") != "FAIL" and int((c.get("drc") or {}).get("count") or 0) == 0
+            and ((c.get("setup_tt") or {}).get("verdict") == "FAIL" or (c.get("hold_ff") or {}).get("verdict") == "FAIL"))
+
+
 def capskew_case(rec):
     """True: the routed record fails ONLY TT setup (DRC passes, FF hold passes or is the tool's own pad work): the capture-skew class"""
     c = (rec or {}).get("checks") or {}
@@ -1675,6 +1688,10 @@ def capskew_fallback(res, kit, base_signoff, base_rec, root, run=subprocess.call
     cmd = [sys.executable, "-I", str(Path(tools) / "capskew_eco_run.py"), "--base", str(Path(odb).parent), "--kit", str(kit),
            "--name", "capskew_" + Path(kit).name, "--out", str(out), "--first-signoff", str(Path(base_signoff).parent),
            "--rt", str(Path(tools).parent.parent)]
+    if serdes_arm_enabled() and serdes_arm_case(base_rec):      # SERDES-ARM 12-06: same CLI shape, the arm4 recipe
+        cmd = [sys.executable, "-I", str(Path(tools) / "serdes_arm" / "run.py"), "--base", str(Path(odb).parent), "--kit", str(kit),
+               "--name", "serdes_arm_" + Path(kit).name, "--out", str(out), "--first-signoff", str(Path(base_signoff).parent),
+               "--rt", str(Path(tools).parent.parent)]
     try:
         rc = run(cmd)
     except Exception as e:  # noqa: BLE001
