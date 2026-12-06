@@ -1,0 +1,1 @@
+- 2026-12-06 01:01 PST DONE [CODEX3-KVEA] ot-run oth-ubuntu-2273090-1796547473 on mighty-parakeet: rc=0 after 223 s, ended 09:01:32, log /srv/opentallas-scratch2/claude/CODEX3-KVEA/tap_ec_fixture/fixture-admission.log, cmd: --hosts epyc13 --mem 16 --threads 6 --dir /srv/opentallas-scratch2/claude/CODEX3-KVEA/tap_ec_fixture -- bash measure_final.sh
