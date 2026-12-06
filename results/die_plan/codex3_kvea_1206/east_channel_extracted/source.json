@@ -1,0 +1,24 @@
+{
+  "design": "kv3_hgcol_ea",
+  "period_ps": 833,
+  "status": "FAIL_EXTRACTED_TIMING",
+  "router_drc": 0,
+  "router_antenna_violating_nets": 0,
+  "router_antenna_violating_pins": 0,
+  "router_metrics_sha256": "1e3132c2e59158d5ba0a3d25266c303bcedd935c5c7695154e13c6d388f4d3e5",
+  "routed_5_2_odb_sha256": "40170db61626bd867ac5134b20004a06bab6fc0fc0863e4b84354e53280e342f",
+  "host": "epyc13",
+  "path": "/srv/opentallas-scratch2/claude/CODEX3-KVEA/east_channel",
+  "router_unit": "oth-ubuntu-3121223-1796564116",
+  "timing_unit": "oth-ubuntu-114312-1796568723",
+  "tap_frame": "Measured with the exact 6_final.odb and OpenRCX 6_final.spef under propagated clocks. Nominal 0 ps setup uncertainty and 25 ps internal hold uncertainty.",
+  "worst_setup_path": {
+    "launch": "ingress_ff_1079/QN",
+    "capture": "ingress_ff_1082/D",
+    "data_increment_ps": 1176.35,
+    "last_long_wire_and_buffer_ps": 654.38,
+    "clock_launch_insertion_ps": 354.07,
+    "clock_capture_insertion_ps": 221.18
+  },
+  "equivalence": "PENDING"
+}

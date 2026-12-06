@@ -1,0 +1,21 @@
+{
+  "period_ps": 833,
+  "timing_class": "EXTRACTED",
+  "setup_tt_worst_ps": -484.7045006967083,
+  "hold_ff_internal_worst_ps": -317.71288504898206,
+  "gates": {
+    "router": true,
+    "setup_tt": false,
+    "hold_ff_internal": false,
+    "fresh_drc_reported": false,
+    "all_layer_shorts": false,
+    "merged": false,
+    "export": false
+  },
+  "equivalence": "PENDING",
+  "observations": {
+    "router": "5_2_route.json router DRC 0",
+    "timing": "EXTRACTED 833 ps TT -484.705 ps (727 below -42), internal FF -317.713 ps (4988 below 0); same-ODB/SPEF propagated clock rows in final-u0-{{tt,ff}}-taps.tsv",
+    "merged": "merged DRC ERROR, new parent None, new hard-core None, empty allowed None"
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "timing_class": "EXTRACTED",
+  "period_ps": 833,
+  "inputs": [
+    "7a2fd26753c8159a1c48346f140d0443adaefe54fbd6a3a9b669235bc805b58a  run/results/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base/6_final.odb",
+    "38a860a9c2bf64c0bcc453f8f511a584abc7a11b70b294faacd383aaf87a19bc  run/results/asap7/hc_kv3_hgcol_ea__319_68x1520_64/base/6_final.spef",
+    "a57a23d44437b7cbbd59148b9b60fb0f63b0f3e1d4d9151dd5f6209587492d61  constraint.sdc",
+    "b804eadf3d3c656dbc3d425af0d4c8e54f92be8d34b68f9d0a5d7f4857ea5a42  vclk_ff.sdc",
+    "7227f5fb0f9e6e2aebf99ca21fd63ee583b44941b4aa1fd60b5ef0f8aec4c04a  macros/kv3_head_eighth_e0_ff.lib",
+    "37255f5c41178d1d8ca3047f03119538d3ed0722a200451eda7e99bbdb0ed18c  macros/kv3_head_eighth_e0_tt.lib",
+    "ab2c9aadbb6d1e96d097c92eb9ec55e5c2cc868dbce42237cd0c019052815688  macros/kv3_head_eighth_e2_ff.lib",
+    "97cba41e66c138e92382be9fb0c146d5dd1bd10f3ae1b45126378819d83bff11  macros/kv3_head_eighth_e2_tt.lib",
+    "671a6b94c3d02ab02402d131e3e3ea764a069750d6e6e1009fcea39ff70d4dba  macros/kv3_head_eighth_e6_ff.lib",
+    "6f45cc088ccde4b447eab22eda7a0cc0f15391cb7f38adca2ebaf0faa9b7a509  macros/kv3_head_eighth_e6_tt.lib"
+  ],
+  "tt_setup_below_minus_42_ps": {
+    "input rank -> input rank": {
+      "count": 203,
+      "worst_slack_ps": -484.7045006967083,
+      "launch": "ingress_ff_1079/QN",
+      "capture": "ingress_ff_1082/D"
+    },
+    "landing flop -> head-eighth pin": {
+      "count": 3,
+      "worst_slack_ps": -313.7911054655499,
+      "launch": "lkf_nk_head2_e0_u_kt_gf_in[10]$_DFF_P_/QN",
+      "capture": "u_head2_e0/u_kt__gf_in[12]"
+    },
+    "head-eighth pin -> tile port": {
+      "count": 466,
+      "worst_slack_ps": -300.1285343364661,
+      "launch": "u_head2_e2/g_front_1_u_front__f_t3[225]",
+      "capture": "fk_e3_1_o[225]"
+    },
+    "landing flop -> lockup latch": {
+      "count": 5,
+      "worst_slack_ps": -251.12156898800134,
+      "launch": "lkf_nk_head2_e2_g_front_1_u_front_row_in[29]$_DFF_P_/QN",
+      "capture": "kvlk_2018/D"
+    },
+    "input rank -> landing flop": {
+      "count": 29,
+      "worst_slack_ps": -148.01326889992077,
+      "launch": "ingress_ff_938/QN",
+      "capture": "lkf_nk_head2_e0_g_front_0_u_front_q_data_in[144]$_DFF_P_/D"
+    },
+    "lockup latch -> head-eighth pin": {
+      "count": 18,
+      "worst_slack_ps": -144.0839675554667,
+      "launch": "kvlk_1098/Q",
+      "capture": "u_head2_e0/u_kt__kp_in[371]"
+    },
+    "head-eighth pin -> other internal pin": {
+      "count": 3,
+      "worst_slack_ps": -100.88896425298687,
+      "launch": "u_head2_e0/u_kt__sc_d[31]",
+      "capture": "u_head2_u_score.u_ros.q[31]$_DFF_P_/D"
+    }
+  },
+  "ff_internal_hold_below_zero": {
+    "input rank -> landing flop": {
+      "count": 1351,
+      "worst_slack_ps": -317.71288504898206,
+      "launch": "ingress_ff_870/QN",
+      "capture": "lkf_nk_head2_e4_g_front_3_u_front_q_data_in[129]$_DFF_P_/D"
+    },
+    "input rank -> other internal pin": {
+      "count": 1754,
+      "worst_slack_ps": -174.93799534486953,
+      "launch": "ingress_ff_9595/QN",
+      "capture": "rl_u_rs_ri_head2_u_score_rst_n_r2$_DFF_P_/D"
+    },
+    "input rank -> input rank": {
+      "count": 398,
+      "worst_slack_ps": -138.08410026181315,
+      "launch": "ingress_ff_6797/QN",
+      "capture": "ingress_ff_6798/D"
+    },
+    "lockup latch -> head-eighth pin": {
+      "count": 796,
+      "worst_slack_ps": -106.3313885637487,
+      "launch": "kvlk_2097/Q",
+      "capture": "u_head2_e2/g_front_1_u_front__rst_n[0]"
+    },
+    "landing flop -> lockup latch": {
+      "count": 507,
+      "worst_slack_ps": -70.46888101228055,
+      "launch": "lkf_nk_head2_e0_g_front_0_u_front_q_data_in[299]$_DFF_P_/QN",
+      "capture": "kvlk_259/D"
+    },
+    "other internal pin -> reset": {
+      "count": 4,
+      "worst_slack_ps": -62.26674756260508,
+      "launch": "u_rt_b_r1.q$_DFF_P_/QN",
+      "capture": "u_ft_b_r1.eq$_DFF_PN0_/RESETN"
+    },
+    "head-eighth pin -> other internal pin": {
+      "count": 136,
+      "worst_slack_ps": -46.389142712665176,
+      "launch": "u_head2_e4/g_t_13_u_stk__kp_o[21]",
+      "capture": "u_head2_g_t_9_u_kst0.kp_o[21]$_DFF_P_/D"
+    },
+    "other internal pin -> landing flop": {
+      "count": 41,
+      "worst_slack_ps": -20.24960762723221,
+      "launch": "u_head2_g_t_7_u_kst1.kpv_o$_DFF_P_/QN",
+      "capture": "lkf_nk_head2_e0_u_kt_kpv_in[5]$_DFF_P_/D"
+    },
+    "other internal pin -> other internal pin": {
+      "count": 1,
+      "worst_slack_ps": -9.627770841293184,
+      "launch": "rs0_own$_DFF_P_/QN",
+      "capture": "rs_own$_DFF_P_/D"
+    }
+  }
+}
