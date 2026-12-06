@@ -157,3 +157,13 @@ The standard complete-design connectivity check still runs. If it
 passes, the Stage 1 service immediately exports the ODB/DEF and
 reports router DRC, fresh geometry DRC, and all-layer shorts against
 that ODB. The ordinary optimization arms continue independently.
+
+East R's first-pass run passed OpenROAD's full-design connectivity
+check. The routed ODB is available at
+epyc13:/srv/opentallas-scratch2/claude/CODEX3-HEADCLK/r_initial_export/routed_export/routed.odb.
+The exported ODB is a hardlink to ORFS's completed 310523163-byte
+5_2_route.odb. The route reports 7708887 um of wire and 1916101 vias.
+The final router count for this arm is 101945 DRC violations from the
+linked 5_2_route.json. The DEF writer was still running when these
+metrics were recorded. Fresh DRC, all-layer shorts and extracted
+timing are pending.
