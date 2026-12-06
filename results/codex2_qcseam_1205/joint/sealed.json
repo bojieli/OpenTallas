@@ -1,0 +1,146 @@
+{
+  "host": "outgoing-giraffe",
+  "run": "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/integrate/guarded/measure",
+  "scope": "Historical QC parent seam targets; partial parent",
+  "pass_all": true,
+  "period_ps": 833.0,
+  "setup_uncertainty_ps": 0.0,
+  "hold_uncertainty_ps": 25.0,
+  "instances": 269,
+  "module_types": 108,
+  "hb4_count": 202548,
+  "classes": {
+    "feedthrough": {
+      "groups": 12,
+      "bits": 5524,
+      "passing": 12,
+      "tt_ps": 413.124,
+      "ff_ps": 118.2
+    },
+    "landed": {
+      "groups": 5,
+      "bits": 978,
+      "passing": 5,
+      "tt_ps": 14.286,
+      "ff_ps": 3.775
+    },
+    "monitor": {
+      "groups": 13,
+      "bits": 13,
+      "passing": 13,
+      "tt_ps": 125.321,
+      "ff_ps": 21.349
+    },
+    "registered": {
+      "groups": 48,
+      "bits": 38511,
+      "passing": 48,
+      "tt_ps": 202.901,
+      "ff_ps": 42.782
+    },
+    "reset": {
+      "groups": 18,
+      "bits": 18,
+      "passing": 18,
+      "tt_ps": -19.309,
+      "ff_ps": 68.073
+    },
+    "sc_stm": {
+      "groups": 10,
+      "bits": 5428,
+      "passing": 10,
+      "tt_ps": 193.721,
+      "ff_ps": 88.492
+    },
+    "start": {
+      "groups": 17,
+      "bits": 17,
+      "passing": 17,
+      "tt_ps": -15.219,
+      "ff_ps": 72.883
+    }
+  },
+  "bits": {
+    "groups": 123,
+    "bits": 50489,
+    "reference_sha256": "be21155aa003a7a5da4b268776b01a684490feec7a2824f1610e3fb50adee473",
+    "corners": {
+      "TT": {
+        "sha256": "36b7d7b6c5ef14a5459728001daa58ab4b8457c32c7f830a836d9e003c8e1452",
+        "worst_ps": -19.308998,
+        "whole_model_clock_endpoint_status": "UNEXPANDED_CHILD_ETM",
+        "whole_model_clock_endpoint_verdict": "NOT RUN",
+        "worst_group": "sl_W5_st_b->sl_W5_hc2/arst_n",
+        "worst_capture_port": "sl_W5_hc2/arst_n",
+        "worst_source_port": "sl_W5_st_b/rst_o_1[0]",
+        "groups_outside_gate": 0,
+        "bits_outside_gate": 0,
+        "failing_groups": {}
+      },
+      "FF": {
+        "sha256": "8898ea0edcf77c1f76c9251dc8d7254d21ed7dcebf7c8017a141794adc1f461c",
+        "worst_ps": 3.774758,
+        "whole_model_clock_endpoint_status": "UNEXPANDED_CHILD_ETM",
+        "whole_model_clock_endpoint_verdict": "NOT RUN",
+        "worst_group": "coll_f4->sl_W5_fw/cland_fstart_in_hr_wi",
+        "worst_capture_port": "sl_W5_fw/cland_fstart_in_hr_wi[0]",
+        "worst_source_port": "coll_f4/cland_fstart_out_hr_hr_wi_o[0]",
+        "groups_outside_gate": 0,
+        "bits_outside_gate": 0,
+        "failing_groups": {}
+      }
+    },
+    "all_pass": true
+  },
+  "sha256": {
+    "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/clock/fullrefine/ctree.v": "11668344bd91cd0a567fe1286c346b0d2f80bb857a11a3e98fbe1ce07f98d73a",
+    "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/clock/fullrefine/ctree.spef": "23628e473a677ec8d8a07fcd3e34c7ca8c312b0b9faf3ef71938918b9d9f9658",
+    "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/integrate/guarded/spec.json": "4c9edd2603dcfc2d571a494959c22ec1c3d64c6b21202baea32862d7576c3921",
+    "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/integrate/guarded/measure/die_top_ctree.v": "759e3743519e684eb3b05f0b9072d31de52756d0916b601ab82f66597c26723a",
+    "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/integrate/guarded/measure/die_sta.json": "cb48bac8f36c104b87487fcae9f3c7036d0c860ad4ebed875279b6d59ef463e3",
+    "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/integrate/guarded/measure/seam_cells.v": "ae700e1c921abc3c2210f943562092f8c1655bd1cdbb8161c86dc0396b30898b",
+    "/srv/opentallas-scratch2/claude/CODEX2-QCSEAM/integrate/guarded/measure/stitch/stitch.spef": "7f92f357890c0c18d5a505eb22080d155d6df6352ba21256da1f82de131c06b8"
+  },
+  "logs": {
+    "FF": {
+      "warnings": {
+        "1648": 14
+      },
+      "errors": []
+    },
+    "TT": {
+      "warnings": {
+        "1648": 14
+      },
+      "errors": []
+    }
+  },
+  "native_verdict": {
+    "setup_FF": 104.648,
+    "setup_FF_neg_endpoints": 0,
+    "hold_FF": 3.775,
+    "hold_FF_neg_endpoints": 0,
+    "setup_TT": -19.309,
+    "setup_TT_neg_endpoints": 2,
+    "hold_TT": 112.141,
+    "hold_TT_neg_endpoints": 0,
+    "raw_pair_basis": "visible_clock_pins",
+    "clock_endpoint_coverage": {
+      "TT": "UNEXPANDED_CHILD_ETM",
+      "FF": "UNEXPANDED_CHILD_ETM"
+    },
+    "netlist_alias_fail": [
+      "sle_fw_v1__clf58b4dfb",
+      "tt_ctlm"
+    ],
+    "status": "NOT RUN (expanded clock endpoint coverage incomplete)",
+    "expanded_child_flop_pairs": "NOT RUN",
+    "gate": "OWNER 12.25: setup_TT >= 0, hold_FF >= 0 ps (OWNER 11-02); related pair skew (CPPR) is a TARGET (WARN only, pairskew_*_over counts pairs > 80 ps as INFO); expanded endpoint coverage for marked child ETMs; ffspread_*_info is INFO"
+  },
+  "router_drc": null,
+  "fresh_drt": null,
+  "all_layer_short_scan": null,
+  "routed_export": null,
+  "count_alignment": "PENDING",
+  "equivalence": "PENDING"
+}
