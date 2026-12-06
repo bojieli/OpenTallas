@@ -1161,3 +1161,13 @@ a3ca8d3646a669fff1aa9391aca40600f2428ea3c9f0caab9203e8ce0f4503a2	0	def-scan:COUN
 81cc4259b2bc155588642ae625204a1b5fcb0b61e98495252621405709b35e91	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/slw_hc3__clccfc3e6b__pvcca9ff41 shapes 19273130
 3c1d5d7450e3d462d8d871e67b0af5d5851609d6350d62c378939448260f3ee3	1	def-scan:COUNT-INTEG-2 12-06 unit s81/slice_station__t42__cl4bd1432c shapes 32885586
 a71701b31d3a2e7555a6891a582586612836632b3a2d18ab1c8d546a3dcf615a	1	def-scan:COUNT-INTEG-2 12-06 unit s81/slice_station__t40__cl1ea9de02 shapes 33056260
+c2988696436d5c7eb657605d623f9dad4767c8c5ff8cdd08961caedd2d13c5bd	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/slw_hc3__clccfc3e6b__pv39aac7a1 shapes 20444088
+94e09c2c2d779d9ae69c93ed9541bd55667ad9ac37c4940096ffd2c9105d356b	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/cbf_q01 shapes 23334209
+b721ce25349d25f8524be4c6f3359a9d6966031f5c6be286acb9c122ad10b9ee	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/cbf_q01 shapes 23208494
+ec7b6d5a65878255b44a6551d2ee6a7870d556b4f3ef05049995c12118e8cd70	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/cbf_q01 shapes 23342469
+61d58a295f71c915021cb72b1e0853805edc2506bec87e7c2ada03e44ccd6e70	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/cbf_q00__cl1b5a6458 shapes 24412778
+a0a3c821089e09c6c401154317ebe6e95079a409f4b4661f4a8189f036f05696	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/cbf_q00__cl870de686 shapes 24937740
+0773fb1a29b5ceb0db87855acab6a4604448f29ca413c44e36d447acb601ac8a	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/slw_fe_v1__clfe325744__cldb4efe33 shapes 27626661
+9d13c03eed0d45488b075db5138ff10e3d12d948e70e060c5af51596b8d73ed4	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/cbn_q11__cl49ae4555 shapes 25048861
+08580b909509e4e8ed00b6ce6b70015ca48e05fbd95f57c720e2591dd44ea98e	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/cbf_q00__cl1b5a6458 shapes 25280892
+8bfb0d9187336b676d50b6366d89a61c04dcbfdd4106f5874260176f142c823d	1	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/slw_stm_v2__cl1ca9c415 shapes 27634103
