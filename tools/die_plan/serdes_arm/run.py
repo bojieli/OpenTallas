@@ -105,6 +105,8 @@ def write_round(a, d, prev):
     (d / "libs.tcl").write_text(AP.libs_text(so / "tt/libraries.json"))
     for f in ("seat.py", "route_changed.tcl", "route.tcl"):
         (d / f).write_text((HERE / f).read_text())
+    guard = HERE.parent / "post_route_drv" / "eco_drt_guard.tcl"
+    (d / guard.name).write_bytes(guard.read_bytes())
 
 
 def write_hooks(a, d):

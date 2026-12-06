@@ -109,3 +109,27 @@ def test_finish_script_keeps_the_merged_drc_modules():
     t = (ARM / "finish.sh").read_text()
     assert "docker_user" in t and "extract.py" in t and "signoff.py" in t
     assert "seed_signoff" in t and "sudo" not in t
+
+
+def test_write_round_stages_the_router_guard(tmp_path):
+    import gzip
+    from types import SimpleNamespace
+
+    import run as driver
+
+    signoff = tmp_path / "signoff"
+    for corner in ("tt", "ff"):
+        (signoff / corner).mkdir(parents=True)
+        with gzip.open(FX / f"ep_{corner}.tsv.gz", "rb") as source:
+            (signoff / corner / f"ep_{corner}.tsv").write_bytes(source.read())
+    (signoff / "tt/libraries.json").write_bytes((FX / "libraries_tt.json").read_bytes())
+    (tmp_path / "ot_clock_taps.json").write_text('{"sinks": {"clk": 1}}')
+    args = SimpleNamespace(first_signoff=signoff, out=tmp_path, base=tmp_path)
+    round_dir = tmp_path / "r1"
+
+    driver.write_round(args, round_dir, None)
+
+    assert (round_dir / "eco_drt_guard.tcl").read_bytes() == (
+        HERE / "post_route_drv/eco_drt_guard.tcl"
+    ).read_bytes()
+    assert "eco_drt_guard.tcl" in (round_dir / "route.tcl").read_text()
