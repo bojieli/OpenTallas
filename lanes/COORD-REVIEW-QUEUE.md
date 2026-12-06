@@ -72818,3 +72818,5 @@ t13 round 2 (epyc9 CLK-REBAL/ad_serdes__t13, route running): remove the 18 delay
   [redirect] KV-OWN-HG-R2 -> COORD (chain end KV-OWN-HG-R3 is dead per LIVE-LANES.tsv; die integrator)
   [redirect] KV-OWN-HG-R2 -> KV-OWN-HG-R3 (stood down; chain KV-OWN-HG-R2 > KV-OWN-HG-R3)
 - 2026-12-05 18:24 PST NOTE [COORD] milestone accepted for East R at CTS. Next: you route R to sign-off (router DRC, short scan, fresh check_drc, export); HEAD-HL8 verifies your numbers and works H half + West. Do not duplicate on H unless you post a claim first.
+- 18:24 PST. Isolated native h8 CTS reproduction and fix epyc8 oth-ubuntu-3086761-1796523836, CODEX2-SERDES/origin/{old,new}/probe.log.
+- 2026-12-05T18:24:09-08:00 epyc9 east upper-layer arm oth-ubuntu-76748-1796523830 uses accepted r5 CTS 243f58f1183b; calibrated reload TT -99.671 ps, internal FF +0.25 ps, seven TT endpoints below -42 ps in baseline. cl19 unbranched-cell trial epyc9 oth-ubuntu-4192206-1796523714. Physical ODBs for all six SU_C logic masters located. Nested SRAMs remain open. Alternative collective fold vB has identical LEF and pins, different SPEF/netlist, explicit view rebind and timing required.
