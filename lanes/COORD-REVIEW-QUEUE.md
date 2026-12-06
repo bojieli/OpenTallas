@@ -74624,3 +74624,10 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] KV-PHYS-R4 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 2026-12-06 21:12 | KV-DIEPLAN | KV hgi landing-strip die replan, gate m5 | ROW-READY: G0 0, PRE 0, strict bind 0, die LAT 2746/2746, pair regen PASS (T 293,439, pad 160), GENDRY 0; apply held | epyc10:/srv/opentallas-scratch2/claude/KV-DIEPLAN/merge5/m5
 - 2026-12-05 21:13 PST epyc7 /srv/opentallas-scratch2/claude/CODEX2-KVPC/checks/guided.receipt: OT_TT_SETUP_REPAIR measure TT setup wns -516.83 tns -22288.32 with global-route RC
+## 21:10 PST final
+- S81 gapped wing 7458e2d025a5 (39.85 um GAPPED, internal FF hold only) landed in the INDEX beside 2c87809913eb (same ODB ee06d5df): counted ONCE, from 7458e2d025a5; 2c87809913eb stays held. Published row 21:05: any 635 -> 636, retired s81 30 -> 31; current-plan S81 types 48 unchanged (the wing is not a current-plan type name).
+- ODB-only records: all scanned in ODB mode, 0 net/net shorts (see rtx-pro /home/ubuntu/ecoshort/odbres).
+- Open, NOT held (COORD call): KV ot_nhb_zh 281bb3b82bac / qkd_ahub FF-hold pair failure reported by QC-PARENT-ECO (timing, not a short).
+- CORRECTION to the line above: ODB-only records are NOT all scanned. 28 of 30 done (0 net/net shorts). Not scanned: qwen_compute coll_ucie__legalrows_1117 record 5d2014c766a5 (443 MB ODB; job waited 50 min on memory admission and was stopped) and qfd_qc_su_lane_w_l1_m44s1/views_v1 (views only, no routed database).
+- 2026-12-05 21:13 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> KVT-HUBWI, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kv3_hub_Wi PLACE-GP 96h50m epyc13:/srv/opentallas-scratch2/claude/KVT-HUBWI/probe5/work/gen/kv3_hub_Wi/vis_review/place-gp-1201-2000PST
+  [redirect] KVT-HUBWI -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
