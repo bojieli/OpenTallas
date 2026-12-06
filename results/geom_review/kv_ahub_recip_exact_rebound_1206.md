@@ -9,3 +9,9 @@ The exact RECIP child body has the M5 conductor `x[31]` at (13.392, 215.856)–(
 ## Pin-access metadata rebuild
 
 I viewed the regenerated floorplan and density for rebound ODB `98dc42ccbc7507e86ebb1e37253da4e61f4d4c97c343b757631325de59b84742` at `epyc13:/srv/opentallas-scratch2/claude/MERGED-DRC/ahub_exact_children_1206/rebound_pa_v2/render/`. The layout dump confirms identical outline, pins, macro locations, obstructions, PG, density and clock locations to the previously reviewed rebound. The rebuild clears 5,504 block access-point records before the old master is removed. The same RECIP interface correction is ready for the 93-net selective route.
+
+## RECIP M5 line-end obstruction correction
+
+PA-v2 selected 93 nets and reached the guarded DRT limit with 64 M5 EOL keepout markers. Its output verifies unchanged wires for 20,293 frozen nets. The view-alone check reproduced EOL hits beside 40 RECIP M5 pin ends. The supported correction adds 40 M5 OBS extensions and preserves all 71 signal and PG pin shapes. Its view-alone EOL check passes.
+
+I viewed the new exact ODB `39389332288646d3506f7f416870ca5cfeb67734fe3469a07b0c425c62811b11` floorplan and density at `epyc13:/srv/opentallas-scratch2/claude/MERGED-DRC/ahub_exact_children_1206/rebound_eol_v3/render/`. The exact draft has the same outline, five macro positions, pins, PG, clocks and density as PA-v2. Changes are confined to the 40 RECIP M5 obstructions in LEF `bf1ffec13f508a552a8e99f78f180319d1bb80e482c37baa845b9a27e7db04f3`. This is ready for the private selective route.
