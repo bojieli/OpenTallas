@@ -26,3 +26,4 @@
 - 2026-12-06 09:04 PST DONE [PAIR-ELASTIC] ot-push-main otpush-loved-redfish-634980 on loved-redfish: rc=0 after 80 s, ended 17:03:59, log none, cmd: ot-push-main 
 - 2026-12-06 09:22 PST DONE [PAIR-ELASTIC] ot-run oth-ubuntu-703137-1796576647 on loved-redfish: rc=0 after 1101 s, ended 17:22:21, log /srv/opentallas-scratch2/claude/PAIR-ELASTIC/elab/r2.otrun.log, cmd: --mem 48 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/PAIR-ELASTIC/elab -- bash -c ./elab.sh kv qkd_d2d_static_sfm "-chpa
 - 2026-12-06 09:38 PST DONE [PAIR-ELASTIC] ot-run oth-ubuntu-1588395-1796577768 on loved-redfish: rc=0 after 975 s, ended 17:38:55, log none, cmd: --mem 48 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/PAIR-ELASTIC/elab -- bash -c ./elab.sh kv qkd_d2d_static_sfm "-chpa
+- 2026-12-06 10:23 PST DONE [PAIR-ELASTIC] ot-push-main otpush-loved-redfish-4086152 on loved-redfish: rc=0 after 33 s, ended 18:23:44, log none, cmd: ot-push-main 
