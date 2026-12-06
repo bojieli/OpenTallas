@@ -12,3 +12,4 @@
 - 2026-12-06 09:43 PST DONE [COL-DIEFRAME] ot-push-main otpush-outgoing-giraffe-1775511 on outgoing-giraffe: rc=0 after 80 s, ended 17:43:18, log none, cmd: ot-push-main 
 - 2026-12-06 10:37 PST DONE [COL-DIEFRAME] ot-push-main otpush-outgoing-giraffe-3383566 on outgoing-giraffe: rc=0 after 96 s, ended 18:37:37, log none, cmd: ot-push-main 
 - 2026-12-06 10:58 PST DIED [COL-DIEFRAME] ot-push-main otpush-outgoing-giraffe-3975650 on outgoing-giraffe: rc=3 after 84 s, ended 18:58:42, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-12-06 11:01 PST DONE [COL-DIEFRAME] ot-push-main otpush-outgoing-giraffe-4026697 on outgoing-giraffe: rc=0 after 134 s, ended 19:01:29, log none, cmd: ot-push-main 
