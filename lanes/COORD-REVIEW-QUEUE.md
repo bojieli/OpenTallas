@@ -81176,3 +81176,4 @@ STATE CODEX3-HEADCLK. Evidence branch claude/codex3-headclk-1206 fa36453d1cfb. e
 - 2026-12-06 08:06 PST HOST-UP epyc8 after 6 min
 - 2026-12-06 08:06 PST DIED [FLEET-UTIL] ot-push-main otpush-tolerant-swine-1689358 on tolerant-swine: rc=4 after 83 s, ended 08:06:55, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-06 08:06 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: qwen_compute: 3 kits; FOLD 0; placed scans OK 3, FAILED 0; legs>405 in 3 of 3 (worst cbn_q00__cldbcda913 18211: u_d6_u_fab_u_x_N_0_a_d.r -> u_d6_u_fab_u_x_N_0_a_d.r 406.0 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+- 2026-12-06 08:07 PST DIED [FLEET-UTIL] ot-push-main otpush-tolerant-swine-1729673 on tolerant-swine: rc=1 after 3 s, ended 08:07:01, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 1, no log line
