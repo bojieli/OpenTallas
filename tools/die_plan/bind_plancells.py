@@ -17,6 +17,7 @@ physical/die_plan/qwen_kvsys/bind/plan_cell_conns_v34.json) with, PER PLAN PARTI
                   of the leaf output reads OUT.  Emission only: the bound graph, lanes and depths are unchanged (the
                   cell's own latency is NOT in bind_latency).  Widths must be equal; IN must have no conns entry; an
                   intercept whose leaf / port / cell is not found is an error (PLAN_CELL_INTERCEPT), never a constant.
+  riders[]      = packed data riders. See bind_riders.py for the row format and path resolution.
   entry kinds   : {"bus": B, "bits": [lo, hi]}  (in bus: its registered q; out bus: its data d)
                   {"epoch": B}  (the in-boundary epoch of in bus B)   {"net": "clk" | "rst_n"}
                   {"inst": LEAF, "port": P, "bits": [lo, hi]}  {"cell": INST, "port": P, "bits": [lo, hi]}
@@ -115,6 +116,71 @@ class PlanCells:
             if not hit:
                 raise err(f"{ES.KEY}: types {[x.pattern for x in self.efs_cfg['types']]} match no plan-cell type with "
                           f"an {ES.MODULE} cell")
+
+        self.riders = None
+        if any("riders" in t for t in self.T.values()):
+            from bind_riders import Riders
+            self.riders = Riders(self)
+
+    def cell_port(self, tn, inst, port, direction):
+        from bind_riders import RiderError, RiderWidth
+        c = self.T.get(tn, {}).get("cells", {}).get(inst)
+        mod = self.iface.get(c["module"]) if c else None
+        if mod is None or mod.ports.get(port, ("",))[0] != direction:
+            raise RiderError(f"{tn}.{inst}.{port}: no plan cell {direction}")
+        w = self.width(c["module"], port, c.get("params", {}))
+        if not w:
+            raise RiderWidth(f"{tn}.{inst}.{port}: unresolved width")
+        return w
+
+    def intercept_row(self, p, inst, port):
+        from bind import sv_id
+        tab = self.icpt.get(self.ptype(p), {})
+        return tab.get((inst, port)) or tab.get((sv_id(inst), port))
+
+    def check_rider_cell_input(self, p, inst, port):
+        from bind_riders import RiderError
+        tn = self.ptype(p)
+        self.cell_port(tn, inst, port, "input")
+        c = self.T[tn]["cells"][inst]
+        if (port in c.get("conns", {}) or (inst, port) in self._icpt_in_ports(tn)
+                or any(i == inst and pin == port for i, pin, _ in self.celldrv[tn])):
+            raise RiderError(f"{inst}.{port} already has a driver")
+
+    def leaf_port(self, p, ci, port, direction):
+        from bind_riders import RiderError, RiderWidth
+        B = self.B
+        c = B.F.cells[ci]
+        if c.dirs.get(port) == direction and c.ports.get(port):
+            return len(c.ports[port])
+        # New variant pins have an RTL declaration but no as-built graph net.
+        import die_port_bind as D
+        if not hasattr(self, "_rider_leaf_ifaces"):
+            self._rider_leaf_ifaces = {}
+            self._rider_idx = E.module_index(B.ab.get("rtl_roots", ["rtl"]), B.ab.get("files", []), B.base)
+            self._rider_prefer = [str(Path(B.base) / f) for f in B.ab.get("prefer", [])]
+        tn = self.ptype(p)
+        defs = tuple(B.ab.get("defines", ())) + tuple(B.plan["partition_types"][tn].get("verilog_defines", ()))
+        key = c.module, defs
+        if key not in self._rider_leaf_ifaces:
+            f, _ = E.pick(self._rider_idx, c.module, self._rider_prefer)
+            if f:
+                names = dict((d.partition("=")[0], d.partition("=")[2] or "1") for d in defs)
+                rtl = D.preprocess(D.strip_comments(Path(f).read_text(errors="replace")), names)
+                mods = D.parse_modules(rtl, f)
+            else:
+                mods = ()
+            self._rider_leaf_ifaces[key] = next((m for m in mods if m.name == c.module), None)
+        mod = self._rider_leaf_ifaces[key]
+        if mod is None or mod.ports.get(port, ("",))[0] != direction:
+            raise RiderError(f"{c.path}.{port}: no leaf {direction}")
+        try:
+            w = mod.width(port, mod.env({k: str(v) for k, v in c.params.items()}))
+        except (ValueError, KeyError, TypeError) as exc:
+            raise RiderWidth(f"{c.path}.{port}: unresolved width") from exc
+        if not w:
+            raise RiderWidth(f"{c.path}.{port}: unresolved width")
+        return w
 
     # ---------------------------------------------------------------- conns -> per-bit atoms
     def _atoms(self, tn, e):
@@ -464,6 +530,11 @@ class PlanCells:
             for port, (d, _r) in mod.ports.items():
                 if d == "output":
                     cs.append(f"        .{port}({cw[(inst, port)]})")
+                    continue
+                riders = getattr(self, "riders", None)
+                rider = riders.input_wires(p, "cell", inst, port) if riders else None
+                if rider is not None:
+                    cs.append(f"        .{port}({_concat(rider)})")
                     continue
                 ents = c.get("conns", {}).get(port)
                 w = self.width(c["module"], port, c.get("params", {}))

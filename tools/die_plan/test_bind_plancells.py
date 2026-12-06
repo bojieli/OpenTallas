@@ -181,3 +181,104 @@ def test_no_intercepts_key_is_inert():
     assert cells.icpt == {} and cells.intercept("pv_N_7", ("a",), "p", "input", "x", 1, []) == "x"
     cells.intercept_check("pv_N_7")
     assert binder.errors == []
+
+
+def _rider_bind(tmp_path, mode):
+    import json
+    from shutil import copytree
+    from test_bind import EX, run
+
+    base = tmp_path / "src"
+    copytree(EX, base)
+    plan_file = base / "die_plan_lanes.json"
+    plan = json.loads(plan_file.read_text())
+    plan["asbuilt"]["plan_cells"] = "riders.json"
+    replacement = (base / "leaves.sv").read_text()
+    replacement += """
+module lf_b_valid(input wire clk, input wire [7:0] i, input wire [3:0] id,
+                  output reg [7:0] o, output reg flt, output reg valid);
+    always @(posedge clk) begin o <= i ^ {id, id}; flt <= &i; valid <= |i; end
+endmodule
+module front(input wire [7:0] data, input wire tag, output wire [7:0] y);
+    assign y = data ^ {8{tag}};
+endmodule
+"""
+    (base / "leaves.sv").write_text(replacement)
+    plan["asbuilt"]["substitute_inst"] = [{"inst": r"p[01]\.u_b", "module": "lf_b_valid"}]
+    if mode == "on":
+        plan["ports"] = [p for p in plan["ports"] if p["id"] != "a0s__0"]
+        plan["lanes"] = [l for l in plan["lanes"] if l["id"] != "a0s"]
+        next(p for p in plan["ports"] if p["id"] == "a1s__0")["width"] = 16
+        for tn, name in (("ta", "ys_o"), ("ts", "d1_i")):
+            next(b for b in plan["partition_types"][tn]["buses"] if b["name"] == name)["width"] = 16
+    row = {"cells": {}}
+    if mode != "off":
+        row["cells"]["front0"] = {"module": "front"}
+        row["intercepts"] = [{"inst": "core", "port": "d0", "cell": "front0", "in": "data", "out": "y"}]
+        if mode == "empty":
+            row["riders"] = []
+        elif mode != "absent":
+            data_bits = [0, 7]
+            if mode == "path":
+                die = base / "die.v"
+                die.write_text(die.read_text().replace(".d0(y0)", ".d0({y0[7:4], y1[3:0]})"))
+            row["riders"] = [{"data": {"inst": "core", "port": "d0", "bits": data_bits},
+                              "source": {"port": "missing" if mode == "reference" else "valid",
+                                         "bits": [0, 1] if mode == "width" else [0, 0]},
+                              "sink": {"cell": "front0", "port": "tag"}}]
+        plan["partition_types"]["ts"]["relay_depth"] = [
+            {"inst": "core", "port": "d0", "side": "sink", "D": 2}]
+    (base / "riders.json").write_text(json.dumps({"types": {"ts": row}}))
+    plan_file.write_text(json.dumps(plan))
+    out = tmp_path / "out"
+    rc = run(plan_file, out, "elab", "bind")
+    return out, rc
+
+
+def test_rider_crosses_feedthrough_and_relay_to_intercept(tmp_path):
+    import json
+    import pytest
+    from test_bind import HAVE_YOSYS
+
+    if not HAVE_YOSYS:
+        pytest.skip("no Yosys or docker")
+    out, rc = _rider_bind(tmp_path, "on")
+    rep = json.loads((out / "bind_report.json").read_text())
+    assert rc == 0 and rep["n_errors"] == 0, rep["errors"]
+    ft = (out / "rtl/bt_tf.sv").read_text()
+    assert "input  wire [9:0] y_i" in ft and "ot_dp_st #(.W(9))" in ft
+    source = "\n".join(f.read_text() for f in (out / "rtl").glob("bt_ta*.sv"))
+    assert ".valid(" in source
+    target = (out / "rtl/bt_ts.sv").read_text()
+    assert ".tag(rider_core_d0_0)" in target and ".d0(pc_front0__y)" in target
+    assert target.count("ot_dp_dly #(.W(9), .D(1))") == 2
+    lanes = json.loads((out / "bind_latency.json").read_text())["buses"]
+    lane = next(x for x in lanes if x["lane"] == "a0y")
+    assert lane["width"] == 9 and lane["bound_stages"] == 3
+
+
+def test_rider_errors_are_named(tmp_path):
+    import json
+    import pytest
+    from test_bind import HAVE_YOSYS
+
+    if not HAVE_YOSYS:
+        pytest.skip("no Yosys or docker")
+    for mode, kind in (("reference", "REF"), ("width", "WIDTH"), ("path", "PATH")):
+        out, rc = _rider_bind(tmp_path / mode, mode)
+        assert rc != 0
+        errs = json.loads((out / "bind_report.json").read_text())["errors"]
+        assert any(e.startswith(f"PLAN_RIDER_{kind} ") for e in errs), errs
+
+
+def test_absent_and_empty_riders_bind_identically(tmp_path):
+    import pytest
+    from test_bind import HAVE_YOSYS
+
+    if not HAVE_YOSYS:
+        pytest.skip("no Yosys or docker")
+    a, _ = _rider_bind(tmp_path / "one", "absent")
+    b, _ = _rider_bind(tmp_path / "two", "empty")
+    assert {f.name: f.read_bytes() for f in (a / "rtl").glob("*.sv")} == {
+        f.name: f.read_bytes() for f in (b / "rtl").glob("*.sv")}
+    assert (a / "bind_latency.json").read_bytes() == (b / "bind_latency.json").read_bytes()

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """rows_kv_pvelastic.py PLAN_IN PLAN_OUT REPORT --asbuilt REL [--types RE] [--depth N] [--edepth N] [--table T.json]
-                        [--bounds B.json [--bind base|m4]] [--rtl DIR] [--defines 0|1] [--tags fail|open]   (PV-ELASTIC-PLAN 12-06)
+                        [--bounds B.json [--bind base|m4]] [--rtl DIR] [--defines 0|1] [--tags fail|open|on]   (PV-ELASTIC-PLAN 12-06)
 
 Plan row of the ELASTIC P.V receiver (rtl/qwen_sys/kv_pv_elastic_20261206, define OT_KV_PV_ELASTIC; design and benches:
 PV-ELASTIC STATUS1-2).  Per selected pv type (default every kv3_pv* type) and per hardened bank pair (hard_cores[] of
@@ -19,19 +19,11 @@ re-pointed to it) and, with --rtl, the front RTL.  Idempotent.  DEPTH / EDEPTH a
 (--bind picks the key, default base): DEPTH = the smallest power of two >= spread + 2 (at least 8), the largest over the
 partitions of the type; a bank the table lacks or a spread over 254 is an error.  --table still overrides per cell.
 
-NOT EXPRESSED (no plan / bind form today; the report lists them under not_expressed, and without --tags open the script
-FAILS CLOSED, rc 1, writing nothing but the report):
-  a. the valid pairs: V lanes 128 -> 130 b (qkd_pv16_vport_b.out_vtag[2g+:2] in the bus group of V piece g) and E half
-     lanes 16 -> 18 b (qkd_pv_el_etag.e_tag) to the front pins pvt2 / pet2.  A plan lane is either as-built packed or
-     wholly plan-driven (reserved); a plan cell input on an in bus creates no demand on an as-built packed lane, and a
-     substitute's new outputs stay open (open_new_outputs).  With --tags open the cells are emitted with pvt2 / pet2
-     NOT connected: the strict bind then reports them (PLAN_CELL_REF, undriven wire, never a constant) -- a FORM PROBE
-     of (1), not a working receiver.
-  b. the etag cell qkd_pv_el_etag at the last ASTK e-read owner (its e_data replaces response_data: an output
-     intercept; its e_tag needs (a)).
-  c. EL_DRAIN / EL_JGO = 255 on ot_qwen_tp8_pv_wide_ctl_tbf: needs asbuilt.param_regen.declare + a hook row.
-  d. the define also changes qkd_pv16_vport_b / the pair control for every type that holds them: the fork needs the
-     main RTL of both and a regenerated split_lane_reference (prefer / files / selected RTL are source rules).
+--tags on adds one rider to each half of pv2 and pe2, with the valid pair
+sliced from the actual data driver's tag port. It also adds ASTK E output
+intercepts, enables the source vport define, and wires bcx through each front.
+--tags open is the original form probe. The default refuses open valid pins.
+EL_DRAIN / EL_JGO and hard kit selection are separate plan changes.
 Flop figures in the report are STATIC arithmetic from the RTL (2 x (DEPTH x 128 + EDEPTH x 16) FIFO bits + 516 per front).
 """
 import json
@@ -45,6 +37,9 @@ DEFINE = "OT_KV_PV_ELASTIC"
 MODULE = "qkd_pv_el_front"
 CORE = "kv3_pv_pair"
 NOTE = "PV-ELASTIC front"
+ETAG = "qkd_pv_el_etag"
+ETAG_NOTE = "PV-ELASTIC E tag source"
+VPORT_RTL = "rtl/qwen_sys/kv_bootage_20261019/qkd_pv16_vport_b.sv"
 RTL_REL = "rtl/qwen_sys/kv_pv_elastic_20261206"
 PINS = (("pv2", "pv2", "o_pv2"), ("pe2", "pe2", "o_pe2"), ("bc", "bc", "o_bc"), ("fault", "bank_fault", "sf"))
 NOT_EXPRESSED = [
@@ -122,7 +117,7 @@ def apply_plan(plan, sel, defines=False):
     return rep, B
 
 
-def apply_cells(doc, plan, B, depth=256, edepth=0, table=None, errors=None):
+def apply_cells(doc, plan, B, depth=256, edepth=0, table=None, errors=None, tags=False):
     """the as-built side: plan cells + intercepts in the plan_cells document (in place).  -> static flop count"""
     errors = [] if errors is None else errors
     table = table or {}
@@ -130,6 +125,7 @@ def apply_cells(doc, plan, B, depth=256, edepth=0, table=None, errors=None):
     for p in plan.get("partitions", []):
         parts.setdefault(p["type"], []).append(p["name"])
     flops = 0
+    pins = PINS + (("bcx", "bcx", "o_bcx"),) if tags else PINS
     for tn, rows in B.items():
         t = plan["partition_types"][tn]
         if tn not in doc["types"]:
@@ -143,6 +139,7 @@ def apply_cells(doc, plan, B, depth=256, edepth=0, table=None, errors=None):
         for k in [k for k, c in cells.items() if c.get("note") == NOTE]:
             del cells[k]
         ic = [r for r in row.get("intercepts", []) if r.get("note") != NOTE]
+        riders = [r for r in row.get("riders", []) if r.get("note") != NOTE]
         taken = {(r["inst"], r["port"]) for r in ic} | \
                 {(r["sink"]["inst"], r["sink"]["port"]) for r in row.get("rewired", [])}
         for g, p, s in rows:
@@ -155,17 +152,86 @@ def apply_cells(doc, plan, B, depth=256, edepth=0, table=None, errors=None):
             if cell in cells:
                 errors.append(f"{tn}: plan cell {cell} exists and is not a {NOTE}")
                 continue
-            hit = [f"{inst}.s{s}__{pin}" for pin, _i, _o in PINS if (inst, f"s{s}__{pin}") in taken]
+            hit = [f"{inst}.s{s}__{pin}" for pin, _i, _o in pins if (inst, f"s{s}__{pin}") in taken]
             if hit:
                 errors.append(f"{tn}: {hit} already intercepted / rewired by another row")
                 continue
             cells[cell] = dict(module=MODULE, params=dict(par, HI=p >> 1, MUT=0), note=NOTE,
                                conns=dict(clk=[dict(net="clk")], rst_n=[dict(net="rst_n")]))
-            ic += [{"inst": inst, "port": f"s{s}__{pin}", "cell": cell, "in": i, "out": o, "note": NOTE} for pin, i, o in PINS]
+            ic += [{"inst": inst, "port": f"s{s}__{pin}", "cell": cell, "in": i, "out": o, "note": NOTE} for pin, i, o in pins]
+            if tags:
+                for data, valid, width, source in (
+                    ("pv2", "pvt2", 128, dict(ports={"out_v_lo": "out_vtag_lo", "out_v_hi": "out_vtag_hi",
+                                                   "out_v": "out_vtag"}, group_width=128, define=DEFINE)),
+                    ("pe2", "pet2", 16, dict(port="e_tag", intercept=True, group_width=16)),
+                ):
+                    for half in range(2):
+                        riders.append(dict(data=dict(inst=inst, port=f"s{s}__{data}",
+                                                     bits=[half * width, (half + 1) * width - 1]),
+                                           source=source, sink=dict(cell=cell, port=valid, bits=[2 * half, 2 * half + 1]),
+                                           note=NOTE))
             ed = par["EDEPTH"] or par["DEPTH"]
             flops += 2 * (par["DEPTH"] * 128 + ed * 16) + 516
         row["intercepts"] = ic
+        if riders:
+            row["riders"] = riders
+        else:
+            row.pop("riders", None)
     return flops
+
+
+def tag_sources(doc, plan, ab, abp, errors):
+    """Use the same explicit leaf map and clone inheritance as the binder."""
+    from copy import deepcopy
+    from bind_plancells import plan_cell_types
+    pts = plan["partition_types"]
+    parts = {p["name"]: p["type"] for p in plan["partitions"]}
+    mp = {}
+    if ab.get("map_file"):
+        mp.update(json.loads((abp.parent / ab["map_file"]).read_text()).get("parts", {}))
+    mp.update(ab.get("map", {}).get("parts", {}))
+    typed = plan_cell_types(doc["types"], pts)
+    owners, vports = set(), set()
+    for path, (part, *local) in mp.items():
+        tn = parts.get(part)
+        if tn is None:
+            continue
+        if re.fullmatch(r"vport_[EW][NS]_\d+", path):
+            vports.add(tn)
+        if re.fullmatch(r"astk_[EW][NS]__u_strip_g_er_chain_u_er_g_owner_\d+__u_owner", path):
+            if not local:
+                errors.append(f"{path}: missing ASTK owner local name")
+                continue
+            owners.add((tn, local[0]))
+    if not owners or not vports:
+        errors.append("the as-built map must name ASTK response owners and V ports")
+    for tn in sorted(vports):
+        defines = pts[tn].setdefault("verilog_defines", [])
+        if DEFINE not in defines:
+            defines.append(DEFINE)
+    for tn, inst in sorted(owners):
+        if tn not in doc["types"]:
+            doc["types"][tn] = deepcopy(typed.get(tn, {"cells": {}}))
+            doc["types"][tn]["replicas"] = sorted(p for p, t in parts.items() if t == tn)
+        row = doc["types"][tn]
+        cell = "el_etag_" + inst
+        old = row["cells"].get(cell)
+        if old and old.get("note") != ETAG_NOTE:
+            errors.append(f"{tn}.{cell} already exists")
+            continue
+        row["cells"][cell] = dict(module=ETAG, params=dict(N=4), note=ETAG_NOTE, conns={
+            "ck": [{"net": "clk"}], "rst_n": [{"net": "rst_n"}],
+            "response_v": [{"inst": inst, "port": "response_v", "bits": [0, 3]}],
+            "response_addr": [{"inst": inst, "port": "response_addr", "bits": [0, 43]}],
+        })
+        ic = [r for r in row.get("intercepts", []) if (r["cell"], r.get("note")) != (cell, ETAG_NOTE)]
+        if any(r["inst"] == inst and r["port"] == "response_data" for r in ic):
+            errors.append(f"{tn}.{inst}.response_data already intercepted")
+            continue
+        ic.append(dict(inst=inst, port="response_data", cell=cell, **{"in": "response_data"}, out="e_data", note=ETAG_NOTE))
+        row["intercepts"] = ic
+    return len(owners), sorted(vports)
+
 
 
 def writable(d):
@@ -198,8 +264,8 @@ def main(argv):
     a = argv[4:]
     opt = lambda f, d=None: a[a.index(f) + 1] if f in a else d
     tags = opt("--tags", "fail")
-    if not opt("--asbuilt") or tags not in ("fail", "open"):
-        sys.exit("--asbuilt REL is required; --tags fail|open")
+    if not opt("--asbuilt") or tags not in ("fail", "open", "on"):
+        sys.exit("--asbuilt REL is required; --tags fail|open|on")
     m = re.fullmatch(r"(.*/(?:tree|launch))/(physical/die_plan/.*)", str(pin.resolve() if not pin.is_absolute() else pin))
     if not m:
         sys.exit(f"refusing: {pin} is not inside a private gate tree (.../tree/physical/die_plan/...)")
@@ -207,14 +273,13 @@ def main(argv):
     plan = json.loads(pin.read_text())
     sel = re.compile(opt("--types", r"^kv3_pv"))
     rep, B = apply_plan(plan, sel, defines=opt("--defines", "0") == "1")
-    rep.update(tree=str(tree), tags=tags, not_expressed=NOT_EXPRESSED, touched=[])
+    rep.update(tree=str(tree), tags=tags, not_expressed=NOT_EXPRESSED[3:] if tags == "on" else NOT_EXPRESSED, touched=[])
     abp = tree / opt("--asbuilt")
     ab = json.loads(abp.read_text())
     if not ab.get("plan_cells"):
         rep["errors"].append("as-built names no plan_cells file")
     if tags == "fail":
-        rep["errors"].append("the valid lanes (not_expressed) have no plan form: refusing to emit fronts whose valid pins "
-                             "are open (use --tags open for a form probe)")
+        rep["errors"].append("refusing to emit fronts with open valid pins (use --tags on or --tags open for a form probe)")
     if not rep["errors"]:
         src = tree / ab["plan_cells"]
         doc = json.loads(src.read_text())
@@ -225,7 +290,15 @@ def main(argv):
             for tn, cs in json.loads(Path(opt("--table")).read_text()).items():
                 for c, par in cs.items():
                     table.setdefault(tn, {}).setdefault(c, {}).update(par)
-        rep["flops_static"] = apply_cells(doc, plan, B, int(opt("--depth", "256")), int(opt("--edepth", "0")), table, rep["errors"])
+        rep["flops_static"] = apply_cells(doc, plan, B, int(opt("--depth", "256")), int(opt("--edepth", "0")), table, rep["errors"],
+                                          tags=tags == "on")
+        if tags == "on":
+            rep["etag_types"], rep["vport_defines_set"] = tag_sources(doc, plan, ab, abp, rep["errors"])
+            rtl = Path(opt("--rtl")) if opt("--rtl") else tree / RTL_REL
+            for name in (MODULE, ETAG):
+                if not (rtl / (name + ".sv")).is_file():
+                    rep["errors"].append(f"missing {name} RTL at {rtl}")
+            rep["rider_groups"] = 4 * rep["fronts"]
     if not rep["errors"]:
         dst = src if src.name.endswith("_pvelastic.json") else src.with_name(src.stem + "_pvelastic.json")
         rewrite(dst, json.dumps(doc, indent=1, sort_keys=True) + "\n")
@@ -237,10 +310,15 @@ def main(argv):
         if opt("--rtl"):
             d = tree / RTL_REL
             writable(d)
-            f = d / (MODULE + ".sv")
-            if not f.exists() or f.read_bytes() != (Path(opt("--rtl")) / f.name).read_bytes():
-                rewrite(f, (Path(opt("--rtl")) / f.name).read_text())
-            rep["touched"].append(str(f))
+            rtl = Path(opt("--rtl"))
+            outputs = [(d / (m + ".sv"), rtl / (m + ".sv")) for m in
+                       ((MODULE, ETAG) if tags == "on" else (MODULE,))]
+            if tags == "on" and (rtl / Path(VPORT_RTL).name).is_file():
+                outputs.append((tree / VPORT_RTL, rtl / Path(VPORT_RTL).name))
+            for f, source in outputs:
+                if not f.exists() or f.read_bytes() != source.read_bytes():
+                    rewrite(f, source.read_text())
+                rep["touched"].append(str(f))
         Path(pout).write_text(json.dumps(plan, separators=(",", ":")))
     Path(prep).write_text(json.dumps(rep, indent=1))
     print(f"PV-ELASTIC rows types {len(rep['types'])} fronts {rep['fronts']} flops(static) {rep.get('flops_static', 0)} "

@@ -139,3 +139,45 @@ def test_bounds_table_gives_per_bank_depth(tmp_path):
         {"kv3_pv_v12e": {"el_g1_p2_s0": {"DEPTH": 32}}}                    # split piece: as-built name of the unsplit partition
     assert R.bounds_table(plan(), {"kv3_pv_v12e": [(1, 2, 0)]}, {"native_composite_pv_N_7e_pvg1_p2.s0": {"spread": 1}}, []) == \
         {"kv3_pv_v12e": {"el_g1_p2_s0": {"DEPTH": 8}}}
+
+
+def test_tags_emit_pieces_and_astk_sources(tmp_path):
+    t, d = tree(tmp_path)
+    p = plan()
+    p["partitions"].append({"name": "hg_EN_7", "type": "hg"})
+    p["partition_types"]["hg"] = {}
+    (d / "plan.json").write_text(json.dumps(p))
+    (d / "asbuilt.json").write_text(json.dumps({
+        "plan_cells": str((d / "plan_cells.json").relative_to(t)),
+        "map": {"parts": {
+            "astk_EN__u_strip_g_er_chain_u_er_g_owner_7__u_owner": ["hg_EN_7", "owner"],
+            "vport_EN_3": ["pv_N_7e", "vport_E"],
+        }},
+    }))
+    (tmp_path / "rtl/qkd_pv_el_etag.sv").write_text("module qkd_pv_el_etag; endmodule\n")
+    assert run(tmp_path, d, "--tags", "on") == 0
+    ab = json.loads((d / "asbuilt.json").read_text())
+    doc = json.loads((t / ab["plan_cells"]).read_text())["types"]
+    assert len(doc["kv3_pv_v12"]["riders"]) == 16
+    rr = doc["kv3_pv_v12e"]["riders"]
+    assert len(rr) == 8
+    assert [(r["data"]["bits"], r["sink"]["bits"]) for r in rr[:2]] == [([0, 127], [0, 1]), ([128, 255], [2, 3])]
+    assert rr[2]["source"] == {"port": "e_tag", "intercept": True, "group_width": 16}
+    owner = doc["hg"]["cells"]["el_etag_owner"]
+    assert owner["conns"]["response_v"] == [{"inst": "owner", "port": "response_v", "bits": [0, 3]}]
+    assert doc["hg"]["intercepts"][0]["out"] == "e_data"
+    q = json.loads((d / "out.json").read_text())
+    assert q["partition_types"]["kv3_pv_v12e"]["verilog_defines"] == [R.DEFINE]
+    f = t / ab["plan_cells"]
+    before = f.read_bytes()
+    assert run(tmp_path, d, "--tags", "on", src="out.json") == 0
+    assert f.read_bytes() == before
+
+
+def test_define_off_form_has_no_riders(tmp_path):
+    t, d = tree(tmp_path)
+    p = json.loads((d / "plan.json").read_text())
+    assert run(tmp_path, d, "--tags", "open", "--defines", "0") == 0
+    assert json.loads((d / "out.json").read_text()) == p
+    ab = json.loads((d / "asbuilt.json").read_text())
+    assert all("riders" not in r for r in json.loads((t / ab["plan_cells"]).read_text())["types"].values())

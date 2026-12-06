@@ -1890,7 +1890,9 @@ class Binder:
         self.reset_age = defaultdict(list)                   # part -> as-built release stages of replaced resets
         cnt = defaultdict(int)
         plan_rw = self.pc.rewired_keys() if self.pc else set()
-        self.open_input_audit(cnt, plan_rw)
+        riders = getattr(getattr(self, "pc", None), "riders", None)
+        rider_pins = riders.declared_leaf_bits() if riders else set()
+        self.open_input_audit(cnt, plan_rw | rider_pins)
         for ci, c in enumerate(F.cells):
             if ci not in self.cpart:
                 continue
@@ -2738,6 +2740,15 @@ class Binder:
                         continue
                     row.append(self._rel_desc(p, d, inst_vals, (r, pn, i), nm))
                 conns[(r, pn)] = tuple(row)
+        riders = getattr(getattr(self, "pc", None), "riders", None)
+        if riders:
+            for ci in self.members[p]:
+                for pn in F.cells[ci].ports:
+                    attached = riders.groups.get((ci, pn))
+                    if attached:
+                        conns[(nm(ci), pn + "$riders")] = tuple(
+                            self._rel_desc(p, bit.desc, inst_vals, (nm(ci), pn, bit.anchor), nm)
+                            for bit in attached)
         obus = sorted((L["oname"], ("plan", L["width"]) if L.get("plan") else tuple((nm(it[1]), it[2], it[3]) if it[0] == "leaf" else
                                          ("fwd", it[1]["iname"], it[2]) for it in L["items"]))
                       for L in self.out_bus[p])
@@ -5067,6 +5078,21 @@ class Binder:
                     nm = short_id(f"w_{self.rel_of(ci)}__{pn}", 90)
                     drv_w[(ci, pn)] = nm
                     decl.append(f"    wire [{len(bits) - 1}:0] {nm};")
+        riders = getattr(getattr(self, "pc", None), "riders", None)
+        rider_ports = defaultdict(dict)
+        if riders:
+            for (ci, port), (source, width) in sorted(riders.outputs.get(p, {}).items()):
+                kind, name, pin = source
+                if kind == "cell":
+                    sig = f"pc_{name}__{pin}"
+                else:
+                    sig = drv_w.get((name, pin))
+                    if sig is None:
+                        sig = short_id(f"w_{self.rel_of(name)}__{pin}", 90)
+                        decl.append(f"    wire [{width - 1}:0] {sig};")
+                        rider_ports[name][pin] = sig
+                        drv_w[(name, pin)] = sig
+                drv_w[(ci, port)] = sig
         if rtree is not None and rtree.get("lock") and not rtree["lock"].get("tied"):
             # (a tied root stable counter, reset.source.hold, has no lock net: reset_tree emits .locked(1'b1))
             # PLL lock qualifier input of the root entry (reset_tree LOCK_SRC): the declared lock leaf output, as data
@@ -5302,6 +5328,23 @@ class Binder:
                                 f"// pad tree: +{x} on {src}")
                     prev, at = f"{nm}[0]", x
 
+        rider_bank_values = {}
+
+        def extend_rider_bank(ci, pn, bits, src, nb):
+            if not riders:
+                return
+            for j, rider in enumerate(riders.groups.get((ci, pn), ())):
+                if rider.anchor not in bits:
+                    continue
+                d = rider.desc
+                if d[0] == "int":
+                    value = f"{drv_w[(d[1], d[2])]}[{d[3]}]"
+                else:
+                    L, k = self.bitpos[(d[1], p, d[2], d[3], d[4])]
+                    value = f"{L['iname']}_q[{k}]"
+                rider_bank_values[(ci, pn, j)] = f"{nb}[{len(src)}]"
+                src.append(value)
+
         def expr(d, ci, pn, i):
             nonlocal need_rst
             k = d[0]
@@ -5315,10 +5358,12 @@ class Binder:
                     site, base, span, _cnt = sp
                     if site not in r8banks:
                         sb = sorted(b for (c2, p2, b), v in self.isp.items() if c2 == ci and p2 == pn and v[0] == site)
-                        W = len(sb)
                         nb = short_id(f"r8b_{site}", 100)
-                        prev = _concat([f"{drv_w[(self.sinks[(ci, pn, b)][1], self.sinks[(ci, pn, b)][2])]}"
-                                        f"[{self.sinks[(ci, pn, b)][3]}]" for b in sb])
+                        src = [f"{drv_w[(self.sinks[(ci, pn, b)][1], self.sinks[(ci, pn, b)][2])]}"
+                               f"[{self.sinks[(ci, pn, b)][3]}]" for b in sb]
+                        extend_rider_bank(ci, pn, sb, src, nb)
+                        W = len(src)
+                        prev = _concat(src)
                         if base:
                             decl.append(f"    wire [{W - 1}:0] {nb}_f;")
                             body.append(f"    ot_dp_dly #(.W({W}), .D({base})) u_{nb}_f (.clk(clk), .d({prev}), "
@@ -5365,8 +5410,9 @@ class Binder:
                             db = self.sinks[(ci, pn, b)]
                             Lb, jb = self.bitpos[(db[1], p, db[2], db[3], db[4])]
                             src.append(f"{Lb['iname']}_q[{jb}]")
-                        W = len(sb)
                         nb = short_id(f"r8b_{site}", 100)
+                        extend_rider_bank(ci, pn, sb, src, nb)
+                        W = len(src)
                         prev = _concat(src)
                         if base:
                             decl.append(f"    wire [{W - 1}:0] {nb}_f;")
@@ -5788,18 +5834,19 @@ class Binder:
                             continue
                         cells = []
                         for k, it in enumerate(L["items"]):
-                            if it[0] != "leaf" or it[1] != cs or it[2] != sp_:
+                            anchor = L["items"][L.get("rider_anchors", {}).get(k, k)]
+                            if anchor[0] != "leaf" or anchor[1] != cs or anchor[2] != sp_:
                                 continue
                             if (n["bus"], k) in lob:
                                 self._et_err(f"{IS.KEY} {tn}: {lbl}: bus bit {k} is stationed twice")
                                 continue
-                            if core_link_src_depth(self.plan, tn, F.cells[cs].module, sp_, it[3]):
+                            if core_link_src_depth(self.plan, tn, F.cells[cs].module, sp_, anchor[3]):
                                 self._et_err(f"{IS.KEY} {tn}: {lbl}[{it[3]}]: the driver bit already carries a core_link_pipe")
                                 continue
-                            prev = f"{drv_w[(cs, sp_)]}[{it[3]}]"
+                            prev = f"{drv_w[(it[1], it[2])]}[{it[3]}]"
                             for kk in range(D):
                                 # LATCHECK reads the chain by this name (u_lob_<bus>__<tag>_<k>): no short_id (it folds __)
-                                nm = f"lob_{sv_id(n['bus'])}__{sv_id(self.rel_of(cs))}__{sv_id(sp_)}_{it[3]}_{kk}"
+                                nm = f"lob_{sv_id(n['bus'])}__{sv_id(self.rel_of(cs))}__{sv_id(it[2])}_{it[3]}_{kk}"
                                 if nm in lis_names or len(nm) > 100:
                                     self._et_err(f"{IS.KEY} {tn}: station name {nm} collides / is not a chain name")
                                 lis_names.add(nm)
@@ -5849,6 +5896,8 @@ class Binder:
                         body.append(f"    {TS.KEEP_MODULE} #(.W(1), .D({D})) u_{nm} (.clk(clk), .d({drv_w[(cs, sp_)]}[{d[3]}]), "
                                     f".q({nm}));  // intra station {lbl}[{i}]: +{D} DECLARED cycle(s)")
                         lis[(cd, dp, i)] = f"{nm}[0]"
+                        if riders and (cd, dp) in riders.groups:
+                            self.__dict__.setdefault("_rider_lis_depth", {})[(cd, dp, i)] = D
                         self.declare_core_input_pipe(tn, p, cd, dp, D, bit=i)
                         lis_row["sites"].update(IS.site_rows(f"u_{nm}", regs))
                         cells.append(f"u_{nm}")
@@ -5920,14 +5969,21 @@ class Binder:
                     # relay stages split the long leg ahead of it (core_input_chain.tcl spreads d<N> + xd to the pc register); the per-bit
                     # declaration stays relay D + npipe.  Every other link pipe keeps its place after the lockup, so RTL without relay_depth
                     # rows is byte-identical.
+                    attached = riders.groups.get((ci, pn), ()) if riders else ()
+                    emit_width = len(bits) + len(attached)
+                    if attached:
+                        from bind_riders import emit_inputs
+                        e, lpd, rdo = emit_inputs(self, attached, p, tn, ci, pn, e, lpd, rdo, expr,
+                                                  drv_w, decl, body, lis, core_gate_ports, core_reset_gate,
+                                                  rider_bank_values)
                     lp_pre = pn in core_input_lockup(self.plan, tn, c.module) and any(rdo)
 
                     def emit_lp(e, want):
                         """the link-pipe / relay_depth stages of the groups selected by want(rd_) on per-bit list e -> new e"""
                         if not (lpd and any(lpd)):
                             return e
-                        if len(e) == 1 and len(bits) > 1:     # the pipe / latch collapsed e to one bus: back to per-bit before indexing
-                            e = [f"{e[0]}[{i_}]" for i_ in range(len(bits))]
+                        if len(e) == 1 and emit_width > 1:     # the pipe / latch collapsed e to one bus: back to per-bit before indexing
+                            e = [f"{e[0]}[{i_}]" for i_ in range(emit_width)]
                         e = list(e)
                         for k_, (depth, rd_) in enumerate(sorted({(x_, rdo[i_]) for i_, x_ in enumerate(lpd) if x_})):
                             if not want(rd_):
@@ -5965,9 +6021,10 @@ class Binder:
                                             f"// core_link_pipe: +{depth} DECLARED cycle(s) on bits {idx[0]}..{idx[-1]}")
                             for j_, i_ in enumerate(idx):
                                 e[i_] = f"{lp}[{j_}]"
-                                self.declare_core_input_pipe(tn, p, ci, pn, depth + int(core_input_pipe(
-                                    self.plan, tn, c.module, pn) or 0)
-                                    + (relay_depth_lockup_cycles(self.plan, tn, sv_id(r), pn) if rd_ else 0), bit=i_)   # LOCKUP-NEGEDGE
+                                if i_ < len(bits):
+                                    self.declare_core_input_pipe(tn, p, ci, pn, depth + int(core_input_pipe(
+                                        self.plan, tn, c.module, pn) or 0)
+                                        + (relay_depth_lockup_cycles(self.plan, tn, sv_id(r), pn) if rd_ else 0), bit=i_)   # LOCKUP-NEGEDGE
                         return e
 
                     if lp_pre:
@@ -5976,27 +6033,29 @@ class Binder:
                         self.__dict__.setdefault("lockup_seen", set()).add(c.module)
                         self.__dict__.setdefault("typed_lockup_seen", set()).add((tn, c.module))
                         has_latch = core_input_latch(self.plan, tn, c.module, pn)
-                        xbits = {i_ for i_ in core_input_latch_except_bits(self.plan, tn, c.module, pn) if i_ < len(bits)} if has_latch else set()
+                        xbits = {i_ for i_ in core_input_latch_except_bits(self.plan, tn, c.module, pn) if i_ < emit_width} if has_latch else set()
                         if core_input_latch_dropped(self.plan, tn):
-                            xbits = set(range(len(bits)))  # no_latch: no bit gets a latch; the hb4 pads below still apply
+                            xbits = set(range(emit_width))  # no_latch: no bit gets a latch; the hb4 pads below still apply
+                        if attached:
+                            xbits.update(len(bits) + j for j, item in enumerate(attached) if item.anchor in xbits)
                         if xbits:
                             has_latch = False  # bit-level exception: the latch is emitted below for the other bits only
                         lk = short_id(f"lk_{sv_id(r)}_{pn}", 100)
                         if has_latch:
-                            decl.append(f"    wire [{len(bits) - 1}:0] {lk};")
+                            decl.append(f"    wire [{emit_width - 1}:0] {lk};")
                         npipe = core_input_pipe(self.plan, tn, c.module, pn)
                         if npipe:
                             pq = short_id(f"pq_{sv_id(r)}_{pn}", 100)
-                            decl.append(f"    wire [{len(bits) - 1}:0] {pq};")
-                            body.append(f"    ot_dp_dly #(.W({len(bits)}), .D({npipe})) "
+                            decl.append(f"    wire [{emit_width - 1}:0] {pq};")
+                            body.append(f"    ot_dp_dly #(.W({emit_width}), .D({npipe})) "
                                         f"{short_id('u_pc_nk_' + sv_id(r) + '_' + pn, 100)} (.clk(clk), .d({_concat(e)}), "
                                         f".q({pq}));  // core_input_lockup pipe: +{npipe} DECLARED cycle(s)")
                             self.declare_core_input_pipe(tn, p, ci, pn, npipe)
                             e = [pq]
                         if xbits:
-                            keep_ = [i_ for i_ in range(len(bits)) if i_ not in xbits]
-                            if len(e) == 1 and len(bits) > 1:
-                                e = [f"{e[0]}[{i_}]" for i_ in range(len(bits))]
+                            keep_ = [i_ for i_ in range(emit_width) if i_ not in xbits]
+                            if len(e) == 1 and emit_width > 1:
+                                e = [f"{e[0]}[{i_}]" for i_ in range(emit_width)]
                             e = list(e)
                             if keep_:
                                 lk = short_id(f"lk_{sv_id(r)}_{pn}", 100)
@@ -6007,7 +6066,8 @@ class Binder:
                                 for j_, i_ in enumerate(keep_):
                                     e[i_] = f"{lk}[{j_}]"
                             for i_ in sorted(xbits):
-                                npad = core_input_latch_except_hb4(self.plan, tn, c.module, pn, i_)
+                                npad = core_input_latch_except_hb4(self.plan, tn, c.module, pn,
+                                                                   i_ if i_ < len(bits) else attached[i_ - len(bits)].anchor)
                                 if npad:
                                     pw = short_id(f"lkpad_{sv_id(r)}_{pn}_{i_}", 100)
                                     decl.append(f"    wire {pw};")
@@ -6016,12 +6076,24 @@ class Binder:
                                                 f"(.a({e[i_]}), .y({pw}));  // latch_except_hb4: {npad} x HB4, no cycle")
                                     e[i_] = pw
                         if has_latch:
-                            body.append(f"    ot_dp_lk #(.W({len(bits)})) {short_id('u_lk_nk_' + sv_id(r) + '_' + pn, 100)} "
+                            body.append(f"    ot_dp_lk #(.W({emit_width})) {short_id('u_lk_nk_' + sv_id(r) + '_' + pn, 100)} "
                                         f"(.clk(clk), .d({_concat(e)}), .q({lk}));  // core_input_lockup (NK hold class)")
                             e = [lk]
                     e = emit_lp(e, (lambda rd_: not rd_) if lp_pre else (lambda rd_: True))
+                    if attached:
+                        if len(e) == 1:
+                            e = [f"{e[0]}[{i}]" for i in range(emit_width)]
+                        for j, value in enumerate(e[len(bits):]):
+                            wire = riders.wire(ci, pn, j)
+                            decl.append(f"    wire {wire};")
+                            body.append(f"    assign {wire} = {value};")
+                        e = e[:len(bits)]
                     conns.append((pn, self.pc.intercept(p, (r, sv_id(r)), pn, "input", _concat(e), len(bits), body)
                                   if self.pc else _concat(e)))
+            if riders:
+                conns.extend(sorted(rider_ports.get(ci, {}).items()))
+                for port in sorted(riders.leaf_inputs.get(ci, ())):
+                    conns.append((port, _concat(riders.input_wires(p, "inst", ci, port))))
             conns += bumps.get(ci, [])
             if G.kind[ci] == "glue":
                 native = getattr(self, "_native_glue", None)
@@ -6355,6 +6427,8 @@ class Binder:
                             leaves=_seg_summary(L, F), source_bits=_source_bits(L, F), source_bit_order="lsb_first", forwarded=sum(1 for it in L["items"] if it[0] == "fwd"),
                             asbuilt_stages=[min(st), max(st)], bound_stages=bound,
                             plan_cycles=L.get("cycles", 2), delta=bound - max(st)))
+            if L.get("rider_anchors"):
+                lat[-1]["rider_bits"] = len(L["rider_anchors"])
             if L.get("internal_kit_dest_core_cycles"):
                 # QC-SU-LPAD-1: the receiver kit's core pin-face chain carries these stages (bind_verify credits them)
                 lat[-1]["dest_core_cut"] = int(L["internal_kit_dest_core_cycles"])
@@ -7019,6 +7093,8 @@ def _bind_through_landings(a, *, report_open_inputs=True):
     if getattr(B, 'reset_carriers', None):
         _fresh_write_text(out / "bind_reset_carriers.json", json.dumps(B.reset_carriers, indent=1) + "\n")
     B.align_landings()
+    if B.pc and B.pc.riders:
+        B.pc.riders.resolve()
     phase("assigned lanes and aligned landings")
     return raw, out, B, yjs, input_topology
 
@@ -7353,6 +7429,10 @@ def cmd_bind(a):
         rep["rewires"] = dict(file=B.ab["rewires"]["file"], bits=B.rewire_stats)
     if B.pc:
         rep["plan_cells"] = dict(file=B.ab["plan_cells"], **B.pc.stats)
+        if B.pc.riders:
+            demand = B.pc.riders.demand()
+            if demand:
+                rep["rider_channel_demand"] = demand
     rep["tied_by_port"] = dict(sorted(B.tied_by_port.items(), key=lambda kv: -kv[1]))
     names = {}
     for ci, p in B.cpart.items():
@@ -7578,7 +7658,8 @@ def cmd_bind(a):
                           crossing_bits=rep["crossing_bits"], errors=rep["n_errors"], **pr)))
     for e in B.errors[:30]:
         print("  ", e)
-    return 1 if (B.errors and a.strict) else 0
+    rider_error = bool(B.pc and B.pc.riders and any(e.startswith("PLAN_RIDER_") for e in B.errors))
+    return 1 if rider_error or (B.errors and a.strict) else 0
 
 
 UNNORMALIZED_MARKS = ("fixed_cycles must equal", "native stations exceed priced lane depth")
