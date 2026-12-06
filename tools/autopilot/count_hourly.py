@@ -440,6 +440,28 @@ def headline(row):
     return "signed any plan %d | current plan %d | deferred re-sign %d%s | retired-plan %d%s" % (anyn, cur, kd, dt, nr, rt)
 
 
+TIER_RATE = "lanes/ROUTED-TIER-RATE.tsv"
+
+
+def tier_report(idx, stamp, coord=None):
+    """TIER-ROUTED 12-06 (OWNER): the four reporting counts per die (signed-off / routed / routed+drc / routed+timing) beside, never inside,
+    the SIGN-RATE row.  Read-only classification of every record; the headline above is untouched.  Appends one line per die to
+    lanes/ROUTED-TIER-RATE.tsv and returns the printable summary; any failure -> None (the count row is already written)."""
+    try:
+        import routed_tier
+        items = routed_tier.classify_all(idx, coord or COORD, CACHE)
+        per = routed_tier.per_die(items)
+        lines = ["%s %s records=%d signed_off=%d routed=%d routed_drc=%d routed_timing=%d EXTRACTED" % (
+            stamp, d, v.get("records", 0), v.get("signed_off", 0), v.get("routed", 0), v.get("routed_drc", 0), v.get("routed_timing", 0))
+            for d, v in per.items()]
+        with open(Path(coord or COORD) / TIER_RATE, "a") as f:
+            f.write("\n".join(lines) + "\n")
+        return routed_tier.summary_line(items)
+    except Exception as e:  # noqa: BLE001 - reporting only, never blocks the count
+        print("count_hourly: tier report skipped: %s" % e, file=sys.stderr)
+        return None
+
+
 def counts_of(row):
     return re.sub(r"\s+auto\s*$", "", row.split(" ", 2)[2]) if row.count(" ") >= 2 else ""
 
@@ -519,6 +541,9 @@ def run(now=None, scan=None, commit=None, force=None):
         f.write(row + "\n")
     print(row)
     print("count_hourly: " + headline(row))
+    t = tier_report(idx, row[:16])
+    if t:
+        print("count_hourly: tiers (separate from the headline): " + t)
     return (commit or _commit)()
 
 

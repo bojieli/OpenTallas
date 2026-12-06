@@ -1,0 +1,146 @@
+"""routed_tier: four reporting tiers as flags; negative controls; the headline never moves (TIER-ROUTED 12-06)."""
+import copy
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import routed_tier as T
+
+H = "a" * 64
+R = "b" * 64
+
+
+def rec(drc=0, shorts=0, scan="PASS", power="PASS", tt=10.0, ff=5.0, db=H, source="5_2_route.json"):
+    r = {"verdict": "NOT SIGNED", "inputs": {"odb_sha256": db} if db else {},
+         "checks": {"drc": {"count": drc, "source": source}, "setup_tt": {"wns_ps": tt}, "hold_ff": {"wns_ps": ff},
+                    "pg_connectivity": {"verdict": power, "macros_without_supply_pin": 0, "open_macro_supply_iterms": 0}}}
+    if scan:
+        r["checks"]["short_scan"] = {"verdict": scan, "shorts": shorts, "odb_sha256": H}
+    return r
+
+
+ROW = {"die": "s81", "element": "x", "record": R, "sha256": H, "db": "/a/6_final.odb", "status": "ARCHIVED-BOTH"}
+
+
+def c(r=None, row=None, **kw):
+    return T.classify_record(rec() if r is None else r, ROW if row is None else row, **kw)
+
+
+def flags(x):
+    return tuple(x[f] for f in T.FLAGS)
+
+
+def test_open_drc_timing_good_is_routed_and_timing_not_drc():
+    x = c(rec(drc=7))
+    assert flags(x) == (False, True, False, True) and x["drc_router"] == 7 and x["tier"] == "ROUTED+TIMING"
+
+
+def test_drc_zero_timing_bad_is_routed_drc_only():
+    x = c(rec(drc=0, tt=-80.0))
+    assert flags(x) == (False, True, True, False)
+
+
+def test_both_flags_independent_and_label():
+    x = c(rec(drc=0))
+    assert flags(x) == (False, True, True, True) and x["tier"] == "ROUTED+DRC+TIMING" and x["label"] == "EXTRACTED"
+
+
+def test_signed_off_is_only_the_counters_verdict():
+    x = c(rec(drc=0), clean=True)
+    assert x["signed_off"] and x["tier"] == "SIGNED-OFF"
+    assert not c(rec(drc=0))["signed_off"]          # tiers 1-3 never imply signed off
+    y = c(rec(scan=None), clean=True)               # counted clean without a scan stays signed off, just not ROUTED
+    assert y["signed_off"] and not y["routed"]
+
+
+def test_port_only_hold_does_not_block_timing():
+    r = rec(ff=-90.0)
+    r["checks"]["hold_ff"].update(port_only_needs_parent=True, verdict="PASS")
+    assert c(r)["routed_timing"]
+    r["checks"]["hold_ff"]["verdict"] = "FAIL"
+    assert not c(r)["routed_timing"]
+
+
+def test_internal_ff_negative_blocks_timing():
+    r = rec(ff=-5.0)
+    r["checks"]["hold_ff"].update(port_only_needs_parent=True, verdict="PASS")
+    r["internal_hold"] = {"wns_ps": -3.0}
+    assert not c(r)["routed_timing"]
+
+
+def hashless():
+    r = rec(db=None)
+    r["checks"]["short_scan"].pop("odb_sha256")
+    return r
+
+
+def test_negative_hashless_record():
+    assert not c(hashless())["routed"]
+    assert "hashless" in c(hashless())["reason"]
+    assert not c(row=dict(ROW, sha256=""))["routed"]
+    assert not c(row=dict(ROW, record="short"))["routed"]
+
+
+def test_negative_database_hash_mismatch():
+    assert not c(rec(db="c" * 64))["routed"]
+
+
+def test_negative_record_hash_from_sidecar_binds():
+    assert c(hashless(), record_db={R: H})["routed"]
+
+
+def test_negative_short_scan_positive_unscanned_or_other_db():
+    assert not c(rec(scan="FAIL", shorts=3))["routed"]
+    assert not c(rec(scan="PASS", shorts=2))["routed"]
+    assert not c(rec(scan=None))["routed"]
+    r = rec()
+    r["checks"]["short_scan"]["odb_sha256"] = "d" * 64
+    assert not c(r)["routed"]
+
+
+def test_short_scan_sidecar_for_exact_database_counts():
+    assert c(rec(scan=None), scans={H: [H, "0", "x"]})["routed"]
+    assert not c(rec(scan=None), scans={H: [H, "4", "x"]})["routed"]
+
+
+def test_negative_unpowered_macro():
+    assert not c(rec(power="FAIL"))["routed"]
+    r = rec()
+    r["checks"]["pg_connectivity"]["open_macro_supply_iterms"] = 2
+    assert not c(r)["routed"]
+    r = rec()
+    del r["checks"]["pg_connectivity"]
+    assert not c(r)["routed"]                           # no power evidence is not powered
+
+
+def test_pwr_precheck_sidecar_is_estimate_and_ok_for_routing():
+    r = rec()
+    del r["checks"]["pg_connectivity"]
+    x = c(r, pwr={H: [H, "POWERED", "static"]})
+    assert x["routed"] and x["power_label"] == "ESTIMATE"
+
+
+def test_negative_no_export():
+    assert not c(row=dict(ROW, status="NOT-EXPORTED"))["routed"]
+    assert not c(row=dict(ROW, db="", rtx_db=""))["routed"]
+    assert not T.classify_record(None, ROW)["routed"]
+
+
+def test_negative_router_count_missing_or_not_from_route_json():
+    assert not c(rec(drc=None))["routed"]
+    assert not c(rec(source="drc.rpt"))["routed"]
+
+
+def test_estimate_timing_never_qualifies(monkeypatch):
+    x = T.classify_record(rec(), ROW)
+    assert x["timing_label"] == "EXTRACTED"
+    orig = T.record_meta.tier_evidence
+    monkeypatch.setattr(T.record_meta, "tier_evidence", lambda r: dict(orig(r), tt_ps=None))
+    assert not c()["routed_timing"]
+
+
+def test_summary_counts_are_separate():
+    items = [c(rec(drc=0), clean=True), c(rec(drc=4)), c(rec(scan=None))]
+    n = T.summary_line(items)
+    assert n.startswith("signed-off 1 | routed 2 | routed+drc 1 | routed+timing 2")
+    assert T.per_die(items)["s81"]["signed_off"] == 1

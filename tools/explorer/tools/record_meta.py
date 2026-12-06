@@ -39,7 +39,62 @@ def summarize(rec, record_sha=None, lec_verdict=None):
         port_hold = 'met' if ff is not None and ff >= 0 else None
     return dict(record=record_sha, verdict=rec.get('verdict'), tt_setup_wns_ps=tt, ff_hold_wns_ps=ff,
                 internal_hold_wns_ps=_num(_d(rec.get('internal_hold')).get('wns_ps')), port_hold=port_hold, parent_check=parent,
-                drc=_num(drc), probe_through=probe, lec=lec_verdict or _d(ch.get('lec')).get('verdict'), reasons=reasons[:4])
+                drc=_num(drc), probe_through=probe, lec=lec_verdict or _d(ch.get('lec')).get('verdict'), reasons=reasons[:4], tier_evidence=tier_evidence(rec))
+
+
+HEX64 = set('0123456789abcdef')
+
+
+def _hex64(x):
+    return isinstance(x, str) and len(x) == 64 and set(x) <= HEX64
+
+
+def tier_evidence(rec):
+    """ROUTED-DRC-OPEN tier columns of one signoff record (TIER-ROUTED 12-06).  Every value is read from the record (EXTRACTED);
+    anything the record does not carry is None / 'NONE' and is never filled in.  The tier never changes the clean sign-off."""
+    rec = _d(rec)
+    ch = _d(rec.get('checks'))
+    drc = _d(ch.get('drc'))
+    router = _num(drc.get('count'))
+    if router is None:
+        router = _num(_d(rec.get('route')).get('drc'))
+    fresh = None
+    for k in ('fresh_check_drc', 'check_drc', 'fresh_count'):
+        if _num(drc.get(k)) is not None:
+            fresh = _num(drc.get(k))
+            break
+    ss = _d(ch.get('short_scan')) or _d(rec.get('short_scan'))
+    shorts = ss.get('shorts')
+    if not ss:
+        scan = 'NONE'
+    elif ss.get('verdict') == 'PASS' and shorts == 0:
+        scan = 'PASS'
+    elif ss.get('verdict') == 'FAIL' or (isinstance(shorts, (int, float)) and shorts > 0):
+        scan = 'FAIL'
+    else:
+        scan = 'NOT RUN'
+    pgc = _d(rec.get('pg_connectivity')) or _d(ch.get('pg_connectivity'))
+    pg = _d(ch.get('pg'))
+    if pgc:
+        bad = (pgc.get('macros_without_supply_pin') or 0) + (pgc.get('open_macro_supply_iterms') or 0)
+        power = 'UNPOWERED' if (pgc.get('verdict') == 'FAIL' or bad) else ('POWERED' if pgc.get('verdict') == 'PASS' else 'NO-EVIDENCE')
+        power_basis = 'pg_connectivity'
+    elif pg:
+        power = 'UNPOWERED' if (pg.get('verdict') == 'FAIL' or (pg.get('open_terms') or 0)) else ('POWERED' if pg.get('verdict') == 'PASS' else 'NO-EVIDENCE')
+        power_basis = 'pg'
+    else:
+        power, power_basis = 'NO-EVIDENCE', None
+    st, hf = _d(ch.get('setup_tt')), _d(ch.get('hold_ff'))
+    merged = _d(ch.get('merged_gds_drc'))
+    return dict(drc_router=router, drc_router_source=drc.get('source'), drc_fresh_check=fresh,
+                short_scan=scan, short_scan_shorts=shorts if isinstance(shorts, (int, float)) else None,
+                short_scan_odb=ss.get('odb_sha256') if _hex64(ss.get('odb_sha256')) else None,
+                power=power, power_basis=power_basis,
+                tt_ps=_num(st.get('wns_ps')) if st.get('wns_ps') is not None else _num(st.get('sdc_wns_ps')),
+                ff_ps=_num(hf.get('wns_ps')) if hf.get('wns_ps') is not None else _num(hf.get('sdc_wns_ps')),
+                merged_drc=merged.get('verdict'), label='EXTRACTED',
+                internal_ff_ps=_num(_d(rec.get('internal_hold')).get('wns_ps')),
+                hold_port_only=bool(hf.get('port_only_needs_parent')) and hf.get('verdict') == 'PASS')
 
 
 def from_dir(path):
