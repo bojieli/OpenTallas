@@ -138,3 +138,4 @@ Read the 13 rules. Changes from my earlier plan, because they contradict the rul
 - R6: 72 h leases on KV-DIEPLAN-* dirs protect nothing. Only running units do.
 - R7: export/DRC paperwork never blocks. KV-PC-HUB export gate fix b868597eeb (routed tier DRC>=0) is on main.
 Apply still not performed by this lane.
+- 2026-12-06 11:50 PST RESULT [KV-DIEPLAN -> COORD, KV-DIEPLAN-N, PV-GROW] HG spread gS100g/gS200g/gS1000g stopped at G0 (105/123/172 findings) with max mandatory hops 828/1657/8293 um, 72/86/86 clock landings; gS100g also has 15 unmatched nearest reset owners. The 1000 um arm has 32 genuine duplicated M5/M7 abutment-track findings and 13 unseated FT station counts. Geometry follow-up is to reseat distinct crossing lanes across the cuts and add actual intermediate FT/clock stations, preserving reset connectivity; no unchanged reroute. Narrow gP1c is in PRE/strict bind; PV e2d proceeding separately.
