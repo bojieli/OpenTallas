@@ -1,0 +1,24 @@
+{
+  "odb_sha256": "2c8674a397155614a90f6c9405f685d2a948a07b3308626242a9236cf95d0440",
+  "spef_sha256": "023bdb945703b0514618df1f6ddec5d2bca19462a71328373b509afa3645e740",
+  "period_ps": 833.0,
+  "timing_class": "EXTRACTED",
+  "tt_setup_ps": 183.2,
+  "ff_worst_internal_ps": 23.487768,
+  "ff_negative_internal": 0.0,
+  "all_path_ff_ps": -25.96,
+  "ff_bad_input_start_endpoints": 288.0,
+  "tap_rows_each_corner": 21,
+  "native_router_drc": 0,
+  "native_antenna_nets": 0,
+  "all_layer_short_scan": {
+    "db": "/sealed.odb",
+    "shapes": 24616459,
+    "shorts": 0,
+    "by_layer": {},
+    "examples": [],
+    "net_pairs": 0
+  },
+  "merged_drc": "PENDING",
+  "fresh_drc": "PENDING"
+}
