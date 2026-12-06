@@ -35,12 +35,13 @@ import sys
 from pathlib import Path
 
 kit, history = map(Path, sys.argv[1:])
-record = {
+record = json.loads((history / "resume.json").read_text())
+record.update({
     "start": "grt",
     "reused_steps": ["synth", "floorplan", "place", "cts"],
     "source": {"host": socket.gethostname(), "kit": str(kit)},
     "cts_replay_receipt": str(history / "replay.sha256"),
-}
+})
 temporary = kit / ".resume-grt-replay.tmp"
 temporary.write_text(json.dumps(record, indent=2) + "\n")
 temporary.replace(kit / "resume.json")
