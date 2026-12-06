@@ -57,6 +57,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import bind_elab as E  # noqa: E402
 import latency_policy as LP  # noqa: E402
+import latency_tol as LT  # noqa: E402  (BIND-TOL: per-lane receiver tolerance)
 import bind_position_bank as PB  # noqa: E402
 import bind_pad_tail_split as TS  # noqa: E402
 import bind_intra_stations as IS  # noqa: E402
@@ -2303,6 +2304,13 @@ class Binder:
         return self._src_desc(p, s, cnt, ci, pn, i)
 
     # -- buses
+    def lane_tolerates(self, lane, delta):
+        """BIND-TOL: the lane's latency.lanes[].tol / elastic_receivers tolerance covers `delta` (tol 'any' covers everything; none = equality)"""
+        t = getattr(self, "_lane_tols", None)
+        if t is None:
+            t = self._lane_tols = LT.lane_tols(self.plan)
+        return LT.verdict(delta, t.get(lane)) != "FAIL"
+
     def plan_lanes(self):
         """the plan's lanes: (src part, dst part) -> [lane]; a lane = its hop ports, the end buses (name, leaf), the ft
         hops (intermediate partition, in bus, out bus, stations) and the planned latency."""
@@ -2342,7 +2350,7 @@ class Binder:
                                    f"{L.get('clock_landing', 0)} != bound landing hardware cycles {landing}"
                                    + ("" if cl else " (no clock_landing_table bound)"))
             st = sum(f["stations"] for f in ft)
-            if L and int(L.get("stations", st)) != st:
+            if L and int(L.get("stations", st)) != st and not self.lane_tolerates(ln["id"], st - int(L.get("stations", st))):
                 self.errors.append(f"LANE_LATENCY {ln['id']}: ft slot stations {st} != latency table {L.get('stations')}")
             by_pair[(a["src"]["part"], b["dst"]["part"])].append(dict(
                 id=ln["id"], src=a["src"]["part"], dst=b["dst"]["part"], oname=a["src"]["bus"], iname=b["dst"]["bus"],
@@ -6437,7 +6445,7 @@ class Binder:
             if L["src"] in rh or L["dst"] in rh:
                 # the macro's registered pin is that end's boundary stage (bound_stages unchanged, 1:1)
                 lat[-1]["macro_pin_reg_ends"] = [e for e in ("src", "dst") if L[e] in rh]
-            if L["lane"] and bound != L.get("cycles"):
+            if L["lane"] and bound != L.get("cycles") and not self.lane_tolerates(L["lane"], bound - int(L.get("cycles") or 0)):
                 self.errors.append(f"LANE_CYCLES {L['lane']}: bound {bound} != latency table {L.get('cycles')}")
         types = {tn: dict(instances=len(ps), module=self.types[tn]["module"],
                           leaves=len(self.tsig[tn]["leaves"]), params=len([k for k in self.tparams[tn] if k[0] == "param"]),
@@ -7483,6 +7491,8 @@ def cmd_bind(a):
     rep["latency_consumers"] = dict(stats=lc["stats"], r8={k: v for k, v in lc["r8"].items() if k != "messages"},
                                     advisory=[f"{x['module']} n={x['n']} {sorted(x['params'])}" for x in lc["advisory"]][:50])
     B.errors.extend(lc["errors"])
+    # BIND-TOL: a bad latency tolerance (tol / elastic_receivers) fails closed in every mode (LATENCY_TOL_* are not latency-advisory classes)
+    B.errors.extend(LT.validate(raw))
     # LATCHECK-1 11-12: AS-BUILT lane latency (bound RTL stages + the stations the kit will insert, source AND receiver
     # side, + landing K + receiver pad) must equal the latency table on every lane.  A hard error: no opt-out, waiver
     # or baseline; every failing lane is listed (bind_lane_asbuilt.json holds all of them).

@@ -172,13 +172,18 @@ def collect(B, groups, lane_delta=None, extra=None):
 
 
 # ---- the gate (pure: tests feed it records) ---------------------------------------------------------------------------
-def check(groups, measured):
-    """groups: parse() output; measured: collect() output -> (records, errors)"""
+def check(groups, measured, elastic=()):
+    """groups: parse() output; measured: collect() output -> (records, errors).  elastic (BIND-TOL): lane ids whose plan tol is "any":
+    their crossings are no constraint (a bit whose every crossing is elastic is dropped from the group's partition record)."""
     recs, errs = [], []
+    elastic = set(elastic)
     gdepth = defaultdict(dict)                   # group -> {partition: max depth}
     for name, g in sorted(groups.items()):
         tag = f"{g['type'] or '*'}/{name}"
         for p, bits in sorted((measured.get(name) or {}).items()):
+            if elastic:
+                bits = [dict(b, depths=[x for x in b["depths"] if x[1] not in elastic]) for b in bits
+                        if not b["depths"] or any(x[1] not in elastic for x in b["depths"])]
             missing = [b["bit"] for b in bits if not b["depths"]]
             per_bit = {b["bit"]: sorted({d for d, _l, _q in b["depths"]}) for b in bits if b["depths"]}
             hist = Counter(d for b in bits for d, _l, _q in b["depths"])
@@ -239,8 +244,9 @@ def bind_check(B, plan, la_recs=None):
     groups, errs = parse(plan)
     if not groups and not errs:
         return None, []
-    delta = {r["lane"]: int(r.get("delta") or 0) for r in (la_recs or []) if r.get("verdict") == "FAIL"}
+    delta = {r["lane"]: int(r.get("delta") or 0) for r in (la_recs or []) if r.get("verdict") in ("FAIL", "TOL-PASS")}
     measured, cerrs = collect(B, groups, delta)
     errs += cerrs
-    recs, gerrs = check(groups, measured)
+    import latency_tol as LT
+    recs, gerrs = check(groups, measured, LT.elastic_lanes(plan))
     return dict(schema=SCHEMA, summary=summary(recs, errs), decl_errors=errs, groups=recs), errs + gerrs

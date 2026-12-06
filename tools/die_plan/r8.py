@@ -56,6 +56,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import schema as S  # noqa: E402
+import latency_tol as LT  # noqa: E402  (BIND-TOL: elastic lanes are no pad constraint)
 import bind_position_bank as PB  # noqa: E402
 
 SCHEMA = "opentallas.die_plan.r8_landing.v1"
@@ -162,7 +163,10 @@ def classes(bg, raw, replica="all", bus="part"):
     uf = UF(len(N))
     first = {}
     by_src = defaultdict(list)            # (source pin, sink part, asbuilt) -> node ids
+    el = LT.elastic_lanes(raw)            # BIND-TOL: a member on a tol-"any" lane joins no class: own singleton, pad 0, never the class max
     for i, (gi, g, m) in enumerate(N):
+        if el and m.get("lane") in el:
+            continue
         if gi in first:
             uf.union(first[gi], i)
         else:
@@ -275,6 +279,9 @@ def check(bg, raw, landing=None, replica="all", bus="part", limit=40, strap_pads
     landed pad (the strap bank replaces the ID decode)."""
     bg, landed_found = landed_bundles(bg)
     N, uf, used = classes(bg, raw, replica, bus)
+    el = LT.elastic_lanes(raw)            # BIND-TOL: members of tol-"any" lanes are no R8 constraint (no equal offset / replica / type-pad finding)
+    if el:
+        N = [n for n in N if n[2].get("lane") not in el]
     msgs = []
 
     def dep(g, m):

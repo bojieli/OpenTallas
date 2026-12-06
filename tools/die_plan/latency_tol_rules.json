@@ -1,0 +1,22 @@
+{"schema": "opentallas.die_plan.latency_tol_rules.v1",
+ "note": "DATA ONLY, not applied to any live plan.  Rules match by SINK partition type / module and the sink bus name (latency_tol.py).  Bus names read from the KV base plan plan_row_REFLOOR-KV.json (PV-ELASTIC dry tree on epyc10); the bus -> front-pin mapping (V -> pv2, E -> pe2, command -> bc) is inferred from the bus names, not read from a bound netlist.",
+ "sets": {
+  "kv_pv_front": {
+   "rules": [
+    {"type": "kv3_pv(_v\\w+)?", "port": "i_vport_[EW][NS]_\\d+_out_v_(lo|hi)(_p(_\\d+)?)?", "tol": "any", "note": "qkd_pv_el_front V (pv2): vport out_v_lo / out_v_hi lanes into every kv3_pv* type"},
+    {"type": "kv3_pv(_v\\w+)?", "port": "i_astk_[EW]__.*_response_data(_p(_\\d+)?)?", "tol": "any", "note": "qkd_pv_el_front E (pe2): ASTK owner response_data lanes"},
+    {"type": "kv3_pv(_v\\w+)?", "port": "i_pvw__u_ctl_cmd(_p(_\\d+)?)?", "tol": "any", "note": "qkd_pv_el_front bank command (bc): ctl cmd lanes"}],
+   "unresolved": [
+    {"what": "V / E valid lanes (out_vtag_lo/hi, E valid 2 bits)", "why": "no plan bus exists yet: the rider-bit bind-graph change (PV-ELASTIC-PLAN / CODEX-BINDRIDER) has not landed"},
+    {"what": "tree-sum face i_pvw__u_TNQN_N_rN_b_d1..d3 and join sf / y_valid buses", "why": "not front inputs (the bench delays them but the front does not buffer them); left exact"}]},
+  "pair_link": {
+   "rules": [],
+   "unresolved": [
+    {"what": "OT_PAIR_ELASTIC landing store receive (tol = store window, benched slack S 5)", "why": "PAIR-ELASTIC names the master (kv3_sys_c module kv3_sys_c_part, qfd_qc_glue_part on QC) but no plan bus; the KV candidates are the i_serdes_E_tx_up / i_serdes_W_tx_up sinks of kv3_sys_c, and which of them carries the RX frame is not stated; QC plan not available here.  Rule to add once confirmed: {type kv3_sys_c, port i_serdes_[EW]_tx_up, tol 5}"}]},
+  "s81_svc_lijoin": {"rules": [], "unresolved": [
+    {"what": "dsdv_svc_sx_hrow LI join (OT_SVC_LIJOIN, depth 4 = continuous skew 0..2, D 16 = ~14)", "why": "no S81 plan on the hosts I read; plan type / bus names of the sx_hrow a / b operand lanes unknown (LI-SVCJOIN.md names none)"}]},
+  "s81_xrt_norm_join": {"rules": [], "unresolved": [
+    {"what": "ot_s81sl_xrt norm join (OT_S81SL_LI_NORM_JOIN, 5-valid join)", "why": "LI-LEAFJOIN.md names no plan bus; S81 plan not read"}]},
+  "col_cfg_rom_li": {"rules": [], "unresolved": [
+    {"what": "cfg ROM read loops ot_s81_cfg7_seq_li*: q<k> / rv<k> return and a / ce forward buses", "why": "LI-ROMREAD.md names pins (q<k>, rv0..rv6) but not plan bus names; these are intra-type READ_LOOP relay_depth paths, which are not plan lanes at all, so a lane tol cannot express them (relay_depth.py / alignment groups own them)"}]}
+ }}

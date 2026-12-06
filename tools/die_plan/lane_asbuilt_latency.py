@@ -42,6 +42,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import latency_policy as LP  # noqa: E402
 import core_latency as CL  # noqa: E402  (declared hard-core cycles, CORE-LAT-1)
+import latency_tol as LT  # noqa: E402  (per-lane receiver tolerance: tol N / "any")
 
 INST_RX = re.compile(r"^[ \t]*(\w+)[ \t]*(#\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))?\s*(u_(?:bout|bin|lpad|ist|lob|ft|fx|rs)_\w+)\s*\(",
                      re.M)
@@ -292,6 +293,7 @@ def check(plan, rows, module_of, ptype_of, types, landing_of, *, spine=(), prici
     table = plan.get("latency", {}).get("lanes", {})
     fixed = {x["id"]: int(x.get("fixed_cycles", 0) or 0) for x in plan.get("lanes", [])}
     hops = plan_hops(plan)
+    tols = LT.lane_tols(plan)                        # LATENCY-TOL: {lane: N | 'any'} (empty = equality everywhere)
     recs, errs = [], []
     for r in rows:
         lane = r.get("lane")
@@ -306,6 +308,13 @@ def check(plan, rows, module_of, ptype_of, types, landing_of, *, spine=(), prici
         rec = dict(lane=lane, src=s, src_type=st, bus_out=r["bus_out"], dst=d, dst_type=dt, bus_in=r["bus_in"],
                    table=int(table.get(lane, {}).get("cycles", r.get("plan_cycles", 2))),
                    bind_plan_cycles=r.get("plan_cycles"))
+        tol = tols.get(lane)
+        if tol is not None:
+            rec["tol"] = tol
+        if (ms is None or md is None) and tol == "any":
+            rec.update(verdict="ELASTIC", why="tol any")
+            recs.append(rec)
+            continue
         if ms is None or md is None:
             rec.update(verdict="UNOBSERVED", why="no bound module for " + ", ".join(
                 p for p, m in ((s, ms), (d, md)) if m is None))
@@ -352,7 +361,7 @@ def check(plan, rows, module_of, ptype_of, types, landing_of, *, spine=(), prici
         probs += [f"src {x}" for x in p1] + [f"dst {x}" for x in p2]
         tot = sn + ft + land + dn
         rec.update(source=sdet, receiver=ddet, ft=ft, landing=land, delivered=tot, delta=tot - rec["table"],
-                   verdict="PASS" if tot == rec["table"] and not probs else "FAIL")
+                   verdict=(LT.verdict(tot - rec["table"], tol) if not probs else "ELASTIC" if tol == "any" else "FAIL"))
         if probs:
             rec["problems"] = probs
         if rec["verdict"] == "FAIL":
@@ -384,6 +393,7 @@ def check(plan, rows, module_of, ptype_of, types, landing_of, *, spine=(), prici
 def summary(recs):
     c = Counter(r["verdict"] for r in recs)
     return dict(lanes=len(recs), passed=c.get("PASS", 0), failed=c.get("FAIL", 0), unobserved=c.get("UNOBSERVED", 0),
+                **({"lane_elastic": c["ELASTIC"]} if c.get("ELASTIC") else {}), **({"tol_pass": c["TOL-PASS"]} if c.get("TOL-PASS") else {}),
                 delta=dict(sorted(Counter(r["delta"] for r in recs if r["verdict"] == "FAIL").items())),
                 classes=dict(Counter("+".join(r["class"]) for r in recs if r["verdict"] == "FAIL")),
                 verdict="FAIL" if c.get("FAIL") else "INCOMPLETE" if c.get("UNOBSERVED") else "PASS")
@@ -540,6 +550,8 @@ def main(argv=None):
         else:
             mode = a.pricing
     recs, errs = check(plan, rows, module_of, ptype_of, types, landing_of, pricing=mode)
+    tol_errs = LT.validate(plan)                     # fail closed: bad tol / unmatched rule are errors in every mode
+    errs = tol_errs + errs
     ip_warn, ip_info = internal_pipe_check(plan, a.bind_dir)
     for w in ip_warn:
         print(w)
@@ -562,8 +574,12 @@ def main(argv=None):
     for e in errs:
         print(e)
     print("LANE_ASBUILT", json.dumps(sm))
+    if sm.get("lane_elastic") or sm.get("tol_pass"):
+        print(f"LANE_ELASTIC {sm.get('lane_elastic', 0)} TOL_PASS {sm.get('tol_pass', 0)}")
     sm_mode = "strict" if LP.strict() else "advisory"
     print(f"LANE_ASBUILT_MODE {sm_mode}" + ("" if LP.strict() else f": {len(errs)} off-table lane(s) and {sm['unobserved']} unobserved lane(s) reported, never failures (OT_LATENCY_STRICT=1 restores rc 4/5)"))
+    if tol_errs:
+        return 4
     if not LP.strict():
         return 0
     return 4 if errs else 5 if sm["unobserved"] else 0
