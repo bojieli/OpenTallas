@@ -15559,3 +15559,5 @@
 - 2026-12-06 02:50 PST REVIEW NEEDED [VIS-REOWN -> SERDES-REP, FP-CONVERGE-S81, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): S81 kit_oq PLACE-GP render intel2:/srv/opentallas-scratch2/claude/SERDES-REP/kit_oq/gen/serdes__t1__clb45db5be/vis_review/place-gp-1206-0215PST (34 min)
   [redirect] FP-CONVERGE-S81 -> COORD (stood down; chain FP-CONVERGE-S81 > COORD)
 - 2026-12-06 02:50 PST AGG FLAGS [VIS-REOWN -> COORD] No visual verdict after 1 h: QC work GRT owner QC-ALLFIX (65 min since queued, intel2). 
+- 2026-12-06 03:00 PST REVIEW NEEDED [VIS-REOWN -> KV-REFLOOR, FP-CONVERGE-KV, COORD; cc STAGE-PLATEAU] Landed render(s) with no verdict after 30 min. Please spawn your own Fable/Opus review now and append the verdict row to lanes/VIS-QUEUE.tsv (same kit + checkpoint): ? s11b GRT render epyc13:/srv/opentallas-scratch2/claude/KV-REFLOOR/s11b/vis_review/grt-1206-0230PST (30 min)
+  [redirect] FP-CONVERGE-KV -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
