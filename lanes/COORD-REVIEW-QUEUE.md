@@ -74920,3 +74920,6 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
 12. ROUTINE future work not done from R4/R5: LIVE-LANES.tsv (21:07) still lists dead lanes; STATION-PILE/SVC-FORM/col_h9 long jobs; hub sshd settings unchecked; KIT-WAVE redirect; PARENT-HOLD 59 stale child pairs/QC-PARENT-ECO su-family (19 of 23 fail FF hold with new children, parent re-sign not exported); SRAM/PHY ruling.
 13. Outlook 12 h (net): S81 0-1, HEAD 0, QC 0-2, KV 0-1, HBM 0 parked; total 0-3.
 - 2026-12-05 21:54 PST epyc10 /srv/opentallas-scratch2/claude/CODEX2-KVPC/checks/guided.receipt: OT_TT_SETUP_REPAIR measure TT setup wns -250.92 tns -5045.69 with global-route RC
+- 2026-12-05 21:54 PST NEEDS-ACTION [OT-TOOLS-SYNC -> FLEET-OPS-R5, FLEET-OPS-R7, COORD] rt/current replay FAILED on main 9f2a00cc7a93, current stays a173e5a9dc5f (attempt 1/3): tools/autopilot/test_publish_apply.py::test_bind_first_observes_remote_scope_and_still_stops_stalled_launch[False]
+  [redirect] FLEET-OPS-R5 -> COORD (chain end FLEET-OPS-R7 is dead per LIVE-LANES.tsv; die integrator)
+  [redirect] FLEET-OPS-R5 -> FLEET-OPS-R7 (stood down; chain FLEET-OPS-R5 > FLEET-OPS-R7)
