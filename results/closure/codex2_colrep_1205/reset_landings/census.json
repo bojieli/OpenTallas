@@ -1,0 +1,103 @@
+{
+  "stats": {
+    "decoded_nets": 183524,
+    "native_split_points": 3,
+    "physical_pin_splits": 3
+  },
+  "grid_step_nm": [
+    570,
+    570
+  ],
+  "rows": [
+    {
+      "net": "net63129",
+      "inst": "u_bound.u_u_lpl_18_w.u_y_w.g_chunk\\[0\\].r\\[14\\]$_DFF_PN0_",
+      "mterm": "RESETN",
+      "layer": "M2",
+      "x": 794010,
+      "y": 5553,
+      "seam14": false,
+      "legs": [
+        [
+          793953,
+          5553,
+          0,
+          null
+        ],
+        [
+          794025,
+          5553,
+          null,
+          0
+        ]
+      ],
+      "preferred_aps": [
+        [
+          794421,
+          5553,
+          "M1"
+        ]
+      ]
+    },
+    {
+      "net": "net66599",
+      "inst": "u_bound.u_u_y_xb_8_0.u.o\\[212\\]$_DFF_PN0_",
+      "mterm": "RESETN",
+      "layer": "M2",
+      "x": 642390,
+      "y": 512307,
+      "seam14": false,
+      "legs": [
+        [
+          642321,
+          512307,
+          0,
+          null
+        ],
+        [
+          642393,
+          512307,
+          null,
+          0
+        ]
+      ],
+      "preferred_aps": [
+        [
+          642789,
+          512307,
+          "M1"
+        ]
+      ]
+    },
+    {
+      "net": "net66599",
+      "inst": "u_bound.u_u_y_xb_8_0.u.o\\[183\\]$_DFF_PN0_",
+      "mterm": "RESETN",
+      "layer": "M2",
+      "x": 642390,
+      "y": 512847,
+      "seam14": false,
+      "legs": [
+        [
+          642321,
+          512847,
+          0,
+          null
+        ],
+        [
+          642393,
+          512847,
+          null,
+          0
+        ]
+      ],
+      "preferred_aps": [
+        [
+          642789,
+          512847,
+          "M1"
+        ]
+      ]
+    }
+  ]
+}
