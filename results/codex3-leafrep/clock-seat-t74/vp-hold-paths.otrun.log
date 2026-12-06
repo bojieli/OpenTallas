@@ -1,0 +1,51 @@
+ot-run: epyc10         admits     7 GB (avail 138, reserve 0, fresh 0, peak 402.6, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 380/96 running 96 disk 3967 GB 
+ot-run: -> epyc10 (will queue: admits 7 GB < 48 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/b42d9ac37284 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 48G is charged 9G (SIMPLE_PEAK: MemAvailable 137 - 48 headroom - 48 expected growth of 96 running [stage peaks 201 GB over 90 build procs] (x0) - 0 unstarted = 41 GB vs expected peak 9 GB of class 'vp_hold_paths.sh' (p90 of its completed runs, else the request), admissible 41 GB); the cap stays 48G
+ot-heavy: admitted on civil-redfish as oth-ubuntu-729049-1796596802 after 1 s
+EVIDENCE_OUTPUT=/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                414.54   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                 13.15   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                  8.49   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                141.37   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                122.77   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                173.66   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                164.85   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                165.69   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                171.50   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                171.91   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                173.05   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:                                413.44   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:SO_TARGET_PATH u_bound.u_u_lf4_u_vp_g_ln_0_u_l/c0[17] max
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:         898.69   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:SO_TARGET_PATH u_bound.u_u_lf4_u_vp_g_ln_0_u_l/rst_n max
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:         872.35   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:SO_TARGET_PATH u_bound.u_u_lf4_u_vp_g_wr1_u_w.g_xrb.g_b[1].hs_d_q[102]$_DFF_P_/D max
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:         678.85   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:SO_TARGET_PATH u_bound.u_u_lf4_u_vp_g_ln_3_u_l/r3[23] max
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:         737.74   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:SO_TARGET_PATH u_bound.u_u_lf4_u_vp_g_wr1_u_w.wdo_q[1][65]$_DFF_P_/D max
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/tt.log:         355.42   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                488.77   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                133.14   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                 51.25   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                171.74   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                154.93   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                201.67   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                196.74   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                196.92   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                201.08   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                200.50   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                201.96   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:                                562.12   slack (MET)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:SO_TARGET_PATH u_bound.u_u_lf4_u_vp_g_ln_0_u_l/c0[17] min
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:        -208.93   slack (VIOLATED)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:SO_TARGET_PATH u_bound.u_u_lf4_u_vp_g_ln_0_u_l/rst_n min
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:        -167.10   slack (VIOLATED)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:SO_TARGET_PATH u_bound.u_u_lf4_u_vp_g_wr1_u_w.g_xrb.g_b[1].hs_d_q[102]$_DFF_P_/D min
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:         -36.18   slack (VIOLATED)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:SO_TARGET_PATH u_bound.u_u_lf4_u_vp_g_ln_3_u_l/r3[23] min
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:         -31.73   slack (VIOLATED)
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:SO_TARGET_PATH u_bound.u_u_lf4_u_vp_g_wr1_u_w.wdo_q[1][65]$_DFF_P_/D min
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/evidence/vp-hold-paths.xoXTdnMA/ff.log:          -4.88   slack (VIOLATED)
+ot-run: RAN on epyc10 (unit oth-ubuntu-729049-1796596802): exit 0
