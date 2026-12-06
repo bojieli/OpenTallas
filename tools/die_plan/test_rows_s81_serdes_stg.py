@@ -73,3 +73,18 @@ def test_rows_fit_schema_and_emit_contract_lines():
         assert a.startswith("set_multicycle_path -setup 2 -from [get_cells {u_bound.u_core.u_dec.u_lpl_")
         assert b.startswith("set_multicycle_path -hold 3 -from [get_cells {u_bound.u_core.u_dec.u_lpl_")
         assert "_w.*}] -to [get_cells {" in a and a.endswith("_r.*}]")
+
+
+def test_extra_define_enc_chs():
+    p = plan()
+    for t in R.TYPES:
+        p["partition_types"][t]["verilog_defines"].append("OT_S81_KP4_ENC_PW16")
+    q, rep = R.apply(copy.deepcopy(p), types=["serdes__t1__clfe1f0815"], extra=["OT_S81_KP4_ENC_CHS"])
+    assert q["partition_types"]["serdes__t1__clfe1f0815"]["verilog_defines"][-1] == "OT_S81_KP4_ENC_CHS"
+    assert "OT_S81_KP4_ENC_CHS" not in q["partition_types"]["serdes__t13"]["verilog_defines"]
+    for bad in (dict(extra=["OT_NOT_KNOWN"]), dict(types=["serdes__t4"], extra=["OT_S81_KP4_ENC_CHS"])):
+        try:
+            R.apply(plan(), **bad)
+        except SystemExit:
+            continue
+        raise AssertionError("must refuse")

@@ -110,6 +110,21 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
             assign src[gk] = wd[591 - 8 * gk -: 520];
         end
     end endgenerate
+    // OT_S81_KP4_ENC_CHS (opt-in define, SERDES-ECO-STG 12-06; undefined = unchanged netlist; needs OT_S81_KP4_ENC_PW16, PPCYC 0):
+    // one register rank on ch_q in front of the 16 window partials (ch_q -> ch_s -> pw): the 520 chunk-window flops fan out
+    // to the 16 x 300 partial trees across the encoder (serdes__t1__clfe1f0815 GRT estimate ch_q[409] -> pw[3690] -143 ps,
+    // 65 endpoints); the rank sits with the partial trees.  +1 ck on the parity path only, so every later stage index
+    // moves one stage exactly as under PPCYC (PX below): TX latency +1 ck, same stream.  ENCCHS_MUT_NOSHIFT (bench only):
+    // the rank without the stage shift -> parity one cycle late against the data, the link bench must FAIL.
+`ifdef OT_S81_KP4_ENC_CHS
+`ifdef ENCCHS_MUT_NOSHIFT
+    localparam integer PX = PPCYC;
+`else
+    localparam integer PX = PPCYC + 1;
+`endif
+`else
+    localparam integer PX = PPCYC;
+`endif
     reg  [519:0] ch_q;
     wire [519:0] ch_n;
     generate for (gb = 0; gb < 520; gb = gb + 1) begin : g_chm
@@ -145,6 +160,7 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
         wb <= wb_n;
     end
     wire [299:0] wb_n;
+    wire [519:0] ch_q_face = ch_q;
     generate if (PPCYC != 0) begin : g_ppc
         // +1 pin cycle: four registered partial products, one per 130-bit ch_q select copy
         assign wb_n = pp0 ^ pp1;
@@ -171,6 +187,10 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
     end else if (1) begin : g_pw
         // 0 cycles: 16 registered partials in the pp stage, their XOR in the wb stage (pp0 / pp1 unused)
         wire [16*300-1:0] e_w;
+`ifdef OT_S81_KP4_ENC_CHS
+        (* keep = 1 *) reg [519:0] ch_q;          // the rank: shadows the chunk-window register for the partial matrices below
+        always @(posedge clk) ch_q <= ch_q_face;
+`endif
 `ifdef OT_S81_KP4_ENC_LA
 `include "ot_s81_kp4_enc_la_mat_w16.svh"
 `else
@@ -201,7 +221,7 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
         else begin
             f0 <= {f0[3:0], sk[0][0]};
             f9 <= {f9[3:0], sk[0][9]};
-            f0w <= {4{f0[1 + PPCYC]}};
+            f0w <= {4{f0[1 + PX]}};
         end
     genvar gr;
     generate for (gr = 0; gr < 300; gr = gr + 1) begin : g_rem
@@ -232,7 +252,7 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
     end endgenerate
 `else
     always @(posedge clk)
-        if (f9[3 + PPCYC]) par <= rem_tx;
+        if (f9[3 + PX]) par <= rem_tx;
     wire [299:0] par_o = par;
 `endif
     // ---------------- PMA words: word w = {d5, d4} at a fixed offset (cycle t_w + 5; d5 = beat w, d4 = beat w + 1)
@@ -265,13 +285,13 @@ module ot_s81_kp4_enc #(parameter integer MUT = 0, parameter integer PIN_FAULT =
             o_v <= 1'b0; `PV_N <= 1'b0;
         end else begin
             so[0] <= sk[1]; so[1] <= so[0]; so[2] <= so[1]; so[3] <= so[2]; so[4] <= so[3]; so[5] <= so[4];
-            for (i = 0; i < NRO; i = i + 1) sw[i] <= so[3 + PPCYC];
-            if (so[4 + PPCYC][0]) o_v <= 1'b1;
-            `PV_N <= o_v || so[4 + PPCYC][0];
+            for (i = 0; i < NRO; i = i + 1) sw[i] <= so[3 + PX];
+            if (so[4 + PX][0]) o_v <= 1'b1;
+            `PV_N <= o_v || so[4 + PX][0];
         end
     // output pair: {d5, d4} (PPCYC 0) or {d6, d5} (PPCYC 1: one stage later)
-    wire [511:0] dA = (PPCYC != 0) ? d6 : d5;
-    wire [511:0] dB = (PPCYC != 0) ? d5 : d4;
+    wire [511:0] dA = (PX != 0) ? d6 : d5;
+    wire [511:0] dB = (PX != 0) ? d5 : d4;
     wire [1023:0] wo = {dA, dB};
     wire [543:0]  wsrc [0:9];
     generate for (gk = 0; gk < 10; gk = gk + 1) begin : g_wsrc
