@@ -1,0 +1,150 @@
+{
+ "type": "ot_s81sl_leaf__t51",
+ "plan_sha256": "8ca1bd76b460c7d601fdfb53fd7c11c66265967366dbe634e903d125e06c6949",
+ "status": "physical preparation and static preflight",
+ "units": {
+  "kit": "oth-ubuntu-101933-1796524869",
+  "private_spec": "oth-ubuntu-381758-1796525184",
+  "route": "oth-ubuntu-504479-1796525329",
+  "full_plan_preflight": "oth-ubuntu-570116-1796525406",
+  "archive_views": "oth-ubuntu-613391-1796525452"
+ },
+ "host": "epyc7",
+ "work": "/srv/opentallas-scratch2/claude/CODEX2-LEAF60/band_kit",
+ "sd_clock_ps": 833,
+ "freeze": {
+  "schema": "opentallas.partition_freeze.v1",
+  "die": "s81",
+  "type": "ot_s81sl_leaf__t51",
+  "outline_um": [
+   1442.88,
+   1226.88
+  ],
+  "pins_file": "plan_pins.json",
+  "pins_sha256": "052b53a4bbfe2aa3831ef30f6f8861ad1f887f6aaab261980f06a14fd5d7dd6c",
+  "pins_canon_sha256": "cce767fbb4a024482c78d9cb6fa9de78b837026ba57e8a7baa182a5d18fa698e",
+  "pins": 5046,
+  "reset_contract": {
+   "edges": 64,
+   "module": "s81p_ot_s81sl_leaf__t51",
+   "die": "s81",
+   "contract": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/rt_tools_launch/source_s81_formG2g_nonsvc_1203@25bdd4138c76/physical/die_plan/s81/reset_contract.json",
+   "contract_sha256": "7e84df78c68ac03bb7642e2f5093ac57fc2419c6925531b089c6dab1ef74ddb7",
+   "receipt_sha256": "21cf163fd79a21451941491cd1fce2ff54403890a3b1374d4873927890428ae8"
+  }
+ },
+ "private_spec_runtime": "25bdd4138c7682a130345187fc8572461de69bf3",
+ "actual_gen_argv": [
+  "python3",
+  "-IB",
+  "tools/die_plan/gen.py",
+  "phys",
+  "/srv/opentallas-scratch2/claude/CODEX2-LEAF60/band_kit/input/t51.json",
+  "--out",
+  "/srv/opentallas-scratch2/claude/CODEX2-LEAF60/band_kit/gen",
+  "--types",
+  "ot_s81sl_leaf__t51",
+  "--rtl-root",
+  "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203",
+  "--kit-rtl",
+  "ot_s81sl_leaf__t51=/srv/opentallas-scratch2/claude/CODEX2-LEAF60/band_kit/rtl/kit_rtl.f",
+  "--cland-pinslot",
+  "all",
+  "--hold-ff-margin",
+  "0",
+  "--max-wire-um",
+  "100",
+  "--clock-landing",
+  "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_of_record/native_bind/c10b_r11_rstreach2_landing_1128settle1245.json"
+ ],
+ "verified_wave_env_count": 31,
+ "gen_env_matches_private_spec": true,
+ "fresh_preflight": [
+  "KIT_PREFLIGHT PASS issues 0",
+  "KIT_MACRO_GEOMETRY PASS (advisory) macro_channels=PASS clock_entry_clear=PASS macro_pin_grid=PASS reserved_macro_pin_access=NA",
+  "WARN ADV-SEAT-ORIENT-PREFLIGHT ot_s81sl_leaf__t51: 75 of 637 core-face hops against their pin face (11%): first/last register inside the pin's core face; fix: seat_resite.py rows (plan) or relay_orient.py (kit seats); e.g. core:u_lf.u_vn.u_a.y|core:u_lf.u_vq:capture, core:u_lf.u_vn.u_b.hw_v|core:u_lf.u_vp.g_ln[9].u_l:capture, core:u_lf.u_vn.u_b.hw_v|core:u_lf.u_vp.g_ln[15].u_l:capture"
+ ],
+ "gds_archive_matches": [
+  {
+   "lef": "dsfd_su_t_rxsb.lef",
+   "kit_lef_sha256": "83d5aff862cea7e07a99a49d2c4e45231a244882b70de62d6264e2b0d8153e30",
+   "archive_lef_sha256": "83d5aff862cea7e07a99a49d2c4e45231a244882b70de62d6264e2b0d8153e30",
+   "same_lef": true,
+   "archive_gds": "/srv/opentallas-scratch2/claude/CODEX-H2/fastreset/kit/macros/dsfd_su_t_rxsb.gds",
+   "gds_sha256": "904aa5694525531dc0796c6258590a980507edab387fe88d3b34e3134903f7b5"
+  },
+  {
+   "lef": "dsfd_su_t_rxsf.lef",
+   "kit_lef_sha256": "7b62b079dd79ad683e20791dcd3ce5dad5e90254bd7b90f6434608cae49fd014",
+   "archive_lef_sha256": "7b62b079dd79ad683e20791dcd3ce5dad5e90254bd7b90f6434608cae49fd014",
+   "same_lef": true,
+   "archive_gds": "/srv/opentallas-scratch2/claude/CODEX-H2/fastreset/kit/macros/dsfd_su_t_rxsf.gds",
+   "gds_sha256": "a638242362b763b3a135ace124945f1bba71a724060c59bd46d687c2cc14100b"
+  },
+  {
+   "lef": "ot_dsrom_su_hcpost_lane_pr.lef",
+   "kit_lef_sha256": "439949c9186e58638dfe0a655701f677a53ec0d0f2587d8caa1b20e14c86b198",
+   "archive_lef_sha256": "6d30752d8cca3bd70a5f045cf5327ca4c2bc083cf3b21776251640b7e88764ec",
+   "same_lef": false,
+   "archive_gds": null
+  },
+  {
+   "lef": "ot_s81sl_ve_m_tpl.lef",
+   "kit_lef_sha256": "44b69c9035b5b130b52197303f8cb3eff7598f6d900a0107aaaf47aa74d60304",
+   "archive_lef_sha256": "d1253ccf988540e8ce501c584d745ebbb26de483e6fae81e03610bafa31da2b8",
+   "same_lef": false,
+   "archive_gds": null
+  },
+  {
+   "lef": "ot_s81sl_ve_s_tpl_w1728.lef",
+   "kit_lef_sha256": "c2481f299afaabec09e3466d0dcc36442c9b7d6f76fb45b5b551b7d06a422c04",
+   "archive_lef_sha256": "76b41f3caf7cd698b56b8a7a5544ffc19b3585123a8a7f2983ad1277b9388304",
+   "same_lef": false,
+   "archive_gds": "/srv/opentallas-scratch2/claude/CODEX-H2/fastreset/kit/macros/ot_s81sl_ve_s_tpl_w1728.gds"
+  },
+  {
+   "lef": "ot_s81sl_vn_a_tpl.lef",
+   "kit_lef_sha256": "0b0d0f6b4905daf02413025d2eaecfa23a09d1c874e6606f3171a65d6b67fff2",
+   "archive_lef_sha256": "7e1999201817af45e0c1e4071c0f0598527ee9562a506d34fec810768845e204",
+   "same_lef": false,
+   "archive_gds": "/srv/opentallas-scratch2/claude/CODEX-H2/fastreset/kit/macros/ot_s81sl_vn_a_tpl.gds"
+  },
+  {
+   "lef": "ot_s81sl_vn_b_tpl.lef",
+   "kit_lef_sha256": "111b0a67616bd985b0baca21f7d5e3ddb34310d687ae38d8115a53c18c86aca0",
+   "archive_lef_sha256": "866dd8bcfc9356653d65607fd90c899831d12277056dbe698b63ceaf3a4f8956",
+   "same_lef": false,
+   "archive_gds": "/srv/opentallas-scratch2/claude/CODEX-H2/fastreset/kit/macros/ot_s81sl_vn_b_tpl.gds"
+  },
+  {
+   "lef": "ot_s81sl_vq_tpl.lef",
+   "kit_lef_sha256": "bcd1a6c6d1a9780c106d1c7fcda6b1446e1187d6a73dc685eb83c7301d10c5ef",
+   "archive_lef_sha256": "bcd1a6c6d1a9780c106d1c7fcda6b1446e1187d6a73dc685eb83c7301d10c5ef",
+   "same_lef": true,
+   "archive_gds": "/srv/opentallas-scratch2/claude/CODEX-H2/fastreset/kit/macros/ot_s81sl_vq_tpl.gds",
+   "gds_sha256": "b349dda2864fee2f276f8a66ba509cb20021fd2fcd91a86d4393a615dbca22ac"
+  },
+  {
+   "lef": "ot_s81sl_vs.lef",
+   "kit_lef_sha256": "5e29e1baff64803a14cea414b700a85f65b025c9685bd0005499f5e4a90dad72",
+   "archive_lef_sha256": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7",
+   "same_lef": false,
+   "archive_gds": "/srv/opentallas-scratch2/claude/CODEX-H2/fastreset/kit/macros/ot_s81sl_vs.gds"
+  },
+  {
+   "lef": "ot_s81sl_vsw_tpl.lef",
+   "kit_lef_sha256": "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9",
+   "archive_lef_sha256": "9296977acd62dcc2a0f8178db68b2105b3115919592c5f4527d5594f35627fd9",
+   "same_lef": true,
+   "archive_gds": "/srv/opentallas-scratch2/claude/CODEX-H2/fastreset/kit/macros/ot_s81sl_vsw_tpl.gds",
+   "gds_sha256": "1f3ee19fa2c481a34453fb0f78fa8fcb7a3df226ab6625f9149c2b8b20728e90"
+  },
+  {
+   "lef": "ot_sram_1r1w_512x128_m4_r0c0.lef",
+   "kit_lef_sha256": "5cbda584527666aacb548f9288d8f986436edf9d106e01efdd6979d7ccf6de23",
+   "archive_lef_sha256": "5cbda584527666aacb548f9288d8f986436edf9d106e01efdd6979d7ccf6de23",
+   "same_lef": true,
+   "archive_gds": null
+  }
+ ]
+}
