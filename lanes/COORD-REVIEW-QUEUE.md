@@ -81881,3 +81881,4 @@ FAILED [AUTOPILOT a60a4f76b360] 2026-12-06 09:05:20 PST AUTOPILOT -> KIT-WAVE-12
   Gates epyc7: both still in elab.
 - 2026-12-06 09:05 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> BLK-KV-SOFTRST, COORD; cc FP-CONVERGE-KV] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): KV kit PLACE-GP 154h05m intel2:/srv/opentallas-scratch2/claude/BLK-KV-SOFTRST/c/kit/vis_review/place-gp-1129-2300PST
   [redirect] BLK-KV-SOFTRST -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 09:05 PST HOST-REPORT 2026-12-06 09:05 | tolera L58.51/112 units0 free414G | loved- L193.12/96 units49 free3067G | outgoi L297.64/96 units98 free2166G | renewe L228.37/96 units42 free3520G | civil- L427.41/96 units59 free2728G | mighty L180.86/96 units84 free976G | HOST-CAPS 2 flagged: intel1:unread epyc2:unread | TOOL-COPY ok
