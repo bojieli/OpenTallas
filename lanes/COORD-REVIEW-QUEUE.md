@@ -75445,3 +75445,5 @@ epyc9 btgroup exited most_recent_odb=3_4_place_resized.odb | ot-run: RAN on epyc
 epyc9 legalroute exited most_recent_odb=4_cts.odb | ot-run: RAN on epyc9 (unit oth-ubuntu-3106044-1796498486): exit 143
 epyc8 btstream active most_recent_odb=3_place.odb | OT_RST_TREE keep_stock u_bound.u_d7_u_s_2S_u_lp_17_Y.r\[3\]$_DFF_P_ level 3: setup 619.412537 -> 606.855652 hold/removal -53.906006 -> -29.682934 (ps; edit undone)
 epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit oth-ubuntu-4009882-1796504353): exit 143
+- 2026-12-05 23:00 PST [CODEX2-SERDES] epyc7 oth-ubuntu-2524974-1796527724, combined t13 retry:     Completing 50% with 15966 violations.
+    elapsed time = 02:12:32, memory = 33540.27 (MB).
