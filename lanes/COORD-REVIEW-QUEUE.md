@@ -75805,3 +75805,4 @@ epyc8 mus_eco exited most_recent_odb=5_1_grt.odb | ot-run: RAN on epyc8 (unit ot
   [redirect] BLK-S81-LPADRST -> LEAF-VP2 (stood down; chain BLK-S81-LPADRST > LEAF-VP2)
 - 2026-12-06 00:06 PST RENDERS >1 h NO VERDICT [VIS-REOWN -> CODEX-AC, COORD; cc FP-CONVERGE-S81] 1 landed render(s) in lanes/VIS-QUEUE.tsv that you own have no verdict row yet. Spawn your own Fable/Opus review and append the verdict row (same kit + checkpoint): S81 detail_packalign GRT 3h20m epyc13:/srv/opentallas-scratch2/claude/CODEX-AC/detail_packalign/vis_review/grt-1205-2045PST
   [redirect] CODEX-AC -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-06 00:06 PST STATE ADMIT-TUNE-1 HOURLY kill report (earlyoom openroad/all, plan-guard SIGKILLs, median victim RSS):  intel1=NA; intel2=0/0 guard=0 medRSS_GB=0; epyc2=NA; epyc7=0/0 guard=0 medRSS_GB=0; epyc8=0/0 guard=0 medRSS_GB=0; epyc9=0/0 guard=0 medRSS_GB=0; epyc10=0/0 guard=0 medRSS_GB=0; TOTAL earlyoom=0 guard=0
