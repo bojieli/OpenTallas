@@ -4036,3 +4036,5 @@
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-07 06:35 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: dsdv_slice_lepe_nh_mus_LP__t1 epyc9 oth-ubuntu-3183382-1796630404: DRT plateau at 4 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-07 06:35 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: eng__t1 PLACE-GP: WNS -972.2 ps, TNS -9884, 24 endpoints < -150; epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/eng__t1/attempt_3/gen/eng__t1/vis_review/place-gp-1207-0615PST. Early trigger: start the structural fix now; the kit keeps running.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
