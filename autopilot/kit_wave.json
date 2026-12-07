@@ -9805,7 +9805,9 @@
      "OT_CONS_MAX_LAYER": "M9",
      "OT_CONS_STRIP_ROWS": "1",
      "OT_SERDES_FINAL_BIND": "1",
-     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$",
+     "OT_TT_SETUP_REPAIR": "0",
+     "OT_POSTPLACE_MEASURE": "0"
     },
     "serdes__t2": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -38931,7 +38933,8 @@
     "serdes__t16@5:fix=no-tt-setup-hook-in-stage1",
     "serdes__t4@4:fix=7f4bf59af901",
     "serdes__t15__cla3d02796@2:fix=7f4bf59af901",
-    "ot_s81sl_leaf__t40__cl86ea32b3@7:fix=flow-regen-no-relaunch"
+    "ot_s81sl_leaf__t40__cl86ea32b3@7:fix=flow-regen-no-relaunch",
+    "serdes__t1__clfe1f0815@6:fix=no-tt-setup-hook-in-stage1"
    ],
    "bound_trees": [
     {
