@@ -57,6 +57,21 @@ proc ff_slot_of {nm sfx} {
 set ff_cpitch [expr {$ff_sw * 40}]
 # QC NS face bank: explicit per-type geometry, unchanged without the opt-in.
 set ff_ns_stride 1; set ff_ns_inset 0
+# QC-DRTMASS 12-06 station-grid comb: OT_FF_GRID_STRIDE = "ROWS [COLS]" (default 1 1 = every cell, unchanged).  The interior spiral of
+# ff_put_near (station banks, lane pads, interior pin registers) then takes only grid cells with row % ROWS == 0 and column % COLS == 0, so
+# a bank of N registers seated at one point spreads over ROWS x COLS times the area instead of a full-density diamond.  Detail route failed
+# on exactly those diamonds (cl19: 78.5 % of the markers in the 11.6 % of bins with cell density >= 0.70; col_h9_r1: 99.9 % in one station
+# strip) while GRT rated them routable.  A register that finds no comb cell within the spiral takes the nearest free cell of the full grid
+# (counted in ff_grid_fallback).  Face (N/S) banks keep their own OT_FF_NS_ROW_STRIDE comb.
+set ff_grid_rs 1; set ff_grid_cs 1
+if {[info exists ::env(OT_FF_GRID_STRIDE)] && [string trim $::env(OT_FF_GRID_STRIDE)] ne ""} {
+  lassign [string trim $::env(OT_FF_GRID_STRIDE)] ff_grid_rs ff_grid_cs
+  if {$ff_grid_cs eq ""} { set ff_grid_cs 1 }
+  foreach ff_gv [list $ff_grid_rs $ff_grid_cs] {
+    if {![string is integer -strict $ff_gv] || $ff_gv < 1 || $ff_gv > 16} { error "OT_FF_GRID_STRIDE \"$::env(OT_FF_GRID_STRIDE)\": want ROWS \[COLS\], integers 1..16" }
+  }
+  puts "OT_FACE_FLOPS station-grid comb: interior seats on every $ff_grid_rs row(s) x every $ff_grid_cs column(s) (OT_FF_GRID_STRIDE)"
+}
 if {[info exists ::env(OT_FF_NS_ROW_STRIDE)]} { set ff_ns_stride $::env(OT_FF_NS_ROW_STRIDE) }
 if {[info exists ::env(OT_FF_NS_INSET_ROWS)]} { set ff_ns_inset $::env(OT_FF_NS_INSET_ROWS) }
 if {![string is integer -strict $ff_ns_stride] || $ff_ns_stride < 1 || $ff_ns_stride > 16} { error "invalid NS face row stride" }
@@ -768,11 +783,15 @@ proc ff_put_near {f x y} {
     }
     error "NS face bank cannot fit within 30um pin retention: [$f getName]"
   }
+  global ff_grid_rs ff_grid_cs ff_grid_fallback
+  if {![info exists ff_grid_rs]} { set ff_grid_rs 1; set ff_grid_cs 1 }
+  foreach ff_try_g [expr {$ff_grid_rs > 1 || $ff_grid_cs > 1 ? [list [list $ff_grid_rs $ff_grid_cs] {1 1}] : [list {1 1}]}] {
+  lassign $ff_try_g ff_grs ff_gcs
   for {set rad 0} {$rad < 200} {incr rad} {
     for {set dr [expr {-$rad}]} {$dr <= $rad} {incr dr} {
       foreach dc [lsort -unique [list [expr {$rad - abs($dr)}] [expr {abs($dr) - $rad}]]] {
         set c [expr {$c0 + $dc}]; set r [expr {$r0 + $dr}]
-        if {$c < 0 || $r < 0 || $c > $cmax || $r > $rmax || [dict exists $ff_gocc "$c,$r"] || [ff_pair_row_blocked $r]} continue
+        if {$c < 0 || $r < 0 || $c > $cmax || $r > $rmax || $r % $ff_grs || $c % $ff_gcs || [dict exists $ff_gocc "$c,$r"] || [ff_pair_row_blocked $r]} continue
         set cx [expr {$ff_x0 + $c * $ff_cpitch}]; set cy [expr {$ff_y0 + $r * $ff_rh}]
         if {[ff_hits_explicit $cx $cy $w [[$f getMaster] getHeight]]} continue
         if {[llength $ff_core_boxes] && [ff_core_hit $ff_core_boxes $cx $cy $w $ff_rh]} { dict set ff_gocc "$c,$r" 1; continue }
@@ -781,9 +800,11 @@ proc ff_put_near {f x y} {
     if {[dict exists $ff_orient $cy]} { $f setOrient [dict get $ff_orient $cy] }
         $f setLocation $cx $cy
         $f setPlacementStatus FIRM
+        if {$ff_grs != $ff_grid_rs || $ff_gcs != $ff_grid_cs} { if {![info exists ff_grid_fallback]} { set ff_grid_fallback 0 }; incr ff_grid_fallback }
         return [list $cx $cy]
       }
     }
+  }
   }
   return ""
 }
