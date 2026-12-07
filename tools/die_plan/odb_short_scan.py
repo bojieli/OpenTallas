@@ -213,6 +213,15 @@ def load_odb(path, macro=True, special=True):
             if tl is not None:
                 S.add(tl.getName(), sh.xMin(), sh.yMin(), sh.xMax(), sh.yMax(), oid)
     stats = dict(nets=0, wired=0, fixed_wired=0, special=0, macros=0)
+    # route-layer census (12-07, AUTO-CLOSE: a hold ECO routed above its kit's MAX_ROUTING_LAYER): {metal layer: signal/clock nets whose
+    # ROUTED WIRE (never PG special wire, never a macro shape) touches it}, and the metal layers the block's own pins are on
+    wire_layers = {}
+    pin_layers = set()
+    for bt in block.getBTerms():
+        for bp in bt.getBPins():
+            for b in bp.getBoxes():
+                if b.getTechLayer() is not None:
+                    pin_layers.add(b.getTechLayer().getName())
     path, pshape, itr, dec = odb.dbWirePath(), odb.dbWirePathShape(), odb.dbWirePathItr(), odb.dbWireDecoder()
     for net in block.getNets():
         stats["nets"] += 1
@@ -225,9 +234,18 @@ def load_odb(path, macro=True, special=True):
             if dec.next() == odb.dbWireDecoder.PATH and dec.getWireType() == "FIXED":
                 stats["fixed_wired"] += 1
             itr.begin(w)
+            used = set()
             while itr.getNextPath(path):
                 while itr.getNextShape(pshape):
-                    put(pshape.shape, oid)
+                    sh = pshape.shape
+                    put(sh, oid)
+                    if sh.isVia():
+                        v = sh.getTechVia() or sh.getVia()
+                        used.update(box[0] for box in via_boxes(v))
+                    elif sh.getTechLayer() is not None:
+                        used.add(sh.getTechLayer().getName())
+            for ln in used:
+                wire_layers[ln] = wire_layers.get(ln, 0) + 1
         if special:
             for sw in net.getSWires():
                 oid = S.owner(nm)
@@ -267,6 +285,8 @@ def load_odb(path, macro=True, special=True):
                         if tl is None:
                             continue
                         S.add(tl.getName(), *place_rect(inst, b.xMin(), b.yMin(), b.xMax(), b.yMax()), pid)
+    stats["wire_layers"] = {k: n for k, n in sorted(wire_layers.items()) if k.startswith("M")}
+    stats["pin_layers"] = sorted(k for k in pin_layers if k.startswith("M"))
     return S, block.getDefUnits(), stats, block.getName()
 
 

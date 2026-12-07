@@ -210,7 +210,7 @@ def metadata_only_pass(rec):
     period = num(rec.get("signed_period_ps"))
     if period is not None and not 832.5 <= period <= 833.5:
         return False
-    physical = ("pg_connectivity",)     # OWNER 12-06: merged-layout DRC is stage 3 and never gates the stage-1 export (the count still needs its PASS row)
+    physical = ("pg_connectivity", "route_layer")     # OWNER 12-06: merged-layout DRC is stage 3 and never gates the stage-1 export (the count still needs its PASS row)
     for name, c in ch.items():
         if name in physical and isinstance(c, dict) and c.get("verdict") == "FAIL":
             return False
@@ -235,6 +235,8 @@ def routed_tier_pass(rec):
     if not isinstance(n, (int, float)) or isinstance(n, bool) or n < 0 or "5_2_route" not in str(drc.get("source") or ""):
         return False
     if d(ch.get("m9_reservation")).get("verdict") == "FAIL":      # M9-RESERVE 12-07: an M9 route without the die reservation is never exported
+        return False
+    if d(ch.get("route_layer")).get("verdict") == "FAIL":         # ROUTE-LAYER 12-07: routed above the kit ceiling, never exported
         return False
     ss = d(ch.get("short_scan")) or d(rec.get("short_scan"))
     h = ss.get("odb_sha256")

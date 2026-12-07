@@ -2626,6 +2626,46 @@ def m9_reservation_check(kit):
     return dict(out, verdict="PASS")
 
 
+def route_layer_check(kit, scan):
+    """ROUTE-LAYER 12-07: routed signal / clock wire above the kit's MAX_ROUTING_LAYER is die routing resource the block was not given.
+    Allowed above it: the layers of the block's own pins and an explicit `export OT_GRANTED_LAYERS = Mx ...` of the kit (an M8 / M9 grant
+    raises MAX_ROUTING_LAYER itself).  scan = the record's short_scan (wire_layers census).  -> dict(verdict PASS | FAIL | NA)."""
+    try:
+        cfg = (Path(kit) / "config.mk").read_text(errors="replace")
+    except (OSError, TypeError):
+        return dict(verdict="NA", reason="no kit config.mk")
+    top = re.findall(r"(?m)^(?:export\s+)?MAX_ROUTING_LAYER\s*\??=\s*M(\d+)\s*$", cfg)
+    used = (scan or {}).get("wire_layers")
+    if not top or not isinstance(used, dict) or not used:
+        return dict(verdict="NA", reason="no MAX_ROUTING_LAYER or no wire-layer census in the short scan")
+    top = int(top[-1])
+    granted = {x for line in re.findall(r"(?m)^(?:export\s+)?OT_GRANTED_LAYERS\s*\??=\s*(.*)$", cfg) for x in re.findall(r"M\d+", line)}
+    granted |= set((scan or {}).get("pin_layers") or [])
+    above = {k: n for k, n in used.items() if k[1:].isdigit() and int(k[1:]) > top and k not in granted}
+    out = dict(max_routing_layer="M%d" % top, wire_layers=used, allowed_above=sorted(granted))
+    if above:
+        return dict(out, verdict="FAIL", above=above, reason="routed above the kit MAX_ROUTING_LAYER M%d: %s" % (
+            top, ", ".join("%s on %d net(s)" % kv for kv in sorted(above.items()))))
+    return dict(out, verdict="PASS")
+
+
+def route_layer_guard(rec):
+    """an export routed above its kit's layer ceiling is never signed off or exported, under every profile (like m9_reservation_guard);
+    records without a census (older scans) are unchanged"""
+    c = route_layer_check((rec.get("inputs") or {}).get("kit"), rec.get("short_scan"))
+    if c["verdict"] == "NA":
+        return rec
+    rec.setdefault("checks", {})["route_layer"] = c
+    if c["verdict"] == "FAIL":
+        why = f"route_layer: FAIL {c['reason']}"[:420]
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("route_layer:")] + [why]
+        rec["verdict"] = "NOT SIGNED"
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = False if k == "release_qualified" else "NOT SIGNED"
+    return rec
+
+
 def m9_reservation_guard(rec):
     """an M9 route without the die reservation is never signed off or exported, under every profile (applied like pg_connectivity_guard);
     records of kits that do not route M9 are unchanged"""
@@ -2673,6 +2713,7 @@ def short_scan_result(report, rc, **info):
     return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n,
                 short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
                 fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),
+                wire_layers=stats.get("wire_layers"), pin_layers=stats.get("pin_layers"),
                 first=[dict(layer=x["layer"], a=x["a"], b=x["b"], bbox_um=x["bbox_um"]) for x in sites[:20]])
 
 
@@ -3577,6 +3618,7 @@ def evaluate(rec, insertion_target=None):
     merged_gds_guard(rec)
     pg_connectivity_guard(rec)
     m9_reservation_guard(rec)
+    route_layer_guard(rec)
     return rec
 
 
@@ -4035,6 +4077,9 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
     m9 = m9_reservation_check(disc.get("kit"))      # M9-RESERVE 12-07: an M9 route without the die reservation is not exported
     if m9["verdict"] == "FAIL":
         why.append(f"m9_reservation: FAIL {m9['reason']}")
+    rl = route_layer_check(disc.get("kit"), ss)
+    if rl["verdict"] == "FAIL":
+        why.append(f"route_layer: FAIL {rl['reason']}")
     tier = "ROUTED" if not why else "NOT-ROUTED"
     rec = dict(schema=SCHEMA, profile=STAGE1_PROFILE, stage=1, name=name or pr.get("name") or disc.get("design") or Path(disc["base"]).name,
                generated=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), host=socket.gethostname(),
@@ -4042,7 +4087,8 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
                reasons=why + ["stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)"],
                inputs=dict(base=disc.get("base"), odb=odb, odb_sha256=sha, kit=disc.get("kit"), design=disc.get("design")),
                checks=dict(drc=dict(count=drc, source=src, verdict="INFO"), short_scan=ss, pg_connectivity=pgc,
-                           **({} if m9["verdict"] == "NA" else {"m9_reservation": m9})),
+                           **({} if m9["verdict"] == "NA" else {"m9_reservation": m9}),
+                           **({} if rl["verdict"] == "NA" else {"route_layer": rl})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec

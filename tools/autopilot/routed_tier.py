@@ -224,6 +224,10 @@ def in_current_plan(die, element, names):
     return el in names.get(die, ()) or CH.VARIANT.sub("", el) in names.get(die, ())
 
 
+# 12-07: an export routed above its kit's layer ceiling, or one its owner superseded, counts in no routed tier either
+NEVER_ROUTED_HOLDS = ("KNOWN-DEFECT[C-ROUTE-ABOVE-LAYER]", "KNOWN-DEFECT[C-SUPERSEDED-EXPORT]")
+
+
 def known_short_ids(coord):
     """-> (record id prefixes, database sha prefixes) of the shorted-child-core HOLD rows of lanes/COUNT-DO-NOT-COUNT.tsv.  A child-core
     short is not visible to a scan of the parent database (the child is an abstract there), so the sidecar scan alone does not remove
@@ -235,6 +239,9 @@ def known_short_ids(coord):
             r, o = MG.hold_ids(f[2])
             recs |= r
             odbs |= o
+        elif f[1].strip() == "HOLD" and f[2].lstrip().startswith(NEVER_ROUTED_HOLDS):
+            recs |= set(re.findall(r"\brecord ([0-9a-f]{12,64})\b", f[2]))
+            odbs |= set(re.findall(r"\bODB ([0-9a-f]{12,64})\b", f[2]))
     return recs, odbs
 
 
@@ -250,7 +257,8 @@ def drop_known_short(result, held, scans):
     if not (n > 0 or MG.id_match(rid, held[0]) or MG.id_match(db, held[1])):
         return
     result.update(routed=False, routed_drc=False, routed_timing=False, tier=SO if result.get("signed_off") else NONE,
-                  reason="known short (%s); held, not deleted" % ("sidecar scan %d" % n if n > 0 else "shorted child core, HOLD row"))
+                  reason="known short (%s); held, not deleted" % ("sidecar scan %d" % n if n > 0 else "HOLD row: shorted child core, "
+                                                                  "layer ceiling or superseded export"))
 
 
 def verified_body(raw, rid):
