@@ -1,0 +1,148 @@
+"""die_pg_build: the pure geometry (no OpenROAD).  Numbers are the HEAD die lattice scaled to a few stripes."""
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import die_pg_build as P  # noqa: E402
+
+W, H = 17280 * 4, 2160 * 20
+WIDE, NARROW = (55, 66, 66, 59), (16, 27, 27, 20)
+
+
+def reservations(n8=6, n9=3):
+    obs = [("M8", 0, 2160 * (i + 1) - 240, W, 2160 * (i + 1) + 240) for i in range(n8)]
+    return obs + [("M9", 17280 * (i + 1) - 6480, 0, 17280 * (i + 1) + 6480, H) for i in range(n9)]
+
+
+def plan(nets=("VDD", "VSS"), off8=2.16):
+    return {"die": {"pg": {"grid": [
+        {"layer": "M8", "width_um": 0.48, "pitch_um": 4.32, "offset_um": off8, "nets": list(nets)},
+        {"layer": "M9", "width_um": 12.96, "pitch_um": 34.56, "offset_um": 17.28, "nets": list(nets)}]}}}
+
+
+def lattices():
+    return P.derive_lattice(reservations(), W, H)[0]
+
+
+def test_lattice_from_reservations():
+    lat, used, kept = P.derive_lattice(list(reversed(reservations())), W, H)
+    assert (lat["M8"].width, lat["M8"].half_pitch, lat["M8"].first, lat["M8"].count) == (480, 2160, 2160, 6)
+    assert (lat["M9"].width, lat["M9"].half_pitch, lat["M9"].first, lat["M9"].count) == (12960, 17280, 17280, 3)
+    assert used == list(range(9)) and kept == {}
+
+
+def test_non_regular_lattice_fails():
+    obs = reservations()
+    del obs[2]                                                    # a missing M8 stripe
+    with pytest.raises(P.PgError, match="not a regular lattice"):
+        P.derive_lattice(obs, W, H)
+    with pytest.raises(P.PgError, match="no die-tall"):
+        P.derive_lattice(reservations(n9=0), W, H)
+    with pytest.raises(P.PgError, match="several widths"):
+        P.derive_lattice(reservations() + [("M8", 0, 40000, W, 41000)], W, H)
+
+
+def test_other_obstructions_fail_unless_kept():
+    obs = reservations() + [("M5", 0, 0, 100, 100), ("M8", 10, 10, 500, 490)]
+    with pytest.raises(P.PgError, match="PG_KEEP_OTHER"):
+        P.derive_lattice(obs, W, H)
+    lat, used, kept = P.derive_lattice(obs, W, H, keep_other=True)
+    assert used == list(range(9)) and kept == {"M5": 1, "M8": 1} and lat["M8"].count == 6
+    # with a plan, die-long boxes of another width are "other", not an ambiguity
+    obs = reservations() + [("M8", 0, 40000, W, 41000)]
+    assert P.derive_lattice(obs, W, H, plan=plan(), keep_other=True)[2] == {"M8": 1}
+
+
+def test_parity_default_and_plan():
+    lat8 = lattices()["M8"]
+    assert [lat8.net(i) for i in range(3)] == ["VDD", "VSS", "VDD"]
+    assert list(lat8.of_net("VSS")) == [1, 3, 5]
+    assert P.derive_lattice(reservations(), W, H, plan=plan())[0]["M8"].net(0) == "VDD"
+    swapped = P.derive_lattice(reservations(), W, H, plan=plan(nets=("VSS", "VDD")))[0]["M8"]
+    assert swapped.net(0) == "VSS" and list(swapped.of_net("VDD")) == [1, 3, 5]
+    # a die whose lowest reservation is the plan's n = 1 stripe takes nets[1]
+    assert P.derive_lattice(reservations(), W, H, plan=plan(off8=0.0))[0]["M8"].net(0) == "VSS"
+    with pytest.raises(P.PgError, match="not on the plan lattice"):
+        P.derive_lattice(reservations(), W, H, plan=plan(off8=1.0))
+    bad = plan()
+    bad["die"]["pg"]["grid"][0]["pitch_um"] = 8.64
+    with pytest.raises(P.PgError, match="plan says"):
+        P.derive_lattice(reservations(), W, H, plan=bad)
+
+
+def test_stripe_cut_and_drop_without_m9_crossing():
+    lat = lattices()
+    cuts = {}
+    # block M8 metal over stripe 0 only, twice: leaves a piece between them that no M9 stripe of VDD crosses
+    assert P.add_cut(cuts, lat["M8"], (30000, 2000, 31000, 2300)) == 1
+    assert P.add_cut(cuts, lat["M8"], (40000, 2000, 41000, 2300)) == 1
+    assert P.add_cut(cuts, lat["M8"], (0, 2700, 10, 3000)) == 0
+    assert cuts == {0: [(29920, 31080), (39920, 41080)]}
+    segs = {k: P.cut_stripe(cuts.get(k, ()), W, 480) for k in range(6)}
+    assert segs[0] == [(0, 29920), (31080, 39920), (41080, W)] and segs[1] == [(0, W)]
+    assert P.cut_stripe([(100, 200), (150, 900), (1000, 2000)], 2000, 480) == []
+    v89, powered, dropped = P.crossings(lat["M8"], lat["M9"], segs)
+    assert dropped == 1 and (0, 1) not in powered and {(0, 0), (0, 2), (1, 0)} <= powered
+    assert all(lat["M9"].net(q) == n == lat["M8"].net(k) for _x, _y, n, k, _j, q in v89)
+    assert P.grid_components(lat["M8"], lat["M9"], powered, v89) == {"VDD": 1, "VSS": 1}
+    assert P.seg_of(segs[0], 31080, 39920) == 1 and P.seg_of(segs[0], 29000, 31000) == -1
+
+
+def sites(rect, net="VDD", k=8):
+    lat = lattices()
+    segs = {i: [(0, W)] for i in range(6)}
+    return P.via_sites(rect, net, lat["M8"], segs, {(i, 0) for i in range(6)}, WIDE, NARROW)
+
+
+def test_via_site_selection():
+    assert sites((1000, 0, 1200, 9000)) == [(1100, 2160, "VDD", True), (1100, 6480, "VDD", True)]    # full crossings
+    assert sites((1000, 0, 1200, 9000), "VSS") == [(1100, 4320, "VSS", True), (1100, 8640, "VSS", True)]
+    # pin ends inside the stripe: the 2x2 pad does not fit, the single cut does, moved inside the pin
+    assert sites((1000, 0, 1200, 1990)) == [(1100, 1963, "VDD", False)]
+    assert sites((1000, 0, 1040, 3000)) == [(1020, 2160, "VDD", False)]       # narrower than the 2x2 pad
+    assert sites((1000, 0, 1031, 3000)) == []                                 # narrower than any via
+    assert sites((1000, 2500, 1200, 3000)) == []                              # no same-net stripe
+
+
+def test_subsampling_keeps_first_and_last():
+    assert P.subsample([1], 8) == [1] and P.subsample([1, 2], 8) == [1, 2]
+    assert P.subsample(list(range(20)), 8) == [0, 8, 16, 19]
+    assert P.subsample(list(range(17)), 8) == [0, 8, 16]
+    assert P.subsample([1, 2, 3], 8) == [1, 3]
+
+
+@pytest.mark.parametrize("orient,want", [("R0", (101, 202, 103, 204)), ("MY", (107, 202, 109, 204)),
+                                         ("MX", (101, 216, 103, 218)), ("R180", (107, 216, 109, 218))])
+def test_orientation_transforms(orient, want):
+    assert P.place_rect(orient, 100, 200, 10, 20, (1, 2, 3, 4)) == want
+
+
+def test_unhandled_orientation():
+    with pytest.raises(P.PgError, match="R90"):
+        P.place_rect("R90", 0, 0, 1, 1, (0, 0, 1, 1))
+
+
+def test_pin_pieces_without_via():
+    rects = [(0, 0, 10, 10), (10, 0, 20, 10), (50, 0, 60, 10), (55, 5, 65, 30), (100, 0, 110, 10)]
+    ids = P.pin_pieces(rects)
+    assert ids[0] == ids[1] != ids[2] == ids[3] != ids[4]
+    assert P.pieces_without_via(rects, [0, 1, 0, 0, 0]) == (3, [(50, 0, 65, 30), (100, 0, 110, 10)])
+
+
+def test_via_half_extents():
+    boxes = [("M7", -55, -66, 55, 66), ("M8", -66, -59, 66, 59), ("V7", 23, 23, 55, 55)]
+    assert P.half_extents(boxes) == WIDE
+    assert P.half_extents([("M8", -88, -88, 89, 89), ("M9", -88, -88, 89, 89)], "M8", "M9") == (89, 89, 89, 89)
+
+
+def test_options_from_environment():
+    env = {"PG_IN": "a", "PG_OUT": "b", "PG_STATS": "c", "PG_K": "4", "PG_EXTRA_CUTS": "x", "OT_DIE_PG_ARGS": "--plan p.json --keep-other"}
+    a = P.options(env=env)
+    assert (a.pg_in, a.pg_out, a.stats, a.k, a.extra_cuts, a.plan, a.keep_other) == ("a", "b", "c", 4, "x", "p.json", True)
+    a = P.options(env={"PG_IN": "a", "PG_OUT": "b", "PG_STATS": "c"})
+    assert (a.k, a.extra_cuts, a.plan, a.keep_other) == (8, None, None, False)
+    with pytest.raises(SystemExit):
+        P.options(env={"PG_IN": "a"})

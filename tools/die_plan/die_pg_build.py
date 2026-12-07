@@ -1,0 +1,597 @@
+#!/usr/bin/env python3
+"""die_pg_build: write the die power grid of a stitched die ODB that has NO supply nets, on the routing reservations it carries.
+
+HEAD-DIEPG / TOOL-DIEPG 12-06.  The die router sees the plan's die.pg.grid only as die-long M8 and die-tall M9 routing
+dbObstructions; the routed database therefore has no VDD / VSS metal.  This tool turns those reservations into the grid
+directly in OpenDB (HEAD die: 8,211 M8 + 1,024 M9 stripes, 4.2 M M8-M9 and 2.4 M M7-M8 vias, about 4 min):
+  lattice   per layer, the reservations are grouped by width and must form ONE regular lattice (width, half-pitch, first
+            centre).  Nets alternate; the lowest stripe is VDD.  With a plan, every reservation must sit on a die.pg.grid
+            row (centres offset_um + n * pitch_um / 2, net nets[n % 2]) and the net parity is the plan's.  Any other
+            obstruction stops the run unless keep-other is asked for (then it is left untouched and counted).
+  nets      VDD / VSS special nets with one block terminal each, a FIRM pin shape on every M9 stripe of the net.
+  stripes   exactly on the reservations.  M8 stripes are cut around block M8 obstructions / M8 signal pins and around the
+            listed signal intrusions; a piece without an M9 crossing is dropped.  Block M9 metal under a stripe is refused.
+  vias      M8-M9 at every same-net crossing a piece covers across the whole M9 width; M7-M8 from every block M7 supply pin
+            rectangle to the same-net M8 stripes it crosses (first, every K-th, last; all of them when only one or two).
+  then      the reservation obstructions are removed.  die_pg_build_gc.tcl (run next) stores the global-connect rules and
+            connects every supply ITerm.  die_pg_macro_psm.tcl is the macro-only PSM diagnostic of the result.
+It does NOT power cells outside block supply pins (die-level standard cells are only listed), does not build the plan's
+die.pg.domains grids, and is not the sign-off check (pg_connectivity.py).  Block supply pins that get no via are counted.
+
+  PG_IN=merged.odb PG_OUT=pg_geom.odb PG_STATS=pg_stats.json [PG_K=8] [PG_EXTRA_CUTS=cuts.json] [PG_PLAN=die_plan.json]
+      [PG_KEEP_OTHER=1] openroad -no_init -python -exit die_pg_build.py
+  PG_GC_IN=pg_geom.odb PG_GC_OUT=die_pg.odb [PG_GC_DEF=die_pg.def] openroad -no_init -exit die_pg_build_gc.tcl
+  OT_DIE_PG_ARGS="--plan die_plan.json --keep-other" is the argument form (openroad -python takes no argv).
+PG_EXTRA_CUTS: JSON list of die-frame [x0, y0, x1, y1] dbu boxes of signal metal measured inside an M8 reservation.
+Everything above build() is pure geometry in dbu, importable without odb (test_die_pg_build.py).
+"""
+import argparse
+import bisect
+import collections
+import json
+import os
+import shlex
+import sys
+import time
+
+SCHEMA = "opentallas.die_pg_build.v1"
+NETS = ("VDD", "VSS")
+LAYERS = ("M8", "M9")
+CLR = 80                  # dbu clearance kept between an M8 stripe and block M8 metal
+EXTRA_XCLR = 200          # dbu clearance along the stripe at a listed signal intrusion
+ORIENTS = ("R0", "MY", "MX", "R180")
+
+
+class PgError(Exception):
+    """the input cannot be handled; nothing is written"""
+
+
+class Lattice(collections.namedtuple("Lattice", "layer width half_pitch first count phase")):
+    """regular stripe lattice of one layer (dbu).  Stripe i: centre first + i * half_pitch, net NETS[(i + phase) % 2]"""
+
+    @property
+    def half_width(self):
+        return self.width // 2
+
+    def centre(self, i):
+        return self.first + i * self.half_pitch
+
+    def net(self, i):
+        return NETS[(i + self.phase) % 2]
+
+    def of_net(self, net):
+        return range((NETS.index(net) - self.phase) % 2, self.count, 2)
+
+    def index_range(self, lo, hi):
+        """indices (a superset, clipped to the lattice) of the stripes that can touch the band [lo, hi]"""
+        hw = self.half_width
+        return range(max(0, (lo - hw - self.first) // self.half_pitch - 1),
+                     min(self.count - 1, (hi + hw - self.first) // self.half_pitch + 1) + 1)
+
+
+def plan_rows(plan):
+    """die.pg.grid rows of a die plan (dict) -> {layer: dict(width, half_pitch, offset, nets)} in dbu (1 nm)"""
+    rows = {}
+    try:
+        grid = plan["die"]["pg"]["grid"]
+        for r in grid:
+            if r["layer"] not in LAYERS:
+                continue
+            if r["layer"] in rows:
+                raise PgError("plan: more than one die.pg.grid row for %s" % r["layer"])
+            nets = tuple(r["nets"])
+            if sorted(nets) != sorted(NETS):
+                raise PgError("plan: die.pg.grid %s nets %s are not %s" % (r["layer"], list(nets), list(NETS)))
+            pitch = round(r["pitch_um"] * 1000)
+            if pitch % 2:
+                raise PgError("plan: die.pg.grid %s pitch %s is not a multiple of 2 nm" % (r["layer"], r["pitch_um"]))
+            rows[r["layer"]] = dict(width=round(r["width_um"] * 1000), half_pitch=pitch // 2,
+                                    offset=round(r["offset_um"] * 1000), nets=nets)
+    except (KeyError, TypeError) as e:
+        raise PgError("plan: no usable die.pg.grid (%r)" % (e,))
+    missing = [l for l in LAYERS if l not in rows]
+    if missing:
+        raise PgError("plan: die.pg.grid has no row for %s" % ", ".join(missing))
+    return rows
+
+
+def _lattice_of(layer, width, centres, row):
+    if width % 2:
+        raise PgError("%s: reservation width %d dbu is odd" % (layer, width))
+    c = sorted(centres)
+    if len(set(c)) != len(c):
+        raise PgError("%s: duplicate reservation obstructions" % layer)
+    if len(c) < 2 and row is None:
+        raise PgError("%s: only %d reservation of width %d: no lattice (give a plan)" % (layer, len(c), width))
+    hp = c[1] - c[0] if len(c) > 1 else row["half_pitch"]
+    bad = [(a, b) for a, b in zip(c, c[1:]) if b - a != hp]
+    if bad or hp <= width:
+        raise PgError("%s: reservations of width %d are not a regular lattice: half-pitch %d, %d steps differ%s" % (
+            layer, width, hp, len(bad), (", first %d -> %d" % bad[0]) if bad else " (stripes touch)"))
+    phase = 0
+    if row is not None:
+        if (width, hp) != (row["width"], row["half_pitch"]):
+            raise PgError("%s: reservations are width %d half-pitch %d, plan says width %d half-pitch %d" % (
+                layer, width, hp, row["width"], row["half_pitch"]))
+        n, rem = divmod(c[0] - row["offset"], hp)
+        if rem:
+            raise PgError("%s: first centre %d is not on the plan lattice offset %d + n * %d" % (layer, c[0], row["offset"], hp))
+        phase = (n + NETS.index(row["nets"][0])) % 2
+    return Lattice(layer, width, hp, c[0], len(c), phase)
+
+
+def derive_lattice(obstructions, die_w, die_h, plan=None, keep_other=False):
+    """obstructions: [(layer, x0, y0, x1, y1)] of the block.  -> ({layer: Lattice}, reservation indices, {layer: others})
+
+    A reservation candidate is a die-long M8 or die-tall M9 box; candidates are grouped by width."""
+    rows = plan_rows(plan) if plan is not None else {}
+    groups = {l: collections.defaultdict(list) for l in LAYERS}
+    other = []
+    for i, (layer, x0, y0, x1, y1) in enumerate(obstructions):
+        if layer == "M8" and x0 == 0 and x1 == die_w:
+            groups[layer][y1 - y0].append((i, y0))
+        elif layer == "M9" and y0 == 0 and y1 == die_h:
+            groups[layer][x1 - x0].append((i, x0))
+        else:
+            other.append(i)
+    lat, used = {}, []
+    for layer in LAYERS:
+        g = groups[layer]
+        row = rows.get(layer)
+        if not g:
+            raise PgError("%s: no die-%s reservation obstruction" % (layer, "long" if layer == "M8" else "tall"))
+        if row is not None:
+            if row["width"] not in g:
+                raise PgError("%s: no reservation of the plan width %d (found widths %s)" % (layer, row["width"], sorted(g)))
+            width = row["width"]
+        elif len(g) == 1:
+            width = next(iter(g))
+        else:
+            raise PgError("%s: die-length obstructions of several widths %s: give a plan to say which are the grid" % (
+                layer, {w: len(v) for w, v in sorted(g.items())}))
+        other += [i for w, v in g.items() if w != width for i, _lo in v]
+        lat[layer] = _lattice_of(layer, width, [lo + width // 2 for _i, lo in g[width]], row)
+        used += [i for i, _lo in g[width]]
+    kept = dict(collections.Counter(obstructions[i][0] for i in other))
+    if other and not keep_other:
+        raise PgError("%d obstructions are not grid reservations %s: set PG_KEEP_OTHER=1 to leave them untouched" % (len(other), kept))
+    return lat, sorted(used), kept
+
+
+def place_rect(orient, x0, y0, w, h, r):
+    """master-frame rect r -> die frame, for a w x h master whose placed bbox starts at (x0, y0)"""
+    if orient == "R0":
+        return (x0 + r[0], y0 + r[1], x0 + r[2], y0 + r[3])
+    if orient == "MY":
+        return (x0 + w - r[2], y0 + r[1], x0 + w - r[0], y0 + r[3])
+    if orient == "MX":
+        return (x0 + r[0], y0 + h - r[3], x0 + r[2], y0 + h - r[1])
+    if orient == "R180":
+        return (x0 + w - r[2], y0 + h - r[3], x0 + w - r[0], y0 + h - r[1])
+    raise PgError("orientation %s is not handled (%s)" % (orient, ", ".join(ORIENTS)))
+
+
+def add_cut(cuts, lat8, rect, xclr=CLR, clr=CLR):
+    """record in cuts {stripe: [(x0, x1)]} the M8 stripes that die-frame M8 metal rect interrupts -> number of stripes"""
+    x0, y0, x1, y1 = rect
+    hw, n = lat8.half_width, 0
+    for k in lat8.index_range(y0 - clr, y1 + clr):
+        yc = lat8.centre(k)
+        if y0 - clr < yc + hw and y1 + clr > yc - hw:
+            cuts.setdefault(k, []).append((x0 - xclr, x1 + xclr))
+            n += 1
+    return n
+
+
+def cut_stripe(intervals, die_w, min_len):
+    """[0, die_w] minus the cut intervals; pieces shorter than min_len dropped"""
+    out, x = [], 0
+    for a, b in sorted(intervals):
+        if a > x:
+            out.append((x, min(a, die_w)))
+        x = max(x, b)
+    if x < die_w:
+        out.append((x, die_w))
+    return [s for s in out if s[1] - s[0] >= min_len]
+
+
+def seg_of(segs, a, b):
+    """index of the piece (sorted, disjoint) that covers [a, b], else -1"""
+    j = bisect.bisect_right(segs, (a, float("inf"))) - 1
+    return j if j >= 0 and segs[j][0] <= a and b <= segs[j][1] else -1
+
+
+def crossings(lat8, lat9, segs):
+    """same-net M8 piece / M9 stripe sites -> ([(x, y, net, k8, j, k9)], {(k8, j) with a via}, pieces without one)"""
+    v89, has = [], set()
+    hw9 = lat9.half_width
+    for k in range(lat8.count):
+        n, y = lat8.net(k), lat8.centre(k)
+        for q in lat9.of_net(n):
+            x = lat9.centre(q)
+            j = seg_of(segs[k], x - hw9, x + hw9)
+            if j >= 0:
+                v89.append((x, y, n, k, j, q))
+                has.add((k, j))
+    return v89, has, sum(len(v) for v in segs.values()) - len(has)
+
+
+def subsample(sites, k):
+    """first, every k-th and last; one or two sites are all kept"""
+    if len(sites) <= 2:
+        return list(sites)
+    return [s for q, s in enumerate(sites) if q % k == 0 or q == len(sites) - 1]
+
+
+def via_sites(rect, net, lat8, segs, powered, wide, narrow):
+    """M7-M8 via sites of one die-frame M7 supply pin rect -> [(x, y, net, is_wide)], before subsampling.
+
+    wide / narrow are the via half extents (hx7, hy7, hx8, hy8).  Per same-net stripe the wide via is tried first; the
+    via centre is the stripe centre moved as far as needed to keep the M7 pad inside the pin and the M8 pad inside the stripe."""
+    x0, y0, x1, y1 = rect
+    w, cx, hw = x1 - x0, (x0 + x1) // 2, lat8.half_width
+    out = []
+    for k in lat8.index_range(y0, y1):
+        if lat8.net(k) != net:
+            continue
+        yc = lat8.centre(k)
+        for is_wide, (hx7, hy7, hx8, hy8) in ((True, wide), (False, narrow)):
+            if w < 2 * hx7:
+                continue
+            lo, hi = max(y0 + hy7, yc - hw + hy8), min(y1 - hy7, yc + hw - hy8)
+            if lo > hi:
+                continue
+            j = seg_of(segs[k], cx - hx8, cx + hx8)
+            if j >= 0 and (k, j) in powered:
+                out.append((cx, min(max(yc, lo), hi), net, is_wide))
+                break
+    return out
+
+
+def _find(p, a):
+    while p[a] != a:
+        p[a] = p[p[a]]
+        a = p[a]
+    return a
+
+
+def pin_pieces(rects):
+    """touching or overlapping rects form one piece -> piece id per rect"""
+    p = list(range(len(rects)))
+    order = sorted(range(len(rects)), key=lambda q: rects[q][0])
+    for ai, a in enumerate(order):
+        ra = rects[a]
+        for b in order[ai + 1:]:
+            rb = rects[b]
+            if rb[0] > ra[2]:
+                break
+            if rb[1] <= ra[3] and rb[3] >= ra[1]:
+                p[_find(p, a)] = _find(p, b)
+    return [_find(p, q) for q in range(len(rects))]
+
+
+def pieces_without_via(rects, nvias):
+    """-> (number of pieces, [bbox of every piece none of whose rects has a via])"""
+    ids = pin_pieces(rects)
+    total, members = collections.defaultdict(int), collections.defaultdict(list)
+    for q, c in enumerate(ids):
+        total[c] += nvias[q]
+        members[c].append(rects[q])
+    bad = []
+    for c, v in total.items():
+        if v == 0:
+            m = members[c]
+            bad.append((min(r[0] for r in m), min(r[1] for r in m), max(r[2] for r in m), max(r[3] for r in m)))
+    return len(total), bad
+
+
+def grid_components(lat8, lat9, powered, v89):
+    """connected components per net of the M9 stripes plus the powered M8 pieces joined by the M8-M9 sites"""
+    out = {}
+    for n in NETS:
+        ids = {}
+        for q in lat9.of_net(n):
+            ids[("9", q)] = len(ids)
+        for k, j in sorted(powered):
+            if lat8.net(k) == n:
+                ids[("8", k, j)] = len(ids)
+        p = list(range(len(ids)))
+        for _x, _y, nn, k, j, q in v89:
+            if nn == n:
+                p[_find(p, ids[("8", k, j)])] = _find(p, ids[("9", q)])
+        out[n] = len({_find(p, a) for a in range(len(ids))})
+    return out
+
+
+def half_extents(boxes, bottom="M7", top="M8"):
+    """boxes [(layer, x0, y0, x1, y1)] of a via at the origin -> (hx_bottom, hy_bottom, hx_top, hy_top) it needs"""
+    out = []
+    for layer in (bottom, top):
+        b = [r for r in boxes if r[0] == layer]
+        if not b:
+            raise PgError("via has no %s box" % layer)
+        out += [max(max(-r[1], r[3]) for r in b), max(max(-r[2], r[4]) for r in b)]
+    return tuple(out)
+
+
+def options(argv=None, env=None):
+    env = os.environ if env is None else env
+    ap = argparse.ArgumentParser(prog="die_pg_build", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--plan", default=env.get("PG_PLAN") or None)
+    ap.add_argument("--keep-other", action="store_true", default=env.get("PG_KEEP_OTHER", "0") not in ("", "0"))
+    if argv is None:
+        argv = shlex.split(env.get("OT_DIE_PG_ARGS", ""))
+    a = ap.parse_args(argv)
+    for name in ("PG_IN", "PG_OUT", "PG_STATS"):
+        if not env.get(name):
+            ap.error("environment variable %s is not set" % name)
+    a.pg_in, a.pg_out, a.stats = env["PG_IN"], env["PG_OUT"], env["PG_STATS"]
+    a.k = int(env.get("PG_K") or 8)
+    if a.k < 1:
+        ap.error("PG_K must be >= 1")
+    a.extra_cuts = env.get("PG_EXTRA_CUTS") or None
+    return a
+
+
+# ---------------------------------------------------------------------------------------------------- OpenDB side
+def build(a):
+    import odb
+    t0 = time.time()
+
+    def log(*s):
+        print("PGB %6.0fs" % (time.time() - t0), *s, flush=True)
+
+    plan = None
+    if a.plan:
+        with open(a.plan) as f:
+            plan = json.load(f)
+    extra = []
+    if a.extra_cuts:
+        with open(a.extra_cuts) as f:
+            extra = json.load(f)
+    db = odb.dbDatabase.create()
+    odb.read_db(db, a.pg_in)
+    tech = db.getTech()
+    blk = db.getChip().getBlock()
+    die = blk.getDieArea()
+    W, H = die.xMax(), die.yMax()
+    if (die.xMin(), die.yMin()) != (0, 0):
+        raise PgError("die area does not start at (0, 0)")
+    if blk.getDbUnitsPerMicron() != 1000:
+        raise PgError("%d dbu per um: this tool's dimensions are in 1 nm units" % blk.getDbUnitsPerMicron())
+    L = {n: tech.findLayer(n) for n in ("M7", "M8", "M9")}
+    log("read", W, H)
+    for n in NETS:
+        if blk.findNet(n) is not None:
+            raise PgError("the database already has a net %s" % n)
+
+    obstructions = list(blk.getObstructions())
+    boxes = []
+    for o in obstructions:
+        b = o.getBBox()
+        boxes.append((b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+    lat, used, kept_other = derive_lattice(boxes, W, H, plan, a.keep_other)
+    lat8, lat9 = lat["M8"], lat["M9"]
+    hw8, hw9 = lat8.half_width, lat9.half_width
+    for l in (lat8, lat9):
+        log("lattice", l.layer, l.count, "width", l.width, "half-pitch", l.half_pitch, "first", l.first, l.net(0))
+    if kept_other:
+        log("other obstructions kept untouched", kept_other)
+
+    mcache = {}
+
+    def master_info(m):
+        n = m.getName()
+        if n not in mcache:
+            pg, cut8, cut9 = {}, [], []
+            for mt in m.getMTerms():
+                sup = mt.getSigType() in ("POWER", "GROUND")
+                for mp in mt.getMPins():
+                    for g in mp.getGeometry():
+                        tl = g.getTechLayer()
+                        if tl is None:
+                            continue
+                        ln, r = tl.getName(), (g.xMin(), g.yMin(), g.xMax(), g.yMax())
+                        if sup:
+                            pg.setdefault(mt.getName(), []).append((ln, r))
+                        elif ln == "M8":
+                            cut8.append(r)
+                        elif ln == "M9":
+                            cut9.append(r)
+            for g in m.getObstructions():
+                tl = g.getTechLayer()
+                if tl is None:
+                    continue
+                if tl.getName() == "M8":
+                    cut8.append((g.xMin(), g.yMin(), g.xMax(), g.yMax()))
+                elif tl.getName() == "M9":
+                    cut9.append((g.xMin(), g.yMin(), g.xMax(), g.yMax()))
+            mcache[n] = (pg, cut8, cut9)
+        return mcache[n]
+
+    def place(inst):
+        m, bb, o = inst.getMaster(), inst.getBBox(), inst.getOrient()
+        x0, y0, w, h = bb.xMin(), bb.yMin(), m.getWidth(), m.getHeight()
+        if o not in ORIENTS or (bb.xMax() - x0, bb.yMax() - y0) != (w, h):
+            raise PgError("instance %s: orientation %s / bbox not handled" % (inst.getName(), o))
+        return lambda r: place_rect(o, x0, y0, w, h, r)
+
+    macros = [i for i in blk.getInsts() if i.getMaster().isBlock()]
+    cuts = {}
+    cut_by_master, m9_block = collections.Counter(), collections.Counter()
+    for i in macros:
+        _pg, cut8, cut9 = master_info(i.getMaster())
+        f, mn = place(i), i.getMaster().getName()
+        for r in cut8:
+            n = add_cut(cuts, lat8, f(r))
+            if n:
+                cut_by_master[mn] += n
+        for r in cut9:
+            x0, _y0, x1, _y1 = f(r)
+            for k in range(lat9.count):
+                if x0 < lat9.centre(k) + hw9 and x1 > lat9.centre(k) - hw9:
+                    m9_block[mn] += 1
+    for r in extra:
+        n = add_cut(cuts, lat8, tuple(r), xclr=EXTRA_XCLR)
+        if n:
+            cut_by_master["EXTRA_signal_intrusion"] += n
+    log("M8 cuts by master", dict(cut_by_master), "stripes cut", len(cuts), "M9 block-metal hits", dict(m9_block))
+    if m9_block:
+        raise PgError("block M9 metal under a die M9 stripe is not handled: %s" % dict(m9_block))
+    segs = {k: cut_stripe(cuts.get(k, ()), W, lat8.width) for k in range(lat8.count)}
+    v89, powered, dropped = crossings(lat8, lat9, segs)
+    log("M8 segments", sum(len(v) for v in segs.values()), "without an M9 via (dropped)", dropped, "V89 sites", len(v89))
+
+    def mkvia(name, rule, bot, cut, top, cs, sp, rows, cols, be, te):
+        v = odb.dbVia_create(blk, name)
+        v.setViaGenerateRule(tech.findViaGenerateRule(rule))
+        p = odb.dbViaParams()
+        p.setBottomLayer(tech.findLayer(bot))
+        p.setCutLayer(tech.findLayer(cut))
+        p.setTopLayer(tech.findLayer(top))
+        p.setXCutSize(cs)
+        p.setYCutSize(cs)
+        p.setXCutSpacing(sp)
+        p.setYCutSpacing(sp)
+        p.setXBottomEnclosure(be[0])
+        p.setYBottomEnclosure(be[1])
+        p.setXTopEnclosure(te[0])
+        p.setYTopEnclosure(te[1])
+        p.setNumCutRows(rows)
+        p.setNumCutCols(cols)
+        v.setViaParams(p)
+        return v
+
+    def via_boxes(v):
+        return [(b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in v.getBoxes()]
+
+    V78W = mkvia("OT_DIEPG_V78_2x2", "M8_M7", "M7", "V7", "M8", 32, 46, 2, 2, (0, 11), (11, 4))
+    V78N = tech.findVia("VIA78")
+    V89 = mkvia("OT_DIEPG_V89_2x2", "M9_M8", "M8", "V8", "M9", 40, 57, 2, 2, (20, 20), (20, 20))
+    wide, narrow = half_extents(via_boxes(V78W)), half_extents(via_boxes(V78N))
+    v89_ext = half_extents(via_boxes(V89), "M8", "M9")
+    log("via half extents (hx7 hy7 hx8 hy8) wide", wide, "narrow", narrow, "V89 (hx8 hy8 hx9 hy9)", v89_ext)
+    if wide[3] > hw8 or narrow[3] > hw8 or v89_ext[1] > hw8 or v89_ext[2] > hw9:
+        raise PgError("a via pad is wider than its stripe")
+
+    v78 = []
+    pin_stats = collections.defaultdict(collections.Counter)
+    unpowered, unp_all = [], []
+    hbin = collections.Counter()
+    nrect = 0
+    for i in macros:
+        pg = master_info(i.getMaster())[0]
+        f, mn = place(i), i.getMaster().getName()
+        for pin, shapes in pg.items():
+            if pin not in NETS:
+                raise PgError("%s: supply pin %s is neither VDD nor VSS" % (mn, pin))
+            rects = []
+            for ln, r in shapes:
+                if ln != "M7":
+                    pin_stats[mn]["non_M7_shapes"] += 1
+                    continue
+                rects.append(f(r))
+            nrect += len(rects)
+            has = [0] * len(rects)
+            for ri, r in enumerate(rects):
+                if r[2] - r[0] < 2 * narrow[0]:
+                    pin_stats[mn]["narrow_lt%d" % (2 * narrow[0])] += 1
+                    continue
+                cand = via_sites(r, pin, lat8, segs, powered, wide, narrow)
+                if not cand:
+                    continue
+                keep = subsample(cand, a.k)
+                v78.extend(keep)
+                has[ri] = len(keep)
+            npiece, bad = pieces_without_via(rects, has)
+            pin_stats[mn]["pieces"] += npiece
+            pin_stats[mn]["rects"] += len(rects)
+            pin_stats[mn]["pieces_without_via"] += len(bad)
+            for bx in bad:
+                hbin[(mn, min(20, (bx[3] - bx[1]) // 500), min(6, (bx[2] - bx[0]) // 50))] += 1
+                unp_all.append((i.getName(), pin, bx))
+                if len(unpowered) < 2000:
+                    unpowered.append((i.getName(), mn, pin, bx))
+    log("M7 supply pin rects", nrect, "V78 sites", len(v78), "wide", sum(1 for v in v78 if v[3]))
+    tot_bad = sum(v["pieces_without_via"] for v in pin_stats.values())
+    log("unpowered piece bins (master, height/0.5um, width/50nm)", sorted(hbin.items(), key=lambda t: -t[1])[:40])
+    with open(a.stats + ".unpowered.json", "w") as f:
+        json.dump(unp_all, f)
+    log("pin pieces without via", tot_bad, {k: dict(v) for k, v in pin_stats.items() if v["pieces_without_via"]})
+
+    # ---- write
+    for i in used:
+        odb.dbObstruction_destroy(obstructions[i])
+    log("reservation obstructions removed", len(used))
+    net, sw = {}, {}
+    for n, typ in (("VDD", "POWER"), ("VSS", "GROUND")):
+        x = odb.dbNet_create(blk, n)
+        x.setSigType(typ)
+        x.setSpecial()
+        net[n] = x
+        sw[n] = odb.dbSWire_create(x, "ROUTED")
+        bt = odb.dbBTerm_create(x, n)
+        bt.setSigType(typ)
+        bt.setIoType("INOUT")
+        for q in lat9.of_net(n):
+            bp = odb.dbBPin_create(bt)
+            odb.dbBox_create(bp, L["M9"], lat9.centre(q) - hw9, 0, lat9.centre(q) + hw9, H)
+            bp.setPlacementStatus("FIRM")
+    for q in range(lat9.count):
+        odb.dbSBox_create(sw[lat9.net(q)], L["M9"], lat9.centre(q) - hw9, 0, lat9.centre(q) + hw9, H, "STRIPE")
+    nseg = 0
+    for k in range(lat8.count):
+        y = lat8.centre(k)
+        for j, (x0, x1) in enumerate(segs[k]):
+            if (k, j) in powered:
+                odb.dbSBox_create(sw[lat8.net(k)], L["M8"], x0, y - hw8, x1, y + hw8, "STRIPE")
+                nseg += 1
+    log("stripes written M8 segs", nseg, "M9", lat9.count)
+    for x, y, n, *_ in v89:
+        odb.dbSBox_create(sw[n], V89, x, y, "STRIPE")
+    log("V89 written", len(v89))
+    for x, y, n, is_wide in v78:
+        odb.dbSBox_create(sw[n], V78W if is_wide else V78N, x, y, "STRIPE")
+    log("V78 written", len(v78))
+    comp_n = grid_components(lat8, lat9, powered, v89)
+    log("grid components per net", comp_n)
+    std_out = []
+    mb = sorted((i.getBBox().xMin(), i.getBBox().yMin(), i.getBBox().xMax(), i.getBBox().yMax(), i.getName()) for i in macros)
+    nstd = 0
+    for i in blk.getInsts():
+        if i.getMaster().isBlock():
+            continue
+        nstd += 1
+        bb = i.getBBox()
+        r = (bb.xMin(), bb.yMin(), bb.xMax(), bb.yMax())
+        if not any(m[0] <= r[0] and r[2] <= m[2] and m[1] <= r[1] and r[3] <= m[3] for m in mb):
+            part = [m[4] for m in mb if m[0] < r[2] and r[0] < m[2] and m[1] < r[3] and r[1] < m[3]]
+            std_out.append((i.getName(), i.getMaster().getName(), r, part))
+    log("std cells", nstd, "not fully inside one block outline", len(std_out))
+    stats = dict(schema=SCHEMA, input=a.pg_in, die=[W, H], m8_stripes=lat8.count, m9_stripes=lat9.count,
+                 lattice={l: dict(v._asdict()) for l, v in lat.items()}, plan=a.plan, other_obstructions_kept=kept_other,
+                 m8_segments=nseg, m8_segments_dropped=dropped, m8_cuts_by_master=dict(cut_by_master), v89=len(v89),
+                 v78=len(v78), v78_wide=sum(1 for v in v78 if v[3]), K=a.k, supply_pin_rects=nrect,
+                 pin_stats={k: dict(v) for k, v in pin_stats.items()}, pin_pieces_without_via=tot_bad,
+                 unpowered_examples=unpowered[:200], grid_components=comp_n, reservations_removed=len(used),
+                 std_cells=nstd, std_outside_blocks=std_out, macros=len(macros))
+    with open(a.stats, "w") as f:
+        json.dump(stats, f, indent=1)
+    odb.write_db(db, a.pg_out)
+    log("PG_BUILD_DONE")
+
+
+def main(argv=None):
+    try:
+        build(options(argv))
+    except PgError as e:
+        print("PGB ERROR: %s" % e, file=sys.stderr, flush=True)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    # openroad -python hands the script no arguments of its own; plain python3 does
+    rc = main(sys.argv[1:] or None)
+    if rc:
+        sys.exit(rc)
