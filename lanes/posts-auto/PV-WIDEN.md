@@ -1,1 +1,2 @@
 - 2026-12-06 19:44 PST DONE [PV-WIDEN] ot-push-main otpush-mighty-parakeet-866139 on mighty-parakeet: rc=0 after 55 s, ended 03:44:45, log none, cmd: ot-push-main 
+- 2026-12-06 20:15 PST DONE [PV-WIDEN] ot-run oth-ubuntu-1229915-1796615681 on mighty-parakeet: rc=0 after 1274 s, ended 04:15:51, log /srv/opentallas-scratch2/claude/PV-WIDEN/grt/s4.otrun.log, cmd: --hosts epyc13 --mem 64 --threads 8 --dir /srv/opentallas-scratch2/claude/PV-WIDEN/grt -- ./arm.sh s4 4 M8 1 5 64
