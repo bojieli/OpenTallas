@@ -108,6 +108,8 @@ if {$mode eq "stagger"} {
   source /work/channel.tcl
 } elseif {$mode eq "exact"} {
   source /work/exact.tcl
+} elseif {$mode eq "upper" && $family eq "hg"} {
+  source /work/upper.tcl
 } else {
   error "Unknown arm $mode"
 }
