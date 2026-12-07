@@ -963,7 +963,14 @@ class GrtWatch:
         self._t = threading.Thread(target=self._loop, daemon=True)
 
     def _loop(self):
+        last, grace = time.time(), 0.0
         while not self._done.wait(self.poll_s):
+            # FAIRSHARE-1207: the job was frozen (this thread slept far past its poll): restart the flat window
+            if time.time() - last > 3 * self.poll_s + 30:
+                grace = time.time() + self.flat_s
+            last = time.time()
+            if last < grace:
+                continue
             rip = grt_hang(self.log, self.flat_s)
             if rip is not None:
                 self.hung = dict(rip=rip, flat_s=self.flat_s, at=time.time())

@@ -133,6 +133,15 @@ def status_text():
     return subprocess.run(["ot-run", "--status"], capture_output=True, text=True, timeout=240).stdout
 
 
+def paused_hosts(path=None):
+    """FAIRSHARE-1207: hosts whose ot-fairshare status line shows paused jobs (idle cores there are not free slots)"""
+    try:
+        with open(path or os.path.join(os.path.dirname(os.path.dirname(D)), "lanes/FAIRSHARE-STATUS.txt")) as f:
+            return {m.group(1) for m in re.finditer(r"^([\w.-]+): running .*\| paused ([1-9]\d*) jobs", f.read(), re.M)}
+    except OSError:
+        return set()
+
+
 def run_once(dry=False, min_gb=48, min_idle=8, max_per_run=4, status=None, now=None, launcher=None):
     os.makedirs(D, exist_ok=True)
     lock = open(os.path.join(D, ".lock"), "w")
@@ -146,7 +155,7 @@ def run_once(dry=False, min_gb=48, min_idle=8, max_per_run=4, status=None, now=N
     hosts = parse_status(status if status is not None else status_text())
     rows = read_backlog(os.path.join(D, "backlog.tsv"))
     wave = (load_json(os.environ.get("KIT_WAVE_STATE", os.path.expanduser("~/coord/autopilot/kit_wave_state.json")), {}) or {}).get("items", {})
-    free = free_hosts(hosts, min_gb, min_idle)
+    free = [h for h in free_hosts(hosts, min_gb, min_idle) if h not in paused_hosts()]
     acts, launched = [], 0
     try:
         [skip_reason(r, state, wave) for r in rows]          # COORD-MOVE 12-06: path tests may need the old hub; unreachable = no run

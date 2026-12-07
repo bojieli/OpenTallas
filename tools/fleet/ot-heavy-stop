@@ -53,6 +53,30 @@ def running(names):
     return [n for n in names if n in live]
 
 
+def frozen(unit):
+    u = os.getuid()
+    try:
+        with open(f"/sys/fs/cgroup/user.slice/user-{u}.slice/user@{u}.service/app.slice/{unit}.scope/cgroup.events") as f:
+            return "frozen 1" in f.read()
+    except OSError:
+        return False
+
+
+def resume_for_stop(containers=(), unit=None):
+    """FAIRSHARE-1207: a paused job cannot act on a stop (systemd leaves a frozen scope running): announce it, then resume"""
+    d = os.environ.get("OT_FAIRSHARE_STATE", os.path.expanduser("~/.local/state/ot-fairshare"))
+    for n in list(containers) + ([unit] if unit else []):
+        try:
+            os.makedirs(d, exist_ok=True)
+            open(os.path.join(d, "stopping." + n), "w").close()
+        except OSError:
+            pass
+    for c in containers:
+        subprocess.run(["docker", "unpause", c], capture_output=True)
+    if unit and frozen(unit):
+        subprocess.run(["systemctl", "--user", "thaw", unit + ".scope"], capture_output=True)
+
+
 def stop_labelled(unit=None, tag=None, dry=False):
     """stop the labelled containers, re-check, docker kill what is still up, re-check.  -> (found, still_running)"""
     if not (unit or tag):
@@ -60,6 +84,7 @@ def stop_labelled(unit=None, tag=None, dry=False):
     found = labelled(sh("docker", "ps", "--format", LABEL_FMT).splitlines(), unit, tag)
     if dry or not found:
         return found, []
+    resume_for_stop(found)
     for c in found:
         subprocess.run(["docker", "stop", "-t", "20", c], capture_output=True)
     left = running(found)
@@ -175,6 +200,7 @@ def main(argv=None):
             continue
         if KL:
             KL.record(who=a.who, why=a.reason, unit=u, target=a.match or a.unit or "", tool="ot-heavy-stop")
+        resume_for_stop(cs, u)
         for c in cs:
             subprocess.run(["docker", "stop", "-t", "20", c], capture_output=True)
         subprocess.run(["systemctl", "--user", "stop", u + ".scope"], capture_output=True)

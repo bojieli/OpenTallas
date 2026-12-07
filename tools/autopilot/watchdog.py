@@ -399,6 +399,14 @@ def check(a):
     r['openroad'] = any('openroad' in c for c in comms)
     r['tool'] = any(k in c for c in comms for k in ('openroad', 'yosys', 'lec.py', 'miter_cone'))   # wrappers too: alive check only
     r['procs'] = comms[:30]
+    # FAIRSHARE-1207: a job ot-fairshare paused (now, or until under 1 h ago) writes no log and burns no CPU: not hung
+    try:
+        s = json.load(open(os.path.expanduser('~/.local/state/ot-fairshare/state.json')))
+        names = set(a.get('containers', [])) | ({a['unit'].replace('.scope', '')} if a.get('unit') else set())
+        r['paused'] = any(names & set(e.get('units', []) + e.get('containers', [])) for e in s['paused'].values()) or \
+            any(time.time() - s['hist'].get(n, {}).get('last_resume', 0) < 3600 for n in names)
+    except Exception:
+        r['paused'] = False
     return r
 res = [check(a) for a in A['jobs']]
 if A.get('cpu_sample_s'):
@@ -645,7 +653,9 @@ def main(argv=None):
                 busy = step in CPU_STEPS and a.cpu_sample_s and v.get('cpu_delta_s') is not None and v['cpu_delta_s'] >= a.cpu_min_s
                 limit = busy_limit_s(step, r.get('age_s'), v.get('progress_n'), v.get('maxwire'))
                 lec_idle = (v.get('cpu_delta_s') is not None and v['cpu_delta_s'] < a.cpu_min_s and not v.get('tool_churn'))
-                if v.get('log_mtime') and now - v['log_mtime'] < a.idle_min * 60:
+                if v.get('paused'):
+                    verdict, reason = 'REPORT', 'paused by ot-fairshare (now or within 1 h): not hung'
+                elif v.get('log_mtime') and now - v['log_mtime'] < a.idle_min * 60:
                     verdict, reason = 'REPORT', 'log written again at re-check'
                 elif v.get('stdout_recent'):
                     verdict, reason = 'REPORT', 'container stdout moved within %d min' % a.idle_min

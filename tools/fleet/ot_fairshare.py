@@ -1,0 +1,724 @@
+#!/usr/bin/env python3
+"""ot_fairshare.py -- FAIRSHARE-1207: per-host running-thread cap with pause, never kill.
+
+OWNER 2026-12-06 (verbatim): "yes, cap running jobs to 2x threads, pause don't kill".  The declared threads of the jobs that
+are NOT paused total at most FACTOR (2) x the host's hardware threads; the excess is frozen (systemd freeze of the ot-heavy
+scope + docker pause of its containers) and resumed automatically as slots free.  Nothing is ever signalled or killed here.
+Memory admission is untouched: a newly admitted job that does not fit the cap is paused on the next tick.
+
+  ot_fairshare.py run [--once] [--dry-run]   the controller (user service ot-fairshare.service on every build host)
+  ot_fairshare.py status [--fleet] [--json]  one line per host: running / paused jobs and threads
+  ot_fairshare.py off | on [--fleet]         THE off switch: off resumes everything and keeps it resumed until `on`
+  ot_fairshare.py thaw                       resume everything this controller paused (ExecStopPost)
+  ot_fairshare.py deadman                    thaw if the controller heartbeat is stale (ot-fairshare-deadman.timer)
+  ot_fairshare.py is-paused NAME             exit 0 if unit / container NAME is paused now
+  ot_fairshare.py push-done                  hub: send the stage-1-exported unit names to every host (priority input)
+  ot_fairshare.py install [--fleet]          install + start the user service and deadman timer
+  ot_fairshare.py hub | install-hub          hub tick: status file ~/coord/lanes/FAIRSHARE-STATUS.txt; a host below
+                                             mem_hold_gb gets a FAIRSHARE-MEM line in ot-run held_hosts (no NEW job) until
+                                             mem_release_gb: paused jobs keep their memory
+
+Order of who runs: 1. die / gate jobs, up to DIE_SHARE of the cap; 2. everything else by (tier, stage, already running,
+age).  tier 0 = the best build of each open type, or an unnamed job already in GRT / DRT / export; 1 = other unnamed; 2 = duplicate arm of an open type; 3 = stage-2/3,
+diagnostic, or type already exported at stage 1.  stage: export > detail route > GRT > CTS > detail place > global place >
+floorplan > synth.  A job with no tool process and no CPU (waiter, wrapper) counts 0 and is never paused; a job holding a
+file lock another job waits for is never paused.
+"""
+import argparse, concurrent.futures as cf, contextlib, fcntl, json, os, re, subprocess, sys, time
+
+HOME = os.path.expanduser("~")
+STATE_DIR = os.environ.get("OT_FAIRSHARE_STATE", os.path.join(HOME, ".local/state/ot-fairshare"))
+CONF_DIR = os.environ.get("OT_FAIRSHARE_CONF", os.path.join(HOME, ".config/ot-fairshare"))
+OFF = os.path.join(CONF_DIR, "off")
+CONF = os.path.join(CONF_DIR, "conf.json")
+STATE = os.path.join(STATE_DIR, "state.json")
+BEAT = os.path.join(STATE_DIR, "heartbeat")
+DONE = os.path.join(STATE_DIR, "stage1_done.txt")
+HEAVY_D = "/var/tmp/ot-heavy"
+def fleet(ot_run=None):
+    """the build hosts = ot-run's own HOSTS table (a new host, e.g. epyc14, joins by being listed there); localhost = the hub"""
+    for p in ([ot_run] if ot_run else [os.path.join(HOME, ".local/bin/ot-run"), "/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot-run"]):
+        try:
+            with open(p) as f:
+                m = re.search(r"^HOSTS = \[([^\]]*)\]", f.read(), re.M)
+            if m:
+                return re.findall(r'"([\w.-]+)"', m.group(1))
+        except OSError:
+            pass
+    return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
+DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=300, mem_hold_gb=48, mem_release_gb=96)
+
+TOOL_RE = re.compile(r"(^|/)(openroad|yosys|yosys-abc|klayout|strm2|verilator_bin\w*|cc1plus|cc1|vvp|sta|V[\w]+)( |$)")
+LATE_RE = re.compile(r"OT_HEAVY_STAGE=[23]|stage[23](?![0-9])|s2close|hold_eco|eco_loop|(?<![a-z])lec(?![a-z])|equiv_|mdrc|merged[_-]drc|drc_deck|clk_rebal|clkrebal|"
+                     r"[/_-]diag[/_.-]|PG-AUDIT", re.I)   # matched on the job's COMMAND only: kits name these words in env and hooks
+DIE_RE = re.compile(r"DIE-S1|die_region|DIE-|/die[-_]|die_r0|[/_-]gate|gate[/_.-]|bind[_.-]|[_/-]bind|compose|latcheck|merge3|HEAD-FULL|die_ci")   # the unit command only
+KIT_RE = re.compile(r"/items/|run_kit\.sh")
+STAGES = [(7, r"final_report|odb_short|short_scan|pg_connectivity|\bdrv\b|export_v|export\.tcl|6_report"), (6, r"detail_route|drt\.tcl|\bdrt\b|5_2_route"),
+          (5, r"global_route|grt|tapbal_grt"), (4, r"\bcts\b|cts\.tcl"), (3, r"detail_place|resize|3_4|3_5"), (2, r"global_place"),
+          (1, r"floorplan|pdn|tapcell|macro_place|io_placement"), (0, r"synth|yosys|kit_rtl|kit_gen|\bgen_kit")]
+
+
+def rd(p, d=""):
+    try:
+        with open(p, errors="replace") as f:
+            return f.read()
+    except OSError:
+        return d
+
+
+def sh(*a, timeout=180):
+    try:
+        r = subprocess.run(a, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout, r.stderr
+    except (subprocess.TimeoutExpired, OSError) as e:
+        return 99, "", str(e)
+
+
+@contextlib.contextmanager
+def locked(wait_s=120):
+    """one writer of the state file at a time (loop / thaw / deadman); after wait_s a hung holder is overridden"""
+    os.makedirs(STATE_DIR, exist_ok=True)
+    with open(os.path.join(STATE_DIR, "lock"), "a") as f:
+        end = time.time() + wait_s
+        while True:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                if time.time() > end:
+                    break
+                time.sleep(0.5)
+        yield
+
+
+def stop_requested(pids):
+    """a TERM / INT / HUP is pending on a frozen process (cancel, watchdog, earlyoom): it can only act once resumed"""
+    want = (1 << 14) | (1 << 1) | (1 << 0)
+    for p in pids:
+        for m in re.finditer(r"^(?:SigPnd|ShdPnd):\s*([0-9a-f]+)", rd("/proc/%d/status" % p), re.M):
+            if int(m.group(1), 16) & want:
+                return True
+    return False
+
+
+def exempt_names(now=None):
+    """units / containers a stopper announced (ot-heavy-stop writes <STATE_DIR>/stopping.<name>): never (re-)paused for 15 min"""
+    out = set()
+    now = now or time.time()
+    try:
+        for n in os.listdir(STATE_DIR):
+            if n.startswith("stopping."):
+                p = os.path.join(STATE_DIR, n)
+                if now - os.path.getmtime(p) < 900:
+                    out.add(n[len("stopping."):])
+                else:
+                    os.unlink(p)
+    except OSError:
+        pass
+    return out
+
+
+def conf():
+    c = dict(DEFAULTS)
+    try:
+        c.update(json.loads(rd(CONF) or "{}"))
+    except ValueError:
+        pass
+    return c
+
+
+def load_state():
+    try:
+        s = json.loads(rd(STATE) or "{}")
+    except ValueError:
+        s = {}
+    s.setdefault("paused", {})      # key -> {since, unit, units, containers}
+    s.setdefault("hist", {})        # unit / container name -> {total_s, last_resume}
+    return s
+
+
+def save_state(s):
+    os.makedirs(STATE_DIR, exist_ok=True)
+    tmp = STATE + ".%d.tmp" % os.getpid()
+    with open(tmp, "w") as f:
+        json.dump(s, f)
+    os.replace(tmp, STATE)
+
+
+# ---------------------------------------------------------------- pure decision (tested)
+def stage_rank(text):
+    for r, pat in STAGES:
+        if re.search(pat, text, re.I):
+            return r
+    return 1
+
+
+def scrub(text):
+    """drop base64 blobs (ot-job specs): random text must not match a classifier"""
+    return re.sub(r"[A-Za-z0-9+=]{120,}|--spec-b64 \S+", " ", text)
+
+
+def type_of(text):
+    """unit / design name of a build, or None"""
+    for pat in (r"logs/asap7/dp_([A-Za-z0-9_]+?)/", r"/gen/([A-Za-z0-9_]+?)(?:/| |$|'|\")", r"/items/([A-Za-z0-9_]+?)/"):
+        m = re.search(pat, text)
+        if m and m.group(1) not in ("run", "gen"):
+            return m.group(1)
+    return None
+
+
+def plan(jobs, cap, die_share, done=frozenset()):
+    """jobs: dict(key, threads, stage, type, die, late, idle, locked, running, age).  -> set of keys that run"""
+    run, used = set(), 0
+    for j in jobs:                                   # never paused: idle (counts 0) and lock holders
+        if j["idle"] or j["locked"]:
+            run.add(j["key"])
+            used += 0 if j["idle"] else j["threads"]
+    order = lambda j: (-j["stage"], not j["running"], -j["age"], j["key"])
+    rest = [j for j in jobs if j["key"] not in run]
+    best = {}
+    for j in sorted(jobs, key=order):
+        if j["type"] and not j["late"]:
+            best.setdefault(j["type"], j["key"])
+    for j in rest:
+        if j["late"] or (j["type"] in done):
+            j["tier"] = 3
+        elif not j["type"]:                      # unclassified: a router already in GRT / DRT counts as close to export
+            j["tier"] = 0 if j["stage"] >= 5 else 1
+        else:
+            j["tier"] = 0 if best.get(j["type"]) == j["key"] else 2
+    rest.sort(key=lambda j: (j["tier"],) + order(j))
+    reserve, die_used = int(cap * die_share), 0
+    for j in rest:                                   # reserved share for die-level jobs and gates
+        if j["die"] and j["tier"] < 3 and die_used + j["threads"] <= reserve and used + j["threads"] <= cap:
+            run.add(j["key"]); used += j["threads"]; die_used += j["threads"]
+    for j in rest:
+        if j["key"] in run:
+            continue
+        if used + j["threads"] <= cap or used == 0:
+            run.add(j["key"]); used += j["threads"]
+    return run
+
+
+# ---------------------------------------------------------------- host inventory
+def cg_unit(unit):
+    return "/sys/fs/cgroup/user.slice/user-%d.slice/user@%d.service/app.slice/%s.scope" % (os.getuid(), os.getuid(), unit)
+
+
+def cg_pids(d):
+    out = []
+    for root, _, files in os.walk(d):
+        if "cgroup.procs" in files:
+            out += [int(x) for x in rd(os.path.join(root, "cgroup.procs")).split()]
+    return out
+
+
+def cg_cpu(d):
+    m = re.search(r"usage_usec (\d+)", rd(d + "/cpu.stat"))
+    return int(m.group(1)) if m else 0
+
+
+def lock_blockers():
+    """pids that hold a file lock someone else is blocked on -> {holder: [waiter pids]}"""
+    held, out = {}, {}
+    for line in rd("/proc/locks").splitlines():
+        p = line.split()
+        if len(p) < 6:
+            continue
+        if p[1] == "->":
+            h = held.get(p[0])
+            if h:
+                out.setdefault(h, []).append(int(p[5]))
+        else:
+            held[p[0]] = int(p[4])
+    return out
+
+
+_INSPECT = {}
+
+
+def inventory(prev_cpu):
+    rc, out, _ = sh("systemctl", "--user", "list-units", "--type=scope", "--no-legend", "--plain", "--full")
+    if rc:
+        raise RuntimeError("systemctl list-units failed")
+    units = [l.split()[0][:-6] for l in out.splitlines() if l.startswith("oth-")]
+    rc, out, err = sh("docker", "ps", "--no-trunc", "--format", "{{.ID}}\t{{.Names}}\t{{.State}}")
+    if rc:
+        raise RuntimeError("docker ps failed: " + err[-200:])
+    rows = [l.split("\t") for l in out.splitlines() if l]
+    new = [r[0] for r in rows if r[0] not in _INSPECT]
+    for i in range(0, len(new), 50):
+        _, o, _ = sh("docker", "inspect", *new[i:i + 50])
+        for c in json.loads(o or "[]"):
+            _INSPECT[c["Id"]] = dict(unit=(c["Config"].get("Labels") or {}).get("ot.unit"),
+                                     text=" ".join([c["Path"]] + c["Args"] + [m["Source"] for m in c["Mounts"]])[-4000:])
+    parent = {}
+    jobs = {}
+
+    def job(key):
+        return jobs.setdefault(key, dict(key=key, units=[], containers=[], pids=[], cgs=[], text="", cmd="", declared=0, cthreads=0, paused_c=0))
+    upids = {u: cg_pids(cg_unit(u)) for u in units}
+    for u, pids in upids.items():
+        for p in pids[:3]:
+            m = re.search(r"(?:^|\0)OT_HEAVY_PARENT_UNIT=(oth-[\w-]+)", rd("/proc/%d/environ" % p))
+            if m and m.group(1) != u and m.group(1) in upids:
+                parent[u] = m.group(1)
+                break
+
+    def root(u):
+        seen = set()
+        while u in parent and u not in seen:
+            seen.add(u); u = parent[u]
+        return u
+    for u, pids in upids.items():
+        j = job(root(u))
+        j["cmd"] += " " + " ".join(rd("/proc/%d/cmdline" % p).replace("\0", " ")[:3000] for p in pids[:4])
+        j["units"].append(u); j["pids"] += pids; j["cgs"].append(cg_unit(u))
+        j["declared"] = max(j["declared"], int((rd("%s/cthr.%s" % (HEAVY_D, u)) or "0").strip() or 0))
+        j["text"] += " " + " ".join(rd("/proc/%d/cmdline" % p).replace("\0", " ")[:1500] for p in pids[:12])
+    for cid, name, state in rows:
+        i = _INSPECT.get(cid)
+        if not i:
+            continue
+        u = i["unit"]
+        j = job(root(u) if u in upids else "c:" + name)
+        d = "/sys/fs/cgroup/system.slice/docker-%s.scope" % cid
+        pids = cg_pids(d)
+        j["containers"].append(name); j["cgs"].append(d); j["pids"] += pids
+        j["paused_c"] += state == "paused"
+        j["text"] += " " + i["text"]
+        t = 0
+        for p in pids:
+            a = rd("/proc/%d/cmdline" % p).replace("\0", " ")
+            if TOOL_RE.search(a.split(" -")[0] + " "):
+                m = re.search(r" -threads (\d+)", a)
+                t = max(t, int(m.group(1)) if m else 1)
+                j["text"] += " " + a[:600]
+                j["now"] = j.get("now", "") + " " + a[:600]
+        j["cthreads"] += t
+    blockers = lock_blockers()
+    now, up = time.time(), float(rd("/proc/uptime").split()[0])
+    tck = os.sysconf("SC_CLK_TCK")
+    cpu_now = {}
+    for k, j in jobs.items():
+        tool, busy, oldest = False, False, 0.0
+        for p in j["pids"]:
+            a = rd("/proc/%d/cmdline" % p).replace("\0", " ")
+            exe = a.split(" ", 1)[0]
+            if TOOL_RE.search(exe + " "):
+                tool = True
+                j["now"] = j.get("now", "") + " " + a[:600]
+            s = rd("/proc/%d/stat" % p)
+            if s:
+                busy = busy or s.rsplit(")", 1)[1].split()[0] in ("R", "D")     # D: paging / I/O stalled, not waiting
+                oldest = max(oldest, up - int(s.rsplit(")", 1)[1].split()[19]) / tck)
+        cpu = sum(cg_cpu(d) for d in j["cgs"])
+        cpu_now[k] = (now, cpu)
+        prev = prev_cpu.get(k)
+        cores = (cpu - prev[1]) / 1e6 / max(now - prev[0], 1) if prev else None
+        pidset = set(j["pids"])
+        j.update(age=oldest, cores=cores, tool=tool, busy=busy, mem=sum(int(rd(d + "/memory.current") or 0) for d in j["cgs"]),
+                 locked=any(h in pidset and any(w not in pidset for w in ws) for h, ws in blockers.items()),
+                 frozen=any("frozen 1" in rd(d + "/cgroup.events") for d in j["cgs"]),
+                 die=False)
+        j["threads"] = max(j["declared"], j["cthreads"]) or 1
+        j["text"], j["cmd"] = scrub(j["text"]), scrub(j["cmd"])
+        cur = j.get("now") or j["text"]
+        j["stage"] = stage_rank(cur)
+        j["type"] = type_of(j.get("now", "") + " " + j["text"])
+        j["late"] = bool(LATE_RE.search((j["cmd"] or j["text"])[:1500]))
+        j["die"] = not KIT_RE.search(j["cmd"]) and bool(DIE_RE.search(j["cmd"]))
+    return jobs, cpu_now
+
+
+# ---------------------------------------------------------------- actions
+def set_job(j, pause):
+    """freeze / resume one job (units + containers).  Errors (job ended meanwhile) are ignored."""
+    if pause:
+        for u in j["units"]:
+            sh("systemctl", "--user", "freeze", u + ".scope", timeout=60)
+        for c in j["containers"]:
+            sh("docker", "pause", c, timeout=120)
+    else:
+        for c in j["containers"]:
+            sh("docker", "unpause", c, timeout=120)
+        for u in j["units"]:
+            sh("systemctl", "--user", "thaw", u + ".scope", timeout=60)
+
+
+def note_resume(s, e, now):
+    for n in e.get("units", []) + e.get("containers", []):
+        h = s["hist"].setdefault(n, dict(total_s=0, last_resume=0))
+        h["total_s"] += now - e["since"]; h["last_resume"] = now
+
+
+def thaw_all(why):
+    with locked():
+        return _thaw_all(why)
+
+
+def _thaw_all(why):
+    s = load_state()
+    now = time.time()
+    with cf.ThreadPoolExecutor(8) as ex:
+        list(ex.map(lambda e: set_job(e, False), list(s["paused"].values())))
+    for e in s["paused"].values():
+        note_resume(s, e, now)
+    n = len(s["paused"])
+    s["paused"] = {}
+    save_state(s)
+    if n:
+        print("ot-fairshare: resumed %d job(s): %s" % (n, why))
+    return n
+
+
+def tick(prev_cpu, dry=False):
+    with locked():
+        return _tick(prev_cpu, dry)
+
+
+def _tick(prev_cpu, dry):
+    c = conf()
+    jobs, cpu_now = inventory(prev_cpu)
+    s = load_state()
+    now = time.time()
+    done = frozenset(rd(DONE).split())
+    cap = int(c["factor"] * os.cpu_count())
+    items = []
+    exempt = exempt_names(now)
+    for k, j in jobs.items():
+        ours = k in s["paused"]
+        if not ours and (j["frozen"] or (j["paused_c"] and j["paused_c"] == len(j["containers"]))):
+            continue                                  # paused by somebody else: not ours to resume, not running
+        # an idle job = no tool process and (measured) no CPU; a job we paused keeps the threads it had
+        j["idle"] = not ours and not j["tool"] and not j["busy"] and (j["cores"] is not None and j["cores"] < c["idle_cores"])
+        if ours:
+            j["threads"] = max(j["threads"], s["paused"][k].get("threads", 1))
+        j["running"] = not ours
+        j["locked"] = j["locked"] or bool(exempt & set(j["units"] + j["containers"])) or (ours and stop_requested(j["pids"]))
+        items.append(j)
+    keep = plan(items, cap, c["die_share"], done)
+    pause = [j for j in items if j["key"] not in keep]
+    resume = [j for j in items if j["key"] in keep and j["key"] in s["paused"]]
+    for k in [k for k in s["paused"] if k not in jobs]:
+        note_resume(s, s["paused"].pop(k), now)       # ended while paused (cancelled by its owner)
+    if not dry:
+        for j in resume:
+            note_resume(s, s["paused"].pop(j["key"]), now)
+        todo = []
+        for j in pause:
+            e = s["paused"].get(j["key"])
+            if e is None:
+                e = s["paused"][j["key"]] = dict(since=now, units=j["units"], containers=j["containers"], threads=j["threads"])
+                todo.append(j)
+            else:                                      # a new container / nested unit of an already paused job
+                if set(j["containers"]) - set(e["containers"]) or set(j["units"]) - set(e["units"]) or not j["frozen"] and j["units"]:
+                    todo.append(j)
+                e["units"], e["containers"] = j["units"], j["containers"]
+        save_state(s)                                  # intent first: a crash can never lose a paused job
+        with cf.ThreadPoolExecutor(8) as ex:
+            list(ex.map(lambda j: (set_job(j, False), beat()), resume))
+            list(ex.map(lambda j: (set_job(j, True), beat()), todo))
+    live = {n for j in jobs.values() for n in j["units"] + j["containers"]}
+    s["hist"] = {n: v for n, v in s["hist"].items() if n in live}
+    run = [j for j in items if j["key"] in keep]
+    summ = dict(t=now, host=os.uname().nodename, cap=cap, hw=os.cpu_count(),
+                run_jobs=sum(not j["idle"] for j in run), idle_jobs=sum(j["idle"] for j in run),
+                run_threads=sum(j["threads"] for j in run if not j["idle"]), paused_jobs=len(pause),
+                paused_threads=sum(j["threads"] for j in pause), paused_mem_gb=round(sum(j["mem"] for j in pause) / 1e9),
+                mem_avail_gb=int(re.search(r"MemAvailable:\s+(\d+)", rd("/proc/meminfo")).group(1)) // 1048576,
+                load=float(rd("/proc/loadavg").split()[0]), off=False)
+    rows = [dict(key=j["key"], run=j["key"] in keep, tier=j.get("tier"), stage=j["stage"], type=j["type"], die=j["die"], late=j["late"],
+                 idle=j["idle"], locked=j["locked"], threads=j["threads"], mem_gb=round(j["mem"] / 1e9, 1), age_s=int(j["age"]),
+                 containers=j["containers"], cmd=j["text"].strip()[:300]) for j in items]
+    if not dry:
+        s["summary"] = summ
+        save_state(s)
+        with open(os.path.join(STATE_DIR, "jobs.json"), "w") as f:
+            json.dump(rows, f)
+        if todo or resume:
+            with open(os.path.join(STATE_DIR, "log"), "a") as f:
+                for j in todo:
+                    f.write("%s PAUSE %s tier %s stage %d thr %d %s\n" % (time.strftime("%F %T"), j["key"], j.get("tier"), j["stage"], j["threads"], j["type"]))
+                for j in resume:
+                    f.write("%s RESUME %s stage %d thr %d %s\n" % (time.strftime("%F %T"), j["key"], j["stage"], j["threads"], j["type"]))
+    return summ, rows, cpu_now
+
+
+def beat():
+    os.makedirs(STATE_DIR, exist_ok=True)
+    with open(BEAT, "w") as f:
+        f.write(str(time.time()))
+
+
+def run(once=False, dry=False):
+    prev, fails = {}, 0
+    if not once:
+        _, prev = inventory({})
+        time.sleep(10)
+    while True:
+        if not dry:
+            beat()
+        if os.path.exists(OFF):
+            if not dry:
+                thaw_all("off switch")
+                s = load_state(); s["summary"] = dict(s.get("summary", {}), off=True, t=time.time()); save_state(s)
+        else:
+            try:
+                summ, rows, prev = tick(prev, dry)
+                fails = 0
+                if once:
+                    print(json.dumps(dict(summary=summ, jobs=rows)))
+            except Exception as e:
+                # cannot see the host: do not hold anything paused on stale information
+                print("ot-fairshare: tick failed: %r" % e, flush=True)
+                fails += 1
+                if not dry and fails >= 3:
+                    thaw_all("tick failed %d times" % fails)
+        if once:
+            return
+        time.sleep(conf()["tick_s"])
+
+
+def deadman(now=None):
+    try:
+        age = (now or time.time()) - float(rd(BEAT) or 0)
+    except ValueError:
+        age = 1e9
+    if os.path.exists(OFF) or age > conf()["stale_s"]:
+        return thaw_all("deadman: heartbeat %d s old" % age)
+    return 0
+
+
+def paused_info(name, window_s=0, now=None, state=None):
+    """for watchdogs: -> (paused_now, seconds paused in total, seconds since last resume or None)"""
+    s = state or load_state()
+    now = now or time.time()
+    for e in s["paused"].values():
+        if name in e.get("units", []) or name in e.get("containers", []):
+            h = s["hist"].get(name, {})
+            return True, h.get("total_s", 0) + now - e["since"], 0
+    h = s["hist"].get(name)
+    return (False, h["total_s"], now - h["last_resume"]) if h else (False, 0, None)
+
+
+def status_line(h, s):
+    if not s:
+        return "%s: no controller state" % h
+    if s.get("off"):
+        return "%s: OFF" % h
+    return "%s: running %d jobs %d/%d thr (+%d idle) | paused %d jobs %d thr %d GB | load %.0f avail %d GB | %d s ago" % (
+        h, s["run_jobs"], s["run_threads"], s["cap"], s["idle_jobs"], s["paused_jobs"], s["paused_threads"], s["paused_mem_gb"],
+        s["load"], s["mem_avail_gb"], time.time() - s["t"])
+
+
+def on_host(h, args, inp=None):
+    me = "ot_fairshare.py"
+    cmd = 'f=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/%s; [ -f $f ] || f=$HOME/.local/lib/ot-fairshare/%s; python3 -I $f %s' % (me, me, args)
+    base = ["bash", "-c", cmd] if h == "localhost" else ["ssh", "-o", "ConnectTimeout=30", "-o", "BatchMode=yes", h, cmd]
+    r = subprocess.run(base, input=inp, capture_output=True, text=True, timeout=600)
+    return r.returncode, r.stdout, r.stderr
+
+
+RUN_SH = r"""#!/bin/sh
+# ot-fairshare launcher: the promoted runtime copy, else the installed one; `sg docker` where the user manager predates the group
+f=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot_fairshare.py
+[ -f $f ] || f=$HOME/.local/lib/ot-fairshare/ot_fairshare.py
+if docker version >/dev/null 2>&1; then exec /usr/bin/python3 -I $f "$@"; fi
+exec /usr/bin/sg docker -c "exec /usr/bin/python3 -I $f $*"
+"""
+SERVICE = """[Unit]
+Description=FAIRSHARE-1207 running-thread cap (pause, never kill)
+[Service]
+ExecStart=/bin/sh -c '%h/.local/lib/ot-fairshare/run.sh run'
+ExecStopPost=/bin/sh -c '%h/.local/lib/ot-fairshare/run.sh thaw'
+Restart=always
+RestartSec=10
+CPUWeight=2000
+[Install]
+WantedBy=default.target
+"""
+DEAD_SVC = """[Unit]
+Description=FAIRSHARE-1207 deadman: resume everything if the controller is gone
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c '%h/.local/lib/ot-fairshare/run.sh deadman'
+"""
+DEAD_TMR = """[Unit]
+Description=FAIRSHARE-1207 deadman timer
+[Timer]
+OnBootSec=120
+OnUnitActiveSec=120
+[Install]
+WantedBy=timers.target
+"""
+
+
+def install():
+    lib = os.path.join(HOME, ".local/lib/ot-fairshare")
+    os.makedirs(lib, exist_ok=True)
+    src = os.path.abspath(__file__)
+    if src != os.path.join(lib, "ot_fairshare.py"):
+        with open(src) as f, open(os.path.join(lib, "ot_fairshare.py"), "w") as g:
+            g.write(f.read())
+    with open(os.path.join(lib, "run.sh"), "w") as f:
+        f.write(RUN_SH)
+    os.chmod(os.path.join(lib, "run.sh"), 0o755)
+    ud = os.path.join(HOME, ".config/systemd/user")
+    os.makedirs(ud, exist_ok=True)
+    for n, t in (("ot-fairshare.service", SERVICE), ("ot-fairshare-deadman.service", DEAD_SVC), ("ot-fairshare-deadman.timer", DEAD_TMR)):
+        with open(os.path.join(ud, n), "w") as f:
+            f.write(t)
+    for a in (("daemon-reload",), ("enable", "--now", "ot-fairshare-deadman.timer"), ("enable", "ot-fairshare.service"), ("restart", "ot-fairshare.service")):
+        rc, _, err = sh("systemctl", "--user", *a, timeout=300)
+        if rc:
+            raise SystemExit("systemctl %s: %s" % (a, err))
+    print("installed on", os.uname().nodename)
+
+
+def done_names(tsv):
+    out = set()
+    for line in tsv.splitlines():
+        p = line.split("\t")
+        if len(p) > 3 and p[0] != "die" and p[3].strip() not in ("", "no"):
+            out.add(p[1])
+    return sorted(out)
+
+
+HELD = os.path.join(HOME, ".config/ot-run/held_hosts")
+HOLD_TAG = "FAIRSHARE-MEM"
+
+
+def hold_lines(text, summaries, c, off=False):
+    """held_hosts text -> new text: a host short of memory takes no NEW ot-run job (hysteresis); other lines untouched"""
+    keep, mine = [], {}
+    for line in text.splitlines():
+        if HOLD_TAG in line and line.split():
+            mine[line.split()[0]] = line
+        elif line.strip():
+            keep.append(line)
+    for h, s in summaries.items():
+        if h == "localhost":
+            continue
+        if off or (s and s["mem_avail_gb"] >= c["mem_release_gb"]):
+            mine.pop(h, None)
+        elif s and s["mem_avail_gb"] < c["mem_hold_gb"] and h not in mine:
+            mine[h] = "%s %s %d GB available at %s: no NEW job until %d GB (running jobs untouched; delete this line to release)" % (
+                h, HOLD_TAG, s["mem_avail_gb"], time.strftime("%F %T"), c["mem_release_gb"])
+    return "".join(l + "\n" for l in keep + [mine[h] for h in sorted(mine)])
+
+
+def hub():
+    c = conf()
+    summ, lines = {}, []
+    for h in fleet():
+        try:
+            rc, o, _ = on_host(h, "status --json")
+            summ[h] = json.loads(o) if not rc and o.strip() not in ("", "null") else None
+        except (ValueError, subprocess.TimeoutExpired):
+            summ[h] = None
+        lines.append(status_line(h, summ[h]))
+    old = rd(HELD)
+    new = hold_lines(old, summ, c, off=os.path.exists(OFF))
+    if new != old:
+        os.makedirs(os.path.dirname(HELD), exist_ok=True)
+        with open(HELD + ".tmp", "w") as f:
+            f.write(new)
+        os.replace(HELD + ".tmp", HELD)
+    lines += [l for l in new.splitlines() if HOLD_TAG in l]
+    out = os.path.join(HOME, "coord/lanes/FAIRSHARE-STATUS.txt")
+    if os.path.isdir(os.path.dirname(out)):
+        with open(out, "w") as f:
+            f.write(time.strftime("%F %T %Z") + "  ot-fairshare (off switch: ot_fairshare.py off --fleet)\n" + "\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
+HUB_SVC = """[Unit]
+Description=FAIRSHARE-1207 hub tick (status file, priority input, memory hold)
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'f=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot_fairshare.py; [ -f $f ] || f=%h/.local/lib/ot-fairshare/ot_fairshare.py; /usr/bin/python3 -I $f push-done; exec /usr/bin/python3 -I $f hub'
+TimeoutStartSec=900
+"""
+HUB_TMR = """[Unit]
+Description=FAIRSHARE-1207 hub timer
+[Timer]
+OnBootSec=60
+OnUnitInactiveSec=120
+[Install]
+WantedBy=timers.target
+"""
+
+
+def install_hub():
+    ud = os.path.join(HOME, ".config/systemd/user")
+    for n, t in (("ot-fairshare-hub.service", HUB_SVC), ("ot-fairshare-hub.timer", HUB_TMR)):
+        with open(os.path.join(ud, n), "w") as f:
+            f.write(t)
+    sh("systemctl", "--user", "daemon-reload")
+    print(sh("systemctl", "--user", "enable", "--now", "ot-fairshare-hub.timer"))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd")
+    ap.add_argument("name", nargs="?")
+    for f in ("--once", "--dry-run", "--fleet", "--json"):
+        ap.add_argument(f, action="store_true")
+    a = ap.parse_args(argv)
+    if a.cmd == "run":
+        run(a.once, a.dry_run)
+    elif a.cmd == "thaw":
+        thaw_all("thaw requested")
+    elif a.cmd == "deadman":
+        deadman()
+    elif a.cmd == "is-paused":
+        return 0 if paused_info(a.name)[0] else 1
+    elif a.cmd == "status":
+        if a.fleet:
+            for h in fleet():
+                rc, o, e = on_host(h, "status")
+                print(o.strip().replace(os.uname().nodename + ":", h + ":") if not rc else "%s: UNREACHABLE %s" % (h, e.strip()[-100:]))
+        else:
+            s = load_state().get("summary")
+            print(json.dumps(s) if a.json else status_line(os.uname().nodename, s))
+    elif a.cmd in ("off", "on", "install"):
+        if a.fleet:
+            me = rd(os.path.abspath(__file__))
+            for h in fleet():
+                if a.cmd == "install":
+                    c = "mkdir -p ~/.local/lib/ot-fairshare && cat > ~/.local/lib/ot-fairshare/ot_fairshare.py && python3 -I ~/.local/lib/ot-fairshare/ot_fairshare.py install"
+                    r = subprocess.run(["bash", "-c", c] if h == "localhost" else ["ssh", "-o", "ConnectTimeout=60", h, c], input=me, capture_output=True, text=True, timeout=600)
+                    print(h, r.returncode, (r.stdout + r.stderr).strip()[-200:])
+                else:
+                    rc, o, e = on_host(h, a.cmd)
+                    print(h, rc, (o + e).strip()[-200:])
+        elif a.cmd == "install":
+            install()
+        else:
+            os.makedirs(CONF_DIR, exist_ok=True)
+            if a.cmd == "off":
+                open(OFF, "w").close()
+                thaw_all("off switch")
+            elif os.path.exists(OFF):
+                os.unlink(OFF)
+            print("ot-fairshare", a.cmd, "on", os.uname().nodename)
+    elif a.cmd == "hub":
+        hub()
+    elif a.cmd == "install-hub":
+        install_hub()
+    elif a.cmd == "push-done":
+        names = "\n".join(done_names(rd(os.path.join(HOME, "coord/lanes/STAGE1-TALLY.tsv"))))
+        if not names:
+            raise SystemExit("no stage-1 tally")
+        for h in fleet():
+            c = "mkdir -p ~/.local/state/ot-fairshare && cat > ~/.local/state/ot-fairshare/stage1_done.txt"
+            r = subprocess.run(["bash", "-c", c] if h == "localhost" else ["ssh", "-o", "ConnectTimeout=30", h, c], input=names, text=True, capture_output=True, timeout=120)
+            print(h, r.returncode, len(names.split()))
+    else:
+        ap.error("unknown command " + a.cmd)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

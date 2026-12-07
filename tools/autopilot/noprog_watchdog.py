@@ -1572,6 +1572,9 @@ def scan(now=None, act=False, probe_s=4):
         marker_box_pass(rows, now)
     except Exception as e:      # never stops the scan
         print(f"noprog marker-box pass failed: {e!r}", file=sys.stderr)
+    for r in rows:      # FAIRSHARE-1207: a paused job is neither hung nor stuck
+        if r["verdict"] not in ("KEEP", "EXCLUDED") and fairshare_paused(r, now):
+            r.update(verdict="PAUSED", why="paused by ot-fairshare (now or within 1 h)", smell=[])
     reported = state.setdefault("reported", {})
     cancel_units = decide(rows, reported, now, act)
     actions = [do_cancel(u, [r for r in rows if r["unit"] == u and r["verdict"] in BAD_VERDICTS] if u is None else [r for r in rows if r["unit"] == u], now) for u in cancel_units] if act else []
@@ -1592,6 +1595,20 @@ def scan(now=None, act=False, probe_s=4):
             for a in actions:
                 f.write(json.dumps(a, sort_keys=True) + "\n")
     return rows, actions
+
+
+def fairshare_paused(row, now, grace_s=3600, state=None):
+    """FAIRSHARE-1207: the row's unit / container is paused by ot-fairshare now, or was resumed under grace_s ago"""
+    if state is None:
+        try:
+            with open(os.environ.get("OT_FAIRSHARE_STATE", os.path.expanduser("~/.local/state/ot-fairshare")) + "/state.json") as f:
+                state = json.load(f)
+        except (OSError, ValueError):
+            return False
+    names = {str(row.get(k)).replace(".scope", "") for k in ("unit", "container", "name") if row.get(k)}
+    names |= {str(row.get("key", "")).split("|")[0]}
+    return any(names & set(e.get("units", []) + e.get("containers", [])) for e in state.get("paused", {}).values()) or \
+        any(n in state.get("hist", {}) and now - state["hist"][n].get("last_resume", 0) < grace_s for n in names)
 
 
 def do_cancel(unit, rs, now):
