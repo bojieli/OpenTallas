@@ -14,6 +14,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import netpipe_kit as N  # noqa: E402
 
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _strict_review_gate(monkeypatch):
+    """these tests prove the review gate itself: it applies in stage 2/3 and under OT_STAGE1_STRICT (stage 1 is advisory, COORD 12-07)"""
+    monkeypatch.setenv("OT_STAGE1_STRICT", "1")
+
+
 GEN_PHYS = HERE.parent / "die_plan" / "gen_phys.py"
 
 FAKE_TOOL = r"""#!/bin/bash

@@ -90,6 +90,32 @@ with (directory/'.place-geometry.lock').open('a') as lock:
     print(receipt,end='')
 """
 
+ROUTE_FATAL_RE = re.compile(r"\bROUTE-FATAL\((missing-input|inaccessible-pin|unroutable-overlap)\)")
+
+
+def review_advisory(spec=None, environ=None):
+    """OWNER 12-06 stages, rule 9 (COORD 12-07): in the stage-1 profile every review hold is advisory; it blocks only when
+    the review cites route-fatal geometry (ROUTE-FATAL(class): ...).  Stage = OT_STAGE of the spec / environment, else 1.
+    OT_STAGE=2|3 or OT_STAGE1_STRICT=1 / OT_PRIVATE_VISUAL_STRICT=1 keep the holds."""
+    env = os.environ if environ is None else environ
+    spec = spec or {}
+    got = {}
+    for source in (env, spec.get("gen_env"), spec.get("env")):
+        if isinstance(source, dict) or source is env:
+            got.update({k: str(source.get(k)).strip() for k in ("OT_STAGE", "OT_STAGE1_STRICT", "OT_PRIVATE_VISUAL_STRICT") if source.get(k)})
+    return (got.get("OT_STAGE", "1") not in ("2", "3") and got.get("OT_STAGE1_STRICT") != "1"
+            and got.get("OT_PRIVATE_VISUAL_STRICT") != "1")
+
+
+def route_fatal(out, req):
+    """True when the recorded review of this request rejects it AND names a route-fatal condition"""
+    try:
+        review = central(req["review_hub"], "read", req.get("request_id")) if req.get("review_hub") else load(out / REVIEW)
+    except (OSError, ValueError, KeyError):
+        return False
+    return review.get("verdict") in ("BAD", "ISSUES") and bool(ROUTE_FATAL_RE.search(json.dumps(review)))
+
+
 def applies(spec):
     return bool(spec.get("private") and (spec.get("kind") or "type") == "type" and spec.get("die") in ACTIVE_DIES)
 
@@ -123,6 +149,12 @@ def gated(spec, goal, out=None, res=None):
     if probe_exempt(spec, goal):
         if out is not None and res is not None:
             probe_receipt(out, res, goal)
+        return False
+    if review_advisory(spec):
+        req = (res or {}).get("visual_request") or {}
+        if out is not None and req and route_fatal(Path(out), req):
+            return True
+        print(f"KW_PRIVATE_VISUAL advisory {spec.get('die')}/{spec.get('item')} goal {goal}: stage 1, the placement review does not hold the build", flush=True)
         return False
     return True
 

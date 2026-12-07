@@ -12428,6 +12428,15 @@ def _plan_visual_refusal(sp, out, hub, *, plan_shas=None, ledger=None, record=Tr
     except (OSError, ValueError, subprocess.SubprocessError) as e:
         return f"WAIT-PLAN-VISUAL: review request or ledger unavailable: {e}"
     state = verdict if verdict in ("BAD", "UNSURE") else "missing"
+    if PPV.review_advisory(sp):                          # stage 1: advisory unless a BAD line of this form cites route-fatal geometry
+        try:
+            text = PVR.read_ledger(hub) if ledger is None else ledger
+        except (OSError, ValueError, subprocess.SubprocessError):
+            text = ""
+        fatal = verdict == "BAD" and any(candidate["form_sha256"] in ln and ROUTE_FATAL_RE.search(ln) for ln in str(text).splitlines())
+        if not fatal:
+            print(f"KW_PLAN_VISUAL advisory {sp['die']}/{sp['item']}: {state} plan image verdict, stage 1 continues", flush=True)
+            return ""
     return (f"WAIT-PLAN-VISUAL: {state} fresh plan image verdict for {sp['die']}/{sp['item']} "
             f"form {candidate['form_sha256']}; request {request_path}")
 

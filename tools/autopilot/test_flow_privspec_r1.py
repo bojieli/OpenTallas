@@ -19,6 +19,15 @@ import flow_health as FH         # noqa: E402
 import kit_wave as KW            # noqa: E402
 from test_kit_wave import cfg    # noqa: E402
 
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _strict_review_gate(monkeypatch):
+    """these tests prove the review gate itself: it applies in stage 2/3 and under OT_STAGE1_STRICT (stage 1 is advisory, COORD 12-07)"""
+    monkeypatch.setenv("OT_STAGE1_STRICT", "1")
+
+
 D, I = "qwen_kvsys", "kv3_pc"
 WAVE = "/srv/x/src_kv"
 WAVE_BIND = WAVE + "_bind_1121"

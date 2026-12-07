@@ -9,6 +9,15 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import private_place_review as PPV  # noqa: E402
 
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _strict_review_gate(monkeypatch):
+    """these tests prove the review gate itself: it applies in stage 2/3 and under OT_STAGE1_STRICT (stage 1 is advisory, COORD 12-07)"""
+    monkeypatch.setenv("OT_STAGE1_STRICT", "1")
+
+
 SPEC = {"private": {"lane": "X"}, "kind": "type", "die": "qwen_compute", "item": "slw_fe_v1"}
 
 

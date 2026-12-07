@@ -461,6 +461,22 @@ def review_verdict(sha):
     return verdict
 
 
+def review_advisory(kit, sha, verdict):
+    """OWNER 12-06 stages (COORD 12-07): in the stage-1 profile (OT_STAGE env, else KIT/stage, else 1) the rendered review is
+    advisory; it holds the route only when a rejecting verdict line of this DB cites ROUTE-FATAL(class).
+    OT_STAGE1_STRICT=1 keeps the hold."""
+    stage = str(os.environ.get("OT_STAGE") or "").strip()
+    if not stage:
+        stage = (read_text(os.path.join(base_dir(kit), "stage")) or "1").split()[0] if os.path.isfile(os.path.join(base_dir(kit), "stage")) else "1"
+    if stage in ("2", "3") or os.environ.get("OT_STAGE1_STRICT") == "1":
+        return False
+    if verdict in ("BAD", "ISSUES"):
+        fatal = re.compile(r"\bROUTE-FATAL\((missing-input|inaccessible-pin|unroutable-overlap)\)")
+        if any(fatal.search(ln) for ln in geom_lines(sha) if "netpipe_odb=" + sha in ln):
+            return False
+    return True
+
+
 def route_held(kit):
     """True when detailed route must wait (WAIT-VISUAL): netpipe changed the placed DB and no accepting verdict names its sha.
     Fails closed.  Writes / removes KIT/WAIT-VISUAL-NETPIPE."""
@@ -477,6 +493,11 @@ def route_held(kit):
         if os.path.exists(marker):
             os.remove(marker)
         log("rendered review %s for netpipe_odb=%s: detailed route may run" % (verdict, sha))
+        return False
+    if review_advisory(kit, sha, verdict):
+        if os.path.exists(marker):
+            os.remove(marker)
+        log("WAIT-VISUAL advisory netpipe_odb=%s verdict %s: stage 1, detailed route runs (no route-fatal citation)" % (sha, verdict or "none"))
         return False
     where = "%s:%s" % (os.uname().nodename, conf_of(kit).get("kit_host", kit))
     write_text(marker,
