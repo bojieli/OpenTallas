@@ -97085,3 +97085,28 @@ FAILED [AUTOPILOT b4be8fc88245] 2026-12-07 14:21:06 PST AUTOPILOT -> KIT-WAVE-3:
 ## EXTRACTED | 2026-12-07 22:22:36Z
 - 2026-12-07 14:23 PST DIED [KV-DISPATCH] ot-run oth-ubuntu-140248-1796682164 on tolerant-swine: rc=3 after 35 s, ended 14:23:07, log /srv/opentallas-scratch2/claude/KV-DISPATCH/pvq/spec_kv3_pv_v5n/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1 | class=SSH-DROP cause=ssh: Could not resolve hostname hub: Temporary failure in name resolution
 - 2026-12-07 14:23 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t56 attempt_3: class=OTHER-FAIL[FAIL_route make exit 21 (see run_route.log)] row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t56.attempt_3.epyc8.1796681801
+- 2026-12-07 14:25 PST KIT-WAVE [s81] -> S81 die owner (COORD): 3 event(s): ot_s81sl_leaf__t8@3 NO-PROGRESS-6H (post only): unit active, log frozen 361 min but CPU busy; not cancelled (WF-1): no stage-log output for 0 min and CPU 28642 s not grown by 360 s for 0 min (29 processes, containers epyc9:dpkit-ot_s81sl_leaf__t8-3; col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b route FAIL ROUTING (grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b rule=NOT_FALLING overflow=1443 hot=(645,12) job b4be8fc88245; ot_s81sl_leaf__t56 route FAIL ROUTING (grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_s81sl_leaf__t56 rule=ITER_OVERFLOW overflow=37043 hot=(1075,731)-(1118,774)um sh) job abd77ad24fbc
+- 2026-12-07T22:24Z MILESTONE CODEX3-HICHAIN | t11 epyc8 oth-ubuntu-1163258-1796647137 native DRT repair iter2 full-pass count 3,753 (iter1 5,769; iter0 37,171), iter2 elapsed 00:19:14. Entered iter3. Intermediate detailed-router counts, final export/DRC/EXTRACTED timing pending.
+- 2026-12-07T14:24:51-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
+- 2026-12-07 14:25 PST [watch] column wave: {'CANCELLED': 12, 'FAIL': 41, 'ENQUEUED': 106, 'RUNNING': 44} running stages [('place', 20), ('resume_fp', 18), ('gen_lint', 3), ('gen', 1), ('preflight', 1)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 39), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+- 2026-12-07 14:25 PST STAGE1-ROUTED [KV owner -> COUNT] hgi copy: STAGE1 ROUTED dp_kv3_hgi_v1__cl42bc8b12 router DRC 0 (5_2_route.json), short scan PASS shorts 0, pg PASS, odb sha256 d0e1a09935f7cd02 -> /srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v1__cl42bc8b12/kv3_hgi_v1__cl42bc8b12/stage1_bf_20261207_220141/signoff.json
+# UNIT-FAIL 2026-12-07 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+2026-12-07T22:25:37Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
