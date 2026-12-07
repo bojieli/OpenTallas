@@ -54,7 +54,7 @@ OT_HEAVY_STAGE=2 ot-heavy --mem "$MEM" -- env OT_HEAVY_STAGE=2 python3 -I "$HERE
 rc=$?
 echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N stage2_close exit $rc"
 # host ledger (one line per run; no tree walk needed to list results)
-mkdir -p "$HOME/.local/state/ot-stage2" 2>/dev/null && printf '%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$rc" "$N" "$K" >> "$HOME/.local/state/ot-stage2/results.tsv" 2>/dev/null
+[ -n "${HOME:-}" ] && mkdir -p "$HOME/.local/state/ot-stage2" 2>/dev/null && printf '%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$rc" "$N" "$K" >> "$HOME/.local/state/ot-stage2/results.tsv" 2>/dev/null
 # one measured line per block on the hub post (best effort; OT_STAGE2_POST=0 turns it off)
 if [ "${OT_STAGE2_POST:-1}" != 0 ] && [ -s "$K/s2close/S2CLOSE.json" ]; then
   LINE=$(python3 -I -c 'import json,sys
