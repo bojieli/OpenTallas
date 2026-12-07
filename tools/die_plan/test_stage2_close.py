@@ -632,3 +632,11 @@ def test_port_repeaters_sit_between_driver_and_port(tmp_path):
         out = subprocess.run(["tclsh", str(script)], capture_output=True, text=True, check=True).stdout.split()
         xs = [int(x.strip("{}")) for x in out[0::2]]
         assert len(xs) == 5 and xs == sorted(xs) and 0 < xs[0] and xs[-1] < 300000
+
+
+def test_gain_keeps_a_closed_setup_under_a_larger_open_hold():
+    before = S2.classify([ffrow("b/D", "c/Q", -194.7)], {"o_x": -154.96})
+    after = S2.classify([ffrow("b/D", "c/Q", -195.8)], {"o_x": -30.81})
+    keep, why = S2.gain(before, after)
+    assert keep and why.startswith("setup")
+    assert not S2.gain(before, S2.classify([ffrow("b/D", "c/Q", -230.0)], {"o_x": -30.81}))[0]     # hold really worse

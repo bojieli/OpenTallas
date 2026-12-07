@@ -143,6 +143,16 @@ def gain(before, after, eps=0.5):
     mb, ma, nb, na = m(before), m(after), n(before), n(after)
     if after["passed"] or (na < nb and ma >= mb - 1.0) or (ma > mb + eps and na <= nb):
         return True, "margin %.2f -> %.2f, failing ends %d -> %d" % (mb, ma, nb, na)
+
+    # one dimension closed or improved while the other stayed: the single worst margin hides it (S81 spine h9r2: the port fix took TT
+    # -154.96 -> -30.81, PASS, and was restored because the untouched -195 ps hold set the margin)
+    def dim(c, k):
+        w = min((c["tt_wns"] if c["tt_wns"] is not None else -1e9) - GS, 0.0) if k == "setup_fail" else min(c["hold_wns"] - GH, 0.0)
+        return w, len(c[k])
+    for k, other in (("setup_fail", "hold_internal"), ("hold_internal", "setup_fail")):
+        (wb, cb), (wa, ca), (ob, ocb), (oa, oca) = dim(before, k), dim(after, k), dim(before, other), dim(after, other)
+        if ca <= cb and (ca < cb or wa > wb + eps) and wa >= wb - eps and oca <= ocb and oa >= ob - 2.0:
+            return True, "%s %.2f/%d -> %.2f/%d, the other unchanged" % (k.split("_")[0], wb, cb, wa, ca)
     return False, "no gain: margin %.2f -> %.2f, failing ends %d -> %d" % (mb, ma, nb, na)
 
 
