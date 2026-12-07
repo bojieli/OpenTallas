@@ -41,15 +41,32 @@ ot_s2_ready() { # 0 = no waiter on this host and MEM is admitted now
   python3 -I -c 'import json,sys
 j=json.loads(sys.argv[1]); sys.exit(0 if int(j.get("waiting") or 0) == 0 and float(j.get("admit_gb") or 0) >= float(sys.argv[2]) else 1)' "$j" "$MEM" 2>/dev/null
 }
-t0=$(date +%s); last=0
+# RESERVED SLOT (COORD 12-06: on a host that always has memory waiters the yield rule meant stage 2 never ran): ONE stage-2 job per host may
+# start while stage 1 has waiters, when the host really has the memory (MemAvailable >= MEM + OT_STAGE2_SLOT_HEADROOM_GB, default 64).  The
+# slot is a host lock held for the whole run; the job still goes through ot-heavy (it is one more waiter there, at stage-2 CPU priority).
+# OT_STAGE2_SLOT=0 turns the slot off (pure yield).
+SLOT_LOCK="${HOME:-/tmp}/.local/state/ot-stage2/slot.lock"
+ot_s2_slot() {
+  [ "${OT_STAGE2_SLOT:-1}" != 0 ] || return 1
+  local j; j=$(ot-heavy-reconcile --free 2>/dev/null) || return 1
+  python3 -I -c 'import json,sys
+j=json.loads(sys.argv[1]); sys.exit(0 if float(j.get("avail_gb") or 0) >= float(sys.argv[2]) + float(sys.argv[3]) else 1)' "$j" "$MEM" "${OT_STAGE2_SLOT_HEADROOM_GB:-64}" 2>/dev/null || return 1
+  mkdir -p "$(dirname "$SLOT_LOCK")" 2>/dev/null
+  exec 9>"$SLOT_LOCK" || return 1
+  flock -n 9 && return 0
+  exec 9>&-
+  return 1
+}
+t0=$(date +%s); last=0; HOW=free
 until ot_s2_ready; do
+  if ot_s2_slot; then HOW="the reserved stage-2 slot of this host (stage 1 has waiters)"; break; fi
   now=$(date +%s)
   if [ $((now - last)) -ge 1800 ]; then echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N yields to stage 1 (waiters or < $MEM GB admitted), waited $(( (now - t0) / 60 )) min"; last=$now; fi
   pct=$(df --output=pcent "$K" 2>/dev/null | tail -1 | tr -dc 0-9)
   if [ -n "$pct" ] && [ "$pct" -ge "${OT_STAGE2_DISK_PCT:-85}" ]; then echo "STAGE2-QUEUE $N gives the kit up: disk ${pct}% full, stage 2 not run"; exit 4; fi
   sleep "$POLL"
 done
-echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N starts after $(( ($(date +%s) - t0) / 60 )) min"
+echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N starts after $(( ($(date +%s) - t0) / 60 )) min ($HOW)"
 OT_HEAVY_STAGE=2 ot-heavy --mem "$MEM" -- env OT_HEAVY_STAGE=2 python3 -I "$HERE/stage2_close.py" run --kit "$K" --base "$B" --name "$N" --threads "$TH" $FS ${OT_STAGE2_ARGS:-}
 rc=$?
 echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N stage2_close exit $rc"

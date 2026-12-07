@@ -214,7 +214,7 @@ def test_queue_yields_while_stage1_waits_for_memory(tmp_path):
     (base / "5_route.odb").write_bytes(b"x")
     b = _fake_tools(tmp_path, '{"waiting": 2, "admit_gb": 200}')
     p = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kit)], stdout=subprocess.PIPE, text=True,
-                         env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"})
+                         env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "OT_STAGE2_SLOT": "0"})
     import time
     time.sleep(4)
     assert p.poll() is None and not (tmp_path / "heavy.txt").exists()          # waiters: it holds the dir and asks for nothing
@@ -444,3 +444,33 @@ def test_queue_memory_follows_the_database_size(tmp_path):
 def test_tcl_keeps_growing_with_smaller_cells_after_an_undo():
     s = TCL.read_text()
     assert "dict lappend g ban $lc" in s and "dict remove $gmenu $bc" in s and "state SETTLE" not in s
+
+
+def test_reserved_slot_runs_one_stage2_job_while_stage1_waits(tmp_path):
+    import time
+    kits = []
+    for n in ("a", "b"):
+        kit = tmp_path / n
+        base = kit / "run" / "results" / "asap7" / ("dp_" + n) / "base"
+        base.mkdir(parents=True)
+        (base / "6_final.odb").write_bytes(b"x")
+        kits.append(kit)
+    b = _fake_tools(tmp_path, '{"waiting": 3, "admit_gb": 0, "avail_gb": 200}')
+    # the job of the slot holder runs for a while, so the second holder must find the slot taken
+    (b / "ot-heavy").write_text('#!/bin/bash\necho "HEAVY $*" >> %s\nsleep 20\nexit 0\n' % (tmp_path / "heavy.txt"))
+    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0"}
+    p1 = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kits[0])], stdout=subprocess.PIPE, text=True, env=env)
+    time.sleep(2.5)
+    p2 = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kits[1])], stdout=subprocess.PIPE, text=True, env=env)
+    time.sleep(2.5)
+    h = (tmp_path / "heavy.txt").read_text()
+    assert h.count("HEAVY --mem") == 1 and "--name dp_a" in h and p2.poll() is None          # one job in the slot, the other holds
+    assert p1.wait(timeout=60) == 0 and "reserved stage-2 slot" in p1.stdout.read()
+    assert p2.wait(timeout=90) == 0 and (tmp_path / "heavy.txt").read_text().count("HEAVY --mem") == 2     # the slot passes on
+    # without real memory the slot stays closed
+    (tmp_path / "free.json").write_text('{"waiting": 3, "admit_gb": 0, "avail_gb": 100}')
+    (tmp_path / "heavy.txt").unlink()
+    p3 = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kits[0]), "48"], stdout=subprocess.PIPE, text=True, env=env)
+    time.sleep(3)
+    assert p3.poll() is None and not (tmp_path / "heavy.txt").exists()
+    p3.kill()
