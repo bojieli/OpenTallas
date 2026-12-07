@@ -96960,3 +96960,4 @@ FAILED [AUTOPILOT a2eb5db80b6f] 2026-12-07 13:55:45 PST AUTOPILOT -> KIT-WAVE-3:
 - col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 21:54:40Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 35/50`.
 - 2026-12-07 13:57 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
 ## EXTRACTED | 2026-12-07 21:57:34Z
+- 2026-12-07 13:59 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: s81: 3 kits; FOLD 0; placed scans OK 3, FAILED 0; legs>405 in 3 of 3 (worst col_h9_r0_p2__t1__cl0045af7b__pv622a6f97 17790: u_ist_frame_int_o0_2/q -> u_ist_frame_int_o0_3/q 390.3 um); tap skew>=100 ps in 2. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
