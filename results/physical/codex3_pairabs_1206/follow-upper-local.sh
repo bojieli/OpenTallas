@@ -5,6 +5,11 @@ lane=$PWD
 while true; do
   ready=0
   for out in hg-reharden{,-e1,-e2,-e5,-e6}-resume; do
+    retry=${out%-resume}-retry
+    if [[ -e $retry/external_retry ]]; then
+      if [[ ! -e $retry/relayed ]]; then continue; fi
+      out=$retry
+    fi
     set -- "$out"/*.reharden.exact.lef
     if [[ -s "$out/5_2_route.odb" && -s "$out/5_2_route.json" && -s "$out/5_2_route.def" && -s $1 ]]; then
       ready=$((ready + 1))
