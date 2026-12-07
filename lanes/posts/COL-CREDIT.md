@@ -71,3 +71,4 @@ CANCELDONE
 | spines paused (R15) | h9r2 c48a (6, sign-off), h9r0a (detail route), epyc9 recut h9r0a/h9r0c; h9r1c4a4 stage-2 close |
 | spines stopped, not relaunched | h9r0b1, h9r0b2 (GRT overflow rising at iteration 21/40, exit 143) |
 | composed tiers (provisional) | 116 types fully bound; routed+DRC 113 (h10_r2 12, h9_r1 53, h9_r2 45, h9_r0 3); timing 12; all-signed 0 |
+- 2026-12-07 05:22 PST [watch] column wave: {'CANCELLED': 70, 'FAIL': 129, 'ENQUEUED': 3, 'RUNNING': 1} running stages [('geom', 1)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 118), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 9), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]

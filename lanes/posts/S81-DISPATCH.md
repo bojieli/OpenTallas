@@ -76,3 +76,6 @@
 - 2026-12-07 05:13 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t2 attempt_2: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t2.attempt_2.epyc13.1796648868
 - 2026-12-07 05:15 PST [S81-DISPATCH] t42 repaired route: 0 router violations (11 before) after the PG pull-back (epyc10 S81-DISPATCH/eco_t42b/run.log); stage-1 short scan + PG + export chained (eco_t42b.log).
 - 2026-12-07 05:16 PST [S81-DISPATCH export] epyc13 backfill /srv/opentallas-scratch2/claude/LEFTOVER/serdes_arm4/kit log /srv/opentallas-scratch2/claude/S81-DISPATCH/exp/b40e9caa63e1.log
+- 2026-12-07 05:23 PST [S81-DISPATCH cong] epyc10 ot_s81sl_leaf__t59 loose2: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t59.loose2.epyc10.1796649649
+- 2026-12-07 05:23 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t1 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t1.attempt_4.epyc13.1796649598
+- 2026-12-07 05:23 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t54__cl501e5681 attempt_6: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t54__cl501e5681.attempt_6.epyc13.1796649258
