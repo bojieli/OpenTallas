@@ -25,3 +25,7 @@ PURPOSE: academic validation of the architecture. Nobody will tape this out. Pro
 ## OWNER 12-06 late (verbatim: "1 yes, 2 C")
 1 (asked: may a block use the spare M9 layer over its own area, once the die plan first reserves the M9 tracks the die's power, clock and reset need there?): YES.
 2 (asked: where should coordination run? C = leave the wave scheduler on intel2): C. The COORD-MOVE flip is closed; the hub stays intel2.
+
+## OWNER 12-07 00:00 (verbatim)
+"yes, cap running jobs to 2x threads, pause don't kill"
+Threads of running jobs <= 2x each host's threads; excess paused and resumed automatically, never killed. Memory admission unchanged. Lane FLEET-TRIAGE owns the controller; never treat a paused job as hung.
