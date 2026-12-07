@@ -87686,3 +87686,4 @@ STATE CODEX3-HEADCLK. East R Stage 1 epyc8 r_extract_e8/export_native. Router DR
 - 2026-12-06 19:42 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 1 row(s) waited 3+ ticks at launch gate 'gate:q_fail' with no hold naming it
 - 2026-12-06 19:42 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 5 row(s) waited 3+ ticks at launch gate 'gate:q_queued' with no hold naming it
 - 2026-12-06 19:42 PST HOST-DOWN epyc10 since 12-07 03:40 UTC: Connection to 185.8.107.162 port 22 timed out
+- 2026-12-06 19:42 PST HOST-UP epyc13 after 7 min
