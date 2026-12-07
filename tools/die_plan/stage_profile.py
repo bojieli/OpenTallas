@@ -45,6 +45,7 @@ PAPERWORK = {
     "MERGED_DRC": "merged DRC is stage 3",
     "EXPORT_RECORD": "the export builds the short-scan + PG record itself (stage1_record.py)",
     "ARCHIVE": "archive / export / disk reserve never block",
+    "G0_REACH": "a hop / station spacing / clock landing leg over the reach prices a register stage (timing, stage 2); the wire still routes",
 }
 # KIT_INPUT_MISSING is advisory only for these later-stage files (basename patterns)
 _LATER_INPUT = re.compile(r"(^|/)(lec[^/]*\.json|lec(_post|_run)?(/|$)|signoff[^/]*\.json|PROVENANCE\.json|merged_gds_drc|"

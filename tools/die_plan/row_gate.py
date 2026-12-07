@@ -982,6 +982,13 @@ def gate(a):
                                                 "PARAM_REGEN pair image stale for this bind"],
                                  note="OWNER 12-06: the latency calendar is done last; compile derives from the bound netlist at the end")
 
+    # 3a WIDEN-CHECK: every stale derived row at once; the sidecar collector rows follow the plan
+    R["widen_check"], wwhy = widen_stage(braw0, plan, tree, tree / a.asbuilt, out)
+    sec["widen_check"] = R["widen_check"].get("seconds")
+    if wwhy:
+        done("NOT", wwhy)
+        return finish()
+
     # 3b G0 on the composed plan, before the long bind / LAT
     t0 = time.time()
     base_spec = getattr(a, "g0_baseline", None)
@@ -1407,9 +1414,64 @@ def g0_stage(L, tree, plan, base, out, env=None, baseline=None, receipt=None, di
     pending = [x for x in errs if NATIVE_PENDING in str(x.get("msg"))]
     if res["verdict"] != "PASS" and rec is None and not receipt and pending and len(pending) == len(errs):
         res = dict(verdict="PASS", native_pending=True)
-    return dict(verdict=res["verdict"], rc=rc, errors=len(errs), report=str(g0_dir / "g0_report.json"),
+    # STAGE-1 G0_REACH (WIDEN-BIND 12-06): reach-only errors (hop / station spacing / clock landing leg over the reach) are a timing price,
+    # one advisory line; the blocking errors are listed FIRST and counted by check, so one gate run names every class at once
+    import gate_policy as GP
+    blocking, reach = GP.g0_stage1_split(errs)
+    by_check = {}
+    for x in blocking:
+        by_check[str(x.get("check"))] = by_check.get(str(x.get("check")), 0) + 1
+    stage1 = None
+    if reach:
+        left = [x for x in blocking if not (rec is None and not receipt and NATIVE_PENDING in str(x.get("msg")))]
+        adv = bool(SP) and SP.advisory("G0_REACH", f"{len(reach)} reach finding(s), first: {reach[0].get('check')}: {str(reach[0].get('msg'))[:200]}")
+        stage1 = dict(reach=len(reach), advisory=adv,
+                      by_check={k: sum(1 for x in reach if str(x.get("check")) == k) for k in sorted({str(x.get("check")) for x in reach})})
+        if adv and res["verdict"] != "PASS" and rec is None and not left:
+            res = dict(verdict="PASS", native_pending=bool(blocking))
+        if adv:
+            errs = blocking + reach
+    return dict(verdict=res["verdict"], rc=rc, errors=len(errs), blocking=len(blocking), blocking_by_check=by_check, stage1_reach=stage1,
+                report=str(g0_dir / "g0_report.json"),
                 findings=[f"{x.get('check')}: {str(x.get('msg'))[:300]}" for x in errs[:40]], native_pending=res.get("native_pending", False),
                 inherited=res.get("inherited", False), why=res.get("why", ""))
+
+
+def widen_stage(base_raw, plan, tree, asbuilt, out, mode=None, solve_tree=None):
+    """WIDEN-CHECK after NORMALIZE (widen_bind.py): every stale derived row of the composed plan at once, before G0 and the hour-long
+    bind.  SIDEREF (the as-built sidecar collector rows the strict bind and the kit generator read still name reset nodes of the old tree:
+    bind EMIT 'reset tap rst_n_t249 absent', gen KeyError 'rst_cx_5') is repaired in the fork from the plan's own rows.  mode (env
+    OT_WIDEN_CHECK): 'report' (default) only records, 'repair' also syncs SIDEREF rows, 'block' = repair + BLOCK lines are a NOT-READY, 'off' skips.
+    -> (record, why-or-None); never raises."""
+    mode = mode or os.environ.get("OT_WIDEN_CHECK") or "report"
+    if mode == "off":
+        return dict(mode=mode), None
+    t0 = time.time()
+    try:
+        import widen_bind as WB
+        raw = json.loads(Path(plan).read_text())
+        solver = WB.Solver(raw, plan, solve_tree) if solve_tree else None
+        synced = {}
+        path, side = WB.resolve_sidecar(tree, asbuilt)
+        if mode in ("repair", "block") and side is not None and path.resolve().is_relative_to(Path(tree).resolve()):
+            synced = WB.sync_sidecar(raw, side, solver=solver)
+            if synced:
+                tmp = path.with_name(path.name + ".widen.tmp")
+                tmp.write_text(json.dumps(side, indent=1) + "\n")
+                os.replace(tmp, path)
+        fs = WB.check(raw, base_raw, asbuilt, tree, solver=solver, plan_path=str(plan), frame=False)
+        sm = WB.summary(fs)
+        (Path(out) / "widen_check.json").write_text(json.dumps(dict(schema="opentallas.widen_check.v1", plan=str(plan), summary=sm,
+                                                                    sidecar_synced=synced, findings=fs), indent=1) + "\n")
+        rec = dict(mode=mode, seconds=round(time.time() - t0, 1), report=str(Path(out) / "widen_check.json"), **sm,
+                   sidecar_synced=dict(types=len(synced), rows=sum(len(v) for v in synced.values())))
+        why = None
+        if mode == "block" and sm["block"]:
+            first = [ln for ln, f in zip(WB.lines(fs), fs) if f["level"] == WB.BLOCK][:3]
+            why = f"WIDEN-CHECK {sm['block']} stale derived row(s) {sm['by_class']} (all in {Path(out) / 'widen_check.json'}): {'; '.join(first)}"[:900]
+        return rec, why
+    except Exception as e:  # noqa: BLE001 - a census never stops a gate
+        return dict(mode=mode, error=f"{type(e).__name__}: {str(e)[:300]}", seconds=round(time.time() - t0, 1)), None
 
 
 def under_ot_run():

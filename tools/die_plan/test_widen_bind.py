@@ -1,0 +1,185 @@
+"""WIDEN-BIND 12-06 (REVIEW-R13 problem 1): the stale-derived-row list, the sidecar sync, the stage-1 G0 reach split and the one command."""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gate_policy as GP  # noqa: E402
+import row_gate as RG  # noqa: E402
+import stage_profile as SP  # noqa: E402
+import widen_bind as WB  # noqa: E402
+
+
+def tree(*qs):
+    return dict(root=[0, 0], relays=[dict(q=q, d="rst_root_n", xy=[i, i]) for i, q in enumerate(qs)])
+
+
+def plan(nodes=("rst_n_t1", "rst_n_t2"), src_tap=1, child="rst_n_t2", slots=None):
+    lc = dict(collector_tree=tree(*nodes), collector_local_sources=[dict(name="attn_i0", tap=src_tap)],
+              collector_children=[dict(index=0, node=child, tap=int(child[7:]))])
+    t = dict(outline_um=[100, 100], hard_cores=[], clock=dict(landing_contract=lc), ft_slots=slots or [])
+    return dict(die=dict(grid_um=8.64), partitions=[dict(name="p", type="t", origin_um=[8.64, 17.28])], partition_types=dict(t=t))
+
+
+def side(src_tap, child):
+    return dict(collector=dict(types=dict(t=dict(local_sources=[dict(name="attn_i0", tap=src_tap)], children=[dict(node=child, tap=int(child[7:]))]))))
+
+
+def cls(fs):
+    return sorted((f["cls"], f["level"]) for f in fs)
+
+
+def test_clean_plan_has_no_lines():
+    assert WB.check(plan(), frame=False) == []
+
+
+def test_every_stale_row_is_listed_at_once_not_the_first(tmp_path):
+    # the SVC x4 form: the tree was re-solved (taps 7, 8), the plan rows followed, the sidecar rows did not; plus a bad bit-site stage
+    raw = plan(nodes=("rst_n_t7", "rst_n_t8"), src_tap=7, child="rst_n_t8",
+               slots=[dict(name="ft0", width=2, stations=2, bit_site_cell_um=[1, 1], bit_sites_um=[[[0, 0], [1, 1]]])])
+    raw["partitions"][0]["origin_um"] = [8.64, 5.0]
+    sc = tmp_path / "side.json"
+    sc.write_text(json.dumps(side(249, "rst_n_t246")))
+    fs = WB.check(raw, sidecar=str(sc), frame=False)
+    assert cls(fs) == [("BITSITES", "BLOCK"), ("OFFGRID", "ADVISORY"), ("SIDEREF", "ADVISORY"), ("SIDEREF", "ADVISORY")]
+    assert any("attn_i0" in f["msg"] and "rst_n_t249" in f["msg"] for f in fs)
+    assert WB.summary(fs)["block"] == 1 and len(WB.lines(fs)) == 4
+
+
+def test_plan_row_on_a_missing_node_is_collref():
+    fs = WB.check(plan(src_tap=9), frame=False)
+    assert [(f["cls"], f["node"], f["basis"]) for f in fs] == [("COLLREF", "rst_n_t9", "snapshot")]
+
+
+def test_solver_makes_the_line_exact_and_clears_a_stale_snapshot():
+    class S:
+        errors = {}
+
+        def __init__(self, nodes):
+            self.n = nodes
+
+        def nodes(self, tn):
+            return self.n
+    raw = plan(src_tap=9)
+    assert WB.check(raw, solver=S({"rst_root_n", "rst_n_t9", "rst_n_t2"}), frame=False) == []          # the bind's tree has it
+    fs = WB.check(raw, solver=S({"rst_root_n", "rst_n_t2"}), frame=False)
+    assert [(f["cls"], f["level"], f["basis"]) for f in fs] == [("COLLREF", "BLOCK", "solved")]
+
+
+def test_sync_copies_only_valid_plan_rows_into_stale_sidecar_rows():
+    raw = plan(nodes=("rst_n_t7", "rst_n_t8"), src_tap=7, child="rst_n_t8")
+    sc = side(249, "rst_n_t246")
+    done = WB.sync_sidecar(raw, sc)
+    assert done == {"t": [["source", "attn_i0", "rst_n_t249", "rst_n_t7"], ["child", 0, "rst_n_t246", "rst_n_t8"]]}
+    e = sc["collector"]["types"]["t"]
+    assert e["local_sources"][0]["tap"] == 7 and e["children"][0] == dict(node="rst_n_t8", tap=8)
+    assert WB.sync_sidecar(raw, sc) == {}                                    # idempotent
+    bad = plan(nodes=("rst_n_t7",), src_tap=3, child="rst_n_t7")             # the plan row itself is stale: nothing to copy from
+    sc2 = side(249, "rst_n_t7")
+    assert WB.sync_sidecar(bad, sc2) == {} and sc2["collector"]["types"]["t"]["local_sources"][0]["tap"] == 249
+
+
+def test_missing_sidecar_and_asbuilt_file_references(tmp_path):
+    ab = tmp_path / "ab.json"
+    (tmp_path / "there.json").write_text("{}")
+    ab.write_text(json.dumps(dict(clock_landing_table="native_bind/gone.json", note="x/y.json is prose", ok="./there.json",
+                                  events=dict(reset="native_bind/collector_reset_event_1206.json"))))
+    fs = WB.check(plan(), asbuilt=str(ab), tree=str(tmp_path), frame=False)
+    got = sorted((f["cls"], f["level"], f.get("path")) for f in fs)
+    assert ("SIDEFILE", "BLOCK", "native_bind/gone.json") in got
+    assert ("SIDEFILE", "ADVISORY", "native_bind/collector_reset_event_1206.json") in got
+    assert not any("there.json" in str(f.get("path")) or "y.json" in str(f.get("path")) for f in fs)
+
+
+def test_treesnap_needs_a_moved_geometry_and_an_unmoved_tree():
+    base, raw = plan(), plan()
+    assert WB.check(raw, base, frame=False) == []
+    raw["partition_types"]["t"]["outline_um"] = [400, 100]
+    assert cls(WB.check(raw, base, frame=False)) == [("TREESNAP", "ADVISORY")]
+
+
+G0 = [dict(level="ERROR", check="stations", msg="type a slot ft4: 1927um route / 4 stations = 482 um > ft_station_max_um 405"),
+      dict(level="ERROR", check="hops", msg="lane dn_s_0N_L2: hop 4 via mandatory slot pins is 596 um > reach 405 (add stations)"),
+      dict(level="ERROR", check="clock_landings", msg="kv3_hub_Wo.fclk_out_ft21_o: export relay leg 1282.200um exceeds 405"),
+      dict(level="ERROR", check="clock_landings", msg="cland_clk__unit__seqhost__s_0N_C__11: actual endpoint hop 436.288um exceeds405")]
+HARD = [dict(level="ERROR", check="kit_fit", msg="KITFIT-OVERLAP type serdes__t13: a / b overlap 276.5 x 33.53 um"),
+        dict(level="ERROR", check="clock", msg="type x: duplicate clock tap clk_t33"),
+        dict(level="ERROR", check="clock_landings", msg="x: landing relay outside the partition")]
+
+
+def test_g0_reach_split_keeps_every_other_error_blocking():
+    blk, reach = GP.g0_stage1_split(G0 + HARD)
+    assert reach == G0 and blk == HARD
+    assert "G0_REACH" in SP.PAPERWORK
+
+
+def g0(tmp_path, monkeypatch, findings, env=None):
+    L = tmp_path / "L"
+    (L / "tools/die_plan").mkdir(parents=True, exist_ok=True)
+    out = tmp_path / "out"
+
+    def runner(cmd, cwd, e, log):
+        (out / "g0").mkdir(parents=True, exist_ok=True)
+        (out / "g0/g0_report.json").write_text(json.dumps(dict(findings=findings, errors=len(findings))))
+        return (1 if findings else 0), 0.0
+    for k in ("OT_STAGE", "OT_STAGE1_STRICT"):
+        monkeypatch.delenv(k, raising=False)
+    for k, v in (env or {}).items():
+        monkeypatch.setenv(k, v)
+    p = tmp_path / "plan.json"
+    p.write_text("{}")
+    return RG.g0_stage(L, tmp_path, p, None, out, env={}, runner=runner)
+
+
+def test_gate_g0_passes_on_reach_only_errors_in_stage_1(tmp_path, monkeypatch):
+    r = g0(tmp_path, monkeypatch, G0)
+    assert r["verdict"] == "PASS" and r["blocking"] == 0 and r["stage1_reach"] == dict(
+        reach=4, advisory=True, by_check={"clock_landings": 2, "hops": 1, "stations": 1})
+
+
+def test_gate_g0_still_fails_on_a_real_error_and_lists_it_first(tmp_path, monkeypatch):
+    r = g0(tmp_path, monkeypatch, G0 + HARD)
+    assert r["verdict"] == "FAIL" and r["blocking"] == 3 and r["blocking_by_check"] == {"kit_fit": 1, "clock": 1, "clock_landings": 1}
+    assert r["findings"][0].startswith("kit_fit: KITFIT-OVERLAP")
+
+
+def test_stage_2_and_strict_restore_the_reach_stop(tmp_path, monkeypatch):
+    assert g0(tmp_path, monkeypatch, G0, {"OT_STAGE": "2"})["verdict"] == "FAIL"
+    assert g0(tmp_path, monkeypatch, G0, {"OT_STAGE1_STRICT": "G0_REACH"})["verdict"] == "FAIL"
+    assert g0(tmp_path, monkeypatch, [])["verdict"] == "PASS"
+
+
+def test_widen_stage_modes(tmp_path, monkeypatch):
+    t = tmp_path / "tree"
+    t.mkdir()
+    raw = plan(nodes=("rst_n_t7", "rst_n_t8"), src_tap=7, child="rst_n_t8",
+               slots=[dict(name="ft0", width=2, stations=2, bit_site_cell_um=[1, 1], bit_sites_um=[[[0, 0], [1, 1]]])])
+    (t / "plan.json").write_text(json.dumps(raw))
+    (t / "side.json").write_text(json.dumps(side(249, "rst_n_t246")))
+    (t / "ab.json").write_text(json.dumps(dict(clock_landing_table="side.json")))
+    monkeypatch.delenv("OT_WIDEN_CHECK", raising=False)
+    rec, why = RG.widen_stage(None, t / "plan.json", t, t / "ab.json", tmp_path)
+    assert why is None and rec["mode"] == "report" and rec["by_class"] == {"BITSITES/BLOCK": 1, "SIDEREF/ADVISORY": 2}
+    assert json.loads((t / "side.json").read_text()) == side(249, "rst_n_t246")          # report writes nothing
+    rec, why = RG.widen_stage(None, t / "plan.json", t, t / "ab.json", tmp_path, mode="block")
+    assert rec["sidecar_synced"] == dict(types=1, rows=2) and "BITSITES" in why and rec["by_class"] == {"BITSITES/BLOCK": 1}
+    assert RG.widen_stage(None, t / "plan.json", t, t / "ab.json", tmp_path, mode="off") == (dict(mode="off"), None)
+    rec, why = RG.widen_stage(None, t / "missing.json", t, t / "ab.json", tmp_path)
+    assert why is None and "error" in rec                                                # never stops a gate
+
+
+def test_run_builds_one_gate_command():
+    a = ["run", "--die", "s81", "--src", "/s", "--base", "p/plan.json", "--asbuilt", "p/ab.json", "--out", "/o", "--gap-um", "300",
+         "--types", "^svc_", "--stretch-arg=--split-multi", "--rt", "/rt", "--resume", "/old", "--dry"]
+    ns = WB.main.__globals__["argparse"]
+    assert WB.main(a) == 0
+    import argparse
+    args = argparse.Namespace(die="s81", src="/s", base="p/plan.json", asbuilt="p/ab.json", out="/o", gap_um=300.0, types="^svc_", stretch_arg=["--split-multi"],
+                              row=["script:/x/rows.py"], bind_types="auto", rt="/rt", lane=None, resume="/old", gate_arg=["--cow"], widen_check="repair")
+    cmd = WB.run_cmd(args)
+    rows = [cmd[i + 1] for i, x in enumerate(cmd) if x == "--row"]
+    assert rows[0].startswith("script:/rt/tools/die_plan/die_frame_stretch.py::'{in}' '{out}' --types '^svc_' --gap-um 300 --reset-post --repo-root . --report '{report}' --split-multi")
+    import shlex
+    assert shlex.split(rows[0].split("::", 1)[1])[:2] == ["{in}", "{out}"]          # row_gate formats the split words
+    assert rows[1] == "script:/x/rows.py" and cmd[-1] == "--cow" and "--latency-last" in cmd and "OT_WIDEN_CHECK=repair" in cmd
+    assert cmd[cmd.index("--resume-fork") + 1] == "/old" and ns is argparse

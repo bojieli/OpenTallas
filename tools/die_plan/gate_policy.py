@@ -54,6 +54,30 @@ LATENCY_ONLY = {
     "ISTCYC": "fixed_cycles not re-priced after a station change (latency pricing; ISTCYC-KIT too)",
     "FIXEDCYC": "lane fixed_cycles vs its latency table row (latency pricing)",
 }
+# STAGE-1 G0 (WIDEN-BIND 12-06, OWNER rules 1, 2, 3, 9): after an outline / spacing change every lane hop, ft slot and clock landing leg
+# that crosses the new room is longer than the reach (486 "stations" + ~300 "hops" G0 errors on a 100 um S81 stretch; KV x1080 stopped on ONE
+# "export relay leg 1282 um exceeds 405").  A longer leg costs a register stage, added later; it never proves the run cannot route.  These G0
+# ERROR lines are the stage_profile class G0_REACH: (check, message pattern).  Every other G0 error still blocks.
+STAGE1_G0_REACH = (
+    ("stations", r"> ft_station_max_um"),
+    ("hops", r"um > reach [0-9]"),
+    ("clock_landings", r"(hop|leg) [0-9.]+ ?um exceeds ?[0-9]"),
+)
+
+
+def g0_reach(finding):
+    """True when a G0 finding is a reach-only (timing price) line"""
+    import re
+    c, m = str(finding.get("check")), str(finding.get("msg"))
+    return any(c == k and re.search(rx, m) for k, rx in STAGE1_G0_REACH)
+
+
+def g0_stage1_split(errors):
+    """G0 ERROR findings -> (blocking, reach_only)"""
+    reach = [x for x in errors if g0_reach(x)]
+    return [x for x in errors if not g0_reach(x)], reach
+
+
 TIERS = ("block", "report", "all")
 PREFIX = "WARN REPORT-ONLY "
 
