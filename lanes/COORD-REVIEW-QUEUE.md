@@ -91129,3 +91129,4 @@ Minimum-working by family (stripped-PG GRT diagnostics, M9 needed in every one):
 | MINIMUM hg x4 + hgi xy x2 + pv Y x3 | 15062.98 x 49852.80 | 750.9 | COMPUTED |
 | PESSIMISTIC hg x8, hgi xy x4, pv x4, pc/hub x1.41/side | 21429.83 x 80959.53 | 1734.9 | COMPUTED, recipes ESTIMATE |
 The known figures (14.0 x 49.9, 11.4 x 45.8, 11.4 x 27.0) are confirmed. hg row height sets y: once hg is 2946 tall, pv Y x3 and hgi fit in the same rows for free; hgi adds 1.6 mm in x. Shrink: hg is the lever (re-fold 17 rows into two columns of the die, or split hg).
+- 2026-12-07 00:40 PST NOTE [DIE-SIZE] slim.py read QC/HEAD plan copies from intel2 /srv/opentallas-scratch2/claude/DIE-SIZE (removed after use; sha256 7180415f8a94 / 24ed59fea755 matched the epyc8 kw45 snapshots). Lane finished; no watcher left.
