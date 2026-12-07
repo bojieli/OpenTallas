@@ -89,6 +89,11 @@ def crossing_depth(boxes, layer, axis, s, b0, b1):
     return min(s - lo, hi - s)
 
 
+# a seam terminal on a thick layer has no pin access (M14 is the top layer; measured on the HEAD 14-layer die: DRT-0074,
+# longer or wider M14 shapes too): the terminal sits one signal layer below in the same direction
+TERM_LAYER = {'M13': 'M11', 'M14': 'M12'}
+
+
 def seam_edges(boxes, xs, ys, min_depth=0, info=None):
     """{(tile a, tile b): [(layer, lo, hi)]} where the guide boxes (layer, x0, y0, x1, y1) cross a seam; a / b are the
     west / east (south / north) tile, lo..hi the span along the seam.  Crossings on a layer whose preferred direction
@@ -106,6 +111,7 @@ def seam_edges(boxes, xs, ys, min_depth=0, info=None):
                 pref = HORIZ.get(layer) is (axis == 0)
                 lay = layer if pref and layer not in ('M2', 'M3') else \
                     (('M4' if layer in ('M2', 'M3') else 'M8') if axis == 0 else ('M5' if layer in ('M2', 'M3') else 'M9'))
+                lay = TERM_LAYER.get(lay, lay)
                 for j in range(max(bisect.bisect_right(other, b0) - 1, 0), bisect.bisect_left(other, b1)):
                     if j >= len(other) - 1:
                         break
@@ -359,6 +365,7 @@ def precache_obstructions(insts, xs, ys, layers, band, cache, workers=12, progre
     with multiprocessing.get_context('fork').Pool(min(workers, len(_PRECACHE))) as pool:
         for done, (key, value) in enumerate(pool.imap_unordered(_read_one, range(len(_PRECACHE))), 1):
             cache[key] = value
+            R.OBS_LAYERS[key[0], key[1]] = frozenset(value[0])      # the cut needs only the layer names
             progress(f'obstructions read {done}/{len(_PRECACHE)}')
     _PRECACHE.clear()
 

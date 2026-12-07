@@ -32,3 +32,10 @@ def test_clock_rule_dropped_only_on_14_layers():
 def test_router_range_in_scripts():
     assert "-signal M2-M14" in T.TILE_TCL.format(threads=1, iters=1, top="M14")
     assert "-signal M2-M14" in R.full_tcl(1, 1, False, "M14") and "-signal M2-M9" in R.full_tcl(1, 1, False)
+
+
+def test_no_seam_terminal_on_a_thick_layer():
+    edges = T.seam_edges([("M14", 0, 0, 200, 10), ("M13", 0, 0, 10, 200)], [0, 100, 200], [0, 100, 200])
+    layers = {lay for v in edges.values() for lay, _, _ in v}
+    assert layers and not layers & {"M13", "M14"} and layers <= {"M11", "M12", "M8", "M9"}
+    assert "M12" in layers and "M11" in layers
