@@ -89212,3 +89212,44 @@ EXTRACTED from epyc10 /srv/opentallas-scratch2/claude/CODEX3-HGROOM/flow.log (20
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
 - 2026-12-07T05:43:34Z [watch epyc7] h9r0a: 3_place.odb written 05:43:04 (/srv/opentallas-scratch2/claude/SPINE-HARDCORE/h9r0a/kit/gen/ot_s81_spine_h9r0a__t1/run/results/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_place.odb)
+- 2026-12-06 21:44 PST WATCH [QC-WIDEN, arms on intel2:/srv/opentallas-scratch2/claude/QC-WIDEN]
+ su19/a100 slw_su_c__cl19bb38ef step=3_3_place_gp.log 20:36 grt_total_overflow=- drt="-" live
+ su19/a300 slw_su_c__cl19bb38ef step=3_3_place_gp.tmp.log 21:33 grt_total_overflow=- drt="-" live
+ su92/a100 slw_su_c__cl92142dac step=3_3_place_gp.tmp.log 21:44 grt_total_overflow=- drt="-" live
+ su92/a300 slw_su_c__cl92142dac step=3_3_place_gp.tmp.log 21:33 grt_total_overflow=- drt="-" live
+ cbf00s2/b345 cbf_q00_s2 step=3_3_place_gp.tmp.log 21:43 grt_total_overflow=- drt="-" live
+ cbf00s2/b860 cbf_q00_s2 step=2_4_floorplan_pdn.tmp.log 21:32 grt_total_overflow=- drt="-" live
+ slectl/a100 sle_ctl__cla4f6f12f step=3_1_place_gp_skip_io.tmp.log 21:43 grt_total_overflow=- drt="-" live
+ slectl/a300 sle_ctl__cla4f6f12f step=2_4_floorplan_pdn.log 21:16 grt_total_overflow=- drt="-" live
+ coll/a100 coll_core step=3_3_place_gp.tmp.log 21:43 grt_total_overflow=- drt="-" live
+ coll/a300 coll_core step=2_4_floorplan_pdn.tmp.log 21:35 grt_total_overflow=- drt="-" live
+- 2026-12-06 21:44 PST WATCH [S81-SERDES-SEQHOST]
+    epyc9 2026-12-07T05:26:07Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T05:28:08Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T05:28:08Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T05:30:09Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T05:30:09Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T05:32:10Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T05:32:10Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T05:34:11Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T05:34:11Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T05:36:12Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T05:36:13Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T05:38:13Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T05:38:13Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T05:40:14Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T05:40:14Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T05:42:16Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T05:42:16Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T05:44:17Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T05:44:17Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:24:31Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:26:35Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:28:37Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:30:41Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:32:46Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:34:49Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:36:51Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:38:55Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:40:59Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:43:02Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
