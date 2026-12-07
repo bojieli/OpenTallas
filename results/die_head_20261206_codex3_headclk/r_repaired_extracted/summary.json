@@ -1,0 +1,28 @@
+{
+  "classification": "EXTRACTED",
+  "scope": "First-pass East R partition detail-route SPEF with the repaired ck_b284 local die clock from 120 ps entry slew",
+  "upstream_root": "outside the measured scope",
+  "period_ps": 833,
+  "clock_signal_shorts": 0,
+  "clock_fresh_drt_advisory": 5872,
+  "route_drc": 101945,
+  "route_fresh_drt_advisory": 43082,
+  "partition_signal_shorts": 25827,
+  "tt_setup_wns_ps": -381.72,
+  "ff_internal_hold_wns_ps": -184.92,
+  "ff_internal_hold_violations": 453,
+  "timing_corners": {
+    "tt": {
+      "parasitics": "spef",
+      "register_clock_errors": 0,
+      "origin_reset_slack_ps": 739.2509
+    },
+    "ff": {
+      "parasitics": "spef",
+      "register_clock_errors": 0,
+      "origin_reset_slack_ps": 16.5429
+    }
+  },
+  "tt_setup_endpoints_below_minus42": 328,
+  "tt_setup_negative_endpoints": 571
+}
