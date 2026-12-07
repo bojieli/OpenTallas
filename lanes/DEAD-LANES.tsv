@@ -3,6 +3,7 @@ KV-PC-STRUCT	KV	KV PC structure	-	2026-12-06 07:15	dead	COORD	no heartbeat, no r
 VIS-REOWN	ALL	render census, VIS-CAUSES	a8d3b2a5bc9130a3e	2026-12-06 10:40	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-LEAF74			-	2026-12-06 09:05	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-SERDES			-	2026-12-06 08:16	dead	COORD	no heartbeat, no recent distinct post or job
+CODEX3-COLREP			-	2026-12-06 12:50	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-KVEA			-	2026-12-06 07:57	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-TILES			-	2026-12-06 10:07	dead	COORD	no heartbeat, no recent distinct post or job
 DIECLK			-	2026-12-06 08:46	dead	COORD	no heartbeat, no recent distinct post or job
@@ -24,6 +25,7 @@ REDESIGN-COL			-	2026-12-05 16:50	dead	COORD	no heartbeat, no recent distinct po
 RETIRE-FIX			-	2026-12-06 12:17	dead	COORD	no heartbeat, no recent distinct post or job
 RTLSTAGES			-	2026-12-06 09:44	dead	COORD	no heartbeat, no recent distinct post or job
 SERDES-CENSUS			-	2026-12-06 07:24	dead	COORD	no heartbeat, no recent distinct post or job
+SVC-RTLSTAGES			-	2026-12-06 12:55	dead	COORD	no heartbeat, no recent distinct post or job
 XTAP2			-	2026-12-06 08:22	dead	COORD	no heartbeat, no recent distinct post or job
 explorer-store-r1			-	2026-12-05 23:01	dead	COORD	no heartbeat, no recent distinct post or job
 moved			-	2026-12-06 07:23	dead	COORD	no heartbeat, no recent distinct post or job
@@ -32,7 +34,6 @@ BFWING-ROUTE			a0d6b4f46d87f280e	2026-12-05 10:10	dead	COORD	no heartbeat, no re
 CODEX-BINDRIDER			codex:BINDRIDER	2026-12-06 11:39	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-BINDRIDER			codex:BINDRIDER		dead	COORD	no heartbeat, no recent distinct post or job
 COL-BFT			a23a32de5a50a4f2d	2026-12-05 18:53	dead	COORD	no heartbeat, no recent distinct post or job
-LATCH-FLOP			af53a4839e0fe179e	2026-12-06 10:00	dead	COORD	no heartbeat, no recent distinct post or job
 MDRC-ABSTRACT			a332cd70922eddbc1	2026-12-05 09:50	dead	COORD	no heartbeat, no recent distinct post or job
 NEARMISS			a573a8d6f155b2406	2026-12-06 04:55	dead	COORD	no heartbeat, no recent distinct post or job
 RT-QUAL-R3			a452cd6f293b9fdda		dead	COORD	no heartbeat, no recent distinct post or job
@@ -180,7 +181,7 @@ CLOSURE-STRATEGY-2100			-	2026-11-16 19:14	dead	COORD	no heartbeat, no recent di
 CODEX-A			-	2026-12-05 08:45	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AA			-	2026-12-05 12:40	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AB			-	2026-12-05 13:18	dead	COORD	no heartbeat, no recent distinct post or job
-CODEX-AC			-	2026-12-06 18:28	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
+CODEX-AC			-	2026-12-06 18:58	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-AD			-	2026-12-05 10:04	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AE			-	2026-12-05 09:56	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AF			-	2026-12-05 10:17	dead	COORD	no heartbeat, no recent distinct post or job
@@ -247,7 +248,7 @@ CODEX-U			-	2026-12-05 10:20	dead	COORD	no heartbeat, no recent distinct post or
 CODEX-V			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-VISUAL-KV	KV		-	2026-11-26 02:55	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-W			-	2026-12-05 17:19	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
-CODEX-X			-	2026-12-06 18:22	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
+CODEX-X			-	2026-12-06 18:52	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-Y			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-Z			-	2026-12-05 12:09	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-BFT			-	2026-12-06 04:36	dead	COORD	no heartbeat, no recent distinct post or job
@@ -264,6 +265,7 @@ CODEX2-PVALIGN			-	2026-12-05 18:44	dead	COORD	no heartbeat, no recent distinct 
 CODEX2-QCNODE			-	2026-12-05 20:53	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-QCSEAM			-	2026-12-05 20:22	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-REVIEW			-	2026-12-05 18:14	dead	COORD	no heartbeat, no recent distinct post or job
+CODEX2-SVC			-	2026-12-06 12:39	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-DSDVPG			-	2026-12-06 02:46	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-KVEC			-	2026-12-06 04:54	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-KVPVFIX			-	2026-12-06 01:09	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1501,7 +1503,7 @@ QC-OVERSIZE	QC		-	2026-11-25 03:05	dead	QC-PUB	no heartbeat, no recent distinct 
 QC-OWN-1119	QC		-	2026-11-19 11:53	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-PADLAUNCH-SWEEP	QC		-	2026-11-23 20:50	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-PADLEG-1119	QC		-	2026-11-19 19:41	dead	QC-PUB	no heartbeat, no recent distinct post or job
-QC-PARENT-ECO	QC		-	2026-12-05 21:56	dead	QC-PUB	pinned dead since 2026-12-05 19:20 (post/job activity not trusted)
+QC-PARENT-ECO	QC		-	2026-12-06 19:04	dead	QC-PUB	pinned dead since 2026-12-05 19:20 (post/job activity not trusted)
 QC-PG	QC		-	2026-12-06 01:00	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-PHY-GEN	QC		-	2026-11-25 23:51	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-PINACCESS-O	QC		-	2026-11-20 06:11	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -2153,6 +2155,7 @@ kv-street-r2	KV		-	2026-11-30 01:28	dead	COORD	no heartbeat, no recent distinct 
 kv-street-r3-v4e	KV		-	2026-12-01 01:15	dead	COORD	no heartbeat, no recent distinct post or job
 lane-kit-strap-evidence			-	2026-11-24 00:35	dead	COORD	no heartbeat, no recent distinct post or job
 lane-route-release-1300			-	2026-11-20 16:32	dead	COORD	no heartbeat, no recent distinct post or job
+lanes-wt			-	2026-12-06 12:53	dead	COORD	no heartbeat, no recent distinct post or job
 lanes			-	2026-12-02 08:30	dead	COORD	no heartbeat, no recent distinct post or job
 leaf-r2-reg			-	2026-12-02 02:27	dead	COORD	no heartbeat, no recent distinct post or job
 leaf-r2-unchain			-	2026-12-02 02:23	dead	COORD	no heartbeat, no recent distinct post or job
