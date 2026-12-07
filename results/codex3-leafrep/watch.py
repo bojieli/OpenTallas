@@ -15,6 +15,9 @@ ARMS = (
     ("epyc8", "t74-parent-deck"),
     ("epyc8", "t74-parent-deck-b"),
     ("epyc8", "t74-assembled-deck"),
+    ("epyc8", "t74-merged-shorts"),
+    ("epyc9", "t74-merged-shorts"),
+    ("epyc9", "t74-assembled-deck-tail"),
     ("epyc9", "t74-assembled-deck"),
     ("epyc9", "t74-parent-deck"),
     ("epyc10", "clock-seat-t74"),
@@ -30,7 +33,7 @@ ARMS = (
 )
 POST = "lanes/posts/CODEX3-LEAFREP.md"
 MILESTONES = "lanes/posts/MILESTONES.md"
-STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "fresh-retry", "fresh-highmem", "short", "short-packed", "vp-hold-paths", "merged", "recovered", "parent-deck", "assembled-deck", "distributed", "resume_verified", "export")
+STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "fresh-retry", "fresh-highmem", "short", "short-packed", "vp-hold-paths", "merged", "recovered", "parent-deck", "assembled-deck", "shorts", "inventory", "distributed", "final", "resume_verified", "export")
 
 
 def digest_state(path):
