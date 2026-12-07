@@ -34,3 +34,4 @@
 - 2026-12-07 10:05 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-2484950 on tolerant-swine: rc=0 after 73 s, ended 10:05:00, log /tmp/ft-push31.log, cmd: ot-push-main 
 - 2026-12-07 10:08 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-2647698 on tolerant-swine: rc=0 after 21 s, ended 10:08:33, log /tmp/ft-push32.log, cmd: ot-push-main 
 - 2026-12-07 10:09 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-2699861 on tolerant-swine: rc=0 after 10 s, ended 10:09:23, log /tmp/ft-push33.log, cmd: ot-push-main 
+- 2026-12-07 11:17 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-127411 on tolerant-swine: rc=0 after 332 s, ended 11:17:02, log /tmp/ft-push34.log, cmd: ot-push-main 
