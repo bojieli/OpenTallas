@@ -125,3 +125,13 @@ CANCELDONE
 - Added "col_h" to lanes/NOPROG-KEEP.tsv (e759726e1cb).
 - Relaunched from CTS on epyc14 with -allow_congestion -congestion_iterations 15 (old config.mk kept as config.mk.iters50).
 - h10_r2 example reached 0 detail-route violations ~10:5x (record not yet checked).
+- 2026-12-07 11:24 PST [watch] column wave: {'CANCELLED': 23, 'FAIL': 70, 'ENQUEUED': 108, 'RUNNING': 2} running stages [('place', 1), ('ff_exact_copy', 1)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 58), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 6), (('FLOW', 'KIT_INPUT_MISSING: a kit input exists on no die host; restore it or repoint the die config @kit_snap: KIT_INPUT_MISSING:'), 4)]
+
+## 2026-12-07 12:05 PST MIDDAY flat column report
+| family | example | verdict |
+| h10_r2 | routed: router DRC 0, shorts 0, PG pass | converges; 7 open copies released 12:1x |
+| h10_r1 | routed: router DRC 1, shorts 0, PG pass | converges; 11 copies running |
+| h9_r0 | detail route first pass 40%, 36,315 (older build already has a stage-1 record) | converges; copies running |
+| h9_r1 | 45,702 after pass 0; pass 1 30%, 31,957 | on track, no verdict until pass 2 ends (criterion: under 22,851) |
+| h10_r0 | relaunched 11:0x after watchdog kill; GRT overflow 58,439 at it5 (same as first run: 457 at it10, 88 at it15) | verdict pending; expected to reach detail route this afternoon |
+Larger-die criterion: met by none. Stage-1 flat records in tally 12:00: h10_r1 1, h10_r2 4 (+ example queued), h9_r0 1, h9_r2 8. 95 h9_r0/h9_r2 replicas route-submitted.

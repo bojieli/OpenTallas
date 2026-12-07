@@ -96372,3 +96372,11 @@ FAILED [AUTOPILOT a9084c195cd9] 2026-12-07 11:59:34 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 12:04 PST KIT-WAVE [s81] -> S81 die owner (COORD): 3 event(s): ot_s81sl_leaf__t38 route FAIL ROUTING (grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_s81sl_leaf__t38 rule=FINAL_OVERFLOW overflow=11144 hot=(1032,731)-(1075,774)um s) job a9084c195cd9; ot_s81sl_leaf__t65 signoff FAIL ROUTING (routed-not-signed: drc 9 drc: FAIL 9; hold_ff: FAIL WNS -143.47 ps < 0) job 2a0f49670c65; ot_s81sl_leaf__t65 LAUNCHED (kw-s81-ots81slleaft65-3-73738)
 - 2026-12-07 12:05 PST STATE ADMIT-TUNE-1 HOURLY kill report (earlyoom openroad/all, plan-guard SIGKILLs, median victim RSS):  intel1=NA; intel2=0/0 guard=0 medRSS_GB=0; epyc2=NA; epyc7=0/0 guard=0 medRSS_GB=0; epyc8=13/13 guard=2 medRSS_GB=16; epyc9=0/0 guard=0 medRSS_GB=0; epyc10=0/0 guard=0 medRSS_GB=0; TOTAL earlyoom=13 guard=2
 - 2026-12-07 12:05 PST HOST-REPORT 2026-12-07 12:05 | tolera L83.28/112 units0 free1457G | loved- L214.01/96 units40 free4471G | outgoi L214.77/96 units82 free3243G | renewe L191.14/96 units39 free4497G | civil- L208.44/96 units62 free3499G | mighty L118.29/96 units31 free4403G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+## 2026-12-07 12:05 PST MIDDAY flat column report
+| family | example | verdict |
+| h10_r2 | routed: router DRC 0, shorts 0, PG pass | converges; 7 open copies released 12:1x |
+| h10_r1 | routed: router DRC 1, shorts 0, PG pass | converges; 11 copies running |
+| h9_r0 | detail route first pass 40%, 36,315 (older build already has a stage-1 record) | converges; copies running |
+| h9_r1 | 45,702 after pass 0; pass 1 30%, 31,957 | on track, no verdict until pass 2 ends (criterion: under 22,851) |
+| h10_r0 | relaunched 11:0x after watchdog kill; GRT overflow 58,439 at it5 (same as first run: 457 at it10, 88 at it15) | verdict pending; expected to reach detail route this afternoon |
+Larger-die criterion: met by none. Stage-1 flat records in tally 12:00: h10_r1 1, h10_r2 4 (+ example queued), h9_r0 1, h9_r2 8. 95 h9_r0/h9_r2 replicas route-submitted.
