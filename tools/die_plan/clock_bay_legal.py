@@ -19,6 +19,7 @@ Sites are die-frame lower-left cell origins (what ctree.tcl place_inst places).
     the same function on an existing kit tree (tree of record): writes the moved tree, re-freezes its site digest
     (clock_reach.apply_moves) and prints the report; used to cut reservation rows from a frozen tree.
 """
+import os
 import argparse
 import collections
 import json
@@ -32,7 +33,7 @@ import clock_free_bays as FB
 
 BODY = (1.62, 0.27)
 SITE_X, ROW_Y = 0.054, 0.27
-MAX_MOVE_UM = 150.0
+MAX_MOVE_UM = float(os.environ.get("OT_CLOCK_BAY_MAX_MOVE_UM", "150"))   # DIE-S1-OTHERS 12-07: larger search by env, default unchanged
 CHILD_MARGIN_UM = 5.0
 OVER_SLACK_UM = 2.0          # an edge already longer than the reach may grow by no more than a legalisation jitter
 OVER_LAST_UM = 12.0          # ... or this much when no site exists otherwise (counted: over_edge_cells_relaxed)

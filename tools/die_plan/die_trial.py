@@ -859,7 +859,10 @@ class SiteMap:
             return dx + dy + (2 * dy if axis == "x" else 2 * dx if axis == "y" else 0)
         e = 0.6
         front, seen, best = [p], set(), []
-        for _ in range(6):
+        # DIE-S1-OTHERS 12-07: the search depth / width were fixed (6 rounds, 40 points): a point deep inside a large blocked
+        # region (KV (3662, 25036), S81 (6996, 8389)) found no site.  OT_CLK_SITE_ROUNDS / OT_CLK_SITE_FRONT widen it; the
+        # defaults are the old values (byte-identical kits).
+        for _ in range(int(os.environ.get("OT_CLK_SITE_ROUNDS", "6"))):
             nxt = []
             for q in front:
                 cands = []
@@ -878,7 +881,7 @@ class SiteMap:
                     (best if self.legal(c) else nxt).append(c)
             if best:
                 return min(best, key=cost)
-            front = sorted(nxt, key=cost)[:40]
+            front = sorted(nxt, key=cost)[:int(os.environ.get("OT_CLK_SITE_FRONT", "40"))]
         raise ValueError(f"no legal clock-tree site near {p}")
 
     def slide(self, p, toward, step=0.54):
