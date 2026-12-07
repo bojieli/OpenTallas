@@ -1760,3 +1760,10 @@
 - 2026-12-07 02:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 02:52 PST: 296 running jobs, PROGRESSING 286, PLATEAU 2, SLOW 7, NO-PROGRESS 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
   NO-PROGRESS epyc7 slw_st_a_v1__clb036e152 s2close.queue stage 5.0 h job 9.0 h: last event 2.7 h ago, log write 2.7 h ago (6 lines), cpu idle (hung)
 - 2026-12-07 03:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 03:52 PST: 261 running jobs, PROGRESSING 253, PLATEAU 1, SLOW 7, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+- 2026-12-07 04:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 04:52 PST: 274 running jobs, PROGRESSING 261, PLATEAU 1, SLOW 6, NO-PROGRESS 6 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc10 kv3_pc_v1__cl7f648944__r8e08b358d 3_5_place_dp stage 2.6 h job 10.3 h: last event 2.4 h ago, log write 2.4 h ago (78 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kit 4_1_cts stage 2.5 h job 3.3 h: last event 1.0 h ago, log write 1.0 h ago (9056 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 kit 3_5_place_dp stage 2.4 h job 8.6 h: last event 2.3 h ago, log write 2.3 h ago (72 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 kit 3_5_place_dp stage 2.0 h job 8.6 h: last event 1.9 h ago, log write 1.9 h ago (70 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kit 3_5_place_dp stage 1.8 h job 3.3 h: last event 1.7 h ago, log write 1.7 h ago (71 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 ot_s81_spine_h9r0c__t1 stage1 stage 1.2 h job 1.2 h: last event 1.1 h ago, log write 1.0 h ago (3 lines), cpu idle (hung)
