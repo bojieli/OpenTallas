@@ -2591,3 +2591,4 @@
 - 2026-12-06 19:02 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays c7fd36ca47cb: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-06 19:05 PST HOST-REPORT 2026-12-06 19:05 | tolera L18.60/112 units0 free1718G | loved- L331.57/96 units87 free5214G | outgoi L338.39/96 units69 free3837G | renewe L303.60/96 units91 free4840G | civil- L436.31/96 units140 free4149G | mighty L702.19/96 units125 free2800G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-06 19:23 PST STATE tools sync recovered after 21 min (rt/current 26a570b57089)
+- 2026-12-06 19:51 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 81c582faa593: exit 4 (see /home/ubuntu/merge-queue/log)
