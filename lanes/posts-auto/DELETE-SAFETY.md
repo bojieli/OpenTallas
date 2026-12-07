@@ -1,2 +1,3 @@
 - 2026-12-06 18:47 PST DIED [DELETE-SAFETY] ot-push-main otpush-tolerant-swine-1866731 on tolerant-swine: rc=4 after 39 s, ended 18:47:24, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-06 18:48 PST DIED [DELETE-SAFETY] ot-push-main otpush-tolerant-swine-1907155 on tolerant-swine: rc=4 after 35 s, ended 18:48:09, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-06 18:49 PST DONE [DELETE-SAFETY] ot-push-main otpush-tolerant-swine-1943432 on tolerant-swine: rc=0 after 49 s, ended 18:49:14, log none, cmd: ot-push-main 
