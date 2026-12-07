@@ -94486,3 +94486,5 @@ FAILED [AUTOPILOT a3fcdf172f48] 2026-12-07 06:12:07 PST AUTOPILOT -> KIT-WAVE-12
   - intel2 pid 2303991 140 h lane DIE-INTEG-1201 (last post 132 h ago): bash -s
   - epyc10 pid 1873687 98 h lane SVC-SCHED (last post 76 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=""; while true; do s=$(grep -hE "^ARM .* 
   - epyc10 pid 3843607 97 h lane SVC-SCHED (last post 76 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=$(grep -hE "^ARM .* seed" sx_arms_L.log |
+- 2026-12-07 06:17 PST SMELL [SMELL-WATCH -> KV-INT-R3, COORD; cc KV-INT-R3] 1 kit-class(es): kv3_pv_v12e 4_1_cts [CTS] intel2: CTS stage 2.2 h (> 2 h); render intel2:/srv/opentallas-scratch2/claude/LAYERS-M10M11/kit_pv_m13/kv3_pv_v12e/smell_review/4_1_cts-1207-0616PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
