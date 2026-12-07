@@ -97205,3 +97205,14 @@ FAILED [AUTOPILOT ea893810df13] 2026-12-07 14:51:38 PST AUTOPILOT -> KIT-WAVE-3:
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
 - 2026-12-07T22:51Z STATE CODEX3-HICHAIN | All selected routes active: t69 epyc8 oth-ubuntu-572500-1796642728 detail iter1 last 40%/15,644; t11 epyc8 oth-ubuntu-1163258-1796647137 native stubborn-marker repairs (last full count 21, rotation ~iter19); t3 epyc9 oth-ubuntu-705975-1796654823 detail iter1 last 10%/89,623. Intermediate DRT counts. t11 iter10 marker report had 20/22 involving VSS on M5/M6, and exact tested S81 lane PG trim Tcl SHA 677984926c651d3c716a185635febbf994e4c1b558bbf71072f2ea488c1a3a2b is staged only in own t11 route-eco directory for possible post-export ECO. Final signal GRT ESTIMATE 0/0/3 for t69/t11/t3. No exact route export, final DRC, shorts or EXTRACTED timing. Next let original DRT complete, audit immutable export, and diagnose final residuals.
+- 2026-12-07 14:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 14:52 PST: 284 running jobs, PROGRESSING 264, PLATEAU 3, SLOW 7, NO-PROGRESS 10 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc10 slw_fe_v1__clfe325744__cl08d14f0d 4_1_cts stage 5.6 h job 5.7 h: last event 4.2 h ago, log write 3.5 h ago (120 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 sle_fw_v1__cl9d029624 4_1_cts stage 5.4 h job 5.4 h: last event 4.2 h ago, log write 3.5 h ago (130 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 native59 4_1_cts stage 4.9 h job 4.9 h: last event 4.5 h ago, log write 4.5 h ago (5335 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 sle_fw_v1__clf58b4dfb 4_1_cts stage 4.7 h job 4.7 h: last event 4.3 h ago, log write 4.3 h ago (57 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 slw_su_l1__clcc9d0155 4_1_cts stage 4.4 h job 4.4 h: last event 4.3 h ago, log write 4.3 h ago (5262 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 slw_fw_v3 4_1_cts stage 3.7 h job 3.7 h: last event 3.7 h ago, log write 3.7 h ago (6 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 work tcl stage 2.9 h job 2.9 h: last event 2.9 h ago, log write 2.9 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 work tcl stage 2.4 h job 2.4 h: last event 2.4 h ago, log write 2.4 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 work tcl stage 2.1 h job 2.1 h: last event 2.1 h ago, log write 2.1 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 ot_s81sl_leaf__t60 - stage 0.0 h job 5.7 h: no stage log, cpu idle 0.0 cores, job 5.7 h (hung)
