@@ -7318,7 +7318,7 @@
     "serdes__t15__cla3d02796@3": "S81-RF1 batch (DIE-S81-51/PLAN): RF1 06a3d7e0268 (iqf__t1, 11 serdes, t40 cl86ea32b3/sid5S, t72/t73/t8, 155 CLK7 relay_lockup types) + RF-D + plain-lane budget 721f34fddf0 (166 changed-SDC types, COORD 12:20), merged main 39a2fae866 = wave src kw-fix-4-s81h10; one batch (KW-FIX-4 12:4x) [old-src attempt stopped 15:0x]",
     "serdes__t1__clb45db5be@3": "KW-FIX-17 16:3x: S81 tag flow-20261106-i-s81 7baaf601bbe carries bmpbound 996af5d741a (u_bound.u_core.u_dec.u_chn mapping, I138 'u_core neither an instance nor a generate' preflight class); COORD 16:0x (a) relaunch within 30 min of the tag",
     "serdes__t1__clfe1f0815@3": "KW-FIX-17 16:3x: S81 tag flow-20261106-i-s81 7baaf601bbe carries bmpbound 996af5d741a (u_bound.u_core.u_dec.u_chn mapping, I138 'u_core neither an instance nor a generate' preflight class); COORD 16:0x (a) relaunch within 30 min of the tag",
-    "serdes__t2@3": "I5 FACE-LOCK-1 lockface a801173ebee (ot_pdie_pma_reset_hold 2-FF release sync) on main 53d88982081, src kw-fix-4-s81i5; leaf rows ran on pre-RF1 src; KW-FIX-4 19:4x one batch",
+    "serdes__t2@3": "FLOW-FIX: S81-DISPATCH 12-06: kit-dir-swept-follower-ended",
     "serdes__t3@1": "S81-RF1 batch (DIE-S81-51/PLAN): RF1 06a3d7e0268 (iqf__t1, 11 serdes, t40 cl86ea32b3/sid5S, t72/t73/t8, 155 CLK7 relay_lockup types) + RF-D + plain-lane budget 721f34fddf0 (166 changed-SDC types, COORD 12:20), merged main 39a2fae866 = wave src kw-fix-4-s81h10; one batch (KW-FIX-4 12:4x) [old-src attempt stopped 15:0x]",
     "serdes__t4@1": "S81-RF1 batch (DIE-S81-51/PLAN): RF1 06a3d7e0268 (iqf__t1, 11 serdes, t40 cl86ea32b3/sid5S, t72/t73/t8, 155 CLK7 relay_lockup types) + RF-D + plain-lane budget 721f34fddf0 (166 changed-SDC types, COORD 12:20), merged main 39a2fae866 = wave src kw-fix-4-s81h10; one batch (KW-FIX-4 12:4x) [old-src attempt stopped 15:0x]",
     "slice_station__t12@3": "S81-RF1 batch (DIE-S81-51/PLAN): RF1 06a3d7e0268 (iqf__t1, 11 serdes, t40 cl86ea32b3/sid5S, t72/t73/t8, 155 CLK7 relay_lockup types) + RF-D + plain-lane budget 721f34fddf0 (166 changed-SDC types, COORD 12:20), merged main 39a2fae866 = wave src kw-fix-4-s81h10; one batch (KW-FIX-4 12:4x) [old-src attempt stopped 15:0x]",
@@ -7487,7 +7487,7 @@
     "iqf__t1@4": "bindov 94f2cf0764c (I23, COORD 04:4x)",
     "ot_s81sl_leaf__t34@11": "rowgap 3c4c9432cd5 (I24)",
     "ot_s81sl_leaf__t66@8": "rowgap 3c4c9432cd5 (I24)",
-    "serdes__t15__cla3d02796@2": "bindov 94f2cf0764c + pindup deecd4b6121",
+    "serdes__t15__cla3d02796@2": "FLOW-FIX: S81-DISPATCH 12-06: rt-e21639866410-stages-output_net_identity",
     "ot_s81sl_leaf__t4@8": "band ad12cde5f56 (I28 48b8d51c9fe), COORD 05:40",
     "ot_s81sl_leaf__t6@6": "band ad12cde5f56 (I28 48b8d51c9fe), COORD 05:40",
     "ot_s81sl_leaf__t71@7": "band ad12cde5f56 (I28 48b8d51c9fe), COORD 05:40",
@@ -7569,10 +7569,10 @@
     "serdes__t14@2": "INFRA (FAM-S81-SERDES-R5 per COORD 11-21 10:3x): attempt 2 kw-s81-serdest14-2-83815 died at stage pipeline on a kit-store snap push timeout epyc10 -> epyc7 (flock push-epyc7.lock, timeout 2400) after kit_rtl_closure 0; not a design result. Same event a9ed808a98d / tools 3ed87c352aca (contains a0fc9811a19). epyc7 admits 0 GB now: ot-run admission places it on another allowed host.",
     "serdes__t15__cla2127225@12": "KW-FIX-17 16:3x: S81 tag flow-20261106-i-s81 7baaf601bbe carries bmpbound 996af5d741a (u_bound.u_core.u_dec.u_chn mapping, I138 'u_core neither an instance nor a generate' preflight class); COORD 16:0x (a) relaunch within 30 min of the tag",
     "serdes__t15__cla3d02796@5": "KW-FIX-17 16:3x: S81 tag flow-20261106-i-s81 7baaf601bbe carries bmpbound 996af5d741a (u_bound.u_core.u_dec.u_chn mapping, I138 'u_core neither an instance nor a generate' preflight class); COORD 16:0x (a) relaunch within 30 min of the tag",
-    "serdes__t16@5": "KW-FIX-17 16:3x: S81 tag flow-20261106-i-s81 7baaf601bbe carries bmpbound 996af5d741a (u_bound.u_core.u_dec.u_chn mapping, I138 'u_core neither an instance nor a generate' preflight class); COORD 16:0x (a) relaunch within 30 min of the tag",
+    "serdes__t16@5": "FLOW-FIX: S81-DISPATCH 12-06: rt-e21639866410-stages-grt_pg_replay",
     "serdes__t2@5": "KW-FIX-17 16:3x: S81 tag flow-20261106-i-s81 7baaf601bbe carries bmpbound 996af5d741a (u_bound.u_core.u_dec.u_chn mapping, I138 'u_core neither an instance nor a generate' preflight class); COORD 16:0x (a) relaunch within 30 min of the tag",
     "serdes__t3@5": "Future coherent F2s3mainref + TXPIPEhook source replaces old7073 profile; freshgen only after typedtreehold releases",
-    "serdes__t4@4": "KW-FIX-17 16:3x: S81 tag flow-20261106-i-s81 7baaf601bbe carries bmpbound 996af5d741a (u_bound.u_core.u_dec.u_chn mapping, I138 'u_core neither an instance nor a generate' preflight class); COORD 16:0x (a) relaunch within 30 min of the tag",
+    "serdes__t4@4": "FLOW-FIX: S81-DISPATCH 12-06: rt-e21639866410-stages-output_net_identity",
     "ot_s81sl_leaf__t22@9": "KW-FIX-17 18:2x holdgaterr fa68f2c8863 (tag 77b4b069dc3): post-CTS hold stop judged on reg-to-reg; port-only overshoot -> OT_HOLD_PORT ADVISORY (COORD 17:40 APPROVED); class batch relaunch",
     "ot_s81sl_leaf__t28@10": "KW-FIX-17 18:2x holdgaterr fa68f2c8863 (tag 77b4b069dc3): post-CTS hold stop judged on reg-to-reg; port-only overshoot -> OT_HOLD_PORT ADVISORY (COORD 17:40 APPROVED); class batch relaunch",
     "slice_station__t17@6": "KW-FIX-17 COORD 18:2x: S81 slice_station batch re-kit on the new S81 tag (TAPWIN-PORT contract + leafslew_items branch rule SLEW 60 / FO 12)",
@@ -38543,7 +38543,6 @@
      "no_expiry": true,
      "items": [
       "phy__t1",
-      "serdes__t2",
       "dsdv_slice_iq_C__t1",
       "dsdv_slice_kv512_C__t1"
      ],
@@ -38920,7 +38919,11 @@
     "ot_s81sl_leaf__t44__clf6cf8492@3:fix=kit-dir-swept-while-route-held",
     "bk_sel__t2@2:fix=kit-dir-swept-while-route-held",
     "ot_s81sl_leaf__t25__cl55642d17@2:fix=src-manifest-transient",
-    "ot_s81sl_leaf__t40__cl86ea32b3@6:fix=infra-ssh-timeout"
+    "ot_s81sl_leaf__t40__cl86ea32b3@6:fix=infra-ssh-timeout",
+    "serdes__t2@3:fix=kit-dir-swept-follower-ended",
+    "serdes__t4@4:fix=rt-e21639866410-stages-output_net_identity",
+    "serdes__t15__cla3d02796@2:fix=rt-e21639866410-stages-output_net_identity",
+    "serdes__t16@5:fix=rt-e21639866410-stages-grt_pg_replay"
    ],
    "bound_trees": [
     {
