@@ -91540,3 +91540,14 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-07 00:31 PST PLATEAU-REPAIR [SMELL-WATCH -> LEAF-FTSTRIP, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: ot_s81sl_leaf__t60 epyc10 oth-ubuntu-2768426-1796556085: DRT plateau at 15 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] LEAF-FTSTRIP -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-07 00:31 PST WATCH [QC-WIDEN, arms on intel2:/srv/opentallas-scratch2/claude/QC-WIDEN]
+ su19/a100 slw_su_c__cl19bb38ef step=3_5_place_dp.log 00:01 grt_total_overflow=- drt="-" NOT-RUNNING: ot-run: RAN on localhost (unit oth-ubuntu-337698-1796622642): exit 2
+ su19/a300 slw_su_c__cl19bb38ef step=3_5_place_dp.tmp.log 00:09 grt_total_overflow=- drt="-" NOT-RUNNING: STAGE1-ADVISORY ENV-PROVENANCE: ENV-PROVENANCE FAIL: config.mk OT_* exports changed after run-item recorded them (hand edit?): OT_GRT_ALLOW_CONGESTION (provenance record is paperwork: not a stop in st
+ su92/a100 slw_su_c__cl92142dac step=1_1_yosys_canonicalize.log 00:11 grt_total_overflow=- drt="-" live
+ su92/a300 slw_su_c__cl92142dac step=1_1_yosys_canonicalize.log 00:13 grt_total_overflow=- drt="-" live
+ cbf00s2/b345 cbf_q00_s2 step=1_1_yosys_canonicalize.log 00:18 grt_total_overflow=- drt="-" live
+ cbf00s2/b860 cbf_q00_s2 step=1_1_yosys_canonicalize.log 00:20 grt_total_overflow=- drt="-" live
+ slectl/a100 sle_ctl__cla4f6f12f step=3_4_place_resized.tmp.log 00:14 grt_total_overflow=- drt="-" live
+ slectl/a300 sle_ctl__cla4f6f12f step=1_1_yosys_canonicalize.log 00:14 grt_total_overflow=- drt="-" live
+ coll/a100 coll_core step=1_1_yosys_canonicalize.log 00:16 grt_total_overflow=- drt="-" live
+ coll/a300 coll_core step=3_3_place_gp.tmp.log 00:18 grt_total_overflow=- drt="-" live
