@@ -107,6 +107,47 @@ def core_modules(bound_sv):
     return res
 
 
+# Signed hard cores the column plan seats and the spine templates do not have (SPINE-HARDCORE 12-06: taken as soft RTL, the LGATE clock FIFO
+# synthesised 16 ICG cells and the four h9r0 kits stopped at DONT_USE_CHECK).  Each entry is the column plan's hard_cores row (views, orient,
+# outline, track offset); `sites` are tile-frame origins (8.64 um grid) clear of the template's nodes, stations and clock-tap rows.  No core clock
+# tap: their clock pins stay on the netlist clock, as in the column plan.
+_V = 'physical/die_plan/s81/'
+SIGNED_CORES = {
+    'dsfd_cfifo_crs4': dict(lef=_V + 'coregds_views_1130/dsfd_cfifo_crs4/61a548a2c002/dsfd_cfifo_crs4.lef',
+                            lib=_V + 'coregds_views_1130/dsfd_cfifo_crs4/61a548a2c002/dsfd_cfifo_crs4_tt.lib',
+                            orient='MX', outline_um=[280.8, 69.12], sites=[[449.28, 267.84]]),
+    'dsfd_rstg': dict(lef=_V + 'cores/views/dsfd_rstg/dsfd_rstg.lef', lib=_V + 'cores/views/dsfd_rstg/dsfd_rstg_tt.lib',
+                      orient='R0', outline_um=[38.88, 34.56], sites=[[259.2, 146.88], [259.2, 319.68]]),
+}
+
+
+def signed_core_insts(bound_sv):
+    """{netlist instance: module} of the SIGNED_CORES instances of the bound netlist"""
+    pat = r'^\s*(%s)\s+(?:#\([^;]*?\)\s*)?(u_\w+)\s*\(' % '|'.join(SIGNED_CORES)
+    return {m[2]: m[1] for m in re.finditer(pat, open(bound_sv).read(), re.M)}
+
+
+def add_signed_cores(t, found, outline, taps_um=()):
+    """append one hard_cores entry per signed instance of the netlist; refuses a missing site, an outline overflow, an overlap or a covered tap"""
+    rect = lambda h: (h['origin_um'][0], h['origin_um'][1], h['origin_um'][0] + h['outline_um'][0], h['origin_um'][1] + h['outline_um'][1])
+    used = {}
+    for inst in sorted(found):
+        mod = found[inst]; c = SIGNED_CORES[mod]; i = used.get(mod, 0); used[mod] = i + 1
+        assert i < len(c['sites']), 'no site for %s #%d (%s)' % (mod, i, inst)
+        e = dict(inst='u_r2.' + re.sub(r'^u_u_', 'u_', inst), physical_inst='u_bound.' + inst, physical_master=mod, module=mod,
+                 lef=c['lef'], lib=c['lib'], pins_file='inputs/core_pins/%s.json' % mod, obs_max='M5', orient=c['orient'],
+                 origin_um=list(c['sites'][i]), outline_um=list(c['outline_um']), track_offset_um=[0.108, 0.012])
+        a = rect(e)
+        assert a[2] <= outline[0] and a[3] <= outline[1], '%s leaves the outline' % inst
+        for h in t['hard_cores']:
+            b = rect(h)
+            assert not (a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]), '%s overlaps %s' % (inst, h['inst'])
+        for x, y in taps_um:
+            assert not (a[0] <= x <= a[2] and a[1] <= y <= a[3]), '%s covers the clock tap at %s,%s' % (inst, x, y)
+        t['hard_cores'].append(e)
+    return t
+
+
 def newc_for_clk(sr, K):
     return core_modules(sr + '/%s_bound.sv' % K)
 
@@ -272,8 +313,12 @@ def main():
     t = jt(t)
     if flex:
         t = relayout(t, flex[0], flex[1])
-    t['hard_cores'].sort(key=lambda h: h['inst'])
     outline = [float(v) for v in a.outline.split(',')] if a.outline else t['outline_um']
+    signed = signed_core_insts(sr + '/%s_bound.sv' % K)
+    ck = t.get('clock', {})
+    add_signed_cores(t, signed, outline, [xy for _, xy in edge] + [tp['xy'] for tp in ck.get('taps', []) if 'xy' in tp])
+    print('signed hard cores', {i: signed[i] for i in sorted(signed)} or 'none')
+    t['hard_cores'].sort(key=lambda h: h['inst'])
     t['outline_um'] = outline
     t['buses'] = build_buses(busmap, outline, t['buses'])
     bind = {'clk': 'clk'}

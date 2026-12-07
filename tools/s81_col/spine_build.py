@@ -83,7 +83,7 @@ def launch_line(root, kind, tiles2='/srv/opentallas-scratch2/claude/TILES2'):
     return 'ot-run --mem %d --threads %d --dir %s -- bash %s/chain_spine.sh %s %s__t1' % (MEM, THREADS, g, tiles2, g, kind)
 
 
-MACRO_PREFIX = ('dsfd_node_', 'ot_s81_sstn_', 'ot_rom_', 'ot_v41_')   # hard cores / ROM macros come from LEF views, not RTL
+MACRO_PREFIX = ('dsfd_node_', 'ot_s81_sstn_', 'dsfd_cfifo_', 'dsfd_rstg', 'ot_rom_', 'ot_v41_')   # hard cores / ROM macros come from LEF views, not RTL
 _KW = set('module input output wire reg assign always if else begin end for generate endgenerate genvar parameter localparam function endfunction case endcase integer initial'.split())
 
 
