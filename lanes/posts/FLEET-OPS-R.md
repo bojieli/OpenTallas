@@ -2603,3 +2603,4 @@
 - 2026-12-07 00:00 PST STATE tools sync recovered after 9 min (rt/current b91b82323cd9)
 - 2026-12-07 00:05 PST HOST-REPORT 2026-12-07 00:05 | tolera L182.43/112 units0 free1167G | loved- L305.82/96 units109 free4911G | outgoi L356.44/96 units114 free3538G | renewe L383.83/96 units201 free4595G | civil- L277.83/96 units95 free3882G | mighty L541.48/96 units158 free3917G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-07 00:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc13: the cleanup timer has not completed a pass for 98 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc13
+- 2026-12-07 00:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109n on epyc7 wrote 154 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
