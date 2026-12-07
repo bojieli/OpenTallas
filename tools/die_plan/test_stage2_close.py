@@ -536,3 +536,16 @@ def test_route_exit_note_names_the_kill_and_keeps_it_retryable(tmp_path):
     (tmp_path / "ins").mkdir()
     (tmp_path / "ins" / "route.log").write_text("Completing 30%%\nOT_HEI_ROUTE_EXIT %s\n" % note)
     assert S2.killed_route(dict(why="incremental route failed (ins/route.log)"), tmp_path)
+
+
+def test_scan_requeues_only_a_killed_route(tmp_path):
+    import json
+    import stage2_scan as SC
+    ins = tmp_path / "s2close" / "i0_pads" / "eco" / "ins"
+    ins.mkdir(parents=True)
+    (tmp_path / "s2close" / "S2CLOSE.json").write_text(json.dumps(dict(final=dict(passed=False), steps=[dict(iter=0, step="pads", eco_why="incremental route failed (ins/route.log)")])))
+    (ins / "route.log").write_text("[ERROR DRT-0206] checkConnectivity error.")
+    assert not SC.requeue_killed(str(tmp_path))
+    (ins / "route.log").write_text("    Completing 30 with 11 violations.")
+    assert SC.requeue_killed(str(tmp_path))
+    assert (tmp_path / "s2close_killed1" / "S2CLOSE.json").is_file() and not (tmp_path / "s2close").exists()

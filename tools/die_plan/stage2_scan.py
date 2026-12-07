@@ -44,6 +44,34 @@ def newest_verdict(kit):
         return None
 
 
+def requeue_killed(kit, max_tries=2):
+    """a finished stage-2 result whose incremental route was killed (no verdict of the step) is not a result: move it aside so the kit
+    is queued again (at most max_tries times; never when any s2close* of the kit already passed)"""
+    cur = os.path.join(kit, "s2close", "S2CLOSE.json")
+    try:
+        j = json.load(open(cur))
+    except (OSError, ValueError):
+        return False
+    for f in glob.glob(os.path.join(kit, "s2close*", "S2CLOSE.json")):
+        try:
+            if (json.load(open(f)).get("final") or {}).get("passed"):
+                return False
+        except (OSError, ValueError):
+            pass
+    killed = False
+    for st in j.get("steps", []):
+        if not str(st.get("eco_why", "")).startswith("incremental route failed"):
+            continue
+        for log in glob.glob(os.path.join(kit, "s2close", "i%s_%s*" % (st.get("iter"), st.get("step")), "eco", "ins", "route.log")):
+            tail = open(log, errors="replace").read()[-4000:]
+            killed |= not any(k in tail for k in ("[ERROR", "Error:", "OT_HEI_ROUTE_DONE"))
+    n = len(glob.glob(os.path.join(kit, "s2close_killed*")))
+    if not killed or n >= max_tries:
+        return False
+    os.rename(os.path.join(kit, "s2close"), os.path.join(kit, "s2close_killed%d" % (n + 1)))
+    return True
+
+
 def decide(kit, has_cfg, done, verdict, live):
     """pure: (queue?, reason)"""
     if SCRATCH.search(kit + "/"):
@@ -87,6 +115,8 @@ def main(argv=None):
     n = 0
     for root in (a.root or [r for r in DEFAULT_ROOTS if os.path.isdir(r)]):
         for kit in find_routed(root, a.depth):
+            if not a.dry and kit not in live and requeue_killed(kit):
+                print("REQUEUE %s: the last stage-2 route was killed" % kit, flush=True)
             ok, why = decide(kit, os.path.isfile(os.path.join(kit, "config.mk")), os.path.isfile(os.path.join(kit, "s2close", "S2CLOSE.json")),
                              newest_verdict(kit), kit in live)
             if ok and n >= a.max:
