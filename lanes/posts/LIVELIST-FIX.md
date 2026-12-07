@@ -1,1 +1,2 @@
 - 2026-12-06 20:17 PST RESULT [LIVELIST-FIX] main 4a9e86887f7 (rt/current since 20:14). Fleet live list: silent host entries never expire (retire a terminated host by removing ~/.local/state/ot-fleet-live/hosts/<h>.txt); docker timeout 40->240 s, export 90->600 s; one detached fetcher per host, sync waits 90 s. test_delete_safety.py 14 passed. sync.jsonl: all 6 hosts answered, epyc10 age 0 s.
+- 2026-12-06 20:29 PST FOLLOW-UP [LIVELIST-FIX] b62cb7c620e (rt/current 20:27): lowercase docker no-such-object message no longer counts as no answer; 15 tests passed.

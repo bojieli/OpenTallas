@@ -4,3 +4,9 @@
   STAGE-1: real wave kit s81_head/hd_mesh_e: autopilot ROUTED 15:49:41, AUTO-EXPORT 15:55 (record faf5d2655a2f); kit_wave q_status ROUTED. Its stage2_auto launch recorded FAILED rc 255 (epyc13 down) and would never retry: fixed main d8413b1461b (not in rt/current at 18:57, was f6c331c752c9). hd_mesh_e record left as is (stage2_timing1206 dir already exists).
   CORE KITS: main run_kit_kv.sh has the stage switch (default stage 1); ECTLK k21/k19 kits written 14:29-14:31 have 0 OT_S1 guards (source commit 60f72ad9aa60 is not on origin); other core generators (hbm, qc legacy, s81 eng/legacy/svc) have no stage switch.
   EARLYOOM (/var/tmp/ot-heavy/exit.log, events since 12-06 16:00 UTC to 02:19 UTC): epyc7 0, epyc8 3, epyc9 5, epyc10 0, epyc13 2 (job-exit records only; journal unreadable without group). IDLE HOSTS: none (vmstat 90-96 % user, 0 % idle at 18:32).
+- 2026-12-06 20:26 PST [FLEET-TOOLS watcher] pass 12:
+  epyc7 2026-12-07 04:25:34 containers=114 lowered=0 restored=0 held_low=1 apply=True 539.85 
+  epyc8 2026-12-07 04:25:57 containers=72 lowered=0 restored=0 held_low=2 apply=True 423.06 
+  epyc9 2026-12-07 04:26:21 containers=71 lowered=0 restored=0 held_low=2 apply=True 369.32 
+  epyc10 2026-12-07 04:26:35 containers=87 lowered=0 restored=0 held_low=5 apply=True 375.35 
+  epyc13 2026-12-07 04:26:45 containers=67 lowered=0 restored=1 held_low=14 apply=True 300.56 
