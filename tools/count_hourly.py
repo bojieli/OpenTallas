@@ -257,6 +257,8 @@ def index_rows(index_json, honour_holds=True):
         f = ln.split("\t")
         if len(f) > 10 and merged_drc_pending(a, f, done):
             continue
+        if len(f) > 11 and "TIER-ROUTED[" in f[11] and "NOT signed off" in f[11]:
+            continue      # COUNT-EXPORT 12-06: a stage-1 routed export of a NOT SIGNED record is a routed-tier row, never a signed unit
         if len(f) > 10 and f[0] in INDEX_DIES and f[7] not in revoked and (f[3] or "%s/%s" % (f[0], f[1])) not in held and "INDEXROW:%s/%s" % (f[0], f[1]) not in held and f[10].startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
             rows.append((f[0], f[1], f[2]))
     return rows
