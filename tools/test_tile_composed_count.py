@@ -1,5 +1,5 @@
-"""OWNER 12-06: a tile-composed column counts as signed off, reported SEPARATELY ("signed off (tile-composed)") inside the headline total.
-Derivation rule (METHODOLOGY.md, 'Tile-composed types'): type in signed_types AND in plan entry abutment_credited.  built-signed = total - tile-composed."""
+"""OWNER 12-07 (supersedes 12-06): a tile-composed column is PROVISIONAL: outside the signed totals, on its own line.  The counter keeps it in
+abutment_credited only; an older cache that also lists it in signed_types counts the same."""
 import json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,28 +16,25 @@ def cache(credited=("col_a",), signed=("col_a", "flat_b")):
     return dict(plans=dict(p=plan), generated="2026-12-06T10:00:00")
 
 
-def test_row_total_includes_composed_and_labels_it_apart():
-    row = C.rate_row(cache(), "2026-12-06 10:05")
-    assert row.split()[2] == "2" and "s81=0+2t" in row and "composed=s81:1" in row      # total 2 = 1 built-signed + 1 tile-composed
-    assert C.composed_by_die(cache()) == {"s81": 1}
-    h = C.headline(row)
-    assert "current plan 2 (built-signed 1 + signed off (tile-composed) 1 (s81 1))" in h and "signed any plan 2" in h
+def test_composed_is_provisional_and_outside_the_total_in_both_cache_shapes():
+    for signed in (("col_a", "flat_b"), ("flat_b",)):
+        row = C.rate_row(cache(signed=signed), "2026-12-06 10:05")
+        assert row.split()[2] == "1" and "s81=0+1t" in row and "provisional=s81:1" in row
+        assert "provisional tile-composed 1 (s81 1), not counted" in C.headline(row)
+        assert C.composed_by_die(cache(signed=signed)) == {"s81": 1}
 
 
-def test_no_composed_field_when_none_and_headline_unchanged():
+def test_no_provisional_field_when_none():
     row = C.rate_row(cache(credited=()), "2026-12-06 10:05")
-    assert "composed" not in row and "current plan 2 |" in C.headline(row)
+    assert "provisional" not in row and row.split()[2] == "2"
 
 
-def test_credit_without_signed_type_is_not_counted_as_composed():
-    assert C.composed_by_die(cache(credited=("col_a",), signed=("flat_b",))) == {}
-
-
-def test_census_labels_composed_types_and_does_not_add_them_twice():
-    cen = C.explorer_census(cache(), [])
-    cur = {x["name"]: x for x in cen["dies"]["s81"]["current"]}
-    assert cur["col_a"]["composition"] == "signed off (tile-composed)" and "composition" not in cur["flat_b"]
-    assert cen["summary"]["current"] == 2 and cen["summary"]["tile_composed"] == 1 and cen["summary"]["any"] == 2
+def test_census_lists_composed_apart_only():
+    for signed in (("col_a", "flat_b"), ("flat_b",)):
+        cen = C.explorer_census(cache(signed=signed), [])
+        die = cen["dies"]["s81"]
+        assert [x["name"] for x in die["current"]] == ["flat_b"] and [x["name"] for x in die["provisional"]] == ["col_a"]
+        assert cen["summary"]["current"] == 1 and cen["summary"]["tile_composed"] == 1 and cen["summary"]["any"] == 1
 
 
 def comp(*tiles):

@@ -430,7 +430,7 @@ def fetch_results_refs(root, plan_path, rev='origin/main'):
     return have
 
 
-HOSTS = ['local', 'epyc2', 'intel1', 'intel2', 'epyc7', 'epyc8', 'epyc9', 'epyc10', 'epyc13']   # ONBOARD-4 11-10: epyc8. ONBOARD-4 11-09: epyc7. ONBOARD-2 11-05: epyc5/epyc6 rented (same SCAN_ROOTS)
+HOSTS = ['local', 'epyc2', 'intel1', 'intel2', 'epyc7', 'epyc8', 'epyc9', 'epyc10', 'epyc13', 'epyc14']   # ONBOARD-4 11-10: epyc8. ONBOARD-4 11-09: epyc7. ONBOARD-2 11-05: epyc5/epyc6 rented (same SCAN_ROOTS)
 # DIE-KV-64 11-03 (COORD 10:5x KV 17->14): PRUNE-1103D moved intel2 scratch2 dirs (die-kv-49 pv/tx, die-kv-51 ectl, ...) to
 # epyc4:/srv/opentallas-scratch3/claude/from-intel2-1103d and left symlinks (find -xdev does not follow them), so their SIGNED
 # records (kv3_pv_pair pv_bkv_eA b-kv re-sign, ...) left the scan. Scan epyc4 (rented 11-03) and every host's scratch3.
@@ -2436,7 +2436,7 @@ def refresh(log=lambda *a: None, old=None):
                 except Exception as e:
                     errs.append('DIGEST-KEEP %s: %s' % (d, e))
             try:   # after digest-keep: an abutment credit is recomputed from its tiles each refresh, never carried by the ledger
-                got = abutment_credit(ent['die'], st, tm, composition_doc(ent['die']), tile_recs, names)
+                got = abutment_credit(ent['die'], dict(st), tm, composition_doc(ent['die']), tile_recs, names)   # OWNER 12-07: provisional, never signed_types
                 ent['abutment_credited'], ent['abutment_waiting'], ent['abutment_tiles'], ent['abutment_obligations'] = got[0], got[1], sorted(got[2]), got[3]
             except Exception as e:
                 errs.append('ABUTMENT %s: %s' % (d, e))
@@ -2503,7 +2503,7 @@ def carry_unreachable(new, old, retired=None, names=None):
         die = o.get('die') or ent.get('die')
         st, T = ent.get('signed_types'), ent.get('plan_types') or {}
         for k, refs in (o.get('signed_types') or {}).items() if st is not None else ():
-            if k in st or k not in T: continue
+            if k in st or k not in T or k in (o.get('abutment_credited') or {}): continue     # composed is never carried as signed
             keep = keep_refs(refs, die, (k, T[k]))
             if keep is None: continue
             st[k] = keep
