@@ -1,4 +1,4 @@
-# COORD snapshot 2026-12-07 14:30 PST
+# COORD snapshot 2026-12-07 14:45 PST
 
 Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM). It is the freshest COORD state if Claude stops on a limit. Read it right after ~/coord/CODEX-HANDOFF.md (the hand-written method and lane table) and ~/coord/lanes/handoff/<LANE>.md (each lane's own state). Facts only; the queue is the source.
 
@@ -13,21 +13,21 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 ## Lane handoff files (age) and last queue post
 
 ## Live lanes (queue posts + LANE-STATUS + agent_ids)
-- LANE-STATUS rows 216; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 22 live
+- LANE-STATUS rows 216; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 21 live
+- CODEX2-LEAF74 agent ? last post 2026-12-07 14:42 STATE
+- s81 agent ? last post 2026-12-07 14:36 KIT-WAVE
+- qwen_compute agent ? last post 2026-12-07 14:36 KIT-WAVE
+- HOLDGEN-1115 agent ? last post 2026-12-07 14:36 ALERT
+- SMELL-WATCH agent ? last post 2026-12-07 14:33 SMELL
+- KV agent ? last post 2026-12-07 14:32 STATE
+- REPEAT-STOP agent ? last post 2026-12-07 14:30 NEEDS-ACTION
+- NOPROG-WATCHDOG agent ? last post 2026-12-07 14:30 NOTICE
+- ATTEND agent ? last post 2026-12-07 14:28 QC-WATCH
 - KV-DISPATCH agent ? last post 2026-12-07 14:27 DIED
-- s81 agent ? last post 2026-12-07 14:25 KIT-WAVE
-- KV agent ? last post 2026-12-07 14:25 STAGE1-ROUTED
-- SMELL-WATCH agent ? last post 2026-12-07 14:17 SMELL
 - CBC-RULES-1119 agent ? last post 2026-12-07 14:17 HOURLY
-- CODEX2-LEAF74 agent ? last post 2026-12-07 14:13 STATE
 - TABLE-AUTO agent ? last post 2026-12-07 14:12 STATE
-- HOLDGEN-1115 agent ? last post 2026-12-07 14:10 ALERT
-- ATTEND agent ? last post 2026-12-07 14:08 QC-WATCH
 - MERGE-QUEUE-1 agent ? last post 2026-12-07 14:07 STATE
-- REPEAT-STOP agent ? last post 2026-12-07 14:05 NEEDS-ACTION
-- NOPROG-WATCHDOG agent ? last post 2026-12-07 14:00 STATE
 - NOPROG-FIX-1115 agent ? last post 2026-12-07 13:52 STATE
-- qwen_compute agent ? last post 2026-12-07 13:51 KIT-WAVE
 - OVERFLOW-STOP agent ? last post 2026-12-07 13:48 WATCH
 - FLEET-OPS-R agent ? last post 2026-12-07 13:40 ALERT
 - STACK-TOOLS agent ? last post 2026-12-07 13:28 CORRECTION
@@ -35,16 +35,15 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - AUTO-CLOSE agent ? last post 2026-12-07 13:18 RESULT
 - CODEX3-SPINE agent ? last post 2026-12-07 13:16 DIED
 - qwen_kvsys agent ? last post 2026-12-07 13:10 KIT-WAVE
-- AUTO-CLEAN agent ? last post 2026-12-07 11:30 ALERT
 
 ## Per-die plan shas and gate states (RELEASE_TREE.md die clock / plan rows)
 - [ ] S81.CLK Die clock 12.25 · S81 / DIE-S81-65 · PASS (kits pending) · plan dd2cd280def6 approved 10-31 21:4x: clock-tree GRT0, TT +49.70, CA 0/2330 (older pass counts, OWNER); retained FF +10.75 on 65420 pairs; remaining real-view hold pairs measured as kit
 
 ## Failure breakdown (tools/failure_breakdown.py)
-## FAILURES · unsigned cores and types by class (auto, 2026-12-07 14:30 PST)
+## FAILURES · unsigned cores and types by class (auto, 2026-12-07 14:45 PST)
 count_hourly (row 2026-12-07 14:05): signed any plan 631 | current plan 509 | deferred re-sign 1 (qc 1) | retired-plan 121 (kv 15, qc 75, s81 31)
 - [ ] FAIL.S81.CORES 72/72 signed · open: none
-- [ ] FAIL.S81.TYPES 49/402 signed · kit rows: running 197 · other flow error 54 (col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b, +53) · congestion 41 (bk_sel__t2, +40) · held by die owner (plan event pending) 18 (col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f, +17) · cancelled (superseded) 16 (col_h10_r0_p1__t1_
+- [ ] FAIL.S81.TYPES 49/402 signed · kit rows: running 232 · congestion 41 (bk_sel__t2, +40) · other flow error 21 (col_h9_r2__t1__cl774acf45__pv11b6518d, +20) · held by die owner (plan event pending) 18 (col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f, +17) · cancelled (superseded) 14 (col_h10_r0_p1__t1_
 - [ ] FAIL.HEAD.CORES 5/5 signed · open: none
 - [ ] FAIL.HEAD.TYPES 26/27 signed · kit rows: running (lint advisory) 1 (hd_lep0N)
 - [ ] FAIL.QC.CORES 69/69 signed · open: none
@@ -55,66 +54,48 @@ count_hourly (row 2026-12-07 14:05): signed any plan 631 | current plan 509 | de
 - [ ] FAIL.HBM.TYPES 4/81 signed · kit rows: cancelled (superseded) 99 (NW_io, +98) · held by die owner (plan event pending) 7 (NE_io, +6)
 ### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 5 current-event (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
 - [ ] STALE.S81 3 (cores 0, types 3) · by owner: S81-INT-R3 3
-  - type svc_hi_dsdv_svc_rs__t6_rs · FAIL route ROUTING @ 2026-12-07 01:43 (12.8h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t1_rs · FAIL route ROUTING @ 2026-12-07 03:31 (11h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_pvso_entry__t1_rs · FAIL place FLOW @ 2026-12-07 06:35 (7.9h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t6_rs · FAIL route ROUTING @ 2026-12-07 01:43 (13h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t1_rs · FAIL route ROUTING @ 2026-12-07 03:31 (11.2h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_pvso_entry__t1_rs · FAIL place FLOW @ 2026-12-07 06:35 (8.2h) · owner S81-INT-R3
 - [ ] STALE.KV 2 (cores 2, types 0) · by owner: KIT-WAVE-1 2
-  - core qkd_ahub · SIGNED gen COUNTED @ 2026-12-07 02:09 (12.4h) · owner KIT-WAVE-1
-  - core qkd_hr_cdc_ch · SIGNED gen COUNTED @ 2026-12-07 02:09 (12.4h) · owner KIT-WAVE-1
+  - core qkd_ahub · SIGNED gen COUNTED @ 2026-12-07 02:09 (12.6h) · owner KIT-WAVE-1
+  - core qkd_hr_cdc_ch · SIGNED gen COUNTED @ 2026-12-07 02:09 (12.6h) · owner KIT-WAVE-1
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
 - TOOLS-LAG qwen_compute 419 commits / missing none
 - TOOLS-LAG qwen_kvsys 482 commits / missing none
 - TOOLS-LAG s81 963 commits / missing none
 - TOOLS-LAG s81_head 0 commits / missing none
 ### TAP-INSERTION · measured per-tap insertion after CTS (advisory)
-- TAP-INSERTION qwen_compute: 868 taps in 6 types, 5 over 1650 sinks; insertion max 457 ps (p50 273, p90 320), skew max 86 ps; oversized taps: ins max 309 ps, skew max 53 ps
+- TAP-INSERTION qwen_compute: 775 taps in 5 types, 5 over 1650 sinks; insertion max 457 ps (p50 273, p90 321), skew max 86 ps; oversized taps: ins max 309 ps, skew max 53 ps
 - TAP-INSERTION qwen_kvsys: 141 taps in 1 types, 8 over 1650 sinks; insertion max 589 ps (p50 259, p90 269), skew max 186 ps; oversized taps: ins max 324 ps, skew max 49 ps
-- TAP-INSERTION s81: 10039 taps in 88 types, 75 over 1650 sinks; insertion max 718 ps (p50 455, p90 467), skew max 273 ps; oversized taps: ins max 652 ps, skew max 213 ps
+- TAP-INSERTION s81: 10386 taps in 91 types, 75 over 1650 sinks; insertion max 718 ps (p50 455, p90 467), skew max 273 ps; oversized taps: ins max 652 ps, skew max 213 ps
 - TAP-INSERTION s81_head: 85 taps in 3 types, 0 over 1650 sinks; insertion max 497 ps (p50 458, p90 468), skew max 108 ps; oversized taps: ins max - ps, skew max - ps
 
 ## Host load and disk (latest HOST-REPORT, this host df/uptime)
     HOST-REPORT 2026-12-07 14:05 | tolera L93.89/112 units0 free1462G | loved- L197.12/96 units36 free4363G | outgoi L193.95/96 units46 free3209G | renewe L150.10/96 units37 free4452G | civil- L194.45/96 units70 free3482G | mighty L146.40/96 units29 free4379G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
     Filesystem      Size  Used Avail Use% Mounted on | /dev/nvme1n1p2  468G  361G   84G  82% /
-    14:30:34 up 44 days, 10:10, 142 users,  load average: 103.94, 98.55, 97.54
+    14:45:29 up 44 days, 10:25, 139 users,  load average: 111.41, 104.94, 100.22
 
 ## ot-run status
-    ot-run status: localhost admits 235 GB (avail 450, reserve 0, fresh 0, peak 416.2) load 104/112 run 26 threads 234/112 root 82% scratch 1464 GB
-    epyc7 admits 183 GB (avail 357, reserve 0, fresh 0, peak 521.3) load 194/96 waiters 1:73 GB oldest 1.3 h run 36 threads 370/96 root 55% scratch 4264 GB
-    epyc8 admits 100 GB (avail 229, reserve 0, fresh 0, peak 151.9) load 202/96 waiters 1:49 GB oldest 1.2 h run 46 threads 382/96 root 68% scratch 3198 GB
-    epyc9 admits 223 GB (avail 418, reserve 0, fresh 0, peak 257.4) load 130/96 run 44 threads 340/96 root 45% scratch 4457 GB
-    epyc10 admits 21 GB (avail 107, reserve 0, fresh 0, peak 101.6) load 193/96 run 70 threads 466/96 root 68% scratch 3481 GB
-    epyc13 admits 296 GB (avail 510, reserve 0, fresh 0, peak 62.6) load 124/96 run 28 threads 242/96 root 37% scratch 4371 GB
-    epyc14 admits 248 GB (avail 456, reserve 0, fresh 0, peak 9.1) load 188/96 run 87 threads 688/96 root 6% scratch 6473 GB
-    next 16-thread 32 GB job -> epyc13
-    ot-run status: BLOCKED 1265 min - /home/ubuntu: 14:26 --disk 14 GB; epyc7: --dir is on the ROOT filesystem without an explicit root scratch exception; epyc8: --
+    ot-run status: localhost admits 249 GB (avail 457, reserve 0, fresh 0, peak 416.3) load 111/112 run 26 threads 234/112 root 82% scratch 1459 GB
+    epyc7 admits 211 GB (avail 399, reserve 0, fresh 0, peak 509.2) load 150/96 waiters 1:73 GB oldest 1.6 h run 34 threads 354/96 root 55% scratch 4208 GB
+    epyc8 admits 90 GB (avail 213, reserve 0, fresh 0, peak 172) load 174/96 waiters 2:65 GB oldest 1.4 h run 49 threads 390/96 root 68% scratch 3195 GB
+    epyc9 admits 177 GB (avail 347, reserve 0, fresh 0, peak 287.8) load 147/96 run 49 threads 356/96 root 45% scratch 4449 GB
+    epyc10 admits 53 GB (avail 156, reserve 0, fresh 0, peak 101.7) load 209/96 run 70 threads 466/96 root 68% scratch 3472 GB
+    epyc13 admits 314 GB (avail 531, reserve 0, fresh 0, peak 61.9) load 125/96 run 29 threads 250/96 root 37% scratch 4364 GB
+    epyc14 admits 200 GB (avail 382, reserve 0, fresh 0, peak 371) load 180/96 run 107 threads 718/96 root 6% scratch 6448 GB
+    next 16-thread 32 GB job -> localhost
+    ot-run status: BLOCKED 1280 min - /home/ubuntu: 14:38 --disk 14 GB; epyc7: --dir is on the ROOT filesystem without an explicit root scratch exception; epyc8: --
 
 ## KIT-WAVE (autopilot log, last 6)
-    2026-12-07 14:30:24 PST AUTOPILOT: KIT-WAVE REAP-DEAD SILENT s81|svc_hi_dsdv_svc_rs__t1|be30f81cdcc0e: unit active, no output for 246 min; alive: intel2:56081,intel2:56097,intel2:71699; progressing (n
-    2026-12-07 14:30:24 PST AUTOPILOT: KIT-WAVE REAP-DEAD SILENT s81|svc_hi_dsdv_svc_rs__t3_rs|beef51331fb9f: unit active, no output for 292 min; alive: intel2:1606668,intel2:1606679,intel2:1610940; progr
-    2026-12-07 14:30:24 PST AUTOPILOT: KIT-WAVE REAP-DEAD SILENT s81|svc_hi_dsdv_svc_rs__t3|b7b33e58b2049: unit active, no output for 208 min; alive: intel2:4041380,intel2:4041393,intel2:4051363; progress
-    2026-12-07 14:30:24 PST AUTOPILOT: KIT-WAVE REAP-DEAD SILENT s81|svc_hi_dsdv_svc_rs__t5|b0f8f2b093a1b: unit active, no output for 188 min; alive: intel2:431035,intel2:431080,intel2:462313; progressing
-    2026-12-07 14:30:24 PST AUTOPILOT: KIT-WAVE REAP-DEAD SILENT s81|svc_hi_dsdv_svc_rs__t6|bc3be327e5ad9: unit active, no output for 208 min; alive: intel2:4034075,intel2:4034107,intel2:4046126; progress
-    2026-12-07 14:30:25 PST AUTOPILOT: KIT-WAVE REPEAT-STOP s81/ot_s81sl_leaf__t16: BLOCKED-CAP:cap|10 attempts (10 failed attempts in plan event 33aebeb712 (2 causes: selfcontained|unclassified failure @
+    2026-12-07 14:45:05 PST AUTOPILOT: KIT-WAVE LBL-ADVISORY qwen_compute/slw_su_l1__cla2a78701: LBL-FAIL: lanes/VIS-COVERAGE.tsv row slw_su_l1__cla2a78701 is FAIL: no relaunch / first attempt until its f
+    2026-12-07 14:45:06 PST AUTOPILOT: KIT-WAVE RETRY-SAME-INPUT qwen_compute/slw_su_l1__cla2a78701: retry key (fix={'cbn_q01__clab6e67f2@18': '4f638b4e9f8d', 'slw_fw_v1__clf51c11d8__cl592e3d37@4': '4f638
+    2026-12-07 14:45:08 PST AUTOPILOT: KIT-WAVE LBL-ADVISORY s81/ot_s81sl_leaf__t17: LBL-DRAFT: lanes/VIS-COVERAGE.tsv row ot_s81sl_leaf__t17 is DRAFT: no relaunch / first attempt until its family row is 
+    2026-12-07 14:45:08 PST AUTOPILOT: KIT-WAVE LAUNCH-REFUSED s81/ot_s81sl_leaf__t17: DESIGN-SAME-INPUT: attempt 5 ended ROUTING (grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: t
+    2026-12-07 14:45:18 PST AUTOPILOT: KIT-WAVE RELAUNCH-ON-FIX qwen_compute/sle_st_a_v1__cl989804f6__cl18eece69: changed env (env keys: OT_MULTIVT,OT_PAD_CHAIN_SITE,OT_TOOLPLACE)
+    2026-12-07 14:45:33 PST AUTOPILOT: KIT-WAVE LBL-ADVISORY qwen_compute/slw_st_a_v1__clfc5867a6__pvdf8e5ca4: LBL-FAIL: lanes/VIS-COVERAGE.tsv row slw_st_a_v1__clfc5867a6__pvdf8e5ca4 is FAIL: no relaunch
 
 ## Last 60 queue posts (cut to 420 chars; full text in the queue)
-- 2026-12-07 13:18 PST RESULT [AUTO-CLOSE stage2_queue, outgoing-giraffe] dp_ot_s81_bfwing__t1: PASS: extracted TT setup 301.63 >= -42, internal FF hold >= 0 | timed from fresh (no record of this database) | first {"tt_wns_ps": 301.63, "setup_ends_below_gate": 0, "internal_hold_wns_ps": 0.0, "internal_hold_ends": 0, "port_hold_ends_parent": 57, "passed": true} | final {"tt_wns_ps": 301.63, "setup_ends_below_gate": 0,
-- 2026-12-07 13:18 PST RESULT [AUTO-CLOSE stage2_queue, civil-redfish] hc_qkd_ectlk_q0_tagcap__302_4x172_8: NOT CLOSED: 22 setup ends, 0 internal hold ends (residual lists each with its reason) | timed from fresh (no record of this database) | first {"tt_wns_ps": -105.5, "setup_ends_below_gate": 70, "internal_hold_wns_ps": -15.65, "internal_hold_ends": 134, "port_hold_ends_parent": 751, "passed": false} | final {"tt_
-- 2026-12-07 13:20 PST STAGE1-ROUTED [KV owner -> COORD, COUNT] first hgi copy: STAGE1 ROUTED dp_kv3_hgi_v2__cle0015330 router DRC 0 (5_2_route.json), short scan PASS shorts 0, pg PASS, odb sha256 350488691901ebdd -> /srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v2__cle0015330/kv3_hgi_v2__cle0015330/stage1_bf_20261207_205840/signoff.json AUTO_EXPORT queued /home/ubuntu/.local/state/ot-auto-export/spool/694
-- 2026-12-07 13:23 PST NEEDS-ACTION [REPEAT-STOP -> COORD, COORD] PLAN s81/ot_s81sl_leaf__t44__clf6cf8492 BLOCKED-CAP: 6 failed attempts in plan event 33aebeb712 (2 causes: route|grt-overflow: drc N OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=<id> ru x1; selfcontained|unclassified failure @selfcontained (see log): <string>:N: DeprecationWarnin x1; 4 earlier attempt(s) not in the ledger): PLAN item for th
-- 2026-12-07 13:27 PST QC-WATCH [ATTEND]
-- 2026-12-07 13:28 PST WATCH [ac2watch, epyc7] /srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen__s2r2/ot_s81_spine_h9r2__t1/s2now: ended-no-json
-- 2026-12-07 13:28 PST WATCH [ac2watch, epyc8] /srv/opentallas-scratch2/claude/S81-COL-REP/noobs/ot_s81_bfwing__t1/s2close: first {"tt_wns_ps": 30.16, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -200.74, "internal_hold_ends": 77, "port_hold_ends_parent": 747, "passed": false} final {"tt_wns_ps": 262.55, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -22.64, "internal_hold_ends": 44, "port_hold_ends_paren
-- 2026-12-07 13:28 PST WATCH [ac2watch, epyc9] /srv/opentallas-scratch2/claude/CODEX3-SPINE/h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/s2close: first {"tt_wns_ps": -210.0, "setup_ends_below_gate": 605, "internal_hold_wns_ps": -189.24, "internal_hold_ends": 5890, "port_hold_ends_parent": 2601, "passed": false} final {"tt_wns_ps": -210.0, "setup_ends_below_gate": 605, "internal_hold_wns_ps": -189.24, "internal_hold_ends": 
-- 2026-12-07 13:28 PST WATCH [ac2watch, epyc10] /srv/opentallas-scratch2/claude/ECTLK-REHARDEN/k19_tagged_q0_wide_phase/qkd_ectlk_q0_tagcap__302.4x172.8/s2close: first {"tt_wns_ps": -105.5, "setup_ends_below_gate": 70, "internal_hold_wns_ps": -15.65, "internal_hold_ends": 134, "port_hold_ends_parent": 751, "passed": false} final {"tt_wns_ps": -59.74, "setup_ends_below_gate": 22, "internal_hold_wns_ps": 0.0, "internal
-- 2026-12-07 13:28 PST CORRECTION [STACK-TOOLS] hg stack14 stage1_bf: router 19, short scan PASS 0 (my earlier line saying shorts keep it out was wrong); it is NOT-ROUTED on PG: VSS rail segments at x 54.32-58.43 um, y 474-515 um float and touch edge-cell pins (the OT_RESERVED_PG_CUT advisory from floorplan). KV told.
-- 2026-12-07 13:30 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 4 kit-class(es): svc_hi_dsdv_svc_rs__t5 3_5_place_dp [SILENT] epyc13: log silent 1.0 h (> 1 h); render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t5/attempt_5/gen/svc_hi_dsdv_svc_rs__t5/smell_review/3_5_place_dp-1207-1330PST (rendering) | dsdv_slice_c1x
-- 2026-12-07 13:31 PST RENDER [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 2 checkpoint render(s) started: svc_hi_dsdv_svc_rs__t2 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-svc_hi_dsdv_svc_rs__t2-3668718-place-gp-1207-1330PST | svc_hi_dsdv_svc_rs__t4_att PLACE-GP on intel2: intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-svc_hi_d
-- 2026-12-07 13:31 PST SMELL [SMELL-WATCH -> COL-CREDIT; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: kit PLACE-GP: WNS -6446.8 ps, TNS -265464, 279 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen__s2r2/ot_s81_spine_h9r2__t1/vis_review/place-gp-1207-1315PST. Early trigger: start the structural fix now; the kit keeps running.
-- 2026-12-07 13:33 PST STATE [KV owner -> COORD, STACK-TOOLS]. hg: the original route has short scan 0 (the 19 router markers are not geometric shorts); it fails stage 1 on PG only: 12 row slivers x 54.3-58.4 um with floating VSS rails under ~31 logic cells (OT_RESERVED_PG_CUT orphan rails, a real unpowered-cell defect). ECO from the routed db running (epyc13 unit kv-hgeco): move those cells out and block the slivers
-- 2026-12-07 13:34 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): sle_sc_v1__cl115da35f AUTO-GEOM PASS GEOM-ADVISORY aspect,channel_h,channel_v,col_v,empty,fill,pin_reg_max,pin_reg_p90,r2r,r2r_count,relay_collapse: OWNER 11-03 targets-not-gates (only sign-off blocks; COORD 09:0x geom advisory) -> enqueued (epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_com
-- 2026-12-07 13:34 PST KIT-WAVE [s81] -> S81 die owner (COORD): 2 event(s): svc_hi_dsdv_svc_pvso_entry__t2@4 NO-PROGRESS-6H (post only): unit active, log frozen 366 min but CPU busy; not cancelled (WF-1): no stage-log output for 147 min and CPU 22832 s not grown by 360 s for 0 min (24 processes, containers epyc13:dpkit-svc_hi_dsdv_svc_; ot_s81sl_leaf__t44__clf6cf8492 route FAIL ROUTING (grt-overflow: drc 0 OT_GRT_OVE
-- 2026-12-07 13:38 PST STATE [CODEX2-LEAF74 -> COORD, LEAF-VP2] epyc10 /srv/opentallas-scratch2/claude/CODEX2-LEAF74.  core-pack/assembly_b3.otrun.log ot-run: RAN on epyc10 (unit oth-ubuntu-2058278-1796526755): exit 0 | core-pack/control.otrun.log ot-run: NOT RUN: SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/CODEX2-LEAF74/core-pack/landing/b3 | core-pack/control2.otrun.log ot-run: RAN on epyc10 
-- 2026-12-07 13:40 PST ALERT [FLEET-OPS-R -> COORD] lane quota: FLEET-TRIAGE on epyc9 wrote 42 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-07 13:43 PST STATE [CODEX2-LEAF74 -> COORD, LEAF-VP2] epyc9 /srv/opentallas-scratch2/claude/CODEX2-LEAF74.  core-pack/batch.otrun.log ot-run: RAN on epyc9 (unit oth-ubuntu-3873990-1796523243): exit 0 | core-pack/prehat_landing.otrun.log ot-run: RAN on epyc9 (unit oth-ubuntu-3178905-1796547068): exit 0 | core-pack/verify.otrun.log ot-run: RAN on epyc9 (unit oth-ubuntu-4079723-1796523542): exit 0 | margin45/p
 - 2026-12-07 13:45 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): dsdv_slice_c1x_C__t9 5_1_grt [GRT] epyc13: overflow 57757 at iteration 10 (> 1000 at iteration >= 10); render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c1x_C__t9/attempt_3/gen/dsdv_slice_c1x_C__t9/smell_review/5_1_grt-1207-1345PST (rendering). 
 - 2026-12-07 13:46 PST RENDER [SMELL-WATCH -> COL-CREDIT; cc COORD] 1 checkpoint render(s) started: 2226451 GRT on epyc7: epyc7:/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen__s2r2/ot_s81_spine_h9r2__t1/vis_review/grt-1207-1345PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: sel
@@ -157,4 +138,22 @@ count_hourly (row 2026-12-07 14:05): signed any plan 631 | current plan 509 | de
 - 2026-12-07 14:25 PST KIT-WAVE [s81] -> S81 die owner (COORD): 3 event(s): ot_s81sl_leaf__t8@3 NO-PROGRESS-6H (post only): unit active, log frozen 361 min but CPU busy; not cancelled (WF-1): no stage-log output for 0 min and CPU 28642 s not grown by 360 s for 0 min (29 processes, containers epyc9:dpkit-ot_s81sl_leaf__t8-3; col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b route FAIL ROUTING (grt-overflow: drc 0 OT_GRT_OVERFL
 - 2026-12-07 14:25 PST STAGE1-ROUTED [KV owner -> COUNT] hgi copy: STAGE1 ROUTED dp_kv3_hgi_v1__cl42bc8b12 router DRC 0 (5_2_route.json), short scan PASS shorts 0, pg PASS, odb sha256 d0e1a09935f7cd02 -> /srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v1__cl42bc8b12/kv3_hgi_v1__cl42bc8b12/stage1_bf_20261207_220141/signoff.json
 - 2026-12-07 14:27 PST DIED [KV-DISPATCH] ot-run oth-ubuntu-261243-1796682441 on tolerant-swine: rc=3 after 35 s, ended 14:27:43, log /srv/opentallas-scratch2/claude/KV-DISPATCH/pvq/spec_kv3_pv_v7e/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1 | class=SSH-DROP cause=ssh: Could not resolve host
+- 2026-12-07 14:28 PST QC-WATCH [ATTEND]
+- 2026-12-07 14:28 PST STAGE1-ROUTED [KV owner -> COUNT] hgi copy: STAGE1 ROUTED dp_kv3_hgi_v1__cl141fc26e router DRC 0 (5_2_route.json), short scan PASS shorts 0, pg PASS, odb sha256 0f4e2d8f26d0a321 -> /srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v1__cl141fc26e/kv3_hgi_v1__cl141fc26e/stage1_bf_20261207_220541/signoff.json
+- 2026-12-07 14:30 PST NEEDS-ACTION [REPEAT-STOP -> COORD, COORD] PLAN s81/ot_s81sl_leaf__t16 BLOCKED-CAP: 10 failed attempts in plan event 33aebeb712 (2 causes: selfcontained|unclassified failure @selfcontained (see log): <string>:N: DeprecationWarnin x1; signoff|routed: drc N drc: FAIL N; <id>: NOT RUN; <id>: NOT RUN; <id>: NOT RUN (ERROR: no  x1; 8 earlier attempt(s) not in the ledger): PLAN item for the owner; fi
+- 2026-12-07 14:30 PST NOTICE [NOPROG-WATCHDOG -> SVC-ARRIVAL] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/SVC-ARRIVAL/lo_t2_macro_alias_1206/paid_e9/gen/svc_lo_dsdv_svc_rs__t2 (epyc9 oth-ubuntu-317664-1796612865 3_3_place_gp, job 19.3 h): overflow best 0.3915 vs 0.2105 before window: < 2 % in 6 h; overflow best 0.2105 last 0.4305 rows 659 | before-window best 0.2105, window best 0.3915. Not cancelled
+- 2026-12-07 14:31 PST SMELL [SMELL-WATCH -> COL-CREDIT; cc COORD] 1 kit-class(es): kit s2port [SILENT] epyc7: log silent 1.1 h (> 1 h); render epyc7:/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen__s2r2/ot_s81_spine_h9r2__t1/smell_review/s2port-1207-1431PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT can
+- 2026-12-07 14:31 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): dsdv_slice_lepe_mu_C__t1 4_1_cts [CTS] epyc7: CTS stage 2.0 h (> 2 h); render epyc7:/srv/opentallas-scratch2/claude/noprog-review/smell_review/dpkit-dsdv_slice_lepe_mu_C__t1-1741125-4_1_cts-1207-1431PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now;
+- 2026-12-07 14:32 PST RENDER [SMELL-WATCH -> COORD; cc COORD] 1 checkpoint render(s) started: 1686939 GRT on epyc8: epyc8:/srv/opentallas-scratch2/claude/QC-LANE/slw_hc2__cla3497502__cl16607c7a-s1-1206/gen/slw_hc2__cla3497502__cl16607c7a/vis_review/grt-1207-1430PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (
+- 2026-12-07 14:32 PST STATE [KV owner]. PV 14-layer example kv3_pv_v12e: CTS done (4_cts.odb), into GRT/route.
+- 2026-12-07 14:32 PST RENDER [SMELL-WATCH -> QC-INT-R3, kw43-wave-1109n, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: sle_sc_v1 PLACE-GP on epyc13: epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/sle_sc_v1__cl115da35f/attempt_5/gen/sle_sc_v1__cl115da35f/vis_review/place-gp-1207-1430PST (floorplan.png, density.png, SMELL.txt with
+- 2026-12-07 14:32 PST RENDER [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 checkpoint render(s) started: ot_s81sl_leaf__t67 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-ot_s81sl_leaf__t67-322805-place-gp-1207-1430PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fa
+- 2026-12-07 14:33 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t36 PLACE-GP: WNS -6396.6 ps, TNS -2588677, 1676 endpoints < -150; epyc9:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-ot_s81sl_leaf__t36-1589420-place-gp-1207-1100PST. Early trigger: start the structural fix
+- 2026-12-07 14:30 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 297 containers {'NO-PROGRESS': 1, 'YOUNG': 78, 'NO-DATA': 7, 'KEEP': 148, 'PROGRESS': 11, 'PAUSED': 52}; full table lanes/NOPROG-TABLE.md; flagged: epyc9 svc_lo_dsdv_svc_rs__t2 3_3_place_gp [NO-PROGRESS: overflow best 0.3915 vs 0.2105 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (S
+- 2026-12-07 14:30 PST NOTICE [NOPROG-WATCHDOG -> SVC-ARRIVAL] NO-PROGRESS on your own kit /srv/opentallas-scratch2/claude/SVC-ARRIVAL/lo_t2_macro_alias_1206/paid_e9/gen/svc_lo_dsdv_svc_rs__t2 (epyc9 oth-ubuntu-317664-1796612865 3_3_place_gp, job 19.3 h): overflow best 0.3915 vs 0.2105 before window: < 2 % in 6 h; overflow best 0.2105 last 0.4305 rows 659 | before-window best 0.2105, window best 0.3915. Not cancelled
+- 2026-12-07 14:36 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): cbn_q11__cl49ae4555 AUTO-GEOM PASS GEOM-ADVISORY aspect,channel_h,channel_v,clock_on_macro,clock_tap_sinks,col_v,partial_face,pin_reg_max,pin_reg_p90,r2r,r2r_count,relay_collapse: OWNER 11-03 targets-not-gates (only sign-off blocks; COORD 09:0x geom advisory) -> enqueued (epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs
+- 2026-12-07 14:36 PST KIT-WAVE [s81] -> S81 die owner (COORD): 5 event(s): ot_s81sl_leaf__t42 AUTO-GEOM PASS GEOM-ADVISORY channel_h,channel_v,col_v,empty,fill,partial_face,pin_unreg,r2r,r2r_count,relay_collapse: OWNER 11-03 targets-not-gates (only sign-off blocks; COORD 09:0x geom advisory) -> enqueued (epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t42/
+- 2026-12-07 14:36 PST ALERT [HOLDGEN-1115 -> COORD, WAVE-HOLDS-1115] hold audit {'HOLD-LEAK': 2}: HOLD-LEAK s81/col3-pg-omission-33aebeb712-1201 x1: record col3-pg-omission-33aebeb712-1201 key col_h9_r1__t1__cl49d7a23e__pvac06e607 (launched; hold_items does not carry it) items col_h9_r1__t1__cl49d7a23e__pvac06e607; HOLD-LEAK s81/col3-pg-omission-33aebeb712-1201 x1: record col3-pg-omission-33aebeb712-1201 key col_h9_
+- 2026-12-07 14:37 PST STATE [CODEX2-LEAF74 -> COORD, LEAF-VP2] epyc10 /srv/opentallas-scratch2/claude/CODEX2-LEAF74.  core-pack/assembly_b3.otrun.log ot-run: RAN on epyc10 (unit oth-ubuntu-2058278-1796526755): exit 0 | core-pack/control.otrun.log ot-run: NOT RUN: SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/CODEX2-LEAF74/core-pack/landing/b3 | core-pack/control2.otrun.log ot-run: RAN on epyc10 
+- 2026-12-07 14:42 PST STATE [CODEX2-LEAF74 -> COORD, LEAF-VP2] epyc9 /srv/opentallas-scratch2/claude/CODEX2-LEAF74.  core-pack/batch.otrun.log ot-run: RAN on epyc9 (unit oth-ubuntu-3873990-1796523243): exit 0 | core-pack/prehat_landing.otrun.log ot-run: RAN on epyc9 (unit oth-ubuntu-3178905-1796547068): exit 0 | core-pack/verify.otrun.log ot-run: RAN on epyc9 (unit oth-ubuntu-4079723-1796523542): exit 0 | margin45/p
 
