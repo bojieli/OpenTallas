@@ -1,2 +1,3 @@
 - 2026-12-07 00:40 PST DONE [ORPHANS] ot-push-main otpush-tolerant-swine-166388 on tolerant-swine: rc=0 after 672 s, ended 00:40:42, log /home/ubuntu/tmp/orphans/push.out, cmd: ot-push-main 
 - 2026-12-07 01:07 PST DONE [ORPHANS] ot-push-main otpush-tolerant-swine-2293930 on tolerant-swine: rc=0 after 60 s, ended 01:07:19, log /home/ubuntu/tmp/orphans/push2.out, cmd: ot-push-main 
+- 2026-12-07 01:29 PST DONE [ORPHANS] ot-run oth-ubuntu-1766843-1796635391 on tolerant-swine: rc=0 after 414 s, ended 01:29:58, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/ORPHANS/pgview_kv3_hub_C/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1
