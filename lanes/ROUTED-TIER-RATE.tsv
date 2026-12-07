@@ -404,3 +404,8 @@
 2026-12-07 07:05 qc signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
 2026-12-07 07:05 kv signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
 2026-12-07 07:05 hbm signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-07 07:16 s81 provisional_tile_composed=12 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-07 07:16 head provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-07 07:16 qc provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-07 07:16 kv provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
+2026-12-07 07:16 hbm provisional_tile_composed=0 (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)
