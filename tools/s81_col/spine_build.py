@@ -95,17 +95,21 @@ def defined(text):
     return set(re.findall(r'^\s*module\s+(\w+)', text, re.M))
 
 
-def rtl_closure(rtlkit, rtl_root):
+def rtl_closure(rtlkit, rtl_root, extra_roots=()):
     """modules the kit RTL instantiates but nothing in rtlkit defines (the clock-landing monitors of landing spines, a FIFO, ...): find each
     `module NAME` under rtl_root, copy that file into rtlkit, repeat until closed.  -> [files copied].  Hard-core/ROM masters are skipped."""
     import shutil
     copied = []
     while True:
         txt = ''.join(open(os.path.join(rtlkit, f), errors='replace').read() for f in sorted(os.listdir(rtlkit)) if f.endswith(('.sv', '.v')))
-        missing = sorted(m for m in instantiated(txt) - defined(txt) if not m.startswith(MACRO_PREFIX))
+        missing = sorted(m for m in instantiated(txt) - defined(txt) if not m.startswith(MACRO_PREFIX) and '_ASAP7_75t_' not in m)   # library cells: liberty
         new = []
         for m in missing:
-            hit = subprocess.run(['grep', '-rlE', '^\\s*module\\s+%s\\b' % m, rtl_root, '--include=*.sv', '--include=*.v'], capture_output=True, text=True).stdout.split()
+            hit = subprocess.run(['grep', '-rlE', '^\\s*module\\s+%s\\b' % m, rtl_root, *[r for r in extra_roots if os.path.isdir(r)], '--include=*.sv', '--include=*.v'], capture_output=True, text=True).stdout.split()
+            # several files may define the name (collected slice sources carry private copies with other parameters: ot_s81_land without
+            # GSLOT, h9r0 12-06): the file named after the module wins, then the shortest path
+            hit = [f for f in hit if not os.path.basename(f).startswith('tb_')]   # a testbench's private model is never the definition
+            hit.sort(key=lambda f: (os.path.splitext(os.path.basename(f))[0] != m, len(f), f))
             if hit and os.path.basename(hit[0]) not in os.listdir(rtlkit): new.append(hit[0])
         if not new: return copied
         for f in sorted(set(new)):
@@ -115,6 +119,14 @@ def rtl_closure(rtlkit, rtl_root):
             for f in sorted(set(new)):
                 q = os.path.abspath(os.path.join(rtlkit, os.path.basename(f)))
                 if q not in have: o.write(q + '\n')
+
+
+def cut_clocks(work):
+    """forwarded input clocks of the cut spine = every bus_map net named i_fclk_in_*.  The cut's bus map is authoritative (the region netlist names
+    them differently); one left inside a data bus gets no clock and global routing stops at OT_VCLK_MEASURED_HOLD (h9r2 12-06, SPINE-H10 L1)."""
+    try: d = json.load(open(os.path.join(work, 'spine_rtl', 'bus_map.json')))
+    except (OSError, ValueError): return []
+    return sorted({n[0][2:] for e in d.values() for n in e.get('nets', []) if n[0].startswith('i_fclk_in_')})
 
 
 def proof_ok(work):
@@ -156,9 +168,11 @@ def main(argv=None):
     else:
         if subprocess.call(cmds['cut']): raise SystemExit('cut/proof failed')
         if not proof_ok(p['work']): raise SystemExit('recompose proof is not rc 0: %s/proof/cut-equivalence.json' % p['work'])
+    clocks = cut_clocks(p['work']); print('forwarded clocks of the cut', clocks or 'none')
+    cmds = commands(kind, member, root, a.tmpl_kit or os.path.join(root, 'tmpl'), clocks)
     if os.path.exists(os.path.join(p['kit'], 'mini_spine.json')): print('RESUME kit reused', p['kit'])
     elif subprocess.call(cmds['kit']): raise SystemExit('spine_tile_kit failed')
-    added = rtl_closure(os.path.join(p['kit'], 'rtlkit'), os.path.join(os.environ.get('OT_GEN_WT', REPO), 'rtl'))
+    added = rtl_closure(os.path.join(p['kit'], 'rtlkit'), os.path.join(os.environ.get('OT_GEN_WT', REPO), 'rtl'), [os.path.join(p['work'], 'kitrtl')])
     print('RTL closure added', added or 'nothing')
     if subprocess.call(cmds['gen'], env=dict(os.environ, OT_GEN_WT=os.environ.get('OT_GEN_WT', REPO))): raise SystemExit('gen.py phys failed')
     print('KIT READY', p['gen']); print(launch_line(root, kind)); return 0

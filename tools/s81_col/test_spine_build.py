@@ -76,3 +76,32 @@ def test_rtl_closure_adds_the_landing_modules(tmp_path):
     assert sorted(got) == ['ot_dp_clk_landing.sv', 'ot_meso_fifo.sv']       # the macro master is skipped
     assert (kit / 'ot_meso_fifo.sv').exists() and 'ot_dp_clk_landing.sv' in (kit / 'files.f').read_text()
     assert S.rtl_closure(str(kit), str(tmp_path / 'rtl')) == []
+
+
+def test_forwarded_clocks_come_from_the_cut_bus_map(tmp_path):
+    (tmp_path / 'spine_rtl').mkdir()
+    (tmp_path / 'spine_rtl' / 'bus_map.json').write_text(json.dumps({'input_misc_in': {'nets': [['i_fclk_in_cland_dn_0', 0, 1], ['i_cland_dn_ready_0', 1, 1], ['i_fclk_in_ft1_i', 2, 1]]}}))
+    assert S.cut_clocks(str(tmp_path)) == ['fclk_in_cland_dn_0', 'fclk_in_ft1_i']
+    assert S.cut_clocks(str(tmp_path / 'none')) == []
+
+
+def test_rtl_closure_finds_the_cut_helper_module(tmp_path):
+    kit = tmp_path / 'rtlkit'; kit.mkdir(); (tmp_path / 'rtl').mkdir(); wk = tmp_path / 'kitrtl'; wk.mkdir()
+    (kit / 'top.sv').write_text('module top (input clk);\n  ot_h9r0_aff #(.W(1)) u_a (.ck(clk));\nendmodule\n'); (kit / 'files.f').write_text(str(kit / 'top.sv') + '\n')
+    (wk / 'ot_h9r0_aff.sv').write_text('module ot_h9r0_aff #(parameter integer W = 1) (input wire ck);\nendmodule\n')
+    assert S.rtl_closure(str(kit), str(tmp_path / 'rtl'), [str(wk)]) == ['ot_h9r0_aff.sv']
+
+
+def test_rtl_closure_prefers_the_file_named_after_the_module(tmp_path):
+    kit = tmp_path / 'rtlkit'; kit.mkdir(); r = tmp_path / 'rtl'; (r / 'a').mkdir(parents=True); (r / 'z').mkdir()
+    (kit / 'top.sv').write_text('module top (input clk);\n  ot_s81_land #(.GSLOT(1)) u_l (.ck(clk));\nendmodule\n'); (kit / 'files.f').write_text(str(kit / 'top.sv') + '\n')
+    (r / 'a' / 'pool_main.sv').write_text('module ot_s81_land (input wire ck);\nendmodule\n')
+    (r / 'z' / 'ot_s81_land.sv').write_text('module ot_s81_land #(parameter integer GSLOT = 0) (input wire ck);\nendmodule\n')
+    assert S.rtl_closure(str(kit), str(r)) == ['ot_s81_land.sv']
+
+
+def test_rtl_closure_skips_library_cells_and_testbench_models(tmp_path):
+    kit = tmp_path / 'rtlkit'; kit.mkdir(); r = tmp_path / 'rtl'; r.mkdir()
+    (kit / 'top.sv').write_text('module top (input clk);\n  ICGx1_ASAP7_75t_R u_g (.CLK(clk));\n  ot_x u_x (.ck(clk));\nendmodule\n'); (kit / 'files.f').write_text(str(kit / 'top.sv') + '\n')
+    (r / 'tb_a.sv').write_text('module tb_a;\nendmodule\nmodule ICGx1_ASAP7_75t_R (input wire CLK);\nendmodule\nmodule ot_x (input wire ck);\nendmodule\n')
+    assert S.rtl_closure(str(kit), str(r)) == []
