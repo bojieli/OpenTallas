@@ -22,6 +22,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 DIES = (("s81", "S81"), ("s81_head", "HEAD"), ("qwen_compute", "QC"), ("qwen_kvsys", "KV"), ("hbm", "HBM"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import owner_list  # noqa: E402
+
 VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")
 # read from the export's source path (INFERRED, the outline itself is not measured here): a kit that declares its own outline (WxH run
 # directory, widen / stretch / room arm), or one built in a lane's private/ tree
@@ -67,6 +70,13 @@ def table(path):
     return {(r.get("die"), r.get("type")): r for r in rows}
 
 
+def blocker_of(die, unit, cls):
+    """columns close by tile composition (spines + seam contracts): the old representative-hold class name is not a blocker"""
+    if die == "S81" and "COLUMN-FAMILY-HOLD" in cls:
+        return "COLUMN-TILE-COMPOSITION (spine routes, seam contracts)"
+    return cls
+
+
 def tally(items, cache, type_status=None, class_owners=None):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
@@ -101,8 +111,8 @@ def tally(items, cache, type_status=None, class_owners=None):
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=basis, signed="yes" if u["signed"] else "no",
                             outline=private, record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), drc_router=best.get("drc_router", ""),
                             stage="" if basis else (ts.get("stage") or co.get("stage_reached") or "unknown"),
-                            blocker="" if basis else (co.get("class") or ts.get("cause_class") or "unknown"),
-                            owner="" if basis else (co.get("owner_lane") or ts.get("owner_lane") or "NONE")))
+                            blocker="" if basis else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
+                            owner="" if basis else owner_list.owner_of(short, key)))   # R15: the owner list, never a lane name from a stale table
     return out
 
 
