@@ -32,8 +32,26 @@ def test_grid_taps_equal_grid_mode():
 
 def test_added_names_must_follow_the_grid_in_order():
     n = n_grid()
+    gap = [dict(name=f"clk_t{n + 1}", xy=[100., 100.]), dict(name=f"clk_t{n + 3}", xy=[300., 300.])]
     with pytest.raises(ValueError, match="names/order"):
-        taps.grid_explicit_sites(plan([dict(name=f"clk_t{n + 1}", xy=[100., 100.])]), "src")
+        taps.grid_explicit_sites(plan(gap), "src")
+
+
+def test_contiguous_stale_added_names_renumber_from_the_new_grid(capsys):
+    """PV-WIDEN 12-06 (kv3_sys_c on the 10x outline): the grid count moved under a contiguous added run -> renumbered, sites kept"""
+    n = n_grid()
+    stale = [dict(name=f"clk_t{n + 7}", xy=[100., 100.]), dict(name=f"clk_t{n + 8}", xy=[300., 300.])]
+    out = taps.grid_explicit_sites(plan(stale), "src")
+    assert out[n:] == [(f"clk_t{n}", 100., 100.), (f"clk_t{n + 1}", 300., 300.)]
+    assert f"TAP-ADDED-RENUMBER src: added taps clk_t{n + 7}..clk_t{n + 8} -> clk_t{n}..clk_t{n + 1}" in capsys.readouterr().err
+
+
+def test_gapped_added_names_renumber_only_when_advisory(monkeypatch, capsys):
+    n = n_grid()
+    gap = [dict(name=f"clk_t{n + 1}", xy=[100., 100.]), dict(name="x", xy=[300., 300.])]
+    monkeypatch.setenv("OT_TAP_NAMES_ADVISORY", "1")
+    out = taps.grid_explicit_sites(plan(gap), "src")
+    assert [r[0] for r in out[n:]] == [f"clk_t{n}", f"clk_t{n + 1}"] and "TAP-ADDED-RENUMBER-ADVISORY src" in capsys.readouterr().err
 
 
 def test_added_tap_in_a_macro_halo_is_refused(monkeypatch):

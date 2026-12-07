@@ -1182,7 +1182,18 @@ def grid_explicit_sites(P, tn):
     names = [p["name"] for p in table]
     expected = [f"clk_t{len(grid) + i}" for i in range(len(table))]
     if names != expected:
-        raise ValueError(f"{tn}: grid+explicit added tap names/order must be {expected}")
+        # C-TAP-ADDED-RESHAPE for grid+explicit (PV-WIDEN 12-06: a 4x / 10x outline growth moves the pitch-grid count, and
+        # normalize stopped on "kv3_sys_c / kv3_hub_C / kv3_hroot: grid+explicit added tap names/order must be [...]"): a
+        # contiguous clk_t<k>.. run is renumbered to continue the new grid, sites kept, exactly as density_taps does
+        # (row_normalize TAPNAME renames the plan itself).  A gap, duplicate or non clk_t name is still refused, unless
+        # OT_TAP_NAMES_ADVISORY=1 (provisional clock taps for a place + global-route discriminator: positional renumber).
+        nums = [int(n[5:]) for n in names if n.startswith("clk_t") and n[5:].isdigit()]
+        run = len(nums) == len(names) and nums == list(range(nums[0], nums[0] + len(nums)))
+        if not run and os.environ.get("OT_TAP_NAMES_ADVISORY") != "1":
+            raise ValueError(f"{tn}: grid+explicit added tap names/order must be {expected}")
+        print(f"TAP-ADDED-RENUMBER{'' if run else '-ADVISORY'} {tn}: added taps {names[0]}..{names[-1]} -> {expected[0]}..{expected[-1]} "
+              f"(grid base {len(grid)})", file=sys.stderr)
+        table = [dict(p, name=n) for p, n in zip(table, expected)]
     eps = 1e-8
     typ = P.types[tn]
     clear = schema.type_tap_clear(typ)

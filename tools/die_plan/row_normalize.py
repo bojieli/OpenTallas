@@ -13,7 +13,7 @@ left behind, in a core or off the site grid (ADV-SITE-IN-MACRO / SITEGRID).  The
     2 LEGAL    core_place.resite_station_banks on every type whose internal_stations or hard_cores differ from BASE: a bank whose
                registers moved follows them (unless the row moved the bank itself), then every bank site that is in a core + halo,
                off the CORE_AREA or off the site/row grid goes to the nearest free legal site (the core_place legaliser).
-    3 TAPNAME  every clock.tap_mode "density" type the rows touched with clock.added_taps: the added taps are renamed to continue
+    3 TAPNAME  every clock.tap_mode "density" / "grid+explicit" type the rows touched with clock.added_taps: the added taps are renamed to continue
                from the density base count of the NEW plan (clk_t<nb>..), in order, and an added tap that the moved sinks / cores
                made illegal (outline / halo / tap spacing, the taps.density_taps predicate) moves to the nearest legal 0.054 um site
                (the kv-pv-estrip tapname_fix.py form, for every die and type).
@@ -232,9 +232,12 @@ def in_tree(tree):
             os.environ["OT_REPO_ROOT"] = old
 
 
+TAPNAME_MODES = ("density", "grid+explicit")      # PV-WIDEN 12-06: grid+explicit added taps continue the pitch grid the same way
+
+
 def _density_types(raw, types):
     return [tn for tn in types if isinstance(_pt(raw).get(tn), dict)
-            and ((_pt(raw)[tn].get("clock") or {}).get("tap_mode") == "density") and (_pt(raw)[tn]["clock"].get("added_taps"))]
+            and ((_pt(raw)[tn].get("clock") or {}).get("tap_mode") in TAPNAME_MODES) and (_pt(raw)[tn]["clock"].get("added_taps"))]
 
 
 def _real_tap_fns(raw, plan_path):
@@ -245,9 +248,12 @@ def _real_tap_fns(raw, plan_path):
     P = schema.Plan(json.loads(json.dumps(raw)), Path(plan_path).absolute())
     cache = {}
 
+    def gx(tn):
+        return (P.types[tn].get("clock") or {}).get("tap_mode") == "grid+explicit"
+
     def base(tn):
-        if tn not in cache:
-            cache[tn] = TP._density_base(P, tn)
+        if tn not in cache:      # rows are (name, x, y, ...) in both modes
+            cache[tn] = schema._grid_taps(P, tn) if gx(tn) else TP._density_base(P, tn)
         return cache[tn]
 
     def legal_for(tn):
@@ -255,8 +261,11 @@ def _real_tap_fns(raw, plan_path):
         w, h = tt["outline_um"]
         clear, eps = schema.type_tap_clear(tt), 1e-8
         boxes = list(placement_boxes(tt, halo=clear).values())
-        boxes += [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in (tt.get("clock") or {}).get("keepouts_um", [])]
-        taken = [(x, y) for _, x, y, _ in schema.core_taps(P, tn)] + [(q[1], q[2]) for q in base(tn)]
+        if gx(tn):               # the taps.grid_explicit_sites predicate: boxes + the grid taps, no keepouts / core taps
+            taken = [(q[1], q[2]) for q in base(tn)]
+        else:
+            boxes += [(a - clear, b - clear, c + clear, d + clear) for a, b, c, d in (tt.get("clock") or {}).get("keepouts_um", [])]
+            taken = [(x, y) for _, x, y, _ in schema.core_taps(P, tn)] + [(q[1], q[2]) for q in base(tn)]
 
         def legal(x, y):
             return (clear - eps <= x <= w - clear + eps and clear - eps <= y <= h - clear + eps

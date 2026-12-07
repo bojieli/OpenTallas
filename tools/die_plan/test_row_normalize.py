@@ -81,6 +81,33 @@ def test_tapname_renames_from_new_base_and_relegalises():
     assert raw["partition_types"]["grid"]["clock"]["added_taps"][0]["name"] == "clk_t9" and "grid" not in rep
 
 
+def test_tapname_covers_grid_explicit_added_taps():
+    """PV-WIDEN 12-06: a grown outline moves the pitch-grid count of a grid+explicit type; its added taps and per-port rows follow"""
+    raw = {"clock": {"tap_offset": {"per_port_ps": {"sys": {"clk_t40": 7, "clk_t3": 1}}}},
+           "partition_types": {"sys": {"clock": {"tap_mode": "grid+explicit", "added_taps": [
+               {"name": "clk_t40", "xy": [5.0, 5.0]}, {"name": "clk_t41", "xy": [50.0, 50.0]}]}}}}
+    rep = RN.step_tapname(raw, ["sys"], base_count=lambda tn: 54, legal_for=lambda tn: ((lambda x, y: True), []))
+    assert [a["name"] for a in raw["partition_types"]["sys"]["clock"]["added_taps"]] == ["clk_t54", "clk_t55"]
+    assert rep["sys"]["renamed"] == 2 and raw["clock"]["tap_offset"]["per_port_ps"]["sys"] == {"clk_t3": 1, "clk_t54": 7}
+
+
+def test_tapname_grid_explicit_real_solver_matches_taps(tmp_path):
+    """the real base_count / legal predicate of a grid+explicit type agree with taps.grid_explicit_sites on the renamed plan"""
+    import json
+    import schema
+    import taps as TP
+    r = json.loads((Path(RN.__file__).parent / "examples/tiny_plan.json").read_text())
+    n = len(schema._grid_taps(schema.Plan(json.loads(json.dumps(r))), "src"))
+    r["partition_types"]["src"]["clock"].update(tap_mode="grid+explicit", added_taps=[
+        {"name": f"clk_t{n + 5}", "xy": [100.0, 100.0]}, {"name": f"clk_t{n + 6}", "xy": [300.0, 300.0]}])
+    p = tmp_path / "p.json"
+    p.write_text(json.dumps(r))
+    rep = RN.step_tapname(r, ["src"], plan_path=str(p))
+    assert rep["src"]["base"] == n and rep["src"]["renamed"] == 2
+    out = TP.grid_explicit_sites(schema.Plan(json.loads(json.dumps(r))), "src")
+    assert [q[0] for q in out[n:]] == [f"clk_t{n}", f"clk_t{n + 1}"]
+
+
 def test_tapname_names_already_right_is_noop():
     raw = {"partition_types": {"pv": {"clock": {"tap_mode": "density", "added_taps": [{"name": "clk_t4", "xy": [1, 1]}]}}}}
     before = copy.deepcopy(raw)
