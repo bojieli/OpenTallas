@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""stage2_close.py -- AUTO-CLOSE: one driver for automatic setup + hold closure of a ROUTED block (stage 2).
+
+OWNER 2026-12-06: "if timing does not pass, add relay registers; we do not care the latency introduced by the relay registers; if clock
+skew, rebalance the clock tree; if hold fails, add a hold register" and "yes, start it, one owner, no latency or equivalence gate".
+Stage 2 = after the stage-1 routed export; it never gates stage 1 and runs at low CPU priority (OT_HEAVY_STAGE=2).
+
+  stage2_close.py run  --kit KIT --base KIT/run/results/<plat>/<design>/base --name NAME [--out KIT/s2close] [--first-signoff DIR]
+                       [--max-iter 6] [--threads 16] [--amax 300] [--target 8] [--steps clock,pads,register]
+  stage2_close.py plan --signoff DIR [--pairs DUMPDIR]        (report only: what the driver would do, as JSON)
+
+Works on the routed database, never rebuilds the kit and has NO latency, calendar, plan-row or equivalence gate
+(EQUIVALENCE_PENDING.json is written).  Loop, each step judged by a fresh sign-off on EXTRACTED parasitics and kept only on gain:
+  measure   the sign-off's own endpoint tables (ff/ep_ff.tsv: FF hold < 0, tt/ep_tt.tsv: TT setup of every endpoint)
+  clock     when a setup end is below -42 ps or a hold end has no setup room for its pads: clk_rebal difference-constraint solve on the
+            extracted launch/capture pairs (TT setup and FF hold together, add-only, internal pairs), realised by
+            post_route_drv/clk_trim_insert.tcl (chains sized from the delay measured in place; never above target)
+  pads      HB4 hold pads on the internal ends that can pay them inside TT -42 (hold_eco_internal insert; the 15 ps / 100 end limits of
+            the manual tool do not apply here)
+  register  a setup end no clock offset can close needs a register stage: the driver names every such end with its numbers and runs
+            the autoclose cut-set loop on the newest pre-route stage database of the kit (resume of the route from that database is
+            the stage-1 flow's job)
+Ends that start at an input port or end at an output port are the parent's (delay buffers there) and never count.
+PASS = TT setup >= -42 ps and internal FF hold >= 0 on the extracted routed database.  Exit 0 PASS, 1 not closed (S2CLOSE.json says
+exactly which ends remain and why), 3 a step failed.
+"""
+import argparse
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import hold_eco_internal as HEI  # noqa: E402
+
+GS, GH = -42.0, 0.0
+PAD_CAP = 12                      # pads per end (the manual tool stops at 4; here the setup room decides)
+
+
+def read_tsv(path):
+    p = Path(path)
+    if not p.is_file():
+        return []
+    rows = [ln.split("\t") for ln in p.read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+    return rows[1:] if rows and not _num(rows[0][-1]) else rows
+
+
+def _num(t):
+    try:
+        return math.isfinite(float(t))
+    except ValueError:
+        return False
+
+
+def read_signoff(so):
+    """-> (ff rows [{end,start,sk,ek,ff}], {endpoint: tt setup ps}) from a sign-off output directory"""
+    so = Path(so)
+    ff = [dict(end=r[0], start=r[1], sk=r[2], ek=r[3], ff=float(r[4])) for r in read_tsv(so / "ff" / "ep_ff.tsv") if len(r) >= 5 and _num(r[4])]
+    tt = {r[0]: float(r[1]) for r in read_tsv(so / "tt" / "ep_tt.tsv") if len(r) >= 2 and _num(r[1])}
+    return ff, tt
+
+
+def is_port(name):
+    return "/" not in name
+
+
+def classify(ff, tt, gs=GS, gh=GH):
+    """pure: split the measured ends.  internal = neither side is a block port."""
+    hold_int = sorted((r for r in ff if r["ff"] < gh and r["sk"] != "port" and r["ek"] != "port"), key=lambda r: r["ff"])
+    hold_port = [r for r in ff if r["ff"] < gh and (r["sk"] == "port" or r["ek"] == "port")]
+    setup = sorted(((e, s) for e, s in tt.items() if s < gs), key=lambda x: x[1])
+    return {"hold_internal": hold_int, "hold_port": hold_port, "setup_fail": setup,
+            "tt_wns": min(tt.values()) if tt else None, "hold_wns": hold_int[0]["ff"] if hold_int else 0.0,
+            "passed": bool(tt) and not hold_int and not setup}
+
+
+def summary(c):
+    return {"tt_wns_ps": c["tt_wns"], "setup_ends_below_gate": len(c["setup_fail"]), "internal_hold_wns_ps": c["hold_wns"],
+            "internal_hold_ends": len(c["hold_internal"]), "port_hold_ends_parent": len(c["hold_port"]), "passed": c["passed"]}
+
+
+def pad_plan(hold_int, tt, target=HEI.TARGET_PS, hb4_ff=HEI.HB4_FF_PS, hb4_tt=HEI.HB4_TT_MAX_PS, floor=GS, cap=PAD_CAP):
+    """pure: -> (rows [(capture_pin, n)], unpaid [{end, need, pay, why}]).  An end gets the pads its hold need asks for, cut to what its
+    TT setup can pay above the floor; an end with no TT path (constant / false) pays any number."""
+    rows, unpaid = [], []
+    for r in hold_int:
+        kind = "macro" if r["ek"] == "macro" else "reg"
+        if not HEI.capture_pin(r["end"], kind):
+            unpaid.append({"end": r["end"], "ff": r["ff"], "need": 0, "pay": 0, "why": "not a data capture pin"})
+            continue
+        need = HEI.need_to_cells(target - r["ff"], hb4_ff, cap=10 ** 6)
+        room = tt.get(r["end"])
+        pay = need if room is None or room >= HEI.NO_TT_PATH_PS / 10 else max(0, int(math.floor((room - floor) / hb4_tt)))
+        n = min(need, pay, cap)
+        if n > 0:
+            rows.append((r["end"], n))
+        if n < need:
+            unpaid.append({"end": r["end"], "ff": r["ff"], "tt": room, "need": need, "pay": n,
+                           "why": "pad cap %d" % cap if pay >= need else "TT setup %.1f ps pays %d of %d pads (%.1f ps each, floor %g)" % (room, pay, need, hb4_tt, floor)})
+    return rows, unpaid
+
+
+def choose(c, rows, unpaid, tried):
+    """pure: the next step.  tried = steps that already ran without gain (never repeated)."""
+    if c["passed"]:
+        return None
+    if (c["setup_fail"] or unpaid) and "clock" not in tried:
+        return "clock"
+    if rows and "pads" not in tried:
+        return "pads"
+    if c["setup_fail"] and "register" not in tried:
+        return "register"
+    return None
+
+
+def gain(before, after, eps=0.5):
+    """pure keep-only-on-gain: fewer failing ends without a worse worst margin, or a better worst margin without more failing ends;
+    a gate that passed must still pass."""
+    def m(c):
+        return min((c["tt_wns"] if c["tt_wns"] is not None else -1e9) - GS, c["hold_wns"] - GH)
+
+    def n(c):
+        return len(c["setup_fail"]) + len(c["hold_internal"])
+    if not before["setup_fail"] and after["setup_fail"]:
+        return False, "setup gate passed before and fails now (%.2f)" % after["tt_wns"]
+    if not before["hold_internal"] and after["hold_internal"]:
+        return False, "internal hold passed before and fails now (%.2f)" % after["hold_wns"]
+    mb, ma, nb, na = m(before), m(after), n(before), n(after)
+    if after["passed"] or (na < nb and ma >= mb - 1.0) or (ma > mb + eps and na <= nb):
+        return True, "margin %.2f -> %.2f, failing ends %d -> %d" % (mb, ma, nb, na)
+    return False, "no gain: margin %.2f -> %.2f, failing ends %d -> %d" % (mb, ma, nb, na)
+
+
+def clock_plan(dump, amax=300.0, target=8.0, gs=GS, gh=GH, min_ps=4.0):
+    """the add-only per-sink clock latency (FF ps) that maximises the worst internal margin on the extracted pairs of DUMP
+    (clk_rebal_dump.tcl output) -> (rows [(clock_pin, ps)], info).  Port pairs are left out: they are the parent's."""
+    import statistics
+    import clk_rebal as CR
+    S, H, sinks, cnt, top = CR.load(str(dump))
+    pairs = CR.build_pairs(S, H, cnt, top, 8, CR.smax_of(str(dump)), CR.smax_of(str(dump)))
+    rat = [v["TT"][0] / v["FF"][0] for v in sinks.values() if v.get("TT") and v.get("FF") and v["TT"][0] and v["FF"][0]]
+    ratio = statistics.median(rat) if rat else 1.3
+    big = 1e5                                    # the 80 ps related-pair skew is INFO only (signoff.py pair_skew_info_only)
+    r = CR.solve_level(pairs, sinks, "inst", amax, gs, gh, big, ports=False, r=ratio)
+    m0 = CR.baseline(pairs, gs, gh)[0]
+    if r["M"] is not None and r["M"] > target:
+        ok, x, _cyc, _g, _why = CR.feasible(pairs, sinks, "inst", target, amax, gs, gh, big, False, ratio)
+        if ok:
+            r = {"M": target, "x": {k: v for k, v in x.items() if v > 1e-6}, "limit": None}
+    pin_of = {}
+    for row in CR.rd(os.path.join(str(dump), "sinks_FF.tsv")):
+        pin_of.setdefault(CR.inst_of(row[0]), row[0])
+    rows = sorted((pin_of[i], round(a, 1)) for i, a in (r.get("x") or {}).items() if a >= min_ps and i in pin_of)
+    return rows, {"margin_before": m0, "margin_predicted": r["M"], "limit": r.get("limit"), "ratio_tt_over_ff": ratio, "sinks": len(rows),
+                  "max_add_ps": max((a for _p, a in rows), default=0.0), "pairs": len(pairs)}
+
+
+def residual(c, unpaid, clock_info):
+    """pure: the exact reason list of what is still open"""
+    out = []
+    for e, s in c["setup_fail"]:
+        why = "TT setup %.2f ps < %g" % (s, GS)
+        if clock_info and clock_info.get("margin_predicted") is not None and clock_info["margin_predicted"] < 0:
+            why += "; clock solve margin %.1f ps (limit %s): no add-only offset closes it -> register stage" % (clock_info["margin_predicted"], clock_info.get("limit"))
+        elif clock_info:
+            why += "; clock chains did not reach it -> register stage"
+        else:
+            why += "; no clock step ran"
+        out.append({"end": e, "kind": "setup", "slack_ps": s, "why": why})
+    up = {u["end"]: u for u in unpaid}
+    for r in c["hold_internal"]:
+        u = up.get(r["end"])
+        out.append({"end": r["end"], "start": r["start"], "kind": "hold", "slack_ps": r["ff"],
+                    "why": u["why"] if u else "left after the last kept step (pads / clock exhausted)"})
+    return out
+
+
+# ---------------------------------------------------------------- execution (docker, through ot-run on a build host)
+def sh(cmd, log, **kw):
+    print("+", " ".join(map(str, cmd)), flush=True)
+    with open(log, "w") as fh:
+        return subprocess.run(list(map(str, cmd)), stdout=fh, stderr=subprocess.STDOUT, **kw).returncode
+
+
+def nomcap_dir(so):
+    import re
+    f = Path(so) / "tt" / "cmd.sh"
+    m = re.search(r"-v (\S+):/nomcap:ro", f.read_text()) if f.is_file() else None
+    return m.group(1) if m else ""
+
+
+def pairs_dump(kit, base, so, out, smax=150):
+    """extracted launch/capture pairs of the routed DB (clk_rebal_dump.tcl, both corners); the DB and SPEF must sit under KIT"""
+    rel = base.resolve().relative_to(kit.resolve())
+    db = "6_final.odb" if (base / "6_final.odb").is_file() else "5_route.odb"
+    spef = db[:-4] + ".spef"
+    out.mkdir(parents=True, exist_ok=True)
+    spec = out / "spec"
+    spec.write_text("K=%s\nDB=%s/%s\nSDC=%s/%s\nOUT=%s\nCR_SMAX_S=%d\nCR_SMAX_H=%d\n%s%s" % (
+        kit, rel, db, rel, db[:-4] + ".sdc", out, smax, smax,
+        "SPEF=%s/%s\n" % (rel, spef) if (base / spef).is_file() else "", "NOMCAP=%s\n" % nomcap_dir(so) if nomcap_dir(so) else ""))
+    rc = sh(["bash", HERE / "clk_rebal_run.sh", spec], out / "dump.log")
+    ok = (out / "pairs_TT_max.tsv").is_file() and (out / "pairs_FF_min.tsv").is_file() and (out / "sinks_FF.tsv").is_file()
+    return ok, {"rc": rc, "spef": (base / spef).is_file()}
+
+
+def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None):
+    cmd = [sys.executable, "-I", HERE / "hold_eco_internal_run.py", "--base", base, "--kit", kit, "--name", name, "--out", out,
+           "--first-signoff", so, "--threads", threads, "--plan-file", plan_file, "--max-ends", 10 ** 7, "--max-worst-ps", 10 ** 7,
+           "--min-setup-room-ps", GS, "--slot-radius-um", 20]
+    if insert_tcl:
+        cmd += ["--insert-tcl", insert_tcl, "--insert-corner", "ff"]
+    rc = sh(cmd, str(out) + ".log")
+    res = json.loads((out / "RESULT.json").read_text()) if (out / "RESULT.json").is_file() else {}
+    return rc, res
+
+
+def stage_db(base):
+    for n in ("5_1_grt.odb", "4_cts.odb", "3_place.odb"):
+        if (base / n).is_file():
+            return n
+    return None
+
+
+def run(a):
+    kit, base = Path(a.kit).resolve(), Path(a.base).resolve()
+    out = Path(a.out).resolve() if a.out else kit / "s2close"
+    out.mkdir(parents=True, exist_ok=True)
+    steps_allowed = a.steps.split(",")
+    rec = {"schema": "opentallas.stage2_close.v1", "name": a.name, "kit": str(kit), "gates": {"tt_setup_ps": GS, "internal_ff_hold_ps": GH},
+           "equivalence": "PENDING", "steps": []}
+
+    def finish(code, verdict):
+        rec.update(exit=code, verdict=verdict)
+        (out / "S2CLOSE.json").write_text(json.dumps(rec, indent=1) + "\n")
+        (out / "EQUIVALENCE_PENDING.json").write_text(json.dumps({"name": a.name, "reason": "stage 2 ECO (owner 12-06: no equivalence gate)"}) + "\n")
+        print("S2CLOSE", code, verdict, json.dumps(rec.get("final", {})), flush=True)
+        return code
+
+    so = Path(a.first_signoff).resolve() if a.first_signoff else out / "so0"
+    if not a.first_signoff:
+        import hold_eco_internal_run as HR
+        sh(HR.signoff_cmd(HERE.parent.parent, base, kit, a.name, so, a.sign_image), out / "so0.log",
+           env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(HERE.parent.parent))
+    ff, tt = read_signoff(so)
+    if not tt:
+        return finish(3, "first sign-off has no tt/ep_tt.tsv: %s" % so)
+    cur = classify(ff, tt)
+    rec["first"] = summary(cur)
+    tried, clock_info, unpaid = set(s for s in ("clock", "pads", "register") if s not in steps_allowed), None, []
+    for it in range(a.max_iter):
+        rows, unpaid = pad_plan(cur["hold_internal"], tt)
+        step = choose(cur, rows, unpaid, tried)
+        if step is None:
+            break
+        d = out / ("i%d_%s" % (it, step))
+        st = {"iter": it, "step": step, "before": summary(cur)}
+        rec["steps"].append(st)
+        if step == "register":
+            tried.add("register")
+            sd = stage_db(base)
+            st["note"] = "register stage needed on %d setup ends; newest pre-route stage database: %s" % (len(cur["setup_fail"]), sd)
+            if sd and (HERE / "autoclose_run.sh").is_file():
+                d.mkdir(parents=True, exist_ok=True)
+                env = dict(os.environ, ACL_RC="grt" if sd.startswith("5_1") else "placement", ACL_POST="1" if sd.startswith("3_") else "0",
+                           ACL_THREADS=str(a.threads))
+                st["rc"] = sh(["bash", HERE / "autoclose_run.sh", kit, "/work/%s/%s" % (base.relative_to(kit), sd), d, 6], str(d) + ".log", env=env)
+                st["acl_odb"] = str(d / "acl.odb") if (d / "acl.odb").is_file() else None
+                st["next"] = "resume the route of this kit from acl.odb (stage-1 flow); this driver runs again on the new routed export"
+            continue
+        if step == "clock":
+            ok, info = pairs_dump(kit, base, so, d / "pairs")
+            st["pairs"] = info
+            if not ok:
+                tried.add("clock"); st["result"] = "pair dump failed (%s/pairs/dump.log)" % d; continue
+            crow, clock_info = clock_plan(d / "pairs", a.amax, a.target)
+            st["clock"] = clock_info
+            if not crow:
+                tried.add("clock"); st["result"] = "clock solve moves no sink"; continue
+            plan = d / "clock_plan.tsv"
+            plan.write_text("# clock_pin\tadded_ff_ps (clk_rebal inst-level solve, internal pairs)\n" + "".join("%s\t%.1f\n" % r for r in crow))
+            rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan, HERE / "post_route_drv" / "clk_trim_insert.tcl")
+        else:
+            plan = d / "pad_plan.tsv"
+            d.mkdir(parents=True, exist_ok=True)
+            plan.write_text("".join("%s\t%d\n" % r for r in rows))
+            st["pads"] = {"ends": len(rows), "cells": sum(n for _p, n in rows), "unpaid": len(unpaid)}
+            rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan)
+        st["eco_rc"], st["eco_why"] = rc, res.get("why")
+        so2 = d / "eco" / "so_out"
+        ff2, tt2 = read_signoff(so2)
+        if rc not in (0, 1) or not tt2:
+            tried.add(step); st["result"] = "step failed: %s" % res.get("why"); continue
+        new = classify(ff2, tt2)
+        st["after"] = summary(new)
+        keep, why = gain(cur, new)
+        st["result"] = ("KEEP: " if keep else "RESTORE: ") + why
+        print("S2CLOSE step", it, step, st["result"], flush=True)
+        if keep:
+            cur, ff, tt, so, base = new, ff2, tt2, so2, Path(res["final_routed_db"]).parent
+            tried.discard("pads")                       # a kept clock step changes what pads can pay
+            if step == "pads":
+                tried.discard("clock") if "clock" in steps_allowed and new["setup_fail"] else None
+        else:
+            tried.add(step)
+    rows, unpaid = pad_plan(cur["hold_internal"], tt)
+    rec["final"] = summary(cur)
+    rec["final_base"], rec["final_signoff"] = str(base), str(so)
+    if cur["passed"]:
+        return finish(0, "PASS: extracted TT setup %.2f >= %g, internal FF hold >= 0" % (cur["tt_wns"], GS))
+    rec["residual"] = residual(cur, unpaid, clock_info)
+    return finish(1, "NOT CLOSED: %d setup ends, %d internal hold ends (residual lists each with its reason)" % (len(cur["setup_fail"]), len(cur["hold_internal"])))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    r = sp.add_parser("run")
+    r.add_argument("--kit", required=True); r.add_argument("--base", required=True); r.add_argument("--name", required=True)
+    r.add_argument("--out"); r.add_argument("--first-signoff"); r.add_argument("--max-iter", type=int, default=6)
+    r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
+    r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="clock,pads,register")
+    r.add_argument("--sign-image", default="openroad/orfs:latest")
+    p = sp.add_parser("plan")
+    p.add_argument("--signoff", required=True); p.add_argument("--pairs"); p.add_argument("--amax", type=float, default=300.0)
+    p.add_argument("--target", type=float, default=8.0)
+    a = ap.parse_args(argv)
+    if a.cmd == "run":
+        return run(a)
+    ff, tt = read_signoff(a.signoff)
+    c = classify(ff, tt)
+    rows, unpaid = pad_plan(c["hold_internal"], tt)
+    o = {"measured": summary(c), "next_step": choose(c, rows, unpaid, set()), "pads": {"ends": len(rows), "cells": sum(n for _p, n in rows)},
+         "unpaid": unpaid[:50]}
+    if a.pairs:
+        crow, info = clock_plan(a.pairs, a.amax, a.target)
+        o["clock"] = info
+    print(json.dumps(o, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

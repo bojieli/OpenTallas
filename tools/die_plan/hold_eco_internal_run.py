@@ -31,6 +31,10 @@ a die census whose ends are port paths (the planner never pads those).  Every ot
 the dump is refused, and an insert that skips a dont_touch row is refused.  --allow-port-nets (needs --plan-file) lets a capture pin sit on
 a net that also has a block port: the buffer goes in front of the capture pin only, the port net itself is not renamed or moved.
 A violation prints OT_LIMIT <name> ..., is written to RESULT.json and the exit code is 4.
+CUSTOM INSERT (AUTO-CLOSE 12-06, opt-in, default off): --insert-tcl FILE --plan-file PLAN runs FILE in place of the HB4 insert (e.g.
+post_route_drv/clk_trim_insert.tcl, the measured clock-latency chains; PLAN is that script's own format and is passed through).  FILE must
+write hold_eco_internal_cells.tsv; the incremental route, filler refill, obstruction check and final sign-off are the same.  The pad
+limits and the data-net check do not apply (the script fails closed by itself); --insert-corner ff reads the FF libraries for it.
 """
 import math
 import argparse
@@ -85,6 +89,13 @@ write_db /out/ins.odb
 puts "DRV done"
 exit
 '''
+
+
+def custom_drv_tcl(name):
+    """the insert driver of a --insert-tcl run: the same session, /ins_tcl/NAME in place of the HB4 insert, no data-net check"""
+    a, b = "source /out/netcheck.tcl\n", "source /ro/hold_eco_internal_insert.tcl\n"
+    assert DRV.count(a) == 1 and DRV.count(b) == 1
+    return DRV.replace(a, "").replace(b, "set ::env(S2_SDC) /out/in.sdc\nsource /ins_tcl/%s\n" % name)
 
 
 def drv_tcl(slot_radius_um=None):
@@ -411,11 +422,16 @@ def main(argv=None):
     ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--slot-radius-um", type=float, help="free-site search radius around a padded capture pin (default: the insert's 7.2)")
+    ap.add_argument("--insert-tcl", help="custom insert script run in place of the HB4 insert (needs --plan-file in that script's format)")
+    ap.add_argument("--insert-corner", default="tt", choices=("tt", "ff"), help="libraries of the --insert-tcl session (default tt)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
+    custom = Path(a.insert_tcl).resolve() if a.insert_tcl else None
+    if custom is not None and (not a.plan_file or not custom.is_file()):
+        raise SystemExit("--insert-tcl needs an existing script and --plan-file")
     if a.allow_port_nets and not a.plan_file:
         raise SystemExit("--allow-port-nets needs --plan-file")
-    supplied = read_pad_table(a.plan_file) if a.plan_file else None
+    supplied = read_pad_table(a.plan_file) if a.plan_file and custom is None else None
     rt, base, kit, out = Path(a.rt), Path(a.base).resolve(), Path(a.kit).resolve(), Path(a.out).resolve()
     ro = rt / "tools/die_plan/post_route_drv"
     sys.path.insert(0, str(rt / "tools/die_plan"))      # hold_eco_internal (HB4 constants) of the SAME checkout as the Tcl, not of this file
@@ -453,6 +469,8 @@ def main(argv=None):
     if not dry:
         libs_all, libs_std = libs_from_receipt(so1 / "tt" / "libraries.json")
         (out / "ins" / "libs.txt").write_text("\n".join(libs_all) + "\n")
+        if custom is not None and a.insert_corner == "ff":
+            libs_std = libs_from_receipt(so1 / "ff" / "libraries.json")[1]
         (out / "ins" / "libs_std.txt").write_text("\n".join(libs_std) + "\n")
 
     # 2. endpoint dump from the sign-off's own sessions (ROUTE-LOSS 11-18: a current sign-off already wrote both tables)
@@ -477,7 +495,10 @@ def main(argv=None):
         return finish(0, "dry run")
     n = merge_endpoints(out / "dump", out / "hold_endpoints.tsv")
     res["steps"]["negative_hold_endpoints"] = n
-    if supplied is not None:
+    if custom is not None:
+        shutil.copy(a.plan_file, out / "plan.tsv")
+        res["custom_insert"] = {"tcl": str(custom), "plan": str(Path(a.plan_file).resolve()), "corner": a.insert_corner}
+    elif supplied is not None:
         (out / "plan.tsv").write_text("# supplied pad table %s\n" % a.plan_file + "".join("%s\t%d\n" % r for r in supplied))
         res["supplied_plan"] = {"file": str(Path(a.plan_file).resolve()), "allow_port_nets": a.allow_port_nets,
                                 "hb4": sum(n for _p, n in supplied)}
@@ -488,7 +509,7 @@ def main(argv=None):
     res["steps"]["plan_rows"] = len(rows)
     if not rows:
         return finish(2, "no endpoint selected by the plan (nothing to pad)")
-    viol = check_limits(out / "hold_endpoints.tsv", out / "plan.tsv", a.max_worst_ps, a.max_ends, a.min_setup_room_ps)
+    viol = [] if custom is not None else check_limits(out / "hold_endpoints.tsv", out / "plan.tsv", a.max_worst_ps, a.max_ends, a.min_setup_room_ps)
     if supplied is not None:                                   # port-start ends are not in the FF-negative table: judge room on the full TT dump
         sys.path.insert(0, str(HERE))
         import hold_eco_internal as HEI
@@ -502,7 +523,10 @@ def main(argv=None):
         return finish(4, "REFUSED by limits: " + "; ".join(viol))
     copy_writable(routed, out / "in" / "6_final.odb")           # a copy: the routed DB itself is never opened for writing
     shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
-    (out / "ins" / "drv.tcl").write_text(drv_tcl(a.slot_radius_um))
+    (out / "ins" / "drv.tcl").write_text(custom_drv_tcl(custom.name) if custom is not None else drv_tcl(a.slot_radius_um))
+    if custom is not None:
+        sdc = base / (routed.stem + ".sdc")
+        shutil.copy(sdc if sdc.is_file() else kit / "constraint.sdc", out / "ins" / "in.sdc")
     if a.slot_radius_um is not None:
         res["slot_radius_um"] = a.slot_radius_um
     (out / "ins" / "netcheck.tcl").write_text(netcheck_tcl(a.allow_port_nets))
@@ -510,7 +534,8 @@ def main(argv=None):
 
     # 3. insert, 4. incremental route of the touched nets only
     common = ["docker", "run", "--rm"] + user + nomcap_mount(so1 / "tt" / "cmd.sh")
-    if run(common + ["-v", "%s:/in:ro" % (out / "in"), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit,
+    if run(common + ["-v", "%s:/in:ro" % (out / "in"), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit]
+           + (["-v", "%s:/ins_tcl:ro" % custom.parent] if custom is not None else []) + [
                      a.image, OPENROAD, "-no_init", "-exit", "/out/drv.tcl"], out / "ins" / "drv.log"):
         return finish(3, "insert failed (ins/drv.log)")
     drv_log = (out / "ins" / "drv.log").read_text()

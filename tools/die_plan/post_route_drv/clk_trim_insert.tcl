@@ -1,0 +1,286 @@
+# AUTO-CLOSE 12-06 (owner: "if clock skew, rebalance the clock tree"): post-route per-sink clock latency, sized from the delay
+# MEASURED in place under the real load.  Replaces the TOOL-SINKLAT sizing, which put one weak HB4xp67 in front of a whole leaf
+# (30 flops) and got +160..+280 ps for 30..95 ps targets: the cell delay was load dependent and only a lower bound was checked.
+# Here every group gets  leaf net -> [delay cells, each loaded by ONE cell input] -> load-isolating driver -> the group clock pins.
+# Round 0 inserts the driver of every group, later rounds add at most one delay cell per group; after each round ONE parasitics
+# estimate and one arrival read for all groups.  A cell is added only when its measured-so-far delay fits the remaining target,
+# a cell that takes the group above target + over is removed again, and a group whose driver alone is above target + over is
+# undone completely (status MIN-EXCEEDS: the caller pads those ends on the data side).  Never above the target: undershoot is
+# safe (hold pads take the rest), overshoot is what cost setup before.
+# Sourced by hold_eco_internal_run.py --insert-tcl (same session as hold_eco_internal_insert.tcl: libraries read, DB open).
+# Plan ($::env(OT_PRD_HOLD_PLAN)): clock_pin<TAB>added_ps (corner of the loaded libraries), # comments.
+# Writes $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv (the incremental route reads it) and clk_trim_groups.tsv.
+# Env: S2_SDC (default /work/constraint.sdc)  S2_TOL (6)  S2_OVER (6)  S2_QUANT (5)  S2_RADIUS_UM (15)  S2_MAX_STAGES (12)
+#      S2_MENU "cell:ps ..." start values of the delay cells, replaced by the mean of what is measured in this session
+namespace eval ::s2 {
+  proc env {k d} { expr {[info exists ::env($k)] && $::env($k) ne "" ? $::env($k) : $d} }
+  # ---- pure helpers (unit tested through tclsh: no OpenROAD command below this line until "session") ----
+  proc quantise {ps q} { expr {round(double($ps) / $q) * $q} }
+  proc driver_for {n} { expr {$n <= 4 ? "BUFx4_ASAP7_75t_R" : ($n <= 16 ? "BUFx8_ASAP7_75t_R" : "BUFx12_ASAP7_75t_R")} }
+  # largest menu cell whose delay fits the remaining need without passing target + over; "" = none fits
+  proc pick {menu remaining tol over} {
+    if {$remaining <= $tol} { return "" }
+    set best ""; set bd -1
+    dict for {c d} $menu { if {$d <= $remaining + $over && $d > $bd} { set best $c; set bd $d } }
+    return $best
+  }
+  proc verdict {added target tol over} {
+    if {$added > $target + $over} { return OVER }
+    if {$added < $target - $tol} { return UNDER }
+    return OK
+  }
+  proc parse_menu {txt} {
+    set m [dict create]
+    foreach e $txt { lassign [split $e :] c d; if {$c eq "" || ![string is double -strict $d] || $d <= 0} { error "S2_BAD_MENU $e" }; dict set m $c $d }
+    return $m
+  }
+  proc read_plan {path} {
+    set fh [open $path r]; set rows {}
+    foreach ln [split [read $fh] \n] {
+      if {$ln eq "" || [string index $ln 0] eq "#"} continue
+      lassign [split $ln \t] pin ps
+      if {$pin eq "" || ![string is double -strict $ps] || $ps <= 0} { close $fh; error "S2_BAD_PLAN_ROW $ln" }
+      lappend rows [list $pin $ps]
+    }
+    close $fh
+    return $rows
+  }
+  # ---- session ----
+  variable occ; variable fill; variable rows; variable rowh; variable gone; variable removed 0; variable cells {}
+  proc occ_build {} {
+    variable occ; variable fill; variable rows; variable rowh; variable gone
+    set blk [ord::get_db_block]; set rows {}; set rowh 0; set occ [dict create]; set fill [dict create]; set gone [dict create]
+    foreach r [$blk getRows] {
+      set bb [$r getBBox]; lappend rows [list [$bb yMin] [$bb xMin] [$bb xMax] [$r getOrient] [[$r getSite] getWidth]]
+      set rowh [expr {max($rowh, [$bb yMax] - [$bb yMin])}]
+    }
+    foreach i [$blk getInsts] {
+      set bb [$i getBBox]; set y [$bb yMin]
+      if {[string match FILLER* [$i getName]] || [[$i getMaster] getType] eq "CORE_SPACER"} {
+        dict lappend fill $y [list [$bb xMin] [$bb xMax] [$i getName]]
+      } elseif {[[$i getMaster] isBlock] || ([$bb yMax] - $y) > $rowh} {
+        foreach rw $rows { set ry [lindex $rw 0]; if {$ry < [$bb yMax] && $ry + $rowh > $y} { dict lappend occ $ry [list [$bb xMin] [$bb xMax]] } }
+      } else { dict lappend occ $y [list [$bb xMin] [$bb xMax]] }
+    }
+    foreach b [$blk getBlockages] {
+      if {[$b isSoft]} continue
+      set bb [$b getBBox]
+      foreach rw $rows { set ry [lindex $rw 0]; if {$ry < [$bb yMax] && $ry + $rowh > [$bb yMin]} { dict lappend occ $ry [list [$bb xMin] [$bb xMax]] } }
+    }
+  }
+  # nearest free legal site for a cell of width mw around (cx, cy): {x y orient}; removes filler under it; error when none within 8 x radius
+  proc site {cx cy mw rad0} {
+    variable occ; variable fill; variable rows; variable gone; variable removed
+    set blk [ord::get_db_block]
+    for {set rad $rad0} {$rad <= 8 * $rad0} {set rad [expr {$rad * 2}]} {
+      set best ""
+      foreach rw $rows {
+        lassign $rw ry rx0 rx1 ror sw
+        if {abs($ry - $cy) > $rad} continue
+        set busy [expr {[dict exists $occ $ry] ? [lsort -integer -index 0 [dict get $occ $ry]] : {}}]
+        set x $rx0
+        foreach b [concat $busy [list [list $rx1 $rx1]]] {
+          lassign $b b0 b1
+          if {$b0 > $rx1} { set b0 $rx1 }
+          set lo [expr {max($x, $cx - $rad)}]; set hi [expr {min($b0 - $mw, $cx + $rad)}]
+          set px [expr {$rx0 + (($lo - $rx0 + $sw - 1) / $sw) * $sw}]
+          if {$px <= $hi} {
+            # the site of this gap closest to cx
+            set want [expr {$rx0 + ((max($lo, min($hi, $cx - $mw / 2)) - $rx0) / $sw) * $sw}]
+            if {$want < $px} { set want $px }
+            set d [expr {abs($want + $mw / 2 - $cx) + abs($ry - $cy)}]
+            if {$best eq "" || $d < [lindex $best 0]} { set best [list $d $want $ry $ror] }
+          }
+          if {$b1 > $x} { set x $b1 }
+        }
+      }
+      if {$best ne ""} {
+        lassign $best d px ry ror
+        dict lappend occ $ry [list $px [expr {$px + $mw}]]
+        if {[dict exists $fill $ry]} {
+          foreach f [dict get $fill $ry] {
+            lassign $f f0 f1 fname
+            if {$f0 < $px + $mw && $px < $f1 && ![dict exists $gone $fname]} {
+              set fi [$blk findInst $fname]
+              if {$fi ne "NULL"} { odb::dbInst_destroy $fi; incr removed }
+              dict set gone $fname 1
+            }
+          }
+        }
+        return [list $px $ry $ror]
+      }
+    }
+    error "S2_NO_SITE within [expr {8 * $rad0}] dbu of $cx $cy"
+  }
+  proc master {name} {
+    set m [[ord::get_db] findMaster $name]
+    return [expr {$m eq "NULL" ? "" : $m}]
+  }
+  # one cell of master M between net IN and a new net; returns {inst outnet}
+  proc cell {m name in cx cy rad} {
+    set blk [ord::get_db_block]
+    if {[$blk findInst $name] ne "NULL"} { error "S2_EXISTING_NAME $name" }
+    lassign [site $cx $cy [$m getWidth] $rad] px py ror
+    set i [odb::dbInst_create $blk $m $name]
+    $i setOrient $ror; $i setLocation $px $py; $i setPlacementStatus PLACED
+    set o [odb::dbNet_create $blk ${name}_n]; $o setSigType CLOCK
+    foreach mt [$m getMTerms] {
+      set t [$i findITerm [$mt getName]]
+      if {[$mt getSigType] in {POWER GROUND}} {
+        set pg [$blk findNet [$mt getName]]; if {$pg eq "NULL"} { error "S2_NO_PG_NET [$mt getName]" }
+        $t connect $pg
+      } elseif {[$mt getIoType] eq "INPUT"} { $t connect $in } elseif {[$mt getIoType] eq "OUTPUT"} { $t connect $o }
+    }
+    return [list $i $o]
+  }
+  proc arrivals {pins prop} {
+    set l {}
+    foreach p $pins { set v [get_property $p $prop]; if {$v eq ""} { error "S2_NO_ARRIVAL [get_full_name $p] (clock not propagated?)" }; lappend l $v }
+    return $l
+  }
+  proc added {g} {
+    # mean / min / max of (arrival now - base) over the group pins
+    set now [arrivals [dict get $g stapins] [dict get $g prop]]; set s 0.0; set mn 1e9; set mx -1e9
+    foreach a $now b [dict get $g base] { set d [expr {$a - $b}]; set s [expr {$s + $d}]; if {$d < $mn} {set mn $d}; if {$d > $mx} {set mx $d} }
+    return [list [expr {$s / [llength $now]}] $mn $mx]
+  }
+  proc run {} {
+    variable removed; variable cells
+    set tol [env S2_TOL 6.0]; set over [env S2_OVER 6.0]; set q [env S2_QUANT 5.0]; set maxst [env S2_MAX_STAGES 12]
+    set blk [ord::get_db_block]; set dbu [[ord::get_db_tech] getDbUnitsPerMicron]
+    set rad [expr {round([env S2_RADIUS_UM 15.0] * $dbu)}]
+    set prop [env S2_ARRIVAL_PROP arrival_min_rise]
+    set menu [dict create]
+    dict for {c d} [parse_menu [env S2_MENU "BUFx2_ASAP7_75t_R:10 HB1xp67_ASAP7_75t_R:18 HB2xp67_ASAP7_75t_R:26 HB3xp67_ASAP7_75t_R:32 HB4xp67_ASAP7_75t_R:38"]] {
+      if {[master $c] ne ""} { dict set menu $c $d }
+    }
+    if {![dict size $menu]} { error "S2_NO_DELAY_CELL in the database" }
+    set seen [dict create]   ;# cell -> {sum n} of measured increments
+    read_sdc [env S2_SDC /work/constraint.sdc]
+    set_propagated_clock [all_clocks]
+    # groups: (clock net, quantised target)
+    set groups [dict create]
+    foreach row [read_plan $::env(OT_PRD_HOLD_PLAN)] {
+      lassign $row pin ps
+      set p [get_pins -quiet $pin]
+      if {[llength $p] != 1} { error "S2_PIN_NOT_UNIQUE $pin" }
+      set it [sta::sta_to_db_pin $p]; set net [$it getNet]
+      if {$net eq "NULL"} { error "S2_PIN_UNCONNECTED $pin" }
+      set t [quantise $ps $q]; if {$t <= 0} continue
+      dict lappend groups "[$net getName]\t$t" [list $pin $p $it]
+    }
+    occ_build
+    estimate_parasitics -placement
+    set G {}; set gi 0
+    dict for {key mem} $groups {
+      lassign [split $key \t] lname target
+      set stapins {}; set its {}; set sx 0; set sy 0
+      foreach m $mem {
+        lassign $m pin p it; lappend stapins $p; lappend its $it
+        set bb [expr {[[[$it getInst] getMaster] isBlock] ? [$it getBBox] : [[$it getInst] getBBox]}]
+        set sx [expr {$sx + ([$bb xMin] + [$bb xMax]) / 2}]; set sy [expr {$sy + ([$bb yMin] + [$bb yMax]) / 2}]
+      }
+      lappend G [dict create id $gi leaf $lname target $target stapins $stapins its $its prop $prop base [arrivals $stapins $prop] \
+        cx [expr {int($sx / [llength $mem])}] cy [expr {int($sy / [llength $mem])}] chain {} state GROW pin0 [lindex [lindex $mem 0] 0]]
+      incr gi
+    }
+    # round 0: the load-isolating driver of every group
+    set G2 {}
+    foreach g $G {
+      set m [master [driver_for [llength [dict get $g its]]]]
+      if {$m eq ""} { set m [master BUFx4_ASAP7_75t_R] }
+      if {$m eq ""} { error "S2_NO_DRIVER_CELL" }
+      set leaf [$blk findNet [dict get $g leaf]]
+      lassign [cell $m clktrim_[dict get $g id]_drv $leaf [dict get $g cx] [dict get $g cy] $rad] inst onet
+      foreach it [dict get $g its] { $it disconnect; $it connect $onet }
+      dict set g drv $inst; dict set g drvnet $onet; dict set g last ""
+      lappend G2 $g
+    }
+    set G $G2
+    for {set round 0} {$round <= $maxst} {incr round} {
+      estimate_parasitics -placement
+      set G2 {}; set active 0
+      foreach g $G {
+        if {[dict get $g state] ne "GROW"} { lappend G2 $g; continue }
+        lassign [added $g] mean mn mx
+        set target [dict get $g target]
+        # calibrate the menu with what the last cell really added
+        if {[dict get $g last] ne ""} {
+          lassign [dict get $g last] lc linst lin lout lprev
+          set inc [expr {$mean - $lprev}]
+          if {$inc > 0} {
+            lassign [expr {[dict exists $seen $lc] ? [dict get $seen $lc] : {0.0 0}}] s n
+            dict set seen $lc [list [expr {$s + $inc}] [incr n]]
+            dict set menu $lc [expr {($s + $inc) / $n}]
+          }
+        }
+        if {$mean > $target + $over} {
+          if {[dict get $g last] eq ""} {
+            # the driver alone is too much: undo the whole group
+            set leaf [$blk findNet [dict get $g leaf]]
+            foreach it [dict get $g its] { $it disconnect; $it connect $leaf }
+            odb::dbInst_destroy [dict get $g drv]; odb::dbNet_destroy [dict get $g drvnet]
+            dict set g state MIN-EXCEEDS; dict set g drv ""; dict set g chain {}; dict set g undone_at $mean
+          } else {
+            # remove the last delay cell again: its load moves back to its input net
+            lassign [dict get $g last] lc linst lin lout lprev
+            foreach it [$lout getITerms] { if {[$it isInputSignal]} { $it disconnect; $it connect $lin } }
+            odb::dbInst_destroy $linst; odb::dbNet_destroy $lout
+            dict set g chain [lrange [dict get $g chain] 0 end-1]
+            dict set g state SETTLE; dict set g last ""
+            incr active
+          }
+          lappend G2 $g; continue
+        }
+        set c [pick $menu [expr {$target - $mean}] $tol $over]
+        if {$c eq "" || [llength [dict get $g chain]] >= $maxst} { dict set g state DONE; lappend G2 $g; continue }
+        # new delay cell at the head of the chain: leaf -> NEW -> (old head)
+        set leaf [$blk findNet [dict get $g leaf]]
+        set head [expr {[llength [dict get $g chain]] ? [lindex [dict get $g chain] 0] : [dict get $g drv]}]
+        set hin ""
+        foreach it [$head getITerms] { if {[$it isInputSignal] && [[$it getMTerm] getSigType] eq "SIGNAL"} { set hin $it } }
+        lassign [cell [master $c] clktrim_[dict get $g id]_d[llength [dict get $g chain]] $leaf [dict get $g cx] [dict get $g cy] $rad] inst onet
+        $hin disconnect; $hin connect $onet
+        dict set g chain [linsert [dict get $g chain] 0 $inst]
+        dict set g last [list $c $inst $leaf $onet $mean]
+        incr active
+        lappend G2 $g
+      }
+      set G $G2
+      if {!$active} break
+    }
+    estimate_parasitics -placement
+    set out [open $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv w]
+    puts $out "capture\tstage\tname\tx_um\ty_um\torient"
+    set rep [open $::env(RESULTS_DIR)/clk_trim_groups.tsv w]
+    puts $rep "group\tleaf\tsinks\ttarget_ps\tadded_mean_ps\tadded_min_ps\tadded_max_ps\tcells\tverdict\tfirst_pin"
+    set total 0; set nok 0; set nunder 0; set nmin 0
+    foreach g $G {
+      set target [dict get $g target]
+      if {[dict get $g state] eq "MIN-EXCEEDS"} {
+        incr nmin
+        puts $rep "[dict get $g id]\t[dict get $g leaf]\t[llength [dict get $g its]]\t$target\t0\t0\t0\t-\tMIN-EXCEEDS([format %.1f [dict get $g undone_at]])\t[dict get $g pin0]"
+        continue
+      }
+      lassign [added $g] mean mn mx
+      set v [verdict $mean $target $tol $over]
+      if {$v eq "OVER"} { error "S2_OVERSHOOT_LEFT group [dict get $g id] added $mean target $target (must never happen)" }
+      if {$v eq "OK"} { incr nok } else { incr nunder }
+      set names {}; set k 0
+      foreach i [concat [dict get $g chain] [list [dict get $g drv]]] {
+        set bb [$i getBBox]
+        puts $out "[dict get $g pin0]\t$k\t[$i getName]\t[expr {double([$bb xMin]) / $dbu}]\t[expr {double([$bb yMin]) / $dbu}]\t[$i getOrient]"
+        lappend names [[$i getMaster] getName]; incr k; incr total
+      }
+      puts $rep "[dict get $g id]\t[dict get $g leaf]\t[llength [dict get $g its]]\t$target\t[format %.1f $mean]\t[format %.1f $mn]\t[format %.1f $mx]\t[join $names ,]\t$v\t[dict get $g pin0]"
+      puts [format "OT_CLKTRIM group %s leaf %s sinks %d target %.1f added mean %.1f min %.1f max %.1f cells %s %s" [dict get $g id] [dict get $g leaf] [llength [dict get $g its]] $target $mean $mn $mx [join $names ,] $v]
+    }
+    close $out; close $rep
+    dict for {c d} $menu { puts [format "OT_CLKTRIM menu %s %.1f ps (%s)" $c $d [expr {[dict exists $seen $c] ? "measured x[lindex [dict get $seen $c] 1]" : "start value"}]] }
+    puts "OT_CLKTRIM groups [llength $G] ok $nok under $nunder min_exceeds $nmin"
+    # the line hold_eco_internal_run.py reads for the filler refill
+    puts "OT_HEI inserted $total clock-trim cells at [llength $G] groups, removed $removed filler cells (clk_trim_insert)"
+    if {!$total} { error "S2_NOTHING_INSERTED every group was undone (MIN-EXCEEDS)" }
+  }
+}
+if {![info exists ::env(S2_TEST_ONLY)]} { ::s2::run }
