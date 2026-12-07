@@ -95,3 +95,8 @@ CANCELDONE
 - Examples 07:19: h9_r0 and h9_r1 tapbal GRT; h10_r2 GRT; h10_r0 GRT overflow 58,439 (it 5) -> 457 (it 10) -> 16 (it 30); h10_r1 detail route 48,306 after pass 0, 15,445 at 70% of pass 1; GRT overflow 0.
 - Larger-die criterion: met by no example.
 - 2026-12-07 07:22 PST [watch] column wave: {'CANCELLED': 33, 'FAIL': 66, 'ENQUEUED': 4, 'RETRY-INFRA': 97, 'RUNNING': 3} running stages [(None, 3)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 58), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 6), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+
+## 2026-12-07 07:34 PST planning review items
+- The 14 "missing" of 111: 3 were already running; 11 are col_h9_r0_p6 type-template members of col_h9_r0_p6__t1__pv0012ba28 (same layout and bound RTL, OWNER 11-19 build-once rule). The wave gives members no row; representative is running. Member credit comes from the representative at sign-off; the stage-1 tally does not count members.
+- h10_r1 copies (11 rows): release script ready, fires when pass 1 ends under 10000 (COL-CREDIT/auto10r1.sh); copies get GRT 15 iterations + allow-congestion. h9 copies already run and are not restarted.
+- h10_r2 example reached detail route 07:33.
