@@ -96015,3 +96015,4 @@ epyc14: ok
   setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
 - 2026-12-07 10:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
 - 2026-12-07 10:27 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t13 attempt_6: class=OPEN-HOTSPOT row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t13.attempt_6.epyc9.1796667887
+- 2026-12-07 10:28 PST NEEDS-ACTION [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 6c24d253bd owner COORD qwen_kvsys/waiter RESULT FAIL: 1 item(s) failed and not answered: STACK-TOOLS@10:21. Owner: post RESULT or ACK naming 6c24d253bd (or an item) with the cause and the next step within 30 min, else NEEDS-LANE goes to COORD. One post per class; no repeat.
