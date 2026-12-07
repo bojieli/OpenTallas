@@ -212,3 +212,17 @@
 2026-12-06 19:14 qc signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
 2026-12-06 19:14 kv signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
 2026-12-06 19:14 hbm signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 20:05 ? records=1328 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 EXTRACTED
+2026-12-06 20:05 KV records=2 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 EXTRACTED
+2026-12-06 20:05 _ records=1 signed_off=0 routed=1 routed_drc=1 routed_timing=1 routed_unverified=0 EXTRACTED
+2026-12-06 20:05 audit records=15 signed_off=0 routed=0 routed_drc=0 routed_timing=0 routed_unverified=0 EXTRACTED
+2026-12-06 20:05 hbm records=108 signed_off=104 routed=100 routed_drc=100 routed_timing=100 routed_unverified=3 EXTRACTED
+2026-12-06 20:05 qwen_compute records=613 signed_off=514 routed=460 routed_drc=460 routed_timing=459 routed_unverified=0 EXTRACTED
+2026-12-06 20:05 qwen_kvsys records=173 signed_off=158 routed=115 routed_drc=115 routed_timing=113 routed_unverified=0 EXTRACTED
+2026-12-06 20:05 s81 records=478 signed_off=393 routed=406 routed_drc=406 routed_timing=397 routed_unverified=0 EXTRACTED
+2026-12-06 20:05 s81_head records=223 signed_off=191 routed=170 routed_drc=170 routed_timing=170 routed_unverified=0 EXTRACTED
+2026-12-06 20:05 s81 signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 20:05 head signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 20:05 qc signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 20:05 kv signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 20:05 hbm signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
