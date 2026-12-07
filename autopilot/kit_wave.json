@@ -39272,7 +39272,8 @@
     "ot_s81sl_leaf__t58": "owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export",
     "serdes__t13": "owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export",
     "dsdv_slice_lepw_mus_LP__t2": "owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export",
-    "ot_s81sl_leaf__t52": "owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export"
+    "ot_s81sl_leaf__t52": "owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export",
+    "dsdv_slice_lepe_nh_mus_C__t1": "owner=S81-DISPATCH eta=2026-12-07 22:00 one build per type: stage-1 resume live on epyc14 (empty place region skipped)"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
