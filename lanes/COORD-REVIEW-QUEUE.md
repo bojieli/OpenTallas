@@ -96231,3 +96231,4 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-07 11:25 PST STATE [KV owner]. hg example detail route at 35 violations (90%); hgi copies: 8 in detail route, 2 in GRT (epyc14); PV example still in CTS, in the clock tap-balance passes (it2 printed; a stage-2 style loop, left to finish).
