@@ -604,3 +604,145 @@ def test_real_unpowered_column_dump_names_both_col3_macros():
     a = PGC.analyze("VDD", (DATA / "isl_col_pv858fb2ba_VDD.tsv").read_text())
     assert not a["obligations"] and a["floating"]["shapes"] == 92 and a["floating"]["touching_pin"] == 92
     assert sorted(d["inst"] for d in a["macro_defects"]) == ["u_bound.u_u_e13e.u_view.u_c", "u_bound.u_u_e13w.u_view.u_c"]
+
+
+# ---- TOOL-DIEPG 12-06: DIE MODE block-rail proof (PG_BLOCK_RAIL) ----------------------------------------------------
+RAIL_SHA = "5" * 64
+
+
+def rail_log(listed, accepted, rejected, sha=RAIL_SHA, base=SYN_PASS):
+    line = f"PGCHK BLOCK_RAIL listed={listed} accepted={accepted} rejected={rejected} file_sha256={sha}\n"
+    if rejected:
+        base = base.replace("PGCHK VERDICT PASS", f"PGCHK VERDICT FAIL block_rail_rejected={rejected}")
+    return base.replace("PGCHK PSM net=VSS", line + "PGCHK PSM net=VSS", 1)
+
+
+def test_block_rail_pass_is_a_distinct_obligation_verdict():
+    r = PGC.parse(rail_log(3, 3, 0), 0, block_rail=dict(file="/x/rail.tsv", sha256=RAIL_SHA))
+    assert r["verdict"] == PGC.PASS_RAIL and r["verdict"] in PGC.PASSING and not r["blocking"]
+    assert r["block_rail_obligation"] == dict(listed=3, accepted=3, rejected=0, file="/x/rail.tsv", sha256=RAIL_SHA)
+    c = PGC.check_of(r)
+    assert (c["verdict"], c["finding_verdict"]) == ("REPORT", PGC.PASS_RAIL) and c["block_rail_obligation"]["accepted"] == 3
+    rec = signoff.evaluate(new_record(r))
+    assert info_only(rec, PGC.PASS_RAIL)["block_rail_obligation"]["sha256"] == RAIL_SHA
+
+
+def test_block_rail_rejected_never_passes():
+    r = PGC.parse(rail_log(3, 2, 1), 0, block_rail=dict(file="f", sha256=RAIL_SHA))
+    assert r["verdict"] == "FAIL" and "block_rail_rejected=1" in r["reason"] and r["block_rail_obligation"]["rejected"] == 1
+    assert PGC.check_of(r)["finding_verdict"] == "FAIL"
+    # even if the tcl verdict line said PASS
+    forged = rail_log(3, 2, 1).replace("FAIL block_rail_rejected=1", "PASS")
+    assert PGC.parse(forged, 0)["verdict"] == "FAIL"
+
+
+def test_block_rail_other_failures_stay_failures():
+    r = PGC.parse(rail_log(1, 1, 0, base=SYN_FAIL), 0)
+    assert r["verdict"] == "FAIL" and r["block_rail_obligation"]["accepted"] == 1
+
+
+@pytest.mark.parametrize("log,given", [
+    (SYN_PASS, RAIL_SHA),                              # file given, no line (a tcl without the step)
+    (rail_log(3, 3, 0), "6" * 64),                     # another file
+    (rail_log(3, 3, 0, sha="-"), None),                # unidentified file
+    (rail_log(4, 3, 0), RAIL_SHA),                     # counts do not add up
+])
+def test_block_rail_inconsistent_is_not_run(log, given):
+    r = PGC.parse(log, 0, block_rail=dict(file="f", sha256=given) if given else None)
+    assert r["verdict"] == "NOT RUN", r["reason"]
+
+
+def test_without_block_rail_nothing_changes():
+    r = PGC.parse(SYN_PASS, 0)
+    assert r["verdict"] == "PASS" and "block_rail_obligation" not in r
+
+
+def test_block_rail_empty_list_is_a_plain_pass():
+    assert PGC.parse(rail_log(0, 0, 0), 0)["verdict"] == "PASS"
+
+
+@pytest.mark.parametrize("given", [True, False])
+def test_run_passes_the_listing_to_the_container(tmp_path, monkeypatch, given):
+    listing = tmp_path / "rail.tsv"
+    listing.write_text("c\th\t0\t0\t1\t1\n")
+    sha = PGC._sha256(listing)
+    (tmp_path / "log").write_text(rail_log(1, 1, 0, sha=sha) if given else SYN_PASS)
+    docker = tmp_path / "docker"
+    docker.write_text(f"#!/bin/sh\ncat {tmp_path}/log\n")
+    docker.chmod(0o755)
+    (tmp_path / "x.odb").write_text("db")
+    if given:
+        monkeypatch.setenv("PG_BLOCK_RAIL", str(listing))
+    else:
+        monkeypatch.delenv("PG_BLOCK_RAIL", raising=False)
+    r = PGC.run(tmp_path / "x.odb", tmp_path / "out", "img", "openroad", docker=str(docker))
+    cmd = (tmp_path / "out" / PGC.OUT_NAME / "cmd.sh").read_text()
+    assert r["verdict"] == (PGC.PASS_RAIL if given else "PASS"), r["reason"]
+    assert (f"-e PG_BLOCK_RAIL_SHA={sha}" in cmd) == given and ("PG_BLOCK_RAIL" in cmd) == given
+
+
+def test_run_with_a_missing_listing_is_not_run(tmp_path, monkeypatch):
+    (tmp_path / "x.odb").write_text("db")
+    monkeypatch.setenv("PG_BLOCK_RAIL", str(tmp_path / "none.tsv"))
+    r = PGC.run(tmp_path / "x.odb", tmp_path / "out", "img", "openroad", docker="false")
+    assert r["verdict"] == "NOT RUN" and "PG_BLOCK_RAIL" in r["reason"]
+
+
+# the tcl step itself, run in tclsh against mock database objects
+_MOCK = r'''
+proc mk {name isblk box} {
+  set ::M($name) [list $isblk $box]
+  interp alias {} i_$name {} inst $name
+}
+proc inst {name cmd args} {
+  lassign $::M($name) isblk box
+  switch $cmd {
+    getMaster {return [list master $isblk]}
+    getBBox {return [list bbox $box]}
+    isDoNotTouch {return [info exists ::DT($name)]}
+    setDoNotTouch {if {[lindex $args 0]} {set ::DT($name) 1} else {unset ::DT($name)}}
+    getITerms {return [list [list iterm $name VDD POWER] [list iterm $name A SIGNAL] [list iterm $name VSS GROUND]]}
+  }
+}
+proc unknown {obj args} {
+  lassign $obj kind a p st
+  set cmd [lindex $args 0]
+  if {$kind eq "master"} {return $a}
+  if {$kind eq "bbox"} {return [lindex $a [lsearch {xMin yMin xMax yMax} $cmd]]}
+  if {$kind eq "iterm" && $cmd eq "getMTerm"} {return [list mterm $st]}
+  if {$kind eq "iterm"} {if {[info exists ::DT($a)]} {error dont_touch}; lappend ::gone $a/$p; return}
+  if {$kind eq "mterm"} {return $a}
+  error "unknown $obj $args"
+}
+proc blk {cmd name} {if {[info exists ::M($name)]} {return i_$name}; return NULL}
+set b blk
+set reasons {}
+set gone {}
+mk host 1 {0 0 1000 1000}
+mk good 0 {10 10 20 20}
+mk moved 0 {10 10 20 20}
+mk outside 0 {990 10 1010 20}
+mk prot 0 {30 10 40 20}
+set ::DT(prot) 1
+'''
+
+
+def test_block_rail_tcl_step(tmp_path):
+    import shutil as sh
+    import subprocess
+    if not sh.which("tclsh"):
+        pytest.skip("no tclsh")
+    tcl = (HERE / "pg_connectivity.tcl").read_text()
+    step = tcl[tcl.index("# ---- DIE MODE block-rail proof (see the header)"):tcl.index("# ---- PSM connectivity per supply net")]
+    rows = ["# comment", "good\thost\t10\t10\t20\t20", "prot\thost\t30\t10\t40\t20",
+            "good\thost\t10\t10\t20\t20",            # listed twice
+            "moved\thost\t11\t10\t21\t20",           # not at that bbox
+            "outside\thost\t990\t10\t1010\t20",      # not inside the host
+            "absent\thost\t0\t0\t1\t1", "good2\tnohost\t0\t0\t1\t1", "host\thost\t0\t0\t1000\t1000", "short\tline"]
+    (tmp_path / "rail.tsv").write_text("\n".join(rows) + "\n")
+    script = tmp_path / "t.tcl"
+    script.write_text(_MOCK + step + 'puts "GONE [lsort $gone]"\nputs "REASONS $reasons"\nputs "DT [array names ::DT]"\n')
+    out = subprocess.run(["tclsh", str(script)], env=dict(os.environ, PG_BLOCK_RAIL=str(tmp_path / "rail.tsv"),
+                         PG_BLOCK_RAIL_SHA=RAIL_SHA), capture_output=True, text=True, check=True).stdout
+    assert f"PGCHK BLOCK_RAIL listed=9 accepted=2 rejected=7 file_sha256={RAIL_SHA}" in out
+    assert "GONE good/VDD good/VSS prot/VDD prot/VSS" in out and "REASONS block_rail_rejected=7" in out and "DT prot" in out

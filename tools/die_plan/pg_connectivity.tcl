@@ -14,6 +14,12 @@
 # the census is taken again, and PSM runs on the connected state.  Nothing is ever written back to the database.
 # Ruling 1: for every net PSM reports unconnected, the geometry needed to classify the islands is dumped to
 # $PG_OUT/isl_<net>.tsv (pg_connectivity.py decides; this script's VERDICT stays FAIL for such a net).
+# DIE MODE block-rail proof (TOOL-DIEPG 12-06), optional: PG_BLOCK_RAIL = TSV (cell, host_instance, x0, y0, x1, y1 in DBU;
+# '#' lines ignored) of die standard cells proven from the real block databases to sit on a powered same-net block rail
+# with no physical overlap (block abstracts carry no rail geometry).  PG_BLOCK_RAIL_SHA = sha256 of that file.  After
+# the census, a listed cell that exists, is no block, sits at exactly that bbox and fully inside the named block instance
+# has its supply ITerms disconnected IN MEMORY, so PSM does not judge it; every other line is rejected (cell stays
+# connected, the verdict is FAIL).  Line: "PGCHK BLOCK_RAIL listed=N accepted=A rejected=R file_sha256=<sha|->".
 # Emits lines "PGCHK ..." on stdout and files in PG_OUT:
 #  census.tsv (supply nets, macro supply ITerms), <net>.err (PSM unconnected nodes)
 # Verdict line: "PGCHK VERDICT PASS|FAIL reasons..."
@@ -372,6 +378,54 @@ proc pg_island_dump {net errfile dump} {
   close $g
   file rename -force $dump.tmp $dump
   puts "PGCHK ISL net=$name unconnected_shapes=$nu unconnected_insts=[llength $insts] dump=[file tail $dump]"
+}
+# ---- DIE MODE block-rail proof (see the header); in memory only
+if {[info exists ::env(PG_BLOCK_RAIL)] && $::env(PG_BLOCK_RAIL) ne ""} {
+  set rf [open $::env(PG_BLOCK_RAIL) r]
+  set listed 0; set accepted 0; set rejected 0
+  array set rail_seen {}
+  while {[gets $rf line] >= 0} {
+    set line [string trimright $line]
+    if {$line eq "" || [string index $line 0] eq "#"} continue
+    incr listed
+    set col [split $line "\t"]
+    set ok [expr {[llength $col] == 6}]
+    if {$ok} {
+      lassign $col cell host x0 y0 x1 y1
+      set ok [expr {![info exists rail_seen($cell)]}]
+      foreach v [list $x0 $y0 $x1 $y1] {if {![string is integer -strict $v]} {set ok 0}}
+    }
+    if {$ok} {
+      set rail_seen($cell) 1
+      set ci [$b findInst $cell]
+      set hi [$b findInst $host]
+      set ok [expr {$ci ne "NULL" && $hi ne "NULL"}]
+    }
+    if {$ok} {set ok [expr {![[$ci getMaster] isBlock] && [[$hi getMaster] isBlock]}]}
+    if {$ok} {
+      set cb [$ci getBBox]
+      set hb [$hi getBBox]
+      set ok [expr {[$cb xMin] == $x0 && [$cb yMin] == $y0 && [$cb xMax] == $x1 && [$cb yMax] == $y1 &&
+                    [$hb xMin] <= $x0 && [$hb yMin] <= $y0 && [$hb xMax] >= $x1 && [$hb yMax] >= $y1}]
+    }
+    if {!$ok} {
+      incr rejected
+      if {$rejected <= 20} {puts "PGCHK BLOCK_RAIL_REJECT $line"}
+      continue
+    }
+    incr accepted
+    set dt [$ci isDoNotTouch]
+    if {$dt} {$ci setDoNotTouch 0}
+    foreach it [$ci getITerms] {
+      if {[[$it getMTerm] getSigType] in {POWER GROUND}} {$it disconnect}
+    }
+    if {$dt} {$ci setDoNotTouch 1}
+  }
+  close $rf
+  set rsha "-"
+  if {[info exists ::env(PG_BLOCK_RAIL_SHA)] && $::env(PG_BLOCK_RAIL_SHA) ne ""} {set rsha $::env(PG_BLOCK_RAIL_SHA)}
+  puts "PGCHK BLOCK_RAIL listed=$listed accepted=$accepted rejected=$rejected file_sha256=$rsha"
+  if {$rejected > 0} {lappend reasons "block_rail_rejected=$rejected"}
 }
 # ---- PSM connectivity per supply net (every pin shape node reachable; no floating grid piece)
 foreach n $supplies {

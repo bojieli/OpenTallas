@@ -244,7 +244,10 @@ def routed_tier_pass(rec):
         return False
     pgc, pg = d(rec.get("pg_connectivity")) or d(ch.get("pg_connectivity")), d(ch.get("pg"))
     if pgc:
-        if pgc.get("verdict") != "PASS" or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
+        ob = d(pgc.get("block_rail_obligation"))      # TOOL-DIEPG 12-06 die mode (as explorer record_meta)
+        rail = (pgc.get("verdict") != "FAIL" and "PASS-WITH-BLOCK-RAIL-OBLIGATION" in (pgc.get("verdict"), pgc.get("finding_verdict"))
+                and bool(ob.get("accepted")) and ob.get("rejected") == 0)
+        if not (pgc.get("verdict") == "PASS" or rail) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
             return False
     elif not (pg and pg.get("verdict") == "PASS" and not pg.get("open_terms")):
         return False

@@ -106,3 +106,26 @@ def test_inspector_and_closure_render_the_tier():
     ins, clo = (root / 'shell' / 'inspector.js').read_text(), (root / 'views' / 'closure.js').read_text()
     assert 'record-tier' in ins and 'record-router-drc' in ins and 'not the signed-off count' in ins
     assert "'Reporting tier'" in clo and 'row-tier' in clo
+
+
+def _rail(verdict='REPORT', finding='PASS-WITH-BLOCK-RAIL-OBLIGATION', rejected=0, **kw):
+    r = _routed()
+    r['checks']['pg_connectivity'].update(verdict=verdict, finding_verdict=finding,
+                                          block_rail_obligation=dict(accepted=5, rejected=rejected, listed=5 + rejected), **kw)
+    return r
+
+
+def test_block_rail_obligation_counts_as_powered_with_its_own_basis():
+    for r in (_rail(), _rail(verdict='PASS-WITH-BLOCK-RAIL-OBLIGATION', finding=None)):
+        ev = record_meta.tier_evidence(r)
+        assert (ev['power'], ev['power_basis']) == ('POWERED', 'pg_connectivity+block_rail')
+        assert record_meta.summarize(r)['tier']['routed']
+
+
+def test_block_rail_never_hides_a_failure():
+    assert record_meta.tier_evidence(_rail(rejected=1))['power'] == 'NO-EVIDENCE'
+    assert record_meta.tier_evidence(_rail(verdict='FAIL'))['power'] == 'UNPOWERED'
+    assert record_meta.tier_evidence(_rail(open_macro_supply_iterms=1))['power'] == 'UNPOWERED'
+    r = _rail()
+    del r['checks']['pg_connectivity']['block_rail_obligation']
+    assert record_meta.tier_evidence(r)['power'] == 'NO-EVIDENCE'

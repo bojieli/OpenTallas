@@ -29,6 +29,9 @@ Measurement verdict of a result (finding_verdict in the record's check):
   PASS     openroad rc 0, one verdict line, census 0 after the in-memory connect, PSM rc 0 for every supply net, or
            only floating stubs that overlap no pin and no signal shape
   PASS-WITH-DIE-OBLIGATION   as PASS but for terminal-carrying islands whose die evidence is accepted
+  PASS-WITH-BLOCK-RAIL-OBLIGATION   DIE MODE (env PG_BLOCK_RAIL): as PASS with the supply ITerms of listed die cells that
+           sit on block rails disconnected in memory (block_rail_obligation = accepted / rejected / listed / file /
+           sha256).  The proof of those rails is the listed file, not this check.  Any rejected line is a FAIL.
   FAIL     a measured finding
   NOT RUN  tool crash, missing or inconsistent output, any other PSM error, unreadable DB
 parse() / analyze() / judge_evidence() / check_of() are pure; run() never raises.
@@ -47,7 +50,9 @@ SCHEMA = "opentallas.pg_connectivity.v1"
 OBLIGATION_SCHEMA = "opentallas.pg_die_obligation.v1"
 OBLIGATION_NAME = "pg_die_obligation.json"    # in the kit; env OT_PG_DIE_OBLIGATION overrides
 PASS_DIE = "PASS-WITH-DIE-OBLIGATION"
-PASSING = ("PASS", PASS_DIE)
+PASS_RAIL = "PASS-WITH-BLOCK-RAIL-OBLIGATION"
+PASSING = ("PASS", PASS_DIE, PASS_RAIL)
+RAIL_ENV = "PG_BLOCK_RAIL"
 VERDICTS = PASSING + ("FAIL", "NOT RUN")
 BLOCK_MARK = "unpowered macro supply pin"     # the reason text of the one blocking defect
 TCL_NAME = "pg_connectivity.tcl"
@@ -64,6 +69,7 @@ _GC = re.compile(r"^PGCHK GC rules=(\d+) unprotected=(\d+) open_stdcell_before=(
                  r"open_macro_before=(\d+) open_macro_after=(\d+)\s*$")
 _GC_ERR = re.compile(r"^PGCHK GC_ERROR (.*)$")
 _PSM = re.compile(r"^PGCHK PSM net=(\S+) mode=(bterm|noterm) rc=(\d+) msg=(.*)$")
+_RAIL = re.compile(r"^PGCHK BLOCK_RAIL listed=(\d+) accepted=(\d+) rejected=(\d+) file_sha256=([0-9a-f]{64}|-)\s*$")
 _VERDICT = re.compile(r"^PGCHK VERDICT (PASS|FAIL)(?: (\S+))?\s*$")
 _UNC_INST = re.compile(r"PSM-0039\] Unconnected instance (\S+) at location \(([^)]*)\)")
 _UNC_NODE = re.compile(r"PSM-0038\] (Unconnected .*)$")
@@ -349,13 +355,14 @@ def apply_obligation(res, kit=None):
     return res
 
 
-def parse(text, rc=0, first_n=FIRST_N, islands=None):
+def parse(text, rc=0, first_n=FIRST_N, islands=None, block_rail=None):
     """OpenROAD log of pg_connectivity.tcl + exit code -> result dict (verdict PASS | FAIL | NOT RUN).
-    islands: {net: analyze(dump)} for nets PSM reports unconnected; without it such a net FAILs."""
+    islands: {net: analyze(dump)} for nets PSM reports unconnected; without it such a net FAILs.
+    block_rail: dict(file, sha256) of the PG_BLOCK_RAIL file the run was given (then its line is required)."""
     islands = islands or {}
     nets, psm, opened, verdicts, insts = {}, {}, {}, [], None
     unc_inst, unc_node = [], []
-    gc, gc_errors = [], []
+    gc, gc_errors, rail = [], [], []
     n_inst = n_node = 0
     for line in text.splitlines():
         if m := _NET.match(line):
@@ -372,6 +379,9 @@ def parse(text, rc=0, first_n=FIRST_N, islands=None):
             gc_errors.append(m[1][:200])
         elif m := _PSM.match(line):
             psm[m[1]] = dict(mode=m[2], rc=int(m[3]), msg=m[4].strip()[:300])
+        elif m := _RAIL.match(line):
+            rail.append(dict(listed=int(m[1]), accepted=int(m[2]), rejected=int(m[3]),
+                             file=(block_rail or {}).get("file"), sha256=None if m[4] == "-" else m[4]))
         elif m := _VERDICT.match(line):
             verdicts.append((m[1], [r for r in (m[2] or "").split(",") if r]))
         elif m := _UNC_INST.search(line):
@@ -409,6 +419,16 @@ def parse(text, rc=0, first_n=FIRST_N, islands=None):
         for kind in ("POWER", "GROUND"):
             if not any(v["type"] == kind for v in nets.values()):
                 measured.append(f"no_{kind}_net")
+    if block_rail and not rail:
+        errors.append("no PGCHK BLOCK_RAIL line")
+    if rail:
+        r = rail[0]
+        if len(rail) != 1 or r["accepted"] + r["rejected"] != r["listed"]:
+            errors.append("inconsistent PGCHK BLOCK_RAIL line")
+        if not r["sha256"] or (block_rail and r["sha256"] != block_rail["sha256"]):
+            errors.append("PGCHK BLOCK_RAIL file sha256 missing or not that of the given file")
+        if r["rejected"]:
+            measured.append(f"block_rail_rejected={r['rejected']}")
     for name, v in nets.items():
         v["psm"] = psm.get(name)
         if v["iterms"] and not v["sshapes"]:
@@ -451,8 +471,10 @@ def parse(text, rc=0, first_n=FIRST_N, islands=None):
     elif obligations:
         verdict, reason = "FAIL", f"die_obligation_unproven: {len(obligations)} terminal-carrying supply island(s)"
     else:
-        verdict, reason = "PASS", None
+        verdict, reason = (PASS_RAIL if rail and rail[0]["accepted"] else "PASS"), None
     extra = dict(blocking=bool(defects))
+    if rail:
+        extra["block_rail_obligation"] = rail[0]
     if defects:
         d = defects[0]
         verdict = "FAIL"
@@ -508,15 +530,23 @@ def run(odb, out, image, openroad, docker="sudo docker", tag="", stage_label="",
         shutil.copyfile(Path(__file__).resolve().with_name(TCL_NAME), od / TCL_NAME)
         info["odb_sha256"] = _sha256(db)
         info["log"] = str(od / LOG_NAME)
+        rail, rail_args = None, ""
+        if os.environ.get(RAIL_ENV):                      # DIE MODE: block-rail proof list, mounted read-only
+            listing = Path(os.environ[RAIL_ENV]).resolve()
+            if not listing.is_file():
+                return not_run(f"ERROR: {RAIL_ENV} file missing: {listing}", **info)
+            rail = dict(file=str(listing), sha256=_sha256(listing))
+            rail_args = (f" -v {shlex.quote(str(listing))}:/block_rail.tsv:ro -e {RAIL_ENV}=/block_rail.tsv"
+                         f" -e {RAIL_ENV}_SHA={rail['sha256']}")
         name = f"so_{os.getpid()}_pg_{tag or info['odb_sha256'][:10]}"
         cmd = (f"{docker} run --rm --name {shlex.quote(name)}{stage_label} -v {shlex.quote(str(db))}:/input.odb:ro "
-               f"-v {shlex.quote(str(od))}:/out -e PG_ODB=/input.odb -e PG_OUT=/out {shlex.quote(image)} "
+               f"-v {shlex.quote(str(od))}:/out -e PG_ODB=/input.odb -e PG_OUT=/out{rail_args} {shlex.quote(image)} "
                f"{openroad} -threads {int(threads)} -no_init -exit /out/{TCL_NAME}")
         (od / "cmd.sh").write_text(cmd + "\n")
         with open(od / LOG_NAME, "w") as lf:
             rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
         text = (od / LOG_NAME).read_text(errors="replace")
-        res = parse(text, rc)
+        res = parse(text, rc, block_rail=rail)
         islands = {}
         for net, v in res["nets"].items():
             dump = od / f"isl_{net}.tsv"
@@ -526,7 +556,7 @@ def run(odb, out, image, openroad, docker="sudo docker", tag="", stage_label="",
                 except Exception as exc:  # noqa: BLE001 - an unreadable dump never resolves a PSM failure
                     islands[net] = dict(problems=[f"island analysis failed: {type(exc).__name__}: {str(exc)[:160]}"])
         if islands:
-            res = parse(text, rc, islands=islands)
+            res = parse(text, rc, islands=islands, block_rail=rail)
         if res.get("die_obligations"):
             res["die_obligation_binding"] = kit_binding(kit)
         for net, v in res["nets"].items():

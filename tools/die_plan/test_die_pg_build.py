@@ -146,3 +146,34 @@ def test_options_from_environment():
     assert (a.k, a.extra_cuts, a.plan, a.keep_other) == (8, None, None, False)
     with pytest.raises(SystemExit):
         P.options(env={"PG_IN": "a"})
+
+
+ABS = {"VDD": [(100, 0, 388, 1000)], "VSS": [(484, 0, 772, 1000)]}
+
+
+def test_real_pins_swap_case():
+    # the real block has VSS where the abstract says VDD and the other way round
+    new, basis = P.real_pin_rects(ABS, {"VDD": [[484, 0, 772, 1000]], "VSS": [[100, 0, 388, 1000]], "sha256": "ab" * 32})
+    assert new == {"VDD": ABS["VSS"], "VSS": ABS["VDD"]} and basis == "real:abababababab"
+
+
+def test_real_pins_clipped_to_abstract_footprint():
+    new, _ = P.real_pin_rects(ABS, {"VDD": [[484, -50, 772, 700]], "VSS": [[200, 900, 300, 2000]]})
+    assert new == {"VDD": [(484, 0, 772, 700)], "VSS": [(200, 900, 300, 1000)]}
+
+
+def test_real_pins_stripe_without_footprint_dropped():
+    new, _ = P.real_pin_rects(ABS, {"VDD": [[1000, 0, 1288, 1000], [484, 0, 772, 1000]], "VSS": [[388, 0, 484, 1000]]})
+    assert new == {"VDD": [(484, 0, 772, 1000)], "VSS": []}        # VSS only abuts the footprints: no area
+
+
+@pytest.mark.parametrize("entry", [None, {}, {"VDD": [], "VSS": []}, {"db": "x"}])
+def test_real_pins_master_without_entry_is_swapped_estimate(entry):
+    new, basis = P.real_pin_rects(ABS, entry)
+    assert new == {"VDD": ABS["VSS"], "VSS": ABS["VDD"]} and basis == "ESTIMATE-swap-no-real-db"
+
+
+def test_real_pins_env():
+    env = {"PG_IN": "a", "PG_OUT": "b", "PG_STATS": "c"}
+    assert P.options(env=env).real_pins is None
+    assert P.options(env=dict(env, PG_REAL_PINS="r.json")).real_pins == "r.json"

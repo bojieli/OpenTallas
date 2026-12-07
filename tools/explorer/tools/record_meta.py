@@ -77,8 +77,13 @@ def tier_evidence(rec):
     pg = _d(ch.get('pg'))
     if pgc:
         bad = (pgc.get('macros_without_supply_pin') or 0) + (pgc.get('open_macro_supply_iterms') or 0)
-        power = 'UNPOWERED' if (pgc.get('verdict') == 'FAIL' or bad) else ('POWERED' if pgc.get('verdict') == 'PASS' else 'NO-EVIDENCE')
-        power_basis = 'pg_connectivity'
+        # TOOL-DIEPG 12-06 die mode: every measured check passes, die cells on block rails discharged by a listed proof (none rejected).
+        # The sign-off check stores it as verdict REPORT + finding_verdict; a raw result carries it as its verdict.
+        ob = _d(pgc.get('block_rail_obligation'))
+        rail = (pgc.get('verdict') != 'FAIL' and 'PASS-WITH-BLOCK-RAIL-OBLIGATION' in (pgc.get('verdict'), pgc.get('finding_verdict'))
+                and bool(ob.get('accepted')) and ob.get('rejected') == 0)
+        power = 'UNPOWERED' if (pgc.get('verdict') == 'FAIL' or bad) else ('POWERED' if pgc.get('verdict') == 'PASS' or rail else 'NO-EVIDENCE')
+        power_basis = 'pg_connectivity+block_rail' if rail else 'pg_connectivity'
     elif pg:
         power = 'UNPOWERED' if (pg.get('verdict') == 'FAIL' or (pg.get('open_terms') or 0)) else ('POWERED' if pg.get('verdict') == 'PASS' else 'NO-EVIDENCE')
         power_basis = 'pg'

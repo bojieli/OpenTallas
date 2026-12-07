@@ -97,3 +97,13 @@ def test_probe_exports_drc_open_record_as_tier_routed_only(tmp_path):
 def test_probe_refuses_when_scan_is_of_another_database(tmp_path):
     units, _ = _run_probe(tmp_path, scan_sha_ok=False)
     assert not units
+
+
+def test_block_rail_obligation_is_powered_only_with_no_rejection():
+    def rail(rejected=0, verdict="REPORT"):
+        r = rec()
+        r["checks"]["pg_connectivity"].update(verdict=verdict, finding_verdict="PASS-WITH-BLOCK-RAIL-OBLIGATION",
+                                             block_rail_obligation=dict(accepted=5, rejected=rejected, listed=5 + rejected))
+        return r
+    assert AE.routed_tier_pass(rail())
+    assert not AE.routed_tier_pass(rail(rejected=1)) and not AE.routed_tier_pass(rail(verdict="FAIL"))

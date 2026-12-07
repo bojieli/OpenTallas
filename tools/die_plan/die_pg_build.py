@@ -19,9 +19,14 @@ It does NOT power cells outside block supply pins (die-level standard cells are 
 die.pg.domains grids, and is not the sign-off check (pg_connectivity.py).  Block supply pins that get no via are counted.
 
   PG_IN=merged.odb PG_OUT=pg_geom.odb PG_STATS=pg_stats.json [PG_K=8] [PG_EXTRA_CUTS=cuts.json] [PG_PLAN=die_plan.json]
-      [PG_KEEP_OTHER=1] openroad -no_init -python -exit die_pg_build.py
+      [PG_KEEP_OTHER=1] [PG_REAL_PINS=real_pg_pins.json] openroad -no_init -python -exit die_pg_build.py
   PG_GC_IN=pg_geom.odb PG_GC_OUT=die_pg.odb [PG_GC_DEF=die_pg.def] openroad -no_init -exit die_pg_build_gc.tcl
   OT_DIE_PG_ARGS="--plan die_plan.json --keep-other" is the argument form (openroad -python takes no argv).
+PG_REAL_PINS (HEAD-BLOCKRAIL 12-06: the HEAD die abstracts carried VDD/VSS M7 swapped against the real blocks): JSON
+{master: {"VDD": [[x0, y0, x1, y1] dbu, master frame], "VSS": [...], "sha256": ...}} of the real blocks' M7 supply metal.
+Before anything is built, every block master's supply MPin geometry is rewritten IN THE DATABASE to (real same-net M7) x
+(abstract supply-pin rectangles of either net): the real net, only where the die router was kept off.  A master without an
+entry gets its two pins swapped and is reported as ESTIMATE (stats key real_pins).
 PG_EXTRA_CUTS: JSON list of die-frame [x0, y0, x1, y1] dbu boxes of signal metal measured inside an M8 reservation.
 Everything above build() is pure geometry in dbu, importable without odb (test_die_pg_build.py).
 """
@@ -169,6 +174,27 @@ def place_rect(orient, x0, y0, w, h, r):
     if orient == "R180":
         return (x0 + w - r[2], y0 + h - r[3], x0 + w - r[0], y0 + h - r[1])
     raise PgError("orientation %s is not handled (%s)" % (orient, ", ".join(ORIENTS)))
+
+
+def real_pin_rects(abstract, entry):
+    """abstract {net: [rect]} supply pins of a master, entry = its real-block record or None -> ({net: [rect]}, basis).
+
+    With a record: (real rects of the net) x (abstract rects of EITHER net), positive-area pieces only.  Without one (no
+    entry, or neither net lists metal): the two abstract pins swapped, basis ESTIMATE."""
+    rd = entry or {}
+    if not (isinstance(rd.get("VDD"), list) and isinstance(rd.get("VSS"), list) and (rd["VDD"] or rd["VSS"])):
+        return {"VDD": list(abstract["VSS"]), "VSS": list(abstract["VDD"])}, "ESTIMATE-swap-no-real-db"
+    both = list(abstract["VDD"]) + list(abstract["VSS"])
+    new = {}
+    for n in NETS:
+        out = set()
+        for r in rd[n]:
+            for a in both:
+                x0, y0, x1, y1 = max(r[0], a[0]), max(r[1], a[1]), min(r[2], a[2]), min(r[3], a[3])
+                if x0 < x1 and y0 < y1:
+                    out.add((x0, y0, x1, y1))
+        new[n] = sorted(out)
+    return new, "real:" + str(rd.get("sha256", ""))[:12]
 
 
 def add_cut(cuts, lat8, rect, xclr=CLR, clr=CLR):
@@ -330,6 +356,7 @@ def options(argv=None, env=None):
     if a.k < 1:
         ap.error("PG_K must be >= 1")
     a.extra_cuts = env.get("PG_EXTRA_CUTS") or None
+    a.real_pins = env.get("PG_REAL_PINS") or None
     return a
 
 
@@ -417,6 +444,35 @@ def build(a):
         return lambda r: place_rect(o, x0, y0, w, h, r)
 
     macros = [i for i in blk.getInsts() if i.getMaster().isBlock()]
+    real_stats = {}
+    if a.real_pins:                       # before master_info reads any pin geometry
+        with open(a.real_pins) as f:
+            real = json.load(f)
+        masters = {i.getMaster().getName(): i.getMaster() for i in macros}
+        for mn in sorted(masters):
+            mts = {n: masters[mn].findMTerm(n) for n in NETS}
+            if any(t is None for t in mts.values()):
+                raise PgError("%s: no VDD / VSS pin to rewrite" % mn)
+            absr = {}
+            for n in NETS:
+                shapes = [g for mp in mts[n].getMPins() for g in mp.getGeometry()]
+                if any(g.getTechLayer() is None or g.getTechLayer().getName() != "M7" for g in shapes):
+                    raise PgError("%s: %s pin has non-M7 shapes: not handled with real pins" % (mn, n))
+                absr[n] = [(g.xMin(), g.yMin(), g.xMax(), g.yMax()) for g in shapes]
+            new, basis = real_pin_rects(absr, real.get(mn))
+            for n in NETS:
+                mps = mts[n].getMPins()
+                for mp in mps:
+                    for g in list(mp.getGeometry()):
+                        odb.dbBox.destroy(g)
+                for x0, y0, x1, y1 in new[n]:
+                    odb.dbBox_create(mps[0], L["M7"], x0, y0, x1, y1)
+                if len([g for mp in mts[n].getMPins() for g in mp.getGeometry()]) != len(new[n]):
+                    raise PgError("%s: %s pin rewrite did not take" % (mn, n))
+            rd = real.get(mn) or {}
+            real_stats[mn] = dict(basis=basis, abstract=[len(absr[n]) for n in NETS], real=[len(rd.get(n) or []) for n in NETS],
+                                  new=[len(new[n]) for n in NETS])
+        log("REAL pins applied", json.dumps(real_stats))
     cuts = {}
     cut_by_master, m9_block = collections.Counter(), collections.Counter()
     for i in macros:
@@ -575,6 +631,8 @@ def build(a):
                  pin_stats={k: dict(v) for k, v in pin_stats.items()}, pin_pieces_without_via=tot_bad,
                  unpowered_examples=unpowered[:200], grid_components=comp_n, reservations_removed=len(used),
                  std_cells=nstd, std_outside_blocks=std_out, macros=len(macros))
+    if a.real_pins:
+        stats["real_pins"] = real_stats
     with open(a.stats, "w") as f:
         json.dump(stats, f, indent=1)
     odb.write_db(db, a.pg_out)
