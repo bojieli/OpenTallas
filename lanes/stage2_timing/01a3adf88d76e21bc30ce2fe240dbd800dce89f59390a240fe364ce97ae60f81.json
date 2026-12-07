@@ -1,0 +1,1353 @@
+{
+ "schema": "opentallas.signoff.v1",
+ "name": "dp_hd_mesh_e",
+ "generated": "2026-12-07T00:46:24+00:00",
+ "host": "loved-redfish",
+ "inputs": {
+  "base": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base",
+  "orfs": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run",
+  "design": "dp_hd_mesh_e",
+  "kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e",
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/6_final.odb",
+  "spef": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/6_final.spef",
+  "sdc": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/stage2_timing1206_frame60/stage2_frame60.sdc",
+  "sdc_source": "arg",
+  "synth": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/1_2_yosys.v",
+  "final_v": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/6_final.v",
+  "metrics": {
+   "5_2_route.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/logs/asap7/dp_hd_mesh_e/base/5_2_route.json",
+   "5_1_grt.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/logs/asap7/dp_hd_mesh_e/base/5_1_grt.json",
+   "6_report.json": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/logs/asap7/dp_hd_mesh_e/base/6_report.json"
+  },
+  "drc_rpt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/reports/asap7/dp_hd_mesh_e/base/5_route_drc.rpt",
+  "pins": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/pins.json",
+  "sdc_lint_ctx": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/sdc_lint.json",
+  "record": null,
+  "library_config": null,
+  "odb_sha256": "c3b3ab0ed53123e36507d47c17f9630c84af3112a88f9cfe155f978f1d49538d"
+ },
+ "policy": {
+  "period_ps": 833.0,
+  "margin_policy": "legacy setup 60 / hold 25 (A/B only)",
+  "margin_policy_switch": "OT_MARGIN_POLICY=legacy | signoff.py run --margin-policy legacy",
+  "margin_policy_rule": "OWNER 12.24b/c 2026-10-31: nominal setup (setup clock uncertainty 0, hold 25 kept; legacy setup 60 = A/B only)",
+  "uncertainty_setup_ps": 60.0,
+  "uncertainty_hold_ps": 25.0,
+  "uncertainty_source": {
+   "setup": "golden SDC as written",
+   "hold": "golden SDC as written"
+  },
+  "sdc_uncertainty_ps": {
+   "setup": 60.0,
+   "hold": 25.0
+  },
+  "spread_max_ps": 80.0,
+  "spread_corners": [
+   "tt",
+   "ff"
+  ],
+  "pg_connectivity": "required",
+  "short_scan": "required",
+  "insertion_tol_ps": 40.0,
+  "fanout_max": 64,
+  "ff_vclk": "rebind",
+  "ff_vclk_contract": "kit per-corner insertion binding /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/sdc_lint.json",
+  "insertion_bound": {
+   "tt": 450.0,
+   "ff": 342.67,
+   "tol": 40.0,
+   "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/sdc_lint.json"
+  },
+  "ff_vclk_bound_ps": null,
+  "hold_overlay": "set_output_delay -min 0 / set_input_delay -min -40 vs the IO virtual clock",
+  "clock_pin_cap": "nominal-r708",
+  "clock_pin_cap_rule": "OWNER r708 (NOMCAP-1118): nominal input-pin load, no rise/fall_capacitance_range, on clock buffer/inverter input pins and sequential CLK pins (tools/die_plan/nomcap.py, nomcap_libs/MANIFEST.json); data pins keep the range; per corner: corners.<c>.clock_pin_cap",
+  "derate": "none in the verdict (OWNER 12.24b/c: setup uncertainty 0, no spice clock factor; hold uncertainty per policy); ocv5_* = flat late 1.05 / early 0.95, information only",
+  "engine": "OpenSTA in OpenROAD (openroad/orfs:asap7lock-ot6), one process per corner",
+  "libs": "Exact routed-kit ORFS make TC/BC_LIB_FILES including macro views; hashed receipt",
+  "corner_rule": "setup TT / hold FF / uncertainty 60-25 ps (legacy) / related pair skew CPPR INFO (target 80); spread INFO; SS information only (owner 2026-10-24, AGENTS.md c7ce2ed69a; OWNER 12.24b)"
+ },
+ "tool_commit": null,
+ "corners": {
+  "tt": {
+   "done": true,
+   "design": "ot_s81hd_mesh_estrip",
+   "cells": 216888.0,
+   "parasitics": "spef",
+   "clocks": [
+    "clk",
+    "fclk_in_m_tx_ft_i",
+    "vclk",
+    "fclk_out_m_rx_ft_o"
+   ],
+   "vclks": [
+    "vclk"
+   ],
+   "periods": {
+    "clk": 833.0,
+    "fclk_in_m_tx_ft_i": 833.0,
+    "vclk": 833.0,
+    "fclk_out_m_rx_ft_o": 0.0
+   },
+   "generated_clocks": [
+    "fclk_out_m_rx_ft_o"
+   ],
+   "clock_ports": [
+    "clk",
+    "clk_t1",
+    "clk_t2",
+    "clk_t3",
+    "fclk_in_m_tx_ft_i",
+    "fclk_out_m_rx_ft_o"
+   ],
+   "inputs": [
+    "arst_n",
+    "cland_dn_fault_m_rx_ft_i",
+    "cland_dn_fault_m_tx_ft_i",
+    "cland_dn_ready_m_rx_ft_i",
+    "cland_dn_ready_m_tx_ft_i",
+    "cland_fstart_in_m_tx_ft_i",
+    "cland_tstart_in",
+    "m_rx_ft_i",
+    "m_tx_ft_i",
+    "start_i",
+    "strap_ca_efall",
+    "strap_ca_k_m_tx_ft_i",
+    "strap_ca_pad",
+    "strap_rst_ph"
+   ],
+   "outputs": [
+    "cland_fstart_out_m_rx_ft_o",
+    "cland_up_fault_m_rx_ft_o",
+    "cland_up_ready_m_rx_ft_o",
+    "fclk_out_m_rx_ft_o",
+    "m_rx_ft_o",
+    "m_tx_ft_o",
+    "rst_o_0",
+    "rst_start_raw_0",
+    "rst_start_raw_1",
+    "rst_start_raw_3",
+    "start_o_0"
+   ],
+   "overlay": "applied vclk in_min -90 out_min 30",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 421.352915 samples 269 missing 0 clocks 1 forwarded_excluded 289",
+   "sdc_wns_max": 101.96,
+   "sdc_wns_min": -93.2,
+   "sdc_tns_max": 0.0,
+   "sdc_tns_min": -271.09,
+   "sdc_nviol_max": 0.0,
+   "sdc_nviol_min": 5.0,
+   "std_wns_max": 101.96,
+   "std_wns_min": -121.85,
+   "std_tns_max": 0.0,
+   "std_tns_min": -1634.91,
+   "std_nviol_max": 0.0,
+   "std_nviol_min": 70.0,
+   "std_min_start": {
+    "port": 70.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [
+     "arst_n",
+     "cland_dn_fault_m_rx_ft_i",
+     "cland_dn_ready_m_rx_ft_i",
+     "cland_tstart_in",
+     "m_rx_ft_i",
+     "start_i"
+    ],
+    "oport": 0.0,
+    "oports": [],
+    "nonport_n": 0.0,
+    "nonport_wns": 0.0,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 33.0,
+   "cap_viol": 0.0,
+   "fanout_max": 44.0,
+   "fanout_worst_net": "net145",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   },
+   "ck_errors": 0.0,
+   "pg_terms": 433776.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "insertion_all": {
+    "n": 897,
+    "min": 79.47,
+    "mean": 298.88,
+    "max": 468.0,
+    "spread": 388.53
+   },
+   "insertion_pinflops": {
+    "n": 558,
+    "min": 79.47,
+    "mean": 245.46,
+    "max": 459.88,
+    "spread": 380.41
+   },
+   "port_pinflops": {
+    "clk": {
+     "n": 5,
+     "min": 373.29,
+     "max": 450.32,
+     "in": {
+      "n": 2,
+      "min": 373.95,
+      "max": 450.32
+     },
+     "out": {
+      "n": 3,
+      "min": 373.29,
+      "max": 407.02
+     }
+    },
+    "clk_t1": {
+     "n": 125,
+     "min": 355.27,
+     "max": 433.54,
+     "in": {
+      "n": 56,
+      "min": 357.2,
+      "max": 433.54
+     },
+     "out": {
+      "n": 69,
+      "min": 355.27,
+      "max": 397.82
+     }
+    },
+    "clk_t2": {
+     "n": 7,
+     "min": 411.72,
+     "max": 459.88,
+     "in": {
+      "n": 6,
+      "min": 413.83,
+      "max": 459.88
+     },
+     "out": {
+      "n": 1,
+      "min": 411.72,
+      "max": 441.72
+     }
+    },
+    "clk_t3": {
+     "n": 132,
+     "min": 414.42,
+     "max": 448.18,
+     "in": {
+      "n": 67,
+      "min": 414.52,
+      "max": 447.59
+     },
+     "out": {
+      "n": 65,
+      "min": 414.42,
+      "max": 448.18
+     }
+    },
+    "fclk_in_m_tx_ft_i": {
+     "n": 289,
+     "min": 79.39,
+     "max": 84.69,
+     "in": {
+      "n": 289,
+      "min": 79.39,
+      "max": 84.69
+     },
+     "out": null
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 1744.0,
+      "worst_abs_ps": 106.16,
+      "bounded": false,
+      "worst_signed_ps": -106.16,
+      "worst_launch": "u_cland_agg_3/ready_o$_SDFF_PN0_",
+      "worst_capture": "u_cland_up_m_rx_ft_o/ready_o$_SDFF_PN0_",
+      "worst_crpr_ps": 0.0,
+      "p99_raw_ps": 101.47,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 1744.0,
+      "worst_abs_ps": 100.65,
+      "bounded": false,
+      "worst_signed_ps": 100.65,
+      "worst_launch": "u_cland_rst_m_tx_ft_i/q$_DFF_P_",
+      "worst_capture": "u_cland_agg_3/ready_o$_SDFF_PN0_",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 92.46,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 897.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 897.0,
+     "pairs": 1744.0,
+     "inter_clock": 312.0
+    },
+    "method": "tag",
+    "seconds": 2.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "DFFASRHQNx1_ASAP7_75t_R",
+    "DFFHQNx1_ASAP7_75t_R",
+    "DFFHQNx2_ASAP7_75t_R",
+    "DFFLQNx1_ASAP7_75t_R"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": 30.48,
+   "ocv5_wns_min": -145.21,
+   "corner": "tt",
+   "rc": 0,
+   "macro_libs": [],
+   "macro_missing": [],
+   "clock_pin_cap": "kit-nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "raw_pair_basis": "visible_clock_pins",
+    "models": [],
+    "instantiated_masters": [
+     "DFFASRHQNx1_ASAP7_75t_R",
+     "DFFHQNx1_ASAP7_75t_R",
+     "DFFHQNx2_ASAP7_75t_R",
+     "DFFLQNx1_ASAP7_75t_R"
+    ],
+    "status": "NO_UNEXPANDED_CHILD_ETM",
+    "verdict": "PASS",
+    "expanded_child_flop_pairs": "NO_LUMPED_CHILD_CLOCKS",
+    "library_receipt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/receipt/tt/libraries.json"
+   }
+  },
+  "ff": {
+   "done": true,
+   "design": "ot_s81hd_mesh_estrip",
+   "cells": 216888.0,
+   "parasitics": "spef",
+   "clocks": [
+    "clk",
+    "fclk_in_m_tx_ft_i",
+    "vclk",
+    "fclk_out_m_rx_ft_o"
+   ],
+   "vclks": [
+    "vclk"
+   ],
+   "periods": {
+    "clk": 833.0,
+    "fclk_in_m_tx_ft_i": 833.0,
+    "vclk": 833.0,
+    "fclk_out_m_rx_ft_o": 0.0
+   },
+   "generated_clocks": [
+    "fclk_out_m_rx_ft_o"
+   ],
+   "clock_ports": [
+    "clk",
+    "clk_t1",
+    "clk_t2",
+    "clk_t3",
+    "fclk_in_m_tx_ft_i",
+    "fclk_out_m_rx_ft_o"
+   ],
+   "inputs": [
+    "arst_n",
+    "cland_dn_fault_m_rx_ft_i",
+    "cland_dn_fault_m_tx_ft_i",
+    "cland_dn_ready_m_rx_ft_i",
+    "cland_dn_ready_m_tx_ft_i",
+    "cland_fstart_in_m_tx_ft_i",
+    "cland_tstart_in",
+    "m_rx_ft_i",
+    "m_tx_ft_i",
+    "start_i",
+    "strap_ca_efall",
+    "strap_ca_k_m_tx_ft_i",
+    "strap_ca_pad",
+    "strap_rst_ph"
+   ],
+   "outputs": [
+    "cland_fstart_out_m_rx_ft_o",
+    "cland_up_fault_m_rx_ft_o",
+    "cland_up_ready_m_rx_ft_o",
+    "fclk_out_m_rx_ft_o",
+    "m_rx_ft_o",
+    "m_tx_ft_o",
+    "rst_o_0",
+    "rst_start_raw_0",
+    "rst_start_raw_1",
+    "rst_start_raw_3",
+    "start_o_0"
+   ],
+   "overlay": "applied vclk in_min -90 out_min 30",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 320.352587 samples 269 missing 0 clocks 1 forwarded_excluded 289",
+   "sdc_wns_max": 66.47,
+   "sdc_wns_min": -103.96,
+   "sdc_tns_max": 0.0,
+   "sdc_tns_min": -11002.98,
+   "sdc_nviol_max": 0.0,
+   "sdc_nviol_min": 138.0,
+   "std_wns_max": 196.12,
+   "std_wns_min": -117.5,
+   "std_tns_max": 0.0,
+   "std_tns_min": -1205.89,
+   "std_nviol_max": 0.0,
+   "std_nviol_min": 70.0,
+   "std_min_start": {
+    "port": 70.0,
+    "other": 0.0,
+    "reg": 0.0,
+    "trunc": 0.0,
+    "err": 0.0,
+    "ports": [
+     "arst_n",
+     "cland_dn_fault_m_rx_ft_i",
+     "cland_dn_ready_m_rx_ft_i",
+     "cland_tstart_in",
+     "m_rx_ft_i",
+     "start_i"
+    ],
+    "oport": 0.0,
+    "oports": [],
+    "nonport_n": 0.0,
+    "nonport_wns": 0.0,
+    "core_n": 0.0,
+    "core_wns": 0.0
+   },
+   "slew_viol": 29.0,
+   "cap_viol": 0.0,
+   "fanout_max": 44.0,
+   "fanout_worst_net": "net145",
+   "fanout_viol": 0.0,
+   "check_setup": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   },
+   "ck_errors": 0.0,
+   "pg_terms": 433776.0,
+   "pg_open": 0.0,
+   "pg_first_open": null,
+   "insertion_all": {
+    "n": 897,
+    "min": 62.45,
+    "mean": 228.65,
+    "max": 361.92,
+    "spread": 299.47
+   },
+   "insertion_pinflops": {
+    "n": 558,
+    "min": 62.45,
+    "mean": 188.02,
+    "max": 346.94,
+    "spread": 284.49
+   },
+   "port_pinflops": {
+    "clk": {
+     "n": 5,
+     "min": 277.15,
+     "max": 325.09,
+     "in": {
+      "n": 2,
+      "min": 277.15,
+      "max": 325.09
+     },
+     "out": {
+      "n": 3,
+      "min": 282.79,
+      "max": 316.49
+     }
+    },
+    "clk_t1": {
+     "n": 125,
+     "min": 264.51,
+     "max": 318.1,
+     "in": {
+      "n": 56,
+      "min": 266.38,
+      "max": 318.1
+     },
+     "out": {
+      "n": 69,
+      "min": 264.51,
+      "max": 306.1
+     }
+    },
+    "clk_t2": {
+     "n": 7,
+     "min": 305.55,
+     "max": 346.94,
+     "in": {
+      "n": 6,
+      "min": 307.68,
+      "max": 346.94
+     },
+     "out": {
+      "n": 1,
+      "min": 305.55,
+      "max": 335.55
+     }
+    },
+    "clk_t3": {
+     "n": 132,
+     "min": 305.06,
+     "max": 338.71,
+     "in": {
+      "n": 67,
+      "min": 305.09,
+      "max": 338.04
+     },
+     "out": {
+      "n": 65,
+      "min": 305.06,
+      "max": 338.71
+     }
+    },
+    "fclk_in_m_tx_ft_i": {
+     "n": 289,
+     "min": 62.39,
+     "max": 67.97,
+     "in": {
+      "n": 289,
+      "min": 62.39,
+      "max": 67.97
+     },
+     "out": null
+    }
+   },
+   "pair_skew": {
+    "done": true,
+    "checks": {
+     "max": {
+      "n": 1744.0,
+      "worst_abs_ps": 90.95,
+      "bounded": false,
+      "worst_signed_ps": -90.95,
+      "worst_launch": "u_cland_agg_3/ready_o$_SDFF_PN0_",
+      "worst_capture": "u_cland_up_m_rx_ft_o/ready_o$_SDFF_PN0_",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 79.33,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     },
+     "min": {
+      "n": 1744.0,
+      "worst_abs_ps": 86.29,
+      "bounded": false,
+      "worst_signed_ps": 86.29,
+      "worst_launch": "u_cland_rst_m_tx_ft_i/q$_DFF_P_",
+      "worst_capture": "u_cland_agg_3/ready_o$_SDFF_PN0_",
+      "worst_crpr_ps": -0.0,
+      "p99_raw_ps": 73.93,
+      "searched": 1.0,
+      "nopath": 0.0,
+      "verify_ps": 0.0
+     }
+    },
+    "counts": {
+     "regs": 897.0,
+     "no_clock_arrival": 0.0,
+     "data_pins": 897.0,
+     "pairs": 1744.0,
+     "inter_clock": 312.0
+    },
+    "method": "tag",
+    "seconds": 1.0,
+    "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+    "tsv": "pair_skew.tsv"
+   },
+   "clock_endpoint_masters": [
+    "DFFASRHQNx1_ASAP7_75t_R",
+    "DFFHQNx1_ASAP7_75t_R",
+    "DFFHQNx2_ASAP7_75t_R",
+    "DFFLQNx1_ASAP7_75t_R"
+   ],
+   "clock_endpoint_mapping_errors": 0.0,
+   "ocv5_wns_max": 179.5,
+   "ocv5_wns_min": -135.09,
+   "corner": "ff",
+   "rc": 0,
+   "macro_libs": [],
+   "macro_missing": [],
+   "clock_pin_cap": "kit-nominal-r708",
+   "errors": [],
+   "clock_endpoint_coverage": {
+    "schema": "opentallas.clock_endpoint_coverage.v1",
+    "raw_pair_basis": "visible_clock_pins",
+    "models": [],
+    "instantiated_masters": [
+     "DFFASRHQNx1_ASAP7_75t_R",
+     "DFFHQNx1_ASAP7_75t_R",
+     "DFFHQNx2_ASAP7_75t_R",
+     "DFFLQNx1_ASAP7_75t_R"
+    ],
+    "status": "NO_UNEXPANDED_CHILD_ETM",
+    "verdict": "PASS",
+    "expanded_child_flop_pairs": "NO_LUMPED_CHILD_CLOCKS",
+    "library_receipt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/receipt/ff/libraries.json"
+   }
+  }
+ },
+ "view_libs": {
+  "tt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/receipt/ot_s81hd_mesh_estrip_tt.lib",
+  "ff": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/receipt/ot_s81hd_mesh_estrip_ff.lib"
+ },
+ "sdc_lint": {
+  "verdict": "FAIL",
+  "mode": "kit sdc_lint.json",
+  "errors": [
+   "forbidden / unknown SDC command (fail-closed): current_design ot_s81hd_mesh_estrip",
+   "parse (fail-closed): unsupported expression [list [get_ports {clk}] [get_ports {clk_t1}] [get_ports {clk_t2}] [get_ports {clk_t3}]] [create_clock -name clk -period 833.0000  [list [get_ports {clk}] [get_ports {clk_t1}] [get_ports {clk_t2}] [get_ports {clk_t3}]]]",
+   "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -setup 60.0000 clk [set_clock_uncertainty -setup 60.0000 clk]",
+   "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -hold 25.0000 clk [set_clock_uncertainty -hold 25.0000 clk]",
+   "forbidden / unknown SDC command (fail-closed): set_propagated_clock [get_clocks {clk}]",
+   "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -setup 60.0000 fclk_in_m_tx_ft_i [set_clock_uncertainty -setup 60.0000 fclk_in_m_tx_ft_i]",
+   "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -hold 25.0000 fclk_in_m_tx_ft_i [set_clock_uncertainty -hold 25.0000 fclk_in_m_tx_ft_i]",
+   "forbidden / unknown SDC command (fail-closed): set_propagated_clock [get_clocks {fclk_in_m_tx_ft_i}]",
+   "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -setup 60.0000 vclk [set_clock_uncertainty -setup 60.0000 vclk]",
+   "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -hold 25.0000 vclk [set_clock_uncertainty -hold 25.0000 vclk]",
+   "landing: generated clock fclk_out_m_rx_ft_o master [get_clocks {clk}] is not a real tap clock defined before it",
+   "landing: generated clock fclk_out_m_rx_ft_o -source [get_ports {clk_t1}] is not one source port of master clock [get_clocks {clk}]",
+   "forbidden / unknown SDC command (fail-closed): set_propagated_clock [get_clocks {fclk_out_m_rx_ft_o}]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000]",
+   "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {arst_n}] [set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {arst_n}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {arst_n}] [set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {arst_n}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {cland_dn_fault_m_rx_ft_i}] [set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {cland_dn_fault_m_rx_ft_i}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {cland_dn_fault_m_rx_ft_i}] [set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {cland_dn_fault_m_rx_ft_i}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_dn_fault_m_tx_ft_i}] [set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_dn_fault_m_tx_ft_i}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -max -add_delay [get_ports {cland_dn_fault_m_tx_ft_i}] [set_input_delay 166.6000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -max -add_delay [get_ports {cland_dn_fault_m_tx_ft_i}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {cland_dn_ready_m_rx_ft_i}] [set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {cland_dn_ready_m_rx_ft_i}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {cland_dn_ready_m_rx_ft_i}] [set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {cland_dn_ready_m_rx_ft_i}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_dn_ready_m_tx_ft_i}] [set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_dn_ready_m_tx_ft_i}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -max -add_delay [get_ports {cland_dn_ready_m_tx_ft_i}] [set_input_delay 166.6000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -max -add_delay [get_ports {cland_dn_ready_m_tx_ft_i}]]",
+   "parse (fail-closed): unsupported delay option: set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_fstart_in_m_tx_ft_i}] [set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_fstart_in_m_tx_ft_i}]]"
+  ],
+  "n_errors": 668,
+  "sdc": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/stage2_timing1206_frame60/stage2_frame60.sdc",
+  "sdc_source": "arg"
+ },
+ "face_guard": {
+  "verdict": "PASS",
+  "top": "ot_s81hd_mesh_estrip",
+  "checked": 274,
+  "ok": 274,
+  "fail_counts": {},
+  "fails": {},
+  "dead_declared": [],
+  "netlist": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/1_2_yosys.v",
+  "pins": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/pins.json",
+  "boundary_context": null,
+  "one_station_ft_slots": []
+ },
+ "route": {
+  "drc": 0,
+  "antenna_nets": 0,
+  "drc_source": "5_2_route.json",
+  "antenna_source": "5_2_route.json",
+  "binding": {
+   "schema": "opentallas.route_binding.v1",
+   "state": "FLOW-UNEDITED",
+   "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/6_final.odb",
+   "odb_sha256": "c3b3ab0ed53123e36507d47c17f9630c84af3112a88f9cfe155f978f1d49538d",
+   "seed": {
+    "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/5_2_route.odb",
+    "sha256": "9a7434461f2d7a9b465fc737e3e64cd1af63ed9819e579b14c0272cd49296200",
+    "anchor": "router log sha1 e73a828f01317e172fe6 (5_2_route.log)"
+   },
+   "digest": null,
+   "added": null,
+   "markers": null,
+   "receipt": null,
+   "iter0": null,
+   "report_drc": 0,
+   "report_source": "5_2_route.json",
+   "drc": null,
+   "source": "5_2_route.json; final DB is the flow's own output of the router DB (router log sha1 e73a828f01317e172fe6 (5_2_route.log)): no sign of an edit, geometry not compared",
+   "reason": null,
+   "antenna": 0,
+   "antenna_source": null,
+   "evidence": null,
+   "rechecked_state": null,
+   "need_gb": null,
+   "at": "2026-12-07T00:47:09+00:00",
+   "budget_s": 1800.0,
+   "note": "final DB is the flow's own output of the router DB (router log sha1 e73a828f01317e172fe6 (5_2_route.log)): no sign of an edit, geometry not compared"
+  }
+ },
+ "latch_swap": {
+  "verdict": "PASS",
+  "synth": {
+   "latch": 0,
+   "swap_flop": 0
+  },
+  "final": {
+   "latch": 0,
+   "swap_flop": 0
+  },
+  "synth_netlist": "1_2_yosys.v",
+  "final_netlist": "6_final.v",
+  "reason": null
+ },
+ "pg_connectivity": {
+  "blocking": false,
+  "schema": "opentallas.pg_connectivity.v1",
+  "verdict": "PASS",
+  "reason": null,
+  "tcl_verdict": "PASS",
+  "tcl_reasons": [],
+  "errors": [],
+  "rc": 0,
+  "nets": {
+   "VSS": {
+    "type": "GROUND",
+    "sshapes": 117285,
+    "bterms": 1,
+    "iterms": 216888,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "1"
+    }
+   },
+   "VDD": {
+    "type": "POWER",
+    "sshapes": 116495,
+    "bterms": 1,
+    "iterms": 216888,
+    "psm": {
+     "mode": "bterm",
+     "rc": 0,
+     "msg": "1"
+    }
+   }
+  },
+  "instances": 216888,
+  "macros": 0,
+  "macros_without_supply_pin": 0,
+  "open_macro_supply_iterms": 0,
+  "open_stdcell_supply_iterms": 0,
+  "open_before_global_connect": 0,
+  "open_after": 0,
+  "supply_iterms_connected_by_signoff": 0,
+  "open_by_master": {},
+  "unconnected_instances": [],
+  "unconnected_instance_messages": 0,
+  "unconnected_nodes": [],
+  "unconnected_node_messages": 0,
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/6_final.odb",
+  "image": "openroad/orfs:asap7lock-ot6",
+  "odb_sha256": "c3b3ab0ed53123e36507d47c17f9630c84af3112a88f9cfe155f978f1d49538d",
+  "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/receipt/pg_connectivity/pg_check.log",
+  "wall_s": 232.3
+ },
+ "short_scan": {
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/6_final.odb",
+  "image": "openroad/orfs:asap7lock-ot6",
+  "scope": "net/net (signal and supply), every layer, database geometry",
+  "odb_sha256": "c3b3ab0ed53123e36507d47c17f9630c84af3112a88f9cfe155f978f1d49538d",
+  "tool_sha256": "7133c135a5913c7fd0cdea2abf0b208f89099208a18e3ca750e7c565cce8ac9f",
+  "tool": "/srv/opentallas-scratch2/claude/rt/eb30006758d2/tools/die_plan/odb_short_scan.py",
+  "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/receipt/short_scan/scan.log",
+  "report_file": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/receipt/short_scan/short_scan.json",
+  "wall_s": 59.3,
+  "schema": "opentallas.signoff_short_scan.v1",
+  "verdict": "PASS",
+  "shorts": 0,
+  "short_pairs": 0,
+  "shapes": 7583888,
+  "nets_wired": 3764,
+  "fixed_wired": 0,
+  "layers": [
+   "M1",
+   "M2",
+   "M3",
+   "M4",
+   "M5",
+   "M6",
+   "M7",
+   "M8",
+   "V1",
+   "V2",
+   "V3",
+   "V4",
+   "V5",
+   "V6",
+   "V7"
+  ],
+  "first": []
+ },
+ "children": {
+  "schema": "opentallas.signoff_children.v1",
+  "masters": [],
+  "bound": 0,
+  "unbound": 0,
+  "rule": "QC-PARENT-ECO 12-05 (FABLE-REVIEW-R3 Q4): a parent record names the child views it was timed with; information only"
+ },
+ "checks": {
+  "setup_tt": {
+   "verdict": "PASS",
+   "wns_ps": 101.96,
+   "tns_ps": 0.0,
+   "violators": 0.0,
+   "sdc_wns_ps": 101.96,
+   "vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 421.352915 samples 269 missing 0 clocks 1 forwarded_excluded 289",
+   "reason": null
+  },
+  "hold_ff": {
+   "verdict": "PASS",
+   "wns_ps": -117.5,
+   "tns_ps": -1205.89,
+   "violators": 70.0,
+   "sdc_wns_ps": -103.96,
+   "overlay": "applied vclk in_min -90 out_min 30",
+   "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 320.352587 samples 269 missing 0 clocks 1 forwarded_excluded 289",
+   "reason": null,
+   "local_raw_verdict": "FAIL",
+   "port_only_needs_parent": true,
+   "port_start_ports": [
+    "arst_n",
+    "cland_dn_fault_m_rx_ft_i",
+    "cland_dn_ready_m_rx_ft_i",
+    "cland_tstart_in",
+    "m_rx_ft_i",
+    "start_i"
+   ]
+  },
+  "drv": {
+   "verdict": "FAIL",
+   "by_corner": {
+    "tt": {
+     "slew": 33.0,
+     "cap": 0.0
+    },
+    "ff": {
+     "slew": 29.0,
+     "cap": 0.0
+    }
+   },
+   "failing": {
+    "tt": {
+     "slew": 33.0,
+     "cap": 0.0
+    },
+    "ff": {
+     "slew": 29.0,
+     "cap": 0.0
+    }
+   }
+  },
+  "fanout": {
+   "verdict": "PASS",
+   "limit": 64,
+   "violators": {
+    "tt": 0.0,
+    "ff": 0.0
+   },
+   "max_fanout": 44.0,
+   "worst_net": "net145"
+  },
+  "unconstrained": {
+   "verdict": "PASS",
+   "counts": {
+    "unconstrained": 0,
+    "unclocked": 0,
+    "loops": 0,
+    "multiple_clock": 0,
+    "generated": 0
+   }
+  },
+  "clock": {
+   "verdict": "PASS",
+   "endpoint_model_coverage": {
+    "tt": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "raw_pair_basis": "visible_clock_pins",
+     "models": [],
+     "instantiated_masters": [
+      "DFFASRHQNx1_ASAP7_75t_R",
+      "DFFHQNx1_ASAP7_75t_R",
+      "DFFHQNx2_ASAP7_75t_R",
+      "DFFLQNx1_ASAP7_75t_R"
+     ],
+     "status": "NO_UNEXPANDED_CHILD_ETM",
+     "verdict": "PASS",
+     "expanded_child_flop_pairs": "NO_LUMPED_CHILD_CLOCKS",
+     "library_receipt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/receipt/tt/libraries.json"
+    },
+    "ff": {
+     "schema": "opentallas.clock_endpoint_coverage.v1",
+     "raw_pair_basis": "visible_clock_pins",
+     "models": [],
+     "instantiated_masters": [
+      "DFFASRHQNx1_ASAP7_75t_R",
+      "DFFHQNx1_ASAP7_75t_R",
+      "DFFHQNx2_ASAP7_75t_R",
+      "DFFLQNx1_ASAP7_75t_R"
+     ],
+     "status": "NO_UNEXPANDED_CHILD_ETM",
+     "verdict": "PASS",
+     "expanded_child_flop_pairs": "NO_LUMPED_CHILD_CLOCKS",
+     "library_receipt": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/receipt/ff/libraries.json"
+    }
+   },
+   "raw_clock_verdict": "PASS",
+   "raw_pair_basis": "visible_clock_pins",
+   "pair_skew_max_ps": 80.0,
+   "spread_info_only": true,
+   "pair_skew_info_only": true,
+   "pair_skew_info": [
+    "TT setup related pair skew 106.2 ps > 80 (u_cland_agg_3/ready_o$_SDFF_PN0_ -> u_cland_up_m_rx_ft_o/ready_o$_SDFF_PN0_)",
+    "TT hold related pair skew 100.7 ps > 80 (u_cland_rst_m_tx_ft_i/q$_DFF_P_ -> u_cland_agg_3/ready_o$_SDFF_PN0_)",
+    "FF setup related pair skew 91.0 ps > 80 (u_cland_agg_3/ready_o$_SDFF_PN0_ -> u_cland_up_m_rx_ft_o/ready_o$_SDFF_PN0_)",
+    "FF hold related pair skew 86.3 ps > 80 (u_cland_rst_m_tx_ft_i/q$_DFF_P_ -> u_cland_agg_3/ready_o$_SDFF_PN0_)"
+   ],
+   "by_corner": {
+    "tt": {
+     "pinflops": {
+      "n": 558,
+      "min": 79.47,
+      "mean": 245.46,
+      "max": 459.88,
+      "spread": 380.41
+     },
+     "all": {
+      "n": 897,
+      "min": 79.47,
+      "mean": 298.88,
+      "max": 468.0,
+      "spread": 388.53
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 1744.0,
+        "worst_abs_ps": 106.16,
+        "bounded": false,
+        "worst_signed_ps": -106.16,
+        "worst_launch": "u_cland_agg_3/ready_o$_SDFF_PN0_",
+        "worst_capture": "u_cland_up_m_rx_ft_o/ready_o$_SDFF_PN0_",
+        "worst_crpr_ps": 0.0,
+        "p99_raw_ps": 101.47,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 1744.0,
+        "worst_abs_ps": 100.65,
+        "bounded": false,
+        "worst_signed_ps": 100.65,
+        "worst_launch": "u_cland_rst_m_tx_ft_i/q$_DFF_P_",
+        "worst_capture": "u_cland_agg_3/ready_o$_SDFF_PN0_",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 92.46,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 897.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 897.0,
+       "pairs": 1744.0,
+       "inter_clock": 312.0
+      },
+      "method": "tag",
+      "seconds": 2.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    },
+    "ff": {
+     "pinflops": {
+      "n": 558,
+      "min": 62.45,
+      "mean": 188.02,
+      "max": 346.94,
+      "spread": 284.49
+     },
+     "all": {
+      "n": 897,
+      "min": 62.45,
+      "mean": 228.65,
+      "max": 361.92,
+      "spread": 299.47
+     },
+     "ck_errors": 0.0,
+     "pair_skew": {
+      "done": true,
+      "checks": {
+       "max": {
+        "n": 1744.0,
+        "worst_abs_ps": 90.95,
+        "bounded": false,
+        "worst_signed_ps": -90.95,
+        "worst_launch": "u_cland_agg_3/ready_o$_SDFF_PN0_",
+        "worst_capture": "u_cland_up_m_rx_ft_o/ready_o$_SDFF_PN0_",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 79.33,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       },
+       "min": {
+        "n": 1744.0,
+        "worst_abs_ps": 86.29,
+        "bounded": false,
+        "worst_signed_ps": 86.29,
+        "worst_launch": "u_cland_rst_m_tx_ft_i/q$_DFF_P_",
+        "worst_capture": "u_cland_agg_3/ready_o$_SDFF_PN0_",
+        "worst_crpr_ps": -0.0,
+        "p99_raw_ps": 73.93,
+        "searched": 1.0,
+        "nopath": 0.0,
+        "verify_ps": 0.0
+       }
+      },
+      "counts": {
+       "regs": 897.0,
+       "no_clock_arrival": 0.0,
+       "data_pins": 897.0,
+       "pairs": 1744.0,
+       "inter_clock": 312.0
+      },
+      "method": "tag",
+      "seconds": 1.0,
+      "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+      "tsv": "pair_skew.tsv"
+     }
+    }
+   },
+   "problems": [],
+   "insertion_band_info": [
+    "TT pin-flop insertion 245.5 ps not within bound 450 +- 40",
+    "FF pin-flop insertion 188.0 ps not within bound 342.67 +- 40"
+   ],
+   "insertion_target_ps": 450.0,
+   "insertion_bound": {
+    "tt": 450.0,
+    "ff": 342.67,
+    "tol": 40.0,
+    "source": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/sdc_lint.json"
+   }
+  },
+  "sdc_lint": {
+   "verdict": "FAIL",
+   "mode": "kit sdc_lint.json",
+   "errors": [
+    "forbidden / unknown SDC command (fail-closed): current_design ot_s81hd_mesh_estrip",
+    "parse (fail-closed): unsupported expression [list [get_ports {clk}] [get_ports {clk_t1}] [get_ports {clk_t2}] [get_ports {clk_t3}]] [create_clock -name clk -period 833.0000  [list [get_ports {clk}] [get_ports {clk_t1}] [get_ports {clk_t2}] [get_ports {clk_t3}]]]",
+    "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -setup 60.0000 clk [set_clock_uncertainty -setup 60.0000 clk]",
+    "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -hold 25.0000 clk [set_clock_uncertainty -hold 25.0000 clk]",
+    "forbidden / unknown SDC command (fail-closed): set_propagated_clock [get_clocks {clk}]",
+    "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -setup 60.0000 fclk_in_m_tx_ft_i [set_clock_uncertainty -setup 60.0000 fclk_in_m_tx_ft_i]",
+    "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -hold 25.0000 fclk_in_m_tx_ft_i [set_clock_uncertainty -hold 25.0000 fclk_in_m_tx_ft_i]",
+    "forbidden / unknown SDC command (fail-closed): set_propagated_clock [get_clocks {fclk_in_m_tx_ft_i}]",
+    "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -setup 60.0000 vclk [set_clock_uncertainty -setup 60.0000 vclk]",
+    "parse (fail-closed): set_clock_uncertainty: set_clock_uncertainty -hold 25.0000 vclk [set_clock_uncertainty -hold 25.0000 vclk]",
+    "landing: generated clock fclk_out_m_rx_ft_o master [get_clocks {clk}] is not a real tap clock defined before it",
+    "landing: generated clock fclk_out_m_rx_ft_o -source [get_ports {clk_t1}] is not one source port of master clock [get_clocks {clk}]",
+    "forbidden / unknown SDC command (fail-closed): set_propagated_clock [get_clocks {fclk_out_m_rx_ft_o}]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -rise_to [get_clocks {vclk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {clk}] -fall_to [get_clocks {vclk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -rise_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -rise_to [get_clocks {clk}]  -setup 30.0000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -hold 12.5000]",
+    "parse (fail-closed): edge-specific uncertainty unsupported: set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000 [set_clock_uncertainty -fall_from [get_clocks {vclk}] -fall_to [get_clocks {clk}]  -setup 30.0000]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {arst_n}] [set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {arst_n}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {arst_n}] [set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {arst_n}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {cland_dn_fault_m_rx_ft_i}] [set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {cland_dn_fault_m_rx_ft_i}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {cland_dn_fault_m_rx_ft_i}] [set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {cland_dn_fault_m_rx_ft_i}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_dn_fault_m_tx_ft_i}] [set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_dn_fault_m_tx_ft_i}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -max -add_delay [get_ports {cland_dn_fault_m_tx_ft_i}] [set_input_delay 166.6000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -max -add_delay [get_ports {cland_dn_fault_m_tx_ft_i}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {cland_dn_ready_m_rx_ft_i}] [set_input_delay -90.0000 -clock [get_clocks {vclk}] -min -add_delay [get_ports {cland_dn_ready_m_rx_ft_i}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {cland_dn_ready_m_rx_ft_i}] [set_input_delay 136.6000 -clock [get_clocks {vclk}] -max -add_delay [get_ports {cland_dn_ready_m_rx_ft_i}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_dn_ready_m_tx_ft_i}] [set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_dn_ready_m_tx_ft_i}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 166.6000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -max -add_delay [get_ports {cland_dn_ready_m_tx_ft_i}] [set_input_delay 166.6000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -max -add_delay [get_ports {cland_dn_ready_m_tx_ft_i}]]",
+    "parse (fail-closed): unsupported delay option: set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_fstart_in_m_tx_ft_i}] [set_input_delay 80.0000 -clock [get_clocks {fclk_in_m_tx_ft_i}] -min -add_delay [get_ports {cland_fstart_in_m_tx_ft_i}]]"
+   ],
+   "n_errors": 668,
+   "sdc": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/stage2_timing1206_frame60/stage2_frame60.sdc",
+   "sdc_source": "arg"
+  },
+  "face_guard": {
+   "verdict": "PASS",
+   "top": "ot_s81hd_mesh_estrip",
+   "checked": 274,
+   "ok": 274,
+   "fail_counts": {},
+   "fails": {},
+   "dead_declared": [],
+   "netlist": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/1_2_yosys.v",
+   "pins": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/pins.json",
+   "boundary_context": null,
+   "one_station_ft_slots": []
+  },
+  "drc": {
+   "verdict": "PASS",
+   "count": 0,
+   "source": "5_2_route.json",
+   "binding": "FLOW-UNEDITED",
+   "odb_sha256": "c3b3ab0ed53123e36507d47c17f9630c84af3112a88f9cfe155f978f1d49538d",
+   "seed": {
+    "path": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/5_2_route.odb",
+    "sha256": "9a7434461f2d7a9b465fc737e3e64cd1af63ed9819e579b14c0272cd49296200",
+    "anchor": "router log sha1 e73a828f01317e172fe6 (5_2_route.log)"
+   },
+   "digest": null,
+   "report_count": 0,
+   "added": null,
+   "note": "final DB is the flow's own output of the router DB (router log sha1 e73a828f01317e172fe6 (5_2_route.log)): no sign of an edit, geometry not compared"
+  },
+  "antenna": {
+   "verdict": "PASS",
+   "count": 0,
+   "source": "5_2_route.json"
+  },
+  "pg": {
+   "verdict": "PASS",
+   "open_terms": 0,
+   "pg_terms": 433776,
+   "first": null
+  },
+  "pg_connectivity": {
+   "verdict": "PASS",
+   "blocking": false,
+   "schema": "opentallas.pg_connectivity.v1",
+   "reason": null,
+   "tcl_verdict": "PASS",
+   "tcl_reasons": [],
+   "errors": [],
+   "rc": 0,
+   "nets": {
+    "VSS": {
+     "type": "GROUND",
+     "sshapes": 117285,
+     "bterms": 1,
+     "iterms": 216888,
+     "psm": {
+      "mode": "bterm",
+      "rc": 0,
+      "msg": "1"
+     }
+    },
+    "VDD": {
+     "type": "POWER",
+     "sshapes": 116495,
+     "bterms": 1,
+     "iterms": 216888,
+     "psm": {
+      "mode": "bterm",
+      "rc": 0,
+      "msg": "1"
+     }
+    }
+   },
+   "instances": 216888,
+   "macros": 0,
+   "macros_without_supply_pin": 0,
+   "open_macro_supply_iterms": 0,
+   "open_stdcell_supply_iterms": 0,
+   "open_before_global_connect": 0,
+   "open_after": 0,
+   "supply_iterms_connected_by_signoff": 0,
+   "open_by_master": {},
+   "unconnected_instances": [],
+   "unconnected_instance_messages": 0,
+   "unconnected_nodes": [],
+   "unconnected_node_messages": 0,
+   "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/6_final.odb",
+   "image": "openroad/orfs:asap7lock-ot6",
+   "odb_sha256": "c3b3ab0ed53123e36507d47c17f9630c84af3112a88f9cfe155f978f1d49538d",
+   "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/receipt/pg_connectivity/pg_check.log",
+   "wall_s": 232.3,
+   "finding_verdict": "PASS"
+  },
+  "netlist_alias": {
+   "verdict": "PASS",
+   "problems": 0,
+   "first": [],
+   "netlist": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/gen/hd_mesh_e/run/results/asap7/dp_hd_mesh_e/base/6_final.v",
+   "modules": 1,
+   "assigns": 1,
+   "buffers": 1686
+  },
+  "fwd_pads": {
+   "verdict": "PASS",
+   "limit": 10,
+   "max_pads": 0,
+   "ports": {
+    "fclk_out_m_rx_ft_o": {
+     "pads": 0,
+     "depth": 20,
+     "root": "clk_t1"
+    }
+   },
+   "failing": []
+  },
+  "latch_swap": {
+   "verdict": "PASS",
+   "synth": {
+    "latch": 0,
+    "swap_flop": 0
+   },
+   "final": {
+    "latch": 0,
+    "swap_flop": 0
+   },
+   "synth_netlist": "1_2_yosys.v",
+   "final_netlist": "6_final.v",
+   "reason": null
+  },
+  "short_scan": {
+   "verdict": "PASS",
+   "shorts": 0,
+   "short_pairs": 0,
+   "odb_sha256": "c3b3ab0ed53123e36507d47c17f9630c84af3112a88f9cfe155f978f1d49538d",
+   "report_file": "/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_mesh_e/attempt_2/stage2_timing1206_frame60_eb300/receipt/short_scan/short_scan.json",
+   "scope": "net/net (signal and supply), every layer, database geometry",
+   "first": []
+  },
+  "timing_modes": {
+   "verdict": "PASS",
+   "applicable": true,
+   "step": "signoff",
+   "tt": 450.0,
+   "ff": 342.67,
+   "mm": false
+  },
+  "io_hold_parent": {
+   "verdict": "NOT RUN",
+   "required": false,
+   "problems": [
+    "matching real-parent PASS receipt missing"
+   ],
+   "blocking": false
+  }
+ },
+ "reasons": [],
+ "verdict": "SIGNED",
+ "io_hold": {
+  "mode": "sender_min",
+  "die": "s81_head",
+  "receiver_type": "hd_mesh_e",
+  "input_ports": [
+   "arst_n",
+   "cland_dn_fault_m_rx_ft_i",
+   "cland_dn_fault_m_tx_ft_i",
+   "cland_dn_ready_m_rx_ft_i",
+   "cland_dn_ready_m_tx_ft_i",
+   "cland_fstart_in_m_tx_ft_i",
+   "cland_tstart_in",
+   "m_rx_ft_i",
+   "m_tx_ft_i",
+   "start_i"
+  ],
+  "plan_sha256": "5182b9966cf4d981842f18b521b8077b100acb81283d43f7c2958f183cbd4fcf",
+  "requirement": "real parent FF hold and TT/FF related-pair CPPR",
+  "provisional_views_allowed": true,
+  "port_start_hold_ports": [
+   "arst_n",
+   "cland_dn_fault_m_rx_ft_i",
+   "cland_dn_ready_m_rx_ft_i",
+   "cland_tstart_in",
+   "m_rx_ft_i",
+   "start_i"
+  ]
+ },
+ "local_verdict": "NOT SIGNED",
+ "parent_qualification": {
+  "status": "CONTRACT",
+  "problems": [
+   "matching real-parent PASS receipt missing"
+  ],
+  "blocks_closure": false,
+  "parent_hold_contract": "tools/die_plan/parent_hold_buf.py",
+  "provisional_views_allowed": true,
+  "release_qualified": false
+ },
+ "release_qualified": false,
+ "legacy_verdict": "NOT SIGNED",
+ "legacy_reasons": [
+  "drv: FAIL TT slew 33.0 cap 0.0, FF slew 29.0 cap 0.0",
+  "sdc_lint: FAIL 668 errors (first: forbidden / unknown SDC command (fail-closed): current_design ot_s81hd_mesh_estrip)"
+ ],
+ "advisories": [
+  "drv: FAIL",
+  "io_hold_parent: NOT RUN",
+  "sdc_lint: FAIL",
+  "hold_ff: boundary hold -117.50 ps (io_hold_parent, die STA; advisory)"
+ ],
+ "profile": "minimal",
+ "profile_gates": {
+  "drc": "PASS",
+  "setup_tt": "PASS",
+  "hold_ff": "PASS",
+  "fwd_pads": "PASS"
+ },
+ "internal_hold": {
+  "schema": "opentallas.internal_ff_hold.v1",
+  "complete": true,
+  "wns_ps": 0.0,
+  "violators": 0,
+  "source": "corners.ff.std_min_start.core_wns (complete internal census)",
+  "reason": null
+ },
+ "achieved_period_ps": 833.0,
+ "setup_within_tolerance": false,
+ "die_period_ps": 833.0,
+ "profile_rule": "R-MINIMAL + R-PERIOD (OWNER 2026-11-13)",
+ "flow_tag": "flow-20261109-fm-head"
+}
