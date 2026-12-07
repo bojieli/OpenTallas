@@ -39,6 +39,7 @@ def _beside(name):
 
 
 merged_drc_gate = _beside("merged_drc_gate")
+import record_meta
 from signed_store import revoked_odb_shas
 sys.path.insert(0, str(tools))
 import count_alias   # OWNER 12-01: one design counts once; retired types (coll_ucie) are never counted
@@ -294,6 +295,8 @@ def index_row_states(index_json, honour_holds=True):
         # a listing whose body fetch failed (no agidock_record_blobs) falls back to the declared R-MINIMAL rule, never drops all
         if record is None and a.get("agidock_record_blobs"):
             return "no readable sign-off record"
+        if record is not None and record_meta.child_macro_credit(row.get("element"), row.get("src"), record.get("name")):
+            return "record is of a child landing macro, not of this unit"
         if not index_record_counts(a, row):
             return "record re-judged: not signed"
         if merged_drc_gate.mgd_needed(record) and not merged_drc_gate.passed((row.get("sha256"), row.get("record")), done):

@@ -159,6 +159,8 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=Fa
     if not isinstance(rec, dict):
         return no("no sign-off record")
     status = (row or {}).get("status") or ""
+    if record_meta.child_macro_credit((row or {}).get("element"), (row or {}).get("src"), rec.get("name")):
+        return no("record is of a child landing macro (%s), not of this type" % str(rec.get("name"))[:60])
     if not status.startswith(EXPORT_STATUS) or not ((row or {}).get("db") or (row or {}).get("rtx_db")):
         return no("no routed export (status %r)" % status[:40])
     if not HEX64.match(rid) or not HEX64.match(rsha):

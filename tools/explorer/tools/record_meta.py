@@ -138,3 +138,15 @@ def from_dir(path):
     except (OSError, ValueError, AttributeError):
         pass
     return summarize(rec, hashlib.sha256(raw).hexdigest(), lec)
+
+
+def child_macro_credit(element, src, name):
+    """COUNT 12-07: a child landing macro signed inside a parent kit never credits the parent.  True when the INDEX row
+    <element> carries the record of a landing macro: its source is <kit>/macros/landing/<macro>/ of another name, or the
+    record's design is a landing macro (cland / land) and the credited element is not one."""
+    import re
+    element, src, name = str(element or ""), str(src or ""), str(name or "")
+    m = re.search(r"/macros/landing/([^/]+)/", src)
+    if m and element != m.group(1) and not element.startswith(m.group(1)):
+        return True
+    return bool(re.search(r"cland|(^|_)land(ing)?(_|$)", name)) and "land" not in element
