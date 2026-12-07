@@ -96298,3 +96298,5 @@ FAILED [AUTOPILOT feffdf2d88cd] 2026-12-07 11:31:03 PST AUTOPILOT -> KIT-WAVE-12
     gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
     gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
     gen sle_fw_v3 inactive KW_STAGE bind_plan
+- 2026-12-07 11:49 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t23 attempt_5: class=H-STARVED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t23.attempt_5.epyc7.1796672658
+- 2026-12-07T11:49:45-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
