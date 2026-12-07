@@ -116,5 +116,19 @@
     "exit_code": 0,
     "odb_sha256": "b802317fb350ff67ace0e1700e36352bbf8d5a8391ef0dd4466abd75d8b986f2",
     "record_sha256": "0bd258378ceebd882b6b6ab20601b8e79933326f284d80d7591627f4322cd083"
+  },
+  "restored_stage1_export": {
+    "host": "epyc13",
+    "unit": "oth-ubuntu-193807-1796629321",
+    "scratch_path": "/srv/opentallas-scratch2/claude/CODEX3-QCSEAM/w3-sta/restore_export/run",
+    "receipt": "~/coord/handoff/CODEX3-QCSEAM/w3-reset/w3_restored_exact_export.tar.gz",
+    "artifact_sha256": {
+      "hei_routed.odb": "b802317fb350ff67ace0e1700e36352bbf8d5a8391ef0dd4466abd75d8b986f2",
+      "routed.def": "48679ce071876f616b9aafd0273585649fa6aaa0cb0e1420049e4646ea2cf349",
+      "routed.v": "77108590c12845e7be82a1e4e3ec01869c2029b0d6618e2089daffae2504a7a7",
+      "routed.spef": "5c4609b64b65607a43601ba8157eae0b452eaceaf678b4ded590598d8f1dd722",
+      "5_2_route.json": "97d3fa7372791f3e4bdffc9e67b48f59234e6494cef9afc975d4c6b061e8d1d6",
+      "window.json": "ef4219f6c99a8b726243c43a5e29ea535133c0c2909e1d4093b46d3127cd9ec7"
+    }
   }
 }
