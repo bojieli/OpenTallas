@@ -9461,6 +9461,7 @@
      "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
     },
     "col_h10_r2__t1__clac068e56": {
+     "OT_KEEP_WIRES": "ot_dp_dly:r",
      "OT_NATIVE_RESET_SCOPE": "selected",
      "OT_GEN_M8_GRANT": "1",
      "OT_RELAY_MID_FIT": "1",
@@ -9468,7 +9469,9 @@
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_GRT_CONG_ITERS": "15",
+     "OT_GRT_ALLOW_CONGESTION": "1"
     },
     "col_h9_r0_p2__t1__cl0045af7b": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -10522,28 +10525,43 @@
      "OT_RELAY_POLY": "1"
     },
     "col_h10_r2__t1__cl1f5d6c2a__pv16277ca6": {
+     "OT_KEEP_WIRES": "ot_dp_dly:r",
+     "OT_NATIVE_RESET_SCOPE": "selected",
+     "OT_GEN_M8_GRANT": "1",
      "OT_RELAY_MID_FIT": "1",
      "OT_RELAY_POLY": "1",
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_GRT_CONG_ITERS": "15",
+     "OT_GRT_ALLOW_CONGESTION": "1"
     },
     "col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0": {
+     "OT_KEEP_WIRES": "ot_dp_dly:r",
+     "OT_NATIVE_RESET_SCOPE": "selected",
+     "OT_GEN_M8_GRANT": "1",
      "OT_RELAY_MID_FIT": "1",
      "OT_RELAY_POLY": "1",
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_GRT_CONG_ITERS": "15",
+     "OT_GRT_ALLOW_CONGESTION": "1"
     },
     "col_h10_r2__t1__cl1f5d6c2a__pvcd889288": {
+     "OT_KEEP_WIRES": "ot_dp_dly:r",
+     "OT_NATIVE_RESET_SCOPE": "selected",
+     "OT_GEN_M8_GRANT": "1",
      "OT_RELAY_MID_FIT": "1",
      "OT_RELAY_POLY": "1",
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_GRT_CONG_ITERS": "15",
+     "OT_GRT_ALLOW_CONGESTION": "1"
     },
     "col_h10_r2__t1__cl1f5d6c2a__pvec003743": {
      "OT_RELAY_MID_FIT": "1",
@@ -10554,12 +10572,17 @@
      "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
     },
     "col_h10_r2__t1__cl1f5d6c2a__pvf1512c16": {
+     "OT_KEEP_WIRES": "ot_dp_dly:r",
+     "OT_NATIVE_RESET_SCOPE": "selected",
+     "OT_GEN_M8_GRANT": "1",
      "OT_RELAY_MID_FIT": "1",
      "OT_RELAY_POLY": "1",
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_GRT_CONG_ITERS": "15",
+     "OT_GRT_ALLOW_CONGESTION": "1"
     },
     "col_h10_r2__t1__cl99efd374__pv1619ecc6": {
      "OT_RELAY_MID_FIT": "1",
@@ -10570,20 +10593,30 @@
      "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
     },
     "col_h10_r2__t1__cl99efd374__pv4c1f67ff": {
+     "OT_KEEP_WIRES": "ot_dp_dly:r",
+     "OT_NATIVE_RESET_SCOPE": "selected",
+     "OT_GEN_M8_GRANT": "1",
      "OT_RELAY_MID_FIT": "1",
      "OT_RELAY_POLY": "1",
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_GRT_CONG_ITERS": "15",
+     "OT_GRT_ALLOW_CONGESTION": "1"
     },
     "col_h10_r2__t1__cl99efd374__pv7a8a5452": {
+     "OT_KEEP_WIRES": "ot_dp_dly:r",
+     "OT_NATIVE_RESET_SCOPE": "selected",
+     "OT_GEN_M8_GRANT": "1",
      "OT_RELAY_MID_FIT": "1",
      "OT_RELAY_POLY": "1",
      "OT_HOLD_FF_MARGIN_PS": "10",
      "OT_PREGRT_HOLD_PORT_MARGIN_PS": "25",
      "OT_S81_SSTN_M5_BLOCK": "1",
-     "OT_GRT_PORT_HOLD_MARGIN_PS": "10"
+     "OT_GRT_PORT_HOLD_MARGIN_PS": "10",
+     "OT_GRT_CONG_ITERS": "15",
+     "OT_GRT_ALLOW_CONGESTION": "1"
     },
     "col_h10_r2__t1__cl99efd374__pv9ae398c2": {
      "OT_RELAY_MID_FIT": "1",
@@ -39306,8 +39339,7 @@
     "ot_s81sl_leaf__t52": "owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export",
     "dsdv_slice_lepe_nh_mus_C__t1": "owner=S81-DISPATCH eta=2026-12-07 22:00 one build per type: stage-1 resume live on epyc14 (empty place region skipped)",
     "col_h9_r1*": "owner=S81-COLUMNS eta=2026-12-07 23:59 [OWNER 12-07: one flat example per family until it routes; h9_r0 and h9_r2 have routed and replicate, these families wait for their example. Lift = delete this key.]",
-    "col_h10_r0*": "owner=S81-COLUMNS eta=2026-12-07 23:59 [OWNER 12-07: one flat example per family until it routes; h9_r0 and h9_r2 have routed and replicate, these families wait for their example. Lift = delete this key.]",
-    "col_h10_r2*": "owner=S81-COLUMNS eta=2026-12-07 23:59 [OWNER 12-07: one flat example per family until it routes; h9_r0 and h9_r2 have routed and replicate, these families wait for their example. Lift = delete this key.]"
+    "col_h10_r0*": "owner=S81-COLUMNS eta=2026-12-07 23:59 [OWNER 12-07: one flat example per family until it routes; h9_r0 and h9_r2 have routed and replicate, these families wait for their example. Lift = delete this key.]"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
