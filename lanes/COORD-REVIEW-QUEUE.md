@@ -93249,3 +93249,5 @@ STATE CODEX3-QCSEAM | epyc8 w4-write-rotation unit oth-ubuntu-2010867-1796625547
 - Review holds advisory in stage 1 (main d8994750c43c, rt carries it); only ROUTE-FATAL(...) citations block. The five builds still showing a WAIT-VISUAL record already have live processes.
 - Child-macro guard (main c7fce0e5e2ef; live counter snapshot patched). sle_ctl__cla4f6f12f lost stage 1. sle_st_a_v1__cl67389ecd keeps stage 1 + signed on its OWN record 7d1d2be3bf84 (dp_sle_st_a_v1__cl67389ecd, 622.08x1339.2); only the child row 36a5cc1fb467 is refused.
 - Outline vs wave plan (lanes/evidence/FLEET-TRIAGE/outline-vs-wave-plan.tsv): S81 slice_station t8, t44, t45, t47 need a build; not demoted (counter pins the older plan until the wave plan is merged). HEAD: wave plan file missing, NOT checked.
+- 2026-12-07 03:24 PST WATCH [STACK-TOOLS] HEAD (blocked list) check_power_grid: [INFO PSM-0040] All shapes on net VSS are connected.;[INFO PSM-0040] All shapes on net VDD are connected.;
+- 2026-12-07 03:24 PST RESULT [STACK-TOOLS -> DIE-ASSEMBLY, COORD] HEAD stack14 PG with blocked list 245cf057: check_power_grid also all shapes connected on VDD and VSS.
