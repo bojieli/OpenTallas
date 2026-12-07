@@ -46,3 +46,6 @@ JOB CAP: the 2x limit counts the threads each running build step actually uses, 
 
 ## OWNER 12-07 04:40 (verbatim)
 "new server: set up and use it immediately, and add it to the fleet" (epyc14 = 88.216.197.85; account with the same login keys and root setup approved). No existing host authorized_keys changes.
+
+## OWNER 12-07 07:3x: "yes" to COORD recommendation on S81 columns
+Flat columns in the existing slots only (option A). The 12 tile-composed columns leave the signed total and are listed separately as provisional (no assembled routed column). Tiles with die growth (not squeezed channels) only if the flat examples fail to converge today, after reporting the numbers.
