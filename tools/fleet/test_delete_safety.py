@@ -192,3 +192,20 @@ def test_fleet_merge_drops_old_hosts_and_stamps(tmp_path):
 def test_export_snippet_runs_on_stock_python():
     r = subprocess.run([sys.executable, "-I", "-"], input=F.EXPORT_PY, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0 and r.stdout.startswith("# host ")
+
+
+def test_docker_group_missing_in_a_user_service_falls_back_to_sg(monkeypatch):
+    """epyc8/9/10 12-06: `docker ps` from the sweep unit = permission denied; `sg docker -c ...` answers"""
+    calls = []
+    class R:
+        def __init__(self, rc, out="", err=""):
+            self.returncode, self.stdout, self.stderr = rc, out, err
+    def run(cmd, *a, **k):
+        calls.append(cmd[0])
+        if cmd[0] == "docker":
+            return R(1, "", "permission denied while trying to connect to the docker API at unix:///var/run/docker.sock")
+        assert cmd[:3] == ["sg", "docker", "-c"]
+        return R(0, "abc123\n") if " ps " in cmd[3] + " " else R(0, "/srv/opentallas-scratch2/claude/L/kit\n")
+    monkeypatch.setattr(G.subprocess, "run", run)
+    assert G.container_mount_text() == "/srv/opentallas-scratch2/claude/L/kit\n"
+    assert calls == ["docker", "sg", "docker", "sg"] and G.EVID["docker"] == "ok 1 containers"

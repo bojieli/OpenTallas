@@ -838,12 +838,23 @@ def spool_refusal(t, paths=None):
 DOCKER_S = float(os.environ.get("OT_GUARD_DOCKER_S", "30"))
 
 
+def _docker(args, timeout):
+    """docker <args>; when this process lacks the docker group (measured 12-06: every user-service process on epyc8/9/10, i.e. the hourly sweep and wave retire,
+    got "permission denied ... docker API" and had never seen one container mount), run it through `sg docker` (the account is in the group in /etc/group)."""
+    r = subprocess.run(["docker"] + args, capture_output=True, text=True, timeout=timeout)
+    if r.returncode != 0 and "permission denied" in (r.stderr or "").lower():
+        import shlex
+        r = subprocess.run(["sg", "docker", "-c", " ".join(shlex.quote(x) for x in ["docker"] + args)], capture_output=True, text=True, timeout=timeout)
+        EVID["docker_via"] = "sg"
+    return r
+
+
 def container_mount_text(timeout=None):
     """mount sources of the running containers.  "" = no container (or no docker on this machine); None = docker did NOT answer
     (DELETE-SAFETY 12-06: a timeout / error used to read as "no container", so a busy daemon made every container-only path deletable)."""
     timeout = DOCKER_S if timeout is None else timeout
     try:
-        r = subprocess.run(["docker", "ps", "-q"], capture_output=True, text=True, timeout=timeout)
+        r = _docker(["ps", "-q"], timeout)
     except FileNotFoundError:
         EVID["docker"] = "no-docker"
         return ""
@@ -858,8 +869,7 @@ def container_mount_text(timeout=None):
     if not ids:
         return ""
     try:
-        r = subprocess.run(["docker", "inspect", "--format", "{{range .Mounts}}{{.Source}}{{println}}{{end}}"] + ids,
-                           capture_output=True, text=True, timeout=timeout)
+        r = _docker(["inspect", "--format", "{{range .Mounts}}{{.Source}}{{println}}{{end}}"] + ids, timeout)
     except Exception:  # noqa: BLE001
         EVID["docker"] = "no-answer (inspect)"
         return None

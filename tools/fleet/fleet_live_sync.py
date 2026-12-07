@@ -101,7 +101,8 @@ def pull_liveness(h, dst=LIVENESS_DST):
         os.makedirs(dst, exist_ok=True)
         src = os.path.expanduser("~/.local/state/ot-liveness/log.jsonl") if h == HUB else "%s:.local/state/ot-liveness/log.jsonl" % h
         cmd = ["rsync", "-a"] + ([] if h == HUB else ["-e", " ".join(SSH)]) + [src, os.path.join(dst, h + ".jsonl")]
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=300).returncode == 0
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        return r.returncode == 0 or "No such file" in (r.stderr or "")        # a host that has deleted nothing yet has no log
     except Exception:  # noqa: BLE001
         return False
 
