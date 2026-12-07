@@ -89142,3 +89142,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
  crop slectl/C6 (live, log 21:31): fresh-GRT overflow=kit guides iter0=- per-iter=[] last=""
  full su19_p/gen/slw_su_c__cl19bb38ef step=1_synth.log 09:42 grt_overflow=- drt="-" gp="" err="" client-live
  full slectl_p/gen/sle_ctl__cla4f6f12f step=1_synth.log 10:57 grt_overflow=- drt="-" gp="" err="" client-live
+- 2026-12-06 21:34 PST RUNNING LOG 2026-12-07 05:34 UTC. prE_ec 833 ps legacy-view probe ODB 1911230c1bd58d08, TT -30.613956 ps, FF +1.014952 ps, 50,655 full GRT nets / overflow 0. Official 5_2_route.json router DRC pending; fresh full-die 6_final.odb DRC pending. Final exports present: none. Published-pack GRT and DRT run separately on epyc13 (packgrt and detail_packhold).
