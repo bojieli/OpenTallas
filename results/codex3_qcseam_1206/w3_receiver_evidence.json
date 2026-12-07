@@ -53,5 +53,14 @@
     "baseline_ff_scalar_reset_port_ps": -107.292412,
     "reset_input_hold_scope": "parent",
     "full_fresh_drt": "pending retry"
+  },
+  "fresh_drt_window": {
+    "scope": "17.1 um square routed ECO window; 36,102 pre-existing shapes retained as routing obstructions",
+    "host": "epyc9",
+    "unit": "oth-ubuntu-876937-1796605741",
+    "exit_code": 0,
+    "markers": 0,
+    "odb_sha256": "fcfb6cb57078e8a1d05668f0802d7add45f5b4bbf5e93992420b63edf012aa8c",
+    "report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   }
 }

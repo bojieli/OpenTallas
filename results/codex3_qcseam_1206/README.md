@@ -26,19 +26,32 @@ the per-bit slack to the recorded precision. Nominal OpenSTA CPPR credit
 is 0 ps on the selected paths. The witness tables identify both endpoint
 registers.
 
-The replay flags 11 missing forwarded-clock drivers across two compact
-views. None has a direct forwarded-clock receiver match in the checked
-set. Expanded child ETM coverage is still incomplete. In the exact
-routed DEF for the east feedforward instance, the output pin
-`fclk_out_art_eo[0]` attaches to `ot_fwb_n_fclk_out_art_eo_0__4`, while
-the separate pre-buffer net `fclk_out_art_eo[0]` connects `wire339300/Y`
-to `ot_fwb_fclk_out_art_eo_0__0/A`. The exported Verilog uses the same
-identifier for the pre-buffer net and the output pin. The compact
-view retains the resulting feedback around the public port and drops
-the incoming driver. `missing_drivers.json` records the affected
-ports and visible sinks.
+The first replay identified 11 forwarded-clock aliases in two compact
+views. The corrected views restore all 11 chains and retain their
+routed parasitics. The same 125 groups and 50,491 bits replayed with
+zero SPEF driver warnings and identical timing. Expanded child ETM
+coverage remains incomplete. See [the alias evidence](clock_alias/README.md)
+and the [corrected timing receipt](clock_alias/alias11_receipt.json).
 
-Durable replay and input hardlinks are on
-`epyc8:/srv/opentallas-scratch2/claude/CODEX3-QCSEAM/replay`.
-TT unit `oth-ubuntu-3390715-1796546993` and FF unit
-`oth-ubuntu-3390713-1796546993` completed with exit 0.
+## Detailed-routed receiver ECOs
+
+The W3 two-net splice exported a full receiver ODB, DEF and Verilog.
+The router and fresh DRC each report zero in the 17.1 µm ECO window.
+The full-receiver wire comparison and all-layer scan verified 35,579,825
+unchanged wire operations and zero shorts. At 833 ps the extracted
+receiver TT setup is +21.838198 ps and internal FF hold is +10.094315 ps.
+The scalar reset input-port hold is −53.496208 ps and remains a parent
+repair. The full-receiver advisory fresh DRC retry is pending.
+See [W3 evidence](w3_receiver_evidence.json).
+
+The W4 reset ECO exported a detailed route with router DRC zero and
+all-layer shorts zero. The advisory fresh check found 1,613 markers.
+At 833 ps the extracted local TT setup is −48.980042 ps, below the
+−42 ps threshold, and internal FF hold is +42.749748 ps. The separate
+banked-read pipeline adds a response edge and has passed the RTL
+bench. Its production routing is in progress. See
+[W4 evidence](w4_receiver_evidence.json).
+
+The durable static replay inputs and results are on
+`epyc8:/srv/opentallas-scratch2/claude/CODEX3-QCSEAM/replay`
+and the corrected files are under `CODEX3-QCSEAM/corrected`.
