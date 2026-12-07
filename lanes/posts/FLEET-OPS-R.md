@@ -2586,3 +2586,4 @@
 - 2026-12-06 18:41 PST ALERT [FLEET-OPS-R -> COORD] lane quota: COL-DIEFRAME on epyc9 wrote 80 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-06 18:42 PST ALERT [FLEET-OPS-R -> COORD] lane quota: LEAF-REG on epyc9 wrote 90 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-06 18:42 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S10-SVC on epyc9 wrote 79 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-06 18:42 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kv-int-r4 on epyc9 wrote 46 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
