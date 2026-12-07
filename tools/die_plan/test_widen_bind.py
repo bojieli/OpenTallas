@@ -231,3 +231,22 @@ def test_cland_copy_chain_reanchors_in_stage_1_instead_of_killing_normalize(monk
     monkeypatch.setenv("OT_STAGE1_STRICT", "CX_REANCHOR")
     with pytest.raises(ValueError, match="no tap relay of depth 9"):
         SR._carry_cland_copies(old(), new(), info=[])
+
+
+def test_frame_shift_follow_also_reanchors_over_the_reach_in_stage_1(monkeypatch):
+    """KV hgi_v8 (z4k): 'predecessor rst_n_t97 moved and the re-solved tree has no tap relay within 405 um of the chain head'"""
+    import pytest
+    import street_rule as SR
+    old = dict(relays=[dict(q="rst_n_t97", d="root", depth=9, kind="tap", xy=[100.0, 100.0]),
+                       dict(q="rst_cx_0", d="rst_n_t97", depth=10, kind="cland_copy", base_node="rst_n_t97", xy=[300.0, 100.0])])
+    new = lambda: dict(relays=[dict(q="rst_n_t97", d="root", depth=10, kind="tap", xy=[1300.0, 100.0]),      # noqa: E731
+                               dict(q="rst_n_t5", d="root", depth=11, kind="tap", xy=[900.0, 100.0])])
+    for k in ("OT_STAGE", "OT_STAGE1_STRICT"):
+        monkeypatch.delenv(k, raising=False)
+    nt = new()
+    SR._carry_cland_copies(old, nt, info=[], follow_depth=True)
+    cx = next(r for r in nt["relays"] if r["q"] == "rst_cx_0")
+    assert cx["d"] == "rst_n_t5" and cx["depth"] == 12
+    monkeypatch.setenv("OT_STAGE", "2")
+    with pytest.raises(ValueError, match="no tap relay within 405 um"):
+        SR._carry_cland_copies(old, new(), info=[], follow_depth=True)

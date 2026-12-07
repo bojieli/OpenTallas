@@ -113,7 +113,8 @@ def test_cland_copy_chain_follows_a_deeper_predecessor_only_for_frame_shifted_ty
     assert [r["depth"] for r in same["relays"] if r.get("kind") == "cland_copy"] == [11, 12]
 
 
-def test_follow_depth_mutants_are_killed():
+def test_follow_depth_mutants_are_killed(monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")      # the stock refusals; stage 1 = CX_REANCHOR advisory (test_widen_bind.py)
     import inspect
     import street_rule as SR
     src = inspect.getsource(SR._carry_cland_copies)

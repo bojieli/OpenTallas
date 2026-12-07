@@ -2343,8 +2343,13 @@ def _carry_cland_copies(old_tree, new_tree, reach_um=CLAND_COPY_REACH_UM, info=N
         cand = [x for x in have.values() if x.get("kind") != "cland_copy" and x.get("xy") and kind_ok(x) and x.get("depth") is not None
                 and _cx_l1(x["xy"], r["xy"]) <= reach_um + 1e-9]
         if not cand:
-            raise ValueError("cland_copy %s: predecessor %s moved and the re-solved tree has no %s relay within %g um of the chain head"
-                             % (r.get("q"), r.get("d"), o.get("kind") or "same-kind", reach_um))
+            msg = ("cland_copy %s: predecessor %s moved and the re-solved tree has no %s relay within %g um of the chain head"
+                   % (r.get("q"), r.get("d"), o.get("kind") or "same-kind", reach_um))
+            cand = [x for x in have.values() if x.get("kind") != "cland_copy" and x.get("xy") and kind_ok(x) and x.get("depth") is not None]
+            if not cand or not _stage1_advisory("CX_REANCHOR", msg):      # stage 1: the hop over the reach is a timing price (KV hgi_v8)
+                raise ValueError(msg)
+            n = min(cand, key=lambda x: (_cx_l1(x["xy"], r["xy"]), abs(int(x["depth"]) - int(o["depth"])), str(x.get("q"))))
+            return n, int(n["depth"]) - int(o["depth"])
         n = min(cand, key=lambda x: (abs(int(x["depth"]) - int(o["depth"])), _cx_l1(x["xy"], r["xy"]), str(x.get("q"))))
         return n, int(n["depth"]) - int(o["depth"])
 
