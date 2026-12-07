@@ -1,3 +1,4 @@
 - 2026-12-07 00:24 PST DONE [DIE-S1-OTHERS-wt] ot-push-main otpush-tolerant-swine-4098757 on tolerant-swine: rc=0 after 0 s, ended 00:24:35, log none, cmd: ot-push-main --help
 - 2026-12-07 00:25 PST DONE [DIE-S1-OTHERS-wt] ot-push-main otpush-tolerant-swine-4102507 on tolerant-swine: rc=0 after 32 s, ended 00:25:12, log none, cmd: ot-push-main 
 - 2026-12-07 00:38 PST DONE [DIE-S1-OTHERS-wt] ot-push-main otpush-tolerant-swine-620595 on tolerant-swine: rc=0 after 20 s, ended 00:38:45, log none, cmd: ot-push-main 
+- 2026-12-07 00:58 PST DONE [DIE-S1-OTHERS-wt] ot-push-main otpush-tolerant-swine-1067366 on tolerant-swine: rc=0 after 587 s, ended 00:58:07, log none, cmd: ot-push-main 
