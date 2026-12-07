@@ -199,7 +199,7 @@ def test_queue_runs_when_the_host_has_no_waiter(tmp_path):
     base = kit / "run" / "results" / "asap7" / "dp_x" / "base"
     base.mkdir(parents=True)
     (base / "6_final.odb").write_bytes(b"x")
-    b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 60}')
+    b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 60, "avail_gb": 500}')
     r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit), "48", "8"], capture_output=True, text=True, timeout=60,
                        env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"})
     assert r.returncode == 7 and "dp_x starts" in r.stdout and "stage2_close exit 7" in r.stdout
@@ -212,23 +212,42 @@ def test_queue_yields_while_stage1_waits_for_memory(tmp_path):
     base = kit / "run" / "results" / "asap7" / "dp_x" / "base"
     base.mkdir(parents=True)
     (base / "5_route.odb").write_bytes(b"x")
-    b = _fake_tools(tmp_path, '{"waiting": 2, "admit_gb": 200}')
+    b = _fake_tools(tmp_path, '{"waiting": 2, "admit_gb": 200, "avail_gb": 500}')
     p = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kit)], stdout=subprocess.PIPE, text=True,
-                         env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "OT_STAGE2_SLOT": "0"})
+                         env={"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "OT_STAGE2_SLOT": "0",
+                              "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0"})
     import time
     time.sleep(4)
-    assert p.poll() is None and not (tmp_path / "heavy.txt").exists()          # waiters: it holds the dir and asks for nothing
-    (tmp_path / "free.json").write_text('{"waiting": 0, "admit_gb": 20}')       # no waiter but 48 GB is not admitted: still waits
+    assert p.poll() is None and not (tmp_path / "heavy.txt").exists()          # waiters and no reserved slot: it holds the dir and asks for nothing
+    (tmp_path / "free.json").write_text('{"waiting": 0, "admit_gb": 200, "avail_gb": 100}')    # no waiter but the memory is not really there (48 + 64)
     time.sleep(3)
     assert p.poll() is None and not (tmp_path / "heavy.txt").exists()
-    (tmp_path / "free.json").write_text('{"waiting": 0, "admit_gb": 48}')
+    (tmp_path / "free.json").write_text('{"waiting": 0, "admit_gb": 0, "avail_gb": 112}')
     assert p.wait(timeout=30) == 7 and (tmp_path / "heavy.txt").exists()
-    assert "yields to stage 1" in p.stdout.read()
+    assert "slot 0 of this host" in p.stdout.read()
+
+
+def test_at_most_two_stage2_jobs_per_host(tmp_path):
+    import time
+    b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 900, "avail_gb": 900}')
+    (b / "ot-heavy").write_text('#!/bin/bash\necho "HEAVY --mem $2" >> %s\nsleep 25\nexit 0\n' % (tmp_path / "heavy.txt"))
+    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0"}
+    ps = []
+    for n in "abc":
+        base = tmp_path / n / "run" / "results" / "asap7" / ("dp_" + n) / "base"
+        base.mkdir(parents=True)
+        (base / "6_final.odb").write_bytes(b"x")
+        ps.append(subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(tmp_path / n)], stdout=subprocess.DEVNULL, env=env))
+        time.sleep(1.5)
+    time.sleep(4)
+    assert (tmp_path / "heavy.txt").read_text().count("HEAVY --mem") == 2 and ps[2].poll() is None
+    for p in ps:
+        p.kill()
 
 
 def test_queue_refuses_a_kit_without_a_routed_database(tmp_path):
     (tmp_path / "kit").mkdir()
-    b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 60}')
+    b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 60, "avail_gb": 500}')
     r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(tmp_path / "kit")], capture_output=True, text=True, env={"PATH": "%s:/usr/bin:/bin" % b, "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"})
     assert r.returncode == 2 and "no routed database" in r.stdout
 
@@ -405,7 +424,7 @@ def test_tcl_final_trim_replaces_the_fatal_overshoot():
 def test_queue_takes_the_docker_group_and_driver_refuses_without_docker(tmp_path):
     import stage2_scan as SC
     q = (HERE / "stage2_queue.sh").read_text()
-    assert 'exec sg docker -c' in q and q.index("sg docker") < q.index("until ot_s2_ready")
+    assert 'exec sg docker -c' in q and q.index("sg docker") < q.index("until ot_s2_take")
     assert not SC.decide("/s/claude/AUTO-CLOSE/t74/kit", True, False, None, False)[0]
     b = tmp_path / "bin"; b.mkdir()
     (b / "docker").write_text("#!/bin/bash\nexit 1\n"); (b / "docker").chmod(0o755)
@@ -432,7 +451,7 @@ def test_queue_memory_follows_the_database_size(tmp_path):
     base.mkdir(parents=True)
     with open(base / "6_final.odb", "wb") as f:
         f.truncate(2 << 30)                                       # sparse 2 GiB
-    b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 500}')
+    b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 500, "avail_gb": 500}')
     env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"}
     subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60, env=env)
     assert "--mem 80 --" in (tmp_path / "heavy.txt").read_text()

@@ -36,32 +36,38 @@ if [ -z "$MEM" ]; then
 fi
 [ ! -e "$K/s2close/S2CLOSE.json" ] || { echo "STAGE2-QUEUE $K/s2close/S2CLOSE.json exists: this routed database already went through stage 2"; exit 0; }
 FS=      # stage2_close picks the newest sign-off record of THIS database by sha256 itself (else it runs a fresh one)
-ot_s2_ready() { # 0 = no waiter on this host and MEM is admitted now
-  local j; j=$(ot-heavy-reconcile --free 2>/dev/null) || return 1
-  python3 -I -c 'import json,sys
-j=json.loads(sys.argv[1]); sys.exit(0 if int(j.get("waiting") or 0) == 0 and float(j.get("admit_gb") or 0) >= float(sys.argv[2]) else 1)' "$j" "$MEM" 2>/dev/null
-}
-# RESERVED SLOT (COORD 12-06: on a host that always has memory waiters the yield rule meant stage 2 never ran): ONE stage-2 job per host may
-# start while stage 1 has waiters, when the host really has the memory (MemAvailable >= MEM + OT_STAGE2_SLOT_HEADROOM_GB, default 64).  The
-# slot is a host lock held for the whole run; the job still goes through ot-heavy (it is one more waiter there, at stage-2 CPU priority).
-# OT_STAGE2_SLOT=0 turns the slot off (pure yield).
-SLOT_LOCK="${HOME:-/tmp}/.local/state/ot-stage2/slot.lock"
-ot_s2_slot() {
-  [ "${OT_STAGE2_SLOT:-1}" != 0 ] || return 1
-  local j; j=$(ot-heavy-reconcile --free 2>/dev/null) || return 1
-  python3 -I -c 'import json,sys
-j=json.loads(sys.argv[1]); sys.exit(0 if float(j.get("avail_gb") or 0) >= float(sys.argv[2]) + float(sys.argv[3]) else 1)' "$j" "$MEM" "${OT_STAGE2_SLOT_HEADROOM_GB:-64}" 2>/dev/null || return 1
-  mkdir -p "$(dirname "$SLOT_LOCK")" 2>/dev/null
-  exec 9>"$SLOT_LOCK" || return 1
-  flock -n 9 && return 0
-  exec 9>&-
+# WHEN IT STARTS (12-06, after epyc13 ran out of memory with stage-2 routes on it: ot-heavy charged the class 14 GB, the p90 of its quick
+# runs, for jobs that peak at 45-50 GB, and the first rule let any number start while there was no waiter):
+#   * at most OT_STAGE2_MAX_PER_HOST (2) stage-2 jobs per host, each holding one host lock for its whole run;
+#   * only when the host REALLY has the memory: MemAvailable >= MEM + OT_STAGE2_SLOT_HEADROOM_GB (64);
+#   * while stage 1 has memory waiters only ONE of them (the reserved slot: without it stage 2 never ran on a saturated host);
+#     OT_STAGE2_SLOT=0 = none while there are waiters.
+# The job still goes through ot-heavy at stage-2 CPU priority.
+LOCKDIR="${HOME:-/tmp}/.local/state/ot-stage2"
+ot_s2_take() { # 0 = a host slot is held on fd 9 and the host has the memory now; HOW says which rule let it start
+  local j w n k
+  j=$(ot-heavy-reconcile --free 2>/dev/null) || return 1
+  w=$(python3 -I -c 'import json,sys
+j=json.loads(sys.argv[1])
+if float(j.get("avail_gb") or 0) < float(sys.argv[2]) + float(sys.argv[3]): sys.exit(1)
+print(int(j.get("waiting") or 0))' "$j" "$MEM" "${OT_STAGE2_SLOT_HEADROOM_GB:-64}" 2>/dev/null) || return 1
+  n=${OT_STAGE2_MAX_PER_HOST:-2}
+  if [ "$w" != 0 ]; then [ "${OT_STAGE2_SLOT:-1}" != 0 ] || return 1; n=1; fi
+  mkdir -p "$LOCKDIR" 2>/dev/null
+  for k in $(seq 0 $((n - 1))); do
+    exec 9>"$LOCKDIR/slot.$k.lock" || continue
+    if flock -n 9; then
+      HOW="slot $k of this host"; [ "$w" = 0 ] || HOW="the reserved stage-2 slot of this host (stage 1 has $w memory waiter(s))"
+      return 0
+    fi
+    exec 9>&-
+  done
   return 1
 }
-t0=$(date +%s); last=0; HOW=free
-until ot_s2_ready; do
-  if ot_s2_slot; then HOW="the reserved stage-2 slot of this host (stage 1 has waiters)"; break; fi
+t0=$(date +%s); last=0; HOW=
+until ot_s2_take; do
   now=$(date +%s)
-  if [ $((now - last)) -ge 1800 ]; then echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N yields to stage 1 (waiters or < $MEM GB admitted), waited $(( (now - t0) / 60 )) min"; last=$now; fi
+  if [ $((now - last)) -ge 1800 ]; then echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N waits (no free stage-2 slot or less than $MEM + ${OT_STAGE2_SLOT_HEADROOM_GB:-64} GB really available), waited $(( (now - t0) / 60 )) min"; last=$now; fi
   pct=$(df --output=pcent "$K" 2>/dev/null | tail -1 | tr -dc 0-9)
   if [ -n "$pct" ] && [ "$pct" -ge "${OT_STAGE2_DISK_PCT:-85}" ]; then echo "STAGE2-QUEUE $N gives the kit up: disk ${pct}% full, stage 2 not run"; exit 4; fi
   sleep "$POLL"
