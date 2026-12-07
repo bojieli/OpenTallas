@@ -90721,3 +90721,4 @@ STATE CODEX3-HEADCLK. East R Stage 1 first-pass ODB/DEF was verified and later r
     drt:  (5_2_route.log )
     fail: 
     stage1:  
+- 2026-12-06 23:46 PST HOST-DOWN epyc13 since 12-07 07:44 UTC: timeout
