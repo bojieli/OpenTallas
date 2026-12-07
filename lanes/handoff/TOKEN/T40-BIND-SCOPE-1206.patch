@@ -1,0 +1,40 @@
+--- a/tools/die_plan/bind.py
++++ b/tools/die_plan/bind.py
+@@ -6727,9 +6727,15 @@
+ 
+ def only_types_requested():
+     """PROBE-ONLY-1123 (OPUS-FIX-S81-SVC-R9 / COORD 11-23: a svc probe waited on a full 403-type bind): OT_BIND_ONLY_TYPES=a,b (or
+-    bind/all --types a,b; fnmatch patterns allowed) -> the set of requested names, or None"""
+-    v = os.environ.get("OT_BIND_ONLY_TYPES", "").strip()
+-    return {x.strip() for x in v.split(",") if x.strip()} or None
++    bind/all --types a,b) -> names, fnmatch patterns, or exact ^identifier$ selectors; None means a full bind."""
++    selectors = os.environ.get("OT_BIND_ONLY_TYPES", "").split(",")
++    requested = set()
++    for selector in selectors:
++        selector = selector.strip()
++        if selector:
++            exact = re.fullmatch(r"\^([A-Za-z0-9_]+)\$", selector)
++            requested.add(exact.group(1) if exact else selector)
++    return requested or None
+ 
+ 
+ def only_types_select(by_type, types):
+--- a/tools/die_plan/test_bind_probe_only.py
++++ b/tools/die_plan/test_bind_probe_only.py
+@@ -22,6 +22,16 @@
+     assert bind.only_types_select(BY, TY) == {"slw_b"}
+ 
+ 
++def test_anchored_literal_s81_type_preserves_exact_scope(monkeypatch):
++    leaf_type = "ot_s81sl_leaf__t40__cl86ea32b3__sid5S"
++    by_type = {leaf_type: ["s_5S_L4"], leaf_type + "_other": ["another_leaf"]}
++    monkeypatch.setenv("OT_BIND_ONLY_TYPES", f"^{leaf_type}$")
++    assert bind.only_types_select(by_type, {}) == {leaf_type}
++    monkeypatch.setenv("OT_BIND_ONLY_TYPES", "^ot_s81sl_leaf.*$")
++    with pytest.raises(bind.BindError):
++        bind.only_types_select(by_type, {})
++
++
+ def test_unknown_name_refuses(monkeypatch):
+     monkeypatch.setenv("OT_BIND_ONLY_TYPES", "slw_b,nope")
+     with pytest.raises(bind.BindError):
