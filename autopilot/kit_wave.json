@@ -38527,6 +38527,20 @@
      "renewed_at": 1796176007.337848,
      "raw_merged_report": "epyc13:/srv/opentallas-scratch2/claude/S81-CRS4/core-gds-inputs-1201/merged_rep_proof/merged_gds_drc/verdict.json",
      "raw_merged_report_sha256": "4a80e4320a83644cd6436d41686bdd464d063fc4d05632178a12803c88efe75c"
+    },
+    {
+     "id": "follower-routed-33aebeb712-1206",
+     "plan_sha": "33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a",
+     "route": true,
+     "cancel_running": false,
+     "owner": "S81-SERDES-SEQHOST",
+     "no_expiry": true,
+     "items": [
+      "phy__t1",
+      "serdes__t2"
+     ],
+     "release": [],
+     "reason": "ROUTE-RELEASE 12-06 19:15: S81-SERDES-SEQHOST followers already queued the stage-1 route of these exact wave kits (phy__t1 attempt 3, serdes__t2 attempt 3); the wave must not route them a second time. Remove when those routes end."
     }
    ],
    "planned_events": [
