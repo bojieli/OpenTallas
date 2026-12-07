@@ -1580,3 +1580,4 @@ time	die	signed_types	signed_cores
 2026-12-06 16:39:10 PST	AUTOPILOT EVENT (not counted: record verdict NOT SIGNED) qwen_compute/cbx_q10__cl89936551_h archived archive epyc8:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/cbx_q10__cl89936551_h__eb1e73448b view /srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/cbx_q10__cl89936551_h__eb1e73448b/view/cbx_q10__cl89936551_h
 2026-12-06 17:05 510 s81=72+49t head=5+26t qc=69+102t kv=83+10t hbm=90+4t any=643 defer=head:4,kv:1,qc:6 retired=head:1,kv:15,qc:75,s81:31 auto
 2026-12-06 18:05 510 s81=72+49t head=5+26t qc=69+102t kv=83+10t hbm=90+4t any=643 defer=head:4,kv:1,qc:6 retired=head:1,kv:15,qc:75,s81:31 auto
+2026-12-06 18:49 509 s81=72+49t head=5+26t qc=69+102t kv=82+10t hbm=90+4t any=509 auto
