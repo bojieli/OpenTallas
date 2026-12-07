@@ -39253,7 +39253,8 @@
     "dsdv_slice_lepw_mus_LP__t2": "owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export",
     "ot_s81sl_leaf__t52": "owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export",
     "dsdv_slice_lepe_nh_mus_C__t1": "owner=S81-DISPATCH eta=2026-12-07 22:00 one build per type: stage-1 resume live on epyc14 (empty place region skipped)",
-    "col_h*": "owner=S81-COLUMNS eta=2026-12-09 12:00 [OWNER 12-07: one example per column family; tile-composed columns are provisional until an assembled routed column exists. Replaces the stale 12-03 family_hold s81-columns (FLEET R16). Lift = delete this key.]"
+    "col_h9_r1*": "owner=S81-COLUMNS eta=2026-12-07 23:59 [OWNER 12-07: one flat example per family until it routes; h9_r0 and h9_r2 have routed and replicate, these families wait for their example. Lift = delete this key.]",
+    "col_h10_r*": "owner=S81-COLUMNS eta=2026-12-07 23:59 [OWNER 12-07: one flat example per family until it routes; h9_r0 and h9_r2 have routed and replicate, these families wait for their example. Lift = delete this key.]"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
