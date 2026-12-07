@@ -1926,6 +1926,12 @@ def flow_files_refresh_cmd(kit, work=None, files=None):
             continue
         k = shlex.quote((str(kit) if where == "kit" else str(work) + "/gen") + "/" + name)
         parts.append(f"if [ -f {k} ]; then echo {b64} | base64 -d | gzip -dc > {k}.new && [ -s {k}.new ] && {{ cmp -s {k}.new {k} || {{ chmod --reference={k} {k}.new && mv -f {k}.new {k}; }}; }}; rm -f {k}.new; fi")
+        if name == "tt_setup_repair.tcl":
+            # COL-CREDIT 12-06: the current tt_setup_repair.tcl sources grt_pg_replay.tcl, which older kits do not carry (preflight hook_sources
+            # FAIL on resumed kits): created or refreshed beside it
+            c64 = base64.b64encode(gzip.compress(_flow_source_bytes("die_plan/grt_pg_replay.tcl"), 9, mtime=0)).decode()
+            r = shlex.quote(str(kit) + "/grt_pg_replay.tcl")
+            parts.append(f"if [ -f {k} ]; then echo {c64} | base64 -d | gzip -dc > {r}.new && [ -s {r}.new ] && {{ cmp -s {r}.new {r} || mv -f {r}.new {r}; }}; rm -f {r}.new; fi")
     cmd = "; ".join(parts) or "true"
     if len(cmd) > FLOW_REFRESH_CMD_MAX:
         raise RuntimeError(f"flow_files_refresh_cmd: command is {len(cmd)} chars, over {FLOW_REFRESH_CMD_MAX} (one ssh argument holds 131,072 bytes): split FLOW_REFRESH_FILES or send it on stdin")
