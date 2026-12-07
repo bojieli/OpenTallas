@@ -97396,3 +97396,4 @@ FAILED [AUTOPILOT e96a8edddcb5] 2026-12-07 15:26:08 PST AUTOPILOT -> KIT-WAVE-3:
     gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
     gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
     gen sle_fw_v3 inactive KW_STAGE bind_plan
+- 2026-12-07 15:30 PST AUTO-EXPORT s81/col_h9_r2__t1__clce45cab5__pv09b9967e (spool epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r2__t1__clce45cab5__pv09b9967e/attempt_3/gen/col_h9_r2__t1__clce45cab5__pv09b9967e/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__clce45cab5__pv09b9967e__ax_183fa272ec (full record rtx-pro, metadata+display AGIdock), ODB sha 183fa272ec14, record ad768a3e3178, TT None FF None, INDEX rows on both
