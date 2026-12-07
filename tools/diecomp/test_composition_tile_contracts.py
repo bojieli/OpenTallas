@@ -90,5 +90,5 @@ def test_bftile_cut_forms_cover_the_132_types_with_four_distinct_contracts():
                    "col_h9_r2__t1__a": {"tiles": [{"module": "ot_s81_bftile", "count": 1, "contract": None, "lef_sha256": None}]}}}
     assert C.apply_bftile_cut_forms(d) == 1 and d["types"]["col_h9_r2__t1__a"]["tiles"][0]["contract"] is None
     t = d["types"]["col_h9_r1__t1__a"]["tiles"][0]
-    assert t["contract"] == T.bftile_cut_contract("h9_r1") and t["lef_sha256"] is None and t["form"] == "h9_r1"
+    assert t["contract"] == T.bftile_cut_contract("h9_r1") and t["lef_sha256"] == C.LEF_BFTILE_CUT["h9_r1"] and t["form"] == "h9_r1"
     a = json.dumps(d); C.apply_bftile_cut_forms(d); assert json.dumps(d) == a

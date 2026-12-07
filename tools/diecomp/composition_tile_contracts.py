@@ -11,7 +11,10 @@ LEF_H9R2 = "46578105a036d379a3e4e781fa34203def344f217878fa65184c17e1fc426673"   
 LEF_H10R2 = "73931c1a9674997b9b898ef4842092d155329a5a14355ffbcbc3f73578cc9803"   # TILES2 12-06: epyc13 export_gen2/f7a4a852d1e8bea4 ot_s81_bftile__t1.lef (CODEX3-COLREP bft10_repair_export, signoff.json 9aa71f42...)
 FORMS = {"col_h9_r2__": ("h9_r2", LEF_H9R2), "col_h10_r2__": ("h10_r2", LEF_H10R2)}
 # TILES2-BFT 12-06: LEF sha256 of the exported stage-1 record of each BFTILE cut form (tile_contract.BFTILE_CUT_FORMS); a form without an export stays null (null never credits)
-LEF_BFTILE_CUT = {}
+LEF_BFTILE_CUT = {"h9_r1": "4ab093d80cc6853eb655d097975e820f1d908e75a6d5978a83bf97c6576f2cd5",     # BF00 export_gen2/eeaf01a18a480713
+                  "h9_r0_a": "fa5f385b83b1901d577d56b41309bf62079bd2242518db4a248524448855bf6b",   # BF02 export_gen2/afc329296ff0e71c
+                  "h9_r0_b": "ab9a8afcab3bbaf28579c0ba615ed2ef40b88371a12572b5b468ef44537e22f5",   # BF03 export_gen2/114c7b3b4fdda964
+                  "h9_r0_c": "321fc1d8250d7883ec4624bf30f2f3319695bb7dc8b44633e1f7576a267a33f2"}   # BF04 export_gen2/15f453a3238f3c8f
 
 
 LEF_ET00 = "8c8d9ae9f48e865bb8d404a3d19d70b3fdfc0e204ebdbef80aa97c9391a14f66"   # export_gen2/48c0486f7501b832 ot_s81_etile__t1.lef
@@ -22,7 +25,6 @@ LEF_ET00 = "8c8d9ae9f48e865bb8d404a3d19d70b3fdfc0e204ebdbef80aa97c9391a14f66"   
 LEF_ETILE = {"ET00": LEF_ET00,
              "ET04": "6511fc56ff8189feb1a5af5878a74eb8bfcfa3ff8c65acded38b7fbaae6650cd",   # epyc7 export_routed/89d47a88e49fb6ca
              "ET01": "c3b3b2156483ce53882d37562b80170d4b6e4d973512779ffc90067bacb4a4ec",   # INDEX ot_s81_etile__t2__ax_8293cace77 / rerun base lef
-             "ET02": "4ad79b41ad9430e76343404b3ac09a7551597883d3234fbca13425dae385877b",   # epyc8 export_gen2/f651c88718a47680
              "ET02": "4ad79b41ad9430e76343404b3ac09a7551597883d3234fbca13425dae385877b",   # epyc8 export_gen2/f651c88718a47680
              "ET03": "70d940d619891641bf26e612a8b37ab55ee0ae74f4ac2642a9f1f5242a99515c"}   # epyc9 export_gen2/81d5ebb9bd3ed582 ot_s81_etile__t4.lef
 
