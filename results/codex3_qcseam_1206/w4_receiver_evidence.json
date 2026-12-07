@@ -46,5 +46,63 @@
     "bench_unit": "oth-ubuntu-3584852-1796592535",
     "feature_latency_increment_edges": 1,
     "full_receiver_route": "pending"
+  },
+  "banked_standalone_routed": {
+    "stage": "routed",
+    "route_host": "epyc10",
+    "route_unit": "oth-ubuntu-479161-1796606012",
+    "export_sha256": {
+      "routed.odb": "2260f7c8f42274a72f00ee515d2bbdeb7bc006e888c395ba1330c54f419319cc",
+      "routed.def": "85cbc3e973622949ae80f4b31d65df4d48168655063a970823e4e5bc7c87054b",
+      "routed.v": "c21ac071ed7658bfb33d0edf4e601def34d37b9baacbe3fdd8a027ca0f829894",
+      "5_2_route.json": "2a52b876be23be9763ec7a234cc6fafae6ea23697f07804cf94c87aed5519116"
+    },
+    "router_drc_errors": 59904,
+    "all_layer_short_scan": {
+      "host": "epyc8",
+      "unit": "oth-ubuntu-1265825-1796624720",
+      "site_count": 5046,
+      "net_pairs": 4827,
+      "shapes": 195432768,
+      "sha256": "09c9b106cef68319989bd6352bfe87b0d9aec5b1bb24e088dfa704f1cf94fad8"
+    },
+    "fresh_drt": {
+      "host": "epyc8",
+      "unit": "oth-ubuntu-1265382-1796624720",
+      "status": "pending",
+      "advisory": true
+    },
+    "timing_scope": "EXTRACTED routed common local clock root at 833 ps; actual propagated receiver clock paths",
+    "rcx_host": "epyc8",
+    "rcx_unit": "oth-ubuntu-1265832-1796624720",
+    "spef_sha256": "c61fc5d8c094dfe799dc2727f8b71441fb9f6942feec9cfcdbeaa671db4457f5",
+    "sdc_sha256": "1b995510ecd0b4d4c5efe00cee33a342a511603f790a331f470d5445ab419783",
+    "tt_unit": "oth-ubuntu-1506856-1796625013",
+    "ff_unit": "oth-ubuntu-1505719-1796625013",
+    "extracted_slack_ps": {
+      "tt_setup": -81.572968,
+      "ff_register_start_hold": 31.828096
+    }
+  },
+  "write_rotation_split_candidate": {
+    "head_parameter": {
+      "LEAF_WRITE_SPLIT": 1
+    },
+    "bench": {
+      "host": "epyc8",
+      "unit": "oth-ubuntu-1976592-1796625514",
+      "standalone_inputs_sha256": {
+        "rtl/qfd_dv_s5_xhead3.sv": "6bcb74415a0f553857d440ef6ac072377f6a7663e8615d7881d611f3388f90d4",
+        "rtl/qc_w4_banked_read_column.sv": "8674065543e7be677812b80fdc3cdd2769afe2c07de510cb426cee256c3b82a0",
+        "w4_production_column_lockstep.sv": "86488dd3817f7f3f4594d141b292e7d525a21d7aafd3f6337ebf272ea985ec4c"
+      },
+      "passed_cases": 8,
+      "comparisons": 795000,
+      "missing_response_cycles": 412
+    },
+    "canonical_head_sha256": "1de3046396d0914ff21a38e25654394fc12de145af1c126c970665e431a87f0a",
+    "route_host": "epyc8",
+    "route_unit": "oth-ubuntu-2010867-1796625547",
+    "route_and_extracted_timing": "pending"
   }
 }
