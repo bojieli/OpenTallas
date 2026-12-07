@@ -32,6 +32,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cutreq  # noqa: E402
 import ledger as L  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fleet"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "autopilot"))
+import ot_hub as HUBID  # noqa: E402   COORD-MOVE 12-06: hub identity from one place (intel2 is a remote build host when the hub is elsewhere)
+import foreign_drivers as FD  # noqa: E402   COORD-MOVE 12-06: units that still run on the old hub count as alive
 
 GATE_ROOT = "/srv/opentallas-scratch2/claude/AUTOLOOP/adopt"
 
@@ -167,13 +171,13 @@ def publisher(coord, die):
 
 # ------------------------------------------------------------------ hub side
 def sh_host(host, cmd, data=None, timeout=600):
-    argv = ["bash", "-c", cmd] if host in ("intel2", "localhost", "") else ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", host, cmd]
+    argv = ["bash", "-c", cmd] if (not host or HUBID.is_local(host)) else ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", host, cmd]
     return subprocess.run(argv, input=data, capture_output=True, timeout=timeout)
 
 
 def fetcher(host):
     def fetch(p):
-        if os.path.isfile(p) and host in ("intel2", "localhost", ""):
+        if os.path.isfile(p) and (not host or HUBID.is_local(host)):
             with open(p, "rb") as f:
                 return f.read()
         r = sh_host(host, "cat " + shlex.quote(p))
@@ -210,7 +214,8 @@ def from_ledger(coord, cfg, r, state, state_path, run=sh_host, now=None):
     if rec and rec.get("unit_of") == r.get("unit"):
         res = run(rec["host"], "cat " + shlex.quote(rec["bundle"] + "/gate/ROW-READY.json"))
         if res.returncode:
-            alive = subprocess.run(["systemctl", "--user", "is-active", rec["gate_unit"] + ".service"], capture_output=True, text=True).stdout.strip()
+            alive = "active" if FD.unit_host(rec["gate_unit"]) else \
+                subprocess.run(["systemctl", "--user", "is-active", rec["gate_unit"] + ".service"], capture_output=True, text=True).stdout.strip()
             return False, ("row gate running (%s)" % rec["gate_unit"]) if alive in ("active", "activating") else \
                 "row gate %s ended without ROW-READY.json (log %s)" % (rec["gate_unit"], rec["log"])
         rr = json.loads(res.stdout)
@@ -262,7 +267,7 @@ def from_ledger(coord, cfg, r, state, state_path, run=sh_host, now=None):
     log = os.path.expanduser("~/.local/state/autoloop/logs/%s.log" % unit)
     os.makedirs(os.path.dirname(log), exist_ok=True)
     remote = "mkdir -p %s && OT_LANE=AUTOLOOP %s" % (shlex.quote(ledger), shlex.join(argv))
-    ssh = ["bash", "-c", remote] if ghost == "intel2" else ["ssh", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=60", ghost, remote]
+    ssh = ["bash", "-c", remote] if HUBID.is_local(ghost) else ["ssh", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=60", ghost, remote]
     p = subprocess.run(["systemd-run", "--user", "--unit", unit, "--collect", "--quiet", "--setenv=PATH=%s" % os.environ.get("PATH", ""),
                         "bash", "-c", "exec >> %s 2>&1; %s; echo AL_RC=$?" % (shlex.quote(log), shlex.join(ssh))], capture_output=True, text=True)
     if p.returncode:

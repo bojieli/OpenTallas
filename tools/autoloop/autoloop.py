@@ -64,6 +64,10 @@ sys.path.insert(0, str(HERE))
 import cutreq as C  # noqa: E402
 import equivalence as E  # noqa: E402
 import ledger as LG  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fleet"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "autopilot"))
+import ot_hub as HUBID  # noqa: E402   COORD-MOVE 12-06: hub identity from one place (intel2 is a remote build host when the hub is elsewhere)
+import foreign_drivers as FD  # noqa: E402   COORD-MOVE 12-06: units that still run on the old hub count as alive
 
 PASS, WAIT, STUCK, HELD, ERROR = 0, 10, 20, 30, 1
 STATE_SCHEMA = "autoloop.state.v1"
@@ -71,7 +75,8 @@ HOME = Path(os.path.expanduser("~"))
 DEF_ROOT = HOME / "coord/lanes/handoff/AUTOLOOP/state"
 DEF_ALLOW = HOME / "coord/autopilot/autoloop.json"
 DRIVER = Path(os.environ.get("AUTOLOOP_DRIVER", "/srv/opentallas-scratch2/claude/AUTOLOOP/driver"))
-HUB = os.environ.get("OT_HUB_NAME", "intel2")
+HUB = HUBID.name()
+HUB_BUILD = HUB if HUBID.is_build_host() else os.environ.get("OT_RUN_HUB_ALIAS", "intel2")   # COORD-MOVE 12-06: the build host a "localhost" job dir lives on
 HELD_TYPES = {"KV": re.compile(r".*"), "S81": re.compile(r"(col_|ot_s81sl_|svc_|dsdv_|serdes).*")}
 MAX_TOOL_ERRORS = 3
 NOT_RUN = re.compile(r"NOT[- ]RUN")          # ot-run could not admit the job (memory / disk floor): wait, not a tool error
@@ -161,6 +166,8 @@ class World:
         rc = jobdir / "rc"
         if rc.is_file() and rc.read_text().strip():
             return int(rc.read_text().split()[0])
+        if FD.unit_host(unit):               # COORD-MOVE 12-06: still running on the old hub
+            return None
         r = subprocess.run(["systemctl", "--user", "is-active", unit], env=env, capture_output=True, text=True)
         if r.stdout.strip() in ("active", "activating", "deactivating"):
             return None
@@ -183,6 +190,8 @@ class World:
         """'active' | 'failed' | 'inactive' (ended or collected)"""
         env = dict(os.environ)
         env.setdefault("XDG_RUNTIME_DIR", "/run/user/%d" % os.getuid())
+        if FD.unit_host(unit):               # COORD-MOVE 12-06
+            return "active"
         r = subprocess.run(["systemctl", "--user", "is-active", unit], env=env, capture_output=True, text=True).stdout.strip()
         return "active" if r in ("active", "activating", "deactivating", "reloading") else "failed" if r == "failed" else "inactive"
 
@@ -254,7 +263,7 @@ def measure_script(st, jobdir, tool=HERE):
 def otrun_argv(tree, mem, threads, stages=(), host=None):
     """ot-run's isolation rule: every absolute host path named by the command words (or by a .sh it runs) lies under --dir
     or a --stage path.  Every job of the driver tree names only tree paths, plus the declared `stages`."""
-    argv = ["ot-run", "--mem", str(mem), "--threads", str(threads), "--disk", "8", "--hosts", host if host and host != "localhost" else HUB, "--dir", str(tree), "--stage", str(tree)]
+    argv = ["ot-run", "--mem", str(mem), "--threads", str(threads), "--disk", "8", "--hosts", host if host and host != "localhost" else HUB_BUILD, "--dir", str(tree), "--stage", str(tree)]
     for p in stages:
         argv += ["--stage", str(p)]
     return argv + ["--"]

@@ -340,5 +340,21 @@ class Wave(Base):
         self.assertIn('"drv_host": FD.self_name()', src)
 
 
+
+class HubDefault(unittest.TestCase):
+    """COORD-MOVE 12-06: no wave function takes the literal intel2 for "the hub" any more"""
+
+    def test_defaults_follow_the_hub_name(self):
+        for fn in (KW.place_prefer_live, KW.capacity, KW.prov_sources, KW.headroom_host, KW.disk_cap_refusal):
+            self.assertEqual(inspect.signature(fn).parameters["hub"].default, KW.HUB_DEFAULT, fn.__name__)
+        self.assertEqual(KW.PRIVATE_HUB, KW.HUB_DEFAULT)
+        src = Path(KW.__file__).read_text()
+        self.assertNotIn('hub="intel2"', src)
+
+    def test_a_hub_elsewhere_keeps_intel2_as_a_plain_host_in_the_heavy_stage_list(self):
+        self.assertEqual(KW.target_hosts(["epyc8", "intel2", "epyc7"], "rtx", allow_hub=True), ["epyc8", "intel2", "epyc7"])
+        self.assertEqual(KW.target_hosts(["epyc8", "intel2"], "intel2", allow_hub=True), ["epyc8", "localhost"])      # the old hub: as before
+
+
 if __name__ == "__main__":
     unittest.main()

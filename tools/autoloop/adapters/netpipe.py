@@ -170,7 +170,7 @@ def rebuild(req, world, tree=TREE, dry=False):
             return refuse("TOOL-ERROR: launch failed: " + r.stderr.strip()[-200:])
         world.ssh(host, "touch %s/launched" % Q(root))
         return refuse("LIVE-JOB: netpipe kit launched on %s:%s" % (host, new))
-    if world.run(["systemctl", "--user", "is-active", "--quiet", p["unit"] + "-route"]).returncode == 0:
+    if _fd_host(p["unit"] + "-route") or world.run(["systemctl", "--user", "is-active", "--quiet", p["unit"] + "-route"]).returncode == 0:
         return refuse("LIVE-JOB: %s-route is running" % p["unit"])
     if not has(root + "/launched"):
         r = world.ssh(host, p["prepare"])
@@ -220,3 +220,14 @@ def main(argv=None, world=None):
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def _fd_host(unit):
+    """COORD-MOVE 12-06: the host a unit still runs on when the hub moved away from it (tools/autopilot/foreign_drivers.py), else None"""
+    import os as _os
+    import sys as _sys
+    _p = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "autopilot")
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
+    import foreign_drivers as _FD
+    return _FD.unit_host(unit)

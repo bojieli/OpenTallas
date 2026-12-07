@@ -6,7 +6,9 @@ AUTO-RETIRE (FABLE-FLOW-2200): when a disk is projected to hit the floor within 
 (created only after COORD approval), the alert also runs ot-auto-retire-run.sh apply on that host: superseded source trees only, reference proof +
 guard + signed-store check, stops at the target, df before / after in the post.  Without the switch file the post says what it would have done."""
 import json, os, shlex, subprocess, sys, time
-HOSTS = ["intel1", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "intel2"]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ot_hub as HUBID   # COORD-MOVE 12-06: hub identity + build hosts from one place
+HOSTS = HUBID.build_hosts()        # COORD-MOVE 12-06: was a literal list with intel2 = "this machine" (and two terminated hosts)
 DISKS = ["/srv/opentallas-scratch2", "/srv/opentallas-scratch"]
 HIST = os.path.expanduser("~/.local/state/disk-rate.json")
 FLOOR_GB, HORIZON_H, WINDOW_S, ALERT_EVERY_S = 50.0, 6.0, 3600, 3600
@@ -17,7 +19,7 @@ AUTO_WRAPPER = '/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot-auto-r
 
 def sample(host):
     cmd = "for d in %s; do echo $(stat -c %%d $d) $(df -k --output=avail $d | tail -n 1) $d; done" % " ".join(DISKS)
-    argv = ["bash", "-c", cmd] if host == "intel2" else ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", host, cmd]
+    argv = HUBID.argv(host, cmd)       # local only when host IS the hub (COORD-MOVE 12-06: intel2 is remote from a hub elsewhere)
     try:
         out = subprocess.run(argv, capture_output=True, text=True, timeout=60).stdout
     except Exception:
@@ -69,7 +71,7 @@ LANE_SCAN = "python3 -I /srv/opentallas-scratch2/claude/rt/current/tools/fleet/l
 
 def sh_host(host, cmd, run=None, timeout=120):
     run = run or subprocess.run
-    argv = ["bash", "-c", cmd] if host == "intel2" else ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", host, cmd]
+    argv = HUBID.argv(host, cmd)       # local only when host IS the hub (COORD-MOVE 12-06: intel2 is remote from a hub elsewhere)
     return run(argv, capture_output=True, text=True, timeout=timeout)
 
 

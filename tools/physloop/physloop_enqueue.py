@@ -69,6 +69,13 @@ def read_state(coord, die, type_id):
 
 
 def unit_active(unit):
+    try:                                     # COORD-MOVE 12-06: a ledger unit that still runs on the old hub is alive
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "autopilot"))
+        import foreign_drivers as _FD
+        if _FD.unit_host(unit):
+            return True
+    except ImportError:
+        pass
     r = subprocess.run(["systemctl", "--user", "is-active", unit], capture_output=True, text=True)
     return r.stdout.strip() in ("active", "activating", "deactivating")
 

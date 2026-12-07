@@ -16,11 +16,16 @@ import argparse, concurrent.futures as cf, fcntl, json, os, subprocess, sys, tim
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_input_holder as H
 
-HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
-HUB = "intel2"
+import ot_hub as HUBID
+# COORD-MOVE 12-06 (OWNER: "move the coordination to localhost."): the hub was the literal "intel2", asked LOCALLY.  Run on a hub elsewhere that
+# stored this machine's processes as intel2's answer: intel2's ~500 clients left the list and their dirs lost protection on every host.  The hub and
+# the host list now come from ot_hub: every build host (intel2 included) is asked over ssh unless it IS the hub, and a hub that is not a build
+# host is one more client machine in the list (its ot-run clients name dirs on the build hosts), asked locally and pushed to locally.
+HOSTS = HUBID.client_hosts()
+HUB = HUBID.name()
 KW = os.path.expanduser("~/coord/autopilot/kit_wave.json")
 STATE = os.path.expanduser("~/.local/state/ot-fleet-live")
-LIVENESS_DST = "/srv/opentallas-scratch2/claude/hub-coord/delete-liveness"
+LIVENESS_DST = os.path.join(os.path.realpath(os.path.expanduser("~/coord")), "delete-liveness")      # the hub's coord tree (intel2: .../hub-coord, as before)
 DOCKER_TIMEOUT_S = 240      # epyc10 12-06 19:08: load 600+, `docker ps` 28-55 s
 EXPORT_TIMEOUT_S = 600
 WAIT_S = 90

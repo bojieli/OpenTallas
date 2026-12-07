@@ -368,7 +368,7 @@ def pick_host(cfg, die, types):
 
 
 def unit_alive(unit):
-    return sh(['systemctl', '--user', 'is-active', unit]).stdout.strip() in ('active', 'activating')
+    return bool(_fd_host(unit)) or sh(['systemctl', '--user', 'is-active', unit]).stdout.strip() in ('active', 'activating')
 
 
 def main(argv=None):
@@ -440,3 +440,14 @@ def main(argv=None):
 
 if __name__ == '__main__':
     sys.exit(main())
+
+
+def _fd_host(unit):
+    """COORD-MOVE 12-06: the host a unit still runs on when the hub moved away from it (tools/autopilot/foreign_drivers.py), else None"""
+    import os as _os
+    import sys as _sys
+    _p = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "..", "..", "autopilot")
+    if _p not in _sys.path:
+        _sys.path.insert(0, _p)
+    import foreign_drivers as _FD
+    return _FD.unit_host(unit)

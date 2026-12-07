@@ -51,6 +51,10 @@ sys.path.insert(0, os.path.join(HERE, "..", "autopilot"))
 import cutreq  # noqa: E402
 import ledger as L  # noqa: E402
 import type_status as TS  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fleet"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "autopilot"))
+import ot_hub as HUBID  # noqa: E402   COORD-MOVE 12-06: hub identity from one place (intel2 is a remote build host when the hub is elsewhere)
+import foreign_drivers as FD  # noqa: E402   COORD-MOVE 12-06: units that still run on the old hub count as alive
 
 LIMIT_PS = -42.0
 DEFAULTS = {"mode": "run", "auto": [], "max_per_tick": 6, "max_live": 0, "error_retries": 3, "state_root": "~/coord/lanes/handoff/AUTOLOOP/state",
@@ -221,8 +225,10 @@ def in_call(r):
 
 
 def remote_unit_active(host, unit):
+    if FD.unit_host(unit):                   # COORD-MOVE 12-06: alive on the old hub (or its registry cannot be read): never "ended"
+        return True
     cmd = ["systemctl", "--user", "is-active", unit]
-    if host not in ("intel2", "localhost"):
+    if not HUBID.is_local(host):
         cmd = ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", host] + cmd
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
@@ -334,7 +340,16 @@ def hub_clients():
         p = subprocess.run(["ps", "-eww", "-o", "args="], capture_output=True, text=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired):
         return None
-    return [ln[:20000] for ln in p.stdout.splitlines() if "ot-run" in ln or "run-item" in ln]
+    out = p.stdout
+    for h in FD.hosts():                     # COORD-MOVE 12-06: clients started before the hub moved still run on the old hub; no answer = cannot tell
+        try:
+            q = subprocess.run(HUBID.argv(h, "ps -eww -o args="), capture_output=True, text=True, timeout=90)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        if q.returncode != 0:
+            return None
+        out += "\n" + q.stdout
+    return [ln[:20000] for ln in out.splitlines() if "ot-run" in ln or "run-item" in ln]
 
 
 def post_age_fn(coord, now=None):
@@ -431,6 +446,8 @@ def lease_path(coord, die, type_id):
 
 
 def unit_active(unit):
+    if FD.unit_host(unit):                   # COORD-MOVE 12-06
+        return True
     p = subprocess.run(["systemctl", "--user", "is-active", unit + ".service"], capture_output=True, text=True, timeout=60)
     return p.stdout.strip() in ("active", "activating", "deactivating", "reloading")
 

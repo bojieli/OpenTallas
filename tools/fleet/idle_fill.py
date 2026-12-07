@@ -20,6 +20,8 @@ Never launches onto localhost when ot-run reports it DRAINING / refusing job dir
 import argparse, fcntl, json, os, re, shlex, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import ot_hub as HUBID   # COORD-MOVE 12-06
 D = os.environ.get("IDLE_FILL_DIR", os.path.expanduser("~/coord/autopilot/idle_fill"))
 COLS = "id stage prio kind die dir mem_gb threads portable key requires supersede_if cmd".split()
 DEAD = ("CANCELLED", "SUPERSEDED", "SIGNED", "SIGNED-LINKED", "SIGNED-UNVERSIONED", "ARCHIVED", "DEDUP-CREDITED")
@@ -65,7 +67,22 @@ def read_backlog(path):
     return rows
 
 
-def skip_reason(r, state, wave_items, exists=os.path.exists):
+FS_HOST = os.environ.get("IDLE_FILL_FS_HOST", "intel2")     # the build host whose disk backlog paths (requires / supersede_if / dir) were written against
+
+
+def hub_exists(path, run=subprocess.run):
+    """COORD-MOVE 12-06: backlog paths name files on the old hub's disk.  On a hub that is a build host: a local test, as before.  On a
+    coordination-only hub: asked on FS_HOST over ssh; no answer raises (the caller skips the run: "cannot tell" never launches or supersedes)."""
+    if HUBID.is_build_host():
+        return os.path.exists(path)
+    r = run(HUBID.argv(FS_HOST, "test -e %s && echo Y || echo N" % shlex.quote(path)), capture_output=True, text=True, timeout=60)
+    a = (r.stdout or "").strip()
+    if r.returncode != 0 or a not in ("Y", "N"):
+        raise OSError("idle_fill: no answer from %s for %s" % (FS_HOST, path))
+    return a == "Y"
+
+
+def skip_reason(r, state, wave_items, exists=hub_exists):
     """why this item must not launch (None = launchable): never a superseded row, never twice"""
     if r["id"] in state:
         return "already launched"
@@ -82,7 +99,7 @@ def skip_reason(r, state, wave_items, exists=os.path.exists):
     return None
 
 
-def pick(rows, state, wave_items, host_view, exists=os.path.exists):
+def pick(rows, state, wave_items, host_view, exists=hub_exists):
     """-> next launchable item that fits host_view {admits, idle}: lowest (stage, prio); fit = mem <= admits and threads <= idle (replicate items fit anywhere)"""
     for r in sorted(rows, key=lambda r: (r["stage"], r["prio"], r["id"])):
         if skip_reason(r, state, wave_items, exists):
@@ -95,7 +112,7 @@ def pick(rows, state, wave_items, host_view, exists=os.path.exists):
 
 def argv_for(r, host):
     if r["kind"] == "replicate":
-        return ["bash", "-c", r["cmd"]]
+        return ["bash", "-c", r["cmd"]] if HUBID.is_build_host() else HUBID.argv(FS_HOST, r["cmd"])     # COORD-MOVE 12-06: never a shell job on a coordination-only hub
     a = ["ot-run"]
     if r["portable"] == "1" and host:
         a += ["--hosts", host]
@@ -131,6 +148,10 @@ def run_once(dry=False, min_gb=48, min_idle=8, max_per_run=4, status=None, now=N
     wave = (load_json(os.environ.get("KIT_WAVE_STATE", os.path.expanduser("~/coord/autopilot/kit_wave_state.json")), {}) or {}).get("items", {})
     free = free_hosts(hosts, min_gb, min_idle)
     acts, launched = [], 0
+    try:
+        [skip_reason(r, state, wave) for r in rows]          # COORD-MOVE 12-06: path tests may need the old hub; unreachable = no run
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return [f"skipped: {e}"]
     for h in free:
         if launched >= max_per_run:
             break

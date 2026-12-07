@@ -281,7 +281,7 @@ class RecordScope:
                 self.dropped[kind] = self.dropped.get(kind, 0) + 1
 
 
-HUB_ALIAS = "intel2"
+HUB_ALIAS = os.environ.get("OT_RUN_HUB_ALIAS", "intel2")   # the hub BUILD host ot-run spells "localhost" (same variable as ot-run; COORD-MOVE 12-06: no longer assumed to be this machine)
 OTRUN_HOSTS = re.compile(r"(?:^|\s)--hosts[ =]([A-Za-z0-9_,.-]+)")
 
 

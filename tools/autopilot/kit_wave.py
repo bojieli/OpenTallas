@@ -90,6 +90,12 @@ import rt_current as RC   # SHARED-CODE 11-28: tools_sha 'current' = rt/current
 import wave_jobs as WJ
 import host_health as HH   # P-TICK-HANG-DEAD-HOST: one ssh gate
 import foreign_drivers as FD   # COORD-MOVE 12-06: item drivers that still run on the old hub
+try:                                                    # COORD-MOVE 12-06: hub identity from one place (tools/fleet/ot_hub.py)
+    sys.path.append(str(Path(__file__).resolve().parent.parent / "fleet"))      # appended: never shadows a tools/autopilot module
+    import ot_hub as HUBID
+    HUB_DEFAULT = HUBID.name()                           # the hub when a caller passes none: was the literal "intel2" (the old hub: same value there)
+except ImportError:                                     # a copy of this file run without its tools tree (control-root probes): the same variable, same default
+    HUB_DEFAULT = (os.environ.get("OT_HUB_NAME") or "intel2").strip() or "intel2"
 import kit_wave_roam as ROAM
 import flow_guard as FG
 import repeat_stop as RS
@@ -1413,7 +1419,7 @@ def hub_launch_held(cfg, die, item):
         hosts = [h for h in gen_hosts(cfg, die, item)]
     except Exception:
         return why
-    return why if all(h in ("localhost", "intel2", cfg.get("hub")) for h in hosts) else ""
+    return why if all(h in ("localhost", HUB_DEFAULT, cfg.get("hub")) for h in hosts) else ""
 
 
 def hub_disk_gate(AP, cfg, st, now=None):
@@ -4513,7 +4519,7 @@ SCRATCH_REFUSE_GB = {"localhost": 150}      # ot-run's per-host scratch floor (d
 FALL_MAX_GB_H = 50.0         # WAVE-DISK-CAP 11-17 (COORD / FLEET-OPS-R): a host whose scratch falls faster than this is not preferred
 
 
-def place_prefer_live(pref, stt, mem_gb, hub="intel2", floors=None, fall=None, fall_max=FALL_MAX_GB_H):
+def place_prefer_live(pref, stt, mem_gb, hub=HUB_DEFAULT, floors=None, fall=None, fall_max=FALL_MAX_GB_H):
     """FABLE-FLOW-1500 (E2): place_prefer is an ORDER from the config, but a host that ot-run would REFUSE right now (its scratch free is under its floor) or cannot admit the job
     is dropped from it, computed from the live status each time (intel1 at 21 GB, epyc10 at 44 GB and localhost kept being preferred and placing on them).  -> [host]"""
     floors = SCRATCH_REFUSE_GB if floors is None else floors
@@ -4536,7 +4542,7 @@ def inflight(state, die=None):
                if r.get("status") in ("RUNNING", "LAUNCHING") and (die is None or r.get("die") == die))
 
 
-def capacity(cfg, die, state, status, hub="intel2", launched_now=0):
+def capacity(cfg, die, state, status, hub=HUB_DEFAULT, launched_now=0):
     """number of items this die may launch now"""
     hosts = [("localhost" if h == hub else h) for h in opt(cfg, die, "hosts")]
     mem = int(opt(cfg, die, "place_mem_gb"))
@@ -6013,7 +6019,7 @@ def private_candidates(die, modules, hub):
     return out
 
 
-def prov_sources(jobs, die, modules, d=None, hub="intel2"):
+def prov_sources(jobs, die, modules, d=None, hub=HUB_DEFAULT):
     """{module: [candidate]} routed DRC-clean abstracts of each child module, best first: die option
     prov_view_sources {module: [{host, dir[, base]}]} (die owner pick: dir holds <m>_tt.lib, <m>_ff.lib, <m>.lef) first, then autopilot queue jobs of the die whose
     newest sign-off record has DRC 0 (routed; timing may still fail -- the abstract is provisional), newest first.
@@ -9930,7 +9936,7 @@ def _swap_prefix(v, old, new):
 # sign-off goal (autopilot default_goal / runner_goal: run_kit.sh -> route); route / finish = that goal; cts / grt = diagnostic (never a sign-off)
 import goal_table as GT                                 # FLOW-FLEET-R2 C1: the one goal table (private-spec, chain, run_kit.sh resume)
 PRIVATE_GOALS = GT.NAMES
-PRIVATE_HUB = "intel2"                                   # the coord hub (OT_HUB_NAME of the hub units); private-spec runs on any gen host
+PRIVATE_HUB = HUB_DEFAULT                                   # the coord hub (OT_HUB_NAME of the hub units); private-spec runs on any gen host
 
 
 def private_config_text(AP, hub=None, read=None, ssh=None):
@@ -11130,7 +11136,7 @@ def private_bind_stale(sp, item, rpy):
     return "", ""
 
 
-def headroom_host(cands, stt, hub="intel2", drain=(), mem_gb=48, floors=None):
+def headroom_host(cands, stt, hub=HUB_DEFAULT, drain=(), mem_gb=48, floors=None):
     """FLOW-FLEET-R2 (COORD 11-22 17:5x item 4): the home host of a private kit when the lane gave no --host: of the die's gen hosts, the one with the lowest load / cores that admits
     mem_gb now, is not draining and is over its scratch floor (ties: fewest queued GB, most admit).  252 of 259 private specs sat on one roam host and 99 of them on epyc9.  -> (host, why) or ('', why)"""
     floors = SCRATCH_REFUSE_GB if floors is None else floors
@@ -16915,7 +16921,7 @@ def inflight_disk_gb(st, host):
     return tot
 
 
-def disk_cap_refusal(cfg, st, die, need_gb, hub="intel2"):
+def disk_cap_refusal(cfg, st, die, need_gb, hub=HUB_DEFAULT):
     """'' or why no gen host of the die can take the item: in-flight disk + need_gb > host free - reserve (150 GB) on EVERY gen host with a known scratch figure"""
     d = (cfg.get("dies") or {}).get(die) or {}
     if not need_gb or cfg.get("disk_cap") is False or d.get("disk_cap") is False:
