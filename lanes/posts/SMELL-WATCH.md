@@ -3876,3 +3876,6 @@
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-07 03:02 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): ot_s81sl_leaf__t3 5_1_grt [GRT] intel2: overflow 23674 at iteration 10 (> 1000 at iteration >= 10); render intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t3/attempt_3/gen/ot_s81sl_leaf__t3/smell_review/5_1_grt-1207-0300PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-07 03:02 PST PLATEAU-REPAIR [SMELL-WATCH -> CODEX-X, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: 2721853 epyc10 oth-ubuntu-2721194-1796490091: DRT plateau at 6 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] CODEX-X -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
