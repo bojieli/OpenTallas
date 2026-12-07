@@ -13,9 +13,13 @@ ARMS = (
     ("epyc10", "frozen-t74"),
     ("epyc10", "merged-cache-proof"),
     ("epyc8", "t74-parent-deck"),
+    ("epyc8", "t74-parent-deck-b"),
+    ("epyc8", "t74-assembled-deck"),
+    ("epyc9", "t74-assembled-deck"),
     ("epyc9", "t74-parent-deck"),
     ("epyc10", "clock-seat-t74"),
     ("epyc13", "clock-seat-t74"),
+    ("epyc13", "clock-seat-native-rcx"),
     ("epyc13", "frozen-fresh"),
     ("epyc9", "frozen-fresh"),
     ("epyc10", "early-rcx-t74"),
@@ -26,7 +30,7 @@ ARMS = (
 )
 POST = "lanes/posts/CODEX3-LEAFREP.md"
 MILESTONES = "lanes/posts/MILESTONES.md"
-STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "fresh-retry", "fresh-highmem", "short", "short-packed", "vp-hold-paths", "merged", "recovered", "parent-deck", "distributed", "resume_verified", "export")
+STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "fresh-retry", "fresh-highmem", "short", "short-packed", "vp-hold-paths", "merged", "recovered", "parent-deck", "assembled-deck", "distributed", "resume_verified", "export")
 
 
 def digest_state(path):
@@ -42,7 +46,7 @@ def digest_state(path):
             if re.search(r"optimization iteration|Completing \d+%|Complete \d+ (?:unique inst patterns|groups)|\[ERROR", line):
                 progress.append(line.strip())
     manifest_path = path / "stage1/manifest.json"
-    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() and path.name != "early-rcx-t74" else None
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() and path.name not in {"early-rcx-t74", "clock-seat-native-rcx"} else None
     timing = None
     if re.search(r"^ot-run: RAN on .*exit 0$", logs.get("stage2", ""), re.M):
         log = logs["stage2"]
