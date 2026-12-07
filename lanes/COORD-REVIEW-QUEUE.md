@@ -96143,3 +96143,4 @@ FAILED [AUTOPILOT d021865724b7] 2026-12-07 11:04:11 PST AUTOPILOT -> KIT-WAVE-3:
     gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
     gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
     gen sle_fw_v3 inactive KW_STAGE bind_plan
+- 2026-12-07 11:08 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 6c24d253bd qwen_kvsys/waiter RESULT FAIL: 1 item(s), no RESULT/ACK from COORD in 40 min: STACK-TOOLS@10:21. COORD: start or assign a lane for this class; this relay does not repeat (class 6c24d253bd).
