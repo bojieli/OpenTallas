@@ -92543,3 +92543,4 @@ epyc13: codex3-headclk-r-txi-routefirst-cts-e13.service,codex3-headclk-r-txi-rou
 - col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 09:23:31Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/4_1_cts.tmp.log` — `[WARNING STA-0450] virtual clock vclk can not be propagated.`.
 - h9r0a recut on epyc9, 2026-12-07 09:26:46Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 28924 (2.10%)`.
 ## EXTRACTED | 2026-12-07 09:26:50Z
+- 2026-12-07 01:27 PST HOST-UP epyc13 after 16 min
