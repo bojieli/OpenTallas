@@ -235,6 +235,39 @@ class LaunchTree(unittest.TestCase):
         receipt.unlink()
         self.assertNotEqual(subprocess.run(["bash", "-c", cmd], timeout=20).returncode, 0)
 
+
+    def test_verified_host_local_mirror_copies_without_linking_canonical_runtime(self):
+        import hashlib
+        import shutil
+
+        files = (KW.RT_LOCAL_LAUNCH, "physical/common_flow/abc_kit.script")
+        w(self.rt / files[1], "flow")
+        (self.rt / files[0]).parent.mkdir(parents=True)
+        shutil.copy(SH, self.rt / files[0])
+        for rel in files:
+            (self.rt / rel).chmod(0o444)
+        for rel in ("tools", "physical/common_flow"):
+            (self.rt / rel).chmod(0o555)
+        receipt = self.rt.with_name(self.rt.name + ".manifest.json")
+        shas = {rel: hashlib.sha256((self.rt / rel).read_bytes()).hexdigest() for rel in files}
+        receipt.write_text(json.dumps({"sha": SHA, "files": shas}))
+        sp = dict(src=str(self.src), tools_rt=str(self.rt), tools_sha=SHA)
+        with mock.patch.object(KW, "RT_CURRENT", str(self.rt.with_name("current"))), \
+             mock.patch.object(KW, "remote_argv", side_effect=lambda host, hub, cmd: ["bash", "-c", cmd]):
+            prep, rs, finish = KW.rt_mirror_cmds(sp, "epyc13", "intel2", tag="local")
+            result = subprocess.run(["bash", "-c", prep], capture_output=True, text=True, timeout=10, check=True)
+            self.assertIn("KW_RT_MIRROR_LOCAL", result.stdout)
+            self.assertTrue(rs("")[-1].startswith("epyc13:"))
+            subprocess.run(rs("", from_local=True), timeout=20, check=True)
+        subprocess.run(["bash", "-c", finish], timeout=20, check=True)
+        mirror = Path(KW.rt_mirror_path(self.src, self.rt))
+        for rel in files:
+            original, copy = self.rt / rel, mirror / rel
+            self.assertEqual(copy.read_bytes(), original.read_bytes())
+            self.assertFalse(copy.samefile(original))
+            copy.chmod(0o644)
+            self.assertEqual(original.stat().st_mode & 0o777, 0o444)
+
     def test_mirror_push_and_compose(self):
         """fleet hosts carry only tools/fleet of rt: the hub-side mirror copy (local rsync here) feeds the launch tree"""
         sp = {"src": str(self.src), "tools_rt": str(self.rt)}

@@ -13872,7 +13872,8 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             _ra = (lambda c, _h=_h: remote_argv(_h, hub, c))
             deadline = None if _h == G else time.monotonic() + RT_OPTIONAL_PREPARE_S
             rc = 0
-            _msp = [sp] + ([dict(sp, tools_rt=sp["gen_pins"]["rt"])] if (sp.get("gen_pins") or {}).get("files") else [])   # BIND-PIN-1124: the pin rt too
+            pins = sp.get("gen_pins") or {}
+            _msp = [sp] + ([dict(sp, tools_rt=pins["rt"], tools_sha=pins.get("sha"))] if pins.get("files") else [])
             for _k, _m in enumerate(_msp):
                 if rc:
                     break
@@ -13881,7 +13882,12 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 rc, txt = rt_prepare_step(run, f"rt_mirror{_sfx}_{_h}", _ra(_pp), deadline)
                 if rc == 0 and "KW_RT_MIRROR_HAVE" not in txt:
                     _pv = (re.findall(r"KW_RT_MIRROR_PREV (\S*)", txt) or [""])[-1]
-                    rc, txt = rt_prepare_step(run, f"rt_mirror{_sfx}_copy_{_h}", _rs(_pv), deadline)
+                    from_local = "KW_RT_MIRROR_LOCAL" in txt
+                    stage = f"rt_mirror{_sfx}_copy_{_h}"
+                    rc, txt = rt_prepare_step(run, stage, _rs(_pv, from_local=from_local), deadline)
+                    if rc and from_local:
+                        print(f"KW_RT_MIRROR local copy on {_h} failed (rc {rc}); trying hub source", flush=True)
+                        rc, txt = rt_prepare_step(run, stage, _rs(_pv), deadline)
                     if rc == 0:
                         rc, txt = rt_prepare_step(run, f"rt_mirror{_sfx}_fin_{_h}", _ra(_fin), deadline)
             if rc == 0:
@@ -18125,13 +18131,24 @@ def rt_mirror_cmds(sp, host, hub, tag=""):
     par, part = os.path.dirname(M), f"{M}.part{tag or os.getpid()}"
     done = q(M + "/tools/autopilot/rt_launch_tree.sh")
     olds = f"ls -dt {q(par)}/*/ 2>/dev/null | grep -v -F .part"
+    sha = str(sp.get("tools_sha") or "")
+    local_check = ""
+    if (host not in ("localhost", hub) and re.fullmatch(r"[0-9a-f]{40}", sha)
+            and Path(rt) == Path(RT_CURRENT).with_name(sha[:12])):
+        local_check = rt_local_ready_cmd(rt, sha)
+    notice = f"if {local_check}; then echo KW_RT_MIRROR_LOCAL; fi; " if local_check else ""
     prep = (f"mkdir -p {q(par)} && if [ -f {done} ]; then echo KW_RT_MIRROR_HAVE; else "
-            f"P=$({olds} | head -1); echo \"KW_RT_MIRROR_PREV ${{P%/}}\"; fi")
+            f"P=$({olds} | head -1); echo \"KW_RT_MIRROR_PREV ${{P%/}}\"; {notice}fi")
     dest = f"{part}/" if host in ("localhost", hub) else f"{host}:{part}/"
 
-    def rs(prev):
-        return (["rsync", "-aR", "--delete"] + ([f"--link-dest={prev}"] if prev else [])
-                + ["-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", f"{rt}/./tools", f"{rt}/./physical/common_flow", dest])
+    def rs(prev, *, from_local=False):
+        common = ["rsync", "-aR", "--delete"] + ([f"--link-dest={prev}"] if prev else [])
+        sources = [f"{rt}/./tools", f"{rt}/./physical/common_flow"]
+        if from_local and local_check:
+            # Only existing lane mirrors can be link-dest. The canonical runtime is a copy source.
+            copy = shlex.join([*common, *sources, f"{part}/"])
+            return remote_argv(host, hub, f"{local_check} && {copy}")
+        return common + ["-e", "ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none", *sources, dest]
     fin = (f"if [ -f {done} ]; then chmod -R u+w {q(part)} 2>/dev/null; rm -rf {q(part)}; else mv -T {q(part)} {q(M)} 2>/dev/null; fi; "
            f"if [ -d {q(part)} ]; then chmod -R u+w {q(part)}; rm -rf {q(part)}; fi; "
            # RT-PRUNE-REFS-1124: keep the 12 newest mirrors AND every mirror younger than RT_MIRROR_KEEP_H.  A kit at rest between stages still names its
