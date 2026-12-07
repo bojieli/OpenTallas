@@ -1,0 +1,36 @@
+{
+  "design": "slw_hc3__cld86a7ad4__pvfd488b8f",
+  "period_ps": 833,
+  "export_host": "epyc9",
+  "export_unit": "oth-ubuntu-2504307-1796599965",
+  "source_grt_sha256": "d500888b2eed9bb88e3a64e7204613b0dfc1746b639a032847bf0244beae4eb3",
+  "export": {
+    "odb_sha256": "b802317fb350ff67ace0e1700e36352bbf8d5a8391ef0dd4466abd75d8b986f2",
+    "def_sha256": "48679ce071876f616b9aafd0273585649fa6aaa0cb0e1420049e4646ea2cf349",
+    "verilog_sha256": "77108590c12845e7be82a1e4e3ec01869c2029b0d6618e2089daffae2504a7a7"
+  },
+  "router": {
+    "scope": "17.1 um square ECO window with the two updated reset nets",
+    "drc_errors": 0,
+    "metric_sha256": "97d3fa7372791f3e4bdffc9e67b48f59234e6494cef9afc975d4c6b061e8d1d6"
+  },
+  "restoration_audit": {
+    "unit": "oth-ubuntu-2839789-1796600577",
+    "matched_unselected_nets": 451395,
+    "matched_wired_nets": 451286,
+    "matched_wire_operations": 35579825,
+    "matched_special_nets": 2
+  },
+  "full_short_scan": {
+    "unit": "oth-ubuntu-3103546-1796601184",
+    "shapes": 63880835,
+    "shorts": 0,
+    "report_sha256": "3d3527f5ae93b49a6a4cfb0224b0ad49e640263c3f240327bb52675c2cf9ae67"
+  },
+  "rcx": {
+    "unit": "oth-ubuntu-3099128-1796601173",
+    "nets": 451395,
+    "spef_sha256": "5c4609b64b65607a43601ba8157eae0b452eaceaf678b4ded590598d8f1dd722"
+  },
+  "exact_clock_timing": "pending"
+}
