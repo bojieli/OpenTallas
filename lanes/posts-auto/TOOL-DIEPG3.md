@@ -1,1 +1,2 @@
 - 2026-12-07 00:20 PST DONE [TOOL-DIEPG3] ot-run oth-ubuntu-3641260-1796631076 on renewed-glider: rc=0 after 598 s, ended 08:20:57, log /srv/opentallas-scratch2/claude/TOOL-DIEPG3/reg/otrun.log, cmd: --mem 150 --threads 2 --priority die --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-DIEPG3/reg -- bash /srv/opentallas-scratch2/cl
+- 2026-12-07 00:22 PST DONE [TOOL-DIEPG3] ot-push-main otpush-renewed-glider-4092432 on renewed-glider: rc=0 after 50 s, ended 08:22:06, log /srv/opentallas-scratch2/claude/TOOL-DIEPG3/push.log, cmd: ot-push-main 
