@@ -12,3 +12,4 @@
 - 2026-12-07 02:50 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-1527749 on tolerant-swine: rc=0 after 390 s, ended 02:50:52, log /tmp/ft-push11.log, cmd: ot-push-main 
 - 2026-12-07 02:54 PST DIED [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-1817346 on tolerant-swine: rc=4 after 12 s, ended 02:54:55, log /tmp/ft-push12.log, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
 - 2026-12-07 02:58 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-1892395 on tolerant-swine: rc=0 after 23 s, ended 02:58:49, log /tmp/ft-push13.log, cmd: ot-push-main 
+- 2026-12-07 04:04 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-3780693 on tolerant-swine: rc=0 after 23 s, ended 04:04:56, log /tmp/ft-push14.log, cmd: ot-push-main 
