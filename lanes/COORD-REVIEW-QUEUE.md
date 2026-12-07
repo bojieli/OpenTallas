@@ -96832,3 +96832,4 @@ FAILED [AUTOPILOT ed516133b850] 2026-12-07 13:14:15 PST AUTOPILOT -> KIT-WAVE-3:
   - intel2 pid 2303991 147 h lane DIE-INTEG-1201 (last post 139 h ago): bash -s
   - epyc10 pid 1873687 105 h lane SVC-SCHED (last post 83 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=""; while true; do s=$(grep -hE "^ARM .* 
   - epyc10 pid 3843607 104 h lane SVC-SCHED (last post 83 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=$(grep -hE "^ARM .* seed" sx_arms_L.log |
+- 2026-12-07 13:15 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 263 containers {'NO-PROGRESS': 1, 'YOUNG': 79, 'NO-DATA': 6, 'KEEP': 108, 'PROGRESS': 7, 'PAUSED': 62}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 2749177 5_2_route [NO-PROGRESS: drt_violations best 673 vs 484 before window: < 2 % in 6 h] REPORT-ONLY: lane-own kit (C
