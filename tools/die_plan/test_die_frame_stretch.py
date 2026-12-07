@@ -234,3 +234,28 @@ def test_split_copy_taps_are_rederived_from_the_parent_type(monkeypatch):
     monkeypatch.setattr(D, "legalize_added_taps", lambda new, tns, path: {})
     D.apply(raw, "^col_", gap=50.0, grid=10.0, split_multi=True, plan_path="x.json")
     assert ("sta2__i1", True) in seen
+
+
+def test_physical_parts_of_a_content_move_as_one_body_and_the_pg_domain_follows():
+    """WIDEN-BIND 12-06 (RDA100 serdes__t13: KITFIT-OVERLAP u_chn / u_ptx, pg domain 'phy_macro_um differs from actual bound PHY body'):
+    contents[].physical_parts stayed behind; they are one rigid body and die.pg.domains[].phy_macro_um is their die-frame union"""
+    raw = plan()
+    sta = raw["partition_types"]["sta"]
+    sta["contents"] = [{"inst": "u_phy", "module": "ot_pdie_serdes", "physical_parts": [
+        {"physical_inst": "u_tx", "origin_um": [50.0, 200.0], "outline_um": [300.0, 40.0], "orient": "MX"},
+        {"physical_inst": "u_rx", "origin_um": [50.0, 150.0], "outline_um": [300.0, 40.0], "orient": "MX"}]}]
+    raw["die"]["pg"] = {"domains": [{"name": "phy_s", "rect_um": [800.0, 100.0, 1200.0, 400.0], "phy_macro_um": [850.0, 250.0, 1150.0, 340.0],
+                                     "phy_macro_binding": {"part": "s", "inst": "u_phy", "module": "ot_pdie_serdes", "physical_parts": ["u_tx", "u_rx"]}}]}
+    new, rep = D.apply(copy.deepcopy(raw), "^col_", gap=100.0, grid=10.0)
+    q0, q1 = new["partition_types"]["sta"]["contents"][0]["physical_parts"]
+    d0 = [q0["origin_um"][i] - 200.0 * i - 50.0 * (1 - i) for i in (0, 1)]
+    d1 = [q1["origin_um"][i] - 150.0 * i - 50.0 * (1 - i) for i in (0, 1)]
+    assert d0 == d1                                                    # one body: the 10 um between tx and rx is kept
+    assert new["partition_types"]["sta"]["outline_um"][1] > 300.0 and d0[1] > 0     # the passive type was cut in y and the body moved
+    p = next(x for x in new["partitions"] if x["name"] == "s")
+    lo = [p["origin_um"][0] + q1["origin_um"][0], p["origin_um"][1] + q1["origin_um"][1]]
+    dom = new["die"]["pg"]["domains"][0]
+    assert dom["phy_macro_um"] == [round(lo[0], 6), round(lo[1], 6), round(lo[0] + 300.0, 6), round(lo[1] + 90.0, 6)]
+    assert rep["phy_macro_rederived"] == ["phy_s"]
+    r = dom["rect_um"]
+    assert r[0] <= dom["phy_macro_um"][0] and r[1] <= dom["phy_macro_um"][1] and r[2] >= dom["phy_macro_um"][2] and r[3] >= dom["phy_macro_um"][3]

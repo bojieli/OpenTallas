@@ -528,9 +528,20 @@ def map_type(t, M, unknown):
     """every coordinate row of one type through TypeMap M (in place); outline_um set by the caller"""
     for key in BOX_PARENTS:
         for c in t.get(key) or []:
+            d = None
             if isinstance(c.get("origin_um"), list) and isinstance(c.get("outline_um"), list):
                 d = M.rigid(CS.box(c), c.get("inst") if key == "hard_cores" else None)
                 c["origin_um"] = [round(c["origin_um"][0] + d[0], 6), round(c["origin_um"][1] + d[1], 6)]
+            # WIDEN-BIND 12-06 (RDA100: 16 KITFIT-OVERLAP serdes__t13/t14 + 12 pg_domain errors): the placed macros of a content
+            # (contents[].physical_parts: the SerDes PMA tx / rx bodies, type frame) stayed behind while the hard cores moved.  They are
+            # ONE rigid body: they follow their content, or, when the content has no box of its own, the lower-left of their union.
+            parts = [q for q in c.get("physical_parts") or [] if isinstance(q, dict) and _is_pt(q.get("origin_um")) and _is_pt(q.get("outline_um"))]
+            if parts:
+                if d is None:
+                    bx = [part_box(q) for q in parts]
+                    d = M.rigid([min(b[0] for b in bx), min(b[1] for b in bx), max(b[2] for b in bx), max(b[3] for b in bx)])
+                for q in parts:
+                    q["origin_um"] = [round(q["origin_um"][0] + d[0], 6), round(q["origin_um"][1] + d[1], 6)]
     for key in RIGID_RECT_PARENTS:
         for c in t.get(key) or []:
             if isinstance(c, dict) and isinstance(c.get("rect_um"), list) and len(c["rect_um"]) == 4:
@@ -561,6 +572,37 @@ def map_type(t, M, unknown):
             t[k] = _map_rects(t[k], M.rect)
         elif isinstance(t[k], (dict, list)):
             walk(t[k], M.pt, M.rect, unknown, "." + k)
+
+
+def part_box(q):
+    """type-frame box of a placed physical part (die_io.bound_phy_macro: a 90-degree orient swaps the footprint)"""
+    x, y = q["origin_um"][:2]
+    w, h = q["outline_um"][:2]
+    if q.get("orient", "R0") in ("R90", "R270", "MXR90", "MYR90"):
+        w, h = h, w
+    return [x, y, x + w, y + h]
+
+
+def rederive_phy_macros(new):
+    """die.pg.domains[].phy_macro_um with a compound phy_macro_binding IS the die-frame union of the bound physical parts (G0
+    'phy_macro_um differs from actual bound PHY body'): a derived row, written from the moved parts.  -> [domain names rewritten]"""
+    done = []
+    parts = {p["name"]: p for p in new.get("partitions") or []}
+    for dom in ((new.get("die") or {}).get("pg") or {}).get("domains") or []:
+        b = dom.get("phy_macro_binding")
+        if not (isinstance(b, dict) and isinstance(b.get("physical_parts"), list) and dom.get("phy_macro_um") and b.get("part") in parts):
+            continue
+        p = parts[b["part"]]
+        t = new["partition_types"].get(p["type"]) or {}
+        qs = [q for c in t.get("contents") or [] if c.get("inst") == b.get("inst") for q in c.get("physical_parts") or []
+              if isinstance(q, dict) and q.get("physical_inst") in b["physical_parts"] and _is_pt(q.get("origin_um")) and _is_pt(q.get("outline_um"))]
+        if len(qs) != len(b["physical_parts"]):
+            continue
+        pts = [type_to_die(p, t["outline_um"], c) for q in qs for bx in [part_box(q)] for c in (bx[:2], bx[2:])]
+        dom["phy_macro_um"] = [round(min(v[0] for v in pts), 6), round(min(v[1] for v in pts), 6),
+                               round(max(v[0] for v in pts), 6), round(max(v[1] for v in pts), 6)]
+        done.append(dom.get("name"))
+    return done
 
 
 def channel_gap(ra, rb):
@@ -748,6 +790,9 @@ def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None
     for k in ("io", "pg"):
         if k in new["die"]:
             walk({k: new["die"][k]}, dpt, drect, unknown, ".die")
+    phy = rederive_phy_macros(new)
+    if phy:
+        rep["phy_macro_rederived"] = phy
     for k in ("clock", "reset"):
         if isinstance(new.get(k), dict):
             ins = new[k].pop("in_sites", None) if k == "reset" else None
