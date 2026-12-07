@@ -210,6 +210,21 @@ class Measured(unittest.TestCase):
         self.assertEqual(F.memory_guard(items, keep, paused, 80, c, hub=True) & paused, set())
 
 
+class Wedged(unittest.TestCase):
+    def test_one_wedged_container_does_not_stall_the_tick(self):
+        calls = []
+
+        def run(*a, timeout=0):
+            calls.append(a)
+            return (99, "", "timeout") if "bad" in a else (0, '[{"Id": "ok"}]', "")
+        F._STUCK.clear()
+        with mock.patch.object(F, "beat", lambda: None):
+            self.assertEqual(F.inspect_some(["ok", "bad"], run=run, now=100), [{"Id": "ok"}])
+            n = len(calls)
+            F.inspect_some(["bad"], run=run, now=200)
+        self.assertEqual(len(calls), n)
+
+
 class HubHold(unittest.TestCase):
     def test_hub_held_on_its_own_floor(self):
         c = dict(mem_hold_gb=64, mem_release_gb=128, hub_hold_gb=100, hub_release_gb=180)

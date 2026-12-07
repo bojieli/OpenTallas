@@ -300,6 +300,28 @@ def lock_blockers():
 
 
 _INSPECT = {}
+_STUCK = {}
+
+
+def inspect_some(ids, run=None, now=None):
+    """docker inspect in one batch; one wedged container makes the whole batch hang (epyc13 12-07: ticks of > 5 min), so on
+    a failure ask one by one with a short timeout and leave a silent one alone for 30 min"""
+    run, now = run or sh, now or time.time()
+    ids = [i for i in ids if _STUCK.get(i, 0) < now]
+    if not ids:
+        return []
+    rc, o, _ = run("docker", "inspect", *ids, timeout=45)
+    if not rc:
+        return json.loads(o or "[]")
+    out = []
+    for i in ids:
+        beat()
+        rc, o, _ = run("docker", "inspect", i, timeout=15)
+        if rc:
+            _STUCK[i] = now + 1800
+        else:
+            out += json.loads(o or "[]")
+    return out
 
 
 def inventory(prev_cpu):
@@ -313,8 +335,7 @@ def inventory(prev_cpu):
     rows = [l.split("\t") for l in out.splitlines() if l]
     new = [r[0] for r in rows if r[0] not in _INSPECT]
     for i in range(0, len(new), 50):
-        _, o, _ = sh("docker", "inspect", *new[i:i + 50])
-        for c in json.loads(o or "[]"):
+        for c in inspect_some(new[i:i + 50]):
             _INSPECT[c["Id"]] = dict(unit=(c["Config"].get("Labels") or {}).get("ot.unit"),
                                      text=" ".join([c["Path"]] + c["Args"] + [m["Source"] for m in c["Mounts"]])[-4000:])
     parent = {}
