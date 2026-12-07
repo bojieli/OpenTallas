@@ -197,7 +197,10 @@ def nomcap_dir(so):
 
 def pairs_dump(kit, base, so, out, smax=150):
     """extracted launch/capture pairs of the routed DB (clk_rebal_dump.tcl, both corners); the DB and SPEF must sit under KIT"""
-    rel = base.resolve().relative_to(kit.resolve())
+    try:
+        rel = base.resolve().relative_to(kit.resolve())
+    except ValueError:
+        return False, {"error": "routed base %s is not under the kit %s (the dump mounts the kit only)" % (base, kit)}
     db = "6_final.odb" if (base / "6_final.odb").is_file() else "5_route.odb"
     spef = db[:-4] + ".spef"
     out.mkdir(parents=True, exist_ok=True)

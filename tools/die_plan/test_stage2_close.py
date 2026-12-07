@@ -90,6 +90,12 @@ def test_clock_plan_solves_setup_and_hold_together(tmp_path):
     assert -102.0 + info["ratio_tt_over_ff"] * (dw - dv) >= -42.0 + 8.0 - 1.0      # setup of v -> w closed (TT frame)
 
 
+def test_pairs_dump_needs_the_base_under_the_kit(tmp_path):
+    (tmp_path / "kit").mkdir(); (tmp_path / "elsewhere").mkdir()
+    ok, info = S2.pairs_dump(tmp_path / "kit", tmp_path / "elsewhere", tmp_path, tmp_path / "o")
+    assert not ok and "not under the kit" in info["error"]
+
+
 def test_runner_custom_insert_swaps_only_the_insert():
     t = HR.custom_drv_tcl("clk_trim_insert.tcl")
     assert "source /ins_tcl/clk_trim_insert.tcl" in t and "hold_eco_internal_insert.tcl" not in t and "netcheck" not in t
