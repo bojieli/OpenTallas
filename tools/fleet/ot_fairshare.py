@@ -48,7 +48,8 @@ def fleet(ot_run=None):
             pass
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
 DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=300, mem_hold_gb=64, mem_release_gb=128, hub_hold_gb=100, hub_release_gb=180,
-                max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, tiles_clean=[], eco_slots=2, priority=["drdfull_"],
+                max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2,
+                resume_max=8, mem_resume_gb=64, hub_resume_gb=100, mem_pause_gb=32, mem_pause_max=3, tiles_clean=[], priority=["drdfull_"],
                 never_pause=["LAYERS-M10M11/kit_", "layers-hg-", "layers-pv-", "/dev/shm/CODEX-X/kit", "signoff.py stage1", "odb_short_scan"])   # OWNER layer test (real kits + pv/hg arms); 40 h near-clean route
 
 TOOL_RE = re.compile(r"(^|/)(openroad|yosys|yosys-abc|klayout|strm2|verilator_bin\w*|cc1plus|cc1|vvp|sta|V[\w]+)( |$)")
@@ -183,6 +184,24 @@ def unit_in(text, units):
 def scrub(text):
     """drop base64 blobs (ot-job specs): random text must not match a classifier"""
     return re.sub(r"[A-Za-z0-9+=]{120,}|--spec-b64 \S+", " ", text)
+
+
+# OWNER 2026-12-07 (verbatim): "cap count the threads each build step actually uses".  Cores measured per step on an
+# uncontended host (epyc7 01:1x, intel2 23:54): place / CTS / synth ~1, global place, CTS and global route ~2, detailed
+# route all its threads.  A running job that measures more counts what it measures; never more than it claims.
+STEP_THREADS = [(r"detail_route|drt\.tcl|hold_eco_internal_route|resume-child-drt|session\.tcl|detailed_route", 0),   # 0 = claimed
+                (r"global_route|global_place|grt|cts\.tcl", 2)]
+
+
+def step_threads(now, claimed, cores=None):
+    n = 1
+    for pat, t in STEP_THREADS:
+        if re.search(pat, now or "", re.I):
+            n = t or claimed
+            break
+    if cores is not None:
+        n = max(n, int(cores + 0.7))
+    return max(1, min(n, max(claimed, 1)))
 
 
 def type_of(text):
@@ -368,7 +387,8 @@ def inventory(prev_cpu):
                  locked=any(h in pidset and any(w not in pidset for w in ws) for h, ws in blockers.items()),
                  frozen=any("frozen 1" in rd(d + "/cgroup.events") for d in j["cgs"]),
                  die=False)
-        j["threads"] = max(j["declared"], j["cthreads"]) or 1
+        j["claimed"] = max(j["declared"], j["cthreads"]) or 1
+        j["threads"] = step_threads(j.get("now", ""), j["claimed"], cores)
         j["text"], j["cmd"] = scrub(j["text"]), scrub(j["cmd"])
         cur = j.get("now") or j["text"]
         j["stage"] = stage_rank(cur)
@@ -423,6 +443,26 @@ def _thaw_all(why):
     return n
 
 
+def mem_avail_gb():
+    return int(re.search(r"MemAvailable:\s+(\d+)", rd("/proc/meminfo")).group(1)) // 1048576
+
+
+def memory_guard(items, keep, paused, avail_gb, c, hub=False):
+    """memory protection on top of the thread cap: resume a few jobs per tick and none below the resume floor (a resumed
+    job grows); below the pause floor also pause the lowest-ranked running jobs (youngest, earliest stage)"""
+    floor = c["hub_resume_gb"] if hub else c["mem_resume_gb"]
+    by = {j["key"]: j for j in items}
+    coming = sorted((k for k in keep if k in paused and not by[k].get("locked")),
+                    key=lambda k: (by[k].get("tier", 0), -by[k]["stage"], -by[k]["age"], k))
+    allowed = coming[:c["resume_max"]] if avail_gb >= floor else []
+    keep = keep - (set(coming) - set(allowed))
+    if avail_gb < c["mem_pause_gb"]:
+        running = [by[k] for k in keep if k not in paused and not by[k]["idle"] and not by[k]["locked"]]
+        for j in sorted(running, key=lambda j: (-j.get("tier", 0), j["stage"], j["age"]))[:c["mem_pause_max"]]:
+            keep = keep - {j["key"]}
+    return keep
+
+
 def tick(prev_cpu, dry=False):
     with locked():
         return _tick(prev_cpu, dry)
@@ -444,8 +484,6 @@ def _tick(prev_cpu, dry):
             continue                                  # paused by somebody else: not ours to resume, not running
         # an idle job = no tool process and (measured) no CPU; a job we paused keeps the threads it had
         j["idle"] = not ours and not j["tool"] and not j["busy"] and (j["cores"] is not None and j["cores"] < c["idle_cores"])
-        if ours:
-            j["threads"] = max(j["threads"], s["paused"][k].get("threads", 1))
         j["running"] = not ours
         j["locked"] = j["locked"] or bool(exempt & set(j["units"] + j["containers"])) or (ours and stop_requested(j["pids"]))
         j["first"] = any(x in n for x in c["priority"] for n in j["containers"] + j["units"])
@@ -458,6 +496,7 @@ def _tick(prev_cpu, dry):
             j["locked"] = True        # a container of a paused job was stopped from outside (a cancel): let it finish
         items.append(j)
     keep = plan(items, cap, c["die_share"], done, c["rotate_share"], c["max_pause_s"], c["eco_slots"])
+    keep = memory_guard(items, keep, set(s["paused"]), mem_avail_gb(), c, hub=os.path.isdir(os.path.join(HOME, "coord/lanes")))
     s["boost"] = {k: v for k, v in s.get("boost", {}).items() if v > now and k in jobs}
     for j in items:
         if j.get("rotated") and j["key"] in s["paused"]:
@@ -497,7 +536,7 @@ def _tick(prev_cpu, dry):
                 run_jobs=sum(not j["idle"] for j in run), idle_jobs=sum(j["idle"] for j in run),
                 run_threads=sum(j["threads"] for j in run if not j["idle"]), paused_jobs=len(pause),
                 paused_threads=sum(j["threads"] for j in pause), max_paused_min=int(max([j["paused_for"] for j in pause] or [0]) // 60), paused_mem_gb=round(sum(j["mem"] for j in pause) / 1e9),
-                mem_avail_gb=int(re.search(r"MemAvailable:\s+(\d+)", rd("/proc/meminfo")).group(1)) // 1048576,
+                mem_avail_gb=mem_avail_gb(),
                 load=float(rd("/proc/loadavg").split()[0]), off=False)
     rows = [dict(key=j["key"], run=j["key"] in keep, eco_slot=bool(j.get("slot")), tile=j["tile"], paused_s=int(j["paused_for"]), rotated=bool(j.get("rotated")), tier=j.get("tier"), stage=j["stage"], type=j["type"], die=j["die"], late=j["late"],
                  idle=j["idle"], locked=j["locked"], threads=j["threads"], mem_gb=round(j["mem"] / 1e9, 1), age_s=int(j["age"]),

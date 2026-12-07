@@ -192,6 +192,24 @@ class Watchers(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(d)), ["stopping.c", "stopping.u"])
 
 
+class Measured(unittest.TestCase):
+    def test_threads_are_what_the_step_uses(self):
+        self.assertEqual(F.step_threads("openroad x/detail_place.tcl", 16), 1)
+        self.assertEqual(F.step_threads("openroad x/global_place.tcl", 16), 2)
+        self.assertEqual(F.step_threads("openroad x/detail_route.tcl", 16), 16)
+        self.assertEqual(F.step_threads("openroad x/global_route.tcl", 16, cores=7.9), 8)
+        self.assertEqual(F.step_threads("yosys -c synth.tcl", 8, cores=20), 8)
+
+    def test_memory_guard(self):
+        c = dict(resume_max=2, mem_resume_gb=64, hub_resume_gb=100, mem_pause_gb=32, mem_pause_max=1)
+        items = [dict(J("p%d" % i, running=False), tier=0) for i in range(5)] + [dict(J("young", stage=1, age=1), tier=2), dict(J("old", stage=6), tier=0)]
+        keep, paused = {j["key"] for j in items}, {"p%d" % i for i in range(5)}
+        self.assertEqual(len(F.memory_guard(items, keep, paused, 500, c) & paused), 2)
+        self.assertEqual(F.memory_guard(items, keep, paused, 50, c), {"young", "old"})
+        self.assertEqual(F.memory_guard(items, keep, paused, 10, c), {"old"})
+        self.assertEqual(F.memory_guard(items, keep, paused, 80, c, hub=True) & paused, set())
+
+
 class HubHold(unittest.TestCase):
     def test_hub_held_on_its_own_floor(self):
         c = dict(mem_hold_gb=64, mem_release_gb=128, hub_hold_gb=100, hub_release_gb=180)
