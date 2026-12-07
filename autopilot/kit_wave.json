@@ -324,7 +324,18 @@
     "kv3_pv_v6ne": "KV-DISPATCH 12-07: hg/PV are unroutable on M2-M9 (layer test); no build without M10..M13. Release after the LAYERS-M10M11 representative detail-routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
     "kv3_pv_v7": "KV-DISPATCH 12-07: hg/PV are unroutable on M2-M9 (layer test); no build without M10..M13. Release after the LAYERS-M10M11 representative detail-routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
     "kv3_pv_v7e": "KV-DISPATCH 12-07: hg/PV are unroutable on M2-M9 (layer test); no build without M10..M13. Release after the LAYERS-M10M11 representative detail-routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pv_v8": "KV-DISPATCH 12-07: hg/PV are unroutable on M2-M9 (layer test); no build without M10..M13. Release after the LAYERS-M10M11 representative detail-routes. owner=KV-DISPATCH eta=2026-12-08 12:00"
+    "kv3_pv_v8": "KV-DISPATCH 12-07: hg/PV are unroutable on M2-M9 (layer test); no build without M10..M13. Release after the LAYERS-M10M11 representative detail-routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hgi": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hgi_v1__cl141fc26e": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hgi_v1__cl42bc8b12": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hgi_v2__cl2862d491": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hgi_v2__cle0015330": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hgi_v3": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hgi_v4": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hgi_v5": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hgi_v6": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hgi_v7": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hgi_v8": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave",
    "retry_fix": {
