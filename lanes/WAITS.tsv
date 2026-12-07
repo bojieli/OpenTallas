@@ -1,15 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-11-30 09:38:33	renewed-glider	KV-STREET	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100f-1127/private/KV-STREET/kv3_pv_v6ne_1130061053/gen/kv3_pv_v6ne:cts	124	1814	yes	-
-2026-11-30 09:45:14	renewed-glider	TOOL-AB	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-AB/slice_station__t26_1130082243/gen/slice_station__t26:cts	0	1409	no	-
-2026-11-30 09:45:37	renewed-glider	TOOL-AB	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-AB/slice_station__t26_1130082701/gen/slice_station__t26:cts	124	1838	yes	-
-2026-11-30 09:45:38	renewed-glider	TOOL-MULTIVT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-MULTIVT/glue_1130030204/gen/glue:route	124	1815	yes	-
-2026-11-30 09:50:03	renewed-glider	TOOL-AB	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-AB/slice_station__t26_1130082139/gen/slice_station__t26:cts	124	1838	yes	-
-2026-11-30 09:50:09	renewed-glider	TOOL-AB	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-AB/slice_station__t26_1130082737/gen/slice_station__t26:cts	124	1838	yes	-
-2026-11-30 09:53:10	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/private/HEAD-LEP0N-R3/hd_lep0N_1130055221/gen/hd_lep0N:grt	124	1842	yes	-
-2026-11-30 09:53:38	mighty-parakeet	QC-R3-FW	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/QC-R3-FW/slw_fw_v3_1130033319/gen/slw_fw_v3:grt	124	1808	yes	-
-2026-11-30 09:54:17	loved-redfish	QC-R3-N59	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/QC-R3-N59/native59_1130031623/gen/native59:grt	124	1819	yes	-
-2026-11-30 09:57:29	renewed-glider	TOOL-AB	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/TOOL-AB/hd_lep0N_w_1130082834/gen/hd_lep0N_w:cts	0	1165	no	-
-2026-11-30 09:58:11	renewed-glider	TOOL-AB	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/TOOL-AB/hd_lep0N_w_1130082827/gen/hd_lep0N_w:cts	0	1226	no	-
 2026-11-30 10:06:24	renewed-glider	TOOL-AB	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-AB/slice_station__t26_1130082139/gen/slice_station__t26:cts	0	981	no	-
 2026-11-30 10:06:42	renewed-glider	KV-STREET	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100f-1127/private/KV-STREET/kv3_pv_v6ne_1130061053/gen/kv3_pv_v6ne:cts	0	1689	no	-
 2026-11-30 10:08:46	renewed-glider	TOOL-AB	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-AB/slice_station__t26_1130082243/gen/slice_station__t26:grt	0	1412	no	-
@@ -6254,6 +6243,8 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-07 09:03:15	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-CREDIT/col_h10_r2__t1__cl99efd374__pv9ae398c2_1207055005/gen/col_h10_r2__t1__cl99efd374__pv9ae398c2:route	124	1815	yes	-
 2026-12-07 09:23:21	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:cts	124	1816	yes	-
 2026-12-07 09:26:22	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e:grt	124	1819	yes	-
+2026-12-07 09:33:19	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-CREDIT/col_h9_r1__t1__cl49d7a23e__pv047ea3b3_1207055838/gen/col_h9_r1__t1__cl49d7a23e__pv047ea3b3:route	124	1817	yes	-
+2026-12-07 09:33:32	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-CREDIT/col_h10_r2__t1__cl99efd374__pv9ae398c2_1207055005/gen/col_h10_r2__t1__cl99efd374__pv9ae398c2:route	124	1817	yes	-
 2026-12-07 09:53:38	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:cts	124	1817	yes	-
 2026-12-07 09:56:39	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e:grt	124	1817	yes	-
 2026-12-07 10:23:56	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:cts	124	1818	yes	-
@@ -6287,3 +6278,5 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-07 16:58:19	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1817	yes	-
 2026-12-07 17:00:19	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e:grt	124	1816	yes	-
 2026-12-07 17:28:38	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1819	yes	-
+2026-12-07 17:30:39	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e:grt	124	1820	yes	-
+2026-12-07 17:59:00	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1822	yes	-
