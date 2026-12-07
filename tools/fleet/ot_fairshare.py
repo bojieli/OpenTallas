@@ -46,7 +46,7 @@ def fleet(ot_run=None):
         except OSError:
             pass
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
-DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=300, mem_hold_gb=48, mem_release_gb=96,
+DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=300, mem_hold_gb=64, mem_release_gb=128, hub_hold_gb=100, hub_release_gb=180,
                 max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, tiles_clean=[])
 
 TOOL_RE = re.compile(r"(^|/)(openroad|yosys|yosys-abc|klayout|strm2|verilator_bin\w*|cc1plus|cc1|vvp|sta|V[\w]+)( |$)")
@@ -619,13 +619,14 @@ def hold_lines(text, summaries, c, off=False):
         elif line.strip():
             keep.append(line)
     for h, s in summaries.items():
-        if h == "localhost":
-            continue
-        if off or (s and s["mem_avail_gb"] >= c["mem_release_gb"]):
+        hold, release = c["mem_hold_gb"], c["mem_release_gb"]
+        if h == "localhost":                         # the hub also runs the scheduler, git, sync and count services
+            hold, release = c.get("hub_hold_gb", hold), c.get("hub_release_gb", release)
+        if off or (s and s["mem_avail_gb"] >= release):
             mine.pop(h, None)
-        elif s and s["mem_avail_gb"] < c["mem_hold_gb"] and h not in mine:
+        elif s and s["mem_avail_gb"] < hold and h not in mine:
             mine[h] = "%s %s %d GB available at %s: no NEW job until %d GB (running jobs untouched; delete this line to release)" % (
-                h, HOLD_TAG, s["mem_avail_gb"], time.strftime("%F %T"), c["mem_release_gb"])
+                h, HOLD_TAG, s["mem_avail_gb"], time.strftime("%F %T"), release)
     return "".join(l + "\n" for l in keep + [mine[h] for h in sorted(mine)])
 
 

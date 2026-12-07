@@ -157,6 +157,14 @@ class Watchers(unittest.TestCase):
         self.assertEqual(sorted(os.listdir(d)), ["stopping.c", "stopping.u"])
 
 
+class HubHold(unittest.TestCase):
+    def test_hub_held_on_its_own_floor(self):
+        c = dict(mem_hold_gb=64, mem_release_gb=128, hub_hold_gb=100, hub_release_gb=180)
+        t = F.hold_lines("", {"localhost": dict(mem_avail_gb=74), "epyc7": dict(mem_avail_gb=74)}, c)
+        self.assertIn("localhost FAIRSHARE-MEM", t)
+        self.assertNotIn("epyc7", t)
+
+
 class Fleet(unittest.TestCase):
     def test_hosts_come_from_ot_run(self):
         with tempfile.NamedTemporaryFile("w", delete=False) as f:
