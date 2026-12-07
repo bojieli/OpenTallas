@@ -94387,3 +94387,27 @@ FAILED [AUTOPILOT df60dc11fc42] 2026-12-07 05:53:43 PST AUTOPILOT -> KIT-WAVE-3:
  coll/a100 coll_core step=4_1_cts.tmp.log 05:54 grt_total_overflow=- drt="-" live
  coll/a300 coll_core step=3_3_place_gp.tmp.log 00:18 grt_total_overflow=- drt="-" NOT-RUNNING: ot-run: RAN on localhost (unit oth-ubuntu-1006982-1796633214): exit 143
 - 2026-12-07 06:05 PST STATE ADMIT-TUNE-1 HOURLY kill report (earlyoom openroad/all, plan-guard SIGKILLs, median victim RSS):  intel1=NA; intel2=0/0 guard=0 medRSS_GB=0; epyc2=NA; epyc7=0/0 guard=0 medRSS_GB=0; epyc8=0/0 guard=0 medRSS_GB=0; epyc9=0/0 guard=0 medRSS_GB=0; epyc10=0/0 guard=0 medRSS_GB=0; TOTAL earlyoom=0 guard=0
+- 2026-12-07 06:04 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 3_5_place_dp.tmp.log 13:57Z | odb=3_4_place_resized.odb | grt= | drt= |  client=1
+    intel2 cbf_q00_s2 | 4_1_cts.tmp.log 14:01Z | odb=3_place.odb | grt= | drt= |  client=1
+    intel2 coll_core | 4_1_cts.tmp.log 13:54Z | odb=3_place.odb | grt= | drt= |  client=1
+    epyc13 cl19 | 4_1_cts.tmp.log 14:00Z | odb=3_place.odb | grt= | drt= |  client=1
+    epyc8 cbf_q01_s2 | 5_2_route.tmp.log 14:01Z | odb=5_1_grt.odb | grt=Total 203279187 19024215 9.36% 7 / 1 / 134 | drt= Completing 60% with 69058 violations.; Completing 70% with 72580 violations.; |  client=1
+    gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
+    gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
+    gen sle_fw_v3 inactive KW_STAGE bind_plan
+- 2026-12-07 06:04 PST WATCH [ac2watch, epyc8] /srv/opentallas-scratch2/claude/ot-jobs/hd_serdes-route-outgoing-giraffe-1021150-1796537554/work/s2close: gone
+- 2026-12-07 06:04 PST WATCH [ac2watch, epyc13] /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_spn_wshim_rx/attempt_7/gen/hd_spn_wshim_rx/s2close: first {"tt_wns_ps": 197.47, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -76.66, "internal_hold_ends": 16, "port_hold_ends_parent": 2334, "passed": false} final {"tt_wns_ps": 197.47, "setup_ends_below_gate": 0, "internal_hold_wns_ps": 0.0, "internal_hold_ends": 0, "port_hold_ends_parent": 2334, "passed": true} steps pads KEEP: margin -76.66 -> 0.00, failing ends 16 -> 0 (S2CLOSE.json 06:01)
+2026-12-07T14:04:54Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+- 2026-12-07 06:05 PST HOST-REPORT 2026-12-07 06:05 | tolera L167.77/112 units0 free1427G | loved- L140.27/96 units41 free4772G | outgoi L119.19/96 units75 free3650G | renewe L112.08/96 units40 free4582G | civil- L95.69/96 units53 free3751G | mighty L96.34/96 units42 free4273G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
