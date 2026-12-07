@@ -159,9 +159,11 @@ reports router DRC, fresh geometry DRC, and all-layer shorts against
 that ODB. The ordinary optimization arms continue independently.
 
 East R's first-pass run passed OpenROAD's full-design connectivity
-check. The routed ODB is available at
-epyc13:/srv/opentallas-scratch2/claude/CODEX3-HEADCLK/r_initial_export/routed_export/routed.odb.
-The exported ODB is a hardlink to ORFS's completed 310523163-byte
+check. The routed ODB and DEF exported on epyc13 were regenerated
+with identical hashes after the original directory was reclaimed.
+The current export is at
+epyc8:/srv/opentallas-scratch2/claude/CODEX3-HEADCLK/r_extract_e8/export_native.
+The original exported ODB was a hardlink to ORFS's completed 310523163-byte
 5_2_route.odb. The route reports 7708887 um of wire and 1916101 vias.
 The final router count for this arm is 101945 DRC violations from the
 linked 5_2_route.json. The exported DEF is 291961402 bytes and ends
@@ -199,3 +201,8 @@ uses eight threads with a 64 GB cap and the native connectivity check
 before saving. A separate East R timing service waits for the complete
 six-sample digest and scope witness. Each timing milestone from that
 service identifies the first-pass clock and its native final DRC count.
+
+The half-pitch R arm passed pin access and raised DRT-0155 on an M1
+guide because the stored signal layer range started at M2. A config
+override alone retained that stored range. The retry asserts M1–M8
+on the loaded ODB in the documented pre-detail-route hook.
