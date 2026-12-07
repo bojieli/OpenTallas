@@ -1412,3 +1412,4 @@ d3acf1641c547b9eb5432b7f34535325785997bec77ad88be1e13408d1292f8f	0	def-scan:COUN
 f587403811995a79c35b585389234d6fdfb553e5daa14a62cb4a93af2c9b8d6d	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/slw_fe_v2__cle312294d shapes 32476292
 a9ecda5b766db1fb6ea9ae6a526bf52b27b8601b486a51e8d56fb47e07af0f1c	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/sle_fw_v2__cl69f5e854 shapes 31239038
 f2ba6fd5b97af7e1f8129335931d4bb161485a69844288949d9d73ffcc51a678	0	def-scan:COUNT-INTEG-2 12-06 unit s81/serdes__t1__clb45db5be shapes 54854693
+05f36f4a78d076696398f969ac9d7793d2f4a625d6637953f63063797a1b4419	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/sle_su_l1__cl5ea486db shapes 16104642
