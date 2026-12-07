@@ -15,6 +15,8 @@ NOT done: IR / EM, PHY supply domains, die-level standard cells, die clock and r
   slide     PG_BLOCKED = JSON {master: {"<M7 strap centre x, dbu, master frame>": [[y0, y1] dbu, master frame, ...]}}: the y ranges
             where the block DATABASE has metal on M8..M12 inside that strap's pad column.  A blocked pad slides along its strap
             inside the M14 stripe; if no free y is left there the contact is dropped and counted.
+            Lists keyed by die PLAN TYPE names (QC, S81, KV) need PG_NAME_MAP = JSON {die master name: list key}; the stats name
+            every block master that found no list (masters_without_list).  Remove wrong-outline records from the JSON first.
   thinning  PG_K = K keeps the first, every K-th and last contact of each pin rectangle (default 4; 1 = every pad row).
   PG_IN=die.odb PG_OUT=die_pg.odb PG_STATS=s.json [PG_K=4] [PG_BLOCKED=b.json] [PG_BLOCK_METAL=m.json] openroad -no_init -python -exit die_pg_stack14.py
 Everything above build() is pure geometry in dbu, importable without odb (test_die_pg_stack14.py)."""
@@ -131,6 +133,11 @@ STACK_VIAS = ("VIA78", "VIA89", "VIAM9_M10", "VIAM10_M11", "VIAM11_M12")     # t
 PAD_LAYERS = ("M8", "M9", "M10", "M11", "M12")
 
 
+def blocked_of(master, blk, names):
+    """the blocked-column record of a die master: by its own name, else through the name map; None = no list"""
+    return blk.get(master, blk.get(names.get(master)))
+
+
 def build(env=os.environ):
     import odb
     db = odb.dbDatabase.create()
@@ -148,6 +155,8 @@ def build(env=os.environ):
     rows, s13 = m14_rows(H, p["w14"]), m13_stripes(W, p["w13"], p["half13"], p["x0_13"])
     metal = json.load(open(env["PG_BLOCK_METAL"])) if env.get("PG_BLOCK_METAL") else {}
     blk = json.load(open(env["PG_BLOCKED"])) if env.get("PG_BLOCKED") else {}
+    names = json.load(open(env["PG_NAME_MAP"])) if env.get("PG_NAME_MAP") else {}
+    unlisted = set()
     K = max(1, int(env.get("PG_K", 4)))
     wires = {}
     for name in NETS:
@@ -194,8 +203,11 @@ def build(env=os.environ):
         orient = inst.getOrient()
         stats["instances"] += 1
         stats["instances_off_row_lattice"] += bool(loc[1] % ROW)
-        bm = blk.get(master.getName(), {})
-        stats["instances_with_blocked_list"] += master.getName() in blk
+        bm = blocked_of(master.getName(), blk, names)
+        stats["instances_with_blocked_list"] += bm is not None
+        if blk and bm is None:
+            unlisted.add(master.getName())
+        bm = bm or {}
         m = metal.get(master.getName(), {})
         placed = [place_rect(orient, loc[0], loc[1], w, h, r) for lay in PAD_LAYERS for r in m.get(lay, ())]
         for mterm in master.getMTerms():
@@ -228,7 +240,7 @@ def build(env=os.environ):
                         stats["stacks"] += 1
     odb.write_db(db, env["PG_OUT"])
     out = dict(schema=SCHEMA, params=p, m14_stripes=len(rows), m13_stripes=len(s13), vias_m13_m14=n1314,
-               k=K, checked=bool(metal or blk), **stats)
+               k=K, checked=bool(metal or blk), masters_without_list=sorted(unlisted), **stats)
     json.dump(out, open(env["PG_STATS"], "w"), indent=1)
     print("DIE_PG_STACK14", json.dumps(out))
     return out

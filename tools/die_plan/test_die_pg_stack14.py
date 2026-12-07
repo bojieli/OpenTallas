@@ -46,3 +46,9 @@ def test_blocked_pad_slides_along_its_strap_or_is_dropped():
     got, why = P.contacts((21264, 4320, 21552, 95680), "VSS", 0, 100000, rows, s13, blocked_y=[(0, 100000)])
     assert not got and why["no_free_y"] > 0
     assert P.thin(list(range(10)), 4) == [0, 4, 8, 9]
+
+
+def test_blocked_list_lookup_by_name_or_map():
+    blk = {"mod__t1": {"1": [[0, 1]]}, "plain": {}}
+    assert P.blocked_of("plain", blk, {}) == {} and P.blocked_of("m", blk, {"m": "mod__t1"}) == blk["mod__t1"]
+    assert P.blocked_of("other", blk, {}) is None
