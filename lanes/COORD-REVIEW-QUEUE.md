@@ -85855,3 +85855,4 @@ FAILED [AUTOPILOT 13c4b39876b8] 2026-12-06 16:13:27 PST AUTOPILOT -> KIT-WAVE-3:
   bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+- 2026-12-06 16:17 PST HOST-DOWN epyc7 since 12-07 00:13 UTC: Connection to 93.115.25.103 port 22 timed out
