@@ -85,3 +85,4 @@
 - 2026-12-07 05:34 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t2 attempt_2: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t2.attempt_2.epyc13.1796649942
 - 2026-12-07 05:34 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t57 attempt_2: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t57.attempt_2.epyc13.1796650166
 - 2026-12-07 05:44 PST [S81-DISPATCH cong] epyc10 ot_s81sl_leaf__t11 attempt_6: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t11.attempt_6.epyc10.1796650775
+- 2026-12-07 05:55 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t54__cl706d9749 attempt_6: class=NOT-CONGESTED row_written=True evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t54__cl706d9749.attempt_6.epyc7.1796651379
