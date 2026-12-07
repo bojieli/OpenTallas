@@ -648,7 +648,10 @@
     "kv3_pv_v5n@3": "SAME-INPUTS: killed by preflight hook_sources (grt_pg_replay.tcl not staged by the pre-53c33b8f959 generator); fix is in the tools tree, not the design inputs (KV-DISPATCH 12-07)",
     "kv3_pv_v6e@3": "SAME-INPUTS: killed by preflight hook_sources (grt_pg_replay.tcl not staged by the pre-53c33b8f959 generator); fix is in the tools tree, not the design inputs (KV-DISPATCH 12-07)",
     "kv3_pv_v8e@2": "SAME-INPUTS: killed by preflight hook_sources (grt_pg_replay.tcl not staged by the pre-53c33b8f959 generator); fix is in the tools tree, not the design inputs (KV-DISPATCH 12-07)",
-    "kv3_pve@2": "SAME-INPUTS: killed by preflight hook_sources (grt_pg_replay.tcl not staged by the pre-53c33b8f959 generator); fix is in the tools tree, not the design inputs (KV-DISPATCH 12-07)"
+    "kv3_pve@2": "SAME-INPUTS: killed by preflight hook_sources (grt_pg_replay.tcl not staged by the pre-53c33b8f959 generator); fix is in the tools tree, not the design inputs (KV-DISPATCH 12-07)",
+    "kv3_hg_v1p5@6": "SAME-INPUTS: FLEET 12-07: preflight hook_sources grt_pg_replay.tcl not staged; tool fix 1864f068140 is on main",
+    "kv3_hg_v1p6@6": "SAME-INPUTS: FLEET 12-07: preflight hook_sources grt_pg_replay.tcl not staged; tool fix 1864f068140 is on main",
+    "kv3_hgi_v6@6": "SAME-INPUTS: FLEET 12-07: preflight hook_sources grt_pg_replay.tcl not staged; tool fix 1864f068140 is on main"
    },
    "plan_items_from_allowlist": true,
    "only_items_note": "KW-FIX-4 11:0x (COORD 11:01 KV 10:46 ASK): the 6 plan_c types kv3_pv_v1n..v6n have no OWNERS row (ownership.py census reads physical/die_plan/qwen_kvsys/die_plan.json, not plan_c), so the wave never selected them. only_items = every KV OWNERS item at 11:0x (71) + the 6 n-types, plan_items_from_allowlist true (rows added for plan types). Remove only_items when the census reads plan_c.",
@@ -47969,7 +47972,9 @@
     "sle_st_a_v2__pv4242de79@6": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design",
     "slw_st_a_v1__clb036e152@6": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design",
     "slw_st_a_v1__clfc5867a6__pvdf8e5ca4@6": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design",
-    "slw_st_a_v2__cl9f076a5c@4": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design"
+    "slw_st_a_v2__cl9f076a5c@4": "FLOW-FIX: NEARMISS 11-30 22:3x: gen died on epyc13 only because the signed landing-child build receipts (tl-qcstav2 sta_cland w1081_e/w1574_e/w515_s_2/_3/w537_s_1/w632_e face_guard+land_slots+netlist+signoff) were absent there (new host); copied from epyc7, sha256 of 30 files equal; all 11 views resolve on all 6 build hosts; unchanged design",
+    "cbx_q10__cl89936551_h@3": "SAME-INPUTS: FLEET 12-07: preflight hook_sources grt_pg_replay.tcl not staged; tool fix 1864f068140 is on main",
+    "slw_su_c__cl92142dac@5": "SAME-INPUTS: FLEET 12-07: preflight hook_sources grt_pg_replay.tcl not staged; tool fix 1864f068140 is on main"
    },
    "gen_hosts": [
     "epyc8",
