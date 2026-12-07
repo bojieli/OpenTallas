@@ -206,3 +206,19 @@ The half-pitch R arm passed pin access and raised DRT-0155 on an M1
 guide because the stored signal layer range started at M2. A config
 override alone retained that stored range. The retry asserts M1–M8
 on the loaded ODB in the documented pre-detail-route hook.
+
+The ck_b284 first-pass route saved ODB SHA256
+13eda5b021acca7767e23b7279330bcd81e389c6939f33c76cd88360235f69ac.
+All 44297 routed shapes met the 2 um obstruction scope guard. The
+router counted 7652 markers and the all-layer scan found eight shorts
+across three net pairs. The first OpenRCX and OpenSTA sample, TT with
+30 ps slew at the local entry, measured all 68 East R and 152 East H
+tap arrivals. Those rows are clock-only evidence. The remaining local
+entry-slew samples use the same verified clock ODB and stored driver
+map. Full-root clock phase and partition timing remain open.
+
+The separate three-net repair keeps the original routed shape and via
+sequence on every other clock net. It verifies each retained wire
+after native DRT and performs a new scope and all-layer short scan
+before publishing any repaired-clock extraction. The first-pass
+artifacts remain independent.
