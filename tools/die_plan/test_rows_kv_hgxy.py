@@ -62,3 +62,25 @@ def test_sidecar_regions_windows_and_points_follow():
     assert t["bands"]["b"]["rect_um"][:2] == t["mask"]["up_xy"]
     assert t["bus_geometry"]["b"]["window_um"] == [round(400.0 + dx, 6), round(410.0 + dx, 6)]
     assert t["tree"]["root"] == [340.0, 260.0]
+
+
+def test_family_regex_grows_another_family_in_y_only():
+    """PV-WIDEN 12-06: --family adds a type family to the same die step map; --only-family drops the hg default"""
+    try:
+        assert X.set_families(["^kv3_pv"]) == "(?:^kv3_hg(_|$))|(?:^kv3_pv)"
+        assert X.set_families(["^kv3_pv"], with_hg=False) == "^kv3_pv"
+        t = {"outline_um": [1080.0, 1520.64], "hard_cores": [
+            {"inst": "p1", "origin_um": [52.0, 336.96], "outline_um": [380.0, 190.08]},
+            {"inst": "j", "origin_um": [164.0, 604.8], "outline_um": [172.8, 172.8]}]}
+        raw = {"die": {"outline_um": [1080.0, 1520.64]}, "partition_types": {"kv3_pv_x": t},
+               "partitions": [{"name": "pv0", "type": "kv3_pv_x", "origin_um": [0.0, 0.0], "orient": "R0"}], "ports": []}
+        cuts = [[], [(565.92, 155.52)]]
+        assert X.die_cuts(raw, lambda tn: cuts) == [[], [(565.92, 155.52)]]
+        new, rep = X.stretch(raw, lambda tn: cuts, retap=False)
+        assert not rep["placement_errors"] and not rep["hg_outline_errors"]
+        nt = new["partition_types"][new["partitions"][0]["type"]]
+        assert nt["outline_um"] == [1080.0, 1676.16]
+        org = {c["inst"]: c["origin_um"] for c in nt["hard_cores"]}
+        assert org["p1"] == [52.0, 336.96] and org["j"] == [164.0, 760.32]       # the join moves up, the pair row below the cut stays
+    finally:
+        X.HG = X.HG_DEFAULT

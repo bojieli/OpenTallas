@@ -4,7 +4,9 @@
 by the sum of the adds of cuts <= v).  This is NOT a second stretch mechanism: die_frame_stretch.apply moves the die (one monotone step
 map per axis); only its step solver is replaced by the explicit steps built here from the kit cuts of every hg instance (through its
 orient).  Rows / columns shared with other partitions stretch them too; a type whose instances are cut differently is split.
---cuts is the default for every hg type, --cuts-for overrides by type regex (kv3_hg has its own y cuts)."""
+--cuts is the default for every hg type, --cuts-for overrides by type regex (kv3_hg has its own y cuts).
+--family REGEX (repeatable; PV-WIDEN 12-06) grows further families in the SAME die step map, each with its own --cuts-for file
+(e.g. --family '^kv3_pv' --cuts-for '^kv3_pv=PV_WIDEN.json': the PV pair / join y gaps); --only-family drops the hg default."""
 import json, os, re, sys
 from pathlib import Path
 
@@ -12,7 +14,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import die_frame_stretch as DF
 
-HG = r"^kv3_hg(_|$)"
+HG_DEFAULT = r"^kv3_hg(_|$)"
+HG = HG_DEFAULT
 GRID = 8.64
 
 
@@ -136,15 +139,30 @@ def map_sidecar(side, raw, new, cuts_rep):
     return n
 
 
+def set_families(regexes, with_hg=True):
+    """the type regex every helper matches (module HG): the hg default plus the --family regexes"""
+    global HG
+    fam = ([HG_DEFAULT] if with_hg else []) + list(regexes)
+    if not fam:
+        raise SystemExit("hgxy: --only-family needs at least one --family REGEX")
+    HG = "|".join(f"(?:{r})" for r in fam) if len(fam) > 1 else fam[0]
+    return HG
+
+
 def main(argv):
     pin, pout, report = argv[:3]
     a = argv[3:]
+    set_families([v for i, v in enumerate(a) if i and a[i - 1] == "--family"], with_hg="--only-family" not in a)
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
-    default = load_cuts(opt("--cuts"))
+    default = load_cuts(opt("--cuts")) if opt("--cuts") else None
     over = [(re.compile(v.split("=", 1)[0]), load_cuts(v.split("=", 1)[1])) for i, v in enumerate(a) if i and a[i - 1] == "--cuts-for"]
     if opt("--hg-cuts"):                                       # the base kv3_hg type (no regex to quote in a row spec)
         over.append((re.compile(r"^kv3_hg$"), load_cuts(opt("--hg-cuts"))))
-    cuts_of = lambda tn: next((c for rx, c in over if rx.search(re.sub(r"__i\d+$", "", tn))), default)
+    def cuts_of(tn):
+        c = next((c for rx, c in over if rx.search(re.sub(r"__i\d+$", "", tn))), default)
+        if c is None:
+            raise SystemExit(f"hgxy: no cut map for {tn}: give --cuts or a matching --cuts-for")
+        return c
     raw = json.loads(Path(pin).read_text())
     new, rep = stretch(raw, cuts_of, plan_path=pin, reset_post="--no-reset-post" not in a)
     viol = list(rep["placement_errors"]) + rep["hg_outline_errors"]
