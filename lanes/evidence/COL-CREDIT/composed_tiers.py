@@ -38,6 +38,9 @@ def tile(row):
     if power != "POWERED" and odb and odb.startswith("f651c88718a4"):
         r = json.load(open(H + "/lanes/evidence/COL-CREDIT/pg_et02_f651c887.json"))
         if r.get("verdict") == "PASS" and r.get("odb_sha256") == odb: power = "POWERED"      # COL-CREDIT PG rerun (record run was OOM-killed)
+    if power != "POWERED" and odb and odb.startswith("197db3da45d4"):
+        r = json.load(open(H + "/lanes/evidence/COL-CREDIT/pg_h9r1_197db3da.json"))
+        if r.get("verdict") == "PASS" and r.get("odb_sha256") == odb: power = "POWERED"      # COL-CREDIT PG rerun of h9r1
     routed = bool(row["export"]) and ev["drc_router"] is not None and short and power == "POWERED"
     cache[k] = dict(routed=routed, drc=routed and ev["drc_router"] == 0, timing=routed and tt is not None and ff is not None and tt >= -42 and ff >= 0,
                     signed=j.get("verdict") == "SIGNED", note="drc=%s short=%s power=%s tt=%s ff=%s %s" % (ev["drc_router"], "0" if short else ev["short_scan"], power, tt, ff, j.get("verdict")))

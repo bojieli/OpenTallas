@@ -1,0 +1,52 @@
+{
+ "blocking": false,
+ "schema": "opentallas.pg_connectivity.v1",
+ "verdict": "PASS",
+ "reason": null,
+ "tcl_verdict": "PASS",
+ "tcl_reasons": [],
+ "errors": [],
+ "rc": 0,
+ "nets": {
+  "VSS": {
+   "type": "GROUND",
+   "sshapes": 699893,
+   "bterms": 1,
+   "iterms": 1388199,
+   "psm": {
+    "mode": "bterm",
+    "rc": 0,
+    "msg": "1"
+   }
+  },
+  "VDD": {
+   "type": "POWER",
+   "sshapes": 705646,
+   "bterms": 1,
+   "iterms": 1388199,
+   "psm": {
+    "mode": "bterm",
+    "rc": 0,
+    "msg": "1"
+   }
+  }
+ },
+ "instances": 1388199,
+ "macros": 15,
+ "macros_without_supply_pin": 0,
+ "open_macro_supply_iterms": 0,
+ "open_stdcell_supply_iterms": 0,
+ "open_before_global_connect": 0,
+ "open_after": 0,
+ "supply_iterms_connected_by_signoff": 0,
+ "open_by_master": {},
+ "unconnected_instances": [],
+ "unconnected_instance_messages": 0,
+ "unconnected_nodes": [],
+ "unconnected_node_messages": 0,
+ "odb": "/srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/export_gen2/197db3da45d496f7/6_final.odb",
+ "image": "openroad/orfs:asap7lock",
+ "odb_sha256": "197db3da45d496f72f74723287f325286638b502afa4494d4a7c779c2bcb9597",
+ "log": "/srv/opentallas-scratch2/claude/COL-CREDIT/pg_h9r1/pg_connectivity/pg_check.log",
+ "wall_s": 911.8
+}
