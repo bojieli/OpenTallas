@@ -92723,3 +92723,5 @@ FAILED [AUTOPILOT 5b6519e2b60a] 2026-12-07 01:51:44 PST AUTOPILOT -> KIT-WAVE-3:
 - col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 09:50:26Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0018] Total wirelength: 181986 um`.
 - h9r0a recut on epyc9, 2026-12-07 09:51:38Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 28582 (2.08%)`.
 ## EXTRACTED | 2026-12-07 09:51:52Z
+- 2026-12-07 01:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 01:52 PST: 268 running jobs, PROGRESSING 255, PLATEAU 0, SLOW 12, NO-PROGRESS 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 slw_st_a_v1__clb036e152 s2close.queue stage 4.0 h job 8.0 h: last event 1.7 h ago, log write 1.7 h ago (6 lines), cpu idle (hung)
