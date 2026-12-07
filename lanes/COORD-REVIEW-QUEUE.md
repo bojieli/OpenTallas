@@ -93087,3 +93087,13 @@ STATE CODEX3-QCSEAM | epyc8 w4-write-rotation unit oth-ubuntu-2010867-1796625547
 - 2026-12-07 03:02 PST PLATEAU-REPAIR [SMELL-WATCH -> CODEX-X, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: 2721853 epyc10 oth-ubuntu-2721194-1796490091: DRT plateau at 6 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] CODEX-X -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-07 03:02 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 3_1_place_gp_skip_io.tmp.log 11:02Z | odb=3_3_place_gp.odb | grt= | drt= |  client=1
+    intel2 cbf_q00_s2 | 4_1_cts.tmp.log 11:02Z | odb=3_place.odb | grt= | drt= |  client=1
+    intel2 coll_core | 4_1_cts.tmp.log 11:01Z | odb=3_place.odb | grt= | drt= |  client=1
+    epyc13 cl19 | 3_3_place_gp.tmp.log 11:02Z | odb=3_2_place_iop.odb | grt= | drt= |  client=1
+    epyc8 cbf_q01_s2 | 4_1_cts.tmp.log 11:01Z | odb=5_1_grt.odb | grt=Total 203287466 18952653 9.32% 8 / 0 / 229 | drt= Completing 70% with 74909 violations.; Completing 80% with 90594 violations.; |  client=1
+    gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
+    gen sle_fe_v2 active KW_STAGE place
+    gen sle_fw_v3 failed KW_STAGE bind_plan
+- 2026-12-07 03:02 PST DRT-END-EARLY epyc10 2721853 oth-ubuntu-2721194-1796490091: 6 violations, route ends after the running iteration; not armed: no usable kit path
