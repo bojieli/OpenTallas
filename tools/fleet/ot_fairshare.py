@@ -47,7 +47,7 @@ def fleet(ot_run=None):
         except OSError:
             pass
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
-DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=300, mem_hold_gb=64, mem_release_gb=128, hub_hold_gb=100, hub_release_gb=180,
+DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=900, mem_hold_gb=64, mem_release_gb=128, hub_hold_gb=100, hub_release_gb=180,
                 max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2,
                 resume_max=8, mem_resume_gb=64, hub_resume_gb=100, mem_pause_gb=32, mem_pause_max=3, tiles_clean=[], priority=["drdfull_"],
                 never_pause=["LAYERS-M10M11/kit_", "layers-hg-", "layers-pv-", "/dev/shm/CODEX-X/kit", "signoff.py stage1", "odb_short_scan"])   # OWNER layer test (real kits + pv/hg arms); 40 h near-clean route
@@ -367,6 +367,7 @@ def inventory(prev_cpu):
     tck = os.sysconf("SC_CLK_TCK")
     cpu_now = {}
     for k, j in jobs.items():
+        beat()                                     # a slow inventory (loaded host) is not a dead controller
         tool, busy, oldest = False, False, 0.0
         for p in j["pids"]:
             a = rd("/proc/%d/cmdline" % p).replace("\0", " ")
