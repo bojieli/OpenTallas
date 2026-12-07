@@ -88552,3 +88552,7 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-06 20:49 PST WATCH [HGI-WIDEN] a200 plan ready (epyc9:/srv/opentallas-scratch2/claude/HGI-WIDEN/a200/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_spread.json)
 - 2026-12-06 20:49 PST WATCH [HGI-WIDEN] a1000 plan ready (epyc9:/srv/opentallas-scratch2/claude/HGI-WIDEN/a1000/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_spread.json)
 - 2026-12-06 20:49 PST WATCH [HGI-WIDEN] a100 plan ready (epyc9:/srv/opentallas-scratch2/claude/HGI-WIDEN/a100/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_spread.json)
+- 2026-12-06 20:49 PST HOST-DOWN epyc9 since 12-07 04:42 UTC: timeout
+## 2026-12-06T20:49:39-08:00 HGROOM 10× room arm
+EXTRACTED from epyc10 /srv/opentallas-scratch2/claude/CODEX3-HGROOM/flow.log (2026-12-07 03:08:57 UTC).
+- 2026-12-06T20:49:43-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
