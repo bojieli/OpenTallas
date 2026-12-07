@@ -42,3 +42,28 @@ def test_cli_writes_provisional_sidecar_with_pending_lock(tmp_path, monkeypatch)
     assert PG.main([str(src), str(out), "--types", f"^{tn}$"]) == 0
     doc = json.loads(Path(str(out) + ".json").read_text())
     assert doc["provisional"] is True and doc["lock"]["state"].startswith("PENDING") and doc["taps_per_type"] == {tn: 1}
+
+
+def test_reset_hops_over_a_type_are_reserved_on_the_die_l_route():
+    P = plan()
+    tn = sorted(q["type"] for q in P.parts.values())[0]
+    part = [n for n, q in P.parts.items() if q["type"] == tn][0]
+    x0, y0, x1, y1 = P.rect(part)
+    inside, outside = ((x0 - 50.0, y0 + 10.0), (x0 + 20.0, y0 + 30.0)), ((x1 + 5000.0, y1 + 5000.0), (x1 + 5100.0, y1 + 5200.0))
+    R, hops = PG.reset_boxes(P, [f"^{tn}$"], wires=[("rstw_a.b", "reset", *inside), ("stw_far", "start", *outside)])
+    assert hops == 2 and list(R) == ["rst_PROVISIONAL_0_rstw_a_b"]
+    assert [b[0] for b in R["rst_PROVISIONAL_0_rstw_a_b"]] == ["M8", "M9"]
+    assert MG.RESET_NET_RE.search("rst_PROVISIONAL_0_rstw_a_b") and not MG.CLOCK_NET_RE.search("rst_PROVISIONAL_0_rstw_a_b")
+
+
+def test_unsolved_taps_are_read_unvalidated_and_recorded(monkeypatch):
+    import taps as TP
+    P = plan()
+    tn = sorted(q["type"] for q in P.parts.values())[0]
+    P.types[tn].setdefault("clock", {}).update(tap_mode="density", added_taps=[{"name": "clk_t9", "xy": [5.0, 6.0]}])
+    monkeypatch.setattr(schema, "tap_grid", lambda P, t: (_ for _ in ()).throw(ValueError("density added tap clk_t9 violates outline")))
+    monkeypatch.setattr(TP, "_density_base", lambda P, t, control=True: [("clk", 1.0, 2.0, 0, 0), ("clk_t1", 3.0, 4.0, 0, 0)])
+    monkeypatch.setattr(schema, "core_taps", lambda P, t: [])
+    PG.UNVALIDATED.clear()
+    assert PG.tap_ports(P, tn) == [("clk", 1.0, 2.0), ("clk_t1", 3.0, 4.0), ("clk_t2", 5.0, 6.0)]
+    assert "violates outline" in PG.UNVALIDATED[tn]

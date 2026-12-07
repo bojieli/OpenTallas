@@ -11,6 +11,12 @@ clock tap port of the type (schema.tap_grid ports + early core taps), ONE net `c
   * an M9 box 2 x half-um wide centred on the tap x over the FULL instance height (a die leg may reach the tap from N or S), and
   * an M8 box 2 x half-um high centred on the tap y over the FULL instance width (its horizontal partner).
 m8_grant.route_demand then reserves the clock NDR tracks (+ 1 guard) of each tap in those bands, on every instance of the type.
+Die RESET (OWNER 12-06 "1 yes": the die plan first reserves the M9 tracks its power, clock and reset need): every die reset / START
+hop of die_infra.reset_wires that touches a matching instance box is added as `rst_PROVISIONAL_<net>` on the die L route (M8 at the
+source y, M9 at the destination x), one track each (m8_grant RESET_NET_RE).  PG straps are not in the guide: m8_grant takes them from
+die.pg.  A type whose taps do not solve on a row output that is not normalized yet (stale added-tap sites) is read UNVALIDATED (base
+taps + the added_taps rows as written) and listed in OUT.json `taps_unvalidated`; a reset model that does not solve is recorded as
+`reset: NOT_MODELLED` with the error, never silently dropped.
 NOT modelled: a die trunk that crosses a type without ending on one of its taps.  That is what the lock is for: OUT.json holds
 `provisional: true`, the plan sha, the per-type tap counts and the command `m8_grant.py lock --plan PLAN --grant <kit m8_grant.json>
 --guide <REAL die clock route guide>`; a die track of the real route on a granted type track is a lock violation (the die routes
@@ -26,12 +32,43 @@ DBU = 1000
 SCHEMA = "opentallas.m9_provisional_guide.v1"
 
 
+UNVALIDATED = {}          # type -> why its taps were read without the legality checks (filled by tap_ports)
+
+
 def tap_ports(P, tn):
-    """[(port, x, y)] type frame: grid / density / explicit taps + early core taps"""
+    """[(port, x, y)] type frame: grid / density / explicit taps + early core taps.  A type whose validated tap solve refuses
+    (ValueError: added-tap site / name of a row output before normalize) is read unvalidated and recorded in UNVALIDATED."""
     import schema as S
-    out = [(n, float(x), float(y)) for n, x, y in S.tap_grid(P, tn)]
+    try:
+        out = [(n, float(x), float(y)) for n, x, y in S.tap_grid(P, tn)]
+    except ValueError as e:
+        import taps as TP
+        ck = P.types[tn].get("clock", {}) or {}
+        mode = ck.get("tap_mode")
+        if mode == "density":
+            base = [(r[0], float(r[1]), float(r[2])) for r in TP._density_base(P, tn)]
+        elif mode == "grid+explicit":
+            base = [(n, float(x), float(y)) for n, x, y in S._grid_taps(P, tn)]
+        else:
+            raise
+        out = base + [(f"clk_t{len(base) + i}", float(a["xy"][0]), float(a["xy"][1])) for i, a in enumerate(ck.get("added_taps") or [])]
+        UNVALIDATED[tn] = str(e)[:200]
     out += [(r[0], float(r[1]), float(r[2])) for r in S.core_taps(P, tn)]
     return out
+
+
+def reset_boxes(P, regexes, half_um=0.54, wires=None):
+    """{net: boxes} of the die reset / START hops touching an instance of a matching type (die L route: M8 at the source y, M9 at
+    the destination x), + the hop count"""
+    import die_infra as DI
+    wires = wires if wires is not None else DI.reset_wires(P)[1]
+    rects = [P.rect(n) for n, q in P.parts.items() if any(re.search(rx, q["type"]) for rx in regexes)]
+    G = {}
+    for i, (net, _kind, a, b) in enumerate(wires):
+        bx = DI.l_rects(tuple(map(float, a)), tuple(map(float, b)), 2 * half_um)
+        if any(x0 < r[2] and r[0] < x1 and y0 < r[3] and r[1] < y1 for _, x0, y0, x1, y1 in bx for r in rects):
+            G[f"rst_PROVISIONAL_{i}_{re.sub(chr(92) + 'W', '_', net)}"] = bx
+    return G, len(wires)
 
 
 def boxes(P, regexes, half_um=0.54, taps=None):
@@ -73,21 +110,32 @@ def main(argv=None):
     import schema as S
     raw = json.loads(Path(plan).read_text())
     P = S.Plan(raw, Path(plan).absolute())
+    UNVALIDATED.clear()
     G, count = boxes(P, regexes, half)
     if not G:
         raise SystemExit(f"m9_provisional_guide: --types {regexes} match no placed type with clock taps")
+    n_clock = len(G)
+    try:
+        R, hops = reset_boxes(P, regexes, half)
+        G.update(R)
+        reset = dict(state="PROVISIONAL", die_hops=hops, nets_over_types=len(R))
+    except Exception as e:  # noqa: BLE001  recorded: the reservation says what it does not hold
+        reset = dict(state="NOT_MODELLED", error=f"{type(e).__name__}: {str(e)[:300]}")
     write_guides(G, out)
     doc = dict(schema=SCHEMA, provisional=True, plan=str(Path(plan).resolve()),
                plan_sha256=hashlib.sha256(Path(plan).read_bytes()).hexdigest(),
                guide=str(Path(out).resolve()), guide_sha256=hashlib.sha256(Path(out).read_bytes()).hexdigest(),
-               types=regexes, half_um=half, nets=len(G), taps_per_type=count,
+               types=regexes, half_um=half, nets=len(G), clock_nets=n_clock, taps_per_type=count, taps_unvalidated=dict(UNVALIDATED),
+               reservation=dict(pg="die.pg straps, taken by m8_grant from the plan (not in this guide)", clock="PROVISIONAL (this guide)",
+                                reset=reset),
                rule="per placed instance and tap: M9 box at the tap x over the full instance height + M8 box at the tap y over the full width",
                not_modelled="die clock trunks crossing a type without ending on one of its taps; die clock buffers",
                lock=dict(state="PENDING real die clock route",
                          command="m8_grant.py lock --plan PLAN --grant <kit>/m8_grant.json --guide <real die clock route guide>",
                          rule="any die track of the real route on a granted type track = violation: the die routes elsewhere or the type is rebuilt"))
     Path(str(out) + ".json").write_text(json.dumps(doc, indent=1) + "\n")
-    print(f"M9-PROVISIONAL-GUIDE types {len(count)} nets {len(G)} taps {sum(count.values())} -> {out} (PROVISIONAL; lock PENDING, {out}.json)")
+    print(f"M9-PROVISIONAL-GUIDE types {len(count)} nets {len(G)} taps {sum(count.values())} unvalidated {len(UNVALIDATED)} "
+          f"reset {reset['state']} {reset.get('nets_over_types', '')} -> {out} (PROVISIONAL; lock PENDING, {out}.json)")
     return 0
 
 
