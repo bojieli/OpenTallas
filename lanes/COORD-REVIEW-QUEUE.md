@@ -89101,3 +89101,15 @@ FAILED [AUTOPILOT 84b0f7450363] 2026-12-06 21:27:47 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-06 21:28 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: s81: 5 kits; FOLD 5 (ot_s81sl_leaf__t21, ot_s81sl_leaf__t35, ot_s81sl_leaf__t41); placed scans OK 0, FAILED 0; legs>405 in 0 of 0; tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
 - 2026-12-06 21:28 PST NEEDS-ACTION [REPEAT-STOP -> QC-INT-R3, COORD] PLAN qwen_compute/sle_st_a_v2__pv30dda31f__pv88773f93 BLOCKED-CAP: 6 failed attempts in plan event qwen_compute_qc_r002t_1205 (2 causes: gen|KIT_NOT_SELF_CONTAINED: kit recipe must copy the file into the kit at staging @gen: <P x2; place|kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N x1; 3 earlier attempt(s) not in the ledger): PLAN item for the owner; fingerprint cap|6 attempts; the wave launches it again only when one of its own inputs changes (plan block, the files its failing stage read) or a line `unblock sle_st_a_v2__pv30dda31f__pv88773f93 cap` (or `*`) names it
 - 2026-12-06 21:28 PST [S81-WIDEN watch tolerant-swine] GRT discriminator (PG stripped, not a kit, never counted) lepw arm s2m9 (stretch x2 per side, M2-M9): [INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 edges 0 max 0 use 12.4%; M3 ovf 0 edges 0 max 0 use 14.9%; M4 ovf 0 edges 0 max 0 use 8.6%; M5 ovf 0 edges 0 max 0 use 6.4%; M6 ovf 0 edges 0 max 0 use 3.2%; M7 ovf 0 edges 0 max 0 use 2.1% Total        1306095122       88492499            6.78%             0 /  0 /  0  | last: HGROOM DONE s2m9 | ot-run: RAN on localhost (unit oth-ubuntu-2797641-1796619728): exit 0 (intel2:/srv/opentallas-scratch2/claude/S81-WIDEN/grt/lepw/s2m9/grt.log)
+- 2026-12-06 21:28 PST WATCH [QC-WIDEN, arms on intel2:/srv/opentallas-scratch2/claude/QC-WIDEN]
+ su19/a100 slw_su_c__cl19bb38ef step=3_3_place_gp.log 20:36 grt_total_overflow=- drt="-" live
+ su19/a300 slw_su_c__cl19bb38ef step=3_3_place_gp.tmp.log 21:27 grt_total_overflow=- drt="-" live
+ su92/a100 slw_su_c__cl92142dac step=3_3_place_gp.tmp.log 21:26 grt_total_overflow=- drt="-" live
+ su92/a300 slw_su_c__cl92142dac step=3_3_place_gp.tmp.log 21:27 grt_total_overflow=- drt="-" live
+ cbf00s2/b345 cbf_q00_s2 step=3_3_place_gp.tmp.log 21:28 grt_total_overflow=- drt="-" live
+ cbf00s2/b860 cbf_q00_s2 step=2_4_floorplan_pdn.tmp.log 21:24 grt_total_overflow=- drt="-" live
+ slectl/a100 sle_ctl__cla4f6f12f step=3_1_place_gp_skip_io.tmp.log 21:27 grt_total_overflow=- drt="-" live
+ slectl/a300 sle_ctl__cla4f6f12f step=2_4_floorplan_pdn.log 21:16 grt_total_overflow=- drt="-" live
+ coll/a100 coll_core step=3_3_place_gp.tmp.log 21:25 grt_total_overflow=- drt="-" live
+ coll/a300 coll_core step=2_4_floorplan_pdn.tmp.log 21:24 grt_total_overflow=- drt="-" live
+- 2026-12-07T05:29:33Z [watch epyc7] h9r0b1: 3_place.odb written 05:28:12 (/srv/opentallas-scratch2/claude/SPINE-HARDCORE/h9r0b1/kit/gen/ot_s81_spine_h9r0b1__t1/run/results/asap7/dp_ot_s81_spine_h9r0b1__t1/base/3_place.odb)
