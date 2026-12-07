@@ -142,3 +142,10 @@ Larger-die criterion: met by none. Stage-1 flat records in tally 12:00: h10_r1 1
 - h10_r0 pvcc166a6d: my 15-iteration cap ended it at final overflow 2,158 (abort >= 1,000). No cap on h10_r0 again. Verdict from pv07945c1e (it48/50).
 - h10_r1 copies capped at 15: none aborted so far (overflow 21-52 at it5 on seven; pv1a6ec9c2 993 and cld01bb4ae 53 at it15). Kits not yet submitted restored to 50 (uncap.sh loop); any >= 1,000 ending gets rerun at 50.
 - h9_r1 copies: release in batches 24 then 35 once pass 1 < 10,000 (auto91.sh); FLEET told about epyc10 memory (132 GB free).
+- 2026-12-07 14:03 PST [auto91] h9_r1 pass 1 = 4037 < 10000: first 24 copies released
+- 2026-12-07 14:25 PST [watch] column wave: {'CANCELLED': 12, 'FAIL': 41, 'ENQUEUED': 106, 'RUNNING': 44} running stages [('place', 20), ('resume_fp', 18), ('gen_lint', 3), ('gen', 1), ('preflight', 1)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 39), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+
+## 2026-12-07 14:26 PST h9_r1 copies
+- All 59 released (24 at ~14:00, 35 now). Free memory then: intel2 455, epyc9 424, epyc13 478, epyc14 432 GB.
+- No databases moved: route clients are unpinned and stage their own inputs (7 routes already run away from their generation host), so a route that cannot be admitted on epyc14 goes to a host with memory. 17 of the first 24 only generate on epyc14.
+- h9_r1 example passes the criterion: 45,702 after pass 0, 1,928 after pass 2.

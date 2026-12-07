@@ -97110,3 +97110,7 @@ epyc14: ok
   bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+## 2026-12-07 14:26 PST h9_r1 copies
+- All 59 released (24 at ~14:00, 35 now). Free memory then: intel2 455, epyc9 424, epyc13 478, epyc14 432 GB.
+- No databases moved: route clients are unpinned and stage their own inputs (7 routes already run away from their generation host), so a route that cannot be admitted on epyc14 goes to a host with memory. 17 of the first 24 only generate on epyc14.
+- h9_r1 example passes the criterion: 45,702 after pass 0, 1,928 after pass 2.
