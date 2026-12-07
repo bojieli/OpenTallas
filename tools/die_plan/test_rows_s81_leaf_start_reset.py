@@ -22,6 +22,25 @@ class StartResetTest(unittest.TestCase):
         preserve_start_reset(plan)
         self.assertNotIn("landing_local_resets", clock)
 
+    def test_selects_the_measured_t3_consumer_explicitly(self):
+        leaf = "ot_s81sl_leaf__t3"
+        consumer = "u_cland_fstart_ft10_o"
+        plan = {"partition_types": {
+            leaf: {"clock": {"landing_local_resets": [
+                {"name": "fstart_1", "consumers": [consumer]},
+            ]}},
+            LEAF: {"clock": {"landing_local_resets": [
+                {"name": "fstart_1", "consumers": [CONSUMER]},
+            ]}},
+        }}
+        result = preserve_start_reset(plan, leaf, consumer)
+        self.assertEqual(result["type"], leaf)
+        self.assertEqual(result["restored_consumer"], consumer)
+        self.assertNotIn("landing_local_resets", plan["partition_types"][leaf]["clock"])
+        self.assertEqual(
+            plan["partition_types"][LEAF]["clock"]["landing_local_resets"][0]["consumers"], [CONSUMER]
+        )
+
     def test_unexpected_consumer_fails_closed(self):
         row = {"name": "fstart_1", "consumers": ["different"]}
         plan = {"partition_types": {LEAF: {"clock": {"landing_local_resets": [row]}}}}
