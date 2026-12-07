@@ -11,29 +11,19 @@ from pathlib import Path
 LANE = Path("/srv/opentallas-scratch2/claude/CODEX3-LEAFREP")
 ARMS = (
     ("epyc10", "frozen-t74"),
+    ("epyc10", "early-rcx-t74"),
     ("epyc10", "merged-cache-proof"),
-    ("epyc8", "t74-parent-deck"),
-    ("epyc8", "t74-parent-deck-b"),
-    ("epyc8", "t74-assembled-deck"),
-    ("epyc8", "t74-merged-shorts"),
-    ("epyc9", "t74-merged-shorts"),
-    ("epyc9", "t74-assembled-deck-tail"),
-    ("epyc9", "t74-assembled-deck"),
-    ("epyc9", "t74-parent-deck"),
-    ("epyc10", "clock-seat-t74"),
+    ("epyc10", "restored-merged-trim"),
+    ("epyc9", "clock-seat-t74"),
+    ("epyc9", "clock-seat-native-rcx"),
     ("epyc13", "clock-seat-t74"),
     ("epyc13", "clock-seat-native-rcx"),
-    ("epyc13", "frozen-fresh"),
-    ("epyc9", "frozen-fresh"),
-    ("epyc10", "early-rcx-t74"),
-    ("epyc10", "focused-pa-t74"),
     ("epyc9", "t53-retry"),
     ("epyc10", "t60-native"),
-    ("epyc9", "trimmed-prehat"),
 )
 POST = "lanes/posts/CODEX3-LEAFREP.md"
 MILESTONES = "lanes/posts/MILESTONES.md"
-STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "fresh-retry", "fresh-highmem", "short", "short-packed", "vp-hold-paths", "merged", "recovered", "parent-deck", "assembled-deck", "shorts", "inventory", "distributed", "final", "resume_verified", "export")
+STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "fresh-retry", "fresh-highmem", "short", "short-packed", "vp-hold-paths", "merged", "recovered", "parent-deck", "assembled-deck", "shorts", "inventory", "distributed", "final", "resume_verified", "export", "stage-retry-inputs", "native-trim", "trimmed-merged")
 
 
 def digest_state(path):
@@ -65,7 +55,7 @@ def digest_state(path):
         router = json.loads(route_metrics[0].read_text()).get("detailedroute__route__drc_errors")
     signed = re.findall(r"^SIGNED_EXPORT_MANIFEST=(.+)$", (path / "deliver.log").read_text(), re.M) if (path / "deliver.log").exists() else []
     merged = None
-    merged_stage = "resume_verified" if "resume_verified" in logs else "merged"
+    merged_stage = next((stage for stage in ("trimmed-merged", "final", "resume_verified", "merged") if stage in logs), "merged")
     merge_log = logs.get(merged_stage, "")
     final = re.search(r"^ot-run: RAN on .*exit [01]$", merge_log, re.M)
     outputs = ([str(path / "retry")] if merged_stage == "resume_verified"
@@ -133,7 +123,7 @@ while True:
             path = LANE / arm
             for stage in ("stage1", "stage2", "stage3", "signed"):
                 value = data[stage]
-                key = f"{arm}:{stage}"
+                key = f"{host}:{arm}:{stage}" if arm.startswith("clock-seat-") else f"{arm}:{stage}"
                 if not value or key in seen:
                     continue
                 if stage == "stage1":
@@ -168,7 +158,7 @@ while True:
                     ff = result["ff_internal_hold_ps"]
                     timing_rows.append(f"{host} {arm} EXTRACTED TT {tt:+.2f} ps, FF internal {ff:+.2f} ps")
             timing = " / ".join(timing_rows) or "Prior ESTIMATE TT b0gap +0.57 ps at GRT and t53 -234.71 ps after GRT repair."
-            publish(f"- {utc()} STATE CODEX3-LEAFREP | {' | '.join(lines)} | Original t74 pre_hat stage 1 exported on epyc9, official DRC 0, fresh advisory 1315, all-layer shorts 0; original timing excluded for seven displaced sites. {timing} Next: stage-1 export, clock/RCX timing, then filled merged verification. Durable scratch {LANE}, branch claude/codex3-leafrep-1206.")
+            publish(f"- {utc()} STATE CODEX3-LEAFREP | {' | '.join(lines)} | Original t74 pre_hat stage 1 exported on epyc9, official DRC 0, fresh advisory 1315, all-layer shorts 0; original timing excluded for seven displaced sites. {timing} Next: finish clock-seat detail routing, export, extract keyed clock/RCX timing, and complete the separate merged geometry check. Durable scratch {LANE}, branch claude/codex3-leafrep-1206.")
             last_report = time.monotonic()
         if any(data["signed"] for _, _, data in state):
             sys.exit(0)
