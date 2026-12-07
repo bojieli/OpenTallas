@@ -41,3 +41,4 @@ ROUTED TIER at 19:05 (RECORDS, any plan; current plan in brackets; not the headl
 HAND PULLS: slw_fe_v1 620f686c0d, hd_ctl_n cff5b19f00, hd_spn_end 3c8e007d7d: localhost ODB sha256 == INDEX; rows were already there. EXPORT-LOST.tsv finalised.
 OPEN: INDEX row ot_s81_etile__t2 record 9245527dbc50 says ODB 8293cace but that unit dir held df165943 (size 127493215 vs 129771536); it is still counted ROUTED; not edited.
 ARCHIVE: new user timer ot-local-archive-hourly.timer (hourly :50, skipped while ot-local-archive.service runs; verified skip 18:50). The drain made the AGIdock listing exceed 300 s (SIGN-RATE 18:49 any=509 invalid, annotated); deployed ~/.local/share/opentallas-explorer/archive_index.py timeout 300 -> 1800 s (backup .bak-slowlist-1206; localhost copy only, not in main).
+- correction: new DEF scans before the last batch = 31 (not 32); of the last 7, 2 DEF scans done at 19:25 (0 shorts), 2 DEF + 3 HBM ODB scans still running (watcher reports).
