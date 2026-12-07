@@ -93598,3 +93598,4 @@ Die-level routed export with real views and PG by Dec 31: HEAD 30 %, QC 15 %, KV
 | 28 | Watchers killed by grep; temporary holders expire about 07:10 onward | KV-GATES handover | MEDIUM | FLEET |
 ## 10. Not checked
 AGIdock; per-tile current sign-off records behind the 12 composed columns (only the tier table); whether CODEX3-KVPC arms were formally adopted by KV; real earlyoom kills; HBM; full text of long watcher posts (tails and greps only).
+- 2026-12-07 04:01 PST SMELL [SMELL-WATCH -> CODEX3-KVPC; cc COORD] 1 kit-class(es): kit 3_5_place_dp [SILENT] epyc8: log silent 1.0 h (> 1 h); render epyc8:/srv/opentallas-scratch2/claude/CODEX3-KVPC/registered_corridors_data_and_reset/kit/smell_review/3_5_place_dp-1207-0401PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
