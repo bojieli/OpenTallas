@@ -2593,3 +2593,4 @@
 - 2026-12-06 19:23 PST STATE tools sync recovered after 21 min (rt/current 26a570b57089)
 - 2026-12-06 19:51 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 81c582faa593: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-06 20:05 PST HOST-REPORT 2026-12-06 20:05 | tolera L11.67/112 units0 free1643G | loved- L507.83/96 units128 free5149G | outgoi L446.63/96 units107 free3790G | renewe L317.43/96 units120 free4715G | civil- L626.17/96 units174 free4110G | mighty L257.87/96 units95 free2835G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-06 20:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the cleanup timer has not completed a pass for 97 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc10
