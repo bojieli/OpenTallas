@@ -1259,6 +1259,7 @@ def test_reset_resel_shared_landing_group_refuses_missing_edge(monkeypatch, tmp_
 
 
 def test_reset_resel_keeps_cland_copy_chain_pctap_1124(monkeypatch, tmp_path):
+    monkeypatch.setenv("OT_STAGE", "2")      # the stock (stage >= 2) refusals; stage 1 = CX_REANCHOR advisory (test_widen_bind.py)
     """PCTAP-CX-1124 (KV pc_v1 cl23f / pc_v3 on A5t2): the republished collector_tree keeps the plan-inserted cland_copy
     chain (rst_cx_*) that collector_children name, when its base relay is unchanged; a moved base refuses the type."""
     import types as _t
@@ -1337,7 +1338,8 @@ def _cx_outcome(fn, name):
     return ("ok", tuple(kept), tuple(cp), tuple((i["new_pred"], i["why"], i["hop_um"]) for i in info))
 
 
-def test_cland_copy_reanchor_cx_reanchor_1125():
+def test_cland_copy_reanchor_cx_reanchor_1125(monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")      # the stock (stage >= 2) refusals; stage 1 = CX_REANCHOR advisory (test_widen_bind.py)
     fn = SR._carry_cland_copies
     same = _cx_outcome(fn, "same")
     assert same[0] == "ok" and same[3] == () and same[2][0][1] == "rst_n_t130"

@@ -2298,6 +2298,14 @@ def _q_roles(tr):
 CLAND_COPY_REACH_UM = 405.0     # the 405 um hop rule (close-by-construction): a re-anchored chain head never hops further
 
 
+def _stage1_advisory(code, detail):
+    try:
+        import stage_profile as SP
+    except ImportError:
+        return False
+    return SP.advisory(code, detail)
+
+
 def _cx_l1(a, b):
     return abs(float(a[0]) - float(b[0])) + abs(float(a[1]) - float(b[1]))
 
@@ -2345,14 +2353,35 @@ def _carry_cland_copies(old_tree, new_tree, reach_um=CLAND_COPY_REACH_UM, info=N
             raise ValueError("cland_copy %s: predecessor %s is not a relay of the old tree (nothing to re-anchor)" % (r.get("q"), r.get("d")))
         cand = [x for x in have.values() if x.get("kind") != "cland_copy" and x.get("depth") == o.get("depth")
                 and (o.get("kind") is None or x.get("kind") == o.get("kind")) and x.get("xy")]
+        msg = None
         if not cand:
-            raise ValueError("cland_copy %s: predecessor %s %s and the re-solved tree has no %s relay of depth %s"
-                             % (r.get("q"), r.get("d"), why, o.get("kind") or "same-kind", o.get("depth")))
-        n = min(cand, key=lambda x: (_cx_l1(x["xy"], r["xy"]), str(x.get("q"))))
-        d = _cx_l1(n["xy"], r["xy"])
-        if d > reach_um + 1e-9:
-            raise ValueError("cland_copy %s: predecessor %s %s; the nearest depth-%s relay %s is %.1f um from the chain head (> %g um reach)"
-                             % (r.get("q"), r.get("d"), why, o.get("depth"), n.get("q"), d, reach_um))
+            msg = ("cland_copy %s: predecessor %s %s and the re-solved tree has no %s relay of depth %s"
+                   % (r.get("q"), r.get("d"), why, o.get("kind") or "same-kind", o.get("depth")))
+        else:
+            n = min(cand, key=lambda x: (_cx_l1(x["xy"], r["xy"]), str(x.get("q"))))
+            d = _cx_l1(n["xy"], r["xy"])
+            if d > reach_um + 1e-9:
+                msg = ("cland_copy %s: predecessor %s %s; the nearest depth-%s relay %s is %.1f um from the chain head (> %g um reach)"
+                       % (r.get("q"), r.get("d"), why, o.get("depth"), n.get("q"), d, reach_um))
+        if msg:
+            # WIDEN-BIND 12-06 (z4k x+y: 30 types refused here, the gate died in NORMALIZE after 5392 s): a type that grew re-solves a
+            # deeper / wider reset tree.  Equal release depth and the 405 um hop are a latency and a timing price (OWNER rules 2, 3: no
+            # latency budget, reset-release legs may be multicycle), so in stage 1 the chain hangs on the nearest same-kind relay
+            # (within reach first, then nearest depth, then nearest) and every copy moves by the depth delta; class CX_REANCHOR.
+            allk = [x for x in have.values() if x.get("kind") != "cland_copy" and x.get("xy") and x.get("depth") is not None
+                    and (o.get("kind") is None or x.get("kind") == o.get("kind"))]
+            if not allk or not _stage1_advisory("CX_REANCHOR", msg):
+                raise ValueError(msg)
+            n = min(allk, key=lambda x: (_cx_l1(x["xy"], r["xy"]) > reach_um + 1e-9, abs(int(x["depth"]) - int(o["depth"])),
+                                         _cx_l1(x["xy"], r["xy"]), str(x.get("q"))))
+            d = _cx_l1(n["xy"], r["xy"])
+            dl = int(n["depth"]) - int(o["depth"])
+            if dl:
+                dshift[r["q"]] = dl
+            if info is not None:
+                info.append(dict(q=r.get("q"), old_pred=r.get("d"), new_pred=n.get("q"), why=why + " (stage-1 advisory CX_REANCHOR)", hop_um=round(d, 3),
+                                 depth=o.get("depth"), depth_delta=dl, over_reach=bool(d > reach_um + 1e-9)))
+            return n
         if info is not None:
             info.append(dict(q=r.get("q"), old_pred=r.get("d"), new_pred=n.get("q"), why=why, hop_um=round(d, 3), depth=o.get("depth")))
         return n
@@ -2387,7 +2416,7 @@ def _carry_cland_copies(old_tree, new_tree, reach_um=CLAND_COPY_REACH_UM, info=N
                     elif not ok:
                         newd = reanchor(r, o, "moved in the re-solved tree")
             c = json.loads(json.dumps(r))
-            if follow_depth:
+            if follow_depth or dshift:
                 dl = dshift.get(r.get("q")) or dshift.get(r.get("d")) or 0
                 if dl:
                     dshift[r["q"]] = dl

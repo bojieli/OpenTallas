@@ -46,6 +46,8 @@ PAPERWORK = {
     "KIT_SIGNOFF_BIND": "sign-off binding (FF files, merged-DRC modules, alias step, view shas) is stage 2 / 3 input, never a routing input",
     "EXPORT_RECORD": "the export builds the short-scan + PG record itself (stage1_record.py)",
     "ARCHIVE": "archive / export / disk reserve never block",
+    "CX_REANCHOR": "a carried collector chain re-anchored at another release depth or over the reach is a latency / timing price (reset release legs may be multicycle)",
+    "RAW_REPICK": "a type whose landing reset relays could not be re-picked keeps its rows; the strict bind is the authority and names every such type at once",
     "G0_REACH": "a hop / station spacing / clock landing leg over the reach prices a register stage (timing, stage 2); the wire still routes",
 }
 # KIT_INPUT_MISSING is advisory only for these later-stage files (basename patterns)

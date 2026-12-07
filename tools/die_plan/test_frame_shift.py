@@ -84,7 +84,8 @@ def test_identity_remap_reads_old_identity_in_the_unshifted_frame():
     assert FS.origin_of(base) is None and LR._frame_dx(plain, "T") == 0.0
 
 
-def test_cland_copy_chain_follows_a_deeper_predecessor_only_for_frame_shifted_types():
+def test_cland_copy_chain_follows_a_deeper_predecessor_only_for_frame_shifted_types(monkeypatch):
+    monkeypatch.setenv("OT_STAGE", "2")      # the stock (stage >= 2) refusals; stage 1 = CX_REANCHOR advisory (test_widen_bind.py)
     """a widened type re-solves a deeper reset tree: the chain keeps its predecessor and moves by the +1 depth (frame_shift_um types);
     the stock rule (same depth required) still refuses it"""
     import street_rule as SR

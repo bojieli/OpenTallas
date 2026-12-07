@@ -845,8 +845,10 @@ def gate(a):
             with RN.in_tree(L):
                 repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), row_types)
             bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
-            if bad:
+            if bad and not (SP and SP.advisory("RAW_REPICK", f"{len(bad)} type(s) keep their old landing relays: {json.dumps(bad)[:1500]}")):
                 raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:20000]}")
+            if bad:
+                R.setdefault("stage1_advisories", {})["RAW_REPICK"] = bad
             import tap_offset_cover
 
             row_pattern = "^(?:" + "|".join(re.escape(tn) for tn in row_types) + ")$"
@@ -880,8 +882,10 @@ def gate(a):
                 raw.update(json.loads(plan.read_text()))
                 R["tap_derive"]["collector_reattach"] = str(out / "collector_reattach.json")
             bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
-            if bad:
+            if bad and not (SP and SP.advisory("RAW_REPICK", f"{len(bad)} type(s) keep their old landing relays: {json.dumps(bad)[:1500]}")):
                 raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:20000]}")
+            if bad:
+                R.setdefault("stage1_advisories", {})["RAW_REPICK"] = bad
             import tap_offset_cover
 
             density = tap_derive.density_results(raw, plan, tree, tap_types)

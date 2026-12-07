@@ -469,6 +469,7 @@ def step_raw_repick(braw, raw, tree, plan_path, types):
     incrementally: landing_remap resets="resel" scoped to those types, pins kept (keep_xy).  The anchor remap of step_landremap
     only re-records the OLD relay names; after a derive the tap set is new, so the relay is re-picked on the new tree.
     -> {type: n records} or {type: {"failed": msg}} (fail closed: a type that cannot be re-picked is named, the plan is restored)"""
+    types = [tn for tn in types if not ((raw.get("partition_types") or {}).get(tn) or {}).get("hard")]   # a hard type has no generated reset tree
     if not types:
         return {}
     import landing_remap as LM
@@ -488,6 +489,16 @@ def step_raw_repick(braw, raw, tree, plan_path, types):
                 except Exception as e1:  # noqa: BLE001
                     out[tn] = {"failed": f"landing_remap resel {type(e1).__name__}: {str(e1)[:600]}"}
             if any(isinstance(v, dict) for v in out.values()):
+                # WIDEN-BIND 12-06: the types that DO re-pick are re-picked (one refused type no longer leaves the other 29 on stale
+                # relays); the refused ones are named and keep their rows; the caller decides (stage 1: advisory RAW_REPICK, the strict
+                # bind then names every one of them at once instead of the gate dying on the first class)
+                good = {tn for tn, v in out.items() if not isinstance(v, dict)}
+                if good:
+                    try:
+                        LM.remap_plan(braw, raw, str(tree or os.getcwd()), Path(plan_path).parent, good, resets="resel", keep_xy=True)
+                    except Exception:  # noqa: BLE001 - together they do not re-pick: nothing applied
+                        raw.clear()
+                        raw.update(snap)
                 return out
         return {tn: {"failed": f"landing_remap resel {type(e).__name__}: {str(e)[:300]}"} for tn in types}
     return {tn: sum(1 for k in ("resets", "taps", "anchors") for x in rec.get(k) or [] if tn in json.dumps(x)) for tn in types}

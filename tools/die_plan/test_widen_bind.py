@@ -195,3 +195,34 @@ def test_run_builds_one_gate_command():
     assert shlex.split(rows[0].split("::", 1)[1])[:2] == ["{in}", "{out}"]          # row_gate formats the split words
     assert rows[1] == "script:/x/rows.py" and cmd[-1] == "--cow" and "--latency-last" in cmd and "OT_WIDEN_CHECK=repair" in cmd
     assert cmd[cmd.index("--resume-fork") + 1] == "/old" and ns is argparse
+
+
+def test_cland_copy_chain_reanchors_in_stage_1_instead_of_killing_normalize(monkeypatch, capsys):
+    """z4k (KV x+y growth): 24 of 30 refused types were 'cland_copy ...: the nearest depth-N relay is 907.8 um from the chain head' /
+    'no tap relay of depth 9'.  Stage 1: the chain hangs on the nearest same-kind relay and moves by the depth delta; stage 2 refuses."""
+    import pytest
+    import street_rule as SR
+
+    def old():
+        return dict(relays=[dict(name="u_p", q="rst_n_t84", d="root", depth=9, kind="tap", xy=[100.0, 100.0]),
+                            dict(name="u_cx0", q="rst_cx_0", d="rst_n_t84", depth=10, kind="cland_copy", base_node="rst_n_t84", xy=[300.0, 100.0]),
+                            dict(name="u_cx1", q="rst_cx_1", d="rst_cx_0", depth=11, kind="cland_copy", base_node="rst_n_t84", xy=[600.0, 100.0])])
+
+    def new():      # the grown type: no depth-9 tap at all; a depth-11 tap 50 um away, a depth-10 tap 900 um away
+        return dict(relays=[dict(name="u_a", q="rst_n_t7", d="root", depth=11, kind="tap", xy=[350.0, 100.0]),
+                            dict(name="u_b", q="rst_n_t8", d="root", depth=10, kind="tap", xy=[1200.0, 100.0])])
+    for k in ("OT_STAGE", "OT_STAGE1_STRICT"):
+        monkeypatch.delenv(k, raising=False)
+    nt, info = new(), []
+    SR._carry_cland_copies(old(), nt, info=info)
+    cx = {r["q"]: r for r in nt["relays"] if r["kind"] == "cland_copy"}
+    assert cx["rst_cx_0"]["d"] == "rst_n_t7" and cx["rst_cx_0"]["depth"] == 12 and cx["rst_cx_1"]["depth"] == 13 and cx["rst_cx_1"]["d"] == "rst_cx_0"
+    assert cx["rst_cx_0"]["base_node"] == "rst_n_t7" and info[0]["depth_delta"] == 2 and info[0]["over_reach"] is False
+    assert "STAGE1-ADVISORY CX_REANCHOR" in capsys.readouterr().err
+    far = dict(relays=[dict(name="u_b", q="rst_n_t8", d="root", depth=9, kind="tap", xy=[1200.0, 100.0])])     # same depth, 900 um: over the reach
+    info = []
+    SR._carry_cland_copies(old(), far, info=info)
+    assert info[0]["over_reach"] is True and info[0]["depth_delta"] == 0 and info[0]["new_pred"] == "rst_n_t8"
+    monkeypatch.setenv("OT_STAGE1_STRICT", "CX_REANCHOR")
+    with pytest.raises(ValueError, match="no tap relay of depth 9"):
+        SR._carry_cland_copies(old(), new(), info=[])
