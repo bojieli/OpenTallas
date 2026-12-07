@@ -6727,9 +6727,15 @@ def _in_scope(q, scope):
 
 def only_types_requested():
     """PROBE-ONLY-1123 (OPUS-FIX-S81-SVC-R9 / COORD 11-23: a svc probe waited on a full 403-type bind): OT_BIND_ONLY_TYPES=a,b (or
-    bind/all --types a,b; fnmatch patterns allowed) -> the set of requested names, or None"""
-    v = os.environ.get("OT_BIND_ONLY_TYPES", "").strip()
-    return {x.strip() for x in v.split(",") if x.strip()} or None
+    bind/all --types a,b) -> names, fnmatch patterns, or exact ^identifier$ selectors; None means a full bind."""
+    selectors = os.environ.get("OT_BIND_ONLY_TYPES", "").split(",")
+    requested = set()
+    for selector in selectors:
+        selector = selector.strip()
+        if selector:
+            exact = re.fullmatch(r"\^([A-Za-z0-9_]+)\$", selector)
+            requested.add(exact.group(1) if exact else selector)
+    return requested or None
 
 
 def only_types_select(by_type, types):

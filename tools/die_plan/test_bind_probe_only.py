@@ -22,6 +22,16 @@ def test_selects_name_variants_and_split_base(monkeypatch):
     assert bind.only_types_select(BY, TY) == {"slw_b"}
 
 
+def test_anchored_literal_s81_type_preserves_exact_scope(monkeypatch):
+    leaf_type = "ot_s81sl_leaf__t40__cl86ea32b3__sid5S"
+    by_type = {leaf_type: ["s_5S_L4"], leaf_type + "_other": ["another_leaf"]}
+    monkeypatch.setenv("OT_BIND_ONLY_TYPES", f"^{leaf_type}$")
+    assert bind.only_types_select(by_type, {}) == {leaf_type}
+    monkeypatch.setenv("OT_BIND_ONLY_TYPES", "^ot_s81sl_leaf.*$")
+    with pytest.raises(bind.BindError):
+        bind.only_types_select(by_type, {})
+
+
 def test_unknown_name_refuses(monkeypatch):
     monkeypatch.setenv("OT_BIND_ONLY_TYPES", "slw_b,nope")
     with pytest.raises(bind.BindError):
