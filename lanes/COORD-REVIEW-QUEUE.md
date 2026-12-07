@@ -90794,3 +90794,5 @@ STATE CODEX3-HEADCLK. East R Stage 1 first-pass ODB/DEF was verified and later r
   bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+- 2026-12-06 23:49 PST HOST-DOWN epyc9 since 12-07 07:46 UTC: Connection to 185.8.106.92 port 22 timed out
+- 2026-12-06 23:49 PST WATCH [PV-WIDEN] kit arm y3m9gk (intel2:/srv/opentallas-scratch2/claude/PV-WIDEN/kits/y3m9gk/kv3_pv_v12e): stage 2_4_floorplan_pdn done 07:47UTC /srv/opentallas-scratch2/claude/PV-WIDEN/kits/y3m9gk/kv3_pv_v12e/run/logs/asap7/dp_kv3_pv_v12e/base/2_4_floorplan_pdn.log :: 2_4_floorplan_pdn         .odb         1054           6967 7150625e8c48b41e4af1
