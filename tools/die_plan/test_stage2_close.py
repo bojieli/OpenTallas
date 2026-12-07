@@ -269,3 +269,67 @@ def test_scan_dry_run_finds_and_starts_nothing(tmp_path, capsys):
     assert SC.main(["--root", str(tmp_path), "--dry"]) == 0
     out = capsys.readouterr().out
     assert "STAGE2-SCAN would queue" in out and not (tmp_path / "L" / "k" / "s2close.queue.log").exists()
+
+
+def _mini_kit(tmp_path):
+    kit = tmp_path / "k"
+    (kit / "macros").mkdir(parents=True); (kit / "run" / "results").mkdir(parents=True); (kit / "signoff").mkdir()
+    (kit / "config.mk").write_text("export DESIGN_NAME = x\n"); (kit / "constraint.sdc").write_text("# sdc\n")
+    (kit / "macros" / "m_tt.lib").write_text("lib\n"); (kit / "setRC_rcx.tcl").write_text("# rc\n")
+    (kit / "run" / "results" / "big.v").write_text("v\n"); (kit / "4_cts.odb").write_bytes(b"o"); (kit / "x.log").write_text("l\n")
+    return kit
+
+
+def test_capsule_holds_the_kit_inputs_and_nothing_heavy(tmp_path):
+    import tarfile
+    import signoff
+    kit = _mini_kit(tmp_path)
+    out = signoff.stage2_kit_capsule(kit, kit / "signoff" / signoff.STAGE2_CAPSULE)
+    names = set(tarfile.open(out).getnames())
+    assert names == {"config.mk", "constraint.sdc", "macros/m_tt.lib", "setRC_rcx.tcl"}
+    assert signoff.stage2_kit_capsule(tmp_path / "nokit", tmp_path / "c.tar.gz") is None            # never raises
+    src = (HERE.parent / "autopilot" / "auto_export.py").read_text()
+    assert 'f == "stage2_kit.tar.gz"' in src and "auto_export_enqueue" in Path(signoff.__file__).read_text()
+    assert "stage2_kit_capsule((rec.get(\"inputs\") or {}).get(\"kit\"), report / STAGE2_CAPSULE)" in Path(signoff.__file__).read_text()
+
+
+def test_restore_rebuilds_a_kit_from_the_export_unit(tmp_path):
+    import hashlib
+    import signoff
+    import stage2_restore as SR
+    kit = _mini_kit(tmp_path)
+    unit = tmp_path / "arch" / "KV" / "u__ax_1"
+    unit.mkdir(parents=True)
+    (unit / "6_final.odb").write_bytes(b"routed-db"); (unit / "6_final.spef").write_text("spef\n"); (unit / "6_final.sdc").write_text("sdc\n")
+    (unit / "constraint.sdc").write_text("# export sdc\n")
+    sha = hashlib.sha256(b"routed-db").hexdigest()
+    (unit / "signoff.json").write_text('{"inputs": {"design": "dp_x", "odb_sha256": "%s"}}' % sha)
+    signoff.stage2_kit_capsule(kit, unit / "stage2_kit.tar.gz")
+    code, info = SR.restore("KV/u__ax_1", tmp_path / "d", SR.fetcher(str(tmp_path / "arch"), "hub"))
+    k = tmp_path / "d" / "kit"
+    assert code == 0 and info["kit_inputs"].startswith("capsule") and (k / "config.mk").is_file() and (k / "macros" / "m_tt.lib").is_file()
+    assert (k / "constraint.sdc").read_text() == "# export sdc\n"                                  # the export's own SDC wins
+    b = k / "run" / "results" / "asap7" / "dp_x" / "base"
+    assert (b / "6_final.odb").read_bytes() == b"routed-db" and (b / "6_final.spef").is_file() and not (b / "6_final.v").exists()
+    import stage2_scan as SC
+    assert SC.kit_of(str(b / "6_final.odb")) == str(k)                                                # the scan / queue layout
+    # a wrong database is refused; a unit without a capsule needs a sibling kit
+    (unit / "signoff.json").write_text('{"inputs": {"design": "dp_x", "odb_sha256": "00"}}')
+    assert SR.restore("KV/u__ax_1", tmp_path / "d2", SR.fetcher(str(tmp_path / "arch"), "hub"))[0] == 3
+    (unit / "signoff.json").write_text('{"inputs": {"design": "dp_x", "odb_sha256": "%s"}}' % sha)
+    (unit / "stage2_kit.tar.gz").unlink()
+    assert SR.restore("KV/u__ax_1", tmp_path / "d3", SR.fetcher(str(tmp_path / "arch"), "hub"))[0] == 4
+    code, info = SR.restore("KV/u__ax_1", tmp_path / "d4", SR.fetcher(str(tmp_path / "arch"), "hub"), kit_from=kit)
+    assert code == 0 and "SIBLING" in info["kit_inputs"] and not (tmp_path / "d4" / "kit" / "4_cts.odb").exists()
+
+
+def test_restore_refuses_an_unsafe_capsule(tmp_path):
+    import io
+    import tarfile
+    import stage2_restore as SR
+    p = tmp_path / "c.tar.gz"
+    with tarfile.open(p, "w:gz") as tf:
+        ti = tarfile.TarInfo("../evil"); ti.size = 1
+        tf.addfile(ti, io.BytesIO(b"x"))
+    with pytest.raises(ValueError):
+        SR.safe_extract(p, tmp_path / "o")

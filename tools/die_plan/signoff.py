@@ -4008,6 +4008,44 @@ def cmd_stage1(a):
     return 0 if rec["tier"] == "ROUTED" else 3
 
 
+STAGE2_CAPSULE = "stage2_kit.tar.gz"
+_S2C_SKIP_DIRS = re.compile(r"^(run|signoff.*|stage1.*|s2close.*|eco\d*_.*|eco|.*review.*|grt_policy|core_gds|lec.*|__pycache__|hat_snap|orig_logs|merged_gds_drc|objects|\.git|physical_completion|preflight_history)$")
+_S2C_SKIP_EXT = (".odb", ".def", ".spef", ".gds", ".oas", ".log", ".rpt", ".png", ".webp", ".svg", ".seg", ".guide", ".tar.gz", ".zst", ".pyc")
+
+
+def stage2_kit_capsule(kit, out, max_file=96 << 20, max_total=2 << 30):
+    """AUTO-CLOSE 12-06: the kit inputs stage 2 needs (config.mk, SDC, Tcl hooks, macro LEF / Liberty, nomcap, setRC) as one small tar next to
+    the record, so it travels with the exported routed database and stage 2 can resume from the archive after the kit dir is deleted
+    (KV ec8 / ec9: the export held the database and SPEF but no config.mk, a sibling kit had to stand in).  Never the run tree, databases,
+    reports or logs.  Never fails the caller: returns the path, or None with one printed line."""
+    try:
+        import tarfile
+        kit = Path(str(kit or ""))
+        if not kit.is_dir() or not (kit / "config.mk").is_file():
+            return None
+        out = Path(out)
+        tmp = out.with_name(out.name + ".tmp%d" % os.getpid())
+        total = 0
+        with tarfile.open(tmp, "w:gz", compresslevel=1) as tf:
+            for dp, dn, fn in os.walk(kit):
+                dn[:] = sorted(d for d in dn if not _S2C_SKIP_DIRS.match(d) and not os.path.islink(os.path.join(dp, d)))
+                for f in sorted(fn):
+                    p = os.path.join(dp, f)
+                    if f.endswith(_S2C_SKIP_EXT) or os.path.islink(p) or not os.path.isfile(p):
+                        continue
+                    n = os.path.getsize(p)
+                    if n > max_file or total + n > max_total:
+                        continue
+                    total += n
+                    tf.add(p, arcname=os.path.relpath(p, kit), recursive=False)
+        os.replace(tmp, out)
+        print(f"STAGE2_CAPSULE {out} ({total >> 20} MB of kit inputs)")
+        return str(out)
+    except Exception as exc:  # the capsule is downstream of the record
+        print(f"STAGE2_CAPSULE not written: {exc}")
+        return None
+
+
 def auto_export_enqueue(signoff, rec):
     """AUTO-EXPORT-1118 (OWNER r711): an R-MINIMAL SIGNED record is spooled for the hub export to AGIdock + rtx-pro
     (tools/autopilot/auto_export.py drain).  Inline, not a bundle import, so every kit copy of signoff.py carries it.
@@ -4030,6 +4068,7 @@ def auto_export_enqueue(signoff, rec):
         if any((d / "DO_NOT_COUNT").is_file() for d in (report, report.parent)):
             return None
         sha = hashlib.sha256(Path(signoff).read_bytes()).hexdigest()
+        stage2_kit_capsule((rec.get("inputs") or {}).get("kit"), report / STAGE2_CAPSULE)
         spool = os.environ.get("OT_AUTO_EXPORT_SPOOL") or os.path.expanduser("~/.local/state/ot-auto-export/spool")
         os.makedirs(spool, exist_ok=True)
         row = dict(schema="opentallas.auto_export.spool.v1", signoff=signoff, record=sha, host=socket.gethostname(),

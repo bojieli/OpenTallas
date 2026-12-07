@@ -436,6 +436,10 @@ def unit(so, hint=None, counted=False):
         # VIEW-FF-1125 (Fable 03:35 item 47): the sign-off's own timing models <design>_tt.lib / _ff.lib (signoff.py ETM) travel with the record
         elif VLIB.search(f) and os.path.isfile(p) and f not in [x[1] for x in files]:
             files.append((sod, f))
+        # AUTO-CLOSE 12-06: the stage-2 kit capsule (signoff.py stage2_kit_capsule: config.mk, SDC, hooks, macro views) travels with the record as bulk,
+        # so stage 2 (timing closure on the routed database) can resume from the archive after the kit dir is gone
+        elif f == "stage2_kit.tar.gz" and os.path.isfile(p) and f not in [x[1] for x in files]:
+            files.append((sod, f))
     # EVIDENCE-EXPORT-1119 (QC-RING-REBUILD: exports held only 6_final.* + signoff.json, so a signed child's views could not be regenerated once its kit was cleaned): the landing evidence
     # (land_slots.json, face_guard.json, 1_synth.v) and the view pack (export_view output: a view/ or views/ dir next to the record, the DB or the kit) travel with the record, 2 GB cap.
     have_f = set(x[1] for x in files)
