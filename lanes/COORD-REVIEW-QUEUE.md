@@ -96746,3 +96746,6 @@ FAILED [AUTOPILOT 25cf405737d0] 2026-12-07 13:04:39 PST AUTOPILOT -> KIT-WAVE-3:
 - col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 20:49:53Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 32/50`.
 - col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 20:52:40Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 47/50`.
 ## EXTRACTED | 2026-12-07 21:07:31Z
+- 2026-12-07 13:07 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 4_1_cts.tmp.log 20:37Z | odb=3_place.odb | grt= | drt= |  client=1
+    intel2 cbf_q00_s2 | 5_2_route.tmp.log 20:57Z | odb=5_1_grt.odb | grt=Total 675391902 43121596 6.38% 0 / 0 / 0 | drt= Completing 70% with 32302 violations.; Completing 80% with 19328 violations.; |  client=1
