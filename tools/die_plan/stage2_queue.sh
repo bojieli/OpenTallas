@@ -1,0 +1,44 @@
+#!/bin/bash
+# stage2_queue.sh KIT [MEM_GB] [THREADS]  -- AUTO-CLOSE 12-06: start stage 2 (stage2_close.py: automatic setup + hold closure of the routed
+# database) for a kit whose stage-1 route was exported.  Called by run_kit.sh after the stage-1 record, in its OWN systemd scope, so
+#   * this process holds the kit dir (cwd + command line) after the route unit ends: a routed kit with no live process is deleted
+#     within minutes and the export keeps no database, so stage 2 could never start from the archive (KV ec8 / ec9, 12-06);
+#   * it is not charged to the route unit, and it YIELDS to stage 1: it asks for memory only while this host has no waiter and admits
+#     MEM (ot-heavy-reconcile --free: waiting == 0 and admit_gb >= MEM), then runs through ot-heavy at stage-2 CPU priority.
+# No deadline: it waits as long as stage 1 needs the memory (one log line per 30 min); it lets the kit go (exit 4) when the disk of
+# the kit is OT_STAGE2_DISK_PCT (85) percent full, so waiting holders never fill a host.  env: OT_STAGE2_POLL_S (120), OT_STAGE2_ARGS.
+# Exit = stage2_close's (0 PASS, 1 not closed with reasons in KIT/s2close/S2CLOSE.json, 3 step failed), 2 usage / no routed database,
+# 4 disk guard.
+set -u
+K=$(cd "${1:?kit dir}" && pwd) || exit 2
+# own scope when the user manager is reachable (else it stays in the caller's unit, which then lives until this ends)
+if [ -z "${OT_S2Q_SCOPED:-}" ] && command -v systemd-run >/dev/null 2>&1 && systemctl --user show-environment >/dev/null 2>&1; then
+  export OT_S2Q_SCOPED=1
+  exec systemd-run --user --scope -q --unit="s2close-$$-$(date +%s)" -- bash "$0" "$@"
+fi
+MEM=${2:-48}; TH=${3:-16}; POLL=${OT_STAGE2_POLL_S:-120}
+HERE=$(cd "$(dirname "$0")" && pwd)
+cd "$K" || exit 2
+B=$(ls -d "$K"/run/results/*/*/base 2>/dev/null | head -1)
+if [ -z "$B" ] || { [ ! -f "$B/6_final.odb" ] && [ ! -f "$B/5_route.odb" ]; }; then echo "STAGE2-QUEUE no routed database under $K/run/results"; exit 2; fi
+N=$(basename "$(dirname "$B")")
+[ ! -e "$K/s2close/S2CLOSE.json" ] || { echo "STAGE2-QUEUE $K/s2close/S2CLOSE.json exists: this routed database already went through stage 2"; exit 0; }
+FS=; [ -f "$K/signoff/tt/ep_tt.tsv" ] && [ -f "$K/signoff/ff/ep_ff.tsv" ] && FS="--first-signoff $K/signoff"
+ot_s2_ready() { # 0 = no waiter on this host and MEM is admitted now
+  local j; j=$(ot-heavy-reconcile --free 2>/dev/null) || return 1
+  python3 -I -c 'import json,sys
+j=json.loads(sys.argv[1]); sys.exit(0 if int(j.get("waiting") or 0) == 0 and float(j.get("admit_gb") or 0) >= float(sys.argv[2]) else 1)' "$j" "$MEM" 2>/dev/null
+}
+t0=$(date +%s); last=0
+until ot_s2_ready; do
+  now=$(date +%s)
+  if [ $((now - last)) -ge 1800 ]; then echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N yields to stage 1 (waiters or < $MEM GB admitted), waited $(( (now - t0) / 60 )) min"; last=$now; fi
+  pct=$(df --output=pcent "$K" 2>/dev/null | tail -1 | tr -dc 0-9)
+  if [ -n "$pct" ] && [ "$pct" -ge "${OT_STAGE2_DISK_PCT:-85}" ]; then echo "STAGE2-QUEUE $N gives the kit up: disk ${pct}% full, stage 2 not run"; exit 4; fi
+  sleep "$POLL"
+done
+echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N starts after $(( ($(date +%s) - t0) / 60 )) min"
+OT_HEAVY_STAGE=2 ot-heavy --mem "$MEM" -- env OT_HEAVY_STAGE=2 python3 -I "$HERE/stage2_close.py" run --kit "$K" --base "$B" --name "$N" --threads "$TH" $FS ${OT_STAGE2_ARGS:-}
+rc=$?
+echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N stage2_close exit $rc"
+exit $rc

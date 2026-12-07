@@ -12013,6 +12013,14 @@ if [ $rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then
   if [ -n "$S1" ]; then S1O="$K/stage1"; [ ! -e "$S1O/signoff.json" ] || S1O="$K/stage1_$(date +%Y%m%d_%H%M%S)_$$"
     SIGNOFF_DOCKER=${SIGNOFF_DOCKER:-docker} python3 -I "$K/signoff.py" stage1 --run-dir "$K/run" --kit "$K" --out "$S1O" --image "$IMAGE" > "$S1O.log" 2>&1
     grep -E '^STAGE1|^AUTO_EXPORT|^  - ' "$S1O.log" | head -12
+    # AUTO-CLOSE 12-06 (OWNER: automatic setup + hold closure on every routed block; stage 2 never gates stage 1): queue stage2_close.py in
+    # its own scope.  It holds $K (a routed kit with no live process is deleted and the export keeps no database), yields to stage 1 for
+    # memory and runs at stage-2 CPU priority.  OT_STAGE2_CLOSE=0 turns it off.  Never changes rc.
+    S2Q="${OT_TOOLSTALE_RT:-/srv/opentallas-scratch2/claude/rt/current}/tools/die_plan/stage2_queue.sh"
+    if [ "${OT_STAGE2_CLOSE:-1}" != 0 ] && [ -f "$S2Q" ] && [ -f "$S1O/signoff.json" ]; then
+      ( cd "$K" && nohup setsid bash "$S2Q" "$K" > "$K/s2close.queue.log" 2>&1 < /dev/null & ) || true
+      echo "STAGE2-CLOSE queued for $K (log s2close.queue.log)" | tee -a "$K/STAGE1_ADVISORY.log"
+    fi
   else
   SO="$K/signoff"; [ ! -e "$SO/signoff.json" ] || SO="$K/signoff_$(date +%Y%m%d_%H%M%S)_$$"
   # KW-FIX-32 11-07 (COORD 19:0x, FLOW-CHILD-ETM-CONTEXT at sign-off, DIE-HBM-89 q_spb2 vE): signoff.py runs on the
