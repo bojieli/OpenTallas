@@ -541,8 +541,8 @@ v8.interacting(m9.enclosing(v8, 20.nm, projection, two_connected_sides_allowed).
 ((v9.edges.without_length(40.nm) &amp; v9.edges.without_length(120.nm)) + v9.with_area(0.0144).edges).output("V9.W.1", "V9.W.1 : Exact width of a V9 instance")
 v9.space(57.nm).output("V9.S.1-2", "V9.S.1-2 : Min. spacing between V9 : 57.nm")
 v9.interacting(m9.enclosing(v9, 20.nm, projection, two_connected_sides_allowed).edges - m9.enclosing(v9, 20.nm, projection, one_side_allowed).edges).output("V9.M9.EN.1", "V9.M9.EN.1 : Min. enclosure of V9 by M9 on at least two opposite sides  : 20nm")
-v9.interacting(pad.enclosing(v9, 20.nm, projection, two_connected_sides_allowed).edges - pad.enclosing(v9, 20.nm, projection, one_side_allowed).edges).output("V9.PAD.EN.2", "V9.PAD.EN.2 : Min. enclosure of V9 by PAD on at least two opposite sides  : 20nm")
-((v9 - m9) + (v9 - m10)).output("V9.AUX.1" "V9.AUX.1 : V9 must be inside M9 and PAD")
+v9.interacting(m10.enclosing(v9, 20.nm, projection, two_connected_sides_allowed).edges - m10.enclosing(v9, 20.nm, projection, one_side_allowed).edges).output("V9.M10.EN.2", "V9.M10.EN.2 : Min. enclosure of V9 by M10 on at least two opposite sides  : 20nm")
+((v9 - m9) + (v9 - m10)).output("V9.AUX.1" "V9.AUX.1 : V9 must be inside M9 and M10")
 
 
 #   ONGRID  defined in the paper :
@@ -568,16 +568,86 @@ all_drawing = [ :nwell, :fin, :gate, :gcut, :active, :sdt, :nselect, :pselect, :
   end
 end
 
-###   stack14.v1 added layers (assumed rules)
-m10.width(40.nm).output("M10.W.1", "M10 min width 40nm")
-m10.space(40.nm, projection).output("M10.S.1", "M10 min space 40nm")
-m11.width(40.nm).output("M11.W.1", "M11 min width 40nm")
-m11.space(40.nm, projection).output("M11.S.1", "M11 min space 40nm")
-m12.width(40.nm).output("M12.W.1", "M12 min width 40nm")
-m12.space(40.nm, projection).output("M12.S.1", "M12 min space 40nm")
+###   stack14.v1 added layers (assumed rules: M8/M9/V8 copied; thick layers invented)
+###   M10
+m10.width(40.nm).output("M10.W.1", "M10.W.1 : Min. width of M10 : 40nm")
+m10.width(60.nm, projection).edges.with_length(0..400.nm).output("M10.W.2", "M10.W.2 : Min. width of M10, when its length &gt;= 400 nm and &lt; 1200 nm : 60nm")
+m10.width(80.nm, projection).edges.with_length(400.nm..1200.nm).output("M10.W.3", "M10.W.3 : Min. width of M10, when its length &gt;= 1200 nm and &lt; 1800 nm : 80nm")
+m10.width(120.nm, projection).edges.with_length(1200.nm..1800.nm).output("M10.W.4", "M10.W.3 : Min. width of M10, when its length &gt;=1800 nm : 120nm")
+m10.sized(-1.um).sized(-1.um).output("M10.W.5", "M10.W.5 : Max. width of M10 : 2000nm")
+m10.space(40.nm, projection).edges.with_length(80.nm..100.mm).output("M10.S.1", "M10.S.1 : Min. spacing between two M10' edges, when both edges are &gt;= 80 nm : 40nm")
+m10.space(43.nm, projection).polygons.not_interacting(m10.edges.with_length(80.nm..100.mm)).output("M10.S.2", "M10.S.2 : Min. spacing between two M10' edges, when one of the edges is &lt; 80 nm and the other is &gt;= 80 nm : 43nm")
+m10.space(46.nm, projection).edges.with_length(0..80.nm).output("M10.S.3", "M10.S.3 : Min. spacing between two M10' edges, when both edges are &lt; 80 nm : 46nm")
+m10.space(60.nm, projection).polygons.interacting(m10.edges.with_length(60.nm..80.nm)).output("M10.S.4", "M10.S.4 : Min. spacing between two M10' edges, when one of the edges is &gt;= 60 nm and &lt; 80 nm : 60nm")
+m10.space(80.nm, projection).polygons.interacting(m10.edges.with_length(80.nm..120.nm)).output("M10.S.5", "M10.S.5 : Min. spacing between two M10' edges, when one of the edges is &gt;= 80 nm and &lt; 120 nm : 80nm")
+m10.space(120.nm, projection).polygons.interacting(m10.edges.with_length(120.nm..500.nm)).output("M10.S.6", "M10.S.6 : Min. spacing between two M10' edges, when one of the edges is &gt;= 120 nm and &lt; 500 nm : 120nm")
+m10.space(500.nm, projection).polygons.interacting(m10.edges.with_length(500.nm..1000.nm)).output("M10.S.7", "M10.S.7 : Min. spacing between two M10' edges, when one of the edges is &gt;= 500 nm and &lt; 1000 nm : 500nm")
+m10.space(1000.nm, projection).polygons.interacting(m10.edges.with_length(1000.nm..100.mm)).output("M10.S.8", "M10.S.8 : Min. spacing between two M10' edges, when one of the edges is &gt;= 1000 nm : 1000nm")
+m10.with_area(0 .. 0.007520).output("M10.A.1", "M10.A.1 : Min. area of M10 : 7520nm2")
+m10.edges.without_length(40.nm..100.mm).output("M10.L.1", "M10.L.1 : Minimum feature length of M10 : 40nm")
+
+###   M11
+m11.width(40.nm).output("M11.W.1", "M11.W.1 : Min. width of M11 : 40nm")
+m11.width(60.nm, projection).edges.with_length(0..400.nm).output("M11.W.2", "M11.W.2 : Min. width of M11, when its length &gt;= 400 nm and &lt; 1200 nm : 60nm")
+m11.width(80.nm, projection).edges.with_length(400.nm..1200.nm).output("M11.W.3", "M11.W.3 : Min. width of M11, when its length &gt;= 1200 nm and &lt; 1800 nm : 80nm")
+m11.width(120.nm, projection).edges.with_length(1200.nm..1800.nm).output("M11.W.4", "M11.W.3 : Min. width of M11, when its length &gt;=1800 nm : 120nm")
+m11.sized(-1.um).sized(-1.um).output("M11.W.5", "M11.W.5 : Max. width of M11 : 2000nm")
+m11.space(40.nm, projection).edges.with_length(80.nm..100.mm).output("M11.S.1", "M11.S.1 : Min. spacing between two M11' edges, when both edges are &gt;= 80 nm : 40nm")
+m11.space(43.nm, projection).polygons.not_interacting(m11.edges.with_length(80.nm..100.mm)).output("M11.S.2", "M11.S.2 : Min. spacing between two M11' edges, when one of the edges is &lt; 80 nm and the other is &gt;= 80 nm : 43nm")
+m11.space(46.nm, projection).edges.with_length(0..80.nm).output("M11.S.3", "M11.S.3 : Min. spacing between two M11' edges, when both edges are &lt; 80 nm : 46nm")
+m11.space(60.nm, projection).polygons.interacting(m11.edges.with_length(60.nm..80.nm)).output("M11.S.4", "M11.S.4 : Min. spacing between two M11' edges, when one of the edges is &gt;= 60 nm and &lt; 80 nm : 60nm")
+m11.space(80.nm, projection).polygons.interacting(m11.edges.with_length(80.nm..120.nm)).output("M11.S.5", "M11.S.5 : Min. spacing between two M11' edges, when one of the edges is &gt;= 80 nm and &lt; 120 nm : 80nm")
+m11.space(120.nm, projection).polygons.interacting(m11.edges.with_length(120.nm..500.nm)).output("M11.S.6", "M11.S.6 : Min. spacing between two M11' edges, when one of the edges is &gt;= 120 nm and &lt; 500 nm : 120nm")
+m11.space(500.nm, projection).polygons.interacting(m11.edges.with_length(500.nm..1000.nm)).output("M11.S.7", "M11.S.7 : Min. spacing between two M11' edges, when one of the edges is &gt;= 500 nm and &lt; 1000 nm : 500nm")
+m11.space(1000.nm, projection).polygons.interacting(m11.edges.with_length(1000.nm..100.mm)).output("M11.S.8", "M11.S.8 : Min. spacing between two M11' edges, when one of the edges is &gt;= 1000 nm : 1000nm")
+m11.with_area(0 .. 0.007520).output("M11.A.1", "M11.A.1 : Min. area of M11 : 7520nm2")
+m11.edges.without_length(40.nm..100.mm).output("M11.L.1", "M11.L.1 : Minimum feature length of M11 : 40nm")
+
+
+###   M12
+m12.width(40.nm).output("M12.W.1", "M12.W.1 : Min. width of M12 : 40nm")
+m12.width(60.nm, projection).edges.with_length(0..400.nm).output("M12.W.2", "M12.W.2 : Min. width of M12, when its length &gt;= 400 nm and &lt; 1200 nm : 60nm")
+m12.width(80.nm, projection).edges.with_length(400.nm..1200.nm).output("M12.W.3", "M12.W.3 : Min. width of M12, when its length &gt;= 1200 nm and &lt; 1800 nm : 80nm")
+m12.width(120.nm, projection).edges.with_length(1200.nm..1800.nm).output("M12.W.4", "M12.W.3 : Min. width of M12, when its length &gt;=1800 nm : 120nm")
+m12.sized(-1.um).sized(-1.um).output("M12.W.5", "M12.W.5 : Max. width of M12 : 2000nm")
+m12.space(40.nm, projection).edges.with_length(80.nm..100.mm).output("M12.S.1", "M12.S.1 : Min. spacing between two M12' edges, when both edges are &gt;= 80 nm : 40nm")
+m12.space(43.nm, projection).polygons.not_interacting(m12.edges.with_length(80.nm..100.mm)).output("M12.S.2", "M12.S.2 : Min. spacing between two M12' edges, when one of the edges is &lt; 80 nm and the other is &gt;= 80 nm : 43nm")
+m12.space(46.nm, projection).edges.with_length(0..80.nm).output("M12.S.3", "M12.S.3 : Min. spacing between two M12' edges, when both edges are &lt; 80 nm : 46nm")
+m12.space(60.nm, projection).polygons.interacting(m12.edges.with_length(60.nm..80.nm)).output("M12.S.4", "M12.S.4 : Min. spacing between two M12' edges, when one of the edges is &gt;= 60 nm and &lt; 80 nm : 60nm")
+m12.space(80.nm, projection).polygons.interacting(m12.edges.with_length(80.nm..120.nm)).output("M12.S.5", "M12.S.5 : Min. spacing between two M12' edges, when one of the edges is &gt;= 80 nm and &lt; 120 nm : 80nm")
+m12.space(120.nm, projection).polygons.interacting(m12.edges.with_length(120.nm..500.nm)).output("M12.S.6", "M12.S.6 : Min. spacing between two M12' edges, when one of the edges is &gt;= 120 nm and &lt; 500 nm : 120nm")
+m12.space(500.nm, projection).polygons.interacting(m12.edges.with_length(500.nm..1000.nm)).output("M12.S.7", "M12.S.7 : Min. spacing between two M12' edges, when one of the edges is &gt;= 500 nm and &lt; 1000 nm : 500nm")
+m12.space(1000.nm, projection).polygons.interacting(m12.edges.with_length(1000.nm..100.mm)).output("M12.S.8", "M12.S.8 : Min. spacing between two M12' edges, when one of the edges is &gt;= 1000 nm : 1000nm")
+m12.with_area(0 .. 0.007520).output("M12.A.1", "M12.A.1 : Min. area of M12 : 7520nm2")
+m12.edges.without_length(40.nm..100.mm).output("M12.L.1", "M12.L.1 : Minimum feature length of M12 : 40nm")
+
+###   V10
+((v10.edges.without_length(40.nm) &amp; v10.edges.without_length(120.nm)) + v10.with_area(0.0144).edges).output("V10.W.1", "V10.W.1 : Exact width of a V10 instance")
+v10.space(57.nm).output("V10.S.1-2", "V10.S.1-2 : Min. spacing between V10 : 57.nm")
+v10.interacting(m10.enclosing(v10, 20.nm, projection, two_connected_sides_allowed).edges - m10.enclosing(v10, 20.nm, projection, one_side_allowed).edges).output("V10.M10.EN.1", "V10.M10.EN.1 : Min. enclosure of V10 by M10 on at least two opposite sides  : 20nm")
+v10.interacting(m11.enclosing(v10, 20.nm, projection, two_connected_sides_allowed).edges - m11.enclosing(v10, 20.nm, projection, one_side_allowed).edges).output("V10.M11.EN.2", "V10.M11.EN.2 : Min. enclosure of V10 by M11 on at least two opposite sides  : 20nm")
+((v10 - m10) + (v10 - m11)).output("V10.AUX.1" "V10.AUX.1 : V10 must be inside M10 and M11")
+
+###   V11
+((v11.edges.without_length(40.nm) &amp; v11.edges.without_length(120.nm)) + v11.with_area(0.0144).edges).output("V11.W.1", "V11.W.1 : Exact width of a V11 instance")
+v11.space(57.nm).output("V11.S.1-2", "V11.S.1-2 : Min. spacing between V11 : 57.nm")
+v11.interacting(m12.enclosing(v11, 20.nm, projection, two_connected_sides_allowed).edges - m12.enclosing(v11, 20.nm, projection, one_side_allowed).edges).output("V11.M12.EN.1", "V11.M12.EN.1 : Min. enclosure of V11 by M12 on at least two opposite sides  : 20nm")
+v11.interacting(m11.enclosing(v11, 20.nm, projection, two_connected_sides_allowed).edges - m11.enclosing(v11, 20.nm, projection, one_side_allowed).edges).output("V11.M11.EN.2", "V11.M11.EN.2 : Min. enclosure of V11 by M11 on at least two opposite sides  : 20nm")
+((v11 - m12) + (v11 - m11)).output("V11.AUX.1" "V11.AUX.1 : V11 must be inside M12 and M11")
+
 m13.width(360.nm).output("M13.W.1", "M13 min width 360nm")
 m13.space(360.nm, projection).output("M13.S.1", "M13 min space 360nm")
+m13.with_area(0 .. 0.518400).output("M13.A.1", "M13 min area 518400nm2")
 m14.width(360.nm).output("M14.W.1", "M14 min width 360nm")
 m14.space(360.nm, projection).output("M14.S.1", "M14 min space 360nm")
+m14.with_area(0 .. 0.518400).output("M14.A.1", "M14 min area 518400nm2")
+v12.width(360.nm).output("V12.W.1", "V12 min width 360nm")
+v12.space(340.nm).output("V12.S.1", "V12 min spacing 340nm")
+(v12 - m13).output("V12.AUX.1", "V12 must be inside the upper metal")
+(v12 - m12.sized(160.nm)).output("V12.AUX.2", "V12 landing on the lower metal")
+v13.width(360.nm).output("V13.W.1", "V13 min width 360nm")
+v13.space(340.nm).output("V13.S.1", "V13 min spacing 340nm")
+(v13 - m14).output("V13.AUX.1", "V13 must be inside the upper metal")
+(v13 - m13.sized(160.nm)).output("V13.AUX.2", "V13 landing on the lower metal")
 </text>
 </klayout-macro>

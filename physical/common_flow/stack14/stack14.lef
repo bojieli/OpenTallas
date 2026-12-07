@@ -4,8 +4,8 @@
 # ASSUMPTION: M13 (V), M14 (H): thick, pitch 720 nm, width 360, spacing 360, thickness 850 nm, 0.022 ohm/sq, C 0.20 fF/um, max width 12 um, cut 360 nm / spacing 340; V12 about 1 ohm, V13 0.5 ohm.
 # ASSUMPTION: ASAP7 Pad stays above M14 and is not routed; V9 now joins M9-M10, V14 joins M14-Pad.
 # ASSUMPTION: GDS numbers M10..M14 = 110,120,130,140,150 /0 (pin /251, label /2); cuts V10..V14 = 115..155 /0.
-# ASSUMPTION: KLayout DRC: added width / spacing rules only for M10-M14 (no end-of-line, area or enclosure deck above M9).
-# ASSUMPTION: OpenRCX has NO rules above M9: a stack14 kit sets RCX_RULES empty (final report uses estimates). Stage 2 extraction is NOT built.
+# ASSUMPTION: KLayout DRC: M10/M12 copy the M8 rules, M11 the M9 rules, V10/V11 the V8 rules (width, spacing, area, edge length, cut size, spacing, enclosure); V9 joins M9-M10; M13/M14 width/space 360 nm, area 0.5184 um2; V12/V13 360 nm cut, spacing 340.
+# ASSUMPTION: OpenRCX: no field solver. stack14.rcx.rules borrows the M8 / M9 tables for M10-M14 at equal relative layer distance; M13/M14 resistance scaled to 0.061 ohm/um, their capacitance unchanged. Parasitics above M9 are estimates, not characterised.
 # ASSUMPTION: Die PG reaches a block's M7 straps by via stacks: one per M7 strap per 4.32 um, a (strap width) x 0.20 um pad on every block signal layer from M8 up; x = the block's OWN M7 strap positions (core origin + stripe offset), y = 2.16 + 4.32k with 4.411 <= y <= H - 4.411; the die clock reaches each block tap pin (M7 in exported views) by a 0.40 x 0.40 um pad on M8 and up. IR drop of thick-only die PG is NOT analysed.  Views routed before stack14 hold M8 under the pad sites and cannot take stacks.
 # BSD 3-Clause License
 # 

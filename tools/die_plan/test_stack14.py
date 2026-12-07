@@ -71,7 +71,7 @@ def test_patch_removes_die_reservation_and_is_idempotent(tmp_path):
     pdn = (k / "pdn.tcl").read_text()
     assert "GRANT" not in pdn and "set keep 1" in pdn and "{M8 M9 M10 M11 M12}" in pdn and "{10.000 20.000}" in pdn
     cfg = (k / "config.mk").read_text()
-    assert "MAX_ROUTING_LAYER = M12" in cfg and "TECH_LEF = /work/stack14.lef" in cfg and "override export RCX_RULES =\n" in cfg
+    assert "MAX_ROUTING_LAYER = M12" in cfg and "TECH_LEF = /work/stack14.lef" in cfg and "override export RCX_RULES = /work/stack14.rcx.rules\n" in cfg
     assert not (k / "m8_grant.json").exists() and (k / "m8_grant.json.pre_stack14").exists()
     snap = [(k / n).read_text() for n in ("config.mk", "pdn.tcl", "make_tracks.tcl", "setRC_rcx.tcl")]
     S.patch(k, [(10.0, 20.0)])
@@ -86,3 +86,28 @@ def test_block_keeps_its_own_max_layer(tmp_path):
     assert "MAX_ROUTING_LAYER = M9" in (k / "config.mk").read_text() and "{M8 M9}" in pdn and "M10" not in pdn
     # sites follow the pdngen core origin and stay inside the S / N edge margin; clock pads start at M8
     assert "getCoreArea" in pdn and "$s14_cx + 8.448" in pdn and "$y < 4.411" in pdn and "$s14_ym - 4.411" in pdn
+
+
+def test_drc_deck_and_rcx_cover_the_added_layers():
+    drc = (F / "stack14.lydrc").read_text()
+    for rule in ("M10.S.1", "M11.A.1", "M12.W.1", "V10.S.1-2", "V11.M12.EN.1", "V9.M10.EN.2", "M14.A.1", "V13.S.1"):
+        assert '"%s"' % rule in drc, rule
+    assert "(v9 - pad)" not in drc
+    rcx = (F / "stack14.rcx.rules").read_text()
+    assert "LayerCount 15\n" in rcx and all("Metal %d RESOVER 0\n" % i in rcx for i in range(1, 16))
+    assert rcx.count("DIST count") == rcx.count("END DIST\n")
+
+
+def test_abstract_pads_are_cut_from_obstructions_only():
+    pads = S.pad_rects((100.0, 100.0), (0.288, 0.096, 8.64, 8.448), 4.32, [(50.0, 50.0)])
+    assert abs(pads[0][0] - (12.768 - 0.144)) < 1e-6 and min(p[1] for p in pads) > 4.411
+    lef = "MACRO t\n  PIN a\n      RECT 0 0 100 100 ;\n  END a\n  OBS\n    LAYER M7 ;\n      RECT 0 0 100 100 ;\n    LAYER M8 ;\n      RECT 0 0 100 100 ;\n  END\nEND t\n"
+    out, touched = S.fix_abstract_lef(lef, pads)
+    assert touched == {"M8": 1} and out.count("RECT 0 0 100 100 ;") == 2
+    obs = [tuple(map(float, x.split()[1:5])) for x in out.split("LAYER M8 ;")[1].split("\n") if x.strip().startswith("RECT")]
+    area = sum((c - a) * (d - b) for a, b, c, d in obs)
+    cut = 10000 - area
+    assert 0 < cut < 100
+    for a, b, c, d in pads:                              # no obstruction left inside a pad
+        assert not any(x0 < c - 1e-6 and x1 > a + 1e-6 and y0 < d - 1e-6 and y1 > b + 1e-6 for x0, y0, x1, y1 in obs)
+    assert S.fix_abstract_lef(out, pads)[1] == {}        # idempotent
