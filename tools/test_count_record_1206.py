@@ -1,4 +1,4 @@
-"""S1-TALLY 12-06: the hub any-plan count needs a readable record and counts a module-named unit with its signed type."""
+"""S1-TALLY 12-06 (unified counter): the any-plan count needs a readable record and counts a module-named unit with its signed type."""
 import base64
 import gzip
 import hashlib
@@ -20,6 +20,8 @@ def row(el, rid, meta):
 def test_row_needs_a_readable_record_only_when_the_listing_carries_bodies(tmp_path, monkeypatch):
     monkeypatch.setattr(H, "COORD", tmp_path)
     monkeypatch.setattr(H, "STATE", tmp_path)
+    monkeypatch.setattr(H, "index_record_counts", lambda listing, row: True)
+    monkeypatch.setattr(H, "revoked_odb_shas", lambda coord: set())
     raw = json.dumps({"verdict": "SIGNED"}).encode()
     rid = hashlib.sha256(raw).hexdigest()
     blob = base64.b64encode(gzip.compress(raw)).decode()
@@ -37,4 +39,4 @@ def test_module_named_unit_of_a_signed_type_is_not_deferred():
     cache = {"plans": {"p": {"die": "s81", "plan_types": {"hd_ctl_n": "mod_strip"}, "signed_types": {"hd_ctl_n": []}}}}
     assert H.any_plan_members(cache, [("s81", "mod_strip", "t")]) == {"defer": {}, "retired": {}}
     cache["plans"]["p"]["signed_types"] = {}
-    assert list(H.any_plan_members(cache, [("s81", "mod_strip", "t")])["defer"]) == [("s81", "mod_strip")]
+    assert list(H.any_plan_members(cache, [("s81", "mod_strip", "t")])["defer"]) == [("s81", "hd_ctl_n")]      # under its type name

@@ -12,6 +12,24 @@ def load(name):
     return m
 
 
+def row_state(tmp_path, listing, row):
+    """why the unified counter (index_row_states) does not count this one INDEX row, or None"""
+    head = "die\telement\tkind\trecord\tdb\trtx_db\tsize\tsha256\tpack\tmeta\tstatus\tsrc"
+    (tmp_path / "lanes").mkdir(exist_ok=True)
+    idx = tmp_path / "i.json"
+    idx.write_text(json.dumps(dict(listing, agidock_index_tsv=head + "\n" + "\t".join(row))))
+    C = load("count_hourly")
+    C.COORD, C.STATE, C.HOME = tmp_path, tmp_path, tmp_path
+    C.revoked_odb_shas = lambda coord: set()
+    C.index_record_counts = lambda listing, row: True
+    if (tmp_path / "pass").exists():
+        C.merged_drc_gate.load_passed = lambda path: {"odsha", "odbA"}
+    return [why for _, why in C.index_row_states(idx)][0]
+
+
+MISSING = "merged-layout DRC pass missing (latest verdict of this database)"
+
+
 def rec(generated, lib="ot_nhb_zh"):
     return {"generated": generated, "verdict": "SIGNED", "corners": {"tt": {"macro_libs": ["/k/%s_tt.lib" % lib]}}}
 
@@ -26,24 +44,23 @@ def test_current_plan_record_waits_for_a_pass():
     compile(P.SCAN_PY, "scan", "exec")
 
 
-def test_any_plan_row_waits_for_a_pass():
-    C = load("count_hourly")
+def test_any_plan_row_waits_for_a_pass(tmp_path):
     f = ["s81", "x", "t", "", "/db", "/rtx", "1", "odsha", "p", "/m/signoff.json", "ARCHIVED-BOTH", ""]
     new = {"agidock_signoffs": {"/m/signoff.json": rec("2026-12-01T00:00:00")}}
-    assert C.merged_drc_pending(new, f, set())
-    assert not C.merged_drc_pending(new, f, {"odsha"})
-    assert not C.merged_drc_pending({"agidock_signoffs": {"/m/signoff.json": rec("2026-11-01T00:00:00")}}, f, set())
-    assert not C.merged_drc_pending({}, f, set())
+    assert row_state(tmp_path, new, f) == MISSING
+    assert row_state(tmp_path, {"agidock_signoffs": {"/m/signoff.json": rec("2026-11-01T00:00:00")}}, f) is None
+    (tmp_path / "pass").write_text("")
+    assert row_state(tmp_path, new, f) is None
 
 
-def test_any_plan_uses_utc_for_merged_drc_cutoff():
-    C = load("count_hourly")
+def test_any_plan_uses_utc_for_merged_drc_cutoff(tmp_path):
     row = ["s81", "x", "t", "", "/db", "/rtx", "1", "odsha", "p", "/m/signoff.json", "ARCHIVED-BOTH", ""]
     before = {"agidock_signoffs": {"/m/signoff.json": rec("2026-11-30T01:29:59-08:00")}}
     after = {"agidock_signoffs": {"/m/signoff.json": rec("2026-11-30T01:53:03-08:00")}}
-    assert not C.merged_drc_pending(before, row, set())
-    assert C.merged_drc_pending(after, row, set())
-    assert not C.merged_drc_pending(after, row, {"odsha"})
+    assert row_state(tmp_path, before, row) is None
+    assert row_state(tmp_path, after, row) == MISSING
+    (tmp_path / "pass").write_text("")
+    assert row_state(tmp_path, after, row) is None
 
 
 def test_failed_database_is_held_in_every_directory(tmp_path):
