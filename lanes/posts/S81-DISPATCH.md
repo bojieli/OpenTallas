@@ -41,3 +41,4 @@
 - 2026-12-07 02:28 PST [S81-DISPATCH serdes] serdes__t15__cla3d02796 relaunched, rt f97a294f14e3, spec /home/ubuntu/coord/autopilot/private_specs/S81-DISPATCH/s81_serdes__t15__cla3d02796_1207022841/spec.json
 - 2026-12-07 02:35 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t51 attempt_6: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t51.attempt_6.epyc7.1796639483
 - 2026-12-07 02:35 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t66 attempt_2: class=CHANNEL row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t66.attempt_2.epyc9.1796639155
+- 2026-12-07 02:47 PST [S81-DISPATCH export] epyc9 backfill /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/clock-seat-native-rcx/kit log /srv/opentallas-scratch2/claude/S81-DISPATCH/exp/d171a39d7e5a.log
