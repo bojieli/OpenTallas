@@ -48018,6 +48018,7 @@
     "slw_su_c__cl92142dac@5": "SAME-INPUTS: FLEET 12-07: preflight hook_sources grt_pg_replay.tcl not staged; tool fix 1864f068140 is on main"
    },
    "gen_hosts": [
+    "epyc14",
     "epyc8",
     "epyc10",
     "epyc13"
@@ -48903,6 +48904,7 @@
     "epyc8"
    ],
    "gen_hosts_base": [
+    "epyc14",
     "epyc8",
     "epyc9",
     "epyc10",
