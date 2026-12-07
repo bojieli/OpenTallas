@@ -1721,3 +1721,11 @@
   NO-PROGRESS epyc10 mgd run stage 13.5 h job 13.5 h: no new meaningful log line for 6.3 h; last: bash: line 1:  1477 Killed                  klayout -b -r /out/beol.lydrc -rd in_gds=$f -rd report_f
   NO-PROGRESS epyc10 tiles plan stage 12.1 h job 12.1 h: no new meaningful log line for 11.9 h; last: DRD_SEAMS {"nets": 189766, "crossing_nets": 13900, "seam_terminals": 14339, "thin_terminals": 195, "
   NO-PROGRESS epyc7 merge2 fresh stage 11.5 h job 11.5 h: no new meaningful log line for 11.5 h; last: [INFO DRT-0177] GCELLGRID Y 0 DO 1642 STEP 10800 ;
+- 2026-12-06 23:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-06 23:52 PST: 449 running jobs, PROGRESSING 430, PLATEAU 0, SLOW 12, NO-PROGRESS 7 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv; hosts without report ['epyc13']
+  NO-PROGRESS epyc7 merge fresh stage 14.5 h job 14.5 h: no new meaningful log line for 14.5 h; last: [INFO DRT-0177] GCELLGRID Y 0 DO 1642 STEP 10800 ;
+  NO-PROGRESS epyc9 kit 5_2_route stage 14.5 h job 14.5 h: no new meaningful log line for 12.0 h; last: elapsed time = 07:30:03, memory = 30169.96 (MB).
+  NO-PROGRESS epyc9 mgd deck_pin stage 13.6 h job 13.6 h: last event 13.6 h ago, log write 13.6 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 tiles plan stage 13.1 h job 13.1 h: no new meaningful log line for 12.9 h; last: DRD_SEAMS {"nets": 189766, "crossing_nets": 13900, "seam_terminals": 14339, "thin_terminals": 195, "
+  NO-PROGRESS epyc7 merge2 fresh stage 12.5 h job 12.5 h: no new meaningful log line for 12.5 h; last: [INFO DRT-0177] GCELLGRID Y 0 DO 1642 STEP 10800 ;
+  NO-PROGRESS epyc7 short_scan.py drt stage 11.0 h job 11.0 h: drt_violations best 64 last 67 rows 16 window-gain 0.0%; stagnant 7.2 h; last event 0.2 h ago, log write 0.1 h ago (1131 lines)
+  NO-PROGRESS epyc7 patch.py drt stage 11.0 h job 11.0 h: drt_violations best 45 last 47 rows 18 window-gain 0.0%; stagnant 7.0 h; last event 0.0 h ago, log write 0.0 h ago (1243 lines)
