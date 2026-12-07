@@ -8,3 +8,9 @@
 - 2026-12-06 23:44 PST [watch] column wave: {'RUNNING': 191, 'FAIL': 1, 'ENQUEUED': 5, 'CANCELLED': 5} running stages [('place', 124), ('gen_lint', 24), ('gen', 17), ('kit_rtl', 14), ('preflight', 5)] top fails [(('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 1)]
 - 2026-12-07 00:11 PST [watch] SPINE END epyc7 TILES2/sp2/h9r2/kit/gen | stage rc 0 loved-redfish 08:05:18 | router 0 | export /srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/export_gen2/7072f0410d375385
 - 2026-12-07 00:11 PST [watch] column wave: {'RUNNING': 184, 'FAIL': 2, 'ENQUEUED': 10, 'CANCELLED': 6} running stages [('place', 138), ('kit_rtl', 13), ('gen', 12), ('gen_lint', 8), ('preflight', 7)] top fails [(('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+- 2026-12-07 00:15 PST [watch] SPINE END epyc7 TILES2/sp/h9r1/kit/gen | stage rc 0 loved-redfish 08:12:44 | router 0 | export /srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/export_gen2/197db3da45d496f7
+- 2026-12-07 00:25 PST [watch] representative spine: BUILD_FAIL h9r2c609
+- 2026-12-07 00:25 PST [watch] representative spine: BUILD_FAIL h9r1c4a4
+- 2026-12-07 00:25 PST [watch] representative spine: BUILD_FAIL h9r2c1f0
+- 2026-12-07 00:25 PST [watch] representative spine: BUILD_FAIL h9r2c48a
+- 2026-12-07 00:25 PST [watch] representative spine: BUILD_FAIL h9r2c116
