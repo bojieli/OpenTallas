@@ -242,3 +242,30 @@ def test_tcl_reads_arrivals_only_after_a_timing_update_and_with_wire_rc():
     run = s[s.index("proc run {} {"):]
     assert run.index("set_propagated_clock") < run.index("wire_rc") < run.index("estimate_parasitics -placement")
     assert "S2_NO_WIRE_RC" in s and "/work/setRC_rcx.tcl" in s
+
+
+def test_scan_selects_routed_unsigned_kits_only():
+    import stage2_scan as SC
+    assert SC.kit_of("/s/claude/L/k/run/results/asap7/dp_x/base/6_final.odb") == "/s/claude/L/k"
+    assert SC.kit_of("/s/claude/autopilot/closed/qc/x__1/base/6_final.odb") is None
+    assert SC.decide("/s/claude/L/k", True, False, "NOT SIGNED", False) == (True, "routed, not signed off")
+    assert SC.decide("/s/claude/L/k", True, False, None, False)[0]                       # stage-1 kit: no timing sign-off yet
+    assert not SC.decide("/s/claude/L/k", True, False, "SIGNED", False)[0]
+    assert not SC.decide("/s/claude/L/k", True, True, "NOT SIGNED", False)[0]
+    assert not SC.decide("/s/claude/L/k", True, False, "NOT SIGNED", True)[0]
+    assert not SC.decide("/s/claude/L/k", False, False, None, False)[0]
+    assert not SC.decide("/s/claude/GATE-HOLES/tmp3/popen-gw0/test_x0/claude/k/work", True, False, None, False)[0]
+    ps = "bash /rt/tools/die_plan/stage2_queue.sh /s/claude/L/k 48\npython3 -I /rt/tools/die_plan/stage2_close.py run --kit /s/claude/M/k2 --base /b\nsleep 5\n"
+    assert SC.live_kits(ps) == {"/s/claude/L/k", "/s/claude/M/k2"}
+
+
+def test_scan_dry_run_finds_and_starts_nothing(tmp_path, capsys):
+    import stage2_scan as SC
+    base = tmp_path / "L" / "k" / "run" / "results" / "asap7" / "dp_x" / "base"
+    base.mkdir(parents=True)
+    (base / "6_final.odb").write_bytes(b"x" * (2 << 20))
+    (tmp_path / "L" / "k" / "config.mk").write_text("x\n")
+    assert SC.find_routed(str(tmp_path), 9) == [str(tmp_path / "L" / "k")]
+    assert SC.main(["--root", str(tmp_path), "--dry"]) == 0
+    out = capsys.readouterr().out
+    assert "STAGE2-SCAN would queue" in out and not (tmp_path / "L" / "k" / "s2close.queue.log").exists()
