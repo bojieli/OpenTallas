@@ -55,6 +55,10 @@ class Plan(unittest.TestCase):
         self.assertIn("old", run)
         self.assertLessEqual(sum(j["threads"] for j in jobs if j["key"] in run), 64)
 
+    def test_named_priority_runs_first_inside_the_cap(self):
+        jobs = [J("a", stage=6, type="a"), J("b", stage=6, type="b"), dict(J("diag", stage=5, late=True, running=False), first=True)]
+        self.assertEqual(F.plan(jobs, 16, 0), {"diag", "a"})
+
     def test_running_keeps_its_slot(self):
         run = F.plan([J("paused", type="a", running=False, age=999), J("running", type="b")], 8, 0)
         self.assertEqual(run, {"running"})
@@ -72,6 +76,24 @@ class Parse(unittest.TestCase):
         for c in ("env OT_HEAVY_STAGE=2 python3 stage2_close.py", "docker run --name kv-1-lec x", "python3 /w/MERGED-DRC/merged_drc_record.py"):
             self.assertTrue(F.LATE_RE.search(c), c)
         self.assertNotEqual(F.stage_rank("bash -c export PATH=/x; run"), 7)
+
+    def test_disabled_lec_is_not_late(self):
+        self.assertFalse(F.late_of("bash -c OT_STAGE=1 OT_LEC_ASYNC=0 bash gen.sh"))
+        self.assertFalse(F.late_of("env OT_LEC_ASYNC=0 python3 gen_kit.py --out k"))
+        self.assertTrue(F.late_of("env OT_HEAVY_STAGE=2 python3 x.py"))
+        self.assertTrue(F.late_of("docker run --name kv-1-lec img"))
+
+    def test_pre_generation_leaf_is_typed(self):
+        units = {"ot_s81sl_leaf__t69", "ot_s81sl_leaf__t3", "col_h9_r1__t1__pvab"}
+        self.assertEqual(F.unit_in("bash /s/CODEX3-HICHAIN/t69-native/gen.sh", units), "ot_s81sl_leaf__t69")
+        self.assertEqual(F.unit_in("bash /s/CODEX3-HICHAIN/t3-stretch-160/gen.sh", units), "ot_s81sl_leaf__t3")
+        self.assertEqual(F.unit_in("gen_kit.py --type col_h9_r1__t1__pvab --out x", units), "col_h9_r1__t1__pvab")
+        self.assertIsNone(F.unit_in("bash /s/other/t999/gen.sh", units))
+
+    def test_die_prep_is_not_a_tile(self):
+        self.assertTrue(F.DIEPREP_RE.search("drdfull_s81_route_prep"))
+        self.assertFalse(F.TILE_RE.search("python3 tools/die_region_drt/region_drt.py full run.sh"))
+        self.assertTrue(F.TILE_RE.search("-v /s/DIE-S1-OTHERS/qc_tiles/t/t39_10:/work"))
 
     def test_done_names(self):
         t = "# h\ndie\tunit\tkind\tstage1\nS81\ta\ttype\tno\nS81\tb\ttype\trouted\n"

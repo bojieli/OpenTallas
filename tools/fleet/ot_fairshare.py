@@ -18,7 +18,7 @@ Memory admission is untouched: a newly admitted job that does not fit the cap is
                                              mem_hold_gb gets a FAIRSHARE-MEM line in ot-run held_hosts (no NEW job) until
                                              mem_release_gb: paused jobs keep their memory
 
-Order of who runs: 0. rotation (up to rotate_share of the cap: jobs paused longer than max_pause_s, for rotate_s); 1. die / gate jobs, up to DIE_SHARE of the cap; 2. everything else by (tier, stage, already running,
+Order of who runs: jobs whose container / unit name matches ~/.config/ot-fairshare/conf.json "priority" come first (inside the cap); 0. rotation (up to rotate_share of the cap: jobs paused longer than max_pause_s, for rotate_s); 1. die / gate jobs, up to DIE_SHARE of the cap; 2. everything else by (tier, stage, already running,
 age).  tier 0 = the best build of each open type; 1 = unnamed; 2 = duplicate arm of an open type; 3 = die route tiles (until a tile set is listed in conf tiles_clean), stage-2/3,
 diagnostic, or type already exported at stage 1.  stage: export > detail route > GRT > CTS > detail place > global place >
 floorplan > synth.  A job with no tool process and no CPU (waiter, wrapper) counts 0 and is never paused; a job holding a
@@ -34,6 +34,7 @@ CONF = os.path.join(CONF_DIR, "conf.json")
 STATE = os.path.join(STATE_DIR, "state.json")
 BEAT = os.path.join(STATE_DIR, "heartbeat")
 DONE = os.path.join(STATE_DIR, "stage1_done.txt")
+UNITS = os.path.join(STATE_DIR, "units.txt")
 HEAVY_D = "/var/tmp/ot-heavy"
 def fleet(ot_run=None):
     """the build hosts = ot-run's own HOSTS table (a new host, e.g. epyc14, joins by being listed there); localhost = the hub"""
@@ -47,13 +48,15 @@ def fleet(ot_run=None):
             pass
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
 DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=300, mem_hold_gb=64, mem_release_gb=128, hub_hold_gb=100, hub_release_gb=180,
-                max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, tiles_clean=[])
+                max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, tiles_clean=[], priority=[],
+                never_pause=["LAYERS-M10M11/kit_", "layers-hg-", "layers-pv-", "/dev/shm/CODEX-X/kit"])   # OWNER layer test (real kits + pv/hg arms); 40 h near-clean route
 
 TOOL_RE = re.compile(r"(^|/)(openroad|yosys|yosys-abc|klayout|strm2|verilator_bin\w*|cc1plus|cc1|vvp|sta|V[\w]+)( |$)")
 LATE_RE = re.compile(r"OT_HEAVY_STAGE=[23]|stage[23](?![0-9])|s2close|hold_eco|eco_loop|(?<![a-z])lec(?![a-z])|equiv_|mdrc|merged[_-]drc|drc_deck|clk_rebal|clkrebal|"
                      r"[/_-]diag[/_.-]|PG-AUDIT", re.I)   # matched on the job's COMMAND only: kits name these words in env and hooks
 DIE_RE = re.compile(r"DIE-S1|die_region|DIE-|/die[-_]|die_r0|[/_-]gate|gate[/_.-]|bind[_.-]|[_/-]bind|compose|latcheck|merge3|HEAD-FULL|die_ci")   # the unit command only
-TILE_RE = re.compile(r"qc_tiles|/tiles[/_]|_tiles_|tiles\.py|region_drt|die_region|htree_\w+/tiles|/drt\.tcl")   # die-level route tiles
+TILE_RE = re.compile(r"qc_tiles|/tiles[/_]|_tiles_|tiles\.py|htree_\w+/tiles|/work/drt\.tcl")   # die route TILES only, not the die GRT / prep job
+DIEPREP_RE = re.compile(r"drdfull|region_drt\.py (full|prep)|route_prep")                     # the ONE die checkpoint job: die level
 KIT_RE = re.compile(r"/items/|run_kit\.sh")
 STAGES = [(7, r"final_report|odb_short|short_scan|pg_connectivity|\bdrv\b|export_v|export\.tcl|6_report"), (6, r"detail_route|drt\.tcl|\bdrt\b|5_2_route"),
           (5, r"global_route|grt|tapbal_grt"), (4, r"\bcts\b|cts\.tcl"), (3, r"detail_place|resize|3_4|3_5"), (2, r"global_place"),
@@ -155,6 +158,27 @@ def stage_rank(text):
     return 1
 
 
+def late_of(cmd):
+    """stage-2/3 or diagnostic work, from the job's command.  Environment settings are not work (OT_LEC_ASYNC=0 switches LEC
+    OFF); only OT_STAGE / OT_HEAVY_STAGE say which stage runs, and stage 1 declared there wins"""
+    head = cmd[:1500]
+    if re.search(r"\b(OT_HEAVY_STAGE|OT_STAGE)=[23]\b", head):
+        return True
+    if re.search(r"\b(OT_HEAVY_STAGE|OT_STAGE)=1\b", head):
+        return False
+    return bool(LATE_RE.search(re.sub(r"(?<![\w-])[A-Z][A-Z0-9_]{2,}=(\"[^\"]*\"|'[^']*'|\S*)", " ", head)))
+
+
+def unit_in(text, units):
+    """the plan unit a job names: for pre-generation jobs that have no ORFS design path yet"""
+    named = [u for u in set(re.findall(r"[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*(?:__[A-Za-z0-9_]+)+|kv3_\w+|hd_\w+", text)) if u in units]
+    if named:
+        return max(named, key=len)
+    m = re.search(r"(?:HICHAIN|LEAFREP|leaf)[^ ]{0,60}?[/_-](t\d+)(?![0-9a-z])", text)
+    u = "ot_s81sl_leaf__" + m.group(1) if m else None
+    return u if u in units else None
+
+
 def scrub(text):
     """drop base64 blobs (ot-job specs): random text must not match a classifier"""
     return re.sub(r"[A-Za-z0-9+=]{120,}|--spec-b64 \S+", " ", text)
@@ -172,7 +196,7 @@ def type_of(text):
 def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0):
     """jobs: dict(key, threads, stage, type, die, late, idle, locked, running, age).  -> set of keys that run"""
     run, used = set(), 0
-    for j in jobs:                                   # never paused: idle (counts 0) and lock holders
+    for j in sorted(jobs, key=lambda j: not (j["idle"] or j["locked"])):   # never paused: idle (counts 0), lock holders
         if j["idle"] or j["locked"]:
             run.add(j["key"])
             used += 0 if j["idle"] else j["threads"]
@@ -190,12 +214,15 @@ def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0
         else:
             j["tier"] = 0 if best.get(j["type"]) == j["key"] else 2
     rest.sort(key=lambda j: (j["tier"],) + order(j))
+    for j in rest:                                   # named by the coordinator (conf "priority"): first, inside the cap
+        if j.get("first") and used + j["threads"] <= cap:
+            run.add(j["key"]); used += j["threads"]
     # rotation: nothing stays paused for ever.  A job in its rotation quantum, then the longest-paused ones past
     # max_pause_s, take up to rotate_share of the cap ahead of every priority
     rot, rot_used = int(cap * rotate_share), 0
     due = [j for j in rest if j.get("boost") or (max_pause_s and j.get("paused_for", 0) > max_pause_s)]
     for j in sorted(due, key=lambda j: (not j.get("boost"), -j.get("paused_for", 0), j["key"])):
-        if rot and used + j["threads"] <= cap and (rot_used + j["threads"] <= rot or rot_used == 0):
+        if rot and j["key"] not in run and used + j["threads"] <= cap and (rot_used + j["threads"] <= rot or rot_used == 0):
             run.add(j["key"]); used += j["threads"]; rot_used += j["threads"]
             j["rotated"] = True
     reserve, die_used = int(cap * die_share), 0
@@ -307,6 +334,7 @@ def inventory(prev_cpu):
                 j["now"] = j.get("now", "") + " " + a[:600]
         j["cthreads"] += t
     blockers = lock_blockers()
+    units = set(rd(UNITS).split())
     now, up = time.time(), float(rd("/proc/uptime").split()[0])
     tck = os.sysconf("SC_CLK_TCK")
     cpu_now = {}
@@ -335,10 +363,12 @@ def inventory(prev_cpu):
         j["text"], j["cmd"] = scrub(j["text"]), scrub(j["cmd"])
         cur = j.get("now") or j["text"]
         j["stage"] = stage_rank(cur)
-        j["type"] = type_of(j.get("now", "") + " " + j["text"])
-        j["late"] = bool(LATE_RE.search((j["cmd"] or j["text"])[:1500]))
+        j["type"] = type_of(j.get("now", "") + " " + j["text"]) or unit_in((j["cmd"] or "")[:4000] + " " + j["text"][:4000], units)
+        j["late"] = late_of(j["cmd"] or j["text"])
         j["tile"] = not KIT_RE.search(j["cmd"]) and not j["type"] and bool(TILE_RE.search(j["text"][:6000]))
-        j["die"] = not j["tile"] and not KIT_RE.search(j["cmd"]) and bool(DIE_RE.search(j["cmd"]))
+        prep = bool(DIEPREP_RE.search(j["cmd"] + " " + " ".join(j["containers"])))
+        j["tile"] = j["tile"] and not prep
+        j["die"] = prep or not j["tile"] and not KIT_RE.search(j["cmd"]) and bool(DIE_RE.search(j["cmd"]))
     return jobs, cpu_now
 
 
@@ -408,9 +438,12 @@ def _tick(prev_cpu, dry):
             j["threads"] = max(j["threads"], s["paused"][k].get("threads", 1))
         j["running"] = not ours
         j["locked"] = j["locked"] or bool(exempt & set(j["units"] + j["containers"])) or (ours and stop_requested(j["pids"]))
+        j["first"] = any(x in n for x in c["priority"] for n in j["containers"] + j["units"])
         j["paused_for"] = now - s["paused"][k]["since"] if ours else 0
         j["boost"] = s.get("boost", {}).get(k, 0) > now
         j["tile"] = j["tile"] and not any(x in j["text"] for x in c["tiles_clean"])
+        if any(x in j["text"] or x in j["cmd"] or x in " ".join(j["containers"]) for x in c["never_pause"]):
+            j["locked"] = True
         if ours and set(s["paused"][k].get("containers", [])) - containers_now:
             j["locked"] = True        # a container of a paused job was stopped from outside (a cancel): let it finish
         items.append(j)
@@ -542,9 +575,10 @@ def on_host(h, args, inp=None):
 
 
 RUN_SH = r"""#!/bin/sh
-# ot-fairshare launcher: the promoted runtime copy, else the installed one; `sg docker` where the user manager predates the group
+# ot-fairshare launcher: the promoted runtime copy, or the installed one when it is newer (a fix ahead of promotion); `sg docker` where the user manager predates the group
 f=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/ot_fairshare.py
-[ -f $f ] || f=$HOME/.local/lib/ot-fairshare/ot_fairshare.py
+i=$HOME/.local/lib/ot-fairshare/ot_fairshare.py
+{ [ ! -f $f ] || [ $i -nt $f ]; } && f=$i
 if docker version >/dev/null 2>&1; then exec /usr/bin/python3 -I $f "$@"; fi
 exec /usr/bin/sg docker -c "exec /usr/bin/python3 -I $f $*"
 """
@@ -595,6 +629,10 @@ def install():
         if rc:
             raise SystemExit("systemctl %s: %s" % (a, err))
     print("installed on", os.uname().nodename)
+
+
+def unit_names(tsv):
+    return sorted({p[1] for p in (l.split("\t") for l in tsv.splitlines()) if len(p) > 3 and p[0] != "die"})
 
 
 def done_names(tsv):
@@ -730,7 +768,12 @@ def main(argv=None):
     elif a.cmd == "install-hub":
         install_hub()
     elif a.cmd == "push-done":
-        names = "\n".join(done_names(rd(os.path.join(HOME, "coord/lanes/STAGE1-TALLY.tsv"))))
+        tally = rd(os.path.join(HOME, "coord/lanes/STAGE1-TALLY.tsv"))
+        names = "\n".join(done_names(tally))
+        every = "\n".join(unit_names(tally))
+        for h in fleet():
+            c = "mkdir -p ~/.local/state/ot-fairshare && cat > ~/.local/state/ot-fairshare/units.txt"
+            subprocess.run(["bash", "-c", c] if h == "localhost" else ["ssh", "-o", "ConnectTimeout=30", h, c], input=every, text=True, capture_output=True, timeout=120)
         if not names:
             raise SystemExit("no stage-1 tally")
         for h in fleet():
