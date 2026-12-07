@@ -32,7 +32,7 @@ case "$K" in
   */ot-jobs/*)
     if [ -f "$K/config.mk" ]; then
       S=$(dirname "${K%/ot-jobs/*}/x")/AUTO-CLOSE/snap/$(basename "$(dirname "$K")")
-      if [ ! -d "$S" ]; then mkdir -p "$(dirname "$S")" && { cp -al "$K" "$S" 2>/dev/null || { rm -rf "$S"; cp -a "$K" "$S"; }; }; fi
+      if [ ! -d "$S" ]; then mkdir -p "$(dirname "$S")" && { cp -al "$K" "$S" 2>/dev/null || cp -an "$K/." "$S/" 2>/dev/null; true; }; fi
       if [ -f "$S/config.mk" ]; then echo "STAGE2-QUEUE sealed job dir: working on the snapshot $S"; K=$S; cd "$K" || exit 2; fi
     fi ;;
 esac
