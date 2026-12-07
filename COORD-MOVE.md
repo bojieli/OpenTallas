@@ -189,3 +189,58 @@ N3 read the 8 scripts that exist only on intel2 (section 9 NOT READ).
 N4 C1 freeze -> C2 flip (~/coord here becomes /srv/opentallas-scratch2/claude/hub-coord; state copy list in section 9; touch
    ~/.config/ap-foreign/hosts with "intel2"; point ap-foreign-sync at ~/coord) -> C3 start one service at a time -> C4/C5.
 Until N4 the hub for everything except ot-copy-reaper is intel2.
+
+## 12. STATE 12-06 21:50 PST: flip NOT done, hub stays intel2.  Reason found in the rehearsal (read this before any further flip work)
+COORD order ~21:05: code first (hub identity one value), read the 8 intel2-only scripts, rehearse read-only, then one ~/coord flip if the
+preconditions hold; otherwise stay and say exactly why.
+
+DONE
+- Code, all on main with tests (no behaviour change on intel2):
+  caeb59e4ddbe foreign_drivers (driver units alive on the old hub; launch gate; no foreign stop).
+  1e503e225bb4 ot-run OT_RUN_HUB_REMOTE=1 (a client here sees intel2 as a build host).
+  8d1ba3ab8fe8 tools/fleet/ot_hub.py = the one hub identity (name: $OT_HUB_NAME | ~/.config/ot-hub/name | intel2; build_hosts with intel2) used by
+               fleet_live_sync, disk_rate, idle_fill, build_protected_live (OT_RUN_HUB_ALIAS), autoloop + adopt + adapters, physloop_enqueue,
+               kit_wave (HUB_DEFAULT, no hub="intel2"); autopilot / autopilot-aux / watchdog / noprog / stall-watch read the same OT_HUB_NAME.
+- The 8 intel2-only scripts: host_report.sh (intel2 by `bash -c`: one-line change to ssh), e9_free_post.sh (stopped by its stop file: dead),
+  refresh_guard_live.sh (builds protected.txt; the guard is running-only since 12-06, the list is read only with OT_GUARD_LEGACY=1: stays on
+  intel2, cannot narrow protection), retire_after.py (all ssh + ot-delete on the host: safe anywhere; tsv from 11-17), root_watch.sh (intel2's
+  own root disk: stays), s81-j6-r5 lbl_release_tick.sh and vis-reown census_sweep.py / agg.py: the files no longer exist (dead cron lines).
+- Rehearsal (21:23-21:36): one real `autopilot.py tick --dry-run` on this machine as hub "rtx", in a private mount namespace where ~/coord is a
+  hardlink copy of the standby tree, with PATH stubs that deny every launch / stop / delete / remote write / git write
+  (~/hub-standby/bin/rehearse-tick.sh, rbin/_stub.py; logs ~/hub-standby/log/rehearse-tick.2.log, rehearse-cmds.log).
+  Result: rc 0 in 754 s (intel2 ticks: 583-707 s); 0 ot-run and 0 systemd-run attempts; no stop of any unit; the 160 rows driven on intel2
+  logged "unit active ... alive: intel2:<pids>" exactly as intel2's own tick does; intel2 appears as a build host ("intel2=cpu 140/112").
+  The dry run is not dry: 99 commands were denied by the sandbox (tree / item syncs to hosts, coord git fetch, local docker ps).
+
+PRECONDITIONS
+ 1 no double launch: HOLDS (registry check section 10 + rehearsal above).
+ 2 delete protection never narrower: HOLDS as designed (fleet_live_sync stays the single writer on intel2 until the drain ends; this machine's
+   clients are in its list; guard is running-only so the protected lists do not matter).
+ 3 running agents' paths: tracked files (posts, ledgers, kit_wave.json, kit_wave_state.json, signed-store, handoff) flow both ways through
+   coord/state git (hub_git_sync.sh is a multi-clone merge); item dirs come back through ap-foreign-sync.  NOT covered: state-changing CLI a lane
+   runs on intel2 after the flip (kit_wave.py cancel-rows / struct / probe-plan / reclassify write intel2's copy only).
+
+WHY THE FLIP DID NOT HAPPEN (new blocker B5, measured on intel2 21:42)
+The wave / autopilot tick does not only coordinate: it uses the hub's DISK as fleet storage, and build hosts fetch from the hub by ssh.
+  /srv/opentallas-scratch2/claude/kw45                      373 GB  die source snapshots the tick reads plans from and syncs to gen hosts
+  /srv/opentallas-scratch2/claude/autopilot/admission_tools 140 GB  1153 bundles; the tick stages a new 194 MB bundle about every tick
+                                                                     (stage_admission_tools) and jobs fetch it from source_host "hub" = intel2
+  /srv/opentallas-scratch2/claude/autopilot/closed          164 GB  closed-kit archives, copied by a detached job "on localhost" = the hub
+A tick on this machine would (a) stage every admission bundle on localhost, where no build host can fetch it (hosts cannot ssh here, and "hub"
+resolves to intel2, which would not have it): every new job fails at admission; (b) archive closed kits onto localhost (GBs per kit; owner
+rule: no big trees here, tiny records only); (c) have no source snapshots to read plans from or to sync (373 GB).  None of the three stated
+preconditions covers this, but the flip would stop all new work, so the hub stays on intel2.
+
+OPTIONS (owner / COORD decision)
+ A  Storage-host split in code (recommended): the hub name stays the coordinator; a second value "wave storage host" (= intel2) for admission
+    staging, archive, review, source snapshots and item-sync relay; the tick runs those steps there over ssh.  Sites: autopilot.py
+    stage_admission_tools (:2501), archive (:4822), review (:4912), kit_wave.py admission (:11587-11623) and every local read of a kw45 tree.
+    Then section 11 N4 applies unchanged.  Size: several days of tool work with a second rehearsal.
+ B  Let localhost hold the wave storage (about 680 GB now, growing) and let build hosts pull from it: needs the owner to waive the
+    "no big trees on localhost" rule AND the SSH key change that was refused.
+ C  Leave the wave tick on intel2 for good (it is bound to fleet storage) and call the move done for the agent-facing part only.
+
+LEFT RUNNING (all harmless shadows; nothing on intel2 was stopped except ot-copy-reaper, moved 20:35)
+ localhost: ot-copy-reaper.timer (live), ap-foreign-sync.timer (registry + item-dir pull into ~/hub-standby/coord), hub-standby-sync.timer,
+ /srv/opentallas-scratch2/claude/rt -> standby tool tree.  No ~/.config/ot-hub, no ~/.config/ap-foreign/hosts (the two switches are OFF).
+ intel2: lane worktree /srv/opentallas-scratch2/claude/COORD-MOVE/wt + its holder process (48 h).
