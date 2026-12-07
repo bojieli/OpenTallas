@@ -115,3 +115,6 @@ CANCELDONE
 ## 2026-12-07 09:49 PST stage-1 PG checker missing in column kits (fixed)
 - h10_r1 example routed: router DRC 1 (M5 keep-out), short scan 0, but stage-1 record NOT-ROUTED because pg_connectivity.py was not in the kit (62 of 92 running column jobs lacked it).
 - Files added to all column kits/job dirs (addpg.sh, repeated every 15 min until tonight); root fix on main e06f62149c0 (toolcheck heals it, 2 tests). h10_r1 PG backfill running on epyc8.
+
+## 2026-12-07 10:03 PST h10_r1 flat routed for stage 1
+- col_h10_r1__t1__cl95b37463__pvf724da2a: router DRC 1, short scan 0, PG PASS, odb d18beabeea7ca93a (epyc8, kit stage1_bf_20261207_174645).
