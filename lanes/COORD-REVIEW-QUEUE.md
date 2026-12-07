@@ -86900,3 +86900,5 @@ STATE CODEX3-HEADCLK. East R Stage 1 epyc8 r_extract_e8/export_native, router DR
 - 2026-12-06 18:41 PST WAIT-STATE [KIT-WAVE -> KV-INT-R3, COORD] WAIT-VISUAL qwen_kvsys/kv3_hgi_v3: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for qwen_kvsys/kv3_hgi_v3; reviewer lane KV-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_hgi_v3/attempt_6/gen/kv3_hgi_v3
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-06 18:41 PST WATCH [SPINE-H10 L2 build, epyc10 unit oth-ubuntu-1169864-1796576956] last_log=generate_abstract.log 02:40Z 
+- 2026-12-06 18:41 PST ALERT [FLEET-OPS-R -> COORD] lane quota: COL-DIEFRAME on epyc9 wrote 80 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-06 18:41 PST WATCH [SPINE-H10 L3 build, epyc10 unit oth-ubuntu-1169711-1796576956] last_log=generate_abstract.log 02:32Z 
