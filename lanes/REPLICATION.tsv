@@ -1,21 +1,21 @@
-# REPLICATION.tsv 2026-12-07 02:05: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 430. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-07 03:03: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 429. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
-S81	leaf	75	1	0	74	floorplan 27; place 21; cts 19; grt 5; none 1	S81DISP-B-BUILDING 67; S81DISP-D-KIT-SWEPT-WHILE-ROUTE-HELD 4; S81DISP-D-INFRA-CAUSE-CAP 2	S81-DISPATCH 74
-S81	col_h9_r0	60	0	0	60	none 50; grt 4; cts 2; signoff 1; floorplan 1	S81DISP-C-COLUMN-FAMILY-HOLD+BIND-WAIT 49; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 11	COL-CREDIT 59; CODEX-X 1
+S81	leaf	75	1	0	74	cts 26; floorplan 23; place 17; grt 6; none 1	S81DISP-B-BUILDING 67; S81DISP-D-KIT-SWEPT-WHILE-ROUTE-HELD 4; S81DISP-D-INFRA-CAUSE-CAP 2	S81-DISPATCH 74
 S81	col_h9_r1	60	0	0	60	none 29; place 11; grt 7; synth 6; floorplan 5	S81DISP-C-COLUMN-FAMILY-HOLD+BIND-WAIT 60	COL-CREDIT 59; CODEX-W 1
-S81	col_h9_r2	60	6	0	54	none 26; place 23; route 2; floorplan 1; grt 1	S81DISP-C-COLUMN-FAMILY-HOLD+BIND-WAIT 54	COL-CREDIT 54
-S81	svc	24	0	0	24	floorplan 13; none 5; place 3; cts 1; grt 1	S81DISP-B-BUILDING 23; S81DISP-D-HELD-PRIVATE-M9-ROUTE 1	S81-DISPATCH 23; ATTEND 1
-S81	dsdv	41	21	21	20	place 8; none 6; cts 3; floorplan 2; synth 1	S81-PG-UNPOWERED 16; S81DISP-B-BUILDING 4	CODEX-Q 20
-S81	col_h10_r0	12	0	0	12	floorplan 5; none 3; place 2; cts 2	S81DISP-C-COLUMN-FAMILY-HOLD+BIND-WAIT 11; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 1	COL-CREDIT 12
-S81	col_h10_r1	12	0	0	12	place 4; floorplan 3; cts 3; none 2	S81DISP-C-COLUMN-FAMILY-HOLD+BIND-WAIT 11; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 1	COL-CREDIT 12
-S81	serdes	11	1	1	10	place 4; grt 2; synth 2; floorplan 1; none 1	S81DISP-B-BUILDING 6; S81DISP-D-KIT-STAGING-BUG 3; S81DISP-D-STALE-FOLLOWER-HOLD 1	CODEX-R 9; CLK-REBAL 1
-S81	slice-other	17	12	12	5	place 2; grt 1; none 1; cts 1	S81DISP-B-BUILDING 5	S81-DISPATCH 5
+S81	col_h9_r0	60	1	0	59	none 50; grt 4; cts 2; floorplan 1; synth 1	S81DISP-C-COLUMN-FAMILY-HOLD+BIND-WAIT 48; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 11	COL-CREDIT 59
+S81	col_h9_r2	60	8	0	52	none 26; place 18; cts 5; grt 2; floorplan 1	S81DISP-C-COLUMN-FAMILY-HOLD+BIND-WAIT 52	COL-CREDIT 52
+S81	svc	24	0	0	24	floorplan 10; none 6; place 5; cts 1; grt 1	S81DISP-B-BUILDING 23; S81DISP-D-HELD-PRIVATE-M9-ROUTE 1	S81-DISPATCH 23; ATTEND 1
+S81	dsdv	41	21	21	20	place 5; none 4; floorplan 4; cts 4; grt 2	S81-PG-UNPOWERED 16; S81DISP-B-BUILDING 4	CODEX-Q 20
+S81	col_h10_r0	12	0	0	12	cts 4; place 4; none 3; floorplan 1	S81DISP-C-COLUMN-FAMILY-HOLD+BIND-WAIT 11; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 1	COL-CREDIT 12
+S81	col_h10_r1	12	0	0	12	cts 6; place 4; none 2	S81DISP-C-COLUMN-FAMILY-HOLD+BIND-WAIT 11; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 1	COL-CREDIT 12
+S81	serdes	11	1	1	10	place 5; grt 2; floorplan 2; none 1	S81DISP-B-BUILDING 6; S81DISP-D-KIT-STAGING-BUG 3; S81DISP-D-STALE-FOLLOWER-HOLD 1	CODEX-R 9; CLK-REBAL 1
+S81	slice-other	17	12	12	5	cts 2; grt 1; none 1; place 1	S81DISP-B-BUILDING 5	S81-DISPATCH 5
 S81	other	76	73	73	3	none 2; grt 1	S81-PG-UNPOWERED 2; S81DISP-B-BUILDING 1	UNOWNED 2; S81-DISPATCH 1
 HEAD	hd	27	26	26	1	grt 1	HEAD-EAST-SPLIT 1	UNOWNED 1
-QC	cb	17	10	0	7	grt 2; cts 2; none 2; route 1	QC-CB-OLD-RECORD-HELD 2; QC-CB-RUNNING 2; QC-CB-OVERFLOW 1	QC-PUB 6; CLK-REBAL 1
-QC	su/st/fe/fw	123	118	117	5	grt 2; synth 1; none 1; cts 1	QC-SU_C-SEAT 3; UNCENSUSED/HELD 2	QC-PUB 5
-QC	other	55	54	54	1	grt 1	QC-COLL-STRUCT 1	QC-PUB 1
-KV	pv	32	1	1	31	none 22; floorplan 3; cts 2; synth 2; place 2	WAITS-FAMILY-ROUTE 18; UNCENSUSED/STAGE-FAIL 8; UNCENSUSED/RUNNING 3	KV-DIEPLAN 31
-KV	pc	24	0	0	24	place 10; floorplan 10; synth 3; grt 1	WAITS-FAMILY-ROUTE 24	CODEX-G3 24
-KV	hg/hgi	23	0	0	23	none 9; place 8; floorplan 3; cts 2; grt 1	WAITS-FAMILY-ROUTE 13; UNCENSUSED/RUNNING 9; KV-K2-ROUTABILITY 1	KV-DIEPLAN 23
-KV	hub/sys/cores	34	30	27	4	synth 3; place 1	WAITS-FAMILY-ROUTE 3; UNCENSUSED/STAGE-FAIL 1	KV-DIEPLAN 4
+QC	cb	17	10	0	7	grt 2; route 2; none 2; cts 1	QC-CB-OLD-RECORD-HELD 2; QC-CB-RUNNING 2; QC-CB-OVERFLOW 1	QC-PUB 6; CLK-REBAL 1
+QC	su/st/fe/fw	123	117	117	6	grt 3; floorplan 1; none 1; cts 1	QC-SU_C-SEAT 3; QC-SLECTL-HC-STATION 1; UNCENSUSED/RUNNING 1	QC-PUB 6
+QC	other	55	53	53	2	cts 1; unknown 1	QC-COLL-STRUCT 1; unknown 1	QC-PUB 1; NONE 1
+KV	pv	32	1	1	31	none 26; floorplan 2; cts 2; place 1	WAITS-FAMILY-ROUTE 17; UNCENSUSED/HELD 13; UNCENSUSED/RUNNING 1	KV-DIEPLAN 31
+KV	pc	24	0	0	24	floorplan 12; place 10; grt 1; synth 1	WAITS-FAMILY-ROUTE 24	CODEX-G3 24
+KV	hg/hgi	23	0	0	23	none 9; place 7; floorplan 4; cts 2; grt 1	WAITS-FAMILY-ROUTE 14; UNCENSUSED/STAGE-FAIL 3; UNCENSUSED/QUEUED 3	KV-DIEPLAN 23
+KV	hub/sys/cores	34	30	27	4	synth 2; floorplan 1; place 1	WAITS-FAMILY-ROUTE 3; UNCENSUSED/RUNNING 1	KV-DIEPLAN 4
