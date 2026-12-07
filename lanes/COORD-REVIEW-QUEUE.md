@@ -93778,3 +93778,14 @@ STATE CODEX3-QCSEAM | epyc8 w4-write-rotation unit oth-ubuntu-2010867-1796625547
     gen sle_fw_v3 failed KW_STAGE bind_plan
 - 2026-12-07 04:23 PST WATCH [STACK-TOOLS] s81pg die PG (all_stand-in_abstracts; GRT checkpoint, not stitched): build rc=0 {"m14_stripes": 6014, "m13_stripes": 1529, "vias_m13_m14": 13793109, "k": 4, "checked": true, "masters_without_list": 351, "instances": 809, "instances_off_row_lattice": 402, "instances_with_blocked_list": 54, "pin_rects": 252972, "pin_rects_without_contact": 4873, "stacks": 5956331, "slid": 9655, "no_free_y": 512}
 - 2026-12-07T04:24:01-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — job exited;     Completing 60% with 23553 violations. | epyc10 pvcd8810ba — Completing 80% with 6 violations. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
+## COL-CREDIT 2026-12-07 04:25 PST status (all composed tiers PROVISIONAL)
+| item | state (measured) |
+|---|---|
+| seam merge (reference h10_r2) | intel2, detail route 0th iteration since 03:28, 10:19 CPU-h at 04:23, no violation count; opens/shorts/PG not measured |
+| flat h9_r0 col_h9_r0_p3 pv1489a898 | launched, intel2 global placement 04:23 |
+| flat h10_r0 col_h10_r0_p4 pvcc166a6d | launched, epyc8 global route extra iteration 4/50 |
+| flat h10_r1 col_h10_r1 pvf724da2a | launched, epyc8 detail route 10 %, 3853 violations (iteration shown in log) |
+| spines routed + bound | h9r1 a (26) + b (27), h9r2 b (32) + c (9) + e (4) + a (3), h9r0c (3), h10_r2 four |
+| spines paused (R15) | h9r2 c48a (6, sign-off), h9r0a (detail route), epyc9 recut h9r0a/h9r0c; h9r1c4a4 stage-2 close |
+| spines stopped, not relaunched | h9r0b1, h9r0b2 (GRT overflow rising at iteration 21/40, exit 143) |
+| composed tiers (provisional) | 116 types fully bound; routed+DRC 113 (h10_r2 12, h9_r1 53, h9_r2 45, h9_r0 3); timing 12; all-signed 0 |

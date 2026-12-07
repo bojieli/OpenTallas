@@ -59,3 +59,15 @@ CANCELDONE
 - PROVISIONAL: the 12 composed h10_r2 columns, and every other tile-composed column tier, are PROVISIONAL: tiles do not fit the outline, no assembled routed column database, owner has not answered the tile-composed column question. TILE-COMPOSED-TIERS.tsv carries status=PROVISIONAL. The headline counter (SIGN-RATE composed=s81:12) is NOT changed by this lane.
 - PAUSED, not killed (current-layout spine builds, unusable after a spine re-cut): epyc7 h9r0a (detail route), h9r2c48a (sign-off), h9r1c4a4 stage-2 close; epyc9 CODEX3-SPINE h9r0a and h9r0c recut. Release: rm <host>:/srv/opentallas-scratch2/claude/COL-CREDIT/PAUSE_SPINES.
 - KEPT RUNNING: three flat representatives and the seam-merge route.
+- 2026-12-07 04:22 PST [watch] column wave: {'CANCELLED': 70, 'FAIL': 129, 'ENQUEUED': 3, 'RUNNING': 1} running stages [('place', 1)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 118), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 9), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+## COL-CREDIT 2026-12-07 04:25 PST status (all composed tiers PROVISIONAL)
+| item | state (measured) |
+|---|---|
+| seam merge (reference h10_r2) | intel2, detail route 0th iteration since 03:28, 10:19 CPU-h at 04:23, no violation count; opens/shorts/PG not measured |
+| flat h9_r0 col_h9_r0_p3 pv1489a898 | launched, intel2 global placement 04:23 |
+| flat h10_r0 col_h10_r0_p4 pvcc166a6d | launched, epyc8 global route extra iteration 4/50 |
+| flat h10_r1 col_h10_r1 pvf724da2a | launched, epyc8 detail route 10 %, 3853 violations (iteration shown in log) |
+| spines routed + bound | h9r1 a (26) + b (27), h9r2 b (32) + c (9) + e (4) + a (3), h9r0c (3), h10_r2 four |
+| spines paused (R15) | h9r2 c48a (6, sign-off), h9r0a (detail route), epyc9 recut h9r0a/h9r0c; h9r1c4a4 stage-2 close |
+| spines stopped, not relaunched | h9r0b1, h9r0b2 (GRT overflow rising at iteration 21/40, exit 143) |
+| composed tiers (provisional) | 116 types fully bound; routed+DRC 113 (h10_r2 12, h9_r1 53, h9_r2 45, h9_r0 3); timing 12; all-signed 0 |
