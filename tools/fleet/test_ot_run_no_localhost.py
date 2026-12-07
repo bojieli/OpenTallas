@@ -25,3 +25,16 @@ def test_allow_env_keeps_localhost_for_a_light_probe_on_rtx_pro(monkeypatch):
 def test_kit_wave_keeps_the_hub_in_its_capacity_pool():
     src = (H.parent / "autopilot" / "kit_wave.py").read_text()
     assert 'hosts = [("localhost" if h == hub else h) for h in opt(cfg, die, "hosts")]' in src
+
+
+def test_coordination_machine_names_the_hub_build_host_by_alias_only_when_asked(monkeypatch):
+    """COORD-MOVE 12-06: a client on a machine that is no fleet alias reaches the old hub as an ordinary remote host"""
+    monkeypatch.delenv("OT_RUN_HUB_REMOTE", raising=False)
+    assert RUN.canon_hosts(["localhost", "epyc7", "epyc8"], me="") == ["localhost", "epyc7", "epyc8"]          # unset: unchanged
+    monkeypatch.setenv("OT_RUN_HUB_REMOTE", "1")
+    assert RUN.canon_hosts(["localhost", "epyc7", "epyc8"], me="") == [RUN.HUB_ALIAS, "epyc7", "epyc8"]
+    assert RUN.canon_hosts(["localhost", "epyc7", RUN.HUB_ALIAS], me="") == [RUN.HUB_ALIAS, "epyc7"]            # named once
+    assert RUN.drop_no_heavy(RUN.canon_hosts(["localhost", "epyc7"], me=""), node="ubuntu") == [RUN.HUB_ALIAS, "epyc7"]
+    # a fleet host and the hub itself are named as before
+    assert RUN.canon_hosts(["localhost", "epyc7"], me="epyc7") == ["epyc7"]
+    assert RUN.canon_hosts(["localhost", "epyc7"], me=RUN.HUB_ALIAS) == ["localhost", "epyc7"]

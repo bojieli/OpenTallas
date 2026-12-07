@@ -277,6 +277,17 @@ def canon_hosts(hosts, me=None):
     """-> hosts with this machine named once, the way ssh resolves it (see HUB_ALIAS above); order kept, duplicates dropped"""
     me = self_alias() if me is None else me
     if not me:
+        # COORD-MOVE 12-06 (OWNER: "move the coordination to localhost."; intel2 stays a build host): a client on a machine that is no
+        # fleet alias (the coordination machine) had no way to name the hub build host: "localhost" in the pool is that machine itself and is
+        # dropped (drop_no_heavy), so the old hub left the pool and `--status`.  With OT_RUN_HUB_REMOTE=1 the pool's "localhost" entry is the
+        # hub build host by its ssh alias (HUB_ALIAS), an ordinary remote host with its own floors.  Unset = unchanged.
+        if os.environ.get("OT_RUN_HUB_REMOTE") == "1" and HUB_ALIAS and HUB_ALIAS != "localhost":
+            out = []
+            for h in hosts:
+                h = HUB_ALIAS if h == "localhost" else h
+                if h not in out:
+                    out.append(h)
+            return out
         return list(hosts)
     out = []
     for h in hosts:
@@ -3582,7 +3593,7 @@ def main():
     if a[:1] == ["--selftest"]:
         sys.exit(choose_selftest() if a[1:2] == ["choose"] else choose_selftest() | selftest(a[1].split(",") if len(a) > 1 else HOSTS))
     if a[:1] == ["--status"]:
-        return status(HOSTS)
+        return status(canon_hosts(HOSTS) if os.environ.get("OT_RUN_HUB_REMOTE") == "1" else HOSTS)    # COORD-MOVE 12-06: the hub build host by its alias (see canon_hosts)
     if a[:1] == ["--spill-sweep"]:
         sys.exit(1 if spill_sweep(dry="--dry-run" in a[1:]) else 0)
     if a[:1] == ["--spill-handoff"] and len(a) >= 2:
