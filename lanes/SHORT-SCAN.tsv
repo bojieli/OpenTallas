@@ -1382,3 +1382,23 @@ a41b4bf960df73af4eda6d1c11d0f8ee62e8b5646755ef23d2683578f2cdc3c1	0	odb-scan:ECO-
 81152d5842b10875699b69d2e8d7ce6a2e4c2445748bb35e912e2ca705d13302	0	odb-scan:ECO-SHORT 12-05 (harvest COUNT-EXPORT 12-06) unit s81_head/hd_host_n shapes 108392666
 f71983990eab14594fc5b6b5cd74e340745f4aa1b0607417f7a104094c47642a	0	def-scan:ECO-SHORT 12-05 (harvest COUNT-EXPORT 12-06) unit qwen_kvsys/kv3_hgcol_o shapes 4583135
 928fe6e1ec8894323593aecd5d8baf1c03c0d0247d5e867a0783857ecb2550ca	0	odb-scan:ECO-SHORT 12-05 (harvest COUNT-EXPORT 12-06) unit s81_head/hd_st_n4 shapes 111308502
+13a0b94a7819289a62c2b95efb2296a1e4aceef857f76c22c042feb08c04986b	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_hdc_v41x_attn_tr_x shapes 1202281
+a2a613fef7594c882412bfb429027056e212c95a8cdd14c31e5293d827f22911	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_hdc_v41x_attn_tr_x shapes 1484573
+86287bd2e39798d43fd11d749c31f74578d784bf9b1a2d4c28e8c57e116c834f	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_su_smr shapes 1230703
+6b17c7d25b5285a1521db0ecac1c25e848b2f402708f197807d5796d2f40a831	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_hdc_v41x_attn_tr_x shapes 1675627
+75361a1d75f03eac9eb3d2781735b9b0d1751447bcbd51ba0ea5ff24182f3cc1	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_su_smd_fold2 shapes 1769830
+72e8ac8519b2017a72860e95eee243e3a03cccc54caed8e0ae2b34fbbaa7c14b	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_su_smd_fold2 shapes 1374915
+978934ea68f8aa67b7ea0bdbed67f5a285e309caae71f6a0fd9e01ce42ba6131	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_hdc_v41x_attn_tr_x shapes 1480561
+b664e5037b7294115887ca5e88aefad42241d224096e22f49e756ca58230a101	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_su_smr shapes 1352206
+daf3a850d29bc89c918b1e33a18f342bc65f5bf5438c54e9f91d88f83390a2f4	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_su_smd_fold2 shapes 1789244
+f1ef67c7739a171effacc4d18b3bb29d2bda3ec507a51e1dde02ac81ec944abb	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_hdc_v41x_attn_tr_x shapes 1487609
+f1e32c6af9bbaddd85e5bce3b65b2c53d9ddc67e8345b2b3acf9ef0b638b20cc	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_hdc_v41x_attn_tr_x shapes 1693608
+f05547870f828cd0fae004bd8d089619456d37b3f90ab5a5cc67e41b7757b667	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_hdc_v41x_attn_tr_x shapes 1467438
+d85cc803a08a43c37ab3c56ba013eff8b5038841f80da825a4fa746986862ecf	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_hdc_v41x_attn_tr_x shapes 1682341
+71c4feb2dab6be64ba654d658b8a02d9f04da70a924472d7371f6774db427248	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_su_smc shapes 1982848
+21775112637481d6aa73d7740ef2a04e4e50850a7ba1a4101dee97abfd4332cb	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_svc_merge_h4 shapes 2937061
+68012eb894f0102be4ad480e45633abb73f7eef5712d8ab87f6cacb1f35dd4d3	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_su_smc shapes 2081302
+b0a9c6d56d6a24dd618191cd96387f77aaebf20b07177c92add36dd0f98a0f26	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_bftile__t1 shapes 3524930
+e813e6db3769909a188f0f6f96dfc63c5db8fb994d87d7e5a0802047d55bdba2	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_bftile__t1 shapes 3538151
+df5791379b4e982b0c64e407496a44d5bbf90aa7ed8785827f4b6956056f15ec	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_svc_idx_hslice_fp shapes 2695856
+76d6d845fdcd14120d6f17a6bcb6948014c8e1918170d4f832e52d146bbdfe97	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_su_sml_fold2 shapes 3367538
