@@ -549,3 +549,9 @@ def test_scan_requeues_only_a_killed_route(tmp_path):
     (ins / "route.log").write_text("    Completing 30 with 11 violations.")
     assert SC.requeue_killed(str(tmp_path))
     assert (tmp_path / "s2close_killed1" / "S2CLOSE.json").is_file() and not (tmp_path / "s2close").exists()
+
+
+def test_broken_nets_only_for_drt0206():
+    log = "Error: clk 1 pin not visited\nError: checkConnectivity break, net clk\nError: checkConnectivity break, net ck[0]\n[ERROR DRT-0206] checkConnectivity error."
+    assert HR.broken_nets(log) == ["ck[0]", "clk"]
+    assert HR.broken_nets("Completing 10") == []

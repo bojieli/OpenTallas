@@ -408,6 +408,13 @@ def run(cmd, log=None, dry=False, **kw):
     return subprocess.run(cmd, **kw).returncode
 
 
+def broken_nets(log):
+    """nets named by TritonRoute's connectivity check when it ends the run with DRT-0206"""
+    if "DRT-0206" not in log:
+        return []
+    return sorted(set(re.findall(r"checkConnectivity break, net (\S+)", log)))
+
+
 def route_exit_note(rc, meminfo):
     """why the router's container stopped (a kill leaves no line in its own log): exit status + host memory just after it"""
     what = {0: "ok", 137: "SIGKILL (memory kill or docker kill)", 143: "SIGTERM (earlyoom / stop)", 139: "SIGSEGV", 134: "abort",
@@ -570,8 +577,17 @@ def main(argv=None):
     (out / "ins" / "route").mkdir(exist_ok=True)
     env = ["-e", "OT_HEI_IN=/out/ins.odb", "-e", "OT_HEI_CELLS=/out/hold_eco_internal_cells.tsv", "-e", "OT_HEI_OUT=/out/route",
            "-e", "OT_HEI_LIBS=/out/libs.txt", "-e", "OT_HEI_PG_DIR=/work", "-e", "OT_HEI_THREADS=%d" % a.threads]
-    route_rc = run(common + ["-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + env
-                   + [a.image, OPENROAD, "-no_init", "-exit", "/ro/hold_eco_internal_route.tcl"], out / "ins" / "route.log")
+    extra = []
+    for _ in range(2):          # a second pass only for DRT-0206: the nets it names are ripped and routed again
+        route_rc = run(common + ["-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + env
+                       + (["-e", "OT_HEI_EXTRA_NETS=" + " ".join("{%s}" % n for n in extra)] if extra else [])
+                       + [a.image, OPENROAD, "-no_init", "-exit", "/ro/hold_eco_internal_route.tcl"], out / "ins" / "route.log")
+        broken = broken_nets((out / "ins" / "route.log").read_text(errors="replace"))
+        if extra or not broken:
+            break
+        extra = broken
+        shutil.copyfile(out / "ins" / "route.log", out / "ins" / "route_drt0206.log")
+        res["limits"]["rerouted_broken_nets"] = extra
     note = route_exit_note(route_rc, Path("/proc/meminfo").read_text())
     res["limits"]["route_exit"] = note
     with open(out / "ins" / "route.log", "a") as fh:

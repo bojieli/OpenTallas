@@ -33,6 +33,15 @@ foreach name $names {
     dict set selected [[$it getNet] getName] [$it getNet]
   }
 }
+# DRT-0206 (AUTO-CLOSE 12-07, KV ec8 / ec9 clock step, li2): nets the router cannot walk from their stored wire (port clock nets of a
+# hard core: "clk 1 pin not visited") are ripped and routed again too; the caller names them from the failed run's log.
+if {[info exists ::env(OT_HEI_EXTRA_NETS)]} {
+  foreach name $::env(OT_HEI_EXTRA_NETS) {
+    set net [$blk findNet $name]
+    if {$net eq "NULL"} { error "OT_HEI_ROUTE missing extra net $name" }
+    dict set selected $name $net
+  }
+}
 set out $::env(OT_HEI_OUT)
 set f [open $out/selected_nets.txt w]; set deleted 0
 dict for {name net} $selected {
