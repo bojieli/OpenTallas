@@ -44383,7 +44383,8 @@
     "hd_ctl",
     "hd_spn_end",
     "hd_lep0N_w",
-    "hd_serdes"
+    "hd_serdes",
+    "hd_spn_wshim_rx"
    ],
    "die_max_inflight": 100000,
    "owner_lane": "HEAD die owner (HEAD-100)",
@@ -46921,7 +46922,8 @@
     "hd_ctl_n@1",
     "hd_mesh@1",
     "hd_serdes@1",
-    "hd_host_e@9"
+    "hd_host_e@9",
+    "hd_spn_wshim_rx@6"
    ]
   },
   "qwen_compute": {
