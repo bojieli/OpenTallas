@@ -87747,3 +87747,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-06 19:51 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 81c582faa593: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-06 19:51 PST HOST-UP epyc10 after 10 min
 2026-12-06 19:51 PST | CODEX3-QCSEAM | epyc13 exact production W4 CTS resume admitted oth-ubuntu-1083842-1796615417; both CTS hashes and stage-1 hook verified, GRT started. Epyc9 regional serial cutter oth-ubuntu-1489862-1796615161 began with 121/238 exact cuts reused. Epyc8 relay t1_5, t6_5, t5_13, t2_13 confirmed native SIGKILL in time logs with no route bodies; two required boundary cuts t3_13/t0_13 started. No regional route credit.
+2026-12-07T03:52:02Z Full die planned 775, cuts ready 775, tile validation complete 766, failed 1. Units and artifacts under epyc9 CODEX2-HEADDIE/full.
