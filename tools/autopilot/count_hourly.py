@@ -39,7 +39,8 @@ def _beside(name):
 
 
 merged_drc_gate = _beside("merged_drc_gate")
-import record_meta
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "explorer" / "tools"))
+import record_meta  # noqa: E402
 from signed_store import revoked_odb_shas
 sys.path.insert(0, str(tools))
 import count_alias   # OWNER 12-01: one design counts once; retired types (coll_ucie) are never counted
