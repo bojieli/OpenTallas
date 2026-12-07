@@ -12,6 +12,8 @@ LANE = Path("/srv/opentallas-scratch2/claude/CODEX3-LEAFREP")
 ARMS = (
     ("epyc10", "frozen-t74"),
     ("epyc10", "merged-cache-proof"),
+    ("epyc8", "t74-parent-deck"),
+    ("epyc9", "t74-parent-deck"),
     ("epyc10", "clock-seat-t74"),
     ("epyc13", "clock-seat-t74"),
     ("epyc13", "frozen-fresh"),
@@ -24,7 +26,7 @@ ARMS = (
 )
 POST = "lanes/posts/CODEX3-LEAFREP.md"
 MILESTONES = "lanes/posts/MILESTONES.md"
-STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "fresh-retry", "fresh-highmem", "short", "short-packed", "vp-hold-paths", "merged", "recovered", "resume_verified", "export")
+STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "fresh-retry", "fresh-highmem", "short", "short-packed", "vp-hold-paths", "merged", "recovered", "parent-deck", "distributed", "resume_verified", "export")
 
 
 def digest_state(path):
