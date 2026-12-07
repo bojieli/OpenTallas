@@ -25419,8 +25419,8 @@ def write_stages(st, ap_dir, cfg=None):
                      evidence=f"autopilot job {r.get('q_id', '')} | {r.get('evidence') or ''}")
             if isinstance(r.get("stage2"), dict) and r.get("q_status") == "ROUTED":      # STAGE1-PROFILE: the timing pass of the ROUTED item
                 s2 = r["stage2"]
-                v.update(stage="stage2", status=s2.get("state") or "QUEUED",
-                         reason=f"stage 2 (timing) launched {time.strftime('%m-%d %H:%M', time.localtime(s2.get('launched') or s2.get('t') or 0))} rc {s2.get('rc', '-')}: {s2.get('out', '')}"[:240])
+                v.update(stage="stage2", status="ROUTED",       # ROUTE-RELEASE 12-06: the stage-1 result stays visible once stage 2 starts
+                         reason=f"stage 2 (timing) {s2.get('state') or 'QUEUED'}, launched {time.strftime('%m-%d %H:%M', time.localtime(s2.get('launched') or s2.get('t') or 0))} rc {s2.get('rc', '-')}: {s2.get('out', '')}"[:240])
         if v["plan_current"] == "no" and v.get("status") == "FAIL":
             # KW-FIX-4/HBMRS 11-03 (DIE-HBM-61, COORD 17:1x): a FAIL on a superseded plan block can never relaunch
             # or count as such (its current block is another key), so the class burn-down skips it: SUPERSEDED here,
