@@ -376,6 +376,7 @@ def any_plan_extra(cache, rows, by_die=False):
             k.add(x)
         for x in list(e.get("signed_types") or {}) + list(e.get("signed_cores") or {}) + list(e.get("signed_designs") or {}):
             sk.add(x)
+        sk.update(e.get("abutment_tiles") or [])      # OWNER 12-03: an abutted type counts once; its tiles are not units of their own
     dfr, ret = set(), set()
     alias = load_element_alias()
     for die, el, kind in rows:
@@ -399,6 +400,21 @@ def any_plan_extra(cache, rows, by_die=False):
     return out
 
 
+def composed_by_die(cache):
+    """OWNER 12-06: types that count as signed off BY TILE COMPOSITION (every tile signed + exported, contract/LEF match, one composition check;
+    release_tree_plan.abutment_credit -> plan entry abutment_credited).  They are inside signed_types (the headline total): this is the
+    labelled component of that total, {die short name: n}.  Built-signed = total - composed."""
+    short = dict(DIES)
+    out = {}
+    for e in (cache.get("plans") or {}).values():
+        st = e.get("signed_types") or {}
+        n = sum(1 for k in (e.get("abutment_credited") or {}) if k in st)
+        if n:
+            name = short.get(e.get("die"), e.get("die"))
+            out[name] = out.get(name, 0) + n
+    return out
+
+
 def rate_row(cache, stamp, extra=0):
     """'YYYY-MM-DD HH:MM total s81=37 head=4+5t ... any=NNN auto'.  total = designs + directly signed types per die that MATCH THE CURRENT PLAN
     (the counter matches type names against the counted plan and keeps a renamed type whose plan block digest is unchanged, the same
@@ -415,9 +431,11 @@ def rate_row(cache, stamp, extra=0):
                 t += len(e.get("signed_types") or {})
         total += d + t
         parts.append("%s=%d%s" % (short, d, "+%dt" % t if t else ""))
+    comp = composed_by_die(cache)
+    cstr = (" composed=" + ",".join("%s:%d" % (k, v) for k, v in comp.items() if v)) if any(comp.values()) else ""
     dfr = "".join(" %s=%s" % (key, ",".join("%s:%d" % (k, v) for k, v in sorted((by.get(src) or {}).items()) if v))
                   for key, src in (("defer", "defer"), ("retired", "retired")) if any((by.get(src) or {}).values()))
-    return "%s %d %s any=%d%s auto" % (stamp, total, " ".join(parts), total + any_extra, dfr)
+    return "%s %d %s any=%d%s%s auto" % (stamp, total, " ".join(parts), total + any_extra, cstr, dfr)
 
 
 def headline(row):
@@ -437,7 +455,9 @@ def headline(row):
         return n, (" (%s)" % ", ".join("%s %s" % (k, v) for k, v in items) if items else "")
     kd, dt = part("defer")
     nr, rt = part("retired")
-    return "signed any plan %d | current plan %d | deferred re-sign %d%s | retired-plan %d%s" % (anyn, cur, kd, dt, nr, rt)
+    nc, ct = part("composed")
+    cur_s = "%d" % cur if not nc else "%d (built-signed %d + signed off (tile-composed) %d%s)" % (cur, cur - nc, nc, ct)
+    return "signed any plan %d | current plan %s | deferred re-sign %d%s | retired-plan %d%s" % (anyn, cur_s, kd, dt, nr, rt)
 
 
 TIER_RATE = "lanes/ROUTED-TIER-RATE.tsv"

@@ -340,6 +340,17 @@ def nest(c):
     return c
 
 
+def superseded_views(items):
+    """two INDEX rows of one record: the row whose database the record names is its export; the other is an older view of the same
+    record (hd_spn_end 0868/e515, hd_host_n 9f61/c550), not a sign-off that contradicts its record"""
+    good = {(c["die"], c["record"]) for c in items if c.get("source") == "INDEX" and c.get("routed_evidence")}
+    for c in items:
+        if "record database sha" in (c.get("reason") or "") and (c["die"], c.get("record")) in good:
+            c.update(signed_off=False, routed=False, routed_drc=False, routed_timing=False, signed_conflict=False, tier=NONE,
+                     tier_basis="SUPERSEDED-VIEW", reason="superseded view: another row of this record exports the database it names")
+    return items
+
+
 def classify_all(index_json, coord, cache_path=None, record_cache=None):
     """read-only census -> list of dicts (one per INDEX row, then one per signed-store record the INDEX does not hold)"""
     import count_hourly as CH
@@ -403,7 +414,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         c["plan"] = "any"
         c["source"] = "STORE"
         out.append(c)
-    return out
+    return superseded_views(out)
 
 
 def per_die(items):

@@ -69,3 +69,12 @@ def test_record_body_stays_after_the_listing_drops_it(tmp_path):
     assert T.record_bodies({}, tmp_path)[rid]["verdict"] == "SIGNED"
     rows = [{"meta": "m", "record": rid}, {"meta": "shared", "record": rid}, {"meta": "shared", "record": "f" * 64}]
     assert list(T.with_bodies({}, rows, T.record_bodies({}, tmp_path))["agidock_count_signoffs"]) == ["m"]
+
+
+def test_an_older_view_of_a_record_is_not_a_conflict():
+    bad = "signed off by the counter; not ROUTED: record database sha aa != exported database bb"
+    twin = [dict(res(True, True, True, True), source="INDEX", record="r"), dict(res(True, False, False, False, bad), source="INDEX", record="r")]
+    lone = dict(res(True, False, False, False, bad), source="INDEX", record="q")
+    items = T.superseded_views([T.nest(c) for c in twin + [lone]])
+    v = T.per_die(items)["s81"]
+    assert (v["signed_off"], v["signed_conflict"], items[1]["tier_basis"]) == (1, 1, "SUPERSEDED-VIEW")

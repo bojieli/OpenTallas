@@ -71,6 +71,16 @@ for row in csv.DictReader(open(os.path.join(root, 'INDEX.tsv')), delimiter='\t',
         if hashlib.sha256(raw).hexdigest() == rid:
             out[rid] = base64.b64encode(gzip.compress(raw, 6)).decode()
             break
+for row in csv.DictReader(open(os.path.join(root, 'INDEX.tsv')), delimiter='\t', quoting=csv.QUOTE_NONE):
+    # a row with no record id, or one whose file no longer hashes to it: the file the row names, keyed 'meta:' (never treated as verified)
+    rid, meta = row.get('record') or '', row.get('meta') or ''
+    if rid in out or not meta.startswith(root + '/') or not meta.endswith('.json'):
+        continue
+    try:
+        if os.path.getsize(meta) <= 4000000:
+            out['meta:' + meta] = base64.b64encode(gzip.compress(open(meta, 'rb').read(), 6)).decode()
+    except OSError:
+        pass
 print(json.dumps(out, separators=(',', ':')))
 """
 
