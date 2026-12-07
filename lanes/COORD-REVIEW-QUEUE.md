@@ -95244,3 +95244,4 @@ FAILED [AUTOPILOT a22bef34ccad] 2026-12-07 07:45:02 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc10 kit 5_2_route stage 1.6 h job 1.6 h: last event 1.6 h ago, log write 1.6 h ago (28 lines), cpu idle (hung)
   NO-PROGRESS epyc8 kit 3_5_place_dp stage 1.3 h job 1.3 h: last event 1.2 h ago, log write 1.2 h ago (51 lines), cpu idle (hung)
   NO-PROGRESS epyc8 kit 3_5_place_dp stage 1.3 h job 1.3 h: last event 1.3 h ago, log write 1.3 h ago (30 lines), cpu idle (hung)
+- 2026-12-07 07:53 PST [auto10r1] h10_r1 pass 1 = 4696 < 10000: copies released
