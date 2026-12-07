@@ -237,7 +237,7 @@ namespace eval ::s2 {
             lassign [dict get $g last] lc linst lin lout lprev
             foreach it [$lout getITerms] { if {[$it isInputSignal]} { $it disconnect; $it connect $lin } }
             odb::dbInst_destroy $linst; odb::dbNet_destroy $lout
-            dict set g chain [lrange [dict get $g chain] 0 end-1]
+            dict set g chain [lrange [dict get $g chain] 1 end]
             dict set g state SETTLE; dict set g last ""
             incr active
           }
