@@ -1,0 +1,12 @@
+OpenROAD 26Q3-1510-g6cb3f2b704
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+PGCHK NET VDD POWER sshapes=705287 bterms=1 iterms=182072
+PGCHK NET VSS GROUND sshapes=709046 bterms=1 iterms=182072
+PGCHK INSTS total=182072 macros=12 macros_without_supply_pin=0 open_macro_supply_iterms=0 open_stdcell_supply_iterms=0
+[WARNING PSM-0038] Unconnected shape on net VDD at (334.836um, 569.970um) - (334.956um, 570.240um), layer: M5.
+[WARNING PSM-0038] Unconnected shape on net VDD at (723.636um, 1371.330um) - (723.756um, 1371.600um), layer: M5.
+[ERROR PSM-0069] Check connectivity failed on VDD.
+PGCHK PSM net=VDD mode=bterm rc=1 msg=PSM-0069
