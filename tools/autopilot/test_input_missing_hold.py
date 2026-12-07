@@ -41,6 +41,7 @@ class InputMissing(unittest.TestCase):
             blocked, why, _ = K.fail_key_gate({"dies": {}}, st, "x", "i", "b")
         self.assertTrue(blocked)
         self.assertIn(BIND, why)
+        self.assertEqual(st["items"]["k"]["blocked"], "BLOCKED-INPUT-MISSING")
         with mock.patch.object(K, "path_exists_somewhere", return_value=True):
             self.assertEqual(K.input_missing_hold({"dies": {}}, st, "x", "i", "b"), "")
         self.assertNotIn("blocked", st["items"]["k"])

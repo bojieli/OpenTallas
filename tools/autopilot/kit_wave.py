@@ -385,6 +385,7 @@ def input_missing_hold(cfg, st, die, item, block_sha=None):
             r.pop("input_missing", None)
             r.pop("blocked", None)
             continue
+        r["blocked"] = "BLOCKED-INPUT-MISSING"     # also rows held before the field existed
         return f"INPUT-MISSING {r['input_missing']}: no retry until the inputs change"
     return ""
 
