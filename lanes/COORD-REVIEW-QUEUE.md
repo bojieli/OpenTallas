@@ -85856,3 +85856,4 @@ FAILED [AUTOPILOT 13c4b39876b8] 2026-12-06 16:13:27 PST AUTOPILOT -> KIT-WAVE-3:
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
 - 2026-12-06 16:17 PST HOST-DOWN epyc7 since 12-07 00:13 UTC: Connection to 93.115.25.103 port 22 timed out
+- 2026-12-06 16:17 PST SMELL [SMELL-WATCH -> S81-QUEUE; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: phy__t1 PLACE-GP: WNS -1317.1 ps, TNS -1317, 1 endpoints < -150; epyc9:/srv/opentallas-scratch2/claude/S81-QUEUE/phy_t1_cts_measured_1206/gen/phy__t1/vis_review/place-gp-1206-1615PST. Early trigger: start the structural fix now; the kit keeps running.
