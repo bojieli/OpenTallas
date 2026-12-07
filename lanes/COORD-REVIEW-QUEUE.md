@@ -96358,3 +96358,6 @@ FAILED [AUTOPILOT d1a6b8ebf3ef] 2026-12-07 11:51:09 PST AUTOPILOT -> KIT-WAVE-3:
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
 - 2026-12-07 11:57 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
+- 2026-12-07 11:59 PST 833 ps KV-PC status. Native placement TT -41.71 ps (primary) and -34.39 ps (reserve). epyc9 inverter: checkpoint 4_cts.odb. epyc9 reserve without reset replication: checkpoint 4_cts.odb, stage 5_1_grt. epyc9 long reset-D legs: checkpoint 5_1_grt.odb. epyc9 strict CTS tap measurement: checkpoint 4_cts.odb
+  Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, SRAM ruled 12-05, may be empty; arm not pursued (KV owner 12-07). epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
+  setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
