@@ -71,7 +71,7 @@ if __name__ == "__main__":
         out = Path("hg-reharden" if not number else f"hg-reharden-e{number}")
         resumed = out.with_name(f"{out.name}-resume")
         retry = out.with_name(f"{out.name}-retry")
-        if (retry / "relayed").exists():
+        if (retry / "5_2_route.odb").exists():
             out = retry
         elif (resumed / "5_2_route.odb").exists():
             out = resumed
