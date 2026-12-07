@@ -117,11 +117,76 @@ def _subst(o, idx_map):
     return o
 
 
-def rederive_taps(old_plan, new_plan, tn, ops, plan_path, mpt_fn=None):
+def tap_index_map(old_grid, new_grid, n_added):
+    """THE old -> new tap index map of a geometry change (STRETCH 12-06; used by every widening tool through rederive_taps).
+    old_grid: [(name, x, y)] of the OLD grid already moved to the new frame, new_grid: the grid of the new outline.  Added taps are
+    positional (taps.grid_explicit_sites: clk_t<n_grid + i>), so added tap i keeps its row: n_old + i -> n_new + i.  Old grid taps
+    are matched to new grid taps ONE TO ONE, nearest pair first (Manhattan, ties by index): the old nearest-new rule mapped two old
+    taps to one new name, so name-keyed rows collided (RDA100: 14 types 'duplicate clock tap', dict rows silently overwritten).
+    Only when the new grid is smaller do the left-over old taps share the nearest new tap; they are returned in `collapsed`.
+    -> ({old index: new index}, [collapsed old indices])"""
+    no, nn = len(old_grid), len(new_grid)
+    idx = {no + i: nn + i for i in range(n_added)}
+    pairs = sorted((abs(a[1] - b[1]) + abs(a[2] - b[2]), i, j) for i, a in enumerate(old_grid) for j, b in enumerate(new_grid))
+    used = set()
+    for _, i, j in pairs:
+        if i not in idx and j not in used:
+            idx[i] = j
+            used.add(j)
+    collapsed = [i for i in range(no) if i not in idx]
+    for i in collapsed:
+        a = old_grid[i]
+        idx[i] = min(range(nn), key=lambda j: (abs(a[1] - new_grid[j][1]) + abs(a[2] - new_grid[j][2]), j)) if nn else i
+    return idx, collapsed
+
+
+def _dedupe_named(o, dropped, path=""):
+    """a list of {name: <tap name>} rows keeps the first row of every tap name (only reachable through a collapsed map)"""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            _dedupe_named(v, dropped, path + "/" + str(k))
+    elif isinstance(o, list):
+        if o and all(isinstance(x, dict) and isinstance(x.get("name"), str) and TAPREF.fullmatch(x["name"]) for x in o):
+            seen, keep = set(), []
+            for x in o:
+                if x["name"] in seen:
+                    dropped.append(path + "/" + x["name"])
+                else:
+                    seen.add(x["name"])
+                    keep.append(x)
+            o[:] = keep
+        else:
+            for i, x in enumerate(o):
+                _dedupe_named(x, dropped, path)
+
+
+def type_keyed_tables(plan, tn):
+    """[(container, key)] of every dict row keyed by the type name outside partition_types (clock.tap_window / tap_offset per_port_ps.<type>,
+    ...): the name-keyed tables of the type that live at die level"""
+    out = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            if tn in o and isinstance(o[tn], (dict, list)):
+                out.append((o, tn))
+            for k, v in o.items():
+                if k != tn:
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    for k, v in plan.items():
+        if k not in ("partition_types", "partitions", "ports", "lanes", "die"):
+            walk(v)
+    return out
+
+
+def rederive_taps(old_plan, new_plan, tn, ops, plan_path, mpt_fn=None, die_tables=None):
     """grid+explicit clock taps after a stretch: the R4 grid is derived from the outline, so its tap count (and every added tap
-    name clk_t<n_grid + i>) changes.  Added taps are renamed behind the new grid; every old tap (grid + added) is mapped to the nearest
-    new tap by site (Manhattan, ties lower index) and each clk_t<i> / rst_n_t<i> / rr_t<i> name and 'tap' index of the type follows.
-    -> report"""
+    name clk_t<n_grid + i>) changes.  ONE injective old -> new index map (tap_index_map) renames, in one pass: the added tap table,
+    every clk_t<i> / rst_n_t<i> / rr_t<i> name and 'tap' index inside the type, and every die-level table keyed by the type
+    (type_keyed_tables; die_tables = a precomputed {type: [(container, key)]} when the caller walks many types).
+    -> report (collapsed / dropped_duplicate_rows non-empty only when the new grid has fewer taps than the old one)"""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import schema as S
     t_old, t_new = old_plan["partition_types"][tn], new_plan["partition_types"][tn]
@@ -132,24 +197,25 @@ def rederive_taps(old_plan, new_plan, tn, ops, plan_path, mpt_fn=None):
     if mpt_fn is None:
         mpt_fn = lambda q: mpt(ops, q)
     go = [(n,) + tuple(mpt_fn([x, y])[:2]) for n, x, y in S._grid_taps(Po, tn)]      # mpt_fn: die_frame_stretch.py passes the die map
-    ao = [(e["name"], e["xy"][0], e["xy"][1]) for e in (t_new.get("clock") or {}).get("added_taps") or []]    # already stretched
-    old_all = go + ao
     gn = S._grid_taps(Pn, tn)
-    for i, e in enumerate(ck.get("added_taps") or []):
+    added = ck.get("added_taps") or []                                               # already stretched
+    idx, collapsed = tap_index_map(go, gn, len(added))
+    for i, e in enumerate(added):
         e["name"] = "clk_t%d" % (len(gn) + i)
-    new_all = [(n, x, y) for n, x, y in gn] + [(e["name"], e["xy"][0], e["xy"][1]) for e in ck.get("added_taps") or []]
-    num = lambda n: 0 if n == "clk" else int(n[5:])
-    idx = {}
-    for n, x, y in old_all:
-        best = min(new_all, key=lambda q: (abs(q[1] - x) + abs(q[2] - y), num(q[0])))
-        idx[num(n)] = num(best[0])
     # the added taps already carry their new names: substitute only the OTHER rows, never the table itself
     keep = ck.pop("added_taps", None)
     for k in list(t_new):
         t_new[k] = _subst(t_new[k], idx)
     if keep is not None:
         t_new["clock"]["added_taps"] = keep
-    return {"grid_old": len(go), "grid_new": len(gn), "added": len(ao), "renumbered": sum(1 for a, b in idx.items() if a != b)}
+    tabs = die_tables.get(tn, []) if die_tables is not None else type_keyed_tables(new_plan, tn)
+    for c, k in tabs:
+        c[k] = _subst(c[k], idx)
+    dropped = []
+    if collapsed:
+        _dedupe_named(t_new, dropped)
+    return {"grid_old": len(go), "grid_new": len(gn), "added": len(added), "renumbered": sum(1 for a, b in idx.items() if a != b),
+            "die_tables": len(tabs), "collapsed": collapsed, "dropped_duplicate_rows": dropped}
 
 
 def apply(plan, types_re, gap, seam_gap, seam_re, grid, plan_path=None):

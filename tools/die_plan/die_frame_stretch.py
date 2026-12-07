@@ -572,6 +572,41 @@ def channel_gap(ra, rb):
     return [max(lo[0], hi[0]), lo[3], min(lo[2], hi[2]), hi[1]], 1
 
 
+def resolve_root(plan_path, repo_root=None, environ=None, cwd=None):
+    """the tree whose physical/ the plan's repo-relative inputs (core pin tables, sink bins) resolve in.  --repo-root, else the first
+    of $OT_REPO_ROOT, 3 levels above the plan, the working directory that holds physical/die_plan.  STRETCH 12-06: as the SECOND row
+    of a row_gate the plan is <out>/work/apply_0.json, '3 levels above' was the lane directory, so every reset tree failed 'cannot
+    uniquely resolve hard-core pin table' (RDA100: 129 types + reset.die_relays), nothing was re-anchored and normalize then refused
+    318 types hours later.  -> (root or None, how)"""
+    import os
+    if repo_root:
+        return str(Path(repo_root).resolve()), "--repo-root"
+    env = os.environ if environ is None else environ
+    cands = [(env.get("OT_REPO_ROOT"), "$OT_REPO_ROOT")]
+    if plan_path:
+        par = Path(plan_path).resolve().parents
+        cands.append((str(par[3]) if len(par) > 3 else None, "3 levels above the plan"))
+    cands.append((cwd or os.getcwd(), "working directory"))
+    for c, how in cands:
+        if c and (Path(c) / "physical" / "die_plan").is_dir():
+            return str(Path(c).resolve()), how
+    return None, "no candidate holds physical/die_plan (%s)" % ", ".join("%s=%s" % (h, c) for c, h in cands)
+
+
+def reset_post_errors(rp):
+    """every failure of die_frame_reset.post as one list (a failed step, a type whose tree did not solve, an unresolved reference)"""
+    out = []
+    for step, v in (rp or {}).items():
+        if not isinstance(v, dict):
+            continue
+        if v.get("error"):
+            out.append("%s: %s" % (step, v["error"]))
+        out += ["%s: %s" % (step, e) for e in v.get("errors") or []]
+        out += ["%s: %s: unresolved landing reference(s) %s" % (step, tn, t["unresolved"]) for tn, t in (v["types"] if isinstance(v.get("types"), dict) else {}).items()
+                if isinstance(t, dict) and t.get("unresolved")]      # tap_rows reports types as a COUNT
+    return out
+
+
 def legalize_added_taps(new, tns, plan_path):
     """an added tap that the re-derived grid (or the outline / a halo) no longer leaves legal (taps.grid_explicit_sites: clear
     from the outline, every placement box and every earlier tap) moves to the nearest legal site (schema.tap_clear).
@@ -607,6 +642,12 @@ def legalize_added_taps(new, tns, plan_path):
 def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None, grid=8.64, cross=True,
           passive=("elastic", "elastic"), plan_path=None, retap=True, cluster_re=None, reset_post=False, repo_root=None, split_multi=False):
     """-> (new plan, report)"""
+    root, root_how = resolve_root(plan_path, repo_root) if plan_path else (repo_root, "--repo-root")
+    if reset_post and plan_path and not root:
+        raise SystemExit("die_frame_stretch: --reset-post needs the plan tree: %s; pass --repo-root TREE" % root_how)
+    if root:                                     # before the first schema.Plan: tap re-derivation resolves repo-relative inputs too
+        import os
+        os.environ["OT_REPO_ROOT"] = root
     F = Field(raw, types_re, elastic_re, gap, seam_gap, seam_re, grid, cross, passive, cluster_re)
     new = copy.deepcopy(raw)
     old_types = raw["partition_types"]
@@ -753,8 +794,10 @@ def apply(raw, types_re, elastic_re=None, gap=100.0, seam_gap=None, seam_re=None
     # tap window rows filled (die_frame_reset.py; PRE classes DERIVEDNAME / LANDREMAP / TAPOFF-MISSING)
     if reset_post and plan_path:
         import die_frame_reset as DR
-        root = repo_root or str(Path(plan_path).resolve().parents[3])
         rep["reset_post"] = DR.post(old_view, new, {tn: M.pt for tn, M in maps.items()}, plan_path, root)
+        rep["reset_post_errors"] = reset_post_errors(rep["reset_post"])
+    rep["repo_root"] = [root, root_how]
+    rep["tap_collapsed"] = {tn: v["taps"]["collapsed"] for tn, v in rep["types"].items() if (v.get("taps") or {}).get("collapsed")}
     rep["unknown_rows"] = dict(sorted(unknown.items()))
     rep["types_changed"] = len(maps)
     return new, rep
@@ -782,6 +825,9 @@ def main(argv=None):
                     "run on the S81 column plan is judged; it becomes the default then")
     ap.add_argument("--no-reset-post", action="store_true", help="never run die_frame_reset.post (wins over --reset-post)")
     ap.add_argument("--repo-root", help="tree root for repo-relative plan inputs (default: 3 levels above the plan)")
+    ap.add_argument("--provisional", action="store_true", help="write the plan although reset post-steps failed or taps collapsed (the report "
+                    "says provisional: true).  For private place / global-route DISCRIMINATOR runs only (OWNER 12-06: ignore clock pin "
+                    "naming first, run the global routing in parallel); never a plan of record")
     ap.add_argument("--report")
     a = ap.parse_args(argv)
     raw = json.load(open(a.plan))
@@ -791,11 +837,19 @@ def main(argv=None):
     if rep["placement_errors"]:
         print("\n".join(rep["placement_errors"][:20]), file=sys.stderr)
         sys.exit("die_frame_stretch: %d placement errors, nothing written" % len(rep["placement_errors"]))
+    stale = ["reset post-step: " + e for e in rep.get("reset_post_errors") or []]
+    stale += ["type %s: %d old grid tap(s) share a new tap (the new grid is smaller)" % (tn, len(v)) for tn, v in rep["tap_collapsed"].items()]
+    rep["provisional"] = bool(stale)
+    if a.report:                                 # the report is written on a refusal too: every failure at once, in the first minutes
+        json.dump(rep, open(a.report, "w"), indent=1)
+    if stale and not a.provisional:
+        print("\n".join(stale[:40]), file=sys.stderr)
+        sys.exit("die_frame_stretch: %d stale derived row(s) would be left in the plan, nothing written (report: %s; --provisional writes it "
+                 "for a discriminator run)" % (len(stale), a.report))
     with open(a.out, "x") as f:
         json.dump(new, f, separators=(",", ":")); f.write("\n")
-    if a.report:
-        json.dump(rep, open(a.report, "w"), indent=1)
-    print(json.dumps({k: v for k, v in rep.items() if k != "types"}))
+    print(json.dumps({k: (v if k != "reset_post" else {x: ({y: z for y, z in w.items() if y != "types"} if isinstance(w, dict) else w)
+                                                       for x, w in v.items()}) for k, v in rep.items() if k != "types"})[:20000])
 
 
 if __name__ == "__main__":

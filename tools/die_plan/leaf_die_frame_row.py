@@ -33,6 +33,15 @@ def main(argv):
             for tab in ("tap_window", "tap_offset"):
                 drops.add("clock.%s.per_port_ps.%s.*" % (tab, tn))
     r["intended_drops"] = sorted(drops)
+    try:                                         # STRETCH 12-06: every stale derived row of the output, in the row report (seconds)
+        import stale_derived as SD
+        fs = SD.findings(json.load(open(out)), out, root=(r.get("repo_root") or [None])[0])
+        old = {(f["class"], f["type"], f["msg"]) for f in SD.findings(json.load(open(plan)), plan, root=(r.get("repo_root") or [None])[0])}
+        fs = [f for f in fs if (f["class"], f["type"], f["msg"]) not in old]
+        r["stale_derived"] = {"summary": SD.summary(fs), "first": fs[:40]}
+        print("stale_derived", json.dumps(r["stale_derived"]["summary"]))
+    except Exception as e:                       # noqa: BLE001  the pre-check never fails the row
+        r["stale_derived"] = {"error": "%s: %s" % (type(e).__name__, str(e)[:300])}
     Path(report).write_text(json.dumps(r, indent=1) + "\n")
     print("intended_drops", len(r["intended_drops"]))
 
