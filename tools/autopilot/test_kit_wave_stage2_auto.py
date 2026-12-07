@@ -103,3 +103,13 @@ def test_timeout_preserves_claim_and_other_items_proceed():
     assert st["items"]["a"]["stage2"]["state"] == "UNKNOWN"
     assert st["items"]["b"]["stage2"]["state"] == "QUEUED"
     assert run(st)[0] == 0
+
+
+def test_host_skipped_as_down_is_not_a_result():
+    class APDown(AP):
+        def sh(self, argv, timeout=0, input=None):
+            return 255, "", "skipped: host epyc13 down (timeout) (not checked: rc 255)"
+
+    st = {"items": {"a": mk()}}
+    assert run(st, ap=APDown())[0] == 0 and "stage2" not in st["items"]["a"]
+    assert run(st)[0] == 1 and st["items"]["a"]["stage2"]["state"] == "QUEUED"

@@ -23774,6 +23774,11 @@ def stage2_pass(AP, cfg, st, notices, unlaunched=None, rt=None, ap_dir=None):
             notices.setdefault(die, []).append(f"{rec['item']} STAGE-2 launch state unknown on {host}: {type(exc).__name__}")
             continue
         tail = " ".join(str(out or err or "").split())[-200:]
+        if rc == 255 and str(err or "").startswith("skipped:"):
+            # FLEET-TOOLS 12-06 (hd_mesh_e: epyc13 flapping): the tick never contacted the host, so nothing launched: not a result, next tick
+            rec.pop("stage2", None)
+            save_state(st, ap_dir)
+            continue
         if rc == 4:
             rec.pop("stage2", None)                       # not ready (no stage1*/signoff.json ROUTED record yet): next tick, not a result
             rec["stage2_notready"] = int(rec.get("stage2_notready") or 0) + 1
