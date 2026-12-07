@@ -92349,3 +92349,11 @@ STATE: nothing from this lane is routed, exported or counted for any hgi type.
     fail: 
     stage1:  
 - 2026-12-07 01:16 PST DIED [CODEX3-HICHAIN] ot-run oth-ubuntu-1613482-1796622487 on civil-redfish: rc=137 after 12490 s, ended 09:16:11, log /srv/opentallas-scratch2/claude/CODEX3-HICHAIN/t69-stretch-200/bind-controller.log, cmd: --hosts epyc10 --mem 64 --threads 12 --dir /srv/opentallas-scratch2/claude/CODEX3-HICHAIN/t69-stretch-200 -- bash -c export PATH=/srv/openta | class=BIND-FAIL cause=OT-RUN-EVIDENCE ./bind-controller.log: EMIT 0/1 types (types, 0 s) | evidence=./bind-controller.log: bind: HEAD checked interfaces and reset anchors 171.7 s ./bind-controller.log: bind: HEAD mapped die cells 49.1 s ./bind-controller.log: bind: HEAD classified net sources 177.8 s ./bind-controller.log: bind: HEAD assigned lanes and aligned landings 7.2 s ./bind-controller.log:
+- 2026-12-07 01:16 PST WATCH [ONE-CLK] single-clock-pin variant svc_hi_dsdv_svc_rs__t6_rs on epyc9 ended (kit epyc9:/srv/opentallas-scratch2/claude/ONE-CLK/svc_hi_dsdv_svc_rs__t6_rs/gen/svc_hi_dsdv_svc_rs__t6_rs):
+    exit: ot-run: interrupted (signal 15 from pid 1459265 (python3 /home/ubuntu/.local/bin/ot-run --cancel /srv/opentallas-scratch2/claude/ONE-CLK/svc_hi_dsdv_svc_rs__t6_
+    cts: 
+    grt:  (5_1_grt.log )
+    drt:  (5_2_route.log )
+    fail: 
+    stage1:  
+- 2026-12-07 01:16 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] renewed-glider: s81: 18 kits; FOLD 12 (ot_s81sl_kv_leaf__t4, ot_s81sl_kv_leaf__t5, ot_s81sl_leaf__t10); placed scans OK 16, FAILED 0; legs>405 in 16 of 16 (worst ot_s81sl_leaf__t9 17381: port:ft8_i -> u_cland_ft8_i/u_ring.dch.sd_c 430.2 um); tap skew>=100 ps in 1. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
