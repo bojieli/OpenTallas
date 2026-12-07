@@ -1,15 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-11-29 22:32:25	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/HEAD-LEP0N-CLOSE/hd_lep0N_1129203542/gen/hd_lep0N:cts	0	614	no	-
-2026-11-29 22:37:14	outgoing-giraffe	PILOT-TOOLPLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/PILOT-TOOLPLACE/tt_ctlm_1129135001/gen/tt_ctlm:route	0	1567	no	-
-2026-11-29 22:38:53	renewed-glider	TOOL-STAGEBAL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-STAGEBAL/sle_su_l1__cl5ea486db_1129130221/gen/sle_su_l1__cl5ea486db:route	124	1845	yes	-
-2026-11-29 22:41:48	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/HEAD-EAST-R5/hd_lep0N_1129181342/gen/hd_lep0N:grt	124	1810	yes	-
-2026-11-29 22:42:23	tolerant-swine	QC-R3-FEV1	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/QC-R3-FEV1/slw_fe_v1__clfe325744__cl08d14f0d_1129184242/gen/slw_fe_v1__clfe325744__cl08d14f0d:cts	124	1840	yes	-
-2026-11-29 22:43:27	renewed-glider	TOOL-MULTIVT	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/TOOL-MULTIVT/ot_s81sl_leaf__t12_1129135937/gen/ot_s81sl_leaf__t12:route	124	1807	yes	-
-2026-11-29 22:43:42	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/HEAD-EAST-R5/hd_lep0N_1129181700/gen/hd_lep0N:grt	124	1810	yes	-
-2026-11-29 22:47:59	tolerant-swine	TOOL-ORPATCH	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/TOOL-ORPATCH/kv3_pv_1129075911/gen/kv3_pv:grt	124	1812	yes	-
-2026-11-29 22:51:27	tolerant-swine	QC-INT-R3	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/QC-INT-R3/cbn_q00__cld7bf7197_1129193503/gen/cbn_q00__cld7bf7197:grt	124	1809	yes	-
-2026-11-29 22:53:44	outgoing-giraffe	PILOT-TOOLPLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100d-1126/private/PILOT-TOOLPLACE/kv3_sys_c_1129131326/gen/kv3_sys_c:route	124	1846	yes	-
-2026-11-29 22:54:21	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/HEAD-LEP0N-CLOSE/hd_lep0N_1129194241/gen/hd_lep0N:grt	124	1809	yes	-
 2026-11-29 23:05:45	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/HEAD-GPLTD-PROBE/hd_lep0N_1129181113/gen/hd_lep0N:cts	0	0	no	-
 2026-11-29 23:09:38	renewed-glider	TOOL-STAGEBAL	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qc_2100_combined_77f2_1126/private/TOOL-STAGEBAL/sle_su_l1__cl5ea486db_1129130221/gen/sle_su_l1__cl5ea486db:route	124	1845	yes	-
 2026-11-29 23:11:57	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w13s_1129/private/HEAD-EAST-R5/hd_lep0N_1129181342/gen/hd_lep0N:grt	124	1809	yes	-
@@ -6337,6 +6326,7 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-06 22:16:39	civil-redfish	ECTLK-REHARDEN	kit	/srv/opentallas-scratch2/claude/ECTLK-REHARDEN/k19_tagged_q0/qkd_ectlk_q0_tagcap__216x172.8:place	1	790	no	-
 2026-12-06 22:23:21	outgoing-giraffe	LEAF-REG	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_kv_leaf__t5_1206181821/gen/ot_s81sl_kv_leaf__t5:cts	124	1823	yes	-
 2026-12-06 22:29:24	renewed-glider	-	kit	/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_w_w13/gen/hd_lep0N_w:route	124	1819	yes	-
+2026-12-06 22:32:58	tolerant-swine	LEAF-FTSTRIP	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-FTSTRIP/ot_s81sl_leaf__t60_1205215157/gen/ot_s81sl_leaf__t60:route	124	1827	yes	-
 2026-12-06 22:45:22	renewed-glider	-	kit	/srv/opentallas-scratch/claude/HEAD-HL8/hd_lep0N_h_hl11/gen/hd_lep0N_h:grt	124	1820	yes	-
 2026-12-06 22:46:18	loved-redfish	ECTLK-REHARDEN	kit	/srv/opentallas-scratch2/claude/ECTLK-REHARDEN/k19_west_access/q3_recipe/qkd_ectlk_q3__216x172.8:place	0	9599	no	-
 2026-12-06 22:53:48	outgoing-giraffe	LEAF-REG	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_kv_leaf__t5_1206181821/gen/ot_s81sl_kv_leaf__t5:cts	124	1825	yes	-
@@ -6395,3 +6385,8 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-07 06:17:59	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122:cts	124	1821	yes	-
 2026-12-07 06:18:04	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb:cts	124	1821	yes	-
 2026-12-07 06:18:39	renewed-glider	LEAF-REG	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_leaf__t2_1206182722/gen/ot_s81sl_leaf__t2:cts	124	1821	yes	-
+2026-12-07 06:47:07	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e:cts	124	1822	yes	-
+2026-12-07 06:48:23	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/attempt/gen/col_h10_r1__t1__cl95b37463__pv6a7ae122:cts	124	1824	yes	-
+2026-12-07 06:48:23	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r1__t1__cld01bb4ae/attempt/gen/col_h10_r1__t1__cld01bb4ae:cts	124	1825	yes	-
+2026-12-07 06:48:26	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb:cts	124	1822	yes	-
+2026-12-07 06:49:04	renewed-glider	LEAF-REG	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_leaf__t2_1206182722/gen/ot_s81sl_leaf__t2:cts	124	1825	yes	-
