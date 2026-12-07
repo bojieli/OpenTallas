@@ -97,6 +97,9 @@ def main(argv=None):
                                  stdin=subprocess.DEVNULL, cwd=kit)
             n += ok
             print("%s %s: %s" % ("QUEUED" if ok and not a.dry else "WOULD-QUEUE" if ok else "SKIP", kit, why), flush=True)
+    if n and not a.dry:
+        import time
+        time.sleep(5)          # each holder moves into its own scope first (a timer service kills what is left in its cgroup at exit)
     print("STAGE2-SCAN %s %d kit(s)" % ("would queue" if a.dry else "queued", n))
     return 0
 
