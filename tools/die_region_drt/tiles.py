@@ -27,7 +27,8 @@ from pathlib import Path
 
 import region_drt as R
 
-HORIZ = {'M2': False, 'M4': True, 'M5': False, 'M6': True, 'M7': False, 'M8': True, 'M9': False}
+HORIZ = {'M2': False, 'M4': True, 'M5': False, 'M6': True, 'M7': False, 'M8': True, 'M9': False,
+         'M10': True, 'M11': False, 'M12': True, 'M13': False, 'M14': True}
 
 
 # ------------------------------------------------------------------------------------------------------- pure part
@@ -403,7 +404,7 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
             for layer, box in pin_boxes(it):
                 add(layer, box)
     blocked, tracks, used = {}, {}, collections.defaultdict(set)
-    for n in ('M4', 'M5', 'M6', 'M7', 'M8', 'M9'):
+    for n in R.die_layer_names(layers):
         tg = block.findTrackGrid(layers[n])
         tracks[n] = sorted(tg.getGridY() if HORIZ[n] else tg.getGridX())
     terms, seams = collections.defaultdict(lambda: collections.defaultdict(list)), []
@@ -452,7 +453,7 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
 
 TILE_TCL = """set_thread_count {threads}
 read_db /work/region.odb
-set_routing_layers -signal M2-M9 -clock M2-M9
+set_routing_layers -signal M2-{top} -clock M2-{top}
 detailed_route -output_drc /work/drt_drc.rpt -verbose 1 -droute_end_iter {iters}
 write_db /work/routed.odb
 puts OT_FLOW_DONE
@@ -545,7 +546,7 @@ def plan():
         name = f't{i}_{j}'
         d = out / name
         d.mkdir(exist_ok=True)
-        (d / 'drt.tcl').write_text(TILE_TCL.format(threads=cfg['threads'], iters=cfg['drt_iters']))
+        (d / 'drt.tcl').write_text(TILE_TCL.format(threads=cfg['threads'], iters=cfg['drt_iters'], top=R.top_layer(layers)))
         if (d / 'region.odb').exists() and (d / 'region.odb.json').exists():
             continue
         while len(running) >= cfg['jobs']:

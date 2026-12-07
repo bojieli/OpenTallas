@@ -31,6 +31,27 @@ from pathlib import Path
 PITCH = {'M4': 0.048, 'M5': 0.048, 'M6': 0.064, 'M7': 0.064, 'M8': 0.080, 'M9': 0.080}
 ADJ = {'M4': 0.30, 'M5': 0.30, 'M6': 0.05, 'M7': 0.05, 'M8': 0.05, 'M9': 0.05}   # die GRT layer adjustments
 HDIR = {'M4': True, 'M5': False, 'M6': True, 'M7': False, 'M8': True, 'M9': False}  # ASAP7 preferred directions
+# STACK14 (ASAP7 + 5 added layers, all ASSUMED): M10-M12 signal, M13-M14 thick (die PG / clock).  A database that has
+# M14 is routed up to M14 and takes no M8/M9 clock rule (the die clock is on the thick layers).
+HDIR.update({'M10': True, 'M11': False, 'M12': True, 'M13': False, 'M14': True})
+
+
+def top_layer(layers):
+    """highest routing layer of the die: M14 on the 14-layer stack, else M9"""
+    return 'M14' if 'M14' in layers else 'M9'
+
+
+def die_layer_names(layers):
+    """die routing layers present, M4 upward"""
+    return [f'M{i}' for i in range(4, int(top_layer(layers)[1:]) + 1)]
+
+
+def stack_ndr(tech, ndr):
+    """the M8/M9 die clock rule does not apply to a 14-layer database"""
+    if tech.findLayer('M14') is not None and ndr == 'footprint':
+        print('DRD stack14: die clock on M13/M14, no M8/M9 clock rule', flush=True)
+        return 'none'
+    return ndr
 LV = {f'M{k}': k for k in range(1, 10)}
 
 
@@ -911,8 +932,8 @@ def prep():
     set_gcell_grid(odb, block, g)
     print('DRD_PREP clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
     tech = db.getTech()
-    print('DRD_PREP clock rule', json.dumps(apply_clock_ndr(odb, block, tech, os.environ.get('DRD_CLK_NDR') or
-                                                            'footprint')), flush=True)
+    print('DRD_PREP clock rule', json.dumps(apply_clock_ndr(odb, block, tech, stack_ndr(
+        tech, os.environ.get('DRD_CLK_NDR') or 'footprint'))), flush=True)
     m2, m3 = tech.findLayer('M2'), tech.findLayer('M3')
     n0 = n1 = nets = 0
     for net in block.getNets():
@@ -953,7 +974,7 @@ def load_checkpoint(odb, path, ndr='footprint'):
     tech = db.getTech()
     restore_pin_tracks(odb, block, tech, block.getDbUnitsPerMicron())
     print('DRD clock reservation obstructions removed', drop_clock_reservations(odb, block), flush=True)
-    print('DRD clock rule', json.dumps(apply_clock_ndr(odb, block, tech, ndr)), flush=True)
+    print('DRD clock rule', json.dumps(apply_clock_ndr(odb, block, tech, stack_ndr(tech, ndr))), flush=True)
     print('DRD abutted nets', json.dumps(check_abutted_nets(odb, block)), flush=True)
     return db
 
@@ -996,7 +1017,7 @@ def cut(db=None, reg=None):
     layers = {l.getName(): l for l in tech.getLayers() if l.getType() == 'ROUTING'}
     hdir = {n: l.getDirection() == 'HORIZONTAL' for n, l in layers.items()}
     lvl = {n: l.getRoutingLevel() for n, l in layers.items()}
-    MIN_LVL, MAX_LVL = lvl['M4'], lvl['M9']
+    MIN_LVL, MAX_LVL = lvl['M4'], lvl[top_layer(layers)]
 
     def inside(r):
         return r.xMin() >= x0 and r.xMax() <= x1 and r.yMin() >= y0 and r.yMax() <= y1
@@ -1113,7 +1134,7 @@ def cut(db=None, reg=None):
     print(f'DRD window dbu=[{x0} {y0} {x1} {y1}] keep={len(keep)} intruders={len(intr)} drop={len(drop)} obs={nobs}'
           f' intruder_pin_nets={len(ipins)}', flush=True)
     grids = {}
-    for n in ('M4', 'M5', 'M6', 'M7', 'M8', 'M9'):
+    for n in die_layer_names(layers):
         tg = block.findTrackGrid(layers[n])
         grids[n] = sorted(tg.getGridY() if hdir[n] else tg.getGridX())
     used = {}
@@ -1744,11 +1765,11 @@ def ckpt_tcl(combo, ndr='footprint', signal_layers=''):
     return combo.replace(CKPT_AT, CKPT_AT + '\nwrite_db /out/ckpt_grt.odb\nputs OT_CKPT\nexit 0', 1)
 
 
-def full_tcl(threads, iters, rcx):
+def full_tcl(threads, iters, rcx, top='M9'):
     t = HEAD + f"""set_thread_count {threads}
 step load {{ read_db /work/ck/ckpt_drt.odb }}
 # signals keep to their M4-M7 / M8 guides and the die clock to M8-M9; M2/M3 serve standard-cell pin access (via from M1)
-set_routing_layers -signal M2-M9 -clock M2-M9
+set_routing_layers -signal M2-{top} -clock M2-{top}
 step drt {{ detailed_route -output_drc /work/drt_drc.rpt -verbose 1 -droute_end_iter {iters} -drc_report_iter_step 5 }}
 if {{![file exists /work/drt_drc.rpt]}} {{ puts OT_NO_ROUTE; exit 1 }}
 step write_odb {{ write_db /work/routed.odb }}
@@ -1812,7 +1833,8 @@ def full(a):
     (out / 'ck' / 'combo.tcl').write_text(ckpt_tcl((grt / 'combo.tcl').read_text(), a.clock_ndr,
                                                   a.grt_signal_layers))
     (out / 'ck' / 'combo.v').write_bytes((grt / 'combo.v').read_bytes())
-    (out / 'drt.tcl').write_text(full_tcl(a.threads, a.drt_iters, not a.no_rcx))
+    top = 'M14' if 'stack14' in (grt / 'combo.tcl').read_text() else 'M9'
+    (out / 'drt.tcl').write_text(full_tcl(a.threads, a.drt_iters, not a.no_rcx, top))
     (out / 'region_drt.py').write_text(Path(__file__).read_text())
     (out / 'run.json').write_text(json.dumps(dict(grt=str(grt), kit=str(kit), corner=a.corner, image=a.image,
                                                   threads=a.threads, mem_gb=a.mem, drt_iters=a.drt_iters,
