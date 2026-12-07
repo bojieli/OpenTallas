@@ -94526,3 +94526,4 @@ FAILED [AUTOPILOT 8ba62169b9ec] 2026-12-07 06:23:38 PST AUTOPILOT -> KIT-WAVE-12
   Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, held at COORD request pending owner SRAM ruling. epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
   setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
 - 2026-12-07T06:24:13-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — job exited;     Completing 60% with 23553 violations. | epyc10 pvcd8810ba — [INFO DRT-0199]   Number of violations = 6. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
+- 2026-12-07 06:24 PST QC-WATCH [ATTEND]
