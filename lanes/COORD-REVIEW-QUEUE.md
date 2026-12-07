@@ -88827,3 +88827,6 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v4: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v4/gen/kv3_hgi_v4
 - 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v5: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v5/gen/kv3_hgi_v5
 - 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v6: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v6/gen/kv3_hgi_v6
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v7: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v7/gen/kv3_hgi_v7
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v8: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v8/gen/kv3_hgi_v8
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hub_Ei: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hub_Ei/gen/kv3_hub_Ei
