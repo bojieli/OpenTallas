@@ -65,3 +65,24 @@ def test_kit_istations_calls_it_before_the_exact_bank_check():
     s = (HERE / "kit_istations.py").read_text()
     assert "import ist_rows as IR" in s
     assert s.index("e = IR.apply_ordered_rows(e, W)") < s.index("exact = exact_banks(e, W)")
+
+
+def test_shape_knobs_more_rows_fewer_columns():
+    """QC-DRTMASS 12-07: OT_IST_ROWS_GROUP / _STEP / _HALF_SPAN_UM reshape the ordered rows; defaults unchanged."""
+    import ist_rows as IR
+    e = {"regs_um": [[600.0, 1200.0]]}
+    base = IR.apply_ordered_rows(e, 1167, env={"OT_IST_ROWS": "1"})["bit_sites_um"][0]
+    assert base == [list(xy) for xy in IR.ordered_rows(1167, (600.0, 1200.0), "x")]
+    tall = IR.apply_ordered_rows(e, 1167, env={"OT_IST_ROWS": "1", "OT_IST_ROWS_GROUP": "20", "OT_IST_ROWS_STEP": "2",
+                                               "OT_IST_ROWS_HALF_SPAN_UM": "45"})["bit_sites_um"][0]
+    assert len(tall) == len(base) == 1168 and len({tuple(xy) for xy in tall}) == 1168
+    cols = lambda b: len({xy[0] for xy in b})
+    span = lambda b, i: max(xy[i] for xy in b) - min(xy[i] for xy in b)
+    assert cols(base) == 117 and cols(tall) == 59
+    assert abs(span(base, 1) - 9 * 0.27) < 1e-6 and abs(span(tall, 1) - 19 * 0.54) < 1e-6
+    assert span(tall, 0) < span(base, 0)
+    ys = sorted({round(xy[1], 6) for xy in tall})
+    assert all(abs((b - a) - 0.54) < 1e-6 for a, b in zip(ys, ys[1:]))
+    import pytest
+    with pytest.raises(SystemExit):
+        IR.apply_ordered_rows(e, 1167, env={"OT_IST_ROWS": "1", "OT_IST_ROWS_STEP": "0"})

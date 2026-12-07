@@ -17,7 +17,7 @@ def _between(a, b):
     return SRC[i:SRC.index(b, i)]
 
 
-SETUP = _between("set ff_grid_rs 2; set ff_grid_cs 1", "\nif {[info exists ::env(OT_FF_NS_ROW_STRIDE)]}")
+SETUP = _between("proc ff_grid_auto {blk cell_dbu2} {", "\nif {[info exists ::env(OT_FF_NS_ROW_STRIDE)]}")
 PROC = _between("proc ff_put_near {f x y} {", "\not_ff_tick explicit_reserve_and_landed")
 STUB = r'''
 proc puts_q args {}
@@ -80,3 +80,42 @@ def test_bad_value_is_an_error():
     for v in ("0", "2 x", "17"):
         cp, _ = seats(1, {"OT_FF_GRID_STRIDE": v})
         assert "OT_FF_GRID_STRIDE" in cp.stderr and "want ROWS" in cp.stderr, v      # tclsh on stdin goes on after the error; the flow stops
+
+
+AUTO = _between("proc ff_grid_auto {blk cell_dbu2} {", "\nset ff_grid_rs 2; set ff_grid_cs 1")
+AUTO_STUB = r"""
+proc CORE {m} { switch $m { xMin {return 0} yMin {return 0} xMax {return 1000000} yMax {return 1000000} } }
+proc MD {m} { switch $m { isBlock {return 0} getName {return DFFHQNx1_ASAP7_75t_R} } }
+proc MB {m} { switch $m { isBlock {return 1} getName {return core} getWidth {return 500000} getHeight {return 1000000} } }
+proc MX {m} { switch $m { isBlock {return 0} getName {return INVx1_ASAP7_75t_R} } }
+proc ID {m} { return MD }
+proc IB {m} { return MB }
+proc IX {m} { return MX }
+proc BLK {m} { switch $m { getCoreArea {return CORE} getInsts {return $::insts} } }
+"""
+
+
+def auto(nff, env=None):
+    script = ("".join(f"set ::env({k}) {{{v}}}\n" for k, v in (env or {}).items()) + AUTO_STUB + AUTO +
+              f"\nset ::insts [concat IB IX [lrepeat {nff} ID]]\nputs \"ROWS [ff_grid_auto BLK [expr {{2160 * 270.0}}]]\"\n")
+    cp = subprocess.run(["tclsh"], input=script, capture_output=True, text=True)
+    assert cp.returncode == 0 and not cp.stderr, cp.stderr
+    return int(re.search(r"ROWS (\d+)", cp.stdout).group(1)), cp.stdout
+
+
+def test_auto_rule_rows_2_when_the_block_has_room_else_full_grid():
+    # core 1000 x 1000 um, half of it a hard block: 5e5 um2 free; one station cell = 2.16 x 0.27 = 0.5832 um2
+    rows, out = auto(100000)                     # R = 5e5 / 58320 = 8.6
+    assert rows == 2 and "= 8.6 (limit 3) -> rows 2" in out
+    rows, out = auto(400000)                     # R = 2.1: no room, keep every seat
+    assert rows == 1 and "-> rows 1" in out
+    rows, _ = auto(400000, {"OT_FF_GRID_AUTO_MIN": "2"})
+    assert rows == 2
+
+
+def test_auto_is_the_default_and_never_combs_columns_or_more_than_two_rows():
+    assert 'in {"" auto}' in SETUP and "ff_grid_auto [ord::get_db_block]" in SETUP
+    assert "? 2 : 1}]" in AUTO                                             # rows 1 or 2 only
+    cp, xy = seats(50, {"OT_FF_GRID_STRIDE": "auto"})                      # no database in the stub: falls back to rows 2
+    assert cp.returncode == 0 and "not measured" in cp.stdout and all((y // 270) % 2 == 0 for _, y in xy)
+    assert len({x for x, _ in xy}) > 1 and "every 1 column(s)" in cp.stdout

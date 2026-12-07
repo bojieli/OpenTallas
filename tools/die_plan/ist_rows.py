@@ -17,8 +17,9 @@ CELL_UM = (1.08, 0.27)              # DFF footprint (20 CPP x 1 row): lower-left
 COLLINEAR_TOL_UM = 1.0
 
 
-def ordered_rows(width, centre, along="x", *, group=GROUP, half_span_um=HALF_SPAN_UM, cell_um=CELL_UM):
-    """[(x, y)] lower-left sites for the width payload bits + the epoch flop (index width), ordered by bit."""
+def ordered_rows(width, centre, along="x", *, group=GROUP, half_span_um=HALF_SPAN_UM, cell_um=CELL_UM, row_step=1):
+    """[(x, y)] lower-left sites for the width payload bits + the epoch flop (index width), ordered by bit.
+    row_step (QC-DRTMASS 12-07): the bits of one column sit row_step rows (N/S face) / cells (E/W face) apart."""
     n = width + 1
     cols = -(-n // group)
     cw, rh = cell_um
@@ -31,9 +32,9 @@ def ordered_rows(width, centre, along="x", *, group=GROUP, half_span_um=HALF_SPA
         g, k = divmod(bit, group)
         pos = -half + g * pitch
         if along == "x":                                           # N/S face: columns along x, ten bits stacked in y
-            out.append((round(cx + pos, 6), round(cy + (k - (group - 1) / 2.0) * rh, 6)))
+            out.append((round(cx + pos, 6), round(cy + (k - (group - 1) / 2.0) * rh * row_step, 6)))
         else:                                                      # E/W face: columns along y, ten bits side by side in x
-            out.append((round(cx + (k - (group - 1) / 2.0) * cw, 6), round(cy + pos, 6)))
+            out.append((round(cx + (k - (group - 1) / 2.0) * cw * row_step, 6), round(cy + pos, 6)))
     return out
 
 
@@ -53,8 +54,27 @@ def apply_ordered_rows(entry, width, env=None):
     """entry + bit_sites_um / bit_site_cell_um (ordered rows at every planned rank centre) when OT_IST_ROWS=1 and the rank qualifies;
     else the entry unchanged (same object).  Never touches an entry that already carries bit_route / bit sites."""
     import os
-    if (env if env is not None else os.environ).get("OT_IST_ROWS") != "1":
+    env = env if env is not None else os.environ
+    if env.get("OT_IST_ROWS") != "1":
         return entry
+    # QC-DRTMASS 12-07 shape knobs (defaults = the 11-17 form): the S81 column strip of three 1,167-bit ranks still drew 99.9 % of
+    # 11,898 detail-route markers (horizontal net-box demand above every M2+M4 track).  Measured on a QC bank: spreading ROWS x2
+    # cut iteration-0 violations 71 %, spreading along the row made it worse.  So: more rows per column (OT_IST_ROWS_GROUP), rows
+    # further apart (OT_IST_ROWS_STEP), a shorter span along the face (OT_IST_ROWS_HALF_SPAN_UM).
+    def knob(name, default, cast, lo, hi):
+        v = (env.get(name) or "").strip()
+        if not v:
+            return default
+        try:
+            x = cast(v)
+        except ValueError:
+            raise SystemExit(f"{name}={v!r}: a number in [{lo}, {hi}] required")
+        if not lo <= x <= hi:
+            raise SystemExit(f"{name}={v!r}: a number in [{lo}, {hi}] required")
+        return x
+    group = knob("OT_IST_ROWS_GROUP", GROUP, int, 1, 200)
+    step = knob("OT_IST_ROWS_STEP", 1, int, 1, 8)
+    half = knob("OT_IST_ROWS_HALF_SPAN_UM", HALF_SPAN_UM, float, 0.0, 1000.0)
     if width <= MIN_WIDTH or any(k in entry for k in ("bit_route", "bit_sites_um", "face_bit_sites_um", "bit_site_cell_um")):
         return entry
     regs = entry.get("regs_um")
@@ -62,6 +82,7 @@ def apply_ordered_rows(entry, width, env=None):
     if not regs or axis is None:
         return entry
     out = dict(entry)
-    out["bit_sites_um"] = [[list(xy) for xy in ordered_rows(width, tuple(c), axis)] for c in regs]
+    out["bit_sites_um"] = [[list(xy) for xy in ordered_rows(width, tuple(c), axis, group=group, half_span_um=half, row_step=step)]
+                           for c in regs]
     out["bit_site_cell_um"] = list(CELL_UM)
     return out

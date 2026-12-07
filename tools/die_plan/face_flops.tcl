@@ -66,8 +66,33 @@ set ff_ns_stride 1; set ff_ns_inset 0
 # DEFAULT 2 rows (QC-DRTMASS 12-06 proof, slw_su_c__cl19bb38ef cluster crop, same fresh GRT, detail-route iteration 0 at 70 %: seats as
 # placed 19746 violations; rows spread x2 5746 (-71 %); rows and columns x2 3954; columns only x2 WORSE (9605 against 6972 at 20 %), so the
 # default combs rows only.  OT_FF_GRID_STRIDE=1 restores the full-density diamond.
+# AUTO RULE (QC-DRTMASS 12-07, owner "yes, spread the register grid out"): with OT_FF_GRID_STRIDE unset or "auto" the row stride comes from
+# the block's free area: R = (core area - hard blocks) / (flip-flops x one station cell).  R >= OT_FF_GRID_AUTO_MIN (default 3): every
+# other row; less room: the full grid (stride 1), so a dense block never loses seats.  Rows only and never more than 2: on cl19 the plan
+# reach (405 um) reads 405.2 um at rows x2, 419.0 um / 6 hops over at rows x3 and 439.0 um / 18 hops over at rows x2 + columns x2, and
+# column-only spreading was worse than none in detail route.  A GRT verdict OT_PACK_CHECK PACKED on a combed block means the bank
+# needs a shape change (generator sites, more area), not a larger stride.
+proc ff_grid_auto {blk cell_dbu2} {
+  set core [$blk getCoreArea]
+  set free [expr {double([$core xMax] - [$core xMin]) * ([$core yMax] - [$core yMin])}]
+  set nff 0
+  foreach i [$blk getInsts] {
+    set m [$i getMaster]
+    if {[$m isBlock]} { set free [expr {$free - double([$m getWidth]) * [$m getHeight]}]; continue }
+    if {[string match "*DFF*" [$m getName]]} { incr nff }
+  }
+  set r [expr {$nff > 0 ? $free / ($nff * double($cell_dbu2)) : 1e9}]
+  set min [expr {[info exists ::env(OT_FF_GRID_AUTO_MIN)] && $::env(OT_FF_GRID_AUTO_MIN) ne "" ? $::env(OT_FF_GRID_AUTO_MIN) : 3}]
+  set rows [expr {$r >= $min ? 2 : 1}]
+  puts [format "OT_FACE_FLOPS station-grid comb auto: free area / (%d flip-flops x station cell) = %.1f (limit %s) -> rows %d" $nff $r $min $rows]
+  return $rows
+}
 set ff_grid_rs 2; set ff_grid_cs 1
-if {[info exists ::env(OT_FF_GRID_STRIDE)] && [string trim $::env(OT_FF_GRID_STRIDE)] ne ""} {
+if {![info exists ::env(OT_FF_GRID_STRIDE)] || [string trim $::env(OT_FF_GRID_STRIDE)] in {"" auto}} {
+  if {[catch {set ff_grid_rs [ff_grid_auto [ord::get_db_block] [expr {$ff_cpitch * 270.0 * ([info exists ff_dbu] ? $ff_dbu : 1000) / 1000.0}]]} ff_ga_err]} {
+    puts "OT_FACE_FLOPS station-grid comb auto: not measured ($ff_ga_err); rows 2"; set ff_grid_rs 2
+  }
+} else {
   lassign [string trim $::env(OT_FF_GRID_STRIDE)] ff_grid_rs ff_grid_cs
   if {$ff_grid_cs eq ""} { set ff_grid_cs 1 }
   foreach ff_gv [list $ff_grid_rs $ff_grid_cs] {
