@@ -5236,6 +5236,13 @@ def retry_pending(st):
     released = failure_resolutions()
     budget = MINIMAL_REJUDGE_PER_TICK
     _t = time.time()
+    # its own pass: the budgeted loop below stops early in job order, and the newest jobs are last
+    for j in list(st["jobs"].values()):
+        if not DRY and admission_retry_due(st, j) and not hub_procs(j["path"]):
+            j["admission_retries"] = j.get("admission_retries", 0) + 1
+            log(f"ADMISSION-RETRY {j['id']} {j['die']}/{j['type']} ({j['admission_retries']}/3): tool bundle did not reach the worker")
+            submit(st, j, "admission-tools retry")
+            save_state(st)
     for j in list(st["jobs"].values()):
         if phase_late():                               # FLOW-OPS-1000: over budget -> the rest next tick
             log(f"PHASE-OVERRUN reviews_retry: soft budget {phase_budget('reviews_retry'):.0f} s reached in retry_pending at job {j.get('id')}; remaining jobs next tick")
@@ -5253,13 +5260,6 @@ def retry_pending(st):
             _t = time.time()
             save_state(st)
             _rp("save_state", _t)
-            continue
-        if not DRY and admission_retry_due(st, j):
-            if not hub_procs(j["path"]):
-                j["admission_retries"] = j.get("admission_retries", 0) + 1
-                log(f"ADMISSION-RETRY {j['id']} {j['die']}/{j['type']} ({j['admission_retries']}/3): tool bundle did not reach the worker")
-                submit(st, j, "admission-tools retry")
-                save_state(st)
             continue
         if j.get("status") == "SIGNED" and not DRY:
             _t = time.time()
