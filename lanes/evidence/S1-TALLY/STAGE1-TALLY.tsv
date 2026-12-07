@@ -1,0 +1,1080 @@
+# 2026-12-06 22:17 tools/autopilot/stage1_tally.py
+die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner
+S81	bk_sel__t2	type	no		no					none	S81-PG-UNPOWERED	UNOWNED
+S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	col_h10_r0_p1__t1__cl574cc59d__pv67036687	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r0_p1__t1__cl911743eb	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
+S81	col_h10_r0_p4__t1__pv07945c1e	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	col_h10_r0_p4__t1__pv5b623e07	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r0_p4__t1__pvc9270d09	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r0_p4__t1__pvcc166a6d	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r0_p4__t1__pvd11cc58b	type	no		no					none	UNCENSUSED/STAGE-FAIL	UNOWNED
+S81	col_h10_r0_p4__t1__pvd8c0565f	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r1__t1__cl95b37463__pv0713a75a	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h10_r1__t1__cl95b37463__pv1a6ec9c2	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	type	no		no					cts	UNCENSUSED/RUNNING	UNOWNED
+S81	col_h10_r1__t1__cl95b37463__pv74ebbc00	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r1__t1__cl95b37463__pv799da6f8	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r1__t1__cl95b37463__pv86f5e3b9	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r1__t1__cl95b37463__pva3a8bfd1	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r1__t1__cl95b37463__pvce76611c	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r1__t1__cl95b37463__pve28d14fa	type	no		no					cts	UNCENSUSED/UNKNOWN	UNOWNED
+S81	col_h10_r1__t1__cl95b37463__pvf724da2a	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r1__t1__cld01bb4ae	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
+S81	col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	type	yes	EVIDENCE	no		334ca3d849f3411820a6dbc4025e4c1ef2ad2acbeddbabc8a729515b7a1a33c9	15c2c18a979ae3660f9f214b971b02ba9f73b1f2d496f70ac37ea73e56c96f90	0.0			
+S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r2__t1__cl1f5d6c2a__pvec003743	type	yes	EVIDENCE	no	PRIVATE-KIT	fd81eaea82625dd41bbac76a306497b104953132f19ce5671a1dd6a77b1a455a	9ab84f518b7767fb42aabdd3a60ade1520f91d8188b573913d7ab27dec36d38a	0.0			
+S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h10_r2__t1__cl8b686b3e	type	yes	EVIDENCE	no	PRIVATE-KIT	c2df1e5e0fc812add43b1a370345c874a60c541575ed33a8e3a836216deab024	fbe69c7a10191dfc926712793cfe914825a407643e0fada21f5bddb06e41ecd0	0.0			
+S81	col_h10_r2__t1__cl99efd374__pv1619ecc6	type	yes	EVIDENCE	no		5766bfb1d73378be74ecd1e169d9a19924bdc97807065b98bf2b847b3919009e	ad230f163ea8aca39bf12ea09bd6a5dd9bb91049cd8327b45f0caec4a6271fc8	0.0			
+S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h10_r2__t1__clac068e56	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r0_p1__t1__pv697f40c9	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p1__t1__pv8c197f8e	type	no		no					cts	UNCENSUSED/STAGE-FAIL	UNOWNED
+S81	col_h9_r0_p1__t1__pva2e3974f	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r0_p1__t1__pvb3e2a60a	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p1__t1__pvb49c16c8	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p1__t1__pvf9acce4c	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p2__t1__cl0045af7b__pva2793873	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p2__t1__cl0045af7b__pve183b536	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p3__t1__cl31d0dc4b	type	no		no					none	UNCENSUSED/NOT-LAUNCHED	UNOWNED
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	type	no		no					signoff	UNCENSUSED/HOLD	CODEX-X
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	type	no		no					cts	UNCENSUSED/STOPPED	UNOWNED
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	type	no		no					grt	UNCENSUSED/DRC	UNOWNED
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv91095415	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p5__t1__pv35382794	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p5__t1__pv5c8f2166	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p5__t1__pv8995e794	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p5__t1__pvb22875c0	type	no		no					cts	UNCENSUSED/UNKNOWN	UNOWNED
+S81	col_h9_r0_p5__t1__pvbca8d846	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p5__t1__pvc1b82625	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p5__t1__pvc6e5797f	type	no		no					grt	UNCENSUSED/UNKNOWN	UNOWNED
+S81	col_h9_r0_p5__t1__pvc93af856	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r0_p5__t1__pveda1ecc9	type	no		no					grt	UNCENSUSED/UNKNOWN	UNOWNED
+S81	col_h9_r0_p5__t1__pvee6f8140	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p5__t1__pvf71da13a	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p5__t1__pvf731e6ec	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p6__t1__pv0012ba28	type	no		no					none	UNCENSUSED/STAGE-FAIL	UNOWNED
+S81	col_h9_r0_p6__t1__pv082a7609	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p6__t1__pv6398a5b7	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p6__t1__pv7808008f	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p6__t1__pv8241ebb8	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p6__t1__pv87853a7e	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p6__t1__pv8d617470	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p6__t1__pv9da72aa7	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p6__t1__pvb38a9d6c	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p6__t1__pvbdbd69f2	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p6__t1__pvde240d6d	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r0_p6__t1__pvea45abf3	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv0a45e191	type	no		no					grt	UNCENSUSED/DRC	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv0bab1162	type	no		no					grt	UNCENSUSED/RUNNING	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv152ea348	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv15cef3f7	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv2f96c04f	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv36da905c	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv4108910d	type	no		no					grt	UNCENSUSED/UNKNOWN	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv4593e8e5	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv461b5256	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv47efee8f	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv49636389	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv4bd36c74	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv534ef85e	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv58f6356d	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	type	no		no					grt	UNCENSUSED/DRC	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv62bca836	type	no		no					grt	UNCENSUSED/UNKNOWN	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv637e5d47	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv6c1e320a	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv70f04488	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv7466df46	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv87d52780	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv88891f20	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv8aaf8508	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv8ea75ee5	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv9a5bd576	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pv9c5966b7	type	no		no					grt	UNCENSUSED/DRC	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pva2370bfd	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pva7e46565	type	no		no					grt	UNCENSUSED/DRC	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvac06e607	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvadb6c679	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvadbd1880	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvafa6f454	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvbb600efe	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	type	no		no					cts	UNCENSUSED/STAGE-FAIL	CODEX-W
+S81	col_h9_r1__t1__cl49d7a23e__pvc382fb14	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvcb813ee7	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pve273b259	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pve3f8a86c	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvebe696ff	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvfed9fee6	type	no		no					none	UNCENSUSED/STAGE-FAIL	UNOWNED
+S81	col_h9_r1__t1__clf32cde8d__pv387d6579	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__clf32cde8d__pv48cfde67	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r1__t1__clf32cde8d__pv63f488e9	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__clf32cde8d__pvd9381c1d	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	type	no		no					cts	UNCENSUSED/STAGE-FAIL	UNOWNED
+S81	col_h9_r2__t1__cl774acf45__pv11b6518d	type	yes	EVIDENCE	no	PRIVATE-KIT	8cf9b3ae36d906ab2bd3818389fa5d4f9f31a0db7fe9015be1482da0ce9c353e	0c2a33595ec7753991b37981ce9e6a67522d2154221b6a083f89ec271c1d8c9e	0.0			
+S81	col_h9_r2__t1__cl774acf45__pv858fb2ba	type	yes	EVIDENCE	no		351c8633f5735617d924871106dfa85bfe02aeed8a2f635145c1e79655fdc10c	326a8bea15b9bacd7b479c2603a4ebed673bde6d5d7f2271f96e4195a223baaa	0.0			
+S81	col_h9_r2__t1__cl774acf45__pve3ab90e7	type	yes	EVIDENCE	no		6cb1b5cbe2c96a6aa4bc31a67e3e09ee8f461f0d025a8dd1ef7037e6c2a7c8e6	e3c1449eba8abc9031212f9b04ae618c2e5f7fe42747a6666eea79004ad4c635	0.0			
+S81	col_h9_r2__t1__cl774acf45__pvea45273b	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__cl87f3ff59	type	no		no					none	UNCENSUSED/NOT-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	type	no		no					grt	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clb8d86cd5__pvf1445dce	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clc9ad8f7e__pv45d0c698	type	yes	EVIDENCE	no		1bf78f9f99dcd146c8d935acd7c4ea5ec7431ff9eba1053c87f9393fa10aaf24	2cd2460f99cd86257c92ffeb7fee2f15add3e6093b26efb3db86104854fa9700	0.0			
+S81	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	type	yes	EVIDENCE	no		f02a88530f96af7ec876dbfb250b7887e0ced03f8b5735a2289b843d66cfd357	57a4e2fb387e95290296992e214094a7b6e7a132a11c35f9ae971011006be19a	0.0			
+S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clc9ad8f7e__pvf079625b	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv06a1adf6	type	no		no					grt	UNCENSUSED/DRC	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv09b9967e	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv14626557	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv1aac64f0	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv22267ca0	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv2833ee2b	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv2f87774f	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv31e47bd5	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv37074264	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv40e9fb5a	type	no		no					cts	UNCENSUSED/UNKNOWN	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv467913cc	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv4754d912	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv4937edd4	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv6827937d	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv7a260fc0	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv7b8853b5	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv7c30fd4e	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv843b0fff	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv8b5a5980	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv9a22736e	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv9cc104a8	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pv9e92407b	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pva119e808	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pva8c07948	type	no		no					grt	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvaa9a1324	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvb11188eb	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvb3258867	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvb3f647ea	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvb6ec679e	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvb7e88dd2	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvc6132d1e	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvcd1d9f5f	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvd2454d1a	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvd60e699f	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	type	yes	EVIDENCE	no		43f9cbe77a40c5e4cfa84b2ffaeb9804f047e7ae2fa0e80105fe729f88609bc3	1857d49de99bd28311a20ce626be328c93ba1027fab9fee76174ccac7c96421f	0.0			
+S81	col_h9_r2__t1__clce45cab5__pve0486b40	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pve0bffaf8	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pve171243a	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvf390b1f5	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvf57acd2b	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvf9c773d5	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvfb42a1ad	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvfd79e8b6	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	dsdv_bk_g	core	yes	EVIDENCE	yes		c4c0b3ae30ec5be001d63b7bf4ca06c8bab5db661620030834538d8dcef6ba76	449a377934ec1686db79b558db313f37814d356408b9e1b3787fe5b536296bea	0.0			
+S81	dsdv_bksel_c	core	yes	EVIDENCE	yes		126263e9ff93f7bff17815788fda507325e8c895b2c0d64c6dd8516436ada5b2	11f32154a3702de62b26f106d0d699aa23f926ba256e0c77d618653047684c89	0.0			
+S81	dsdv_bksel_q	core	yes	EVIDENCE	yes		3a374028043fd3728b8a24c547f47166811584827191f0238c07baa1d11bc2dc	ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993	0.0			
+S81	dsdv_eng_rr_e	core	yes	EVIDENCE	yes		63e15c4d79da76e0e9ec59e07c9f5269a7416062fbcff077c9423c363c4b481c	e2eb598de76e5a04a7c631c47e7b6537028fcd95fb83af9f93ee42159fc49e84	0.0			
+S81	dsdv_eng_rr_h0	core	yes	EVIDENCE	yes		153e1e769f31208cfb4c2a4a45f3668246ce4555df5e580e471a4b729f8708f8	6dd854b03895877f203f91e691b13538342a20229959c2aae6b61f5dcfd24c32	0.0			
+S81	dsdv_eng_rr_h1	core	yes	SIGNOFF	yes							
+S81	dsdv_gunit_l0	core	yes	EVIDENCE	yes		797778d751dea3e76eb2456f51ae6982ef1b6160bb6389ffa7ebda04df1a49b3	c6afa1f282a082e13dc7ce2797287588fd26c532098b0e423fa21f201876dc34	0.0			
+S81	dsdv_gunit_l0r	core	yes	EVIDENCE	yes		d0e2a6623b2aa1cc17a84534cc076b8d35998bc2ea0ff203148eb18a3be32697	244d2bde6236398e5e35493b2a19bf026752d72b725155f57be725d3f3ece786	0.0			
+S81	dsdv_gunit_l1	core	yes	EVIDENCE	yes		b4b96bc71815ba3837a73287e8953b9b5e97e4211626af8e00acf63a27612445	cce90e90465e03415cf459dfbc2df60fabc9351b82fdd31806fd1ae89f8c5fce	0.0			
+S81	dsdv_gunit_l1c	core	yes	EVIDENCE	yes		2660b71164e85b94a41ece4352033acbc2defdae940a0567f56f5957b481680e	c295dfdfac284a2db85a2bf445253fd391b600f1dab9de1752d88883e2164168	0.0			
+S81	dsdv_gunit_l1f_ba0	core	yes	EVIDENCE	yes		3eb22b5fbbc1430548de3210120b0b07310a8bb5e115c6213053ec396f55b00a	97866b7d4f8e13a3ecaafef656c085a2eabd488976e5e5eff75da04068d63452	0.0			
+S81	dsdv_gunit_l1f_ba1	core	yes	EVIDENCE	yes		0d131d6116ffcafb7563621968d19d49f332e450fa04e1898895c242f35e7024	3d1df6a8acf23f90d6e708a2a43b76c2bc3ef86f83b0c21743938bfb93dfe33e	0.0			
+S81	dsdv_gunit_l1f_bf	core	yes	SIGNOFF	yes							
+S81	dsdv_gunit_l2	core	yes	EVIDENCE	yes		15f4e3cf4ace90e8df0ea3440e9569a61d941c0beda32e6f91560fafe7727d21	afaba7beabdd1d1005d7a6591ca44db15d9fc1a5ba1b2185258ef51de352e546	0.0			
+S81	dsdv_gunit_l3	core	yes	EVIDENCE	yes		f11b3c985f3ef865c0dd0a25a1b24379c5faa0656262690f2d90d5a8428e3adc	5385ccbde304810cc5ce9304d79978eb697d92b46ce49711cbceb8c991894adb	0.0			
+S81	dsdv_gunit_l4	core	yes	EVIDENCE	yes		fcc322c112a452c0bfc43d3b85a7eae9ed9592cd01339a92475410188085f186	bd39039f564b000d70203de1930effd85038192ff724658ec06391d29661b03a	0.0			
+S81	dsdv_gunit_l4r	core	yes	EVIDENCE	yes		f562370517a2ddffe228119099c22ee7af8e0940e8e10882d41167b6b6990684	85fe04f1d36d7035bd12ddd3a9e43a1ac74c0c3b15b32b6bbe1e3adf31f86976	0.0			
+S81	dsdv_gunit_l5	core	yes	EVIDENCE	yes		b275cd95fb10c4942fa4b91d88d47ff4bd5e28c6f360c499a60672d1566316b1	a616430069c62d07bbab505d76d412ff48723da6e62452f251c1c8f52c0c2d00	0.0			
+S81	dsdv_gunit_l5f	core	yes	EVIDENCE	yes		84cad3a6ba798115e1ab774f2b3a22d10c2c0155532aea09630cf3b94ac1b0bf	bf40b340c5f41fc96d12580ded736e5eb6ab7eba0597175368baaecc6b0f7841	0.0			
+S81	dsdv_idx_tx_n32	core	yes	EVIDENCE	yes		a307853e68a45be0d5b8428f1a73f88d0df6c7f32216ee301b5be92122c2b4c9	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	0.0			
+S81	dsdv_slice_c1x_C__t1	type	no		no					none	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_c1x_C__t10	type	no		no					synth	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_c1x_C__t3	type	no		no					cts	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_c1x_C__t4	type	no		no					none	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_c1x_C__t5	type	no		no					none	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_c1x_C__t6	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_c1x_C__t7	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_c1x_C__t8	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_c1x_C__t9	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_c3x_C__t1	type	no		no					none	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_iq_C__t1	type	no		no					place	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_kv512_C__t1	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_lepe_mu_C__t1	type	no		no					none	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_lepe_mu_LP__t2	type	no		no					floorplan	S81-C-LNLAND-CKPIN	CODEX-Q
+S81	dsdv_slice_lepe_nh_mus_C__t1	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_lepe_nh_mus_LP__t1	type	no		no					floorplan	S81-C-LNLAND-CKPIN	CODEX-Q
+S81	dsdv_slice_lepw_mu_C__t1	type	no		no					cts	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_lepw_mu_LP__t2	type	no		no					floorplan	S81-DSDV-D7-LEPRX	CODEX-Q
+S81	dsdv_slice_lepw_mus_C__t1	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_lepw_mus_LP__t2	type	no		no					floorplan	S81-C-LNLAND-CKPIN	CODEX-Q
+S81	dsdv_svc_sx_hrow	core	yes	EVIDENCE	yes		b5f82e19f410d6eec8fbb71739fe3fd7446cf6fbdb25f4c4e5fce547d951319a	18c4522527f315b4b1e218116131ce4c919a2ce996b6517991c8714438b2b7d5	0.0			
+S81	dsfd_bf_front_roots	core	yes	EVIDENCE	yes		3ad323860e441525f214b37599e9f04ea53c3ec880c990bf9828ec9a645f0416	cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568	0.0			
+S81	dsfd_cfifo_crs4	core	yes	EVIDENCE	yes		a6e0639ea2a34cb1ff02e8503d6898d17af435ebec12e48dfbb3dfe21df8b068	be76a1e3db98eeabb130e39da5793ae596e08b82adafa2175e8d7995ae17aa09	0.0			
+S81	dsfd_coll_lane_e_safe8_ntf	core	yes	EVIDENCE	yes		14f60b29881636dbac835800993de4299dcfe5d6ca6a19fca6f2bd8f80ead5fa	78b18bc6b81dcc6200728590678dce9ba782d5ece66059a2fff925c7146831ff	0.0			
+S81	dsfd_coll_lane_w_safe8_ntf	core	yes	EVIDENCE	yes		3ef06367aa2f4a0b6ec82cc39c0f97b960a7d19c4b36d3d4e6a5af22b8d389a0	1dd595852586df8c17a93935cc315f8187a626e53156abeaf10481382ba44bf2	0.0			
+S81	dsfd_node_LLd	core	yes	EVIDENCE	yes		4b00224bb4ca9a20d3a36fbdf50b17c028e55ee82b64496eae68c20108af940d	932488f00d60758bae20087894806a0b2467d3c4c4c8331c74d16704c33aec3a	0.0			
+S81	dsfd_node_LLfd	core	yes	EVIDENCE	yes		0673fecd01160eb35aaa08a7888b35906b0f115ef4b669e3ef9a455a29b06a61	f9cb03b476b4181314a4d1e6277bef1ece6268cd416e0eba2ea1e0add4424f00	0.0			
+S81	dsfd_node_LLfu	core	yes	EVIDENCE	yes		58632840934a96b23a77d2dba2a7c5c2b8e6c815f7c20ed2f12842cba6fb2268	db095894cb860bfacf04db9041d23e498022f34210060ca6db8491b909a2d7e5	0.0			
+S81	dsfd_node_NNfd	core	yes	EVIDENCE	yes		42ebb17a68477df1f801187444a6b2f948c04d7384f5c16c0aa0a0a4eeaafcad	8b35d3feaf5791000cf1f89cfbf3de54db3067520d4d21bf3cb146b152c7a8be	0.0			
+S81	dsfd_node_NNfu	core	yes	EVIDENCE	yes		3e50533987f04881c657aedc644eadc2b57b4265bf74a40ab514e722f1b43a38	6a9459a0a974c0fb6d2b84da589efd42041cecf8121bb1ad528efdec566a2eed	0.0			
+S81	dsfd_qbank_N	core	yes	EVIDENCE	yes		bd743a8f99a625d0284a37bbf30c5498c94d23b76bb8f83a882755c8f782e430	7aed6bb4203d4e39702e3710f650da5c3a0f0711c318c3a3c5638d1234724ede	0.0			
+S81	dsfd_qbank_S	core	yes	EVIDENCE	yes		ce8483bc7e8475cd9d2931e343d50778181bd9ea1a3845dec59239967430b63c	9449f1c8154a2d7a29d7b242651aef891deeec036ef640df25edd02baae3848b	0.0			
+S81	dsfd_rstg	core	yes	EVIDENCE	yes		48ce559aaf7e46e8189d05975a8d7d94543ee209ece17d767aea5fba1ca8ba0a	4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	0.0			
+S81	dsfd_su_t_rxsb	core	yes	EVIDENCE	yes		852aa0ff81a4c756149b08024a6601c948c7cc4ac508259da71a709761927953	c0261b8e5891f94ca746fe37808a85ee865d19c1c6e420e659d3b1c59061bb66	0.0			
+S81	dsfd_su_t_rxsf	core	yes	EVIDENCE	yes		74a3ba103088e5c3094e383001c447b6a4189ccea6f434e20e800af63fd6d76d	fd8a6e2aea5ef7b4c0af90fa8e6de586d5ec9e68ed6cad01ced77f5f0a25d934	0.0			
+S81	eng__t1	type	no		no					place	S81-H-ENG-CONG	UNOWNED
+S81	gunit__t1	type	no		no					none	S81-PG-UNPOWERED	UNOWNED
+S81	iqf__t1	type	yes	EVIDENCE	yes		c1a43bf0f9d6579d98e6c1645e002705859416403373df1f03fcea102cfe91d6	36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	0.0			
+S81	ot_dsrom_su_hcpost_lane_pr	core	yes	EVIDENCE	yes		893ee1a20e6303f96acffb49f9728f0f727cf6dba27c37061c323eb6d4d044cd	ae9461d88bbb9cee88f01c74f3a1c0bf5fe5e130245dc7830a43b1689a249e44	0.0			
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	core	yes	EVIDENCE	yes		68041de661ecae875511b26066ba994b213d4b2a53b1b7398488584f86933dfe	f1e32c6af9bbaddd85e5bce3b65b2c53d9ddc67e8345b2b3acf9ef0b638b20cc	0.0			
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	core	yes	EVIDENCE	yes		68041de661ecae875511b26066ba994b213d4b2a53b1b7398488584f86933dfe	f1e32c6af9bbaddd85e5bce3b65b2c53d9ddc67e8345b2b3acf9ef0b638b20cc	0.0			
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	core	yes	EVIDENCE	yes		68041de661ecae875511b26066ba994b213d4b2a53b1b7398488584f86933dfe	f1e32c6af9bbaddd85e5bce3b65b2c53d9ddc67e8345b2b3acf9ef0b638b20cc	0.0			
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	core	yes	EVIDENCE	yes		68041de661ecae875511b26066ba994b213d4b2a53b1b7398488584f86933dfe	f1e32c6af9bbaddd85e5bce3b65b2c53d9ddc67e8345b2b3acf9ef0b638b20cc	0.0			
+S81	ot_s81_cfg7_seq	core	yes	EVIDENCE	yes		7a93e566379aab22685552923e6ac8fd2fdff3623350ef7970d93d0c9e3b3b51	9de8cd8147e5a4ad070c5e03f74f536f90fe8bfb7ed5203fd238ef9669d32c74	0.0			
+S81	ot_s81_cfg7_seq_bfp	core	yes	EVIDENCE	yes		d8e7d12fc05ef5fc3febf524449220394cedb0c2ab36eda79522a86c61e916c6	ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1	0.0			
+S81	ot_s81_kp4_dchn	core	yes	EVIDENCE	yes		7904569fa0c3591d93cc68218998b55355f9606466778f8af41c50dbb454705c	3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6	0.0			
+S81	ot_s81_mu72_lnland	core	yes	EVIDENCE	yes		de15aa0df7e14327af9fe8540616c94a6cd4d2f132d9d7fd0f694a42fca95cc3	cdf96f7c0c91ce8a90a3d6709638f9c9744c81a167ad6e725fda9c3afde2f09c	0.0			
+S81	ot_s81_mu72_lnland_nst	core	yes	EVIDENCE	yes		7166327256d27ab6557fe363747b83dcb9c1969dbb23494c32e3c49403286b00	394a4bcc32e74b0ed852ef8bfa7f1c74c9f1edbe90b1691e82ad9a7ce7ab55f3	0.0			
+S81	ot_s81_sstn_base566	core	yes	EVIDENCE	yes		93d5f534ad41eea6ee2d111c21a23984ea585f7dc1cd62b460987f52a5129597	f13e2df909f5f71ceaa6ee667e2e0f619d425ea9297efb0f9a4b1e2603c4d771	0.0			
+S81	ot_s81_sstn_payload536	core	yes	EVIDENCE	yes		143e8a50bfe5a9d20ddc93087fd9bf83e94249e9b979d63715071c512e877fe4	4508bc7cafa28ae278bef594493cf29aeee9f196771d4e31e1a3870cab88e679	0.0			
+S81	ot_s81_su_smc	core	yes	EVIDENCE	yes		2b0194a8c4dc6be35016ceee1b0f2cc927a863f8bada752c71ed7663b33f8791	68012eb894f0102be4ad480e45633abb73f7eef5712d8ab87f6cacb1f35dd4d3	0.0			
+S81	ot_s81_su_smd_fold2	core	yes	EVIDENCE	yes		26987c7ebcd4029799532584f095bb04b94a68c8c46740f49dca3dbc0b7d8fe3	daf3a850d29bc89c918b1e33a18f342bc65f5bf5438c54e9f91d88f83390a2f4	0.0			
+S81	ot_s81_su_sml_fold2	core	yes	EVIDENCE	yes		33fffa30c64426fbc12576970d9546136be4ffa7517dae0ae1493cfc1d1a45e8	ab991e9afb465f03d8c0789bfb5b42a1f9fa8cad2555c2a83d6741d8f061c77a	0.0			
+S81	ot_s81_su_smr	core	yes	EVIDENCE	yes		964c1e7e81a621bc24918bc05edb8e2421194b52083e535b0a0198ad04d3b67e	b664e5037b7294115887ca5e88aefad42241d224096e22f49e756ca58230a101	0.0			
+S81	ot_s81_svc_idx_hslice_fp	core	yes	EVIDENCE	yes		32fb077e56a00664fe03e5e4f0bec68f2662cb6d2e976311c7bebc5036d9e854	df5791379b4e982b0c64e407496a44d5bbf90aa7ed8785827f4b6956056f15ec	0.0			
+S81	ot_s81_svc_merge_h4	core	yes	EVIDENCE	yes		442abb264195ab7c4838331c24679fee76759fa4c1768feddd96bbcfd25ad008	21775112637481d6aa73d7740ef2a04e4e50850a7ba1a4101dee97abfd4332cb	0.0			
+S81	ot_s81c_attn_hcore	core	yes	EVIDENCE	yes		ee923d4f5a0b94fca734b433d9bbc8e296c7e8bdbe618b8294469feab20b9383	b158a0182132830d6eee2db85eb5ae7676bf160300eb31c51ba9ea43f40bb405	0.0			
+S81	ot_s81dv_eng_finish	core	yes	EVIDENCE	yes		5b2fc402312b007f971f213446b03e9b5d6b80b94b829064df81dec578f71a66	5a5c86d969e938fd54c8468787c79e6f891f0143cd433a66c280b3db63a09213	0.0			
+S81	ot_s81dv_norm_finish	core	yes	EVIDENCE	yes		ce979a5a55daf26927386b8d37fc4f4e7a276deae912c4497e5da68154cc9fb6	647beff11680621e18f7b3b5698d338c6f2d2ec5569c9e83cf274948d1540598	0.0			
+S81	ot_s81sl_capc5r	core	yes	EVIDENCE	yes		7420f321e78a88d75526c559f298fc7bca52a5669e6f0c171217704025618624	1bd42f9b082c44956b4076c93a2c34bb743e0b46bfbfd774e9a40a76854ab5c6	0.0			
+S81	ot_s81sl_egg	core	yes	EVIDENCE	yes		8cbf2493f09b95f72477ceaedd47e9878a90b770750740ba50da362b08877654	5ea83db0b52c98ad60f8654cab8b9acb5c64daed0daea943cbecab00db339ec2	0.0			
+S81	ot_s81sl_egn	core	yes	EVIDENCE	yes		fba3deea0f0b38a6be7cbb47d4f80dcb406c4ef51cb934d7c465937cd29ae724	1864cc3e9ddd00023520f641f7c4f4be2992931df43884fdb4cc00e94aa959fd	0.0			
+S81	ot_s81sl_kv_leaf__t1	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_kv_leaf__t2	type	no		no					none	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_kv_leaf__t3	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_kv_leaf__t4	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_kv_leaf__t5	type	no		no					cts	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t1	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t10	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t11	type	no		no					cts	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t12	type	no		no					place	WAITS-FAMILY-ROUTE	UNOWNED
+S81	ot_s81sl_leaf__t13	type	no		no					cts	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t14	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t15	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t16	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t17	type	no		no					place	UNCENSUSED/SETUP	UNOWNED
+S81	ot_s81sl_leaf__t2	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t21	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t22	type	no		no					synth	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t23	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t24__cl2456157b	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t24__cl81374cd8	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t25__cl431c660f	type	no		no					floorplan	UNCENSUSED/STAGE-FAIL	UNOWNED
+S81	ot_s81sl_leaf__t25__cl55642d17	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t26	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t27	type	no		no					place	S81-LEAF-REP	UNOWNED
+S81	ot_s81sl_leaf__t28	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t29	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t3	type	no		no					grt	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t30	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t31	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t32	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t33	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t34	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t35	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t36	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t37	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t38	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t39	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t4	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t40__cl86ea32b3	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t40__cl86ea32b3__sid5S	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t40__clf8bbdae1	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t41	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t42	type	no		no					cts	S81-LEAF-REP	UNOWNED
+S81	ot_s81sl_leaf__t43	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t44__clf4ea6d4b	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t44__clf6cf8492	type	no		no					none	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t45	type	no		no					floorplan	WAITS-FAMILY-ROUTE	UNOWNED
+S81	ot_s81sl_leaf__t46	type	no		no					place	S81-LEAF-RINGHOP-HOLDPAD	UNOWNED
+S81	ot_s81sl_leaf__t47	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	ot_s81sl_leaf__t5	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t50	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t51	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t52	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t53__cl958451dd	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t53__clb66fa5cb	type	no		no					grt	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t54__cl501e5681	type	no		no					cts	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t54__cl706d9749	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t55	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t56	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t57	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t58	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t59	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t6	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t60	type	no		no					grt	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t61	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t62	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t65	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t66	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t67	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t68	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t69	type	no		no					cts	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t7	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t70	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	ot_s81sl_leaf__t71	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t72	type	no		no					floorplan	S81-LEAF-FEEDTHRU-CONG	UNOWNED
+S81	ot_s81sl_leaf__t73	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t74	type	yes	EVIDENCE	no		bce44d7419dd289536fb7e92325001ff0882b40e08cf8498a4149cebe97f23b5	00ca25563b16dfbdcf08179996ae0f69a8ffc22f4403d84067fffcc47f8dd55e	0.0			
+S81	ot_s81sl_leaf__t75	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_leaf__t8	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t9	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
+S81	ot_s81sl_ve_m	core	yes	EVIDENCE	yes		1d20e3ba3151cf94d1f45f5f41cdfa9cc46851b76aaec624e64aa88c48bb1eb9	2e13f623b612f5ba9598ac806206cdfdf325c27c871a6de596a820c2183c3505	0.0			
+S81	ot_s81sl_ve_s	core	yes	EVIDENCE	yes		ca40975a5dcaac3af032c130d57608c81de0171725f6116c4581c376ac67f9cb	cb9be51d939d5be99af44de23b52ac13b1352e860358b4f4a8abad4a24b67cb5	0.0			
+S81	ot_s81sl_vn_a	core	yes	EVIDENCE	yes		e12164f7de31a2bbb8a24d0c7c40352a5d107fc68481232e55ded8f84f499573	3dd80461ccd502d2b039ef1092ba84a8b3d94790d711b1902d9a569ba9030e53	0.0			
+S81	ot_s81sl_vn_b	core	yes	EVIDENCE	yes		ccd2dd5718ef580305e61f876e09fc4053b50fc84c9f1d5cc27ea4ac68b610ef	5f7472e812915fd747edc29a7709b2eea1c6e3941f0cd2633a0d047fec0bbcb9	0.0			
+S81	ot_s81sl_vq	core	yes	EVIDENCE	yes		7b85e57567b6452212da06158eb3f4cd6e10a3b231eb26ba85744c47c51cb99d	9e4df6ba54ba9220f59a4c60b856aa1d3aebfa9fc98c7b062b2fe69b5169fe45	0.0			
+S81	ot_s81sl_vs	core	yes	EVIDENCE	yes		13ba73e418fcfe120076193786db2606c660ef49cbfd99d4cbf1388ffc610464	812b98c5fe770eb5d3af4df1775068771b4f253d83d5a9c8f5010ffda3b15a8e	0.0			
+S81	ot_s81sl_vsw	core	yes	EVIDENCE	yes		3a104b1cc7102cd5ffcb7c6e7f1ada24a7f40f261c09bb9dfae15729acab8a3d	1b153a66d6971fdb5acb6d36cf6bdc2a1a0fe7a141160c20f3763a3f51b6ce75	0.0			
+S81	ot_s81sl_xrt1	core	yes	EVIDENCE	yes		262a616c5e1a11c97c53c3863301525b03d771e4c23289b5268b9a6a65d477be	6a1fb6f8764a4fcac3713bbbb03bf9819192715c3cb3775927eac44080a4ad56	0.0			
+S81	ot_s81sl_xrt3	core	yes	EVIDENCE	yes		3dd856851ed832ec7e7796497e9e536210f56be1abd772514bdae78fb724caed	8509377be625ac2fcc9c901082a9adf6bd3b6a4bfd2348cbcd1752c30c9075d9	0.0			
+S81	ot_v41_bf16_half	core	yes	EVIDENCE	yes		9752c392ced42ee079743296bf951e13d1a178336f31d9f5ade4a7fdbb5a9802	3f6755b8bc626a24ec5ce3cf7a1c7572dfb9f24160d63e86d5b565c4a9d4aa37	0.0			
+S81	ot_v41_bf_col3_c	core	yes	EVIDENCE	yes		08ba12e024c9301fb24830a699c40fa3b87840e11e3a6212e2ea92ca45172527	9228721635f516867f592fc7ef8878d56432b5356622d938bca4cf77b62803e3	0.0			
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	core	yes	EVIDENCE	yes		1e98435529d2d4756d2b86e87732fd34dbb86c1304cc8a520fcece7bd60d3897	8096babd0bb2994f3fb320b62a6c181c08cc048103e9ae0284f0cd4d660f51ce	0.0			
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	core	yes	EVIDENCE	yes		62644f7ff97fc052a264bd982f2087f2535f80e7de6fff46029659fd4eadbe67	45250970cbb500f0127da86ec8133545988aa7c78fe7da9401cf50c643bfd8cf	0.0			
+S81	seqhost__t1	type	yes	EVIDENCE	yes		1d2af2348cf857387a0306b5cac1763f18dd616870ba0e08e39c7fef1b40e384	95234b7118d95ca10dd7dfaac0e48d8c0b83e186e0d13c113330e1f4aed1fe81	0.0			
+S81	serdes__t12	type	no		no					grt	S81-C6-CHN-BOUNDARY	CODEX-R
+S81	serdes__t13	type	no		no					floorplan	S81-C5-LPL-LANDING	CLK-REBAL
+S81	serdes__t14	type	no		no					floorplan	S81-H-SERDES-CONG	CODEX-R
+S81	serdes__t15__cla2127225	type	no		no					floorplan	S81-H-SERDES-CONG	CODEX-R
+S81	serdes__t15__cla3d02796	type	no		no					grt	S81-C5-LPL-LANDING	CODEX-R
+S81	serdes__t16	type	no		no					cts	UNCENSUSED/STAGE-FAIL	CODEX-R
+S81	serdes__t1__clb45db5be	type	yes	EVIDENCE	yes		7e07b901ab7493c5585c64689d833c210e2a978e01b5c3df98c74370678726b0	f2ba6fd5b97af7e1f8129335931d4bb161485a69844288949d9d73ffcc51a678	0.0			
+S81	serdes__t1__clfe1f0815	type	no		no					none	UNCENSUSED/RUNNING	CODEX-R
+S81	serdes__t2	type	no		no					none	S81-C6-CHN-BOUNDARY	CODEX-R
+S81	serdes__t3	type	no		no					floorplan	UNCENSUSED/STAGE-FAIL	CODEX-R
+S81	serdes__t4	type	no		no					none	UNCENSUSED/STAGE-FAIL	CODEX-R
+S81	slice_station__t12	type	yes	EVIDENCE	yes		07b007144dd05613fa2a1ca1875da0b987066b327d54bd2f21bdcdd0c2a92238	8480dba3396b5c97d9b0213a3f2acfa2fd83a4f675d9bee65d54ec633c265f62	0.0			
+S81	slice_station__t14	type	yes	EVIDENCE	yes		25134e9a31d1990e7d729f3d5db6a95328322f89a8300a2b4bd405d52cea6f49	7ce56cbb8f8f7099c5a26b8ca43d149ba588e0cbbba9ee61cd9b8c6a6f7fec08	0.0			
+S81	slice_station__t17	type	yes	EVIDENCE	yes		1733e079329d7a864cd6c34a6257521ad3bef04127ac7971be877dda849dda54	64c453af24762e706b95fa6be527a1716f627ebfa0900b2b3aa5bdbfd2cbceb7	0.0			
+S81	slice_station__t18	type	yes	EVIDENCE	yes		0f481634e58562ac01f41e22f8d3c17c8ad54274e084d265089f7566849bbf65	b8f65c2094d711dc2b22f6344c6cc50e0befadb722e4963b58b69ee81e865a5c	0.0			
+S81	slice_station__t20	type	yes	EVIDENCE	yes		4cd00c637a53ae1297f1241c7230cdc3b84fbf43b5131cfbd41d5052d23c4b25	c80e6557dc5051d104cc106cb3ca02ace0e2a176fb0c92b3da0aa229340fea4a	0.0			
+S81	slice_station__t21	type	yes	EVIDENCE	yes		12a4bc4ae1cb0a21c85fc2379dc8b94f9c183931ef4e324e785cf040c5ddf372	53357fa67e9961d5cb83af9eb1215de6f611e5d735afaa83ed87cdee2fa5577d	0.0			
+S81	slice_station__t22	type	yes	EVIDENCE	yes		6eeed12b89b245573fc3bcf6bf76845b101f2ad54e2eced9bb12e219c14a64b4	ecff154087a4bbdd5c1f44aa35a46ac3a77403ae438a496301cf33c51e69346d	0.0			
+S81	slice_station__t23	type	yes	EVIDENCE	yes		18f5a88244c207d892dca68d7c17102d724b7ad3a11b81d9f927c20f1cb6ca55	ffe9a8592c8bece18ef6a996dde146358fcd74c7a89a9d2acada5725c22b5e8c	0.0			
+S81	slice_station__t24__cl64811a5d	type	yes	EVIDENCE	yes		11c41fa25f7fa036747330b2b3165b8b0df68d492b312ef89c2afb24a9888e40	2500b281e082ce822d7ba76560e5a3220e0053b00df6cbf5e1ad738d7ac4c928	0.0			
+S81	slice_station__t24__cl66b71008	type	yes	EVIDENCE	yes		0b21c97704e51dfabe27840c40df08938bd578168c0959a00c13fea42b5476ec	78f16043ab303a0c4acca3a4b87bd2f059b3d6fd016cc562bce03d0174b44e77	0.0			
+S81	slice_station__t24__cleece78ec	type	yes	EVIDENCE	yes		6cac580794abf8478b30ca57f682b22e3e6c13481e199f1c088dc001e43b242a	c9cb8372f676544747c876e744714c9a5994dc76bc9dd4eb24c65e542c2f20d3	0.0			
+S81	slice_station__t25	type	yes	EVIDENCE	yes		2d7efa63e184694905ce3b72c6bc189e8aa43096d603c3c37264e94e49b0bf16	6c61d5862136de3703bd49d7b37b6717d44a49a8f72b7a4bf6fd740b1f19a79e	0.0			
+S81	slice_station__t26	type	yes	EVIDENCE	yes		03ee7cc4dba9e6ceacd4e13bfebae7460f9dbbf4d257680b573977804f2344c2	302c490acc00ce83a19024c34b875668ddd6cba97fbb07aed923c50ebdd8c9a1	0.0			
+S81	slice_station__t27	type	yes	EVIDENCE	yes		253c86b020060579c4fad2a0e9bf422026a73e457217f1ba9983b1919f7ac18b	a1f9940569be9d11609ae81391fce2a2e9d95d7108d44aca64908c83aaa28606	0.0			
+S81	slice_station__t28	type	yes	EVIDENCE	yes		73be418121b3497f30e43592ad91b71de3942761c747c1874dea6e3020e13f06	0c6ee24bef952e887d567f0f17852e4bb602452a662d4764d019dca35fcabd3e	0.0			
+S81	slice_station__t29__cl2e5c855a	type	yes	EVIDENCE	yes		3964c5e71459203d5fd4b76d34fbf5c829fabc4c54c4218c24e089835cdecb63	bb2ac9c2defbec425b1e1b7d833a0bef1e90a03a7d02b14f1e8fd62cbf17f7e4	0.0			
+S81	slice_station__t29__clc7772371	type	yes	EVIDENCE	yes		75fb9dad6899b7cebd2628986e30dffb21874d2996e64e06733cf4aeb64744f7	70a2bc6f2d48b533892c0add3ca5dc3ae1923e7a4ee59c2abe8001a3eca41a7d	0.0			
+S81	slice_station__t30__cl1653104c	type	yes	EVIDENCE	yes		39b7607ad5bf90837f6dc135617cf414b8ebfb6ca7f697ac4abb74b6ad2fd7bd	995cbe227b4e92efda79d25bde0e797794bc76eefcc3becaf9897925c8dbd163	0.0			
+S81	slice_station__t30__cl6a190133	type	yes	EVIDENCE	yes		587be7df9e8e796f752fd65a926f236aaa701dc5507eba214d4f458a07d37f95	95312924e432d225e4b03ba50a22fd4adcb1e92adfca45d694d8dec4a04fa8d9	0.0			
+S81	slice_station__t30__clcedefe91	type	yes	EVIDENCE	yes		53ec782ba22add71072b1de1afc86f134c53be3600a6de1be28702f0796bc3ee	117bc5b0d758ade5beb86c198cb4f71c9952c038693cf104f059aed95e625e07	0.0			
+S81	slice_station__t31	type	yes	EVIDENCE	yes		2b0d5293f9f72dce5314bdff84bcca2612ee9fa39e4091fb84f8dd594aefc7c3	6e078e789dc7df949266c1407b03d4b7cafc4234ac0651c4b0685e6cd7bc1071	0.0			
+S81	slice_station__t36	type	yes	EVIDENCE	yes		1749c2be59807ff8387b5437e127f9d9e4ca3c7013b4ddabb86fed678aa2ff14	3059e33daf022706b581a36d69cdf62f38a02f3a8baae9bfd0c4c5c810ec7bac	0.0			
+S81	slice_station__t37	type	yes	EVIDENCE	yes		0e74328dea73e9ae49a52967794d5317118f668960e5966b1793e43e7567634e	104868a26ad52696e02e2fb35b217e92fcdf4c79d5f8ead23f8d81276f9ddb77	0.0			
+S81	slice_station__t38	type	yes	EVIDENCE	yes		aedc2586cfac8c2351b4cc281d4524938d7e11b0a1db62f6bc78422e6c4be8c4	cc1075f5bd7ac41c60d0bc7289cff2f529881331f9fee9a6489c9ee09a0764fb	0.0			
+S81	slice_station__t40__cl1ea9de02	type	yes	EVIDENCE	yes		4258782e2ff437177e483e66b08c53d53df6f6baec1ba487ae29e0fbec59aab1	a8dd95b08e41101f0842094618785203219640bc85308b73cbb5a56c1beb588a	0.0			
+S81	slice_station__t40__clc8fb2c8c	type	yes	EVIDENCE	yes		11fb32d5d15d7f7d4f9189484a1f90c975830ef0e79b587137da89f5bdc004e3	9f3656dbcce37558e93bfe7b3f289f1a905412536e33be7dd34f9206bbbceee4	0.0			
+S81	slice_station__t41	type	yes	EVIDENCE	yes		2088632b6ef94dd2530fdfcd7f4087820b99cd9b751a42231c6d059964189c0f	614ed61551e6063f5fed4a3b0cf5a8b2d05d0d5126e3321b040814990a5a657a	0.0			
+S81	slice_station__t42__cl4bd1432c	type	yes	EVIDENCE	yes		08c21d9fb5a663df300d049325a1616cc6f1a97cc00d725ceb0b0ee64f942fd9	8bd2121bfdf600870205b66534af02876b4cb1fa0010fad6b893b9fbb375c7bf	0.0			
+S81	slice_station__t42__clcf44e680	type	yes	EVIDENCE	yes		0dfff271b93901f1bb51043265da629f8cb46b9bbc380533cb3b9d42ed082f4a	2aceb8575afcbf4db22ab24428a0f0ce8f697d55aaa732af696340a49336eee5	0.0			
+S81	slice_station__t43	type	yes	EVIDENCE	yes		1c6a06f2082b76e739855260b0c61532c2d806f59d8d59a380b941ea4f5656f6	2c379bed17e20203913e3c9b4e87f7b8acb7f5a695c9d3e65d284daed42202a7	0.0			
+S81	slice_station__t44	type	yes	EVIDENCE	yes		454a05feeebe2585ddc2fbcda3e16e07155fe46c43d5263ba050b65a826905a7	020ceefbac05ce47374322406782a8d32536b90ec9708e4c4fd63b542f4c10e8	0.0			
+S81	slice_station__t45	type	yes	EVIDENCE	yes		0718057e80d73bb41bd9fb6a6b847cfde04500754da89917cdd466b0e61acc3e	507550622d7974b86e09b94405ef094b2a144e1be29466428da220a940ea2ed9	0.0			
+S81	slice_station__t46	type	yes	EVIDENCE	yes		5e5b3b8e57e76f612259982d4da25fc13a799dd1ad5746eae8c400eb8b7725a4	6e7662de6386e29e1ec23744513f960b78834c5fd9118c563a535baff9d694a4	0.0			
+S81	slice_station__t47	type	yes	EVIDENCE	yes		0365813807cc9396638a2d928e612fafe39706d943ba275d983bbd835ae24f4f	4e04aaccdee197f746261d8483243fbd37dde73da0a90847a44a5dfc4de74c70	0.0			
+S81	slice_station__t48	type	yes	EVIDENCE	yes		2a3ee84beba400c8409e4bd2b0e929a78947f224735b236251e770ddbc01fc41	a7e31d21e3487b6fd5f064dd5e5eac49b75cd38131d5364a38db644192780539	0.0			
+S81	slice_station__t49	type	yes	EVIDENCE	yes		4684503ff284481f2e9194564d98eff078832605f08b61cb77eed5e2061beaae	f1d4c4bee9c195a915cb8b6ca412f5fc6cbc2ad18a45d956359463835ec78ead	0.0			
+S81	slice_station__t50__cl39451317	type	yes	EVIDENCE	yes		2f0d27adf3d5ad5ae368a70187f3713c71dc0a841bebe8e2709176529b466b43	21369e0804bf2ab943f8324234d89f842eaa10abefa820365caede7232656ab7	0.0			
+S81	slice_station__t50__cld84c9e24	type	yes	EVIDENCE	yes		14f4d890ec783463cef342b68a4382db9daf26346d58ed2597b960e38cc458da	96906eca8b5a61bffe1bc049bbefed345e674660db63ffc563dfb1e579ce178c	0.0			
+S81	slice_station__t51	type	yes	EVIDENCE	yes		9df50695c3eaad4b9500078ab37a2a7f601bcd98749f67e888cca859c8a65633	dd1ff9c1618d08efddb7a82c2f951482ab001009dc7bd2b969365b26e8902e06	0.0			
+S81	slice_station__t52	type	yes	EVIDENCE	yes		3def77a417146b62920e175f060d3e73597a4b7682edfa538a29f12f58ef112f	ccbe27ba2702c3eb109ef5cfa848211fe5ba12a70d34ec70158ec1ff2b181950	0.0			
+S81	slice_station__t6__cl0755c26e	type	yes	EVIDENCE	yes		23941253ec2f4275b5518fda1e79907a1eb1631eb2df0edb5e5c83907c4c0efc	9ddb5ef3d482cd0b6dbe7e517ef089d0906c7ec20985b0c13524d590cc09c167	0.0			
+S81	slice_station__t6__cl54a9ceeb	type	yes	EVIDENCE	yes		0752f208098ded4e3257573a5d45806beafc415372e971d86a8df09199e5d2a2	b80ce4906fd5e08ef6f8ab247f9bbe8b148e926c478883d8f805d92e8f8d8d29	0.0			
+S81	slice_station__t7__cl362204c4	type	yes	EVIDENCE	yes		0c529b2b21df0dba8a98f6fef4cd127166ea6689590672fdb16657f3421b2d67	fe57ca07208acb67affdd975537d75472413a8e4b8e9377a4d5aa77b099d3d8c	0.0			
+S81	slice_station__t7__cl503f4913	type	yes	EVIDENCE	yes		30124a7ffa33ec5dc96f8d50871bc25bdc1f1098c5a3fccab355b0de1a039fa4	27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	0.0			
+S81	slice_station__t7__cl945bc067	type	yes	EVIDENCE	yes		14ca120f7dd4ee76f6284d88ce5e28e89e7a7e9f3110aaa6a26fc7b8f92763ac	557cfb29bc0c80b7283adde97cf7d172125873b0d5cc6db13e214b36fd37e6e2	0.0			
+S81	slice_station__t8	type	yes	EVIDENCE	yes		1cb2d7ff154645c75a9a8812f6877e76c54f48c66d2acfe0db2eb8cd19083a7f	de1f6ac1d19eeb5e39d52d2e5bdcc762c3d3890aec96ae3034011512e5a8355d	0.0			
+S81	svc_hi_dsdv_svc_pvso_entry__t1	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_pvso_entry__t1_rs	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_pvso_entry__t2	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_pvso_entry__t2_rs	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t1	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t1_rs	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t2	type	no		no					place	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t2_att	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t3	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t3_rs	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t4	type	no		no					grt	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t4_att	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t5	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t5_att	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t6	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t6_rs	type	no		no					place	S81-SVC-REACH	UNOWNED
+S81	svc_lo_dsdv_svc_rs__t1	type	no		no					synth	S81-SVC-REACH	UNOWNED
+S81	svc_lo_dsdv_svc_rs__t2	type	no		no					synth	S81-SVC-REACH	UNOWNED
+S81	svc_lo_dsdv_svc_rs__t3	type	no		no					synth	UNCENSUSED/RUNNING	UNOWNED
+S81	svc_lo_dsdv_svc_rs__t4	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_lo_dsdv_svc_rs__t5	type	no		no					synth	S81-D-SVC-MACRONAME	UNOWNED
+S81	svc_lo_dsdv_svc_rs__t6	type	no		no					synth	S81-SVC-REACH	UNOWNED
+S81	svc_lo_dsdv_svc_rs__t7	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_lo_dsdv_svc_rs_w__t1	type	no		no					synth	S81-SVC-REACH	UNOWNED
+HEAD	hd_ctl	type	yes	EVIDENCE	yes		0ce42cbdc4b0692a7aab8696f30d407db27071c6139d202441033c9e705eb887	ba3de7096e6f80f7429aca15ae17801e571bfed0c5050ec4956d1e67712219f1	0.0			
+HEAD	hd_ctl_e	type	yes	EVIDENCE	yes		3d80ec4b7ac444ee6b9ecd2e08bcb9d787f4e7c2d28096b86e03e0134867fe09	a350408a6122c8533f49c0b600fe6b7ee1cebceb9703776f2c3b710bc57ab302	0.0			
+HEAD	hd_ctl_n	type	yes	EVIDENCE	yes		05d112ea5fae35881abbc9b73bedfd932a9c8a7a75a0fa7c420871838dbe3cbf	22f9935a72c2564e98278eec660e273f1d84ed19c9f6a06ae1ed78ffbb4e6776	0.0			
+HEAD	hd_host_e	type	yes	EVIDENCE	yes		6c7fe6033a2e8ae7ffe16c895ff1456f7530fa1184f139991d8a6c5e814c04d0	2900737b4eafaab6e2379d32ee9456c9aaf6884e8ad6809699607ae0a62af6a8	0.0			
+HEAD	hd_host_n	type	yes	EVIDENCE	yes		528411a54845b199a876176c768378d2ed29f5b806851621b968b4ea9a78735f	e028b95da2a8752673f8004bf5bb0d76288f82d527ab9dd3f10a6131fb0f5208	0.0			
+HEAD	hd_host_w	type	yes	EVIDENCE	yes		0735b4c440254daf428a4cbba6e4b65f941a4beac156b3f6406c6c3fbaa08aaa	3605dde7658c39612d52993007e87be63ac39ea9e940702549e4b2fee9074846	0.0			
+HEAD	hd_lep0N	type	no		no					grt	HEAD-EAST-SPLIT	UNOWNED
+HEAD	hd_lep0N_w	type	yes	EVIDENCE	yes		5c06a97abc2a5a55c8ff2188a35902e3b71f124e42c04c9f9115923f2dcf7c2c	fbf33a8593b60250a0750ddbe3c91e3a89172ea89946dd1041bf25ae10b4d9ed	0.0			
+HEAD	hd_mesh	type	yes	EVIDENCE	yes		22dcfc2fafbffb749adea3a0866959faf5793c2d69359ba2c2ff7c8406b77a15	5cb12bb9c0331d2568fbfb80ff661690a9cc2febbd7abcdf073a52e25953b534	0.0			
+HEAD	hd_mesh_e	type	yes	EVIDENCE	yes		13e5264cc7b2126b2858a9010558ddabcf3d51770c090c240ead0ade69fedc9c	369edf00cbc16bf50bda02f2e57bd6b1b8fc58288ea124bc921ffbf3a754e69a	0.0			
+HEAD	hd_serdes	type	yes	EVIDENCE	yes		fab52a82cbcf2c4f2654032fde735a602aad312677cf61041d25735c124e2427	3c080a48039af04e83b4febc87547e86191e47bf8d552e4a37c8f632b11f0ac5	0.0			
+HEAD	hd_spn	type	yes	EVIDENCE	yes		22d30de12eca93c4daabae7216703256ad1728fdde5d63e80e2b802b33a6e456	c81b06ed1d9801c3115bc5fd7e0092da425bf5149950eb3455c5d482264b72f4	0.0			
+HEAD	hd_spn_end	type	yes	EVIDENCE	yes		39626972303000c055c63dd19f9d423908ea471647365e734bde3232cfcf4867	f7249853934becf892e0ea1a239335f98db89b693f3f02351065c38b075fbb9e	0.0			
+HEAD	hd_spn_eshim_rx	type	yes	EVIDENCE	yes		1ecf379f299c85efba1bdc23a41e6a59782de54f07975bbdebd46e300ff9e59c	d0c48e5af50427c88fe748a32881abb833f1ccf0babe15c13aceabc0e0cfb62d	0.0			
+HEAD	hd_spn_eshim_tx	type	yes	EVIDENCE	yes		30e8ca3b116b021abb6deba049410eedafbf461b0037483bbae589c15a480cb0	e430faed255bf284e1af9c4499e75071c2fb3ce39651e5e21489735ef79c423e	0.0			
+HEAD	hd_spn_wshim_rx	type	yes	EVIDENCE	yes		01d1435a745be59040cea1c4cef5769ddbc82be04de837b7bfbc260d37076607	2bff1796340f254a482266932b2ac7f1a43f7811dd8ac6a18541cddc3492a449	0.0			
+HEAD	hd_spn_wshim_tx	type	yes	EVIDENCE	yes		20518d64d85686b1c98fe14bd73eae371627d16c07f906687ebc48315930b91e	c648871d6a1bb04f02225d6049dc579813016072e859635ec69116a9bd3986ff	0.0			
+HEAD	hd_st_k5	type	yes	EVIDENCE	yes		34aca04491ad921cd992e81e76d0439c7a790598ff12bd671bb0bcb1aeaa547a	d9cf2ee479d679df498f2a1e96822eb42ad3e753bec285dc6baa332b52b7ead1	0.0			
+HEAD	hd_st_m	type	yes	EVIDENCE	yes		11de70ea854c9bc8a1485fbd2de7d3a8c90a89adaefb73f0088e4a8faa200bb3	b4eee8b1c5c15bcf1378b6a5a00650dd1f07d3496a6cd466e56ba365617f759c	0.0			
+HEAD	hd_st_n3_transit	type	yes	EVIDENCE	yes		15ac60f6136202431db2177d84f2aa32916ea899ee392cbe3a9051a790d1c445	d9a572df28df269008c1f7e352dac4d8dfbbb471a78a8791cbe64df2e79ce69f	0.0			
+HEAD	hd_st_n3_turn	type	yes	EVIDENCE	yes		1848e9248b2e662bf7db9adc1aeea6cbe965fe0e8501d84842362a838fe0306d	68e1067850cbd48a12a3bc4f7fe7552c126e486c8e88ab08564e8f8c8b6ff177	0.0			
+HEAD	hd_st_n4	type	yes	EVIDENCE	yes		2688f965956a90138b36434563665084717f2525527ae64bb1aee361b33eedd2	ec762fb243919ae4dbfb49c5db4c2b0e24ba24550b1244b8167716a2bbb2a571	0.0			
+HEAD	hd_st_str	type	yes	EVIDENCE	yes		05227422db4ad577b02999cbcbb6af437f4e104791f46b3416845e80036542ae	416314ad7650c7091c3286f401a3e1948e3b54bf4afd06a8f1494b1239c23e49	0.0			
+HEAD	hd_st_turn	type	yes	EVIDENCE	yes		35246440dc929819e04ebfdbd32795f7502c0a0e6838886843d2e62712654003	03e3f57313164502500b3dd860b1a0e005c98598cefbee6c78f5fed22efb300d	0.0			
+HEAD	hd_tile	type	yes	EVIDENCE	yes		2dfc0234673eb5361b653c21761302fd1a394a97b57394fa0c097e6840f8fddc	77c210ac4bae6f79562993ce1c6bd03775f07c728f3e684b5f1c36ae6435c5f6	0.0			
+HEAD	hd_turn_a	type	yes	EVIDENCE	yes		119fea706cc9542f763deaff48664d2b1152c10a1ca71ec0c721d28054ad5c35	c0a561e933d7b014cc48286f80299999e53b4b3a76e32d4b9f4989ed8b6230d5	0.0			
+HEAD	hd_turn_b	type	yes	EVIDENCE	yes		0269deff67e71c3065df31bafee0fff78f120a6bb7733d67ce412334e4bb3ae2	0e4fb23fff4e2d0703b935f3932b7d05e5d69fc46a4059ef1649714c57e2952a	0.0			
+HEAD	ot_s81_kp4_dchn	core	yes	EVIDENCE	yes		7904569fa0c3591d93cc68218998b55355f9606466778f8af41c50dbb454705c	3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6	0.0			
+HEAD	ot_s81hd_elemA_cv	core	yes	SIGNOFF	yes							
+HEAD	ot_s81hd_elemB_cv	core	yes	SIGNOFF	yes							
+HEAD	ot_s81hd_he_epc	core	yes	SIGNOFF	yes							
+HEAD	ot_s81hd_lep_pair	core	yes	EVIDENCE	yes		4da0eee7583c442761749d0c340ccb1ecef55ef3f833523df8cab9148b146c4c	488b20120779c935c1efdac1ed2f5dd2b722a711a6e1c265543a8df01fb822e8	0.0			
+QC	cbf_q00__cl1b5a6458	type	yes	EVIDENCE	no		38d05ccfc27aa19e81548fd8a3a0c081d8dd0d1be69ff20673309725599103cc	61d58a295f71c915021cb72b1e0853805edc2506bec87e7c2ada03e44ccd6e70	0.0			
+QC	cbf_q00__cl870de686	type	yes	EVIDENCE	no		7c71191f6e941f9c3a193b45ccf832151d4eaa03fbfe4b037a0058d7213dadaa	a0a3c821089e09c6c401154317ebe6e95079a409f4b4661f4a8189f036f05696	0.0			
+QC	cbf_q00_s2	type	no		no					grt	QC-CB-OVERFLOW	QC-PUB
+QC	cbf_q01	type	yes	EVIDENCE	no		081091bc13df725e8e5c11751a0868541fae5a56d2eb645cfbf8add1d500f2dd	57e3e92bd478b011e6e29a38ef6b54d04265af79aadc67259f0b90c36ef8fba1	0.0			
+QC	cbf_q01_s2	type	no		no					route	QC-CB-OLD-RECORD-HELD	QC-PUB
+QC	cbf_q11	type	yes	EVIDENCE	no		15c193dcb78642ccf02261c018aa7f380321585f59c60eee38b865b461fea60f	de788517823ee3e24d2dec3ccde0ae3502fd57048a5e0bcc52c5e116498d9c74	0.0			
+QC	cbn_q00__cl622f65d2	type	no		no					grt	QC-CB-RUNNING	CLK-REBAL
+QC	cbn_q00__cld7bf7197	type	yes	EVIDENCE	no		0571ad788f81fd124fe32d4a24eb16958389c8f7084c8da6f99508fc65ef06cd	fba3ac39e1158853a4570cd823480d59c6fb4766c9faa953a8cdbbbbbccc030a	0.0			
+QC	cbn_q00__cldbcda913	type	no		no					cts	QC-CB-SIGNOFF-SETUP	QC-PUB
+QC	cbn_q01__clab6e67f2	type	yes	EVIDENCE	no		875626ff00fad82d6061818900e47c2d0503eabe06f1427e763fa94176ecd2ea	bedb9975fedc5d786d629a490b55914076a9a29e997aa8e10d1c7bed67f11cf1	0.0			
+QC	cbn_q01__cld9ff4c40	type	yes	EVIDENCE	no		7c9fe7a2c7d71c594f19365f9a299237029260f0b9753f074ef716496978cbbe	207cb0332d289f28020d8a6299bff2a2209aefdac69c015595c4f24771e92e6f	0.0			
+QC	cbn_q01__cldd6ea846	type	yes	EVIDENCE	no		273349b0ca60701dbbf2f2b5086be71af49b4be8f2d966f91f8fa69b4ded97e0	e8692919ed39c5084c304565ab4c6ad48cea28b61a5969af70f32e834ba087b2	0.0			
+QC	cbn_q11__cl49ae4555	type	yes	EVIDENCE	no		22a6e088994a39b2064f2aeab1a3723f28315a61f974ce3e49396907c113858f	9d13c03eed0d45488b075db5138ff10e3d12d948e70e060c5af51596b8d73ed4	0.0			
+QC	cbn_q11__cl5cc92dfe	type	yes	EVIDENCE	no		021d73e9fb7cafe7ed3cd3c3817096efd49b5a20110cd9b3602ab390cd04aec9	b353a1f9b2a12c76e60dfea000fb7e2e36f024f57b81aa741960391bbdee530f	0.0			
+QC	cbx_q10__cl89936551	type	no		no					none	QC-CB-OLD-RECORD-HELD	QC-PUB
+QC	cbx_q10__cl89936551_h	type	no		no					none	QC-CB-QUEUED	QC-PUB
+QC	cbx_q10__cl94a12200_h	type	yes	EVIDENCE	no		a04c96fd4176db79371ca191750a9aea451aa771fb12f2292c3abf92feb58992	09b931e5b9bd55559f11c56195e43a0b1beb1d000f3d3a033597ce3870b7e10d	0.0			
+QC	coll_core	type	no		no					grt	QC-COLL-STRUCT	QC-PUB
+QC	coll_ft__cl78c7b300	type	yes	EVIDENCE	yes		53c7d0744739070ee56565c5da3470d3e7c0e074991f2fc65c2397242553a3f8	657dcf2e3f3497a44907434668e1cb386f092c6447549ee6b485ee581760cbb4	0.0			
+QC	coll_ft__cla4a25d77	type	yes	EVIDENCE	yes		0a7fe828ed9533a5605ce2699d76e1b045a75d43cacf2f271956d24e815e0972	58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a	0.0			
+QC	coll_ftc	type	yes	EVIDENCE	yes		2bc1985aa49e8261f2182686ef89dff0196c5a7921cab296e7d4846d5786f298	f6391a15ef35293a727526b875a1e4aae70ede2e3ef6f90fdac1c4b18185ede9	0.0			
+QC	coll_ftm	type	yes	EVIDENCE	yes		0145d25aea121eb4cba3151a250372f267cb31f6da5332f864f70b86385c8a66	e1352869e7aaaaa5bcf1aebd69e44c8629e53cd394ced78499d1165717e5da69	0.0			
+QC	coll_ftn	type	yes	EVIDENCE	yes		1fd2c9326b65e30366d86f74bf6775281899d213dcce9fc999060b947826aed8	08d954a4d337e73dbb449b5cf06369f20712c3f3c7b60b0c86909f4fca2c4b55	0.0			
+QC	coll_n	type	yes	EVIDENCE	yes		312ae84ad1cb373086fd3d89425baada10ae14c42b201aa660815d8b588a4d54	35798622b3a6226fd42181bc11e4139c1caa72826524650c525dc2ec328cfb22	0.0			
+QC	coll_s	type	yes	EVIDENCE	yes		25c5a5e933aa433ed2d6061eec68c92e3afb8f23c74fef0a679d7339326d5fe2	58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	0.0			
+QC	glue	type	yes	EVIDENCE	yes		3905c364dcb55099793993bfa5b6a39715241df74ef2955808da8ad68221f9e6	01a9f9a7f5c384d0b980eda8a0915f613cda53447a4e56e62a5cbf659b6f50f0	0.0			
+QC	native59	type	yes	EVIDENCE	yes		8b67856228128d705f5e6e93d381c7f4fca8ef39b22aac414079dec9476642f7	09acdbb56187cbbe396ca37dc34b387fe822d82b97a80d828b8bbcd4e5de0ded	0.0			
+QC	ot_coll_fold_slice	core	yes	EVIDENCE	yes		2e2469166b50e52627e8a6b390324a11a1c2342f3f41153043927f836a51410c	182b8bf904a9fd7a8fe732059bef6216b959603a4804cd547f7dea83d16f14a4	0.0			
+QC	qc_cland_w515_n_d8_local32_codex	core	yes	SIGNOFF	yes							
+QC	qc_cland_w515_n_d8_nb_codex	core	yes	EVIDENCE	yes		0575e261270766f89abc6dc09189ebb81fb4835eeda4cc0bcf5f126157bd0081	de26bc1017ae61f64b44c662db2664fd0ece1ae94c88bfb55e23c66bade188a1	0.0			
+QC	qc_cland_w515_n_d8_rsf_codex	core	yes	EVIDENCE	yes		c0ffb5d30fbb7b925a22b19edfbb91bbd1c59057f5251b3c422a35786e46a163	214a7e3e12bd94ce205a704a434347361878a6024e7ecc12a70ef1ed2ef1b866	0.0			
+QC	qc_cland_w517_s_d4_bci00_codex	core	yes	EVIDENCE	yes		4d26e9ad57a379d6ba7e5006e0b1001903b355be404c77ccfb43770335ba7f96	490eda320d4e20cf050e27e264a18ae880fb638141f6d4e9acccb056ba369076	0.0			
+QC	qc_cland_w517_s_d4_bci10_codex	core	yes	EVIDENCE	yes		ade573b51f0d4f2198b926d95976f13753ebf3afc689ab8ca930a5d6a537f770	adefc742cfcdffe467176736b9474197bdc4a4947cab251dea54d8f2d9ad060c	0.0			
+QC	qfd_dv_s5_ctl_repair4_leaf	core	yes	SIGNOFF	yes							
+QC	qfd_dv_s5_red2_leaf	core	yes	EVIDENCE	yes		1122586a813b7e1f425c72d3c20fc285228186005c33a254df47b9b4e1612255	468d77ec169eb744814f992998759b8fc76b6dfdc67ea88a53af33f4a43e9d1b	0.0			
+QC	qfd_dv_s5_sc2_leaf	core	yes	EVIDENCE	yes		5a101fddc5a85a3c93dab9fe578379834ce1829bf579284addff18550d8d5cf5	09dbfae5cdcdea83dc2a30840efe6946e73ef942367231dee3bb2723c8402137	0.0			
+QC	qfd_dv_s5_sc2_leaf_dn0	core	yes	EVIDENCE	yes		3cc7c2b57fdb7dcbc3f9f91ca856228f0305e2eb881dea97813a94ac9427e184	637aa27a7f9f71999340f0bb4e09aa0c01e7b9e78ac0154e9cb87016393287cf	0.0			
+QC	qfd_dv_s5_sc2_leaf_up0	core	yes	EVIDENCE	yes		addfb9342185589babee80688da3ef37654262a07189c839ea574da42c3ea735	974b11c41536cd868c8c33c3a7415a5b78843937285366a9474da578a926aa5c	0.0			
+QC	qfd_dv_s5_su8_rst3	core	yes	SIGNOFF	yes							
+QC	qfd_dv_s8_crh_rp1	core	yes	EVIDENCE	yes		d31f69ad7728d285b6258761f68d0cd2d3faa1c67d04753f4d52938e5017d2c7	94142708f76f54d0fc0358774b99d075ce5fe46444093b81431239e25517de34	0.0			
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	core	yes	EVIDENCE	yes		31b1c0f304fb2744234e423d933cdebb7adcf21eec1a5a07b2e7a97cd2bb1cf0	5584bfb1055ce213e853dfe7789cb33a3c528ac7e9323f9fd19f994657cc6da4	0.0			
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	core	yes	EVIDENCE	yes		5393f3cc97b2d9899c75262bcdfbfa08cc7453b61592a6809290fc719c78f51c	33db64b4f94027cdafa891e476e155e7d762325f86a133a146e82f8ad14798d9	0.0			
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	core	yes	EVIDENCE	yes		e2ee495ebe507016155a874eb718d6c10178f8d945a37eac1e0c931dc65eff86	da839e1fce690bee0ea107139737ea69942077f2288e751acc9c2cfd77db6a46	0.0			
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	core	yes	EVIDENCE	yes		1c5198fe4751f1606e05deb99fef414b8cfe75e02e6673171e9d7f57e693fc69	79cc5d69d4cb65981c4fc481acb5925efc417d9e7b5410efc9d75eeac23e4b69	0.0			
+QC	qfd_dv_s8_tap_bounded	core	yes	SIGNOFF	yes							
+QC	qfd_dv_s8x_btab	core	yes	EVIDENCE	yes		7c72774ca3ae7f4da047d90a63254e7122cc961893a7c813ab8718a411f2c579	f2c8b17e1677571034859b26ba1b09cf8c8f66ce00e4a4cf29201270b29a94b0	0.0			
+QC	qfd_dv_s8x_prog	core	yes	EVIDENCE	yes		1756e1285b37167c54c5de4a004a6d406441d76ec5f3c0c456421eb159dbafda	66fba74578449eb3eb3fe47f5270ab18a4664b99ce5f4fa760977144dc0a5527	0.0			
+QC	qfd_dv_s8x_vmr	core	yes	EVIDENCE	yes		dfecc3725a2770cc1d73326db7034f1fdc3dd0c5df1c36e956e8e46842110093	4c6148c307afa972c93b199327a4102c197667b0d38a0548dae06cdbb81d9cdf	0.0			
+QC	qfd_qc_su_lane_w_l0	core	yes	EVIDENCE	yes		5714b9251e1554bbb04d7109154074055405ccb12c0758a93c28fb4ecbd443bc	73345c358712c6c67eb3cc37389d66231b639837f62aaba64fdf27b876e757bc	0.0			
+QC	qfd_qc_su_lane_w_l1	core	yes	EVIDENCE	yes		03304c118ca1ae0fca0dfd67bfea06b395d95aab8778180243f98870c39c53b3	bcadfa7b9d3c0c758397f2d89263200e4797a9140a98542a29101556ac10748b	0.0			
+QC	qfd_qc_su_lane_w_l2	core	yes	EVIDENCE	yes		cea30b08a30d209f6f84947380db22a6397efbde8decf17d6f9108b1e206983c	913431e201e88bb5e4c3d46f17ee14a691fdeebd9e5759c61d55daa09db4f034	0.0			
+QC	qfd_qc_su_lane_w_l3	core	yes	EVIDENCE	yes		de41d1a93219df9aa7099610f4fe998e868d39ab2e5c197b333255b7181245bd	ba4c386c8bf2a1cb8e5a5e6a20ea56325567cb8f171956ef00dafb4f85ff4405	0.0			
+QC	qfd_qc_su_lane_w_l4	core	yes	EVIDENCE	yes		2185d87238bc2c83cfbdacac90b440e95f446cbef4503a9e27f5c5b0eb67674d	8a0c23318a4ad329fc2fb03d022485eade636ab7b7403ae3919754f8ebb9d8c6	0.0			
+QC	qfd_qc_su_lane_w_l5	core	yes	EVIDENCE	yes		00ecb088b540e4cf243a87aa4660ec8ca0930a219737b3b4aa33ccb3673017c4	c5f8129774511d74d94f10693a56ca3eda5bf8901b3ae3628bf887480ab12959	0.0			
+QC	qfd_qc_su_lane_w_l6	core	yes	EVIDENCE	yes		b32e7c72031533ac43330316e75e765cb3bbcaac9059081b848e2e0555311602	36a661e74a797153265a2ad3d1044519e46a2341191ab9ef7cb4f1571a8d3336	0.0			
+QC	qfd_qc_su_lane_w_l7	core	yes	EVIDENCE	yes		e8bbcc73dd5f78665ac34f3cb27e4efd8a46461fdffac0c57f4acc3f89c27390	b0d8d86a4149384c6d2df5c8c4732b1a4c6d0204d9f95b427786ad34fe995a0d	0.0			
+QC	qfd_tile_nk_a0c	core	yes	EVIDENCE	yes		f73e270e6f50bff90cba7aa47a6724984f3f1466f7bcb5ead09b99fe580f5f58	bfa23d1f3970648140f3965ea90a5e66bf21a652a1baa7d6842e063ca845d145	0.0			
+QC	qfd_tile_nl_a0c	core	yes	EVIDENCE	yes		089f7c313aafe9e4ecf5326093745475fe841169ceb2c5694c59442d414af045	0e593a1b4435e40ec47d582ce51c4eda97a65df7801d2afd130d2e7f679af246	0.0			
+QC	sle_cland_w120_s_s3	core	yes	SIGNOFF	yes							
+QC	sle_cland_w2104_s_s34	core	yes	SIGNOFF	yes							
+QC	sle_cland_w257_e_s6	core	yes	SIGNOFF	yes							
+QC	sle_cland_w269_w_s6	core	yes	SIGNOFF	yes							
+QC	sle_cland_w2_e_200	core	yes	EVIDENCE	yes		d8f3f5253a17fc2113296c82d721d053bfeb3d7f4b53f3546ddc2f5ec3cdbdc0	d300246f87203723f395039b7ad00f996edf9ab01834ef5b9323003b84d66f3c	0.0			
+QC	sle_cland_w457_e_s9	core	yes	SIGNOFF	yes							
+QC	sle_cland_w457_s_s9	core	yes	SIGNOFF	yes							
+QC	sle_cland_w515_n	core	yes	EVIDENCE	yes		5bf5637fb962873d9a94d689b0259cee4b169c000aad3a36008edddac174d954	205980c56fa4111a6c71f99ada4a40027240c7889ac8a4da44775668fe33cba7	0.0			
+QC	sle_cland_w515_n_300	core	yes	EVIDENCE	yes		12433d50081ab9b01fb09d380c031e77bf08cab30b5bc4c438b1c7f410858cb1	2e19de443f80d83ecef14debda3c24a258557380e8d81eb98bc06ecbec927481	0.0			
+QC	sle_cland_w515_n_301	core	yes	EVIDENCE	yes		d14231ba9d555d6df11a83c00d560d7bbe9a4590485ff41750f7060ebcf667a1	2a8cf1b9ce6c606210cb600f7dc606dd740e5bc52832a093e089487515bc90e8	0.0			
+QC	sle_cland_w515_s_200	core	yes	EVIDENCE	yes		8f7fc14cb9622e641834be1d3d16a971410d07d0e7ba5311109e737eb694fb71	c2ab3f6d9990ed2b3e3c422feb7d26ba78c67c722ad6f420a22ac8ed5afeeafe	0.0			
+QC	sle_cland_w515_s_201	core	yes	EVIDENCE	yes		13fbf333c1e5cc9604bfe3dbc8536e23e17b21d21603f4a9f6121a2a8549f183	17363fd0d6493f508bfc2d1bbf2278bf80dd2e337a1562b72265a86358652493	0.0			
+QC	sle_cland_w517_n_200	core	yes	EVIDENCE	yes		049a7aa728760eb99c65945bad4156b36daca4bcbd2dfb2ec83e2700770ae601	cec1348818e9aa999f7fa9f71d3d8de6b1b468409bf9e4424c5b61fd4688be8b	0.0			
+QC	sle_cland_w517_n_s10	core	yes	SIGNOFF	yes							
+QC	sle_cland_w517_n_s10_1	core	yes	SIGNOFF	yes							
+QC	sle_cland_w517_n_s10_2	core	yes	SIGNOFF	yes							
+QC	sle_cland_w517_s_300	core	yes	EVIDENCE	yes		148a9865806f6b2b08b00d591740a5593214436741e49b758c3e8907ccbf7db4	367a8fa384c3bc0e1a4042063dfafe9ca12967de5410860b378eafd2092926cd	0.0			
+QC	sle_cland_w517_s_301	core	yes	EVIDENCE	yes		6887937d89dba33c8035c2fbfa4734df103b12f6ec26590158b7b847d1dfef6e	6b8b334b2fcb2e712341c490ce1deb92353fa6ec23ae397fafc9cba729ebdcfa	0.0			
+QC	sle_cland_w537_e_s10	core	yes	SIGNOFF	yes							
+QC	sle_cland_w537_s_s10	core	yes	SIGNOFF	yes							
+QC	sle_cland_w537_w_s10	core	yes	SIGNOFF	yes							
+QC	sle_cland_w653_w_s12	core	yes	SIGNOFF	yes							
+QC	sle_cland_w765_e_200	core	yes	EVIDENCE	yes		c1be12d00c8cb9bd3b43384005b6e4a186fd683edc4f5402c0273ba38189f83f	ea34fa385307a73be9cf8dbae7f587777f2218d274aec1a3e1e907eba98f04a3	0.0			
+QC	sle_cland_w767_e_200	core	yes	EVIDENCE	yes		0b8cb56d95bcf88e863c9257efed31279452c71f7dd321e5cd6bd601faa2a74c	0da2c80b20489a540e5caa1709ecbf875ed59676a4047da7470d72accf729bc2	0.0			
+QC	sle_cland_w94_s_s3	core	yes	SIGNOFF	yes							
+QC	sle_ctl__cla4f6f12f	type	yes	EVIDENCE	no		bc6130f064dd8a6ceff6c015fd86459655637718a63c756cfd32022cbd08b9fa	dfa901519e28f705e8d0f9d365a54c4f92c124bf390ddba60823f873cef8cf4e	0.0			
+QC	sle_fe_v1__cl1cbb7497	type	yes	EVIDENCE	yes		376388636e983d703f3582ab5720dfcfc0385348a8ebd71fad907be3c6ba07ac	cbc1bc130d33fe598efdb3ac751387af194787c8220745bc376be37de79eaeb3	0.0			
+QC	sle_fe_v1__cl8210183c	type	yes	EVIDENCE	yes		5764ff4ba7fec00a146b8d600167e7b3fd75296017b70a12e6a1f1279c07f20d	5d973208ec9e78e0769bd809f4928c166f44186a28539b6e0b87f90ed924be57	0.0			
+QC	sle_fe_v2	type	no		no					none	UNCENSUSED/HELD	QC-PUB
+QC	sle_fe_v3	type	yes	EVIDENCE	yes		ca8c2af01ce16643f954cb9eff960657023d95bcc4a8e7969e72749428a92fb3	853f68e260856a41c58c47d551485304f7371da53dbb14756d903c32da6edd0b	0.0			
+QC	sle_fw_v1__cl9d029624	type	yes	EVIDENCE	yes		39afcd2837a3acaa08709ccf9bdadd321dcfab5c686fb8e857e09ea813d4a200	5d9b4241c688ac553bf0f319ba4477880983db233bc08a1a575b81d0d6a51509	0.0			
+QC	sle_fw_v1__clf58b4dfb	type	yes	EVIDENCE	yes		137314ed0537276dd1b2075526a4bdd7dfcd3c1114d69517e31623d9e4113b69	02d93ca52a3f9f7306d8227bafa6e74a2cb6210421fbae38fe376d14d168b58a	0.0			
+QC	sle_fw_v2__cl6740750e	type	yes	EVIDENCE	yes		04008bd9ed2b45709095c985501a94c021cb997640082de47c2ea9ccc7831410	49e124765134ca06123fc8ab0e47b944142c98ed27592ccfa403798e65e7fbe2	0.0			
+QC	sle_fw_v2__cl69f5e854	type	yes	EVIDENCE	yes		b1dc34c77b4aaf242de2fb3c04e00c97594a18207701ec2ed351520658812d50	a9ecda5b766db1fb6ea9ae6a526bf52b27b8601b486a51e8d56fb47e07af0f1c	0.0			
+QC	sle_fw_v3	type	no		no					none	UNCENSUSED/HELD	QC-PUB
+QC	sle_hc0__cl05696ed1	type	yes	EVIDENCE	yes		03c5d604402be8f784316344c9cdb0210264bb8ee9311f666ed9fda9fb006b11	bfdb27130423408ac8f8a915c5c98ca17f47b262185552e63e9ea8c6f3af2f5b	0.0			
+QC	sle_hc0__cl929603c0__cl38badc56	type	yes	EVIDENCE	yes		825e4105f9d2a1830c7e0e294d3de60d2a606ab846b4c3ba3d1ee3594400c420	68fc332d7b0bec3c47de3c9e0531a525ddc4dd26e2095e3e3488bbd43a817290	0.0			
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	type	yes	EVIDENCE	yes		6482948e92501a0030a2f93d96ea68c7be059bd218ba565d374c572c11780fd1	e105111a9e51150f5994a264bb0c759e3534b7d8ba2da8de7c0c8d80f5bba2f6	0.0			
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	type	yes	EVIDENCE	yes		2f9273bc5c71befe8494a46a5ad938897f2898d9ddd522ccb1b81952f987c112	1d4990767229d0f2c902a92a0d465e492872c41f5d2363f839f9d6e09ba5e710	0.0			
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	type	yes	EVIDENCE	yes		32da6c3b9dec221d1dc655311708b17cef45f8b63acc210509b33e28b0304b80	69ca93e51952eb8e2e98c58b1a4e5fa0f53f674d40f9cb9ef6cccfa0c3ec7cc4	0.0			
+QC	sle_hc1__cl22c1ff36__pve230954c	type	yes	EVIDENCE	yes		369a9d37a73379c40a0f95ae432ac80ea8afba14790d32591f981bea6b5df18b	dfee48886383f0f31e2921c6adc5ab899dd2f3fec2414c9334f91326f595a987	0.0			
+QC	sle_hc1__cl22c1ff36__pve289215f	type	yes	EVIDENCE	yes		20ad6bea47efd8512679635adc4138f28e89a13fb879a3a57703667d0c6956a6	18a79b2b352dca296ab8e31a15a94b8cc56658be26cef46fa4962e439acbb095	0.0			
+QC	sle_hc1__cl7d360508__pv77c16c8a	type	yes	EVIDENCE	yes		5cc121ea81753d040cabde9a2f83dc7e06f6aa18790b3eff587eeede4aba51f1	bc7e4f157c58d6941a8e1ae373d0eaa316cbd8b9a31a0c7a4426d0227b4586f8	0.0			
+QC	sle_hc1__cl7d360508__pv97423966	type	yes	EVIDENCE	yes		08b742ca653fbfd4db148cdcde4143e3c5e77e06453f4e6c620039a3ff912cd8	2452c9fb3e572542659a93625d22d2388e4b2227ce5d798aacc73172a09701d9	0.0			
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	type	yes	EVIDENCE	yes		075969e2b8e1d10e4a01ee4502fc6d4704ca0cad6b20a9e4e2fdff0bec9ed892	d85bd668533bbc2cb428d7e2b15ad0a29fb26e366acb39fe2321866d69f81cfa	0.0			
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	type	yes	EVIDENCE	yes		16147f31a23585a82a14b3d2d4d25d43e7a6d2329fe7383a3cb66beb4d277f74	1675bf490862ce8bad0004780c4058b40840bae8451884378f5f2194680e1962	0.0			
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	type	yes	EVIDENCE	yes		0c24551c7b12a440d5b4e7f1f98baa12d99aa0127db517db820cb26579c5644f	5146ec9b77fc775a1aed4c2f388783ad7b0024718d12a00e9c0f45c0e5f9db17	0.0			
+QC	sle_hc2__clcc5e3e61	type	yes	EVIDENCE	yes		c33decc6573e86bfdf3a06374836522cbfdeabfa2eb0def5c08e202460962218	6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	0.0			
+QC	sle_sc_v1__cl115da35f	type	yes	EVIDENCE	yes		30bbf032ac89cbbc9702ad8e6940e728edbe4d1b51e0a81c0867918dc8502004	fd09344155a810324f0d000203bff35c1ee373f5fc71bef796312e4e87def3bf	0.0			
+QC	sle_sc_v1__cl7479a5ec	type	yes	EVIDENCE	yes		1404a8318e4e581db3929df8b38c761979fbfa709d7039931d44a993fc5fa756	f83b6cc29288664507f8a8b5484016540b9a9eda7b058c1ab15765bd9763b463	0.0			
+QC	sle_sc_v2	type	yes	EVIDENCE	yes		06447cb982b53979b5cffb8b5ad6b57f5335e7bbc2fb16aca0f2ead654e608b8	38d5eb8b40eea092d74639a1a210dc85624cc013cfe5fadd153aff94c70cab49	0.0			
+QC	sle_sc_v3	type	yes	EVIDENCE	yes		06447cb982b53979b5cffb8b5ad6b57f5335e7bbc2fb16aca0f2ead654e608b8	38d5eb8b40eea092d74639a1a210dc85624cc013cfe5fadd153aff94c70cab49	0.0			
+QC	sle_st_a_v1__cl67389ecd	type	yes	EVIDENCE	yes		36a5cc1fb46726e25e745a433cfbc36dcce915bd032bc232bf347a0d5e2f3b6c	b12800051d24b17cfa92b84307ec5b44c1148c1e81f5ccca87c4ef068c0eeca2	0.0			
+QC	sle_st_a_v1__cl989804f6__cl18eece69	type	yes	EVIDENCE	yes		0be5e8840ff474c5e488f402b734d7cf0df6cd5aadbf39015f5817b9e6e51476	32c9dfad64438feac68c4bdab5cc55e800a4354d325a0e6f27b6e683958b3a46	0.0			
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	type	yes	EVIDENCE	yes		2135e92441b59279fea58a0d803c13677e7a4f3d4055f4167a962ca99f966ff2	5f86d9d1c817b4c7b327893784074541cfcf591906d304559eaf47482657234e	0.0			
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	type	yes	EVIDENCE	yes		a66455eebb884a50fa9431a4765f5435a7c3a822ce4e33408fe37d5a802e8f79	7c882e3c89cc0140bf15c8da1f1e58b2c519675d58430cfb81b781b71ea7d27c	0.0			
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	type	yes	EVIDENCE	yes		7fdcc1484115929f7eabaa9473b10ea5e1a653875611e9b368f17ddff3a0ddd6	892f7756fa6085232648b77778f00526490b4b9bf19793641279ad5fd305e84f	0.0			
+QC	sle_st_a_v2__pv4242de79	type	yes	EVIDENCE	yes		524fa9117e1323dd3cb83818581b66e868593c0bcd55c4feaddb26d0b5ed3675	d1fd73cad5de1bbffa27712fa88a1269781ad3535f532ee81f7fb6472fee71aa	0.0			
+QC	sle_st_b_v1__pv0e7b1dcc	type	yes	EVIDENCE	yes		24752ff0c6a145224f2fe9560d8e5cef1370bf9b57dff225598cdc587a80d006	341a621d6cbaf04c1a1b18a2eff2518a764e8d14be1f9d8e41a87922780cf7a0	0.0			
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	type	yes	EVIDENCE	yes		24dbb76d6726b8640171306e299dffc065ee208c87ab7c9405b67f3a9952f635	1bdf50fc52fc4a498796ef5a21ca6d0768dabecc546db5f212dd40581587696c	0.0			
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	type	yes	EVIDENCE	yes		7c18e9c4cd1c41ab38d7954aaf030768bf0e27f1324a68b6cb3365b6744e59e6	5dea9380ad5f9f39c6a67df33ccacca452472199b16c3fd3c40acfeb370cc8c3	0.0			
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	type	yes	EVIDENCE	yes		27844adbbfca47b3e260e3f08aec5a55c625297654be05d050eb5c981de4bf43	e2093c3e6a3e547f3239b35c11bc67e1f191602a78401c4e2fbf7e64ceea94c7	0.0			
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	type	yes	EVIDENCE	yes		39272b000b52253281d36742dfe5430aad98dce3bcbc2a88c6fe534366700b3e	5b7479590d7e0fa11769464596d8220cafee2cce43114fa10afc39881df3f18c	0.0			
+QC	sle_st_b_v2__clfde1249e	type	yes	EVIDENCE	yes		763660a78f3e8d54bf165ea9b1575cbf0dd8b87209f00f6d2235bc808e98c7f3	0f32d7f298d5dcc98e19910ae6500e71d139a38a0b483e90583fdc6e890385ea	0.0			
+QC	sle_stm_v1__cl27746664	type	yes	EVIDENCE	yes		4dc38857badf380f2df91769a8d2dd420c07f9d19c6b5506eec28a6947daa48a	4410aacb81adc197149b0a66fb8bb65d9b5fef69da7281c53be592c6fb258a49	0.0			
+QC	sle_stm_v1__clbe630b9c	type	yes	EVIDENCE	yes		3032db95853dc21abf7409d6d5ae0154e9cea4957f0d53557d150f11529362b5	3b1f4c5ca2f0e924e00bd42f3bcad66bd586aa400146f5ede262d89f5703e4ff	0.0			
+QC	sle_stm_v2__cl55be2264	type	yes	EVIDENCE	yes		19b81a7c26479f773aadbc6c4960dde93aeb33033e8deaf9b82ff18c6f47d7c8	011c0d52feb07a679aa7e46c5330fe86beb7e886c1c4e61562e95b8e9de1cba2	0.0			
+QC	sle_stm_v2__cl7b3062fa	type	yes	EVIDENCE	yes		6137069a3ab6e45f941aa6059f9c7cea13eb2da5af71b920ddea8a9e03fbcfaf	2a9ceaa18d4efe55621d9ccbe68032322c268b04dc84d034d887eb771e037a1c	0.0			
+QC	sle_stm_v3	type	yes	EVIDENCE	yes		829b145d5c1e78cb6a7c12506f173743d3b338bf80a3ee324ce017f9f5b94236	ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	0.0			
+QC	sle_su_c	type	no		no					cts	QC-SU_C-SEAT	QC-PUB
+QC	sle_su_l0__cl086d85ba	type	yes	EVIDENCE	yes		1f4b558412dbfc5792110b69c45ae8c8dbf85308fbfb182a8d0c300d236f3bc4	be220b0affcafb0bdd9d636203e5e8b1ef325d3561933d7ce5091339b41bad05	0.0			
+QC	sle_su_l0__cl7a55c676	type	yes	EVIDENCE	yes		0be0e0b34468653aa8feaf843615f24d66acf5f37b1202b1fbdd6818af3a8c96	5e4d3826ac1c005f20f728232d2776e6076db03a097bd24dc2a3e0cdbe07a81b	0.0			
+QC	sle_su_l1__cl5ea486db	type	yes	EVIDENCE	yes		99890e4a25cb535ba2f8e77381f0a0bc6d13007cf8da8e10cce9be014a412f7f	05f36f4a78d076696398f969ac9d7793d2f4a625d6637953f63063797a1b4419	0.0			
+QC	sle_su_l1__clc6d66f5b	type	yes	EVIDENCE	yes		0ee7f2c48f3a501bc0e457fc54482f1c665bf5f04f09611dea0777da7b6b0aac	99885276b813de5e4b1afaf493ff95b3e4e5a2e0d4f7417ebea9801e348f7455	0.0			
+QC	slw_fe_v1__cl95cd1d0c	type	yes	EVIDENCE	yes		4cb40aa199a6aa702d266c1d30f6ef084e869228d4a2f0b0f89be71ebfc2d7bf	1b25be8d6c8abd06bc96a5ca28dd2fa01eec442280a3caa99a8cdee33c802902	0.0			
+QC	slw_fe_v1__clfe325744__cl08d14f0d	type	yes	EVIDENCE	yes		9bbf99d35aa82111108ca1ca8e68040a1c2072630759e4579a36d127e261b47a	bbef4a64f1d0540bd21f6c0e86b7a8dedd4331488b8d146baa5762987e782b0a	0.0			
+QC	slw_fe_v1__clfe325744__cldb4efe33	type	yes	EVIDENCE	yes		3c09f445af8f7bf51f725e82a6900d87158614a1190d567221939b760a94044f	0773fb1a29b5ceb0db87855acab6a4604448f29ca413c44e36d447acb601ac8a	0.0			
+QC	slw_fe_v2__cle312294d	type	yes	EVIDENCE	yes		751b52f7e17177f680765f408c68313539f833f9e25367b709b572f8b465e537	ad1a053eb5257e68b3580480d0d70e28313e52c1c7b6f0b792f00fffd0838579	0.0			
+QC	slw_fe_v2__clf110fab2	type	yes	EVIDENCE	yes		9d124069e94c7204534e7338c05817377c3d5054a58e47f0700d8e4fff2ea878	635db093eaad10e75d199b115fab1651b41374dd0ec3ea9275b1182c214874ce	0.0			
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	type	yes	EVIDENCE	yes		bb15c2c237db7530db2ce6ab98811eabcba6d5960b8f517406bca0b7025cfbcc	e0f3147ce6b3f27a58bba7cc7f1a25d36345e5e4b0601d6e6daaee4e86c3ade2	0.0			
+QC	slw_fw_v2__cl8537f156	type	yes	EVIDENCE	yes		f25e61e230c193cdaf2b5c08db125c245bf85e3e868724bc0f11df2b160508ff	42825e5bb61c5ba57ba9488c3cd997f236f369beaa349e7e2f8d8d908587eb43	0.0			
+QC	slw_fw_v2__cl8f84514c	type	yes	EVIDENCE	yes		52969cb59bbfb11d724e13ff9ee2a40ed80379d9bbc01faeacc4ff14d9e40a17	0897f930cd94f8e11348ce2941be486be2fc41c7f83ed90ffc684771b11a0520	0.0			
+QC	slw_fw_v3	type	yes	EVIDENCE	yes		28891719fd59492af3e55ec132f827cbccfc34b73833116bae51ab1657b50964	fbd13170f11eb130fd37663a754ba27d891c0ba2a2c083fdbe1df822d17e0b19	0.0			
+QC	slw_hc0__cl1bc59e1c	type	yes	EVIDENCE	yes		3e86e0ff353c5c72886b66e80cbbebca91a9dd7a7ee706fd84f95b661e935b09	b935e416eb9d804c27b46b3092e4dabc3a6295e063ef861656ae70fb2af6199e	0.0			
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	type	yes	EVIDENCE	yes		428df61a733b3de8eef86b9459d519cf9d3a52c617869cadbeb0262101a655c4	1ca6563711519dfcfcf29d69611416ca79b9bca0901e03df25ef520d9c819f61	0.0			
+QC	slw_hc0__cl4f54b7a3__pvde134a90	type	yes	EVIDENCE	yes		0f523c65246ce33aed58436159c6894084a82f50801d56f4fa34e86dfa7f75f0	ccb472cfa210253b0f05c67140bfa73b4b9ac5eced598da5fa446c9a36dfca8b	0.0			
+QC	slw_hc1__cl3449ea95	type	yes	EVIDENCE	yes		5853354cc56ca3b12012e08a21fb2bfaf5190269abbbb5cd75257b162b0e03bd	6013362ae922ae1aa3eb700fa9e89ac95f04376f0214cbd4fa307bceda58dd75	0.0			
+QC	slw_hc1__cl68f9248e__cl144ee7b3	type	yes	EVIDENCE	yes		61710437399503122d5c98e1d9212adcc7f587b929c4c34faab63dc4e0677e7c	68f3eb32920f8b7b8f13755aa9072bb2c6f78ce6c3866395077c7ec6b06dd42f	0.0			
+QC	slw_hc1__cl68f9248e__cle683a076	type	yes	EVIDENCE	yes		7890afdf02fa323ac7ab620c0189615c39a4489c6b7099e511c6fbc07a0ea3fa	e845c4d8de7649631869373c40587f7a95663c0c120b545f9de0a15cf21d4860	0.0			
+QC	slw_hc2__cl6bcaba89	type	yes	EVIDENCE	yes		b821dc8b6fe0a70c6c1fa4c16720643373d6f52d83e7f1e445f9f0a815fce59a	171aab7841697bd4558da26b4f545d1c6bc1157b28c696025a16b7e0a2385255	0.0			
+QC	slw_hc2__cla3497502__cl16607c7a	type	yes	EVIDENCE	yes		293925f0f97acc0cb4fa9f3ccea86218f69364aff2767cdd049a67f641f04d23	f67c843ceb342dfdba2de84cb1123410892d292d1a6f28cf3ee3c8976f303913	0.0			
+QC	slw_hc2__cla3497502__cldc737267	type	yes	EVIDENCE	yes		15e28a1e5128a4cccb871c5944cfd3cfd193f14584e1857bde82b0f77456ef3f	f1887e63bd4be9f4be942afa73057d2af0b4a3d41d980be9b3b8fd7ad986afdf	0.0			
+QC	slw_hc3__clccfc3e6b__pv39aac7a1	type	yes	EVIDENCE	yes		02ab82c4a056803993cfc70e90a8e80bb87a10760f10e57dbb65a49ded59ffcb	614daa26c46a697c2d49857cce0825094c736cbd465a01a57c81b65636dc49a2	0.0			
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	type	yes	EVIDENCE	yes		00ccb7d8ffdeead893cddb2e6ed1afca716a957ca98a63828a95c057fa628722	d68914163269e8194487853caaa50865318c5b336bb3c9df697c7681c09d2524	0.0			
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	type	yes	EVIDENCE	yes		43e62433f45fa929203118db6dff842f8808f2e241f93e0211e2dec8ac792ed1	a0d3bf3ac79ef9e5c2bd9f6b125cafa926610fff7087aef82aa0fe413de55032	0.0			
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	type	yes	EVIDENCE	yes		4d86636e37fa44e863ef2c02388174b0e109103cf93035879fc111f58652f383	d0c405541addfd2bb0244427cc27a31d14d5647a2d1575eef814ca4b3e665781	0.0			
+QC	slw_sc_v1__cl63e5a7a2	type	yes	EVIDENCE	yes		5f0e1ef622886c43847fb3371dd91a65c06a3be6fb0258cd81e7c5626b83b75f	177b6a91e949e854103bcde186c9ace1d26ba1586417bb2f0079220a7af470a2	0.0			
+QC	slw_sc_v1__cl64543eaf__cl4590432d	type	yes	EVIDENCE	yes		1913a81ab632bf664c5b9a07aa910bc6e7d157dc999d32668313648bb7d63e56	598e50806d143f98ba30be1f2e2d206bbaeba79c14a66e817a337fce8e76e3de	0.0			
+QC	slw_sc_v1__cl64543eaf__cl5e017c6f	type	yes	EVIDENCE	yes		4d3dda1df673d837fa8597be5dc2ff10347b8a7c35299caebbd91990155d5279	9996fd6a021b62c33bce3bf53b31940a7166832beb7b0ed6cafb696c4baf63a0	0.0			
+QC	slw_sc_v2	type	yes	EVIDENCE	yes		438c1374d9714685d35b41233a75fb5fd049398d6394235aae62d38719e57595	619f7be534e82a86954b16d08fa9d7908b7337143e2bff8f9271477ffd46e613	0.0			
+QC	slw_sc_v3	type	yes	EVIDENCE	yes		b5c7792bcb6f25715dd8239f7077304f205455d9b7379a5e4d1b4f21bc8200f1	07d7386e3a77cc19fcf0dff46e2d010b63fa45d25ce12ae3655fa8ca11d4efb4	0.0			
+QC	slw_st_a_v1__clb036e152	type	yes	EVIDENCE	yes		7ff9d50463f5485a512d04b584618bc4d3940f7116fac6efa67a104b86d770fe	ea143aee18b6d4a9d79bddaf2bdaec70243d49b813814ab2b758fc686ee749dd	0.0			
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	type	yes	EVIDENCE	yes		0abf78b119ed58743f5342bbf30317d046e7bb9a2eedbbd614a6fb81b8dbf26b	c7e4693f466ba36c3a64f48f0786d51aa9db18057e16f6b57d2340bcb3d5c485	0.0			
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	type	yes	EVIDENCE	yes		0ec104dafe2942f7a356d493607c9fdfcabc2eb7e44d9352413b0fed0f44ebf8	0135ad6544075bb2849c1b8f00f9c698add3d1a5e1e9086c90811a3b02029be8	0.0			
+QC	slw_st_a_v2__cl9f076a5c	type	yes	EVIDENCE	yes		49d5b1b782c61dd2801aaccdb7c4ae721a510ee378c91321912061a13ca411b0	2abf392704b4a7e87c05790c5dc550b45ff680bb4605a6778485955751836878	0.0			
+QC	slw_st_a_v2__clf4365a62	type	yes	EVIDENCE	yes		53818b7719ac203c7f349c338a5eadcb702d69e76150d22e240031ddf8324bb0	ee9bc57c97b7195d6b2b9f6306b70e08a57cea3ef2d2ef3236851ada929e2695	0.0			
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	type	yes	EVIDENCE	yes		46036fc733646f884c38042f53fbffe5c4ac4d0a9ae6874707b778173662c099	4146607ffa2e8944edc6a59d6ed43d2485c44b4385e969162e0f634a474ac213	0.0			
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	type	yes	EVIDENCE	yes		1b3200859cc9f8c97267621fb8c8a63a6dc579ad9dfa94680e36441583bc0709	a90cb327634ec41c33a05ce80ed8e8fd6c1406ab88a4734cc96425bef3a1c1b0	0.0			
+QC	slw_st_b_v1__cle6023ec2	type	yes	EVIDENCE	yes		1256569218768fb0f5bbb30cb65b10da8b1580ce38dbe4496a6e685b67cc6c46	8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	0.0			
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	type	yes	EVIDENCE	yes		15bc51d41d0ca4846e50d42eb8df89e975c9229760b1210b3810473c0264bc43	59698bb4bb7d4891d3261415cd40c9ee8f2404d001d59f592d7857e893994db5	0.0			
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	type	yes	EVIDENCE	yes		09fe297654d75d29bad162ed06c124f717aa3fccd87bf5b12e805f9b6b5e8157	e31e5a64e99219f20efd6419ce6dca98926d7c01b42db7a112666bb6d1b8cd59	0.0			
+QC	slw_st_b_v2__pvc2ec5bfb	type	yes	EVIDENCE	yes		507f23fd34ef62889cbb638dc13f55d41b27ac33d19b66350e70880721d9fcdf	7231ee6583919c270f94f2e7e061d160f86055d1a0714d7d6eb04bded190a915	0.0			
+QC	slw_stm_v1__cle34a73c3	type	yes	EVIDENCE	yes		8941ae6781a7382acb32a4b0977ed8952b91508b52062054b92a9bb6028aa788	5aa17eddcefc4130386f2121a70aad3161591740034d4d2818b0ddf2e48568ce	0.0			
+QC	slw_stm_v2__cl1ca9c415	type	yes	EVIDENCE	yes		044d1e2f62dbdb118db3d89b7aab01b30ab727457453cd2555525bcdd4c065ed	a1a03e06a131be77962ff7a91dece876800687cf3f658f3fa98304777984297c	0.0			
+QC	slw_stm_v2__cl9beb65e6	type	yes	EVIDENCE	yes		1abb5193beacc61432a2661dda69bfee00f25fe8d33bc6cdca438c45cd5db833	133183d0e88b39b40634b9c45f4ef0a69f9a8af04bbb1631350367ce055ac561	0.0			
+QC	slw_stm_v3	type	yes	EVIDENCE	yes		71dc52b2e528995286e4518924424f9bc4895bb49b7de2438abc49c1cfb73e79	e8260dc093de5648319f502ed3253765964f4ce3e78f801f71ce926b4fa29529	0.0			
+QC	slw_su_c__cl19bb38ef	type	no		no					grt	QC-SU_C-SEAT	QC-PUB
+QC	slw_su_c__cl92142dac	type	no		no					grt	QC-SU_C-SEAT	QC-PUB
+QC	slw_su_l0__cl1a1c1f8f	type	yes	EVIDENCE	yes		47f59df87872d3ad3bf2ae5240fec5fae5c0e84d245a5534323e91544e401ef9	18f47304c3b1129cfd34bde9d9cbeed66dbf81d12f506cff4753fe8aadad5f97	0.0			
+QC	slw_su_l0__cl1e5219ea	type	yes	EVIDENCE	yes		6893bd29d5f8248b32dd50c020e2f92cd307630c5df71bff703880cb7af9ffca	5e6503963035d8547794706789a078121cebf408c1343b5fe5d1112cc22e2b30	0.0			
+QC	slw_su_l0__cl76fb247e	type	yes	EVIDENCE	yes		1dd85185b1bc984f8be65deea63ece729c8ad9f6a6b9f37baf10ae312c4bd25d	c2521d89e6ea64418ef16df9203e5f61417861094b4adcccf5b3a7ba654be235	0.0			
+QC	slw_su_l1__cla2a78701	type	yes	EVIDENCE	yes		913a48bbdc714468de93409736075b8623683c043020bed1db122f5d7a8bdf8f	1ba48cf83597f339c32c945d37112e91b74b9fc16ce4cc0d122b14e863a73381	0.0			
+QC	slw_su_l1__clcc9d0155	type	yes	EVIDENCE	yes		221e2c49d93d8e9ad292d7a5fc3ab7b107f855950b19e0570c88bb58c8ea7d17	9ceee1712e8e04e483df7f2eebfa99bea2f850e3e9665f6542a053b9b704af38	0.0			
+QC	sta_cland_w1081_e_s18	core	yes	SIGNOFF	yes							
+QC	sta_cland_w1574_e_s26	core	yes	SIGNOFF	yes							
+QC	sta_cland_w259_s_s6	core	yes	SIGNOFF	yes							
+QC	sta_cland_w515_s_s10	core	yes	SIGNOFF	yes							
+QC	sta_cland_w515_s_s10_1	core	yes	SIGNOFF	yes							
+QC	sta_cland_w515_s_s10_2	core	yes	SIGNOFF	yes							
+QC	sta_cland_w515_s_s10_3	core	yes	SIGNOFF	yes							
+QC	sta_cland_w537_s_s10	core	yes	SIGNOFF	yes							
+QC	sta_cland_w537_s_s10_1	core	yes	SIGNOFF	yes							
+QC	sta_cland_w632_e_s11	core	yes	SIGNOFF	yes							
+QC	sta_region_nb0_h15_n9_s11_bt3	core	yes	EVIDENCE	yes		c951527f4fa5ad8280606c8778e6a8cf829d6b6a4026d4dc4d4eee1dd40aa7ed	084734b4b14718c7d3235e986c345be8d4799f453ddc76803e8e519222034366	0.0			
+QC	sta_region_nb0_h17_n7_s8_bt3	core	yes	EVIDENCE	yes		c68c2169b9b9a8d853fccd94d2075fc4ef89d4374bb1eb6cfe4781685ea13976	59466e53427f3e56a9f28f4777840d50c4f2020b15eba7526245ca91a6955dfe	0.0			
+QC	sta_region_nb0_h18_n7_s8_bt3	core	yes	EVIDENCE	yes		08132a0ea98b673eb2d0c8f0af467883661f7a20d0f6f476d69cf83fadf8029e	55d011c83e63b9bee93c8e5fa338d84d2200727fc92368cb478dd9400f7b346c	0.0			
+QC	tt_ctlm	type	yes	EVIDENCE	yes		aafa80eb16a3810fdfcfeade1786ae60c2bb081230e3a0471674178a7c6ddf63	5f74eea2716f07053922e23a65852f25d653114ed1e26b2c23194cb1694e2ab8	0.0			
+KV	kv3_astk	core	yes	EVIDENCE	yes		b076374691c8737442765384749f969da28471ef51da9968d9af930c10df9c83	1aeabd409cf3779c7a268ce92567e063254e638f116a34a87eda72d77505328d	0.0			
+KV	kv3_head_eighth_e0	core	yes	EVIDENCE	yes		4c5d7539c8eaef532d82d04afd0ec37a2b482cf2a669a4f6aba3eda9faac29b3	77bf22569002fa5bcccceb030dafd6e65f53840b0eda3065e386ed66601a7914	0.0			
+KV	kv3_head_eighth_e1	core	yes	EVIDENCE	yes		7a0b932e7e2d80f615bca41a85f079e303202de8d2549624a402d49006d2038a	040dfb6e50c61aeacc72214d048d0eb4c6a7f9dbf2084565c48627bec473d7cc	0.0			
+KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	core	yes	EVIDENCE	yes		e46215c16f95062ff902f13775cf627f4591c079c3f284e056913c1da616ffae	55128e5efb7bf570ea845913c8f4cc9598515a5adb15ae2aeb2e8a1059d76462	0.0			
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	core	yes	EVIDENCE	yes		e46215c16f95062ff902f13775cf627f4591c079c3f284e056913c1da616ffae	55128e5efb7bf570ea845913c8f4cc9598515a5adb15ae2aeb2e8a1059d76462	0.0			
+KV	kv3_head_eighth_e5	core	yes	EVIDENCE	yes		3dfde3235f0558ecbdec9d28170c7a08cd3ecf14e68eab371bc6300c0c0a2e06	4df37ad00029dbaef36537280055b4668a523e11ab30eebe93d7a071cbb4936b	0.0			
+KV	kv3_head_eighth_e6	core	yes	SIGNOFF	yes							
+KV	kv3_hg	type	no		no					place	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v1__r889141819	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v1__r88f4bfb40	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v1__r8dffc461a	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v1p2	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v1p3__r81da466fe	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v1p3__r838481cd7	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v1p3__r8c662a835	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v1p4	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v1p5	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v1p6	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v3	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hgi	type	no		no					synth	KV-K2-ROUTABILITY	KV-DIEPLAN
+KV	kv3_hgi_v1__cl141fc26e	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v1__cl42bc8b12	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v2__cl2862d491	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v2__cle0015330	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v3	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v4	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v5	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v6	type	no		no					place	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v7	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v8	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hroot	type	yes	EVIDENCE	yes		935fe994b69045111b7c7e857e6514fbd1f56e8b7a390226344b672e240aa824	5a4139529a3ac7f8e3d72e6eb30cb34ffc14642735ef33a7fab176bf1c87ea46	0.0			
+KV	kv3_hub_C	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hub_Ei	type	yes	EVIDENCE	yes		05982b18db4fb8b66ae47820ac831a23296ae9bba4e0da867bf8e35de1289cdc	939a6438365243f0215ca2de3679df4be3a756fcc50875cdcb5df82d8a4c5e50	0.0			
+KV	kv3_hub_Eo	type	no		no					synth	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
+KV	kv3_hub_Wi	type	no		no					synth	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hub_Wo	type	no		no					place	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_io_cor	type	yes	EVIDENCE	yes		5184a11b2ca35ebec6e9762ad244692b78091e766ab9f1291b0e3a7c1a6a8b8a	7c28946fa06247a324983660dbfeefd0047ae487aeaea540b6dccf271ef8c563	0.0			
+KV	kv3_io_cor_v1	type	yes	EVIDENCE	yes		0fe0fc7ebc84919fc1fc22a0b55dbcde34bc498127f4ab66abbda176f1e3db77	2208413fc7d7ab9ec1decf29a61aa9ce4ea5637262137b620afb05044a4bbb8a	0.0			
+KV	kv3_io_ft	type	yes	EVIDENCE	yes		bda301174453307a108d298abea230deda5730c6b5c19c35640d9eb2a5fada92	e53bf6b2a66aa12ddf79921fae4e3a3bc68f6cee729db15441ba5f35ce101247	0.0			
+KV	kv3_io_ft_v1	type	yes	EVIDENCE	yes		1470cdf2b92390ca1a74dee0d22e32873f2a462d6cda9c22d09b08d2ef44e5d0	5325a19b43b5f8629e75cac00d26a63289bb7865c5a26063491abd6806967e70	0.0			
+KV	kv3_pc__cl254f2e73__r872e39b5a	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc__cl254f2e73__r8b421e514	type	no		no					synth	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc__cl5a95b461__r85c02c25c	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc__cl5a95b461__r882954158	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl23f6a148	type	no		no					grt	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl4ea58a5c__r828e1c2a5	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl4ea58a5c__r84d0332e1	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl4ea58a5c__r877307f5d	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl4ea58a5c__r884969661	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl4ea58a5c__r8afe1e027	type	no		no					none	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl4ea58a5c__r8c9cba7ae	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl4ea58a5c__r8ef700d7c	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r817e6c402	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r825eb3cd0	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r8422a4b86	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r87bd89c1f	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r8898d69cf	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r8b2213035	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r8c6505067	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r8e08b358d	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r8e7d31598	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r8f64f1de3	type	no		no					none	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v3	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_phy	type	yes	EVIDENCE	yes		c493220dbad79a51e4e682df56c4cfe73f9374bbf27631c58d647e6ec04bc275	60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	0.0			
+KV	kv3_phy_v1	type	yes	EVIDENCE	yes		3fbc6ae7893c8cdd64fc8c16c833b6486d96577726d88f9dcd66354d2c71460f	aedd76dfead60b6e5bc0cdf65936718541efced1d996535f69604605d75b202a	0.0			
+KV	kv3_pv	type	no		no					none	UNCENSUSED/QUEUED	KV-DIEPLAN
+KV	kv3_pv_pair	core	yes	EVIDENCE	yes		f5bfe35ecda046695336a41f6c0964a5b0a0b04d7a6c9f84340551beb2637a98	5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2	0.0			
+KV	kv3_pv_v1	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v12	type	no		no					place	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v12e	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_pv_v1e	type	no		no					floorplan	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
+KV	kv3_pv_v1n	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v2	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_pv_v2e	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v2n	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v2ne	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v3	type	no		no					none	UNCENSUSED/QUEUED	KV-DIEPLAN
+KV	kv3_pv_v3e	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v3n	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v3ne	type	no		no					synth	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v4	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v4e	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v4n	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v4ne	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v5	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v5e	type	no		no					floorplan	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
+KV	kv3_pv_v5n	type	no		no					floorplan	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
+KV	kv3_pv_v5ne	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v6	type	no		no					none	UNCENSUSED/QUEUED	KV-DIEPLAN
+KV	kv3_pv_v6e	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v6n	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_pv_v6ne	type	no		no					synth	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v7	type	no		no					none	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
+KV	kv3_pv_v7e	type	no		no					synth	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
+KV	kv3_pv_v8	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_pv_v8e	type	no		no					none	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
+KV	kv3_pve	type	no		no					none	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
+KV	kv3_sys_SD	type	yes	EVIDENCE	yes		427a33134c0a03ffdbfcf8a9d9f7a62c7be617824fcdda9b92172f01ec23aaec	19eca0f83f6ffa02a74e2a1deceb9e54329f609564fe126b8f986abbb33435e7	0.0			
+KV	kv3_sys_SD_v1	type	yes	EVIDENCE	yes		6c7515ab2573cdcf39260f8ab6dbef95c44be4cddb93cbb5eafdbb328da8eebd	6cc7338aae978b2efe7fd95319149c9ad62e5c6c56abff7701c76f11e98e6e58	0.0			
+KV	kv3_sys_c	type	yes	EVIDENCE	no		9a23f9a4063094d8ef2dbe487f39ad68bebdac92a8ca3d12c4612930b4acee64	af83d45da0791b9296bd8f7d803d9c2692c3b015df0f43c0cf469dd4e64081ea	0.0			
+KV	kv_cland_w1045_ns_ddbeb	core	yes	EVIDENCE	yes		850997925da117972a264b364485e415760268cc62e89d9956492a674f8fc874	cf978a33ed9515e2d9172ccb0f1fc01d417be8dbcca16fe5caae0edf2d885a50	0.0			
+KV	kv_cland_w1057_ew_94a44	core	yes	EVIDENCE	yes		b21f134c5725300e9607b96ae682d3006d11b7d82a0bf6eaa2270f9ab1bd8c05	3b7aecc7f260f4d5e7469e55296588294a1fda8f159ce72931bd36b0175a8688	0.0			
+KV	kv_cland_w1057_ns_94a44	core	yes	SIGNOFF	yes							
+KV	kv_cland_w1063_ew_dbe00	core	yes	SIGNOFF	yes							
+KV	kv_cland_w1119_ew_86ca8	core	yes	EVIDENCE	yes		c53829042da6ad66aebfb88676dd68372d1e4a775996c19a5e5dc50a97ecd906	d18b3a9b1090a6fd1f20010d321170c402a12c3fca1cda926f5498e21e2a7b96	0.0			
+KV	kv_cland_w129_ew_7738e	core	yes	EVIDENCE	yes		2623a51acb0ee88d583ee23827c0e5fc6b815ceccc4fa43192f97a94da9425c0	3645574e3b5245cc04472c5edb8bd005a2e6362043a6441f501dd7e3e532fbe9	0.0			
+KV	kv_cland_w144_ew_5f45d	core	yes	EVIDENCE	yes		b72bf07bc25c12c71c270f9955f102a50144e309dd31feaa90fd61740044435a	2f9c1be1ba5e45bc86c57a828fd43ddc636a13ac94f2eeb3ea544ea746459240	0.0			
+KV	kv_cland_w145_ew_8341d	core	yes	EVIDENCE	yes		57b69e041681dc52218c70ee9c076acc903b8b44e84258f1ec79a4a6e575f8f0	8fd713cde81fc5f0ee17460f2149ef99031f56753c47f2241d90b5fd779a901b	0.0			
+KV	kv_cland_w1560_ew_0433f	core	yes	SIGNOFF	yes							
+KV	kv_cland_w175_ew_50ae4	core	yes	EVIDENCE	yes		b991448c6073ceccdc9f02f2caf79209099795cbc554ab07b82186ddff5227b3	57b821157794600e85d92421d6b0865133c26cb3da09f2e98bdd8ed216bfddf2	0.0			
+KV	kv_cland_w257_ew_69586	core	yes	SIGNOFF	yes							
+KV	kv_cland_w257_ew_aee53	core	yes	EVIDENCE	yes		d3dd0b0ad994543594e4f5093aa430f6b823db8a9b0a48b5a97680946b6dcdd4	b35b378e6c1de9fc34a7ba1edc08891ebf08a01679aef74f001ee7a758f41560	0.0			
+KV	kv_cland_w257_ns_69586	core	yes	SIGNOFF	yes							
+KV	kv_cland_w259_ns_a43af	core	yes	EVIDENCE	yes		a62a703d0f238f073584ba2b1a13cc4479a5e302f9b33c0412d2e8d9c71f0d23	7e65c32482d7538b67a3530f07e8c71e1a6daa1dd2ba69295dfaa5ac8e189373	0.0			
+KV	kv_cland_w259_ns_fce84	core	yes	SIGNOFF	yes							
+KV	kv_cland_w268_ns_6081a	core	yes	EVIDENCE	yes		fe7cd53a9faee30d6b5437749c4bfbbfb73c0dfc0fd4923031d9af3a3e60eb80	e8cc35624ae67e29556a7c74c9bd60d775aab932784baecc76cc54babcfb7e4d	0.0			
+KV	kv_cland_w268_ns_87877	core	yes	SIGNOFF	yes							
+KV	kv_cland_w269_ns_0fea0	core	yes	SIGNOFF	yes							
+KV	kv_cland_w288_ns_ad575	core	yes	EVIDENCE	yes		dba66faeb6687cf12f90109a0fb0437c795326bf6321b0d82252629d1a3b75cb	1858dd7bf97dbc06903bf8fda744ca4a4c91fb0d01228a69400b6ac51aa0f021	0.0			
+KV	kv_cland_w292_ew_81b3f	core	yes	EVIDENCE	yes		077416511f92552c5cd98a5429fca9d80c0525e112261e0ba150c832c6fdaf62	49af95caa3c41029964e179fbf91c2f7077c550c9dbddd9493d584e319cf150c	0.0			
+KV	kv_cland_w292_ns_abd47	core	yes	EVIDENCE	yes		2f06e2c14edcab0f9a68966e88117cfe2e71f4ed098f8afb63fdabf8768352b3	2b49add5e28208afa0f2e23416825c9b9f7e2a51265a3b0fde513c2523b64592	0.0			
+KV	kv_cland_w294_ew_a7ae4	core	yes	EVIDENCE	yes		2ffedbfd2a4890885cc260bfdb3424e83c44fbcaeb54a5d27eaf29df94a9036b	844d2b14ca67a51e6b8474c6dca5feb4985d94cf839d88f303c9a2fcfbedb218	0.0			
+KV	kv_cland_w300_ew_ba263	core	yes	EVIDENCE	yes		e14172cd7d16459a1641c0016a65268b30586b58d7fa7a11d0e3ba6dd27e9381	39f8028509c3fc88d08df2c3a03f5820541e15ad59c32f5764557b932d6e3eee	0.0			
+KV	kv_cland_w300_ew_ebc75	core	yes	EVIDENCE	yes		da12cb1c4da0932c513cd70c5af23f6a1d9b079f3226abf5b583fcf7524d1bf6	e98d754e326a9f7361d06fb4e0c2d80f28ecb4a5f279ccc7f306d111482192e6	0.0			
+KV	kv_cland_w32_ns_58467	core	yes	EVIDENCE	yes		f1a9ad28f6b7f306336f2e3432aa7c74f0e0bda2ca69073c211cbdb910669dd1	c31d0a812127d262e35a83c727c6e902c6718eb01350a539a945886c80fc0ca1	0.0			
+KV	kv_cland_w33_ew_95a44	core	yes	EVIDENCE	yes		ef686a0afc61991dc44d1912d5377ed5495735d3e1a54d53758976d57f46fb1f	400006491b72b1d9eb52f90275f49f49ddd21006c6bd2655837fa877bb185e72	0.0			
+KV	kv_cland_w397_ns_ba458	core	yes	SIGNOFF	yes							
+KV	kv_cland_w416_ns_b8e9d	core	yes	SIGNOFF	yes							
+KV	kv_cland_w44_ew_aca8a	core	yes	EVIDENCE	yes		315168e5940183d152ff36e89ea3b255f616073bc38081e3dc4fca8781d79f26	4f2d939a29ec532d057f719e9c83bd5252b994bcc9262259cd59959a47163e9e	0.0			
+KV	kv_cland_w523_ew_05742	core	yes	EVIDENCE	yes		dc1b5a9775108c3e8d3fadc7680ab423f80cfcb49139069d38e74d9a01b248e5	42b0eef99c4d7ca896aac17ef1ce569d716a6ace1259474f9149e329dc2cc64a	0.0			
+KV	kv_cland_w523_ew_23deb	core	yes	SIGNOFF	yes							
+KV	kv_cland_w523_ns_23deb	core	yes	SIGNOFF	yes							
+KV	kv_cland_w524_ns_52911	core	yes	SIGNOFF	yes							
+KV	kv_cland_w525_ns_4e51a	core	yes	SIGNOFF	yes							
+KV	kv_cland_w544_ns_695d2	core	yes	SIGNOFF	yes							
+KV	kv_cland_w549_ew_bf94f	core	yes	EVIDENCE	yes		167e76b5ca431e37260b164a9bf0ee5438e6f12eeb50d6775f38df4c0505b9d0	46e111a26d0c7252b5f1c0d8cce04a6f6d8d25a87c1a50da9497084af8ecc8dc	0.0			
+KV	kv_cland_w549_ns_ebde9	core	yes	SIGNOFF	yes							
+KV	kv_cland_w550_ns_45e4b	core	yes	SIGNOFF	yes							
+KV	kv_cland_w553_ns_b2e63	core	yes	SIGNOFF	yes							
+KV	kv_cland_w573_ns_a0a9f	core	yes	SIGNOFF	yes							
+KV	kv_cland_w652_ns_2a350	core	yes	SIGNOFF	yes							
+KV	kv_cland_w653_ns_304c2	core	yes	SIGNOFF	yes							
+KV	kv_cland_w65_ew_43b80	core	yes	EVIDENCE	yes		847f007e9b656fa77a704a4da99b07fb4c03debf759cd79e04443f918ad7db88	3f1fb265340d189ea3f29beea486aa1201f510ffaff579710d24484d613f95fd	0.0			
+KV	kv_cland_w672_ns_3ae78	core	yes	SIGNOFF	yes							
+KV	kv_cland_w781_ns_9f2d9	core	yes	EVIDENCE	yes		3a5b50ded3673ed68f478a16c82aeaa803bc7582295d758401517bd4faadfa2c	d3fa5c917a8d7a997de8166aedbdc8b55973f241bda28db80216cdac5bcd8261	0.0			
+KV	kv_cland_w800_ns_d4b51	core	yes	SIGNOFF	yes							
+KV	kv_cland_w83_ew_4b021	core	yes	EVIDENCE	yes		2b8d113b96fb35c61aaf1c457b4809404e613973a6efc77dfe0d6b434f5603f2	ad0600703407942e120486a50569d22d61fd270d1db4fd9d1bc59b0805707149	0.0			
+KV	kv_cland_w909_ns_e56d0	core	yes	SIGNOFF	yes							
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	core	yes	EVIDENCE	yes		ce849299a035d91f3691c6372d0e4cb7828bd1b093ff005c9ab31bf16fe74249	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	0.0			
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	core	yes	EVIDENCE	yes		ce849299a035d91f3691c6372d0e4cb7828bd1b093ff005c9ab31bf16fe74249	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	0.0			
+KV	qkd_ahub	core	yes	EVIDENCE	no		0ad80942c984594e3e59ec8322546c2e7e98161de92bd05d8689db157c4971e4	7351e075fc2917678b10527ba5b19b69d16216dd616cdb2ecb944cdf2730686a	0.0			
+KV	qkd_astk_ex_s	core	yes	EVIDENCE	yes		2e4bf4278d93d05e6f4221534bdc6b973ab01f9e04a8f9ae1e3e8f597eaed848	adf17ac642418214f5241177e1ce932b29f4b289bacd9777e94a021aec29aaa4	0.0			
+KV	qkd_ectlk_q0	core	yes	EVIDENCE	yes		233b380f1e2a2b14c03ef34424bf5590d2022b652aee507f45027fdfdd6afa2f	9f7a9501a37759d0bbd12b834a2e6d2dbb9729b46fda0dec0d2d9e0eb0fa129a	0.0			
+KV	qkd_ectlk_q1	core	yes	EVIDENCE	yes		a443954fd82a74922b11df526c0398393c8a7e4922fe827d17629e97659c2647	526342d08f5beec55845de4814124f0fbc979172cd41a717e2e8ee3c5b8c4abe	0.0			
+KV	qkd_ectlk_q2	core	yes	EVIDENCE	yes		98842559f03250aa7a6ca94b6c6c9a8581bff65ba79ed07a01883d58aafbba0e	fbdad447fa52bbfe67a646148e1ed11eae6b79e963154fbce67ed63708f3d4a0	0.0			
+KV	qkd_ectlk_q3	core	yes	EVIDENCE	yes		52db648a299e800c57f02ebced3cd0d32632656b95ff514ed1ee8e7ce6ed2a85	b298ae9b8e660f68fb75754c1efca1af1438e0667e216e441c7671e8633feb6d	0.0			
+KV	qkd_hr_cdc_ch	core	yes	EVIDENCE	no		987854974955cf543d1ea0afb70c2057c311b73e1f86c330daf9e71367fe94dc	295c7f931492fad0c94ceb9473431fa575000911255f29d266624d13eac3862c	0.0			
+KV	qkd_hr_cdc_ci	core	yes	EVIDENCE	yes		b568443dc752f3c1c1dcb3a7878d8614f9f3de78e426bcfb46a3565ec993a8cb	b8cc7761edccb6e7fbcdb19c61cad4ad0d60acbbd025f4f1e41ebdd0d445dfbd	0.0			
+KV	qkd_hr_cdc_hi	core	yes	EVIDENCE	yes		3ae9c2e72e90198f101f4218085f7d0ddbb72dcbee2a57b39aa8c8fb87c8784d	0525acf1e3e3ad20b1a8694312bdde20d5f550f9afbe8d81315b19819700dbae	0.0			
+KV	qkd_hr_cdc_pc	core	yes	EVIDENCE	yes		424f39791118d2a3cafac16288f276e65f718bc775ff209e58f4eb1d4693d75a	c8af405d209bb44730d7c2ecaca0e640226aa639c7d55df2169fe5014e578fab	0.0			
+KV	qkd_hr_core_guard	core	yes	EVIDENCE	yes		ea11ec6a3f2bc1c9f092cb913e2bbe8132205a0e0a32bc939b153fcec1a3aa5d	6eeeefc05261e9f41d7f519b7f7056f38fab9f8868790123fc12394edef6f495	0.0			
+KV	qkd_hr_core_order	core	yes	EVIDENCE	yes		091fe46b0a5ba119017cb0a28cf80a2914b01ee6e78e95b4c77f2211fc676111	0cfa3044f7d86771aaba2331e550604f5bdaa61a32aa49f96af435c922b56144	0.0			
+KV	qkd_hr_core_peer	core	yes	EVIDENCE	yes		234389db2a5865426d14f07ea64c654efd6760452d74b7c5300248da699adc66	8ef3c886657059ab553faba1e65c86b42cd35548ec752a89787347be7c2cfe47	0.0			
+KV	qkd_hr_core_prompt	core	yes	EVIDENCE	yes		946f696e11d242696347ea9b8b363d193e3b68e72f42fa74112d4a342b23976d	1fb4ba2952c9e0e3d96bb99c676db86e4a73996609cee98b1878c7bf25db2dbc	0.0			
+KV	qkd_hr_core_queue	core	yes	EVIDENCE	yes		b2a3746f66d1f3579a7818ff6404e652e7aabc990c37533a4ab0f74bf08a3a6b	13bf032b02795f2902a5503fbeac11f7697b642b6f175e9c18d33cb6a675e45a	0.0			
+KV	qkd_hr_core_rx	core	yes	EVIDENCE	yes		b1e043b23fa8e67ae205408356a64018ab4a9d8d8359aa4186cfa7673820602c	b37e8472aecbf0abf7af3cda905ee57fb29ef4fd5f098556222744b84695865f	0.0			
+KV	qkd_hr_core_tx	core	yes	EVIDENCE	yes		da297979af3f1eb22d1698cba252742f29cb07edf34673f8de838a45b7e18629	530beb43933b4681e553dc17908227d60741ba50f751c0829e38634f0ad1b9f0	0.0			
+KV	qkd_hr_ingest_eng	core	yes	EVIDENCE	yes		7846ce72303e1d97ecc1ad3817c636e52eb87c4acffb00283c904874e50fd35b	97898d9e017f3ea2b2df19b3d72ce1011af17b6ae551a8139e2374501b1f4707	0.0			
+KV	qkd_hr_phy_adp	core	yes	EVIDENCE	yes		3dccf9dbbca2aed4d30bdf6176f7debf40ea0dadbcf8be3671304379901e5d09	0225e7973106445078a43ebfb44f2386faf31a7a30005ac8829ad86319fa9978	0.0			
+KV	qkd_hr_phy_pad	core	yes	EVIDENCE	yes		8ec45210cf8d858fe6ec63dc8f928cbeb62ea8a7fd24ce6a99e4ba332537a063	c4e0930fa7b7136a70335f0a42c7112d936616119c0a2c88a75c50e88d9bb6d2	0.0			
+KV	qkd_kvs_ctl	core	yes	EVIDENCE	yes		ce0b8843190b14e887ab16fe1b0ab486caaba0d04b0ea45f151988e0d5ec3bb6	a210638ca761ccdb69a3c45bcf4219a2bba322d875e4e69fc8d5ba468cdb73ad	0.0			
+KV	qkd_kvs_pcc	core	yes	EVIDENCE	yes		18d856830032d3cdd71e3ed650ee350b7e0e1e04b529ab83be958d3e05e46f33	c303603e63adf4eaa8b85a0fbf48b911d4fddcee89d74b54cfb9033bfc3820a9	0.0			
+KV	qkd_kvs_pcc_h_head_p	core	yes	EVIDENCE	yes		28fe70dde388d5729dbdf4080f4d89e605d38e03e1c2c144c8b2fd33b18b69fb	a71fc358dc74c5ce3d045f545e99b666c5f4783f73a72643749721a747968c73	0.0			
+KV	qkd_kvs_pcf	core	yes	EVIDENCE	yes		f48d5319fbcb35d2be87aca1db5af87ae3a5ff68fde199ad3356899b6f73a41d	bd980c62087255f6126ce03166b3ce85b22eea43ceb08d49d3eb782564449107	0.0			
+KV	qkd_kvs_pcf_h_head_p	core	yes	EVIDENCE	yes		460baace15806bc5e116e1a607508b8d34bd897d3393e2541ee357f4a42160a5	a5b1e197a4d5e2fc756ff4d1a9b38395f59dd2070ecd0344a99b2603a430659b	0.0			
+KV	qkd_pv_fin_s8_pin	core	yes	SIGNOFF	yes							
+HBM	NE_io	type	no		no					none	PARKED	PARKED
+HBM	NW_io	type	no		no					none	PARKED	PARKED
+HBM	PHY_NC	type	no		no					none	PARKED	PARKED
+HBM	PHY_NE	type	no		no					none	PARKED	PARKED
+HBM	PHY_NW	type	no		no					none	PARKED	PARKED
+HBM	hfd_ep_host_vc	core	yes	EVIDENCE	yes		22a761000eee826ddba0c455dee424efc4a89ef1f66e368ad8206764299e04f0	a93c98134d1f14d67d1861dd1545bd5989c2f44b654f926c280a3538e2fe0418	0.0			
+HBM	hfd_ep_static	core	yes	EVIDENCE	yes		3f92ffc246d4c5b4a598684a767be01dfccae29efadf185d90ffd14df0522792	57373ed870945b78ab890cc604924b1934367eb9fc24c4830657f798b6cbf167	0.0			
+HBM	hfd_ep_static_vc2	core	yes	EVIDENCE	yes		7bbbf36fe41b40ff485722684b02b5444a977550b85447e8f43b14cc9277a478	55a58a4b77457ac8dafa5ca37582958d8edfcf79b5541c427bb92029c4b04008	0.0			
+HBM	hfd_hgi_vm_calendar_f20	core	yes	EVIDENCE	yes		ed00d257a380b4945a61f88fb2eb04ccfbb6ba374eb7d38da3c7b4f40b15b10c	c14bdf3ccf41a9218409a56c2d194fd44fe3097f90db2ad6d3413b3a8a32a72f	0.0			
+HBM	hfd_hgi_vms_glue_nw_t	core	no		no					none	PARKED	PARKED
+HBM	hnx_fused_lane_c	core	no		no					none	PARKED	PARKED
+HBM	hnx_fused_lane_elp	core	yes	EVIDENCE	yes		65fb01846ae1acf7998bbc9eb1ca05f681d27e2dc68e50c862a7c6704ef2ee96	e0b5ca7d2e04f19b36e48b1f7cdee18921603092cf9f80d14f480df3debaf960	0.0			
+HBM	hnx_vms_bank_q0_faces__vecd4ae#270x403.92/430f68dee83dc012	core	yes	EVIDENCE	no		b1520901d36d46bb6c5284eab0fcaaebbfb4d461ed9b8d33ccdbb5f08bce95e1	944243d9cf9a7dba442e246dbd68232217b1a92b26e098122898896e6ce71e49	0.0			
+HBM	hnx_vms_bank_q0_faces__vecd4ae#270x403.92/6d132375c20a740b	core	yes	EVIDENCE	no		b1520901d36d46bb6c5284eab0fcaaebbfb4d461ed9b8d33ccdbb5f08bce95e1	944243d9cf9a7dba442e246dbd68232217b1a92b26e098122898896e6ce71e49	0.0			
+HBM	hnx_vms_bank_q0_faces__vecd4ae#270x403.92/8c39bea619f03526	core	yes	EVIDENCE	yes		b1520901d36d46bb6c5284eab0fcaaebbfb4d461ed9b8d33ccdbb5f08bce95e1	944243d9cf9a7dba442e246dbd68232217b1a92b26e098122898896e6ce71e49	0.0			
+HBM	hnx_vms_bank_q0_faces__vecd4ae#270x403.92/b7314a95f9eb7d23	core	yes	EVIDENCE	no		b1520901d36d46bb6c5284eab0fcaaebbfb4d461ed9b8d33ccdbb5f08bce95e1	944243d9cf9a7dba442e246dbd68232217b1a92b26e098122898896e6ce71e49	0.0			
+HBM	hnx_vms_bank_q0_faces__vecd4ae#270x403.92/b95ff4f969a6c0ba	core	yes	EVIDENCE	no		b1520901d36d46bb6c5284eab0fcaaebbfb4d461ed9b8d33ccdbb5f08bce95e1	944243d9cf9a7dba442e246dbd68232217b1a92b26e098122898896e6ce71e49	0.0			
+HBM	hnx_vms_bank_q0_faces__vecd4ae#270x403.92/d4e89c75b4a66b6e	core	yes	EVIDENCE	no		b1520901d36d46bb6c5284eab0fcaaebbfb4d461ed9b8d33ccdbb5f08bce95e1	944243d9cf9a7dba442e246dbd68232217b1a92b26e098122898896e6ce71e49	0.0			
+HBM	ot_hbm_accel_smh_bdc	core	yes	EVIDENCE	yes		72f6a3013812a9e5c8e71ac2dcd57faa68a7909a47388e5374f98e1c06fb80d0	4cfd3049b8fce5ee3762bf9d49f37957707c945adfed95220ee7af16139d0877	0.0			
+HBM	ot_hbm_accel_smh_pt_e	core	yes	EVIDENCE	yes		e03bc1fbd4b9ff8ef8b1dfc4b838b2a6e0696c5af5a720c4607c7fcea1df5f91	8c15d05054bb487a68cccc5189b2d040b0d589e683026b9ed0b434fe0b2a1804	0.0			
+HBM	ot_hbm_accel_smh_pt_w	core	no		no					none	PARKED	PARKED
+HBM	ot_hbm_accel_smh_tcl_gu	core	yes	EVIDENCE	yes		f3cc8bd089234aabb5fb865bd08da4dca3f173cc3d111bc628cf28ee94443505	a2606ce70a3275ac892773b616c39a2c51f66e5f0104fa12dcb6a827f4a7eff7	0.0			
+HBM	ot_hbm_accel_smh_tct	core	yes	EVIDENCE	yes		934c8ffbdcfc27ba54768919b5b9982f6725bd995dcfa304e3629a57b541dc22	a4fe498458f35a122e9660c96dc60834555e41744757955a8d6073a5a47551f9	0.0			
+HBM	ot_hbm_accel_smh_xs	core	yes	EVIDENCE	yes		41bc13ca0ea694847748b4cc987c9a186afd43934afc53097b789f0172af967f	1eba2e1b2478e4da8e6dd1749bd5f8a5fd057d462608102e4b80b1bfdf2494bc	0.0			
+HBM	ot_hbm_argmax_static_sw_vm_r2	core	yes	EVIDENCE	yes		1c0d441f2ee51b75fd4cb53cb3fa8f574b03556860700f9b3a65a34834f6f7f6	345525730b0661fe2584158b6b0aab908a988e744b54866d5bdb4a2fa38b32bd	0.0			
+HBM	ot_hbm_hc_bank128_pair_core#250.56x267.84/10ac9d744407ff50	core	yes	EVIDENCE	yes		856990347bc4c34feb7499dfc84b7169c8fa290d5842c1f1a2fe4a1916aeeb82	9829be17fe6ac7e44dc4387b85e5f860dc53124bbda8238876aee23bfd560995	0.0			
+HBM	ot_hbm_hc_bank128_pair_core#250.56x267.84/7eaeff6b21f398a7	core	yes	EVIDENCE	yes		856990347bc4c34feb7499dfc84b7169c8fa290d5842c1f1a2fe4a1916aeeb82	9829be17fe6ac7e44dc4387b85e5f860dc53124bbda8238876aee23bfd560995	0.0			
+HBM	ot_hbm_hc_bank128_pair_first_core	core	yes	EVIDENCE	yes		61c356e72dff495d70c84bf474f96b7a49f4be21f2521b38a0886abc20c98a48	d4f56cf94a15c2f3925e3ee75ab5d311c5e45696cf1de79d40b3bd274e9c3b13	0.0			
+HBM	ot_hbm_hc_root_static__hcp_sys1	core	yes	EVIDENCE	yes		98978e02d51f7028ff21c105b9d6edb8f283906c3a30b4494abe809a33aa7e56	27719dfde4e42c9e8fa509eaabb98e2c48a4f410789f642bf154ee120505b51b	0.0			
+HBM	ot_hbm_hc_root_static__tailx_rest_fsr__v4f4566	core	yes	EVIDENCE	yes		afd55cbb7f22446cf6dbe34f6964d40a0860384d37c2f2d19490ab27f05f1fad	91e01a14da496fe017bda69cd809b50f71c13e102fe7c218661941605f8e838f	0.0			
+HBM	ot_hbm_hc_root_static__tailx_rest_fsr__v6bc7f2	core	yes	EVIDENCE	yes		3c14fffe5e3a66076e2ad77e9046d26d4c2fc50f111c2cd60eecb51ddc047fc6	f28cb94722e098d68a2bf5d5fdc8f1e8ae08810bcb73307baa2dbad3b572ee86	0.0			
+HBM	ot_hbm_hc_root_static__tailx_sk_fsr	core	yes	EVIDENCE	yes		9b4caac8a36bae2620cd3e8533cfbf7301c04c387462842a5203a09a8b67f6ac	19b7c1b150d2e0fec969b8aa9416aedfce583cadf8f4706340a4851d984fda51	0.0			
+HBM	ot_hbm_hc_subtree32_core	core	yes	EVIDENCE	yes		c44d2e55c18f3a54d4d8a13f9d15b66a4c138a31a6231c2d7d32abd51bb44b1d	db596d8fe8c45a4e6b881a32404234e10b483b8f99e76bac314fd19add2ed2a7	0.0			
+HBM	ot_hbm_host_cp_rxs	core	yes	EVIDENCE	yes		2cc13c2250391a190225ccacc8fb45ade639d711d8b612f5c5d75eeffdf477a0	63501d8df3b7d29ce7aaf27c8fa52e7fc2b96bf899a23846d6a169f682ab214d	0.0			
+HBM	ot_hbm_idx_qctl_static	core	yes	EVIDENCE	yes		9d85ee5112729bfa1826328a0206d6d21f35ef9deb59b7cf3fc77aaba71e58dd	2865edeed26a19d34154e3f97bd6b653f89612c37582f378ac31b6666f7e9849	0.0			
+HBM	ot_hbm_idx_query_static	core	yes	EVIDENCE	no		20937486ecb372e1c751b756bebaf72ed1e63f8ae13aaafb2f225c867b7dcc6e	c00d6a8e025e859a3065f533ffb9953f088a359a43103a9398532af608a2e4d2	0.0			
+HBM	ot_hbm_idx_rootctl_static_am	core	yes	EVIDENCE	yes		003cd12281db1d5bcfa583df59cec7990a436f2112e07164d84909d43dbb9058	94ca0f574ea557831fb8d3afeea175cf4a138c2cea6a876b5de2f8bc38ce919e	0.0			
+HBM	ot_hbm_idx_score_hcol_h0_ra	core	yes	EVIDENCE	yes		c0d989c4698e07293c9fe14f3f4ce2693c264756c6c33da41c050431ff620f84	b39c222240f53d74479a89d18d046f37077b1c37ce426bc83e1598342b212740	0.0			
+HBM	ot_hbm_idx_score_hcol_h0_rb	core	yes	EVIDENCE	yes		37f89c5905ce0b7a2c31e2df1e6c59166def612a5f70346edf95155fed1651c9	54e59280597be7b049ebf8b64e417fec27a72006ebfd241e99feaac7a4165acc	0.0			
+HBM	ot_hbm_idx_score_hcol_h1	core	yes	EVIDENCE	yes		dabdb592f60bc6bff64eb97a9c403fcc67cef3883da7388614982d5231e2a02d	7699a21f02409e9fe8e14ee048135d72f9957e79f4cb53e5db2ff554b46c7b19	0.0			
+HBM	ot_hbm_idx_tail_native#218.592x187.488/6b243813dbe5dc21	core	yes	EVIDENCE	yes		b137e921174e61488070388dcbe99c3868c93f5fb260d765630b369ab540e315	7983fd90cf05207cb17552d81759f11985ab5ad45f58efe4236c7449268f7a08	0.0			
+HBM	ot_hbm_idx_tail_native#218.592x187.488/b5e0e7076e68a01a	core	yes	EVIDENCE	yes		b137e921174e61488070388dcbe99c3868c93f5fb260d765630b369ab540e315	7983fd90cf05207cb17552d81759f11985ab5ad45f58efe4236c7449268f7a08	0.0			
+HBM	ot_hbm_idx_topk_link_static	core	no		no					none	PARKED	PARKED
+HBM	ot_hbm_idx_vm_query_static_n12	core	yes	EVIDENCE	yes		9c0a52c8ee6cfd5a375f93e55b0ab64dd1c37e55a897ee514b8bd6b0df196e14	d2d386025932f0508880d398b48da2b45f687a46c9dfa56041443b7e13a9b738	0.0			
+HBM	ot_hbm_sm_attn_be__cd13	core	yes	EVIDENCE	yes		8e7e3904f23ded3935faaf239c44d3ef178aa79f0068393006072a728086ba44	9009c872b10c7dacf9fd298147643c891302831e4123169bc185fe91ff60c590	0.0			
+HBM	ot_hbm_sm_attn_be__cd16	core	yes	EVIDENCE	yes		dbf773ceebe103676896e811d35a619b750bc93c795b3a66ad4e7ebe99ab7a08	4ed0fcd3a97a5852603dfb54113c0b416b75f9d3b46885b3ae42faa4ef4958b4	0.0			
+HBM	ot_hbm_sm_attn_be__cd17	core	yes	EVIDENCE	yes		741c2cdc2eb0919c6001df790546ed24b30e062304f84bcad2ef36555062e218	e40699aa33b182bd4e73834df81d91a9c1cfbf26446c0d7b249954e59557b50b	0.0			
+HBM	ot_hbm_sm_attn_be__cd9	core	yes	EVIDENCE	yes		333f9256b1c37faaae76a935020bd433d58facc7845ad81d7fc6b0b96c51c118	53201ae055099f6f0de1c21eb4049bfb4d7b4aeb99d3bc1267d3bdb99a9dab0d	0.0			
+HBM	ot_hbm_sm_attn_be_seed__cd20	core	yes	EVIDENCE	yes		7ba38ece3c653a5327940ffb1334069f240ced8ec45b8dfd6abf855211ffaca3	aef18e3eeac87370f19130e6fb75ba9394ab6874f48ca00054e780a32b2e1f5d	0.0			
+HBM	ot_hbm_sm_attn_be_seed__cd21	core	yes	EVIDENCE	yes		068e4d70944483d7709f5bb602ae2faf6c6ace6d6e1b988db61a637f12453e6b	05d0369d18e77d46f8faf69757a95e97777337c6295b53eac89f59322dc70f33	0.0			
+HBM	ot_hbm_sm_attn_pstore	core	yes	EVIDENCE	yes		8121ce26bd166230cae9a2e3111c4ac4d5f44723f631bba522eb8d1c1378f40d	eccfc6f9451cbd73e6da2cbe9c5312eab2405201aae51673e12927127212a4c4	0.0			
+HBM	ot_hbm_sm_i8w_front	core	no		no					none	PARKED	PARKED
+HBM	ot_hbm_sm_kv_line	core	no		no					none	PARKED	PARKED
+HBM	ot_hbm_sm_pv_merge	core	no		no					none	PARKED	PARKED
+HBM	ot_hbm_sm_vm_wr_q_t_lanes4	core	yes	EVIDENCE	yes		f017694535c38fea85a61a816edeb1a8da6a75cf26f2bf50cb4c0007c8cae2ee	11685eb6c9414c3afcad0aa1d685971b314d2aa21eb302d1a339796a5e09fd3d	0.0			
+HBM	ot_hbm_static_cfg_collar_idx256r	core	yes	EVIDENCE	yes		ca0733a050f9fe6268b7c836bb3828f23a7b532fb55ff4051eac8b610605d98b	93bc75ef70e9dfaa3bcfcee857aed97d0d70d566090ef6f370021a8e644936df	0.0			
+HBM	ot_hbm_su_pcol_h	core	yes	EVIDENCE	yes		0e9c3d859b115300eb748b07c0d6cec6b11ac181903bf63ab7604f8862bd4f49	c3de72c318c82db25aaa371b3432c41ed30cf60faa996ae7d82428e75acf5526	0.0			
+HBM	ot_hbm_su_pcol_l	core	yes	EVIDENCE	yes		efb9a7060c341e51e9a35ea5b545f13041d5b5bce6d46e2ff37c5f2154dca5e0	8e1a33d430e88076d1cb5fab2e908b18134cdc93a2b0e76559ef6685bc1805cd	0.0			
+HBM	ot_hbm_su_pcol_s	core	yes	EVIDENCE	yes		1c8e0f2c9d726e03419dc84f7ec275c263c7424b21e55a2ffb4c3bec05bf1e72	3f29113761606ee17b4dfcf4209bb147fb73c3ad4e31a4b209695aca32e524da	0.0			
+HBM	ot_hbm_su_pg_lane1_core	core	yes	EVIDENCE	yes		f0fe213bbd6e2a5f70d71b0d3d9da87b8caab9d7a618187514c06d65d6dfc592	3b717c4bceb6aebaec1f1fbdd08ccb6f20de130de6218e284aa92ee86a23dfb1	0.0			
+HBM	ot_hbm_su_pg_lane1p_core	core	yes	EVIDENCE	yes		22e3d79f50dfdfab2c53a7834dd8168194cfc54b023ecacce693c7cfb49a064c	7ed8d96b59b524c1f8812e405bf5dbd24ddf0dc317c793e79e4465b2793ed188	0.0			
+HBM	ot_hbm_su_pg_lane_exp_x_core	core	yes	EVIDENCE	yes		ab88a15fbab4d8e965c7b17c3d9bde84b4a413eabbac3ce2f4d1fdc4ba08825c	e6c479884f333e5e574f5ceeb410ceee882fad0c0f75e85ef888f7126ff98339	0.0			
+HBM	ot_hbm_su_pg_lane_full_x_core	core	no		no					none	PARKED	PARKED
+HBM	ot_hbm_su_pg_sfu_s_core	core	yes	EVIDENCE	yes		063e1ce351935979fc29ceac863e04ee26c969460a7cb69846a3ddb9c8730f3c	3ab03a21c2d3543fea9babdc82522c35a6b9b953cae0582b3b5b4734bbcb18c7	0.0			
+HBM	ot_hbm_su_static_cxport_ij_q	core	yes	EVIDENCE	yes		4b12414d7b15889bad93b4d145591401da328f4fc7917af617fdaaeec8da95c6	ee407cf1627d445d34ce3751307bcd94a82727fd2f086e968ab3b06fd5243a29	0.0			
+HBM	ot_hbm_su_static_pgslice_lg__pretree	core	yes	EVIDENCE	yes		da8fd266d1a89ceed6d8bebe6e596f4cf4ccf2daf00acce98c27c979648f7d61	fb3da6da1071d16250f6af6f3fd3b83ed5861b18222b672e89faa7548d0ed0f8	0.0			
+HBM	ot_hbm_su_static_qcore_r13	core	yes	EVIDENCE	yes		7499edd375cbeec88dee2bf77f0bc5e90af51017fea69fef29150b2ba0116bd1	e16cb92c1a91efa674759cb6e45f56b60f338c4db631e096429227c8b34a0d10	0.0			
+HBM	ot_hbm_su_static_sfustore_hw	core	yes	EVIDENCE	yes		9c7908fbbce6e83ea20391dc653fcb0fa1acf0f674b513f56aa786326f86289d	0a74cebf6f10536b93c0dbc0447651bf9f3966ee605dc13cc906cd9f510059df	0.0			
+HBM	ot_hbm_svc_pc_ctrl_leaf_cfg_h9b	core	yes	EVIDENCE	yes		5bfa832566663827671c851235160d2d1e8b7b216394ebe2e1ec89915570c93d	8a275beb2ecad7ec1c24a3e56eedf106ce5632e20dba672c68f65a434b762783	0.0			
+HBM	ot_hbm_svc_sm_xcal_rel_t	core	yes	EVIDENCE	yes		83878e9b3b8802dc3fb7742102b2e684be632276f8883e4e84f92c01b645a475	8c44a15eb4c86c38fc5274dd76a64b637ec009cd40b0e0764ad060de3ad9c956	0.0			
+HBM	ot_hbm_svc_vm_kshare_splitstrap__v700685	core	no		no					none	PARKED	PARKED
+HBM	ot_hbm_svc_vm_kshare_splitstrap__v8e478a	core	no		no					none	PARKED	PARKED
+HBM	ot_hbm_svc_vmdel_lane_n	core	yes	EVIDENCE	yes		923ec9c193acd35733e17414b06200f7b63c33b169f910d0744e82d0d23d8841	81f4fe99c22bd0a11b02531d1a89e30d25f326e7bf8e2bbb96eaa69a60ee6019	0.0			
+HBM	ot_hbm_xp_aq_tree13_fmt	core	yes	EVIDENCE	yes		c30cdf07ea9a7a0aafb22f09ec6cb3af23026c854b6bed0f4b07fa907365fba0	152be05d930a4d186b6ef61e521bad605e3b8a495bd54d59d78d19c32daba532	0.0			
+HBM	ot_hfd_coll_q2_hard_v8g__reduce	core	yes	EVIDENCE	yes		f02f25c66edca7cd5dd167abeee4c6e21afa1151c6505c47868799efe5a59c37	cf3f88b34fb286dbc88507fa676f59ead9cc0814d194fc0b2dd02931a75edfd6	0.0			
+HBM	ot_hfd_coll_q2_hard_v8g__ring_ag	core	yes	EVIDENCE	yes		11c8c8d6b5e4e88db4f7ec66eeba63e888415cfaecd898d1b15492579cbaeee8	d945b33de1e94cedb4bd42edbdfd3f745f19a2ac4244b6fa72531b7ac6b93cc2	0.0			
+HBM	ot_hfd_coll_q2n2_vm_core	core	no		no					none	PARKED	PARKED
+HBM	ot_hfd_coll_q3_body_ctl	core	no		no					none	PARKED	PARKED
+HBM	ot_hfd_coll_q3_edge_arg	core	yes	EVIDENCE	yes		424fb7e9a05e8c2f04671d7e361b958cda87a18d4d09ffcee2e41c35867ec023	298ff29ff5b05f3b30043b37726895049851a138dfe7a3cc4b058419dcd673cc	0.0			
+HBM	ot_hfd_coll_q3_edge_link	core	yes	EVIDENCE	yes		9c8f344c9809f435f63f777d67c27d7554f7600fcc2d0da0a732305ed023ee74	a0b2e7ee083011bcf0c11952a3f56bc04740832115392446851bf4c4188a0150	0.0			
+HBM	ot_hfd_coll_q3_qcol4	core	yes	EVIDENCE	yes		8ccc7a4cc702774a8b9189a3fe0209d9697ed60adee0ceb6dd0b3713667b7eda	12f67fbfbea36d68ede14db09078a918273f34d7ec23b0d38c05368c16b01233	0.0			
+HBM	ot_hfd_coll_q3_vm_core	core	yes	EVIDENCE	yes		e71478cdbb16282df8d0ceb75e02342f4e69a6c7444b9bb2b40da7cec88787fd	6bc81b2a77693767cd2f5ad594c4e0c229046d88de784e7c34f95a533d645967	0.0			
+HBM	ot_hgi_coll_gq_land#142.56x207.36/4222147055660d19	core	yes	EVIDENCE	yes		dcce6dd8ebc521a847031a17f5fd72da6648ce00ac94e120305d2f99b7fa008b	5629c879baa16f6eb1f362acb294f5ba6e63e6f0261cd9a482d5e6730ea3335f	0.0			
+HBM	ot_hgi_coll_gq_land#142.56x207.36/8c2c0cba1a712d83	core	yes	EVIDENCE	yes		dcce6dd8ebc521a847031a17f5fd72da6648ce00ac94e120305d2f99b7fa008b	5629c879baa16f6eb1f362acb294f5ba6e63e6f0261cd9a482d5e6730ea3335f	0.0			
+HBM	ot_hgi_coll_gqi_issue	core	yes	EVIDENCE	yes		1f9f2c7b0114b525f158112a5b92e89a4d1b5c588287fd28aaae55f030887175	35db240def0b543c8b9a5c9aa85a82ec18a107a295b8830448bc03e720bc284e	0.0			
+HBM	ot_hgi_coll_inj_idx_join_rg	core	yes	EVIDENCE	yes		d71cdb0b2f72f63f62ce73f257211107561b4812a3d97ef2b2a21f53c07b2f7a	5678bfef209006f4d7f82b6f07145e5c0761848ab9a8df0e2b57be3cdb8c17a0	0.0			
+HBM	ot_hgi_coll_tkm_m_tp192__root	core	no		no					none	PARKED	PARKED
+HBM	ot_hgi_coll_tkm_tp192_htile_core	core	yes	EVIDENCE	yes		627fdc8dd88900fcfb40ef3b5420f52f409c7d14812489578c2ba459a04a9b11	8d8236ff1a6407baf167ab6b506650d869812e4368a304b369f3f3867dbe6db2	0.0			
+HBM	ot_hgi_dma_back_static_vp4_banks_cp	core	no		no					none	PARKED	PARKED
+HBM	ot_hgi_gq_aq_tile	core	yes	EVIDENCE	yes		c8c368b9a04aec1b09bdbfdd0f12939ff533d89e4852a38ebc51e07fd64ad8f0	bea4d5464ff3e3269d5aeb02f5065abfcb929380974d0f1d26256c9dd95f2c31	0.0			
+HBM	ot_hgi_qw_dec	core	yes	EVIDENCE	yes		bb20c93ede0748744394df659788f7f7d169f5079b911ca90336ae5a90c85366	99582d6dc729038621b7184dddead52fb7ee36abe32bfc6dd9c222a51579a7db	0.0			
+HBM	ot_hgi_sfu_opsa_group0	core	no		no					none	PARKED	PARKED
+HBM	ot_hgi_sfu_opsa_group1	core	no		no					none	PARKED	PARKED
+HBM	ot_hgi_sfu_opsa_rest	core	yes	EVIDENCE	yes		1e800203cf24fd22e27060eb675a8bf39465945763b1f29735bb45009bfe2cc5	76eb665c33781b913e0022bdce029b2b1c394495e3a22f180d260600813528b5	0.0			
+HBM	ot_hgi_sfu_opsb_group	core	no		no					none	PARKED	PARKED
+HBM	ot_hgi_sfu_opsb_output	core	yes	EVIDENCE	yes		fd43ebd7684b507d003987d87e4dc1a1a015596816e9f2caebdca97a02d97306	2fc9284aa09a9d141b99d09affdbec90732ede341fc36eb1fc448ada7d7e0175	0.0			
+HBM	ot_hgi_sfu_programme_store_r10	core	no		no					none	PARKED	PARKED
+HBM	ot_hgi_sfu_split3_ctl_pipe_1c	core	yes	EVIDENCE	yes		0ea093c4040d861b1918c5eee467dfb313165352c3ad5f209a73a4535ce1ed13	034f40913ea621ba7de61a1b60407beb6c1eb387867f1f88e3a7adab12239357	0.0			
+HBM	ot_hgi_sfu_split3_ctl_rest_1c	core	yes	SIGNOFF	yes							
+HBM	ot_hgi_sfu_split3_lane_core_bk	core	yes	EVIDENCE	yes		b8d6d4c7616b6b9aa5d5fc7d1949e356ba74ba6ed2c88a961123dc994219659e	f8981014ab72661e821649a50038fa55b2d1b7144cbbc4aa5844c118c90611f0	0.0			
+HBM	ot_hgi_sfu_split3_lane_core_ex	core	yes	EVIDENCE	yes		86905b85ae9f0000fe8390ac53fb6419013f19e04c880a7dc91edf14d8113eb6	5fa84d6ba58d434388f60c392aaabc37744f02786eccccda0dabb094602f5bf5	0.0			
+HBM	ot_hgi_sfu_split3_lane_core_fr	core	yes	EVIDENCE	yes		142001ac8f36aec7d1d4709a023a7ada945d0c545d8690f46f73c86acc4ba1f8	a2b33d536cea2cddee2fad6c42752f44e82d453321aa23728dd539c608fde148	0.0			
+HBM	ot_hgi_sm_xload_cl2_bdring	core	yes	EVIDENCE	yes		265b9c95270da1e952637c1f68f791deb6a67d0e341189d1d237e0d1e51ac3c5	6b4aafd7ce324a8d113afb17efa6b6f1ce5b3d86b725009bd8d54cb6bba9d319	0.0			
+HBM	ot_hgi_sm_xload_cl2_bfqg	core	yes	EVIDENCE	yes		7203ebd4497c67b58809aaa885669cdcd971228132687871d419819c161a953b	b6c83820747b951174530708452c3c6d93fd3f5bbde31631e2588701c2aae128	0.0			
+HBM	ot_hgi_sm_xload_cl2_ctlx	core	yes	EVIDENCE	yes		419f4c767666430bba823f98968f3dd99f3ea03e061475b9c423c398bb033d38	d66e02bc547db8dd5d4a21f95fec4da36589b533a6372f77d52f9b780586caf6	0.0			
+HBM	ot_hidx_s3_ctl	core	yes	EVIDENCE	yes		c51c69704b6c81d3cbe4beff91b90f90326e64f1f54c6d04ff51bda714c21cf6	72230199446586d3cfe81b52f758f343bf2476533bc76485e23d2bca8e3b7748	0.0			
+HBM	ot_hidx_s3_q	core	yes	EVIDENCE	yes		090ae4600548b5467c523ff719da2e6461595da7471170973c5f8f23d3416063	ff4f8d40a8e04cb261485d0a0d59cdda1d6aec6e71732a790af279cc0e3ff96f	0.0			
+HBM	ot_hnx_fused_host_program	core	yes	EVIDENCE	yes		44d0e01ffbb27f2ebff24ccee017a03390ad2daab73d902a9385d62be8f91797	25295b95ecdc85585e9af1355ce7ca0ecc7d520ca9e045753996da9ee0347b20	0.0			
+HBM	ot_hnx_fused_hub_n4ext	core	yes	EVIDENCE	yes		a682bf0247095d0b88126603e89ad9484a8e01983a27e99be50a612f4f997fcc	eb531164288d7bb0fb8d70709b3709c9d5b54d8df8a69525ce4962f771f5195b	0.0			
+HBM	ot_hnx_fused_tnode	core	yes	EVIDENCE	yes		873013d210788ae933f13d951ac3532f8563c20f6416c076e1d01aaf54e01926	9748919b5d14e73b839a335577cd78a9d17f0e23ac601c6af6c31c2bc29c75ea	0.0			
+HBM	ot_hnx_idxn_keybuf_slice	core	yes	EVIDENCE	yes		4799ffec58fd9b27bd04b888b8cb85057932f4ec82380dd4c8670d6c25b85293	004f3ca7d64b6dbc6d73109b0199e9db9daa2a89ed9bd6a23262d2d76929951b	0.0			
+HBM	ot_pdie_serdes_rx_bm3_rest	core	no		no					none	PARKED	PARKED
+HBM	ot_pdie_serdes_rx_bm_native	core	yes	EVIDENCE	yes		6b1a821351392ed664e2009b422b2262708a2c688968316742a2e50638afcb03	ae12dd6b493b1e5cbc6a37f44ed3cf79a31a69c261f9141098ca31aeca154c83	0.0			
+HBM	ot_pdie_serdes_tx	core	yes	EVIDENCE	yes		f6fdb3af9e4514a38301b0acd1ea9d3c00cbc5dc989c5cf2771d3601e7bdf9ae	c8e36705342e3bbd3439181e0ff74be9660e782b4689a42dbc7ab675a9b2d865	0.0			
+HBM	ot_q2nf_qout	core	yes	EVIDENCE	yes		deef701706e1f91a2ebe271624e2ddb95573aab38d03a936a8521e2f12288ace	1b5d8b584ca52b87aff9b0d5ba3dd44b62aae05e9728089598f14cfcaed64350	0.0			
+HBM	ot_q2nf_rest	core	no		no					none	PARKED	PARKED
+HBM	ot_s81_kp4_dchn	core	yes	EVIDENCE	yes		7904569fa0c3591d93cc68218998b55355f9606466778f8af41c50dbb454705c	3afdd80f74adcaa464c8a2b848c81c49f1cb1e58812e61c19644945c2ca5e4e6	0.0			
+HBM	ot_smh_static_front	core	no		no					none	PARKED	PARKED
+HBM	ot_svgr_bk	core	yes	EVIDENCE	yes		4f062849d35ec4f574b41e58ad63d5660bf3096e0398d596abc4fd02b62b1618	b3b644a7de14c091273cce177872bf0577e4f2c8e1cc15db9b78dc7c9d41938c	0.0			
+HBM	ot_svgr_own	core	yes	EVIDENCE	yes		9202b0d64aec8c764c8dc36456d40f76b3d4e469b111b36423071f75d462334f	4694b5d922d11b37dddca413f57700a6e59f5e8855b569360e245a5a7df913d2	0.0			
+HBM	ot_svgr_top	core	no		no					none	PARKED	PARKED
+HBM	ot_wbq_root_g0	core	yes	EVIDENCE	yes		bd3b6125a6a7d3805419c55286fc5d0d03c887b0df5c8447b185cc6129c7c064	302a9c37f60ec201a8e9044e850ba2e866fd7d76c96d7d57bf61fbfaaaef3968	0.0			
+HBM	ot_wbq_root_g1	core	yes	EVIDENCE	yes		a1c4bc0b09764085c83e0410603fd8157e08e381418b5aea585ff98b42f08b42	4c261fec0e5e22159cf15260d11b5d975aa17711196aec9c33fcacef41dd5f7d	0.0			
+HBM	ot_wbq_sw	core	no		no					none	PARKED	PARKED
+HBM	q_b000	type	no		no					none	PARKED	PARKED
+HBM	q_b000__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b001	type	no		no					none	PARKED	PARKED
+HBM	q_b001__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b002	type	no		no					none	PARKED	PARKED
+HBM	q_b002__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b003	type	no		no					none	PARKED	PARKED
+HBM	q_b003__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b010	type	no		no					none	PARKED	PARKED
+HBM	q_b010__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b011	type	no		no					none	PARKED	PARKED
+HBM	q_b011__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b012	type	no		no					none	PARKED	PARKED
+HBM	q_b012__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b013	type	no		no					none	PARKED	PARKED
+HBM	q_b013__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b100	type	no		no					none	PARKED	PARKED
+HBM	q_b100__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b101	type	no		no					none	PARKED	PARKED
+HBM	q_b101_nw	type	no		no					none	PARKED	PARKED
+HBM	q_b102	type	no		no					none	PARKED	PARKED
+HBM	q_b102__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b103	type	no		no					none	PARKED	PARKED
+HBM	q_b103__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b110	type	no		no					none	PARKED	PARKED
+HBM	q_b110__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b111	type	no		no					none	PARKED	PARKED
+HBM	q_b111__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b112	type	no		no					none	PARKED	PARKED
+HBM	q_b112__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_b113	type	no		no					none	PARKED	PARKED
+HBM	q_b113__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_hub_ne	type	no		no					none	PARKED	PARKED
+HBM	q_hub_nw	type	no		no					none	PARKED	PARKED
+HBM	q_mca	type	yes	EVIDENCE	yes		8d124a0d6d8e62ae704b6a97e70458bd7a86c9f12a42e663340aa4cd639ae186	c73e17690e15bc2cacdb5b69b776179a4b2a57952d9bfdd6ed4cca1dfca898e3	0.0			
+HBM	q_mcb	type	no		no					none	PARKED	PARKED
+HBM	q_sm0	type	no		no					none	PARKED	PARKED
+HBM	q_sm1	type	no		no					none	PARKED	PARKED
+HBM	q_sm2	type	no		no					none	PARKED	PARKED
+HBM	q_sm3	type	no		no					none	PARKED	PARKED
+HBM	q_spb0	type	no		no					none	PARKED	PARKED
+HBM	q_spb0__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_spb1	type	yes	EVIDENCE	yes		67d067aef7d9cf6a9acec9c4d9783a89733e1b78396819f3a7ac7f4a2483f6fa	3521778990d01a448c591cd76d87e75260a8580d462bfa9a16c54ad6ec4659fe	0.0			
+HBM	q_spb2	type	no		no					none	PARKED	PARKED
+HBM	q_spb2__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_spt0	type	no		no					none	PARKED	PARKED
+HBM	q_spt0__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_spt1	type	no		no					none	PARKED	PARKED
+HBM	q_spt2	type	yes	EVIDENCE	yes		a0b37240529bd85335560820019427513ac9e0b0bd640f91f1e5a61313465d56	ed10b971f16bb51dd1b49c573c1e88f70db7699709385099826599c88ac65411	0.0			
+HBM	q_spu0	type	no		no					none	PARKED	PARKED
+HBM	q_spu0__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_spu1	type	no		no					none	PARKED	PARKED
+HBM	q_spu1__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_su00	type	no		no					none	PARKED	PARKED
+HBM	q_su00__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_su01	type	no		no					none	PARKED	PARKED
+HBM	q_su01__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_su10	type	no		no					none	PARKED	PARKED
+HBM	q_su10__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_su11	type	no		no					none	PARKED	PARKED
+HBM	q_su11__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_su20	type	no		no					none	PARKED	PARKED
+HBM	q_su20__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_su21	type	no		no					none	PARKED	PARKED
+HBM	q_su21__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_su30	type	no		no					none	PARKED	PARKED
+HBM	q_su30__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	q_su31	type	no		no					none	PARKED	PARKED
+HBM	q_su31__physical_v1	type	no		no					none	PARKED	PARKED
+HBM	root	type	no		no					none	PARKED	PARKED
+HBM	vsN0	type	no		no					none	PARKED	PARKED
+HBM	vsN1	type	yes	EVIDENCE	yes		8435e3b0a84c978acca1511150436438048b499a994cabb6fe48c4fd7e321eaa	d94a67ee1c719008555bf37aee436ccec3fde4699e6cb9d051d3b20bc3bf1bac	0.0			
+HBM	vsN2	type	no		no					none	PARKED	PARKED
+HBM	vsN4	type	no		no					none	PARKED	PARKED
+HBM	vsN5	type	no		no					none	PARKED	PARKED
+HBM	vsN6	type	no		no					none	PARKED	PARKED

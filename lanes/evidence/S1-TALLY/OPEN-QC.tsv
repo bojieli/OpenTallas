@@ -1,0 +1,14 @@
+die	unit	kind	furthest_stage	blocker	owner
+QC	cbf_q00_s2	type	grt	QC-CB-OVERFLOW	QC-PUB
+QC	cbf_q01_s2	type	route	QC-CB-OLD-RECORD-HELD	QC-PUB
+QC	cbn_q00__cl622f65d2	type	grt	QC-CB-RUNNING	CLK-REBAL
+QC	cbn_q00__cldbcda913	type	cts	QC-CB-SIGNOFF-SETUP	QC-PUB
+QC	cbx_q10__cl89936551	type	none	QC-CB-OLD-RECORD-HELD	QC-PUB
+QC	cbx_q10__cl89936551_h	type	none	QC-CB-QUEUED	QC-PUB
+QC	cbx_q10__cl94a12200_h	type	place	QC-CB-SIGNOFF-SETUP	QC-PUB
+QC	coll_core	type	grt	QC-COLL-STRUCT	QC-PUB
+QC	sle_fe_v2	type	none	UNCENSUSED/HELD	QC-PUB
+QC	sle_fw_v3	type	none	UNCENSUSED/HELD	QC-PUB
+QC	sle_su_c	type	cts	QC-SU_C-SEAT	QC-PUB
+QC	slw_su_c__cl19bb38ef	type	grt	QC-SU_C-SEAT	QC-PUB
+QC	slw_su_c__cl92142dac	type	grt	QC-SU_C-SEAT	QC-PUB

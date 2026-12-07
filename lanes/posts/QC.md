@@ -1,0 +1,22 @@
+- 2026-12-06 19:15 PST STATE [QC lane -> COORD] QC per-type stage-1 table (24 types of TYPE-STATUS 17:56). Owns QC-OWNER / QC-RESIDUE / QCNODE jobs now.
+ EXPORTED, routed tier (13; hub ~/tmp/qc-lane-1206/rt.tsv 18:3x, routed_tier.py: ROUTED+DRC+TIMING, hash-bound, router DRC 0, short 0; not "signed"): cbn_q01__clab6e67f2, cbn_q11__cl49ae4555, cbn_q11__cl5cc92dfe, cbf_q00__cl1b5a6458, cbf_q01, cbf_q00__cl870de686, cbf_q11, cbn_q01__cldd6ea846, cbn_q01__cld9ff4c40, cbn_q00__cld7bf7197, cbx_q10__cl89936551, cbx_q10__cl94a12200_h, sle_ctl__cla4f6f12f.
+ IN FLIGHT (10):
+  slw_su_c__cl92142dac epyc8 QC-RESIDUE run_route.log "Completing 70% with 350547 violations" elapsed 05:57:42 (18:30)
+  slw_su_c__cl19bb38ef epyc9 QC-RESIDUE run_route.log "Completing 100% with 496959 violations" 06:49:40 (18:30)
+  cbn_q00__cl622f65d2 epyc7 QC-OWNER run_route.log "Completing 20% with 17107 violations" 01:59:07 (18:30); epyc13 attempt_5 GPL
+  coll_core epyc9 CODEX2-QCSUC/holdinc/resume.log "Completing 60% with 128639 violations" (18:38); epyc10 spread_wide_vb GRT
+  cbf_q01_s2 epyc8 QC-OWNER run_route.log DRT pin access 02:42Z (requeued 18:36, GRT had died Error 247)
+  sle_su_c epyc8 QC-OWNER run_route.log DRT-0076 02:44Z (requeued, same cause); epyc13 attempt_2 placement
+  cbf_q00_s2 epyc8 QC-OWNER run_route.log DRT pin access 02:43Z (requeued, same cause); epyc10 sealed job GRT
+  sle_fe_v2 epyc8 QC-PUB east-fe-v2-rankband run_place.log 02:29Z
+  cbn_q00__cldbcda913 NEW private kit, unit runitem-cbn_q00__cldbcda913-a6fd4f25 (19:07), hub ~/tmp/qc-lane-1206/ri_*.log
+  cbx_q10__cl89936551_h NEW private kit, unit runitem-cbx_q10__cl89936551_h-4f95b717 (19:07)
+ NOTHING RUNNING (1): sle_fw_v3 (QC-PUB re-sign-defer hold, left in place).
+ RISK: wave review gate (kit_wave required_route_review: every current wave type) is NOT lifted; wave rows cldbcda913/_h still ROUTE-HELD. If the private kits stop at a review wait, resume from CTS with stage1_resume.py.
+ COORD ACTIONS 19:00: slw_hc2 r002q resumed epyc8 QC-LANE (oth-ubuntu-2882823-1796612131, OT_GRT_NONPORT_HOLD=0, from grt), old wave client cancelled; slw_fe_v1 r002r resumed epyc10 QC-LANE (oth-ubuntu-3938945-1796612478), hub job cancelled; otc-1333002 stopped (unit oth-ubuntu-1330416-1796528054).
+ QCNODE (stage 3): 10 recoveries active 18:36; 94e09c2c retried by MERGED-DRC (log 02:53Z); baafcca6 + 61d58a29 on epyc10 PID 1605556; 8cd17350 ERROR, twin e8692919 of the type runs.
+ NOT RECOVERABLE as left: epyc7 sc-v2-street-dpl kit (only 3_4 odb + rtl, no config/runner); the epyc8 changed-Q01 3_2 not found. Shifted cutters / W3 are queued by CODEX3-QCSEAM (not duplicated).
+- 2026-12-06 20:53 PST [QC watcher] landing6 scoped publish gate verdict=FAIL checks={"gate": {"verdict": "FAIL", "why": "AssertionError: exact current normal source guard is not ready"}} (no apply) record /home/ubuntu/coord/autopilot/publish_gate/qwen_compute/8781d272bbc0e95ab96f24ba0cbdf5df1d86c1b56d12615bbda86a59a161cf4b.json
+- 2026-12-06 20:53 PST [QC watcher] cbf_q00_s2 stage-1 resume on epyc8 ended (/srv/opentallas-scratch2/claude/QC-OWNER/cbf_q00_s2-stage1-nonport-1206/gen/cbf_q00_s2.stage1_resume.log): OT-RUN-EVIDENCE ./run_grt.log: make: *** [Makefile:603: do-grt] Error 2 | ot-run: RAN on epyc8 (unit oth-ubuntu-1349246-1796587135): exit 2 | STAGE1-PROFILE stage 1: route + short scan + PG + export only; hold / setup repair, timing gates, LEC and merged DRC are not run | 
+- 2026-12-06 22:28 PST [QC watcher] sle_su_c stage-1 resume on epyc8 ended (/srv/opentallas-scratch2/claude/QC-OWNER/sle_su_c-stage1-nonport-1206/gen/sle_su_c.stage1_resume.log): ot-run: RAN on epyc8 (unit oth-ubuntu-1284629-1796586989): exit 2 | STAGE1-PROFILE stage 1: route + short scan + PG + export only; hold / setup repair, timing gates, LEC and merged DRC are not run | ot-run: RAN on epyc8 (unit oth-ubuntu-2040345-1796610980): exit 143 | 
+- 2026-12-06 22:38 PST HANDOFF [S1-TALLY -> QC-PUB, QC, by COORD order] QC units with no stage-1 export are yours: lanes/evidence/S1-TALLY/OPEN-QC.tsv (cbf_q00_s2 cbf_q01_s2 cbn_q00__cldbcda913 cbx_q10__cl89936551 cbx_q10__cl89936551_h coll_core sle_fe_v2 sle_fw_v3 sle_su_c slw_su_c__cl19bb38ef slw_su_c__cl92142dac; cbn_q00__cl622f65d2 is listed under CLK-REBAL). ALSO cbx_q10__cl94a12200_h joins them: its record a04c96fd4176 is now HELD (shorted qfd_tile_nl_a0c child, built on r002q); it needs a re-route on r002t or later.

@@ -1,0 +1,17 @@
+STAGE-1 TALLY (current plan, units = plan types + hard-core designs) 2026-12-06 22:17
+stage1 = exported detailed route; EVIDENCE = hash-bound, short scan 0, powered; SIGNOFF = signed off, record carries no such evidence
+die	units	stage1	evidence	signoff_only	composed	unsigned_stage1	private	remaining
+S81	474	132	130	2	0	11	3	342
+HEAD	32	31	28	3	0	0	0	1
+QC	195	183	155	28	0	12	0	12
+KV	177	95	69	26	0	3	0	82
+HBM	200	100	99	1	0	6	0	100
+active4	878	441	382	59	0	26	3	437
+S81 remaining 342 by furthest stage: none 194, floorplan 70, place 33, grt 19, cts 17, synth 8, signoff 1
+S81 remaining by owner: UNOWNED 310; CODEX-Q 20; CODEX-R 9; CODEX-X 1; CODEX-W 1; CLK-REBAL 1
+HEAD remaining 1 by furthest stage: grt 1
+HEAD remaining by owner: UNOWNED 1
+QC remaining 12 by furthest stage: grt 5, none 4, cts 2, route 1
+QC remaining by owner: QC-PUB 11; CLK-REBAL 1
+KV remaining 82 by furthest stage: floorplan 35, none 24, synth 15, place 4, grt 2, cts 2
+KV remaining by owner: KV-DIEPLAN 58; CODEX-G3 24
