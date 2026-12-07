@@ -87310,3 +87310,38 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-06 19:11 PST STATE [CODEX3-COLHOLD] Active: epyc8 pva8c07948 route oth-ubuntu-602359-1796592713, epyc8 pv6a2b031b route oth-ubuntu-9947-1796591860. Last receipts: Seed pv1489a898 EXTRACTED TT -19.03 ps / internal FF -63.01 ps (52 ends), 833 ps and 14 exact routed clock tap rows/corner. Stage 1 seed exported epyc8 at pv1489a898/seed_stage1_export, native router DRC 0. Next: export each completed detailed route, qualify timing with exact routed clock tap rows, then physical and structural verdicts. Terminal changes are recorded in CODEX3-COLHOLD/LIVE-STATE.json on epyc8.
 - 2026-12-06 19:11 PST DIED [CODEX3-KVPC] ot-run oth-ubuntu-979315-1796607763 on mighty-parakeet: rc=2 after 5301 s, ended 03:10:58 env=wave+1, log /srv/opentallas-scratch2/claude/CODEX3-KVPC/registered_corridors_sram_clear/kit/capacity_resume.receipt, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/CODEX3-KVPC/registered_corridors_sram_clear/kit --threads 16 --mem 140 --disk 70 -- bas | class=CHECKER-RC cause=OT_RESET_TREE entry relayed depth 10 (277 tree + 363 pad relays, planned max hop 275.0 um): placed 1131 flops  (finished
 - **EXTRACTED arm geometry check.** epyc10 geometry.log prints “37 macro rectangles checked, 0 overlaps or out-of-bound placements”. It prints 1,057 unique sites outside macros for each of the three FT3 banks and 1,560 for each of the three ECTL tN banks. Input-coordinate differences make the left head-column gap 613.44 µm (from 60.48 µm) and the ASTK-to-head e4/e5 gap 293.76 µm (from 8.64 µm). The worker preflight prints “KIT_PREFLIGHT PASS issues 0” alongside “core_tap_reach: core tap clk_c12 is 611.3 um from its core” and a pin hash advisory because the outline and pin positions differ from the published parent plan. The worker continues under Stage 1 rules.
+- h9r2 on epyc10, 2026-12-07 02:43:26Z, `h9r2/route.log` — `KIT_PREFLIGHT PASS issues 0`.
+- h9r0a on epyc13, 2026-12-07 02:45:48Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217060-1796611495): exit 8`.
+- h9r0c on epyc13, 2026-12-07 02:45:56Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3216075-1796611494): exit 8`.
+- h9r0b1 on epyc13, 2026-12-07 02:45:59Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217882-1796611495): exit 8`.
+- h9r0b2 on epyc13, 2026-12-07 02:46:02Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3217861-1796611495): exit 8`.
+- h9r0b1 on epyc10, 2026-12-07 02:48:04Z, `h9r0b1/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3331481-1796611624): exit 8`.
+- h9r0a on epyc10, 2026-12-07 02:48:14Z, `h9r0a/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3330688-1796611624): exit 8`.
+- h9r0b2 on epyc10, 2026-12-07 02:48:14Z, `h9r0b2/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332478-1796611625): exit 8`.
+- h9r0c on epyc10, 2026-12-07 02:48:29Z, `h9r0c/route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3332437-1796611625): exit 8`.
+- h9r2 paid IOP on epyc9, 2026-12-07 02:51:47Z, `h9r2-paid-iop/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/3_2_place_iop.log` — `Design area 34806 um^2 8% utilization.`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 02:54:31Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2372515-1796611576): exit 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 02:54:49Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2387736-1796611593): exit 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 02:55:45Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2374896-1796611579): exit 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 02:55:49Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2377818-1796611581): exit 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 02:58:14Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/spec/kit_rtl.live.log` — `ot-run: RAN on epyc8 (unit oth-ubuntu-2379049-1796611582): exit 0`.
+- col_h10_r0_p1__t1__cl911743eb on epyc8, 2026-12-07 02:59:10Z, `flat-bound/col_h10_r0_p1__t1__cl911743eb/route.log` — `KW_STAGE_RC seal_derived 0`.
+- col_h10_r1__t1__cl95b37463__pv6a7ae122 on epyc8, 2026-12-07 02:59:53Z, `flat-bound/col_h10_r1__t1__cl95b37463__pv6a7ae122/route.log` — `KW_STAGE_RC seal_derived 0`.
+- col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 02:59:57Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/route.log` — `KW_STAGE_RC seal_derived 0`.
+- col_h10_r1__t1__cld01bb4ae on epyc8, 2026-12-07 02:59:59Z, `flat-bound/col_h10_r1__t1__cld01bb4ae/route.log` — `KW_STAGE_RC seal_derived 0`.
+- col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 03:01:18Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/route.log` — `KW_STAGE_RC seal_derived 0`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:07:57Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/1_synth.log` — `Design area 64798 um^2 100% utilization.`.
+- h9r0c recut on epyc10, 2026-12-07 03:07:58Z, `h9r0c/recut/gen/ot_s81_spine_h9r0c__t1/run/logs/asap7/dp_ot_s81_spine_h9r0c__t1/base/1_synth.log` — `Design area 62221 um^2 100% utilization.`.
+- h9r0b1 recut on epyc10, 2026-12-07 03:08:14Z, `h9r0b1/recut_route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3730088-1796612212): exit 1`.
+- h9r0c recut on epyc10, 2026-12-07 03:08:16Z, `h9r0c/recut_route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3734329-1796612216): exit 1`.
+- h9r2 paid IOP on epyc9, 2026-12-07 03:08:54Z, `h9r2-paid-iop/route.log` — `ot-run: RAN on epyc9 (unit oth-ubuntu-321146-1796612870): exit 12`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:14Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/1_synth.log` — `Design area 71283 um^2 100% utilization.`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:09:23Z, `h9r0b2/recut/gen/ot_s81_spine_h9r0b2__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b2__t1/base/1_synth.log` — `Design area 64828 um^2 100% utilization.`.
+- h9r0a recut on epyc10, 2026-12-07 03:09:32Z, `h9r0a/recut_route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3717680-1796612200): exit 1`.
+- h9r2 on epyc10, 2026-12-07 03:09:39Z, `h9r2/corrected/gen/ot_s81_spine_h9r2__t1/run/logs/asap7/dp_ot_s81_spine_h9r2__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0101]    Iter: 1, overflow: 0.559, keep resizer changes at: 0.25, HPWL: 1689979107`.
+- h9r0b2 recut on epyc10, 2026-12-07 03:10:35Z, `h9r0b2/recut_route.log` — `ot-run: RAN on epyc10 (unit oth-ubuntu-3746209-1796612227): exit 1`.
+- 2026-12-06 19:11 PST HOST-DOWN epyc10 since 12-07 03:09 UTC: timeout
+- 2026-12-06 19:11 PST WATCH-TIMEOUT [SPINE-H10 L2] 10 h bound reached without an end line; nobody is watching after this line
+- 2026-12-06 19:11 PST WATCH-TIMEOUT [SPINE-H10 L3] 10 h bound reached without an end line; nobody is watching after this line
+## EXTRACTED | 2026-12-07 03:11:19Z
+- 2026-12-07T03:11:28+00:00 STATE [CODEX3-PVREAL]  EXTRACTED epyc8 CODEX3-PVREAL/ chain.otrun.log (mtime 2026-12-07T02:37:00+00:00): “ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-2051433-1796611004 after 1 s” · chain.otrun.log (mtime 2026-12-07T02:37:00+00:00): “2026-12-07T02:37:00+00:00 BEGIN normalize” · logs/normalize.log (mtime 2026-12-07T03:11:28+00:00): “NORMALIZE from paid rows targeted reach=[]”
