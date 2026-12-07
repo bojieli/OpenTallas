@@ -96976,3 +96976,7 @@ FAILED [AUTOPILOT a2eb5db80b6f] 2026-12-07 13:55:45 PST AUTOPILOT -> KIT-WAVE-3:
   bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+## 2026-12-07 14:00 PST
+- h10_r0 pvcc166a6d: my 15-iteration cap ended it at final overflow 2,158 (abort >= 1,000). No cap on h10_r0 again. Verdict from pv07945c1e (it48/50).
+- h10_r1 copies capped at 15: none aborted so far (overflow 21-52 at it5 on seven; pv1a6ec9c2 993 and cld01bb4ae 53 at it15). Kits not yet submitted restored to 50 (uncap.sh loop); any >= 1,000 ending gets rerun at 50.
+- h9_r1 copies: release in batches 24 then 35 once pass 1 < 10,000 (auto91.sh); FLEET told about epyc10 memory (132 GB free).

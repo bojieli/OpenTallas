@@ -135,3 +135,10 @@ CANCELDONE
 | h9_r1 | 45,702 after pass 0; pass 1 30%, 31,957 | on track, no verdict until pass 2 ends (criterion: under 22,851) |
 | h10_r0 | relaunched 11:0x after watchdog kill; GRT overflow 58,439 at it5 (same as first run: 457 at it10, 88 at it15) | verdict pending; expected to reach detail route this afternoon |
 Larger-die criterion: met by none. Stage-1 flat records in tally 12:00: h10_r1 1, h10_r2 4 (+ example queued), h9_r0 1, h9_r2 8. 95 h9_r0/h9_r2 replicas route-submitted.
+- 2026-12-07 12:24 PST [watch] column wave: {'CANCELLED': 16, 'FAIL': 66, 'ENQUEUED': 106, 'RUNNING': 15} running stages [(None, 11), ('gen', 3), ('kit_topology', 1)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 58), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 6), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+- 2026-12-07 13:24 PST [watch] column wave: {'CANCELLED': 13, 'FAIL': 64, 'ENQUEUED': 106, 'RUNNING': 20} running stages [('kit_rtl', 16), ('place', 3), ('gen', 1)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 56), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 6), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+
+## 2026-12-07 14:00 PST
+- h10_r0 pvcc166a6d: my 15-iteration cap ended it at final overflow 2,158 (abort >= 1,000). No cap on h10_r0 again. Verdict from pv07945c1e (it48/50).
+- h10_r1 copies capped at 15: none aborted so far (overflow 21-52 at it5 on seven; pv1a6ec9c2 993 and cld01bb4ae 53 at it15). Kits not yet submitted restored to 50 (uncap.sh loop); any >= 1,000 ending gets rerun at 50.
+- h9_r1 copies: release in batches 24 then 35 once pass 1 < 10,000 (auto91.sh); FLEET told about epyc10 memory (132 GB free).
