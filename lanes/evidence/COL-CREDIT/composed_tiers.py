@@ -59,8 +59,9 @@ for name, e in sorted(comp["types"].items()):
     out.append((name, flags, notes))
 with open(H + "/lanes/TILE-COMPOSED-TIERS.tsv", "w") as f:
     f.write("# COL-CREDIT %s: tile-composed column types, tier = AND over tiles. seam obligations open; equivalence PENDING\n" % time.strftime("%F %H:%M PST"))
-    f.write("type\trouted\trouted_drc\trouted_timing\tsigned_all_tiles\ttiles\n")
+    f.write("# PROVISIONAL (every row): the six tiles do not fit the column outline (1.755 of 1.770 mm2, no packing) and no assembled routed column database exists; the tile-composed column question is with the owner\n")
+    f.write("type\trouted\trouted_drc\trouted_timing\tsigned_all_tiles\tstatus\ttiles\n")
     for n, fl, notes in out:
-        f.write("\t".join([n] + [str(int(fl[a])) for a in ("routed", "drc", "timing", "signed")] + ["; ".join(notes)]) + "\n")
+        f.write("\t".join([n] + [str(int(fl[a])) for a in ("routed", "drc", "timing", "signed")] + ["PROVISIONAL", "; ".join(notes)]) + "\n")
 print("types", len(out), {a: sum(fl[a] for _, fl, _ in out) for a in ("routed", "drc", "timing", "signed")})
 for k, v in cache.items(): print(k[:12], v["routed"], v["drc"], v["timing"], v["signed"], v["note"])

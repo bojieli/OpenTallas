@@ -53,3 +53,9 @@ CANCELDONE
 - SPINES: stage-1 routed and bound: c116 (4 types, main 7f04994441d). Routed, awaiting export/record: c609 (32), h9r1c4a4 (27), c1f0 (9); c48a (6) in report. watch2.sh binds them as they finish. h9r0a/b1/b2 resumed from GRT (b1 history stage rc 2).
 - FLAT examples running: col_h9_r0_p3 pv1489a898 (place), col_h10_r0_p4 pvcc166a6d (route queue), col_h10_r1 pvf724da2a (route queue).
 - 2026-12-07 03:59 PST [watch2] bound spines: ot-push-main: PUSHED main @34fb064f98e6bae52581b735c606bc0e9d8afa61 (on main a0e391d8e83, attempt 1) row h9_r2_b 
+- 2026-12-07 04:11 PST [watch] SPINE END epyc7 COL-CREDIT/spines/h9r1c4a4/kit/gen | stage rc 0 loved-redfish 12:03:54 | router 0 | export /srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/export_gen2/9d76b0c77d5c56aa
+- 2026-12-07 04:11 PST [watch] SPINE END epyc7 COL-CREDIT/spines/h9r2c1f0/kit/gen | stage rc 0 loved-redfish 12:04:03 | router 0 | export /srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/export_gen2/b9dc8980ec0a8b27
+## COL-CREDIT 2026-12-07 04:1x PST (R15)
+- PROVISIONAL: the 12 composed h10_r2 columns, and every other tile-composed column tier, are PROVISIONAL: tiles do not fit the outline, no assembled routed column database, owner has not answered the tile-composed column question. TILE-COMPOSED-TIERS.tsv carries status=PROVISIONAL. The headline counter (SIGN-RATE composed=s81:12) is NOT changed by this lane.
+- PAUSED, not killed (current-layout spine builds, unusable after a spine re-cut): epyc7 h9r0a (detail route), h9r2c48a (sign-off), h9r1c4a4 stage-2 close; epyc9 CODEX3-SPINE h9r0a and h9r0c recut. Release: rm <host>:/srv/opentallas-scratch2/claude/COL-CREDIT/PAUSE_SPINES.
+- KEPT RUNNING: three flat representatives and the seam-merge route.
