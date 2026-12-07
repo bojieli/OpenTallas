@@ -96853,3 +96853,6 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-07 13:27 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 4_1_cts.tmp.log 21:21Z | odb=3_place.odb | grt= | drt= |  client=1
+- 2026-12-07 13:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
