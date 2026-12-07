@@ -321,6 +321,19 @@ def sync_sidecar(raw, side, types=None, solver=None):
     return done
 
 
+def tree_moved_types(base, raw):
+    """types with collector rows whose recorded collector tree differs from the base's (the collector_reattach scope)"""
+    out = []
+    bt = types_of(base)
+    for tn, t in types_of(raw).items():
+        lc = ((t.get("clock") or {}).get("landing_contract")) or {}
+        blc = (((bt.get(tn) or {}).get("clock") or {}).get("landing_contract")) or {}
+        if collector_rows(lc) and isinstance(lc.get("collector_tree"), dict) and isinstance(blc.get("collector_tree"), dict) \
+                and lc["collector_tree"] != blc["collector_tree"]:
+            out.append(tn)
+    return sorted(out)
+
+
 def lines(findings):
     return ["WIDEN-CHECK %s %s %s: %s -> %s" % (f["cls"], f["level"], f["type"], f["msg"], f["repair"]) for f in findings]
 

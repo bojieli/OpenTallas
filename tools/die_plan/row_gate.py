@@ -983,7 +983,9 @@ def gate(a):
                                  note="OWNER 12-06: the latency calendar is done last; compile derives from the bound netlist at the end")
 
     # 3a WIDEN-CHECK: every stale derived row at once; the sidecar collector rows follow the plan
-    R["widen_check"], wwhy = widen_stage(braw0, plan, tree, tree / a.asbuilt, out)
+    R["widen_check"], wwhy = widen_stage(braw0, plan, tree, tree / a.asbuilt, out, base_path=(tree / a.base).resolve(), launch=L)
+    if R["widen_check"].get("reattach") or (R["widen_check"].get("sidecar_synced") or {}).get("rows"):
+        R["plan"]["sha256"] = sha(plan)              # the repair rewrote collector rows of the plan file
     sec["widen_check"] = R["widen_check"].get("seconds")
     if wwhy:
         done("NOT", wwhy)
@@ -1437,7 +1439,7 @@ def g0_stage(L, tree, plan, base, out, env=None, baseline=None, receipt=None, di
                 inherited=res.get("inherited", False), why=res.get("why", ""))
 
 
-def widen_stage(base_raw, plan, tree, asbuilt, out, mode=None, solve_tree=None):
+def widen_stage(base_raw, plan, tree, asbuilt, out, mode=None, solve_tree=None, base_path=None, launch=None, reattach=None):
     """WIDEN-CHECK after NORMALIZE (widen_bind.py): every stale derived row of the composed plan at once, before G0 and the hour-long
     bind.  SIDEREF (the as-built sidecar collector rows the strict bind and the kit generator read still name reset nodes of the old tree:
     bind EMIT 'reset tap rst_n_t249 absent', gen KeyError 'rst_cx_5') is repaired in the fork from the plan's own rows.  mode (env
@@ -1451,7 +1453,17 @@ def widen_stage(base_raw, plan, tree, asbuilt, out, mode=None, solve_tree=None):
         import widen_bind as WB
         raw = json.loads(Path(plan).read_text())
         solver = WB.Solver(raw, plan, solve_tree) if solve_tree else None
-        synced = {}
+        synced, reatt = {}, None
+        if mode in ("repair", "block") and base_raw is not None and base_path is not None:
+            # the proven repair first (collector_reattach, by site and depth, reach-checked, plan AND sidecar): every type whose recorded
+            # collector tree moved against the base, not only the tap_derive types of step 3 (SVC x4: 4 types, 16 rows, PASS in 36 s;
+            # without it the strict bind stopped an hour later on 'reset tap rst_n_t249 absent')
+            moved = WB.tree_moved_types(base_raw, raw)
+            if moved:
+                with (RN.in_tree(launch) if launch else contextlib.nullcontext()):
+                    rc_ = (reattach or reattach_collectors)(base_path, Path(plan), moved, tree, asbuilt, Path(out) / "widen_reattach.json")
+                reatt = dict(types=len(moved), rc=rc_, report=str(Path(out) / "widen_reattach.json"))
+                raw = json.loads(Path(plan).read_text())
         path, side = WB.resolve_sidecar(tree, asbuilt)
         if mode in ("repair", "block") and side is not None and path.resolve().is_relative_to(Path(tree).resolve()):
             synced = WB.sync_sidecar(raw, side, solver=solver)
@@ -1464,9 +1476,11 @@ def widen_stage(base_raw, plan, tree, asbuilt, out, mode=None, solve_tree=None):
         (Path(out) / "widen_check.json").write_text(json.dumps(dict(schema="opentallas.widen_check.v1", plan=str(plan), summary=sm,
                                                                     sidecar_synced=synced, findings=fs), indent=1) + "\n")
         rec = dict(mode=mode, seconds=round(time.time() - t0, 1), report=str(Path(out) / "widen_check.json"), **sm,
-                   sidecar_synced=dict(types=len(synced), rows=sum(len(v) for v in synced.values())))
+                   sidecar_synced=dict(types=len(synced), rows=sum(len(v) for v in synced.values())), reattach=reatt)
         why = None
-        if mode == "block" and sm["block"]:
+        if mode == "block" and reatt and reatt["rc"]:
+            why = f"WIDEN-CHECK collector_reattach rc {reatt['rc']} on {reatt['types']} type(s) whose collector tree moved ({reatt['report']})"
+        if why is None and mode == "block" and sm["block"]:
             first = [ln for ln, f in zip(WB.lines(fs), fs) if f["level"] == WB.BLOCK][:3]
             why = f"WIDEN-CHECK {sm['block']} stale derived row(s) {sm['by_class']} (all in {Path(out) / 'widen_check.json'}): {'; '.join(first)}"[:900]
         return rec, why

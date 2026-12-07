@@ -164,6 +164,18 @@ def test_widen_stage_modes(tmp_path, monkeypatch):
     rec, why = RG.widen_stage(None, t / "plan.json", t, t / "ab.json", tmp_path, mode="block")
     assert rec["sidecar_synced"] == dict(types=1, rows=2) and "BITSITES" in why and rec["by_class"] == {"BITSITES/BLOCK": 1}
     assert RG.widen_stage(None, t / "plan.json", t, t / "ab.json", tmp_path, mode="off") == (dict(mode="off"), None)
+    # repair: the types whose recorded tree moved against the base go through collector_reattach (plan and sidecar), failure is named
+    calls = []
+
+    def fake(base, plan_, types, tree_, ab, report):
+        calls.append((str(base), types))
+        return 3
+    base = plan()
+    rec, why = RG.widen_stage(base, t / "plan.json", t, t / "ab.json", tmp_path, mode="block", base_path=t / "base.json", reattach=fake)
+    assert calls == [(str(t / "base.json"), ["t"])] and rec["reattach"]["rc"] == 3 and why.startswith("WIDEN-CHECK collector_reattach rc 3 on 1 type")
+    rec, why = RG.widen_stage(base, t / "plan.json", t, t / "ab.json", tmp_path, mode="report", base_path=t / "base.json", reattach=fake)
+    assert len(calls) == 1 and rec["reattach"] is None                                    # report never repairs
+    assert WB.tree_moved_types(base, base) == []
     rec, why = RG.widen_stage(None, t / "missing.json", t, t / "ab.json", tmp_path)
     assert why is None and "error" in rec                                                # never stops a gate
 
