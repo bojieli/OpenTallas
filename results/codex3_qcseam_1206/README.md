@@ -41,7 +41,8 @@ The full-receiver wire comparison and all-layer scan verified 35,579,825
 unchanged wire operations and zero shorts. At 833 ps the extracted
 receiver TT setup is +21.838198 ps and internal FF hold is +10.094315 ps.
 The scalar reset input-port hold is −53.496208 ps and remains a parent
-repair. The full-receiver advisory fresh DRC retry is pending.
+repair. The full-receiver advisory fresh DRC retry is pending. The exact routed
+ODB contains zero macro instances, so its macro-merge DRC record is NA.
 See [W3 evidence](w3_receiver_evidence.json).
 
 The W4 reset ECO exported a detailed route with router DRC zero and

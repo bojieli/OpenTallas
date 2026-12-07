@@ -62,5 +62,15 @@
     "markers": 0,
     "odb_sha256": "fcfb6cb57078e8a1d05668f0802d7add45f5b4bbf5e93992420b63edf012aa8c",
     "report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "macro_merged_drc": {
+    "verdict": "NA",
+    "why": "no macro instances",
+    "macro_masters": 0,
+    "host": "epyc9",
+    "unit": "oth-ubuntu-1952101-1796608491",
+    "exit_code": 0,
+    "odb_sha256": "b802317fb350ff67ace0e1700e36352bbf8d5a8391ef0dd4466abd75d8b986f2",
+    "record_sha256": "0bd258378ceebd882b6b6ab20601b8e79933326f284d80d7591627f4322cd083"
   }
 }
