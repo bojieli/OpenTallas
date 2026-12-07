@@ -19605,8 +19605,8 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
 # stops every live arm (CANCELLED ARM-STOP).  No option anywhere = no arm and the tick is unchanged.
 # CONG-CLASS 12-07 (OWNER "classify every congested block by type and apply the matching fix"): the overflow stop line of a kit carries
 # cong_class=<CLASS> (physical/common_flow/failfast_rules.py cong_classify, from the kit's own GRT table / congestion report / macros).  The
-# next attempt of that row launches with the class's gen env (OVER-MACRO -> OT_GEN_M9_GRANT=1: gen writes the die's M9 PG / clock / reset
-# tracks as obstructions; LOCAL-DENSITY -> OT_GPL_SPARSE_UTIL=0); a class whose fix is geometry (CHANNEL, PIN-FACE, DIE-WIDE) has no env:
+# next attempt of that row launches with the class's gen env (OVER-MACRO -> OT_GEN_M9_GRANT=1, only on a die with option auto_cong_m9 true = its plan
+# carries layer_budget.type_m9_grant.guide: gen then writes the die's M9 PG / clock / reset tracks as obstructions; LOCAL-DENSITY -> OT_GPL_SPARSE_UTIL=0); a class whose fix is geometry (CHANNEL, PIN-FACE, DIE-WIDE) has no env:
 # the row stays with its lane (NEXT-ITERATION.tsv names the class and fix).  item_env wins; die option auto_cong_fix false turns it off.
 CONG_CLASS_RE = re.compile(r"\bcong_class=([A-Z][A-Z-]+)")
 
@@ -19631,6 +19631,10 @@ def cong_fix_apply(cfg, die, rec, gen_env):
     if opt(cfg, die, "auto_cong_fix") is False:
         return None, [], gen_env
     cls, env = cong_fix_env(rec)
+    if "OT_GEN_M9_GRANT" in env and opt(cfg, die, "auto_cong_m9") is not True:
+        # m8_grant refuses an M9 grant whose die plan names no die clock guide (layer_budget.type_m9_grant.guide: fail closed), so the env alone
+        # would end the relaunch at gen.  A die whose plan carries the reservation sets auto_cong_m9 true; until then the row stays with its lane.
+        env = {k: v for k, v in env.items() if k != "OT_GEN_M9_GRANT"}
     add = {k: v for k, v in env.items() if k not in (gen_env or {})}
     return cls, sorted(add), (dict(gen_env or {}, **add) if add else gen_env)
 

@@ -141,7 +141,8 @@ def test_next_iteration_table_and_wave_env(tmp_path):
     assert AP.record_next_iteration(dict(host="epyc8", path="/k", lane="PV-WIDEN", id="j1"), line, out)
     head, row = [x.split("\t") for x in out.read_text().splitlines()]
     assert head[-2:] == ["cong_class", "fix"] and row[-2:] == ["OVER-MACRO", "m9-grant"] and row[1] == "kv3_pv_v9"
-    cfg = {"dies": {"kv": {}}}
+    cfg = {"dies": {"kv": {"auto_cong_m9": True}, "s81": {}}}
+    assert KW.cong_fix_apply(cfg, "s81", {"reason": line}, {}) == ("OVER-MACRO", [], {})      # no die clock guide in the plan: gen would refuse the grant
     assert KW.cong_fix_env({"reason": line}) == ("OVER-MACRO", {"OT_GEN_M9_GRANT": "1"})
     assert KW.cong_fix_apply(cfg, "kv", {"q_reason": line}, {"OT_X": "1"}) == ("OVER-MACRO", ["OT_GEN_M9_GRANT"], {"OT_X": "1", "OT_GEN_M9_GRANT": "1"})
     assert KW.cong_fix_apply(cfg, "kv", {"reason": line}, {"OT_GEN_M9_GRANT": "0"})[1:] == ([], {"OT_GEN_M9_GRANT": "0"})        # the row's own env wins
