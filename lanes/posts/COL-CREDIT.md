@@ -106,3 +106,7 @@ CANCELDONE
 - h10_r1 pass 1 ended at 4,696 violations (48,306 after pass 0): its 11 copies released 07:5x (af11013fc05), GRT 15 iterations + allow-congestion.
 - 9 h9_r0 copies failed kit_snap at 07:34 on a missing bf_front_roots database (restored 07:42 by the restore queue); the two ds85-child lec.json files named by the LL node views are still absent but stage-1 advisory. Requeued.
 - 2026-12-07 08:23 PST [watch] column wave: {'CANCELLED': 23, 'FAIL': 66, 'ENQUEUED': 18, 'RUNNING': 96} running stages [('place', 59), ('kit_rtl', 16), (None, 9), ('kit_topology', 3), ('geom', 3)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 58), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 6), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+
+## 2026-12-07 08:51 PST route capacity check
+- Correction: the "50 queued for routing" were already routing. Wave status ENQUEUED means handed to the route queue. Of 50: 48 route containers running, 1 client waiting for a container, 1 not yet read. No scheduler limit; nothing moved.
+- 60 copies still in generation or placement; 19 of them on epyc13, so their routes land there.
