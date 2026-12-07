@@ -19,14 +19,20 @@ It does NOT power cells outside block supply pins (die-level standard cells are 
 die.pg.domains grids, and is not the sign-off check (pg_connectivity.py).  Block supply pins that get no via are counted.
 
   PG_IN=merged.odb PG_OUT=pg_geom.odb PG_STATS=pg_stats.json [PG_K=8] [PG_EXTRA_CUTS=cuts.json] [PG_PLAN=die_plan.json]
-      [PG_KEEP_OTHER=1] [PG_REAL_PINS=real_pg_pins.json] openroad -no_init -python -exit die_pg_build.py
+      [PG_KEEP_OTHER=1] [PG_REAL_PINS=real_pg_pins.json [PG_REAL_PINS_MODE=override]] openroad -no_init -python -exit die_pg_build.py
   PG_GC_IN=pg_geom.odb PG_GC_OUT=die_pg.odb [PG_GC_DEF=die_pg.def] openroad -no_init -exit die_pg_build_gc.tcl
   OT_DIE_PG_ARGS="--plan die_plan.json --keep-other" is the argument form (openroad -python takes no argv).
 PG_REAL_PINS (HEAD-BLOCKRAIL 12-06: the HEAD die abstracts carried VDD/VSS M7 swapped against the real blocks): JSON
 {master: {"VDD": [[x0, y0, x1, y1] dbu, master frame], "VSS": [...], "sha256": ...}} of the real blocks' M7 supply metal.
-Before anything is built, every block master's supply MPin geometry is rewritten IN THE DATABASE to (real same-net M7) x
-(abstract supply-pin rectangles of either net): the real net, only where the die router was kept off.  A master without an
-entry gets its two pins swapped and is reported as ESTIMATE (stats key real_pins).
+The database masters are never rewritten (OpenROAD 26Q3 cannot delete master pin boxes: odb.dbBox.destroy is a no-op).
+  verify (default)           every block master's supply M7 pin rectangles are compared with the real metal (counts of
+                             same-net / other-net / no real metal per master, stats real_pins).  Any other-net overlap, or a
+                             master without an entry, stops the run: exit non-zero, no output database (the stats file
+                             holds the comparison and "error").
+  PG_REAL_PINS_MODE=override M7-M8 via sites come from (real same-net rect) x (database supply-pin rect of either net); a
+                             master without an entry takes its two pins swapped (ESTIMATE).  The database masters still
+                             carry the wrong pins, so the stats say candidate: false.  The proper path is a die database
+                             built on real abstracts.
 PG_EXTRA_CUTS: JSON list of die-frame [x0, y0, x1, y1] dbu boxes of signal metal measured inside an M8 reservation.
 Everything above build() is pure geometry in dbu, importable without odb (test_die_pg_build.py).
 """
@@ -176,24 +182,58 @@ def place_rect(orient, x0, y0, w, h, r):
     raise PgError("orientation %s is not handled (%s)" % (orient, ", ".join(ORIENTS)))
 
 
-def real_pin_rects(abstract, entry):
-    """abstract {net: [rect]} supply pins of a master, entry = its real-block record or None -> ({net: [rect]}, basis).
-
-    With a record: (real rects of the net) x (abstract rects of EITHER net), positive-area pieces only.  Without one (no
-    entry, or neither net lists metal): the two abstract pins swapped, basis ESTIMATE."""
+def real_entry(entry):
+    """the master's real-block record when it lists supply metal on both keys, else None"""
     rd = entry or {}
-    if not (isinstance(rd.get("VDD"), list) and isinstance(rd.get("VSS"), list) and (rd["VDD"] or rd["VSS"])):
-        return {"VDD": list(abstract["VSS"]), "VSS": list(abstract["VDD"])}, "ESTIMATE-swap-no-real-db"
-    both = list(abstract["VDD"]) + list(abstract["VSS"])
-    new = {}
-    for n in NETS:
-        out = set()
-        for r in rd[n]:
-            for a in both:
-                x0, y0, x1, y1 = max(r[0], a[0]), max(r[1], a[1]), min(r[2], a[2]), min(r[3], a[3])
-                if x0 < x1 and y0 < y1:
-                    out.add((x0, y0, x1, y1))
-        new[n] = sorted(out)
+    if isinstance(rd.get("VDD"), list) and isinstance(rd.get("VSS"), list) and (rd["VDD"] or rd["VSS"]):
+        return rd
+    return None
+
+
+def _meet(a, b):
+    """positive-area intersection of two rectangles, else None"""
+    x0, y0, x1, y1 = max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])
+    return (x0, y0, x1, y1) if x0 < x1 and y0 < y1 else None
+
+
+def compare_pins(pins, entry):
+    """database supply pins {net: [rect]} of a master against its real record -> counts of pin rects that overlap real metal of
+    the same net / of the other net / none at all (a rect over both nets counts in both); None without a usable record"""
+    rd = real_entry(entry)
+    if rd is None:
+        return None
+    out = dict(same=0, other=0, no_real=0)
+    for n, m in (NETS, NETS[::-1]):
+        for a in pins.get(n, ()):
+            same = any(_meet(a, q) for q in rd[n])
+            other = any(_meet(a, q) for q in rd[m])
+            out["same"] += same
+            out["other"] += other
+            out["no_real"] += not (same or other)
+    return out
+
+
+def verify_failures(compared):
+    """{master: compare_pins() result} -> reasons the database may not be powered as it is ([] = verified)"""
+    bad = []
+    for m, c in sorted(compared.items()):
+        if c is None:
+            bad.append("%s: no real-pin entry" % m)
+        elif c["other"]:
+            bad.append("%s: %d pin rects over real metal of the OTHER net" % (m, c["other"]))
+    return bad
+
+
+def real_pin_rects(pins, entry):
+    """override-mode via geometry: pins {net: [rect]} of a master, entry = its real record or None -> ({net: [rect]}, basis).
+
+    With a record: (real rects of the net) x (database rects of EITHER net).  Without one: the two database pins swapped,
+    basis ESTIMATE."""
+    rd = real_entry(entry)
+    if rd is None:
+        return {"VDD": list(pins.get("VSS", ())), "VSS": list(pins.get("VDD", ()))}, "ESTIMATE-swap-no-real-db"
+    both = list(pins.get("VDD", ())) + list(pins.get("VSS", ()))
+    new = {n: sorted({x for q in rd[n] for a in both for x in [_meet(q, a)] if x}) for n in NETS}
     return new, "real:" + str(rd.get("sha256", ""))[:12]
 
 
@@ -357,6 +397,9 @@ def options(argv=None, env=None):
         ap.error("PG_K must be >= 1")
     a.extra_cuts = env.get("PG_EXTRA_CUTS") or None
     a.real_pins = env.get("PG_REAL_PINS") or None
+    a.real_mode = env.get("PG_REAL_PINS_MODE") or "verify"
+    if a.real_mode not in ("verify", "override"):
+        ap.error("PG_REAL_PINS_MODE must be verify or override")
     return a
 
 
@@ -444,35 +487,35 @@ def build(a):
         return lambda r: place_rect(o, x0, y0, w, h, r)
 
     macros = [i for i in blk.getInsts() if i.getMaster().isBlock()]
-    real_stats = {}
-    if a.real_pins:                       # before master_info reads any pin geometry
+    real_stats, override = None, {}
+    if a.real_pins:                       # compare before anything is built; the database masters are not modified
         with open(a.real_pins) as f:
             real = json.load(f)
         masters = {i.getMaster().getName(): i.getMaster() for i in macros}
+        per, compared = {}, {}
         for mn in sorted(masters):
-            mts = {n: masters[mn].findMTerm(n) for n in NETS}
-            if any(t is None for t in mts.values()):
-                raise PgError("%s: no VDD / VSS pin to rewrite" % mn)
-            absr = {}
-            for n in NETS:
-                shapes = [g for mp in mts[n].getMPins() for g in mp.getGeometry()]
-                if any(g.getTechLayer() is None or g.getTechLayer().getName() != "M7" for g in shapes):
-                    raise PgError("%s: %s pin has non-M7 shapes: not handled with real pins" % (mn, n))
-                absr[n] = [(g.xMin(), g.yMin(), g.xMax(), g.yMax()) for g in shapes]
-            new, basis = real_pin_rects(absr, real.get(mn))
-            for n in NETS:
-                mps = mts[n].getMPins()
-                for mp in mps:
-                    for g in list(mp.getGeometry()):
-                        odb.dbBox.destroy(g)
-                for x0, y0, x1, y1 in new[n]:
-                    odb.dbBox_create(mps[0], L["M7"], x0, y0, x1, y1)
-                if len([g for mp in mts[n].getMPins() for g in mp.getGeometry()]) != len(new[n]):
-                    raise PgError("%s: %s pin rewrite did not take" % (mn, n))
-            rd = real.get(mn) or {}
-            real_stats[mn] = dict(basis=basis, abstract=[len(absr[n]) for n in NETS], real=[len(rd.get(n) or []) for n in NETS],
-                                  new=[len(new[n]) for n in NETS])
-        log("REAL pins applied", json.dumps(real_stats))
+            pg = master_info(masters[mn])[0]
+            pins = {n: [r for ln, r in pg.get(n, ()) if ln == "M7"] for n in NETS}
+            if not pg:
+                continue
+            compared[mn] = compare_pins(pins, real.get(mn))
+            per[mn] = dict(compared[mn] or dict(no_entry=True), db_rects=[len(pins[n]) for n in NETS],
+                           non_M7_shapes=sum(1 for v in pg.values() for ln, _r in v if ln != "M7"))
+            if a.real_mode == "override":
+                new, basis = real_pin_rects(pins, real.get(mn))
+                override[mn] = {n: [("M7", r) for r in new[n]] for n in NETS}
+                per[mn].update(basis=basis, via_rects=[len(new[n]) for n in NETS])
+            log("REAL pins", mn, json.dumps(per[mn]))
+        bad = verify_failures(compared)
+        real_stats = dict(mode=a.real_mode, file=a.real_pins, masters=per, failing=len(bad),
+                          overridden=len(override), estimated=sum(1 for c in compared.values() if c is None) if override else 0)
+        log("REAL pins", a.real_mode, "masters", len(compared), "failing verification", len(bad))
+        if bad and a.real_mode == "verify":
+            error = "real-pin verification failed for %d of %d block masters (PG_REAL_PINS_MODE=override to force), first: %s" % (
+                len(bad), len(compared), "; ".join(bad[:3]))
+            with open(a.stats, "w") as f:
+                json.dump(dict(schema=SCHEMA, input=a.pg_in, candidate=False, error=error, real_pins=real_stats), f, indent=1)
+            raise PgError(error)
     cuts = {}
     cut_by_master, m9_block = collections.Counter(), collections.Counter()
     for i in macros:
@@ -536,8 +579,8 @@ def build(a):
     hbin = collections.Counter()
     nrect = 0
     for i in macros:
-        pg = master_info(i.getMaster())[0]
         f, mn = place(i), i.getMaster().getName()
+        pg = override.get(mn) or master_info(i.getMaster())[0]
         for pin, shapes in pg.items():
             if pin not in NETS:
                 raise PgError("%s: supply pin %s is neither VDD nor VSS" % (mn, pin))
@@ -633,6 +676,8 @@ def build(a):
                  std_cells=nstd, std_outside_blocks=std_out, macros=len(macros))
     if a.real_pins:
         stats["real_pins"] = real_stats
+        if a.real_mode == "override":
+            stats["candidate"] = False       # the database masters still carry the pins that were overridden
     with open(a.stats, "w") as f:
         json.dump(stats, f, indent=1)
     odb.write_db(db, a.pg_out)

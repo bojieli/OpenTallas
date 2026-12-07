@@ -177,3 +177,30 @@ def test_real_pins_env():
     env = {"PG_IN": "a", "PG_OUT": "b", "PG_STATS": "c"}
     assert P.options(env=env).real_pins is None
     assert P.options(env=dict(env, PG_REAL_PINS="r.json")).real_pins == "r.json"
+    assert P.options(env=dict(env, PG_REAL_PINS="r.json")).real_mode == "verify"
+    assert P.options(env=dict(env, PG_REAL_PINS="r.json", PG_REAL_PINS_MODE="override")).real_mode == "override"
+    with pytest.raises(SystemExit):
+        P.options(env=dict(env, PG_REAL_PINS_MODE="force"))
+
+
+def real(vdd, vss):
+    return {"VDD": [list(r) for r in vdd], "VSS": [list(r) for r in vss]}
+
+
+def test_compare_matching_swapped_and_missing():
+    ok = P.compare_pins(ABS, real(ABS["VDD"], ABS["VSS"]))
+    assert ok == dict(same=2, other=0, no_real=0) and P.verify_failures({"m": ok}) == []
+    swapped = P.compare_pins(ABS, real(ABS["VSS"], ABS["VDD"]))
+    assert swapped == dict(same=0, other=2, no_real=0)
+    partial = P.compare_pins(ABS, real([(100, 0, 388, 500)], [(388, 0, 484, 1000)]))     # VSS only abuts: no metal
+    assert partial == dict(same=1, other=0, no_real=1)
+    both = P.compare_pins({"VDD": [(0, 0, 100, 100)], "VSS": []}, real([(0, 0, 50, 100)], [(50, 0, 100, 100)]))
+    assert both == dict(same=1, other=1, no_real=0)
+    assert P.compare_pins(ABS, None) is None and P.compare_pins(ABS, {"db": "x"}) is None
+
+
+def test_verification_fails_closed():
+    good = dict(same=2, other=0, no_real=3)
+    assert P.verify_failures({"a": good}) == []                      # no real metal under a rect alone does not stop it
+    bad = P.verify_failures({"a": good, "b": dict(same=9, other=1, no_real=0), "c": None})
+    assert len(bad) == 2 and bad[0].startswith("b:") and "OTHER" in bad[0] and bad[1] == "c: no real-pin entry"
