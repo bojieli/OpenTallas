@@ -1889,3 +1889,4 @@
   NO-PROGRESS epyc8 kv3_pc_v1__cl7f648944__r8f64f1de3 3_5_place_dp stage 4.8 h job 7.7 h: last event 4.7 h ago, log write 4.7 h ago (59 lines), cpu idle (hung)
   NO-PROGRESS epyc8 kit 3_5_place_dp stage 2.3 h job 2.3 h: last event 2.2 h ago, log write 2.2 h ago (51 lines), cpu idle (hung)
   NO-PROGRESS epyc8 kit 3_5_place_dp stage 2.3 h job 2.3 h: last event 2.3 h ago, log write 2.3 h ago (30 lines), cpu idle (hung)
+- 2026-12-07 09:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 09:52 PST: 250 running jobs, PROGRESSING 246, PLATEAU 1, SLOW 3, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
