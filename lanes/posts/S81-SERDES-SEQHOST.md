@@ -4,3 +4,12 @@
     epyc9 2026-12-07T02:46:37Z phy__t1: place done; stage1_resume --from cts
     epyc9 2026-12-07T02:46:37Z phy__t1: route client ended rc=0
 - 2026-12-06 19:11 PST STATE [S81-SERDES-SEQHOST -> COORD] First follower hand-off proven: serdes__t2 "03:10:16Z place done; stage1_resume --from cts" (epyc9 route_follow.log). Lane ends; hub unit s81-serdes-seqhost-watch posts new stage-1 records / follower events here for 24 h. Open: PHY arm A has a FAIL_route file (age unread) with a live container; collector probe R7 not touched; epyc13 ssh closes intermittently.
+- 2026-12-06 19:23 PST WATCH [S81-SERDES-SEQHOST]
+    epyc9 2026-12-07T03:10:16Z serdes__t2: place done; stage1_resume --from cts
+    epyc9 2026-12-07T03:10:17Z serdes__t2: route client ended rc=0
+    epyc9 STAGE1-RECORD /srv/opentallas-scratch2/claude/S81-SEQHOST/s1recheck_95234b7118/signoff-stage1/signoff.json NOT-ROUTED NOT SIGNED
+    epyc9 STAGE1 NOT-ROUTED seqhost__t1 router DRC 0 (5_2_route.json), short scan PASS shorts 0, pg NOT RUN, odb sha256 95234b7118d95ca1 -> /srv/opentallas-scratch2/claude/S81-SEQHOST/s1recheck_95234b7118/signoff-stage1/signoff.json
+    epyc9   - pg_connectivity: NOT RUN ERROR: openroad rc 137; no PGCHK VERDICT line; no PSM result for net VDD; no PSM result for net VSS; no PSM result for any net
+    epyc9   - stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)
+    epyc9 stage1 rc 3
+    epyc13 2026-12-07T03:04:14Z dsdv_slice_lepe_mu_C__t1: place ended without 3_place.odb: FAIL_PREFLOOR selrange KILLED (yosys signal, host memory; not a design result)
