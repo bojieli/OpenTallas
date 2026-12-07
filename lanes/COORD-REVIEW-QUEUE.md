@@ -97387,3 +97387,12 @@ FAILED [AUTOPILOT e96a8edddcb5] 2026-12-07 15:26:08 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 15:26 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/col_h9_r1__t1__cl49d7a23e__pv2f96c04f: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold col3-pg-omission-33aebeb712-1201: S81-BIND/S81-PUB-R5: carried measured adopted COL3 omissions onto FormG2g. Release each exact parent after native 46/46 floorplan connectivity and route review.
 - 2026-12-07 15:26 PST NEEDS-ACTION [REPEAT-STOP -> COORD, COORD] PLAN s81/col_h9_r0_p3__t1__cl0cd90c0e__pv13474472 BLOCKED-CAP: 6 failed attempts in plan event 33aebeb712 (2 causes: kit_snap|KIT_INPUT_MISSING: a kit input exists on no die host; restore it or repoint the d x1; route|admission-tools: ADMISSION_TOOLS FAIL: admission tool transfer failed after N attemp x1; 4 earlier attempt(s) not in the ledger): PLAN item for the owner; fingerprint cap|6 attempts; the wave launches it again only when one of its own inputs changes (plan block, the files its failing stage read) or a line `unblock col_h9_r0_p3__t1__cl0cd90c0e__pv13474472 cap` (or `*`) names it
 - 2026-12-07 15:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
+- 2026-12-07 15:29 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 5_1_grt.tmp.log 23:23Z | odb=4_cts.odb | grt=[INFO GRT-9130] OT congestion iteration 6/10: 2D overflow 2514 (H 804 V 1710) max 11 on 1667 edges, delta -140 | drt= |  client=1
+    intel2 cbf_q00_s2 | 6_report.tmp.log 23:25Z | odb=6_final.odb | grt=Total 675391902 43121596 6.38% 0 / 0 / 0 | drt= Completing 100% with 0 violations.;[INFO DRT-0199] Number of violations = 0.; |  client=1
+    intel2 coll_core | 5_2_route.tmp.log 23:29Z | odb=5_1_grt.odb | grt=Total 556155861 39709097 7.14% 0 / 0 / 0 | drt= Completing 100% with 0 violations.;[INFO DRT-0199] Number of violations = 0.; |  client=1
+    epyc13 cl19 | 5_2_route.tmp.log 23:16Z | odb=5_1_grt.odb | grt=Total 190628701 29775096 15.62% 13 / 4 / 535 | drt= Completing 60% with 8 violations.; Completing 70% with 8 violations.; |  client=1
+    epyc8 cbf_q01_s2 | generate_abstract.log 16:44Z | odb=6_final.odb | grt=Total 203279187 19024215 9.36% 7 / 1 / 134 | drt= Completing 100% with 0 violations.;[INFO DRT-0199] Number of violations = 0.; |  client=0
+    gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
+    gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
+    gen sle_fw_v3 inactive KW_STAGE bind_plan
