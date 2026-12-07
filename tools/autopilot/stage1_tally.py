@@ -76,10 +76,23 @@ def table(path):
 
 
 def blocker_of(die, unit, cls):
-    """columns close by tile composition (spines + seam contracts): the old representative-hold class name is not a blocker"""
+    """OWNER 12-07: columns are built flat (composition does not count): the old class names are not the blocker"""
     if die == "S81" and "COLUMN-FAMILY-HOLD" in cls:
-        return "COLUMN-TILE-COMPOSITION (spine routes, seam contracts)"
+        return COLUMN_FLAT
     return cls
+
+
+COLUMN_FLAT = "COLUMN-FLAT-BUILD (waits its own flat route record)"
+COLUMN_HELD = "COLUMN-FAMILY-HOLD (waits the family's flat example to route)"
+
+
+def column_holds(rows, cfg):
+    """an open S81 column under a die hold_items pattern says so (kit_wave.json is the one place the hold stands)"""
+    pats = [p for p in (((cfg.get("dies") or {}).get("s81") or {}).get("hold_items") or {}) if p.startswith("col_")]
+    for r in rows:
+        if r["die"] == "S81" and r["blocker"] == COLUMN_FLAT and any(fnmatch.fnmatchcase(r["unit"], p) for p in pats):
+            r["blocker"] = COLUMN_HELD
+    return rows
 
 
 def template_aliases(cfg, state, cache):
@@ -249,7 +262,9 @@ def write(items, cache_path, coord, stamp=None):
     rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"))
     try:
         ap = Path(coord) / "autopilot"
-        apply_aliases(rows, template_aliases(json.loads((ap / "kit_wave.json").read_text()), json.loads((ap / "kit_wave_state.json").read_text()), cache))
+        cfg = json.loads((ap / "kit_wave.json").read_text())
+        column_holds(rows, cfg)
+        apply_aliases(rows, template_aliases(cfg, json.loads((ap / "kit_wave_state.json").read_text()), cache))
     except (OSError, ValueError) as e:                  # no wave files: no alias credit, the tally is still written
         print("stage1_tally: alias credit skipped: %s" % e, file=sys.stderr)
     if not rows:

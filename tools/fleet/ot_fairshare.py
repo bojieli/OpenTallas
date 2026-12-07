@@ -60,7 +60,7 @@ TILE_RE = re.compile(r"qc_tiles|/tiles[/_]|_tiles_|tiles\.py|htree_\w+/tiles|/wo
 DIEPREP_RE = re.compile(r"drdfull|region_drt\.py (full|prep)|route_prep")                     # the ONE die checkpoint job: die level
 ECO_RE = re.compile(r"stage2_close\.py\s+run|hold_eco_internal_(route|insert|run)|clk_trim_insert|clk_rebal_run")   # the running stage-2 closure job (not its holder)
 KIT_RE = re.compile(r"/items/|run_kit\.sh")
-STAGES = [(7, r"final_report|odb_short|short_scan|pg_connectivity|\bdrv\b|export_v|export\.tcl|6_report"), (6, r"detail_route|drt\.tcl|\bdrt\b|5_2_route"),
+STAGES = [(7, r"final_report|generate_abstract|abstract_exact|odb_short|short_scan|pg_connectivity|\bdrv\b|export_v|export\.tcl|6_report"), (6, r"detail_route|drt\.tcl|\bdrt\b|5_2_route"),
           (5, r"global_route|grt|tapbal_grt"), (4, r"\bcts\b|cts\.tcl"), (3, r"detail_place|resize|3_4|3_5"), (2, r"global_place"),
           (1, r"floorplan|pdn|tapcell|macro_place|io_placement"), (0, r"synth|yosys|kit_rtl|kit_gen|\bgen_kit")]
 
@@ -517,7 +517,7 @@ def _tick(prev_cpu, dry):
         j["paused_for"] = now - s["paused"][k]["since"] if ours else 0
         j["boost"] = s.get("boost", {}).get(k, 0) > now
         j["tile"] = j["tile"] and not any(x in j["text"] for x in c["tiles_clean"])
-        if any(x in j["text"] or x in j["cmd"] or x in " ".join(j["containers"]) for x in c["never_pause"]) or signoff_check(j["containers"]):
+        if any(x in j["text"] or x in j["cmd"] or x in " ".join(j["containers"]) for x in c["never_pause"]) or signoff_check(j["containers"]) or record_step(j):
             j["locked"] = True
         j["reserved"] = any(x in j["cmd"] or any(x in n for n in j["containers"]) for x in c["reserved"])
         j["locked"] = j["locked"] or j["reserved"]
@@ -640,6 +640,14 @@ def paused_info(name, window_s=0, now=None, state=None):
             return True, h.get("total_s", 0) + now - e["since"], 0
     h = s["hist"].get(name)
     return (False, h["total_s"], now - h["last_resume"]) if h else (False, 0, None)
+
+
+RECORD_RE = re.compile(r"final_report|generate_abstract|abstract_exact|odb_short|pg_connectivity|6_report|export_v|export\.tcl")
+
+
+def record_step(j):
+    """a routed job in the steps that write its record (report, abstract, PG, short scan, export): the tool command it runs NOW"""
+    return bool(RECORD_RE.search(j.get("now") or ""))
 
 
 def signoff_check(containers):
