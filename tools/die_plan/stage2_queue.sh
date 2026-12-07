@@ -23,7 +23,7 @@ B=$(ls -d "$K"/run/results/*/*/base 2>/dev/null | head -1)
 if [ -z "$B" ] || { [ ! -f "$B/6_final.odb" ] && [ ! -f "$B/5_route.odb" ]; }; then echo "STAGE2-QUEUE no routed database under $K/run/results"; exit 2; fi
 N=$(basename "$(dirname "$B")")
 [ ! -e "$K/s2close/S2CLOSE.json" ] || { echo "STAGE2-QUEUE $K/s2close/S2CLOSE.json exists: this routed database already went through stage 2"; exit 0; }
-FS=; [ -f "$K/signoff/tt/ep_tt.tsv" ] && [ -f "$K/signoff/ff/ep_ff.tsv" ] && FS="--first-signoff $K/signoff"
+FS=      # stage2_close picks the newest sign-off record of THIS database by sha256 itself (else it runs a fresh one)
 ot_s2_ready() { # 0 = no waiter on this host and MEM is admitted now
   local j; j=$(ot-heavy-reconcile --free 2>/dev/null) || return 1
   python3 -I -c 'import json,sys
@@ -41,4 +41,12 @@ echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N starts after $(( ($(date +%s) - t0) / 6
 OT_HEAVY_STAGE=2 ot-heavy --mem "$MEM" -- env OT_HEAVY_STAGE=2 python3 -I "$HERE/stage2_close.py" run --kit "$K" --base "$B" --name "$N" --threads "$TH" $FS ${OT_STAGE2_ARGS:-}
 rc=$?
 echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N stage2_close exit $rc"
+# one measured line per block on the hub post (best effort; OT_STAGE2_POST=0 turns it off)
+if [ "${OT_STAGE2_POST:-1}" != 0 ] && [ -s "$K/s2close/S2CLOSE.json" ]; then
+  LINE=$(python3 -I -c 'import json,sys
+r=json.load(open(sys.argv[1]))
+print("%s | first %s | final %s | steps: %s" % (r.get("verdict"), json.dumps(r.get("first")), json.dumps(r.get("final")), "; ".join("%s -> %s" % (s.get("step"), s.get("result") or s.get("note")) for s in r.get("steps", []))[:900]))' "$K/s2close/S2CLOSE.json" 2>/dev/null)
+  printf -- '- %s RESULT [AUTO-CLOSE stage2_queue, %s] %s: %s (%s/s2close/S2CLOSE.json)\n' "$(TZ=America/Los_Angeles date '+%Y-%m-%d %H:%M PST')" "$(hostname -s)" "$N" "$LINE" "$K" \
+    | timeout 90 ssh -o BatchMode=yes -o ConnectTimeout=30 "${OT_HUB_HOST:-intel2}" 'cat >> ~/coord/lanes/posts/AUTO-CLOSE.md' 2>/dev/null || true
+fi
 exit $rc

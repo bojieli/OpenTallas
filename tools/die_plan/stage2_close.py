@@ -271,6 +271,54 @@ def stage_db(base):
     return None
 
 
+def acl_iters(tsv):
+    """pure-ish: (stage-frame WNS of iteration 0, flops added in total) from the register loop's iters.tsv"""
+    rows = [r for r in read_tsv(tsv) if r and r[0].lstrip("-").isdigit() and len(r) >= 5]
+    if not rows:
+        return None, 0
+    try:
+        return float(rows[0][1]), int(float(rows[-1][4]))
+    except ValueError:
+        return None, 0
+
+
+def register_target(frame_wns, extracted_wns, gate=GS, guard=10.0):
+    """pure: the slack below which the register loop cuts in the stage frame, so that an end failing the gate on extraction is cut:
+    gate + (frame - extracted) + guard"""
+    return gate + max(0.0, frame_wns - extracted_wns) + guard
+
+
+def odb_sha256(p):
+    import hashlib
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def matching_signoff(kit, routed, given=None):
+    """the newest timing sign-off directory (ff/ep_ff.tsv + tt/ep_tt.tsv) whose record names THIS routed database (inputs.odb_sha256), else
+    None: an older record of another database must never be read as this block's timing (first automatic runs 12-06 passed kits on
+    KIT/signoff without that check)."""
+    cands = [Path(given)] if given else sorted((p.parent for p in Path(kit).glob("signoff*/signoff.json")), key=lambda p: -p.stat().st_mtime)
+    sha = None
+    for so in cands:
+        try:
+            rec = json.loads((so / "signoff.json").read_text())
+        except (OSError, ValueError):
+            continue
+        if not ((so / "tt" / "ep_tt.tsv").is_file() and (so / "ff" / "ep_ff.tsv").is_file()):
+            continue
+        want = (rec.get("inputs") or {}).get("odb_sha256")
+        if not want:
+            continue
+        sha = sha or odb_sha256(routed)
+        if want == sha:
+            return so
+    return None
+
+
 RESUME_AFTER = {"4_cts.odb": "grt", "3_place.odb": "cts"}
 LATER = {"4_cts.odb": ("5_", "6_"), "3_place.odb": ("4_", "5_", "6_")}
 
@@ -329,8 +377,11 @@ def run(a):
         print("S2CLOSE", code, verdict, json.dumps(rec.get("final", {})), flush=True)
         return code
 
-    so = Path(a.first_signoff).resolve() if a.first_signoff else out / "so0"
-    if not a.first_signoff:
+    routed0 = base / "6_final.odb" if (base / "6_final.odb").is_file() else base / "5_route.odb"
+    found = matching_signoff(kit, routed0, a.first_signoff) if routed0.is_file() else None
+    rec["first_signoff"] = str(found) if found else "fresh (no record of this database%s)" % (": --first-signoff is of another database" if a.first_signoff else "")
+    so = found.resolve() if found else out / "so0"
+    if not found:
         import hold_eco_internal_run as HR
         sh(HR.signoff_cmd(HERE.parent.parent, base, kit, a.name, so, a.sign_image), out / "so0.log",
            env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(HERE.parent.parent))
@@ -360,7 +411,18 @@ def run(a):
                 except ValueError:
                     st["result"] = failed["register"] = "routed base is not under the kit: no register loop"; continue
                 st["rc"] = sh(["bash", HERE / "autoclose_run.sh", kit, "/work/%s/%s" % (rel, sd), d, 6], str(d) + ".log", env=env)
-                st["acl_odb"] = str(d / "acl.odb") if (d / "acl.odb").is_file() else None
+                fw, added = acl_iters(d / "iters.tsv")
+                if not added and fw is not None and cur["tt_wns"] is not None and fw > cur["tt_wns"]:
+                    # the stage frame does not see the failure the extracted route has (KV ec3: +3.58 in the frame, -61.28 extracted): run
+                    # again with the cut target raised by that gap, so the same paths are cut
+                    tgt = register_target(fw, cur["tt_wns"])
+                    st["frame"] = {"stage_frame_wns_ps": fw, "extracted_wns_ps": cur["tt_wns"], "cut_target_ps": tgt}
+                    d = out / ("i%d_register_guard" % it)
+                    d.mkdir(parents=True, exist_ok=True)
+                    st["rc"] = sh(["bash", HERE / "autoclose_run.sh", kit, "/work/%s/%s" % (rel, sd), d, 6], str(d) + ".log", env=dict(env, ACL_TARGET="%.1f" % tgt))
+                    fw, added = acl_iters(d / "iters.tsv")
+                st["flops_added"] = added
+                st["acl_odb"] = str(d / "acl.odb") if added and (d / "acl.odb").is_file() else None
                 it_tsv = d / "iters.tsv"
                 st["iters"] = it_tsv.read_text()[-600:] if it_tsv.is_file() else None
                 if st["acl_odb"]:

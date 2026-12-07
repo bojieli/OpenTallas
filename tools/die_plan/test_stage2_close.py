@@ -361,3 +361,37 @@ def test_register_fork_swaps_the_stage_db_and_resumes_the_route(tmp_path):
     assert "exists" in S2.reroute_fork(kit, base, "4_cts.odb", acl, 2, launch=False)["why"]
     (gen / "run_kit.sh").unlink()
     assert "no run_kit.sh" in S2.reroute_fork(kit, base, "4_cts.odb", acl, 3, launch=False)["why"]
+
+
+def test_register_target_and_iters(tmp_path):
+    assert S2.register_target(3.58, -61.28) == pytest.approx(-42 + 64.86 + 10)
+    assert S2.register_target(-80.0, -61.28) == -32.0                       # the frame already sees it: plain gate + guard
+    p = tmp_path / "iters.tsv"
+    p.write_text("iter\twns\ttns\tn_fail\tflops_added\tcells_added\tloop_bound\twall_s\n0\t3.58\t0.0\t0\t0\t0\t0\t13\n")
+    assert S2.acl_iters(p) == (3.58, 0)
+    p.write_text("iter\twns\ttns\tn_fail\tflops_added\tcells_added\tloop_bound\twall_s\n0\t-70.1\t-300\t9\t0\t0\t0\t13\n1\t-10.0\t-10\t1\t96\t192\t0\t20\n")
+    assert S2.acl_iters(p) == (-70.1, 96) and S2.acl_iters(tmp_path / "none.tsv") == (None, 0)
+
+
+def test_first_signoff_must_be_of_this_database(tmp_path):
+    kit = tmp_path / "k"
+    db = kit / "6_final.odb"
+    kit.mkdir(); db.write_bytes(b"routed now")
+    sha = S2.odb_sha256(db)
+    for name, s, age in (("signoff", "0" * 64, 100), ("signoff2", sha, 50), ("signoff3", sha, 10)):
+        d = kit / name
+        (d / "tt").mkdir(parents=True); (d / "ff").mkdir()
+        (d / "tt" / "ep_tt.tsv").write_text("endpoint\ttt_setup_slack_ps\n"); (d / "ff" / "ep_ff.tsv").write_text("h\n")
+        (d / "signoff.json").write_text('{"inputs": {"odb_sha256": "%s"}}' % s)
+        import os, time
+        os.utime(d / "signoff.json", (time.time() - age, time.time() - age)); os.utime(d, (time.time() - age, time.time() - age))
+    assert S2.matching_signoff(kit, db).name == "signoff3"                    # newest record of this database
+    assert S2.matching_signoff(kit, db, kit / "signoff") is None              # the old record of another database is refused
+    (kit / "signoff3" / "tt" / "ep_tt.tsv").unlink()
+    assert S2.matching_signoff(kit, db).name == "signoff2"
+
+
+def test_tcl_final_trim_replaces_the_fatal_overshoot():
+    s = TCL.read_text()
+    assert "S2_OVERSHOOT_LEFT" not in s and "final trim" in s and "min_exceeds $nmin over $nover" in s
+    assert "OT_STAGE2_POST" in (HERE / "stage2_queue.sh").read_text() and "--first-signoff $K/signoff" not in (HERE / "stage2_queue.sh").read_text()
