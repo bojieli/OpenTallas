@@ -13,17 +13,26 @@ for name in merged.gds parent_only.gds macros_only.gds parent_cells.json run_met
 done
 ln "$main"/{witness_map,initial_owner_status}.json "$out/"
 ln "$main/merged/win/"*.gds "$main/merged/win/"*.lyrdb "$main/merged/win/"*_windows.json "$out/merged/win/"
-for i in $(seq 0 4); do ln "$main/merged/win/shorts_$i.json" "$out/merged/win/"; done
-for host in epyc8 epyc9; do
+for i in $(seq 0 3); do ln "$main/merged/win/shorts_$i.json" "$out/merged/win/"; done
+if [[ -s "$main/merged/win/shorts_4.json" ]]; then
+    ln "$main/merged/win/shorts_4.json" "$out/merged/win/"
+fi
+for part in epyc8 epyc9 four; do
+    host=$part
     src="$lane/t74-merged-shorts"
-    mkdir -p "$out/$host"
-    rsync -a -e "ssh -o ConnectTimeout=90" "$host:$src/" "$out/$host/"         --include /input.sha256 --include /result.sha256 --include /tool.sha256 --include /image.txt         --include /shorts.otrun.log --include /result/ --include '/result/shorts_*.json' --exclude '*'
-    grep -q "^ot-run: RAN on $host .*exit 0$" "$out/$host/shorts.otrun.log"
-    cmp "$out/$host/image.txt" <(docker image inspect openroad/orfs:asap7lock --format '{{.Id}}')
-    (cd "$arm/kit"; sha256sum -c "$out/$host/tool.sha256")
-    (cd "$out/merged/win"; sha256sum -c "$out/$host/input.sha256")
-    (cd "$out/$host/result"; sha256sum -c "$out/$host/result.sha256")
-    ln "$out/$host/result/"shorts_*.json "$out/merged/win/"
+    if [[ $part == four ]]; then
+        [[ ! -s "$out/merged/win/shorts_4.json" ]] || continue
+        host=epyc8
+        src="$src-four"
+    fi
+    mkdir -p "$out/$part"
+    rsync -a -e "ssh -o ConnectTimeout=90" "$host:$src/" "$out/$part/"         --include /input.sha256 --include /result.sha256 --include /tool.sha256 --include /image.txt         --include /shorts.otrun.log --include /result/ --include '/result/shorts_*.json' --exclude '*'
+    grep -q "^ot-run: RAN on $host .*exit 0$" "$out/$part/shorts.otrun.log"
+    cmp "$out/$part/image.txt" <(docker image inspect openroad/orfs:asap7lock --format '{{.Id}}')
+    (cd "$arm/kit"; sha256sum -c "$out/$part/tool.sha256")
+    (cd "$out/merged/win"; sha256sum -c "$out/$part/input.sha256")
+    (cd "$out/$part/result"; sha256sum -c "$out/$part/result.sha256")
+    ln "$out/$part/result/"shorts_*.json "$out/merged/win/"
 done
 python3 - "$out/merged/win" <<'PY'
 import json,sys

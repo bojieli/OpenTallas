@@ -4,11 +4,14 @@ cd "$(dirname "$0")"
 lane=$(dirname "$PWD")
 main=$PWD/distributed.wGbX7srl
 ready() {
-    local host=$1
-    ssh -n -o ConnectTimeout=25 "$host" "grep -q '^ot-run: RAN on $host .*exit 0\$' '$lane/t74-merged-shorts/shorts.otrun.log'"
+    local host=$1 directory=${2:-t74-merged-shorts}
+    ssh -n -o ConnectTimeout=25 "$host" "grep -q '^ot-run: RAN on $host .*exit 0\$' '$lane/$directory/shorts.otrun.log'"
 }
 while [[ ! -s "$main/merged/verdict.json" ]]; do
-    if [[ -s "$main/merged/win/shorts_4.json" ]] && ready epyc8 && ready epyc9; then break; fi
+    if ready epyc8 && ready epyc9 &&
+       { [[ -s "$main/merged/win/shorts_4.json" ]] || ready epyc8 t74-merged-shorts-four; }; then
+        break
+    fi
     sleep 45
 done
 [[ ! -s "$main/merged/verdict.json" ]] || exit 0
