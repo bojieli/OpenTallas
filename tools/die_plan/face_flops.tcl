@@ -63,15 +63,18 @@ set ff_ns_stride 1; set ff_ns_inset 0
 # on exactly those diamonds (cl19: 78.5 % of the markers in the 11.6 % of bins with cell density >= 0.70; col_h9_r1: 99.9 % in one station
 # strip) while GRT rated them routable.  A register that finds no comb cell within the spiral takes the nearest free cell of the full grid
 # (counted in ff_grid_fallback).  Face (N/S) banks keep their own OT_FF_NS_ROW_STRIDE comb.
-set ff_grid_rs 1; set ff_grid_cs 1
+# DEFAULT 2 rows (QC-DRTMASS 12-06 proof, slw_su_c__cl19bb38ef cluster crop, same fresh GRT, detail-route iteration 0 at 70 %: seats as
+# placed 19746 violations; rows spread x2 5746 (-71 %); rows and columns x2 3954; columns only x2 WORSE (9605 against 6972 at 20 %), so the
+# default combs rows only.  OT_FF_GRID_STRIDE=1 restores the full-density diamond.
+set ff_grid_rs 2; set ff_grid_cs 1
 if {[info exists ::env(OT_FF_GRID_STRIDE)] && [string trim $::env(OT_FF_GRID_STRIDE)] ne ""} {
   lassign [string trim $::env(OT_FF_GRID_STRIDE)] ff_grid_rs ff_grid_cs
   if {$ff_grid_cs eq ""} { set ff_grid_cs 1 }
   foreach ff_gv [list $ff_grid_rs $ff_grid_cs] {
     if {![string is integer -strict $ff_gv] || $ff_gv < 1 || $ff_gv > 16} { error "OT_FF_GRID_STRIDE \"$::env(OT_FF_GRID_STRIDE)\": want ROWS \[COLS\], integers 1..16" }
   }
-  puts "OT_FACE_FLOPS station-grid comb: interior seats on every $ff_grid_rs row(s) x every $ff_grid_cs column(s) (OT_FF_GRID_STRIDE)"
 }
+if {$ff_grid_rs > 1 || $ff_grid_cs > 1} { puts "OT_FACE_FLOPS station-grid comb: interior seats on every $ff_grid_rs row(s) x every $ff_grid_cs column(s) (OT_FF_GRID_STRIDE; 1 = off)" }
 if {[info exists ::env(OT_FF_NS_ROW_STRIDE)]} { set ff_ns_stride $::env(OT_FF_NS_ROW_STRIDE) }
 if {[info exists ::env(OT_FF_NS_INSET_ROWS)]} { set ff_ns_inset $::env(OT_FF_NS_INSET_ROWS) }
 if {![string is integer -strict $ff_ns_stride] || $ff_ns_stride < 1 || $ff_ns_stride > 16} { error "invalid NS face row stride" }
