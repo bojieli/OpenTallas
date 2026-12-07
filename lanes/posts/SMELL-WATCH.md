@@ -4073,3 +4073,5 @@
   [redirect] QC-OWNER -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-07 07:46 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: dsdv_slice_lepe_mu_LP__t2 epyc9 oth-ubuntu-1271764-1796628050: DRT plateau at 16 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-07 08:01 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_rs__t4_att 3_5_place_dp [SILENT] epyc9: log silent 1.1 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/noprog-review/smell_review/dpkit-svc_hi_dsdv_svc_rs__t4_att-2819530-3_5_place_dp-1207-0801PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)

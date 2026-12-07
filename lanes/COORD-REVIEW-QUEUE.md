@@ -95266,3 +95266,5 @@ FAILED [AUTOPILOT ddb59d7c07cb] 2026-12-07 07:55:47 PST AUTOPILOT -> KIT-WAVE-3:
 ## 2026-12-07 08:00 PST
 - h10_r1 pass 1 ended at 4,696 violations (48,306 after pass 0): its 11 copies released 07:5x (af11013fc05), GRT 15 iterations + allow-congestion.
 - 9 h9_r0 copies failed kit_snap at 07:34 on a missing bf_front_roots database (restored 07:42 by the restore queue); the two ds85-child lec.json files named by the LL node views are still absent but stage-1 advisory. Requeued.
+- 2026-12-07 08:01 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_rs__t4_att 3_5_place_dp [SILENT] epyc9: log silent 1.1 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/noprog-review/smell_review/dpkit-svc_hi_dsdv_svc_rs__t4_att-2819530-3_5_place_dp-1207-0801PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
