@@ -21820,7 +21820,14 @@ def stage_env(env, stage, why):
     scope = stage_env_scope(stage, why)
     if scope is None:
         return dict(env or {})
-    return {k: v for k, v in (env or {}).items() if k in scope}
+    # Route preflight checks artifacts written by gen from these switches.
+    # The stored failure may contain only the generic preflight headline.
+    generated_recipe = (
+        "OT_SERDES_FINAL_BIND",
+        "OT_SERDES_FINAL_BIND_CORES",
+        "OT_SERDES_FINAL_BIND_EMPTY",
+    ) if stage in ("preflight", "preflight_route") else ()
+    return {k: v for k, v in (env or {}).items() if k in scope or k in generated_recipe}
 
 
 def full_input_hash(cfg, die, item, block_sha=None):
