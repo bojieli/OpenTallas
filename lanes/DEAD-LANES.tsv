@@ -47,7 +47,9 @@ LEAF-REG			-	2026-12-07 05:14	dead	COORD	no heartbeat, no recent distinct post o
 LEC-NEW			-	2026-12-06 07:11	dead	COORD	no heartbeat, no recent distinct post or job
 LI-AUDIT			-	2026-12-06 07:40	dead	COORD	no heartbeat, no recent distinct post or job
 LI-RESETORIGIN			-	2026-12-06 09:25	dead	COORD	no heartbeat, no recent distinct post or job
+NOPROG-WATCHDOG			-	2026-12-07 08:00	dead	COORD	no heartbeat, no recent distinct post or job
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent distinct post or job
+PARK-STALE			-	2026-12-07 07:17	dead	COORD	no heartbeat, no recent distinct post or job
 PV-ELASTIC-KITS-wt			-	2026-12-06 08:07	dead	COORD	no heartbeat, no recent distinct post or job
 PV-ELASTIC			-	2026-12-06 21:05	dead	COORD	no heartbeat, no recent distinct post or job
 QC-INTEGRATOR	QC		-	2026-12-06 18:29	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -56,6 +58,7 @@ RETIRE-FIX			-	2026-12-06 12:17	dead	COORD	no heartbeat, no recent distinct post
 RTLSTAGES			-	2026-12-06 09:44	dead	COORD	no heartbeat, no recent distinct post or job
 SERDES-CENSUS			-	2026-12-06 07:24	dead	COORD	no heartbeat, no recent distinct post or job
 SERDES-ECO-STG			-	2026-12-07 00:58	dead	COORD	no heartbeat, no recent distinct post or job
+SPINE-H10			-	2026-12-07 07:09	dead	COORD	no heartbeat, no recent distinct post or job
 SVC-RTLSTAGES			-	2026-12-06 12:55	dead	COORD	no heartbeat, no recent distinct post or job
 SVC2			-	2026-12-06 21:11	dead	COORD	no heartbeat, no recent distinct post or job
 TILES2			-	2026-12-07 00:05	dead	COORD	no heartbeat, no recent distinct post or job
@@ -311,7 +314,6 @@ CODEX3-PAIRABS			-	2026-12-07 01:38	dead	COORD	no heartbeat, no recent distinct 
 CODEX3-PVREAL			-	2026-12-07 03:23	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-QCNKH			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-QCSUC			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
-CODEX3-SPINE			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
 COL-ABUT			-	2026-12-05 08:32	dead	COORD	no heartbeat, no recent distinct post or job
 COL-CENSUS-1119			-	2026-11-19 21:55	dead	COORD	no heartbeat, no recent distinct post or job
 COL-D2-RESUME			-	2026-12-05 17:35	dead	COORD	no heartbeat, no recent distinct post or job
@@ -330,6 +332,7 @@ COL-TILES			-	2026-12-06 03:26	dead	COORD	no heartbeat, no recent distinct post 
 COL3-PG			-	2026-12-05 11:00	dead	COORD	no heartbeat, no recent distinct post or job
 COMPOSE-KEYCLASH-R1			-	2026-11-28 19:30	dead	COORD	no heartbeat, no recent distinct post or job
 CONG-ARCH			-	2026-12-04 06:33	dead	COORD	no heartbeat, no recent distinct post or job
+CONG-CLASS			-	2026-12-07 08:01	dead	COORD	no heartbeat, no recent distinct post or job
 CONGEST-CENSUS			-	2026-12-06 19:53	dead	COORD	no heartbeat, no recent distinct post or job
 COORD-MOVE			-	2026-12-06 21:43	dead	COORD	no heartbeat, no recent distinct post or job
 COORD-REVIEW-QUEUE			-	2026-11-20 04:07	dead	COORD	no heartbeat, no recent distinct post or job
@@ -812,6 +815,7 @@ FLEET-WATCH-R5	FLEET		-	2026-11-21 06:35	dead	COORD	no heartbeat, no recent dist
 FLEET-WATCH-R6	FLEET		-	2026-11-21 20:53	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-R7	FLEET		-	2026-11-21 13:08	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-R8	FLEET		-	2026-12-04 19:00	dead	COORD	no heartbeat, no recent distinct post or job
+FLEET	FLEET		-	2026-12-07 07:25	dead	COORD	no heartbeat, no recent distinct post or job
 FLOW-CANARY-1121			-	2026-11-21 10:22	dead	COORD	no heartbeat, no recent distinct post or job
 FLOW-CANARY-R2			-	2026-11-25 03:30	dead	COORD	no heartbeat, no recent distinct post or job
 FLOW-CANARY-R3			-	2026-12-01 01:56	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2031,6 +2035,7 @@ S81-SERDES-R2	S81		-	2026-11-17 04:51	dead	COORD	no heartbeat, no recent distinc
 S81-SERDES-R3-lane	S81		-	2026-12-03 06:56	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SERDES-R3	S81		-	2026-12-04 01:53	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SERDES-R4	S81		-	2026-12-04 02:03	dead	COORD	no heartbeat, no recent distinct post or job
+S81-SERDES-SEQHOST	S81		-	2026-12-07 07:10	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SERDES-TAPSKEW	S81		-	2026-11-25 12:07	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SERDES	S81		-	2026-12-05 16:51	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SERDESRC	S81		-	2026-12-05 16:52	dead	COORD	no heartbeat, no recent distinct post or job
