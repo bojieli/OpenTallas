@@ -1,4 +1,4 @@
-# REPLICATION.tsv 2026-12-07 07:05: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 433. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-07 07:16: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 433. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
 S81	leaf	75	2	0	73	cts 42; floorplan 13; grt 9; place 6; signoff 2	S81DISP-B-BUILDING 66; S81DISP-D-KIT-SWEPT-WHILE-ROUTE-HELD 4; S81DISP-D-INFRA-CAUSE-CAP 2	S81-BLOCKS 73
 S81	col_h9_r1	60	0	0	60	none 28; place 12; grt 7; synth 6; floorplan 5	COLUMN-TILE-COMPOSITION (spine routes, seam contra 60	S81-COLUMNS 60
