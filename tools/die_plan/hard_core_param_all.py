@@ -823,6 +823,7 @@ def check_plan(plan, bind_dir, root, files=None, defines=(), hard_params=None, o
     res = dict(mismatches=[], rows=[], macro=0, allowed=0, no_record={}, no_built=0, no_built_why={}, shared=0, not_found=0, unresolved=0, rows_checked=0, rows_total=0, no_rtl=[], unsigned=0, owner=owner, die=die)
     views = {}
     full = full_reach = None
+    typed = {}                                   # type `sources` tuple -> (index, reach)
     for tn, t in sorted(types.items()):
         if only_types and tn not in only_types:
             continue
@@ -846,6 +847,20 @@ def check_plan(plan, bind_dir, root, files=None, defines=(), hard_params=None, o
             b2 = match_rows(rows, f2)
             if sum(1 for k in b2 if b2[k]) >= sum(1 for k in by_row if by_row[k]):
                 found, by_row = f2, b2
+            # one module name may have several bodies in the tree (dsfd_bf_col: die_bind / kit / col3 kit); the scan above takes
+            # the first path. The type's own `sources` name the body its kit compiles: they come before the scan.
+            srcs = tuple(str(Path(root) / x) for x in t.get("sources") or [] if (Path(root) / x).is_file())
+            if srcs and any(not by_row[k] for k in by_row):
+                if srcs not in typed:
+                    own, _ = load_index(list(srcs), defines)
+                    ti = dict(full)
+                    ti.update(own)
+                    ti.update(idx)
+                    typed[srcs] = (ti, _reach(ti, allrow))
+                f3 = elaborate(typed[srcs][0], top, want, typed[srcs][1], extra=allrow) or []
+                b3 = match_rows(rows, f3)
+                if sum(1 for k in b3 if b3[k]) > sum(1 for k in by_row if by_row[k]):
+                    found, by_row = f3, b3
         seen = set()
         for k, row in enumerate(rows):
             if future_unsigned_view(row):

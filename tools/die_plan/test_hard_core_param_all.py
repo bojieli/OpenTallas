@@ -298,3 +298,25 @@ def test_missing_signed_view_is_not_treated_as_future_unsigned(tmp_path):
     r = A.check_plan(plan, b, None, registry=reg)
     assert r["unsigned"] == 0 and r["rows_checked"] == 1
     assert any(x["param"] == "FACE" for x in r["rows"])
+
+
+def test_type_sources_choose_between_two_bodies_of_one_wrapper_name(tmp_path):
+    # tree has two `wrap` modules; the first path has no core, the type's `sources` name the one that does
+    b = tmp_path / "bind"
+    (b / "rtl").mkdir(parents=True)
+    (b / "rtl" / "top_t.sv").write_text("module top_t (input ck); wrap u_w (.ck(ck)); endmodule\n")
+    (b / "bind.f").write_text("")
+    root = tmp_path / "tree"
+    (root / "rtl").mkdir(parents=True)
+    (root / "rtl" / "a_wrap.sv").write_text("module wrap (input ck); endmodule\n")
+    (root / "rtl" / "z_wrap3.sv").write_text("module wrap (input ck); core_c u_c (.ck(ck)); endmodule\n")
+    (root / "rtl" / "core_c.sv").write_text("module core_c #(parameter integer P = 1)(input ck); endmodule\n")
+    reg = tmp_path / "reg.json"
+    reg.write_text(json.dumps(dict(entries=[dict(module="core_c", params=dict(P=1), source="signed kit")])))
+    row = dict(inst="u_w.u_c", module="core_c", lib="physical/s81_die_views/closed_import/core_c/x_tt.lib")
+    typ = dict(module="top_t", hard_cores=[row])
+    r = A.check_plan(dict(die="s81", partition_types={"t": typ}), b, root, registry=reg, allow={})
+    assert r["not_found"] == 1
+    typ["sources"] = ["rtl/z_wrap3.sv"]
+    r = A.check_plan(dict(die="s81", partition_types={"t": typ}), b, root, registry=reg, allow={})
+    assert r["not_found"] == 0 and r["rows_checked"] == 1 and r["mismatches"] == []
