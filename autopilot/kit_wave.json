@@ -8365,6 +8365,7 @@
    "place_spill": true,
    "place_spill_note": "KW-FIX-4 08:5x: S81 generates on epyc4 (the emptiest host); unpinned async PLACE let ot-run SPILL epyc4 kits to intel2 (epyc4 memory admission dipped on fresh reservations) where they wait on the intel2 load cap -> pin PLACE to the gen host",
    "gen_hosts": [
+    "epyc14",
     "epyc8",
     "epyc9",
     "epyc10",
@@ -12309,6 +12310,7 @@
     "epyc8"
    ],
    "gen_hosts_base": [
+    "epyc14",
     "epyc8",
     "epyc9",
     "epyc10",
