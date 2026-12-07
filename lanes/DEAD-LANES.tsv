@@ -9,7 +9,6 @@ COUNT-INTEG-2			-	2026-12-06 14:51	dead	COORD	no heartbeat, no recent distinct p
 DIECLK			-	2026-12-06 08:46	dead	COORD	no heartbeat, no recent distinct post or job
 DIECLK2			-	2026-12-06 13:10	dead	COORD	no heartbeat, no recent distinct post or job
 DSDV-PG			-	2026-12-06 18:40	dead	COORD	no heartbeat, no recent distinct post or job
-ECTLK-REHARDEN			-	2026-12-06 21:20	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-UTIL	FLEET		-	2026-12-06 11:00	dead	COORD	no heartbeat, no recent distinct post or job
 FLOW-RESUME			-	2026-12-06 10:30	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-HL8	HEAD		-	2026-12-06 19:26	dead	COORD	no heartbeat, no recent distinct post or job
@@ -44,6 +43,7 @@ SPINE-H10			-	2026-12-06 19:11	dead	COORD	no heartbeat, no recent distinct post 
 SVC-ARRIVAL			-	2026-12-06 22:07	dead	COORD	no heartbeat, no recent distinct post or job
 SVC-RTLSTAGES			-	2026-12-06 12:55	dead	COORD	no heartbeat, no recent distinct post or job
 SVC2			-	2026-12-06 21:11	dead	COORD	no heartbeat, no recent distinct post or job
+TILES2			-	2026-12-07 00:05	dead	COORD	no heartbeat, no recent distinct post or job
 XTAP2			-	2026-12-06 08:22	dead	COORD	no heartbeat, no recent distinct post or job
 explorer-store-r1			-	2026-12-05 23:01	dead	COORD	no heartbeat, no recent distinct post or job
 moved			-	2026-12-06 07:23	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1781,6 +1781,7 @@ ROWGATE-FIX			-	2026-12-06 04:11	dead	COORD	no heartbeat, no recent distinct pos
 RSTXN-GUARD-1115			-	2026-11-15 21:56	dead	COORD	no heartbeat, no recent distinct post or job
 RSZ-CRASH-2200			-	2026-11-20 22:01	dead	COORD	no heartbeat, no recent distinct post or job
 RT-QUAL			-	2026-12-04 05:29	dead	COORD	no heartbeat, no recent distinct post or job
+S1-TALLY			-	2026-12-06 23:24	dead	COORD	no heartbeat, no recent distinct post or job
 S1			-	2026-12-02 08:05	dead	COORD	no heartbeat, no recent distinct post or job
 S10-SVC-R3			-	2026-12-03 09:16	dead	COORD	no heartbeat, no recent distinct post or job
 S10-SVC			-	2026-12-03 10:32	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2091,6 +2092,7 @@ TOOL-CAS			-	2026-11-29 20:48	dead	COORD	no heartbeat, no recent distinct post o
 TOOL-CLANDLIB			-	2026-12-03 18:26	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-CLKSKEW			-	2026-11-30 04:13	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-DEFAULTS			-	2026-11-30 01:46	dead	COORD	no heartbeat, no recent distinct post or job
+TOOL-DIEPG			-	2026-12-06 23:11	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-DRT0255			-	2026-12-04 05:04	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-ECO			-	2026-11-29 19:21	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-HOLD2			-	2026-12-05 03:13	dead	COORD	no heartbeat, no recent distinct post or job
