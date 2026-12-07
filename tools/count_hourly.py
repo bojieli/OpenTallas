@@ -10,8 +10,10 @@ Otherwise release_tree_plan.py --force.  A scan that fails or leaves the cache u
 systemctl and the journal show it; a gap in the file stays a true gap.  The row has the same shape as the hand rows, with
 'auto' at the end; an hour already holding the same counts gets no new row.  Reads only; it credits nothing.
 """
+import base64
 import fcntl
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -55,18 +57,47 @@ def _count_alias():
 count_alias = _count_alias()
 
 
+def row_record(listing, f):
+    """the sign-off record of INDEX row f: the listing's by-meta body, the record body by id (hash-checked) or by the file the row
+    names (listing['agidock_record_blobs']), the tier report's verified cache, the signed store.  None = unreadable."""
+    meta, rid = f[9] if len(f) > 9 else "", f[3]
+    for key in ("agidock_count_signoffs", "agidock_signoffs"):
+        rec = (listing.get(key) or {}).get(meta)
+        if isinstance(rec, dict):
+            return rec
+    blobs = listing.get("agidock_record_blobs") or {}
+    raws = []
+    try:
+        for k in (rid, "meta:" + meta):
+            if k in blobs:
+                raw = gzip.decompress(base64.b64decode(blobs[k]))
+                if k != rid or hashlib.sha256(raw).hexdigest() == rid:
+                    raws.append(raw)
+        if len(rid) == 64:
+            p = STATE / "tier_record_cache" / (rid + ".json.gz")
+            if p.exists():
+                raw = gzip.decompress(p.read_bytes())
+                if hashlib.sha256(raw).hexdigest() == rid:
+                    raws.append(raw)
+        for raw in raws:
+            rec = json.loads(raw)
+            if isinstance(rec, dict):
+                return rec
+    except (OSError, EOFError, ValueError):
+        pass
+    if len(rid) == 64:
+        try:
+            with gzip.open(Path(COORD) / "signed-store" / "records" / rid[:2] / (rid + ".json.gz"), "rt") as fh:
+                import signed_store
+                return signed_store.unblob(json.load(fh).get("signoff_json"))
+        except Exception:  # noqa: BLE001
+            pass
+    return None
+
+
 def merged_drc_pending(listing, f, done):
     """OWNER 11-30: True when the INDEX row f is a new block with hard-core macros and has no merged-layout DRC PASS"""
-    meta, rec = f[9] if len(f) > 9 else "", None
-    for key in ("agidock_count_signoffs", "agidock_signoffs"):
-        rec = rec or (listing.get(key) or {}).get(meta)
-    if rec is None and len(f[3]) == 64:
-        try:
-            with gzip.open(Path(COORD) / "signed-store" / "records" / f[3][:2] / (f[3] + ".json.gz"), "rt") as fh:
-                import signed_store
-                rec = signed_store.unblob(json.load(fh).get("signoff_json"))
-        except Exception:  # noqa: BLE001 - no record: nothing known about its macros
-            rec = None
+    rec = row_record(listing, f)
     if rec is None and len(f) > 11 and "record verdict NOT SIGNED" in f[11]:
         # GATE-HOLES 12-05: a fresh export of a NOT SIGNED record whose sign-off is not readable yet (listing / store lag) is
         # not counted on its row text; it waits for the record (or a merged-DRC PASS row)
@@ -257,6 +288,10 @@ def index_rows(index_json, honour_holds=True):
         f = ln.split("\t")
         if len(f) > 10 and merged_drc_pending(a, f, done):
             continue
+        # S1-TALLY 12-06: a row whose sign-off record nobody can read is not a signed unit.  Applied only when the listing carries
+        # record bodies: a listing whose body fetch failed must not drop the count.
+        if len(f) > 11 and a.get("agidock_record_blobs") and row_record(a, f) is None:
+            continue
         if len(f) > 11 and "TIER-ROUTED[" in f[11] and "NOT signed off" in f[11]:
             continue      # COUNT-EXPORT 12-06: a stage-1 routed export of a NOT SIGNED record is a routed-tier row, never a signed unit
         if len(f) > 10 and f[0] in INDEX_DIES and f[7] not in revoked and (f[3] or "%s/%s" % (f[0], f[1])) not in held and "INDEXROW:%s/%s" % (f[0], f[1]) not in held and f[10].startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
@@ -269,12 +304,14 @@ def any_plan_members(cache, rows):
     deferred = name or VARIANT-stripped name is a type / type module / hard core of that die's current plan that is NOT signed there (the re-sign backlog);
     retired  = no current-plan name at all (old-plan units: QC sta_region_nb0_*, S81 ot_s81_svc_*, KV hub-C split children) that will never be re-signed.
     Units already signed on the current plan are in neither. Each bucket maps (die, base name) to the archived kinds."""
-    plan_k, signed_k = {}, {}
+    plan_k, signed_k, mod_t = {}, {}, {}
     for e in (cache.get("plans") or {}).values():
         k = plan_k.setdefault(e.get("die"), set())
         sk = signed_k.setdefault(e.get("die"), set())
         for t, m in (e.get("plan_types") or {}).items():
             k.add(t); k.add(m)
+            if m and m != t:
+                mod_t.setdefault((e.get("die"), m), []).append(t)
         for x in (e.get("hard_cores") or []):
             k.add(x)
         for x in list(e.get("signed_types") or {}) + list(e.get("signed_cores") or {}) + list(e.get("signed_designs") or {}):
@@ -290,6 +327,10 @@ def any_plan_members(cache, rows):
             el = base = alias[die, base]
         sk, pk = signed_k.get(die, set()), plan_k.get(die, set())
         if el in sk or base in sk:
+            continue
+        # a unit archived under its plan MODULE name is that type (main COUNT-PRIVATE-1124): once a type of the module is signed it
+        # is not a second unit in the re-sign backlog
+        if any(t in sk for t in mod_t.get((die, el), []) + mod_t.get((die, base), [])):
             continue
         bucket = dfr if (el in pk or base in pk) else ret
         bucket.setdefault((die, base), set()).add(kind)
