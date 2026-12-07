@@ -21,10 +21,10 @@
   "GDS numbers M10..M14 = 110,120,130,140,150 /0 (pin /251, label /2); cuts V10..V14 = 115..155 /0.",
   "KLayout DRC: added width / spacing rules only for M10-M14 (no end-of-line, area or enclosure deck above M9).",
   "OpenRCX has NO rules above M9: a stack14 kit sets RCX_RULES empty (final report uses estimates). Stage 2 extraction is NOT built.",
-  "Die PG reaches a block's M7 straps by via stacks: one per M7 strap per 4.32 um, a (strap width) x 0.20 um pad on every block signal layer from M8 up; the die clock reaches each block tap pin by a 0.40 x 0.40 um pad on M10 and up.  IR drop of thick-only die PG is NOT analysed."
+  "Die PG reaches a block's M7 straps by via stacks: one per M7 strap per 4.32 um, a (strap width) x 0.20 um pad on every block signal layer from M8 up; x = the block's OWN M7 strap positions (core origin + stripe offset), y = 2.16 + 4.32k with 4.411 <= y <= H - 4.411; the die clock reaches each block tap pin (M7 in exported views) by a 0.40 x 0.40 um pad on M8 and up. IR drop of thick-only die PG is NOT analysed.  Views routed before stack14 hold M8 under the pad sites and cannot take stacks."
  ],
  "sha256": {
-  "stack14.lef": "c4237645b2a54ac3718f880f66263057e9cc104b716a0cbdc10eac056a675192",
+  "stack14.lef": "c9a7acd72aee023b311d49d4e2c2101850f49fa6b1d087d24837e5ec5ae24f56",
   "stack14.lyt": "abcaa0b8563722b25c819b6aa95e29a3bb3b280593c87665943a153798b81367",
   "stack14.lydrc": "bbf6df03fbf2273fcf06cb95830463fbe5edf6b013c9581466d690138d70bb6e"
  }

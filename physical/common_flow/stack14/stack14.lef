@@ -6,7 +6,7 @@
 # ASSUMPTION: GDS numbers M10..M14 = 110,120,130,140,150 /0 (pin /251, label /2); cuts V10..V14 = 115..155 /0.
 # ASSUMPTION: KLayout DRC: added width / spacing rules only for M10-M14 (no end-of-line, area or enclosure deck above M9).
 # ASSUMPTION: OpenRCX has NO rules above M9: a stack14 kit sets RCX_RULES empty (final report uses estimates). Stage 2 extraction is NOT built.
-# ASSUMPTION: Die PG reaches a block's M7 straps by via stacks: one per M7 strap per 4.32 um, a (strap width) x 0.20 um pad on every block signal layer from M8 up; the die clock reaches each block tap pin by a 0.40 x 0.40 um pad on M10 and up.  IR drop of thick-only die PG is NOT analysed.
+# ASSUMPTION: Die PG reaches a block's M7 straps by via stacks: one per M7 strap per 4.32 um, a (strap width) x 0.20 um pad on every block signal layer from M8 up; x = the block's OWN M7 strap positions (core origin + stripe offset), y = 2.16 + 4.32k with 4.411 <= y <= H - 4.411; the die clock reaches each block tap pin (M7 in exported views) by a 0.40 x 0.40 um pad on M8 and up. IR drop of thick-only die PG is NOT analysed.  Views routed before stack14 hold M8 under the pad sites and cannot take stacks.
 # BSD 3-Clause License
 # 
 # Copyright 2020 Lawrence T. Clark, Vinay Vashishtha, or Arizona State

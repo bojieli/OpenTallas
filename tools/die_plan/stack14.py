@@ -28,6 +28,7 @@ RC = {"H": ("8.44765E-03", "1.03962E-01"), "V": ("8.89556E-03", "9.28446E-02")} 
 THICK_RC = ("6.11000E-05", "2.00000E-01")                                          # 0.022 ohm/sq / 0.36 um; C assumed
 VIA_R = {"V9": "6.30000E-03", "V10": "6.30000E-03", "V11": "6.30000E-03", "V12": "1.00000E-03", "V13": "5.00000E-04"}
 STACK_Y_PITCH, STACK_Y_OFF, STACK_H, TAP_HALF = 4.32, 2.16, 0.20, 0.20             # um
+STACK_Y_EDGE = 4.411          # DIE-ASSEMBLY 12-07: no PG stack site closer than this to the block's S / N edge
 ASSUMPTIONS = [
     "No foundry or ASAP7 rule, RC or GDS layer exists above M9; every value below is invented for academic validation.",
     "M10 (H), M11 (V), M12 (H): copies of the ASAP7 M8 / M9 rules (pitch 80 nm, width 40, spacing 40, cut 40 / spacing 57), "
@@ -39,8 +40,9 @@ ASSUMPTIONS = [
     "KLayout DRC: added width / spacing rules only for M10-M14 (no end-of-line, area or enclosure deck above M9).",
     "OpenRCX has NO rules above M9: a stack14 kit sets RCX_RULES empty (final report uses estimates). Stage 2 extraction is NOT built.",
     "Die PG reaches a block's M7 straps by via stacks: one per M7 strap per 4.32 um, a (strap width) x 0.20 um pad on every block "
-    "signal layer from M8 up; the die clock reaches each block tap pin by a 0.40 x 0.40 um pad on M10 and up.  IR drop of thick-only "
-    "die PG is NOT analysed.",
+    "signal layer from M8 up; x = the block's OWN M7 strap positions (core origin + stripe offset), y = 2.16 + 4.32k with "
+    "4.411 <= y <= H - 4.411; the die clock reaches each block tap pin (M7 in exported views) by a 0.40 x 0.40 um pad on M8 and up. "
+    "IR drop of thick-only die PG is NOT analysed.  Views routed before stack14 hold M8 under the pad sites and cannot take stacks.",
 ]
 
 
@@ -195,25 +197,40 @@ def keepout_tcl(straps, taps, max_layer=SIGNAL_TOP):
     layers = names[:names.index(max_layer) + 1] if max_layer in names else []
     if not layers:
         return ""
-    over = [n for n in layers if n not in ("M8", "M9")]
     pts = " ".join("{%.3f %.3f}" % p for p in taps)
-    return ("\n# STACK14 BEGIN %s: die PG via-stack sites on the M7 straps and die clock pads over the taps (stack14.py keepout)\n"
-            "set s14_blk [ord::get_db_block]\nset s14_u [$s14_blk getDbUnitsPerMicron]\n"
-            "set s14_d [$s14_blk getDieArea]\nset s14_n 0\n"
-            "proc s14_obs {blk u layers x0 y0 x1 y1} {\n  foreach n $layers {\n"
-            "    odb::dbObstruction_create $blk [[ord::get_db_tech] findLayer $n] [expr {round($x0*$u)}] [expr {round($y0*$u)}] "
-            "[expr {round($x1*$u)}] [expr {round($y1*$u)}] } }\n"
-            "for {set x0 %g} {$x0*$s14_u < [$s14_d xMax]} {set x0 [expr {$x0 + %g}]} {\n"
-            "  foreach dx {0.0 %g} {\n    set x [expr {$x0 + $dx}]\n    if {($x + %g)*$s14_u > [$s14_d xMax]} continue\n"
-            "    for {set y %g} {($y + %g)*$s14_u < [$s14_d yMax]} {set y [expr {$y + %g}]} {\n"
-            "      s14_obs $s14_blk $s14_u {%s} [expr {$x - %g}] [expr {$y - %g}] [expr {$x + %g}] [expr {$y + %g}]\n"
-            "      incr s14_n } } }\n"
-            "foreach p {%s} {\n  lassign $p x y\n  s14_obs $s14_blk $s14_u {%s} [expr {$x - %g}] [expr {$y - %g}] [expr {$x + %g}] "
-            "[expr {$y + %g}] }\n"
-            'puts "STACK14 keepout: $s14_n PG stack sites on %s, %d clock tap pads on %s"\n# STACK14 END\n'
-            % (VERSION, off, pitch, w + sp, w / 2, STACK_Y_OFF, STACK_H / 2, STACK_Y_PITCH, " ".join(layers), w / 2, STACK_H / 2,
-               w / 2, STACK_H / 2, pts if over else "", " ".join(over), TAP_HALF, TAP_HALF, TAP_HALF, TAP_HALF,
-               " ".join(layers), len(taps) if over else 0, " ".join(over) or "-"))
+    names = " ".join(layers)
+    t = [
+        "",
+        "# STACK14 BEGIN %s: die PG via-stack sites on this block's M7 straps and die clock pads over the M7 tap pins" % VERSION,
+        "set s14_blk [ord::get_db_block]",
+        "set s14_u [$s14_blk getDbUnitsPerMicron]",
+        "set s14_d [$s14_blk getDieArea]",
+        "# pdngen measures the stripe offset from the CORE origin",
+        "set s14_cx [expr {double([[$s14_blk getCoreArea] xMin]) / $s14_u}]",
+        "set s14_xm [expr {double([$s14_d xMax]) / $s14_u}]",
+        "set s14_ym [expr {double([$s14_d yMax]) / $s14_u}]",
+        "set s14_n 0",
+        "proc s14_obs {blk u layers x0 y0 x1 y1} {",
+        "  foreach n $layers {",
+        "    odb::dbObstruction_create $blk [[ord::get_db_tech] findLayer $n] [expr {round($x0*$u)}] [expr {round($y0*$u)}] "
+        "[expr {round($x1*$u)}] [expr {round($y1*$u)}] } }",
+        "for {set x0 [expr {$s14_cx + %g}]} {$x0 < $s14_xm} {set x0 [expr {$x0 + %g}]} {" % (off, pitch),
+        "  foreach dx {0.0 %g} {" % (w + sp),
+        "    set x [expr {$x0 + $dx}]",
+        "    if {$x + %g > $s14_xm} continue" % (w / 2),
+        "    for {set y %g} {$y <= $s14_ym - %g} {set y [expr {$y + %g}]} {" % (STACK_Y_OFF, STACK_Y_EDGE, STACK_Y_PITCH),
+        "      if {$y < %g} continue" % STACK_Y_EDGE,
+        "      s14_obs $s14_blk $s14_u {%s} [expr {$x - %g}] [expr {$y - %g}] [expr {$x + %g}] [expr {$y + %g}]"
+        % (names, w / 2, STACK_H / 2, w / 2, STACK_H / 2),
+        "      incr s14_n } } }",
+        "foreach p {%s} {" % pts,
+        "  lassign $p x y",
+        "  s14_obs $s14_blk $s14_u {%s} [expr {$x - %g}] [expr {$y - %g}] [expr {$x + %g}] [expr {$y + %g}] }"
+        % (names, TAP_HALF, TAP_HALF, TAP_HALF, TAP_HALF),
+        'puts "STACK14 keepout: $s14_n PG stack sites and %d clock tap pads on %s"' % (len(taps), names),
+        "# STACK14 END",
+        ""]
+    return "\n".join(t)
 
 
 def _rewrite(p, new, ref):

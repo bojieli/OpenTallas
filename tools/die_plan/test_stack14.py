@@ -84,3 +84,5 @@ def test_block_keeps_its_own_max_layer(tmp_path):
     S.patch(k, [(1.0, 1.0)], max_layer="M9")
     pdn = (k / "pdn.tcl").read_text()
     assert "MAX_ROUTING_LAYER = M9" in (k / "config.mk").read_text() and "{M8 M9}" in pdn and "M10" not in pdn
+    # sites follow the pdngen core origin and stay inside the S / N edge margin; clock pads start at M8
+    assert "getCoreArea" in pdn and "$s14_cx + 8.448" in pdn and "$y < 4.411" in pdn and "$s14_ym - 4.411" in pdn
