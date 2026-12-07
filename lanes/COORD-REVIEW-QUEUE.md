@@ -90521,3 +90521,4 @@ epyc8: oth-ubuntu-2980565-1796534594.scope,codex3-spine-flat-export-col_h10_r0_p
 epyc9: ok
 epyc10: ok
 epyc13: ok
+- 2026-12-06 23:25 PST PROOF [STRETCH] gap 1000 um, real 75-type leaf plan, intel2:/srv/opentallas-scratch2/claude/STRETCH/proof/g1000: stretch rc 1 in 2237 s (rt /srv/opentallas-scratch2/claude/rt/7012fa4d3842), strict mode wrote nothing: reset post-step: resite: ot_s81sl_leaf__t55: ResetError: reset tree: taps [0, 1, 2, 3, 4] unreachable through free relay sites within 155 um;reset post-step: resite: ot_s81sl_leaf__t56: ResetError: reset tree: taps [0, 1, 2, 3, 4] unreachable through free relay sites within 155 um;die_frame_stretch: 61 stale derived row(s) would be left in the plan, nothing written (report: /srv/opentallas-scratch2/claude/STRETCH/proof/g1000/report.json; --provisional writes it for a discriminator run); ; rerunning with --provisional
