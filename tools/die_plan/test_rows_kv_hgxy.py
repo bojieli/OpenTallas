@@ -76,6 +76,9 @@ def test_family_regex_grows_another_family_in_y_only():
                "partitions": [{"name": "pv0", "type": "kv3_pv_x", "origin_um": [0.0, 0.0], "orient": "R0"}], "ports": []}
         cuts = [[], [(565.92, 155.52)]]
         assert X.die_cuts(raw, lambda tn: cuts) == [[], [(565.92, 155.52)]]
+        wide = dict(raw, partition_types=dict(raw["partition_types"], kv3_pv_w={"outline_um": [2160.0, 1520.64]}),
+                    partitions=raw["partitions"] + [{"name": "pvw", "type": "kv3_pv_w", "origin_um": [0.0, 1520.64], "orient": "R0"}])
+        assert X.die_cuts(wide, lambda tn: cuts)[0] == []      # overlapping x spans are no conflict when nobody cuts x
         new, rep = X.stretch(raw, lambda tn: cuts, retap=False)
         assert not rep["placement_errors"] and not rep["hg_outline_errors"]
         nt = new["partition_types"][new["partitions"][0]["type"]]

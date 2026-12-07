@@ -40,6 +40,8 @@ def die_cuts(raw, cuts_of):
             continue
         c, wh, o = cuts_of(p["type"]), pt[p["type"]]["outline_um"], p.get("orient", "R0")
         for ax in (0, 1):
+            if not c[ax]:            # a family cut on one axis only (PV: y gaps) claims no band on the other axis
+                continue
             x0 = p["origin_um"][ax]
             flip = o in DF.FLIP[ax]
             lst = tuple(sorted((round(x0 + (wh[ax] - v if flip else v), 6), add) for v, add in c[ax]))
