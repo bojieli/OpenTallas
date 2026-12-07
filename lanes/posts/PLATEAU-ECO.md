@@ -34,3 +34,4 @@
 - 2026-12-07 04:03 PST DRT-END-EARLY epyc10 2721853 oth-ubuntu-2721194-1796490091: 6 violations, route ends after the running iteration; not armed: no usable kit path
 - 2026-12-07 04:18 PST DRT-END-EARLY epyc10 2721853 oth-ubuntu-2721194-1796490091: 6 violations, route ends after the running iteration; not armed: no usable kit path
 - 2026-12-07 04:32 PST DRT-END-EARLY epyc10 2721853 oth-ubuntu-2721194-1796490091: 6 violations, route ends after the running iteration; not armed: no usable kit path
+- 2026-12-07 04:48 PST DRT-END-EARLY epyc10 2721853 oth-ubuntu-2721194-1796490091: 6 violations, route ends after the running iteration; not armed: no usable kit path
