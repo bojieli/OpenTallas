@@ -1,14 +1,16 @@
 {
- "base": "qkd_kvs_ctl/base.lef",
+ "base": "base.lef",
  "base_sha256": "a2df4fbd0f8428d0677ef48284f5c8933e53c4586bd4e7e3a01bf0136d98c1aa",
- "detail": "qkd_kvs_ctl/exact_b0.lef",
- "out": "qkd_kvs_ctl/qkd_kvs_ctl.lef",
- "out_sha256": "ffe47ee3b802b97da8107fe1ee6df834677b6960b724714a1b57c40db3175252",
+ "detail": "detail_b0.lef",
+ "out": "detail67w.lef",
+ "out_sha256": "456358405f2dea578d5a6d939e8beb0e532dcd08daa7677aa51e515705e87a8f",
  "layers_detailed": [
-  "M9"
+  "M6",
+  "M7"
  ],
  "rects": {
-  "M9": 0
+  "M6": 26589,
+  "M7": 10938
  },
  "pin_clear_um": null,
  "pin_clear": null,
@@ -30,19 +32,6 @@
   "top_layer": "M7",
   "clear_um": 0.05,
   "windows": {
-   "ck": {
-    "layer": "M5",
-    "rect": [
-     184.712,
-     184.52,
-     186.76,
-     187.0
-    ],
-    "layers": [
-     "M6",
-     "M7"
-    ]
-   },
    "rst_n": {
     "layer": "M5",
     "rect": [
@@ -59,27 +48,27 @@
   },
   "cut": {
    "M6": {
-    "rects_cut": 1,
-    "um2_cut": 5.894464,
-    "exact_added": 46,
-    "exact_um2": 2.516864
+    "rects_cut": 23,
+    "um2_cut": 1.187904,
+    "exact_added": 23,
+    "exact_um2": 1.187904
    },
    "M7": {
-    "rects_cut": 1,
-    "um2_cut": 5.894464,
-    "exact_added": 3,
-    "exact_um2": 0.134336
+    "rects_cut": 2,
+    "um2_cut": 0.099936,
+    "exact_added": 2,
+    "exact_um2": 0.099936
    }
   },
-  "window_detail": "qkd_kvs_ctl/exact_b0.lef",
+  "window_detail": "detail_b0.lef",
   "window_detail_sha256": "10482b046a96f444fd8923ac373aed8febcd1059b70aa8a51cd0cd810e396693",
   "window_detail_pins_equal_base": true
  },
+ "bloat_factor": 0,
+ "splice_base_sha256": "ffe47ee3b802b97da8107fe1ee6df834677b6960b724714a1b57c40db3175252",
  "probe": {
-  "tool": "porous_views.py probe (TritonRoute pin_access of the view alone, openroad/orfs:asap7lock)",
+  "tool": "porous_views.py probe (TritonRoute pin_access of the view alone, openroad/orfs:asap7lock-ot6)",
   "verdict": "PASS",
-  "base_verdict": "FAIL DRT-0073 ck",
-  "dir": "epyc8 /srv/opentallas-scratch2/claude/flow-obs-gcell-r2/probe/s_qkd_kvs_ctl"
- },
- "note": "static access_report still lists rst_n (pessimistic model); the TritonRoute probe of this LEF passes every signal pin"
+  "dir": "epyc7 /srv/opentallas-scratch2/claude/ORPHANS/views/qkd_kvs_ctl/probe; log lanes/evidence/ORPHANS/probe.log"
+ }
 }

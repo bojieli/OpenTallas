@@ -31,9 +31,9 @@
  },
  "qkd_kvs_ctl.lef": {
   "base_sha256": "a2df4fbd0f8428d0677ef48284f5c8933e53c4586bd4e7e3a01bf0136d98c1aa",
-  "sha256": "ffe47ee3b802b97da8107fe1ee6df834677b6960b724714a1b57c40db3175252",
-  "md5": "3b64e0e4043c62b83c7e51ca5992a4ad",
-  "source": "FLOW-OBS-GCELL-R2 11-21 DRT-0073 (fleet pin-access scan, KV kv3_hub_C D26 kit): ck is an interior 0.048-um M5 pin under the full M1-M7 blanket OBS; TritonRoute finds no access point in the view alone. abstract_detail.py splice --layers M9 (no layer replaced) --pin-window-um 1.0 --window-detail exact_b0 --top-layer M7: windows on ck and rst_n replace the M6/M7 blanket by the exact metal of the bloat-0 export of the signed routed ODB (signed-export-1114/qwen_kvsys/qkd_kvs_ctl/6_final.odb); pins, SIZE, PG and M1-M5 OBS byte-identical. Probe of the corrected view: PASS (0 DRT-0073). Netlist, Liberty, LEC untouched; receipt qkd_kvs_ctl.splice.json"
+  "sha256": "456358405f2dea578d5a6d939e8beb0e532dcd08daa7677aa51e515705e87a8f",
+  "md5": "87a806d98b621c7ff28863b8e4a4f6a0",
+  "source": "ORPHANS 12-07 (signed ODB a210638ca7): M6/M7 OBS = exact metal of the signed ODB (replaces the 11-21 pin-window correction, which it contains); M5 PG pins; static reach 85/85 85/85 (was 0/85). Netlist and Liberty untouched."
  },
  "ot_s81hd_he_epc.lef": {
   "base_sha256": "749af4baf9cb24ecdb3bdcf45e4dd66cd452b50e7069507756775f3b0660b04c",
@@ -52,5 +52,17 @@
   "source": "DSDV-PG 12-06 PWR-PRECHECK UNPOWERED (gunit__t1): the signed view carried one blanket OBS rect on M6 over M5 supply pins, so no tile strap or pg_macro_jog could reach them; abstract_detail.py splice (bloat 0) of the SAME signed routed ODB replaces only the M6 OBS with the exact metal (M6 114820 rects); check_ok, pins identical; receipt dsdv_gunit_l1f_bf.splice.json. Static plan-stage pg_precheck: UNPOWERED -> PARTIAL.",
   "sha256": "3f280d68d3da95bd9ca6cc467ee7d892a86b4d5d20216c0809a61077fa3dd342",
   "md5": "da63829681195d4117c0b4985f806bb7"
+ },
+ "qkd_ahub.lef": {
+  "base_sha256": "47752058bbde46b826838824a8232553be62de539fdb9566c7a1f824d3c2758d",
+  "sha256": "096f2bd047b8924d3f1e79ada4cd5ec76ecceb566b5c5793a7aea08a649008c4",
+  "md5": "8d0f788996525da159a00460839861a4",
+  "source": "ORPHANS 12-07 (signed ODB 00bf38a3f4): M6/M7 OBS = exact metal of the signed ODB, own M6 supply straps published as PG pins (abstract_pg_top); static reach VDD 151/151 VSS 148/151 (was 0/330). Netlist and Liberty untouched."
+ },
+ "qkd_hr_core_peer.lef": {
+  "base_sha256": "a7f9664e5f840273a5ca1bad33895cc47e7a53273977355df0ea96cdfe04f443",
+  "sha256": "58bb631100410c2d840875cf55ac820cd7cc954f0db3d7451ce2d0849e57b3de",
+  "md5": "e635371317c302c280674873541e4172",
+  "source": "ORPHANS 12-07 (signed ODB 8ef3c88665): M6/M7 OBS = exact metal of the signed ODB (was PDN-0006 in kv3_hub_Wi); M5 PG pins; static reach 70/70 70/70. Netlist and Liberty untouched."
  }
 }

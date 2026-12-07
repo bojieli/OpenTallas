@@ -1,0 +1,35 @@
+{
+ "base": "base.lef",
+ "base_sha256": "a7f9664e5f840273a5ca1bad33895cc47e7a53273977355df0ea96cdfe04f443",
+ "detail": "detail_b0.lef",
+ "out": "detail67.lef",
+ "out_sha256": "58bb631100410c2d840875cf55ac820cd7cc954f0db3d7451ce2d0849e57b3de",
+ "layers_detailed": [
+  "M6",
+  "M7"
+ ],
+ "rects": {
+  "M6": 17387,
+  "M7": 6649
+ },
+ "pin_clear_um": null,
+ "pin_clear": null,
+ "pg_pin_layers": {
+  "VSS": [
+   "M5"
+  ],
+  "VDD": [
+   "M5"
+  ]
+ },
+ "detail_pins_equal_base": true,
+ "check_ok": true,
+ "problems": [],
+ "bloat_factor": 0,
+ "splice_base_sha256": "a7f9664e5f840273a5ca1bad33895cc47e7a53273977355df0ea96cdfe04f443",
+ "probe": {
+  "tool": "porous_views.py probe (TritonRoute pin_access of the view alone, openroad/orfs:asap7lock-ot6)",
+  "verdict": "PASS",
+  "dir": "epyc7 /srv/opentallas-scratch2/claude/ORPHANS/views/qkd_hr_core_peer/probe; log lanes/evidence/ORPHANS/probe.log"
+ }
+}

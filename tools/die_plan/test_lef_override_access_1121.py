@@ -11,7 +11,7 @@ import abstract_detail as AD
 import lef_override as LO
 
 ROOT = Path(__file__).resolve().parents[2]
-CASES = [("qkd_kvs_ctl.lef", None, ["M9"]),
+CASES = [("qkd_kvs_ctl.lef", None, ["M6", "M7"]),
          ("ot_s81hd_he_epc.lef", "physical/die_plan/s81_head/plan_of_record/l48hp1_h2/views/ot_s81hd_he_epc.lef", ["M5", "M6", "M7"])]
 # exact-abstract form (C-MERGED-DRC 11-30): the core's own pin-stack metal is PIN geometry too, so the base pins are kept and extended
 EXACT = {"ot_s81hd_he_epc.lef"}
