@@ -357,7 +357,7 @@ def precache_obstructions(insts, xs, ys, layers, band, cache, workers=12, progre
             continue
         orient = str(inst.getOrient())
         key = master.getLib().getId(), master.getId(), orient
-        if key not in seen:
+        if key not in seen and key not in cache:
             seen.add(key)
             _PRECACHE.append((key, master, orient, layers))
     if not _PRECACHE:
@@ -468,7 +468,7 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
     for o in block.getObstructions():
         b = o.getBBox()
         add(b.getTechLayer().getName(), (b.xMin(), b.yMin(), b.xMax(), b.yMax()))
-    obstruction_cache = {}
+    obstruction_cache = R.OBS_ARRAYS
     progress(f'nets done {st["nets"]}; seam blockers')
     precache_obstructions(block.getInsts(), xs, ys, layers, band, obstruction_cache, progress=progress)
     for k_inst, i in enumerate(block.getInsts()):
@@ -617,6 +617,10 @@ def plan():
     (out / 'seams.json').write_text(json.dumps([s for s in seams]))
     (out / 'tiles.json').write_text(json.dumps(man, indent=1))
     print('DRD_SEAMS', json.dumps(st), 'tiles', len(pick), '/', tiles_with_work, flush=True)
+    started = time.time()
+    precache_obstructions(block.getInsts(), xs, ys, {n for n, l in layers.items()}, dbu, R.OBS_ARRAYS,
+                          progress=lambda what: None)
+    print(f'DRD_PROGRESS obstruction arrays {len(R.OBS_ARRAYS)} {time.time() - started:.0f}s', flush=True)
     started = time.time()
     for inst in block.getInsts():          # read each master's OBS layer set once, before the cut forks
         R.obs_layers(inst.getMaster())

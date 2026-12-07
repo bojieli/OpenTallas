@@ -143,6 +143,21 @@ def special_clip(odb, block, window):
     return count
 
 
+OBS_ARRAYS = {}      # (library id, master id, orient) -> ({layer: (x0, y0, x1, y1) arrays, oriented master frame}, bbox)
+
+
+def clipped_boxes(arrays, origin, clip):
+    """(x0, y0, x1, y1) lists of the master-frame boxes placed at origin and clipped to clip; empty ones dropped"""
+    import numpy as np
+    ax, ay, bx, by = arrays
+    ox0 = np.maximum(ax + origin[0], clip[0])
+    oy0 = np.maximum(ay + origin[1], clip[1])
+    ox1 = np.minimum(bx + origin[0], clip[2])
+    oy1 = np.minimum(by + origin[1], clip[3])
+    keep = (ox1 > ox0) & (oy1 > oy0)
+    return zip(ox0[keep].tolist(), oy0[keep].tolist(), ox1[keep].tolist(), oy1[keep].tolist())
+
+
 def stack_ndr(tech, ndr):
     """the M8/M9 die clock rule does not apply to a 14-layer database"""
     if tech.findLayer('M14') is not None and ndr == 'footprint':
@@ -1215,7 +1230,14 @@ def cut(db=None, reg=None):
             if k == 1: d[1] = max(d[1], r.yMax() + mg)
             if k == 2: d[2] = min(d[2], r.xMin() - mg)
             if k == 3: d[3] = min(d[3], r.yMin() - mg)
-        for ob in i.getMaster().getObstructions():
+        cached = OBS_ARRAYS.get((i.getMaster().getLib().getId(), i.getMaster().getId(), str(i.getOrient())))
+        if cached is not None:         # arrays read once before the cut forked: select the window, no per-box loop
+            for ln, arrays in cached[0].items():
+                lx0, ly0, lx1, ly1 = pull.get(ln, [b.xMin(), b.yMin(), b.xMax(), b.yMax()])
+                for box in clipped_boxes(arrays, (b.xMin(), b.yMin()), (max(x0, lx0), max(y0, ly0), min(x1, lx1), min(y1, ly1))):
+                    odb.dbObstruction_create(block, layers[ln], *box)
+                    nobs += 1
+        for ob in (() if cached is not None else i.getMaster().getObstructions()):
             L = ob.getTechLayer()
             if L is None or L.getType() != 'ROUTING' or L.getName() not in layers:
                 continue

@@ -10,3 +10,9 @@ def test_window_select_matches_the_box_rule():
     _, inside, over = R.window_select(boxes, (0, 0, 100, 100))
     assert inside.tolist() == [True, True, False, False]
     assert over.tolist() == [True, True, False, True]
+
+
+def test_clipped_boxes_matches_per_box_rule():
+    import numpy as np
+    arrays = tuple(np.array(v, dtype=np.int64) for v in ((0, 50, 500), (0, 50, 500), (10, 60, 600), (10, 60, 600)))
+    assert list(R.clipped_boxes(arrays, (100, 100), (105, 105, 155, 155))) == [(105, 105, 110, 110), (150, 150, 155, 155)]
