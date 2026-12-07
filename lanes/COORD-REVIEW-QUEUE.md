@@ -90831,3 +90831,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
   NO-PROGRESS epyc7 merge2 fresh stage 12.5 h job 12.5 h: no new meaningful log line for 12.5 h; last: [INFO DRT-0177] GCELLGRID Y 0 DO 1642 STEP 10800 ;
   NO-PROGRESS epyc7 short_scan.py drt stage 11.0 h job 11.0 h: drt_violations best 64 last 67 rows 16 window-gain 0.0%; stagnant 7.2 h; last event 0.2 h ago, log write 0.1 h ago (1131 lines)
   NO-PROGRESS epyc7 patch.py drt stage 11.0 h job 11.0 h: drt_violations best 45 last 47 rows 18 window-gain 0.0%; stagnant 7.0 h; last event 0.0 h ago, log write 0.0 h ago (1243 lines)
+- 2026-12-06 23:53 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): epyc13: rt/current 484f4aaf1693 != hub 87925ddc9997. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
