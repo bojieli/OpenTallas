@@ -101,8 +101,13 @@ def test_treesnap_needs_a_moved_geometry_and_an_unmoved_tree():
 G0 = [dict(level="ERROR", check="stations", msg="type a slot ft4: 1927um route / 4 stations = 482 um > ft_station_max_um 405"),
       dict(level="ERROR", check="hops", msg="lane dn_s_0N_L2: hop 4 via mandatory slot pins is 596 um > reach 405 (add stations)"),
       dict(level="ERROR", check="clock_landings", msg="kv3_hub_Wo.fclk_out_ft21_o: export relay leg 1282.200um exceeds 405"),
-      dict(level="ERROR", check="clock_landings", msg="cland_clk__unit__seqhost__s_0N_C__11: actual endpoint hop 436.288um exceeds405")]
+      dict(level="ERROR", check="clock_landings", msg="cland_clk__unit__seqhost__s_0N_C__11: actual endpoint hop 436.288um exceeds405"),
+      dict(level="ERROR", check="ft_s0_window", msg="type slice_station__t44 ft slot ft3: regs_um[0] [449.189, 786.322] is 449 um (worst bit 479 um) from "
+           "its W in window [756.288, 816.356] > reach 405; the kit puts station 0 at the window pin"),
+      dict(level="ERROR", check="reset", msg="reset wavefront: 48 partitions have no neighbour rst_o within 300 um of their reset IN pin (attached ...)")]
 HARD = [dict(level="ERROR", check="kit_fit", msg="KITFIT-OVERLAP type serdes__t13: a / b overlap 276.5 x 33.53 um"),
+        dict(level="ERROR", check="geometry", msg="type serdes__t13 slot ft2: 20 actual-bit station cells/sites intersect physical macros"),
+        dict(level="ERROR", check="reset", msg="reset wavefront: partition x has no reset IN pin"),
         dict(level="ERROR", check="clock", msg="type x: duplicate clock tap clk_t33"),
         dict(level="ERROR", check="clock_landings", msg="x: landing relay outside the partition")]
 
@@ -134,12 +139,12 @@ def g0(tmp_path, monkeypatch, findings, env=None):
 def test_gate_g0_passes_on_reach_only_errors_in_stage_1(tmp_path, monkeypatch):
     r = g0(tmp_path, monkeypatch, G0)
     assert r["verdict"] == "PASS" and r["blocking"] == 0 and r["stage1_reach"] == dict(
-        reach=4, advisory=True, by_check={"clock_landings": 2, "hops": 1, "stations": 1})
+        reach=6, advisory=True, by_check={"clock_landings": 2, "ft_s0_window": 1, "hops": 1, "reset": 1, "stations": 1})
 
 
 def test_gate_g0_still_fails_on_a_real_error_and_lists_it_first(tmp_path, monkeypatch):
     r = g0(tmp_path, monkeypatch, G0 + HARD)
-    assert r["verdict"] == "FAIL" and r["blocking"] == 3 and r["blocking_by_check"] == {"kit_fit": 1, "clock": 1, "clock_landings": 1}
+    assert r["verdict"] == "FAIL" and r["blocking"] == 5 and r["blocking_by_check"] == {"kit_fit": 1, "geometry": 1, "reset": 1, "clock": 1, "clock_landings": 1}
     assert r["findings"][0].startswith("kit_fit: KITFIT-OVERLAP")
 
 

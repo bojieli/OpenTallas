@@ -62,6 +62,8 @@ STAGE1_G0_REACH = (
     ("stations", r"> ft_station_max_um"),
     ("hops", r"um > reach [0-9]"),
     ("clock_landings", r"(hop|leg) [0-9.]+ ?um exceeds ?[0-9]"),
+    ("ft_s0_window", r"um \(worst bit [0-9.]+ um\) from its [NSEW] in window .* > reach [0-9]"),     # station 0 far from its window pin
+    ("reset", r"reset wavefront: [0-9]+ partitions have no neighbour rst_o within [0-9.]+ um"),     # reset-release leg (may be multicycle)
 )
 
 
