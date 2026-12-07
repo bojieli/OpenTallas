@@ -53,6 +53,6 @@ if [ "${OT_STAGE2_POST:-1}" != 0 ] && [ -s "$K/s2close/S2CLOSE.json" ]; then
 r=json.load(open(sys.argv[1]))
 print("%s | first %s | final %s | steps: %s" % (r.get("verdict"), json.dumps(r.get("first")), json.dumps(r.get("final")), "; ".join("%s -> %s" % (s.get("step"), s.get("result") or s.get("note")) for s in r.get("steps", []))[:900]))' "$K/s2close/S2CLOSE.json" 2>/dev/null)
   printf -- '- %s RESULT [AUTO-CLOSE stage2_queue, %s] %s: %s (%s/s2close/S2CLOSE.json)\n' "$(TZ=America/Los_Angeles date '+%Y-%m-%d %H:%M PST')" "$(hostname -s)" "$N" "$LINE" "$K" \
-    | timeout 90 ssh -o BatchMode=yes -o ConnectTimeout=30 "${OT_HUB_HOST:-intel2}" 'cat >> ~/coord/lanes/posts/AUTO-CLOSE.md' 2>/dev/null || true
+    | timeout 90 ssh -o BatchMode=yes -o ConnectTimeout=30 "$(h=${OT_HUB_HOST:-$(awk '{print $1; exit}' ~/.config/ot-hub/name 2>/dev/null)}; echo "${h:-intel2}")" 'cat >> ~/coord/lanes/posts/AUTO-CLOSE.md' 2>/dev/null || true
 fi
 exit $rc

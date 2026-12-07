@@ -265,7 +265,7 @@ def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None):
 def stage_db(base):
     """the pre-route stage database the register loop works on: the CTS one (new flops get a clock leaf and a legal seat, the route
     restarts at global route), else the placed one (restart at CTS)"""
-    for n in ("4_cts.odb", "3_place.odb"):
+    for n in ("4_cts.odb", "5_1_grt.odb", "3_place.odb"):       # 5_1_grt: a kit that kept no CTS database (KV core kits); the route restarts at detail route
         if (base / n).is_file():
             return n
     return None
@@ -319,8 +319,8 @@ def matching_signoff(kit, routed, given=None):
     return None
 
 
-RESUME_AFTER = {"4_cts.odb": "grt", "3_place.odb": "cts"}
-LATER = {"4_cts.odb": ("5_", "6_"), "3_place.odb": ("4_", "5_", "6_")}
+RESUME_AFTER = {"4_cts.odb": "grt", "5_1_grt.odb": "route", "3_place.odb": "cts"}
+LATER = {"4_cts.odb": ("5_", "6_"), "5_1_grt.odb": ("5_2", "5_3", "5_route", "6_"), "3_place.odb": ("4_", "5_", "6_")}
 
 
 def reroute_fork(kit, base, sd, acl, n, launch=True):
@@ -409,7 +409,7 @@ def run(a):
             st["note"] = "register stage needed on %d setup ends; newest pre-route stage database: %s" % (len(cur["setup_fail"]), sd)
             if sd and (HERE / "autoclose_run.sh").is_file():
                 d.mkdir(parents=True, exist_ok=True)
-                env = dict(os.environ, ACL_RC="placement", ACL_POST="1" if sd.startswith("3_") else "0", ACL_THREADS=str(a.threads))
+                env = dict(os.environ, ACL_RC="grt" if sd.startswith("5_1") else "placement", ACL_POST="1" if sd.startswith("3_") else "0", ACL_THREADS=str(a.threads))
                 try:
                     rel = base.relative_to(kit)
                 except ValueError:

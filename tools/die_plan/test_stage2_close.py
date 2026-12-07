@@ -359,6 +359,11 @@ def test_register_fork_swaps_the_stage_db_and_resumes_the_route(tmp_path):
     assert (base / "6_final.odb").is_file() and not (fk / "s2close").exists() and (tmp_path / "gen__s2r2" / "run_kit.sh").is_file()
     assert not (tmp_path / "gen__s2r2" / "other_kit").exists() and (fk / "EQUIVALENCE_PENDING.json").is_file()
     assert "exists" in S2.reroute_fork(kit, base, "4_cts.odb", acl, 2, launch=False)["why"]
+    (base / "4_cts.odb").unlink()
+    assert S2.stage_db(base) == "5_1_grt.odb"                                 # no CTS database kept: cut on the GRT one, resume at detail route
+    r5 = S2.reroute_fork(kit, base, "5_1_grt.odb", acl, 5, launch=False)
+    fb5 = tmp_path / "gen__s2r5" / "typ" / "run" / "results" / "asap7" / "dp_typ" / "base"
+    assert r5["resume_from"] == "route" and (fb5 / "5_1_grt.odb").read_text() == "with registers" and not (fb5 / "5_route.odb").exists()
     (gen / "run_kit.sh").unlink()
     assert "no run_kit.sh" in S2.reroute_fork(kit, base, "4_cts.odb", acl, 3, launch=False)["why"]
 
