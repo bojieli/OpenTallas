@@ -13,7 +13,7 @@ for f in merged.gds parent_only.gds macros_only.gds parent_cells.json run_meta.j
 done
 ln "$main"/{witness_map,initial_owner_status}.json "$out/"
 ln "$main/merged/win/"*.gds "$main/merged/win/"*_windows.json     "$main/merged/win/"merged_*.lyrdb "$main/merged/win/"macros_only_*.lyrdb "$out/merged/win/"
-for shard in a b assembly_a assembly_b; do
+for shard in a b assembly_a assembly_b assembly_tail; do
     host=epyc8
     remote="$lane/t74-parent-deck"
     if [[ $shard == b ]]; then
@@ -23,10 +23,24 @@ for shard in a b assembly_a assembly_b; do
     if [[ $shard == assembly_* ]]; then
         [[ ${2:-local} == distributed ]] || continue
         remote="$lane/t74-assembled-deck"
-        [[ $shard == assembly_b ]] && host=epyc9
+        if [[ $shard == assembly_b || $shard == assembly_tail ]]; then
+            host=epyc9
+        fi
+        if [[ $shard == assembly_tail ]]; then
+            [[ ${3:-local} == distributed ]] || continue
+            remote="$remote-tail"
+        fi
     fi
-    mkdir -p "$out/part-$shard"
-    rsync -a -e "ssh -o ConnectTimeout=90" "$host:$remote/" "$out/part-$shard/"         --include /input.sha256 --include /output.sha256 --include /image.txt         --include /parent-deck.otrun.log --include /assembled-deck.otrun.log --include /clip/ --include '/clip/*.lyrdb' --exclude '*'
+    staged="$cache/deck-receipts/${remote##*/}/$host"
+    if [[ ${remote##*/} == t74-parent-deck ]]; then staged="$cache/parent-receipts/$host"; fi
+    if [[ -s "$staged/output.sha256" ]] &&
+       { [[ ${remote##*/} == t74-parent-deck ]] ||
+         grep -q '^ot-run: RAN on .*exit 0$' "$staged/retain.otrun.log" 2>/dev/null; }; then
+        cp -al "$staged" "$out/part-$shard"
+    else
+        mkdir -p "$out/part-$shard"
+        rsync -a -e "ssh -o ConnectTimeout=90" "$host:$remote/" "$out/part-$shard/"             --include /input.sha256 --include /output.sha256 --include /image.txt             --include /parent-deck.otrun.log --include /assembled-deck.otrun.log --include /clip/ --include '/clip/*.lyrdb' --exclude '*'
+    fi
     report_log=parent-deck.otrun.log
     [[ $shard == assembly_* ]] && report_log=assembled-deck.otrun.log
     grep -q "^ot-run: RAN on $host .*exit 0$" "$out/part-$shard/$report_log"
@@ -38,6 +52,16 @@ for shard in a b assembly_a assembly_b; do
     done
     mv "$out/merged/win/beol.lydrc" "$out/part-$shard/beol.input.lydrc"
 done
+if [[ ! -s "$out/merged/win/merged_12.lyrdb" ]]; then
+    old="$lane/merged-cache-proof"
+    verifier='grep "  merged_12.gds$"'
+    ssh -n -o ConnectTimeout=90 epyc9 "$verifier '$old/clips.exact.sha256'" |
+        (cd "$out/merged/win"; sha256sum -c -)
+    prior=/srv/opentallas-scratch2/claude/CODEX2-LEAF74/evidence/merged.bHCEdiLS/merged/win
+    expected=$(ssh -n -o ConnectTimeout=90 epyc9 "sha256sum '$prior/merged_12.lyrdb'" | cut -d " " -f1)
+    [[ $(sha256sum clip-reference/merged_12.lyrdb | cut -d " " -f1) == "$expected" ]]
+    ln clip-reference/merged_12.lyrdb "$out/merged/win/"
+fi
 python3 - "$out/merged/win" <<'PY'
 import sys
 from pathlib import Path
