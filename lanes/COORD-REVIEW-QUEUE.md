@@ -92544,3 +92544,6 @@ epyc13: codex3-headclk-r-txi-routefirst-cts-e13.service,codex3-headclk-r-txi-rou
 - h9r0a recut on epyc9, 2026-12-07 09:26:46Z, `h9r0a/recut/gen/ot_s81_spine_h9r0a__t1/run/logs/asap7/dp_ot_s81_spine_h9r0a__t1/base/3_3_place_gp.tmp.log` — `[INFO GPL-0042] Number of overflowed tiles: 28924 (2.10%)`.
 ## EXTRACTED | 2026-12-07 09:26:50Z
 - 2026-12-07 01:27 PST HOST-UP epyc13 after 16 min
+- 2026-12-07 01:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
+- 2026-12-07 01:27 PST WATCH [LAYERS2] GRT STACK14 12-07 01:27 PST	hg	s14_125	K=1.25	top=M12	stacks=1	last=iteration 4/15: 2D overflow 0 (H 0 V 0) max 0 on 0 edges, delta -4.	final=0	rc=0	renewed-glider:/srv/opentallas-scratch2/claude/LAYERS2/grt/hg/s14_125/grt.log
+- 2026-12-07 01:27 PST WATCH [LAYERS2] GRT STACK14 12-07 01:27 PST	hg	s14_11	K=1.1	top=M12	stacks=1	last=iteration 4/15: 2D overflow 0 (H 0 V 0) max 0 on 0 edges, delta -5.	final=0	rc=0	renewed-glider:/srv/opentallas-scratch2/claude/LAYERS2/grt/hg/s14_11/grt.log
