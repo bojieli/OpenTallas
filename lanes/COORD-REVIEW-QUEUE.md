@@ -93343,3 +93343,10 @@ STATE CODEX3-QCSEAM | epyc8 w4-write-rotation unit oth-ubuntu-2010867-1796625547
 - 2026-12-07 03:37 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t23 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t23.attempt_4.epyc13.1796643422
 - 2026-12-07 03:38 PST HANDOVER [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 93f37bc703 owner COORD qwen_kvsys/src_manifest/UNCLASSIFIED unclassified failure @src_manifest (see log): SRC_MANIFEST O: open 150 min, owner chain KV-DIEPLAN-R > COORD: kv3_pv_v5, kv3_pv_v2e. You inherit this class from KV-DIEPLAN-R: post RESULT or ACK naming 93f37bc703 within 30 min. NEEDS-LANE already went to COORD; no second one.
 - 2026-12-07 03:38 PST HANDOVER [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 5d6ab30b76 owner COORD qwen_kvsys/gen/PLAN core view has no recipe / unambiguous port map in the plan @: open 1190 min, owner chain KV-EA2 > KV-DIEPLAN-R > COORD: qkd_ahub. You inherit this class from KV-DIEPLAN-R: post RESULT or ACK naming 5d6ab30b76 within 30 min. NEEDS-LANE already went to COORD; no second one.
+- 2026-12-07 03:38 PST HANDOVER [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 5087899fc4 owner COORD qwen_kvsys/gen/PLAN core view has no recipe / unambiguous port map in the plan @: open 490 min, owner chain KV-PLAN > KV-DIEPLAN-R > COORD: qkd_hr_cdc_ch. You inherit this class from KV-DIEPLAN-R: post RESULT or ACK naming 5087899fc4 within 30 min. NEEDS-LANE already went to COORD; no second one.
+- 2026-12-07 03:38 PST [FLEET-TOOLS watcher] pass 24:
+  epyc7 2026-12-07 11:38:37 containers=51 lowered=0 restored=0 held_low=1 raised=0 held_high=9 apply=True 177.34 
+  epyc8 2026-12-07 11:38:43 containers=54 lowered=0 restored=0 held_low=3 raised=0 held_high=5 apply=True 141.88 
+  epyc9 2026-12-07 11:38:50 containers=53 lowered=0 restored=0 held_low=1 raised=0 held_high=9 apply=True 200.84 
+  epyc10 2026-12-07 11:38:53 containers=35 lowered=0 restored=0 held_low=1 raised=0 held_high=3 apply=True 132.90 
+  epyc13 2026-12-07 11:38:56 containers=38 lowered=0 restored=0 held_low=0 raised=0 held_high=3 apply=True 175.59 
