@@ -30,7 +30,7 @@
 // forwarding of a same-edge descriptor write dropped).
 // =====================================================================================================================
 // QC-TRANSPORT-FIX-3 11-08: N_PAD / S_PAD = extra edges on this column's N / S corridor word (bind hook qc_fabric_transport.py; 0 = as-built, no flop).
-module qfd_dv_s5_xhead3 #(parameter integer HEAD_MUT = 0, parameter integer N_PAD = 0, parameter integer S_PAD = 0, parameter integer LEAF_BANK_PIPE = 0, parameter integer SPLIT_STICKY_FAULT =
+module qfd_dv_s5_xhead3 #(parameter integer HEAD_MUT = 0, parameter integer N_PAD = 0, parameter integer S_PAD = 0, parameter integer LEAF_BANK_PIPE = 0, parameter integer LEAF_WRITE_SPLIT = 0, parameter integer SPLIT_STICKY_FAULT =
 `ifdef OT_QC_XH_SPLIT_FAULT
  1
 `else
@@ -342,24 +342,53 @@ module qfd_dv_s5_xhead3 #(parameter integer HEAD_MUT = 0, parameter integer N_PA
     end
 
     // ------------------------------------------------------------------------------------------------- leaf write
-    // fill rotation: lanes to positions (foff + l) mod 64, each lane's stage select its own kept foff copy
+    // Split the fill rotation across P and R while retaining the write issue edge.
     wire [1023:0] rd_s [0:6];
     wire [63:0]   rm_s [0:6];
-    assign rd_s[0] = fd;
-    assign rm_s[0] = fm;
-    genvar rs, gl;
+    wire [5:0] p_rot_sel [0:135];
+    assign rd_s[0] = LEAF_WRITE_SPLIT ? p_f[DESC + 2 + BW + 6 + 64 +: 1024] : fd;
+    assign rm_s[0] = LEAF_WRITE_SPLIT ? p_f[DESC + 2 + BW + 6 +: 64] : fm;
+    genvar rs, gl, ps;
+    generate if (LEAF_WRITE_SPLIT) begin : g_write_select
+        for (ps = 0; ps < 136; ps = ps + 1) begin : g_copy
+            (* keep = "true" *) reg [5:0] offset_q;
+            always @(posedge ck) offset_q <= a_d[1 + IBW + F_FOFF +: 6];
+            assign p_rot_sel[ps] = offset_q;
+        end
+    end else begin : g_no_write_select
+        for (ps = 0; ps < 136; ps = ps + 1) begin : g_unused
+            assign p_rot_sel[ps] = 6'd0;
+        end
+    end endgenerate
     generate for (rs = 0; rs < 6; rs = rs + 1) begin : g_rot
         localparam integer K = 1 << rs;
+        wire [1023:0] rd_next;
+        wire [63:0] rm_next;
         for (gl = 0; gl < 64; gl = gl + 1) begin : g_l
+            wire [5:0] offset0 = (LEAF_WRITE_SPLIT && rs < 3) ? p_rot_sel[2*gl] : r_foff[2*gl];
+            wire [5:0] offset1 = (LEAF_WRITE_SPLIT && rs < 3) ? p_rot_sel[2*gl+1] : r_foff[2*gl+1];
+            wire [5:0] offsetm = (LEAF_WRITE_SPLIT && rs < 3) ? p_rot_sel[128+gl/8] : r_foff[128+gl/8];
 `ifdef OT_S5_XH3_MUT_ROT
-            wire sel0 = (gl == 5) ? r_foff[2*gl][(rs + 1) % 6] : r_foff[2*gl][rs];
+            wire sel0 = (gl == 5) ? offset0[(rs + 1) % 6] : offset0[rs];
 `else
-            wire sel0 = r_foff[2*gl][rs];
+            wire sel0 = offset0[rs];
 `endif
-            wire sel1 = r_foff[2*gl+1][rs];
-            assign rd_s[rs+1][16*gl +: 8] = sel0 ? rd_s[rs][16*((gl + 64 - K) % 64) +: 8] : rd_s[rs][16*gl +: 8];
-            assign rd_s[rs+1][16*gl+8 +: 8] = sel1 ? rd_s[rs][16*((gl + 64 - K) % 64)+8 +: 8] : rd_s[rs][16*gl+8 +: 8];
-            assign rm_s[rs+1][gl] = r_foff[128 + gl / 8][rs] ? rm_s[rs][(gl + 64 - K) % 64] : rm_s[rs][gl];
+            assign rd_next[16*gl +: 8] = sel0 ? rd_s[rs][16*((gl + 64 - K) % 64) +: 8] : rd_s[rs][16*gl +: 8];
+            assign rd_next[16*gl+8 +: 8] = offset1[rs] ? rd_s[rs][16*((gl + 64 - K) % 64)+8 +: 8] : rd_s[rs][16*gl+8 +: 8];
+            assign rm_next[gl] = offsetm[rs] ? rm_s[rs][(gl + 64 - K) % 64] : rm_s[rs][gl];
+        end
+        if (LEAF_WRITE_SPLIT && rs == 2) begin : g_write_mid
+            reg [1023:0] data_q;
+            reg [63:0] mask_q;
+            always @(posedge ck) begin
+                data_q <= rd_next;
+                mask_q <= rm_next;
+            end
+            assign rd_s[rs+1] = data_q;
+            assign rm_s[rs+1] = mask_q;
+        end else begin : g_write_comb
+            assign rd_s[rs+1] = rd_next;
+            assign rm_s[rs+1] = rm_next;
         end
     end endgenerate
     // write control per tile: d = fb - W in {0, +1, -1}.  The old W+1 / W-1 copies are 19-bit ({0,W} +/- 1) mod 2^19,
