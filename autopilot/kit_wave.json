@@ -23615,7 +23615,15 @@
     "svc_hi_dsdv_svc_pvso_entry__t1@13",
     "svc_hi_dsdv_svc_pvso_entry__t2@13"
    ],
-   "rebuild_counted": [],
+   "rebuild_counted": [
+    "col_h10_r2__t1__cl1f5d6c2a__pv16277ca6",
+    "col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0",
+    "col_h10_r2__t1__cl1f5d6c2a__pvcd889288",
+    "col_h10_r2__t1__cl1f5d6c2a__pvf1512c16",
+    "col_h10_r2__t1__cl99efd374__pv4c1f67ff",
+    "col_h10_r2__t1__cl99efd374__pv7a8a5452",
+    "col_h10_r2__t1__clac068e56"
+   ],
    "rebuild_counted_prev_kw43fb_added": [
     "slice_station__t17",
     "slice_station__t21",
