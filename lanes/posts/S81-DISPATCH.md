@@ -12,3 +12,4 @@
 - 2026-12-06 23:11 PST [S81-DISPATCH watch] S81 stage-1 tally 140/474 (lanes/STAGE1-TALLY.tsv)
 - 2026-12-06 23:21 PST [S81-DISPATCH watch] epyc7 ot_s81sl_leaf__t54__cl706d9749.pad4: 3_3_place_gp grt=[] fail=[] stage1=[] log=/srv/opentallas-scratch2/claude/S81-DISPATCH/ot_s81sl_leaf__t54__cl706d9749/pad4/gen/ot_s81sl_leaf__t54__cl706d9749/run/logs/asap7/dp_ot_s81sl_leaf__t54__cl706d9749/base
 - 2026-12-06 23:21 PST [S81-DISPATCH watch] epyc7 ot_s81sl_leaf__t54__cl706d9749.spread: 3_3_place_gp grt=[] fail=[] stage1=[] log=/srv/opentallas-scratch2/claude/S81-DISPATCH/ot_s81sl_leaf__t54__cl706d9749/spread/gen/ot_s81sl_leaf__t54__cl706d9749/run/logs/asap7/dp_ot_s81sl_leaf__t54__cl706d9749/base
+- 2026-12-06 23:31 PST [S81-DISPATCH watch] epyc9 ot_s81sl_leaf__t14.pad4: 3_1_place_gp_skip_io grt=[] fail=[] stage1=[] log=/srv/opentallas-scratch2/claude/S81-DISPATCH/ot_s81sl_leaf__t14/pad4/gen/ot_s81sl_leaf__t14/run/logs/asap7/dp_ot_s81sl_leaf__t14/base
