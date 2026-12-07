@@ -65,3 +65,7 @@
 - 2026-12-07 03:59 PST [S81-DISPATCH export] epyc10 backfill /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/t60-native/kit log /srv/opentallas-scratch2/claude/S81-DISPATCH/exp/38183a4196d8.log
 - 2026-12-07 03:59 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t23 attempt_4: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t23.attempt_4.epyc13.1796644653
 - 2026-12-07 05:01 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t44__clf4ea6d4b attempt_7: class=OVER-MACRO row_written=True evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t44__clf4ea6d4b.attempt_7.epyc7.1796647950
+- 2026-12-07 05:02 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t7 attempt_2: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t7.attempt_2.epyc9.1796647923
+- 2026-12-07 05:02 PST [S81-DISPATCH cong] epyc10 ot_s81sl_leaf__t59 loose2: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t59.loose2.epyc10.1796648514
+- 2026-12-07 05:02 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t1 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t1.attempt_4.epyc13.1796648522
+- 2026-12-07 05:02 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t2 attempt_2: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t2.attempt_2.epyc13.1796647986
