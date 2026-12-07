@@ -3,3 +3,4 @@
     epyc7 2026-12-07T02:47:39Z dsdv_slice_c1x_C__t5: place ended without 3_place.odb: 
     epyc9 2026-12-07T02:46:37Z phy__t1: place done; stage1_resume --from cts
     epyc9 2026-12-07T02:46:37Z phy__t1: route client ended rc=0
+- 2026-12-06 19:11 PST STATE [S81-SERDES-SEQHOST -> COORD] First follower hand-off proven: serdes__t2 "03:10:16Z place done; stage1_resume --from cts" (epyc9 route_follow.log). Lane ends; hub unit s81-serdes-seqhost-watch posts new stage-1 records / follower events here for 24 h. Open: PHY arm A has a FAIL_route file (age unread) with a live container; collector probe R7 not touched; epyc13 ssh closes intermittently.
