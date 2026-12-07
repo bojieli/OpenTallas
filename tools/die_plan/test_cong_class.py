@@ -66,7 +66,29 @@ def test_packed_cells_under_a_clean_global_route():
 
 def test_flow_setting_and_unlocated():
     assert R.cong_classify(dict(total=0, drt0=25827, drt_end_iter=0))["class"] == "FLOW-SETTING"
-    assert R.cong_classify(dict(total=60000, layers={"M3": 60000}))["class"] == "UNLOCATED"
+    assert R.cong_classify(dict(total=60000, layers={"M3": 30000, "M4": 30000}))["class"] == "UNLOCATED"
+
+
+def test_one_direction_starved_from_the_layer_table_alone():
+    svc = {"M2": 60, "M3": 38409, "M4": 2659, "M5": 58327, "M6": 2354, "M7": 54385, "M8": 841}          # svc t4: M9 on the same outline 617
+    c = R.cong_classify(dict(total=157035, layers=svc))
+    assert c["class"] == "V-STARVED" and c["fix"] == "m9-grant" and c["gen_env"] == {"OT_GEN_M9_GRANT": "1"} and c["axis_share"] >= 0.95
+    ser = {"M2": 1400, "M3": 49, "M4": 1224, "M5": 25, "M6": 386, "M7": 27, "M8": 249}                  # serdes t15
+    c = R.cong_classify(dict(total=3360, layers=ser))
+    assert c["class"] == "H-STARVED" and c["fix"] == "grow-height" and c["gen_env"] == {}                # M9 is vertical: height, not M9
+    assert R.cong_axis({"M2": 5, "M3": 5}) == (None, 0.5)
+
+
+def test_detail_route_far_above_global_overflow_is_packed_cells():
+    c = R.cong_classify(dict(total=1294, drt0=496959, die=DIE, bins=bins(450, 590, 510, 660)))           # cl19
+    assert c["class"] == "LOCAL-DENSITY"
+    assert R.cong_classify(dict(total=30061, drt0=358731, layers={"M5": 15000, "M6": 15061}))["class"] == "UNLOCATED"     # pv v8: 12 times only
+
+
+def test_edge_strip_before_die_wide_spread():
+    pins = [("E", float(y)) for y in range(0, 1000, 2)]
+    c = R.cong_classify(f(bins=bins(976, 0, 1000, 1000), macros=[], pins=pins))
+    assert c["class"] == "PIN-FACE"
 
 
 def test_lef_blocked_layers():

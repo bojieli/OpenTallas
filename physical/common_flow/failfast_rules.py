@@ -682,6 +682,11 @@ CONG_FIX = {
     "DIE-WIDE": {"fix": "grow-outline", "gen_env": {}, "plan_row": "outline x4 (radical); M9 grant when the top layer is M8"},
     "OPEN-HOTSPOT": {"fix": "grt-discriminator", "gen_env": {}},
     "FLOW-SETTING": {"fix": "flow-default", "gen_env": {}, "config": {"DETAILED_ROUTE_END_ITERATION": "64"}},
+    # asap7 routing directions: M2 M4 M6 M8 horizontal, M3 M5 M7 M9 vertical.  One direction holds >= CONG_AXIS_SHARE of the overflow:
+    # V-STARVED gets M9 (a vertical layer: svc t4 M3 / M5 / M7 157035 -> 617 with M9 on the same outline; x4 at M8 left 11021), else width;
+    # H-STARVED gets HEIGHT (M9 adds no horizontal track; a block in a long die row grows in height, not width: DIE-SIZE 12-07).
+    "V-STARVED": {"fix": "m9-grant", "gen_env": {"OT_GEN_M9_GRANT": "1"}, "plan_row": "type_m9_grant with the die reservation; else widen in x"},
+    "H-STARVED": {"fix": "grow-height", "gen_env": {}, "plan_row": "grow the outline in HEIGHT (y) only"},
     "UNLOCATED": {"fix": "none", "gen_env": {}},
     "NOT-CONGESTED": {"fix": "none", "gen_env": {}},
 }
@@ -689,6 +694,18 @@ CONG_STARVED_FREE = 3          # a macro that leaves at most this many routing l
 CONG_DRT0_MASS = 300000        # iteration-0 violations: the fleet SMELL rule (col_h9_r1 routed to 5 from 165140, cbf_q11 to 0 from 33571)
 CONG_DRT_LATE = 10000          # violations still open after CONG_DRT_LATE_ITERS iterations
 CONG_DRT_LATE_ITERS = 3
+CONG_AXIS_SHARE = 0.85
+CONG_DRT_GRT_RATIO = 20        # detail-route violations this many times the global-route overflow: the router's own nets, not capacity
+
+
+def cong_axis(layers):
+    """{M3: ovf} -> ("V" | "H" | None, share of the larger direction)"""
+    v = sum(n for k, n in layers.items() if re.fullmatch(r"M\d+", k) and int(k[1:]) % 2 == 1)
+    h = sum(n for k, n in layers.items() if re.fullmatch(r"M\d+", k) and int(k[1:]) % 2 == 0)
+    if v + h <= 0:
+        return None, 0.0
+    sh = max(v, h) / float(v + h)
+    return (("V" if v >= h else "H") if sh >= CONG_AXIS_SHARE else None), round(sh, 3)
 LEF_MACRO_RE = re.compile(r"(?ms)^MACRO\s+(\S+)(.*?)^END\s+\1")
 
 
@@ -810,11 +827,19 @@ def cong_classify(f):
             ev.append("mass DRC under a global route below 1000 overflow: global route does not see it, detail route does")
             return done("LOCAL-DENSITY")
         return done("NOT-CONGESTED", note="no overflow at or above 1000 and no mass DRC")
+    axis, ash = cong_axis(layers)
+    if layers:
+        out["axis"], out["axis_share"] = axis, ash
+    if packed or (drt0 is not None and drt0 >= CONG_DRT0_MASS and drt0 >= CONG_DRT_GRT_RATIO * total):
+        if not packed:
+            ev.append("detail route opens at %d times the global route overflow: packed cells, not track capacity" % (drt0 // max(1, total)))
+        return done("LOCAL-DENSITY")
     bins, die, macros = f.get("bins") or {}, f.get("die"), f.get("macros") or []
     if not bins or not die:
         ev.append("no congestion report or die size")
-        if packed:
-            return done("LOCAL-DENSITY")
+        if axis:
+            ev.append("%d%% of the overflow on %s layers" % (100 * ash, "vertical (M3 M5 M7)" if axis == "V" else "horizontal (M2 M4 M6 M8)"))
+            return done("V-STARVED" if axis == "V" else "H-STARVED")
         return done("UNLOCATED")
     idx = collections.defaultdict(list)
     for i, a in enumerate(macros):
@@ -850,7 +875,8 @@ def cong_classify(f):
             free = [l for l in range(2, top + 1) if "M%d" % l not in bl]
             ev.append("worst macro master %s obstructs %s, free routing layers over it %s" % (mm, ",".join(bl) or "none", ",".join("M%d" % l for l in free) or "none"))
             out["free_layers_over_macro"] = ["M%d" % l for l in free]
-    diewide = spread >= CONG_DIEWIDE_FRAC or (f.get("capped") and total >= 5 * REPORT_MARKER_CAP)
+    huge = bool(f.get("capped") and total >= 5 * REPORT_MARKER_CAP)
+    diewide = spread >= CONG_DIEWIDE_FRAC or huge
     if f.get("capped") and total >= 5 * REPORT_MARKER_CAP:
         ev.append("overflow %d is over 5 times the report cap: die-wide" % total)
     if over and (free is None or len(free) <= CONG_STARVED_FREE or not diewide):
@@ -858,7 +884,7 @@ def cong_classify(f):
             ev.append("top routing layer M%d is below M8 (hard core): no M9 grant, the room has to come from the channels" % top)
             return done("CHANNEL", also="OVER-MACRO", widen_axis="x" if hv.get("V", 0) >= hv.get("H", 0) else "y")
         return done("OVER-MACRO", also="DIE-WIDE" if diewide else "CHANNEL" if shares["channel"] >= 0.25 else None)
-    if diewide:
+    if huge:
         return done("DIE-WIDE", also="M9" if top <= 8 else None)
     if shares["channel"] >= 0.4:
         v_ov, h_ov = hv.get("V", 0), hv.get("H", 0)
@@ -868,8 +894,11 @@ def cong_classify(f):
     if shares["face"] >= 0.4:
         ev.append("face %s" % faces.most_common(1)[0][0])
         return done("PIN-FACE", face=faces.most_common(1)[0][0])
-    if packed:
-        return done("LOCAL-DENSITY")
+    if diewide:
+        return done("DIE-WIDE", also="M9" if top <= 8 else None)
+    if axis:
+        ev.append("%d%% of the overflow on %s layers" % (100 * ash, "vertical" if axis == "V" else "horizontal"))
+        return done("V-STARVED" if axis == "V" else "H-STARVED")
     return done("OPEN-HOTSPOT")
 
 
