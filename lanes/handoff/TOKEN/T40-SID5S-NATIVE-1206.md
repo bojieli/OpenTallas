@@ -1,0 +1,7 @@
+# S81 t40 sid5S native cycle readback
+
+Epyc9 `oth-ubuntu-1569311-1796607520` reused the paid G0, PRE, elaboration and R8 inputs while running the original binder on the literal type selector. The stock scoped strict bind finished with zero errors and emitted one type. The regular LAT checker observed none of the 947 whole-die lanes through this single-partition probe. The native aggregate SVC review still reports ROOT_GO_UNPROVEN.
+
+The native kit and emitted netlist confirm two serial one-edge stages on each of seven coherent sink ports in `s_5S_L4` (`u_s_5S.u_lp.u_lf4`). The VP X-write tuple adds two edges over 275 bits. The leafdn-to-VS G tuple adds two over 35 bits. Together they add 620 sink bit-cycles. The scoped pipe map additionally contains the 32 previously priced VN control bits at one edge. The complete scope prices 342 bits and 652 bit-cycles, digest `3cc98a00c81ea48a`. Use the new evidence only for this partition. The whole-plan latency acknowledgement remains pending. The three physical DFF reseats add no edges.
+
+The model collector first expected ranges and stages in the short stock summary. The archive verifies the actual RTL input pins and serial stage connections and checks all 342 per-bit entries in the bind map. The native kit retains its source-index warnings and physical tap advisories. E9's paid-source carrier and archived bwrap recipe can recreate the exact inputs for the next review. No physical route was launched.
