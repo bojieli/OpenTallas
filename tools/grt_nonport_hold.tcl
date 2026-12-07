@@ -3,6 +3,13 @@
 # No change unless OT_GRT_NONPORT_HOLD=1. Normal sign-off still sees every path.
 if {![info exists ::env(OT_GRT_NONPORT_HOLD)] || $::env(OT_GRT_NONPORT_HOLD) in {"" 0 false}} { return }
 if {$::env(OT_GRT_NONPORT_HOLD) ne "1"} { error "OT_GRT_NONPORT_HOLD requires 0 or 1" }
+# STAGE1 (S81-DISPATCH 12-07; leaf t17, a HEAD arm): this adapter only steers the GRT HOLD repair.  When the run skips incremental repair
+# (stage 1: SKIP_INCREMENTAL_REPAIR=1 / OT_S1) there is no repair to steer, so it must not demand the FF repair session (older kit runners do
+# not pass OT_GRT_NONPORT_HOLD=0 with it and the kit died at 5_1_grt).
+if {([info exists ::env(SKIP_INCREMENTAL_REPAIR)] && $::env(SKIP_INCREMENTAL_REPAIR) eq "1") || ([info exists ::env(OT_S1)] && $::env(OT_S1) ne "")} {
+  puts "OT_GRT_NONPORT off: no incremental repair in this run (stage 1; timing is stage 2)"
+  return
+}
 if {[info exists ::ot_grt_nonport_installed]} { return }
 # S81-COL-GRT-PORT 11-17 (COORD, FABLE-PD-S81-1100 B3): opt-in OT_GRT_PORT_HOLD_INCLUDE=1 keeps the adapter installed but stops excluding the
 # input-port DATA starts: the GRT hold repair then sees them (at the kit's OT_HOLD_FF_MARGIN, which gen_phys floors at
