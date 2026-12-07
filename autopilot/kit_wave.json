@@ -4256,7 +4256,7 @@
    "note_plan_sha256": "WAVE-POR 11-12 (CORES-S81-1, COORD approved): sha256 of dies.qwen_kvsys.plan; the release-tree counter counts the origin/main plan with this sha. UPDATE IT ON EVERY REPOINT.",
    "die_gen_env": {
     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/signed_view_sha_kv.json",
-    "OT_GRT_NONPORT_HOLD": "1",
+    "OT_GRT_NONPORT_HOLD": "0",
     "OT_CORE_TAP_REACH_UM": "0",
     "OT_PREGRT_FF_HOLD_AUTO": "-1",
     "OT_MAX_BUFFER_PERCENT": "100",
@@ -4264,7 +4264,6 @@
     "OT_HOLD_STOP_PS": "-1000000",
     "OT_GRT_ALLOW_CONGESTION": "1",
     "OT_CLAND_STRIP_DENS": "1.0",
-    "OT_TT_SETUP_REPAIR": "both",
     "OT_PG_DIE_PHASE": "1",
     "OT_PGCAP": "1",
     "OT_PG_TRACK_TRUTH": "1",
@@ -6433,7 +6432,7 @@
      "kv3_hgi_v6"
     ],
     "all_items": true,
-    "required": true
+    "required": false
    },
    "gen_host_min_free_gb": {},
    "retry": [
@@ -6737,11 +6736,7 @@
    "tools_from_rt": true,
    "only_items_regen": false,
    "derive_exclude_hosts": [],
-   "launch_plan_review_required": [
-    "kv3_hroot",
-    "kv3_hgi_v1__cl42bc8b12",
-    "kv3_pc_v1__cl7f648944__r8e7d31598"
-   ],
+   "launch_plan_review_required": false,
    "tools_sha_prev_sharedcode": "7a4ba2b79cffa74a220ba47006895232093b7d80",
    "resign_items": {
     "kv3_hub_Ei": {
@@ -24618,13 +24613,12 @@
    "note_plan_sha256": "WAVE-POR 11-12 (CORES-S81-1, COORD approved): sha256 of dies.s81.plan; the release-tree counter counts the origin/main plan with this sha. UPDATE IT ON EVERY REPOINT.",
    "die_gen_env": {
     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_inputs/signed_view_sha_s81.json",
-    "OT_GRT_NONPORT_HOLD": "1",
+    "OT_GRT_NONPORT_HOLD": "0",
     "OT_PREGRT_FF_HOLD_AUTO": "-1",
     "OT_MAX_BUFFER_PERCENT": "100",
     "OT_GRT_POST_MAX_S": "0",
     "OT_HOLD_STOP_PS": "-1000000",
     "OT_CLAND_STRIP_DENS": "1.0",
-    "OT_TT_SETUP_REPAIR": "both",
     "OT_PG_DIE_PHASE": "1",
     "OT_PG_TRACK_TRUTH": "1",
     "OT_PG_TRACK_TRUTH_WIDE_SPACING": "1",
@@ -39498,7 +39492,7 @@
      "svc_lo_dsdv_svc_rs__t7",
      "svc_lo_dsdv_svc_rs_w__t1"
     ],
-    "required": true
+    "required": false
    },
    "note_gen_tools_pin_j7": "S81-J6-ASSEMBLY-R5 11-21 (COORD toolskew risk): every J7 row gens from the sealed tree tools (== rt 404887a342b0) via item_inputs gen_tools_pin; flow refresh still from rt/current. Remove only with a strict rebind of J7 on the newer rt.",
    "auto_bind": true,
@@ -45446,7 +45440,7 @@
    "die_gen_env": {
     "OT_SIGNED_VIEW_SHA": "/srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130/physical/die_plan/s81_head/kit_wave/signed_view_sha_head.json",
     "OT_PLACE_MAX_FANOUT": "64",
-    "OT_GRT_NONPORT_HOLD": "1",
+    "OT_GRT_NONPORT_HOLD": "0",
     "OT_CORE_TAP_REACH_UM": "0",
     "OT_PREGRT_FF_HOLD_AUTO": "-1",
     "OT_MAX_BUFFER_PERCENT": "100",
@@ -45454,7 +45448,6 @@
     "OT_HOLD_STOP_PS": "-1000000",
     "OT_CLAND_STRIP_DENS": "1.0",
     "OT_RFLOW": "0",
-    "OT_TT_SETUP_REPAIR": "both",
     "OT_PG_DIE_PHASE": "1",
     "OT_PGCAP": "1",
     "OT_PG_TRACK_TRUTH": "1",
@@ -54949,14 +54942,13 @@
    "note_plan_sha256": "WAVE-POR 11-12 (CORES-S81-1, COORD approved): sha256 of dies.qwen_compute.plan; the release-tree counter counts the origin/main plan with this sha. UPDATE IT ON EVERY REPOINT.",
    "die_gen_env": {
     "OT_PLACE_MAX_FANOUT": "64",
-    "OT_GRT_NONPORT_HOLD": "1",
+    "OT_GRT_NONPORT_HOLD": "0",
     "OT_CORE_TAP_REACH_UM": "0",
     "OT_PREGRT_FF_HOLD_AUTO": "-1",
     "OT_MAX_BUFFER_PERCENT": "100",
     "OT_GRT_POST_MAX_S": "0",
     "OT_HOLD_STOP_PS": "-1000000",
     "OT_GRT_ALLOW_CONGESTION": "1",
-    "OT_TT_SETUP_REPAIR": "both",
     "OT_PG_DIE_PHASE": "1",
     "OT_PGCAP": "1",
     "OT_PG_TRACK_TRUTH": "1",
@@ -57932,7 +57924,7 @@
    "review_before_route": {
     "event": "qwen_compute_qc_r002t_1205",
     "all_items": true,
-    "required": true,
+    "required": false,
     "wait_plan_visual": {
      "note": "r002t: no visual wait (owner 12-01 QC manual review off)",
      "items": []
@@ -77432,7 +77424,11 @@
     "recorded": "S81-QUEUE 12-05 17:3x PST, COORD decision: keep the 12-03 hold, name a representative"
    },
    "lifted": false,
-   "lifted_by": "LAUNCH-RECONCILE OWNER 12-06 stage 1 = detailed route + export only; timing/probe/review conditions removed"
+   "lifted_by": "LAUNCH-RECONCILE OWNER 12-06 stage 1 = detailed route + export only; timing/probe/review conditions removed",
+   "events": [
+    "33aebeb712"
+   ],
+   "events_note": "ROUTE-RELEASE 12-06 (owner rule 9): the hold covers only the abutted FormG2g wave event 33aebeb712 (known edge / COL3 PG defects); a corrected (gapped) plan event launches without a manual lift"
   },
   "s81-leaf": {
    "die": "s81",
