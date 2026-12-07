@@ -21060,6 +21060,21 @@ def collect(AP, cfg, st, notices):
         flush_enqueues(AP, cfg, st, notices)
 
 
+_KILLED_END = re.compile(r"run-item ended while RUNNING at stage|Error (?:143|137|241|247)\b|\b(?:rc|exit) (?:143|137)\b")
+
+
+def stopped_by_struct(st, rec, res):
+    """COL-CREDIT 12-07: -> the structural stop that was placed WHILE this attempt ran and explains its killed end, else None.  cancel-rows stops units outside
+    the wave lock (40+ min for 170 rows); a tick that collected a stopped unit first wrote FAIL / UNCLASSIFIED @<last checkpoint> (118 rows "SRC_MANIFEST OK"),
+    and the cancel then left the changed row alone."""
+    if not _KILLED_END.search(str(res.get("tail") or "") + "\n" + str(res.get("errors") or "")):
+        return None
+    _k, e = struct_stop_for(st, rec.get("die"), rec.get("item"), rec.get("block_sha"))
+    if not e or float(e.get("ts") or 0) < float(rec.get("started") or 0):
+        return None
+    return e
+
+
 def _collect_body(AP, cfg, st, notices):
     for key, rec in st["items"].items():
         if rec.get("status") != "RUNNING" or AP.unit_active(rec["unit"]):
@@ -21146,6 +21161,11 @@ def _collect_body(AP, cfg, st, notices):
                        reason=f"cancelled by ot-run --cancel (reason {_mc}; final, no free INFRA retry; retry {rec['item']}@{rec.get('attempt')} relaunches)")
             notices.setdefault(rec["die"], []).append(f"{rec['item']}@{rec.get('attempt')} CANCELLED by ot-run --cancel (reason {_mc}; no free retry)")
             AP.log(f"KIT-WAVE MANUAL-CANCEL {rec['die']}/{rec['item']}@{rec.get('attempt')}: reason {_mc}")
+            continue
+        _ss = stopped_by_struct(st, rec, res)
+        if _ss:
+            rec.update(status="CANCELLED", **{"class": "STRUCT-STOP"}, updated=time.time(), reason=f"STRUCT-STOP {_ss.get('verdict')} [owner {_ss.get('owner')}]: stopped on purpose at stage {res.get('stage')}: {str(_ss.get('why'))[:300]}")
+            AP.log(f"KIT-WAVE STRUCT-STOPPED {rec['die']}/{rec['item']}@{rec.get('attempt')}: unit ended by the stop at {res.get('stage')}, not a failure")
             continue
         stage = res.get("stage") or ""
         cls, why = classify(stage, (res.get("errors") or "") + "\n" + (res.get("tail") or ""))
