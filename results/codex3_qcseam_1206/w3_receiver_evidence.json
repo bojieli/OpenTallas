@@ -32,5 +32,26 @@
     "nets": 451395,
     "spef_sha256": "5c4609b64b65607a43601ba8157eae0b452eaceaf678b4ded590598d8f1dd722"
   },
-  "exact_clock_timing": "pending"
+  "exact_clock_timing": {
+    "scope": "EXTRACTED receiver-local ODB and same-run SPEF with propagated local clocks and fresh corner vclk reference",
+    "tt": {
+      "host": "epyc9",
+      "unit": "oth-ubuntu-3859766-1796602800",
+      "setup_wns_ps": 21.838198,
+      "scalar_reset_port_ps": 714.671997,
+      "vclk_reference_ps": 258.628069,
+      "reference_samples": 2627
+    },
+    "ff": {
+      "host": "epyc13",
+      "unit": "oth-ubuntu-1443724-1796601784",
+      "register_start_hold_ps": 10.094315,
+      "scalar_reset_port_ps": -53.496208,
+      "vclk_reference_ps": 200.396483,
+      "reference_samples": 2627
+    },
+    "baseline_ff_scalar_reset_port_ps": -107.292412,
+    "reset_input_hold_scope": "parent",
+    "full_fresh_drt": "pending retry"
+  }
 }
