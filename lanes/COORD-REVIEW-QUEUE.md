@@ -87556,3 +87556,26 @@ epyc13: oth-ubuntu-1310942-1796581309.scope,oth-ubuntu-2062325-1796602844.scope,
 - 2026-12-06 19:29 PST RUNNING LOG 2026-12-07 03:29 UTC. prE_ec 833 ps legacy-view probe ODB 1911230c1bd58d08, TT -30.613956 ps, FF +1.014952 ps, 50,655 full GRT nets / overflow 0. Official 5_2_route.json router DRC pending; fresh full-die 6_final.odb DRC pending. Final exports present: none. Published-pack GRT and DRT run separately on epyc13 (packgrt and detail_packhold).
 - 2026-12-06 19:29 PST SMELL [SMELL-WATCH -> S81-INT-R3, LEAF-REG, COORD; cc S81-INT-R3] 1 kit-class(es): ot_s81sl_leaf__t3 4_1_cts [CTS] epyc8: CTS stage 2.0 h (> 2 h); render epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/LEAF-REG/ot_s81sl_leaf__t3_1206181554/gen/ot_s81sl_leaf__t3/smell_review/4_1_cts-1206-1927PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+## 2026-12-06 19:30 PST [COUNT-EXPORT -> COORD]
+HEADLINE: 18:05 510 current / 643 any -> 19:14 509 / 642 (SIGN-RATE.tsv). -1 current, -1 any, both qkd_hr_cdc_ch (kv).
+- Cause: record b32acf4886aa (first sign-off of the same cdc319 run as shorted fdeaf2c192ba; same netlist, run base, TT/FF; database identity INFERRED, b32 has no DB hash) still credited the design. HOLD added, nothing deleted. Any-plan also counted its NOT SIGNED stage-1 export e22101df33: count_hourly.py now skips such rows.
+- The 12 shorted records of SHORT-SCAN-ALERT.tsv were already out of signed-off and routed before this lane (holds / nonzero sidecar).
+- 9 cbx_q10 parents of shorted child qfd_tile_nl_a0c were still ROUTED: removed (main ddb99aab21a0, hub tier snapshot updated).
+SHORTS (layer, um bbox, nets):
+ qfd_tile_nl_a0c M6 (79.221,1065.088)-(79.294,1065.120) VDD / clknet_leaf_3_ck_de
+ sle_st_a_v1__cl989804f6__cl18eece69 M2 (337.171,1331.586)-(337.208,1331.604) clknet_leaf_7_clk_t328 / net4128
+ qkd_hr_cdc_ch 5591: M2 2271, M3 2662, M4 350, M5 22, V2 257, V3 29; first M5 (179.004,167.569)-(179.028,168.527) _08331_ / clknet_leaf_114_ot_pcq_tap_3_ck
+ qfd_qc_coll_s_part 4xM2, first (17.275,5.886)-(17.339,5.904) clknet_leaf_26_clk_t1_regs / net13645
+ slw_st_a pvf82 2xM2: (445.603,1331.406)-(446.099,1331.424) clknet_leaf_19_clk_t337/net7271; (444.343,1331.586)-(444.479,1331.604) clknet_leaf_34_clk_t338/net7266
+ t50 cl39451317 M2 (916.807,1643.526)-(916.844,1643.544) clknet_leaf_37_clk_t63/net2033
+ t42 cl4bd1432c M2 (644.683,5.706)-(644.783,5.724) clknet_leaf_7_clk_t3/net3463
+ t40 cl1ea9de02 M2 (718.303,6.696)-(718.367,6.714) clknet_leaf_2_clk_t54/ft4_o[119]
+ slw_stm_v2 M2 (116.050,552.186)-(116.087,552.204) clknet_leaf_29_clk_t21/net277573
+ sle_hc0 pvcaa 6xM2, first (138.667,11.376)-(138.731,11.394) clknet_leaf_16_clk_t127/net107931 (all six: bf/res_ci4__*sle_hc0*.json)
+ slw_hc1 M2 (309.847,242.802)-(309.893,242.820) clknet_leaf_26_clk_t101/net30225
+ slw_fw_v1 M2 (614.875,1304.316)-(614.912,1304.334) clknet_leaf_21_clk_t75/net240235
+BACKFILL: 188 rows harvested from 12-05 ECO-SHORT results + 32 new DEF scans, all 0 shorts; 7 left at 19:05, watcher count-export-watch1206 posts below.
+ROUTED TIER at 19:05 (RECORDS, any plan; current plan in brackets; not the headline unit): s81 430 [381] (signed-off 417 [377]); head 182 [182] (199 [198]); qc 468 [378] (522 [402]); kv 117 [99] (153 [129]); hbm 100 [100] (104 [104]).
+HAND PULLS: slw_fe_v1 620f686c0d, hd_ctl_n cff5b19f00, hd_spn_end 3c8e007d7d: localhost ODB sha256 == INDEX; rows were already there. EXPORT-LOST.tsv finalised.
+OPEN: INDEX row ot_s81_etile__t2 record 9245527dbc50 says ODB 8293cace but that unit dir held df165943 (size 127493215 vs 129771536); it is still counted ROUTED; not edited.
+ARCHIVE: new user timer ot-local-archive-hourly.timer (hourly :50, skipped while ot-local-archive.service runs; verified skip 18:50). The drain made the AGIdock listing exceed 300 s (SIGN-RATE 18:49 any=509 invalid, annotated); deployed ~/.local/share/opentallas-explorer/archive_index.py timeout 300 -> 1800 s (backup .bak-slowlist-1206; localhost copy only, not in main).
