@@ -96014,3 +96014,4 @@ epyc14: ok
   Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, SRAM ruled 12-05, may be empty; arm not pursued (KV owner 12-07). epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
   setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
 - 2026-12-07 10:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
+- 2026-12-07 10:27 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t13 attempt_6: class=OPEN-HOTSPOT row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t13.attempt_6.epyc9.1796667887
