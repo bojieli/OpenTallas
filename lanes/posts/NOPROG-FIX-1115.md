@@ -1699,3 +1699,11 @@
   NO-PROGRESS epyc9 kit 5_2_route stage 10.5 h job 10.5 h: no new meaningful log line for 8.0 h; last: elapsed time = 07:30:03, memory = 30169.96 (MB).
   NO-PROGRESS epyc7 merge2 fresh stage 8.5 h job 8.5 h: no new meaningful log line for 8.5 h; last: [INFO DRT-0177] GCELLGRID Y 0 DO 1642 STEP 10800 ;
   NO-PROGRESS epyc13 dsfd_node_LLfu parent_only.clip stage 1.0 h job 3.3 h: empty log, cpu idle (hung)
+- 2026-12-06 20:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-06 20:52 PST: 425 running jobs, PROGRESSING 390, PLATEAU 8, SLOW 20, NO-PROGRESS 7 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 merge fresh stage 11.5 h job 11.5 h: no new meaningful log line for 11.5 h; last: [INFO DRT-0177] GCELLGRID Y 0 DO 1642 STEP 10800 ;
+  NO-PROGRESS epyc9 kit 5_2_route stage 11.5 h job 11.5 h: no new meaningful log line for 9.0 h; last: elapsed time = 07:30:03, memory = 30169.96 (MB).
+  NO-PROGRESS epyc10 tiles plan stage 10.1 h job 10.1 h: no new meaningful log line for 9.9 h; last: DRD_SEAMS {"nets": 189766, "crossing_nets": 13900, "seam_terminals": 14339, "thin_terminals": 195, "
+  NO-PROGRESS epyc7 pins_all.json drt stage 10.0 h job 10.0 h: drt_violations best 43 last 46 rows 18 window-gain 0.0%; stagnant 6.5 h; last event 1.2 h ago, log write 1.0 h ago (1236 lines)
+  NO-PROGRESS epyc7 merge2 fresh stage 9.5 h job 9.5 h: no new meaningful log line for 9.5 h; last: [INFO DRT-0177] GCELLGRID Y 0 DO 1642 STEP 10800 ;
+  NO-PROGRESS epyc7 work signoff stage 1.5 h job 1.5 h: empty log, cpu idle (hung)
+  NO-PROGRESS epyc7 work signoff stage 1.5 h job 1.5 h: empty log, cpu idle (hung)
