@@ -39211,7 +39211,8 @@
     "slice_station__t7__cl362204c4": "owner=COORD eta=2026-12-13 12:00 [OWNER 12-06 cancel re-signs, S81-QUEUE: counted/signed on an older source, no unsigned work behind it; the wave must not relaunch it. Remove when the owner wants a re-sign (restore lists from lanes/handoff/S81-QUEUE/resign_lists_1206.json)]",
     "slice_station__t7__cl503f4913": "owner=COORD eta=2026-12-13 12:00 [OWNER 12-06 cancel re-signs, S81-QUEUE: counted/signed on an older source, no unsigned work behind it; the wave must not relaunch it. Remove when the owner wants a re-sign (restore lists from lanes/handoff/S81-QUEUE/resign_lists_1206.json)]",
     "slice_station__t7__cl945bc067": "owner=COORD eta=2026-12-13 12:00 [OWNER 12-06 cancel re-signs, S81-QUEUE: counted/signed on an older source, no unsigned work behind it; the wave must not relaunch it. Remove when the owner wants a re-sign (restore lists from lanes/handoff/S81-QUEUE/resign_lists_1206.json)]",
-    "slice_station__t8": "owner=COORD eta=2026-12-13 12:00 [OWNER 12-06 cancel re-signs, S81-QUEUE: counted/signed on an older source, no unsigned work behind it; the wave must not relaunch it. Remove when the owner wants a re-sign (restore lists from lanes/handoff/S81-QUEUE/resign_lists_1206.json)]"
+    "slice_station__t8": "owner=COORD eta=2026-12-13 12:00 [OWNER 12-06 cancel re-signs, S81-QUEUE: counted/signed on an older source, no unsigned work behind it; the wave must not relaunch it. Remove when the owner wants a re-sign (restore lists from lanes/handoff/S81-QUEUE/resign_lists_1206.json)]",
+    "serdes__t1__clfe1f0815": "owner=S81-DISPATCH eta=2026-12-07 18:00 one build per type: attempt_6 stage1_resume is live (hgiw-rl-serdes__t1__clfe1f0815, epyc7); remove when it ends without an export"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
