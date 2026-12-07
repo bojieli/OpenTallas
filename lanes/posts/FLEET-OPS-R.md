@@ -2606,3 +2606,4 @@
 - 2026-12-07 00:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109n on epyc7 wrote 154 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-07 00:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: COL-CREDIT on epyc7 wrote 76 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-07 00:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: ot-jobs on epyc7 wrote 66 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-07 00:29 PST WARN replay of 1c30c8a69550 timed out after 480s; flipping anyway (fail-open)
