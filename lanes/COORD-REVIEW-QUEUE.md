@@ -96118,3 +96118,4 @@ FAILED [AUTOPILOT d021865724b7] 2026-12-07 11:04:11 PST AUTOPILOT -> KIT-WAVE-3:
 - Added "col_h" to lanes/NOPROG-KEEP.tsv (e759726e1cb).
 - Relaunched from CTS on epyc14 with -allow_congestion -congestion_iterations 15 (old config.mk kept as config.mk.iters50).
 - h10_r2 example reached 0 detail-route violations ~10:5x (record not yet checked).
+- 2026-12-07 11:04 PST NEEDS-ACTION [REPEAT-STOP -> COORD, COORD] PLAN s81/col_h9_r2__t1__clce45cab5__pvb3f647ea BLOCKED-CAP: 7 failed attempts in plan event 33aebeb712 (one cause: route|admission-tools: ADMISSION_TOOLS FAIL: admission tool transfer failed after N attempts (source; 6 earlier attempt(s) not in the ledger): PLAN item for the owner; fingerprint cap|7 attempts; the wave launches it again only when one of its own inputs changes (plan block, the files its failing stage read) or a line `unblock col_h9_r2__t1__clce45cab5__pvb3f647ea cap` (or `*`) names it
