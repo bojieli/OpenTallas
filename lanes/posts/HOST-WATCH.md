@@ -1008,3 +1008,4 @@
 - 2026-12-06 23:53 PST HOST-UP epyc9 after 6 min
 - 2026-12-06 23:53 PST HOST-UP epyc13 after 8 min
 - 2026-12-06 23:56 PST HOST-UP epyc9 after 9 min
+- 2026-12-06 23:57 PST HOST-UP epyc13 after 12 min
