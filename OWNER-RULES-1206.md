@@ -38,3 +38,8 @@ Threads of running jobs <= 2x each host's threads; excess paused and resumed aut
 
 ## OWNER 12-07 01:2x (verbatim): "yes, add one more horizontal signal layer"
 METAL STACK FOR ALL DIES: M1-M9 unchanged (nothing inserted between them); M10 (H), M11 (V), M12 (H) added signal layers (80 nm, M8/M9 rules); M13, M14 thick layers carrying die power, die clock and very long wires; M8-M9 freed for block signals. Each block keeps its own max routing layer, so routed blocks stay valid. Report as "ASAP7 + 5 added layers"; every added value is an assumption. Supersedes the earlier M10..M13-fine plan with die PG left on M8/M9.
+
+## OWNER 12-07 01:3x (verbatim): "yes, consolidate to about 8 owners and stop new experiments. cap count the threads each build step actually uses"
+OWNERS (agent ids; only these are live): 1 S81-COLUMNS affd94c22186a5ed6; 2 S81-BLOCKS a3a7689c2f17ea06d; 3 KV a19d824c451218062; 4 QC af4ed81a0c4568ef1; 5 HEAD-BLOCK a4dd31d5df15af168; 6 DIE-ASSEMBLY (all four dies) a377f0b88273b7e5b; 7 STACK-TOOLS (metal layers + die-planning tools) a53ef0855dd4cde7d; 8 FLEET acc4ad528c9cdbb20; plus the owner-ordered single timing owner AUTO-CLOSE2 a0325253f62cdd228.
+RULES: each family builds ONE example until it routes, then copies it. No new experiments. Running tests stop unless a current decision depends on them (the 14-layer stack, the register spread). M9-only and die-growth arms are superseded. No new lanes without a gap that none of the owners can take.
+JOB CAP: the 2x limit counts the threads each running build step actually uses, not what the job claims.
