@@ -21,3 +21,7 @@ PURPOSE: academic validation of the architecture. Nobody will tape this out. Pro
 
 - 2026-12-06 (OWNER, verbatim): "standing instruction in the review order says the hub is coordination-only - this is incorrect, remove it. I have never made that decision". intel2 is a build host again (150 GB scratch2 floor; memory-only admission).
 - 2026-12-06 (OWNER, verbatim): "move the coordination to localhost." STATUS 21:50 PST (lane COORD-MOVE): the hub is STILL intel2 (ssh intel2, ~/coord). Only ot-copy-reaper runs on localhost. The single ~/coord flip was rehearsed (no double launch, no stop) but NOT done: the wave tick uses the hub disk as fleet storage (kw45 source snapshots 373 GB, admission bundles 140 GB fetched by hosts from "hub", closed-kit archives 164 GB); on localhost every new job would fail at admission and archives would land on localhost. Needs a decision: storage-host split in code (recommended), or big trees + host ssh access on localhost, or leave the wave tick on intel2. Merged tools: foreign_drivers caeb59e4ddbe, ot-run OT_RUN_HUB_REMOTE 1e503e225bb4, ot_hub hub identity 8d1ba3ab8fe8. Do not start hub services on localhost or stop hub timers outside COORD-MOVE.md (section 12 = current state).
+
+## OWNER 12-06 late (verbatim: "1 yes, 2 C")
+1 (asked: may a block use the spare M9 layer over its own area, once the die plan first reserves the M9 tracks the die's power, clock and reset need there?): YES.
+2 (asked: where should coordination run? C = leave the wave scheduler on intel2): C. The COORD-MOVE flip is closed; the hub stays intel2.
