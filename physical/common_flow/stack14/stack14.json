@@ -1,0 +1,31 @@
+{
+ "version": "stack14.v1",
+ "signal_top": "M12",
+ "gds": {
+  "M10": 110,
+  "V10": 115,
+  "M11": 120,
+  "V11": 125,
+  "M12": 130,
+  "V12": 135,
+  "M13": 140,
+  "V13": 145,
+  "M14": 150,
+  "V14": 155
+ },
+ "assumptions": [
+  "No foundry or ASAP7 rule, RC or GDS layer exists above M9; every value below is invented for academic validation.",
+  "M10 (H), M11 (V), M12 (H): copies of the ASAP7 M8 / M9 rules (pitch 80 nm, width 40, spacing 40, cut 40 / spacing 57), R and C of M8 (H) / M9 (V), via 6.3 ohm.  MINIMUMCUT rules dropped.",
+  "M13 (V), M14 (H): thick, pitch 720 nm, width 360, spacing 360, thickness 850 nm, 0.022 ohm/sq, C 0.20 fF/um, max width 12 um, cut 360 nm / spacing 340; V12 about 1 ohm, V13 0.5 ohm.",
+  "ASAP7 Pad stays above M14 and is not routed; V9 now joins M9-M10, V14 joins M14-Pad.",
+  "GDS numbers M10..M14 = 110,120,130,140,150 /0 (pin /251, label /2); cuts V10..V14 = 115..155 /0.",
+  "KLayout DRC: added width / spacing rules only for M10-M14 (no end-of-line, area or enclosure deck above M9).",
+  "OpenRCX has NO rules above M9: a stack14 kit sets RCX_RULES empty (final report uses estimates). Stage 2 extraction is NOT built.",
+  "Die PG reaches a block's M7 straps by via stacks: one per M7 strap per 4.32 um, a (strap width) x 0.20 um pad on every block signal layer from M8 up; the die clock reaches each block tap pin by a 0.40 x 0.40 um pad on M10 and up.  IR drop of thick-only die PG is NOT analysed."
+ ],
+ "sha256": {
+  "stack14.lef": "c4237645b2a54ac3718f880f66263057e9cc104b716a0cbdc10eac056a675192",
+  "stack14.lyt": "abcaa0b8563722b25c819b6aa95e29a3bb3b280593c87665943a153798b81367",
+  "stack14.lydrc": "bbf6df03fbf2273fcf06cb95830463fbe5edf6b013c9581466d690138d70bb6e"
+ }
+}
