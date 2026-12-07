@@ -96554,3 +96554,12 @@ FAILED [AUTOPILOT e863add7d20e] 2026-12-07 12:46:42 PST AUTOPILOT -> KIT-WAVE-12
   [redirect] SPINE-HARDCORE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-07 12:47 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: svc_hi_dsdv_svc_rs__t5 PLACE-GP: WNS -448144.1 ps, TNS -693563776, 35471 endpoints < -150; epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t5/attempt_5/gen/svc_hi_dsdv_svc_rs__t5/vis_review/place-gp-1207-1215PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-07 12:47 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 4_1_cts.tmp.log 20:37Z | odb=3_place.odb | grt= | drt= |  client=1
+    intel2 cbf_q00_s2 | 5_2_route.tmp.log 20:26Z | odb=5_1_grt.odb | grt=Total 675391902 43121596 6.38% 0 / 0 / 0 | drt= Completing 60% with 36478 violations.; Completing 70% with 32302 violations.; |  client=1
+    intel2 coll_core | 5_2_route.tmp.log 20:40Z | odb=5_1_grt.odb | grt=Total 556155861 39709097 7.14% 0 / 0 / 0 | drt= Completing 40% with 55940 violations.; Completing 50% with 53935 violations.; |  client=1
+    epyc13 cl19 | 5_2_route.tmp.log 20:41Z | odb=5_1_grt.odb | grt=Total 190628701 29775096 15.62% 13 / 4 / 535 | drt= Completing 80% with 62041 violations.; Completing 90% with 37397 violations.; |  client=1
+    epyc8 cbf_q01_s2 | generate_abstract.log 16:44Z | odb=6_final.odb | grt=Total 203279187 19024215 9.36% 7 / 1 / 134 | drt= Completing 100% with 0 violations.;[INFO DRT-0199] Number of violations = 0.; |  client=0
+    gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
+    gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
+    gen sle_fw_v3 inactive KW_STAGE bind_plan
