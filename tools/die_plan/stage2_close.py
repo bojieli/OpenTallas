@@ -250,7 +250,58 @@ def pairs_dump(kit, base, so, out, smax=150):
     return ok, {"rc": rc, "spef": (base / spef).is_file()}
 
 
-def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None):
+def mem_available_gb(path="/proc/meminfo"):
+    try:
+        for ln in open(path):
+            if ln.startswith("MemAvailable:"):
+                return int(ln.split()[1]) / 2 ** 20
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
+def wait_for_memory(need_gb, poll_s=60, max_s=7200, read=mem_available_gb, sleep=None):
+    """hold a heavy step until the host really has need_gb free (the young stage-2 containers are the first an out-of-memory host
+    loses: five incremental routes died that way on 12-06).  Returns the seconds waited; gives up after max_s and lets the step try."""
+    import time
+    sleep = sleep or time.sleep
+    t = 0
+    while t < max_s:
+        a = read()
+        if a is None or a >= need_gb:
+            break
+        sleep(poll_s); t += poll_s
+    return t
+
+
+def killed_route(res, out):
+    """pure-ish: the ECO ended because its incremental route stopped without an error line of its own (killed: memory)"""
+    if not str(res.get("why", "")).startswith("incremental route failed"):
+        return False
+    log = Path(out) / "ins" / "route.log"
+    try:
+        tail = log.read_text(errors="replace")[-4000:]
+    except OSError:
+        return True
+    return not any(k in tail for k in ("[ERROR", "Error:", "OT_HEI_ROUTE_DONE"))
+
+
+def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, need_gb=64):
+    """one ECO step (insert -> incremental route -> refill -> sign-off); a route that was killed is run again (up to tries) in a new
+    directory, each time after the host has need_gb really free"""
+    rc, res = 3, {}
+    for k in range(tries):
+        o = out if k == 0 else out.with_name("%s_try%d" % (out.name, k + 1))
+        waited = wait_for_memory(need_gb)
+        rc, res = eco_once(kit, base, name, so, o, threads, plan_file, insert_tcl)
+        res["dir"], res["waited_for_memory_s"], res["attempt"] = str(o), waited, k + 1
+        if not (rc == 3 and killed_route(res, o)):
+            break
+        print("S2CLOSE route killed without an error (attempt %d of %d): %s" % (k + 1, tries, o), flush=True)
+    return rc, res
+
+
+def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None):
     cmd = [sys.executable, "-I", HERE / "hold_eco_internal_run.py", "--base", base, "--kit", kit, "--name", name, "--out", out,
            "--first-signoff", so, "--threads", threads, "--plan-file", plan_file, "--max-ends", 10 ** 7, "--max-worst-ps", 10 ** 7,
            "--min-setup-room-ps", GS, "--slot-radius-um", 20,
@@ -453,8 +504,8 @@ def run(a):
             plan.write_text("".join("%s\t%d\n" % r for r in rows))
             st["pads"] = {"ends": len(rows), "cells": sum(n for _p, n in rows), "unpaid": len(unpaid)}
             rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan)
-        st["eco_rc"], st["eco_why"] = rc, res.get("why")
-        so2 = d / "eco" / "so_out"
+        st["eco_rc"], st["eco_why"], st["eco_attempts"] = rc, res.get("why"), res.get("attempt")
+        so2 = Path(res.get("dir") or (d / "eco")) / "so_out"
         ff2, tt2 = read_signoff(so2)
         if rc not in (0, 1) or not tt2:
             tried.add(step); st["result"] = failed[step] = "step failed: %s" % res.get("why"); continue

@@ -493,3 +493,38 @@ def test_reserved_slot_runs_one_stage2_job_while_stage1_waits(tmp_path):
     time.sleep(3)
     assert p3.poll() is None and not (tmp_path / "heavy.txt").exists()
     p3.kill()
+
+
+def test_killed_route_is_retried_after_memory_is_back(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None):
+        calls.append(out.name)
+        (out / "ins").mkdir(parents=True)
+        if len(calls) < 3:
+            (out / "ins" / "route.log").write_text("    Completing 30% with 11 violations.\n    elapsed time = 00:04:07, memory = 9706.12 (MB).\n")
+            return 3, {"why": "incremental route failed (ins/route.log)"}
+        return 1, {"why": "NOT SIGNED (so.log)"}
+    monkeypatch.setattr(S2, "eco_once", fake_once)
+    monkeypatch.setattr(S2, "wait_for_memory", lambda need_gb: 0)
+    rc, res = S2.eco(tmp_path, tmp_path, "n", tmp_path, tmp_path / "eco", 4, tmp_path / "p")
+    assert rc == 1 and calls == ["eco", "eco_try2", "eco_try3"] and res["attempt"] == 3 and res["dir"].endswith("eco_try3")
+    # a route that failed with its own error is not retried
+    calls.clear()
+
+    def fake_err(kit, base, name, so, out, threads, plan_file, insert_tcl=None):
+        calls.append(out.name)
+        (out / "ins").mkdir(parents=True)
+        (out / "ins" / "route.log").write_text("[ERROR DRT-0255] Maze Route cannot find path\n")
+        return 3, {"why": "incremental route failed (ins/route.log)"}
+    monkeypatch.setattr(S2, "eco_once", fake_err)
+    rc, res = S2.eco(tmp_path, tmp_path, "n", tmp_path, tmp_path / "e2", 4, tmp_path / "p")
+    assert rc == 3 and calls == ["e2"]
+
+
+def test_wait_for_memory_holds_until_the_host_has_it():
+    seq = iter([10.0, 30.0, 80.0])
+    slept = []
+    assert S2.wait_for_memory(64, poll_s=60, read=lambda: next(seq), sleep=slept.append) == 120 and slept == [60, 60]
+    assert S2.wait_for_memory(64, poll_s=60, max_s=120, read=lambda: 1.0, sleep=slept.append) == 120      # gives up, lets the step try
+    assert S2.wait_for_memory(64, read=lambda: None) == 0
