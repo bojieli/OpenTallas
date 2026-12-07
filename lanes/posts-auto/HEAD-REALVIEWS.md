@@ -1,0 +1,1 @@
+- 2026-12-07 00:09 PST DONE [HEAD-REALVIEWS] ot-run oth-ubuntu-2944661-1796630816 on civil-redfish: rc=0 after 142 s, ended 08:09:09, log /srv/opentallas-scratch2/claude/HEAD-REALVIEWS/wlog/ot_s81hd_turn_b.log, cmd: --mem 6 --threads 1 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/HEAD-REALVIEWS -- ./w.sh ot_s81hd_turn_b hd_turn_b__ax_4acee67e55
