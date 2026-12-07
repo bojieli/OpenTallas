@@ -37,9 +37,11 @@ def test_open_drc_timing_good_is_routed_and_timing_not_drc():
     assert flags(x) == (False, True, False, True) and x["drc_router"] == 7 and x["tier"] == "ROUTED+TIMING"
 
 
-def store_stage2(lanes, *, db=H, parasitics="rcx"):
+def store_stage2(lanes, *, db=H, parasitics="rcx", period=833.0, setup=60.0, golden_setup=60.0):
     timing = rec(drc=0, tt=24.60, ff=5.42, db=db)
     timing["schema"] = "opentallas.signoff.v1"
+    timing["policy"] = dict(period_ps=period, uncertainty_setup_ps=setup, uncertainty_hold_ps=25.0,
+                            sdc_uncertainty_ps=dict(setup=golden_setup, hold=25.0))
     timing["corners"] = {corner: {"done": True, "parasitics": parasitics} for corner in ("tt", "ff")}
     raw = json.dumps(timing).encode()
     receipt = hashlib.sha256(raw).hexdigest()
@@ -59,6 +61,17 @@ def test_stage2_updates_only_timing_on_exact_indexed_stage1(tmp_path):
     assert result["short_basis"] == "RECORD-SCAN"
     assert (result["tier"], result["tt_ps"], result["ff_ps"], result["stage2_record"]) == ("ROUTED+TIMING", 24.60, 5.42, binding[2])
     assert c(stage1)["tt_ps"] is None
+
+
+def test_stage2_keeps_other_measurements_without_timing_credit(tmp_path):
+    stage1 = dict(rec(drc=64, tt=None, ff=None), stage=1, tier="ROUTED")
+    for timing_frame in (dict(setup=0.0, golden_setup=0.0), dict(golden_setup=0.0), dict(period=834.0)):
+        result = c(stage1)
+        binding = store_stage2(tmp_path, **timing_frame)
+        T.join_stage2_timing(result, stage1, tmp_path, binding)
+        assert flags(result) == (False, True, False, False)
+        assert (result["tier"], result["tt_ps"], result["ff_ps"], result["stage2_record"]) == (
+            "ROUTED", 24.60, 5.42, binding[2])
 
 
 def test_stage2_rejects_different_odb_wrong_binding_and_estimated_receipt(tmp_path):

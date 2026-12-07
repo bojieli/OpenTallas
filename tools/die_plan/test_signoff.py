@@ -23,6 +23,15 @@ set_output_delay -max 166.6000 -clock vclk [all_outputs]
 set_output_delay -min 0.0000 -clock vclk [all_outputs]
 set_load 2 [all_outputs]
 """
+
+
+def test_global_uncertainty_ignores_edge_directed_seam_commands():
+    sdc = GOOD_SDC + """set_clock_uncertainty -rise_from [get_clocks vclk] -fall_to [get_clocks clk] -setup 30.0
+set_clock_uncertainty -fall_from [get_clocks clk] -rise_to [get_clocks vclk] -hold 12.5
+"""
+    assert signoff.sdc_uncertainty(sdc) == {"setup": 60.0, "hold": 25.0}
+
+
 # the pre-4b7b2b3e64 core-kit form: no min output delay (sender hold waived), min input 0
 OLD_SDC = GOOD_SDC.replace("set_input_delay -min -40.0000", "set_input_delay -min 0.0000").replace(
     "set_output_delay -min 0.0000 -clock vclk [all_outputs]\n", "").replace(

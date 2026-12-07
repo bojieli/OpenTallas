@@ -1733,11 +1733,12 @@ _UNC_RE = re.compile(r"^\s*set_clock_uncertainty\s+(.*)$", re.M)
 
 
 def sdc_uncertainty(text):
-    """{'setup': ps|None, 'hold': ps|None}: the golden SDC's global (no -from/-to) clock uncertainty, last one wins."""
+    """Return the last global setup and hold uncertainties, excluding directed seam commands."""
     out = dict(setup=None, hold=None)
+    directed = {"-from", "-to", "-rise_from", "-fall_from", "-rise_to", "-fall_to"}
     for m in _UNC_RE.finditer(text):
         w = m.group(1).split()
-        if "-from" in w or "-to" in w:
+        if directed.intersection(w):
             continue
         kinds = [k for k in ("setup", "hold") if f"-{k}" in w] or ["setup", "hold"]
         vals = [x for x in w if not x.startswith("-") and not x.startswith("[") and not x.endswith("]")]
