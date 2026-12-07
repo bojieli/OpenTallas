@@ -12997,6 +12997,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
     _drc = {}
     _seal = {}
     local_runtime_host = None
+    unprepared_runtime_hosts = set()
 
     def stage_drain(fresh=False):
         """FLOW-OPS-0900 fix 4: draining hosts now (ot-run status + the spec's host_caps + fleet caps).  FLOW-OPS-1300 (FABLE-FLOW-1240 d): was read ONCE per run, so a
@@ -13622,14 +13623,14 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 return after_place(K, *resume_verify(rs, rc, txt))
             # a resumed kit's run/ holds hardlinks into the previous attempt on G: it PLACEs on G only (a relay would copy GBs)
             pinned = sp.get("place_spill_hosts") in ([], [G]) and pinned_place_producer(sp, G)
-            for h in ([] if rs or pinned else [h for h in sp["hosts"] if h not in (G, hub, "localhost") and h not in stage_drain()]):     # FLOW-OPS-0900 fix 4: no relay copy onto a draining host
+            phosts = [G] if rs or pinned else ([h for h in sp["hosts"] if h not in unprepared_runtime_hosts] or [G])
+            for h in ([] if rs or pinned else [h for h in phosts if h not in (G, hub, "localhost") and h not in stage_drain()]):     # FLOW-OPS-0900 fix 4: no relay copy onto a draining host
                 cp = (f"ssh -o ConnectTimeout=20 -o BatchMode=yes -o ControlPath=none {h} mkdir -p {q(W)}/gen && "
                       f"rsync -a --delete {SSHE} {q(W)}/gen/ {h}:{q(W)}/gen/")
                 rc, txt = run(f"sync_{h}", ["bash", "-c", cp], idempotent=True)
                 if rc:
                     return fail(f"sync_{h}", txt)
             m, t = sp["place_mem_gb"], sp["place_threads"]
-            phosts = [G] if rs or pinned else sp["hosts"]
             if not rs and not pinned:      # FLEET-WATCH-R5 / FLOW-OPS-0900 fix 4: the spec's frozen host list (die `hosts`, e.g. intel1 on KV-D26) is re-checked against the drain state, no fall-back to
                 phosts = [h for h in phosts if h not in stage_drain()] or [G]      # the capped list: only the gen host, where the kit already is
             pref = [h for h in sp.get("place_prefer") or [] if h in phosts]
@@ -13869,6 +13870,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 print(f"KW_RT_LOCAL_FALLBACK {G}: local runtime probe or composition failed (rc {rc})", flush=True)
         for _h in [G] + [h for h in roamer.others if h != G]:
             _ra = (lambda c, _h=_h: remote_argv(_h, hub, c))
+            deadline = None if _h == G else time.monotonic() + RT_OPTIONAL_PREPARE_S
             rc = 0
             _msp = [sp] + ([dict(sp, tools_rt=sp["gen_pins"]["rt"])] if (sp.get("gen_pins") or {}).get("files") else [])   # BIND-PIN-1124: the pin rt too
             for _k, _m in enumerate(_msp):
@@ -13876,19 +13878,22 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                     break
                 _sfx = "" if _k == 0 else "_pin"
                 _pp, _rs, _fin = rt_mirror_cmds(_m, _h, hub)
-                rc, txt = run(f"rt_mirror{_sfx}_{_h}", _ra(_pp), idempotent=True)
+                rc, txt = rt_prepare_step(run, f"rt_mirror{_sfx}_{_h}", _ra(_pp), deadline)
                 if rc == 0 and "KW_RT_MIRROR_HAVE" not in txt:
                     _pv = (re.findall(r"KW_RT_MIRROR_PREV (\S*)", txt) or [""])[-1]
-                    rc, txt = run(f"rt_mirror{_sfx}_copy_{_h}", _rs(_pv), idempotent=True)
+                    rc, txt = rt_prepare_step(run, f"rt_mirror{_sfx}_copy_{_h}", _rs(_pv), deadline)
                     if rc == 0:
-                        rc, txt = run(f"rt_mirror{_sfx}_fin_{_h}", _ra(_fin), idempotent=True)
+                        rc, txt = rt_prepare_step(run, f"rt_mirror{_sfx}_fin_{_h}", _ra(_fin), deadline)
             if rc == 0:
-                rc, txt = run(f"rt_tools_{_h}" if _h != G else "rt_tools", _ra(rt_tree_cmd(sp) + f"cat {q(tsrc)}/.rt_launch_ok"), idempotent=True)
+                stage = f"rt_tools_{_h}" if _h != G else "rt_tools"
+                rc, txt = rt_prepare_step(run, stage, _ra(rt_tree_cmd(sp) + f"cat {q(tsrc)}/.rt_launch_ok"), deadline)
             if rc and _h == G:
                 return fail("rt_tools", "KW_RT_TOOLS FAIL: launch tree of rt snapshot not composed\n" + txt, f"{G}:{tsrc}")
-            if rc:                                   # a roam host without the launch tree never runs a stage of this attempt
+            if rc:
+                unprepared_runtime_hosts.add(_h)
                 roamer.others = [h for h in roamer.others if h != _h]
-                print(f"KW_RT_TOOLS roam host {_h} dropped: launch tree not composed (rc {rc})", flush=True)
+                reason = "optional preparation timed out" if rc in (124, 137) else "launch tree not composed"
+                print(f"KW_RT_TOOLS roam host {_h} dropped: {reason} (rc {rc})", flush=True)
         print(f"KW_RT_TOOLS {sp.get('tools_sha')} {tsrc}", flush=True)
         return None
 
@@ -18093,6 +18098,21 @@ def rt_local_launch_cmd(sp, host):
     compose = shlex.join(["bash", f"{rt}/{RT_LOCAL_LAUNCH}", sp["src"], rt, launch])
     marker = shlex.quote(f"{launch}/.rt_launch_ok")
     return f"{rt_local_ready_cmd(rt, sha)} && {compose} && cat {marker}"
+
+
+RT_OPTIONAL_PREPARE_S = 90
+
+
+def rt_prepare_step(run, stage, argv, deadline):
+    """Share a wall-time budget across optional mirror preparation for one host."""
+    if deadline is None:
+        return run(stage, argv, idempotent=True)
+    remaining = deadline - time.monotonic()
+    if remaining <= 0.001:
+        return 124, "optional runtime preparation budget expired"
+    # A lost optional host must not spend the ordinary SSH retry backoff
+    # before real GEN can use the mandatory, already prepared primary.
+    return run(stage, ["timeout", "--kill-after=5s", f"{remaining:.3f}s", *argv])
 
 
 def rt_mirror_cmds(sp, host, hub, tag=""):

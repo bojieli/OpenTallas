@@ -107,6 +107,21 @@ class SchedulerRt(unittest.TestCase):
         self.assertIn("R=/s/kw45/rt_tools_launch/.rt/0d6591bd9617", c)
         self.assertEqual(KW.rt_tree_cmd({"src": "/s/x"}), "")
 
+
+    def test_optional_rt_copy_budget_does_not_change_primary_retries(self):
+        run = mock.Mock(return_value=(0, "ready"))
+        self.assertEqual(KW.rt_prepare_step(run, "primary", ["rsync", "primary"], None), (0, "ready"))
+        run.assert_called_once_with("primary", ["rsync", "primary"], idempotent=True)
+        run.reset_mock()
+        with mock.patch.object(KW.time, "monotonic", side_effect=[2, 8.5, 10.1]):
+            self.assertEqual(KW.rt_prepare_step(run, "prep", ["ssh", "optional"], 10), (0, "ready"))
+            self.assertEqual(KW.rt_prepare_step(run, "copy", ["rsync", "optional"], 10), (0, "ready"))
+            self.assertEqual(KW.rt_prepare_step(run, "finish", ["ssh", "optional"], 10)[0], 124)
+        self.assertEqual(run.call_args_list, [
+            mock.call("prep", ["timeout", "--kill-after=5s", "8.000s", "ssh", "optional"]),
+            mock.call("copy", ["timeout", "--kill-after=5s", "1.500s", "rsync", "optional"]),
+        ])
+
     def test_run_item_runs_tools_from_tsrc(self):
         """every tool command of run_item changes into tsrc; the design roots stay on the die tree"""
         body = inspect.getsource(KW._run_item)
