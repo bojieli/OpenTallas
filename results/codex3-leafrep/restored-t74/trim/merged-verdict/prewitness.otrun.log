@@ -1,0 +1,7 @@
+ot-run: epyc10         admits   103 GB (avail 233, reserve 0, fresh 0, peak 335.8, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 331/96 running 113 disk 4088 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/06dd6fab9d95 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 28G is charged 13G (SIMPLE_PEAK: MemAvailable 235 - 48 headroom - 82 expected growth of 112 running [stage peaks 201 GB over 93 build procs] (x0) - 0 unstarted = 104 GB vs expected peak 13 GB of class 'prepare-trimmed-witness-parent.sh' (p90 of its completed runs, else the request), admissible 104 GB); the cap stays 28G
+ot-heavy: admitted on civil-redfish as oth-ubuntu-3721133-1796619039 after 3 s
+run/results/asap7/dp_ot_s81sl_leaf__t74/base/6_final.def: OK
+ot-run: RAN on epyc10 (unit oth-ubuntu-3721133-1796619039): exit 0

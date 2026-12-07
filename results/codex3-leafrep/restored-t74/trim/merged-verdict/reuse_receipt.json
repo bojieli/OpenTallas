@@ -1,0 +1,6 @@
+{
+  "reused": "All windows outside the two rectangle edits, plus the unchanged macro-only windows and hierarchy inventory",
+  "new": "Window 11 merged and parent-only deck reports, and its cross-hierarchy short report",
+  "proof": "Native streams independently equal the exact byte-preserving GDS rectangle edits after normalization. The only edited rectangles lie wholly inside window 11.",
+  "trimmed_parent_def_sha256": "bf2d38a320cae21e54f63ca6570064aded0ca2db09c34d800ce868a082b9da56"
+}

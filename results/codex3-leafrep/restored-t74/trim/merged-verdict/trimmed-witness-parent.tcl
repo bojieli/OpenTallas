@@ -1,0 +1,17 @@
+read_lef /OpenROAD-flow-scripts/flow/platforms/asap7/lef/asap7_tech_1x_201209.lef
+read_lef /OpenROAD-flow-scripts/flow/platforms/asap7/lef/asap7sc7p5t_28_R_1x_220121a.lef
+read_lef /OpenROAD-flow-scripts/flow/platforms/asap7/lef/asap7sc7p5t_28_L_1x_220121a.lef
+read_lef /OpenROAD-flow-scripts/flow/platforms/asap7/lef/asap7sc7p5t_28_SL_1x_220121a.lef
+read_lef /work/macros/dsfd_su_t_rxsb.lef
+read_lef /work/macros/dsfd_su_t_rxsf.lef
+read_lef /work/macros/ot_dsrom_su_hcpost_lane_pr.lef
+read_lef /work/macros/ot_s81sl_ve_m_tpl.lef
+read_lef /work/macros/ot_s81sl_ve_s_tpl_w1728.lef
+read_lef /work/macros/ot_s81sl_vn_a_tpl.lef
+read_lef /work/macros/ot_s81sl_vn_b_tpl.lef
+read_lef /work/macros/ot_s81sl_vq_tpl.lef
+read_lef /work/macros/ot_s81sl_vs.lef
+read_lef /work/macros/ot_s81sl_vsw_tpl.lef
+read_lef /work/macros/ot_sram_1r1w_512x128_m4_r0c0.lef
+read_def /work/run/results/asap7/dp_ot_s81sl_leaf__t74/base/6_final.def
+write_db /out/witness_parent.odb

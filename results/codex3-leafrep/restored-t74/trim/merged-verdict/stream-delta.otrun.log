@@ -1,0 +1,15 @@
+ot-run: epyc10         admits   104 GB (avail 263, reserve 0, fresh 0, peak 253.7, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 399/96 running 123 disk 4105 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/4a9e86887f7f (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-2627901-1796617189 after 1 s
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/merged-cache-proof/final.FVYlQzSu/merged/merged.gds: OK
+Both edited rectangles are wholly inside only window 11
+GDS_RXSB_DELTA records=90152686 top=1 tip1=2 tip2=1
+GDS_RXSB_DELTA records=229613282 top=1 tip1=2 tip2=1
+4cd7d2cad4e452a2f9b21d92d9257502024345a765dead803c65151c2bebf634  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/merged-cache-proof/final.FVYlQzSu/merged/parent_only.gds
+85313fe8f25ade884d5d365b7880aabcd939e88424e46c9dbc172001568fc752  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/merged-cache-proof/final.FVYlQzSu/merged/merged.gds
+5253c43c783cc312467f877259cc9b4c2bb7eb91cff647dac5accb4d48b947a2  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/merged-cache-proof/final.FVYlQzSu/merged/macros_only.gds
+11afe69fc8a6b9c43360421fff297a1a749de0066b7a70a6e58e0e7e9ea22d1b  parent_only.gds
+af8ca326b3164bdab7128d74a03e8db4665894ded098bf80c9dfb01defb0580a  merged.gds
+5253c43c783cc312467f877259cc9b4c2bb7eb91cff647dac5accb4d48b947a2  macros_only.gds
+ot-run: RAN on epyc10 (unit oth-ubuntu-2627901-1796617189): exit 0

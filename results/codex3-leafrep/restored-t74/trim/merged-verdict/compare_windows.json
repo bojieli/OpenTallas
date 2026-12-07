@@ -1,0 +1,1375 @@
+{
+ "mode": "flat-windows-location-v1",
+ "windows": 25,
+ "dbu": 0.00025,
+ "tolerance_dbu": 1,
+ "margin_um": 5.0,
+ "halo_um": 1.0,
+ "merged_markers": 1155490,
+ "parent_only_markers": 367758,
+ "macros_only_markers": 915877,
+ "new_markers": 71,
+ "new_hardcore": 0,
+ "new_unchecked": 0,
+ "new_parent": 0,
+ "per_category": {
+  "SHORT.M4": {
+   "HARDCORE": 0
+  }
+ },
+ "new": [
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    311.37675,
+    849.42,
+    311.42325,
+    849.444
+   ],
+   "bbox_dbu": [
+    1245507,
+    3397680,
+    1245693,
+    3397776
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.429,
+    855.948,
+    451.46375,
+    855.972
+   ],
+   "bbox_dbu": [
+    1805716,
+    3423792,
+    1805855,
+    3423888
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.357,
+    856.044,
+    451.41625,
+    856.068
+   ],
+   "bbox_dbu": [
+    1805428,
+    3424176,
+    1805665,
+    3424272
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    443.47275,
+    856.236,
+    443.51925,
+    856.26
+   ],
+   "bbox_dbu": [
+    1773891,
+    3424944,
+    1774077,
+    3425040
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.781,
+    856.332,
+    450.84025,
+    856.356
+   ],
+   "bbox_dbu": [
+    1803124,
+    3425328,
+    1803361,
+    3425424
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.745,
+    856.428,
+    450.79225,
+    856.452
+   ],
+   "bbox_dbu": [
+    1802980,
+    3425712,
+    1803169,
+    3425808
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.393,
+    856.524,
+    451.41625,
+    856.548
+   ],
+   "bbox_dbu": [
+    1805572,
+    3426096,
+    1805665,
+    3426192
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.96075,
+    856.812,
+    451.00725,
+    856.836
+   ],
+   "bbox_dbu": [
+    1803843,
+    3427248,
+    1804029,
+    3427344
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.86475,
+    856.908,
+    450.91125,
+    856.932
+   ],
+   "bbox_dbu": [
+    1803459,
+    3427632,
+    1803645,
+    3427728
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    447.45675,
+    857.1,
+    447.50325,
+    857.124
+   ],
+   "bbox_dbu": [
+    1789827,
+    3428400,
+    1790013,
+    3428496
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.86475,
+    857.196,
+    450.91125,
+    857.22
+   ],
+   "bbox_dbu": [
+    1803459,
+    3428784,
+    1803645,
+    3428880
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    445.057,
+    857.292,
+    445.08025,
+    857.316
+   ],
+   "bbox_dbu": [
+    1780228,
+    3429168,
+    1780321,
+    3429264
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    445.24875,
+    857.484,
+    445.29525,
+    857.508
+   ],
+   "bbox_dbu": [
+    1780995,
+    3429936,
+    1781181,
+    3430032
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.853,
+    857.58,
+    450.88825,
+    857.604
+   ],
+   "bbox_dbu": [
+    1803412,
+    3430320,
+    1803553,
+    3430416
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.91275,
+    857.676,
+    450.95925,
+    857.7
+   ],
+   "bbox_dbu": [
+    1803651,
+    3430704,
+    1803837,
+    3430800
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    446.35275,
+    858.348,
+    446.39925,
+    858.372
+   ],
+   "bbox_dbu": [
+    1785411,
+    3433392,
+    1785597,
+    3433488
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    443.71275,
+    858.444,
+    443.75925,
+    858.468
+   ],
+   "bbox_dbu": [
+    1774851,
+    3433776,
+    1775037,
+    3433872
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    445.82475,
+    858.54,
+    445.87125,
+    858.564
+   ],
+   "bbox_dbu": [
+    1783299,
+    3434160,
+    1783485,
+    3434256
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.393,
+    858.636,
+    451.41625,
+    858.66
+   ],
+   "bbox_dbu": [
+    1805572,
+    3434544,
+    1805665,
+    3434640
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.429,
+    858.732,
+    451.46375,
+    858.756
+   ],
+   "bbox_dbu": [
+    1805716,
+    3434928,
+    1805855,
+    3435024
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.321,
+    858.924,
+    451.36825,
+    858.948
+   ],
+   "bbox_dbu": [
+    1805284,
+    3435696,
+    1805473,
+    3435792
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.86475,
+    859.02,
+    450.91125,
+    859.044
+   ],
+   "bbox_dbu": [
+    1803459,
+    3436080,
+    1803645,
+    3436176
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.86475,
+    859.5,
+    450.91125,
+    859.524
+   ],
+   "bbox_dbu": [
+    1803459,
+    3438000,
+    1803645,
+    3438096
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    446.78475,
+    859.596,
+    446.83125,
+    859.62
+   ],
+   "bbox_dbu": [
+    1787139,
+    3438384,
+    1787325,
+    3438480
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.285,
+    859.692,
+    451.32025,
+    859.716
+   ],
+   "bbox_dbu": [
+    1805140,
+    3438768,
+    1805281,
+    3438864
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.321,
+    859.788,
+    451.36825,
+    859.812
+   ],
+   "bbox_dbu": [
+    1805284,
+    3439152,
+    1805473,
+    3439248
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    445.77675,
+    860.076,
+    445.82325,
+    860.1
+   ],
+   "bbox_dbu": [
+    1783107,
+    3440304,
+    1783293,
+    3440400
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.429,
+    860.172,
+    451.46375,
+    860.196
+   ],
+   "bbox_dbu": [
+    1805716,
+    3440688,
+    1805855,
+    3440784
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.781,
+    860.268,
+    450.84025,
+    860.292
+   ],
+   "bbox_dbu": [
+    1803124,
+    3441072,
+    1803361,
+    3441168
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    446.68875,
+    860.364,
+    446.73525,
+    860.388
+   ],
+   "bbox_dbu": [
+    1786755,
+    3441456,
+    1786941,
+    3441552
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.393,
+    860.46,
+    451.41625,
+    860.484
+   ],
+   "bbox_dbu": [
+    1805572,
+    3441840,
+    1805665,
+    3441936
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.429,
+    860.556,
+    451.46375,
+    860.58
+   ],
+   "bbox_dbu": [
+    1805716,
+    3442224,
+    1805855,
+    3442320
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.86475,
+    860.748,
+    450.91125,
+    860.772
+   ],
+   "bbox_dbu": [
+    1803459,
+    3442992,
+    1803645,
+    3443088
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.91275,
+    860.844,
+    450.95925,
+    860.868
+   ],
+   "bbox_dbu": [
+    1803651,
+    3443376,
+    1803837,
+    3443472
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.357,
+    861.036,
+    451.41625,
+    861.06
+   ],
+   "bbox_dbu": [
+    1805428,
+    3444144,
+    1805665,
+    3444240
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.28875,
+    861.132,
+    450.33525,
+    861.156
+   ],
+   "bbox_dbu": [
+    1801155,
+    3444528,
+    1801341,
+    3444624
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    445.24875,
+    861.228,
+    445.29525,
+    861.252
+   ],
+   "bbox_dbu": [
+    1780995,
+    3444912,
+    1781181,
+    3445008
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.96075,
+    861.42,
+    451.00725,
+    861.444
+   ],
+   "bbox_dbu": [
+    1803843,
+    3445680,
+    1804029,
+    3445776
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.05675,
+    861.612,
+    451.10325,
+    861.636
+   ],
+   "bbox_dbu": [
+    1804227,
+    3446448,
+    1804413,
+    3446544
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.781,
+    861.9,
+    450.84025,
+    861.924
+   ],
+   "bbox_dbu": [
+    1803124,
+    3447600,
+    1803361,
+    3447696
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.781,
+    881.772,
+    450.84025,
+    881.796
+   ],
+   "bbox_dbu": [
+    1803124,
+    3527088,
+    1803361,
+    3527184
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.357,
+    916.62,
+    451.41625,
+    916.644
+   ],
+   "bbox_dbu": [
+    1805428,
+    3666480,
+    1805665,
+    3666576
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.817,
+    916.716,
+    450.84025,
+    916.74
+   ],
+   "bbox_dbu": [
+    1803268,
+    3666864,
+    1803361,
+    3666960
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.781,
+    916.812,
+    450.84025,
+    916.836
+   ],
+   "bbox_dbu": [
+    1803124,
+    3667248,
+    1803361,
+    3667344
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    447.45675,
+    917.004,
+    447.50325,
+    917.028
+   ],
+   "bbox_dbu": [
+    1789827,
+    3668016,
+    1790013,
+    3668112
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.05675,
+    917.1,
+    451.10325,
+    917.124
+   ],
+   "bbox_dbu": [
+    1804227,
+    3668400,
+    1804413,
+    3668496
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.285,
+    917.388,
+    451.32025,
+    917.412
+   ],
+   "bbox_dbu": [
+    1805140,
+    3669552,
+    1805281,
+    3669648
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.321,
+    917.484,
+    451.36825,
+    917.508
+   ],
+   "bbox_dbu": [
+    1805284,
+    3669936,
+    1805473,
+    3670032
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.91275,
+    917.772,
+    450.95925,
+    917.796
+   ],
+   "bbox_dbu": [
+    1803651,
+    3671088,
+    1803837,
+    3671184
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.86475,
+    917.868,
+    450.91125,
+    917.892
+   ],
+   "bbox_dbu": [
+    1803459,
+    3671472,
+    1803645,
+    3671568
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.00875,
+    918.06,
+    451.05525,
+    918.084
+   ],
+   "bbox_dbu": [
+    1804035,
+    3672240,
+    1804221,
+    3672336
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.91275,
+    918.156,
+    450.95925,
+    918.18
+   ],
+   "bbox_dbu": [
+    1803651,
+    3672624,
+    1803837,
+    3672720
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.781,
+    918.348,
+    450.84025,
+    918.372
+   ],
+   "bbox_dbu": [
+    1803124,
+    3673392,
+    1803361,
+    3673488
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    445.15275,
+    918.636,
+    445.19925,
+    918.66
+   ],
+   "bbox_dbu": [
+    1780611,
+    3674544,
+    1780797,
+    3674640
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.81675,
+    918.732,
+    450.86325,
+    918.756
+   ],
+   "bbox_dbu": [
+    1803267,
+    3674928,
+    1803453,
+    3675024
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.853,
+    918.924,
+    450.88825,
+    918.948
+   ],
+   "bbox_dbu": [
+    1803412,
+    3675696,
+    1803553,
+    3675792
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.817,
+    919.02,
+    450.84025,
+    919.044
+   ],
+   "bbox_dbu": [
+    1803268,
+    3676080,
+    1803361,
+    3676176
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.781,
+    919.116,
+    450.84025,
+    919.14
+   ],
+   "bbox_dbu": [
+    1803124,
+    3676464,
+    1803361,
+    3676560
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    451.393,
+    919.212,
+    451.41625,
+    919.236
+   ],
+   "bbox_dbu": [
+    1805572,
+    3676848,
+    1805665,
+    3676944
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    446.88075,
+    919.404,
+    446.92725,
+    919.428
+   ],
+   "bbox_dbu": [
+    1787523,
+    3677616,
+    1787709,
+    3677712
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.86475,
+    919.5,
+    450.91125,
+    919.524
+   ],
+   "bbox_dbu": [
+    1803459,
+    3678000,
+    1803645,
+    3678096
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    450.781,
+    919.596,
+    450.84025,
+    919.62
+   ],
+   "bbox_dbu": [
+    1803124,
+    3678384,
+    1803361,
+    3678480
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    311.47275,
+    933.516,
+    311.51925,
+    933.54
+   ],
+   "bbox_dbu": [
+    1245891,
+    3734064,
+    1246077,
+    3734160
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    311.52075,
+    933.612,
+    311.56725,
+    933.636
+   ],
+   "bbox_dbu": [
+    1246083,
+    3734448,
+    1246269,
+    3734544
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    311.42475,
+    933.804,
+    311.47125,
+    933.828
+   ],
+   "bbox_dbu": [
+    1245699,
+    3735216,
+    1245885,
+    3735312
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    311.32875,
+    934.188,
+    311.37525,
+    934.212
+   ],
+   "bbox_dbu": [
+    1245315,
+    3736752,
+    1245501,
+    3736848
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    311.80875,
+    934.284,
+    311.85525,
+    934.308
+   ],
+   "bbox_dbu": [
+    1247235,
+    3737136,
+    1247421,
+    3737232
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    311.37675,
+    934.572,
+    311.42325,
+    934.596
+   ],
+   "bbox_dbu": [
+    1245507,
+    3738288,
+    1245693,
+    3738384
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    312.33675,
+    934.764,
+    312.38325,
+    934.788
+   ],
+   "bbox_dbu": [
+    1249347,
+    3739056,
+    1249533,
+    3739152
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    311.23275,
+    935.724,
+    311.27925,
+    935.748
+   ],
+   "bbox_dbu": [
+    1244931,
+    3742896,
+    1245117,
+    3742992
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  },
+  {
+   "category": "SHORT.M4",
+   "bbox": [
+    311.37675,
+    936.492,
+    311.42325,
+    936.516
+   ],
+   "bbox_dbu": [
+    1245507,
+    3745968,
+    1245693,
+    3746064
+   ],
+   "count": 1,
+   "zone": "HARDCORE",
+   "master": "dsfd_su_t_rxsb",
+   "window": 11
+  }
+ ],
+ "locations": "new_markers.jsonl",
+ "same_pin_landings": {
+  "SHORT.M4": 71
+ }
+}
