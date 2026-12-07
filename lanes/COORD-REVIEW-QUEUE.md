@@ -94154,3 +94154,14 @@ FAILED [AUTOPILOT cb7e3000be2c] 2026-12-07 05:22:12 PST AUTOPILOT -> KIT-WAVE-3:
     intel2 cbf_q00_s2 | 4_1_cts.tmp.log 13:17Z | odb=3_place.odb | grt= | drt= |  client=1
     intel2 coll_core | 4_1_cts.tmp.log 13:23Z | odb=3_place.odb | grt= | drt= |  client=1
 - 2026-12-07 05:23 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t54__cl501e5681 attempt_6: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t54__cl501e5681.attempt_6.epyc13.1796649258
+- 2026-12-07 05:24 PST WATCH [OVERFLOW-STOP] STOPPED mighty-parakeet dpkit-ot_s81sl_leaf__t1-2644962 unit=oth-ubuntu-1203129-1796631615 kit=/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t1/attempt_4/gen/ot_s81sl_leaf__t1 :: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_s81sl_leaf__t1 rule=FINAL_OVERFLOW overflow=7513 hot=(817,860)-(860,903)um share=36%; final global route overflow 7513 >= 1000: no repair or detailed route (-allow_congestion does not override); NEXT-ITERATION record NEXT_ITERATION.json (OVERFLOW-STOP) 2026-12-07 13:23:59 kept /srv/opentallas-scratch2/claude/OVERFLOW-STOP/keep/ot_s81sl_leaf__t1_1608836
+- 2026-12-07T05:24:08-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — job exited;     Completing 60% with 23553 violations. | epyc10 pvcd8810ba — Completing 80% with 6 violations. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
+- 2026-12-07 05:25 PST DIED [CODEX3-LEAFREP] ot-run oth-ubuntu-2356411-1796649018 on outgoing-giraffe: rc=1 after 895 s, ended 13:25:09 env=wave+1, log /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/clock-seat-fixed-native-rcx/timing.otrun.log, cmd: --mem 64 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/clock-seat-fixed-native-rcx -- env KIT=/srv/opentall | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./evidence/timing.h7jMuepj/signoff.log: - merged_gds_drc: NOT RUN (exact-abstract view bound;  | evidence=./evidence/timing.h7jMuepj/signoff.log: SIGNOFF dp_ot_s81sl_leaf__t74: NOT SIGNED [minimal profile, legacy NOT SIGNED, achieved period 833.0 ps] | TT setup 8.49 | FF hold -221.21 (sdc -221.21) | SS setup (info) None | pair skew TT/FF 515.4/413.6 (spread info 449.12/357.03) | DRC 0 ant 0 | sdc_lint P
+# UNIT-FAIL 2026-12-07 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: physloop-enqueue.service,signed-store-ingest.service
+epyc7: ok
+epyc8: explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
