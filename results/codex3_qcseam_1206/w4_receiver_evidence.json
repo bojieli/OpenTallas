@@ -1,7 +1,7 @@
 {
   "period_ps": 833,
   "trial": "QC r002p W4 slw_hc2__cla3497502__cl16607c7a",
-  "scope": "Extracted local receiver with archive-derived clock constraints and fresh corner-local reference measurement",
+  "scope": "EXTRACTED receiver-local under inherited archived physical source offsets with newly measured receiver clock references; current die binding unverified",
   "reset_eco": {
     "host": "epyc9",
     "route_unit": "oth-ubuntu-2354778-1796577041",

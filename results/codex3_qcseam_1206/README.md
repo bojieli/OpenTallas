@@ -38,23 +38,22 @@ and the [corrected timing receipt](clock_alias/alias11_receipt.json).
 The W3 two-net splice exported a full receiver ODB, DEF and Verilog.
 The router and fresh DRC each report zero in the 17.1 µm ECO window.
 The full-receiver wire comparison and all-layer scan verified 35,579,825
-unchanged wire operations and zero shorts. With the archived kit's
-physical clock source offsets and newly measured receiver clock
-references, extracted TT setup is +21.838198 ps and extracted internal
-FF hold is +10.094315 ps at 833 ps. The scalar reset input-port hold is
-−53.496208 ps under the same boundary condition and remains a parent
-repair. Binding the archive offsets to the current die clock remains
-unverified. A receiver-local replay with a common physical clock source
-is queued. Both raw full-receiver advisory fresh DRC attempts exited
-137. A replay with guide metadata removed requires byte-identical
-routed DEF. The macro-merge DRC record is NA because the exact routed
-ODB contains zero macro instances.
+unchanged wire operations and zero shorts. With a common physical
+clock source and extracted receiver clock trees, TT setup is +7.038259 ps
+and internal FF hold is +36.884079 ps at 833 ps. The measured scalar reset
+input-port hold is −59.223736 ps and remains a parent repair. Both receiver
+thresholds pass under this local condition. Current die source offsets
+remain unqualified. The earlier archive-offset results are retained as
+diagnostics. All three full-receiver fresh DRC attempts exited 137,
+including a replay with guide metadata removed and byte-identical DEF.
+The macro-merge DRC record is NA because the routed ODB has zero macros.
 See [W3 evidence](w3_receiver_evidence.json).
 
 The W4 reset ECO exported a detailed route with router DRC zero and
 all-layer shorts zero. The advisory fresh check found 1,613 markers.
-At 833 ps the extracted local TT setup is −48.980042 ps, below the
-−42 ps threshold, and internal FF hold is +42.749748 ps. The separate
+At 833 ps with the archived physical clock source offsets, extracted local
+TT setup is −48.980042 ps and internal FF hold is +42.749748 ps. Current
+die source bindings remain unverified. The separate
 banked-read pipeline adds a response edge and has passed the RTL
 bench. Its production routing is in progress. See
 [W4 evidence](w4_receiver_evidence.json).

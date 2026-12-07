@@ -52,11 +52,51 @@
     },
     "baseline_ff_scalar_reset_port_ps": -107.292412,
     "reset_input_hold_scope": "parent",
-    "full_fresh_drt": "full raw ODB exits 137 on epyc9 and epyc13; guide-free exact DEF replay pending",
+    "full_fresh_drt": {
+      "verdict": "incomplete",
+      "attempts": [
+        {
+          "host": "epyc9",
+          "unit": "oth-ubuntu-3960354-1796603039",
+          "exit_code": 137
+        },
+        {
+          "host": "epyc13",
+          "unit": "oth-ubuntu-3407760-1796604988",
+          "exit_code": 137
+        },
+        {
+          "host": "epyc13",
+          "unit": "oth-ubuntu-2020391-1796609529",
+          "exit_code": 137,
+          "removed_guide_metadata": 3337409,
+          "routed_def_sha256": "48679ce071876f616b9aafd0273585649fa6aaa0cb0e1420049e4646ea2cf349"
+        }
+      ]
+    },
     "inherited_physical_source_latency_rows": 284,
     "receiver_tap_source_latency_rows": 282,
     "current_die_source_row_binding": "unverified",
-    "common_source_replay": "pending"
+    "common_source_replay": {
+      "scope": "EXTRACTED receiver-local, common physical source and propagated local clock trees",
+      "host": "epyc10",
+      "unit": "oth-ubuntu-2345855-1796609974",
+      "exit_code": 0,
+      "period_ps": 833,
+      "sdc_sha256": "ea67f7eda42521ea77dfe5fe7848e41e2d56eec4d6ceec1350da5f38bfabf6a7",
+      "tt_setup_ps": 7.038259,
+      "ff_internal_hold_ps": 36.884079,
+      "tt_scalar_reset_port_ps": 740.999573,
+      "ff_scalar_reset_port_ps": -59.223736,
+      "vclk_reference_ps": {
+        "tt": 245.200545,
+        "ff": 186.968958
+      },
+      "reference_samples_each_corner": 2627,
+      "missing_samples_each_corner": 0,
+      "tt_log_sha256": "c84deda18ba6ce660175b0e80b3a09e961bc57d4cc7684fb75d079cbb7929c80",
+      "ff_log_sha256": "754aeced9407c94bb67efe82fee802c0246095215c566500d72f2e3d2d3201a4"
+    }
   },
   "fresh_drt_window": {
     "scope": "17.1 um square routed ECO window; 36,102 pre-existing shapes retained as routing obstructions",
