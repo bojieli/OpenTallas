@@ -94149,3 +94149,8 @@ FAILED [AUTOPILOT cb7e3000be2c] 2026-12-07 05:22:12 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 05:23 PST [S81-DISPATCH cong] epyc10 ot_s81sl_leaf__t59 loose2: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t59.loose2.epyc10.1796649649
 - 2026-12-07 05:23 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t1 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t1.attempt_4.epyc13.1796649598
 - 2026-12-07T13:23:09Z STATE [CODEX3-QCNODE live watch] Node 98d4d8d2c8f1 and nk 5a5bf603105a EXTRACTED TT/internal FF +12.90/+8.25 ps and +8.05/+7.994383 ps at 833 ps, signed nk filled BEOL PASS, only ROM empty. Parent recoveries active [b353a1f9=epyc9/oth-ubuntu-3778091-1796580874] and terminal [94e09c2c=ERROR baafcca6=ERROR 61d58a29=ERROR a0a3c821=ERROR ec7b6d5a=ERROR 1a4ecfd1=ERROR fba3ac39=ERROR bedb9975=ERROR 207cb033=ERROR 8cd17350=ERROR e8692919=ERROR 9d13c03e=ERROR de788517=ERROR]. Next: continue exact parent deck qualification. No registry edits.
+- 2026-12-07 05:23 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 3_4_place_resized.tmp.log 13:12Z | odb=3_3_place_gp.odb | grt= | drt= |  client=1
+    intel2 cbf_q00_s2 | 4_1_cts.tmp.log 13:17Z | odb=3_place.odb | grt= | drt= |  client=1
+    intel2 coll_core | 4_1_cts.tmp.log 13:23Z | odb=3_place.odb | grt= | drt= |  client=1
+- 2026-12-07 05:23 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t54__cl501e5681 attempt_6: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t54__cl501e5681.attempt_6.epyc13.1796649258
