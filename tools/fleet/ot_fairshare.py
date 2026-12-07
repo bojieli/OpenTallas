@@ -49,7 +49,7 @@ def fleet(ot_run=None):
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
 DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=300, mem_hold_gb=64, mem_release_gb=128, hub_hold_gb=100, hub_release_gb=180,
                 max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, tiles_clean=[], priority=[],
-                never_pause=["LAYERS-M10M11/kit_", "layers-hg-", "layers-pv-", "/dev/shm/CODEX-X/kit"])   # OWNER layer test (real kits + pv/hg arms); 40 h near-clean route
+                never_pause=["LAYERS-M10M11/kit_", "layers-hg-", "layers-pv-", "/dev/shm/CODEX-X/kit", "signoff.py stage1", "odb_short_scan"])   # OWNER layer test (real kits + pv/hg arms); 40 h near-clean route
 
 TOOL_RE = re.compile(r"(^|/)(openroad|yosys|yosys-abc|klayout|strm2|verilator_bin\w*|cc1plus|cc1|vvp|sta|V[\w]+)( |$)")
 LATE_RE = re.compile(r"OT_HEAVY_STAGE=[23]|stage[23](?![0-9])|s2close|hold_eco|eco_loop|(?<![a-z])lec(?![a-z])|equiv_|mdrc|merged[_-]drc|drc_deck|clk_rebal|clkrebal|"
