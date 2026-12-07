@@ -90890,3 +90890,15 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-07 00:00 PST STATE tools sync recovered after 9 min (rt/current b91b82323cd9)
 - 2026-12-07T08:00:06Z MILESTONE-PART CODEX3-LEAFREP | Fixed-wire clock-seat t74 epyc8 oth-ubuntu-1293779-1796629618 processed 286976 existing routed nets, changing their native wire type to FIXED with geometry-token/record-count checks. Exactly 20 clock nets are guided and unrouted. Prepared input GRT ODB and SDC matched the existing clock-seat retries. Native DRT is next in this active unit; no Stage 1 credit assigned to this preparation.
 - 2026-12-07 00:00 PST SMELL [SMELL-WATCH -> CODEX3-QCSEAM; cc COORD] 1 kit-class(es): w4-column-postroute short.client [SILENT] epyc8: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+- 2026-12-07 00:00 PST WATCH [QC-WIDEN, arms on intel2:/srv/opentallas-scratch2/claude/QC-WIDEN]
+ su19/a100 slw_su_c__cl19bb38ef step=3_5_place_dp.tmp.log 00:00 grt_total_overflow=- drt="-" live
+ su19/a300 slw_su_c__cl19bb38ef step=3_4_place_resized.tmp.log 23:56 grt_total_overflow=- drt="-" live
+ su92/a100 slw_su_c__cl92142dac step=3_5_place_dp.log 23:50 grt_total_overflow=- drt="-" NOT-RUNNING: ot-run: RAN on localhost (unit oth-ubuntu-356666-1796622676): exit 2
+ su92/a300 slw_su_c__cl92142dac step=3_5_place_dp.tmp.log 00:00 grt_total_overflow=- drt="-" live
+ cbf00s2/b345 cbf_q00_s2 step=3_5_place_dp.tmp.log 00:00 grt_total_overflow=- drt="-" live
+ cbf00s2/b860 cbf_q00_s2 step=2_4_floorplan_pdn.tmp.log 23:05 grt_total_overflow=- drt="-" live
+ slectl/a100 sle_ctl__cla4f6f12f step=3_3_place_gp.tmp.log 23:57 grt_total_overflow=- drt="-" live
+ slectl/a300 sle_ctl__cla4f6f12f step=3_3_place_gp.tmp.log 00:00 grt_total_overflow=- drt="-" live
+ coll/a100 coll_core step=3_5_place_dp.log 23:43 grt_total_overflow=- drt="-" NOT-RUNNING: ot-run: RAN on localhost (unit oth-ubuntu-320443-1796622608): exit 2
+ coll/a300 coll_core step=3_3_place_gp.tmp.log 00:00 grt_total_overflow=- drt="-" live
+- 2026-12-07 00:01 PST SMELL [SMELL-WATCH -> CODEX3-SPINE; cc COORD] 1 kit-class(es): col_h10_r0_p1__t1__cl911743eb 4_1_cts [CTS] epyc8: CTS stage 2.1 h (> 2 h); post-CTS hold -80 ps (< -50); render epyc8:/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl911743eb/attempt/gen/col_h10_r0_p1__t1__cl911743eb/smell_review/4_1_cts-1207-0000PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
