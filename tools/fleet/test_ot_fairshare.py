@@ -59,6 +59,19 @@ class Plan(unittest.TestCase):
         jobs = [J("a", stage=6, type="a"), J("b", stage=6, type="b"), dict(J("diag", stage=5, late=True, running=False), first=True)]
         self.assertEqual(F.plan(jobs, 16, 0), {"diag", "a"})
 
+    def test_stage2_closure_has_a_small_reserved_slot(self):
+        jobs = [J("a%d" % i, stage=6, type="t%d" % i) for i in range(10)]
+        jobs += [dict(J("eco%d" % i, late=True, running=False, age=100 + i), eco=True) for i in range(3)]
+        self.assertFalse({"eco0", "eco1", "eco2"} & F.plan([dict(j) for j in jobs], 64, 0))
+        run = F.plan(jobs, 64, 0, eco_slots=2)
+        self.assertEqual({k for k in run if k.startswith("eco")}, {"eco1", "eco2"})
+        self.assertLessEqual(sum(j["threads"] for j in jobs if j["key"] in run), 64)
+
+    def test_eco_command_is_the_running_job_not_the_holder(self):
+        self.assertTrue(F.ECO_RE.search("python3 -I /rt/tools/die_plan/stage2_close.py run --kit k"))
+        self.assertTrue(F.ECO_RE.search("openroad -no_init -exit /ro/hold_eco_internal_route.tcl"))
+        self.assertFalse(F.ECO_RE.search("bash /rt/tools/die_plan/stage2_queue.sh /k"))
+
     def test_running_keeps_its_slot(self):
         run = F.plan([J("paused", type="a", running=False, age=999), J("running", type="b")], 8, 0)
         self.assertEqual(run, {"running"})
