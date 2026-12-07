@@ -14,6 +14,7 @@ DIECLK2			-	2026-12-06 13:10	dead	COORD	no heartbeat, no recent distinct post or
 FLEET-UTIL	FLEET		-	2026-12-06 11:00	dead	COORD	no heartbeat, no recent distinct post or job
 FLOW-RESUME			-	2026-12-06 10:30	dead	COORD	no heartbeat, no recent distinct post or job
 HICHAIN-DESIGN			-	2026-12-06 07:45	dead	COORD	no heartbeat, no recent distinct post or job
+KV-DIEPLAN-R	KV		-	2026-12-06 15:38	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-S	KV		-	2026-12-06 11:34	dead	COORD	no heartbeat, no recent distinct post or job
 KV-PAIR2	KV		-	2026-12-06 07:15	dead	COORD	no heartbeat, no recent distinct post or job
 KV-PC-HUB	KV		a1790b0b836bcd5ca	2026-12-06 10:05	dead	COORD	no heartbeat, no recent distinct post or job
@@ -24,7 +25,6 @@ LAUNCH-RECONCILE			-	2026-12-06 07:23	dead	COORD	no heartbeat, no recent distinc
 LEC-NEW			-	2026-12-06 07:11	dead	COORD	no heartbeat, no recent distinct post or job
 LI-AUDIT			-	2026-12-06 07:40	dead	COORD	no heartbeat, no recent distinct post or job
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent distinct post or job
-PARK-STALE			-	2026-12-06 14:17	dead	COORD	no heartbeat, no recent distinct post or job
 PV-ELASTIC-KITS-wt			-	2026-12-06 08:07	dead	COORD	no heartbeat, no recent distinct post or job
 REDESIGN-COL			-	2026-12-05 16:50	dead	COORD	no heartbeat, no recent distinct post or job
 RETIRE-FIX			-	2026-12-06 12:17	dead	COORD	no heartbeat, no recent distinct post or job
@@ -186,7 +186,7 @@ CLOSURE-STRATEGY-2100			-	2026-11-16 19:14	dead	COORD	no heartbeat, no recent di
 CODEX-A			-	2026-12-05 08:45	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AA			-	2026-12-05 12:40	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AB			-	2026-12-05 13:18	dead	COORD	no heartbeat, no recent distinct post or job
-CODEX-AC			-	2026-12-06 21:00	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
+CODEX-AC			-	2026-12-06 22:04	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-AD			-	2026-12-05 10:04	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AE			-	2026-12-05 09:56	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AF			-	2026-12-05 10:17	dead	COORD	no heartbeat, no recent distinct post or job
@@ -254,7 +254,7 @@ CODEX-U			-	2026-12-05 10:20	dead	COORD	no heartbeat, no recent distinct post or
 CODEX-V			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-VISUAL-KV	KV		-	2026-11-26 02:55	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-W			-	2026-12-05 17:19	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
-CODEX-X			-	2026-12-06 20:53	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
+CODEX-X			-	2026-12-06 21:53	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-Y			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-Z			-	2026-12-05 12:09	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-BFT			-	2026-12-06 04:36	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1724,6 +1724,7 @@ REVIEW-NOW-S81-LEAF	S81		-	2026-11-29 03:49	dead	COORD	no heartbeat, no recent d
 REVIEW-R10-1206			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R11-1206			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R12-1206			-		dead	COORD	no heartbeat, no recent distinct post or job
+REVIEW-R13-1206			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R4-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R5-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R6-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
