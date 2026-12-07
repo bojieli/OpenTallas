@@ -3859,3 +3859,5 @@
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-07 02:33 PST PLATEAU-REPAIR [SMELL-WATCH -> QC-OWNER, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: cbn_q00 epyc7 oth-ubuntu-1356537-1796595209: DRT plateau at 1 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-07 02:34 PST PLATEAU-REPAIR [SMELL-WATCH -> S81-LEAF-SVC, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: ot_s81sl_leaf__t42 epyc10 oth-ubuntu-2743215-1796610758: DRT plateau at 15 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
