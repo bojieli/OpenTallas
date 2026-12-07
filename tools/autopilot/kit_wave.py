@@ -13104,6 +13104,14 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
                 return PPV.wait(out, res, chain_goal, f"exact placement review is {decision or 'pending'}", decision)
         return private_chain(sp, res, out, chain_goal, run, fail, completed_stages)
 
+    if resume_from or resume_reviewed:                   # ORPHANS 12-07: the resume chain skips mkdir_generation_work; hold its work dir too
+        kh_, _, K_ = str(res.get("kit") or "").partition(":")
+        if K_.startswith("/"):
+            try:
+                active_work.enter_context(hold_generation_directory(
+                    lambda c: remote_argv(kh_, hub, c), str(Path(K_).parent.parent)))
+            except OSError as exc:
+                print(f"KW_RESUME_HOLD not held on {kh_}: {exc}", flush=True)
     if resume_from:
         kh_, _, K_ = str(res.get("kit") or "").partition(":")
         _, ftxt = run("flow_resume", remote_argv(kh_, hub, flow_resume_cmd(K_, chain_goal, start=resume_from, why=f"run-item --resume-from {resume_from}")),
