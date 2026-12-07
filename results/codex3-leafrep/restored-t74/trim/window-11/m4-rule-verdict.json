@@ -1,0 +1,10 @@
+{
+  "scope": "Pinned M4.S.5 rule only, exact standard restored t74 window 11",
+  "raw_complete_baseline_report_sha256": "3d6612a9a07be0006f420e278fb659d29b9c48d4c10b29a52cfa3b27236927fd",
+  "targeted_report_sha256": "08fcd789616c8151ac0f64fc73ead4692ac48af01fa500178a7f988ed7d54026",
+  "target_markers_before": 6,
+  "target_markers_after": 0,
+  "rule_markers_before": 486,
+  "rule_markers_after": 480,
+  "new_rule_markers": 0
+}

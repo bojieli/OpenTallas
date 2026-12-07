@@ -1,0 +1,6 @@
+ot-run: epyc8          admits    28 GB (avail 192, reserve 0, fresh 0, peak 619.8, headroom 0, waiters 1/48 GB, oldest 2.9 h) load 477/96 running 106 disk 3765 GB 
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/b62cb7c620e1 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-1136778-1796617638 after 1 s
+{"scope": "Pinned M4.S.5 rule only, exact standard restored t74 window 11", "raw_complete_baseline_report_sha256": "3d6612a9a07be0006f420e278fb659d29b9c48d4c10b29a52cfa3b27236927fd", "targeted_report_sha256": "08fcd789616c8151ac0f64fc73ead4692ac48af01fa500178a7f988ed7d54026", "target_markers_before": 6, "target_markers_after": 0, "rule_markers_before": 486, "rule_markers_after": 480, "new_rule_markers": 0}
+ot-run: RAN on epyc8 (unit oth-ubuntu-1136778-1796617638): exit 0

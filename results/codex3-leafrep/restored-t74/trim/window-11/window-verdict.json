@@ -1,0 +1,49 @@
+{
+  "scope": "One exact flat RXSB window on standard restored-clock t74, with the two mask rectangle replacements independently verified in the three native wire operations.",
+  "before_sha256": "3d6612a9a07be0006f420e278fb659d29b9c48d4c10b29a52cfa3b27236927fd",
+  "after_sha256": "8be11eb9283a8a461f610522545a425111e7ecbd4d004655114f16f3b8abe1cf",
+  "target_before": 6,
+  "target_after": 0,
+  "desired_markers_removed": [
+    [
+      1244592,
+      3736848,
+      1244596,
+      3736848
+    ],
+    [
+      1244592,
+      3736944,
+      1244596,
+      3736944
+    ],
+    [
+      1244592,
+      3737040,
+      1244596,
+      3737040
+    ],
+    [
+      1244592,
+      3737136,
+      1244596,
+      3737136
+    ],
+    [
+      1806188,
+      3436176,
+      1806192,
+      3436176
+    ],
+    [
+      1806188,
+      3436272,
+      1806192,
+      3436272
+    ]
+  ],
+  "all_removed_by_category": {
+    "M4.S.5": 6
+  },
+  "all_added_by_category": {}
+}

@@ -1,0 +1,9 @@
+ot-run: epyc8          admits    23 GB (avail 180, reserve 0, fresh 0, peak 584.5, headroom 0, waiters 1/48 GB, oldest 3.0 h) load 476/96 running 102 disk 3741 GB 
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/5c617c9455e3 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-1599677-1796618020 after 1 s
+{"scope": "One exact flat RXSB window on standard restored-clock t74, with the two mask rectangle replacements independently verified in the three native wire operations.", "before_sha256": "3d6612a9a07be0006f420e278fb659d29b9c48d4c10b29a52cfa3b27236927fd", "after_sha256": "8be11eb9283a8a461f610522545a425111e7ecbd4d004655114f16f3b8abe1cf", "target_before": 6, "target_after": 0, "desired_markers_removed": [[1244592, 3736848, 1244596, 3736848], [1244592, 3736944, 1244596, 3736944], [1244592, 3737040, 1244596, 3737040], [1244592, 3737136, 1244596, 3737136], [1806188, 3436176, 1806192, 3436176], [1806188, 3436272, 1806192, 3436272]], "all_removed_by_category": {"M4.S.5": 6}, "all_added_by_category": {}}
+3eb1bbf5dc7f5788724dffaaf1d42b2dee50e7bd8a427c2249cb986cf68153ec  run/trimmed_11.json
+8be11eb9283a8a461f610522545a425111e7ecbd4d004655114f16f3b8abe1cf  run/trimmed_11.lyrdb
+b065683ff88e718936a6253b1bc277589b40193fd9625eae509146c3d5d92c2e  run/window-verdict.json
+ot-run: RAN on epyc8 (unit oth-ubuntu-1599677-1796618020): exit 0
