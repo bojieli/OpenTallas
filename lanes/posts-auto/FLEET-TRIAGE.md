@@ -1,0 +1,1 @@
+- 2026-12-07 00:23 PST DIED [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-3900845 on tolerant-swine: rc=4 after 163 s, ended 00:23:21, log /tmp/ft-push.log, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
