@@ -43,6 +43,7 @@ PAPERWORK = {
     "SETUP_GATE": "setup timing is stage 2",
     "GRT_POLICY": "GRT TT/FF timing policy is stage 2",
     "MERGED_DRC": "merged DRC is stage 3",
+    "KIT_SIGNOFF_BIND": "sign-off binding (FF files, merged-DRC modules, alias step, view shas) is stage 2 / 3 input, never a routing input",
     "EXPORT_RECORD": "the export builds the short-scan + PG record itself (stage1_record.py)",
     "ARCHIVE": "archive / export / disk reserve never block",
     "G0_REACH": "a hop / station spacing / clock landing leg over the reach prices a register stage (timing, stage 2); the wire still routes",

@@ -106,3 +106,12 @@ def test_restores_live_stage1_adapter_for_frozen_runner(tmp_path, monkeypatch):
     monkeypatch.setenv("OT_STAGE", "2")
     with chain.stage1_admission_runner(kit, runner, "route") as active:
         assert active == runner
+
+
+def test_kit_signoff_bind_is_advisory_in_stage1_only(tmp_path, monkeypatch):
+    import signoff_chain as SC
+    monkeypatch.delenv("OT_STAGE", raising=False)
+    monkeypatch.delenv("OT_STAGE1_STRICT", raising=False)
+    assert SC.kit_signoff_bind_advisory(tmp_path)
+    (tmp_path / "stage").write_text("2\n")
+    assert not SC.kit_signoff_bind_advisory(tmp_path)
