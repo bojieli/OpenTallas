@@ -973,3 +973,4 @@
 - 2026-12-06 20:19 PST HOST-DOWN epyc7 since 12-07 04:16 UTC: Timeout, server 93.115.25.103 not responding.
 - 2026-12-06 20:19 PST HOST-DOWN epyc9 since 12-07 04:16 UTC: timeout
 - 2026-12-06 20:20 PST HOST-UP epyc9 after 3 min
+- 2026-12-06 20:22 PST HOST-UP epyc7 after 5 min
