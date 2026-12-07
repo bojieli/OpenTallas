@@ -88921,3 +88921,6 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
  slectl/a100 sle_ctl__cla4f6f12f step=3_1_place_gp_skip_io.tmp.log 21:13 grt_total_overflow=- drt="-" live
  slectl/a300 sle_ctl__cla4f6f12f step=2_4_floorplan_pdn.tmp.log 21:10 grt_total_overflow=- drt="-" live
  coll/a100 coll_core step=2_4_floorplan_pdn.tmp.log 21:08 grt_total_overflow=- drt="-" live
+- 2026-12-06 21:14 PST 833 ps KV-PC status. Native placement TT -41.71 ps (primary) and -34.39 ps (reserve). epyc9 inverter: checkpoint 4_cts.odb. epyc9 reserve without reset replication: checkpoint 4_cts.odb, stage 5_1_grt. epyc9 long reset-D legs: checkpoint 5_1_grt.odb. epyc9 strict CTS tap measurement: checkpoint 4_cts.odb
+  Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, held at COORD request pending owner SRAM ruling. epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
+  setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
