@@ -1757,3 +1757,5 @@
   NO-PROGRESS epyc10 kit - stage 0.0 h job 2.5 h: no stage log, cpu idle 0.0 cores, job 2.5 h (hung)
 - 2026-12-07 01:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 01:52 PST: 268 running jobs, PROGRESSING 255, PLATEAU 0, SLOW 12, NO-PROGRESS 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
   NO-PROGRESS epyc7 slw_st_a_v1__clb036e152 s2close.queue stage 4.0 h job 8.0 h: last event 1.7 h ago, log write 1.7 h ago (6 lines), cpu idle (hung)
+- 2026-12-07 02:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 02:52 PST: 296 running jobs, PROGRESSING 286, PLATEAU 2, SLOW 7, NO-PROGRESS 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 slw_st_a_v1__clb036e152 s2close.queue stage 5.0 h job 9.0 h: last event 2.7 h ago, log write 2.7 h ago (6 lines), cpu idle (hung)
