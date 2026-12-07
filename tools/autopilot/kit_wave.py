@@ -354,6 +354,60 @@ def probe_timeout_line(s):
 OTJOB_PRESTART_RE = re.compile(r"ot-job: NOT RUN: (?:fetch \S+ failed|input [^\n]*not in the store)[^\n]*")
 
 
+# INPUT-MISSING (KV via COORD 12-07: hgi rows retried 9-11 times): ot-run's SETUP refusal names an input that is on no host (a swept
+# bind directory).  That is not infrastructure: the next try misses it the same way.  The row holds as FAIL with the cause; the
+# missing_input fail key releases it only when the named input appears or the plan block / src / overlay changes.
+INPUT_MISSING_RE = re.compile(r"NOT-RUN SETUP missing input (/[^\s\"',;:()\[\]]+)|INPUT-MISSING (/[^\s\"',;:()\[\]]+)")
+
+
+def input_missing_path(text):
+    """the swept / absent input a SETUP refusal names, else '' (a later try that RAN cancels the finding)"""
+    t = text or ""
+    ms = list(INPUT_MISSING_RE.finditer(t))
+    if not ms or "ot-run: RAN on" in t[ms[-1].end():]:
+        return ""
+    return ms[-1].group(1) or ms[-1].group(2)
+
+
+def attempt_text(rec):
+    """the reason plus the log tails of the row's attempt"""
+    d = Path(rec.get("dir") or "/nonexistent")
+    txt = str(rec.get("reason") or "")
+    for f in ("place.log", f"{rec.get('stage') or 'place'}.log", "result.json"):
+        try:
+            txt += "\n" + "\n".join((d / f).read_text(errors="replace").splitlines()[-40:])
+        except OSError:
+            pass
+    return txt
+
+
+def input_missing_sweep(AP, cfg, st, now=None, write=True):
+    """current-event FAIL / RETRY-INFRA rows whose attempt was refused for a missing input -> FAIL (input-missing), keyed so they
+    do not retry until the inputs change.  -> [keys]"""
+    now = time.time() if now is None else now
+    out = []
+    for key, r in (st.get("items") or {}).items():
+        d = (cfg.get("dies") or {}).get(r.get("die")) or {}
+        if r.get("status") not in ("FAIL", "RETRY-INFRA") or (d.get("event") and r.get("event") and str(r.get("event")) != str(d.get("event"))):
+            continue
+        if r.get("input_missing"):
+            continue
+        path = input_missing_path(attempt_text(r))
+        if not path:
+            continue
+        out.append(key)
+        if write:
+            why = f"INPUT-MISSING {path} @{r.get('stage') or 'launch'}: the input is on no host; no retry until the inputs change"
+            r.update(status="FAIL", **{"class": "FLOW"}, reason=why, input_missing=path, no_host_at=0, updated=now)
+            r.pop("infra_retry", None)
+            try:
+                note_fail_key(cfg, st, r, "FLOW", why)
+            except Exception as e:                      # noqa: BLE001 - the hold stands even when the key cannot be built
+                AP.log(f"KIT-WAVE INPUT-MISSING key not stored {r.get('die')}/{r.get('item')}: {e!r}")
+            AP.log(f"KIT-WAVE INPUT-MISSING {r.get('die')}/{r.get('item')}@{r.get('attempt')}: {path}")
+    return out
+
+
 def infra_not_run_line(s):
     """the INFRA-RETRY line of a try that never started its command, else None"""
     m = OTJOB_PRESTART_RE.search(s or "")
@@ -374,6 +428,8 @@ def infra_retry_kind(rec):
             txt += "\n" + "\n".join((d / f).read_text(errors="replace").splitlines()[-40:])
         except OSError:
             pass
+    if input_missing_path(txt):
+        return ""                              # INPUT-MISSING: held, never a free retry
     ms = list(INFRA_RETRY_RE.finditer(txt))
     if ms and "ot-run: RAN on" not in txt[ms[-1].end():]:
         return "not-run"
@@ -391,10 +447,13 @@ def infra_retry_sweep(AP, cfg, st, now=None, write=True):
     """FLOW-OPS-1300 item 9: every current-event FAIL row whose attempt never started (NOT-RUN / restage) -> RETRY-INFRA, not charged (infra_base +1), paced by an
     exponential backoff (no_host_at + INFRA_RETRY_BACKOFF_S[n]); NOT_RUN_FREE_MAX free requeues per row.  -> [(key, kind)]"""
     now = time.time() if now is None else now
+    input_missing_sweep(AP, cfg, st, now=now, write=write)
     out = []
     for key, r in (st.get("items") or {}).items():
         d = (cfg.get("dies") or {}).get(r.get("die")) or {}
         if d.get("event") and r.get("event") and str(r.get("event")) != str(d.get("event")):
+            continue
+        if r.get("input_missing"):
             continue
         kind = infra_retry_kind(r)
         n = int(r.get("notrun_free") or 0)
@@ -465,7 +524,7 @@ def tool_not_run(text):
 
 def free_not_run(rec, text, now=None):
     """charge-free requeue of a tool-side NOT RUN: infra_base +1 (the attempt does not count), paced by no_host_at.  True when applied"""
-    if rec.get("class") != "INFRA" or not tool_not_run(text) or int(rec.get("notrun_free") or 0) >= NOT_RUN_FREE_MAX:
+    if rec.get("class") != "INFRA" or not tool_not_run(text) or input_missing_path(text) or int(rec.get("notrun_free") or 0) >= NOT_RUN_FREE_MAX:
         return False
     rec["infra_base"] = int(rec.get("infra_base") or 0) + 1
     rec["notrun_free"] = int(rec.get("notrun_free") or 0) + 1
@@ -8379,6 +8438,7 @@ _TRANSIENT_INFRA = re.compile(r"ot-run: NOT RUN|ot-run: NOT COMPLETED|no host qu
 # bucket.  Types: stopped (signal 15 / operator stop: never a failure), sdc_lint, missing_input, stale_view, tool_mix, design:<stage>.
 _TYPED = (("stopped", re.compile(r"interrupted \(signal 15|terminated by signal 15|\bexit -15\b|stopped by operator|cancellation requested|"
                                  r"stopped by signal 15|^Terminated\b|\nTerminated\b|command exit 143", re.I)),
+          ("missing_input", re.compile(r"INPUT-MISSING |NOT-RUN SETUP missing input")),   # before "infra": ot-run NOT RUN of an absent input
           # COORD r253: ssh timeouts / transport drops and host OOM kills are INFRA, not design and not a missing input
           ("infra", re.compile(r"earlyoom|\] Error 24[17]\b|\brc[ =]+1(?:37|43)\b|ssh: connect to host .* (?:timed out|Connection (?:refused|timed out))|"
                                r"Connection timed out|Operation timed out|ssh transport|SSH probe exit 255|Host key verification failed|"
