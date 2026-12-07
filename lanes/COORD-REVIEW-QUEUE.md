@@ -92322,3 +92322,4 @@ FAILED [AUTOPILOT 57c81004946d] 2026-12-07 01:12:16 PST AUTOPILOT -> KIT-WAVE-3:
 ### HEAD a4dd31d5df15af168
 - h_x4 (epyc7) / h_x10 (epyc10) HEAD-WIDEN: global route running (clock pass overflow 0); fixes: HEAD-WIDEN/widen_fix.py, reach checks advisory, grt_pre.tcl instead of the FF-only hold adapter.
 - continuations of the END_ITERATION=0 routes: epyc13 ATTEND/cont_txifour pass0 129667 (not routable, your call); epyc8 cont_txinear died DRT-0255; epyc10 cont_hfresh / cont_hface still waiting for the Codex GRT databases (kill epyc10 cont_wait.sh if unwanted). Class: hd_lep0N V-STARVED; its discriminator was stopped, no verdict.
+- 2026-12-07 01:14 PST HOST-DOWN epyc9 since 12-07 09:13 UTC: timeout
