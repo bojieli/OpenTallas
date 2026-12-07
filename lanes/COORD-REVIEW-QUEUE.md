@@ -97114,3 +97114,5 @@ epyc14: ok
 - All 59 released (24 at ~14:00, 35 now). Free memory then: intel2 455, epyc9 424, epyc13 478, epyc14 432 GB.
 - No databases moved: route clients are unpinned and stage their own inputs (7 routes already run away from their generation host), so a route that cannot be admitted on epyc14 goes to a host with memory. 17 of the first 24 only generate on epyc14.
 - h9_r1 example passes the criterion: 45,702 after pass 0, 1,928 after pass 2.
+- 2026-12-07 14:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
+- 2026-12-07 14:27 PST DIED [KV-DISPATCH] ot-run oth-ubuntu-261243-1796682441 on tolerant-swine: rc=3 after 35 s, ended 14:27:43, log /srv/opentallas-scratch2/claude/KV-DISPATCH/pvq/spec_kv3_pv_v7e/preflight_route.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1 | class=SSH-DROP cause=ssh: Could not resolve hostname hub: Temporary failure in name resolution
