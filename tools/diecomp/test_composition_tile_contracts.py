@@ -38,7 +38,7 @@ def test_spine_contract_only_for_measured_type_names():
                    "col_h10_r2__t1__cl00000000": {"tiles": [{"module": "ot_s81_spine_h10r2", "count": 1, "contract": "stale", "lef_sha256": None}]}}}
     assert C.apply_spines(d) == 2 and d["types"]["col_h10_r2__t1__cl00000000"]["tiles"][0]["contract"] is None      # a name that was not measured gets no contract
     x = d["types"][f["members"][0]]["tiles"][0]
-    assert {a: x[a] for a in ("module", "count", "contract", "lef_sha256", "form")} == {"module": "ot_s81_spine_h10r2", "count": 1, "contract": c, "lef_sha256": None, "form": "h10_r2_n"}
+    assert {a: x[a] for a in ("module", "count", "contract", "lef_sha256", "form")} == {"module": "ot_s81_spine_h10r2", "count": 1, "contract": c, "lef_sha256": f["lef_sha256"], "form": "h10_r2_n"}
     assert x["label"] == "inherited spine, reset relay tree differs" and x["reset"]["reset_relays"] == 403 and x["reset"]["depth_differs"] == 0 and "stage 1" in x["reset"]["stage"]
     assert T.spine_label_of("ot_s81_spine_h10r2", f["reference"])[0] == "own spine (reference cut of its class)"
     assert T.spine_label_of("ot_s81_spine_h10r2", "col_h10_r2__t1__cl1f5d6c2a__pv16277ca6")[0] == "inherited spine, netlist identical"
@@ -56,7 +56,7 @@ def test_committed_composition_spine_contracts():
             if t["module"] in T.SPINE_FORMS and t["contract"]:
                 assert t["module"] == T.SPINE_MODULE_OF[k] and t["contract"] == T.spine_form_of(t["module"], k)[1], k; got.add(k)
                 assert t["lef_sha256"] == T.SPINE_FORMS[t["module"]][t["form"]].get("lef_sha256"), k
-                assert (t["lef_sha256"] is None) == (t["module"] != "ot_s81_spine_h10r2l1"), k            # only the l1 spine has a routed export so far
+                assert t["lef_sha256"], k            # all four h10_r2 spines (n, l1, l2, l3) have a routed export
             elif t["module"].startswith("ot_s81_spine_"): assert t["contract"] is None, k
     assert got == set(T.SPINE_MODULE_OF) and len(got) == 12
 

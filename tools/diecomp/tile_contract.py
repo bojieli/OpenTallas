@@ -31,7 +31,7 @@ SPINE_FORMS = {
     # reset_relays = ot_dp_rrelay instances in the type's own spine cut; depth_differs = reset sinks + reset output ports (18 in the
     # h10_r2_n class, deepest 11) whose relay depth differs from the built spine (the reference cut).
     "ot_s81_spine_h10r2": {
-        "h10_r2_n": dict(
+        "h10_r2_n": dict(lef_sha256="015e003d0d6f3565a9c566f2b1bd8d7c729591fbeb9c972c86a2e43a18edd355", 
             cut_class="8010a3a9df5048b9de5a5e690336bf42e2503ea92f74fe055d8101f3c2ed0929",
             reference="col_h10_r2__t1__cl99efd374__pv9ae398c2",
             reset={"col_h10_r2__t1__cl99efd374__pv9ae398c2": dict(reset_relays=414, depth_differs=0, netlist_identical=True),
@@ -44,14 +44,16 @@ SPINE_FORMS = {
                    "col_h10_r2__t1__cl1f5d6c2a__pvcd889288": dict(reset_relays=400, depth_differs=0, netlist_identical=False),
                    "col_h10_r2__t1__cl1f5d6c2a__pvf1512c16": dict(reset_relays=400, depth_differs=0, netlist_identical=False)}),
     },
+    # COL-CREDIT 12-06 LEFs (routed exports, router DRC 0, all-layer short scan 0, pg PASS): n = CODEX3-COLREP spine10_repair_export odb 5d2ab64b3761
+    # record 6f3630ec9891; l2 = SPINE-H10 L2 odb a345827571cd record c62739a92b03; l3 = SPINE-H10 L3 odb ff513614fcd1 record 3900f3f872c8.
     # clock-landing regions: the landing monitor + collect chain sit in the spine (misc_in 13 / 13 / 19 bits, 1 / 1 / 3 landings)
     # l1 LEF: abstract of the routed export ot_s81_spine_h10r2l1__t1__ax_f902fe57b3 (record bac7262d89c2..., router DRC 0, short scan 0, pg PASS,
     # NOT SIGNED: merged GDS DRC not run), lanes/TILE-CONTRACTS.tsv row of 12-06.
     "ot_s81_spine_h10r2l1": {"h10_r2_l1": dict(lef_sha256="8554b9509e5dd09363b64661373aad7bf9fc55a3e434f342535d3a713c7fe3ad", cut_class="189b389b143260aedf2165b7f4cd8860f63d849dea7a1ec1bb540c30990e3d32", reference="col_h10_r2__t1__cl1f5d6c2a__pvec003743",
                                                reset={"col_h10_r2__t1__cl1f5d6c2a__pvec003743": dict(reset_relays=431, depth_differs=0, netlist_identical=True)})},
-    "ot_s81_spine_h10r2l2": {"h10_r2_l2": dict(cut_class="4eb0ce45b47d9cddf3df074bede7557014704207dfde6c59050349682cce0426", reference="col_h10_r2__t1__cl8b686b3e",
+    "ot_s81_spine_h10r2l2": {"h10_r2_l2": dict(lef_sha256="79e702b83d7cd780b53b9d1ebdf14c0f83406c0bfc290ead10bb0e8ad7147915", cut_class="4eb0ce45b47d9cddf3df074bede7557014704207dfde6c59050349682cce0426", reference="col_h10_r2__t1__cl8b686b3e",
                                                reset={"col_h10_r2__t1__cl8b686b3e": dict(reset_relays=423, depth_differs=0, netlist_identical=True)})},
-    "ot_s81_spine_h10r2l3": {"h10_r2_l3": dict(cut_class="c8846f13ab471a29d7b65e146d3b75335a24089daf7d17140dc28d6c49a4f411", reference="col_h10_r2__t1__clac068e56",
+    "ot_s81_spine_h10r2l3": {"h10_r2_l3": dict(lef_sha256="8152681bd2bf4e424808923c382e261d104f3f1695e47da167433891ad8a6634", cut_class="c8846f13ab471a29d7b65e146d3b75335a24089daf7d17140dc28d6c49a4f411", reference="col_h10_r2__t1__clac068e56",
                                                reset={"col_h10_r2__t1__clac068e56": dict(reset_relays=439, depth_differs=0, netlist_identical=True)})},
 }
 for _f in SPINE_FORMS.values():
