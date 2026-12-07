@@ -38434,12 +38434,7 @@
     {
      "id": "col3-pg-omission-33aebeb712-1201",
      "plan_sha": "33aebeb712b43bdd5c0228be4e40b5b5730a588a5e120d153a9c4e8d097cad4a",
-     "items": [
-      "col_h9_r1__t1__cl49d7a23e__pv0a45e191",
-      "col_h9_r1__t1__cl49d7a23e__pv2f96c04f",
-      "col_h9_r1__t1__cl49d7a23e__pvac06e607",
-      "col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2"
-     ],
+     "items": [],
      "route": true,
      "release": [],
      "owner": "S81-BIND",
