@@ -33,7 +33,7 @@
     "spef_sha256": "5c4609b64b65607a43601ba8157eae0b452eaceaf678b4ded590598d8f1dd722"
   },
   "exact_clock_timing": {
-    "scope": "EXTRACTED receiver-local ODB and same-run SPEF with propagated local clocks and fresh corner vclk reference",
+    "scope": "EXTRACTED receiver-local ODB and same-run SPEF with propagated receiver clocks, fresh corner vclk reference and inherited archive source offsets",
     "tt": {
       "host": "epyc9",
       "unit": "oth-ubuntu-3859766-1796602800",
@@ -52,7 +52,11 @@
     },
     "baseline_ff_scalar_reset_port_ps": -107.292412,
     "reset_input_hold_scope": "parent",
-    "full_fresh_drt": "pending retry"
+    "full_fresh_drt": "full raw ODB exits 137 on epyc9 and epyc13; guide-free exact DEF replay pending",
+    "inherited_physical_source_latency_rows": 284,
+    "receiver_tap_source_latency_rows": 282,
+    "current_die_source_row_binding": "unverified",
+    "common_source_replay": "pending"
   },
   "fresh_drt_window": {
     "scope": "17.1 um square routed ECO window; 36,102 pre-existing shapes retained as routing obstructions",
