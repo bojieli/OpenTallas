@@ -374,6 +374,14 @@ RESUME_AFTER = {"4_cts.odb": "grt", "5_1_grt.odb": "route", "3_place.odb": "cts"
 LATER = {"4_cts.odb": ("5_", "6_"), "5_1_grt.odb": ("5_2", "5_3", "5_route", "6_"), "3_place.odb": ("4_", "5_", "6_")}
 
 
+def link_tree(src, dst):
+    """hard-link copy; what cannot be linked (root-owned container outputs: protected_hardlinks) is copied.  True when config.mk or any
+    file arrived and nothing is missing from run/results"""
+    if subprocess.run(["cp", "-al", str(src), str(dst)], stderr=subprocess.DEVNULL).returncode:
+        subprocess.run(["cp", "-an", str(src) + "/.", str(dst) + "/"], stderr=subprocess.DEVNULL)
+    return all((Path(dst) / f.relative_to(src)).exists() for f in Path(src).glob("run/results/*/*/base/*")) and Path(dst).is_dir()
+
+
 def reroute_fork(kit, base, sd, acl, n, launch=True):
     """the register step's second half: a fork of the kit (hard links, its own gen dir with the runner) whose stage database SD is the
     register loop's acl.odb, restarted through the stage-1 flow from the next stage (stage1_resume.py --from).  The routed database of
@@ -392,8 +400,8 @@ def reroute_fork(kit, base, sd, acl, n, launch=True):
     for f in gen.iterdir():                                   # the runner and its small helpers; never sibling kits
         if f.is_file() and f.stat().st_size < (8 << 20):
             shutil.copy2(f, fgen / f.name)
-    if subprocess.run(["cp", "-al", str(kit), str(fkit)]).returncode:
-        return {"why": "cp -al of the kit failed"}
+    if not link_tree(kit, fkit):
+        return {"why": "copy of the kit failed"}
     fbase = fkit / base.relative_to(kit)
     for d in list(fkit.glob("s2close*")) + list(fkit.glob("signoff*")) + list(fkit.glob("stage1*")):
         shutil.rmtree(d, ignore_errors=True) if d.is_dir() else d.unlink()
@@ -460,7 +468,9 @@ def run(a):
             st["note"] = "register stage needed on %d setup ends; newest pre-route stage database: %s" % (len(cur["setup_fail"]), sd)
             if sd and (HERE / "autoclose_run.sh").is_file():
                 d.mkdir(parents=True, exist_ok=True)
-                env = dict(os.environ, ACL_RC="grt" if sd.startswith("5_1") else "placement", ACL_POST="1" if sd.startswith("3_") else "0", ACL_THREADS=str(a.threads))
+                # OWNER rule "if timing does not pass, add relay registers" at any cost: no flops-per-path cap (the S81 spine h9r2 paths
+                # were all dropped as FANIN-WIDE) and the nearest clock leaf of another tap when the own tap is out of reach
+                env = dict(dict({"ACL_SOLVE_ARGS": "--profile free", "ACL_TAP_FALLBACK": "1"}, **os.environ), ACL_RC="grt" if sd.startswith("5_1") else "placement", ACL_POST="1" if sd.startswith("3_") else "0", ACL_THREADS=str(a.threads))
                 try:
                     rel = base.relative_to(kit)
                 except ValueError:

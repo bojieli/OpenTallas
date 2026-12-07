@@ -576,3 +576,11 @@ def test_queue_snapshots_a_sealed_job_kit(tmp_path):
     assert r.returncode == 0 and str(snap) in r.stdout
     shutil.rmtree(kit)
     assert (snap / "config.mk").is_file() and (snap / "run/results/asap7/d/base/6_final.odb").read_text() == "db"
+
+
+def test_link_tree_copies_the_kit_and_checks_the_results(tmp_path):
+    b = tmp_path / "k" / "run" / "results" / "p" / "d" / "base"
+    b.mkdir(parents=True)
+    (b / "4_cts.odb").write_text("x")
+    assert S2.link_tree(tmp_path / "k", tmp_path / "f")
+    assert (tmp_path / "f" / "run/results/p/d/base/4_cts.odb").read_text() == "x"
