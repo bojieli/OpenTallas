@@ -4608,3 +4608,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1796615104	/srv/opentallas-scratch2/claude/CODEX3-KVPC/g3_early_native_ot6/kit	?	kit	GRT	CHECKPOINT	GRT render rendering	epyc9:/srv/opentallas-scratch2/claude/CODEX3-KVPC/g3_early_native_ot6/kit/vis_review/grt-1206-1945PST	CODEX3-KVPC
 1796616004	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/s81__ot_s81_bftile__t1__15f453a3/mgd	?	mgd	deck_pin	SILENT	log silent 1.6 h (> 1 h)	no-odb-yet	MERGED-DRC
 1796616004	/srv/opentallas-scratch2/claude/MERGED-DRC/out/drc/qwen_compute__cbx_q10__cl94a12200_h__09b931e5/mgd	?	mgd	deck_pin	SILENT	log silent 1.2 h (> 1 h)	no-odb-yet	MERGED-DRC
+1796616004	/srv/opentallas-scratch2/claude/ot-jobs/cbf_q11-route-loved-redfish-1740070-1796558517/work	?	work	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc7:/srv/opentallas-scratch2/claude/noprog-review/vis_review/so_1610255_tt_26221-place-gp-1206-2000PST	COORD
