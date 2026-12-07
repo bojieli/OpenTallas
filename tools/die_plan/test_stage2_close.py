@@ -424,3 +424,18 @@ def test_tcl_undo_drops_the_head_cell_of_the_chain():
     # trim then called: Empty command name ""
     s = TCL.read_text()
     assert "lrange [dict get $g chain] 0 end-1" not in s and s.count("lrange [dict get $g chain] 1 end") == 2
+
+
+def test_queue_memory_follows_the_database_size(tmp_path):
+    kit = tmp_path / "kit"
+    base = kit / "run" / "results" / "asap7" / "dp_x" / "base"
+    base.mkdir(parents=True)
+    with open(base / "6_final.odb", "wb") as f:
+        f.truncate(2 << 30)                                       # sparse 2 GiB
+    b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 500}')
+    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"}
+    subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60, env=env)
+    assert "--mem 80 --" in (tmp_path / "heavy.txt").read_text()
+    (tmp_path / "heavy.txt").unlink(); (base / "6_final.odb").write_bytes(b"x")
+    subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60, env=env)
+    assert "--mem 48 --" in (tmp_path / "heavy.txt").read_text()

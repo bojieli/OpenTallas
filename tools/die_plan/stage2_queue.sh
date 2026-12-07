@@ -16,7 +16,7 @@ if [ -z "${OT_S2Q_SCOPED:-}" ] && command -v systemd-run >/dev/null 2>&1 && syst
   export OT_S2Q_SCOPED=1
   exec systemd-run --user --scope -q --unit="s2close-$$-$(date +%s)" -- bash "$0" "$@"
 fi
-MEM=${2:-48}; TH=${3:-16}; POLL=${OT_STAGE2_POLL_S:-120}
+MEM=${2:-}; TH=${3:-16}; POLL=${OT_STAGE2_POLL_S:-120}
 HERE=$(cd "$(dirname "$0")" && pwd)
 cd "$K" || exit 2
 # a holder started from a systemd --user timer can lack the docker group of a login shell (epyc9 12-06: "permission denied while trying to
@@ -28,6 +28,12 @@ fi
 B=$(ls -d "$K"/run/results/*/*/base 2>/dev/null | head -1)
 if [ -z "$B" ] || { [ ! -f "$B/6_final.odb" ] && [ ! -f "$B/5_route.odb" ]; }; then echo "STAGE2-QUEUE no routed database under $K/run/results"; exit 2; fi
 N=$(basename "$(dirname "$B")")
+# memory from the size of the routed database (the docker shim enforces the request as a hard cap): the incremental detail route of a
+# 2.05 GB database (hd_serdes, 3.96 M instances) peaked at 43.2 GB and was killed under a 40 GB request (12-06).  48 GB floor.
+if [ -z "$MEM" ]; then
+  DBF="$B/6_final.odb"; [ -f "$DBF" ] || DBF="$B/5_route.odb"
+  MEM=$(python3 -I -c 'import os,sys; g=os.path.getsize(sys.argv[1])/2**30; print(int(max(48, 24 + 28*g + 0.999)))' "$DBF" 2>/dev/null); MEM=${MEM:-48}
+fi
 [ ! -e "$K/s2close/S2CLOSE.json" ] || { echo "STAGE2-QUEUE $K/s2close/S2CLOSE.json exists: this routed database already went through stage 2"; exit 0; }
 FS=      # stage2_close picks the newest sign-off record of THIS database by sha256 itself (else it runs a fresh one)
 ot_s2_ready() { # 0 = no waiter on this host and MEM is admitted now
