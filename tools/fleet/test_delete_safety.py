@@ -180,13 +180,36 @@ def test_holder_list_from_kit_wave():
                             "/srv/opentallas-scratch3/claude/v/m1b": "counted view s81/m1"}
 
 
-def test_fleet_merge_drops_old_hosts_and_stamps(tmp_path):
+def test_fleet_merge_keeps_silent_hosts_forever(tmp_path):
     now = 1000000
     (tmp_path / "a.txt").write_text("# host a %d docker=ok 3\n/srv/opentallas-scratch2/claude/L/k\n" % (now - 60))
-    (tmp_path / "b.txt").write_text("# host b %d docker=ok 0\n/srv/opentallas-scratch2/claude/L/dead\n" % (now - 7 * 3600))
+    (tmp_path / "b.txt").write_text("# host b %d docker=ok 0\n/srv/opentallas-scratch2/claude/L/remote_only\n" % (now - 700 * 3600))
     text, ages = F.merge(str(tmp_path), now=now)
-    assert text.startswith("# built %d\n" % now) and "/L/k\n" in text and "dead" not in text and ages == {"a": 60}
+    assert text.startswith("# built %d\n" % now) and "/L/k\n" in text and "/L/remote_only\n" in text and ages == {"a": 60, "b": 700 * 3600}
     assert G.fleet_live.__doc__ and re.match(r"# built (\d+)", text)
+
+
+def test_no_answer_keeps_previous_and_partial_answer_only_adds(tmp_path):
+    f = tmp_path / "h.txt"
+    f.write_text("# host h 100 docker=ok 1\n/srv/opentallas-scratch2/claude/L/mount\n")
+    F.store(str(tmp_path), "h", None)
+    assert "/L/mount" in f.read_text()
+    F.store(str(tmp_path), "h", "# host h 900 docker=no-answer\n/srv/opentallas-scratch2/claude/L/client\n")
+    assert f.read_text().split("\n")[:3] == ["# host h 100 docker=ok 1", "/srv/opentallas-scratch2/claude/L/client", "/srv/opentallas-scratch2/claude/L/mount"]
+    F.store(str(tmp_path), "h", "# host h 950 docker=ok 0\n\n")
+    assert "/L/" not in f.read_text()
+
+
+def test_slow_host_does_not_delay_the_sync_and_timeouts_cover_a_loaded_docker(tmp_path):
+    done = tmp_path / "done"
+    t0 = time.time()
+    F.collect(["slow"], str(tmp_path), wait_s=0.5, cmd=lambda h: [sys.executable, "-c", "import time; time.sleep(3); open(%r, 'w')" % str(done)])
+    assert time.time() - t0 < 2.5 and not done.exists()
+    while not done.exists() and time.time() - t0 < 30:
+        time.sleep(0.1)
+    assert done.exists()                                    # the straggler was left running
+    assert F.DOCKER_TIMEOUT_S >= 180 and F.EXPORT_TIMEOUT_S > 2 * F.DOCKER_TIMEOUT_S
+    assert "timeout=%d)" % F.DOCKER_TIMEOUT_S in F.EXPORT_PY and "DOCKER_TIMEOUT" not in F.EXPORT_PY
 
 
 def test_export_snippet_runs_on_stock_python():

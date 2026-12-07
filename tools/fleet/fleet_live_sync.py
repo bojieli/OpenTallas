@@ -2,14 +2,16 @@
 """fleet_live_sync (hub, every 2 min; DELETE-SAFETY 12-06): makes "a running process protects the path" true ACROSS hosts and makes every delete auditable.
 
   1. ask every live host which /srv paths its ot-run clients and running containers name (the snippet below runs on the host's stock python3: no
-     dependence on the host's runtime copy); a host that does not answer keeps its previous answer (older answers only over-protect) for MAX_HOST_AGE_H;
+     dependence on the host's runtime copy); a host that does not answer keeps its previous answer with NO expiry (older answers only over-protect; silence is never
+     "nothing live"; retire a terminated host by removing hosts/<name>.txt); a partial answer (docker silent) is added to the previous one.  Each host is
+     asked by its own detached --fetch process: the sync waits WAIT_S, a slower host lands in a later run and never delays the others;
      machines the hub cannot reach (the lane machine) push their own answer into STATE/hosts/<name>.txt.
   2. merge -> "# built <epoch>" + one path per line -> ~/.local/state/ot-delete-guard/fleet_live.txt on every host (ot_delete_guard.fleet_refusal reads it;
      a list older than 30 min makes the guard refuse fleet paths, so a dead hub stops deletes instead of blinding them).
   3. the shared-input list (ot_input_holder.build of kit_wave.json) -> ~/.local/state/ot-input-holder/paths.d/wave.txt on every host.
   4. pull each host's deletion-time liveness log into hub-coord/delete-liveness/<host>.jsonl (one place to ask "who deleted X, and what did it see").
 usage: fleet_live_sync.py [--hosts a,b] [--kit-wave FILE] [--state DIR] [--no-push]      Stdlib only; never deletes anything."""
-import argparse, concurrent.futures as cf, json, os, subprocess, sys, time
+import argparse, concurrent.futures as cf, fcntl, json, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_input_holder as H
@@ -19,8 +21,11 @@ HUB = "intel2"
 KW = os.path.expanduser("~/coord/autopilot/kit_wave.json")
 STATE = os.path.expanduser("~/.local/state/ot-fleet-live")
 LIVENESS_DST = "/srv/opentallas-scratch2/claude/hub-coord/delete-liveness"
-MAX_HOST_AGE_H = 6.0
-SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none"]
+DOCKER_TIMEOUT_S = 240      # epyc10 12-06 19:08: load 600+, `docker ps` 28-55 s
+EXPORT_TIMEOUT_S = 600
+WAIT_S = 90
+PUSH_TIMEOUT_S = 180
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=90", "-o", "ControlPath=none"]
 EXPORT_PY = r'''
 import glob, re, socket, subprocess, time
 SRV = re.compile(r"/srv/opentallas-scratch[0-9]*/claude/[A-Za-z0-9._+/@=-]+")
@@ -34,10 +39,15 @@ for p in glob.glob("/proc/[0-9]*"):
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(c))
 dk = "none"
 try:
-    ids = subprocess.run(["docker", "ps", "-q"], capture_output=True, text=True, timeout=40).stdout.split()
+    ps = subprocess.run(["docker", "ps", "-q"], capture_output=True, text=True, timeout=DOCKER_TIMEOUT)
+    if ps.returncode != 0:
+        raise RuntimeError("docker ps failed")
+    ids = ps.stdout.split()
     if ids:
-        r = subprocess.run(["docker", "inspect", "--format", "{{range .Mounts}}{{.Source}}{{println}}{{end}}"] + ids, capture_output=True, text=True, timeout=40)
+        r = subprocess.run(["docker", "inspect", "--format", "{{range .Mounts}}{{.Source}}{{println}}{{end}}"] + ids, capture_output=True, text=True, timeout=DOCKER_TIMEOUT)
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(r.stdout))
+        if r.returncode != 0 and any("No such" not in x for x in r.stderr.splitlines() if x.strip()):
+            raise RuntimeError("docker inspect failed")     # a container that just exited is fine; anything else is not an answer
     dk = "ok %d" % len(ids)
 except FileNotFoundError:
     dk = "no-docker"
@@ -45,23 +55,66 @@ except Exception as e:
     dk = "no-answer"
 print("# host %s %d docker=%s" % (socket.gethostname(), time.time(), dk))
 print("\n".join(sorted(out)))
-'''
+'''.replace("timeout=DOCKER_TIMEOUT)", "timeout=%d)" % DOCKER_TIMEOUT_S)
 
 
-def export_host(h, timeout=90):
-    """-> text of the host's answer or None"""
+def export_host(h, timeout=EXPORT_TIMEOUT_S):
+    """-> text of the host's answer (header docker=no-answer: partial) or None"""
     cmd = ["python3", "-I", "-"] if h == HUB else SSH + [h, "python3 -I -"]
     try:
         r = subprocess.run(cmd, input=EXPORT_PY, capture_output=True, text=True, timeout=timeout)
     except Exception:  # noqa: BLE001
         return None
-    if r.returncode != 0 or not r.stdout.startswith("# host ") or "docker=no-answer" in r.stdout.split("\n", 1)[0]:
-        return None                    # an answer without the container mounts is not an answer: keep the previous one
+    if r.returncode != 0 or not r.stdout.startswith("# host "):
+        return None
     return r.stdout
 
 
-def merge(host_dir, now=None, max_age_h=MAX_HOST_AGE_H):
-    """-> (text, {host: age_s}) from every <host>.txt in host_dir whose own header is younger than max_age_h"""
+def store(host_dir, h, txt):
+    """write <h>.txt.  No answer keeps the file; an answer without the container mounts only ADDS paths and keeps the previous header (age = last full answer)"""
+    if not txt:
+        return
+    dst = os.path.join(host_dir, h + ".txt")
+    if "docker=no-answer" in txt.split("\n", 1)[0] and os.path.exists(dst):
+        old = open(dst, errors="replace").read().split("\n")
+        txt = "\n".join([old[0]] + sorted({x for x in old[1:] + txt.split("\n")[1:] if x.startswith("/srv/")})) + "\n"
+    tmp = dst + ".tmp"
+    open(tmp, "w").write(txt); os.replace(tmp, dst)
+
+
+def fetch(host_dir, h):
+    """ask one host and store its answer; at most one asker per host at a time"""
+    with open(os.path.join(host_dir, h + ".lock"), "w") as lk:
+        try:
+            fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return 0
+        store(host_dir, h, export_host(h))
+    return 0
+
+
+def collect(hosts, state, wait_s=WAIT_S, cmd=None):
+    """one detached fetcher per host; returns after wait_s at the latest, slow fetchers keep running"""
+    cmd = cmd or (lambda h: [sys.executable, "-I", os.path.abspath(__file__), "--fetch", h, "--state", state])
+    procs = [subprocess.Popen(cmd(h), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True) for h in hosts]
+    end = time.time() + wait_s
+    for p in procs:
+        try:
+            p.wait(max(0.0, end - time.time()))
+        except subprocess.TimeoutExpired:
+            pass
+
+
+def answered(host_dir, h, since):
+    try:
+        with open(os.path.join(host_dir, h + ".txt"), errors="replace") as f:
+            return int(f.readline().split()[3]) >= since - 30
+    except (OSError, IndexError, ValueError):
+        return False
+
+
+def merge(host_dir, now=None):
+    """-> (text, {host: age_s}) from every <host>.txt in host_dir, however old (silence is not "nothing live")"""
     now = now or time.time()
     paths, ages = set(), {}
     for f in sorted(os.listdir(host_dir)):
@@ -71,8 +124,6 @@ def merge(host_dir, now=None, max_age_h=MAX_HOST_AGE_H):
             lines = open(os.path.join(host_dir, f), errors="replace").read().split("\n")
             t = int(lines[0].split()[3])
         except (OSError, IndexError, ValueError):
-            continue
-        if now - t > max_age_h * 3600:
             continue
         ages[f[:-4]] = int(now - t)
         paths.update(x.strip() for x in lines[1:] if x.startswith("/srv/"))
@@ -90,7 +141,7 @@ def push(h, files):
         else:
             cmd = ["rsync", "-a", "--rsync-path", "mkdir -p ~/%s && rsync" % os.path.dirname(dst), "-e", " ".join(SSH), src, "%s:%s" % (h, dst)]
         try:
-            ok = subprocess.run(cmd, capture_output=True, text=True, timeout=120).returncode == 0 and ok
+            ok = subprocess.run(cmd, capture_output=True, text=True, timeout=PUSH_TIMEOUT_S).returncode == 0 and ok
         except Exception:  # noqa: BLE001
             ok = False
     return ok
@@ -113,15 +164,15 @@ def main(argv=None):
     ap.add_argument("--kit-wave", default=KW)
     ap.add_argument("--state", default=STATE)
     ap.add_argument("--no-push", action="store_true")
+    ap.add_argument("--fetch", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     hosts = [h for h in a.hosts.split(",") if h]
     hd = os.path.join(a.state, "hosts"); os.makedirs(hd, exist_ok=True)
-    with cf.ThreadPoolExecutor(len(hosts) or 1) as ex:
-        got = dict(zip(hosts, ex.map(export_host, hosts)))
-    for h, txt in got.items():
-        if txt:
-            tmp = os.path.join(hd, h + ".txt.tmp")
-            open(tmp, "w").write(txt); os.replace(tmp, os.path.join(hd, h + ".txt"))
+    if a.fetch:
+        return fetch(hd, a.fetch)
+    t0 = time.time()
+    collect(hosts, a.state)
+    got = {h: answered(hd, h, t0) for h in hosts}
     text, ages = merge(hd)
     fl = os.path.join(a.state, "fleet_live.txt"); open(fl + ".tmp", "w").write(text); os.replace(fl + ".tmp", fl)
     files = [(fl, ".local/state/ot-delete-guard/fleet_live.txt")]
