@@ -27,7 +27,7 @@ class InputMissing(unittest.TestCase):
         d = tempfile.mkdtemp()
         open(os.path.join(d, "kit_rtl.log"), "w").write(MSG + "\n")
         st = {"items": {"k": dict(die="x", item="i", event="e", status="RETRY-INFRA", stage="kit_rtl", dir=d, reason="INFRA-RETRY (not-run)")}}
-        with mock.patch.object(K, "note_fail_key") as note:
+        with mock.patch.object(K, "note_fail_key") as note, mock.patch.object(K, "path_exists_somewhere", return_value=False):
             self.assertEqual(K.input_missing_sweep(AP, {"dies": {"x": {"event": "e"}}}, st), ["k"])
             self.assertEqual(K.input_missing_sweep(AP, {"dies": {"x": {"event": "e"}}}, st), [])
         r = st["items"]["k"]
@@ -45,6 +45,18 @@ class InputMissing(unittest.TestCase):
         with mock.patch.object(K, "path_exists_somewhere", return_value=True):
             self.assertEqual(K.input_missing_hold({"dies": {}}, st, "x", "i", "b"), "")
         self.assertNotIn("blocked", st["items"]["k"])
+        self.assertEqual(st["items"]["k"]["status"], "RETRY-INFRA")
+
+    def test_a_restored_input_requeues_once(self):
+        d = tempfile.mkdtemp()
+        open(os.path.join(d, "kit_rtl.log"), "w").write(MSG + "\n")
+        st = {"items": {"k": dict(die="x", item="i", status="FAIL", stage="kit_rtl", dir=d, reason="r")}}
+        with mock.patch.object(K, "path_exists_somewhere", return_value=True):
+            self.assertEqual(K.input_missing_sweep(AP, {"dies": {}}, st), [])
+            self.assertEqual(st["items"]["k"]["status"], "RETRY-INFRA")
+            st["items"]["k"]["status"] = "FAIL"
+            K.input_missing_sweep(AP, {"dies": {}}, st)
+        self.assertEqual(st["items"]["k"]["status"], "FAIL")
 
     def test_the_classifier_does_not_call_it_infra(self):
         self.assertIsNone(K.infra_not_run_line(MSG))

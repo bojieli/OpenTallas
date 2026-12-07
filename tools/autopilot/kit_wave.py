@@ -382,6 +382,8 @@ def input_missing_hold(cfg, st, die, item, block_sha=None):
         if r.get("die") != die or r.get("item") != item or not r.get("input_missing") or (block_sha and r.get("block_sha") != block_sha):
             continue
         if path_exists_somewhere(cfg, die, r["input_missing"]):
+            r.update(status="RETRY-INFRA", **{"class": "INFRA"}, input_restored=r["input_missing"], no_host_at=0,
+                     reason=f"INFRA-RETRY (input restored: {r['input_missing']}); requeued, not an attempt")
             r.pop("input_missing", None)
             r.pop("blocked", None)
             continue
@@ -415,7 +417,15 @@ def input_missing_sweep(AP, cfg, st, now=None, write=True):
             input_missing_hold(cfg, st, r.get("die"), r.get("item"), r.get("block_sha"))     # releases when the input is back
             continue
         path = input_missing_path(attempt_text(r))
-        if not path:
+        if not path or r.get("input_restored") == path:
+            continue
+        if path_exists_somewhere(cfg, r.get("die"), path):
+            # the input is back (restored, or only that one host lacked it): requeue once, never hold
+            if write:
+                r.update(status="RETRY-INFRA", **{"class": "INFRA"}, input_restored=path, no_host_at=0, updated=now,
+                         infra_base=int(r.get("infra_base") or 0) + 1, reason=f"INFRA-RETRY (input restored: {path}); requeued, not an attempt")
+                r.pop("blocked", None)
+                AP.log(f"KIT-WAVE INPUT-RESTORED {r.get('die')}/{r.get('item')}@{r.get('attempt')}: {path}")
             continue
         out.append(key)
         if write:
@@ -477,7 +487,7 @@ def infra_retry_sweep(AP, cfg, st, now=None, write=True):
         d = (cfg.get("dies") or {}).get(r.get("die")) or {}
         if d.get("event") and r.get("event") and str(r.get("event")) != str(d.get("event")):
             continue
-        if r.get("input_missing"):
+        if r.get("input_missing") or r.get("input_restored"):
             continue
         kind = infra_retry_kind(r)
         n = int(r.get("notrun_free") or 0)
