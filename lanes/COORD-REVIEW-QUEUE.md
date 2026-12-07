@@ -87345,3 +87345,25 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-06 19:11 PST WATCH-TIMEOUT [SPINE-H10 L3] 10 h bound reached without an end line; nobody is watching after this line
 ## EXTRACTED | 2026-12-07 03:11:19Z
 - 2026-12-07T03:11:28+00:00 STATE [CODEX3-PVREAL]  EXTRACTED epyc8 CODEX3-PVREAL/ chain.otrun.log (mtime 2026-12-07T02:37:00+00:00): “ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-2051433-1796611004 after 1 s” · chain.otrun.log (mtime 2026-12-07T02:37:00+00:00): “2026-12-07T02:37:00+00:00 BEGIN normalize” · logs/normalize.log (mtime 2026-12-07T03:11:28+00:00): “NORMALIZE from paid rows targeted reach=[]”
+- 2026-12-06 19:11 PST 833 ps KV-PC status. Native placement TT -41.71 ps (primary) and -34.39 ps (reserve). epyc9 inverter: checkpoint 4_cts.odb. epyc9 reserve without reset replication: checkpoint 4_cts.odb, stage 5_1_grt. epyc9 long reset-D legs: checkpoint 5_1_grt.odb. epyc9 strict CTS tap measurement: checkpoint 4_cts.odb
+  Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, held at COORD request pending owner SRAM ruling. epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
+  setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
+2026-12-07T03:11:46Z WATCH full die: verified 764 / 775, failed 1 (t25_27 ); live pids: 4035440 4128619 ; tile_results.json no; merge.admission: 
+- 2026-12-06 19:15 PST STATE [QC lane -> COORD] QC per-type stage-1 table (24 types of TYPE-STATUS 17:56). Owns QC-OWNER / QC-RESIDUE / QCNODE jobs now.
+ EXPORTED, routed tier (13; hub ~/tmp/qc-lane-1206/rt.tsv 18:3x, routed_tier.py: ROUTED+DRC+TIMING, hash-bound, router DRC 0, short 0; not "signed"): cbn_q01__clab6e67f2, cbn_q11__cl49ae4555, cbn_q11__cl5cc92dfe, cbf_q00__cl1b5a6458, cbf_q01, cbf_q00__cl870de686, cbf_q11, cbn_q01__cldd6ea846, cbn_q01__cld9ff4c40, cbn_q00__cld7bf7197, cbx_q10__cl89936551, cbx_q10__cl94a12200_h, sle_ctl__cla4f6f12f.
+ IN FLIGHT (10):
+  slw_su_c__cl92142dac epyc8 QC-RESIDUE run_route.log "Completing 70% with 350547 violations" elapsed 05:57:42 (18:30)
+  slw_su_c__cl19bb38ef epyc9 QC-RESIDUE run_route.log "Completing 100% with 496959 violations" 06:49:40 (18:30)
+  cbn_q00__cl622f65d2 epyc7 QC-OWNER run_route.log "Completing 20% with 17107 violations" 01:59:07 (18:30); epyc13 attempt_5 GPL
+  coll_core epyc9 CODEX2-QCSUC/holdinc/resume.log "Completing 60% with 128639 violations" (18:38); epyc10 spread_wide_vb GRT
+  cbf_q01_s2 epyc8 QC-OWNER run_route.log DRT pin access 02:42Z (requeued 18:36, GRT had died Error 247)
+  sle_su_c epyc8 QC-OWNER run_route.log DRT-0076 02:44Z (requeued, same cause); epyc13 attempt_2 placement
+  cbf_q00_s2 epyc8 QC-OWNER run_route.log DRT pin access 02:43Z (requeued, same cause); epyc10 sealed job GRT
+  sle_fe_v2 epyc8 QC-PUB east-fe-v2-rankband run_place.log 02:29Z
+  cbn_q00__cldbcda913 NEW private kit, unit runitem-cbn_q00__cldbcda913-a6fd4f25 (19:07), hub ~/tmp/qc-lane-1206/ri_*.log
+  cbx_q10__cl89936551_h NEW private kit, unit runitem-cbx_q10__cl89936551_h-4f95b717 (19:07)
+ NOTHING RUNNING (1): sle_fw_v3 (QC-PUB re-sign-defer hold, left in place).
+ RISK: wave review gate (kit_wave required_route_review: every current wave type) is NOT lifted; wave rows cldbcda913/_h still ROUTE-HELD. If the private kits stop at a review wait, resume from CTS with stage1_resume.py.
+ COORD ACTIONS 19:00: slw_hc2 r002q resumed epyc8 QC-LANE (oth-ubuntu-2882823-1796612131, OT_GRT_NONPORT_HOLD=0, from grt), old wave client cancelled; slw_fe_v1 r002r resumed epyc10 QC-LANE (oth-ubuntu-3938945-1796612478), hub job cancelled; otc-1333002 stopped (unit oth-ubuntu-1330416-1796528054).
+ QCNODE (stage 3): 10 recoveries active 18:36; 94e09c2c retried by MERGED-DRC (log 02:53Z); baafcca6 + 61d58a29 on epyc10 PID 1605556; 8cd17350 ERROR, twin e8692919 of the type runs.
+ NOT RECOVERABLE as left: epyc7 sc-v2-street-dpl kit (only 3_4 odb + rtl, no config/runner); the epyc8 changed-Q01 3_2 not found. Shifted cutters / W3 are queued by CODEX3-QCSEAM (not duplicated).
