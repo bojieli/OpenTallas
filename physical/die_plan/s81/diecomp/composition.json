@@ -4819,8 +4819,16 @@
     {
      "module": "ot_s81_spine_h9r0c",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "9cc304dba4a70a2dc1244816c9f74ec168c037e57b06d2b9672efc6fcd2fecab",
+     "lef_sha256": "d3bae2d114559629c1bea45cfc18e715a7895ff8dc08e7ade53f078c7ad9f86b",
+     "form": "h9_r0c_a",
+     "label": "own spine (reference cut of its class)",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 837,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -4893,8 +4901,16 @@
     {
      "module": "ot_s81_spine_h9r0c",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "9cc304dba4a70a2dc1244816c9f74ec168c037e57b06d2b9672efc6fcd2fecab",
+     "lef_sha256": "d3bae2d114559629c1bea45cfc18e715a7895ff8dc08e7ade53f078c7ad9f86b",
+     "form": "h9_r0c_a",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 833,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -5041,8 +5057,16 @@
     {
      "module": "ot_s81_spine_h9r0c",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "9cc304dba4a70a2dc1244816c9f74ec168c037e57b06d2b9672efc6fcd2fecab",
+     "lef_sha256": "d3bae2d114559629c1bea45cfc18e715a7895ff8dc08e7ade53f078c7ad9f86b",
+     "form": "h9_r0c_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 837,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11477,7 +11501,7 @@
      "module": "ot_s81_spine_h9r2",
      "count": 1,
      "contract": "16216b466f6c575617c97421fde4d8ebc695dac55c9f3f6590c724bd1ad96570",
-     "lef_sha256": null,
+     "lef_sha256": "54873859ad7c5a9ab21c771666882e170d1909c217987dbb2583d6bd248d9335",
      "form": "h9_r2_a",
      "label": "own spine (reference cut of its class)",
      "reset": {
@@ -11551,7 +11575,7 @@
      "module": "ot_s81_spine_h9r2",
      "count": 1,
      "contract": "16216b466f6c575617c97421fde4d8ebc695dac55c9f3f6590c724bd1ad96570",
-     "lef_sha256": null,
+     "lef_sha256": "54873859ad7c5a9ab21c771666882e170d1909c217987dbb2583d6bd248d9335",
      "form": "h9_r2_a",
      "label": "inherited spine, netlist identical",
      "reset": {
@@ -11765,7 +11789,7 @@
      "module": "ot_s81_spine_h9r2",
      "count": 1,
      "contract": "16216b466f6c575617c97421fde4d8ebc695dac55c9f3f6590c724bd1ad96570",
-     "lef_sha256": null,
+     "lef_sha256": "54873859ad7c5a9ab21c771666882e170d1909c217987dbb2583d6bd248d9335",
      "form": "h9_r2_a",
      "label": "inherited spine, netlist identical",
      "reset": {

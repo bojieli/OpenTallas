@@ -1,4 +1,28 @@
 {
+ "ot_s81_spine_h9r0c": {
+  "h9_r0c_a": {
+   "cut_class": "b1cd257640321f3c10bdae64488b21d7f8922d2086914cb88e775c3a6863f4b1",
+   "lef_sha256": "d3bae2d114559629c1bea45cfc18e715a7895ff8dc08e7ade53f078c7ad9f86b",
+   "reference": "col_h9_r0_p4__t1__cl8ef405e8__pv70731479",
+   "reset": {
+    "col_h9_r0_p4__t1__cl8ef405e8__pv70731479": {
+     "depth_differs": null,
+     "netlist_identical": true,
+     "reset_relays": 837
+    },
+    "col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef": {
+     "depth_differs": null,
+     "netlist_identical": false,
+     "reset_relays": 833
+    },
+    "col_h9_r0_p4__t1__cl8ef405e8__pv91095415": {
+     "depth_differs": null,
+     "netlist_identical": true,
+     "reset_relays": 837
+    }
+   }
+  }
+ },
  "ot_s81_spine_h9r1": {
   "h9_r1_a": {
    "cut_class": "619adf23c963e5f85b7c1fae1429d78ba5603d2b8fb39a700c545e869872946d",
@@ -283,7 +307,7 @@
  "ot_s81_spine_h9r2": {
   "h9_r2_a": {
    "cut_class": "5ab3fc263bc0b3226bcfbf480f5ceabfce5ff518676476734a722e38d52878e2",
-   "lef_sha256": null,
+   "lef_sha256": "54873859ad7c5a9ab21c771666882e170d1909c217987dbb2583d6bd248d9335",
    "reference": "col_h9_r2__t1__cl774acf45__pv11b6518d",
    "reset": {
     "col_h9_r2__t1__cl774acf45__pv11b6518d": {

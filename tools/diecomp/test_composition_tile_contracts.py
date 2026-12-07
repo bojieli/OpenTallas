@@ -31,7 +31,7 @@ def test_spine_contract_only_for_measured_type_names():
     assert T.spine_form_of("ot_s81_spine_h10r2", f["members"][0]) == ("h10_r2_n", c)
     assert T.spine_form_of("ot_s81_spine_h10r2", "col_h10_r2__t1__cl1f5d6c2a__pvec003743") == (None, None)      # clock-landing variant: other cut class
     assert T.spine_form_of("ot_s81_spine_h10r2l1", "col_h10_r2__t1__cl1f5d6c2a__pvec003743")[0] == "h10_r2_l1"
-    assert len(f["members"]) == 9 and len(T.SPINE_MODULE_OF) == 12 + 107 and len({v["cut_class"] for m in T.SPINE_FORMS.values() for v in m.values()}) == 4 + 7
+    assert len(f["members"]) == 9 and len(T.SPINE_MODULE_OF) == 12 + 110 and len({v["cut_class"] for m in T.SPINE_FORMS.values() for v in m.values()}) == 4 + 8
     assert c != T.spine_contract_of("ot_s81_spine_h10r2", "h10_r2_n", "0" * 64) and c != T.spine_contract_of("ot_s81_spine_h9r2", "h10_r2_n", f["cut_class"])
     d = {"types": {f["members"][0]: {"tiles": [{"module": "ot_s81_spine_h10r2", "count": 1, "contract": None, "lef_sha256": None}]},
                    "col_h10_r2__t1__cl8b686b3e": {"tiles": [{"module": "ot_s81_spine_h10r2", "count": 1, "contract": "stale", "lef_sha256": None}]},
@@ -58,7 +58,7 @@ def test_committed_composition_spine_contracts():
                 assert t["lef_sha256"] == T.SPINE_FORMS[t["module"]][t["form"]].get("lef_sha256"), k
                 if k.startswith("col_h10_r2__"): assert t["lef_sha256"], k            # all four h10_r2 spines (n, l1, l2, l3) have a routed export
             elif t["module"].startswith("ot_s81_spine_"): assert t["contract"] is None, k
-    assert got == set(T.SPINE_MODULE_OF) and len(got) == 119
+    assert got == set(T.SPINE_MODULE_OF) and len(got) == 122
 
 
 def test_etile_variants_are_written_per_type_and_add_up():
