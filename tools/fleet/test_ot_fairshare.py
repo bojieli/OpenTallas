@@ -261,3 +261,7 @@ def test_status_shows_containers_paused_by_others():
              other_paused_jobs=3, other_paused_mem_gb=40)
     assert "paused by others 3 jobs 40 GB" in F.status_line("h", s)
     assert "others" not in F.status_line("h", dict(s, other_paused_jobs=0))
+
+
+def test_signoff_checks_are_never_paused():
+    assert F.signoff_check(["so_1_pg_2"]) and not F.signoff_check(["dpkit-also_x-1"])

@@ -417,6 +417,7 @@ SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualifi
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
 OPTIONAL_SIGNOFF_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl",      # PG-AUDIT: a missing checker never blocks
+                           "pg_fast.py", "pg_uf.cpp",    # PG-FAST 12-07 (without them the PSM-only check runs)
                            "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",

@@ -56,6 +56,7 @@ RAIL_ENV = "PG_BLOCK_RAIL"
 VERDICTS = PASSING + ("FAIL", "NOT RUN")
 BLOCK_MARK = "unpowered macro supply pin"     # the reason text of the one blocking defect
 TCL_NAME = "pg_connectivity.tcl"
+FAST_FILES = ("pg_fast.py", "pg_uf.cpp")      # PG-FAST 12-07
 OUT_NAME = "pg_connectivity"          # <sign-off out dir>/pg_connectivity/: log, census.tsv, psm_<NET>.err, cmd.sh
 LOG_NAME = "pg_check.log"
 FIRST_N = 20
@@ -525,7 +526,7 @@ def run(odb, out, image, openroad, docker="sudo docker", tag="", stage_label="",
             return not_run(f"ERROR: routed database missing: {odb}", **info)
         od = Path(out).resolve() / OUT_NAME
         od.mkdir(parents=True, exist_ok=True)
-        for old in [od / LOG_NAME, od / "census.tsv", *od.glob("psm_*.err"), *od.glob("isl_*.tsv*")]:  # own outputs
+        for old in [od / LOG_NAME, od / "census.tsv", od / "fast_ok.txt", od / "fast.json", *od.glob("psm_*.err"), *od.glob("isl_*.tsv*")]:  # own outputs
             old.unlink(missing_ok=True)
         shutil.copyfile(Path(__file__).resolve().with_name(TCL_NAME), od / TCL_NAME)
         info["odb_sha256"] = _sha256(db)
@@ -539,9 +540,15 @@ def run(odb, out, image, openroad, docker="sudo docker", tag="", stage_label="",
             rail_args = (f" -v {shlex.quote(str(listing))}:/block_rail.tsv:ro -e {RAIL_ENV}=/block_rail.tsv"
                          f" -e {RAIL_ENV}_SHA={rail['sha256']}")
         name = f"so_{os.getpid()}_pg_{tag or info['odb_sha256'][:10]}"
-        cmd = (f"{docker} run --rm --name {shlex.quote(name)}{stage_label} -v {shlex.quote(str(db))}:/input.odb:ro "
-               f"-v {shlex.quote(str(od))}:/out -e PG_ODB=/input.odb -e PG_OUT=/out{rail_args} {shlex.quote(image)} "
-               f"{openroad} -threads {int(threads)} -no_init -exit /out/{TCL_NAME}")
+        run_cmd = f"{openroad} -threads {int(threads)} -no_init -exit /out/{TCL_NAME}"
+        fast = [Path(__file__).resolve().with_name(n) for n in FAST_FILES]
+        if rail is None and os.environ.get("OT_PG_FAST", "1") != "0" and all(f.is_file() for f in fast):
+            for f in fast:
+                shutil.copyfile(f, od / f.name)
+            # the fast pass first; whatever it cannot prove (or any failure of it) is left to PSM in the tcl
+            run_cmd = "bash -c " + shlex.quote(f"{openroad} -no_init -python -exit /out/{FAST_FILES[0]} || rm -f /out/fast_ok.txt; exec {run_cmd}")
+        cmd = (f"{docker} run --rm --name {shlex.quote(name)}{stage_label} --cpu-shares=1024 --oom-score-adj=0 -v {shlex.quote(str(db))}:/input.odb:ro "
+               f"-v {shlex.quote(str(od))}:/out -e PG_ODB=/input.odb -e PG_OUT=/out{rail_args} {shlex.quote(image)} {run_cmd}")
         (od / "cmd.sh").write_text(cmd + "\n")
         with open(od / LOG_NAME, "w") as lf:
             rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)

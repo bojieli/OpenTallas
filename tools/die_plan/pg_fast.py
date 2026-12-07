@@ -1,0 +1,151 @@
+"""pg_fast (FLEET 12-07): the fast PASS path of pg_connectivity.  Run by `openroad -python` before pg_connectivity.tcl.
+
+For every supply net: all special wires, via boxes and block-terminal boxes plus every instance supply-pin box are dumped as
+rectangles and joined by pg_uf.cpp.  A net whose grid is ONE component and whose every instance supply pin has a box on it is written to
+<out>/fast_ok.txt, and the tcl then skips PSM check_power_grid for that net only.  Anything else (more than one component, an
+untouched pin, two supply nets of one type, any error here) leaves the net to PSM, so every FAIL is still PSM's own finding.
+Cells with open supply ITerms take the net of their pin's signal type (what global_connect does; the tcl census judges the binding)."""
+import array
+import json
+import os
+import subprocess
+import sys
+import time
+
+import odb
+
+OUT = os.environ["PG_OUT"]
+HERE = os.path.dirname(os.path.abspath(OUT + "/pg_fast.py"))
+
+
+def orient_rect(o, w, h, x0, y0, x1, y1):
+    f = {"R0": lambda x, y: (x, y), "R180": lambda x, y: (w - x, h - y), "MX": lambda x, y: (x, h - y), "MY": lambda x, y: (w - x, y),
+         "R90": lambda x, y: (h - y, x), "R270": lambda x, y: (y, w - x), "MXR90": lambda x, y: (y, x),
+         "MYR90": lambda x, y: (h - y, w - x)}[o]
+    a, b = f(x0, y0), f(x1, y1)
+    return min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])
+
+
+def main():
+    t0 = time.time()
+    uf = os.path.join(HERE, "pg_uf")
+    subprocess.check_call(["g++", "-O3", "-o", "/tmp/pg_uf", os.path.join(HERE, "pg_uf.cpp")])
+    uf = "/tmp/pg_uf"
+    db = odb.dbDatabase.create()
+    odb.read_db(db, os.environ["PG_ODB"])
+    block = db.getChip().getBlock()
+    t_read = time.time() - t0
+    supplies = [n for n in block.getNets() if n.getSigType() in ("POWER", "GROUND")]
+    kinds = {}
+    for n in supplies:
+        kinds.setdefault(n.getSigType(), []).append(n.getName())
+    if any(len(v) != 1 for v in kinds.values()):
+        print("PG_FAST off: more than one supply net of a type %s" % kinds)
+        return
+    layers = {}
+
+    def lid(name):
+        return layers.setdefault(name, len(layers))
+
+    via_cache = {}
+
+    def via_boxes(v):
+        key = v.getName()
+        r = via_cache.get(key)
+        if r is None:
+            bs = [(b.getTechLayer(), b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in v.getBoxes() if b.getTechLayer() is not None]
+            ox, oy = min(b[1] for b in bs), min(b[2] for b in bs)
+            r = via_cache[key] = [(lid(l.getName()), x0 - ox, y0 - oy, x1 - ox, y1 - oy) for (l, x0, y0, x1, y1) in bs
+                                  if l.getType() == "ROUTING"]
+        return r
+
+    files, data = {}, {}
+    for n in supplies:
+        a = array.array("i")
+        group = 0
+        for sw in n.getSWires():
+            for b in sw.getWires():
+                if b.isVia():
+                    v = b.getTechVia()
+                    if v is None:
+                        v = b.getBlockVia()
+                    x, y = b.xMin(), b.yMin()
+                    for ln, x0, y0, x1, y1 in via_boxes(v):
+                        a.extend((x + x0, y + y0, x + x1, y + y1, ln, 0, group))
+                    group += 1
+                else:
+                    tl = b.getTechLayer()
+                    if tl is not None:
+                        a.extend((b.xMin(), b.yMin(), b.xMax(), b.yMax(), lid(tl.getName()), 0, -1))
+        for bt in n.getBTerms():
+            for bp in bt.getBPins():
+                for b in bp.getBoxes():
+                    if b.getTechLayer() is not None:
+                        a.extend((b.xMin(), b.yMin(), b.xMax(), b.yMax(), lid(b.getTechLayer().getName()), 0, -1))
+        data[n.getName()] = a
+    net_of = {k: v[0] for k, v in kinds.items()}
+    cache, pin_id = {}, 0
+    for inst in block.getInsts():
+        m = inst.getMaster()
+        o = inst.getOrient()
+        key = (m.getName(), o)
+        pins = cache.get(key)
+        if pins is None:
+            w, h, pins = m.getWidth(), m.getHeight(), []
+            # offsets of the oriented pin boxes from the oriented cell's lower-left corner
+            for mt in m.getMTerms():
+                st = mt.getSigType()
+                if st not in ("POWER", "GROUND"):
+                    continue
+                boxes = []
+                for mp in mt.getMPins():
+                    for b in mp.getGeometry():
+                        if b.getTechLayer() is None or b.isVia():
+                            continue
+                        boxes.append((lid(b.getTechLayer().getName()),) + orient_rect(str(o), w, h, b.xMin(), b.yMin(), b.xMax(), b.yMax()))
+                if boxes and st in net_of:
+                    pins.append((net_of[st], boxes))
+            cache[key] = pins
+        if not pins:
+            continue
+        bb = inst.getBBox()
+        x, y = bb.xMin(), bb.yMin()
+        for net, boxes in pins:
+            a = data[net]
+            for ln, x0, y0, x1, y1 in boxes:
+                a.extend((x + x0, y + y0, x + x1, y + y1, ln, 1, pin_id))
+            pin_id += 1
+    t_dump = time.time() - t0 - t_read
+    procs = {}
+    for name, a in data.items():
+        path = "/tmp/pg_%d.bin" % len(procs)
+        with open(path, "wb") as f:
+            a.tofile(f)
+        procs[name] = subprocess.Popen([uf, path], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    res, ok = {}, []
+    for name, p in procs.items():
+        out, err = p.communicate()
+        out = out.strip()
+        names = {i: n for n, i in layers.items()}
+        for line in err.splitlines()[:8]:                 # a few pins off the grid, for the log
+            w = line.split()
+            if len(w) == 6 and w[0] == "untouched":
+                print("PG_FAST net=%s off-grid pin %s %s" % (name, names.get(int(w[1].split("=")[1])), " ".join(w[2:])))
+        if p.returncode:
+            print("PG_FAST net=%s union-find failed rc=%d" % (name, p.returncode))
+            continue
+        d = {k: int(v) for k, v in (x.split("=") for x in out.split())}
+        d["connected"] = d["components"] == 1 and d["untouched"] == 0 and d["grid"] > 0
+        res[name] = d
+        if d["connected"]:
+            ok.append(name)
+        print("PG_FAST net=%s %s connected=%d" % (name, out, d["connected"]))
+    with open(os.path.join(OUT, "fast.json"), "w") as f:
+        json.dump(dict(nets=res, read_s=round(t_read, 1), dump_s=round(t_dump, 1), total_s=round(time.time() - t0, 1)), f)
+    with open(os.path.join(OUT, "fast_ok.txt"), "w") as f:
+        f.write("".join(n + "\n" for n in ok))
+    print("PG_FAST done read %.0f s dump %.0f s total %.0f s ok=%s" % (t_read, t_dump, time.time() - t0, ",".join(ok)))
+    sys.stdout.flush()
+
+
+main()

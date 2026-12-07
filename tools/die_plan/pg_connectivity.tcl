@@ -428,6 +428,12 @@ if {[info exists ::env(PG_BLOCK_RAIL)] && $::env(PG_BLOCK_RAIL) ne ""} {
   if {$rejected > 0} {lappend reasons "block_rail_rejected=$rejected"}
 }
 # ---- PSM connectivity per supply net (every pin shape node reachable; no floating grid piece)
+# PG-FAST 12-07: nets pg_fast.py proved to be one network with every supply pin on it (union-find over the same geometry, strict:
+# shared area or edge only) skip PSM; every other net goes to PSM as before, so a FAIL is always PSM's own finding
+set pg_fast_ok {}
+if {[file exists $out/fast_ok.txt] && !([info exists ::env(PG_BLOCK_RAIL)] && $::env(PG_BLOCK_RAIL) ne "")} {
+  set ff [open $out/fast_ok.txt r]; set pg_fast_ok [split [string trim [read $ff]] "\n"]; close $ff
+}
 foreach n $supplies {
   set name [$n getName]
   if {[info exists ::env(PG_NETS)] && $::env(PG_NETS) ne "" && [lsearch -exact [split $::env(PG_NETS) ,] $name] < 0} {
@@ -437,7 +443,9 @@ foreach n $supplies {
   set args [list -net $name -error_file $out/psm_$name.err]
   set term "bterm"
   if {[llength [$n getBTerms]] == 0} {lappend args -dont_require_terminals; set term "noterm"}
-  set rc [catch {check_power_grid {*}$args} msg]
+  if {[lsearch -exact $pg_fast_ok $name] >= 0} {set rc 0; set msg "fast union-find: one network, every supply pin on it"} else {
+    set rc [catch {check_power_grid {*}$args} msg]
+  }
   set msg [string map {"\n" " | "} $msg]
   puts "PGCHK PSM net=$name mode=$term rc=$rc msg=$msg"
   if {$rc != 0} {

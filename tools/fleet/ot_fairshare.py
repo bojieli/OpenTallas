@@ -514,7 +514,7 @@ def _tick(prev_cpu, dry):
         j["paused_for"] = now - s["paused"][k]["since"] if ours else 0
         j["boost"] = s.get("boost", {}).get(k, 0) > now
         j["tile"] = j["tile"] and not any(x in j["text"] for x in c["tiles_clean"])
-        if any(x in j["text"] or x in j["cmd"] or x in " ".join(j["containers"]) for x in c["never_pause"]):
+        if any(x in j["text"] or x in j["cmd"] or x in " ".join(j["containers"]) for x in c["never_pause"]) or signoff_check(j["containers"]):
             j["locked"] = True
         if ours and set(s["paused"][k].get("containers", [])) - containers_now:
             j["locked"] = True        # a container of a paused job was stopped from outside (a cancel): let it finish
@@ -635,6 +635,11 @@ def paused_info(name, window_s=0, now=None, state=None):
             return True, h.get("total_s", 0) + now - e["since"], 0
     h = s["hist"].get(name)
     return (False, h["total_s"], now - h["last_resume"]) if h else (False, 0, None)
+
+
+def signoff_check(containers):
+    """sign-off checks (PG connectivity, short scan, STA: signoff.py names them so_<pid>_...) are short and gate records: never paused"""
+    return any(n.startswith("so_") for n in containers)
 
 
 def status_line(h, s):
