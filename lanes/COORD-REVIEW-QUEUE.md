@@ -95519,3 +95519,4 @@ FAILED [AUTOPILOT af27d6b279b9] 2026-12-07 08:51:30 PST AUTOPILOT -> KIT-WAVE-12
   Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, SRAM ruled 12-05, may be empty; arm not pursued (KV owner 12-07). epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
   setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
 - 2026-12-07T16:56Z MILESTONE CODEX3-HICHAIN | t3 epyc9 oth-ubuntu-705975-1796654823 completed native 5_2 detailed-router pin access on 333,102 groups with #stdCellPinNoAp=0 and #macroNoAp=0, then began track assignment. This is detail-route progress, with final router DRC and export pending.
+- 2026-12-07 08:56 PST HOST-DOWN epyc13 since 12-07 16:54 UTC: timeout
