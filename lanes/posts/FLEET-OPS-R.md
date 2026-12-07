@@ -2612,3 +2612,4 @@
 - 2026-12-07 00:44 PST ALERT [FLEET-OPS-R -> COORD] lane quota: ot-jobs on epyc9 wrote 53 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-07 01:05 PST HOST-REPORT 2026-12-07 01:05 | tolera L67.21/112 units0 free1132G | loved- L42.22/96 units88 free4954G | outgoi L64.87/96 units112 free3662G | renewe L100.39/96 units91 free4592G | civil- L105.51/96 units80 free3795G | mighty L97.90/96 units103 free3813G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-07 01:10 PST WARN replay of a6a4036dc459 timed out after 480s; flipping anyway (fail-open)
+- 2026-12-07 02:05 PST HOST-REPORT 2026-12-07 02:05 | tolera L60.13/112 units0 free1173G | loved- L196.67/96 units65 free4928G | outgoi L157.52/96 units58 free3730G | renewe L206.30/96 units63 free4609G | civil- L194.55/96 units63 free3876G | mighty L231.40/96 units49 free3793G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
