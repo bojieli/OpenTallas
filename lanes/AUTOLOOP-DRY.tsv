@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-07 07:02 PST
+# AUTOLOOP dry list 2026-12-07 07:12 PST
 # SETUP rows 35 measured (+1 left out: setup not measured 1) | HELD-REDESIGN 35
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, S81 0; held for redesign: KV 14, S81 21
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -8,7 +8,7 @@ HELD-REDESIGN	S81	ot_s81sl_leaf__t14	cts	-164.6	epyc9	s81_leaf	KIT-WAVE-1 (lane 
 HELD-REDESIGN	KV	kv3_pv_v4	cts	-193.3	epyc13	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/AUTOCLOSE/r3k/kv_base
 HELD-REDESIGN	S81	ot_s81sl_leaf__t36	cts	-289.6	epyc13	s81_leaf	KIT-WAVE-3 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc9 5_1_grt (KIT-WAVE)	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t36/attempt_2/gen/ot_s81sl_leaf__t36
 HELD-REDESIGN	S81	ot_s81sl_leaf__t1	cts	-311.6	epyc13	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc10 3_3_place_gp (KIT-WAVE)	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t1/attempt_4/gen/ot_s81sl_leaf__t1
-HELD-REDESIGN	S81	ot_s81sl_leaf__t24__cl81374cd8	cts	-314.5	epyc7	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t24__cl81374cd8/attempt_3/gen/ot_s81sl_leaf__t24__cl81374cd8
+HELD-REDESIGN	S81	ot_s81sl_leaf__t24__cl81374cd8	cts	-314.5	epyc7	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild; hub client ot_s81sl_leaf__t24__cl81374cd8	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t24__cl81374cd8/attempt_3/gen/ot_s81sl_leaf__t24__cl81374cd8
 HELD-REDESIGN	S81	dsdv_slice_c1x_C__t3	cts	-328.9	epyc8	s81_dsdv	S81-OWN-DSDV+S81-ALLFIX-INT	family s81-dsdv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc8 1_1_yosys_canonicalize (KIT-WAVE)	/srv/opentallas-scratch2/claude/CODEX-Q/btstream/gen/dsdv_slice_c1x_C__t3
 HELD-REDESIGN	S81	ot_s81sl_leaf__t46	cts	-517.3	epyc9	s81_leaf	KIT-WAVE-1 (lane silent)	family s81-leaf under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc13 3_3_place_gp (KIT-WAVE)	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t46/attempt_3/gen/ot_s81sl_leaf__t46
 HELD-REDESIGN	KV	kv3_hgi_v6	cts	-665.4	epyc10	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/ONE-CLK/kv3_hgi_v6/gen/kv3_hgi_v6
