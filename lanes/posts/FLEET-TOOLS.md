@@ -10,3 +10,9 @@
   epyc9 2026-12-07 04:26:21 containers=71 lowered=0 restored=0 held_low=2 apply=True 369.32 
   epyc10 2026-12-07 04:26:35 containers=87 lowered=0 restored=0 held_low=5 apply=True 375.35 
   epyc13 2026-12-07 04:26:45 containers=67 lowered=0 restored=1 held_low=14 apply=True 300.56 
+- 2026-12-06 21:40 PST [FLEET-TOOLS watcher] pass 24:
+  epyc7 2026-12-07 05:39:26 containers=67 lowered=0 restored=0 held_low=3 apply=True 287.54 
+  epyc8 2026-12-07 05:39:31 containers=46 lowered=0 restored=0 held_low=2 apply=True 243.77 
+  epyc9 2026-12-07 05:39:42 containers=65 lowered=0 restored=0 held_low=2 apply=True 213.32 
+  epyc10 2026-12-07 05:39:58 containers=91 lowered=0 restored=0 held_low=3 apply=True 377.23 
+  epyc13 2026-12-07 05:40:04 containers=61 lowered=0 restored=0 held_low=3 apply=True 147.58 
