@@ -93873,3 +93873,20 @@ STATE CODEX3-QCSEAM | epyc13 ATTEND/cont_w4banked2 unit oth-ubuntu-2701552-17966
 - 2026-12-07 04:41 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t1 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t1.attempt_4.epyc13.1796647144
 - 2026-12-07 04:41 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t2 attempt_2: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t2.attempt_2.epyc13.1796647153
 - 2026-12-07T12:41:41Z STATE [CODEX3-QCNODE live watch] Node 98d4d8d2c8f1 and nk 5a5bf603105a EXTRACTED TT/internal FF +12.90/+8.25 ps and +8.05/+7.994383 ps at 833 ps, signed nk filled BEOL PASS, only ROM empty. Parent recoveries active [b353a1f9=epyc9/oth-ubuntu-3778091-1796580874] and terminal [94e09c2c=ERROR baafcca6=ERROR 61d58a29=ERROR a0a3c821=ERROR ec7b6d5a=ERROR 1a4ecfd1=ERROR fba3ac39=ERROR bedb9975=ERROR 207cb033=ERROR 8cd17350=ERROR e8692919=ERROR 9d13c03e=ERROR de788517=ERROR]. Next: continue exact parent deck qualification. No registry edits.
+- 2026-12-07T12:42:51Z STATE CODEX3-LEAFREP | epyc8 clock-seat-fixed-t74 reroute oth-ubuntu-1293779-1796629618 (Completing 90% with 12 violations.; interim) | epyc9 clock-seat-t74 merged oth-ubuntu-982719-1796644042 | epyc10 t60-native timing oth-ubuntu-373531-1796643858 | Restored standard t74 stage 1 exported, official DRC 0, fresh advisory 1315, all-layer shorts 0. The separate exact 1 nm trim passed filled merged DRC and its all-layer short scan with zero shorts. epyc10 frozen-t74 EXTRACTED TT +8.49 ps, FF internal -208.93 ps / epyc10 early-rcx-t74 EXTRACTED TT +8.49 ps, FF internal -208.93 ps / epyc9 clock-seat-t74 EXTRACTED TT +8.49 ps, FF internal -119.69 ps / epyc9 clock-seat-native-rcx EXTRACTED TT +8.49 ps, FF internal -119.69 ps Next: export the first complete native clock-seat route, extract keyed clock/RCX timing, and verify routed fixed-wire identity. Durable scratch /srv/opentallas-scratch2/claude/CODEX3-LEAFREP, branch claude/codex3-leafrep-1206.
+- 2026-12-07 04:43 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 3_3_place_gp.tmp.log 12:42Z | odb=3_3_place_gp.odb | grt= | drt= |  client=1
+    intel2 cbf_q00_s2 | 4_1_cts.tmp.log 12:38Z | odb=3_place.odb | grt= | drt= |  client=1
+    intel2 coll_core | 4_1_cts.tmp.log 12:33Z | odb=3_place.odb | grt= | drt= |  client=1
+    epyc13 cl19 | 4_1_cts.tmp.log 12:43Z | odb=3_place.odb | grt= | drt= |  client=1
+    epyc8 cbf_q01_s2 | 5_1_grt.tmp.log 12:43Z | odb=5_1_grt.odb | grt=Total 203682185 450816 0.22% 0 / 0 / 0 | drt= Completing 70% with 74909 violations.; Completing 80% with 90594 violations.; |  client=1
+    gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
+    gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
+    gen sle_fw_v3 inactive KW_STAGE bind_plan
+- 2026-12-07 04:43 PST WATCH [STACK-TOOLS] headpg2 die PG (HEAD_real_abstracts_blocked_list; GRT checkpoint, not stitched): check_power_grid: [INFO PSM-0040] All shapes on net VSS are connected. [INFO PSM-0040] All shapes on net VDD are connected. 
+- 2026-12-07 04:43 PST [FLEET-TOOLS watcher] pass 36:
+  epyc7 2026-12-07 12:43:21 containers=44 lowered=0 restored=0 held_low=3 raised=0 held_high=8 apply=True 155.15 
+  epyc8 2026-12-07 12:43:24 containers=51 lowered=0 restored=0 held_low=1 raised=0 held_high=3 apply=True 69.43 
+  epyc9 2026-12-07 12:43:30 containers=46 lowered=0 restored=0 held_low=2 raised=1 held_high=9 apply=True 139.80 
+  epyc10 2026-12-07 12:43:33 containers=42 lowered=0 restored=0 held_low=1 raised=0 held_high=4 apply=True 121.01 
+  epyc13 2026-12-07 12:43:37 containers=40 lowered=0 restored=0 held_low=0 raised=0 held_high=3 apply=True 127.98 
