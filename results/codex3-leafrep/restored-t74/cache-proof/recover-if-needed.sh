@@ -4,10 +4,21 @@ cd "$(dirname "$0")"
 lane=$(dirname "$PWD")
 arm=$lane/frozen-t74
 standard=$arm/evidence/merged.xRXjtBkk/merged
-until grep -Eq '^ot-run: (RAN on|NOT RUN)' "$arm/merged.otrun.log"; do sleep 30; done
-if [[ -s "$standard/verdict.json" ]]; then
-    exit 0
-fi
+while true; do
+    if [[ -s "$standard/verdict.json" ]]; then
+        exit 0
+    fi
+    if grep -Eq '^ot-run: (RAN on|NOT RUN)' "$arm/merged.otrun.log"; then
+        break
+    fi
+    if cmp -s reference/macros_only_windows.json "$standard/win/merged_windows.json" &&
+       cmp -s reference/macros_only_windows.json "$standard/win/parent_only_windows.json" &&
+       [[ $(find "$standard/win" -maxdepth 1 -name 'merged_*.gds' -type f | wc -l) -eq 25 ]] &&
+       [[ $(find "$standard/win" -maxdepth 1 -name 'parent_only_*.gds' -type f | wc -l) -eq 25 ]]; then
+        break
+    fi
+    sleep 30
+done
 until grep -Eq '^ot-run: (RAN on|NOT RUN)' stage-reference.otrun.log; do sleep 30; done
 grep -q '^ot-run: RAN on .*exit 0$' stage-reference.otrun.log
 export OT_LANE=CODEX3-LEAFREP OT_RUN_NO_SPILL=1

@@ -11,6 +11,7 @@ from pathlib import Path
 LANE = Path("/srv/opentallas-scratch2/claude/CODEX3-LEAFREP")
 ARMS = (
     ("epyc10", "frozen-t74"),
+    ("epyc10", "merged-cache-proof"),
     ("epyc10", "clock-seat-t74"),
     ("epyc13", "clock-seat-t74"),
     ("epyc13", "frozen-fresh"),
@@ -23,7 +24,7 @@ ARMS = (
 )
 POST = "lanes/posts/CODEX3-LEAFREP.md"
 MILESTONES = "lanes/posts/MILESTONES.md"
-STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "fresh-retry", "fresh-highmem", "short", "short-packed", "vp-hold-paths", "merged", "resume_verified", "export")
+STAGE_PREFIXES = ("reroute", "finish", "extract", "clock_def", "stage1", "timing", "stage2", "fresh", "fresh-retry", "fresh-highmem", "short", "short-packed", "vp-hold-paths", "merged", "recovered", "resume_verified", "export")
 
 
 def digest_state(path):
@@ -47,7 +48,7 @@ def digest_state(path):
     units = {}
     for stage, log in logs.items():
         ids = re.findall(r"oth-ubuntu-\d+-\d+", log)
-        terminal = re.findall(r"^ot-run: (?:RAN on .*|NOT RUN.*)$", log, re.M)
+        terminal = re.findall(r"^ot-run: (?:RAN on .*|NOT RUN.*|OT-RUN-CANCEL.*)$", log, re.M)
         units[stage] = {"unit": ids[-1] if ids else "awaiting unit", "status": terminal[-1] if terminal else "active or queued"}
     route_metrics = list((path / "kit/run/logs").glob("asap7/*/base/5_2_route.json"))
     router = None
