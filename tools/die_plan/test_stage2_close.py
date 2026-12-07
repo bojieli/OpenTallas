@@ -584,3 +584,10 @@ def test_link_tree_copies_the_kit_and_checks_the_results(tmp_path):
     (b / "4_cts.odb").write_text("x")
     assert S2.link_tree(tmp_path / "k", tmp_path / "f")
     assert (tmp_path / "f" / "run/results/p/d/base/4_cts.odb").read_text() == "x"
+
+
+def test_write_baseline_covers_inputs_not_run(tmp_path):
+    (tmp_path / "run").mkdir()
+    (tmp_path / "run" / "x.odb").write_text("r")
+    (tmp_path / "config.mk").write_text("c")
+    assert S2.write_baseline(tmp_path) == 1

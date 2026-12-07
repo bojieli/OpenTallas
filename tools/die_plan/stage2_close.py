@@ -25,6 +25,7 @@ PASS = TT setup >= -42 ps and internal FF hold >= 0 on the extracted routed data
 exactly which ends remain and why), 3 a step failed.
 """
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -382,6 +383,19 @@ def link_tree(src, dst):
     return all((Path(dst) / f.relative_to(src)).exists() for f in Path(src).glob("run/results/*/*/base/*")) and Path(dst).is_dir()
 
 
+def write_baseline(kit):
+    """kit_resume's content baseline (sha256 of every kit input): the fork's inputs are the original's, whatever their mtimes say; without
+    it the in-place resume discards the checkpoint and rebuilds from synthesis, losing the inserted registers"""
+    kit = Path(kit)
+    out = {}
+    for f in kit.rglob("*"):
+        rel = f.relative_to(kit)
+        if rel.parts[0] != "run" and f.is_file() and f.stat().st_size < (256 << 20):
+            out[str(rel)] = hashlib.sha256(f.read_bytes()).hexdigest()
+    (kit / ".kit_resume_inputs.json").write_text(json.dumps(out))
+    return len(out)
+
+
 def reroute_fork(kit, base, sd, acl, n, launch=True):
     """the register step's second half: a fork of the kit (hard links, its own gen dir with the runner) whose stage database SD is the
     register loop's acl.odb, restarted through the stage-1 flow from the next stage (stage1_resume.py --from).  The routed database of
@@ -403,14 +417,18 @@ def reroute_fork(kit, base, sd, acl, n, launch=True):
     if not link_tree(kit, fkit):
         return {"why": "copy of the kit failed"}
     fbase = fkit / base.relative_to(kit)
-    for d in list(fkit.glob("s2close*")) + list(fkit.glob("signoff*")) + list(fkit.glob("stage1*")):
-        shutil.rmtree(d, ignore_errors=True) if d.is_dir() else d.unlink()
+    for d in list(fkit.glob("s2*")) + list(fkit.glob("signoff*")) + list(fkit.glob("stage1*")) + [fkit / "resume.json", fkit / "resume_auto_none.json"]:
+        if d.is_dir():
+            shutil.rmtree(d, ignore_errors=True)
+        elif d.exists() and d.suffix != ".py":              # the runner's preflight wants signoff.py / signoff_profile.py
+            d.unlink()
     for f in fbase.iterdir():                                 # results of the stages that run again (links only: the original keeps its files)
         if f.name.startswith(LATER[sd]):
             f.unlink()
     (fbase / sd).unlink()
     shutil.copyfile(acl, fbase / sd)
     (fkit / "EQUIVALENCE_PENDING.json").write_text(json.dumps({"reason": "stage-2 register insertion (autoclose cut-set loop) on %s" % sd, "from": str(acl)}) + "\n")
+    write_baseline(fkit)
     cmd = [sys.executable, "-I", str(HERE.parent / "autopilot" / "stage1_resume.py"), str(fkit), "--from", RESUME_AFTER[sd], "--launch"]
     out = {"fork": str(fkit), "cmd": " ".join(cmd), "resume_from": RESUME_AFTER[sd]}
     if launch:
