@@ -7569,7 +7569,7 @@
     "serdes__t14@2": "INFRA (FAM-S81-SERDES-R5 per COORD 11-21 10:3x): attempt 2 kw-s81-serdest14-2-83815 died at stage pipeline on a kit-store snap push timeout epyc10 -> epyc7 (flock push-epyc7.lock, timeout 2400) after kit_rtl_closure 0; not a design result. Same event a9ed808a98d / tools 3ed87c352aca (contains a0fc9811a19). epyc7 admits 0 GB now: ot-run admission places it on another allowed host.",
     "serdes__t15__cla2127225@12": "KW-FIX-17 16:3x: S81 tag flow-20261106-i-s81 7baaf601bbe carries bmpbound 996af5d741a (u_bound.u_core.u_dec.u_chn mapping, I138 'u_core neither an instance nor a generate' preflight class); COORD 16:0x (a) relaunch within 30 min of the tag",
     "serdes__t15__cla3d02796@5": "KW-FIX-17 16:3x: S81 tag flow-20261106-i-s81 7baaf601bbe carries bmpbound 996af5d741a (u_bound.u_core.u_dec.u_chn mapping, I138 'u_core neither an instance nor a generate' preflight class); COORD 16:0x (a) relaunch within 30 min of the tag",
-    "serdes__t16@5": "FLOW-FIX: S81-DISPATCH 12-06: rt-e21639866410-stages-grt_pg_replay",
+    "serdes__t16@5": "FLOW-FIX: S81-DISPATCH 12-06: stage 1 needs no TT setup hook (OT_TT_SETUP_REPAIR=0, OT_POSTPLACE_MEASURE=0)",
     "serdes__t2@5": "KW-FIX-17 16:3x: S81 tag flow-20261106-i-s81 7baaf601bbe carries bmpbound 996af5d741a (u_bound.u_core.u_dec.u_chn mapping, I138 'u_core neither an instance nor a generate' preflight class); COORD 16:0x (a) relaunch within 30 min of the tag",
     "serdes__t3@5": "Future coherent F2s3mainref + TXPIPEhook source replaces old7073 profile; freshgen only after typedtreehold releases",
     "serdes__t4@4": "FLOW-FIX: S81-DISPATCH 12-06: rt-e21639866410-stages-output_net_identity",
@@ -9784,7 +9784,9 @@
      "OT_CONS_STRIP_ROWS": "1",
      "OT_GRT_POST_MAX_S": "0",
      "OT_SERDES_FINAL_BIND": "1",
-     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$",
+     "OT_TT_SETUP_REPAIR": "0",
+     "OT_POSTPLACE_MEASURE": "0"
     },
     "serdes__t1__clb45db5be": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -38923,7 +38925,8 @@
     "serdes__t2@3:fix=kit-dir-swept-follower-ended",
     "serdes__t4@4:fix=rt-e21639866410-stages-output_net_identity",
     "serdes__t15__cla3d02796@2:fix=rt-e21639866410-stages-output_net_identity",
-    "serdes__t16@5:fix=rt-e21639866410-stages-grt_pg_replay"
+    "serdes__t16@5:fix=rt-e21639866410-stages-grt_pg_replay",
+    "serdes__t16@5:fix=no-tt-setup-hook-in-stage1"
    ],
    "bound_trees": [
     {
