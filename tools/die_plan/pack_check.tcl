@@ -8,9 +8,13 @@
 #                 (vertical against M3+M5).  Best predictor measured: the top 1 % bins by horizontal demand hold 95 % of the S81 column markers
 #                 (density 32 %, pin density 33 %); cl19 crop top 10 % bins hold 70 % (density 56 %).
 #   cell density  std-cell area / bin area, and signal pins per um2 (reported; they did not separate clean from failing blocks).
-# verdict PACKED = bins with horizontal demand >= 1.0 number OT_PACK_HBINS (default 300) or more.  Calibration 12-06, same script, 9 databases:
-#   failing  slw_su_c__cl19bb38ef 852, sle_ctl__cla4f6f12f 533, col_h9_r1 (2000 left after 15 iterations) 475
-#   routed   slw_st_a_v1 98, cbx_q10 110, sle_su_l0 58, sle_fw_v1 46, sle_hc0 3, slw_hc3 0
+# verdict PACKED = bins with horizontal demand >= 1.0 number OT_PACK_HBINS (default 300) or more, or bins with vertical demand >= 1.0 number
+# OT_PACK_VBINS (default 600) or more.  Calibration 12-06, same script, 15 databases, horizontal / vertical hot bins:
+#   stopped at 100k+ violations  slw_su_c__cl19bb38ef 852 / 308, sle_ctl__cla4f6f12f 533 / 39, slw_su_c__cl92142dac 481 / 269,
+#                                hd_lep0N_h 70 / 1276 (216 um wide strip), col_h9_r1 (2000 left after 15 iterations) 475 / 20
+#   slow (12454 after 3 iter.)   cbf_q00__cl870de686 433 / 327
+#   routed to 0                  cbx_q10 110 / 26, slw_st_a_v1 98 / 165, sle_su_l0 58 / 127, sle_fw_v1 46 / 5, sle_hc0 3 / 6, slw_hc3 0 / 0
+#   not predicted (other cause)  leaf t3 HICHAIN 218 / 310 (GRT overflow 12995), leaf t53 53 / 177 (20205 violations), ectlk_q2 0 / 0
 # One line OT_PACK_CHECK ... verdict=OK|PACKED, the worst 57 um windows, and $REPORTS_DIR/pack_check_<stage>.json.
 # Advisory by default (owner 12-06: static prechecks are advisory unless they prove the run cannot route); OT_PACK_CHECK_STOP=1 makes PACKED an
 # error, OT_PACK_CHECK=0 turns the check off, OT_PACK_RUDY=0 skips the net pass (verdict then always OK).  A failure inside the check never
@@ -25,6 +29,7 @@ proc ot_pack_check {{stage place}} {
   set bin_um [ot_pack_env OT_PACK_BIN_UM 5.7]
   set dense [ot_pack_env OT_PACK_DENSE 0.70]
   set lim_h [ot_pack_env OT_PACK_HBINS 300]
+  set lim_v [ot_pack_env OT_PACK_VBINS 600]
   set B [expr {int(round($bin_um * $dbu))}]
   set bin_a [expr {double($B) * $B}]
   foreach inst [$blk getInsts] {
@@ -105,7 +110,7 @@ proc ot_pack_check {{stage place}} {
   set pct [expr {$tot > 0 ? 100.0 * $a70 / $tot : 0.0}]
   set pd [lsort -real $pd]
   set p99 [expr {[llength $pd] ? [lindex $pd [expr {int(0.99 * ([llength $pd] - 1))}]] : 0.0}]
-  set verdict [expr {$h100 >= $lim_h ? "PACKED" : "OK"}]
+  set verdict [expr {$h100 >= $lim_h || $v100 >= $lim_v ? "PACKED" : "OK"}]
   set worst {}
   foreach ck [array names cl] { lappend worst [list $cl($ck) $ck] }
   set worst [lrange [lsort -integer -decreasing -index 0 $worst] 0 4]
@@ -116,17 +121,17 @@ proc ot_pack_check {{stage place}} {
     lappend wtxt [format "(%.0f,%.0f)+%.0fum:%d" $x0 $y0 [expr {10 * $bin_um}] $n]
     lappend wjson [format {{"x_um": %.1f, "y_um": %.1f, "size_um": %.1f, "hot_bins": %d}} $x0 $y0 [expr {10 * $bin_um}] $n]
   }
-  puts [format "OT_PACK_CHECK stage=%s bin_um=%s hot_bins=%d (horizontal net-box demand >= 1.0 of all M2+M4 tracks; >= 0.8: %d, >= 1.5: %d; vertical >= 1.0 of M3+M5: %d) dense_bins=%d of %d occupied (cell density >= %s; >= 0.85: %d) cell_area_in_dense=%.1f %% pins_per_um2_p99=%.1f verdict=%s (PACKED = hot_bins >= %s; GRT does not see this, detail route does)" \
-    $stage $bin_um $h100 $h80 $h150 $v100 $n70 $occ $dense $n85 $pct $p99 $verdict $lim_h]
+  puts [format "OT_PACK_CHECK stage=%s bin_um=%s hot_bins=%d (horizontal net-box demand >= 1.0 of all M2+M4 tracks; >= 0.8: %d, >= 1.5: %d; vertical >= 1.0 of M3+M5: %d) dense_bins=%d of %d occupied (cell density >= %s; >= 0.85: %d) cell_area_in_dense=%.1f %% pins_per_um2_p99=%.1f verdict=%s (PACKED = hot_bins >= %s or vertical >= %s; GRT does not see this, detail route does)" \
+    $stage $bin_um $h100 $h80 $h150 $v100 $n70 $occ $dense $n85 $pct $p99 $verdict $lim_h $lim_v]
   if {[llength $wtxt]} { puts "OT_PACK_CHECK worst 57 um windows (origin+size:hot bins): [join $wtxt { }]" }
   if {[info exists ::env(REPORTS_DIR)] && [file isdirectory $::env(REPORTS_DIR)]} {
     set f [open [file join $::env(REPORTS_DIR) pack_check_$stage.json] w]
-    puts $f [format {{"stage": "%s", "bin_um": %s, "hot_bins": %d, "hot_bins_08": %d, "hot_bins_15": %d, "vertical_hot_bins": %d, "occupied_bins": %d, "dense_bins": %d, "dense_limit": %s, "very_dense_bins": %d, "cell_area_in_dense_pct": %.2f, "pins_per_um2_p99": %.2f, "verdict": "%s", "limit_hot_bins": %s, "worst": [%s]}} \
-      $stage $bin_um $h100 $h80 $h150 $v100 $occ $n70 $dense $n85 $pct $p99 $verdict $lim_h [join $wjson {, }]]
+    puts $f [format {{"stage": "%s", "bin_um": %s, "hot_bins": %d, "hot_bins_08": %d, "hot_bins_15": %d, "vertical_hot_bins": %d, "occupied_bins": %d, "dense_bins": %d, "dense_limit": %s, "very_dense_bins": %d, "cell_area_in_dense_pct": %.2f, "pins_per_um2_p99": %.2f, "verdict": "%s", "limit_hot_bins": %s, "limit_vertical_hot_bins": %s, "worst": [%s]}} \
+      $stage $bin_um $h100 $h80 $h150 $v100 $occ $n70 $dense $n85 $pct $p99 $verdict $lim_h $lim_v [join $wjson {, }]]
     close $f
   }
   if {$verdict eq "PACKED" && [ot_pack_env OT_PACK_CHECK_STOP 0] eq "1"} {
-    error "OT_PACK_CHECK: $h100 bins whose local nets need more than every M2+M4 track (limit $lim_h); spread the packed cells (cell padding, routability-driven placement, seat pitch) before routing"
+    error "OT_PACK_CHECK: $h100 bins whose local nets need more than every M2+M4 track (limit $lim_h), $v100 vertical (limit $lim_v); spread the packed cells (cell padding, routability-driven placement, seat pitch) before routing"
   }
   return [list $verdict $h100 $n70 $pct $p99]
 }

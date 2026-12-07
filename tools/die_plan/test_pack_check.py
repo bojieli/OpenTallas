@@ -67,7 +67,7 @@ def test_packed_cluster_is_predicted_and_macro_bins_do_not_count(tmp_path):
 @needs_tclsh
 def test_default_limit_is_the_calibrated_300_and_advisory(tmp_path):
     r = run(tmp_path, PACKED)
-    assert r.returncode == 0 and "verdict=OK (PACKED = hot_bins >= 300" in r.stdout      # 20 hot bins: far under the limit
+    assert r.returncode == 0 and "verdict=OK (PACKED = hot_bins >= 300 or vertical >= 600" in r.stdout      # 20 hot bins: far under the limit
     r = run(tmp_path, PACKED, {"OT_PACK_HBINS": "20"})
     assert r.returncode == 0 and "verdict=PACKED" in r.stdout                           # advisory: PACKED does not stop
 
@@ -78,6 +78,13 @@ def test_stop_mode_and_off_switch(tmp_path):
     assert r.returncode != 0 and "OT_PACK_CHECK: 20 bins" in r.stderr
     r = run(tmp_path, PACKED, {"OT_PACK_HBINS": "20", "OT_PACK_CHECK_STOP": "1", "OT_PACK_CHECK": "0"})
     assert r.returncode == 0 and "OT_PACK_CHECK off" in r.stdout
+
+
+@needs_tclsh
+def test_vertical_demand_counts_too(tmp_path):
+    body = "for {set k 0} {$k < 320} {incr k} { mknet N$k 0 0 270 114000 }\nmkinst I0 MS 0 0\n"     # 320 x 5.7 um vertical against 1589 um of M3+M5
+    r = run(tmp_path, body, {"OT_PACK_VBINS": "20"})
+    assert r.returncode == 0 and "hot_bins=0 " in r.stdout and "vertical >= 1.0 of M3+M5: 20)" in r.stdout and "verdict=PACKED" in r.stdout
 
 
 @needs_tclsh
