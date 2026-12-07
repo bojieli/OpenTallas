@@ -420,10 +420,10 @@ def ahub_strap_values(ap, fr):
     """bound AP_OFS (64'h literal, 4 x 16-bit two's complement) / FR_OFS (integer text) -> (strap_ofs_ap, strap_ofs_fr)
     ints: strap_ofs_ap[8 s +: 8] = AP_OFS_s, strap_ofs_fr = FR_OFS.  Every value must fit 8-bit two's complement (the
     strap view sign-extends), else the view cannot carry the table: fail closed."""
-    m = re.fullmatch(r"64'h([0-9a-f]{1,16})", ap)
+    m = re.fullmatch(r"64'h([0-9a-f]{1,16})", ap) or re.fullmatch(r"64'b([01]{1,64})", ap)
     if not m or not re.fullmatch(r"-?\d+", fr):
         raise ValueError(f"AHUB boundary: strap view needs literal AP_OFS 64'h.. / integer FR_OFS, got {ap} / {fr}")
-    a, f = int(m.group(1), 16), int(fr)
+    a, f = int(m.group(1), 2 if ap.startswith("64'b") else 16), int(fr)
     sap = 0
     for s in range(4):
         v = (a >> (16 * s)) & 0xFFFF

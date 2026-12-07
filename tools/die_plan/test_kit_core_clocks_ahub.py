@@ -61,3 +61,10 @@ def test_strap_view_refuses_other_stride():
 
 def test_strap_values_match_core_encoding():
     assert K.ahub_strap_values("64'hffe3ffe2ffe1ffe1", "-7") == (0xE3E2E1E1, 0xF9)
+
+
+def test_ahub_strap_values_binary_literal_equals_hex():
+    """KV-GATES 12-06: the bind may write AP_OFS as a 64'b literal; same table as the 64'h form."""
+    import kit_core_clocks as K
+    h = "ffddffdeffdcffdc"
+    assert K.ahub_strap_values("64'b" + format(int(h, 16), "064b"), "-7") == K.ahub_strap_values("64'h" + h, "-7")
