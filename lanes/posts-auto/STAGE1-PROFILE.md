@@ -40,3 +40,4 @@
 - 2026-12-06 14:45 PST DONE [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-3472252 on tolerant-swine: rc=0 after 262 s, ended 14:45:00, log none, cmd: ot-push-main 
 - 2026-12-06 14:53 PST DONE [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-3816136 on tolerant-swine: rc=0 after 68 s, ended 14:53:20, log none, cmd: ot-push-main 
 - 2026-12-06 15:36 PST DONE [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-890636 on tolerant-swine: rc=0 after 30 s, ended 15:36:20, log none, cmd: ot-push-main 
+- 2026-12-06 16:26 PST DIED [STAGE1-PROFILE] ot-push-main otpush-tolerant-swine-2955069 on tolerant-swine: rc=4 after 407 s, ended 16:26:13, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
