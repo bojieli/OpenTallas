@@ -87694,3 +87694,5 @@ STATE CODEX3-HEADCLK. East R Stage 1 epyc8 r_extract_e8/export_native. Router DR
 - 2026-12-06 19:43 PST HOST-DOWN epyc10 since 12-07 03:40 UTC: Connection to 185.8.107.162 port 22 timed out
 - 2026-12-06 19:43 PST WATCH [S81-SERDES-SEQHOST]
     epyc9 2026-12-07T03:36:27Z bk_sel__t2: place ended without 3_place.odb: FAIL_route make exit 2 (see run_place.log)
+- 2026-12-07T03:43:26Z MILESTONE CODEX3-HICHAIN | t3 epyc9 oth-ubuntu-2530337-1796609593 completed native routing-data preparation and entered detailed-route optimization iteration 0 on the imported guide ODB. No final router DRC, routed export or EXTRACTED timing yet.
+- 2026-12-06 19:43:57 PST [LOCAL-ARCHIVE] 2026-12-06 19:43:57 verified 1522.5 GB (copied 906.4 GB), deleted 1522.5 GB, remaining 5104 files 479.5 GB, FAIL rows 0; /dev/md0p1      3.7T  1.5T  2.1T  42% /
