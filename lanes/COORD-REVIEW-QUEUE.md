@@ -88551,3 +88551,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-06 20:49 PST WATCH [HGI-WIDEN] 20:41-20:43 GEN FAILED lines: gen reset-identity check vs gP1c bind; private tool copy toolsT demotes it to PROVISIONAL print; driver restarted
 - 2026-12-06 20:49 PST WATCH [HGI-WIDEN] a200 plan ready (epyc9:/srv/opentallas-scratch2/claude/HGI-WIDEN/a200/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_spread.json)
 - 2026-12-06 20:49 PST WATCH [HGI-WIDEN] a1000 plan ready (epyc9:/srv/opentallas-scratch2/claude/HGI-WIDEN/a1000/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_spread.json)
+- 2026-12-06 20:49 PST WATCH [HGI-WIDEN] a100 plan ready (epyc9:/srv/opentallas-scratch2/claude/HGI-WIDEN/a100/tree/physical/die_plan/qwen_kvsys/plan_of_record/plan_spread.json)
