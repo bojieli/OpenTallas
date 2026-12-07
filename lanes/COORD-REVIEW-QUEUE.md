@@ -95652,3 +95652,5 @@ FAILED [AUTOPILOT 8399e78a7e27] 2026-12-07 09:16:14 PST AUTOPILOT -> KIT-WAVE-3:
   - intel2 pid 2303991 143 h lane DIE-INTEG-1201 (last post 135 h ago): bash -s
   - epyc10 pid 1873687 101 h lane SVC-SCHED (last post 79 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=""; while true; do s=$(grep -hE "^ARM .* 
   - epyc10 pid 3843607 100 h lane SVC-SCHED (last post 79 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=$(grep -hE "^ARM .* seed" sx_arms_L.log |
+- 2026-12-07 09:17 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: ot_s81sl_leaf__t42 epyc8 oth-ubuntu-2220634-1796648806: DRT plateau at 15 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
