@@ -12003,7 +12003,7 @@
      "module": "ot_s81_spine_h9r2",
      "count": 1,
      "contract": "bdb2bdd8324bdd51dd02b3a113680f5c16a2ae4e44172ab8815869c94fe37396",
-     "lef_sha256": null,
+     "lef_sha256": "3868773050827bd6b2e20ee0f31955f269a7344c39c9e496520b8c6be14870a0",
      "form": "h9_r2_e",
      "label": "own spine (reference cut of its class)",
      "reset": {
@@ -12077,7 +12077,7 @@
      "module": "ot_s81_spine_h9r2",
      "count": 1,
      "contract": "bdb2bdd8324bdd51dd02b3a113680f5c16a2ae4e44172ab8815869c94fe37396",
-     "lef_sha256": null,
+     "lef_sha256": "3868773050827bd6b2e20ee0f31955f269a7344c39c9e496520b8c6be14870a0",
      "form": "h9_r2_e",
      "label": "inherited spine, reset relay tree differs",
      "reset": {
@@ -12151,7 +12151,7 @@
      "module": "ot_s81_spine_h9r2",
      "count": 1,
      "contract": "bdb2bdd8324bdd51dd02b3a113680f5c16a2ae4e44172ab8815869c94fe37396",
-     "lef_sha256": null,
+     "lef_sha256": "3868773050827bd6b2e20ee0f31955f269a7344c39c9e496520b8c6be14870a0",
      "form": "h9_r2_e",
      "label": "inherited spine, netlist identical",
      "reset": {
@@ -12299,7 +12299,7 @@
      "module": "ot_s81_spine_h9r2",
      "count": 1,
      "contract": "bdb2bdd8324bdd51dd02b3a113680f5c16a2ae4e44172ab8815869c94fe37396",
-     "lef_sha256": null,
+     "lef_sha256": "3868773050827bd6b2e20ee0f31955f269a7344c39c9e496520b8c6be14870a0",
      "form": "h9_r2_e",
      "label": "inherited spine, netlist identical",
      "reset": {
