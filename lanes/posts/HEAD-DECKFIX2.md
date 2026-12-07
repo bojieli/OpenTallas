@@ -48,3 +48,5 @@ Error: global_place.tcl, 5 OT_CLAND no legal nonoverlapping row/site in reserved
 make: *** [Makefile:499: do-3_3_place_gp] Error 1
 OT-RUN-EVIDENCE ./h_x4/run.log: make: *** [Makefile:499: do-3_3_place_gp] Error 1
 2026-12-07 04:35 PST [HEAD watcher] stitch /srv/opentallas-scratch2/claude/HEAD-DECKFIX2/merge3/1206-stage1-g1: 505 selected, 270 omitted {'stock-pin0': 15, 'strict': 148, 'eco1': 204, 'w2': 138}; "open_nets": 22 "nets_checked": 29436 "seam_spacing_violations": 25 "shorts": 0 "shapes": 1766143; eco out 360, grafted 207, graft dirty 0
+2026-12-07 04:55 PST [HEAD widen watcher] hd_lep0N_h 10x width (epyc10 HEAD-WIDEN/h_x10/run.log): ENDED
+2026-12-07 05:00 PST [HEAD watcher] stitch /srv/opentallas-scratch2/claude/HEAD-DECKFIX2/merge3/1206-stage1-g2: 663 selected, 112 omitted {'stock-pin0': 15, 'strict': 148, 'eco1': 360, 'w2': 140}; "open_nets": 3 "nets_checked": 40557 "seam_spacing_violations": 33 "shorts": 0 "shapes": 2385023; eco out 439, grafted 363, graft dirty 0
