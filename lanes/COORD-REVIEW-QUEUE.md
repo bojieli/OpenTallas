@@ -95396,3 +95396,26 @@ FAILED [AUTOPILOT 34d978fdf1f7] 2026-12-07 08:04:23 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 08:23 PST [watch] column wave: {'CANCELLED': 23, 'FAIL': 66, 'ENQUEUED': 18, 'RUNNING': 96} running stages [('place', 59), ('kit_rtl', 16), (None, 9), ('kit_topology', 3), ('geom', 3)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 58), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 6), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
 - 2026-12-07 08:23 PST WATCH [OVERFLOW-STOP] STOPPED outgoing-giraffe dpkit-ot_s81sl_leaf__t75-1314016 unit=oth-ubuntu-2943954-1796632101 kit=/srv/opentallas-scratch2/claude/ot-jobs/ot_s81sl_leaf__t75-route-outgoing-giraffe-2944506-1796632102/work :: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_s81sl_leaf__t75 rule=ITER_OVERFLOW overflow=24045 hot=(43,516)-(86,559)um share=13%; overflow 24045 at iteration 10 > 20000 (from iteration 10); NEXT-ITERATION record NEXT_ITERATION.json (OVERFLOW-STOP) 2026-12-07 16:22:05 kept /srv/opentallas-scratch2/claude/OVERFLOW-STOP/keep/ot_s81sl_leaf__t75_3246004
 - 2026-12-07 08:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/ot_s81sl_leaf__t74 signed but not counted for 3.4 h: missing gate merged-GDS DRC FAILED (not pending: needs a new build) (FAIL 2026-12-06 record bce44d7419dd: 31 new markers at hard cores {'M4.S.2': 4, 'M5.AUX.3': 2, 'V4.M5.AUX.2': 2, 'SHORT.M4': 4, 'SHORT.M5': 19}); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-07 08:24 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t15 attempt_7: class=OTHER-FAIL[FAIL_route make exit 2 (see run_route.log)] row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t15.attempt_7.epyc7.1796643843
+- 2026-12-07T08:24:23-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — [INFO DRT-0199]   Number of violations = 6. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
+- 2026-12-07 08:25 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 4_1_cts.tmp.log 16:08Z | odb=3_place.odb | grt= | drt= |  client=1
+    intel2 cbf_q00_s2 | 5_2_route.tmp.log 16:20Z | odb=5_1_grt.odb | grt=Total 675391902 43121596 6.38% 0 / 0 / 0 | drt=[INFO DRT-0195] Start 0th optimization iteration.; |  client=1
+    intel2 coll_core | 5_1_grt.tmp.log 16:23Z | odb=4_cts.odb | grt=Total 556155861 39709097 7.14% 0 / 0 / 0 | drt= |  client=1
+    epyc13 cl19 | 4_1_cts.tmp.log 16:25Z | odb=3_place.odb | grt= | drt= |  client=1
+    epyc8 cbf_q01_s2 | 6_report.tmp.log 16:24Z | odb=6_final.odb | grt=Total 203279187 19024215 9.36% 7 / 1 / 134 | drt= Completing 100% with 0 violations.;[INFO DRT-0199] Number of violations = 0.; |  client=1
+    gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
+    gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
+    gen sle_fw_v3 inactive KW_STAGE bind_plan
+- 2026-12-07T16:25Z MILESTONE CODEX3-HICHAIN | Widened t3 epyc9 oth-ubuntu-705975-1796654823 final native signal GRT ESTIMATE: total 3 overflow (M6=1, M8=2, other M2–M8=0). Native 2-D iteration0 was 84,181, iteration9 14, iteration10 3. 5_1 checkpoint finalization in progress, with detailed route still pending.
+2026-12-07 08:25 PST [HEAD-BLOCK] progress: hd_spn rebuild routed, in 6_report (16:21Z); hd_lep0N_w rebuild DRT 872 violations at 60% of an iteration (16:25Z); HEAD-LEP0N14 still in 4_1_cts (16:24Z), no overflow number yet.
+# UNIT-FAIL 2026-12-07 08:25:01 (hourly; failed systemd user/system units per live host)
+intel2: physloop-enqueue.service,signed-store-ingest.service
+epyc7: ok
+epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: codex3-spine-rebalance-h9r0a.service
+epyc13: ok
+epyc14: ok
+- 2026-12-07T16:25:16Z STATE CODEX3-LEAFREP |  | Restored standard t74 stage 1 exported, official DRC 0, fresh advisory 1315, all-layer shorts 0. The separate exact 1 nm trim passed filled merged DRC and its all-layer short scan with zero shorts. epyc10 frozen-t74 EXTRACTED TT +8.49 ps, FF internal -208.93 ps / epyc10 early-rcx-t74 EXTRACTED TT +8.49 ps, FF internal -208.93 ps / epyc8 clock-seat-fixed-t74 EXTRACTED TT +8.49 ps, FF internal -221.21 ps / epyc8 clock-seat-fixed-native-rcx EXTRACTED TT +8.49 ps, FF internal -221.21 ps / epyc9 clock-seat-t74 EXTRACTED TT +8.49 ps, FF internal -119.69 ps / epyc9 clock-seat-native-rcx EXTRACTED TT +8.49 ps, FF internal -119.69 ps / epyc10 t60-native EXTRACTED TT -45.53 ps, FF internal -16.71 ps Next: export the first complete native clock-seat route, extract keyed clock/RCX timing, and verify routed fixed-wire identity. Durable scratch /srv/opentallas-scratch2/claude/CODEX3-LEAFREP, branch claude/codex3-leafrep-1206.
+- 2026-12-07 08:30 PST [DIE-ASSEMBLY] both approved M8 ECOs DONE: col_h9 (__eco_178c636930) and kv3_sys_c (__eco_920dd52ca7); check_drc identical to parents, short scan 0, pads clear; family owners told. HEAD v2 chain and the PG tile proof (head14pg_tiles) running.
