@@ -63,6 +63,10 @@ mkdir -p "$HOME/.local/bin"
 for f in ot-job ot-job-docker ot_store.py signed_store.py; do install -m 0755 "$here/$f" "$HOME/.local/bin/.$f.new" && mv -f "$HOME/.local/bin/.$f.new" "$HOME/.local/bin/$f"; done
 
 # 3. host guard, config, linger, cron
+# 12-07 (epyc14): kit generation runs `python3 -I` on the host, so these come from apt (a --user install is invisible to -I)
+HOST_PKGS="python3-numpy python3-matplotlib python3-pil python3-lxml python3-sympy python3-yaml python3-jinja2 python3-jsonschema python3-pip python3-venv python3-dev g++ rsync zstd strace tcl-dev tk-dev zlib1g-dev libboost-all-dev libeigen3-dev libffi-dev libfl-dev libgmock-dev libgmp-dev libgoogle-perftools-dev libgtest-dev libmpfr-dev libreadline-dev"
+dpkg -s $HOST_PKGS >/dev/null 2>&1 || sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y -q $HOST_PKGS >/dev/null
+python3 -I -c "import numpy, matplotlib, PIL, lxml, sympy" || { echo "install_fleet_host: host python packages missing" >&2; exit 1; }
 command -v earlyoom >/dev/null || sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y -q earlyoom >/dev/null
 echo 'EARLYOOM_ARGS="-m 3,2 -s 100,100 -r 300 -n --prefer ^(verilator_bin|verilator_bin_dbg|cc1plus|cc1|g\+\+|c\+\+|clang\+\+|ld|yosys|yosys-abc)$ --avoid ^(sshd|systemd|systemd-journal|dockerd|containerd|containerd-shim.*|sudo|bash)$"' \
   | sudo -n tee /etc/default/earlyoom >/dev/null
