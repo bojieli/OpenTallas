@@ -941,6 +941,8 @@ BUNDLE_RE = re.compile(r"^SIGNOFF_BUNDLE\s*=\s*\(([^)]*)\)", re.M | re.S)
 ROUTE_BINDING = ("route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py", "route_prehook.py")   # signoff.ROUTE_BINDING_BUNDLE: a run goes on without them
 
 
+STAGE1_PG = ("pg_connectivity.py", "pg_connectivity.tcl")
+
 def signoff_bundle_names(text):
     """the SIGNOFF_BUNDLE a signoff.py declares, read from its text (never imported); () when it declares none (an older signoff.py)"""
     m = BUNDLE_RE.search(text or "")
@@ -1000,6 +1002,10 @@ def toolcheck(K, heal=True, rt_root=None):
     need = signoff_bundle_names(text)
     hard = {m + ".py" for m in top_imports(text)}
     out["required"] = len([n for n in need if n in hard])
+    # COL-CREDIT 12-07: the stage-1 record needs the PG checker (signoff.OPTIONAL_SIGNOFF_BUNDLE, never healed here): 62 of 92 running column kits lacked it and
+    # their routed database would end NOT-ROUTED "pg NOT RUN ModuleNotFoundError".  Healed like the other late imports; still advisory when no source has it.
+    if need and "pg_connectivity" in text:
+        need = tuple(need) + tuple(n for n in STAGE1_PG if n not in need)
     miss = [n for n in need if n not in ROUTE_BINDING and not os.path.isfile(os.path.join(K, n))]
     srcs = tool_sources(K, rt_root) if (heal and miss) else []
     for n in miss:
