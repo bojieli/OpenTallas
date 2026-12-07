@@ -167,9 +167,11 @@ def apply(cache, gate=None):
                 # ABUTMENT (OWNER 12-03): a type composed of tiles has no unit of its own; every tile must be archived
                 tiles = (ent.get('abutment_credited') or {}).get(k) if sk == 'signed_types' else None
                 if tiles:
-                    got = [g.check(die, [m]) for m in tiles]
-                    bad = [dict(miss or {}, tile=m) for m, (o, miss) in zip(tiles, got) if not o]
-                    ok, miss = (None, bad[0]) if bad else ('abutment tiles: ' + '; '.join(o for o, _ in got), None)
+                    # COL-CREDIT 12-06 (OWNER 12-06: archive/export never block a count): abutment_credit already requires, for every tile unit, an
+                    # exported record bound in TILE-CONTRACTS (odb sha256 + export path).  The archive state is reported (no_view_pack), never gates;
+                    # the old per-tile-module lookup could not match anyway (ETILE units are per variant, ot_s81_etile__tN)
+                    got = [g.check(die, [m])[0] for m in tiles]
+                    ok, miss = 'abutment tiles: exported records bound in TILE-CONTRACTS' + ('' if all(got) else '; archive of %d tile module(s) pending' % got.count(None)), None
                     packed = all(g.view_pack(die, [m]) for m in tiles)
                 else:
                     ok, miss = g.check(die, names_of[sk](k))
