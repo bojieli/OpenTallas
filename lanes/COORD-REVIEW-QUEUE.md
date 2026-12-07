@@ -88030,3 +88030,5 @@ STATE CODEX3-HEADCLK. East R Stage 1 at epyc8 r_extract_e8/export_native, router
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
 - 2026-12-07T04:03:25Z [watch epyc7] h9r0b1: 2_floorplan.odb written 04:02:36 (/srv/opentallas-scratch2/claude/SPINE-HARDCORE/h9r0b1/kit/gen/ot_s81_spine_h9r0b1__t1/run/results/asap7/dp_ot_s81_spine_h9r0b1__t1/base/2_floorplan.odb)
+- 2026-12-06 20:04 PST LAUNCHED [STRETCH] intel2 leaf GRT discriminators: 18 types x (c0, g100, g300) = 54 arms, 10 at a time, list intel2:/srv/opentallas-scratch2/claude/STRETCH/grtdisc/arms.txt; each arm posts its own line
+- 2026-12-06 20:04 PST DONE [STRETCH] intel2 leaf GRT discriminator fan-out ended; table: grep -h "^Total" /srv/opentallas-scratch2/claude/STRETCH/grtdisc/*/*/grt.log
