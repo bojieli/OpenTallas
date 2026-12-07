@@ -95770,3 +95770,4 @@ FAILED [AUTOPILOT f362f56f8d2c] 2026-12-07 09:39:10 PST AUTOPILOT -> KIT-WAVE-3:
 ## 2026-12-07 09:49 PST stage-1 PG checker missing in column kits (fixed)
 - h10_r1 example routed: router DRC 1 (M5 keep-out), short scan 0, but stage-1 record NOT-ROUTED because pg_connectivity.py was not in the kit (62 of 92 running column jobs lacked it).
 - Files added to all column kits/job dirs (addpg.sh, repeated every 15 min until tonight); root fix on main e06f62149c0 (toolcheck heals it, 2 tests). h10_r1 PG backfill running on epyc8.
+- 2026-12-07T09:49:45-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
