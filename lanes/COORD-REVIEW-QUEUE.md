@@ -87510,3 +87510,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-06T19:22:33-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — job exited;     Completing 60% with 23553 violations. | epyc10 pvcd8810ba — Completing 90% with 7141 violations. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
 - 2026-12-06 19:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: rt/current c7fd36ca47cb != hub 93f90235d8d6
 - 2026-12-07T03:22:46Z [SPINE-HARDCORE] main 26a570b57089: spine_tile_kit seats dsfd_cfifo_crs4 / dsfd_rstg as signed hard cores (16 tests pass). h9r0a/b1/b2/c kits rebuilt (epyc7 SPINE-HARDCORE/<kind>/kit/gen) and routes admitted on epyc7 (units 1535086/1534829/1534967/1505075), chain exports inside the job. h10r2 l2/l3: NOT resumed (routed DRC 0 on epyc10, SPINE-H10 jobs live); my two export holders on epyc10 were stopped per COORD.
+- 2026-12-06 19:23 PST HOST-UP epyc10 after 13 min
