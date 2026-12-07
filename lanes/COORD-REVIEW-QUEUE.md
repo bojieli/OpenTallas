@@ -91379,3 +91379,5 @@ epyc8: oth-ubuntu-2980565-1796534594.scope,codex3-spine-flat-export-col_h10_r0_p
 epyc9: oth-ubuntu-1186782-1796621967.scope,oth-ubuntu-2406423-1796609398.scope,oth-ubuntu-2754774-1796609997.scope,oth-ubuntu-3738898-1796625797.scope
 epyc10: codex3-headclk-h-wide-fresh-e10.service,codex3-headclk-h-wide-fresh-export-e10.service,codex3-headclk-h-wide-fresh-finish-e10.service,codex3-headclk-h-wide-fresh-repaired-clock-e10.service
 epyc13: oth-ubuntu-2124101-1796625420.scope
+- 2026-12-07 00:25 PST [watch] representative spine: BUILD_FAIL h9r2c48a
+- 2026-12-07 00:25 PST [watch] representative spine: BUILD_FAIL h9r2c116
