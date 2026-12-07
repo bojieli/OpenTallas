@@ -150,3 +150,4 @@
 - 2026-12-07 08:35 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t74 attempt_4: class=OTHER-FAIL[FAIL_route make exit 21 (see run_route.log)] row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t74.attempt_4.epyc8.1796660928
 - 2026-12-07 08:35 PST [S81-DISPATCH cong] epyc10 ot_s81sl_leaf__t71 attempt_3: class=OPEN-HOTSPOT row_written=True evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t71.attempt_3.epyc10.1796660747
 - 2026-12-07 08:45 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t34 attempt_7: class=H-STARVED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t34.attempt_7.epyc13.1796661470
+- 2026-12-07 08:50 PST [S81-DISPATCH export] epyc9 backfill /srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/dsdv_slice_lepw_mu_LP__t2-route-renewed-glider-2535403-1796624424 log /srv/opentallas-scratch2/claude/S81-DISPATCH/exp/459cbce2e6f6.log
