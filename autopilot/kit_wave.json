@@ -44630,6 +44630,7 @@
     "hd_host_e@6": "HEAD rp21z10 (HEAD-99 READY+ADOPT 08:03, type-scoped to spn/spn_end/host_w/host_e); host_w launched despite open LEC mismatch (TYPE-HDHOSTW-LEC owns it)."
    },
    "gen_hosts": [
+    "epyc14",
     "epyc10",
     "epyc13"
    ],
@@ -44977,6 +44978,7 @@
     "epyc8"
    ],
    "gen_hosts_base": [
+    "epyc14",
     "epyc8",
     "epyc9",
     "epyc10",
