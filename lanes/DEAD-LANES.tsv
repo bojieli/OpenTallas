@@ -280,7 +280,7 @@ CODEX-U			-	2026-12-05 10:20	dead	COORD	no heartbeat, no recent distinct post or
 CODEX-V			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-VISUAL-KV	KV		-	2026-11-26 02:55	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-W			-	2026-12-05 17:19	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
-CODEX-X			-	2026-12-07 09:51	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
+CODEX-X			-	2026-12-07 10:54	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-Y			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-Z			-	2026-12-05 12:09	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX			-	2026-12-06 18:45	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1919,6 +1919,7 @@ S81-INT-R3-TAPLOAD	S81		-	2026-11-29 07:40	dead	COORD	no heartbeat, no recent di
 S81-INT-R3-VIEWS	S81		-	2026-11-28 20:09	dead	COORD	no heartbeat, no recent distinct post or job
 S81-INT-R3-WAITER	S81		-	2026-11-27 13:18	dead	COORD	no heartbeat, no recent distinct post or job
 S81-INT-R3-XTAP	S81		-	2026-11-27 11:58	dead	COORD	no heartbeat, no recent distinct post or job
+S81-INT-R3	S81		-	2026-12-05 16:44	dead	COORD	no heartbeat, no recent distinct post or job
 S81-INTAKE-NORM-RXSB	S81		-	2026-11-24 09:22	dead	COORD	no heartbeat, no recent distinct post or job
 S81-IQC-T1	S81		-	2026-11-23 20:27	dead	COORD	no heartbeat, no recent distinct post or job
 S81-IQF-RELAY	S81		-	2026-11-24 11:25	dead	COORD	no heartbeat, no recent distinct post or job
