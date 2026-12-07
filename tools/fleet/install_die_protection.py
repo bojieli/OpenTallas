@@ -25,7 +25,8 @@ def patch_reconcile(s):
     return s.replace(anchor,anchor+'    # '+MARK+': classifier query only; no reconciliation or admission changes.\n    if sys.argv[1:2] == ["--is-die"]:\n        sys.exit(0 if os.environ.get("OT_HEAVY_PRIO") == "die" or die_like(sys.argv[3:], os.getcwd()) else 1)\n')
 
 def patch_docker(s):
-    if MARK in s: return s
+    # the repository's ot-heavy-docker gives die containers their immunity itself (FLEET 12-07, epyc14: 'unknown docker exec')
+    if MARK in s or '--label=opentallas.priority=die' in s: return s
     anchor='    --memory=*)'
     if s.count(anchor)!=1: raise ValueError('unknown docker option parser')
     s=s.replace(anchor,'    --oom-score-adj=*) if [ "${OT_HEAVY_PRIO:-}" != die ]; then out+=("$a"); fi;;\n    --oom-score-adj) if [ "${OT_HEAVY_PRIO:-}" != die ]; then out+=("$a" "${rest[$((j+1))]}"); fi; j=$((j+1));;\n'+anchor)
