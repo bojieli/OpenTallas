@@ -5,7 +5,7 @@ run_kit.sh queues stage 2 itself after the stage-1 record, but only in kits gene
 every other routed kit that still has its database: kits generated before, private / lane kits, restored capsules.  Run it per host
 (timer or by hand); it starts nothing heavy itself: each queued holder yields to stage 1 for memory and lets the kit go at 85 % disk.
 
-  stage2_scan.py [--root DIR ...] [--dry] [--max N] [--depth 9]
+  stage2_scan.py [--root DIR ...] [--dry] [--max N] [--depth 14]
 
 A kit qualifies when it has  KIT/config.mk  and  KIT/run/results/<platform>/<design>/base/{6_final.odb | 5_route.odb}  and
   * no KIT/s2close/S2CLOSE.json (stage 2 already ran on this database) and no live stage2_queue.sh / stage2_close.py of this kit,
@@ -109,7 +109,7 @@ def find_routed(root, depth):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", action="append"); ap.add_argument("--dry", action="store_true")
-    ap.add_argument("--max", type=int, default=10 ** 6); ap.add_argument("--depth", type=int, default=9)
+    ap.add_argument("--max", type=int, default=10 ** 6); ap.add_argument("--depth", type=int, default=14)
     a = ap.parse_args(argv)
     live = live_kits(subprocess.run(["ps", "-eo", "args"], capture_output=True, text=True).stdout)
     n = 0
