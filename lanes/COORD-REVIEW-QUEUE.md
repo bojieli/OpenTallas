@@ -95677,3 +95677,29 @@ FAILED [AUTOPILOT 8399e78a7e27] 2026-12-07 09:16:14 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 09:24 PST AUTO-EXPORT s81/dsdv_slice_lepe_mu_LP__t2 (spool epyc9:/srv/opentallas-scratch2/claude/ot-jobs/dsdv_slice_lepe_mu_LP__t2-route-renewed-glider-1635183-1796628502/work/stage1_bf_20261207_165714/signoff.json) RTX-FULL-AGI-META s81/dsdv_slice_lepe_mu_LP__t2__ax_7f5c9e6ec7 (full record rtx-pro, metadata+display AGIdock), ODB sha 7f5c9e6ec7b3, record 61a2b6de4f60, TT None FF None, INDEX rows on both
   AUTO-EXPORT s81/dsdv_slice_lepw_mu_LP__t2 (spool epyc9:/srv/opentallas-scratch2/claude/ot-jobs/dsdv_slice_lepw_mu_LP__t2-route-renewed-glider-2535403-1796624424/work/stage1_bf_20261207_165748/signoff.json) RTX-FULL-AGI-META s81/dsdv_slice_lepw_mu_LP__t2__ax_f6e03dc3ea (full record rtx-pro, metadata+display AGIdock), ODB sha f6e03dc3ea4a, record b9f3617c4af5, TT None FF None, INDEX rows on both
 - 2026-12-07 09:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + qwen_compute owner] qwen_compute/cbn_q00__cl622f65d2 signed but not counted for 2.3 h: missing gate merged-GDS DRC (retired record cbn_q00__cl622f65d2: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+- 2026-12-07T09:24:28-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
+- 2026-12-07 09:25 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 4_1_cts.tmp.log 17:06Z | odb=3_place.odb | grt= | drt= |  client=1
+    intel2 cbf_q00_s2 | 5_2_route.tmp.log 17:21Z | odb=5_1_grt.odb | grt=Total 675391902 43121596 6.38% 0 / 0 / 0 | drt= Completing 40% with 50951 violations.; Completing 50% with 55586 violations.; |  client=1
+    intel2 coll_core | 5_2_route.tmp.log 17:25Z | odb=5_1_grt.odb | grt=Total 556155861 39709097 7.14% 0 / 0 / 0 | drt= Completing 10% with 19434 violations.; Completing 20% with 27419 violations.; |  client=1
+- 2026-12-07 09:25 PST WATCH [OVERFLOW-STOP] STOPPED tolerant-swine dpkit-svc_hi_dsdv_svc_rs__t2-3024570 unit=oth-ubuntu-2602184-1796647186 kit=/srv/opentallas-scratch2/claude/ot-jobs/svc_hi_dsdv_svc_rs__t2-route-tolerant-swine-2606864-1796647189/work :: OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=svc_hi_dsdv_svc_rs__t2 rule=NOT_FALLING overflow=18073 hot=(817,688)-(860,731)um share=6%; overflow 18073 at iteration 10 against 17977 at iteration 5: fell less than 20%, not heading to zero; NEXT-ITERATION record NEXT_ITERATION.json (OVERFLOW-STOP) 2026-12-07 17:24:49 kept /srv/opentallas-scratch2/claude/OVERFLOW-STOP/keep/svc_hi_dsdv_svc_rs__t2_3385831
+# UNIT-FAIL 2026-12-07 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: physloop-enqueue.service,signed-store-ingest.service
+epyc7: ot-store-gc.service
+epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ot-store-gc.service
+epyc14: ok
+2026-12-07T17:25:11Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
