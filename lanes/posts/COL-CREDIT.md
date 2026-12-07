@@ -87,3 +87,10 @@ CANCELDONE
 - 2 FLOW preflight (grt_pg_replay.tcl not staged, 22:54 and 00:03): the real bug fixed earlier in 1864f068140.
 - Fix for the race on main 2c561852f84 (collector marks a unit killed by a stop placed during its run CANCELLED/STRUCT-STOP; 2 tests).
 - Five flat examples: all passed src_manifest rc 0. The FAIL state row of col_h9_r1 pv047ea3b3 is the old 00:03 wave attempt; its private build has passed placement.
+
+## 2026-12-07 07:19 PST OWNER 12-07: flat columns only
+- Stopped spine, tile and seam-merge work on intel2, epyc7, epyc9, epyc10 (databases kept and held). Seam merge ended with no result. h10r2 spines L2/L3 not exported (not an open unit).
+- Composed columns provisional, outside the signed total (counter already does this; FLEET: 8 provisional, 4 have their own flat export).
+- Flat families with a routed record replicate now: h9_r0 (59 open) and h9_r2 (52 open). Stops lifted, COL3 PG route hold released for them (current kit grids both u_view.u_c; PG pass still required to count), 97 stopped attempts requeued, wave hold narrowed from col_h* to col_h9_r1* and col_h10_r* (8d5c82a4708).
+- Examples 07:19: h9_r0 and h9_r1 tapbal GRT; h10_r2 GRT; h10_r0 GRT overflow 58,439 (it 5) -> 457 (it 10) -> 16 (it 30); h10_r1 detail route 48,306 after pass 0, 15,445 at 70% of pass 1; GRT overflow 0.
+- Larger-die criterion: met by no example.
