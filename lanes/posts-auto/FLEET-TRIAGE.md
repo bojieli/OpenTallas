@@ -20,3 +20,4 @@
 - 2026-12-07 05:35 PST DIED [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-1723448 on tolerant-swine: rc=4 after 924 s, ended 05:35:35, log /tmp/ft-push19.log, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
 - 2026-12-07 06:02 PST DONE [FLEET-TRIAGE] ot-run oth-ubuntu-45152-1796651856 on tolerant-swine: rc=0 after 328 s, ended 06:02:58, log /tmp/ft_cbxscan.log, cmd: --hosts epyc14 --dir /srv/opentallas-scratch2/claude/FLEET-TRIAGE/cbx89 --mem 200 --threads 8 -- bash /srv/opentallas-scratch2/claude/FLEET-
 - 2026-12-07 06:07 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-2895019 on tolerant-swine: rc=0 after 686 s, ended 06:07:16, log /tmp/ft-push21.log, cmd: ot-push-main 
+- 2026-12-07 06:15 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-3294625 on tolerant-swine: rc=0 after 432 s, ended 06:15:17, log /tmp/ft-push22.log, cmd: ot-push-main 
