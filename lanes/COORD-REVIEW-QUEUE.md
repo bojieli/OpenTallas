@@ -96001,3 +96001,16 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-07 10:26 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 4_1_cts.tmp.log 18:08Z | odb=3_place.odb | grt= | drt= |  client=1
+    intel2 cbf_q00_s2 | 5_2_route.tmp.log 18:25Z | odb=5_1_grt.odb | grt=Total 675391902 43121596 6.38% 0 / 0 / 0 | drt= Completing 80% with 77323 violations.; Completing 90% with 79790 violations.; |  client=1
+    intel2 coll_core | 5_2_route.tmp.log 18:21Z | odb=5_1_grt.odb | grt=Total 556155861 39709097 7.14% 0 / 0 / 0 | drt= Completing 50% with 48810 violations.; Completing 60% with 63592 violations.; |  client=1
+    epyc13 cl19 | 5_2_route.tmp.log 18:22Z | odb=5_1_grt.odb | grt=Total 190628701 29775096 15.62% 13 / 4 / 535 | drt= Completing 30% with 75864 violations.; Completing 40% with 101898 violations.; |  client=1
+    epyc8 cbf_q01_s2 | generate_abstract.log 16:44Z | odb=6_final.odb | grt=Total 203279187 19024215 9.36% 7 / 1 / 134 | drt= Completing 100% with 0 violations.;[INFO DRT-0199] Number of violations = 0.; |  client=1
+    gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
+    gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
+    gen sle_fw_v3 inactive KW_STAGE bind_plan
+- 2026-12-07 10:27 PST 833 ps KV-PC status. Native placement TT -41.71 ps (primary) and -34.39 ps (reserve). epyc9 inverter: checkpoint 4_cts.odb. epyc9 reserve without reset replication: checkpoint 4_cts.odb, stage 5_1_grt. epyc9 long reset-D legs: checkpoint 5_1_grt.odb. epyc9 strict CTS tap measurement: checkpoint 4_cts.odb
+  Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, SRAM ruled 12-05, may be empty; arm not pursued (KV owner 12-07). epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
+  setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
+- 2026-12-07 10:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
