@@ -8,3 +8,4 @@
 - 2026-12-07 01:16 PST DIED [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-2713721 on tolerant-swine: rc=3 after 36 s, ended 01:16:51, log /tmp/ft-push7.log, cmd: ot-push-main  | class=PUSH-CONFLICT cause=REBASE CONFLICT on main 3610e0432c8 in: tools/fleet/ot_fairshare.py | ot-push-main: rc 3: REBASE CONFLICT on main 3610e0
 - 2026-12-07 01:27 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-3124263 on tolerant-swine: rc=0 after 21 s, ended 01:27:21, log /tmp/ft-push8.log, cmd: ot-push-main 
 - 2026-12-07 01:31 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-3251179 on tolerant-swine: rc=0 after 19 s, ended 01:31:02, log /tmp/ft-push9.log, cmd: ot-push-main 
+- 2026-12-07 01:34 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-3351088 on tolerant-swine: rc=0 after 17 s, ended 01:34:29, log /tmp/ft-push10.log, cmd: ot-push-main 
