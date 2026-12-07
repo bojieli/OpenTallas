@@ -94372,3 +94372,4 @@ FAILED [AUTOPILOT df60dc11fc42] 2026-12-07 05:53:43 PST AUTOPILOT -> KIT-WAVE-3:
 - col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 13:52:41Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 6/50`.
 - col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 14:00:20Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 27/50`.
 ## EXTRACTED | 2026-12-07 14:02:07Z
+- 2026-12-07 06:02 PST DRT-END-EARLY epyc10 2721853 oth-ubuntu-2721194-1796490091: 6 violations, route ends after the running iteration; not armed: no usable kit path
