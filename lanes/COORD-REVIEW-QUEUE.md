@@ -96953,3 +96953,4 @@ FAILED [AUTOPILOT f598725b64df] 2026-12-07 13:46:21 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc10 work tcl stage 1.1 h job 1.1 h: last event 1.1 h ago, log write 1.1 h ago (4 lines), cpu idle (hung)
   NO-PROGRESS epyc7 ot_s81_spine_h9r0c__t1 - stage 0.0 h job 3.7 h: no stage log, cpu idle 0.0 cores, job 3.7 h (hung)
   NO-PROGRESS epyc10 ot_s81sl_leaf__t60 - stage 0.0 h job 4.7 h: no stage log, cpu idle 0.0 cores, job 4.7 h (hung)
+- 2026-12-07 13:52 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t43 attempt_3: class=OTHER-FAIL[FAIL_route make exit 21 (see run_route.log)] row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t43.attempt_3.epyc8.1796679686
