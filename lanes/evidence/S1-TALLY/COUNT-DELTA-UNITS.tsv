@@ -1,0 +1,2 @@
+die	unit	bucket_now	bucket_unified	reason
+s81_head	hd_tile_htr_eco1124	retired	-	element alias (tools/autopilot/archive_element_alias.tsv, HEAD-TILE-RESIGN 11-24): it is the signed type hd_tile, not a second unit

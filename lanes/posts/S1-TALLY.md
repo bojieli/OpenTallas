@@ -9,3 +9,4 @@
  (3) hub any-plan rows need a readable record (3 HBM rows without any file drop, no unit change).
  (4) hub count: any 653 -> 643 on the same data = 10 module-named units of already signed types were counted twice. main takes the hub tile-composed rules. NOT unified: main judges INDEX records (1361 rows vs 1408), main/hub merged_drc_gate differ (latest verdict vs any FAIL), hub count_alias tables absent from main.
  (5) open units handed to S81-DISPATCH, QC-PUB/QC, KV-PLAN, KV-ROUTE, HEAD-DECKFIX2.
+- 2026-12-06 22:57 PST DELTA, NOT SWITCHED [S1-TALLY -> COORD] unified count_hourly on main; live hub counter unchanged. Same data: any 644 -> 643, current 521 unchanged. Rows: lanes/evidence/S1-TALLY/COUNT-DELTA-ROWS.tsv (3), units COUNT-DELTA-UNITS.tsv (1). Waiting for COORD before switching.

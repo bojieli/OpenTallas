@@ -1,0 +1,4 @@
+die	element	record	odb_sha256	status	counted_now	counted_unified	reason	record_verdict	tt_ps	ff_ps	drc
+qwen_compute	qfd_dv_s5_ctl_repair4_leaf		0f87ea0b9f2cbf120ed4093fb2012ec9994df85ef1308fed32e09d750df7679f	ARCHIVED-BOTH-NO-VIEWPACK	yes	no	record re-judged: not signed	None	None	None	None
+qwen_compute	qfd_dv_s5_ctl_repair4_leaf		0f87ea0b9f2cbf120ed4093fb2012ec9994df85ef1308fed32e09d750df7679f	ARCHIVED-BOTH	yes	no	record re-judged: not signed	None	None	None	None
+s81_head	hd_host_e	949fb7abdd960ac93f92262d038047d648a91f6c4690d62bc69e852915586e77	3bc2808210f1f52159a2266b33dc6d17e5f672d297a0ebc07148c99b8f89fa42	RTX-FULL-AGI-META	no	yes	hub dropped it: held (COUNT-DO-NOT-COUNT / known defect)	SIGNED	-9.76	-74.77	0
