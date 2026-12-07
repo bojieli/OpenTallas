@@ -1,0 +1,1 @@
+- 2026-12-06 19:54 PST DONE [SVC-WIDEN] ot-run oth-ubuntu-984778-1796615234 on mighty-parakeet: rc=0 after 428 s, ended 03:54:17, log /srv/opentallas-scratch2/claude/SVC-WIDEN/size/otrun.log, cmd: --mem 16 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SVC-WIDEN/size -- bash /srv/opentallas-scratch2/claude/SVC-WIDEN/s
