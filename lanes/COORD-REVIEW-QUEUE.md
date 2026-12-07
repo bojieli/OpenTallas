@@ -88032,3 +88032,4 @@ STATE CODEX3-HEADCLK. East R Stage 1 at epyc8 r_extract_e8/export_native, router
 - 2026-12-07T04:03:25Z [watch epyc7] h9r0b1: 2_floorplan.odb written 04:02:36 (/srv/opentallas-scratch2/claude/SPINE-HARDCORE/h9r0b1/kit/gen/ot_s81_spine_h9r0b1__t1/run/results/asap7/dp_ot_s81_spine_h9r0b1__t1/base/2_floorplan.odb)
 - 2026-12-06 20:04 PST LAUNCHED [STRETCH] intel2 leaf GRT discriminators: 18 types x (c0, g100, g300) = 54 arms, 10 at a time, list intel2:/srv/opentallas-scratch2/claude/STRETCH/grtdisc/arms.txt; each arm posts its own line
 - 2026-12-06 20:04 PST DONE [STRETCH] intel2 leaf GRT discriminator fan-out ended; table: grep -h "^Total" /srv/opentallas-scratch2/claude/STRETCH/grtdisc/*/*/grt.log
+- 2026-12-06 20:04 PST HOST-DOWN epyc8 since 12-07 04:02 UTC: Connection to 185.8.107.160 port 22 timed out
