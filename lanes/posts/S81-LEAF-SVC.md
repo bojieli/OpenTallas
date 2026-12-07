@@ -1,0 +1,2 @@
+- 2026-12-06 19:01 PST [S81-LEAF-SVC watch] REFUSED ot_s81sl_kv_leaf__t1 epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_kv_leaf__t1/attempt_2/gen/ot_s81sl_kv_leaf__t1 
+- 2026-12-06 19:01 PST [S81-LEAF-SVC watch] QUEUED stage-1 route ot_s81sl_kv_leaf__t3 epyc7 STAGE1-RESUME queued ot-run client pid 901883 (log /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_kv_leaf__t3/attempt_4/gen/ot_s81sl_kv_leaf__t3.stage1_resume.log)
