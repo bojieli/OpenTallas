@@ -100,3 +100,8 @@ CANCELDONE
 - The 14 "missing" of 111: 3 were already running; 11 are col_h9_r0_p6 type-template members of col_h9_r0_p6__t1__pv0012ba28 (same layout and bound RTL, OWNER 11-19 build-once rule). The wave gives members no row; representative is running. Member credit comes from the representative at sign-off; the stage-1 tally does not count members.
 - h10_r1 copies (11 rows): release script ready, fires when pass 1 ends under 10000 (COL-CREDIT/auto10r1.sh); copies get GRT 15 iterations + allow-congestion. h9 copies already run and are not restarted.
 - h10_r2 example reached detail route 07:33.
+- 2026-12-07 07:53 PST [auto10r1] h10_r1 pass 1 = 4696 < 10000: copies released
+
+## 2026-12-07 08:00 PST
+- h10_r1 pass 1 ended at 4,696 violations (48,306 after pass 0): its 11 copies released 07:5x (af11013fc05), GRT 15 iterations + allow-congestion.
+- 9 h9_r0 copies failed kit_snap at 07:34 on a missing bf_front_roots database (restored 07:42 by the restore queue); the two ds85-child lec.json files named by the LL node views are still absent but stage-1 advisory. Requeued.
