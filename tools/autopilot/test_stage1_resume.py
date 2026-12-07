@@ -127,7 +127,7 @@ def test_core_kit_runner_is_retrofitted(tmp_path, capsys):
     out, missed, fatal = R.stage1_runner(old)
     assert not fatal and "OT_S1" not in old
     assert subprocess.run(["bash", "-n"], input=out, capture_output=True, text=True).returncode == 0
-    assert '-e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+5000}}" -w /OpenROAD-flow-scripts/flow' in out and "cts SKIP_CTS_REPAIR_TIMING=1" in out and "grt SKIP_INCREMENTAL_REPAIR=1" in out
+    assert '-e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -w /OpenROAD-flow-scripts/flow' in out and "cts SKIP_CTS_REPAIR_TIMING=1" in out and "grt SKIP_INCREMENTAL_REPAIR=1" in out
     assert '[ -z "$S1" ] && { [ $GOAL = finish ] || [ $GOAL = route ] || [ $GOAL = post ]; } && [ -f "$K/signoff.py" ]' in out
     assert "elif [ \\$rc = 0 ] && [ -n \\\"\\$HM\\\" ]" in out                      # stage 2 keeps the hold-repair GRT
     gen = tmp_path / "q2"
@@ -180,11 +180,11 @@ def test_set_writes_config_keeps_mtime_and_records_the_label(tmp_path, capsys):
 def test_stage1_grt0116_retry_limit_and_render_reach_the_container(tmp_path):
     import gen_phys
     for text in (gen_phys.RUN_KIT, R.stage1_runner((Path(__file__).with_name("stage1_core_runner_fixture.sh.txt")).read_text())[0]):
-        assert '-e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+5000}}"' in text and '-e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}"' in text
+        assert '-e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}"' in text and '-e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}"' in text
     def val(s1, env):
         e = {"PATH": "/usr/bin:/bin", "S1": s1, **env}
-        return subprocess.run(["bash", "-c", 'echo "[${OT_GRT_RESID_MAX:-${S1:+5000}}]"'], env=e, capture_output=True, text=True).stdout.strip()
-    assert val("1", {}) == "[5000]" and val("", {}) == "[]" and val("1", {"OT_GRT_RESID_MAX": "0"}) == "[0]"
+        return subprocess.run(["bash", "-c", 'echo "[${OT_GRT_RESID_MAX:-${S1:+999}}]"'], env=e, capture_output=True, text=True).stdout.strip()
+    assert val("1", {}) == "[999]" and val("", {}) == "[]" and val("1", {"OT_GRT_RESID_MAX": "0"}) == "[0]"
     # the wrapper reads an empty value as unset (its own default 500) and retries once with OT_GRT_ALLOW_CONGESTION=1
     w = (Path(__file__).resolve().parents[2] / "physical" / "common_flow" / "grt183_make.sh").read_text()
     assert "RESID_MAX=${OT_GRT_RESID_MAX:-$(cfg_num OT_GRT_RESID_MAX 500)}" in w and "exec env OT_GRT_ALLOW_CONGESTION=1 bash" in w

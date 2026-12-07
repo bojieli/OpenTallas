@@ -97,6 +97,32 @@ if [ -f "$S" ] && ! grep -qF "OT_GRT_EST_FALLBACK" "$S"; then
   sed -i -E 's#^( *)log_cmd estimate_parasitics -global_routing(.*)$#\1if {[catch {log_cmd estimate_parasitics -global_routing\2} ot_est_e]} { puts "OT_GRT_EST_FALLBACK: estimate_parasitics -global_routing failed ($ot_est_e); placement parasitics, detailed route follows"; log_cmd estimate_parasitics -placement } ;\# OT_GRT_EST_FALLBACK#' "$S"
 fi
 # OT_GRT_EST_FALLBACK end
+# OT_GRT_ABORT begin
+# OVERFLOW-STOP (OWNER 12-06 "global route continues despite huge overflow - this should be stopped immediately and start another iteration
+# round"): rules and thresholds in failfast_rules.py (OT_GRT_ABORT*).  The watch loop below stops a running global route; these two gates in the
+# disposable script copies refuse the repair after the first full route and the detailed route of a congested global route, whatever
+# -allow_congestion says.  'export OT_GRT_ABORT = 0' (env or config.mk) = off.
+if [ -f "$W/failfast_rules.py" ]; then
+  ot_ovf_gate() {   # $1 = gate file, $2 = failfast_rules verb, $3.. = verb arguments
+    local f=$1 verb=$2; shift 2
+    cat > "$f" <<OT_OVF_TCL
+if {[catch {exec python3 -I $W/failfast_rules.py $verb $W $*} ot_ovf_out ot_ovf_opts]} {
+  puts \$ot_ovf_out
+  if {[lindex [dict get \$ot_ovf_opts -errorcode] 2] == 3} { error "OT_GRT_OVERFLOW_ABORT global route overflow above the limit: repair / detailed route refused" }
+}
+OT_OVF_TCL
+  }
+  if [ -f "$S" ] && grep -q '^ *set_propagated_clock \[all_clocks\]' "$S" && ! grep -qF "OT_GRT_ABORT gate" "$S"; then
+    ot_ovf_gate "$W/grt_ovf_gate.tcl" ovf-gate "$(date +%s)"
+    sed -i "0,/^ *set_propagated_clock \[all_clocks\]/s|^\( *\)set_propagated_clock \[all_clocks\].*|\1source $W/grt_ovf_gate.tcl ;# OT_GRT_ABORT gate\n&|" "$S"
+  fi
+  DR=$SD/detail_route.tcl
+  if [ -f "$DR" ] && ! grep -qF "OT_GRT_ABORT gate" "$DR"; then
+    ot_ovf_gate "$W/grt_ovf_route_gate.tcl" ovf-route-gate
+    sed -i "1i source $W/grt_ovf_route_gate.tcl ;# OT_GRT_ABORT gate" "$DR"
+  fi
+fi
+# OT_GRT_ABORT end
 # OT_GRT_RESID_SINGLE begin
 # BLK-S81-GRTOVF 11-29 (Fable S81 GRT review): FLOW-GRT-RESID failed the first route at its round limit and routed the whole die again with
 # -allow_congestion (about 5 h per col kit).  Route once with allow-congestion on, then apply the same residual rule to that result right
@@ -336,7 +362,8 @@ grt_slack() {   # last slack figures the log carries (hold guard chunks / start,
   h=$(grep -oE 'OT_HOLD_GUARD_GRT (chunk [0-9]+|start): hold ws -?[0-9.]+' "$1" | tail -1 | sed 's/.*hold ws //')
   s=$(grep -oE '(setup|Setup)[^|]*WNS[^0-9-]*-?[0-9.]+' "$1" | tail -1 | grep -oE -- '-?[0-9.]+$')
   printf 'hold_ws_ps=%s setup_wns=%s' "${h:-unmeasured}" "${s:-unmeasured}"; }
-# GRT-EARLY (inside-route overflow stop, rule 15:10000,20:1000) and GRT-INCR-CONGESTED (stop on a congested end of the full route) REMOVED 11-14, OWNER: remove conservative limits; GRT runs its full iterations.
+# GRT-EARLY (inside-route overflow stop, rule 15:10000,20:1000) and GRT-INCR-CONGESTED (stop on a congested end of the full route) REMOVED 11-14, OWNER: remove conservative limits.
+# SUPERSEDED 12-06 by OWNER ("global route continues despite huge overflow - this should be stopped immediately"): see OT_GRT_ABORT above.
 gstop_check() {   # $1 = this run's 5_1_grt.tmp.log, $2 = stage pid; observes post-route diagnostic time; never stops GRT
   local Tl=$1 pid=$2 now last
   [ "$(stat -c %Y "$Tl")" -ge "$T0" ] || return 1
@@ -367,6 +394,7 @@ ff_check() {   # sets gstop, prints the class line
   line=$(timeout 120 python3 -I "$FF" judge "$W" "$T0" "$W/run/failfast_state.json" 2>/dev/null | head -n 1)
   [ -n "$line" ] || return 1
   echo "$line"
+  case "$line" in OT_GRT_OVERFLOW_ABORT*) gstop=grt_overflow; return 0;; esac     # OVERFLOW-STOP (OWNER 12-06)
   # WF-1 11-14 (OWNER: delete the conservative limits; gunit g2 / bksel m7 were killed with exit 21 mid-repair): a hold-structural line
   # (hold repair over N h / stalled / buffer cap) is only LOGGED now; the stage is never stopped for it.  DRT no-progress still stops.
   case "$line" in OT_DRT_NO_PROGRESS*) gstop=drt_no_progress; return 0;; esac
@@ -405,6 +433,16 @@ stall_clean() { local Rc; Rc=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null |
 watch_run "$@"; rc=$?
 if [ -n "$gstop" ]; then stall_clean; pre_clean; echo "OT_GRT_STOP $gstop: stage rc $rc -> 21 (no re-run)"; exit 21; fi
 [ "$rc" != 0 ] || { stall_clean; pre_clean; exit 0; }
+# OVERFLOW-STOP: the stage ended by itself (a Tcl gate, or GRT-0116) before the watch loop saw it: same class and record, never a re-run
+if [ -f "$FF" ]; then
+  oline=""
+  [ -f "$W/NEXT_ITERATION.json" ] && [ "$(stat -c %Y "$W/NEXT_ITERATION.json")" -ge "$T0" ] && oline=record
+  [ -n "$oline" ] || oline=$(timeout 120 python3 -I "$FF" ovf-gate "$W" "$T0" 2>/dev/null | head -n 1)
+  if [ -n "$oline" ]; then
+    [ "$oline" = record ] || echo "$oline"
+    stall_clean; pre_clean; echo "OT_GRT_STOP grt_overflow: stage rc $rc -> 21 (no re-run)"; exit 21
+  fi
+fi
 R=$(ls -d "$W"/run/results/asap7/*/base 2>/dev/null | head -1)
 [ -n "$R" ] || exit "$rc"
 L=$(ls -d "$W"/run/logs/asap7/*/base 2>/dev/null | head -1)

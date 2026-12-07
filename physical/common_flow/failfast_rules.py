@@ -53,6 +53,13 @@ DEFAULTS = {
     # OT_GRT_RESID_BINS 43-um bins by the top-bin share rule) finishes with -allow_congestion and detailed route clears it; a flat DRT of such a kit stops
     # after OT_FF_DRT_RESID_WINDOW iterations (from iteration OT_FF_DRT_RESID_ITER) instead of the 40 / 12 of the general DRT_STALL
     "OT_GRT_RESID_MAX": 500, "OT_GRT_RESID_BINS": 3, "OT_FF_DRT_RESID_ITER": 10, "OT_FF_DRT_RESID_WINDOW": 6,
+    # OVERFLOW-STOP (OWNER 12-06 "global route continues despite huge overflow - this should be stopped immediately and start another iteration
+    # round"): (e) abort during GRT when the overflow at extra iteration >= OT_GRT_ABORT_ITER is above OT_GRT_ABORT_ITER_OVF, or is still at or
+    # above OT_GRT_ABORT_FINAL_OVF and fell less than OT_GRT_ABORT_FALL_PCT over OT_GRT_ABORT_FALL_SPAN iterations; (f) a final GRT overflow
+    # >= OT_GRT_ABORT_FINAL_OVF never goes to repair or detailed route, with or without -allow_congestion.  OT_GRT_ABORT = 0 turns all off;
+    # a single threshold = 0 turns that test off.  Independent of OT_FAILFAST.
+    "OT_GRT_ABORT": 1, "OT_GRT_ABORT_ITER": 10, "OT_GRT_ABORT_ITER_OVF": 20000, "OT_GRT_ABORT_FINAL_OVF": 1000,
+    "OT_GRT_ABORT_FALL_SPAN": 5, "OT_GRT_ABORT_FALL_PCT": 20,
     "OT_FF_RT": 1, "OT_FF_RT_ROWS": 100, "OT_FF_RT_PASSES": 2, "OT_FF_RT_MIN_GAIN_PCT": 5,
 }
 
@@ -78,6 +85,9 @@ def config_values(env=None, config_text=""):
             v = env[k].strip()
         if v is not None:
             out[k] = int(v)
+    # OVERFLOW-STOP: no residual allowance reaches the limit that never routes
+    if out["OT_GRT_ABORT"] and out["OT_GRT_ABORT_FINAL_OVF"] > 0:
+        out["OT_GRT_RESID_MAX"] = min(out["OT_GRT_RESID_MAX"], out["OT_GRT_ABORT_FINAL_OVF"] - 1)
     return out
 
 
@@ -471,6 +481,173 @@ def resid_marker(work):
     return bool(glob.glob(os.path.join(work, "run", "results", "asap7", "*", "base", "5_1_grt.resid_allow.json")))
 
 
+# ------------------------------------------------------------------------------------------------ OVERFLOW-STOP (e) (f)
+OVF_ITER_RE = re.compile(r"OT congestion iteration (\d+)/(\d+): 2D overflow (\d+)")     # patch 71 (ot5 / ot6 images)
+OVF_TOTAL_RE = re.compile(r"^Total\s+\d+\s+\d+\s+[\d.]+%\s+\d+\s*/\s*\d+\s*/\s*(\d+)\s*$")   # GRT-0096 table
+NET_RE = re.compile(r"net:(\S+)")
+REPORT_MARKER_CAP = 20000      # FastRoute writes at most this many markers: a full report is a lower bound
+NEXT_NAME = "NEXT_ITERATION.json"
+
+
+def ovf_scan(lines):
+    """-> (points [(iteration, overflow)] of the routing pass still running after the last table, total of the last table or None)"""
+    pts, final = [], None
+    for ln in lines:
+        if "OT congestion iteration" in ln:
+            m = OVF_ITER_RE.search(ln)
+            if m:
+                n = int(m[1])
+                if pts and n <= pts[-1][0]:
+                    pts = []
+                pts.append((n, int(m[3])))
+        elif ln.startswith("Total"):
+            m = OVF_TOTAL_RE.match(ln.rstrip("\n"))
+            if m:
+                final, pts = int(m[1]), []      # the table ends the pass: its total is the verdict, the loop points are spent
+    return pts, final
+
+
+def ovf_iter_decide(pts, c):
+    """(e) points [(iteration, overflow)] -> None or {rule, iteration, overflow, why}"""
+    if not c["OT_GRT_ABORT"] or c["OT_GRT_ABORT_ITER"] <= 0 or not pts:
+        return None
+    n, v = pts[-1]
+    if n < c["OT_GRT_ABORT_ITER"]:
+        return None
+    mx = c["OT_GRT_ABORT_ITER_OVF"]
+    if mx > 0 and v > mx:
+        return {"rule": "ITER_OVERFLOW", "iteration": n, "overflow": v,
+                "why": "overflow %d at iteration %d > %d (from iteration %d)" % (v, n, mx, c["OT_GRT_ABORT_ITER"])}
+    span, pct, floor = c["OT_GRT_ABORT_FALL_SPAN"], c["OT_GRT_ABORT_FALL_PCT"], c["OT_GRT_ABORT_FINAL_OVF"]
+    old = [(i, o) for i, o in pts if i <= n - span]
+    if span > 0 and pct > 0 and floor > 0 and v >= floor and old and v > old[-1][1] * (100 - pct) / 100.0:
+        return {"rule": "NOT_FALLING", "iteration": n, "overflow": v,
+                "why": "overflow %d at iteration %d against %d at iteration %d: fell less than %d%%, not heading to zero" % (v, n, old[-1][1], old[-1][0], pct)}
+    return None
+
+
+def ovf_final_decide(total, c):
+    """(f) final GRT overflow -> None or a decision"""
+    mx = c["OT_GRT_ABORT_FINAL_OVF"]
+    if not c["OT_GRT_ABORT"] or mx <= 0 or total is None or total < mx:
+        return None
+    return {"rule": "FINAL_OVERFLOW", "iteration": None, "overflow": total,
+            "why": "final global route overflow %d >= %d: no repair or detailed route (-allow_congestion does not override)" % (total, mx)}
+
+
+def ovf_hotspot(text, bin_um=43.0):
+    """congestion report -> None or {box_um, share_pct, nets} of the bin with the most overflow"""
+    bins = report_bins(text, bin_um)
+    if not bins:
+        return None
+    (bx, by), top = bins.most_common(1)[0]
+    nets, cur = collections.Counter(), []
+    for ln in text.splitlines():
+        if "srcs:" in ln:
+            cur = NET_RE.findall(ln)[:3]
+            continue
+        m = BBOX_RE.search(ln)
+        if m and int((float(m[1]) + float(m[3])) / 2 // bin_um) == bx and int((float(m[2]) + float(m[4])) / 2 // bin_um) == by:
+            nets.update(re.sub(r"[\d\\\[\]]+", "#", n)[:60] for n in cur)
+    return {"box_um": [bx * bin_um, by * bin_um, (bx + 1) * bin_um, (by + 1) * bin_um],
+            "share_pct": int(100 * top / sum(bins.values())), "nets": [n for n, _k in nets.most_common(3)]}
+
+
+def _grt_reports(rp, t0):
+    """this run's congestion reports of the main route (final and per-iteration), oldest first"""
+    ps = glob.glob(os.path.join(rp or "/nonexistent", "congestion.rpt")) + glob.glob(os.path.join(rp or "/nonexistent", "congestion-[0-9]*.rpt"))
+    return sorted(_fresh(ps, t0), key=os.path.getmtime)
+
+
+def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None):
+    """kit work dir -> decision or None.  route=False: this run's GRT logs (mtime >= t0): iteration rule and final table; stock images print
+    no per-iteration line, their congestion-<N>.rpt are read instead.  route=True (before detailed route): the final table of the GRT log that
+    made 5_1_grt.odb, whatever its age."""
+    if c is None:
+        config_text = ""
+        try:
+            config_text = open(os.path.join(work, "config.mk"), errors="replace").read()
+        except OSError:
+            pass
+        c = config_values(env, config_text)
+    if not c["OT_GRT_ABORT"]:
+        return None
+    lg, rp = _dirs(work)
+    if not lg:
+        return None
+    if route:
+        logs = [p for p in (os.path.join(lg, "5_1_grt.tmp.log"), os.path.join(lg, "5_1_grt.log")) if os.path.isfile(p)]
+        logs = sorted(logs, key=os.path.getmtime)[-1:]
+    else:
+        logs = sorted(_fresh(glob.glob(os.path.join(lg, "*grt*.log")), t0), key=os.path.getmtime)
+    d = None
+    for p in logs:
+        pts, final = ovf_scan(_read_lines(p))
+        d = ovf_final_decide(final, c) or (None if route else ovf_iter_decide(pts, c))
+        if d:
+            d["log"] = os.path.basename(p)
+            break
+    if not d and not route:
+        now = time.time() if now is None else now
+        pts = []
+        for n, _mt, p in reports_now(rp, t0, settle_s, now):
+            text = "".join(_read_lines(p))
+            tot = parse_report(text)["total"]
+            if text.count("violation type:") >= REPORT_MARKER_CAP:
+                tot = max(tot, c["OT_GRT_ABORT_ITER_OVF"] + 1)
+            if pts and n <= pts[-1][0]:
+                pts = []
+            pts.append((n, tot))
+        d = ovf_iter_decide(pts, c)
+        if d:
+            d["log"] = "congestion-%d.rpt" % d["iteration"]
+    if not d:
+        return None
+    base = os.path.basename(os.path.dirname(lg))
+    d["type"] = re.sub(r"^(dp|hc)_", "", base)
+    reps = _grt_reports(rp, 0.0 if route else t0)
+    d["hotspot"] = ovf_hotspot("".join(_read_lines(reps[-1]))) if reps else None
+    return d
+
+
+def ovf_record(work, d, c, now=None):
+    """write WORK/NEXT_ITERATION.json (picked up by the autopilot / wave and the owning lane)"""
+    rec = {"schema": "opentallas.next_iteration.v1", "type": d["type"], "work": work, "rule": d["rule"], "overflow": d["overflow"],
+           "iteration": d["iteration"], "why": d["why"], "log": d.get("log"), "hotspot": d["hotspot"],
+           "kept": "placed / CTS databases under run/results", "action": "widen the floorplan at the hot spot and launch the next iteration; "
+           "never relaunch the same inputs", "thresholds": {k: v for k, v in c.items() if k.startswith("OT_GRT_ABORT")},
+           "utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(now))}
+    try:
+        with open(os.path.join(work, NEXT_NAME), "w") as f:
+            json.dump(rec, f, indent=1)
+            f.write("\n")
+    except OSError:
+        pass
+    return rec
+
+
+def ovf_line(d, stamp=True):
+    h = d.get("hotspot")
+    hot = "hot=(%.0f,%.0f)-(%.0f,%.0f)um share=%d%%" % (tuple(h["box_um"]) + (h["share_pct"],)) if h else "hot=unlocated"
+    return ("OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=%s rule=%s overflow=%d %s; %s; NEXT-ITERATION record %s (OVERFLOW-STOP)%s"
+            % (d["type"], d["rule"], d["overflow"], hot, d["why"], NEXT_NAME, time.strftime(" %Y-%m-%d %H:%M:%S", time.gmtime()) if stamp else ""))
+
+
+def ovf_judge(work, t0=0.0, env=None, route=False, settle_s=20, now=None):
+    """-> stop line or None; writes the NEXT-ITERATION record when it stops"""
+    config_text = ""
+    try:
+        config_text = open(os.path.join(work, "config.mk"), errors="replace").read()
+    except OSError:
+        pass
+    c = config_values(env, config_text)
+    d = ovf_work(work, t0, c, route=route, settle_s=settle_s, now=now)
+    if not d:
+        return None
+    ovf_record(work, d, c)
+    return ovf_line(d)
+
+
 # ------------------------------------------------------------------------------------------------ (c) hold
 def hold_decide(caps, stall, c, config_text=""):
     if not c["OT_FF_HOLD"] or advisory(config_text):
@@ -538,11 +715,14 @@ def judge(work, t0, state_path=None, env=None, settle_s=None, now=None):
     except OSError:
         pass
     c = config_values(env, config_text)
-    if not c["OT_FAILFAST"]:
-        return []
     if settle_s is None:      # same knob as the GRT-EARLY report settle in grt183_make.sh
         e = os.environ if env is None else env
         settle_s = int(e.get("OT_GRT_EARLY_SETTLE_S", 20)) if str(e.get("OT_GRT_EARLY_SETTLE_S", "20")).isdigit() else 20
+    line = ovf_judge(work, t0, env, settle_s=settle_s, now=now)      # OVERFLOW-STOP: also with OT_FAILFAST = 0
+    if line:
+        return [line]
+    if not c["OT_FAILFAST"]:
+        return []
     lg, rp = _dirs(work)
     if not lg:
         return []
@@ -590,6 +770,13 @@ def main(argv=None):
         # failfast_rules.py judge WORK T0_EPOCH [STATE_FILE]
         for ln in judge(a[1], float(a[2]), a[3] if len(a) > 3 else None):
             print(ln)
+        return 0
+    if len(a) >= 2 and a[0] in ("ovf-gate", "ovf-route-gate"):
+        # failfast_rules.py ovf-gate WORK [T0] (right after the first full route) | ovf-route-gate WORK (before detailed route); exit 3 = refuse
+        line = ovf_judge(a[1], float(a[2]) if len(a) > 2 else 0.0, route=a[0] == "ovf-route-gate", settle_s=0)
+        if line:
+            print(line)
+            return 3
         return 0
     if len(a) >= 2 and a[0] == "gate":
         # failfast_rules.py gate WORK [T0_EPOCH]: single-pass residual rule right after the first full route; exit 1 = refuse

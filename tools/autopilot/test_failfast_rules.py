@@ -209,13 +209,15 @@ def test_payload_runs_standalone(tmp_path):
     assert '"rows"' in r.stdout
 
 
-def test_grt_is_never_stopped_on_overflow(tmp_path):
-    """OWNER 11-14: no GRT overflow stop; judge never prints a GRT line, whatever the reports say"""
+def test_grt_overflow_stop_has_one_off_switch(tmp_path):
+    """OWNER 11-14 removed the GRT overflow stop; OWNER 12-06 (OVERFLOW-STOP) brought back one (default on, test_grt_overflow_abort.py).
+    OT_GRT_ABORT = 0 restores the 11-14 behaviour."""
     k, st = tmp_path / "w", tmp_path / "state.json"
     t0 = time.time() - 1000
     for rounds in ([30], [30, 30], [30, 30, 30]):
         write_run(k, log_iters(*rounds), {n: rep(90000) for n in (5, 10, 15, 20, 25, 30)}, t0 + 100)
-        assert R.judge(str(k), t0, str(st), env={}, settle_s=0) == []
+        assert R.judge(str(k), t0, str(st), env={"OT_GRT_ABORT": "0"}, settle_s=0) == []
+    assert R.judge(str(k), t0, str(st), env={}, settle_s=0)[0].startswith("OT_GRT_OVERFLOW_ABORT")
 
 
 def test_drt_stall_stops_a_bobbing_route_below_the_10000_floor():
@@ -282,10 +284,10 @@ def test_judge_keeps_history_in_the_state_file_and_stops_the_run(tmp_path):
                 p.write_text(rep(v))
                 t = now - 3000 + r * 600 + n
                 os.utime(p, (t, t))
-        out = R.judge(str(k), now - 4000, st, env={}, settle_s=0, now=now)
+        out = R.judge(str(k), now - 4000, st, env={"OT_GRT_ABORT": "0"}, settle_s=0, now=now)
         assert out == [] or r == 3, (r, out)
     assert len(out) == 1 and out[0].startswith("OT_GRT_NOCONVERGE") and "58000 -> 58500 -> 59000" in out[0]
-    assert R.judge(str(k), now - 4000, st, env={"OT_FF_NOCONV": "0"}, settle_s=0, now=now) == []
+    assert R.judge(str(k), now - 4000, st, env={"OT_FF_NOCONV": "0", "OT_GRT_ABORT": "0"}, settle_s=0, now=now) == []
 
 
 def test_noconverge_reaches_the_autopilot_and_wave_as_plan_design_grt_flat_overflow():

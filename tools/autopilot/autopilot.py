@@ -1078,6 +1078,7 @@ pat = {"hold_structural": r"OT_HOLD_STRUCTURAL[^\n]*", "congestion": r"GRT-0116[
        # FAILFAST-1 11-11: failfast_rules.py progress stops (GRT / DRT no progress); a hold stop prints OT_HOLD_STRUCTURAL
        "grt_no_progress": r"OT_GRT_NO_PROGRESS[^\n]*", "drt_no_progress": r"OT_DRT_NO_PROGRESS[^\n]*",
        "grt_noconverge": r"OT_GRT_NOCONVERGE[^\n]*",
+       "grt_overflow_abort": r"OT_GRT_OVERFLOW_ABORT stage=grt[^\n]*",
        "grt_timecap": r"OT_GRT_TIMECAP[^\n]*",
        "segfault": r"Segmentation fault[^\n]*|Signal 11 received[^\n]*|SIGSEGV[^\n]*|core dumped[^\n]*",
        "sigterm": r"\] Error 241\b[^\n]*",
@@ -1676,6 +1677,10 @@ def classify(c, client):
     stop = c.get("place_setup_stop") or client.get("place_setup_stop")
     if stop:
         return "STRUCTURAL", "place-setup-stop", stop
+    ovf = c.get("grt_overflow_abort") or client.get("grt_overflow_abort")
+    if ovf:
+        # OVERFLOW-STOP (OWNER 12-06): a design result (kit-wave ROUTING), never an infra retry of the same inputs; the wrapper's kill is no memory evidence
+        return "STRUCTURAL", "grt-overflow", ovf
     if client.get("drt_no_progress"):
         return "STRUCTURAL", "drt-no-progress", client["drt_no_progress"]
     if client.get("grt_noconverge"):
@@ -1902,6 +1907,10 @@ def parse_client_log(text, *, unit=None, started=0):
                                                 before_return[:stops[-1].start()])
                             if detail:
                                 o["grt_noconverge"] = detail[-1][:300]
+                if rc == 21:
+                    ovf = re.findall(r"(?m)^OT_GRT_OVERFLOW_ABORT stage=grt[^\n]*", tail)
+                    if ovf:
+                        o["grt_overflow_abort"] = ovf[-1][:400]
                 if rc == 21:
                     # The route watchdog terminates its worker, whose shell prints "Killed" before the stop receipt.
                     stop = re.search(r"(?m)^OT_GRT_STOP drt_no_progress: stage rc \d+ -> 21 \(no re-run\)$", tail)
@@ -4472,6 +4481,32 @@ def retained_publish_negative(j, client, probe=None):
     return {"host": host, "signoff": so, "failed_gates": failed}
 
 
+NEXT_ITERATION = COORD / "lanes" / "NEXT-ITERATION.tsv"     # OVERFLOW-STOP: time, type, host, overflow, stopped_at, hotspot_um, kept_db, owner, source
+OVF_LINE_RE = re.compile(r"OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=(\S+) rule=(\S+) overflow=(\d+) hot=(\S+)")
+
+
+def record_next_iteration(j, reasons, path=None):
+    """OVERFLOW-STOP (OWNER 12-06): one NEXT-ITERATION row per stopped job, read by the wave / widening lanes.  -> True when appended."""
+    m = OVF_LINE_RE.search(reasons or "")
+    if not m:
+        return False
+    path = Path(path or NEXT_ITERATION)
+    host = j.get("ran_on") or j.get("host") or "?"
+    kit = f"{host}:{j.get('path') or '?'}"
+    try:
+        old = path.read_text(errors="replace") if path.is_file() else (
+            "time\ttype\thost\toverflow\tstopped_at\thotspot_um\tkept_db\towner\tsource\n")
+        row = "\t".join([time.strftime("%Y-%m-%d %H:%M:%S"), m[1], host, m[3], f"GRT {m[2]}", m[4], kit,
+                         str(j.get("lane") or j.get("owner") or "?"), f"autopilot {j.get('id') or j.get('name') or ''}".strip()])
+        if f"\t{m[1]}\t{host}\t{m[3]}\t" in old:
+            return False
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(old + row + "\n")
+    except OSError:
+        return False
+    return True
+
+
 def finish(st, j, c, client):
     sigterm = c.get("sigterm") or client.get("exit") == 143
     if (sigterm and not c.get("oom") and not c.get("place_setup_stop")
@@ -4528,6 +4563,8 @@ def finish(st, j, c, client):
         reasons = f"{eco['summary'][:240]} | {reasons}"
     j.update(cls=cls, kind=kind, reasons=reasons[:600], probe=c.get("probe_host"),
              signoff=c.get("signoff"), finished=time.time())
+    if not DRY:
+        record_next_iteration(j, reasons)
     # ROUTEFAIL-CAUSE: what the FAILED post quotes (fail_cause.py); never read by a verdict
     j.update(first_error=c.get("first_error"), run_unit=client.get("unit"),
              first_error_log=f"{c.get('probe_host') or j.get('host')}:{c['first_error_log']}" if c.get("first_error_log") else None)

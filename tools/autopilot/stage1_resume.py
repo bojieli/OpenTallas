@@ -17,7 +17,7 @@ What it does (config.mk and every other kit input stay byte-identical, so no pro
      config.mk with the file mtime kept (no rebuild of earlier stages, RESYNTH-GUARD silent), old file kept beside the kit, and recorded as
      "config changed after stage X: KEY=VAL" in KIT/stage1_config_changes.jsonl + STAGE1_ADVISORY.log.  Example (GRT-0116 residual):
        stage1_resume.py KIT --from grt --set OT_GRT_ALLOW_CONGESTION=1 --launch
-     Stage 1 also raises the runner's own one-time GRT-0116 retry (grt183_make.sh, -allow_congestion) to residuals <= 5,000 (OT_GRT_RESID_MAX).
+     Stage 1 also raises the runner's own one-time GRT-0116 retry (grt183_make.sh, -allow_congestion) to residuals <= 999 (OT_GRT_RESID_MAX; overflow >= 1,000 never routes, OVERFLOW-STOP).
   2. --from STAGE writes KIT/.resume_from (the runner's own in-place resume then starts no later than STAGE; without it the newest valid
      stage result is reused: kit_resume.py auto);
   3. prints (default) or with --launch runs through ot-run on THIS host, --dir KIT (the queued client protects the kit dir):
@@ -53,7 +53,7 @@ SWITCH = ('# STAGE1-PROFILE (stage1_resume.py): stage 1 = route + short scan + P
 # (required, old, new): text edits of a generated run_kit.sh
 EDITS = (
     (True, 'LECA=\nif { [ "${OT_LEC_ASYNC:-1}" != 0 ]', 'LECA=\n' + SWITCH + 'if [ -z "$S1" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ]'),
-    (True, '-e HUID=$(id -u) -e HGID=$(id -g) "${LEC_MATCH_DOCKER[@]}"', '-e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+5000}}" "${LEC_MATCH_DOCKER[@]}"'),
+    (True, '-e HUID=$(id -u) -e HGID=$(id -g) "${LEC_MATCH_DOCKER[@]}"', '-e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" "${LEC_MATCH_DOCKER[@]}"'),
     (False, 'if [ -z "$LECA" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ]', 'if [ -z "$S1" ] && [ -z "$LECA" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ]'),
     (False, r'''  if [ \$rc = 0 ] && [ -f /work/lec_async.sh ] && {''', r'''  if [ \$rc = 0 ] && ''' + G + r'''[ -f /work/lec_async.sh ] && {'''),
     (False, r'''  if [ \$rc = 0 ] && [ -f /work/lec.py ] && { [ -f /work/lec_async.on ]''', r'''  if [ \$rc = 0 ] && ''' + G + r'''[ -f /work/lec.py ] && { [ -f /work/lec_async.on ]'''),
@@ -96,7 +96,7 @@ fi
 # the CORE-kit runner (gen_core_kit_kv.py / core_flow.py run_kit.sh, e.g. KV ECTLK q0..q3): a different, shorter template
 CORE_EDITS = (
     EDITS[0],
-    (True, '-e HUID=$(id -u) -e HGID=$(id -g) -w /OpenROAD-flow-scripts/flow "$IMAGE"', '-e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+5000}}" -w /OpenROAD-flow-scripts/flow "$IMAGE"'),
+    (True, '-e HUID=$(id -u) -e HGID=$(id -g) -w /OpenROAD-flow-scripts/flow "$IMAGE"', '-e HUID=$(id -u) -e HGID=$(id -g) -e OT_S1="$S1" -e OT_LAYOUT_RENDER="${OT_LAYOUT_RENDER:-${S1:+0}}" -e OT_GRT_RESID_MAX="${OT_GRT_RESID_MAX:-${S1:+999}}" -w /OpenROAD-flow-scripts/flow "$IMAGE"'),
     (False, r'''  if [ \$rc = 0 ] && [ -f /work/lec_async.sh ] && {''', r'''  if [ \$rc = 0 ] && ''' + G + r'''[ -f /work/lec_async.sh ] && {'''),
     (False, r'''  if [ \$rc = 0 ] && [ $GOAL != post ] && [ -f /work/lec.py ] && [ -n \"\$N\" ] && { [ -f /work/lec_async.on ]''',
      r'''  if [ \$rc = 0 ] && ''' + G + r'''[ $GOAL != post ] && [ -f /work/lec.py ] && [ -n \"\$N\" ] && { [ -f /work/lec_async.on ]'''),
