@@ -35,11 +35,11 @@ ASSUMPTIONS = [
     "M10 (H), M11 (V), M12 (H): copies of the ASAP7 M8 / M9 rules (pitch 80 nm, width 40, spacing 40, cut 40 / spacing 57), "
     "R and C of M8 (H) / M9 (V), via 6.3 ohm.  MINIMUMCUT rules dropped.",
     "M13 (V), M14 (H): thick, pitch 720 nm, width 360, spacing 360, thickness 850 nm, 0.022 ohm/sq, C 0.20 fF/um, max width 12 um, "
-    "cut 360 nm / spacing 340; V12 about 1 ohm, V13 0.5 ohm.",
+    "V13 cut 360 nm / spacing 340; V12 cut 180 nm / spacing 200 so that it lands inside the die pad on M12; V12 about 1 ohm, V13 0.5 ohm.",
     "ASAP7 Pad stays above M14 and is not routed; V9 now joins M9-M10, V14 joins M14-Pad.",
     "GDS numbers M10..M14 = 110,120,130,140,150 /0 (pin /251, label /2); cuts V10..V14 = 115..155 /0.",
     "KLayout DRC: M10/M12 copy the M8 rules, M11 the M9 rules, V10/V11 the V8 rules (width, spacing, area, edge length, cut size, "
-    "spacing, enclosure); V9 joins M9-M10; M13/M14 width/space 360 nm, area 0.5184 um2; V12/V13 360 nm cut, spacing 340.",
+    "spacing, enclosure); V9 joins M9-M10; M13/M14 width/space 360 nm, area 0.5184 um2; V12 180/200 nm, V13 360/340 nm cut/spacing.",
     "OpenRCX: no field solver. stack14.rcx.rules borrows the M8 / M9 tables for M10-M14 at equal relative layer distance; M13/M14 "
     "resistance scaled to 0.061 ohm/um, their capacitance unchanged. Parasitics above M9 are estimates, not characterised.",
     "Die PG reaches a block's M7 straps by via stacks: one per M7 strap per 4.32 um, a (strap width) x 0.20 um pad on every block "
@@ -77,10 +77,15 @@ def build_lef(base):
     for i, (n, d) in enumerate(FINE + THICK):
         c, thk = "V%d" % (9 + i), (n, d) in THICK
         if i:                                                   # V9 already exists in the platform LEF
-            add += cut % (c, "0.34" if thk else "0.057", "0.36" if thk else "0.04", c)
+            sp_, w_ = ("0.2", "0.18") if c == "V12" else ("0.34", "0.36") if thk else ("0.057", "0.04")
+            add += cut % (c, sp_, w_, c)
         add += thick(n, d) if thk else fine(n, d)
         h, sp = (0.18, 0.70) if thk else (0.02, 0.097)
-        vias += via(prev, c, n, h) + rule(prev, c, n, h, sp)
+        if c == "V12":                  # fine side 0.18 x 0.20 (inside the die pad), thick side 0.36 square, cut 0.18 square
+            vias += ("VIA VIAM12_M13 Default\n  LAYER M12 ;\n RECT -0.09 -0.1 0.09 0.1 ;\n  LAYER M13 ;\n RECT -0.18 -0.18 0.18 0.18 ;\n"
+                     "  LAYER V12 ;\n RECT -0.09 -0.09 0.09 0.09 ;\nEND VIAM12_M13\n\n") + rule(prev, c, n, 0.09, 0.38)
+        else:
+            vias += via(prev, c, n, h) + rule(prev, c, n, h, sp)
         prev = n
     add += cut % ("V14", "0.057", "0.04", "V14")
     s = base.replace("LAYER Pad\n", add + "LAYER Pad\n", 1)
@@ -148,11 +153,11 @@ def build_lydrc(base):
         low = n.lower()
         add += ('%s.width(360.nm).output("%s.W.1", "%s min width 360nm")\n%s.space(360.nm, projection).output("%s.S.1", "%s min space 360nm")\n'
                 '%s.with_area(0 .. 0.518400).output("%s.A.1", "%s min area 518400nm2")\n' % (low, n, n, low, n, n, low, n, n))
-    for c, lo, hi in (("V12", "m12", "m13"), ("V13", "m13", "m14")):
+    for c, lo, hi, cw, cs in (("V12", "m12", "m13", 180, 200), ("V13", "m13", "m14", 360, 340)):
         low = c.lower()
-        add += ('%s.width(360.nm).output("%s.W.1", "%s min width 360nm")\n%s.space(340.nm).output("%s.S.1", "%s min spacing 340nm")\n'
-                '(%s - %s).output("%s.AUX.1", "%s must be inside the upper metal")\n(%s - %s.sized(160.nm)).output("%s.AUX.2", "%s landing on the lower metal")\n'
-                % (low, c, c, low, c, c, low, hi, c, c, low, lo, c, c))
+        add += ('%s.width(%d.nm).output("%s.W.1", "%s min width %dnm")\n%s.space(%d.nm).output("%s.S.1", "%s min spacing %dnm")\n'
+                '(%s - %s).output("%s.AUX.1", "%s must be inside the upper metal")\n(%s - %s).output("%s.AUX.2", "%s must be inside the lower metal")\n'
+                % (low, cw, c, c, cw, low, cs, c, c, cs, low, hi, c, c, low, lo, c, c))
     i = s.rindex("</text>")
     return s[:i] + add + s[i:]
 
