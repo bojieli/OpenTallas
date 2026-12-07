@@ -93742,3 +93742,4 @@ STATE CODEX3-QCSEAM | epyc8 w4-write-rotation unit oth-ubuntu-2010867-1796625547
  slectl/a300 sle_ctl__cla4f6f12f step=1_1_yosys_canonicalize.log 00:14 grt_total_overflow=- drt="-" NOT-RUNNING: ot-run: RAN on localhost (unit oth-ubuntu-878782-1796633004): exit 143
  coll/a100 coll_core step=4_1_cts.tmp.log 04:16 grt_total_overflow=- drt="-" live
  coll/a300 coll_core step=3_3_place_gp.tmp.log 00:18 grt_total_overflow=- drt="-" NOT-RUNNING: ot-run: RAN on localhost (unit oth-ubuntu-1006982-1796633214): exit 143
+- 2026-12-07 04:18 PST DRT-END-EARLY epyc10 2721853 oth-ubuntu-2721194-1796490091: 6 violations, route ends after the running iteration; not armed: no usable kit path
