@@ -656,7 +656,8 @@
     "kv3_pc__cl5a95b461__r882954158@4": "SAME-INPUTS: route make exit 137 = killed (infra); PC family released after its example routed (KV-DISPATCH 12-07)",
     "kv3_pc_v1__cl4ea58a5c__r884969661@4": "SAME-INPUTS: route make exit 137 = killed (infra); PC family released after its example routed (KV-DISPATCH 12-07)",
     "kv3_pc_v1__cl7f648944__r817e6c402@4": "SAME-INPUTS: route make exit 137 = killed (infra); PC family released after its example routed (KV-DISPATCH 12-07)",
-    "kv3_pc_v1__cl7f648944__r8b2213035@4": "SAME-INPUTS: route make exit 137 = killed (infra); PC family released after its example routed (KV-DISPATCH 12-07)"
+    "kv3_pc_v1__cl7f648944__r8b2213035@4": "SAME-INPUTS: route make exit 137 = killed (infra); PC family released after its example routed (KV-DISPATCH 12-07)",
+    "kv3_pc_v3@6": "SAME-INPUTS: route failed ADMISSION_TOOLS (epyc14 cannot fetch from the hub); bundles are now pushed to it (KV-DISPATCH unit kv-atsync)"
    },
    "plan_items_from_allowlist": true,
    "only_items_note": "KW-FIX-4 11:0x (COORD 11:01 KV 10:46 ASK): the 6 plan_c types kv3_pv_v1n..v6n have no OWNERS row (ownership.py census reads physical/die_plan/qwen_kvsys/die_plan.json, not plan_c), so the wave never selected them. only_items = every KV OWNERS item at 11:0x (71) + the 6 n-types, plan_items_from_allowlist true (rows added for plan types). Remove only_items when the census reads plan_c.",
@@ -6588,7 +6589,8 @@
     "kv3_pc_v1__cl4ea58a5c__r884969661@4:fix=exit137-infra",
     "kv3_pc_v1__cl7f648944__r817e6c402@4:fix=exit137-infra",
     "kv3_pc_v1__cl7f648944__r8b2213035@4:fix=exit137-infra",
-    "kv3_pc_v1__cl4ea58a5c__r828e1c2a5@7:fix=numpy-epyc14"
+    "kv3_pc_v1__cl4ea58a5c__r828e1c2a5@7:fix=numpy-epyc14",
+    "kv3_pc_v3@6:fix=atsync-epyc14"
    ],
    "hold_release_on": {
     "kv3_hg*": "event_adopt:KV-D28",
