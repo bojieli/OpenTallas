@@ -4,6 +4,15 @@
 set gp_dir [file dirname [file normalize [info script]]]
 # KW-FIX-16 11-05: a GRT resumed from 4_cts.odb takes the signal layer range from MIN/MAX_ROUTING_LAYER (grt_layers.tcl)
 if {[file exists [file join $gp_dir grt_layers.tcl]]} { source [file join $gp_dir grt_layers.tcl] }
+# QC-DRTMASS 12-06: packed-cluster prediction from the placed database (pack_check.tcl; advisory, OT_PACK_CHECK_STOP=1 stops,
+# OT_PACK_CHECK=0 off).  GRT rates these clusters routable; detail route opens at 100k+ violations on them.
+if {[file exists [file join $gp_dir pack_check.tcl]]} {
+  source [file join $gp_dir pack_check.tcl]
+  if {[catch {ot_pack_check grt} ot_pc_err]} {
+    if {[string match "OT_PACK_CHECK:*" $ot_pc_err]} { error $ot_pc_err }
+    puts "OT_PACK_CHECK skipped: $ot_pc_err"
+  }
+}
 source [file join $gp_dir vclk_corner.tcl]
 # TOOL-ORPATCH P3 11-28 (gen env OT_GRT_NET_LAYERS = "MIN_HPWL_UM Mlo-Mhi [MAX_NETS]", patched image K/orfs_image): every signal
 # net whose pin-bbox HPWL >= MIN_HPWL_UM is routed on Mlo-Mhi only (per-net range stored on the dbNet, so DRT and later

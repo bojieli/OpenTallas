@@ -250,7 +250,7 @@ def apply(kd, b, design, time_unit_ps=1.0, rc_cal=True, hold_ff_margin=HOLD_FF_M
     hold_ff_margin = _HMF.grt_margin(hold_ff_margin, core=True)
     import kit_common_files; kit_common_files.stage(kd)   # KIT-COMMON-1117: the helpers gen_phys type kits carry (hold_sdc_guard.tcl, ...), one shared list
     stage_grt183(kd)
-    for f in ("rtl_lint.py", "vclk_corner.tcl", "grt_pre.tcl", "grt_maxwire.tcl", "hold_guard_grt.tcl","grt_layers.tcl", "grt_post.tcl", "pg_connect.tcl", "pg_track_truth.tcl", "unplaced_setup_guard.tcl", "native_cell_cap.tcl") + KIT_MODE_FILES:
+    for f in ("rtl_lint.py", "vclk_corner.tcl", "grt_pre.tcl", "grt_maxwire.tcl", "hold_guard_grt.tcl","grt_layers.tcl", "pack_check.tcl", "grt_post.tcl", "pg_connect.tcl", "pg_track_truth.tcl", "unplaced_setup_guard.tcl", "native_cell_cap.tcl") + KIT_MODE_FILES:
         shutil.copyfile(TOOL / f, kd / f)
     # KIT-TRIAGE-1/G5 11-01 (COORD 05:0x: extend the HBM-CORES-KITS-40 HB4 hook b26a827db45 to the S81 / KV / QC core
     # kits as one class form): every core kit's FF GRT hold repair may pad with HB4xp67 (physical/common_flow/

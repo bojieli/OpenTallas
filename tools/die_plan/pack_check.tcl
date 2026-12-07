@@ -1,0 +1,136 @@
+# pack_check.tcl -- QC-DRTMASS 12-06: predict a mass detail-route failure from the PLACED database (sourced by grt_pre.tcl before global route).
+# Global route does not see locally over-packed standard-cell clusters (script-seated register banks, piles left by a sparse / non routability-
+# driven global placement): slw_su_c__cl19bb38ef routed GRT at 15.8 % use / overflow 1294 and opened detail route at 527249 violations; a crop of
+# one cluster with only its local nets gave the same 0.8 violations per net, and 78.5 % of its markers lay in the 11.6 % of 5.7 um bins with
+# cell density >= 0.70.  S81 column col_h9_r1: 99.9 % of 11898 iteration-5 markers in one packed station strip.
+# ot_pack_check bins the current block on OT_PACK_BIN_UM (default 5.7 um = 10 asap7 gcells), macro bins excluded:
+#   wire demand   net bounding-box density (RUDY): horizontal wire um of every signal net box in the bin against ALL M2+M4 tracks of the bin
+#                 (vertical against M3+M5).  Best predictor measured: the top 1 % bins by horizontal demand hold 95 % of the S81 column markers
+#                 (density 32 %, pin density 33 %); cl19 crop top 10 % bins hold 70 % (density 56 %).
+#   cell density  std-cell area / bin area, and signal pins per um2 (reported; they did not separate clean from failing blocks).
+# verdict PACKED = bins with horizontal demand >= 1.0 number OT_PACK_HBINS (default 300) or more.  Calibration 12-06, same script, 9 databases:
+#   failing  slw_su_c__cl19bb38ef 852, sle_ctl__cla4f6f12f 533, col_h9_r1 (2000 left after 15 iterations) 475
+#   routed   slw_st_a_v1 98, cbx_q10 110, sle_su_l0 58, sle_fw_v1 46, sle_hc0 3, slw_hc3 0
+# One line OT_PACK_CHECK ... verdict=OK|PACKED, the worst 57 um windows, and $REPORTS_DIR/pack_check_<stage>.json.
+# Advisory by default (owner 12-06: static prechecks are advisory unless they prove the run cannot route); OT_PACK_CHECK_STOP=1 makes PACKED an
+# error, OT_PACK_CHECK=0 turns the check off, OT_PACK_RUDY=0 skips the net pass (verdict then always OK).  A failure inside the check never
+# stops the flow (grt_pre.tcl catches it).
+# Standalone: OT_PACK_CHECK_DB=<odb> openroad -exit pack_check.tcl
+proc ot_pack_env {name def} { expr {[info exists ::env($name)] && $::env($name) ne "" ? $::env($name) : $def} }
+proc ot_pack_check {{stage place}} {
+  if {[ot_pack_env OT_PACK_CHECK 1] eq "0"} { puts "OT_PACK_CHECK off (OT_PACK_CHECK=0)"; return {} }
+  set blk [ord::get_db_block]
+  if {$blk eq "NULL"} { return {} }
+  set dbu [$blk getDbUnitsPerMicron]
+  set bin_um [ot_pack_env OT_PACK_BIN_UM 5.7]
+  set dense [ot_pack_env OT_PACK_DENSE 0.70]
+  set lim_h [ot_pack_env OT_PACK_HBINS 300]
+  set B [expr {int(round($bin_um * $dbu))}]
+  set bin_a [expr {double($B) * $B}]
+  foreach inst [$blk getInsts] {
+    set m [$inst getMaster]
+    if {![info exists kind($m)]} {
+      set n [$m getName]; set t [$m getType]
+      if {[$m isBlock]} { set kind($m) 2
+      } elseif {[string match TAPCELL* $n] || [string match FILLER* $n] || [string match DECAP* $n] || [string match *ENDCAP* $t] || [string match *WELLTAP* $t]} { set kind($m) 0
+      } else { set kind($m) 1 }
+      set mw($m) [$m getWidth]; set mh($m) [$m getHeight]
+      set mp($m) [expr {max(0, [$m getMTermCount] - 2)}]
+    }
+    set k $kind($m)
+    if {$k == 0 || ![$inst isPlaced]} continue
+    lassign [$inst getLocation] x y
+    if {$k == 2} {
+      set bb [$inst getBBox]
+      for {set i [expr {[$bb xMin] / $B}]} {$i <= [expr {([$bb xMax] - 1) / $B}]} {incr i} {
+        for {set j [expr {[$bb yMin] / $B}]} {$j <= [expr {([$bb yMax] - 1) / $B}]} {incr j} { set mac($i,$j) 1 }
+      }
+      continue
+    }
+    set key [expr {($x + $mw($m) / 2) / $B}],[expr {($y + $mh($m) / 2) / $B}]
+    if {[info exists area($key)]} {
+      set area($key) [expr {$area($key) + double($mw($m)) * $mh($m)}]; incr pins($key) $mp($m)
+    } else { set area($key) [expr {double($mw($m)) * $mh($m)}]; set pins($key) $mp($m) }
+  }
+  # net bounding-box wire density (RUDY): horizontal / vertical wire um per bin against ALL M2+M4 / M3+M5 tracks of the bin
+  set hcap [expr {$bin_um * $bin_um * (1 / 0.039 + 1 / 0.048)}]; set vcap [expr {$bin_um * $bin_um * (1 / 0.036 + 1 / 0.048)}]
+  set minw [expr {int(0.27 * $dbu)}]
+  if {[ot_pack_env OT_PACK_RUDY 1] ne "0"} {
+    foreach net [$blk getNets] {
+      if {[$net isSpecial] || [$net getITermCount] + [$net getBTermCount] < 2} continue
+      set r [$net getTermBBox]
+      set x0 [$r xMin]; set y0 [$r yMin]
+      set dx [expr {max([$r xMax] - $x0, $minw)}]; set dy [expr {max([$r yMax] - $y0, $minw)}]
+      set x1 [expr {$x0 + $dx}]; set y1 [expr {$y0 + $dy}]
+      set i0 [expr {$x0 / $B}]; set i1 [expr {($x1 - 1) / $B}]; set j0 [expr {$y0 / $B}]; set j1 [expr {($y1 - 1) / $B}]
+      if {($i1 - $i0 + 1) * ($j1 - $j0 + 1) > 2500} continue
+      for {set i $i0} {$i <= $i1} {incr i} {
+        set ox [expr {min($x1, ($i + 1) * $B) - max($x0, $i * $B)}]
+        for {set j $j0} {$j <= $j1} {incr j} {
+          set oy [expr {min($y1, ($j + 1) * $B) - max($y0, $j * $B)}]
+          set a [expr {double($ox) * $oy / $dbu}]
+          if {[info exists rh($i,$j)]} { set rh($i,$j) [expr {$rh($i,$j) + $a / $dy}]; set rv($i,$j) [expr {$rv($i,$j) + $a / $dx}]
+          } else { set rh($i,$j) [expr {$a / $dy}]; set rv($i,$j) [expr {$a / $dx}] }
+        }
+      }
+    }
+  }
+  set h80 0; set h100 0; set h150 0; set v100 0
+  foreach key [array names rh] {
+    if {[info exists mac($key)]} continue
+    set h [expr {$rh($key) / $hcap}]
+    if {$h >= 0.8} { incr h80 }
+    if {$h >= 1.0} {
+      incr h100
+      lassign [split $key ,] i j
+      set ck [expr {$i / 10}],[expr {$j / 10}]
+      if {[info exists cl($ck)]} { incr cl($ck) } else { set cl($ck) 1 }
+    }
+    if {$h >= 1.5} { incr h150 }
+    if {$rv($key) / $vcap >= 1.0} { incr v100 }
+  }
+  set tot 0.0; set occ 0; set n70 0; set n85 0; set a70 0.0; set pd {}
+  foreach key [array names area] {
+    if {[info exists mac($key)]} continue
+    set d [expr {$area($key) / $bin_a}]
+    set tot [expr {$tot + $area($key)}]
+    if {$d <= 0.02} continue
+    incr occ
+    lappend pd [expr {$pins($key) / ($bin_um * $bin_um)}]
+    if {$d >= $dense} {
+      incr n70; set a70 [expr {$a70 + $area($key)}]
+    }
+    if {$d >= 0.85} { incr n85 }
+  }
+  set pct [expr {$tot > 0 ? 100.0 * $a70 / $tot : 0.0}]
+  set pd [lsort -real $pd]
+  set p99 [expr {[llength $pd] ? [lindex $pd [expr {int(0.99 * ([llength $pd] - 1))}]] : 0.0}]
+  set verdict [expr {$h100 >= $lim_h ? "PACKED" : "OK"}]
+  set worst {}
+  foreach ck [array names cl] { lappend worst [list $cl($ck) $ck] }
+  set worst [lrange [lsort -integer -decreasing -index 0 $worst] 0 4]
+  set wtxt {}; set wjson {}
+  foreach w $worst {
+    lassign $w n ck; lassign [split $ck ,] ci cj
+    set x0 [expr {$ci * 10 * $bin_um}]; set y0 [expr {$cj * 10 * $bin_um}]
+    lappend wtxt [format "(%.0f,%.0f)+%.0fum:%d" $x0 $y0 [expr {10 * $bin_um}] $n]
+    lappend wjson [format {{"x_um": %.1f, "y_um": %.1f, "size_um": %.1f, "hot_bins": %d}} $x0 $y0 [expr {10 * $bin_um}] $n]
+  }
+  puts [format "OT_PACK_CHECK stage=%s bin_um=%s hot_bins=%d (horizontal net-box demand >= 1.0 of all M2+M4 tracks; >= 0.8: %d, >= 1.5: %d; vertical >= 1.0 of M3+M5: %d) dense_bins=%d of %d occupied (cell density >= %s; >= 0.85: %d) cell_area_in_dense=%.1f %% pins_per_um2_p99=%.1f verdict=%s (PACKED = hot_bins >= %s; GRT does not see this, detail route does)" \
+    $stage $bin_um $h100 $h80 $h150 $v100 $n70 $occ $dense $n85 $pct $p99 $verdict $lim_h]
+  if {[llength $wtxt]} { puts "OT_PACK_CHECK worst 57 um windows (origin+size:hot bins): [join $wtxt { }]" }
+  if {[info exists ::env(REPORTS_DIR)] && [file isdirectory $::env(REPORTS_DIR)]} {
+    set f [open [file join $::env(REPORTS_DIR) pack_check_$stage.json] w]
+    puts $f [format {{"stage": "%s", "bin_um": %s, "hot_bins": %d, "hot_bins_08": %d, "hot_bins_15": %d, "vertical_hot_bins": %d, "occupied_bins": %d, "dense_bins": %d, "dense_limit": %s, "very_dense_bins": %d, "cell_area_in_dense_pct": %.2f, "pins_per_um2_p99": %.2f, "verdict": "%s", "limit_hot_bins": %s, "worst": [%s]}} \
+      $stage $bin_um $h100 $h80 $h150 $v100 $occ $n70 $dense $n85 $pct $p99 $verdict $lim_h [join $wjson {, }]]
+    close $f
+  }
+  if {$verdict eq "PACKED" && [ot_pack_env OT_PACK_CHECK_STOP 0] eq "1"} {
+    error "OT_PACK_CHECK: $h100 bins whose local nets need more than every M2+M4 track (limit $lim_h); spread the packed cells (cell padding, routability-driven placement, seat pitch) before routing"
+  }
+  return [list $verdict $h100 $n70 $pct $p99]
+}
+if {[info exists ::env(OT_PACK_CHECK_DB)] && $::env(OT_PACK_CHECK_DB) ne ""} {
+  read_db $::env(OT_PACK_CHECK_DB)
+  ot_pack_check [ot_pack_env OT_PACK_STAGE standalone]
+}
