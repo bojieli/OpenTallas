@@ -91602,3 +91602,4 @@ FAILED [AUTOPILOT f45f666f75f8] 2026-12-07 00:35:17 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 00:35 PST [watch] representative spine: SUBMITTED h9r2c609 08:32:52
 - 2026-12-07 00:35 PST [watch] representative spine: KIT_READY h9r1c4a4
 - 2026-12-07 00:35 PST [watch] representative spine: SUBMITTED h9r1c4a4 08:33:00
+- 2026-12-07 00:36 PST DIED [S81-DISPATCH] ot-run oth-ubuntu-1750643-1796632548 on mighty-parakeet: rc=12 after 15 s, ended 08:36:01 env=wave+0, log /srv/opentallas-scratch2/claude/S81-DISPATCH/ot_s81sl_leaf__t57/loose/gen/ot_s81sl_leaf__t57.stage1_resume.log, cmd: --mem 48 --threads 12 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-DISPATCH/ot_s81sl_leaf__t57/loose/gen/ot_s81sl_leaf__t57 -- b | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./STAGE1_ADVISORY.log: STAGE1-PROFILE stage 1: route + short scan + PG + export only; hold / s
