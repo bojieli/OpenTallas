@@ -111,3 +111,7 @@ CANCELDONE
 - Correction: the "50 queued for routing" were already routing. Wave status ENQUEUED means handed to the route queue. Of 50: 48 route containers running, 1 client waiting for a container, 1 not yet read. No scheduler limit; nothing moved.
 - 60 copies still in generation or placement; 19 of them on epyc13, so their routes land there.
 - 2026-12-07 09:23 PST [watch] column wave: {'CANCELLED': 23, 'FAIL': 66, 'ENQUEUED': 84, 'RUNNING': 30} running stages [('gen', 12), ('place', 11), ('kit_topology', 5), ('gen_lint', 1), ('preflight', 1)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 58), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 6), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+
+## 2026-12-07 09:49 PST stage-1 PG checker missing in column kits (fixed)
+- h10_r1 example routed: router DRC 1 (M5 keep-out), short scan 0, but stage-1 record NOT-ROUTED because pg_connectivity.py was not in the kit (62 of 92 running column jobs lacked it).
+- Files added to all column kits/job dirs (addpg.sh, repeated every 15 min until tonight); root fix on main e06f62149c0 (toolcheck heals it, 2 tests). h10_r1 PG backfill running on epyc8.
