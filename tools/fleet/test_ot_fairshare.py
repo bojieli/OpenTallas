@@ -40,6 +40,21 @@ class Plan(unittest.TestCase):
     def test_oversize_job_runs_alone(self):
         self.assertEqual(F.plan([J("huge", thr=400, type="a")], 192, 0.25), {"huge"})
 
+    def test_die_tiles_behind_open_types(self):
+        jobs = [dict(J("tile", stage=6), tile=True), J("open", stage=1, type="a")]
+        self.assertEqual(F.plan(jobs, 8, 0.25), {"open"})
+
+    def test_open_type_before_unnamed_route(self):
+        self.assertEqual(F.plan([J("anon", stage=6), J("open", stage=2, type="a")], 8, 0), {"open"})
+
+    def test_long_paused_job_rotates_in(self):
+        jobs = [J("a%d" % i, stage=6, type="t%d" % i) for i in range(10)]
+        jobs += [dict(J("old", stage=0, type="a0", running=False), paused_for=99999)]
+        self.assertNotIn("old", F.plan([dict(j) for j in jobs], 64, 0, rotate_share=0.15, max_pause_s=0))
+        run = F.plan(jobs, 64, 0, rotate_share=0.15, max_pause_s=3600)
+        self.assertIn("old", run)
+        self.assertLessEqual(sum(j["threads"] for j in jobs if j["key"] in run), 64)
+
     def test_running_keeps_its_slot(self):
         run = F.plan([J("paused", type="a", running=False, age=999), J("running", type="b")], 8, 0)
         self.assertEqual(run, {"running"})

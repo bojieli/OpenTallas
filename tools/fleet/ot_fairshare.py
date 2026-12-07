@@ -18,8 +18,8 @@ Memory admission is untouched: a newly admitted job that does not fit the cap is
                                              mem_hold_gb gets a FAIRSHARE-MEM line in ot-run held_hosts (no NEW job) until
                                              mem_release_gb: paused jobs keep their memory
 
-Order of who runs: 1. die / gate jobs, up to DIE_SHARE of the cap; 2. everything else by (tier, stage, already running,
-age).  tier 0 = the best build of each open type, or an unnamed job already in GRT / DRT / export; 1 = other unnamed; 2 = duplicate arm of an open type; 3 = stage-2/3,
+Order of who runs: 0. rotation (up to rotate_share of the cap: jobs paused longer than max_pause_s, for rotate_s); 1. die / gate jobs, up to DIE_SHARE of the cap; 2. everything else by (tier, stage, already running,
+age).  tier 0 = the best build of each open type; 1 = unnamed; 2 = duplicate arm of an open type; 3 = die route tiles (until a tile set is listed in conf tiles_clean), stage-2/3,
 diagnostic, or type already exported at stage 1.  stage: export > detail route > GRT > CTS > detail place > global place >
 floorplan > synth.  A job with no tool process and no CPU (waiter, wrapper) counts 0 and is never paused; a job holding a
 file lock another job waits for is never paused.
@@ -46,12 +46,14 @@ def fleet(ot_run=None):
         except OSError:
             pass
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
-DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=300, mem_hold_gb=48, mem_release_gb=96)
+DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=300, mem_hold_gb=48, mem_release_gb=96,
+                max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, tiles_clean=[])
 
 TOOL_RE = re.compile(r"(^|/)(openroad|yosys|yosys-abc|klayout|strm2|verilator_bin\w*|cc1plus|cc1|vvp|sta|V[\w]+)( |$)")
 LATE_RE = re.compile(r"OT_HEAVY_STAGE=[23]|stage[23](?![0-9])|s2close|hold_eco|eco_loop|(?<![a-z])lec(?![a-z])|equiv_|mdrc|merged[_-]drc|drc_deck|clk_rebal|clkrebal|"
                      r"[/_-]diag[/_.-]|PG-AUDIT", re.I)   # matched on the job's COMMAND only: kits name these words in env and hooks
 DIE_RE = re.compile(r"DIE-S1|die_region|DIE-|/die[-_]|die_r0|[/_-]gate|gate[/_.-]|bind[_.-]|[_/-]bind|compose|latcheck|merge3|HEAD-FULL|die_ci")   # the unit command only
+TILE_RE = re.compile(r"qc_tiles|/tiles[/_]|_tiles_|tiles\.py|region_drt|die_region|htree_\w+/tiles|/drt\.tcl")   # die-level route tiles
 KIT_RE = re.compile(r"/items/|run_kit\.sh")
 STAGES = [(7, r"final_report|odb_short|short_scan|pg_connectivity|\bdrv\b|export_v|export\.tcl|6_report"), (6, r"detail_route|drt\.tcl|\bdrt\b|5_2_route"),
           (5, r"global_route|grt|tapbal_grt"), (4, r"\bcts\b|cts\.tcl"), (3, r"detail_place|resize|3_4|3_5"), (2, r"global_place"),
@@ -167,7 +169,7 @@ def type_of(text):
     return None
 
 
-def plan(jobs, cap, die_share, done=frozenset()):
+def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0):
     """jobs: dict(key, threads, stage, type, die, late, idle, locked, running, age).  -> set of keys that run"""
     run, used = set(), 0
     for j in jobs:                                   # never paused: idle (counts 0) and lock holders
@@ -181,16 +183,24 @@ def plan(jobs, cap, die_share, done=frozenset()):
         if j["type"] and not j["late"]:
             best.setdefault(j["type"], j["key"])
     for j in rest:
-        if j["late"] or (j["type"] in done):
+        if j["late"] or j.get("tile") or (j["type"] in done):     # die tiles: first tier only once a tile set proved 0 shorts
             j["tier"] = 3
-        elif not j["type"]:                      # unclassified: a router already in GRT / DRT counts as close to export
-            j["tier"] = 0 if j["stage"] >= 5 else 1
+        elif not j["type"]:
+            j["tier"] = 1
         else:
             j["tier"] = 0 if best.get(j["type"]) == j["key"] else 2
     rest.sort(key=lambda j: (j["tier"],) + order(j))
+    # rotation: nothing stays paused for ever.  A job in its rotation quantum, then the longest-paused ones past
+    # max_pause_s, take up to rotate_share of the cap ahead of every priority
+    rot, rot_used = int(cap * rotate_share), 0
+    due = [j for j in rest if j.get("boost") or (max_pause_s and j.get("paused_for", 0) > max_pause_s)]
+    for j in sorted(due, key=lambda j: (not j.get("boost"), -j.get("paused_for", 0), j["key"])):
+        if rot and used + j["threads"] <= cap and (rot_used + j["threads"] <= rot or rot_used == 0):
+            run.add(j["key"]); used += j["threads"]; rot_used += j["threads"]
+            j["rotated"] = True
     reserve, die_used = int(cap * die_share), 0
     for j in rest:                                   # reserved share for die-level jobs and gates
-        if j["die"] and j["tier"] < 3 and die_used + j["threads"] <= reserve and used + j["threads"] <= cap:
+        if j["key"] not in run and j["die"] and j["tier"] < 3 and die_used + j["threads"] <= reserve and used + j["threads"] <= cap:
             run.add(j["key"]); used += j["threads"]; die_used += j["threads"]
     for j in rest:
         if j["key"] in run:
@@ -327,7 +337,8 @@ def inventory(prev_cpu):
         j["stage"] = stage_rank(cur)
         j["type"] = type_of(j.get("now", "") + " " + j["text"])
         j["late"] = bool(LATE_RE.search((j["cmd"] or j["text"])[:1500]))
-        j["die"] = not KIT_RE.search(j["cmd"]) and bool(DIE_RE.search(j["cmd"]))
+        j["tile"] = not KIT_RE.search(j["cmd"]) and not j["type"] and bool(TILE_RE.search(j["text"][:6000]))
+        j["die"] = not j["tile"] and not KIT_RE.search(j["cmd"]) and bool(DIE_RE.search(j["cmd"]))
     return jobs, cpu_now
 
 
@@ -386,6 +397,7 @@ def _tick(prev_cpu, dry):
     cap = int(c["factor"] * os.cpu_count())
     items = []
     exempt = exempt_names(now)
+    containers_now = {n for j in jobs.values() for n in j["containers"]}
     for k, j in jobs.items():
         ours = k in s["paused"]
         if not ours and (j["frozen"] or (j["paused_c"] and j["paused_c"] == len(j["containers"]))):
@@ -396,8 +408,17 @@ def _tick(prev_cpu, dry):
             j["threads"] = max(j["threads"], s["paused"][k].get("threads", 1))
         j["running"] = not ours
         j["locked"] = j["locked"] or bool(exempt & set(j["units"] + j["containers"])) or (ours and stop_requested(j["pids"]))
+        j["paused_for"] = now - s["paused"][k]["since"] if ours else 0
+        j["boost"] = s.get("boost", {}).get(k, 0) > now
+        j["tile"] = j["tile"] and not any(x in j["text"] for x in c["tiles_clean"])
+        if ours and set(s["paused"][k].get("containers", [])) - containers_now:
+            j["locked"] = True        # a container of a paused job was stopped from outside (a cancel): let it finish
         items.append(j)
-    keep = plan(items, cap, c["die_share"], done)
+    keep = plan(items, cap, c["die_share"], done, c["rotate_share"], c["max_pause_s"])
+    s["boost"] = {k: v for k, v in s.get("boost", {}).items() if v > now and k in jobs}
+    for j in items:
+        if j.get("rotated") and j["key"] in s["paused"]:
+            s["boost"][j["key"]] = now + c["rotate_s"]
     pause = [j for j in items if j["key"] not in keep]
     resume = [j for j in items if j["key"] in keep and j["key"] in s["paused"]]
     for k in [k for k in s["paused"] if k not in jobs]:
@@ -425,10 +446,10 @@ def _tick(prev_cpu, dry):
     summ = dict(t=now, host=os.uname().nodename, cap=cap, hw=os.cpu_count(),
                 run_jobs=sum(not j["idle"] for j in run), idle_jobs=sum(j["idle"] for j in run),
                 run_threads=sum(j["threads"] for j in run if not j["idle"]), paused_jobs=len(pause),
-                paused_threads=sum(j["threads"] for j in pause), paused_mem_gb=round(sum(j["mem"] for j in pause) / 1e9),
+                paused_threads=sum(j["threads"] for j in pause), max_paused_min=int(max([j["paused_for"] for j in pause] or [0]) // 60), paused_mem_gb=round(sum(j["mem"] for j in pause) / 1e9),
                 mem_avail_gb=int(re.search(r"MemAvailable:\s+(\d+)", rd("/proc/meminfo")).group(1)) // 1048576,
                 load=float(rd("/proc/loadavg").split()[0]), off=False)
-    rows = [dict(key=j["key"], run=j["key"] in keep, tier=j.get("tier"), stage=j["stage"], type=j["type"], die=j["die"], late=j["late"],
+    rows = [dict(key=j["key"], run=j["key"] in keep, tile=j["tile"], paused_s=int(j["paused_for"]), rotated=bool(j.get("rotated")), tier=j.get("tier"), stage=j["stage"], type=j["type"], die=j["die"], late=j["late"],
                  idle=j["idle"], locked=j["locked"], threads=j["threads"], mem_gb=round(j["mem"] / 1e9, 1), age_s=int(j["age"]),
                  containers=j["containers"], cmd=j["text"].strip()[:300]) for j in items]
     if not dry:
