@@ -43,3 +43,6 @@ METAL STACK FOR ALL DIES: M1-M9 unchanged (nothing inserted between them); M10 (
 OWNERS (agent ids; only these are live): 1 S81-COLUMNS affd94c22186a5ed6; 2 S81-BLOCKS a3a7689c2f17ea06d; 3 KV a19d824c451218062; 4 QC af4ed81a0c4568ef1; 5 HEAD-BLOCK a4dd31d5df15af168; 6 DIE-ASSEMBLY (all four dies) a377f0b88273b7e5b; 7 STACK-TOOLS (metal layers + die-planning tools) a53ef0855dd4cde7d; 8 FLEET acc4ad528c9cdbb20; plus the owner-ordered single timing owner AUTO-CLOSE2 a0325253f62cdd228.
 RULES: each family builds ONE example until it routes, then copies it. No new experiments. Running tests stop unless a current decision depends on them (the 14-layer stack, the register spread). M9-only and die-growth arms are superseded. No new lanes without a gap that none of the owners can take.
 JOB CAP: the 2x limit counts the threads each running build step actually uses, not what the job claims.
+
+## OWNER 12-07 04:40 (verbatim)
+"new server: set up and use it immediately, and add it to the fleet" (epyc14 = 88.216.197.85; account with the same login keys and root setup approved). No existing host authorized_keys changes.
