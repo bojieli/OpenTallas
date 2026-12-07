@@ -1,0 +1,12 @@
+{
+  "routed_odb_sha256": "52e2481fb2b54d1a056c5e37673b52fe412e8dea1a2675bb787dcaa029520789",
+  "all_layer_shorts": 0,
+  "changed_wire_nets": [
+    "ck_n8559",
+    "ck_n8593",
+    "ck_pn8371_t_lep0N__clk_t9_6"
+  ],
+  "preserved_wire_nets": 874,
+  "preserved_instances": 881,
+  "preserved_net_connections": 877
+}

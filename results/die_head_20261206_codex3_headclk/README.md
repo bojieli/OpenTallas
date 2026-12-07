@@ -257,3 +257,20 @@ RCX and STA evidence remains a characterization of the local clock
 region. The worst setup path crosses two TX ingress stations and the
 new private build places two additional stations between them. No die
 plan or placement coordinates are published on this branch.
+
+The narrower clock repair routed each of the three implicated nets
+in its own window, with nearby routed geometry represented as
+obstructions. The wire encoders replayed the three resulting routes
+into the original local clock block. The independent audit compared
+geometry and found 874 unaffected wire nets, 881 unchanged instance
+placements, and all 877 unchanged terminal maps.
+
+The repaired local ODB SHA256 is
+52e2481fb2b54d1a056c5e37673b52fe412e8dea1a2675bb787dcaa029520789.
+Full local design connectivity passed. All 44320 routed shapes
+passed the obstruction-scope check with the 2 um guard. The all-layer
+signal short scan returned zero. Fresh OpenROAD DRC counted 5872
+advisory violations. The separate short scanner reported 5197 macro
+overlaps. The six new RCX samples each measure the full set of 68 R
+and 152 H taps from this repaired ODB. The original die root above
+ck_b284 remains outside the scope of this measurement.
