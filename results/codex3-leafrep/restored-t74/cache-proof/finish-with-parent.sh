@@ -13,16 +13,30 @@ for f in merged.gds parent_only.gds macros_only.gds parent_cells.json run_meta.j
 done
 ln "$main"/{witness_map,initial_owner_status}.json "$out/"
 ln "$main/merged/win/"*.gds "$main/merged/win/"*_windows.json     "$main/merged/win/"merged_*.lyrdb "$main/merged/win/"macros_only_*.lyrdb "$out/merged/win/"
-for host in epyc8 epyc9; do
+for shard in a b assembly_a assembly_b; do
+    host=epyc8
     remote="$lane/t74-parent-deck"
-    mkdir -p "$out/$host"
-    rsync -a -e "ssh -o ConnectTimeout=90" "$host:$remote/" "$out/$host/"         --include /input.sha256 --include /output.sha256 --include /image.txt         --include /parent-deck.otrun.log --include /clip/ --include '/clip/*.lyrdb' --exclude '*'
-    grep -q "^ot-run: RAN on $host .*exit 0$" "$out/$host/parent-deck.otrun.log"
-    cmp "$out/$host/image.txt" <(docker image inspect openroad/orfs:asap7lock --format '{{.Id}}')
-    (cd "$out/merged/win"; ln ../beol.lydrc .; sha256sum -c "$out/$host/input.sha256")
-    (cd "$out/$host/clip"; sha256sum -c "$out/$host/output.sha256")
-    ln "$out/$host/clip/"parent_only_*.lyrdb "$out/merged/win/"
-    mv "$out/merged/win/beol.lydrc" "$out/$host/beol.input.lydrc"
+    if [[ $shard == b ]]; then
+        host=$1
+        [[ $host == epyc8 ]] && remote="$remote-b"
+    fi
+    if [[ $shard == assembly_* ]]; then
+        [[ ${2:-local} == distributed ]] || continue
+        remote="$lane/t74-assembled-deck"
+        [[ $shard == assembly_b ]] && host=epyc9
+    fi
+    mkdir -p "$out/part-$shard"
+    rsync -a -e "ssh -o ConnectTimeout=90" "$host:$remote/" "$out/part-$shard/"         --include /input.sha256 --include /output.sha256 --include /image.txt         --include /parent-deck.otrun.log --include /assembled-deck.otrun.log --include /clip/ --include '/clip/*.lyrdb' --exclude '*'
+    report_log=parent-deck.otrun.log
+    [[ $shard == assembly_* ]] && report_log=assembled-deck.otrun.log
+    grep -q "^ot-run: RAN on $host .*exit 0$" "$out/part-$shard/$report_log"
+    cmp "$out/part-$shard/image.txt" <(docker image inspect openroad/orfs:asap7lock --format '{{.Id}}')
+    (cd "$out/merged/win"; ln ../beol.lydrc .; sha256sum -c "$out/part-$shard/input.sha256")
+    (cd "$out/part-$shard/clip"; sha256sum -c "$out/part-$shard/output.sha256")
+    for report in "$out/part-$shard/clip/"*.lyrdb; do
+        [[ -s "$out/merged/win/${report##*/}" ]] || ln "$report" "$out/merged/win/"
+    done
+    mv "$out/merged/win/beol.lydrc" "$out/part-$shard/beol.input.lydrc"
 done
 python3 - "$out/merged/win" <<'PY'
 import sys

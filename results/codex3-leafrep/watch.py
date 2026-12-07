@@ -148,10 +148,11 @@ while True:
         if time.monotonic() - last_report >= 1200:
             lines = []
             for host, arm, data in state:
-                summary = ", ".join(f"{name} {entry['unit']} {entry['status'].split(': ', 1)[-1]}" for name, entry in data["units"].items())
-                progress = " / ".join(data["progress"])
-                route = f" official router DRC {data['router']}." if data["router"] is not None else ""
-                lines.append(f"{host} {arm} {summary}. {progress}{route}")
+                live = [(name, entry["unit"]) for name, entry in data["units"].items()
+                        if entry["status"] == "active or queued"]
+                if live:
+                    summary = ", ".join(f"{name} {unit}" for name, unit in live)
+                    lines.append(f"{host} {arm} {summary}")
             timing_rows = []
             for host, arm, data in state:
                 result = data["stage2"]
