@@ -25,6 +25,17 @@ if [ -z "${OT_S2Q_SG:-}" ] && ! docker ps -q >/dev/null 2>&1 && command -v sg >/
   export OT_S2Q_SG=1
   exec sg docker -c "$(printf '%q ' bash "$0" "$@")"
 fi
+# SEALED-JOB SNAPSHOT (AUTO-CLOSE2 12-07): ot-job deletes a finished job folder whatever holds it, so a stage 2 queued on
+# <...>/ot-jobs/<job>/work later found no config.mk / constraint.sdc / database (sle_st_a_v1, leaf t27 at 15:13 UTC).  Take a
+# hard-link copy (no disk; the copy is made while the job still runs) and work on that.
+case "$K" in
+  */ot-jobs/*)
+    if [ -f "$K/config.mk" ]; then
+      S=$(dirname "${K%/ot-jobs/*}/x")/AUTO-CLOSE/snap/$(basename "$(dirname "$K")")
+      if [ ! -d "$S" ]; then mkdir -p "$(dirname "$S")" && { cp -al "$K" "$S" 2>/dev/null || { rm -rf "$S"; cp -a "$K" "$S"; }; }; fi
+      if [ -f "$S/config.mk" ]; then echo "STAGE2-QUEUE sealed job dir: working on the snapshot $S"; K=$S; cd "$K" || exit 2; fi
+    fi ;;
+esac
 B=$(ls -d "$K"/run/results/*/*/base 2>/dev/null | head -1)
 if [ -z "$B" ] || { [ ! -f "$B/6_final.odb" ] && [ ! -f "$B/5_route.odb" ]; }; then echo "STAGE2-QUEUE no routed database under $K/run/results"; exit 2; fi
 N=$(basename "$(dirname "$B")")

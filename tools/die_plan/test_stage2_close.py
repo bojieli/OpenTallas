@@ -560,3 +560,19 @@ def test_broken_nets_only_for_drt0206():
 def test_eco_route_ceiling_is_the_kits():
     assert HR.max_routing_layer("export MIN_ROUTING_LAYER = M2\nexport MAX_ROUTING_LAYER = M7\noverride export MAX_ROUTING_LAYER = M5\n") == "M5"
     assert HR.max_routing_layer("export OT_MAXWIRE_UM ?= $(MAX_ROUTING_LAYER)") is None
+
+
+def test_queue_snapshots_a_sealed_job_kit(tmp_path):
+    kit = tmp_path / "ot-jobs" / "job-1" / "work"
+    base = kit / "run" / "results" / "asap7" / "d" / "base"
+    base.mkdir(parents=True)
+    (kit / "config.mk").write_text("x")
+    (base / "6_final.odb").write_text("db")
+    (kit / "s2close").mkdir()
+    (kit / "s2close" / "S2CLOSE.json").write_text("{}")
+    r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60,
+                       env={"PATH": "/usr/bin:/bin", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path)})
+    snap = tmp_path / "AUTO-CLOSE" / "snap" / "job-1"
+    assert r.returncode == 0 and str(snap) in r.stdout
+    shutil.rmtree(kit)
+    assert (snap / "config.mk").is_file() and (snap / "run/results/asap7/d/base/6_final.odb").read_text() == "db"
