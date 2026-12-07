@@ -96503,3 +96503,10 @@ epyc14: ok
 - 2026-12-07 12:30 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t17 attempt_5: class=V-STARVED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t17.attempt_5.epyc7.1796675345
 - 2026-12-07 12:31 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): ot_s81sl_leaf__t40__clf8bbdae1 5_2_route [DRT] epyc7: fell < 70 % from iteration 3 to 6: 1000 -> 711; render epyc7:/srv/opentallas-scratch2/claude/noprog-review/smell_review/dpkit-ot_s81sl_leaf__t40__clf8bbdae1-222-5_2_route-1207-1230PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-07 12:31 PST [FLEET-TOOLS watcher] pass 120:
+  epyc7 2026-12-07 20:30:52 containers=40 lowered=0 restored=0 held_low=0 raised=0 held_high=17 apply=True 196.36 
+  epyc8 2026-12-07 20:31:02 containers=65 lowered=0 restored=0 held_low=1 raised=0 held_high=14 apply=True 251.45 
+  epyc9 2026-12-07 20:31:07 containers=36 lowered=0 restored=0 held_low=0 raised=0 held_high=17 apply=True 202.04 
+  epyc10 2026-12-07 20:31:14 containers=55 lowered=0 restored=0 held_low=1 raised=0 held_high=20 apply=True 209.98 
+  epyc13 2026-12-07 20:31:19 containers=28 lowered=0 restored=0 held_low=0 raised=0 held_high=8 apply=True 130.43 
+- 2026-12-07 12:31 PST RENDER [SMELL-WATCH -> KV-DISPATCH; cc COORD] 1 checkpoint render(s) started: so_1259036_short_fe842dded5 PLACE-GP on epyc9: epyc9:/srv/opentallas-scratch2/claude/KV-DISPATCH/s14_hgi/kv3_hgi_v2__cl2862d491/vis_review/place-gp-1207-1230PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
