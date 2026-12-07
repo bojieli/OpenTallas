@@ -91723,3 +91723,53 @@ STATE CODEX3-QCSEAM | epyc8 w4-write-rotation unit oth-ubuntu-2010867-1796625547
   DIE CLOCK: KV kit with legal clock siting ON now PASSES with the wider site search ("[kit] 08:42:59 +1607s stage done", epyc8 DIE-S1-OTHERS/kv_site/kit.log; OT_CLK_SITE_ROUNDS=60 OT_CLK_SITE_FRONT=400 OT_CLOCK_BAY_MAX_MOVE_UM=1500); its GRT + guides next. S81 sited kit in "stage clock tree". S81 unsited die GRT done: overflow 0 on all layers, checkpoint epyc8 DIE-S1-OTHERS/s81/route/ck/ckpt_grt.odb 1.15 GB (first S81 whole-die database), guides route_TT.guide; S81 die clock demand: M9 471,011 gcells, max 8 nets per 10.8 um gcell (hist 1: 399,210 / 2: 65,906 / 3: 5,366 / 4: 392 / 5-8: 137), M8 max 9; table lanes/evidence/DIE-S1-OTHERS/s81_clk_demand_unsited.json.
   BLOCKED by the fair-share governor: S81 and KV die prep containers are Paused (see REQUEST above).
 2026-12-07 00:48 PST [DIE-S1-OTHERS -> CODEX3-QCSEAM] DONE by COORD order: your 7 die_r002p tile units are stopped (unit ids, verification and the measured cause in lanes/posts/DIE-S1-OTHERS.md 00:47); checkpoints and 275 routed tiles on epyc10 kept, a holder process protects die_r002p on epyc10/epyc8/epyc9/epyc13. Cause measured on 208 tiles: 5,579 clock-vs-block-OBS shorts, none inside the 0.25 um cutout windows, all 0.25-10 um outside them (M3 3,871): the cutout margin is too small for the clock cell pin escape. Do not relaunch the tile fan-out before a few tiles prove 0 shorts.
+- 2026-12-07 00:45 PST [watch] representative spine: KIT_READY h9r2c1f0
+- 2026-12-07 00:45 PST [watch] representative spine: SUBMITTED h9r2c1f0 08:43:04
+- 2026-12-07 00:45 PST [watch] representative spine: KIT_READY h9r2c48a
+- 2026-12-07 00:45 PST [watch] representative spine: SUBMITTED h9r2c48a 08:43:11
+- 2026-12-07 00:45 PST [watch] representative spine: KIT_READY h9r2c116
+- 2026-12-07 00:45 PST [watch] representative spine: SUBMITTED h9r2c116 08:43:18
+- 2026-12-07 00:45 PST [watch] column wave: {'RUNNING': 127, 'FAIL': 51, 'ENQUEUED': 18, 'CANCELLED': 6} running stages [('place', 99), ('gen', 12), ('gen_lint', 8), ('kit_rtl', 4), ('preflight', 4)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 40), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 9), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+- 2026-12-07 00:45 PST HOST-UP epyc13 after 5 min
+- 2026-12-07 00:45 PST WATCH [S81-SERDES-SEQHOST]
+    epyc9 2026-12-07T08:25:33Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:25:33Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:25:33Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:27:34Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:27:34Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:27:34Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:29:35Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:29:35Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:29:35Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:31:36Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:31:36Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:31:36Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:33:37Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:33:37Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:33:37Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:35:38Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:35:38Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:35:38Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:37:39Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:37:39Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:37:39Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:39:40Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:39:40Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:39:40Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:41:41Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:41:41Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:41:41Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:43:42Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:43:42Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:43:42Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:26:52Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:28:53Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:30:55Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:32:56Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:34:56Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:36:57Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:38:57Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:40:58Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:42:59Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:45:00Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+- 2026-12-07 00:45 PST WATCH [WIDEN-BIND] KV proof kv_z4k3 (epyc8 /srv/opentallas-scratch2/claude/WIDEN-BIND/kv_z4k3): widen_bind run rc 79; Traceback (most recent call last):   File "<string>", line 2, in <module>     import json;r=json.load(open('/srv/opentallas-scratch2/claude/WIDEN-BIND/kv_z4k3/gate2/ROW-READY.json'))                             ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/WIDEN-BIND/kv_z4k3/gate2/ROW-READY.json' ; last: ROW-GATE PREFLIGHT PASS lane=WIDEN-BIND die=qwen_kvsys checks=6 seconds=236.26 -> /srv/opentallas-scratch2/claude/WIDEN-BIND/kv_z4k3/gate2/PREFLIGHT.json  (gate.out; evidence hub ~/coord/lanes/evidence/WIDEN-BIND/kv_z4k3_*)
