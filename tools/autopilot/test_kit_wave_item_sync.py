@@ -174,3 +174,20 @@ def test_oversize_bind_uses_sealed_local_recovery_before_existing_tar(tmp_path, 
         {"snapshot": "abc", "files": 6} if host == "epyc8" else {"error": "no verified snapshot"})
     assert sorted(KW.sync_item_inputs(ap, c)) == [("epyc10", P, "epyc7"), ("epyc8", P, "epyc7")]
     assert len(ap.cmds) == 1 and "tar" in ap.cmds[0][-1] and "300" in ap.cmds[0][-1]
+
+
+def test_local_bind_recovery_sees_healthy_donor_absent_from_missing_map(tmp_path, monkeypatch):
+    monkeypatch.setattr(KW, "_heal_path", lambda: str(tmp_path / "heal.json"))
+    c = cfg()
+    c["dies"]["s81"]["item_inputs"] = {"t62": {"kit_rtl": {"bind_out": P}}}
+    del c["_item_incomplete"]["epyc7"]  # healthy hosts have no row in the actual missing-only scan
+    ap = AP()
+    donors = []
+    def rpy(host, *args, **kwargs):
+        donors.append(host)
+        return {"completion": {"bind_report.json": "test"}}
+    ap.rpy = rpy
+    ap.rpy_detached = lambda *args, **kwargs: {"snapshot": "abc", "files": 6}
+    assert sorted(KW.sync_item_inputs(ap, c)) == [("epyc10", P, "epyc7"), ("epyc8", P, "epyc7")]
+    assert donors == ["epyc7"]
+    assert not ap.cmds

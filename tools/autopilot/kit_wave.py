@@ -7048,20 +7048,18 @@ print("AP_JSON " + json.dumps(result))
 """
 
 
-def local_bind_rehydrate(AP, die_cfg, item, path, source, target, donors):
-    override = (die_cfg.get("item_inputs") or {}).get(item) or {}
-    bind_out = (override.get("kit_rtl") or {}).get("bind_out")
-    if path != bind_out:
-        return {}
-    key = source, path
-    if key not in donors:
-        donors[key] = AP.rpy(source, BIND_REHYDRATE_PROBE, {"path": path, "max_mb": ITEM_SYNC_MAX_MB}, timeout=15)
-    completion = donors[key].get("completion")
-    if not completion:
-        return {}
-    tag = hashlib.sha256(json.dumps([path, completion], sort_keys=True).encode()).hexdigest()[:24]
-    return AP.rpy_detached(target, BIND_REHYDRATE_PROBE, {"path": path, "completion": completion},
-                           "bind-rehydrate-" + tag, timeout=20)
+def local_bind_rehydrate(AP, path, sources, target, donors):
+    for source in sources:
+        key = source, path
+        if key not in donors:
+            donors[key] = AP.rpy(source, BIND_REHYDRATE_PROBE, {"path": path, "max_mb": ITEM_SYNC_MAX_MB}, timeout=15)
+        completion = donors[key].get("completion")
+        if completion:
+            tag = hashlib.sha256(json.dumps([path, completion], sort_keys=True).encode()).hexdigest()[:24]
+            result = AP.rpy_detached(target, BIND_REHYDRATE_PROBE, {"path": path, "completion": completion},
+                                     "bind-rehydrate-" + tag, timeout=20)
+            return dict(result, source=source)
+    return {}
 
 
 def sync_item_inputs(AP, cfg, run=None):
@@ -7112,14 +7110,24 @@ def sync_item_inputs(AP, cfg, run=None):
                     if heal_blocked(tries, hk):
                         heal_stop_note(AP, tries, hk, "ITEM-SYNC %s/%s %s on %s" % (die, item, p, h))
                         continue
-                    src = next((g for g in sorted(inc) if g != h and g in (cfg["dies"][die].get("gen_hosts") or [])
-                                and p not in str((inc[g].get(die) or {}).get(item) or "")), None)
-                    if not src:
+                    die_cfg = cfg["dies"][die]
+                    missing_hosts = {g for g, by_die in inc.items()
+                                     if p in str((by_die.get(die) or {}).get(item) or "")}
+                    gen_hosts = die_cfg.get("gen_hosts") or []
+                    src = next((g for g in sorted(inc) if g != h and g in gen_hosts and g not in missing_hosts), None)
+                    override = (die_cfg.get("item_inputs") or {}).get(item) or {}
+                    bind_sources = []
+                    if local_rehydrate and sp == (override.get("kit_rtl") or {}).get("bind_out"):
+                        # The incomplete map contains only failing hosts. A healthy donor
+                        # still qualifies when its direct finalized bind probe succeeds.
+                        bind_sources = [g for g in dict.fromkeys([src, *gen_hosts, die_cfg.get("gen_host")])
+                                        if g and g != h and g not in missing_hosts]
+                    if not src and not bind_sources:
                         continue
                     attempted.add((h, sp))
                     restored = {}
-                    if local_rehydrate:
-                        restored = local_bind_rehydrate(AP, cfg["dies"][die], item, sp, src, h, donors)
+                    if bind_sources:
+                        restored = local_bind_rehydrate(AP, sp, bind_sources, h, donors)
                         if restored.get("pending"):
                             continue
                         if restored.get("snapshot"):
@@ -7130,6 +7138,8 @@ def sync_item_inputs(AP, cfg, run=None):
                                    f"{restored['error'][:240]}")
                     rc = 0
                     if not restored.get("snapshot"):
+                        if not src:
+                            continue
                         q = shlex.quote(sp)
                         pipe = (f"{' '.join(ssh)} {src} 'test -e {q} && [ $(du -sm {q} | cut -f1) -le {ITEM_SYNC_MAX_MB} ] && "
                                 f"tar -C / --hard-dereference -cf - {shlex.quote(sp.lstrip('/'))}' | "
@@ -7150,7 +7160,7 @@ def sync_item_inputs(AP, cfg, run=None):
                         tries.pop(bk, None)
                         tries.pop(bk + "#n", None)
                     heal_count(tries, hk)
-                    done.append((h, p, src))
+                    done.append((h, p, restored.get("source") if restored.get("snapshot") else src))
     heal_prune(tries, live)
     heal_tries_save(tries)
     return done
