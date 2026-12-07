@@ -961,3 +961,6 @@
 - 2026-12-06 20:07 PST HOST-UP epyc8 after 5 min
 - 2026-12-06 20:10 PST HOST-UP epyc8 after 7 min
 - 2026-12-06 20:10 PST HOST-UP epyc8 after 7 min
+- 2026-12-06 20:12 PST HOST-DOWN epyc10 since 12-07 04:11 UTC: Connection to 185.8.107.162 port 22 timed out
+- 2026-12-06 20:12 PST HOST-DOWN epyc10 since 12-07 04:11 UTC: Connection to 185.8.107.162 port 22 timed out
+- 2026-12-06 20:12 PST HOST-DOWN epyc10 since 12-07 04:11 UTC: Connection to 185.8.107.162 port 22 timed out

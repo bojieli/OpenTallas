@@ -88099,3 +88099,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-06 20:11 PST ALERT NO-ADVANCE qwen_kvsys: 10 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_pv_v6 x2@gen_lint, kv3_pv_v1e x2@place, kv3_pc_v1__cl4ea58a5c__r8afe1e027 x2@place)
 2026-12-07T04:11:46Z WATCH full die: verified 766 / 775, failed 1 (t25_27 ); live pids: 4035440 4128619 ; tile_results.json no; merge.admission: 
 - 2026-12-06 20:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 569 unsigned rows, 127 changed since 2026-12-06 19:12, 0 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
+- 2026-12-06 20:12 PST HOST-DOWN epyc10 since 12-07 04:11 UTC: Connection to 185.8.107.162 port 22 timed out
