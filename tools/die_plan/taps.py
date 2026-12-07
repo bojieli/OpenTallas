@@ -316,7 +316,12 @@ def _kmedian_seeds(pts):
 def _kmedians(pts, k, iters=25, *, initial=None):
     cen = list(islice(_kmedian_seeds(pts), max(1, k))) if initial is None else list(initial)
     xy = None
-    if len(pts) >= 128 and all(type(x) is float and math.isfinite(x) and abs(x) < 1e100 for p in pts for x in p):
+    if len(pts) >= 128 and all(
+        _plain(value) and abs(value) < 1e100
+        for positions in (pts, cen)
+        for point in positions
+        for value in point
+    ):
         try:
             import numpy as np
         except ImportError:
