@@ -337,26 +337,7 @@
     "kv3_hgi_v6": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
     "kv3_hgi_v7": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
     "kv3_hgi_v8": "KV-DISPATCH 12-07 R15 (2): hgi waits for its 14-layer representative to route; no automatic retry of unchanged inputs (kit_rtl RETRY-INFRA looped 9-11x). owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc__cl254f2e73__r872e39b5a": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc__cl254f2e73__r8b421e514": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc__cl5a95b461__r882954158": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl23f6a148": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl4ea58a5c__r828e1c2a5": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl4ea58a5c__r84d0332e1": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl4ea58a5c__r877307f5d": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl4ea58a5c__r884969661": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl4ea58a5c__r8c9cba7ae": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl4ea58a5c__r8ef700d7c": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl7f648944__r817e6c402": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl7f648944__r825eb3cd0": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl7f648944__r8422a4b86": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl7f648944__r87bd89c1f": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl7f648944__r8898d69cf": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl7f648944__r8b2213035": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl7f648944__r8c6505067": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl7f648944__r8e08b358d": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v1__cl7f648944__r8e7d31598": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00",
-    "kv3_pc_v3": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00"
+    "kv3_pc_v1__cl23f6a148": "KV-DISPATCH 12-07 R15(3): one example per family; no new PC wave build until CODEX3-KVPC/g3_early_native_ot6 routes. owner=KV-DISPATCH eta=2026-12-08 12:00"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave",
    "retry_fix": {
@@ -671,7 +652,11 @@
     "kv3_pve@2": "SAME-INPUTS: killed by preflight hook_sources (grt_pg_replay.tcl not staged by the pre-53c33b8f959 generator); fix is in the tools tree, not the design inputs (KV-DISPATCH 12-07)",
     "kv3_hg_v1p5@6": "SAME-INPUTS: FLEET 12-07: preflight hook_sources grt_pg_replay.tcl not staged; tool fix 1864f068140 is on main",
     "kv3_hg_v1p6@6": "SAME-INPUTS: FLEET 12-07: preflight hook_sources grt_pg_replay.tcl not staged; tool fix 1864f068140 is on main",
-    "kv3_hgi_v6@6": "SAME-INPUTS: FLEET 12-07: preflight hook_sources grt_pg_replay.tcl not staged; tool fix 1864f068140 is on main"
+    "kv3_hgi_v6@6": "SAME-INPUTS: FLEET 12-07: preflight hook_sources grt_pg_replay.tcl not staged; tool fix 1864f068140 is on main",
+    "kv3_pc__cl5a95b461__r882954158@4": "SAME-INPUTS: route make exit 137 = killed (infra); PC family released after its example routed (KV-DISPATCH 12-07)",
+    "kv3_pc_v1__cl4ea58a5c__r884969661@4": "SAME-INPUTS: route make exit 137 = killed (infra); PC family released after its example routed (KV-DISPATCH 12-07)",
+    "kv3_pc_v1__cl7f648944__r817e6c402@4": "SAME-INPUTS: route make exit 137 = killed (infra); PC family released after its example routed (KV-DISPATCH 12-07)",
+    "kv3_pc_v1__cl7f648944__r8b2213035@4": "SAME-INPUTS: route make exit 137 = killed (infra); PC family released after its example routed (KV-DISPATCH 12-07)"
    },
    "plan_items_from_allowlist": true,
    "only_items_note": "KW-FIX-4 11:0x (COORD 11:01 KV 10:46 ASK): the 6 plan_c types kv3_pv_v1n..v6n have no OWNERS row (ownership.py census reads physical/die_plan/qwen_kvsys/die_plan.json, not plan_c), so the wave never selected them. only_items = every KV OWNERS item at 11:0x (71) + the 6 n-types, plan_items_from_allowlist true (rows added for plan types). Remove only_items when the census reads plan_c.",
@@ -6599,7 +6584,11 @@
     "kv3_hgi_v6@6:fix=1864f068140",
     "kv3_pc_v1__cl23f6a148@4:fix=1864f068140",
     "kv3_pv_v3@4:fix=1864f068140",
-    "kv3_pv_v7@4:fix=1864f068140"
+    "kv3_pv_v7@4:fix=1864f068140",
+    "kv3_pc__cl5a95b461__r882954158@4:fix=exit137-infra",
+    "kv3_pc_v1__cl4ea58a5c__r884969661@4:fix=exit137-infra",
+    "kv3_pc_v1__cl7f648944__r817e6c402@4:fix=exit137-infra",
+    "kv3_pc_v1__cl7f648944__r8b2213035@4:fix=exit137-infra"
    ],
    "hold_release_on": {
     "kv3_hg*": "event_adopt:KV-D28",
