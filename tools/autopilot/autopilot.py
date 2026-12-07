@@ -4035,7 +4035,10 @@ def queued_wave_review_hold(snapshot, row, event):
     rec = kits.get((die, item, event, kit))
     identity = rec or {"die": die, "item": item, "event": event, "kind": row.get("kind")}
     if not KW.required_route_review(cfg, identity):
-        return None
+        probe = rec or identity
+        if KW.route_review_advisory(die) and rec is not None and (fatal := KW.route_fatal_finding(rec)):
+            return f"WAIT-FORM: route-fatal finding ({fatal})"
+        return KW.explicit_route_hold(cfg, probe)          # typed structural holds (PG / shorts) still apply
     if rec is None:
         return f"WAIT-VISUAL: current wave attempt has no exact kit identity for {kit}"
     return KW.required_route_hold(cfg, rec)

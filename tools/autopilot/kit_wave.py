@@ -18875,6 +18875,8 @@ def family_hold_refused(AP, cfg, st, die, item):
         hit = lambda key: any(fnmatch.fnmatchcase(str(item), p) for p in (f.get(key) or ()))
         if not hit("match") or hit("exempt"):
             continue
+        if f.get("events") and str((((cfg.get("dies") or {}).get(die)) or {}).get("event") or "") not in f["events"]:
+            continue                     # ROUTE-RELEASE 12-06: the hold covers only the named (defective) plan events; a corrected plan's event launches
         lifted = st.setdefault("family_hold_lifted", {})
         if lifted.get(name) == f.get("since"):
             continue
@@ -19352,7 +19354,7 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         return None
     spec_path = jd / "spec.json"
     sp = spec_for(cfg, die, r["item"], hub, r.get("parent_item") or prev.get("parent_item"), kind=r.get("kind") or "type")
-    if required_route_review(cfg, sp):
+    if required_route_review(cfg, sp) or current_wave_type(cfg, sp):     # the geom GRT stays deferred to the route when the review is advisory
         sp["geom_grt_deferred"] = True
     if r.get("_resign"):
         sp["resign"] = True          # FLOW-NOADV-R3: a superseded-signed re-sign pick (PLACE-SETUP-STOP exempt); not an input of any hash
@@ -22541,6 +22543,23 @@ def parse_visual_line(ln):
     return "UNPARSED"
 
 
+# ROUTE-RELEASE 12-06 (OWNER rule 9; "only sign-off blocking defects block a build"): the visual / geometry review is a diagnostic.  It never holds a
+# route or withholds a count.  Only a verdict line that NAMES a route-fatal condition holds:  ROUTE-FATAL(missing-input|inaccessible-pin|unroutable-overlap): <cite>
+ROUTE_FATAL_RE = re.compile(r"\bROUTE-FATAL\((missing-input|inaccessible-pin|unroutable-overlap)\)\s*:\s*(\S[^\n]*)")
+
+
+def route_review_advisory(die):
+    """True: DIE's visual verdicts are advisory (default).  OT_SIGNOFF_PROFILE=legacy, the explicit AP_REQUIRE_VIEWED_WAVE_ROUTE=1 and parked hbm keep the old holds."""
+    return minimal_profile() and die != "hbm" and not strict_wave_route_review(die)
+
+
+def route_fatal_finding(rec):
+    """'<class>: <cite>' of the newest verdict line of this row attempt when it names a route-fatal condition, else ''"""
+    visual_verdicts()
+    key = (rec.get("die"), rec.get("item"), int(rec.get("attempt") or 0))
+    return (_VISUAL_CACHE.get("fatal") or {}).get(key) or ""
+
+
 def visual_verdicts():
     """{(die, item, attempt): verdict} of lanes/GEOM-REVIEW.md (the last line per row attempt wins), cached by mtime.
     Row-attempt verdict lines that do not parse are kept in _VISUAL_CACHE['unparsed'] (visual_parse_warn logs them)."""
@@ -22548,7 +22567,7 @@ def visual_verdicts():
         if p.exists():
             break
     else:
-        _VISUAL_CACHE.update(mtime=None, v={}, ts={}, exact={}, viewed={}, viewed_ts={}, auto={}, auto_ts={}, unparsed=[])
+        _VISUAL_CACHE.update(mtime=None, v={}, ts={}, exact={}, viewed={}, viewed_ts={}, auto={}, auto_ts={}, unparsed=[], fatal={})
         return {}
     try:
         st = p.stat()
@@ -22556,6 +22575,7 @@ def visual_verdicts():
         if _VISUAL_CACHE["mtime"] != mt:
             v, ts, exact, viewed, viewed_ts, bad = {}, {}, {}, {}, {}, []
             auto, auto_ts = {}, {}
+            fatal = {}
             for ln in p.read_text(errors="replace").splitlines():
                 r = parse_visual_line(ln)
                 if r == "UNPARSED":
@@ -22563,6 +22583,8 @@ def visual_verdicts():
                 elif r:
                     v[r[:3]] = r[3]
                     ts[r[:3]] = verdict_line_ts(ln)
+                    m = ROUTE_FATAL_RE.search(ln) if r[3] in ("BAD", "ISSUES") else None
+                    fatal[r[:3]] = f"{m[1]}: {m[2][:200]}" if m else ""
                     if kit := re.search(r"(?:^|\s)kit=([^\s`]+)", ln):
                         location = kit[1].rstrip(".,;")
                         key = (*r[:3], location)
@@ -22573,7 +22595,7 @@ def visual_verdicts():
                         else:
                             auto[key] = r[3]
                             auto_ts[key] = ts[r[:3]]
-            _VISUAL_CACHE.update(mtime=mt, v=v, ts=ts, exact=exact, viewed=viewed, viewed_ts=viewed_ts, auto=auto, auto_ts=auto_ts, unparsed=bad)
+            _VISUAL_CACHE.update(mtime=mt, v=v, ts=ts, exact=exact, viewed=viewed, viewed_ts=viewed_ts, auto=auto, auto_ts=auto_ts, unparsed=bad, fatal=fatal)
     except OSError:
         pass
     return _VISUAL_CACHE["v"]
@@ -22646,7 +22668,7 @@ def signoff_visual_gate(ap_dir, job):
     if not visual_signoff_gated(cfg, rec):
         return "", ""
     s, v = visual_signoff_state(cfg, rec)
-    if s == "accept" or (visual_gate_mode(cfg) == "advisory" and v != "BAD"):
+    if s == "accept" or (visual_gate_mode(cfg) == "advisory" and (v != "BAD" or not visual_reject_holds(rec, v))):
         return "", ""                    # R-MINIMAL: no verdict / ISSUES = counted now (sample reviewed after sign-off)
     if s == "reject":
         return "reject", (f"archive withheld: visual verdict {v} for {rec['die']}/{rec['item']} attempt {rec.get('attempt')} "
@@ -22691,7 +22713,10 @@ def auto_geom_passed(rec):
 
 
 def visual_reject_holds(rec, verdict):
-    """True when a rejecting verdict holds this row: BAD always; ISSUES only without an AUTO-GEOM PASS (VISUAL-NOBLOCK)"""
+    """True when a rejecting verdict holds this row.  Advisory dies (ROUTE-RELEASE 12-06): only a route-fatal finding.  Legacy / strict / hbm: BAD always;
+    ISSUES only without an AUTO-GEOM PASS (VISUAL-NOBLOCK)"""
+    if route_review_advisory(rec.get("die")):
+        return verdict in VISUAL_REJECT and bool(route_fatal_finding(rec))
     return verdict == "BAD" or (verdict in VISUAL_REJECT and not auto_geom_passed(rec))
 
 
@@ -22881,9 +22906,11 @@ def current_wave_type(cfg, rec, *, include_adopted=False):
 
 
 def required_route_review(cfg, rec):
-    """Require independent actual placement review for current Wave types on the active dies."""
+    """Require independent actual placement review for current Wave types on the active dies (ROUTE-RELEASE 12-06: never on an advisory die)."""
     die = rec.get("die")
     d = (cfg.get("dies") or {}).get(die) or {}
+    if route_review_advisory(die):
+        return False
     return (current_wave_type(cfg, rec) or strict_wave_route_review(die)
             or ((d.get("review_before_route") or {}).get("required") is True
                 and review_before_route(cfg, rec)))
@@ -22961,6 +22988,8 @@ def route_hold_reason(cfg, rec):
 
 def _route_hold_reason(cfg, rec):
     """A die-owned hold on new ROUTE submissions, never on an admitted unit."""
+    if route_review_advisory(rec.get("die")) and (fatal := route_fatal_finding(rec)):
+        return f"WAIT-FORM: route-fatal finding in lanes/GEOM-REVIEW.md for this attempt ({fatal})"
     review_required = required_route_review(cfg, rec)
     if review_required:
         if why := required_route_hold(cfg, rec):
