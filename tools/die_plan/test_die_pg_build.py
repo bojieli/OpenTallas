@@ -204,3 +204,38 @@ def test_verification_fails_closed():
     assert P.verify_failures({"a": good}) == []                      # no real metal under a rect alone does not stop it
     bad = P.verify_failures({"a": good, "b": dict(same=9, other=1, no_real=0), "c": None})
     assert len(bad) == 2 and bad[0].startswith("b:") and "OTHER" in bad[0] and bad[1] == "c: no real-pin entry"
+
+
+def domain_plan():
+    p = plan()
+    p["die"]["pg"]["domains"] = [
+        {"name": "phy_a", "nets": ["VDDPHY", "VSS"], "rect_um": [0, 0, 10, 10]},
+        {"name": "phy_b", "nets": ["VDDPHY", "VSS"], "rect_um": [20, 0, 30, 10]},
+        {"name": "phy_sw", "nets": ["VDDPHY_SW", "VSS"], "rect_um": [40, 0, 50, 10]},
+        {"name": "core_island", "nets": ["VDD", "VSS"], "rect_um": [60, 0, 70, 10]}]
+    return p
+
+
+def test_plan_domain_nets():
+    assert P.plan_domain_nets(domain_plan()) == {"VDDPHY": ["phy_a", "phy_b"], "VDDPHY_SW": ["phy_sw"]}
+    assert P.plan_domain_nets(plan()) == {} and P.plan_domain_nets(None) == {}
+
+
+def test_domain_with_two_power_nets_is_refused():
+    p = domain_plan()
+    p["die"]["pg"]["domains"][0]["nets"] = ["VDDPHY", "VDDIO", "VSS"]
+    with pytest.raises(P.PgError, match="one power net"):
+        P.plan_domain_nets(p)
+    p["die"]["pg"]["domains"][0]["nets"] = ["VDDPHY"]
+    with pytest.raises(P.PgError, match="one power net"):
+        P.plan_domain_nets(p)
+
+
+def test_supply_class():
+    dn = P.plan_domain_nets(domain_plan())
+    assert P.supply_class("m", "VDD", dn) == "core" and P.supply_class("m", "VSS", dn) == "core"
+    assert P.supply_class("kv3_sys_SD_v1_part", "VDDPHY", dn) == "domain"
+    with pytest.raises(P.PgError, match="nor a die.pg.domains net"):
+        P.supply_class("m", "VDDX", dn)
+    with pytest.raises(P.PgError, match="give the plan"):          # without a plan a domain pin still stops the run
+        P.supply_class("kv3_sys_SD_v1_part", "VDDPHY", {})

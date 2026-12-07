@@ -6,6 +6,12 @@ read_db $::env(PG_GC_IN)
 set b [ord::get_db_block]
 add_global_connection -net {VDD} -inst_pattern {.*} -pin_pattern {^VDD$} -power
 add_global_connection -net {VSS} -inst_pattern {.*} -pin_pattern {^VSS$} -ground
+# die.pg.domains supplies written by die_pg_build.py (special POWER nets other than VDD: VDDPHY ...): one rule each
+foreach n [$b getNets] {
+  if {[$n isSpecial] && [$n getSigType] eq "POWER" && [$n getName] ne "VDD"} {
+    add_global_connection -net [$n getName] -inst_pattern {.*} -pin_pattern "^[$n getName]\$" -power
+  }
+}
 set prot {}
 foreach i [$b getInsts] { if {[$i isDoNotTouch]} { lappend prot $i; $i setDoNotTouch 0 } }
 global_connect

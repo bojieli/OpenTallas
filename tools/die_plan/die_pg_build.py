@@ -15,8 +15,14 @@ directly in OpenDB (HEAD die: 8,211 M8 + 1,024 M9 stripes, 4.2 M M8-M9 and 2.4 M
             rectangle to the same-net M8 stripes it crosses (first, every K-th, last; all of them when only one or two).
   then      the reservation obstructions are removed.  die_pg_build_gc.tcl (run next) stores the global-connect rules and
             connects every supply ITerm.  die_pg_macro_psm.tcl is the macro-only PSM diagnostic of the result.
-It does NOT power cells outside block supply pins (die-level standard cells are only listed), does not build the plan's
-die.pg.domains grids, and is not the sign-off check (pg_connectivity.py).  Block supply pins that get no via are counted.
+  domains   (DIE-S1-OTHERS 12-07, needs the plan) a block supply pin named after a die.pg.domains power net (VDDPHY, VDDPHY_SW,
+            ...: S81 SerDes windows, KV sys PHYs) is NOT core VDD: it gets its own special POWER net and block terminal, its
+            ITerms are connected by die_pg_build_gc.tcl, and it gets NO die metal and no via (never relabelled to VDD; the
+            VSS pins of the same block are strapped as usual).  stats domain_nets lists masters / instances / rectangles.
+            Without a plan (or for a name the plan does not declare) such a pin stops the run, as before.
+It does NOT power cells outside block supply pins (die-level standard cells are only listed), does not build the METAL of the
+plan's die.pg.domains grids (the domain nets stay open at die level and pg_connectivity says so), and is not the sign-off check
+(pg_connectivity.py).  Block supply pins that get no via are counted.
 
   PG_IN=merged.odb PG_OUT=pg_geom.odb PG_STATS=pg_stats.json [PG_K=8] [PG_EXTRA_CUTS=cuts.json] [PG_PLAN=die_plan.json]
       [PG_KEEP_OTHER=1] [PG_REAL_PINS=real_pg_pins.json [PG_REAL_PINS_MODE=override]] openroad -no_init -python -exit die_pg_build.py
@@ -104,6 +110,35 @@ def plan_rows(plan):
     if missing:
         raise PgError("plan: die.pg.grid has no row for %s" % ", ".join(missing))
     return rows
+
+
+def plan_domain_nets(plan):
+    """{power net: [domain name, ...]} of the die.pg.domains supplies of a die plan that are not the core VDD.  Every domain
+    must name exactly one power net next to VSS (the form of the S81 / KV plans); anything else is refused, not guessed."""
+    out = {}
+    try:
+        domains = (plan["die"]["pg"].get("domains") or []) if plan else []
+        for d in domains:
+            nets = list(d["nets"])
+            power = [n for n in nets if n != "VSS"]
+            if "VSS" not in nets or len(power) != 1:
+                raise PgError("plan: die.pg.domains %s nets %s are not one power net + VSS" % (d.get("name"), nets))
+            if power[0] != "VDD":
+                out.setdefault(power[0], []).append(d.get("name"))
+    except (KeyError, TypeError, AttributeError) as e:
+        raise PgError("plan: unusable die.pg.domains (%r)" % (e,))
+    return out
+
+
+def supply_class(master, pin, domain_nets):
+    """'core' for VDD / VSS, 'domain' for a declared domain power net; any other supply pin name stops the run"""
+    if pin in NETS:
+        return "core"
+    if pin in domain_nets:
+        return "domain"
+    raise PgError("%s: supply pin %s is neither VDD nor VSS%s" % (
+        master, pin, " nor a die.pg.domains net (%s)" % ", ".join(sorted(domain_nets)) if domain_nets
+        else " (give the plan to accept die.pg.domains nets)"))
 
 
 def _lattice_of(layer, width, centres, row):
@@ -431,7 +466,8 @@ def build(a):
         raise PgError("%d dbu per um: this tool's dimensions are in 1 nm units" % blk.getDbUnitsPerMicron())
     L = {n: tech.findLayer(n) for n in ("M7", "M8", "M9")}
     log("read", W, H)
-    for n in NETS:
+    domain_nets = plan_domain_nets(plan)
+    for n in NETS + tuple(sorted(domain_nets)):
         if blk.findNet(n) is not None:
             raise PgError("the database already has a net %s" % n)
 
@@ -578,12 +614,18 @@ def build(a):
     unpowered, unp_all = [], []
     hbin = collections.Counter()
     nrect = 0
+    dom_stats = {}
     for i in macros:
         f, mn = place(i), i.getMaster().getName()
         pg = override.get(mn) or master_info(i.getMaster())[0]
         for pin, shapes in pg.items():
-            if pin not in NETS:
-                raise PgError("%s: supply pin %s is neither VDD nor VSS" % (mn, pin))
+            if supply_class(mn, pin, domain_nets) == "domain":
+                d = dom_stats.setdefault(pin, dict(domains=domain_nets[pin], masters=collections.Counter(), instances=0,
+                                                   m7_rects=0, die_metal="none"))
+                d["masters"][mn] += 1
+                d["instances"] += 1
+                d["m7_rects"] += sum(1 for ln, _r in shapes if ln == "M7")
+                continue
             rects = []
             for ln, r in shapes:
                 if ln != "M7":
@@ -636,6 +678,16 @@ def build(a):
             bp = odb.dbBPin_create(bt)
             odb.dbBox_create(bp, L["M9"], lat9.centre(q) - hw9, 0, lat9.centre(q) + hw9, H)
             bp.setPlacementStatus("FIRM")
+    for n in sorted(dom_stats):                             # domain supplies: a net and a terminal, no die metal
+        x = odb.dbNet_create(blk, n)
+        x.setSigType("POWER")
+        x.setSpecial()
+        bt = odb.dbBTerm_create(x, n)
+        bt.setSigType("POWER")
+        bt.setIoType("INOUT")
+        dom_stats[n]["masters"] = dict(dom_stats[n]["masters"])
+    if dom_stats:
+        log("domain supply nets WITHOUT die metal", {n: (d["instances"], d["m7_rects"]) for n, d in dom_stats.items()})
     for q in range(lat9.count):
         odb.dbSBox_create(sw[lat9.net(q)], L["M9"], lat9.centre(q) - hw9, 0, lat9.centre(q) + hw9, H, "STRIPE")
     nseg = 0
@@ -673,7 +725,7 @@ def build(a):
                  v78=len(v78), v78_wide=sum(1 for v in v78 if v[3]), K=a.k, supply_pin_rects=nrect,
                  pin_stats={k: dict(v) for k, v in pin_stats.items()}, pin_pieces_without_via=tot_bad,
                  unpowered_examples=unpowered[:200], grid_components=comp_n, reservations_removed=len(used),
-                 std_cells=nstd, std_outside_blocks=std_out, macros=len(macros))
+                 std_cells=nstd, std_outside_blocks=std_out, macros=len(macros), domain_nets=dom_stats)
     if a.real_pins:
         stats["real_pins"] = real_stats
         if a.real_mode == "override":
