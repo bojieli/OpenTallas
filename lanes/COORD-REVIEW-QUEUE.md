@@ -96144,3 +96144,7 @@ FAILED [AUTOPILOT d021865724b7] 2026-12-07 11:04:11 PST AUTOPILOT -> KIT-WAVE-3:
     gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
     gen sle_fw_v3 inactive KW_STAGE bind_plan
 - 2026-12-07 11:08 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 6c24d253bd qwen_kvsys/waiter RESULT FAIL: 1 item(s), no RESULT/ACK from COORD in 40 min: STACK-TOOLS@10:21. COORD: start or assign a lane for this class; this relay does not repeat (class 6c24d253bd).
+- 2026-12-07 11:08 PST KIT-WAVE [s81] -> S81 die owner (COORD): 3 event(s): col_h9_r2__t1__clce45cab5__pv9a22736e route FAIL FLOW (admission-tools: ADMISSION_TOOLS FAIL: admission tool transfer failed after 3 attempts (sources hub); physical runner not started
+ot-run: RAN on epyc14 (unit ot) job 4f447917b326; col_h9_r2__t1__clce45cab5__pvb3f647ea route FAIL FLOW (admission-tools: ADMISSION_TOOLS FAIL: admission tool transfer failed after 3 attempts (sources hub); physical runner not started
+ot-run: RAN on epyc14 (unit ot) job d021865724b7; col_h9_r2__t1__clce45cab5__pv9a22736e LAUNCHED (kw-s81-colh9r2t1clce45cab5pv9a22736-5-70448)
+- 2026-12-07 11:09 PST 10:05 hourly: signed any plan 631 | current 509 (was 631/509 at 09:05; +0/+0). Types signed: S81 72 + 49t HEAD 5 + 26t QC 69 + 102t KV 82 + 10t HBM 90 + 4t. Deferred qc:1, retired kv:15,qc:75,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
