@@ -149,3 +149,9 @@ Larger-die criterion: met by none. Stage-1 flat records in tally 12:00: h10_r1 1
 - All 59 released (24 at ~14:00, 35 now). Free memory then: intel2 455, epyc9 424, epyc13 478, epyc14 432 GB.
 - No databases moved: route clients are unpinned and stage their own inputs (7 routes already run away from their generation host), so a route that cannot be admitted on epyc14 goes to a host with memory. 17 of the first 24 only generate on epyc14.
 - h9_r1 example passes the criterion: 45,702 after pass 0, 1,928 after pass 2.
+
+## 2026-12-07 15:32 PST h10_r0 meets the larger-die criterion
+- Final GRT overflow 1,832 at 50 iterations (pv07945c1e, M2-M8, 13.5 h) and 2,158 at 15 (pvcc166a6d); limit 1,000. Local: vertical cells at x 900-950 y 950-1050, 43 um strip under u_e4_u_e.
+- Layer test: same outline, stack14 signals M2-M12, epyc14 COL-CREDIT/s14_h10r0 (goal grt).
+- Enlarged example: 216 um inserted at y 990 (column 1442.88 x 1537.92), plan copy intel2 COL-CREDIT/h10r0_tall, re-bind on epyc13. Die effect if adopted 33.03 x 26.63 mm (reticle height 26 mm).
+- h10_r0 copies stay held.
