@@ -1,4 +1,4 @@
-# 2026-12-06 22:17 tools/autopilot/stage1_tally.py
+# 2026-12-06 22:46 tools/autopilot/stage1_tally.py
 die	unit	kind	stage1	basis	signed	outline	record	odb_sha256	drc_router	stage	blocker	owner
 S81	bk_sel__t2	type	no		no					none	S81-PG-UNPOWERED	UNOWNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
@@ -7,10 +7,10 @@ S81	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	type	no		no					none	UNCENSUSED/NE
 S81	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h10_r0_p1__t1__cl911743eb	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
-S81	col_h10_r0_p4__t1__pv07945c1e	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	col_h10_r0_p4__t1__pv07945c1e	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
 S81	col_h10_r0_p4__t1__pv5b623e07	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h10_r0_p4__t1__pvc9270d09	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
-S81	col_h10_r0_p4__t1__pvcc166a6d	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
+S81	col_h10_r0_p4__t1__pvcc166a6d	type	no		no					synth	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h10_r0_p4__t1__pvd11cc58b	type	no		no					none	UNCENSUSED/STAGE-FAIL	UNOWNED
 S81	col_h10_r0_p4__t1__pvd8c0565f	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h10_r1__t1__cl95b37463__pv0713a75a	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
@@ -25,18 +25,18 @@ S81	col_h10_r1__t1__cl95b37463__pvce76611c	type	no		no					none	UNCENSUSED/NEVER
 S81	col_h10_r1__t1__cl95b37463__pve28d14fa	type	no		no					cts	UNCENSUSED/UNKNOWN	UNOWNED
 S81	col_h10_r1__t1__cl95b37463__pvf724da2a	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h10_r1__t1__cld01bb4ae	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
-S81	col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	type	yes	EVIDENCE	no		334ca3d849f3411820a6dbc4025e4c1ef2ad2acbeddbabc8a729515b7a1a33c9	15c2c18a979ae3660f9f214b971b02ba9f73b1f2d496f70ac37ea73e56c96f90	0.0			
-S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
-S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
-S81	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
-S81	col_h10_r2__t1__cl1f5d6c2a__pvec003743	type	yes	EVIDENCE	no	PRIVATE-KIT	fd81eaea82625dd41bbac76a306497b104953132f19ce5671a1dd6a77b1a455a	9ab84f518b7767fb42aabdd3a60ade1520f91d8188b573913d7ab27dec36d38a	0.0			
-S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	type	yes	COMPOSED	yes		334ca3d849f3411820a6dbc4025e4c1ef2ad2acbeddbabc8a729515b7a1a33c9	15c2c18a979ae3660f9f214b971b02ba9f73b1f2d496f70ac37ea73e56c96f90	0.0			
+S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	type	yes	COMPOSED	yes							
+S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	type	yes	COMPOSED	yes							
+S81	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	type	yes	COMPOSED	yes							
+S81	col_h10_r2__t1__cl1f5d6c2a__pvec003743	type	yes	COMPOSED	yes		fd81eaea82625dd41bbac76a306497b104953132f19ce5671a1dd6a77b1a455a	9ab84f518b7767fb42aabdd3a60ade1520f91d8188b573913d7ab27dec36d38a	0.0			
+S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	type	yes	COMPOSED	yes							
 S81	col_h10_r2__t1__cl8b686b3e	type	yes	EVIDENCE	no	PRIVATE-KIT	c2df1e5e0fc812add43b1a370345c874a60c541575ed33a8e3a836216deab024	fbe69c7a10191dfc926712793cfe914825a407643e0fada21f5bddb06e41ecd0	0.0			
-S81	col_h10_r2__t1__cl99efd374__pv1619ecc6	type	yes	EVIDENCE	no		5766bfb1d73378be74ecd1e169d9a19924bdc97807065b98bf2b847b3919009e	ad230f163ea8aca39bf12ea09bd6a5dd9bb91049cd8327b45f0caec4a6271fc8	0.0			
-S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
-S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
-S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
-S81	col_h10_r2__t1__clac068e56	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h10_r2__t1__cl99efd374__pv1619ecc6	type	yes	COMPOSED	yes		5766bfb1d73378be74ecd1e169d9a19924bdc97807065b98bf2b847b3919009e	ad230f163ea8aca39bf12ea09bd6a5dd9bb91049cd8327b45f0caec4a6271fc8	0.0			
+S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	type	yes	COMPOSED	yes							
+S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	type	yes	COMPOSED	yes							
+S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	type	yes	COMPOSED	yes							
+S81	col_h10_r2__t1__clac068e56	type	yes	COMPOSED	yes							
 S81	col_h9_r0_p1__t1__pv697f40c9	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h9_r0_p1__t1__pv8c197f8e	type	no		no					cts	UNCENSUSED/STAGE-FAIL	UNOWNED
 S81	col_h9_r0_p1__t1__pva2e3974f	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
@@ -150,7 +150,7 @@ S81	col_h9_r1__t1__cl49d7a23e__pve273b259	type	no		no					none	UNCENSUSED/NEVER-
 S81	col_h9_r1__t1__cl49d7a23e__pve3f8a86c	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h9_r1__t1__cl49d7a23e__pvebe696ff	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
-S81	col_h9_r1__t1__cl49d7a23e__pvfed9fee6	type	no		no					none	UNCENSUSED/STAGE-FAIL	UNOWNED
+S81	col_h9_r1__t1__cl49d7a23e__pvfed9fee6	type	no		no					synth	UNCENSUSED/STAGE-FAIL	UNOWNED
 S81	col_h9_r1__t1__clf32cde8d__pv387d6579	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h9_r1__t1__clf32cde8d__pv48cfde67	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
@@ -162,8 +162,8 @@ S81	col_h9_r2__t1__cl774acf45__pv858fb2ba	type	yes	EVIDENCE	no		351c8633f5735617
 S81	col_h9_r2__t1__cl774acf45__pve3ab90e7	type	yes	EVIDENCE	no		6cb1b5cbe2c96a6aa4bc31a67e3e09ee8f461f0d025a8dd1ef7037e6c2a7c8e6	e3c1449eba8abc9031212f9b04ae618c2e5f7fe42747a6666eea79004ad4c635	0.0			
 S81	col_h9_r2__t1__cl774acf45__pvea45273b	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
 S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
-S81	col_h9_r2__t1__cl87f3ff59	type	no		no					none	UNCENSUSED/NOT-LAUNCHED	UNOWNED
-S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	type	no		no					grt	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__cl87f3ff59	type	no		no					synth	UNCENSUSED/NOT-LAUNCHED	UNOWNED
+S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	type	no		no					route	WAITS-FAMILY-ROUTE	UNOWNED
 S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
 S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
 S81	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
@@ -197,7 +197,7 @@ S81	col_h9_r2__t1__clce45cab5__pv9a22736e	type	no		no					none	UNCENSUSED/NEVER-
 S81	col_h9_r2__t1__clce45cab5__pv9cc104a8	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
 S81	col_h9_r2__t1__clce45cab5__pv9e92407b	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
 S81	col_h9_r2__t1__clce45cab5__pva119e808	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
-S81	col_h9_r2__t1__clce45cab5__pva8c07948	type	no		no					grt	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pva8c07948	type	no		no					route	WAITS-FAMILY-ROUTE	UNOWNED
 S81	col_h9_r2__t1__clce45cab5__pvaa9a1324	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h9_r2__t1__clce45cab5__pvb11188eb	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h9_r2__t1__clce45cab5__pvb3258867	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
@@ -216,7 +216,7 @@ S81	col_h9_r2__t1__clce45cab5__pvf390b1f5	type	no		no					none	WAITS-FAMILY-ROUT
 S81	col_h9_r2__t1__clce45cab5__pvf57acd2b	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h9_r2__t1__clce45cab5__pvf9c773d5	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
 S81	col_h9_r2__t1__clce45cab5__pvfb42a1ad	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
-S81	col_h9_r2__t1__clce45cab5__pvfd79e8b6	type	no		no					none	WAITS-FAMILY-ROUTE	UNOWNED
+S81	col_h9_r2__t1__clce45cab5__pvfd79e8b6	type	no		no					synth	WAITS-FAMILY-ROUTE	UNOWNED
 S81	dsdv_bk_g	core	yes	EVIDENCE	yes		c4c0b3ae30ec5be001d63b7bf4ca06c8bab5db661620030834538d8dcef6ba76	449a377934ec1686db79b558db313f37814d356408b9e1b3787fe5b536296bea	0.0			
 S81	dsdv_bksel_c	core	yes	EVIDENCE	yes		126263e9ff93f7bff17815788fda507325e8c895b2c0d64c6dd8516436ada5b2	11f32154a3702de62b26f106d0d699aa23f926ba256e0c77d618653047684c89	0.0			
 S81	dsdv_bksel_q	core	yes	EVIDENCE	yes		3a374028043fd3728b8a24c547f47166811584827191f0238c07baa1d11bc2dc	ac34039bf1b1d98894b9777d4a8a6c4368e9408136a96b880c572ccd59bb3993	0.0			
@@ -238,7 +238,7 @@ S81	dsdv_gunit_l5	core	yes	EVIDENCE	yes		b275cd95fb10c4942fa4b91d88d47ff4bd5e28c
 S81	dsdv_gunit_l5f	core	yes	EVIDENCE	yes		84cad3a6ba798115e1ab774f2b3a22d10c2c0155532aea09630cf3b94ac1b0bf	bf40b340c5f41fc96d12580ded736e5eb6ab7eba0597175368baaecc6b0f7841	0.0			
 S81	dsdv_idx_tx_n32	core	yes	EVIDENCE	yes		a307853e68a45be0d5b8428f1a73f88d0df6c7f32216ee301b5be92122c2b4c9	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	0.0			
 S81	dsdv_slice_c1x_C__t1	type	no		no					none	S81-PG-UNPOWERED	CODEX-Q
-S81	dsdv_slice_c1x_C__t10	type	no		no					synth	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_c1x_C__t10	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
 S81	dsdv_slice_c1x_C__t3	type	no		no					cts	S81-PG-UNPOWERED	CODEX-Q
 S81	dsdv_slice_c1x_C__t4	type	no		no					none	S81-PG-UNPOWERED	CODEX-Q
 S81	dsdv_slice_c1x_C__t5	type	no		no					none	S81-PG-UNPOWERED	CODEX-Q
@@ -247,15 +247,15 @@ S81	dsdv_slice_c1x_C__t7	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
 S81	dsdv_slice_c1x_C__t8	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
 S81	dsdv_slice_c1x_C__t9	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
 S81	dsdv_slice_c3x_C__t1	type	no		no					none	S81-PG-UNPOWERED	CODEX-Q
-S81	dsdv_slice_iq_C__t1	type	no		no					place	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_iq_C__t1	type	no		no					none	S81-PG-UNPOWERED	CODEX-Q
 S81	dsdv_slice_kv512_C__t1	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
 S81	dsdv_slice_lepe_mu_C__t1	type	no		no					none	S81-PG-UNPOWERED	CODEX-Q
-S81	dsdv_slice_lepe_mu_LP__t2	type	no		no					floorplan	S81-C-LNLAND-CKPIN	CODEX-Q
+S81	dsdv_slice_lepe_mu_LP__t2	type	no		no					place	S81-C-LNLAND-CKPIN	CODEX-Q
 S81	dsdv_slice_lepe_nh_mus_C__t1	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
-S81	dsdv_slice_lepe_nh_mus_LP__t1	type	no		no					floorplan	S81-C-LNLAND-CKPIN	CODEX-Q
+S81	dsdv_slice_lepe_nh_mus_LP__t1	type	no		no					place	S81-C-LNLAND-CKPIN	CODEX-Q
 S81	dsdv_slice_lepw_mu_C__t1	type	no		no					cts	S81-PG-UNPOWERED	CODEX-Q
-S81	dsdv_slice_lepw_mu_LP__t2	type	no		no					floorplan	S81-DSDV-D7-LEPRX	CODEX-Q
-S81	dsdv_slice_lepw_mus_C__t1	type	no		no					floorplan	S81-PG-UNPOWERED	CODEX-Q
+S81	dsdv_slice_lepw_mu_LP__t2	type	no		no					place	S81-DSDV-D7-LEPRX	CODEX-Q
+S81	dsdv_slice_lepw_mus_C__t1	type	no		no					place	S81-PG-UNPOWERED	CODEX-Q
 S81	dsdv_slice_lepw_mus_LP__t2	type	no		no					floorplan	S81-C-LNLAND-CKPIN	CODEX-Q
 S81	dsdv_svc_sx_hrow	core	yes	EVIDENCE	yes		b5f82e19f410d6eec8fbb71739fe3fd7446cf6fbdb25f4c4e5fce547d951319a	18c4522527f315b4b1e218116131ce4c919a2ce996b6517991c8714438b2b7d5	0.0			
 S81	dsfd_bf_front_roots	core	yes	EVIDENCE	yes		3ad323860e441525f214b37599e9f04ea53c3ec880c990bf9828ec9a645f0416	cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568	0.0			
@@ -272,7 +272,7 @@ S81	dsfd_qbank_S	core	yes	EVIDENCE	yes		ce8483bc7e8475cd9d2931e343d50778181bd9ea
 S81	dsfd_rstg	core	yes	EVIDENCE	yes		48ce559aaf7e46e8189d05975a8d7d94543ee209ece17d767aea5fba1ca8ba0a	4491a8aa8e79cc53b6a721631992cd5634305ae5d36ae6c1108d73cb8d1f17e5	0.0			
 S81	dsfd_su_t_rxsb	core	yes	EVIDENCE	yes		852aa0ff81a4c756149b08024a6601c948c7cc4ac508259da71a709761927953	c0261b8e5891f94ca746fe37808a85ee865d19c1c6e420e659d3b1c59061bb66	0.0			
 S81	dsfd_su_t_rxsf	core	yes	EVIDENCE	yes		74a3ba103088e5c3094e383001c447b6a4189ccea6f434e20e800af63fd6d76d	fd8a6e2aea5ef7b4c0af90fa8e6de586d5ec9e68ed6cad01ced77f5f0a25d934	0.0			
-S81	eng__t1	type	no		no					place	S81-H-ENG-CONG	UNOWNED
+S81	eng__t1	type	no		no					cts	S81-H-ENG-CONG	UNOWNED
 S81	gunit__t1	type	no		no					none	S81-PG-UNPOWERED	UNOWNED
 S81	iqf__t1	type	yes	EVIDENCE	yes		c1a43bf0f9d6579d98e6c1645e002705859416403373df1f03fcea102cfe91d6	36c61bad9f9c417c6197b92a7c80d2472e601b88efae7c732fc24b24fa329c8c	0.0			
 S81	ot_dsrom_su_hcpost_lane_pr	core	yes	EVIDENCE	yes		893ee1a20e6303f96acffb49f9728f0f727cf6dba27c37061c323eb6d4d044cd	ae9461d88bbb9cee88f01c74f3a1c0bf5fe5e130245dc7830a43b1689a249e44	0.0			
@@ -299,7 +299,7 @@ S81	ot_s81dv_norm_finish	core	yes	EVIDENCE	yes		ce979a5a55daf26927386b8d37fc4f4e
 S81	ot_s81sl_capc5r	core	yes	EVIDENCE	yes		7420f321e78a88d75526c559f298fc7bca52a5669e6f0c171217704025618624	1bd42f9b082c44956b4076c93a2c34bb743e0b46bfbfd774e9a40a76854ab5c6	0.0			
 S81	ot_s81sl_egg	core	yes	EVIDENCE	yes		8cbf2493f09b95f72477ceaedd47e9878a90b770750740ba50da362b08877654	5ea83db0b52c98ad60f8654cab8b9acb5c64daed0daea943cbecab00db339ec2	0.0			
 S81	ot_s81sl_egn	core	yes	EVIDENCE	yes		fba3deea0f0b38a6be7cbb47d4f80dcb406c4ef51cb934d7c465937cd29ae724	1864cc3e9ddd00023520f641f7c4f4be2992931df43884fdb4cc00e94aa959fd	0.0			
-S81	ot_s81sl_kv_leaf__t1	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_kv_leaf__t1	type	no		no					cts	UNCENSUSED/RUNNING	UNOWNED
 S81	ot_s81sl_kv_leaf__t2	type	no		no					none	UNCENSUSED/RUNNING	UNOWNED
 S81	ot_s81sl_kv_leaf__t3	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_kv_leaf__t4	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
@@ -308,23 +308,23 @@ S81	ot_s81sl_leaf__t1	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t10	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t11	type	no		no					cts	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t12	type	no		no					place	WAITS-FAMILY-ROUTE	UNOWNED
-S81	ot_s81sl_leaf__t13	type	no		no					cts	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t13	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
 S81	ot_s81sl_leaf__t14	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t15	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t16	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
 S81	ot_s81sl_leaf__t17	type	no		no					place	UNCENSUSED/SETUP	UNOWNED
 S81	ot_s81sl_leaf__t2	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t21	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
-S81	ot_s81sl_leaf__t22	type	no		no					synth	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t22	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t23	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t24__cl2456157b	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
-S81	ot_s81sl_leaf__t24__cl81374cd8	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t24__cl81374cd8	type	no		no					cts	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t25__cl431c660f	type	no		no					floorplan	UNCENSUSED/STAGE-FAIL	UNOWNED
-S81	ot_s81sl_leaf__t25__cl55642d17	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t25__cl55642d17	type	no		no					none	UNCENSUSED/RUNNING	UNOWNED
 S81	ot_s81sl_leaf__t26	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t27	type	no		no					place	S81-LEAF-REP	UNOWNED
 S81	ot_s81sl_leaf__t28	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
-S81	ot_s81sl_leaf__t29	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t29	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
 S81	ot_s81sl_leaf__t3	type	no		no					grt	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t30	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t31	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
@@ -332,16 +332,16 @@ S81	ot_s81sl_leaf__t32	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWN
 S81	ot_s81sl_leaf__t33	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t34	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t35	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
-S81	ot_s81sl_leaf__t36	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t36	type	no		no					cts	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t37	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t38	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
 S81	ot_s81sl_leaf__t39	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t4	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
-S81	ot_s81sl_leaf__t40__cl86ea32b3	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t40__cl86ea32b3	type	no		no					none	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t40__cl86ea32b3__sid5S	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
-S81	ot_s81sl_leaf__t40__clf8bbdae1	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t40__clf8bbdae1	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t41	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
-S81	ot_s81sl_leaf__t42	type	no		no					cts	S81-LEAF-REP	UNOWNED
+S81	ot_s81sl_leaf__t42	type	no		no					grt	S81-LEAF-REP	UNOWNED
 S81	ot_s81sl_leaf__t43	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t44__clf4ea6d4b	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t44__clf6cf8492	type	no		no					none	S81-LEAF-INHERENT-HICHAIN	UNOWNED
@@ -352,7 +352,7 @@ S81	ot_s81sl_leaf__t5	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNE
 S81	ot_s81sl_leaf__t50	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t51	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t52	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
-S81	ot_s81sl_leaf__t53__cl958451dd	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
+S81	ot_s81sl_leaf__t53__cl958451dd	type	no		no					cts	UNCENSUSED/RUNNING	UNOWNED
 S81	ot_s81sl_leaf__t53__clb66fa5cb	type	no		no					grt	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t54__cl501e5681	type	no		no					cts	UNCENSUSED/RUNNING	UNOWNED
 S81	ot_s81sl_leaf__t54__cl706d9749	type	no		no					place	UNCENSUSED/RUNNING	UNOWNED
@@ -368,7 +368,7 @@ S81	ot_s81sl_leaf__t62	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t65	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t66	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t67	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
-S81	ot_s81sl_leaf__t68	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t68	type	no		no					none	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t69	type	no		no					cts	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t7	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t70	type	no		no					none	UNCENSUSED/NEVER-LAUNCHED	UNOWNED
@@ -377,7 +377,7 @@ S81	ot_s81sl_leaf__t72	type	no		no					floorplan	S81-LEAF-FEEDTHRU-CONG	UNOWNED
 S81	ot_s81sl_leaf__t73	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_leaf__t74	type	yes	EVIDENCE	no		bce44d7419dd289536fb7e92325001ff0882b40e08cf8498a4149cebe97f23b5	00ca25563b16dfbdcf08179996ae0f69a8ffc22f4403d84067fffcc47f8dd55e	0.0			
 S81	ot_s81sl_leaf__t75	type	no		no					floorplan	S81-LEAF-INHERENT-HICHAIN	UNOWNED
-S81	ot_s81sl_leaf__t8	type	no		no					floorplan	S81-LEAF-WAITS-REP	UNOWNED
+S81	ot_s81sl_leaf__t8	type	no		no					place	S81-LEAF-WAITS-REP	UNOWNED
 S81	ot_s81sl_leaf__t9	type	no		no					place	S81-LEAF-INHERENT-HICHAIN	UNOWNED
 S81	ot_s81sl_ve_m	core	yes	EVIDENCE	yes		1d20e3ba3151cf94d1f45f5f41cdfa9cc46851b76aaec624e64aa88c48bb1eb9	2e13f623b612f5ba9598ac806206cdfdf325c27c871a6de596a820c2183c3505	0.0			
 S81	ot_s81sl_ve_s	core	yes	EVIDENCE	yes		ca40975a5dcaac3af032c130d57608c81de0171725f6116c4581c376ac67f9cb	cb9be51d939d5be99af44de23b52ac13b1352e860358b4f4a8abad4a24b67cb5	0.0			
@@ -400,7 +400,7 @@ S81	serdes__t15__cla2127225	type	no		no					floorplan	S81-H-SERDES-CONG	CODEX-R
 S81	serdes__t15__cla3d02796	type	no		no					grt	S81-C5-LPL-LANDING	CODEX-R
 S81	serdes__t16	type	no		no					cts	UNCENSUSED/STAGE-FAIL	CODEX-R
 S81	serdes__t1__clb45db5be	type	yes	EVIDENCE	yes		7e07b901ab7493c5585c64689d833c210e2a978e01b5c3df98c74370678726b0	f2ba6fd5b97af7e1f8129335931d4bb161485a69844288949d9d73ffcc51a678	0.0			
-S81	serdes__t1__clfe1f0815	type	no		no					none	UNCENSUSED/RUNNING	CODEX-R
+S81	serdes__t1__clfe1f0815	type	no		no					floorplan	UNCENSUSED/RUNNING	CODEX-R
 S81	serdes__t2	type	no		no					none	S81-C6-CHN-BOUNDARY	CODEX-R
 S81	serdes__t3	type	no		no					floorplan	UNCENSUSED/STAGE-FAIL	CODEX-R
 S81	serdes__t4	type	no		no					none	UNCENSUSED/STAGE-FAIL	CODEX-R
@@ -453,9 +453,9 @@ S81	slice_station__t8	type	yes	EVIDENCE	yes		1cb2d7ff154645c75a9a8812f6877e76c54
 S81	svc_hi_dsdv_svc_pvso_entry__t1	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
 S81	svc_hi_dsdv_svc_pvso_entry__t1_rs	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
 S81	svc_hi_dsdv_svc_pvso_entry__t2	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
-S81	svc_hi_dsdv_svc_pvso_entry__t2_rs	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_pvso_entry__t2_rs	type	no		no					synth	S81-SVC-REACH	UNOWNED
 S81	svc_hi_dsdv_svc_rs__t1	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
-S81	svc_hi_dsdv_svc_rs__t1_rs	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
+S81	svc_hi_dsdv_svc_rs__t1_rs	type	no		no					place	S81-SVC-REACH	UNOWNED
 S81	svc_hi_dsdv_svc_rs__t2	type	no		no					place	S81-SVC-REACH	UNOWNED
 S81	svc_hi_dsdv_svc_rs__t2_att	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
 S81	svc_hi_dsdv_svc_rs__t3	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
@@ -467,7 +467,7 @@ S81	svc_hi_dsdv_svc_rs__t5_att	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
 S81	svc_hi_dsdv_svc_rs__t6	type	no		no					floorplan	UNCENSUSED/RUNNING	UNOWNED
 S81	svc_hi_dsdv_svc_rs__t6_rs	type	no		no					place	S81-SVC-REACH	UNOWNED
 S81	svc_lo_dsdv_svc_rs__t1	type	no		no					synth	S81-SVC-REACH	UNOWNED
-S81	svc_lo_dsdv_svc_rs__t2	type	no		no					synth	S81-SVC-REACH	UNOWNED
+S81	svc_lo_dsdv_svc_rs__t2	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
 S81	svc_lo_dsdv_svc_rs__t3	type	no		no					synth	UNCENSUSED/RUNNING	UNOWNED
 S81	svc_lo_dsdv_svc_rs__t4	type	no		no					floorplan	S81-SVC-REACH	UNOWNED
 S81	svc_lo_dsdv_svc_rs__t5	type	no		no					synth	S81-D-SVC-MACRONAME	UNOWNED
@@ -522,7 +522,7 @@ QC	cbn_q11__cl49ae4555	type	yes	EVIDENCE	no		22a6e088994a39b2064f2aeab1a3723f283
 QC	cbn_q11__cl5cc92dfe	type	yes	EVIDENCE	no		021d73e9fb7cafe7ed3cd3c3817096efd49b5a20110cd9b3602ab390cd04aec9	b353a1f9b2a12c76e60dfea000fb7e2e36f024f57b81aa741960391bbdee530f	0.0			
 QC	cbx_q10__cl89936551	type	no		no					none	QC-CB-OLD-RECORD-HELD	QC-PUB
 QC	cbx_q10__cl89936551_h	type	no		no					none	QC-CB-QUEUED	QC-PUB
-QC	cbx_q10__cl94a12200_h	type	yes	EVIDENCE	no		a04c96fd4176db79371ca191750a9aea451aa771fb12f2292c3abf92feb58992	09b931e5b9bd55559f11c56195e43a0b1beb1d000f3d3a033597ce3870b7e10d	0.0			
+QC	cbx_q10__cl94a12200_h	type	no		no					place	QC-CB-SIGNOFF-SETUP	QC-PUB
 QC	coll_core	type	no		no					grt	QC-COLL-STRUCT	QC-PUB
 QC	coll_ft__cl78c7b300	type	yes	EVIDENCE	yes		53c7d0744739070ee56565c5da3470d3e7c0e074991f2fc65c2397242553a3f8	657dcf2e3f3497a44907434668e1cb386f092c6447549ee6b485ee581760cbb4	0.0			
 QC	coll_ft__cla4a25d77	type	yes	EVIDENCE	yes		0a7fe828ed9533a5605ce2699d76e1b045a75d43cacf2f271956d24e815e0972	58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a	0.0			
@@ -713,26 +713,26 @@ KV	kv3_hg_v1__r889141819	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_hg_v1__r88f4bfb40	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_hg_v1__r8dffc461a	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_hg_v1p2	type	no		no					grt	WAITS-FAMILY-ROUTE	KV-DIEPLAN
-KV	kv3_hg_v1p3__r81da466fe	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hg_v1p3__r81da466fe	type	no		no					place	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_hg_v1p3__r838481cd7	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_hg_v1p3__r8c662a835	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_hg_v1p4	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_hg_v1p5	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_hg_v1p6	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_hg_v3	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
-KV	kv3_hgi	type	no		no					synth	KV-K2-ROUTABILITY	KV-DIEPLAN
-KV	kv3_hgi_v1__cl141fc26e	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
-KV	kv3_hgi_v1__cl42bc8b12	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
-KV	kv3_hgi_v2__cl2862d491	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
-KV	kv3_hgi_v2__cle0015330	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
-KV	kv3_hgi_v3	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
-KV	kv3_hgi_v4	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
-KV	kv3_hgi_v5	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi	type	no		no					floorplan	KV-K2-ROUTABILITY	KV-DIEPLAN
+KV	kv3_hgi_v1__cl141fc26e	type	no		no					place	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v1__cl42bc8b12	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v2__cl2862d491	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v2__cle0015330	type	no		no					place	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v3	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v4	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v5	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
 KV	kv3_hgi_v6	type	no		no					place	UNCENSUSED/RUNNING	KV-DIEPLAN
-KV	kv3_hgi_v7	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
-KV	kv3_hgi_v8	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v7	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_hgi_v8	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
 KV	kv3_hroot	type	yes	EVIDENCE	yes		935fe994b69045111b7c7e857e6514fbd1f56e8b7a390226344b672e240aa824	5a4139529a3ac7f8e3d72e6eb30cb34ffc14642735ef33a7fab176bf1c87ea46	0.0			
-KV	kv3_hub_C	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_hub_C	type	no		no					synth	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_hub_Ei	type	yes	EVIDENCE	yes		05982b18db4fb8b66ae47820ac831a23296ae9bba4e0da867bf8e35de1289cdc	939a6438365243f0215ca2de3679df4be3a756fcc50875cdcb5df82d8a4c5e50	0.0			
 KV	kv3_hub_Eo	type	no		no					synth	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
 KV	kv3_hub_Wi	type	no		no					synth	WAITS-FAMILY-ROUTE	KV-DIEPLAN
@@ -742,8 +742,8 @@ KV	kv3_io_cor_v1	type	yes	EVIDENCE	yes		0fe0fc7ebc84919fc1fc22a0b55dbcde34bc4981
 KV	kv3_io_ft	type	yes	EVIDENCE	yes		bda301174453307a108d298abea230deda5730c6b5c19c35640d9eb2a5fada92	e53bf6b2a66aa12ddf79921fae4e3a3bc68f6cee729db15441ba5f35ce101247	0.0			
 KV	kv3_io_ft_v1	type	yes	EVIDENCE	yes		1470cdf2b92390ca1a74dee0d22e32873f2a462d6cda9c22d09b08d2ef44e5d0	5325a19b43b5f8629e75cac00d26a63289bb7865c5a26063491abd6806967e70	0.0			
 KV	kv3_pc__cl254f2e73__r872e39b5a	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
-KV	kv3_pc__cl254f2e73__r8b421e514	type	no		no					synth	WAITS-FAMILY-ROUTE	CODEX-G3
-KV	kv3_pc__cl5a95b461__r85c02c25c	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc__cl254f2e73__r8b421e514	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc__cl5a95b461__r85c02c25c	type	no		no					place	WAITS-FAMILY-ROUTE	CODEX-G3
 KV	kv3_pc__cl5a95b461__r882954158	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
 KV	kv3_pc_v1__cl23f6a148	type	no		no					grt	WAITS-FAMILY-ROUTE	CODEX-G3
 KV	kv3_pc_v1__cl4ea58a5c__r828e1c2a5	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
@@ -760,9 +760,9 @@ KV	kv3_pc_v1__cl7f648944__r87bd89c1f	type	no		no					floorplan	WAITS-FAMILY-ROUT
 KV	kv3_pc_v1__cl7f648944__r8898d69cf	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
 KV	kv3_pc_v1__cl7f648944__r8b2213035	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
 KV	kv3_pc_v1__cl7f648944__r8c6505067	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
-KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r8d9b5d53e	type	no		no					none	WAITS-FAMILY-ROUTE	CODEX-G3
 KV	kv3_pc_v1__cl7f648944__r8e08b358d	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
-KV	kv3_pc_v1__cl7f648944__r8e7d31598	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
+KV	kv3_pc_v1__cl7f648944__r8e7d31598	type	no		no					place	WAITS-FAMILY-ROUTE	CODEX-G3
 KV	kv3_pc_v1__cl7f648944__r8f64f1de3	type	no		no					none	WAITS-FAMILY-ROUTE	CODEX-G3
 KV	kv3_pc_v3	type	no		no					floorplan	WAITS-FAMILY-ROUTE	CODEX-G3
 KV	kv3_phy	type	yes	EVIDENCE	yes		c493220dbad79a51e4e682df56c4cfe73f9374bbf27631c58d647e6ec04bc275	60610883b0bed2ebed0fde13b58c19d1b37feddf7a8035fc85a735d0387803de	0.0			
@@ -771,7 +771,7 @@ KV	kv3_pv	type	no		no					none	UNCENSUSED/QUEUED	KV-DIEPLAN
 KV	kv3_pv_pair	core	yes	EVIDENCE	yes		f5bfe35ecda046695336a41f6c0964a5b0a0b04d7a6c9f84340551beb2637a98	5361273f29fd1f66161b85d9237553dfa9053d12492cb807d2771d5f98cb29c2	0.0			
 KV	kv3_pv_v1	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v12	type	no		no					place	WAITS-FAMILY-ROUTE	KV-DIEPLAN
-KV	kv3_pv_v12e	type	no		no					synth	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_pv_v12e	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
 KV	kv3_pv_v1e	type	no		no					floorplan	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
 KV	kv3_pv_v1n	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v2	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
@@ -779,12 +779,12 @@ KV	kv3_pv_v2e	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v2n	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v2ne	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v3	type	no		no					none	UNCENSUSED/QUEUED	KV-DIEPLAN
-KV	kv3_pv_v3e	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v3e	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v3n	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v3ne	type	no		no					synth	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v4	type	no		no					cts	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v4e	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
-KV	kv3_pv_v4n	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v4n	type	no		no					place	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v4ne	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v5	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v5e	type	no		no					floorplan	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
@@ -793,10 +793,10 @@ KV	kv3_pv_v5ne	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v6	type	no		no					none	UNCENSUSED/QUEUED	KV-DIEPLAN
 KV	kv3_pv_v6e	type	no		no					none	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v6n	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
-KV	kv3_pv_v6ne	type	no		no					synth	WAITS-FAMILY-ROUTE	KV-DIEPLAN
+KV	kv3_pv_v6ne	type	no		no					floorplan	WAITS-FAMILY-ROUTE	KV-DIEPLAN
 KV	kv3_pv_v7	type	no		no					none	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
 KV	kv3_pv_v7e	type	no		no					synth	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
-KV	kv3_pv_v8	type	no		no					floorplan	UNCENSUSED/RUNNING	KV-DIEPLAN
+KV	kv3_pv_v8	type	no		no					place	UNCENSUSED/RUNNING	KV-DIEPLAN
 KV	kv3_pv_v8e	type	no		no					none	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
 KV	kv3_pve	type	no		no					none	UNCENSUSED/STAGE-FAIL	KV-DIEPLAN
 KV	kv3_sys_SD	type	yes	EVIDENCE	yes		427a33134c0a03ffdbfcf8a9d9f7a62c7be617824fcdda9b92172f01ec23aaec	19eca0f83f6ffa02a74e2a1deceb9e54329f609564fe126b8f986abbb33435e7	0.0			
