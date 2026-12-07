@@ -53,17 +53,30 @@ done
 [ -z "$have" ] && lim="${MEM}g"
 [ -z "$have" ] && out=("--memory=$lim" "${out[@]}")
 _ms=("--memory-swap=$lim")
+# STAGESHARES_1206 (FLEET-TOOLS 12-06, OWNER: nothing from stage 2/3 delays stage 1): CPU PRIORITY by stage, never a quota.  Stage-2/3 work (hold repair,
+# timing ECO / STA, merged DRC, GDS packing, LEC) starts with --cpu-shares=OT_STAGE_LOW_SHARES (128 = cpu.weight ~21; stage 1 keeps 100, crit / die 1000),
+# so it still uses every idle core.  Stage = OT_HEAVY_STAGE, else a single-purpose command (below), else OT_STAGE.  A multi-stage kit flow is not matched by
+# its command; tools/fleet/ot_stage_shares.py re-weighs running containers by their live processes.  An explicit --cpu-shares is kept.
+_late=
+case "${OT_HEAVY_STAGE:-}" in 1) _late=0;; 2|3) _late=1;; esac
+if [ -z "$_late" ]; then
+  _blob=" ${rest[*]} "
+  _one='eco2_session\.tcl|timing_common\.tcl|witness_run\.sh|[[:space:]=]so_[0-9]+_(tt|ff)_'
+  _drc=':/tool:ro .*bash /(out|w)/[A-Za-z0-9_]*run\.sh|klayout .*(\.lydrc|merged_gds_drc)|:/lecout[[:space:]]|[[:space:]/]lec\.py '
+  if [[ $_blob =~ $_one ]]; then _late=1
+  elif [[ $_blob != *DESIGN_CONFIG=* ]] && [[ $_blob =~ $_drc ]]; then _late=1
+  else case "${OT_STAGE:-}" in 2|3) _late=1;; esac; fi
+fi
+if [ "$_late" = 1 ] && [ -z "$hshares" ] && [ "${OT_HEAVY_STAGE_SHARES:-1}" != 0 ]; then out=("--cpu-shares=${OT_STAGE_LOW_SHARES:-128}" "${out[@]}"); hshares=1; fi
 # OOMADJ_999_1022: Docker daemon starts outside the caller scope, so the adjustment is explicit: a die container -999
 # (never -1000: that also exempts it from its own --memory cgroup OOM, a livelock at the cap), anything else >= 0.
 if [ -n "$_die" ]; then out=("--oom-score-adj=-999" "--label=opentallas.priority=die" "${out[@]}")
   [ -z "$hshares" ] && out=("--cpu-shares=17600" "${out[@]}") && hshares=1
 elif [ -z "$hadj" ]; then _ka=${OT_HEAVY_OOM_ADJ:-0}; case "$_ka" in ''|*[!0-9]*) _ka=0;; esac; out=("--oom-score-adj=$_ka" "${out[@]}"); fi
-# THREADCAP_1206 (FLEET-UTIL 12-06, COORD: epyc10 load 698 on 96 cores, route gates at 5-15 % CPU; memory-only admission lets the thread count explode and the
-# oversubscription buys no throughput, only 5-10x slower jobs): NOT a launch gate, nothing waits.  A type-level container (not die / plan / crit, no explicit --cpus) gets
-# --cpus=min(declared threads, max(4, ceil(cores x K / (running containers + 1)))), K = OT_HEAVY_THREAD_CAP_K (1.5): on a quiet host the cap is the declared thread
-# count (no change); with 40 containers on 96 cores each gets 4 cores of CFS quota, so the runnable-thread count stays bounded and stage-1 routes are not starved by
-# gates that spawn 16 threads.  Needs OT_HEAVY_THREADS (set by ot-run); OT_HEAVY_THREAD_CAP=0 turns it off.
-if [ -z "$hcpus" ] && [ -z "$_die" ] && [ "${OT_HEAVY_CPU:-}" != crit ] && [ "${OT_HEAVY_THREAD_CAP:-1}" != 0 ]; then
+# THREADCAP_1206 (FLEET-UTIL 12-06), OPT-IN since FLEET-TOOLS 12-06 (COORD: CPU priority, not caps: STAGESHARES above): with OT_HEAVY_THREAD_CAP=1 a type-level
+# container (not die / plan / crit, no explicit --cpus) gets the hard quota --cpus=min(declared threads, max(4, ceil(cores x K / (running containers + 1)))),
+# K = OT_HEAVY_THREAD_CAP_K (1.5).  Default: no quota, so a job uses idle cores.  Needs OT_HEAVY_THREADS (set by ot-run).
+if [ -z "$hcpus" ] && [ -z "$_die" ] && [ "${OT_HEAVY_CPU:-}" != crit ] && [ "${OT_HEAVY_THREAD_CAP:-0}" = 1 ]; then
   case "${OT_HEAVY_THREADS:-}" in ''|0|*[!0-9]*) ;; *)
     _n=$("$REAL" ps -q 2>/dev/null | wc -l); _c=${OT_HEAVY_NPROC:-$(nproc 2>/dev/null || echo 0)}
     case "$_c" in ''|0|*[!0-9]*) ;; *)

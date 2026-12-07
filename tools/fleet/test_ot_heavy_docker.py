@@ -31,7 +31,7 @@ class Shim(unittest.TestCase):
 
 
 class ThreadCap(unittest.TestCase):
-    """THREADCAP_1206: --cpus=min(declared, max(4, ceil(cores x 1.5 / (running + 1)))) for a type-level container; die / crit / explicit --cpus untouched"""
+    """THREADCAP_1206 (opt-in): --cpus=min(declared, max(4, ceil(cores x 1.5 / (running + 1)))) for a type-level container; die / crit / explicit --cpus untouched"""
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
         self.fake = self.d / 'fake'
@@ -39,11 +39,13 @@ class ThreadCap(unittest.TestCase):
         self.sh = self.d / 'docker'; self.sh.write_text(SHIM.read_text().replace('REAL=/usr/bin/docker', f'REAL={self.fake}')); self.sh.chmod(0o755)
 
     def run_(self, *a, running=40, threads='16', **env):
-        e = dict(os.environ, OT_HEAVY_DOCKER_TRAP='0', OT_HEAVY_MEM_GB='12', OT_HEAVY_NPROC='96', FAKE_RUNNING=str(running), **env)
+        e = dict(os.environ, OT_HEAVY_DOCKER_TRAP='0', OT_HEAVY_MEM_GB='12', OT_HEAVY_NPROC='96', FAKE_RUNNING=str(running), **dict({'OT_HEAVY_THREAD_CAP': '1'}, **env))
         e.pop('OT_HEAVY_THREADS', None)
         if threads: e['OT_HEAVY_THREADS'] = threads
         return subprocess.run([str(self.sh), *a], capture_output=True, text=True, env=e).stdout.split('\n')[:-1]
 
+    def test_off_by_default(self):
+        self.assertFalse([x for x in self.run_('run', 'img', OT_HEAVY_THREAD_CAP='') if x.startswith('--cpus')])
     def test_busy_host_caps_to_four(self):
         self.assertIn('--cpus=4', self.run_('run', 'img'))                     # 96 x 1.5 / 41 = 3.5 -> floor of 4
     def test_quiet_host_keeps_the_declared_threads(self):
@@ -56,6 +58,38 @@ class ThreadCap(unittest.TestCase):
         self.assertFalse([x for x in self.run_('run', 'img', OT_HEAVY_CPU='crit') if x.startswith('--cpus')])       # crit
         self.assertFalse([x for x in self.run_('run', 'img', OT_HEAVY_THREAD_CAP='0') if x.startswith('--cpus')])   # switched off
         out = self.run_('run', '--cpus', '2', 'img'); self.assertEqual([x for x in out if x.startswith('--cpus') or x == '2'], ['--cpus', '2'])   # explicit kept
+
+
+class StageShares(unittest.TestCase):
+    """STAGESHARES_1206: stage-2/3 containers start with a low CPU weight; stage 1 is untouched"""
+    setUp = ThreadCap.setUp
+    run_ = ThreadCap.run_
+
+    def shares(self, *a, **env):
+        base = {'OT_HEAVY_THREAD_CAP': '', 'OT_HEAVY_STAGE': '', 'OT_STAGE': ''}
+        return [x for x in self.run_(*a, **dict(base, **env)) if x.startswith('--cpu-shares')]
+
+    def test_single_purpose_commands(self):
+        low = ['--cpu-shares=128']
+        for a in (('run', 'img', 'openroad', '-exit', '/tools/eco2_session.tcl'),
+                  ('run', '--name', 'so_12_ff_345', 'img', 'openroad', '-exit', '/out/session.tcl'),
+                  ('run', '-v', '/a:/out', '-v', '/t:/tool:ro', 'img', 'bash', '/out/run.sh'),
+                  ('run', '-v', '/o:/lecout', 'img', 'bash', '-lc', 'python3 -I /lec.py /work')):
+            self.assertEqual(self.shares(*a), low, a)
+
+    def test_stage1_untouched(self):
+        for a in (('run', '--name', 'so_12_short_ab', 'img', 'openroad', '-python', '/short_scan.py'),
+                  ('run', 'img', 'bash', '-lc', "make DESIGN_CONFIG=/work/config.mk; python3 -I /work/lec.py /work "),
+                  ('run', '-v', '/a:/work', 'img', 'bash', '/work/resume_inner.sh')):
+            self.assertEqual(self.shares(*a), [], a)
+
+    def test_stage_env_die_crit_and_explicit(self):
+        a = ('run', 'img', 'bash', '/work/x.sh')
+        self.assertEqual(self.shares(*a, OT_STAGE='2'), ['--cpu-shares=128'])
+        self.assertEqual(self.shares(*a, OT_HEAVY_STAGE='3', OT_HEAVY_PRIO='die'), ['--cpu-shares=128'])
+        self.assertEqual(self.shares(*a, OT_HEAVY_STAGE='3', OT_HEAVY_CPU='crit'), ['--cpu-shares=128'])
+        self.assertEqual(self.shares('run', 'img', 'openroad', '/tools/eco2_session.tcl', OT_HEAVY_STAGE='1'), [])
+        self.assertEqual(self.shares('run', '--cpu-shares=2048', 'img', OT_STAGE='2'), ['--cpu-shares=2048'])
 
 
 class Trap(unittest.TestCase):
