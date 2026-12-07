@@ -15,3 +15,8 @@ def test_convert_moves_clock_to_thick_layers():
 def test_missing_line_fails_closed():
     with pytest.raises(ValueError):
         G.convert(COMBO.replace(G.LAYERS_OLD, ""), KIT_TRACKS)
+
+
+def test_m9_signal_form_accepted():
+    out = G.convert(COMBO.replace("-signal M4-M7", "-signal M4-M9"), KIT_TRACKS)
+    assert G.LAYERS_NEW in out and "-clock M8-M9" not in out
