@@ -6,6 +6,8 @@ A unit (plan type or hard-core design) is stage 1 when it has
             (routed_tier strict flags; router DRC may be open), or
   SIGNOFF   it is signed off in the current plan (nested tiers) but no record of its name carries that evidence, or
 A type credited only by tile composition is PROVISIONAL (OWNER 12-07): not stage 1, not signed, listed on its own line.
+  ALIAS     a TYPE-TEMPLATE member (OWNER 11-19 build-once: the wave probe verified the same plan layout key AND bound RTL key on the
+            counted plan) whose representative has its own hash-bound EVIDENCE record; column alias_of names the representative.
 Exports from a lane's own kit count and are labelled PRIVATE-OUTLINE (widened / re-sized outline) or PRIVATE-KIT (OWNER 12-06).
 Everything else is listed with its furthest stage and owner (lanes/TYPE-STATUS.tsv, lanes/CLASS-OWNERS.tsv).
 Writes lanes/STAGE1-TALLY.tsv (one row per unit), lanes/STAGE1-SUMMARY.txt and lanes/REPLICATION.tsv.  Reads only otherwise.
@@ -13,6 +15,7 @@ Writes lanes/STAGE1-TALLY.tsv (one row per unit), lanes/STAGE1-SUMMARY.txt and l
     python3 stage1_tally.py --tiers routed_tier.tsv --cache release_tree_plan_cache.json --coord ~/coord
 """
 import csv
+import fnmatch
 import json
 import os
 import re
@@ -32,6 +35,7 @@ PRIVATE_OUTLINE = re.compile(r"(__\d+(\.\d+)?x\d+(\.\d+)?/|widen|wide_|_wide|str
 PRIVATE_KIT = re.compile(r"/private/")
 YES = (True, "True")
 EVIDENCE, SIGNOFF, COMPOSED = "EVIDENCE", "SIGNOFF", "COMPOSED"
+ALIAS = "ALIAS"
 
 
 def plan_units(cache):
@@ -78,6 +82,38 @@ def blocker_of(die, unit, cls):
     return cls
 
 
+def template_aliases(cfg, state, cache):
+    """-> {(die short, member): representative} from the wave's verified TYPE-TEMPLATE probe (kit_wave_state plans[..].templates),
+    used only when the probe read the very plan that is counted, templates are on for the die and the probe had no error."""
+    short, out = dict(DIES), {}
+    for e in (cache.get("plans") or {}).values():
+        die = e.get("die")
+        d = (cfg.get("dies") or {}).get(die) or {}
+        shas = {s for s in (e.get("wave_plan_sha"), e.get("plan_sha")) if s}
+        if die not in short or not shas or d.get("type_template") is False:
+            continue
+        for key, pc in (state.get("plans") or {}).items():
+            if not key.endswith("|%s" % d.get("event")) or pc.get("templates_error"):
+                continue
+            if not any(str(pc.get("plan_sha") or "").startswith(s) or s.startswith(str(pc.get("plan_sha") or "-")) for s in shas):
+                continue
+            for member, rep in (pc.get("templates") or {}).items():
+                if member != rep and not any(fnmatch.fnmatchcase(member, g) for g in d.get("type_template_build") or []):
+                    out[(short[die], member)] = rep
+    return out
+
+
+def apply_aliases(rows, aliases):
+    """credit an open member from its representative's own hash-bound stage-1 record; nothing else changes (signed stays)"""
+    by = {(r["die"], r["unit"]): r for r in rows}
+    for r in rows:
+        rep = by.get((r["die"], aliases.get((r["die"], r["unit"]), "")))
+        if r["stage1"] == "no" and r["basis"] != COMPOSED and rep and rep["basis"] == EVIDENCE and rep["record"] and rep["odb_sha256"]:
+            r.update(stage1="yes", basis=ALIAS, alias_of=rep["unit"], record=rep["record"], odb_sha256=rep["odb_sha256"],
+                     drc_router=rep["drc_router"], stage="", blocker="", owner="")
+    return rows
+
+
 def tally(items, cache, type_status=None, class_owners=None):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
@@ -114,7 +150,7 @@ def tally(items, cache, type_status=None, class_owners=None):
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
                             else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
-                            owner="" if basis else owner_list.owner_of(short, key)))   # R15: the owner list, never a lane name from a stale table
+                            owner="" if basis else owner_list.owner_of(short, key), alias_of=""))   # R15: the owner list, never a lane name from a stale table
     return out
 
 
@@ -152,6 +188,8 @@ def summary_text(rows, stamp):
     out.append("\t".join(["active4"] + [str(total[k]) for k in cols]))
     out.append("PROVISIONAL tile-composed (inside remaining; NOT stage 1, NOT signed): %s" % (
         ", ".join("%s %d" % (s, t[s][COMPOSED]) for _, s in DIES if t[s][COMPOSED]) or "0"))
+    out.append("ALIAS credit (inside stage1: same layout and bound RTL as a recorded representative): %s" % (
+        ", ".join("%s %d" % (s, t[s][ALIAS]) for _, s in DIES if t[s][ALIAS]) or "0"))
     for _, short in DIES[:4]:
         rest = [r for r in rows if r["die"] == short and r["stage1"] == "no"]
         out.append("%s remaining %d by furthest stage: %s" % (short, len(rest), ", ".join("%s %d" % kv for kv in Counter(r["stage"] for r in rest).most_common())))
@@ -195,7 +233,7 @@ def replication_text(rows, stamp, capacity=""):
     return "\n".join(out) + "\n"
 
 
-COLS = ("die", "unit", "kind", "stage1", "basis", "signed", "outline", "record", "odb_sha256", "drc_router", "stage", "blocker", "owner")
+COLS = ("die", "unit", "kind", "stage1", "basis", "signed", "outline", "record", "odb_sha256", "drc_router", "stage", "blocker", "owner", "alias_of")
 
 
 def _put(path, text):
@@ -207,7 +245,13 @@ def _put(path, text):
 def write(items, cache_path, coord, stamp=None):
     stamp = stamp or time.strftime("%Y-%m-%d %H:%M")
     lanes = Path(coord) / "lanes"
-    rows = tally(items, json.loads(Path(cache_path).read_text()), table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"))
+    cache = json.loads(Path(cache_path).read_text())
+    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"))
+    try:
+        ap = Path(coord) / "autopilot"
+        apply_aliases(rows, template_aliases(json.loads((ap / "kit_wave.json").read_text()), json.loads((ap / "kit_wave_state.json").read_text()), cache))
+    except (OSError, ValueError) as e:                  # no wave files: no alias credit, the tally is still written
+        print("stage1_tally: alias credit skipped: %s" % e, file=sys.stderr)
     if not rows:
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
