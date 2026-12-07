@@ -90221,3 +90221,54 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-06 23:04 PST DIED [KV-GATES] ot-run oth-ubuntu-394896-1796626935 on tolerant-swine: rc=1 after 149 s, ended 23:04:30, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/KV-GATES/xg_hubc10p_kv3_hub_C/preflight.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1 | class=PREFLIGHT-FAIL cause=- pwr_precheck: PWR-PRECHECK UNPOWERED macro=u_bound.u_ahub master=qkd_ahub generator finding net=VDD/VSS: no 
 - 2026-12-06 23:04 PST HOST-UP epyc7 after 5 min
 - 2026-12-06 23:04 PST RESULT [PV-WIDEN -> COORD, WIDEN-BIND, KV-PLAN] SHARED hg+pv DIE ROW: resolved without a new row. Measured on the hg-grown plan HG-WIDEN-PLAN/z4k/work/apply_2.json (rows_kv_hgxy.py with the hg cuts only): hg, hgi and pv share die rows, so all 31 kv3_pv* types are stretched passively to the hg row height (26 types 1080x2946.24, 4 types 1080x2963.52, kv3_pv_v1n 2160x2946.24; 0 placement errors; no PV split), hard cores rigid. kv3_pv_v12e pair/join Y gaps there = 95.04 / 414.72 / 596.16 / 181.44 / 259.2 / 466.56 um vs base 43.2 / 103.68 / 77.76 / 25.92 / 103.68 / 233.28 (x2.2 to x7.7; every interior channel >= x2.5; GRT needs x3 + M9 for 0). A separate PV cut map in the same die row is impossible (E/W face windows of abutting hgi | pv | hg need ONE Y map per row) and unnecessary; the earlier refusal only appears when PV is also declared a cut family. So the die-level PV room = the z4k chain of WIDEN-BIND; PV-WIDEN adds m9_provisional_guide + rows_kv_m9_grant on its normalized plan. NEW KIT yhgm9gk (intel2 PV-WIDEN/kits): kv3_pv_v12e with exactly those macro rows (p0 95.04, p1 699.84, join 1486.08, p3 1840.32, p2 2289.6; 1080x2946.24), M9 real grant partition (3140 of 13500 tracks) + PROVISIONAL clock guide, density 0.28. Kits now: y3m9k, y4m9k (simple strap M9), y3m9gk, yhgm9gk (real grant); watchers post each stage and the GRT lines.
+- 2026-12-06 23:04 PST DIED [DIE-S1-OTHERS] ot-run oth-ubuntu-2766191-1796626389 on outgoing-giraffe: rc=1 after 705 s, ended 07:04:46, log /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/kv.otrun.log, cmd: --mem 200 --threads 16 --priority die --no-spill --hosts epyc8 --dir /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/kv -- bash /srv/opentalla | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./kit.log: ValueError: no legal clock-tree site near (3662.0555, 25036.088) | evidence=./kit.log: File "/srv/opentallas-scratch2/claude/rt/7012fa4d3842/tools/die_plan/die_trial.py", line 4358, in tree_netlist ./kit.log: x, y = site.nearest((x, y), "x" if abs(nd["x"] - p["x"]) >= abs(nd["y"] - p["y"]) else "y") ./kit.log: ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- 2026-12-06 23:04 PST WATCH [S81-SERDES-SEQHOST]
+    epyc8 2026-12-07T06:46:24Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:48:26Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:50:27Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:52:31Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:54:36Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:56:46Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:58:51Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:00:54Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:03:01Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc9 2026-12-07T06:45:38Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:45:39Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T06:47:41Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T06:47:41Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:47:41Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:47:41Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T06:49:44Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T06:49:44Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:49:44Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:51:51Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T06:51:51Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:51:51Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:53:53Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T06:53:53Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:53:53Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:55:55Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T06:55:55Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:55:55Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:57:59Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T06:58:00Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:58:00Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:00:02Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:00:02Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:00:02Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:02:04Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:02:04Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:02:04Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:04:05Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:04:05Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:04:05Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T06:46:14Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T06:48:15Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T06:50:16Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T06:52:18Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T06:54:19Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T06:56:21Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T06:58:22Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:00:24Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:02:25Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:04:30Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
