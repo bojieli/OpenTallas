@@ -1,4 +1,4 @@
-# REPLICATION.tsv 2026-12-06 22:17: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 437. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-06 22:26: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 430. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
 S81	leaf	75	1	0	74	floorplan 37; place 25; cts 5; grt 3; none 3	S81-LEAF-INHERENT-HICHAIN 27; S81-LEAF-WAITS-REP 26; UNCENSUSED/RUNNING 11	UNOWNED 74
 S81	col_h9_r0	60	0	0	60	none 53; cts 3; grt 3; signoff 1	UNCENSUSED/NEVER-LAUNCHED 45; WAITS-FAMILY-ROUTE 6; UNCENSUSED/UNKNOWN 3	UNOWNED 59; CODEX-X 1
@@ -9,11 +9,10 @@ S81	dsdv	41	21	21	20	floorplan 11; none 5; cts 2; synth 1; place 1	S81-PG-UNPOWE
 S81	col_h10_r0	12	0	0	12	none 9; floorplan 2; place 1	UNCENSUSED/NEVER-LAUNCHED 8; UNCENSUSED/RUNNING 3; UNCENSUSED/STAGE-FAIL 1	UNOWNED 12
 S81	col_h10_r1	12	0	0	12	none 9; cts 2; place 1	UNCENSUSED/NEVER-LAUNCHED 7; WAITS-FAMILY-ROUTE 2; UNCENSUSED/RUNNING 2	UNOWNED 12
 S81	serdes	11	1	1	10	floorplan 4; none 3; grt 2; cts 1	UNCENSUSED/STAGE-FAIL 3; S81-C6-CHN-BOUNDARY 2; S81-C5-LPL-LANDING 2	CODEX-R 9; CLK-REBAL 1
-S81	col_h10_r2	12	4	0	8	none 8	WAITS-FAMILY-ROUTE 6; UNCENSUSED/NEVER-LAUNCHED 2	UNOWNED 8
 S81	slice-other	17	12	12	5	place 2; none 1; floorplan 1; cts 1	UNCENSUSED/RUNNING 2; S81-LEAF-WAITS-REP 2; S81-LEAF-INHERENT-HICHAIN 1	UNOWNED 5
 S81	other	76	73	73	3	none 2; place 1	S81-PG-UNPOWERED 2; S81-H-ENG-CONG 1	UNOWNED 3
 HEAD	hd	27	26	26	1	grt 1	HEAD-EAST-SPLIT 1	UNOWNED 1
-QC	cb	17	11	0	6	grt 2; none 2; route 1; cts 1	QC-CB-OLD-RECORD-HELD 2; QC-CB-OVERFLOW 1; QC-CB-RUNNING 1	QC-PUB 5; CLK-REBAL 1
+QC	cb	17	10	0	7	grt 2; none 2; route 1; cts 1; place 1	QC-CB-OLD-RECORD-HELD 2; QC-CB-SIGNOFF-SETUP 2; QC-CB-OVERFLOW 1	QC-PUB 6; CLK-REBAL 1
 QC	su/st/fe/fw	123	118	117	5	none 2; grt 2; cts 1	QC-SU_C-SEAT 3; UNCENSUSED/HELD 2	QC-PUB 5
 QC	other	55	54	54	1	grt 1	QC-COLL-STRUCT 1	QC-PUB 1
 KV	pv	32	1	1	31	none 12; floorplan 12; synth 4; cts 2; place 1	WAITS-FAMILY-ROUTE 17; UNCENSUSED/STAGE-FAIL 7; UNCENSUSED/RUNNING 4	KV-DIEPLAN 31
