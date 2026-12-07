@@ -1402,3 +1402,13 @@ b0a9c6d56d6a24dd618191cd96387f77aaebf20b07177c92add36dd0f98a0f26	0	def-scan:COUN
 e813e6db3769909a188f0f6f96dfc63c5db8fb994d87d7e5a0802047d55bdba2	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_bftile__t1 shapes 3538151
 df5791379b4e982b0c64e407496a44d5bbf90aa7ed8785827f4b6956056f15ec	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_svc_idx_hslice_fp shapes 2695856
 76d6d845fdcd14120d6f17a6bcb6948014c8e1918170d4f832e52d146bbdfe97	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_su_sml_fold2 shapes 3367538
+c9b4a0a2029c6df9bb8f37b55a0e429cd4e65d39ebeaeee075e07eb1bda4a020	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_svc_merge_h4 shapes 2929121
+98d4d8d2c8f129e2b8a3467dc3e8555ca7acd1b25c939276d14bc70f063d4213	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/ot_qwen_tile_node__a0k10t shapes 2331173
+3fe95a32c1fb1e7adeac19f0f72c5a60d695d307ea00d3430ea430c3e094edce	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_su_sml_fold2 shapes 3356415
+ab991e9afb465f03d8c0789bfb5b42a1f9fa8cad2555c2a83d6741d8f061c77a	0	def-scan:COUNT-INTEG-2 12-06 unit s81/ot_s81_su_sml_fold2 shapes 3415091
+09b931e5b9bd55559f11c56195e43a0b1beb1d000f3d3a033597ce3870b7e10d	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/cbx_q10__cl94a12200_h shapes 19298860
+620f686c0d7c46a17f113f5345e40911834c9e5fdc719c1219435fec80ba0016	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/slw_fe_v1__clfe325744__cl08d14f0d shapes 30857941
+d3acf1641c547b9eb5432b7f34535325785997bec77ad88be1e13408d1292f8f	0	def-scan:COUNT-INTEG-2 12-06 unit s81/slice_station__t30__cl1653104c shapes 23410871
+f587403811995a79c35b585389234d6fdfb553e5daa14a62cb4a93af2c9b8d6d	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/slw_fe_v2__cle312294d shapes 32476292
+a9ecda5b766db1fb6ea9ae6a526bf52b27b8601b486a51e8d56fb47e07af0f1c	0	def-scan:COUNT-INTEG-2 12-06 unit qwen_compute/sle_fw_v2__cl69f5e854 shapes 31239038
+f2ba6fd5b97af7e1f8129335931d4bb161485a69844288949d9d73ffcc51a678	0	def-scan:COUNT-INTEG-2 12-06 unit s81/serdes__t1__clb45db5be shapes 54854693
