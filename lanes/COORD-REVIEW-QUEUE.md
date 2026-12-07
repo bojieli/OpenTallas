@@ -92324,3 +92324,5 @@ FAILED [AUTOPILOT 57c81004946d] 2026-12-07 01:12:16 PST AUTOPILOT -> KIT-WAVE-3:
 - continuations of the END_ITERATION=0 routes: epyc13 ATTEND/cont_txifour pass0 129667 (not routable, your call); epyc8 cont_txinear died DRT-0255; epyc10 cont_hfresh / cont_hface still waiting for the Codex GRT databases (kill epyc10 cont_wait.sh if unwanted). Class: hd_lep0N V-STARVED; its discriminator was stopped, no verdict.
 - 2026-12-07 01:14 PST HOST-DOWN epyc9 since 12-07 09:13 UTC: timeout
 - 2026-12-07 01:15 PST HOST-DOWN epyc8 since 12-07 09:12 UTC: timeout
+- 2026-12-07 01:15 PST DONE 01:15 hourly: 643 any / 521 current (+0 / +0 vs 00:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-07 01:15 PST WATCH [ORPHANS] 59-unit backfill: {'OPEN': 1, 'ROUTED': 58} revoke rows: 0 (lanes/evidence/ORPHANS/BACKFILL59.tsv)
