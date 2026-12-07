@@ -2627,3 +2627,4 @@
 - 2026-12-07 06:05 PST HOST-REPORT 2026-12-07 06:05 | tolera L167.77/112 units0 free1427G | loved- L140.27/96 units41 free4772G | outgoi L119.19/96 units75 free3650G | renewe L112.08/96 units40 free4582G | civil- L95.69/96 units53 free3751G | mighty L96.34/96 units42 free4273G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-07 06:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
 - 2026-12-07 06:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
+- 2026-12-07 07:00 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-INT-R3 on epyc14 wrote 63 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
