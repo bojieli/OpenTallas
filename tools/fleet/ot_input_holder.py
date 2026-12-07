@@ -68,6 +68,60 @@ def sync(held, want):
     return absent
 
 
+# KIT HOLD 12-07 (Codex R17: a route that finishes waits for its stage-1 record and export with no process in its kit, and cleanup
+# reclaimed such kits): every kit of this host is held from generation through route, record and export.
+KIT_GLOBS = ("claude/ot-jobs/*/work", "claude/kw43-wave-*/runs/*/kit-wave/*/*/items/*/gen/*",
+             "claude/kw43-wave-*/runs/*/kit-wave/*/*/items/*/attempt_*/gen/*", "claude/kw43-wave-*/runs/*/kit-wave/*/*/private/*/*/gen/*",
+             "claude/kw43-wave-*/runs/*/kit-wave/*/*/private/*/*", "claude/*/kit", "claude/*/*/kit", "claude/*/gen/*", "claude/*/*/gen/*",
+             "claude/*/*/*/gen/*")
+KIT_ODBS = ("run/results/asap7/*/base/6_final.odb", "run/results/asap7/*/base/5_*.odb", "run/results/asap7/*/base/4_cts.odb")
+NEW_KIT_H, ROUTED_H, AFTER_RECORD_H = 24, 48, 6
+
+
+def keep_kit(k, now):
+    """a kit is held while it is new (config.mk < 24 h: queued for route) or has a late-stage database < 48 h old whose stage-1 record
+    is missing or younger than 6 h (the export is asynchronous and reads the database from this host)"""
+    try:
+        cfg = os.path.getmtime(os.path.join(k, "config.mk"))
+    except OSError:
+        return ""
+    odbs = [f for pat in KIT_ODBS for f in glob.glob(os.path.join(glob.escape(k), pat))]
+    newest = 0
+    for f in odbs:
+        try:
+            newest = max(newest, os.path.getmtime(f))
+        except OSError:
+            pass
+    done = []
+    for r in glob.glob(os.path.join(glob.escape(k), "stage1*", "signoff.json")):
+        try:
+            with open(r) as fh:
+                if json.load(fh).get("tier") == "ROUTED":
+                    done.append(os.path.getmtime(r))
+        except (OSError, ValueError):
+            pass
+    if done and now - max(done) > AFTER_RECORD_H * 3600:
+        return ""
+    if newest and now - newest < ROUTED_H * 3600:
+        return "kit with a late-stage database"
+    if now - cfg < NEW_KIT_H * 3600:
+        return "new kit"
+    return ""
+
+
+def route_kits(roots=None, now=None):
+    now = time.time() if now is None else now
+    roots = glob.glob("/srv/opentallas-scratch*") if roots is None else roots
+    out = {}
+    for root in roots:
+        for pat in KIT_GLOBS:
+            for k in glob.iglob(os.path.join(root, pat)):
+                why = keep_kit(k, now)
+                if why and len(out) < MAX_PATHS - 500:
+                    out[k] = why
+    return out
+
+
 def write_status(state, held, want, absent):
     try:
         os.makedirs(state, exist_ok=True)
@@ -86,9 +140,19 @@ def hold(d, period=30, state=STATE, once=False):
     except (ValueError, OSError):
         pass
     held = {}
+    kits, t_kits = {}, 0.0
     os.chdir("/")
     while True:
         want = read_lists(d)
+        if time.time() - t_kits > 180 and not once:
+            try:
+                kits = route_kits()
+            except OSError:
+                pass
+            t_kits = time.time()
+        for p, why in kits.items():
+            if len(want) < MAX_PATHS:
+                want.setdefault(p, why)
         absent = sync(held, want)
         write_status(state, held, want, absent)
         if once:
