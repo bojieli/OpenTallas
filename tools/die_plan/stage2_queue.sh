@@ -53,11 +53,13 @@ echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N starts after $(( ($(date +%s) - t0) / 6
 OT_HEAVY_STAGE=2 ot-heavy --mem "$MEM" -- env OT_HEAVY_STAGE=2 python3 -I "$HERE/stage2_close.py" run --kit "$K" --base "$B" --name "$N" --threads "$TH" $FS ${OT_STAGE2_ARGS:-}
 rc=$?
 echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N stage2_close exit $rc"
+# host ledger (one line per run; no tree walk needed to list results)
+mkdir -p "$HOME/.local/state/ot-stage2" 2>/dev/null && printf '%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$rc" "$N" "$K" >> "$HOME/.local/state/ot-stage2/results.tsv" 2>/dev/null
 # one measured line per block on the hub post (best effort; OT_STAGE2_POST=0 turns it off)
 if [ "${OT_STAGE2_POST:-1}" != 0 ] && [ -s "$K/s2close/S2CLOSE.json" ]; then
   LINE=$(python3 -I -c 'import json,sys
 r=json.load(open(sys.argv[1]))
-print("%s | first %s | final %s | steps: %s" % (r.get("verdict"), json.dumps(r.get("first")), json.dumps(r.get("final")), "; ".join("%s -> %s" % (s.get("step"), s.get("result") or s.get("note")) for s in r.get("steps", []))[:900]))' "$K/s2close/S2CLOSE.json" 2>/dev/null)
+print("%s | timed from %s | first %s | final %s | steps: %s" % (r.get("verdict"), r.get("first_signoff"), json.dumps(r.get("first")), json.dumps(r.get("final")), "; ".join("%s -> %s" % (s.get("step"), s.get("result") or s.get("note")) for s in r.get("steps", []))[:900]))' "$K/s2close/S2CLOSE.json" 2>/dev/null)
   printf -- '- %s RESULT [AUTO-CLOSE stage2_queue, %s] %s: %s (%s/s2close/S2CLOSE.json)\n' "$(TZ=America/Los_Angeles date '+%Y-%m-%d %H:%M PST')" "$(hostname -s)" "$N" "$LINE" "$K" \
     | timeout 90 ssh -o BatchMode=yes -o ConnectTimeout=30 "$(h=${OT_HUB_HOST:-$(awk '{print $1; exit}' ~/.config/ot-hub/name 2>/dev/null)}; echo "${h:-intel2}")" 'cat >> ~/coord/lanes/posts/AUTO-CLOSE.md' 2>/dev/null || true
 fi
