@@ -722,6 +722,7 @@
     "epyc13"
    ],
    "gen_hosts": [
+    "epyc14",
     "epyc10",
     "epyc8",
     "epyc13"
@@ -1322,6 +1323,7 @@
     "epyc7"
    ],
    "gen_hosts_base": [
+    "epyc14",
     "epyc10",
     "epyc8",
     "epyc9",
