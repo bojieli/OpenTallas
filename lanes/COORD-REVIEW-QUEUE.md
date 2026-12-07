@@ -85975,3 +85975,17 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/helper unit oth-ubuntu-2406872-1796580030 
 - 2026-12-07T00:40:41Z STATE-CHANGE CODEX3-LEAFREP | Filled merged continuation using exact assembled and parent-only standard-t74 windows with verified macro-only cache admitted epyc10 oth-ubuntu-3568875-1796603166. Standard full-deck unit oth-ubuntu-1316623-1796598040 remains monitored until the continuation engages. Both independent evidence paths are after standard Stage 2.
 - 2026-12-06 16:41 PST WATCH [SPINE-H10 L2 build, epyc10 unit oth-ubuntu-1169864-1796576956] last_log=5_2_route.tmp.log 00:39Z 
 - 2026-12-06 16:41 PST WATCH [SPINE-H10 L3 build, epyc10 unit oth-ubuntu-1169711-1796576956] last_log=5_2_route.tmp.log 00:35Z 
+2026-12-06 16:42 PST | CODEX3-COLHOLD | Both gapped rows are CPU-active at 50 percent of the first DRT iteration on epyc8: pv6a2b031b oth-ubuntu-9947-1796591860 and pva8c07948 oth-ubuntu-602359-1796592713. Intermediate marker counts are not the native final count. Both stage-1 watches remain live; no post-ECO timing yet.
+- 2026-12-06 16:42 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] civil-redfish: s81: 1 kits; FOLD 1 (svc_lo_dsdv_svc_rs__t5); placed scans OK 0, FAILED 0; legs>405 in 0 of 0; tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+2026-12-07T00:42:30Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
