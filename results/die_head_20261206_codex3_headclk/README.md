@@ -222,3 +222,18 @@ sequence on every other clock net. It verifies each retained wire
 after native DRT and performs a new scope and all-layer short scan
 before publishing any repaired-clock extraction. The first-pass
 artifacts remain independent.
+
+The six first-pass clock RCX samples completed on epyc8 using the
+checksum-matched epyc13 clock ODB. At the 120 ps input slew, centered
+TT offsets were -228.63 to +21.52 ps for R and -32.95 to +27.32 ps for
+H. Centered FF offsets were -204.04 to +44.35 ps for R and -26.52 to
++23.49 ps for H. These local clock-only offsets use each partition's
+median non-core tap as the reference. The exact rows and SPEF hashes
+are in clock_firstpass64/measurements. The first-pass clock still has
+eight shorts across three pairs.
+
+The sample export uses the physical drivers.json written by the
+ck_b284 cutter and tools/die_plan/trial_tap_arrivals.py at the fixture's
+tools/trial_tap_arrivals.py. The resumed job reused the completed
+TT 30 ps RCX sample and checked the routed ODB against the obstruction
+coverage receipt before processing the other five samples.

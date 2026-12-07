@@ -1,0 +1,46 @@
+{
+  "scope": "local extracted R/H clock fixture rooted at ck_b284",
+  "entry_slew_ps": [
+    30,
+    120,
+    300
+  ],
+  "corners": {
+    "TT": {
+      "lep0N": {
+        "tap_count": 68,
+        "centered_offset_min_ps_at_120_ps_slew": -228.63077925000016,
+        "centered_offset_max_ps_at_120_ps_slew": 21.52411674999985,
+        "max_offset_change_ps_from_120_ps_slew": 0.00010074999988773925
+      },
+      "lep0N_h": {
+        "tap_count": 152,
+        "centered_offset_min_ps_at_120_ps_slew": -32.95435550000002,
+        "centered_offset_max_ps_at_120_ps_slew": 27.32227899999998,
+        "max_offset_change_ps_from_120_ps_slew": 6.0749999875042704e-05
+      }
+    },
+    "FF": {
+      "lep0N": {
+        "tap_count": 68,
+        "centered_offset_min_ps_at_120_ps_slew": -204.04407649999996,
+        "centered_offset_max_ps_at_120_ps_slew": 44.34941300000003,
+        "max_offset_change_ps_from_120_ps_slew": 6.099999995967664e-05
+      },
+      "lep0N_h": {
+        "tap_count": 152,
+        "centered_offset_min_ps_at_120_ps_slew": -26.515720250000072,
+        "centered_offset_max_ps_at_120_ps_slew": 23.48646174999999,
+        "max_offset_change_ps_from_120_ps_slew": 4.950000004555477e-05
+      }
+    }
+  },
+  "spef_sha256": {
+    "combo_TT-30.spef": "7d39e8837e7b4b700a878e2b589a6e2e9c8a5b55d6adf388bfe0d23c7a0094da",
+    "combo_TT-120.spef": "a5fd77d8e55aecaa1f6d63478c950cf014f336b88fda2499f7ed97e25d852515",
+    "combo_TT-300.spef": "a5fa601fd90dbdd62669a4530677262a204555de9eea5f18f53e64780b3b1b49",
+    "combo_FF-30.spef": "c9aa336fee38ca4060e6e63e8426f1eadd96b8b9403c319c3ac0862116f5c138",
+    "combo_FF-120.spef": "7331d806f12251bdb06b5a17641c2a96aa68f60d8d2b7c568a5aa2951968c79c",
+    "combo_FF-300.spef": "603896201a0f7cec112e2aad39edf60ce4682ebfb38026cc3a183b5ea71560ea"
+  }
+}
