@@ -2595,3 +2595,4 @@
 - 2026-12-06 20:05 PST HOST-REPORT 2026-12-06 20:05 | tolera L11.67/112 units0 free1643G | loved- L507.83/96 units128 free5149G | outgoi L446.63/96 units107 free3790G | renewe L317.43/96 units120 free4715G | civil- L626.17/96 units174 free4110G | mighty L257.87/96 units95 free2835G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-06 20:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the cleanup timer has not completed a pass for 97 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc10
 - 2026-12-06 20:17 PST STATE tools sync recovered after 25 min (rt/current 4a9e86887f7f)
+- 2026-12-06 21:05 PST HOST-REPORT 2026-12-06 21:05 | tolera L243.06/112 units0 free1433G | loved- L370.02/96 units85 free5159G | outgoi L262.95/96 units68 free3671G | renewe L275.03/96 units73 free4691G | civil- L364.27/96 units116 free4137G | mighty L202.37/96 units67 free3480G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
