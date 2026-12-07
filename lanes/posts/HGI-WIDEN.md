@@ -64,3 +64,21 @@
 - 2026-12-06 21:01 PST WATCH [HGI-WIDEN] a100 kv3_hgi_v2__cl2862d491 GEN FAILED: reset_tree.ResetError: type kv3_hgi_v2__cl2862d491: native START output siting disagrees with captured entry site (epyc9:/srv/opentallas-scratch2/claude/HGI-WIDEN/a100/k/kv3_hgi_v2__cl2862d491/gen.log)
 - 2026-12-06 21:01 PST WATCH [HGI-WIDEN] a1000 kv3_hgi die 0 0 6505.92 1520.64 place+GRT submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/a1000/k/kv3_hgi
 - 2026-12-06 21:01 PST WATCH [HGI-WIDEN] a100 kv3_hgi die 0 0 2013.12 1520.64 place+GRT submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/a100/k/kv3_hgi
+- 2026-12-06 21:04 PST WATCH [HGI-WIDEN] a200 kv3_hgi kit copy failed
+- 2026-12-06 21:04 PST WATCH [HGI-WIDEN] gP1c kv3_hgi: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi/gen/kv3_hgi
+- 2026-12-06 21:04 PST WATCH [HGI-WIDEN] gP1c kv3_hgi: stage1 rc=0   STAGE1-RESUME queued ot-run client pid 2887822 (log /srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi/gen/kv3_hgi.stage1_resume.log) (intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi/stage1.log)
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi/gen/kv3_hgi
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v1__cl141fc26e: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v1__cl141fc26e/gen/kv3_hgi_v1__cl141fc26e
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v1__cl42bc8b12: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v1__cl42bc8b12/gen/kv3_hgi_v1__cl42bc8b12
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v2__cl2862d491: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v2__cl2862d491/gen/kv3_hgi_v2__cl2862d491
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v2__cle0015330: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v2__cle0015330/gen/kv3_hgi_v2__cle0015330
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v3: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v3/gen/kv3_hgi_v3
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v4: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v4/gen/kv3_hgi_v4
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v5: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v5/gen/kv3_hgi_v5
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v6: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v6/gen/kv3_hgi_v6
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v7: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v7/gen/kv3_hgi_v7
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hgi_v8: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hgi_v8/gen/kv3_hgi_v8
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hub_Ei: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hub_Ei/gen/kv3_hub_Ei
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_hub_Wi: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_hub_Wi/gen/kv3_hub_Wi
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_io_cor: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_io_cor/gen/kv3_io_cor
+- 2026-12-06 21:06 PST WATCH [HGI-WIDEN] gP1c kv3_io_cor_v1: kit copied (+grt_pg_replay.tcl), stage-1 route submitted on intel2:/srv/opentallas-scratch2/claude/HGI-WIDEN/gP1c/kv3_io_cor_v1/gen/kv3_io_cor_v1
