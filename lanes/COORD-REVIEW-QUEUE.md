@@ -97071,3 +97071,4 @@ FAILED [AUTOPILOT 2ce343bf2198] 2026-12-07 14:04:50 PST AUTOPILOT -> KIT-WAVE-3:
   - intel2 pid 2303991 148 h lane DIE-INTEG-1201 (last post 140 h ago): bash -s
   - epyc10 pid 1873687 106 h lane SVC-SCHED (last post 84 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=""; while true; do s=$(grep -hE "^ARM .* 
   - epyc10 pid 3843607 105 h lane SVC-SCHED (last post 84 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=$(grep -hE "^ARM .* seed" sx_arms_L.log |
+- 2026-12-07 14:17 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): col_h9_r1__t1__cl49d7a23e__pv47efee8f FAIL INFRA (infra (ssh transport) @bind: kex_exchange_identification: read: Connection reset by peer) evid epyc14:/srv/opentallas-scratch2/kit-store/snaps/17a8ed55bf47aca9072a389d11b5625aba12ce3d/root/srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_postbind_1203103800/_postbind/out
