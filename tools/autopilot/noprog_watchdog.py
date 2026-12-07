@@ -295,6 +295,40 @@ def one_row_hung(r, window):
     return f"one repair row, log silent {r['log_age_h']} h (cpu idle: hung)"
 
 
+# NOPROG-SILENT 12-07 (COORD): a quiet log is not a stall while the CPU works.  col_h10_r0_p4 was stopped at 10:45 in GRT extra iteration 46/50 with
+# overflow 11: late iterations print nothing for 35+ min and their "Start extra iteration" lines are NOISE.  So: (a) a GRT whose extra iterations are in
+# flight and whose overflow is falling (or within the residual allowance) is never stopped while it has CPU; (b) a silence-only verdict never stops a
+# computing job: no limit inside the bounded GRT loop (GRT-STUCK measures a flat overflow there), SILENT_BUSY_MAX_H elsewhere.  CPU idle: unchanged.
+SILENT_WHY = "no new "
+SILENT_BUSY_CORES = 0.5
+SILENT_BUSY_MAX_H = 12.0
+
+
+def silent_busy_spare(r):
+    """-> why text when a stop verdict of this row must not stand (the job is computing), else ''.  Pure."""
+    v, cores, why = r.get("verdict"), r.get("cores_now"), str(r.get("why") or "")
+    if v not in ("NO-PROGRESS", "GRT-STUCK") or cores is None:
+        return ""
+    if r.get("grt_loop") and (r.get("grt_falling") or r.get("grt_resid")) and cores >= HUNG_CORES:
+        return "GRT extra iterations in flight, overflow falling or within the residual allowance: never stopped"
+    if v != "NO-PROGRESS" or cores < SILENT_BUSY_CORES or not why.startswith(SILENT_WHY):
+        return ""
+    if r.get("grt_loop"):
+        return f"computing ({cores:g} cores) inside the bounded GRT extra-iteration loop, which prints nothing"
+    q = r.get("quiet_h")
+    if q is None or q >= SILENT_BUSY_MAX_H:
+        return ""
+    return f"computing ({cores:g} cores), quiet {q:g} h < {SILENT_BUSY_MAX_H:g} h: silence is not a stall while the CPU works"
+
+
+def stop_kind(r):
+    """'hang' for a stop taken because the log went silent (no QoR was measured: never a design failure), else 'design'.  Pure."""
+    why = str(r.get("why") or "")
+    if r.get("verdict") == "NO-PROGRESS" and (why.startswith(SILENT_WHY) or "hung" in why or "wrote nothing" in why):
+        return "hang"
+    return "design"
+
+
 EST_MARGIN = 1.25      # line times that are interpolated (no own samples over a full window yet) get a 25 % longer window
 
 
@@ -345,6 +379,13 @@ def judge(res, anchors, now, window=WINDOW_S, improve=MIN_IMPROVE, exact=False, 
             return "YOUNG", f"current repair table younger than {window / 3600:g} h", detail
         # WAVE-PREPNR-1115: a series that restarted inside the window (GRT rounds restart the table) keeps the evidence age of
         # the stage: the baseline is the series start, not "no data" (18 h flat GRT jobs were YOUNG)
+        if not before and len(pts) < 2 and not res.get("active"):
+            # NOPROG-SILENT 12-07: one row inside the window compared with itself read as "< 2 % in 6 h" (DRT stopped in iteration 1,
+            # sle_sc_v1 12-07 00:00).  One point is not a trend: judge only whether the step still writes.
+            gi = res["growth_idx"]
+            if gi >= 0 and now - interp_time(gi, anchors) < window:
+                return "PROGRESS", f"one {res['name']} row and no baseline a window old: not a measurement of progress", detail
+            return "NO-PROGRESS", f"no new {res['name']} row in {window / 3600:g} h", detail
         bb = min(before) if before else pts[0][1]
         rb = min(recent) if recent else None
         detail += f" | before-window best {bb:g}, window best {'-' if rb is None else format(rb, 'g')}"
@@ -1434,6 +1475,8 @@ def scan(now=None, act=False, probe_s=4):
             v, why, detail = (judge_activity(mt, started, now, "LEC") if kind == "lec"
                               else judge(res, anchors, now, window=sw, exact=exact, zero_needs_growth=z0))
             v, why = lec_exempt(kind, v, why)
+            gi_ = res.get("growth_idx", -1)
+            row["quiet_h"] = round(max(0.0, now - interp_time(gi_, anchors)) / 3600, 2) if gi_ >= 0 else None
             special = None
             if kind == "grt" and log and grt_repair_phase(log_text):
                 row["grt_repair"] = f"{v}: {why}"[:160]      # NOPROG-GRTHOLD-1124: the repair step's own verdict (judge), kept next to the round label
@@ -1445,6 +1488,8 @@ def scan(now=None, act=False, probe_s=4):
                 if rounds_:
                     row["grt_ovf"] = rounds_[-1][1]       # GRT-LABEL-NOTICE-1122: latest total overflow (hub tracks it over time)
                 row["grt_falling"] = grt_falling(rounds_)      # NOPROG-GRTFALL-1124: a falling overflow is progress, never a design cancel
+                row["grt_resid"] = resid_
+                row["grt_loop"] = "GRT-0102] Start extra iteration" in log_text and not grt_repair_phase(log_text)
                 row["grt_early"] = grt_early(rounds_, log_text)  # P3-OVERFLOW: no flat / label / stuck cancel before GRT_DECIDE_ROUND
                 row["grt_round_s"] = round(grt_round_interval(rdir, rounds_))
                 special = None if resid_ else judge_grt_rounds(rounds_, log_text)
@@ -1554,6 +1599,9 @@ def scan(now=None, act=False, probe_s=4):
             r.update(verdict="NO-PROGRESS", why=hung)
         if r.get("drt_vals"):
             apply_plateau_v2(r)
+        spare = silent_busy_spare(r)
+        if spare:
+            r.update(silent_busy=f"{r['verdict']}: {r.get('why')}"[:200], verdict="PROGRESS", why=spare)
     for r in rows:
         if r.get("smell") and smell_exempt(r):
             r["smell"] = []
@@ -1626,11 +1674,19 @@ def do_cancel(unit, rs, now):
                 "cores": sum(r["threads"] for r in rs), "cores_busy": round(sum(r.get("cores_now") or 0 for r in rs), 1)}
     out = sh("ot-heavy-stop", "--dry-run", "--match", kit, timeout=120) if kit else ""
     args = ["--match", kit] if kit and re.findall(r"ot-heavy-stop: (oth-[\w-]+):", out) == [unit] else ["--unit", unit]
-    res = sh("ot-heavy-stop", *args, "--who", "noprog_watchdog", "--reason",
-             f"design: no-progress {rs[0].get('verdict') or ''} {rs[0].get('stage') or ''}: {str(rs[0].get('why') or '')[:200]}", timeout=300)
+    kind = "hang" if all(stop_kind(r) == "hang" for r in rs if r.get("verdict") in BAD_VERDICTS) else "design"
+    head = "hang: watchdog stop, silent log, no QoR verdict, resume from the kit database:" if kind == "hang" else f"design: no-progress {rs[0].get('verdict') or ''}"
+    prev = os.environ.get("OT_STOP_CLS")
+    os.environ["OT_STOP_CLS"] = kind          # the ledger's word match would read "overflow" in a silent-row reason as a design verdict
+    try:
+        res = sh("ot-heavy-stop", *args, "--who", "noprog_watchdog", "--reason", f"{head} {rs[0].get('stage') or ''}: {str(rs[0].get('why') or '')[:200]}", timeout=300)
+    finally:
+        os.environ.pop("OT_STOP_CLS", None)
+        if prev is not None:
+            os.environ["OT_STOP_CLS"] = prev
     return {"t": now, "host": rs[0]["host"], "unit": unit, "how": " ".join(args), "result": res.strip()[-300:],
             "containers": [r["container"] for r in rs], "type": rs[0]["type"], "stage": rs[0]["stage"],
-            "metric": rs[0].get("detail", ""), "kit": kit, "why": rs[0]["why"], "verdict": rs[0]["verdict"], "class": rs[0].get("klass", ""),
+            "metric": rs[0].get("detail", ""), "kit": kit, "why": rs[0]["why"], "verdict": rs[0]["verdict"], "class": rs[0].get("klass", "") or ("WATCHDOG-STOP" if kind == "hang" else ""),
             "gb": round(sum(r["gb"] for r in rs), 1), "cores": sum(r["threads"] for r in rs),
             "cores_busy": round(sum(r.get("cores_now") or 0 for r in rs), 1)}
 
@@ -1758,7 +1814,8 @@ def hub(now=None, post=True):
         done.add(a["type"])
         qlines.append(f"- {stamp} NEEDS-LANE [NOPROG-WATCHDOG -> COORD] {a['type']}: cancelled {a.get('verdict') or 'NO-PROGRESS'}{(' class ' + a['class']) if a.get('class') else ''} on {a['host']} at {a['stage']} ({a['why'][:90]}; {a['metric'][:140]}); "
                       f"kit kept at {a['kit']}; freed {a['gb']} GB / {a['cores']} cores. "
-                      + ("DESIGN failure (congestion/synthesis): do not retry unchanged." if a.get("class") else "Needs a structural fix, not a retry."))
+                      + ("WATCHDOG STOP, not a design failure (silent log, no QoR measured): relaunch from the kit database." if a.get("class") == "WATCHDOG-STOP"
+                         else "DESIGN failure (congestion/synthesis): do not retry unchanged." if a.get("class") else "Needs a structural fix, not a retry."))
     seen["posted"] = sorted(done)
     umode, ucand, udone = unsignable_pass(rows, seen, now, post=post)
     if udone:

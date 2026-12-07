@@ -20276,6 +20276,10 @@ HUNG_CPU_S = 60.0
 HANG_OUTPUT_MIN = 90
 HANG_CANCEL_AFTER_MIN = 30
 HANG_STAGES = re.compile(r"^(?:place|cts|grt|global_route|route|detail_route|resume_\w+)$")
+# NOPROG-SILENT 12-07 (COORD): the CPU of these rows is busy, so silence alone is weak evidence (late GRT iterations and big legalizer / CTS steps print
+# nothing for hours).  Report at HANG_OUTPUT_MIN as before; cancel only after this much silence.  CPU-idle rows are HUNG-WATCH's, unchanged.
+HANG_BUSY_PLACE_MIN = 360
+HANG_BUSY_ROUTE_MIN = 720
 
 
 def hang_judge(rec, w, now, minutes=HANG_OUTPUT_MIN, cancel_after=HANG_CANCEL_AFTER_MIN, hub_newest=0.0):
@@ -20290,9 +20294,11 @@ def hang_judge(rec, w, now, minutes=HANG_OUTPUT_MIN, cancel_after=HANG_CANCEL_AF
     if out_m < minutes:
         return None, ""
     hr = rec.get("hang_reported")
-    why = f"HANG: stage {rec.get('stage')}: no new log output for {out_m:.0f} min while the CPU still grows (CPU growth is not progress)"
+    limit = HANG_BUSY_PLACE_MIN if str(rec.get("stage")) in ("place", "cts") else HANG_BUSY_ROUTE_MIN
+    why = (f"HANG: stage {rec.get('stage')}: no new log output for {out_m:.0f} min while the CPU still grows "
+           f"(watchdog stop only past {limit} min, not a design verdict)")
     if isinstance(hr, (list, tuple)) and len(hr) == 2 and abs(float(hr[1]) - logt) < 1.0:
-        if (now - float(hr[0])) / 60.0 >= cancel_after:
+        if (now - float(hr[0])) / 60.0 >= cancel_after and out_m >= limit:
             return "cancel", why + f"; reported {(now - float(hr[0])) / 60.0:.0f} min ago, no output since"
         return None, ""
     return "report", why
@@ -20679,7 +20685,7 @@ def reap_dead_scan(AP, cfg, st, now=None, minutes=None, watch_out=None):
                 elif _hk == "cancel":
                     out.append((key, "HUNG", _hw))
                 elif _hk == "report":
-                    out.append((key, "HANG-REPORT", f"{_hw}; cancelled in {HANG_CANCEL_AFTER_MIN} min unless output resumes; {why}"))
+                    out.append((key, "HANG-REPORT", f"{_hw}; cancelled only if the silence passes that limit; {why}"))
                 elif m >= HUNG_POST_MIN and not rec.get("hung_posted"):
                     out.append((key, "POST6H", f"unit active, log frozen {m:.0f} min but CPU busy; not cancelled (WF-1): {why}"))
                 elif m > minutes:

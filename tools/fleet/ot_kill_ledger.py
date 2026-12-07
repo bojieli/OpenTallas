@@ -62,7 +62,7 @@ def record(who=None, why=None, unit=None, target=None, tool=None, cls=None, echo
            "unit": unit or "", "target": str(target or ""), "tool": tool or os.path.basename(sys.argv[0] or "?"),
            "who": who or env.get("OT_STOP_WHO") or env.get("OT_LANE") or "", "why": (why or env.get("OT_STOP_REASON") or "unspecified")[:400],
            "caller": caller_chain(), "ssh": (env.get("SSH_CLIENT") or "").split(" ")[0]}
-    rec["cls"] = classify(rec["why"], cls)
+    rec["cls"] = classify(rec["why"], cls or env.get("OT_STOP_CLS"))
     if not rec["who"]:
         rec["who"] = "unnamed (see caller)"
     line = json.dumps(rec, sort_keys=True)

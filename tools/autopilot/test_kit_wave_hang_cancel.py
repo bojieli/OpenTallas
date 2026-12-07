@@ -16,7 +16,11 @@ def test_hang_reports_then_cancels_on_the_same_frozen_log():
     assert k == "report" and why.startswith("HANG: stage place: no new log output for 95 min")
     rec["hang_reported"] = [NOW, w["log"]]
     assert KW.hang_judge(rec, w, NOW + 10 * 60)[0] is None            # inside the report window
-    assert KW.hang_judge(rec, w, NOW + 31 * 60)[0] == "cancel"
+    assert KW.hang_judge(rec, w, NOW + 31 * 60)[0] is None            # computing, 126 min silent: far under the busy limit
+    assert KW.hang_judge(rec, w, w["log"] + 361 * 60)[0] == "cancel"
+    for stage, mins, want in (("route", 700, None), ("route", 721, "cancel"), ("grt", 400, None)):
+        r2 = {"stage": stage, "hang_reported": [NOW - 120 * 60 - 1, NOW - mins * 60]}
+        assert KW.hang_judge(r2, {"log": NOW - mins * 60}, NOW)[0] == want, (stage, mins)
     w2 = {"log": NOW + 5 * 60 - 95 * 60 + 60}                          # new output after the report: a fresh report, never a cancel
     assert KW.hang_judge(rec, w2, NOW + 31 * 60)[0] != "cancel"
 

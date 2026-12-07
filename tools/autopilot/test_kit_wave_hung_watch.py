@@ -119,7 +119,7 @@ class StageOutput(unittest.TestCase):
             progress = probe["newest_log"](str(root))
             self.assertEqual(progress, report_time)
             rec = {"stage": "place", "hang_reported": [now - 33 * 60, log_time]}
-            self.assertEqual(KW.hang_judge(rec, {"log": log_time}, now)[0], "cancel")
+            self.assertEqual(KW.hang_judge(rec, {"log": log_time}, log_time + 361 * 60)[0], "cancel")      # busy rows: place cancels past 6 h silent
             self.assertIsNone(KW.hang_judge(rec, {"log": progress}, now)[0])
 
             resizer = reports / "3_resizer.rpt"
