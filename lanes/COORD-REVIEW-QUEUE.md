@@ -90462,3 +90462,62 @@ STATE CODEX3-HEADCLK. East R first-pass Stage 1 export cleared connectivity; fle
 - 2026-12-06 23:24 PST STATE. Baseline Stage 1 export epyc13 and verified epyc8 replica remain the only completed route. Final router DRC 56 from 5_2 JSON, fresh advisory 2028, exact all-layer shorts 0. Baseline EXTRACTED 833 ps TT setup -483.31 ps/TNS -13755.71 ps, FF internal hold -27.588459 ps/215 negative endpoints, 170 exact tap sites and 460 measured rows per corner. Live DRT epyc9 bounded G3 oth-ubuntu-4052361-1796619797 in initial optimization, epyc10 maze oth-ubuntu-72660-1796547878 in iteration 5. epyc8 exact-PCC oth-ubuntu-3217343-1796615738 and HSL oth-ubuntu-3021091-1796615559 both reached 3_4 resizing. Other live placement epyc9 SRAM-clear oth-ubuntu-1399734-1796614960, epyc10 native oth-ubuntu-1088594-1796607489, epyc8 full-data oth-ubuntu-321817-1796616859, combined original oth-ubuntu-575158-1796617076 and corrected scalar reset oth-ubuntu-2011109-1796625547. No new final 5_2 or EXTRACTED numbers. Next export and qualify a newly completed detailed-route ODB.
 - 2026-12-06T23:23:56-08:00 CODEX3-PAIRABS | hg-reharden-e1 epyc9 oth-ubuntu-2306798-1796624069 | ESTIMATE [INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 edges 0 max 0 use 34.0%; M3 ovf 0 edges 0 max 0 use 30.1%; M4 ovf 0 edges 0 max 0 use 6.5%; M5 ovf 0 edges 0 max 0 use 1.9%; | ot-run: RAN on epyc9 (unit oth-ubuntu-2306798-1796624069): exit 137 | lanes/evidence/CODEX3-PAIRABS/hg-reharden-e1.route.log
 - 2026-12-06 23:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109n on epyc7 wrote 48 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-06T23:23:56-08:00 STATE [CODEX3-PAIRABS] hg-channel intel2 oth-ubuntu-604936-1796623104 ended | ESTIMATE [INFO GRT-9131] OT layer overflow final: total 2561 :: M2 ovf 0 edges 0 max 0 use 10.7%; M3 ovf 1 edges 1 max 1 use 19.6%; M4 ovf 2 edges 2 max 1 use 6.0%; M5 ovf 5 edges 5 max 1 use 5.2%; M6 ovf 1337 edges 1139 max 3 use 1.7%; M7 ovf 1072 edges 957 max 3 use 2.5%; M8 ovf 144 edges 124 max 3 use 0.5%; ; pv-channel intel2 oth-ubuntu-604963-1796623104 ended | ESTIMATE [INFO GRT-9131] OT layer overflow final: total 3698 :: M2 ovf 0 edges 0 max 0 use 10.5%; M3 ovf 0 edges 0 max 0 use 20.6%; M4 ovf 1 edges 1 max 1 use 5.0%; M5 ovf 5 edges 5 max 1 use 7.0%; M6 ovf 1521 edges 1438 max 2 use 1.7%; M7 ovf 1972 edges 1839 max 3 use 3.6%; M8 ovf 199 edges 195 max 2 use 0.2%; ; hg-stagger intel2 oth-ubuntu-579143-1796623058 ended | ESTIMATE [INFO GRT-9130] OT congestion iteration 1/8: 2D overflow 848397 (H 837736 V 10661) max 300 on 205036 edges, delta -117430. ; pv-stagger intel2 oth-ubuntu-578265-1796623058 ended | ESTIMATE [INFO GRT-9130] OT congestion iteration 2/8: 2D overflow 507318 (H 490357 V 16961) max 300 on 56782 edges, delta -58365. ; pv-exact epyc13 oth-ubuntu-947474-1796623442 ended | ESTIMATE [INFO GRT-9131] OT layer overflow final: total 4415 :: M2 ovf 0 edges 0 max 0 use 10.4%; M3 ovf 0 edges 0 max 0 use 20.6%; M4 ovf 0 edges 0 max 0 use 4.9%; M5 ovf 0 edges 0 max 0 use 6.9%; M6 ovf 1849 edges 1746 max 4 use 1.8%; M7 ovf 2397 edges 2233 max 3 use 3.6%; M8 ovf 169 edges 167 max 2 use 0.2%; ; hg-exact epyc13 oth-ubuntu-1531697-1796624565 ended | ESTIMATE [INFO GRT-9131] OT layer overflow final: total 2159 :: M2 ovf 0 edges 0 max 0 use 10.7%; M3 ovf 0 edges 0 max 0 use 19.6%; M4 ovf 2 edges 2 max 1 use 5.9%; M5 ovf 2 edges 2 max 1 use 5.1%; M6 ovf 1893 edges 1541 max 6 use 1.7%; M7 ovf 196 edges 183 max 2 use 2.6%; M8 ovf 66 edges 42 max 3 use 0.4%; ; hg-upper epyc13 unit pending queued/preparing ; hg-reharden-resume epyc13 oth-ubuntu-3178937-1796627163 admitted ; hg-reharden-e2-resume epyc13 oth-ubuntu-3178461-1796627163 admitted ; hg-reharden-e6-resume epyc13 oth-ubuntu-3767026-1796628116 admitted ; hg-reharden epyc9 oth-ubuntu-2226557-1796623905 ended | ESTIMATE [INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 edges 0 max 0 use 45.7%; M3 ovf 0 edges 0 max 0 use 50.1%; M4 ovf 0 edges 0 max 0 use 11.6%; M5 ovf 0 edges 0 max 0 use 14.5%; ; hg-reharden-e1 epyc9 oth-ubuntu-2306798-1796624069 ended | ESTIMATE [INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 edges 0 max 0 use 34.0%; M3 ovf 0 edges 0 max 0 use 30.1%; M4 ovf 0 edges 0 max 0 use 6.5%; M5 ovf 0 edges 0 max 0 use 1.9%; ; hg-reharden-e2 epyc9 oth-ubuntu-2307585-1796624069 ended | ESTIMATE [INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 edges 0 max 0 use 36.1%; M3 ovf 0 edges 0 max 0 use 34.9%; M4 ovf 0 edges 0 max 0 use 8.7%; M5 ovf 0 edges 0 max 0 use 6.4%; ; hg-reharden-e5 epyc9 oth-ubuntu-2307613-1796624069 admitted | ESTIMATE [INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 edges 0 max 0 use 34.0%; M3 ovf 0 edges 0 max 0 use 29.1%; M4 ovf 0 edges 0 max 0 use 5.8%; M5 ovf 0 edges 0 max 0 use 2.1%; ; hg-reharden-e6 epyc9 oth-ubuntu-2307958-1796624070 ended | ESTIMATE [INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 edges 0 max 0 use 35.0%; M3 ovf 0 edges 0 max 0 use 37.0%; M4 ovf 0 edges 0 max 0 use 8.7%; M5 ovf 0 edges 0 max 0 use 8.2%; ; hg child abstract export epyc9 oth-ubuntu-1885965-1796623339 | PAIRABS form kv3_head_eighth_e6 rc=0. Next: stage 1 detail routing of qualifying arm; strict GRT estimates carry provisional placement/clock and stripped parent PG. No stage 1 claim in this state post.
+- 2026-12-06 23:24 PST WATCH [S81-SERDES-SEQHOST]
+    epyc8 2026-12-07T07:05:09Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:07:12Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:09:14Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:11:15Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:13:23Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:15:25Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:17:28Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:19:30Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:21:32Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:23:35Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc9 2026-12-07T07:06:08Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:06:08Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:06:08Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:08:11Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:08:11Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:08:11Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:10:13Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:10:13Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:10:13Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:12:16Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:12:16Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:12:16Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:14:19Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:14:19Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:14:19Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:16:23Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:16:23Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:16:23Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:18:26Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:18:26Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:18:26Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:20:28Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:20:28Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:20:28Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:22:29Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:22:29Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:22:29Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:24:35Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:24:35Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:24:35Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:06:33Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:08:36Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:10:38Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:12:42Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:14:43Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:16:45Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:18:46Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:20:49Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:22:50Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:24:52Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+# UNIT-FAIL 2026-12-06 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: physloop-enqueue.service,signed-store-ingest.service
+epyc7: ok
+epyc8: oth-ubuntu-2980565-1796534594.scope,codex3-spine-flat-export-col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97.service,codex3-spine-flat-export-col_h10_r0_p1__t1__cl911743eb.service,codex3-spine-flat-export-col_h10_r0_p4__t1__pv07945c1e.service,codex3-spine-flat-export-col_h10_r1__t1__cl95b37463__pv6a7ae122.service,codex3-spine-flat-export-col_h10_r1__t1__cld01bb4ae.service,explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
