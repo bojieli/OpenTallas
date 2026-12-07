@@ -26,3 +26,4 @@
 - 2026-12-07 07:37 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-1893369 on tolerant-swine: rc=0 after 27 s, ended 07:37:30, log /tmp/ft-push25.log, cmd: ot-push-main 
 - 2026-12-07 08:33 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-3509364 on tolerant-swine: rc=0 after 590 s, ended 08:33:42, log /tmp/ft-push26.log, cmd: ot-push-main 
 - 2026-12-07 08:50 PST DONE [FLEET-TRIAGE] ot-run oth-ubuntu-840473-1796661907 on tolerant-swine: rc=0 after 299 s, ended 08:49:59, log /tmp/ft_bench2.log, cmd: --hosts epyc14 --dir /srv/opentallas-scratch2/claude/FLEET-TRIAGE/pgbench --mem 200 --threads 8 -- env BENCH=C D E bash /srv/opentallas-scra
+- 2026-12-07 08:51 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-31167 on tolerant-swine: rc=0 after 286 s, ended 08:50:59, log /tmp/ft-push27.log, cmd: ot-push-main 
