@@ -369,6 +369,26 @@ def input_missing_path(text):
     return ms[-1].group(1) or ms[-1].group(2)
 
 
+def input_missing_line(text):
+    """classifier line of a SETUP refusal for an absent input, else None"""
+    p = input_missing_path(text)
+    return f"INPUT-MISSING {p}" if p else None
+
+
+def input_missing_hold(cfg, st, die, item, block_sha=None):
+    """the hold text while a row of (die, item, block) waits for an input that is still on no host, else ''.  The input
+    reappearing releases the rows."""
+    for r in (st.get("items") or {}).values():
+        if r.get("die") != die or r.get("item") != item or not r.get("input_missing") or (block_sha and r.get("block_sha") != block_sha):
+            continue
+        if path_exists_somewhere(cfg, die, r["input_missing"]):
+            r.pop("input_missing", None)
+            r.pop("blocked", None)
+            continue
+        return f"INPUT-MISSING {r['input_missing']}: no retry until the inputs change"
+    return ""
+
+
 def attempt_text(rec):
     """the reason plus the log tails of the row's attempt"""
     d = Path(rec.get("dir") or "/nonexistent")
@@ -391,6 +411,7 @@ def input_missing_sweep(AP, cfg, st, now=None, write=True):
         if r.get("status") not in ("FAIL", "RETRY-INFRA") or (d.get("event") and r.get("event") and str(r.get("event")) != str(d.get("event"))):
             continue
         if r.get("input_missing"):
+            input_missing_hold(cfg, st, r.get("die"), r.get("item"), r.get("block_sha"))     # releases when the input is back
             continue
         path = input_missing_path(attempt_text(r))
         if not path:
@@ -398,7 +419,7 @@ def input_missing_sweep(AP, cfg, st, now=None, write=True):
         out.append(key)
         if write:
             why = f"INPUT-MISSING {path} @{r.get('stage') or 'launch'}: the input is on no host; no retry until the inputs change"
-            r.update(status="FAIL", **{"class": "FLOW"}, reason=why, input_missing=path, no_host_at=0, updated=now)
+            r.update(status="FAIL", **{"class": "FLOW"}, reason=why, input_missing=path, blocked="BLOCKED-INPUT-MISSING", no_host_at=0, updated=now)
             r.pop("infra_retry", None)
             try:
                 note_fail_key(cfg, st, r, "FLOW", why)
@@ -410,6 +431,8 @@ def input_missing_sweep(AP, cfg, st, now=None, write=True):
 
 def infra_not_run_line(s):
     """the INFRA-RETRY line of a try that never started its command, else None"""
+    if input_missing_path(s):
+        return None                            # INPUT-MISSING is its own class, not host infrastructure
     m = OTJOB_PRESTART_RE.search(s or "")
     if m:
         return m.group(0)
@@ -4719,6 +4742,7 @@ RULES = [
     ("INFRA", None, lambda s: (HOST_ENV_RE.search(s).group(0) if HOST_ENV_RE.search(s) else None), "host environment (image / PDK / docker tool missing, disk full): retry on another host"),
     # FLOW-OPS-1300 item 9 (COORD, QC slw_fw_v3 KW_PLACE_RC=78 'NOT-RUN disk-ETA hold', slw_stm_v2__cl9beb65e6 'no host with --dir has 60 GB'): ot-run refused to START the
     # command (no ot-run: RAN on line): INFRA-RETRY, requeued with backoff and not counted (free_not_run / infra_retry_sweep)
+    ("FLOW", None, input_missing_line, "INPUT-MISSING: an input is on no host; no retry until the inputs change"),
     ("INFRA", None, infra_not_run_line,
      "INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt)"),
     ("INFRA", r"^geom_tools$", r"KW_GEOM_TOOLS", "geometry tool closure could not be staged on the checkpoint host"),
@@ -22349,6 +22373,9 @@ def fail_key_gate(cfg, st, die, item, block_sha=None):
     """the ONE check every launch path goes through (pick, RETRY-INFRA, re-arm, retry key, breaker release): -> (blocked, why, changed).
     blocked: the last non-HOST fail of this item has the same kit input digest, so the launch would fail the same way.
     changed: what differs since that fail (the RELAUNCH-ON-FIX reason), [] when nothing was stored"""
+    _im = input_missing_hold(cfg, st, die, item, block_sha)
+    if _im:
+        return True, _im, []
     bf = bind_fail_active(cfg, die, item)               # FABLE-FLOW-1400 (3): a failed bind blocks every launch path until the bind changes
     if bf:
         return True, f"BIND-FAIL {bf.get('id')}: bind {bf.get('bind')} failed for {item}; relaunched when the bind changes", []

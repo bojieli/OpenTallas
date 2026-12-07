@@ -35,6 +35,22 @@ class InputMissing(unittest.TestCase):
         self.assertIn(BIND, K.missing_paths(r["reason"]))
         self.assertEqual(note.call_count, 1)
 
+    def test_the_relaunch_gate_holds_until_the_input_is_back(self):
+        st = {"items": {"k": dict(die="x", item="i", block_sha="b", status="FAIL", input_missing=BIND, blocked="BLOCKED-INPUT-MISSING")}}
+        with mock.patch.object(K, "path_exists_somewhere", return_value=False):
+            blocked, why, _ = K.fail_key_gate({"dies": {}}, st, "x", "i", "b")
+        self.assertTrue(blocked)
+        self.assertIn(BIND, why)
+        with mock.patch.object(K, "path_exists_somewhere", return_value=True):
+            self.assertEqual(K.input_missing_hold({"dies": {}}, st, "x", "i", "b"), "")
+        self.assertNotIn("blocked", st["items"]["k"])
+
+    def test_the_classifier_does_not_call_it_infra(self):
+        self.assertIsNone(K.infra_not_run_line(MSG))
+        cls, why = K.classify("kit_rtl", MSG)[:2]
+        self.assertEqual(cls, "FLOW")
+        self.assertIn(BIND, why)
+
     def test_ordinary_not_run_still_retries(self):
         self.assertEqual(K.infra_retry_kind(dict(status="FAIL", reason="ot-run: NOT RUN: no host with --dir has 60 GB")), "not-run")
 
