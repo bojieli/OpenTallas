@@ -97412,3 +97412,5 @@ FAILED [AUTOPILOT e96a8edddcb5] 2026-12-07 15:26:08 PST AUTOPILOT -> KIT-WAVE-3:
 - Layer test: same outline, stack14 signals M2-M12, epyc14 COL-CREDIT/s14_h10r0 (goal grt).
 - Enlarged example: 216 um inserted at y 990 (column 1442.88 x 1537.92), plan copy intel2 COL-CREDIT/h10r0_tall, re-bind on epyc13. Die effect if adopted 33.03 x 26.63 mm (reticle height 26 mm).
 - h10_r0 copies stay held.
+- 2026-12-07 15:32 PST 833 ps KV-PC status. Native placement TT -41.71 ps (primary) and -34.39 ps (reserve). epyc9 inverter: kit staging. epyc9 reserve without reset replication: kit staging. epyc9 long reset-D legs: kit staging. epyc9 strict CTS tap measurement: kit staging. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, SRAM ruled 12-05, may be empty; arm not pursued (KV owner 12-07). epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
+  setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
