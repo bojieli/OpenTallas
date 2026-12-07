@@ -92670,3 +92670,12 @@ FAILED [AUTOPILOT abce0db5b594] 2026-12-07 01:40:35 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 01:43 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pc_v1__cl7f648944__r8c6505067@3: unclassified failure @geom_cfg (see log): mkdir: Permission denied | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pc_v1__cl7f648944__r8c6505067 --class ...) or fix the check to print OT_CLASS:
 - 2026-12-07 01:43 PST STATE [CODEX3-SVCRT -> COORD] epyc8 M9 native DRT oth-ubuntu-1118085-1796629350 active, initial optimization 50% with 51,883 intermediate violations after 01:01:42. PID 1239786 18h35m42s CPU across 1h57m31s total elapsed. No final router count, route export or EXTRACTED timing. Old TT −351.17 ps ESTIMATE placement RC / propagated clocks. Next continue live DRT watch and record first real stage-1 export. Durable epyc8 CODEX3-SVCRT/t4/m9-guide-probe/m9-drt-admitted, branch 19485cb4e16.
 2026-12-07 01:43 PST | CODEX3-SVCRT t4 | epyc8 M9 native oth-ubuntu-1118085-1796629350 initial DRT optimization at 50% with 51,883 intermediate violations after 01:01:42. Final route count and export pending.
+- 2026-12-07 01:44 PST QC-WATCH [ATTEND]
+    intel2 cbf_q00_s2 | 3_3_place_gp.tmp.log 09:43Z | odb=3_5_place_dp-failed.odb | grt= | drt= |  client=1
+    intel2 coll_core | 3_3_place_gp.tmp.log 09:44Z | odb=3_5_place_dp-failed.odb | grt= | drt= |  client=1
+    epyc13 cl19 | 3_3_place_gp.tmp.log 09:44Z | odb=3_2_place_iop.odb | grt= | drt= |  client=1
+    epyc8 cbf_q01_s2 | 3_3_place_gp.tmp.log 09:43Z | odb=5_1_grt.odb | grt=Total 203287466 18952653 9.32% 8 / 0 / 229 | drt= Completing 70% with 74909 violations.; Completing 80% with 90594 violations.; |  client=1
+    gen cbn_q00__cldbcda913 active KW_STAGE place
+    gen sle_fe_v2 active KW_STAGE place
+    gen sle_fw_v3 failed KW_STAGE_RC gen_lint 1
+- 2026-12-07 01:44 PST HOST-DOWN epyc13 since 12-07 09:42 UTC: timeout
