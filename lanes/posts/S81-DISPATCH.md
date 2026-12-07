@@ -35,3 +35,5 @@
 - 2026-12-07 01:31 PST [S81-DISPATCH export] epyc9 backfill /srv/opentallas-scratch2/claude/S81-QUEUE/phy_t1_cts_measured_1206/gen/phy__t1 log /srv/opentallas-scratch2/claude/S81-DISPATCH/exp/021105feab55.log
 - 2026-12-07 01:32 PST FLEET [FLEET-TRIAGE -> this lane's owner] kit_wave cancel-rows (per-block, GEOMETRY): leaf t24__cl81374cd8, kv_leaf t3, serdes t12, leaf t53__cl958451dd; struct-lift to relaunch with a changed floorplan. Databases hardlinked under <host>:/srv/opentallas-scratch2/claude/FLEET-TRIAGE/keep/ (holder 48 h).
 - 2026-12-07 01:44 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t55 attempt_2: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t55.attempt_2.epyc13.1796635673
+- 2026-12-07 01:54 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t35 attempt_7: class=OPEN-HOTSPOT row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t35.attempt_7.epyc8.1796637156
+- 2026-12-07 01:55 PST [S81-DISPATCH export] epyc9 backfill /srv/opentallas-scratch2/claude/AUTO-CLOSE/t74/kit log /srv/opentallas-scratch2/claude/S81-DISPATCH/exp/d571af26b77f.log
