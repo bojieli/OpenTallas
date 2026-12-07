@@ -9773,7 +9773,8 @@
      "OT_CONS_STRIP_ROWS": "1",
      "OT_GRT_POST_MAX_S": "0",
      "OT_SERDES_FINAL_BIND": "1",
-     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$",
+     "OT_STAGE": "1"
     },
     "serdes__t16": {
      "OT_NATIVE_RESET_SCOPE": "selected",
@@ -9835,7 +9836,8 @@
      "OT_CONS_MAX_LAYER": "M9",
      "OT_CONS_STRIP_ROWS": "1",
      "OT_SERDES_FINAL_BIND": "1",
-     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$"
+     "OT_SERDES_FINAL_BIND_EMPTY": "^(ot_sram_1r1w2c_64x546_m1|ot_sram_1r1w_32x546_m1|ot_s81_pma_rxm|ot_s81_pma_txm)$",
+     "OT_STAGE": "1"
     },
     "slice_station__t12": {
      "OT_NATIVE_RESET_SCOPE": "selected",
