@@ -11,6 +11,7 @@ CODEX3-HEADCLK			codex:HEADCLK	2026-12-07 01:32	dead	COORD	no heartbeat, no rece
 CODEX3-KVEA			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-KVPVROW			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-SERDES			codex:SERDES	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
+CODEX3-SVCRT			codex:SVCRT	2026-12-07 02:24	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-TILES			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
 COL-DIEFRAME			-	2026-12-06 20:18	dead	COORD	no heartbeat, no recent distinct post or job
 COUNT-INTEG-2			-	2026-12-06 14:51	dead	COORD	no heartbeat, no recent distinct post or job
@@ -40,7 +41,6 @@ LAUNCH-RECONCILE			-	2026-12-06 07:23	dead	COORD	no heartbeat, no recent distinc
 LEC-NEW			-	2026-12-06 07:11	dead	COORD	no heartbeat, no recent distinct post or job
 LI-AUDIT			-	2026-12-06 07:40	dead	COORD	no heartbeat, no recent distinct post or job
 LI-RESETORIGIN			-	2026-12-06 09:25	dead	COORD	no heartbeat, no recent distinct post or job
-MERGED-DRC			-	2026-12-07 02:02	dead	COORD	no heartbeat, no recent distinct post or job
 PAIR-ELASTIC			-	2026-12-06 16:29	dead	COORD	no heartbeat, no recent distinct post or job
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent distinct post or job
 PV-ELASTIC-KITS-wt			-	2026-12-06 08:07	dead	COORD	no heartbeat, no recent distinct post or job
@@ -51,7 +51,6 @@ RETIRE-FIX			-	2026-12-06 12:17	dead	COORD	no heartbeat, no recent distinct post
 RTLSTAGES			-	2026-12-06 09:44	dead	COORD	no heartbeat, no recent distinct post or job
 SERDES-CENSUS			-	2026-12-06 07:24	dead	COORD	no heartbeat, no recent distinct post or job
 SERDES-ECO-STG			-	2026-12-07 00:58	dead	COORD	no heartbeat, no recent distinct post or job
-SVC-ARRIVAL			-	2026-12-06 22:07	dead	COORD	no heartbeat, no recent distinct post or job
 SVC-RTLSTAGES			-	2026-12-06 12:55	dead	COORD	no heartbeat, no recent distinct post or job
 SVC2			-	2026-12-06 21:11	dead	COORD	no heartbeat, no recent distinct post or job
 TILES2			-	2026-12-07 00:05	dead	COORD	no heartbeat, no recent distinct post or job
@@ -280,7 +279,7 @@ CODEX-U			-	2026-12-05 10:20	dead	COORD	no heartbeat, no recent distinct post or
 CODEX-V			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-VISUAL-KV	KV		-	2026-11-26 02:55	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-W			-	2026-12-05 17:19	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
-CODEX-X			-	2026-12-07 07:54	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
+CODEX-X			-	2026-12-07 08:54	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-Y			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-Z			-	2026-12-05 12:09	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX			-	2026-12-06 18:45	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1009,7 +1008,6 @@ HEAD-WEST2	HEAD		-	2026-12-06 12:06	dead	COORD	no heartbeat, no recent distinct 
 HG-ROOM			-	2026-12-06 21:22	dead	COORD	no heartbeat, no recent distinct post or job
 HG-WIDEN-PLAN			-	2026-12-06 21:29	dead	COORD	no heartbeat, no recent distinct post or job
 HG-WIDEN			-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent distinct post or job
-HGI-WIDEN			-	2026-12-07 01:19	dead	COORD	no heartbeat, no recent distinct post or job
 HOLD-FLOW-R			-	2026-11-17 01:53	dead	COORD	no heartbeat, no recent distinct post or job
 HOLD-MARGIN-1119			-	2026-11-23 15:50	dead	COORD	no heartbeat, no recent distinct post or job
 HOLD-PAD-FLOW			-	2026-11-24 10:16	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1116,6 +1114,7 @@ KV-EVEN	KV		-	2026-12-05 18:41	dead	COORD	no heartbeat, no recent distinct post 
 KV-FAILED-3	KV		-	2026-11-23 19:56	dead	COORD	no heartbeat, no recent distinct post or job
 KV-FAILED-ROWS-2100	KV		-	2026-11-20 20:55	dead	COORD	no heartbeat, no recent distinct post or job
 KV-FLOORPLAN-REVIEW	KV		-	2026-12-04 18:56	dead	COORD	no heartbeat, no recent distinct post or job
+KV-GATES	KV		-	2026-12-07 02:33	dead	COORD	no heartbeat, no recent distinct post or job
 KV-GEOM-STUCK	KV		-	2026-11-24 22:04	dead	COORD	no heartbeat, no recent distinct post or job
 KV-GRID	KV		-	2026-12-05 03:41	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-CAP	KV		-	2026-11-24 10:48	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1365,7 +1364,7 @@ OPUS-FIX-S81-SVC-R8	S81		-	2026-11-21 20:35	dead	COORD	no heartbeat, no recent d
 OPUS-FIX-S81-SVC-R9	S81		-	2026-11-23 23:14	dead	COORD	no heartbeat, no recent distinct post or job
 OPUS-KV-DIE-R2	KV		-	2026-11-23 03:07	dead	COORD	no heartbeat, no recent distinct post or job
 OPUS-PIPELINE-R2			-	2026-11-23 20:38	dead	COORD	no heartbeat, no recent distinct post or job
-ORPHAN-WATCH			-	2026-12-06 11:17	dead	COORD	no heartbeat, no recent distinct post or job
+ORPHANS			-	2026-12-07 02:33	dead	COORD	no heartbeat, no recent distinct post or job
 OTRUN-ORPHAN			-	2026-11-23 20:57	dead	COORD	no heartbeat, no recent distinct post or job
 OWN-KV-1123	KV		-	2026-11-23 02:11	dead	COORD	no heartbeat, no recent distinct post or job
 OWN-QC-1123	QC		-	2026-11-23 02:04	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -1398,6 +1397,7 @@ PLACEMENT-REVIEW			-	2026-11-26 02:41	dead	COORD	no heartbeat, no recent distinc
 PLAN-GATE-PRE-1115			-	2026-12-01 20:24	dead	COORD	no heartbeat, no recent distinct post or job
 PLAN-HARD-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 PLANVIS-1900			-	2026-11-29 19:25	dead	COORD	no heartbeat, no recent distinct post or job
+PLATEAU-ECO			-	2026-12-07 03:02	dead	COORD	no heartbeat, no recent distinct post or job
 POST-ROUTE-2200			-	2026-11-20 21:55	dead	COORD	no heartbeat, no recent distinct post or job
 PRE-BIND-SPEED			-	2026-11-25 20:05	dead	COORD	no heartbeat, no recent distinct post or job
 PRE-QC-GENCHECK	QC		-	2026-11-24 02:50	dead	QC-PUB	no heartbeat, no recent distinct post or job
