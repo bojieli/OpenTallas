@@ -42,6 +42,15 @@ def load_guard():
     raise SystemExit("ot-delete: ot_delete_guard.py not found next to this tool")
 
 
+def _caller():
+    """who asked: the parent command line (sweep script, wave retire, a lane shell), 200 chars"""
+    try:
+        with open("/proc/%d/cmdline" % os.getppid(), "rb") as f:
+            return f.read().decode("latin1").replace("\0", " ").strip()[:200]
+    except OSError:
+        return ""
+
+
 def avail(path):
     try:
         s = os.statvfs(path if os.path.exists(path) else os.path.dirname(path))
@@ -116,6 +125,8 @@ def main(argv, guard=None, rmtree=None, rootrm=None, root_ok=None):
             print("MANIFEST %s -> %s" % (t, mf))
         if live_now(t):
             continue
+        if hasattr(g, "log_liveness"):
+            g.log_liveness(g.liveness_row(t, "ot-delete", "delete", caller=_caller()))      # fsynced before the delete
         try:
             if os.path.isfile(t) and not os.path.islink(t):
                 os.unlink(t)

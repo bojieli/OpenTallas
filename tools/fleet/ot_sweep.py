@@ -26,6 +26,17 @@ def rm(t):
         os.unlink(t)
 
 
+def _cls(why):
+    """refusal reason -> short class for the per-pass histogram"""
+    w = why or ""
+    for k, pat in (("local-live", "running process or container uses"), ("fleet-live", "another host"), ("fleet-list-stale", "fleet live list"),
+                   ("docker-no-answer", "docker did not answer"), ("recent-write", "written in the last"), ("scan-unfinished", "recent-write scan"),
+                   ("sealed", "sealed"), ("spool", "spool"), ("symlink", "symlink"), ("shallow", "too shallow")):
+        if pat in w:
+            return k
+    return "other"
+
+
 def roots_default():
     seen, out = set(), []
     for r in sorted(glob.glob("/srv/opentallas-scratch*/claude")):
@@ -40,6 +51,7 @@ def run(a):
     roots = [r for r in a.roots.split(",") if r] or roots_default()
     log = open(a.log, "a") if a.log else None
     tot = {"deleted": 0, "refused": 0, "failed": 0}
+    why_n = {}                           # refusal reasons of this pass by class (over-protection and "cannot tell" passes must be visible)
     free0 = {r: free_gb(r) for r in roots}
     for r in roots:
         for lane in sorted(os.listdir(r)):
@@ -53,6 +65,7 @@ def run(a):
                 why = G.refuse(cp)
                 if why:
                     tot["refused"] += 1
+                    why_n[_cls(why)] = why_n.get(_cls(why), 0) + 1
                     continue
                 if not a.apply:
                     tot["deleted"] += 1
@@ -60,20 +73,32 @@ def run(a):
                         log.write(json.dumps({"t": int(time.time()), "path": cp, "dry": True}) + "\n")
                     continue
                 PX.record(cp)            # <= 60 s, never blocks the delete
+                now = G.live_usage_refusal(cp, fresh=True)      # DELETE-SAFETY: the first look can be 20 s (cache) + 60 s (record) old by now
+                if now:
+                    tot["refused"] += 1
+                    why_n[_cls(now)] = why_n.get(_cls(now), 0) + 1
+                    continue
+                G.log_liveness(G.liveness_row(cp, "ot-sweep", "delete"))       # fsynced BEFORE the delete: a killed pass still says what it removed
                 try:
                     rm(cp)
                     tot["deleted"] += 1
                     if log:
-                        log.write(json.dumps({"t": int(time.time()), "path": cp}) + "\n")
+                        log.write(json.dumps({"t": int(time.time()), "path": cp}) + "\n"); log.flush()
                 except OSError as e:
                     tot["failed"] += 1
+                    G.log_liveness(G.liveness_row(cp, "ot-sweep", "delete-failed", str(e)))
                     print("FAILED %s: %s" % (cp, e), file=sys.stderr)
             try:
-                os.rmdir(lp) if a.apply else None       # only when empty
+                # only when empty AND nobody stands in it: at 18:40 PST 12-06 the hub pass removed a lane dir two live processes had as cwd
+                if a.apply and not os.listdir(lp) and not G.live_usage_refusal(lp, fresh=True) and not G.recent_write_refusal(lp):
+                    os.rmdir(lp)
             except OSError:
                 pass
     freed = round(sum(free_gb(r) - free0[r] for r in {os.path.realpath(x): x for x in roots}.values()), 1)
-    s = {"t": int(time.time()), "summary": True, "applied": bool(a.apply), "freed_gb": freed, **tot, "seconds": int(time.time() - t0)}
+    s = {"t": int(time.time()), "summary": True, "applied": bool(a.apply), "freed_gb": freed, **tot, "seconds": int(time.time() - t0), "refused_why": why_n}
+    if a.apply:
+        G.log_liveness({"t": s["t"], "host": G.self_alias(), "tool": "ot-sweep", "summary": True, **tot, "refused_why": why_n, "seconds": s["seconds"]},
+                       path=os.environ.get("OT_LIVENESS_LOG") or (G.LIVENESS_LOG if any(r.startswith("/srv/") for r in roots) else None) or os.devnull)
     if log:
         log.write(json.dumps(s) + "\n")
     print(json.dumps(s))

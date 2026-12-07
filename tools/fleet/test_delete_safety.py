@@ -1,0 +1,194 @@
+"""DELETE-SAFETY 12-06: "cannot tell" never reads as "idle" (docker, recent-write scan, fleet list); a running client on another host protects the path;
+every delete leaves one liveness record written before the delete; the shared-input holder is seen by the guard through its open directories."""
+import json, os, re, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ot_delete_guard as G
+import ot_input_holder as H
+import ot_sweep as S
+import fleet_live_sync as F
+
+
+def _env(monkeypatch, mounts="", recent=0):
+    monkeypatch.setattr(G, "RECENT_MIN", recent)
+    monkeypatch.setenv("OT_GUARD_LEGACY", "0")
+    monkeypatch.delenv("OT_GUARD_FLEET_LIVE", raising=False)
+    monkeypatch.setattr(G, "container_mount_text", lambda timeout=None: mounts)
+
+
+def _dir(tmp_path, name="x"):
+    d = tmp_path / "a" / "b" / "kit-wave" / "s81" / "items" / name
+    d.mkdir(parents=True)
+    return d
+
+
+def _old(path):
+    for dp, dn, fn in os.walk(path):
+        for n in dn + fn:
+            os.utime(os.path.join(dp, n), (1, 1))
+    os.utime(path, (1, 1))
+
+
+def test_docker_without_an_answer_refuses(monkeypatch, tmp_path):
+    _env(monkeypatch, mounts=None)
+    d = _dir(tmp_path)
+    assert "docker did not answer" in G.refuse(str(d), ptext="")
+    _env(monkeypatch, mounts="")
+    assert G.refuse(str(d), ptext="") is None
+
+
+def test_docker_timeout_and_error_are_none_missing_binary_is_empty(monkeypatch):
+    def boom(*a, **k):
+        raise subprocess.TimeoutExpired("docker", 1)
+    monkeypatch.setattr(G.subprocess, "run", boom)
+    assert G.container_mount_text() is None
+    def nodocker(*a, **k):
+        raise FileNotFoundError("docker")
+    monkeypatch.setattr(G.subprocess, "run", nodocker)
+    assert G.container_mount_text() == ""
+    class R:
+        returncode = 1; stdout = ""; stderr = "permission denied"
+    monkeypatch.setattr(G.subprocess, "run", lambda *a, **k: R())
+    assert G.container_mount_text() is None
+
+
+def test_recent_scan_that_does_not_finish_refuses(monkeypatch, tmp_path):
+    _env(monkeypatch, recent=15)
+    d = _dir(tmp_path); _old(d)
+    real = subprocess.run
+    def slow(cmd, *a, **k):
+        if cmd[0] == "find":
+            raise subprocess.TimeoutExpired(cmd, k.get("timeout"))
+        return real(cmd, *a, **k)
+    monkeypatch.setattr(G.subprocess, "run", slow)
+    why = G.refuse(str(d), ptext="")
+    assert "did not finish" in why and G.EVID["recent"]["result"] == "timeout"
+    monkeypatch.setattr(G.subprocess, "run", real)
+    assert G.refuse(str(d), ptext="") is None and G.EVID["recent"]["result"] == "none"
+
+
+def test_client_on_another_host_protects_and_stale_list_fails_closed(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    d = _dir(tmp_path); other = _dir(tmp_path, "idle")
+    fl = tmp_path / "fleet_live.txt"
+    monkeypatch.setenv("OT_GUARD_FLEET_LIVE", str(fl))
+    assert "missing" in G.refuse(str(d), ptext="")                                   # no list: cannot tell
+    fl.write_text("# built %d\n# hosts hub:3s\n%s\n" % (time.time(), d))
+    monkeypatch.setattr(G, "SRV", re.compile(r"/[A-Za-z0-9._+/@=-]+"))
+    assert "another host" in G.refuse(str(d), ptext="")                             # queued / spilled job elsewhere names the dir
+    assert "another host" in G.refuse(str(d / "run"), ptext="")                     # ... and everything below it
+    assert G.refuse(str(other), ptext="") is None                                   # an idle sibling still goes
+    fl.write_text("# built %d\n%s\n" % (time.time() - 3 * 3600, other))
+    assert "older than" in G.refuse(str(other), ptext="")                           # stale list: cannot tell
+    monkeypatch.delenv("OT_GUARD_FLEET_LIVE")
+    assert G.refuse(str(other), ptext="") is None                                   # non-fleet path without a list: local check decides
+
+
+def test_live_export_takes_job_clients_only(tmp_path):
+    proc = tmp_path / "proc"
+    for pid, cmd in ((11, "python3\0ot-run\0--dir\0/srv/opentallas-scratch2/claude/L/kit\0"), (12, "tail\0-f\0/srv/opentallas-scratch2/claude/L/other/log\0"),
+                     (13, "ssh\0intel2\0cd / && ot-run --dir /srv/opentallas-scratch3/claude/M/k2 -- x\0")):
+        (proc / str(pid)).mkdir(parents=True)
+        (proc / str(pid) / "cmdline").write_bytes(cmd.encode())
+    orig = G.container_mount_text
+    G.container_mount_text = lambda timeout=None: "/srv/opentallas-scratch/claude/N/mnt\n"
+    try:
+        got = G.live_export(str(proc))
+    finally:
+        G.container_mount_text = orig
+    assert got == ["/srv/opentallas-scratch/claude/N/mnt", "/srv/opentallas-scratch2/claude/L/kit", "/srv/opentallas-scratch3/claude/M/k2"]
+
+
+def test_sweep_writes_the_liveness_record_before_the_delete_and_rechecks(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    log = tmp_path / "live.jsonl"
+    monkeypatch.setenv("OT_LIVENESS_LOG", str(log))
+    monkeypatch.setattr(G, "live_text", lambda *a, **k: "")
+    root = str(tmp_path / "srv" / "x" / "y" / "claude")
+    os.makedirs(root + "/laneA/w9"); os.makedirs(root + "/laneA/w8")
+    seen = []
+    real_rm = S.rm
+    def rm(t):
+        seen.append([json.loads(l) for l in open(log)])        # the record is on disk when the delete starts
+        real_rm(t)
+    monkeypatch.setattr(S, "rm", rm)
+    started = []
+    def lur(t, ptext=None, *, fresh=False):
+        if fresh and t.endswith("w8"):
+            started.append(t); return "a running process or container uses it"      # a job started between the first look and the delete
+        return None
+    monkeypatch.setattr(G, "live_usage_refusal", lur)
+    S.main(["--roots", root, "--apply"])
+    assert os.path.isdir(root + "/laneA/w8") and started and not os.path.exists(root + "/laneA/w9")
+    rows = seen[0]
+    assert rows[-1]["path"] == root + "/laneA/w9" and rows[-1]["tool"] == "ot-sweep" and rows[-1]["verdict"] == "delete" and "saw" in rows[-1] and rows[-1]["guard"]
+    summ = [json.loads(l) for l in open(log)][-1]
+    assert summ["summary"] and summ["deleted"] == 1 and summ["refused_why"] == {"local-live": 1}
+
+
+def test_sweep_keeps_an_empty_lane_dir_a_process_stands_in(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    root = str(tmp_path / "srv" / "x" / "y" / "claude")
+    os.makedirs(root + "/laneC"); os.makedirs(root + "/laneD")
+    monkeypatch.setattr(G, "live_text", lambda *a, **k: root + "/laneC")            # a cwd
+    S.main(["--roots", root, "--apply"])
+    assert os.path.isdir(root + "/laneC") and not os.path.exists(root + "/laneD")
+
+
+def test_holder_is_a_running_process_the_guard_sees(monkeypatch, tmp_path):
+    _env(monkeypatch)
+    monkeypatch.setattr(H, "OK_PATH", re.compile(r"^/.+"))
+    monkeypatch.setattr(G, "SRV", re.compile(r"/[A-Za-z0-9._+/@=-]+"))
+    tree = tmp_path / "a" / "b" / "kw45" / "snap_die" / "tree"; (tree / "sub").mkdir(parents=True)
+    idle = tmp_path / "a" / "b" / "kw45" / "other"; idle.mkdir()
+    lists = tmp_path / "paths.d"; lists.mkdir()
+    (lists / "wave.txt").write_text("# c\n%s\twave die src\n/nonexistent/zz/yy/xx\n" % tree)
+    code = "import sys; sys.path.insert(0, %r); import re, ot_input_holder as H; H.OK_PATH = re.compile('^/.+'); H.hold(%r, 0.2, %r)" % (
+        os.path.dirname(os.path.abspath(__file__)), str(lists), str(tmp_path / "st"))
+    p = subprocess.Popen([sys.executable, "-c", code])
+    try:
+        st = tmp_path / "st" / "status.json"
+        for _ in range(100):
+            if st.exists():
+                break
+            time.sleep(0.1)
+        s = json.loads(st.read_text())
+        assert s["held"] == [str(tree)] and s["absent"] == ["/nonexistent/zz/yy/xx"]
+        def holder_text(*a, **k):                                  # exactly what the guard reads of ONE process: its open files (the suite itself may run below a live dir)
+            fd = "/proc/%d/fd" % p.pid
+            return "\n".join(x for x in (os.readlink(os.path.join(fd, f)) for f in os.listdir(fd)) if x.startswith(str(tmp_path / "a")))   # not the inherited stdio of the runner
+        monkeypatch.setattr(G, "live_text", holder_text)
+        assert G.refuse(str(tree))                                 # the tree itself
+        assert G.refuse(str(tree / "sub"))                         # below it
+        assert G.refuse(str(tree.parent))                          # the snapshot dir the sweep works on (one level below the lane)
+        assert G.refuse(str(idle)) is None                         # nothing else
+        (lists / "wave.txt").write_text("")                        # dropped from the list: no longer protected
+        for _ in range(100):
+            if not json.loads(st.read_text())["held"]:
+                break
+            time.sleep(0.1)
+        assert G.refuse(str(tree)) is None
+    finally:
+        p.kill(); p.wait()
+
+
+def test_holder_list_from_kit_wave():
+    cfg = {"dies": {"s81": {"src": "/srv/opentallas-scratch2/claude/L/src_a", "src_prev_kw27": "/srv/opentallas-scratch2/claude/L/old", "queue_src": "x:y",
+                            "prov_view_sources": {"m1": [{"dir": "/srv/opentallas-scratch3/claude/kw32-views/s81/ab/m1", "job": "COUNTED m1"},
+                                                         {"dir": "/srv/opentallas-scratch3/claude/v/m1b", "job": "SIGNED", "counted": True},
+                                                         {"dir": "/srv/opentallas-scratch3/claude/v/m1c", "job": "probe"}]}}}}
+    assert H.build(cfg) == {"/srv/opentallas-scratch2/claude/L/src_a": "wave s81 src", "/srv/opentallas-scratch3/claude/kw32-views/s81/ab/m1": "counted view s81/m1",
+                            "/srv/opentallas-scratch3/claude/v/m1b": "counted view s81/m1"}
+
+
+def test_fleet_merge_drops_old_hosts_and_stamps(tmp_path):
+    now = 1000000
+    (tmp_path / "a.txt").write_text("# host a %d docker=ok 3\n/srv/opentallas-scratch2/claude/L/k\n" % (now - 60))
+    (tmp_path / "b.txt").write_text("# host b %d docker=ok 0\n/srv/opentallas-scratch2/claude/L/dead\n" % (now - 7 * 3600))
+    text, ages = F.merge(str(tmp_path), now=now)
+    assert text.startswith("# built %d\n" % now) and "/L/k\n" in text and "dead" not in text and ages == {"a": 60}
+    assert G.fleet_live.__doc__ and re.match(r"# built (\d+)", text)
+
+
+def test_export_snippet_runs_on_stock_python():
+    r = subprocess.run([sys.executable, "-I", "-"], input=F.EXPORT_PY, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0 and r.stdout.startswith("# host ")

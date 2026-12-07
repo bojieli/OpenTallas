@@ -255,6 +255,7 @@ def _live_text(skip=()):
                     pass
         except OSError:
             pass
+    _CACHE["n"] = len(t)
     return LiveText("\n".join(t).replace("opentallas-scratch3", "opentallas-scratch2"), datasets)
 
 
@@ -834,16 +835,38 @@ def spool_refusal(t, paths=None):
     return None
 
 
-def container_mount_text(timeout=8):
-    """Host source paths of every running container mount (docker), best effort: a container job that mounts a path uses it."""
+DOCKER_S = float(os.environ.get("OT_GUARD_DOCKER_S", "30"))
+
+
+def container_mount_text(timeout=None):
+    """mount sources of the running containers.  "" = no container (or no docker on this machine); None = docker did NOT answer
+    (DELETE-SAFETY 12-06: a timeout / error used to read as "no container", so a busy daemon made every container-only path deletable)."""
+    timeout = DOCKER_S if timeout is None else timeout
     try:
-        ids = subprocess.run(["docker", "ps", "-q"], capture_output=True, text=True, timeout=timeout).stdout.split()
-        if not ids:
-            return ""
-        return subprocess.run(["docker", "inspect", "--format", "{{range .Mounts}}{{.Source}}{{println}}{{end}}"] + ids,
-                              capture_output=True, text=True, timeout=timeout).stdout
-    except Exception:  # noqa: BLE001
+        r = subprocess.run(["docker", "ps", "-q"], capture_output=True, text=True, timeout=timeout)
+    except FileNotFoundError:
+        EVID["docker"] = "no-docker"
         return ""
+    except Exception:  # noqa: BLE001
+        EVID["docker"] = "no-answer"
+        return None
+    if r.returncode != 0:
+        EVID["docker"] = "no-answer rc %s" % r.returncode
+        return None
+    ids = r.stdout.split()
+    EVID["docker"] = "ok %d containers" % len(ids)
+    if not ids:
+        return ""
+    try:
+        r = subprocess.run(["docker", "inspect", "--format", "{{range .Mounts}}{{.Source}}{{println}}{{end}}"] + ids,
+                           capture_output=True, text=True, timeout=timeout)
+    except Exception:  # noqa: BLE001
+        EVID["docker"] = "no-answer (inspect)"
+        return None
+    if r.returncode != 0 and not r.stdout.strip():
+        EVID["docker"] = "no-answer (inspect rc %s)" % r.returncode
+        return None
+    return r.stdout
 
 
 SEALED_MARKERS = (".fork.json", "sealed.json", "SHA256SUMS")      # a tree root (or any ancestor below the lane dir) holding one is a sealed source / reference tree
@@ -881,17 +904,32 @@ def sealed_refusal(t):
     return None
 
 
-def recent_write_refusal(t, minutes=None, timeout=60):
-    """blind-spot insurance (not an age rule): a file under t written in the last 15 min means a job we mis-see is still writing; an idle dir passes after 15 min"""
+RECENT_SCAN_S = float(os.environ.get("OT_GUARD_RECENT_SCAN_S", "900"))
+
+
+def recent_write_refusal(t, minutes=None, timeout=None):
+    """blind-spot insurance (not an age rule): a file under t written in the last 15 min means a job we mis-see is still writing; an idle dir passes after 15 min.
+    DELETE-SAFETY 12-06: the scan had a 60 s cap and a scan that hit it read as "idle", so exactly the large trees (the ones a loaded host cannot walk in 60 s)
+    lost this check.  Now the cap is OT_GUARD_RECENT_SCAN_S (900 s; the delete walks the same tree anyway) and a scan that does not finish REFUSES this pass."""
     mins = RECENT_MIN if minutes is None else minutes
     if mins <= 0:
         return None
+    cap = RECENT_SCAN_S if timeout is None else timeout
+    t0 = time.time()
+    ev = EVID.setdefault("recent", {})
+    ev.update(mins=mins, cap_s=cap)
     try:
-        r = subprocess.run(["find", t, "-mmin", "-%g" % mins, "-print", "-quit"], capture_output=True, text=True, timeout=timeout)
-        if r.stdout.strip():
-            return "written in the last %g min: %s" % (mins, r.stdout.strip()[:200])
-    except Exception:  # noqa: BLE001
-        return None
+        r = subprocess.run(["find", t, "-mmin", "-%g" % mins, "-print", "-quit"], capture_output=True, text=True, timeout=cap)
+    except subprocess.TimeoutExpired:
+        ev.update(result="timeout", secs=round(time.time() - t0, 1))
+        return "recent-write scan did not finish in %g s: cannot tell whether a job still writes here (retried next pass)" % cap
+    except Exception as e:  # noqa: BLE001
+        ev.update(result="error %s" % type(e).__name__, secs=round(time.time() - t0, 1))
+        return "recent-write scan failed (%s): cannot tell whether a job still writes here" % type(e).__name__
+    hit = r.stdout.strip()
+    ev.update(result="hit" if hit else "none", secs=round(time.time() - t0, 1))
+    if hit:
+        return "written in the last %g min: %s" % (mins, hit[:200])
     return None
 
 
@@ -915,18 +953,137 @@ def live_dir_above(text, t, min_comps=4, rx=None):
     return None
 
 
+FLEET_LIVE = os.path.expanduser("~/.local/state/ot-delete-guard/fleet_live.txt")
+FLEET_MAX_MIN = float(os.environ.get("OT_GUARD_FLEET_MAX_MIN", "30"))
+FLEET_ROOT = re.compile(r"^/srv/opentallas-scratch[0-9]*/claude/")
+
+
+def fleet_live(path=None, now=None):
+    """-> (text, age_s) of the hub-merged list of /srv paths that ot-run clients and containers on EVERY machine name (fleet_live_sync.py, every 2 min);
+    (None, None) when missing / unreadable"""
+    path = path or os.environ.get("OT_GUARD_FLEET_LIVE") or FLEET_LIVE
+    try:
+        with open(path, errors="replace") as f:
+            txt = f.read()
+    except OSError:
+        return None, None
+    m = re.match(r"# built (\d+)", txt)
+    if not m:
+        return None, None
+    return txt, (now or time.time()) - int(m.group(1))
+
+
+def fleet_refusal(t):
+    """DELETE-SAFETY 12-06: a running process on ANOTHER machine protects the path too.  Measured 18:38 PST: 483 ot-run clients on the hub named 199
+    --dir values, 188 of them on build hosts where no local process names the dir until the unit starts (a queued or spilled job: S81 t40 lost its
+    item dir on epyc10 at 13:33 while its PLACE ran on epyc9).  A missing / stale list fails CLOSED for fleet paths: "cannot tell" is not "idle"."""
+    if os.environ.get("OT_GUARD_FLEET") == "0":
+        return None
+    if not FLEET_ROOT.match(t) and not os.environ.get("OT_GUARD_FLEET_LIVE"):
+        return None                     # not a fleet job path (tests, home dirs): the local check decides
+    txt, age = fleet_live()
+    EVID["fleet_age_s"] = None if age is None else int(age)
+    if txt is None or age > FLEET_MAX_MIN * 60:
+        return "fleet live list missing or older than %g min: cannot tell whether a queued or remote job names it" % FLEET_MAX_MIN
+    ct = canon_text(txt)
+    if names_path(ct, t):
+        return "a running ot-run client or container on another host names it (fleet live list)"
+    above = live_dir_above(ct, t)
+    if above:
+        return "inside a directory a running ot-run client or container on another host names: " + above
+    return None
+
+
 def live_usage_refusal(target, ptext=None, *, fresh=False):
     """Check current process and container use without walking the target tree."""
     t = canon(os.path.abspath(target))
     if ptext is None:
         ptext = live_text(ttl=0) if fresh else live_text()
-    pt = canon_text(ptext + "\n" + container_mount_text())
+        EVID["procs"] = _CACHE.get("n")
+        EVID["live_age_s"] = round(time.time() - _CACHE["t"], 1)
+    mounts = container_mount_text()
+    if mounts is None:
+        return "docker did not answer: cannot tell which containers use it (retried next pass)"
+    pt = canon_text(ptext + "\n" + mounts)
     if names_path(pt, t):
         return "a running process or container uses it"
     above = live_dir_above(pt, t)
     if above:
         return "inside a directory a running process or container uses: " + above
-    return None
+    return fleet_refusal(t)
+
+
+EVID = {}                                # what the last refuse() looked at; liveness_row() turns it into the per-delete record
+LIVENESS_LOG = os.path.expanduser("~/.local/state/ot-liveness/log.jsonl")
+_SELF = {}
+
+
+def _self_ids():
+    if not _SELF:
+        import hashlib
+        try:
+            with open(os.path.abspath(__file__), "rb") as f:
+                _SELF["guard"] = hashlib.sha256(f.read()).hexdigest()[:12]
+        except OSError:
+            _SELF["guard"] = "?"
+        _SELF["rt"] = os.path.basename(os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
+        _SELF["host"] = self_alias()
+    return _SELF
+
+
+def liveness_row(target, tool, verdict, why=None, **extra):
+    """ONE deletion-time liveness record (DELETE-SAFETY 12-06; RETIRE-FIX could not say after the fact which deleted paths had been live): who deleted
+    what with which tool copy, and exactly what the liveness check saw at that moment (processes scanned and how old that scan was, docker answer,
+    fleet-list age, recent-write scan result and duration)."""
+    me = _self_ids()
+    row = {"t": int(time.time()), "host": me["host"], "tool": tool, "pid": os.getpid(), "rt": me["rt"], "guard": me["guard"],
+           "path": os.path.abspath(target), "verdict": verdict}
+    if why:
+        row["why"] = str(why)[:300]
+    row["saw"] = {k: v for k, v in EVID.items()}
+    row.update(extra)
+    return row
+
+
+def log_liveness(row, path=None):
+    """append + fsync BEFORE the delete starts (the 12-06 sweeps were killed with their log unflushed).  Never raises.  Paths outside /srv are logged only
+    when OT_LIVENESS_LOG is set (tests)."""
+    try:
+        p = path or os.environ.get("OT_LIVENESS_LOG")
+        if not p:
+            if not str(row.get("path", "")).startswith("/srv/"):
+                return False
+            p = LIVENESS_LOG
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "a") as f:
+            f.write(json.dumps(row) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+EXPORT_OK = ("ot-run", "ot-fleet-hold")          # only job clients (and explicit remote holders) count across hosts: a `tail`, `grep` or cleaner cmdline never does
+
+
+def live_export(proc="/proc"):
+    """the /srv paths this machine's ot-run clients (local or `ssh host ... ot-run ...`) and running containers name -> sorted list.  Fed to the hub by
+    fleet_live_sync.py; the merged list is what fleet_refusal() reads on every host."""
+    out = set()
+    for p in glob.glob(proc + "/[0-9]*"):
+        try:
+            with open(p + "/cmdline", "rb") as f:
+                c = f.read().decode("latin1").replace("\0", "\n")
+        except OSError:
+            continue
+        if not any(k in c for k in EXPORT_OK):
+            continue
+        for m in SRV.finditer(c):
+            out.add(m.group(0).rstrip("/"))
+    for m in SRV.finditer(container_mount_text() or ""):
+        out.add(m.group(0).rstrip("/"))
+    return sorted(out)
 
 
 def refuse(target, protected=None, ptext=None, why_list=None, current=None, allow=None, trimmed_dirs=None):
@@ -935,6 +1092,13 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     ages, signed-unexported, ancestor protects: all gone.  OT_GUARD_LEGACY=1 restores the old rule set (tests of those rules only)."""
     if os.environ.get("OT_GUARD_LEGACY") == "1":
         return refuse_legacy(target, protected, ptext, why_list, current, allow, trimmed_dirs)
+    EVID.clear()
+    why = _refuse_running_only(target, ptext)
+    EVID["why"] = why
+    return why
+
+
+def _refuse_running_only(target, ptext=None):
     ab = os.path.abspath(target)
     t = canon(ab)
     if os.path.islink(target) or canon(os.path.realpath(target)) != t:
@@ -1059,6 +1223,8 @@ def lease_refusal(t):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "live-export":
+        print("# host %s %d" % (self_alias(), time.time())); print("\n".join(live_export())); sys.exit(0)
     if sys.argv[1] == "build":
         s = build_protected(sys.argv[2].split(",")); write_list(s, sys.argv[3]); print(len(s), "protected paths ->", sys.argv[3])
     else:
