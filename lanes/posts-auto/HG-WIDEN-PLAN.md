@@ -1,0 +1,1 @@
+- 2026-12-06 20:29 PST DONE [HG-WIDEN-PLAN] ot-run oth-ubuntu-633521-1796616950 on tolerant-swine: rc=0 after 833 s, ended 20:29:40, log /srv/opentallas-scratch2/claude/HG-WIDEN-PLAN/static/otrun.log, cmd: --mem 24 --threads 4 --hosts intel2 --dir /srv/opentallas-scratch2/claude/HG-WIDEN-PLAN -- /srv/opentallas-scratch2/claude/HG-WIDEN-PLAN/sta
