@@ -89048,3 +89048,4 @@ STATE CODEX3-HEADCLK. East R reached Stage 1 before fleet cleanup reclaimed the 
 - 2026-12-06 21:21 PST WATCH [HGI-WIDEN] s1000 G0 after stations+relays row:  (epyc9:/srv/opentallas-scratch2/claude/HGI-WIDEN/s1000/chk.log)
 - 2026-12-06 21:21 PST HOST-UP epyc10 after 127 min
 - 2026-12-06 21:21 PST WATCH [KV-GATES] ectlk_q2 w60: ot-run: RAN on epyc9 (unit oth-ubuntu-2673249-1796617518): exit 1 :: Total 3763283 874523 23.24% 2 / 2 / 31 [INFO DRT-0199] Number of violations = 0.  (epyc9 /srv/opentallas-scratch2/claude/KV-GATES/ectlk_q2_w60/kit)
+- 2026-12-06 21:21 PST WATCH [HGI-WIDEN] s200 G0 after stations+relays row:  (epyc9:/srv/opentallas-scratch2/claude/HGI-WIDEN/s200/chk.log)
