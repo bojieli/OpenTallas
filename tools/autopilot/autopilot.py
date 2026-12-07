@@ -64,6 +64,7 @@ import ownership as OWN  # noqa: E402
 import auto_geom as AG  # noqa: E402
 import fail_cause as FC  # noqa: E402
 import kit_wave as KW  # noqa: E402
+import foreign_drivers as FD  # noqa: E402
 from kit_wave import latest_only  # noqa: E402
 import kit_resume as KR  # noqa: E402
 import merged_drc_gate as MDG  # noqa: E402  (COUNT-INTEG-2 12-06: the SIGN-RATE '+1' line asks the counter's own merged-DRC predicate)
@@ -209,7 +210,44 @@ def log(msg):
         f.write(line + "\n")
 
 
+def foreign_systemctl(cmd, timeout=300):
+    """COORD-MOVE 12-06 (hub moved, item drivers kept running as user units on the old hub; foreign_drivers.py): a `systemctl --user
+    stop|kill|show ... UNIT` naming a unit that lives on a foreign driver host.  show is asked there (read-only).  stop / kill are NOT
+    done (the move never stops a running job; a wrong local judgement must not reach a healthy driver): rc 1 and one log line, unless
+    AP_FOREIGN_STOP=1.  -> (rc, out, err), or None when no named unit is foreign (the caller runs the command as before)."""
+    if not isinstance(cmd, (list, tuple)) or len(cmd) < 4 or list(cmd[:2]) != ["systemctl", "--user"] or cmd[2] not in ("stop", "kill", "show") or not FD.hosts():
+        return None
+    opts = [a for a in cmd[3:] if str(a).startswith("-")]
+    units = [a for a in cmd[3:] if not str(a).startswith("-")]
+    loc = _local_active_unit_set() or set()
+    by_host, local = {}, []
+    for u in units:
+        h = None if (u in loc or FD.base(u) in loc) else FD.unit_host(u)
+        (by_host.setdefault(h, []) if h else local).append(u)
+    if not by_host:
+        return None
+    rc, outs, errs = 0, [], []
+    if local:
+        r = sh(list(cmd[:3]) + opts + local, timeout=timeout)
+        rc, outs, errs = r[0], [r[1]], [r[2]]
+    for h, us in sorted(by_host.items()):
+        if cmd[2] != "show" and os.environ.get("AP_FOREIGN_STOP") != "1":
+            log(f"FOREIGN-STOP-SKIPPED {cmd[2]} {' '.join(us)[:300]}: the unit(s) run on {h} (driver host); not stopped from here. "
+                f"To stop on purpose: ssh {h} systemctl --user {cmd[2]} <unit>")
+            rc = rc or 1
+            errs.append(f"foreign driver unit on {h}: not stopped")
+            continue
+        r = sh(["ssh", "-n", "-o", "ConnectTimeout=15", "-o", "BatchMode=yes", h, " ".join(shlex.quote(str(a)) for a in list(cmd[:3]) + opts + us)], timeout=timeout)
+        rc = rc or r[0]
+        outs.append(r[1])
+        errs.append(r[2])
+    return rc, "\n\n".join(o.strip("\n") for o in outs if o) + ("\n" if any(outs) else ""), "\n".join(e for e in errs if e)
+
+
 def sh(cmd, timeout=300, input=None):
+    fr = foreign_systemctl(cmd, timeout=timeout)
+    if fr is not None:
+        return fr
     skip = HH.guard_argv(cmd)               # a host that already failed ssh (rc 255 / timeout) is skipped at once: 'not checked: rc 255'
     if skip is not None:
         return skip
@@ -2065,6 +2103,15 @@ UNIT_TTL_S = 15.0
 
 
 def active_unit_set(now=None):
+    """the local active units plus the units the foreign driver registries list as alive (COORD-MOVE 12-06; none unless a foreign
+    driver host is configured).  None when the local listing failed."""
+    s = _local_active_unit_set(now)
+    if s is None or not FD.hosts():
+        return s
+    return s | FD.alive_units()
+
+
+def _local_active_unit_set(now=None):
     """WAVE-TICK-1119 (COORD 4): ONE `systemctl --user list-units` per UNIT_TTL_S names every active unit; unit_active used to start one systemctl per row
     (hundreds per tick).  None when the listing failed (callers fall back to the per-unit call)."""
     now = time.time() if now is None else now
@@ -2089,6 +2136,8 @@ def unit_active(unit):
     s = active_unit_set()
     if s is not None and unit in s:
         return True
+    if FD.unit_host(unit):                  # COORD-MOVE 12-06: alive on a foreign driver host, or its registry cannot be read (never "ended")
+        return True
     rc, out, _ = sh(["systemctl", "--user", "is-active", unit], timeout=30)
     return out.strip() in ("active", "activating", "reloading")
 
@@ -2103,6 +2152,10 @@ def launch_unit(unit, logfile, argv):
     if DRY:
         log(f"would launch {unit}: {inner}")
         return True
+    _fh = FD.unit_host(unit)
+    if _fh:                                  # COORD-MOVE 12-06: the same unit is alive on a foreign driver host (or its registry is unreadable)
+        log(f"FOREIGN-LIVE {unit}: not launched, a unit of this name runs on {_fh} (or its driver registry cannot be read)")
+        return False
     Path(logfile).parent.mkdir(parents=True, exist_ok=True)
     rc, out, err = sh(cmd, timeout=60)
     if rc != 0:
@@ -5327,6 +5380,13 @@ def tick(args):
     except BlockingIOError:
         print("autopilot: previous tick still running", file=sys.stderr)
         return 0
+    _fs = FD.stale()                                   # COORD-MOVE 12-06: drivers on the old hub; "cannot tell" is never "ended"
+    if any(a is None for _, a in _fs):
+        log("FOREIGN-LIVE tick skipped: the driver registry of " + ",".join(h for h, a in _fs if a is None)
+            + " is missing or unreadable (foreign_drivers.py sync writes it); nothing is collected or launched without it")
+        return 0
+    for _h, _a in _fs:
+        log(f"FOREIGN-LIVE WARN the driver registry of {_h} is {_a / 60:.0f} min old: its units stay alive here until the sync runs again")
     _t0 = time.time()
     _ph = {}                                           # WF-1 11-14: per-phase wall seconds, one TICK-TIMES line at the end
     tick_killed_check(AP_DIR, _t0)

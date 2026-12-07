@@ -89,6 +89,7 @@ import tool_skew as TS
 import rt_current as RC   # SHARED-CODE 11-28: tools_sha 'current' = rt/current
 import wave_jobs as WJ
 import host_health as HH   # P-TICK-HANG-DEAD-HOST: one ssh gate
+import foreign_drivers as FD   # COORD-MOVE 12-06: item drivers that still run on the old hub
 import kit_wave_roam as ROAM
 import flow_guard as FG
 import repeat_stop as RS
@@ -408,6 +409,8 @@ PLACE_TERMINAL_UNIT_STATES = {"inactive", "failed"}
 
 def unit_probe(unit, timeouts=(60, 120, 240), pause_s=15):
     """Return a confirmed systemd unit state, or None to keep the existing PLACE lease."""
+    if FD.unit_host(unit):                  # COORD-MOVE 12-06: the unit lives on a foreign driver host (or its registry is unreadable): never "ended"
+        return "active"
     for k, t in enumerate(timeouts):
         try:
             result = subprocess.run(["systemctl", "--user", "is-active", unit],
@@ -19187,9 +19190,21 @@ def same_input_repeat_refused(AP, cfg, st, die, r, now=None):
     return False
 
 
+def foreign_launch_refused(AP, st, die, r):
+    """COORD-MOVE 12-06 (the hub moved while item drivers kept running on the old hub): THE no-double-launch rule.  An item with any row, or
+    PLACE service, whose unit is alive on a foreign driver host is never launched here, whatever a pass made of the row's status; an
+    unreadable driver registry refuses every launch.  -> reason ('' = may launch), logged once an hour per item."""
+    why = FD.refusal(st.get("items") or {}, die, r.get("item"))
+    if why:
+        log_hourly(AP, st, f"FOREIGN-LIVE|{die}|{r.get('item')}", f"KIT-WAVE {die}/{r.get('item')}: {why}")
+    return why
+
+
 def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
     LAUNCH_SAFE_CACHEABLE[0] = False                      # TICK-FAST: scheduler reload / hub hold / event wait read the clock and the hosts: not cached
     if not scheduler_current(AP):
+        return None
+    if foreign_launch_refused(AP, st, die, r):            # COORD-MOVE 12-06: its driver still runs on the old hub
         return None
     if hub_launch_held(cfg, die, r.get("item")):          # WAVE-FLOW-R 11-17: the hub floor holds hub writers only
         return None
@@ -19492,7 +19507,7 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
     ok = None
     rec = {"die": die, "item": r["item"], "parent_item": r.get("parent_item") or prev.get("parent_item"), "kind": r["kind"], "event": sp["event"], "attempt": attempt,
            "block_sha": r.get("block_sha"), "plan_sha": cfg["dies"][die].get("_plan_sha"),
-           "unit": unit, "dir": str(jd), "volume": r.get("volume") or "",
+           "unit": unit, "dir": str(jd), "volume": r.get("volume") or "", "drv_host": FD.self_name(),   # COORD-MOVE 12-06: the machine this row's driver unit runs on
            "gen_host": sp.get("gen_host"), "work": sp.get("work"),        # GENHOST-REC-1116: the host this attempt generated on; later stages / controllers read it, never the die's current gen_host
            "status": "LAUNCHING", "class": "", "replicas": r.get("replicas"),
            "full_hash": full_input_hash(cfg, die, r["item"], r.get("block_sha")),
