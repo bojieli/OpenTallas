@@ -540,8 +540,54 @@ def audit(units, rows, locations):
     return out
 
 
+POLL_S = 300
+
+
+def live_run(name):
+    """-> the host that still shows a process of this record's run (the hub's ot-run client, or the job on the build host), else None.
+    Raises when a host cannot be asked: an unknown state never starts a second run."""
+    pat = re.compile(r"/out/drc/%s(?![\w.-])" % re.escape(name))
+    for host in (HUB, HOST):
+        if pat.search(sh(host, "ps -eww -o args=", timeout=120)):
+            return host
+    return None
+
+
+def wait_run(name, poll=None):
+    """block until no process of this record's run is left; a host that does not answer counts as still running"""
+    while True:
+        try:
+            if live_run(name) is None:
+                return
+        except (subprocess.SubprocessError, OSError) as e:
+            print("MDRC cannot check the run of %s, still waiting: %s" % (name, type(e).__name__), flush=True)
+        time.sleep(POLL_S if poll is None else poll)
+
+
+def read_record(name):
+    try:
+        return json.loads(sh(HOST, "cat %s/out/drc/%s/record.json" % (WORK, name)))
+    except (subprocess.CalledProcessError, ValueError):
+        return None                       # not run: stays pending
+
+
+def finish(u, units, name, offered):
+    """the run has ended: drop its exact offer, remember the candidates, read its record"""
+    if offered:
+        drop_exact_offer(name)
+    note_tried(u, units)
+    return read_record(name)
+
+
 def run_one(u, units):
     name = name_of(u)
+    # MDRC-FIX 12-06: a run that outlived its starter (ssh drop, the 12 h cron limit) is waited for, never started a second time in
+    # the same --out; its inputs are not touched while it lives
+    host = live_run(name)
+    if host:
+        print(time.strftime("%H:%M"), name, "already running (seen on %s): re-attached, no second run" % host, flush=True)
+        wait_run(name)
+        return finish(u, units, name, True)
     # view_sources.py only adds flags and exact picks: a runner copy without it runs as before (older cron hand list)
     missing = [t for t in TOOLS if t != "view_sources.py" and not tool_src(t).is_file()]
     if missing:
@@ -571,19 +617,15 @@ def run_one(u, units):
             exact = " --exact-cores %s --view-sources %s/view_sources.json" % (offer, base)
         except Exception as e:  # noqa: BLE001 - never a gate
             print("MDRC exact builds not staged for %s: %s: %s" % (u["element"], type(e).__name__, e), flush=True)
-    cmd = ("cd / && ot-run --priority die --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_MDRC_NET_WITNESS=1 python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb "
-           "--def %s/%s --cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
+    # MDRC-FIX 12-06: merged DRC is stage 3 and must not compete with stage-1 routes: normal ot-run priority (the empty
+    # OT_RUN_PRIO_ENV also stops ot-run from classing it die-level by name) and OT_HEAVY_STAGE=3 for low container CPU shares
+    cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_HEAVY_STAGE=3 OT_MDRC_NET_WITNESS=1 "
+           "python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb --def %s/%s --cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
            % (HOST, WORK, WORK, base, base, dfile, WORK, WORK, WORK, name, exact))
-    try:
-        subprocess.run(SSH + [HUB, cmd], timeout=6 * 3600)
-    finally:
-        if reg or extra:
-            drop_exact_offer(name)
-    note_tried(u, units)
-    try:
-        return json.loads(sh(HOST, "cat %s/out/drc/%s/record.json" % (WORK, name)))
-    except (subprocess.CalledProcessError, ValueError):
-        return None                       # not run: stays pending
+    # no deadline on the run: dropping the ssh would leave the job running and release the claim
+    subprocess.run(SSH + ["-o", "ServerAliveInterval=60", "-o", "ServerAliveCountMax=10", HUB, cmd])
+    wait_run(name)                        # the ssh can end while the job goes on
+    return finish(u, units, name, bool(reg or extra))
 
 
 def main(argv=None):
