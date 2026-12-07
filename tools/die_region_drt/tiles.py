@@ -13,6 +13,7 @@ so their wires meet.  Merge joins the two terminals with one wire across the sea
 the metal along the seams for different-net spacing: stitching is not assumed clean because the tiles were.
 """
 import argparse
+import array
 import bisect
 import collections
 import hashlib
@@ -24,6 +25,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
 
 import region_drt as R
 
@@ -282,6 +284,7 @@ THIN_UM = 3.0            # a seam crossing whose guide reaches less than this to
 
 def cache_master_obstructions(master, orient, layers):
     """Copy oriented local OBS coordinates once, outside SWIG's per-instance loop."""
+    import numpy as np          # the container has it; the host side of this tool does not need it
     w, h = master.getWidth(), master.getHeight()
     transform = {
         'R0': lambda x, y: (x, y),
@@ -293,48 +296,107 @@ def cache_master_obstructions(master, orient, layers):
         'MXR90': lambda x, y: (y, x),
         'MYR90': lambda x, y: (h - y, w - x),
     }[orient]
-    rows = []
+    by_layer = {}
     for box in master.getObstructions():
         layer = box.getTechLayer()
-        if layer is None or layer.getName() not in layers:
+        if layer is None:
             continue
-        ax, ay = transform(box.xMin(), box.yMin())
-        bx, by = transform(box.xMax(), box.yMax())
-        rows.append((layer.getName(), min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)))
-    if not rows:
-        return rows, ()
-    bounds = (min(r[1] for r in rows), min(r[2] for r in rows),
-              max(r[3] for r in rows), max(r[4] for r in rows))
+        name = layer.getName()
+        if name not in layers:
+            continue
+        got = by_layer.get(name)
+        if got is None:
+            got = by_layer[name] = array.array('q')
+        got.extend((box.xMin(), box.yMin(), box.xMax(), box.yMax()))
+    if not by_layer:
+        return {}, ()
+    rows = {}
+    for name, flat in by_layer.items():
+        a = np.frombuffer(flat, dtype=np.int64).reshape(-1, 4)
+        ax, ay = transform(a[:, 0], a[:, 1])
+        bx, by = transform(a[:, 2], a[:, 3])
+        rows[name] = (np.minimum(ax, bx), np.minimum(ay, by), np.maximum(ax, bx), np.maximum(ay, by))
+    bounds = (min(int(r[0].min()) for r in rows.values()), min(int(r[1].min()) for r in rows.values()),
+              max(int(r[2].max()) for r in rows.values()), max(int(r[3].max()) for r in rows.values()))
     return rows, bounds
 
 
+def merged_spans(lo, hi):
+    """union of the intervals (lo[i], hi[i]) as a sorted list (touching intervals joined)"""
+    import numpy as np          # the container has it; the host side of this tool does not need it
+    order = np.argsort(lo, kind='stable')
+    lo, hi = lo[order], hi[order]
+    top = np.maximum.accumulate(hi)
+    first = np.flatnonzero(np.concatenate(([True], lo[1:] > top[:-1])))
+    return list(zip(lo[first].tolist(), np.maximum.reduceat(hi, first).tolist()))
+
+
+_PRECACHE = []                  # (key, master, orient, layers) inherited by the forked readers below
+
+
+def _read_one(i):
+    key, master, orient, layers = _PRECACHE[i]
+    return key, cache_master_obstructions(master, orient, layers)
+
+
+def precache_obstructions(insts, xs, ys, layers, band, cache, workers=12, progress=print):
+    """Read every needed (master, orientation) obstruction set once, in forked readers (the SWIG loop over millions of
+    boxes is the cost; one process per master type runs them side by side)"""
+    import multiprocessing
+    _PRECACHE.clear()
+    seen = set()
+    for inst in insts:
+        master = inst.getMaster()
+        if not master.isBlock():
+            continue
+        orient = str(inst.getOrient())
+        key = master.getLib().getId(), master.getId(), orient
+        if key not in seen:
+            seen.add(key)
+            _PRECACHE.append((key, master, orient, layers))
+    if not _PRECACHE:
+        return
+    with multiprocessing.get_context('fork').Pool(min(workers, len(_PRECACHE))) as pool:
+        for done, (key, value) in enumerate(pool.imap_unordered(_read_one, range(len(_PRECACHE))), 1):
+            cache[key] = value
+            progress(f'obstructions read {done}/{len(_PRECACHE)}')
+    _PRECACHE.clear()
+
+
 def add_master_seam_blocks(inst, xs, ys, layers, band, cache, blocked):
-    """Project only cached rectangles within the same stock seam band."""
+    """Union of the master's OBS within the seam band, per seam line and layer.  One master placed many times meets a
+    seam at few distinct local offsets: each (master, axis, offset, layer) union is computed once (real exact
+    abstracts carry millions of OBS boxes; the per-box Python loop did not finish on the HEAD die)."""
+    import numpy as np          # the container has it; the host side of this tool does not need it
     bounds = inst.getBBox()
     origin_x, origin_y = bounds.xMin(), bounds.yMin()
     master = inst.getMaster()
     orient = str(inst.getOrient())
     key = master.getLib().getId(), master.getId(), orient
     if key not in cache:
+        started = time.time()
         cache[key] = cache_master_obstructions(master, orient, layers)
+        if time.time() - started > 5:
+            print(f'DRD_PROGRESS obstruction cache master {key[1]} {orient} '
+                  f'{sum(len(v[0]) for v in cache[key][0].values())} boxes {time.time() - started:.0f}s', flush=True)
     rows, extent = cache[key]
     if not rows:
         return
+    memo = cache.setdefault('spans', {})
     x0, y0, x1, y1 = extent
-    first_x = max(1, bisect.bisect_left(xs, origin_x + x0 - band))
-    last_x = min(len(xs) - 1, bisect.bisect_right(xs, origin_x + x1 + band))
-    first_y = max(1, bisect.bisect_left(ys, origin_y + y0 - band))
-    last_y = min(len(ys) - 1, bisect.bisect_right(ys, origin_y + y1 + band))
-    for seam in xs[first_x:last_x]:
-        local = seam - origin_x
-        for layer, ax, ay, bx, by in rows:
-            if ax - band <= local <= bx + band:
-                blocked[0, seam, layer].append((ay + origin_y, by + origin_y))
-    for seam in ys[first_y:last_y]:
-        local = seam - origin_y
-        for layer, ax, ay, bx, by in rows:
-            if ay - band <= local <= by + band:
-                blocked[1, seam, layer].append((ax + origin_x, bx + origin_x))
+    for axis, seams, origin, along, lo_e, hi_e in ((0, xs, origin_x, origin_y, x0, x1), (1, ys, origin_y, origin_x, y0, y1)):
+        first = max(1, bisect.bisect_left(seams, origin + lo_e - band))
+        last = min(len(seams) - 1, bisect.bisect_right(seams, origin + hi_e + band))
+        for seam in seams[first:last]:
+            local = seam - origin
+            for layer, (ax, ay, bx, by) in rows.items():
+                got = memo.get((key, axis, local, layer))
+                if got is None:
+                    p0, p1, q0, q1 = (ax, bx, ay, by) if axis == 0 else (ay, by, ax, bx)
+                    hit = (p0 - band <= local) & (local <= p1 + band)
+                    got = memo[key, axis, local, layer] = merged_spans(q0[hit], q1[hit]) if hit.any() else []
+                if got:
+                    blocked[axis, seam, layer].extend((a + along, b + along) for a, b in got)
 
 
 def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
@@ -345,7 +407,13 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
     st = collections.Counter()
     nets, work, thin = [], set(), []
     md = int(thin_um * block.getDbUnitsPerMicron())
-    for net in block.getNets():
+    t_start = time.time()
+
+    def progress(what):
+        print(f'DRD_PROGRESS {what} +{time.time() - t_start:.0f}s', flush=True)
+    for k_net, net in enumerate(block.getNets()):
+        if k_net % 5000 == 0:
+            progress(f'nets scanned {k_net}')
         if not routable(net):
             continue
         st['nets'] += 1
@@ -394,7 +462,11 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
         b = o.getBBox()
         add(b.getTechLayer().getName(), (b.xMin(), b.yMin(), b.xMax(), b.yMax()))
     obstruction_cache = {}
-    for i in block.getInsts():
+    progress(f'nets done {st["nets"]}; seam blockers')
+    precache_obstructions(block.getInsts(), xs, ys, layers, band, obstruction_cache, progress=progress)
+    for k_inst, i in enumerate(block.getInsts()):
+        if k_inst % 5000 == 0:
+            progress(f'instances {k_inst}')
         b = i.getBBox()
         if all(not (b.xMin() - band <= s <= b.xMax() + band) for s in xs[1:-1]) and \
                 all(not (b.yMin() - band <= s <= b.yMax() + band) for s in ys[1:-1]):
@@ -408,7 +480,10 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
         tg = block.findTrackGrid(layers[n])
         tracks[n] = sorted(tg.getGridY() if HORIZ[n] else tg.getGridX())
     terms, seams = collections.defaultdict(lambda: collections.defaultdict(list)), []
-    for net, at, ed, tree, info in sorted(nets, key=lambda z: z[0].getName()):
+    progress(f'terminals for {len(nets)} crossing nets')
+    for k_term, (net, at, ed, tree, info) in enumerate(sorted(nets, key=lambda z: z[0].getName())):
+        if k_term % 5000 == 0:
+            progress(f'terminal nets {k_term}')
         nm = net.getName()
         for a, b in tree:
             axis = 0 if a[0] != b[0] else 1
