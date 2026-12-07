@@ -254,3 +254,10 @@ class Hold(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_status_shows_containers_paused_by_others():
+    s = dict(run_jobs=1, run_threads=2, cap=8, idle_jobs=0, paused_jobs=0, paused_threads=0, paused_mem_gb=0, load=1.0, mem_avail_gb=9, t=0,
+             other_paused_jobs=3, other_paused_mem_gb=40)
+    assert "paused by others 3 jobs 40 GB" in F.status_line("h", s)
+    assert "others" not in F.status_line("h", dict(s, other_paused_jobs=0))

@@ -498,11 +498,13 @@ def _tick(prev_cpu, dry):
     done = frozenset(rd(DONE).split())
     cap = int(c["factor"] * os.cpu_count())
     items = []
+    others = []                                       # R16: paused by somebody else; reported, never touched
     exempt = exempt_names(now)
     containers_now = {n for j in jobs.values() for n in j["containers"]}
     for k, j in jobs.items():
         ours = k in s["paused"]
         if not ours and (j["frozen"] or (j["paused_c"] and j["paused_c"] == len(j["containers"]))):
+            others.append(j)
             continue                                  # paused by somebody else: not ours to resume, not running
         # an idle job = no tool process and (measured) no CPU; a job we paused keeps the threads it had
         j["idle"] = not ours and not j["tool"] and not j["busy"] and (j["cores"] is not None and j["cores"] < c["idle_cores"])
@@ -559,6 +561,7 @@ def _tick(prev_cpu, dry):
                 run_threads=sum(j["threads"] for j in run if not j["idle"]), paused_jobs=len(pause),
                 paused_threads=sum(j["threads"] for j in pause), max_paused_min=int(max([j["paused_for"] for j in pause] or [0]) // 60), paused_mem_gb=round(sum(j["mem"] for j in pause) / 1e9),
                 mem_avail_gb=mem_avail_gb(),
+                other_paused_jobs=len(others), other_paused_mem_gb=round(sum(j["mem"] for j in others) / 1e9),
                 load=float(rd("/proc/loadavg").split()[0]), off=False)
     rows = [dict(key=j["key"], run=j["key"] in keep, eco_slot=bool(j.get("slot")), tile=j["tile"], paused_s=int(j["paused_for"]), rotated=bool(j.get("rotated")), tier=j.get("tier"), stage=j["stage"], type=j["type"], die=j["die"], late=j["late"],
                  idle=j["idle"], locked=j["locked"], threads=j["threads"], mem_gb=round(j["mem"] / 1e9, 1), age_s=int(j["age"]),
@@ -639,9 +642,12 @@ def status_line(h, s):
         return "%s: no controller state" % h
     if s.get("off"):
         return "%s: OFF" % h
-    return "%s: running %d jobs %d/%d thr (+%d idle) | paused %d jobs %d thr %d GB | load %.0f avail %d GB | %d s ago" % (
+    other = ""
+    if s.get("other_paused_jobs"):
+        other = " | paused by others %d jobs %d GB" % (s["other_paused_jobs"], s["other_paused_mem_gb"])
+    return "%s: running %d jobs %d/%d thr (+%d idle) | paused %d jobs %d thr %d GB%s | load %.0f avail %d GB | %d s ago" % (
         h, s["run_jobs"], s["run_threads"], s["cap"], s["idle_jobs"], s["paused_jobs"], s["paused_threads"], s["paused_mem_gb"],
-        s["load"], s["mem_avail_gb"], time.time() - s["t"])
+        other, s["load"], s["mem_avail_gb"], time.time() - s["t"])
 
 
 def on_host(h, args, inp=None):
