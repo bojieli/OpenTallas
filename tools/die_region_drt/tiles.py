@@ -621,6 +621,9 @@ def plan():
     for inst in block.getInsts():          # read each master's OBS layer set once, before the cut forks
         R.obs_layers(inst.getMaster())
     print(f'DRD_PROGRESS master obstruction layers {len(R.OBS_LAYERS)} {time.time() - started:.0f}s', flush=True)
+    started = time.time()
+    boxes = R.build_special_index(block)
+    print(f'DRD_PROGRESS special shape index {boxes} boxes {time.time() - started:.0f}s', flush=True)
     running, failed = {}, []
 
     def reap():

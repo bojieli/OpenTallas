@@ -59,6 +59,90 @@ def obs_layers(master):
     return got
 
 
+SPECIAL_INDEX = {}      # net name -> [(wire type, arrays)] of its special wires; filled once before the tile cut forks
+
+
+def build_special_index(block):
+    """One pass over the special wires (a die power grid is tens of millions of boxes) into flat arrays, so that each
+    forked tile selects its window instead of walking every box again."""
+    import array
+    SPECIAL_INDEX.clear()
+    total = 0
+    for n in block.getNets():
+        if not n.isSpecial():
+            continue
+        wires = []
+        for sw in n.getSWires():
+            box, ref, kind = array.array('q'), array.array('i'), array.array('i')
+            refs, kinds = {}, {}
+            objs, names = [], []
+            for sb in sw.getWires():
+                shape = sb.getWireShapeType()
+                if shape not in kinds:
+                    kinds[shape] = len(names)
+                    names.append(shape)
+                if sb.isVia():
+                    obj = sb.getTechVia() or sb.getBlockVia()
+                    px, py = sb.getViaXY()
+                else:
+                    obj = sb.getTechLayer()
+                    px = py = 0
+                key = (sb.isVia(), obj.getName())
+                if key not in refs:
+                    refs[key] = len(objs)
+                    objs.append((sb.isVia(), obj))
+                box.extend((sb.xMin(), sb.yMin(), sb.xMax(), sb.yMax(), px, py))
+                ref.append(refs[key])
+                kind.append(kinds[shape])
+            total += len(ref)
+            wires.append((sw.getWireType(), box, ref, kind, objs, names))
+        SPECIAL_INDEX[n.getName()] = wires
+    return total
+
+
+def window_select(box, window):
+    """(inside, overlaps) boolean arrays of the flat (x0, y0, x1, y1, via x, via y) boxes against the window"""
+    import numpy as np
+    a = np.frombuffer(box, dtype=np.int64).reshape(-1, 6)
+    x0, y0, x1, y1 = window
+    inside_ = (a[:, 0] >= x0) & (a[:, 1] >= y0) & (a[:, 2] <= x1) & (a[:, 3] <= y1)
+    over = (a[:, 0] < x1) & (a[:, 2] > x0) & (a[:, 1] < y1) & (a[:, 3] > y0)
+    return a, inside_, over
+
+
+def special_clip(odb, block, window):
+    """keep / clip / drop every indexed special shape to the window and rewrite the wires with only what remains.
+    Same rule as the per-box loop: inside kept; a via not fully inside, and anything outside, removed; wires clipped."""
+    import numpy as np
+    x0, y0, x1, y1 = window
+    count = dict(kept=0, clipped=0, removed=0)
+    for name, wires in SPECIAL_INDEX.items():
+        net = block.findNet(name)
+        old = list(net.getSWires())
+        for sw, (wire_type, box, ref, kind, objs, names) in zip(old, wires):
+            a, inside_, over = window_select(box, window)
+            refs = np.frombuffer(ref, dtype=np.int32)
+            kinds = np.frombuffer(kind, dtype=np.int32)
+            is_via = np.array([v for v, _ in objs], dtype=bool)[refs] if len(refs) else np.zeros(0, bool)
+            clip = ~inside_ & ~is_via & over
+            count['kept'] += int(inside_.sum())
+            count['clipped'] += int(clip.sum())
+            count['removed'] += int(len(refs) - inside_.sum() - clip.sum())
+            odb.dbSWire_destroy(sw)
+            sel = np.flatnonzero(inside_ | clip)
+            if not len(sel):
+                continue
+            new = odb.dbSWire_create(net, wire_type)
+            for i in sel.tolist():
+                via, obj = objs[refs[i]]
+                bx0, by0, bx1, by1, px, py = a[i].tolist()
+                if via:
+                    odb.dbSBox_create(new, obj, px, py, names[kinds[i]])
+                else:
+                    odb.dbSBox_create(new, obj, max(bx0, x0), max(by0, y0), min(bx1, x1), min(by1, y1), names[kinds[i]])
+    return count
+
+
 def stack_ndr(tech, ndr):
     """the M8/M9 die clock rule does not apply to a 14-layer database"""
     if tech.findLayer('M14') is not None and ndr == 'footprint':
@@ -1180,15 +1264,20 @@ def cut(db=None, reg=None):
         for ln, r, _i, _m in prs:
             add_blocker(ln, r.xMin(), r.yMin(), r.xMax(), r.yMax())
     pdn = []
-    for n in block.getNets():
-        if not n.isSpecial() or n.getSigType() not in ('POWER', 'GROUND'):
+    if not SPECIAL_INDEX:
+        build_special_index(block)
+    for name, wires in SPECIAL_INDEX.items():
+        if block.findNet(name).getSigType() not in ('POWER', 'GROUND'):
             continue
-        for sw in n.getSWires():
-            for sb in sw.getWires():
-                if sb.isVia() or sb.xMax() <= x0 or sb.xMin() >= x1 or sb.yMax() <= y0 or sb.yMin() >= y1:
+        for _type, box, ref, _kind, objs, _names in wires:
+            a, _inside, over = window_select(box, (x0, y0, x1, y1))
+            for i in over.nonzero()[0].tolist():
+                via, obj = objs[ref[i]]
+                if via:
                     continue
-                add_blocker(sb.getTechLayer().getName(), sb.xMin(), sb.yMin(), sb.xMax(), sb.yMax())
-                pdn.append((sb.getTechLayer().getName(), sb.xMin(), sb.yMin(), sb.xMax(), sb.yMax()))
+                bx0, by0, bx1, by1 = a[i, :4].tolist()
+                add_blocker(obj.getName(), bx0, by0, bx1, by1)
+                pdn.append((obj.getName(), bx0, by0, bx1, by1))
     blk_iv = {}
     for key, iv in blk.items():
         lay = layers[key[1]]
@@ -1512,25 +1601,8 @@ def cut(db=None, reg=None):
         if overlaps(r):
             odb.dbObstruction_create(block, lay, max(r.xMin(), x0), max(r.yMin(), y0), min(r.xMax(), x1),
                                      min(r.yMax(), y1))
-    psb = dict(kept=0, clipped=0, removed=0)
-    for n in block.getNets():
-        if not n.isSpecial():
-            continue
-        for sw in n.getSWires():
-            for sb in list(sw.getWires()):
-                r = odb.Rect(sb.xMin(), sb.yMin(), sb.xMax(), sb.yMax())
-                if inside(r):
-                    psb['kept'] += 1
-                    continue
-                if sb.isVia() or not overlaps(r):
-                    odb.dbSBox_destroy(sb)
-                    psb['removed'] += 1
-                    continue
-                lay, st = sb.getTechLayer(), sb.getWireShapeType()
-                cx0, cy0, cx1, cy1 = max(r.xMin(), x0), max(r.yMin(), y0), min(r.xMax(), x1), min(r.yMax(), y1)
-                odb.dbSBox_destroy(sb)
-                odb.dbSBox_create(sw, lay, cx0, cy0, cx1, cy1, st)
-                psb['clipped'] += 1
+    # a die power grid is millions of special boxes: the index selects the window; each wire is rewritten whole
+    psb = special_clip(odb, block, (x0, y0, x1, y1))
     rows = [(r.getName(), r.getSite(), r.getOrigin(), r.getOrient(), r.getDirection(), r.getSiteCount(), r.getSpacing())
             for r in block.getRows()]
     for r in list(block.getRows()):
