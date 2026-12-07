@@ -50,7 +50,7 @@ def plan_units(cache):
             types.setdefault(t, None)
         for t, m in types.items():
             names = {t} | ({m} if m else set())
-            out[die][t] = dict(kind="type", names=names, signed=t in st and t not in composed, composed=t in st and t in composed,
+            out[die][t] = dict(kind="type", names=names, signed=t in st and t not in composed, composed=t in composed,
                                unmatched=bool(names & unmatched))
         designs = dict(e.get("designs") or {})
         for k in sd:

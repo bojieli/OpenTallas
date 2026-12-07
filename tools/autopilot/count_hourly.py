@@ -523,7 +523,7 @@ def explorer_census(cache, rows):
                        for name, refs in (plan.get("signed_types") or {}).items() if name not in composed)
         dies[die]["provisional"].extend(dict(key=name, level="type", name=name, module=modules.get(name), source_refs=explorer_source_refs(refs),
                                              composition="provisional (tile-composed): not counted", tiles=composed[name])
-                                        for name, refs in (plan.get("signed_types") or {}).items() if name in composed)
+                                        for name, refs in composed.items())
         current.extend(dict(key=key, level="core", name=(designs.get(key) or {}).get("module") or key.split("#", 1)[0],
                             source_refs=explorer_source_refs(refs))
                        for key, refs in (plan.get("signed_designs") or {}).items())
@@ -544,8 +544,7 @@ def explorer_census(cache, rows):
 
 def provisional(e):
     """types of a plan entry credited only BY TILE COMPOSITION (release_tree_plan.abutment_credit -> abutment_credited)"""
-    st = e.get("signed_types") or {}
-    return {k for k in (e.get("abutment_credited") or {}) if k in st}
+    return set(e.get("abutment_credited") or {})          # the counter keeps them out of signed_types; an older cache still lists them there
 
 
 def composed_by_die(cache):
@@ -574,7 +573,7 @@ def rate_row(cache, stamp, extra=0):
         for e in (cache.get("plans") or {}).values():
             if e.get("die") == die:
                 d += len(e.get("signed_designs") or {})
-                t += len(e.get("signed_types") or {}) - len(provisional(e))
+                t += len(set(e.get("signed_types") or {}) - provisional(e))
         total += d + t
         parts.append("%s=%d%s" % (short, d, "+%dt" % t if t else ""))
     comp = composed_by_die(cache)

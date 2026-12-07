@@ -7898,7 +7898,9 @@ def load_counter_signed(cfg):
     try:
         plans = json.loads(Path(cfg.get("counter_cache") or COUNTER_CACHE).read_text()).get("plans") or {}
         for ent in plans.values():
-            got.setdefault(ent.get("die"), set()).update(ent.get("signed_types") or {}, ent.get("signed_designs") or {})
+            # OWNER 12-07: a tile-composed type is PROVISIONAL, not counted; it is built flat like any unsigned type (older caches list it as signed)
+            types = set(ent.get("signed_types") or {}) - set(ent.get("abutment_credited") or {})
+            got.setdefault(ent.get("die"), set()).update(types, ent.get("signed_designs") or {})
     except (OSError, ValueError, AttributeError):
         got = {}
     cfg["_counter_signed"] = got
