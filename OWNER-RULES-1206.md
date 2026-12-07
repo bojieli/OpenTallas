@@ -49,3 +49,6 @@ JOB CAP: the 2x limit counts the threads each running build step actually uses, 
 
 ## OWNER 12-07 07:3x: "yes" to COORD recommendation on S81 columns
 Flat columns in the existing slots only (option A). The 12 tile-composed columns leave the signed total and are listed separately as provisional (no assembled routed column). Tiles with die growth (not squeezed channels) only if the flat examples fail to converge today, after reporting the numbers.
+
+## OWNER 12-07 (verbatim): "if flat columns turn out to be hard to route, go with larger die"
+Standing authorisation: no further question needed. COORD criterion (changeable): a flat example is hard to route if GRT overflow stays >= 1,000, or detail-route violations are not falling steeply pass over pass (not under half after two repair passes), or no converging route by end of 12-07. Then grow the S81 column slots / die (die and reticle may grow), one example first, then re-plan.
