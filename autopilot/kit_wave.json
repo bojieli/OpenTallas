@@ -38537,10 +38537,12 @@
      "no_expiry": true,
      "items": [
       "phy__t1",
-      "serdes__t2"
+      "serdes__t2",
+      "dsdv_slice_iq_C__t1",
+      "dsdv_slice_kv512_C__t1"
      ],
      "release": [],
-     "reason": "ROUTE-RELEASE 12-06 19:15: S81-SERDES-SEQHOST followers already queued the stage-1 route of these exact wave kits (phy__t1 attempt 3, serdes__t2 attempt 3); the wave must not route them a second time. Remove when those routes end."
+     "reason": "ROUTE-RELEASE 12-06 19:15: S81-SERDES-SEQHOST followers already queued the stage-1 route of these exact wave kits (phy__t1 attempt 3, serdes__t2 attempt 3); the wave must not route them a second time. Remove when those routes end. Also dsdv_slice_iq_C__t1 / kv512_C__t1: their followers stay (they apply pg_macro_jog on 3_place.odb before routing; the wave route would not)."
     }
    ],
    "planned_events": [
