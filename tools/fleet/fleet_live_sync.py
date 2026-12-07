@@ -46,7 +46,7 @@ try:
     if ids:
         r = subprocess.run(["docker", "inspect", "--format", "{{range .Mounts}}{{.Source}}{{println}}{{end}}"] + ids, capture_output=True, text=True, timeout=DOCKER_TIMEOUT)
         out.update(m.group(0).rstrip("/") for m in SRV.finditer(r.stdout))
-        if r.returncode != 0 and any("No such" not in x for x in r.stderr.splitlines() if x.strip()):
+        if r.returncode != 0 and any("no such" not in x.lower() for x in r.stderr.splitlines() if x.strip()):
             raise RuntimeError("docker inspect failed")     # a container that just exited is fine; anything else is not an answer
     dk = "ok %d" % len(ids)
 except FileNotFoundError:

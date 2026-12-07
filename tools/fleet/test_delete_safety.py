@@ -212,6 +212,15 @@ def test_slow_host_does_not_delay_the_sync_and_timeouts_cover_a_loaded_docker(tm
     assert "timeout=%d)" % F.DOCKER_TIMEOUT_S in F.EXPORT_PY and "DOCKER_TIMEOUT" not in F.EXPORT_PY
 
 
+def test_export_tolerates_a_container_that_just_exited(tmp_path):
+    d = tmp_path / "docker"
+    for err, want in (("error: no such object: bbb", "docker=ok 2"), ("Cannot connect to the Docker daemon", "docker=no-answer")):
+        d.write_text('#!/bin/sh\n[ "$1" = ps ] && { echo aaa; echo bbb; exit 0; }\necho /srv/opentallas-scratch2/claude/L/m\necho "%s" >&2\nexit 1\n' % err)
+        d.chmod(0o755)
+        r = subprocess.run([sys.executable, "-I", "-"], input=F.EXPORT_PY, capture_output=True, text=True, timeout=120, env=dict(os.environ, PATH=str(tmp_path) + ":" + os.environ["PATH"]))
+        assert r.stdout.split("\n")[0].endswith(want) and "/L/m" in r.stdout
+
+
 def test_export_snippet_runs_on_stock_python():
     r = subprocess.run([sys.executable, "-I", "-"], input=F.EXPORT_PY, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0 and r.stdout.startswith("# host ")
