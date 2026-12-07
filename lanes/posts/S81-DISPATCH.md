@@ -37,3 +37,5 @@
 - 2026-12-07 01:44 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t55 attempt_2: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t55.attempt_2.epyc13.1796635673
 - 2026-12-07 01:54 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t35 attempt_7: class=OPEN-HOTSPOT row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t35.attempt_7.epyc8.1796637156
 - 2026-12-07 01:55 PST [S81-DISPATCH export] epyc9 backfill /srv/opentallas-scratch2/claude/AUTO-CLOSE/t74/kit log /srv/opentallas-scratch2/claude/S81-DISPATCH/exp/d571af26b77f.log
+- 2026-12-07 02:28 PST [S81-DISPATCH serdes] serdes__t4 relaunched, rt f97a294f14e3, spec /home/ubuntu/coord/autopilot/private_specs/S81-DISPATCH/s81_serdes__t4_1207022820/spec.json
+- 2026-12-07 02:28 PST [S81-DISPATCH serdes] serdes__t15__cla3d02796 relaunched, rt f97a294f14e3, spec /home/ubuntu/coord/autopilot/private_specs/S81-DISPATCH/s81_serdes__t15__cla3d02796_1207022841/spec.json
