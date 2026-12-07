@@ -93632,3 +93632,4 @@ FAILED [AUTOPILOT b26fc6c4712d] 2026-12-07 04:01:51 PST AUTOPILOT -> KIT-WAVE-3:
     gen sle_fw_v3 failed KW_STAGE bind_plan
 - 2026-12-07 04:03 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_rs__t5_att 4_1_cts [CTS] epyc7: CTS stage 2.1 h (> 2 h); render epyc7:/srv/opentallas-scratch2/claude/noprog-review/smell_review/dpkit-svc_hi_dsdv_svc_rs__t5_att-692679-4_1_cts-1207-0401PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-07 04:03 PST DRT-END-EARLY epyc10 2721853 oth-ubuntu-2721194-1796490091: 6 violations, route ends after the running iteration; not armed: no usable kit path
