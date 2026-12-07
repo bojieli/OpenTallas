@@ -104,11 +104,12 @@ def pad_plan(hold_int, tt, target=HEI.TARGET_PS, hb4_ff=HEI.HB4_FF_PS, hb4_tt=HE
     return rows, unpaid
 
 
-def choose(c, rows, unpaid, tried):
-    """pure: the next step.  tried = steps that already ran without gain (never repeated)."""
+def choose(c, rows, unpaid, tried, clock_first=False):
+    """pure: the next step.  tried = steps that already ran without gain (never repeated).  clock_first: rebalance before any pad
+    (a pad costs about 4.4 ps of TT setup per ps of FF hold, a clock offset about 1.3)."""
     if c["passed"]:
         return None
-    if (c["setup_fail"] or unpaid) and "clock" not in tried:
+    if (c["setup_fail"] or unpaid or ((clock_first or "pads" in tried or not rows) and c["hold_internal"])) and "clock" not in tried:
         return "clock"
     if rows and "pads" not in tried:
         return "pads"
@@ -159,9 +160,10 @@ def clock_plan(dump, amax=300.0, target=8.0, gs=GS, gh=GH, min_ps=4.0):
                   "max_add_ps": max((a for _p, a in rows), default=0.0), "pairs": len(pairs)}
 
 
-def residual(c, unpaid, clock_info):
-    """pure: the exact reason list of what is still open"""
+def residual(c, unpaid, clock_info, failed=None):
+    """pure: the exact reason list of what is still open.  failed = {step: why} of the steps that ran without a kept result"""
     out = []
+    tail = "".join("; %s: %s" % kv for kv in sorted((failed or {}).items()))
     for e, s in c["setup_fail"]:
         why = "TT setup %.2f ps < %g" % (s, GS)
         if clock_info and clock_info.get("margin_predicted") is not None and clock_info["margin_predicted"] < 0:
@@ -170,12 +172,12 @@ def residual(c, unpaid, clock_info):
             why += "; clock chains did not reach it -> register stage"
         else:
             why += "; no clock step ran"
-        out.append({"end": e, "kind": "setup", "slack_ps": s, "why": why})
+        out.append({"end": e, "kind": "setup", "slack_ps": s, "why": why + tail})
     up = {u["end"]: u for u in unpaid}
     for r in c["hold_internal"]:
         u = up.get(r["end"])
         out.append({"end": r["end"], "start": r["start"], "kind": "hold", "slack_ps": r["ff"],
-                    "why": u["why"] if u else "left after the last kept step (pads / clock exhausted)"})
+                    "why": (u["why"] if u else "open after every step") + tail})
     return out
 
 
@@ -211,7 +213,8 @@ def pairs_dump(kit, base, so, out, smax=150):
 def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None):
     cmd = [sys.executable, "-I", HERE / "hold_eco_internal_run.py", "--base", base, "--kit", kit, "--name", name, "--out", out,
            "--first-signoff", so, "--threads", threads, "--plan-file", plan_file, "--max-ends", 10 ** 7, "--max-worst-ps", 10 ** 7,
-           "--min-setup-room-ps", GS, "--slot-radius-um", 20]
+           "--min-setup-room-ps", GS, "--slot-radius-um", 20,
+           "--skip-setup-room"]             # pad_plan() judged the room (an end with no TT path, e.g. a macro data pin, pays any count); the sign-off after decides
     if insert_tcl:
         cmd += ["--insert-tcl", insert_tcl, "--insert-corner", "ff"]
     rc = sh(cmd, str(out) + ".log")
@@ -227,6 +230,7 @@ def stage_db(base):
 
 
 def run(a):
+    os.environ.setdefault("OT_HEAVY_STAGE", "2")            # every container of this driver starts at stage-2 CPU priority
     kit, base = Path(a.kit).resolve(), Path(a.base).resolve()
     out = Path(a.out).resolve() if a.out else kit / "s2close"
     out.mkdir(parents=True, exist_ok=True)
@@ -251,10 +255,10 @@ def run(a):
         return finish(3, "first sign-off has no tt/ep_tt.tsv: %s" % so)
     cur = classify(ff, tt)
     rec["first"] = summary(cur)
-    tried, clock_info, unpaid = set(s for s in ("clock", "pads", "register") if s not in steps_allowed), None, []
+    tried, clock_info, unpaid, failed = set(s for s in ("clock", "pads", "register") if s not in steps_allowed), None, [], {}
     for it in range(a.max_iter):
         rows, unpaid = pad_plan(cur["hold_internal"], tt)
-        step = choose(cur, rows, unpaid, tried)
+        step = choose(cur, rows, unpaid, tried, a.clock_first)
         if step is None:
             break
         d = out / ("i%d_%s" % (it, step))
@@ -276,11 +280,11 @@ def run(a):
             ok, info = pairs_dump(kit, base, so, d / "pairs")
             st["pairs"] = info
             if not ok:
-                tried.add("clock"); st["result"] = "pair dump failed (%s/pairs/dump.log)" % d; continue
+                tried.add("clock"); st["result"] = failed["clock"] = "pair dump failed (%s/pairs/dump.log)" % d; continue
             crow, clock_info = clock_plan(d / "pairs", a.amax, a.target)
             st["clock"] = clock_info
             if not crow:
-                tried.add("clock"); st["result"] = "clock solve moves no sink"; continue
+                tried.add("clock"); st["result"] = failed["clock"] = "clock solve moves no sink (margin %s -> %s)" % (clock_info["margin_before"], clock_info["margin_predicted"]); continue
             plan = d / "clock_plan.tsv"
             plan.write_text("# clock_pin\tadded_ff_ps (clk_rebal inst-level solve, internal pairs)\n" + "".join("%s\t%.1f\n" % r for r in crow))
             rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan, HERE / "post_route_drv" / "clk_trim_insert.tcl")
@@ -294,7 +298,7 @@ def run(a):
         so2 = d / "eco" / "so_out"
         ff2, tt2 = read_signoff(so2)
         if rc not in (0, 1) or not tt2:
-            tried.add(step); st["result"] = "step failed: %s" % res.get("why"); continue
+            tried.add(step); st["result"] = failed[step] = "step failed: %s" % res.get("why"); continue
         new = classify(ff2, tt2)
         st["after"] = summary(new)
         keep, why = gain(cur, new)
@@ -306,13 +310,13 @@ def run(a):
             if step == "pads":
                 tried.discard("clock") if "clock" in steps_allowed and new["setup_fail"] else None
         else:
-            tried.add(step)
+            tried.add(step); failed[step] = st["result"]
     rows, unpaid = pad_plan(cur["hold_internal"], tt)
     rec["final"] = summary(cur)
     rec["final_base"], rec["final_signoff"] = str(base), str(so)
     if cur["passed"]:
         return finish(0, "PASS: extracted TT setup %.2f >= %g, internal FF hold >= 0" % (cur["tt_wns"], GS))
-    rec["residual"] = residual(cur, unpaid, clock_info)
+    rec["residual"] = residual(cur, unpaid, clock_info, failed)
     return finish(1, "NOT CLOSED: %d setup ends, %d internal hold ends (residual lists each with its reason)" % (len(cur["setup_fail"]), len(cur["hold_internal"])))
 
 
@@ -325,6 +329,7 @@ def main(argv=None):
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
     r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="clock,pads,register")
     r.add_argument("--sign-image", default="openroad/orfs:latest")
+    r.add_argument("--clock-first", action="store_true", help="try the clock offsets before any hold pad (default: only when pads cannot pay or setup fails)")
     p = sp.add_parser("plan")
     p.add_argument("--signoff", required=True); p.add_argument("--pairs"); p.add_argument("--amax", type=float, default=300.0)
     p.add_argument("--target", type=float, default=8.0)

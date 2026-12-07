@@ -43,8 +43,10 @@ def test_choose_clock_first_only_when_pads_cannot_pay():
     c = S2.classify([ffrow("b/D", "c/Q", -11.6)], {"b/D": 500.0})
     rows, unpaid = S2.pad_plan(c["hold_internal"], {"b/D": 500.0})
     assert S2.choose(c, rows, unpaid, set()) == "pads"
+    assert S2.choose(c, rows, unpaid, set(), clock_first=True) == "clock" and S2.choose(c, rows, unpaid, {"clock"}, clock_first=True) == "pads"
     c2 = S2.classify([ffrow("b/D", "c/Q", -11.6)], {"b/D": 500.0, "s/D": -80.0})
     assert S2.choose(c2, rows, [], set()) == "clock" and S2.choose(c2, rows, [], {"clock"}) == "pads"
+    assert S2.choose(c, rows, unpaid, {"pads"}) == "clock"          # a refused pad step falls through to the clock
     assert S2.choose(c2, [], [], {"clock", "pads"}) == "register" and S2.choose(c2, [], [], {"clock", "pads", "register"}) is None
     assert S2.choose(S2.classify([], {"b/D": 1.0}), [], [], set()) is None
 
@@ -66,7 +68,8 @@ def test_gain_keeps_only_real_gain():
 def test_residual_names_every_open_end_with_a_reason():
     c = S2.classify([ffrow("k/D", "l/Q", -5.0)], {"k/D": -30.0, "s/D": -226.0})
     _rows, unpaid = S2.pad_plan(c["hold_internal"], {"k/D": -30.0})
-    r = S2.residual(c, unpaid, {"margin_predicted": -180.0, "limit": "cycle"})
+    r = S2.residual(c, unpaid, {"margin_predicted": -180.0, "limit": "cycle"}, {"pads": "step failed: X"})
+    assert all("pads: step failed: X" in x["why"] for x in r)
     assert {x["end"] for x in r} == {"k/D", "s/D"}
     assert "register stage" in [x for x in r if x["end"] == "s/D"][0]["why"] and "pays 0 of 1" in [x for x in r if x["end"] == "k/D"][0]["why"]
 
