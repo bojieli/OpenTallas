@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """routed_tier.py -- the reporting tier ROUTED-DRC-OPEN (OWNER 12-06) and a read-only classifier of every record.
 
-Four tiers, flags on each record (a type counts in every tier it meets; NOT a ladder: ROUTED+DRC and ROUTED+TIMING are independent):
+Four tiers, flags on each record (a type counts in every tier it meets).  Nested (see nest()): SIGNED OFF is inside ROUTED+DRC and
+ROUTED+TIMING, both inside ROUTED; ROUTED+DRC and ROUTED+TIMING stay independent of each other:
   ROUTED           routing clean (OWNER 12-06): detail-routed export on the explorer, bound by record id (64 hex) AND database hash (64 hex,
                    equal to the exported database sha256; no hashless record), macros powered (record pg evidence; static PWR-PRECHECK
                    sidecar lanes/PWR-PRECHECK.tsv is ESTIMATE), all-layer short scan of THAT database = 0, router DRC count from
@@ -19,6 +20,7 @@ The separate timing receipt must use the 833 ps period, 60 ps setup and 25 ps ho
 
     python3 routed_tier.py [--index <agidock_archive_index.json>] [--coord ~/coord] [--cache <release cache>] [--write-tsv F] [--write-json F]
 """
+import base64
 import gzip
 import hashlib
 import json
@@ -26,6 +28,7 @@ import math
 import os
 import re
 import sys
+import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -248,7 +251,96 @@ def drop_known_short(result, held, scans):
                   reason="known short (%s); held, not deleted" % ("sidecar scan %d" % n if n > 0 else "shorted child core, HOLD row"))
 
 
-def classify_all(index_json, coord, cache_path=None):
+def verified_body(raw, rid):
+    """signoff.json bytes -> dict only when they ARE the record the row names (record id = sha256 of the file)"""
+    if hashlib.sha256(raw).hexdigest() != rid:
+        return None
+    try:
+        d = json.loads(raw)
+    except ValueError:
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def record_bodies(listing, cache_dir=None):
+    """{record id: signoff dict} that survives the archive moving the bulk files.  The listing carries record bodies
+    (agidock_record_blobs, gzip+base64 of the exact signoff.json); each verified body is kept in cache_dir for good, so a later
+    listing without it never turns a routed record into 'no sign-off record' (S1-TALLY 12-06: ~55 records left the tiers so)."""
+    cache = Path(cache_dir) if cache_dir else None
+    if cache:
+        cache.mkdir(parents=True, exist_ok=True)
+        for rid, blob in (listing.get("agidock_record_blobs") or {}).items():
+            f = cache / (rid + ".json.gz")
+            if not HEX64.match(rid) or f.exists():
+                continue
+            try:
+                raw = gzip.decompress(base64.b64decode(blob))
+            except (ValueError, OSError, EOFError):
+                continue
+            if verified_body(raw, rid) is not None:
+                tmp = f.with_suffix(".tmp")
+                tmp.write_bytes(gzip.compress(raw, 6))
+                os.replace(tmp, f)
+    out = {}
+    for rid, blob in (listing.get("agidock_record_blobs") or {}).items():
+        try:
+            d = verified_body(gzip.decompress(base64.b64decode(blob)), rid)
+        except (ValueError, OSError, EOFError):
+            continue
+        if d is not None:
+            out[rid] = d
+    for f in (cache.glob("*.json.gz") if cache else ()):
+        rid = f.name[:-8]
+        if rid not in out:
+            try:
+                d = verified_body(gzip.decompress(f.read_bytes()), rid)
+            except (OSError, EOFError):
+                continue
+            if d is not None:
+                out[rid] = d
+    return out
+
+
+def with_bodies(listing, rows, bodies):
+    """a copy of the listing whose by-meta record map holds the verified bodies, for the sign-off judge (which looks up by meta path).
+    A meta path named by rows of different records gets none: the judge must not read another record's body."""
+    owners = defaultdict(set)
+    for r in rows:
+        owners[r.get("meta")].add(r.get("record"))
+    by_meta = dict(listing.get("agidock_count_signoffs") or {})
+    for r in rows:
+        meta, rid = r.get("meta"), r.get("record")
+        if meta and rid in bodies and len(owners[meta]) == 1:
+            by_meta[meta] = bodies[rid]
+    return dict(listing, agidock_count_signoffs=by_meta)
+
+
+# evidence that CONTRADICTS a sign-off (as opposed to evidence the record never carried)
+CONFLICT = ("known short", "macros not powered (UNPOWERED", "record database sha", "all-layer short scan FAIL",
+            "short scan was of another database", "no routed export (status 'SHA-DIFFERS")
+
+
+def nest(c):
+    """Tiers are nested: signed off => routed+drc and routed+timing => routed.  *_evidence keep the strict per-record flags.
+    A signed-off record whose evidence is only MISSING is counted in every tier with tier_basis SIGNOFF (counted apart as
+    routed_by_signoff); one whose evidence CONTRADICTS the sign-off leaves every tier here and is counted as signed_conflict
+    (the headline counter is not changed by this report)."""
+    for f in FLAGS[1:]:
+        c[f + "_evidence"] = bool(c.get(f))
+    c["tier_basis"], c["signed_conflict"] = "EVIDENCE" if c.get("routed") else "", False
+    if not c.get("signed_off"):
+        return c
+    why = c.get("reason") or ""
+    if any(k in why for k in CONFLICT):
+        c.update(signed_off=False, routed=False, routed_drc=False, routed_timing=False, tier=NONE, signed_conflict=True, tier_basis="CONFLICT")
+        return c
+    if not (c["routed_evidence"] and c["routed_drc_evidence"] and c["routed_timing_evidence"]):
+        c["tier_basis"] = "SIGNOFF"
+    c.update(routed=True, routed_drc=True, routed_timing=True)
+    return c
+
+
+def classify_all(index_json, coord, cache_path=None, record_cache=None):
     """read-only census -> list of dicts (one per INDEX row, then one per signed-store record the INDEX does not hold)"""
     import count_hourly as CH
     from count_signoff import index_record
@@ -257,7 +349,11 @@ def classify_all(index_json, coord, cache_path=None):
     lines = (a.get("agidock_index_tsv") or "").splitlines()
     head = lines[0].split("\t")
     rows = [dict(zip(head, ln.split("\t"))) for ln in lines[1:]]
-    clean = {(r["die"], r["element"], r["record"], r["sha256"]) for r in CH.archived_index_rows(index_json)}
+    bodies = record_bodies(a, record_cache)
+    with tempfile.TemporaryDirectory() as tmpd:
+        judged = Path(tmpd) / "index.json"
+        judged.write_text(json.dumps(with_bodies(a, rows, bodies)))
+        clean = {(r["die"], r["element"], r["record"], r["sha256"]) for r in CH.archived_index_rows(judged)}
     lanes = Path(coord) / "lanes"
     scans, pwr = load_sidecars(coord)
     held = known_short_ids(coord)
@@ -268,13 +364,15 @@ def classify_all(index_json, coord, cache_path=None):
         names = current_plan_names(json.loads(Path(cache_path).read_text()))
     out, seen = [], set()
     for r in rows:
-        rec = index_record(a, r, Path(coord) / "signed-store")
+        rec = bodies.get(r["record"]) or index_record(a, r, Path(coord) / "signed-store")
         c = classify_record(rec, r, clean=(r["die"], r["element"], r["record"], r["sha256"]) in clean, scans=scans, pwr=pwr,
                             record_db=recdb, merged=merged_column(coord, r["record"], r["sha256"]))
         join_stage2_timing(c, rec, lanes, stage2.get(r["record"]))
         drop_known_short(c, held, scans)
+        nest(c)
         c["plan"] = "current" if in_current_plan(r["die"], r["element"], names) else "any"
         c["source"] = "INDEX"
+        c["src"] = r.get("src") or ""
         out.append(c)
         seen.add(r["record"])
     ledger = {}
@@ -301,6 +399,7 @@ def classify_all(index_json, coord, cache_path=None):
         row = dict(die=die, element=u.get("element") or e.get("name") or "?", record=rid, sha256=u.get("odb_sha") or "", status="NOT-EXPORTED")
         c = classify_record(sig, row, scans=scans, pwr=pwr, record_db=recdb)
         drop_known_short(c, held, scans)
+        nest(c)
         c["plan"] = "any"
         c["source"] = "STORE"
         out.append(c)
@@ -319,6 +418,10 @@ def per_die(items):
                     t[c["die"]][f + sfx] += 1
             if c.get("routed") and c.get("short_basis") == "UNVERIFIED":
                 t[c["die"]]["routed_unverified" + sfx] += 1
+            if c.get("routed") and c.get("tier_basis") == "SIGNOFF":
+                t[c["die"]]["routed_by_signoff" + sfx] += 1
+            if c.get("signed_conflict"):
+                t[c["die"]]["signed_conflict" + sfx] += 1
     return {d: dict(v) for d, v in sorted(t.items(), key=lambda x: str(x[0]))}
 
 
@@ -330,13 +433,14 @@ def summary_line(items):
 
 def rate_lines(items, stamp):
     """one lanes/ROUTED-TIER-RATE.tsv line per die: the four counts side by side (records, EXTRACTED), never summed into SIGN-RATE"""
-    return ["%s %s records=%d signed_off=%d routed=%d routed_drc=%d routed_timing=%d routed_unverified=%d EXTRACTED" % (
+    return ["%s %s records=%d signed_off=%d routed=%d routed_drc=%d routed_timing=%d routed_unverified=%d routed_by_signoff=%d signed_conflict=%d EXTRACTED" % (
         stamp, d, v.get("records", 0), v.get("signed_off", 0), v.get("routed", 0), v.get("routed_drc", 0), v.get("routed_timing", 0),
-        v.get("routed_unverified", 0)) for d, v in per_die(items).items()]
+        v.get("routed_unverified", 0), v.get("routed_by_signoff", 0), v.get("signed_conflict", 0)) for d, v in per_die(items).items()]
 
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
-        "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record")
+        "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src")
 
 
 def to_tsv(items):
@@ -356,8 +460,10 @@ def main(argv=None):
     ap.add_argument("--write-json")
     ap.add_argument("--rate-row", metavar="STAMP", help="append the per-die four-count lines to <coord>/lanes/ROUTED-TIER-RATE.tsv (hourly hook)")
     ap.add_argument("--write-unverified", help="list the records counted with short-scan basis UNVERIFIED (signed before the gate)")
+    ap.add_argument("--record-cache", help="where verified record bodies are kept (default: tier_record_cache beside --index)")
+    ap.add_argument("--no-tally", action="store_true", help="with --rate-row: do not refresh the per-type stage-1 tally")
     a = ap.parse_args(argv)
-    items = classify_all(a.index, a.coord, a.cache)
+    items = classify_all(a.index, a.coord, a.cache, a.record_cache or str(Path(a.index).parent / "tier_record_cache"))
     if a.write_tsv:
         Path(a.write_tsv).write_text(to_tsv(items))
     if a.rate_row:
@@ -367,6 +473,12 @@ def main(argv=None):
         if not any(ln.startswith(a.rate_row[:13]) and lines[0].split(" ", 2)[2:] == ln.split(" ", 2)[2:] for ln in old.splitlines()):
             with open(p, "a") as f:
                 f.write("\n".join(lines) + "\n")
+        if not a.no_tally:
+            try:     # S1-TALLY 12-06: the per-type stage-1 tally follows the hourly tier row; reporting only
+                import stage1_tally
+                stage1_tally.write(items, a.cache, a.coord, a.rate_row)
+            except Exception as e:  # noqa: BLE001
+                print("stage1 tally skipped: %s: %s" % (type(e).__name__, e), file=sys.stderr)
     if a.write_unverified:
         Path(a.write_unverified).write_text("\n".join("\t".join(str(c.get(k) or "") for k in ("die", "element", "record", "odb_sha256", "plan"))
                                                      for c in items if c.get("routed") and c.get("short_basis") == "UNVERIFIED") + "\n")

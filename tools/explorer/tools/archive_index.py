@@ -51,6 +51,37 @@ print(json.dumps(out, separators=(',', ':')))
 """
 
 
+AGIDOCK_BLOB_PY = r"""
+import base64, csv, glob, gzip, hashlib, json, os, sys
+root = sys.argv[1]
+csv.field_size_limit(10**9)
+out = {}
+for row in csv.DictReader(open(os.path.join(root, 'INDEX.tsv')), delimiter='\t', quoting=csv.QUOTE_NONE):
+    rid, meta = row.get('record') or '', row.get('meta') or ''
+    if len(rid) != 64 or rid in out or not meta.startswith(root + '/'):
+        continue
+    # the named file first; the unit dir's other sign-off copies when it was rewritten (superseding records)
+    for p in [meta] + sorted(glob.glob(os.path.join(os.path.dirname(meta), '*signoff*.json'))):
+        try:
+            if os.path.getsize(p) > 4000000:
+                continue
+            raw = open(p, 'rb').read()
+        except OSError:
+            continue
+        if hashlib.sha256(raw).hexdigest() == rid:
+            out[rid] = base64.b64encode(gzip.compress(raw, 6)).decode()
+            break
+print(json.dumps(out, separators=(',', ':')))
+"""
+
+
+def archive_record_blobs(ssh, root):
+    """{record id: gzip+base64 of the exact signoff.json} for every INDEX row whose record file is readable and hashes to its id"""
+    import subprocess
+    result = subprocess.run(ssh + [shlex.join(['python3', '-I', '-c', AGIDOCK_BLOB_PY, root])], capture_output=True, text=True, timeout=600, check=True)
+    return json.loads(result.stdout)
+
+
 def archive_count_signoffs(ssh, root):
     cmd = shlex.join(['python3', '-I', '-c', AGIDOCK_COUNT_PY, root])
     import subprocess
@@ -122,6 +153,10 @@ def main():
                     out['agidock_count_signoffs'] = archive_count_signoffs(ssh, a.agiroot)
                 except (OSError, ValueError, subprocess.SubprocessError) as e:
                     out['agidock_count_signoffs_error'] = '%s: %s' % (type(e).__name__, e)
+                try:
+                    out['agidock_record_blobs'] = archive_record_blobs(ssh, a.agiroot)
+                except (OSError, ValueError, subprocess.SubprocessError) as e:
+                    out['agidock_record_blobs_error'] = '%s: %s' % (type(e).__name__, e)
         except Exception as e:
             out['agidock_error'] = '%s: %s' % (type(e).__name__, e)
     json.dump(out, sys.stdout, separators=(',', ':'))

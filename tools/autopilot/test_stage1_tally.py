@@ -1,0 +1,71 @@
+"""stage1_tally + nested tiers + record bodies that survive the archive drain (S1-TALLY 12-06)."""
+import base64
+import gzip
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import routed_tier as T
+import stage1_tally as S
+
+CACHE = {"plans": {"p": {"die": "qwen_kvsys", "plan_types": {"a": None, "b": None, "c": None, "d": "mod_d"}, "signed_types": {"a": [], "c": []},
+                         "abutment_credited": {"c": ["tile"]}, "designs": {"core_x": {"module": "core_x"}}, "signed_designs": {}}}}
+
+
+def item(el, src="", routed=True, **kw):
+    return dict(dict(die="qwen_kvsys", element=el, source="INDEX", routed_evidence=routed, record="r" + el, src=src), **kw)
+
+
+def by_unit(rows):
+    return {r["unit"]: r for r in rows}
+
+
+def test_basis_private_outline_and_remaining():
+    rows = by_unit(S.tally([item("mod_d", src="x:/ECTLK/q3__302.4x172.8/signoff.json"), item("core_x", src="x:/autopilot/closed/core_x"),
+                            item("b", routed=False)], CACHE,
+                           {("KV", "b"): {"stage": "grt", "cause_class": "DRC"}}, {("KV", "b"): {"owner_lane": "KV-PLAN", "class": "K1"}}))
+    assert (rows["a"]["stage1"], rows["a"]["basis"]) == ("yes", S.SIGNOFF)
+    assert rows["c"]["basis"] == S.COMPOSED
+    assert (rows["d"]["basis"], rows["d"]["outline"]) == (S.EVIDENCE, "PRIVATE-OUTLINE")
+    assert (rows["core_x"]["basis"], rows["core_x"]["outline"]) == (S.EVIDENCE, "")
+    assert (rows["b"]["stage1"], rows["b"]["stage"], rows["b"]["blocker"], rows["b"]["owner"]) == ("no", "grt", "K1", "KV-PLAN")
+    t = S.summary(rows.values())["KV"]
+    assert (t["units"], t["stage1"], t["unsigned_stage1"], t["private"], t["remaining"]) == (5, 4, 2, 1, 1)
+    assert "Non-HBM units without stage 1: 1" in S.replication_text(list(rows.values()), "s")
+
+
+def test_write_makes_the_three_tables(tmp_path):
+    (tmp_path / "lanes").mkdir()
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([], cache, tmp_path, "now")
+    for name in ("STAGE1-TALLY.tsv", "STAGE1-SUMMARY.txt", "REPLICATION.tsv"):
+        assert (tmp_path / "lanes" / name).read_text()
+
+
+def res(signed, routed, drc, timing, reason=""):
+    return dict(die="s81", signed_off=signed, routed=routed, routed_drc=drc, routed_timing=timing, reason=reason, tier="x")
+
+
+def test_tiers_are_nested_and_conflicts_leave_every_tier():
+    items = [T.nest(res(True, False, False, False, "signed off by the counter; not ROUTED: no sign-off record")),
+             T.nest(res(True, True, True, True)),
+             T.nest(res(True, False, False, False, "signed off by the counter; not ROUTED: macros not powered (UNPOWERED)")),
+             T.nest(res(False, True, False, False))]
+    v = T.per_die(items)["s81"]
+    assert v["signed_off"] <= v["routed_drc"] <= v["routed"] and v["signed_off"] <= v["routed_timing"]
+    assert (v["signed_off"], v["routed"], v["routed_by_signoff"], v["signed_conflict"]) == (2, 3, 1, 1)
+    assert items[0]["routed_evidence"] is False and items[0]["tier_basis"] == "SIGNOFF"
+
+
+def test_record_body_stays_after_the_listing_drops_it(tmp_path):
+    raw = json.dumps({"verdict": "SIGNED"}).encode()
+    rid = hashlib.sha256(raw).hexdigest()
+    blob = base64.b64encode(gzip.compress(raw)).decode()
+    listing = {"agidock_record_blobs": {rid: blob, "0" * 64: blob}}
+    assert list(T.record_bodies(listing, tmp_path)) == [rid]      # the wrong id is refused
+    assert T.record_bodies({}, tmp_path)[rid]["verdict"] == "SIGNED"
+    rows = [{"meta": "m", "record": rid}, {"meta": "shared", "record": rid}, {"meta": "shared", "record": "f" * 64}]
+    assert list(T.with_bodies({}, rows, T.record_bodies({}, tmp_path))["agidock_count_signoffs"]) == ["m"]
