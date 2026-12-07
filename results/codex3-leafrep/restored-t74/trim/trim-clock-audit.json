@@ -1,0 +1,18 @@
+{
+  "def_sha256": "bf2d38a320cae21e54f63ca6570064aded0ca2db09c34d800ce868a082b9da56",
+  "freeze_sha256": "5683882ef5a01d358636a2c362345163c93050274b4982168a2a58248e852c3e",
+  "frozen_clock_ports": 137,
+  "matched_clock_ports": 137,
+  "aliases": {
+    "fclk_in_cland_dn_0": "fclk_in_cland_dn_0[0]",
+    "fclk_in_cland_dn_1": "fclk_in_cland_dn_1[0]",
+    "fclk_in_ft0_i": "fclk_in_ft0_i[0]",
+    "fclk_in_ft1_i": "fclk_in_ft1_i[0]",
+    "fclk_in_ft2_i": "fclk_in_ft2_i[0]",
+    "fclk_in_ft3_i": "fclk_in_ft3_i[0]",
+    "fclk_in_ft4_i": "fclk_in_ft4_i[0]",
+    "fclk_in_ft5_i": "fclk_in_ft5_i[0]"
+  },
+  "missing": [],
+  "mismatches": {}
+}

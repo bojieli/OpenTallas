@@ -1,0 +1,7 @@
+ot-run: epyc8          admits     0 GB (avail 72, reserve 0, fresh 0, peak 678.5, headroom 0, waiters 3/136 GB, oldest 1.9 h) load 308/96 running 66 disk 3819 GB 
+ot-run: -> epyc8 (will queue: admits 0 GB < 52 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/26a570b57089 (current; TOOLSTALE reference for the whole run)
+ot-heavy: request 52G is charged 13G (SIMPLE_PEAK: MemAvailable 68 - 48 headroom - 24 expected growth of 65 running [stage peaks 214 GB over 32 build procs] (x0) - 10 unstarted = -14 GB vs expected peak 13 GB of class 'run-t#-ownership.sh' (p90 of its completed runs, else the request), admissible 0 GB); the cap stays 52G
+ot-heavy: waiting for memory on outgoing-giraffe: SIMPLE_PEAK: MemAvailable 68 - 48 headroom - 24 expected growth of 65 running [stage peaks 214 GB over 32 build procs] (x0) - 10 unstarted = -14 GB vs expected peak 13 GB of class 'run-t#-ownership.sh' (p90 of its completed runs, else the request), admissible 0 GB
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-1031423-1796613858 after 163 s
+ot-run: RAN on epyc8 (unit oth-ubuntu-1031423-1796613858): exit 0

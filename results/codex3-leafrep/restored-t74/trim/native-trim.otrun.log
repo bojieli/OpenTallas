@@ -1,0 +1,23 @@
+ot-run: epyc10         admits    42 GB (avail 168, reserve 0, fresh 0, peak 402.3, headroom 0, waiters 0/0 GB, oldest 0.0 h) load 444/96 running 141 disk 4144 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/93f90235d8d6 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-38432-1796612897 after 1 s
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/restored-merged-trim/../frozen-t74/kit/run/results/asap7/dp_ot_s81sl_leaf__t74/base/6_final.odb: OK
+/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/restored-merged-trim/../frozen-t74/kit/run/results/asap7/dp_ot_s81sl_leaf__t74/base/6_final.def: OK
+3b207b16572aecbf5c19bc2de425c3eb8f61e27e3c0251974cce3973ab7b7fb0  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-t74/kit/run/results/asap7/dp_ot_s81sl_leaf__t74/base/6_final.odb
+f642ca0c6b2e775aabcd3fdfc76109e41953e0a4190fd81c4a37732231507511  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/restored-merged-trim/edits.tcl
+8b2180b7eea53a0a0f6d5a7007af3971d2b649f21bcc77533fa40fde0d6267b7  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/restored-merged-trim/clk_freeze.tcl
+2e6bfcbd2c9a4e73d3e253b20d74b569726c2158aa1deff97ac6936fde3f92bc  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/restored-merged-trim/seam_trim.tcl
+84cae9a1d491ff7c6bea546046dfd919e8e736514eafe98ca5e079534954c797  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/restored-merged-trim/trim.tcl
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 2 thread(s).
+seam trim: 3 RECT patch tips pulled back on 2 nets (0 on clock nets skipped)
+TRIM_WIRE_ENCODING_VERIFIED u_bound.w_u_lf4_u_cst_rar_0_Y\[20\] 94
+TRIM_WIRE_ENCODING_VERIFIED net177588 107
+26b67b263bc2e2e79c093d511f92aa1c92bc1acf2e189256b0d5461ab0f4fa16  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/restored-merged-trim/native/trimmed.odb
+bf2d38a320cae21e54f63ca6570064aded0ca2db09c34d800ce868a082b9da56  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/restored-merged-trim/native/trimmed.def
+DEF_LINES 14738117 MATCHED_TRIMS 3 UNEXPECTED 0
+ot-run: RAN on epyc10 (unit oth-ubuntu-38432-1796612897): exit 0
