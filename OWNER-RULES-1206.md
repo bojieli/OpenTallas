@@ -32,3 +32,6 @@ Threads of running jobs <= 2x each host's threads; excess paused and resumed aut
 
 ## OWNER 12-07 00:2x: "yes" to COORD plan on congestion
 1 wait for the added-layer test before changing any die plan permanently; 2 if extra signal layers bring hg and PV near zero overflow at about today's size, adopt them and drop the large growth; 3 else layers plus modest growth, within a 26x33 mm reticle where possible; 4 growth only where measurement shows channels are the problem.
+
+## 12-07 01:00 layer test result (COORD applying the owner rule of 00:2x)
++M10..M13 fine layers: hg GRT overflow 0, PV 10, today size (GRT only). Adopt for hg/PV as "ASAP7 + 4 added layers"; drop KV large growth except one fallback build until a detail route passes.
