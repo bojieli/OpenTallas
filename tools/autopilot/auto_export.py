@@ -70,6 +70,46 @@ def is_bulk(name):
     return os.path.basename(name).lower().endswith(BULK_SUFFIX)
 
 
+def source_missing(host, files, timeout=60):
+    """files [(dir, name)] of a unit that the build host says do not exist.  [] = all there, or the host did not answer (unknown is not lost)."""
+    paths = [os.path.join(d, f) for d, f in files]
+    cmd = 'for p in %s; do [ -e "$p" ] || echo "$p"; done; echo PROBE-OK' % ' '.join(map(shlex.quote, paths))
+    try:
+        r = subprocess.run(SSH + [host, cmd], capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    out = r.stdout.split('\n')
+    return [p for p in out if p in paths] if r.returncode == 0 and 'PROBE-OK' in out else []
+
+
+def mark_lost(key, why, path=None):
+    path = path or LOST_FILE
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'a') as f:
+        f.write('%s  # %s\n' % (key, why))
+
+
+def copy_bulk(host, d, fs, dest, tries=3, wait=30):
+    """one bulk group (routed database, DEF, SPEF, ...) host -> dest, retried: the source is deleted soon after its job ends, so a failed
+    stream is repeated now.  -> '' or the last error."""
+    err = ''
+    for n in range(tries):
+        if n:
+            time.sleep(wait)
+        try:
+            src = subprocess.Popen(SSH + [host, 'nice -n 10 tar cf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            dst = subprocess.run(['tar', 'xf', '-', '-C', dest], stdin=src.stdout, capture_output=True, timeout=6 * 3600)
+            src.stdout.close()
+            src.wait()
+            if not (src.returncode or dst.returncode):
+                return ''
+            err = 'rc %s/%s' % (src.returncode, dst.returncode)
+        except Exception as exc:       # noqa: BLE001
+            err = str(exc)
+    return err
+
+
 def pending_lost(path=None):
     """unit keys '<die>/<unit>' whose source is gone (terminated host / unreadable): the record stays pending, never retried"""
     try:
@@ -2195,6 +2235,9 @@ def rtx_pull(a):
                 if err:
                     say('rtx FAIL', k, err)
                     reports.append(dict(key=u['key'], ok=False, err=err))
+                    gone = source_missing(u['host'], [(d, f) for d, fs in groups.items() for f in fs])
+                    if gone:      # FLEET-LOAD 12-06: unchanged inputs fail the same way every 5 min (one unit 542 times): stop retrying
+                        mark_lost(k, 'source gone on %s: %s' % (u['host'], gone[0]))
                     return
             else:                           # units exported before the split: their full copy is on AGIdock
                 c = subprocess.run(['rsync', '-a', '-e', ' '.join(AGI[:-1]), '%s:%s/%s/' % (AGI[-1], AGI_ROOT, k), part + '/'],
@@ -2223,16 +2266,10 @@ def rtx_pull(a):
                         f.write(row)
         say('rtx done', k)
         reports.append(dict(key=u['key'], ok=True, record_row=bool(u.get('supersedes'))))
-        for d, fs in bulk_files.items():              # best effort, after the row: a failure here is logged, never retried, never uncounts
-            try:
-                src = subprocess.Popen(SSH + [u['host'], 'nice -n 10 tar cf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
-                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-                dst = subprocess.run(['tar', 'xf', '-', '-C', dest], stdin=src.stdout, capture_output=True, timeout=6 * 3600)
-                src.stdout.close()
-                src.wait()
-                say('rtx bulk %s %s' % (k, 'ok' if not (src.returncode or dst.returncode) else 'FAILED (record kept, row counted) rc %s/%s' % (src.returncode, dst.returncode)))
-            except Exception as exc:       # noqa: BLE001
-                say('rtx bulk %s FAILED (record kept, row counted): %s' % (k, exc))
+        # the groups holding the routed database go first; after the row: a failure is logged, never uncounts
+        for d, fs in sorted(bulk_files.items(), key=lambda g: not any(f.endswith('.odb') for f in g[1])):
+            err = copy_bulk(u['host'], d, fs, dest)
+            say('rtx bulk %s %s' % (k, 'ok' if not err else 'FAILED (record kept, row counted) %s in %s' % (err, d)))
 
     pending.sort(key=lambda x: x.get('bytes', 0))          # small units first (an INDEX row never waits behind a big unit's bulk)
     def safe_pull(u):

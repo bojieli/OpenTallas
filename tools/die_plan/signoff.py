@@ -3987,6 +3987,12 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
     return rec
 
 
+def stage1_scan_died(rec):
+    """True when the short scan or the PG check gave no verdict (killed / not run), as opposed to a measured PASS or FAIL"""
+    ck = rec.get("checks") or {}
+    return any((ck.get(k) or {}).get("verdict") not in ("PASS", "FAIL") for k in ("short_scan", "pg_connectivity"))
+
+
 def cmd_stage1(a):
     base = Path(a.base).resolve() if a.base else find_base(a.run_dir)
     disc = discover(base, kit=a.kit, record=a.record)
@@ -3997,6 +4003,15 @@ def cmd_stage1(a):
         except (OSError, ValueError) as exc:
             print(f"STAGE1 prior record unreadable ({exc}); going on without it")
     rec = stage1_record(disc, a.out, image=a.image, docker=a.docker, name=a.name, prior=prior)
+    # FLEET-LOAD 12-06: a scan that DIED (earlyoom, docker error) left no export, and a routed kit with no live process is deleted within
+    # minutes.  Retry here, in the same running process that holds the database; a measured FAIL is not retried.
+    for n in range(2, int(os.environ.get("OT_STAGE1_TRIES", "3")) + 1):
+        if rec["tier"] == "ROUTED" or not stage1_scan_died(rec):
+            break
+        wait = float(os.environ.get("OT_STAGE1_RETRY_S", "300"))
+        print(f"STAGE1 a scan did not finish: try {n} in {wait:.0f} s (routed database held by this process)", flush=True)
+        time.sleep(wait)
+        rec = stage1_record(disc, a.out, image=a.image, docker=a.docker, name=a.name, prior=prior)
     ss, pgc = rec["checks"]["short_scan"], rec["checks"]["pg_connectivity"]
     print(f"STAGE1 {rec['tier']} {rec['name']} router DRC {rec['checks']['drc']['count']} ({rec['checks']['drc']['source']}), "
           f"short scan {ss.get('verdict')} shorts {ss.get('shorts')}, pg {pgc.get('verdict')}, odb sha256 {str(rec['inputs']['odb_sha256'])[:16]} "

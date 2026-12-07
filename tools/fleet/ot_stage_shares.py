@@ -11,6 +11,8 @@ import argparse, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 LOW = int(os.environ.get('OT_STAGE_LOW_SHARES', '128'))
+HIGH = int(os.environ.get('OT_STAGE_ROUTE_SHARES', '4096'))   # FLEET-LOAD 12-06: a live detail route (the stage-1 product); 0 = off
+ROUTE = re.compile(r'^\S*openroad\s.*(detail_route\.tcl|-metrics\s\S*5_2_route)')
 STATE = Path(os.environ.get('OT_STAGE_SHARES_STATE', str(Path.home() / '.local/state/ot-stage-shares.json')))
 # stage-2/3 work, matched against one process argument line
 LATE = [
@@ -49,6 +51,19 @@ def plan(rows, lowered):
     return out
 
 
+def route_plan(rows, raised):
+    """CPU weight of containers with a live detail route.  Only a container at the default weight (0 / 1024) is raised (die / crit / low
+    keep theirs); a raised one goes back when its route has ended."""
+    out = []
+    for cid, name, shares, procs in rows:
+        routing = HIGH > 0 and any(ROUTE.search(p) for p in procs)
+        if routing and cid not in raised and shares in (0, 1024):
+            out.append(('raise', cid, name, shares, 'detail_route'))
+        elif not routing and cid in raised and procs:
+            out.append(('unraise', cid, name, raised[cid], 'route ended'))
+    return out
+
+
 def docker(*a):
     return subprocess.run(['docker', *a], capture_output=True, text=True, timeout=180)
 
@@ -75,16 +90,23 @@ def main(argv=None):
         lowered = json.loads(STATE.read_text())
     except (OSError, ValueError):
         lowered = {}
+    rstate = STATE.with_suffix('.raised.json')
+    try:
+        raised = json.loads(rstate.read_text())
+    except (OSError, ValueError):
+        raised = {}
     rows = running()
     live = {r[0] for r in rows}
+    raised = {k: v for k, v in raised.items() if k in live}
     lowered = {k: v for k, v in lowered.items() if k in live}
     if a.revert:
         acts = [('restore', r[0], r[1], lowered[r[0]], 'revert') for r in rows if r[0] in lowered]
+        acts += [('unraise', r[0], r[1], raised[r[0]], 'revert') for r in rows if r[0] in raised]
     else:
-        acts = plan(rows, lowered)
-    done = {'lower': 0, 'restore': 0}
+        acts = plan(rows, lowered) + route_plan(rows, raised)
+    done = {'lower': 0, 'restore': 0, 'raise': 0, 'unraise': 0}
     for op, cid, name, shares, kind in acts:
-        want = LOW if op == 'lower' else (shares or 1024)   # 0 = never set = weight of 1024
+        want = LOW if op == 'lower' else HIGH if op == 'raise' else (shares or 1024)   # 0 = never set = weight of 1024
         print(f'{op} {cid[:12]} {name[:40]} {kind} -> {want}')
         if not (a.apply or a.revert):
             continue
@@ -95,13 +117,18 @@ def main(argv=None):
         done[op] += 1
         if op == 'lower':
             lowered.setdefault(cid, shares)
-        else:
+        elif op == 'restore':
             lowered.pop(cid, None)
+        elif op == 'raise':
+            raised.setdefault(cid, shares)
+        else:
+            raised.pop(cid, None)
     if a.apply or a.revert:
         STATE.parent.mkdir(parents=True, exist_ok=True)
         STATE.write_text(json.dumps(lowered))
+        rstate.write_text(json.dumps(raised))
     print(f'{time.strftime("%F %T")} containers={len(rows)} lowered={done["lower"]} restored={done["restore"]} '
-          f'held_low={len(lowered)} apply={a.apply or a.revert}')
+          f'held_low={len(lowered)} raised={done["raise"]} held_high={len(raised)} apply={a.apply or a.revert}')
     return 0
 
 
