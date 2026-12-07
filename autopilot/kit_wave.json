@@ -7080,7 +7080,7 @@
     "ot_s81sl_leaf__t51@3": "56a09245e3f (merged main 31d4c8daaf, OWNER 11-03 07:0x: kit_contract macro_channels + every non-tool-failure contract check advisory) in wave src d9824ffba02 = 84291033b77 + cherry-pick; KW-FIX-4 07:4x",
     "ot_s81sl_leaf__t52@3": "56a09245e3f (merged main 31d4c8daaf, OWNER 11-03 07:0x: kit_contract macro_channels + every non-tool-failure contract check advisory) in wave src d9824ffba02 = 84291033b77 + cherry-pick; KW-FIX-4 07:4x",
     "ot_s81sl_leaf__t53__cl958451dd@4": "56a09245e3f (merged main 31d4c8daaf, OWNER 11-03 07:0x: kit_contract macro_channels + every non-tool-failure contract check advisory) in wave src d9824ffba02 = 84291033b77 + cherry-pick; KW-FIX-4 07:4x",
-    "ot_s81sl_leaf__t53__clb66fa5cb@4": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
+    "ot_s81sl_leaf__t53__clb66fa5cb@4": "INFRA: S81-DISPATCH 12-06: kit-dir-swept-while-route-held (kit dir absent on its host; OWNER lift of review holds)",
     "ot_s81sl_leaf__t54__cl501e5681@4": "56a09245e3f (merged main 31d4c8daaf, OWNER 11-03 07:0x: kit_contract macro_channels + every non-tool-failure contract check advisory) in wave src d9824ffba02 = 84291033b77 + cherry-pick; KW-FIX-4 07:4x",
     "ot_s81sl_leaf__t54__cl706d9749@4": "56a09245e3f (merged main 31d4c8daaf, OWNER 11-03 07:0x: kit_contract macro_channels + every non-tool-failure contract check advisory) in wave src d9824ffba02 = 84291033b77 + cherry-pick; KW-FIX-4 07:4x",
     "ot_s81sl_leaf__t55@2": "56a09245e3f (merged main 31d4c8daaf, OWNER 11-03 07:0x: kit_contract macro_channels + every non-tool-failure contract check advisory) in wave src d9824ffba02 = 84291033b77 + cherry-pick; KW-FIX-4 07:4x",
@@ -7556,7 +7556,7 @@
     "slice_station__t7__cl945bc067@11": "COORD 08:54 (1) form A batch, tag n-s81 6c547da940f + key ft_ring_max_ps 166.6 (block keys 0 moved)",
     "gunit__t1@3": "RM-31 09:42 (c) small b51373145a5 on tag n-s81",
     "ot_s81sl_leaf__t32@11": "RM-31 09:42 (c) small b51373145a5 on tag n-s81",
-    "bk_sel__t2@2": "RM-31 09:42 (d) selt b979201e97 on tag n-s81",
+    "bk_sel__t2@2": "INFRA: S81-DISPATCH 12-06: kit-dir-swept-while-route-held (kit dir absent on its host; OWNER lift of review holds)",
     "gunit__t1@1": "COORD 08:54 (1) form A batch, tag n-s81 6c547da940f + key ft_ring_max_ps 166.6 (block keys 0 moved)",
     "slice_station__t17@4": "COORD 08:54 (1) form A batch, tag n-s81 6c547da940f + key ft_ring_max_ps 166.6 (block keys 0 moved)",
     "slice_station__t38@4": "KW-FIX-8 11-04 I44 rstleaf 84f5a49e989: OT_RESET_LEAF over target is advisory, main f8170b8b778; COORD 13:02",
@@ -7798,7 +7798,7 @@
     "ot_s81sl_leaf__t37@2": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
     "ot_s81sl_leaf__t38@2": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
     "ot_s81sl_leaf__t39@9": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
-    "ot_s81sl_leaf__t40__cl86ea32b3@6": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
+    "ot_s81sl_leaf__t40__cl86ea32b3@6": "INFRA: S81-DISPATCH 12-06: infra-ssh-timeout (kit dir absent on its host; OWNER lift of review holds)",
     "ot_s81sl_leaf__t40__cl86ea32b3__sid5S@4": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
     "ot_s81sl_leaf__t42@6": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
     "ot_s81sl_leaf__t46@2": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
@@ -7812,7 +7812,7 @@
     "ot_s81sl_leaf__t65@2": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
     "ot_s81sl_leaf__t67@2": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
     "ot_s81sl_leaf__t69@2": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
-    "ot_s81sl_leaf__t70@2": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
+    "ot_s81sl_leaf__t70@2": "INFRA: S81-DISPATCH 12-06: kit-dir-swept-while-route-held (kit dir absent on its host; OWNER lift of review holds)",
     "ot_s81sl_leaf__t72@6": "REDESIGN: macros moved, not a retry. vs pin edge faces ve_m at gap >= 17.28 um and vn/VP channel widened, per row, OT_MACRO_MOVES in item_env, macro_place.tcl only; plan, pins and taps unchanged. Fixes the measured M6 overflow on the vs/ve_m bus: post-CTS GRT 0 on t27 vP and t42 vM (old M6 114216 and 159073). lanes/S81-LEAF-BATCH-1107.json",
     "col_h10_r2__t1__clac068e56@13": "KW-FIX-27 class batch: collector placement from sidecar event d9d01b88ca6, packed delay b79dd1df771, kit-local bound copy 54cce59",
     "dsdv_slice_iq_C__t1@7": "KW-FIX-27 class batch: collector placement from sidecar event d9d01b88ca6, packed delay b79dd1df771, kit-local bound copy 54cce59",
@@ -8064,7 +8064,7 @@
     "ot_s81sl_leaf__t15@10": "KW-FIX-43 11-10 23:5x COORD 23:4x porous release batch (364106cfe616, plan 39eae55ea90a)",
     "ot_s81sl_leaf__t24__cl2456157b@7": "KW-FIX-43 11-10 23:5x COORD 23:4x porous release batch (364106cfe616, plan 39eae55ea90a)",
     "ot_s81sl_leaf__t24__cl81374cd8@5": "KW-FIX-43 11-10 23:5x COORD 23:4x porous release batch (364106cfe616, plan 39eae55ea90a)",
-    "ot_s81sl_leaf__t25__cl55642d17@2": "KW-FIX-43 11-10 23:5x COORD 23:4x porous release batch (364106cfe616, plan 39eae55ea90a)",
+    "ot_s81sl_leaf__t25__cl55642d17@2": "INFRA: S81-DISPATCH 12-06: src-manifest-transient (kit dir absent on its host; OWNER lift of review holds)",
     "ot_s81sl_leaf__t26@27": "KW-FIX-43 11-10 23:5x COORD 23:4x porous release batch (364106cfe616, plan 39eae55ea90a)",
     "ot_s81sl_leaf__t3@11": "KW-FIX-43 11-10 23:5x COORD 23:4x porous release batch (364106cfe616, plan 39eae55ea90a)",
     "ot_s81sl_leaf__t31@12": "KW-FIX-43 11-10 23:5x COORD 23:4x porous release batch (364106cfe616, plan 39eae55ea90a)",
@@ -8237,7 +8237,9 @@
     "svc_lo_dsdv_svc_rs__t3@7": "FLOW-FIX: S81-KITRTL-NETMAP-1118 main c2c35717a15 (t56 kit_ln_copies), 6f3e1709216 (svc apply_kit resolved bound path); verified on the d8t bind (svc closure 4 steps pass, t56 kit-rtl completes)",
     "svc_lo_dsdv_svc_rs__t6@7": "FLOW-FIX: S81-KITRTL-NETMAP-1118 main c2c35717a15 (t56 kit_ln_copies), 6f3e1709216 (svc apply_kit resolved bound path); verified on the d8t bind (svc closure 4 steps pass, t56 kit-rtl completes)",
     "__batch_s81colflow_lpbbspec_1330": "2 LP rows FAIL gen macro_param_blackboxes no RTL header for ot_s81_mu72_lnland_nst -> 2 tree files declare it -> fixed 831cbc90e8d (header from the core spec.json sources, portfix178), in rt/current; S81-COL-FLOW-1118 per COORD",
-    "serdes__t12@3": "INFRA FAIL-CLASS a2e8efcde6 E2BIG at flow_files_refresh (old rt), fixed main 257642da66; FAM-S81-SERDES-R6"
+    "serdes__t12@3": "INFRA FAIL-CLASS a2e8efcde6 E2BIG at flow_files_refresh (old rt), fixed main 257642da66; FAM-S81-SERDES-R6",
+    "ot_s81sl_leaf__t47@2": "INFRA: S81-DISPATCH 12-06: kit-dir-swept-while-route-held (kit dir absent on its host; OWNER lift of review holds)",
+    "ot_s81sl_leaf__t44__clf6cf8492@3": "INFRA: S81-DISPATCH 12-06: kit-dir-swept-while-route-held (kit dir absent on its host; OWNER lift of review holds)"
    },
    "place_spill": true,
    "place_spill_note": "KW-FIX-4 08:5x: S81 generates on epyc4 (the emptiest host); unpinned async PLACE let ot-run SPILL epyc4 kits to intel2 (epyc4 memory admission dipped on fresh reservations) where they wait on the intel2 load cap -> pin PLACE to the gen host",
@@ -38911,7 +38913,14 @@
     "ot_s81sl_leaf__t69@4",
     "dsdv_slice_lepe_nh_mus_LP__t1@3",
     "dsdv_slice_lepw_mus_LP__t2@4",
-    "eng__t1@2"
+    "eng__t1@2",
+    "ot_s81sl_leaf__t70@2:fix=kit-dir-swept-while-route-held",
+    "ot_s81sl_leaf__t53__clb66fa5cb@4:fix=kit-dir-swept-while-route-held",
+    "ot_s81sl_leaf__t47@2:fix=kit-dir-swept-while-route-held",
+    "ot_s81sl_leaf__t44__clf6cf8492@3:fix=kit-dir-swept-while-route-held",
+    "bk_sel__t2@2:fix=kit-dir-swept-while-route-held",
+    "ot_s81sl_leaf__t25__cl55642d17@2:fix=src-manifest-transient",
+    "ot_s81sl_leaf__t40__cl86ea32b3@6:fix=infra-ssh-timeout"
    ],
    "bound_trees": [
     {
@@ -39054,7 +39063,6 @@
     "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/int-r2-cut2100/exact-ack-sixbins"
    ],
    "hold_items": {
-    "gunit__t1": "owner=COORD eta=2026-12-05 21:00 [S81-QUEUE 12-05 17:0x PST re-own from dead lane COORD; KEPT, release condition UNMET: no row published since the hold with the sa_d rank row, l1f_bf PG view 3f280d68d3da and OT_KEEP_WIRES] | was: owner=COORD (from GUNIT) eta=2026-12-05 12:00 post-CTS TT -207.98: L1F0 sa_d relay needs +1 rank row, cland half-cycle ring -197; stock launch also lacks the repaired l1f_bf PG view 3f280d68d3da and OT_KEEP_WIRES=ot_dp_dly:r. Lift: row published with those three.",
     "svc_hi_dsdv_svc_rs__t4": "owner=SVC2 eta=2026-12-06 09:00 [S81-QUEUE 12-05 S81-SVC representative: exempt from the s81-svc family hold; SVC2 17:13: no kit for the wave, only the redesigned form is worth building (stock hi builds measured -1647 to -4792 ps; best redesigned post-place TT -342.54). Release this item hold when the redesigned form is a published plan row/kit]",
     "dsdv_slice_lepw_mu_C__t1": "owner=SVC2 eta=2026-12-06 12:00 | SVC2 12-05 17:4x (COORD instruction): the stock FormG2g build lacks the dsdv representative form (no dlv_* place regions, u_xg.u_s.u_stream1 not re-seated; REDESIGN-DSDV measured stream/reset/delivery paths -128/-122/-112 ps on the old-plan lepw CTS db). Hold until the representative form is a published plan row. Release: SVC2 / the DSDV owner.",
     "slice_station__t12": "owner=COORD eta=2026-12-13 12:00 [OWNER 12-06 cancel re-signs, S81-QUEUE: counted/signed on an older source, no unsigned work behind it; the wave must not relaunch it. Remove when the owner wants a re-sign (restore lists from lanes/handoff/S81-QUEUE/resign_lists_1206.json)]",
