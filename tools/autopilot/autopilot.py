@@ -2570,7 +2570,7 @@ def admission_pullless():
     return [h for h in os.environ.get("AP_ADMISSION_PUSH_HOSTS", "epyc14").split(",") if h]
 
 
-def sync_admission_pullless(root=None, run=None, push=None, max_age_h=48.0, now=None):
+def sync_admission_pullless(root=None, run=None, push=None, max_age_h=24.0, now=None, per_tick=4):
     """each hub tick: push every recent bundle a pull-less host lacks (staged by a driver on another host, or by an older rt) -> {host: n pushed}"""
     root = Path(root or Path(ARCHIVE_ROOT).parent / "admission_tools")
     run, push, now = run or HH.run, push or push_admission_to_hub, now or time.time()
@@ -2582,7 +2582,8 @@ def sync_admission_pullless(root=None, run=None, push=None, max_age_h=48.0, now=
         if r.returncode:
             continue
         have = {line.split("/")[-2] for line in r.stdout.split()}
-        done[host] = sum(bool(push(recent[n], hub=host)) for n in sorted(set(recent) - have))
+        newest = sorted(set(recent) - have, key=lambda n: -(recent[n] / "BUNDLE.json").stat().st_mtime)[:per_tick]      # ~200 MB each: a tick stays short
+        done[host] = sum(bool(push(recent[n], hub=host)) for n in newest)
     return done
 
 
