@@ -41,6 +41,26 @@ class StartResetTest(unittest.TestCase):
             plan["partition_types"][LEAF]["clock"]["landing_local_resets"][0]["consumers"], [CONSUMER]
         )
 
+    def test_restores_all_original_t3_start_resets_without_changing_anchors(self):
+        leaf = "ot_s81sl_leaf__t3"
+        shared = [f"u_cland_fstart_ft{index}_o" for index in range(10, 16)]
+        anchor = {"rst_rl_1235": {"depth": 14}}
+        clock = {
+            "landing_local_resets": [
+                {"name": "fstart_0", "consumers": ["u_cland_origin"]},
+                {"name": "fstart_1", "consumers": shared},
+                {"name": "fstart_2", "consumers": ["u_cland_fstart_ft6_o"]},
+            ],
+            "reset_tree_anchor": anchor,
+        }
+        other = {"landing_local_resets": [{"name": "fstart_1", "consumers": [CONSUMER]}]}
+        plan = {"partition_types": {leaf: {"clock": clock}, LEAF: {"clock": other}}}
+        result = preserve_start_reset(plan, leaf, shared[0], restore_all_copies=True)
+        self.assertEqual(result["restored_copies"]["fstart_1"], shared)
+        self.assertEqual(len(result["restored_copies"]), 3)
+        self.assertEqual(clock, {"reset_tree_anchor": anchor})
+        self.assertEqual(other["landing_local_resets"][0]["consumers"], [CONSUMER])
+
     def test_unexpected_consumer_fails_closed(self):
         row = {"name": "fstart_1", "consumers": ["different"]}
         plan = {"partition_types": {LEAF: {"clock": {"landing_local_resets": [row]}}}}
