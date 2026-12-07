@@ -49,3 +49,11 @@ The first stock-reset route-first run on epyc9 ended at data GRT congestion iter
 The recovery runner is staged in `epyc10:/srv/opentallas-scratch2/claude/CODEX3-SVCRT/t4/route-first-flat`. It uses fleet memory admission and keeps each input and route receipt on scratch.
 
 The epyc13 T2 subtree run ended at the final GRT congestion iteration with make error 241 before writing a completed global-route checkpoint. The extra route-first recovery on epyc8 `oth-ubuntu-2550825-1796580335` uses the **completed** native T2 CTS ODB/SDC and checks their hashes across the transfer. Its single-pass coarse mode uses one congestion iteration and defers the GRT clock-leaf ECO. The native detailed router and routed export still determine stage-1 credit.
+
+## Owner overflow stop and next iterations
+
+The completed T2 CTS database cleared the original active-edge blocker. The epyc13 native arm later hit a memory kill in optional pre-GRT timing repair. Its last completed TT setup WNS was **ESTIMATE −351.17 ps** with propagated clocks and placement RC.
+
+The owner stopped both old-input route attempts for congestion. Epyc8 `oth-ubuntu-2550825-1796580335` reported 157,035 in the native GRT layer-table overflow column and reached 80% of DRT optimization iteration 0 with 101,542 intermediate violations. Epyc10 `oth-ubuntu-1143043-1796576886` reported 15,793 in the native GRT layer-table overflow column and stopped before the canonical GRT checkpoint write. Router DRC and the detailed-route exports are pending. The two same-input recovery runs also stopped. Their resume scripts document the historical work. The owner retired these guide databases and assigned the next floorplan iteration to SVC-WIDEN.
+
+SVC-WIDEN generated two larger private t4 floorplans. Both four-type bind runs emitted t4 RTL and topology, and each recorded three collector reset-alias errors in neighboring service types. A t4-only strict result remains pending. ATTEND separately tried M2 through M9, obtained zero final total overflow in a PG-stripped GRT discriminator, and launched the real route with die PG track obstructions in epyc8 `oth-ubuntu-3481275-1796619657`. That job is active in native GRT. EXTRACTED timing and all physical sign-off checks are pending.
