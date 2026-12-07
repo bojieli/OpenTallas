@@ -18,6 +18,16 @@
 # out of the bank set and placed FIRM on free sites nearest the point at min(D, W/2) um from the VS core along the
 # VS-to-bank line, so the first cycle carries d um of wire and the second W-d; the tap group excludes g_xr (those
 # flops take their nearest tap).  0 cycles, no RTL change.  Unset = the bank form unchanged.
+# A wall or fixed cell that misses this row cannot overlap any candidate site in it.
+proc vb_row_blockages {blocks x0 y x1 h} {
+  set row_blocks {}
+  set y1 [expr {$y+$h}]
+  foreach box $blocks {
+    lassign $box a b c d
+    if {$x0<$c && $a<$x1 && $y<$d && $b<$y1} {lappend row_blocks $box}
+  }
+  return $row_blocks
+}
 proc vb_noop_clock {why} {
   set f [open /work/vpw_bank_clock.tcl w]
   puts $f "# OT_VPW_BANK skipped: $why (no tap group)"
@@ -109,11 +119,12 @@ if {[info exists ::env(OT_S81_VPW_XR_MID)] && $::env(OT_S81_VPW_XR_MID) ne ""} {
         set x0 [expr {max([$rr xMin],$vb_tx-$vb_win)}];set x1 [expr {min([$rr xMax],$vb_tx+$vb_win)}]
         set pitch [expr {int(ceil(2.0*$mw/$sw))*$sw}]
         set x0 [expr {$x+int(ceil(double($x0-$x)/$sw))*$sw}]
+        set row_blocks [vb_row_blockages $vb_blocks $x0 $y $x1 $mh]
         for {set px $x0} {$px+$mw<=$x1} {incr px $pitch} {
           set blocked 0
-          foreach bq $vb_blocks {
-            lassign $bq a b c d
-            if {$px<$c && $a<$px+$mw && $y<$d && $b<$y+$mh} {set blocked 1;break}
+          foreach bq $row_blocks {
+            lassign $bq a _ c _
+            if {$px<$c && $a<$px+$mw} {set blocked 1;break}
           }
           if {$blocked} continue
           lappend vb_mid [list [expr {abs($px-$vb_tx)+abs($y-$vb_ty)}] $px $y [$r getOrient]]
@@ -153,11 +164,12 @@ foreach r [$vb_b getRows] {
   set x0 [expr {max([$rr xMin],$vb_rx0)}];set x1 [expr {min([$rr xMax],$vb_rx1)}]
   set pitch [expr {int(ceil(2.0*$vb_maxw/$sw))*$sw}]
   set x0 [expr {$x+int(ceil(double($x0-$x)/$sw))*$sw}]
+  set row_blocks [vb_row_blockages $vb_blocks $x0 $y $x1 $vb_maxh]
   for {set px $x0} {$px+$vb_maxw<=$x1} {incr px $pitch} {
     set blocked 0
-    foreach q $vb_blocks {
-      lassign $q a b c d
-      if {$px<$c && $a<$px+$vb_maxw && $y<$d && $b<$y+$vb_maxh} {set blocked 1;break}
+    foreach q $row_blocks {
+      lassign $q a _ c _
+      if {$px<$c && $a<$px+$vb_maxw} {set blocked 1;break}
     }
     if {$blocked} continue
     set dist 1e30

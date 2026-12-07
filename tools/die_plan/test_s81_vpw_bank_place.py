@@ -198,3 +198,22 @@ def test_vpw_bank_aff_types_exports_only_listed_types():
     assert gen_phys._vpw_bank_aff(b, "ot_s81sl_leaf__t31") == ["export OT_S81_VPW_BANK_AFF = 1"]
     assert gen_phys._vpw_bank_aff(b, "ot_s81sl_leaf__t3") == []
     assert gen_phys._vpw_bank_aff({}, "ot_s81sl_leaf__t31") == []
+
+
+def test_fixed_obstructions_filter_bank_candidate_rows(tmp_path):
+    body = FAR + r"""
+mkbox fixed_bank0 0 10000 15000 18100
+mkinst occupied u_bound.fixed_neighbor dff fixed_bank0 LOCKED
+lappend ::insts occupied
+mkbox outside_band 750000 0 790000 480000
+mkinst distant u_bound.distant_neighbor dff outside_band LOCKED
+lappend ::insts distant
+"""
+    r = _run(tmp_path, body)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "PLACED 6" in r.stdout
+    rows = (tmp_path / "vpw_bank_sites.tsv").read_text().splitlines()[1:]
+    for row in rows:
+        _, x, y, _ = row.split("\t")
+        x, y = float(x), float(y)
+        assert not (x < 15 and x + 1 > 0 and y < 18.1 and y + 2.7 > 10)
