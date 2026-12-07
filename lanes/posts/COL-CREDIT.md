@@ -72,3 +72,8 @@ CANCELDONE
 | spines stopped, not relaunched | h9r0b1, h9r0b2 (GRT overflow rising at iteration 21/40, exit 143) |
 | composed tiers (provisional) | 116 types fully bound; routed+DRC 113 (h10_r2 12, h9_r1 53, h9_r2 45, h9_r0 3); timing 12; all-signed 0 |
 - 2026-12-07 05:22 PST [watch] column wave: {'CANCELLED': 70, 'FAIL': 129, 'ENQUEUED': 3, 'RUNNING': 1} running stages [('geom', 1)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 118), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 9), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+## COL-CREDIT 2026-12-07 05:3x PST
+- SEAM MERGE first count: arm g "Completing 10% with 2995 violations" after about 2 h (19:39 CPU-h at 05:27): the first pass alone would take about 20 h.
+- DIAGNOSIS (col_grt.odb): only 5182 signal nets; CUGR (fallback, FastRoute loops on this design) lays guides across the tiles on filled layers (guide length over tiles M2-M7 about 1.05 m) and 823 mm of channel wiring on M2; detail route then works through 316k obstruction rects and 130k PG vias.
+- FIX ARM h (beside g, g kept): signals M3-M9 and routing blockages M2-M6 over each tile body (2 um edge band open, M7 open for clock taps). intel2 COL-CREDIT/seam/armh.
+- FLAT h9_r0 pv1489a898: placement passed; was ROUTE-HELD by col3-pg-omission; released for this one item (coord 775ac96796) after static check: all 84 placed macros incl. both COL3 u_c are in a macro PG grid.
