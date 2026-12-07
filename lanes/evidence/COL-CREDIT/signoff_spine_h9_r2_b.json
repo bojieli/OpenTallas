@@ -1,0 +1,168 @@
+{
+ "backfill_of": null,
+ "checks": {
+  "drc": {
+   "count": 0,
+   "source": "5_2_route.json",
+   "verdict": "INFO"
+  },
+  "pg_connectivity": {
+   "blocking": false,
+   "errors": [],
+   "image": "openroad/orfs:asap7lock",
+   "instances": 1377194,
+   "log": "/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen/ot_s81_spine_h9r2__t1/stage1/pg_connectivity/pg_check.log",
+   "macros": 10,
+   "macros_without_supply_pin": 0,
+   "nets": {
+    "VDD": {
+     "bterms": 1,
+     "iterms": 1377194,
+     "psm": {
+      "mode": "bterm",
+      "msg": "1",
+      "rc": 0
+     },
+     "sshapes": 733764,
+     "type": "POWER"
+    },
+    "VSS": {
+     "bterms": 1,
+     "iterms": 1377194,
+     "psm": {
+      "mode": "bterm",
+      "msg": "1",
+      "rc": 0
+     },
+     "sshapes": 730846,
+     "type": "GROUND"
+    }
+   },
+   "odb": "/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen/ot_s81_spine_h9r2__t1/run/results/asap7/dp_ot_s81_spine_h9r2__t1/base/6_final.odb",
+   "odb_sha256": "36d950977322c0484d64b68e7a1b33f36571fb1980e1fec7ba8aa9cada49bcf5",
+   "open_after": 0,
+   "open_before_global_connect": 0,
+   "open_by_master": {},
+   "open_macro_supply_iterms": 0,
+   "open_stdcell_supply_iterms": 0,
+   "rc": 0,
+   "reason": null,
+   "schema": "opentallas.pg_connectivity.v1",
+   "supply_iterms_connected_by_signoff": 0,
+   "tcl_reasons": [],
+   "tcl_verdict": "PASS",
+   "unconnected_instance_messages": 0,
+   "unconnected_instances": [],
+   "unconnected_node_messages": 0,
+   "unconnected_nodes": [],
+   "verdict": "PASS",
+   "wall_s": 1526.9
+  },
+  "short_scan": {
+   "first": [],
+   "fixed_wired": 0,
+   "image": "openroad/orfs:asap7lock",
+   "layers": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7"
+   ],
+   "log": "/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen/ot_s81_spine_h9r2__t1/stage1/short_scan/scan.log",
+   "nets_wired": 42755,
+   "odb": "/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen/ot_s81_spine_h9r2__t1/run/results/asap7/dp_ot_s81_spine_h9r2__t1/base/6_final.odb",
+   "odb_sha256": "36d950977322c0484d64b68e7a1b33f36571fb1980e1fec7ba8aa9cada49bcf5",
+   "report_file": "/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen/ot_s81_spine_h9r2__t1/stage1/short_scan/short_scan.json",
+   "schema": "opentallas.signoff_short_scan.v1",
+   "scope": "net/net (signal and supply), every layer, database geometry",
+   "shapes": 47698926,
+   "short_pairs": 0,
+   "shorts": 0,
+   "tool": "/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen/ot_s81_spine_h9r2__t1/odb_short_scan.py",
+   "tool_sha256": "7133c135a5913c7fd0cdea2abf0b208f89099208a18e3ca750e7c565cce8ac9f",
+   "verdict": "PASS",
+   "wall_s": 281.1
+  }
+ },
+ "generated": "2026-12-07T11:40:15+00:00",
+ "host": "loved-redfish",
+ "inputs": {
+  "base": "/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen/ot_s81_spine_h9r2__t1/run/results/asap7/dp_ot_s81_spine_h9r2__t1/base",
+  "design": "dp_ot_s81_spine_h9r2__t1",
+  "kit": "/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen/ot_s81_spine_h9r2__t1",
+  "odb": "/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen/ot_s81_spine_h9r2__t1/run/results/asap7/dp_ot_s81_spine_h9r2__t1/base/6_final.odb",
+  "odb_sha256": "36d950977322c0484d64b68e7a1b33f36571fb1980e1fec7ba8aa9cada49bcf5"
+ },
+ "name": "dp_ot_s81_spine_h9r2__t1",
+ "pg_connectivity": {
+  "blocking": false,
+  "errors": [],
+  "image": "openroad/orfs:asap7lock",
+  "instances": 1377194,
+  "log": "/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen/ot_s81_spine_h9r2__t1/stage1/pg_connectivity/pg_check.log",
+  "macros": 10,
+  "macros_without_supply_pin": 0,
+  "nets": {
+   "VDD": {
+    "bterms": 1,
+    "iterms": 1377194,
+    "psm": {
+     "mode": "bterm",
+     "msg": "1",
+     "rc": 0
+    },
+    "sshapes": 733764,
+    "type": "POWER"
+   },
+   "VSS": {
+    "bterms": 1,
+    "iterms": 1377194,
+    "psm": {
+     "mode": "bterm",
+     "msg": "1",
+     "rc": 0
+    },
+    "sshapes": 730846,
+    "type": "GROUND"
+   }
+  },
+  "odb": "/srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c609/kit/gen/ot_s81_spine_h9r2__t1/run/results/asap7/dp_ot_s81_spine_h9r2__t1/base/6_final.odb",
+  "odb_sha256": "36d950977322c0484d64b68e7a1b33f36571fb1980e1fec7ba8aa9cada49bcf5",
+  "open_after": 0,
+  "open_before_global_connect": 0,
+  "open_by_master": {},
+  "open_macro_supply_iterms": 0,
+  "open_stdcell_supply_iterms": 0,
+  "rc": 0,
+  "reason": null,
+  "schema": "opentallas.pg_connectivity.v1",
+  "supply_iterms_connected_by_signoff": 0,
+  "tcl_reasons": [],
+  "tcl_verdict": "PASS",
+  "unconnected_instance_messages": 0,
+  "unconnected_instances": [],
+  "unconnected_node_messages": 0,
+  "unconnected_nodes": [],
+  "verdict": "PASS",
+  "wall_s": 1526.9
+ },
+ "profile": "stage1",
+ "reasons": [
+  "stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)"
+ ],
+ "schema": "opentallas.signoff.v1",
+ "stage": 1,
+ "tier": "ROUTED",
+ "verdict": "NOT SIGNED"
+}
