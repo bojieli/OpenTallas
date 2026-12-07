@@ -1,0 +1,5 @@
+# West FE exact dynamic relay re-seat
+
+Opened epyc7:/srv/opentallas-scratch2/claude/QC-SEAMS/fe-v2-rankband-dynamic-reseat-1206/geom_declared/auto_geom.png. Native placement SHA-256 a2f0e5718aa45334e1511f3e9c434b2779c8683ba79b6f833bc826330fb36c88. E7 unit 2294128 re-seated 12 existing registers from donor 4a16a6362b79 on clear legal rows. All direct registered reach issues closed. Worst 404.14 µm, zero above 405 or 580 and no unregistered pin with the exact donor landing metadata. The design did not add cycles.
+
+BAD for route. The x260–340 central accumulation remains, column 1.788, and the native nearest-geometry tap cluster is still over 6,500 sinks. Shoulder density and static strap positions need the next composed physical plan. Exact tap-root bins of 112,418 current placed sinks produce a candidate stock density solution with 208 taps, highest estimated 972 and 162 µm worst distance. The new reset/clock contract and static count-strip rows require reconciling on that changed plan.
