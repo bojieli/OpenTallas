@@ -170,6 +170,9 @@ class HashCache:
             self.db = sqlite3.connect(p, timeout=self.BUSY_TIMEOUT_S, isolation_level=None)
             self.db.execute("pragma journal_mode=wal")
             self.db.execute("pragma synchronous=normal")
+            # fewer checkpoint fsyncs under many writers, and a WAL that shrinks again (it had grown to 870 MB on epyc13)
+            self.db.execute("pragma wal_autocheckpoint=16384")
+            self.db.execute("pragma journal_size_limit=268435456")
             self.db.execute("create table if not exists h2 (dev int, ino int, size int, mtime int, ctime int, salt text, sha text, "
                             "primary key (dev, ino, size, mtime, ctime, salt))")
         except (sqlite3.Error, OSError):

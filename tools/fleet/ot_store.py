@@ -160,6 +160,11 @@ def put_file(store, p, link=False):
             os.unlink(tmp)
             raise StoreError(f"{p} changed while it was published")
         return _install(store, tmp, sha)
+    # hash first, write only what the store does not hold (12-07: copying every file before the existence check made each kit action
+    # write tens of GB of already stored bytes; epyc13's disk stalled in writeback and containers could not start)
+    sha = sha_file(p)
+    if have(store, sha):
+        return sha
     h = hashlib.sha256()
     fd, tmp = tempfile.mkstemp(dir=_tmp(store), prefix=".c.")
     with os.fdopen(fd, "wb") as out, open(p, "rb") as fh:
