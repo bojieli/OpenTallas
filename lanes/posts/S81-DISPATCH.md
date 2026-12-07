@@ -91,3 +91,4 @@
 - 2026-12-07 06:26 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t68 float: class=H-STARVED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t68.float.epyc7.1796653083
 - 2026-12-07 06:36 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t4 attempt_7: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t4.attempt_7.epyc7.1796653920
 - 2026-12-07 06:36 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t41 attempt_8: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t41.attempt_8.epyc9.1796653852
+- 2026-12-07 06:56 PST [S81-DISPATCH cong] intel2 ot_s81sl_leaf__t59 attempt_10: class=OPEN-HOTSPOT row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t59.attempt_10.intel2.1796655346
