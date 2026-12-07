@@ -88503,3 +88503,4 @@ STATE CODEX3-HEADCLK. East R Stage 1 ODB/DEF, byte-identical re-export epyc13 r_
  coll/a100 coll_core step=2_1_floorplan.tmp.log 20:43 grt_total_overflow=- drt="-" live
  coll/a300 coll_core step=2_1_floorplan.tmp.log 20:43 grt_total_overflow=- drt="-" live
 - 2026-12-06 20:43:58 PST [LOCAL-ARCHIVE] 2026-12-06 20:43:58 verified 1985.0 GB (copied 1368.9 GB), deleted 1985.0 GB, remaining 43 files 11.2 GB, FAIL rows 0; /dev/md0p1      3.7T  1.1T  2.5T  31% /
+- 2026-12-06 20:44 PST HOST-DOWN epyc9 since 12-07 04:42 UTC: timeout
