@@ -256,6 +256,16 @@ def copy_writable(src, dst):
     return dst
 
 
+def link_readonly(src, dst):
+    """the input database of the insert session: a hard link when the file system allows it (the session mounts it read-only and writes
+    ins.odb elsewhere), else a copy.  AUTO-CLOSE 12-06: a 2 GB copy took over 6 min inside a stage-2 (low CPU priority) unit."""
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copyfile(src, dst)
+    return dst
+
+
 def write_verilog_tcl(db="/b/6_final.odb", v="/b/6_final.v"):
     """the ECO netlist: 6_final.v rewritten from the routed ECO database (the copied one is the pre-ECO netlist)"""
     return "read_db %s\nwrite_verilog %s\nputs WV_DONE\nexit\n" % (db, v)
@@ -521,7 +531,7 @@ def main(argv=None):
         for v in viol:
             print("OT_LIMIT", v)
         return finish(4, "REFUSED by limits: " + "; ".join(viol))
-    copy_writable(routed, out / "in" / "6_final.odb")           # a copy: the routed DB itself is never opened for writing
+    link_readonly(routed, out / "in" / "6_final.odb")           # mounted read-only: the routed DB itself is never opened for writing
     shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
     (out / "ins" / "drv.tcl").write_text(custom_drv_tcl(custom.name) if custom is not None else drv_tcl(a.slot_radius_um))
     if custom is not None:

@@ -130,3 +130,12 @@ def test_tcl_plan_rows_fail_closed(tmp_path):
     assert "S2_BAD_PLAN_ROW" in r.stderr              # tclsh on stdin exits 0 after an error: the message is the proof
     p.write_text("# c\na/CLK\t35.0\n")
     assert tcl("puts [llength [::s2::read_plan %s]]" % p) == ["1"]
+
+
+def test_runner_input_db_is_linked_not_copied(tmp_path):
+    src = tmp_path / "6_final.odb"
+    src.write_bytes(b"x" * 10)
+    src.chmod(0o444)
+    dst = HR.link_readonly(src, tmp_path / "in.odb")
+    assert dst.read_bytes() == b"x" * 10 and dst.stat().st_ino == src.stat().st_ino and (src.stat().st_mode & 0o777) == 0o444
+    assert 'link_readonly(routed, out / "in" / "6_final.odb")' in Path(HR.__file__).read_text()
