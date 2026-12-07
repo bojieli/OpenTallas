@@ -6475,7 +6475,9 @@
     "kv3_hgi_v4@5:fix=029eee4ef740",
     "kv3_hgi_v7@5:fix=029eee4ef740",
     "kv3_hgi_v8@6:fix=029eee4ef740",
-    "kv3_hgi_v1__cl141fc26e@7"
+    "kv3_hgi_v1__cl141fc26e@7",
+    "kv3_hgi_v2__cle0015330@5",
+    "kv3_pv@1"
    ],
    "hold_release_on": {
     "kv3_hg*": "event_adopt:KV-D28",
@@ -38897,7 +38899,14 @@
     "dsdv_slice_c3x_C__t1@2:fix=1c83f24bc7c6",
     "dsdv_slice_lepw_mu_LP__t2@4:fix=1c83f24bc7c6",
     "dsdv_slice_lepe_nh_mus_LP__t1@3:fix=1c83f24bc7c6",
-    "dsdv_slice_lepw_mus_LP__t2@4:fix=1c83f24bc7c6"
+    "dsdv_slice_lepw_mus_LP__t2@4:fix=1c83f24bc7c6",
+    "ot_s81sl_kv_leaf__t4@4",
+    "ot_s81sl_leaf__t10@4",
+    "ot_s81sl_leaf__t27@4",
+    "ot_s81sl_leaf__t35@4",
+    "ot_s81sl_leaf__t40__clf8bbdae1@4",
+    "ot_s81sl_leaf__t51@4",
+    "ot_s81sl_leaf__t69@4"
    ],
    "bound_trees": [
     {
@@ -57805,7 +57814,11 @@
     "slw_fe_v1__clfe325744__cl08d14f0d@1",
     "cbf_q00_s2@2",
     "sle_fw_v2__cl69f5e854@4",
-    "sle_st_a_v2__pv4242de79@4"
+    "sle_st_a_v2__pv4242de79@4",
+    "sle_st_a_v2__pv30dda31f__pvd2ec7769@5",
+    "sle_stm_v1__cl27746664@4",
+    "slw_su_c__cl19bb38ef@4",
+    "slw_su_c__cl92142dac@4"
    ],
    "bound_trees": [
     {
