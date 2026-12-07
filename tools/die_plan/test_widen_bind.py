@@ -200,6 +200,11 @@ def test_run_builds_one_gate_command():
     assert shlex.split(rows[0].split("::", 1)[1])[:2] == ["{in}", "{out}"]          # row_gate formats the split words
     assert rows[1] == "script:/x/rows.py" and cmd[-1] == "--cow" and "--latency-last" in cmd and "OT_WIDEN_CHECK=repair" in cmd
     assert cmd[cmd.index("--resume-fork") + 1] == "/old" and ns is argparse
+    args.hosts, args.bind_types, args.gate_arg = "epyc8", "all", ["--cow", "--mem", "120"]
+    pin = WB.run_cmd(args)
+    i = pin.index("--")
+    assert pin[2].endswith("tools/fleet/ot-run") and pin[3:i] == ["--die", "--mem", "120", "--threads", "48", "--hosts", "epyc8", "--dir", "/"]
+    assert pin[i + 1:i + 4] == cmd[:3] and pin[-1] == "--local" and "row_gate.py" in pin[i + 4]
 
 
 def test_cland_copy_chain_reanchors_in_stage_1_instead_of_killing_normalize(monkeypatch, capsys):

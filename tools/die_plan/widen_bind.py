@@ -27,7 +27,7 @@ remember, in the right order, before an hour-long step that stops at the FIRST e
       copy node / tap of every collector source (by name) and child (by index) from the plan into the as-built sidecar, where the
       plan row is valid on the plan's collector tree and the sidecar row is not (the repair of SIDEREF).
   widen_bind.py run --die DIE --src TREE --base PLAN --asbuilt AB --out DIR (--gap-um G --types REGEX [--stretch-arg A ...] | --row SPEC ...)
-                    [--bind-types auto|all|T1,T2] [--rt RT] [--lane L] [--resume DIR] [--gate-arg A ...] [--dry]
+                    [--bind-types auto|all|T1,T2] [--rt RT] [--lane L] [--resume DIR] [--hosts H] [--gate-arg A ...] [--dry]
       the one command: the outline / spacing change (die_frame_stretch as the first row, or any row script) -> row_gate.py gate
       (fork, apply, NORMALIZE, this check with its repairs, G0 with reach advisory, elab, R8, strict bind) -> ROW-READY.json.
       A NOT-READY gate keeps its fork: --resume DIR continues it (OWNER rule 14, resume never restart).
@@ -371,7 +371,15 @@ def run_cmd(a):
         cmd += ["--lane", a.lane]
     if a.resume:
         cmd += ["--resume-fork", a.resume]
-    return cmd + list(a.gate_arg)
+    cmd += list(a.gate_arg)
+    if getattr(a, "hosts", None):
+        # the row gate re-runs itself under `ot-run --die` with NO host: a row that names a file of this lane (merge:BASE:PLAN, a private
+        # row script) then lands on a host without it (kv_z4k3 23:28: launched on epyc8, ran on epyc13, 'PREFLIGHT FAIL inputs: missing:
+        # row').  --hosts pins the whole gate: one ot-run client here, the gate inside it with --local.
+        mem = a.gate_arg[a.gate_arg.index("--mem") + 1] if "--mem" in a.gate_arg else "96"
+        cmd = [sys.executable, "-I", str(HERE.parent / "fleet" / "ot-run"), "--die", "--mem", mem, *(["--threads", "48"] if a.bind_types == "all" else []),
+               "--hosts", a.hosts, "--dir", str(Path(a.out).resolve().parent), "--", *cmd, "--local"]
+    return cmd
 
 
 def main(argv=None):
@@ -405,6 +413,7 @@ def main(argv=None):
     r.add_argument("--rt")
     r.add_argument("--lane")
     r.add_argument("--resume")
+    r.add_argument("--hosts", help="pin the whole gate to this host (needed when a row names a file that exists only here)")
     r.add_argument("--gate-arg", action="append", default=[])
     r.add_argument("--widen-check", default="repair", choices=("report", "repair", "block", "off"))
     r.add_argument("--dry", action="store_true")
