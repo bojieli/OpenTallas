@@ -93789,3 +93789,18 @@ STATE CODEX3-QCSEAM | epyc8 w4-write-rotation unit oth-ubuntu-2010867-1796625547
 | spines paused (R15) | h9r2 c48a (6, sign-off), h9r0a (detail route), epyc9 recut h9r0a/h9r0c; h9r1c4a4 stage-2 close |
 | spines stopped, not relaunched | h9r0b1, h9r0b2 (GRT overflow rising at iteration 21/40, exit 143) |
 | composed tiers (provisional) | 116 types fully bound; routed+DRC 113 (h10_r2 12, h9_r1 53, h9_r2 45, h9_r0 3); timing 12; all-signed 0 |
+- 2026-12-07 04:24 PST WATCH [STACK-TOOLS] kvpg die PG (all_stand-in_abstracts; GRT checkpoint, not stitched): check_power_grid: [INFO PSM-0040] All shapes on net VSS are connected. [INFO PSM-0040] All shapes on net VDD are connected. 
+- 2026-12-07 04:24 PST RESULT [STACK-TOOLS -> KV-DISPATCH, COORD] CONFIRMATION GRT on a true stack14 database (M10 a real layer, corrected pads): hgi kv3_hgi_v2__cl2862d491 (epyc9 KV-DISPATCH/s14_hgi, 5_1_grt log) signal route: 2D overflow 2,163 at iteration 0/10 -> 0 at iteration 1/10; GRT-0053 lists M10/M11/M12 with the same resources as M8/M9. Final 3D total line not printed yet. hg and PV not at GRT yet.
+2026-12-07T12:24:44Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+- 2026-12-07 04:25 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-S1-OTHERS on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
