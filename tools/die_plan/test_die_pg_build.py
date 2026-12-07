@@ -200,8 +200,8 @@ def test_compare_matching_swapped_and_missing():
 
 
 def test_verification_fails_closed():
-    good = dict(same=2, other=0, no_real=3)
-    assert P.verify_failures({"a": good}) == []                      # no real metal under a rect alone does not stop it
+    good = dict(same=2, other=0, no_real=0)
+    assert P.verify_failures({"a": good}) == []
     bad = P.verify_failures({"a": good, "b": dict(same=9, other=1, no_real=0), "c": None})
     assert len(bad) == 2 and bad[0].startswith("b:") and "OTHER" in bad[0] and bad[1] == "c: no real-pin entry"
 
@@ -239,3 +239,29 @@ def test_supply_class():
         P.supply_class("m", "VDDX", dn)
     with pytest.raises(P.PgError, match="give the plan"):          # without a plan a domain pin still stops the run
         P.supply_class("kv3_sys_SD_v1_part", "VDDPHY", {})
+
+
+def test_verification_fails_on_pins_without_real_metal():
+    ft = dict(same=0, other=0, no_real=447)                          # KV kv3_io_ft_v1_part: 447 of 447
+    bad = P.verify_failures({"ft": ft})
+    assert bad == ["ft: 447 pin rects with no real metal under them (allowed 0)"]
+    assert P.verify_failures({"ft": dict(ft, no_real=1)}) != []
+    assert P.verify_failures({"ft": ft}, max_no_metal=447) == [] and P.verify_failures({"ft": ft}, max_no_metal=446) != []
+    both = P.verify_failures({"m": dict(same=0, other=2, no_real=3)})
+    assert len(both) == 1 and "OTHER" in both[0] and "no real metal" in both[0]
+    assert "OTHER" in P.verify_failures({"m": dict(same=0, other=1, no_real=9)}, max_no_metal=100)[0]    # never waives a wrong net
+
+
+def test_max_no_metal_env():
+    env = {"PG_IN": "a", "PG_OUT": "b", "PG_STATS": "c"}
+    assert P.options(env=env).real_max_no_metal == 0
+    assert P.options(env=dict(env, PG_REAL_PINS_MAX_NO_METAL="5")).real_max_no_metal == 5
+    with pytest.raises(SystemExit):
+        P.options(env=dict(env, PG_REAL_PINS_MAX_NO_METAL="-1"))
+
+
+def test_override_keeps_domain_supply_pins():
+    pg = {"VDD": [("M7", (0, 0, 1, 1))], "VDDPHY": [("M7", (2, 0, 3, 1))], "VSS": []}
+    got = P.override_pins(pg, {"VDD": [], "VSS": [(0, 0, 1, 1)]})
+    assert got == {"VDD": [], "VSS": [("M7", (0, 0, 1, 1))], "VDDPHY": [("M7", (2, 0, 3, 1))]}
+    assert pg["VDD"] == [("M7", (0, 0, 1, 1))]                       # the cached master geometry is not changed

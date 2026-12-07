@@ -528,3 +528,28 @@ check is possible (cbn_q11__cl49ae4555 eco49, 12-06).
 Known formal-model limits (12-06, KV ec3): a falling-edge flop in front of a rising-edge flop on the same clock is read
 by lec.py as a full register (model it as a wire to compare); a core clock pin moved to a per-core clock port by
 `clock_taps.tcl` differs from kit RTL by name.
+
+## Real-block die check (`die_real_block_check.py`; HEAD-BLOCKRAIL 2026-12-07)
+
+Checks a stitched die database against the real routed block databases, never the abstracts. Schema
+`opentallas.die_real_block_check.v1`.
+
+    DIE_ODB=die.odb MANIFEST=manifest.json OUT=check.json [RESERVE_DIR=dir] [RULE=strict|m1only] [MASTERS=a,b] \
+        openroad -no_init -python -exit die_real_block_check.py
+    python3 die_real_block_check.py merge check.json part1.json part2.json      # combine MASTERS= parts
+
+- `manifest.json`: `{"masters": {"<die master>": {"odb": "/path/6_final.odb", "sha256": "<hex>"}}}`.
+- `RESERVE_DIR`: `reserve_<master>.tsv` with an `instance` column; only FILLER/DECAP instances may be listed.
+- `RULE`: default `strict` (block signal M1, M2 or M3 over a die cell body fails); `m1only` fails on M1 only and counts
+  M2/M3 in `cell_detail`.
+- Read `verdict` from the JSON: `openroad` exits 0 for a completed FAIL; `merge` exits 1 on FAIL.
+- Fails closed, per master (`fail` counts): no real database or sha mismatch, outline or signal-pin mismatch, die supply
+  via landing on the wrong / no / only part of same-net block metal, an instance without a landing, a die cell over an
+  unreserved block instance or block signal metal, a bad cell rail, a bad reserve list, die metal on another block net.
+  Die level: standard cells outside every block, no supply vias, masters not checked.
+- Not checked: spacing and width rules (positive-area overlap only), cut layers, die cell metal against die routing,
+  block routing obstructions, RTL identity. `die_shape_on_other_block_net_first_source` records only the first block shape
+  found per die shape. "Same net" for a die signal shape means a block net whose pin on that instance is connected to
+  that die net.
+- Cost (HEAD die, one thread): die read and shape extraction about 300 s per process; large blocks need up to about 48 GB.
+

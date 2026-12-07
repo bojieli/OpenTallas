@@ -25,16 +25,18 @@ plan's die.pg.domains grids (the domain nets stay open at die level and pg_conne
 (pg_connectivity.py).  Block supply pins that get no via are counted.
 
   PG_IN=merged.odb PG_OUT=pg_geom.odb PG_STATS=pg_stats.json [PG_K=8] [PG_EXTRA_CUTS=cuts.json] [PG_PLAN=die_plan.json]
-      [PG_KEEP_OTHER=1] [PG_REAL_PINS=real_pg_pins.json [PG_REAL_PINS_MODE=override]] openroad -no_init -python -exit die_pg_build.py
+      [PG_KEEP_OTHER=1] [PG_REAL_PINS=real_pg_pins.json [PG_REAL_PINS_MODE=override]
+      [PG_REAL_PINS_MAX_NO_METAL=N]] openroad -no_init -python -exit die_pg_build.py
   PG_GC_IN=pg_geom.odb PG_GC_OUT=die_pg.odb [PG_GC_DEF=die_pg.def] openroad -no_init -exit die_pg_build_gc.tcl
   OT_DIE_PG_ARGS="--plan die_plan.json --keep-other" is the argument form (openroad -python takes no argv).
 PG_REAL_PINS (HEAD-BLOCKRAIL 12-06: the HEAD die abstracts carried VDD/VSS M7 swapped against the real blocks): JSON
 {master: {"VDD": [[x0, y0, x1, y1] dbu, master frame], "VSS": [...], "sha256": ...}} of the real blocks' M7 supply metal.
 The database masters are never rewritten (OpenROAD 26Q3 cannot delete master pin boxes: odb.dbBox.destroy is a no-op).
   verify (default)           every block master's supply M7 pin rectangles are compared with the real metal (counts of
-                             same-net / other-net / no real metal per master, stats real_pins).  Any other-net overlap, or a
-                             master without an entry, stops the run: exit non-zero, no output database (the stats file
-                             holds the comparison and "error").
+                             same-net / other-net / no real metal per master, stats real_pins).  Any other-net overlap, more
+                             than PG_REAL_PINS_MAX_NO_METAL (default 0) rectangles of a master with no real metal under
+                             them, or a master without an entry, stops the run: exit non-zero, no output database (the
+                             stats file holds the comparison and "error").
   PG_REAL_PINS_MODE=override M7-M8 via sites come from (real same-net rect) x (database supply-pin rect of either net); a
                              master without an entry takes its two pins swapped (ESTIMATE).  The database masters still
                              carry the wrong pins, so the stats say candidate: false.  The proper path is a die database
@@ -248,15 +250,28 @@ def compare_pins(pins, entry):
     return out
 
 
-def verify_failures(compared):
-    """{master: compare_pins() result} -> reasons the database may not be powered as it is ([] = verified)"""
+def verify_failures(compared, max_no_metal=0):
+    """{master: compare_pins() result} -> reasons the database may not be powered as it is ([] = verified).  max_no_metal:
+    pin rects per master allowed to have no real metal under them."""
     bad = []
     for m, c in sorted(compared.items()):
         if c is None:
             bad.append("%s: no real-pin entry" % m)
-        elif c["other"]:
-            bad.append("%s: %d pin rects over real metal of the OTHER net" % (m, c["other"]))
+        else:
+            why = []
+            if c["other"]:
+                why.append("%d pin rects over real metal of the OTHER net" % c["other"])
+            if c["no_real"] > max_no_metal:
+                why.append("%d pin rects with no real metal under them (allowed %d)" % (c["no_real"], max_no_metal))
+            if why:
+                bad.append("%s: %s" % (m, ", ".join(why)))
     return bad
+
+
+def override_pins(pg, new):
+    """a master's supply shapes {pin: [(layer, rect)]} with VDD / VSS replaced by the override rects {net: [rect]}; any other
+    supply pin (die.pg.domains nets) is kept"""
+    return dict(pg, **{n: [("M7", r) for r in new[n]] for n in NETS})
 
 
 def real_pin_rects(pins, entry):
@@ -435,6 +450,9 @@ def options(argv=None, env=None):
     a.real_mode = env.get("PG_REAL_PINS_MODE") or "verify"
     if a.real_mode not in ("verify", "override"):
         ap.error("PG_REAL_PINS_MODE must be verify or override")
+    a.real_max_no_metal = int(env.get("PG_REAL_PINS_MAX_NO_METAL") or 0)
+    if a.real_max_no_metal < 0:
+        ap.error("PG_REAL_PINS_MAX_NO_METAL must be >= 0")
     return a
 
 
@@ -539,11 +557,11 @@ def build(a):
                            non_M7_shapes=sum(1 for v in pg.values() for ln, _r in v if ln != "M7"))
             if a.real_mode == "override":
                 new, basis = real_pin_rects(pins, real.get(mn))
-                override[mn] = {n: [("M7", r) for r in new[n]] for n in NETS}
+                override[mn] = override_pins(pg, new)
                 per[mn].update(basis=basis, via_rects=[len(new[n]) for n in NETS])
             log("REAL pins", mn, json.dumps(per[mn]))
-        bad = verify_failures(compared)
-        real_stats = dict(mode=a.real_mode, file=a.real_pins, masters=per, failing=len(bad),
+        bad = verify_failures(compared, a.real_max_no_metal)
+        real_stats = dict(mode=a.real_mode, file=a.real_pins, masters=per, failing=len(bad), max_no_metal=a.real_max_no_metal,
                           overridden=len(override), estimated=sum(1 for c in compared.values() if c is None) if override else 0)
         log("REAL pins", a.real_mode, "masters", len(compared), "failing verification", len(bad))
         if bad and a.real_mode == "verify":
