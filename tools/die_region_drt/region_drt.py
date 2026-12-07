@@ -46,6 +46,19 @@ def die_layer_names(layers):
     return [f'M{i}' for i in range(4, int(top_layer(layers)[1:]) + 1)]
 
 
+OBS_LAYERS = {}      # (library id, master id) -> layer names of the master's OBS (millions of boxes on a real abstract)
+
+
+def obs_layers(master):
+    """names of the layers a master's obstructions use, read once per master (filled before the tile cut forks)"""
+    key = master.getLib().getId(), master.getId()
+    got = OBS_LAYERS.get(key)
+    if got is None:
+        got = OBS_LAYERS[key] = frozenset(ob.getTechLayer().getName() for ob in master.getObstructions()
+                                          if ob.getTechLayer() is not None)
+    return got
+
+
 def stack_ndr(tech, ndr):
     """the M8/M9 die clock rule does not apply to a 14-layer database"""
     if tech.findLayer('M14') is not None and ndr == 'footprint':
@@ -1063,8 +1076,7 @@ def cut(db=None, reg=None):
         if i.getName() not in keep and i not in intr:
             continue
         m = i.getMaster()
-        obsl = sorted({ob.getTechLayer().getName() for ob in m.getObstructions()
-                       if ob.getTechLayer() is not None and ob.getTechLayer().getType() == 'ROUTING'}, key=lvl.get)
+        obsl = sorted((n for n in obs_layers(m) if n in layers), key=lvl.get)
         b = i.getBBox()
         if any(lvl[l] >= MIN_LVL for l in obsl):
             bodies.append(dict(inst=i.getName(), master=m.getName(), kept=i.getName() in keep, obs=obsl,
@@ -1154,7 +1166,7 @@ def cut(db=None, reg=None):
         if i.getName() not in keep:
             continue
         m = i.getMaster()
-        lays = {ob.getTechLayer().getName() for ob in m.getObstructions() if ob.getTechLayer() is not None}
+        lays = set(obs_layers(m))
         for mt in m.getMTerms():
             for mp in mt.getMPins():
                 lays |= {g.getTechLayer().getName() for g in mp.getGeometry() if g.getTechLayer() is not None}

@@ -610,6 +610,10 @@ def plan():
     (out / 'seams.json').write_text(json.dumps([s for s in seams]))
     (out / 'tiles.json').write_text(json.dumps(man, indent=1))
     print('DRD_SEAMS', json.dumps(st), 'tiles', len(pick), '/', tiles_with_work, flush=True)
+    started = time.time()
+    for inst in block.getInsts():          # read each master's OBS layer set once, before the cut forks
+        R.obs_layers(inst.getMaster())
+    print(f'DRD_PROGRESS master obstruction layers {len(R.OBS_LAYERS)} {time.time() - started:.0f}s', flush=True)
     running, failed = {}, []
 
     def reap():
@@ -617,6 +621,7 @@ def plan():
         name = running.pop(pid)
         if status:
             failed.append(name)
+        print(f'DRD_PROGRESS cut {name} {"FAILED" if status else "done"} {time.strftime("%H:%M:%S")}', flush=True)
     for i, j in pick:
         name = f't{i}_{j}'
         d = out / name
