@@ -96035,3 +96035,4 @@ FAILED [AUTOPILOT b6bd52de9ef6] 2026-12-07 10:36:38 PST AUTOPILOT -> KIT-WAVE-3:
 - col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 18:28:37Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 26/50`.
 - col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 18:32:02Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 42/50`.
 ## EXTRACTED | 2026-12-07 18:37:23Z
+- 2026-12-07 10:38 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t42 attempt_5: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t42.attempt_5.epyc8.1796653230
