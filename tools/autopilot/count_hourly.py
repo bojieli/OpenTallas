@@ -26,7 +26,19 @@ tools = Path(__file__).resolve().parent
 fleet_tools = tools.parent / "fleet"
 sys.path.insert(0, str(fleet_tools if fleet_tools.is_dir() else tools))
 from count_signoff import archive_record_counts, index_record
-import merged_drc_gate
+
+
+def _beside(name):
+    """the module file next to this one, whatever another directory on sys.path (or an earlier import) calls by that name: the
+    hub's flat coord/tools keeps an older merged_drc_gate for release_tree_plan"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("counter_" + name, tools / (name + ".py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+merged_drc_gate = _beside("merged_drc_gate")
 from signed_store import revoked_odb_shas
 sys.path.insert(0, str(tools))
 import count_alias   # OWNER 12-01: one design counts once; retired types (coll_ucie) are never counted
@@ -296,9 +308,9 @@ def archived_index_rows(index_json, honour_holds=True):
     return (row for row, reason in index_row_states(index_json, honour_holds) if reason is None)
 
 
-def index_rows(index_json):
+def index_rows(index_json, honour_holds=True):
     """-> [(die, element, kind)] of the eligible archived AGIdock rows."""
-    return [(r["die"], r["element"], r["kind"]) for r in archived_index_rows(index_json)]
+    return [(r["die"], r["element"], r["kind"]) for r in archived_index_rows(index_json, honour_holds)]
 
 
 def index_units(index_json):
