@@ -15,10 +15,9 @@ The `*_restored.json` records confirm all 11 recovered chains and their
 retained routed capacitance and resistance. Both compact views use the
 matching TT RVT and multi-Vt libraries and have zero unknown cells.
 
-The regenerated compact views, source archives, and logs are in
-`epyc8:/srv/opentallas-scratch2/claude/CODEX3-QCSEAM/clock_alias`.
-The final extraction units were
+The compact view extraction ran in the epyc8
+`CODEX3-QCSEAM/clock_alias` scratch directory in units
 `oth-ubuntu-255002-1796548187` and `oth-ubuntu-194338-1796548112`.
-Both completed with exit 0. The earlier RVT-only ILMs are retained as
-failed fixtures. The corrected partial-parent timing run has its own
-directory under `CODEX3-QCSEAM/corrected`.
+Both completed with exit 0. Fleet cleanup has retired the scratch
+directory. The restored-chain receipts, exact DEF-driven rewrite and
+corrected timing receipt remain in this branch.

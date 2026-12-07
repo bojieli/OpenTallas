@@ -29,7 +29,7 @@ registers.
 The first replay identified 11 forwarded-clock aliases in two compact
 views. The corrected views restore all 11 chains and retain their
 routed parasitics. The same 125 groups and 50,491 bits replayed with
-zero SPEF driver warnings and identical timing. Expanded child ETM
+zero STA-1648 warnings and identical timing. Expanded child ETM
 coverage remains incomplete. See [the alias evidence](clock_alias/README.md)
 and the [corrected timing receipt](clock_alias/alias11_receipt.json).
 
@@ -52,6 +52,10 @@ banked-read pipeline adds a response edge and has passed the RTL
 bench. Its production routing is in progress. See
 [W4 evidence](w4_receiver_evidence.json).
 
-The durable static replay inputs and results are on
-`epyc8:/srv/opentallas-scratch2/claude/CODEX3-QCSEAM/replay`
-and the corrected files are under `CODEX3-QCSEAM/corrected`.
+The initial and corrected parent replay ran in the epyc8
+`CODEX3-QCSEAM/replay` and `CODEX3-QCSEAM/corrected` scratch directories.
+Fleet cleanup has since retired those directories and the original
+epyc9 W4 reset directory. The static witnesses and corrected clock
+binding receipts are retained in this branch. The W3 and W4 sealed
+manifests and analysis receipts are under
+`~/coord/handoff/CODEX3-QCSEAM` on the coordination hub.
