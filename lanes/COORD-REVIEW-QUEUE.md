@@ -94709,3 +94709,5 @@ FAILED [AUTOPILOT 1a06ea5f4f17] 2026-12-07 06:44:58 PST AUTOPILOT -> KIT-WAVE-1:
   bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+- 2026-12-07 06:56 PST [S81-DISPATCH cong] intel2 ot_s81sl_leaf__t59 attempt_10: class=OPEN-HOTSPOT row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t59.attempt_10.intel2.1796655346
+- 2026-12-07 06:57 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
