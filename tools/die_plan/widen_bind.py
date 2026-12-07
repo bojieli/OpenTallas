@@ -13,6 +13,7 @@ remember, in the right order, before an hour-long step that stops at the FIRST e
   the same rows in the as-built clock_landing_table (sidecar)   collector_reattach --sidecar / sync here      the same EMIT error (the bind reads the SIDECAR rows), gen KeyError 'rst_cx_5'
   as-built file references (collector event, startup sidecar)   the fork must hold them                       FileNotFoundError .../collector_reset_event_1206.json, 'stale startup sidecar'
   ft slot bit_sites_um stages                                   the row that changes width / stations         bind ValueError 'each bit_sites_um stage must contain width+1'
+  START boot numbers of the landing sidecar (root_settle_cycles)  rows_start_settle.py (run appends it as the last row)      PRE 'START-SETTLE root_settle_cycles 1245 < ready bound 1355'
   captured native reset contract of a KIT (START entry site)    this gate's own bind                          gen ResetError 'native START output siting disagrees' (type-only widening, no bind)
   hop / station spacing / clock landing leg vs reach            a register stage, later (stage 2)             G0 'stations', 'hops', 'clock_landings ... exceeds 405' (now STAGE1-ADVISORY G0_REACH)
 
@@ -361,6 +362,11 @@ def run_cmd(a):
         rows.insert(0, stretch_row(tools, a.types, a.gap_um, a.stretch_arg))
     if not rows:
         raise SystemExit("widen_bind run: give --gap-um G --types REGEX and / or --row SPEC")
+    if not getattr(a, "no_start_settle", False) and not any("rows_start_settle.py" in r for r in rows):
+        # a grown type releases its reset later: the START boot numbers of the landing sidecar (count_aligned.root_settle_cycles, boot
+        # budget) are derived rows too (svc_x4r 23:48: strict bind 0 errors, PRE 'START-SETTLE root_settle_cycles 1245 < ready bound 1355',
+        # 'raw_reset_release_max_cycles 319 != plan max release 464'); rows_start_settle.py re-derives them, always the last row
+        rows.append("script:%s::{in} {out} {report} --asbuilt %s" % (tools / "rows_start_settle.py", shlex.quote(a.asbuilt)))
     cmd = [sys.executable, "-I", "-B", str(HERE / "row_gate.py"), "gate", "--die", a.die, "--src", a.src, "--base", a.base, "--asbuilt", a.asbuilt,
            "--out", a.out, "--types", a.bind_types, "--latency-last", "--env", "OT_WIDEN_CHECK=" + a.widen_check]
     for r in rows:
@@ -416,6 +422,7 @@ def main(argv=None):
     r.add_argument("--hosts", help="pin the whole gate to this host (needed when a row names a file that exists only here)")
     r.add_argument("--gate-arg", action="append", default=[])
     r.add_argument("--widen-check", default="repair", choices=("report", "repair", "block", "off"))
+    r.add_argument("--no-start-settle", action="store_true", help="do not append the rows_start_settle.py row")
     r.add_argument("--dry", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "run":

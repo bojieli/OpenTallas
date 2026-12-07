@@ -192,12 +192,13 @@ def test_run_builds_one_gate_command():
     assert WB.main(a) == 0
     import argparse
     args = argparse.Namespace(die="s81", src="/s", base="p/plan.json", asbuilt="p/ab.json", out="/o", gap_um=300.0, types="^svc_", stretch_arg=["--split-multi"],
-                              row=["script:/x/rows.py"], bind_types="auto", rt="/rt", lane=None, resume="/old", gate_arg=["--cow"], widen_check="repair")
+                              row=["script:/x/rows.py"], bind_types="auto", rt="/rt", lane=None, resume="/old", gate_arg=["--cow"], widen_check="repair", no_start_settle=False)
     cmd = WB.run_cmd(args)
     rows = [cmd[i + 1] for i, x in enumerate(cmd) if x == "--row"]
     assert rows[0].startswith("script:/rt/tools/die_plan/die_frame_stretch.py::'{in}' '{out}' --types '^svc_' --gap-um 300 --reset-post --repo-root . --report '{report}' --split-multi")
     import shlex
     assert shlex.split(rows[0].split("::", 1)[1])[:2] == ["{in}", "{out}"]          # row_gate formats the split words
+    assert rows[2] == "script:/rt/tools/die_plan/rows_start_settle.py::{in} {out} {report} --asbuilt p/ab.json" and len(rows) == 3
     assert rows[1] == "script:/x/rows.py" and cmd[-1] == "--cow" and "--latency-last" in cmd and "OT_WIDEN_CHECK=repair" in cmd
     assert cmd[cmd.index("--resume-fork") + 1] == "/old" and ns is argparse
     args.hosts, args.bind_types, args.gate_arg = "epyc8", "all", ["--cow", "--mem", "120"]
