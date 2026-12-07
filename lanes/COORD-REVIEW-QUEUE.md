@@ -93126,3 +93126,4 @@ STATE CODEX3-QCSEAM | epyc8 w4-write-rotation unit oth-ubuntu-2010867-1796625547
   s81 slice_station__t47: db 1442.88x1226.88 (top s81p_slice_station__t47) vs plan 1442.88x319.68 ; record agi:AGI/s81/slice_station__t47/6_final.odb
   s81 slice_station__t6__cl54a9ceeb: db 1442.88x1278.72 (top slice_station__t6__cl54a9ceeb) vs plan 1442.88x1226.88 ; record local:closed/s81/slice_station__t6__cl54a9ceeb__7073a6b4a5/base/6_final.odb
   s81 slice_station__t8: db 1442.88x1226.88 (top s81p_slice_station__t8) vs plan 1512.0x1226.88 ; record local:closed/s81/slice_station__t8__7073a6b4a5/base/6_final.odb
+- 2026-12-07 03:08 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 1428f1f3f2 s81/kit_snap/FLOW KIT_INPUT_MISSING: a kit input exists on no die host; restor: 1 item(s), no RESULT/ACK from S81-SERDES-PHY-1116 in 59 min: serdes__t13. COORD: start or assign a lane for this class; this relay does not repeat (class 1428f1f3f2).
