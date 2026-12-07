@@ -238,12 +238,17 @@ namespace eval ::s2 {
             foreach it [$lout getITerms] { if {[$it isInputSignal]} { $it disconnect; $it connect $lin } }
             odb::dbInst_destroy $linst; odb::dbNet_destroy $lout
             dict set g chain [lrange [dict get $g chain] 1 end]
-            dict set g state SETTLE; dict set g last ""
+            # keep growing with the smaller cells only: the cell that overshot here is banned for this group (KV ec9: 42 of 344 groups
+            # stopped 20 ps short on average after one undo)
+            dict lappend g ban $lc
+            dict set g last ""
             incr active
           }
           lappend G2 $g; continue
         }
-        set c [pick $menu [expr {$target - $mean}] $tol $over]
+        set gmenu $menu
+        if {[dict exists $g ban]} { foreach bc [dict get $g ban] { set gmenu [dict remove $gmenu $bc] } }
+        set c [pick $gmenu [expr {$target - $mean}] $tol $over]
         if {$c eq "" || [llength [dict get $g chain]] >= $maxst} { dict set g state DONE; lappend G2 $g; continue }
         # new delay cell at the head of the chain: leaf -> NEW -> (old head)
         set leaf [$blk findNet [dict get $g leaf]]

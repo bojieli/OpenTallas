@@ -439,3 +439,8 @@ def test_queue_memory_follows_the_database_size(tmp_path):
     (tmp_path / "heavy.txt").unlink(); (base / "6_final.odb").write_bytes(b"x")
     subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60, env=env)
     assert "--mem 48 --" in (tmp_path / "heavy.txt").read_text()
+
+
+def test_tcl_keeps_growing_with_smaller_cells_after_an_undo():
+    s = TCL.read_text()
+    assert "dict lappend g ban $lc" in s and "dict remove $gmenu $bc" in s and "state SETTLE" not in s
