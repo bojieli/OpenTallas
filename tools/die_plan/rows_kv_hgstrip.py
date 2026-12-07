@@ -253,6 +253,55 @@ def dodge_all(t, q, margin=1.08):
     return [round(x0, 3), round(y0, 3)]
 
 
+def seam_paths(crossings, regs, port_point, slot_count):
+    """The wire of every hop as lane_pin_hops measures it, through the mandatory slot pins.  -> per hop k (regs[k] -> regs[k+1]):
+    list of (p0, p1, crossing index owning that piece or None)"""
+    hops, cur, previous, index = [], [], regs[0], 1
+    for i, (part, slot, a, b) in enumerate(crossings):
+        pa, pb = port_point(a), port_point(b)
+        cur.append((previous, pa, None))
+        previous = pa
+        count = slot_count(part, slot)
+        for point in regs[index:index + count]:
+            cur.append((previous, point, i))
+            hops.append(cur)
+            cur, previous = [], point
+        index += count
+        cur.append((previous, pb, i))
+        previous = pb
+    cur.append((previous, regs[-1], None))
+    hops.append(cur)
+    return hops
+
+
+def seam_stations(path, starts, k, usable, limit=405.0, margin=10.0):
+    """Stations for one over-long hop, ON its real wire, as many as the length needs.  usable: crossing indices whose slot may
+    take a station.  -> [(crossing, insert index in the slot's reg list, die point)] in wire order; [] if no piece is usable"""
+    length = lambda p, q: abs(p[0] - q[0]) + abs(p[1] - q[1])
+    total = sum(length(p, q) for p, q, _ in path)
+    n = max(1, int(-(-total // (limit - margin))) - 1)
+    spans, run = [], 0.0
+    for p, q, o in path:
+        d = length(p, q)
+        if o in usable and d > 0:
+            spans.append((run, run + d, p, q, o))
+        run += d
+    out = []
+    for j in range(1, n + 1):
+        t = total * j / (n + 1)
+        if not spans:
+            break
+        a, b, p, q, o = min(spans, key=lambda v: max(v[0] - t, 0.0, t - v[1]))
+        u = min(max(t, a), b) - a
+        dx = q[0] - p[0]
+        if u <= abs(dx):                                   # Manhattan: x first, then y
+            pt = [p[0] + (u if dx >= 0 else -u), p[1]]
+        else:
+            pt = [q[0], p[1] + ((u - abs(dx)) if q[1] >= p[1] else -(u - abs(dx)))]
+        out.append((o, max(0, k - starts[o] + 1), pt))
+    return out
+
+
 def refit_insert(plan, base, grown, rep, R, S, limit=405.0, rounds=8):
     """ft stations are kept where they stand (they sit in streets); every hop over the limit gets one station at the midpoint of
     the hop (moved off hard cores) inserted into the slot of the type that owns both ends; boundary legs whose far end belongs to
@@ -268,7 +317,7 @@ def refit_insert(plan, base, grown, rep, R, S, limit=405.0, rounds=8):
             break
         Pn = S.Plan(copy.deepcopy(plan))
         want = {}                     # (type, slot) -> {reg index: (die midpoint, part)}
-        faces = {}
+        seam = {}                     # (type, slot) -> {insert index: (die points in wire order, part)}
         stuck = {}
         for lid in over:
             try:
@@ -295,57 +344,36 @@ def refit_insert(plan, base, grown, rep, R, S, limit=405.0, rounds=8):
                         done = True
                         break
                 if not done:
-                    for i, x in enumerate(info):          # seam hop: far end is the first / last station of a grown crossing
-                        if x["part"] in gset and x.get("slot"):
-                            tn = Pn.parts[x["part"]]["type"]
-                            if starts[i] == k + 1:
-                                faces.setdefault((tn, x["slot"]), set()).add("in")
-                                done = True
-                            elif starts[i] + int(x["stations"]) - 1 == k:
-                                faces.setdefault((tn, x["slot"]), set()).add("out")
-                                done = True
+                    # seam hop (an end in another slot / endpoint): the detour through the mandatory pins is the length, so the
+                    # stations go on that wire (HG-WIDEN-PLAN 12-06: a station put on the type's declared face left 37 KV hops
+                    # unchanged and added one per round)
+                    paths = seam_paths(xs, regs, Pn.port_point, lambda p_, s_: int((Pn.slot(p_, s_) or {}).get("stations", 1)))
+                    usable = {i for i, x in enumerate(info) if x["part"] in gset and x.get("slot")}
+                    if k < len(paths):
+                        got = {}
+                        for i, at, pt_die in seam_stations(paths[k], starts, k, usable, limit):
+                            got.setdefault((i, at), []).append(pt_die)
+                        for (i, at), pts in got.items():
+                            key = (Pn.parts[info[i]["part"]]["type"], info[i]["slot"])
+                            seam.setdefault(key, {}).setdefault(at, (pts, info[i]["part"]))
+                            done = True
                 if not done:
                     stuck[f"{lid}:{k}"] = round(h, 1)
-        if not want and not faces:
+        if not want and not seam:
             rep["refit_rounds"][-1]["stuck"] = stuck
             break
         ins = 0
-        for (tn, sl), rows in want.items():
+        for key, rows in want.items():           # ONE apply per slot: two passes would shift the indices of the second
+            for j, (mid, part) in rows.items():
+                seam.setdefault(key, {}).setdefault(j + 1, ([mid], part))
+        for (tn, sl), rows in seam.items():
             t = plan["partition_types"][tn]
             sd = next(x for x in t["ft_slots"] if x["name"] == sl)
             regs = sd["regs_um"]
-            for j in sorted(rows, reverse=True):
-                mid, part = rows[j]
-                q = Pn.to_type(part, mid)
-                pt_ = dodge_all(t, q)
-                regs.insert(j + 1, pt_)
-                ins += 1
-            sd["stations"] = len(regs)
-            sd.pop("bit_sites_um", None)
-            sd.pop("bit_site_cell_um", None)
-        for (tn, sl), ends in faces.items():
-            t = plan["partition_types"][tn]
-            sd = next(x for x in t["ft_slots"] if x["name"] == sl)
-            regs = sd["regs_um"]
-            w_, h_ = t["outline_um"]
-
-            def on_face(face, ref):
-                x_, y_ = ref[0], ref[1]
-                if face == "E":
-                    x_ = w_ - 0.05
-                elif face == "W":
-                    x_ = 0.05
-                elif face == "N":
-                    y_ = h_ - 0.05
-                elif face == "S":
-                    y_ = 0.05
-                return dodge_all(t, [x_, y_]) + list(ref[2:])
-            if "in" in ends:
-                regs.insert(0, on_face(sd.get("in_face"), regs[0]))
-                ins += 1
-            if "out" in ends:
-                regs.append(on_face(sd.get("out_face"), regs[-1]))
-                ins += 1
+            for at in sorted(rows, reverse=True):
+                pts, part = rows[at]
+                regs[at:at] = [dodge_all(t, Pn.to_type(part, q)) for q in pts]
+                ins += len(pts)
             sd["stations"] = len(regs)
             sd.pop("bit_sites_um", None)
             sd.pop("bit_site_cell_um", None)
