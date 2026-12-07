@@ -86159,3 +86159,5 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/cut_accel unit oth-ubuntu-2696024-17965806
 - 2026-12-06 17:11 PST WATCH [SPINE-H10 L3 build, epyc10 unit oth-ubuntu-1169711-1796576956] last_log=5_2_route.tmp.log 01:10Z 
 2026-12-07T01:11:46Z WATCH full die: verified 747 / 775, failed 1 (t25_27 ); live pids: 1338403 1338413 4035440 4128619 ; tile_results.json no; merge.admission: 
 - 2026-12-06 17:11 PST DONE 17:11 hourly: 643 any / 510 current (+0 / +0 vs 16:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+- 2026-12-06 17:12 PST HOST-UP epyc13 after 5 min
+- 2026-12-06 17:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 568 unsigned rows, 109 changed since 2026-12-06 16:12, 1 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
