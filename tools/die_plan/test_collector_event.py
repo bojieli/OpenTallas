@@ -54,6 +54,24 @@ def test_active_set_is_what_the_rtl_builder_emits():
     assert {i["name"] for i in out["instances"] if i["module"] == "ot_dp_landing_collect"} == LP.collector_instances(EVENT) == NAMES
 
 
+def test_duplicate_reset_output_uses_the_bound_parent_and_site(tmp_path):
+    superseded = [rel("rst_rl_1", "rst_root_n", [5, 0]),
+                  rel("rst_n_t0", "rst_rl_1", [16, 0])]
+    tree = dict(EVENT_TREE, relays=superseded + EVENT_TREE["relays"])
+    event = dict(EVENT, tree=tree)
+    body = "\n".join(f"wire {node};" for node in {row["q"] for row in tree["relays"]})
+    emitted = LC.build_local(tree, [SRC], body)
+    names = {row["name"] for row in emitted["instances"] if row["module"] == "ot_dp_landing_collect"}
+    assert names == NAMES
+
+    p = plan(contract())
+    gen_phys.install_collector_event(p, "T", lands(dict(event, mask=dict(active=True))), rtl(tmp_path, names))
+    installed = p.types["T"]["clock"]["landing_contract"]["collector_event"]
+    active, sites = LP.collector_nodes(installed)
+    assert "rst_rl_1" not in active
+    assert sites["rst_n_t0"] == [30, 0]
+
+
 def test_placement_names_come_from_event_not_native_solve(tmp_path):
     P = plan(contract())
     gen_phys.install_collector_event(P, "T", lands(), rtl(tmp_path, NAMES))
