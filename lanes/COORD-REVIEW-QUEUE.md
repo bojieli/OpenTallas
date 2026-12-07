@@ -90617,3 +90617,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
   S81: first kit (legal siting) failed "no legal clock-tree site near (6996.45, 8389.53)"; relaunched 07:36Z with siting off (placeholder clock).
   QC: 16 helper units launched (see CODEX3-QCSEAM note); 15 admitted on epyc13, 1 on epyc9 at 07:38Z, 90 tiles in flight on epyc13. r002p vs r002t: same outline, same 377 partitions, 7 types differ (relay_sites / reset_pin_relay / hard_cores / internal_stations) + clock.core_input_lockup; r002t kit running on epyc10 to diff abstracts and route.v.
 - 2026-12-06 23:39 PST HOST-UP epyc13 after 5 min
+- 2026-12-06 23:39 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS e1f54f214f s81/place/FLOW kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues N: 1 item(s), no RESULT/ACK from FABLE-FIX-S81-COL in 11500 min: col_h10_r0_p4__t1__pv07945c1e. COORD: start or assign a lane for this class; this relay does not repeat (class e1f54f214f).
