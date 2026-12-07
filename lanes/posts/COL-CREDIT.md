@@ -19,3 +19,10 @@
 - 2026-12-07 00:35 PST [watch] representative spine: SUBMITTED h9r2c609 08:32:52
 - 2026-12-07 00:35 PST [watch] representative spine: KIT_READY h9r1c4a4
 - 2026-12-07 00:35 PST [watch] representative spine: SUBMITTED h9r1c4a4 08:33:00
+- 2026-12-07 00:45 PST [watch] representative spine: KIT_READY h9r2c1f0
+- 2026-12-07 00:45 PST [watch] representative spine: SUBMITTED h9r2c1f0 08:43:04
+- 2026-12-07 00:45 PST [watch] representative spine: KIT_READY h9r2c48a
+- 2026-12-07 00:45 PST [watch] representative spine: SUBMITTED h9r2c48a 08:43:11
+- 2026-12-07 00:45 PST [watch] representative spine: KIT_READY h9r2c116
+- 2026-12-07 00:45 PST [watch] representative spine: SUBMITTED h9r2c116 08:43:18
+- 2026-12-07 00:45 PST [watch] column wave: {'RUNNING': 127, 'FAIL': 51, 'ENQUEUED': 18, 'CANCELLED': 6} running stages [('place', 99), ('gen', 12), ('gen_lint', 8), ('kit_rtl', 4), ('preflight', 4)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 40), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 9), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
