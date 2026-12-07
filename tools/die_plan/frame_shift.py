@@ -205,7 +205,8 @@ def shifted_base(braw, raw, path=None):
         if cut_rekey or any(old != new for old, new in common_names):
             try:
                 import rigid_refloor as R
-                ren = R.tap_renames(braw["partition_types"], out["partition_types"], out, tn, (dx, 0.0))
+                context = {"old_raw": braw, "plan_path": path} if clock.get("tap_recentre") else {}
+                ren = R.tap_renames(braw["partition_types"], out["partition_types"], out, tn, (dx, 0.0), **context)
                 uniform_rekey = all(ren.get(old, old) == new for old, new in common_names)
                 if ren and (cut_rekey or uniform_rekey):
                     fn = lambda x, ren=ren: R.TAP_REF_RE.sub(lambda mm: ren.get(mm.group(0), mm.group(0)), x)  # noqa: E731
