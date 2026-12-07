@@ -88104,3 +88104,5 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
   Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, held at COORD request pending owner SRAM ruling. epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
   setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
 - 2026-12-06 20:13 PST HOST-DOWN epyc10 since 12-07 04:11 UTC: Connection to 185.8.107.162 port 22 timed out
+- 2026-12-07T04:13:27Z [watch epyc7] h9r0b2: 2_floorplan.odb written 04:12:36 (/srv/opentallas-scratch2/claude/SPINE-HARDCORE/h9r0b2/kit/gen/ot_s81_spine_h9r0b2__t1/run/results/asap7/dp_ot_s81_spine_h9r0b2__t1/base/2_floorplan.odb)
+- 2026-12-07T04:13:27Z [watch epyc7] h9r0c: 2_floorplan.odb written 04:11:46 (/srv/opentallas-scratch2/claude/SPINE-HARDCORE/h9r0c/kit/gen/ot_s81_spine_h9r0c__t1/run/results/asap7/dp_ot_s81_spine_h9r0c__t1/base/2_floorplan.odb)
