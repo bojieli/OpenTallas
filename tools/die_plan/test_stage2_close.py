@@ -528,3 +528,11 @@ def test_wait_for_memory_holds_until_the_host_has_it():
     assert S2.wait_for_memory(64, poll_s=60, read=lambda: next(seq), sleep=slept.append) == 120 and slept == [60, 60]
     assert S2.wait_for_memory(64, poll_s=60, max_s=120, read=lambda: 1.0, sleep=slept.append) == 120      # gives up, lets the step try
     assert S2.wait_for_memory(64, read=lambda: None) == 0
+
+
+def test_route_exit_note_names_the_kill_and_keeps_it_retryable(tmp_path):
+    note = HR.route_exit_note(137, "MemTotal: 1 kB\nMemAvailable:   52428800 kB\n")
+    assert note == "rc 137 SIGKILL (memory kill or docker kill); host MemAvailable 50 GB"
+    (tmp_path / "ins").mkdir()
+    (tmp_path / "ins" / "route.log").write_text("Completing 30%%\nOT_HEI_ROUTE_EXIT %s\n" % note)
+    assert S2.killed_route(dict(why="incremental route failed (ins/route.log)"), tmp_path)

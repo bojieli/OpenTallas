@@ -408,6 +408,14 @@ def run(cmd, log=None, dry=False, **kw):
     return subprocess.run(cmd, **kw).returncode
 
 
+def route_exit_note(rc, meminfo):
+    """why the router's container stopped (a kill leaves no line in its own log): exit status + host memory just after it"""
+    what = {0: "ok", 137: "SIGKILL (memory kill or docker kill)", 143: "SIGTERM (earlyoom / stop)", 139: "SIGSEGV", 134: "abort",
+            125: "docker daemon error"}.get(rc, "error")
+    m = [ln.split() for ln in meminfo.splitlines() if ln.startswith("MemAvailable:")]
+    return "rc %s %s; host MemAvailable %s GB" % (rc, what, int(m[0][1]) // 1048576 if m else "?")
+
+
 def signoff_cmd(rt, base, kit, name, out, image):
     return [sys.executable, "-I", str(rt / "tools/die_plan/signoff.py"), "run", "--base", str(base), "--kit", str(kit),
             "--sdc", str(kit / "constraint.sdc"), "--name", name, "--corners", "tt,ff", "--margin-policy", "nominal",
@@ -562,8 +570,12 @@ def main(argv=None):
     (out / "ins" / "route").mkdir(exist_ok=True)
     env = ["-e", "OT_HEI_IN=/out/ins.odb", "-e", "OT_HEI_CELLS=/out/hold_eco_internal_cells.tsv", "-e", "OT_HEI_OUT=/out/route",
            "-e", "OT_HEI_LIBS=/out/libs.txt", "-e", "OT_HEI_PG_DIR=/work", "-e", "OT_HEI_THREADS=%d" % a.threads]
-    run(common + ["-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + env
-        + [a.image, OPENROAD, "-no_init", "-exit", "/ro/hold_eco_internal_route.tcl"], out / "ins" / "route.log")
+    route_rc = run(common + ["-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + env
+                   + [a.image, OPENROAD, "-no_init", "-exit", "/ro/hold_eco_internal_route.tcl"], out / "ins" / "route.log")
+    note = route_exit_note(route_rc, Path("/proc/meminfo").read_text())
+    res["limits"]["route_exit"] = note
+    with open(out / "ins" / "route.log", "a") as fh:
+        fh.write("\nOT_HEI_ROUTE_EXIT %s\n" % note)
     routed2 = out / "ins" / "route" / "hei_routed.odb"
     if not routed2.is_file() or "OT_HEI_ROUTE_DONE" not in (out / "ins" / "route.log").read_text():
         return finish(3, "incremental route failed (ins/route.log)")
