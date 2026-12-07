@@ -92184,3 +92184,51 @@ STATE CODEX3-HEADCLK. East R original Stage 1 route export verified then reclaim
 - 2026-12-07 01:05 PST STATE. Baseline Stage 1 export maintained at verified epyc8 baseline_routed_replica. Final baseline router DRC 56, fresh advisory 2028, exact packed all-layer shorts 0. EXTRACTED at 833 ps TT setup -483.31 ps/TNS -13755.71 ps and FF internal hold -27.588459 ps/215 negative endpoints, 170 exact tap sites and 460 measured rows each corner. Active bounded DRT epyc9 G3 oth-ubuntu-4052361-1796619797 now in iteration 1 and epyc10 maze oth-ubuntu-3435297-1796631509 in iteration 0. epyc8 HSL oth-ubuntu-3021091-1796615559 reached detailed-placement improvement. Current paused placement scopes include epyc9 SRAM-clear oth-ubuntu-1399734-1796614960, epyc10 native oth-ubuntu-1088594-1796607489, epyc8 PCC oth-ubuntu-3217343-1796615738, full-data oth-ubuntu-321817-1796616859 and combined oth-ubuntu-575158-1796617076. Active epyc13 migrations PCC oth-ubuntu-1048531-1796631347 and scalar-reset oth-ubuntu-1385801-1796631960 observed frozen mid-transfer, with both verified epyc8 source checkpoints held for completion. Next watch automatic resumes and qualify first new exported final ODB. No new final DRC or timing.
 - 2026-12-07 01:05 PST HOST-REPORT 2026-12-07 01:05 | tolera L67.21/112 units0 free1132G | loved- L42.22/96 units88 free4954G | outgoi L64.87/96 units112 free3662G | renewe L100.39/96 units91 free4592G | civil- L105.51/96 units80 free3795G | mighty L97.90/96 units103 free3813G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-07 01:05 PST BLOCKER+STATE [S81-WIDEN -> COORD] (1) M9 KIT arm for S81 is refused by gen, fail closed: "M9 grant refused (PLAN-READERS-1): layer_budget.type_m9_grant.guide is not set ... every type tap pin sits on M9" (intel2 S81-WIDEN/arms/x4m9_dsdv_slice_lepw_mu_C__t1/spec/abs_inputs.log). It needs the die clock route guides; I did not override it. M9 numbers stay discriminator-only (they omit the die M9 clock). (2) x4/x10 eng in synth, lepw and lepe_nh_mus in gen_lint; serdes t12/t14/t4 and bk_sel failed gen "PG domain phy_* holds no macro" -> domains moved with the grown shore types, binds x4p/x10p running. (3) p4 column (col100f and colx4) fails gen on the collector sidecar (not regenerated after reset re-pick): not built.
+- 2026-12-07 01:05 PST WATCH [S81-SERDES-SEQHOST]
+    epyc7 2026-12-07T08:53:01Z dsdv_slice_c1x_C__t1: pg jog staged before floorplan
+    epyc7 2026-12-07T08:55:02Z dsdv_slice_c1x_C__t1: pg jog staged before floorplan
+    epyc7 2026-12-07T08:57:03Z dsdv_slice_c1x_C__t1: pg jog staged before floorplan
+    epyc7 2026-12-07T08:59:03Z dsdv_slice_c1x_C__t1: pg jog staged before floorplan
+    epyc7 2026-12-07T09:01:03Z dsdv_slice_c1x_C__t1: pg jog staged before floorplan
+    epyc7 2026-12-07T09:03:04Z dsdv_slice_c1x_C__t1: pg jog staged before floorplan
+    epyc7 2026-12-07T09:05:04Z dsdv_slice_c1x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:45:43Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:45:43Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:45:43Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:47:44Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:47:44Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:47:44Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:49:45Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:49:45Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:49:45Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:51:45Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:51:45Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:51:45Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:53:46Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:53:46Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:53:46Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:55:47Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:55:47Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:55:47Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:57:48Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:57:48Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:57:48Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:59:49Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T08:59:49Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T08:59:49Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T09:01:50Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T09:01:50Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T09:01:50Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T09:03:50Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T09:03:50Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T09:03:51Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:47:00Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:49:00Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:51:01Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:53:01Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:55:02Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:57:03Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T08:59:03Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T09:01:04Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T09:03:04Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T09:05:05Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
