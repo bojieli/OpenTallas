@@ -1,0 +1,5 @@
+ot-run: epyc8          admits     1 GB (avail 123, reserve 0, fresh 0, peak 873.9, headroom 0, waiters 7/328 GB, oldest 6.3 h) load 377/96 running 113 disk 3578 GB 
+ot-run: -> epyc8 (will queue: admits 1 GB < 12 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/484f4aaf1693 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-1275991-1796629587 after 1 s
+ot-run: RAN on epyc8 (unit oth-ubuntu-1275991-1796629587): exit 0
