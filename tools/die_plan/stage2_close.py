@@ -363,6 +363,10 @@ def reroute_fork(kit, base, sd, acl, n, launch=True):
 
 def run(a):
     os.environ.setdefault("OT_HEAVY_STAGE", "2")            # every container of this driver starts at stage-2 CPU priority
+    if not a.no_docker_check and subprocess.run(["docker", "ps", "-q"], capture_output=True).returncode:
+        # no S2CLOSE.json: the block was not judged, the scan queues it again
+        print("S2CLOSE 3 docker is not reachable from this process (group / socket): nothing ran", flush=True)
+        return 3
     kit, base = Path(a.kit).resolve(), Path(a.base).resolve()
     out = Path(a.out).resolve() if a.out else kit / "s2close"
     out.mkdir(parents=True, exist_ok=True)
@@ -484,6 +488,7 @@ def main(argv=None):
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
     r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="clock,pads,register")
     r.add_argument("--sign-image", default="openroad/orfs:latest")
+    r.add_argument("--no-docker-check", action="store_true")
     r.add_argument("--no-reroute", action="store_true", help="register step: build the fork but do not start its route")
     r.add_argument("--clock-first", action="store_true", help="try the clock offsets before any hold pad (default: only when pads cannot pay or setup fails)")
     p = sp.add_parser("plan")

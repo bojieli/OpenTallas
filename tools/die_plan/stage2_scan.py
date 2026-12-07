@@ -10,7 +10,7 @@ every other routed kit that still has its database: kits generated before, priva
 A kit qualifies when it has  KIT/config.mk  and  KIT/run/results/<platform>/<design>/base/{6_final.odb | 5_route.odb}  and
   * no KIT/s2close/S2CLOSE.json (stage 2 already ran on this database) and no live stage2_queue.sh / stage2_close.py of this kit,
   * its newest signoff.json is not SIGNED (nothing to close),
-  * it is not a test / gate scratch tree (pytest, popen-gw, mq-gate, GATE-HOLES, /tmp/).
+  * it is not a test / gate scratch tree (pytest, popen-gw, mq-gate, GATE-HOLES, /tmp/) or a hand arm of the AUTO-CLOSE lane.
 Prints one line per kit: QUEUED / SKIP <reason>.  Exit 0.
 """
 import argparse
@@ -22,7 +22,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCRATCH = re.compile(r"(pytest|popen-gw|/mq-gate/|/mq1/|GATE-HOLES|/tmp/|/tmp[a-z0-9_]{6,}/|\.push-tmp|/lanes-wt/|/PG-AUDIT/)")
+SCRATCH = re.compile(r"(pytest|popen-gw|/AUTO-CLOSE/|/mq-gate/|/mq1/|GATE-HOLES|/tmp/|/tmp[a-z0-9_]{6,}/|\.push-tmp|/lanes-wt/|/PG-AUDIT/)")
 DEFAULT_ROOTS = ("/srv/opentallas-scratch2/claude", "/srv/opentallas-scratch3/claude", "/srv/opentallas-scratch/claude")
 
 

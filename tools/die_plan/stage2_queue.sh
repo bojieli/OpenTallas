@@ -19,6 +19,12 @@ fi
 MEM=${2:-48}; TH=${3:-16}; POLL=${OT_STAGE2_POLL_S:-120}
 HERE=$(cd "$(dirname "$0")" && pwd)
 cd "$K" || exit 2
+# a holder started from a systemd --user timer can lack the docker group of a login shell (epyc9 12-06: "permission denied while trying to
+# connect to the docker API", every step failed in seconds): take the group through sg when that is what is missing
+if [ -z "${OT_S2Q_SG:-}" ] && ! docker ps -q >/dev/null 2>&1 && command -v sg >/dev/null 2>&1 && sg docker -c "docker ps -q" >/dev/null 2>&1; then
+  export OT_S2Q_SG=1
+  exec sg docker -c "$(printf '%q ' bash "$0" "$@")"
+fi
 B=$(ls -d "$K"/run/results/*/*/base 2>/dev/null | head -1)
 if [ -z "$B" ] || { [ ! -f "$B/6_final.odb" ] && [ ! -f "$B/5_route.odb" ]; }; then echo "STAGE2-QUEUE no routed database under $K/run/results"; exit 2; fi
 N=$(basename "$(dirname "$B")")

@@ -395,3 +395,20 @@ def test_tcl_final_trim_replaces_the_fatal_overshoot():
     s = TCL.read_text()
     assert "S2_OVERSHOOT_LEFT" not in s and "final trim" in s and "min_exceeds $nmin over $nover" in s
     assert "OT_STAGE2_POST" in (HERE / "stage2_queue.sh").read_text() and "--first-signoff $K/signoff" not in (HERE / "stage2_queue.sh").read_text()
+
+
+def test_queue_takes_the_docker_group_and_driver_refuses_without_docker(tmp_path):
+    import stage2_scan as SC
+    q = (HERE / "stage2_queue.sh").read_text()
+    assert 'exec sg docker -c' in q and q.index("sg docker") < q.index("until ot_s2_ready")
+    assert not SC.decide("/s/claude/AUTO-CLOSE/t74/kit", True, False, None, False)[0]
+    b = tmp_path / "bin"; b.mkdir()
+    (b / "docker").write_text("#!/bin/bash\nexit 1\n"); (b / "docker").chmod(0o755)
+    import os
+    old = os.environ["PATH"]
+    os.environ["PATH"] = "%s:%s" % (b, old)
+    try:
+        rc = S2.main(["run", "--kit", str(tmp_path), "--base", str(tmp_path), "--name", "n", "--out", str(tmp_path / "o")])
+    finally:
+        os.environ["PATH"] = old
+    assert rc == 3 and not (tmp_path / "o" / "S2CLOSE.json").exists()
