@@ -94991,3 +94991,4 @@ FAILED [AUTOPILOT d4f0c91cafac] 2026-12-07 07:13:10 PST AUTOPILOT -> KIT-WAVE-12
   - epyc10 pid 1873687 99 h lane SVC-SCHED (last post 77 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=""; while true; do s=$(grep -hE "^ARM .* 
   - epyc10 pid 3843607 98 h lane SVC-SCHED (last post 77 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=$(grep -hE "^ARM .* seed" sx_arms_L.log |
 ## EXTRACTED | 2026-12-07 15:17:11Z
+- 2026-12-07 07:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
