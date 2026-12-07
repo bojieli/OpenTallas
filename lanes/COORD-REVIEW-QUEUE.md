@@ -89820,3 +89820,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
     epyc10 2026-12-07T06:13:41Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
     epyc10 2026-12-07T06:15:44Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
     epyc10 2026-12-07T06:17:47Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+- 2026-12-06 22:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81 owner] s81/col_h10_r2__t1__cl1f5d6c2a__pvec003743 signed but not counted for 2.0 h: missing gate archive key (no AGIdock archive / INDEX row) (epyc13:/srv/opentallas-scratch2/claude/CODEX3-COLREP/bft10_repair_export/signoff/signoff.json ABUTMENT ot_s81_bftilex1,ot_s81_etilex4,ot_s81_spine_h10r2l1x1 | e); table lanes/UNCOUNTED-SIGNED.md
