@@ -1239,7 +1239,7 @@ LEAF-HIDD			-	2026-12-04 19:51	dead	COORD	no heartbeat, no recent distinct post 
 LEAF-REFLOOR			-	2026-12-05 11:39	dead	COORD	no heartbeat, no recent distinct post or job
 LEAF-ROUTE-CBC			-	2026-11-23 07:16	dead	COORD	no heartbeat, no recent distinct post or job
 LEAF-VIEWEOL			-	2026-12-04 03:02	dead	COORD	no heartbeat, no recent distinct post or job
-LEAF-VP			-	2026-12-06 18:23	dead	COORD	pinned dead since 2026-12-05 19:20 (post/job activity not trusted)
+LEAF-VP			-	2026-12-07 04:05	dead	COORD	pinned dead since 2026-12-05 19:20 (post/job activity not trusted)
 LEAF-VP2			-	2026-12-06 18:54	dead	COORD	no heartbeat, no recent distinct post or job
 LEC-HDMESH			-	2026-11-26 16:16	dead	COORD	no heartbeat, no recent distinct post or job
 LEC-R2			-	2026-11-26 17:45	dead	COORD	no heartbeat, no recent distinct post or job
