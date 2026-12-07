@@ -90073,3 +90073,4 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
  (3) hub any-plan rows need a readable record (3 HBM rows without any file drop, no unit change).
  (4) hub count: any 653 -> 643 on the same data = 10 module-named units of already signed types were counted twice. main takes the hub tile-composed rules. NOT unified: main judges INDEX records (1361 rows vs 1408), main/hub merged_drc_gate differ (latest verdict vs any FAIL), hub count_alias tables absent from main.
  (5) open units handed to S81-DISPATCH, QC-PUB/QC, KV-PLAN, KV-ROUTE, HEAD-DECKFIX2.
+- 2026-12-06 22:47 PST [S81-WIDEN watch tolerant-swine] BLOCK bind x4: BIND_RC 1; bind: TYPE_RECEIPT PARTIAL (6 types refused, 397 clean) BIND_ALL_ERRORS 11 error(s) on 6 type(s); classes EMIT=6, RESET_ANCHOR=5; full list /srv/opentallas-scratch2/claude/S81-WIDEN/bind_x4/bind/bind_errors_all.json  (intel2 /srv/opentallas-scratch2/claude/S81-WIDEN/bind_x4/bind.log)
