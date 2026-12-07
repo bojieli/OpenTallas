@@ -89499,3 +89499,4 @@ AGIdock contents; code paths of review_before_route, AUTO-REVIEW-HELD and the fa
  crop slectl/C6 (live, log 21:59): GRT=fresh, overflow pending iter0=- per-iter=[] last=""
  full su19_p/gen/slw_su_c__cl19bb38ef step=2_4_floorplan_pdn.tmp.log 21:59 grt_overflow=- drt="-" gp="" err="" client-live
  full slectl_p/gen/sle_ctl__cla4f6f12f step=2_1_floorplan.tmp.log 22:00 grt_overflow=- drt="-" gp="" err="" client-live
+- 2026-12-06 22:00 PST SMELL [SMELL-WATCH -> SPINE-HARDCORE; cc COORD] 1 kit-class(es): kit 4_1_cts [CTS] epyc7: post-CTS setup -136 ps (< -100); post-CTS hold -321 ps (< -50); render epyc7:/srv/opentallas-scratch2/claude/SPINE-HARDCORE/h9r0b2/kit/gen/ot_s81_spine_h9r0b2__t1/smell_review/4_1_cts-1206-2200PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
