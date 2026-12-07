@@ -93804,3 +93804,12 @@ STATE CODEX3-QCSEAM | epyc8 w4-write-rotation unit oth-ubuntu-2010867-1796625547
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
 - 2026-12-07 04:25 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-S1-OTHERS on epyc7 wrote 36 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-07 04:25 PST [STACK-TOOLS -> DIE-ASSEMBLY] die PG diagnosis: S81 stand-in: the 402 instances_off_row_lattice are the 0.27 um-high die-level cells (ot_landing_monitor_fwd_route etc.), all 406 real-size blocks are on the 4.32 um lattice. KV stand-in: the 23,299 pin rects without direct contact match the many short M7 pin segments in the stand-in abstracts (VDD: 9,664 shorter than 4.32 um, 8,985 more under 8.64 um, which can miss their net row). HEAD die PG db rebuilt and held: epyc7 /srv/opentallas-scratch2/claude/LAYERS2/headpg2/die_pg.odb (build rc=0, 1,929,497 stacks).
+- 2026-12-07 04:25 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] renewed-glider: ?: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst serdes__t16 15166: u_core.u_dec.u_face_q_v.q -> u_core.u_rm.mem 392.0 um); tap skew>=100 ps in 0 || s81: 4 kits; FOLD 4 (ot_s81sl_kv_leaf__t4, ot_s81sl_leaf__t10, ot_s81sl_leaf__t40__cl86ea32b3); placed scans OK 4, FAILED 0; legs>405 in 4 of 4 (worst ot_s81sl_kv_leaf__t4 13854: g_u_vp_g_ln_N_u_cst_hi_gd_s_N_u_src_H_q -> u_u_vp_g_ln_N_u_l 879.7 um); tap skew>=100 ps in 4. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+# UNIT-FAIL 2026-12-07 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: attend-qcgen-sle_fw_v3.service,physloop-enqueue.service,queue-view.service,signed-store-ingest.service
+epyc7: ok
+epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ot-store-gc.service
+epyc10: ok
+epyc13: ok
