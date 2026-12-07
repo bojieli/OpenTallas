@@ -1,0 +1,1 @@
+- 2026-12-06 20:48 PST DONE [COORD-MOVE] ot-push-main otpush-tolerant-swine-1163945 on tolerant-swine: rc=0 after 1256 s, ended 20:48:54, log /srv/opentallas-scratch2/claude/COORD-MOVE/push.out, cmd: ot-push-main 
