@@ -1,0 +1,9 @@
+ot-run: epyc10         admits     0 GB (avail 77, reserve 0, fresh 0, peak 528.5, headroom 0, waiters 7/182 GB, oldest 0.6 h) load 365/96 running 81 disk 4079 GB 
+ot-run: -> epyc10 (will queue: admits 0 GB < 6 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/4c8e10f49da3 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-3171343-1796602108 after 5 s
+GDS_NORMALIZED bytes=1348599516 records=139460800 timestamp_records=973
+c43dca13f01ada1e7731ece3bb16157039e6198aacebf732df0b700ea65712ac  -
+1066da25a456d93cf9526f1ad9d82cb6df625d3e9348e096d1641351400db715  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-t74/evidence/merged.xRXjtBkk/merged/parent_cells.json
+d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9  /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/frozen-t74/evidence/merged.xRXjtBkk/merged/beol.lydrc
+ot-run: RAN on epyc10 (unit oth-ubuntu-3171343-1796602108): exit 0

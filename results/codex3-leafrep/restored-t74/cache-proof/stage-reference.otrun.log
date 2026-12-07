@@ -1,0 +1,6 @@
+ot-run: PREFLIGHT WARN: the command names 1 path(s) present on no candidate host (epyc10): /srv/opentallas-scratch2/claude/CODEX2-LEAF74/evidence/merged.bHCEdiLS/merged/win (an input deleted or on another host? fine if the job writes it)
+ot-run: epyc10         admits     0 GB (avail 53, reserve 0, fresh 0, peak 543.1, headroom 0, waiters 6/164 GB, oldest 0.7 h) load 369/96 running 81 disk 4079 GB 
+ot-run: -> epyc10 (will queue: admits 0 GB < 8 GB)
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/4c8e10f49da3 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on civil-redfish as oth-ubuntu-3203888-1796602198 after 1 s
+ot-run: RAN on epyc10 (unit oth-ubuntu-3203888-1796602198): exit 0
