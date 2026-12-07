@@ -11,6 +11,7 @@ CODEX3-HEADCLK			codex:HEADCLK	2026-12-07 01:32	dead	COORD	no heartbeat, no rece
 CODEX3-KVEA			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-KVPVROW			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-QCNODE			codex:QCNODE	2026-12-07 05:28	dead	COORD	no heartbeat, no recent distinct post or job
+CODEX3-QCSEAM			codex:QCSEAM	2026-12-07 06:35	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-SERDES			codex:SERDES	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-SVCRT			codex:SVCRT	2026-12-07 02:24	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-TILES			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
@@ -21,6 +22,7 @@ DIECLK			-	2026-12-06 08:46	dead	COORD	no heartbeat, no recent distinct post or 
 DIECLK2			-	2026-12-06 13:10	dead	COORD	no heartbeat, no recent distinct post or job
 DSDV-PG			-	2026-12-06 18:40	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-UTIL	FLEET		-	2026-12-06 11:00	dead	COORD	no heartbeat, no recent distinct post or job
+FLEET-WATCH-1015	FLEET		-	2026-12-07 06:18	dead	COORD	no heartbeat, no recent distinct post or job
 FLOW-RESUME			-	2026-12-06 10:30	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-DECKFIX	HEAD		-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-HL8	HEAD		-	2026-12-06 19:26	dead	COORD	no heartbeat, no recent distinct post or job
@@ -243,7 +245,7 @@ CODEX-F			-	2026-12-05 09:17	dead	COORD	no heartbeat, no recent distinct post or
 CODEX-FLEET-COLLECTION	FLEET		-	2026-11-17 00:02	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-FLEET	FLEET		-	2026-11-26 20:10	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-G			-	2026-12-05 08:38	dead	COORD	no heartbeat, no recent distinct post or job
-CODEX-G3			-	2026-12-06 05:56	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
+CODEX-G3			-	2026-12-07 12:59	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-GATE-FIXTURES			-	2026-11-17 04:54	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-H			-	2026-12-05 08:52	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-H2			-	2026-12-05 16:35	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1484,6 +1486,7 @@ QC-DRT-1116	QC		-	2026-11-16 01:45	dead	QC-PUB	no heartbeat, no recent distinct 
 QC-DRT-ECO-R2	QC		-	2026-12-04 21:55	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-DRT-LAYERS	QC		-	2026-11-25 07:50	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-DRT-TAIL	QC		-	2026-11-25 23:25	dead	QC-PUB	no heartbeat, no recent distinct post or job
+QC-DRTMASS	QC		-	2026-12-07 06:32	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-DUP-KITS	QC		-	2026-11-25 05:34	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-ECOSTOP-FEFW	QC		-	2026-11-26 00:46	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-F16-PRODUCER	QC		-	2026-11-24 05:28	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -1792,6 +1795,7 @@ REVIEW-R14-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R15-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R16-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R17-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
+REVIEW-R18-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R4-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R5-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R6-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
