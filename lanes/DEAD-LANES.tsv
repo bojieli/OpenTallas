@@ -10,17 +10,21 @@ COL-PLAN2			-	2026-12-06 14:10	dead	COORD	no heartbeat, no recent distinct post 
 COUNT-INTEG-2			-	2026-12-06 14:51	dead	COORD	no heartbeat, no recent distinct post or job
 DIECLK			-	2026-12-06 08:46	dead	COORD	no heartbeat, no recent distinct post or job
 DIECLK2			-	2026-12-06 13:10	dead	COORD	no heartbeat, no recent distinct post or job
+DSDV-PG			-	2026-12-06 18:40	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-UTIL	FLEET		-	2026-12-06 11:00	dead	COORD	no heartbeat, no recent distinct post or job
 FLOW-RESUME			-	2026-12-06 10:30	dead	COORD	no heartbeat, no recent distinct post or job
 HICHAIN-DESIGN			-	2026-12-06 07:45	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-R	KV		-	2026-12-06 15:38	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-S	KV		-	2026-12-06 11:34	dead	COORD	no heartbeat, no recent distinct post or job
+KV-EA2	KV		-	2026-12-06 19:00	dead	COORD	no heartbeat, no recent distinct post or job
+KV-EC	KV		-	2026-12-06 18:55	dead	COORD	no heartbeat, no recent distinct post or job
 KV-PAIR2	KV		-	2026-12-06 07:15	dead	COORD	no heartbeat, no recent distinct post or job
 KV-PC-HUB	KV		a1790b0b836bcd5ca	2026-12-06 10:05	dead	COORD	no heartbeat, no recent distinct post or job
 KV-PVALIGN-G	KV		-	2026-12-06 08:10	dead	COORD	no heartbeat, no recent distinct post or job
 KV-PVALIGN	KV		-	2026-12-06 09:54	dead	COORD	no heartbeat, no recent distinct post or job
 KV-PVFIX	KV		-	2026-12-06 16:50	dead	COORD	no heartbeat, no recent distinct post or job
 KV-REFLOOR	KV		-	2026-12-06 08:10	dead	COORD	no heartbeat, no recent distinct post or job
+KV-RESET	KV		-	2026-12-06 18:55	dead	COORD	no heartbeat, no recent distinct post or job
 LAUNCH-RECONCILE			-	2026-12-06 07:23	dead	COORD	no heartbeat, no recent distinct post or job
 LEC-NEW			-	2026-12-06 07:11	dead	COORD	no heartbeat, no recent distinct post or job
 LI-AUDIT			-	2026-12-06 07:40	dead	COORD	no heartbeat, no recent distinct post or job
@@ -28,6 +32,7 @@ LI-RESETORIGIN			-	2026-12-06 09:25	dead	COORD	no heartbeat, no recent distinct 
 PAIR-ELASTIC			-	2026-12-06 16:29	dead	COORD	no heartbeat, no recent distinct post or job
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent distinct post or job
 PV-ELASTIC-KITS-wt			-	2026-12-06 08:07	dead	COORD	no heartbeat, no recent distinct post or job
+QC-INTEGRATOR	QC		-	2026-12-06 18:29	dead	QC-PUB	no heartbeat, no recent distinct post or job
 REDESIGN-COL			-	2026-12-05 16:50	dead	COORD	no heartbeat, no recent distinct post or job
 RETIRE-FIX			-	2026-12-06 12:17	dead	COORD	no heartbeat, no recent distinct post or job
 RTLSTAGES			-	2026-12-06 09:44	dead	COORD	no heartbeat, no recent distinct post or job
@@ -42,6 +47,7 @@ CLK-REBAL			a701eb4aa8e3d5039	2026-12-06 17:00	dead	COORD	no heartbeat, no recen
 CODEX-BINDRIDER			codex:BINDRIDER	2026-12-06 11:39	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-BINDRIDER			codex:BINDRIDER		dead	COORD	no heartbeat, no recent distinct post or job
 COL-BFT			a23a32de5a50a4f2d	2026-12-05 18:53	dead	COORD	no heartbeat, no recent distinct post or job
+LATCH-FLOP			af53a4839e0fe179e	2026-12-06 18:47	dead	COORD	no heartbeat, no recent distinct post or job
 MDRC-ABSTRACT			a332cd70922eddbc1	2026-12-05 09:50	dead	COORD	no heartbeat, no recent distinct post or job
 NEARMISS			a573a8d6f155b2406	2026-12-06 04:55	dead	COORD	no heartbeat, no recent distinct post or job
 RT-QUAL-R3			a452cd6f293b9fdda		dead	COORD	no heartbeat, no recent distinct post or job
@@ -189,7 +195,7 @@ CLOSURE-STRATEGY-2100			-	2026-11-16 19:14	dead	COORD	no heartbeat, no recent di
 CODEX-A			-	2026-12-05 08:45	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AA			-	2026-12-05 12:40	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AB			-	2026-12-05 13:18	dead	COORD	no heartbeat, no recent distinct post or job
-CODEX-AC			-	2026-12-07 00:07	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
+CODEX-AC			-	2026-12-07 00:37	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-AD			-	2026-12-05 10:04	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AE			-	2026-12-05 09:56	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-AF			-	2026-12-05 10:17	dead	COORD	no heartbeat, no recent distinct post or job
@@ -257,9 +263,10 @@ CODEX-U			-	2026-12-05 10:20	dead	COORD	no heartbeat, no recent distinct post or
 CODEX-V			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-VISUAL-KV	KV		-	2026-11-26 02:55	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-W			-	2026-12-05 17:19	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
-CODEX-X			-	2026-12-06 23:53	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
+CODEX-X			-	2026-12-07 00:53	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-Y			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-Z			-	2026-12-05 12:09	dead	COORD	no heartbeat, no recent distinct post or job
+CODEX			-	2026-12-06 18:45	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-BFT			-	2026-12-06 04:36	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-COLREP			-	2026-12-05 18:10	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-DSDV			-	2026-12-06 02:01	dead	COORD	no heartbeat, no recent distinct post or job
@@ -301,6 +308,7 @@ COMPOSE-KEYCLASH-R1			-	2026-11-28 19:30	dead	COORD	no heartbeat, no recent dist
 CONG-ARCH			-	2026-12-04 06:33	dead	COORD	no heartbeat, no recent distinct post or job
 COORD-REVIEW-QUEUE			-	2026-11-20 04:07	dead	COORD	no heartbeat, no recent distinct post or job
 COORD-fleetjs			-	2026-12-03 23:33	dead	COORD	no heartbeat, no recent distinct post or job
+COORD			-	2026-12-06 18:19	dead	COORD	no heartbeat, no recent distinct post or job
 CORE-CLK-COMP			-	2026-12-04 00:17	dead	COORD	no heartbeat, no recent distinct post or job
 CORE-ITEM-AUDIT			-	2026-11-22 00:59	dead	COORD	no heartbeat, no recent distinct post or job
 CORE-LIB-LIMITS-1330			-	2026-11-20 17:27	dead	COORD	no heartbeat, no recent distinct post or job
@@ -315,6 +323,7 @@ COSIM-LINK			-	2026-12-05 11:56	dead	COORD	no heartbeat, no recent distinct post
 COUNT-11			-	2026-12-03 20:07	dead	COORD	no heartbeat, no recent distinct post or job
 COUNT-AUDIT-1700			-	2026-11-24 17:25	dead	COORD	no heartbeat, no recent distinct post or job
 COUNT-DIAG-1118			-	2026-11-18 08:26	dead	COORD	no heartbeat, no recent distinct post or job
+COUNT-EXPORT			-	2026-12-06 18:38	dead	COORD	no heartbeat, no recent distinct post or job
 COUNT-INTEG			-	2026-12-05 22:20	dead	COORD	no heartbeat, no recent distinct post or job
 COUNT-LEC-AUDIT			-	2026-11-22 21:21	dead	COORD	no heartbeat, no recent distinct post or job
 COUNT-RULE			-	2026-12-03 23:51	dead	COORD	no heartbeat, no recent distinct post or job
@@ -763,7 +772,6 @@ FLEET-OPS	FLEET		-	2026-11-25 18:24	dead	COORD	no heartbeat, no recent distinct 
 FLEET-R2	FLEET		-	2026-12-02 12:19	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-R3	FLEET		-	2026-12-04 02:12	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-REAP	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
-FLEET-TRIAGE	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-1400	FLEET		-	2026-11-20 16:09	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-1630	FLEET		-	2026-11-20 20:12	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-2000	FLEET		-	2026-11-21 05:49	dead	COORD	no heartbeat, no recent distinct post or job
@@ -981,6 +989,7 @@ HOTSPOT-CENSUS			-	2026-11-23 05:41	dead	COORD	no heartbeat, no recent distinct 
 HOURLY-WRITEUP-R3			-	2026-11-21 07:13	dead	COORD	no heartbeat, no recent distinct post or job
 HOURLY-WRITEUP-R5			-	2026-11-23 04:10	dead	COORD	no heartbeat, no recent distinct post or job
 HOUSEKEEP			-	2026-12-06 11:39	dead	COORD	no heartbeat, no recent distinct post or job
+HOUSEKEEP2			-	2026-12-06 18:53	dead	COORD	no heartbeat, no recent distinct post or job
 HUB-DISK			-		dead	COORD	no heartbeat, no recent distinct post or job
 HUB-LIGHT			-	2026-12-05 22:39	dead	COORD	no heartbeat, no recent distinct post or job
 HUB-POST-SPEED			-	2026-11-24 01:14	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1066,6 +1075,7 @@ KV-DIEPLAN-F	KV		-	2026-12-05 18:39	dead	COORD	no heartbeat, no recent distinct 
 KV-DIEPLAN-H	KV		-	2026-12-05 21:28	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-I	KV		-	2026-12-06 06:27	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-K	KV		-	2026-12-06 03:42	dead	COORD	no heartbeat, no recent distinct post or job
+KV-DIEPLAN-N	KV		-	2026-12-06 18:52	dead	COORD	no heartbeat, no recent distinct post or job
 KV-EA	KV		-	2026-12-05 22:10	dead	COORD	no heartbeat, no recent distinct post or job
 KV-EFAULT-EQ	KV		-	2026-11-17 21:36	dead	COORD	no heartbeat, no recent distinct post or job
 KV-ETAP-REBASE	KV		-	2026-11-25 04:49	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1224,6 +1234,7 @@ LEAF-REFLOOR			-	2026-12-05 11:39	dead	COORD	no heartbeat, no recent distinct po
 LEAF-ROUTE-CBC			-	2026-11-23 07:16	dead	COORD	no heartbeat, no recent distinct post or job
 LEAF-VIEWEOL			-	2026-12-04 03:02	dead	COORD	no heartbeat, no recent distinct post or job
 LEAF-VP			-	2026-12-06 18:23	dead	COORD	pinned dead since 2026-12-05 19:20 (post/job activity not trusted)
+LEAF-VP2			-	2026-12-06 18:54	dead	COORD	no heartbeat, no recent distinct post or job
 LEC-HDMESH			-	2026-11-26 16:16	dead	COORD	no heartbeat, no recent distinct post or job
 LEC-R2			-	2026-11-26 17:45	dead	COORD	no heartbeat, no recent distinct post or job
 LEC-R3			-	2026-11-30 01:59	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1248,6 +1259,7 @@ LONG-RUN-0315			-	2026-11-20 02:25	dead	COORD	no heartbeat, no recent distinct p
 M7PIN-STRIPE-1116			-	2026-12-03 04:59	dead	COORD	no heartbeat, no recent distinct post or job
 MAIN-TEST-FIX-1121			-	2026-11-21 05:17	dead	COORD	no heartbeat, no recent distinct post or job
 MDRC-EMPTY			-	2026-12-06 01:00	dead	COORD	no heartbeat, no recent distinct post or job
+MDRC-FIX			-	2026-12-06 19:02	dead	COORD	no heartbeat, no recent distinct post or job
 MDRC-PROOF			-	2026-12-05 09:12	dead	COORD	no heartbeat, no recent distinct post or job
 MDRC-RESID			-	2026-12-05 09:54	dead	COORD	no heartbeat, no recent distinct post or job
 MEM-RECLAIM-2200			-	2026-11-20 23:16	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1377,6 +1389,7 @@ PUBLISH-GATE			-	2026-11-26 23:27	dead	COORD	no heartbeat, no recent distinct po
 PUSH-FIX-2300			-	2026-11-20 22:20	dead	COORD	no heartbeat, no recent distinct post or job
 PUSH-TRAIN-0100			-	2026-11-21 00:18	dead	COORD	no heartbeat, no recent distinct post or job
 PV-CONG			-	2026-12-05 14:03	dead	COORD	no heartbeat, no recent distinct post or job
+PV-GROW			-	2026-12-06 18:20	dead	COORD	no heartbeat, no recent distinct post or job
 PV-JSRC			-	2026-12-05 02:08	dead	COORD	no heartbeat, no recent distinct post or job
 PWR-PRECHECK			-	2026-12-06 06:03	dead	COORD	no heartbeat, no recent distinct post or job
 Q1			-	2026-12-02 22:08	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1728,6 +1741,7 @@ REVIEW-R10-1206			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R11-1206			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R12-1206			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R13-1206			-		dead	COORD	no heartbeat, no recent distinct post or job
+REVIEW-R14-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R4-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R5-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R6-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
@@ -1928,6 +1942,7 @@ S81-PUB-R5	S81		-	2026-12-03 17:46	dead	COORD	no heartbeat, no recent distinct p
 S81-PUB-R6	S81		-	2026-12-03 19:49	dead	COORD	no heartbeat, no recent distinct post or job
 S81-PUB-R7	S81		-	2026-12-05 01:26	dead	COORD	no heartbeat, no recent distinct post or job
 S81-PUB	S81		-	2026-12-03 04:55	dead	COORD	no heartbeat, no recent distinct post or job
+S81-QUEUE	S81		-	2026-12-06 18:07	dead	COORD	no heartbeat, no recent distinct post or job
 S81-R0HOP	S81		-	2026-11-30 04:37	dead	COORD	no heartbeat, no recent distinct post or job
 S81-REACH-TAPSPLIT	S81		-	2026-11-25 22:15	dead	COORD	no heartbeat, no recent distinct post or job
 S81-REACH	S81		-	2026-11-26 00:17	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2045,6 +2060,7 @@ TAPBAL-NULL			-	2026-12-05 09:55	dead	COORD	no heartbeat, no recent distinct pos
 TAPKEY-SITE			-	2026-11-24 06:17	dead	COORD	no heartbeat, no recent distinct post or job
 TESTFIX-EPYC11			-	2026-11-23 18:01	dead	COORD	no heartbeat, no recent distinct post or job
 TIER-ROUTED			-	2026-12-06 03:11	dead	COORD	no heartbeat, no recent distinct post or job
+TILES2b			-	2026-12-06 18:23	dead	COORD	no heartbeat, no recent distinct post or job
 TIMING-FUNDAMENTAL			-	2026-12-04 14:20	dead	COORD	no heartbeat, no recent distinct post or job
 TOK-VERIFY-3			-	2026-11-23 07:51	dead	COORD	no heartbeat, no recent distinct post or job
 TOKEN-1121-R2			-	2026-11-21 06:56	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2052,6 +2068,7 @@ TOKEN-1121			-	2026-11-21 05:28	dead	COORD	no heartbeat, no recent distinct post
 TOKEN-R			-	2026-11-21 17:28	dead	COORD	no heartbeat, no recent distinct post or job
 TOKEN-R2			-	2026-11-27 13:21	dead	COORD	no heartbeat, no recent distinct post or job
 TOKEN-TT15			-	2026-11-20 04:04	dead	COORD	no heartbeat, no recent distinct post or job
+TOKEN			-	2026-12-06 18:53	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-AB			-	2026-11-30 06:44	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-ABORT			-	2026-12-06 06:45	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-ADOPTION			-	2026-11-30 03:52	dead	COORD	no heartbeat, no recent distinct post or job
