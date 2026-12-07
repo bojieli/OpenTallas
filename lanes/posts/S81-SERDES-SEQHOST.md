@@ -13,3 +13,5 @@
     epyc9   - stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)
     epyc9 stage1 rc 3
     epyc13 2026-12-07T03:04:14Z dsdv_slice_lepe_mu_C__t1: place ended without 3_place.odb: FAIL_PREFLOOR selrange KILLED (yosys signal, host memory; not a design result)
+- 2026-12-06 19:43 PST WATCH [S81-SERDES-SEQHOST]
+    epyc9 2026-12-07T03:36:27Z bk_sel__t2: place ended without 3_place.odb: FAIL_route make exit 2 (see run_place.log)
