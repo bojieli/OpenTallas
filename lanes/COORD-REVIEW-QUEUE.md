@@ -88910,3 +88910,14 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
   4. sign-off tt/ep_tt.tsv does not list every endpoint: the manual hold ECO refused such ends ("pin not in the TT endpoint dump": hd_serdes u_cmem/wd_in[473], slw_st_a u_pd10_x_hc1_i_160.r[0]/D). Driver now pads them and lets the extracted sign-off decide.
   RUNNING, no extracted result yet (collectors append here when S2CLOSE.json / RESULT.json appears): t74 epyc9 (14 pads inserted 04:26 UTC, incremental route of 25 nets since 04:29 UTC); hd_serdes epyc8 s2close_b (1 pad inserted, route 05:1x UTC), s2close_c (clock only, old sizing), s2close_d (clock first, new); slw_st_a_v1__clb036e152 epyc7 s2close_b (rerun). All at stage-2 CPU priority on hosts at load 4x cores: slow (a 2 GB pair dump took 21 min).
   NOT DONE: no block has passed the extracted proof yet; register step on a routed block only names the ends and runs the autoclose cut loop on the newest pre-route database (untested on a real kit; resume of the route from acl.odb is not wired); KV ec8/ec9 and cl622 not run (no database); the clock step has not been through route + extraction on any block.
+- 2026-12-06 21:13 PST DIED [CODEX2-HEADDIE] ot-run oth-ubuntu-844390-1796523476 on renewed-glider: rc=1 after 96965 s, ended 05:13:54, log /srv/opentallas-scratch2/claude/CODEX2-HEADDIE/full/epyc10.admission, cmd: --hosts epyc10 --priority die --mem 96 --threads 16 --dir /srv/opentallas-scratch2/claude/CODEX2-HEADDIE -- python3 -u full/worker.py 2 | class=CHECKER-RC cause=SHARD_DONE 194 failures ['t25_27'] (finished, exit rc 1: findings or verdict)
+- 2026-12-06 21:13 PST WATCH [QC-WIDEN, arms on intel2:/srv/opentallas-scratch2/claude/QC-WIDEN]
+ su19/a100 slw_su_c__cl19bb38ef step=3_3_place_gp.log 20:36 grt_total_overflow=- drt="-" live
+ su19/a300 slw_su_c__cl19bb38ef step=3_3_place_gp.log 20:59 grt_total_overflow=- drt="-" live
+ su92/a100 slw_su_c__cl92142dac step=3_3_place_gp.log 20:37 grt_total_overflow=- drt="-" live
+ su92/a300 slw_su_c__cl92142dac step=3_3_place_gp.log 21:00 grt_total_overflow=- drt="-" live
+ cbf00s2/b345 cbf_q00_s2 step=3_3_place_gp.tmp.log 21:13 grt_total_overflow=- drt="-" live
+ cbf00s2/b860 cbf_q00_s2 step=2_4_floorplan_pdn.log 21:04 grt_total_overflow=- drt="-" live
+ slectl/a100 sle_ctl__cla4f6f12f step=3_1_place_gp_skip_io.tmp.log 21:13 grt_total_overflow=- drt="-" live
+ slectl/a300 sle_ctl__cla4f6f12f step=2_4_floorplan_pdn.tmp.log 21:10 grt_total_overflow=- drt="-" live
+ coll/a100 coll_core step=2_4_floorplan_pdn.tmp.log 21:08 grt_total_overflow=- drt="-" live
