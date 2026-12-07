@@ -1,0 +1,9 @@
+{
+  "plan_sha256": "684177c4898c77454f4389d63b8810e3a3e1df2b532bd121932eca7cff903b1a",
+  "bind": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_postbind_1206005410/_postbind/out",
+  "type": "cbn_q00__cld7bf7197",
+  "verdict": "PASS",
+  "lines": [
+    "WARN GENDRY-SUMMARY 1 changed type(s) generated dry (1 kit-RTL from the bound RTL), 0 kit-RTL classified not generated, 0 failed; wave kit_rtl mode bind (default for die qwen_compute (kit_wave.json not readable here; every live wave die runs kit_rtl bind/script)); clock-landing /srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qc_start_1106/runtime/zz_sidecar_n46r4_final_preview.json (as-built clock_landing_table (as the wave))"
+  ]
+}
