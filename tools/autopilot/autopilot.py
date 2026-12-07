@@ -2559,8 +2559,41 @@ def stage_admission_tools(source_chain=None, source_tools=None, root=None):
                 temp.rename(dest)
     if not DRY and dest.exists() and not os.environ.get("PYTEST_CURRENT_TEST") and os.environ.get("AP_ADMISSION_PUSH") != "0":
         push_admission_to_hub(dest)
+        for host in admission_pullless():
+            push_admission_to_hub(dest, hub=host)
     return dict(dir=str(dest), chain=str(dest / "signoff_chain.py"),
                 preflight=str(dest / "die_plan/kit_preflight.py"), sha256=version)
+
+
+def admission_pullless():
+    """EPYC14 12-07: hosts that cannot ssh outward, so ADMISSION_BOOTSTRAP can never fetch there: the bundle is pushed to them"""
+    return [h for h in os.environ.get("AP_ADMISSION_PUSH_HOSTS", "epyc14").split(",") if h]
+
+
+def sync_admission_pullless(root=None, run=None, push=None, max_age_h=48.0, now=None):
+    """each hub tick: push every recent bundle a pull-less host lacks (staged by a driver on another host, or by an older rt) -> {host: n pushed}"""
+    root = Path(root or Path(ARCHIVE_ROOT).parent / "admission_tools")
+    run, push, now = run or HH.run, push or push_admission_to_hub, now or time.time()
+    recent = {p.parent.name: p.parent for p in root.glob("*/BUNDLE.json") if now - p.stat().st_mtime < max_age_h * 3600}
+    done = {}
+    for host in admission_pullless() if recent else ():
+        r = run(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20", host,
+                 "ls -d " + shlex.quote(str(root)) + "/*/BUNDLE.json 2>/dev/null; true"], capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=90)
+        if r.returncode:
+            continue
+        have = {line.split("/")[-2] for line in r.stdout.split()}
+        done[host] = sum(bool(push(recent[n], hub=host)) for n in sorted(set(recent) - have))
+    return done
+
+
+def admission_retry_due(st, j, now=None):
+    """an admission-bootstrap crash ran nothing of the design ('physical runner not started'): resubmit, 3 times at most, unless a newer job owns the kit"""
+    if j.get("status") != "DONE-CRASH" or j.get("kind") != "admission-tools" or j.get("admission_retries", 0) >= 3:
+        return False
+    if (now or time.time()) - float(j.get("finished") or 0) > 24 * 3600:
+        return False
+    kit = lambda x: re.sub(r"/attempt_\d+/", "/", str(x.get("path")))
+    return not any(x is not j and kit(x) == kit(j) and float(x.get("started") or 0) > float(j.get("started") or 0) for x in st["jobs"].values())
 
 
 def push_admission_to_hub(dest, hub=None, run=None):
@@ -5220,6 +5253,13 @@ def retry_pending(st):
             save_state(st)
             _rp("save_state", _t)
             continue
+        if not DRY and admission_retry_due(st, j):
+            if not hub_procs(j["path"]):
+                j["admission_retries"] = j.get("admission_retries", 0) + 1
+                log(f"ADMISSION-RETRY {j['id']} {j['die']}/{j['type']} ({j['admission_retries']}/3): tool bundle did not reach the worker")
+                submit(st, j, "admission-tools retry")
+                save_state(st)
+            continue
         if j.get("status") == "SIGNED" and not DRY:
             _t = time.time()
             after_class(st, j)                         # trial check (rule 1) before an archive retry
@@ -5456,6 +5496,12 @@ def _tick_body(args, st, _t0, _ph, _mark):
     load_closure()
     apply_evac(st)
     instrument_poll()
+    if not DRY and not os.environ.get("PYTEST_CURRENT_TEST"):
+        try:
+            if pushed := {h: n for h, n in sync_admission_pullless().items() if n}:
+                log(f"ADMISSION-PUSH to pull-less hosts: {pushed}")
+        except Exception as e:                              # noqa: BLE001  the push never stops a tick
+            log(f"ADMISSION-PUSH failed: {type(e).__name__}: {e}"[:200])
     run_phase("poll_running", poll_running, st)
     log(poll_times_line())
     _mark("poll_running")
