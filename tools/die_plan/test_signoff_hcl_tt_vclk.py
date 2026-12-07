@@ -88,6 +88,7 @@ def _run(tmp_path, monkeypatch, contract, extra=()):
     monkeypatch.setattr(signoff, "require_signoff_bundle", lambda: None)
     monkeypatch.setattr(signoff, "hard_core_latency_contract", lambda _: contract)
     monkeypatch.setattr(signoff, "_git_head", lambda: "test")
+    monkeypatch.setattr(signoff, "ensure_flow_tag", lambda *_: "flow-test")
     seen = {}
 
     def corner(c, disc, out, image, docker, dry, ff_vclk, *args):

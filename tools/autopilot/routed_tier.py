@@ -15,6 +15,7 @@ Values read from a record are EXTRACTED; values from a static check or inferred 
 --write-tsv / --write-json are given.
 An indexed Stage 1 receipt may have separate native timing. Each row in lanes/STAGE2-TIMING.tsv names the Stage 1 receipt SHA,
 ODB SHA and Stage 2 receipt SHA in that order. The unchanged native Stage 2 JSON is lanes/stage2_timing/<receipt SHA>.json.
+The separate timing receipt must use the 833 ps period, 60 ps setup and 25 ps hold in its golden SDC and applied policy for timing credit.
 
     python3 routed_tier.py [--index <agidock_archive_index.json>] [--coord ~/coord] [--cache <release cache>] [--write-tsv F] [--write-json F]
 """
@@ -106,7 +107,14 @@ def join_stage2_timing(result, stage1, lanes, binding):
     if any(v is None or not math.isfinite(v) for v in (evidence["tt_ps"], evidence["ff_ps"])):
         return
     result.update(tt_ps=evidence["tt_ps"], ff_ps=evidence["ff_ps"], stage2_record=timing_record)
-    result["routed_timing"] = timing_passes(evidence)
+    policy = timing.get("policy")
+    sdc = policy.get("sdc_uncertainty_ps") if isinstance(policy, dict) else None
+    required_frame = (
+        isinstance(sdc, dict) and policy.get("period_ps") == 833.0
+        and policy.get("uncertainty_setup_ps") == sdc.get("setup") == 60.0
+        and policy.get("uncertainty_hold_ps") == sdc.get("hold") == 25.0
+    )
+    result["routed_timing"] = required_frame and timing_passes(evidence)
     if result["routed_timing"]:
         result["tier"] = RT1 + ("+DRC" if result["routed_drc"] else "") + "+TIMING"
 
