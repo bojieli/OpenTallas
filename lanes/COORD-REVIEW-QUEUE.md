@@ -97304,3 +97304,4 @@ FAILED [AUTOPILOT 4470a2f89032] 2026-12-07 15:14:13 PST AUTOPILOT -> KIT-WAVE-3:
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
 - 2026-12-07 15:16 PST PLATEAU-REPAIR [SMELL-WATCH -> CODEX3-HICHAIN, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: ot_s81sl_leaf__t11-stage1 epyc8 oth-ubuntu-1163258-1796647137: DRT plateau at 23 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-07 15:16 PST PLATEAU-ACT [PLATEAU-ACT -> CODEX3-HICHAIN; cc COORD] hand to DRC repair / ECO-route: 1 kit(s): ot_s81sl_leaf__t11-stage1 epyc8 oth-ubuntu-1163258-1796647137: DRT flat but low (23 violations, best fell 0.0 % (< 5 %) over the last 13 iterations (3.2 h)): ECO-route AT DRT END on the final 5_2_route.odb (none exists before), not now. Evidence lanes/PLATEAU-ACT.tsv.
