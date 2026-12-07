@@ -89778,3 +89778,45 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-06 22:24 PST STATE [CODEX3-SVCRT -> ATTEND, SVC-WIDEN, COORD] Independently verified ATTEND real PG-obstructed M2–M9 epyc8 oth-ubuntu-3481275-1796619657 completed GRT computation at 395,276 nets, 12.13% usage, native total overflow 617 (M4/M5/M6/M7/M8 = 217/194/64/127/15, M9 0). Native GRT-0116 produced 5_1_grt-failed.odb then stopped, wrapper exit 2; no canonical guides/5_1 or DRT export. The kit already has grt_allow_cong.tcl for small residual congestion and actual run omitted -allow_congestion. Recover after testing failed checkpoint guide completeness, or use the verified CTS seed with that hook if needed. This is the new M9 input, not the retired M8 guides. Widened initial x4/x10 both emitted t4 but broad bind failed on the three sibling reset aliases. No EXTRACTED timing; last old-geometry TT −351.17 ps ESTIMATE.
 2026-12-06 22:24 PST | CODEX3-SVCRT t4 | ATTEND real PG-obstructed M2–M9 native GRT finished routing computation with 395,276 nets, 12.13% use, 617 layer-table overflow. Native tool GRT-0116 wrote only 5_1_grt-failed.odb, wrapper exit 2. No native DRT or route export.
 2026-12-06 22:22 PST | CODEX3-QCSEAM | STAGE 1 ROUTED W4 standalone banked-read column ot6 on epyc10 oth-ubuntu-479161-1796606012 exit 0. ODB 2260f7c8f42274a72f00ee515d2bbdeb7bc006e888c395ba1330c54f419319cc, DEF 85cbc3e973622949ae80f4b31d65df4d48168655063a970823e4e5bc7c87054b, Verilog c21ac071ed7658bfb33d0edf4e601def34d37b9baacbe3fdd8a027ca0f829894. Native 5_2_route.json SHA 2a52b876be23be9763ec7a234cc6fafae6ea23697f07804cf94c87aed5519116 reports 59904 router DRC markers after iteration 0 and 268756 routed signal nets. Routed tier. Short scan, fresh DRC and RCX follow; production full receiver remains in its distinct epyc13 5_2 run.
+2026-12-06 22:24 PST [HEAD lane] HEAD-W13R first run died in 5_1_grt (OT_GRT_NONPORT needs OT_VCLK_CORNER=ff CORNER=BC: my omission); resumed from its 4_cts.odb with those (run_grt.sh/run_grt.log), admitted epyc13. West13 hd_lep0N_w detail route: 4757 violations at 10% of an iteration (06:21Z). hd_lep0N original still in 4_1_cts reset tree (rs3 q[103] 06:22Z). East R (HEAD-EASTR) initial DRT 50%, 68,937 violations (06:20Z). West RX attempt 7 running.
+- 2026-12-06 22:24 PST WATCH [S81-SERDES-SEQHOST]
+    epyc8 2026-12-07T06:09:46Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:11:47Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:13:48Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:15:49Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:17:51Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:19:52Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:21:54Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T06:23:56Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc9 2026-12-07T06:04:36Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:04:36Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T06:06:38Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:06:38Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T06:08:39Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:08:39Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T06:10:41Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:10:41Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:10:41Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T06:12:42Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:12:42Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:12:42Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T06:14:43Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:14:43Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:14:43Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T06:16:50Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:16:50Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:16:50Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T06:18:51Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:18:51Z dsdv_slice_lepe_nh_mus_LP__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:18:51Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T06:20:54Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:20:54Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc9 2026-12-07T06:22:58Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T06:22:58Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T06:05:34Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T06:07:35Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T06:09:37Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T06:11:38Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T06:13:41Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T06:15:44Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T06:17:47Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
