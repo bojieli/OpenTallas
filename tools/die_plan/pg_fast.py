@@ -1,7 +1,7 @@
 """pg_fast (FLEET 12-07): the fast PASS path of pg_connectivity.  Run by `openroad -python` before pg_connectivity.tcl.
 
 For every supply net: all special wires, via boxes and block-terminal boxes plus every instance supply-pin box are dumped as
-rectangles and joined by pg_uf.cpp.  A net whose grid is ONE component and whose every instance supply pin has a box on it is written to
+rectangles and joined by pg_uf.cpp.  A net whose every instance supply pin has a box on the main component, and whose other pieces carry no pin and no block terminal, is written to
 <out>/fast_ok.txt, and the tcl then skips PSM check_power_grid for that net only.  Anything else (more than one component, an
 untouched pin, two supply nets of one type, any error here) leaves the net to PSM, so every FAIL is still PSM's own finding.
 Cells with open supply ITerms take the net of their pin's signal type (what global_connect does; the tcl census judges the binding)."""
@@ -81,7 +81,7 @@ def main():
             for bp in bt.getBPins():
                 for b in bp.getBoxes():
                     if b.getTechLayer() is not None:
-                        a.extend((b.xMin(), b.yMin(), b.xMax(), b.yMax(), lid(b.getTechLayer().getName()), 0, -1))
+                        a.extend((b.xMin(), b.yMin(), b.xMax(), b.yMax(), lid(b.getTechLayer().getName()), 2, -1))
         data[n.getName()] = a
     net_of = {k: v[0] for k, v in kinds.items()}
     cache, pin_id = {}, 0
@@ -135,7 +135,9 @@ def main():
             print("PG_FAST net=%s union-find failed rc=%d" % (name, p.returncode))
             continue
         d = {k: int(v) for k, v in (x.split("=") for x in out.split())}
-        d["connected"] = d["components"] == 1 and d["untouched"] == 0 and d["grid"] > 0
+        # one network; other pieces are allowed only as floating stubs with no pin and no block terminal (KV 12-07: 3-shape slivers sent
+        # a sound net to PSM for 30-60 min to end report-only).  A stub against a signal net is a short and is the short scan's finding.
+        d["connected"] = d["untouched"] == 0 and d["bad"] == 0 and d["grid"] > 0
         res[name] = d
         if d["connected"]:
             ok.append(name)

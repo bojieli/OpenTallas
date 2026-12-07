@@ -46,3 +46,25 @@ def test_only_proven_nets_skip_psm():
     py = (HERE / "pg_connectivity.py").read_text()
     assert "lsearch -exact $pg_fast_ok $name" in tcl and "check_power_grid {*}$args" in tcl
     assert "rm -f /out/fast_ok.txt" in py and 'od / "fast_ok.txt"' in py            # a failed or stale fast pass proves nothing
+
+
+def test_floating_stubs_without_pin_or_terminal_are_accepted(uf):
+    grid = [(0, 0, 1000, 10, 1, 0, -1), (0, 0, 10, 10, 1, 2, -1)]
+    pin, stub = (500, 0, 510, 10, 1, 1, 0), (0, 500, 10, 510, 1, 0, -1)
+    r = uf(grid + [pin, stub])
+    assert (r["components"], r["untouched"], r["bad"]) == (2, 0, 0)
+    assert uf(grid + [pin, stub, (0, 500, 10, 510, 1, 1, 1)])["bad"] == 1       # a pin on the stub
+    assert uf(grid + [pin, (0, 500, 10, 510, 1, 2, -1)])["bad"] == 1            # a block terminal on the stub
+
+
+def test_the_pg_checker_is_mandatory_in_a_kit_bundle_but_never_stops_a_run(tmp_path):
+    import sys
+    sys.path.insert(0, str(HERE))
+    import signoff as S
+    assert set(S.PG_BUNDLE) <= set(S.SIGNOFF_BUNDLE)
+    for name in S.SIGNOFF_BUNDLE:
+        if name not in S.PG_BUNDLE:
+            (tmp_path / name).write_text("x")
+    with pytest.raises(ValueError, match="pg_connectivity.py"):
+        S.signoff_bundle_sources(tmp_path)
+    S.signoff_bundle_sources(tmp_path, running=True)

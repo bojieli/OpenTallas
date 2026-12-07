@@ -413,12 +413,14 @@ SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualifi
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py",
                   "netlist_alias_check.py", "fwd_pad_check.py",
                   "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
-                  "route_prehook.py")
+                  "route_prehook.py",
+                  # 12-07: MANDATORY in every kit copy (the stage-1 record cannot be written without the PG checker; 62 of 92 column kits
+                  # lacked it and their routed databases came out NOT-ROUTED "No module named pg_connectivity")
+                  "pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
+PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
-OPTIONAL_SIGNOFF_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl",      # PG-AUDIT: a missing checker never blocks
-                           "pg_fast.py", "pg_uf.cpp",    # PG-FAST 12-07 (without them the PSM-only check runs)
-                           "kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
+OPTIONAL_SIGNOFF_BUNDLE = ("kit_tap_related_pairs.tcl",   # DIE-TIMING 11-30: never staged, so no record carried related_pairs.json
                            "odb_short_scan.py",           # LIB-INTEG 12-05 short gate (a bundle without it falls back to the runtime copy)
                            "child_clock_witness.py", "parent_boundary.py", "hard_landing.py",
                            "merged_gds_drc.py", "merged_gds_drc_pya.py", "merged_net_witness.py", "merged_net_witness_odb.py", "abstract_exact.py", "abstract_detail.py", "kvpc_exact_m45.py", "view_sources.py")
@@ -446,7 +448,7 @@ def signoff_bundle_sources(source=HERE, running=False):
     if not paths["clock_family.tcl"].is_file():
         paths["clock_family.tcl"] = _common_flow(source, "clock_family.tcl")
     if running:
-        paths = {name: path for name, path in paths.items() if name not in ROUTE_BINDING_BUNDLE or path.is_file()}
+        paths = {name: path for name, path in paths.items() if name not in ROUTE_BINDING_BUNDLE + PG_BUNDLE or path.is_file()}
     missing = [name for name, path in paths.items() if not path.is_file()]
     if missing:
         raise ValueError("signoff: incomplete tool bundle: " + ", ".join(missing))

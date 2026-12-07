@@ -287,7 +287,7 @@ def test_record_from_before_the_gate_is_rejudged_unchanged():
 # ---- (iv) bundle -----------------------------------------------------------------------------------------------------
 def test_bundle_ships_the_checker(tmp_path):
     for name in ("pg_connectivity.py", "pg_connectivity.tcl"):
-        assert name in signoff.OPTIONAL_SIGNOFF_BUNDLE                          # a missing checker never blocks
+        assert name in signoff.SIGNOFF_BUNDLE                          # a missing checker never blocks
     signoff.copy_signoff_bundle(tmp_path / "kit")
     assert (tmp_path / "kit" / "pg_connectivity.py").is_file() and (tmp_path / "kit" / "pg_connectivity.tcl").is_file()
 

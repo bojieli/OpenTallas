@@ -1,7 +1,9 @@
 // pg_uf (FLEET 12-07): is one supply net's geometry a single connected network?  Union-find over same-layer touching rectangles and
-// via groups.  Input: int32 records x0 y0 x1 y1 layer kind group.  kind 0 = grid shape (special wire, via box, block terminal; boxes
-// of one via share group >= 0), kind 1 = instance supply-pin box (boxes of one instance pin share group).
-// Output (one line): grid=N components=C pins=P untouched=U
+// via groups.  Input: int32 records x0 y0 x1 y1 layer kind group.  kind 0 = grid shape (special wire, via box; boxes
+// of one via share group >= 0), kind 2 = block-terminal box (a grid shape), kind 1 = instance supply-pin box (boxes of one instance pin share group).
+// Output (one line): grid=N components=C pins=P untouched=U bad=B.  Main = the largest component.  A pin is on the grid when one of
+// its boxes touches MAIN.  bad = other components that carry a block terminal or are touched by any pin box; the rest are floating
+// stubs (no pin, no terminal), electrically nothing.
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -26,7 +28,7 @@ int main(int argc, char** argv) {
   R buf[4096];
   size_t n;
   while ((n = std::fread(buf, sizeof(R), 4096, f)) > 0)
-    for (size_t i = 0; i < n; i++) (buf[i].kind ? p : g).push_back(buf[i]);
+    for (size_t i = 0; i < n; i++) (buf[i].kind == 1 ? p : g).push_back(buf[i]);
   std::fclose(f);
   const int32_t BIN = argc > 2 ? std::atoi(argv[2]) : 1080;
   auto cell = [](int32_t layer, int32_t gx, int32_t gy) { return ((uint64_t)(uint16_t)layer << 48) | ((uint64_t)(uint32_t)(gx & 0xFFFFFF) << 24) | (uint32_t)(gy & 0xFFFFFF); };
@@ -51,16 +53,22 @@ int main(int argc, char** argv) {
       }
   }
   size_t comps = 0;
-  for (uint32_t i = 0; i < g.size(); i++) comps += find(i) == i;
+  std::unordered_map<uint32_t, size_t> size;
+  for (uint32_t i = 0; i < g.size(); i++) { comps += find(i) == i; size[find(i)]++; }
+  uint32_t mainc = 0;
+  size_t most = 0;
+  for (auto& kv : size) if (kv.second > most) { most = kv.second; mainc = kv.first; }
+  std::unordered_map<uint32_t, char> bad;
+  for (uint32_t i = 0; i < g.size(); i++) if (g[i].kind == 2 && find(i) != mainc) bad[find(i)] = 1;
   std::vector<char> hit(p.size(), 0);
   for (size_t k = 0; k < p.size(); k++) {
     const R& r = p[k];
-    for (int32_t gx = fl(r.x0); gx <= fl(r.x1) && !hit[k]; gx++)
-      for (int32_t gy = fl(r.y0); gy <= fl(r.y1) && !hit[k]; gy++) {
+    for (int32_t gx = fl(r.x0); gx <= fl(r.x1); gx++)
+      for (int32_t gy = fl(r.y0); gy <= fl(r.y1); gy++) {
         auto it = bins.find(cell(r.layer, gx, gy));
         if (it == bins.end()) continue;
         for (uint32_t j : it->second)
-          if (touch(r, g[j])) { hit[k] = 1; break; }
+          if (touch(r, g[j])) { if (find(j) == mainc) hit[k] = 1; else bad[find(j)] = 1; }
       }
   }
   // one instance pin (group) is on the grid when ANY of its boxes is: a macro's boxes of one pin are one conductor inside the macro,
@@ -76,6 +84,6 @@ int main(int argc, char** argv) {
       o = 2;                                   // counted once per pin
     }
   }
-  std::printf("grid=%zu components=%zu pins=%zu untouched=%zu\n", g.size(), comps, p.size(), untouched);
+  std::printf("grid=%zu components=%zu pins=%zu untouched=%zu bad=%zu\n", g.size(), comps, p.size(), untouched, bad.size());
   return 0;
 }
