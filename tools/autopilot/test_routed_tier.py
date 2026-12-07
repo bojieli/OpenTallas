@@ -246,3 +246,21 @@ def test_merged_drc_is_stage_three_and_never_gates_routed_or_timing():
             r["checks"]["merged_gds_drc"] = {"verdict": merged}
         x = c(r, merged=merged)
         assert x["routed"] and x["routed_timing"], merged
+
+
+def test_known_short_removes_every_routed_tier(tmp_path):
+    (tmp_path / "lanes").mkdir()
+    (tmp_path / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text(
+        "h:/d/\tHOLD\tKNOWN-DEFECT[C-CHILD-CORE-SHORT]: child core short (record %s)\n" % R[:12]
+        + "h:/e/\tHOLD\tKNOWN-DEFECT[C-MERGED-DRC]: evidence hold (record %s)\n" % ("c" * 12))
+    held = T.known_short_ids(tmp_path)
+    assert held == ({R[:12]}, set())
+    result = c(rec())
+    assert result["routed"]
+    T.drop_known_short(result, held, {})
+    assert flags(result) == (False, False, False, False) and result["tier"] == "NOT-ROUTED"
+    other = c(rec())
+    T.drop_known_short(other, (set(), set()), {H: [H, "0", "x"]})
+    assert other["routed"]
+    T.drop_known_short(other, (set(), set()), {H: [H, "3", "x"]})
+    assert not other["routed"] and "known short" in other["reason"]

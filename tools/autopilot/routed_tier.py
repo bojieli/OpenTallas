@@ -219,6 +219,35 @@ def in_current_plan(die, element, names):
     return el in names.get(die, ()) or CH.VARIANT.sub("", el) in names.get(die, ())
 
 
+def known_short_ids(coord):
+    """-> (record id prefixes, database sha prefixes) of the shorted-child-core HOLD rows of lanes/COUNT-DO-NOT-COUNT.tsv.  A child-core
+    short is not visible to a scan of the parent database (the child is an abstract there), so the sidecar scan alone does not remove
+    such a parent.  Other geometry holds (a spacing violation) are not shorts: stage 1 allows router DRC."""
+    import merged_drc_gate as MG
+    recs, odbs = set(), set()
+    for f in sidecar(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", 3):
+        if f[1].strip() == "HOLD" and f[2].lstrip().startswith("KNOWN-DEFECT[C-CHILD-CORE-SHORT]"):
+            r, o = MG.hold_ids(f[2])
+            recs |= r
+            odbs |= o
+    return recs, odbs
+
+
+def drop_known_short(result, held, scans):
+    """OWNER 12-06: a KNOWN short removes a record from every ROUTED tier (the record is held and listed, never deleted): a shorted-child hold on
+    it, or a sidecar scan of its database with a nonzero count (even beside a record that says PASS)."""
+    import merged_drc_gate as MG
+    rid, db = result.get("record") or "", result.get("odb_sha256") or ""
+    try:
+        n = int(float(scans[db][1])) if db in scans else 0
+    except ValueError:
+        n = 0
+    if not (n > 0 or MG.id_match(rid, held[0]) or MG.id_match(db, held[1])):
+        return
+    result.update(routed=False, routed_drc=False, routed_timing=False, tier=SO if result.get("signed_off") else NONE,
+                  reason="known short (%s); held, not deleted" % ("sidecar scan %d" % n if n > 0 else "shorted child core, HOLD row"))
+
+
 def classify_all(index_json, coord, cache_path=None):
     """read-only census -> list of dicts (one per INDEX row, then one per signed-store record the INDEX does not hold)"""
     import count_hourly as CH
@@ -231,6 +260,7 @@ def classify_all(index_json, coord, cache_path=None):
     clean = {(r["die"], r["element"], r["record"], r["sha256"]) for r in CH.archived_index_rows(index_json)}
     lanes = Path(coord) / "lanes"
     scans, pwr = load_sidecars(coord)
+    held = known_short_ids(coord)
     recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
     stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
     names = {}
@@ -242,6 +272,7 @@ def classify_all(index_json, coord, cache_path=None):
         c = classify_record(rec, r, clean=(r["die"], r["element"], r["record"], r["sha256"]) in clean, scans=scans, pwr=pwr,
                             record_db=recdb, merged=merged_column(coord, r["record"], r["sha256"]))
         join_stage2_timing(c, rec, lanes, stage2.get(r["record"]))
+        drop_known_short(c, held, scans)
         c["plan"] = "current" if in_current_plan(r["die"], r["element"], names) else "any"
         c["source"] = "INDEX"
         out.append(c)
@@ -269,6 +300,7 @@ def classify_all(index_json, coord, cache_path=None):
         die = u.get("die") or "?"
         row = dict(die=die, element=u.get("element") or e.get("name") or "?", record=rid, sha256=u.get("odb_sha") or "", status="NOT-EXPORTED")
         c = classify_record(sig, row, scans=scans, pwr=pwr, record_db=recdb)
+        drop_known_short(c, held, scans)
         c["plan"] = "any"
         c["source"] = "STORE"
         out.append(c)
