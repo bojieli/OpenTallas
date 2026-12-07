@@ -87687,3 +87687,6 @@ STATE CODEX3-HEADCLK. East R Stage 1 epyc8 r_extract_e8/export_native. Router DR
 - 2026-12-06 19:42 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 5 row(s) waited 3+ ticks at launch gate 'gate:q_queued' with no hold naming it
 - 2026-12-06 19:42 PST HOST-DOWN epyc10 since 12-07 03:40 UTC: Connection to 185.8.107.162 port 22 timed out
 - 2026-12-06 19:42 PST HOST-UP epyc13 after 7 min
+- 2026-12-06 19:42 PST 833 ps KV-PC status. Native placement TT -41.71 ps (primary) and -34.39 ps (reserve). epyc9 inverter: checkpoint 4_cts.odb. epyc9 reserve without reset replication: checkpoint 4_cts.odb, stage 5_1_grt. epyc9 long reset-D legs: checkpoint 5_1_grt.odb. epyc9 strict CTS tap measurement: checkpoint 4_cts.odb
+  Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, held at COORD request pending owner SRAM ruling. epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
+  setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
