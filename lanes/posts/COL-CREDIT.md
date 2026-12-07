@@ -80,3 +80,10 @@ CANCELDONE
 ## COL-CREDIT 2026-12-07 06:0x PST
 - Two more flat examples launched (COORD yes; one each, no more): private builds, units colcredit-flat-h9r1 (col_h9_r1 pv047ea3b3; its wave retry was refused as same-input, previous failure was the grt_pg_replay hook) and colcredit-flat-h10r2 (col_h10_r2 pv9ae398c2; wave never relaunches a counted type). Wave env, current outline, register spread present in the h10_r2 kit (face_flops.tcl). Logs intel2 COL-CREDIT/{h9r1,h10r2}_run.log. epyc14 not used: no S81 source trees there and ot-run's host list lacks it.
 - 2026-12-07 06:22 PST [watch] column wave: {'CANCELLED': 70, 'FAIL': 129, 'ENQUEUED': 4} running stages [] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 118), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 9), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+
+## 2026-12-07 06:38 PST column wave FAIL 129 explained
+- 118 "unclassified failure @src_manifest": not a break. Units I stopped with cancel-rows (struct stop on all 118) were collected by wave ticks before the cancel rewrote the row. Their logs show src_manifest rc 0, no non-zero stage, last stage place 92 / gen, kit_rtl, preflight 26; "SRC_MANIFEST OK" is only the last recorded checkpoint. Reclassified STRUCTURAL (classify-fail); status stays FAIL with the old reason text.
+- 9 INFRA "OOM @place": same race (stop 00:12, collected 00:36), not a host memory problem. Left as is (struct stop, no relaunch).
+- 2 FLOW preflight (grt_pg_replay.tcl not staged, 22:54 and 00:03): the real bug fixed earlier in 1864f068140.
+- Fix for the race on main 2c561852f84 (collector marks a unit killed by a stop placed during its run CANCELLED/STRUCT-STOP; 2 tests).
+- Five flat examples: all passed src_manifest rc 0. The FAIL state row of col_h9_r1 pv047ea3b3 is the old 00:03 wave attempt; its private build has passed placement.
