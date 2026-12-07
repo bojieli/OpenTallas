@@ -11787,6 +11787,16 @@ S1=1; ST=$(head -1 "$K/stage" 2>/dev/null); ST=${OT_STAGE:-${ST:-1}}; case "$ST"
 # existing GRT-0116 residual retry of the GRT make wrapper (one re-run of the stage with -allow_congestion when the last congestion report is small and
 # concentrated) takes residuals up to 999 instead of 500 (OT_GRT_RESID_MAX; OVERFLOW-STOP 12-06: overflow >= 1,000 never goes to repair / route).
 if [ -n "$S1" ]; then echo "STAGE1-PROFILE stage 1: route + short scan + PG + export only; hold / setup repair, timing gates, LEC and merged DRC are not run (OT_STAGE=2 restores them)" | tee -a "$K/STAGE1_ADVISORY.log"; echo "STAGE1-PROFILE: LEC is stage 3" > "$K/lec_preplace.off"; fi
+# FLEET 12-07 (R17: the single-threaded abstract step took 40+ min): the stage-1 record (short scan + PG) is written as soon as the route is
+# done, beside the abstract steps, by this waiter; the block after the container run uses it (or writes it, as before).
+S1BG=
+if [ -n "$S1" ] && [ "$GOAL" = route ]; then rm -f "$K/route_done" "$K/stage1.early"
+  ( while [ ! -f "$K/route_done" ]; do sleep 15; kill -0 $$ 2>/dev/null || exit 0; done
+    O="$K/stage1"; [ ! -e "$O/signoff.json" ] || O="$K/stage1_$(date +%Y%m%d_%H%M%S)_$$"
+    SIGNOFF_DOCKER=${SIGNOFF_DOCKER:-docker} python3 -I "$K/signoff.py" stage1 --run-dir "$K/run" --kit "$K" --out "$O" --image "$IMAGE" > "$O.log" 2>&1
+    echo "$O" > "$K/stage1.early" ) < /dev/null &
+  S1BG=$!
+fi
 if [ -z "$S1" ] && { [ "${OT_LEC_ASYNC:-1}" != 0 ] || [ -f "$K/lec_async.on" ] || [ -f "$K/lec_async.identity" ]; } && [ -f "$K/lec_async.sh" ] && [ -f "$K/lec.py" ]; then
   LECA=1; bash "$K/lec_async.sh" start "$K" "$NAME" "$IMAGE" "$MEM" "$CPUS" docker "$GOAL" || exit $?
 fi
@@ -11977,6 +11987,7 @@ docker run --rm --name "$NAME" --cpus="$CPUS" --memory="${MEM}g" --memory-swap="
   if [ \$rc = 0 ] && [ -z \"\$OT_S1\" ] && [ -f /work/core_infra_post.v ] && [ -f /work/lec.py ]; then python3 -I /work/lec.py /work --netlist /work/core_infra_post.v --out /work/lec_post > /work/lec_post.log 2>&1; lr=\$?; tail -1 /work/lec_post.log; \
     if [ \$lr != 0 ]; then echo \"FAIL_POSTPLACE clock-gate copy LEC exit \$lr (lec_post/lec.json): copies not proved equivalent\" | tee -a /work/FAIL_POSTCTS; rc=5; fi; fi; \
   if [ \$rc = 0 ] && [ $GOAL = route ]; then \$M do-finish; rc=\$?; fi; \
+  if [ \$rc = 0 ] && [ -n \"\$OT_S1\" ] && [ $GOAL = route ] && [ ! -f /work/serdes_final_bind.on ]; then touch /work/route_done; fi; \
   if [ \$rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then if grep -q '^export BC_LIB_FILES' /work/config.mk; then \$M do-generate_abstract \"CORNERS=tc bc\"; else \$M do-generate_abstract; fi; rc=\$?; fi; \
   if [ \$rc = 0 ] && [ -f /work/m8_grant.json ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/m8_grant.py fixlef --grant /work/m8_grant.json \"\$L\"; done; fi; \
   if [ \$rc = 0 ] && [ -f /work/stack14_kit.json ] && [ -f /work/stack14.py ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then for L in /work/run/results/asap7/*/base/*.lef; do [ -f \"\$L\" ] && python3 -I /work/stack14.py fixlef --kit /work \"\$L\"; done; fi; \
@@ -12018,12 +12029,18 @@ if [ $rc != 0 ] && ! ls "$K"/FAIL_* >/dev/null 2>&1; then
       [ -z "$FL" ] || { FE="make exit $rc: $(basename "$LL"): $FL"; break; }; done; fi
   echo "FAIL_route ${FE:-make exit $rc (see run_$GOAL.log)}" | tee -a "$K/FAIL_route"
 fi
+# a route that finished but whose later step failed still has its record: let the early writer end; a run that never routed has none
+if [ -n "$S1BG" ] && [ $rc != 0 ]; then if [ -f "$K/route_done" ]; then wait "$S1BG"; else kill "$S1BG" 2>/dev/null; fi; S1BG=; fi
 # Route success alone is not sign-off. Preserve previous failed verdicts.
 if [ $rc = 0 ] && { [ $GOAL = route ] || [ $GOAL = finish ]; }; then
   # STAGE1-PROFILE 12-06: stage 1 writes the stage-1 record (router DRC count, all-layer short scan, PG connectivity, database sha256) and spools
   # the tier ROUTED export instead of the timing sign-off (stage 2); never changes rc
-  if [ -n "$S1" ]; then S1O="$K/stage1"; [ ! -e "$S1O/signoff.json" ] || S1O="$K/stage1_$(date +%Y%m%d_%H%M%S)_$$"
+  if [ -n "$S1" ]; then S1O=
+    if [ -n "$S1BG" ] && [ -f "$K/route_done" ]; then wait "$S1BG"; S1O=$(cat "$K/stage1.early" 2>/dev/null); S1BG=; fi
+    if [ -z "$S1O" ] || [ ! -f "$S1O/signoff.json" ]; then
+    S1O="$K/stage1"; [ ! -e "$S1O/signoff.json" ] || S1O="$K/stage1_$(date +%Y%m%d_%H%M%S)_$$"
     SIGNOFF_DOCKER=${SIGNOFF_DOCKER:-docker} python3 -I "$K/signoff.py" stage1 --run-dir "$K/run" --kit "$K" --out "$S1O" --image "$IMAGE" > "$S1O.log" 2>&1
+    fi
     grep -E '^STAGE1|^AUTO_EXPORT|^  - ' "$S1O.log" | head -12
     # AUTO-CLOSE 12-06 (OWNER: automatic setup + hold closure on every routed block; stage 2 never gates stage 1): queue stage2_close.py in
     # its own scope.  It holds $K (a routed kit with no live process is deleted and the export keeps no database), yields to stage 1 for
