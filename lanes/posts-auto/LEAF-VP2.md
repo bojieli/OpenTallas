@@ -26,3 +26,5 @@
   [filed under] LEAF-VP2: BLK-S81-LPADRST stood down (chain BLK-S81-LPADRST > LEAF-VP2)
 - 2026-12-06 16:44 PST DONE [BLK-S81-LPADRST] ot-run oth-ubuntu-3022319-1796600999 on renewed-glider: rc=0 after 3296 s, ended 00:44:46, log /srv/opentallas-scratch2/claude/BLK-S81-LPADRST/kvt2_formg2g_1206/scoped_geom_fastcache/gen_lint.live.log, cmd: --mem 10 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/BLK-S81-LPADRST/ot_s81sl
   [filed under] LEAF-VP2: BLK-S81-LPADRST stood down (chain BLK-S81-LPADRST > LEAF-VP2)
+- 2026-12-06 16:47 PST DONE [BLK-S81-LPADRST] ot-run oth-ubuntu-281152-1796604305 on renewed-glider: rc=0 after 131 s, ended 00:47:07, log /srv/opentallas-scratch2/claude/BLK-S81-LPADRST/kvt2_formg2g_1206/scoped_geom_fastcache/preflight.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/BLK-S81-LPADRST/ot_s81sl_
+  [filed under] LEAF-VP2: BLK-S81-LPADRST stood down (chain BLK-S81-LPADRST > LEAF-VP2)
