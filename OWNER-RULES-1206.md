@@ -35,3 +35,6 @@ Threads of running jobs <= 2x each host's threads; excess paused and resumed aut
 
 ## 12-07 01:00 layer test result (COORD applying the owner rule of 00:2x)
 +M10..M13 fine layers: hg GRT overflow 0, PV 10, today size (GRT only). Adopt for hg/PV as "ASAP7 + 4 added layers"; drop KV large growth except one fallback build until a detail route passes.
+
+## OWNER 12-07 01:2x (verbatim): "yes, add one more horizontal signal layer"
+METAL STACK FOR ALL DIES: M1-M9 unchanged (nothing inserted between them); M10 (H), M11 (V), M12 (H) added signal layers (80 nm, M8/M9 rules); M13, M14 thick layers carrying die power, die clock and very long wires; M8-M9 freed for block signals. Each block keeps its own max routing layer, so routed blocks stay valid. Report as "ASAP7 + 5 added layers"; every added value is an assumption. Supersedes the earlier M10..M13-fine plan with die PG left on M8/M9.
