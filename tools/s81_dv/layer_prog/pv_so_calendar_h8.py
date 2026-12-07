@@ -25,13 +25,15 @@ def plan_halves_h8(east_earliest, west_earliest, route_ages, cfg_capture_edge, p
     fs = [x-cfg_capture_edge for x in (er0, wr0, er1, wr1)]
     if any(not 3 <= x < 65536 for x in fs):
         raise ValueError('Four first-record dates must fit actual16-bit fields after configuration')
+    # The compiler sends LAUNCH on the entry q pins. The private programme
+    # decoder registers it before the native ingress sees its launch pulse.
     launch = max(wr1 + 321, parameter_last_pin_edge + 1)
     return dict(passes=passes, cfg_capture_edge=cfg_capture_edge, route_age=dict(route_ages),
                 extra_padding={k:(ea if k[0]=='E' else wa)-route_ages[k] for k in keys},
                 entry_E=dict(local_first=fs[0],peer_first=fs[1],local_first1=fs[2],peer_first1=fs[3]),
                 entry_W=dict(local_first=fs[1],peer_first=fs[0],local_first1=fs[3],peer_first1=fs[2]),
                 source_records_per_half_per_pass=320, joined_records=1280,
-                launch_pin_edge=launch, first_generated_q=launch+2, last_generated_q=launch+1085,
+                launch_pin_edge=launch, first_generated_q=launch+3, last_generated_q=launch+1086,
                 generated_words=534, generated_frames=17, job_gate_added_frames=17,
                 so_order=[g for i in range(8) for g in (i,i+8)], so_operand_row_interval=2,
                 calendar_qualified=False,

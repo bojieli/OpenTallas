@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pv_so_calendar as C
+from pv_so_calendar_h8 import plan_halves_h8
 
 
 def bind(e_w=20, w_e=20):
@@ -33,3 +34,13 @@ def test_fail_closed():
     b['buses'].pop()
     with pytest.raises(ValueError):
         run(b)
+
+
+
+def test_h8_generated_edges_include_the_private_q_decoder_register():
+    ages = dict(E_E=0, E_W=20, W_E=21, W_W=0)
+    r = plan_halves_h8([30, 730], [30, 730], ages, 0, 8)
+
+    # Native east and west role harness edges relative to CFG capture.
+    assert (r["launch_pin_edge"], r["first_generated_q"], r["last_generated_q"]) == (1392, 1395, 2478)
+    assert not r["calendar_qualified"]
