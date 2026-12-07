@@ -20,3 +20,14 @@
     epyc10 2026-12-07T04:59:48Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
     epyc10 2026-12-07T05:01:52Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
     epyc10 2026-12-07T05:03:55Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+- 2026-12-06 21:24 PST WATCH [S81-SERDES-SEQHOST]
+    epyc9 2026-12-07T05:24:06Z dsdv_slice_lepw_mus_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:05:58Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:08:02Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:10:06Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:12:10Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:14:13Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:16:15Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:18:18Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:20:23Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
+    epyc10 2026-12-07T05:22:27Z dsdv_slice_lepe_mu_LP__t2: pg jog staged before floorplan
