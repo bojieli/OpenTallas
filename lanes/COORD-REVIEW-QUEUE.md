@@ -95113,3 +95113,27 @@ FAILED [AUTOPILOT c79b15270df8] 2026-12-07 07:23:43 PST AUTOPILOT -> KIT-WAVE-12
 - KV: 10 hgi copies starting on epyc14; hgi short scan and power check running.
 - 2026-12-07 07:23 PST [AUTO-CLOSE2] rep1 (repeaters) DISCARDED: my insert placed them in wire-decode order, not path order (zig-zag), its -297 ps says nothing about the block. Trying plain re-route of the 60 worst detoured nets (epyc9 AUTO-CLOSE/ectlk_slew/reroute). Also fixed: stage 2 queued on sealed ot-jobs kits lost config.mk when the job folder was deleted (sle_st_a_v1, leaf t27, sle_st_a_v2) -> main f348d95eccc snapshots the kit by hard link.
 - 2026-12-07 07:24 PST NEEDS-ACTION [REPEAT-STOP -> COORD, COORD] PLAN s81/ot_s81sl_leaf__t5 BLOCKED-CAP: 7 failed attempts in plan event 33aebeb712 (one cause: place|tcl resize.tcl PLACE-HPWL: global placement left at HPWL N.Ne+N um = N.N x its conver; 6 earlier attempt(s) not in the ledger): PLAN item for the owner; fingerprint cap|7 attempts; the wave launches it again only when one of its own inputs changes (plan block, the files its failing stage read) or a line `unblock ot_s81sl_leaf__t5 cap` (or `*`) names it
+- 2026-12-07 07:24 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 4_1_cts.tmp.log 15:24Z | odb=3_place.odb | grt= | drt= |  client=1
+    intel2 cbf_q00_s2 | 5_1_grt.tmp.log 15:22Z | odb=4_cts.odb | grt=Total 675814191 497721 0.07% 0 / 0 / 0 | drt= |  client=1
+    intel2 coll_core | 4_1_cts.tmp.log 15:18Z | odb=3_place.odb | grt= | drt= |  client=1
+    epyc13 cl19 | 4_1_cts.tmp.log 15:19Z | odb=3_place.odb | grt= | drt= |  client=1
+    epyc8 cbf_q01_s2 | 5_2_route.tmp.log 15:21Z | odb=5_1_grt.odb | grt=Total 203279187 19024215 9.36% 7 / 1 / 134 | drt= Completing 70% with 41602 violations.; Completing 80% with 29090 violations.; |  client=1
+    gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
+    gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
+    gen sle_fw_v3 inactive KW_STAGE bind_plan
+- 2026-12-07T07:24:18-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — job exited;     Completing 60% with 23553 violations. | epyc10 pvcd8810ba — [INFO DRT-0199]   Number of violations = 6. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
+- 2026-12-07 07:25 PST 833 ps KV-PC status. Native placement TT -41.71 ps (primary) and -34.39 ps (reserve). epyc9 inverter: checkpoint 4_cts.odb. epyc9 reserve without reset replication: checkpoint 4_cts.odb, stage 5_1_grt. epyc9 long reset-D legs: checkpoint 5_1_grt.odb. epyc9 strict CTS tap measurement: checkpoint 4_cts.odb
+  Independent routing baseline checkpoint 4_cts.odb. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, held at COORD request pending owner SRAM ruling. epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
+  setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
+- 2026-12-07 07:25 PST FLEET (R16): stopped route/rework jobs on already-counted units (14 signed-unit routes incl. kv3_hub_Ei in HGI-WIDEN, plus t74 reworks in CODEX3-LEAFREP and LEAF-VP; AUTO-CLOSE t74 kept as the one timing owner). Kits/job dirs untouched. Removed paused review-render containers. Log per host: ~/.local/state/ot-fairshare/r16-stops.log
+# UNIT-FAIL 2026-12-07 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: physloop-enqueue.service,signed-store-ingest.service
+epyc7: ok
+epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: codex3-spine-rebalance-h9r0a.service
+epyc13: ok
+epyc14: ok
+- 2026-12-07T15:25:08Z STATE CODEX3-LEAFREP |  | Restored standard t74 stage 1 exported, official DRC 0, fresh advisory 1315, all-layer shorts 0. The separate exact 1 nm trim passed filled merged DRC and its all-layer short scan with zero shorts. epyc10 frozen-t74 EXTRACTED TT +8.49 ps, FF internal -208.93 ps / epyc10 early-rcx-t74 EXTRACTED TT +8.49 ps, FF internal -208.93 ps / epyc8 clock-seat-fixed-t74 EXTRACTED TT +8.49 ps, FF internal -221.21 ps / epyc8 clock-seat-fixed-native-rcx EXTRACTED TT +8.49 ps, FF internal -221.21 ps / epyc9 clock-seat-t74 EXTRACTED TT +8.49 ps, FF internal -119.69 ps / epyc9 clock-seat-native-rcx EXTRACTED TT +8.49 ps, FF internal -119.69 ps / epyc10 t60-native EXTRACTED TT -45.53 ps, FF internal -16.71 ps Next: export the first complete native clock-seat route, extract keyed clock/RCX timing, and verify routed fixed-wire identity. Durable scratch /srv/opentallas-scratch2/claude/CODEX3-LEAFREP, branch claude/codex3-leafrep-1206.
+- 2026-12-07 07:35 PST [DIE-ASSEMBLY] M8 ECO 1 of 2 DONE: col_h9_r2__t1__cl774acf45__pv11b6518d, new record _eco-1207/..__eco_178c636930 (check_drc 681 = parent's 681, identical set; short scan 0; pad clear; timing/LEF not redone). kv3_sys_c still routing.
