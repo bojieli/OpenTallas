@@ -413,3 +413,18 @@ def test_changed_scoped_bind_generator_releases_only_early_preflight(monkeypatch
     assert KW.so_same_input({}, "s81", row, dict(old, stage="place"))
     old["input_parts"]["bind_generators"] = "new-generators"
     assert KW.so_same_input({}, "s81", row, dict(old, stage="preflight"))
+
+
+def test_serdes_finish_recipe_releases_generated_preflight_failure(monkeypatch):
+    flag = "OT_SERDES_FINAL_BIND"
+    previous = {"v": 2, "noenv": "same-design", "env": {"OT_OTHER_STAGE": "0"}}
+    candidate = dict(previous, env={"OT_OTHER_STAGE": "1"})
+    monkeypatch.setattr(KW, "input_parts", lambda *args: candidate)
+    monkeypatch.setattr(KW, "stage_env_scope", lambda *args: "generic preflight error")
+    row = {"item": "serdes__t13"}
+    for stage in ("preflight", "preflight_route"):
+        rec = {"stage": stage, "reason": "KIT_PREFLIGHT FAIL", "input_parts": previous}
+        assert KW.so_same_input({}, "s81", row, rec)
+        candidate["env"][flag] = "1"
+        assert not KW.so_same_input({}, "s81", row, rec)
+        del candidate["env"][flag]
