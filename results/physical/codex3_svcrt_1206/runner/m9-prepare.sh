@@ -11,6 +11,6 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp --cpus=4 --memory=18g --
 set -e
 source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1
 test -s /kit/grt_post.tcl
-openroad -no_init -exit /probe/prepare.tcl
+openroad -no_init -exit /probe/m9-prepare.tcl
 '
 sha256sum prepared_grt.odb
