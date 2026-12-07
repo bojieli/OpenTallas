@@ -87584,3 +87584,4 @@ ARCHIVE: new user timer ot-local-archive-hourly.timer (hourly :50, skipped while
 - 2026-12-06 19:29 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_rs__t1 3_5_place_dp [SILENT] epyc7: log silent 1.1 h (> 1 h); render epyc7:/srv/opentallas-scratch2/claude/noprog-review/smell_review/dpkit-svc_hi_dsdv_svc_rs__t1-4005581-3_5_place_dp-1206-1927PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-06 19:29 PST HOST-UP epyc13 after 15 min
+- correction: new DEF scans before the last batch = 31 (not 32); of the last 7, 2 DEF scans done at 19:25 (0 shorts), 2 DEF + 3 HBM ODB scans still running (watcher reports).
