@@ -2587,6 +2587,62 @@ def pg_connectivity_guard(rec):
 
 
 # ---- all-layer short scan (LIB-INTEG 12-05, ECO-SHORT / REVIEW-R3 Q1) ------------------------------------------------
+M9_OBS_RE = re.compile(r"findLayer M9\]\s*\n((?:(?!set lay ).*\n)*)")
+M9_MIN_BAND_RECTS = 8        # without a grant header: at least the die PG bands (gen_phys PART_PG_BANDS path)
+M9_GRANT_RE = re.compile(r"# M9 GRANT (\S+) .*?routes M9 only on its (\d+) of\s+(\d+) tracks; die tracks \(PG (\d+), die reserve (\d+), die route\s+(\d+)\)", re.S)
+
+
+def m9_reservation_check(kit):
+    """M9-RESERVE 12-07 (OWNER "1 yes": a block may use M9 over its own area once the die plan has first reserved the M9 tracks the die's
+    power, clock and reset need there; COORD: tonight's M9 arms routed with zero M9 obstructions).  A kit whose config.mk routes up to M9
+    must carry the die reservation as M9 obstructions in its pdn.tcl (m8_grant.obstruction_tcl of the type_m9_grant, or the die PG bands):
+    -> dict(verdict PASS | FAIL | NA, ...).  File check, no OpenROAD; NA = the kit does not route M9 or has no readable config.mk."""
+    try:
+        cfg = (Path(kit) / "config.mk").read_text(errors="replace")
+    except (OSError, TypeError):
+        return dict(verdict="NA", reason="no kit config.mk")
+    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)
+    if not top or top[-1] != "M9":
+        return dict(verdict="NA", max_routing_layer=top[-1] if top else None)
+    text = ""
+    for f in sorted(Path(kit).glob("pdn*.tcl")) + sorted(Path(kit).glob("post_pdn*.tcl")):
+        try:
+            text += f.read_text(errors="replace") + "\n"
+        except OSError:
+            pass
+    n = sum(blk.count("odb::dbObstruction_create") for blk in M9_OBS_RE.findall(text))
+    g = M9_GRANT_RE.search(text)
+    out = dict(max_routing_layer="M9", m9_obstructions=n)
+    if g:
+        out["grant"] = dict(sha=g[1], type_tracks=int(g[2]), n_tracks=int(g[3]), pg_tracks=int(g[4]), die_reserve_tracks=int(g[5]),
+                            die_route_tracks=int(g[6]))
+    if n == 0:
+        return dict(out, verdict="FAIL", reason="the kit routes M9 but obstructs no M9 track: the die reservation (PG, clock, reset M9 "
+                    "tracks; die.layer_budget.type_m9_grant) is missing, so the route may sit on the die's own M9")
+    if not (g and int(g[4]) > 0) and n < M9_MIN_BAND_RECTS:
+        # PV y3m9k / y4m9k 12-06: one hand-written M9 strap rect, no grant: the die PG alone takes 10138 of 13500 M9 tracks there
+        return dict(out, verdict="FAIL", reason=f"the kit routes M9 with {n} M9 obstruction(s) and no M9 GRANT of the die plan: not the die "
+                    "reservation (PG, clock, reset M9 tracks; die.layer_budget.type_m9_grant)")
+    return dict(out, verdict="PASS")
+
+
+def m9_reservation_guard(rec):
+    """an M9 route without the die reservation is never signed off or exported, under every profile (applied like pg_connectivity_guard);
+    records of kits that do not route M9 are unchanged"""
+    c = m9_reservation_check((rec.get("inputs") or {}).get("kit"))
+    if c["verdict"] == "NA":
+        return rec
+    rec.setdefault("checks", {})["m9_reservation"] = c
+    if c["verdict"] == "FAIL":
+        why = f"m9_reservation: FAIL {c['reason']}"[:420]
+        rec["reasons"] = [r for r in (rec.get("reasons") or []) if not str(r).startswith("m9_reservation:")] + [why]
+        rec["verdict"] = "NOT SIGNED"
+        for k in ("local_verdict", "release_qualified"):
+            if k in rec:
+                rec[k] = "NOT SIGNED" if k == "local_verdict" else False
+    return rec
+
+
 SHORT_SCAN_TOOL = "odb_short_scan.py"
 SHORT_SCAN_SCHEMA = "opentallas.signoff_short_scan.v1"
 SHORT_SCAN_FALLBACK = "/srv/opentallas-scratch2/claude/rt/current/tools/die_plan/odb_short_scan.py"
@@ -3520,6 +3576,7 @@ def evaluate(rec, insertion_target=None):
     probe_guard(rec)
     merged_gds_guard(rec)
     pg_connectivity_guard(rec)
+    m9_reservation_guard(rec)
     return rec
 
 
@@ -3975,13 +4032,17 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
         why.append(f"short_scan: {ss.get('verdict')} shorts {ss.get('shorts')!r} {ss.get('reason') or ''}".rstrip())
     if pgc.get("verdict") != "PASS" or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
         why.append(f"pg_connectivity: {pgc.get('verdict')} {pgc.get('reason') or ''}".rstrip())
+    m9 = m9_reservation_check(disc.get("kit"))      # M9-RESERVE 12-07: an M9 route without the die reservation is not exported
+    if m9["verdict"] == "FAIL":
+        why.append(f"m9_reservation: FAIL {m9['reason']}")
     tier = "ROUTED" if not why else "NOT-ROUTED"
     rec = dict(schema=SCHEMA, profile=STAGE1_PROFILE, stage=1, name=name or pr.get("name") or disc.get("design") or Path(disc["base"]).name,
                generated=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), host=socket.gethostname(),
                verdict="NOT SIGNED", tier=tier,
                reasons=why + ["stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)"],
                inputs=dict(base=disc.get("base"), odb=odb, odb_sha256=sha, kit=disc.get("kit"), design=disc.get("design")),
-               checks=dict(drc=dict(count=drc, source=src, verdict="INFO"), short_scan=ss, pg_connectivity=pgc),
+               checks=dict(drc=dict(count=drc, source=src, verdict="INFO"), short_scan=ss, pg_connectivity=pgc,
+                           **({} if m9["verdict"] == "NA" else {"m9_reservation": m9})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec

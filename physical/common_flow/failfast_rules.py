@@ -612,7 +612,10 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
 
 def ovf_record(work, d, c, now=None):
     """write WORK/NEXT_ITERATION.json (picked up by the autopilot / wave and the owning lane)"""
+    if "cong" not in d:
+        d["cong"] = cong_work(work, d)      # CONG-CLASS: the kind of congestion and its fix (the wave launches the next attempt with gen_env)
     rec = {"schema": "opentallas.next_iteration.v1", "type": d["type"], "work": work, "rule": d["rule"], "overflow": d["overflow"],
+           "cong_class": d["cong"].get("class"), "fix": d["cong"].get("fix"), "cong": d["cong"],
            "iteration": d["iteration"], "why": d["why"], "log": d.get("log"), "hotspot": d["hotspot"],
            "kept": "placed / CTS databases under run/results", "action": "widen the floorplan at the hot spot and launch the next iteration; "
            "never relaunch the same inputs", "thresholds": {k: v for k, v in c.items() if k.startswith("OT_GRT_ABORT")},
@@ -629,6 +632,9 @@ def ovf_record(work, d, c, now=None):
 def ovf_line(d, stamp=True):
     h = d.get("hotspot")
     hot = "hot=(%.0f,%.0f)-(%.0f,%.0f)um share=%d%%" % (tuple(h["box_um"]) + (h["share_pct"],)) if h else "hot=unlocated"
+    cg = d.get("cong") or {}
+    if cg.get("class"):
+        hot += " cong_class=%s fix=%s" % (cg["class"], cg.get("fix"))
     return ("OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=%s rule=%s overflow=%d %s; %s; NEXT-ITERATION record %s (OVERFLOW-STOP)%s"
             % (d["type"], d["rule"], d["overflow"], hot, d["why"], NEXT_NAME, time.strftime(" %Y-%m-%d %H:%M:%S", time.gmtime()) if stamp else ""))
 
@@ -646,6 +652,302 @@ def ovf_judge(work, t0=0.0, env=None, route=False, settle_s=20, now=None):
         return None
     ovf_record(work, d, c)
     return ovf_line(d)
+
+
+# ------------------------------------------------------------------------------------------------ CONG-CLASS (OWNER 12-06/07)
+# "classify every congested block by type and apply the matching fix".  cong_classify() names the KIND of congestion from the kit's own
+# files (final GRT layer table, congestion report, review/macros.tsv, macro LEF OBS, io.tcl, pack_check_*.json, config.mk); the class and its
+# fix ride in NEXT_ITERATION.json and in the stop line (cong_class= fix=), which the wave reads to launch the next attempt with the matching
+# gen env (tools/autopilot/kit_wave.py cong_fix_env).  Measured basis, 12-06 night:
+#   OVER-MACRO     wires crossing hard macros that obstruct the lower layers (KV pv pair blocks M1-M5, hg heads leave M8): M9 over the block
+#                  (die reservation first; OWNER "1 yes") clears it (svc t4 157035 -> 617, hg x4+M9 4, pv x3y+M9 0); widening alone stalls.
+#   LOCAL-DENSITY  packed standard-cell clusters saturate M2-M4, GRT barely sees it (cl19: GRT 1294, DRT 482850): rows x2 -71 %, x and y x2
+#                  -80 %, padding worse.  Fix = seat comb / row pitch, lower density.
+#   CHANNEL        overflow in a gap between macros (or macro and edge): widen that gap (ectlk_q2 +60 um routed).
+#   PIN-FACE       overflow in the strip of a pin-bearing die face: spread / re-layer the face pins, lengthen the face.
+#   DIE-WIDE       overflow in open area over a quarter of the die or more: grow the outline (S81 lepw x3.16 0; x2+M9 0).
+#   OPEN-HOTSPOT   a concentrated spot in open area with no packed-cell evidence: GRT discriminators (spread, widen) before a build.
+#   FLOW-SETTING   the route cannot pass by its own settings (DETAILED_ROUTE_END_ITERATION <= 1: 25827 shorts on HEAD East R).
+#   UNLOCATED      overflow without a readable report (class by layers only when possible).
+CONG_BIN_UM = 8.0
+CONG_CHANNEL_MAX_UM = 120.0
+CONG_FACE_UM = 30.0
+CONG_FACE_PINS = 32
+CONG_DIEWIDE_FRAC = 0.25
+CONG_FIX = {
+    "OVER-MACRO": {"fix": "m9-grant", "gen_env": {"OT_GEN_M9_GRANT": "1"}, "plan_row": "rows_kv_m9_grant.py / die.layer_budget.type_m9_grant (die PG, clock, reset M9 tracks reserved first)"},
+    "LOCAL-DENSITY": {"fix": "spread-rows", "gen_env": {"OT_GPL_SPARSE_UTIL": "0"}, "config": {"PLACE_DENSITY": "0.35", "OT_FF_GRID_STRIDE": "2 (the default since main 47d23a820150)"}},
+    "CHANNEL": {"fix": "widen-channel", "gen_env": {}, "plan_row": "cong_rung.py --rung widen (sized from the report) / cong_widen_plan.py"},
+    "PIN-FACE": {"fix": "spread-face-pins", "gen_env": {}, "plan_row": "lengthen the face or spread / re-layer its pins"},
+    "DIE-WIDE": {"fix": "grow-outline", "gen_env": {}, "plan_row": "outline x4 (radical); M9 grant when the top layer is M8"},
+    "OPEN-HOTSPOT": {"fix": "grt-discriminator", "gen_env": {}},
+    "FLOW-SETTING": {"fix": "flow-default", "gen_env": {}, "config": {"DETAILED_ROUTE_END_ITERATION": "64"}},
+    "UNLOCATED": {"fix": "none", "gen_env": {}},
+    "NOT-CONGESTED": {"fix": "none", "gen_env": {}},
+}
+CONG_STARVED_FREE = 3          # a macro that leaves at most this many routing layers over itself starves the wires crossing it (pv pair: M6-M8)
+CONG_DRT0_MASS = 300000        # iteration-0 violations: the fleet SMELL rule (col_h9_r1 routed to 5 from 165140, cbf_q11 to 0 from 33571)
+CONG_DRT_LATE = 10000          # violations still open after CONG_DRT_LATE_ITERS iterations
+CONG_DRT_LATE_ITERS = 3
+LEF_MACRO_RE = re.compile(r"(?ms)^MACRO\s+(\S+)(.*?)^END\s+\1")
+
+
+def lef_blocked_layers(text, frac=0.5):
+    """macro LEF text -> {master: sorted routing layers whose OBS rects cover >= frac of the macro}"""
+    out = {}
+    for m in LEF_MACRO_RE.finditer(text):
+        body = m[2]
+        sz = re.search(r"SIZE\s+([\d.]+)\s+BY\s+([\d.]+)", body)
+        ob = re.search(r"(?ms)^\s*OBS\b(.*?)^\s*END\s*$", body)
+        if not sz or not ob:
+            out[m[1]] = []
+            continue
+        area, cov, lay = float(sz[1]) * float(sz[2]), collections.Counter(), None
+        for ln in ob[1].splitlines():
+            t = ln.split()
+            if len(t) >= 2 and t[0] == "LAYER":
+                lay = t[1]
+            elif len(t) >= 5 and t[0] == "RECT" and lay:
+                try:
+                    cov[lay] += abs((float(t[3]) - float(t[1])) * (float(t[4]) - float(t[2])))
+                except ValueError:
+                    pass
+        out[m[1]] = sorted((k for k, v in cov.items() if re.fullmatch(r"M\d+", k) and area > 0 and v / area >= frac), key=lambda k: int(k[1:]))
+    return out
+
+
+def cong_markers(text, bin_um=CONG_BIN_UM):
+    """congestion report -> ({(bx, by): overflow}, {"H": n, "V": n}, markers read)"""
+    bins, hv, kind, cur, n = collections.Counter(), collections.Counter(), "?", 0, 0
+    for ln in text.splitlines():
+        if ln.startswith("violation type:"):
+            kind = "H" if "Horizontal" in ln else "V" if "Vertical" in ln else "?"
+            continue
+        m = CONG_RE.search(ln)
+        if m:
+            cur = int(m[1])
+            continue
+        m = BBOX_RE.search(ln)
+        if m and cur:
+            bins[(int((float(m[1]) + float(m[3])) / 2 // bin_um), int((float(m[2]) + float(m[4])) / 2 // bin_um))] += cur
+            hv[kind] += cur
+            n += 1
+            cur = 0
+    return bins, dict(hv), n
+
+
+def _cong_where(x, y, die, macros, pins, idx, cell=100.0):
+    """one point -> ("macro", i) | ("channel", gap_um) | ("face", name) | ("open", None)"""
+    near = idx.get((int(x // cell), int(y // cell)), ())
+    for i in near:
+        a = macros[i]
+        if a[0] <= x <= a[2] and a[1] <= y <= a[3]:
+            return "macro", i
+    W, H = die
+    lx, rx, by, ty, bounded = 0.0, W, 0.0, H, [False, False]
+    for a in macros:
+        if a[1] <= y <= a[3]:
+            if a[2] <= x and a[2] > lx:
+                lx, bounded[0] = a[2], True
+            if a[0] >= x and a[0] < rx:
+                rx, bounded[0] = a[0], True
+        if a[0] <= x <= a[2]:
+            if a[3] <= y and a[3] > by:
+                by, bounded[1] = a[3], True
+            if a[1] >= y and a[1] < ty:
+                ty, bounded[1] = a[1], True
+    gaps = [g for g, b in ((rx - lx, bounded[0]), (ty - by, bounded[1])) if b]
+    if gaps and min(gaps) <= CONG_CHANNEL_MAX_UM:
+        return "channel", round(min(gaps), 1)
+    for name, d, along in (("W", x, y), ("E", W - x, y), ("S", y, x), ("N", H - y, x)):
+        if d <= CONG_FACE_UM:
+            k = sum(1 for (f, c) in pins if f == name and abs(c - along) <= 43.0)
+            if k >= CONG_FACE_PINS:
+                return "face", name
+    return "open", None
+
+
+def cong_classify(f):
+    """features -> {"class", "fix", "gen_env", "evidence", "shares", ...}.  f keys (all optional except total): total (final GRT overflow),
+    layers {M2: ovf}, hv {H, V}, bins {(bx, by): ovf} on CONG_BIN_UM, markers, capped (report at its marker cap), die (W, H),
+    macros [(x0, y0, x1, y1, master)], blocked {master: [layers]}, pins [(face, coordinate)], max_layer "M8", pack {verdict, hot_bins,
+    vertical_hot_bins}, drt0 (iteration-0 violations), drt_last / drt_iters (last completed iteration), drt_end_iter."""
+    total = int(f.get("total") or 0)
+    layers = {k: int(v) for k, v in (f.get("layers") or {}).items() if int(v) > 0}
+    hv = f.get("hv") or {}
+    pack = f.get("pack") or {}
+    drt0 = f.get("drt0")
+    ev, out = [], {"schema": "opentallas.cong_class.v1", "total": total}
+    if layers:
+        ev.append("layers " + " ".join("%s:%d" % kv for kv in sorted(layers.items(), key=lambda kv: int(kv[0][1:]))))
+    if hv:
+        ev.append("H %d V %d" % (hv.get("H", 0), hv.get("V", 0)))
+    packed = pack.get("verdict") == "PACKED"
+    if pack:
+        ev.append("pack_check %s hot bins %s / %s vertical" % (pack.get("verdict"), pack.get("hot_bins"), pack.get("vertical_hot_bins")))
+    if drt0 is not None:
+        ev.append("DRT iteration 0 violations %d" % drt0)
+
+    def done(cls, **kw):
+        fx = CONG_FIX[cls]
+        out.update({"class": cls, "fix": fx["fix"], "gen_env": dict(fx["gen_env"]), "evidence": "; ".join(ev)}, **kw)
+        for k in ("config", "plan_row"):
+            if fx.get(k):
+                out[k] = fx[k]
+        return out
+
+    end_it = f.get("drt_end_iter")
+    if end_it is not None and end_it <= 1 and total < 1000:
+        ev.append("DETAILED_ROUTE_END_ITERATION = %d" % end_it)
+        return done("FLOW-SETTING")
+    if total < 1000:
+        last, iters = f.get("drt_last"), int(f.get("drt_iters") or 0)
+        if last is not None and iters:
+            ev.append("DRT %d violations after %d iterations" % (last, iters))
+        if packed:
+            return done("LOCAL-DENSITY")
+        if (drt0 is not None and drt0 >= CONG_DRT0_MASS) or (last is not None and iters >= CONG_DRT_LATE_ITERS and last >= CONG_DRT_LATE):
+            ev.append("mass DRC under a global route below 1000 overflow: global route does not see it, detail route does")
+            return done("LOCAL-DENSITY")
+        return done("NOT-CONGESTED", note="no overflow at or above 1000 and no mass DRC")
+    bins, die, macros = f.get("bins") or {}, f.get("die"), f.get("macros") or []
+    if not bins or not die:
+        ev.append("no congestion report or die size")
+        if packed:
+            return done("LOCAL-DENSITY")
+        return done("UNLOCATED")
+    idx = collections.defaultdict(list)
+    for i, a in enumerate(macros):
+        for cx in range(int(a[0] // 100.0), int(a[2] // 100.0) + 1):
+            for cy in range(int(a[1] // 100.0), int(a[3] // 100.0) + 1):
+                idx[(cx, cy)].append(i)
+    sh, per_macro, gaps, faces = collections.Counter(), collections.Counter(), [], collections.Counter()
+    for (bx, by), v in bins.items():
+        kind, x = _cong_where((bx + 0.5) * CONG_BIN_UM, (by + 0.5) * CONG_BIN_UM, die, macros, f.get("pins") or (), idx)
+        sh[kind] += v
+        if kind == "macro":
+            per_macro[macros[x][4] if len(macros[x]) > 4 else "?"] += v
+        elif kind == "channel":
+            gaps.append((v, x))
+        elif kind == "face":
+            faces[x] += v
+    n = float(sum(sh.values())) or 1.0
+    shares = {k: round(sh[k] / n, 3) for k in ("macro", "channel", "face", "open")}
+    cells43 = {(int(bx * CONG_BIN_UM // 43.0), int(by * CONG_BIN_UM // 43.0)) for (bx, by) in bins}
+    spread = len(cells43) / max(1.0, (die[0] / 43.0) * (die[1] / 43.0))
+    marea = sum((a[2] - a[0]) * (a[3] - a[1]) for a in macros) / (die[0] * die[1])
+    out.update(shares=shares, spread_frac=round(spread, 3), macro_area_frac=round(marea, 3), report_capped=bool(f.get("capped")))
+    ev.append("report share over macros %d%% channels %d%% pin faces %d%% open %d%%%s; hot 43 um bins %d%% of the die; macros %d%% of the die"
+              % (100 * shares["macro"], 100 * shares["channel"], 100 * shares["face"], 100 * shares["open"],
+                 " (report at its marker cap: lower bound)" if f.get("capped") else "", 100 * spread, 100 * marea))
+    top = int((f.get("max_layer") or "M8")[1:])
+    over = shares["macro"] >= 0.4 or (shares["macro"] + shares["channel"] >= 0.6 and shares["macro"] >= shares["channel"])
+    free = None
+    if over:
+        mm = per_macro.most_common(1)[0][0]
+        bl = (f.get("blocked") or {}).get(mm)
+        if bl is not None:
+            free = [l for l in range(2, top + 1) if "M%d" % l not in bl]
+            ev.append("worst macro master %s obstructs %s, free routing layers over it %s" % (mm, ",".join(bl) or "none", ",".join("M%d" % l for l in free) or "none"))
+            out["free_layers_over_macro"] = ["M%d" % l for l in free]
+    diewide = spread >= CONG_DIEWIDE_FRAC or (f.get("capped") and total >= 5 * REPORT_MARKER_CAP)
+    if f.get("capped") and total >= 5 * REPORT_MARKER_CAP:
+        ev.append("overflow %d is over 5 times the report cap: die-wide" % total)
+    if over and (free is None or len(free) <= CONG_STARVED_FREE or not diewide):
+        if top < 8:
+            ev.append("top routing layer M%d is below M8 (hard core): no M9 grant, the room has to come from the channels" % top)
+            return done("CHANNEL", also="OVER-MACRO", widen_axis="x" if hv.get("V", 0) >= hv.get("H", 0) else "y")
+        return done("OVER-MACRO", also="DIE-WIDE" if diewide else "CHANNEL" if shares["channel"] >= 0.25 else None)
+    if diewide:
+        return done("DIE-WIDE", also="M9" if top <= 8 else None)
+    if shares["channel"] >= 0.4:
+        v_ov, h_ov = hv.get("V", 0), hv.get("H", 0)
+        gaps.sort(reverse=True)
+        ev.append("worst channel gap %.1f um" % gaps[0][1])
+        return done("CHANNEL", widen_axis="x" if v_ov >= h_ov else "y", gap_um=gaps[0][1])
+    if shares["face"] >= 0.4:
+        ev.append("face %s" % faces.most_common(1)[0][0])
+        return done("PIN-FACE", face=faces.most_common(1)[0][0])
+    if packed:
+        return done("LOCAL-DENSITY")
+    return done("OPEN-HOTSPOT")
+
+
+def cong_features(work, decision=None):
+    """kit work dir -> features for cong_classify (every part optional; a missing file leaves its key out)"""
+    f = {}
+    if decision:
+        f["total"] = decision.get("overflow")
+    cfg = "".join(_read_lines(os.path.join(work, "config.mk")))
+    m = re.search(r"(?m)^export DIE_AREA\s*=\s*([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)", cfg)
+    if m:
+        f["die"] = (float(m[3]) - float(m[1]), float(m[4]) - float(m[2]))
+    m = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*(M\d+)", cfg)
+    if m:
+        f["max_layer"] = m[-1]
+    m = re.findall(r"(?m)^export DETAILED_ROUTE_END_ITERATION\s*=\s*(\d+)", cfg)
+    if m:
+        f["drt_end_iter"] = int(m[-1])
+    lg, rp = _dirs(work)
+    if lg:
+        logs = sorted((p for p in glob.glob(os.path.join(lg, "5_1_grt*.log"))), key=os.path.getmtime)
+        if logs:
+            layers = {}
+            for ln in _read_lines(logs[-1]):
+                m = FINAL_RE.match(ln.rstrip("\n"))
+                if m and m[1] == "Total":
+                    f["total"], f["layers"] = int(m[4]), dict(layers)
+                    layers = {}
+                elif m:
+                    layers[m[1]] = int(m[4])
+        for p in sorted(glob.glob(os.path.join(lg, "5_2_route*.log")), key=os.path.getmtime)[-1:]:
+            done_ = [int(m[1]) for m in (re.search(r"Completing 100% with (\d+) violations", ln) for ln in _read_lines(p)) if m]
+            if done_:
+                f["drt0"], f["drt_last"], f["drt_iters"] = done_[0], done_[-1], len(done_)
+    reps = _grt_reports(rp, 0.0) if rp else []
+    if reps:
+        text = "".join(_read_lines(reps[-1]))
+        f["bins"], f["hv"], f["markers"] = cong_markers(text)
+        f["capped"] = f["markers"] >= REPORT_MARKER_CAP
+    for p in sorted(glob.glob(os.path.join(rp or "/nonexistent", "pack_check_*.json")), key=os.path.getmtime)[-1:]:
+        try:
+            f["pack"] = json.load(open(p))
+        except (OSError, ValueError):
+            pass
+    macros = []
+    for i, ln in enumerate(_read_lines(os.path.join(work, "review", "macros.tsv"))):
+        t = ln.rstrip("\n").split("\t")
+        if i and len(t) >= 6:
+            try:
+                macros.append((float(t[2]), float(t[3]), float(t[4]), float(t[5]), t[1]))
+            except ValueError:
+                pass
+    if macros:
+        f["macros"] = macros
+        bl = {}
+        for p in glob.glob(os.path.join(work, "macros", "*.lef")):
+            bl.update(lef_blocked_layers("".join(_read_lines(p))))
+        f["blocked"] = bl
+    if f.get("die"):
+        W, H = f["die"]
+        pins = []
+        for ln in _read_lines(os.path.join(work, "io.tcl")):
+            m = re.search(r"-location \{([\d.]+) ([\d.]+)\}", ln)
+            if m:
+                x, y = float(m[1]), float(m[2])
+                d, face, c = min((x, "W", y), (W - x, "E", y), (y, "S", x), (H - y, "N", x))
+                if d <= 1.0:
+                    pins.append((face, c))
+        f["pins"] = pins
+    return f
+
+
+def cong_work(work, decision=None):
+    """kit work dir -> classification (never raises: a failure is class UNLOCATED with the error)"""
+    try:
+        return cong_classify(cong_features(work, decision))
+    except Exception as e:      # noqa: BLE001  (a classifier fault never changes a stop)
+        return {"schema": "opentallas.cong_class.v1", "class": "UNLOCATED", "fix": "none", "gen_env": {}, "evidence": "classifier error: %r" % (e,)}
 
 
 # ------------------------------------------------------------------------------------------------ (c) hold
@@ -777,6 +1079,10 @@ def main(argv=None):
         if line:
             print(line)
             return 3
+        return 0
+    if len(a) >= 2 and a[0] == "cong-class":
+        # failfast_rules.py cong-class WORK: CONG-CLASS of a kit work dir from its own files (JSON; read-only)
+        print(json.dumps(cong_work(a[1]), indent=1))
         return 0
     if len(a) >= 2 and a[0] == "gate":
         # failfast_rules.py gate WORK [T0_EPOCH]: single-pass residual rule right after the first full route; exit 1 = refuse

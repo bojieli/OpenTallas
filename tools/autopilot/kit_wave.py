@@ -7963,6 +7963,7 @@ def same_kit_inputs(cfg, st, die, item, rec, parent=None, kind="type"):
         if (rec.get("grt_overflow") and opt(cfg, die, "auto_grt_edge") is not False
                 and "OT_GRT_TRANSITION_MODE" not in (cand.get("gen_env") or {})):
             cand["gen_env"] = dict(cand.get("gen_env") or {}, OT_GRT_TRANSITION_MODE="edge_outline")   # launch() adds it
+        cand["gen_env"] = cong_fix_apply(cfg, die, rec, cand.get("gen_env") or {})[2]     # CONG-CLASS: launch() adds the class fix env
         if not cand.get("src_overlay"):
             return False                              # source content hash not computed: treated as changed
         if not old.get("src_overlay"):
@@ -19458,6 +19459,13 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
         # with edge_outline (ORFS main run on the asap7lock-grtoff image); item_env or die option auto_grt_edge false wins.
         sp["gen_env"] = dict(sp["gen_env"], OT_GRT_TRANSITION_MODE="edge_outline")
         AP.log(f"KIT-WAVE GRT-EDGE auto {die}/{r['item']}: previous attempt failed on GRT overflow -> OT_GRT_TRANSITION_MODE=edge_outline")
+    if not arm:
+        _cc, _ck, sp["gen_env"] = cong_fix_apply(cfg, die, prev, sp["gen_env"])
+        if _ck:
+            sp["cong_fix"] = {"class": _cc, "env": _ck}
+            AP.log(f"KIT-WAVE CONG-FIX auto {die}/{r['item']}: previous attempt stopped on overflow class {_cc} -> " + " ".join(f"{k}={sp['gen_env'][k]}" for k in _ck))
+        elif _cc:
+            AP.log(f"KIT-WAVE CONG-FIX {die}/{r['item']}: overflow class {_cc} has no gen env fix (geometry: plan row / lane; see lanes/NEXT-ITERATION.tsv)")
     if attempt > 1:
         # Preserve previous generation/geometry verdicts and run payloads.
         sp["work"] += f"/attempt_{attempt}"
@@ -19587,6 +19595,38 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
 # route/sign-off verdict) is final and never relaunched; only an INFRA failure before any verdict uses the infra budget.
 # Class stop: top-level grt_halving_arm_stop, die option stop, or AP_DIR/grt_halving_arm.stop launches no new arm and
 # stops every live arm (CANCELLED ARM-STOP).  No option anywhere = no arm and the tick is unchanged.
+# CONG-CLASS 12-07 (OWNER "classify every congested block by type and apply the matching fix"): the overflow stop line of a kit carries
+# cong_class=<CLASS> (physical/common_flow/failfast_rules.py cong_classify, from the kit's own GRT table / congestion report / macros).  The
+# next attempt of that row launches with the class's gen env (OVER-MACRO -> OT_GEN_M9_GRANT=1: gen writes the die's M9 PG / clock / reset
+# tracks as obstructions; LOCAL-DENSITY -> OT_GPL_SPARSE_UTIL=0); a class whose fix is geometry (CHANNEL, PIN-FACE, DIE-WIDE) has no env:
+# the row stays with its lane (NEXT-ITERATION.tsv names the class and fix).  item_env wins; die option auto_cong_fix false turns it off.
+CONG_CLASS_RE = re.compile(r"\bcong_class=([A-Z][A-Z-]+)")
+
+
+def cong_fix_env(rec):
+    """-> (class or None, {OT_*: value}) for the last attempt's overflow stop"""
+    m = CONG_CLASS_RE.search(" ".join(str(rec.get(k) or "") for k in ("q_reason", "reason"))) if isinstance(rec, dict) else None
+    if not m:
+        return None, {}
+    try:
+        cf = str(Path(__file__).resolve().parents[2] / "physical" / "common_flow")
+        if cf not in sys.path:
+            sys.path.insert(0, cf)
+        import failfast_rules
+        return m[1], dict((failfast_rules.CONG_FIX.get(m[1]) or {}).get("gen_env") or {})
+    except Exception:      # noqa: BLE001  (an unreadable table never blocks a launch)
+        return m[1], {}
+
+
+def cong_fix_apply(cfg, die, rec, gen_env):
+    """-> (class, the keys added, gen_env with the class fix merged under the row's own env)"""
+    if opt(cfg, die, "auto_cong_fix") is False:
+        return None, [], gen_env
+    cls, env = cong_fix_env(rec)
+    add = {k: v for k, v in env.items() if k not in (gen_env or {})}
+    return cls, sorted(add), (dict(gen_env or {}, **add) if add else gen_env)
+
+
 GRT_OVERFLOW_RE = re.compile(r"GRT-0116|GRT-0[0-9]{3}.*(overflow|congest)|overflow|congest|global.?rout", re.I)
 GRT_ARM_MODES = ("off", "edge", "edge_outline")
 GRT_ARM_STOP_FILE = "grt_halving_arm.stop"

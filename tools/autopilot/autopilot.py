@@ -4536,6 +4536,7 @@ def retained_publish_negative(j, client, probe=None):
 
 NEXT_ITERATION = COORD / "lanes" / "NEXT-ITERATION.tsv"     # OVERFLOW-STOP: time, type, host, overflow, stopped_at, hotspot_um, kept_db, owner, source
 OVF_LINE_RE = re.compile(r"OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=(\S+) rule=(\S+) overflow=(\d+) hot=(\S+)")
+OVF_CONG_RE = re.compile(r"\bcong_class=(\S+) fix=([^\s;]+)")     # CONG-CLASS 12-07: the kind of congestion and its fix, from the kit's stop line
 
 
 def record_next_iteration(j, reasons, path=None):
@@ -4548,9 +4549,11 @@ def record_next_iteration(j, reasons, path=None):
     kit = f"{host}:{j.get('path') or '?'}"
     try:
         old = path.read_text(errors="replace") if path.is_file() else (
-            "time\ttype\thost\toverflow\tstopped_at\thotspot_um\tkept_db\towner\tsource\n")
+            "time\ttype\thost\toverflow\tstopped_at\thotspot_um\tkept_db\towner\tsource\tcong_class\tfix\n")
+        cg = OVF_CONG_RE.search(reasons or "")
         row = "\t".join([time.strftime("%Y-%m-%d %H:%M:%S"), m[1], host, m[3], f"GRT {m[2]}", m[4], kit,
-                         str(j.get("lane") or j.get("owner") or "?"), f"autopilot {j.get('id') or j.get('name') or ''}".strip()])
+                         str(j.get("lane") or j.get("owner") or "?"), f"autopilot {j.get('id') or j.get('name') or ''}".strip(),
+                         cg[1] if cg else "UNCLASSIFIED", cg[2] if cg else ""])
         if f"\t{m[1]}\t{host}\t{m[3]}\t" in old:
             return False
         path.parent.mkdir(parents=True, exist_ok=True)

@@ -234,6 +234,8 @@ def routed_tier_pass(rec):
     n = drc.get("count")
     if not isinstance(n, (int, float)) or isinstance(n, bool) or n < 0 or "5_2_route" not in str(drc.get("source") or ""):
         return False
+    if d(ch.get("m9_reservation")).get("verdict") == "FAIL":      # M9-RESERVE 12-07: an M9 route without the die reservation is never exported
+        return False
     ss = d(ch.get("short_scan")) or d(rec.get("short_scan"))
     h = ss.get("odb_sha256")
     ok_hex = lambda x: isinstance(x, str) and len(x) == 64 and all(c in "0123456789abcdef" for c in x)
