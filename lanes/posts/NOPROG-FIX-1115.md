@@ -1672,3 +1672,9 @@
   NO-PROGRESS epyc13 tiles plan stage 1.2 h job 1.2 h: last event 1.2 h ago, log write 1.2 h ago (10 lines), cpu idle (hung)
   NO-PROGRESS epyc13 mgd parent stage 1.2 h job 1.2 h: last event 1.2 h ago, log write 1.1 h ago (1 lines), cpu idle (hung)
   NO-PROGRESS epyc13 qfd_tile_nk_a0c parent stage 1.1 h job 1.2 h: last event 1.1 h ago, log write 1.1 h ago (1 lines), cpu idle (hung)
+- 2026-12-06 16:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-06 16:52 PST: 371 running jobs, PROGRESSING 338, PLATEAU 10, SLOW 18, NO-PROGRESS 5 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 merge fresh stage 7.5 h job 7.5 h: no new meaningful log line for 7.5 h; last: [INFO DRT-0177] GCELLGRID Y 0 DO 1642 STEP 10800 ;
+  NO-PROGRESS epyc9 kit 5_2_route stage 7.5 h job 7.5 h: no new meaningful log line for 7.0 h; last: elapsed time = 02:09:37, memory = 23394.00 (MB).
+  NO-PROGRESS epyc13 mgd deck_pin stage 7.0 h job 7.0 h: last event 7.0 h ago, log write 7.0 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 mgd run stage 6.9 h job 6.9 h: last event 6.9 h ago, log write 5.7 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 mgd deck_pin stage 1.1 h job 2.8 h: last event 1.1 h ago, log write 1.1 h ago (1 lines), cpu idle (hung)
