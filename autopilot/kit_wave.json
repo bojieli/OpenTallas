@@ -46923,7 +46923,7 @@
     "hd_mesh@1",
     "hd_serdes@1",
     "hd_host_e@9",
-    "hd_spn_wshim_rx@6"
+    "hd_spn_wshim_rx@6:fix=kit-dir-swept-fad217c683f1"
    ]
   },
   "qwen_compute": {
