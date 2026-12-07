@@ -94386,3 +94386,4 @@ FAILED [AUTOPILOT df60dc11fc42] 2026-12-07 05:53:43 PST AUTOPILOT -> KIT-WAVE-3:
  slectl/a300 sle_ctl__cla4f6f12f step=1_1_yosys_canonicalize.log 00:14 grt_total_overflow=- drt="-" NOT-RUNNING: ot-run: RAN on localhost (unit oth-ubuntu-878782-1796633004): exit 143
  coll/a100 coll_core step=4_1_cts.tmp.log 05:54 grt_total_overflow=- drt="-" live
  coll/a300 coll_core step=3_3_place_gp.tmp.log 00:18 grt_total_overflow=- drt="-" NOT-RUNNING: ot-run: RAN on localhost (unit oth-ubuntu-1006982-1796633214): exit 143
+- 2026-12-07 06:05 PST STATE ADMIT-TUNE-1 HOURLY kill report (earlyoom openroad/all, plan-guard SIGKILLs, median victim RSS):  intel1=NA; intel2=0/0 guard=0 medRSS_GB=0; epyc2=NA; epyc7=0/0 guard=0 medRSS_GB=0; epyc8=0/0 guard=0 medRSS_GB=0; epyc9=0/0 guard=0 medRSS_GB=0; epyc10=0/0 guard=0 medRSS_GB=0; TOTAL earlyoom=0 guard=0
