@@ -103,13 +103,20 @@ def main(argv=None):
     a = list(sys.argv[1:] if argv is None else argv)
     regexes = [a[i + 1] for i, v in enumerate(a) if v == "--types"]
     half = float(a[a.index("--half-um") + 1]) if "--half-um" in a else 0.54
-    pos = [v for i, v in enumerate(a) if not v.startswith("--") and (i == 0 or a[i - 1] not in ("--types", "--half-um"))]
+    kv = ("--types", "--half-um", "--repo-root", "--as-plan-path")
+    pos = [v for i, v in enumerate(a) if not v.startswith("--") and (i == 0 or a[i - 1] not in kv)]
     if len(pos) != 2 or not regexes:
         raise SystemExit(__doc__.splitlines()[0])
     plan, out = pos
     import schema as S
     raw = json.loads(Path(plan).read_text())
-    P = S.Plan(raw, Path(plan).absolute())
+    # --repo-root DIR / --as-plan-path PATH (a gate row: the input is work/apply_N.json, but the repository-relative inputs of the plan
+    # - sink bins, hard-core pin tables - live in the gate tree): the tree root and the plan_of_record path the plan is read AS
+    if "--repo-root" in a:
+        import os
+        os.environ["OT_REPO_ROOT"] = str(Path(a[a.index("--repo-root") + 1]).resolve())
+    as_path = Path(a[a.index("--as-plan-path") + 1]) if "--as-plan-path" in a else Path(plan)
+    P = S.Plan(raw, as_path.absolute())
     UNVALIDATED.clear()
     G, count = boxes(P, regexes, half)
     if not G:

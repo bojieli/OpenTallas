@@ -67,3 +67,18 @@ def test_unsolved_taps_are_read_unvalidated_and_recorded(monkeypatch):
     PG.UNVALIDATED.clear()
     assert PG.tap_ports(P, tn) == [("clk", 1.0, 2.0), ("clk_t1", 3.0, 4.0), ("clk_t2", 5.0, 6.0)]
     assert "violates outline" in PG.UNVALIDATED[tn]
+
+
+def test_cli_reads_the_plan_as_a_tree_path(tmp_path, monkeypatch):
+    """a gate row: input in the work dir, repository-relative inputs resolved in the tree"""
+    import os
+    src = Path(__file__).parent / "examples/tiny_plan.json"
+    tn = sorted(q["type"] for q in json.loads(src.read_text())["partitions"])[0]
+    seen = {}
+    monkeypatch.setattr(PG, "tap_ports", lambda P, t: seen.setdefault("path", str(P.path)) and [("clk", 10.0, 20.0)])
+    monkeypatch.setenv("OT_REPO_ROOT", "unset")
+    tree = tmp_path / "tree" / "plan_of_record"
+    tree.mkdir(parents=True)
+    assert PG.main([str(src), str(tmp_path / "g.guide"), "--types", f"^{tn}$", "--repo-root", str(tmp_path / "tree"),
+                    "--as-plan-path", str(tree / "x.json")]) == 0
+    assert seen["path"] == str(tree / "x.json") and os.environ["OT_REPO_ROOT"] == str((tmp_path / "tree").resolve())

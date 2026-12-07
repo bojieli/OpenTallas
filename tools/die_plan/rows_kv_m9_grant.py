@@ -55,7 +55,8 @@ def main(argv):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import m9_provisional_guide as PG
         targs = [x for rx in regexes for x in ("--types", rx)]
-        PG.main([pin, str(out)] + targs)
+        # the row input lives in the gate work dir; the plan is read as a plan_of_record file of the tree the row runs in (cwd)
+        PG.main([pin, str(out), "--repo-root", str(Path.cwd()), "--as-plan-path", str(out.parent / "_m9_grant_row_input.json")] + targs)
         prov = json.loads(Path(str(out) + ".json").read_text())
     rep = apply(raw, regexes, guide)
     if prov is not None:
