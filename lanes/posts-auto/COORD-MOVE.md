@@ -1,2 +1,3 @@
 - 2026-12-06 20:48 PST DONE [COORD-MOVE] ot-push-main otpush-tolerant-swine-1163945 on tolerant-swine: rc=0 after 1256 s, ended 20:48:54, log /srv/opentallas-scratch2/claude/COORD-MOVE/push.out, cmd: ot-push-main 
 - 2026-12-06 20:59 PST DONE [COORD-MOVE] ot-push-main otpush-tolerant-swine-2566827 on tolerant-swine: rc=0 after 146 s, ended 20:59:21, log /srv/opentallas-scratch2/claude/COORD-MOVE/push2.out, cmd: ot-push-main 
+- 2026-12-06 21:26 PST DIED [COORD-MOVE] ot-push-main otpush-tolerant-swine-3163090 on tolerant-swine: rc=4 after 930 s, ended 21:26:46, log /srv/opentallas-scratch2/claude/COORD-MOVE/push3.out, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
