@@ -681,12 +681,20 @@ def _rename(o, fn, depth=0):
     return o
 
 
-def tap_renames(old_types, new_types, raw, tn, offset):
-    """{old clock tap name: new name} of a re-shaped type: a grid tap goes to the new grid tap nearest its die position
-    (frame offset applied), grid+explicit added taps are renumbered after the new grid (schema rule clk_t<len(grid)+i>)."""
+def tap_renames(old_types, new_types, raw, tn, offset, *, old_raw=None, plan_path=None):
+    """Map re-shaped taps to the new grid; number explicit taps after its grid taps."""
+
+    def grid(types, plan):
+        if (types[tn].get("clock") or {}).get("tap_recentre"):
+            # Recentring uses indexed face pins and plan sinks.
+            view = S.Plan(dict(plan, partition_types=types), plan_path)
+        else:
+            view = _TapView(plan, types)
+        return S._grid_taps(view, tn)
+
     try:
-        og = S._grid_taps(_TapView(raw, old_types), tn)
-        ng = S._grid_taps(_TapView(raw, new_types), tn)
+        og = grid(old_types, old_raw if old_raw is not None else raw)
+        ng = grid(new_types, raw)
     except Exception:   # a tap mode that needs inputs not in the plan: leave the names alone (reported by PRE)
         return {}
     dx, dy = offset
@@ -795,7 +803,7 @@ def relayer(raw, table):
     return out
 
 
-def apply(raw, spec, pin_gap=1.2):
+def apply(raw, spec, pin_gap=1.2, *, plan_path=None):
     base_raw = raw
     raw = copy.deepcopy(raw)
     relayered = relayer(raw, spec.get("relayer") or {})
@@ -851,7 +859,8 @@ def apply(raw, spec, pin_gap=1.2):
                                                          round(min(max(ins[1] + dy, 0.0), nh), 6)]
         tn = parts[n]["type"]
         ren = {} if (t.get("clock") or {}).get("tap_mode", "grid") not in ("grid", "grid+sinks", "grid+explicit") \
-            else tap_renames({**types, tn: old_types[tn]}, types, raw, tn, (dx, dy))
+            else tap_renames({**types, tn: old_types[tn]}, types, raw, tn, (dx, dy),
+                             old_raw=base_raw, plan_path=plan_path)
         if ren:
             fn = lambda x, ren=ren: TAP_REF_RE.sub(lambda mm: ren.get(mm.group(0), mm.group(0)), x)  # noqa: E731
             types[tn] = t = _rename(t, fn)
@@ -1511,7 +1520,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     raw = S.load(args.plan)
     spec = load_spec(args.spec)
-    new, rep = apply(raw, spec, float(spec.get("pin_pitch_um", 1.2)))
+    new, rep = apply(raw, spec, float(spec.get("pin_pitch_um", 1.2)), plan_path=args.plan)
     rep["base_plan"] = dict(path=str(args.plan), sha12=sha12(args.plan))
     rep["spec"] = dict(path=str(args.spec), sha12=sha12(args.spec))
     bad = rep["layout_findings"] + [f"{r['status']} {r['id']}" for r in rep["port_rows"]
