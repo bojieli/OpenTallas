@@ -97178,3 +97178,13 @@ FAILED [AUTOPILOT bc7c86e8a9d2] 2026-12-07 14:41:37 PST AUTOPILOT -> KIT-WAVE-3:
 - col_h10_r0_p4__t1__pv07945c1e on epyc8, 2026-12-07 22:37:06Z, `flat-bound/col_h10_r0_p4__t1__pv07945c1e/attempt/gen/col_h10_r0_p4__t1__pv07945c1e/run/logs/asap7/dp_col_h10_r0_p4__t1__pv07945c1e/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 50/50`.
 - col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 on epyc8, 2026-12-07 22:40:00Z, `flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/run/logs/asap7/dp_col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/base/5_1_grt.tmp.log` — `[INFO GRT-0102] Start extra iteration 37/50`.
 ## EXTRACTED | 2026-12-07 22:47:37Z
+- 2026-12-07 14:48 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 5_1_grt.tmp.log 22:46Z | odb=4_cts.odb | grt=Total 409187228 819573 0.20% 0 / 0 / 0 | drt= |  client=1
+    intel2 cbf_q00_s2 | 5_2_route.tmp.log 22:47Z | odb=5_1_grt.odb | grt=Total 675391902 43121596 6.38% 0 / 0 / 0 | drt= Completing 100% with 0 violations.;[INFO DRT-0199] Number of violations = 0.; |  client=1
+    intel2 coll_core | 5_2_route.tmp.log 22:48Z | odb=5_1_grt.odb | grt=Total 556155861 39709097 7.14% 0 / 0 / 0 | drt= Completing 80% with 10444 violations.; Completing 90% with 9762 violations.; |  client=1
+    epyc13 cl19 | 5_2_route.tmp.log 22:48Z | odb=5_1_grt.odb | grt=Total 190628701 29775096 15.62% 13 / 4 / 535 | drt= Completing 70% with 8 violations.; Completing 80% with 8 violations.; |  client=1
+    epyc8 cbf_q01_s2 | generate_abstract.log 16:44Z | odb=6_final.odb | grt=Total 203279187 19024215 9.36% 7 / 1 / 134 | drt= Completing 100% with 0 violations.;[INFO DRT-0199] Number of violations = 0.; |  client=0
+    gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
+    gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
+    gen sle_fw_v3 inactive KW_STAGE bind_plan
+- 2026-12-07T14:49:46-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
