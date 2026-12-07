@@ -74,6 +74,25 @@ def safe_extract(tar_path, dest):
     return n
 
 
+def gds_placeholders(kit):
+    """the timing sign-off's container preflight wants every ADDITIONAL_GDS file of config.mk to exist (first ec9 restore, 12-06), but stage 2
+    reads no GDS and the capsule carries none: each missing one becomes an EMPTY file, listed in RESTORE.json.  A restored kit is for stage 2
+    only; merged-GDS DRC (stage 3) must run on the original kit or the real core GDS."""
+    import re
+    made = []
+    cfg = Path(kit) / "config.mk"
+    txt = cfg.read_text(errors="replace").replace("\\\n", " ") if cfg.is_file() else ""
+    for m in re.finditer(r"^[ \t]*(?:export[ \t]+)?ADDITIONAL_GDS[ \t]*[:+?]?=[ \t]*(.*)$", txt, re.M):
+        for w in m.group(1).split():
+            w = w.replace("$(KIT)", "/work").replace("${KIT}", "/work")
+            if w.startswith("/work/") and not (Path(kit) / w[6:]).exists():
+                p = Path(kit) / w[6:]
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(b"")
+                made.append(w)
+    return made
+
+
 def restore(unit, dest, fetch, design=None, kit_from=None):
     """-> (code, info).  Lays the kit out under dest/kit; never queues."""
     dest = Path(dest)
@@ -105,6 +124,7 @@ def restore(unit, dest, fetch, design=None, kit_from=None):
         return 4, dict(info, why="the unit has no stage2_kit.tar.gz and no --kit-from sibling kit with config.mk was given")
     if got["constraint.sdc"]:
         shutil.copyfile(stage / "constraint.sdc", kit / "constraint.sdc")
+    info["gds_placeholders"] = gds_placeholders(kit)
     base = kit / "run" / "results" / "asap7" / design / "base"
     base.mkdir(parents=True, exist_ok=True)
     for n in BASE_FILES:

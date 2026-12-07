@@ -17,9 +17,9 @@ Works on the routed database, never rebuilds the kit and has NO latency, calenda
             post_route_drv/clk_trim_insert.tcl (chains sized from the delay measured in place; never above target)
   pads      HB4 hold pads on the internal ends that can pay them inside TT -42 (hold_eco_internal insert; the 15 ps / 100 end limits of
             the manual tool do not apply here)
-  register  a setup end no clock offset can close needs a register stage: the driver names every such end with its numbers and runs
-            the autoclose cut-set loop on the newest pre-route stage database of the kit (resume of the route from that database is
-            the stage-1 flow's job)
+  register  a setup end no clock offset can close needs a register stage: the driver names every such end with its numbers, runs the
+            autoclose cut-set loop on the kit's CTS (else placed) database, forks the kit around the resulting database and restarts
+            the stage-1 route of the fork from the next stage (stage1_resume.py); the fork enters stage 2 again when it has routed
 Ends that start at an input port or end at an output port are the parent's (delay buffers there) and never count.
 PASS = TT setup >= -42 ps and internal FF hold >= 0 on the extracted routed database.  Exit 0 PASS, 1 not closed (S2CLOSE.json says
 exactly which ends remain and why), 3 a step failed.
@@ -263,10 +263,54 @@ def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None):
 
 
 def stage_db(base):
-    for n in ("5_1_grt.odb", "4_cts.odb", "3_place.odb"):
+    """the pre-route stage database the register loop works on: the CTS one (new flops get a clock leaf and a legal seat, the route
+    restarts at global route), else the placed one (restart at CTS)"""
+    for n in ("4_cts.odb", "3_place.odb"):
         if (base / n).is_file():
             return n
     return None
+
+
+RESUME_AFTER = {"4_cts.odb": "grt", "3_place.odb": "cts"}
+LATER = {"4_cts.odb": ("5_", "6_"), "3_place.odb": ("4_", "5_", "6_")}
+
+
+def reroute_fork(kit, base, sd, acl, n, launch=True):
+    """the register step's second half: a fork of the kit (hard links, its own gen dir with the runner) whose stage database SD is the
+    register loop's acl.odb, restarted through the stage-1 flow from the next stage (stage1_resume.py --from).  The routed database of
+    the original kit is never touched; the fork routes as an ordinary stage-1 job and enters stage 2 again through its own run / the
+    host scan.  -> dict (fork, cmd, launched | why)"""
+    kit, base, acl = Path(kit), Path(base), Path(acl)
+    gen = kit.parent
+    runner = next((gen / r for r in ("run_kit.sh", "run_kit_kv.sh") if (gen / r).is_file()), None)
+    if runner is None:
+        return {"why": "no run_kit.sh next to the kit (%s): the route cannot be resumed from the register database" % gen}
+    fgen = gen.with_name("%s__s2r%d" % (gen.name, n))
+    fkit = fgen / kit.name
+    if fgen.exists():
+        return {"why": "%s exists (an earlier register fork of this kit)" % fgen}
+    fgen.mkdir(parents=True)
+    for f in gen.iterdir():                                   # the runner and its small helpers; never sibling kits
+        if f.is_file() and f.stat().st_size < (8 << 20):
+            shutil.copy2(f, fgen / f.name)
+    if subprocess.run(["cp", "-al", str(kit), str(fkit)]).returncode:
+        return {"why": "cp -al of the kit failed"}
+    fbase = fkit / base.relative_to(kit)
+    for d in list(fkit.glob("s2close*")) + list(fkit.glob("signoff*")) + list(fkit.glob("stage1*")):
+        shutil.rmtree(d, ignore_errors=True) if d.is_dir() else d.unlink()
+    for f in fbase.iterdir():                                 # results of the stages that run again (links only: the original keeps its files)
+        if f.name.startswith(LATER[sd]):
+            f.unlink()
+    (fbase / sd).unlink()
+    shutil.copyfile(acl, fbase / sd)
+    (fkit / "EQUIVALENCE_PENDING.json").write_text(json.dumps({"reason": "stage-2 register insertion (autoclose cut-set loop) on %s" % sd, "from": str(acl)}) + "\n")
+    cmd = [sys.executable, "-I", str(HERE.parent / "autopilot" / "stage1_resume.py"), str(fkit), "--from", RESUME_AFTER[sd], "--launch"]
+    out = {"fork": str(fkit), "cmd": " ".join(cmd), "resume_from": RESUME_AFTER[sd]}
+    if launch:
+        log = open(fgen / "s2_register_resume.log", "w")
+        subprocess.Popen(["setsid"] + cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=str(fgen))
+        out["launched"] = str(fgen / "s2_register_resume.log")
+    return out
 
 
 def run(a):
@@ -310,11 +354,20 @@ def run(a):
             st["note"] = "register stage needed on %d setup ends; newest pre-route stage database: %s" % (len(cur["setup_fail"]), sd)
             if sd and (HERE / "autoclose_run.sh").is_file():
                 d.mkdir(parents=True, exist_ok=True)
-                env = dict(os.environ, ACL_RC="grt" if sd.startswith("5_1") else "placement", ACL_POST="1" if sd.startswith("3_") else "0",
-                           ACL_THREADS=str(a.threads))
-                st["rc"] = sh(["bash", HERE / "autoclose_run.sh", kit, "/work/%s/%s" % (base.relative_to(kit), sd), d, 6], str(d) + ".log", env=env)
+                env = dict(os.environ, ACL_RC="placement", ACL_POST="1" if sd.startswith("3_") else "0", ACL_THREADS=str(a.threads))
+                try:
+                    rel = base.relative_to(kit)
+                except ValueError:
+                    st["result"] = failed["register"] = "routed base is not under the kit: no register loop"; continue
+                st["rc"] = sh(["bash", HERE / "autoclose_run.sh", kit, "/work/%s/%s" % (rel, sd), d, 6], str(d) + ".log", env=env)
                 st["acl_odb"] = str(d / "acl.odb") if (d / "acl.odb").is_file() else None
-                st["next"] = "resume the route of this kit from acl.odb (stage-1 flow); this driver runs again on the new routed export"
+                it_tsv = d / "iters.tsv"
+                st["iters"] = it_tsv.read_text()[-600:] if it_tsv.is_file() else None
+                if st["acl_odb"]:
+                    st["reroute"] = reroute_fork(kit, base, sd, d / "acl.odb", it, launch=not a.no_reroute)
+                    st["result"] = "registers inserted on %s; %s" % (sd, st["reroute"].get("launched") and "route resumed in %s" % st["reroute"]["fork"] or st["reroute"].get("why") or "fork ready, not launched")
+                else:
+                    st["result"] = failed["register"] = "register loop wrote no certified acl.odb (rc %s, %s.log)" % (st["rc"], d)
             continue
         if step == "clock":
             ok, info = pairs_dump(kit, base, so, d / "pairs")
@@ -369,6 +422,7 @@ def main(argv=None):
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
     r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="clock,pads,register")
     r.add_argument("--sign-image", default="openroad/orfs:latest")
+    r.add_argument("--no-reroute", action="store_true", help="register step: build the fork but do not start its route")
     r.add_argument("--clock-first", action="store_true", help="try the clock offsets before any hold pad (default: only when pads cannot pay or setup fails)")
     p = sp.add_parser("plan")
     p.add_argument("--signoff", required=True); p.add_argument("--pairs"); p.add_argument("--amax", type=float, default=300.0)

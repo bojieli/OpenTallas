@@ -274,7 +274,8 @@ def test_scan_dry_run_finds_and_starts_nothing(tmp_path, capsys):
 def _mini_kit(tmp_path):
     kit = tmp_path / "k"
     (kit / "macros").mkdir(parents=True); (kit / "run" / "results").mkdir(parents=True); (kit / "signoff").mkdir()
-    (kit / "config.mk").write_text("export DESIGN_NAME = x\n"); (kit / "constraint.sdc").write_text("# sdc\n")
+    (kit / "config.mk").write_text("export DESIGN_NAME = x\nexport ADDITIONAL_GDS = /work/core_gds/m.gds\n"); (kit / "constraint.sdc").write_text("# sdc\n")
+    (kit / "core_gds").mkdir(); (kit / "core_gds" / "m.gds").write_bytes(b"g" * 10)
     (kit / "macros" / "m_tt.lib").write_text("lib\n"); (kit / "setRC_rcx.tcl").write_text("# rc\n")
     (kit / "run" / "results" / "big.v").write_text("v\n"); (kit / "4_cts.odb").write_bytes(b"o"); (kit / "x.log").write_text("l\n")
     return kit
@@ -308,6 +309,7 @@ def test_restore_rebuilds_a_kit_from_the_export_unit(tmp_path):
     code, info = SR.restore("KV/u__ax_1", tmp_path / "d", SR.fetcher(str(tmp_path / "arch"), "hub"))
     k = tmp_path / "d" / "kit"
     assert code == 0 and info["kit_inputs"].startswith("capsule") and (k / "config.mk").is_file() and (k / "macros" / "m_tt.lib").is_file()
+    assert info["gds_placeholders"] == ["/work/core_gds/m.gds"] and (k / "core_gds" / "m.gds").stat().st_size == 0
     assert (k / "constraint.sdc").read_text() == "# export sdc\n"                                  # the export's own SDC wins
     b = k / "run" / "results" / "asap7" / "dp_x" / "base"
     assert (b / "6_final.odb").read_bytes() == b"routed-db" and (b / "6_final.spef").is_file() and not (b / "6_final.v").exists()
@@ -333,3 +335,29 @@ def test_restore_refuses_an_unsafe_capsule(tmp_path):
         tf.addfile(ti, io.BytesIO(b"x"))
     with pytest.raises(ValueError):
         SR.safe_extract(p, tmp_path / "o")
+
+
+def test_register_fork_swaps_the_stage_db_and_resumes_the_route(tmp_path):
+    gen = tmp_path / "gen"
+    kit = gen / "typ"
+    base = kit / "run" / "results" / "asap7" / "dp_typ" / "base"
+    base.mkdir(parents=True)
+    (gen / "run_kit.sh").write_text("#!/bin/bash\n")
+    for f in ("3_place.odb", "4_cts.odb", "5_1_grt.odb", "5_route.odb", "6_final.odb", "6_final.spef"):
+        (base / f).write_text("orig " + f)
+    (kit / "config.mk").write_text("x\n"); (kit / "s2close").mkdir(); (kit / "s2close" / "S2CLOSE.json").write_text("{}")
+    (gen / "other_kit").mkdir()
+    acl = tmp_path / "acl.odb"
+    acl.write_text("with registers")
+    assert S2.stage_db(base) == "4_cts.odb"
+    r = S2.reroute_fork(kit, base, "4_cts.odb", acl, 2, launch=False)
+    fk = tmp_path / "gen__s2r2" / "typ"
+    fb = fk / "run" / "results" / "asap7" / "dp_typ" / "base"
+    assert r["fork"] == str(fk) and r["resume_from"] == "grt" and "stage1_resume.py" in r["cmd"] and r["cmd"].endswith("--from grt --launch")
+    assert (fb / "4_cts.odb").read_text() == "with registers" and (base / "4_cts.odb").read_text() == "orig 4_cts.odb"   # original untouched
+    assert (fb / "3_place.odb").is_file() and not any((fb / f).exists() for f in ("5_1_grt.odb", "5_route.odb", "6_final.odb", "6_final.spef"))
+    assert (base / "6_final.odb").is_file() and not (fk / "s2close").exists() and (tmp_path / "gen__s2r2" / "run_kit.sh").is_file()
+    assert not (tmp_path / "gen__s2r2" / "other_kit").exists() and (fk / "EQUIVALENCE_PENDING.json").is_file()
+    assert "exists" in S2.reroute_fork(kit, base, "4_cts.odb", acl, 2, launch=False)["why"]
+    (gen / "run_kit.sh").unlink()
+    assert "no run_kit.sh" in S2.reroute_fork(kit, base, "4_cts.odb", acl, 3, launch=False)["why"]
