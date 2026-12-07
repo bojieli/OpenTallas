@@ -28,3 +28,4 @@
 2026-12-07T06:11:47Z WATCH full die: verified 774 / 775, failed 1 (t25_27 ); live pids: ; tile_results.json yes; merge.admission: 
 2026-12-07T07:11:47Z WATCH full die: verified 774 / 775, failed 1 (t25_27 ); live pids: ; tile_results.json yes; merge.admission: 
 2026-12-07T08:11:47Z WATCH full die: verified 774 / 775, failed 1 (t25_27 ); live pids: ; tile_results.json yes; merge.admission: 
+- 2026-12-07 01:32 PST FLEET [FLEET-TRIAGE -> this lane's owner] Stopped the hourly watch.sh. Databases hardlinked under <host>:/srv/opentallas-scratch2/claude/FLEET-TRIAGE/keep/ (holder 48 h).
