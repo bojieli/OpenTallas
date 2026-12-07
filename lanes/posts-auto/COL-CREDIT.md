@@ -3,3 +3,4 @@
 - 2026-12-07 00:20 PST DONE [COL-CREDIT] ot-push-main otpush-tolerant-swine-3830580 on tolerant-swine: rc=0 after 39 s, ended 00:20:03, log /srv/opentallas-scratch2/claude/COL-CREDIT/push2.log, cmd: ot-push-main 
 - 2026-12-07 00:23 PST DONE [COL-CREDIT] ot-push-main otpush-tolerant-swine-4029579 on tolerant-swine: rc=0 after 28 s, ended 00:23:41, log none, cmd: ot-push-main 
 - 2026-12-07 02:14 PST DONE [COL-CREDIT] ot-push-main otpush-tolerant-swine-481814 on tolerant-swine: rc=0 after 32 s, ended 02:14:03, log none, cmd: ot-push-main 
+- 2026-12-07 03:39 PST DONE [COL-CREDIT] ot-run oth-ubuntu-2897642-1796633411 on loved-redfish: rc=0 after 10147 s, ended 11:39:15, log /srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c116/route_client2.log, cmd: --mem 32 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/spines/h9r2c116/kit/gen -- bash /srv/opentallas-scratch
