@@ -1013,3 +1013,4 @@
 - 2026-12-07 00:03 PST HOST-DOWN epyc13 since 12-07 08:01 UTC: timeout
 - 2026-12-07 00:03 PST HOST-DOWN epyc13 since 12-07 08:01 UTC: timeout
 - 2026-12-07 00:03 PST HOST-DOWN epyc13 since 12-07 07:55 UTC: Connection to 84.32.189.120 port 22 timed out
+- 2026-12-07 00:04 PST HOST-UP epyc13 after 8 min
