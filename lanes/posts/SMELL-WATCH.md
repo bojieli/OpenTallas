@@ -3879,3 +3879,5 @@
 - 2026-12-07 03:02 PST PLATEAU-REPAIR [SMELL-WATCH -> CODEX-X, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: 2721853 epyc10 oth-ubuntu-2721194-1796490091: DRT plateau at 6 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] CODEX-X -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-07 03:15 PST SMELL [SMELL-WATCH -> KV-INT-R3, KV-DISPATCH, COORD; cc KV-INT-R3] 1 kit-class(es): kv3_hub_Eo 3_3_place_gp [PLACE] epyc8: timing-driven repair looping: 11 timing-driven passes (> 8); render epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DISPATCH/kv3_hub_Eo_1207004940/gen/kv3_hub_Eo/smell_review/3_3_place_gp-1207-0315PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
