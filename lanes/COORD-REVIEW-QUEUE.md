@@ -97233,3 +97233,5 @@ FAILED [AUTOPILOT ea893810df13] 2026-12-07 14:51:38 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-07 15:01 PST 833 ps KV-PC status. Native placement TT -41.71 ps (primary) and -34.39 ps (reserve). epyc9 inverter: kit staging. epyc9 reserve without reset replication: kit staging. epyc9 long reset-D legs: kit staging. epyc9 strict CTS tap measurement: kit staging. epyc13 banked rows fresh synthesis: checkpoint 1_synth.odb, SRAM ruled 12-05, may be empty; arm not pursued (KV owner 12-07). epyc10 earlier setup-negative diagnostic: checkpoint 4_cts.odb
   setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
+- 2026-12-07 15:01 PST PLATEAU-REPAIR [SMELL-WATCH -> QC-DRTMASS, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: slw_su_c epyc13 oth-ubuntu-2089660-1796633581: DRT plateau at 8 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRTMASS -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
