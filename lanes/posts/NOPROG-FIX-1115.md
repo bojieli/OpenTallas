@@ -1678,3 +1678,12 @@
   NO-PROGRESS epyc13 mgd deck_pin stage 7.0 h job 7.0 h: last event 7.0 h ago, log write 7.0 h ago (1 lines), cpu idle (hung)
   NO-PROGRESS epyc13 mgd run stage 6.9 h job 6.9 h: last event 6.9 h ago, log write 5.7 h ago (1 lines), cpu idle (hung)
   NO-PROGRESS epyc13 mgd deck_pin stage 1.1 h job 2.8 h: last event 1.1 h ago, log write 1.1 h ago (1 lines), cpu idle (hung)
+- 2026-12-06 17:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-06 17:52 PST: 290 running jobs, PROGRESSING 261, PLATEAU 12, SLOW 9, NO-PROGRESS 8 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 merge fresh stage 8.5 h job 8.5 h: no new meaningful log line for 8.5 h; last: [INFO DRT-0177] GCELLGRID Y 0 DO 1642 STEP 10800 ;
+  NO-PROGRESS epyc13 kit 5_2_route stage 8.0 h job 8.0 h: no new meaningful log line for 7.0 h; last: elapsed time = 01:42:33, memory = 30420.20 (MB).
+  NO-PROGRESS epyc13 mgd deck_pin stage 8.0 h job 8.0 h: no new meaningful log line for 8.0 h; last: /out/beol.lydrc: OK
+  NO-PROGRESS epyc13 mgd deck_pin stage 7.9 h job 7.9 h: no new meaningful log line for 7.9 h; last: /out/beol.lydrc: OK
+  NO-PROGRESS epyc13 mgd run stage 7.3 h job 7.3 h: no new meaningful log line for 7.3 h; last: bash: line 1:    14 Killed                  klayout -b -r /out/beol.lydrc -rd in_gds=$f -rd report_f
+  NO-PROGRESS epyc10 tiles plan stage 7.1 h job 7.1 h: no new meaningful log line for 6.9 h; last: DRD_SEAMS {"nets": 189766, "crossing_nets": 13900, "seam_terminals": 14339, "thin_terminals": 195, "
+  NO-PROGRESS epyc7 merge2 fresh stage 6.5 h job 6.5 h: no new meaningful log line for 6.5 h; last: [INFO DRT-0177] GCELLGRID Y 0 DO 1642 STEP 10800 ;
+  NO-PROGRESS epyc13 dsdv_slice_lepe_mu_C__t1 sdc_lint stage 2.0 h job 2.0 h: last event 2.0 h ago, log write 2.0 h ago (1 lines), cpu idle (hung)
