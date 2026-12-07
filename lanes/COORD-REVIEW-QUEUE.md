@@ -95890,3 +95890,4 @@ NOT DONE or reopened: leaf t74 (counted) is still routed by S81-DISPATCH (attemp
     gen sle_fw_v3 inactive KW_STAGE bind_plan
 - 2026-12-07 10:06 PST WATCH [ac2watch, epyc10] /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/early-rcx-t74/kit/s2close: first null final null steps  (S2CLOSE.json 10:01)
 - 2026-12-07 10:06 PST WATCH [ac2watch, epyc10] /srv/opentallas-scratch2/claude/CODEX3-LEAFREP/restored-merged-trim/kit/s2close: first null final null steps  (S2CLOSE.json 10:01)
+- 2026-12-07 10:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 6 clone(s) still on a hub:OpenTallas origin ( intel2=0(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=6(fixed 0 busy 0 ownerwt 5) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) ); 5 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
