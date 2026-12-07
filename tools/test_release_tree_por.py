@@ -122,3 +122,37 @@ def test_head_lep_pair_alias_matches_main():
     r = subprocess.run(['git', '-C', str(R.REPO), 'show', 'origin/main:' + a[0]], capture_output=True)
     if r.returncode: import pytest; pytest.skip('no repo')
     assert hashlib.sha256(r.stdout).hexdigest() == a[1]
+
+
+@pytest.mark.parametrize("has_complete", [True, False])
+def test_host_plan_prefers_complete_exact_replica_without_mixing_pins(tmp_path, monkeypatch, has_complete):
+    import base64
+
+    source = "/srv/plan/source_plan.json"
+    plan = dict(PLAN, partition_types={"t": {"hard_cores": [
+        {"pins_file": "pins/c.json"}, {"pins_file": "pins/d.json"},
+    ]}})
+    payload = json.dumps(plan).encode()
+    first_pins = {"pins/c.json": b"partial"}
+    whole_pins = {"pins/c.json": b"complete", "pins/d.json": b"other"}
+    by_host = {"first": first_pins, "outdated": whole_pins,
+               "last": whole_pins if has_complete else {"pins/d.json": b"other"}}
+    monkeypatch.setattr(R, "plan_hosts", lambda: list(by_host))
+    monkeypatch.delenv("OT_COUNT_NO_HOST_PLAN", raising=False)
+
+    def run(cmd, **kwargs):
+        host = cmd[-2]
+        if cmd[-1].startswith("cat "):
+            data = b"{}" if host == "outdated" else payload
+            return subprocess.CompletedProcess(cmd, 0, stdout=data, stderr=b"")
+        files = {name: base64.b64encode(raw).decode() for name, raw in by_host[host].items()}
+        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(files), stderr="")
+
+    monkeypatch.setattr(R.subprocess, "run", run)
+    rel, info = R.stage_host_plan(tmp_path, "head", {"path": source, "sha": R._sha12(payload, False)})
+    root = (tmp_path / rel).parent
+    assert info["host"] == ("last" if has_complete else "first")
+    assert info["pins_staged"] == (2 if has_complete else 1)
+    assert (root / "pins" / "c.json").read_bytes() == (b"complete" if has_complete else b"partial")
+    assert (root / "pins" / "d.json").exists() == has_complete
+    assert (tmp_path / rel).read_bytes() == payload

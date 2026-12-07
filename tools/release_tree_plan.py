@@ -224,8 +224,12 @@ def plan_hosts(handoff=None):
 def stage_host_plan(tmp, pdir, w, log=lambda *a: None):
     """-> (rel path under tmp, info dict) or None.  w = wave_plan_shas entry (sha, path)"""
     import base64
+    import gzip
+
     path, sha = (w or {}).get('path'), (w or {}).get('sha')
-    if os.environ.get('OT_COUNT_NO_HOST_PLAN') or not path or not sha: return None
+    if os.environ.get('OT_COUNT_NO_HOST_PLAN') or not path or not sha:
+        return None
+    selected = None
     for h in plan_hosts():
         cmd = ['bash', '-c', 'cat %s' % shlex_quote(path)] if h == 'local' else \
             ['ssh', '-o', 'ConnectTimeout=8', '-o', 'BatchMode=yes', '-o', 'ControlPath=none', h, 'cat %s' % shlex_quote(path)]
@@ -235,16 +239,12 @@ def stage_host_plan(tmp, pdir, w, log=lambda *a: None):
         except Exception:
             continue
         if r.returncode or _sha12(r.stdout, path.endswith('.gz')) != sha: continue
-        data = r.stdout
-        name = 'wave__' + pathlib.Path(path[:-3] if path.endswith('.gz') else path).name
-        rel = 'physical/die_plan/%s/%s' % (pdir, name)
-        f = pathlib.Path(tmp) / rel; f.parent.mkdir(parents=True, exist_ok=True)
-        import gzip
-        f.write_bytes(gzip.decompress(data) if path.endswith('.gz') else data)
-        # pins tables the plan names: from the plan's own tree (its dir, then each parent up to physical/die_plan/<top>)
-        P = json.loads(f.read_bytes())
-        want = sorted({hc.get('pins_file') for v in (P.get('partition_types') or {}).values() for hc in (v.get('hard_cores') or []) if hc.get('pins_file')})
-        got = 0
+        data = gzip.decompress(r.stdout) if path.endswith('.gz') else r.stdout
+        # Pins tables come from the exact plan's own tree, including its ancestor directories.
+        P = json.loads(data)
+        want = sorted({hc.get('pins_file') for v in (P.get('partition_types') or {}).values()
+                       for hc in (v.get('hard_cores') or []) if hc.get('pins_file')})
+        pins = {}
         if want:
             script = ("import sys,os,json,base64\n"
                       "pp,want=json.loads(sys.stdin.read())\nout={}\nb=os.path.dirname(pp)\nbases=[]\n"
@@ -256,13 +256,33 @@ def stage_host_plan(tmp, pdir, w, log=lambda *a: None):
             try:
                 r2 = subprocess.run(c2, capture_output=True, text=True, timeout=300, input=json.dumps([path, want]))
                 if r2.returncode == 255 and 'resolve hostname' in r2.stderr: r2 = subprocess.run(['python3', '-c', script], capture_output=True, text=True, timeout=300, input=json.dumps([path, want]))
-                for pf, b64 in json.loads(r2.stdout.strip().splitlines()[-1]).items():
-                    t = pathlib.Path(tmp) / 'physical/die_plan' / pdir / pf; t.parent.mkdir(parents=True, exist_ok=True)
-                    t.write_bytes(base64.b64decode(b64)); got += 1
+                returned = json.loads(r2.stdout.strip().splitlines()[-1])
+                for pf in want:
+                    if pf in returned:
+                        pins[pf] = base64.b64decode(returned[pf], validate=True)
             except Exception as e:
                 log('wave plan pins %s: %s' % (h, str(e)[:100]))
-        return rel, dict(host=h, path=path, sha=sha, pins_staged=got, pins_named=len(want))
-    return None
+        info = dict(host=h, path=path, sha=sha, pins_staged=len(pins), pins_named=len(want))
+        complete = len(pins) == len(want)
+        # A source heal can recreate the plan alone while a complete replica remains available.
+        # Retain the original first-match fallback when no exact replica has the whole pins set.
+        if selected is None or complete:
+            selected = data, pins, info
+        if complete:
+            break
+    if selected is None:
+        return None
+    data, pins, info = selected
+    name = 'wave__' + pathlib.Path(path[:-3] if path.endswith('.gz') else path).name
+    rel = 'physical/die_plan/%s/%s' % (pdir, name)
+    f = pathlib.Path(tmp) / rel
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_bytes(data)
+    for pf, raw in pins.items():
+        target = f.parent / pf
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+    return rel, info
 
 
 def pick_plan_dir(root, src, pdir, overlays):
