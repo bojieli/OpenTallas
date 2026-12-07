@@ -613,3 +613,22 @@ def test_queue_drops_a_marked_kit(tmp_path):
     r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(tmp_path)], capture_output=True, text=True, timeout=60,
                        env={"PATH": "/usr/bin:/bin", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path)})
     assert r.returncode == 0 and "dropped from stage 2" in r.stdout
+
+
+def test_output_port_setup_ends_get_the_port_steps_first():
+    c = S2.classify([], {"o_x[3]": -150.0, "u/r/D": 10.0})
+    assert S2.port_setup(c) == ["o_x[3]"]
+    assert S2.choose(c, [], [], set()) == "port" and S2.choose(c, [], [], {"port"}) == "portreg"
+    assert S2.choose(c, [], [], {"port", "portreg"}) == "clock"
+
+
+def test_port_repeaters_sit_between_driver_and_port(tmp_path):
+    tcl = HERE / "post_route_drv" / "port_fix_insert.tcl"
+    body = tcl.read_text()
+    proc = body[body.index("  proc points"):body.index("  proc centre")]
+    script = tmp_path / "t.tcl"
+    script.write_text(proc + "puts [points 0 0 300000 100000 80000]\n")
+    if shutil.which("tclsh"):
+        out = subprocess.run(["tclsh", str(script)], capture_output=True, text=True, check=True).stdout.split()
+        xs = [int(x.strip("{}")) for x in out[0::2]]
+        assert len(xs) == 5 and xs == sorted(xs) and 0 < xs[0] and xs[-1] < 300000

@@ -105,11 +105,20 @@ def pad_plan(hold_int, tt, target=HEI.TARGET_PS, hb4_ff=HEI.HB4_FF_PS, hb4_tt=HE
     return rows, unpaid
 
 
+def port_setup(c):
+    """pure: the failing setup ends that are block ports"""
+    return [e for e, _s in c["setup_fail"] if is_port(e)]
+
+
 def choose(c, rows, unpaid, tried, clock_first=False):
     """pure: the next step.  tried = steps that already ran without gain (never repeated).  clock_first: rebalance before any pad
     (a pad costs about 4.4 ps of TT setup per ps of FF hold, a clock offset about 1.3)."""
     if c["passed"]:
         return None
+    if port_setup(c):               # a setup end that is an output port: its own wire (and then a relay register), not the clock
+        for s in ("port", "portreg"):
+            if s not in tried:
+                return s
     if (c["setup_fail"] or unpaid or ((clock_first or "pads" in tried or not rows) and c["hold_internal"])) and "clock" not in tried:
         return "clock"
     if rows and "pads" not in tried:
@@ -471,7 +480,7 @@ def run(a):
         return finish(3, "first sign-off has no tt/ep_tt.tsv: %s" % so)
     cur = classify(ff, tt)
     rec["first"] = summary(cur)
-    tried, clock_info, unpaid, failed = set(s for s in ("clock", "pads", "register") if s not in steps_allowed), None, [], {}
+    tried, clock_info, unpaid, failed = set(s for s in ("clock", "pads", "register", "port", "portreg") if s not in steps_allowed), None, [], {}
     for it in range(a.max_iter):
         rows, unpaid = pad_plan(cur["hold_internal"], tt)
         step = choose(cur, rows, unpaid, tried, a.clock_first)
@@ -514,7 +523,14 @@ def run(a):
                 else:
                     st["result"] = failed["register"] = "register loop wrote no certified acl.odb (rc %s, %s.log)" % (st["rc"], d)
             continue
-        if step == "clock":
+        if step in ("port", "portreg"):
+            d.mkdir(parents=True, exist_ok=True)
+            ports = port_setup(cur)
+            plan = d / "port_plan.tsv"
+            plan.write_text("# output port\tbuf|reg\n" + "".join("%s\t%s\n" % (p, "reg" if step == "portreg" else "buf") for p in ports))
+            st["ports"] = {"ends": len(ports), "mode": "reg" if step == "portreg" else "buf"}
+            rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan, HERE / "post_route_drv" / "port_fix_insert.tcl")
+        elif step == "clock":
             ok, info = pairs_dump(kit, base, so, d / "pairs")
             st["pairs"] = info
             if not ok:
@@ -565,7 +581,7 @@ def main(argv=None):
     r.add_argument("--kit", required=True); r.add_argument("--base", required=True); r.add_argument("--name", required=True)
     r.add_argument("--out"); r.add_argument("--first-signoff"); r.add_argument("--max-iter", type=int, default=6)
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
-    r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="clock,pads,register")
+    r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="port,portreg,clock,pads,register")
     r.add_argument("--sign-image", default="openroad/orfs:latest")
     r.add_argument("--no-docker-check", action="store_true")
     r.add_argument("--no-reroute", action="store_true", help="register step: build the fork but do not start its route")
