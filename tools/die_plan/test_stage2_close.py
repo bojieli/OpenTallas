@@ -217,3 +217,14 @@ def test_queue_refuses_a_kit_without_a_routed_database(tmp_path):
     b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 60}')
     r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(tmp_path / "kit")], capture_output=True, text=True, env={"PATH": "%s:/usr/bin:/bin" % b, "OT_S2Q_SCOPED": "1"})
     assert r.returncode == 2 and "no routed database" in r.stdout
+
+
+def test_tcl_reads_arrivals_only_after_a_timing_update_and_with_wire_rc():
+    # first real session (hd_serdes 6_final, 12-06): get_property arrival_min_rise before any search = signal 11 in
+    # Properties::pinArrival, and EST-0018 "wire capacitance ... is zero" without a setRC file
+    s = TCL.read_text()
+    body = s[s.index("proc arrivals {pins prop}"):s.index("proc added {g}")]
+    assert body.index("timing_update") < body.index("get_property")
+    run = s[s.index("proc run {} {"):]
+    assert run.index("set_propagated_clock") < run.index("wire_rc") < run.index("estimate_parasitics -placement")
+    assert "S2_NO_WIRE_RC" in s and "/work/setRC_rcx.tcl" in s

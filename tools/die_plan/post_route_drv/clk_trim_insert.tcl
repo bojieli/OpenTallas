@@ -10,7 +10,7 @@
 # Sourced by hold_eco_internal_run.py --insert-tcl (same session as hold_eco_internal_insert.tcl: libraries read, DB open).
 # Plan ($::env(OT_PRD_HOLD_PLAN)): clock_pin<TAB>added_ps (corner of the loaded libraries), # comments.
 # Writes $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv (the incremental route reads it) and clk_trim_groups.tsv.
-# Env: S2_SDC (default /work/constraint.sdc)  S2_TOL (6)  S2_OVER (6)  S2_QUANT (5)  S2_RADIUS_UM (15)  S2_MAX_STAGES (12)
+# Env: S2_SDC (default /work/constraint.sdc)  S2_SETRC (default /work/setRC_rcx.tcl, else the platform setRC.tcl)  S2_TOL (6)  S2_OVER (6)  S2_QUANT (5)  S2_RADIUS_UM (15)  S2_MAX_STAGES (12)
 #      S2_MENU "cell:ps ..." start values of the delay cells, replaced by the mean of what is measured in this session
 namespace eval ::s2 {
   proc env {k d} { expr {[info exists ::env($k)] && $::env($k) ne "" ? $::env($k) : $d} }
@@ -133,7 +133,17 @@ namespace eval ::s2 {
     }
     return [list $i $o]
   }
+  # arrivals are read only after a timing update: get_property on a pin of a session that never searched crashes OpenSTA
+  # (Properties::pinArrival, signal 11: first real run 12-06; the same rc 139 TOOL-SINKLAT met)
+  proc timing_update {} { find_timing_paths -path_delay min -group_path_count 1 }
+  proc wire_rc {} {
+    foreach f [list [env S2_SETRC ""] /work/setRC_rcx.tcl /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl] {
+      if {$f ne "" && [file exists $f]} { uplevel #0 [list source $f]; puts "OT_CLKTRIM wire rc $f"; return }
+    }
+    error "S2_NO_WIRE_RC no setRC file (S2_SETRC): the placement estimate would see zero wire capacitance"
+  }
   proc arrivals {pins prop} {
+    timing_update
     set l {}
     foreach p $pins { set v [get_property $p $prop]; if {$v eq ""} { error "S2_NO_ARRIVAL [get_full_name $p] (clock not propagated?)" }; lappend l $v }
     return $l
@@ -158,6 +168,7 @@ namespace eval ::s2 {
     set seen [dict create]   ;# cell -> {sum n} of measured increments
     read_sdc [env S2_SDC /work/constraint.sdc]
     set_propagated_clock [all_clocks]
+    wire_rc
     # groups: (clock net, quantised target)
     set groups [dict create]
     foreach row [read_plan $::env(OT_PRD_HOLD_PLAN)] {
