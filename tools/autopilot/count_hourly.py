@@ -10,8 +10,10 @@ Otherwise release_tree_plan.py --force.  A scan that fails or leaves the cache u
 systemctl and the journal show it; a gap in the file stays a true gap.  The row has the same shape as the hand rows, with
 'auto' at the end; an hour already holding the same counts gets no new row.  Reads only; it credits nothing.
 """
+import base64
 import fcntl
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -23,9 +25,11 @@ from pathlib import Path
 tools = Path(__file__).resolve().parent
 fleet_tools = tools.parent / "fleet"
 sys.path.insert(0, str(fleet_tools if fleet_tools.is_dir() else tools))
-from count_signoff import index_record, index_record_counts
+from count_signoff import archive_record_counts, index_record
 import merged_drc_gate
 from signed_store import revoked_odb_shas
+sys.path.insert(0, str(tools))
+import count_alias   # OWNER 12-01: one design counts once; retired types (coll_ucie) are never counted
 
 HOME = Path.home()
 COORD = Path(os.environ.get("COUNT_COORD", str(HOME / "coord")))
@@ -94,9 +98,20 @@ def dnc_held_units(coord, index_lines, ledger=None):
         for u in doc.values():
             if isinstance(u, dict) and u.get("odb_sha"):
                 units.setdefault(u["odb_sha"], []).append((u.get("host"), u.get("signoff"), u.get("record")))
+        for u in doc.values():      # OWNER 11-29: the export ledger's automatic defect field holds its unit
+            if isinstance(u, dict) and u.get("known_defect") and u.get("host") and u.get("signoff"):
+                by_host.setdefault(u["host"], []).append(os.path.dirname(u["signoff"]).rstrip("/") + "/")
     except (OSError, ValueError, AttributeError):
         pass
     indexed = merged_drc_gate.index_held(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", Path(coord) / merged_drc_gate.VERDICTS)
+    identity = set()      # INDEX:<die>/<element>/ holds that are not merged-DRC ones (those hold only the failing database, `indexed`)
+    try:
+        for ln in (Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv").read_text().splitlines():
+            f = ln.split("\t")
+            if len(f) > 1 and f[1].strip() == "HOLD" and f[0].startswith("INDEX:") and "C-MERGED-DRC" not in ln:
+                identity.add(f[0].strip().partition(":")[2].rstrip("/") + "/")
+    except OSError:
+        pass
     # ECO-SHORT 12-05 (COORD): HOLD rows also hold by the record id they name, geometry-defect rows by the database hash too
     rec_ids, odb_ids = merged_drc_gate.hold_identities(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", sup)
     out = set()
@@ -122,7 +137,9 @@ def dnc_held_units(coord, index_lines, ledger=None):
         if m:
             places.append((m.group(1), m.group(2)))
         if any(path.startswith(d) for h, path in places for d in by_host.get(h, ())):
-            out.add(rid)
+            out.add(rid or "%s/%s" % (f[0], f[1]))      # a blank record id must never stand for every blank-id row
+        if "%s/%s/" % (f[0], f[1]) in identity:      # COORD 11-29: a row with no host path is held by INDEX identity
+            out.add(rid or "%s/%s" % (f[0], f[1]))
     return out
 
 
@@ -188,7 +205,48 @@ def revoked_index_units(coord, index_lines, ledger=None):
     return out
 
 
-def archived_index_rows(index_json, honour_holds=True):
+def row_record(listing, row):
+    """the sign-off record of an INDEX row: the body by record id (hash-checked: listing blobs, then the tier cache), the listing's
+    by-meta body or the signed store (count_signoff.index_record), last the file the row names ('meta:' blob).  None = unreadable."""
+    rid, meta = row.get("record") or "", row.get("meta") or ""
+    blobs = listing.get("agidock_record_blobs") or {}
+
+    def parse(raw, check):
+        if check and hashlib.sha256(raw).hexdigest() != rid:
+            return None
+        d = json.loads(raw)
+        return d if isinstance(d, dict) else None
+    try:
+        if len(rid) == 64:
+            if rid in blobs:
+                d = parse(gzip.decompress(base64.b64decode(blobs[rid])), True)
+                if d is not None:
+                    return d
+            cached = STATE / "tier_record_cache" / (rid + ".json.gz")
+            if cached.exists():
+                d = parse(gzip.decompress(cached.read_bytes()), True)
+                if d is not None:
+                    return d
+    except (OSError, EOFError, ValueError):
+        pass
+    d = index_record(listing, row)
+    if isinstance(d, dict):
+        return d
+    try:
+        if "meta:" + meta in blobs:
+            return parse(gzip.decompress(base64.b64decode(blobs["meta:" + meta])), False)
+    except (OSError, EOFError, ValueError):
+        pass
+    return None
+
+
+def index_record_counts(listing, row):
+    """per-record re-judging: the row's measured record, replayed (count_signoff)"""
+    return archive_record_counts(row_record(listing, row), re.search(r"\bR-MINIMAL\b", row.get("src") or "") is not None)
+
+
+def index_row_states(index_json, honour_holds=True):
+    """-> (row dict, None when the row is a signed unit, else why not) for every AGIdock INDEX row"""
     try:
         a = json.loads(Path(index_json).read_text())
     except (OSError, ValueError):
@@ -199,29 +257,43 @@ def archived_index_rows(index_json, honour_holds=True):
     head = lines[0].split("\t")
     revoked = revoked_odb_shas(COORD)
     held = dnc_held_units(COORD, lines[1:]) if honour_holds else set()      # COORD ruling 11-29
-    done = merged_drc_gate.load_passed(COORD / merged_drc_gate.VERDICTS)     # OWNER 11-30: new macro blocks need a PASS
+    done = merged_drc_gate.load_passed(COORD / merged_drc_gate.VERDICTS)     # OWNER 11-30; the latest verdict of the database wins
     gone = revoked_index_units(COORD, lines[1:])
     # "INDEX:<die>/<element>/" merged-DRC holds name no host directory: resolved to the ODBs measured FAIL under them
     indexed = merged_drc_gate.index_held(Path(COORD) / "lanes" / "COUNT-DO-NOT-COUNT.tsv",
                                          Path(COORD) / merged_drc_gate.VERDICTS) if honour_holds else set()
+
+    def why(row):
+        rid = row.get("record") or ""
+        if row.get("die") not in INDEX_DIES:
+            return "die not counted"
+        if not row.get("status", "").startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
+            return "not an archived export"
+        if row.get("sha256") in revoked or (row.get("die"), row.get("element"), row.get("record"), row.get("sha256")) in gone:
+            return "revoked (COUNT-REVOKED)"
+        if ((rid or "%s/%s" % (row.get("die"), row.get("element"))) in held
+                or "INDEXROW:%s/%s" % (row.get("die"), row.get("element")) in held
+                or row.get("sha256") in indexed or (rid and rid in indexed)):
+            return "held (COUNT-DO-NOT-COUNT / known defect)"
+        src = row.get("src") or ""
+        if "TIER-ROUTED[" in src and "NOT signed off" in src:
+            return "stage-1 routed export of a NOT SIGNED record"
+        record = row_record(a, row)
+        # a listing whose body fetch failed (no agidock_record_blobs) falls back to the declared R-MINIMAL rule, never drops all
+        if record is None and a.get("agidock_record_blobs"):
+            return "no readable sign-off record"
+        if not index_record_counts(a, row):
+            return "record re-judged: not signed"
+        if merged_drc_gate.mgd_needed(record) and not merged_drc_gate.passed((row.get("sha256"), row.get("record")), done):
+            return "merged-layout DRC pass missing (latest verdict of this database)"
+        return None
     for ln in lines[1:]:
         row = dict(zip(head, ln.split("\t")))
-        if row.get("record") in held or "INDEXROW:%s/%s" % (row.get("die"), row.get("element")) in held:
-            continue
-        if row.get("sha256") in indexed or (row.get("record") and row.get("record") in indexed):
-            continue
-        if row.get("die") not in INDEX_DIES or row.get("sha256") in revoked:
-            continue
-        if (row.get("die"), row.get("element"), row.get("record"), row.get("sha256")) in gone:
-            continue
-        if not row.get("status", "").startswith(("ARCHIVED", "RTX-FULL-AGI-META")):
-            continue
-        if not index_record_counts(a, row):
-            continue
-        if (merged_drc_gate.mgd_needed(index_record(a, row))
-                and not merged_drc_gate.passed((row.get("sha256"), row.get("record")), done)):
-            continue
-        yield row
+        yield row, why(row)
+
+
+def archived_index_rows(index_json, honour_holds=True):
+    return (row for row, reason in index_row_states(index_json, honour_holds) if reason is None)
 
 
 def index_rows(index_json):
@@ -359,11 +431,11 @@ def credit_archived(cache, units, ledger, rev, hold, alias=None):
     return cache, credited
 
 
-def any_plan_extra(cache, rows, by_die=False):
+def any_plan_members(cache, rows):
     """archived (AGIdock INDEX) units that the current plan's signed set does not hold, split (COORD r711 correction 11-18):
-    deferred = name or VARIANT-stripped name is a type / type module / hard core of that die's current plan that is NOT signed there (the re-sign backlog);
-    retired  = no current-plan name at all (old-plan units: QC sta_region_nb0_*, S81 ot_s81_svc_*, KV hub-C split children) that will never be re-signed.
-    Units already signed on the current plan are in neither.  -> total int, or with by_die {"defer": {short: n}, "retired": {short: n}}"""
+    deferred = name or VARIANT-stripped name is a type / type module / hard core of that die's current plan that is NOT signed there;
+    retired  = no current-plan name at all (never to be re-signed).  Each bucket maps (die, name) to the archived kinds.
+    A unit archived under a plan MODULE name is that type; aliases count once; owner-retired types never count."""
     plan_k, signed_k, mod_t = {}, {}, {}
     for e in (cache.get("plans") or {}).values():
         k = plan_k.setdefault(e.get("die"), set())
@@ -371,33 +443,84 @@ def any_plan_extra(cache, rows, by_die=False):
         for t, m in (e.get("plan_types") or {}).items():
             k.add(t); k.add(m)
             if m and m != t:
-                mod_t[(e.get("die"), m)] = t
+                mod_t.setdefault((e.get("die"), m), []).append(t)
         for x in (e.get("hard_cores") or []):
             k.add(x)
         for x in list(e.get("signed_types") or {}) + list(e.get("signed_cores") or {}) + list(e.get("signed_designs") or {}):
             sk.add(x)
         sk.update(e.get("abutment_tiles") or [])      # OWNER 12-03: an abutted type counts once; its tiles are not units of their own
-    dfr, ret = set(), set()
-    alias = load_element_alias()
+    dfr, ret = {}, {}
+    element_alias = load_element_alias()
+    alias, gone = count_alias.aliases(), count_alias.retired()
     for die, el, kind in rows:
-        el = alias.get((die, el), el)
+        el = element_alias.get((die, el), el)
         base = VARIANT.sub("", el)
-        # COUNT-PRIVATE-1124: a unit archived under its plan MODULE name (ot_s81hd_ctl, qfd_qc_slw_sc, s81p_slice_station__t36) is that
-        # type, counted once: it used to count again as 'deferred' while the type was signed (18 units on the 11-24 hub data)
-        el, base = mod_t.get((die, el), el), mod_t.get((die, base), base)
-        sk, pk = signed_k.get(die, set()), plan_k.get(die, set())
-        if el in sk or base in sk:
+        if count_alias.retired_element(die, base, gone):      # OWNER 12-01: retired type, never counted
             continue
-        (dfr if (el in pk or base in pk) else ret).add((die, base))
+        if (die, base) in alias:                              # OWNER 12-01: one design counts once
+            el = base = alias[die, base]
+        sk, pk = signed_k.get(die, set()), plan_k.get(die, set())
+        types = mod_t.get((die, el), []) or mod_t.get((die, base), [])
+        if el in sk or base in sk or any(t in sk for t in types):
+            continue
+        if len(types) == 1:
+            el = base = types[0]
+        bucket = dfr if (el in pk or base in pk) else ret
+        bucket.setdefault((die, base), set()).add(kind)
+    return {"defer": dfr, "retired": ret}
+
+
+def any_plan_extra(cache, rows, by_die=False):
+    """-> number of any_plan_members, or with by_die {"defer": {short: n}, "retired": {short: n}}"""
+    members = any_plan_members(cache, rows)
     if not by_die:
-        return len(dfr) + len(ret)
+        return len(members["defer"]) + len(members["retired"])
     short = dict(DIES)
     out = {"defer": {}, "retired": {}}
-    for key, st in (("defer", dfr), ("retired", ret)):
-        for die, _ in st:
+    for key in out:
+        for die, _ in members[key]:
             n = short.get(die, die)
             out[key][n] = out[key].get(n, 0) + 1
     return out
+
+
+def explorer_source_refs(refs):
+    """Native signoff paths already selected by the counter for this exact design."""
+    return sorted({ref.split(maxsplit=1)[0] for ref in refs or ()
+                   if isinstance(ref, str) and re.match(r"^[A-Za-z0-9_.-]+:/\S+/signoff\.json(?:\s|$)", ref)})
+
+
+def explorer_census(cache, rows):
+    """Export the stock census and exact eligible identities for Explorer."""
+    dies = {die: dict(current=[], deferred=[], retired=[]) for die, _ in DIES}
+    for plan in (cache.get("plans") or {}).values():
+        die = plan.get("die")
+        if die not in dies:
+            continue
+        current = dies[die]["current"]
+        modules = plan.get("plan_types") or {}
+        designs = plan.get("designs") or {}
+        composed = plan.get("abutment_credited") or {}
+        current.extend(dict(key=name, level="type", name=name, module=modules.get(name),
+                            source_refs=explorer_source_refs(refs),
+                            **(dict(composition="signed off (tile-composed)", tiles=composed[name]) if name in composed else {}))
+                       for name, refs in (plan.get("signed_types") or {}).items())
+        current.extend(dict(key=key, level="core", name=(designs.get(key) or {}).get("module") or key.split("#", 1)[0],
+                            source_refs=explorer_source_refs(refs))
+                       for key, refs in (plan.get("signed_designs") or {}).items())
+    members = any_plan_members(cache, rows)
+    for bucket, source in (("deferred", "defer"), ("retired", "retired")):
+        for (die, name), kinds in sorted(members[source].items()):
+            dies[die][bucket].append(dict(key=name, name=name, kinds=sorted(kinds)))
+    totals = dict(current=0, deferred=0, retired=0, any=0, tile_composed=0)
+    for entry in dies.values():
+        summary = {k: len(v) for k, v in entry.items()}
+        summary["any"] = sum(summary.values())
+        summary["tile_composed"] = sum(1 for x in entry["current"] if x.get("composition"))     # inside current, labelled; not added to any
+        entry["summary"] = summary
+        for k, value in summary.items():
+            totals[k] += value
+    return dict(schema="opentallas.signoff_census.v1", generated=cache.get("generated"), summary=totals, dies=dies)
 
 
 def composed_by_die(cache):
@@ -464,19 +587,21 @@ TIER_RATE = "lanes/ROUTED-TIER-RATE.tsv"
 
 
 def tier_report(idx, stamp, coord=None):
-    """TIER-ROUTED 12-06 (OWNER): the four reporting counts per die (signed-off / routed / routed+drc / routed+timing) beside, never inside,
-    the SIGN-RATE row.  Read-only classification of every record; the headline above is untouched.  Appends one line per die to
-    lanes/ROUTED-TIER-RATE.tsv and returns the printable summary; any failure -> None (the count row is already written)."""
+    """TIER-ROUTED 12-06 (OWNER): tier rows per die and the stage-1 tally beside, never inside, the SIGN-RATE row (routed_tier.py
+    --rate-row), then one tile-composed row per die.  -> the summary line; any failure -> None (the count row is already written)."""
+    coord = Path(coord or COORD)
     try:
-        import routed_tier
-        items = routed_tier.classify_all(idx, coord or COORD, CACHE)
-        per = routed_tier.per_die(items)
-        lines = ["%s %s records=%d signed_off=%d routed=%d routed_drc=%d routed_timing=%d EXTRACTED" % (
-            stamp, d, v.get("records", 0), v.get("signed_off", 0), v.get("routed", 0), v.get("routed_drc", 0), v.get("routed_timing", 0))
-            for d, v in per.items()]
-        with open(Path(coord or COORD) / TIER_RATE, "a") as f:
-            f.write("\n".join(lines) + "\n")
-        return routed_tier.summary_line(items)
+        r = subprocess.run([sys.executable, "-I", str(tools / "routed_tier.py"), "--coord", str(coord), "--rate-row", stamp,
+                            "--index", str(idx), "--cache", str(CACHE), "--write-unverified", str(coord / "lanes" / "ROUTED-UNVERIFIED.tsv")],
+                           capture_output=True, text=True, timeout=900)
+        if r.returncode:
+            raise RuntimeError("rc %d: %s" % (r.returncode, r.stderr[-300:]))
+        comp = composed_by_die(read_cache())
+        with open(coord / TIER_RATE, "a") as f:
+            for _die, short in DIES:
+                f.write("%s %s signed_off_tile_composed=%d (types signed off by tile composition; no record of their own; not in the record counts)\n"
+                        % (stamp, short, comp.get(short, 0)))
+        return (r.stdout.splitlines() or [None])[0]
     except Exception as e:  # noqa: BLE001 - reporting only, never blocks the count
         print("count_hourly: tier report skipped: %s" % e, file=sys.stderr)
         return None
@@ -540,10 +665,12 @@ def run(now=None, scan=None, commit=None, force=None):
         print("count_hourly: cache still %d min old after the scan, no row" % ((now - float(cache.get("generated") or 0)) / 60), file=sys.stderr)
         return 1
     idx = CACHE.with_name("agidock_archive_index.json")
-    rev, hold = stop_rows(COORD)
-    cache, credited = credit_archived(cache, index_units(idx), ledger_by_odb(LEDGER), rev, hold)
-    for die, t, src in credited:
-        print("count_hourly: INDEX-CREDIT %s/%s (%s)" % (die, t, src[:160]))
+    # INDEX-CREDIT (main only before the unification; the live hub never ran it) moves the CURRENT-PLAN count: off until decided
+    if os.environ.get("COUNT_INDEX_CREDIT") == "1":
+        rev, hold = stop_rows(COORD)
+        cache, credited = credit_archived(cache, index_units(idx), ledger_by_odb(LEDGER), rev, hold)
+        for die, t, src in credited:
+            print("count_hourly: INDEX-CREDIT %s/%s (%s)" % (die, t, src[:160]))
     row = rate_row(cache, time.strftime("%Y-%m-%d %H:%M", time.localtime(now)), any_plan_extra(cache, index_rows(idx), by_die=True))
     p = COORD / RATE
     last = last_total(p.read_text() if p.exists() else "")
@@ -564,6 +691,7 @@ def run(now=None, scan=None, commit=None, force=None):
     t = tier_report(idx, row[:16])
     if t:
         print("count_hourly: tiers (separate from the headline): " + t)
+        subprocess.run([str(COMMIT), "count hourly tiers (auto)", TIER_RATE], timeout=280, capture_output=True, text=True) if os.access(COMMIT, os.X_OK) else None
     return (commit or _commit)()
 
 
@@ -588,4 +716,10 @@ def _commit():
 
 
 if __name__ == "__main__":
-    sys.exit(run())
+    if sys.argv[1:] == ["--explorer-json"]:
+        archive = CACHE.with_name("agidock_archive_index.json")
+        if not archive.is_file():
+            sys.exit("count_hourly: archive index is missing")
+        print(json.dumps(explorer_census(read_cache(), index_rows(archive)), separators=(",", ":")))
+    else:
+        sys.exit(run())
