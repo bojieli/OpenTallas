@@ -94527,3 +94527,13 @@ FAILED [AUTOPILOT 8ba62169b9ec] 2026-12-07 06:23:38 PST AUTOPILOT -> KIT-WAVE-12
   setup-negative diagnostic stopped after native CTS; receipt records design cancellation. epyc7 ID predecode RTL: status unavailable. See each kit for current-stage details.
 - 2026-12-07T06:24:13-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — job exited;     Completing 60% with 23553 violations. | epyc10 pvcd8810ba — [INFO DRT-0199]   Number of violations = 6. | intel2 pv110cabb8 pre-repair DRT — job exited; make: *** [Makefile:672: do-finish] Error 2
 - 2026-12-07 06:24 PST QC-WATCH [ATTEND]
+# UNIT-FAIL 2026-12-07 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: physloop-enqueue.service,signed-store-ingest.service
+epyc7: ok
+epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+- 2026-12-07T14:25:08Z MILESTONE CODEX3-LEAFREP | t60-native STAGE 2 EXTRACTED at 833 ps, TT setup -45.53 ps, FF internal hold -16.71 ps (2 violators), pin-flop tap rows TT 29, FF 29; timing pass False; epyc10:/srv/opentallas-scratch2/claude/CODEX3-LEAFREP/t60-native/stage2.otrun.log.
+- 2026-12-07 06:26 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t68 float: class=H-STARVED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t68.float.epyc7.1796653083
