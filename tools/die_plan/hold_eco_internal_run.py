@@ -408,6 +408,12 @@ def run(cmd, log=None, dry=False, **kw):
     return subprocess.run(cmd, **kw).returncode
 
 
+def max_routing_layer(config_mk):
+    """the kit's signal ceiling: the last MAX_ROUTING_LAYER assignment of config.mk, or None"""
+    m = re.findall(r"^\s*(?:override\s+)?export\s+MAX_ROUTING_LAYER\s*[:?]?=\s*(M\d+)\s*$", config_mk, re.M)
+    return m[-1] if m else None
+
+
 def broken_nets(log):
     """nets named by TritonRoute's connectivity check when it ends the run with DRT-0206"""
     if "DRT-0206" not in log:
@@ -577,6 +583,10 @@ def main(argv=None):
     (out / "ins" / "route").mkdir(exist_ok=True)
     env = ["-e", "OT_HEI_IN=/out/ins.odb", "-e", "OT_HEI_CELLS=/out/hold_eco_internal_cells.tsv", "-e", "OT_HEI_OUT=/out/route",
            "-e", "OT_HEI_LIBS=/out/libs.txt", "-e", "OT_HEI_PG_DIR=/work", "-e", "OT_HEI_THREADS=%d" % a.threads]
+    cfg = kit / "config.mk" if isinstance(kit, Path) else Path(kit) / "config.mk"
+    top = max_routing_layer(cfg.read_text(errors="replace") if cfg.is_file() else "")
+    if top:
+        env += ["-e", "OT_HEI_MAX_LAYER=" + top]
     extra = []
     for _ in range(2):          # a second pass only for DRT-0206: the nets it names are ripped and routed again
         route_rc = run(common + ["-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + env

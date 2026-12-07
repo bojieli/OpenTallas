@@ -555,3 +555,8 @@ def test_broken_nets_only_for_drt0206():
     log = "Error: clk 1 pin not visited\nError: checkConnectivity break, net clk\nError: checkConnectivity break, net ck[0]\n[ERROR DRT-0206] checkConnectivity error."
     assert HR.broken_nets(log) == ["ck[0]", "clk"]
     assert HR.broken_nets("Completing 10") == []
+
+
+def test_eco_route_ceiling_is_the_kits():
+    assert HR.max_routing_layer("export MIN_ROUTING_LAYER = M2\nexport MAX_ROUTING_LAYER = M7\noverride export MAX_ROUTING_LAYER = M5\n") == "M5"
+    assert HR.max_routing_layer("export OT_MAXWIRE_UM ?= $(MAX_ROUTING_LAYER)") is None

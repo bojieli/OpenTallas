@@ -19,6 +19,20 @@ set hei_best 0
 foreach hei_l [[ord::get_db_tech] getLayers] {
   if {[$hei_l getType] eq "ROUTING" && [$blk findTrackGrid $hei_l] ne "NULL" && [$hei_l getRoutingLevel] > $hei_best} { set hei_best [$hei_l getRoutingLevel]; set hei_top [$hei_l getName] }
 }
+# ROUTE-CEILING (AUTO-CLOSE2 12-07): never above the kit's MAX_ROUTING_LAYER (OT_HEI_MAX_LAYER): the first signed hold ECO put M6
+# metal on a block whose route stops at M5 (M6 there belongs to the die).  Kept wires' guides above it are honoured (DRT-0155).
+if {[info exists ::env(OT_HEI_MAX_LAYER)] && $::env(OT_HEI_MAX_LAYER) ne ""} {
+  set tech [ord::get_db_tech]
+  set cap [[$tech findLayer $::env(OT_HEI_MAX_LAYER)] getRoutingLevel]
+  foreach n [$blk getNets] {
+    foreach g [$n getGuides] {
+      set lv [[$g getLayer] getRoutingLevel]
+      if {$lv > $cap} { set cap $lv }
+    }
+  }
+  if {$cap < $hei_best} { set hei_top [[$tech findRoutingLayer $cap] getName] }
+  puts "OT_HEI_ROUTE ceiling $hei_top (kit MAX_ROUTING_LAYER $::env(OT_HEI_MAX_LAYER))"
+}
 set_routing_layers -signal M2-$hei_top -clock M2-$hei_top
 set_global_routing_layer_adjustment M2-$hei_top 0.25
 set fh [open $::env(OT_HEI_CELLS) r]; set names {}
