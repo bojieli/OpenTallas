@@ -94599,3 +94599,4 @@ FAILED [AUTOPILOT cda9f0792af2] 2026-12-07 06:34:46 PST AUTOPILOT -> KIT-WAVE-3:
 - Fix for the race on main 2c561852f84 (collector marks a unit killed by a stop placed during its run CANCELLED/STRUCT-STOP; 2 tests).
 - Five flat examples: all passed src_manifest rc 0. The FAIL state row of col_h9_r1 pv047ea3b3 is the old 00:03 wave attempt; its private build has passed placement.
 - 2026-12-07 06:38 PST ALERT NO-ADVANCE s81: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (serdes__t13 x2@kit_rtl, svc_hi_dsdv_svc_pvso_entry__t1_rs x2@place)
+- 2026-12-07 06:39 PST WATCH [CONG-CLASS] live kit classified: serdes__t16 = LOCAL-DENSITY fix spread-rows (H 10334 V 1782; pack_check PACKED hot bins 318 / 3 vertical; outgoing-giraffe:entallas-scratch2/claude/ot-jobs/serdes__t16-route-outgoing-giraffe-784085-1796646438/work; macro map NO (class by report / layers only); JSON evidence/CONG-CLASS/live/serdes__t16.json)
