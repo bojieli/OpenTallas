@@ -36,3 +36,13 @@ def test_other_net_m13_and_block_metal_are_skipped():
 def test_mirrored_placement():
     assert P.place_rect("MY", 1000, 0, 100, 50, (10, 0, 20, 5)) == (1080, 0, 1090, 5)
     assert P.place_rect("MX", 0, 1000, 100, 50, (10, 0, 20, 5)) == (10, 1045, 20, 1050)
+
+
+def test_blocked_pad_slides_along_its_strap_or_is_dropped():
+    assert P.slide(10000, [], 440) == 10000
+    assert P.slide(10000, [(9900, 10010)], 440) == 10150            # just above the metal, pad half 100 + spacing 40
+    assert P.slide(10000, [(9000, 11000)], 440) is None
+    rows, s13 = P.m14_rows(100000), P.m13_stripes(100000)
+    got, why = P.contacts((21264, 4320, 21552, 95680), "VSS", 0, 100000, rows, s13, blocked_y=[(0, 100000)])
+    assert not got and why["no_free_y"] > 0
+    assert P.thin(list(range(10)), 4) == [0, 4, 8, 9]

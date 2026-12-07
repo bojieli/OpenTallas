@@ -12,7 +12,11 @@ STACK-TOOLS 12-07.  Companion of die_pg_build.py (M8/M9 grid) for dies on stack1
             PG_BLOCK_METAL = JSON {master: {"M8": [[x0,y0,x1,y1] dbu master frame], ...}} read from the block's own routed
             database is the check; without it the stats say checked: false.
 NOT done: IR / EM, PHY supply domains, die-level standard cells, die clock and reset (DIE-ASSEMBLY).  Defaults are assumed.
-  PG_IN=die.odb PG_OUT=die_pg.odb PG_STATS=s.json [PG_BLOCK_METAL=m.json] openroad -no_init -python -exit die_pg_stack14.py
+  slide     PG_BLOCKED = JSON {master: {"<M7 strap centre x, dbu, master frame>": [[y0, y1] dbu, master frame, ...]}}: the y ranges
+            where the block DATABASE has metal on M8..M12 inside that strap's pad column.  A blocked pad slides along its strap
+            inside the M14 stripe; if no free y is left there the contact is dropped and counted.
+  thinning  PG_K = K keeps the first, every K-th and last contact of each pin rectangle (default 4; 1 = every pad row).
+  PG_IN=die.odb PG_OUT=die_pg.odb PG_STATS=s.json [PG_K=4] [PG_BLOCKED=b.json] [PG_BLOCK_METAL=m.json] openroad -no_init -python -exit die_pg_stack14.py
 Everything above build() is pure geometry in dbu, importable without odb (test_die_pg_stack14.py)."""
 import bisect
 import collections
@@ -64,7 +68,25 @@ def m13_clear(x, half, net, stripes, w13):
     return False, same
 
 
-def contacts(pin, net, inst_y0, inst_y1, rows, stripes13, w13=DEFAULTS["w13"], metal=()):
+SP = 40                                # spacing kept from listed block metal
+
+
+def slide(y, blocked, reach):
+    """pad centre nearest to y with [c - PAD_H/2, c + PAD_H/2] clear of every blocked (y0, y1) by SP, |c - y| <= reach; else None"""
+    half = PAD_H // 2 + SP
+
+    def free(c):
+        return not any(a < c + half and b > c - half for a, b in blocked)
+    cands = [y] + [a - half for a, _b in blocked] + [b + half for _a, b in blocked]
+    ok = [c for c in cands if abs(c - y) <= reach and free(c)]
+    return min(ok, key=lambda c: (abs(c - y), c)) if ok else None
+
+
+def thin(items, k):
+    return [v for i, v in enumerate(items) if i % k == 0 or i == len(items) - 1]
+
+
+def contacts(pin, net, inst_y0, inst_y1, rows, stripes13, w13=DEFAULTS["w13"], metal=(), blocked_y=(), w14=DEFAULTS["w14"]):
     """one block M7 supply pin rect (die frame) -> ([(x, y, landing_needed)], {reason: count})"""
     x0, y0, x1, y1 = pin
     x = (x0 + x1) // 2
@@ -73,14 +95,21 @@ def contacts(pin, net, inst_y0, inst_y1, rows, stripes13, w13=DEFAULTS["w13"], m
     for y, n in rows[bisect.bisect_left(ys, y0 + PAD_H // 2):bisect.bisect_right(ys, y1 - PAD_H // 2)]:
         if n != net or y - inst_y0 < EDGE or inst_y1 - y < EDGE:
             continue
+        if blocked_y:
+            moved = slide(y, blocked_y, w14 // 2 - PAD_H // 2)
+            if moved is None:
+                why["no_free_y"] += 1
+                continue
+            why["slid"] += moved != y
+            y = moved
         pad = (x - PAD_W // 2, y - PAD_H // 2, x + PAD_W // 2, y + PAD_H // 2)
         if any(a < pad[2] and c > pad[0] and b < pad[3] and d > pad[1] for a, b, c, d in metal):
             why["block_metal"] += 1
             continue
-        blocked, on = m13_clear(x, M13_LAND // 2, net, stripes13, w13)
+        in_way, on = m13_clear(x, M13_LAND // 2, net, stripes13, w13)
         if on:
             got.append((x, y, False))
-        elif blocked:
+        elif in_way:
             why["other_net_m13"] += 1
         else:
             got.append((x, y, True))
@@ -118,6 +147,8 @@ def build(env=os.environ):
         raise SystemExit("die_pg_stack14: database is not on the stack14 tech LEF, missing %s" % missing)
     rows, s13 = m14_rows(H, p["w14"]), m13_stripes(W, p["w13"], p["half13"], p["x0_13"])
     metal = json.load(open(env["PG_BLOCK_METAL"])) if env.get("PG_BLOCK_METAL") else {}
+    blk = json.load(open(env["PG_BLOCKED"])) if env.get("PG_BLOCKED") else {}
+    K = max(1, int(env.get("PG_K", 4)))
     wires = {}
     for name in NETS:
         net = block.findNet(name) or odb.dbNet.create(block, name)
@@ -144,12 +175,15 @@ def build(env=os.environ):
     for x, n in s13:
         box(n, "M13", x - p["w13"] // 2, 0, x + p["w13"] // 2, H)
     n1314 = 0
+    span = (p["w13"] // 2 - 200) // 700
     for y, n in rows:
         for x, m in s13:
             if n == m:
-                for k in range(-(p["w13"] // 2 - 200) // 700, (p["w13"] // 2 - 200) // 700 + 1):
+                for k in range(-span, span + 1):
                     via(n, "VIAM13_M14", x + 700 * k, y)
                     n1314 += 1
+    log = lambda *a: print("DIE_PG_STACK14", *a, flush=True)
+    log("stripes", len(rows), len(s13), "M13-M14 vias", n1314)
     stats = collections.Counter()
     for inst in block.getInsts():
         master = inst.getMaster()
@@ -158,6 +192,10 @@ def build(env=os.environ):
         loc = inst.getLocation()
         w, h = master.getWidth(), master.getHeight()
         orient = inst.getOrient()
+        stats["instances"] += 1
+        stats["instances_off_row_lattice"] += bool(loc[1] % ROW)
+        bm = blk.get(master.getName(), {})
+        stats["instances_with_blocked_list"] += master.getName() in blk
         m = metal.get(master.getName(), {})
         placed = [place_rect(orient, loc[0], loc[1], w, h, r) for lay in PAD_LAYERS for r in m.get(lay, ())]
         for mterm in master.getMTerms():
@@ -170,11 +208,14 @@ def build(env=os.environ):
                         continue
                     pin = place_rect(orient, loc[0], loc[1], w, h, (g.xMin(), g.yMin(), g.xMax(), g.yMax()))
                     near = [r for r in placed if r[0] < pin[2] + PAD_W and r[2] > pin[0] - PAD_W]
-                    got, why = contacts(pin, name, loc[1], loc[1] + h, rows, s13, p["w13"], near)
+                    cx = (g.xMin() + g.xMax()) // 2
+                    col = next((v for kx, v in bm.items() if abs(int(kx) - cx) <= 2), ())
+                    col = [(loc[1] + h - b, loc[1] + h - a) if orient in ("MX", "R180") else (loc[1] + a, loc[1] + b) for a, b in col]
+                    got, why = contacts(pin, name, loc[1], loc[1] + h, rows, s13, p["w13"], near, col, p["w14"])
                     stats.update(why)
                     stats["pin_rects"] += 1
                     stats["pin_rects_without_contact"] += not got
-                    for x, y, land in got:
+                    for x, y, land in thin(got, K):
                         for lay in PAD_LAYERS:
                             box(name, lay, x - PAD_W // 2, y - PAD_H // 2, x + PAD_W // 2, y + PAD_H // 2)
                         for v in STACK_VIAS:
@@ -187,7 +228,7 @@ def build(env=os.environ):
                         stats["stacks"] += 1
     odb.write_db(db, env["PG_OUT"])
     out = dict(schema=SCHEMA, params=p, m14_stripes=len(rows), m13_stripes=len(s13), vias_m13_m14=n1314,
-               checked=bool(metal), **stats)
+               k=K, checked=bool(metal or blk), **stats)
     json.dump(out, open(env["PG_STATS"], "w"), indent=1)
     print("DIE_PG_STACK14", json.dumps(out))
     return out
