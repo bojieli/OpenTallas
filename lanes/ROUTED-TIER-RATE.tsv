@@ -263,3 +263,8 @@
 2026-12-06 22:17 qwen_kvsys records=174 signed_off=154 routed=171 routed_drc=170 routed_timing=166 routed_unverified=0 routed_by_signoff=49 signed_conflict=0 EXTRACTED
 2026-12-06 22:17 s81 records=481 signed_off=418 routed=454 routed_drc=454 routed_timing=452 routed_unverified=0 routed_by_signoff=30 signed_conflict=0 EXTRACTED
 2026-12-06 22:17 s81_head records=223 signed_off=202 routed=210 routed_drc=210 routed_timing=209 routed_unverified=0 routed_by_signoff=28 signed_conflict=2 EXTRACTED
+2026-12-06 22:26 s81 signed_off_tile_composed=11 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 22:26 head signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 22:26 qc signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 22:26 kv signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
+2026-12-06 22:26 hbm signed_off_tile_composed=0 (types signed off by tile composition; no record of their own; not in the record counts)
