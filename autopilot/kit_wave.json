@@ -39252,7 +39252,8 @@
     "serdes__t13": "owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export",
     "dsdv_slice_lepw_mus_LP__t2": "owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export",
     "ot_s81sl_leaf__t52": "owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export",
-    "dsdv_slice_lepe_nh_mus_C__t1": "owner=S81-DISPATCH eta=2026-12-07 22:00 one build per type: stage-1 resume live on epyc14 (empty place region skipped)"
+    "dsdv_slice_lepe_nh_mus_C__t1": "owner=S81-DISPATCH eta=2026-12-07 22:00 one build per type: stage-1 resume live on epyc14 (empty place region skipped)",
+    "col_h*": "owner=S81-COLUMNS eta=2026-12-09 12:00 [OWNER 12-07: one example per column family; tile-composed columns are provisional until an assembled routed column exists. Replaces the stale 12-03 family_hold s81-columns (FLEET R16). Lift = delete this key.]"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
@@ -77605,35 +77606,6 @@
  },
  "disk_cap": false,
  "family_hold": {
-  "s81-columns": {
-   "die": "s81",
-   "match": [
-    "col_h*"
-   ],
-   "exempt": [
-    "col_h9_r2__t1__clce45cab5__pvdc7d4221"
-   ],
-   "since": 1796350445,
-   "why": "OWNER 12-03: no new variant build until the redesign representative signs off (REDESIGN-COL: representative glob not yet named)",
-   "exempt_prev_s81queue1205": [],
-   "lift_on_prev_s81queue1205": null,
-   "lift_on": [
-    "col_h9_r2__t1__clce45cab5__pvdc7d4221_[0-9]*"
-   ],
-   "representative": {
-    "item": "col_h9_r2__t1__clce45cab5__pvdc7d4221",
-    "form": "gapped + two-flop ROM-input rows (plan r4 918361f4c836, unpublished)",
-    "owner": "COL-PLAN2",
-    "note": "lift_on is the private-kit dir form only (<item>_<stamp>): the old abutted wave row of this item is q_status SIGNED (485bc8164f, DNC merged DRC) and must not lift the family; a wave-built sign-off of the published gapped form needs a manual lift. The matcher cannot tell a private abutted (PB0) kit of this type from the gapped one.",
-    "recorded": "S81-QUEUE 12-05 17:3x PST, COORD decision: keep the 12-03 hold, name a representative"
-   },
-   "lifted": true,
-   "lifted_by": "COL-CREDIT 12-06: OWNER 12-06 holds on timing/latency/probe/review/equivalence/paperwork conditions are lifted (principle 9); this release condition was a representative sign-off",
-   "events": [
-    "33aebeb712"
-   ],
-   "events_note": "ROUTE-RELEASE 12-06 (owner rule 9): the hold covers only the abutted FormG2g wave event 33aebeb712 (known edge / COL3 PG defects); a corrected (gapped) plan event launches without a manual lift"
-  },
   "s81-leaf": {
    "die": "s81",
    "match": [
