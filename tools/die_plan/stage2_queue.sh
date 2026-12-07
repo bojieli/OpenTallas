@@ -25,6 +25,15 @@ if [ -z "${OT_S2Q_SG:-}" ] && ! docker ps -q >/dev/null 2>&1 && command -v sg >/
   export OT_S2Q_SG=1
   exec sg docker -c "$(printf '%q ' bash "$0" "$@")"
 fi
+if [ -e "$K/.no_stage2" ]; then echo "STAGE2-QUEUE $K/.no_stage2: dropped from stage 2"; exit 0; fi
+# R17: stage 2 starts on the stage-1 record, never beside it.  While the route / stage-1 record of this kit is still running and no
+# record of its database exists, wait (the record's short scan and PG results are then reused, signoff.prior_geometry_results).
+s1w=0
+while ! ls "$K"/stage1*/signoff.json "$K"/signoff*/signoff.json >/dev/null 2>&1 &&
+      ps -eo args | grep -F -- "$K" | grep -Eq "run_kit[^ ]*\.sh|signoff\.py stage1|stage1_backfill\.py"; do
+  [ "$s1w" = 0 ] && echo "STAGE2-QUEUE $(date -u +%FT%TZ) waits for the stage-1 record of $K"
+  s1w=1; sleep "${OT_STAGE2_POLL_S:-120}"
+done
 # SEALED-JOB SNAPSHOT (AUTO-CLOSE2 12-07): ot-job deletes a finished job folder whatever holds it, so a stage 2 queued on
 # <...>/ot-jobs/<job>/work later found no config.mk / constraint.sdc / database (sle_st_a_v1, leaf t27 at 15:13 UTC).  Take a
 # hard-link copy (no disk; the copy is made while the job still runs) and work on that.

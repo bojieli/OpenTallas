@@ -591,3 +591,25 @@ def test_write_baseline_covers_inputs_not_run(tmp_path):
     (tmp_path / "run" / "x.odb").write_text("r")
     (tmp_path / "config.mk").write_text("c")
     assert S2.write_baseline(tmp_path) == 1
+
+
+def test_signoff_reuses_the_stage1_scan_of_the_same_database(tmp_path):
+    import json
+    import signoff as SO
+    odb = tmp_path / "6_final.odb"
+    odb.write_text("db")
+    sha = SO._sha_file(odb)
+    (tmp_path / "stage1").mkdir()
+    (tmp_path / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), checks=dict(short_scan=dict(verdict="PASS", shorts=0, odb_sha256=sha)),
+                                                                   pg_connectivity=dict(verdict="PASS"))))
+    got = SO.prior_geometry_results(dict(kit=str(tmp_path), odb=str(odb)))
+    assert got["short_scan"]["shorts"] == 0 and got["pg_connectivity"]["verdict"] == "PASS"
+    odb.write_text("another db")
+    assert SO.prior_geometry_results(dict(kit=str(tmp_path), odb=str(odb))) == {}
+
+
+def test_queue_drops_a_marked_kit(tmp_path):
+    (tmp_path / ".no_stage2").write_text("")
+    r = subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(tmp_path)], capture_output=True, text=True, timeout=60,
+                       env={"PATH": "/usr/bin:/bin", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path)})
+    assert r.returncode == 0 and "dropped from stage 2" in r.stdout

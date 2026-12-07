@@ -115,6 +115,9 @@ def main(argv=None):
     n = 0
     for root in (a.root or [r for r in DEFAULT_ROOTS if os.path.isdir(r)]):
         for kit in find_routed(root, a.depth):
+            if os.path.exists(os.path.join(kit, ".no_stage2")):
+                print("SKIP %s: dropped from stage 2 (.no_stage2)" % kit, flush=True)
+                continue
             if not a.dry and kit not in live and requeue_killed(kit):
                 print("REQUEUE %s: the last stage-2 route was killed" % kit, flush=True)
             ok, why = decide(kit, os.path.isfile(os.path.join(kit, "config.mk")), os.path.isfile(os.path.join(kit, "s2close", "S2CLOSE.json")),

@@ -2720,6 +2720,33 @@ def short_scan_result(report, rc, **info):
                 first=[dict(layer=x["layer"], a=x["a"], b=x["b"], bbox_um=x["bbox_um"]) for x in sites[:20]])
 
 
+def prior_geometry_results(disc):
+    """R17 (AUTO-CLOSE2 12-07): short scan / PG connectivity of THIS routed database (odb sha256) already answered by a record of the kit
+    (the stage-1 record first): they depend on the database only, so a timing sign-off reuses them instead of running them again.
+    -> {"short_scan": result?, "pg_connectivity": result?}; OT_SIGNOFF_REUSE=0 turns it off"""
+    out, kit, odb = {}, disc.get("kit"), disc.get("odb")
+    if os.environ.get("OT_SIGNOFF_REUSE") == "0" or not kit or not odb or not Path(odb).is_file():
+        return out
+    recs = sorted(Path(kit).glob("stage1*/signoff.json")) + sorted(Path(kit).glob("signoff*/signoff.json"))
+    if not recs:
+        return out
+    sha = _sha_file(odb)
+    for f in reversed(recs):
+        try:
+            r = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        if (r.get("inputs") or {}).get("odb_sha256") != sha:
+            continue
+        ss = (r.get("checks") or {}).get("short_scan") or r.get("short_scan") or {}
+        pg = r.get("pg_connectivity") or {}
+        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha:
+            out["short_scan"] = dict(ss, reused_from=str(f))
+        if "pg_connectivity" not in out and pg.get("verdict") in ("PASS", "FAIL"):
+            out["pg_connectivity"] = dict(pg, reused_from=str(f))
+    return out
+
+
 def run_short_scan(disc, out, image=IMAGE, docker="sudo docker"):
     """scan the final routed database in the sign-off image; evidence in <out>/short_scan/; never raises"""
     t0 = time.time()
@@ -3995,8 +4022,9 @@ def cmd_run(a):
         print(f"SIGNOFF WARN route: {route_warn(rec['route']['binding'])} ({str(rec['route']['binding'].get('reason'))[:300]})", flush=True)
     rec["latch_swap"] = latch_swap_check(disc)
     # PG-AUDIT 12-03: after the corner sessions (their memory is free again); ODB only
-    rec["pg_connectivity"] = run_pg_connectivity(disc, out, a.image, a.docker)
-    rec["short_scan"] = run_short_scan(disc, out, a.image, a.docker)   # LIB-INTEG 12-05: shorts on the database geometry
+    had = prior_geometry_results(disc)
+    rec["pg_connectivity"] = had.get("pg_connectivity") or run_pg_connectivity(disc, out, a.image, a.docker)
+    rec["short_scan"] = had.get("short_scan") or run_short_scan(disc, out, a.image, a.docker)   # LIB-INTEG 12-05: shorts on the database geometry
     rec["children"] = child_bindings(rec["corners"])   # QC-PARENT-ECO 12-05: which child views this record was timed with
     if rec["children"]["unbound"]:
         print(f"SIGNOFF ADVISORY children: {rec['children']['unbound']} of {len(rec['children']['masters'])} macro masters "
