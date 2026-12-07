@@ -1047,7 +1047,14 @@ def collector_nodes(ev):
     landing_collector.build_local emits an u_cland_collect_<node> for.  -> (active nodes, {node: xy})"""
     tree,root=ev['tree'],ev['collector_root_node']
     adj=defaultdict(list);xy={'rst_root_n':tree['root']}
-    for r in tree['relays']:adj[r['q']].append(r['d']);adj[r['d']].append(r['q']);xy[r['q']]=r['xy']
+    # The RTL emitter keeps the last declaration of each reset output node.
+    # Keeping older edges here can create paths through collectors it never emitted.
+    relays = {row['q']: row for row in tree['relays']}
+    for node, row in relays.items():
+        parent_node = row['d']
+        adj[node].append(parent_node)
+        adj[parent_node].append(node)
+        xy[node] = row['xy']
     parent={root:None};todo=[root]
     while todo:
         n=todo.pop()
