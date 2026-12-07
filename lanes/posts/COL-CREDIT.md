@@ -118,3 +118,10 @@ CANCELDONE
 
 ## 2026-12-07 10:03 PST h10_r1 flat routed for stage 1
 - col_h10_r1__t1__cl95b37463__pvf724da2a: router DRC 1, short scan 0, PG PASS, odb d18beabeea7ca93a (epyc8, kit stage1_bf_20261207_174645).
+- 2026-12-07 10:23 PST [watch] column wave: {'CANCELLED': 23, 'FAIL': 66, 'ENQUEUED': 95, 'RUNNING': 13, 'RETRY-INFRA': 6} running stages [('place', 6), ('preflight_route', 2), ('sync_hub', 2), ('gen', 2), ('resume_old_epyc7', 1)] top fails [(('UNCLASSIFIED', 'unclassified failure @src_manifest (see log): SRC_MANIFEST OK 424ae0f88ee5cd922f9d81213b6e64b9472fd79bb2b552c8fa5e49fb1e'), 58), (('INFRA', 'OOM (host earlyoom SIGTERM/SIGKILL victim, make Error 241/247 / rc 137/143: not a design result, auto-retried as INFRA) '), 6), (('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 2)]
+
+## 2026-12-07 11:04 PST h10_r0 example killed by the no-progress watchdog, relaunched
+- ot-noprog-watchdog stopped col_h10_r0_p4 pvcc166a6d at 10:45 (class design, "no new non-iteration log line for 6.5 h") while GRT was converging: overflow 11 at iteration 46/50. Only column job killed today.
+- Added "col_h" to lanes/NOPROG-KEEP.tsv (e759726e1cb).
+- Relaunched from CTS on epyc14 with -allow_congestion -congestion_iterations 15 (old config.mk kept as config.mk.iters50).
+- h10_r2 example reached 0 detail-route violations ~10:5x (record not yet checked).
