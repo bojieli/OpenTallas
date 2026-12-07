@@ -4,3 +4,4 @@
 - 2026-12-06 23:12 PST DONE [WIDEN-BIND] ot-push-main otpush-tolerant-swine-2791231 on tolerant-swine: rc=0 after 88 s, ended 23:12:23, log none, cmd: ot-push-main 
 - 2026-12-06 23:14 PST DONE [WIDEN-BIND] ot-push-main otpush-tolerant-swine-2993506 on tolerant-swine: rc=0 after 48 s, ended 23:14:04, log none, cmd: ot-push-main 
 - 2026-12-06 23:28 PST DIED [WIDEN-BIND] ot-run oth-ubuntu-3923233-1796628440 on outgoing-giraffe: rc=2 after 365 s, ended 07:28:19, log /srv/opentallas-scratch2/claude/WIDEN-BIND/kv_z4k3/gate.out, cmd: --die --mem 120 --threads 48 --dir /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204 -- /usr/bin/python3 -I / | class=DESIGN-FAIL cause=ROW-GATE PREFLIGHT FAIL lane=WIDEN-BIND die=qwen_kvsys checks=4 seconds=0.71 -> /srv/opentallas-scratch2/claud
+- 2026-12-06 23:28 PST DONE [WIDEN-BIND] ot-push-main otpush-tolerant-swine-313242 on tolerant-swine: rc=0 after 89 s, ended 23:28:41, log none, cmd: ot-push-main 
