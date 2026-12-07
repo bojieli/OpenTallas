@@ -81,13 +81,27 @@ def test_clock_plan_solves_setup_and_hold_together(tmp_path):
     (tmp_path / "pairs_FF_min.tsv").write_text("u/Q\tv/D\t-20.00\nv/Q\tw/D\t200.00\nin1\tu/D\t-40.00\n")
     for c, k in (("TT", 1.3), ("FF", 1.0)):
         (tmp_path / ("sinks_%s.tsv" % c)).write_text("".join("%s/CLK\tleaf%d\troot\t%.1f\t%.1f\n" % (n, i, 100 * k, 100 * k) for i, n in enumerate("uvw")))
-    rows, info = S2.clock_plan(tmp_path, amax=300.0, target=8.0)
+    rows, info = S2.clock_plan(tmp_path, amax=300.0, target=8.0, dmin=0.0)
     add = dict(rows)
     assert info["margin_before"] < 0 and info["margin_predicted"] == pytest.approx(8.0, abs=0.5)
     assert set(add) <= {"u/CLK", "v/CLK", "w/CLK"}
     dv, du, dw = add.get("v/CLK", 0.0), add.get("u/CLK", 0.0), add.get("w/CLK", 0.0)
     assert -20.0 - (dv - du) >= 8.0 - 0.6                              # hold of u -> v closed (FF frame)
     assert -102.0 + info["ratio_tt_over_ff"] * (dw - dv) >= -42.0 + 8.0 - 1.0      # setup of v -> w closed (TT frame)
+
+
+def test_small_offsets_are_raised_to_the_smallest_chain_or_dropped():
+    # u -> v hold -3 with 400 of setup: the solve asks ~11 ps on u; the smallest chain is 20: raising keeps hold, setup pays 26
+    pairs = {("u", "v"): (400.0, -3.0, True, True), ("v", "w"): (300.0, 50.0, True, True)}
+    x, raised, dropped = S2.realizable(pairs, {"u": 11.0}, 1.3, dmin=20.0)
+    assert x == {"u": 20.0} and (raised, dropped) == (1, 0) and S2.margin_of(pairs, x, 1.3) >= 8.0
+    # t -> u has only 6 ps of hold left: delaying u by 20 would break it, so the offset is dropped (a pad takes u -> v)
+    pairs2 = dict(pairs)
+    pairs2[("t", "u")] = (400.0, 6.0, True, True)
+    x2, raised2, dropped2 = S2.realizable(pairs2, {"u": 4.5}, 1.3, dmin=20.0)
+    assert x2 == {} and (raised2, dropped2) == (0, 1)
+    # offsets at or above the smallest chain pass through untouched
+    assert S2.realizable(pairs, {"u": 35.0}, 1.3, dmin=20.0) == ({"u": 35.0}, 0, 0)
 
 
 def test_pairs_dump_needs_the_base_under_the_kit(tmp_path):

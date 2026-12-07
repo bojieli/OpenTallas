@@ -136,7 +136,42 @@ def gain(before, after, eps=0.5):
     return False, "no gain: margin %.2f -> %.2f, failing ends %d -> %d" % (mb, ma, nb, na)
 
 
-def clock_plan(dump, amax=300.0, target=8.0, gs=GS, gh=GH, min_ps=4.0):
+CLOCK_MIN_PS = 20.0               # smallest chain a sink group can get: the load-isolating driver alone (measured 20.2 ps FF, hd_serdes 12-06)
+
+
+def margin_of(pairs, x, ratio, gs=GS, gh=GH):
+    """pure: worst internal margin of the pairs under per-sink added latencies x (FF ps; setup sees ratio x the difference)"""
+    m = 1e9
+    for (u, v), (s, h, _sk, _hk) in pairs.items():
+        if u is None or v is None:
+            continue
+        d = x.get(v, 0.0) - x.get(u, 0.0)
+        m = min(m, s + ratio * d - gs, h - d - gh)
+    return m
+
+
+def realizable(pairs, x, ratio, dmin=CLOCK_MIN_PS, gs=GS, gh=GH, eps=1.0):
+    """pure: the solver's offsets with every one below dmin either raised to dmin (when the worst margin keeps within eps of the
+    solved one) or dropped (hold pads take that end).  -> (x', raised, dropped)"""
+    out = {k: v for k, v in x.items() if v >= dmin}
+    small = sorted((k for k, v in x.items() if 0 < v < dmin), key=lambda k: -x[k])
+    want = margin_of(pairs, x, ratio, gs, gh) - eps
+    trial = dict(out)
+    trial.update({k: dmin for k in small})
+    if margin_of(pairs, trial, ratio, gs, gh) >= want:
+        return trial, len(small), 0
+    raised = dropped = 0
+    for k in small:
+        base = margin_of(pairs, out, ratio, gs, gh)
+        t = dict(out); t[k] = dmin
+        if margin_of(pairs, t, ratio, gs, gh) > base + 1e-6:
+            out = t; raised += 1
+        else:
+            dropped += 1
+    return out, raised, dropped
+
+
+def clock_plan(dump, amax=300.0, target=8.0, gs=GS, gh=GH, min_ps=4.0, dmin=CLOCK_MIN_PS):
     """the add-only per-sink clock latency (FF ps) that maximises the worst internal margin on the extracted pairs of DUMP
     (clk_rebal_dump.tcl output) -> (rows [(clock_pin, ps)], info).  Port pairs are left out: they are the parent's."""
     import statistics
@@ -155,8 +190,10 @@ def clock_plan(dump, amax=300.0, target=8.0, gs=GS, gh=GH, min_ps=4.0):
     pin_of = {}
     for row in CR.rd(os.path.join(str(dump), "sinks_FF.tsv")):
         pin_of.setdefault(CR.inst_of(row[0]), row[0])
-    rows = sorted((pin_of[i], round(a, 1)) for i, a in (r.get("x") or {}).items() if a >= min_ps and i in pin_of)
-    return rows, {"margin_before": m0, "margin_predicted": r["M"], "limit": r.get("limit"), "ratio_tt_over_ff": ratio, "sinks": len(rows),
+    x, raised, dropped = realizable(pairs, {i: a for i, a in (r.get("x") or {}).items() if a >= min_ps and i in pin_of}, ratio, dmin, gs, gh)
+    rows = sorted((pin_of[i], round(a, 1)) for i, a in x.items())
+    return rows, {"margin_before": m0, "margin_predicted": r["M"], "margin_realizable": round(margin_of(pairs, x, ratio, gs, gh), 2),
+                  "raised_to_min_chain": raised, "dropped_below_min_chain": dropped, "min_chain_ps": dmin, "limit": r.get("limit"), "ratio_tt_over_ff": ratio, "sinks": len(rows),
                   "max_add_ps": max((a for _p, a in rows), default=0.0), "pairs": len(pairs)}
 
 
