@@ -1098,3 +1098,4 @@
 - 2026-12-06 18:20 PST ALERT NO-ADVANCE s81: 9 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (ot_s81sl_leaf__t59 x3@place, ot_s81sl_leaf__t21 x2@place, ot_s81sl_leaf__t39 x2@place)
 - 2026-12-06 19:10 PST ALERT NO-ADVANCE qwen_kvsys: 1 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_pc_v1__cl4ea58a5c__r8afe1e027 x2@place)
 - 2026-12-06 19:20 PST ALERT NO-ADVANCE s81: 11 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (ot_s81sl_leaf__t59 x3@place, ot_s81sl_leaf__t21 x2@place, ot_s81sl_leaf__t39 x2@place)
+- 2026-12-06 20:11 PST ALERT NO-ADVANCE qwen_kvsys: 10 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (kv3_pv_v6 x2@gen_lint, kv3_pv_v1e x2@place, kv3_pc_v1__cl4ea58a5c__r8afe1e027 x2@place)
