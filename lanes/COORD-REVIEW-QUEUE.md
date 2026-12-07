@@ -86671,3 +86671,5 @@ STATE CODEX3-HEADCLK. East R Stage 1 ODB/DEF epyc8 r_extract_e8/export_native, r
   - intel2 pid 2303991 128 h lane DIE-INTEG-1201 (last post 120 h ago): bash -s
   - epyc10 pid 1873687 86 h lane SVC-SCHED (last post 64 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=""; while true; do s=$(grep -hE "^ARM .* 
   - epyc10 pid 3843607 85 h lane SVC-SCHED (last post 64 h ago): bash -c cd /srv/opentallas-scratch2/claude/SVC-SCHED/BENCH/out; prev=$(grep -hE "^ARM .* seed" sx_arms_L.log |
+- 2026-12-06 18:17 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3, QC-PUB] WAIT-VISUAL qwen_compute/sle_st_a_v2__pv4242de79: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for qwen_compute/sle_st_a_v2__pv4242de79; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/sle_st_a_v2__pv4242de79/attempt_2/gen/sle_st_
+  [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
