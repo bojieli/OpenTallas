@@ -394,7 +394,8 @@ def credit_archived(cache, units, ledger, rev, hold, alias=None):
     cache = json.loads(json.dumps(cache))
     owner = {}
     for e in (cache.get("plans") or {}).values():
-        signed = set(e.get("signed_types") or {}) | set(e.get("signed_cores") or {}) | set(e.get("signed_designs") or {})
+        # a tile-composed (provisional) type is not signed: a record of its own (an assembled routed block) still credits it
+        signed = (set(e.get("signed_types") or {}) | set(e.get("signed_cores") or {}) | set(e.get("signed_designs") or {})) - provisional(e)
         for t, m in (e.get("plan_types") or {}).items():
             owner[(e.get("die"), t)] = (e, signed)
             if m and m != t:
@@ -444,6 +445,7 @@ def credit_archived(cache, units, ledger, rev, hold, alias=None):
         e.setdefault("signed_types", {})[base] = ["INDEX-CREDIT " + (u.get("src") or "")[:300]]
         signed.add(base)
         credited.append((die, base, u.get("src") or ""))
+        (hit[0].get("abutment_credited") or {}).pop(base, None)     # its own record: no longer provisional
     return cache, credited
 
 
@@ -508,7 +510,7 @@ def explorer_source_refs(refs):
 
 def explorer_census(cache, rows):
     """Export the stock census and exact eligible identities for Explorer."""
-    dies = {die: dict(current=[], deferred=[], retired=[]) for die, _ in DIES}
+    dies = {die: dict(current=[], deferred=[], retired=[], provisional=[]) for die, _ in DIES}
     for plan in (cache.get("plans") or {}).values():
         die = plan.get("die")
         if die not in dies:
@@ -517,10 +519,11 @@ def explorer_census(cache, rows):
         modules = plan.get("plan_types") or {}
         designs = plan.get("designs") or {}
         composed = plan.get("abutment_credited") or {}
-        current.extend(dict(key=name, level="type", name=name, module=modules.get(name),
-                            source_refs=explorer_source_refs(refs),
-                            **(dict(composition="signed off (tile-composed)", tiles=composed[name]) if name in composed else {}))
-                       for name, refs in (plan.get("signed_types") or {}).items())
+        current.extend(dict(key=name, level="type", name=name, module=modules.get(name), source_refs=explorer_source_refs(refs))
+                       for name, refs in (plan.get("signed_types") or {}).items() if name not in composed)
+        dies[die]["provisional"].extend(dict(key=name, level="type", name=name, module=modules.get(name), source_refs=explorer_source_refs(refs),
+                                             composition="provisional (tile-composed): not counted", tiles=composed[name])
+                                        for name, refs in (plan.get("signed_types") or {}).items() if name in composed)
         current.extend(dict(key=key, level="core", name=(designs.get(key) or {}).get("module") or key.split("#", 1)[0],
                             source_refs=explorer_source_refs(refs))
                        for key, refs in (plan.get("signed_designs") or {}).items())
@@ -528,26 +531,30 @@ def explorer_census(cache, rows):
     for bucket, source in (("deferred", "defer"), ("retired", "retired")):
         for (die, name), kinds in sorted(members[source].items()):
             dies[die][bucket].append(dict(key=name, name=name, kinds=sorted(kinds)))
-    totals = dict(current=0, deferred=0, retired=0, any=0, tile_composed=0)
+    totals = dict(current=0, deferred=0, retired=0, provisional=0, any=0, tile_composed=0)
     for entry in dies.values():
         summary = {k: len(v) for k, v in entry.items()}
-        summary["any"] = sum(summary.values())
-        summary["tile_composed"] = sum(1 for x in entry["current"] if x.get("composition"))     # inside current, labelled; not added to any
+        summary["any"] = summary["current"] + summary["deferred"] + summary["retired"]
+        summary["tile_composed"] = summary["provisional"]          # OWNER 12-07: outside current and any
         entry["summary"] = summary
         for k, value in summary.items():
             totals[k] += value
     return dict(schema="opentallas.signoff_census.v1", generated=cache.get("generated"), summary=totals, dies=dies)
 
 
+def provisional(e):
+    """types of a plan entry credited only BY TILE COMPOSITION (release_tree_plan.abutment_credit -> abutment_credited)"""
+    st = e.get("signed_types") or {}
+    return {k for k in (e.get("abutment_credited") or {}) if k in st}
+
+
 def composed_by_die(cache):
-    """OWNER 12-06: types that count as signed off BY TILE COMPOSITION (every tile signed + exported, contract/LEF match, one composition check;
-    release_tree_plan.abutment_credit -> plan entry abutment_credited).  They are inside signed_types (the headline total): this is the
-    labelled component of that total, {die short name: n}.  Built-signed = total - composed."""
+    """OWNER 12-07 (supersedes the 12-06 rule): tile-composed types are PROVISIONAL until an assembled routed block exists.  They are NOT in
+    the signed totals; this is their separate line, {die short name: n}."""
     short = dict(DIES)
     out = {}
     for e in (cache.get("plans") or {}).values():
-        st = e.get("signed_types") or {}
-        n = sum(1 for k in (e.get("abutment_credited") or {}) if k in st)
+        n = len(provisional(e))
         if n:
             name = short.get(e.get("die"), e.get("die"))
             out[name] = out.get(name, 0) + n
@@ -567,11 +574,11 @@ def rate_row(cache, stamp, extra=0):
         for e in (cache.get("plans") or {}).values():
             if e.get("die") == die:
                 d += len(e.get("signed_designs") or {})
-                t += len(e.get("signed_types") or {})
+                t += len(e.get("signed_types") or {}) - len(provisional(e))
         total += d + t
         parts.append("%s=%d%s" % (short, d, "+%dt" % t if t else ""))
     comp = composed_by_die(cache)
-    cstr = (" composed=" + ",".join("%s:%d" % (k, v) for k, v in comp.items() if v)) if any(comp.values()) else ""
+    cstr = (" provisional=" + ",".join("%s:%d" % (k, v) for k, v in comp.items() if v)) if any(comp.values()) else ""
     dfr = "".join(" %s=%s" % (key, ",".join("%s:%d" % (k, v) for k, v in sorted((by.get(src) or {}).items()) if v))
                   for key, src in (("defer", "defer"), ("retired", "retired")) if any((by.get(src) or {}).values()))
     return "%s %d %s any=%d%s%s auto" % (stamp, total, " ".join(parts), total + any_extra, cstr, dfr)
@@ -594,9 +601,9 @@ def headline(row):
         return n, (" (%s)" % ", ".join("%s %s" % (k, v) for k, v in items) if items else "")
     kd, dt = part("defer")
     nr, rt = part("retired")
-    nc, ct = part("composed")
-    cur_s = "%d" % cur if not nc else "%d (built-signed %d + signed off (tile-composed) %d%s)" % (cur, cur - nc, nc, ct)
-    return "signed any plan %d | current plan %s | deferred re-sign %d%s | retired-plan %d%s" % (anyn, cur_s, kd, dt, nr, rt)
+    nc, ct = part("provisional")
+    prov = "" if not nc else " | provisional tile-composed %d%s, not counted" % (nc, ct)
+    return "signed any plan %d | current plan %d | deferred re-sign %d%s | retired-plan %d%s%s" % (anyn, cur, kd, dt, nr, rt, prov)
 
 
 TIER_RATE = "lanes/ROUTED-TIER-RATE.tsv"
@@ -615,7 +622,7 @@ def tier_report(idx, stamp, coord=None):
         comp = composed_by_die(read_cache())
         with open(coord / TIER_RATE, "a") as f:
             for _die, short in DIES:
-                f.write("%s %s signed_off_tile_composed=%d (types signed off by tile composition; no record of their own; not in the record counts)\n"
+                f.write("%s %s provisional_tile_composed=%d (tile-composed, no assembled routed block: NOT counted as signed off or stage 1)\n"
                         % (stamp, short, comp.get(short, 0)))
         return (r.stdout.splitlines() or [None])[0]
     except Exception as e:  # noqa: BLE001 - reporting only, never blocks the count

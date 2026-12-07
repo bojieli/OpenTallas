@@ -5,7 +5,7 @@ A unit (plan type or hard-core design) is stage 1 when it has
   EVIDENCE  a routed-tier record of its own name: hash-bound exported detailed route, all-layer short scan 0, macros powered
             (routed_tier strict flags; router DRC may be open), or
   SIGNOFF   it is signed off in the current plan (nested tiers) but no record of its name carries that evidence, or
-  COMPOSED  it is signed off by tile composition.
+A type credited only by tile composition is PROVISIONAL (OWNER 12-07): not stage 1, not signed, listed on its own line.
 Exports from a lane's own kit count and are labelled PRIVATE-OUTLINE (widened / re-sized outline) or PRIVATE-KIT (OWNER 12-06).
 Everything else is listed with its furthest stage and owner (lanes/TYPE-STATUS.tsv, lanes/CLASS-OWNERS.tsv).
 Writes lanes/STAGE1-TALLY.tsv (one row per unit), lanes/STAGE1-SUMMARY.txt and lanes/REPLICATION.tsv.  Reads only otherwise.
@@ -46,7 +46,8 @@ def plan_units(cache):
             types.setdefault(t, None)
         for t, m in types.items():
             names = {t} | ({m} if m else set())
-            out[die][t] = dict(kind="type", names=names, signed=t in st, composed=t in st and t in composed, unmatched=bool(names & unmatched))
+            out[die][t] = dict(kind="type", names=names, signed=t in st and t not in composed, composed=t in st and t in composed,
+                               unmatched=bool(names & unmatched))
         designs = dict(e.get("designs") or {})
         for k in sd:
             designs.setdefault(k, {})
@@ -90,14 +91,13 @@ def tally(items, cache, type_status=None, class_owners=None):
     for die, short in DIES:
         for key, u in sorted(units.get(die, {}).items()):
             recs = [c for n in u["names"] for c in by_name.get((die, n), ())]
-            if u["composed"]:
-                basis = COMPOSED
-            elif recs:
+            if recs:
                 basis = EVIDENCE
             elif u["signed"]:
                 basis = SIGNOFF
             else:
                 basis = ""
+            prov = u["composed"] and not recs
             best = sorted(recs, key=lambda c: (c.get("routed_timing_evidence") not in YES, c.get("routed_drc_evidence") not in YES, c.get("record") or ""))[:1]
             best = best[0] if best else {}
             private = ""
@@ -108,10 +108,12 @@ def tally(items, cache, type_status=None, class_owners=None):
                     private = "PRIVATE-KIT"
             ts = type_status.get((short, key.split("#")[0])) or type_status.get((short, key)) or {}
             co = class_owners.get((short, key.split("#")[0])) or class_owners.get((short, key)) or {}
-            out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=basis, signed="yes" if u["signed"] else "no",
+            out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
+                            signed="yes" if u["signed"] else "no",
                             outline=private, record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), drc_router=best.get("drc_router", ""),
-                            stage="" if basis else (ts.get("stage") or co.get("stage_reached") or "unknown"),
-                            blocker="" if basis else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
+                            stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
+                            blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
+                            else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
                             owner="" if basis else owner_list.owner_of(short, key)))   # R15: the owner list, never a lane name from a stale table
     return out
 
@@ -126,7 +128,10 @@ def summary(rows):
         c["signed"] += r["signed"] == "yes"
         c["unsigned_stage1"] += r["stage1"] == "yes" and r["signed"] == "no"
         c["private"] += bool(r["outline"])
-        if r["basis"]:
+        if r["basis"] == COMPOSED:
+            c[COMPOSED] += 1
+            c["remaining"] += 1
+        elif r["basis"]:
             c[r["basis"]] += 1
         else:
             c["remaining"] += 1
@@ -137,14 +142,16 @@ def summary_text(rows, stamp):
     t = summary(rows)
     out = ["STAGE-1 TALLY (current plan, units = plan types + hard-core designs) %s" % stamp,
            "stage1 = exported detailed route; EVIDENCE = hash-bound, short scan 0, powered; SIGNOFF = signed off, record carries no such evidence",
-           "die\tunits\tstage1\tevidence\tsignoff_only\tcomposed\tunsigned_stage1\tprivate\tremaining"]
-    cols = ("units", "stage1", EVIDENCE, SIGNOFF, COMPOSED, "unsigned_stage1", "private", "remaining")
+           "die\tunits\tstage1\tevidence\tsignoff_only\tunsigned_stage1\tprivate\tremaining"]
+    cols = ("units", "stage1", EVIDENCE, SIGNOFF, "unsigned_stage1", "private", "remaining")
     total = Counter()
     for _, short in DIES:
         out.append("\t".join([short] + [str(t[short][k]) for k in cols]))
         if short != "HBM":
             total.update(t[short])
     out.append("\t".join(["active4"] + [str(total[k]) for k in cols]))
+    out.append("PROVISIONAL tile-composed (inside remaining; NOT stage 1, NOT signed): %s" % (
+        ", ".join("%s %d" % (s, t[s][COMPOSED]) for _, s in DIES if t[s][COMPOSED]) or "0"))
     for _, short in DIES[:4]:
         rest = [r for r in rows if r["die"] == short and r["stage1"] == "no"]
         out.append("%s remaining %d by furthest stage: %s" % (short, len(rest), ", ".join("%s %d" % kv for kv in Counter(r["stage"] for r in rest).most_common())))
