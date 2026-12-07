@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 RESET_PATH = r"""
-set codex3_reset_launch [get_pins -quiet {u_rrl_125/q$_DFF_P_/QN}]
+set codex3_reset_launch [get_cells -quiet {u_rrl_125/q$_DFF_P_}]
 set codex3_reset_capture [get_pins -quiet {u_cland_origin_rst/q$_DFF_P_/D}]
 puts "CODEX3_RESET_PINS [llength $codex3_reset_launch] [llength $codex3_reset_capture]"
 if {[llength $codex3_reset_launch] == 1 && [llength $codex3_reset_capture] == 1} {
@@ -61,7 +61,14 @@ def post_timing(part, out):
              if slew else 'site-checked full-root scoped die-clock RCX')
     markers = os.environ['CODEX3_LOCAL_DRT_MARKERS']
     basis += f', clock DRT iteration zero, {markers} native final clock DRC violations'
-    text = (f'{part} EXTRACTED TT setup {setup:+.2f} ps, {hold}. '
+    shorts = os.environ['CODEX3_LOCAL_CLOCK_SHORTS']
+    basis += f', {shorts} all-layer clock shorts; first-pass characterization'
+    classification = 'EXTRACTED'
+    ck_errors = {name: corner.get('ck_errors') for name, corner in [('TT', tt), ('FF', ff)]}
+    unknown = [f'{name} {value}' for name, value in ck_errors.items() if value != 0]
+    if unknown:
+        classification += f' diagnostic (incomplete register clock census {", ".join(unknown)})'
+    text = (f'{part} {classification} TT setup {setup:+.2f} ps, {hold}. '
             f'Partition detailed-route SPEF and {basis}. '
             f'| {socket.gethostname().split(".")[0]}:{record}')
     append = """cd ~/coord/lanes/posts && IFS= read -r entry &&
@@ -80,7 +87,7 @@ def main():
     docker = Path(__file__).resolve().with_name('docker_user.sh')
     result = signoff.main([
         'run', '--run-dir', str(Path(kit) / 'run'), '--kit', kit,
-        '--corners', 'TT,FF', '--out', out, '--docker', str(docker),
+        '--corners', 'tt,ff', '--out', out, '--docker', str(docker),
     ])
     try:
         post_timing(part, out)

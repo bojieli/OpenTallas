@@ -1,0 +1,23 @@
+{
+  "measurement": "EXTRACTED first-pass local clock characterization",
+  "clock_period_ps": 833,
+  "entry_slew_ps": 120,
+  "clock_scope": "ck_b284 local R/H tree",
+  "clock_odb_sha256": "13eda5b021acca7767e23b7279330bcd81e389c6939f33c76cd88360235f69ac",
+  "clock_drt_markers": 7652,
+  "clock_all_layer_shorts": 8,
+  "partition_router_drc": 101945,
+  "partition_all_layer_shorts": 25827,
+  "tt_setup_wns_ps": -381.72,
+  "tt_setup_endpoints_below_minus_42_ps": 328,
+  "tt_setup_worst_endpoint": "u_rg0.u_txl.g_tx[0].g_txi.g_s[1].u_st/d_o[363]$_DFF_P_/D",
+  "tt_setup_rg0_txi_violations": 308,
+  "reset_tt_setup_slack_ps": 739.2509,
+  "ff_internal_hold_wns_ps": -184.92,
+  "ff_internal_hold_endpoints": 453,
+  "ff_internal_worst_path": {
+    "startpoint": "u_bin_i_rs0_p/q[30]$_DFF_P_/QN",
+    "endpoint": "u_ist_i_rs0_p_0/q[30]$_DFF_P_/D"
+  },
+  "reset_ff_hold_slack_ps": 16.5429
+}

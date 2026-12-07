@@ -50,6 +50,7 @@ else
     fi
   ) 8>local7/copy.lock
 fi
+mkdir -p "$R/rebalanced_local"
 export OT_RUN_NO_SCRATCH2=1
 exec /home/ubuntu/.local/bin/ot-run --hosts "$host" --dir "$PWD" --mem 48 --threads 12 \
   -- bash retime_local7.sh "$part" "$K" "$R/rebalanced_local"

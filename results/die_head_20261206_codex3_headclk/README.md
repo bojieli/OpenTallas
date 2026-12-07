@@ -237,3 +237,23 @@ ck_b284 cutter and tools/die_plan/trial_tap_arrivals.py at the fixture's
 tools/trial_tap_arrivals.py. The resumed job reused the completed
 TT 30 ps RCX sample and checked the routed ODB against the obstruction
 coverage receipt before processing the other five samples.
+
+East R first-pass characterized at 833 ps with the 120 ps local clock
+entry sample. The R ODB and clock checksums and all 68 physical tap
+bindings are in r_nominal_extracted/tap_receipt.json. Full RVT, LVT and
+SLVT Liberty yielded zero register clock-census errors in both corners.
+TT setup is -381.72 ps, with 328 endpoints below -42 ps. Of those,
+308 are in region 0 TX ingress. Internal FF hold is -184.92 ps,
+with 453 register-to-register violations. The reset ECO path
+u_rrl_125 to u_cland_origin_rst measures +739.2509 ps setup at TT
+and +16.5429 ps hold at FF. The route and the local clock still
+carry the DRC and short failures documented above.
+
+The earlier RVT-only diagnostic omitted 11716 register/latch clock
+arrivals, so its setup and hold readings were discarded. The corrected
+STA kit loads the actual VT libraries used by the routed standard cells
+and the matching nominal clock input-cap copies. The first-pass router,
+RCX and STA evidence remains a characterization of the local clock
+region. The worst setup path crosses two TX ingress stations and the
+new private build places two additional stations between them. No die
+plan or placement coordinates are published on this branch.
