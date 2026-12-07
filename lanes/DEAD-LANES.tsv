@@ -47,7 +47,6 @@ LEAF-REG			-	2026-12-07 05:14	dead	COORD	no heartbeat, no recent distinct post o
 LEC-NEW			-	2026-12-06 07:11	dead	COORD	no heartbeat, no recent distinct post or job
 LI-AUDIT			-	2026-12-06 07:40	dead	COORD	no heartbeat, no recent distinct post or job
 LI-RESETORIGIN			-	2026-12-06 09:25	dead	COORD	no heartbeat, no recent distinct post or job
-NOPROG-WATCHDOG			-	2026-12-07 08:00	dead	COORD	no heartbeat, no recent distinct post or job
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent distinct post or job
 PARK-STALE			-	2026-12-07 07:17	dead	COORD	no heartbeat, no recent distinct post or job
 PV-ELASTIC-KITS-wt			-	2026-12-06 08:07	dead	COORD	no heartbeat, no recent distinct post or job
@@ -59,6 +58,7 @@ RTLSTAGES			-	2026-12-06 09:44	dead	COORD	no heartbeat, no recent distinct post 
 SERDES-CENSUS			-	2026-12-06 07:24	dead	COORD	no heartbeat, no recent distinct post or job
 SERDES-ECO-STG			-	2026-12-07 00:58	dead	COORD	no heartbeat, no recent distinct post or job
 SPINE-H10			-	2026-12-07 07:09	dead	COORD	no heartbeat, no recent distinct post or job
+SVC-ARRIVAL			-	2026-12-07 08:34	dead	COORD	no heartbeat, no recent distinct post or job
 SVC-RTLSTAGES			-	2026-12-06 12:55	dead	COORD	no heartbeat, no recent distinct post or job
 SVC2			-	2026-12-06 21:11	dead	COORD	no heartbeat, no recent distinct post or job
 TILES2			-	2026-12-07 00:05	dead	COORD	no heartbeat, no recent distinct post or job
@@ -248,7 +248,7 @@ CODEX-F			-	2026-12-05 09:17	dead	COORD	no heartbeat, no recent distinct post or
 CODEX-FLEET-COLLECTION	FLEET		-	2026-11-17 00:02	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-FLEET	FLEET		-	2026-11-26 20:10	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-G			-	2026-12-05 08:38	dead	COORD	no heartbeat, no recent distinct post or job
-CODEX-G3			-	2026-12-07 12:59	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
+CODEX-G3			-	2026-12-07 14:31	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-GATE-FIXTURES			-	2026-11-17 04:54	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-H			-	2026-12-05 08:52	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-H2			-	2026-12-05 16:35	dead	COORD	no heartbeat, no recent distinct post or job
