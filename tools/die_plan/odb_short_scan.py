@@ -20,7 +20,10 @@ Zero-area contact (abutting shapes) is not an overlap.  Same-owner overlaps are 
   python3 odb_short_scan.py --def 6_final.def --tech-lef TECH.lef [--out OUT.json]     the same scan on DEF text (nets and special
                    nets; no macro shapes; needs no container: used for the fleet-wide scan of the signed store)
   python3 odb_short_scan.py --rects FILE.tsv        (layer x0 y0 x1 y1 owner per line: the same scan on listed shapes)
-Exit status 0 = scanned (read "shorts" in the JSON); 2 = could not scan.
+Exit status 0 = scanned (read "shorts" in the JSON); 2 = could not scan; 3 = scanned a database or DEF whose signal nets are NOT
+routed (0 wired nets, or fewer than --min-wired-frac of them): "shorts 0" on unrouted nets proves nothing (QC die PG trial 12-07:
+shorts 0 over 159,870,408 shapes with wired 0 of 1,468,679 nets).  The verdict line carries "wired W of N nets"; --allow-unrouted
+is the explicit opt-out for a power-grid-only scan and is recorded in the JSON.
 """
 import array
 import collections
@@ -506,6 +509,18 @@ def load_rects(path):
     return S
 
 
+def wired_verdict(stats, source, min_frac=0.0, allow_unrouted=False):
+    """None when the scan may stand, else the reason it must not read as a clean route (odb / def sources only)"""
+    if source == "rects" or allow_unrouted:
+        return None
+    nets, wired = stats.get("nets", 0), stats.get("wired", 0)
+    if nets and not wired:
+        return "0 of %d nets are wired: the database is not routed" % nets
+    if nets and wired < min_frac * nets:
+        return "%d of %d nets are wired, under --min-wired-frac %g" % (wired, nets, min_frac)
+    return None
+
+
 def main(argv):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -518,6 +533,8 @@ def main(argv):
     ap.add_argument("--max-list", type=int, default=2000)
     ap.add_argument("--no-macro", action="store_true")
     ap.add_argument("--no-special", action="store_true")
+    ap.add_argument("--min-wired-frac", type=float, default=0.0, help="exit 3 when fewer than this share of the nets have a wire")
+    ap.add_argument("--allow-unrouted", action="store_true", help="scan a database with 0 wired nets (power grid only); recorded")
     a = ap.parse_args(argv)
     t0 = time.time()
     try:
@@ -540,14 +557,20 @@ def main(argv):
         traceback.print_exc()
         return 2
     rep.update(block=name, db=a.db or a.deff or a.rects, source="def" if a.deff else ("rects" if a.rects else "odb"), stats=stats, load_s=round(t1 - t0, 1), scan_s=round(time.time() - t1, 1))
+    unrouted = wired_verdict(stats, rep["source"], a.min_wired_frac, a.allow_unrouted)
+    rep.update(unrouted=unrouted, allow_unrouted=bool(a.allow_unrouted))
     if a.out:
         with open(a.out, "w") as fh:
             json.dump(rep, fh, indent=1)
             fh.write("\n")
-    print("ODB_SHORT_SCAN %s shapes %d shorts %d (pairs %d) macro_overlaps %d load %.0fs scan %.0fs"
-          % (name, rep["shapes"], rep["shorts"], rep["short_pairs"], rep["macro_overlaps"], rep["load_s"], rep["scan_s"]), flush=True)
+    print("ODB_SHORT_SCAN %s shapes %d shorts %d (pairs %d) macro_overlaps %d wired %s of %s nets load %.0fs scan %.0fs"
+          % (name, rep["shapes"], rep["shorts"], rep["short_pairs"], rep["macro_overlaps"], stats.get("wired", "-"),
+             stats.get("nets", "-"), rep["load_s"], rep["scan_s"]), flush=True)
     for s in rep["sites"][:40]:
         print("  SHORT %s %s | %s  (%.4f %.4f)-(%.4f %.4f) um  %dx%d nm" % (s["layer"], s["a"], s["b"], *s["bbox_um"], s["w_nm"], s["h_nm"]))
+    if unrouted:
+        print("ODB_SHORT_SCAN UNROUTED %s: %s; the shorts count above is NOT a result" % (name, unrouted), flush=True)
+        return 3
     return 0
 
 
