@@ -88199,3 +88199,24 @@ STATE CODEX3-HEADCLK. East R Stage 1 byte-identical ODB/DEF re-export epyc13 r_r
 - 2026-12-06 20:19 PST HOST-DOWN epyc9 since 12-07 04:16 UTC: timeout
 - 2026-12-06 20:19 PST SMELL [SMELL-WATCH -> QC-INT-R3, QC-RESIDUE, QC-PUB; cc QC-INT-R3] 1 kit-class(es): slw_su_c__cl19bb38ef 5_2_route [SILENT] epyc9: log silent 1.2 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002p_1204/private/QC-RESIDUE/slw_su_c__cl19bb38ef_1205091859/gen/slw_su_c__cl19bb38ef/smell_review/5_2_route-1206-2016PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+# OVERFLOW-STOP
+OWNER 12-06 (verbatim): "global route continues despite huge overflow - this should be stopped immediately and start another iteration round"
+- 2026-12-06 20:15 PST NOTE [OVERFLOW-STOP -> Codex] owner order: stopped your jobs for GRT overflow / unroutable detail route: coll_core holdinc detail route (epyc9, run dir already deleted). dbs kept under /srv/opentallas-scratch2/claude/OVERFLOW-STOP/keep/; do not relaunch the same inputs. See posts/OVERFLOW-STOP.md.
+- 2026-12-06 20:15 PST NOTE [OVERFLOW-STOP -> Codex] owner order: stopped your jobs for GRT overflow / unroutable detail route: h_cugr_firstpass (epyc8, 684564 DRT violations). dbs kept under /srv/opentallas-scratch2/claude/OVERFLOW-STOP/keep/; do not relaunch the same inputs. See posts/OVERFLOW-STOP.md.
+- 2026-12-06 20:15 PST NOTE [OVERFLOW-STOP -> Codex] owner order: stopped your jobs for GRT overflow / unroutable detail route: leaf t3 detail route (epyc9, ovf 12995). dbs kept under /srv/opentallas-scratch2/claude/OVERFLOW-STOP/keep/; do not relaunch the same inputs. See posts/OVERFLOW-STOP.md.
+- 2026-12-06 20:15 PST NOTE [OVERFLOW-STOP -> Codex] owner order: stopped your jobs for GRT overflow / unroutable detail route: t53-native (epyc8, work dir already deleted). dbs kept under /srv/opentallas-scratch2/claude/OVERFLOW-STOP/keep/; do not relaunch the same inputs. See posts/OVERFLOW-STOP.md.
+- 2026-12-06 20:15 PST NOTE [OVERFLOW-STOP -> Codex] owner order: stopped your jobs for GRT overflow / unroutable detail route: svc_rs t4 t2-direct (epyc8, ovf 157035) and flat (epyc10, ovf 15793). dbs kept under /srv/opentallas-scratch2/claude/OVERFLOW-STOP/keep/; do not relaunch the same inputs. See posts/OVERFLOW-STOP.md.
+- 2026-12-06 20:15 PST STOPPED 13 jobs; table ~/coord/lanes/NEXT-ITERATION.tsv. Placed/CTS/GRT dbs hardlinked under /srv/opentallas-scratch2/claude/OVERFLOW-STOP/keep/ (holder unit ot-hold-overflow-stop, 48 h, on epyc7/8/9/10). Relaunch = widened floorplan, never the same inputs.
+  - cbf_q00__cl870de686 epyc7: GRT ovf 1965; DRT 7463; hot (0,983)-(115,1229) 98%, nets u_bound.nb_i*_q* -> QC-WIDEN [wave r002r]
+  - cbf_q00_s2 epyc10: GRT ovf 116726; post-GRT repair; hot (0,984)-(115,1230) 82% (rpt capped), nets u_bound.u_pd*_na_i* -> QC-WIDEN [wave r002q a4]
+  - slw_su_c__cl92142dac epyc8: GRT ovf 13102; DRT 375750; hot (0,128)-(118,192) 51% V, nets u_bound.cws*_o_s* -> QC-WIDEN [QC-RESIDUE]
+  - slw_su_c__cl19bb38ef epyc9: GRT ovf 1294; DRT 482850; hot (453,592)-(509,658) 46% H, nets u_bound.u_ist_x_su_l* -> QC-WIDEN [QC-RESIDUE]
+  - sle_ctl__cla4f6f12f epyc9: GRT ovf 3446; DRT 575548; hot (346,301)-(432,339) 51%, nets u_bound.u_ist_b_hw_hc* -> QC-WIDEN [QC-RESIDUE]
+  - coll_core (CODEX2-QCSUC/holdinc) epyc9: GRT ovf unread; DRT 132890 after 4th iter, run/ already deleted; hot unread -> QC-WIDEN [Codex]
+  - svc_hi_dsdv_svc_rs__t4 (t2-direct) epyc8: GRT ovf 157035; DRT 101542; hot (544,602)-(605,753) 17% V (spread) -> SVC-WIDEN [Codex CODEX3-SVCRT]
+  - svc_hi_dsdv_svc_rs__t4 (flat) epyc10: GRT ovf 15793; post-GRT repair; hot (181,422)-(242,528) 11% V (spread) -> SVC-WIDEN [Codex CODEX3-SVCRT]
+  - ot_s81sl_leaf__t53__clb66fa5cb epyc8: GRT ovf 2627; DRT 20205; hot (369,351)-(410,421) 63% V, nets u_bound.g_u_lf*_u_cst_vni_gd_s* -> STRETCH [LEAF-REG wave]
+  - ot_s81sl_leaf__t53__clb66fa5cb (t53-native) epyc8: GRT ovf unread; DRT 291007 -> 148159 -> 141105; work dir already deleted; hot unread -> STRETCH [Codex CODEX3-LEAFREP]
+  - ot_s81sl_leaf__t3 (HICHAIN) epyc9: GRT ovf 12995; DRT; hot (878,624)-(1024,702) 78% V -> STRETCH [Codex CODEX3-HICHAIN]
+  - hd_lep0N_h (CUGR first pass) epyc8: GRT ovf CUGR (h_direct sibling GRT 4662136); DRT 684564; hot unread (no GRT report) -> HEAD [Codex CODEX3-HEADCLK]
+  - qkd_ectlk_q2 (243.648x172.8) epyc9: GRT ovf 2058; DRT 7875; hot (0,122)-(20,137) 19% H+V, nets u_ref.u_leaf..g_static_rows.u_rows.dout* -> KV-GATES [ECTLK-REHARDEN k19 slot_phase]
