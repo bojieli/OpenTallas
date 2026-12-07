@@ -29,6 +29,7 @@ def test_signed_cores_of_the_netlist_become_hard_cores(tmp_path):
     taps = [(x, 216.0) for x in (324.0, 396.0, 468.0, 540.0)] + [(x, y) for x in (144.0, 432.0, 720.0) for y in (129.6, 388.8)]
     t = K.add_signed_cores(_tile(), found, [864.0, 518.4], taps)
     new = {h['inst']: h for h in t['hard_cores'] if 'module' in h}
+    assert t['verilog_defines'] == ['DSFD_CRS4_LGATE']   # else synth stops: .LGATE(1) != signed header default 0
     assert sorted(new) == ['u_r2.u_r0_u_cf', 'u_r2.u_r0_u_rg1', 'u_r2.u_r0_u_rg2']
     assert new['u_r2.u_r0_u_cf']['physical_inst'] == 'u_bound.u_u_r0_u_cf' and new['u_r2.u_r0_u_cf']['orient'] == 'MX'
     assert new['u_r2.u_r0_u_rg1']['origin_um'] != new['u_r2.u_r0_u_rg2']['origin_um']

@@ -115,7 +115,8 @@ _V = 'physical/die_plan/s81/'
 SIGNED_CORES = {
     'dsfd_cfifo_crs4': dict(lef=_V + 'coregds_views_1130/dsfd_cfifo_crs4/61a548a2c002/dsfd_cfifo_crs4.lef',
                             lib=_V + 'coregds_views_1130/dsfd_cfifo_crs4/61a548a2c002/dsfd_cfifo_crs4_tt.lib',
-                            orient='MX', outline_um=[280.8, 69.12], sites=[[449.28, 267.84]]),
+                            orient='MX', outline_um=[280.8, 69.12], sites=[[449.28, 267.84]],
+                            verilog_defines=['DSFD_CRS4_LGATE']),   # the signed view is LGATE=1; the RTL header selects that default by this define
     'dsfd_rstg': dict(lef=_V + 'cores/views/dsfd_rstg/dsfd_rstg.lef', lib=_V + 'cores/views/dsfd_rstg/dsfd_rstg_tt.lib',
                       orient='R0', outline_um=[38.88, 34.56], sites=[[259.2, 146.88], [259.2, 319.68]]),
 }
@@ -145,6 +146,8 @@ def add_signed_cores(t, found, outline, taps_um=()):
         for x, y in taps_um:
             assert not (a[0] <= x <= a[2] and a[1] <= y <= a[3]), '%s covers the clock tap at %s,%s' % (inst, x, y)
         t['hard_cores'].append(e)
+        for d in c.get('verilog_defines', []):
+            if d not in t.setdefault('verilog_defines', []): t['verilog_defines'].append(d)
     return t
 
 
