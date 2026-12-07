@@ -232,3 +232,54 @@
     epyc13 2026-12-07T07:00:24Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
     epyc13 2026-12-07T07:02:25Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
     epyc13 2026-12-07T07:04:30Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+- 2026-12-06 23:24 PST WATCH [S81-SERDES-SEQHOST]
+    epyc8 2026-12-07T07:05:09Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:07:12Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:09:14Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:11:15Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:13:23Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:15:25Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:17:28Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:19:30Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:21:32Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc8 2026-12-07T07:23:35Z dsdv_slice_c1x_C__t5: pg jog staged before floorplan
+    epyc9 2026-12-07T07:06:08Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:06:08Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:06:08Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:08:11Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:08:11Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:08:11Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:10:13Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:10:13Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:10:13Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:12:16Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:12:16Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:12:16Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:14:19Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:14:19Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:14:19Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:16:23Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:16:23Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:16:23Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:18:26Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:18:26Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:18:26Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:20:28Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:20:28Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:20:28Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:22:29Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:22:29Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:22:29Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:24:35Z dsdv_slice_c1x_C__t3: pg jog staged before floorplan
+    epyc9 2026-12-07T07:24:35Z dsdv_slice_c3x_C__t1: pg jog staged before floorplan
+    epyc9 2026-12-07T07:24:35Z dsdv_slice_lepe_mu_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:06:33Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:08:36Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:10:38Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:12:42Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:14:43Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:16:45Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:18:46Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:20:49Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:22:50Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
+    epyc13 2026-12-07T07:24:52Z dsdv_slice_lepe_nh_mus_C__t1: pg jog staged before floorplan
