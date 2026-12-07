@@ -48,7 +48,7 @@ def fleet(ot_run=None):
             pass
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
 DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=900, mem_hold_gb=64, mem_release_gb=128, hub_hold_gb=100, hub_release_gb=180,
-                max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2,
+                max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2, reserved=[], reserved_threads=96,
                 resume_max=8, mem_resume_gb=64, hub_resume_gb=100, mem_pause_gb=32, mem_pause_max=3, tiles_clean=[], priority=["drdfull_"],
                 never_pause=["LAYERS-M10M11/kit_", "layers-hg-", "layers-pv-", "/dev/shm/CODEX-X/kit", "signoff.py stage1", "odb_short_scan"])   # OWNER layer test (real kits + pv/hg arms); 40 h near-clean route
 
@@ -213,13 +213,16 @@ def type_of(text):
     return None
 
 
-def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0, eco_slots=0):
+def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0, eco_slots=0, reserved_threads=0):
     """jobs: dict(key, threads, stage, type, die, late, idle, locked, running, age).  -> set of keys that run"""
     run, used = set(), 0
     for j in sorted(jobs, key=lambda j: not (j["idle"] or j["locked"])):   # never paused: idle (counts 0), lock holders
         if j["idle"] or j["locked"]:
             run.add(j["key"])
-            used += 0 if j["idle"] else j["threads"]
+            used += 0 if j["idle"] or j.get("reserved") else j["threads"]
+    # RESERVED (HEAD-FULL 12-07): a named job that never pauses and takes its threads OUTSIDE the cap, so it displaces nobody; bounded:
+    # whatever the named jobs use beyond reserved_threads counts against the cap like any other job
+    used += max(0, sum(j["threads"] for j in jobs if j.get("reserved") and not j["idle"]) - reserved_threads)
     order = lambda j: (-j["stage"], not j["running"], -j["age"], j["key"])
     rest = [j for j in jobs if j["key"] not in run]
     best = {}
@@ -516,10 +519,12 @@ def _tick(prev_cpu, dry):
         j["tile"] = j["tile"] and not any(x in j["text"] for x in c["tiles_clean"])
         if any(x in j["text"] or x in j["cmd"] or x in " ".join(j["containers"]) for x in c["never_pause"]) or signoff_check(j["containers"]):
             j["locked"] = True
+        j["reserved"] = any(x in j["cmd"] or any(x in n for n in j["containers"]) for x in c["reserved"])
+        j["locked"] = j["locked"] or j["reserved"]
         if ours and set(s["paused"][k].get("containers", [])) - containers_now:
             j["locked"] = True        # a container of a paused job was stopped from outside (a cancel): let it finish
         items.append(j)
-    keep = plan(items, cap, c["die_share"], done, c["rotate_share"], c["max_pause_s"], c["eco_slots"])
+    keep = plan(items, cap, c["die_share"], done, c["rotate_share"], c["max_pause_s"], c["eco_slots"], c["reserved_threads"])
     keep = memory_guard(items, keep, set(s["paused"]), mem_avail_gb(), c, hub=os.path.isdir(os.path.join(HOME, "coord/lanes")))
     s["boost"] = {k: v for k, v in s.get("boost", {}).items() if v > now and k in jobs}
     for j in items:
