@@ -89866,3 +89866,18 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
 - 2026-12-06 22:29 PST WATCH [HGI-WIDEN] GRT kv3_io_cor x4m9 (KX=4 KY=1 top=M9, PG stripped, provisional) die_dbu 5978880,1036800: iteration 1/5: 2D overflow 0 (H 0 V 0) max 0 on 0 edges, delta -285. | final final: total 0 :: M2 ovf 0 edges 0 max 0 use 9.2%; M3 ovf 0  rc=0 (mighty-parakeet:/srv/opentallas-scratch2/claude/HGI-WIDEN/grt/kv3_io_cor/x4m9/grt.log)
 - 2026-12-06 22:29 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] outgoing-giraffe: s81: 2 kits; FOLD 2 (ot_s81sl_leaf__t16, svc_hi_dsdv_svc_rs__t1_rs); placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst svc_hi_dsdv_svc_rs__t1_rs 28797: u_ft_ft0_o_0/q -> u_ft_ft0_o_1/q 433.1 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
 - 2026-12-06 22:30 PST AUTO-EXPORT qwen_kvsys/qkd_ectlk_q2 (spool epyc9:/srv/opentallas-scratch2/claude/KV-GATES/ectlk_q2_w60/kit/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/qkd_ectlk_q2__ax_0f81606e39 (full record rtx-pro, metadata+display AGIdock), ODB sha 0f81606e39c1, record 4f2ad186ea72, TT None FF None, INDEX rows on both
+- 2026-12-06 22:30 PST WATCH [QC-DRTMASS, intel2:/srv/opentallas-scratch2/claude/QC-DRTMASS] (unwidened full arms: pad GP 4 / DP 2, OT_GPL_SPARSE_UTIL=0)
+ crop cl19/A (ended, log 21:48): GRT=kit-guides iter0=34147. per-iter=[34147. 10051. ] last=" Completing 20% with 9251 violations."
+ crop cl19/B1 (ended, log 21:14): GRT=fresh, overflow 0 iter0=- per-iter=[] last=" Completing 70% with 19746 violations."
+ crop cl19/B2 (ended, log 21:58): GRT=fresh, overflow pending iter0=- per-iter=[] last=""
+ crop cl19/C3 (ended, log 21:38): GRT=fresh, overflow 0 iter0=- per-iter=[] last=""
+ crop cl19/C6 (ended, log 22:06): GRT=fresh, overflow pending iter0=- per-iter=[] last=""
+ crop cl19/C3r (ended, log 22:21): GRT=fresh, overflow 0 iter0=32701. per-iter=[32701. ] last="Error: arm.tcl, 10 DRT-0255"
+ crop slectl/A (live, log 22:20): GRT=kit-guides iter0=254453. per-iter=[254453. ] last=" Completing 100% with 248434 violations."
+ crop slectl/B1 (live, log 22:28): GRT=fresh, overflow 0 iter0=- per-iter=[] last=" Completing 80% with 76595 violations."
+ crop slectl/B2 (ended, log 21:19): GRT=fresh, overflow pending iter0=- per-iter=[] last=""
+ crop slectl/C3 (ended, log 22:15): GRT=fresh, overflow pending iter0=- per-iter=[] last=""
+ crop slectl/C6 (ended, log 22:04): GRT=fresh, overflow pending iter0=- per-iter=[] last=""
+ full su19_p/gen/slw_su_c__cl19bb38ef step=3_3_place_gp.tmp.log 22:27 grt_overflow=- drt="-" gp="" err="" client-live
+ full slectl_p/gen/sle_ctl__cla4f6f12f step=2_4_floorplan_pdn.tmp.log 22:30 grt_overflow=- drt="-" gp="" err="" client-live
+- 2026-12-06 22:30 PST SMELL [SMELL-WATCH -> ONE-CLK; cc COORD] 3 kit-class(es): kv3_hgi_v6 4_1_cts [CTS] epyc10: CTS stage 2.1 h (> 2 h); render epyc10:/srv/opentallas-scratch2/claude/ONE-CLK/kv3_hgi_v6/gen/kv3_hgi_v6/smell_review/4_1_cts-1206-2230PST (rendering) | slw_su_c__cl92142dac 4_1_cts [CTS] epyc8: CTS stage 2.1 h (> 2 h); render epyc8:/srv/opentallas-scratch2/claude/ONE-CLK/slw_su_c__cl92142dac/gen/slw_su_c__cl92142dac/smell_review/4_1_cts-1206-2230PST (rendering) | svc_hi_dsdv_svc_rs__t6_rs 4_1_cts [CTS] epyc9: CTS stage 2.1 h (> 2 h); render epyc9:/srv/opentallas-scratch2/claude/ONE-CLK/svc_hi_dsdv_svc_rs__t6_rs/gen/svc_hi_dsdv_svc_rs__t6_rs/smell_review/4_1_cts-1206-2230PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
