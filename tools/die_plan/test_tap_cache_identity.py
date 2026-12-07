@@ -57,6 +57,27 @@ def test_grid_sink_kmedians_vector_assignment_preserves_center_and_group_order(m
     assert T._kmedians(points, 13) == vector
 
 
+def test_grid_sink_kmedians_vector_assignment_accepts_mixed_coordinates_and_ties(monkeypatch):
+    numpy = pytest.importorskip("numpy")
+    points = [(x, y + 0.5) for x in range(-8, 9) for y in range(9)]
+    initial = [(-2, 0.5), (2, 0.5)]
+    assignments = []
+    asarray = numpy.asarray
+
+    def record_conversion(value, *args, **kwargs):
+        assignments.append(value)
+        return asarray(value, *args, **kwargs)
+
+    monkeypatch.setattr(numpy, "asarray", record_conversion)
+    vector = T._kmedians(points, len(initial), iters=1, initial=initial)
+    assert assignments[0] is points
+    assert (0, 0.5) in vector[1][0]
+    assert (0, 0.5) not in vector[1][1]
+
+    monkeypatch.setitem(sys.modules, "numpy", None)
+    assert T._kmedians(points, len(initial), iters=1, initial=initial) == vector
+
+
 def test_sink_tap_seed_prefix_matches_reseeding_each_candidate_count(monkeypatch):
     points = [(float(x), float(y), 1) for x in (60, 120, 180, 240) for y in (60, 120, 180, 240)]
     monkeypatch.setattr(T, "planned_sinks", lambda p, tn: points)
