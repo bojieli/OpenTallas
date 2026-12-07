@@ -14,3 +14,4 @@
 - 2026-12-07 00:25 PST [watch] representative spine: BUILD_FAIL h9r2c1f0
 - 2026-12-07 00:25 PST [watch] representative spine: BUILD_FAIL h9r2c48a
 - 2026-12-07 00:25 PST [watch] representative spine: BUILD_FAIL h9r2c116
+- 2026-12-07 00:31 PST [watch] SPINE END epyc7 SPINE-HARDCORE/h9r0b1/kit/gen | stage rc 2 loved-redfish 08:26:49 | router none | export bash: /srv/opentallas-scratch2/claude/SPINE-HARDCORE/spine_export.sh: No such file or directory
