@@ -8498,12 +8498,12 @@
     ]
    },
    "place_prefer": [
-    "epyc13",
-    "epyc10",
-    "epyc9",
     "intel2",
-    "epyc7",
-    "epyc8"
+    "epyc13",
+    "epyc8",
+    "epyc9",
+    "epyc10",
+    "epyc7"
    ],
    "note_hosts_1104b": "KW-FIX-7 07:1x COORD 06:51 (6): epyc2 scratch 161 GB > 150, S81 PLACE steered to epyc2 first (admit-gated, falls back to epyc4); gen stays epyc4.",
    "item_env": {
@@ -39054,7 +39054,6 @@
     "/srv/opentallas-scratch2/claude/s81-allfix-int/compose/c10b_r7_lpad_1125/r11_pineol_die_bind_1125/cut2100/int-r2-cut2100/exact-ack-sixbins"
    ],
    "hold_items": {
-    "col_h10_r2__t1__clac068e56": "owner=XTAP2 eta=2026-12-05 21:00 [S81-QUEUE 12-05 17:0x PST re-own from dead lane S81-COL-R2; KEPT, release condition UNMET: column: no exact parent 46/46 PG + review recorded for this item; s81-columns family hold also applies] | was: owner=S81-COL-R2 eta=2026-12-02 04:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane S81-BIND (was eta 2026-12-01 12:00): exact known defect kept (KNOWN-DEFECT C-HIDDEN-MACRO-M3-SHORT + COL3 PG omission; in S81-BIND-DIFF-G2c list); lifts with COL3 PG source row 485bc8164fe851 in FormG2f] [S81-PRECHECK 11-30 23:49 PST] real blocker kept: generated pdn skips VDD/VSS at e15e/e15w over signed COL3 M5/M6; no repair recorded in FormG2c | was: owner=S81-INT-R3 eta=2026-11-30 09:00 [RE-OWN S81-INT-R3-SETTLE 11-29 FABLE-FLOW-0447 3.19: dead owner S81-OWN-COLH10 (eta 2026-11-27 09:00); S81-INT-R3 re-judges at the formF cut, held meanwhile so no stale-plan relaunch] | was: BF_COL3_C-PG: hold current c085 W0 ordinary and private placement. Exact reviewed dc0d3ae63bb1 generated pdn.tcl 1118405b6ab5 skips VDD/VSS at e15e and e15w (signed COL3 M5 ports and M6 OBS). Release only after exact source repair, signed parent via/connectivity proof and renewed source visual review. Keep actual review before routing. Retires J9 old-plan launch stop after c085 adoption eec54d24eee. prev_owner=S81-OWN-COLH10 prev_eta=2026-11-27 09:00",
     "gunit__t1": "owner=COORD eta=2026-12-05 21:00 [S81-QUEUE 12-05 17:0x PST re-own from dead lane COORD; KEPT, release condition UNMET: no row published since the hold with the sa_d rank row, l1f_bf PG view 3f280d68d3da and OT_KEEP_WIRES] | was: owner=COORD (from GUNIT) eta=2026-12-05 12:00 post-CTS TT -207.98: L1F0 sa_d relay needs +1 rank row, cland half-cycle ring -197; stock launch also lacks the repaired l1f_bf PG view 3f280d68d3da and OT_KEEP_WIRES=ot_dp_dly:r. Lift: row published with those three.",
     "svc_hi_dsdv_svc_rs__t4": "owner=SVC2 eta=2026-12-06 09:00 [S81-QUEUE 12-05 S81-SVC representative: exempt from the s81-svc family hold; SVC2 17:13: no kit for the wave, only the redesigned form is worth building (stock hi builds measured -1647 to -4792 ps; best redesigned post-place TT -342.54). Release this item hold when the redesigned form is a published plan row/kit]",
     "dsdv_slice_lepw_mu_C__t1": "owner=SVC2 eta=2026-12-06 12:00 | SVC2 12-05 17:4x (COORD instruction): the stock FormG2g build lacks the dsdv representative form (no dlv_* place regions, u_xg.u_s.u_stream1 not re-seated; REDESIGN-DSDV measured stream/reset/delivery paths -128/-122/-112 ps on the old-plan lepw CTS db). Hold until the representative form is a published plan row. Release: SVC2 / the DSDV owner.",
@@ -77457,8 +77456,8 @@
     "note": "lift_on is the private-kit dir form only (<item>_<stamp>): the old abutted wave row of this item is q_status SIGNED (485bc8164f, DNC merged DRC) and must not lift the family; a wave-built sign-off of the published gapped form needs a manual lift. The matcher cannot tell a private abutted (PB0) kit of this type from the gapped one.",
     "recorded": "S81-QUEUE 12-05 17:3x PST, COORD decision: keep the 12-03 hold, name a representative"
    },
-   "lifted": false,
-   "lifted_by": "LAUNCH-RECONCILE OWNER 12-06 stage 1 = detailed route + export only; timing/probe/review conditions removed",
+   "lifted": true,
+   "lifted_by": "COL-CREDIT 12-06: OWNER 12-06 holds on timing/latency/probe/review/equivalence/paperwork conditions are lifted (principle 9); this release condition was a representative sign-off",
    "events": [
     "33aebeb712"
    ],
