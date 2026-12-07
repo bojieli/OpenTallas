@@ -90334,3 +90334,6 @@ STATE CODEX3-QCSEAM | epyc8 die_r002p/medium_relay unit oth-ubuntu-1455790-17966
  su92/a300 slw_su_c__cl92142dac step=3_3_place_gp.tmp.log 23:15 grt_total_overflow=- drt="-" live
  cbf00s2/b345 cbf_q00_s2 step=3_4_place_resized.tmp.log 23:00 grt_total_overflow=- drt="-" live
  cbf00s2/b860 cbf_q00_s2 step=2_4_floorplan_pdn.tmp.log 23:05 grt_total_overflow=- drt="-" live
+- 2026-12-06 23:15 PST [S81-WIDEN watch tolerant-swine] COLUMN bind col100f (h10_r0_p4, h9_r0_p3, h9_r0_p5 after depth re-pick, p4 reach 450 um): BIND_RC 0; 
+- 2026-12-06 23:15 PST SMELL [SMELL-WATCH -> LEFTOVER, COORD; cc COORD] 1 kit-class(es): kit s2close.queue [SILENT] epyc13: log silent 1.1 h (> 1 h); render epyc13:/srv/opentallas-scratch2/claude/LEFTOVER/serdes_arm4/kit/smell_review/s2close.queue-1206-2315PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] LEFTOVER -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
