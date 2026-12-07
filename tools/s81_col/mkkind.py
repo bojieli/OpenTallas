@@ -61,7 +61,7 @@ _t=open(W+'/trace.py').read()
 _t=_t.replace("return m.startswith('dsfd_rly_') or m.startswith('ot_dp_')","return m.startswith('dsfd_rly_') or m.startswith('ot_s81_rly') or m.startswith('ot_dp_')")
 _t=_t.replace("[('i','o')] if m.startswith('dsfd_rly_')","[('i','o')] if (m.startswith('dsfd_rly_') or m.startswith('ot_s81_rly'))")
 _t=_t.replace("    if m.startswith('dsfd_rly_') or m in('ot_dp_rrelay','ot_dp_st'):return 1","    if m.startswith('dsfd_rly_') or m.startswith('ot_s81_rly') or m in('ot_dp_rrelay','ot_dp_rrelay_nl','ot_dp_st'):return 1")
-_t=_t.replace("return m.startswith('dsfd_rly_') or m.startswith('ot_s81_rly') or m.startswith('ot_dp_')","return (m.startswith('dsfd_rly_') or m.startswith('ot_s81_rly') or m.startswith('ot_dp_')) and not m.startswith('ot_dp_landing_collect') and not m.startswith('ot_dp_clk_landing')")
+_t=_t.replace("return m.startswith('dsfd_rly_') or m.startswith('ot_s81_rly') or m.startswith('ot_dp_')","return (m.startswith('dsfd_rly_') or m.startswith('ot_s81_rly') or m.startswith('ot_dp_')) and not m.startswith(('ot_dp_landing_collect','ot_dp_clk_landing','ot_dp_landing_origin','ot_dp_landing_root','ot_dp_landing_relay_rep','ot_dp_origin_export_ff'))")
 _t=_t.replace("m in('ot_dp_rrelay','ot_dp_rrelay_nl','ot_dp_st'):return 1","m in('ot_dp_rrelay','ot_dp_rrelay_nl','ot_dp_st','ot_dp_landing_relay','ot_dp_landing_face'):return 1")
 open(W+'/trace.py','w').write(_t)
 _p=open(W+'/parse.py').read()
@@ -89,7 +89,7 @@ def expand0(e):'''
 _p=_p.replace("def expand(e):",_lg,1)
 _p=_p.replace("    if e[0]=='~': return","    if e[0]=='~': return",1)
 _p=_p.replace("if m.startswith('dsfd_rly_'):return ['o']","if m.startswith('dsfd_rly_') or m.startswith('ot_s81_rly'):return ['o']")
-_p=_p.replace("'ot_s81_sstn_payload536':['o']}.get(m)","'ot_s81_sstn_payload536':['o'],'ot_reset_sync':['sync_rst_n'],'ot_h9r0_aff':['q'],'ot_dp_landing_collect':['ready_o','fault_o'],'ot_dp_clk_landing':['q','ready','fault'],'ot_dp_clk_landing_ca':['q','ready','fault'],'ot_dp_clk_landing_cas':['q','ready','fault']}.get(m)")
+_p=_p.replace("'ot_s81_sstn_payload536':['o']}.get(m)","'ot_s81_sstn_payload536':['o'],'ot_reset_sync':['sync_rst_n'],'ot_h9r0_aff':['q'],'ot_dp_landing_collect':['ready_o','fault_o'],'ot_dp_clk_landing':['q','ready','fault'],'ot_dp_clk_landing_ca':['q','ready','fault'],'ot_dp_clk_landing_cas':['q','ready','fault'],'ot_dp_landing_origin_s':['start','start_d'],'ot_dp_landing_origin':['start'],'ot_dp_landing_root':['start','start_d'],'ot_dp_landing_relay_rep':['q','qx'],'ot_dp_landing_relay':['q'],'ot_dp_origin_export_ff':['q'],'dsfd_cfifo_crs4':['cc','rd','rs','xa','xb','x2']}.get(m)")
 _q="for s in stmts:\n    if not s: continue\n"
 assert _q in _p
 _p=_p.replace(_q,_q+"    if re.match(r'^(always|else)\\b',s): continue\n    _mr=re.match(r'^reg\\s*(\\[([\\d:]+)\\])?\\s*(\\w+)$',s)\n    if _mr:\n        decl('w',_mr[2],_mr[3]); continue\n",1)
