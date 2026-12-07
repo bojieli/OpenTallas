@@ -17,3 +17,4 @@
 - 2026-12-06 22:19 PST DONE [AUTO-CLOSE] ot-push-main otpush-tolerant-swine-1613009 on tolerant-swine: rc=0 after 61 s, ended 22:19:40, log none, cmd: ot-push-main 
 - 2026-12-06 22:29 PST DONE [AUTO-CLOSE] ot-push-main otpush-tolerant-swine-2553051 on tolerant-swine: rc=0 after 106 s, ended 22:29:58, log none, cmd: ot-push-main 
 - 2026-12-06 22:50 PST DONE [AUTO-CLOSE] ot-push-main otpush-tolerant-swine-634079 on tolerant-swine: rc=0 after 58 s, ended 22:50:54, log none, cmd: ot-push-main 
+- 2026-12-06 22:53 PST DONE [AUTO-CLOSE] ot-run oth-ubuntu-2135404-1796616460 on renewed-glider: rc=0 after 9973 s, ended 06:53:39, log /srv/opentallas-scratch2/claude/AUTO-CLOSE/t74/hold1.otrun.log, cmd: --mem 48 --threads 16 --dir /srv/opentallas-scratch2/claude/AUTO-CLOSE/t74 --hosts epyc9 -- env OT_HEAVY_STAGE=2 OT_LANE=AUTO-CLOSE bash /sr
