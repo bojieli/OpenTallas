@@ -320,3 +320,22 @@ def test_type_sources_choose_between_two_bodies_of_one_wrapper_name(tmp_path):
     typ["sources"] = ["rtl/z_wrap3.sv"]
     r = A.check_plan(dict(die="s81", partition_types={"t": typ}), b, root, registry=reg, allow={})
     assert r["not_found"] == 0 and r["rows_checked"] == 1 and r["mismatches"] == []
+
+
+def test_manifest_prefer_chooses_the_body_a_scoped_bind_f_does_not_list(tmp_path):
+    b = tmp_path / "bind"
+    (b / "rtl").mkdir(parents=True)
+    (b / "rtl" / "top_t.sv").write_text("module top_t (input ck); wrap u_w (.ck(ck)); endmodule\n")
+    (b / "bind.f").write_text("")
+    root = tmp_path / "tree"
+    (root / "rtl").mkdir(parents=True)
+    (root / "fix").mkdir()
+    (root / "rtl" / "wrap.sv").write_text("module wrap (input ck); core_c u_c (.ck(ck)); endmodule\n")
+    (root / "fix" / "wrap.sv").write_text("module wrap (input ck); core_c #(.P(2)) u_c (.ck(ck)); endmodule\n")
+    (root / "rtl" / "core_c.sv").write_text("module core_c #(parameter integer P = 1)(input ck); endmodule\n")
+    reg = tmp_path / "reg.json"
+    reg.write_text(json.dumps(dict(entries=[dict(module="core_c", params=dict(P=2), source="signed kit")])))
+    row = dict(inst="u_w.u_c", module="core_c", lib="physical/s81_die_views/closed_import/core_c/x_tt.lib")
+    plan = dict(die="s81", partition_types={"t": dict(module="top_t", hard_cores=[row])})
+    assert len(A.check_plan(plan, b, root, registry=reg, allow={})["mismatches"]) == 1
+    assert A.check_plan(plan, b, root, registry=reg, allow={}, prefer=["fix/wrap.sv"])["mismatches"] == []

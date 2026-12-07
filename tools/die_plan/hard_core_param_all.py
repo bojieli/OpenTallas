@@ -783,20 +783,22 @@ def load_allow(path=ALLOW):
     return out
 
 
-def _full_index(root, idx, defines):
-    """idx + every module of root/rtl the bind.f closure does not define (the bind's own definitions win)"""
+def _full_index(root, idx, defines, prefer=()):
+    """idx + every module of root/rtl the bind.f closure does not define (the bind's own definitions win, then the manifest's
+    `prefer` files: the bodies the die compiles where the tree holds several, which a scoped bind.f does not list)"""
     files = []
     for d, subs, names in os.walk(Path(root) / "rtl"):
         subs[:] = [x for x in subs if x not in ("tb", "test", "tests", "build", "obj_dir")]
         files += [os.path.join(d, n) for n in names if n.endswith((".sv", ".v")) and not n.startswith("tb_") and not n.endswith("_bb.v")]
     extra, _ = load_index(sorted(files), defines)
     merged = dict(extra)
+    merged.update(load_index([str(Path(root) / x) for x in prefer or () if (Path(root) / x).is_file()], defines)[0])
     merged.update(idx)
     return merged
 
 
 def check_plan(plan, bind_dir, root, files=None, defines=(), hard_params=None, only_types=None, registry=REGISTRY, types=None,
-               modules=None, remap=None, allow=ALLOW):
+               modules=None, remap=None, allow=ALLOW, prefer=None):
     """-> dict(mismatches=[str], rows=[dict], stats) over every hard-core row of every type of the plan.
     types: {type: type dict} when the bind renamed/split them (Binder.types); modules: {type: bound module name}
     (bind_report.json types[].module) else the type's own `module`."""
@@ -841,7 +843,7 @@ def check_plan(plan, bind_dir, root, files=None, defines=(), hard_params=None, o
         if (any(not by_row[k] for k in by_row) or any(not f.declared for f in found)) and root and (Path(root) / "rtl").is_dir():
             # the bind.f closure stops at the leaf cores; the module bodies below them are in the source tree: look there too
             if full is None:
-                full = _full_index(root, idx, defines)
+                full = _full_index(root, idx, defines, prefer)
                 full_reach = _reach(full, allrow)
             f2 = elaborate(full, top, want, full_reach, extra=allrow) or []
             b2 = match_rows(rows, f2)
@@ -975,7 +977,7 @@ def gate(binder, out, files):
     hard = load_hard_params(ab.get("hard_params"), binder.base)
     try:
         res = check_plan(binder.plan, out, binder.base, files=list(files), defines=ab.get("defines") or [], hard_params=hard,
-                         types=binder.types)
+                         types=binder.types, prefer=ab.get("prefer"))
     except Exception as exc:                      # a defect of this check must not look like a design error: say so, fail open
         print(f"HARD_CORE_PARAM_ALL_SKIPPED {type(exc).__name__}: {exc}", file=sys.stderr)
         binder.hcparam_stats = dict(skipped=f"{type(exc).__name__}: {exc}")
