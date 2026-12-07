@@ -38,7 +38,7 @@ def _window_kit(plan_path, out, rect, density=0.15, name="win", tile=86.4):
     w, h = bw, bh
     L = ["VERSION 5.8 ;", 'BUSBITCHARS "[]" ;', 'DIVIDERCHAR "/" ;', "MACRO irblk", "  CLASS BLOCK ;", "  ORIGIN 0 0 ;",
          f"  SIZE {w:.4f} BY {h:.4f} ;"]
-    for net, j in (("VDD", 0), ("VSS", 1)):
+    for net, j in (("VDD", 1), ("VSS", 0)):      # pdngen: GROUND is the lower stripe
         L += [f"  PIN {net}", "    DIRECTION INOUT ;", f"    USE {'POWER' if net == 'VDD' else 'GROUND'} ;", "    PORT"]
         c = 4.128 + j * (0.288 + 0.096)
         while c + 0.144 < w:

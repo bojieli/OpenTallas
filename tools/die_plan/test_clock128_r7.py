@@ -84,7 +84,7 @@ def test_abstract_default_byte_identical_and_window_opens_m1_m3_and_cuts_m7(monk
     base, st0 = _abstract(monkeypatch, None)
     assert _abstract(monkeypatch, [])[0] == base                       # opt-in: no windows = unchanged bytes
     assert "island_windows" not in st0
-    win = [(3.888, 3.78, 6.426, 6.21)]                                 # over the VDD stripe at x = 4.128
+    win = [(12.906, 3.78, 13.392, 5.13)]                               # over the VDD stripe at x = 13.152
     lef, st = _abstract(monkeypatch, win)
     assert st["island_windows"] == 1 and lef != base
     obs = lef.split("  OBS")[1]
@@ -92,7 +92,7 @@ def test_abstract_default_byte_identical_and_window_opens_m1_m3_and_cuts_m7(monk
     assert rects and not any(_overlap(r, win[0]) for r in rects)
     pg = lef.split("  PIN VDD")[1].split("END VDD")[0]
     m7 = [tuple(float(v) for v in ln.split()[1:5]) for ln in pg.splitlines() if ln.strip().startswith("RECT")]
-    assert not any(_overlap(r, win[0]) for r in m7) and len(m7) == 3   # stripe 1 cut in two + stripe 2 whole
+    assert not any(_overlap(r, win[0]) for r in m7) and len(m7) == 1   # the one VDD stripe of a 20 um type, cut from below
 
 
 # -------------------------------------------------------------------------------------------------- pin stacks

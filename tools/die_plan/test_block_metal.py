@@ -75,7 +75,7 @@ def test_added_obs_leaves_pin_access_open(monkeypatch):
     obs = B.lef_parts(new)[2]["M7"]
     assert not inside(obs, ((a + c) // 2, (b + d) // 2)) and inside(obs, (c + 2016, 500))
     assert B.gate(new, m)["ok"]
-    near = bmap({"M7": [(c + 8, 0, c + 40, 1000)]})                    # within min space of the pin: reported, not fatal
+    near = bmap({"M7": [(c + 8, b, c + 40, b + 1000)]})                # within min space of the pin: reported, not fatal
     g = B.gate(text, near)
     assert g["pin_window_um2"]["M7"] > 0
 

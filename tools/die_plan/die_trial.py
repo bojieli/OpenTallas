@@ -56,6 +56,7 @@ import gen_phys  # noqa: E402
 import die_sta  # noqa: E402
 import gen_rtl  # noqa: E402
 import schema as S  # noqa: E402
+from kit_fit import kit_core_area  # noqa: E402
 
 IMAGE = os.environ.get("OT_ORFS_IMAGE", "openroad/orfs:latest")
 PLAT = "/OpenROAD-flow-scripts/flow/platforms/asap7"
@@ -427,6 +428,31 @@ def _cut_vertical(rect, holes):
     return out
 
 
+def kit_pg_m7(t):
+    """{net: [rect]}: the M7 straps of a partition kit with die-phase PDN (gen_phys.PDN: width 0.288, spacing 0.096, pitch
+    8.64, first centre 4.128 in the type frame).  pdngen starts every pair with GROUND (no -starts_with in the kit pdn.tcl):
+    VSS is the lower stripe, VDD one width + spacing after it.  Straps live inside CORE_AREA only and reach half the M1
+    follow-pin width (0.009) beyond it in y; nothing is at the outline, where the landing pins are (HEAD-HOSTE-VIEW 12-06)."""
+    w, h = t["outline_um"]
+    try:
+        cx0, cy0, cx1, cy1 = kit_core_area(t)
+    except ValueError:                          # outline too small for a placement core (unit-test types)
+        cx0, cy0, cx1, cy1 = 0.0, 0.0, w, h
+    first = cx0 + (4.128 - cx0) % 8.64          # pdngen counts -offset from CORE_AREA: no half pair before it
+    if first + 0.528 > cx1:                     # no whole pair inside the core (unit-test types): whole outline
+        cx0, cy0, cx1, cy1, first = 0.0, 0.0, w, h, 4.128
+    out = {}
+    for net, j in (("VDD", 1), ("VSS", 0)):
+        rects = []
+        c = first + j * (0.288 + 0.096)
+        while c + 0.144 <= cx1 + 1e-6:
+            rects.append((round(c - 0.144, 4), round(max(0.0, cy0 - 0.009), 4),
+                          round(c + 0.144, 4), round(min(h, cy1 + 0.009), 4)))
+            c += 8.64
+        out[net] = rects
+    return out
+
+
 def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, landing_infra=False, reset_infra=False,
                  low_islands=None):
     """partition abstract (see module doc).  Returns (lef text, stats).  islands (CLOCK-128-R7, opt-in): type-frame
@@ -487,13 +513,9 @@ def abstract_lef(P, tn, slots_only_pins=False, islands=None, module_name=None, l
             L += pin(p['name'], 'INPUT' if p['dir']=='in' else 'OUTPUT',
                      'CLOCK' if p['kind']=='clock' else 'SIGNAL',
                      [(p['layer'], x-.04, y-.216, x+.04, y+.216)])
-    # PG: the kit's M7 stripes only (gen_phys.PDN: width 0.288, VSS one width + spacing 0.096 after VDD, pitch 8.64)
-    for net, j in (("VDD", 0), ("VSS", 1)):
-        rects = []
-        c = 4.128 + j * (0.288 + 0.096)
-        while c + 0.144 < w:
-            rects.append(("M7", c - 0.144, 0.0, c + 0.144, h))
-            c += 8.64
+    # PG: the kit's M7 stripes only, as pdngen builds them (kit_pg_m7)
+    for net, rects in kit_pg_m7(t).items():
+        rects = [("M7", *r) for r in rects]
         if islands and "M7" in ISLAND_PG_CUT:
             rects = [("M7", *r) for _, *q in rects for r in _cut_vertical(tuple(q), islands)]
         L += pin(net, "INOUT", "POWER" if net == "VDD" else "GROUND", rects)
@@ -6692,6 +6714,17 @@ def phy_supply_pins(P, tn, text, rec):
     return out
 
 
+def scalar_view_pins(text, names):
+    """DIE-ASSEMBLY 12-07: a block abstract writes a 1-bit port as x[0]; the die netlist and the plan abstracts use x.
+    Rename PIN/END x[0] -> x for the die's scalar names when the view has neither x nor x[1].  Names only, no geometry."""
+    have = set(re.findall(r"^[ \t]*PIN[ \t]+(\S+)", text, re.M))
+    ren = {n + "[0]": n for n in names if n not in have and n + "[0]" in have and n + "[1]" not in have}
+    if not ren:
+        return text
+    return re.sub(r"^([ \t]*(?:PIN|END)[ \t]+)(\S+\[0\])([ \t]*)$",
+                  lambda m: m.group(1) + ren.get(m.group(2), m.group(2)) + m.group(3), text, flags=re.M)
+
+
 def closed_view_candidates(P, views):
     """({type: view LEF path}, {type: refusal record}) for the closed views under `views`.  HEAD-MYTILE-1115 (COORD r206):
     a closed view whose LEF SIZE differs from the plan outline is REFUSED and the kit falls back to the plan abstract.
@@ -6939,6 +6972,11 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
         v = view_ok.get(tn)
         if v:
             txt = retarget_lef_macro(v.read_text(), t["module"], smod[tn])
+            _w = {}
+            for bus, bit, *_r in gen_phys.type_pins(P, tn):
+                _w[bus] = max(_w.get(bus, 0), bit + 1)
+            txt = scalar_view_pins(txt, {b for b, n in _w.items() if n == 1}
+                                   | {p['name'] for p in t.get('clock', {}).get('landing_contract', {}).get('pins', [])})
             if iw.get(tn) or low.get(tn):      # CLKSITE-RESERVE-1115: closed view gets the same windows (M1-M7 OBS, implants, M7 PG)
                 txt, cst = cut_reserved_lef(txt, iw.get(tn) or [], low.get(tn))
                 ab[tn] = dict(closed_view_cut=cst)

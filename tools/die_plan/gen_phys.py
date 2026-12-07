@@ -13462,8 +13462,8 @@ def mock_lef(P, tn):
                  [(top, x - tw, y - half, x + tw, y + half)])
     for name, x, y in reset_out_pins(P, tn):
         L += pin(name, "OUTPUT", "SIGNAL", [(top, x - tw, y - 2 * PIN_LEN_UM, x + tw, y + 2 * PIN_LEN_UM)])
-    # PG: the kit's M5 / M6 / M7 stripes (gen_phys.PDN; VSS one width + spacing after VDD)
-    for net, j in (("VDD", 0), ("VSS", 1)):
+    # PG: the kit's M5 / M6 / M7 stripes (gen_phys.PDN; pdngen starts with GROUND: VDD one width + spacing after VSS)
+    for net, j in (("VDD", 1), ("VSS", 0)):
         rects = []
         for ln, dr, pitch, off, wid, sp in (("M5", "V", 4.32, 2.064, 0.12, 0.072), ("M6", "H", 4.32, 1.968, 0.288, 0.096),
                                             ("M7", "V", 8.64, 4.128, 0.288, 0.096)):

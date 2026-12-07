@@ -652,7 +652,7 @@ def window_kit(P, plan_dir, pg, out, name, rect, tile=86.4, power=None, phy_w=4.
     bw, bh = w / nx_t, h / ny_t
     L = ["VERSION 5.8 ;", 'BUSBITCHARS "[]" ;', 'DIVIDERCHAR "/" ;', "MACRO irblk", "  CLASS BLOCK ;", "  ORIGIN 0 0 ;",
          f"  SIZE {bw:.4f} BY {bh:.4f} ;"]
-    for net, j in (("VDD", 0), ("VSS", 1)):
+    for net, j in (("VDD", 1), ("VSS", 0)):      # pdngen: GROUND is the lower stripe
         L += [f"  PIN {net}", "    DIRECTION INOUT ;", f"    USE {'POWER' if net == 'VDD' else 'GROUND'} ;", "    PORT"]
         c = 4.128 + j * (0.288 + 0.096)
         while c + 0.144 < bw:
