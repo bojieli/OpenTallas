@@ -2600,3 +2600,4 @@
 - 2026-12-06 23:05 PST HOST-REPORT 2026-12-06 23:05 | tolera L252.97/112 units0 free1303G | loved- L376.56/96 units104 free5107G | outgoi L326.70/96 units105 free3483G | renewe L316.67/96 units163 free4526G | civil- L324.18/96 units113 free3945G | mighty L453.17/96 units137 free3965G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-06 23:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109n on epyc7 wrote 48 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-06 23:50 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 87925ddc9997: exit 4 (see /home/ubuntu/merge-queue/log)
+- 2026-12-07 00:00 PST STATE tools sync recovered after 9 min (rt/current b91b82323cd9)
