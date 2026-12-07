@@ -1,0 +1,1 @@
+- 2026-12-06 23:49 PST DONE [TOOL-DIEPG2] ot-run oth-ubuntu-2555021-1796629427 on renewed-glider: rc=0 after 355 s, ended 07:49:36, log /srv/opentallas-scratch2/claude/TOOL-DIEPG2/reg/otrun.log, cmd: --mem 100 --threads 4 --priority die --hosts epyc9 --dir /srv/opentallas-scratch2/claude/TOOL-DIEPG2/reg -- bash /srv/opentallas-scratch2/cl
