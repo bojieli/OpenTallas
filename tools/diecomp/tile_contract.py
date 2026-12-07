@@ -2,7 +2,7 @@
 ({tile, form, station_in: {word: registers}}); instance names are left out.  Source of the h9_r2 / h10_r2 station_in rows: REDESIGN-COL-H10
 stage_table_h10.json (h10_r2 rows, as-built) and composition_facts_h10.txt (h9_r2: xa 2, others as h10_r2); NOT re-measured on the h9_r2 netlist.
 usage: tile_contract.py contract TILE FORM cc xa xb payload | file sha256 PATH"""
-import hashlib, json, sys
+import hashlib, json, os, sys
 
 
 def canonical(tile, form, station_in):
@@ -56,6 +56,11 @@ SPINE_FORMS = {
     "ot_s81_spine_h10r2l3": {"h10_r2_l3": dict(lef_sha256="8152681bd2bf4e424808923c382e261d104f3f1695e47da167433891ad8a6634", cut_class="c8846f13ab471a29d7b65e146d3b75335a24089daf7d17140dc28d6c49a4f411", reference="col_h10_r2__t1__clac068e56",
                                                reset={"col_h10_r2__t1__clac068e56": dict(reset_relays=439, depth_differs=0, netlist_identical=True)})},
 }
+# COL-CREDIT 12-06: h9_r1 / h9_r2 spine cut classes measured on all 120 current-bind netlists (mkkind recompose proof rc 0 on each,
+# spine_cut_class.py).  One form per class; lef_sha256 stays null until that class's representative spine has a routed export.  depth_differs is
+# null: reset depth per sink was NOT compared (stage 2 needs the table).
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "spine_forms_h9.json")) as _fh:
+    SPINE_FORMS.update(json.load(_fh))
 for _f in SPINE_FORMS.values():
     for _v in _f.values(): _v["members"] = tuple(sorted(_v["reset"]))
 SPINE_MODULE_OF = {n: m for m, f in SPINE_FORMS.items() for v in f.values() for n in v["members"]}

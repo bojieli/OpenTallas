@@ -7033,8 +7033,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "own spine (reference cut of its class)",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -7100,8 +7108,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 570,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -7167,8 +7183,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -7234,8 +7258,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "own spine (reference cut of its class)",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 566,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -7301,8 +7333,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 576,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -7368,8 +7408,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 557,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -7435,8 +7483,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 570,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -7502,8 +7558,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 570,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -7636,8 +7700,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -7703,8 +7775,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 601,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -7770,8 +7850,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 594,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -7971,8 +8059,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8038,8 +8134,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 594,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8105,8 +8209,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 570,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8172,8 +8284,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8239,8 +8359,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8306,8 +8434,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8373,8 +8509,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 616,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8440,8 +8584,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 566,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8507,8 +8659,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8574,8 +8734,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 601,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8641,8 +8809,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 560,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8708,8 +8884,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 566,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8775,8 +8959,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 566,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8842,8 +9034,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8909,8 +9109,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 601,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -8976,8 +9184,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9043,8 +9259,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 601,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9110,8 +9334,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 590,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9177,8 +9409,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9244,8 +9484,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 570,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9311,8 +9559,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 601,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9378,8 +9634,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9445,8 +9709,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 590,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9512,8 +9784,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 588,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9579,8 +9859,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 601,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9646,8 +9934,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 570,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9713,8 +10009,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 601,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9780,8 +10084,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 576,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9847,8 +10159,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9914,8 +10234,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -9981,8 +10309,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -10048,8 +10384,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 598,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -10115,8 +10459,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 576,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -10182,8 +10534,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 566,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -10249,8 +10609,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "d862ee00182ed5ce79ad018460697af46bd3583fda57ae6521a8ed49e2fa742a",
+     "lef_sha256": null,
+     "form": "h9_r1_a",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 570,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -10316,8 +10684,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 601,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -10383,8 +10759,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 601,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -10450,8 +10834,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 601,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -10517,8 +10909,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 566,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -10584,8 +10984,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 601,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -10919,8 +11327,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 563,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -10986,8 +11402,16 @@
     {
      "module": "ot_s81_spine_h9r1",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "20d5eb5f32c563684fcb471a94f6d2933b2298ee8a069b1751a7f23859d1fcb9",
+     "lef_sha256": null,
+     "form": "h9_r1_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 563,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11052,8 +11476,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "16216b466f6c575617c97421fde4d8ebc695dac55c9f3f6590c724bd1ad96570",
+     "lef_sha256": null,
+     "form": "h9_r2_a",
+     "label": "own spine (reference cut of its class)",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 513,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11118,8 +11550,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "16216b466f6c575617c97421fde4d8ebc695dac55c9f3f6590c724bd1ad96570",
+     "lef_sha256": null,
+     "form": "h9_r2_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 513,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11184,8 +11624,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "own spine (reference cut of its class)",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 509,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11316,8 +11764,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "16216b466f6c575617c97421fde4d8ebc695dac55c9f3f6590c724bd1ad96570",
+     "lef_sha256": null,
+     "form": "h9_r2_a",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 513,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11448,8 +11904,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 512,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11514,8 +11978,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "bdb2bdd8324bdd51dd02b3a113680f5c16a2ae4e44172ab8815869c94fe37396",
+     "lef_sha256": null,
+     "form": "h9_r2_e",
+     "label": "own spine (reference cut of its class)",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 526,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11580,8 +12052,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "bdb2bdd8324bdd51dd02b3a113680f5c16a2ae4e44172ab8815869c94fe37396",
+     "lef_sha256": null,
+     "form": "h9_r2_e",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 521,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11646,8 +12126,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "bdb2bdd8324bdd51dd02b3a113680f5c16a2ae4e44172ab8815869c94fe37396",
+     "lef_sha256": null,
+     "form": "h9_r2_e",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 526,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11712,8 +12200,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 512,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11778,8 +12274,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "bdb2bdd8324bdd51dd02b3a113680f5c16a2ae4e44172ab8815869c94fe37396",
+     "lef_sha256": null,
+     "form": "h9_r2_e",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 526,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -11976,8 +12480,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 499,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12042,8 +12554,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 469,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12108,8 +12628,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 469,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12174,8 +12702,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 501,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12240,8 +12776,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 492,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12306,8 +12850,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "09a77c1f5d5464236e79d9e947d7c78d1b1b2eaa6d0709f7af7541dc527436a3",
+     "lef_sha256": null,
+     "form": "h9_r2_c",
+     "label": "own spine (reference cut of its class)",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 500,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12372,8 +12924,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 508,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12438,8 +12998,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 501,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12504,8 +13072,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "09a77c1f5d5464236e79d9e947d7c78d1b1b2eaa6d0709f7af7541dc527436a3",
+     "lef_sha256": null,
+     "form": "h9_r2_c",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 500,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12570,8 +13146,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 512,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12636,8 +13220,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "09a77c1f5d5464236e79d9e947d7c78d1b1b2eaa6d0709f7af7541dc527436a3",
+     "lef_sha256": null,
+     "form": "h9_r2_c",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 500,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12702,8 +13294,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 512,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12768,8 +13368,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "15f10a2c26701a22d20f597e819cbde7d54c49516c9a2117740e135ccf2059ca",
+     "lef_sha256": null,
+     "form": "h9_r2_d",
+     "label": "own spine (reference cut of its class)",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 497,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12834,8 +13442,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 505,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12900,8 +13516,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "15f10a2c26701a22d20f597e819cbde7d54c49516c9a2117740e135ccf2059ca",
+     "lef_sha256": null,
+     "form": "h9_r2_d",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 492,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -12966,8 +13590,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "09a77c1f5d5464236e79d9e947d7c78d1b1b2eaa6d0709f7af7541dc527436a3",
+     "lef_sha256": null,
+     "form": "h9_r2_c",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 500,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13032,8 +13664,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "15f10a2c26701a22d20f597e819cbde7d54c49516c9a2117740e135ccf2059ca",
+     "lef_sha256": null,
+     "form": "h9_r2_d",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 496,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13164,8 +13804,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 501,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13296,8 +13944,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "09a77c1f5d5464236e79d9e947d7c78d1b1b2eaa6d0709f7af7541dc527436a3",
+     "lef_sha256": null,
+     "form": "h9_r2_c",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 500,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13362,8 +14018,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 508,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13428,8 +14092,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "09a77c1f5d5464236e79d9e947d7c78d1b1b2eaa6d0709f7af7541dc527436a3",
+     "lef_sha256": null,
+     "form": "h9_r2_c",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 500,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13494,8 +14166,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 512,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13560,8 +14240,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 508,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13626,8 +14314,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 508,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13692,8 +14388,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "09a77c1f5d5464236e79d9e947d7c78d1b1b2eaa6d0709f7af7541dc527436a3",
+     "lef_sha256": null,
+     "form": "h9_r2_c",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 492,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13758,8 +14462,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 512,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13824,8 +14536,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 512,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13890,8 +14610,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 508,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -13956,8 +14684,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 508,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14022,8 +14758,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 502,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14088,8 +14832,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 508,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14154,8 +14906,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 512,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14220,8 +14980,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "15f10a2c26701a22d20f597e819cbde7d54c49516c9a2117740e135ccf2059ca",
+     "lef_sha256": null,
+     "form": "h9_r2_d",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 496,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14286,8 +15054,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 512,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14352,8 +15128,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 508,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14418,8 +15202,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 460,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14484,8 +15276,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 499,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14550,8 +15350,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 512,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14616,8 +15424,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "09a77c1f5d5464236e79d9e947d7c78d1b1b2eaa6d0709f7af7541dc527436a3",
+     "lef_sha256": null,
+     "form": "h9_r2_c",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 500,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14682,8 +15498,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "15f10a2c26701a22d20f597e819cbde7d54c49516c9a2117740e135ccf2059ca",
+     "lef_sha256": null,
+     "form": "h9_r2_d",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 496,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14748,8 +15572,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "09a77c1f5d5464236e79d9e947d7c78d1b1b2eaa6d0709f7af7541dc527436a3",
+     "lef_sha256": null,
+     "form": "h9_r2_c",
+     "label": "inherited spine, netlist identical",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": true,
+      "reset_relays": 500,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14814,8 +15646,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 512,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14880,8 +15720,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "cf1b04ca191c27569ff60153eba5f58e0205272a9d2cfae454ff6a0b70cfa0fc",
+     "lef_sha256": null,
+     "form": "h9_r2_b",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 508,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
@@ -14946,8 +15794,16 @@
     {
      "module": "ot_s81_spine_h9r2",
      "count": 1,
-     "contract": null,
-     "lef_sha256": null
+     "contract": "15f10a2c26701a22d20f597e819cbde7d54c49516c9a2117740e135ccf2059ca",
+     "lef_sha256": null,
+     "form": "h9_r2_d",
+     "label": "inherited spine, reset relay tree differs",
+     "reset": {
+      "depth_differs": null,
+      "netlist_identical": false,
+      "reset_relays": 496,
+      "stage": "stage 1 only: reset-depth table required before a stage-2 timing claim"
+     }
     }
    ],
    "spine_content": {
