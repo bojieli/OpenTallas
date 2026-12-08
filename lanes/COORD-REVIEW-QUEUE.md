@@ -99318,3 +99318,20 @@ epyc14: ok
 - 2026-12-07 18:48 r8ef700d7c: redone detailed placement with dpl_unstick took 266 s; private copy queued CTS->route on epyc10; wave duplicate stopped and held (kit_wave.json 6b93fe7f69). r828e1c2a5: wave started a new attempt a10 (18:12, from floorplan, epyc10) and autopilot stopped the old a9 intel2 place job; cause not established; a10 patched with dpl_unstick, fast profile and the M8 unreserve hook.
 - 2026-12-07T18:49:46-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
 - 2026-12-07 18:50 PST NEEDS-LANE [UNCLASSIFIED -> KV-102] qwen_kvsys/kv3_pc_v1__cl4ea58a5c__r8ef700d7c@5: unclassified failure @src_manifest (see log): SRC_MANIFEST OK 744a24e07da87147cafb23459fea36e1dcaac2bf72fa8c996842ef91a5004f22 main dd297e399df5 files 327098 | no rule names this error; classify it (kit_wave.py classify-fail --die qwen_kvsys --item kv3_pc_v1__cl4ea58a5c__r8ef700d7c --class ...) or fix the check to print OT_CLASS:
+- 2026-12-07 18:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 18:52 PST: 438 running jobs, PROGRESSING 417, PLATEAU 1, SLOW 4, NO-PROGRESS 16 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 kv3_hub_C STAGE1_ADVISORY stage 16.4 h job 16.4 h: no new meaningful log line for 8.7 h; last: STAGE1-FAST (balance skipped): cell_census.tcl, cts_post_report.tcl, tap_insertion.tcl, cland_fclk_s
+  NO-PROGRESS epyc14 dsdv_slice_c1x_C__t3 STAGE1_ADVISORY stage 6.6 h job 6.6 h: last event 3.8 h ago, log write 1.1 h ago (2 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 serdes__t1__clfe1f0815 abstract_exact stage 5.0 h job 21.4 h: last event 3.5 h ago, log write 2.3 h ago (10 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 ot_s81sl_leaf__t16 STAGE1_ADVISORY stage 3.0 h job 3.0 h: last event 2.0 h ago, log write 1.1 h ago (2 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 cbn_q11__cl49ae4555 5_2_route stage 2.8 h job 4.2 h: last event 1.5 h ago, log write 1.4 h ago (286 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 sle_sc_v1__cl115da35f 5_2_route stage 2.6 h job 5.3 h: last event 1.7 h ago, log write 1.3 h ago (272 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 svc_hi_dsdv_svc_rs__t5 STAGE1_ADVISORY stage 1.9 h job 1.9 h: last event 1.2 h ago, log write 1.1 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 svc_hi_dsdv_svc_rs__t1 STAGE1_ADVISORY stage 1.8 h job 1.8 h: last event 1.2 h ago, log write 1.1 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 cbf_q11__de788517 static stage 1.5 h job 1.5 h: last event 1.5 h ago, log write 1.5 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 dsdv_slice_c1x_C__t6 sdc_lint stage 1.1 h job 1.1 h: last event 1.1 h ago, log write 1.1 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 p extract stage 1.1 h job 1.1 h: last event 1.1 h ago, log write 1.1 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 p extract stage 1.1 h job 1.1 h: last event 1.1 h ago, log write 1.1 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 dsdv_slice_c1x_C__t10 sdc_lint stage 1.0 h job 1.0 h: last event 1.0 h ago, log write 1.0 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pv047ea3b3 - stage 0.0 h job 1.4 h: no stage log, cpu idle 0.0 cores, job 1.4 h (hung)
+  NO-PROGRESS epyc10 ot_s81sl_leaf__t60 - stage 0.0 h job 9.7 h: no stage log, cpu idle 0.0 cores, job 9.7 h (hung)
+  NO-PROGRESS epyc13 col_h9_r2__t1__clce45cab5__pvd2454d1a - stage 0.0 h job 1.3 h: no stage log, cpu idle 0.0 cores, job 1.3 h (hung)
