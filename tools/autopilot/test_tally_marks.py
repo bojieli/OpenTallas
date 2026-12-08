@@ -206,3 +206,18 @@ def test_a_proof_of_one_database_does_not_lift_the_others(tmp_path):            
     (tmp_path / "LEC-UNIT.tsv").write_text("QC\ta\tNOT-EQUIVALENT\told\nQC\ta\tEQUIVALENT\tnew build\t%s\n" % B)
     rows = M.apply([row("a", odb_sha256=A), row("a", odb_sha256=B), row("a")], tmp_path)
     assert [r["equivalence"] for r in rows] == ["NOT-EQUIVALENT", "EQUIVALENT", "NOT-EQUIVALENT"]
+
+
+def test_an_outline_that_is_not_the_slot_is_refused(tmp_path):                        # COORD 12-08: S81 leaf t3 / t11
+    import routed_tier as T
+    (tmp_path / "SLOT-OUTLINES.tsv").write_text("S81\tleaf__t3\t1512\t1278.72\tp\nKV\thgi\t1278.72\t1520.64\tp\n")
+    (tmp_path / "DB-OUTLINE.tsv").write_text("%s\t1918.08\t2039.04\tx\n%s\t1512\t1278.72\tx\n" % (A, B))
+    (tmp_path / "OUTLINE-AGREED.tsv").write_text("KV\thgi\t1494.72\t1520.64\tagreed\n")
+    o = T.load_outlines(tmp_path)
+    for el, db, routed in (("leaf__t3", A, False), ("leaf__t3", B, True), ("leaf__t3", "c" * 64, False), ("no_slot", A, True)):
+        res = dict(die="s81", element=el, odb_sha256=db, routed=True, signed_off=False)
+        T.drop_wrong_outline(res, {}, o)
+        assert res["routed"] is routed, (el, db[:1])
+    assert T.outline_verdict(o, "KV", "hgi_v1", "d" * 64, [1494.72, 1520.64]) == ""
+    rows = M.apply([row("leaf__t3", die="S81", odb_sha256=A)], tmp_path)
+    assert rows[0]["stage1"] == "no" and rows[0]["blocker"].startswith("OUTLINE MISMATCH")

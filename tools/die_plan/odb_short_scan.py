@@ -490,6 +490,8 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     wire_layers = {}
     pin_layers = set()
     stats["block_pin_shapes"] = 0
+    area = block.getDieArea()                       # COORD 12-08: the counter compares it with the die slot
+    stats["die_um"] = [(area.xMax() - area.xMin()) / block.getDefUnits(), (area.yMax() - area.yMin()) / block.getDefUnits()]
     for bt in block.getBTerms():                 # the block's own pin metal belongs to the pin's net (PIN-SHORT 12-08)
         bn = bt.getNet()
         oid = S.owner(bn.getName() if bn is not None else "<pin>" + bt.getName())

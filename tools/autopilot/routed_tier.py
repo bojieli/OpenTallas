@@ -352,6 +352,67 @@ def drop_unswept(result, rec, swept):
                   routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, reason=NO_PIN_PAIR)
 
 
+SLOT_DIE = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV"}
+
+
+def load_outlines(lanes):
+    """-> (slots {(die, unit): (w, h)}, databases {sha256: (w, h)}, agreed [(die, unit prefix, w, h)])
+    lanes/SLOT-OUTLINES.tsv die unit w h plan; lanes/DB-OUTLINE.tsv sha256 w h source; a pin sweep result's stats.die_um;
+    lanes/OUTLINE-AGREED.tsv die unit_prefix w h why (an agreed other outline: counted, listed as layout to be replaced)."""
+    lanes = Path(lanes)
+    slots = {(f[0], f[1]): (float(f[2]), float(f[3])) for f in sidecar(lanes / "SLOT-OUTLINES.tsv", 4)}
+    dbs = {}
+    for p in (lanes / PIN_SWEEP).glob("*.json"):
+        try:
+            wh = (json.loads(p.read_text()).get("stats") or {}).get("die_um")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if wh and HEX64.match(p.stem):
+            dbs[p.stem] = (float(wh[0]), float(wh[1]))
+    for f in sidecar(lanes / "DB-OUTLINE.tsv", 3):
+        if HEX64.match(f[0]):
+            dbs[f[0]] = (float(f[1]), float(f[2]))
+    agreed = [(f[0], f[1], float(f[2]), float(f[3])) for f in sidecar(lanes / "OUTLINE-AGREED.tsv", 4)]
+    return slots, dbs, agreed
+
+
+def slot_of(slots, die, unit):
+    die = SLOT_DIE.get(die, die)
+    for key in (unit, unit[:-5] if unit.endswith("#core") else unit, unit.split("#")[0]):
+        if (die, key) in slots:
+            return slots[(die, key)]
+    return None
+
+
+def outline_verdict(outlines, die, unit, db, scan_um=None):
+    """-> "" (fits, agreed, or no plan slot to compare) | "UNREAD" | "MISMATCH wxh, plan WxH" """
+    slots, dbs, agreed = outlines
+    slot = slot_of(slots, die, unit)
+    if not slot:
+        return ""
+    wh = dbs.get(db) or scan_um
+    if not wh:
+        return "UNREAD"
+    same = lambda a, b: abs(float(a[0]) - b[0]) < 0.01 and abs(float(a[1]) - b[1]) < 0.01
+    if same(wh, slot) or any(a[0] == SLOT_DIE.get(die, die) and unit.startswith(a[1]) and same(wh, a[2:4]) for a in agreed):
+        return ""
+    return "MISMATCH %gx%g, plan %gx%g" % (float(wh[0]), float(wh[1]), slot[0], slot[1])
+
+
+def drop_wrong_outline(result, rec, outlines):
+    """COORD 12-08: a database that is not the size of its die slot fits no slot (S81 leaf t3 / t11 on stretched outlines)."""
+    if not result.get("routed"):
+        return
+    rec = rec if isinstance(rec, dict) else {}
+    scan = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {})
+    said = outline_verdict(outlines, result.get("die") or "", result.get("element") or "", result.get("odb_sha256") or "",
+                           scan.get("die_um") if isinstance(scan, dict) else None)
+    if said:
+        result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
+                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
+                      reason="outline of this database not read" if said == "UNREAD" else "OUTLINE " + said)
+
+
 PC_UNIT = re.compile(r"^kv3_pc($|_)")
 
 
@@ -511,6 +572,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     paths = known_hold_paths(coord)
     swept = pin_sweep(lanes)
     pc_ok = pc_clock_passed(lanes)
+    outlines = load_outlines(lanes)
     recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
     stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
     names = {}
@@ -530,6 +592,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         drop_path_held(c, paths)
         drop_unswept(c, rec, swept)
         drop_pc_unchecked(c, pc_ok)
+        drop_wrong_outline(c, rec, outlines)
         out.append(c)
         seen.add(r["record"])
     ledger = {}

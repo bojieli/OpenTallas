@@ -141,6 +141,12 @@ def apply(rows, lanes):
     layout, ver, lec, mdrc = layout_marks(lanes), verified(lanes), proofs(lanes), rechecks(lanes)
     slot, keep = slot_fit(lanes), keepout(lanes)
     unit, old, learned = unit_verdicts(lanes), old_stack(lanes), []
+    import routed_tier                                      # an alias-credited unit is judged against its own slot
+    outlines = routed_tier.load_outlines(lanes)
+    for r in rows:
+        said = routed_tier.outline_verdict(outlines, r["die"], r["unit"], r.get("odb_sha256") or "")
+        if said.startswith("MISMATCH") and r.get("stage1") == "yes":
+            r.update(stage1="no", blocker="OUTLINE " + said)
     owed = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "DIE-OBLIGATION.tsv") if len(f) >= 3}
     for r in rows:
         r.update({c: "" for c in COLS})

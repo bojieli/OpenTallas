@@ -2923,6 +2923,7 @@ def short_scan_result(report, rc, **info):
                     shapes=report.get("shapes"), nets_wired=stats.get("wired"), die_pads=stats.get("die_pads"),
                     tech_top=stats.get("tech_top"), macro_pin_landing=stats.get("macro_pin_landing"))
     return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n, block_pin_shapes=stats.get("block_pin_shapes"),
+                die_um=stats.get("die_um"),
                 short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
                 fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),
                 macro_pin_landing=stats.get("macro_pin_landing"), die_pads=stats.get("die_pads"), tech_top=stats.get("tech_top"),
