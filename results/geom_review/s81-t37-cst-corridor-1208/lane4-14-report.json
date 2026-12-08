@@ -1,0 +1,154 @@
+[
+ {
+  "type": "ot_s81sl_leaf__t37",
+  "moves": {
+   "u_lf.u_vp.g_ln[4].u_l": [
+    [
+     332.64,
+     710.64
+    ],
+    [
+     315.36,
+     710.64
+    ]
+   ],
+   "u_lf.u_vp.g_ln[14].u_l": [
+    [
+     334.8,
+     868.32
+    ],
+    [
+     317.52,
+     868.32
+    ]
+   ]
+  },
+  "rigid": {
+   "lanes": 2,
+   "clock": 6,
+   "ends": 36,
+   "regs": 61,
+   "core_taps": [
+    [
+     "u_lf.u_vp.g_ln[14].u_l.clk",
+     [
+      331.641,
+      857.551
+     ],
+     [
+      346.761,
+      861.871
+     ]
+    ],
+    [
+     "u_lf.u_vp.g_ln[4].u_l.clk",
+     [
+      318.681,
+      714.991
+     ],
+     [
+      344.601,
+      704.191
+     ]
+    ]
+   ],
+   "taps_moved": []
+  },
+  "lanes_respaced": [],
+  "lane_rows": [
+   {
+    "cls": "hi",
+    "lane": "u_lf.u_vp.g_ln[14].u_l",
+    "rows": 10,
+    "stages": 3,
+    "path_um": 163.3,
+    "worst_hop_um": 152.1
+   },
+   {
+    "cls": "hi",
+    "lane": "u_lf.u_vp.g_ln[4].u_l",
+    "rows": 10,
+    "stages": 3,
+    "path_um": 78.4,
+    "worst_hop_um": 130.8
+   },
+   {
+    "cls": "ho",
+    "lane": "u_lf.u_vp.g_ln[14].u_l",
+    "rows": 8,
+    "stages": 3,
+    "path_um": 204.7,
+    "worst_hop_um": 155.1
+   },
+   {
+    "cls": "ho",
+    "lane": "u_lf.u_vp.g_ln[4].u_l",
+    "rows": 8,
+    "stages": 3,
+    "path_um": 95.1,
+    "worst_hop_um": 127.8
+   }
+  ],
+  "seated": 19,
+  "face_bus": [],
+  "hop_fix": {
+   "resited": 0,
+   "grown": 0,
+   "left": 0
+  },
+  "banks": {
+   "banks": 17,
+   "ft": 0,
+   "max_um": 13.0
+  },
+  "sinks_seated": 0,
+  "check": {
+   "type": "ot_s81sl_leaf__t37",
+   "pass": true,
+   "fail": [],
+   "moved": [
+    "u_lf.u_vp.g_ln[14].u_l",
+    "u_lf.u_vp.g_ln[4].u_l"
+   ],
+   "counts": {
+    "bank_in_core": [
+     0,
+     0
+    ],
+    "ft_in_core": [
+     0,
+     0
+    ],
+    "station_in_core": [
+     0,
+     0
+    ],
+    "relay_in_core": [
+     0,
+     0
+    ],
+    "sink_in_core": [
+     76,
+     76
+    ],
+    "start_in_core": [
+     0,
+     0
+    ],
+    "hop_over": [
+     1,
+     1
+    ],
+    "bank_overlap": [
+     0,
+     0
+    ]
+   },
+   "bank_drift_max_um": [
+    391.7,
+    391.7
+   ]
+  },
+  "result": "moved"
+ }
+]
