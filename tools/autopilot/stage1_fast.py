@@ -10,6 +10,8 @@ Works on a kit that is already RUNNING (hooks are read when the flow reaches the
 Removed (each only while the stage that runs it is not complete):
   CTS   subtree / tap / forwarded-clock / rck balancing and the GRT-RC tap pre-pass     stage-2 cost: clock not balanced -> more FF hold
         (--balance auto keeps them on S81 columns and spines: their open stage-2 item is cross-tap hold)
+  CTS   leaf_affinity (zero-logic register pairs onto one clock leaf; LEAF-AFF-DEFER 12-08: ran > 6 h on QC su_c)   stage-2 cost: more FF hold
+        (kept when config.mk exports OT_LEAF_AFFINITY = 1, or OT_S81_RCK_AM_COHORT = 1, whose hook needs it)
   CTS   reset-tree timing edit (rst_tree)                                               stage-2 cost: reset recovery legs (multicycle allowed)
   all   cell census, post-CTS timing report, per-tap insertion report, forwarded-clock slew stop      reports / timing stop: no cost
   place second PG macro-reach check (the PDN is unchanged since the floorplan check; the stage-1 record checks PG again)
@@ -37,6 +39,7 @@ HOOKS = {
     "tap_insertion.tcl": ("cts", "", "report"),
     "cland_fclk_slew.tcl": ("cts", "proc ot_cfs_check {args} {}", "report"),
     "rst_tree.tcl": ("cts", "", "reset"),
+    "leaf_affinity.tcl": ("cts", "", "affinity"),
     "subtree_balance.tcl": ("grt", "namespace eval ::stb { variable added 0 }", "balance"),
     "tap_balance.tcl": ("grt", "set ::tb_added 0; set ::tb_target 0", "balance"),
     "fwdclk_balance.tcl": ("cts", "", "balance"),
@@ -94,6 +97,11 @@ def keep_balance(kit, mode):
     return any(KEEP_BALANCE_RE.match(n) for n in names)
 
 
+def keep_affinity(kit):
+    """leaf_affinity stays in stage 1 only when asked for by name, or when rck_am_cohort.tcl (which errors without it) is on"""
+    return bool(re.search(r"(?m)^(?:override\s+)?export\s+(OT_LEAF_AFFINITY|OT_S81_RCK_AM_COHORT)\s*[:?]?=\s*1\s*$", (Path(kit) / "config.mk").read_text()))
+
+
 def early_record(kit):
     """does the runner beside the kit write the stage-1 record before the abstract steps (gen_phys since 12-07)?"""
     for c in (Path(kit).parent / "run_kit_stage1.sh", Path(kit).parent / "run_kit.sh"):
@@ -112,7 +120,7 @@ def apply(kit, balance="auto", dry=False):
     done, keep, applied = done_stages(kit), keep_balance(kit, balance), []
     for name, (until, stub, group) in HOOKS.items():
         f = kit / name
-        if until in done or not f.is_file() or (group == "balance" and keep):
+        if until in done or not f.is_file() or (group == "balance" and keep) or (group == "affinity" and keep_affinity(kit)):
             continue
         text = f.read_text()
         if BEGIN in text:

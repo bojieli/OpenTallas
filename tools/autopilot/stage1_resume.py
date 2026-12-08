@@ -117,6 +117,7 @@ STEPS = ("synth", "floorplan", "place", "cts", "grt", "route")
 # synthesis input = refused)
 SET_STAGE = {"OT_GRT_ALLOW_CONGESTION": "grt", "OT_GRT_CONG_ITERS": "grt", "OT_GRT_RESID_MAX": "grt", "OT_GRT_RESID_SINGLE": "grt",
              "OT_GRT_NONPORT_HOLD": "grt", "SKIP_INCREMENTAL_REPAIR": "grt", "OT_HOLD_AFTER_TT": "grt", "OT_PREGRT_FF_HOLD": "grt",
+             "OT_LEAF_AFFINITY": "cts", "OT_LEAF_AFF_MAX_S": "cts",        # read only by the POST_CTS hook
              "GPL_TIMING_DRIVEN": "place", "OT_TT_SETUP_REPAIR": "cts", "OT_TOOLPLACE_CTS_REPAIR": "cts", "OT_POSTCTS_SETUP_STOP_PS": "grt",
              # post = changes no stage database: accepted at any restart
              "OT_LAYOUT_RENDER": "post", "OT_LAYOUT_RENDER_TIMEOUT": "post",
@@ -329,6 +330,25 @@ def stage2_eco_inner(kit, runner, mem, threads, rt):
             "else echo 'STAGE2 timing open on the routed database: post-route ECO loop'; %s; rc=$?; fi" % (shlex.quote(so), eco)]
 
 
+def bound_leaf_affinity(kit, rt=None):
+    """LEAF-AFF-LIMIT 12-08, stage 2 with a CTS rebuild: a kit generated earlier carries a leaf_affinity.tcl without the wall
+    limit; install the runtime's copy (old file kept, recorded).  -> True when replaced"""
+    f = Path(kit) / "leaf_affinity.tcl"
+    src = (Path(rt) if rt else HERE.parent) / "die_plan" / "leaf_affinity.tcl"
+    if not f.is_file() or not src.is_file():
+        return False
+    old = f.read_text()
+    if "OT_LEAF_AFF_MAX_S" in old or not old.startswith("# GENERATED-COPY"):
+        return False
+    Path(str(f) + ".pre_limit").write_text(old)
+    tmp = Path(str(f) + ".new%d" % os.getpid())     # new inode: a hardlinked checkpoint source is never written through
+    tmp.write_text(src.read_text())
+    os.replace(tmp, f)
+    with open(Path(kit) / "STAGE1_ADVISORY.log", "a") as lg:
+        lg.write("STAGE2-RESUME leaf_affinity.tcl replaced by the time-limited copy (old file leaf_affinity.tcl.pre_limit)\n")
+    return True
+
+
 def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None, stage=1, mode="eco"):
     kit = str(Path(kit).resolve())
     runner = os.path.join(os.path.dirname(kit), "run_kit_stage1.sh")
@@ -393,6 +413,8 @@ def main(argv=None):
     Path(runner).write_text(text)                    # the original runner is not touched: it is the pre-stage-1 copy
     for h in gate_core_hooks(kit):
         print("STAGE1-RESUME kit hook gated for stage 1: " + h)
+    if a.stage == 2 and a.mode == "cts" and bound_leaf_affinity(kit):
+        print("STAGE2-RESUME leaf_affinity.tcl: time-limited copy installed (OT_LEAF_AFF_MAX_S, default 3600 s)")
     try:
         with open(kit / "STAGE1_ADVISORY.log", "a") as fh:
             fh.write("STAGE1-RESUME runner retrofitted: %s = %s + stage-1 switch (%d optional steps absent); stage %d, resume-from %s\n"

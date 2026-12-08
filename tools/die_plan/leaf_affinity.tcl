@@ -14,10 +14,26 @@
 # Prints OT_LEAF_AFF ... summary lines (pairs, cross-leaf before / after, groups moved / skipped by reason).
 # The ORFS POST_CTS hook may be sourced inside a procedure. Helper procs
 # share these dictionaries/union-find arrays through the global namespace.
-global la_d la_ck la_par la_clock
+global la_d la_ck la_par la_clock la_t0 la_max_s la_late_hit
 # DIE-S81-85 11-09: la_try (local split pass) reads these through the global namespace too
 global la_fo la_cap la_ronly la_moved la_blk la_um la_dbu la_maxg
 proc la_env {k d} { expr {[info exists ::env($k)] && $::env($k) ne "" ? $::env($k) : $d} }
+# LEAF-AFF-LIMIT 12-08: wall limit in seconds (OT_LEAF_AFF_MAX_S, default 3600; 0 = none).  Checked between registers and
+# between groups, so a group is moved whole or not at all; past the limit during discovery nothing is moved.  Off for
+# OT_S81_RCK_AM_COHORT, which needs the complete pass.
+set la_t0 [clock seconds]
+set la_late_hit 0
+set la_max_s [la_env OT_LEAF_AFF_MAX_S 3600]
+if {[info exists ::env(OT_S81_RCK_AM_COHORT)] && $::env(OT_S81_RCK_AM_COHORT) eq "1"} { set la_max_s 0 }
+proc la_late {where} {
+  global la_t0 la_max_s la_late_hit
+  if {$la_late_hit} { return 1 }
+  if {$la_max_s > 0 && [clock seconds] - $la_t0 >= $la_max_s} {
+    set la_late_hit 1
+    puts "OT_LEAF_AFF TIME_LIMIT ${la_max_s} s reached in $where: remaining work skipped (clock quality only, not a gate)"
+  }
+  return $la_late_hit
+}
 set la_um [la_env OT_LEAF_AFF_UM 30.0]
 set la_maxg [la_env OT_LEAF_AFF_MAX_GROUP 24]
 set la_slack [la_env OT_LEAF_AFF_SLACK 4]
@@ -35,6 +51,7 @@ set la_dbu [[ord::get_db_tech] getDbUnitsPerMicron]
 set la_ck [dict create]
 set la_clock [dict create]
 foreach p [all_registers -clock_pins] {
+  if {[la_late registers]} break
   set it [sta::sta_to_db_pin $p]
   if {$it eq "NULL" || $it eq ""} continue
   # Hard-child sequential abstracts are returned by all_registers too.
@@ -146,6 +163,7 @@ proc la_union {a b} { global la_par; set ra [la_find $a]; set rb [la_find $b]; i
 set la_pairs 0; set la_cross0 0
 set la_pairlist {}
 dict for {name it} $la_ck {
+  if {[la_late pairs]} break
   set inst [$it getInst]
   foreach s [lsort -unique [la_succ $inst $la_depth]] {
     if {$s eq $name} continue
@@ -169,6 +187,7 @@ dict for {name it} $la_ck {
 set la_cap [expr {$la_fomax + $la_slack}]
 set la_groups [dict create]
 foreach x [array names la_par] { dict lappend la_groups [la_find $x] $x }
+if {[la_late discovery]} { set la_groups [dict create] }
 set la_moved 0; set la_gmoved 0; set la_skip_big 0; set la_skip_far 0; set la_skip_cap 0; set la_skip_drv 0; set la_skip_clock 0; set la_skip_gate 0; set la_ok 0
 # One group (or local sub-group) -> one leaf.  Returns moved | ok | clock | big | driver | far | gate | cap.
 # Unchanged rule set; DIE-S81-85 11-09 only moved it into a proc so the local split pass below applies the same checks.
@@ -212,6 +231,7 @@ proc la_try {mem} {
 }
 set la_redo [dict create]
 dict for {r mem} $la_groups {
+  if {[la_late groups]} break
   switch -- [la_try $mem] {
     moved { incr la_gmoved }
     ok { incr la_ok }
@@ -249,6 +269,7 @@ if {$la_split_um > 0 && [dict size $la_redo]} {
   set la_s_lim [expr {$la_split_um * $la_dbu}]
   set la_s_n 0; set la_s_moved 0; set la_s_stat [dict create]
   dict for {r prs} $la_s_gp {
+    if {[la_late split]} break
     array unset la_sp; array unset la_sbb; array unset la_ssz
     set es {}
     foreach pr $prs {
