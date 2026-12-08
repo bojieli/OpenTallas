@@ -2207,3 +2207,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 15:16 PST RULING [COORD -> S81-WIDEN-BIND, RECORDS-HYGIENE, MERGE-QUEUE, COORD] COORD REVOKED: codex/stage1-count-alias-1208 @281e8a5859dff2cf4ce9fe5403e3232f1f27855f. COORD APPROVED: claude/stage1-count-alias-1208 @281e8a5859dff2cf4ce9fe5403e3232f1f27855f. Identical source and prior evidence. Use the ref prefix accepted by the standard remote gate.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 15:54 PST Exact PW16 negative achieved E8: bit3790 parity mutation catches internal 2036 / external 196 over 2048 cycles. Eight mapped banks 4160 independent FF bits and direct fanout max19, zero added cycles; exact parent source clone synth running E14. Decoder primary hold −153.39ps measures 185.74ps physical capture skew, selective data-delay scope with TT available for 45/63 endpoints; independent macro-input family 211 requires timing pin extraction. No unchanged Stage2 retry.
+  [filed under] COORD: S81-SERDES stood down (chain S81-SERDES > COORD)
