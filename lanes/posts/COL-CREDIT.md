@@ -166,3 +166,10 @@ Larger-die criterion: met by none. Stage-1 flat records in tally 12:00: h10_r1 1
 - M9 retries: h10_r1 x2, h9_r0_p4 x2, p6 x1, h10_r0_p1 x4 (COL-CREDIT/m9). pvb095fa2f p1 held: no netlist.
 - Widened rebuilds (COL-CREDIT/fix2, driver fix2drive.py -> fix2drive.out): h10_r0_p4 x5 (+216 um under upper ROMs, +108 top, col3 30 um channels), h9_r0_p3 x6 (+108 top, +86 right); all M9.
 - GAP-AUDIT 27: 7 running, 6 queued, 14 held (13 template members wait on pv0012ba28 / pv07945c1e / pv0713a75a; 1 no netlist).
+- 2026-12-07 17:41 PST [watch] columns: stage-1 flat records {'h10_r1': 1, 'h10_r2': 5, 'h9_r0': 1, 'h9_r1': 1, 'h9_r2': 42}; {'stopped/held': 9, 'failed': 4, 'building': 70, 'route submitted': 69, 'has record': 50, 'routed, record pending': 1}; failures [(('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 1), (('INFRA', 'infra-stopped: exit 143, no OOM line in the run logs: stoppe'), 1), (('FLOW', 'route-make-fail: FAIL_route make exit 2: 4_1_cts.log: Error:'), 1)]
+- 2026-12-07 18:11 PST [watch] columns: stage-1 flat records {'h10_r1': 1, 'h10_r2': 5, 'h9_r0': 1, 'h9_r1': 1, 'h9_r2': 42}; {'stopped/held': 9, 'failed': 4, 'building': 70, 'route submitted': 69, 'has record': 50, 'routed, record pending': 1}; failures [(('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 1), (('INFRA', 'infra-stopped: exit 143, no OOM line in the run logs: stoppe'), 1), (('FLOW', 'route-make-fail: FAIL_route make exit 2: 4_1_cts.log: Error:'), 1)]
+
+## 2026-12-07 18:32 PST
+- All 9 M9 retries live (netlist-age guard fixed).
+- Widened builds per DIE-S81-KV die cost: h9_r0_p3 height only 1442.88 x 1386.72 (right-edge x growth dropped, never built); h10_r0_p4 1442.88 x 1645.92. Binds COL-CREDIT/fix2 (p4) and fix3 (p3), drivers fix2drive.py / fix3drive.py.
+- Stage-1 flat records 65 (h9_r2 56 of 60).
