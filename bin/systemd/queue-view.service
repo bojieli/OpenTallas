@@ -1,0 +1,7 @@
+[Unit]
+Description=REPO-STATE-1: merge lanes/posts/*.md into the lanes/COORD-REVIEW-QUEUE.md view and commit it
+[Service]
+Type=oneshot
+WorkingDirectory=%h/coord
+TimeoutStartSec=900
+ExecStart=/bin/bash %h/coord/bin/coord-commit.sh --refresh-queue-view

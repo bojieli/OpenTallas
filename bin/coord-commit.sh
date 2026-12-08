@@ -18,7 +18,8 @@
 # "FAILED <reason>" (exit 1; also stderr).  3 attempts with backoff 3/12/27 s.  A dirty or untracked file outside the named paths never
 # blocks a post: when the merge in the shared tree is refused, only this call's own changes are replayed onto origin in a private index.
 set -eE
-trap 'rc=$?; echo "FAILED unexpected command failure (exit $rc) at line $LINENO: $BASH_COMMAND" | tee /dev/stderr; exit 1' ERR
+report_error() { printf '%s\n' "$1"; printf '%s\n' "$1" >&2; }
+trap 'rc=$?; report_error "FAILED unexpected command failure (exit $rc) at line $LINENO: $BASH_COMMAND"; exit 1' ERR
 C=${COORD_DIR:-/home/ubuntu/coord}; B=${COORD_BRANCH:-coord/state}
 cd "$C"
 # HUB-POST-SPEED 11-24 (COORD): a `git maintenance/gc --auto` that a git command here detached inherited fds 8 and 9 and held the push lock after
@@ -33,15 +34,21 @@ python3() { command python3 "$@" 8>&- 9>&-; }
 # is not on $B, and say so.  tools/fleet/coord-branch-guard puts a mistaken checkout back; this stops anything that slipped through.
 cur=$(git symbolic-ref -q --short HEAD 2>/dev/null || true)
 if [ "$cur" != "$B" ]; then
-  echo "FAILED worktree $C is on '${cur:-detached HEAD}', not $B: nothing committed or pushed (run: git checkout $B here, after checking the files)" | tee /dev/stderr
+  report_error "FAILED worktree $C is on '${cur:-detached HEAD}', not $B: nothing committed or pushed (run: git checkout $B here, after checking the files)"
   exit 1
 fi
 msg="$1"; shift
+refresh_queue=0
+if [ "$msg" = "--refresh-queue-view" ]; then
+  refresh_queue=1
+  msg="queue-view: append new lane posts"
+  set -- lanes/COORD-REVIEW-QUEUE.md
+fi
 # FLOW-PROC-B 11-21: a commit that names lanes/LANE-STATUS.tsv must leave it schema-clean (tools/lane_status.py --check); only bin/stand-down.sh writes stood-down rows.
 for _f in "$@"; do
   if [ "$_f" = "lanes/LANE-STATUS.tsv" ] && [ -f "$C/tools/lane_status.py" ]; then
     if ! _lsb=$(python3 -I "$C/tools/lane_status.py" --check "$C/lanes/LANE-STATUS.tsv" 2>&1); then
-      echo "FAILED lanes/LANE-STATUS.tsv fails the schema (use bin/stand-down.sh LANE SUCCESSOR): $_lsb" | head -8 | tee /dev/stderr; exit 1
+      report_error "$(printf '%s\n' "FAILED lanes/LANE-STATUS.tsv fails the schema (use bin/stand-down.sh LANE SUCCESSOR): $_lsb" | head -8)"; exit 1
     fi
   fi
 done
@@ -54,17 +61,21 @@ W9=0; W8=0; TP=0; i=0
 exec 9>"$C/.coord.lock"
 exec 8>"$C/.coord.push.lock"
 t=$(now); flock 9; W9=$(echo "$(now)-$t" | bc)
-ORIG=("$@")
+# The timer and normal posts share the same lock across queue generation and staging.
+if [ "$refresh_queue" = 1 ]; then
+  timeout 120 python3 -I "$C/tools/queue_view.py" --coord "$C" --apply 8>&- 9>&-
+fi
 # FLOW-FLEET-R2 S1 11-22: refuse invalid UTF-8 in the lines this commit adds to a named text file (bin/utf8_guard.py; COORD_UTF8_GUARD=off skips)
 _g="$C/bin/utf8_guard.py"
 if [ -f "$_g" ] && ! _gm=$(python3 -I "$_g" --files "$C" "$@" 2>&1); then
-  echo "FAILED $_gm" | head -6 | tee /dev/stderr; flock -u 9; exit 1
+  report_error "$(printf '%s\n' "FAILED $_gm" | head -6)"; flock -u 9; exit 1
 fi
 git add -- "$@"
 # NOTHING-COMMITTED (COORD 11-19, SONNET-FIX-QC): "no changes added to commit" followed by PUSHED hid a handoff that never committed.
 # After staging, the named paths must differ from HEAD; if not, say so, exit 1 (nothing is pushed on their behalf).
 if git diff --cached --quiet -- "$@"; then
-  echo "NOTHING-COMMITTED: $*" | tee /dev/stderr; flock -u 9; exit 1
+  [ "$refresh_queue" = 0 ] || exit 0
+  report_error "NOTHING-COMMITTED: $*"; flock -u 9; exit 1
 fi
 for a in "$@"; do case "$a" in lanes/posts/*.md|lanes/posts-auto/*.md)
   if [ -f "$C/tools/queue_view.py" ] && [ "$*" != "lanes/COORD-REVIEW-QUEUE.md" ]; then
@@ -231,7 +242,7 @@ for i in 1 2 3; do
         tlog pushed-staleref; succeed
       fi
       tlog FAILED
-      echo "FAILED push of $P to origin/$B was accepted but the remote tip ${rt:-unreadable} does not contain it (one verify, no retry)" | tee /dev/stderr; exit 1
+      report_error "FAILED push of $P to origin/$B was accepted but the remote tip ${rt:-unreadable} does not contain it (one verify, no retry)"; exit 1
     else
       LASTWHY="push to origin/$B rejected: $(firstline)"
       TP=$(echo "$TP+$(now)-$t" | bc)
@@ -241,4 +252,4 @@ for i in 1 2 3; do
   sleep $((${COORD_COMMIT_BACKOFF:-3} * i * i))
 done
 tlog FAILED
-echo "FAILED after 3 attempts: $LASTWHY" | tee /dev/stderr; exit 1
+report_error "FAILED after 3 attempts: $LASTWHY"; exit 1
