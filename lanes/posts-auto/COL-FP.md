@@ -1,0 +1,1 @@
+- 2026-12-08 06:15 PST DONE [COL-FP] ot-run oth-ubuntu-88741-1796738618 on tolerant-swine: rc=0 after 748 s, ended 06:15:57, log /srv/opentallas-scratch2/claude/COL-FP/fp2/bind_otrun.log, cmd: --mem 64 --threads 48 --hosts mighty-parakeet --dir /srv/opentallas-scratch2/claude/COL-FP/fp2/tree -- bash -c cd /srv/opentallas-scratch2/c
