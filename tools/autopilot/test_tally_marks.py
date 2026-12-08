@@ -126,7 +126,7 @@ def test_override_replaces_a_wrong_verdict_and_mdrc_recheck_is_marked(tmp_path):
     lanes_dir(tmp_path, LEC_EVIDENCE="%s\tNOT_EQUIVALENT\n%s\tNOT_EQUIVALENT\n" % (A, B),
               LEC_OVERRIDE="%s\tEQUIVALENT\trerun\n%s\tUNPROVEN\trelec\n" % (A, B))
     (tmp_path / "evidence" / "MDRC-CORES").mkdir(parents=True)
-    (tmp_path / "evidence" / "MDRC-CORES" / "affected.tsv").write_text("# h\nfalse\tqwen_compute\tx\t%s\n" % A)
+    (tmp_path / "evidence" / "MDRC-CORES" / "affected.tsv").write_text("# h\nfalse\tqwen_compute\tx_part\t%s\n" % A)
     rows = M.apply([row("x", odb_sha256=A), row("y", odb_sha256=B)], tmp_path)
     assert [r["equivalence"] for r in rows] == ["EQUIVALENT", "UNPROVEN"]
     assert [r["mdrc_recheck"] for r in rows] == ["RE-CHECK false", ""]

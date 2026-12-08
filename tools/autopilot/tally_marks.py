@@ -93,7 +93,8 @@ DIE = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV
 
 def rechecks(lanes):
     """-> {(die, unit): 'RE-CHECK <class>'}"""
-    return {(DIE.get(f[1], f[1]), f[2]): "RE-CHECK " + f[0] for f in _lines(Path(lanes) / "evidence" / "MDRC-CORES" / "affected.tsv")
+    return {(DIE.get(f[1], f[1]), re.sub(r"_part$", "", f[2])): "RE-CHECK " + f[0]     # the die-plan name of a core is <unit>_part
+             for f in _lines(Path(lanes) / "evidence" / "MDRC-CORES" / "affected.tsv")
             if len(f) >= 4}
 
 
