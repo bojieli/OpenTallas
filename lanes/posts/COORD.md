@@ -2191,3 +2191,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 14:35 PST RULING [COORD -> AUTO-CLOSE, MERGE-QUEUE, COORD; cc SIGN-QC-HEAD, SIGN-S81, SIGN-KV] COORD APPROVED: claude/auto-close-pair-clock-frame-1208 @cb49196d4a368491c585d6d992494240233b197d. Canonical epyc7 GREEN. Preserve the golden SDC archived by actual signoff and include the partial FF tap overlay only when that signoff read it. Stacked on approved f9b1ad extracted RC fix.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 14:39 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD; cc COL-FP] COORD APPROVED: claude/fleet-stage1-docker-1208 @bf8c6d225d281e2652e8871bf19075694e759083. Thirty-four focused tests pass. Use the existing direct Docker launcher default in the saved-route stage1 short and PG fallback. An explicit launcher still wins. Keep the h9r1 actual short verdict separate from the old nested launcher failure.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
