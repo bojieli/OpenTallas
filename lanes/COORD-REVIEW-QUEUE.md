@@ -105284,3 +105284,4 @@ FAILED [AUTOPILOT 9324a0e97eb3] 2026-12-08 09:45:01 PST AUTOPILOT -> KIT-WAVE-3:
 - Running: HEAD/QC pad scan + classification (evidence/LAYERS2/headqc/), S81 classification (s81class/), t59 re-route repair (epyc13 LAYERS2/t59fix), pinland record check, cfg7 guard, 124 nm study.
 - Kit-hooks rules added: ceil, m9pads, s13rule (add missing die pads before global route).
 - Open: PG box-per-pin verdict (measuring), macro sweep, end-to-end stack13 export proof (no stack13 M9 database routed yet).
+- 12-08 09:52 PST KV-AREA-C1: HUB-ROW-BUG confirmed in C4Pb (hub 7176: new_link_stations 0 on all five hubs): C4Pb hub row ran without connectivity: hub probes invalid; PV / hg / bind-class value stands. C5 offline chain (hub 4469) was also hit: forked before the hub row with d27ebcb5abd2 + hg fa28dc7cf876 (unit kvarea-c10).
