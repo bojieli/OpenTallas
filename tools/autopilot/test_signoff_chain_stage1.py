@@ -3,6 +3,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 import signoff_chain as C
 import autopilot as AP
 
@@ -58,11 +60,23 @@ def test_chain_ends_routed_without_signoff_or_lec(tmp_path, monkeypatch):
     assert not any("lec.py" in " ".join(c) for c in calls) and not any(c[2:3] == ["run"] for c in calls)
 
 
-def test_chain_makes_the_record_when_the_runner_did_not(tmp_path, monkeypatch):
+@pytest.mark.parametrize(("override", "expected"), [(None, "docker"), ("podman", "podman")])
+def test_chain_makes_the_record_when_the_runner_did_not(tmp_path, monkeypatch, override, expected):
     monkeypatch.delenv("OT_STAGE", raising=False)
+    if override is None:
+        monkeypatch.delenv("SIGNOFF_DOCKER", raising=False)
+    else:
+        monkeypatch.setenv("SIGNOFF_DOCKER", override)
     k = _kit(tmp_path)
     calls = []
-    rc = C.continue_kit(k, k / "run_kit.sh", "route", 8, 2, run=_runner(k, write=False, calls=calls), late=False, refresh=None, so_tool=None,
+    runner = _runner(k, write=False, calls=calls)
+
+    def run(cmd, **kw):
+        if cmd[2:3] == ["stage1"]:
+            assert kw["env"]["SIGNOFF_DOCKER"] == expected
+        return runner(cmd, **kw)
+
+    rc = C.continue_kit(k, k / "run_kit.sh", "route", 8, 2, run=run, late=False, refresh=None, so_tool=None,
                         toolcheck=None, reuse_check=None)
     assert rc == 0 and _receipt(k)["verdict"] == "ROUTED"
     assert any(c[2:3] == ["stage1"] and "--base" in c for c in calls)
