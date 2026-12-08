@@ -22,7 +22,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCRATCH = re.compile(r"(pytest|popen-gw|/AUTO-CLOSE/|/mq-gate/|/mq1/|GATE-HOLES|/tmp/|/tmp[a-z0-9_]{6,}/|\.push-tmp|/lanes-wt/|/PG-AUDIT/|/FLEET-TRIAGE/)")
+SCRATCH = re.compile(r"(pytest|popen-gw|/AUTO-CLOSE/|/mq-gate/|/mq1/|GATE-HOLES|/tmp/|/tmp[a-z0-9_]{6,}/|\.push-tmp|/lanes-wt/|/PG-AUDIT/|/FLEET-TRIAGE/|/SIGN-QC-HEAD/pin/)")
 DEFAULT_ROOTS = ("/srv/opentallas-scratch2/claude", "/srv/opentallas-scratch3/claude", "/srv/opentallas-scratch/claude")
 
 

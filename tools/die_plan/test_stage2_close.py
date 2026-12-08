@@ -746,3 +746,8 @@ def test_own_copy_breaks_the_hard_link(tmp_path):
     a = tmp_path / "config.mk"; a.write_text("x\n"); b = tmp_path / "copy.mk"; os.link(a, b)
     S2.own_copy(b); b.write_text("y\n")
     assert a.read_text() == "x\n"
+
+
+def test_resign_only_pin_kits_are_not_queued():
+    import stage2_scan as SC
+    assert not SC.decide("/srv/x/claude/SIGN-QC-HEAD/pin/sle_fw/ownkit/sle_fw", True, False, None, False)[0]
