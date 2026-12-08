@@ -130,3 +130,47 @@ def test_split_and_no_candidate_are_unfixed():
     ck, reps, unfixed = F.repick_type(tn, t, rows, tree, set(), 300.0)
     assert not reps and {u["cls"] for u in unfixed} == {"SPLIT", "NO-CANDIDATE"}
     assert ck == t["clock"]
+
+
+def test_probe_replays_full_emitter_for_native_bank(tmp_path, monkeypatch):
+    import json
+
+    import reset_tree
+    import reset_anchor
+    import schema
+    import taps
+    from test_clock_landings import vehicle
+    from test_native_capture_local_reset import CAPTURE, RAW
+
+    plan, table = vehicle()
+    bank = "u_bin_i_hp_fault_N_q_d1"
+    plan["partition_types"]["B"]["clock"] = {"landing_local_resets": [
+        dict(name="bank_copy", raw="rst_rl_378", xy_um=[1.0, 2.0], consumers=[bank])
+    ]}
+    plan_path = tmp_path / "plan.json"
+    table_path = tmp_path / "landings.json"
+    asbuilt_path = tmp_path / "asbuilt.json"
+    plan_path.write_text(json.dumps(plan))
+    table_path.write_text(json.dumps(table))
+    asbuilt_path.write_text(json.dumps({"clock_landing_table": str(table_path)}))
+    monkeypatch.setattr(F, "CTX", F._Ctx())
+    monkeypatch.setattr(sys, "path", sys.path[:])
+    monkeypatch.setattr(taps, "PLAN_DIR", taps.PLAN_DIR)
+    monkeypatch.setattr(schema, "Plan", lambda raw, _path: raw)
+    monkeypatch.setattr(reset_tree, "for_type", lambda *_: {"relays": []})
+    monkeypatch.setattr(reset_anchor, "ported", lambda *_: set())
+    rtl = RAW + CAPTURE + """
+    wire rst_n_t0, rr_parent, run;
+    ot_dp_rgate u_rrl_0 (.clk(clk), .d(rr_parent), .run(run), .q(rst_n_t0));
+    """
+    monkeypatch.setattr(reset_tree, "rtl_lines", lambda _: rtl.splitlines())
+    F.setup(plan_path, asbuilt_path, None, Path(__file__).parent)
+    probe = F.probe_type("B")
+    assert "error" not in probe, probe
+    assert probe["probe"]["bank_copy"]["consumers"][bank]["copy_depth"] == 8
+
+    # The per-consumer replay must use the real validator, not the capture override.
+    rtl = rtl.replace("raw wire depth 7", "raw wire depth 6")
+    mutant = F.probe_type("B")
+    verdict = F.classify(mutant["probe"])["bank_copy"]
+    assert verdict["cls"] == "MISMATCH" and verdict["need_depth"] == 7, verdict
