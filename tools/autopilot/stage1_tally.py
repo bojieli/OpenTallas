@@ -168,14 +168,16 @@ def net_line(rows, lanes):
                 old.add(f[0])
     except OSError:
         pass
-    parts, tot, to, tf = [], 0, 0, 0
+    parts, tot, to, tf, tv = [], 0, 0, 0, 0
     for _, short in DIES[:4]:
         one = [r for r in rows if r["die"] == short and r["stage1"] == "yes"]
         o = sum(r["odb_sha256"] in old for r in one)
         f = sum(r["basis"] == SIGNOFF and r.get("db_verified") != "PASS" for r in one)    # a fetched and checked database is not flag-only
+        tv += sum(r["basis"] == SIGNOFF and r.get("db_verified") == "PASS" for r in one)
         parts.append("%s %d" % (short, len(one) - o - f))
         tot, to, tf = tot + len(one), to + o, tf + f
-    return "NET stage 1 (active four): %d = %d - %d old-stack - %d signed-flag-only (%s)\n" % (tot - to - tf, tot, to, tf, ", ".join(parts))
+    more = "; includes %d signed-flag units kept because their database was fetched and checked (SIGNED-VERIFIED.tsv)" % tv if tv else ""
+    return "NET stage 1 (active four): %d = %d - %d old-stack - %d signed-flag-only unverified (%s)%s\n" % (tot - to - tf, tot, to, tf, ", ".join(parts), more)
 
 
 def tally(items, cache, type_status=None, class_owners=None):

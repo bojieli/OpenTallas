@@ -6,7 +6,7 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
                   lanes/PD-LINT.tsv rows with counted=yes and severity HIGH, plus lanes/LAYOUT-REPLACE.tsv  die <tab> unit <tab> reason
   db_verified     a unit counted on the signed flag alone whose database was fetched and checked:
                   lanes/SIGNED-VERIFIED.tsv  die <tab> unit <tab> db sha256 <tab> sha_ok <tab> pin shorts <tab> PG verdict <tab> note
-                  PASS (sha_ok=yes, 0 shorts, PG PASS) fills the database sha; anything else is FAIL, to be listed for a hold
+                  PASS (sha_ok=yes, 0 pin shorts, PG PASS, all-layer scan 0 in lanes/SHORT-SCAN.tsv) fills the database sha; anything else is FAIL, to be listed for a hold
   equivalence     EQUIVALENT only with a recorded proof of the counted record or database (lanes/COUNT-LEC-AUDIT.tsv,
                   lanes/LEC-EVIDENCE.tsv  id <tab> verdict  with id = record id or db sha256, >= 12 hex); NOT-EQUIVALENT if one says so;
                   PENDING otherwise.  lanes/EQUIVALENCE-PENDING.tsv lists the pending units and, from
@@ -55,11 +55,15 @@ def layout_marks(lanes):
 
 
 def verified(lanes):
-    """-> {(die, unit): (db sha256, 'PASS' | 'FAIL')}; the last row of a unit wins"""
-    out = {}
+    """-> {(die, unit): (db sha256, 'PASS' | 'FAIL')}; the last row of a unit wins.  PASS also needs an all-layer short scan of that
+    database in lanes/SHORT-SCAN.tsv with 0 and none above 0 (a pin-only sweep alone is not one)."""
+    out, scans = {}, {}
+    for f in _lines(Path(lanes) / "SHORT-SCAN.tsv"):
+        if len(f) >= 2 and len(f[0]) == 64 and scans.get(f[0], "0") == "0":
+            scans[f[0]] = f[1]
     for f in _lines(Path(lanes) / "SIGNED-VERIFIED.tsv"):
         if len(f) >= 6 and len(f[2]) == 64 and HEX.match(f[2]):
-            ok = f[3] == "yes" and f[4] == "0" and f[5] == "PASS"
+            ok = f[3] == "yes" and f[4] == "0" and f[5] == "PASS" and scans.get(f[2]) == "0"
             out[(f[0], f[1])] = (f[2], "PASS" if ok else "FAIL")
     return out
 
@@ -113,7 +117,7 @@ def summary_lines(rows):
     return ("LAYOUT TO BE REPLACED (counted, stands until the replacement records): %d of %d stage 1 (%s)\n" % (len(lay), len(one), _by_die(lay))
             + "EQUIVALENCE PENDING (no recorded proof of the counted record / database): %d of %d stage 1 (%s); NOT-EQUIVALENT %d; "
               "list lanes/EQUIVALENCE-PENDING.tsv\n" % (len(pend), len(one), _by_die(pend), neq)
-            + "SIGNED-FLAG-ONLY units %d: database verified %d, verification FAILED %d, not verified %d\n" % (
+            + "SIGNED-FLAG-ONLY units %d (column signoff_only below: the record itself carries no route evidence): database verified %d, verification FAILED %d, not verified %d\n" % (
                 len(sign), sum(r.get("db_verified") == "PASS" for r in sign), sum(r.get("db_verified") == "FAIL" for r in sign),
                 sum(not r.get("db_verified") for r in sign)))
 

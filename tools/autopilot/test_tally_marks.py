@@ -35,10 +35,15 @@ def test_layout_marks_only_counted_high_and_listed_units(tmp_path):
 
 def test_signed_flag_unit_is_verified_only_on_all_three_checks(tmp_path):
     lanes_dir(tmp_path, SIGNED_VERIFIED="QC\tok\t%s\tyes\t0\tPASS\t\nQC\tshort\t%s\tyes\t2\tPASS\t\nQC\tpg\t%s\tyes\t0\tFAIL\t\n" % (A, B, B))
-    rows = M.apply([row(u, basis="SIGNOFF") for u in ("ok", "short", "pg", "none")], tmp_path)
+    names = ("ok", "short", "pg", "none")
+    rows = M.apply([row(u, basis="SIGNOFF") for u in names], tmp_path)
+    assert [r["db_verified"] for r in rows] == ["FAIL", "FAIL", "FAIL", ""]       # no all-layer scan yet
+    (tmp_path / "SHORT-SCAN.tsv").write_text("%s\t0\tx\n%s\t0\tx\n" % (A, B))
+    rows = M.apply([row(u, basis="SIGNOFF") for u in names], tmp_path)
     assert [r["db_verified"] for r in rows] == ["PASS", "FAIL", "FAIL", ""]
     assert [r["odb_sha256"] for r in rows] == [A, "", "", ""]
-    assert "units 4: database verified 1, verification FAILED 2, not verified 1" in M.summary_lines(rows)
+    text = M.summary_lines(rows)
+    assert "database verified 1, verification FAILED 2, not verified 1" in text and "units 4 (" in text
 
 
 def test_equivalence_pending_without_a_proof_of_this_record_or_database(tmp_path):
@@ -56,9 +61,10 @@ def test_tally_write_has_the_columns_and_the_net_line_keeps_only_unverified_sign
     cache = tmp_path / "c.json"
     cache.write_text(json.dumps({"plans": {"p": {"die": "qwen_kvsys", "plan_types": {"a": None, "b": None}, "signed_types": {"a": [], "b": []}}}}))
     (tmp_path / "lanes" / "SIGNED-VERIFIED.tsv").write_text("KV\ta\t%s\tyes\t0\tPASS\t\n" % A)
+    (tmp_path / "lanes" / "SHORT-SCAN.tsv").write_text("%s\t0\tx\n" % A)
     S.write([], cache, tmp_path, "now")
     head = (tmp_path / "lanes" / "STAGE1-TALLY.tsv").read_text().split("\n")[1].split("\t")
     assert head[:5] == ["die", "unit", "kind", "stage1", "basis"] and head[-3:] == list(M.COLS)
     summary = (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text()
-    assert "NET stage 1 (active four): 1 = 2 - 0 old-stack - 1 signed-flag-only" in summary
+    assert "NET stage 1 (active four): 1 = 2 - 0 old-stack - 1 signed-flag-only unverified" in summary and "includes 1 signed-flag units" in summary
     assert "EQUIVALENCE PENDING" in summary and (tmp_path / "lanes" / "EQUIVALENCE-PENDING.tsv").read_text()
