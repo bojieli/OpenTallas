@@ -931,3 +931,4 @@ db:d9a572df28df/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_st_n3_transit: c
 db:c04a4a3834f6/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_st_n4: counted layout does not fit the die plan pins (missing/moved 0/1028; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
 db:e2f8e18af4f2/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_tile: counted layout does not fit the die plan pins (missing/moved 0/48; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
 db:c0a561e933d7/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_turn_a: counted layout does not fit the die plan pins (missing/moved 2/7; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
+db:ab145e03da3f/	HOLD	KNOWN-DEFECT[C-HIDDEN-MACRO-M3-SHORT]: col_h10_r2__t1__clac068e56: repaired database (cfg7 clock window only) of a layout whose merged-GDS DRC against ot_s81_sstn_base566 has M3/M5 shorts; held until merged DRC passes on this database (COL-CREDIT 12-08)	2026-12-08
