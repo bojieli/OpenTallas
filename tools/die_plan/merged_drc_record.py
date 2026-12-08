@@ -19,6 +19,7 @@ cuts into the core); (4) merged_gds_drc.py run with the real core geometry.  -> 
   ERROR        the check did not finish
 """
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -62,6 +63,15 @@ def nested_non_rom_empty(mgd):
 
 
 def extract(odb, out, mem_gb=48, *, views_only=False):
+    """records that run at once share the core cache: one extracts a directory at a time, the others wait and reuse it"""
+    out = Path(out).resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(str(out) + ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _extract(odb, out, mem_gb, views_only=views_only)
+
+
+def _extract(odb, out, mem_gb, *, views_only):
     out = Path(out).resolve()
     log = out / "extract.log"
     if (out / "views.json").is_file():
