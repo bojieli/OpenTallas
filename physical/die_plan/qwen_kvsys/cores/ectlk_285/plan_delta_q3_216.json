@@ -1,0 +1,19 @@
+{
+ "base": "physical/die_plan/qwen_kvsys/plan_of_record/plan_c.json",
+ "applies_to": "every partition type hard core with module qkd_ectlk_q3 (8 entries, inst ectl_q3)",
+ "set": {
+  "outline_um": [
+   216.0,
+   172.8
+  ],
+  "pins_file": "pins/qkd_ectlk_q3_pins.json"
+ },
+ "was": {
+  "outline_um": [
+   216.0,
+   172.8
+  ],
+  "pins_file": "pins/qkd_ectlk_q3_pins.json"
+ },
+ "note": "NO die change: outline and pins stay; only the SRAM sites move (macro_sites_q3_216.json)."
+}
