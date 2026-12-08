@@ -10886,7 +10886,7 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     install_svc_site_pack(kd, P.name, tn)
     if os.environ.get("OT_GEN_STACK13", "0").strip() == "1":   # OWNER 12-08: THE adopted stack (ASAP7 + 4), per kit at generation
         import stack13
-        stack13.patch(kd, stack13.taps_of(P, tn), os.environ.get("OT_GEN_STACK13_MAX", stack13.DEFAULT_MAX))
+        stack13.patch(kd, stack13.taps_of(P, tn), os.environ.get("OT_GEN_STACK13_MAX", stack13.DEFAULT_MAX), pins=planned_pins)
     if os.environ.get("OT_GEN_STACK14", "0").strip() == "1" and os.environ.get("OT_ALLOW_STACK14") != "1":
         raise SystemExit("gen phys: stack14 is superseded (OWNER 12-08): use OT_GEN_STACK13=1")
     if os.environ.get("OT_GEN_STACK14", "0").strip() == "1":   # OWNER 12-07 14-layer stack, opt-in per kit at generation:

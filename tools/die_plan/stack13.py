@@ -443,8 +443,12 @@ def _rewrite(p, new, ref):
     os.utime(p, (st.st_atime, st.st_mtime))
 
 
-def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES):
+def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):
+    """pins: the die-plan pin records, for a generator that has not written plan_pins.json yet"""
     kit, files = Path(kit), Path(files)
+    if pins is None and not (kit / "plan_pins.json").is_file():
+        # PADSET 12-08: without the pins only plan clock.taps are padded (gen_phys patched before it wrote plan_pins.json)
+        raise ValueError("stack13: no plan_pins.json and no pin records: the die clock / reset tap pads cannot be listed")
     if max_layer not in ("M7", "M8", "M9", "M10", "M11"):
         raise ValueError(f"stack13: max layer {max_layer}: no block signal on M12 or above")
     man = json.loads((files / "stack13.json").read_text())
@@ -476,8 +480,8 @@ def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES):
     _rewrite(rcf, rc + rc_lines(), ref)
     pdn, removed = strip_die_reservation((kit / "pdn.tcl").read_text())
     taps = list(taps)
-    taps += [p for p in clock_pin_points(kit) if not any(abs(p[0] - a) < 0.21 and abs(p[1] - b) < 0.21 for a, b in taps)]
-    resets = [p for p in reset_pin_points(kit) if p not in taps]
+    taps += [p for p in clock_pin_points(kit, pins) if not any(abs(p[0] - a) < 0.21 and abs(p[1] - b) < 0.21 for a, b in taps)]
+    resets = [p for p in reset_pin_points(kit, pins) if p not in taps]
     taps = list(taps) + resets
     pdn += keepout_tcl(m7_straps(pdn), taps, max_layer)
     _rewrite(kit / "pdn.tcl", pdn, ref)
@@ -500,27 +504,31 @@ def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES):
 RESET_PIN_RE = re.compile(r"(^|_)(a?rst|reset)(_?n)?(_|\[|$)|^rst_o", re.I)
 
 
-def reset_pin_points(kit):
-    """(x, y) of the block's reset pins from the kit's plan_pins.json (die plan pin records); [] when the kit has none"""
+def _pins(kit, pins):
+    if pins is not None:
+        return pins
     f = Path(kit) / "plan_pins.json"
     if not f.is_file():
         return []
     d = json.loads(f.read_text())
-    pins = d.get("pins", []) if isinstance(d, dict) else d
+    return d.get("pins", []) if isinstance(d, dict) else d
+
+
+def reset_pin_points(kit, pins=None):
+    """(x, y) of the block's reset pins from the die plan pin records (or the kit's plan_pins.json)"""
+    pins = _pins(kit, pins)
     return [(float(p["x"]), float(p["y"])) for p in pins if RESET_PIN_RE.search(str(p.get("name", "")))]
 
 
 CLOCK_PIN_RE = re.compile(r"^(clk|ck)(_[tc]\d+)?(\[\d+\])?$")
 
 
-def clock_pin_points(kit):
+def clock_pin_points(kit, pins=None):
     """(x, y) of the block's die clock-tap pins: INTERIOR M7 pins clk / clk_tN / clk_cN of plan_pins.json.  KEEPOUT-TAPS 12-08:
     the tap list given to the patch (plan clock.taps) missed up to 424 of 437 of them."""
-    f = Path(kit) / "plan_pins.json"
-    if not f.is_file():
+    pins = _pins(kit, pins)
+    if not pins:
         return []
-    d = json.loads(f.read_text())
-    pins = d.get("pins", []) if isinstance(d, dict) else d
     cfg = (Path(kit) / "config.mk").read_text()
     die = re.findall(r"(?m)^export DIE_AREA\s*=\s*(.*)$", cfg)
     x0, y0, x1, y1 = [float(v) for v in die[-1].split()] if die else (-1e18, -1e18, 1e18, 1e18)

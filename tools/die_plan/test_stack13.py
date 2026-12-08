@@ -174,3 +174,14 @@ def test_the_layer_map_extends_the_one_that_maps_m9_not_an_empty_one():
     base = "<a><layer-map>layer_map()</layer-map><layer-map>layer_map('M9 : 90/0')</layer-map><connection>M9,V9,Pad</connection></a>"
     out = S.build_lyt(base)
     assert "<layer-map>layer_map()</layer-map>" in out and "'M9 : 90/0';'M10 : 110/0'" in out
+
+
+def test_pads_come_from_the_pin_records_and_a_kit_without_them_is_refused(tmp_path):
+    (tmp_path / "config.mk").write_text("export DIE_AREA = 0 0 100 100\n")
+    pins = [dict(name="clk_t0", layer="M7", x=50, y=50), dict(name="rst_n", layer="M7", x=20, y=20), dict(name="clk", layer="M4", x=0, y=5)]
+    assert S.clock_pin_points(tmp_path, pins) == [(50.0, 50.0)] and S.reset_pin_points(tmp_path, pins) == [(20.0, 20.0)]
+    assert S.clock_pin_points(tmp_path) == []
+    with pytest.raises(ValueError, match="no plan_pins.json"):
+        S.patch(tmp_path, [(1.0, 1.0)], files=F)
+    gen = (Path(S.__file__).with_name("gen_phys.py")).read_text()
+    assert "pins=planned_pins)" in gen
