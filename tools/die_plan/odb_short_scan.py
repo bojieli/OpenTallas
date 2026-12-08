@@ -7,7 +7,11 @@ nets in its NEARDRC iterations (FlexDRWorker::initRipUpNetsFromMarkers has no is
 io::Writer::updateDbConn never writes a FIXED net back, so from iteration 23 on "Number of violations" describes a routing that
 is not the one in the database.  This scan reads nothing the router reports.
 
-Shapes: every dbWire shape of every net (segments with their real width and extensions, via enclosures and cuts, patches),
+PIN-SHORT 12-08 (ATTEND / DIE-QC: 9 real M7 pin/pin shorts in 6 records that scanned "shorts 0"): the block's own pin shapes
+(block terminals, DEF PINS) are metal of the pin's net and are scanned like wire.  --pins-only checks ONLY the block pins against
+every other-net shape and pin, holding just the pins in memory (everything else is streamed past them): the fast fleet re-check.
+
+Shapes: every block pin shape, every dbWire shape of every net (segments with their real width and extensions, via enclosures and cuts, patches),
 every special-wire box, and for hard macros (BLOCK masters) the obstructions and pins as placed (a special net against a macro
 is not compared: the power mesh over a macro is the power plan, not a route).  Two shapes on the same layer whose
 intersection has positive area and whose owners differ are an overlap:
@@ -60,6 +64,74 @@ class Shapes:
 
     def count(self):
         return sum(len(a) // 5 for a in self.lay.values())
+
+
+class PinSink(Shapes):
+    """--pins-only: same interface as Shapes, but only pin shapes (add_pin) are kept; every other shape is compared with the kept
+    pins as it arrives and forgotten.  Memory = the block's pins."""
+    BIN = 2000                                     # dbu
+
+    def __init__(self):
+        super().__init__()
+        self.bins = collections.defaultdict(list)  # (layer, bx, by) -> [(x0, y0, x1, y1, owner)]
+        self.hits = collections.defaultdict(set)   # (layer, owner_lo, owner_hi) -> {overlap boxes}
+        self.npins = self.nshapes = 0
+
+    def _check(self, layer, x0, y0, x1, y1, oid):
+        B = self.BIN
+        for bx in range(x0 // B, (x1 - 1) // B + 1):
+            for by in range(y0 // B, (y1 - 1) // B + 1):
+                for a, b, c, d, o in self.bins.get((layer, bx, by), ()):
+                    if o != oid and a < x1 and c > x0 and b < y1 and d > y0:
+                        self.hits[(layer, min(o, oid), max(o, oid))].add((max(a, x0), max(b, y0), min(c, x1), min(d, y1)))
+
+    def add_pin(self, layer, x0, y0, x1, y1, owner_id):
+        if x1 <= x0 or y1 <= y0:
+            return
+        self._check(layer, x0, y0, x1, y1, owner_id)
+        self.npins += 1
+        B = self.BIN
+        for bx in range(x0 // B, (x1 - 1) // B + 1):
+            for by in range(y0 // B, (y1 - 1) // B + 1):
+                self.bins[(layer, bx, by)].append((x0, y0, x1, y1, owner_id))
+
+    def add(self, layer, x0, y0, x1, y1, owner_id):
+        if x1 <= x0 or y1 <= y0:
+            return
+        self.nshapes += 1
+        self._check(layer, x0, y0, x1, y1, owner_id)
+
+    def count(self):
+        return self.npins + self.nshapes
+
+    def report(self, dbu=1000, max_list=2000):
+        def mac(i):
+            return self.owners[i].startswith("inst:")
+
+        def pin_net(i):
+            p = self.owners[i].split(":", 3)
+            return p[3] if len(p) == 4 and p[2] == "PIN" else None
+        sites = []
+        for (layer, p, o), boxes in sorted(self.hits.items()):
+            if mac(p) or mac(o):                    # a block pin against a macro shape: as in scan(), "macro" class
+                m, n = (p, o) if mac(p) else (o, p)
+                if n in self.special or pin_net(m) == self.owners[n]:
+                    continue
+                cls = "macro"
+            else:
+                cls = "net"
+            for b in merge_boxes(boxes):
+                sites.append(dict(cls=cls, layer=layer, a=self.owners[p], b=self.owners[o], bbox_um=[round(v / dbu, 4) for v in b],
+                                  w_nm=round((b[2] - b[0]) * 1000 / dbu), h_nm=round((b[3] - b[1]) * 1000 / dbu)))
+        net = [x for x in sites if x["cls"] == "net"]
+        mc = [x for x in sites if x["cls"] == "macro"]
+        return dict(schema=SCHEMA, mode="pins-only", shapes=self.count(), pin_shapes=self.npins, shorts=len(net),
+                    short_pairs=len({(x["a"], x["b"]) for x in net}), macro_overlaps=len(mc), per_layer={}, sites=net[:max_list],
+                    macro_sites=mc[:max_list], truncated=len(net) > max_list or len(mc) > max_list)
+
+
+def add_pin_shape(S, layer, x0, y0, x1, y1, owner_id):
+    getattr(S, "add_pin", S.add)(layer, x0, y0, x1, y1, owner_id)
 
 
 def layer_overlaps(a, same=None):
@@ -182,12 +254,12 @@ def place_rect(inst, x0, y0, x1, y1):
     return (bb.xMin() + min(a[0], b[0]), bb.yMin() + min(a[1], b[1]), bb.xMin() + max(a[0], b[0]), bb.yMin() + max(a[1], b[1]))
 
 
-def load_odb(path, macro=True, special=True):
+def load_odb(path, macro=True, special=True, S=None):
     import odb
     db = odb.dbDatabase.create()
     odb.read_db(db, path)
     block = db.getChip().getBlock()
-    S = Shapes()
+    S = Shapes() if S is None else S
     via_cache = {}
 
     def via_boxes(v):
@@ -217,11 +289,17 @@ def load_odb(path, macro=True, special=True):
     # ROUTED WIRE (never PG special wire, never a macro shape) touches it}, and the metal layers the block's own pins are on
     wire_layers = {}
     pin_layers = set()
-    for bt in block.getBTerms():
+    stats["block_pin_shapes"] = 0
+    for bt in block.getBTerms():                 # the block's own pin metal belongs to the pin's net (PIN-SHORT 12-08)
+        bn = bt.getNet()
+        oid = S.owner(bn.getName() if bn is not None else "<pin>" + bt.getName())
         for bp in bt.getBPins():
             for b in bp.getBoxes():
                 if b.getTechLayer() is not None:
-                    pin_layers.add(b.getTechLayer().getName())
+                    ln = b.getTechLayer().getName()
+                    pin_layers.add(ln)
+                    add_pin_shape(S, ln, b.xMin(), b.yMin(), b.xMax(), b.yMax(), oid)
+                    stats["block_pin_shapes"] += 1
     path, pshape, itr, dec = odb.dbWirePath(), odb.dbWirePathShape(), odb.dbWirePathItr(), odb.dbWireDecoder()
     for net in block.getNets():
         stats["nets"] += 1
@@ -320,17 +398,46 @@ def read_tech_lef(path):
     return width, vias, ltype
 
 
-def load_def(lines, tech_lef, special=True):
+def def_pin_rects(tokens):
+    """one DEF PINS entry (token list from '-' to ';') -> (net, [(layer, x0, y0, x1, y1)]) placed, all ports"""
+    net = tokens[tokens.index("NET") + 1] if "NET" in tokens else "<pin>" + tokens[1]
+    out, rects, i, n = [], [], 0, len(tokens)
+
+    def place(x, y, o):
+        for ly, a, b, c, d in rects:
+            pts = []
+            for px, py in ((a, b), (c, d)):
+                pts.append({"N": (px, py), "S": (-px, -py), "FN": (-px, py), "FS": (px, -py), "W": (-py, px), "E": (py, -px),
+                            "FW": (py, px), "FE": (-py, -px)}[o])
+            (ax, ay), (bx, by) = pts
+            out.append((ly, x + min(ax, bx), y + min(ay, by), x + max(ax, bx), y + max(ay, by)))
+    while i < n:
+        k = tokens[i]
+        if k == "LAYER":
+            j = tokens.index("(", i)
+            rects.append((tokens[i + 1], int(tokens[j + 1]), int(tokens[j + 2]), int(tokens[j + 5]), int(tokens[j + 6])))
+            i = j + 8
+        elif k in ("PLACED", "FIXED", "COVER") and i + 5 < n and tokens[i + 1] == "(":
+            place(int(tokens[i + 2]), int(tokens[i + 3]), tokens[i + 5])
+            rects = []
+            i += 6
+        else:
+            i += 1
+    return net, out
+
+
+def load_def(lines, tech_lef, special=True, S=None):
     """NETS (+ SPECIALNETS) routing of a DEF as rectangles.  Regular wires: the layer's width (the net's NONDEFAULTRULE /
     TAPERRULE width when one applies), half-width extension at both ends unless the point gives one; RECT patches; vias from the
     DEF VIAS section (fixed RECT vias and VIARULE-generated ones) and the technology LEF.  Special wires: their own width, no
     extension.  -> (Shapes, dbu, stats, design name).  A via with no definition is counted in stats['unknown_vias']: such a
     scan is incomplete and says so."""
     lw, lvias, ltype = read_tech_lef(tech_lef)
-    S = Shapes()
+    S = Shapes() if S is None else S
     dbu, name = 1000, ""
-    stats = dict(nets=0, wired=0, fixed_wired=0, special=0, macros=0, unknown_vias=0, odd_segments=0)
+    stats = dict(nets=0, wired=0, fixed_wired=0, special=0, macros=0, unknown_vias=0, odd_segments=0, block_pin_shapes=0)
     vias, width, ndr = {}, {}, {}
+    pin_entry = []
     sect = None
     state = dict(net=None, oid=None, rule=None, fixed=False)
     unknown = {}
@@ -452,6 +559,8 @@ def load_def(lines, tech_lef, special=True):
                 sect = "VIAS"
             elif ln.startswith("NONDEFAULTRULES "):
                 sect = "NDR"
+            elif ln.startswith("PINS "):
+                sect = "PINS"
             elif ln.startswith("SPECIALNETS "):
                 sect = "SNETS"
                 state.update(net=None, oid=None)
@@ -464,6 +573,18 @@ def load_def(lines, tech_lef, special=True):
             continue
         t = ln.split()
         if not t:
+            continue
+        if sect == "PINS":
+            if t[0] == "-":
+                pin_entry = []
+            pin_entry += t
+            if t[-1] == ";":
+                net, rects = def_pin_rects(pin_entry)
+                oid = S.owner(net)
+                for ly, a, b, c, d in rects:
+                    add_pin_shape(S, ly, a, b, c, d, oid)
+                    stats["block_pin_shapes"] += 1
+                pin_entry = []
             continue
         if sect == "VIAS":
             if t[0] == "-":
@@ -553,6 +674,7 @@ def main(argv):
     ap.add_argument("--max-list", type=int, default=2000)
     ap.add_argument("--no-macro", action="store_true")
     ap.add_argument("--no-special", action="store_true")
+    ap.add_argument("--pins-only", action="store_true", help="block pins against every other-net shape and pin only (low memory)")
     ap.add_argument("--min-wired-frac", type=float, default=0.0, help="exit 3 when fewer than this share of the nets have a wire")
     ap.add_argument("--allow-unrouted", action="store_true", help="scan a database with 0 wired nets (power grid only); recorded")
     a = ap.parse_args(argv)
@@ -562,15 +684,19 @@ def main(argv):
             S, dbu, stats, name = load_rects(a.rects), a.dbu, {}, a.rects
         elif a.deff:
             fh = sys.stdin if a.deff == "-" else open(a.deff, errors="replace")
-            S, dbu, stats, name = load_def(fh, a.tech_lef, special=not a.no_special)
+            S, dbu, stats, name = load_def(fh, a.tech_lef, special=not a.no_special, S=PinSink() if a.pins_only else None)
         elif a.db:
-            S, dbu, stats, name = load_odb(a.db, macro=not a.no_macro, special=not a.no_special)
+            S, dbu, stats, name = load_odb(a.db, macro=not a.no_macro, special=not a.no_special, S=PinSink() if a.pins_only else None)
         else:
             ap.error("DB.odb or --rects FILE")
         t1 = time.time()
         if not S.count():
             raise ValueError("no routed shape read from %s: nothing was scanned" % (a.db or a.deff or a.rects))
-        rep = scan(S, dbu=dbu, max_list=a.max_list)
+        if a.pins_only and a.rects:
+            raise ValueError("--pins-only needs a database or DEF")
+        if a.pins_only and not stats.get("block_pin_shapes"):
+            raise ValueError("no block pin shape read: nothing was checked")
+        rep = S.report(dbu=dbu, max_list=a.max_list) if a.pins_only else scan(S, dbu=dbu, max_list=a.max_list)
     except Exception as exc:  # noqa: BLE001 - a scan that did not run must never read as zero shorts
         print("ODB_SHORT_SCAN FAILED %s: %s" % (type(exc).__name__, exc), flush=True)
         import traceback
