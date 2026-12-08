@@ -103717,3 +103717,21 @@ FAILED [AUTOPILOT 5c1ef068c73b] 2026-12-08 06:14:53 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 06:21 PST WATCH [ac2watch, epyc9] /srv/opentallas-scratch2/claude/SIGN-QC-HEAD/cl94/gen/cbx_q10__cl94a12200_h/s2close: ended-no-json
 - 2026-12-08 06:21 PST DIED [QC-STAGE] ot-run otrun-tolerant-swine-3852515 on tolerant-swine: rc=78 after 3 s, ended 06:21:05, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-STAGE/hc1i3/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205 | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/kit-store/snaps
 - 2026-12-08 06:21 PST STATE [KV owner] hub_Wi deeper credits (COORD ask): NOT added. The 4-credit depth and its buffers are inside the hard hr cores (KV-RTL: needs core re-harden), so it is not a parent-file change. Rough estimate, arithmetic not measurement: restoring about 0.57 words/cycle needs depth about 8 (4/0.57 = 7-cycle round trip today, 9 to 13 with the stages), i.e. +4 words of buffer per channel, order 30-40k flops across the 13 channels (inferred from KV-RTL 14.5k stage flops) plus a re-harden of each credit endpoint core.
+## Second pass 12-08 (units unlinted before, recovered exports by sha256, plan geometry with core LEF pins, rebuilt examples)
+```
+die  units  with_database  gap_checked  gap_FAIL  fail_counted  leg_checked  long_reset  long_data
+S81  473  383  382  180  75  382  153  310
+HEAD  32  25  25  1  0  25  6  11
+QC  195  157  157  21  21  157  58  109
+KV  177  78  76  39  11  78  49  60
+```
+Coverage by method:
+S81 {'database': 382, 'plan+LEF': 28, 'UNCHECKED': 46, 'unchecked-core': 45, 'plan type, no hard core (nothing to check)': 17, 'unchecked-type': 1}
+HEAD {'database': 25, 'plan type, no hard core (nothing to check)': 6, 'UNCHECKED': 1, 'unchecked-core': 1}
+QC {'database': 157, 'UNCHECKED': 38, 'unchecked-core': 38}
+KV {'UNCHECKED': 78, 'unchecked-core': 78, 'database': 78, 'plan type, no hard core (nothing to check)': 1, 'plan+LEF': 20}
+Not checked: hard-core designs with no database on any build host (exports not on the hosts; the archive hosts were not accessed) and one
+type. Macro-free plan types have no gap to check, and their legs and clumps are unchecked. PLAN-DEMAND-CHANNEL uses every LEF signal pin
+(upper bound) and plan positions only. Rebuilt examples: PD-LINT-REBUILT.tsv (a newer database is a rebuild only where macros moved).
+Second notes: evidence/PD-LINT/notes2/<lane>.md.
+- 2026-12-08 06:22 PST DIED [QC-STAGE] ot-run otrun-tolerant-swine-3873639 on tolerant-swine: rc=78 after 3 s, ended 06:21:50, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-STAGE/hc1i3/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205 | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/kit-store/snaps
