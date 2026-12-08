@@ -691,8 +691,9 @@ def run_one(u, units):
         except Exception as e:  # noqa: BLE001 - never a gate
             print("MDRC exact builds not staged for %s: %s: %s" % (u["element"], type(e).__name__, e), flush=True)
     # MDRC-FIX 12-06: merged DRC is stage 3 and must not compete with stage-1 routes: normal ot-run priority (the empty
-    # OT_RUN_PRIO_ENV also stops ot-run from classing it die-level by name) and OT_HEAVY_STAGE=3 for low container CPU shares
-    cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_HEAVY_STAGE=3 OT_MDRC_NET_WITNESS=1 "
+    # OT_RUN_PRIO_ENV also stops ot-run from classing it die-level by name).  OWNER 12-08: stage 2 / 3 runs get the same CPU
+    # shares as builds: OT_HEAVY_STAGE=1 keeps ot-heavy-docker from lowering them to 128
+    cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_HEAVY_STAGE=1 OT_MDRC_NET_WITNESS=1 "
            "python3 -I %s/tool/merged_drc_record.py --need-all-cores --landing-check --odb %s/6_final.odb %s--cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
            % (HOST, WORK, WORK, base, "--def %s/%s " % (base, dfile) if present(u["dir"], dfile) else "", WORK, WORK, WORK, name, exact))
     # no deadline on the run: dropping the ssh would leave the job running and release the claim

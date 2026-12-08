@@ -57,7 +57,7 @@ def test_live_record_is_reattached_not_resubmitted(monkeypatch):
     assert Q.run_one(UNIT, []) == {"verdict": "PASS"}
 
 
-def test_new_run_is_low_priority_without_deadline(monkeypatch):
+def test_new_run_is_normal_priority_without_deadline(monkeypatch):
     hosts(monkeypatch, {Q.HUB: [""], Q.HOST: [""]})
     monkeypatch.setattr(Q, "push", lambda *a: None)
     monkeypatch.setattr(Q, "core_exports", lambda *a, **k: {})
@@ -69,5 +69,5 @@ def test_new_run_is_low_priority_without_deadline(monkeypatch):
     assert Q.run_one(UNIT, []) == {"verdict": "PASS"}
     (cmd, kw), = calls
     assert "--priority" not in cmd and "OT_RUN_PRIO_ENV= ot-run " in cmd
-    assert "-- env OT_HEAVY_STAGE=3 " in cmd
+    assert "-- env OT_HEAVY_STAGE=1 " in cmd          # OWNER 12-08: build CPU shares
     assert "timeout" not in kw
