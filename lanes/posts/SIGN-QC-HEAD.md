@@ -65,3 +65,4 @@
 - 2026-12-08 08:49 PST sle_fw_v2__cl6740750e bbd3ae91: carry conditions met (fresh check_drc added 0, opens 0); COUNT-DIRECT added.
 - 2026-12-08 08:51 PST slw_fw_v1__clf51c11d8__cl592e3d37 eedf6820: fresh check_drc 1663/1663, added 0, opens 0; own-kit SIGNED TT +1.76 FF +4.14, unconstrained 0; COUNT-DIRECT added.
 - 2026-12-08 08:57 PST slw_fw_v1 eedf6820: COUNT-DIRECT row withdrawn pending ruling. DIE-QC: strap_ca_k_sc_wi[4] cannot be tied on the die (no free M4 path; sl_W0_fw, sl_W2_fw, sl_W4_fw); other 105 straps tie in a static plan not yet applied. Timing and DRC results unchanged.
+- 2026-12-08 09:06 PST slw_fw_v1 eedf6820: DIE-QC named a die-level tie for strap_ca_k_sc_wi[4]; COUNT-DIRECT row restored; open die obligation (owner DIE-QC) in evidence/SIGN-QC-HEAD/die_obligation_slw_fw_strap.txt.

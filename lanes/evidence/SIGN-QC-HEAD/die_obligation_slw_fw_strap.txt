@@ -1,0 +1,6 @@
+OPEN DIE OBLIGATION (opened 2026-12-08 09:06 PST; COORD ruling (a), 12-08). Owner: DIE-QC. The QC die check FAILS until this is closed.
+Unit: slw_fw_v1__clf51c11d8__cl592e3d37, database eedf68201d98. Instances: sl_W0_fw, sl_W2_fw, sl_W4_fw.
+Pin: strap_ca_k_sc_wi[4]. Method (DIE-QC, no block rebuild): on the pin's own M4 net about 38 um inside the block, M4 stub, VIA45, M5, VIA56, M6, VIA67 to the block M7 stripe (VSS at sl_W0_fw, sl_W2_fw; VDD at sl_W4_fw).
+Checked by DIE-QC statically against eedf6820 geometry only; not on a routed die, no check_drc.
+Plan file: tools/die_plan/qc_strap_extra_ties.json (main b0c96805529). Other 105 straps per instance: static tie plan, not yet applied.
+Check: strap_tie.py plan --extra tools/die_plan/qc_strap_extra_ties.json, then STRAP_CHECK=<tied die.odb> openroad -python -exit tools/die_plan/strap_tie.py (FAIL while any strap_* pin is not on VDD/VSS).
