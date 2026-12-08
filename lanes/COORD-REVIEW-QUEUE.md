@@ -106529,3 +106529,15 @@ FAILED [AUTOPILOT 24174d96762f] 2026-12-08 11:41:07 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc8 kit - stage 0.0 h job 4.2 h: no stage log, cpu idle 0.0 cores, job 4.2 h (hung)
   NO-PROGRESS epyc13 hgtile - stage 0.0 h job 1.4 h: no stage log, cpu idle 0.0 cores, job 1.4 h (hung)
 - 2026-12-08 11:52 PST [S81-WIDEN-BIND kit watch] FAIL=7 placing=1 prep:=10 route=12  :: leaf__t26[prep: IO_FAIL live=0] leaf__t40__cl86ea32b3__sid5S[prep: IO_FAIL live=0] leaf__t47[prep: IO_FAIL live=0] leaf__t54__cl706d9749[prep: IO_FAIL live=0] leaf__t6[prep: IO_FAIL live=0] leaf__t73[prep: IO_FAIL live=0] leaf__t44__clf4ea6d4b[3_2_place_iop.odb IO_FAIL live=1] 
+## 12-08 FINAL (cutoff 19:45 UTC). Hard modules bound by each die plan (SRAM/ROM/PHY macros excluded)
+| die | bound | checked | clean (LEC / co-sim only / declared) | confirmed | suspect | not checked |
+| S81 | 69 | 59 | 46 (16/29/1) | 10 | 3 | 10 |
+| HEAD | 5 | 4 | 1 (1/0/0) | 0 | 3 | 1 |
+| QC | 69 | 53 | 44 (12/31/1) | 0 | 9 | 16 |
+| KV | 82 | 66 | 63 (16/47/0) | 1 | 2 | 16 |
+CONFIRMED S81: sx_hrow (function, S81-SVC re-harden running); eng_rr_h0 (netlist lacks the RE-FORM stage parents have; control EQUIVALENT); su_smc, su_smd_fold2, su_sml_fold2, su_smr, svc_merge_h4 (+2 cycle pin stages, parents lack them, no core_latency declared; parent impact not benched); cfg7_seq (stale LEF+GDS); gunit_l5, hcpost_lane_pr (stale LEF pins).
+CONFIRMED KV: qkd_ectlk_q0 (LEC NOT EQUIVALENT; cause unknown).
+SUSPECT: S81 eng_rr_e, coll_lane_e/w_safe8_ntf; HEAD elemA, elemB (co-sim differs; sources hand-assembled), lep_pair (LEF rst_n position vs counted db); QC 7 station cores (r_d differs; proof leaves 154 points), s8x_btab/prog (no LEF/lib in plan); KV hr_cdc_ci, hr_cdc_hi.
+NOT CHECKED: mostly my kits could not assemble the sources (not a verdict on the core). lnland_nst: no RTL in the die tree (parents elaborate a stub). Lists: lanes/evidence/CORE-DEFINES/final_{S81,HEAD,QC,KV}.json; key proofs in lec/. S81 vn_b and kp4 runs were still paused at cutoff; I stopped my remaining jobs.
+Tool on main dbe314cbb6d0 (tools/die_plan/core_record_*.py).
+OWNERS ASKED: S81-SVC (SU stages; sx_hrow already); die-view recut for cfg7_seq, gunit_l5, hcpost_lane_pr (suggest DIE-S81-KV, NOT messaged); eng_rr_h0 rebuild (S81 eng owner, none named); qkd_ectlk_q0 (KV owner, none messaged).
