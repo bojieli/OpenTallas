@@ -102281,3 +102281,30 @@ FAILED [AUTOPILOT b039d3044527] 2026-12-08 03:40:23 PST AUTOPILOT -> KIT-WAVE-3:
 - 03:51 PST t70 stage-1 record: ROUTED, router DRC 3, shorts 0, PG PASS. t40comb global placement 1.33x HPWL (limit 1.3): resumed with OT_GPL_HPWL_RATIO 1.5. t46grow dead: grown macros sit on landing bands (hand growth is not valid without re-siting riders), dropped.
 - 2026-12-08 03:51 PST RST-FOLLOWUP 4a [KV-AREA-RST] hub_Wi checked against its kit (intel2 KV-DISPATCH/s14r/kv3_hub_Wi, plan 68715c70421c): 140 of 140 staged flop positions inside kit_plan reserved sites and inside reserved_sites.tcl blockages (176 rects), 0 outside. No unchanged type needs a new site (plan/kit-file check; no routed DEF read).
 - 2026-12-08 03:52 PST DIED [token-ds-v6-retime-1126] ot-run oth-ubuntu-2146041-1796727944 on outgoing-giraffe: rc=1 after 2801 s, ended 11:52:19, log none, cmd: --hosts epyc8 --no-spill --mem 24 --threads 2 --dir /srv/opentallas-scratch2/claude/token-ds-v6-retime-1126/formg2e_1201/formg2f_calendar -- | class=NO-LOG cause=rc 1 after 2801 s: no log at none (the job named no log; stdout/stderr were not files); job log tail: ./full_gate_combined_1208/otrun.log: TAP-LIMIT-INFO ot_s81sl_leaf__t40__cl86ea32b3__sid5S: grid+explicit tap clk_t32 load=1106/1000, radius=56.008/200.0, empty=False (info: not blocking; routed timing decides) ./full_gate_combined_1208/otru
+- 2026-12-08 03:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-08 03:52 PST: 319 running jobs, PROGRESSING 286, PLATEAU 1, SLOW 6, NO-PROGRESS 26 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 slw_hc2__cla3497502__cl16607c7a s2close.queue stage 13.0 h job 13.0 h: no new meaningful log line for 13.0 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/efca7a458649/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 ot_v41_bf_col3_c macros_only.clip stage 7.4 h job 8.0 h: empty log, cpu idle (hung)
+  NO-PROGRESS epyc10 ot_s81hd_elemA_cv macros_only.clip stage 7.4 h job 8.1 h: empty log, cpu idle (hung)
+  NO-PROGRESS epyc10 ot_qkh_recip_leaf__922bf01f merged_4 stage 6.5 h job 8.4 h: last event 1.7 h ago, log write 1.7 h ago (215 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 dsdv_slice_lepw_mu_LP__t2-route-renewed-glider-2535403-1796624424 dump stage 5.9 h job 5.9 h: last event 2.1 h ago, log write 2.1 h ago (16 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h10_r2__t1__cl1f5d6c2a__pv16277ca6 stage1 stage 5.9 h job 11.7 h: last event 5.7 h ago, log write 5.7 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h10_r2__t1__cl99efd374__pv4c1f67ff stage1 stage 5.8 h job 11.6 h: last event 5.6 h ago, log write 5.5 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r2__t1__clce45cab5__pvb3f647ea abstract_exact stage 5.7 h job 11.6 h: last event 5.5 h ago, log write 5.5 h ago (7 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r2__t1__clce45cab5__pvdc7d4221 dump stage 5.5 h job 5.5 h: last event 5.5 h ago, log write 5.5 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 sta_cland_w1081_e_s18 parent_only.clip stage 5.4 h job 8.1 h: empty log, cpu idle (hung)
+  NO-PROGRESS epyc10 ot_s81hd_elemA_cv macros_only.clip stage 5.4 h job 8.2 h: empty log, cpu idle (hung)
+  NO-PROGRESS epyc14 dsfd_bf_front_roots__cf4bae45 extract stage 5.4 h job 5.4 h: last event 5.4 h ago, log write 5.4 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4 4_1_cts stage 5.4 h job 5.5 h: last event 5.4 h ago, log write 5.4 h ago (6 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pvc25aad1b 5_2_route stage 5.2 h job 8.6 h: last event 5.2 h ago, log write 5.2 h ago (42 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 kv3_hgi_v7 2_1_floorplan stage 4.9 h job 5.0 h: last event 4.8 h ago, log write 4.8 h ago (1328 lines), cpu idle (hung)
+  NO-PROGRESS intel2 col_h9_r1__t1__cl49d7a23e__pv6c1e320a 5_2_route stage 3.1 h job 5.4 h: last event 1.7 h ago, log write 1.7 h ago (44 lines), cpu idle (hung)
+  NO-PROGRESS intel2 col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3 5_2_route stage 3.1 h job 5.4 h: last event 1.7 h ago, log write 1.7 h ago (44 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 ot_s81sl_kv_leaf__t1 dump stage 2.9 h job 2.9 h: last event 2.9 h ago, log write 2.9 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r1__t1__cl49d7a23e__pv11c696bc dump stage 2.5 h job 2.5 h: last event 2.5 h ago, log write 2.5 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 kv3_hgi_v2__cl2862d491 port_bind stage 2.1 h job 2.1 h: last event 2.1 h ago, log write 1.7 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 4bf82ec6fef2 dump stage 1.6 h job 1.6 h: last event 1.6 h ago, log write 1.6 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS intel2 kv3_hub_Ei 3_5_place_dp stage 1.4 h job 9.3 h: last event 1.3 h ago, log write 1.3 h ago (129 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 ot_s81sl_leaf__t35 - stage 0.0 h job 2.2 h: no stage log, cpu idle 0.0 cores, job 2.2 h (hung)
+  NO-PROGRESS epyc9 dsdv_slice_lepe_nh_mus_LP__t1 - stage 0.0 h job 1.1 h: no stage log, cpu idle 0.0 cores, job 1.1 h (hung)
+  NO-PROGRESS epyc14 ot_s81sl_leaf__t30 - stage 0.0 h job 1.7 h: no stage log, cpu idle 0.0 cores, job 1.7 h (hung)
+  NO-PROGRESS epyc14 ot_s81sl_leaf__t30 - stage 0.0 h job 1.7 h: no stage log, cpu idle 0.0 cores, job 1.7 h (hung)
