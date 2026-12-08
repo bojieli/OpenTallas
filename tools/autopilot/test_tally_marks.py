@@ -82,3 +82,14 @@ def test_a_row_cites_the_unheld_record_not_the_held_one(tmp_path):       # 12-08
     items[1].update(short_scan="PASS", power="POWERED")
     assert {r["unit"]: r for r in S.tally(items, cache, held=({held_rec[:12]}, set()))}["a"]["basis"] == S.EVIDENCE
     assert rows["b"]["outline"] == "CITES-HELD-RECORD"                   # nothing else to cite: said, not hidden
+
+
+def test_a_pin_short_hold_leaves_the_routed_tier_without_a_sidecar_row(tmp_path):      # 12-08: CFG7 open clock
+    import routed_tier as T
+    (tmp_path / "lanes").mkdir()
+    (tmp_path / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text(
+        "db:%s/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: PIN-SHORT: x: ODB %s open clock\td\n" % (A[:12], A))
+    held = T.known_short_ids(tmp_path)
+    res = dict(record="r" * 64, odb_sha256=A, routed=True, routed_drc=True, routed_timing=True, signed_off=False, tier="ROUTED", reason="")
+    T.drop_known_short(res, held, {})
+    assert res["routed"] is False

@@ -260,7 +260,8 @@ def in_current_plan(die, element, names):
 
 
 # 12-07: an export routed above its kit's layer ceiling, or one its owner superseded, counts in no routed tier either
-NEVER_ROUTED_HOLDS = ("KNOWN-DEFECT[C-ROUTE-ABOVE-LAYER]", "KNOWN-DEFECT[C-SUPERSEDED-EXPORT]")
+NEVER_ROUTED_HOLDS = ("KNOWN-DEFECT[C-ROUTE-ABOVE-LAYER]", "KNOWN-DEFECT[C-SUPERSEDED-EXPORT]",
+                      "KNOWN-DEFECT[C-ROUTE-DRC-REAL]: PIN-SHORT")      # 12-08: the hold itself, not only a sidecar scan row (CFG7 open clock)
 
 
 def known_short_ids(coord):
@@ -277,6 +278,9 @@ def known_short_ids(coord):
         elif f[1].strip() == "HOLD" and f[2].lstrip().startswith(NEVER_ROUTED_HOLDS):
             recs |= set(re.findall(r"\brecord ([0-9a-f]{12,64})\b", f[2]))
             odbs |= set(re.findall(r"\bODB ([0-9a-f]{12,64})\b", f[2]))
+            key_recs, key_odbs = MG.key_ids(f[0])
+            recs |= key_recs
+            odbs |= key_odbs
     return recs, odbs
 
 
