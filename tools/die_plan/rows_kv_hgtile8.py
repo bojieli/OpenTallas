@@ -13,6 +13,7 @@ Rules (by geometry, no instance names):
   Landing macros stand off die sides and cores, never between head pin faces.  Soft seats move with the core they stand next to.
 Default adds feed-through / station registers so no in-type hop exceeds 405 um; --keep-counts keeps every count (netlist kept).
 With --tools (a full plan): die hops > 405 um get stations (rows_kv_hgstrip.refit_insert) and the latency table is re-derived.
+A station / feed-through bank over 500 bits with plan sites is seated as a 100 um band, rows half used, 15 um off every macro.
 Kit inputs: REPORT.tcl.d/<type>.tcl = die clock / reset repeater bays and head face bands (never over a plan landing area).
 """
 import copy
@@ -783,6 +784,84 @@ def inset_parts(t):
     return t
 
 
+WIDE_BITS = 500               # a station bank of more bits than this is seated as a spread band
+BAND_UM = 100.0               # its extent across the bus direction
+BAND_PIN_UM = 15.0            # clear of every macro (pin faces)
+SITE_W, ROW_H, GRID0 = 0.054, 0.27, 4.32
+
+
+def band_sites(t, centre, bits, horizontal, taken, strips, cell=(1.404, 0.27)):
+    """`bits` legal cell sites around `centre`, spread BAND_UM across the bus direction with every row at most half used
+    (column pitch = two cells), on the kit site / row grid, BAND_PIN_UM off every macro and out of the die clock strips.
+    taken = set of (column, row) cells of the type already used.  Sites are returned ordered across the bus."""
+    W, H = t["outline_um"]
+    cw, ch = cell
+    pitch = round(2 * cw / SITE_W) * SITE_W
+    boxes = [box(c) for c in t["hard_cores"]] + parts_of(t)
+    cx = GRID0 + round((centre[0] - GRID0) / pitch) * pitch
+    cy = GRID0 + round((centre[1] - GRID0) / ROW_H) * ROW_H
+
+    def free(i, j):
+        x, y = cx + i * pitch, cy + j * ROW_H
+        if x < GRID0 or x + cw > W - GRID0 or y < GRID0 or y + ch > H - GRID0:
+            return None
+        if any(x + cw > b[0] - BAND_PIN_UM and x < b[2] + BAND_PIN_UM and y + ch > b[1] - BAND_PIN_UM and y < b[3] + BAND_PIN_UM for b in boxes):
+            return None
+        if any(x + cw > a and x < b for a, b in strips):
+            return None
+        key = (int(round((x - GRID0) / pitch)), int(round((y - GRID0) / ROW_H)))
+        return None if key in taken else (round(x, 4), round(y, 4), key)
+    half = int(BAND_UM / 2 / (ROW_H if horizontal else pitch))
+    got = []
+    for ring in range(0, 4000):                           # lanes of the band, nearest the station first
+        for side in ((0,) if ring == 0 else (ring, -ring)):
+            for k in range(-half, half + 1):
+                q = free(side, k) if horizontal else free(k, side)
+                if q:
+                    got.append(q)
+                    taken.add(q[2])
+                    if len(got) == bits:
+                        break
+            if len(got) == bits:
+                break
+        if len(got) == bits:
+            break
+    if len(got) < bits:
+        raise ValueError(f"hgtile8: no room for a {bits}-bit band at {centre}")
+    got.sort(key=(lambda q: (q[1], q[0])) if horizontal else (lambda q: (q[0], q[1])))
+    return [[q[0], q[1]] for q in got]
+
+
+def spread_banks(t, strips):
+    """every station / feed-through bank wider than WIDE_BITS that the plan seats (explicit sites, or a feed-through slot) becomes
+    a spread band at each of its stages.  -> report rows.  Banks the kit seats itself are listed with sites = 0."""
+    taken, rows = set(), []
+    for k, st in enumerate(t.get("internal_stations") or []):
+        groups = st.get("bit_sites_um")
+        bits = len(groups[0]) if groups else int(st.get("bits") or 0)
+        if bits <= WIDE_BITS:
+            continue
+        if not groups or len(groups) != len(st.get("regs_um") or []):
+            rows.append(dict(bank=f"internal_stations[{k}]", bits=bits, stages=len(st.get("regs_um") or []), sites=0, note="kit-seated (no plan sites)"))
+            continue
+        hor = abs(st["to_um"][0] - st["from_um"][0]) >= abs(st["to_um"][1] - st["from_um"][1])
+        cell = tuple(st.get("bit_site_cell_um") or (1.404, 0.27))[:2]
+        st["bit_sites_um"] = [band_sites(t, st["regs_um"][j], bits, hor, taken, strips, cell) for j in range(len(groups))]
+        rows.append(dict(bank=f"internal_stations[{k}]", bits=bits, stages=len(groups), sites=bits * len(groups), horizontal=hor))
+    for f in t.get("ft_slots") or []:
+        bits = int(f.get("width") or 0)
+        regs = f.get("regs_um") or []
+        if bits <= WIDE_BITS or len(regs) < 2:
+            continue
+        hor = f.get("in_face", "W") in "EW"
+        cell = tuple(f.get("bit_site_cell_um") or (1.404, 0.27))[:2]
+        seats = bits + 1                                  # schema: width + 1 payload / epoch sites per stage
+        f["bit_sites_um"] = [band_sites(t, regs[j], seats, hor, taken, strips, cell) for j in range(1, len(regs))]
+        f["bit_site_cell_um"] = list(cell)
+        rows.append(dict(bank="ft_slots." + f["name"], bits=bits, stages=len(regs) - 1, sites=seats * (len(regs) - 1), horizontal=hor))
+    return rows
+
+
 def retile(t0, keep):
     """-> (new type, report)"""
     t = inset_parts(t0)
@@ -919,6 +998,9 @@ def main(argv):
         die_refit(plan, base_plan, set(types), tools, die)
         print("KV_HGTILE8 die refit", json.dumps({k: die.get(k) for k in ("hops_over_final", "lanes_cycles_added_total", "ft_slots_stations_changed")})[:900],
               "rounds", [(r["lanes_over"], r.get("stations_inserted")) for r in die.get("refit_rounds", [])], flush=True)
+    for tn in types:                                  # after the die refit (it drops the sites of a slot it changes)
+        out[tn]["wide_banks"] = spread_banks(plan["partition_types"][tn], [(a, b) for _, a, b in out[tn]["strips_um"]])
+    print("KV_HGTILE8 wide banks", json.dumps(out[types[0]]["wide_banks"])[:700], flush=True)
     Path(pout).write_text(json.dumps(plan, separators=(",", ":")) + "\n")
     Path(report).write_text(json.dumps(dict(types=out, keep_counts=keep, violations=viol, die_refit=die,
                                             tap_types=types,

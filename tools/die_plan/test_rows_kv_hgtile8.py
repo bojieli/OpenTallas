@@ -96,3 +96,29 @@ def test_carve_removes_the_hole_only():
     got = R.carve((0.0, 0.0, 10.0, 10.0), [(4.0, 4.0, 6.0, 6.0)])
     area = sum((c - a) * (d - b) for a, b, c, d in got)
     assert abs(area - 96.0) < 1e-6 and not [g for g in got if R.overlap(g, (4.0, 4.0, 6.0, 6.0))]
+
+
+def test_wide_banks_are_spread_bands():
+    t = synth()
+    t["internal_stations"].append(dict(bits=1560, from_um=[600.0, 760.0], to_um=[3000.0, 760.0], regs_um=[[1200.0, 760.0], [2400.0, 760.0]],
+                                       bit_sites_um=[[[1200.0, 760.0]] * 1560, [[2400.0, 760.0]] * 1560]))
+    t["ft_slots"].append(dict(name="ft3", width=1056, in_face="W", out_face="E", stations=3, regs_um=[[0.0, 500.0], [900.0, 500.0], [2400.0, 500.0]]))
+    new, rep = R.retile(t, keep=True)
+    rows = R.spread_banks(new, [(a, b) for _, a, b in rep["strips_um"]])
+    assert [r["sites"] for r in rows] == [3120, 2114]
+    st = new["internal_stations"][-1]
+    groups = st["bit_sites_um"] + new["ft_slots"][-1]["bit_sites_um"]
+    every = [tuple(p) for g in groups for p in g]
+    assert len(every) == len(set(every)) == 3120 + 2114
+    boxes = [R.box(c) for c in new["hard_cores"]]
+    for g in groups:
+        ys = [p[1] for p in g]
+        assert max(ys) - min(ys) >= 40.0
+        per_row = {}
+        for x, y in g:
+            per_row.setdefault(y, []).append(x)
+        for xs in per_row.values():
+            assert all(b - a >= 2 * 1.404 - 0.06 for a, b in zip(sorted(xs), sorted(xs)[1:]))
+        for x, y in g:
+            assert abs((x - 4.32) / 0.054 - round((x - 4.32) / 0.054)) < 1e-3 and abs((y - 4.32) / 0.27 - round((y - 4.32) / 0.27)) < 1e-3
+            assert not any(x + 1.404 > b[0] - 15 and x < b[2] + 15 and y + 0.27 > b[1] - 15 and y < b[3] + 15 for b in boxes)
