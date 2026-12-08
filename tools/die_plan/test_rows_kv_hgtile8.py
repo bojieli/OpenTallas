@@ -1,0 +1,98 @@
+"""small synthetic head-group type for rows_kv_hgtile8"""
+import copy
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rows_kv_hgtile8 as R
+
+
+def core(name, x, y, w, h):
+    return dict(inst=name, origin_um=[x, y], outline_um=[w, h], orient="R0")
+
+
+def synth(W=3818.88):
+    xs = [483.84, 1183.68, 2047.68, 2911.68]
+    cores = [core(f"h{c}_{k}", x, y, 216.0, 216.0) for c, x in enumerate(xs) for k, y in enumerate((17.28, 336.96, 725.76, 1002.24))]
+    cores += [core(f"e{c}", x, 1321.92, 216.0, 172.8) for c, x in enumerate(xs)]
+    cores += [core(f"a{c}", x + 21.6, 604.8, 190.08, 112.32) for c, x in enumerate(xs)]
+    cores += [core("land_w", 8.64, 175.5, 43.2, 219.0), core("land_s", 1097.28, 259.2, 105.0, 55.3)]
+    return dict(outline_um=[W, 1520.64], hard_cores=cores, buses=[dict(name="b", face="S", window_um=[1, 2])],
+                ft_slots=[dict(name="ft0", width=1, in_face="E", out_face="W", stations=2,
+                               regs_um=[[W, 26.0], [1900.0, 26.0]], bit_sites_um=[[[1900.0, 26.0]]])],
+                internal_stations=[dict(from_um=[600.0, 250.0], to_um=[2100.0, 250.0], regs_um=[[1300.0, 250.0]])],
+                relay_sites={"r.q[0]": [700.0, 300.0], "r.q[1]": [702.2, 300.0]},
+                clock=dict(added_taps=[dict(name="t0", xy=[500.0, 300.0])]), reset=dict(consumer_sites_um=[["clk", 500.0, 40.0]]))
+
+
+def test_retile_is_8x2_and_clean():
+    t = synth()
+    new, rep = R.retile(t, keep=False)
+    assert rep["violations"] == []
+    heads = [c for c in new["hard_cores"] if c["outline_um"] == [216.0, 216.0]]
+    assert len({c["origin_um"][0] for c in heads}) == 8 and len({c["origin_um"][1] for c in heads}) == 2
+    assert rep["min_head_gap_um"] >= R.MIN_CHANNEL and rep["row_gap_um"] >= R.MIN_CHANNEL
+    assert rep["min_landing_gap_um"] >= R.LAND_CLEAR
+    assert rep["moved_port_windows"] == 0 and new["buses"] == t["buses"]
+    a, b = rep["street_um"]
+    assert b - a >= R.STREET - 1e-6
+    for c in new["hard_cores"]:
+        assert c["origin_um"][0] >= b or c["origin_um"][0] + c["outline_um"][0] <= a
+    assert rep["counts"]["relay_sites"] == [2, 0]
+    assert rep["counts"]["clock_taps"] == [1, 0]
+    assert rep["counts"]["ft_slots"] == [1, 0]
+    assert rep["counts"]["internal_station_hops_over"] == 0
+    assert rep["counts"]["strip_pitch_max_um"] <= 1000 and rep["bays"]
+
+
+def test_pair_partners_stay_neighbours():
+    t = synth()
+    new, _ = R.retile(t, keep=True)
+    pos = {c["inst"]: c["origin_um"] for c in new["hard_cores"]}
+    for c in (0, 2):
+        for k in range(4):
+            left, right = pos[f"h{c}_{k}"], pos[f"h{c + 1}_{k}"]
+            assert left[1] == right[1] and 0 < right[0] - left[0] - 216.0 < 300
+
+
+def test_keep_counts_leaves_register_counts():
+    t = synth()
+    new, rep = R.retile(t, keep=True)
+    assert len(new["ft_slots"][0]["regs_um"]) == 2 and len(new["internal_stations"][0]["regs_um"]) == 1
+    assert rep["counts"]["ft_registers_added"] == 0 and rep["counts"]["internal_registers_added"] == 0
+
+
+def test_refuses_narrow_outline_and_second_pass():
+    with pytest.raises(ValueError, match="channel"):
+        R.solve(synth(W=3000.0))
+    new, _ = R.retile(synth(), keep=True)
+    with pytest.raises(ValueError):
+        R.solve(new)
+
+
+def test_input_not_modified():
+    t = synth()
+    t0 = copy.deepcopy(t)
+    R.retile(t, keep=False)
+    assert t == t0
+
+
+def test_blockages_never_overlap_landing_areas():
+    t = synth()
+    t["clock"]["landing_contract"] = dict(bands=dict(b0=dict(rect_um=[300.0, 60.0, 900.0, 103.0])),
+                                          collector_tree=dict(relays=[dict(xy=[500.0, 400.0])]))
+    t["clock"]["landing_reader_start"] = dict(origin_rect_um=[150.0, 317.0, 168.0, 330.0],
+                                              branches=dict(b=dict(stages=[dict(xy_um=[640.0, 320.0])])))
+    new, rep = R.retile(t, keep=True)
+    seats = R.landing_rects(new)
+    assert seats and rep["bays"] and rep["face_bands"]
+    blocks = [tuple(b["rect"]) for b in rep["face_bands"]] + [(q["x"], q["y"], q["x"] + q["w"], q["y"] + q["h"]) for q in rep["bays"]]
+    assert not [(a, b) for a in blocks for b in seats if R.overlap(a, b)]
+
+
+def test_carve_removes_the_hole_only():
+    got = R.carve((0.0, 0.0, 10.0, 10.0), [(4.0, 4.0, 6.0, 6.0)])
+    area = sum((c - a) * (d - b) for a, b, c, d in got)
+    assert abs(area - 96.0) < 1e-6 and not [g for g in got if R.overlap(g, (4.0, 4.0, 6.0, 6.0))]
