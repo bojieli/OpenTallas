@@ -21,7 +21,9 @@ foreach r [$blk getRows] { lappend rows [[$r getBBox] yMin] }
 set rows [lsort -integer -unique $rows]
 # obstacles: fixed instances (taps, end caps, macros with 2 um halo) and PG metal on M3 and above
 set B [ot_um 20.0]
+set row_h [ot_um 0.27]
 array unset ot_ob
+array unset ot_taps
 proc ot_add {x0 y0 x1 y1} {
   upvar #0 ot_ob ob B B
   for {set j [expr {$y0 / $B}]} {$j <= $y1 / $B} {incr j} {
@@ -29,7 +31,14 @@ proc ot_add {x0 y0 x1 y1} {
 foreach inst [$blk getInsts] {
   if {![$inst isFixed]} continue
   set b [$inst getBBox]
-  set h [expr {[[$inst getMaster] isBlock] ? [ot_um 2.0] : 0}]
+  set master [$inst getMaster]
+  set h [expr {[$master isBlock] ? [ot_um 2.0] : 0}]
+  if {[info exists ::env(DIE_BAYS_EXTRA)] && [string match TAPCELL_* [$master getName]]} {
+    set tap [list [$b xMin] [$b yMin] [$b xMax] [$b yMax] [$inst getName]]
+    for {set j [expr {[$b yMin] / $row_h}]} {$j <= ([$b yMax] - 1) / $row_h} {incr j} {
+      lappend ot_taps($j) $tap
+    }
+  }
   ot_add [expr {[$b xMin] - $h}] [expr {[$b yMin] - $h}] [expr {[$b xMax] + $h}] [expr {[$b yMax] + $h}]
 }
 foreach net [$blk getNets] {
@@ -164,7 +173,7 @@ for {set py [expr {$cy0 + $PY / 2}]} {$py < $cy1} {incr py $PY} {
     ot_add [expr {$x0 - $ot_halo}] $y0 [expr {$x0 + $W + $ot_halo}] [expr {$y0 + $H}]
   }
 }
-set row_h [ot_um 0.27]; set inset [ot_um 0.045]
+set inset [ot_um 0.045]
 foreach r $bays {
   lassign $r x0 y0 x1 y1
   odb::dbBlockage_create $blk [expr {$x0 - $ot_halo}] $y0 [expr {$x1 + $ot_halo}] $y1
@@ -184,6 +193,7 @@ foreach r $bays {
 # die relay flop groups of this type (die plan; block coordinates): cells and M1 / M2 wires stay out; PG may cross
 set relays {}
 set ot_rin 0
+set ot_tap_halos 0
 if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]} {
   set f [open $::env(DIE_BAYS_EXTRA) r]
   set ot_lineno 0
@@ -205,7 +215,30 @@ if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]}
       if {$x0 - $ot_halo < $kc && $ka < $x1 + $ot_halo && $y0 < $kd && $kb < $y1} { set why $what; break }
     }
     if {$why ne {}} { lappend skipped [list relay $x0 $y0 $x1 $y1 $why]; continue }
-    odb::dbBlockage_create $blk [expr {$x0 - $ot_halo}] $y0 [expr {$x1 + $ot_halo}] $y1
+    # An abutting fixed tap spanning the relay row supplies its placement halo.
+    # Keep the exact relay rectangle and its routing obstructions.
+    set left [expr {$x0 - $ot_halo}]
+    set right [expr {$x1 + $ot_halo}]
+    for {set j [expr {$y0 / $row_h}]} {$j <= ($y1 - 1) / $row_h} {incr j} {
+      if {![info exists ot_taps($j)]} continue
+      foreach tap $ot_taps($j) {
+        lassign $tap tx0 ty0 tx1 ty1 tap_name
+        if {$tx0 >= $right || $tx1 <= $left || $ty0 >= $y1 || $ty1 <= $y0} continue
+        if {$tx0 < $x1 && $tx1 > $x0} {
+          error "OT_DIE_BAYS_TAP_HALO: relay rectangle $x0 $y0 $x1 $y1 intersects fixed tap $tap_name"
+        }
+        if {$ty0 > $y0 || $ty1 < $y1} continue
+        if {$tx1 <= $x0 && $tx1 > $left} {
+          set left $tx1
+          incr ot_tap_halos
+        }
+        if {$tx0 >= $x1 && $tx0 < $right} {
+          set right $tx0
+          incr ot_tap_halos
+        }
+      }
+    }
+    odb::dbBlockage_create $blk $left $y0 $right $y1
     foreach n {1 2} { odb::dbObstruction_create $blk [$tech findLayer M$n] $x0 [expr {$y0 + $inset}] $x1 [expr {$y1 - $inset}] }
     lappend relays [list $x0 $y0 $x1 $y1]
   }
@@ -231,4 +264,5 @@ foreach r $skipped {
   puts $f [format "%s\t%.3f\t%.3f\t%.3f\t%.3f\t%s" $kind [expr {double($x0) / $dbu}] [expr {double($y0) / $dbu}] [expr {double($x1) / $dbu}] [expr {double($y1) / $dbu}] $why]
 }
 close $f
+puts "OT_DIE_BAYS_TAP_HALO clipped=$ot_tap_halos"
 puts "OT_DIE_BAYS bays=[llength $bays] relay_rects=[llength $relays] relay_rects_skipped=$ot_rskip relay_input_rows=$ot_rin lattice_points_without_room=$missed top=M$ot_topn"

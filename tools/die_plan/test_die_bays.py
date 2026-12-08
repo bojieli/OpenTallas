@@ -282,3 +282,37 @@ def test_bays_move_off_explicit_feed_through_register_seats(tmp_path, seats):
                                                "dict set ff_bit_sites {ft2,2,62} {%.3f %.3f}\n" % (x, y))
     after, out = bays()
     assert "ft_seats=1" in out and len(after) == len(before) and not any(overlaps(b, seat) for b in after), after[:3]
+
+
+@pytest.mark.parametrize(("tap_right", "tap_top", "passes"), [(50_000, 60_210, True), (50_054, 60_210, False),
+                                                              (50_054, 60_100, False)])
+def test_fixed_tap_affects_relay_halo_without_moving_the_reservation(tmp_path, tap_right, tap_top, passes):
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("no tclsh")
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = x\n")
+    assert B.patch(tmp_path)
+    (tmp_path / "relay.tsv").write_text("50 59.94 51.404 60.21\n")
+    mock = """
+set ::mock_insts {tap}
+proc tap {m} {return [dict get {isFixed 1 getMaster tapm getBBox tapb getName u_tap} $m]}
+proc tapm {m} {return [dict get {isBlock 0 getName TAPCELL_TEST} $m]}
+proc tapb {m} {return [dict get {xMin 49800 yMin 59940 xMax %d yMax %d} $m]}
+""" % (tap_right, tap_top)
+    mock += MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", "").replace(
+        "proc odb::dbBlockage_create {args} { incr ::blockages }",
+        'proc odb::dbBlockage_create {args} { incr ::blockages; puts "BLK [lrange $args 1 end]" }',
+    )
+    (tmp_path / "mock.tcl").write_text(mock)
+    chain = tmp_path / "post_pdn_bays_chain.tcl"
+    chain.write_text(chain.read_text().replace("/work/", f"{tmp_path}/"))
+    env = dict(os.environ, RESULTS_DIR=str(tmp_path), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain),
+               DIE_BAYS_EXTRA=str(tmp_path / "relay.tsv"))
+    r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+    if not passes:
+        assert r.returncode and "intersects fixed tap u_tap" in r.stderr
+        return
+    assert r.returncode == 0, r.stderr
+    assert "OT_DIE_BAYS_TAP_HALO clipped=1" in r.stdout
+    assert "BLK 50000 59940 51512 60210" in r.stdout
+    assert "50.000\t59.985\t51.404\t60.165\tM2\trelay" in (tmp_path / "die_bays.tsv").read_text()
