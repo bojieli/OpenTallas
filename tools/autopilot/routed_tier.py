@@ -261,7 +261,8 @@ def in_current_plan(die, element, names):
 
 # 12-07: an export routed above its kit's layer ceiling, or one its owner superseded, counts in no routed tier either
 NEVER_ROUTED_HOLDS = ("KNOWN-DEFECT[C-ROUTE-ABOVE-LAYER]", "KNOWN-DEFECT[C-SUPERSEDED-EXPORT]",
-                      "KNOWN-DEFECT[C-ROUTE-DRC-REAL]: PIN-SHORT")      # 12-08: the hold itself, not only a sidecar scan row (CFG7 open clock)
+                      "KNOWN-DEFECT[C-ROUTE-DRC-REAL]", "KNOWN-DEFECT[C-FUNC-PERIOD]")      # COORD 12-08: a real route violation (PIN-SHORT / CFG7 open
+                      # clock included) or a wrong netlist is not a valid route; a clean record of the unit counts again by itself
 
 
 def known_short_ids(coord):

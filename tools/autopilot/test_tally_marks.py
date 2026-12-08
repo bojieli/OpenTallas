@@ -93,3 +93,16 @@ def test_a_pin_short_hold_leaves_the_routed_tier_without_a_sidecar_row(tmp_path)
     res = dict(record="r" * 64, odb_sha256=A, routed=True, routed_drc=True, routed_timing=True, signed_off=False, tier="ROUTED", reason="")
     T.drop_known_short(res, held, {})
     assert res["routed"] is False
+
+
+def test_a_wrong_netlist_or_real_drc_hold_drops_until_a_clean_record_exists(tmp_path):      # COORD 12-08: glue, hbm idx_query
+    import routed_tier as T
+    (tmp_path / "lanes").mkdir()
+    (tmp_path / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text(
+        "db:%s/\tHOLD\tKNOWN-DEFECT[C-FUNC-PERIOD]: wrong period\td\nh:/d/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: record %s real M3\td\n"
+        "RECORD:%s/\tHOLD\tKNOWN-DEFECT[C-PARENT-PAIR]: evidence\td\n" % (A[:12], "3" * 12, "4" * 12))
+    held = T.known_short_ids(tmp_path)
+    for rid, db, routed in (("r" * 64, A, False), ("3" * 64, B, False), ("4" * 64, B, True), ("5" * 64, "c" * 64, True)):
+        res = dict(record=rid, odb_sha256=db, routed=True, routed_drc=True, routed_timing=True, signed_off=False, tier="ROUTED", reason="")
+        T.drop_known_short(res, held, {})
+        assert res["routed"] is routed, rid[:4]
