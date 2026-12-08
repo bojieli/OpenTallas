@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""tests of rows_kv_hubrepack.py: channel solver, seat protection, buried-point re-site, designed moves (no plan data needed)."""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rows_kv_hubrepack as R  # noqa: E402
+
+
+def pins(name, face, n, w, h):
+    out = []
+    for i in range(n):
+        s = (i + 0.5) / n
+        x, y = {"W": (0.04, s * h), "E": (w - 0.04, s * h), "S": (s * w, 0.04), "N": (s * w, h - 0.04)}[face]
+        out.append(dict(name=f"{name}[{i}]", x=x, y=y))
+    return out
+
+
+def make(root, gap=10.0, n=700, extra=None):
+    (root / "a.json").write_text(json.dumps(pins("a", "E", n, 100, 100)))
+    (root / "b.json").write_text(json.dumps(pins("b", "W", n, 100, 100)))
+    t = dict(outline_um=[864.0, 864.0], clock={}, hard_cores=[
+        dict(inst="a", outline_um=[103.68, 103.68], origin_um=[259.2, 259.2], pins_file="a.json"),
+        dict(inst="b", outline_um=[103.68, 103.68], origin_um=[259.2 + 103.68 + gap, 259.2], pins_file="b.json")])
+    t.update(extra or {})
+    return t
+
+
+class Solver(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.root = Path(self.d.name)
+        R._PINCACHE.clear()
+
+    def tearDown(self):
+        self.d.cleanup()
+
+    def test_rule(self):
+        self.assertEqual(R.req_um(1001), 150.0)
+        self.assertEqual(R.req_um(64), 60.0)
+        self.assertEqual(R.req_um(63), 30.0)
+
+    def test_narrow_loaded_channel_opens_inside_outline(self):
+        t = make(self.root)
+        macros, rec = R.solve_type(t, "synthetic", self.root)
+        self.assertEqual(rec["loaded_before"], 1)
+        self.assertEqual(rec["loaded_after"], 0)
+        self.assertEqual(rec["stuck"], [])
+        self.assertEqual(t["outline_um"], [864.0, 864.0])
+        for m in macros:
+            self.assertTrue(0 <= m.x and m.x + m.w <= 864.0 and 0 <= m.y and m.y + m.h <= 864.0)
+            self.assertAlmostEqual((m.x - m.x0) / R.G, round((m.x - m.x0) / R.G), places=6)
+
+    def test_legal_type_does_not_move(self):
+        t = make(self.root, gap=86.4, n=100)
+        _m, rec = R.solve_type(t, "synthetic", self.root)
+        self.assertEqual(rec["moves"], [])
+
+    def test_solver_keeps_off_planned_seats(self):
+        seats = {f"u_x/q[{i}]": [259.2 + 103.68 + 10 + 103.68 + 12.0 + i, 300.0] for i in range(60)}
+        t = make(self.root, extra=dict(relay_sites=seats))
+        macros, rec = R.solve_type(t, "synthetic", self.root)
+        self.assertEqual(rec["loaded_after"], 0)
+        for m in macros:
+            x0, y0, x1, y1 = m.box()
+            self.assertFalse([p for p in seats.values() if x0 < p[0] < x1 and y0 < p[1] < y1])
+
+    def test_content_macro_moves_in_plan(self):
+        t = make(self.root, gap=86.4, n=100)
+        (self.root / "s.json").write_text(json.dumps(pins("s", "W", 100, 43.2, 43.2)))
+        t["contents"] = [dict(inst="ram", lef="s.lef", pins_file="s.json", origin_um=[259.2, 366.0], outline_um=[43.2, 43.2])]
+        macros, rec = R.solve_type(t, "synthetic", self.root)
+        self.assertEqual(R.apply_content_moves(t, macros), 1)
+        self.assertNotEqual(t["contents"][0]["origin_um"], [259.2, 366.0])
+
+
+class FakeSR:
+    @staticmethod
+    def _project_out(pts, boxes, bounds):
+        q = pts.copy()
+        for i, (x, y) in enumerate(q):
+            for bx0, by0, bx1, by1 in boxes:
+                if bx0 < x < bx1 and by0 < y < by1:
+                    q[i] = (bx1 + 0.01, y)
+        return q
+
+
+class Buried(unittest.TestCase):
+    def test_points_and_reserved_rows_leave_every_macro(self):
+        box = [(100.0, 100.0, 200.0, 200.0)]
+        t = dict(outline_um=[500.0, 500.0], relay_sites={"u/q": [150.0, 150.0], "v/q": [50.0, 50.0]},
+                 ft_slots=[dict(regs_um=[[120.0, 130.0]], bit_sites_um=[[[121.0, 130.0]]])],
+                 clock=dict(reserved_sites_um=[dict(rect_um=[140.0, 140.0, 142.0, 150.0], stack_um=[[140.0, 140.0, 142.0, 141.0]])],
+                            landing_contract=dict(collector_tree=dict(relays=[dict(xy=[199.0, 101.0])]))))
+        n = R.resite_buried(FakeSR, t, box)
+        self.assertEqual(n, {"relay_sites": 1, "ft_slots.regs": 1, "ft_slots.bit_sites": 1, "collector_tree": 1, "reserved_sites": 1})
+        self.assertEqual(t["relay_sites"]["v/q"], [50.0, 50.0])
+        self.assertGreater(t["relay_sites"]["u/q"][0], 200.0)
+        row = t["clock"]["reserved_sites_um"][0]
+        self.assertGreater(row["rect_um"][0], 200.0)
+        self.assertAlmostEqual(row["stack_um"][0][0], row["rect_um"][0])      # the stack window moves with its row
+
+
+class SpinePins(unittest.TestCase):
+    def test_covered_spine_pins_get_distinct_sites_and_others_return_to_base(self):
+        rows = [dict(name="a", layer="M7", sites_um=[[150.0, 150.0]]), dict(name="b", layer="M7", sites_um=[[150.0, 158.64]]),
+                dict(name="c", layer="M7", sites_um=[[50.0, 50.0]])]
+        t0 = dict(outline_um=[500.0, 500.0], reset_spine_pins=rows)
+        t = json.loads(json.dumps(t0))
+        for r in t["reset_spine_pins"]:
+            r["sites_um"] = [[201.0, 150.0]]          # what the push-out did: all on one site
+        n = R.reseat_spine_pins(t0, t, [(100.0, 100.0, 200.0, 200.0)])
+        self.assertEqual(n, 2)
+        sites = [tuple(r["sites_um"][0]) for r in t["reset_spine_pins"]]
+        self.assertEqual(len(set(sites)), 3)
+        self.assertEqual(sites[2], (50.0, 50.0))
+        for x, y in sites[:2]:
+            self.assertFalse(100.0 < x < 200.0 and 100.0 < y < 200.0)
+
+
+class ChainSites(unittest.TestCase):
+    def test_added_stages_get_sites_and_consistent_chains_are_left(self):
+        t0 = dict(internal_stations=[dict(regs_um=[[10.0, 10.0], [20.0, 10.0]], bit_sites_um=[[[11.0, 10.0]], [[21.0, 10.0]]]),
+                                     dict(regs_um=[[0.0, 0.0]], bit_sites_um=[[[1.0, 0.0]]])])
+        t = json.loads(json.dumps(t0))
+        t["internal_stations"][0]["regs_um"] = [[10.0, 50.0], [15.0, 50.0], [20.0, 50.0]]
+        self.assertEqual(R.regen_chain_sites(t0, t), [0])
+        s = t["internal_stations"][0]
+        self.assertEqual(len(s["bit_sites_um"]), len(s["regs_um"]))
+        for reg, bank in zip(s["regs_um"], s["bit_sites_um"]):
+            self.assertAlmostEqual(bank[0][0] - reg[0], 1.0)
+            self.assertAlmostEqual(bank[0][1], reg[1])
+        self.assertEqual(t["internal_stations"][1], t0["internal_stations"][1])
+
+
+class DesignedMoves(unittest.TestCase):
+    def test_targets_env_replaces_the_solver(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            R._PINCACHE.clear()
+            t = make(root)
+            (root / "plan.json").write_text(json.dumps(dict(partition_types=dict(x=t))))
+            (root / "mv.json").write_text(json.dumps(dict(x=dict(b=[86.4, 0.0]))))
+            env = dict(KV_HUBREPACK_TARGETS=str(root / "mv.json"), KV_HUBREPACK_SOLVE_ONLY="1", OT_KVS_TOOLS=str(root))
+            cwd = os.getcwd()
+            os.environ.update(env)
+            try:
+                os.chdir(root)
+                R.main([str(root / "plan.json"), str(root / "out.json"), str(root / "rep.json")])
+            finally:
+                os.chdir(cwd)
+                for k in env:
+                    os.environ.pop(k, None)
+            out = json.loads((root / "out.json").read_text())["partition_types"]["x"]
+            self.assertAlmostEqual(out["hard_cores"][1]["origin_um"][0], t["hard_cores"][1]["origin_um"][0] + 86.4)
+            self.assertEqual(out["outline_um"], [864.0, 864.0])
+
+
+if __name__ == "__main__":
+    unittest.main()
