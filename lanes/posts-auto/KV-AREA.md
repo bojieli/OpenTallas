@@ -1,0 +1,1 @@
+- 2026-12-08 02:07 PST DONE [KV-AREA] ot-run oth-ubuntu-795593-1796724177 on mighty-parakeet: rc=0 after 287 s, ended 10:07:38, log /srv/opentallas-scratch2/claude/KV-AREA/hgtile/host_row.log, cmd: --mem 14 --threads 2 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/KV-AREA/hgtile -- bash /srv/opentallas-scratch2/claude/KV-AREA/hgt
