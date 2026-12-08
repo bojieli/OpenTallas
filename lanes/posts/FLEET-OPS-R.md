@@ -2654,3 +2654,4 @@
 - 2026-12-07 20:01 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-DISPATCH on epyc14 wrote 33 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-07 20:05 PST HOST-REPORT 2026-12-07 20:05 | tolera L299.13/112 units0 free1130G | loved- L209.03/96 units57 free3538G | outgoi L91.86/96 units45 free2909G | renewe L196.69/96 units51 free4239G | civil- L210.45/96 units109 free2947G | mighty L209.12/96 units54 free4159G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-07 20:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 103 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
+- 2026-12-07 20:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 118 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
