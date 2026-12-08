@@ -68,6 +68,34 @@ def rtl_stage_ends(setup_fail):
     return [(e, s) for e, s in setup_fail if RTL_STAGE_END.search(e)]
 
 
+def stage_nomcap(kit):
+    """a kit whose config.mk reads /work/nomcap/* but has no KIT/nomcap (partial / restored copy) cannot be signed off: stage the
+    tool's own r708 copies there.  -> the number of files staged (0 = nothing to do)"""
+    cfg, dst = Path(kit) / "config.mk", Path(kit) / "nomcap"
+    if not cfg.is_file() or dst.exists():
+        return 0
+    want = sorted(set(re.findall(r"/work/nomcap/([A-Za-z0-9_.-]+)", cfg.read_text(errors="replace"))))
+    have = [HERE / "nomcap_libs" / w for w in want]
+    if not want or not all(f.is_file() for f in have):
+        return 0
+    dst.mkdir()
+    for f in have + sorted((HERE / "nomcap_libs").glob("MANIFEST.json")):
+        shutil.copyfile(f, dst / f.name)
+    return len(want)
+
+
+def signoff_error(so_log, so):
+    """pure-ish: the line that says why a sign-off wrote no tables, or '' when it just stopped (killed: no error anywhere)"""
+    for f in (Path(so) / "tt" / "sta.log", Path(so) / "ff" / "sta.log", Path(so_log)):
+        if not f.is_file():
+            continue
+        hit = [ln.strip() for ln in f.read_text(errors="replace").splitlines()
+               if re.match(r"\s*(Error:|\[ERROR|\w*Error:|ValueError|permission denied)", ln)]
+        if hit:
+            return hit[-1][:300]
+    return ""
+
+
 def read_signoff(so):
     """-> (ff rows [{end,start,sk,ek,ff}], {endpoint: tt setup ps}) from a sign-off output directory"""
     so = Path(so)
@@ -500,11 +528,20 @@ def run(a):
     so = found.resolve() if found else out / "so0"
     if not found:
         import hold_eco_internal_run as HR
-        sh(HR.signoff_cmd(HERE.parent.parent, base, kit, a.name, so, a.sign_image), out / "so0.log",
-           env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(HERE.parent.parent))
+        n = stage_nomcap(kit)
+        if n:
+            print("S2CLOSE staged %d nomcap libraries the kit's config.mk reads but did not carry" % n, flush=True)
+        for k in range(3):                      # a sign-off that was killed (no error line) is run again once the host has room
+            if k:
+                print("S2CLOSE first sign-off stopped without an error (attempt %d of 3)" % k, flush=True)
+                wait_for_memory(64)
+            sh(HR.signoff_cmd(HERE.parent.parent, base, kit, a.name, so, a.sign_image), out / "so0.log",
+               env=dict(os.environ, OT_SIGNOFF_PROFILE="minimal"), cwd=str(HERE.parent.parent))
+            if read_signoff(so)[1] or signoff_error(out / "so0.log", so):
+                break
     ff, tt = read_signoff(so)
     if not tt:
-        return finish(3, "first sign-off has no tt/ep_tt.tsv: %s" % so)
+        return finish(3, "first sign-off has no tt/ep_tt.tsv (%s): %s" % (signoff_error(out / "so0.log", so) or "killed, no error line", so))
     cur = classify(ff, tt)
     rec["first"] = summary(cur)
     need = rtl_stage_ends(cur["setup_fail"])

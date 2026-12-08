@@ -421,6 +421,12 @@ def broken_nets(log):
     return sorted(set(re.findall(r"checkConnectivity break, net (\S+)", log)))
 
 
+def eco_container(name, pid):
+    """a container name the host's victim ranking reads: ot-oom-age scores prd-* (late ECO on a routed database) 0, i.e. last to be
+    killed; the route script's own name is not one it knows, so these routes sat at 799, the FIRST earlyoom victim (R22, 12-08)"""
+    return "prd-s2eco-%s-%d" % (re.sub(r"[^A-Za-z0-9_.-]", "_", name)[:80], pid)
+
+
 def route_exit_note(rc, meminfo):
     """why the router's container stopped (a kill leaves no line in its own log): exit status + host memory just after it"""
     what = {0: "ok", 137: "SIGKILL (memory kill or docker kill)", 143: "SIGTERM (earlyoom / stop)", 139: "SIGSEGV", 134: "abort",
@@ -595,7 +601,7 @@ def main(argv=None):
         env += ["-e", "OT_HEI_MAX_LAYER=" + top]
     extra = []
     for _ in range(2):          # a second pass only for DRT-0206: the nets it names are ripped and routed again
-        route_rc = run(common + ["-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + env
+        route_rc = run(common + ["--name", eco_container(a.name, os.getpid()), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + env
                        + (["-e", "OT_HEI_EXTRA_NETS=" + " ".join("{%s}" % n for n in extra)] if extra else [])
                        + [a.image, OPENROAD, "-no_init", "-exit", "/ro/hold_eco_internal_route.tcl"], out / "ins" / "route.log")
         broken = broken_nets((out / "ins" / "route.log").read_text(errors="replace"))

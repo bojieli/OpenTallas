@@ -698,3 +698,22 @@ def test_spines_are_not_queued():
     ok, why = SC.decide("/x/gen/ot_s81_spine_h9r0c__t1", True, False, None, False)
     assert not ok and "not a counted unit" in why
     assert SC.decide("/x/gen/col_h9_r1__t1", True, False, None, False)[0]
+
+
+def test_incremental_route_container_ranks_as_late_eco():
+    import hold_eco_internal_run as HR
+    n = HR.eco_container("dp_col_h9_r1__t1/x", 42)
+    assert n.startswith("prd-s2eco-") and n.endswith("-42") and "/" not in n
+    assert '"--name", eco_container(a.name, os.getpid())' in (HERE / "hold_eco_internal_run.py").read_text()
+
+
+def test_missing_nomcap_is_staged_and_signoff_errors_are_named(tmp_path):
+    lib = sorted(f.name for f in (HERE / "nomcap_libs").iterdir() if f.name.endswith(".lib.gz"))[0]
+    (tmp_path / "config.mk").write_text("export TC_NLDM_LIB_FILES = /work/nomcap/%s\n" % lib)
+    assert S2.stage_nomcap(tmp_path) == 1 and (tmp_path / "nomcap" / lib).is_file()
+    assert S2.stage_nomcap(tmp_path) == 0
+    log = tmp_path / "so0.log"
+    log.write_text("running\n")
+    assert S2.signoff_error(log, tmp_path / "so0") == ""
+    log.write_text("running\nValueError: signoff: container preflight FAILED (tt)\n")
+    assert S2.signoff_error(log, tmp_path / "so0").startswith("ValueError")
