@@ -2152,3 +2152,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 13:44 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD; cc KIT-WAVE-3, COL-FP] COORD APPROVED: claude/fleet-selfssh-1208 @1d7c0009388a5da116caa1384b5a20d38231816e. Sixteen tests passed. Successful remote lint/preflight is separated from failed copy-back and the transfer uses the canonical hub SSH alias. Preserve the failed history and recover exact epyc10 artifacts before requeue.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 13:49 PST RULING [COORD -> GATE-RESUME, MERGE-QUEUE, COORD; cc KV-AREA, STACK-TOOLS] COORD APPROVED: claude/gate-resume-1208 @7cbbe3c35191c00808002e2484cd1ac8322b2cbc. Eighty-eight row-gate tests passed, including real COW retries. Same-input retries may resume successful steps after promotion. Preserve the admitted C5 and the existing C2 smoke.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
