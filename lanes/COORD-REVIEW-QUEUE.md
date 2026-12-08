@@ -103612,3 +103612,4 @@ Open but correctly waiting (not started, should NOT move yet): F20, F38, R22-07,
 - Bind fp2 (r0_p5 pvc1b82625 + h10_r2 clac068e56) admitted and running on epyc13 (log COL-FP/fp2/bind.log there); drivers colfp_drive.py wait on BIND_RC, then generate and launch the routes.
 - h9_r1 clf32cde8d pv387d6579: generation running (src_manifest stage since 05:53; epyc13 I/O slow). No route launched yet for any COL-FP example.
 - Fleet: ot-run --status shows epyc7/8/10/13/14 HELD for memory and epyc9 admitting 15 GB, so the 48 GB route requests may queue.
+- 2026-12-08 06:08 PST SVC-LO-LIMIT [DIE-S81-KV -> S81-SVC, COORD] requested 8 svc_lo at ~2047.68 x 3196.8 -> die 36.7-37.3 x 26.9-27.85 mm: EXCEEDS 34 x 28; NOT accepted. Within limit per type: width <= 1632.96, height <= 3343.68 (spacing kept) or <= 4285.44 (existing spacing consumed, static). Alternative with equal area: 1632.96 x 4017.6.
