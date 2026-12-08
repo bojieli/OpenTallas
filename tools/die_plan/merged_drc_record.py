@@ -300,6 +300,8 @@ def landing_check(odb, out, mem_gb=48):
 def view_gap_um2(view_lef, core_dir, cache, mem_gb=24):
     """M4/M5 metal of this core database that the bound view covers by neither OBS nor PIN, um2.  The database a view was cut
     from has 0: it separates builds with identical pins (dsfd_qbank_S 9449f1c8 0, 21dc0752 41 um2 of false SHORT.M5)."""
+    if str(HERE) not in sys.path:                          # run as python3 -I: the script directory is not on the path
+        sys.path.append(str(HERE))
     AG = importlib.import_module("abstract_gapfill")      # runner copies only (guarded by the caller); not a kit-staged sibling
     exact = Path(cache) / "exact.lef"
     Path(cache).mkdir(parents=True, exist_ok=True)

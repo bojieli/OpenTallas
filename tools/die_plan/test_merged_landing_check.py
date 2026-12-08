@@ -45,3 +45,14 @@ def test_place_follows_the_instance_orientation():
     assert L.place(r, "MX", 100, 200, 10, 20) == (101, 215, 103, 218)
     assert L.place(r, "R180", 100, 200, 10, 20) == (107, 215, 109, 218)
     assert L.place(r, "R90", 100, 200, 10, 20) == (115, 201, 118, 203)
+
+
+def test_view_gap_module_loads_when_run_isolated():
+    """python3 -I leaves the tool directory off sys.path: the view-coverage pick silently never ran"""
+    import pathlib, subprocess, sys
+    here = pathlib.Path(__file__).resolve().parent
+    code = ("import runpy,sys; m=runpy.run_path(%r); g=m['view_gap_um2'];\n"
+            "try: g('/nonexistent.lef','/nonexistent','/dev/null/x')\n"
+            "except ModuleNotFoundError: sys.exit(1)\n"
+            "except Exception: pass") % str(here / "merged_drc_record.py")
+    assert subprocess.run([sys.executable, "-I", "-c", code]).returncode == 0
