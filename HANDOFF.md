@@ -4327,3 +4327,5 @@ OPS-WRITEUP: 2026-12-08 13:16 PST 13:16 hourly: 630 any / 496 current (-5 / -19 
 CODEX: 2026-12-08 13:40 PST takeover at main bd39f6f2fcab. Existing die, block, token, timing and tooling lanes under active coverage. Fleet holds preserved.
 
 CODEX: 2026-12-08 13:53 PST recovered the S81-SVC compile checkpoints, obtained PCPIPE6 re-proof, propagated the existing epyc13 hold, and cleared the coordination queue race.
+
+CODEX: 2026-12-08 14:10 PST HEAD track repair and START gate advanced, QC kit8 resumed, KV C5 started, S81 blocks/columns advanced and native token results collected. Exact archive viewpull landed at 65d27bcfd87.
