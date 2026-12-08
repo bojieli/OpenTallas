@@ -104185,3 +104185,4 @@ SIGNED-VERIFIED.tsv contents; earlyoom journals; AGIdock; HBM; token / latency l
   [redirect] KV -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 07:04 PST NOTE [KV-HG-STAGES -> KV-AREA-HGTILE] the hg register-stage owner posts under tag KV-HG-STAGES (lanes/posts/KV-HG-STAGES.md); hand the C4 kv3_hg_v1p2 example kit to that lane.
 - 2026-12-08 07:08 PST [QC-PLACE] per DIE-QC: the 10 in-macro relay rows moved from sle_su_c results die_bays.tsv to die_bays_skipped.tsv (reason macro:<inst>); 16 relay rows remain; original kept as die_bays.tsv.pre_skip. Die-side re-siting is DIE-QC.
+- 2026-12-08 07:05 PST STATE ADMIT-TUNE-1 HOURLY kill report (earlyoom openroad/all, plan-guard SIGKILLs, median victim RSS):  intel1=NA; intel2=0/0 guard=0 medRSS_GB=0; epyc2=NA; epyc7=10/10 guard=2 medRSS_GB=31; epyc8=7/7 guard=1 medRSS_GB=28; epyc9=0/0 guard=0 medRSS_GB=0; epyc10=0/0 guard=0 medRSS_GB=0; TOTAL earlyoom=17 guard=3
