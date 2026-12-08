@@ -106838,3 +106838,4 @@ epyc14: ok
 - Congestion map (epyc9 COL-CREDIT/m9 kit): 9 residual vertical gcells, all at x 650-750 on the top edge (y 1250); nets ft0 + frame_int_o0. Same cause as col_h10_r0_p1.
 - Fix: ft0 station rows spread (row stride 5, corridor y 1197.2-1264.7, 13.5 -> 67.5 um; limited by the macros below), 5525 sites, in outline, M9; plus die_bays, guarded face_spread, seatfix, cfg7 single clk port.
 - Admitted epyc10 unit oth-ubuntu-722402-1796762655 (from floorplan). Result pending.
+- 2026-12-08 12:45 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] renewed-glider: s81: 1 kits; FOLD 1 (ot_s81sl_leaf__t61); placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst ot_s81sl_leaf__t61 16746: g_u_lf0_u_vp_g_ln_N_u_cst_hi_gd_s_N_u_src_H_q -> u_u_lf0_u_vp_g_ln_N_u_l 443.8 um); tap skew>=100 ps in 1. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
