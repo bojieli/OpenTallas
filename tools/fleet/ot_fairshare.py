@@ -303,6 +303,42 @@ def behind_signoff(hay):
     return bool(STAGE23_RE.search(hay)) and bool(S81KV_RE.search(hay))
 
 
+# R24 12-08 ONE PAUSE MECHANISM: lanes froze / SIGSTOPped their own units and this controller resumed what it had paused itself.  A
+# held job (any match of its container / unit names or command text) is paused and stays paused until released; it counts no threads.
+#   ot_fairshare.py hold MATCH --who LANE --reason "..."     ot_fairshare.py release MATCH        (per host)
+HOLDS = os.path.join(CONF_DIR, "held")
+
+
+def holds():
+    return [ln.split("\t")[0] for ln in (rd(HOLDS) or "").splitlines() if ln.split("\t")[0].strip() and not ln.startswith("#")]
+
+
+def set_hold(match, who="", reason="", release=False):
+    if len(match) < 6:
+        raise SystemExit("hold match too short: name the unit, container or kit directory")
+    os.makedirs(CONF_DIR, exist_ok=True)
+    with locked():
+        lines = [ln for ln in (rd(HOLDS) or "").splitlines() if ln and ln.split("\t")[0] != match]
+        if not release:
+            lines.append("\t".join([match, who, reason, time.strftime("%F %H:%M %Z")]))
+        with open(HOLDS + ".t", "w") as f:
+            f.write("".join(x + "\n" for x in lines))
+        os.replace(HOLDS + ".t", HOLDS)
+
+
+def hold_step(s, k, j, listed, now):
+    """-> 'held' (keep it paused, never ours to resume) | None.  A released hold becomes an ordinary controller pause."""
+    hay = " ".join(j["containers"] + j["units"]) + " " + str(j.get("text", ""))[:8000]
+    hit = next((m for m in listed if m in hay), None)
+    if hit:
+        s["paused"].pop(k, None)
+        s.setdefault("held", {})[k] = dict(since=now, units=j["units"], containers=j["containers"], threads=j.get("threads", 1), match=hit)
+        return "held"
+    if k in s.get("held", {}):
+        s["paused"][k] = s["held"].pop(k)
+    return None
+
+
 def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0, eco_slots=0, reserved_threads=0, mem_short=False, small=None):
     """jobs: dict(key, threads, stage, type, die, late, idle, locked, running, age).  -> set of keys that run"""
     run, used = set(), 0
@@ -627,7 +663,7 @@ def mem_avail_gb():
     return int(re.search(r"MemAvailable:\s+(\d+)", rd("/proc/meminfo")).group(1)) // 1048576
 
 
-def memory_guard(items, keep, paused, avail_gb, c, hub=False, memset=None):
+def memory_guard(items, keep, paused, avail_gb, c, hub=False, memset=None, cap=0):
     """memory protection on top of the thread cap: resume a few jobs per tick and none below the resume floor (a resumed
     job grows); below the pause floor also pause the lowest-ranked running jobs (youngest, earliest stage)"""
     floor = c["hub_resume_gb"] if hub else c["mem_resume_gb"]
@@ -645,6 +681,10 @@ def memory_guard(items, keep, paused, avail_gb, c, hub=False, memset=None):
     least = c.get("mem_min_running", 0)
     active = sum(1 for k in keep if k not in paused and not by[k]["idle"])
     if not allowed and active < least and avail_gb >= min(low, c.get("mem_escape_gb", low)):
+        allowed = coming[:1]
+    # R24: with most of the thread cap idle, one job per tick resumes above the pause floor (it already holds its memory and can finish)
+    busy = sum(by[k].get("threads", 0) for k in keep if k not in paused and not by[k]["idle"])
+    if not allowed and cap and avail_gb >= low and busy < c.get("mem_underuse_share", 0.7) * cap:
         allowed = coming[:1]
     keep = keep - (set(coming) - set(allowed))
     if avail_gb < low:                    # admission hold is the control; pausing frees nothing, so one at a time and never more than a few
@@ -674,9 +714,15 @@ def _tick(prev_cpu, dry):
     cap = int(c["factor"] * os.cpu_count())
     items = []
     others = []                                       # R16: paused by somebody else; reported, never touched
+    listed = holds()
     exempt = exempt_names(now)
     containers_now = {n for j in jobs.values() for n in j["containers"]}
     for k, j in jobs.items():
+        if hold_step(s, k, j, listed, now):
+            if not dry and not (j["frozen"] and j["paused_c"] == len(j["containers"])):
+                set_job(j, True)
+            others.append(j)
+            continue
         ours = k in s["paused"]
         if not ours and (j["frozen"] or (j["paused_c"] and j["paused_c"] == len(j["containers"]))):
             others.append(j)
@@ -701,7 +747,7 @@ def _tick(prev_cpu, dry):
         items.append(j)
     keep = plan(items, cap, c["die_share"], done, c["rotate_share"], c["max_pause_s"], c["eco_slots"], c["reserved_threads"], mem_short=mem_avail_gb() < c["mem_short_gb"], small=c)
     memset = set(s.get("mem_paused", []))
-    keep = memory_guard(items, keep, set(s["paused"]), mem_avail_gb(), c, hub=os.path.isdir(os.path.join(HOME, "coord/lanes")), memset=memset)
+    keep = memory_guard(items, keep, set(s["paused"]), mem_avail_gb(), c, hub=os.path.isdir(os.path.join(HOME, "coord/lanes")), memset=memset, cap=cap)
     s["mem_paused"] = sorted(memset)
     s["boost"] = {k: v for k, v in s.get("boost", {}).items() if v > now and k in jobs}
     for j in items:
@@ -1006,6 +1052,9 @@ def install_hub():
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd")
+    ap.add_argument("match", nargs="?")
+    ap.add_argument("--who", default=os.environ.get("OT_LANE", ""))
+    ap.add_argument("--reason", default="")
     ap.add_argument("name", nargs="?")
     for f in ("--once", "--dry-run", "--fleet", "--json"):
         ap.add_argument(f, action="store_true")
@@ -1017,6 +1066,11 @@ def main(argv=None):
             print("ot-fairshare: restart requested, paused jobs stay paused")
         else:
             thaw_all("thaw requested")
+    elif a.cmd in ("hold", "release"):
+        if not a.match or (a.cmd == "hold" and not (a.who and a.reason)):
+            ap.error("hold MATCH --who LANE --reason TEXT | release MATCH")
+        set_hold(a.match, a.who, a.reason, release=a.cmd == "release")
+        print("ot-fairshare:", a.cmd, a.match, "(takes effect within one tick)")
     elif a.cmd == "deadman":
         deadman()
     elif a.cmd == "is-paused":
