@@ -7,8 +7,9 @@ PLAN_IN, so west and east instances stay one type.  Inert until a gate names it.
 
 Rules (by geometry, no instance names):
   heads = hard cores >= 200 x 200 um (4 columns of 4); ectl = >= 150 x 150; astk = >= 150 wide, >= 100 high; the rest = landing
-  macros.  Old column c, rank k (bottom = 0) -> new column 4*(c//2) + 2*(k//2) + c%2, row k%2: the left / right partner of a head
-  stays its neighbour.  astk c and ectl c go to new column pair c.  A bottom-row head with its heavy pin face south is mirrored.
+  macros.  Old column c, rank k (bottom = 0) -> row k//2, column 2 * PAIR_COL[c//2][k] + c%2: the left / right partner of a head
+  stays its neighbour.  Head pairs go to the column pair of PAIR_COL; the four ECTL quarters stand side by side in the middle
+  band at the block centre (q1 q0 left of the mid street, q2 q3 right); astk c on top of column pair c.  A bottom-row head with its heavy pin face south is mirrored.
   Mid street >= 103.68 um between columns 4 and 5 and four 30.24 um strips for die clock cells: no core, landing or register seat.
   Landing macros stand off die sides and cores, never between head pin faces.  Soft seats move with the core they stand next to.
 Default adds feed-through / station registers so no in-type hop exceeds 405 um; --keep-counts keeps every count (netlist kept).
@@ -117,6 +118,12 @@ def ns_pins(c, root="."):
     return (n, s) if c.get("orient", "R0") in ("MX", "R180") else (s, n)
 
 
+# head pair (head group g = old column // 2, rank k) -> new column pair; the row is k // 2.  Measured on the HGRR2 netlist
+# (static: register stages the logic paths would need): fewest stages with ECTL in the middle band (pairwise-swap search).
+PAIR_COL = {0: (1, 0, 1, 0), 1: (3, 2, 2, 3)}
+ECTL_GAP = 34.56              # between two ECTL quarters on the same side of the mid street, and from the street
+
+
 def solve(t):
     """-> dict(pos={core index: (x, y)}, street=(x0, x1), strips=[...], ...)"""
     cores = t["hard_cores"]
@@ -159,24 +166,29 @@ def solve(t):
     pos, role = {}, {}
     for c, members in enumerate(col):
         for k, i in enumerate(members):
-            j = 4 * (c // 2) + 2 * (k // 2) + (c % 2)
-            pos[i] = (xs[j], ya if k % 2 == 0 else yb)
-            role[i] = f"head c{c} k{k} -> col{j} row{'AB'[k % 2]}"
-    for c, i in enumerate(astk):
+            j = 2 * PAIR_COL[c // 2][k] + (c % 2)
+            pos[i] = (xs[j], ya if k // 2 == 0 else yb)
+            role[i] = f"head c{c} k{k} -> col{j} row{'AB'[k // 2]}"
+    for c, i in enumerate(astk):                       # astk slices on top
         w = cores[i]["outline_um"][0]
         mid = (xs[2 * c] + xs[2 * c + 1] + hw) / 2
-        pos[i] = (lat(mid - w / 2), ym)
-        role[i] = f"astk {c} -> pair {c}"
+        pos[i] = (lat(mid - w / 2), yt)
+        role[i] = f"astk {c} -> top, pair {c}"
+    # the four ECTL quarters talk to heads of both groups: side by side in the middle of the band between the head rows
+    cx = (xs[3] + hw + xs[4]) / 2
+    s0 = lat(cx - STREET / 2)
+    ye = lat((ya + hh + yb - eh) / 2)
+    x = s0 - ECTL_GAP
+    for c in (1, 0):
+        x = lat(x - cores[ectl[c]]["outline_um"][0])
+        pos[ectl[c]] = (x, ye)
+        x -= ECTL_GAP
+    x = lat_up(s0 + STREET + ECTL_GAP)
+    for c in (2, 3):
+        pos[ectl[c]] = (x, ye)
+        x = lat_up(x + cores[ectl[c]]["outline_um"][0] + ECTL_GAP)
     for c, i in enumerate(ectl):
-        w = cores[i]["outline_um"][0]
-        if c == 1:
-            x = lat(xs[3] + hw - w)                    # right edge on column 4: toward the street
-        elif c == 2:
-            x = xs[4]
-        else:
-            x = lat((xs[2 * c] + xs[2 * c + 1] + hw) / 2 - w / 2)
-        pos[i] = (x, yt)
-        role[i] = f"ectl {c} -> pair {c}"
+        role[i] = f"ectl {c} -> middle band, centre"
     # a bottom-row head whose heavy pin face looks at the block edge is mirrored so that it looks into the row channel
     flip, unknown = [], []
     for i in heads:
