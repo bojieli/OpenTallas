@@ -294,8 +294,17 @@ def type_of(text):
 
 # OWNER 12-08 05:25 (OWNER-RULES-1206 "DECEMBER 31 SCOPE"): sign-off (stage 2/3) goes to HEAD and QC first.  S81/KV stage-2/3
 # work may continue but must not starve HEAD/QC sign-off or any stage-1 work.
-STAGE23_RE = re.compile(r"prd-s2eco|s81disp-eco|stage[23#]_close|SIGN-(S81|KV)\b|SIGN-(S81|KV)/|/eco_[A-Za-z0-9]|hold_eco|merged_drc|/mdrc|MDRC-")
+STAGE23_RE = re.compile(r"prd-s2eco|stage[23#]_close|SIGN-(S81|KV)\b|SIGN-(S81|KV)/|/eco_[A-Za-z0-9]|hold_eco|merged_drc|/mdrc|MDRC-")
 S81KV_RE = re.compile(r"s81|S81|kv3_|SIGN-KV|/KV[-/]|qwen_kvsys|col_h\d|/serdes|dpkit-serdes|t1cl")
+
+
+# COORD 12-08: a short repair / record job yields a counted route: it ranks above long speculative builds (S81 repair+record jobs
+# were paused within a minute of starting, classed as S81 stage-2/3 work).
+REPAIR_RE = re.compile(r"s81disp-eco|stage1_backfill|signoff\.py stage1|short.?repair|so_\d+_short|odb_short_scan")
+
+
+def repair_job(hay, threads):
+    return threads <= 16 and bool(REPAIR_RE.search(hay))
 
 
 def behind_signoff(hay):
@@ -735,6 +744,8 @@ def _tick(prev_cpu, dry):
         ranks = [i for i, x in enumerate(c["priority"]) if x in hay]
         j["behind"] = behind_signoff(hay)
         j["first"], j["first_rank"] = bool(ranks) and not j["behind"], min(ranks, default=0)
+        if repair_job(hay, j["threads"]):                     # after every named job, before everything unnamed
+            j["behind"], j["first"], j["first_rank"] = False, True, min(ranks, default=len(c["priority"]))
         j["paused_for"] = now - s["paused"][k]["since"] if ours else 0
         j["boost"] = s.get("boost", {}).get(k, 0) > now
         j["tile"] = j["tile"] and not any(x in j["text"] for x in c["tiles_clean"])
