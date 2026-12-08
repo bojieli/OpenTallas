@@ -5,8 +5,8 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
   layout_replace  a counted unit whose layout is to be replaced (COORD 12-08: the record stays counted until the replacement records).
                   lanes/PD-LINT.tsv rows with counted=yes and severity HIGH, plus lanes/LAYOUT-REPLACE.tsv  die <tab> unit <tab> reason
   db_verified     a unit counted on the signed flag alone whose database was fetched and checked:
-                  lanes/SIGNED-VERIFIED.tsv  die <tab> unit <tab> db sha256 <tab> sha_ok <tab> pin shorts <tab> PG verdict <tab> note
-                  PASS (sha_ok=yes, 0 pin shorts, PG PASS, all-layer scan 0 in lanes/SHORT-SCAN.tsv) fills the database sha; anything else is FAIL, to be listed for a hold
+                  lanes/SIGNED-VERIFIED.tsv  die <tab> unit <tab> db sha256 <tab> sha_ok <tab> pin shorts <tab> PG verdict <tab> database block name <tab> note
+                  PASS (the database block is the unit itself, sha_ok=yes, 0 pin shorts, PG PASS, all-layer scan 0 in lanes/SHORT-SCAN.tsv) fills the database sha; anything else is FAIL, to be listed for a hold
   equivalence     EQUIVALENT only with a recorded proof of the counted record or database (lanes/COUNT-LEC-AUDIT.tsv,
                   lanes/LEC-EVIDENCE.tsv  id <tab> verdict  with id = record id or db sha256, >= 12 hex); NOT-EQUIVALENT if one says so;
                   PENDING otherwise.  lanes/EQUIVALENCE-PENDING.tsv lists the pending units and, from
@@ -62,8 +62,8 @@ def verified(lanes):
         if len(f) >= 2 and len(f[0]) == 64 and scans.get(f[0], "0") == "0":
             scans[f[0]] = f[1]
     for f in _lines(Path(lanes) / "SIGNED-VERIFIED.tsv"):
-        if len(f) >= 6 and len(f[2]) == 64 and HEX.match(f[2]):
-            ok = f[3] == "yes" and f[4] == "0" and f[5] == "PASS" and scans.get(f[2]) == "0"
+        if len(f) >= 7 and len(f[2]) == 64 and HEX.match(f[2]):
+            ok = f[3] == "yes" and f[4] == "0" and f[5] == "PASS" and scans.get(f[2]) == "0" and f[6] == _unit(f[1])     # 12-08: an export of a sibling is not this unit
             out[(f[0], f[1])] = (f[2], "PASS" if ok else "FAIL")
     return out
 
