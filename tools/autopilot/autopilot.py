@@ -2701,7 +2701,8 @@ def requeue_pass(st, now=None):
         if j.get("status") in ("RUNNING", "QUEUED"):
             keep.append(i)
             continue
-        if any(x is not j and x.get("path") == j.get("path") and x.get("status") == "RUNNING" for x in st["jobs"].values()):
+        if any(x is not j and x.get("status") == "RUNNING" and (x.get("path") == j.get("path") or (j.get("type") and (x.get("die"), x.get("type")) == (j.get("die"), j.get("type"))
+                                                                    and float(x.get("started") or 0) > float(j.get("started") or 0))) for x in st["jobs"].values()):
             continue
         log(f"REQUEUE {i} {j.get('die')}/{j.get('type')}: operator requeue (was {j.get('status')} {j.get('kind')})")
         submit(st, j, "(requeue: operator; resumes the run dir)")
