@@ -1,0 +1,48 @@
+{
+  "block": "kv3_hgi_part",
+  "odb_sha256": "434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c71491df226",
+  "scan_tool_sha256": "6aa606aec2224f070fe8c2c88c625143745a83756eb946870679a27e7fad6dc9",
+  "scope": "Current stock die pads against block pin/signal route metal. Whole block shorts were not run.",
+  "units_per_um": 1000,
+  "wire_layers": {
+    "M1": 184126,
+    "M2": 184453,
+    "M3": 180275,
+    "M4": 93204,
+    "M5": 64775,
+    "M6": 34035,
+    "M7": 26111,
+    "M8": 18255,
+    "M9": 6201
+  },
+  "die_pads": {
+    "pg_pads": 94777,
+    "tap_pads": 92,
+    "shapes_checked": 152528,
+    "pg_hits": 0,
+    "tap_hits": 4,
+    "own_net_excluded": 3,
+    "first": [
+      {
+        "layer": "M8",
+        "net": "u_bound.u_hst3_g.u_reg.ti_b\\[1372\\]",
+        "pad": "tap"
+      },
+      {
+        "layer": "M8",
+        "net": "u_bound.u_ft_ft6_o_4/net146626",
+        "pad": "tap"
+      },
+      {
+        "layer": "M9",
+        "net": "u_bound.u_ft_ft6_o_3/net194152",
+        "pad": "tap"
+      },
+      {
+        "layer": "M9",
+        "net": "u_bound.u_ft_ft6_o_3/net194184",
+        "pad": "tap"
+      }
+    ]
+  }
+}

@@ -135,3 +135,4 @@
 - 2026-12-08 12:41 PST Die bays confirmed in PDN logs (rt die_bays, top M9), relay_rects 0 (no KV die spot map): hgi v8 357 bays, 127 lattice points without room; v1__cl141fc26e 360 / 124; v1__cl42bc8b12 360 / 124. About 1 in 4 lattice points gets no bay.
 - 2026-12-08 15:03 PST LAYOUT-REPLACE [KV-DISPATCH -> COORD; cc ATTEND, DIE-S81-KV, STACK-TOOLS] Exact counted kv3_hgi record 16ca8a7ead8d and ODB 434fbb43a9aa stay counted until their fixed replacement, per OWNER-RULES-1206 line 98. Same-database backfill has seven M8/M9 clock/reset pad intrusions, and the later exported check omitted die pads. Marked layout to be replaced and ineligible as a real view in new KV assembly. The current eligible2 source package still uses a stand-in. Epyc14 pad ECO remains active.
 - 2026-12-08 15:19 PST -
+- 2026-12-08 15:20 PST -
