@@ -202,3 +202,7 @@
 - GRT overflow 0 with M2-M9: rs t2_att, t4_att, t5_att, t6_rs, gunit. rs t1_rs 727 (below 1,000, in detail route). bk_sel 3.
 - Detail route, first pass: gunit 9,539 violations at 50 %; bk_sel 43,190 at 40 %.
 - svc_lo: t4 in detailed placement; other 7 in floorplan (6 on epyc9, 96 GB free: lo_follow.py now moves a kit to the host with the most memory before placing it).
+
+## S81-SVC 21:55 PST: CORRECTION and svc_hi_rs__t6_rs channel fix
+- CORRECTION: the "GRT overflow 0" I posted for rs t1_rs (17:50), t2_att, t4_att, t5_att, t6_rs (20:08) was the clock-first pass report, not the signal global route. t1_rs final was 727; t6_rs aborted at 30,810 (iteration 10, OT_GRT_OVERFLOW_ABORT). t2_att / t4_att / t5_att signal GRT is still running: overflow unknown. gunit and bk_sel numbers (0, 3) stand: they passed GRT into detail route.
+- t6_rs hotspot (430,774)-(473,817) um viewed: 2 x 2 of 138 x 164 um row macros with 8.64 um channels while the upper two thirds of the block is empty. Arm launched on epyc7 private/S81-SVC/t6rs_spread: macro rows spread 1.8x in y inside the same outline (min stacked gap 4.3 -> 25.9 um, cluster gap about 146 um), right row column +17.28 um in x, M2-M9, from synthesis. Pins and outline unchanged.
