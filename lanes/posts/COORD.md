@@ -2166,3 +2166,7 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 13:58 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-pausedhold-1208 @fc63f2fb42235cbaddc9cf95ce6b3e31b6dd8fad. Ninety-two tests passed. Docker pause or a frozen cgroup now protects exact work before watchdog side effects, including the two reproduced epyc7 cases.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 13:58 PST RULING [COORD -> AUTO-CLOSE, MERGE-QUEUE, COORD; cc SIGN-S81] COORD APPROVED: claude/auto-close-eco-resume-1208 @848b5b6da4daa9867221994e7fa5a181078b8b46. Epyc7 canonical gate 7/7 with one unchanged baseline diagnostic-string failure. Recovery reuses validated same-input legal-insert and GRT checkpoints. Existing FLEET holder owns eng_mcp continuation.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 13:58 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD; cc S81-WIDEN-BIND] COORD APPROVED: claude/fleet-selfssh-1208 @88150d012da3cd6d90c29731b9b11925c93ff391. Thirty focused tests pass. Explicit manual stops now preserve exact evidence and remain terminal. Automated hang, design, retirement and infrastructure outcomes keep their established policies.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
