@@ -150,3 +150,24 @@ def test_added_taps_are_made_legal_without_renaming():
 def test_added_tap_without_a_site_is_refused():
     with pytest.raises(ValueError, match="no legal site"):
         R.seat_added_taps([dict(name="clk_t1", xy=[50.0, 50.0])], 100.0, 100.0, 8.64, [(0.0, 0.0, 100.0, 100.0)], [], reach=40.0)
+
+
+def test_ectl_width_parameter_keeps_channels_and_default():
+    t = synth()
+    base, rep0 = R.retile(t, keep=True)
+    wide, rep = R.retile(t, keep=True, ectl_width=285.12)
+    assert rep0["violations"] == [] and rep["violations"] == []
+    assert [c["outline_um"] for c in base["hard_cores"]] == [c["outline_um"] for c in t["hard_cores"]]
+    w = [c for c in wide["hard_cores"] if c["inst"].startswith("e") and c["outline_um"][1] == 172.8]
+    assert len(w) == 4 and all(c["outline_um"][0] == 285.12 for c in w)
+    assert all(e["min_gap_um"] >= R.ECTL_GAP - 1e-6 and not e["strips"] for e in rep["ectl"].values())
+    xs = sorted((c["origin_um"][0], c["origin_um"][0] + 285.12) for c in w)
+    assert all(b[0] - a[1] >= R.ECTL_GAP - 1e-6 for a, b in zip(xs, xs[1:]))
+
+
+def test_wider_ectl_covers_no_reset_site_that_stood_free():
+    t = synth()
+    x, y = t["hard_cores"][17]["origin_um"]                    # an ECTL quarter, 216 wide: a site just east of it
+    t["reset"]["consumer_sites_um"] = [["clk", x + 230.0, y + 30.0]]
+    _, rep = R.retile(t, keep=True, ectl_width=285.12)
+    assert rep["counts"]["reset_sites"] == [1, 0]

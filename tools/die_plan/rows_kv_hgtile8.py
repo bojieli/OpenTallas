@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rows_kv_hgtile8.py PLAN_IN PLAN_OUT REPORT [--types REGEX] [--keep-counts] [--tools DIE_PLAN_TOOLS]   (KV-AREA-HGTILE 12-08)
+"""rows_kv_hgtile8.py PLAN_IN PLAN_OUT REPORT [--types REGEX] [--keep-counts] [--ectl-width UM] [--tools DIE_PLAN_TOOLS]   (KV-AREA-HGTILE 12-08)
 
 Re-tile every KV head-group type from 4 columns x 4 head ranks to 8 columns x 2 rows, inside the x-stretched outline of PLAN_IN
 (3818.88 x 1520.64, rows_kv_hgxy.py).  The outline, every port / feed-through face window and every die-level object stay as in
@@ -16,7 +16,8 @@ Default adds feed-through / station registers so no in-type hop exceeds 405 um; 
 With --tools: added clock taps are re-seated under the kit's own legality test and the tap solve must pass.
 With --tools (a full plan): die hops > 405 um get stations (rows_kv_hgstrip.refit_insert) and the latency table is re-derived.
 A station / feed-through bank over 500 bits with plan sites is seated as a 100 um band, rows half used, 15 um off every macro.
-Kit inputs: REPORT.tcl.d/<type>.tcl = head face bands (never over a plan landing area).  Die clock / reset bays are the die's
+Kit inputs: REPORT.tcl.d/<type>.tcl = head face bands (never over a plan landing area).  --ectl-width lays the ECTL quarters out at that width (default: the plan's outlines); each keeps >= 34.56 um to its neighbours.
+Die clock / reset bays are the die's
 block deliverable: generate the kit with OT_GEN_DIE_BAYS=1 (die_bays.py), no bay geometry of this row.
 """
 import copy
@@ -822,8 +823,31 @@ def spread_banks(t, strips):
     return rows
 
 
-def retile(t0, keep):
+def widen_ectl(t, width):
+    """-> copy of t with every ECTL quarter `width` um wide (the core grows east from its origin)"""
+    t = copy.deepcopy(t)
+    for i in classify(t["hard_cores"])[1]:
+        c = t["hard_cores"][i]
+        c["outline_um"] = [float(width), c["outline_um"][1]]
+    return t
+
+
+def ectl_gaps(t, S):
+    """smallest gap of every ECTL quarter to any other core / SRAM, and the quarters that intrude into a die clock strip"""
+    boxes = [(c["inst"], box(c)) for c in t["hard_cores"]] + [("sram", b) for b in parts_of(t)]
+    out = {}
+    for i in S["ectl"]:
+        n, b = boxes[i]
+        near = min(((gap(b, o), m) for k, (m, o) in enumerate(boxes) if k != i), default=(None, None))
+        out[n] = dict(x0=b[0], x1=round(b[2], 3), min_gap_um=round(near[0], 3), nearest=near[1],
+                      strips=[s_ for s_, a_, z_ in S["strips"] if min(b[2], z_) - max(b[0], a_) > 1e-6])
+    return out
+
+
+def retile(t0, keep, ectl_width=None):
     """-> (new type, report)"""
+    if ectl_width is not None:
+        t0 = widen_ectl(t0, ectl_width)
     t = inset_parts(t0)
     S = solve(t)
     M = Mover(t, S)
@@ -851,7 +875,18 @@ def retile(t0, keep):
     # the die clock taps of the type must stand in free area
     for tp in (new.get("clock") or {}).get("added_taps") or []:
         tp["xy"] = list(M.legal(tp["xy"][0], tp["xy"][1], False, 0.54))
+    # no reset consumer site may end under a macro (a wider core can cover one that stood beside it today)
+    now = [box(c) for c in new["hard_cores"]] + parts_of(new)
+    for p in (new.get("reset") or {}).get("consumer_sites_um") or []:
+        if any(b[0] < p[1] < b[2] and b[1] < p[2] < b[3] for b in now):
+            p[1:3] = [round(v, 4) for v in M.legal(p[1], p[2], False, 0.54)]
     rep = check(t, new, S, M)
+    rep["ectl"] = ectl_gaps(new, S)
+    for n, e in rep["ectl"].items():
+        if e["min_gap_um"] < ECTL_GAP - 1e-6:
+            rep["violations"].append(f"ectl channel {n}: {e['min_gap_um']} um to {e['nearest']} < {ECTL_GAP}")
+        if e["strips"]:
+            rep["violations"].append(f"ectl {n} in die clock strip {e['strips']}")
     rep["keys"] = key_audit(t0, new)
     rep.update(ft=ftrep, stations=strep, bay_model=BAY_MODEL, face_bands=face_bands(new, S), cols_x=S["cols_x"], rows_y=S["rows_y"], channel_x_um=S["channel_x"],
                row_gap_um=S["row_gap"], street_um=S["street"], strips_um=S["strips"],
@@ -1003,13 +1038,14 @@ def main(argv):
     a = argv[3:]
     rx = a[a.index("--types") + 1] if "--types" in a else r"^kv3_hg(_|$)"
     keep = "--keep-counts" in a
+    ew = float(a[a.index("--ectl-width") + 1]) if "--ectl-width" in a else None    # else the plan's own core outlines
     plan = json.loads(Path(pin).read_text())
     base_plan = copy.deepcopy(plan)
     tools = a[a.index("--tools") + 1] if "--tools" in a else None
     types = sorted(k for k in plan["partition_types"] if re.search(rx, k))
     out, viol = {}, []
     for tn in types:
-        new, rep = retile(plan["partition_types"][tn], keep)
+        new, rep = retile(plan["partition_types"][tn], keep, ew)
         plan["partition_types"][tn] = new
         out[tn] = rep
         viol += [f"{tn}: {v}" for v in rep["violations"]]
