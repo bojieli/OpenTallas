@@ -2,7 +2,8 @@
 import odb
 
 LEF = "/OpenROAD-flow-scripts/flow/platforms/asap7/lef/"
-CASES = ("clean", "pin_pin", "wire_on_block_pin", "wire_on_macro_pin", "wire_on_cell_pin", "wire_wire", "strap_on_macro_pin", "wire_over_macro_obs", "open_on_blanket_pin", "wire_in_die_pad", "own_wire_in_die_pad", "half_routed")
+CASES = ("clean", "pin_pin", "wire_on_block_pin", "wire_on_macro_pin", "wire_on_cell_pin", "wire_wire", "strap_on_macro_pin", "wire_over_macro_obs", "open_on_blanket_pin", "wire_in_die_pad", "own_wire_in_die_pad", "half_routed",
+         "mirrored_clean", "mirrored_open_on_blanket_pin", "net_swap")
 
 
 def build(case):
@@ -55,12 +56,16 @@ def build(case):
     cell.setPlacementStatus("PLACED")
     cell.findITerm("A").connect(nets["c"])
     m = odb.dbInst.create(b, mac, "m0")
+    mirrored = case.startswith("mirrored_")
+    if mirrored:
+        m.setOrient("MY")
     m.setLocation(20000, 20000)
+    mx = (lambda x: 44000 - x) if mirrored else (lambda x: x)   # x of a wire end that must follow the mirrored macro
     m.setPlacementStatus("FIRM")
-    m.findITerm("A").connect(nets["a"])
+    m.findITerm("A").connect(nets["d" if case == "net_swap" else "a"])
     pin("a", "pa", "M7", 1000, 100, 1032, 900)
     pin("b", "pb", "M7", 3000, 100, 3032, 900)
-    wire("a", "M4", 19000, 21000, 20300, 21000)          # a reaches its own macro pin: legal
+    wire("a", "M4", mx(19000), 21000, mx(20300), 21000)  # a reaches its own macro pin: legal
     wire("b", "M2", 1000, 5000, 3000, 5000)
     ab = cell.findITerm("A").getBBox()
     cx, cy = (ab.xMin() + ab.xMax()) // 2, (ab.yMin() + ab.yMax()) // 2
@@ -82,9 +87,11 @@ def build(case):
         odb.dbSBox.create(sw, L["M4"], 19000, 22950, 25000, 23050, "STRIPE")
     if case == "wire_over_macro_obs":                    # a net crossing the obstruction away from its own pin
         wire("d", "M4", 19000, 23500, 22000, 23500)
-    if case in ("clean", "open_on_blanket_pin"):             # clean reaches the real stub; the bad one stops on the block
-        m.findITerm("B").connect(nets["d"])
-        wire("d", "M4", 25000, 22000 if case == "clean" else 21600, 23500 if case == "clean" else 22500, 22000 if case == "clean" else 21600)
+    if case in ("clean", "open_on_blanket_pin", "mirrored_clean", "mirrored_open_on_blanket_pin", "net_swap"):
+        m.findITerm("B").connect(nets["a" if case == "net_swap" else "d"])   # net_swap: right wires, two pin nets exchanged
+        good = "open" not in case                              # a good one reaches the real stub; the bad one stops on the block
+        y = 22000 if good else 21600
+        wire("d", "M4", mx(25000), y, mx(23500 if good else 22500), y)
     if True:                                                 # a die clock tap pin on M7 and one vertical M7 supply strap
         t = odb.dbBTerm.create(nets["b"], "clk_t0")
         bp = odb.dbBPin.create(t)

@@ -2717,15 +2717,73 @@ def max_layer_used(scan):
 
 
 def die_pad_rule(kit):
-    """True for a kit built under the added-layer rule (die PG / clock / reset above the signal layers) that routes M8 or higher:
-    its database is judged on what is really inside the die's pads (odb_short_scan --die-pads), not on its keepout script."""
+    """for a kit that routes M8 or higher, whose database is read for what is really inside the die's pads (odb_short_scan
+    --die-pads): "enforce" for a kit built under the added-layer rule (die PG / clock / reset above the signal layers),
+    "report" for a plain-technology kit (counts recorded, no verdict from them), None below M8."""
     try:
         k = Path(kit)
         cfg = (k / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
-        return False
+        return None
     top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*M(\d+)", cfg)
-    return bool(top and int(top[-1]) >= 8 and any((k / f).is_file() for f in ("stack13_kit.json", "stack14_kit.json", "m9stack.tcl")))
+    if not top or int(top[-1]) < 8:
+        return None
+    return "enforce" if any((k / f).is_file() for f in ("stack13_kit.json", "stack14_kit.json", "m9stack.tcl")) else "report"
+
+
+def reservation_geometry(kit, check, scan):
+    """R25 B6: the M9 / added-layer reservation verdict from the ROUTED DATABASE, not from the kit's text.  check: the file
+    check of m9_reservation_check; scan: the record short scan of that database.  An added-layer kit FAILs when the scan has
+    no pad map, found no pad, or found foreign metal in one; a stack13 / stack14 kit also FAILs when the database was built
+    with another technology (stale stack).  Plain-technology kits: the counts are recorded, the file verdict stays."""
+    if check.get("verdict") == "NA" or not isinstance(scan, dict) or scan.get("verdict") not in ("PASS", "FAIL"):
+        return check
+    mode, dp = die_pad_rule(kit), scan.get("die_pads")
+    geom = dict(mode=mode, die_pads={k: v for k, v in dp.items() if k != "first"} if dp else "NOT CHECKED",
+                wire_layers=scan.get("wire_layers"), tech_top=scan.get("tech_top"))
+    out = dict(check, geometry=geom)
+
+    def fail(why):
+        return dict(out, verdict="FAIL", reason=("routed database: " + why))
+    for n in (13, 14):
+        if kit and (Path(kit) / ("stack%d_kit.json" % n)).is_file() and scan.get("tech_top") and scan["tech_top"] != n:
+            return fail("stale stack: technology tops at M%s, the kit is stack%d" % (scan["tech_top"], n))
+    if mode == "enforce":
+        if not dp:
+            return fail("no pad map in the scan: the die keepouts were not checked")
+        if not dp.get("pg_pads") or not dp.get("tap_pads"):
+            return fail("no PG strap sites or no tap pins found (%s / %s): nothing to check" % (dp.get("pg_pads"), dp.get("tap_pads")))
+        if dp.get("pg_hits") or dp.get("tap_hits"):
+            return fail("foreign signal metal in %d PG site(s) and %d clock / reset pad(s)" % (dp["pg_hits"], dp["tap_hits"]))
+    return out
+
+
+def run_die_bays(disc, out, image=IMAGE, docker="sudo docker"):
+    """R25 B6: a kit that declared die bays (run/results/*/*/*/die_bays.tsv) has them read back from the routed database
+    (die_bays.py).  -> None when no bay was declared, else dict(verdict PASS | FAIL | NOT RUN, bays, bays_with_metal)"""
+    kit = disc.get("kit")
+    tsv = sorted(Path(kit).glob("run/results/*/*/*/die_bays.tsv")) if kit else []
+    if not tsv:
+        return None
+    info = dict(tsv=str(tsv[-1]))
+    try:
+        db = Path(disc["odb"]).resolve()
+        od = Path(out).resolve() / "die_bays"
+        od.mkdir(parents=True, exist_ok=True)
+        (od / "check.json").unlink(missing_ok=True)
+        for f in ("die_bays.py", "die_real_block_check.py"):
+            src = next(x for x in (HERE / f, Path(SHORT_SCAN_FALLBACK).parent / f) if x.is_file())    # kit bundle, else the release
+            shutil.copyfile(src, od / f)
+        shutil.copyfile(tsv[-1], od / "die_bays.tsv")
+        cmd = (f"{docker} run --rm --network none -v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out "
+               f"-e BAYS_ODB=/input.odb -e BAYS_TSV=/out/die_bays.tsv -e BAYS_OUT=/out/check.json -e BAYS_TOOLS=/out "
+               f"{shlex.quote(image)} {OPENROAD} -no_init -python -exit /out/die_bays.py")
+        with open(od / "check.log", "w") as lf:
+            subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
+        rep = json.loads((od / "check.json").read_text())
+        return dict(info, verdict=rep["verdict"], bays=rep["bays"], bays_with_metal=rep["bays_with_metal"], examples=rep["examples"][:3])
+    except Exception as exc:  # noqa: BLE001 - no report is not a pass
+        return dict(info, verdict="NOT RUN", reason=f"{type(exc).__name__}: {str(exc)[:200]}")
 
 
 def route_layer_check(kit, scan):
@@ -2780,7 +2838,8 @@ def route_layer_guard(rec):
 def m9_reservation_guard(rec):
     """an M9 route without the die reservation is never signed off or exported, under every profile (applied like pg_connectivity_guard);
     records of kits that do not route M9 are unchanged"""
-    c = m9_reservation_check((rec.get("inputs") or {}).get("kit"))
+    kit = (rec.get("inputs") or {}).get("kit")
+    c = reservation_geometry(kit, m9_reservation_check(kit), rec.get("short_scan") or (rec.get("checks") or {}).get("short_scan_raw"))
     if c["verdict"] == "NA":
         return rec
     rec.setdefault("checks", {})["m9_reservation"] = c
@@ -2839,18 +2898,19 @@ def short_scan_result(report, rc, **info):
     sites = report.get("sites") or []
     land = (stats.get("macro_pin_landing") or {}).get("open_on_suspect")
     dp = stats.get("die_pads")
-    pad_bad = dp is not None and (
+    pad_bad = dp is not None and info.get("die_pads_mode") != "report" and (
         ("die_pads: signal metal on M8 / M9 inside %d PG site(s) and %d clock / reset pad(s) of the die" % (dp["pg_hits"], dp["tap_hits"]))
         if dp.get("pg_hits") or dp.get("tap_hits") else
         ("die_pads: no PG strap sites or no tap pins found in the database: the keepout content could not be judged") if not (dp.get("pg_pads") and dp.get("tap_pads")) else None)
     bad = stack_violation(stats) or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land) or pad_bad
     if bad:
         return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, wire_layers=stats.get("wire_layers"),
-                    shapes=report.get("shapes"), nets_wired=stats.get("wired"))
+                    shapes=report.get("shapes"), nets_wired=stats.get("wired"), die_pads=stats.get("die_pads"),
+                    tech_top=stats.get("tech_top"), macro_pin_landing=stats.get("macro_pin_landing"))
     return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n, block_pin_shapes=stats.get("block_pin_shapes"),
                 short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
                 fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),
-                macro_pin_landing=stats.get("macro_pin_landing"), die_pads=stats.get("die_pads"),
+                macro_pin_landing=stats.get("macro_pin_landing"), die_pads=stats.get("die_pads"), tech_top=stats.get("tech_top"),
                 wire_layers=stats.get("wire_layers"), pin_layers=stats.get("pin_layers"),
                 first=[dict(layer=x["layer"], a=x["a"], b=x["b"], bbox_um=x["bbox_um"]) for x in sites[:20]])
 
@@ -2876,7 +2936,9 @@ def prior_geometry_results(disc):
         ss = (r.get("checks") or {}).get("short_scan") or r.get("short_scan") or {}
         pg = r.get("pg_connectivity") or {}
         # an older PASS never looked where a wire lands on a macro pin (CFG7-CLK 12-08): scan again
-        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and (ss.get("macro_pin_landing") or {}).get("rule") == 2:
+        # nor one without the pad map this kit needs (R25 B6)
+        pads_ok = die_pad_rule(kit) is None or "own_net_excluded" in (ss.get("die_pads") or {})
+        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and pads_ok and (ss.get("macro_pin_landing") or {}).get("rule") == 2:
             out["short_scan"] = dict(ss, reused_from=str(f))
         if "pg_connectivity" not in out and pg.get("verdict") in ("PASS", "FAIL"):
             out["pg_connectivity"] = dict(pg, reused_from=str(f))
@@ -2886,7 +2948,8 @@ def prior_geometry_results(disc):
 def run_short_scan(disc, out, image=IMAGE, docker="sudo docker"):
     """scan the final routed database in the sign-off image; evidence in <out>/short_scan/; never raises"""
     t0 = time.time()
-    info = dict(odb=disc.get("odb"), image=image, scope="net/net (signal and supply), every layer, database geometry")
+    info = dict(odb=disc.get("odb"), image=image, scope="net/net (signal and supply), every layer, database geometry",
+                die_pads_mode=die_pad_rule(disc.get("kit")))
     try:
         db = Path(disc["odb"]).resolve()
         tool = short_scan_tool()
@@ -2902,7 +2965,7 @@ def run_short_scan(disc, out, image=IMAGE, docker="sudo docker"):
         stage = " --label org.opentallas.stage=routed-final-signoff" if final_routed_inputs(disc) else ""
         cmd = (f"{docker} run --rm --network none --name so_{os.getpid()}_short_{info['odb_sha256'][:10]}{stage} "
                f"-v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out "
-               f"-e OT_SHORT_SCAN_ARGS={shlex.quote('/input.odb --out /out/short_scan.json --min-wired-frac 0.5 --max-list 200' + (' --die-pads' if die_pad_rule(disc.get('kit')) else ''))} "
+               f"-e OT_SHORT_SCAN_ARGS={shlex.quote('/input.odb --out /out/short_scan.json --min-wired-frac 0.5 --max-list 200' + (' --die-pads' if info.get('die_pads_mode') else ''))} "
                f"{shlex.quote(image)} {OPENROAD} -no_init -python -exit /out/{SHORT_SCAN_TOOL}")
         (od / "cmd.sh").write_text(cmd + "\n")
         with open(od / "scan.log", "w") as lf:
@@ -4241,9 +4304,13 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
         why.append(f"short_scan: {ss.get('verdict')} shorts {ss.get('shorts')!r} {ss.get('reason') or ''}".rstrip())
     if pgc.get("verdict") != "PASS" or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
         why.append(f"pg_connectivity: {pgc.get('verdict')} {pgc.get('reason') or ''}".rstrip())
-    m9 = m9_reservation_check(disc.get("kit"))      # M9-RESERVE 12-07: an M9 route without the die reservation is not exported
+    # M9-RESERVE 12-07: an M9 route without the die reservation is not exported; R25: judged on the routed database too
+    m9 = reservation_geometry(disc.get("kit"), m9_reservation_check(disc.get("kit")), ss)
     if m9["verdict"] == "FAIL":
         why.append(f"m9_reservation: FAIL {m9['reason']}")
+    bays = run_die_bays(disc, out, image, docker)
+    if bays and bays["verdict"] != "PASS":
+        why.append("die_bays: %s %s" % (bays["verdict"], bays.get("reason") or "%s of %s declared bays hold block metal or cells" % (bays.get("bays_with_metal"), bays.get("bays"))))
     rl = route_layer_check(disc.get("kit"), ss)
     if rl["verdict"] == "FAIL":
         why.append(f"route_layer: FAIL {rl['reason']}")
@@ -4255,7 +4322,7 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
                inputs=dict(base=disc.get("base"), odb=odb, odb_sha256=sha, kit=disc.get("kit"), design=disc.get("design")),
                checks=dict(drc=dict(count=drc, source=src, verdict="INFO"), short_scan=ss, pg_connectivity=pgc,
                            **({} if m9["verdict"] == "NA" else {"m9_reservation": m9}),
-                           **({} if rl["verdict"] == "NA" else {"route_layer": rl})),
+                           **({} if rl["verdict"] == "NA" else {"route_layer": rl}), **({"die_bays": bays} if bays else {})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec

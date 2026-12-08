@@ -72,7 +72,20 @@ def test_a_connection_that_ends_on_a_block_which_is_not_pin_metal_is_open(corpus
     p, rep = record_scan(corpus, "open_on_blanket_pin")
     assert p.returncode == 1 and rep["stats"]["macro_pin_landing"]["open_on_suspect"] == 1, p.stdout[-2000:]
     _p, clean = record_scan(corpus, "clean")
-    assert clean["stats"]["macro_pin_landing"] == dict(rule=2, checked=1, open_on_suspect=0, first=[])
+    assert clean["stats"]["macro_pin_landing"] == dict(rule=2, checked=1, open_on_suspect=0, first=[], macro_masters=1, suspect_masters=1,
+                                                       macro_connections=2)
+
+
+def test_the_landing_check_holds_on_a_mirrored_macro(corpus):
+    _p, ok = record_scan(corpus, "mirrored_clean")
+    assert ok["shorts"] == 0 and ok["stats"]["macro_pin_landing"]["checked"] == 1 and ok["stats"]["macro_pin_landing"]["open_on_suspect"] == 0
+    p, bad = record_scan(corpus, "mirrored_open_on_blanket_pin")
+    assert p.returncode == 1 and bad["stats"]["macro_pin_landing"]["open_on_suspect"] == 1, p.stdout[-2000:]
+
+
+def test_two_exchanged_macro_pin_nets_fail(corpus):
+    p, rep = record_scan(corpus, "net_swap")
+    assert p.returncode == 1 and rep["shorts"] >= 1, p.stdout[-2000:]
 
 
 def test_signal_metal_inside_a_die_pad_fails_whatever_the_kit_script_says(corpus):

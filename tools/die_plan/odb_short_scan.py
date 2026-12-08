@@ -319,7 +319,7 @@ def suspect_rects(pins, supply, unit=1.0, size=None):
     return out
 
 
-def macro_landings(block):
+def macro_landings(block, seen=None):
     """-> {net name: [(instance, pin, real pin rects placed, suspect rects placed)]} for macro pins with suspect rects"""
     views, out = {}, {}
     for inst in block.getInsts():
@@ -338,6 +338,11 @@ def macro_landings(block):
                     pins[t.getName()] = rs
             v = views[m.getName()] = (pins, suspect_rects(pins, sup, unit=block.getDefUnits(), size=(m.getWidth(), m.getHeight())))
         pins, sus = v
+        if seen is not None:                                   # denominators: what was looked at, not only what was suspect
+            seen["masters"].add(m.getName())
+            if sus:
+                seen["suspect_masters"].add(m.getName())
+            seen["connections"] += sum(1 for it in inst.getITerms() if it.getMTerm().getName() in pins and it.getNet() is not None)
         if not sus:
             continue
         for it in inst.getITerms():
@@ -456,7 +461,8 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
             r = via_cache[key] = [(ln, x0 - ox, y0 - oy, x1 - ox, y1 - oy) for (ln, x0, y0, x1, y1) in bs]
         return r
 
-    landings = macro_landings(block) if macro else {}
+    seen = dict(masters=set(), suspect_masters=set(), connections=0)
+    landings = macro_landings(block, seen) if macro else {}
     landed = {}                                   # net -> routed boxes, kept only for nets on a pin with suspect rects
     keep = [None]
 
@@ -587,8 +593,10 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
                 if isblk:
                     S.cover.setdefault((oid, pid, ln), []).append(r)
     if macro:
-        stats["macro_pin_landing"] = judge_landings(landings, landed)
+        stats["macro_pin_landing"] = dict(judge_landings(landings, landed), macro_masters=len(seen["masters"]),
+                                          suspect_masters=len(seen["suspect_masters"]), macro_connections=seen["connections"])
     stats["wire_layers"] = {k: n for k, n in sorted(wire_layers.items()) if k.startswith("M")}
+    stats["tech_top"] = max((int(x.getName()[1:]) for x in db.getTech().getLayers() if re.fullmatch(r"M[0-9]+", x.getName())), default=0)
     stats["tech_pitch_nm"] = {n: int(round(db.getTech().findLayer(n).getPitch() * 1000 / block.getDefUnits()))
                               for n in ("M10", "M11") if db.getTech().findLayer(n) is not None}
     stats["pin_layers"] = sorted(k for k in pin_layers if k.startswith("M"))

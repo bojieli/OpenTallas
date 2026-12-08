@@ -1,0 +1,64 @@
+"""R25 B6: the M9 / added-layer reservation is judged on the routed database, with stale-stack and empty-map controls"""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import signoff as S  # noqa: E402
+
+PADS = dict(pg_pads=10, tap_pads=4, shapes_checked=100, pg_hits=0, tap_hits=0, own_net_excluded=1, first=[])
+CHECK = dict(verdict="PASS")
+
+
+def kit(tmp_path, files=("stack13_kit.json",), top="M9"):
+    (tmp_path / "config.mk").write_text("export MAX_ROUTING_LAYER = %s\n" % top)
+    for f in files:
+        (tmp_path / f).write_text("{}")
+    return tmp_path
+
+
+def scan(**kw):
+    return dict(dict(verdict="PASS", die_pads=dict(PADS), tech_top=13, wire_layers={"M9": 3}), **kw)
+
+
+def test_modes(tmp_path):
+    assert S.die_pad_rule(kit(tmp_path)) == "enforce"
+    (tmp_path / "stack13_kit.json").unlink()
+    assert S.die_pad_rule(tmp_path) == "report"
+    assert S.die_pad_rule(kit(tmp_path, (), "M7")) is None
+
+
+def test_good_database_passes_and_reports_what_it_checked(tmp_path):
+    got = S.reservation_geometry(kit(tmp_path), CHECK, scan())
+    assert got["verdict"] == "PASS" and got["geometry"]["die_pads"]["shapes_checked"] == 100 and got["geometry"]["die_pads"]["own_net_excluded"] == 1
+
+
+@pytest.mark.parametrize("bad, why", [
+    (dict(tech_top=14), "stale stack"),
+    (dict(tech_top=9), "stale stack"),
+    (dict(die_pads=None), "no pad map"),
+    (dict(die_pads=dict(PADS, tap_pads=0)), "nothing to check"),
+    (dict(die_pads=dict(PADS, pg_pads=0)), "nothing to check"),
+    (dict(die_pads=dict(PADS, tap_hits=1)), "foreign signal metal"),
+])
+def test_text_pass_does_not_survive_a_bad_database(tmp_path, bad, why):
+    got = S.reservation_geometry(kit(tmp_path), CHECK, scan(**bad))
+    assert got["verdict"] == "FAIL" and why in got["reason"], got
+
+
+def test_plain_kit_records_hits_without_a_new_verdict(tmp_path):
+    got = S.reservation_geometry(kit(tmp_path, ()), CHECK, scan(die_pads=dict(PADS, tap_hits=3), tech_top=9))
+    assert got["verdict"] == "PASS" and got["geometry"]["mode"] == "report" and got["geometry"]["die_pads"]["tap_hits"] == 3
+    assert S.reservation_geometry(tmp_path, CHECK, scan(die_pads=None))["geometry"]["die_pads"] == "NOT CHECKED"
+
+
+def test_report_mode_does_not_fail_the_scan():
+    rep = dict(shorts=0, shapes=5, stats=dict(wired=5, die_pads=dict(PADS, tap_hits=2)))
+    assert S.short_scan_result(rep, 0, die_pads_mode="report")["verdict"] == "PASS"
+    assert S.short_scan_result(rep, 0, die_pads_mode="enforce")["verdict"] == "FAIL"
+
+
+def test_no_bays_declared_is_none(tmp_path):
+    assert S.run_die_bays(dict(kit=str(kit(tmp_path))), tmp_path) is None
