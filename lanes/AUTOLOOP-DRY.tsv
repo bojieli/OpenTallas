@@ -1,6 +1,6 @@
-# AUTOLOOP dry list 2026-12-08 00:52 PST
-# SETUP rows 55 measured (+35 left out: setup not measured 35) | HELD-REDESIGN 49, NOT-AUTO 2, WATCH 4
-# free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 1, S81 1; held for redesign: KV 22, S81 27
+# AUTOLOOP dry list 2026-12-08 01:02 PST
+# SETUP rows 55 measured (+35 left out: setup not measured 35) | HELD-REDESIGN 49, NOADAPTER 1, NOT-AUTO 2, WATCH 3
+# free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 1, S81 2; held for redesign: KV 22, S81 27
 action	die	type	stage	wns	host	family	owner	why	kit
 HELD-REDESIGN	KV	kv3_sys_c	signoff	-65.7	epyc13	kv	KV-GATES	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc13 ? (KV-GATES)	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen/kv3_sys_c
 HELD-REDESIGN	KV	kv3_hgi_v2__cle0015330	signoff	-74.6	epyc10	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc14 ? (KV-DISPATCH)	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v2__cle0015330/kv3_hgi_v2__cle0015330
@@ -9,7 +9,7 @@ WATCH	QC	cbn_q00__cldbcda913	signoff	-84.7	epyc8		ATTEND/QC	TYPE-STATUS live: ep
 HELD-REDESIGN	KV	kv3_hgi_v1__cl141fc26e	signoff	-127.4	epyc10	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc8 ? (KV-DISPATCH)	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v1__cl141fc26e/kv3_hgi_v1__cl141fc26e
 HELD-REDESIGN	KV	kv3_hgi_v2__cl2862d491	signoff	-144.2	epyc9	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc13 ? (KV-DISPATCH)	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14_hgi/kv3_hgi_v2__cl2862d491
 HELD-REDESIGN	S81	col_h9_r0_p5__t1__pv35382794	signoff	-145.3	epyc13	s81_col	S81-C9-ROWS+FAM-S81-COL-H9R0	family s81-column under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p5__t1__pv35382794/attempt_3/gen/col_h9_r0_p5__t1__pv35382794
-WATCH	S81	eng__t1	signoff	-173.4	epyc13		S81-ALLFIX-INT (lane silent)	kit-wave row ENQUEUED/RUNNING kw-s81-engt1-3-17859	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/eng__t1/attempt_3/gen/eng__t1
+NOADAPTER	S81	eng__t1	signoff	-173.4	epyc13		S81-ALLFIX-INT (lane silent)	no family adapter matches	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/eng__t1/attempt_3/gen/eng__t1
 HELD-REDESIGN	KV	kv3_hgi_v1__cl42bc8b12	signoff	-208.3	epyc10	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild; kit-wave row RETRY-INFRA/- kw-qwenkv-kv3hgiv1cl42bc8b12-5-19412	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v1__cl42bc8b12/kv3_hgi_v1__cl42bc8b12
 WATCH	QC	cbf_q01_s2	signoff	-344.1	epyc8		ATTEND/QC	TYPE-STATUS live: epyc8 ? (QC-OWNER)	/srv/opentallas-scratch2/claude/QC-OWNER/cbf_q01_s2-stage1-nonport-1206/gen/cbf_q01_s2
 HELD-REDESIGN	KV	kv3_hgi_v3	signoff	-835.5	epyc9	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc7 4_1_cts (KV-DISPATCH); epyc9 ? (KV-DISPATCH)	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v3/kv3_hgi_v3
