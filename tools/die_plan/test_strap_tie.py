@@ -68,3 +68,9 @@ def test_bit_of():
     v = {"strap_k": "6'b011101", "strap_h": "8'hA0"}
     assert [T.bit_of(v, f"strap_k[{i}]") for i in range(6)] == [1, 0, 1, 1, 1, 0]
     assert T.bit_of(v, "strap_h[7]") == 1 and T.bit_of(v, "strap_none[0]") is None
+
+
+def test_not_own_drops_only_connected_metal():
+    pin = (0, 0, 24, 768)
+    stub, far, other = (0, 752, 24, 900), (0, 880, 24, 990), (96, 0, 120, 768)
+    assert T.not_own([pin, stub, far, other], pin) == [other]

@@ -23,6 +23,7 @@ from pathlib import Path
 M5_PITCH, M6_TRACK, M6_PITCH = 48, 32, 64
 HALF6, HALF5 = 16, 12                  # half wire widths
 END = 27                               # via metal half length along the wire (VIA67 on M6, VIA56 on M5)
+M4_REACH = 3000                        # how far an M4 pin may be extended on M4
 NARROW, WIDE = 40, 75                  # clearance to narrow (end-of-line) and to wide (>32 nm) metal
 STRAP = re.compile(r"^strap_.*")
 
@@ -33,7 +34,7 @@ def nm(v):
 
 def parse_lef(path):
     """size, {strap pin: (layer, rect)}, {net: [stripe rects]}, {layer: [metal rects]} of M5 / M6"""
-    size, pins, stripes, metal = None, {}, {"VDD": [], "VSS": []}, {"M5": [], "M6": []}
+    size, pins, stripes, metal = None, {}, {"VDD": [], "VSS": []}, {"M4": [], "M5": [], "M6": []}
     pin = layer = None
     obs = False
     with open(path) as f:
@@ -123,7 +124,8 @@ class Frame:
 
 # (half width, side clearance, wide-metal side clearance, half length, end clearance) per routed layer
 RULE = {"M5": (HALF5, 24, 48, END, NARROW), "M6": (HALF6, 32, 72, END, NARROW)}
-RX, RY = 12000, 6000                   # search window around the pin
+WINDOWS = ((12000, 6000), (30000, 12000))      # search window around the pin, widened for the ones that fail
+RX, RY = WINDOWS[-1]
 
 
 def blocked_grid(layer, rects, x0, y0, nx, ny):
@@ -144,10 +146,11 @@ def blocked_grid(layer, rects, x0, y0, nx, ny):
     return g
 
 
-def tie_one(fr, layer, pin, stripes, near, used, net):
+def tie_one(fr, layer, pin, stripes, near, used, net, win=WINDOWS[0]):
     """shapes (die coordinates) that tie the pin (local rect) to a stripe of `net`, or None: a shortest path on an
     M5 (vertical) / M6 (horizontal) track grid from the pin to an M6 node inside such a stripe.
     near[layer] = die-frame block metal around the pin (own pin excluded); used = [(layer, rect, net)] ties placed here"""
+    RX, RY = win
     px0, py0, px1, py1 = fr.die(pin)
     dx, dy = (px0 + px1) // 2, (py0 + py1) // 2
     x0 = dx - (RX // M5_PITCH) * M5_PITCH          # M5 columns through the pin (on track when the macro is)
@@ -181,14 +184,23 @@ def tie_one(fr, layer, pin, stripes, near, used, net):
             for j in tracks(py0 + END, py1 - END, y0, M6_PITCH, ny):
                 seed(j * nx + i, [])
     elif layer == "M4":                 # VIA45 on the pin, an M5 leg to the nearest M6 tracks
-        for i in tracks(px0 + 23, px1 - 23, x0, M5_PITCH, nx):
+        # with the block's M4 metal known, the pin may first be extended along M4 to reach more M5 columns
+        ext = M4_REACH if near.get("M4") else 0
+        for i in tracks(px0 + 23 - ext, px1 - 23 + ext, x0, M5_PITCH, nx):
             x = x0 + i * M5_PITCH
+            head = []
+            if x - 23 < px0 or x + 23 > px1:
+                stub = (min(x - 23, px0), dy - 12, max(x + 23, px1), dy + 12)
+                reach = (stub[0], stub[1], px0, stub[3]) if x < dx else (px1, stub[1], stub[2], stub[3])
+                if not clear(near["M4"], reach) or not clear([r for ll, r, n in used if ll == "M4" and n != net], reach):
+                    continue
+                head = [["M4", *stub]]
             j = (dy - y0) // M6_PITCH
             for jj in (j, j + 1, j - 1, j + 2):
                 y = y0 + jj * M6_PITCH
                 leg = (x - HALF5, min(y, dy) - END, x + HALF5, max(y, dy) + END)
                 if 0 <= jj < ny and clear(near["M5"], leg) and clear([r for ll, r, n in used if ll == "M5" and n != net], leg):
-                    seed(jj * nx + i, [["VIA", "VIA45", x, dy], ["M5", *leg]])
+                    seed(jj * nx + i, head + [["VIA", "VIA45", x, dy], ["M5", *leg]])
     elif layer == "M7":                 # VIA67 down onto an M6 node under the pin
         for i in tracks(px0, px1, x0, M5_PITCH, nx):
             for j in tracks(py0 + END, py1 - END, y0, M6_PITCH, ny):
@@ -248,6 +260,22 @@ def tie_one(fr, layer, pin, stripes, near, used, net):
     return shapes
 
 
+def not_own(rects, pin):
+    """drop the metal of the pin's own net on its layer: the pin box itself and whatever touches it, transitively"""
+    own = [pin]
+    rest = [tuple(q) for q in rects if tuple(q) != pin]
+    while own:
+        a = own.pop()
+        keep = []
+        for q in rest:
+            if q[0] <= a[2] and a[0] <= q[2] and q[1] <= a[3] and a[1] <= q[3]:
+                own.append(q)
+            else:
+                keep.append(q)
+        rest = keep
+    return rest
+
+
 def bit_of(values, pin):
     """value of one strap pin from {port: Verilog sized constant}"""
     m = re.match(r"(.*?)(?:\[(\d+)\])?$", pin)
@@ -269,9 +297,12 @@ def plan_master(job):
         return [], [], 0
     metal = {k: np.array(v, dtype=np.int64).reshape(-1, 4) for k, v in metal.items()}
     # obstacles around every pin, block frame, read once for all instances of the master
-    local = {p: {k: [q for q in window(a, r[0] - RX - 400, r[1] - RY - 1000, r[2] + RX + 400, r[3] + RY + 1000)
-                     if not (k == layer and tuple(q) == r)] for k, a in metal.items()}
-             for p, (layer, r) in pins.items()}
+    local = {}
+    for p, (layer, r) in pins.items():
+        local[p] = {k: window(a, r[0] - RX - 400, r[1] - RY - 1000, r[2] + RX + 400, r[3] + RY + 1000)
+                    for k, a in metal.items()}
+        if layer in local[p]:
+            local[p][layer] = not_own(local[p][layer], r)
     ties, failed = [], []
     for name, orient, ox, oy in insts:
         fr = Frame(orient, ox, oy, *size)
@@ -284,11 +315,15 @@ def plan_master(job):
                 continue
             net = "VDD" if bit else "VSS"
             near = {k: [fr.die(q) for q in v] for k, v in local[p].items()}
-            sh = tie_one(fr, layer, r, stripes[net], near, used, net)
+            sh = None
+            for win in WINDOWS:
+                sh = tie_one(fr, layer, r, stripes[net], near, used, net, win)
+                if sh is not None:
+                    break
             if sh is None:
                 failed.append(dict(inst=name, master=master, pin=p, why=f"no free {layer} path to a {net} stripe"))
                 continue
-            used += [(s[0], tuple(s[1:]), net) for s in sh if s[0] in ("M5", "M6")]
+            used += [(s[0], tuple(s[1:]), net) for s in sh if s[0] in ("M4", "M5", "M6")]
             ties.append(dict(inst=name, pin=p, net=net, shapes=sh))
     return ties, failed, len(pins) * len(insts)
 
@@ -332,7 +367,7 @@ def apply():
     block, tech = db.getChip().getBlock(), db.getTech()
     if block.getDbUnitsPerMicron() != 1000:
         raise SystemExit("strap_tie: die database units are not nm")
-    layers = {n: tech.findLayer(n) for n in ("M5", "M6")}
+    layers = {n: tech.findLayer(n) for n in ("M4", "M5", "M6")}
     vias = {n: tech.findVia(n) for n in ("VIA45", "VIA56", "VIA67")}
     nets, wires = {}, {}
     for n in ("VDD", "VSS"):
