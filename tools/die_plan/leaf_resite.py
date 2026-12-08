@@ -15,11 +15,14 @@ station row (leaf_regrid.fix_hops), relay / station / clock START sites (leaf_re
 lane bank keeps its offset from its own station stage; other banks ride the core they stand by; then the nearest legal
 translate on the site grid), ft_slots bit sites and registers under a new core box, explicit clock sink sites, and
 (--reach-fix) the clock taps / reset reach through reach_fix.py fix classes 1,2,4,5.  A type that fails any step keeps its
-base rows (REFUSED); 0 cycles are added by the lane re-site (a lane path needing a hop over 405 um refuses).
+base rows (REFUSED); without --add-stage 0 cycles are added by the lane re-site (a lane path needing a hop over 405 um
+refuses); with it register stages are added instead (the report names them under "cycles" / add_stage).
 
   survey PLAN [--types RE] --json OUT                        per type: intruding lanes, in-outline slots, growth needed
   court  PLAN PLAN_OUT REPORT --types T,.. [--root TREE]     row-script form ({in} {out} {report}); --anywhere = tier 2
   move   PLAN PLAN_OUT REPORT --move TYPE:INST:DX,DY ...     rigid moves of any hard cores
+  open   PLAN PLAN_OUT REPORT --types T --targets leaf_channel_targets.json [--add-stage]
+                                                              smallest core moves that open every pin-demand-short channel
   check  PLAN --base BASE [--types RE] [--json OUT] [--root TREE] [--reach]   exit 1 on any stale / worse item
 """
 import argparse, copy, json, math, os, re, subprocess, sys, tempfile
@@ -41,6 +44,9 @@ SX, SY = 2.16, 2.16              # legalise lattice: 40 sites x 8 rows (keeps th
 HALO = 2.16
 BANK_REACH = 80.0                # a bank moves at most this far from its target to find a legal spot
 RIDE = 30.0                      # a non-lane bank this close to a moved core rides it
+MAX_ADD_STAGE = 3                 # lane stages --add-stage may add to one class of one type
+ADD_STAGE = os.environ.get("OT_RESITE_ADD_STAGE") == "1"   # S81-WIDEN-BIND 12-08: add register stages instead of refusing (see apply_moves)
+ADD_REACH = 0.0                   # LEAF-REFUSED 12-08: second, wider search for an ft / face-bus stage block (set by apply_open's last round)
 DRIFT = 40.0                     # a lane bank further than this (and 20 um further than in the base) from its station is stale
 BANK_RE = re.compile(r"g_ln_(\d+)_u_cst_(h[io])_gd_s_(\d+)_u$")
 md = LR.md
@@ -167,55 +173,219 @@ def lane_groups(t):
     return out
 
 
-def resite_lane_rows(t, moved):
+def resite_lane_rows(t, moved, add_stage=False):
     """hi / ho registers of every moved lane: equal arc on the free path between the lane group's mean end pins, one
-    clean-footprint site per lane stage.  -> (report rows, refusal or None)"""
-    RT = LR.Router(t)
-    B = H.boxes(t)
-    rep = []
-    for (c, inst), es in sorted(lane_groups(t).items()):
-        if inst not in moved:
-            continue
-        es = [e for e in es if e.get("regs_um")]
+    clean-footprint site per lane stage.  -> (report rows, refusal or None)
+    add_stage (S81-WIDEN-BIND 12-08, OWNER rule 3 "data paths add register stages"): a class (hi / ho) with a hop over HOP
+    gets +1 lane stage (repeated up to MAX_ADD_STAGE) on EVERY row of that class in the type (one CS_HI_D / CS_HO_D per leaf, the leaf_regrid S81-HI-STAGE
+    form: +1 cycle on that class), the rows of its unmoved lanes are re-spaced with it; still over HOP refuses."""
+    groups = lane_groups(t)
+    depth0 = {id(e): len(e["regs_um"]) for es in groups.values() for e in es if e.get("regs_um")}
+
+    def run(lanes, extra):
+        RT = LR.Router(t)
+        B = H.boxes(t)
+        rep, over = [], set()
+        for (c, inst), es in sorted(groups.items()):
+            if inst not in lanes and not extra.get(c):
+                continue
+            es = [e for e in es if e.get("regs_um")]
+            if not es:
+                continue
+            a = [sum(e["from_um"][i] for e in es) / len(es) for i in (0, 1)]
+            b = [sum(e["to_um"][i] for e in es) / len(es) for i in (0, 1)]
+            vn, lp = (a, b) if c == "hi" else (b, a)
+            pts = RT.path(vn, lp)
+            if pts is None:
+                return rep, f"no free path for {c} {inst}", over
+            if c == "ho":
+                pts = pts[::-1]
+            D = max(depth0[id(e)] for e in es) + extra.get(c, 0)
+            Lp = LR.plen(pts)
+            n = H.lane_flops(es)
+            W, Ht = t["outline_um"]
+
+            def clean(p):
+                for r in range(0, 20):
+                    ring = [(p[0] + dx * G, p[1] + dy * G) for dx in range(-r, r + 1) for dy in {-(r - abs(dx)), r - abs(dx)}]
+                    for s in sorted(ring, key=lambda s: md(s, p)):
+                        if LR.EDGE <= s[0] <= W - LR.EDGE and LR.EDGE <= s[1] <= Ht - LR.EDGE and H.clear(s, B) >= 4.32 and H.seat_bank(s, n, B, t["outline_um"])["ok"]:
+                            return [round(s[0], 3), round(s[1], 3)]
+                return None
+
+            def seats(off):
+                """D sites on the path; off = arc of the station nearest the vn end (None: equal arc).  The rows of one lane leave the
+                vn face from pins spread along it, so the vn-end hop of a row is (its pin to the group's mean pin) + that arc."""
+                if off is None or D == 1:
+                    arcs = [Lp * (j + 1) / (D + 1) for j in range(D)] if off is None else [off]
+                else:
+                    arcs = [off + (Lp - off) * j / D for j in range(D)]
+                if c == "ho":                                   # pts run lane -> vn for ho: the vn end is the path end
+                    arcs = sorted(Lp - x for x in arcs) if off is not None else arcs
+                out = []
+                for j, x in enumerate(arcs):
+                    q = clean(LR.at(pts, x))
+                    if q is None:
+                        return None, j
+                    out.append(q)
+                return out, None
+
+            def hop_of(sites):
+                w = 0.0
+                for e in es:
+                    k = depth0[id(e)] + extra.get(c, 0)
+                    chain = [e["from_um"]] + [sites[min(j, D - 1)] for j in range(k)] + [e["to_um"]]
+                    w = max(w, max(md(p, q) for p, q in zip(chain, chain[1:])))
+                return w
+
+            sites, bad = seats(None)
+            if sites is None:
+                return rep, f"no clean bank site for {c} {inst} stage {bad}", over
+            worst = hop_of(sites)
+            if worst > HOP + 1e-6 and add_stage:
+                # S81-WIDEN-BIND 12-08: before a stage is added, the vn-end station slides toward the vn face (0 cycles)
+                off = Lp / (D + 1) - G
+                while off > -G and worst > HOP + 1e-6:
+                    alt, _ = seats(max(off, 0.0))
+                    if alt is not None and hop_of(alt) < worst - 1e-6:
+                        sites, worst = alt, hop_of(alt)
+                    off -= 2 * G
+            for e in es:
+                e["regs_um"] = [list(sites[min(j, D - 1)]) for j in range(depth0[id(e)] + extra.get(c, 0))]
+                tag = f" | S81-LEAF-GEN {c} re-sited for the moved lane"
+                if extra.get(c):
+                    tag = f" | S81-LEAF-GEN +{extra[c]} per-lane {c} stage (+{extra[c]} cycle, restage LF_CS_{c.upper()}_D): a moved lane's path was over {HOP:g} um a hop"
+                if not (e.get("note") or "").endswith(tag):
+                    e["note"] = (e.get("note") or "") + tag
+            row = dict(cls=c, lane=inst, rows=len(es), stages=D, path_um=round(Lp, 1), worst_hop_um=round(worst, 1))
+            if extra.get(c):
+                row["add_stage"] = extra[c]
+            rep.append(row)
+            if worst > HOP + 1e-6:
+                over.add(c)
+                if not add_stage or extra.get(c, 0) >= MAX_ADD_STAGE:
+                    return rep, f"hop {worst:.0f} um > {HOP:g} on {c} {inst} with {D} stages", over
+        return rep, None, over
+
+    notes0 = {id(e): e.get("note") for es in groups.values() for e in es}
+    regs0 = {id(e): [list(q) for q in e["regs_um"]] for es in groups.values() for e in es if e.get("regs_um")}
+    extra = {}
+    rep, why, over = run(set(moved), extra)
+    while over and add_stage and not why:
+        for es in groups.values():                      # again from the base rows of this call, one more stage on each over-reach class
+            for e in es:
+                if id(e) in regs0:
+                    e["regs_um"] = [list(q) for q in regs0[id(e)]]
+                if notes0[id(e)] is None:
+                    e.pop("note", None)
+                else:
+                    e["note"] = notes0[id(e)]
+        for c in over:
+            extra[c] = extra.get(c, 0) + 1
+        rep, why, over = run(set(moved), extra)
+    return rep, why
+
+
+def stations_to_banks(t, base):
+    """S81-WIDEN-BIND 12-08: a lane bank that the bank legaliser had to seat further than DRIFT from its station (and 20 um further
+    than in the base) takes its station WITH it: the station register site of that lane / class / stage becomes the bank centroid
+    (0 cycles).  -> list of moved stations; ValueError when the moved station puts a hop over HOP."""
+    out = []
+    d, d0 = bank_drift(t), bank_drift(base)
+    banks = {b["id"]: b for b in (t.get("clock") or {}).get("soft_reg_banks") or []}
+    for k in sorted(k for k, v in d.items() if v > DRIFT and v > d0.get(k, 0.0) + 20.0):
+        m = BANK_RE.search(k)
+        ln, c, stage = int(m[1]), m[2], int(m[3])
+        inst = next((n for n in lanes_of(t) if n.endswith("g_ln[%d].u_l" % ln)), None)
+        es = [e for e in lane_groups(t).get((c, inst), []) if e.get("regs_um")]
         if not es:
             continue
-        a = [sum(e["from_um"][i] for e in es) / len(es) for i in (0, 1)]
-        b = [sum(e["to_um"][i] for e in es) / len(es) for i in (0, 1)]
-        vn, lp = (a, b) if c == "hi" else (b, a)
-        pts = RT.path(vn, lp)
-        if pts is None:
-            return rep, f"no free path for {c} {inst}"
-        if c == "ho":
-            pts = pts[::-1]
         D = max(len(e["regs_um"]) for e in es)
-        Lp = LR.plen(pts)
-        sites = []
-        for j in range(D):
-            p = LR.at(pts, Lp * (j + 1) / (D + 1))
-            n = H.lane_flops(es)
-            q = None
-            for r in range(0, 20):
-                ring = [(p[0] + dx * G, p[1] + dy * G) for dx in range(-r, r + 1) for dy in {-(r - abs(dx)), r - abs(dx)}]
-                for s in sorted(ring, key=lambda s: md(s, p)):
-                    W, Ht = t["outline_um"]
-                    if LR.EDGE <= s[0] <= W - LR.EDGE and LR.EDGE <= s[1] <= Ht - LR.EDGE and H.clear(s, B) >= 4.32 and H.seat_bank(s, n, B, t["outline_um"])["ok"]:
-                        q = [round(s[0], 3), round(s[1], 3)]
-                        break
-                if q:
-                    break
-            if q is None:
-                return rep, f"no clean bank site for {c} {inst} stage {j}"
-            sites.append(q)
-        worst = 0.0
+        i = stage if c == "hi" else D - 1 - stage
+        if not 0 <= i < D:
+            continue
+        cx, cy = centroid(banks[k])
+        site = [round(cx, 3), round(cy, 3)]
         for e in es:
-            e["regs_um"] = [list(sites[min(j, D - 1)]) for j in range(len(e["regs_um"]))]
-            chain = [e["from_um"]] + e["regs_um"] + [e["to_um"]]
-            worst = max(worst, max(md(p, q) for p, q in zip(chain, chain[1:])))
-            e["note"] = (e.get("note") or "") + f" | S81-LEAF-GEN {c} re-sited for the moved lane"
-        rep.append(dict(cls=c, lane=inst, rows=len(es), stages=D, path_um=round(Lp, 1), worst_hop_um=round(worst, 1)))
-        if worst > HOP + 1e-6:
-            return rep, f"hop {worst:.0f} um > {HOP:g} on {c} {inst} with {D} stages"
-    return rep, None
+            e["regs_um"][min(i, len(e["regs_um"]) - 1)] = list(site)
+            worst = max(LR._hops(e))
+            if worst > HOP + 1e-6:
+                raise ValueError(f"station of bank {k} moved to its bank: hop {worst:.0f} um > {HOP:g}")
+            e["note"] = (e.get("note") or "") + f" | S81-LEAF-GEN station {c} stage {stage} moved to its bank ({d[k]:.0f} um off)"
+        out.append(dict(bank=k, lane=inst, cls=c, stage=stage, was_off_um=round(d[k], 1), site=site))
+    return out
+
+
+def unbury(t, base):
+    """LEAF-REFUSED 12-08 (t7 leafdn_i0: the +1 station of fix_hops landed inside vn.u_b): a station register newly inside a core
+    steps to the nearest clear point (trim_hops then judges its hops).  -> list of moves"""
+    B = H.boxes(t)
+    W, Ht = t["outline_um"]
+    new = stale_items(t)["station_in_core"] - stale_items(base)["station_in_core"]
+    inn = lambda p: any(b[1] + 1e-6 < p[0] < b[3] - 1e-6 and b[2] + 1e-6 < p[1] < b[4] - 1e-6 for b in B)    # noqa: E731
+    out = []
+    for i in sorted(new):
+        e = t["internal_stations"][i]
+        for j, p in enumerate(e["regs_um"]):
+            if not inn(p):
+                continue
+            q = None
+            for r in range(1, 160):
+                ring = [[round(p[0] + a * G / 2, 3), round(p[1] + b * G / 2, 3)] for a in range(-r, r + 1) for b in {-(r - abs(a)), r - abs(a)}]
+                ok = [c for c in ring if LR.EDGE <= c[0] <= W - LR.EDGE and LR.EDGE <= c[1] <= Ht - LR.EDGE and H.clear(c, B) >= 4.32]
+                if ok:
+                    hops = lambda c: max(LR._hops(dict(e, regs_um=e["regs_um"][:j] + [c] + e["regs_um"][j + 1:])))      # noqa: E731
+                    q = min(ok, key=hops if e.get("from_um") and e.get("to_um") else (lambda c: md(c, p)))
+                    break
+            if q:
+                out.append(dict(row=i, stage=j, old=list(p), new=q))
+                e["regs_um"][j] = q
+    return out
+
+
+def trim_hops(t, base, reach=60.0, step=1.08):
+    """LEAF-REFUSED 12-08 (t36: LR.seat nudged a hi register to a 405.08 um hop): a station row newly over HOP gets one of its
+    registers stepped to the nearest site that closes it (0 cycles).  Every row sharing that register site moves with it and none
+    of them may go over HOP.  -> list of moves"""
+    st = t.get("internal_stations") or []
+    st0 = base.get("internal_stations") or []
+    ok = lambda i, e: not (e.get("regs_um") and e.get("from_um") and e.get("to_um"))                      # noqa: E731
+    new = [i for i, e in enumerate(st) if not ok(i, e) and max(LR._hops(e)) > HOP + 1e-6
+           and not (i < len(st0) and st0[i].get("regs_um") and st0[i].get("from_um") and max(LR._hops(st0[i])) > HOP + 1e-6)]
+    if not new:
+        return []
+    B = H.boxes(t)
+    W, Ht = t["outline_um"]
+    out = []
+    n = int(reach / step)
+    ring = sorted(((a * step, b * step) for a in range(-n, n + 1) for b in range(-(n - abs(a)), n - abs(a) + 1)), key=lambda d: abs(d[0]) + abs(d[1]))
+    for i in new:
+        e = st[i]
+        if max(LR._hops(e)) <= HOP + 1e-6:
+            continue
+        for j, old in enumerate(e["regs_um"]):
+            share = [(f, k) for f in st if f.get("regs_um") and f.get("from_um") and f.get("to_um")
+                     for k, r in enumerate(f["regs_um"]) if abs(r[0] - old[0]) < 1e-3 and abs(r[1] - old[1]) < 1e-3]
+            was = [max(max(LR._hops(f)), HOP) for f, _ in share]
+            need = min(4.32, H.clear(old, B))
+
+            def fits(q):
+                for (f, k), w in zip(share, was):
+                    regs = list(f["regs_um"])
+                    regs[k] = q
+                    limit = HOP if f is e else w
+                    if max(LR._hops(dict(f, regs_um=regs))) > limit + 1e-6:
+                        return False
+                return True
+            q = next((c for c in ([round(old[0] + dx, 3), round(old[1] + dy, 3)] for dx, dy in ring)
+                      if LR.EDGE <= c[0] <= W - LR.EDGE and LR.EDGE <= c[1] <= Ht - LR.EDGE and fits(c) and H.clear(c, B) >= need), None)
+            if q:
+                was_at = list(old)
+                for f, k in share:
+                    f["regs_um"][k] = list(q)
+                out.append(dict(row=i, stage=j, rows=len(share), old=was_at, new=q))
+                break
+    return out
 
 
 # ------------------------------------------------------------------------------------------------- soft register banks
@@ -371,8 +541,10 @@ def resite_banks(t, base, moved, targets=None, occ_extra=()):
                 occ.add(c)
     for f, j, row, cell in ftodo:            # ft stages first: their reach is the tighter rule
         d = legalise(t, row, cell, (0.0, 0.0), hard, occ, reach=160.0)
+        if d is None and ADD_REACH:
+            d = legalise(t, row, cell, (0.0, 0.0), hard, occ, reach=ADD_REACH)
         if d is None:
-            return rep, f"no legal spot for ft {f.get('name')} stage {j} within 160 um"
+            return rep, f"no legal spot for ft {f.get('name')} stage {j} within {ADD_REACH or 160.0:g} um"
         new = shift_sites(row, *d)
         row[:] = new
         regs = f.get("regs_um")
@@ -441,6 +613,8 @@ def reseat_face_bus(t, moved_boxes, reach=200.0):
     for e, j in todo:
         blk, cell = e["bit_sites_um"][j], e["bit_site_cell_um"]
         d = legalise(t, blk, cell, (0.0, 0.0), hard, occ, reach=reach)
+        if d is None and ADD_REACH:
+            d = legalise(t, blk, cell, (0.0, 0.0), hard, occ, reach=ADD_REACH)
         if d is None:
             raise ValueError(f"face-bus {e['conn']} stage {j}: no legal block within {reach:g} um of its site")
         e["bit_sites_um"][j] = shift_sites(blk, *d)
@@ -456,8 +630,12 @@ def reseat_face_bus(t, moved_boxes, reach=200.0):
     return out
 
 
-def apply_moves(P, tn, moves, root=None):
-    """moves = {inst: (x, y) new origin}.  Edits P type tn in place; on refusal the base type is restored."""
+def apply_moves(P, tn, moves, root=None, add_stage=None):
+    """moves = {inst: (x, y) new origin}.  Edits P type tn in place; on refusal the base type is restored.
+    add_stage (default: ADD_STAGE = --add-stage / env OT_RESITE_ADD_STAGE=1): register stages are added instead of refusing (a lane class
+    over HOP: +1 lane stage; a station row fix_hops grew: kept), a bank seated off its station takes the station with it, and
+    every station row / lane already over HOP in the base is re-seated too (a zero move of one core = the legs-only form)."""
+    add_stage = ADD_STAGE if add_stage is None else add_stage
     t = P["partition_types"][tn]
     base = copy.deepcopy(t)
     hc = {h["inst"]: h for h in t["hard_cores"]}
@@ -477,20 +655,29 @@ def apply_moves(P, tn, moves, root=None):
         # LEAF-REG 12-06: a moved NON-lane core (vn) drags the vn end of hi / ho rows; a lane whose row is now over HOP and longer than in the base is re-spaced too
         was = {(c, n): max((max(LR._hops(e)) for e in es if e.get("regs_um") and e.get("from_um") and e.get("to_um")), default=0.0) for (c, n), es in lane_groups(base).items()}
         grew = {n for (c, n), es in lane_groups(t).items() for e in es if e.get("from_um") and e.get("to_um") and max(LR._hops(e)) > max(HOP, was.get((c, n), 0.0)) + 1e-6}
+        if add_stage:       # S81-WIDEN-BIND 12-08 (OWNER: legs over reach are fixed now, routed or not): every lane with a hop over HOP, also one the base already had
+            grew |= {n for (c, n), es in lane_groups(t).items() for e in es if e.get("regs_um") and e.get("from_um") and e.get("to_um") and max(LR._hops(e)) > HOP + 1e-6}
         r["lanes_respaced"] = sorted(grew - lanes)
-        r["lane_rows"], why = resite_lane_rows(t, lanes | grew)
+        r["lane_rows"], why = resite_lane_rows(t, lanes | grew, add_stage=add_stage)
         if why:
             raise ValueError(why)
         r["seated"] = len(LR.seat(t))
         r["face_bus"] = reseat_face_bus(t, [corebox(t)[n] for n in moves])
-        hf = LR.fix_hops(t, base.get("internal_stations") or [])
+        hf = LR.fix_hops(t, [] if add_stage else (base.get("internal_stations") or []))   # add_stage: every row over HOP, also those the base already had
         r["hop_fix"] = dict(resited=len(hf["resited"]), grown=len(hf["grown"]), left=len(hf["left"]))
-        if hf["grown"] or hf["left"]:
+        if hf["left"] or (hf["grown"] and not add_stage):
             raise ValueError(f"station rows need a new stage or stay over reach: {(hf['grown'] + hf['left'])[:3]}")
         r["banks"], why = resite_banks(t, base, {n: (old[n], delta[n]) for n in moves})
         if why:
             raise ValueError(why)
         r["sinks_seated"] = seat_sinks(t, [corebox(t)[n] for n in moves])
+        if add_stage:
+            r["stations_to_banks"] = stations_to_banks(t, base)
+            r["unbury"] = unbury(t, base)
+            r["trim_hops"] = trim_hops(t, base)
+            st = {x["cls"]: x["add_stage"] for x in r["lane_rows"] if x.get("add_stage")}
+            if st or hf["grown"]:
+                r["cycles"] = "; ".join([f"+{n} on CS_{c.upper()}_D" for c, n in sorted(st.items())] + ([f"+1 on {len(hf['grown'])} station row group(s)"] if hf["grown"] else []))
         r["check"] = check_type(tn, t, base)
         if not r["check"]["pass"]:
             raise ValueError("check: " + "; ".join(r["check"]["fail"][:6]))
@@ -527,6 +714,219 @@ def apply_court(P, tn, rect, mv, root=None, anywhere=False, tries=8):
         if bad is None:                                  # a lane that did not move: nothing to ban
             return r
         banned.setdefault(bad, []).append(sl[bad])
+    return r
+
+
+# ------------------------------------------------------------------------------------------------- open: minimal channel moves
+# LEAF-REFUSED (12-08): leaf_refloor's keep-mode solution picks the smallest-area axis bias, not the smallest displacement, so a
+# type with 1-3 short channels was given up to 18 core moves and then refused (lanes without station rows, banks without a spot,
+# hops 408-416 um).  `open` moves only what the short channels need: for every short pair one of its two cores (or a cluster pushed
+# with it) steps apart along that channel's axis; candidates are tried smallest first until one passes every rider re-site.
+KEEP_GAP = 15.0                  # a channel of an unlisted pair is never squeezed below min(its gap now, KEEP_GAP)
+
+
+def core_role(inst):
+    """PD-LINT / plan instance name -> role: ln3, vn_a, ve_m, vs, ... (both u_lf.u_vs and u_bound.u_u_lf1_u_vs forms)"""
+    m = re.search(r"g_ln[\[_](\d+)", inst)
+    if m:
+        return "ln" + m[1]
+    s = re.sub(r"^.*?u_lf\d*[._]", "", inst)
+    s = re.sub(r"^u_bound\.u_", "", s)
+    return re.sub(r"^u_", "", s).replace(".u_", "_").replace("_u_", "_")
+
+
+def role_targets(table, unit):
+    """{(role, role): (target um, short)} from a PD-LINT leaf_channel_targets.json.  Only a SHORT pair (pin demand over the tracks)
+    is opened; a listed pair that is not short only keeps what it has.  A unit with no rows takes the family maximum of the short
+    pairs per role pair (lane roles as ln*)."""
+    fam = lambda r: re.sub(r"^ln\d+$", "ln*", r)                              # noqa: E731
+    own, famx = {}, {}
+    for p in table.get("pairs", []):
+        a, b = core_role(p["inst_a"]), core_role(p["inst_b"])
+        t, short = float(p["target_um"]), bool(p.get("short"))
+        if short:
+            k = tuple(sorted((fam(a), fam(b))))
+            famx[k] = (max(famx.get(k, (0.0, True))[0], t), True)
+        if p["unit"] == unit:
+            k = tuple(sorted((a, b)))
+            o = own.get(k, (0.0, False))
+            own[k] = (max(o[0], t), o[1] or short)
+    return own if own else famx
+
+
+def _lookup(tg, ra, rb):
+    k = tuple(sorted((ra, rb)))
+    return tg.get(k) or tg.get(tuple(sorted(re.sub(r"^ln\d+$", "ln*", r) for r in k)))
+
+
+def _sep(a, b, ax):
+    return max(b[ax] - a[ax + 2], a[ax] - b[ax + 2])
+
+
+def _gap(a, b):
+    return max(_sep(a, b, 0), _sep(a, b, 1))
+
+
+def channel_floor(a, b, ra, rb, tg):
+    """-> (gap this pair must have after the moves, gap now).  Short pairs: the pin-demand target; other listed pairs: never below
+    min(now, target); unlisted pairs: never below min(now, KEEP_GAP)."""
+    now = _gap(a, b)
+    v = _lookup(tg, ra, rb)
+    if v:
+        return (v[0] if v[1] else min(now, v[0])), now
+    return min(now, KEEP_GAP), now
+
+
+def short_pairs(boxes, movable, tg):
+    """facing pairs closer than their pin-demand target (short rows only) -> [(i, j, axis, target)]"""
+    names = sorted(boxes)
+    out = []
+    for n, i in enumerate(names):
+        for j in names[n + 1:]:
+            if i not in movable and j not in movable:
+                continue
+            v = _lookup(tg, core_role(i), core_role(j))
+            if not v or not v[1]:
+                continue
+            a, b = boxes[i], boxes[j]
+            ax = 0 if _sep(a, b, 0) >= _sep(a, b, 1) else 1
+            if _sep(a, b, 1 - ax) < 0 and 0 <= _sep(a, b, ax) < v[0] - 0.05:
+                out.append((i, j, ax, v[0]))
+    return out
+
+
+def _lattice(v):
+    return math.ceil(v / G - 1e-9) * G
+
+
+def push(boxes, movable, outline, tg, start, avoid=(), edge=KEEP_GAP):
+    """start = [(inst, axis, sign, distance)].  Move the cores and push every movable core whose channel with a moved one falls
+    below its floor, in the same direction.  -> ({inst: (dx, dy)}, None) or (None, reason)."""
+    W, Ht = outline
+    cur = dict(boxes)
+    todo = list(start)
+    moved = {}
+    for _ in range(400):
+        if not todo:
+            break
+        n, ax, sg, d = todo.pop(0)
+        if n not in movable:
+            return None, f"{n} is fixed"
+        d = _lattice(d)
+        b = list(cur[n])
+        b[ax] += sg * d
+        b[ax + 2] += sg * d
+        o0 = boxes[n]
+        lo, hi = b[ax], b[ax + 2]
+        size = (W, Ht)[ax]
+        if lo < min(o0[ax], edge) - 1e-6 or hi > max(o0[ax + 2], size - edge) + 1e-6:
+            return None, f"{n} leaves the outline"
+        for r in avoid:                       # clock landing bands: never newly covered
+            if hit(b, r) and not hit(cur[n], r):
+                return None, f"{n} onto a reserved band"
+        cur[n] = tuple(b)
+        m = moved.setdefault(n, [0.0, 0.0])
+        m[ax] = round(m[ax] + sg * d, 4)
+        for o in sorted(cur):
+            if o == n:
+                continue
+            floor, _ = channel_floor(boxes[n], boxes[o], core_role(n), core_role(o), tg)
+            gap = _gap(cur[n], cur[o])
+            if gap >= floor - 0.05 or gap >= _gap(cur_before(cur, n, ax, sg, d), cur[o]) - 1e-6:
+                continue
+            if _sep(cur[n], cur[o], 1 - ax) >= floor - 0.05:
+                continue
+            need = (cur[n][ax + 2] + floor - cur[o][ax]) if sg > 0 else (cur[o][ax + 2] + floor - cur[n][ax])
+            if o not in movable:
+                return None, f"pushes the fixed {o}"
+            todo.append((o, ax, sg, need))
+    if todo:
+        return None, "push does not settle"
+    return {k: tuple(v) for k, v in moved.items() if any(v)}, None
+
+
+def cur_before(cur, n, ax, sg, d):
+    b = list(cur[n])
+    b[ax] -= sg * d
+    b[ax + 2] -= sg * d
+    return tuple(b)
+
+
+def open_candidates(boxes, movable, outline, tg, avoid=(), pinned=(), limit=60):
+    """every way of opening each short channel by stepping one of its two cores away (cluster pushes included), ranked by
+    (lanes moved, cores moved, total um).  No short pair -> one empty candidate (legs only)."""
+    movable = set(movable) - set(pinned)
+    pairs = short_pairs(boxes, set(boxes), tg)
+    if not pairs:
+        return [{}], pairs
+    options = []
+    for i, j, ax, tgt in pairs:
+        lo, hi = (i, j) if boxes[i][ax] < boxes[j][ax] else (j, i)
+        options.append((lo, hi, ax, tgt))
+    out, seen = [], set()
+    for choice in range(3 ** len(options)) if len(options) <= 6 else range(0):
+        state, moved, ok = dict(boxes), {}, True
+        c = choice
+        for lo, hi, ax, tgt in options:
+            side = c % 3                                  # 0 upper steps away, 1 lower steps away, 2 half each
+            c //= 3
+            need = tgt - _sep(state[lo], state[hi], ax)
+            if need <= 0.05:
+                continue
+            start = {0: [(hi, ax, 1, need)], 1: [(lo, ax, -1, need)], 2: [(hi, ax, 1, need / 2), (lo, ax, -1, need / 2)]}[side]
+            mv, why = push(state, movable, outline, tg, start, avoid)
+            if mv is None:
+                ok = False
+                break
+            for n, (dx, dy) in mv.items():
+                a = state[n]
+                state[n] = (a[0] + dx, a[1] + dy, a[2] + dx, a[3] + dy)
+                m = moved.setdefault(n, [0.0, 0.0])
+                m[0] = round(m[0] + dx, 4)
+                m[1] = round(m[1] + dy, 4)
+        if not ok or short_pairs(state, set(state), tg):
+            continue
+        mv = {n: tuple(v) for n, v in moved.items() if any(v)}
+        k = tuple(sorted(mv.items()))
+        if k not in seen:
+            seen.add(k)
+            out.append(mv)
+    out.sort(key=lambda m: (sum(core_role(n).startswith("ln") for n in m), len(m), sum(abs(x) + abs(y) for x, y in m.values())))
+    return out[:limit], pairs
+
+
+def apply_open(P, tn, table, root=None, add_stage=None, limit=60, log=None):
+    """open the short channels of one type with the smallest accepted move set"""
+    t = P["partition_types"][tn]
+    boxes = {k: tuple(v) for k, v in corebox(t).items()}
+    hc = {h["inst"]: h for h in t["hard_cores"]}
+    tg = role_targets(table, tn)
+    lg = lane_groups(t)
+    bare = {n for n in lanes_of(t) if not all((c, n) in lg for c in ("hi", "ho"))}
+    cands, pairs = open_candidates(boxes, set(hc), t["outline_um"], tg, H.band_rects(t), bare, limit)
+    tried, r = [], None
+    for wide in (0.0, 400.0):                            # second round only when every candidate refused with the normal search
+        globals()["ADD_REACH"] = wide
+        for k, mv in enumerate(cands):
+            t = P["partition_types"][tn]
+            hc = {h["inst"]: h for h in t["hard_cores"]}
+            moves = {n: (round(hc[n]["origin_um"][0] + d[0], 4), round(hc[n]["origin_um"][1] + d[1], 4)) for n, d in mv.items()}
+            if not moves:                                # legs only: a zero move of one non-lane core re-seats every over-reach row
+                n = next(h["inst"] for h in t["hard_cores"] if not H.LN.search(h["inst"]))
+                moves = {n: tuple(hc[n]["origin_um"])}
+            r = apply_moves(P, tn, moves, root, add_stage=add_stage)
+            tried.append(dict(moves={n: list(d) for n, d in mv.items()}, wide_um=wide, result=r["result"]))
+            if log:
+                log(f"candidate {k}/{len(cands)} cores {len(mv)} wide {wide:g}: {r['result'][:200]}")
+            if r["result"] == "moved":
+                r["wide_um"] = wide
+                break
+        if r is not None and r["result"] == "moved":
+            break
+    globals()["ADD_REACH"] = 0.0
+    if r is None or r["result"] != "moved":
+        r = dict(type=tn, result="REFUSED " + (tried[-1]["result"][8:] if tried else "no candidate opens every short channel inside the outline"))
+    r.update(type=tn, short_pairs=[[i, j, "xy"[ax], tgt] for i, j, ax, tgt in pairs], candidates=len(cands), tried=tried)
     return r
 
 
@@ -1330,12 +1730,14 @@ def place_main(a, P, base):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=("survey", "court", "move", "check", "place"))
+    ap.add_argument("cmd", choices=("survey", "court", "move", "open", "check", "place"))
     ap.add_argument("plan")
     ap.add_argument("out", nargs="?")
     ap.add_argument("report", nargs="?")
     ap.add_argument("--types", default=r"^ot_s81sl_(kv_)?leaf__t")
     ap.add_argument("--move", action="append", default=[])
+    ap.add_argument("--targets", help="open: PD-LINT leaf_channel_targets.json (pin-demand channel targets)")
+    ap.add_argument("--limit", type=int, default=60, help="open: candidate move sets tried per type")
     ap.add_argument("--root", default=None)
     ap.add_argument("--base")
     ap.add_argument("--anywhere", action="store_true", help="court: tier 2 slots (outside the court, any side of vn) when no lane-side slot exists")
@@ -1344,8 +1746,11 @@ def main():
     ap.add_argument("--bins-out", help="place: directory for the carried / recomposed clock sink bins (default <out>.sink_bins)")
     ap.add_argument("--court", type=float, default=COURT)
     ap.add_argument("--margin", type=float, default=MARGIN)
+    ap.add_argument("--add-stage", action="store_true", help="court / move: add register stages instead of refusing (+1 lane stage on a hi / ho class over 405 um, +1 station rows kept, a bank off its station takes the station with it); also env OT_RESITE_ADD_STAGE=1")
     ap.add_argument("--reach", action="store_true", help="check: also reach_fix classes 1,2,4,5 and the reset anchors; court/move: run reach_fix fix first")
     a = ap.parse_args()
+    if a.add_stage:
+        globals()["ADD_STAGE"] = True
     P = json.load(open(a.plan))
     if a.root is None and (Path.cwd() / "physical/die_plan").is_dir():
         a.root = str(Path.cwd())
@@ -1408,6 +1813,9 @@ def main():
                 jobs[tn] = "clean"
             else:
                 jobs[tn] = ("court", rect, intruders(t, rect))
+    elif a.cmd == "open":
+        table = json.load(open(a.targets))
+        jobs = {tn: ("open", table) for tn, _ in sel(P, a.types)}
     else:
         for m in a.move:
             tn, inst, d = m.split(":")
@@ -1420,6 +1828,8 @@ def main():
     for tn, j in jobs.items():
         if isinstance(j, str):
             r = dict(type=tn, result=j)
+        elif isinstance(j, tuple) and j[0] == "open":
+            r = apply_open(P, tn, j[1], a.root, limit=a.limit, log=lambda m: print("LEAF_RESITE_OPEN", tn, m, flush=True))
         elif isinstance(j, tuple):
             r = apply_court(P, tn, j[1], j[2], a.root, anywhere=a.anywhere)
         else:

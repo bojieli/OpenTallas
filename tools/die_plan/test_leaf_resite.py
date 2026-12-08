@@ -161,6 +161,82 @@ class Resite(unittest.TestCase):
 
 
 
+class AddStage(unittest.TestCase):
+    """S81-WIDEN-BIND 12-08 (OWNER rule 3: data paths add register stages): t25__cl431c660f / t36 refused 'hop 531 / 589 um > 405 on hi',
+    t24__cl81374cd8 refused 'bank_stale: 1 soft banks off their station'"""
+
+    def _one_stage(self):
+        t = tiny()
+        for e in t["internal_stations"]:
+            e["regs_um"] = e["regs_um"][:1]
+        t["clock"]["soft_reg_banks"] = [bank(0, "hi", 0, 446.04, 358.56), bank(0, "ho", 0, 446.04, 365.58)]
+        return t
+
+    def test_long_lane_refuses_without_the_option(self):
+        P = dict(partition_types=dict(t=self._one_stage()), budgets={})
+        base = copy.deepcopy(P["partition_types"]["t"])
+        r = R.apply_moves(P, "t", {"u_lf.u_vp.g_ln[0].u_l": (1123.2, 691.2)}, add_stage=False)
+        self.assertIn("> 405", r["result"], r)
+        self.assertEqual(P["partition_types"]["t"], base)
+
+    def test_long_lane_gets_one_stage_per_class(self):
+        P = dict(partition_types=dict(t=self._one_stage()), budgets={})
+        r = R.apply_moves(P, "t", {"u_lf.u_vp.g_ln[0].u_l": (1123.2, 691.2)}, add_stage=True)
+        self.assertEqual(r["result"], "moved", r)
+        t = P["partition_types"]["t"]
+        for e in t["internal_stations"]:
+            self.assertEqual(len(e["regs_um"]), 2, e)
+            self.assertLessEqual(max(R.LR._hops(e)), R.HOP + 1e-6)
+            self.assertIn("+1 per-lane", e["note"])
+        self.assertTrue(all(x.get("add_stage") == 1 for x in r["lane_rows"]), r["lane_rows"])
+        self.assertIn("CS_HI_D", r["cycles"])
+
+    def test_short_move_adds_nothing_with_the_option(self):
+        P = dict(partition_types=dict(t=tiny()), budgets={})
+        r = R.apply_moves(P, "t", {"u_lf.u_vp.g_ln[0].u_l": (777.6, 302.4)}, add_stage=True)
+        self.assertEqual(r["result"], "moved", r)
+        self.assertNotIn("cycles", r)
+        self.assertTrue(all(len(e["regs_um"]) == 2 for e in P["partition_types"]["t"]["internal_stations"]))
+    def test_two_stages_when_one_is_not_enough(self):
+        t = self._one_stage()
+        t["outline_um"] = [2592.0, 864.0]
+        P = dict(partition_types=dict(t=t), budgets={})
+        r = R.apply_moves(P, "t", {"u_lf.u_vp.g_ln[0].u_l": (1512.0, 691.2)}, add_stage=True)
+        self.assertEqual(r["result"], "moved", r)
+        n = {x["cls"]: x["add_stage"] for x in r["lane_rows"]}
+        self.assertGreaterEqual(min(n.values()), 2, r["lane_rows"])
+        for e in P["partition_types"]["t"]["internal_stations"]:
+            self.assertLessEqual(max(R.LR._hops(e)), R.HOP + 1e-6)
+
+    def test_base_over_reach_row_is_reseated_on_a_zero_move(self):
+        t = tiny()
+        t["outline_um"] = [1296.0, 1296.0]
+        t["hard_cores"].append(dict(inst="u_lf.u_vq", origin_um=[900.0, 1000.0], outline_um=[100.0, 100.0], orient="R0"))
+        far = dict(bits=8, conn="core:u_lf.u_vn.u_a.zz|core:u_lf.u_vq.zz", launch="core:u_lf.u_vn.u_a.zz", capture="u_lf.u_vq",
+                   from_um=[432.0, 400.0], to_um=[900.0, 1050.0], regs_um=[[440.0, 410.0]])
+        t["internal_stations"].append(far)
+        self.assertGreater(max(R.LR._hops(far)), R.HOP)
+        P = dict(partition_types=dict(t=t), budgets={})
+        r = R.apply_moves(P, "t", {"u_lf.u_vq": (900.0, 1000.0)}, add_stage=True)
+        self.assertEqual(r["result"], "moved", r)
+        e = P["partition_types"]["t"]["internal_stations"][-1]
+        self.assertLessEqual(max(R.LR._hops(e)), R.HOP + 1e-6, e)
+        r0 = R.apply_moves(dict(partition_types=dict(t=copy.deepcopy(t)), budgets={}), "t", {"u_lf.u_vq": (900.0, 1000.0)}, add_stage=False)
+        self.assertEqual(r0.get("hop_fix", {}).get("resited", 0), 0, r0)
+
+
+    def test_station_follows_a_bank_seated_off_it(self):
+        t = tiny()
+        base = copy.deepcopy(t)
+        b = t["clock"]["soft_reg_banks"][0]
+        b["bit_sites_um"] = [[x, round(y + 64.8, 3)] for x, y in b["bit_sites_um"]]
+        self.assertGreater(R.bank_drift(t)[b["id"]], R.DRIFT)
+        mv = R.stations_to_banks(t, base)
+        self.assertEqual([m["bank"] for m in mv], [b["id"]])
+        self.assertLess(R.bank_drift(t)[b["id"]], 1.0)
+        self.assertEqual(R.stations_to_banks(t, base), [])
+
+
 class FaceBus(unittest.TestCase):
     """REDESIGN-LEAF 12-04: t74 face-bus stations 298 / 299 stood inside a moved vn_b and `move` refused station_in_core"""
     def _t(self):
@@ -189,6 +265,84 @@ class FaceBus(unittest.TestCase):
         t = self._t()
         with self.assertRaises(ValueError):
             R.reseat_face_bus(t, [R.corebox(t)["u_lf.u_vn.u_a"]], reach=1.0)
+
+class OpenChannels(unittest.TestCase):
+    """LEAF-REFUSED 12-08: 12 types refused after leaf_refloor gave them up to 18 core moves for 0-3 short channels"""
+    TG = {("ve_m", "vs"): (60.0, True), ("vq", "vs"): (15.0, False)}
+
+    def _boxes(self):
+        return {"u_lf.u_vs": (100.0, 100.0, 200.0, 200.0), "u_lf.u_ve.u_m": (100.0, 217.28, 200.0, 400.0),
+                "u_lf.u_vp.g_ln[0].u_l": (600.0, 100.0, 700.0, 200.0)}
+
+    def test_roles_of_both_name_forms(self):
+        for a, b in (("u_bound.u_u_lf4_u_ve_u_m", "u_lf.u_ve.u_m"), ("u_bound.u_u_vp_g_ln_3_u_l", "u_lf.u_vp.g_ln[3].u_l")):
+            self.assertEqual(R.core_role(a), R.core_role(b))
+
+    def test_only_short_rows_are_targets_and_unlisted_unit_takes_the_family(self):
+        tab = dict(pairs=[dict(unit="a", inst_a="u_lf.u_vs", inst_b="u_lf.u_ve.u_m", target_um=60, short=True),
+                          dict(unit="a", inst_a="u_lf.u_vs", inst_b="u_lf.u_vq", target_um=90, short=False)])
+        self.assertEqual(R.role_targets(tab, "a")[("vq", "vs")], (90.0, False))
+        self.assertEqual(R.role_targets(tab, "b"), {("ve_m", "vs"): (60.0, True)})
+
+    def test_one_core_moves_for_one_short_channel(self):
+        B = self._boxes()
+        cands, pairs = R.open_candidates(B, set(B), [1000.0, 800.0], self.TG)
+        self.assertEqual(len(pairs), 1)
+        self.assertEqual(len(cands[0]), 1, cands[:3])
+        for mv in cands:
+            self.assertNotIn("u_lf.u_vp.g_ln[0].u_l", mv)
+            S = {n: (b[0] + mv.get(n, (0, 0))[0], b[1] + mv.get(n, (0, 0))[1], b[2] + mv.get(n, (0, 0))[0], b[3] + mv.get(n, (0, 0))[1])
+                 for n, b in B.items()}
+            self.assertFalse(R.short_pairs(S, set(S), self.TG), mv)
+
+    def test_no_short_channel_is_legs_only(self):
+        B = self._boxes()
+        self.assertEqual(R.open_candidates(B, set(B), [1000.0, 800.0], {("ve_m", "vs"): (10.0, True)})[0], [{}])
+
+    def test_push_refuses_reserved_band_and_fixed_core(self):
+        B = self._boxes()
+        mv, why = R.push(B, set(B), [1000.0, 800.0], self.TG, [("u_lf.u_ve.u_m", 1, 1, 40.0)], avoid=[(100.0, 410.0, 200.0, 450.0)])
+        self.assertIsNone(mv)
+        self.assertIn("band", why)
+        mv, why = R.push(B, {"u_lf.u_vs"}, [1000.0, 800.0], self.TG, [("u_lf.u_ve.u_m", 1, 1, 40.0)])
+        self.assertIsNone(mv)
+
+    def test_open_applies_the_smallest_move(self):
+        t = tiny()
+        t["hard_cores"] += [dict(inst="u_lf.u_vs", origin_um=[900.0, 100.0], outline_um=[100.0, 100.0], orient="R0"),
+                            dict(inst="u_lf.u_ve.u_m", origin_um=[900.0, 217.28], outline_um=[100.0, 100.0], orient="R0")]
+        P = dict(partition_types=dict(t=t), budgets={})
+        tab = dict(pairs=[dict(unit="t", inst_a="u_lf.u_vs", inst_b="u_lf.u_ve.u_m", target_um=60, short=True)])
+        r = R.apply_open(P, "t", tab, add_stage=True)
+        self.assertEqual(r["result"], "moved", r)
+        B = R.corebox(P["partition_types"]["t"])
+        self.assertGreaterEqual(R._gap(B["u_lf.u_vs"], B["u_lf.u_ve.u_m"]), 60.0 - 0.05)
+
+
+class HopRepairs(unittest.TestCase):
+    def test_trim_closes_a_row_just_over_reach(self):
+        """t36 row 97: a seated hi register left a 405.08 um hop"""
+        t = tiny()
+        base = copy.deepcopy(t)
+        e = dict(bits=8, conn="x", from_um=[432.0, 600.0], to_um=[900.0, 600.0], regs_um=[[837.08, 600.0]])
+        base["internal_stations"].append(copy.deepcopy(e))
+        base["internal_stations"][-1]["regs_um"] = [[666.0, 600.0]]
+        t["internal_stations"].append(e)
+        self.assertGreater(max(R.LR._hops(e)), R.HOP)
+        self.assertEqual(len(R.trim_hops(t, base)), 1)
+        self.assertLessEqual(max(R.LR._hops(t["internal_stations"][-1])), R.HOP + 1e-6)
+
+    def test_unbury_takes_a_new_register_out_of_a_core(self):
+        """t7 leafdn_i0: the added station landed inside vn.u_b"""
+        t = tiny()
+        e = dict(bits=1, conn="bus:x", from_um=[100.0, 600.0], to_um=[100.0, 200.0], regs_um=[[100.0, 520.0]])
+        t["internal_stations"].append(e)
+        base = copy.deepcopy(t)
+        e["regs_um"] = [[200.0, 400.0]]
+        self.assertEqual(len(R.unbury(t, base)), 1)
+        self.assertFalse(R.stale_items(t)["station_in_core"])
+
+
 
 if __name__ == "__main__":
     unittest.main()
