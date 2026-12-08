@@ -1,0 +1,233 @@
+[
+  {
+    "term": "ck_k",
+    "kind": "terminal",
+    "layer": "M5",
+    "rect_nm": [
+      56148,
+      0,
+      56196,
+      480
+    ]
+  },
+  {
+    "term": "ck_k",
+    "kind": "wire",
+    "layer": "M5",
+    "rect_nm": [
+      56160,
+      400,
+      56184,
+      456
+    ]
+  },
+  {
+    "term": "ck_k",
+    "kind": "wire",
+    "layer": "M4",
+    "rect_nm": [
+      56160,
+      432,
+      56217,
+      456
+    ]
+  },
+  {
+    "term": "ck_k",
+    "kind": "via",
+    "layer": "M4",
+    "rect_nm": [
+      56149,
+      432,
+      56195,
+      456
+    ]
+  },
+  {
+    "term": "ck_k",
+    "kind": "via",
+    "layer": "M5",
+    "rect_nm": [
+      56160,
+      421,
+      56184,
+      467
+    ]
+  },
+  {
+    "term": "ck_k",
+    "kind": "via",
+    "layer": "V4",
+    "rect_nm": [
+      56160,
+      432,
+      56184,
+      456
+    ]
+  },
+  {
+    "term": "ck_k",
+    "kind": "via",
+    "layer": "M4",
+    "rect_nm": [
+      56185,
+      432,
+      56225,
+      456
+    ]
+  },
+  {
+    "term": "k_li_d[276]",
+    "kind": "terminal",
+    "layer": "M5",
+    "rect_nm": [
+      56064,
+      0,
+      56088,
+      84
+    ]
+  },
+  {
+    "term": "k_li_d[276]",
+    "kind": "wire",
+    "layer": "M5",
+    "rect_nm": [
+      56064,
+      16,
+      56088,
+      72
+    ]
+  },
+  {
+    "term": "k_li_d[276]",
+    "kind": "wire",
+    "layer": "M4",
+    "rect_nm": [
+      56064,
+      48,
+      56109,
+      72
+    ]
+  },
+  {
+    "term": "k_li_d[276]",
+    "kind": "via",
+    "layer": "M4",
+    "rect_nm": [
+      56053,
+      48,
+      56099,
+      72
+    ]
+  },
+  {
+    "term": "k_li_d[276]",
+    "kind": "via",
+    "layer": "M5",
+    "rect_nm": [
+      56064,
+      37,
+      56088,
+      83
+    ]
+  },
+  {
+    "term": "k_li_d[276]",
+    "kind": "via",
+    "layer": "V4",
+    "rect_nm": [
+      56064,
+      48,
+      56088,
+      72
+    ]
+  },
+  {
+    "term": "k_li_d[276]",
+    "kind": "via",
+    "layer": "M4",
+    "rect_nm": [
+      56077,
+      48,
+      56117,
+      72
+    ]
+  },
+  {
+    "term": "k_li_d[277]",
+    "kind": "terminal",
+    "layer": "M5",
+    "rect_nm": [
+      56256,
+      0,
+      56280,
+      84
+    ]
+  },
+  {
+    "term": "k_li_d[277]",
+    "kind": "wire",
+    "layer": "M5",
+    "rect_nm": [
+      56256,
+      16,
+      56280,
+      72
+    ]
+  },
+  {
+    "term": "k_li_d[277]",
+    "kind": "wire",
+    "layer": "M4",
+    "rect_nm": [
+      56256,
+      48,
+      56433,
+      72
+    ]
+  },
+  {
+    "term": "k_li_d[277]",
+    "kind": "via",
+    "layer": "M4",
+    "rect_nm": [
+      56245,
+      48,
+      56291,
+      72
+    ]
+  },
+  {
+    "term": "k_li_d[277]",
+    "kind": "via",
+    "layer": "M5",
+    "rect_nm": [
+      56256,
+      37,
+      56280,
+      83
+    ]
+  },
+  {
+    "term": "k_li_d[277]",
+    "kind": "via",
+    "layer": "V4",
+    "rect_nm": [
+      56256,
+      48,
+      56280,
+      72
+    ]
+  },
+  {
+    "term": "k_li_d[277]",
+    "kind": "via",
+    "layer": "M4",
+    "rect_nm": [
+      56401,
+      48,
+      56441,
+      72
+    ]
+  }
+]
