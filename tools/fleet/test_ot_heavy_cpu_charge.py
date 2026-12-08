@@ -70,7 +70,7 @@ def test_probe_line_small_threads_and_gb():
 
 
 def test_gate_admits_a_32gb_probe_through_the_small_line_while_a_plan_job_waits():
-    env = {"SIMPLE_ADMIT": "1", "SMALL_JOB_GB": "8", "OT_HEAVY_THREADS": "4", "INV_HEADROOM_GB": "128", "PLAN_PRIO": "0"}
+    env = {"CHARGE_STATED": "0", "SIMPLE_ADMIT": "1", "SMALL_JOB_GB": "8", "OT_HEAVY_THREADS": "4", "INV_HEADROOM_GB": "128", "PLAN_PRIO": "0"}
     with patch.dict(os.environ, env), patch.object(R, "classify", return_value="probe:db"), patch.object(R, "sizes", return_value={}), \
             patch.object(R, "meminfo", return_value=(1000.0, 400.0)), patch.object(R, "running_units_light", return_value=[]), \
             patch.object(R.glob, "glob", return_value=[]):      # hermetic: no live res.* files of the host count as running small jobs

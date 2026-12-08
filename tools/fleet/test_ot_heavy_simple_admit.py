@@ -25,7 +25,7 @@ def gate(avail, cls, env):
 
 
 class SimpleAdmit(unittest.TestCase):
-    env = {"SIMPLE_ADMIT": "1", "INV_HEADROOM_GB": "16"}
+    env = {"CHARGE_STATED": "0", "SIMPLE_ADMIT": "1", "INV_HEADROOM_GB": "16"}
 
     def test_measured_class_needs_its_peak_plus_headroom(self):
         self.assertTrue(gate(46, "run_sim.sh:sim", self.env).startswith("OK 30 "))

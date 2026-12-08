@@ -28,7 +28,7 @@ class Peak(unittest.TestCase):
         self.assertEqual(R.peak_history(f.name), {"run_kit.sh:route": [20.0]})
 
     def gate(self, avail, units, cls="route", mem=48, conf=None):
-        env = dict({"SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "INV_HEADROOM_GB": "16", "PEAK_GROWTH_FRAC": "0.1", "SIMPLE_FRESH_S": "0"}, **(conf or {}))
+        env = dict({"CHARGE_STATED": "0", "SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "INV_HEADROOM_GB": "16", "PEAK_GROWTH_FRAC": "0.1", "SIMPLE_FRESH_S": "0"}, **(conf or {}))
         d = tempfile.mkdtemp()
         with patch.dict(os.environ, env), patch.object(R, "D", d), patch.object(R, "classify", return_value=cls), \
                 patch.object(R, "sizes", return_value={}), patch.object(R, "meminfo", return_value=(1000.0, float(avail))), \
@@ -66,7 +66,7 @@ class SmallLane(unittest.TestCase):
 
     def test_gate_uses_the_lane_before_the_peak_arithmetic(self):
         import contextlib, io
-        env = {"SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "INV_HEADROOM_GB": "64", "PEAK_GROWTH_FRAC": "0.05", "SIMPLE_FRESH_S": "0", "SMALL_JOB_GB": "8", "SMALL_JOB_MAX": "6", "SMALL_FLOOR_GB": "36"}
+        env = {"CHARGE_STATED": "0", "SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "INV_HEADROOM_GB": "64", "PEAK_GROWTH_FRAC": "0.05", "SIMPLE_FRESH_S": "0", "SMALL_JOB_GB": "8", "SMALL_JOB_MAX": "6", "SMALL_FLOOR_GB": "36"}
         units = [("u%d" % i, 48.0, "route", 5.0) for i in range(10)]               # growth reserve far above free: a route job would be held
         d = tempfile.mkdtemp()
         with patch.dict(os.environ, env), patch.object(R, "D", d), patch.object(R, "classify", return_value="gen"), patch.object(R, "sizes", return_value={}), \
@@ -94,7 +94,7 @@ class PlanPrio(unittest.TestCase):
 
     def gate(self, avail, argv, running=0, waiting=(), mem=120, cls="chainR92.sh", env=None):
         import contextlib, io
-        e = {"SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "PLAN_PRIO": "1", "INV_HEADROOM_GB": "64", "PEAK_GROWTH_FRAC": "0.05", "SIMPLE_FRESH_S": "0",
+        e = {"CHARGE_STATED": "0", "SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "PLAN_PRIO": "1", "INV_HEADROOM_GB": "64", "PEAK_GROWTH_FRAC": "0.05", "SIMPLE_FRESH_S": "0",
              "SMALL_JOB_GB": "8", "SMALL_FLOOR_GB": "36", "PLAN_MAX_RUNNING": "1", "PLAN_HOLD_MAX_S": "7200"}
         d = tempfile.mkdtemp()
         with patch.dict(os.environ, dict(e, **(env or {}))), patch.object(R, "D", d), patch.object(R, "classify", return_value=cls), \
@@ -151,7 +151,7 @@ class PlanPrio(unittest.TestCase):
 
     def test_early_admit_after_the_drain_uses_half_the_headroom(self):
         import contextlib, io
-        e = {"SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "PLAN_PRIO": "1", "INV_HEADROOM_GB": "48", "PEAK_GROWTH_FRAC": "0", "SIMPLE_FRESH_S": "0", "SMALL_JOB_GB": "8",
+        e = {"CHARGE_STATED": "0", "SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "PLAN_PRIO": "1", "INV_HEADROOM_GB": "48", "PEAK_GROWTH_FRAC": "0", "SIMPLE_FRESH_S": "0", "SMALL_JOB_GB": "8",
              "SMALL_FLOOR_GB": "36", "PLAN_MAX_RUNNING": "1", "PLAN_HOLD_MAX_S": "86400", "PLAN_EARLY_S": "5400"}
         d = tempfile.mkdtemp()
         def run(avail, my_age):

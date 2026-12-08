@@ -19,7 +19,7 @@ class Static(unittest.TestCase):
         self.assertFalse(R.static_like(12, "?"))                  # unknown class keeps the full rule
 
     def test_gate_admits_static_with_growth_charged_to_routes(self):
-        env = {"SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "STATIC_JOB_GB": "24", "STAGE_PEAK": "1", "INV_HEADROOM_GB": "48", "SMALL_FLOOR_GB": "36"}
+        env = {"CHARGE_STATED": "0", "SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "STATIC_JOB_GB": "24", "STAGE_PEAK": "1", "INV_HEADROOM_GB": "48", "SMALL_FLOOR_GB": "36"}
         def gate(mem, cls, avail, growth):
             with patch.dict(os.environ, env), patch.object(R, "classify", return_value=cls), patch.object(R, "sizes", return_value={}), \
                     patch.object(R, "meminfo", return_value=(1000.0, float(avail))), patch.object(R, "running_units_light", return_value=[]), \

@@ -6,7 +6,7 @@ P = str(pathlib.Path(__file__).with_name("ot-heavy-reconcile"))
 loader = importlib.machinery.SourceFileLoader("ot_heavy_reconcile_gc", P)
 R = importlib.util.module_from_spec(importlib.util.spec_from_loader("ot_heavy_reconcile_gc", loader))
 loader.exec_module(R)
-ENV = {"SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "STAGE_PEAK": "1", "INV_HEADROOM_GB": "48", "GROWTH_CAP_FRAC": "0.35", "STATIC_JOB_GB": "0"}
+ENV = {"CHARGE_STATED": "0", "SIMPLE_ADMIT": "1", "SIMPLE_PEAK": "1", "STAGE_PEAK": "1", "INV_HEADROOM_GB": "48", "GROWTH_CAP_FRAC": "0.35", "STATIC_JOB_GB": "0"}
 
 
 def gate(mem, avail, growth, env=ENV):
