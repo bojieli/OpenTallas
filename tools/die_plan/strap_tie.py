@@ -10,6 +10,9 @@ to the supply (no tie cell).
 
   strap_tie.py plan  --kit KIT --views DIR --values strap_values.json --out ties.json
   STRAP_TIES=ties.json STRAP_IN=die.odb STRAP_OUT=die_tied.odb openroad -python -exit strap_tie.py
+  STRAP_CHECK=die_tied.odb openroad -python -exit strap_tie.py     die check: every strap_* pin is on VDD / VSS, else FAIL
+plan --extra FILE merges hand-checked ties for pins the search cannot reach (qc_strap_extra_ties.json: refused when the
+instance is not placed where the tie was computed).
 Coordinates are nm (database units of the die)."""
 import argparse
 import collections
@@ -328,6 +331,40 @@ def plan_master(job):
     return ties, failed, len(pins) * len(insts)
 
 
+def merge_extra(ties, failed, extra, instances):
+    """extra ties replace the failed entries of the same (inst, pin); instances {inst: (orient, x, y)} must match"""
+    todo = {(f["inst"], f["pin"]) for f in failed}
+    added = []
+    for t in extra:
+        key = (t["inst"], t["pin"])
+        if key not in todo:
+            continue
+        if tuple(instances.get(t["inst"], ())) != tuple(t["placed"]):
+            raise SystemExit(f"strap_tie: extra tie {key} was computed at {t['placed']}, die places {instances.get(t['inst'])}")
+        added.append({k: t[k] for k in ("inst", "pin", "net", "shapes")})
+        todo.discard(key)
+    return ties + added, [f for f in failed if (f["inst"], f["pin"]) in todo]
+
+
+def unconnected(pins):
+    """pins: iterable of (inst, pin, net name or None) of every strap_* terminal -> those not on a supply"""
+    return [(i, p, n) for i, p, n in pins if n not in ("VDD", "VSS")]
+
+
+def check_die():
+    import odb
+    db = odb.dbDatabase.create()
+    odb.read_db(db, os.environ["STRAP_CHECK"])
+    rows = [(i.getName(), t.getMTerm().getName(), t.getNet().getName() if t.getNet() else None)
+            for i in db.getChip().getBlock().getInsts() if i.getMaster().isBlock()
+            for t in i.getITerms() if STRAP.match(t.getMTerm().getName())]
+    bad = unconnected(rows)
+    print("STRAP_CHECK", "PASS" if rows and not bad else "FAIL", "strap_pins", len(rows), "unconnected", len(bad), bad[:10], flush=True)
+    if bad or not rows:
+        sys.stdout.flush()
+        os._exit(1)
+
+
 def kit_instances(kit):
     """{master: [(inst, orient, x, y)]} from grt/grt.tcl placements and grt/route.v instance lines"""
     kit = Path(kit)
@@ -351,6 +388,9 @@ def plan(a):
         res = pool.map(plan_master, jobs, chunksize=1)
     ties = [t for r in res for t in r[0]]
     failed = [t for r in res for t in r[1]]
+    if a.extra:
+        ties, failed = merge_extra(ties, failed, json.loads(Path(a.extra).read_text())["ties"],
+                                   {n: tuple(p) for v in inst.values() for n, *p in v})
     stats = dict(masters=len(jobs), pins=sum(r[2] for r in res), tied=len(ties), failed=len(failed),
                  tied_to_vdd=sum(t["net"] == "VDD" for t in ties),
                  failed_by_why=dict(collections.Counter(f["why"] for f in failed)),
@@ -396,6 +436,8 @@ def apply():
 
 
 def main(argv=None):
+    if os.environ.get("STRAP_CHECK"):
+        return check_die()
     if os.environ.get("STRAP_TIES"):
         return apply()
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -406,6 +448,7 @@ def main(argv=None):
     p.add_argument("--values", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--jobs", type=int, default=12)
+    p.add_argument("--extra")
     plan(ap.parse_args(argv))
 
 

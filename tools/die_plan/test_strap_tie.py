@@ -74,3 +74,16 @@ def test_not_own_drops_only_connected_metal():
     pin = (0, 0, 24, 768)
     stub, far, other = (0, 752, 24, 900), (0, 880, 24, 990), (96, 0, 120, 768)
     assert T.not_own([pin, stub, far, other], pin) == [other]
+
+
+def test_extra_ties_close_only_listed_failures_at_the_same_placement():
+    import pytest
+    import strap_tie as T
+    failed = [dict(inst="a", pin="strap_x[4]"), dict(inst="b", pin="strap_x[4]")]
+    extra = [dict(inst="a", pin="strap_x[4]", net="VSS", shapes=[], placed=["R0", 1, 2]),
+             dict(inst="z", pin="strap_x[4]", net="VSS", shapes=[], placed=["R0", 0, 0])]
+    ties, left = T.merge_extra([], failed, extra, {"a": ("R0", 1, 2), "b": ("R0", 3, 4)})
+    assert [t["inst"] for t in ties] == ["a"] and left == [failed[1]]
+    with pytest.raises(SystemExit):
+        T.merge_extra([], failed, extra, {"a": ("R0", 9, 9)})
+    assert T.unconnected([("a", "strap_x", "VDD"), ("b", "strap_x", None), ("c", "strap_y", "n1")]) == [("b", "strap_x", None), ("c", "strap_y", "n1")]
