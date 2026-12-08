@@ -2657,3 +2657,4 @@
 - 2026-12-07 20:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 118 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
 - 2026-12-07 21:05 PST HOST-REPORT 2026-12-07 21:05 | tolera L279.90/112 units0 free1050G | loved- L224.49/96 units92 free3356G | outgoi L186.14/96 units40 free2849G | renewe L201.48/96 units52 free4185G | civil- L254.34/96 units105 free2912G | mighty L207.35/96 units55 free4144G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-07 21:52 PST WARN replay of 7069386939e8 timed out after 480s; flipping anyway (fail-open)
+- 2026-12-07 22:05 PST HOST-REPORT 2026-12-07 22:05 | tolera L254.26/112 units0 free1061G | loved- L236.62/96 units106 free3266G | outgoi L220.72/96 units42 free2803G | renewe L217.05/96 units60 free4234G | civil- L250.72/96 units89 free2872G | mighty L239.81/96 units57 free4121G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
