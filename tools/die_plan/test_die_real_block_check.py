@@ -159,3 +159,18 @@ def test_a_greedy_first_column_does_not_fail_a_cell_that_has_two():
     assert column_for(y[0], y[1], [first]) is None        # greedy order alone would call the cell blocked
     assert columns_exist([a, y])
     assert not columns_exist([y, y])
+
+
+def test_each_expected_pin_shape_must_have_real_metal():
+    a = (4, 0, 0, 60, 40)
+    b = (7, 200, 0, 270, 40)
+    shrunk = (4, 10, 10, 50, 30)
+    wrong_layer = (6, *b[1:])
+    die_pins = {"absent": [], "empty": [a], "partial": [a, b], "intact": [a, b]}
+    block_pins = {"absent": [a], "empty": [], "partial": [a, wrong_layer], "intact": [shrunk, b]}
+    assert D.compare_pins(die_pins, block_pins) == {
+        "missing_geometry": 2,
+        "partly_matched": 1,
+        "overlap": 1,
+        "extra_in_block_not_gated": 0,
+    }
