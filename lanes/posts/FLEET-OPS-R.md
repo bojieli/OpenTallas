@@ -2671,3 +2671,4 @@
 - 2026-12-08 01:01 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109n on epyc14 wrote 166 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-08 01:05 PST HOST-REPORT 2026-12-08 01:05 | tolera L231.65/112 units0 free1059G | loved- L209.05/96 units87 free3209G | outgoi L197.34/96 units58 free2638G | renewe L225.88/96 units67 free3654G | civil- L184.52/96 units97 free2874G | mighty L197.50/96 units60 free4120G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-08 01:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-S81-KV on epyc7 wrote 31 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-08 01:45 PST WARN replay of b89d54c7d777 timed out after 480s; flipping anyway (fail-open)
