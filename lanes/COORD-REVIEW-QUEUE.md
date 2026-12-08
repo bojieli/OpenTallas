@@ -97852,3 +97852,5 @@ epyc14: ok
     gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
     gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
     gen sle_fw_v3 inactive KW_STAGE bind_plan
+- 2026-12-07 16:30 PST AUTO-EXPORT s81/col_h9_r2__t1__clce45cab5__pvfb42a1ad (spool epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r2__t1__clce45cab5__pvfb42a1ad/attempt_5/gen/col_h9_r2__t1__clce45cab5__pvfb42a1ad/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__clce45cab5__pvfb42a1ad__ax_b786d4d0d7 (full record rtx-pro, metadata+display AGIdock), ODB sha b786d4d0d7f1, record 968b4c5ba9db, TT None FF None, INDEX rows on both
+  AUTO-EXPORT s81/col_h9_r2__t1__clce45cab5__pva119e808 (spool epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r2__t1__clce45cab5__pva119e808/attempt_4/gen/col_h9_r2__t1__clce45cab5__pva119e808/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__clce45cab5__pva119e808__ax_f1775d82d3 (full record rtx-pro, metadata+display AGIdock), ODB sha f1775d82d384, record 012ad826efc4, TT None FF None, INDEX rows on both
