@@ -98996,3 +98996,4 @@ FAILED [AUTOPILOT b862ffd45b28] 2026-12-07 18:09:31 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 18:13 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t36 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t36.attempt_4.epyc9.1796695617
 - 2026-12-07 18:13 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t41 attempt_8: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t41.attempt_8.epyc9.1796695729
 - 2026-12-07 18:13 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t67 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t67.attempt_4.epyc9.1796695690
+- 2026-12-07 18:13 PST [S81-DISPATCH cong] epyc10 ot_s81sl_leaf__t2 attempt_3: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t2.attempt_3.epyc10.1796695744
