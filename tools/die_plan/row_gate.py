@@ -6,7 +6,7 @@ elab, missed a repair step, ran PRE four times (base, row, inside elab, inside b
 the one script; lanes and integrators call it with the row and get ROW-READY json.
 
   row_gate.py gate --die DIE --src TREE --base PLAN --asbuilt AB --row SPEC [--row SPEC ...] --out DIR
-                   [--types auto|all|T1,T2] [--cow] [--rt RT] [--lane NAME] [--ledger DIR] [--env K=V ...] [--mem GB] [--keep-tree] [--local]
+                   [--types auto|all|T1,T2] [--cow] [--rerun-from STEP] [--rt RT] [--lane NAME] [--ledger DIR] [--env K=V ...] [--mem GB] [--keep-tree] [--local]
 
   TREE      the die tree the base plan lives in (a published / sealed tree; never written: the gate forks it)
   PLAN, AB  base plan and as-built, repository-relative in TREE (e.g. physical/die_plan/qwen_kvsys/plan_of_record/plan_X.json)
@@ -45,6 +45,11 @@ changed tables, binding reports and ROW-READY receipt remain. Materialized
 publication requires the ordinary fork. OT_BIND_YOSYS must name an approved
 namespace-local executable on the host.
 
+RESUME (GATE-RESUME 12-08): run the SAME command with the same --out after any stop or failure; both forms continue from the last good
+step (apply, normalize, g0, pre, elab, bind; OUT/ckpt, row_gate_resume.py).  A changed row, base plan, source tree, tool tree, env or
+option runs that step and every step after it again; --mem / --bind-mem are not inputs.  --rerun-from STEP forces it; OT_ROW_GATE_RESUME=0
+turns checkpoints off.  A READY gate removes OUT/ckpt.  The previous attempt's outputs are moved to OUT/prev.
+
 The bind env is the die's (coord autopilot/kit_wave.json dies[DIE] die_gen_env + bind_env, read on the hub), overridden by --env.
 Outside an ot-run job the command re-runs itself under `ot-run --die --mem GB --dir TREE` (the die slice); --local runs here.
 Exit 0 READY, 1 NOT READY, 2 usage / input error."""
@@ -77,6 +82,7 @@ try:
 except ImportError:             # a clone without it keeps the old refusals
     SP = None
 import gate_preflight as GPF  # noqa: E402
+import row_gate_resume as RZ  # noqa: E402
 
 SCHEMA = "row-ready.v1"
 MISSING = object()
@@ -482,6 +488,9 @@ def adopt_fork(resume_dir, out, key, data_key, reuse_rows_changed, log=print):
     try:
         os.rename(rd / "tree", out / "tree")
         shutil.copyfile(rd / FORK_STATE, out / FORK_STATE)
+        if (rd / RZ.CKPT / RZ.INDEX).is_file():
+            (out / RZ.CKPT).mkdir(exist_ok=True)
+            os.replace(rd / RZ.CKPT / RZ.INDEX, out / RZ.CKPT / RZ.INDEX)
     except OSError as e:
         log(f"row_gate: --resume-fork {rd}: fork not adopted: {e}")
         return False
@@ -648,11 +657,47 @@ def add_report(fa, out, ledger_file=None):
     print(f"ROW-GATE REPORT-ONLY done: {rec.get('n')} advisory line(s) in {s} s")
 
 
+def resume_inputs(a, specs, src, rt, out, bind_env, lane, R):
+    """the inputs of every checkpointed step, as they are before the gate changes anything"""
+    def one(v):
+        return {"": v if isinstance(v, str) else json.dumps(v, default=str)}
+
+    def files(v):
+        return RZ.path_files(v, out) if v else one("-")
+
+    rows, env_names = RZ.row_inputs(specs, src, rt, out)
+    apply_in = dict(rows)
+    apply_in.update(RZ.env_inputs(bind_env, a.env, env_names, os.environ, out))
+    apply_in.update(RZ.tool_identity(rt, HERE))
+    apply_in.update(
+        gate=one([a.die, lane, bool(getattr(a, "cow", False)), a.plan_name, a.row_id, sorted(set(a.overrides)), a.drop_failed_rows]),
+        source=one([str(src), RZ.tree_identity(src)]), base=one([a.base, R["base"]["sha256"]]), asbuilt=one([a.asbuilt, R["asbuilt"]["sha256"]]),
+        row_meta=files(a.row_meta), prior_writes=files(a.prior_writes))
+    for rel in (a.base, a.asbuilt):
+        for q in RZ.json_paths(src / rel):
+            if not q.startswith((str(src) + os.sep, str(out) + os.sep, rt + os.sep)):
+                apply_in[f"plan.names.{q}"] = RZ.path_files(q, out)
+    receipt, ctree = getattr(a, "native_reset_receipt", None), getattr(a, "die_ctree", None)
+    base_spec = getattr(a, "g0_baseline", None)
+    man = getattr(a, "tap_manifest", None)
+    return dict(
+        apply=apply_in,
+        normalize=dict(tap_manifest=files(man), tap_manifest_siblings=files(Path(man).resolve().parent if man else None),
+                       skip=one(sorted(a.skip_normalize)), solved=one(getattr(a, "kv_solved_landings", None))),
+        g0=dict(baseline=one(base_spec), baseline_file=files((base_spec or "").rpartition(":")[0]), receipt=files(receipt), ctree=files(ctree)),
+        pre=dict(pre=one("block")),
+        elab=dict(types=one(a.types), no_r8=one(a.no_r8), r8_pin=one([a.r8_pin_pre, a.r8_pin_pre_sha256, a.r8_pin_extra])),
+        bind=dict(no_pair_regen=one(a.no_pair_regen), latency_last=one(bool(getattr(a, "latency_last", False))),
+                  pair_root=files(a.pair_compiler_root), pair_t=one(a.pair_allow_t_change)))
+
+
 # ------------------------------------------------------------------ the gate
 def gate(a):
     t_all = time.time()
     out = Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    if not getattr(a, "cow", False):
+        RZ.rotate_outputs(out)                           # (--cow: row_gate_cow does it before the overlay)
     (out / "logs").mkdir(exist_ok=True)
     work = out / "work"
     work.mkdir(exist_ok=True)
@@ -730,6 +775,33 @@ def gate(a):
     # 1 FORK
     t0 = time.time()
     tree, L = out / "tree", out / "launch"
+    ck = RZ.Store(out, tree, on=RZ.enabled(), log=lambda m: print(m, flush=True))
+    if getattr(a, "rerun_from", None):
+        ck.drop(a.rerun_from)
+    inputs = {s: {} for s in RZ.STEPS}
+    if ck.on:
+        try:
+            inputs = resume_inputs(a, specs, src, rt, out, R["bind_env"], lane, R)
+        except (OSError, ValueError) as e:
+            ck.disable(f"inputs could not be hashed: {e}")
+    src_id = inputs["apply"].get("source", {}).get("")
+    seen = {}
+
+    def mark_R():
+        seen.clear()
+        seen.update({k: json.dumps(v, sort_keys=True, default=str) for k, v in R.items()})
+
+    def new_R():
+        return {k: v for k, v in R.items() if json.dumps(v, sort_keys=True, default=str) != seen.get(k)}
+
+    _finish_plain = finish
+
+    def finish():
+        R["resume"] = dict(checkpoints=ck.on, restored=list(ck.restored), rerun=dict(ck.rerun))
+        rc_ = _finish_plain()
+        if rc_ and ck.on:
+            print(f"row_gate: run the same command again to resume; good steps: {', '.join(s for s in RZ.STEPS if s in ck.ok) or 'none'}", flush=True)
+        return rc_
     if getattr(a, "cow", False):
         yosys = base_env.get("OT_BIND_YOSYS")
         if not yosys or not shutil.which(yosys, path=base_env.get("PATH")):
@@ -748,7 +820,15 @@ def gate(a):
     if not cow_mode and getattr(a, "resume_fork", None):
         adopt_fork(a.resume_fork, out, fkey, fdata, getattr(a, "reuse_fork", False))
     if not cow_mode and tree.is_dir():
-        use, fwhy = fork_reuse(out, fkey, fdata, getattr(a, "reuse_fork", False))
+        if ck.on and ck.read_index() is not None:        # GATE-RESUME: back to its fresh state, whatever step stopped last time
+            use = ck.revert(src, src_id)
+            fwhy = "reverted to its state right after the fork" if use else "source changed or the fork cannot be reverted"
+        elif ck.read_index() is not None:                # checkpoints off: a half-changed fork is not reused
+            use, fwhy = False, "checkpoints are off"
+        else:
+            use, fwhy = fork_reuse(out, fkey, fdata, getattr(a, "reuse_fork", False))
+            if use:
+                ck.disable("the kept fork has no record of its fresh state")
         if use:
             R["fork_reused"] = fwhy
             print(f"row_gate: RESUME fork reused, no new fork: {fwhy}", flush=True)
@@ -765,6 +845,10 @@ def gate(a):
         if rc:
             done("NOT", f"ot-tree-fork rc {rc}")
             return finish()
+        if not cow_mode:
+            ck.write_index(src_id)
+    if ck.on and not cow_mode and L.is_dir() and not L.is_symlink():
+        RZ.remove_own(L)                                 # recomposed: a changed rt would refuse the old stamp
     if launch_tree(tree, rt, L, log):
         done("NOT", "rt_launch_tree failed")
         return finish()
@@ -782,7 +866,6 @@ def gate(a):
             return _finish0()
 
     # 2 APPLY
-    t0 = time.time()
     pdir = (tree / a.base).parent
     plan = pdir / (a.plan_name or f"plan_row_{re.sub(r'[^A-Za-z0-9_.-]', '_', lane)}.json")
     wr, declared = [], []
@@ -790,179 +873,199 @@ def gate(a):
         intend = {i: list(m.get("intended_drops") or []) for i, m in enumerate(json.loads(Path(a.row_meta).read_text()) if a.row_meta else [])}
     except (OSError, ValueError, AttributeError):
         intend = {}
-    rc, recs = apply_rows(specs, str(tree / a.base), str(plan), str(work), str(L), dict(base_env, OT_DIE_PLAN_TOOLS=str(L / "tools/die_plan")),
-                          drop_failed=a.drop_failed_rows, writes_out=wr, declared_out=declared, intend=intend)
-    R["rows"] = recs
-    R["row_id"], R["overrides"] = a.row_id or lane, sorted(set(a.overrides))
-    sec["apply"] = round(time.time() - t0, 1)
-    if rc:
-        done("NOT", f"row apply rc {rc} ({recs[-1].get('kind')} {os.path.basename(recs[-1]['path'])}: {recs[-1].get('conflicts')[:3]})")
-        return finish()
+    st = ck.restore("apply", inputs["apply"])
+    if st:
+        R.update(st["R"]); sec.update(st["sec"]); declared = st["declared"]
+    else:
+        mark_R()
+        mark = ck.begin()
+        t0 = time.time()
+        rc, recs = apply_rows(specs, str(tree / a.base), str(plan), str(work), str(L), dict(base_env, OT_DIE_PLAN_TOOLS=str(L / "tools/die_plan")),
+                              drop_failed=a.drop_failed_rows, writes_out=wr, declared_out=declared, intend=intend)
+        R["rows"] = recs
+        R["row_id"], R["overrides"] = a.row_id or lane, sorted(set(a.overrides))
+        sec["apply"] = round(time.time() - t0, 1)
+        if rc:
+            done("NOT", f"row apply rc {rc} ({recs[-1].get('kind')} {os.path.basename(recs[-1]['path'])}: {recs[-1].get('conflicts')[:3]})")
+            return finish()
 
-    # P-ROW-SILENT-OVERWRITE: a plan key written by two rows fails unless the later row names the earlier (`overrides`)
-    try:
-        meta = json.loads(Path(a.row_meta).read_text()) if a.row_meta else []
-        prior = json.loads(Path(a.prior_writes).read_text()) if a.prior_writes and Path(a.prior_writes).is_file() else {}
-    except (OSError, ValueError) as e:
-        done("NOT", f"KEYCLASH row meta unreadable: {e}")
-        return finish()
-    krows = []
-    for i, (s, w) in enumerate(zip(specs, wr)):
-        m = meta[i] if i < len(meta) else dict(group=i, ids=[a.row_id or lane, os.path.basename(s["path"])], overrides=sorted(set(a.overrides)))
-        krows.append(dict(m, writes=w))
-    clashes = KC.check(krows, prior)
-    (out / "ROW-WRITES.json").write_text(json.dumps(dict(
-        rows=[dict(ids=r.get("ids"), writes=[KC.SEP.join(p) for p in r["writes"]]) for r in krows], clashes=clashes), indent=1) + "\n")
-    R["keyclash"] = clashes
-    if clashes and not (SP and SP.advisory("KEYCLASH", KC.describe(clashes))):
-        done("NOT", KC.describe(clashes))
-        return finish()
+        # P-ROW-SILENT-OVERWRITE: a plan key written by two rows fails unless the later row names the earlier (`overrides`)
+        try:
+            meta = json.loads(Path(a.row_meta).read_text()) if a.row_meta else []
+            prior = json.loads(Path(a.prior_writes).read_text()) if a.prior_writes and Path(a.prior_writes).is_file() else {}
+        except (OSError, ValueError) as e:
+            done("NOT", f"KEYCLASH row meta unreadable: {e}")
+            return finish()
+        krows = []
+        for i, (s, w) in enumerate(zip(specs, wr)):
+            m = meta[i] if i < len(meta) else dict(group=i, ids=[a.row_id or lane, os.path.basename(s["path"])], overrides=sorted(set(a.overrides)))
+            krows.append(dict(m, writes=w))
+        clashes = KC.check(krows, prior)
+        (out / "ROW-WRITES.json").write_text(json.dumps(dict(
+            rows=[dict(ids=r.get("ids"), writes=[KC.SEP.join(p) for p in r["writes"]]) for r in krows], clashes=clashes), indent=1) + "\n")
+        R["keyclash"] = clashes
+        if clashes and not (SP and SP.advisory("KEYCLASH", KC.describe(clashes))):
+            done("NOT", KC.describe(clashes))
+            return finish()
+        if verdict == "READY" and not any(r.get("dropped") for r in recs):
+            after = RZ.row_inputs(specs, src, rt, out)[0] if ck.on else None
+            ck.save("apply", mark, dict(R=new_R(), sec=dict(apply=sec["apply"]), declared=declared), utc(), inputs_after=after)
 
     # 3 NORMALIZE (plan phase)
-    t0 = time.time()
     braw0 = json.loads((tree / a.base).read_text())
-    raw = json.loads(plan.read_text())
-    braw = RN.frame_base(braw0, raw, (tree / a.base).resolve())        # FRAME-SHIFT: tap / relay / drop comparisons in the frame the rows declared
-    tap_manifest = getattr(a, "tap_manifest", None)
-    tap_types = []
-    reach_types = []
-    try:
-        if tap_manifest:
-            import tap_derive
+    st = ck.restore("normalize", inputs["normalize"])
+    if st:
+        R.update(st["R"]); sec.update(st["sec"]); tap_types, reach_types = st["tap_types"], st["reach_types"]
+        raw = json.loads(plan.read_text())
+    else:
+        mark_R()
+        mark = ck.begin()
+        t0 = time.time()
+        raw = json.loads(plan.read_text())
+        braw = RN.frame_base(braw0, raw, (tree / a.base).resolve())        # FRAME-SHIFT: tap / relay / drop comparisons in the frame the rows declared
+        tap_manifest = getattr(a, "tap_manifest", None)
+        tap_types = []
+        reach_types = []
+        try:
+            if tap_manifest:
+                import tap_derive
 
-            tap_types, report = tap_derive.derive(raw, plan, tree, tap_manifest)
-            (out / "tap_derive.json").write_text(json.dumps(report, indent=1) + "\n")
-            R["tap_derive"] = {"types": tap_types, "report": str(out / "tap_derive.json")}
-        import tap_reach_fix                  # C-TAP-REACH: plan flag tap_reach.enable, default off (derive is then a no-op)
+                tap_types, report = tap_derive.derive(raw, plan, tree, tap_manifest)
+                (out / "tap_derive.json").write_text(json.dumps(report, indent=1) + "\n")
+                R["tap_derive"] = {"types": tap_types, "report": str(out / "tap_derive.json")}
+            import tap_reach_fix                  # C-TAP-REACH: plan flag tap_reach.enable, default off (derive is then a no-op)
 
-        reach_types, reach_report = tap_reach_fix.derive(raw, plan, tree)
-        if tap_reach_fix.enabled(raw):
-            (out / "tap_reach.json").write_text(json.dumps(reach_report, indent=1) + "\n")
-            R["tap_reach"] = {"types": reach_types, "report": str(out / "tap_reach.json")}
-            block = tapreach_reverts(R, tap_reach_fix.reverted(reach_report))
-            if block:
-                done("NOT", block)
-        nrep = RN.normalize_plan(braw0, raw, str(L), (tree / a.base).resolve(), plan.resolve(), a.skip_normalize)
-        row_types = [tn for tn in row_tap_types(work, len(specs)) if tn not in tap_types]
-        if row_types:                            # ports a script row added: the same follow-up as a derive, minus the density check
-            with RN.in_tree(L):
-                repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), row_types)
-            bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
-            if bad and not (SP and SP.advisory("RAW_REPICK", f"{len(bad)} type(s) keep their old landing relays: {json.dumps(bad)[:1500]}")):
-                raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:20000]}")
-            if bad:
-                R.setdefault("stage1_advisories", {})["RAW_REPICK"] = bad
-            import tap_offset_cover
-
-            row_pattern = "^(?:" + "|".join(re.escape(tn) for tn in row_types) + ")$"
-            import frame_shift as FS
-
-            # CUTS form: the value is the base-frame -> declared-frame point map (a number for a uniform shift)
-            shifts = {tn: (FS.point_fn(v) if FS.decl_cuts(v) else float(v[0])) for tn, v in (raw.get(FS.KEY) or {}).items()
-                      if (list(v) != list((braw0.get(FS.KEY) or {}).get(tn, [0.0]))
-                          if FS.decl_cuts(v) else float(v[0]) != float((braw0.get(FS.KEY) or {}).get(tn, [0.0])[0])) and tn in row_types}
-            extra = {}
-            if shifts:                           # FRAME-SHIFT: rows follow the tap by site, not by the re-solved name
+            reach_types, reach_report = tap_reach_fix.derive(raw, plan, tree)
+            if tap_reach_fix.enabled(raw):
+                (out / "tap_reach.json").write_text(json.dumps(reach_report, indent=1) + "\n")
+                R["tap_reach"] = {"types": reach_types, "report": str(out / "tap_reach.json")}
+                block = tapreach_reverts(R, tap_reach_fix.reverted(reach_report))
+                if block:
+                    done("NOT", block)
+            nrep = RN.normalize_plan(braw0, raw, str(L), (tree / a.base).resolve(), plan.resolve(), a.skip_normalize)
+            row_types = [tn for tn in row_tap_types(work, len(specs)) if tn not in tap_types]
+            if row_types:                            # ports a script row added: the same follow-up as a derive, minus the density check
                 with RN.in_tree(L):
-                    rk, extra = tap_offset_cover.rekey(braw0, raw, plan.resolve(), (tree / a.base).resolve(), row_types, shifts)
-                R.setdefault("row_taps", {})["rekey"] = rk
-            with RN.in_tree(L):
-                cover = tap_offset_cover.fill(raw, plan.resolve(), types=row_pattern, extra_known=extra)
-            R["row_taps"] = dict(R.get("row_taps") or {}, types=row_types, raw_repick=repick, tap_offset_cover=cover)
-        if tap_types:
-            with RN.in_tree(L):                  # C-TAPDERIVE-RAWBRANCH-REPICK: last normalize step, derive-touched types only
-                repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), tap_types)
-            R["tap_derive"]["raw_repick"] = repick
-            bad_repick = any(isinstance(v, dict) for v in repick.values())
-            if not bad_repick:
-                RN.dump(raw, plan)                # reattach reads and rewrites the plan FILE
+                    repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), row_types)
+                bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
+                if bad and not (SP and SP.advisory("RAW_REPICK", f"{len(bad)} type(s) keep their old landing relays: {json.dumps(bad)[:1500]}")):
+                    raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:20000]}")
+                if bad:
+                    R.setdefault("stage1_advisories", {})["RAW_REPICK"] = bad
+                import tap_offset_cover
+
+                row_pattern = "^(?:" + "|".join(re.escape(tn) for tn in row_types) + ")$"
+                import frame_shift as FS
+
+                # CUTS form: the value is the base-frame -> declared-frame point map (a number for a uniform shift)
+                shifts = {tn: (FS.point_fn(v) if FS.decl_cuts(v) else float(v[0])) for tn, v in (raw.get(FS.KEY) or {}).items()
+                          if (list(v) != list((braw0.get(FS.KEY) or {}).get(tn, [0.0]))
+                              if FS.decl_cuts(v) else float(v[0]) != float((braw0.get(FS.KEY) or {}).get(tn, [0.0])[0])) and tn in row_types}
+                extra = {}
+                if shifts:                           # FRAME-SHIFT: rows follow the tap by site, not by the re-solved name
+                    with RN.in_tree(L):
+                        rk, extra = tap_offset_cover.rekey(braw0, raw, plan.resolve(), (tree / a.base).resolve(), row_types, shifts)
+                    R.setdefault("row_taps", {})["rekey"] = rk
                 with RN.in_tree(L):
-                    rc_ = reattach_collectors((tree / a.base).resolve(), plan.resolve(), tap_types, tree, tree / a.asbuilt,
-                                              out / "collector_reattach.json")
-                if rc_:
-                    raise ValueError(f"collector_reattach rc {rc_} (see {out / 'collector_reattach.json'})")
-                raw.clear()                      # or the later dump of the in-memory plan undoes the reattach
-                raw.update(json.loads(plan.read_text()))
-                R["tap_derive"]["collector_reattach"] = str(out / "collector_reattach.json")
-            bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
-            if bad and not (SP and SP.advisory("RAW_REPICK", f"{len(bad)} type(s) keep their old landing relays: {json.dumps(bad)[:1500]}")):
-                raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:20000]}")
-            if bad:
-                R.setdefault("stage1_advisories", {})["RAW_REPICK"] = bad
-            import tap_offset_cover
+                    cover = tap_offset_cover.fill(raw, plan.resolve(), types=row_pattern, extra_known=extra)
+                R["row_taps"] = dict(R.get("row_taps") or {}, types=row_types, raw_repick=repick, tap_offset_cover=cover)
+            if tap_types:
+                with RN.in_tree(L):                  # C-TAPDERIVE-RAWBRANCH-REPICK: last normalize step, derive-touched types only
+                    repick = RN.step_raw_repick(braw, raw, str(L), plan.resolve(), tap_types)
+                R["tap_derive"]["raw_repick"] = repick
+                bad_repick = any(isinstance(v, dict) for v in repick.values())
+                if not bad_repick:
+                    RN.dump(raw, plan)                # reattach reads and rewrites the plan FILE
+                    with RN.in_tree(L):
+                        rc_ = reattach_collectors((tree / a.base).resolve(), plan.resolve(), tap_types, tree, tree / a.asbuilt,
+                                                  out / "collector_reattach.json")
+                    if rc_:
+                        raise ValueError(f"collector_reattach rc {rc_} (see {out / 'collector_reattach.json'})")
+                    raw.clear()                      # or the later dump of the in-memory plan undoes the reattach
+                    raw.update(json.loads(plan.read_text()))
+                    R["tap_derive"]["collector_reattach"] = str(out / "collector_reattach.json")
+                bad = {tn: v for tn, v in repick.items() if isinstance(v, dict)}
+                if bad and not (SP and SP.advisory("RAW_REPICK", f"{len(bad)} type(s) keep their old landing relays: {json.dumps(bad)[:1500]}")):
+                    raise ValueError(f"raw-branch repick failed: {json.dumps(bad)[:20000]}")
+                if bad:
+                    R.setdefault("stage1_advisories", {})["RAW_REPICK"] = bad
+                import tap_offset_cover
 
-            density = tap_derive.density_results(raw, plan, tree, tap_types)
-            for tn, result in density.items():
-                report[tn].update(result)
-            (out / "tap_derive.json").write_text(json.dumps(report, indent=1) + "\n")
-            excess = [tn for tn, result in density.items() if not result["within_limits"]]
-            if excess:
-                raise ValueError(f"density tap load/span still exceeds the limit: {', '.join(excess)}")
-            tap_pattern = "^(?:" + "|".join(re.escape(tn) for tn in tap_types) + ")$"
-            with RN.in_tree(L):
-                covered = tap_offset_cover.fill(raw, plan.resolve(), types=tap_pattern)
-            R["tap_derive"]["tap_offset_cover"] = covered
-        if reach_types:
-            import tap_offset_cover
+                density = tap_derive.density_results(raw, plan, tree, tap_types)
+                for tn, result in density.items():
+                    report[tn].update(result)
+                (out / "tap_derive.json").write_text(json.dumps(report, indent=1) + "\n")
+                excess = [tn for tn, result in density.items() if not result["within_limits"]]
+                if excess:
+                    raise ValueError(f"density tap load/span still exceeds the limit: {', '.join(excess)}")
+                tap_pattern = "^(?:" + "|".join(re.escape(tn) for tn in tap_types) + ")$"
+                with RN.in_tree(L):
+                    covered = tap_offset_cover.fill(raw, plan.resolve(), types=tap_pattern)
+                R["tap_derive"]["tap_offset_cover"] = covered
+            if reach_types:
+                import tap_offset_cover
 
-            reach_pattern = "^(?:" + "|".join(re.escape(tn) for tn in reach_types) + ")$"
-            with RN.in_tree(L):
-                R["tap_reach"]["tap_offset_cover"] = tap_offset_cover.fill(raw, plan.resolve(), types=reach_pattern)
-        landing_types = getattr(a, "kv_solved_landings", None)
-        if landing_types:
-            import rows_kv_solved_landing as solved
+                reach_pattern = "^(?:" + "|".join(re.escape(tn) for tn in reach_types) + ")$"
+                with RN.in_tree(L):
+                    R["tap_reach"]["tap_offset_cover"] = tap_offset_cover.fill(raw, plan.resolve(), types=reach_pattern)
+            landing_types = getattr(a, "kv_solved_landings", None)
+            if landing_types:
+                import rows_kv_solved_landing as solved
 
-            with RN.in_tree(L):
-                asbuilt = json.loads((tree / a.asbuilt).read_bytes())
-                side = json.loads((tree / asbuilt["clock_landing_table"]).read_bytes())
-                nrep["solved_landings"] = solved.derive_selected(
-                    raw, plan.resolve(), side, landing_types, base=braw0
-                )
-        if "resetchain" not in a.skip_normalize:
-            # C-RESETCHAIN (KV-INTEG 12-05): LAST plan-phase step.  retap / raw repick / reach re-solve the reset tree and select
-            # relays by geometry; the landing origin node and the landing_raw_branches D-chains are then rebuilt from the final tree
-            # by the bind's own rules (reset_refresh.construct), so the strict bind does not find them (KV m1: 9 EMIT on kv3_hgi*).
-            import reset_refresh as RR
+                with RN.in_tree(L):
+                    asbuilt = json.loads((tree / a.asbuilt).read_bytes())
+                    side = json.loads((tree / asbuilt["clock_landing_table"]).read_bytes())
+                    nrep["solved_landings"] = solved.derive_selected(
+                        raw, plan.resolve(), side, landing_types, base=braw0
+                    )
+            if "resetchain" not in a.skip_normalize:
+                # C-RESETCHAIN (KV-INTEG 12-05): LAST plan-phase step.  retap / raw repick / reach re-solve the reset tree and select
+                # relays by geometry; the landing origin node and the landing_raw_branches D-chains are then rebuilt from the final tree
+                # by the bind's own rules (reset_refresh.construct), so the strict bind does not find them (KV m1: 9 EMIT on kv3_hgi*).
+                import reset_refresh as RR
 
-            t1 = time.time()
-            rc_types = set(RN.touched_types(raw, braw)) | set(tap_types) | set(reach_types)
-            with RN.in_tree(L):
-                rcr = RR.construct(raw, resetchain_sidecar(L, tree, a.asbuilt), plan.resolve().parent, rc_types) if rc_types else {}
-            nrep["steps"]["resetchain"] = rcr
-            nrep["seconds"]["resetchain"] = round(time.time() - t1, 1)
-            nrep["changed"]["resetchain"] = sum(1 for v in rcr.values() if v.get("chains") or v.get("finals"))
-    except Exception as e:  # noqa: BLE001 - a normalize crash is a named NOT-READY, never a silent pass
-        nrep = dict(error=f"{type(e).__name__}: {str(e)[:20000]}")
-    (out / "normalize_plan.json").write_text(json.dumps(nrep, indent=1, default=str) + "\n")
-    sec["normalize"] = round(time.time() - t0, 1)
-    if nrep.get("error"):
-        done("NOT", f"normalize crashed: {nrep['error']}")
-        return finish()
-    # P-COMPOSE-DROP-FORM (COORD 11-29): the declared drops are sealed INTO the plan (compose_drop_list, part of its sha and of the form);
-    # PRE COMPOSEDROP then fails only on undeclared ones, and an undeclared drop stops the gate here, before a multi-hour bind
-    # C-TAP-LOAD: a tap_derive re-solves the taps of its types, so their stale clock.added_taps and per-port tap_offset rows (keyed on the
-    # old tap names) are dropped by the derive itself: it declares them, no row op can.
-    derived_drops = derived_drop_lines(tap_types, row_tap_types(work, len(specs)))
-    derived_drops += row_normalize_drops(work, len(specs))
-    named, unnamed = CDG.seal(braw, raw, CDG.declared_pats(declared) + CDG.load_drop_list_lines([x for v in intend.values() for x in v] + derived_drops))
-    R["compose_drops"] = dict(declared=len(named), undeclared=len(unnamed), first_undeclared=unnamed[:20])
-    RN.dump(raw, plan)
-    try:
-        Path(str(plan) + ".drop_list").write_text("".join(ln + "\n" for ln in raw.get(CDG.SEALED_KEY) or [])
-                                                   + "".join(f"#UNNAMED DROP {p}\n" for p in unnamed))
-    except OSError:
-        pass
-    if unnamed and os.environ.get("OT_COMPOSE_DROP") != "warn" and not (SP and SP.advisory("COMPOSEDROP", f"{len(unnamed)} undeclared drop(s): {unnamed[:5]}")):
-        done("NOT", f"COMPOSEDROP {len(unnamed)} undeclared drop(s) (no row op, script drop list or intended_drops names them): {unnamed[:5]}"
-                    + ("" if getattr(a, "cow", False) else f"; the fork is kept: declare them (row meta intended_drops) and run again with the same --out "
-                       f"(or --resume-fork {out}; --reuse-fork when a row file changes): the gate restarts at APPLY on it, no new fork"))
-        return finish()
-    nfail = {k: [tn for tn, x in v.items() if isinstance(x, dict) and (x.get("failed") or x.get("bank_failed"))]
-             for k, v in nrep["steps"].items() if isinstance(v, dict)}
-    nfail = {k: v for k, v in nfail.items() if v}
-    R["normalize"] = dict(changed=nrep["changed"], failed=nfail, seconds=nrep["seconds"], report=str(out / "normalize_plan.json"))
-    if nfail:
-        done("NOT", f"normalize could not legalise {nfail}")
+                t1 = time.time()
+                rc_types = set(RN.touched_types(raw, braw)) | set(tap_types) | set(reach_types)
+                with RN.in_tree(L):
+                    rcr = RR.construct(raw, resetchain_sidecar(L, tree, a.asbuilt), plan.resolve().parent, rc_types) if rc_types else {}
+                nrep["steps"]["resetchain"] = rcr
+                nrep["seconds"]["resetchain"] = round(time.time() - t1, 1)
+                nrep["changed"]["resetchain"] = sum(1 for v in rcr.values() if v.get("chains") or v.get("finals"))
+        except Exception as e:  # noqa: BLE001 - a normalize crash is a named NOT-READY, never a silent pass
+            nrep = dict(error=f"{type(e).__name__}: {str(e)[:20000]}")
+        (out / "normalize_plan.json").write_text(json.dumps(nrep, indent=1, default=str) + "\n")
+        sec["normalize"] = round(time.time() - t0, 1)
+        if nrep.get("error"):
+            done("NOT", f"normalize crashed: {nrep['error']}")
+            return finish()
+        # P-COMPOSE-DROP-FORM (COORD 11-29): the declared drops are sealed INTO the plan (compose_drop_list, part of its sha and of the form);
+        # PRE COMPOSEDROP then fails only on undeclared ones, and an undeclared drop stops the gate here, before a multi-hour bind
+        # C-TAP-LOAD: a tap_derive re-solves the taps of its types, so their stale clock.added_taps and per-port tap_offset rows (keyed on the
+        # old tap names) are dropped by the derive itself: it declares them, no row op can.
+        derived_drops = derived_drop_lines(tap_types, row_tap_types(work, len(specs)))
+        derived_drops += row_normalize_drops(work, len(specs))
+        named, unnamed = CDG.seal(braw, raw, CDG.declared_pats(declared) + CDG.load_drop_list_lines([x for v in intend.values() for x in v] + derived_drops))
+        R["compose_drops"] = dict(declared=len(named), undeclared=len(unnamed), first_undeclared=unnamed[:20])
+        RN.dump(raw, plan)
+        try:
+            Path(str(plan) + ".drop_list").write_text("".join(ln + "\n" for ln in raw.get(CDG.SEALED_KEY) or [])
+                                                       + "".join(f"#UNNAMED DROP {p}\n" for p in unnamed))
+        except OSError:
+            pass
+        if unnamed and os.environ.get("OT_COMPOSE_DROP") != "warn" and not (SP and SP.advisory("COMPOSEDROP", f"{len(unnamed)} undeclared drop(s): {unnamed[:5]}")):
+            done("NOT", f"COMPOSEDROP {len(unnamed)} undeclared drop(s) (no row op, script drop list or intended_drops names them): {unnamed[:5]}"
+                        + ("" if getattr(a, "cow", False) else f"; the fork is kept: declare them (row meta intended_drops) and run again with the same --out "
+                           f"(or --resume-fork {out}; --reuse-fork when a row file changes): the gate restarts at APPLY on it, no new fork"))
+            return finish()
+        nfail = {k: [tn for tn, x in v.items() if isinstance(x, dict) and (x.get("failed") or x.get("bank_failed"))]
+                 for k, v in nrep["steps"].items() if isinstance(v, dict)}
+        nfail = {k: v for k, v in nfail.items() if v}
+        R["normalize"] = dict(changed=nrep["changed"], failed=nfail, seconds=nrep["seconds"], report=str(out / "normalize_plan.json"))
+        if nfail:
+            done("NOT", f"normalize could not legalise {nfail}")
+        if verdict == "READY":
+            ck.save("normalize", mark, dict(R=new_R(), sec=dict(normalize=sec["normalize"]), tap_types=tap_types, reach_types=reach_types), utc())
+
     R["plan"] = dict(path=str(plan), rel=os.path.relpath(plan, tree), sha256=sha(plan))
     if a.types == "auto":
         types, R["scope"] = auto_scope(braw0, raw)
@@ -989,33 +1092,48 @@ def gate(a):
                                                 "PARAM_REGEN pair image stale for this bind"],
                                  note="OWNER 12-06: the latency calendar is done last; compile derives from the bound netlist at the end")
 
-    # 3a WIDEN-CHECK: every stale derived row at once; the sidecar collector rows follow the plan
-    R["widen_check"], wwhy = widen_stage(braw0, plan, tree, tree / a.asbuilt, out, base_path=(tree / a.base).resolve(), launch=L)
-    if R["widen_check"].get("reattach") or (R["widen_check"].get("sidecar_synced") or {}).get("rows"):
-        R["plan"]["sha256"] = sha(plan)              # the repair rewrote collector rows of the plan file
-    sec["widen_check"] = R["widen_check"].get("seconds")
-    if wwhy:
-        done("NOT", wwhy)
-        return finish()
+    st = ck.restore("g0", inputs["g0"])
+    if st:
+        R.update(st["R"]); sec.update(st["sec"])
+    else:
+        mark_R()
+        mark = ck.begin()
+        # 3a WIDEN-CHECK: every stale derived row at once; the sidecar collector rows follow the plan
+        R["widen_check"], wwhy = widen_stage(braw0, plan, tree, tree / a.asbuilt, out, base_path=(tree / a.base).resolve(), launch=L)
+        if R["widen_check"].get("reattach") or (R["widen_check"].get("sidecar_synced") or {}).get("rows"):
+            R["plan"]["sha256"] = sha(plan)              # the repair rewrote collector rows of the plan file
+        sec["widen_check"] = R["widen_check"].get("seconds")
+        if wwhy:
+            done("NOT", wwhy)
+            return finish()
 
-    # 3b G0 on the composed plan, before the long bind / LAT
-    t0 = time.time()
-    base_spec = getattr(a, "g0_baseline", None)
-    if base_spec:
-        bp, _, bh = base_spec.rpartition(":")
-        base_spec = dict(path=bp, sha256=bh)
-    try:
-        R["g0"] = g0_stage(L, tree, plan, tree / a.base, out, env=base_env, baseline=base_spec,
-                           receipt=getattr(a, "native_reset_receipt", None), die_ctree=getattr(a, "die_ctree", None))
-    except (OSError, ValueError) as e:
-        R["g0"] = dict(verdict="FAIL", errors=None, findings=[], why=f"G0 did not run: {type(e).__name__}: {str(e)[:300]}")
-    sec["g0"] = round(time.time() - t0, 1)
-    if R["g0"]["verdict"] != "PASS":
-        done("NOT", f"G0: {R['g0'].get('errors')} error(s): {'; '.join(R['g0']['findings'][:3]) or R['g0'].get('why')}"[:900])
-        return finish()
+        # 3b G0 on the composed plan, before the long bind / LAT
+        t0 = time.time()
+        base_spec = getattr(a, "g0_baseline", None)
+        if base_spec:
+            bp, _, bh = base_spec.rpartition(":")
+            base_spec = dict(path=bp, sha256=bh)
+        try:
+            R["g0"] = g0_stage(L, tree, plan, tree / a.base, out, env=base_env, baseline=base_spec,
+                               receipt=getattr(a, "native_reset_receipt", None), die_ctree=getattr(a, "die_ctree", None))
+        except (OSError, ValueError) as e:
+            R["g0"] = dict(verdict="FAIL", errors=None, findings=[], why=f"G0 did not run: {type(e).__name__}: {str(e)[:300]}")
+        sec["g0"] = round(time.time() - t0, 1)
+        if R["g0"]["verdict"] != "PASS":
+            done("NOT", f"G0: {R['g0'].get('errors')} error(s): {'; '.join(R['g0']['findings'][:3]) or R['g0'].get('why')}"[:900])
+            return finish()
+        if verdict == "READY":
+            ck.save("g0", mark, dict(R=new_R(), sec={k: sec.get(k) for k in ("widen_check", "g0")}), utc())
 
     # 4 PRE-DIFF beside ELAB -> R8 -> BIND -> LAT
+    st_pre = ck.restore("pre", inputs["pre"])              # all restores before any step runs
+    st_elab = ck.restore("elab", inputs["elab"])
+    st_bind = ck.restore("bind", inputs["bind"])
+
     def pre():
+        if st_pre:
+            return st_pre["rc"], st_pre["s"]
+        mark = ck.begin(tree=False, files=list(RZ.PRE_FILES))
         cmd = [sys.executable, "-I", "-B", "tools/die_plan/plan_gate_pre.py", "check", "--tree", str(L), "--plan", prel,
                "--tier", "block", "--base", a.base, "--asbuilt", a.asbuilt, "--skip", "R8STALE", "--skip", "ADVISORY",
                "--json", str(out / "pre.json")]
@@ -1024,14 +1142,15 @@ def gate(a):
         if LB:
             cmd += ["--base-tree", str(LB)]
         rc, s = run_logged(cmd, str(L), dict(base_env), str(out / "logs/pre.log"))
+        if not rc and (out / "pre.json").is_file():
+            ck.save("pre", mark, dict(rc=rc, s=s), utc())
         return rc, s
 
     def adv():                                            # report-only classes (ADVISORY 44 min - 4 h on S81) run beside; the verdict never waits
         return run_logged(report_pre_cmd(L, prel, a.asbuilt, out / "pre_advisory.json"), str(L), dict(base_env),
                           str(out / "logs/pre_advisory.log"))
 
-    def chain():
-        B = out / "bind"
+    def elab_part(B):
         r, s = {}, {}
         rc, s["elab"] = run_logged([sys.executable, "-I", "-B", "tools/die_plan/bind.py", "elab", prel, "--out", str(B), "--asbuilt", a.asbuilt,
                                     "--mem", str(a.bind_mem)], str(L), benv, str(out / "logs/elab.log"))
@@ -1052,8 +1171,41 @@ def gate(a):
             tr = dict(rc=2, r8=f"R8 refresh crashed: {type(e).__name__}: {str(e)[:300]}", fixed={})
         s["r8"] = round(time.time() - t0, 1)
         r["r8"] = tr
-        if tr["rc"]:
+        return r, s
+
+    def chain():
+        B = out / "bind"
+        if st_elab:
+            r, s = dict(st_elab["r"]), dict(st_elab["s"])
+        else:
+            mark = ck.begin()
+            r, s = elab_part(B)
+            if not r.get("elab") and (r.get("r8") or {}).get("rc") == 0:
+                ck.save("elab", mark, dict(r=r, s=s), utc(), exclude=RZ.BESIDE_PRE)
+        if r.get("elab") or (r.get("r8") or {}).get("rc") != 0:
             return r, s
+        if st_bind:
+            return dict(r, **st_bind["r"]), dict(s, **st_bind["s"])
+        mark = ck.begin()
+        r, s = bind_part(B, r, s)
+        if bind_clean(r):
+            ck.save("bind", mark, dict(r=r, s=s), utc(), exclude=RZ.BESIDE_PRE)
+        return r, s
+
+    def bind_clean(r):
+        """the bind (with its R8 loop, pair image and LAT) ended as a gate that passes it would need"""
+        br = r.get("bind_report") or {}
+        if r.get("bind") != 0 or not br.get("report") or br.get("errors") or (r.get("pair_regen") or {}).get("why"):
+            return False
+        if lat_last or not LP.strict():
+            return True
+        try:
+            nf = (json.loads((out / "latency.json").read_text()).get("summary") or {}).get("failed")
+        except (OSError, ValueError):
+            return False
+        return r.get("lat") in (0, 5) and not nf
+
+    def bind_part(B, r, s):
         cmd = [sys.executable, "-I", "-B", "tools/die_plan/bind.py", "bind", prel, "--out", str(B), "--asbuilt", a.asbuilt,
                "--mem", str(a.bind_mem), "--strict", "--all-gaps"] + (["--types", ",".join(bind_types)] if bind_types else [])
         r["bind"], s["bind"] = run_logged(cmd, str(L), benv, str(out / "logs/bind.log"))
@@ -1199,6 +1351,8 @@ def gate(a):
         print(f"row_gate: bind paths re-pointed off the deleted fork: {R['bind_paths']}", flush=True)
     R["plan"]["inputs_carried"] = carry_plan_inputs(plan, copies)
     rc = finish()                                         # ROW-READY first: the 50 GB fork delete is not on the reader's path
+    if not rc:
+        ck.discard()
     add_report(fa, out, R.get("ledger_file"))             # the report-only run still reads the launch tree: wait here, after the verdict
     if not keep_tree and not getattr(a, "cow", False):
         for p in (L, tree) if not a.keep_fork else (L,):
@@ -1397,16 +1551,19 @@ def gate_inputs(a, environ=None):
 def cached_gate_cmd(a, argv, src, rt, environ=None):
     """-> the ot_action argv that runs this gate (with --local) as a cached declared action, or None when off / unavailable"""
     env = os.environ if environ is None else environ
-    if env.get("OT_ROW_GATE_CACHE", "1") == "0" or env.get(GATE_CACHED_ENV) or not shutil.which("bwrap"):
+    if (getattr(a, "no_cache", False) or env.get("OT_ROW_GATE_CACHE", "1") == "0"
+            or env.get(GATE_CACHED_ENV) or not shutil.which("bwrap")):
         return None
     ota = HERE.parents[0] / "fleet" / "ot_action.py"
     if not ota.is_file():
         return None
     out = str(Path(a.out).resolve())
     cmd = [sys.executable, "-I", str(ota), "run", "--stage", "row_gate", "--work", out, "--declared", "--inner-sandbox",
-           "--cache-rc", "0,1", "--env-key", "OT_TOOLSTALE_RT", "--sealed", str(src), "--immutable", str(rt)]
+           "--cache-rc", "0", "--env-key", "OT_TOOLSTALE_RT", "--sealed", str(src), "--immutable", str(rt)]
     for d in gate_inputs(a, env):
         cmd += ["--input", d]
+    for x in (RZ.CKPT, RZ.CKPT + "/*", "prev", "prev/*", RZ.LOCK):
+        cmd += ["--exclude", x]
     cmd += ["--root", f"RT={rt}", "--token", f"RTSHA={os.path.basename(rt)}", "--",
             sys.executable, "-I", str(Path(__file__).resolve()), *argv, *([] if a.local else ["--local"])]
     return cmd
@@ -1590,7 +1747,8 @@ def preflight_stage(a, argv, environ=None):
     src = Path(a.src).resolve()
     roots = [str(src), rt, str(out)] + gate_inputs(a, env) if a.cow else None
     lane = a.lane or env.get("OT_LANE") or "row"
-    kept = (out / "tree" / a.base).is_file() and (out / "launch" / "tools" / "die_plan").is_dir() and not a.cow   # a resumed gate: its applied fork
+    kept = ((out / "tree" / a.base).is_file() and (out / "launch" / "tools" / "die_plan").is_dir() and not a.cow   # a resumed gate: its applied fork
+            and not (out / RZ.CKPT).is_dir())                  # GATE-RESUME: with checkpoints the fork is reverted first, check the source
     rec = GPF.run(a, specs, src, rt, dict(env, OT_LANE=lane), apply_rows, KC, roots=roots, lane=lane, tmp_root=str(out), drop_check=static_drop_check,
                   plan_in=str(out / "tree" / a.base) if kept else None, cwd=str(out / "launch") if kept else None)
     rec["on_fork"] = bool(kept)
@@ -1651,6 +1809,8 @@ def main(argv=None):
     g.add_argument("--reuse-fork", action="store_true", help="FLOW-RESUME: reuse a kept fork although the ROWS changed (source, base and as-built must match)")
     g.add_argument("--preflight-only", action="store_true", help="FLOW-RESUME: run the seconds-long gate pre-flight (rt full, inputs visible, row meta, "
                    "imports, KEYCLASH dry run), print it, exit 0 PASS / 2 FAIL; nothing is forked")
+    g.add_argument("--rerun-from", choices=RZ.STEPS, help="GATE-RESUME: run this step and the steps after it again although their checkpoints match")
+    g.add_argument("--no-cache", action="store_true", help="skip the declared-action cache while keeping successful gate steps reusable")
     g.add_argument("--keep-tree", action="store_true", help="keep the fork and the launch tree")
     g.add_argument("--keep-fork", action="store_true", help="keep the fork (the rolling compose publishes it), delete the launch tree")
     g.add_argument("--drop-failed-rows", action="store_true", help="a row that fails to apply is dropped (recorded), the rest go on")
@@ -1662,7 +1822,7 @@ def main(argv=None):
     g.add_argument("--cow", action="store_true",
                    help="isolate a terminal gate in a copy-on-write overlay of a sealed source")
     a = ap.parse_args(argv)
-    if a.light and not a.cow:
+    if a.light and not a.cow and not a.resume_fork:
         use, why = COW.light_choice(Path(a.src).resolve(), rt_dir(a.rt), a.types, a.keep_tree or a.keep_fork, env=light_env(a.env))
         print(f"row_gate: light fork {'ON (' + why + ')' if use else 'off, ordinary fork: ' + why}", flush=True)
         if use:
@@ -1677,6 +1837,8 @@ def main(argv=None):
             g.error("--r8-pin-pre-sha256 requires a full lowercase SHA-256")
     if a.cow and (a.keep_tree or a.keep_fork):
         g.error("--cow cannot retain a materialized tree or fork")
+    if a.cow and a.resume_fork:
+        g.error("--resume-fork requires an ordinary fork; for --cow, resume in the original --out")
     argv, pf_rc = preflight_stage(a, argv)
     if pf_rc is not None:
         return pf_rc
@@ -1690,13 +1852,22 @@ def main(argv=None):
                 sys.executable, "-I", str(Path(__file__).resolve()), *argv, "--local"]
         print("row_gate: under ot-run --die:", " ".join(map(shlex.quote, cmd)), flush=True)
         return subprocess.run(cmd).returncode
+    with RZ.gate_lock(a.out) as held:
+        if not held:
+            print(f"ROW-GATE REFUSED: another gate is running in --out {a.out} ({RZ.LOCK} is held)", flush=True)
+            return 2
+        return run_here(a, argv, g, cow_whole)
+
+
+def run_here(a, argv, g, cow_whole):
     if a.cow:
         if cow_whole and not whole_cow_lease(a):
             g.error("whole --cow requires an admitted parallel ot-run lease covering --mem and --bind-mem")
         out, src = Path(a.out).resolve(), Path(a.src).resolve()
         try:
             if not COW.mounted(out):
-                cc = cached_gate_cmd(a, argv, src, rt_dir(a.rt))
+                resumable = RZ.enabled() and (out / RZ.CKPT).is_dir()      # an earlier attempt: resume it, no cache replay
+                cc = None if resumable else cached_gate_cmd(a, argv, src, rt_dir(a.rt))
                 if cc:
                     out.mkdir(parents=True, exist_ok=True)
                     print("row_gate: cached declared action (OT_ROW_GATE_CACHE=0 turns it off)", flush=True)

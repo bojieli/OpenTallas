@@ -8,6 +8,9 @@ import stat
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import row_gate_resume as RZ  # noqa: E402
+
 
 INNER = "OT_ROW_GATE_COW_TREE"
 LEDGER = "OT_ROW_GATE_COW_LEDGER"
@@ -65,9 +68,21 @@ def run(argv, src, out, ledger=None):
         if ledger == src or ledger.is_relative_to(src):
             raise ValueError("ledger must not write into the sealed source")
     out.mkdir(parents=True, exist_ok=True)
+    if RZ.enabled() and (out / RZ.CKPT).is_dir():
+        # GATE-RESUME: an earlier attempt with checkpoints.  The new overlay is empty; the checkpoints put back what the good steps
+        # wrote.  The caller holds OUT/GATE.lock, so no gate is running here.
+        view = out / "tree"
+        if view.is_symlink() or (view.is_dir() and any(view.iterdir())):
+            raise ValueError(f"{view} holds a materialized fork (an ordinary-fork gate used this directory): use a new --out for --cow")
+        for p in ("tree", "launch", ".cow-upper", ".cow-work", ".cow-ledger", ".pre-base", ".pre-base-findings"):
+            if os.path.lexists(out / p):
+                RZ.remove_own(out / p)
+        RZ.rotate_outputs(out)
     for p in ("tree", "launch", "ROW-READY.json", ".cow-upper", ".cow-work", ".pre-base", ".pre-base-findings"):
         if os.path.lexists(out / p):
             raise ValueError(f"copy-on-write requires a new attempt directory ({out / p} exists)")
+    if RZ.enabled():
+        (out / RZ.CKPT).mkdir(exist_ok=True)
     upper, work = out / ".cow-upper", out / ".cow-work"
     view, cache = out / "tree", out / ".pre-base"
     for d in (upper, work, view, cache):
