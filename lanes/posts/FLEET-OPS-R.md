@@ -2695,3 +2695,4 @@
 - 2026-12-08 08:30 PST STATE tools sync recovered after 37 min (rt/current 8cf29dcab067)
 - 2026-12-08 09:05 PST HOST-REPORT 2026-12-08 09:05 | tolera L118.63/112 units0 free887G | loved- L179.25/96 units54 free2166G | outgoi L184.11/96 units83 free2333G | renewe L157.46/96 units84 free3231G | civil- L173.06/96 units41 free2891G | mighty L252.60/96 units57 free3808G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-08 10:05 PST HOST-REPORT 2026-12-08 10:05 | tolera L139.06/112 units0 free866G | loved- L182.95/96 units46 free2109G | outgoi L188.05/96 units61 free2083G | renewe L184.26/96 units69 free3049G | civil- L168.67/96 units40 free2904G | mighty L230.78/96 units73 free3746G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-08 10:41 PST ALERT [FLEET-OPS-R -> COORD] lane quota: KV-AREA on epyc9 wrote 116 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
