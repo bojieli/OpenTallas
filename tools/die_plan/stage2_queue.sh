@@ -47,11 +47,10 @@ B=$(ls -d "$K"/run/results/*/*/base 2>/dev/null | head -1)
 if [ -z "$B" ] || { [ ! -f "$B/6_final.odb" ] && [ ! -f "$B/5_route.odb" ]; }; then echo "STAGE2-QUEUE no routed database under $K/run/results"; exit 2; fi
 N=$(basename "$(dirname "$B")")
 # memory from the size of the routed database (the docker shim enforces the request as a hard cap): the incremental detail route of a
-# 2.05 GB database (hd_serdes, 3.96 M instances) peaked at 43.2 GB and was killed under a 40 GB request (12-06).  48 GB floor;
-# 96 GB from 1 GiB of database up (SIGN-S81 12-07: column pad / clock routes were SIGKILLed under 60 GB with 166-227 GB free).
+# 2.05 GB database (hd_serdes, 3.96 M instances) peaked at 43.2 GB and was killed under a 40 GB request (12-06).  48 GB floor.
 if [ -z "$MEM" ]; then
   DBF="$B/6_final.odb"; [ -f "$DBF" ] || DBF="$B/5_route.odb"
-  MEM=$(python3 -I -c 'import os,sys; g=os.path.getsize(sys.argv[1])/2**30; print(int(max(96 if g >= 1 else 48, 24 + 28*g + 0.999)))' "$DBF" 2>/dev/null); MEM=${MEM:-48}
+  MEM=$(python3 -I -c 'import os,sys; g=os.path.getsize(sys.argv[1])/2**30; print(int(max(48, 24 + 28*g + 0.999)))' "$DBF" 2>/dev/null); MEM=${MEM:-48}
 fi
 [ ! -e "$K/s2close/S2CLOSE.json" ] || { echo "STAGE2-QUEUE $K/s2close/S2CLOSE.json exists: this routed database already went through stage 2"; exit 0; }
 FS=      # stage2_close picks the newest sign-off record of THIS database by sha256 itself (else it runs a fresh one)
