@@ -39483,7 +39483,7 @@
     "dsdv_slice_kv512_C__t1": "owner=S81-DSDV eta=2026-12-08 18:00 S81-DSDV owns the unit: private arms on the congestion class; no stock M8 wave relaunch (live jobs keep running)",
     "dsdv_slice_lepe_mu_C__t1": "owner=S81-DSDV eta=2026-12-08 18:00 S81-DSDV owns the unit: private arms on the congestion class; no stock M8 wave relaunch (live jobs keep running)",
     "dsdv_slice_lepw_mus_C__t1": "owner=S81-DSDV eta=2026-12-08 18:00 S81-DSDV owns the unit: private arms on the congestion class; no stock M8 wave relaunch (live jobs keep running)",
-    "ot_s81sl_leaf__t36": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
+    "ot_s81sl_leaf__t36": "owner=S81-BLOCKS eta=2026-12-08 12:00 HELD: failed GRT at M2-M9 (overflow 1530); private M2-M12 (stack14) build on epyc9 S81-DISPATCH/m12/leaf__t36",
     "ot_s81sl_leaf__t51": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
     "ot_s81sl_leaf__t72": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
     "ot_s81sl_leaf__t74": "owner=S81-BLOCKS eta=2026-12-08 18:00 HELD: has a stage-1 record (export ledger); rebuild stopped on COORD order 12-07, no rebuild without an outline/die change",
