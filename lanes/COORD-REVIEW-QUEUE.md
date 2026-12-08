@@ -100921,3 +100921,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 - 2026-12-08T00:25:39-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
+- 2026-12-08 00:26 PST KNOWN-RED [MERGE-QUEUE -> Bojie Li] main 6233bfe4131 ('fleet R21: admission is the memory control (pause at 36 GB, 1 per tick, at most 3; resume 1 per tick') made test(s) red: 1 new failure(s) (not failing on main 162326cd3a8; still failing on a serial rerun of the branch): tools/fleet/test_ot_kill_ledger.py::test_ot_heavy_stop_records_who_and_why_before_stopping. Not blocking anyone; fix on main (ot-push-main) or revert.
