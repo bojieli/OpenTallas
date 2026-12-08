@@ -37,3 +37,4 @@
 - 2026-12-07 11:17 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-127411 on tolerant-swine: rc=0 after 332 s, ended 11:17:02, log /tmp/ft-push34.log, cmd: ot-push-main 
 - 2026-12-07 12:26 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-2151079 on tolerant-swine: rc=0 after 368 s, ended 12:26:39, log /tmp/ft-push35.log, cmd: ot-push-main 
 - 2026-12-08 01:46 PST DONE [FLEET-TRIAGE] ot-push-main otpush-tolerant-swine-4132505 on tolerant-swine: rc=0 after 18 s, ended 01:46:54, log /tmp/ft-push63.log, cmd: ot-push-main 
+- 2026-12-08 06:19 PST DIED [FLEET-TRIAGE] ot-run otrun-tolerant-swine-3801354 on tolerant-swine: rc=78 after 0 s, ended 06:19:25, log none, cmd: --mem 160 --threads 8 --hosts epyc10 --plan-job bind --rt-floor-exempt test --dir /srv/opentallas-scratch2/claude/.push-tmp/ot-push-pytest-g | class=NOT-RUN cause=NOT-RUN BIND-EMIT-MEM: OT_BIND_EMIT_J=8 emit workers need about 8 x 50 GB = 400 GB but --mem is 160 GB (the S8
