@@ -46,3 +46,4 @@ epyc7	/srv/opentallas-scratch2/claude/MERGED-DRC/cdc319_1206/data_repair/stage2/
 epyc8	/srv/opentallas-scratch2/claude/SIGN-KV/cdc319/stage2/signoff.json
 epyc10	/srv/opentallas-scratch2/claude/SIGN-KV/ahub_1207/m8/stage2/signoff.json
 epyc13	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/sle_fw_v2__cl69f5e854/signoff_own/signoff.json
+epyc13	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/glue_bd/signoff_own/signoff.json
