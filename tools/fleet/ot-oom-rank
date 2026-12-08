@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""ot-oom-rank (FLEET 12-08): make jobs with many hours invested, and die jobs, the LAST earlyoom victims.
+
+earlyoom picks the largest oom_score.  Lowering a score needs root, raising it does not: every other job's processes get
+oom_score_adj YOUNG_ADJ inside their own container; a job that has become protected goes back to its floor.  Nothing is
+paused, stopped or re-capped, and admission is untouched.  Run on each build host every 2 minutes."""
+import json, os, subprocess, sys, time, calendar
+
+YOUNG_ADJ = 500
+LONG_S = 4 * 3600          # any job this old is protected
+ROUTE_S = 2 * 3600         # a detail route (stage >= 6) is protected from this age
+
+
+def protected(job, age_s):
+    """job: the ot-fairshare jobs.json row of the container (or None).  age_s: the container's own age."""
+    if job:
+        age_s = max(age_s, job.get("age_s", 0))
+        if job.get("die"):
+            return True
+        if job.get("stage", 0) >= 6 and age_s >= ROUTE_S:
+            return True
+    return age_s >= LONG_S
+
+
+RAISE = ('for f in /proc/[0-9]*/oom_score_adj; do v=$(cat $f 2>/dev/null) || continue; '
+         '[ "$v" -ge 0 ] && [ "$v" -lt %d ] && echo %d > $f 2>/dev/null; done; true') % (YOUNG_ADJ, YOUNG_ADJ)
+LOWER = ('for f in /proc/[0-9]*/oom_score_adj; do v=$(cat $f 2>/dev/null) || continue; '
+         '[ "$v" = %d ] && { echo 0 > $f 2>/dev/null || echo 100 > $f 2>/dev/null; }; done; true') % YOUNG_ADJ
+
+
+def sh(*a, timeout=60):
+    return subprocess.run(a, capture_output=True, text=True, timeout=timeout)
+
+
+def main(argv):
+    dry = "--dry-run" in argv
+    try:
+        rows = json.load(open(os.path.expanduser("~/.local/state/ot-fairshare/jobs.json")))
+    except (OSError, ValueError):
+        rows = []
+    jobs = {c: j for j in rows for c in j.get("containers", [])}
+    n = {"young": 0, "protected": 0, "skipped": 0}
+    for line in sh("docker", "ps", "--format", "{{.ID}}\t{{.Names}}\t{{.Status}}").stdout.splitlines():
+        cid, name, status = line.split("\t")
+        if "Paused" in status:
+            n["skipped"] += 1
+            continue
+        try:
+            started = sh("docker", "inspect", "-f", "{{.State.StartedAt}}", cid).stdout.strip()[:19]
+            age = time.time() - calendar.timegm(time.strptime(started, "%Y-%m-%dT%H:%M:%S"))
+            keep = protected(jobs.get(name), age)
+            n["protected" if keep else "young"] += 1
+            if not dry and sh("docker", "exec", cid, "sh", "-c", LOWER if keep else RAISE).returncode:
+                n["skipped"] += 1
+        except (subprocess.TimeoutExpired, ValueError):
+            n["skipped"] += 1
+    print("ot-oom-rank%s: %s" % (" (dry)" if dry else "", n))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

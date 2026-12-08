@@ -40,6 +40,8 @@ import argparse, collections, concurrent.futures, threading, datetime, fcntl, ha
 HOME = os.path.expanduser('~')
 STATE = os.environ.get('OT_AUTO_EXPORT_STATE', os.path.join(HOME, '.local/state/ot-auto-export'))
 SPOOL_REL = '.local/state/ot-auto-export/spool'
+# 12-08: a timer drain ends after WALL_S whatever is left (one drain held the lock 2 h after its budget; intel3 records waited behind it)
+WALL_S = float(os.environ.get('OT_AUTO_EXPORT_WALL_S', 900))
 SPOOL_POLL_S = float(os.environ.get('OT_AUTO_EXPORT_SPOOL_POLL_S', 300))   # FLOW-FLEET-R1: spools re-read this often while a scan drain runs
 AGI_ROOT = '/archive/opentallas-signed-1114'
 RTX_ROOT = os.environ.get('OT_RTX_ROOT', '/home/ubuntu/signed-export-1114')
@@ -755,7 +757,8 @@ ROOTS = ['/srv/opentallas-scratch/claude', '/srv/opentallas-scratch2/claude', '/
 
 
 def probe(host, mode, arg, timeout=1800):
-    r = subprocess.run(SSH + [host, 'python3 -I - %s %s' % (mode, shlex.quote(json.dumps(arg)))], input=PROBE,
+    # the remote side carries its own limit: a killed or timed-out drain left a find running on the host for hours
+    r = subprocess.run(SSH + [host, 'timeout %d python3 -I - %s %s' % (max(1, int(timeout)), mode, shlex.quote(json.dumps(arg)))], input=PROBE,
                        capture_output=True, text=True, timeout=timeout)
     if r.returncode:
         raise RuntimeError('%s probe %s rc %d: %s' % (host, mode, r.returncode, r.stderr.strip()[-300:]))
@@ -1088,6 +1091,9 @@ def post(text):
     subprocess.run(['bash', os.path.join(HOME, 'coord/bin/post.sh'), LANE, text], timeout=300)
 
 
+SCAN_PROBE_S = [3 * 3600]     # a timer drain lowers it to its wall limit
+
+
 def collect(hosts, scan, spool=True):
     """-> candidate units (dicts) from spools (+ scans), all hosts in parallel."""
     import concurrent.futures as cf
@@ -1098,7 +1104,7 @@ def collect(hosts, scan, spool=True):
             for u in (probe(h, 'spool', {}) if spool else ()):
                 out.append(dict(u, host=h, via='spool'))
             if scan:
-                for u in probe(h, 'scan', dict(hours=WINDOW_H, roots=ROOTS), timeout=3 * 3600):
+                for u in probe(h, 'scan', dict(hours=WINDOW_H, roots=ROOTS), timeout=SCAN_PROBE_S[0]):
                     out.append(dict(u, host=h, via='scan'))
         except Exception as e:
             say('host %s: %s' % (h, e))
@@ -1913,6 +1919,12 @@ def drain(a):
     import threading
     scan_box, scan_done = [], threading.Event()
 
+    wall = None if a.scan else WALL_S          # an explicit --scan run keeps the long scan
+    SCAN_PROBE_S[0] = 3 * 3600 if wall is None else wall
+
+    def over():
+        return stop[0] or (wall is not None and time.time() - t0 > wall)
+
     def _scan():
         try:
             scan_box.append(collect(hosts, True, False))
@@ -2049,10 +2061,12 @@ def drain(a):
     if not a.list_only and release_held(L):
         save_ledger(L)
     process(collect(hosts, False), 'spool')
-    process(collect_counted(L, hosts), 'counted')   # OWNER 11-29: every counted name is exported, whatever its verdict string
-    process(collect_routed(L, hosts), 'stage1 routed')   # STAGE1-PROFILE 12-06: every ROUTED wave kit becomes an exported record without a lane action
+    if not over():
+        process(collect_counted(L, hosts), 'counted')   # OWNER 11-29: every counted name is exported, whatever its verdict string
+    if not over():
+        process(collect_routed(L, hosts), 'stage1 routed')   # STAGE1-PROFILE 12-06: every ROUTED wave kit becomes an exported record without a lane action
     if scan:
-        while not stop[0] and not scan_done.wait(SPOOL_POLL_S):
+        while not over() and not scan_done.wait(SPOOL_POLL_S if wall is None else max(0.01, min(SPOOL_POLL_S, t0 + wall - time.time()))):
             last_poll[0] = 0
             poll_spool()
         scanned = scan_box[0] if scan_done.is_set() and scan_box and not stop[0] else None
@@ -2060,6 +2074,8 @@ def drain(a):
             if not a.list_only and not a.hosts:
                 L['last_scan'] = t0
             process(scanned, 'scan', repoll=True)
+    if not a.list_only:
+        finish(L, have)           # units verified while this drain ran get their INDEX row before it ends
     if a.list_only:
         for u in listed:
             print('\t'.join([u['die'], u['element'], u['kind'], u['host'], u['signoff'], u['odb_sha'][:12], u['how']] +
