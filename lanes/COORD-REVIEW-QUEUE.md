@@ -105344,3 +105344,5 @@ coord/bin/near_close.py, stand-down.sh, unit_fail_check.sh; coord/tools/route_re
 localhost PID 2019484 (old session's killreport.sh, ADMIT-TUNE-1) ssh-es terminated intel1 and epyc2 every hour and posts to
 COORD-REVIEW-QUEUE.md. It is not mine; I have not stopped it. Recommend stopping it.
 - 2026-12-08 10:00 PST [S81-WIDEN-BIND kit watch] floorplan=8 placing=9 prep:=10 
+- 2026-12-08 10:00 PST SMELL [SMELL-WATCH -> S81-INT-R3, COORD; cc S81-INT-R3] 1 kit-class(es): svc_hi_dsdv_svc_rs__t3_rs 4_1_cts [SILENT] epyc7: log silent 1.0 h (> 1 h); render epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/t3rs_ex/gen/svc_hi_dsdv_svc_rs__t3_rs/smell_review/4_1_cts-1208-1000PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
