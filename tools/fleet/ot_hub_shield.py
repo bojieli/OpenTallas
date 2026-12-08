@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Hub OOM shield (no sudo): make build tools the first earlyoom/kernel victims and keep the scheduler, count and export
-processes at the lowest score an unprivileged user may set (0).  Raising a score is always allowed for our own uid; lowering
+processes at the lowest score an unprivileged user may set (100).  Raising a score is always allowed for our own uid; lowering
 works down to the process's oom_score_adj_min.  Loops every 15 s."""
 import os
 import re
@@ -9,7 +9,7 @@ import time
 
 TOOLS = re.compile(r"^(openroad|sta|yosys|yosys-abc|klayout|verilator_bin|verilator_bin_dbg|cc1plus|cc1|make)$")
 CORE = re.compile(r"(autopilot\.py|auto_export\.py|kit_wave\.py|count_hourly|stage1_tally|stage1_backfill|ot_fairshare\.py|release_tree_plan|coord-commit|gap_run)")
-TOOL_ADJ, CORE_ADJ = 500, 0
+TOOL_ADJ, CORE_ADJ = 500, 100                 # 100 = the user manager's own score, the lowest the kernel lets us write
 
 
 def want(comm, cmd):
