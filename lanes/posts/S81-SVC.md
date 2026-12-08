@@ -217,3 +217,8 @@
 - Widened example: scoped strict bind of the stretched plan running (intel2 S81-SVC/widen/bind); kit follows on bind rc 0.
 - Arm without growth, running on epyc8 (private/S81-SVC/t2att_m12b): same outline, signals M2-M12 (stack14), from the mapped netlist. If it passes signal GRT, no die change is needed.
 - 2026-12-07 23:14 PST [widen_follow] widened bind rc=2: bind: ERROR /srv/opentallas-scratch2/claude/S81-SVC/widen/bind/out: no asbuilt.json or asbuilt.json.gz (run bind.py elab, or stage the packaged cached elaboration) 
+
+## S81-SVC 23:45 PST (COORD: widened t2_att is not to be applied)
+- Stopped the widened-plan bind (epyc13) and its follower; nothing of the 2229 x 2022 um version continues or was applied.
+- Die width source: my numbers came from the wave plan S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json (33,030.72 x 25,980.48). The 32,996.16 x 25,980.48 plan is DIE-S81-KV's trimmed copy (x shift -34.56 um, D/s81trim), which the wave plan does not carry.
+- In-slot alternative prepared: private/S81-SVC/t2att_slot_m12 (epyc13): 1512 x 1857.6 um (+120.96 north; top y 7179.84, north neighbour 7188.48), signal pins all on the S face so none move, M2-M12, macro row channels 8.6 -> about 26 um (6.5 -> 23.7 narrowest). Floorplan-only check queued; full run only if the same-size M12 arm fails. A two-slot split is not prepared.
