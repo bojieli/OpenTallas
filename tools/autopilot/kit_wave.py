@@ -10067,8 +10067,28 @@ def private_config_text(AP, hub=None, read=None, ssh=None):
     argv = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20", hub, f"git -C ~/coord show HEAD:{CFG_REL}"]
     try:
         p = (ssh or subprocess.run)(argv, capture_output=True, text=True, timeout=120)
-        return p.stdout if p.returncode == 0 else ""
+        if p.returncode == 0 and p.stdout.strip():
+            return p.stdout
     except (OSError, subprocess.SubprocessError):
+        pass
+    return pushed_config_text()
+
+
+PUSHED_CFG = "~/.local/share/ot-wave/kit_wave.json"      # written by the hub (tools/fleet/ot-push-wave-config) on hosts that cannot ssh outward
+PUSHED_CFG_MAX_S = 3600
+
+
+def pushed_config_text(path=None, now=None):
+    """the committed wave config the hub pushed here; '' when absent, unreadable or older than an hour (the pusher stopped)"""
+    p = os.path.expanduser(path or PUSHED_CFG)
+    try:
+        if (now or time.time()) - os.path.getmtime(p) > PUSHED_CFG_MAX_S:
+            return ""
+        with open(p) as fh:
+            txt = fh.read()
+        json.loads(txt)
+        return txt
+    except (OSError, ValueError):
         return ""
 
 

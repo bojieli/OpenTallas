@@ -1,0 +1,11 @@
+#!/bin/bash
+# FLEET 12-08: hosts that cannot ssh to the hub (no authorized_keys changes) get the COMMITTED wave config pushed to them.
+# Runs on the hub every 2 min.  kit_wave private-spec reads it when neither a local checkout nor ssh to the hub works.
+set -u
+T=$(mktemp) || exit 1; trap 'rm -f "$T"' EXIT
+git -C "$HOME/coord" show HEAD:autopilot/kit_wave.json > "$T" && python3 -I -c 'import json,sys; json.load(open(sys.argv[1]))' "$T" || exit 1
+rc=0
+for h in ${OT_PUSH_CFG_HOSTS:-epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3}; do
+  timeout 60 ssh -o BatchMode=yes -o ConnectTimeout=20 "$h" 'd=$HOME/.local/share/ot-wave; mkdir -p $d && cat > $d/kit_wave.json.new && mv -f $d/kit_wave.json.new $d/kit_wave.json' < "$T" || { echo "push-wave-config FAIL $h"; rc=1; }
+done
+exit $rc
