@@ -2507,6 +2507,47 @@ def job_spec_paths(spec):
     return out
 
 
+def shared_job_root(path):
+    """the sealed jobs' common --dir (…/ot-jobs): it names every sealed job on a host, so it never identifies one"""
+    return os.path.basename(os.path.normpath(str(path or "/"))) == "ot-jobs"
+
+
+def client_kit(rest, d):
+    """the identity of a client's job: the kit its sealed spec works in (work.at), else its own --dir; None when only the shared root names it"""
+    opts = rest[:rest.index("--")] if "--" in rest else rest
+    if "--job" in opts[:-1]:
+        try:
+            with open(opts[opts.index("--job") + 1]) as fh:
+                return os.path.normpath(json.load(fh)["work"]["at"])
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    return None if not d or shared_job_root(d) else os.path.normpath(d)
+
+
+def duplicates_report(cl=None):
+    """OT-DUP 12-07 (a lane dedup keyed on --dir stopped 99 live sealed routes): clients that are the same job = same kit AND same command.
+    Read only.  -> {(kit, command): [pids]} with two or more; a client with no kit identity is never a duplicate."""
+    by, cl = {}, cl if cl is not None else clients()
+    def wrapped(pid):                                 # a wrapper's own inner ot-run is the same client, not a second one
+        for _ in range(8):
+            try:
+                with open(f"/proc/{pid}/stat") as fh:
+                    pid = int(fh.read().rsplit(")", 1)[1].split()[1])
+            except (OSError, ValueError, IndexError):
+                return False
+            if pid in cl:
+                return True
+        return False
+    for pid, (rest, d) in sorted(cl.items()):
+        if wrapped(pid):
+            continue
+        kit = client_kit(rest, d)
+        if kit:
+            cmd = " ".join(rest[rest.index("--") + 1:]) if "--" in rest else ""
+            by.setdefault((kit, cmd), []).append(pid)
+    return {k: v for k, v in by.items() if len(v) > 1}
+
+
 def unit_clients(unit, d=None, alive=None):
     """OTRUN-ORPHAN 11-23: live local client pids whose ot-status record names this admitted ot-heavy unit (oth-...)"""
     alive = alive or _client_alive
@@ -2767,6 +2808,9 @@ def kill_ledger(**kw):
 
 
 def cancel(sub, all_dirs, reason="manual"):
+    if str(sub).startswith("/") and shared_job_root(sub):
+        print(f"ot-run --cancel: REFUSED: {sub!r} is the shared job root of every sealed job; name a kit dir, a unit (oth-...) or a pid.  Nothing killed.")
+        return 2
     kill_ledger(why=("ot-run --cancel reason=" + str(reason)) if reason else None, target=sub, unit=sub if str(sub).startswith("oth-") else "",
                 tool="ot-run --cancel", cls=reason if reason in ("design", "infra", "hang", "manual") else None, echo=False)
     cl = clients()
@@ -3603,6 +3647,12 @@ def main():
         if _r not in CANCEL_REASONS:
             sys.exit(f"ot-run --cancel: --reason takes {'|'.join(CANCEL_REASONS[:3])} (got {_r!r})")
         sys.exit(cancel(a[1], "--all-dirs" in a[2:], reason=_r))
+    if a[:1] == ["--duplicates"]:
+        found = duplicates_report()
+        for (kit, cmd), pids in found.items():
+            print(f"DUPLICATE kit {kit}: client pids {' '.join(map(str, pids))} (same command); cancel one with `ot-run --cancel <pid>`")
+        print(f"ot-run --duplicates: {len(found)} job(s) with more than one client (identity = kit + command, never --dir)")
+        sys.exit(0)
     if a[:1] == ["--cancel-dir"] and len(a) >= 2:
         sys.exit(cancel_dir(a[1], a[a.index("--reason") + 1] if "--reason" in a[2:] and a.index("--reason") + 1 < len(a) else ""))
     a = strip_terminated_args(a)               # TERMINATED-HOSTS 11-29: a stale --hosts epyc12 never reaches a probe
@@ -5940,7 +5990,7 @@ def place(hosts, d, disk, mem, quiet=False):
     return ok
 
 
-MAINT_FLAGS = ("--selftest", "--status", "--spill-sweep", "--spill-handoff", "--cancel", "--cancel-dir")
+MAINT_FLAGS = ("--selftest", "--status", "--spill-sweep", "--spill-handoff", "--cancel", "--cancel-dir", "--duplicates")
 ARGV_REFUSE_EXIT = 64      # FLOW-OPS-0900 (FABLE-FLOW-0745 g): a request malformed at parse time; no unit, no status record, no DIED post
 RUN_KIT_RE = re.compile(r"(?:^|/)run_kit[A-Za-z0-9_.-]*\.sh$")
 
