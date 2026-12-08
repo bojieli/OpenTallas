@@ -28,7 +28,7 @@ def test_gate_remote_declares_its_script_and_names_no_localhost(monkeypatch):
         assert argv[argv.index("--needs") + 1] == m.GATE_SCRIPT
         assert m.GATE_SCRIPT in argv[argv.index("--") + 1:]
         hosts = argv[argv.index("--hosts") + 1].split(",")
-        assert hosts == ["epyc7", "epyc8", "epyc9", "epyc10", "epyc13"]
+        assert hosts == ["epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]
 
 
 def test_mirror_is_cloned_by_ip_not_by_the_intel2_alias():
