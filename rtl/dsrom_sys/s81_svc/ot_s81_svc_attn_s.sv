@@ -1423,13 +1423,17 @@ module ot_s81_svc_attn_s #(
         end
     endgenerate
     wire [7:0] m_c;
-    // S81-SVC 12-08: the hardened ot_s81_svc_merge_h4 provider carries one flop on every input and every output (kit pin
-    // registers), so its result is 2 cycles later than the RTL merge.  -DOT_SVC_MERGE_H4_PR (set wherever that hard core, or
-    // its die-sim wrapper, is bound) delays the control tag by the same 2; without it pv_c pairs with the wrong P.V beat.
+    // The hardened H4 provider adds one input and one output register. Delay the P.V control tag only when the
+    // pin-registered provider is explicitly selected and this instance takes the H4 generate branch above.
+    localparam integer MPR =
 `ifdef OT_SVC_MERGE_H4_PR
-    localparam integer MPR = 2;
+`ifdef OT_SVC_MERGE_H4
+        (BANDX == 0 && PHYS == 0 && MFAN != 0) ? 2 : 0;
 `else
-    localparam integer MPR = 0;
+        0;
+`endif
+`else
+        0;
 `endif
     ot_hdc_v41x_dly #(.W(8), .D(FX * MLEV + ((MFAN != 0) ? 1 : 0) + ((BANDX != 0) ? BANDM : 0) + MPR)) u_mc (.clk(clk), .d(t_c), .q(m_c));
     always @(posedge clk or negedge rst_n) begin
