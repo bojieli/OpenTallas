@@ -123,6 +123,9 @@ def build(env=os.environ):
         master = inst.getMaster()
         if not master.isBlock():
             continue
+        if not any(t.getName() in allnets for t in master.getMTerms()):
+            stats["block_instances_without_supply_pins"] += 1      # route-only anchors: nothing to power or list
+            continue
         loc = inst.getLocation()
         w, h = master.getWidth(), master.getHeight()
         orient = inst.getOrient()
