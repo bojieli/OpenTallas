@@ -190,3 +190,8 @@
 - M8 / duplicate check by unit on all hosts: no M8 build of any svc / gunit / bk_sel unit. One duplicate found and stopped: autopilot ap-ec99ed47fd91-a2 (second route of rs__t2_att on intel2); epyc8 resume oth-ubuntu-1570849 continues.
 - Old follower s81leafsvc-watch.service (S81-LEAF-SVC) would resume svc private kits and stop unadmitted svc resumes: restarted for leaf kits only (backup watch.py.pre-s81svc). No svcwiden / svcarr follower is running.
 - svc_lo placement: NO result yet. Example t4 global placement at iteration 250, overflow 0.77, HPWL 6.2e7 (the failed run ended near 2e8). Unsplit t5 and t2, t3 entered place at about 18:58; t1, t6, t7 in kit generation. t4 shares epyc13 with the thread-cap pauser.
+
+## S81-SVC 19:35 PST: svc placement stall fixed; first svc_lo global placement
+- svc_hi detailed placement stall: dpl_unstick alone did NOT clear it (2 h silent). Adding tools/die_plan/svc_site_pack.tcl after it: rs__t3_rs legalised, diamond DPL 10 s, 0.0 um displacement (measured, epyc10). All 7 stalled kits resumed with it; installed ahead of 3_5 in pvso_t1_rs, svc_lo t4 and (via svc_lo.py) the other svc_lo kits.
+- svc_lo t4 (example, wirelength-only GPL): global placement converged, overflow 0.195, HPWL 6.0e7, 3,526 s; now in resize (3_4). Unsplit t1/t5 still in synthesis.
+- rs__t1_rs reached detail route.
