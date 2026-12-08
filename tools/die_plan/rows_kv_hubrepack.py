@@ -736,6 +736,52 @@ def regen_chain_sites(t0, t):
     return done
 
 
+def plan_dir_of(pin, root):
+    """the directory the plan's sidecars (core_conns, pin tables, bins) live in: beside the input plan when it is there, else the
+    launch tree's plan_of_record.  A row that is not first in a gate chain gets its input in the gate's work/ directory, where
+    street_rule would see no core link and no sidecar and say nothing."""
+    d = Path(pin).resolve().parent
+    por = Path(root) / "physical" / "die_plan" / "qwen_kvsys" / "plan_of_record"
+    return d if (d / "core_conns.json").exists() or not (por / "core_conns.json").exists() else por
+
+
+def connectivity_check(RS, plan, types, die_dir, repo, pdir):
+    """what the legalizer will see for every type it is asked to move, with the same functions and search order it uses.  FATAL (it
+    otherwise adds no link station and says nothing): a hard core whose pin table resolves to nothing; no core_conns file at all; a
+    type with a real (non landing) hard core but no core_conns entry, or an entry with no link that has pins.  A type made of
+    landing macros only (cl_*, e.g. kv3_hub_Ei) has no core-to-core links: reported "no", not fatal.
+    -> {type: {connectivity_found, links_seen, cores, pinless: []}}"""
+    RS.REF_DIRS[:] = [str(pdir)]
+    conns = RS.load_conns(die_dir, None, pdir, ())
+    searched = [str(pdir), str(die_dir), str(repo)]
+    if not conns:
+        raise SystemExit("KV_HUBREPACK: no core_conns.json found (searched %s)" % searched)
+    out, bad = {}, []
+    for tn in types:
+        t = plan["partition_types"][tn]
+        key = next((k for k in (tn, re.sub(r"__cl[0-9a-f]{8}.*$", "", tn), re.sub(r"__.*$", "", tn)) if conns.get(k)), None)
+        cc = conns.get(key) or {}
+        buses, pinless = {}, []
+        for h in t.get("hard_cores", []):
+            try:
+                pl = RS.core_pins(h, die_dir, repo)
+            except (OSError, ValueError, KeyError) as e:
+                pl = []
+                bad.append("%s %s: pin table unreadable: %s" % (tn, h["inst"], e))
+            if not pl:
+                pinless.append(h.get("pins_file") or h.get("lef") or h["inst"])
+            buses[h["inst"]] = {p[0] for p in pl}
+        links = sum(len(d or ()) for inst, ports in cc.items() if inst in buses for p, d in ports.items() if p in buses[inst])
+        out[tn] = dict(connectivity_found="yes" if links else "no", conns_key=key, links_seen=links, cores=len(buses), pinless=pinless)
+        if pinless:
+            bad.append("%s: %d hard core(s) with no pins, first missing sidecar %s (searched %s)" % (tn, len(pinless), pinless[0], searched))
+        elif not links and any(not h["inst"].startswith("cl_") for h in t.get("hard_cores", [])):
+            bad.append("%s: %s (searched %s)" % (tn, "no core_conns entry" if key is None else "core_conns entry %s matches no pin" % key, searched))
+    if bad:
+        raise SystemExit("KV_HUBREPACK connectivity missing: " + "; ".join(bad[:6]))
+    return out
+
+
 def reprice_lane_table(plan, plan_path):
     """latency.lanes rows of lanes whose crossed ft slots gained stages: stations / natural / pad / cycles from schema's lane_latency
     (the function G0 compares against).  -> {lane: [cycles before, cycles after]}"""
@@ -760,7 +806,7 @@ def main(argv):
     tools = Path(os.environ.get("OT_KVS_TOOLS") or root / "tools" / "die_plan")
     sys.path.insert(0, str(tools))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    EXTRA_ROOTS[:] = [str(Path(pin).resolve().parent)]
+    EXTRA_ROOTS[:] = [str(plan_dir_of(pin, root))]
     plan = json.loads(Path(pin).read_text())
     types = [t for t in (os.environ.get("KV_HUBREPACK_TYPES") or ",".join(HUBS)).split(",") if t in plan["partition_types"]]
     if not types and not os.environ.get("KV_HUBREPACK_TARGETS"):
@@ -790,7 +836,7 @@ def main(argv):
               "loaded", rec["loaded_before"], "->", rec["loaded_after"], "stuck", rec["stuck"], flush=True)
     # beside the INPUT plan: street_rule reads core_conns and the pin sidecars from the plan's directory (written elsewhere it sees no
     # core link, adds no link station and says nothing)
-    pin2 = str(Path(pin).resolve().parent / (Path(pin).stem + "_hubrepack_in.json"))
+    pin2 = str(plan_dir_of(pin, root) / (Path(pin).stem + "_hubrepack_in.json"))
     types = types or list(targets)
     injected = {tn: inject_ft_windows(plan, tn, plan["partition_types"][tn]) for tn in targets}
     Path(pin2).write_text(json.dumps(plan))
@@ -803,6 +849,11 @@ def main(argv):
         Path(report).write_text(json.dumps(dict(solve=solved), indent=1))
         return 0
     import street_rule as SR
+    pdir = plan_dir_of(pin, root)
+    die_dir = root / "physical" / "die_plan" / "qwen_kvsys"
+    conn = connectivity_check(SR.RS, plan, [t for t in types if targets[t]], die_dir if die_dir.is_dir() else pdir, root, pdir)
+    for tn, c in conn.items():
+        print("KV_HUBREPACK connectivity", tn, "found", c["connectivity_found"], "links seen", c["links_seen"], flush=True)
     install(SR, targets, plan)
     todo = [t for t in types if targets[t]]
     cmd = ["legalize", pin2, "--types", ",".join(todo), "--die", "qwen_kvsys", "--repo", ".", "--out-plan", pout, "--event", report,
@@ -863,6 +914,13 @@ def main(argv):
             Path(pout).write_text(json.dumps(out, indent=1) + "\n")
         rec["lanes_repriced"] = lanes
         print("KV_HUBREPACK lanes repriced", len(lanes), dict(list(lanes.items())[:8]), flush=True)
+    for r in rec["rows"]:
+        if r["type"] in conn:
+            conn[r["type"]]["link_stations_added"] = len((r.get("cycles_added") or {}).get("new_link_stations") or [])
+    rec["connectivity"] = conn
+    for tn, c in conn.items():
+        print("KV_HUBREPACK connectivity", tn, "found", c["connectivity_found"], "links", c["links_seen"], "link stations added",
+              c.get("link_stations_added"), flush=True)
     rec["hubrepack"] = solved
     applied = [r["type"] for r in rec["rows"] if r.get("applied")]
     rec["tap_types"] = applied

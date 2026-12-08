@@ -163,7 +163,7 @@ def solve(t, root, rounds=3):
 def main(argv):
     pin, pout, report = argv[:3]
     root = Path.cwd()
-    R.EXTRA_ROOTS[:] = [str(Path(pin).resolve().parent)]
+    R.EXTRA_ROOTS[:] = [str(R.plan_dir_of(pin, root))]
     plan = json.loads(Path(pin).read_text())
     rx = re.compile(os.environ.get("KV_HGILAND_TYPES") or TYPES)
     types = sorted(t for t, v in plan["partition_types"].items() if rx.search(t) and v.get("hard_cores"))

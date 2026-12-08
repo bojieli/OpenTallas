@@ -161,6 +161,56 @@ class ChainSites(unittest.TestCase):
         self.assertEqual(t["internal_stations"][1], t0["internal_stations"][1])
 
 
+class FakeRSConn:
+    def __init__(self, conns, pins):
+        self.REF_DIRS, self.conns, self.pins = [], conns, pins
+
+    def load_conns(self, die_dir, path, plan_dir, refs):
+        return self.conns
+
+    def core_pins(self, h, die_dir, repo):
+        return self.pins.get(h["inst"], [])
+
+
+class Connectivity(unittest.TestCase):
+    def plan(self, *insts):
+        return dict(partition_types=dict(x=dict(hard_cores=[dict(inst=i, pins_file="pins/%s.json" % i) for i in insts])))
+
+    def test_missing_pin_sidecar_is_fatal_and_names_it(self):
+        rs = FakeRSConn(dict(x=dict(a=dict(o=["core:b"]))), dict(a=[("o", 0, 0)]))
+        with self.assertRaises(SystemExit) as e:
+            R.connectivity_check(rs, self.plan("a", "b"), ["x"], "die", "repo", "pdir")
+        self.assertIn("pins/b.json", str(e.exception))
+
+    def test_missing_core_conns_is_fatal(self):
+        with self.assertRaises(SystemExit):
+            R.connectivity_check(FakeRSConn({}, {}), self.plan("a"), ["x"], "die", "repo", "pdir")
+        rs = FakeRSConn(dict(other={}), dict(a=[("o", 0, 0)]))
+        with self.assertRaises(SystemExit) as e:
+            R.connectivity_check(rs, self.plan("a"), ["x"], "die", "repo", "pdir")
+        self.assertIn("no core_conns entry", str(e.exception))
+
+    def test_found_and_landing_only_types_are_reported(self):
+        rs = FakeRSConn(dict(x=dict(a=dict(o=["core:b", "bus:z"]))), dict(a=[("o", 0, 0)], b=[("i", 0, 0)], cl_1=[("d", 0, 0)]))
+        got = R.connectivity_check(rs, self.plan("a", "b"), ["x"], "die", "repo", "pdir")
+        self.assertEqual((got["x"]["connectivity_found"], got["x"]["links_seen"]), ("yes", 2))
+        got = R.connectivity_check(FakeRSConn(dict(other={}), dict(cl_1=[("d", 0, 0)])), self.plan("cl_1"), ["x"], "die", "repo", "pdir")
+        self.assertEqual(got["x"]["connectivity_found"], "no")
+
+
+class PlanDir(unittest.TestCase):
+    def test_a_later_row_in_a_chain_uses_the_trees_plan_of_record(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            por = root / "physical/die_plan/qwen_kvsys/plan_of_record"
+            por.mkdir(parents=True)
+            (por / "core_conns.json").write_text("{}")
+            (root / "work").mkdir()
+            self.assertEqual(R.plan_dir_of(root / "work/apply_0.json", root), por)
+            self.assertEqual(R.plan_dir_of(por / "plan.json", root), por.resolve())
+            self.assertEqual(R.plan_dir_of(root / "work/p.json", root / "nowhere"), (root / "work").resolve())
+
+
 class DesignedMoves(unittest.TestCase):
     def test_targets_env_replaces_the_solver(self):
         with tempfile.TemporaryDirectory() as d:
