@@ -50,25 +50,25 @@ KV	kv3_hg_v1p4	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate
 KV	kv3_hg_v1p5	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
 KV	kv3_hg_v1p6	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
 KV	kv3_hg_v3	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hgi	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hgi_v1__cl141fc26e	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hgi_v1__cl42bc8b12	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hgi_v2__cl2862d491	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hgi_v2__cle0015330	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hgi_v3	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hgi_v4	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hgi_v5	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hgi_v6	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hgi_v7	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hgi_v8	1278.72	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
+KV	kv3_hgi	1494.72	1520.64	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
+KV	kv3_hgi_v1__cl141fc26e	1494.72	1520.64	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
+KV	kv3_hgi_v1__cl42bc8b12	1494.72	1520.64	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
+KV	kv3_hgi_v2__cl2862d491	1494.72	1520.64	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
+KV	kv3_hgi_v2__cle0015330	1494.72	1520.64	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
+KV	kv3_hgi_v3	1494.72	1520.64	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
+KV	kv3_hgi_v4	1494.72	1520.64	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
+KV	kv3_hgi_v5	1494.72	1520.64	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
+KV	kv3_hgi_v6	1494.72	1520.64	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
+KV	kv3_hgi_v7	1494.72	1520.64	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
+KV	kv3_hgi_v8	1494.72	1520.64	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
 KV	kv3_hroot	2013.12	838.08	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
 KV	kv3_hub_C	2160	1676.16	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hub_Ei	1278.72	1676.16	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
+KV	kv3_hub_Ei	1494.72	1676.16	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
 KV	kv3_hub_Eo	1278.72	1676.16	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_hub_Wi	1278.72	1676.16	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
+KV	kv3_hub_Wi	1494.72	1676.16	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
 KV	kv3_hub_Wo	1278.72	1676.16	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_io_cor	1278.72	1036.8	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
-KV	kv3_io_cor_v1	1278.72	1036.8	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
+KV	kv3_io_cor	1494.72	1036.8	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
+KV	kv3_io_cor_v1	1494.72	1036.8	KV die plan of record for assembly gP1c (DIE-S81-KV kvg/plandir/plan_gp1c.seatfix.json)
 KV	kv3_io_ft	1200.96	1036.8	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
 KV	kv3_io_ft_v1	1278.72	1036.8	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
 KV	kv3_pc__cl254f2e73__r872e39b5a	1149.12	1520.64	/srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_r6_refloor_1204/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_REFLOOR-KV.json
