@@ -10,6 +10,9 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
   mdrc_recheck    a counted merged-DRC PASS under re-check: lanes/evidence/MDRC-CORES/affected.tsv  class die element db sha256 ...
   slot_fit        lanes/SLOT-CHECK.tsv (die unit db sha256 verdict action ...): the cited database against the die plan's slot and ports
   die_keepout     lanes/evidence/LAYERS2/DIE-KEEPOUT-VIOLATED.tsv (db sha256 unit state ...): mark only; rows with state clean are not marked
+  old_stack       the cited database has signal wire on M10 or above (lanes/OLD-STACK.tsv): counted, but still owes a reroute
+  lanes/LEC-UNIT.tsv  die <tab> unit <tab> verdict <tab> evidence : a measured verdict of the unit.  It applies whatever database the
+                  row cites, and a NOT-EQUIVALENT found once is written there: a measured mismatch never reads PENDING again.
   lanes/LEC-OVERRIDE.tsv  id <tab> EQUIVALENT | UNPROVEN <tab> evidence : replaces an earlier verdict that was judged wrong
   equivalence     EQUIVALENT only with a recorded proof of the counted record or database (lanes/COUNT-LEC-AUDIT.tsv,
                   lanes/LEC-EVIDENCE.tsv  id <tab> verdict  with id = record id or db sha256, >= 12 hex); NOT-EQUIVALENT if one says so;
@@ -22,7 +25,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout")
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack")
 HEX = re.compile(r"^[0-9a-f]{12,64}$")
 
 
@@ -111,10 +114,25 @@ def keepout(lanes):
             if len(f) >= 3 and len(f[0]) == 64 and f[2].strip() != "clean"}
 
 
+def unit_verdicts(lanes):
+    """-> {(die, unit): verdict}; the last row of a unit wins"""
+    return {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "LEC-UNIT.tsv")
+            if len(f) >= 4 and f[2] in ("EQUIVALENT", "NOT-EQUIVALENT", "UNPROVEN") and f[3].strip()}
+
+
+def old_stack(lanes):
+    out = set()
+    for f in _lines(Path(lanes) / "OLD-STACK.tsv"):
+        if len(f) >= 4 and len(f[0]) == 64 and f[3].lstrip("M").isdigit() and int(f[3].lstrip("M")) >= 10:
+            out.add(f[0])
+    return out
+
+
 def apply(rows, lanes):
     """set layout_replace / db_verified / equivalence on every row (in place)"""
     layout, ver, lec, mdrc = layout_marks(lanes), verified(lanes), proofs(lanes), rechecks(lanes)
     slot, keep = slot_fit(lanes), keepout(lanes)
+    unit, old, learned = unit_verdicts(lanes), old_stack(lanes), []
     for r in rows:
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
@@ -131,7 +149,16 @@ def apply(rows, lanes):
                 r["odb_sha256"] = sha
         ids = [x[:12] for x in (r.get("record"), r.get("odb_sha256"), ver.get(k, ("",))[0]) if x]
         found = {lec[i] for i in ids if i in lec}
+        r["old_stack"] = "yes" if (r.get("odb_sha256") or "") in old else ""
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
+        said = unit.get((r["die"], r["unit"]))
+        if said:
+            r["equivalence"] = said
+        elif r["equivalence"] == "NOT-EQUIVALENT":
+            learned.append("\t".join([r["die"], r["unit"], "NOT-EQUIVALENT", "recorded verdict of record %s" % r.get("record", "")[:12]]))
+    if learned:                                               # sticky: written once, survives a change of the cited database
+        with open(Path(lanes) / "LEC-UNIT.tsv", "a") as f:
+            f.write("".join(x + "\n" for x in learned))
     return rows
 
 
@@ -150,7 +177,11 @@ def summary_lines(rows):
     mdrc = [r for r in one if r.get("mdrc_recheck")]
     unfit = [r for r in one if r.get("slot_fit")]
     kept = [r for r in one if r.get("die_keepout")]
-    return ("SLOT FIT (counted, cited database differs from its die slot or ports; column slot_fit, list lanes/SLOT-CHECK.tsv): %d (%s)\n" % (len(unfit), _by_die(unfit))
+    owes = [r for r in one if r.get("old_stack")]
+    bad = [r for r in one if r.get("equivalence") == "NOT-EQUIVALENT"]
+    return ("OLD-STACK REROUTE OWED (counted, column old_stack): %d (%s)\n" % (len(owes), _by_die(owes))
+            + "NOT-EQUIVALENT units: %d (%s)\n" % (len(bad), ", ".join("%s/%s" % (r["die"], r["unit"]) for r in bad)[:400] or "none")
+            + "SLOT FIT (counted, cited database differs from its die slot or ports; column slot_fit, list lanes/SLOT-CHECK.tsv): %d (%s)\n" % (len(unfit), _by_die(unfit))
             + "DIE KEEPOUT VIOLATED (mark only, counted): %d (%s)\n" % (len(kept), _by_die(kept))
             + "MERGED-DRC UNDER RE-CHECK (counted; PASS may have judged the wrong core build): %d (%s)\n" % (len(mdrc), _by_die(mdrc))
             + "EQUIVALENCE UNPROVEN (checked, some points undecided; listed as pending): %d\n" % unproven

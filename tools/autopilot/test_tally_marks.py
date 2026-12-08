@@ -162,3 +162,21 @@ def test_a_row_cites_the_database_the_die_is_bound_to():                        
     assert S.tally(items, cache)[0]["odb_sha256"] == A
     assert S.tally(items, cache, bound={("KV", "a"): B})[0]["odb_sha256"] == B
     assert S.tally(items, cache, bound={("KV", "a"): "f" * 64})[0]["odb_sha256"] == A     # not among the records: unchanged
+
+
+def test_a_measured_mismatch_never_reads_pending_again(tmp_path):                      # REVIEW-R25 B2
+    lanes_dir(tmp_path, LEC_EVIDENCE="%s\tNOT_EQUIVALENT\n" % A)
+    assert M.apply([row("a", odb_sha256=A)], tmp_path)[0]["equivalence"] == "NOT-EQUIVALENT"
+    assert M.apply([row("a", odb_sha256="")], tmp_path)[0]["equivalence"] == "NOT-EQUIVALENT"       # cites nothing now
+    (tmp_path / "LEC-UNIT.tsv").write_text("QC\ta\tEQUIVALENT\trerun log\n")
+    assert M.apply([row("a")], tmp_path)[0]["equivalence"] == "EQUIVALENT"                           # only a recorded proof lifts it
+
+
+def test_changes_carry_a_reason_and_old_stack_stays_remaining(tmp_path):              # REVIEW-R25 B16 B17, item 20
+    lanes_dir(tmp_path, COUNT_DO_NOT_COUNT="db:%s/\tHOLD\tKNOWN-DEFECT[C-X]: broke\td\n" % A[:12], OLD_STACK="%s\tu\tx\tM11\n" % B)
+    before = {("QC", "a"): dict(stage1="yes", signed="no", record="", odb_sha256=A)}
+    rows = [dict(die="QC", unit="a", stage1="no", signed="no", odb_sha256="")]
+    assert S.change_rows(before, rows, tmp_path, "t")[0].endswith("KNOWN-DEFECT[C-X]: broke")
+    marked = M.apply([row("b", odb_sha256=B)], tmp_path)
+    assert marked[0]["old_stack"] == "yes" and "OLD-STACK REROUTE OWED (counted, column old_stack): 1" in M.summary_lines(marked)
+    assert S.series_line(marked, "t").split("\t")[-2] == "1"

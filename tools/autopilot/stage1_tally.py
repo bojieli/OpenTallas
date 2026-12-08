@@ -279,7 +279,10 @@ def summary_text(rows, stamp):
         ", ".join("%s %d" % (s, t[s][ALIAS]) for _, s in DIES if t[s][ALIAS]) or "0"))
     for _, short in DIES[:4]:
         rest = [r for r in rows if r["die"] == short and r["stage1"] == "no"]
+        owes = [r["unit"] for r in rows if r["die"] == short and r["stage1"] == "yes" and r.get("old_stack") == "yes"]
         out.append("%s remaining %d by furthest stage: %s" % (short, len(rest), ", ".join("%s %d" % kv for kv in Counter(r["stage"] for r in rest).most_common())))
+        if owes:                                            # 12-08: counted on an old-stack database is not done
+            out.append("%s still to reroute although counted (old stack): %d (%s)" % (short, len(owes), ", ".join(owes[:6])))
         out.append("%s remaining by owner: %s" % (short, "; ".join("%s %d" % kv for kv in Counter(r["owner"][:60] for r in rest).most_common(8))))
     return "\n".join(out) + "\n"
 
@@ -329,6 +332,53 @@ def _put(path, text):
     os.replace(tmp, path)
 
 
+def previous_tally(path):
+    try:
+        lines = [ln for ln in Path(path).read_text().split("\n") if ln and not ln.startswith("#")]
+    except OSError:
+        return {}
+    head = lines[0].split("\t") if lines else []
+    return {(f[0], f[1]): dict(zip(head, f)) for f in (ln.split("\t") for ln in lines[1:])}
+
+
+def change_rows(before, rows, lanes, stamp):
+    """one row per unit whose stage-1 or signed credit changed, with the reason read from the hold list"""
+    holds = []
+    for ln in tally_marks._lines(Path(lanes) / "COUNT-DO-NOT-COUNT.tsv"):
+        if len(ln) >= 3 and ln[1].strip() == "HOLD":
+            recs, odbs = merged_drc_gate.hold_ids(ln[2])
+            kr, ko = merged_drc_gate.key_ids(ln[0])
+            holds.append((recs | kr, odbs | ko, ln[2]))
+    out = []
+    for r in rows:
+        old = before.get((r["die"], r["unit"]))
+        if old is None or (old.get("stage1"), old.get("signed")) == (r["stage1"], r["signed"]):
+            continue
+        why = next((t for recs, odbs, t in holds if merged_drc_gate.id_match(old.get("record"), recs)
+                    or merged_drc_gate.id_match(old.get("odb_sha256"), odbs)), "")
+        if not why:
+            gained = (r["stage1"], r["signed"]).count("yes") > (old.get("stage1"), old.get("signed")).count("yes")
+            why = ("new record / database %s" % r.get("odb_sha256", "")[:12]) if gained else "no hold row on the earlier database %s: reason not recorded" % old.get("odb_sha256", "")[:12]
+        out.append("\t".join([stamp, r["die"], r["unit"], "stage1 %s signed %s" % (old.get("stage1"), old.get("signed")),
+                              "stage1 %s signed %s" % (r["stage1"], r["signed"]), why.replace("\t", " ")[:240]]))
+    return out
+
+
+def series_line(rows, stamp):
+    act = [r for r in rows if r["die"] != "HBM"]
+    per = lambda f: "\t".join(str(sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4])
+    return "\t".join([stamp, per(lambda r: r["stage1"] == "yes"), per(lambda r: r["signed"] == "yes"),
+                      per(lambda r: r["stage1"] == "yes" and r.get("old_stack") == "yes")])
+
+
+def _append(path, header, lines):
+    if not lines:
+        return
+    new = not Path(path).exists()
+    with open(path, "a") as f:
+        f.write((header + "\n" if new else "") + "".join(x + "\n" for x in lines))
+
+
 def write(items, cache_path, coord, stamp=None):
     stamp = stamp or time.strftime("%Y-%m-%d %H:%M")
     lanes = Path(coord) / "lanes"
@@ -344,6 +394,10 @@ def write(items, cache_path, coord, stamp=None):
     except (OSError, ValueError) as e:                  # no wave files: no alias credit, the tally is still written
         print("stage1_tally: alias credit skipped: %s" % e, file=sys.stderr)
     tally_marks.apply(rows, lanes)
+    before = previous_tally(lanes / "STAGE1-TALLY.tsv")
+    _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", change_rows(before, rows, lanes, stamp))
+    _append(lanes / "STAGE1-SERIES.tsv", "# time\tstage1 S81 HEAD QC KV\t\t\t\tsigned S81 HEAD QC KV\t\t\t\told-stack S81 HEAD QC KV",
+            [series_line(rows, stamp)])
     if not rows:
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
