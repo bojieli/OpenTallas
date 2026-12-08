@@ -100912,3 +100912,12 @@ FAILED [AUTOPILOT 14fb9b6028d1] 2026-12-08 00:23:57 PST AUTOPILOT -> KIT-WAVE-3:
 ## EXTRACTED | 2026-12-08 08:23:16Z
 - 2026-12-08 00:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-S1-OTHERS on epyc7 wrote 508 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-08 00:24 PST ALERT NO-ADVANCE s81: 13 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (col_h9_r1__t1__cl49d7a23e__pvc382fb14 x4@kit_rtl, col_h9_r0_p5__t1__pvb22875c0 x4@kit_rtl, ot_s81sl_leaf__t61 x3@kit_rtl)
+# UNIT-FAIL 2026-12-08 00:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1040124-1796717344.scope,oth-ubuntu-623128-1796712467.scope,queue-view.service
+epyc7: ok
+epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+- 2026-12-08T00:25:39-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
