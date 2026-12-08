@@ -99,3 +99,5 @@ Blocks: West13 hd_lep0N_w resumed grt->route (epyc10, GRT overflow 0, in 5_2 05:
 2026-12-07 19:24 PST [HEAD-BLOCK] fallback passed global placement; in 3_5 detail placement (03:23Z). Hooks confirmed in logs: pair keep-out on 4 edges; OT_DPL_UNSTICK moved 7,900 cells (0 without exit). Pair-net steering not reached yet. Current route 63,666 violations at 70% of iteration 1 (03:23Z).
 
 2026-12-07 22:56 PST [HEAD-BLOCK] fallback hd_lep0N (spread SRAMs + keep-out + pair nets) GLOBAL ROUTE OVERFLOW 0 (iteration 13 of 30), now in detail route (06:53Z). Original build detail route converging: 146,301 -> 33,239 -> 22,364 -> 9,359 at 60% of iteration 3 (06:55Z).
+
+2026-12-07 23:58 PST [HEAD-BLOCK] hd_lep0N original build detail route down to 2 violations (both M5 metal spacing to obstructions at (334.3-334.5, 570.0-570.2) um, no shorts in the router report), iteration 57 of 64 (07:56Z). Export, short scan, PG follow. Fallback detail route still in its first pass (log 06:53Z).
