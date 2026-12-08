@@ -25,7 +25,7 @@ for r in R:
         etas.append("none")
     if r["die_keepout"]:
         c = keep.get(r["unit"], "not classified"); marks.append("KEEPOUT")
-        checks.append("die keepout: " + c); owners.append({"die-can-move": "die lane moves taps", "needs-reroute": "build lane re-route"}.get(c, "STACK-TOOLS classifies")); etas.append("none")
+        checks.append("die keepout: " + c); owners.append({"die-can-move": ("DIE-QC" if r["die"] == "QC" else "DIE-ASSEMBLY") + " records moved landing", "needs-reroute": "build lane re-route"}.get(c, "STACK-TOOLS classifies")); etas.append("none")
     if r["mdrc_recheck"]:
         marks.append("MDRC-RECHECK"); checks.append("merged DRC re-check on current deck"); owners.append("MDRC-CORES"); etas.append("12-08 16:00-21:00 (its estimate)")
     if r["layout_replace"]:
