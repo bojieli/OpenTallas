@@ -26108,7 +26108,7 @@ INFRA_FAIL_RE = re.compile(r"FLOW-REFRESH-PARTIAL|\] Error 24[17]\b|\bearlyoom\b
 
 MANUAL_CANCEL_RE = re.compile(
     r"OT-RUN-CANCEL reason=(hang|design|infra|manual)\b[^\n]*|"
-    r"^ot-run: OT-KILL unit \S+ stopped by [^\n]*?\(ot-heavy-stop, class (hang|design|infra|manual|retire)\):[^\n]*",
+    r"^ot-run: OT-KILL unit \S+ stopped by [^\n]*?\(ot-heavy-stop, class (manual)\):[^\n]*",
     re.M,
 )
 

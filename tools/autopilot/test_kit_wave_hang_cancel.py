@@ -47,7 +47,10 @@ def test_exact_unit_ledger_manual_stop_survives_probe_output():
     assert KW.last_cancel_record(text).group(0) == stop
     assert KW.manual_cancel_reason(text) == "manual"
     assert KW.stage_retry_decision(143, text, [], 0, "ot-run", False, 0, 1)[0] == "cancel"
-    assert KW.manual_cancel_reason(stop.replace("class manual", "class oom")) is None
+    for reason in ("hang", "design", "infra", "retire", "oom"):
+        automatic = stop.replace("class manual", f"class {reason}").replace("S81-WIDEN-BIND", "watchdog")
+        assert KW.manual_cancel_reason(automatic) is None
+        assert KW.stage_retry_decision(143, automatic, [], 0, "ot-run", False, 0, 1)[0] == "done"
 
 
 def test_manual_cancel_is_not_infra():
