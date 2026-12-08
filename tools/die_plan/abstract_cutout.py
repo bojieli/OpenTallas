@@ -15,6 +15,7 @@ CLI (patch an existing kit in place, idempotent per source file copy kept as .pr
 """
 import argparse
 import json
+from math import floor, isfinite
 import re
 import sys
 from pathlib import Path
@@ -49,6 +50,48 @@ def rect_sub(rect, holes):
 
 def _holes_near(rect, holes):
     return [h for h in holes if not (h[0] >= rect[2] or h[2] <= rect[0] or h[1] >= rect[3] or h[3] <= rect[1])]
+
+
+class _WindowIndex:
+    """Filter dense LEFs by spatial proximity while preserving subtraction order."""
+
+    pitch = 50.0
+
+    def __init__(self, windows):
+        self.windows = tuple(windows)
+        self.bins = {}
+        self.large = []
+        for i, window in enumerate(self.windows):
+            bounds = self.bounds(window)
+            if bounds is None or self.bin_count(bounds) > len(self.windows):
+                self.large.append(i)
+                continue
+            for key in self.keys(bounds):
+                self.bins.setdefault(key, []).append(i)
+
+    def bounds(self, r):
+        if not all(map(isfinite, r)) or r[0] > r[2] or r[1] > r[3]:
+            return None
+        return tuple(floor(v / self.pitch) for v in r)
+
+    @staticmethod
+    def bin_count(bounds):
+        x0, y0, x1, y1 = bounds
+        return (x1 - x0 + 1) * (y1 - y0 + 1)
+
+    @staticmethod
+    def keys(bounds):
+        x0, y0, x1, y1 = bounds
+        return ((x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1))
+
+    def near(self, r):
+        bounds = self.bounds(r)
+        if bounds is None or self.bin_count(bounds) > len(self.windows):
+            return _holes_near(r, self.windows)
+        indices = set(self.large)
+        for key in self.keys(bounds):
+            indices.update(self.bins.get(key, ()))
+        return _holes_near(r, (self.windows[i] for i in sorted(indices)))
 
 
 def _area(r):
@@ -123,6 +166,7 @@ def cut_lef_text(txt, windows, layers=CUT_LAYERS, pg_layer=PG_CUT_LAYER):
     st = dict(obs_rects_in=0, obs_rects_out=0, pg_rects_in=0, pg_rects_out=0)
     if not windows:
         return txt, st
+    index = _WindowIndex(windows)
     lines, out = txt.split("\n"), []
     ctx, layer, use = None, None, None      # ctx: 'obs' | 'pin' | None
     rect_re = re.compile(r"^(\s*)RECT\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*;\s*$")
@@ -143,14 +187,14 @@ def cut_lef_text(txt, windows, layers=CUT_LAYERS, pg_layer=PG_CUT_LAYER):
         m = rect_re.match(ln)
         if m and ctx == "obs" and layer in layers:
             r = tuple(float(m.group(i)) for i in range(2, 6))
-            pieces = rect_sub(r, _holes_near(r, windows))
+            pieces = rect_sub(r, index.near(r))
             st["obs_rects_in"] += 1
             st["obs_rects_out"] += len(pieces)
             out += [f"{m.group(1)}RECT {a:.4f} {b:.4f} {c:.4f} {d:.4f} ;" for a, b, c, d in pieces if c > a and d > b]
             continue
         if m and ctx == "pin" and use in ("POWER", "GROUND") and layer == pg_layer:
             r = tuple(float(m.group(i)) for i in range(2, 6))
-            pieces = rect_sub(r, _holes_near(r, windows))
+            pieces = rect_sub(r, index.near(r))
             st["pg_rects_in"] += 1
             st["pg_rects_out"] += len(pieces)
             out += [f"{m.group(1)}RECT {a:.4f} {b:.4f} {c:.4f} {d:.4f} ;" for a, b, c, d in pieces if c > a and d > b]
