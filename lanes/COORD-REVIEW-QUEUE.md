@@ -105196,3 +105196,5 @@ epyc14: ok
 - 2026-12-08 09:33 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t59 PLACE-GP: WNS -4101.4 ps, TNS -2671251, 1967 endpoints < -150; intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t59/attempt_10/gen/ot_s81sl_leaf__t59/vis_review/place-gp-1208-0930PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-08 09:34 PST [watch] watcher exit
+- 2026-12-08 09:35 PST MAIN-PUSH [KV-AREA-HGTILE] main 4354945ccb51 (rows_kv_hgtile8.py sha256 fa28dc7cf876): FIX the hg tap-solve failures C1 skipped (caused by the row): added taps re-seated under the kit legality test; on C5 input armC6d 12 failing hg types -> 0, 37 taps, max 8 um. Replaces d5234b462850.
+- 2026-12-08 09:35 PST [S81-WIDEN-BIND kit watch] floorplan=5 placing=1 prep:=6 prep:gen=5 prep:gen_lint=1 prep:place=1 prep:preflight=1 prep:resume_fp=3 
