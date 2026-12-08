@@ -218,6 +218,10 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
                     basis = SIGNOFF                         # the unheld signed export shows no short scan + power of its own
             cite = cite or recs
             want = (bound or {}).get((short, key))          # 12-08: the database the die view is bound to is the one to cite
+            if want and u["signed"] and not any((c.get("odb_sha256") or "") == want for c in cite):
+                alt = [c for n in u["names"] for c in signed_by_name.get((die, n), ()) if (c.get("odb_sha256") or "") == want]
+                if alt:                                      # the bound database is signed but carries no routed evidence of its own
+                    cite, basis = alt, SIGNOFF
             cite = [c for c in cite if want and (c.get("odb_sha256") or "") == want] or cite
             best = sorted(cite, key=lambda c: (c.get("routed_timing_evidence") not in YES, c.get("routed_drc_evidence") not in YES, c.get("record") or ""))[:1]
             best = best[0] if best else {}
