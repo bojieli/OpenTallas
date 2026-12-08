@@ -10822,3 +10822,70 @@ Active queue index from the latest hub snapshot. Exact paths, active units and r
 - DIECLK | 2026-12-06 08:46 DIED | lanes/posts/DIECLK.md and lanes/posts-auto/DIECLK.md
 - COL-PLAN2 | 2026-12-06 08:39 DIED | lanes/posts/COL-PLAN2.md and lanes/posts-auto/COL-PLAN2.md
 - COUNT-INTEG-2 | 2026-12-06 08:31 DIED | lanes/posts/COUNT-INTEG-2.md and lanes/posts-auto/COUNT-INTEG-2.md
+
+## CODEX takeover 2026-12-08 13:40 PST
+
+| Active scope | Intake and next action |
+|---|---|
+| S81 columns / COL-FP / COL-CREDIT | epyc14 routed hold and eight overlap cases, epyc7/8 congestion, repeated preflight 8b40863302. Diagnose ingredients and advance reviewed column form. |
+| S81 blocks / SVC / DSDV / SERDES / WIDEN / SIGN-S81 | Seven widen failures, ongoing replacements and DSDV rescue. Trace exact versions and resume healthy checkpoints. |
+| DIE-S81-KV | S81 and KV v5/v8 launches refused because the epyc8 dirs are absent. Review fit and power before staging. Keep die channels withdrawn. |
+| HEAD-BLOCK / HEAD-FIX / DIE-ASSEMBLY | Three DPL-0033 failures on PHY_EDGE_ROW, hd_lep0N congestion, die DRT-0406 on M12. Diagnose physical class and continue existing die cut work. |
+| QC / QC-PLACE / QC-STAGE / QC-SIGNFIX / DIE-QC | MIF=1 cohort, held-host retries, real-block view matching and first full 13L QC detail route after review. |
+| KV / KV-AREA / KV-PV / KV-PC / SIGN-KV | Frozen C5 strict bind at epyc8 KV-AREA/gateC5/gate3.out. Proceed on independent examples while pending. Fix bad fit and reset staging. |
+| TOKEN | S81 combined and Qwen selected RX in kit generation. H8 native + failure control collected, then integrated source gates. |
+| STACK-TOOLS / GATE-RESUME | Wrong-view selection, real-block reservations and 13L layer/gate handling. |
+| AUTO-CLOSE2 / signoff | Continue stage 2/3 closures with equal CPU share and record results independently of stage 1. |
+| KIT-WAVE / FAIL-ROUTE / WATCHDOG | Gen-lint reported FAIL on intel2 but actual epyc10 result is PASS. Resolve result lookup before changing caps. |
+| FLEET / MERGE / COUNT / EXPORT | epyc13 disk held, intel3 reachable and held for real low memory. Existing count/merge/export services retained. |
+| HBM | Parked under handoff scope. |
+
+Live intake census (from the 13:30 queue snapshot)
+
+- LANE-STATUS rows 216; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 46 live
+- DIE-S81-KV agent ? last post 2026-12-08 13:29 DIED
+- REPEAT-STOP agent ? last post 2026-12-08 13:28 NEEDS-ACTION
+- UNCOUNTED-SIGNED agent ? last post 2026-12-08 13:25 NEEDS-ACTION
+- FLEET-OPS-R agent ? last post 2026-12-08 13:24 ALERT
+- HEAD-FIX agent ? last post 2026-12-08 13:24 DIED
+- s81 agent ? last post 2026-12-08 13:23 KIT-WAVE
+- ac2watch, agent ? last post 2026-12-08 13:18 WATCH
+- FAIL-ROUTE-1115 agent ? last post 2026-12-08 13:18 NEEDS-ACTION
+- SMELL-WATCH agent ? last post 2026-12-08 13:17 RENDER
+- CBC-RULES-1119 agent ? last post 2026-12-08 13:17 HOURLY
+- FLOW-GUARD agent ? last post 2026-12-08 13:17 ALERT
+- S81-WIDEN-BIND agent ? last post 2026-12-08 13:16 DIED
+- NOPROG-WATCHDOG agent ? last post 2026-12-08 13:15 STATE
+- TABLE-AUTO agent ? last post 2026-12-08 13:12 STATE
+- qwen_kvsys agent ? last post 2026-12-08 13:12 KIT-WAVE
+- S81-DSDV agent ? last post 2026-12-08 13:09 DIED
+- DIE-S1-OTHERS agent ? last post 2026-12-08 13:08 DIED
+- MERGE-QUEUE-1 agent ? last post 2026-12-08 13:07 STATE
+- QC-PLACE agent ? last post 2026-12-08 13:07 DIED
+- HEAD-BLOCK agent ? last post 2026-12-08 13:06 DIED
+- kw43-wave-1109n agent ? last post 2026-12-08 13:05 DIED
+- S81-LEAF-ERR agent ? last post 2026-12-08 13:03 DIED
+- KV-AREA agent ? last post 2026-12-08 13:02 ECTLK-FINAL-WIDTHS
+- COL-FP agent ? last post 2026-12-08 13:01 DIED
+- NOPROG-FIX-1115 agent ? last post 2026-12-08 12:52 STATE
+- KV-AREA-HUB agent ? last post 2026-12-08 12:48 HUB-ROWS-PLANDIR
+- qwen_compute agent ? last post 2026-12-08 12:40 KIT-WAVE
+- COL-CREDIT agent ? last post 2026-12-08 12:38 DIED
+- AUTO-CLOSE agent ? last post 2026-12-08 12:36 RESULT
+- TOKEN agent ? last post 2026-12-08 12:34 RESULT
+- KV-AREA-C1 agent ? last post 2026-12-08 12:29 WATCH
+- VIEW-CANARY agent ? last post 2026-12-08 12:17 ALERT
+- KV-AREA-HGTILE agent ? last post 2026-12-08 12:13 HGTILE-DIEBAYS4
+- QC-SIGNFIX agent ? last post 2026-12-08 12:10 DIED
+- AUTOPILOT agent ? last post 2026-12-08 12:04 NEEDS-ACTION
+- HOLD-OVERDUE agent ? last post 2026-12-08 12:03 ALERT
+- KV-PV, agent ? last post 2026-12-08 11:56 MOVE
+- KV-PV agent ? last post 2026-12-08 11:51 REDO
+- CORE-DEFINES agent ? last post 2026-12-08 11:50 DIED
+- KV-AREA-SYSIO agent ? last post 2026-12-08 11:48 LINKCHECK
+- MERGE-QUEUE agent ? last post 2026-12-08 11:47 KNOWN-RED
+- QC-STAGE agent ? last post 2026-12-08 11:42 NOTICE
+- UNCLASSIFIED agent ? last post 2026-12-08 11:26 NEEDS-LANE
+- S81-DISPATCH agent ? last post 2026-12-08 11:09 DIED
+- PLATEAU-ACT agent ? last post 2026-12-08 10:50 PLATEAU-ACT
+- GATE-RESUME agent ? last post 2026-12-08 10:35 START

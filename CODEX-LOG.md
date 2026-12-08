@@ -15610,3 +15610,10 @@ Claude reset reported by the owner. Codex parked the takeover. Existing jobs and
 FOR-CLAUDE: Resume visual review of changed candidates before P&R, including S81 abutted render, HEAD reservations/r2 and QC kit5 prior to first full 13L die detail route. Continue lane diagnosis from the live queue and existing watchers.
 
 OWNER? None newly raised.
+
+## Takeover 2026-12-08 13:40 PST
+
+Main bd39f6f2fcab at intake. The December 8 live queue and OWNER-RULES-1206 supersede stale November run states. Operations remain on intel2. No READY or ASK awaiting coordinator ruling in the intake snapshot. 13:15 SIGN-RATE is 634 signed on any plan, 503 current, 11 deferred. An earlier 13:05 row had 630/496. The scheduled count has recovered therefore no duplicate count launched.
+
+OWNER?
+For epyc13, can the provider replace or inspect the scratch NVMe? Recommend keeping it closed to new jobs, rescuing the remaining unique live checkpoints to a healthy host, and asking the provider to investigate or replace the drive. Reported read throughput collapsed to around 3 MB/s versus 1.2 GB/s on the comparison drive. The source rescue has already started. No rental or host change made.
