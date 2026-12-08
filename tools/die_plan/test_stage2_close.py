@@ -454,7 +454,7 @@ def test_queue_memory_follows_the_database_size(tmp_path):
     b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 500, "avail_gb": 500}')
     env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1"}
     subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60, env=env)
-    assert "--mem 80 --" in (tmp_path / "heavy.txt").read_text()
+    assert "--mem 96 --" in (tmp_path / "heavy.txt").read_text()  # 24 + 28 x 2 = 80, under the 96 GB floor
     (tmp_path / "heavy.txt").unlink(); (base / "6_final.odb").write_bytes(b"x")
     subprocess.run(["bash", str(HERE / "stage2_queue.sh"), str(kit)], capture_output=True, text=True, timeout=60, env=env)
     assert "--mem 48 --" in (tmp_path / "heavy.txt").read_text()
@@ -691,3 +691,14 @@ def test_freg_goes_only_on_port_fed_falling_edge_rings():
     new, names = R.add_freg(text)
     assert names == ["u_a"] and new.count(".FREG(1)") == 2 and R.halfcycle_rings(new) == []
     assert new.replace(", .FREG(1)) u_a", ") u_a") == text
+
+
+def test_large_databases_ask_at_least_96_gb():
+    assert "max(96 if g >= 1 else 48, 24 + 28*g + 0.999)" in (HERE / "stage2_queue.sh").read_text()
+
+
+def test_spines_are_not_queued():
+    import stage2_scan as SC
+    ok, why = SC.decide("/x/gen/ot_s81_spine_h9r0c__t1", True, False, None, False)
+    assert not ok and "not a counted unit" in why
+    assert SC.decide("/x/gen/col_h9_r1__t1", True, False, None, False)[0]

@@ -76,6 +76,8 @@ def decide(kit, has_cfg, done, verdict, live):
     """pure: (queue?, reason)"""
     if SCRATCH.search(kit + "/"):
         return False, "test / gate scratch tree"
+    if "/ot_s81_spine_" in kit + "/":
+        return False, "spine of the shelved tile composition: not a counted unit (COORD 12-07)"
     if not has_cfg:
         return False, "no config.mk (not a kit)"
     if done:
