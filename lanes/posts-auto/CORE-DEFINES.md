@@ -1,0 +1,1 @@
+- 2026-12-08 08:53 PST DONE [CORE-DEFINES] ot-run oth-ubuntu-4165785-1796748430 on outgoing-giraffe: rc=0 after 370 s, ended 16:53:14, log /srv/opentallas-scratch2/claude/CORE-DEFINES/cos_kv.log, cmd: --mem 6 --threads 2 --dir /srv/opentallas-scratch2/claude/CORE-DEFINES --hosts epyc8 -- python3 -I /srv/opentallas-scratch2/claude/CORE-DEFI
