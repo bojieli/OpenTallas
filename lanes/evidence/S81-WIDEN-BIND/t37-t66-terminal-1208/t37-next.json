@@ -1,0 +1,46 @@
+{
+ "schema": "opentallas.next_iteration.v1",
+ "type": "ot_s81sl_leaf__t37",
+ "work": "/work",
+ "rule": "ITER_OVERFLOW",
+ "overflow": 63020,
+ "cong_class": "NOT-CONGESTED",
+ "fix": "none",
+ "cong": {
+  "schema": "opentallas.cong_class.v1",
+  "total": 0,
+  "class": "NOT-CONGESTED",
+  "fix": "none",
+  "gen_env": {},
+  "evidence": "H 37751 V 25269; pack_check OK hot bins 160 / 413 vertical",
+  "note": "no overflow at or above 1000 and no mass DRC"
+ },
+ "iteration": 10,
+ "why": "overflow 63020 at iteration 10 > 20000 (from iteration 10)",
+ "log": "congestion-10.rpt",
+ "hotspot": {
+  "box_um": [
+   430.0,
+   774.0,
+   473.0,
+   817.0
+  ],
+  "share_pct": 15,
+  "nets": [
+   "_#_",
+   "net#",
+   "u_bound.g_u_vp_g_hig_#_u_cst_gd_s_#_u_src_#eace#a#f#de_q#"
+  ]
+ },
+ "kept": "placed / CTS databases under run/results",
+ "action": "widen the floorplan at the hot spot and launch the next iteration; never relaunch the same inputs",
+ "thresholds": {
+  "OT_GRT_ABORT": 1,
+  "OT_GRT_ABORT_ITER": 10,
+  "OT_GRT_ABORT_ITER_OVF": 20000,
+  "OT_GRT_ABORT_FINAL_OVF": 1000,
+  "OT_GRT_ABORT_FALL_SPAN": 5,
+  "OT_GRT_ABORT_FALL_PCT": 20
+ },
+ "utc": "2026-12-08 23:46:55"
+}

@@ -1,0 +1,66 @@
+{
+ "schema": "opentallas.next_iteration.v1",
+ "type": "ot_s81sl_leaf__t66",
+ "work": "/work",
+ "rule": "FINAL_OVERFLOW",
+ "overflow": 14315,
+ "cong_class": "OVER-MACRO",
+ "fix": "m9-grant",
+ "cong": {
+  "schema": "opentallas.cong_class.v1",
+  "total": 14315,
+  "axis": "H",
+  "axis_share": 0.95,
+  "shares": {
+   "macro": 0.343,
+   "channel": 0.291,
+   "face": 0.075,
+   "open": 0.291
+  },
+  "spread_frac": 0.017,
+  "macro_area_frac": 0.328,
+  "report_capped": false,
+  "free_layers_over_macro": [
+   "M6",
+   "M7",
+   "M8",
+   "M9"
+  ],
+  "class": "OVER-MACRO",
+  "fix": "m9-grant",
+  "gen_env": {
+   "OT_GEN_M9_GRANT": "1"
+  },
+  "evidence": "layers M2:3510 M3:150 M4:3371 M5:196 M6:2805 M7:110 M8:3919 M9:254; H 13605 V 710; report share over macros 34% channels 29% pin faces 7% open 29%; hot 43 um bins 1% of the die; macros 32% of the die; worst macro master ot_s81sl_ve_m obstructs M1,M2,M3,M4,M5, free routing layers over it M6,M7,M8,M9",
+  "also": "CHANNEL",
+  "plan_row": "rows_kv_m9_grant.py / die.layer_budget.type_m9_grant (die PG, clock, reset M9 tracks reserved first)"
+ },
+ "iteration": null,
+ "why": "final global route overflow 14315 >= 1000: no repair or detailed route (-allow_congestion does not override)",
+ "log": "5_1_grt.tmp.log",
+ "hotspot": {
+  "box_um": [
+   344.0,
+   1118.0,
+   387.0,
+   1161.0
+  ],
+  "share_pct": 25,
+  "nets": [
+   "u_bound.u_cland_ft#_i/_#_",
+   "net#",
+   "u_bound.cland_ft#_i#"
+  ]
+ },
+ "kept": "placed / CTS databases under run/results",
+ "action": "widen the floorplan at the hot spot and launch the next iteration; never relaunch the same inputs",
+ "thresholds": {
+  "OT_GRT_ABORT": 1,
+  "OT_GRT_ABORT_ITER": 10,
+  "OT_GRT_ABORT_ITER_OVF": 20000,
+  "OT_GRT_ABORT_FINAL_OVF": 1000,
+  "OT_GRT_ABORT_FALL_SPAN": 5,
+  "OT_GRT_ABORT_FALL_PCT": 20
+ },
+ "utc": "2026-12-08 23:43:25"
+}
