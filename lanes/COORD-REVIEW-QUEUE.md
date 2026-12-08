@@ -105819,3 +105819,4 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-08 10:25 PST FIX-ITEM S81-CHANNEL-SEAM-REACH [DIE-S81-KV, owner DIE-S81-KV] die signal wires over 405 um in the s81_v4 13L route: 17,649 / 126,583. ~17,400 = column frame data across planned wing channels, single 518 um wires on M5/M7, no register (fE0_p5_b0 frame_int_o0 -> fE0_p5_b1 frame_int_i1: gap 3784.32..4302.72). 233 pst_* nets (1-52 mm) to die-corner placeholder pins: not judged. Options: force these seam nets to M8/M9 (reach table ~1,000 um) and re-check, else station rows (COL-FP / column owner). G0 reach (lanes) does not cover them. Sample trace of the checker findings running (trace_go.log).
