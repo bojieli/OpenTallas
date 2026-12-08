@@ -167,6 +167,12 @@ def is_gate(text, threads, mem):
     return threads <= 8 and mem <= 96e9 and bool(GATE_RE.search(text)) and not KIT_RE.search(text)
 
 
+def clip(a, n, tail=1500):
+    """head and tail of a command line: a wrapper script puts the job's own folder at the END of a very long argument, and the
+    priority / exemption names are matched against this text"""
+    return a if len(a) <= n + tail else a[:n] + " ... " + a[-tail:]
+
+
 def near_text(log_tail):
     """detail route in its late passes: the next export is close (PRIORITY-1207 class 1)"""
     it = [int(x) for x in re.findall(r"Start (\d+)(?:st|nd|rd|th) (?:optimization|stubborn tiles|guides tiles) iteration", log_tail)]
@@ -427,10 +433,10 @@ def inventory(prev_cpu):
         return u
     for u, pids in upids.items():
         j = job(root(u))
-        j["cmd"] += " " + " ".join(rd("/proc/%d/cmdline" % p).replace("\0", " ")[:3000] for p in pids[:4])
+        j["cmd"] += " " + " ".join(clip(rd("/proc/%d/cmdline" % p).replace("\0", " "), 3000) for p in pids[:4])
         j["units"].append(u); j["pids"] += pids; j["cgs"].append(cg_unit(u))
         j["declared"] = max(j["declared"], int((rd("%s/cthr.%s" % (HEAVY_D, u)) or "0").strip() or 0))
-        j["text"] += " " + " ".join(rd("/proc/%d/cmdline" % p).replace("\0", " ")[:1500] for p in pids[:12])
+        j["text"] += " " + " ".join(clip(rd("/proc/%d/cmdline" % p).replace("\0", " "), 1500) for p in pids[:12])
     for cid, name, state in rows:
         i = _INSPECT.get(cid)
         if not i:
