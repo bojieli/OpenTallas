@@ -101400,3 +101400,7 @@ epyc14: ok
 - 2026-12-08 01:29 PST OWNER 12-08 STACK: h10_r0 pv07945c1e M2-M12 route STOPPED (invalid). No column kit with M10+ is live or queued. M9 tests on epyc14: grtA_h10r0 (same placement, GRT only), grtB_h10r0 (e4_w / e4_e / bn4 +43.2 um, primary path, continues into detail route with PRL). No M10/M11 run until STACK-TOOLS' new tech.
 - 2026-12-08 01:29 PST FLEET R22 LIST: relaunched at M9 pva2793873, pve183b536 (DRT-0255 at M8) and cl31d0dc4b; my R21 choice was WRONG for cl31d0dc4b and pvcd8810ba (kept the M8 copies, both failed global route on overflow; M9 copies had been stopped). pvcd8810ba waits on its repair route (epyc8, paused). Stopped the hub rebuild of recorded pvfef7c177 and the wave rebuild of recorded pve28d14fa. h10_r0 (5 listed dead) stay held until an h10_r0 example routes. pvc1b82625: not run for lack of an admitting host.
 - 2026-12-08 01:29 PST R22 example launched: pvfef7c177 e2e (epyc9, unit oth-ubuntu-2211119-1796721715).
+## 2026-12-08 01:29 PST [S81-BLOCKS] OWNER 12-08 layer change (relayed by COORD): M10-M11 pitch 124 nm, nothing new on the old tech
+- Only M11 restart made (leaf t38 from GRT, S81-DISPATCH/m12/leaf__t38) is stopped; its config now says M11 and its M12 route files are in m12_stopped/. Rerun on STACK-TOOLS 13-layer tech when it lands.
+- No M11 global-route figures exist for any of my leaves.
+- 12 older M12 builds (old 80 nm tech) still running pending COORD decision.
