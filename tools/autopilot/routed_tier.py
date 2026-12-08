@@ -152,10 +152,16 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
     return done("routed export, hash-bound, router DRC %s recorded, short scan 0, powered" % ev["drc_router"])
 
 
+# COORD 12-07: records of a superseded database, off the count
+SUPERSEDED_RECORDS = {"9a23f9a4063094d8ef2dbe487f39ad68bebdac92a8ca3d12c4612930b4acee64": "kv3_sys_c: superseded database (current: f948c5ee8853)"}
+
+
 def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=False):
     """-> why the record is not ROUTED (tier 1), or None.  Mutates out for sidecar-filled columns."""
     from merged_drc_gate import record_db_sha
     no = lambda r: r
+    if rid in SUPERSEDED_RECORDS:
+        return no(SUPERSEDED_RECORDS[rid])
     if not isinstance(rec, dict):
         return no("no sign-off record")
     status = (row or {}).get("status") or ""

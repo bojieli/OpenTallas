@@ -251,7 +251,10 @@ def routed_tier_pass(rec):
         ob = d(pgc.get("block_rail_obligation"))      # TOOL-DIEPG 12-06 die mode (as explorer record_meta)
         rail = (pgc.get("verdict") != "FAIL" and "PASS-WITH-BLOCK-RAIL-OBLIGATION" in (pgc.get("verdict"), pgc.get("finding_verdict"))
                 and bool(ob.get("accepted")) and ob.get("rejected") == 0)
-        if not (pgc.get("verdict") == "PASS" or rail) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
+        # PER-RECORD RULING (COORD 12-07, kv3_sys_c): this one database's die obligation is proven by DIE-S81-KV on the gP1c die
+        # (lanes/evidence/DIE-S81-KV/kv3_sys_c, 92/92 boxes TIED; only the kit's older plan sha differed).  Not a general rule.
+        ruled = pgc.get("verdict") == "PASS-WITH-DIE-OBLIGATION" and h in ("f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a",)
+        if not (pgc.get("verdict") == "PASS" or rail or ruled) or pgc.get("macros_without_supply_pin") or pgc.get("open_macro_supply_iterms"):
             return False
     elif not (pg and pg.get("verdict") == "PASS" and not pg.get("open_terms")):
         return False
