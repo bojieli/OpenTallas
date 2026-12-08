@@ -72,7 +72,8 @@ def test_run_kit_stage_switch():
     assert subprocess.run(["bash", "-n"], input=rk, capture_output=True, text=True).returncode == 0
     assert 'S1=1; ST=$(head -1 "$K/stage" 2>/dev/null); ST=${OT_STAGE:-${ST:-1}}; case "$ST" in 2|3) S1=;; esac' in rk
     assert '-e OT_S1="$S1"' in rk and "$M grt SKIP_INCREMENTAL_REPAIR=1" in rk.replace("\\", "")
-    assert '"$K/signoff.py" stage1 --run-dir "$K/run" --kit "$K" --out "$S1O"' in rk and '  if [ -n "$S1" ]; then S1O="$K/stage1"' in rk
+    # 7f2bd66e910 (early record beside the abstract steps) split the old one-liner; the record block itself is run below
+    assert '"$K/signoff.py" stage1 --run-dir "$K/run" --kit "$K" --out "$S1O"' in rk and '  if [ -n "$S1" ]; then S1O=\n' in rk
     flat = rk.replace("\\", "")
     for step in ("/work/hold_gate.tcl", "/work/pregrt_ff_hold.tcl", "legacy_gate.py /work grt", "python3 -I /work/merged_gds_drc.py kit", "bash /work/lec_async.sh wait",
                  "print-OT_HOLD_FF_MARGIN"):
@@ -125,3 +126,34 @@ def test_env_provenance_and_triage_never_stop_stage1(tmp_path):
         i = next(n for n, x in enumerate(ls) if step in x)
         blk = "\n".join(ls[max(0, i - 12):i + 1])
         assert '[ -z "$OT_S1" ]' in blk or '[ -n "$HM" ]' in blk, step       # the triage runs only with a hold margin, which stage 1 never sets
+
+
+def _record_block(tmp_path, early):
+    """run the post-route stage-1 record block of RUN_KIT with a stub signoff.py; -> (kit, calls, S1O)"""
+    k = tmp_path / "k"
+    (k / "run").mkdir(parents=True, exist_ok=True)
+    (k / "signoff.py").write_text("import sys, pathlib\n"
+                                  "o = pathlib.Path(sys.argv[sys.argv.index('--out') + 1]); o.mkdir(parents=True, exist_ok=True)\n"
+                                  "(o / 'signoff.json').write_text('{}')\n"
+                                  "open(pathlib.Path(__file__).parent / 'calls', 'a').write(str(o) + '\\n')\n")
+    rk = gen_phys.RUN_KIT
+    a = rk.index('  if [ -n "$S1" ]; then S1O=\n')
+    block = rk[a:rk.index("    grep -E '^STAGE1", a)] + '    echo "S1O=$S1O"\n  fi\n'
+    pre = 'K=%s; IMAGE=x; S1=1; S1BG=\n' % k
+    if early:
+        (k / "early").mkdir(exist_ok=True)
+        (k / "early" / "signoff.json").write_text("{}")
+        pre += 'touch "$K/route_done"; echo "$K/early" > "$K/stage1.early"; true & S1BG=$!\n'
+    r = subprocess.run(["bash", "-c", pre + block], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    calls = (k / "calls").read_text().split() if (k / "calls").exists() else []
+    return k, calls, r.stdout.split("S1O=")[1].strip()
+
+
+def test_stage1_record_is_written_once_and_never_overwritten(tmp_path):
+    k, calls, out = _record_block(tmp_path / "a", early=False)
+    assert calls == [str(k / "stage1")] and out == str(k / "stage1")
+    k, calls, out = _record_block(tmp_path / "a", early=False)             # a record exists: a new directory, the old one kept
+    assert len(calls) == 2 and out.startswith(str(k / "stage1_")) and (k / "stage1" / "signoff.json").is_file()
+    k, calls, out = _record_block(tmp_path / "b", early=True)              # the early writer's record is used, not rewritten
+    assert calls == [] and out == str(k / "early")
