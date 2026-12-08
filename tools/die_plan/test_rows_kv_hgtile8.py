@@ -194,3 +194,29 @@ def test_far_reset_source_gets_a_local_tap(monkeypatch):
     assert viol == [] and len(out["a"]) == 1
     assert plan["partition_types"]["a"]["reset"]["local_taps_um"][0] == [500.0, 500.0]
     assert not R.far_sources(for_type(None, "a"), R.reset_sources(plan["partition_types"]["a"]))
+
+
+def test_bare_work_dir_needs_plan_dir_and_lists_missing_inputs(tmp_path, monkeypatch):
+    import json
+    tree = tmp_path / "tree"
+    por = tree / "physical" / "die" / "plan_of_record"
+    work = tmp_path / "work"
+    for d in (por / "pins", work):
+        d.mkdir(parents=True)
+    t = synth()
+    for c in t["hard_cores"]:
+        c["lef"] = "views/c.lef"
+        c["pins_file"] = "pins/c.json"
+    plan = {"partition_types": {"kv3_hg": t}, "partitions": []}
+    (work / "in.json").write_text(json.dumps(plan))
+    monkeypatch.chdir(work)                                    # restored after the test (main changes directory)
+    args = ["in.json", "out.json", "rep.json", "--root", str(tree)]
+    with pytest.raises(SystemExit) as e:                      # plan in a bare work dir, nothing named: both inputs listed
+        R.main(args)
+    assert "MISSING INPUTS" in str(e.value) and "views/c.lef" in str(e.value) and "pins/c.json" in str(e.value)
+    assert not (work / "out.json").exists()
+    (tree / "views").mkdir()
+    (tree / "views" / "c.lef").write_text("MACRO c\n SIZE 10 BY 10 ;\nEND c\n")
+    (por / "pins" / "c.json").write_text("{}")
+    assert R.main(args + ["--plan-dir", str(por)]) == 0
+    assert (work / "out.json").exists()

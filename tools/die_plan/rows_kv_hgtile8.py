@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""rows_kv_hgtile8.py PLAN_IN PLAN_OUT REPORT [--types REGEX] [--keep-counts] [--ectl-width UM] [--tools DIE_PLAN_TOOLS]   (KV-AREA-HGTILE 12-08)
+"""rows_kv_hgtile8.py PLAN_IN PLAN_OUT REPORT [--types REGEX] [--keep-counts] [--ectl-width UM] [--tools DIE_PLAN_TOOLS]
+    [--plan-dir PLAN_OF_RECORD] [--root SOURCE_TREE]   (KV-AREA-HGTILE 12-08)
 
 Re-tile every KV head-group type from 4 columns x 4 head ranks to 8 columns x 2 rows, inside the x-stretched outline of PLAN_IN
 (3818.88 x 1520.64, rows_kv_hgxy.py).  The outline, every port / feed-through face window and every die-level object stay as in
@@ -1097,17 +1098,65 @@ def reset_reach(plan, types, tools, plan_path, violations, rounds=3):
     return out
 
 
+SIDE_EXT = (".json", ".lef")
+
+
+def side_refs(node, key=""):
+    """(key, relative file reference) of every side input a type names (core LEFs, pin tables, sidecars)"""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            yield from side_refs(v, k)
+    elif isinstance(node, list):
+        for v in node:
+            yield from side_refs(v, key)
+    elif isinstance(node, str) and node.endswith(SIDE_EXT) and "/" in node and " " not in node and (
+            key == "lef" or key.endswith("_file") or key.endswith("sidecar")):
+        yield key, node
+
+
+def missing_inputs(plan, types, plan_dir, root):
+    """side inputs that resolve neither from the plan-of-record dir nor from the source tree (a pin table may also sit above
+    its core's LEF, as the kit's loader allows): one line each, nothing is guessed"""
+    plan_dir, root, out = Path(plan_dir), Path(root), []
+    for tn in types:
+        t = plan["partition_types"][tn]
+        lefs = [root / c["lef"] for c in t.get("hard_cores", []) if c.get("lef")]
+        for key, ref in sorted(set(side_refs(t))):
+            p = Path(ref)
+            if p.is_absolute():
+                ok = p.is_file()
+            elif key == "lef":
+                ok = (root / p).is_file()
+            else:
+                ok = (plan_dir / p).is_file() or (root / p).is_file() or any((a / p).is_file() for x in lefs for a in x.parents)
+            if not ok:
+                out.append(f"{tn}: {key} {ref}")
+    return out
+
+
 def main(argv):
     pin, pout, report = argv[:3]
     a = argv[3:]
     rx = a[a.index("--types") + 1] if "--types" in a else r"^kv3_hg(_|$)"
     keep = "--keep-counts" in a
     ew = float(a[a.index("--ectl-width") + 1]) if "--ectl-width" in a else None    # else the plan's own core outlines
+    # side inputs resolve through --plan-dir (the plan-of-record dir; default: the input's own dir) and --root (the source
+    # tree; default: cwd), so the input plan itself may sit anywhere
+    root = Path(a[a.index("--root") + 1] if "--root" in a else ".").resolve()
+    plan_dir = Path(a[a.index("--plan-dir") + 1] if "--plan-dir" in a else Path(pin).resolve().parent).resolve()
+    plan_path = plan_dir / Path(pin).name
+    pin, pout, report = (str(Path(x).resolve()) for x in (pin, pout, report))
     plan = json.loads(Path(pin).read_text())
     base_plan = copy.deepcopy(plan)
     tools = a[a.index("--tools") + 1] if "--tools" in a else None
     types = sorted(k for k in plan["partition_types"] if re.search(rx, k))
     out, viol = {}, []
+    gone = missing_inputs(plan, types, plan_dir, root)
+    if gone:
+        raise SystemExit(f"KV_HGTILE8 MISSING INPUTS ({len(gone)}; --plan-dir {plan_dir}, --root {root}): " + "; ".join(gone[:40]))
+    if tools:
+        tools = str(Path(tools).resolve())
+    os.chdir(root)                                     # core LEFs are named relative to the source tree
     for tn in types:
         new, rep = retile(plan["partition_types"][tn], keep, ew)
         plan["partition_types"][tn] = new
@@ -1127,12 +1176,12 @@ def main(argv):
     print("KV_HGTILE8 wide banks", json.dumps(out[types[0]]["wide_banks"])[:700], flush=True)
     tap_moves = {}
     if tools:
-        tap_moves = legalize_taps(plan, types, tools, Path(pin).resolve(), viol)
+        tap_moves = legalize_taps(plan, types, tools, plan_path, viol)
         print("KV_HGTILE8 added taps re-seated", sum(map(len, tap_moves.values())), "in", len(tap_moves), "types, max um",
               max((m["um"] for v in tap_moves.values() for m in v), default=0), flush=True)
     reset_added = {}
     if tools:
-        reset_added = reset_reach(plan, types, tools, Path(pin).resolve(), viol)
+        reset_added = reset_reach(plan, types, tools, plan_path, viol)
         print("KV_HGTILE8 reset taps added for far sources", sum(map(len, reset_added.values())), json.dumps(reset_added)[:600], flush=True)
     Path(pout).write_text(json.dumps(plan, separators=(",", ":")) + "\n")
     Path(report).write_text(json.dumps(dict(types=out, keep_counts=keep, violations=viol, die_refit=die, added_tap_moves=tap_moves,
