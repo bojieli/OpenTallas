@@ -1233,7 +1233,7 @@ def cancel_running_kits(rows, run=subprocess.run):
         if host and adir:
             q = run([*SSH, host, f"ot-heavy-stop --match {adir} --dry-run 2>&1 | grep -o 'oth-[A-Za-z0-9-]*' | sort -u"], capture_output=True, text=True, timeout=120)
             for u in [x for x in (q.stdout or "").split() if x.startswith("oth-")]:
-                run([*SSH, host, f"ot-heavy-stop --unit {u}"], capture_output=True, text=True, timeout=120)
+                run([*SSH, host, f"OT_STOP_WHO=publish_apply ot-heavy-stop --unit {u}"], capture_output=True, text=True, timeout=120)
                 done.append((r.get("item"), host, u))
         if r.get("unit") and r.get("status") in ("RUNNING", "LAUNCHING"):
             run(["systemctl", "--user", "stop", str(r["unit"])], capture_output=True, text=True, timeout=120)

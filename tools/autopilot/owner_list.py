@@ -23,8 +23,17 @@ def parse(text):
 
 
 def owner_of(die, unit):
-    if die == "S81":
-        return "S81-COLUMNS" if COLUMN.match(unit) else "S81-BLOCKS"
+    if die == "S81":                                   # OWNER 12-07 17:00 / 17:05 split
+        if unit.startswith(("ot_s81_spine", "ot_s81_bftile")):
+            return "AUTO-CLOSE2"
+        if COLUMN.match(unit):
+            return "S81-COLUMNS"
+        for pat, lane in (("serdes", "S81-SERDES"), ("dsdv_", "S81-DSDV"), ("ot_s81sl_leaf", "S81-BLOCKS"), ("ot_s81sl_kv_leaf", "S81-BLOCKS")):
+            if unit.startswith(pat):
+                return lane
+        return "S81-SVC"
+    if die == "KV" and unit.startswith("kv3_pc"):
+        return "KV-PC"
     return {"HEAD": "HEAD-BLOCK", "QC": "QC", "KV": "KV", "HBM": "PARKED-HBM"}.get(die, "FLEET")
 
 

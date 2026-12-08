@@ -2333,7 +2333,7 @@ def head_stop_cmd(cmd, path=None):
         b = base64.b64encode(open(path or HEAD_STOP, "rb").read()).decode()
     except OSError:
         return cmd
-    fn = 'ot_heavy_stop_head() { python3 -I -c "$(printf %s ' + b + ' | base64 -d)" "$@"; }; '
+    fn = 'ot_heavy_stop_head() { OT_STOP_WHO="${OT_STOP_WHO:-ot-run-cancel}" python3 -I -c "$(printf %s ' + b + ' | base64 -d)" "$@"; }; '
     return fn + _STOP_RE.sub(lambda m: m.group(1) + "ot_heavy_stop_head", cmd)
 
 

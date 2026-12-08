@@ -400,7 +400,8 @@ def main(argv=None):
         import time
         time.sleep(8)
         if p.poll() is None:
-            rc = subprocess.call(["python3", "-I", str(HERE.parent / "fleet" / "ot-heavy-stop"), "--unit", a.unit])
+            rc = subprocess.call(["python3", "-I", str(HERE.parent / "fleet" / "ot-heavy-stop"), "--unit", a.unit],
+                                 env=dict(os.environ, OT_STOP_WHO=os.environ.get("OT_LANE") or "stage1_resume"))
             print("STAGE1-RESUME old unit %s stopped after the new client was queued (ot-heavy-stop rc %d)" % (a.unit, rc))
         else:
             print("STAGE1-RESUME the new ot-run client ended at once (rc %s, see the log): old unit %s NOT stopped" % (p.returncode, a.unit))

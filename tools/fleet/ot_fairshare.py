@@ -47,9 +47,9 @@ def fleet(ot_run=None):
         except OSError:
             pass
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
-DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=900, mem_hold_gb=128, mem_release_gb=200, hub_hold_gb=128, hub_release_gb=200,
+DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=900, mem_hold_gb=80, mem_release_gb=100, hub_hold_gb=120, hub_release_gb=150,
                 max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2, reserved=[], reserved_threads=96, mem_short_gb=200,
-                resume_max=8, mem_resume_gb=96, hub_resume_gb=96, mem_pause_gb=64, mem_min_running=8, mem_escape_gb=40, mem_pause_max=6, tiles_clean=[], priority=["drdfull_"],
+                resume_max=1, mem_resume_gb=48, hub_resume_gb=80, mem_pause_gb=36, hub_pause_gb=64, mem_min_running=8, mem_escape_gb=34, mem_pause_max=1, mem_paused_max=3, tiles_clean=[], priority=["drdfull_"],
                 never_pause=["LAYERS-M10M11/kit_", "layers-hg-", "layers-pv-", "/dev/shm/CODEX-X/kit", "signoff.py stage1", "odb_short_scan"])   # OWNER layer test (real kits + pv/hg arms); 40 h near-clean route
 
 TOOL_RE = re.compile(r"(^|/)(openroad|yosys|yosys-abc|klayout|strm2|verilator_bin\w*|cc1plus|cc1|vvp|sta|V[\w]+)( |$)")
@@ -522,27 +522,31 @@ def mem_avail_gb():
     return int(re.search(r"MemAvailable:\s+(\d+)", rd("/proc/meminfo")).group(1)) // 1048576
 
 
-def memory_guard(items, keep, paused, avail_gb, c, hub=False):
+def memory_guard(items, keep, paused, avail_gb, c, hub=False, memset=None):
     """memory protection on top of the thread cap: resume a few jobs per tick and none below the resume floor (a resumed
     job grows); below the pause floor also pause the lowest-ranked running jobs (youngest, earliest stage)"""
     floor = c["hub_resume_gb"] if hub else c["mem_resume_gb"]
+    low = c.get("hub_pause_gb", c["mem_pause_gb"]) if hub else c["mem_pause_gb"]
+    memset = set() if memset is None else memset
+    memset &= set(paused)
     by = {j["key"]: j for j in items}
     coming = sorted((k for k in keep if k in paused and not by[k].get("locked")),
                     key=lambda k: (not by[k].get("near"), not by[k].get("first"), by[k].get("first_rank", 0), by[k].get("tier", 0), -by[k]["stage"], -by[k]["age"], k))
     allowed = coming[:c["resume_max"]] if avail_gb >= floor else []
     # a paused job already holds its memory: the two highest named classes resume a pair per tick above the pause floor
-    if not allowed and avail_gb >= c["mem_pause_gb"] + 8:
-        allowed = [k for k in coming if by[k].get("near") or by[k].get("first")][:2]
+    if not allowed and avail_gb >= low + 8:
+        allowed = [k for k in coming if by[k].get("near") or by[k].get("first")][:1]
     # paused jobs keep their memory: if few jobs are left running nothing will free it, so resume one per tick above the pause floor
     least = c.get("mem_min_running", 0)
     active = sum(1 for k in keep if k not in paused and not by[k]["idle"])
-    if not allowed and active < least and avail_gb >= c.get("mem_escape_gb", c["mem_pause_gb"]):
+    if not allowed and active < least and avail_gb >= min(low, c.get("mem_escape_gb", low)):
         allowed = coming[:1]
     keep = keep - (set(coming) - set(allowed))
-    if avail_gb < c["mem_pause_gb"]:
+    if avail_gb < low:                    # admission hold is the control; pausing frees nothing, so one at a time and never more than a few
         running = [by[k] for k in keep if k not in paused and not by[k]["idle"] and not by[k]["locked"]]
-        for j in sorted(running, key=lambda j: (bool(j.get("near")), bool(j.get("first")), -j.get("tier", 0), j["stage"], j["age"]))[:max(0, min(c["mem_pause_max"], active - least))]:     # pausing frees nothing: never stall a host
+        for j in sorted(running, key=lambda j: (bool(j.get("near")), bool(j.get("first")), -j.get("tier", 0), j["stage"], j["age"]))[:max(0, min(c["mem_pause_max"], active - least, c.get("mem_paused_max", 10 ** 6) - len(memset)))]:
             keep = keep - {j["key"]}
+            memset.add(j["key"])
     return keep
 
 
@@ -585,7 +589,9 @@ def _tick(prev_cpu, dry):
             j["locked"] = True        # a container of a paused job was stopped from outside (a cancel): let it finish
         items.append(j)
     keep = plan(items, cap, c["die_share"], done, c["rotate_share"], c["max_pause_s"], c["eco_slots"], c["reserved_threads"], mem_short=mem_avail_gb() < c["mem_short_gb"])
-    keep = memory_guard(items, keep, set(s["paused"]), mem_avail_gb(), c, hub=os.path.isdir(os.path.join(HOME, "coord/lanes")))
+    memset = set(s.get("mem_paused", []))
+    keep = memory_guard(items, keep, set(s["paused"]), mem_avail_gb(), c, hub=os.path.isdir(os.path.join(HOME, "coord/lanes")), memset=memset)
+    s["mem_paused"] = sorted(memset)
     s["boost"] = {k: v for k, v in s.get("boost", {}).items() if v > now and k in jobs}
     for j in items:
         if j.get("rotated") and j["key"] in s["paused"]:

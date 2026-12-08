@@ -1,3 +1,4 @@
+import os
 """TAG-CANCEL-1124 (KV-PV-CAP 09:0x: `ot-run --cancel oth-ubuntu-3730999-1795505348` on E11 killed the batch script and left 2 yosys containers of
 its xargs -P fan-out running until ot-heavy-stop --tag): stopping a unit also stops every container carrying the unit's ot-run tag."""
 import importlib.machinery, importlib.util, pathlib, unittest
@@ -10,6 +11,8 @@ loader.exec_module(M)
 U = "oth-ubuntu-3730999-1795505348"
 TAG = "otrun-tolerant-swine-1101357-530117394"
 
+
+os.environ.setdefault("OT_STOP_WHO", "test")        # a stop without a name is refused
 
 class TagCancel(unittest.TestCase):
     def test_tags_come_from_unit_labels_and_scope_env(self):

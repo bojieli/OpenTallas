@@ -165,10 +165,13 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--reason", help="FLOW-RESUME 12-06: why (free text; design / infra / hang / manual / oom / drain / retire words set the class); "
                                      "recorded with the caller in ~/.local/state/ot-kill-ledger.jsonl and the journal (-t ot-kill) BEFORE anything is stopped")
-    ap.add_argument("--who", help="the stopper's name (a lane, a watchdog); default OT_STOP_WHO, OT_LANE, else the caller's process chain")
+    ap.add_argument("--who", help="the stopper's name (a lane, a watchdog); default OT_STOP_WHO, OT_LANE; required")
     a = ap.parse_args(argv)
     if not (a.unit or a.match or a.tag):
         ap.error("--unit, --match or --tag required")
+    a.who = a.who or os.environ.get("OT_STOP_WHO") or os.environ.get("OT_LANE")
+    if not (a.who or a.dry_run):                     # REVIEW-R21 12-07: 53 of 96 stops had no name
+        ap.error("--who YOUR-LANE is required (or OT_STOP_WHO / OT_LANE), with --reason: unnamed stops are refused")
     if not os.environ.get("XDG_RUNTIME_DIR"):
         os.environ["XDG_RUNTIME_DIR"] = f"/run/user/{os.getuid()}"
     names = sh("docker", "ps", "--format", "{{.Names}}").split()

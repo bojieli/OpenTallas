@@ -6,28 +6,29 @@ def job(k, idle=False):
     return dict(key=k, tier=1, stage=3, age=10, idle=idle, locked=False)
 
 
-def guard(avail, running, paused=("p1", "p2")):
+def guard(avail, running, paused=("p1", "p2"), memset=None):
     names = ["r%d" % i for i in range(running)] + list(paused)
-    return F.memory_guard([job(k) for k in names], set(names), set(paused), avail, F.DEFAULTS)
+    return F.memory_guard([job(k) for k in names], set(names), set(paused), avail, F.DEFAULTS, memset=memset)
 
 
 def test_no_resume_between_floors_while_jobs_run():
-    assert not {"p1", "p2"} & guard(80, 20)
+    assert not {"p1", "p2"} & guard(42, 20)
 
 
-def test_one_resume_when_few_jobs_run():
-    assert len({"p1", "p2"} & guard(80, 0)) == 1
+def test_one_resume_per_tick_above_the_floor():
+    assert len({"p1", "p2"} & guard(60, 20)) == 1
 
 
-def test_below_pause_floor_pauses_and_never_resumes():
-    keep = guard(50, 10)
-    assert not {"p1", "p2"} & keep and len(keep) == F.DEFAULTS["mem_min_running"]
+def test_pause_only_at_a_very_low_floor_one_per_tick():
+    assert len(guard(40, 20) - {"p1", "p2"}) == 20
+    assert len(guard(33, 20)) == 19
 
 
-def test_pauses_at_most_pause_max_per_tick():
-    assert len(guard(50, 30)) == 30 - F.DEFAULTS["mem_pause_max"]
+def test_never_more_than_a_few_paused_for_memory():
+    held = ("m1", "m2", "m3")
+    assert len(guard(33, 20, held, set(held)) - set(held)) == 20
 
 
-def test_stalled_host_below_pause_floor_still_finishes_something():
-    assert len({"p1", "p2"} & guard(45, 3)) == 1
-    assert not {"p1", "p2"} & guard(35, 3)
+def test_stalled_host_still_finishes_something():
+    assert len({"p1", "p2"} & guard(40, 3)) == 1
+    assert not {"p1", "p2"} & guard(31, 3)
