@@ -225,6 +225,30 @@ class AddStage(unittest.TestCase):
         self.assertEqual(r0.get("hop_fix", {}).get("resited", 0), 0, r0)
 
 
+    def test_seat_pushing_a_station_over_reach_adds_a_stage(self):
+        t = self._one_stage()
+        P = dict(partition_types=dict(t=t), budgets={})
+        real = R.LR.seat
+        calls = []
+        def pushy(tt):
+            out = real(tt)
+            if not calls:                                   # first seating: throw the hi station far off its path
+                calls.append(1)
+                for e in tt["internal_stations"]:
+                    if "hq_" in e["conn"]:
+                        e["regs_um"][0] = [e["from_um"][0], e["from_um"][1] + 420.0]
+            return out
+        R.LR.seat = pushy
+        try:
+            r = R.apply_moves(P, "t", {"u_lf.u_vp.g_ln[0].u_l": (777.6, 302.4)}, add_stage=True)
+        finally:
+            R.LR.seat = real
+        self.assertEqual(r["result"], "moved", r)
+        hi = [e for e in P["partition_types"]["t"]["internal_stations"] if "hq_" in e["conn"]][0]
+        self.assertEqual(len(hi["regs_um"]), 2, hi)
+        self.assertLessEqual(max(R.LR._hops(hi)), R.HOP + 1e-6)
+
+
     def test_station_follows_a_bank_seated_off_it(self):
         t = tiny()
         base = copy.deepcopy(t)

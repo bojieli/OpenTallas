@@ -173,7 +173,7 @@ def lane_groups(t):
     return out
 
 
-def resite_lane_rows(t, moved, add_stage=False):
+def resite_lane_rows(t, moved, add_stage=False, force_extra=None):
     """hi / ho registers of every moved lane: equal arc on the free path between the lane group's mean end pins, one
     clean-footprint site per lane stage.  -> (report rows, refusal or None)
     add_stage (S81-WIDEN-BIND 12-08, OWNER rule 3 "data paths add register stages"): a class (hi / ho) with a hop over HOP
@@ -269,7 +269,7 @@ def resite_lane_rows(t, moved, add_stage=False):
 
     notes0 = {id(e): e.get("note") for es in groups.values() for e in es}
     regs0 = {id(e): [list(q) for q in e["regs_um"]] for es in groups.values() for e in es if e.get("regs_um")}
-    extra = {}
+    extra = dict(force_extra or {})
     rep, why, over = run(set(moved), extra)
     while over and add_stage and not why:
         for es in groups.values():                      # again from the base rows of this call, one more stage on each over-reach class
@@ -662,6 +662,22 @@ def apply_moves(P, tn, moves, root=None, add_stage=None):
         if why:
             raise ValueError(why)
         r["seated"] = len(LR.seat(t))
+        if add_stage:
+            # S81-WIDEN-BIND 12-08 (t53__clb66fa5cb: LR.seat moved a lane station 110 um to a clean seat, first hi hop 343 -> 453 um):
+            # a lane class left over HOP by the seating gets one more lane stage on every row of the class, then the seating again
+            for _k in range(MAX_ADD_STAGE):
+                overc = sorted({c for (c, n), es in lane_groups(t).items() for e in es if e.get("regs_um") and e.get("from_um") and e.get("to_um") and max(LR._hops(e)) > HOP + 1e-6})
+                if not overc:
+                    break
+                alln = {n for (c, n) in lane_groups(t) if c in overc}
+                more, why = resite_lane_rows(t, alln, add_stage=True, force_extra={c: 1 for c in overc})
+                if why:
+                    raise ValueError(why + " (after seating)")
+                keep = [x for x in r["lane_rows"] if not any(x["cls"] == y["cls"] and x["lane"] == y["lane"] for y in more)]
+                for y in more:
+                    y["add_stage"] = y.get("add_stage", 0) + sum(x.get("add_stage", 0) for x in r["lane_rows"] if x["cls"] == y["cls"] and x["lane"] == y["lane"])
+                r["lane_rows"] = keep + more
+                r["seated"] += len(LR.seat(t))
         r["face_bus"] = reseat_face_bus(t, [corebox(t)[n] for n in moves])
         # add_stage: every row over HOP, also those the base already had -- but never a face-bus row ("bus:"): its station count is
         # die-visible (t7 leafdn_i0 +1 -> bind "native stations dn_s_0N_L0: fixed_cycles must equal source + destination")
