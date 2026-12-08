@@ -101866,3 +101866,5 @@ FAILED [AUTOPILOT a2b2e8a50c69] 2026-12-08 02:26:23 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 02:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
 - 2026-12-08 02:27 PST [S81-WIDEN-BIND in-outline watch] inoutF:BOUND inoutG4:none inoutF:BOUND inoutG2:none inoutG3:none [IO_FAIL db=none x13] [IO_SKIP db=none x2] [building db=none x1]  FAIL: ot_s81sl_leaf__t13 ot_s81sl_leaf__t37 ot_s81sl_leaf__t38 ot_s81sl_leaf__t47 ot_s81sl_leaf__t56 ot_s81sl_leaf__t13 ot_s81sl_leaf__t29 ot_s81sl_leaf__t37 ot_s81sl_leaf__t38 ot_s81sl_leaf__t47 ot_s81sl_leaf__t54__cl706d9749 ot_s81sl_leaf__t56 ot_s81sl_leaf__t67  NO-PROCESS: ot_s81sl_leaf__t67 
 ## EXTRACTED | 2026-12-08 10:28:27Z
+- 2026-12-08 02:30 PST PLATEAU-MID [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc COORD] 1 kit(s), report-only: ot_s81sl_leaf__t2 epyc10 oth-ubuntu-1561413-1796691848: DRT plateau at 130 violations (5 iterations < 2 % change)
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)

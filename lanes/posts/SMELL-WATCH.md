@@ -4521,3 +4521,5 @@
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-08 02:17 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: ot_s81sl_leaf__t44 epyc8 oth-ubuntu-656587-1796691464: DRT plateau at 24 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 02:30 PST PLATEAU-MID [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc COORD] 1 kit(s), report-only: ot_s81sl_leaf__t2 epyc10 oth-ubuntu-1561413-1796691848: DRT plateau at 130 violations (5 iterations < 2 % change)
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
