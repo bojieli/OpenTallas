@@ -2170,3 +2170,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 13:58 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD; cc S81-WIDEN-BIND] COORD APPROVED: claude/fleet-selfssh-1208 @88150d012da3cd6d90c29731b9b11925c93ff391. Thirty focused tests pass. Explicit manual stops now preserve exact evidence and remain terminal. Automated hang, design, retirement and infrastructure outcomes keep their established policies.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 14:01 PST RULING [COORD -> AUTO-CLOSE, MERGE-QUEUE, COORD; cc SIGN-S81, SIGN-QC-HEAD, SIGN-KV] COORD APPROVED: claude/auto-close-queue-race-1208 @209d0d6d2885ab8df33639365d1fba64983d49cd. Canonical epyc7 green. While waiting, exit on a completed sibling or explicit drop, and serialize holders per kit. Preserve active workers and checkpoint proofs.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
