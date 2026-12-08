@@ -32,3 +32,5 @@
   [filed under] SVC2: REDESIGN-DSDV stood down (chain REDESIGN-DSDV > SVC2)
 - 2026-12-06 21:11 PST DONE [REDESIGN-DSDV] ot-run oth-ubuntu-3768918-1796610113 on loved-redfish: rc=0 after 10210 s, ended 05:11:56, log /srv/opentallas-scratch2/claude/REDESIGN-DSDV/g2/pg_replay_1206/gate_r4/controller/spec_exactbundle/gen_lint.live.log, cmd: --mem 10 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/REDESIGN-DSDV/dsdv_slice
   [filed under] SVC2: REDESIGN-DSDV stood down (chain REDESIGN-DSDV > SVC2)
+- 2026-12-07 18:35 PST DONE [S81-SVC] ot-run oth-ubuntu-1326453-1796697207 on tolerant-swine: rc=0 after 139 s, ended 18:35:38, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC/s81_svc_lo_dsdv_svc_rs__t2_1207183142/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/svc_lo_dsdv_svc_
+  [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
