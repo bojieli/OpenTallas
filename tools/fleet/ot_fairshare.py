@@ -243,6 +243,35 @@ def real_threads(key, cores, estimate, claimed, load, cap, frozen):
     return max(1, min(max(claimed, 1), int(max(h) + 0.99)))
 
 
+# DEMAND 12-08 (KV-AREA: load 300 on a 192 cap): a job may run far more threads than it declares (an ECO route started with
+# OT_HEI_THREADS=16 under an 8-thread request) and, once the host is oversubscribed, its measured cores read LOW, so the cap saw
+# room that was not there.  Count at least the threads that are runnable (state R or D), whatever was declared.
+DEMAND = {}
+
+
+def runnable_threads(pids):
+    n = 0
+    for p in pids:
+        try:
+            tasks = os.listdir("/proc/%d/task" % p)
+        except OSError:
+            continue
+        for t in tasks:
+            s = rd("/proc/%d/task/%s/stat" % (p, t))
+            if s and s.rsplit(")", 1)[1].split()[0] in ("R", "D"):
+                n += 1
+    return n
+
+
+def demand_threads(key, sample, frozen):
+    """the middle value of the last samples of runnable threads; a frozen job keeps what it showed while it ran"""
+    h = DEMAND.setdefault(key, [])
+    if not frozen:
+        h.append(sample)
+        del h[:-CORE_SAMPLES]
+    return sorted(h)[len(h) // 2] if h else 0
+
+
 def step_threads(now, claimed, cores=None):
     n = 1
     for pat, t in STEP_THREADS:
@@ -489,6 +518,8 @@ def inventory(prev_cpu):
         j["claimed"] = max(j["declared"], j["cthreads"]) or 1
         j["threads"] = real_threads(k, cores, step_threads(j.get("now", ""), j["claimed"], cores), j["claimed"], os.getloadavg()[0],
                                     int(conf()["factor"] * (os.cpu_count() or 96)), j["frozen"] or bool(j["paused_c"]))
+        stopped = j["frozen"] or bool(j["paused_c"])
+        j["threads"] = max(j["threads"], demand_threads(k, 0 if stopped else runnable_threads(j["pids"]), stopped))
         j["text"], j["cmd"] = scrub(j["text"]), scrub(j["cmd"])
         cur = j.get("now") or j["text"]
         j["stage"] = stage_rank(cur)
