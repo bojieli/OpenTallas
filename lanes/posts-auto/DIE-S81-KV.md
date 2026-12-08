@@ -1,0 +1,1 @@
+- 2026-12-07 18:13 PST DONE [DIE-S81-KV] ot-run oth-ubuntu-921488-1796695819 on tolerant-swine: rc=0 after 204 s, ended 18:13:29, log /srv/opentallas-scratch2/claude/DIE-S81-KV/refresh.otrun.log, cmd: --mem 100 --threads 8 --priority die --no-spill --hosts intel2 --dir /srv/opentallas-scratch2/claude/DIE-S81-KV/refresh -- python3 -I /srv/o
