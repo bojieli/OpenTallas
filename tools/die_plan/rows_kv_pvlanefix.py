@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""rows_kv_pvlanefix.py PLAN_IN PLAN_OUT [--tools DIR] -- after rows_kv_pvside: lanes whose feed-through hop is a few ten um over
+"""rows_kv_pvlanefix.py PLAN_IN PLAN_OUT [--tools DIR] -- after rows_kv_pvside: (1) soft landing bands the re-arrangement put under a
+hard core move off it (G0 landing_band_core); (2) lanes whose feed-through hop is a few ten um over
 reach through a pv slot get their pv slot registers (with their bit-site row) re-spread by coordinate descent, off every hard core
 (track offset included), in whole site / row steps.  No register added; only types kv3_pv* are touched.  Run gen.py latency and G0
 after it, like after any row that moves stations."""
@@ -73,6 +74,74 @@ def descend(slots, hops, reach=405.0, steps=STEPS, rounds=60):
     return e0, e
 
 
+def _ov(a, b):
+    return a[0] < b[2] - 1e-6 and b[0] < a[2] - 1e-6 and a[1] < b[3] - 1e-6 and b[1] < a[3] - 1e-6
+
+
+def _soft_rects(t):
+    """[(holder, key)] of every soft landing rect of a type (a band realised by a hard core keeps its rect)"""
+    lc = (((t.get("clock") or {}).get("landing_contract")) or {})
+    out = []
+    hard = {str(h.get("inst", ""))[3:] for h in t.get("hard_cores") or [] if str(h.get("inst", "")).startswith("cl_")}
+    for bus, b in sorted((lc.get("bands") or {}).items()):
+        if not isinstance(b, dict) or bus in hard or b.get("hard_core"):
+            continue
+        if b.get("rects_um"):
+            out += [(b["rects_um"], i) for i in range(len(b["rects_um"]))]
+        elif b.get("rect_um"):
+            out.append((b, "rect_um"))
+    for g in ((lc.get("native_stage_groups") or {}).get("groups") or []):
+        if g.get("rect_um"):
+            out.append((g, "rect_um"))
+    gr = lc.get("group_rects_um") or {}
+    out += [(gr, k) for k in sorted(gr)]
+    return out
+
+
+def clear_bands(t, boxes=None, step=4.32):
+    """G0 landing_band_core: a soft landing band never lies under a hard core / macro.  Every such band moves, same size, to the
+    nearest position that is off every box (and off the other bands where there is room).  boxes: placement boxes of the type
+    (default: the hard cores).  -> (moved, left over a core)"""
+    boxes = list(boxes) if boxes is not None else R.physical_boxes(t)
+    W, H = t["outline_um"]
+    rects = _soft_rects(t)
+    moved = left = 0
+    for holder, key in rects:
+        r = holder[key]
+        if not any(_ov(r, b) for b in boxes):
+            continue
+        w, h = r[2] - r[0], r[3] - r[1]
+        others = [o[k] for o, k in rects if o[k] is not r]
+        best = None
+        near = [b for b in boxes]
+        cands = [(r[0], r[1])]
+        for b in near:                                   # flush against each side of each box, sliding along it
+            for y in (r[1], b[1], b[3] - h, b[3] + 0.54, b[1] - h - 0.54):
+                cands += [(b[0] - w - 0.54, y), (b[2] + 0.54, y)]
+            for x in (r[0], b[0], b[2] - w):
+                cands += [(x, b[1] - h - 0.54), (x, b[3] + 0.54)]
+        n = int(600 / (4 * step))
+        cands += [(r[0] + i * 4 * step, r[1] + j * 4 * step) for i in range(-n, n + 1) for j in range(-n, n + 1)]
+        for strict in (True, False):
+            for x, y in cands:
+                q = (x, y, x + w, y + h)
+                if x < 0 or y < 0 or q[2] > W or q[3] > H or any(_ov(q, b) for b in boxes):
+                    continue
+                if strict and any(_ov(q, o) for o in others):
+                    continue
+                d = abs(x - r[0]) + abs(y - r[1])
+                if best is None or d < best[0]:
+                    best = (d, q)
+            if best:
+                break
+        if best:
+            holder[key] = [round(v, 4) for v in best[1]]
+            moved += 1
+        else:
+            left += 1
+    return moved, left
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("plan_in")
@@ -107,6 +176,16 @@ def main(argv=None):
                 first += [d for _b, d in first_internal_hops(P, tn, slot, pins=tables[tn])[:1]]
         return list(C.lane_pin_hops(P, lid, regs)) + first, xs
 
+    from placement_obstacles import placement_boxes
+    bands = {}
+    for n, t in raw["partition_types"].items():
+        if n.startswith("kv3_pv") and t.get("hard_cores"):
+            boxes = [[float(v) for v in b] for b in placement_boxes(t).values()]
+            m, left = clear_bands(t, boxes)
+            if m or left:
+                bands[n] = (m, left)
+    print("PVBANDS moved / left under a core per type:", bands)
+    P = SC.Plan(raw, src)
     log = []
     for lid in list(P.lanes):
         try:
