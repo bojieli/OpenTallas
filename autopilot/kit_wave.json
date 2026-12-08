@@ -39488,7 +39488,8 @@
     "ot_s81sl_leaf__t72": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
     "ot_s81sl_leaf__t74": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
     "ot_s81sl_leaf__t24__cl81374cd8": "owner=S81-WIDEN-BIND eta=2026-12-08 12:00 HELD: failed GRT at M2-M9, overflow 38915; waiting for the widened-gap form (private per-type bind), 12-07 18:2x [S81-BLOCKS]",
-    "ot_s81sl_leaf__t45": "owner=S81-LEAF-ERR eta=2026-12-08 18:00 no base-geometry build; widened t45_vn live on epyc9; next build = widened _vn (S81-WIDEN-BIND), do not rebuild this geometry"
+    "ot_s81sl_leaf__t45": "owner=S81-LEAF-ERR eta=2026-12-08 18:00 no base-geometry build; widened t45_vn live on epyc9; next build = widened _vn (S81-WIDEN-BIND), do not rebuild this geometry",
+    "ot_s81sl_leaf__t2": "owner=S81-BLOCKS eta=2026-12-08 18:00 S81-BLOCKS M2-M9 attempt_3 detail route live (R20: one build per unit)"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
