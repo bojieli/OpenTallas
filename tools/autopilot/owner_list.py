@@ -27,6 +27,7 @@ FAMILY = (("S81", ("ot_s81_spine", "ot_s81_bftile"), "AUTO-CLOSE"), ("S81", ("co
           ("S81", ("serdes",), "S81-SERDES"), ("S81", ("dsdv_",), "S81-DSDV"), ("S81", ("ot_s81sl_leaf", "ot_s81sl_kv_leaf"), "S81-WIDEN-BIND"),
           ("S81", ("",), "S81-SVC"), ("HEAD", ("",), "HEAD-BLOCK"), ("KV", ("kv3_pc",), "KV-PC"), ("KV", ("kv3_pv",), "KV-PV"),
           ("KV", ("kv3_hg_", "kv3_hg#"), "KV-AREA"), ("KV", ("",), "KV-DISPATCH"),
+          ("QC", ("qfd_dv_s8_crh_rp1",), "QC-STAGE"),   # R26 12-08: MIF=1 rebuild of the core
           ("QC", ("coll_", "cbf_q01_s2", "cbx_q10"), "ATTEND"), ("QC", ("sle_st", "slw_st"), "QC-STAGE"),
           ("QC", ("sle_su_c", "sle_hc", "slw_hc", "cb"), "QC-PLACE"), ("QC", ("",), "ATTEND"), ("HBM", ("",), "PARKED-HBM"))
 
