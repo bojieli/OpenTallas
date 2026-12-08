@@ -39187,7 +39187,12 @@
     "col_h9_r0_p4__t1__cl8ef405e8__pv70731479@2:fix=abdd1dd912d81",
     "col_h9_r0_p6__t1__pv0012ba28@4:fix=abdd1dd912d81",
     "svc_lo_dsdv_svc_rs__t4@6:fix=OT_NATIVE_SRAM_PATHS",
-    "ot_s81sl_leaf__t45@3:fix=OT_GPL_SPARSE_UTIL"
+    "ot_s81sl_leaf__t45@3:fix=OT_GPL_SPARSE_UTIL",
+    "svc_lo_dsdv_svc_rs__t2@5:fix=OT_NATIVE_SRAM_PATHS",
+    "svc_lo_dsdv_svc_rs__t3@5:fix=OT_NATIVE_SRAM_PATHS",
+    "svc_lo_dsdv_svc_rs__t6@6:fix=OT_NATIVE_SRAM_PATHS",
+    "svc_lo_dsdv_svc_rs__t7@5:fix=OT_NATIVE_SRAM_PATHS",
+    "svc_lo_dsdv_svc_rs_w__t1@5:fix=OT_NATIVE_SRAM_PATHS"
    ],
    "bound_trees": [
     {
@@ -39451,13 +39456,8 @@
     "svc_hi_dsdv_svc_rs__t6": "owner=S81-SVC eta=2026-12-08 12:00 [S81-SVC 12-07: lane drives this row by in-place resume (dpl_unstick, signals M2-M9); wave must not start a duplicate build]",
     "svc_hi_dsdv_svc_rs__t6_rs": "owner=S81-SVC eta=2026-12-08 12:00 [S81-SVC 12-07: lane drives this row by in-place resume (dpl_unstick, signals M2-M9); wave must not start a duplicate build]",
     "svc_lo_dsdv_svc_rs__t1": "owner=S81-SVC eta=2026-12-08 12:00 [over the 400k per-run cell limit (821k / 695k, KIT-WAVE CELL-CAP): needs a plan split, not done; waits the svc_lo example t4]",
-    "svc_lo_dsdv_svc_rs__t2": "owner=S81-SVC eta=2026-12-08 12:00 [one example per family: waits the svc_lo example t4 (epyc13, wirelength-only GPL, M2-M9). Old MPL-0020 fixed by item_env OT_NATIVE_SRAM_PATHS=1; build this row when t4 places and routes]",
-    "svc_lo_dsdv_svc_rs__t3": "owner=S81-SVC eta=2026-12-08 12:00 [one example per family: waits the svc_lo example t4 (epyc13, wirelength-only GPL, M2-M9). Old MPL-0020 fixed by item_env OT_NATIVE_SRAM_PATHS=1; build this row when t4 places and routes]",
     "svc_lo_dsdv_svc_rs__t4": "owner=S81-SVC eta=2026-12-08 12:00 [svc_lo example, driven by hand: epyc13 private/S81-DISPATCH/svc_lo_dsdv_svc_rs__t4_1207002852 resumed at place]",
     "svc_lo_dsdv_svc_rs__t5": "owner=S81-SVC eta=2026-12-08 12:00 [over the 400k per-run cell limit (821k / 695k, KIT-WAVE CELL-CAP): needs a plan split, not done; waits the svc_lo example t4]",
-    "svc_lo_dsdv_svc_rs__t6": "owner=S81-SVC eta=2026-12-08 12:00 [one example per family: waits the svc_lo example t4 (epyc13, wirelength-only GPL, M2-M9). Old MPL-0020 fixed by item_env OT_NATIVE_SRAM_PATHS=1; build this row when t4 places and routes]",
-    "svc_lo_dsdv_svc_rs__t7": "owner=S81-SVC eta=2026-12-08 12:00 [one example per family: waits the svc_lo example t4 (epyc13, wirelength-only GPL, M2-M9). Old MPL-0020 fixed by item_env OT_NATIVE_SRAM_PATHS=1; build this row when t4 places and routes]",
-    "svc_lo_dsdv_svc_rs_w__t1": "owner=S81-SVC eta=2026-12-08 12:00 [one example per family: waits the svc_lo example t4 (epyc13, wirelength-only GPL, M2-M9). Old MPL-0020 fixed by item_env OT_NATIVE_SRAM_PATHS=1; build this row when t4 places and routes]",
     "ot_s81sl_kv_leaf__t2": "owner=S81-BLOCKS eta=2026-12-08 18:00 HELD: GEN_LINT defparam HARD (pool_safe_alternate.sv); private hard-off form ran synthesis 22 h without finishing and was cancelled; needs the source form fixed before any build",
     "ot_s81sl_leaf__t57": "owner=S81-BLOCKS eta=2026-12-08 12:00 HELD: CHANNEL class, widening first (row gate s81blocks-gatech, 120 um perimeter band + growth), then M2-M9 route on the widened form",
     "dsdv_slice_c1x_C__t1": "owner=S81-DSDV eta=2026-12-08 18:00 S81-DSDV owns the unit: private arms on the congestion class; no stock M8 wave relaunch (live jobs keep running)",
