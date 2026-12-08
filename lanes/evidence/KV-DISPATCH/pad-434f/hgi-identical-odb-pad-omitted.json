@@ -1,0 +1,229 @@
+{
+ "backfill_of": null,
+ "checks": {
+  "drc": {
+   "count": 0,
+   "source": "5_2_route.json",
+   "verdict": "INFO"
+  },
+  "m9_reservation": {
+   "evidence": "2_4_floorplan_pdn.log",
+   "layers": [
+    "M8",
+    "M9"
+   ],
+   "max_routing_layer": "M9",
+   "pg_stack_sites": 120400,
+   "rule": "stack14 die via-stack keepouts (no M9 track reservation under the added-layer rule)",
+   "tap_pads": 89,
+   "verdict": "PASS"
+  },
+  "pg_connectivity": {
+   "blocking": false,
+   "errors": [],
+   "image": "openroad/orfs:asap7lock",
+   "instances": 5016242,
+   "log": "/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi/kv3_hgi/stage1/pg_connectivity/pg_check.log",
+   "macros": 18,
+   "macros_without_supply_pin": 0,
+   "nets": {
+    "VDD": {
+     "bterms": 1,
+     "iterms": 5016242,
+     "psm": {
+      "mode": "bterm",
+      "msg": "fast union-find: one network, every supply pin on it",
+      "rc": 0
+     },
+     "sshapes": 2669663,
+     "type": "POWER"
+    },
+    "VSS": {
+     "bterms": 1,
+     "iterms": 5016242,
+     "psm": {
+      "mode": "bterm",
+      "msg": "fast union-find: one network, every supply pin on it",
+      "rc": 0
+     },
+     "sshapes": 2674012,
+     "type": "GROUND"
+    }
+   },
+   "odb": "/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi/kv3_hgi/run/results/asap7/dp_kv3_hgi/base/6_final.odb",
+   "odb_sha256": "434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c71491df226",
+   "open_after": 0,
+   "open_before_global_connect": 0,
+   "open_by_master": {},
+   "open_macro_supply_iterms": 0,
+   "open_stdcell_supply_iterms": 0,
+   "rc": 0,
+   "reason": null,
+   "schema": "opentallas.pg_connectivity.v1",
+   "supply_iterms_connected_by_signoff": 0,
+   "tcl_reasons": [],
+   "tcl_verdict": "PASS",
+   "unconnected_instance_messages": 0,
+   "unconnected_instances": [],
+   "unconnected_node_messages": 0,
+   "unconnected_nodes": [],
+   "verdict": "PASS",
+   "wall_s": 281.9
+  },
+  "route_layer": {
+   "allowed_above": [
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+   ],
+   "grt_max_layer": "M9",
+   "max_routing_layer": "M9",
+   "verdict": "PASS",
+   "wire_layers": {
+    "M1": 184126,
+    "M2": 184453,
+    "M3": 180275,
+    "M4": 93204,
+    "M5": 64775,
+    "M6": 34035,
+    "M7": 26111,
+    "M8": 18255,
+    "M9": 6201
+   }
+  },
+  "short_scan": {
+   "first": [],
+   "fixed_wired": 0,
+   "image": "openroad/orfs:asap7lock",
+   "layers": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "RVTN",
+    "RVTP",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8"
+   ],
+   "log": "/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi/kv3_hgi/stage1/short_scan/scan.log",
+   "macro_pin_landing": {
+    "checked": 0,
+    "first": [],
+    "open_on_suspect": 0
+   },
+   "nets_wired": 185504,
+   "odb": "/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi/kv3_hgi/run/results/asap7/dp_kv3_hgi/base/6_final.odb",
+   "odb_sha256": "434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c71491df226",
+   "pin_layers": [
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+   ],
+   "report_file": "/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi/kv3_hgi/stage1/short_scan/short_scan.json",
+   "schema": "opentallas.signoff_short_scan.v1",
+   "scope": "net/net (signal and supply), every layer, database geometry",
+   "shapes": 187523924,
+   "short_pairs": 0,
+   "shorts": 0,
+   "tool": "/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi/kv3_hgi/odb_short_scan.py",
+   "tool_sha256": "fbde8082fb9c7f84cc9f7f43725b53a9b43fcbdb4295e35a643cb1e7dcf27fc8",
+   "verdict": "PASS",
+   "wall_s": 1378.7,
+   "wire_layers": {
+    "M1": 184126,
+    "M2": 184453,
+    "M3": 180275,
+    "M4": 93204,
+    "M5": 64775,
+    "M6": 34035,
+    "M7": 26111,
+    "M8": 18255,
+    "M9": 6201
+   }
+  }
+ },
+ "generated": "2026-12-08T19:44:03+00:00",
+ "host": "exact-sole",
+ "inputs": {
+  "base": "/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi/kv3_hgi/run/results/asap7/dp_kv3_hgi/base",
+  "design": "dp_kv3_hgi",
+  "kit": "/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi/kv3_hgi",
+  "odb": "/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi/kv3_hgi/run/results/asap7/dp_kv3_hgi/base/6_final.odb",
+  "odb_sha256": "434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c71491df226"
+ },
+ "max_layer_used": "M9",
+ "name": "dp_kv3_hgi",
+ "pg_connectivity": {
+  "blocking": false,
+  "errors": [],
+  "image": "openroad/orfs:asap7lock",
+  "instances": 5016242,
+  "log": "/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi/kv3_hgi/stage1/pg_connectivity/pg_check.log",
+  "macros": 18,
+  "macros_without_supply_pin": 0,
+  "nets": {
+   "VDD": {
+    "bterms": 1,
+    "iterms": 5016242,
+    "psm": {
+     "mode": "bterm",
+     "msg": "fast union-find: one network, every supply pin on it",
+     "rc": 0
+    },
+    "sshapes": 2669663,
+    "type": "POWER"
+   },
+   "VSS": {
+    "bterms": 1,
+    "iterms": 5016242,
+    "psm": {
+     "mode": "bterm",
+     "msg": "fast union-find: one network, every supply pin on it",
+     "rc": 0
+    },
+    "sshapes": 2674012,
+    "type": "GROUND"
+   }
+  },
+  "odb": "/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi/kv3_hgi/run/results/asap7/dp_kv3_hgi/base/6_final.odb",
+  "odb_sha256": "434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c71491df226",
+  "open_after": 0,
+  "open_before_global_connect": 0,
+  "open_by_master": {},
+  "open_macro_supply_iterms": 0,
+  "open_stdcell_supply_iterms": 0,
+  "rc": 0,
+  "reason": null,
+  "schema": "opentallas.pg_connectivity.v1",
+  "supply_iterms_connected_by_signoff": 0,
+  "tcl_reasons": [],
+  "tcl_verdict": "PASS",
+  "unconnected_instance_messages": 0,
+  "unconnected_instances": [],
+  "unconnected_node_messages": 0,
+  "unconnected_nodes": [],
+  "verdict": "PASS",
+  "wall_s": 281.9
+ },
+ "profile": "stage1",
+ "reasons": [
+  "stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)"
+ ],
+ "schema": "opentallas.signoff.v1",
+ "stage": 1,
+ "tier": "ROUTED",
+ "verdict": "NOT SIGNED"
+}
