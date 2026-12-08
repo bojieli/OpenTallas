@@ -367,6 +367,7 @@ DENSITY-CHECK-FIX			-	2026-11-23 21:19	dead	COORD	no heartbeat, no recent distin
 DEPTH-MAP			-	2026-11-23 20:14	dead	COORD	no heartbeat, no recent distinct post or job
 DERIVED-DROP			-	2026-11-26 02:35	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-ARCH-REVIEW			-	2026-11-23 23:47	dead	COORD	no heartbeat, no recent distinct post or job
+DIE-BAYS-FOR-BLOCK-BUILDS			-		dead	COORD	no heartbeat, no recent distinct post or job
 DIE-CLOSURE			-	2026-12-01 04:03	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-CORETAP-1119			-	2026-11-20 10:23	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-HEAD-ROUTE-1	HEAD		-	2026-11-15 03:26	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1498,6 +1499,7 @@ QC-DRT-1116	QC		-	2026-11-16 01:45	dead	QC-PUB	no heartbeat, no recent distinct 
 QC-DRT-ECO-R2	QC		-	2026-12-04 21:55	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-DRT-LAYERS	QC		-	2026-11-25 07:50	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-DRT-TAIL	QC		-	2026-11-25 23:25	dead	QC-PUB	no heartbeat, no recent distinct post or job
+QC-DRTMASS	QC		-	2026-12-07 20:15	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-DUP-KITS	QC		-	2026-11-25 05:34	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-ECOSTOP-FEFW	QC		-	2026-11-26 00:46	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-F16-PRODUCER	QC		-	2026-11-24 05:28	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -2110,6 +2112,7 @@ SNAP-RO-1119			-	2026-11-20 01:25	dead	COORD	no heartbeat, no recent distinct po
 SNAPSHOT-FIX			-	2026-11-23 23:31	dead	COORD	no heartbeat, no recent distinct post or job
 SONNET-FIX-QC	QC		-	2026-11-20 01:58	dead	QC-PUB	no heartbeat, no recent distinct post or job
 SONNET-FIX-S81-COLH9R1	S81		-	2026-11-19 03:41	dead	COORD	no heartbeat, no recent distinct post or job
+SPINE-HARDCORE			-	2026-12-07 20:13	dead	COORD	no heartbeat, no recent distinct post or job
 SRC-TREE-1115			-	2026-11-15 14:09	dead	COORD	no heartbeat, no recent distinct post or job
 SSH-CLEAN			-		dead	COORD	no heartbeat, no recent distinct post or job
 STAGE1-PROFILE			-	2026-12-06 16:30	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2149,7 +2152,6 @@ TOKEN-1121			-	2026-11-21 05:28	dead	COORD	no heartbeat, no recent distinct post
 TOKEN-R			-	2026-11-21 17:28	dead	COORD	no heartbeat, no recent distinct post or job
 TOKEN-R2			-	2026-11-27 13:21	dead	COORD	no heartbeat, no recent distinct post or job
 TOKEN-TT15			-	2026-11-20 04:04	dead	COORD	no heartbeat, no recent distinct post or job
-TOKEN			-	2026-12-06 18:53	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-AB			-	2026-11-30 06:44	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-ABORT			-	2026-12-06 06:45	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-ADOPTION			-	2026-11-30 03:52	dead	COORD	no heartbeat, no recent distinct post or job
