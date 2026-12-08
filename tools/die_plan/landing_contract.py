@@ -331,14 +331,32 @@ def on_track(P,layer,x,y):
 SEPARATE_STEP_UM=2.16   # the generator's own spacing between landing scalars
 
 
-def _rects_overlap(a,b):
-    """Pin rectangles 0.0800 x 0.4320 (io_tcl) overlap (the same site is the extreme case)."""
-    return abs(a[0]-b[0])<.08-1e-6 and abs(a[1]-b[1])<.432-1e-6
+# KV-PIN-TALL 12-08: an edge clock input is not placed as a 0.432 um landing scalar: gen_phys io_tcl places it as an
+# interior die spine tap, 4 * PIN_LEN_UM = 0.768 um tall (more with clock.tap_pin_heights_um).  Judged at 0.432 um, a
+# scalar 0.576 um above or below it was "free" and the two nets shorted on the pin layer (KV hub_C 16, hub_Wi 15,
+# hub_Wo 3, hub_Ei 1 pairs; also two edge clocks against each other).  OPT-IN (plan die.pin_tall_rule, or per type
+# pin_tall_rule): it moves pins, so a plan with routed / signed blocks adopts it only with a rebuild (QC qc52: 13 types
+# move under the old rule, 37 under this one).  Default off = unchanged sites.
+EDGE_CLOCK_H_UM=.768
 
 
-def _site_clear(a,b):
+def pin_tall(P,t):
+    return bool(t.get("pin_tall_rule",(getattr(P,"die",None) or {}).get("pin_tall_rule",False)))
+
+
+def _pin_h(t,name,on=True):
+    if not on or name not in {e["port"] for e in t.get("clock",{}).get("edge_clocks",[])}:return .432
+    return max(EDGE_CLOCK_H_UM,t.get("clock",{}).get("tap_pin_heights_um",{}).get(name,EDGE_CLOCK_H_UM))
+
+
+def _rects_overlap(a,b,ha=.432,hb=.432):
+    """Pin rectangles 0.0800 wide, ha / hb tall (io_tcl) overlap (the same site is the extreme case)."""
+    return abs(a[0]-b[0])<.08-1e-6 and abs(a[1]-b[1])<(ha+hb)/2-1e-6
+
+
+def _site_clear(a,b,ha=.432,hb=.432):
     """A new site keeps one pin width / spacing from every other pin rectangle."""
-    return abs(a[0]-b[0])>=.08+.04 or abs(a[1]-b[1])>=.432+.04
+    return abs(a[0]-b[0])>=.08+.04 or abs(a[1]-b[1])>=(ha+hb)/2+.04
 
 
 # PG-AWARE-1 11-14 (FABLE-HARD-QCHEAD section 2, the 630-kit scan rule): a landing pin inside the core must keep a via
@@ -414,8 +432,9 @@ def overlapping_pins(P,t):
     for p in sorted(pins,key=lambda p:(p["name"] not in edge,p.get("kind")!="clock",p["name"])):
         if not p.get("layer") or not p.get("xy_um"):continue    # check() reports an incomplete pin
         xy=on_track(P,p["layer"],*p["xy_um"])
-        if any(l==p["layer"] and _rects_overlap(xy,q) for l,q in kept):out.append(p["name"])
-        else:kept.append((p["layer"],xy))
+        h=_pin_h(t,p["name"],pin_tall(P,t))
+        if any(l==p["layer"] and _rects_overlap(xy,q,h,hq) for l,q,hq in kept):out.append(p["name"])
+        else:kept.append((p["layer"],xy,h))
     return out+[n for n in pg_bad_pins(P,t) if n not in out]
 
 
@@ -435,7 +454,7 @@ def separate_pins(P,tn):
     edge={e["port"]:e for e in t["clock"].get("edge_clocks",[])}
     pins={p["name"]:p for p in lc["pins"]}
     w,h=t["outline_um"]
-    taken=[(p["layer"],on_track(P,p["layer"],*p["xy_um"])) for p in lc["pins"] if p.get("layer") and p.get("xy_um") and p["name"] not in move]
+    taken=[(p["layer"],on_track(P,p["layer"],*p["xy_um"]),_pin_h(t,p["name"],pin_tall(P,t))) for p in lc["pins"] if p.get("layer") and p.get("xy_um") and p["name"] not in move]
     for name in move:
         layer=pins[name]["layer"];x0,y0=on_track(P,layer,*pins[name]["xy_um"])
         along_x=min(y0,h-y0)<=min(x0,w-x0)    # nearest face S/N: slide in x; E/W: slide in y
@@ -454,14 +473,14 @@ def separate_pins(P,tn):
                     if not (.432<=q[0]<=w-.432 and .432<=q[1]<=h-.432):continue
                     q=GP._snap_tap(P,*q,pg_legal=not t.get("hard"))
                     xy=on_track(P,layer,*q)
-                    if all(l!=layer or _site_clear(xy,b) for l,b in taken) and pg_pin_ok(P,t,layer,xy):sites.append(q)
+                    if all(l!=layer or _site_clear(xy,b,_pin_h(t,name,pin_tall(P,t)),hb) for l,b,hb in taken) and pg_pin_ok(P,t,layer,xy):sites.append(q)
                 if sites:break
             if sites:break
         if not sites:
             # A full band stops that one type at its GRT, never every consumer of the plan: the site stays as planned.
             print(f"LANDING_PIN_SITE_FULL {tn}.{name}: no free site near {x0:g},{y0:g}, site kept",file=sys.stderr)
-            taken.append((layer,(x0,y0)));continue
-        q=list(sites[0]);pins[name]["xy_um"]=q;taken.append((layer,on_track(P,layer,*q)))
+            taken.append((layer,(x0,y0),_pin_h(t,name,pin_tall(P,t))));continue
+        q=list(sites[0]);pins[name]["xy_um"]=q;taken.append((layer,on_track(P,layer,*q),_pin_h(t,name,pin_tall(P,t))))
         if name in edge:edge[name]["tap_um"]=q
     return t
 

@@ -119,3 +119,22 @@ def test_full_band_keeps_the_site_and_does_not_raise(capsys):
     t = LC.separate_pins(P, "t")
     assert {p["name"]: p["xy_um"] for p in t["clock"]["landing_contract"]["pins"]}["b"] == [1.0, 1.0]
     assert "LANDING_PIN_SITE_FULL t.b" in capsys.readouterr().err
+
+
+def test_tall_edge_clock_pin_overlap_is_seen():
+    """KV-PIN-TALL: an edge clock is 0.768 um tall; a scalar 0.576 um above it overlaps (it did not at 0.432 um)."""
+    typ = {"clock": {"edge_clocks": [{"port": "fclk_in_a", "tap_um": [10.0, 100.0]}]}}
+    h = LC._pin_h(typ, "fclk_in_a")
+    assert h == pytest.approx(0.768) and LC._pin_h(typ, "cland_fstart_b") == pytest.approx(0.432)
+    assert not LC._rects_overlap((10.0, 100.0), (10.0, 100.576))
+    assert LC._rects_overlap((10.0, 100.0), (10.0, 100.576), h, 0.432)
+    assert not LC._site_clear((10.0, 100.0), (10.0, 100.6), h, 0.432)
+    assert LC._site_clear((10.0, 100.0), (10.0, 100.7), h, 0.432)
+
+
+def test_pin_tall_rule_is_opt_in():
+    typ = {"clock": {"edge_clocks": [{"port": "fclk_in_a"}]}}
+    assert LC._pin_h(typ, "fclk_in_a", False) == pytest.approx(0.432)
+    assert not LC.pin_tall(SimpleNamespace(die={}), typ)
+    assert LC.pin_tall(SimpleNamespace(die={"pin_tall_rule": True}), typ)
+    assert not LC.pin_tall(SimpleNamespace(die={"pin_tall_rule": True}), dict(typ, pin_tall_rule=False))
