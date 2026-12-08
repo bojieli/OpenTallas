@@ -1,15 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-01 07:30:34	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t1__clb45db5be_1201011416/gen/serdes__t1__clb45db5be:grt	124	1850	yes	-
-2026-12-01 07:31:15	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t14_1201011017/gen/serdes__t14:grt	124	1850	yes	-
-2026-12-01 07:38:45	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t3_1201011711/gen/serdes__t3:grt	124	1851	yes	-
-2026-12-01 07:46:25	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t15__cla3d02796_1201011215/gen/serdes__t15__cla3d02796:grt	124	1852	yes	-
-2026-12-01 07:47:25	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t1__clfe1f0815_1201011513/gen/serdes__t1__clfe1f0815:grt	124	1852	yes	-
-2026-12-01 07:48:16	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t13_1201010920/gen/serdes__t13:grt	124	1852	yes	-
-2026-12-01 07:49:18	mighty-parakeet	-	kit	/srv/opentallas-scratch2/claude/QC-R3-CLOCK-FAMILIES/tt_r002j/11f6dea6835c/route/gen/tt_ctlm:cts	124	1811	yes	-
-2026-12-01 07:50:58	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t2_1201011611/gen/serdes__t2:grt	124	1851	yes	-
-2026-12-01 07:53:10	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t12_1201010713/gen/serdes__t12:grt	124	1850	yes	-
-2026-12-01 07:56:32	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t4_1201011818/gen/serdes__t4:grt	124	1850	yes	-
-2026-12-01 07:57:54	tolerant-swine	S81-OWNERLESS	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2hp_own_1130/private/S81-OWNERLESS/iqf__t1_1130225423/gen/iqf__t1:route	124	1816	yes	-
 2026-12-01 08:01:28	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t1__clb45db5be_1201011416/gen/serdes__t1__clb45db5be:grt	124	1854	yes	-
 2026-12-01 08:02:04	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t14_1201011017/gen/serdes__t14:grt	124	1849	yes	-
 2026-12-01 08:09:33	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t3_1201011711/gen/serdes__t3:grt	124	1848	yes	-
@@ -5987,3 +5976,5 @@ time	host	lane	mode	targets	rc	waited_s	timeout	ended
 2026-12-08 05:05:44	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1815	yes	-
 2026-12-08 05:36:02	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	1818	yes	-
 2026-12-08 05:37:03	outgoing-giraffe	-	kit	/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97/attempt/gen/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97:grt	124	61	yes	-
+2026-12-08 07:44:47	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/coll_ftm_1208062643/gen/coll_ftm:cts	124	1814	yes	-
+2026-12-08 07:45:47	tolerant-swine	QC-PLACE	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/coll_ftm_1208062643/gen/coll_ftm:cts	124	60	yes	-
