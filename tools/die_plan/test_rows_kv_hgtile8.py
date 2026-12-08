@@ -44,7 +44,7 @@ def test_retile_is_8x2_and_clean():
     assert rep["counts"]["clock_taps"] == [1, 0]
     assert rep["counts"]["ft_slots"] == [1, 0]
     assert rep["counts"]["internal_station_hops_over"] == 0
-    assert rep["counts"]["strip_pitch_max_um"] <= 1000 and rep["bays"]
+    assert rep["counts"]["strip_pitch_max_um"] <= 1000 and "die_bays" in rep["bay_model"]
 
 
 def test_pair_partners_stay_neighbours():
@@ -87,8 +87,8 @@ def test_blockages_never_overlap_landing_areas():
                                               branches=dict(b=dict(stages=[dict(xy_um=[640.0, 320.0])])))
     new, rep = R.retile(t, keep=True)
     seats = R.landing_rects(new)
-    assert seats and rep["bays"] and rep["face_bands"]
-    blocks = [tuple(b["rect"]) for b in rep["face_bands"]] + [(q["x"], q["y"], q["x"] + q["w"], q["y"] + q["h"]) for q in rep["bays"]]
+    assert seats and rep["face_bands"]
+    blocks = [tuple(b["rect"]) for b in rep["face_bands"]]
     assert not [(a, b) for a in blocks for b in seats if R.overlap(a, b)]
 
 
@@ -122,3 +122,10 @@ def test_wide_banks_are_spread_bands():
         for x, y in g:
             assert abs((x - 4.32) / 0.054 - round((x - 4.32) / 0.054)) < 1e-3 and abs((y - 4.32) / 0.27 - round((y - 4.32) / 0.27)) < 1e-3
             assert not any(x + 1.404 > b[0] - 15 and x < b[2] + 15 and y + 0.27 > b[1] - 15 and y < b[3] + 15 for b in boxes)
+
+
+
+def test_row_emits_no_bay_geometry():
+    _, rep = R.retile(synth(), keep=True)
+    tcl = R.kit_tcl(rep)
+    assert "create_obstruction" not in tcl and "OT_GEN_DIE_BAYS=1" in tcl and "bays" not in rep
