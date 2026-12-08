@@ -105892,3 +105892,5 @@ epyc14: ok
 - 2026-12-08 10:48 PST PLATEAU-MID [SMELL-WATCH -> KV-PC; cc COORD] 1 kit(s), report-only: kv3_pc_v1 epyc10 oth-ubuntu-1839522-1796692295: DRT plateau at 229 violations (5 iterations < 2 % change)
 - 2026-12-08 10:48 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PC, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pc_v1 epyc13 oth-ubuntu-445675-1796691962: DRT plateau at 7 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 10:48 PST ECTLK-FILES [KV-AREA] KV owner pushed the q1 285.12 um files: main 042e4a152139, physical/die_plan/qwen_kvsys/cores/ectlk_285/ (pins, macro sites, plan delta; plan_c.json unchanged). Fit in the hg 8x2 layout still being measured by KV-AREA-HGTILE; q0/q2/q3 held.
+- 2026-12-08 10:49 PST DRT-END-EARLY epyc13 kv3_pc_v1 oth-ubuntu-572899-1796692250: 7 violations, route ends after the running iteration; ECO-HANDOFF armed: waiter kv3_pc_v1__cl4ea58a5c__r84d0332e1 on epyc13
