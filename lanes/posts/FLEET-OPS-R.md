@@ -2685,3 +2685,4 @@
 - 2026-12-08 06:44 PST ALERT [FLEET-OPS-R -> COORD] lane quota: MDRC-CORES on epyc9 wrote 66 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-08 06:56 PST ALERT [FLEET-OPS-R -> COORD] lane quota: COL-CREDIT on epyc14 wrote 41 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-08 07:05 PST HOST-REPORT 2026-12-08 07:05 | tolera L277.91/112 units0 free903G | loved- L55.76/96 units77 free2302G | outgoi L139.01/96 units46 free2555G | renewe L68.98/96 units113 free3304G | civil- L175.60/96 units42 free2931G | mighty L162.04/96 units45 free3905G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-08 07:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 90 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
