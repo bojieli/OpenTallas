@@ -6,6 +6,7 @@
  "geom_sample": 5,
  "hosts": [
   "epyc14",
+  "intel3",
   "epyc8",
   "epyc7",
   "intel2"
@@ -718,6 +719,7 @@
    },
    "hosts": [
     "epyc14",
+    "intel3",
     "intel2",
     "epyc7",
     "epyc10",
@@ -726,10 +728,12 @@
    ],
    "gen_hosts": [
     "epyc10",
-    "epyc14"
+    "epyc14",
+    "intel3"
    ],
    "place_prefer": [
     "epyc14",
+    "intel3",
     "epyc13",
     "epyc10",
     "epyc9",
@@ -1309,6 +1313,7 @@
    "note_hosts_1105": "KW-FIX-10 2026-11-05 04:1x COORD disk rules: epyc2 out (root 507 <520), intel1 out (scratch2 48 <100). epyc2 back at root >=530 and scratch2 >=150; intel1 back at scratch2 >=100. Epyc4 new attempts via 1105e4 symlink to scratch3 stay; stop at root 540; back to scratch2 at >=250.",
    "hosts_base": [
     "epyc14",
+    "intel3",
     "intel2",
     "epyc7",
     "epyc10",
@@ -1317,6 +1322,7 @@
    ],
    "place_prefer_base": [
     "epyc14",
+    "intel3",
     "epyc13",
     "epyc10",
     "epyc9",
@@ -1325,6 +1331,7 @@
    ],
    "gen_hosts_base": [
     "epyc14",
+    "intel3",
     "epyc10",
     "epyc8",
     "epyc9",
@@ -8382,6 +8389,7 @@
    "note_gen_hosts_1103": "2026-11-03 16:36 KW-FIX-4 (COORD 16:3x: epyc4 0 waiters at load 78/256, localhost 19/858 GB, intel1 12): s81 gen_hosts [epyc4,intel1,intel2] -> [epyc4] (interim, new + restaged s81 attempts gen/stage/queue on epyc4) until epyc4 holds >=10 waiters; restore [epyc4,intel1,intel2] then (code fix host fill targets follows). | 16:46 place_spill false (interim): spillable PLACE waiters of epyc4-gen kits queued on intel2 (ot-run queues on the most planned-free host), so s81 PLACE is pinned to its gen host epyc4 until epyc4 holds >=10 waiters; restore place_spill true with gen_hosts. | 17:03 COORD 17:0x (epyc2 admits 154 GB, intel1 103 GB, 0 waiters): gen_hosts [intel1, epyc4, intel2] + place_spill true restored (PLACE spills to epyc2/intel1 when they admit). | 17:58 COORD 17:5x intel2 scratch2 95% (191 GB free): gen_hosts [epyc4, intel1] (no new intel2 gen/run dirs) until intel2 > 300 GB free.",
    "hosts": [
     "epyc14",
+    "intel3",
     "epyc8",
     "intel2",
     "epyc7",
@@ -8630,6 +8638,7 @@
    },
    "place_prefer": [
     "epyc14",
+    "intel3",
     "intel2",
     "epyc13",
     "epyc8",
@@ -12394,6 +12403,7 @@
    },
    "hosts_base": [
     "epyc14",
+    "intel3",
     "epyc8",
     "intel2",
     "epyc7",
@@ -12403,6 +12413,7 @@
    ],
    "place_prefer_base": [
     "epyc14",
+    "intel3",
     "epyc13",
     "epyc10",
     "epyc9",
@@ -12412,6 +12423,7 @@
    ],
    "gen_hosts_base": [
     "epyc14",
+    "intel3",
     "epyc8",
     "epyc9",
     "epyc10",
@@ -44910,6 +44922,7 @@
    },
    "gen_hosts": [
     "epyc14",
+    "intel3",
     "epyc13"
    ],
    "gen_hosts_note": "KW-FIX-4 14:5x (COORD 14:2x INFRA class 2): epyc4 dropped from gen_hosts. epyc4 holds an ot-run SPILL marker at this lane root (/srv/opentallas-scratch2/claude/<lane>/.ot-run-spill-copy, written by localhost spills 07:17-08:47), so ot-run probe() treats every --dir under it as a stale copy and reports \"no <dir>\" (NODIR), although mkdir made the attempt dir. The marker is ot-run data-safety and is left in place. | KW-FIX-4 08:5x (COORD 08:45 restage intel2 waiters to epyc4): src/plan/kit_rtl/bind inputs staged to epyc4 at the same paths (git worktree same sha + sparse set + working-file overlay; dirty counts equal); new attempts and unstarted waiters go to the host with the most ot-run admits (kit_wave gen_hosts / restage_waiters, cd3296d2054)",
@@ -45157,6 +45170,7 @@
    ],
    "hosts": [
     "epyc14",
+    "intel3",
     "epyc7",
     "epyc8",
     "epyc10",
@@ -45166,6 +45180,7 @@
    "live_claim_h": 0,
    "place_prefer": [
     "epyc14",
+    "intel3",
     "epyc13",
     "epyc10",
     "epyc9",
@@ -45241,6 +45256,7 @@
    },
    "hosts_base": [
     "epyc14",
+    "intel3",
     "epyc7",
     "epyc8",
     "epyc10",
@@ -45249,6 +45265,7 @@
    ],
    "place_prefer_base": [
     "epyc14",
+    "intel3",
     "epyc13",
     "epyc10",
     "epyc9",
@@ -45257,6 +45274,7 @@
    ],
    "gen_hosts_base": [
     "epyc14",
+    "intel3",
     "epyc8",
     "epyc9",
     "epyc10",
@@ -47052,6 +47070,7 @@
    "pilot_item": "hd_lep0N",
    "prev_gen_hosts_derive": [
     "epyc14",
+    "intel3",
     "epyc10"
    ],
    "event_lineage": [
@@ -48305,6 +48324,7 @@
    "gen_hosts_note": "KW-FIX-4 14:5x (COORD 14:2x INFRA class 2): epyc4 dropped from gen_hosts. epyc4 holds an ot-run SPILL marker at this lane root (/srv/opentallas-scratch2/claude/<lane>/.ot-run-spill-copy, written by localhost spills 07:17-08:47), so ot-run probe() treats every --dir under it as a stale copy and reports \"no <dir>\" (NODIR), although mkdir made the attempt dir. The marker is ot-run data-safety and is left in place. | KW-FIX-4 08:5x (COORD 08:45 restage intel2 waiters to epyc4): src/plan/kit_rtl/bind inputs staged to epyc4 at the same paths (git worktree same sha + sparse set + working-file overlay; dirty counts equal); new attempts and unstarted waiters go to the host with the most ot-run admits (kit_wave gen_hosts / restage_waiters, cd3296d2054)",
    "hosts": [
     "epyc14",
+    "intel3",
     "epyc8",
     "intel2",
     "epyc10",
@@ -48314,6 +48334,7 @@
    "take_states_note": "KW-FIX-5 23:3x: NEEDS-KIT only silently skipped released relay_bay retries (OWNERS state FIX) and 23 of the 28 core-wait types (DIE-QC-67: launch on KW-PROV-1). hold_items unchanged.",
    "place_prefer": [
     "epyc14",
+    "intel3",
     "epyc13",
     "epyc10",
     "epyc9",
@@ -49168,6 +49189,7 @@
    "note_recut_f": "KW-FIX-16 13:1x COORD 13:00 + 13:0x: one recut of QC rows not past GRT on tag f; cancel_superseded true stops live old-block rows (13:1x read: 60 live QC rows, 0 with 5_1_grt.odb); coll_s held (DIE-QC-79). COORD correction 13:1x: coll_s cut ONCE on tag f (RE-FORM build), hold removed; no further cuts of this form (no retry entry will be added).",
    "hosts_base": [
     "epyc14",
+    "intel3",
     "epyc8",
     "intel2",
     "epyc10",
@@ -49176,6 +49198,7 @@
    ],
    "place_prefer_base": [
     "epyc14",
+    "intel3",
     "epyc13",
     "epyc10",
     "epyc9",
@@ -49184,6 +49207,7 @@
    ],
    "gen_hosts_base": [
     "epyc14",
+    "intel3",
     "epyc8",
     "epyc9",
     "epyc10",
@@ -76368,6 +76392,7 @@
  },
  "place_prefer": [
   "epyc14",
+  "intel3",
   "epyc8",
   "epyc7"
  ],
@@ -76380,12 +76405,14 @@
  "note_substep_1105": "KW-FIX-14 COORD 11:2x: SUBSTEP-1 off until the hook reads the PROTECTED union (lanes/ + root PROTECTED-DBS.txt) | 11-05 11:2x KW-FIX-15: back on after protunion I122 (main 692b0ef4c36) on origin, COORD 11:17.",
  "hosts_base": [
   "epyc14",
+  "intel3",
   "epyc8",
   "epyc7",
   "intel2"
  ],
  "place_prefer_base": [
   "epyc14",
+  "intel3",
   "epyc8",
   "epyc7"
  ],
@@ -77107,6 +77134,7 @@
  "gen_overflow_hosts_prev_wb1": null,
  "gen_overflow_hosts": [
   "epyc14",
+  "intel3",
   "epyc7",
   "epyc8"
  ],
