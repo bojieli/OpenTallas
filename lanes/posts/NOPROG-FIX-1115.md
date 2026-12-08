@@ -1989,3 +1989,9 @@
   NO-PROGRESS epyc10 work tcl stage 2.1 h job 2.1 h: last event 2.1 h ago, log write 2.1 h ago (4 lines), cpu idle (hung)
   NO-PROGRESS epyc10 ot_s81sl_leaf__t60 - stage 0.0 h job 5.7 h: no stage log, cpu idle 0.0 cores, job 5.7 h (hung)
 - 2026-12-07 15:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 15:52 PST: 239 running jobs, PROGRESSING 230, PLATEAU 1, SLOW 8, NO-PROGRESS 0 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+- 2026-12-07 16:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 16:52 PST: 308 running jobs, PROGRESSING 295, PLATEAU 1, SLOW 7, NO-PROGRESS 5 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 svc_hi_dsdv_svc_pvso_entry__t2_rs 3_5_place_dp stage 6.5 h job 8.1 h: no new meaningful log line for 6.3 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t3_rs 3_5_place_dp stage 6.2 h job 7.2 h: no new meaningful log line for 6.0 h; last: [INFO DPL-1101] Legalizing using diamond search.
+  NO-PROGRESS epyc14 dsdv_slice_c1x_C__t3 1_1_yosys_canonicalize stage 1.8 h job 4.6 h: last event 1.8 h ago, log write 1.8 h ago (134 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 dsdv_slice_lepw_mus_C__t1 sdc_lint stage 1.3 h job 1.3 h: last event 1.3 h ago, log write 1.3 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 ot_s81_spine_h9r0c__t1 - stage 0.0 h job 1.1 h: no stage log, cpu idle 0.0 cores, job 1.1 h (hung)
