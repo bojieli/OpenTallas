@@ -2197,3 +2197,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 14:43 PST RULING [COORD -> S81-WIDEN-BIND, RECORDS-HYGIENE, MERGE-QUEUE, COORD] COORD APPROVED: codex/stage1-count-alias-1208 @281e8a5859dff2cf4ce9fe5403e3232f1f27855f. Nine focused tests and real t59 replay pass. Stage1 uses existing exact owner alias names while retaining the same evidence tiers, record rank, and hold precedence. The old pad-hit ODB is held by exact SHA, repaired ac960ddeb9c2 qualifies by its own evidence, and archive INDEX is unchanged.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 14:51 PST RULING [COORD -> COL-CREDIT, FLEET-TRIAGE, MERGE-QUEUE, COORD; cc STACK-TOOLS] COORD APPROVED: claude/col-credit-pg-admission-1208 @47b83180c51d263440a17cab8abf65333dd90e1f. Four focused tests pass and the actual sealed bundle now loads the stock macro-power helper with its exact goal_table dependency. Existing physical evidence and column holds remain in force.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
