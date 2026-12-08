@@ -182,3 +182,4 @@ Larger-die criterion: met by none. Stage-1 flat records in tally 12:00: h10_r1 1
 - h10_r0 M12 test (same outline): GRT PASS overflow 0; resumed into detail route (s14_h10r0). h10_r0 and h9_r0_p3 do NOT grow; S81 die stays 33.0 x 25.98.
 - Same-outline M9 for h10_r0_p4 x2 launched (m9p4).
 - R20: stopped my duplicate rebuilds of recorded columns; p3 widening dropped; 13 template members wait on pv0012ba28 / pv0713a75a / pv07945c1e.
+- 2026-12-07 20:41 PST [watch] columns: stage-1 flat records {'h10_r1': 2, 'h10_r2': 5, 'h9_r0': 1, 'h9_r1': 1, 'h9_r2': 57}; {'stopped/held': 9, 'failed': 4, 'route submitted': 95, 'building': 29, 'has record': 66}; failures [(('FLOW', 'kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1'), 1), (('INFRA', 'infra-stopped: exit 143, no OOM line in the run logs: stoppe'), 1), (('ROUTING', 'drt-nopath: drc 0 DRT-NOPATH net X: FAIL_route [ERROR DRT-02'), 1)]
