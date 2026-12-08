@@ -17,7 +17,15 @@ CHECK (report only, never a gate):   ADV-TAP-REACH   tap_reach_fix.findings (pla
 GENERATOR (default OFF; plan flag at the top level of the plan dict):
 
     "tap_reach": {"enable": 1, "radius_um": 200, "rounds": 4, "types": "<regex>", "jobs": 1,
-     "span_um": 300}      (opt-in TAP-SPAN stage; absent = reach only)
+     "span_um": 300,      (opt-in TAP-SPAN stage; absent = reach only)
+     "restamp_types": "<regex>"}      (opt-in per type, STALE NAMES below; absent = no type)
+
+STALE NAMES (12-08): after an outline change the density tap count moves while the stored added_taps keep their old
+contiguous clk_t<k>.. run (the export renumbers such a run; row_normalize TAPNAME renames the plan later, after this
+step).  Names counted from the NEW base then break the run and the type is reverted ("density added tap names/order
+must be ..").  For types matching restamp_types the new taps continue the stored run, so TAPNAME renames the whole table
+and its port rows.  This ADDS TAPS to such a type (new block pins): name only types that rebind anyway.  `types` limits
+which types tap reach may add taps to at all.
 
 `derive(raw, plan_path, tree)` is the per-cut step beside tap_derive.derive (row_gate runs it after --tap-manifest,
 before normalize_plan).  Without the flag it returns ([], {}) and touches nothing.  With it, every non-hard type whose
@@ -284,7 +292,18 @@ def _count_own(ck, mode):
     return sum(1 for p in _table(ck, mode) or [] if p.get("kind") != "core")
 
 
-def _drop_illegal(raw, plan_path, tn, ck, mode, orig_n, RF, rec, name_base=None):
+def append_base(ck, export_base, restamp):
+    """first number of a density type's added_taps run that new rows continue: the density count, or (restamp only) the
+    first stored number when the stored names are a contiguous clk_t run left over from another count"""
+    if restamp:
+        names = [str(p.get("name")) for p in ck.get("added_taps") or []]
+        nums = [int(n[5:]) for n in names if n.startswith("clk_t") and n[5:].isdigit()]
+        if names and len(nums) == len(names) and nums == list(range(nums[0], nums[0] + len(nums))):
+            return nums[0]
+    return export_base
+
+
+def _drop_illegal(raw, plan_path, tn, ck, mode, orig_n, RF, rec, name_base=None, export_base=None):
     """the export validator (taps.explicit_taps / grid_explicit_taps) is stricter than tap_clear on some sites (outline /
     halo / spacing to the taps before it in table order): a tap THIS tool appended that it names is dropped and the
     appended names re-packed; anything else (a stored tap, another error) is left to the caller's revert."""
@@ -299,7 +318,10 @@ def _drop_illegal(raw, plan_path, tn, ck, mode, orig_n, RF, rec, name_base=None)
             msg = "%s: %s" % (type(e).__name__, str(e)[:200])
             m = re.search(r"tap (clk_t\d+) violates", msg)
             tbl = _table(ck, mode) or []
-            idx = next((i for i, r in enumerate(tbl) if m and r.get("name") == m.group(1) and r.get("kind") != "core"), None)
+            bad = m.group(1) if m else None
+            if bad and export_base is not None and name_base is not None:      # the validator names the EXPORTED (renumbered) tap
+                bad = "clk_t%d" % (int(bad[5:]) - export_base + name_base)
+            idx = next((i for i, r in enumerate(tbl) if bad and r.get("name") == bad and r.get("kind") != "core"), None)
             first_new = next((i for i, r in enumerate([r for r in tbl]) if r.get("kind") != "core"), 0)
             own_rows = [i for i, r in enumerate(tbl) if r.get("kind") != "core"]
             if idx is None or own_rows.index(idx) < orig_n:
@@ -335,18 +357,18 @@ def _append_taps(ck, mode, new, PQ, tn, name_base=None):
             tbl.append(dict(name="clk_t%d" % (n0 + len(tbl)), xy=list(q)))
 
 
-def solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=None):
+def solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=None, restamp=False):
     """_solve_type with a restore on any error: a type that raises is put back and reported, never half-edited"""
     saved = copy.deepcopy(raw["partition_types"][tn])
     try:
-        return _solve_type(raw, plan_path, tn, radius, rounds, RF, span)
+        return _solve_type(raw, plan_path, tn, radius, rounds, RF, span, restamp)
     except Exception as e:  # noqa: BLE001
         raw["partition_types"][tn] = saved
         return dict(type=tn, mode=(saved.get("clock") or {}).get("tap_mode", "grid"), added=[], changes=[],
                     status="reverted: error %s: %s" % (type(e).__name__, str(e)[:200]))
 
 
-def _solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=None):
+def _solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=None, restamp=False):
     """append sink taps to type tn of plan dict `raw` (in place) until no seat is beyond the radius or no site helps.
     With span (opt-in span_um) taps whose sink box W + H exceeds it are split as well (TAP-SPAN stage).
     Returns a record; the type is restored when the result is not strictly better."""
@@ -393,7 +415,10 @@ def _solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=No
             ck.setdefault("added_taps", [])
         mode = ck["tap_mode"]
         # density names follow the density count (clk_t<count>..): stored added_taps come first, new ones are appended behind them
-        name_base = (len(S.tap_grid(P0, tn)) - len(ck["added_taps"])) if dens_add else None
+        export_base = (len(S.tap_grid(P0, tn)) - len(ck["added_taps"])) if dens_add else None
+        name_base = append_base(ck, export_base, restamp) if dens_add else None
+        if name_base != export_base:
+            rec["restamp"] = dict(stored_first="clk_t%d" % name_base, density_count=export_base)
         own_lim = {k: ck.get(k) for k in ("tap_radius_um", "tap_max_sinks")}
         RF._freeze_reset_consumers(P0, tn, t, rec)
         orig_n = _count_own(ck, mode)
@@ -416,7 +441,7 @@ def _solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=No
                 RF._add_reach_sinks(ck, [[round(x, 4), round(y, 4), max(1.0, round(w, 3))] for x, y, w in farx])
             _append_taps(ck, mode, new, PQ, tn, name_base)
             rec["added"].extend([list(q) for q in new])
-            err = _drop_illegal(raw, plan_path, tn, ck, mode, orig_n, RF, rec, name_base)
+            err = _drop_illegal(raw, plan_path, tn, ck, mode, orig_n, RF, rec, name_base, export_base)
             if err:
                 rec["unfixed"] = err
                 break
@@ -434,7 +459,7 @@ def _solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=No
                 break
             _append_taps(ck, mode, new, PQ, tn, name_base)
             rec["added"].extend([list(q) for q in new])
-            err = _drop_illegal(raw, plan_path, tn, ck, mode, orig_n, RF, rec, name_base)
+            err = _drop_illegal(raw, plan_path, tn, ck, mode, orig_n, RF, rec, name_base, export_base)
             if err:
                 rec["span_unfixed"] = err
                 break
@@ -496,13 +521,14 @@ def derive(raw, plan_path, tree, *, types=None):
     plan_path = Path(plan_path)
     selected, report = [], {}
     jobs = int(cfg.get("jobs") or 1)
+    stale = re.compile(cfg["restamp_types"]) if cfg.get("restamp_types") else None
     with row_normalize.in_tree(Path(tree).resolve()):
         P = RF.plan_obj(raw, plan_path)
         todo = [tn for tn in sorted({p["type"] for p in P.parts.values()})
                 if rx.search(tn) and not raw["partition_types"][tn].get("hard") and raw["partition_types"][tn].get("clock")]
         if jobs > 1 and len(todo) > 1:
             import multiprocessing as mp
-            _SOLVE.update(raw=raw, plan_path=plan_path, radius=radius, rounds=rounds, RF=RF, span=span)
+            _SOLVE.update(raw=raw, plan_path=plan_path, radius=radius, rounds=rounds, RF=RF, span=span, stale=stale)
             with mp.get_context("fork").Pool(min(jobs, len(todo))) as pool:
                 results = pool.map(_solve_job, todo, chunksize=1)
             for tn, rec, tdict in results:
@@ -511,7 +537,7 @@ def derive(raw, plan_path, tree, *, types=None):
                 report[tn] = rec
         else:
             for tn in todo:
-                report[tn] = solve_type(raw, plan_path, tn, radius, rounds, RF, span)
+                report[tn] = solve_type(raw, plan_path, tn, radius, rounds, RF, span, bool(stale and stale.search(tn)))
     selected = [tn for tn in sorted(report) if report[tn]["status"] == "derive"]
     return selected, report
 
@@ -521,7 +547,7 @@ _SOLVE = {}
 
 def _solve_job(tn):
     g = _SOLVE
-    rec = solve_type(g["raw"], g["plan_path"], tn, g["radius"], g["rounds"], g["RF"], g["span"])
+    rec = solve_type(g["raw"], g["plan_path"], tn, g["radius"], g["rounds"], g["RF"], g["span"], bool(g["stale"] and g["stale"].search(tn)))
     return tn, rec, (g["raw"]["partition_types"][tn] if rec["status"] == "derive" else None)
 
 
@@ -589,6 +615,7 @@ def row_main(argv):
     ap.add_argument("out")
     ap.add_argument("report")
     ap.add_argument("--types")
+    ap.add_argument("--restamp-types", help="types whose stale added-tap names new taps continue (they gain taps: rebinding types only)")
     ap.add_argument("--radius", type=float)
     ap.add_argument("--span", type=float)
     ap.add_argument("--jobs", type=int)
@@ -597,7 +624,8 @@ def row_main(argv):
     plan = json.loads(Path(A.inp).read_text())
     cfg = dict(plan.get(FLAG) or {})
     cfg["enable"] = 1
-    for key, val in (("types", A.types), ("radius_um", A.radius), ("span_um", A.span), ("jobs", A.jobs), ("rounds", A.rounds)):
+    for key, val in (("types", A.types), ("radius_um", A.radius), ("span_um", A.span), ("jobs", A.jobs), ("rounds", A.rounds),
+                     ("restamp_types", A.restamp_types)):
         if val is not None:
             cfg[key] = val
     plan[FLAG] = cfg

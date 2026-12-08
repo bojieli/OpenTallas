@@ -271,3 +271,68 @@ def test_failed_export_is_listed_and_counted(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("OT_STAGE1_STRICT", "TAPREACH_REVERT")
     assert G.tapreach_reverts({}, rv) == "TAPREACH_REVERT 1 type(s): mid"
     assert G.tapreach_reverts({}, {}) is None and G.tapreach_tail({}) == ""
+
+
+def _stale_density(monkeypatch):
+    """a density type whose two stored added taps are numbered from an older density count (kv3_hgi_v5 on the grown die)"""
+    import taps
+    from test_density_added_taps import _base
+    P, base = _base(monkeypatch)
+    n = len(base)
+    P.types["hd"]["clock"]["added_taps"] = [dict(name="clk_t%d" % (n - 3), xy=[352.0, 420.16]),
+                                            dict(name="clk_t%d" % (n - 2), xy=[352.0, 460.16])]
+    taps.density_taps(P, "hd")                                   # the export itself renumbers a contiguous stale run
+    return taps, P, n, P.types["hd"]["clock"]
+
+
+def test_stale_names_default_is_todays_refusal(monkeypatch):
+    import pytest
+    taps, P, n, ck = _stale_density(monkeypatch)
+    nb = TR.append_base(ck, n, False)
+    assert nb == n
+    TR._append_taps(ck, "density", [(352.0, 500.16)], P, "hd", nb)
+    with pytest.raises(ValueError, match="names/order"):
+        taps.density_taps(P, "hd")
+
+
+def test_stale_names_restamp_continues_the_stored_run(monkeypatch):
+    taps, P, n, ck = _stale_density(monkeypatch)
+    nb = TR.append_base(ck, n, True)
+    assert nb == n - 3
+    TR._append_taps(ck, "density", [(352.0, 500.16)], P, "hd", nb)
+    assert [r["name"] for r in ck["added_taps"]] == ["clk_t%d" % (n - 3 + i) for i in range(3)]
+    got = taps.density_taps(P, "hd")
+    assert [r[0] for r in got[n:]] == ["clk_t%d" % (n + i) for i in range(3)]
+
+
+def test_stale_names_restamp_drops_an_illegal_new_tap_by_its_exported_name(monkeypatch):
+    import schema as S
+    taps, P, n, ck = _stale_density(monkeypatch)
+    nb = TR.append_base(ck, n, True)
+    TR._append_taps(ck, "density", [(100.0, 100.0), (352.0, 500.16)], P, "hd", nb)       # first one sits on a hard core
+    monkeypatch.setattr(S, "tap_grid", lambda PQ, tn: taps.density_taps(PQ, tn))
+
+    class R:
+        plan_obj = staticmethod(lambda raw, path: P)
+        _reset_caches = staticmethod(lambda PQ: None)
+
+    rec = {}
+    assert TR._drop_illegal(None, None, "hd", ck, "density", 2, R, rec, nb, n) is None
+    assert [r["xy"] for r in ck["added_taps"]][2] == [352.0, 500.16] and len(ck["added_taps"]) == 3 and rec["dropped_illegal"]
+
+
+def test_restamp_types_reaches_only_the_named_types(tmp_path, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(TR, "_solve_type", lambda raw, p, tn, radius, rounds, RF, span, restamp=False: seen.__setitem__(tn, restamp) or dict(status="unchanged"))
+    for cfg, want in (({}, []), ({"restamp_types": "^mid$"}, ["mid"])):
+        seen.clear()
+        raw = copy.deepcopy(EX)
+        raw[TR.FLAG] = dict({"enable": 1}, **cfg)
+        TR.derive(raw, _plan(tmp_path, raw), tmp_path)
+        assert seen and sorted(t for t, v in seen.items() if v) == want
+    import schema as S
+    raw = copy.deepcopy(EX)
+    out, rep = tmp_path / "o.json", tmp_path / "r.json"
+    assert TR.main(["--row", str(_plan(tmp_path, raw, "i.json")), str(out), str(rep), "--restamp-types", "^mid$"]) == 0
+    got = json.loads(out.read_text())
+    assert got[TR.FLAG] == {"enable": 1, "restamp_types": "^mid$"} and S.validate(got) == []

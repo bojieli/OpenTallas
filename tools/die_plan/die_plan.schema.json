@@ -12680,6 +12680,10 @@
     },
     "types": {
      "type": "string"
+    },
+    "restamp_types": {
+     "type": "string",
+     "minLength": 1
     }
    }
   },
