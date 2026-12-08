@@ -98806,3 +98806,4 @@ P=/srv/opentallas-scratch2/claude/rt/current/tools/autopilot/stage1_fast.py   (u
 - New builds: runners generated from main now call it by themselves (OT_S1_FAST=0 turns it off); stage1_resume.py calls it too.
 - A build already INSIDE cts_post: the remaining balance files not yet read are skipped. If it has sat there for hours, `stage1_resume.py KIT --from cts` is the owner's call (pre_cts is paid again). Never restart a route.
 DONE 17:46: applied to the 185 running wave builds (kit-wave / ot-jobs dirs) on all 7 hosts. Private lane kits NOT touched (owners apply).
+- 2026-12-07 17:47 PST [S81-DISPATCH cong] epyc7 ot_s81sl_kv_leaf__t3 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_kv_leaf__t3.attempt_4.epyc7.1796694074
