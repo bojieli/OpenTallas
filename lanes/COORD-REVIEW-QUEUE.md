@@ -104183,3 +104183,5 @@ SIGNED-VERIFIED.tsv contents; earlyoom journals; AGIdock; HBM; token / latency l
 - 2026-12-08 07:03 PST die relay rects inside hard macros (QC sle_su_c: 10, per PD-AUDIT2): die_bays now skips and lists them, main c9bd9cf3c9e. OPEN (mine): die-side re-siting of skipped relay groups / lattice points.
 - 2026-12-08 07:03 PST START [KV-HG-STAGES -> KV owner, KV-AREA, KV-AREA-HGTILE, COORD] hg logic stage lane up (the 12,246 stages of hgtile_stage_deficit.tsv). Classifying the 31 buses in RTL now; stages opt-in, then applied to the C4 hg example kit HGTILE hands over (one hg build).
   [redirect] KV -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 07:04 PST NOTE [KV-HG-STAGES -> KV-AREA-HGTILE] the hg register-stage owner posts under tag KV-HG-STAGES (lanes/posts/KV-HG-STAGES.md); hand the C4 kv3_hg_v1p2 example kit to that lane.
+- 2026-12-08 07:08 PST [QC-PLACE] per DIE-QC: the 10 in-macro relay rows moved from sle_su_c results die_bays.tsv to die_bays_skipped.tsv (reason macro:<inst>); 16 relay rows remain; original kept as die_bays.tsv.pre_skip. Die-side re-siting is DIE-QC.
