@@ -1018,18 +1018,60 @@ def check_abutted_nets(odb, block, merge=None):
     return st
 
 
-def set_gcell_grid(odb, block, g):
-    """replace the die GRT's gcell grid (DRT reads it from the database) by a g pitch from the die origin"""
+def centered_gcell_axis(lo, hi, pitch):
+    """An algorithm grid whose two cropped edge cells share the remainder."""
+    span = hi - lo
+    if not 0 < span or pitch <= 0:
+        raise ValueError("router grid needs a positive span and pitch")
+    if span <= pitch:
+        return dict(origin=lo, count=1, first=span, last=span)
+    first = (pitch + span % pitch) // 2
+    origin = lo + first - pitch
+    # A grid line exactly on the right boundary is not an extra empty cell.
+    count = (hi - origin + pitch - 1) // pitch
+    last = hi - (origin + (count - 1) * pitch)
+    return dict(origin=origin, count=count, first=first, last=last)
+
+
+def set_gcell_grid(odb, block, g, *, thick_tracks=None):
+    """Replace the GRT algorithm grid. The physical routing tracks are read only."""
     die = block.getDieArea()
     grid = block.getGCellGrid()
     if grid is None:
         grid = odb.dbGCellGrid_create(block)
     grid.resetGrid()                      # clears the patterns and the GRT congestion maps
-    for lo, hi, add in ((die.xMin(), die.xMax(), grid.addGridPatternX), (die.yMin(), die.yMax(), grid.addGridPatternY)):
-        o = (lo // g) * g
-        add(o, (hi - o) // g + 1, g)
+    receipt = None
+    if thick_tracks is not None:
+        g = max(g, 3 * max(thick_tracks[0][0], thick_tracks[1][0]))
+        receipt = dict(pitch=g)
+    for i, (lo, hi, add) in enumerate(((die.xMin(), die.xMax(), grid.addGridPatternX),
+                                       (die.yMin(), die.yMax(), grid.addGridPatternY))):
+        if receipt is None:
+            origin = (lo // g) * g
+            add(origin, (hi - origin) // g + 1, g)
+            continue
+        phase = centered_gcell_axis(lo, hi, g)
+        tracks = thick_tracks[i][1]
+        if not (any(lo < t < lo + phase["first"] for t in tracks)
+                and any(hi - phase["last"] < t < hi for t in tracks)):
+            raise ValueError(f"cropped die region has no thick-layer track in an edge routing cell: axis {i}")
+        add(phase["origin"], phase["count"], g)
+        receipt["xy"[i]] = phase
     if grid.getNumGridPatternsX() != 1 or grid.getNumGridPatternsY() != 1:
         raise SystemExit('DRD_FAIL: the GRT gcell patterns survived the reset')
+    return receipt
+
+
+def thick_edge_tracks(block, layers):
+    """On the current stack M13 is vertically tracked and M12 horizontally tracked."""
+    if top_layer(layers) != "M13":
+        return None
+    vertical = block.findTrackGrid(layers["M13"])
+    horizontal = block.findTrackGrid(layers["M12"])
+    if vertical is None or horizontal is None:
+        raise ValueError("current stack lacks a physical M12 or M13 track grid")
+    return ((vertical.getGridPatternX(0)[2], vertical.getGridX()),
+            (horizontal.getGridPatternY(0)[2], horizontal.getGridY()))
 
 
 def prep():
@@ -1671,7 +1713,7 @@ def cut(db=None, reg=None):
         for s_ in guide_strips((a_, b_, c, d), hdir[ln], g):
             odb.dbGuide_create(n, layers[ln], layers[ln], odb.Rect(*s_), False)
             ng += 1
-    set_gcell_grid(odb, block, g)
+    grid = set_gcell_grid(odb, block, g, thick_tracks=thick_edge_tracks(block, layers))
     print('DRD guides in db', ng, flush=True)
     (out_dir / 'internal_nets.txt').write_text('\n'.join(sorted(internal)) + '\n')
     out = {'win_um': reg['win'], 'region_um': [x0 / dbu, y0 / dbu, x1 / dbu, y1 / dbu], 'dbu': dbu,
@@ -1679,6 +1721,8 @@ def cut(db=None, reg=None):
            'intruders': intr_names[:200], 'n_intruders': len(intr), 'obstructions': nobs,
            'pins_guides': stats, 'pdn_clip': psb, 'nets_removed': ndel, 'region_nets': len(nets_seen),
            'pin_access_above_only': pa, 'hard_bodies': bodies, 'kept_masters': {}}
+    if grid is not None:
+        out['router_gcell_dbu'] = grid
     for i in block.getInsts():
         m = i.getMaster().getName()
         out['kept_masters'][m] = out['kept_masters'].get(m, 0) + 1

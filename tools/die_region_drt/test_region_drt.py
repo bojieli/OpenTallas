@@ -180,3 +180,39 @@ class ClockRule(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_centered_cropped_router_grid_keeps_both_edges_wider_than_a_thick_track_pitch():
+    from region_drt import centered_gcell_axis
+
+    for hi in range(800_000, 802_160):
+        edge = centered_gcell_axis(5400, hi, 2160)
+        assert edge["first"] >= 1080 and edge["last"] >= 1080
+        assert abs(edge["first"] - edge["last"]) <= 1
+        assert edge["origin"] + (edge["count"] - 1) * 2160 + edge["last"] == hi
+    assert centered_gcell_axis(100, 500, 2160) == dict(origin=100, count=1, first=400, last=400)
+
+
+def test_13_layer_tile_router_grid_preserves_physical_track_arrays():
+    from types import SimpleNamespace
+    from region_drt import set_gcell_grid, thick_edge_tracks
+
+    xs = list(range(720, 200_000, 720))
+    ys = list(range(125, 200_000, 720))
+    vertical = SimpleNamespace(getGridPatternX=lambda _: (720, len(xs), 720), getGridX=lambda: xs)
+    horizontal = SimpleNamespace(getGridPatternY=lambda _: (125, len(ys), 720), getGridY=lambda: ys)
+    layers = {"M12": horizontal, "M13": vertical}
+    die = SimpleNamespace(xMin=lambda: 177, yMin=lambda: 123, xMax=lambda: 181_147, yMax=lambda: 180_580)
+    used = {}
+    grid = SimpleNamespace(resetGrid=lambda: used.clear(),
+                           addGridPatternX=lambda *args: used.update(x=args),
+                           addGridPatternY=lambda *args: used.update(y=args),
+                           getNumGridPatternsX=lambda: 1, getNumGridPatternsY=lambda: 1)
+    block = SimpleNamespace(getDieArea=lambda: die, getGCellGrid=lambda: grid, findTrackGrid=lambda layer: layer)
+    tracks = thick_edge_tracks(block, layers)
+    old = xs[:], ys[:]
+    result = set_gcell_grid(None, block, 1350, thick_tracks=tracks)
+    assert result["pitch"] == 2160 and used["x"][2] == used["y"][2] == 2160
+    assert result["x"]["first"] >= 1080 and result["y"]["last"] >= 1080
+    assert (xs, ys) == old
+    assert thick_edge_tracks(block, {"M9": None}) is None
