@@ -105039,3 +105039,5 @@ FAILED [AUTOPILOT d79fcc7399d6] 2026-12-08 09:06:24 PST AUTOPILOT -> KIT-WAVE-3:
 ## 12-08 interim to COORD (LEC/co-sim still running)
 - CONFIRMED: S81 sx_hrow (now by LEC: not equivalent to H8 parents, 12 points, co-sim so_w at sid 9; equivalent to no-H8); S81 cfg7_seq LEF+GDS from stale db; S81 gunit_l5 and hcpost_lane_pr LEFs with pins the netlist lacks. The three view defects need a die-view owner (suggest DIE-S81-KV; not yet messaged).
 - attn_hcore: SUSPECT still; load stage is parent logic (cleared), stub LEF pin-exact; function LEC not finished.
+2026-12-08 09:14 PST [HEAD-BLOCK] hd_lep0N PLACED (epyc13 HEAD-LEP0N13/build2, 3_place.odb 17:05Z): detailed placement legal (check_placement no violations); die clock spots re-reserved except 49 die spots + 13 bays with a fixed cell (ot_bays_skipped.tsv). Now in CTS. (PD-AUDIT2: this database is on epyc13, not epyc14.)
+- 2026-12-08 09:14 PST ALERT NO-ADVANCE s81: 24 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (ot_s81sl_leaf__t75 x3@kit_rtl, col_h9_r1__t1__cl49d7a23e__pvcb813ee7 x3@kit_rtl, col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079 x3@kit_rtl)
