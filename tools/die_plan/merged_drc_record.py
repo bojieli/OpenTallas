@@ -291,6 +291,8 @@ def main(argv=None):
     ap.add_argument("--rom-only-empty", action="store_true",
                     help="require physical interiors for every instantiated non-ROM master, including nested cells")
     ap.add_argument("--static-only", action="store_true")
+    ap.add_argument("--need-all-cores", action="store_true",
+                    help="a logic macro without a layout can never PASS: answer UNVERIFIABLE without running the deck")
     ap.add_argument("--mem-gb", type=int, default=64)
     a = ap.parse_args(argv)
     out = Path(a.out).resolve()
@@ -387,7 +389,7 @@ def main(argv=None):
                    exact="false" if "false" in flags else "unknown" if "unknown" in flags else "true")
         if a.static_only:
             return done("STATIC", why=None)
-        if not chosen:
+        if not chosen or (a.need_all_cores and missing):
             return done("UNVERIFIABLE", why="no matching core layout for %s: regenerate the core GDS from the core DB that built the view"
                         % ", ".join(sorted(missing)))
         if a.def_ and Path(a.def_).is_file():

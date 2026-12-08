@@ -139,7 +139,7 @@ def retry_ready(u, rows, units):
             return False                      # an ERROR is retried by hand (cause unknown), not by the loop
     if not named:
         return False
-    cands = sorted(core_exports(units, set(G.mgd_hard_macros(u["signoff"]))))
+    cands = sorted(core_exports(units, set(G.mgd_hard_macros(u["signoff"])) | named))
     try:
         tried = json.loads((STATE / ("tried-" + u["odb_sha"][:16])).read_text())
     except (OSError, ValueError):
@@ -149,10 +149,24 @@ def retry_ready(u, rows, units):
     return cands != tried                          # the candidate set changed since the last attempt
 
 
+def wanted_masters(u):
+    """the record's hard macros plus every master an earlier row named missing (logic macros nested inside a core)"""
+    return set(G.mgd_hard_macros(u["signoff"])) | set(u.get("nested") or ())
+
+
+def named_missing(rows):
+    out = set()
+    for r in rows:
+        mm = re.search(r"no matching core layout for ([^:]+):", r[6] if len(r) > 6 else "")
+        if mm:
+            out |= {x.strip() for x in mm.group(1).split(",") if x.strip()}
+    return out
+
+
 def note_tried(u, units):
     """remember which core candidates the last run saw, so an unchanged set is not re-run every cycle"""
     STATE.mkdir(parents=True, exist_ok=True)
-    (STATE / ("tried-" + u["odb_sha"][:16])).write_text(json.dumps(sorted(core_exports(units, set(G.mgd_hard_macros(u["signoff"]))))))
+    (STATE / ("tried-" + u["odb_sha"][:16])).write_text(json.dumps(sorted(core_exports(units, wanted_masters(u)))))
 
 
 def tried_unchanged(u, units):
@@ -160,7 +174,7 @@ def tried_unchanged(u, units):
         tried = json.loads((STATE / ("tried-" + u["odb_sha"][:16])).read_text())
     except (OSError, ValueError):
         return False
-    return tried == sorted(core_exports(units, set(G.mgd_hard_macros(u["signoff"]))))
+    return tried == sorted(core_exports(units, wanted_masters(u)))
 
 
 def held(u, text):
@@ -228,6 +242,7 @@ def pending(units, rows, since=G.SINCE, reopen=frozenset()):
             print("MDRC not queued, export has no 6_final.def[.zst]: %s %s %s" % (u["die"], u["element"], u["dir"]), file=sys.stderr)
             continue
         if u["odb_sha"] not in seen:
+            u["nested"] = sorted(named_missing([r for r in rows if r[0] == u["odb_sha"]]))
             seen.add(u["odb_sha"])
             out.append(u)
     return out
@@ -643,7 +658,7 @@ def run_one(u, units):
     missing = [t for t in TOOLS if t != "view_sources.py" and not tool_src(t).is_file()]
     if missing:
         raise SystemExit("merged_drc_queue: runner copy lacks %s (fetch every `tool-files` entry)" % " ".join(missing))
-    macros = set(G.mgd_hard_macros(u["signoff"]))
+    macros = wanted_masters(u)
     push(u["dir"], "%s/rec/%s" % (WORK, name))
     for key, d in core_exports(units, macros).items():
         push(d, "%s/core/%s" % (WORK, key))
@@ -671,7 +686,7 @@ def run_one(u, units):
     # MDRC-FIX 12-06: merged DRC is stage 3 and must not compete with stage-1 routes: normal ot-run priority (the empty
     # OT_RUN_PRIO_ENV also stops ot-run from classing it die-level by name) and OT_HEAVY_STAGE=3 for low container CPU shares
     cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_HEAVY_STAGE=3 OT_MDRC_NET_WITNESS=1 "
-           "python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb %s--cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
+           "python3 -I %s/tool/merged_drc_record.py --need-all-cores --odb %s/6_final.odb %s--cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
            % (HOST, WORK, WORK, base, "--def %s/%s " % (base, dfile) if present(u["dir"], dfile) else "", WORK, WORK, WORK, name, exact))
     # no deadline on the run: dropping the ssh would leave the job running and release the claim
     subprocess.run(SSH + ["-o", "ServerAliveInterval=60", "-o", "ServerAliveCountMax=10", HUB, cmd])
@@ -720,6 +735,9 @@ def main(argv=None):
         return 0
     holds = hub_holds()
     todo = named(units, a.only) if a.only else pending(units, hub_rows(), reopen=reopened(holds))
+    skip = os.environ.get("MDRC_SKIP")       # records another lane judges and publishes itself (regex on <die>__<element>__<sha8>)
+    if skip:
+        todo = [u for u in todo if not re.search(skip, name_of(u))]
     for u in [u for u in todo if held(u, holds)]:
         print("held, not queued:", name_of(u))
         todo.remove(u)

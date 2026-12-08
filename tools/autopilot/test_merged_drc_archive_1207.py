@@ -19,3 +19,9 @@ def test_archived_files_count_as_present(tmp_path, monkeypatch):
 def test_owner_empty_allowed_classes():
     for m in ("ot_s81_pma_rxm", "ot_qkvd_ucie_x64_phy", "ot_rom_64x32_m2"):
         assert G.mgd_hard_macros({"corners": {"tt": {"macro_libs": ["x/%s_tt.lib" % m]}}}) == []
+
+
+def test_masters_named_missing_are_offered():
+    row = ["o", "r", "w", "d", "e", "UNVERIFIABLE", "no matching core layout for leaf_a, leaf_b: these logic cells are empty"]
+    assert Q.named_missing([row]) == {"leaf_a", "leaf_b"}
+    assert Q.wanted_masters(dict(signoff={}, nested=["leaf_a"])) == {"leaf_a"}
