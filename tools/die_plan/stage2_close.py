@@ -149,7 +149,7 @@ def port_setup(c):
     return [e for e, _s in c["setup_fail"] if is_port(e)]
 
 
-def choose(c, rows, unpaid, tried, clock_first=False, can_register=False):
+def choose(c, rows, unpaid, tried, clock_first=False, can_register=False, can_affinity=False):
     """pure: the next step.  tried = steps that already ran without gain (never repeated).  clock_first: rebalance before any pad
     (a pad costs about 4.4 ps of TT setup per ps of FF hold, a clock offset about 1.3)."""
     if c["passed"]:
@@ -158,6 +158,8 @@ def choose(c, rows, unpaid, tried, clock_first=False, can_register=False):
     # (hours each): when it can be run (runner + CTS / GRT database) it goes first
     if can_register and "register" not in tried and any(e not in set(port_setup(c)) for e, _s in c["setup_fail"]):
         return "register"
+    if can_affinity and "affinity" not in tried and c["hold_internal"]:      # a CTS rebuild: before any ECO it would discard
+        return "affinity"
     if port_setup(c):               # a setup end that is an output port: its own wire (and then a relay register), not the clock
         for s in ("port", "portreg"):
             if s not in tried:
@@ -392,6 +394,78 @@ def can_register(kit, base):
         and (HERE / "autoclose_run.sh").is_file()
 
 
+# COORD ruling 12-08: leaf_affinity is off in stage 1 and no ECO can apply it, so a HEAD / QC block that fails internal hold and was
+# built without it gets one CTS rebuild with it, in a private copy (the exported kit is never written)
+AFF_DIE = re.compile(r"^(dp_)?(hd_|cbn_|cbf_|cbx_|cbk|sle_|slw_|slc_|coll_|su_)")
+
+
+def affinity_skipped(design, kit_path, cfg_text, cts_logs):
+    """pure: HEAD / QC block, affinity not asked for in config.mk, and its CTS log shows stage 1 skipped it"""
+    if not (AFF_DIE.match(design) or re.search(r"/(qwen_compute|s81_head)/", str(kit_path))):
+        return False
+    if re.search(r"(?m)^(?:override\s+)?export\s+OT_LEAF_AFFINITY\s*[:?]?=\s*1\s*$", cfg_text):
+        return False
+    return any("STAGE1-FAST skip leaf_affinity.tcl" in t for t in cts_logs)
+
+
+def can_affinity(kit, base, name):
+    kit, gen = Path(kit), Path(kit).parent
+    if not (kit / "config.mk").is_file() or not (Path(base) / "3_place.odb").is_file() or not list(kit.glob("stage1*/signoff.json")):
+        return False
+    if not any((gen / r).is_file() for r in ("run_kit.sh", "run_kit_kv.sh")):
+        return False
+    logs = [f.read_text(errors="replace") for f in kit.glob("run/logs/*/*/base/4_*.log")]
+    return affinity_skipped(name, kit, (kit / "config.mk").read_text(errors="replace"), logs)
+
+
+def own_copy(f):
+    """give a hard-linked file its own inode, so that writing the copy never writes the original"""
+    if f.is_file():
+        data, mode, st = f.read_bytes(), f.stat().st_mode, f.stat()
+        f.unlink()
+        f.write_bytes(data)
+        os.chmod(f, mode | 0o200)
+        os.utime(f, ns=(st.st_atime_ns, st.st_mtime_ns))
+
+
+def affinity_fork(kit, base, launch=True):
+    """a private copy of the kit rebuilt from CTS with OT_LEAF_AFFINITY=1 (stage1_resume.py --stage 2 --mode cts)"""
+    kit, base = Path(kit), Path(base)
+    gen = kit.parent
+    fgen = gen.with_name(gen.name + "__s2aff")
+    fkit = fgen / kit.name
+    if fgen.exists():
+        return {"why": "%s exists (an earlier affinity copy of this kit)" % fgen}
+    fgen.mkdir(parents=True)
+    for f in gen.iterdir():
+        if f.is_file() and f.stat().st_size < (8 << 20):
+            shutil.copy2(f, fgen / f.name)
+    if not link_tree(kit, fkit):
+        return {"why": "copy of the kit failed"}
+    for d in list(fkit.glob("s2*")) + list(fkit.glob("signoff*")) + [fkit / n for n in ("resume.json", "resume_auto_none.json", ".no_stage2", ".resume_from")]:
+        if d.is_dir():
+            shutil.rmtree(d, ignore_errors=True)
+        elif d.exists() and d.suffix != ".py":
+            d.unlink()
+    for n in ("config.mk", "leaf_affinity.tcl", "STAGE1_ADVISORY.log"):
+        own_copy(fkit / n)
+    for f in (fkit / base.relative_to(kit)).iterdir():
+        if f.name.startswith(("4_", "5_", "6_", "route")):
+            f.unlink()
+    for f in fkit.glob("run/logs/*/*/base/*"):
+        if f.name.startswith(("4_", "5_", "6_")):
+            f.unlink()
+    write_baseline(fkit)
+    cmd = [sys.executable, "-I", str(HERE.parent / "autopilot" / "stage1_resume.py"), str(fkit), "--stage", "2", "--mode", "cts",
+           "--from", "cts", "--set", "OT_LEAF_AFFINITY=1", "--launch"]
+    out = {"fork": str(fkit), "cmd": " ".join(cmd)}
+    if launch:
+        log = open(fgen / "s2_affinity_resume.log", "w")
+        subprocess.Popen(["setsid"] + cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=str(fgen))
+        out["launched"] = str(fgen / "s2_affinity_resume.log")
+    return out
+
+
 def acl_iters(tsv):
     """pure-ish: (stage-frame WNS of iteration 0, flops added in total) from the register loop's iters.tsv.  A "rollback" row undoes
     the iteration before it (SIGN-QC-HEAD 12-07: 2169 rolled-back flops were reported as inserted and the unchanged netlist re-routed)."""
@@ -562,15 +636,26 @@ def run(a):
         rec["final"] = summary(cur)
         return finish(5, "NEEDS RTL STAGE: %d half-cycle input ends into landing rings (worst %.1f ps); nothing run, so no padding is redone"
                       % (len(need), rec["needs_rtl_stage"]["worst_ps"]))
-    tried, clock_info, unpaid, failed = set(s for s in ("clock", "pads", "register", "port", "portreg") if s not in steps_allowed), None, [], {}
+    tried, clock_info, unpaid, failed = set(s for s in ("clock", "pads", "register", "port", "portreg", "affinity") if s not in steps_allowed), None, [], {}
     for it in range(a.max_iter):
         rows, unpaid = pad_plan(cur["hold_internal"], tt)
-        step = choose(cur, rows, unpaid, tried, a.clock_first, can_register=can_register(kit, base))
+        step = choose(cur, rows, unpaid, tried, a.clock_first, can_register=can_register(kit, base), can_affinity=can_affinity(kit, base, a.name))
         if step is None:
             break
         d = out / ("i%d_%s" % (it, step))
         st = {"iter": it, "step": step, "before": summary(cur)}
         rec["steps"].append(st)
+        if step == "affinity":
+            tried.add("affinity")
+            st["reroute"] = affinity_fork(kit, base, launch=not a.no_reroute)
+            st["result"] = "leaf affinity: %s" % (st["reroute"].get("launched") and "CTS rebuild started in %s" % st["reroute"]["fork"] or st["reroute"].get("why") or "copy ready, not launched")
+            if st["reroute"].get("launched"):                 # the copy replaces this database: no further ECO on it
+                print("S2CLOSE step", it, step, st["result"], flush=True)
+                rec["steps"].append(st)
+                break
+            failed["affinity"] = st["result"]
+            rec["steps"].append(st)
+            continue
         if step == "register":
             tried.add("register")
             sd = stage_db(base)
@@ -666,7 +751,7 @@ def main(argv=None):
     r.add_argument("--kit", required=True); r.add_argument("--base", required=True); r.add_argument("--name", required=True)
     r.add_argument("--out"); r.add_argument("--first-signoff"); r.add_argument("--max-iter", type=int, default=6)
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
-    r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="port,portreg,clock,pads,register")
+    r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="port,portreg,clock,pads,register,affinity")
     r.add_argument("--sign-image", default="openroad/orfs:latest")
     r.add_argument("--no-docker-check", action="store_true")
     r.add_argument("--no-reroute", action="store_true", help="register step: build the fork but do not start its route")

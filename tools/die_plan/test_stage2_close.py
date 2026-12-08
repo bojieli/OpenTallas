@@ -1,3 +1,4 @@
+import os
 """AUTO-CLOSE 12-06: stage2_close.py (pure planner) + post_route_drv/clk_trim_insert.tcl (pure helpers) + the --insert-tcl runner hook."""
 import shutil
 import subprocess
@@ -600,10 +601,13 @@ def test_signoff_reuses_the_stage1_scan_of_the_same_database(tmp_path):
     odb.write_text("db")
     sha = SO._sha_file(odb)
     (tmp_path / "stage1").mkdir()
-    (tmp_path / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), checks=dict(short_scan=dict(verdict="PASS", shorts=0, odb_sha256=sha)),
+    (tmp_path / "stage1" / "signoff.json").write_text(json.dumps(dict(inputs=dict(odb_sha256=sha), checks=dict(short_scan=dict(verdict="PASS", shorts=0, odb_sha256=sha, macro_pin_landing=dict(rule=2))),
                                                                    pg_connectivity=dict(verdict="PASS"))))
     got = SO.prior_geometry_results(dict(kit=str(tmp_path), odb=str(odb)))
     assert got["short_scan"]["shorts"] == 0 and got["pg_connectivity"]["verdict"] == "PASS"
+    rec = tmp_path / "stage1" / "signoff.json"
+    old = json.loads(rec.read_text()); del old["checks"]["short_scan"]["macro_pin_landing"]; rec.write_text(json.dumps(old))
+    assert "short_scan" not in SO.prior_geometry_results(dict(kit=str(tmp_path), odb=str(odb)))   # a scan from before that rule is run again
     odb.write_text("another db")
     assert SO.prior_geometry_results(dict(kit=str(tmp_path), odb=str(odb))) == {}
 
@@ -725,3 +729,20 @@ def test_register_goes_first_when_it_can_run_and_internal_setup_fails():
     assert S2.choose(c, [], [], set(), can_register=True) == "register"
     assert S2.choose(c, [], [], {"register"}, can_register=True) == "clock"
     assert S2.choose(S2.classify([], {"o_x[1]": -120.0}), [], [], set(), can_register=True) == "port"
+
+
+def test_affinity_rebuild_only_for_head_qc_blocks_that_skipped_it():
+    log = ["STAGE1-FAST skip leaf_affinity.tcl t=1"]
+    assert S2.affinity_skipped("cbn_q00", "/x/k", "export A = 1\n", log)
+    assert not S2.affinity_skipped("col_h9_r1__t1", "/x/k", "", log)
+    assert not S2.affinity_skipped("cbn_q00", "/x/k", "export OT_LEAF_AFFINITY = 1\n", log)
+    assert not S2.affinity_skipped("cbn_q00", "/x/k", "", ["ran affinity"])
+    c = S2.classify([("a/D", "reg", -50.0)], {"a/D": 5.0}) if False else {"passed": False, "setup_fail": [], "hold_internal": [1]}
+    assert S2.choose(c, [("a", 1)], [], set(), can_affinity=True) == "affinity"
+    assert S2.choose(c, [("a", 1)], [], {"affinity"}, can_affinity=True) == "pads"
+
+
+def test_own_copy_breaks_the_hard_link(tmp_path):
+    a = tmp_path / "config.mk"; a.write_text("x\n"); b = tmp_path / "copy.mk"; os.link(a, b)
+    S2.own_copy(b); b.write_text("y\n")
+    assert a.read_text() == "x\n"
