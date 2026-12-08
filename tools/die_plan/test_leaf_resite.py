@@ -275,6 +275,28 @@ class FaceBusDepth(unittest.TestCase):
         self.assertEqual(len(P["partition_types"]["t"]["internal_stations"][-1]["regs_um"]), 1)
 
 
+class MacroOnBand(unittest.TestCase):
+    """t61 12-08: only lanes were checked against the clock landing bands"""
+
+    def _t(self):
+        t = tiny()
+        t["clock"]["band_fixed_um"] = dict(ft=dict(rect_um=[600.0, 600.0, 700.0, 700.0]))
+        return t
+
+    def test_moved_macro_newly_on_a_band_fails(self):
+        base = self._t()
+        t = copy.deepcopy(base)
+        t["hard_cores"][0]["origin_um"] = [400.0, 560.0]
+        self.assertTrue(any(f.startswith("macro_on_band") for f in R.check_type("t", t, base)["fail"]))
+
+    def test_overlap_the_base_had_is_not_new(self):
+        base = self._t()
+        base["hard_cores"][0]["origin_um"] = [400.0, 560.0]
+        t = copy.deepcopy(base)
+        t["hard_cores"][0]["origin_um"] = [404.32, 560.0]
+        self.assertFalse(any(f.startswith("macro_on_band") for f in R.check_type("t", t, base)["fail"]))
+
+
 class FaceBus(unittest.TestCase):
     """REDESIGN-LEAF 12-04: t74 face-bus stations 298 / 299 stood inside a moved vn_b and `move` refused station_in_core"""
     def _t(self):

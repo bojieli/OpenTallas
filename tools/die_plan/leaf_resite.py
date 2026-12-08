@@ -1647,6 +1647,13 @@ def check_type(tn, t, base):
         bands = H.band_rects(t)
         if any(hit(lbox_of(h), r) for n_, h in lanes_of(t).items() if n_ in moved for r in bands):
             fail.append("lane_on_band")
+        # LEAF-REFUSED 12-08 (S81 leaf t61: a moved ve_m sat on the ft2_i landing band, global place "no legal site in reserved band"):
+        # every other moved core too; an overlap the base plan already had is not new
+        old = corebox(base)
+        onb = sorted(n_ for n_, bx in corebox(t).items() if n_ in moved and n_ not in lanes_of(t)
+                     and any(hit(bx, r) and not hit(old[n_], r) for r in bands))
+        if onb:
+            fail.append(f"macro_on_band: {onb[:3]}")
     return dict(type=tn, **{"pass": not fail}, fail=fail, moved=sorted(moved),
                 counts={k: [len(b[k]), len(a[k])] for k in a}, bank_drift_max_um=[round(max(d0.values(), default=0), 1), round(max(d.values(), default=0), 1)])
 
