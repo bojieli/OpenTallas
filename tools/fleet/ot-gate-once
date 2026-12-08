@@ -15,7 +15,7 @@ must be present, else rc 2).  Flags may be `--tree T` or `--tree=T`; the script 
 
 HOW IT WORKS  (1) flock(LOCK_EX|LOCK_NB) on <dir>/<sha1(key)>.lock, dir = --host-lock-dir / $OT_GATE_ONCE_DIR / /var/tmp/ot-gate-once (a per-host directory
 that does not depend on the hub or any lane clone; the child inherits the locked fd, so the lock lives as long as CMD).  (2) cross-host: `ssh -o BatchMode=yes -o
-ConnectTimeout=8 H cat <remote dir>/<hash>.holder` on the build hosts ($OT_GATE_ONCE_HOSTS, default `intel1 epyc7 epyc8 epyc9 epyc10`; remote dir =
+ConnectTimeout=8 H cat <remote dir>/<hash>.holder` on the build hosts ($OT_GATE_ONCE_HOSTS, default `intel2 epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3`; remote dir =
 $OT_GATE_ONCE_REMOTE_DIR or /var/tmp/ot-gate-once) in parallel with a 15 s total budget; an unreachable or slow host is ignored and never blocks.  A holder
 file is JSON {key, host, pid, lane ($OT_LANE), start, cmd}; a holder whose pid is not alive on its host is stale and ignored (the remote command checks kill -0).
 (3) a live holder anywhere -> nothing starts: prints `GATE-ONCE DUP key=K held by HOST pid=P since T lane=L` and exits 75 (EX_TEMPFAIL).  --wait SECONDS polls
@@ -37,7 +37,7 @@ from pathlib import Path
 
 EX_TEMPFAIL = 75
 DEFAULT_DIR = "/var/tmp/ot-gate-once"
-DEFAULT_HOSTS = "intel1 epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3"
+DEFAULT_HOSTS = "intel2 epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3"
 BUDGET_S = 15.0
 KEY_FLAGS = ("die", "plan", "tree", "src", "base")
 
