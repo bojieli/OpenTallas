@@ -343,8 +343,14 @@ def stage_db(base):
 
 
 def acl_iters(tsv):
-    """pure-ish: (stage-frame WNS of iteration 0, flops added in total) from the register loop's iters.tsv"""
-    rows = [r for r in read_tsv(tsv) if r and r[0].lstrip("-").isdigit() and len(r) >= 5]
+    """pure-ish: (stage-frame WNS of iteration 0, flops added in total) from the register loop's iters.tsv.  A "rollback" row undoes
+    the iteration before it (SIGN-QC-HEAD 12-07: 2169 rolled-back flops were reported as inserted and the unchanged netlist re-routed)."""
+    rows = []
+    for r in read_tsv(tsv):
+        if r and r[0] == "rollback" and rows:
+            rows.pop()
+        elif r and r[0].lstrip("-").isdigit() and len(r) >= 5:
+            rows.append(r)
     if not rows:
         return None, 0
     try:

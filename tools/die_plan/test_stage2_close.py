@@ -668,3 +668,9 @@ def test_one_unplaceable_end_is_skipped_not_fatal():
     assert 'OT_HEI skip no_site' in tcl and 'error "OT_HEI no free site' not in tcl
     run = (HERE / "hold_eco_internal_run.py").read_text()
     assert "len(skipped) >= len(supplied)" in run
+
+
+def test_a_rolled_back_register_cut_counts_as_nothing(tmp_path):
+    f = tmp_path / "iters.tsv"
+    f.write_text("iter\twns\ttns\tn_fail\tflops_added\n0\t-81.3\t-464\t6\t0\n1\t-578\t-371169\t1032\t2169\nrollback\t-81.3\t-464\t6\t0\n")
+    assert S2.acl_iters(f) == (-81.3, 0)

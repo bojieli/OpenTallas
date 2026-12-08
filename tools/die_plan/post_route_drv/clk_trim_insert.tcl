@@ -202,7 +202,14 @@ namespace eval ::s2 {
       if {$m eq ""} { set m [master BUFx4_ASAP7_75t_R] }
       if {$m eq ""} { error "S2_NO_DRIVER_CELL" }
       set leaf [$blk findNet [dict get $g leaf]]
-      lassign [cell $m clktrim_[dict get $g id]_drv $leaf [dict get $g cx] [dict get $g cy] $rad] inst onet
+      # SIGN-QC-HEAD / SIGN-S81 12-07: a group without a free site (next to a macro) is that group's problem, not the pass's
+      if {[catch {cell $m clktrim_[dict get $g id]_drv $leaf [dict get $g cx] [dict get $g cy] $rad} made]} {
+        if {![string match S2_NO_SITE* $made]} { error $made }
+        puts "OT_CLKTRIM skip no_site group [dict get $g id] ([dict get $g pin0])"
+        dict set g state MIN-EXCEEDS; dict set g drv ""; dict set g chain {}; dict set g undone_at 0.0
+        lappend G2 $g; continue
+      }
+      lassign $made inst onet
       foreach it [dict get $g its] { $it disconnect; $it connect $onet }
       dict set g drv $inst; dict set g drvnet $onet; dict set g last ""
       lappend G2 $g
@@ -255,7 +262,11 @@ namespace eval ::s2 {
         set head [expr {[llength [dict get $g chain]] ? [lindex [dict get $g chain] 0] : [dict get $g drv]}]
         set hin ""
         foreach it [$head getITerms] { if {[$it isInputSignal] && [[$it getMTerm] getSigType] eq "SIGNAL"} { set hin $it } }
-        lassign [cell [master $c] clktrim_[dict get $g id]_d[llength [dict get $g chain]] $leaf [dict get $g cx] [dict get $g cy] $rad] inst onet
+        if {[catch {cell [master $c] clktrim_[dict get $g id]_d[llength [dict get $g chain]] $leaf [dict get $g cx] [dict get $g cy] $rad} made]} {
+          if {![string match S2_NO_SITE* $made]} { error $made }
+          dict set g state DONE; lappend G2 $g; continue          ;# keeps what it has: undershoot is left to pads
+        }
+        lassign $made inst onet
         $hin disconnect; $hin connect $onet
         dict set g chain [linsert [dict get $g chain] 0 $inst]
         dict set g last [list $c $inst $leaf $onet $mean]
