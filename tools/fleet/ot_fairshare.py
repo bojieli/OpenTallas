@@ -49,7 +49,7 @@ def fleet(ot_run=None):
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
 DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=900, mem_hold_gb=128, mem_release_gb=200, hub_hold_gb=128, hub_release_gb=200,
                 max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2, reserved=[], reserved_threads=96, mem_short_gb=200,
-                resume_max=8, mem_resume_gb=96, hub_resume_gb=96, mem_pause_gb=64, mem_min_running=8, mem_pause_max=6, tiles_clean=[], priority=["drdfull_"],
+                resume_max=8, mem_resume_gb=96, hub_resume_gb=96, mem_pause_gb=64, mem_min_running=8, mem_escape_gb=40, mem_pause_max=6, tiles_clean=[], priority=["drdfull_"],
                 never_pause=["LAYERS-M10M11/kit_", "layers-hg-", "layers-pv-", "/dev/shm/CODEX-X/kit", "signoff.py stage1", "odb_short_scan"])   # OWNER layer test (real kits + pv/hg arms); 40 h near-clean route
 
 TOOL_RE = re.compile(r"(^|/)(openroad|yosys|yosys-abc|klayout|strm2|verilator_bin\w*|cc1plus|cc1|vvp|sta|V[\w]+)( |$)")
@@ -505,12 +505,14 @@ def memory_guard(items, keep, paused, avail_gb, c, hub=False):
                     key=lambda k: (by[k].get("tier", 0), -by[k]["stage"], -by[k]["age"], k))
     allowed = coming[:c["resume_max"]] if avail_gb >= floor else []
     # paused jobs keep their memory: if few jobs are left running nothing will free it, so resume one per tick above the pause floor
-    if not allowed and avail_gb >= c["mem_pause_gb"] and sum(1 for k in keep if k not in paused and not by[k]["idle"]) < c.get("mem_min_running", 0):
+    least = c.get("mem_min_running", 0)
+    active = sum(1 for k in keep if k not in paused and not by[k]["idle"])
+    if not allowed and active < least and avail_gb >= c.get("mem_escape_gb", c["mem_pause_gb"]):
         allowed = coming[:1]
     keep = keep - (set(coming) - set(allowed))
     if avail_gb < c["mem_pause_gb"]:
         running = [by[k] for k in keep if k not in paused and not by[k]["idle"] and not by[k]["locked"]]
-        for j in sorted(running, key=lambda j: (-j.get("tier", 0), j["stage"], j["age"]))[:c["mem_pause_max"]]:
+        for j in sorted(running, key=lambda j: (-j.get("tier", 0), j["stage"], j["age"]))[:max(0, min(c["mem_pause_max"], active - least))]:     # pausing frees nothing: never stall a host
             keep = keep - {j["key"]}
     return keep
 

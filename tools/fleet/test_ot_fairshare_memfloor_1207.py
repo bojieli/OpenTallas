@@ -21,4 +21,13 @@ def test_one_resume_when_few_jobs_run():
 
 def test_below_pause_floor_pauses_and_never_resumes():
     keep = guard(50, 10)
-    assert not {"p1", "p2"} & keep and len(keep) == 10 - F.DEFAULTS["mem_pause_max"]
+    assert not {"p1", "p2"} & keep and len(keep) == F.DEFAULTS["mem_min_running"]
+
+
+def test_pauses_at_most_pause_max_per_tick():
+    assert len(guard(50, 30)) == 30 - F.DEFAULTS["mem_pause_max"]
+
+
+def test_stalled_host_below_pause_floor_still_finishes_something():
+    assert len({"p1", "p2"} & guard(45, 3)) == 1
+    assert not {"p1", "p2"} & guard(35, 3)
