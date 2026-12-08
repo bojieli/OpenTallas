@@ -99923,3 +99923,4 @@ FAILED [AUTOPILOT 415674c10179] 2026-12-07 20:33:10 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc10 kv3_hgi_v1__cl42bc8b12 - stage 0.0 h job 1.2 h: no stage log, cpu idle 0.0 cores, job 1.2 h (hung)
   NO-PROGRESS epyc10 kv3_hgi_v2__cl2862d491 - stage 0.0 h job 2.4 h: no stage log, cpu idle 0.0 cores, job 2.4 h (hung)
   NO-PROGRESS epyc10 col_h9_r2__t1__clce45cab5__pv7a260fc0-route-civil-redfish-3562254-1796661275 - stage 0.0 h job 2.8 h: no stage log, cpu idle 0.0 cores, job 2.8 h (hung)
+- 2026-12-07 20:53 PST HOST-UP epyc14 after 8 min
