@@ -48,3 +48,5 @@
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
 - 2026-12-07 18:46 PST DONE [S81-SVC] ot-run oth-ubuntu-1650390-1796697497 on tolerant-swine: rc=0 after 519 s, ended 18:46:48, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC/s81_svc_lo_dsdv_svc_rs__t2_1207183142/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/svc_lo_dsdv_svc_
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
+- 2026-12-07 18:47 PST DONE [S81-SVC] ot-run oth-ubuntu-2496846-1796697551 on tolerant-swine: rc=0 after 508 s, ended 18:47:31, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC/s81_svc_lo_dsdv_svc_rs__t3_1207183254/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/svc_lo_dsdv_svc_
+  [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
