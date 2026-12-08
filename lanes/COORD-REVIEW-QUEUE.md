@@ -107226,3 +107226,11 @@ FAILED [AUTOPILOT ef071e9ed1c7] 2026-12-08 13:17:15 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 13:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-QC on epyc7 wrote 44 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-08 13:24 PST DIED [HEAD-FIX] ot-run oth-ubuntu-1784936-1796763630 on renewed-glider: rc=2 after 1436 s, ended 21:24:21 env=wave+0, log /srv/opentallas-scratch2/claude/HEAD-FIX/hd_spn_wshim_rx_s/go.log, cmd: --mem 32 --threads 8 --dir /srv/opentallas-scratch2/claude/HEAD-FIX/hd_spn_wshim_rx_s/hd_spn_wshim_rx --hosts epyc9 --no-spill -- env OT_STA | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:511: /work/run/results/asap7/dp_hd_spn_wshim_rx/base/3_5_ | evidence=./run_route.log: [ERROR DPL-0033] detailed placement checks failed during check placement. ./run_route.log: write_db /work/run/results/asap7/dp_hd_spn_wshim_rx/base/3_5_place_dp-failed.odb ./run_route.log: Error: detail_place.tcl, 47 DPL-0033 ./run_route.log: Elapsed time: 0:46.49[h:]min:sec. CPU ti
 - 2026-12-08 13:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81_head owner] s81_head/hd_tile signed but not counted for 106.7 h: missing gate merged-GDS DRC (retired record hd_tile: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
+# UNIT-FAIL 2026-12-08 13:25:01 (hourly; failed systemd user/system units per live host)
+intel2: fail_route.service,qcsignfix-bind-v2a.service,qcsignfix-bind-v2b.service
+epyc7: oth-ubuntu-1021534-1796750682.scope
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
