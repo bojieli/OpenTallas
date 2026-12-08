@@ -104518,3 +104518,4 @@ FAILED [AUTOPILOT 55db5d34e5e5] 2026-12-08 07:26:17 PST AUTOPILOT -> KIT-WAVE-3:
 ## 2026-12-08 07:32 PST COL-FP: FIRST ROUTE ADMITTED: col_h9_r1 clf32cde8d pv387d6579 on epyc14 (unit oth-ubuntu-1712572-1796743761, 07:29; log COL-FP/route_col_h9_r1__t1__clf32cde8d__pv387d6579_epyc14.log). Kit has M9 stack13, die_bays, 8 rom_elem face blockages, cfg7 clk one port. Container currently paused by the thread cap. intel3 was held (42 GB free at 07:21).
 - col_h9_r0_p5 pvc1b82625 and col_h10_r2 clac068e56 (bound rows): generating on epyc14 since 07:25. route_watch.py resubmits any route refused for holds.
 - Note: FIX-LEDGER families: h9_r2 = COL-CREDIT fix6s; h9_r1 = this build; h10_r2 and r0 = mine above.
+- 2026-12-08 07:33 PST [S81-WIDEN-BIND kit watch] FAIL=1 placed=4 placing=1 prep=10  :: leaf__t68[3_2_place_iop.odb FAIL:FAIL_route_make_exit_2:_3_3_place_gp.log:_Error:_global_place.tcl,_5_exact_packed_bank_] 
