@@ -1128,3 +1128,4 @@
 - 2026-12-07 15:56 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 15:33:29 (22 min; no launch or classify meanwhile) running tick started 15:36:00, last mark 'after geom'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
 - 2026-12-07 17:13 PST ALERT NO-ADVANCE s81: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (ot_s81sl_leaf__t32 x2@place, serdes__t16 x2@kit_rtl)
 - 2026-12-07 18:13 PST ALERT NO-ADVANCE s81: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (serdes__t16 x3@kit_rtl, ot_s81sl_leaf__t32 x2@place)
+- 2026-12-07 20:55 PST ALERT NO-ADVANCE s81: 7 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (serdes__t16 x3@kit_rtl, ot_s81sl_leaf__t32 x2@place, ot_s81sl_leaf__t61 x2@kit_rtl)

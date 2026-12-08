@@ -99924,3 +99924,5 @@ FAILED [AUTOPILOT 415674c10179] 2026-12-07 20:33:10 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc10 kv3_hgi_v2__cl2862d491 - stage 0.0 h job 2.4 h: no stage log, cpu idle 0.0 cores, job 2.4 h (hung)
   NO-PROGRESS epyc10 col_h9_r2__t1__clce45cab5__pv7a260fc0-route-civil-redfish-3562254-1796661275 - stage 0.0 h job 2.8 h: no stage log, cpu idle 0.0 cores, job 2.8 h (hung)
 - 2026-12-07 20:53 PST HOST-UP epyc14 after 8 min
+- 2026-12-07 20:55 PST ALERT NO-ADVANCE s81: 7 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (serdes__t16 x3@kit_rtl, ot_s81sl_leaf__t32 x2@place, ot_s81sl_leaf__t61 x2@kit_rtl)
+- 2026-12-07 20:56 PST MEASURED: filled-nk decks crawl (13-35% of a core per klayout, stage-3 cpu-shares 128, 5 of 10 containers paused); asked FLEET to exempt them. cbx89 stage 2 moved to epyc14 (SIGN-QC-HEAD/cbx89) after 3 ECO-route memory kills on epyc8; cl94 ECO route killed twice on epyc9.
