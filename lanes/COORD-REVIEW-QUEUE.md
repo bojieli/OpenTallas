@@ -101353,3 +101353,4 @@ memory items (REVIEW-R22 section 4) (1): epyc13 LAYERS2 ladder lep0N kitM11 18.3
   - intel2 pid 2989191 192 h lane MERGED-DRC (last post 16 h ago): bash -c until grep -qE 'BATCH_DONE static|NOT RUN:|RAN on|ot-heavy: admitted' /srv/opentallas-scratch2/claude/
   - intel2 pid 142543 192 h lane S81-COREGDS (last post 189 h ago): bash -c while ! grep -qE 'LIB_DONE|VIEWS_DONE|Traceback|Error ' /srv/opentallas-scratch2/claude/S81-COREGDS/ru
   - intel2 pid 1085595 192 h lane MERGED-DRC (last post 16 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
+- 2026-12-08 01:17 PST DONE 01:17 hourly: 632 any / 510 current (+1 / +1 vs 00:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
