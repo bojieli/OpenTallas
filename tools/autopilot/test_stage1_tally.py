@@ -31,7 +31,7 @@ def test_basis_private_outline_and_remaining():
     assert (rows["c"]["stage1"], rows["c"]["signed"]) == ("no", "no") and rows["c"]["blocker"].startswith("PROVISIONAL")
     assert (rows["d"]["basis"], rows["d"]["outline"]) == (S.EVIDENCE, "PRIVATE-OUTLINE")
     assert (rows["core_x"]["basis"], rows["core_x"]["outline"]) == (S.EVIDENCE, "")
-    assert (rows["b"]["stage1"], rows["b"]["stage"], rows["b"]["blocker"], rows["b"]["owner"]) == ("no", "grt", "K1", "KV")
+    assert (rows["b"]["stage1"], rows["b"]["stage"], rows["b"]["blocker"], rows["b"]["owner"]) == ("no", "grt", "K1", "KV-DISPATCH")
     t = S.summary(rows.values())["KV"]
     assert (t["units"], t["stage1"], t["unsigned_stage1"], t["private"], t["remaining"]) == (5, 3, 2, 1, 2)
     assert "Non-HBM units without stage 1: 2" in S.replication_text(list(rows.values()), "s")
