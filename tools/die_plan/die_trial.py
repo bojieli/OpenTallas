@@ -6807,6 +6807,11 @@ def clock_bay_body():
     return clock_bay_legal.BODY
 
 
+def clock_bay_body_nm():
+    import clock_free_bays as FB
+    return FB.BODY_W, FB.ROW
+
+
 def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
     """--bay-openings (CLKBAY): open each mapped type's stand-in abstract at the bays its die clock cells use, and only
     there (clock_bay_openings: what the bay map proves free); the real block metal is added after the cut.  raw {type:
@@ -6877,6 +6882,20 @@ def bay_openings_apply(P, out, smod, raw, block_metal, merge_nm, rec):
                                    die_cell_map_sha256=hashlib.sha256(Path(fm.path).read_bytes()).hexdigest())),
                                 map_sha256=hashlib.sha256(Path(m.path).read_bytes()).hexdigest(), **bm.get(tn, {}))
         rec.setdefault(tn, {})["bay_openings"] = dict(bays=len(bays))
+    # R22: a type with no routed database (stand-in abstract, no map) holds no real metal: open it at its die cells
+    stand = defaultdict(set)
+    for cell, (x, y) in tree["sites"].items():
+        n = parts.at(x, y)
+        tn = None if n is None else P.parts[n]["type"]
+        if tn is not None and tn not in BAY_MAPS and rec.get(tn, {}).get("source") == "plan abstract" and tn in raw:
+            u, v = parts.to_type_ll(n, x, y)
+            stand[tn].add((round(u * 1000), round(v * 1000)))
+    W_, H_ = clock_bay_body_nm()
+    for tn, at in sorted(stand.items()):
+        boxes = [(a, b, a + W_, b + H_) for a, b in sorted(at)]
+        txt, _st = BO.open_lef(raw[tn], {L: boxes for L in BO.BODY_LAYERS + BO.COLUMN_LAYERS})
+        (Path(out) / "abstracts" / f"{smod[tn]}.lef").write_text(block_metal_obs(block_metal, tn, txt, {}, merge_nm))
+    rep["standin_openings"] = {tn: len(v) for tn, v in sorted(stand.items())}
     tot = defaultdict(int)
     for r in rep["types"].values():
         for k in ("bays", "two", "one", "none", "body_blocked"):
@@ -6985,6 +7004,7 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
                 found = set(re.findall(r'^\s*PIN\s+(\S+)',txt,re.M))
                 if expected-found:
                     raise ValueError(f'{tn}: closed view omits landing pins: {sorted(expected-found)[:8]}')
+            raw_abs[tn] = txt          # --bay-openings opens a real view too, only where its map proves it free
             txt = block_metal_obs(block_metal, tn, txt, ab, block_metal_merge_nm)
             (out / "abstracts" / f"{smod[tn]}.lef").write_text(txt)
             ab.setdefault(tn, {}).update(source="closed view", path=str(v))

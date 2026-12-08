@@ -16,7 +16,7 @@ import re
 from collections import defaultdict
 
 BODY_LAYERS = ("M1", "M2")
-COLUMN_LAYERS = ("M3", "M4", "M5", "M6", "M7", "M8", "M9")
+COLUMN_LAYERS = tuple(f"M{i}" for i in range(3, 15))          # R22: up to the M13 / M14 die clock
 MERGE_GAP_NM = 20000
 
 

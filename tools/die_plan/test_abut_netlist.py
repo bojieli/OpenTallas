@@ -170,7 +170,7 @@ def test_reset_parent_difference_is_advisory_only_for_reset_pins(monkeypatch):
     import pytest
     monkeypatch.delenv("OT_LATENCY_STRICT", raising=False)
     rep = dict(verdict="FAIL", mismatches={"route_pair_not_one_bound_net": 1},
-               mismatch_examples={"route_pair_not_one_bound_net": [["a.arst_n", "b.rst_o_0[0]", "x", "None"]]})
+               mismatch_examples={"route_pair_not_one_bound_net": [["sl_E1_a.arst_n", "sl_E1_b.rst_o_0[0]", "x", "None"]]})
     assert AN.require(rep) is rep
     monkeypatch.setenv("OT_LATENCY_STRICT", "1")
     with pytest.raises(AN.AbutMismatch):

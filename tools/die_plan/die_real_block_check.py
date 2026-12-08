@@ -743,6 +743,7 @@ def run():
     out["verdict"], out["reasons"] = verdict(masters, die_level)
     json.dump(out, open(env["OUT"], "w"), indent=1)
     print("DIE_REAL_BLOCK_CHECK", out["verdict"], len(out["reasons"]), "reasons")
+    return out["verdict"]
 
 
 def main(argv):
@@ -754,11 +755,11 @@ def main(argv):
     if "DIE_ODB" not in os.environ:
         print(__doc__)
         return 2
-    run()
-    return 0
+    return 0 if run() == "PASS" else 1
 
 
 if __name__ == "__main__":
     rc = main(getattr(sys, "argv", [""]))
     if rc:
-        sys.exit(rc)
+        sys.stdout.flush()
+        os._exit(rc)                       # sys.exit is swallowed by `openroad -python -exit`

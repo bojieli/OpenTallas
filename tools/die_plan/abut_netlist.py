@@ -509,7 +509,12 @@ def reset_parent_only(rep):
         return False
     ex = rep["mismatch_examples"]["route_pair_not_one_bound_net"]
     return len(ex) == bad["route_pair_not_one_bound_net"] and all(
-        _RESET_PIN.search(e[0]) and _RESET_PIN.search(e[1]) for e in ex)
+        _RESET_PIN.search(e[0]) and _RESET_PIN.search(e[1]) and _cluster(e[0]) == _cluster(e[1]) for e in ex)
+
+
+def _cluster(pin):
+    """instance name without its last _part: sl_E1_ctl.arst_n -> sl_E1"""
+    return pin.split(".", 1)[0].rsplit("_", 1)[0]
 
 
 def require(rep):
