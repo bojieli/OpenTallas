@@ -106746,3 +106746,5 @@ epyc9: ok
 epyc10: ok
 epyc13: oth-ubuntu-1006418-1796754231.scope
 epyc14: ok
+- 2026-12-08 12:25 PST counted-record redo: 60 counted DBs fetched (hash-checked), the 2 others exist in the archive (coll_ft__cla4a25d77 under Qwen_ROM/, slw_fe_v1__clfe325744__cl08d14f0d plain dir without MANIFEST: viewpull misses both layouts, fix needed). Rebuilding views + pin maps (epyc9 DIE-QC/counted); per-type counted-vs-used pin comparison (epyc9 DIE-QC/cmpdb). Then kit8. epyc13 data copied to epyc9 DIE-QC/from13.
+- 2026-12-08 12:25 PST [QC-STAGE] st_b run-item ended: {"stage":"place","verdict":"FAIL"}
