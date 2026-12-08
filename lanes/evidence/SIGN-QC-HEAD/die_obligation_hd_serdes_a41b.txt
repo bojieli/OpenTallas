@@ -2,4 +2,4 @@ PER-RECORD RULING (COORD 12-08): s81_head hd_serdes__ax_a41b4bf960 (db a41b4bf96
 DIE OBLIGATION C-PG-DIE-TIE-HDSERDES-VSS (owner DIE-ASSEMBLY): the die ties both VSS terminal groups of every hd_serdes instance; re-proved on every counted die cut; the die FAILS if it fails. Last proof: 12-08 on the current strict die PG database, 12/12 instances (529 + 334 M7 rects each), 77,523 supply rects 0 unconnected, 5 injected disconnects detected (DIE-ASSEMBLY).
 NOTE dead VDD metal: 26 floating VDD special-wire shapes in 14 components (M3/M4/M6, 0.82 um2), touching 0 pins and 0 signal shapes, 0 open supply terminals; present identically in counted 3c080a4803. No re-harden (COORD agreed).
 Record state: SIGNED; checks.pg_connectivity REPORT (measurement FAIL: split VSS grid + the stubs). Merged DRC PASS (ROM/SRAM macros empty = not checked).
-Pins-only scan: PENDING
+Pins-only scan: PASS 2026-12-08 13:05 PST, shorts 0, short pairs 0, macro overlaps 0, 5101 block pin shapes (epyc7 copy sha equal to a41b4bf960df): condition met. Result in lanes/evidence/LAYERS2/pinsweep/results/a41b4bf960df73af4eda6d1c11d0f8ee62e8b5646755ef23d2683578f2cdc3c1.json

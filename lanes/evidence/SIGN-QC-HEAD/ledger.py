@@ -29,15 +29,15 @@ for r in R:
     if r["mdrc_recheck"]:
         marks.append("MDRC-RECHECK"); checks.append("merged DRC re-check on current deck"); owners.append("MDRC-CORES"); etas.append("12-08 16:00-21:00 (its estimate)")
     if r["layout_replace"]:
-        marks.append("REPLACE-LAYOUT"); checks.append("rebuild: " + r["layout_replace"][:70]); owners.append("QC-PLACE/HEAD-FIX (counted until replaced)"); etas.append("none")
+        marks.append("REPLACE-LAYOUT"); checks.append("rebuild: " + r["layout_replace"][:70]); owners.append(("QC-PLACE" if r["die"] == "QC" else "HEAD-FIX") + " (counted with mark; unsigned units first)"); etas.append("none")
     if r["old_stack"] == "yes":
         marks.append("OLD-STACK"); checks.append("re-route below M10"); owners.append("HEAD-BLOCK"); etas.append("with its rebuild")
     if r["die_obligation"]:
         marks.append("DIE-OBLIGATION"); checks.append("die check must close: " + r["die_obligation"][:60]); owners.append("DIE-QC/DIE-ASSEMBLY"); etas.append("at die cut")
     if marks and r["equivalence"] == "PENDING":
-        marks.append("EQUIV-PENDING"); checks.append("equivalence (not a closure gate)"); owners.append("unassigned"); etas.append("none")
+        marks.append("EQUIV-PENDING"); checks.append("equivalence (pending does not remove sign-off; NOT-EQUIVALENT does)"); owners.append("EQUIV-HEADQC"); etas.append("none")
     elif not marks and r["equivalence"] == "PENDING":
-        marks.append("EQUIV-PENDING-ONLY"); checks.append("equivalence (not a closure gate)"); owners.append("unassigned"); etas.append("none")
+        marks.append("EQUIV-PENDING-ONLY"); checks.append("equivalence (pending does not remove sign-off; NOT-EQUIVALENT does)"); owners.append("EQUIV-HEADQC"); etas.append("none")
     if marks: out.append((r["die"], r["unit"], r["signed"], ",".join(marks), " | ".join(checks), " | ".join(owners), " | ".join(etas)))
 out.sort(key=lambda x: (x[2] == "yes", x[3] == "EQUIV-PENDING-ONLY", x[0], x[1]))
 stamp = time.strftime("%Y-%m-%d %H:%M")
