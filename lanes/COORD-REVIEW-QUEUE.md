@@ -103759,3 +103759,4 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-08 06:25 PST DIED [COL-CREDIT] ot-run oth-ubuntu-70315-1796739663 on tolerant-swine: rc=3 after 282 s, ended 06:25:43, log /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/proof_fef_win3.log, cmd: --mem 48 --threads 16 --hosts intel3 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/proof_fef_win3 -- docker run --rm -m 90g -u 1000: | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./apply.log: AttributeError: 'str' object has no attribute 'getString' | evidence=./apply.log: Components of this program may be licensed under more restrictive licenses which must be honored. ./apply.log: CFG7WIN 11s loaded ./apply.log: Traceback (most recent call last): ./apply.log: File "/t/cfg7_win.py", line 99, in <module> ./apply.log: layer = tech.findLayer(dec.getLayer().g
