@@ -1,0 +1,423 @@
+{
+  "kv3_hg": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hg_v1__r889141819": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hg_v1__r88f4bfb40": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hg_v1__r8dffc461a": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hg_v1p2": {
+    "role": "stand-in",
+    "reason": "superseded technology in OLD-STACK.tsv"
+  },
+  "kv3_hg_v1p3__r81da466fe": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hg_v1p3__r838481cd7": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hg_v1p3__r8c662a835": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hg_v1p4": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hg_v1p5": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hg_v1p6": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hg_v3": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hgi": {
+    "role": "stand-in",
+    "reason": "counted record has no display LEF"
+  },
+  "kv3_hgi_v1__cl141fc26e": {
+    "role": "stand-in",
+    "reason": "superseded technology in OLD-STACK.tsv"
+  },
+  "kv3_hgi_v1__cl42bc8b12": {
+    "role": "stand-in",
+    "reason": "superseded technology in OLD-STACK.tsv"
+  },
+  "kv3_hgi_v2__cl2862d491": {
+    "role": "stand-in",
+    "reason": "superseded technology in OLD-STACK.tsv"
+  },
+  "kv3_hgi_v2__cle0015330": {
+    "role": "stand-in",
+    "reason": "superseded technology in OLD-STACK.tsv"
+  },
+  "kv3_hgi_v3": {
+    "role": "stand-in",
+    "reason": "superseded technology in OLD-STACK.tsv"
+  },
+  "kv3_hgi_v4": {
+    "role": "stand-in",
+    "reason": "superseded technology in OLD-STACK.tsv"
+  },
+  "kv3_hgi_v5": {
+    "role": "stand-in",
+    "reason": "superseded technology in OLD-STACK.tsv"
+  },
+  "kv3_hgi_v6": {
+    "role": "stand-in",
+    "reason": "superseded technology in OLD-STACK.tsv"
+  },
+  "kv3_hgi_v7": {
+    "role": "stand-in",
+    "reason": "superseded technology in OLD-STACK.tsv"
+  },
+  "kv3_hgi_v8": {
+    "role": "stand-in",
+    "reason": "superseded technology in OLD-STACK.tsv"
+  },
+  "kv3_hroot": {
+    "role": "stand-in",
+    "reason": "held by COUNT-DO-NOT-COUNT.tsv"
+  },
+  "kv3_hub_C": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hub_Ei": {
+    "role": "stand-in",
+    "reason": "held by COUNT-DO-NOT-COUNT.tsv"
+  },
+  "kv3_hub_Eo": {
+    "role": "routed view",
+    "record": "kv3_hub_Eo__ax_49e6b9e631",
+    "archive_dir": "qwen_kvsys/kv3_hub_Eo__ax_49e6b9e631",
+    "record_sha256": "195118c1b3e65cf02e4cd39b141eee6c3b7640eae4f3f9c811c17419addaaada",
+    "odb_sha256": "49e6b9e631df7b1cb05ca694b56f9093cac23111859fe39a0644dd07ded0963a",
+    "bytes": 2797952,
+    "outline_um": [
+      1278.72,
+      1676.16
+    ],
+    "lef_sha256": "bcf952794e90ab2e13927ade9d26e86732298b90d337a3d0a64a69a56a46b871",
+    "pulled": "2026-12-08T22:04:50Z",
+    "clock_bay_map": "exact ODB"
+  },
+  "kv3_hub_Wi": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_hub_Wo": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_io_cor": {
+    "role": "stand-in",
+    "reason": "held by COUNT-DO-NOT-COUNT.tsv"
+  },
+  "kv3_io_cor_v1": {
+    "role": "stand-in",
+    "reason": "held by COUNT-DO-NOT-COUNT.tsv"
+  },
+  "kv3_io_ft": {
+    "role": "stand-in",
+    "reason": "counted record has no display LEF"
+  },
+  "kv3_io_ft_v1": {
+    "role": "stand-in",
+    "reason": "held by COUNT-DO-NOT-COUNT.tsv"
+  },
+  "kv3_pc__cl254f2e73__r872e39b5a": {
+    "role": "stand-in",
+    "reason": "held by COUNT-DO-NOT-COUNT.tsv"
+  },
+  "kv3_pc__cl254f2e73__r8b421e514": {
+    "role": "stand-in",
+    "reason": "held by COUNT-DO-NOT-COUNT.tsv"
+  },
+  "kv3_pc__cl5a95b461__r85c02c25c": {
+    "role": "stand-in",
+    "reason": "held by COUNT-DO-NOT-COUNT.tsv"
+  },
+  "kv3_pc__cl5a95b461__r882954158": {
+    "role": "stand-in",
+    "reason": "held by COUNT-DO-NOT-COUNT.tsv"
+  },
+  "kv3_pc_v1__cl23f6a148": {
+    "role": "stand-in",
+    "reason": "held by COUNT-DO-NOT-COUNT.tsv"
+  },
+  "kv3_pc_v1__cl4ea58a5c__r828e1c2a5": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl4ea58a5c__r84d0332e1": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl4ea58a5c__r877307f5d": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl4ea58a5c__r884969661": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl4ea58a5c__r8afe1e027": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl4ea58a5c__r8c9cba7ae": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl4ea58a5c__r8ef700d7c": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl7f648944__r817e6c402": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl7f648944__r825eb3cd0": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl7f648944__r8422a4b86": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl7f648944__r87bd89c1f": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl7f648944__r8898d69cf": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl7f648944__r8b2213035": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl7f648944__r8c6505067": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl7f648944__r8d9b5d53e": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl7f648944__r8e08b358d": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl7f648944__r8e7d31598": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v1__cl7f648944__r8f64f1de3": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pc_v3": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_phy": {
+    "role": "stand-in",
+    "reason": "counted record has no display LEF"
+  },
+  "kv3_phy_v1": {
+    "role": "routed view",
+    "record": "kv3_phy_v1__ax_aedd76dfea",
+    "archive_dir": "qwen_kvsys/kv3_phy_v1__ax_aedd76dfea",
+    "record_sha256": "3fbc6ae7893c8cdd64fc8c16c833b6486d96577726d88f9dcd66354d2c71460f",
+    "odb_sha256": "aedd76dfead60b6e5bc0cdf65936718541efced1d996535f69604605d75b202a",
+    "bytes": 453918,
+    "outline_um": [
+      864.0,
+      1520.64
+    ],
+    "lef_sha256": "435461c5242d41e792d6419bba4a069eef66321a2da8e3ffb5051b9fc44690a5",
+    "pulled": "2026-12-08T22:04:51Z",
+    "clock_bay_map": "exact ODB"
+  },
+  "kv3_pv": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v1": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v12": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v12e": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v1e": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v1n": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v2": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v2e": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v2n": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v2ne": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v3": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v3e": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v3n": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v3ne": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v4": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v4e": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v4n": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v4ne": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v5": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v5e": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v5n": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v5ne": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v6": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v6e": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v6n": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v6ne": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v7": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v7e": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v8": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pv_v8e": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_pve": {
+    "role": "stand-in",
+    "reason": "no counted record in the tally"
+  },
+  "kv3_sys_SD": {
+    "role": "routed view",
+    "record": "kv3_sys_SD__ax_19eca0f83f",
+    "archive_dir": "qwen_kvsys/kv3_sys_SD__ax_19eca0f83f",
+    "record_sha256": "427a33134c0a03ffdbfcf8a9d9f7a62c7be617824fcdda9b92172f01ec23aaec",
+    "odb_sha256": "19eca0f83f6ffa02a74e2a1deceb9e54329f609564fe126b8f986abbb33435e7",
+    "bytes": 1010157,
+    "outline_um": [
+      2090.88,
+      1036.8
+    ],
+    "lef_sha256": "f0226c8734a9fed23012b02163a755350d649d70b36d2109e1804f5f533b90e4",
+    "pulled": "2026-12-08T22:04:52Z",
+    "clock_bay_map": "exact ODB"
+  },
+  "kv3_sys_SD_v1": {
+    "role": "routed view",
+    "record": "kv3_sys_SD_v1__ax_6cc7338aae",
+    "archive_dir": "qwen_kvsys/kv3_sys_SD_v1__ax_6cc7338aae",
+    "record_sha256": "6c7515ab2573cdcf39260f8ab6dbef95c44be4cddb93cbb5eafdbb328da8eebd",
+    "odb_sha256": "6cc7338aae978b2efe7fd95319149c9ad62e5c6c56abff7701c76f11e98e6e58",
+    "bytes": 952238,
+    "outline_um": [
+      2116.8,
+      1036.8
+    ],
+    "lef_sha256": "1167d8bc55684ac8ffd40f13589acb51d77ca697d6f1f2e9328aa9e01f7c94c8",
+    "pulled": "2026-12-08T22:04:53Z",
+    "clock_bay_map": "exact ODB"
+  },
+  "kv3_sys_c": {
+    "role": "routed view",
+    "record_sha256": "9237da85c3526dcad00a1c781ffc96710ceea6ff0c4bdd35fccaefec4bbb449c",
+    "odb_sha256": "f948c5ee885352a71d6d667bcb92ba2effbe66c2516a4bf97420974536ddfb5a",
+    "archive_dir": "qwen_kvsys/kv3_sys_c__ax_f948c5ee88",
+    "source": "DIE-S81-KV countedgen.otrun.log regenerated abstract",
+    "lef_sha256": "f1f5d50b66e30a32c91eeccf9de0a979eec536b6ebba49e02be6e0ed715781b7",
+    "clock_bay_map": "exact ODB"
+  }
+}

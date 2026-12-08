@@ -1,0 +1,8 @@
+ot-run: epyc8          admits   121 GB (avail 260, reserve 0, fresh 0, peak 427.2, headroom 0, waiters 2/199 GB, oldest 24.9 h) load 197/96 running 52 disk 1742 GB 
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/65d27bcfd879 (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-53406-1796767995 after 1 s
+COLLECTOR DIE-S81-KV/kv-v8-eligible2/plan_kvdie_gP1c_eligible.json | over405 178 types 12 max 2438 | coverage: checked 91 of 93 types (no tree 0, hard tree 2, no sources 0) | outline-changed types 0 with over405 0
+kit start 2026-12-08T22:13:23Z
+kit done 2026-12-08T22:30:49Z
+ot-run: RAN on epyc8 (unit oth-ubuntu-53406-1796767995): exit 0
