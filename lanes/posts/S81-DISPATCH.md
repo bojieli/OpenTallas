@@ -177,3 +177,5 @@
 - 2026-12-07 15:15 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t66 attempt_4: class=CHANNEL row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t66.attempt_4.epyc8.1796685115
 - 2026-12-07 15:15 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t9 attempt_3: class=CHANNEL row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t9.attempt_3.epyc8.1796685138
 - 2026-12-07 15:56 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t67 attempt_4: class=OTHER-FAIL[FAIL_route make exit 21 (see run_route.log)] row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t67.attempt_4.epyc9.1796687404
+- 2026-12-07 16:16 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t39 attempt_7: class=CHANNEL row_written=True evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t39.attempt_7.epyc8.1796688357
+- 2026-12-07 16:16 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t3 attempt_4: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t3.attempt_4.epyc13.1796688710
