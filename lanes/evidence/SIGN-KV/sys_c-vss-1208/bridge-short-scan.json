@@ -1,0 +1,139 @@
+{
+ "schema": "opentallas.odb_short_scan.v1",
+ "shapes": 205069626,
+ "shorts": 0,
+ "short_pairs": 0,
+ "macro_overlaps": 0,
+ "macro_pin_cover": 0,
+ "per_layer": {
+  "M7": {
+   "shapes": 198246,
+   "net": 0,
+   "macro": 0
+  },
+  "M5": {
+   "shapes": 1881697,
+   "net": 0,
+   "macro": 0
+  },
+  "M4": {
+   "shapes": 3666671,
+   "net": 0,
+   "macro": 0
+  },
+  "M6": {
+   "shapes": 463534,
+   "net": 0,
+   "macro": 0
+  },
+  "M3": {
+   "shapes": 6864940,
+   "net": 0,
+   "macro": 0
+  },
+  "M1": {
+   "shapes": 13853840,
+   "net": 0,
+   "macro": 0
+  },
+  "M2": {
+   "shapes": 4242259,
+   "net": 0,
+   "macro": 0
+  },
+  "V1": {
+   "shapes": 161480205,
+   "net": 0,
+   "macro": 0
+  },
+  "V2": {
+   "shapes": 5415710,
+   "net": 0,
+   "macro": 0
+  },
+  "V3": {
+   "shapes": 3166841,
+   "net": 0,
+   "macro": 0
+  },
+  "V4": {
+   "shapes": 2856754,
+   "net": 0,
+   "macro": 0
+  },
+  "V5": {
+   "shapes": 418458,
+   "net": 0,
+   "macro": 0
+  },
+  "V6": {
+   "shapes": 512268,
+   "net": 0,
+   "macro": 0
+  },
+  "M8": {
+   "shapes": 30006,
+   "net": 0,
+   "macro": 0
+  },
+  "V7": {
+   "shapes": 18197,
+   "net": 0,
+   "macro": 0
+  }
+ },
+ "sites": [],
+ "macro_sites": [],
+ "truncated": false,
+ "block": "kv3_sys_c_part",
+ "db": "/input.odb",
+ "source": "odb",
+ "stats": {
+  "nets": 263993,
+  "wired": 263776,
+  "fixed_wired": 0,
+  "special": 3,
+  "macros": 6,
+  "block_pin_shapes": 7345,
+  "die_um": [
+   2160.0,
+   1036.8
+  ],
+  "cell_insts": 5495992,
+  "cell_pin_shapes": 13162551,
+  "macro_pin_shapes": 5294,
+  "macro_obs_shapes": 25,
+  "instance_pins": true,
+  "macro_pin_landing": {
+   "rule": 2,
+   "checked": 0,
+   "open_on_suspect": 0,
+   "first": [],
+   "macro_masters": 3,
+   "suspect_masters": 0,
+   "macro_connections": 4211
+  },
+  "wire_layers": {
+   "M1": 263776,
+   "M2": 263776,
+   "M3": 239951,
+   "M4": 98539,
+   "M5": 52201,
+   "M6": 29426,
+   "M7": 12047,
+   "M8": 6116
+  },
+  "tech_top": 9,
+  "tech_pitch_nm": {},
+  "pin_layers": [
+   "M4",
+   "M5",
+   "M6",
+   "M7"
+  ]
+ },
+ "load_s": 610.1,
+ "scan_s": 872.8,
+ "unrouted": null,
+ "allow_unrouted": false
+}
