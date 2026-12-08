@@ -1,16 +1,4 @@
 time	host	lane	mode	targets	rc	waited_s	timeout	ended
-2026-12-01 05:37:26	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t3_1201011711/gen/serdes__t3:cts	124	1850	yes	-
-2026-12-01 05:40:44	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t13_1201010920/gen/serdes__t13:cts	124	1851	yes	-
-2026-12-01 05:40:57	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t15__cla3d02796_1201011215/gen/serdes__t15__cla3d02796:cts	124	1850	yes	-
-2026-12-01 05:44:01	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t1__clfe1f0815_1201011513/gen/serdes__t1__clfe1f0815:cts	0	1604	no	-
-2026-12-01 05:44:53	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t13_1201010920/gen/serdes__t13:cts	0	248	no	-
-2026-12-01 05:47:35	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t2_1201011611/gen/serdes__t2:grt	124	1851	yes	-
-2026-12-01 05:48:00	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t4_1201011818/gen/serdes__t4:cts	124	1851	yes	-
-2026-12-01 05:49:48	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t12_1201010713/gen/serdes__t12:grt	124	1851	yes	-
-2026-12-01 05:53:10	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t4_1201011818/gen/serdes__t4:cts	0	310	no	-
-2026-12-01 05:57:00	tolerant-swine	S81-OWNERLESS	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/formg2hp_own_1130/private/S81-OWNERLESS/iqf__t1_1130225423/gen/iqf__t1:route	124	1812	yes	-
-2026-12-01 05:58:02	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t1__clb45db5be_1201011416/gen/serdes__t1__clb45db5be:grt	124	1850	yes	-
-2026-12-01 05:58:44	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t14_1201011017/gen/serdes__t14:grt	124	1850	yes	-
 2026-12-01 06:08:16	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t3_1201011711/gen/serdes__t3:cts	124	1850	yes	-
 2026-12-01 06:11:47	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t15__cla3d02796_1201011215/gen/serdes__t15__cla3d02796:cts	124	1850	yes	-
 2026-12-01 06:13:53	tolerant-swine	-	kit	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/c085ccb76d/private/S81-SERDES/serdes__t15__cla3d02796_1201011215/gen/serdes__t15__cla3d02796:cts	0	125	no	-
