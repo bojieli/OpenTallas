@@ -74,9 +74,10 @@ def master_names(names, blk):
 MAX_JOG = 2 * 8640                               # two same-net row pitches
 
 
-def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG):
+def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, upper_y=()):
     """a pin rect without a direct contact -> (x, y_pad, y_row) or None: the pad inside the rect (clear of blocked ranges
-    and block metal), the same-net row nearest to it such that the whole M11 path is clear of them too"""
+    and block metal: its via stack passes M8 / M9), then the nearest same-net row.  The M11 strap and the M11-M12 via lie
+    above every block layer (blocks stop at M9), so only upper_y = block metal on M11 / M12 can block that path."""
     x0, y0, x1, y1 = pin
     x = (x0 + x1) // 2
     half = PAD_H // 2
@@ -99,7 +100,8 @@ def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG):
             yr, n = rows[k]
             if domains:
                 n = net_at(k, n, x, yr, domains)
-            if n == net and clear(min(yp, yr) - half, max(yp, yr) + half):
+            a, b = min(yp, yr) - half, max(yp, yr) + half
+            if n == net and not any(lo_ < b + 40 and hi_ > a - 40 for lo_, hi_ in upper_y):
                 return x, yp, yr
     return None
 

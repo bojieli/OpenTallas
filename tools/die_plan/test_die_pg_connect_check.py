@@ -48,12 +48,25 @@ def test_unfed_stripe_missing_jog_and_wrong_net_are_not_connected():
     assert C.check({}, pins) == pins
 
 
+def test_piece_of_one_block_strap_counts_only_on_database_pin_metal():
+    nets, pins = die()
+    stub = ("a", "VDD", (4856, 4500, 5144, 4770))                  # same instance and strap as the contacted rect a
+    pins = pins + [stub]
+    bad = C.check(nets, pins)
+    assert bad == [stub]
+    frame = {"a": ("m", lambda r: r)}
+    assert C.joined(pins, bad, {"m": {"VDD": [[4856, 500, 5144, 6000]]}}, frame) == [stub]
+    assert C.joined(pins, bad, {"m": {"VDD": [[4856, 4400, 5144, 4800]]}}, frame) == []       # no contacted piece on it
+    assert C.joined(pins, bad, {}, frame) == []
+
+
 def test_jog_reaches_the_nearest_same_net_row_and_respects_blocks():
     rows = PG.m14_rows(100000, PG.DEFAULTS["w12"])
     pin = (1000, 12000, 1288, 14260)                      # 2.26 um: no VDD row (2160 + 8640 k) inside
     assert not PG.contacts13(pin, "VDD", 0, 50000, rows)[0]
     x, yp, yr = PG.jog13(pin, "VDD", rows)
     assert x == 1144 and 12100 <= yp <= 14160 and yr in (10800, 19440) and yr == 10800
-    assert PG.jog13(pin, "VDD", rows, blocked_y=[(11000, 11200)])[2] == 19440
+    assert PG.jog13(pin, "VDD", rows, blocked_y=[(11000, 11200)])[2] == 10800      # M8 / M9 metal does not block M11
+    assert PG.jog13(pin, "VDD", rows, upper_y=[(11000, 11200)])[2] == 19440
     assert PG.jog13(pin, "VDD", rows, blocked_y=[(12000, 14260)]) is None
     assert PG.jog13(pin, "VDD", rows, metal=[(0, 0, 5000, 60000)]) is None
