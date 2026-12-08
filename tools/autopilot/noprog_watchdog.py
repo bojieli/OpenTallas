@@ -1132,6 +1132,10 @@ def cg_read(cg, f):
         return ""
 
 
+def cgroup_frozen(cg):
+    return bool(cg and re.search(r"(?m)^frozen 1$", cg_read(cg, "cgroup.events")))
+
+
 def cpu_usec(cg):
     m = re.search(r"usage_usec (\d+)", cg_read(cg, "cpu.stat")) if cg else None
     return int(m[1]) if m else None
@@ -1450,7 +1454,13 @@ def scan(now=None, act=False, probe_s=4):
                "threads": int(th[1]) if th else 1, "gb": round(mem_gb(cg), 1), "prio": prio, "lane": lane, "image": c["Config"].get("Image", ""), "_cg": cg, "_cpu0": cpu_a}
         ident = " ".join([name, kit or "", work or "", log or ""])
         k = keep_match(keep, ident)
-        if k:
+        if c["State"].get("Paused"):
+            row.update(verdict="PAUSED", why="Docker reports the container paused")
+        elif cgroup_frozen(cg):
+            row.update(verdict="PAUSED", why="container cgroup is frozen")
+        elif fairshare_paused(row, now):
+            row.update(verdict="PAUSED", why="paused by ot-fairshare (now or within 1 h)")
+        elif k:
             row.update(verdict="KEEP", why=k.strip()[:120])
         elif is_plan(prio, text):
             row.update(verdict="EXCLUDED", why="plan priority job (bind/LATCHECK/G0/die-proto)")
@@ -1571,7 +1581,7 @@ def scan(now=None, act=False, probe_s=4):
             st["seen"] = now
         row["key"] = f"{name}|{kit}"
         row["ident"] = ident[:400]
-        if row["verdict"] not in ("KEEP", "EXCLUDED") and row["age_h"] > UNSIGNABLE_MIN_AGE_H:
+        if row["verdict"] not in ("KEEP", "EXCLUDED", "PAUSED") and row["age_h"] > UNSIGNABLE_MIN_AGE_H:
             # a 4_1_cts.json under the kit / work dir written by THIS container; the verdict is only a label here (the HUB cancels, host scans never do)
             ms = latest_setup_ex([kit, work], started)
             ev = unsignable_evidence(ident, prio, kind, row["age_h"], ms)
@@ -1588,6 +1598,11 @@ def scan(now=None, act=False, probe_s=4):
     t1 = time.time()
     for r in rows:
         cg, c0 = r.pop("_cg", None), r.pop("_cpu0", None)
+        if r["verdict"] == "PAUSED":
+            continue
+        if cgroup_frozen(cg):
+            r.update(verdict="PAUSED", why="container cgroup froze during the scan", smell=[])
+            continue
         if cg and c0 is not None:
             c1 = cpu_usec(cg)
             if c1 is not None:
@@ -1620,9 +1635,6 @@ def scan(now=None, act=False, probe_s=4):
         marker_box_pass(rows, now)
     except Exception as e:      # never stops the scan
         print(f"noprog marker-box pass failed: {e!r}", file=sys.stderr)
-    for r in rows:      # FAIRSHARE-1207: a paused job is neither hung nor stuck
-        if r["verdict"] not in ("KEEP", "EXCLUDED") and fairshare_paused(r, now):
-            r.update(verdict="PAUSED", why="paused by ot-fairshare (now or within 1 h)", smell=[])
     reported = state.setdefault("reported", {})
     cancel_units = decide(rows, reported, now, act)
     actions = [do_cancel(u, [r for r in rows if r["unit"] == u and r["verdict"] in BAD_VERDICTS] if u is None else [r for r in rows if r["unit"] == u], now) for u in cancel_units] if act else []
@@ -2082,7 +2094,7 @@ def unsignable_pass(rows, seen, now, post=True, cancel=ot_run_cancel):
             if any(m in " ".join([u, r.get("type", ""), r.get("kit") or "", r.get("ident", "")]) for r in rs):
                 fev = f"functional bug declared in lanes/UNSIGNABLE-FUNCTIONAL.tsv: {e}"
         if fev:
-            ok = all(r.get("age_h", 0) > UNSIGNABLE_MIN_AGE_H and r.get("verdict") not in ("KEEP", "EXCLUDED") and not unsignable_exempt(r.get("ident", ""), r.get("prio", ""), r.get("kind", "")) for r in rs)
+            ok = all(r.get("age_h", 0) > UNSIGNABLE_MIN_AGE_H and r.get("verdict") not in ("KEEP", "EXCLUDED", "PAUSED") and not unsignable_exempt(r.get("ident", ""), r.get("prio", ""), r.get("kind", "")) for r in rs)
             if ok:
                 for r in rs:
                     r.update(verdict=UNSIGNABLE, why=fev)
@@ -2176,6 +2188,8 @@ def wave_identity(kit):
 
 
 def grt_flat_exempt(r):
+    if r.get("verdict") == "PAUSED":
+        return "paused"
     ident = " ".join(str(r.get(k) or "") for k in ("container", "type", "kit", "work", "ident")).lower()
     if r.get("lane"):
         return "OT_LANE job (" + r["lane"] + ")"
@@ -2570,7 +2584,7 @@ def end_early_pass(rows, now, act, run=subprocess.run, tool=None, off=None):
         return rows
     tool = end_early_tool() if tool is None else tool
     for r in rows:
-        if not str(r.get("stage") or "").startswith("5_2_route") or not r.get("work") or r.get("verdict") in ("KEEP", "EXCLUDED", "CANCEL-NOW"):
+        if not str(r.get("stage") or "").startswith("5_2_route") or not r.get("work") or r.get("verdict") in ("KEEP", "EXCLUDED", "PAUSED", "CANCEL-NOW"):
             continue
         its = []
         try:
@@ -2962,6 +2976,8 @@ def latest_drc_summary(log):
 
 def plateau_exempt(r):
     """exemption for the plateau rules.  design_fail_exempt() reads the log path too, and a pregrt_ff_hold.log path matches HOLD_ONLY_RE: judge the NAME / kit only."""
+    if r.get("verdict") == "PAUSED":
+        return "paused"
     ident = " ".join(str(r.get(k) or "") for k in ("container", "type", "kit", "work"))
     if is_experiment(r.get("container"), r.get("log"), r.get("work")):
         return "experiment"
@@ -3059,7 +3075,7 @@ def smell_triggers(kind, stage, log_age_h, stage_age_h, rounds=None, drt_vals=No
 
 def smell_exempt(r):
     """rows never smelled: plan/proof jobs, KEEP, LEC, HBM (parked).  The smell is for design review, so a bind/LATCHECK or an advisory LEC has no design to review."""
-    return bool(r.get("verdict") in ("KEEP", "EXCLUDED") or r.get("kind") == "lec" or r.get("prio") in ("plan", "proof") or is_hbm(str(r.get("ident") or "")))
+    return bool(r.get("verdict") in ("KEEP", "EXCLUDED", "PAUSED") or r.get("kind") == "lec" or r.get("prio") in ("plan", "proof") or is_hbm(str(r.get("ident") or "")))
 
 
 def find_current_odb(work):
@@ -3494,11 +3510,13 @@ def vis_pass(rows, state, state_dir, now, render=smell_render, pp=None):
         return None
     todo = state.setdefault("pp_todo", [])
     pp_queue_smells(rows, state, now)
-    if todo:
-        item = todo.pop(0)
+    paused_work = {r.get("work") for r in rows if r.get("verdict") == "PAUSED"}
+    next_item = next((i for i, item in enumerate(todo) if item["kit"] not in paused_work), None)
+    if next_item is not None:
+        item = todo.pop(next_item)
         res = (pp or pp_launch)(item, state_dir, now)
         if res.startswith("host-unfit"):
-            todo.insert(0, item)
+            todo.insert(next_item, item)
             return None
         state.setdefault("pp_done", {})[item["key"]] = {"t": now, "res": res}
         if res == "launched":

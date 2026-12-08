@@ -428,3 +428,61 @@ def test_hbm_die_field_only(tmp_path):
     assert not nw.is_hbm(f"dpkit-kv3_hbm_if-1 {k} /srv/x/runs/hbm/old")   # the kit's die wins over a path segment
     assert nw.is_hbm("dpkit-ot_hbm_pt_w-12 /srv/x/k")
     assert not nw.is_hbm("dpkit-kv3_hbmlink-12 /srv/x/k")
+
+
+def test_scan_defers_paused_containers_before_side_effects(monkeypatch, tmp_path):
+    import json
+
+    containers = [
+        dict(Id="by-docker", Name="/dpkit-paused-123", State=dict(Pid=123, Paused=True, StartedAt="2001-09-09T00:00:00"),
+             Config=dict(Cmd=[], Image="asap7")),
+        dict(Id="by-kernel", Name="/dpkit-frozen-124", State=dict(Pid=124, Paused=False, StartedAt="2001-09-09T00:00:00"),
+             Config=dict(Cmd=[], Image="asap7")),
+        dict(Id="by-fairshare", Name="/dpkit-fairshare-125", State=dict(Pid=125, Paused=False, StartedAt="2001-09-09T00:00:00"),
+             Config=dict(Cmd=[], Image="asap7")),
+        dict(Id="by-race", Name="/dpkit-freezing-126", State=dict(Pid=126, Paused=False, StartedAt="2001-09-09T00:00:00"),
+             Config=dict(Cmd=[], Image="asap7")),
+    ]
+    monkeypatch.setattr(nw, "STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(nw, "sh", lambda *a: json.dumps(containers) if a[1] == "inspect" else "abc def ghi")
+    monkeypatch.setattr(nw, "scopes", lambda: {})
+    monkeypatch.setattr(nw, "cgroup_dir", lambda pid: str(pid))
+    transition = iter(["frozen 0\n", "frozen 1\n"])
+
+    def cg_read(cg, name):
+        if name != "cgroup.events":
+            return ""
+        if cg == "126":
+            return next(transition)
+        return "populated 1\nfrozen 1\n" if cg == "124" else ""
+
+    monkeypatch.setattr(nw, "cg_read", cg_read)
+    monkeypatch.setattr(nw, "fairshare_paused", lambda row, now: row["container"] == "dpkit-fairshare-125")
+    monkeypatch.setattr(nw, "candidate_logs", lambda *args: (None, 0))
+
+    def assert_paused(rows, *args):
+        assert [r["verdict"] for r in rows] == ["PAUSED"] * len(containers)
+        assert all(not r.get("smell") for r in rows)
+
+    for name in ("vis_pass", "end_early_pass", "marker_box_pass"):
+        monkeypatch.setattr(nw, name, assert_paused)
+    rows, actions = nw.scan(now=NOW, act=True, probe_s=0)
+    assert not actions
+    assert "Docker" in rows[0]["why"]
+    assert "cgroup" in rows[1]["why"]
+    assert "ot-fairshare" in rows[2]["why"]
+    assert "during the scan" in rows[3]["why"]
+
+
+def test_paused_report_cannot_trigger_stale_geometry_or_grt_side_effects(monkeypatch, tmp_path):
+    paused = {"verdict": "PAUSED", "kind": "grt", "age_h": 24, "grt_flat": "flat", "plateau": "flat",
+              "work": "/srv/foo", "kit": "/srv/kit-wave/s81/event/items/item/attempt_1/gen/item"}
+    assert nw.grt_flat_candidate(paused) == ""
+    assert nw.plateau_evidence(paused) is None
+    assert nw.smell_exempt(paused)
+    state = {"pp_todo": [{"key": "x", "kit": paused["work"]}]}
+    monkeypatch.setattr(nw, "vis_running", lambda *args: False)
+    def unexpected(*args, **kwargs):
+        raise AssertionError("a paused kit cannot start a review side effect")
+    assert nw.vis_pass([paused], state, str(tmp_path), NOW, render=unexpected, pp=unexpected) is None
+    assert len(state["pp_todo"]) == 1
