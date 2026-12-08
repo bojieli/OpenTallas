@@ -1085,3 +1085,5 @@
 - 2026-12-07 21:08 PST HOST-DOWN epyc14 since 12-08 05:06 UTC: rsync error: unexplained error (code 255) at io.c(303) [sender=3.5.2]
 - 2026-12-07 21:09 PST HOST-DOWN epyc14 since 12-08 05:06 UTC: rsync error: unexplained error (code 255) at io.c(303) [sender=3.5.2]
 - 2026-12-07 21:09 PST HOST-DOWN epyc14 since 12-08 05:06 UTC: rsync error: unexplained error (code 255) at io.c(303) [sender=3.5.2]
+- 2026-12-07 21:11 PST HOST-UP epyc14 after 5 min
+- 2026-12-07 21:11 PST HOST-UP epyc14 after 5 min
