@@ -98753,3 +98753,5 @@ RUNNING (epyc14 MDRC-CORES/mdrc): t74 95c31f40, bfwing 03d93f71, hd_serdes e1f04
 - S81-LEAF-ERR 28 leaves taken into widened runs (wide/<unit>_vn; intel2 9, epyc9 9, epyc10 10), in the stretch row.
 - cont.sh replaced by S81-WIDEN-BIND/wb_cont.sh: + one auto-resume of the bind, + OT_GPL_SPARSE_UTIL=0.05 for t5 t6 t7 t22 t26 t45 t52 t61 t72, + S81-LEAF-ERR kit_fix.py (grant set-aside, reset pads, M5 lane PG trim) between m9apply and the route launch.
 - NOT done: no kit generated yet; full-die gate s81blocks-gatedfs left running untouched.
+- 2026-12-07 17:46 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): 6_final.odb pg_check [SILENT] epyc13: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
