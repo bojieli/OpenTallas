@@ -39448,7 +39448,7 @@
     "ot_s81sl_leaf__t70": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
     "ot_s81sl_leaf__t22": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
     "ot_s81sl_leaf__t26": "owner=S81-LEAF-ERR eta=2026-12-08 18:00 M2-M9 base GRT overflow 1880; next builds = M2-M12 (S81-LEAF-ERR) and widened _vn",
-    "ot_s81sl_leaf__t5": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
+    "ot_s81sl_leaf__t5": "owner=S81-LEAF-ERR eta=2026-12-08 18:00 M2-M9 base GRT overflow 36267 at iteration 10; next builds = M2-M12 (S81-LEAF-ERR) and widened _vn",
     "ot_s81sl_leaf__t6": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
     "ot_s81sl_leaf__t7": "owner=S81-LEAF-ERR eta=2026-12-08 18:00 M2-M9 base geometry GRT overflow 4190 >= 1000 (OVERFLOW-STOP 18:01); next build = widened _vn (S81-WIDEN-BIND), do not rebuild this geometry",
     "svc_hi_dsdv_svc_pvso_entry__t1": "owner=S81-SVC eta=2026-12-08 12:00 [S81-SVC 12-07: lane drives this row by in-place resume (dpl_unstick, signals M2-M9); wave must not start a duplicate build]",
