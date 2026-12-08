@@ -1,10 +1,10 @@
-# AUTOLOOP dry list 2026-12-07 22:22 PST
+# AUTOLOOP dry list 2026-12-07 22:32 PST
 # SETUP rows 55 measured (+35 left out: setup not measured 35) | HELD-REDESIGN 49, NOT-AUTO 2, WATCH 4
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: KV 0, QC 1, S81 1; held for redesign: KV 23, S81 26
 action	die	type	stage	wns	host	family	owner	why	kit
 HELD-REDESIGN	KV	kv3_sys_c	signoff	-65.7	epyc13	kv	KV-GATES	family kv under redesign (OWNER 12-03): no rebuild; TYPE-STATUS live: epyc13 ? (KV-GATES)	/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen/kv3_sys_c
 HELD-REDESIGN	KV	kv3_hgi_v2__cle0015330	signoff	-74.6	epyc10	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild; NOPROG running epyc10 flow_resume_launch /srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v2__cle0015330/kv3_hgi_v2__cle0015330	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v2__cle0015330/kv3_hgi_v2__cle0015330
-HELD-REDESIGN	KV	kv3_hgi	signoff	-76.1	epyc10	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi/kv3_hgi
+HELD-REDESIGN	KV	kv3_hgi	signoff	-76.1	epyc10	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild; hub client /srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi/kv3_hgi
 WATCH	QC	cbn_q00__cldbcda913	signoff	-84.7	epyc8		ATTEND/QC	TYPE-STATUS live: epyc8 sqh_pads (ATTEND)	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/ATTEND/cbn_q00__cldbcda913_1207011541/gen/cbn_q00__cldbcda913
 HELD-REDESIGN	KV	kv3_hgi_v1__cl141fc26e	signoff	-127.4	epyc10	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v1__cl141fc26e/kv3_hgi_v1__cl141fc26e
 HELD-REDESIGN	KV	kv3_hgi_v2__cl2862d491	signoff	-144.2	epyc9	kv	KV-DISPATCH	family kv under redesign (OWNER 12-03): no rebuild; NOPROG running epyc10 tcl /srv/opentallas-scratch2/claude/KV-DISPATCH/s14_hgi/kv3_hgi_v2__cl2862d491	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14_hgi/kv3_hgi_v2__cl2862d491
