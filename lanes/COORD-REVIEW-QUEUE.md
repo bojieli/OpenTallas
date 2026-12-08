@@ -102884,3 +102884,4 @@ FAILED [AUTOPILOT fc90d48a406b] 2026-12-08 05:07:19 PST AUTOPILOT -> KIT-WAVE-3:
   - intel2 pid 2989191 196 h lane MERGED-DRC (last post 20 h ago): bash -c until grep -qE 'BATCH_DONE static|NOT RUN:|RAN on|ot-heavy: admitted' /srv/opentallas-scratch2/claude/
   - intel2 pid 142543 196 h lane S81-COREGDS (last post 193 h ago): bash -c while ! grep -qE 'LIB_DONE|VIEWS_DONE|Traceback|Error ' /srv/opentallas-scratch2/claude/S81-COREGDS/ru
   - intel2 pid 1085595 196 h lane MERGED-DRC (last post 20 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
+- 2026-12-08 05:17 PST HGTILE-PROBE [KV-AREA-HGTILE] placement FAILED on epyc14 rc=1: 
