@@ -12,3 +12,13 @@ HEAD	hd_spn_wshim_rx	a5ea4f0eb40c3f2f4816a65273ad94e1c14742568846c92a2037c7d0a2f
 HEAD	hd_st_n3_transit	1835e54c14a47b529cc1ff593251f96734aafc32f9d1e6172b5f40b220b8c7d4	COORD / DIE-ASSEMBLY 12-08: die-used record hd_st_n3_transit__ax_1835e54c14 (SIGNED 11-30), matches the plan pins
 HEAD	hd_st_n4	112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	COORD / DIE-ASSEMBLY 12-08: die-used record hd_st_n4__ax_112bac3789 (SIGNED 11-30), matches the plan pins
 HEAD	hd_turn_a	d1ad2183862681fdd0f0d27f2a627414c0968dd6295dcf499601f84bf6f8b26d	COORD / DIE-ASSEMBLY 12-08: die-used record hd_turn_a__ax_d1ad218386 (SIGNED 11-30), matches the plan pins
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	DIE-QC 12-08: newer signed record has fclk_in_b_hw_i at the die plan x=251.936
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	DIE-QC 12-08: newer signed record has fclk_in_b_hw_i at the die plan x=251.936
+QC	slw_hc2__cl6bcaba89	cbc0ab95d0854c085cc4e0e4c95089443b52d3f3dce2d2bb33278638a3621b5c	DIE-QC 12-08: newer signed record has fclk_in_b_hw_i at the die plan x=251.936
+QC	slw_hc2__cla3497502__cldc737267	a4b1f498c4c6fc1f0eab203212c016ee91cc2245320a827cd63c20835737fc5f	DIE-QC 12-08: newer signed record has fclk_in_b_hw_i at the die plan x=251.936
+HEAD	hd_spn_end	97f5279c018495fd3b7f342481fa5ee8e7ee90f697ddba9d3bab9b496c3afc97	COORD 12-08: die-used record hd_spn_end__ax_97f5279c01, signed and fits; counted to avoid a die re-cut
+HEAD	hd_spn_wshim_tx	6123686adf0f70a43f4abb071a0b822d868a43651478781b5e74cc29689bcd58	COORD 12-08: die-used record hd_spn_wshim_tx__ax_6123686adf, signed and fits; counted to avoid a die re-cut
+HEAD	hd_st_m	39faa3b05fd7e073b166a2cf41820324b4fe3ad865f460bab5a269df3707a129	COORD 12-08: die-used record hd_st_m__ax_39faa3b05f, signed and fits; counted to avoid a die re-cut
+HEAD	hd_st_n3_turn	ec0e39f336caa58811d2307dc107190732a3cac7a2527a6f1f07ef45ed9ceb14	COORD 12-08: die-used record hd_st_n3_turn__ax_ec0e39f336, signed and fits; counted to avoid a die re-cut
+HEAD	hd_st_str	1ca61e990b4039c70ad0dbca3a3e4a1d59c550bf81710bf8e2ddb0537e40e2d1	COORD 12-08: die-used record hd_st_str__ax_1ca61e990b, signed and fits; counted to avoid a die re-cut
+HEAD	hd_turn_b	4acee67e5567fb737f89149aef442f0b5caee03eb2838289531d32cf3fe424f6	COORD 12-08: die-used record hd_turn_b__ax_4acee67e55, signed and fits; counted to avoid a die re-cut

@@ -932,3 +932,7 @@ db:c04a4a3834f6/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_st_n4: counted l
 db:e2f8e18af4f2/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_tile: counted layout does not fit the die plan pins (missing/moved 0/48; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
 db:c0a561e933d7/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_turn_a: counted layout does not fit the die plan pins (missing/moved 2/7; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
 db:ab145e03da3f/	HOLD	KNOWN-DEFECT[C-HIDDEN-MACRO-M3-SHORT]: col_h10_r2__t1__clac068e56: repaired database (cfg7 clock window only) of a layout whose merged-GDS DRC against ot_s81_sstn_base566 has M3/M5 shorts; held until merged DRC passes on this database (COL-CREDIT 12-08)	2026-12-08
+db:1675bf490862/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b: fclk_in_b_hw_i at x=140.192, die plan 251.936 (DIE-QC 12-08)	2026-12-08
+db:5146ec9b77fc/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9: fclk_in_b_hw_i at x=140.192, die plan 251.936 (DIE-QC 12-08)	2026-12-08
+db:171aab784169/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_hc2__cl6bcaba89: fclk_in_b_hw_i at x=140.192, die plan 251.936 (DIE-QC 12-08)	2026-12-08
+db:f1887e63bd4b/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_hc2__cla3497502__cldc737267: fclk_in_b_hw_i at x=140.192, die plan 251.936 (DIE-QC 12-08)	2026-12-08
