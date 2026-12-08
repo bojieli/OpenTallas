@@ -280,16 +280,22 @@ def not_own(rects, pin):
 
 
 def bit_of(values, pin):
-    """value of one strap pin from {port: Verilog sized constant}"""
-    m = re.match(r"(.*?)(?:\[(\d+)\])?$", pin)
-    v = values.get(m[1])
-    if v is None:
+    """Read a strap bit from a nonnegative JSON integer or a Verilog sized constant."""
+    port, bit = re.fullmatch(r"(.*?)(?:\[(\d+)\])?", pin).groups()
+    value = values.get(port)
+    if type(value) is int and value >= 0:
+        n = value
+    elif isinstance(value, str):
+        const = re.fullmatch(r"\s*(\d+)'([bhd])([0-9a-fA-F_]+)\s*", value)
+        if const is None:
+            return None
+        try:
+            n = int(const[3].replace("_", ""), {"b": 2, "h": 16, "d": 10}[const[2]])
+        except ValueError:
+            return None
+    else:
         return None
-    c = re.match(r"\s*(\d+)'([bhd])([0-9a-fA-F_]+)\s*$", v)
-    if not c:
-        return None
-    n = int(c[3].replace("_", ""), {"b": 2, "h": 16, "d": 10}[c[2]])
-    return (n >> int(m[2] or 0)) & 1
+    return (n >> int(bit or 0)) & 1
 
 
 def plan_master(job):
