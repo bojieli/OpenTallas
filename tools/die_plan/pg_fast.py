@@ -1,9 +1,10 @@
 """pg_fast (FLEET 12-07): the fast PASS path of pg_connectivity.  Run by `openroad -python` before pg_connectivity.tcl.
 
+Several nets of one type are allowed when every pin of that type is bound (its ITerm names the net).
 For every supply net: all special wires, via boxes and block-terminal boxes plus every instance supply-pin box are dumped as
 rectangles and joined by pg_uf.cpp.  A net whose every instance supply pin has a box on the main component, and whose other pieces carry no pin and no block terminal, is written to
 <out>/fast_ok.txt, and the tcl then skips PSM check_power_grid for that net only.  Anything else (more than one component, an
-untouched pin, two supply nets of one type, any error here) leaves the net to PSM, so every FAIL is still PSM's own finding.
+untouched pin, an unbound pin of a type with several nets, any error here) leaves the net to PSM, so every FAIL is still PSM's own finding.
 Cells with open supply ITerms take the net of their pin's signal type (what global_connect does; the tcl census judges the binding)."""
 import array
 import json
@@ -39,9 +40,8 @@ def main():
     kinds = {}
     for n in supplies:
         kinds.setdefault(n.getSigType(), []).append(n.getName())
-    if any(len(v) != 1 for v in kinds.values()):
-        print("PG_FAST off: more than one supply net of a type %s" % kinds)
-        return
+    # S81-SERDES 12-07: more than one net of a type (VDD + VDDPHY of the SerDes PHY region): each instance pin goes to the net its
+    # ITerm is bound to; an unbound ITerm of such a type has no unique net and leaves every net to PSM.
     layers = {}
 
     def lid(name):
@@ -83,7 +83,7 @@ def main():
                     if b.getTechLayer() is not None:
                         a.extend((b.xMin(), b.yMin(), b.xMax(), b.yMax(), lid(b.getTechLayer().getName()), 2, -1))
         data[n.getName()] = a
-    net_of = {k: v[0] for k, v in kinds.items()}
+    net_of = {k: v[0] for k, v in kinds.items() if len(v) == 1}
     cache, pin_id = {}, 0
     for inst in block.getInsts():
         m = inst.getMaster()
@@ -103,14 +103,21 @@ def main():
                         if b.getTechLayer() is None or b.isVia():
                             continue
                         boxes.append((lid(b.getTechLayer().getName()),) + orient_rect(str(o), w, h, b.xMin(), b.yMin(), b.xMax(), b.yMax()))
-                if boxes and st in net_of:
-                    pins.append((net_of[st], boxes))
+                if boxes and st in kinds:
+                    pins.append((st, mt.getName(), boxes))
             cache[key] = pins
         if not pins:
             continue
         bb = inst.getBBox()
         x, y = bb.xMin(), bb.yMin()
-        for net, boxes in pins:
+        for st, term, boxes in pins:
+            net = net_of.get(st)
+            if net is None:
+                bound = inst.findITerm(term).getNet()
+                if bound is None or bound.getName() not in data:
+                    print("PG_FAST off: %s %s has no supply net and the type has several %s" % (inst.getName(), term, kinds[st]))
+                    return
+                net = bound.getName()
             a = data[net]
             for ln, x0, y0, x1, y1 in boxes:
                 a.extend((x + x0, y + y0, x + x1, y + y1, ln, 1, pin_id))
