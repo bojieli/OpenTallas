@@ -1,0 +1,1449 @@
+{
+ "schema": "kv-hubwi.parent_stations.v1",
+ "spec": {
+  "schema": "kv-hubwi.parent_stations_spec.v1",
+  "note": "KV-HR-DEEPCLK 11-24, COORD ruling 03:1x (pre-approved cycles): +1 station per bundle on hr core boundary paths under the 150 ps wire+margin budget (per-path census bnd.py on signed hr libs, early-tap credit); lockup latches on the ingest / order inputs with a setup arc <= 227 ps (residual clock skew fallback). Ready / reset ports are never stationed (ingest d_rdy, prompt host_rst_n excluded). KVT-HUBWI 12-01: fifo_pipes on the hx read / ox write handshakes (zero-wire TT floors -281 / -232), reset_relay on the prompt reset outputs. Lockup latches removed (half-cycle setup paths); input_station on prompt execution_active; ox read stage. Die-leg stations: phy_adp tx_flit / tx_v +3 (macro to the FDI port, 1.4 mm) and guard physical_faults +2 (die landing to guard, 2 mm). KV-RTL 12-08 (opt-in spec, not the default): credit / valid-only channels on the long core boundary bundles and deeper FIFO-port chains.",
+  "stations": [
+   {
+    "inst": "host__qkd_hr_core_guard",
+    "prefixes": [
+     "u_native__request_",
+     "u_native__result_cr",
+     "u_native__cancel_released"
+    ],
+    "stages": 1
+   },
+   {
+    "inst": "host__qkd_hr_core_peer",
+    "prefixes": [
+     "u_peer_codec__cancel_release_",
+     "u_coordinator__dispatch",
+     "u_coordinator__token_grant_",
+     "u_coordinator__allocated_",
+     "u_coordinator__fault",
+     "u_coordinator__identity_fault"
+    ],
+    "stages": 1
+   },
+   {
+    "inst": "host__qkd_hr_core_queue",
+    "prefixes": [
+     "u_marker_consumer__certificate_",
+     "u_bootbarrier__out_"
+    ],
+    "stages": 1
+   },
+   {
+    "inst": "host__qkd_hr_cdc_pc",
+    "prefixes": [
+     "u_rx__o_"
+    ],
+    "stages": 1
+   },
+   {
+    "inst": "host__qkd_hr_core_tx",
+    "prefixes": [
+     "u_ctrl__cancel_valid",
+     "u_ctrl__cancel_tag",
+     "u_ctrl__cancel_generation"
+    ],
+    "stages": 1
+   },
+   {
+    "inst": "host__qkd_hr_phy_adp_0",
+    "prefixes": [
+     "tx_flit",
+     "tx_v"
+    ],
+    "stages": 3
+   },
+   {
+    "inst": "host__qkd_hr_phy_adp_1",
+    "prefixes": [
+     "tx_flit",
+     "tx_v"
+    ],
+    "stages": 3
+   },
+   {
+    "inst": "host__qkd_hr_phy_adp_2",
+    "prefixes": [
+     "tx_flit",
+     "tx_v"
+    ],
+    "stages": 3
+   },
+   {
+    "inst": "host__qkd_hr_phy_adp_3",
+    "prefixes": [
+     "tx_flit",
+     "tx_v"
+    ],
+    "stages": 3
+   },
+   {
+    "inst": "host__qkd_hr_phy_adp_4",
+    "prefixes": [
+     "tx_flit",
+     "tx_v"
+    ],
+    "stages": 3
+   },
+   {
+    "inst": "host__qkd_hr_phy_adp_5",
+    "prefixes": [
+     "tx_flit",
+     "tx_v"
+    ],
+    "stages": 3
+   },
+   {
+    "inst": "host__qkd_hr_phy_adp_6",
+    "prefixes": [
+     "tx_flit",
+     "tx_v"
+    ],
+    "stages": 3
+   },
+   {
+    "inst": "host__qkd_hr_phy_adp_7",
+    "prefixes": [
+     "tx_flit",
+     "tx_v"
+    ],
+    "stages": 3
+   }
+  ],
+  "latches": [],
+  "fifo_pipes": [
+   {
+    "inst": "host__qkd_hr_cdc_hi",
+    "prefix": "u_hx__",
+    "side": "read",
+    "precompute": {
+     "net": "\\g_mu.u_rank.g_mu.u_qm.bad_native "
+    },
+    "quiet": [
+     "_1926_"
+    ],
+    "stages": 4
+   },
+   {
+    "inst": "host__qkd_hr_cdc_ci",
+    "prefix": "u_ox__",
+    "side": "write",
+    "quiet": [
+     "_1979_"
+    ],
+    "ready": "\\g_mu.u_rank.g_mu.u_qm.e_wrdy ",
+    "stages": 3
+   },
+   {
+    "inst": "host__qkd_hr_cdc_ci",
+    "prefix": "u_ox__",
+    "side": "read",
+    "stages": 3,
+    "quiet": [
+     "_1939_"
+    ]
+   },
+   {
+    "inst": "host__qkd_hr_cdc_ci",
+    "prefix": "u_rx__",
+    "side": "read",
+    "stages": 3,
+    "quiet": [
+     "_1934_"
+    ]
+   }
+  ],
+  "reset_relays": [
+   {
+    "inst": "host__qkd_hr_core_prompt",
+    "port": "u_control__host_rst_n",
+    "stages": 3
+   },
+   {
+    "inst": "host__qkd_hr_core_prompt",
+    "port": "u_control__link_rst_n",
+    "stages": 3
+   },
+   {
+    "inst": "host__qkd_hr_core_prompt",
+    "port": "u_control__hbm_rst_n",
+    "stages": 3
+   },
+   {
+    "inst": "host__qkd_hr_core_prompt",
+    "port": "u_control__die_rst_n",
+    "stages": 3,
+    "follow": [
+     {
+      "inst": "host__qkd_hr_core_prompt",
+      "port": "u_control__boot_go"
+     }
+    ]
+   }
+  ],
+  "input_stations": [
+   {
+    "inst": "host__qkd_hr_core_prompt",
+    "ports": [
+     "u_program__execution_active"
+    ],
+    "stages": 1
+   },
+   {
+    "inst": "host__qkd_hr_core_guard",
+    "ports": [
+     "u_guard__physical_faults"
+    ],
+    "stages": 2
+   }
+  ],
+  "channels": [
+   {
+    "name": "q_ing",
+    "inst": "host__qkd_hr_core_queue",
+    "side": "out",
+    "v": "u_queue__out_v",
+    "d": [
+     "u_queue__out_d"
+    ],
+    "rst": "u_queue__rst_n",
+    "stages": 2,
+    "cr": "u_queue__out_cr"
+   },
+   {
+    "name": "pad_cdc",
+    "inst": "host__qkd_hr_phy_pad",
+    "side": "out",
+    "v": "out_v",
+    "d": [
+     "out_d"
+    ],
+    "rst": "rst_n",
+    "stages": 1,
+    "cr": "out_cr"
+   },
+   {
+    "name": "rx_ctrl",
+    "inst": "host__qkd_hr_core_rx",
+    "side": "out",
+    "v": "ctrl_v",
+    "d": [
+     "ctrl_d"
+    ],
+    "rst": "rst_n",
+    "stages": 1,
+    "cr": "ctrl_cr"
+   },
+   {
+    "name": "rx_host",
+    "inst": "host__qkd_hr_core_rx",
+    "side": "out",
+    "v": "host_v",
+    "d": [
+     "host_d"
+    ],
+    "rst": "rst_n",
+    "stages": 1,
+    "cr": "host_cr"
+   },
+   {
+    "name": "peer_prx",
+    "inst": "host__qkd_hr_core_peer",
+    "side": "out",
+    "v": "u_peer__normal_rx_v",
+    "d": [
+     "u_peer__normal_rx_d"
+    ],
+    "rst": "u_peer__rst_n",
+    "stages": 1,
+    "cr": "u_peer__normal_rx_cr"
+   },
+   {
+    "name": "pc_tx",
+    "inst": "host__qkd_hr_cdc_pc",
+    "side": "out",
+    "v": "u_tx__o_v",
+    "d": [
+     "u_tx__o_d"
+    ],
+    "rst": "u_tx__rrst_n",
+    "stages": 2,
+    "cr": "u_tx__o_cr"
+   },
+   {
+    "name": "adp_pad",
+    "inst": "host__qkd_hr_phy_pad",
+    "side": "in",
+    "v": "in_v",
+    "d": [
+     "in_d"
+    ],
+    "rst": "rst_n",
+    "stages": 1,
+    "cr": "in_cr"
+   },
+   {
+    "name": "ing_qm",
+    "inst": "host__qkd_hr_cdc_ch",
+    "side": "out",
+    "v": "u_ing__o_v",
+    "d": [
+     "u_ing__o_d"
+    ],
+    "rst": "u_ing__rrst_n",
+    "stages": 3,
+    "cr": "u_ing__o_cr",
+    "quiet": [
+     {
+      "assign": "_1967_",
+      "net": "\\g_mu.u_rank.g_mu.qm_v "
+     }
+    ]
+   },
+   {
+    "name": "fence_done",
+    "inst": "host__qkd_hr_cdc_ch",
+    "side": "in",
+    "v": "u_done__i_v",
+    "d": [
+     "u_done__i_d"
+    ],
+    "rst": "u_done__wrst_n",
+    "stages": 2,
+    "cr": "u_done__i_cr"
+   },
+   {
+    "name": "done_tx",
+    "inst": "host__qkd_hr_cdc_ch",
+    "side": "out",
+    "v": "u_done__o_v",
+    "d": [
+     "u_done__o_d"
+    ],
+    "rst": "u_done__rrst_n",
+    "stages": 3,
+    "cr": "u_done__o_cr"
+   },
+   {
+    "name": "ingest_rd",
+    "inst": "host__qkd_hr_ingest_eng",
+    "side": "in",
+    "v": "rd_v",
+    "d": [
+     "rd_data"
+    ],
+    "rst": "rst_n",
+    "stages": 3,
+    "quiet": [
+     {
+      "assign": "_1978_",
+      "net": "\\g_mu.u_rank.g_mu.u_qm.e_rdv "
+     }
+    ]
+   },
+   {
+    "name": "hx_wr",
+    "inst": "host__qkd_hr_cdc_hi",
+    "side": "in",
+    "v": "u_hx__wr",
+    "d": [
+     "u_hx__wdata"
+    ],
+    "rst": "u_hx__wrst_n",
+    "stages": 2,
+    "quiet": [
+     {
+      "assign": "_1968_",
+      "net": "\\g_mu.u_rank.g_mu.u_qm.hv_q "
+     }
+    ]
+   },
+   {
+    "name": "cx_wr",
+    "inst": "host__qkd_hr_cdc_hi",
+    "side": "in",
+    "v": "u_cx__wr",
+    "d": [
+     "u_cx__wdata"
+    ],
+    "rst": "u_cx__wrst_n",
+    "stages": 2,
+    "quiet": [
+     {
+      "assign": "_1980_",
+      "net": "\\g_mu.u_rank.g_mu.u_qm.cx_wr "
+     }
+    ]
+   }
+  ]
+ },
+ "source_sha256": "3b1b89ee3a90cd5856cefb33c1de4aa72c42ca3f7bfd67bdf74acfa5073e633a",
+ "parent_sha256": "c3f2243686047790094d47ba28275dd8fbfdfb485e03c07d5f300269941a4d1e",
+ "rows": [
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_guard",
+   "module": "qkd_hr_core_guard",
+   "port": "u_native__cancel_released",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_guard",
+   "net": "\\g_mu.cancel_released",
+   "cell": "u_kvhw_st_qkd_hr_core_guard__u_native__cancel_released"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_guard",
+   "module": "qkd_hr_core_guard",
+   "port": "u_native__request_gen",
+   "dir": "output",
+   "width": 2,
+   "cycles": 1,
+   "clk": "ck_guard",
+   "net": "\\g_mu.native_request_gen",
+   "cell": "u_kvhw_st_qkd_hr_core_guard__u_native__request_gen"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_guard",
+   "module": "qkd_hr_core_guard",
+   "port": "u_native__request_pos",
+   "dir": "output",
+   "width": 18,
+   "cycles": 1,
+   "clk": "ck_guard",
+   "net": "\\g_mu.native_request_pos",
+   "cell": "u_kvhw_st_qkd_hr_core_guard__u_native__request_pos"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_guard",
+   "module": "qkd_hr_core_guard",
+   "port": "u_native__request_tag",
+   "dir": "output",
+   "width": 59,
+   "cycles": 1,
+   "clk": "ck_guard",
+   "net": "\\g_mu.native_request_tag",
+   "cell": "u_kvhw_st_qkd_hr_core_guard__u_native__request_tag"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_guard",
+   "module": "qkd_hr_core_guard",
+   "port": "u_native__request_token",
+   "dir": "output",
+   "width": 18,
+   "cycles": 1,
+   "clk": "ck_guard",
+   "net": "\\g_mu.native_request_token",
+   "cell": "u_kvhw_st_qkd_hr_core_guard__u_native__request_token"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_guard",
+   "module": "qkd_hr_core_guard",
+   "port": "u_native__request_trace",
+   "dir": "output",
+   "width": 32,
+   "cycles": 1,
+   "clk": "ck_guard",
+   "net": "\\g_mu.native_request_trace",
+   "cell": "u_kvhw_st_qkd_hr_core_guard__u_native__request_trace"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_guard",
+   "module": "qkd_hr_core_guard",
+   "port": "u_native__request_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_guard",
+   "net": "\\g_mu.native_request_v",
+   "cell": "u_kvhw_st_qkd_hr_core_guard__u_native__request_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_guard",
+   "module": "qkd_hr_core_guard",
+   "port": "u_native__result_cr",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_guard",
+   "net": "\\g_mu.native_result_cr",
+   "cell": "u_kvhw_st_qkd_hr_core_guard__u_native__result_cr"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__allocated_delivered",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.allocated_delivered",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__allocated_delivered"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__allocated_valid",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.allocated_valid",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__allocated_valid"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__dispatch_valid",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [777]",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__dispatch_valid"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__dispatched",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [778]",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__dispatched"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__fault",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "coordinator_fault",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__fault"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__identity_fault",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.token_allocator_fault",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__identity_fault"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__token_grant_epoch",
+   "dir": "output",
+   "width": 16,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.allocated_epoch",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__token_grant_epoch"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__token_grant_gen",
+   "dir": "output",
+   "width": 2,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.allocated_generation",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__token_grant_gen"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__token_grant_position",
+   "dir": "output",
+   "width": 18,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.allocated_position",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__token_grant_position"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__token_grant_tag",
+   "dir": "output",
+   "width": 59,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.token_grant_tag",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__token_grant_tag"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__token_grant_token",
+   "dir": "output",
+   "width": 18,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.allocated_token",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__token_grant_token"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_coordinator__token_grant_valid",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.token_grant_valid",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_coordinator__token_grant_valid"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_peer_codec__cancel_release_gen",
+   "dir": "output",
+   "width": 2,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.cancel_release_gen",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_peer_codec__cancel_release_gen"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_peer_codec__cancel_release_tag",
+   "dir": "output",
+   "width": 59,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.cancel_release_tag",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_peer_codec__cancel_release_tag"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_peer",
+   "module": "qkd_hr_core_peer",
+   "port": "u_peer_codec__cancel_release_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "net": "\\g_mu.cancel_release_v",
+   "cell": "u_kvhw_st_qkd_hr_core_peer__u_peer_codec__cancel_release_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_queue",
+   "module": "qkd_hr_core_queue",
+   "port": "u_bootbarrier__out_d",
+   "dir": "output",
+   "width": 66,
+   "cycles": 1,
+   "clk": "ck_bootbarrier",
+   "net": "\\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [678:613]",
+   "cell": "u_kvhw_st_qkd_hr_core_queue__u_bootbarrier__out_d"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_queue",
+   "module": "qkd_hr_core_queue",
+   "port": "u_bootbarrier__out_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_bootbarrier",
+   "net": "\\g_mu.u_rank.g_mu.u_control.g_mu.u_obs.obs [612]",
+   "cell": "u_kvhw_st_qkd_hr_core_queue__u_bootbarrier__out_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_queue",
+   "module": "qkd_hr_core_queue",
+   "port": "u_marker_consumer__certificate_prefix",
+   "dir": "output",
+   "width": 32,
+   "cycles": 1,
+   "clk": "ck_bootbarrier",
+   "net": "\\g_mu.certificate_prefix",
+   "cell": "u_kvhw_st_qkd_hr_core_queue__u_marker_consumer__certificate_prefix"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_queue",
+   "module": "qkd_hr_core_queue",
+   "port": "u_marker_consumer__certificate_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_bootbarrier",
+   "net": "\\g_mu.certificate_v",
+   "cell": "u_kvhw_st_qkd_hr_core_queue__u_marker_consumer__certificate_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_cdc_pc",
+   "module": "qkd_hr_cdc_pc",
+   "port": "u_rx__o_d",
+   "dir": "output",
+   "width": 528,
+   "cycles": 1,
+   "clk": "ck_phy_rx_r",
+   "net": "\\g_mu.u_rank.g_mu.raw_rx_d",
+   "cell": "u_kvhw_st_qkd_hr_cdc_pc__u_rx__o_d"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_cdc_pc",
+   "module": "qkd_hr_cdc_pc",
+   "port": "u_rx__o_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_phy_rx_r",
+   "net": "\\g_mu.u_rank.g_mu.raw_rx_v",
+   "cell": "u_kvhw_st_qkd_hr_cdc_pc__u_rx__o_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_tx",
+   "module": "qkd_hr_core_tx",
+   "port": "u_ctrl__cancel_generation",
+   "dir": "output",
+   "width": 2,
+   "cycles": 1,
+   "clk": "ck_axi",
+   "net": "\\g_mu.cancel_generation",
+   "cell": "u_kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_generation"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_tx",
+   "module": "qkd_hr_core_tx",
+   "port": "u_ctrl__cancel_tag",
+   "dir": "output",
+   "width": 59,
+   "cycles": 1,
+   "clk": "ck_axi",
+   "net": "\\g_mu.cancel_tag",
+   "cell": "u_kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_tag"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_core_tx",
+   "module": "qkd_hr_core_tx",
+   "port": "u_ctrl__cancel_valid",
+   "dir": "output",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_axi",
+   "net": "\\g_mu.cancel_valid",
+   "cell": "u_kvhw_st_qkd_hr_core_tx__u_ctrl__cancel_valid"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_0",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_flit",
+   "dir": "output",
+   "width": 147,
+   "cycles": 3,
+   "clk": "ck_phy[0]",
+   "net": "{ phy_tx_flit[1042], phy_tx_flit[145:0] }",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_0__tx_flit"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_0",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 3,
+   "clk": "ck_phy[0]",
+   "net": "phy_tx_v",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_0__tx_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_1",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_flit",
+   "dir": "output",
+   "width": 147,
+   "cycles": 3,
+   "clk": "ck_phy[1]",
+   "net": "{ \\g_mu.u_rank.g_mu.u_adapter.headers[1] [18], phy_tx_flit[273:146], \\g_mu.u_rank.g_mu.u_adapter.headers[1] [17:0] }",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_1__tx_flit"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_1",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 3,
+   "clk": "ck_phy[1]",
+   "net": "\\g_mu.u_rank.g_mu.u_adapter.tv [1]",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_1__tx_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_2",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_flit",
+   "dir": "output",
+   "width": 147,
+   "cycles": 3,
+   "clk": "ck_phy[2]",
+   "net": "{ \\g_mu.u_rank.g_mu.u_adapter.headers[2] [18], phy_tx_flit[401:274], \\g_mu.u_rank.g_mu.u_adapter.headers[2] [17:0] }",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_2__tx_flit"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_2",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 3,
+   "clk": "ck_phy[2]",
+   "net": "\\g_mu.u_rank.g_mu.u_adapter.tv [2]",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_2__tx_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_3",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_flit",
+   "dir": "output",
+   "width": 147,
+   "cycles": 3,
+   "clk": "ck_phy[3]",
+   "net": "{ \\g_mu.u_rank.g_mu.u_adapter.headers[3] [18], phy_tx_flit[529:402], \\g_mu.u_rank.g_mu.u_adapter.headers[3] [17:0] }",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_3__tx_flit"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_3",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 3,
+   "clk": "ck_phy[3]",
+   "net": "\\g_mu.u_rank.g_mu.u_adapter.tv [3]",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_3__tx_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_4",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_flit",
+   "dir": "output",
+   "width": 147,
+   "cycles": 3,
+   "clk": "ck_phy[4]",
+   "net": "{ \\g_mu.u_rank.g_mu.u_adapter.headers[4] [18], phy_tx_flit[657:530], \\g_mu.u_rank.g_mu.u_adapter.headers[4] [17:0] }",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_4__tx_flit"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_4",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 3,
+   "clk": "ck_phy[4]",
+   "net": "\\g_mu.u_rank.g_mu.u_adapter.tv [4]",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_4__tx_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_5",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_flit",
+   "dir": "output",
+   "width": 147,
+   "cycles": 3,
+   "clk": "ck_phy[5]",
+   "net": "{ \\g_mu.u_rank.g_mu.u_adapter.headers[5] [18], phy_tx_flit[785:658], \\g_mu.u_rank.g_mu.u_adapter.headers[5] [17:0] }",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_5__tx_flit"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_5",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 3,
+   "clk": "ck_phy[5]",
+   "net": "\\g_mu.u_rank.g_mu.u_adapter.tv [5]",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_5__tx_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_6",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_flit",
+   "dir": "output",
+   "width": 147,
+   "cycles": 3,
+   "clk": "ck_phy[6]",
+   "net": "{ \\g_mu.u_rank.g_mu.u_adapter.headers[6] [18], phy_tx_flit[913:786], \\g_mu.u_rank.g_mu.u_adapter.headers[6] [17:0] }",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_6__tx_flit"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_6",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 3,
+   "clk": "ck_phy[6]",
+   "net": "\\g_mu.u_rank.g_mu.u_adapter.tv [6]",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_6__tx_v"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_7",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_flit",
+   "dir": "output",
+   "width": 147,
+   "cycles": 3,
+   "clk": "ck_phy[7]",
+   "net": "{ \\g_mu.u_rank.g_mu.u_adapter.headers[7] [18], phy_tx_flit[1041:914], \\g_mu.u_rank.g_mu.u_adapter.headers[7] [17:0] }",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_7__tx_flit"
+  },
+  {
+   "kind": "station",
+   "inst": "host__qkd_hr_phy_adp_7",
+   "module": "qkd_hr_phy_adp",
+   "port": "tx_v",
+   "dir": "output",
+   "width": 1,
+   "cycles": 3,
+   "clk": "ck_phy[7]",
+   "net": "\\g_mu.u_rank.g_mu.u_adapter.tv [7]",
+   "cell": "u_kvhw_st_qkd_hr_phy_adp_7__tx_v"
+  },
+  {
+   "kind": "input_station",
+   "inst": "host__qkd_hr_core_prompt",
+   "module": "qkd_hr_core_prompt",
+   "port": "u_program__execution_active",
+   "dir": "input",
+   "width": 1,
+   "cycles": 1,
+   "clk": "ck_csr",
+   "net": "\\g_mu.u_rank.execution_active",
+   "cell": "u_kvhw_is_qkd_hr_core_prompt__u_program__execution_active"
+  },
+  {
+   "kind": "input_station",
+   "inst": "host__qkd_hr_core_guard",
+   "module": "qkd_hr_core_guard",
+   "port": "u_guard__physical_faults",
+   "dir": "input",
+   "width": 8,
+   "cycles": 2,
+   "clk": "ck_guard",
+   "net": "\\g_mu.u_rank.g_mu.observed_physical_faults",
+   "cell": "u_kvhw_is_qkd_hr_core_guard__u_guard__physical_faults"
+  },
+  {
+   "kind": "fifo_pipe",
+   "inst": "host__qkd_hr_cdc_hi",
+   "prefix": "u_hx__",
+   "side": "read",
+   "width": 514,
+   "stages": 4,
+   "min_latency_cycles": 4,
+   "clk": "ck_qm_host",
+   "rst": "\\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]",
+   "nets": [
+    "\\g_mu.u_rank.g_mu.u_qm.hx_pop",
+    "{ \\g_mu.u_rank.g_mu.u_qm.hcl , \\g_mu.u_rank.g_mu.u_qm.pay [511:220], \\g_mu.u_rank.g_mu.u_qm.hdesc [219:216], \\g_mu.u_rank.g_mu.u_qm.pay [215:172], \\g_mu.u_rank.g_mu.u_qm.hdesc [171:168], \\g_mu.u_rank.g_mu.u_qm.pay [167:144], \\g_mu.u_rank.g_mu.u_qm.hdesc [143:16], \\g_mu.u_rank.g_mu.u_qm.pay [15:8], \\g_mu.u_rank.g_mu.u_qm.hx_head [7], \\g_mu.u_rank.g_mu.u_qm.hdesc [6], \\g_mu.u_rank.g_mu.u_qm.hx_head [5:4], \\g_mu.u_rank.g_mu.u_qm.hdesc [3:0] }",
+    "\\g_mu.u_rank.g_mu.u_qm.hx_empty"
+   ],
+   "quiet": [
+    "_1926_"
+   ],
+   "precompute": "\\g_mu.u_rank.g_mu.u_qm.bad_native"
+  },
+  {
+   "kind": "fifo_pipe",
+   "inst": "host__qkd_hr_cdc_ci",
+   "prefix": "u_ox__",
+   "side": "write",
+   "width": 289,
+   "stages": 3,
+   "min_latency_cycles": 3,
+   "clk": "ck_qm_core",
+   "rst": "\\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]",
+   "nets": [
+    "\\g_mu.u_rank.g_mu.u_qm.ox_wr",
+    "\\g_mu.u_rank.g_mu.u_qm.ox_w",
+    "\\g_mu.u_rank.g_mu.u_qm.ox_full"
+   ],
+   "quiet": [
+    "_1979_"
+   ],
+   "precompute": ""
+  },
+  {
+   "kind": "fifo_pipe",
+   "inst": "host__qkd_hr_cdc_ci",
+   "prefix": "u_ox__",
+   "side": "read",
+   "width": 289,
+   "stages": 3,
+   "min_latency_cycles": 3,
+   "clk": "ck_qm_core",
+   "rst": "\\g_mu.u_rank.g_mu.u_qm.u_rsc.reset_pipe [1]",
+   "nets": [
+    "\\g_mu.u_rank.g_mu.u_qm.ox_pop",
+    "\\g_mu.u_rank.g_mu.u_qm.ox_head",
+    "\\g_mu.u_rank.g_mu.u_qm.ox_empty"
+   ],
+   "quiet": [
+    "_1939_"
+   ],
+   "precompute": ""
+  },
+  {
+   "kind": "fifo_pipe",
+   "inst": "host__qkd_hr_cdc_ci",
+   "prefix": "u_rx__",
+   "side": "read",
+   "width": 256,
+   "stages": 3,
+   "min_latency_cycles": 3,
+   "clk": "ck_qm_core",
+   "rst": "\\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]",
+   "nets": [
+    "\\g_mu.u_rank.g_mu.u_qm.rx_pop",
+    "\\g_mu.u_rank.g_mu.u_qm.rx_head",
+    "\\g_mu.u_rank.g_mu.u_qm.rx_empty"
+   ],
+   "quiet": [
+    "_1934_"
+   ],
+   "precompute": ""
+  },
+  {
+   "kind": "reset_relay",
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__host_rst_n",
+   "net": "host_rst_n",
+   "stages": 3,
+   "release_cycles": 3,
+   "clk": "ck_csr",
+   "leaves": [
+    "c_qkd_hr_cdc_ch",
+    "c_qkd_hr_cdc_pc",
+    "c_qkd_hr_core_guard",
+    "c_qkd_hr_core_order",
+    "c_qkd_hr_core_peer",
+    "c_qkd_hr_core_prompt",
+    "c_qkd_hr_core_queue",
+    "c_qkd_hr_core_rx",
+    "c_qkd_hr_core_tx",
+    "c_qkd_hr_phy_adp_0",
+    "c_qkd_hr_phy_adp_1",
+    "c_qkd_hr_phy_adp_2",
+    "c_qkd_hr_phy_adp_3",
+    "c_qkd_hr_phy_adp_4",
+    "c_qkd_hr_phy_adp_5",
+    "c_qkd_hr_phy_adp_6",
+    "c_qkd_hr_phy_adp_7",
+    "c_qkd_hr_phy_pad",
+    "comb",
+    "s_u_bridge",
+    "s_u_control_g_mu_u_hc",
+    "s_u_control_g_mu_u_obs",
+    "s_u_fence",
+    "s_u_qm",
+    "s_u_rank",
+    "port"
+   ]
+  },
+  {
+   "kind": "reset_relay",
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__link_rst_n",
+   "net": "link_rst_n",
+   "stages": 3,
+   "release_cycles": 3,
+   "clk": "ck_csr",
+   "leaves": [
+    "comb",
+    "s_u_d2d_boot_event",
+    "s_u_fdi_pace",
+    "port"
+   ]
+  },
+  {
+   "kind": "reset_relay",
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__hbm_rst_n",
+   "net": "hbm_rst_n",
+   "stages": 3,
+   "release_cycles": 3,
+   "clk": "ck_csr",
+   "leaves": [
+    "comb",
+    "port"
+   ]
+  },
+  {
+   "kind": "reset_relay",
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__die_rst_n",
+   "net": "die_rst_n",
+   "stages": 3,
+   "release_cycles": 3,
+   "clk": "ck_csr",
+   "leaves": [
+    "comb",
+    "port"
+   ]
+  },
+  {
+   "kind": "follow",
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__boot_go",
+   "net": "boot_go",
+   "cycles": 3,
+   "reset": "die_rst_n",
+   "clk": "ck_csr"
+  },
+  {
+   "kind": "channel",
+   "name": "q_ing",
+   "inst": "host__qkd_hr_core_queue",
+   "port": "u_queue__out_v",
+   "side": "out",
+   "data": [
+    "u_queue__out_d"
+   ],
+   "credit": "u_queue__out_cr",
+   "width": 546,
+   "cycles": 2,
+   "credit_cycles": 2,
+   "clk": "ck_bootbarrier",
+   "rst": "kvhw_rr_host_rst_n_c_qkd_hr_core_queue",
+   "quiet": []
+  },
+  {
+   "kind": "channel",
+   "name": "pad_cdc",
+   "inst": "host__qkd_hr_phy_pad",
+   "port": "out_v",
+   "side": "out",
+   "data": [
+    "out_d"
+   ],
+   "credit": "out_cr",
+   "width": 546,
+   "cycles": 1,
+   "credit_cycles": 1,
+   "clk": "ck_pad",
+   "rst": "kvhw_rr_host_rst_n_c_qkd_hr_phy_pad",
+   "quiet": []
+  },
+  {
+   "kind": "channel",
+   "name": "rx_ctrl",
+   "inst": "host__qkd_hr_core_rx",
+   "port": "ctrl_v",
+   "side": "out",
+   "data": [
+    "ctrl_d"
+   ],
+   "credit": "ctrl_cr",
+   "width": 512,
+   "cycles": 1,
+   "credit_cycles": 1,
+   "clk": "ck_rx",
+   "rst": "kvhw_rr_host_rst_n_c_qkd_hr_core_rx",
+   "quiet": []
+  },
+  {
+   "kind": "channel",
+   "name": "rx_host",
+   "inst": "host__qkd_hr_core_rx",
+   "port": "host_v",
+   "side": "out",
+   "data": [
+    "host_d"
+   ],
+   "credit": "host_cr",
+   "width": 512,
+   "cycles": 1,
+   "credit_cycles": 1,
+   "clk": "ck_rx",
+   "rst": "kvhw_rr_host_rst_n_c_qkd_hr_core_rx",
+   "quiet": []
+  },
+  {
+   "kind": "channel",
+   "name": "peer_prx",
+   "inst": "host__qkd_hr_core_peer",
+   "port": "u_peer__normal_rx_v",
+   "side": "out",
+   "data": [
+    "u_peer__normal_rx_d"
+   ],
+   "credit": "u_peer__normal_rx_cr",
+   "width": 528,
+   "cycles": 1,
+   "credit_cycles": 1,
+   "clk": "ck_coordinator_codec",
+   "rst": "kvhw_rr_host_rst_n_c_qkd_hr_core_peer",
+   "quiet": []
+  },
+  {
+   "kind": "channel",
+   "name": "pc_tx",
+   "inst": "host__qkd_hr_cdc_pc",
+   "port": "u_tx__o_v",
+   "side": "out",
+   "data": [
+    "u_tx__o_d"
+   ],
+   "credit": "u_tx__o_cr",
+   "width": 546,
+   "cycles": 2,
+   "credit_cycles": 2,
+   "clk": "ck_phy_rx_r",
+   "rst": "kvhw_rr_host_rst_n_c_qkd_hr_cdc_pc",
+   "quiet": []
+  },
+  {
+   "kind": "channel",
+   "name": "adp_pad",
+   "inst": "host__qkd_hr_phy_pad",
+   "port": "in_v",
+   "side": "in",
+   "data": [
+    "in_d"
+   ],
+   "credit": "in_cr",
+   "width": 1024,
+   "cycles": 1,
+   "credit_cycles": 1,
+   "clk": "ck_pad",
+   "rst": "kvhw_rr_host_rst_n_c_qkd_hr_phy_pad",
+   "quiet": []
+  },
+  {
+   "kind": "channel",
+   "name": "ing_qm",
+   "inst": "host__qkd_hr_cdc_ch",
+   "port": "u_ing__o_v",
+   "side": "out",
+   "data": [
+    "u_ing__o_d"
+   ],
+   "credit": "u_ing__o_cr",
+   "width": 514,
+   "cycles": 3,
+   "credit_cycles": 3,
+   "clk": "ck_qm_done_r",
+   "rst": "kvhw_rr_host_rst_n_c_qkd_hr_cdc_ch",
+   "quiet": [
+    "_1967_"
+   ]
+  },
+  {
+   "kind": "channel",
+   "name": "fence_done",
+   "inst": "host__qkd_hr_cdc_ch",
+   "port": "u_done__i_v",
+   "side": "in",
+   "data": [
+    "u_done__i_d"
+   ],
+   "credit": "u_done__i_cr",
+   "width": 64,
+   "cycles": 2,
+   "credit_cycles": 2,
+   "clk": "ck_qm_done_r",
+   "rst": "kvhw_rr_host_rst_n_c_qkd_hr_cdc_ch",
+   "quiet": []
+  },
+  {
+   "kind": "channel",
+   "name": "done_tx",
+   "inst": "host__qkd_hr_cdc_ch",
+   "port": "u_done__o_v",
+   "side": "out",
+   "data": [
+    "u_done__o_d"
+   ],
+   "credit": "u_done__o_cr",
+   "width": 64,
+   "cycles": 3,
+   "credit_cycles": 3,
+   "clk": "ck_qm_done_r",
+   "rst": "kvhw_rr_host_rst_n_c_qkd_hr_cdc_ch",
+   "quiet": []
+  },
+  {
+   "kind": "channel",
+   "name": "ingest_rd",
+   "inst": "host__qkd_hr_ingest_eng",
+   "port": "rd_v",
+   "side": "in",
+   "data": [
+    "rd_data"
+   ],
+   "credit": null,
+   "width": 256,
+   "cycles": 3,
+   "credit_cycles": 0,
+   "clk": "ck_qm_bank[0]",
+   "rst": "\\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]",
+   "quiet": [
+    "_1978_"
+   ]
+  },
+  {
+   "kind": "channel",
+   "name": "hx_wr",
+   "inst": "host__qkd_hr_cdc_hi",
+   "port": "u_hx__wr",
+   "side": "in",
+   "data": [
+    "u_hx__wdata"
+   ],
+   "credit": null,
+   "width": 514,
+   "cycles": 2,
+   "credit_cycles": 0,
+   "clk": "ck_qm_host",
+   "rst": "\\g_mu.u_rank.g_mu.u_qm.u_rsh.reset_pipe [1]",
+   "quiet": [
+    "_1968_"
+   ]
+  },
+  {
+   "kind": "channel",
+   "name": "cx_wr",
+   "inst": "host__qkd_hr_cdc_hi",
+   "port": "u_cx__wr",
+   "side": "in",
+   "data": [
+    "u_cx__wdata"
+   ],
+   "credit": null,
+   "width": 64,
+   "cycles": 2,
+   "credit_cycles": 0,
+   "clk": "ck_qm_host",
+   "rst": "\\g_mu.u_rank.g_mu.u_qm.u_rsi.reset_pipe [1]",
+   "quiet": [
+    "_1980_"
+   ]
+  }
+ ],
+ "declared_cycles": {
+  "host__qkd_hr_core_guard.u_native__cancel_released": 1,
+  "host__qkd_hr_core_guard.u_native__request_gen": 1,
+  "host__qkd_hr_core_guard.u_native__request_pos": 1,
+  "host__qkd_hr_core_guard.u_native__request_tag": 1,
+  "host__qkd_hr_core_guard.u_native__request_token": 1,
+  "host__qkd_hr_core_guard.u_native__request_trace": 1,
+  "host__qkd_hr_core_guard.u_native__request_v": 1,
+  "host__qkd_hr_core_guard.u_native__result_cr": 1,
+  "host__qkd_hr_core_peer.u_coordinator__allocated_delivered": 1,
+  "host__qkd_hr_core_peer.u_coordinator__allocated_valid": 1,
+  "host__qkd_hr_core_peer.u_coordinator__dispatch_valid": 1,
+  "host__qkd_hr_core_peer.u_coordinator__dispatched": 1,
+  "host__qkd_hr_core_peer.u_coordinator__fault": 1,
+  "host__qkd_hr_core_peer.u_coordinator__identity_fault": 1,
+  "host__qkd_hr_core_peer.u_coordinator__token_grant_epoch": 1,
+  "host__qkd_hr_core_peer.u_coordinator__token_grant_gen": 1,
+  "host__qkd_hr_core_peer.u_coordinator__token_grant_position": 1,
+  "host__qkd_hr_core_peer.u_coordinator__token_grant_tag": 1,
+  "host__qkd_hr_core_peer.u_coordinator__token_grant_token": 1,
+  "host__qkd_hr_core_peer.u_coordinator__token_grant_valid": 1,
+  "host__qkd_hr_core_peer.u_peer_codec__cancel_release_gen": 1,
+  "host__qkd_hr_core_peer.u_peer_codec__cancel_release_tag": 1,
+  "host__qkd_hr_core_peer.u_peer_codec__cancel_release_v": 1,
+  "host__qkd_hr_core_queue.u_bootbarrier__out_d": 1,
+  "host__qkd_hr_core_queue.u_bootbarrier__out_v": 1,
+  "host__qkd_hr_core_queue.u_marker_consumer__certificate_prefix": 1,
+  "host__qkd_hr_core_queue.u_marker_consumer__certificate_v": 1,
+  "host__qkd_hr_cdc_pc.u_rx__o_d": 1,
+  "host__qkd_hr_cdc_pc.u_rx__o_v": 1,
+  "host__qkd_hr_core_tx.u_ctrl__cancel_generation": 1,
+  "host__qkd_hr_core_tx.u_ctrl__cancel_tag": 1,
+  "host__qkd_hr_core_tx.u_ctrl__cancel_valid": 1,
+  "host__qkd_hr_phy_adp_0.tx_flit": 3,
+  "host__qkd_hr_phy_adp_0.tx_v": 3,
+  "host__qkd_hr_phy_adp_1.tx_flit": 3,
+  "host__qkd_hr_phy_adp_1.tx_v": 3,
+  "host__qkd_hr_phy_adp_2.tx_flit": 3,
+  "host__qkd_hr_phy_adp_2.tx_v": 3,
+  "host__qkd_hr_phy_adp_3.tx_flit": 3,
+  "host__qkd_hr_phy_adp_3.tx_v": 3,
+  "host__qkd_hr_phy_adp_4.tx_flit": 3,
+  "host__qkd_hr_phy_adp_4.tx_v": 3,
+  "host__qkd_hr_phy_adp_5.tx_flit": 3,
+  "host__qkd_hr_phy_adp_5.tx_v": 3,
+  "host__qkd_hr_phy_adp_6.tx_flit": 3,
+  "host__qkd_hr_phy_adp_6.tx_v": 3,
+  "host__qkd_hr_phy_adp_7.tx_flit": 3,
+  "host__qkd_hr_phy_adp_7.tx_v": 3,
+  "host__qkd_hr_core_prompt.u_program__execution_active": 1,
+  "host__qkd_hr_core_guard.u_guard__physical_faults": 2,
+  "host__qkd_hr_core_queue.u_queue__out_v": 2,
+  "host__qkd_hr_phy_pad.out_v": 1,
+  "host__qkd_hr_core_rx.ctrl_v": 1,
+  "host__qkd_hr_core_rx.host_v": 1,
+  "host__qkd_hr_core_peer.u_peer__normal_rx_v": 1,
+  "host__qkd_hr_cdc_pc.u_tx__o_v": 2,
+  "host__qkd_hr_phy_pad.in_v": 1,
+  "host__qkd_hr_cdc_ch.u_ing__o_v": 3,
+  "host__qkd_hr_cdc_ch.u_done__i_v": 2,
+  "host__qkd_hr_cdc_ch.u_done__o_v": 3,
+  "host__qkd_hr_ingest_eng.rd_v": 3,
+  "host__qkd_hr_cdc_hi.u_hx__wr": 2,
+  "host__qkd_hr_cdc_hi.u_cx__wr": 2
+ }
+}
