@@ -271,7 +271,12 @@ def write(items, cache_path, coord, stamp=None):
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
         ["\t".join(COLS)] + ["\t".join(str(r[k]).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
-    _put(lanes / "STAGE1-SUMMARY.txt", summary_text(rows, stamp))
+    try:                                              # COORD 12-08: say what was taken off for a real short
+        n = sum("[C-ROUTE-DRC-REAL]: PIN-SHORT" in ln for ln in (lanes / "COUNT-DO-NOT-COUNT.tsv").read_text().split("\n"))
+    except OSError:
+        n = 0
+    note = "HELD for real pin-to-pin shorts (not stage 1, not signed off): %d databases, lanes/COUNT-DO-NOT-COUNT.tsv PIN-SHORT; replacements count when they pass\n" % n if n else ""
+    _put(lanes / "STAGE1-SUMMARY.txt", summary_text(rows, stamp) + note)
     _put(lanes / "REPLICATION.tsv", replication_text(rows, stamp))
     return rows
 

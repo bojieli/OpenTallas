@@ -1421,3 +1421,9 @@ f2ba6fd5b97af7e1f8129335931d4bb161485a69844288949d9d73ffcc51a678	0	def-scan:COUN
 a345827571cdec244bbc19a96dd77015044c1632ab19d4a771bf0f726d0af6f2	0	odb-scan:COL-CREDIT 12-06 odb_short_scan.py --no-macro, epyc13, lanes/evidence/COL-CREDIT/short_scan_h10r2l2.json
 ff513614fcd1b1e2fdeabcb65c27cf698003bb87801be0e3d24478250fb86a52	0	odb-scan:COL-CREDIT 12-06 odb_short_scan.py --no-macro, epyc13, lanes/evidence/COL-CREDIT/short_scan_h10r2l3.json
 df165943a19ca29cf86c93ba2b58ebd477aeb4b3acd8adcbe327de3431607cfe	0	odb-scan:CODEX3-TILES export epyc7 export_routed/df165943a19ca29c shorts.json (7716749 shapes), read by COL-CREDIT 12-06
+01a9f9a7f5c384d0b980eda8a0915f613cda53447a4e56e62a5cbf659b6f50f0	1	pin-short:COORD 2026-12-08 real M7 pin-to-pin short (QC/glue)
+f6391a15ef35293a727526b875a1e4aae70ede2e3ef6f90fdac1c4b18185ede9	1	pin-short:COORD 2026-12-08 real M7 pin-to-pin short (QC/coll_ftc)
+334b0adcd025f671cc8ec25cc9697eb93d527a9f851a1cd148df1790d4988e6e	1	pin-short:COORD 2026-12-08 real M7 pin-to-pin short (QC/sle_fw_v3)
+49e124765134ca06123fc8ab0e47b944142c98ed27592ccfa403798e65e7fbe2	1	pin-short:COORD 2026-12-08 real M7 pin-to-pin short (QC/sle_fw_v2__cl6740750e)
+a9ecda5b766db1fb6ea9ae6a526bf52b27b8601b486a51e8d56fb47e07af0f1c	1	pin-short:COORD 2026-12-08 real M7 pin-to-pin short (QC/sle_fw_v2__cl69f5e854)
+e0f3147ce6b3f27a58bba7cc7f1a25d36345e5e4b0601d6e6daaee4e86c3ade2	1	pin-short:COORD 2026-12-08 real M7 pin-to-pin short (QC/slw_fw_v1__clf51c11d8__cl592e3d37)
