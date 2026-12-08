@@ -28,6 +28,15 @@ def touch(a, b):
     return x >= 0 and y >= 0 and (x > 0 or y > 0)
 
 
+def place(rect, orient, x, y, w, h):
+    """master-local rect -> block coordinates (x, y = placed lower-left; w, h = unrotated master size)"""
+    f = {"R0": lambda a, b: (a, b), "MY": lambda a, b: (w - a, b), "MX": lambda a, b: (a, h - b), "R180": lambda a, b: (w - a, h - b),
+         "R90": lambda a, b: (h - b, a), "R270": lambda a, b: (b, w - a), "MXR90": lambda a, b: (b, a),
+         "MYR90": lambda a, b: (h - b, w - a)}[orient]
+    p, q = f(rect[0], rect[1]), f(rect[2], rect[3])
+    return (x + min(p[0], q[0]), y + min(p[1], q[1]), x + max(p[0], q[0]), y + max(p[1], q[1]))
+
+
 class Landing:
     """pins: (layer, rect, inst, pin, net or None, pin use).  feed() every parent shape; bad holds the wrong-net contacts."""
 
@@ -78,7 +87,8 @@ def main():
         m = inst.getMaster()
         if not m.isBlock():
             continue
-        t = inst.getTransform()
+        orient, (x, y), (ox, oy) = str(inst.getOrient()), inst.getLocation(), m.getOrigin()
+        w, h = m.getWidth(), m.getHeight()
         for it in inst.getITerms():
             mt, net = it.getMTerm(), it.getNet()
             use = mt.getSigType()
@@ -86,10 +96,9 @@ def main():
                 for box in mp.getGeometry():
                     if box.isVia() or box.getTechLayer() is None:
                         continue
-                    rc = odb.Rect(box.xMin(), box.yMin(), box.xMax(), box.yMax())
-                    t.apply(rc)
-                    pins.append((lname(box.getTechLayer()), (rc.xMin(), rc.yMin(), rc.xMax(), rc.yMax()), inst.getName(),
-                                 mt.getName(), net.getName() if net is not None else None, use))
+                    rc = place((box.xMin() + ox, box.yMin() + oy, box.xMax() + ox, box.yMax() + oy), orient, x, y, w, h)
+                    pins.append((lname(box.getTechLayer()), rc, inst.getName(), mt.getName(),
+                                 net.getName() if net is not None else None, use))
     if os.environ.get("MLC_MUTATE") == "1":
         # negative control: give two different signal pins each other's net
         sig = [i for i, p in enumerate(pins) if p[5] not in PG and p[4] is not None]

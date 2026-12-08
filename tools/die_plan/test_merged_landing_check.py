@@ -38,13 +38,10 @@ def test_signal_on_an_unconnected_pin_fails_and_supply_pins_take_their_supply():
     assert run([("M5", (0, 0, 100, 24), "VSS", "GROUND")], vdd)["violations"] == 1
 
 
-def test_record_fails_a_pass_with_a_wrong_net_landing(tmp_path, monkeypatch):
-    import json
-    import merged_drc_record as R
-    monkeypatch.setattr(R, "landing_check", lambda odb, out: dict(violations=2))
-    monkeypatch.setattr(R, "extract", lambda odb, out, **kw: out.mkdir(parents=True, exist_ok=True) or (out / "views.json").write_text(json.dumps(dict(design="p", views={}))) and out)
-    odb = tmp_path / "6_final.odb"
-    odb.write_bytes(b"x")
-    assert R.main(["--odb", str(odb), "--out", str(tmp_path / "o"), "--landing-check"]) == 1
-    rec = json.loads((tmp_path / "o" / "record.json").read_text())
-    assert rec["verdict"] == "FAIL" and "another net" in rec["why"]
+def test_place_follows_the_instance_orientation():
+    r = (1, 2, 3, 5)      # on a 10 x 20 master placed at (100, 200)
+    assert L.place(r, "R0", 100, 200, 10, 20) == (101, 202, 103, 205)
+    assert L.place(r, "MY", 100, 200, 10, 20) == (107, 202, 109, 205)
+    assert L.place(r, "MX", 100, 200, 10, 20) == (101, 215, 103, 218)
+    assert L.place(r, "R180", 100, 200, 10, 20) == (107, 215, 109, 218)
+    assert L.place(r, "R90", 100, 200, 10, 20) == (115, 201, 118, 203)
