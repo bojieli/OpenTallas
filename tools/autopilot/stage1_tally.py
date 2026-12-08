@@ -17,6 +17,8 @@ Columns layout_replace / db_verified / equivalence: tally_marks.py (marks only; 
 """
 import csv
 import fnmatch
+import fcntl
+import hashlib
 import json
 import os
 import re
@@ -347,7 +349,7 @@ def previous_tally(path):
     return {(f[0], f[1]): dict(zip(head, f)) for f in (ln.split("\t") for ln in lines[1:])}
 
 
-def change_rows(before, rows, lanes, stamp):
+def change_rows(before, rows, lanes, stamp, items=()):
     """one row per unit whose stage-1 or signed credit changed, with the reason read from the hold list"""
     holds = []
     for ln in tally_marks._lines(Path(lanes) / "COUNT-DO-NOT-COUNT.tsv"):
@@ -356,12 +358,17 @@ def change_rows(before, rows, lanes, stamp):
             kr, ko = merged_drc_gate.key_ids(ln[0])
             holds.append((recs | kr, odbs | ko, ln[2]))
     out = []
+    why_db = {c.get("odb_sha256"): c.get("reason") or "" for c in items if c.get("routed") not in YES and c.get("odb_sha256")}
+    excluded = {(f[0], f[1]): f[2] for f in tally_marks._lines(Path(lanes) / "SIGNED-EXCLUDE.tsv") if len(f) >= 3}
     for r in rows:
         old = before.get((r["die"], r["unit"]))
         if old is None or (old.get("stage1"), old.get("signed")) == (r["stage1"], r["signed"]):
             continue
         why = next((t for recs, odbs, t in holds if merged_drc_gate.id_match(old.get("record"), recs)
                     or merged_drc_gate.id_match(old.get("odb_sha256"), odbs)), "")
+        if r["signed"] != old.get("signed") and (r["die"], r["unit"]) in excluded:
+            why = "SIGNED-EXCLUDE: " + excluded[(r["die"], r["unit"])]
+        why = why or why_db.get(old.get("odb_sha256") or "-", "")
         if not why:
             gained = (r["stage1"], r["signed"]).count("yes") > (old.get("stage1"), old.get("signed")).count("yes")
             why = ("new record / database %s" % r.get("odb_sha256", "")[:12]) if gained else "no hold row on the earlier database %s: reason not recorded" % old.get("odb_sha256", "")[:12]
@@ -385,7 +392,44 @@ def _append(path, header, lines):
         f.write((header + "\n" if new else "") + "".join(x + "\n" for x in lines))
 
 
+PUBLISH_INPUTS = ("COUNT-DO-NOT-COUNT.tsv", "SIGNED-EXCLUDE.tsv", "DIE-BOUND.tsv", "DB-OUTLINE.tsv", "SLOT-OUTLINES.tsv",
+                  "LEC-UNIT.tsv", "PCCLK-CHECK.tsv", "COLREPAIR-PROVEN.tsv")
+
+
+def input_hashes(items, cache_path, lanes):
+    sha = lambda b: hashlib.sha256(b).hexdigest()[:12]
+    out = {"records": sha(json.dumps(sorted((str(c.get("record")), str(c.get("routed")), str(c.get("signed_off"))) for c in items)).encode()),
+           "counter-cache": sha(Path(cache_path).read_bytes())}
+    for name in PUBLISH_INPUTS:
+        p = Path(lanes) / name
+        out[name] = sha(p.read_bytes()) if p.exists() else "absent"
+    return out
+
+
+def published_text(rows, stamp, run, hashes, scanned):
+    act = [r for r in rows if r["die"] != "HBM"]
+    line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
+    return ("# THE published count (four dies; HBM parked, not included). One writer: tools/autopilot/stage1_tally.py under a lock.\n"
+            "run %s written %s; sign-off counter scan %s\n"
+            "SIGNED OFF (sign-off counter): %s\n"
+            "ROUTED, stage 1 (NOT a sign-off number): %s\n"
+            "tally columns 'basis' EVIDENCE / SIGNOFF say how stage 1 was shown, not that a unit is signed off\n"
+            "inputs: %s\n"
+            "per-unit changes with reasons: COUNT-CHANGES.tsv\n") % (
+                run, stamp, scanned, line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
+                " ".join("%s=%s" % kv for kv in hashes.items()))
+
+
 def write(items, cache_path, coord, stamp=None):
+    """one writer at a time; a run on an older counter scan than the published one writes nothing"""
+    lanes = Path(coord) / "lanes"
+    lanes.mkdir(parents=True, exist_ok=True)
+    with open(lanes / ".tally.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _write_locked(items, cache_path, coord, stamp)
+
+
+def _write_locked(items, cache_path, coord, stamp=None):
     stamp = stamp or time.strftime("%Y-%m-%d %H:%M")
     lanes = Path(coord) / "lanes"
     cache = json.loads(Path(cache_path).read_text())
@@ -400,8 +444,18 @@ def write(items, cache_path, coord, stamp=None):
     except (OSError, ValueError) as e:                  # no wave files: no alias credit, the tally is still written
         print("stage1_tally: alias credit skipped: %s" % e, file=sys.stderr)
     tally_marks.apply(rows, lanes)
+    scanned = float(cache.get("generated") or 0)
+    try:
+        last = float((lanes / ".tally.scan").read_text())
+    except (OSError, ValueError):
+        last = 0.0
+    if scanned and scanned < last:
+        print("stage1_tally: counter scan older than the published one: nothing written", file=sys.stderr)
+        return rows
+    hashes = input_hashes(items, cache_path, lanes)
+    run = "%s-%s" % (time.strftime("%m%d%H%M%S"), hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:8])
     before = previous_tally(lanes / "STAGE1-TALLY.tsv")
-    _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", change_rows(before, rows, lanes, stamp))
+    _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", change_rows(before, rows, lanes, "%s run %s" % (stamp, run), items))
     _append(lanes / "STAGE1-SERIES.tsv", "# time\tstage1 S81 HEAD QC KV\t\t\t\tsigned S81 HEAD QC KV\t\t\t\told-stack S81 HEAD QC KV",
             [series_line(rows, stamp)])
     if not rows:
@@ -425,6 +479,9 @@ def write(items, cache_path, coord, stamp=None):
     _put(lanes / "OUTLINE-WANTED.tsv", "# %s exports not taken in until the die area of the database is in DB-OUTLINE.tsv: die element db_sha256\n" % stamp
          + "".join("\t".join(w) + "\n" for w in unread))
     _put(lanes / "REPLICATION.tsv", replication_text(rows, stamp))
+    _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
+                                                      time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown"))
+    _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 
 

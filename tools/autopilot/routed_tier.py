@@ -413,6 +413,27 @@ def drop_wrong_outline(result, rec, outlines):
                       reason="outline of this database not read" if said == "UNREAD" else "OUTLINE " + said)
 
 
+COL_REPAIR = "COL-CREDIT/cfg7/"
+
+
+def column_repair_proven(lanes):
+    """-> database sha256s of column clock-repair records whose controls passed: lanes/COLREPAIR-PROVEN.tsv  sha256 <tab> PASS <tab> evidence"""
+    return {f[0] for f in sidecar(Path(lanes) / "COLREPAIR-PROVEN.tsv", 2) if HEX64.match(f[0]) and f[1].strip() == "PASS"}
+
+
+def drop_unproven_repair(result, rec, proven):
+    """REVIEW-R26 C1-C3: the column clock-repair records copy the pre-repair router DRC count and the family template kit's netlist /
+    SDC / LEF hashes.  They are not taken in until COL-CREDIT's two controls pass for the database."""
+    if not result.get("routed"):
+        return
+    rec = rec if isinstance(rec, dict) else {}
+    where = "%s %s" % (result.get("src") or "", (rec.get("inputs") or {}).get("base") or "")
+    if COL_REPAIR in where and (result.get("odb_sha256") or "") not in proven:
+        result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
+                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
+                      reason="column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)")
+
+
 PC_UNIT = re.compile(r"^kv3_pc($|_)")
 
 
@@ -573,6 +594,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     swept = pin_sweep(lanes)
     pc_ok = pc_clock_passed(lanes)
     outlines = load_outlines(lanes)
+    repaired_ok = column_repair_proven(lanes)
     recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
     stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
     names = {}
@@ -593,6 +615,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         drop_unswept(c, rec, swept)
         drop_pc_unchecked(c, pc_ok)
         drop_wrong_outline(c, rec, outlines)
+        drop_unproven_repair(c, rec, repaired_ok)
         out.append(c)
         seen.add(r["record"])
     ledger = {}

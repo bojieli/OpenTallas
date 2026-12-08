@@ -88,3 +88,26 @@ def test_a_unit_with_only_held_records_leaves_stage1(monkeypatch):              
     assert S.tally([item], {})[0]["stage1"] == "yes"
     row = S.tally([item], {}, held=(frozenset(), frozenset({"b" * 12})))[0]
     assert row["stage1"] == "no" and row["outline"] == "CITES-HELD-RECORD"
+
+
+def test_blank_hash_rows_retire_nothing_and_unproven_repairs_are_refused(tmp_path):    # REVIEW-R26
+    import routed_tier as T
+    import merged_drc_gate as MG
+    (tmp_path / "DB-OUTLINE.tsv").write_text("\t1\t1\tblank sha\n1442.88\t1226.88\tshifted row\n")
+    assert T.load_outlines(tmp_path)[1] == {}
+    assert MG.key_ids("db:/") == (set(), set()) and not MG.id_match("", {""}) and not MG.id_match(None, {""})
+    for src, db, proven, routed in (("h:/x/COL-CREDIT/cfg7/roll/u/signoff.json", "a" * 64, set(), False),
+                                    ("h:/x/COL-CREDIT/cfg7/roll/u/signoff.json", "a" * 64, {"a" * 64}, True),
+                                    ("h:/x/other/u/signoff.json", "a" * 64, set(), True)):
+        res = dict(src=src, odb_sha256=db, routed=True, signed_off=False)
+        T.drop_unproven_repair(res, {}, proven)
+        assert res["routed"] is routed
+
+
+def test_one_published_count_and_an_older_scan_writes_nothing(tmp_path):              # REVIEW-R26
+    import json
+    import stage1_tally as S
+    (tmp_path / "lanes").mkdir()
+    (tmp_path / "lanes" / ".tally.scan").write_text("200")
+    txt = S.published_text([dict(die="QC", stage1="yes", signed="no")], "t", "r1", {"records": "ab"}, "s")
+    assert "SIGNED OFF (sign-off counter): 0 " in txt and "ROUTED, stage 1 (NOT a sign-off number): 1 " in txt and "run r1" in txt
