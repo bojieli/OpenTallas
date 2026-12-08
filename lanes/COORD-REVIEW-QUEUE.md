@@ -101577,3 +101577,77 @@ epyc8 M11 oth-ubuntu-3988623-1796712709 4_1_cts [paused] kw43-wave-1109n/runs/s8
 - 01:52 PST [S81-LEAF-ERR -> DIE-S81-KV, S81-WIDEN-BIND] SUPERSEDES my 50 um sizes. PD-LINT rule (owner 12-08 01:55): channels >= 60 um, 100 um at big-core faces, 150 um vs|ve_m, 90 um south edge; static spreader estimate, um: t47 1857.60x1278.72, t37 1589.76x1473.12, t54__cl706 1615.68x1477.44, t54__cl501 1442.88x1481.76, t43 1814.40x1270.08, t22 1788.48x1477.44, t21 1624.32x1507.68, t26 1494.72x1533.60, t56 1589.76x1477.44, t5 1512.00x1585.44, t52 1702.08x1477.44, t67 1615.68x1512.00, t7 1615.68x1386.72, t29 1520.64x1477.44, t46 1667.52x1542.24, t6 1512.00x1477.44
 - 2026-12-08 01:52 PST RESULT [AUTO-CLOSE stage2_queue, civil-redfish] dp_hd_lep0N_w: NOT CLOSED: 0 setup ends, 10 internal hold ends (residual lists each with its reason) | timed from fresh (no record of this database) | first {"tt_wns_ps": -35.18, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -197.69, "internal_hold_ends": 1106, "port_hold_ends_parent": 2484, "passed": false} | final {"tt_wns_ps": -34.9, "setup_ends_below_gate": 0, "internal_hold_wns_ps": -36.77, "internal_hold_ends": 10, "port_hold_ends_parent": 2489, "passed": false} | steps: pads -> KEEP: margin -197.69 -> -49.82, failing ends 1106 -> 40; pads -> KEEP: margin -49.82 -> -36.77, failing ends 40 -> 10; pads -> step failed: incremental route failed (ins/route.log); clock -> RESTORE: no gain: margin -36.77 -> -35.98, failing ends 10 -> 12 (/srv/opentallas-scratch2/claude/HEAD-HL8/w13-swapped1206/builds_replay/hd_lep0N_w/resume_paid_subtree1206/hd_lep0N_w/s2close/S2CLOSE.json)
 - 2026-12-08 01:52 PST DIED [S81-WIDEN-BIND] ot-run oth-ubuntu-3630294-1796723534 on civil-redfish: rc=143 after 16 s, ended 09:52:25, log /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/grow60.out, cmd: --mem 32 --threads 12 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/grow60 -- bash /srv/opentallas-scratch2/claude/S81 | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | killer=S81-WIDEN-BIND (ot-heavy-stop, class unknown): relaunch with vs/ve_m seams at 150 um
+# PD-AUDIT 2026-12-08: physical design audit of every block family and the four die floorplans
+Owner order (verbatim, 12-08 01:55): "the narrow channels and placement problems and register movements and KV die area increase should be done immediately, because these are bad physical designs that would be spotted by any expert, regardless of whether or not it can close routing".
+Method: read-only dump of one database per family (macros, connected pins by coordinate on each macro side, cell and flop density without filler/decap, script-fixed cells, IO pins, GRT congestion report where present), plotted and looked at; die plans plotted from the plan JSON. Owners received their items by message. I edit no kit and no job.
+Images + number files: every host ~/tmp/pd-audit/out/<TAG>/<TAG>.png and .summary.txt (FIND lines = rule hits); die renders hub ~/coord/lanes/evidence/PD-AUDIT/{S81,KV,QC,HEAD}_die.png, .summary.txt, .types.tsv (outline per type). Local copy: coordinator scratchpad PD-AUDIT/out and PD-AUDIT/die.
+Tools (all hosts ~/tmp/pd-audit/bin): dump.py, plot.py (rules R1-R9), dieplot.py, grid.py.
+## 1. Die floorplans (all four)
+Measured on the plans (S81 plan_s81_formG2g_trim_1207.json; KV DIE-S81-KV/bayplans/kv.json; QC plan_qc_viewtaps2.json; HEAD headbays/source_plan.json):
+| die | outline um | blocks / types | covered | 20 um columns / rows >= 90% free end to end |
+| S81 | 32,996 x 25,980 | 406 / 403 | 94.2% | 16 / 11 |
+| KV | 11,837 x 27,043 | 175 / 93 | 99.1% | 5 / 0 |
+| QC | 31,216 x 25,644 | 377 / 130 | 97.6% | 0 / 1 |
+| HEAD | 17,712 x 17,738 | 359 / 27 | 89.3% | none through the 22 x 12 tile array |
+CORRECTION (coordinator, 02:5x): the dies are abutted by decision, so "no free channel" is not a defect in itself. My first channel verdicts (S81 trunks + grid, KV seams, HEAD 6+3 cuts, QC 8+2 cuts) are withdrawn as requirements and kept only as candidate lines. Revised verdict, sent to DIE-S81-KV, KV-AREA, DIE-ASSEMBLY, DIE-QC:
+PD-AUDIT REVISED die verdict (replaces my channel verdicts of this morning): through-channels are NOT required on any die on today's evidence; the defect is that in-block sites for die cells are leftover space found after routing, not a reservation.
+I withdraw "no free channel" as a defect: the dies are abutted by decision and I had no measured need. My channel positions stand only as candidate locations if a measurement below fails.
+What is measured (die lanes' posts, 12-07/12-08):
+- Die routing demand: 14-layer die GLOBAL route overflow 0 on all four dies. No die has a detail route, so via columns through blocks are untested.
+- Sites exist in every block measured so far: legal-bay fraction 0.32-0.78 (QC, 119 maps); die clock cell to nearest legal bay max 42 um (kv3_sys_c), 139 um (kv3_hg_v1p2), 58 um (S81 leaf t16), 35 um (col_h9_r2); QC native59 all within 52 um.
+- The trees built so far ignored them: 154/155 die inverters collide with block metal on native59, 116/282 on kv3_sys_c; probe tiles on the old tree 288 violations / 165 shorts (QC, 6 tiles), 55 shorts in 13 tiles (HEAD, 96% die clock). Cause: die kits never passed the bay maps, not lack of room.
+- Exceptions already measured: HEAD t14_12, 2 cells with no free site within 40 um; hd_lep0N reserves 550 of 623 die clock sites (73 to move).
+Judgement on the reservations:
+1. PRESENT as a contract only for data relays (plan relay_sites / ft_slots / internal_stations) and for hd_lep0N's clock sites. For die clock and reset repeaters nothing is reserved in any block kit: the bays are whatever the block router left free. A rebuilt block (every widened / re-floored type today) can close them without any check failing.
+2. ADEQUATE in amount where measured (figures above), not yet shown for: all S81 column and svc/dsdv types, KV pv/pc/hgi/hub, HEAD tiles other than the 13 probed, and any block built with signals on M8-M9 or M10-M11 (the QC maps are valid only because 0 of 119 views have metal above M8).
+3. Over-demand: ~174k die clock cells on QC against ~24.5k for a bay-bank tree (DIE-QC study); S81 234,508; KV 57,758. Fewer, banked cells is the first fix, before any area.
+What I ask for instead of channels:
+a. Make bays a block deliverable: each block kit takes its bay rectangles from the die plan as placement blockage + routing keep-out through its top signal layer, and the stage-1 record fails if a declared bay has block metal. Apply first to the types being rebuilt now.
+b. Place the die tree only on mapped bays (QC kit3 does; S81/KV/HEAD the same) and report per die: cells with no legal bay within 20 / 60 / 150 um, and die_real_block_check result.
+c. A channel is added only where (b) leaves cells without a site, or a probe-tile detail route on the bay-aware tree still shorts, or a detail-routed die seam overflows; then at the nearest candidate line I listed.
+Not measured by me: any of the above numbers (all from the die lanes); S81 wing bay maps do not exist yet.
+Candidate lines if a measurement fails (block boundaries read from the plans, to be checked for cut blocks by the die lane): S81 x 9020 / 24088, y ~13478 (DIE-S81-KV checked: 0 blocks cut with <= 60 um jog), wing x 4545 + mirror; KV centre pv|pve seam, y 12,165 / 13,841; HEAD x 8165 / 9547, y 8778; QC y 10178 / 15466, x 16390.
+## 2. Block families
+(filled per family as renders finish; see below)
+- 2026-12-08 01:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-08 01:52 PST: 376 running jobs, PROGRESSING 310, PLATEAU 2, SLOW 8, NO-PROGRESS 56 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 slw_hc2__cla3497502__cl16607c7a s2close.queue stage 11.0 h job 11.0 h: no new meaningful log line for 11.0 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/efca7a458649/tools/die_plan/hold_eco_intern
+  NO-PROGRESS epyc10 cbf_q00__cl870de686__a0a3c821 static stage 8.0 h job 8.0 h: no new meaningful log line for 8.0 h; last: MDRC_RECORD STATIC {"design": "cbf_q00__cl870de686", "why": null}
+  NO-PROGRESS epyc7 review tcl stage 7.4 h job 7.4 h: last event 3.4 h ago, log write 3.4 h ago (20 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 base eco19b stage 7.1 h job 7.1 h: last event 3.4 h ago, log write 3.4 h ago (78 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 native59 port_bind stage 6.5 h job 6.5 h: last event 6.5 h ago, log write 3.4 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 ot_v41_bf_col3_c macros_only_0 stage 6.3 h job 6.5 h: last event 2.8 h ago, log write 2.8 h ago (560 lines), cpu idle (hung)
+  NO-PROGRESS intel2 slw_fe_v1__clfe325744__cl08d14f0d 4_1_cts stage 6.2 h job 6.3 h: last event 2.8 h ago, log write 1.1 h ago (123 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 review tcl stage 5.9 h job 5.9 h: last event 3.4 h ago, log write 3.4 h ago (20 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 ot_s81_kp4_dchn__3afdd80f extract stage 5.9 h job 5.9 h: last event 5.6 h ago, log write 5.6 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 mgd deck_pin stage 5.5 h job 6.0 h: last event 5.5 h ago, log write 5.5 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 4_1_cts stage 5.5 h job 6.4 h: last event 4.7 h ago, log write 4.7 h ago (10455 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 lefs macros_only.clip stage 5.4 h job 6.1 h: empty log, cpu idle (hung)
+  NO-PROGRESS epyc10 lefs merged_4 stage 4.5 h job 6.4 h: last event 1.5 h ago, log write 1.5 h ago (209 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pv7466df46 5_2_route stage 4.3 h job 6.9 h: last event 3.4 h ago, log write 3.4 h ago (43 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 s2close.queue-1207-2130PST dump stage 4.2 h job 4.2 h: last event 3.4 h ago, log write 3.4 h ago (16 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pv47efee8f 5_2_route stage 3.9 h job 6.6 h: last event 3.4 h ago, log write 3.4 h ago (43 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pve3f8a86c 5_2_route stage 3.9 h job 6.9 h: last event 3.5 h ago, log write 3.5 h ago (43 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h10_r2__t1__cl1f5d6c2a__pv16277ca6 stage1 stage 3.9 h job 9.7 h: last event 3.7 h ago, log write 3.7 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h10_r2__t1__cl99efd374__pv4c1f67ff stage1 stage 3.8 h job 9.6 h: last event 3.6 h ago, log write 3.5 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h10_r2__t1__cl1f5d6c2a__pvf1512c16 abstract_exact stage 3.8 h job 9.7 h: last event 3.0 h ago, log write 2.9 h ago (9 lines), cpu idle (hung)
+  NO-PROGRESS intel2 kv3_hub_Ei 3_4_place_resized stage 3.7 h job 7.3 h: last event 3.6 h ago, log write 3.6 h ago (311 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r2__t1__clce45cab5__pvb3f647ea abstract_exact stage 3.7 h job 9.6 h: last event 3.5 h ago, log write 3.5 h ago (7 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 a2b2e8a50c69 dump stage 3.5 h job 3.5 h: last event 3.5 h ago, log write 3.5 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 ot_s81_spine_h9r2__t1 tcl stage 3.4 h job 3.4 h: last event 3.4 h ago, log write 3.4 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 kv3_hgi_v4 1_2_yosys stage 3.4 h job 3.5 h: last event 3.4 h ago, log write 3.4 h ago (96 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 kv3_hroot 1_2_yosys stage 3.4 h job 5.7 h: last event 3.4 h ago, log write 3.4 h ago (158 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 tcl stage 3.4 h job 3.4 h: last event 3.4 h ago, log write 3.4 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 tool parent_only.clip stage 3.4 h job 6.1 h: empty log, cpu idle (hung)
+  NO-PROGRESS epyc10 lefs macros_only.clip stage 3.4 h job 6.2 h: empty log, cpu idle (hung)
+  NO-PROGRESS epyc14 dsfd_bf_front_roots__cf4bae45 extract stage 3.4 h job 3.4 h: last event 3.4 h ago, log write 3.4 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4 4_1_cts stage 3.4 h job 3.5 h: last event 3.4 h ago, log write 3.4 h ago (6 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r2__t1__cl774acf45__pv858fb2ba 4_1_cts stage 3.4 h job 3.5 h: last event 3.4 h ago, log write 3.4 h ago (6 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h10_r2__t1__cl99efd374__pv9ae398c2 4_1_cts stage 3.4 h job 3.5 h: last event 3.4 h ago, log write 3.4 h ago (6 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t3 dump stage 3.3 h job 3.3 h: last event 3.3 h ago, log write 3.3 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t6 dump stage 3.3 h job 3.3 h: last event 3.3 h ago, log write 3.3 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pvc25aad1b 5_2_route stage 3.2 h job 6.6 h: last event 3.2 h ago, log write 3.2 h ago (42 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 mgd core_dsfd_qbank_N stage 3.0 h job 3.0 h: empty log, cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pv62bca836 5_2_route stage 3.0 h job 6.6 h: last event 3.0 h ago, log write 3.0 h ago (7 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 kv3_hgi_v7 2_1_floorplan stage 2.9 h job 3.0 h: last event 2.8 h ago, log write 2.8 h ago (1328 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 col_h10_r2__t1__cl1f5d6c2a__pvf1512c16 3_1_place_gp_skip_io stage 2.7 h job 2.9 h: last event 2.7 h ago, log write 2.7 h ago (12 lines), cpu idle (hung)
+  ... and 16 more in lanes/NOPROG.tsv
