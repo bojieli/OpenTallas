@@ -105300,3 +105300,47 @@ FAILED [AUTOPILOT 3f49dd6332b9] 2026-12-08 09:55:32 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 09:57 PST H2-CONTROL [KV-AREA] hgi landing gate control (nothing moved, H2 fork form, epyc9) PASSED normalize with no failed step; now in G0. But normalize changed 3 types (landremap / retap) with nothing moved: plan after it f95e0278e363, not e19fb217143a: the base form is not a strict no-op; sub-lane asked for the per-type diff (which types, which keys) and to separate, in the H2 result, row-intended changes from normalize side effects. H2 (epyc8) in apply: landing row ran on the 8 types, 0 landing-macro flags left, legalizing.
 - 12-08 09:59: PD-AUDIT2 (relayed by COL-CREDIT) measured that blocking bands under element faces do not fix register strips (they re-form below the band). CLUMP-AT-PINFACE rows now say: spread the registers.
 - 2026-12-08 09:58 PST [collect] hd_spn_wshim_rx REC: STAGE1 ROUTED dp_hd_spn_wshim_rx router DRC 0 (5_2_route.json), short scan PASS shorts 0, pg PASS, odb sha256 bcdb7f74be13c460 -> /srv/opentallas-scratch2/claude/HEAD-FIX/hd_spn_wshim_rx_a/hd_spn_wshim_rx/stage1/signoff.
+- 2026-12-08 10:00 PST KIT-WAVE CAUSE-CAP-HELD -> COORD: 39 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): s81/col_h9_r0_p4__t1__cl8ef405e8__pv70731479: CAUSE-CAP [owner COORD]: attempt 4 failed on FLOW|geom|routed-not-signed: setup_tt: NOT RUN; hold_ff: NOT RUN; shor and 1 automatic relaunch(es) of type col_h9_ | s81/col_h9_r1__t1__cl49d7a23e__pv152ea348: CAUSE-CAP [owner COORD]: attempt 3 failed on FLOW|geom|routed-not-signed: setup_tt: NOT RUN; hold_ff: NOT RUN; shor and 1 automatic relaunch(es) of type col_h9_ | s81/col_h9_r1__t1__cl49d7a23e__pv2f96c04f: CAUSE-CAP [owner COORD]: attempt 5 failed on FLOW|geom|routed-not-signed: setup_tt: NOT RUN; hold_ff: NOT RUN; shor and 1 automatic relaunch(es) of type col_h9_ | s81/col_h9_r1__t1__cl49d7a23e__pv9a5bd576: CAUSE-CAP [owner COORD]: attempt 4 failed on FLOW|geom|routed-not-signed: setup_tt: NOT RUN; hold_ff: NOT RUN and 1 automatic relaunch(es) of type col_h9_r1__t1 | s81/col_h9_r1__t1__clf32cde8d__pvee46d7b8: CAUSE-CAP [owner COORD]: attempt 5 failed on FLOW|geom|routed-not-signed: setup_tt: NOT RUN; hold_ff: NOT RUN; shor and 1 automatic relaunch(es) of type col_h9_ | s81/col_h9_r2__t1__cl774acf45__pv11b6518d: CAUSE-CAP [owner COORD]: attempt 2 failed on UNCLASSIFIED|src_manifest|unclassified failure @src_manifest (see log): SRC_MANIFEST O and 1 automatic relaunch(es) | s81/col_h9_r2__t1__cl774acf45__pve3ab90e7: CAUSE-CAP [owner COORD]: attempt 2 failed on UNCLASSIFIED|src_manifest|unclassified failure @src_manifest (see log): SRC_MANIFEST O and 1 automatic relaunch(es) | s81/col_h9_r2__t1__cl774acf45__pvea45273b: CAUSE-CAP [owner COORD]: attempt 3 failed on FLOW|geom|routed-not-signed: setup_tt: NOT RUN; hold_ff: NOT RUN; shor and 1 automatic relaunch(es) of type col_h9_ | s81/col_h9_r2__t1__cl87f3ff59: CAUSE-CAP [owner COORD]: attempt 3 failed on FLOW|geom|routed-not-signed: setup_tt: NOT RUN; hold_ff: NOT RUN; shor an
+- 2026-12-08 10:00 PST KIT-WAVE CAUSE-CAP-HELD -> QC-INT-R3: 4 row(s) held after the same failure twice; fix the cause (a changed plan block or a retry key <item>@<n>:fix=<sha> releases each): qwen_compute/sle_st_a_v1__cl989804f6__cl18eece69: CAUSE-CAP [owner QC-INT-R3]: attempt 6 failed on FLOW|gen|KIT_NOT_SELF_CONTAINED: kit recipe must copy the file into t and 1 automatic relaunch(es) of type sle_ | qwen_compute/slw_st_a_v1__clb036e152: CAUSE-CAP [owner QC-INT-R3]: attempt 7 failed on FLOW|gen|KIT_NOT_SELF_CONTAINED: kit recipe must copy the file into t and 1 automatic relaunch(es) of type slw_ | qwen_compute/slw_st_a_v1__clfc5867a6__pvdf8e5ca4: CAUSE-CAP [owner QC-INT-R3]: attempt 12 failed on FLOW|gen|KIT_NOT_SELF_CONTAINED: kit recipe must copy the file into t and 1 automatic relaunch(es) of type slw | qwen_compute/slw_su_c__cl19bb38ef: CAUSE-CAP [owner QC-INT-R3]: attempt 4 failed on FLOW|geom|queue row rejected: kit dir missing and 1 automatic relaunch(es) of type slw_su_c already failed the 
+# FLEET: hard-coded host lists missing intel3 / epyc14 (2026-12-08)
+Live hosts: intel2, epyc7, epyc8, epyc9, epyc10, epyc13, epyc14, intel3. Never add terminated hosts.
+Method: scan of hub timer/service scripts, rt/current tools, coord/bin and tools, and scripts of running processes (hub and localhost).
+A list built inside a one-off shell wait, or from only one or two host names, can escape this scan: check your own.
+## Fixed by FLEET
+| tool | was missing | note |
+|---|---|---|
+| coord/tools/release_tree_plan.py HOSTS (counter) | intel3 | pushed 04a4d0963c3 |
+| coord/tools/signed_store_ingest.py LIVE (ingest) | intel3 | pushed 04a4d0963c3 |
+| ~/bin/protect-sync.py, ~/bin/clean4-keep-sync.sh (cleanup protect lists) | epyc14, intel3 | also named terminated intel1/epyc2; verified 3/3 files on intel3 |
+| ~/.local/bin/ot-reserve (die-waiter reservation) | intel3 | was calling terminated epyc2, intel1, epyc4 |
+| ~/.local/bin/ot-sizes-sync, earlyoom_watch.sh | intel3 | |
+| ~/merge-queue/bin/lane-remote-audit.sh | epyc14, intel3 | |
+| tools: ot_cas, auto_owner/stall_watch, ot-gate-once defaults | terminated hosts removed | commit 1b0c43a8adb (push in progress) |
+## Already complete
+ot-run, ot-fairshare, watchdog (wave_jobs.FLEET), auto_export, kit_wave.json, ot-tools-follow/drift (drop-in), kit sign-off tool swap.
+## For the owning lane to fix
+| owner | script | missing |
+|---|---|---|
+| STACK-TOOLS | coord/tools/kit_hooks/run.sh (edits live kits' hooks) | intel3 |
+| STACK-TOOLS | LAYERS2/headqc.py; lanes/evidence/LAYERS2/pinland/pinlandsweep.py | epyc13, epyc14, intel3; intel3 |
+| AUTO-CLOSE2 | AUTO-CLOSE/ac2watch.py | epyc14, intel3 |
+| COL-CREDIT | COL-CREDIT/cfg7/roll.sh, gwatch.py, keepall.sh | intel3 (keepall also epyc14) |
+| COL-FP | COL-FP/colfp_retry.sh | intel3 |
+| S81-WIDEN-BIND | hub ~/wb_chan_all.sh and its wait loop | epyc14, intel3 |
+| S81-LEAF-ERR | hub ~/leaferr_tools/patrol_hub.sh | intel3 |
+| S81-DISPATCH | lanes/evidence/S81-DISPATCH/export.sh (export) | epyc14, intel3 |
+| S81-LEAF-SVC | private_specs/S81-LEAF-SVC/watch.py | epyc14, intel3 |
+| QC-PLACE | QC-PLACE/qcp_watch.sh; tmp/qcplace/bin/qcp_when_free.sh, qcp_bind_then.sh | intel3 |
+| SIGN-QC-HEAD (and qcsignfix) | scratchpad sqh/mon_all.sh; tmp/qcsignfix/qsf_auto.sh, qsf_watch.sh | intel3 |
+| SIGN-S81 | scratchpad signs81/watch.sh | intel3 |
+| S81-SVC | scratchpad S81-SVC/watch.sh | epyc14, intel3 |
+| S81-DSDV | scratchpad dsdv/watch3.sh | epyc14 |
+| MDRC-CORES | localhost ~/bin/ot-merged-drc/cron.sh and holders/*.sh | intel3 |
+| explorer owner | tools/fleet_viz/layout_store.py per-host roots (layouts there may not be found) | epyc14, intel3 |
+| merge queue | tools/fleet/ot-merge-queue GATE_BUILD_HOSTS (its test already fails on main) | epyc14, intel3 |
+## Dormant (no timer runs them; fix before next use)
+coord/bin/near_close.py, stand-down.sh, unit_fail_check.sh; coord/tools/route_results.py, rsz_crash_watch.sh; ~/bin/kitops6-slangwait.py.
+## Needs a decision
+localhost PID 2019484 (old session's killreport.sh, ADMIT-TUNE-1) ssh-es terminated intel1 and epyc2 every hour and posts to
+COORD-REVIEW-QUEUE.md. It is not mine; I have not stopped it. Recommend stopping it.
+- 2026-12-08 10:00 PST [S81-WIDEN-BIND kit watch] floorplan=8 placing=9 prep:=10 
