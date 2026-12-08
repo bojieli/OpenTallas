@@ -65,7 +65,7 @@ def test_tally_write_has_the_columns_and_the_net_line_keeps_only_unverified_sign
     (tmp_path / "lanes" / "SHORT-SCAN.tsv").write_text("%s\t0\tx\n" % A)
     S.write([], cache, tmp_path, "now")
     head = (tmp_path / "lanes" / "STAGE1-TALLY.tsv").read_text().split("\n")[1].split("\t")
-    assert head[:5] == ["die", "unit", "kind", "stage1", "basis"] and head[-3:] == list(M.COLS)
+    assert head[:5] == ["die", "unit", "kind", "stage1", "basis"] and head[-len(M.COLS):] == list(M.COLS)
     summary = (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text()
     assert "NET stage 1 (active four): 1 = 2 - 0 old-stack - 1 signed-flag-only unverified" in summary and "includes 1 signed-flag units" in summary
     assert "EQUIVALENCE PENDING" in summary and (tmp_path / "lanes" / "EQUIVALENCE-PENDING.tsv").read_text()
@@ -106,3 +106,29 @@ def test_a_wrong_netlist_or_real_drc_hold_drops_until_a_clean_record_exists(tmp_
         res = dict(record=rid, odb_sha256=db, routed=True, routed_drc=True, routed_timing=True, signed_off=False, tier="ROUTED", reason="")
         T.drop_known_short(res, held, {})
         assert res["routed"] is routed, rid[:4]
+
+
+def test_path_keyed_defect_hold_drops_the_export(tmp_path):                       # 12-08: cbf_q01, hd_host_e
+    import routed_tier as T
+    (tmp_path / "lanes").mkdir()
+    (tmp_path / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text(
+        "h:/kit/signoff/\tHOLD\tKNOWN-DEFECT[C-PG-MACRO-UNPOWERED]: x\td\nINDEX:s81_head/e/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-AFTER-TRIM]: y\td\n"
+        "h:/other/\tHOLD\tKNOWN-DEFECT[C-MERGED-DRC]: z\td\n")
+    paths = T.known_hold_paths(tmp_path)
+    for die, el, src, routed in (("q", "a", "AUTO h:/kit/signoff/signoff.json", False), ("s81_head", "e", "", False),
+                                 ("q", "a", "h:/other/signoff.json", True), ("q", "a", "h:/kit2/signoff/signoff.json", True)):
+        res = dict(die=die, element=el, src=src, routed=True, signed_off=False)
+        T.drop_path_held(res, paths)
+        assert res["routed"] is routed, (el, src)
+
+
+def test_override_replaces_a_wrong_verdict_and_mdrc_recheck_is_marked(tmp_path):      # AUTO-CLOSE2 R24; MDRC-CORES list
+    lanes_dir(tmp_path, LEC_EVIDENCE="%s\tNOT_EQUIVALENT\n%s\tNOT_EQUIVALENT\n" % (A, B),
+              LEC_OVERRIDE="%s\tEQUIVALENT\trerun\n%s\tUNPROVEN\trelec\n" % (A, B))
+    (tmp_path / "evidence" / "MDRC-CORES").mkdir(parents=True)
+    (tmp_path / "evidence" / "MDRC-CORES" / "affected.tsv").write_text("# h\nfalse\tqwen_compute\tx\t%s\n" % A)
+    rows = M.apply([row("x", odb_sha256=A), row("y", odb_sha256=B)], tmp_path)
+    assert [r["equivalence"] for r in rows] == ["EQUIVALENT", "UNPROVEN"]
+    assert [r["mdrc_recheck"] for r in rows] == ["RE-CHECK false", ""]
+    assert "UNDER RE-CHECK (counted; PASS may have judged the wrong core build): 1" in M.summary_lines(rows)
+    assert "\ty\t" in M.pending_text(rows, tmp_path, "now")

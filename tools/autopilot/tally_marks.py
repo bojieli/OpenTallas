@@ -7,6 +7,8 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
   db_verified     a unit counted on the signed flag alone whose database was fetched and checked:
                   lanes/SIGNED-VERIFIED.tsv  die <tab> unit <tab> db sha256 <tab> sha_ok <tab> pin shorts <tab> PG verdict <tab> database block name <tab> note
                   PASS (the database block is the unit itself, sha_ok=yes, 0 pin shorts, PG PASS, all-layer scan 0 in lanes/SHORT-SCAN.tsv) fills the database sha; anything else is FAIL, to be listed for a hold
+  mdrc_recheck    a counted merged-DRC PASS under re-check: lanes/evidence/MDRC-CORES/affected.tsv  class die element db sha256 ...
+  lanes/LEC-OVERRIDE.tsv  id <tab> EQUIVALENT | UNPROVEN <tab> evidence : replaces an earlier verdict that was judged wrong
   equivalence     EQUIVALENT only with a recorded proof of the counted record or database (lanes/COUNT-LEC-AUDIT.tsv,
                   lanes/LEC-EVIDENCE.tsv  id <tab> verdict  with id = record id or db sha256, >= 12 hex); NOT-EQUIVALENT if one says so;
                   PENDING otherwise.  lanes/EQUIVALENCE-PENDING.tsv lists the pending units and, from
@@ -18,7 +20,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence")
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck")
 HEX = re.compile(r"^[0-9a-f]{12,64}$")
 
 
@@ -80,12 +82,24 @@ def proofs(lanes):
         v = verdict.strip().upper().replace("_", "-").replace(" ", "-")
         if v in ("EQUIVALENT", "NOT-EQUIVALENT") and HEX.match(key) and out.get(key[:12]) != "NOT-EQUIVALENT":
             out[key[:12]] = v
+    for f in _lines(Path(lanes) / "LEC-OVERRIDE.tsv"):
+        if len(f) >= 3 and HEX.match(f[0]) and f[1] in ("EQUIVALENT", "UNPROVEN") and f[2].strip():
+            out[f[0][:12]] = f[1]
     return out
+
+
+DIE = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV", "hbm": "HBM"}
+
+
+def rechecks(lanes):
+    """-> {(die, unit): 'RE-CHECK <class>'}"""
+    return {(DIE.get(f[1], f[1]), f[2]): "RE-CHECK " + f[0] for f in _lines(Path(lanes) / "evidence" / "MDRC-CORES" / "affected.tsv")
+            if len(f) >= 4}
 
 
 def apply(rows, lanes):
     """set layout_replace / db_verified / equivalence on every row (in place)"""
-    layout, ver, lec = layout_marks(lanes), verified(lanes), proofs(lanes)
+    layout, ver, lec, mdrc = layout_marks(lanes), verified(lanes), proofs(lanes), rechecks(lanes)
     for r in rows:
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
@@ -93,13 +107,14 @@ def apply(rows, lanes):
         k = (r["die"], _unit(r["unit"]))
         k = k if (k in layout or k in ver) else (r["die"], r["unit"])
         r["layout_replace"] = layout.get(k, "")
+        r["mdrc_recheck"] = mdrc.get((r["die"], _unit(r["unit"])), "")
         if r["basis"] == "SIGNOFF" and k in ver:
             sha, r["db_verified"] = ver[k]
             if r["db_verified"] == "PASS":
                 r["odb_sha256"] = sha
         ids = [x[:12] for x in (r.get("record"), r.get("odb_sha256"), ver.get(k, ("",))[0]) if x]
         found = {lec[i] for i in ids if i in lec}
-        r["equivalence"] = "NOT-EQUIVALENT" if "NOT-EQUIVALENT" in found else "EQUIVALENT" if found else "PENDING"
+        r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
     return rows
 
 
@@ -114,7 +129,11 @@ def summary_lines(rows):
     pend = [r for r in one if r.get("equivalence") == "PENDING"]
     neq = sum(r.get("equivalence") == "NOT-EQUIVALENT" for r in one)
     sign = [r for r in one if r["basis"] == "SIGNOFF"]
-    return ("LAYOUT TO BE REPLACED (counted, stands until the replacement records): %d of %d stage 1 (%s)\n" % (len(lay), len(one), _by_die(lay))
+    unproven = sum(r.get("equivalence") == "UNPROVEN" for r in one)
+    mdrc = [r for r in one if r.get("mdrc_recheck")]
+    return ("MERGED-DRC UNDER RE-CHECK (counted; PASS may have judged the wrong core build): %d (%s)\n" % (len(mdrc), _by_die(mdrc))
+            + "EQUIVALENCE UNPROVEN (checked, some points undecided; listed as pending): %d\n" % unproven
+            + "LAYOUT TO BE REPLACED (counted, stands until the replacement records): %d of %d stage 1 (%s)\n" % (len(lay), len(one), _by_die(lay))
             + "EQUIVALENCE PENDING (no recorded proof of the counted record / database): %d of %d stage 1 (%s); NOT-EQUIVALENT %d; "
               "list lanes/EQUIVALENCE-PENDING.tsv\n" % (len(pend), len(one), _by_die(pend), neq)
             + "SIGNED-FLAG-ONLY units %d (column signoff_only below: the record itself carries no route evidence): database verified %d, verification FAILED %d, not verified %d\n" % (
@@ -126,9 +145,9 @@ def pending_text(rows, lanes, stamp):
     out = ["# %s tools/autopilot/tally_marks.py: stage-1 units with no recorded equivalence proof, then changes still owing one" % stamp,
            "die\tunit\tbasis\tsigned\trecord\todb_sha256\tchange\tlane"]
     for r in rows:
-        if r["stage1"] == "yes" and r.get("equivalence") in ("PENDING", "NOT-EQUIVALENT"):
+        if r["stage1"] == "yes" and r.get("equivalence") in ("PENDING", "NOT-EQUIVALENT", "UNPROVEN"):
             out.append("\t".join([r["die"], r["unit"], r["basis"], r["signed"], r.get("record", ""), r.get("odb_sha256", ""),
-                                  "" if r["equivalence"] == "PENDING" else "NOT-EQUIVALENT", ""]))
+                                  "" if r["equivalence"] == "PENDING" else r["equivalence"], ""]))
     for f in _lines(Path(lanes) / "EQUIV-PENDING-ADDITIONS.tsv"):
         if len(f) >= 4:
             out.append("\t".join([f[0], f[1], "ADDITION", "", "", "", f[2], f[3]]))

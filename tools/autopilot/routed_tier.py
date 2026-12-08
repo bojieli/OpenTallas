@@ -281,7 +281,11 @@ def in_current_plan(die, element, names):
 
 # 12-07: an export routed above its kit's layer ceiling, or one its owner superseded, counts in no routed tier either
 NEVER_ROUTED_HOLDS = ("KNOWN-DEFECT[C-ROUTE-ABOVE-LAYER]", "KNOWN-DEFECT[C-SUPERSEDED-EXPORT]",
-                      "KNOWN-DEFECT[C-ROUTE-DRC-REAL]", "KNOWN-DEFECT[C-FUNC-PERIOD]")      # COORD 12-08: a real route violation (PIN-SHORT / CFG7 open
+                      "KNOWN-DEFECT[C-ROUTE-DRC-REAL]", "KNOWN-DEFECT[C-FUNC-PERIOD]",
+                      "KNOWN-DEFECT[C-ROUTE-DRC-AFTER-TRIM]", "KNOWN-DEFECT[C-HIDDEN-MACRO-SHORT]", "KNOWN-DEFECT[C-HIDDEN-MACRO-M3-SHORT]",
+                      "KNOWN-DEFECT[C-PG-MACRO-UNPOWERED]", "KNOWN-DEFECT[C-COL3-PG-OMISSION]", "KNOWN-DEFECT[C-PG-OPEN-SUPPLY]",
+                      "KNOWN-DEFECT[C-KEPT-REGISTER-MISSING]", "KNOWN-DEFECT[C-LEC-PROVEN-DIFF]", "KNOWN-DEFECT[C-RST-PINREG-DROPPED]",
+                      "KNOWN-DEFECT[C-SYNTH-REG-DROP]")      # COORD 12-08: a real route violation (PIN-SHORT / CFG7 open
                       # clock included) or a wrong netlist is not a valid route; a clean record of the unit counts again by itself
 
 
@@ -303,6 +307,28 @@ def known_short_ids(coord):
             recs |= key_recs
             odbs |= key_odbs
     return recs, odbs
+
+
+def known_hold_paths(coord):
+    """-> path keys ('host:dir/' or 'INDEX:die/element/') of the HOLD rows of the NEVER_ROUTED classes.  12-08: such a row names no id, so
+    known_short_ids never saw it (cbf_q01 unpowered macros stayed at stage 1)."""
+    out = set()
+    for f in sidecar(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", 3):
+        key = f[0].strip()
+        host, _, rest = key.partition(":")
+        if f[1].strip() == "HOLD" and host not in ("db", "RECORD") and rest.strip("/") and f[2].lstrip().startswith(NEVER_ROUTED_HOLDS):
+            out.add(key.rstrip("/") + "/")
+    return out
+
+
+def drop_path_held(result, paths):
+    """a NEVER_ROUTED hold keyed by the export's own source directory (or INDEX:die/element) removes it from every routed tier"""
+    src = result.get("src") or ""
+    own = "INDEX:%s/%s/" % (result.get("die"), result.get("element"))
+    if own in paths or any(p in src for p in paths if not p.startswith("INDEX:")):
+        result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
+                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
+                      reason="HOLD row on this export's directory (defect of the route, power or netlist); held, not deleted")
 
 
 def drop_known_short(result, held, scans):
@@ -438,6 +464,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     lanes = Path(coord) / "lanes"
     scans, pwr = load_sidecars(coord)
     held = known_short_ids(coord)
+    paths = known_hold_paths(coord)
     recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
     stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
     names = {}
@@ -454,6 +481,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         c["plan"] = "current" if in_current_plan(r["die"], r["element"], names) else "any"
         c["source"] = "INDEX"
         c["src"] = r.get("src") or ""
+        drop_path_held(c, paths)
         out.append(c)
         seen.add(r["record"])
     ledger = {}
