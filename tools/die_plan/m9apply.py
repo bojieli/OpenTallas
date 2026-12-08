@@ -3,12 +3,13 @@
 Die M8/M9 reservation removed (die PG / clock / reset move to the added top layers: stack14), only the die PG via-stack pads stay obstructed
 on M8/M9 (stack14.pad_rects), PLUS 0.4 um pads over every clock-tap / reset pin (m9_tappads.tcl, read from the database at global
 route; without them the stage-1 record fails "die_pads").  usage: m9apply.py KIT [--launch]   (--launch = resume from the furthest
-saved stage).  Re-running it on a kit made by an older copy adds the missing pin pads."""
+saved stage).  Re-running it on a kit made by an older copy adds the missing pin pads and die-bay keepouts (m9_bays.tcl)."""
 import glob, os, re, subprocess, sys
 RT = "/srv/opentallas-scratch2/claude/rt/current"
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE if os.path.exists(os.path.join(HERE, "stack14.py")) else RT + "/tools/die_plan")
 import stack14 as S14
+BAYS = os.path.join(HERE, "m9_bays.tcl") if os.path.exists(os.path.join(HERE, "m9_bays.tcl")) else RT + "/tools/die_plan/m9_bays.tcl"
 TAPS = next(p for p in (os.path.join(HERE, "m9_tappads.tcl"), RT + "/tools/die_plan/m9_tappads.tcl") if os.path.exists(p))
 K = sys.argv[1].rstrip("/")
 cfg = open(K + "/config.mk").read()
@@ -55,6 +56,15 @@ def add_tap_pads(kit):
         return False
     wmt(m9, t.rstrip("\n") + "\n" + open(TAPS).read().rstrip("\n") + "\ns81b_tap_obs\n")
     return True
+def add_bay_obs(kit):
+    """append the die-bay M8 / M9 re-obstruction to m9stack.tcl, once; the file keeps its mtime"""
+    m9 = kit + "/m9stack.tcl"
+    t = open(m9).read()
+    if "BAYS_M89" in t:
+        return False
+    wmt(m9, t.rstrip("\n") + "\n" + open(BAYS).read().rstrip("\n") + "\n")
+    return True
+add_bay_obs(K)
 print("tap/reset pin pads added" if add_tap_pads(K) else "tap/reset pin pads present", os.path.basename(K))
 if "--launch" in sys.argv:
     B = glob.glob(K + "/run/results/asap7/*/base")[0]

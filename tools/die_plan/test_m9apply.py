@@ -13,7 +13,7 @@ def make_kit(d):
 
 def tool(d):
     t = d / "tool"; t.mkdir()
-    for f in ("m9apply.py", "m9_tappads.tcl"):
+    for f in ("m9apply.py", "m9_tappads.tcl", "m9_bays.tcl"):
         shutil.copy(HERE / f, t / f)
     (t / "stack14.py").write_text("def m7_straps(pdn):\n    return (0.288, 0.096, 21.6, 1.0)\n"
                                   "def pad_rects(die, straps, x0, taps):\n    return [(1.0, 1.0, 1.288, 1.2)]\n")
@@ -26,7 +26,8 @@ def test_new_kit_has_both_pad_sets_once(tmp_path):
     k, t = make_kit(tmp_path), tool(tmp_path)
     run(t, k)
     m9 = (k / "m9stack.tcl").read_text()
-    assert "via-stack pads" in m9 and m9.count("proc s81b_tap_obs") == 1 and m9.rstrip().endswith("s81b_tap_obs")
+    assert "via-stack pads" in m9 and m9.count("proc s81b_tap_obs") == 1 and "\ns81b_tap_obs\n" in m9
+    assert m9.count("BAYS_M89 (") == 1 and m9.index("dbObstruction_destroy") < m9.index("BAYS_M89 (")   # bays go back after the wipe
     assert "export MAX_ROUTING_LAYER = M9" in (k / "config.mk").read_text()
     assert "present" in run(t, k)
     assert (k / "m9stack.tcl").read_text() == m9
