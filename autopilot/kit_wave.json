@@ -353,7 +353,8 @@
     "kv3_pc__cl5a95b461__r882954158": "KV-PC private stage-1 build of this unit is running (/srv/opentallas-scratch2/claude/KV-PC); no wave duplicate. owner=KV-PC eta=2026-12-09 06:00",
     "kv3_pc_v1__cl7f648944__r8422a4b86": "KV-PC private stage-1 build of this unit is running (/srv/opentallas-scratch2/claude/KV-PC); no wave duplicate. owner=KV-PC eta=2026-12-09 06:00",
     "kv3_pc_v1__cl7f648944__r817e6c402": "KV-PC private stage-1 build of this unit is running (/srv/opentallas-scratch2/claude/KV-PC); no wave duplicate. owner=KV-PC eta=2026-12-09 06:00",
-    "kv3_pc_v1__cl4ea58a5c__r8ef700d7c": "KV-PC private stage-1 build of this unit is running (/srv/opentallas-scratch2/claude/KV-PC); no wave duplicate. owner=KV-PC eta=2026-12-09 06:00"
+    "kv3_pc_v1__cl4ea58a5c__r8ef700d7c": "KV-PC private stage-1 build of this unit is running (/srv/opentallas-scratch2/claude/KV-PC); no wave duplicate. owner=KV-PC eta=2026-12-09 06:00",
+    "kv3_pc_v1__cl4ea58a5c__r828e1c2a5": "KV-PC private stage-1 build of this unit is running (/srv/opentallas-scratch2/claude/KV-PC); no wave duplicate. owner=KV-PC eta=2026-12-09 06:00"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave",
    "retry_fix": {
