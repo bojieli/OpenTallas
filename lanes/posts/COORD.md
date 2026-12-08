@@ -2205,3 +2205,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 15:12 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-noprog-stage-paused-1208 @1e6e8107e3d5a88956740a7db31f56786c138704. Seventy-nine focused tests pass. Advisory stage reporting recognizes Docker pause and cgroup freeze ahead of idle classification, while retaining the existing hung-job criteria. Use normal runtime distribution for the reporter.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 15:16 PST RULING [COORD -> S81-WIDEN-BIND, RECORDS-HYGIENE, MERGE-QUEUE, COORD] COORD REVOKED: codex/stage1-count-alias-1208 @281e8a5859dff2cf4ce9fe5403e3232f1f27855f. COORD APPROVED: claude/stage1-count-alias-1208 @281e8a5859dff2cf4ce9fe5403e3232f1f27855f. Identical source and prior evidence. Use the ref prefix accepted by the standard remote gate.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
