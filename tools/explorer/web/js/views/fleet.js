@@ -2,7 +2,7 @@
 // /api/verdicts, proxied by /api/v1/fleet/*) plus a light probe of RAM admission and disks (/api/v1/fleet/probe).
 import { h, clear, fmt, fmtAge, fmtTime, cssv, debounce, dieShort } from '../core/dom.js';
 
-const HOSTS = ['EPYC2', 'EPYC7', 'EPYC8', 'EPYC9', 'EPYC10', 'EPYC13', 'INTEL1', 'INTEL2', 'localhost'];   // the fleet today; others are listed as retired when down
+const HOSTS = ['INTEL2', 'EPYC7', 'EPYC8', 'EPYC9', 'EPYC10', 'EPYC13', 'EPYC14', 'localhost'];   // display order; any other host the collector reports as up is shown too
 const COLS = [['host', 'Host'], ['kind', 'Kind'], ['die', 'Die'], ['item', 'Item'], ['stage', 'Stage'], ['attempt', 'Att.', 'r'], ['elapsed', 'Elapsed', 'r'], ['mem', 'RAM GB', 'r'], ['peak', 'Peak', 'r'], ['max', 'Limit', 'r'], ['cpu', 'CPU', 'r'], ['n', 'Procs', 'r']];
 const dur = (s) => s == null ? '–' : s < 90 ? Math.round(s) + ' s' : s < 5400 ? Math.round(s / 60) + ' min' : s < 172800 ? fmt(s / 3600, 1) + ' h' : fmt(s / 86400, 1) + ' d';
 const gb = (v) => v == null ? '–' : fmt(v, v < 10 ? 1 : 0);
@@ -35,7 +35,7 @@ export default {
     function paintTotals() {
       const f = S.fleet; if (!f) return;
       const t = f.totals || {}, jh = (S.jobs && S.jobs.hosts) || {}, run = Object.values(jh).reduce((a, x) => a + (x.other || 0) + (x.loop || 0), 0), wait = Object.values(jh).reduce((a, x) => a + (x.waiters || 0), 0), held = Object.values(jh).reduce((a, x) => a + (x.held || 0), 0);
-      const up = f.hosts.filter((x) => x.state === 'up').length, cur = f.hosts.filter((x) => HOSTS.includes(x.label)).length;
+      const up = f.hosts.filter((x) => x.state === 'up').length, cur = f.hosts.filter((x) => HOSTS.includes(x.label) || x.state === 'up').length;
       const cv = h('canvas', { width: 520, height: 46, style: { width: '100%', height: '46px' }, 'aria-label': 'busy cores over the last hour' });
       clear(tiles).append(h('div.pair', { style: { gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' } },
         h('div', h('div.big', `${up}`, h('small', `of ${cur} hosts up`))), h('div', h('div.big', fmt(t.busy, 0), h('small', `of ${fmt(t.cores)} cores busy`))),
@@ -69,7 +69,7 @@ export default {
     function paintHosts() {
       const f = S.fleet; if (!f) return;
       const order = f.hosts.slice().sort((a, b) => (HOSTS.indexOf(a.label) < 0 ? 99 : HOSTS.indexOf(a.label)) - (HOSTS.indexOf(b.label) < 0 ? 99 : HOSTS.indexOf(b.label)));
-      const cur = order.filter((x) => HOSTS.includes(x.label)), old = order.filter((x) => !HOSTS.includes(x.label));
+      const cur = order.filter((x) => HOSTS.includes(x.label) || x.state === 'up'), old = order.filter((x) => !cur.includes(x));
       clear(cards).append(...cur.map(hostCard));
       if (old.length) cards.append(h('p.note', { style: { gridColumn: '1 / -1', margin: 0 } }, `Not in the fleet any more (still in the collector's host list): ${old.map((x) => `${x.label} (${x.state})`).join(', ')}.`));
       hostChip.hidden = !S.hostSel; hostChip.textContent = S.hostSel ? `Host ${S.hostSel} ×` : '';

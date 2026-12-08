@@ -2666,11 +2666,48 @@ def kit_lost(j):
     """'' = the job's kit is present on the hub (a resubmit can run); else why not: ot-run stages the kit from the hub, so a
     missing runner file / kit dir can only die with rc 127 (epyc4 kits whose gen dir is gone)."""
     runner, kit = j.get("runner") or "", j.get("path") or ""
-    if runner and not os.path.isfile(runner):
-        return f"runner {runner} missing on the hub"
-    if kit and not os.path.isdir(kit):
-        return f"kit dir {kit} missing on the hub"
-    return ""
+    gone = (f"runner {runner} missing on the hub" if runner and not os.path.isfile(runner) else
+            f"kit dir {kit} missing on the hub" if kit and not os.path.isdir(kit) else "")
+    host = str(j.get("host") or "")
+    if gone and host and ssh_host(host) != "localhost":
+        # KITLOST-HOST 12-07: a wave kit lives on its gen host (the sealed client runs it there); calling it lost from the hub's disk discarded
+        # live checkpoints.  Lost only when the host answers and has no runner / kit either; an unreachable host is not a loss.
+        t = " && ".join(f"test -{flag} {shlex.quote(p)}" for flag, p in (("f", runner), ("d", kit)) if p)
+        rc, _, _ = sh(["ssh", "-n", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=15", ssh_host(host), t], timeout=60)
+        if rc != 1:
+            return ""
+        gone += f" and on {host}"
+    return gone
+
+
+REQUEUE_FILE = "requeue_once.txt"
+
+
+def requeue_pass(st, now=None):
+    """OPERATOR REQUEUE 12-07: autopilot/requeue_once.txt lists job ids to resubmit once on their own kit (the runner resumes from its stage
+    databases).  A job still RUNNING with no client waits for its classification; an id is removed when it has a live client or was resubmitted."""
+    path = AP_DIR / REQUEUE_FILE
+    try:
+        ids = [x.strip() for x in path.read_text().split("\n") if x.strip() and not x.startswith("#")]
+    except OSError:
+        return
+    keep = []
+    for i in ids:
+        j = st["jobs"].get(i)
+        if not j:
+            continue
+        if hub_procs(j["path"]):
+            continue
+        if j.get("status") in ("RUNNING", "QUEUED"):
+            keep.append(i)
+            continue
+        if any(x is not j and x.get("path") == j.get("path") and x.get("status") == "RUNNING" for x in st["jobs"].values()):
+            continue
+        log(f"REQUEUE {i} {j.get('die')}/{j.get('type')}: operator requeue (was {j.get('status')} {j.get('kind')})")
+        submit(st, j, "(requeue: operator; resumes the run dir)")
+        save_state(st)
+    if not DRY:
+        path.write_text("".join(i + "\n" for i in keep))
 
 
 def wave_superseded(j):
@@ -5236,6 +5273,7 @@ def retry_pending(st):
     released = failure_resolutions()
     budget = MINIMAL_REJUDGE_PER_TICK
     _t = time.time()
+    requeue_pass(st)
     # its own pass: the budgeted loop below stops early in job order, and the newest jobs are last
     for j in list(st["jobs"].values()):
         if not DRY and admission_retry_due(st, j) and not hub_procs(j["path"]):

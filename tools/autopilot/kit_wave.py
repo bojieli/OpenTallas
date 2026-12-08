@@ -11721,6 +11721,11 @@ def route_preflight_on(env=None):
     return v == "1" if (v is not None or env.get("PYTEST_CURRENT_TEST")) else True
 
 
+# OWNER 12-07 (routing closes slowly, hosts have idle threads): a new route runs its multi-threaded steps (detail route) on 16 threads, not 8.
+# Memory admission is unchanged; running routes keep the count they started with.
+ROUTE_THREADS = 16
+
+
 def chain_argv(sp, AP, kit, runner, goal, mem, thr, host, hub, bundle=None, avoid=(), review=None, signoff_only=False):
     """the autopilot.submit argv for this kit (ot-run on the hub; the kit host first, spill alternatives after it: chain_hosts)"""
     argv = [sp.get("ot_run") or OT_RUN, "--mem", str(mem), "--threads", str(thr), "--dir", kit, "--stage", kit,
@@ -11868,7 +11873,7 @@ def private_chain(sp, res, out, goal, run, fail, completed, popen=subprocess.Pop
         review = res["visual_request"]                   # a probe on a GOOD-reviewed placement continues on the reviewed path, never the stock one
     if gate and not review:
         return PPV.wait(out, res, goal, "no exact placement review request")
-    mem, thr = int(sp.get("route_mem_gb") or sp.get("place_mem_gb") or 32), int(sp.get("route_threads") or 8)
+    mem, thr = int(sp.get("route_mem_gb") or sp.get("place_mem_gb") or 32), int(sp.get("route_threads") or ROUTE_THREADS)
     lane = (sp.get("private") or {}).get("lane") or ""
     res.update(goal=g, chain="RUNNING", chain_host=kh)
     (out / "result.json").write_text(json.dumps(res, indent=1))
@@ -23584,7 +23589,7 @@ def enqueue_pass(AP, cfg, st, rec, notices):
     argv = ["python3", str(Path(__file__).resolve().parent / "enqueue.py"), "--die", rec["die"], "--type", rec["item"],
             "--kit", rec["kit"], "--src", src, "--geom", rec.get("geom_verdict") or "PASS", "--geom-ref", ref,
             "--mem", str(place_mem_gb(cfg, rec["die"], rec["item"])), "--cells", str(int(cells * 1.3) if cells else 200000),
-            "--lane", d.get("lane", LANE)]
+            "--lane", d.get("lane", LANE), "--threads", str(ROUTE_THREADS)]
     if AP.DRY:
         AP.log("KIT-WAVE would enqueue: " + " ".join(argv))
         return
