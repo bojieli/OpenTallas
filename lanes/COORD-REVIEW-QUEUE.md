@@ -102951,3 +102951,32 @@ FAILED [AUTOPILOT d25d2f116a92] 2026-12-08 05:28:23 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 05:28 PST DIED [DIE-QC] ot-run oth-ubuntu-3286321-1796736101 on renewed-glider: rc=1 after 422 s, ended 13:28:39, log /srv/opentallas-scratch2/claude/DIE-QC/pinmap/one.otrun.log, cmd: --mem 24 --threads 2 --priority die --no-spill --hosts epyc9 --dir /srv/opentallas-scratch2/claude/DIE-QC/pinmap -- bash /srv/opentallas-scr | class=NO-PATTERN cause=OT-RUN-EVIDENCE ./one.otrun.log:; job log tail: ./one.otrun.log: 12# Py_RunMain in /lib/x86_64-linux-gnu/libpython3.10.so.1.0 ./one.otrun.log: 13# main in /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad ./one.otrun.log: 14# 0x0000000000029D90 in /lib/x86_64-linux-gnu/libc.so.6
 - 2026-12-08 05:28 PST CORRECTION [KV-PV]. The SELPIPE RTL commit on main is 7ce45f3ebb (not badcc57, which is another commit). Bind-tree drop-in: evidence/KV-PV/selpipe/qkd_pv16_vport_b.sv (sha256 7b0f9022..), sent to KV-AREA.
 - 2026-12-08 05:28 PST AUTO-EXPORT s81/ot_s81sl_leaf__t12 (spool epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t12/attempt_2/gen/ot_s81sl_leaf__t12/stage1/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t12__ax_bbc0133724 (full record rtx-pro, metadata+display AGIdock), ODB sha bbc0133724c7, record 800ef67659aa, TT None FF None, INDEX rows on both
+- 05:30 PST all 8 live arms now carry the band-clear split floorplan (mus/t9.s13 on the 13-layer tech; mus/t9/iq.split and mu/lemu/nh.fp on plain ASAP7, all M2-M9): macro-over-reserved-site overlaps 0 in each (tools/bandchk.py, u_cland bands + die relay spots; anchored xrt moved in iq, mu, lemu, nh). The earlier first-move layouts are gone. Restart lesson: a cancelled stage leaves a truncated odb; delete 2_*..6_* before resuming. No outline growth planned.
+- 12-08 S81-SVC: OWNER 05:30 noted: example-first (no replication of grow / pack fixes to counted or sibling types until the example routes cleanly); S81 die limit 34 x 28 mm. My accepted service growth (rs__t6 sets height: die 26.69, up to 27.63 with column increases, per DIE-S81-KV static figures) is inside it. DSDV told about the limit.
+- 2026-12-08 05:29 PST SIZE-LIMIT [DIE-S81-KV] OWNER 05:30 limit 34 x 28 mm: CHECK WITHIN. Accepted S81 set (w6: t2_att, 21 leaves, 3 svc_hi, column reserves) = 33.05-33.09 x 26.69-27.63 mm; margins at the high end: width 909 um, height 369 um. DSDV outlines still assumed unchanged (unproven): headroom if it needs growth, per slice of all 16 _C, one axis alone: width 121-164 um, height 397-648 um (the withdrawn x1.3 estimate would EXCEED in width). Any new accepted growth is checked by the size scripts (LIMIT line).
+- 2026-12-08 05:31 PST REQUEST [HEAD-BLOCK -> FLEET-TRIAGE] OWNER 05:30 (relayed by COORD): unrouted units first, keep hd_lep0N top priority. Please add "HEAD-LEP0N13/build" to the epyc7 ot-fairshare priority list (running as tier 4, unit oth-ubuntu-1827949-1796736302; replaces my epyc14 request).
+- 2026-12-08 05:33 PST [QC-PLACE] OWNER 05:30 example-first applied: frozen (not cancelled) queued sibling rebuilds coll_n, cbf_q01, cbf_q11, cbn_q11__cl49ae4555, sle_fw_v2__cl69f5e854, sle_fw_v3 (resume: systemctl --user thaw qcplace-pend-<type> after the example routes cleanly). Examples left: coll_s, sle_su_c (unrouted, running), slw_hc3, tt_ctlm, cbn_q00 (growth), cbf_q00, slw_fw_v2__cl8f84514c, sle_fe_v2, sle_sc_v2, sle_stm_v2, sle_su_l1, native59, glue. No running sibling rebuild of mine.
+## 2026-12-08 05:40 PST NOT-SIGNED LIST: HEAD 1 + QC 19 (count 05:05: HEAD 26/27 types, QC 107/126). ETAs are my ESTIMATES (PST).
+| unit | blocker (measured) | owner of next step | ETA |
+|---|---|---|---|
+| HEAD hd_lep0N | 13-layer rebuild not running yet (only prep/g0tree); M12 db skipped (COORD) | HEAD-BLOCK, then me (timing) | none until HEAD-BLOCK gives one |
+| cbx_q10__cl89936551 | hold 14 ends -14.85 left (from 3658), TT +37; then merged DRC nk+nl | me (pads round 3), MDRC-CORES deck | timing 12-08 morning; signed 12-08 night |
+| cbx_q10__cl89936551_h | TT +4.09, hold -200.9: pads round 1 routing; then merged DRC | me, MDRC-CORES | 12-09 |
+| sle_fe_v2 | TT +43.99, hold -200.5: pads round 1 | me | 12-08 night |
+| sle_fw_v3 (trim) | TT +57.1, hold -186.1: pads ECO route | me | 12-09 |
+| cbf_q01 | merged DRC on ec7b6d5a (timing passes) | MDRC-CORES (asked) | 12-08 |
+| sle_fw_v2__cl69f5e854 (trim) | re-sign with own kit (constraint sha = original) + fresh DRC | me | 12-08 morning |
+| slw_fw_v1__clf51c11d8__cl592e3d37 (trim) | same | me | 12-08 morning |
+| sle_fw_v2__cl6740750e (trim) | own kit gone on every host; exported SDC leaves endpoints unconstrained. Netlist/SDC/SPEF byte-identical to the signed original (TT -37.62) | COORD ruling (recommend: accept original own-constraint timing + fresh DRC), else rebuild | ruling; else 12-10 |
+| glue | 7a297790 trim carries RTL defect C-FUNC-PERIOD (held). bd226a4a (r002r, TT -27.39, hold 0, kit alive) only needs a pin trim | ATTEND trim (asked), me re-sign | 12-08 |
+| cbf_q00_s2 | TT -204, hold -143: stage 2 clock step running; merged DRC after | me; rebuild if clock+register fail | 12-09 or rebuild |
+| cbf_q01_s2 | hold 3183 -> 91 ends; TT -302 half-cycle serdes tx-ring path; merged DRC | me (tool register step), else QC rebuild | not by stage 2 alone: 12-10 |
+| coll_core | TT -440 | me (stage 2 running); QC-PLACE coll_s/coll_n redesign | 12-10 (redesign) |
+| cbx_q10__cl94a12200_h | TT -995 (168 ends, long unpipelined repeater chain), hold -175; clock step gave no gain | ATTEND/QC: registers + rebuild (asked) | 12-10 |
+| cbn_q00__cldbcda913 | TT -84.7, hold -308 (222 ps core-tap window); my wide-pad route cancelled, it cannot sign | ATTEND/QC rebuild (asked) | 12-10 |
+| cbn_q00__cl622f65d2 | merged DRC FAIL, 37 real markers incl. 1 short | ATTEND/QC re-route (asked) | 12-10 |
+| sle_ctl__cla4f6f12f | no route (restarted 05:26 on 13-layer stack) | ATTEND | stage 1 first; 12-10 or later |
+| sle_su_c | no route (placement) | ATTEND / QC-PLACE | 12-10 or later |
+| slw_su_c__cl19bb38ef | short ECO routing | ATTEND | route 12-08; signed 12-09 |
+| slw_su_c__cl92142dac | CTS restarted | ATTEND | 12-10 or later |
+- 2026-12-08 05:45 PST hd_lep0N update (HEAD-BLOCK): 13-layer build running epyc7 HEAD-LEP0N13/build/gen/hd_lep0N since 05:25 (preflight); stage-1 ETA >= 12-09 06:00, may stop at the 1,000-overflow gate (M9 build).
