@@ -10,6 +10,8 @@ set dbu [$blk getDbUnitsPerMicron]
 proc ot_um {v} { upvar #0 dbu d; return [expr {int(round($v * $d))}] }
 set ot_top [expr {[info exists ::env(MAX_ROUTING_LAYER)] ? $::env(MAX_ROUTING_LAYER) : "M9"}]
 set ot_topn [string range $ot_top 1 end]
+# BAYS-M9 12-08 (LEAF-REFUSED): a kit capped at M8 here may be raised to M9 before global route: reserve through M9 always
+if {$ot_topn < 9} { set ot_topn 9 }
 if {$ot_topn > 11} { set ot_topn 11 }
 set W [ot_um 3.24]; set H [ot_um 0.81]; set PX [ot_um 69.12]; set PY [ot_um 69.12]
 set core [$blk getCoreArea]

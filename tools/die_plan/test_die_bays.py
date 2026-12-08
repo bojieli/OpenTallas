@@ -210,3 +210,23 @@ def test_hooks_run_as_the_flow_sources_them(tmp_path):
     assert r.returncode == 0, r.stderr
     assert "OT_DIE_BAYS bays=" in r.stdout and "MOCK bays=0 " not in r.stdout and "OT_DIE_BAYS_OFF" in r.stdout
     assert len((tmp_path / "die_bays.tsv").read_text().split("\n")) > 3
+
+
+@pytest.mark.parametrize("ceiling", ["M7", "M8", "M9"])
+def test_clock_bays_are_reserved_through_m9_whatever_the_ceiling_at_pdn(tmp_path, ceiling):
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("no tclsh")
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = x\n")
+    assert B.patch(tmp_path)
+    mock = MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", "")
+    mock = mock.replace("proc odb::dbObstruction_create {args} { incr ::obstructions }",
+                        "proc odb::dbObstruction_create {args} { incr ::obstructions; puts \"OBS [lindex $args 1]\" }")
+    (tmp_path / "mock.tcl").write_text(mock)
+    chain = tmp_path / "post_pdn_bays_chain.tcl"
+    chain.write_text(chain.read_text().replace("/work/", f"{tmp_path}/"))
+    env = dict(os.environ, RESULTS_DIR=str(tmp_path), MAX_ROUTING_LAYER=ceiling, POST_PDN_TCL=str(chain))
+    env.pop("DIE_BAYS_EXTRA", None)
+    r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert {"OBS M8", "OBS M9"} <= set(r.stdout.split("\n")) and "top=M9" in r.stdout

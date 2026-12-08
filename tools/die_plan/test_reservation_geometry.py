@@ -30,7 +30,7 @@ def test_modes(tmp_path):
     (tmp_path / "m9stack.tcl").write_text("# PG stack sites only: no pads over the taps\n")
     assert S.die_pad_rule(tmp_path) == "report"
     for text in ('puts "STACK13 keepout: $n PG stack sites and 263 clock tap pads on M8 M9"', 'puts "M9PADS applied: 4 clock tap pads"',
-                 "source /work/s13_keepout.tcl"):
+                 "source /work/s13_keepout.tcl", "# S81B_TAPPADS: M8 / M9 keepout\ns81b_tap_obs"):
         (tmp_path / "m9stack.tcl").write_text(text)
         assert S.die_pad_rule(tmp_path) == "enforce", text
     assert S.die_pad_rule(kit(tmp_path, (), "M7")) is None

@@ -2716,7 +2716,7 @@ def max_layer_used(scan):
     return "M%d" % max(n) if n else "NOT MEASURED"
 
 
-DIE_SPOT_MARK = re.compile(r"keepout: .{0,80}clock tap pads|M9PADS|S13PADS|s13_keepout")
+DIE_SPOT_MARK = re.compile(r"keepout: .{0,80}clock tap pads|M9PADS|S13PADS|s13_keepout|S81B_TAPPADS")
 
 
 def die_spot_reserved(kit):
