@@ -98197,3 +98197,4 @@ FAILED [AUTOPILOT 90fa4cfb3e74] 2026-12-07 17:12:16 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 17:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 569 unsigned rows, 106 changed since 2026-12-07 16:12, 0 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
 - 2026-12-07 17:13 PST ALERT NO-ADVANCE s81: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (ot_s81sl_leaf__t32 x2@place, serdes__t16 x2@kit_rtl)
 - 2026-12-07 17:13 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t54__cl706d9749 attempt_6: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t54__cl706d9749.attempt_6.epyc7.1796691963
+- 2026-12-07 17:13 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t55 attempt_3: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t55.attempt_3.epyc7.1796691556
