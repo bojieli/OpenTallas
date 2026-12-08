@@ -2260,6 +2260,8 @@ def clock_legal_axes(P, tn, clear=None):
 
 def clock_pins(P, tn):
     """every clock tap pin of a type (COORD 10-23 R4 grid, schema.tap_grid), snapped: [(port, x, y)]."""
+    if (P.types[tn].get("clock", {}) or {}).get("view_taps"):
+        return list(S.tap_grid(P, tn))          # real block pins: never snapped away from the metal
     return [(n,) + _snap_tap(P, x, y, pg_legal=not P.types[tn].get("hard")) for n, x, y in S.tap_grid(P, tn)]
 
 

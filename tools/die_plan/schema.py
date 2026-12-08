@@ -718,6 +718,9 @@ SCHEMA = {
                         # (taps.density_taps: <= tap_target_sinks per tap within tap_radius_um, none on a hard
                         # core); sinks = face / ft registers + sink_sites_um + sink_bins_file (internal inventory)
                         "tap_mode": {"enum": ["grid", "grid+sinks", "sinks", "density", "explicit", "grid+explicit"]}, "tap_radius_um": _pos,
+                        # DIE-ASSEMBLY 12-07: the block's REAL clock pins [name, x, y] (type frame), taken from its exported
+                        # view (view_taps.py); the die clock feeds exactly these, whatever tap_mode says
+                        "view_taps": {"type": "array", "items": {"type": "array", "minItems": 3, "maxItems": 3}},
                         # opt-in per type: density taps as frozen plans solved them (pre-0ddc1ccd8c8 anchor lattice, see taps.density_taps)
                         "tap_model": {"enum": ["consumed", "frozen_anchor"]},
                         # C-TAP-DENSITY-GROUPED-NOLEVER: a density type frozen to explicit taps keeps the density kit recipe (gen_phys._density)
@@ -3627,6 +3630,9 @@ def tap_grid(P, tn):
     only ADDS sink-anchored taps (taps.py) for face-register clusters after the grid taps, numbered on from the grid;
     a sink tap within taps.SEP_UM of a grid tap is dropped (same spine drop)."""
     t = P.types[tn]
+    vt = (t.get("clock", {}) or {}).get("view_taps")
+    if vt:
+        return [(str(n), float(x), float(y)) for n, x, y in vt]
     if bare_hard_single_tap(t):
         # A bare hard macro (e.g. a PHY with registered FDI pins, COORD 10-25 11:31 option B) has ONE physical clock
         # terminal, its LEF/lib clk pin at clock.tap_um: no R4 grid, no sink taps.  Same rule as die_clock.plan_taps,
