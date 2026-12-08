@@ -52,3 +52,22 @@ Flat columns in the existing slots only (option A). The 12 tile-composed columns
 
 ## OWNER 12-07 (verbatim): "if flat columns turn out to be hard to route, go with larger die"
 Standing authorisation: no further question needed. COORD criterion (changeable): a flat example is hard to route if GRT overflow stays >= 1,000, or detail-route violations are not falling steeply pass over pass (not under half after two repair passes), or no converging route by end of 12-07. Then grow the S81 column slots / die (die and reticle may grow), one example first, then re-plan.
+
+## OWNER 2026-12-07 ~17:00 PST (verbatim)
+"can you retry routing of all the failed types using the +2 layers approach (+M8, +M9 for signals, top metal layers for clock and reset)? if channel is too narrow, first increase the channel, and retry routing with additional layers"
+Applies to every unit whose global or detail route failed: block signals up to M9, die clock and reset on the added top layers; narrow channel -> widen first, then retry.
+
+## OWNER 2026-12-07 (verbatim)
+"if any obviously bad physical design, fix the physical design right now. including increasing channel width, moving register banks, re-arranging the cores in the layout, etc"
+
+"if there are multiple defects, fix all of them in parallel" (OWNER 12-07, verbatim)
+
+## OWNER 12-07 17:00 (verbatim): "yes, split the S81 block owner"
+S81-BLOCKS a3a7689c2f17ea06d now owns S81 slice leaves + kv_leaf only. NEW OWNER S81-SVC a1ee72400499d04f0 owns svc_*, dsdv_*, serdes__*, slice_station and other non-leaf non-column S81 units.
+
+## OWNER 12-07 17:05 (verbatim): "do not limit the owners to 8. you are free to use a lot of parallel subagents"
+The 8-owner cap is lifted. New lanes added by COORD (each with its own units, handover from the previous owner, no duplicates): S81-LEAF-ERR, S81-DSDV, S81-SERDES, KV-PC, SIGN-QC-HEAD, SIGN-KV, SIGN-S81, DIE-QC, DIE-S81-KV.
+S81-SVC keeps svc_* (and slice_station/other); S81-BLOCKS keeps leaf congestion classes + kv_leaf; DIE-ASSEMBLY keeps the HEAD die; AUTO-CLOSE2 keeps the timing tool (register insertion, clock balancing) and the spines; KV keeps PV, hg/hgi, hub.
+
+## COORD 12-07 17:35 (after the 17:01 incident: 99 live routes stopped by a pattern-based dedup)
+Never stop processes or jobs by pattern or by shared --dir: only a job you launched, verified by unit name. Keep scripts in a per-lane folder.
