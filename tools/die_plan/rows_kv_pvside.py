@@ -15,6 +15,7 @@ Everything else follows through the street_rule legalize pipeline (as rows_kv_pv
 and stations, free_remap, re-site of points under moved cores, ft / station register adds, clock tap repair, reset re-select, G0).
 """
 import argparse
+import copy
 import hashlib
 import math
 import re
@@ -957,9 +958,106 @@ def selpipe_install(repo, dropin):
     return "installed"
 
 
+def _fixed_cells(t):
+    """small boxes of the plan-fixed registers (ft bit sites, station and relay seats): a die site must not be moved onto one"""
+    out = []
+
+    def add(q):
+        out.append((q[0] - 0.054, q[1] - 0.02, q[0] + 1.404, q[1] + 0.25))
+    for f in t.get("ft_slots") or []:
+        for st in f.get("bit_sites_um") or []:
+            for q in (st if st and isinstance(st[0], list) else [st] if st else []):
+                add(q)
+    for q in (t.get("relay_sites") or {}).values():
+        add(q)
+    for s in t.get("internal_stations") or []:
+        for q in s.get("regs_um") or []:
+            add(q)
+    return out
+
+
+def die_sites(t):
+    """[(label, rect getter, mover)] of the die-level spots reserved inside a type: clock.die_islands_um rects and
+    clock.reserved_sites_um rows (their stack_um windows move rigidly with them)"""
+    ck = t.get("clock") or {}
+    out = []
+    for i, r in enumerate(ck.get("die_islands_um") or []):
+        out.append(("die_island %d" % i, r, None))
+    for i, row in enumerate(ck.get("reserved_sites_um") or []):
+        out.append(("reserved %d %s" % (i, row.get("kind")), row["rect_um"], row))
+    return out
+
+
+def reseat_die_sites(t0, t1, boxes=None, margin=1.08):
+    """the die spots keep their die position (base t0, i.e. after the die x map; they do not ride with a moved core).  One that the
+    new floorplan puts under a hard macro moves to the nearest free place, in whole sites / rows, off every macro, the other die
+    spots, the soft landing bands and the plan-fixed registers.  -> [(label, from, to)]; raises if one stays under a macro"""
+    boxes = [tuple(b) for b in (boxes if boxes is not None else physical_boxes(t1))]
+    W, H = t1["outline_um"]
+    c0, c1 = t0.get("clock") or {}, t1.get("clock") or {}
+    for key in ("die_islands_um", "reserved_sites_um"):
+        if c0.get(key):
+            c1[key] = copy.deepcopy(c0[key])
+    sites = die_sites(t1)
+    grown = [(a - margin, b - margin, c + margin, d + margin) for a, b, c, d in boxes]
+    bands = [tuple(b["rect_um"]) for b in ((((c1.get("landing_contract") or {}).get("bands")) or {}).values())
+             if isinstance(b, dict) and b.get("rect_um") and not b.get("hard_core")]
+    cells = _fixed_cells(t1)
+    moves = []
+    for label, r, row in sites:
+        if not any(_hit(r, b) for b in boxes):
+            continue
+        w, h = r[2] - r[0], r[3] - r[1]
+        others = [tuple(q) for _l, q, _x in sites if q is not r]
+        cands = []
+        for a, b, c, d in grown:                       # flush against each side of each macro
+            cands += [(a - w, r[1]), (c, r[1]), (r[0], b - h), (r[0], d), (a - w, b), (c, b), (a - w, d - h), (c, d - h),
+                      (a, b - h), (a, d), (c - w, b - h), (c - w, d)]
+        cands += [(r[0] + i * 4.32, r[1] + j * 2.16) for i in range(-60, 61) for j in range(-60, 61)]
+        snapped = []
+        for x, y in cands:
+            dx, dy = x - r[0], y - r[1]
+            dx = math.copysign(math.ceil(abs(dx) / SITE_X - 1e-6) * SITE_X, dx)
+            dy = math.copysign(math.ceil(abs(dy) / ROW_Y - 1e-6) * ROW_Y, dy)
+            snapped.append((abs(dx) + abs(dy), dx, dy))
+        found = None
+        for avoid in (grown + others + bands + cells, grown + others, grown):
+            for _d, dx, dy in sorted(snapped):
+                q = (r[0] + dx, r[1] + dy, r[2] + dx, r[3] + dy)
+                if q[0] >= 0 and q[1] >= 0 and q[2] <= W and q[3] <= H and not any(_hit(q, o) for o in avoid):
+                    found = (dx, dy)
+                    break
+            if found:
+                break
+        if not found:
+            continue
+        dx, dy = found
+        old = [round(v, 4) for v in r]
+        r[:] = [round(r[0] + dx, 4), round(r[1] + dy, 4), round(r[2] + dx, 4), round(r[3] + dy, 4)]
+        if row is not None and row.get("stack_um"):
+            row["stack_um"] = [[round(q[0] + dx, 4), round(q[1] + dy, 4), round(q[2] + dx, 4), round(q[3] + dy, 4)]
+                               for q in row["stack_um"]]
+        moves.append((label, old, list(r)))
+    left = [label for label, r, _x in sites if any(_hit(r, b) for b in boxes)]
+    if left:
+        raise SystemExit("die sites still under a macro: %s" % left[:5])
+    return moves
+
+
+def die_obstacles(t, placement):
+    """every macro body a die spot must stay off: the placement boxes (track offsets applied) AND the plan boxes of the hard cores
+    and contents (the gate's spot check reads those)"""
+    out = [tuple(b) for b in placement]
+    for key in ("hard_cores", "contents"):
+        for c in t.get(key) or []:
+            if c.get("origin_um") and c.get("outline_um"):
+                out.append(_box(c))
+    return out
+
+
 def finish(plan_in, plan_out, event, types, repo, bind_rtl=None):
-    """after the legalize pipeline: die clock islands stay at their die positions (off the cores), the
-    per-type audit is written beside the event record"""
+    """after the legalize pipeline: die clock islands / reserved die sites stay at their die positions unless a macro now stands
+    there (count under a macro must be 0), and the per-type audit is written beside the event record"""
     import json
     import schema as SC
     import street_rule as SR
@@ -971,21 +1069,6 @@ def finish(plan_in, plan_out, event, types, repo, bind_rtl=None):
     for n in applied:
         t0, t1 = P["partition_types"][n], Q["partition_types"][n]
         W, H = t1["outline_um"]
-        ck = t1.get("clock") or {}
-        isl0 = (t0.get("clock") or {}).get("die_islands_um") or []
-        moved_isl = 0
-        if isl0:
-            R = [(a - 2.16, b - 2.16, c + 2.16, d + 2.16) for a, b, c, d in _core_boxes(t1)]
-            out = []
-            for r in isl0:
-                if any(_hit(r, c) for c in R):
-                    w, h = r[2] - r[0], r[3] - r[1]
-                    q = _free_spot(r[:2], w, h, W, H, R + out, step=(0.054, 0.27), span=0) or _free_spot(r[:2], w, h, W, H, R + out,
-                                                                                                    span=60)
-                    r = [q[0], q[1], round(q[0] + w, 4), round(q[1] + h, 4)]
-                    moved_isl += 1
-                out.append(list(r))
-            ck["die_islands_um"] = out
         defs = t1.get("verilog_defines") or []
         selpipe = "OT_PV_VPORT_SELREP32" in defs and _sha(Path(repo) / VPORT) == VPORT_PIPE_SHA
         if selpipe and "OT_PV_VPORT_SELPIPE" not in defs:    # only when the source tree of this plan implements it
@@ -995,6 +1078,8 @@ def finish(plan_in, plan_out, event, types, repo, bind_rtl=None):
         legal_local_taps(t1)
         trim_ft_hops(t1)
         snapped = snap_ft_sites(t1)
+        from placement_obstacles import placement_boxes
+        die_moves = reseat_die_sites(t0, t1, die_obstacles(t1, [[float(v) for v in b] for b in placement_boxes(t1).values()]))
         added_pt = []
         if bind_rtl:
             sv = next((p for p in (Path(bind_rtl) / (n + "_part.sv"), Path(bind_rtl) / (n + ".sv")) if p.is_file()), None)
@@ -1016,13 +1101,13 @@ def finish(plan_in, plan_out, event, types, repo, bind_rtl=None):
         au["ft_sites_snapped"], au["ft_sites"] = snapped
         au["pinface_bands_um"] = pinface_bands(t1)
         au["passthrough_station_rows"] = added_pt
-        au["die_islands"] = dict(total=len(isl0), moved_off_core=moved_isl)
+        au["die_sites"] = dict(total=len(die_sites(t1)), moved_off_macro=len(die_moves), under_macro=0, moves=die_moves)
         rep[n] = au
     Path(plan_out).write_text(json.dumps(Q, indent=1) + "\n")
     Path(event + ".pvside.json").write_text(json.dumps(rep, indent=1) + "\n")
     for n, au in rep.items():
         if not n.startswith("_"):
-            print("PVSIDE", n, json.dumps({k: v for k, v in au.items() if k != "pinface_bands_um"}))
+            print("PVSIDE", n, json.dumps({k: v for k, v in au.items() if k not in ("pinface_bands_um", "die_sites")}), "die_sites_moved", au["die_sites"]["moved_off_macro"])
 
 
 if __name__ == "__main__":

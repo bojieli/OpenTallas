@@ -130,7 +130,7 @@ def test_row_emits_no_repeater_bays():
     """die repeater bays are the die's deliverable (die_bays.py, OT_GEN_DIE_BAYS): the row's own M2-M9 keep-outs cost GRT overflow
     and failed the placed-in-rows check on the v12e probe"""
     src = (Path(__file__).resolve().parent / "rows_kv_pvside.py").read_text()
-    assert not hasattr(R, "reserve_bays") and "reserved_sites_um" not in src
+    assert not hasattr(R, "reserve_bays") and "KV-AREA-PVTILE bay" not in src
 
 
 def test_landing_station_starts_at_its_ring():
@@ -159,3 +159,32 @@ def test_passthrough_stations():
     for s in t["internal_stations"]:
         assert R.st_hop(s) <= 405.0 and s["conn"].startswith("bus:o_v_p")
     assert R.passthrough_stations(t, wins, pt) == []
+
+
+def test_die_sites_leave_the_macros():
+    """old behaviour: only die_islands_um was handled; reserved_sites_um rows stayed under macros (32 in kv3_pv_v1n)"""
+    core = (100.0, 100.0, 480.0, 290.0)
+    row = dict(kind="die_clock_tree", rect_um=[200.0, 150.39, 218.9, 152.55], stack_um=[[200.0, 150.39, 201.566, 151.74]])
+    ck = dict(die_islands_um=[[300.0, 200.07, 302.7, 200.88], [10.0, 10.0, 12.7, 10.81]], reserved_sites_um=[row])
+    t0 = dict(clock=ck)
+    t1 = dict(outline_um=[2160.0, 1520.64], hard_cores=[], clock=dict(die_islands_um=[[0, 0, 1, 1]]))
+    moves = R.reseat_die_sites(t0, t1, [core])
+    assert [m[0] for m in moves] == ["die_island 0", "reserved 0 die_clock_tree"]
+    sites = R.die_sites(t1)
+    assert len(sites) == 3 and all(not R._hit(r, core) for _l, r, _x in sites)
+    assert t1["clock"]["die_islands_um"][1] == [10.0, 10.0, 12.7, 10.81]
+    new = t1["clock"]["reserved_sites_um"][0]
+    dx, dy = new["rect_um"][0] - 200.0, new["rect_um"][1] - 150.39
+    assert new["stack_um"][0][0] == pytest.approx(200.0 + dx) and new["stack_um"][0][1] == pytest.approx(150.39 + dy)
+    assert dx / 0.054 == pytest.approx(round(dx / 0.054)) and dy / 0.27 == pytest.approx(round(dy / 0.27))
+    assert t0["clock"]["reserved_sites_um"][0]["rect_um"] == [200.0, 150.39, 218.9, 152.55]
+
+
+def test_die_obstacles_include_plan_boxes():
+    """old behaviour: only the placement box (shifted by the track offset) was an obstacle, so a spot could stay 0.2 um under the
+    plan box of a join (kv3_pv_v1n)"""
+    t = dict(hard_cores=[_core("j", "ot_qwen_tp8_pv_join_t", 2609.28, 604.8, 172.8, 172.8)],
+             contents=[dict(inst="m", origin_um=[10.0, 10.0], outline_um=[5.0, 5.0])])
+    ob = R.die_obstacles(t, [[2609.664, 604.8, 2782.464, 777.6]])
+    spot = [2606.8, 664.74, 2609.5, 665.55]
+    assert not R._hit(spot, ob[0]) and any(R._hit(spot, b) for b in ob) and len(ob) == 3
