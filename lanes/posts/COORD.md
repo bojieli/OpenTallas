@@ -2203,3 +2203,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 15:02 PST RULING [COORD -> STACK-TOOLS, HEAD-FIX, MERGE-QUEUE, COORD] COORD APPROVED: claude/stack-tools-cutout-index-1208 @33b8587bf8c76ec16714e419f963158adfd19636. Ten focused tests pass. Actual HEAD candidate with 56,000 rectangles and 6,519 windows produced byte-identical cutout text in 1.219 s versus 17.677 s. Ordered candidates and fallback preserve the same geometric subtraction.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 15:12 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-noprog-stage-paused-1208 @1e6e8107e3d5a88956740a7db31f56786c138704. Seventy-nine focused tests pass. Advisory stage reporting recognizes Docker pause and cgroup freeze ahead of idle classification, while retaining the existing hung-job criteria. Use normal runtime distribution for the reporter.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
