@@ -237,6 +237,20 @@ class AddStage(unittest.TestCase):
         self.assertEqual(R.stations_to_banks(t, base), [])
 
 
+class FaceBusDepth(unittest.TestCase):
+    """LEAF-REFUSED 12-08: --add-stage grew the face-bus row leafdn_i0 of t7 and the die bind refused the lane's fixed cycles"""
+
+    def test_add_stage_keeps_a_face_bus_row_already_over_reach(self):
+        t = tiny()
+        t["outline_um"] = [1296.0, 1296.0]
+        t["hard_cores"].append(dict(inst="u_lf.u_vq", origin_um=[900.0, 1000.0], outline_um=[100.0, 100.0], orient="R0"))
+        t["internal_stations"].append(dict(conn="bus:leafdn_i0", bits=1, from_um=[600.0, 1296.0], to_um=[700.0, 500.0], regs_um=[[650.0, 960.0]]))
+        P = dict(partition_types=dict(t=t), budgets={})
+        r = R.apply_moves(P, "t", {"u_lf.u_vq": (900.0, 1000.0)}, add_stage=True)
+        self.assertEqual(r["result"], "moved", r)
+        self.assertEqual(len(P["partition_types"]["t"]["internal_stations"][-1]["regs_um"]), 1)
+
+
 class FaceBus(unittest.TestCase):
     """REDESIGN-LEAF 12-04: t74 face-bus stations 298 / 299 stood inside a moved vn_b and `move` refused station_in_core"""
     def _t(self):

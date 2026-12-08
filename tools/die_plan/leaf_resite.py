@@ -663,7 +663,11 @@ def apply_moves(P, tn, moves, root=None, add_stage=None):
             raise ValueError(why)
         r["seated"] = len(LR.seat(t))
         r["face_bus"] = reseat_face_bus(t, [corebox(t)[n] for n in moves])
-        hf = LR.fix_hops(t, [] if add_stage else (base.get("internal_stations") or []))   # add_stage: every row over HOP, also those the base already had
+        # add_stage: every row over HOP, also those the base already had -- but never a face-bus row ("bus:"): its station count is
+        # die-visible (t7 leafdn_i0 +1 -> bind "native stations dn_s_0N_L0: fixed_cycles must equal source + destination")
+        before = base.get("internal_stations") or []
+        never = dict(from_um=[0.0, 0.0], regs_um=[[1e9, 0.0]], to_um=[0.0, 0.0])      # "was longer than anything": fix_hops leaves the row
+        hf = LR.fix_hops(t, [never if str(o.get("conn", "")).startswith("bus:") else {} for o in before] if add_stage else before)
         r["hop_fix"] = dict(resited=len(hf["resited"]), grown=len(hf["grown"]), left=len(hf["left"]))
         if hf["left"] or (hf["grown"] and not add_stage):
             raise ValueError(f"station rows need a new stage or stay over reach: {(hf['grown'] + hf['left'])[:3]}")
