@@ -47,13 +47,20 @@ VIOLATIONS = ("overlap", "no_channel", "abutted")
 EPS = 1e-3                    # 1 nm
 
 
+MISSING = []                  # pin files referenced but not found, of the last plan_pairs() run
+
+
 def placed(h, die_dir, repo):
     """(box [x0, y0, x1, y1], {face: [along-face type coordinate]} or None) of one hard core."""
     w, hh = RS.placed_dims(h.get("orient", "R0"), *h["outline_um"])
     ox, oy = h["origin_um"]
     dx, dy = h.get("track_offset_um") or (0.0, 0.0)
     box = (ox + dx, oy + dy, ox + dx + w, oy + dy + hh)
-    pins = RS.core_pins(h, die_dir, repo)
+    try:
+        pins = RS.core_pins(h, die_dir, repo)
+    except RS.MissingRef as e:          # this rule is report only: say so (g0_check warns), never stop G0
+        MISSING.append(str(e))
+        pins = None
     if not pins:
         return box, None
     faces = collections.defaultdict(list)
@@ -143,6 +150,7 @@ def plan_pairs(raw, plan_dir, repo=None, types=None, cfg=None):
         cfg["connected_ok"] = True
     old = list(RS.REF_DIRS)
     RS.REF_DIRS[:] = [str(plan_dir)]
+    del MISSING[:]
     try:
         rows, n = [], 0
         for tn, t in raw["partition_types"].items():
@@ -175,6 +183,9 @@ def g0_check(raw, R, plan_dir, repo=None, max_msgs=40):
                   w["need_um"]))
         if k < max_msgs:
             R.warn("abut_pairs", msg, type=tn)
+    if MISSING:
+        R.warn("abut_pairs", "%d hard cores reference a pins file that is not found (their pin faces are not judged); first: %s"
+               % (len(MISSING), MISSING[0][:300]))
     return dict(summarize(rows, n), mode="report")
 
 
