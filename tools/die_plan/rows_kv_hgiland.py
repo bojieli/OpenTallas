@@ -13,6 +13,7 @@ place covers are re-sited by the legalize pass of rows_kv_hubrepack.py (imported
 Also (open_pinch) the cl_i_ectl corner: >= 60 um to the head core it faces.  NOT done here: CLUMP-AT-PINFACE (cell density; the plan has no partial-blockage key) and head-core faces against the outline.
 
   env KV_HGILAND_TYPES       regex of types (default ^kv3_hgi($|_))
+      --plan-dir DIR (argument)  sidecar directory, passed on to rows_kv_hubrepack.py
       KV_HGILAND_SOLVE_ONLY  1 = positions only, no legalize (offline)
       KV_HUBREPACK_RESET_RESEL / KV_HUBREPACK_JOBS / OT_KVS_TOOLS as in rows_kv_hubrepack.py
 """
@@ -161,7 +162,8 @@ def solve(t, root, rounds=3):
 
 
 def main(argv):
-    pin, pout, report = argv[:3]
+    pin, pout, report = R.parse_args(argv)               # PLAN_IN PLAN_OUT REPORT [--plan-dir DIR]
+    pdir_args = ["--plan-dir", R.PLAN_DIR[0]] if R.PLAN_DIR else []
     root = Path.cwd()
     R.EXTRA_ROOTS[:] = [str(R.plan_dir_of(pin, root))]
     plan = json.loads(Path(pin).read_text())
@@ -169,6 +171,7 @@ def main(argv):
     types = sorted(t for t, v in plan["partition_types"].items() if rx.search(t) and v.get("hard_cores"))
     if not types:
         raise SystemExit("KV_HGILAND: no type matches %s" % rx.pattern)
+    R.check_refs(plan, types, root)
     targets, rec = {}, {}
     for tn in types:
         moves, before, after = solve(plan["partition_types"][tn], root)
@@ -190,7 +193,7 @@ def main(argv):
         os.environ["KV_HUBREPACK_SOLVE_ONLY"] = "1"
     os.environ["KV_HUBREPACK_TARGETS"] = str(mv)
     try:
-        rc = R.main([pin, pout, report])
+        rc = R.main([pin, pout, report] + pdir_args)
     finally:
         os.environ.pop("KV_HUBREPACK_TARGETS", None)
         os.environ.pop("KV_HUBREPACK_SOLVE_ONLY", None) if os.environ.get("KV_HGILAND_SOLVE_ONLY") == "1" else None

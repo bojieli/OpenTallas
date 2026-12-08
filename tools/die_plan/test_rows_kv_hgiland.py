@@ -85,6 +85,29 @@ class Row(unittest.TestCase):
         self.assertIn("hgiland", json.loads((self.root / "rep.json").read_text()))
         self.assertNotIn("KV_HUBREPACK_TARGETS", os.environ)
 
+    def test_plan_dir_argument_reaches_both_rows_and_missing_files_stop(self):
+        side, work = self.root / "side", self.root / "work"
+        side.mkdir()
+        work.mkdir()
+        t = make(side)
+        (work / "plan.json").write_text(json.dumps(dict(partition_types=dict(kv3_hgi_v5=t))))
+        args = [str(work / "plan.json"), str(work / "out.json"), str(work / "rep.json")]
+        os.environ.update(KV_HGILAND_SOLVE_ONLY="1", OT_KVS_TOOLS=str(work))
+        cwd = os.getcwd()
+        try:
+            os.chdir(work)
+            with self.assertRaises(SystemExit) as e:
+                H.main(args)
+            self.assertIn("pins_file=head.json", str(e.exception))
+            self.assertEqual(H.main(args + ["--plan-dir", str(side)]), 0)
+        finally:
+            os.chdir(cwd)
+            os.environ.pop("KV_HGILAND_SOLVE_ONLY", None)
+            os.environ.pop("OT_KVS_TOOLS", None)
+            R.PLAN_DIR[:] = []
+            R.EXTRA_ROOTS[:] = []
+        self.assertTrue((work / "out.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

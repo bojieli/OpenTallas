@@ -247,6 +247,86 @@ class PlanDir(unittest.TestCase):
             self.assertEqual(R.plan_dir_of(root / "work/p.json", root / "nowhere"), (root / "work").resolve())
 
 
+class PlanDirArg(unittest.TestCase):
+    """a gate row's input sits in work/, the pin tables elsewhere"""
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        base = Path(self.d.name)
+        self.side, self.work, self.tree = base / "side", base / "work", base / "tree"
+        for p in (self.side, self.work, self.tree):
+            p.mkdir()
+        R._PINCACHE.clear()
+        t = make(self.side)
+        (self.work / "plan.json").write_text(json.dumps(dict(partition_types=dict(x=t))))
+        (self.work / "mv.json").write_text(json.dumps(dict(x=dict(b=[86.4, 0.0]))))
+        self.env = dict(KV_HUBREPACK_TARGETS=str(self.work / "mv.json"), KV_HUBREPACK_SOLVE_ONLY="1", OT_KVS_TOOLS=str(self.tree))
+
+    def tearDown(self):
+        R.PLAN_DIR[:] = []
+        R.EXTRA_ROOTS[:] = []
+        self.d.cleanup()
+
+    def run_row(self, *extra):
+        cwd = os.getcwd()
+        os.environ.update(self.env)
+        try:
+            os.chdir(self.tree)
+            return R.main([str(self.work / "plan.json"), str(self.work / "out.json"), str(self.work / "rep.json"), *extra])
+        finally:
+            os.chdir(cwd)
+            for k in self.env:
+                os.environ.pop(k, None)
+
+    def test_without_the_argument_the_missing_pin_table_is_named(self):
+        with self.assertRaises(SystemExit) as e:
+            self.run_row()
+        self.assertIn("referenced file(s) missing", str(e.exception))
+        self.assertIn("x pins_file=a.json", str(e.exception))
+        self.assertFalse((self.work / "out.json").exists())
+
+    def test_plan_dir_resolves_them(self):
+        self.assertEqual(self.run_row("--plan-dir", str(self.side)), 0)
+        self.assertTrue((self.work / "out.json").exists())
+        self.assertTrue(list(self.side.glob("*_hubrepack_in.json")))
+
+    def test_one_missing_file_with_plan_dir_stops_the_row(self):
+        (self.side / "b.json").unlink()
+        with self.assertRaises(SystemExit) as e:
+            self.run_row("--plan-dir=%s" % self.side)
+        self.assertIn("x pins_file=b.json", str(e.exception))
+
+    def test_bad_arguments_are_refused(self):
+        for extra in (("--plan-dir", str(self.work / "nope")), ("--plan-dir",), ("--plandir", "x")):
+            with self.assertRaises(SystemExit):
+                self.run_row(*extra)
+
+
+class BinsDir(unittest.TestCase):
+    def test_bins_stay_in_the_tree_as_a_relative_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "tree"
+            por = root / "physical/die_plan/qwen_kvsys/plan_of_record"
+            por.mkdir(parents=True)
+            got = R.bins_dir_for(por, Path(d) / "gate/work/out.json", root)
+            self.assertEqual(got, "physical/die_plan/qwen_kvsys/plan_of_record/street_rule_bins")
+            out = Path(d) / "work" / "out.json"
+            self.assertEqual(R.bins_dir_for(Path(d) / "side", out, root), str(out.resolve().parent / "street_rule_bins"))
+
+
+class BinsRelative(unittest.TestCase):
+    def test_absolute_paths_inside_the_tree_become_relative_others_stay(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "tree"
+            root.mkdir()
+            inside, outside = str(root.resolve() / "por/street_rule_bins/a__1.json"), str(Path(d).resolve() / "work/b.json")
+            plan = dict(partition_types=dict(a=dict(clock=dict(sink_bins_file=inside)), b=dict(clock=dict(sink_bins_file=outside)),
+                                             c=dict(clock=dict(sink_bins_file="por/sink_bins/c.json")), d=dict(clock={})))
+            got = R.relativize_bins(plan, ["a", "b", "c", "d"], root)
+            self.assertEqual(got, dict(a="por/street_rule_bins/a__1.json"))
+            self.assertEqual([plan["partition_types"][t]["clock"].get("sink_bins_file") for t in "abcd"],
+                             ["por/street_rule_bins/a__1.json", outside, "por/sink_bins/c.json", None])
+
+
 class DesignedMoves(unittest.TestCase):
     def test_targets_env_replaces_the_solver(self):
         with tempfile.TemporaryDirectory() as d:

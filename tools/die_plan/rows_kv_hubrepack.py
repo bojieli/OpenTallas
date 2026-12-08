@@ -14,6 +14,7 @@ stages are added where a hop passes reach); LEF content macros (SRAM, PLL) are m
 
   env KV_HUBREPACK_TYPES       comma list (default the five hubs)
       KV_HUBREPACK_RESET_RESEL street_rule reset_resel (default 1)
+      --plan-dir DIR (argument)  sidecar directory; needed when PLAN_IN is not beside them (a gate's work/ directory)
       KV_HUBREPACK_TARGETS     JSON {type: {inst: [dx, dy]}}: designed moves instead of the solver (used by rows_kv_hgiland.py)
       KV_HUBREPACK_JOBS        legalizer processes (default 5)
       KV_HUBREPACK_SOLVE_ONLY  1 = solve and report the gaps only, write the content moves + positions without street_rule (offline)
@@ -82,11 +83,14 @@ def lef(path):
 
 
 EXTRA_ROOTS = []          # the input plan's directory: pin sidecars live beside the plan
+PLAN_DIR = []             # --plan-dir DIR: the explicit sidecar directory (searched first, working copy written there)
+# plan keys whose string value is a file the row (or the legalizer behind it) must be able to read
+REF_KEYS = ("pins_file", "lef", "lib", "sink_bins_file")
 
 
 def find(root, rel):
     cands = [Path(root) / rel, Path(root) / "physical/die_plan/qwen_kvsys" / rel, Path(root) / "physical/die_plan/qwen_kvsys/plan_of_record" / rel]
-    for p in cands + [Path(x) / rel for x in EXTRA_ROOTS]:
+    for p in [Path(x) / rel for x in PLAN_DIR] + cands + [Path(x) / rel for x in EXTRA_ROOTS]:
         if p.is_file():
             return p
     return None
@@ -793,10 +797,80 @@ def regen_chain_sites(t0, t):
     return done
 
 
+def parse_args(argv):
+    """PLAN_IN PLAN_OUT REPORT [--plan-dir DIR] -> (pin, pout, report); anything else is refused.  Sets PLAN_DIR."""
+    pos, pdir, rest = [], None, list(argv)
+    while rest:
+        a = rest.pop(0)
+        if a == "--plan-dir" and rest:
+            pdir = rest.pop(0)
+        elif a.startswith("--plan-dir="):
+            pdir = a.split("=", 1)[1]
+        elif a.startswith("-"):
+            raise SystemExit("KV_HUBREPACK: unknown or incomplete argument %s" % a)
+        else:
+            pos.append(a)
+    if len(pos) != 3:
+        raise SystemExit("KV_HUBREPACK: want PLAN_IN PLAN_OUT REPORT [--plan-dir DIR], got %s" % pos)
+    PLAN_DIR[:] = []
+    if pdir is not None:
+        if not Path(pdir).is_dir():
+            raise SystemExit("KV_HUBREPACK: --plan-dir %s is not a directory" % pdir)
+        PLAN_DIR[:] = [str(Path(pdir).resolve())]
+    return pos
+
+
+def check_refs(plan, types, root):
+    """every file the type records name (REF_KEYS) must resolve; a missing one stops the row and names it"""
+    missing = []
+
+    def walk(o, key, tn):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, k, tn)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v, key, tn)
+        elif key in REF_KEYS and isinstance(o, str) and o and not find(root, o):
+            missing.append("%s %s=%s" % (tn, key, o))
+    for tn in types:
+        walk(plan["partition_types"][tn], None, tn)
+    if missing:
+        raise SystemExit("KV_HUBREPACK: %d referenced file(s) missing (searched %s): %s" % (
+            len(missing), PLAN_DIR + [str(root), str(root) + "/physical/die_plan/qwen_kvsys[/plan_of_record]"] + EXTRA_ROOTS,
+            sorted(set(missing))[:8]))
+
+
+def relativize_bins(plan, types, root):
+    """the legalizer resolves --bins-dir and records ABSOLUTE sink_bins_file paths: rewrite those inside the tree repo-relative
+    (a gate's output must not name its fork or work directory) -> {type: relative path}"""
+    out, top = {}, Path(root).resolve()
+    for tn in types:
+        ck = (plan["partition_types"].get(tn) or {}).get("clock") or {}
+        f = ck.get("sink_bins_file")
+        if f and Path(f).is_absolute():
+            try:
+                ck["sink_bins_file"] = out[tn] = str(Path(f).resolve().relative_to(top))
+            except ValueError:
+                pass
+    return out
+
+
+def bins_dir_for(pdir, pout, root):
+    """where the legalizer writes the new sink bins.  Inside the tree: <plan dir>/street_rule_bins (writable in a gate fork, and it
+    survives the gate; the output's work/ directory does not).  Plan dir outside the tree (unit use): beside the output."""
+    try:
+        return str((Path(pdir).resolve() / "street_rule_bins").relative_to(Path(root).resolve()))
+    except ValueError:
+        return str(Path(pout).resolve().parent / "street_rule_bins")
+
+
 def plan_dir_of(pin, root):
     """the directory the plan's sidecars (core_conns, pin tables, bins) live in: beside the input plan when it is there, else the
     launch tree's plan_of_record.  A row that is not first in a gate chain gets its input in the gate's work/ directory, where
     street_rule would see no core link and no sidecar and say nothing."""
+    if PLAN_DIR:
+        return Path(PLAN_DIR[0])
     d = Path(pin).resolve().parent
     por = Path(root) / "physical" / "die_plan" / "qwen_kvsys" / "plan_of_record"
     return d if (d / "core_conns.json").exists() or not (por / "core_conns.json").exists() else por
@@ -858,7 +932,7 @@ def reprice_lane_table(plan, plan_path):
 
 
 def main(argv):
-    pin, pout, report = argv[:3]
+    pin, pout, report = parse_args(argv)
     root = Path.cwd()
     tools = Path(os.environ.get("OT_KVS_TOOLS") or root / "tools" / "die_plan")
     sys.path.insert(0, str(tools))
@@ -872,6 +946,7 @@ def main(argv):
     given = os.environ.get("KV_HUBREPACK_TARGETS")     # {type: {inst: [dx, dy]}}: designed moves instead of the solver (hgi study)
     if given:
         for tn, mv in json.loads(Path(given).read_text()).items():
+            check_refs(plan, [tn], root)
             t = plan["partition_types"][tn]
             origin = {h["inst"]: h["origin_um"] for h in t["hard_cores"]}
             targets[tn] = {i: [round(origin[i][0] + d[0], 4), round(origin[i][1] + d[1], 4)] for i, d in mv.items()}
@@ -879,6 +954,7 @@ def main(argv):
             sb = short_table(macros_of(t, root), W, H)
             solved[tn] = dict(type=tn, moves=mv, short_before=sb, loaded_before=sum(1 for r in sb if r["pins"] >= 64))
         types = []
+    check_refs(plan, list(targets) if given else types, root)
     for tn in types:
         t = plan["partition_types"][tn]
         macros, rec = solve_type(t, tn, root)
@@ -917,7 +993,7 @@ def main(argv):
            "--out", report + ".rows.json", "--rs-halving", "off", "--jobs", os.environ.get("KV_HUBREPACK_JOBS", "5"),
            "--set", "rounds=1", "--set", "attempts=1", "--set", "face_passes=0", "--set", "resite_under=1", "--set", "add_regs=16",
            "--set", "reticle_fit=0", "--set", "reset_resel=" + os.environ.get("KV_HUBREPACK_RESET_RESEL", "1"),
-           "--bins-dir", str(Path(pout).resolve().parent / "street_rule_bins")]
+           "--bins-dir", bins_dir_for(pdir, pout, root)]
     rc = SR.main(cmd)
     rec = json.loads(Path(report).read_text())
     out = json.loads(Path(pout).read_text())
@@ -927,6 +1003,7 @@ def main(argv):
             if k < len(slots):
                 slots[k].pop(wk, None)
             plan["partition_types"][tn]["ft_slots"][k].pop(wk, None)
+    rec["bins_relativized"] = relativize_bins(out, types, root)
     Path(pout).write_text(json.dumps(out, indent=1) + "\n")
     bad = []
     for r in rec["rows"]:
