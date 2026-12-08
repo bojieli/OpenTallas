@@ -638,6 +638,10 @@ def dnc_rows(path=None):
             out.append(dict(host=h, dir=d.rstrip('/') + '/', state=f[1], reason=f[2] if len(f) > 2 else '', date=f[3] if len(f) > 3 else ''))
             if f[1] == 'HOLD':
                 out[-1]['rec_ids'], out[-1]['odb_ids'] = hold_ids(out[-1]['reason'])
+                key = out[-1]['dir'].strip('/')            # 12-08: an identity KEY (RECORD:<id>/ or db:<sha>/) holds that id itself
+                if h in ('RECORD', 'db') and re.fullmatch(r'[0-9a-f]{12,64}', key):
+                    which = 'rec_ids' if h == 'RECORD' else 'odb_ids'
+                    out[-1][which] = out[-1][which] | {key}
     return out + ([] if path else ledger_defect_rows())
 
 
