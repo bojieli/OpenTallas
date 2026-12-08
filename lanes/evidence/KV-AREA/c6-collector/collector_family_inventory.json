@@ -1,0 +1,425 @@
+{
+ "kv3_hg": {
+  "before": 40,
+  "old_depth": 11,
+  "native_depth": 19,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 8,
+  "reachable_source_count": 13,
+  "source_count": 13,
+  "status": "candidate"
+ },
+ "kv3_hg_v1__r889141819": {
+  "before": 52,
+  "old_depth": 11,
+  "native_depth": 19,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 8,
+  "reachable_source_count": 22,
+  "source_count": 22,
+  "status": "candidate"
+ },
+ "kv3_hg_v1__r88f4bfb40": {
+  "before": 52,
+  "old_depth": 11,
+  "native_depth": 19,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 8,
+  "reachable_source_count": 22,
+  "source_count": 22,
+  "status": "candidate"
+ },
+ "kv3_hg_v1__r8dffc461a": {
+  "before": 52,
+  "old_depth": 11,
+  "native_depth": 19,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 8,
+  "reachable_source_count": 22,
+  "source_count": 22,
+  "status": "candidate"
+ },
+ "kv3_hg_v1p3__r81da466fe": {
+  "before": 49,
+  "old_depth": 11,
+  "native_depth": 19,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 8,
+  "reachable_source_count": 22,
+  "source_count": 22,
+  "status": "candidate"
+ },
+ "kv3_hg_v1p3__r838481cd7": {
+  "before": 49,
+  "old_depth": 11,
+  "native_depth": 19,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 8,
+  "reachable_source_count": 22,
+  "source_count": 22,
+  "status": "candidate"
+ },
+ "kv3_hg_v1p3__r8c662a835": {
+  "before": 49,
+  "old_depth": 11,
+  "native_depth": 19,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 8,
+  "reachable_source_count": 22,
+  "source_count": 22,
+  "status": "candidate"
+ },
+ "kv3_hg_v1p4": {
+  "before": 47,
+  "old_depth": 11,
+  "native_depth": 19,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 8,
+  "reachable_source_count": 22,
+  "source_count": 22,
+  "status": "candidate"
+ },
+ "kv3_hg_v1p5": {
+  "before": 63,
+  "old_depth": 9,
+  "native_depth": 18,
+  "status": "collector source child0: no depth-22 relay"
+ },
+ "kv3_hg_v1p6": {
+  "before": 56,
+  "old_depth": 10,
+  "native_depth": 19,
+  "status": "collector source child0: no depth-23 relay"
+ },
+ "kv3_hg_v3": {
+  "before": 49,
+  "old_depth": 8,
+  "native_depth": 16,
+  "status": "collector source child1: no depth-19 relay"
+ },
+ "kv3_hub_C": {
+  "before": 74,
+  "old_depth": 11,
+  "native_depth": 15,
+  "status": "collector source i_astk_EN__u_strip_u_strip_u_ctl_ap: no depth-20 relay"
+ },
+ "kv3_hub_Eo": {
+  "before": 26,
+  "old_depth": 8,
+  "native_depth": 18,
+  "status": "collector source i_ahub_am_EN: no depth-21 relay"
+ },
+ "kv3_hub_Wi": {
+  "before": 2,
+  "old_depth": 9,
+  "native_depth": 9,
+  "status": "collector source ft0_i: no depth-13 relay"
+ },
+ "kv3_hub_Wo": {
+  "before": 18,
+  "old_depth": 8,
+  "native_depth": 18,
+  "status": "collector source i_astk_WS__u_strip_g_er_chain_u_er_g_owner_N__u_owner_fault: no depth-20 relay"
+ },
+ "kv3_io_ft": {
+  "before": 6,
+  "old_depth": 8,
+  "native_depth": 17,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 9,
+  "reachable_source_count": 4,
+  "source_count": 4,
+  "status": "candidate"
+ },
+ "kv3_io_ft_v1": {
+  "before": 4,
+  "old_depth": 8,
+  "native_depth": 17,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 9,
+  "reachable_source_count": 4,
+  "source_count": 4,
+  "status": "candidate"
+ },
+ "kv3_pv": {
+  "before": 2,
+  "old_depth": 11,
+  "native_depth": 13,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 2,
+  "reachable_source_count": 10,
+  "source_count": 10,
+  "status": "candidate"
+ },
+ "kv3_pv_v1": {
+  "before": 16,
+  "old_depth": 10,
+  "native_depth": 13,
+  "status": "collector source ft0_i: no depth-20 relay"
+ },
+ "kv3_pv_v12": {
+  "before": 22,
+  "old_depth": 9,
+  "native_depth": 13,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 4,
+  "reachable_source_count": 11,
+  "source_count": 11,
+  "status": "candidate"
+ },
+ "kv3_pv_v1e": {
+  "before": 14,
+  "old_depth": 10,
+  "native_depth": 12,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 2,
+  "reachable_source_count": 6,
+  "source_count": 6,
+  "status": "candidate"
+ },
+ "kv3_pv_v1n": {
+  "before": 24,
+  "old_depth": 13,
+  "native_depth": 21,
+  "status": "collector source ft0_i: no depth-25 relay"
+ },
+ "kv3_pv_v2": {
+  "before": 21,
+  "old_depth": 10,
+  "native_depth": 15,
+  "status": "collector source ft10_i: no depth-19 relay"
+ },
+ "kv3_pv_v2e": {
+  "before": 18,
+  "old_depth": 10,
+  "native_depth": 10,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 0,
+  "reachable_source_count": 16,
+  "source_count": 16,
+  "status": "candidate"
+ },
+ "kv3_pv_v2n": {
+  "before": 18,
+  "old_depth": 11,
+  "native_depth": 15,
+  "status": "collector source ft10_i: no depth-19 relay"
+ },
+ "kv3_pv_v2ne": {
+  "before": 12,
+  "old_depth": 10,
+  "native_depth": 10,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 0,
+  "reachable_source_count": 16,
+  "source_count": 16,
+  "status": "candidate"
+ },
+ "kv3_pv_v3": {
+  "before": 6,
+  "old_depth": 11,
+  "native_depth": 13,
+  "status": "collector source i_pvw__u_TNQN_N_rN_b: no depth-17 relay"
+ },
+ "kv3_pv_v3e": {
+  "before": 28,
+  "old_depth": 11,
+  "native_depth": 11,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 0,
+  "reachable_source_count": 34,
+  "source_count": 34,
+  "status": "candidate"
+ },
+ "kv3_pv_v3n": {
+  "before": 35,
+  "old_depth": 11,
+  "native_depth": 15,
+  "status": "collector source i_astk_E__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data: no depth-18 relay"
+ },
+ "kv3_pv_v3ne": {
+  "before": 17,
+  "old_depth": 11,
+  "native_depth": 11,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 0,
+  "reachable_source_count": 34,
+  "source_count": 34,
+  "status": "candidate"
+ },
+ "kv3_pv_v4": {
+  "before": 23,
+  "old_depth": 10,
+  "native_depth": 13,
+  "status": "collector source i_vport_W_N_vo_d3: no depth-16 relay"
+ },
+ "kv3_pv_v4e": {
+  "before": 15,
+  "old_depth": 10,
+  "native_depth": 11,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 1,
+  "reachable_source_count": 46,
+  "source_count": 46,
+  "status": "candidate"
+ },
+ "kv3_pv_v4n": {
+  "before": 24,
+  "old_depth": 10,
+  "native_depth": 13,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 3,
+  "reachable_source_count": 13,
+  "source_count": 13,
+  "status": "candidate"
+ },
+ "kv3_pv_v4ne": {
+  "before": 15,
+  "old_depth": 10,
+  "native_depth": 11,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 1,
+  "reachable_source_count": 46,
+  "source_count": 46,
+  "status": "candidate"
+ },
+ "kv3_pv_v5": {
+  "before": 15,
+  "old_depth": 11,
+  "native_depth": 13,
+  "status": "collector source i_pvw__u_TNQN_N_rN_b: no depth-16 relay"
+ },
+ "kv3_pv_v5e": {
+  "before": 13,
+  "old_depth": 11,
+  "native_depth": 11,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 0,
+  "reachable_source_count": 49,
+  "source_count": 49,
+  "status": "candidate"
+ },
+ "kv3_pv_v5n": {
+  "before": 34,
+  "old_depth": 11,
+  "native_depth": 13,
+  "status": "collector source i_astk_E__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data: no depth-15 relay"
+ },
+ "kv3_pv_v5ne": {
+  "before": 18,
+  "old_depth": 11,
+  "native_depth": 13,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 2,
+  "reachable_source_count": 49,
+  "source_count": 49,
+  "status": "candidate"
+ },
+ "kv3_pv_v6": {
+  "before": 22,
+  "old_depth": 10,
+  "native_depth": 13,
+  "status": "collector source ft10_i: no depth-18 relay"
+ },
+ "kv3_pv_v6e": {
+  "before": 16,
+  "old_depth": 10,
+  "native_depth": 10,
+  "status": "collector source i_vport_W_N_vo_d3: no depth-12 relay"
+ },
+ "kv3_pv_v6n": {
+  "before": 51,
+  "old_depth": 11,
+  "native_depth": 15,
+  "status": "collector source ft10_i: no depth-17 relay"
+ },
+ "kv3_pv_v6ne": {
+  "before": 20,
+  "old_depth": 8,
+  "native_depth": 11,
+  "status": "collector source i_vport_W_N_vo_d3: no depth-14 relay"
+ },
+ "kv3_pv_v7": {
+  "before": 21,
+  "old_depth": 9,
+  "native_depth": 13,
+  "status": "collector source i_pvw__u_TNQN_N_rN_b: no depth-16 relay"
+ },
+ "kv3_pv_v7e": {
+  "before": 26,
+  "old_depth": 9,
+  "native_depth": 11,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 2,
+  "reachable_source_count": 68,
+  "source_count": 68,
+  "status": "candidate"
+ },
+ "kv3_pv_v8": {
+  "before": 2,
+  "old_depth": 10,
+  "native_depth": 13,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 3,
+  "reachable_source_count": 10,
+  "source_count": 10,
+  "status": "candidate"
+ },
+ "kv3_pv_v8e": {
+  "before": 8,
+  "old_depth": 10,
+  "native_depth": 11,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 1,
+  "reachable_source_count": 9,
+  "source_count": 9,
+  "status": "candidate"
+ },
+ "kv3_pve": {
+  "before": 7,
+  "old_depth": 11,
+  "native_depth": 11,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 0,
+  "reachable_source_count": 9,
+  "source_count": 9,
+  "status": "candidate"
+ },
+ "kv3_sys_c": {
+  "before": 6,
+  "old_depth": 12,
+  "native_depth": 20,
+  "unresolved_source_nodes": [],
+  "after": 0,
+  "max_boot_collector_delta": 8,
+  "reachable_source_count": 23,
+  "source_count": 23,
+  "status": "candidate"
+ }
+}
