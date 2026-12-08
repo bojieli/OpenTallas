@@ -30,6 +30,35 @@ def fixtures():
     return out
 
 
+def prefetch_fixture_blobs(rows):
+    """Fetch the missing historical die-plan blobs in one request on gate partial clones."""
+    git = ["git", "-C", str(REPO)]
+    settings = subprocess.run(git + ["config", "--bool", "--get", "remote.origin.promisor"],
+                              capture_output=True, check=False)
+    if settings.stdout.strip() != b"true":
+        return
+
+    blobs = set()
+    for sha, _expect, _note in rows:
+        entries = subprocess.run(git + ["ls-tree", "-r", "--format=%(objecttype) %(objectname)",
+                                       sha, "--", "tools/die_plan"], capture_output=True, check=False)
+        if entries.returncode == 0:
+            blobs.update(line.split()[1] for line in entries.stdout.splitlines() if line.startswith(b"blob "))
+    if not blobs:
+        return
+
+    checked = subprocess.run(git + ["cat-file", "--batch-check"],
+                             input=b"\n".join(sorted(blobs)) + b"\n", capture_output=True,
+                             env=dict(os.environ, GIT_NO_LAZY_FETCH="1"), check=False)
+    missing = [line.split()[0] for line in checked.stdout.splitlines() if line.endswith(b" missing")]
+    if missing:
+        # A failed prefetch still leaves the original lazy fixture extraction and its exact checks.
+        subprocess.run(git + ["-c", "fetch.negotiationAlgorithm=noop", "fetch", "origin",
+                              "--no-tags", "--no-write-fetch-head", "--recurse-submodules=no",
+                              "--no-auto-maintenance", "--filter=blob:none", "--stdin"],
+                       input=b"\n".join(missing) + b"\n", capture_output=True, check=False)
+
+
 class FlagsMatchCommands(unittest.TestCase):
     def test_every_flag_is_in_the_wave_command_line(self):
         """WAVE_TREE_TOOL_FLAGS is the list the adoption smoke checks: each flag must really be on the wave's command line"""
@@ -71,7 +100,9 @@ class MainTools(unittest.TestCase):
 
 class OldestLiveTrees(unittest.TestCase):
     def test_fixtures(self):
-        for sha, expect, note in fixtures():
+        rows = fixtures()
+        prefetch_fixture_blobs(rows)
+        for sha, expect, note in rows:
             with tempfile.TemporaryDirectory() as t:
                 try:
                     SM.git_archive(str(REPO), sha, ["tools/die_plan"], t, lazy=True)
