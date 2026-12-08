@@ -61,13 +61,30 @@ def port_bundle(nm, o):
         return nm
     return re.sub(r'\[\d+\]$', '', nm)
 
+def clock_family(names, periods=None):
+    """{domain: family}: the per-tap clocks '<base>_t<N>' of one root clock are one domain when <base> is a domain too (or has a
+    period) and the periods agree.  SIGN-S81 12-08 (leaf t10): each tap counted as its own domain, so comb edges between taps became
+    rigid ties whose set depended on the order the domains propagated in: iteration 2/3 cut where the certificate (iteration-0 model)
+    held a tie -> 'FAIL inconsistent lag'."""
+    per = periods or {}
+    known = {n for n in names if n} | set(per)
+    out = {}
+    for n in names:
+        m = re.match(r'(.+)_t\d+$', n or '')
+        base = m.group(1) if m else None
+        same = base in known and per.get(n, per.get(base)) == per.get(base, per.get(n))
+        out[n] = base if same else n
+    return out
+
+
 # ------------------------------------------------------------------ model
 def build_model(g, o):
     nodes = g['nodes']; nets = g['nets']; N0 = len(nodes)
     idx = {n['id']: i for i, n in enumerate(nodes)}
     kind = [n.get('kind', 'comb') for n in nodes]
     name = [n.get('name', '') for n in nodes]
-    dom = [n.get('clk') for n in nodes]
+    fam = clock_family([n.get('clk') for n in nodes], o.get('domain_period'))
+    dom = [fam.get(n.get('clk')) for n in nodes]
     latch = [n.get('kind') == 'latch' or bool(n.get('neg')) or bool(re.search(r'DLL|DHL', n.get('master', '') or ''))
              for n in nodes]
     sre = re.compile(o['static_re']) if o.get('static_re') else None
