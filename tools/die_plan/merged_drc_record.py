@@ -21,6 +21,7 @@ cuts into the core); (4) merged_gds_drc.py run with the real core geometry.  -> 
 import argparse
 import fcntl
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -279,6 +280,26 @@ def odb_sha(path):
         return None
 
 
+def view_gap_um2(view_lef, core_dir, cache, mem_gb=24):
+    """M4/M5 metal of this core database that the bound view covers by neither OBS nor PIN, um2.  The database a view was cut
+    from has 0: it separates builds with identical pins (dsfd_qbank_S 9449f1c8 0, 21dc0752 41 um2 of false SHORT.M5)."""
+    AG = importlib.import_module("abstract_gapfill")      # runner copies only (guarded by the caller); not a kit-staged sibling
+    exact = Path(cache) / "exact.lef"
+    Path(cache).mkdir(parents=True, exist_ok=True)
+    with open(str(exact) + ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not exact.is_file():
+            (Path(cache) / "exact.tcl").write_text("read_db /db/6_final.odb\nwrite_abstract_lef -bloat_factor 0 /o/exact.part.lef\n")
+            with open(Path(cache) / "exact.log", "w") as fh:
+                rc = subprocess.call(["docker", "run", "--rm", "--memory", "%dg" % mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()),
+                                      "-v", "%s:/o" % cache, "-v", "%s:/db:ro" % Path(core_dir).resolve(), IMAGE, OPENROAD, "-no_init",
+                                      "-exit", "/o/exact.tcl"], stdout=fh, stderr=subprocess.STDOUT)
+            if rc:
+                raise RuntimeError("exact abstract failed: %s" % cache)
+            os.replace(Path(cache) / "exact.part.lef", exact)
+    return sum((r[2] - r[0]) * (r[3] - r[1]) for rs in AG.gap_rects(view_lef, exact).values() for r in rs) / 1e6
+
+
 def candidates(master, core_dirs):
     out = []
     for root in core_dirs:
@@ -357,6 +378,15 @@ def main(argv=None):
                     matched.append((d, c, chk))
                     if best is None or (chk["false"], chk["extra_pin_metal"]) < (best[2]["false"], best[2]["extra_pin_metal"]):
                         best = (d, c, chk)
+            gaps = {}
+            if len(matched) > 1:                      # several builds fit the pins: the view must cover the real one's metal
+                try:
+                    gaps = {x[0].name: view_gap_um2(out / "p" / "lef" / (m + ".lef"), x[0], cache / x[0].name) for x in matched} \
+                        if m in views else {}
+                except Exception as e:  # noqa: BLE001 - the ranking stays the PG / pin one
+                    tried.append("view coverage not compared: %s: %s" % (type(e).__name__, e))
+                if gaps:
+                    best = min(matched, key=lambda x: (round(gaps[x[0].name], 4), x[2]["false"], x[2]["extra_pin_metal"]))
             if want:                                  # the build the view was cut from, when offered, goes ahead of the pin ranking
                 exact = next((x for x in matched if odb_sha(x[0] / "6_final.odb") == want), None)
                 for d in candidates(m, a.exact_cores) if exact is None else []:
@@ -388,6 +418,8 @@ def main(argv=None):
             else:
                 chosen[m] = best[0]
                 static[m].update(core=best[0].name, pg_ports=best[2])
+                if gaps:
+                    static[m]["view_gap_um2"] = {k: round(v, 4) for k, v in gaps.items()}
             if best is not None:
                 inner = cache / best[0].name / "views.json"
                 for n, nv in (json.loads(inner.read_text())["views"].items() if inner.is_file() else ()):
