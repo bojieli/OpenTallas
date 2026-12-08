@@ -117,7 +117,7 @@ STEPS = ("synth", "floorplan", "place", "cts", "grt", "route")
 # synthesis input = refused)
 SET_STAGE = {"OT_GRT_ALLOW_CONGESTION": "grt", "OT_GRT_CONG_ITERS": "grt", "OT_GRT_RESID_MAX": "grt", "OT_GRT_RESID_SINGLE": "grt",
              "OT_GRT_NONPORT_HOLD": "grt", "SKIP_INCREMENTAL_REPAIR": "grt", "OT_HOLD_AFTER_TT": "grt", "OT_PREGRT_FF_HOLD": "grt",
-             "OT_TT_SETUP_REPAIR": "cts", "OT_TOOLPLACE_CTS_REPAIR": "cts", "OT_POSTCTS_SETUP_STOP_PS": "grt",
+             "GPL_TIMING_DRIVEN": "place", "OT_TT_SETUP_REPAIR": "cts", "OT_TOOLPLACE_CTS_REPAIR": "cts", "OT_POSTCTS_SETUP_STOP_PS": "grt",
              # post = changes no stage database: accepted at any restart
              "OT_LAYOUT_RENDER": "post", "OT_LAYOUT_RENDER_TIMEOUT": "post",
              "DETAILED_ROUTE_ARGS": "route", "DETAILED_ROUTE_END_ITERATION": "route"}
@@ -321,6 +321,8 @@ def plan(kit, unit=None, mem=64, threads=16, goal="route", rt=None, stage=1, mod
     if stage == 2 and mode == "eco":
         inner += stage2_eco_inner(kit, runner, mem, threads, rt)
     else:
+        if stage == 1:
+            inner.append("python3 -I %s apply %s || true" % (shlex.quote(str(rt / "autopilot" / "stage1_fast.py")), shlex.quote(kit)))
         inner.append("OT_STAGE=%d bash %s %s %s %d %d; rc=$?" % (stage, shlex.quote(runner), shlex.quote(kit), goal, mem, threads))
     if stage == 1:
         inner.append("[ $rc != 0 ] || SIGNOFF_DOCKER=docker python3 -I %s run %s --local" % (shlex.quote(str(rt / "autopilot" / "stage1_backfill.py")), shlex.quote(kit)))

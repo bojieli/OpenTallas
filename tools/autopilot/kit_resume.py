@@ -180,6 +180,7 @@ def sha256_file(p):
 
 def norm_text(text):
     """text without blank lines, trailing blanks and WHOLE-LINE '#' comments (never a trailing comment: a '#' inside a string stays)"""
+    text = re.sub(r"(?ms)^[ \t]*# STAGE1-FAST-BEGIN\b.*?^[ \t]*# STAGE1-FAST-END[^\n]*\n?", "", text)   # stage1_fast.py guards: inert for the stage databases
     return "\n".join(ln.rstrip() for ln in text.splitlines() if ln.strip() and not ln.lstrip().startswith("#"))
 
 
