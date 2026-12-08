@@ -100,3 +100,5 @@
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
 - 2026-12-08 10:55 PST DONE [S81-SVC] ot-run oth-ubuntu-2810959-1796753572 on tolerant-swine: rc=0 after 2565 s, ended 10:55:32, log /srv/opentallas-scratch2/claude/S81-SVC/pr2/run_merge_orig.log, cmd: --mem 40 --threads 16 --hosts localhost --dir /srv/opentallas-scratch2/claude/S81-SVC/pr2/merge/orig -- python3 -I /srv/opentallas-scratch2/
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
+- 2026-12-08 10:56 PST DONE [S81-SVC] ot-run oth-ubuntu-2812580-1796753573 on tolerant-swine: rc=0 after 2611 s, ended 10:56:18, log /srv/opentallas-scratch2/claude/S81-SVC/pr2/run_merge_fix.log, cmd: --mem 40 --threads 16 --hosts localhost --dir /srv/opentallas-scratch2/claude/S81-SVC/pr2/merge/fix -- python3 -I /srv/opentallas-scratch2/c
+  [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
