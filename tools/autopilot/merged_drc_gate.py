@@ -112,6 +112,16 @@ def id_match(value, prefixes):
     return len(value) >= 12 and any(value.startswith(p) for p in prefixes)
 
 
+def key_ids(key):
+    """-> (record ids, ODB shas) named by an identity KEY itself: 'RECORD:<id>/' holds that record, 'db:<sha>/' that database, whatever the
+    class of the hold (12-08: a db: row of an evidence class named its database only in the key, held nothing and stopped the count)"""
+    kind, _, value = str(key or "").strip().partition(":")
+    value = value.strip("/")
+    if kind not in ("RECORD", "db") or len(value) < 12 or not set(value) <= set("0123456789abcdef"):
+        return set(), set()
+    return ({value}, set()) if kind == "RECORD" else (set(), {value})
+
+
 def check_holds(dnc_path, known):
     """R22 12-08, fail closed: -> list of problems.  The hold file must be readable, and a hold keyed by identity (db: / RECORD:)
     must name an id that exists: a hold that matches nothing lets the record it meant count."""
@@ -126,9 +136,8 @@ def check_holds(dnc_path, known):
         if line.startswith("#") or len(f) < 3 or f[1].strip() != "HOLD" or not f[0].startswith(("db:", "RECORD:")):
             continue
         recs, odbs = hold_ids(f[2])
-        ids = recs | odbs
-        if f[0].startswith("RECORD:"):
-            ids = ids | {f[0].partition(":")[2].strip("/")}
+        key_recs, key_odbs = key_ids(f[0])
+        ids = recs | odbs | key_recs | key_odbs
         if not any(k.startswith(i) for i in ids if len(i) >= 12 for k in known):
             bad.append("hold matches nothing: %s" % f[0])
     return bad
@@ -150,8 +159,9 @@ def hold_identities(dnc_path, superseded=()):
                 if logic_released(f[2], os.path.join(os.path.dirname(str(dnc_path)), "MERGED-DRC.tsv")):
                     continue
                 r, o = hold_ids(f[2])
-                recs |= r
-                odbs |= o
+                key_recs, key_odbs = key_ids(f[0])
+                recs |= r | key_recs
+                odbs |= o | key_odbs
     except (OSError, UnicodeError):
         return set(), set()
     return recs, odbs

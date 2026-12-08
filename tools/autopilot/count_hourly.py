@@ -55,6 +55,7 @@ RATE = "lanes/SIGN-RATE.tsv"
 LEDGER = Path(os.environ.get("COUNT_LEDGER", str(HOME / ".local/state/ot-auto-export/ledger.json")))
 FRESH_S = 30 * 60
 SCAN_TIMEOUT_S = 25 * 60
+LOCK_WAIT_S = int(os.environ.get("COUNT_LOCK_WAIT_S", str(25 * 60)))
 DIES = (("s81", "s81"), ("s81_head", "head"), ("qwen_compute", "qc"), ("qwen_kvsys", "kv"), ("hbm", "hbm"))
 
 
@@ -664,19 +665,32 @@ def hold_problems(coord, index_json):
     return merged_drc_gate.check_holds(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", known)
 
 
+def _take_lock(lock, wait_s=None, step_s=10):
+    """-> True once the lock is ours; retries a held lock for wait_s seconds"""
+    end = time.monotonic() + (LOCK_WAIT_S if wait_s is None else wait_s)
+    while True:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except OSError:
+            if time.monotonic() >= end:
+                return False
+            time.sleep(step_s)
+
+
 def run(now=None, scan=None, commit=None, force=None):
     """-> process exit code"""
+    given_now = now
     now = now or time.time()
     if (STATE / "count_hourly.stop").exists():
         print("count_hourly: stop file, nothing done")
         return 0
     STATE.mkdir(parents=True, exist_ok=True)
     lock = open(STATE / "count_hourly.lock", "w")
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        print("count_hourly: another run holds the lock")
-        return 0
+    if not _take_lock(lock):                              # 12-08: the 06:05 tick met a held lock and skipped its hour with rc 0
+        print("count_hourly: another run still holds the lock after %d s, no row" % LOCK_WAIT_S, file=sys.stderr)
+        return 75
+    now = given_now or time.time()                       # after a lock wait the row carries the time of this run
     before = None
     try:
         before = float(read_cache().get("generated") or 0)

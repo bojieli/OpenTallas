@@ -27,3 +27,25 @@ def test_holds_fail_closed(tmp_path):
     assert MG.check_holds(f, {C})                                         # names nothing known
     f.write_text("db:x/\tHOLD\tsome text with no id\n")
     assert MG.check_holds(f, {A})
+
+
+def test_a_db_or_record_key_holds_that_identity_for_any_class(tmp_path):          # 12-08: glue db: hold of C-FUNC-PERIOD
+    import merged_drc_gate as MG
+    odb, rec = "7a297790741f", "0123456789ab"
+    dnc = tmp_path / "COUNT-DO-NOT-COUNT.tsv"
+    dnc.write_text("db:%s/\tHOLD\tKNOWN-DEFECT[C-FUNC-PERIOD]: wrong period\td\nRECORD:%s/\tHOLD\tKNOWN-DEFECT[C-X]: y\td\n" % (odb, rec))
+    assert MG.check_holds(dnc, {odb + "0" * 52, rec + "0" * 52}) == []
+    assert MG.check_holds(dnc, {rec + "0" * 52}) == ["hold matches nothing: db:%s/" % odb]
+    assert MG.hold_identities(dnc) == ({rec}, {odb})
+
+
+def test_a_held_lock_is_retried_not_skipped(tmp_path):
+    import fcntl
+    import threading
+    import count_hourly as CH
+    path = tmp_path / "l"
+    holder, other = open(path, "w"), open(path, "w")
+    fcntl.flock(holder, fcntl.LOCK_EX)
+    assert CH._take_lock(other, wait_s=0.2, step_s=0.05) is False
+    threading.Timer(0.2, fcntl.flock, (holder, fcntl.LOCK_UN)).start()
+    assert CH._take_lock(other, wait_s=5, step_s=0.05) is True
