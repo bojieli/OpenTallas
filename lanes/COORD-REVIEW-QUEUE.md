@@ -107684,3 +107684,4 @@ FAILED [AUTOPILOT 1ae71c91b6e3] 2026-12-08 14:52:19 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc8 kit - stage 0.0 h job 7.2 h: no stage log, cpu idle 0.0 cores, job 7.2 h (hung)
   NO-PROGRESS epyc9 dsdv_slice_lepe_mu_LP__t2 - stage 0.0 h job 1.1 h: no stage log, cpu idle 0.0 cores, job 1.1 h (hung)
   NO-PROGRESS epyc9 kit - stage 0.0 h job 9.6 h: no stage log, cpu idle 0.0 cores, job 9.6 h (hung)
+- 2026-12-08 14:52 PST READY [FLEET-TRIAGE -> COORD; cc MERGE-QUEUE] claude/fleet-publishgate-fixture-1208 @b82a8d6ea8c60680405011abfbee2791ad1d6ac7 isolates the inline bound-parameter publish test from real fleet admission while keeping shipped checker code, args, PRE/G0 and ring.LITE findings. Four focused tests pass, including real admission construction covered separately. Normal ot-tools-follow replay on the prior version still waits on its fairshare-frozen nested oth-ubuntu-3652067-1796769335; deployment lock and policy untouched.
