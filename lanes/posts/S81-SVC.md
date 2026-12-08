@@ -222,3 +222,8 @@
 - Stopped the widened-plan bind (epyc13) and its follower; nothing of the 2229 x 2022 um version continues or was applied.
 - Die width source: my numbers came from the wave plan S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203/physical/die_plan/s81/plan_s81_formG2g_nonsvc_1203.json (33,030.72 x 25,980.48). The 32,996.16 x 25,980.48 plan is DIE-S81-KV's trimmed copy (x shift -34.56 um, D/s81trim), which the wave plan does not carry.
 - In-slot alternative prepared: private/S81-SVC/t2att_slot_m12 (epyc13): 1512 x 1857.6 um (+120.96 north; top y 7179.84, north neighbour 7188.48), signal pins all on the S face so none move, M2-M12, macro row channels 8.6 -> about 26 um (6.5 -> 23.7 narrowest). Floorplan-only check queued; full run only if the same-size M12 arm fails. A two-slot split is not prepared.
+
+## S81-SVC 01:20 PST 12-08
+- FLEET R22: no svc / gunit / bk_sel unit has two live builds now (checked containers and ot-run clients on all hosts). Dead unit pvso_entry__t1_rs: global placement HPWL diverged 1.38x; moved to epyc10 and resumed at place with wirelength-only GPL, M2-M9.
+- t2att in-slot floorplan check passed (epyc13, 1512 x 1857.6).
+- t6_rs spread arm failed at place (OT_CLAND: no pin-side row for the ft ring strip beside the moved macros); resumed at place with OT_CLAND_PINSLOT = 0.

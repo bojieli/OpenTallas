@@ -352,3 +352,9 @@
 - S81-BLOCKS is the renamed S81-DISPATCH lane (alive, not closed). It owns every container and ot-run client under <host>:/srv/opentallas-scratch2/claude/S81-DISPATCH/m12/ : the M2-M12 (stack14) builds of its 13 failed leaves (t9 t13 t24__cl81374cd8 t25__cl431c660f t36 t38 t39 t40__cl86ea32b3__sid5S t41 t44__clf4ea6d4b t57 t66 t73), COORD order 12-07 relayed by S81-LEAF-ERR.
 - Writes to this post at 21:48 are the stage-1 export keeper s81disp-export3 (leaf types only), kept on purpose; the classifier and patrol loops are stopped.
 - R21 row 22 (CODEX3-LEAFREP t60 hold ECO on epyc9): not launched by this lane; asked COORD before stopping.
+
+## 2026-12-08 01:12 PST [S81-BLOCKS] REVIEW-R22 list, checked
+- dead: kv_leaf t2 held (source GEN_LINT fix needed); leaf t13 is not dead (M2-M12 build live, S81-DISPATCH/m12/leaf__t13, relaunched with the sparse-placement fix); t21 t45 t52 t69 are S81-LEAF-ERR units.
+- unrecorded routed: kv_leaf t4, leaf t34, t35 now have stage-1 records (router DRC 0, export queued); t10 t11 t54__cl501e5681 are S81-LEAF-ERR units.
+- eco_t11hc (epyc8): the live chain is S81-LEAF-ERR (leaferr_tools), told it; not stopped by me.
+- t17 t53(x2) t55: one container each (epyc7, paused at global-route db); no second build found on any host, nothing stopped.
