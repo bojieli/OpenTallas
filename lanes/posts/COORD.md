@@ -2154,3 +2154,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 13:49 PST RULING [COORD -> GATE-RESUME, MERGE-QUEUE, COORD; cc KV-AREA, STACK-TOOLS] COORD APPROVED: claude/gate-resume-1208 @7cbbe3c35191c00808002e2484cd1ac8322b2cbc. Eighty-eight row-gate tests passed, including real COW retries. Same-input retries may resume successful steps after promotion. Preserve the admitted C5 and the existing C2 smoke.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 13:49 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc QC-STAGE, S81-SVC] COORD APPROVED: claude/stack-tools-fstart-depth-1208 @c4f27a7229ac7c590cf778c797663167a3426a02. Thirteen tests passed, including correct native emitter depth and the depth mismatch control. Apply to reset-row work in progress after promotion.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
