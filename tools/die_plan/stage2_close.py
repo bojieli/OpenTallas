@@ -30,6 +30,7 @@ import json
 import math
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -298,6 +299,23 @@ def nomcap_dir(so):
     return m.group(1) if m else ""
 
 
+def pair_spefs(kit, base, so, db):
+    """Reuse the extracted parasitics of this routed database, including fresh ECO sign-off."""
+    routed_spef = base / (db.stem + ".spef")
+    if routed_spef.is_file():
+        return {"SPEF": routed_spef.relative_to(kit)}
+    corners = {f"SPEF_{corner.upper()}": so / corner / "rcx.spef" for corner in ("tt", "ff")}
+    if not all(path.is_file() for path in corners.values()):
+        return {}
+    try:
+        receipt = json.loads((so / "signoff.json").read_text())
+        if receipt.get("inputs", {}).get("odb_sha256") != odb_sha256(db):
+            return {}
+        return {key: path.resolve().relative_to(kit) for key, path in corners.items()}
+    except (OSError, ValueError):
+        return {}
+
+
 def pairs_dump(kit, base, so, out, smax=150):
     """extracted launch/capture pairs of the routed DB (clk_rebal_dump.tcl, both corners); the DB and SPEF must sit under KIT"""
     try:
@@ -305,15 +323,17 @@ def pairs_dump(kit, base, so, out, smax=150):
     except ValueError:
         return False, {"error": "routed base %s is not under the kit %s (the dump mounts the kit only)" % (base, kit)}
     db = "6_final.odb" if (base / "6_final.odb").is_file() else "5_route.odb"
-    spef = db[:-4] + ".spef"
+    spefs = pair_spefs(kit, base, so, base / db)
     out.mkdir(parents=True, exist_ok=True)
     spec = out / "spec"
-    spec.write_text("K=%s\nDB=%s/%s\nSDC=%s/%s\nOUT=%s\nCR_SMAX_S=%d\nCR_SMAX_H=%d\n%s%s" % (
-        kit, rel, db, rel, db[:-4] + ".sdc", out, smax, smax,
-        "SPEF=%s/%s\n" % (rel, spef) if (base / spef).is_file() else "", "NOMCAP=%s\n" % nomcap_dir(so) if nomcap_dir(so) else ""))
+    values = {"K": kit, "DB": rel / db, "SDC": rel / (db[:-4] + ".sdc"),
+              "OUT": out, "CR_SMAX_S": smax, "CR_SMAX_H": smax, **spefs}
+    if nomcap := nomcap_dir(so):
+        values["NOMCAP"] = nomcap
+    spec.write_text("".join(f"{key}={shlex.quote(str(value))}\n" for key, value in values.items()))
     rc = sh(["bash", HERE / "clk_rebal_run.sh", spec], out / "dump.log")
     ok = (out / "pairs_TT_max.tsv").is_file() and (out / "pairs_FF_min.tsv").is_file() and (out / "sinks_FF.tsv").is_file()
-    return ok, {"rc": rc, "spef": (base / spef).is_file()}
+    return ok, {"rc": rc, "spef": bool(spefs)}
 
 
 def mem_available_gb(path="/proc/meminfo"):

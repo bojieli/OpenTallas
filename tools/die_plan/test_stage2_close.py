@@ -442,6 +442,35 @@ def test_first_signoff_must_be_of_this_database(tmp_path):
     assert S2.matching_signoff(kit, db).name == "signoff2"
 
 
+def test_clock_pairs_reuse_the_same_database_signoff_spefs(tmp_path, monkeypatch):
+    import json
+
+    kit = tmp_path / "kit with space"
+    base, so = kit / "eco" / "base", kit / "eco" / "so_out"
+    base.mkdir(parents=True)
+    routed = base / "6_final.odb"
+    routed.write_text("routed input")
+    for corner in ("tt", "ff"):
+        corner_dir = so / corner
+        corner_dir.mkdir(parents=True)
+        (corner_dir / "rcx.spef").write_text(corner)
+    record = so / "signoff.json"
+    record.write_text(json.dumps({"inputs": {"odb_sha256": S2.odb_sha256(routed)}}))
+    out = kit / "pairs"
+    monkeypatch.setattr(S2, "sh", lambda *args, **kw: 0)
+    _, info = S2.pairs_dump(kit, base, so, out)
+    spec = (out / "spec").read_text()
+    assert info["spef"]
+    assert f"K='{kit}'" in spec
+    assert "SPEF_TT=eco/so_out/tt/rcx.spef" in spec and "SPEF_FF=eco/so_out/ff/rcx.spef" in spec
+
+    routed.write_text("new database")
+    assert not S2.pairs_dump(kit, base, so, out)[1]["spef"]
+    (base / "6_final.spef").write_text("normal routed SPEF")
+    assert S2.pairs_dump(kit, base, so, out)[1]["spef"]
+    assert "SPEF=eco/base/6_final.spef" in (out / "spec").read_text()
+
+
 def test_tcl_final_trim_replaces_the_fatal_overshoot():
     s = TCL.read_text()
     assert "S2_OVERSHOOT_LEFT" not in s and "final trim" in s and "min_exceeds $nmin over $nover" in s
