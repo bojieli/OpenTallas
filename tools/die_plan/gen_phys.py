@@ -10852,6 +10852,8 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     if _hf:
         raise ValueError(f"type {tn}: hold stages do not see the sign-off SDC ({len(_hf)}): " + "; ".join(_hf[:4]))
     install_svc_site_pack(kd, P.name, tn)
+    import dpl_unstick                                   # R19 12-07: diamond kits start cells outside macros (3_5 stall)
+    dpl_unstick.install(kd)
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)
