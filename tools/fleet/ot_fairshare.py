@@ -48,7 +48,7 @@ def fleet(ot_run=None):
             pass
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
 DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=900, mem_hold_gb=64, mem_release_gb=128, hub_hold_gb=100, hub_release_gb=180,
-                max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2, reserved=[], reserved_threads=96,
+                max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2, reserved=[], reserved_threads=96, mem_short_gb=200,
                 resume_max=8, mem_resume_gb=64, hub_resume_gb=100, mem_pause_gb=32, mem_pause_max=3, tiles_clean=[], priority=["drdfull_"],
                 never_pause=["LAYERS-M10M11/kit_", "layers-hg-", "layers-pv-", "/dev/shm/CODEX-X/kit", "signoff.py stage1", "odb_short_scan"])   # OWNER layer test (real kits + pv/hg arms); 40 h near-clean route
 
@@ -231,7 +231,7 @@ def type_of(text):
     return None
 
 
-def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0, eco_slots=0, reserved_threads=0):
+def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0, eco_slots=0, reserved_threads=0, mem_short=False):
     """jobs: dict(key, threads, stage, type, die, late, idle, locked, running, age).  -> set of keys that run"""
     run, used = set(), 0
     for j in sorted(jobs, key=lambda j: not (j["idle"] or j["locked"])):   # never paused: idle (counts 0), lock holders
@@ -248,13 +248,18 @@ def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0
         if j["type"] and not j["late"]:
             best.setdefault(j["type"], j["key"])
     for j in rest:
-        if j["late"] or j.get("tile") or (j["type"] in done):     # die tiles: first tier only once a tile set proved 0 shorts
-            j["tier"] = 3
+        # R20 12-07, pause order from last to first: 4 a rebuild of a unit that already has its stage-1 record, 3 a second build of a unit,
+        # 2 stage-2/3, diagnostics and unproven die tiles, then the first builds
+        if j["late"] or j.get("tile"):
+            j["tier"] = 2
+        elif j["type"] in done:
+            j["tier"] = 4
         elif not j["type"]:
             j["tier"] = 1
         else:
-            j["tier"] = 0 if best.get(j["type"]) == j["key"] else 2
-    rest.sort(key=lambda j: (j["tier"],) + order(j))
+            j["tier"] = 0 if best.get(j["type"]) == j["key"] else 3
+    # a paused job keeps its memory: on a host short of memory the big jobs of a tier run first, so they finish and give it back
+    rest.sort(key=lambda j: (j["tier"], -(j.get("mem") or 0) if mem_short else 0) + order(j))
     for j in rest:                                   # named by the coordinator (conf "priority"): first, inside the cap
         if j.get("first") and used + j["threads"] <= cap:
             run.add(j["key"]); used += j["threads"]
@@ -543,7 +548,7 @@ def _tick(prev_cpu, dry):
         if ours and set(s["paused"][k].get("containers", [])) - containers_now:
             j["locked"] = True        # a container of a paused job was stopped from outside (a cancel): let it finish
         items.append(j)
-    keep = plan(items, cap, c["die_share"], done, c["rotate_share"], c["max_pause_s"], c["eco_slots"], c["reserved_threads"])
+    keep = plan(items, cap, c["die_share"], done, c["rotate_share"], c["max_pause_s"], c["eco_slots"], c["reserved_threads"], mem_short=mem_avail_gb() < c["mem_short_gb"])
     keep = memory_guard(items, keep, set(s["paused"]), mem_avail_gb(), c, hub=os.path.isdir(os.path.join(HOME, "coord/lanes")))
     s["boost"] = {k: v for k, v in s.get("boost", {}).items() if v > now and k in jobs}
     for j in items:

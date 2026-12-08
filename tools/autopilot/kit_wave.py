@@ -7903,6 +7903,16 @@ def load_counter_signed(cfg):
             got.setdefault(ent.get("die"), set()).update(types, ent.get("signed_designs") or {})
     except (OSError, ValueError, AttributeError):
         got = {}
+    # R20 12-07: a unit with a stage-1 record is not relaunched or requeued either (stage 2 has its own path); rebuild_counted still forces one
+    try:
+        lines = Path(cfg.get("stage1_tally") or Path.home() / "coord/lanes/STAGE1-TALLY.tsv").read_text().split("\n")
+    except OSError:
+        lines = []
+    short = {"S81": "s81", "HEAD": "s81_head", "QC": "qwen_compute", "KV": "qwen_kvsys", "HBM": "hbm"}
+    for line in lines:
+        f = line.split("\t")
+        if len(f) > 4 and f[0] in short and f[2] == "type" and f[3] == "yes" and f[4] == "EVIDENCE":
+            got.setdefault(short[f[0]], set()).add(f[1])
     cfg["_counter_signed"] = got
     return got
 
