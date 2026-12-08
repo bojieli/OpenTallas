@@ -48,7 +48,7 @@ def fleet(ot_run=None):
             pass
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
 DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=900, mem_hold_gb=80, mem_release_gb=100, hub_hold_gb=120, hub_release_gb=150,
-                max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2, reserved=[], reserved_threads=96, mem_short_gb=200,
+                max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2, reserved=[], reserved_threads=96, mem_short_gb=200, small_wait_s=900, small_job_threads=8, small_job_mem_gb=24, small_share_threads=24,
                 resume_max=1, mem_resume_gb=48, hub_resume_gb=80, mem_pause_gb=36, hub_pause_gb=64, mem_min_running=8, mem_escape_gb=34, mem_pause_max=1, mem_paused_max=3, tiles_clean=[], priority=["drdfull_"],
                 never_pause=["LAYERS-M10M11/kit_", "layers-hg-", "layers-pv-", "/dev/shm/CODEX-X/kit", "signoff.py stage1", "odb_short_scan"])   # OWNER layer test (real kits + pv/hg arms); 40 h near-clean route
 
@@ -250,7 +250,7 @@ def type_of(text):
     return None
 
 
-def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0, eco_slots=0, reserved_threads=0, mem_short=False):
+def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0, eco_slots=0, reserved_threads=0, mem_short=False, small=None):
     """jobs: dict(key, threads, stage, type, die, late, idle, locked, running, age).  -> set of keys that run"""
     run, used = set(), 0
     for j in sorted(jobs, key=lambda j: not (j["idle"] or j["locked"])):   # never paused: idle (counts 0), lock holders
@@ -295,6 +295,15 @@ def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0
             j["slot"] = True; eco += 1
     # rotation: nothing stays paused for ever.  A job in its rotation quantum, then the longest-paused ones past
     # max_pause_s, take up to rotate_share of the cap ahead of every priority
+    # SMALL-WAIT 12-08 (COORD: token jobs of a few threads sat frozen behind long routes): a small job paused long enough runs,
+    # inside the cap, in a small share of its own; it keeps running for the rotation quantum
+    if small:
+        slot, used_s = small["small_share_threads"], 0
+        due_s = [j for j in rest if j["threads"] <= small["small_job_threads"] and (j.get("mem") or 0) <= small["small_job_mem_gb"] * 1e9
+                 and (j.get("boost") or j.get("paused_for", 0) >= small["small_wait_s"])]
+        for j in sorted(due_s, key=lambda j: (not j.get("boost"), -j.get("paused_for", 0), j["key"])):
+            if j["key"] not in run and used + j["threads"] <= cap and used_s + j["threads"] <= slot:
+                run.add(j["key"]); used += j["threads"]; used_s += j["threads"]; j["rotated"] = True
     rot, rot_used = int(cap * rotate_share), 0
     due = [j for j in rest if j.get("boost") or (max_pause_s and j.get("paused_for", 0) > max_pause_s)]
     for j in sorted(due, key=lambda j: (not j.get("boost"), -j.get("paused_for", 0), j["key"])):
@@ -612,7 +621,7 @@ def _tick(prev_cpu, dry):
         if ours and set(s["paused"][k].get("containers", [])) - containers_now:
             j["locked"] = True        # a container of a paused job was stopped from outside (a cancel): let it finish
         items.append(j)
-    keep = plan(items, cap, c["die_share"], done, c["rotate_share"], c["max_pause_s"], c["eco_slots"], c["reserved_threads"], mem_short=mem_avail_gb() < c["mem_short_gb"])
+    keep = plan(items, cap, c["die_share"], done, c["rotate_share"], c["max_pause_s"], c["eco_slots"], c["reserved_threads"], mem_short=mem_avail_gb() < c["mem_short_gb"], small=c)
     memset = set(s.get("mem_paused", []))
     keep = memory_guard(items, keep, set(s["paused"]), mem_avail_gb(), c, hub=os.path.isdir(os.path.join(HOME, "coord/lanes")), memset=memset)
     s["mem_paused"] = sorted(memset)
