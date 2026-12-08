@@ -1,0 +1,16 @@
+{
+  "die": "S81",
+  "unit": "ot_s81sl_leaf__t59",
+  "kind": "type",
+  "stage1": "yes",
+  "basis": "EVIDENCE",
+  "signed": "no",
+  "outline": "",
+  "record": "e814527788974256dcec4cc318895e01774175e4bdfd77b6ca5fc7f971e22f5e",
+  "odb_sha256": "ac960ddeb9c2897a597c6e51541c1aa0824e102215adb9b1ee2e7d49905ced62",
+  "drc_router": 0.0,
+  "stage": "",
+  "blocker": "",
+  "owner": "",
+  "alias_of": ""
+}
