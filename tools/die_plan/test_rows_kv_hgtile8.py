@@ -171,3 +171,26 @@ def test_wider_ectl_covers_no_reset_site_that_stood_free():
     t["reset"]["consumer_sites_um"] = [["clk", x + 230.0, y + 30.0]]
     _, rep = R.retile(t, keep=True, ectl_width=285.12)
     assert rep["counts"]["reset_sites"] == [1, 0]
+
+
+def test_far_reset_source_gets_a_local_tap(monkeypatch):
+    import sys
+    import types as T
+    plan = {"partition_types": {"a": {
+        "outline_um": [1000.0, 1500.0], "reset": {"local_taps_um": [[500.0, 500.0]]},
+        "clock": {"landing_contract": {"collector_tree": {"hard": False},
+                                       "collector_local_sources": [{"name": "q", "status_pins_xy_um": [[139.5, 1500.0]]}]}}}}}
+
+    def for_type(P, tn):
+        return {"root": [500.0, 500.0], "relays": [{"xy": p} for p in plan["partition_types"][tn]["reset"]["local_taps_um"]]}
+
+    rt = T.SimpleNamespace(CLEAR_UM=2.16, blockages=lambda t: [], push_off=lambda p, b, o: p, for_type=for_type)
+    monkeypatch.setitem(sys.modules, "schema", T.SimpleNamespace(Plan=lambda p, path: p))
+    monkeypatch.setitem(sys.modules, "reset_tree", rt)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    viol = []
+    assert R.far_sources(for_type(None, "a"), R.reset_sources(plan["partition_types"]["a"]))
+    out = R.reset_reach(plan, ["a"], ".", "p.json", viol)
+    assert viol == [] and len(out["a"]) == 1
+    assert plan["partition_types"]["a"]["reset"]["local_taps_um"][0] == [500.0, 500.0]
+    assert not R.far_sources(for_type(None, "a"), R.reset_sources(plan["partition_types"]["a"]))

@@ -1033,6 +1033,70 @@ def legalize_taps(plan, types, tools, plan_path, violations):
     return out
 
 
+def reset_sources(t):
+    """(name, status pins) of every reset collector source / child of a soft type (the pins stay on their die-face bus)"""
+    lc = (t.get("clock") or {}).get("landing_contract") or {}
+    if not lc.get("collector_tree") or lc["collector_tree"].get("hard"):
+        return []
+    return [(s.get("name") or s.get("inst") or s.get("source"), s.get("status_pins_xy_um") or [s.get("xy_um")])
+            for s in list(lc.get("collector_local_sources") or []) + list(lc.get("collector_children") or [])]
+
+
+def far_sources(tree, sources, reach=REACH):
+    """sources with no node of the solved reset tree (root or relay, any depth) within `reach` of all their pins"""
+    nodes = [tree["root"]] + [r["xy"] for r in tree["relays"]]
+    return [(n, pins) for n, pins in sources
+            if min(max(abs(p[0] - v[0]) + abs(p[1] - v[1]) for p in pins) for v in nodes) > reach + 1e-6]
+
+
+def reset_reach(plan, types, tools, plan_path, violations, rounds=3):
+    """a re-tile moves the reset consumers, so the solved tree can leave a face-bus source with no relay in reach: give each
+    such source a local reset tap on the way from its pins to the nearest tree node, just inside reach (a leaf relay lands
+    there with the shortest extension of the tree), and re-solve until none is left"""
+    sys.path.insert(0, str(tools))
+    import schema as SC
+    import reset_tree as RT
+    out, pending = {}, [tn for tn in sorted(types) if reset_sources(plan["partition_types"][tn])]
+    for rnd in range(rounds + 1):
+        P, bad, nodes = SC.Plan(plan, plan_path), {}, {}
+        for tn in pending:
+            try:
+                tree = RT.for_type(P, tn)
+                far = far_sources(tree, reset_sources(plan["partition_types"][tn]))
+            except Exception as e:  # noqa: BLE001  a type whose reset tree no longer solves must not be handed over
+                violations.append(f"{tn}: reset tree solve fails: {str(e)[:200]}")
+                continue
+            if far:
+                bad[tn] = far
+                nodes[tn] = [tree["root"]] + [r["xy"] for r in tree["relays"]]
+        if not bad:
+            return out
+        if rnd == rounds:
+            break
+        for tn, far in bad.items():
+            t = plan["partition_types"][tn]
+            w, h = t["outline_um"]
+            e = RT.CLEAR_UM
+            boxes = RT.blockages(t)
+            taps = t["reset"].setdefault("local_taps_um", [])
+            for name, pins in far:
+                px = sum(p[0] for p in pins) / len(pins)
+                py = sum(p[1] for p in pins) / len(pins)
+                nx, ny = min(nodes[tn], key=lambda v: abs(v[0] - px) + abs(v[1] - py))
+                f = min(1.0, (REACH - 4 * G - 25.0 * rnd * 4) / max(abs(nx - px) + abs(ny - py), 1e-6))
+                f = max(f, 0.0)
+                x = min(max(px + (nx - px) * f, 4 * G), w - 4 * G)
+                y = min(max(py + (ny - py) * f, 4 * G), h - 4 * G)
+                x, y = RT.push_off((x, y), boxes, (e, e, w - e, h - e))
+                xy = [round(x, 3), round(y, 3)]
+                if xy not in taps:
+                    taps.append(xy)                   # appended last: earlier consumer indices do not move
+                    out.setdefault(tn, []).append(dict(source=name, tap_um=xy))
+        pending = sorted(bad)
+    violations += [f"{tn}: reset source {n} has no relay within {REACH} um" for tn, far in bad.items() for n, _ in far]
+    return out
+
+
 def main(argv):
     pin, pout, report = argv[:3]
     a = argv[3:]
@@ -1066,8 +1130,13 @@ def main(argv):
         tap_moves = legalize_taps(plan, types, tools, Path(pin).resolve(), viol)
         print("KV_HGTILE8 added taps re-seated", sum(map(len, tap_moves.values())), "in", len(tap_moves), "types, max um",
               max((m["um"] for v in tap_moves.values() for m in v), default=0), flush=True)
+    reset_added = {}
+    if tools:
+        reset_added = reset_reach(plan, types, tools, Path(pin).resolve(), viol)
+        print("KV_HGTILE8 reset taps added for far sources", sum(map(len, reset_added.values())), json.dumps(reset_added)[:600], flush=True)
     Path(pout).write_text(json.dumps(plan, separators=(",", ":")) + "\n")
     Path(report).write_text(json.dumps(dict(types=out, keep_counts=keep, violations=viol, die_refit=die, added_tap_moves=tap_moves,
+                                            reset_local_taps_added=reset_added,
                                             tap_types=types,
                                             intended_drops=["partition_types.%s.clock.added_taps*" % t for t in types]), indent=1) + "\n")
     tcl_dir = Path(report).parent / (Path(report).stem + ".tcl.d")
