@@ -195,3 +195,4 @@
 - svc_hi detailed placement stall: dpl_unstick alone did NOT clear it (2 h silent). Adding tools/die_plan/svc_site_pack.tcl after it: rs__t3_rs legalised, diamond DPL 10 s, 0.0 um displacement (measured, epyc10). All 7 stalled kits resumed with it; installed ahead of 3_5 in pvso_t1_rs, svc_lo t4 and (via svc_lo.py) the other svc_lo kits.
 - svc_lo t4 (example, wirelength-only GPL): global placement converged, overflow 0.195, HPWL 6.0e7, 3,526 s; now in resize (3_4). Unsplit t1/t5 still in synthesis.
 - rs__t1_rs reached detail route.
+- 12-07 S81-SVC: SIGN-S81 / AUTO-CLOSE2 stale-source audit (16 live svc kits predate SVC-RTLSTAGES relay stations and OT_SVC_PCPIPE): no rebuild in stage 1; take in at the stage-2 rebuild. List lanes/evidence/AUTO-CLOSE/stale_audit_1207.tsv
