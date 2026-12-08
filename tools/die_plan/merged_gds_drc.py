@@ -1139,15 +1139,36 @@ def core_gds(a):
     lefdir.mkdir(exist_ok=True)
     for l in a.lef:
         (lefdir / os.path.basename(l)).write_bytes(Path(l).read_bytes())
-    stage_stack(work, "stack14" if src.endswith(".def") and def_uses_m14(src) else STACK_CURRENT)
-    lefs = stream_lefs(work, "/w") + ["/lefs/%s" % os.path.basename(l) for l in a.lef]
-    sh = ["set -e", "python3 %s/util/generate_klayout_tech.py --template %s --output /w/k.lyt --lef-files %s"
-          % (ORFS, stack_inputs(work, "/w")[1], " ".join(lefs))]
+    macro_lefs = ["/lefs/%s" % os.path.basename(l) for l in a.lef]
+
+    def tech_command(staged_dir, container_dir):
+        template = stack_inputs(staged_dir, container_dir)[1]
+        lefs = stream_lefs(staged_dir, container_dir) + macro_lefs
+        return (f"python3 {ORFS}/util/generate_klayout_tech.py --template {template} --output /w/k.lyt "
+                f"--lef-files {' '.join(shlex.quote(l) for l in lefs)}")
+
+    sh = ["set -e"]
     if src.endswith(".odb"):
-        sh.append("printf 'read_db /src/%s\\nwrite_def /w/core.def\\n' > /w/w.tcl && %s -no_init -exit /w/w.tcl > /w/w.log 2>&1"
-                  % (os.path.basename(src), OPENROAD))
+        legacy = work / "legacy_stack"
+        legacy.mkdir(exist_ok=True)
+        stage_stack(work)
+        stage_stack(legacy, "stack14")
+        # Read the native technology even when there is no routed shape on M14.
+        (work / "w.tcl").write_text(
+            f"read_db {{/src/{os.path.basename(src)}}}\n"
+            'puts "OT_CORE_STREAM_HAS_M14 [expr {[[ord::get_db_tech] findLayer M14] ne "NULL"}]"\n'
+            "write_def /w/core.def\n"
+        )
+        sh += [f"{OPENROAD} -no_init -exit /w/w.tcl > /w/w.log 2>&1",
+               "if grep -Fxq 'OT_CORE_STREAM_HAS_M14 1' /w/w.log; then",
+               tech_command(legacy, "/w/legacy_stack"),
+               "else",
+               tech_command(work, "/w"),
+               "fi"]
         d = "/w/core.def"
     else:
+        stage_stack(work, "stack14" if def_uses_m14(src) else STACK_CURRENT)
+        sh.append(tech_command(work, "/w"))
         d = "/src/" + os.path.basename(src)
     sh.append("D=$(awk '/^DESIGN /{print $2; exit}' %s); klayout -b -r /tool/merged_gds_drc_pya.py -rd mode=core -rd in_def=%s "
               "-rd design_name=$D -rd master=%s -rd tech_file=/w/k.lyt -rd gds_files=%s -rd out_file=/w/core.gds > /w/core.log 2>&1"
