@@ -1,0 +1,3 @@
+# die unit db_sha256 evidence: the database the die view / LEF is bound to; the stage-1 row cites it
+HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	COORD 12-08: die and bound LEF match __ax_44c8f27e42 (rst_n south face); 488b201207 has rst_n at the core centre
+S81	dsdv_svc_sx_hrow	79bc1cd3a0ed65e6fdffd8b823b7e5bf2f164acb23ce5db6effe976c1a89ff86	S81-SVC 12-08: replacement H8 record 617a33150938 (the die view / citation to use once exported)

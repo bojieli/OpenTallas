@@ -2595,6 +2595,21 @@ def merge_with_cache(new, old):
     return new
 
 
+def exclude_known_defect_units(new, path=None):
+    """OWNER sign-off definition: no known defect.  lanes/SIGNED-EXCLUDE.tsv  die <tab> unit <tab> reason  takes a unit out of the signed
+    sets (its measured mismatch is in the database it is counted on); delete the row once a proven record counts.  Applied last."""
+    try: lines = pathlib.Path(path or COUNT_DNC).with_name('SIGNED-EXCLUDE.tsv').read_text().splitlines()
+    except Exception: return new
+    die = {'S81': 's81', 'HEAD': 's81_head', 'QC': 'qwen_compute', 'KV': 'qwen_kvsys', 'HBM': 'hbm'}
+    out = {(die.get(f[0], f[0]), f[1]) for f in (ln.split('\t') for ln in lines if ln and not ln.startswith('#')) if len(f) >= 3 and f[2].strip()}
+    for ent in (new.get('plans') or {}).values():
+        for key in ('signed_types', 'signed_designs', 'signed_cores'):
+            hit = [u for u in (ent.get(key) or {}) if (ent.get('die'), u.split('#')[0]) in out or (ent.get('die'), u) in out]
+            for u in hit:
+                ent.setdefault('excluded_known_defect', {})[u] = ent[key].pop(u)
+    return new
+
+
 def load(force=False, log=lambda *a: None, refresh_stale=True):
     """returns (cache dict or None, error string or None); refreshes when the cache is older than REFRESH_S."""
     old = None
@@ -2610,7 +2625,7 @@ def load(force=False, log=lambda *a: None, refresh_stale=True):
         import importlib.util as _ilu   # by path: the count runs under python3 -I (the script dir is not on sys.path)
         _sp = _ilu.spec_from_file_location('archive_gate', pathlib.Path(__file__).resolve().parent / 'archive_gate.py'); archive_gate = _ilu.module_from_spec(_sp); _sp.loader.exec_module(archive_gate)
         cred = archive_gate.ungate(old)
-        new = archive_gate.apply(merge_with_cache(carry_unreachable(refresh(log, cred), cred), cred))
+        new = exclude_known_defect_units(archive_gate.apply(merge_with_cache(carry_unreachable(refresh(log, cred), cred), cred)))
         CACHE.parent.mkdir(parents=True, exist_ok=True)
         tmp = CACHE.with_suffix('.tmp'); tmp.write_text(json.dumps(new, indent=1)); os.replace(tmp, CACHE)
         return new, ('; '.join(new['errors']) or None)

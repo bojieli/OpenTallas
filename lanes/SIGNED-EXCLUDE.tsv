@@ -1,0 +1,3 @@
+# die unit reason: out of SIGNED (known defect in the counted database; owner sign-off definition); stage 1 stays, marked. Delete a row when a proven record counts.
+S81	dsdv_eng_rr_h0	CORE-DEFINES 12-08: counted database 6dd854b03895 lacks the RE-FORM stage of the die source (NOT EQUIVALENT)
+KV	qkd_ectlk_q0	CORE-DEFINES 12-08: counted database 9f7a9501a377 differs on 58 points from the die-tree RTL (NOT EQUIVALENT)
