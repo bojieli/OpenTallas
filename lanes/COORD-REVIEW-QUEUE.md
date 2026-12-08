@@ -99857,3 +99857,4 @@ FAILED [AUTOPILOT 415674c10179] 2026-12-07 20:33:10 PST AUTOPILOT -> KIT-WAVE-3:
 - Same-outline M9 for h10_r0_p4 x2 launched (m9p4).
 - R20: stopped my duplicate rebuilds of recorded columns; p3 widening dropped; 13 template members wait on pv0012ba28 / pv0713a75a / pv07945c1e.
 - 2026-12-07 20:35 PST HOST-DOWN epyc14 since 12-08 04:32 UTC: rsync error: unexplained error (code 255) at io.c(303) [sender=3.5.2]
+- 2026-12-07 20:35 PST [DIE-S81-KV] spine FREG=1 rows (AUTO-CLOSE2): formG2g has no ot_s81_spine_* partition type, so nothing changes in the die plan; dropped.
