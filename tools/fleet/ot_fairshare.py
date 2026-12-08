@@ -1001,11 +1001,14 @@ def hold_lines(text, summaries, c, off=False):
         if h == "localhost":                         # the hub also runs the scheduler, git, sync and count services
             hold, release = c.get("hub_hold_gb", hold), c.get("hub_release_gb", release)
         hold, release = (c.get("host_hold") or {}).get(h, (hold, release))   # a host with kills holds earlier (COORD 12-07)
-        if off or (s and s["mem_avail_gb"] >= release):
+        # COORD 12-08: paused jobs keep their memory, so a host whose paused jobs hold more than ~300 GB takes no new job either
+        held = (s or {}).get("paused_mem_gb", 0) + (s or {}).get("other_paused_mem_gb", 0)
+        high, low = c.get("paused_hold_gb", 300), c.get("paused_release_gb", 260)
+        if off or (s and s["mem_avail_gb"] >= release and held <= low):
             mine.pop(h, None)
-        elif s and s["mem_avail_gb"] < hold and h not in mine:
-            mine[h] = "%s %s %d GB available at %s: no NEW job until %d GB (running jobs untouched; delete this line to release)" % (
-                h, HOLD_TAG, s["mem_avail_gb"], time.strftime("%F %T"), release)
+        elif s and (s["mem_avail_gb"] < hold or held > high) and h not in mine:
+            mine[h] = "%s %s %d GB available, %d GB held by paused jobs at %s: no NEW job until %d GB available and paused <= %d GB (running jobs untouched; delete this line to release)" % (
+                h, HOLD_TAG, s["mem_avail_gb"], held, time.strftime("%F %T"), release, low)
     return "".join(l + "\n" for l in keep + [mine[h] for h in sorted(mine)])
 
 
