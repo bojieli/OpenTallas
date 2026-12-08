@@ -1,0 +1,23 @@
+{
+  "type": "ot_s81sl_leaf__t66",
+  "old_um": [
+    309.516,
+    973.86,
+    348.396,
+    1209.6
+  ],
+  "new_um": [
+    315.36,
+    1166.4,
+    540.0,
+    1209.6
+  ],
+  "old_area_um2": 9165.571,
+  "new_area_um2": 9704.448,
+  "pins": 1105,
+  "baseline_related_flop_records": 6428,
+  "worst_pin_to_new_corner_um": 291.768,
+  "old_hot_overlap": true,
+  "new_hot_overlap": false,
+  "macro_and_neighbor_band_clearance_um": 2.16
+}
