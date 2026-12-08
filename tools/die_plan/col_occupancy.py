@@ -857,7 +857,7 @@ class Ctx:
 
     # ---- core pins
     def core_pins(self, inst):
-        """{port: [(index, x, y)] sorted} absolute pins of a hard core, None when its pins file is not found"""
+        """{port: [(index, x, y)] sorted} absolute pins of a hard core, None when the core references none or the context has no pins dirs"""
         if inst not in self._cp:
             hc = next((h for h in self.t.get("hard_cores", []) if h["inst"] == inst), None)
             res = None
@@ -873,6 +873,10 @@ class Ctx:
                         for v in res.values():
                             v.sort()
                         break
+                # with a search path given, a referenced file that is not on it is an error; a caller that gives none asks for no pins
+                if res is None and self.pins_dirs:
+                    raise FileNotFoundError("col_occupancy: hard core %s: pins_file %r not found under %s" % (
+                        inst, hc["pins_file"], [str(d) for d in self.pins_dirs]))
             self._cp[inst] = res
         return self._cp[inst]
 

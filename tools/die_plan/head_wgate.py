@@ -18,6 +18,7 @@ Rows are ordered g, s2, t2 so each split sees whole-port connections (split_text
 
 usage: head_wgate.py PLAN_IN PLAN_OUT TYPES(comma|all-hg|all-hgi) PINS_BASE [--report R.json]
 """
+import os
 import argparse, collections, json, re, statistics, sys
 
 TV, TH = 48.18, 57.55
@@ -43,12 +44,11 @@ def load_pins(t, base):
             continue
         d = None
         for d0 in (base + "/plan_of_record/", base + "/"):
-            try:
+            if os.path.isfile(d0 + pf):
                 d = json.load(open(d0 + pf)); break
-            except Exception:
-                pass
         if d is None:
-            continue
+            raise FileNotFoundError("head_wgate: hard core %s: pins_file %r not found under %s/{plan_of_record,}" % (
+                c.get("inst"), pf, base))
         ox, oy = c["origin_um"]; w, h = c["outline_um"]
         g = collections.defaultdict(list)
         for q in d["pins"]:

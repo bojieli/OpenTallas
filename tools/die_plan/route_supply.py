@@ -581,24 +581,39 @@ def _pin_iter(d):
             yield p["name"], xy
 
 
+class MissingRef(FileNotFoundError):
+    """a plan references a sidecar file that cannot be found or read"""
+
+
+def declared_dirs(die_dir, repo):
+    """where a plan-relative reference may live, in order: the --ref-dirs (plan dir first), the die dir, the tree root, then the
+    plan's declared root (the die's plan_of_record, $OT_PLAN_ROOT) -- so a plan that lies in a work dir still finds its sidecars"""
+    out = [Path(d) for d in REF_DIRS] + [Path(die_dir), Path(repo), Path(die_dir) / "plan_of_record"]
+    if os.environ.get("OT_PLAN_ROOT"):
+        out.append(Path(os.environ["OT_PLAN_ROOT"]))
+    return out
+
+
 def core_pins(h, die_dir, repo):
-    """[(bus, x, y)] in the type frame."""
+    """[(bus, x, y)] in the type frame; [] only when the core references no pins file.  A referenced file that is not found or not
+    readable is an error: an empty list made every link of the core vanish silently (KV hub re-pack 12-08)."""
     pf = h.get("pins_file")
-    cands = []
-    if pf:
-        cands = [Path(d) / pf for d in REF_DIRS] + [die_dir / pf, repo / pf]
+    if not pf:
+        return []
+    cands = [Path(pf)] if Path(pf).is_absolute() else [d / pf for d in declared_dirs(die_dir, repo)]
     for c in cands:
         if c.is_file():
             try:
                 d = read_json(c)
-            except (OSError, ValueError):
-                continue
+            except (OSError, ValueError) as e:
+                raise MissingRef("route_supply: hard core %s: pins_file %s is not readable: %s" % (h.get("inst"), c, e)) from e
             out = []
             for name, xy in _pin_iter(d):
                 bus = re.sub(r"\[\d+\]$", "", name)
                 out.append((bus,) + orient_pt(h, float(xy[0]), float(xy[1])))
             return out
-    return []
+    raise MissingRef("route_supply: hard core %s: pins_file %r not found; looked at %s" % (
+        h.get("inst"), pf, ", ".join(dict.fromkeys(str(c) for c in cands))))
 
 
 def escape(x, y, rect, L):
@@ -1421,7 +1436,8 @@ def conns_sources(die_dir, plan_dir=None, ref_dirs=(), path=None):
     core_conns.json beside die_plan.json); the --ref-dirs, newest (last) first; the die dir. .json or .json.gz."""
     if path:
         return [Path(path)]
-    dirs = ([Path(plan_dir)] if plan_dir else []) + [Path(d) for d in reversed(list(ref_dirs))] + [Path(die_dir)]
+    # the die's plan_of_record is the declared home of a plan's sidecars: a plan in a work dir must still see them
+    dirs = ([Path(plan_dir)] if plan_dir else []) + [Path(d) for d in reversed(list(ref_dirs))] + [Path(die_dir) / "plan_of_record", Path(die_dir)]
     out, seen = [], set()
     for d in dirs:
         for n in ("core_conns.json", "core_conns.json.gz"):
@@ -1443,8 +1459,8 @@ def load_conns(die_dir, path=None, plan_dir=None, ref_dirs=()):
     for f in conns_sources(die_dir, plan_dir, ref_dirs, path):
         try:
             d = read_json(f)
-        except (OSError, ValueError):
-            continue
+        except (OSError, ValueError) as e:
+            raise MissingRef("route_supply: connectivity file %s is missing or not readable: %s" % (f, e)) from e
         top = d
         if isinstance(d, dict) and isinstance(d.get("core_conns"), dict):
             d = d["core_conns"]

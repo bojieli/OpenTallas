@@ -30,7 +30,7 @@ def plan(tmp, layers_a=("M1", "M2", "M3", "M4", "M5"), n=4000, macro=True):
                pins_file="b.json")]
     if macro:
         hc.append(dict(inst="u_m", module="blk", origin_um=[100, 0], outline_um=[200, 500], orient="R0",
-                       lef="blk.lef", pins_file="none.json"))
+                       lef="blk.lef"))
     P = {"schema": "opentallas.die_plan.v1", "die": {"name": "tst"},
          "partition_types": {"t": {"outline_um": [400, 500], "hard_cores": hc}}}
     (tmp / "plan.json").write_text(json.dumps(P))
@@ -290,10 +290,8 @@ def _t51_like(tmp, obs_max=True):
     L7 = ("M1", "M2", "M3", "M4", "M5", "M6", "M7")
     lef(tmp / "w.lef", "cw", 300, 480, L7)
     lef(tmp / "e.lef", "ce", 380, 480, L7)
-    hc = [dict(inst="u_w", module="cw", origin_um=[8, 10], outline_um=[300, 480], orient="R0", lef="w.lef",
-               pins_file="none.json"),
-          dict(inst="u_e", module="ce", origin_um=[316, 10], outline_um=[380, 480], orient="R0", lef="e.lef",
-               pins_file="none.json")]
+    hc = [dict(inst="u_w", module="cw", origin_um=[8, 10], outline_um=[300, 480], orient="R0", lef="w.lef"),
+          dict(inst="u_e", module="ce", origin_um=[316, 10], outline_um=[380, 480], orient="R0", lef="e.lef")]
     if obs_max:
         for h in hc:
             h["obs_max"] = "M7"

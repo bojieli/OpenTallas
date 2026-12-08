@@ -2203,7 +2203,9 @@ def intra_bits(plan_path):
             pf = h.get("pins_file")
             if pf not in cache:
                 f = root / pf if pf else None
-                pins = _pin_names(json.loads(f.read_text())) if f and f.exists() else []
+                if f and not f.exists():
+                    raise FileNotFoundError("die_sta_related: hard core %s: pins_file %s not found" % (h.get("inst"), f))
+                pins = _pin_names(json.loads(f.read_text())) if f else []
                 cache[pf] = sum(1 for q in pins if not _DATA_PIN_SKIP.search(q))
             tot += cache[pf]
         out[n] = tot

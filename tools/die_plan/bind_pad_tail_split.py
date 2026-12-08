@@ -194,8 +194,9 @@ def pin_table(hard_cores, plan_dir):
             continue
         try:
             raw = CK.core_pins(hc, plan_dir)
-        except (OSError, ValueError, KeyError):
-            continue
+        except (OSError, ValueError, KeyError) as e:
+            raise ValueError("pin table of hard core %s (pins_file %s) cannot be read from %s: %s" % (
+                hc.get("inst"), hc.get("pins_file"), plan_dir, e)) from e
         w, h = hc["outline_um"]
         o = hc.get("orient", "R0")
         dx, dy = hc.get("track_offset_um", [0.0, 0.0])
