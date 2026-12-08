@@ -184,3 +184,19 @@ def test_changes_carry_a_reason_and_old_stack_stays_remaining(tmp_path):        
 
 def test_core_design_and_wrapper_block_names_are_the_unit():
     assert "m" in M._masters("m#60.48x259.2/abc") and "qfd_qc_glue_part" in M._masters("glue") and "u_1" not in M._masters("u")
+
+
+def test_a_pc_record_needs_a_passing_clock_pin_check(tmp_path):                       # COORD 12-08: KV PC false clock pin
+    import routed_tier as T
+    (tmp_path / "PCCLK-CHECK.tsv").write_text("%s\tPASS\tx\n%s\tPASS\tx\n%s\tOPEN\tx\n" % (A, B, B))
+    ok = T.pc_clock_passed(tmp_path)
+    for el, db, routed in (("kv3_pc__cl1__r8", A, True), ("kv3_pc_v1__cl2", B, False), ("kv3_pc_v3", "c" * 64, False), ("kv3_pv", "c" * 64, True)):
+        res = dict(element=el, odb_sha256=db, routed=True, signed_off=False)
+        T.drop_pc_unchecked(res, ok)
+        assert res["routed"] is routed, el
+
+
+def test_die_obligation_is_a_mark(tmp_path):
+    lanes_dir(tmp_path, DIE_OBLIGATION="QC\ta\tdie ties 105 straps\n")
+    r = M.apply([row("a")], tmp_path)[0]
+    assert r["die_obligation"] == "die ties 105 straps" and r["stage1"] == "yes"

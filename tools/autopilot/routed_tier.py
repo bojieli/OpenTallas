@@ -352,6 +352,29 @@ def drop_unswept(result, rec, swept):
                   routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, reason=NO_PIN_PAIR)
 
 
+PC_UNIT = re.compile(r"^kv3_pc($|_)")
+
+
+def pc_clock_passed(lanes):
+    """-> database sha256s whose pcc / pcf clock pins were checked: lanes/PCCLK-CHECK.tsv  db sha <tab> PASS|OPEN|NOT-RUN <tab> note.
+    A later OPEN of the same database removes it."""
+    out = {}
+    for f in sidecar(Path(lanes) / "PCCLK-CHECK.tsv", 2):
+        if HEX64.match(f[0]):
+            out[f[0]] = out.get(f[0], True) and f[1].strip() == "PASS"
+    return {k for k, v in out.items() if v}
+
+
+def drop_pc_unchecked(result, passed):
+    """KV PC 12-08: the PC builds consumed core views with a false clock pin rectangle, and a build writes its own record before the
+    clock repair.  A PC record is taken in only when tools/die_plan/pc_clk_check.py passed its database."""
+    if not result.get("routed") or not PC_UNIT.match(result.get("element") or "") or (result.get("odb_sha256") or "") in passed:
+        return
+    result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
+                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
+                  reason="KV PC database without a passing pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv)")
+
+
 def drop_known_short(result, held, scans):
     """OWNER 12-06: a KNOWN short removes a record from every ROUTED tier (the record is held and listed, never deleted): a shorted-child hold on
     it, or a sidecar scan of its database with a nonzero count (even beside a record that says PASS)."""
@@ -487,6 +510,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     held = known_short_ids(coord)
     paths = known_hold_paths(coord)
     swept = pin_sweep(lanes)
+    pc_ok = pc_clock_passed(lanes)
     recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
     stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
     names = {}
@@ -505,6 +529,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         c["src"] = r.get("src") or ""
         drop_path_held(c, paths)
         drop_unswept(c, rec, swept)
+        drop_pc_unchecked(c, pc_ok)
         out.append(c)
         seen.add(r["record"])
     ledger = {}

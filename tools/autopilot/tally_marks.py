@@ -11,6 +11,7 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
   slot_fit        lanes/SLOT-CHECK.tsv (die unit db sha256 verdict action ...): the cited database against the die plan's slot and ports
   die_keepout     lanes/evidence/LAYERS2/DIE-KEEPOUT-VIOLATED.tsv (db sha256 unit state ...): mark only; rows with state clean are not marked
   old_stack       the cited database has signal wire on M10 or above (lanes/OLD-STACK.tsv): counted, but still owes a reroute
+  die_obligation  lanes/DIE-OBLIGATION.tsv (die unit text): counted, the die must supply something for this block
   lanes/LEC-UNIT.tsv  die <tab> unit <tab> verdict <tab> evidence : a measured verdict of the unit.  It applies whatever database the
                   row cites, and a NOT-EQUIVALENT found once is written there: a measured mismatch never reads PENDING again.
   lanes/LEC-OVERRIDE.tsv  id <tab> EQUIVALENT | UNPROVEN <tab> evidence : replaces an earlier verdict that was judged wrong
@@ -25,7 +26,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack")
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation")
 HEX = re.compile(r"^[0-9a-f]{12,64}$")
 
 
@@ -139,6 +140,7 @@ def apply(rows, lanes):
     layout, ver, lec, mdrc = layout_marks(lanes), verified(lanes), proofs(lanes), rechecks(lanes)
     slot, keep = slot_fit(lanes), keepout(lanes)
     unit, old, learned = unit_verdicts(lanes), old_stack(lanes), []
+    owed = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "DIE-OBLIGATION.tsv") if len(f) >= 3}
     for r in rows:
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
@@ -155,6 +157,7 @@ def apply(rows, lanes):
                 r["odb_sha256"] = sha
         ids = [x[:12] for x in (r.get("record"), r.get("odb_sha256"), ver.get(k, ("",))[0]) if x]
         found = {lec[i] for i in ids if i in lec}
+        r["die_obligation"] = owed.get((r["die"], r["unit"]), "")
         r["old_stack"] = "yes" if (r.get("odb_sha256") or "") in old else ""
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"]))
