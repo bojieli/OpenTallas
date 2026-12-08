@@ -2716,6 +2716,18 @@ def max_layer_used(scan):
     return "M%d" % max(n) if n else "NOT MEASURED"
 
 
+def die_pad_rule(kit):
+    """True for a kit built under the added-layer rule (die PG / clock / reset above the signal layers) that routes M8 or higher:
+    its database is judged on what is really inside the die's pads (odb_short_scan --die-pads), not on its keepout script."""
+    try:
+        k = Path(kit)
+        cfg = (k / "config.mk").read_text(errors="replace")
+    except (OSError, TypeError):
+        return False
+    top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*M(\d+)", cfg)
+    return bool(top and int(top[-1]) >= 8 and any((k / f).is_file() for f in ("stack13_kit.json", "stack14_kit.json", "m9stack.tcl")))
+
+
 def route_layer_check(kit, scan):
     """ROUTE-LAYER 12-07: routed signal / clock wire above the kit's MAX_ROUTING_LAYER is die routing resource the block was not given.
     Allowed above it: the layers of the block's own pins and an explicit `export OT_GRANTED_LAYERS = Mx ...` of the kit (an M8 / M9 grant
@@ -2826,7 +2838,12 @@ def short_scan_result(report, rc, **info):
         return not_run(f"ERROR: nothing routed was read (shapes {report.get('shapes')}, wired nets {stats.get('wired')})")
     sites = report.get("sites") or []
     land = (stats.get("macro_pin_landing") or {}).get("open_on_suspect")
-    bad = stack_violation(stats) or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land)
+    dp = stats.get("die_pads")
+    pad_bad = dp is not None and (
+        ("die_pads: signal metal on M8 / M9 inside %d PG site(s) and %d clock / reset pad(s) of the die" % (dp["pg_hits"], dp["tap_hits"]))
+        if dp.get("pg_hits") or dp.get("tap_hits") else
+        ("die_pads: no PG strap sites or no tap pins found in the database: the keepout content could not be judged") if not (dp.get("pg_pads") and dp.get("tap_pads")) else None)
+    bad = stack_violation(stats) or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land) or pad_bad
     if bad:
         return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, wire_layers=stats.get("wire_layers"),
                     shapes=report.get("shapes"), nets_wired=stats.get("wired"))
@@ -2885,7 +2902,7 @@ def run_short_scan(disc, out, image=IMAGE, docker="sudo docker"):
         stage = " --label org.opentallas.stage=routed-final-signoff" if final_routed_inputs(disc) else ""
         cmd = (f"{docker} run --rm --network none --name so_{os.getpid()}_short_{info['odb_sha256'][:10]}{stage} "
                f"-v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out "
-               f"-e OT_SHORT_SCAN_ARGS={shlex.quote('/input.odb --out /out/short_scan.json --min-wired-frac 0.5 --max-list 200')} "
+               f"-e OT_SHORT_SCAN_ARGS={shlex.quote('/input.odb --out /out/short_scan.json --min-wired-frac 0.5 --max-list 200' + (' --die-pads' if die_pad_rule(disc.get('kit')) else ''))} "
                f"{shlex.quote(image)} {OPENROAD} -no_init -python -exit /out/{SHORT_SCAN_TOOL}")
         (od / "cmd.sh").write_text(cmd + "\n")
         with open(od / "scan.log", "w") as lf:

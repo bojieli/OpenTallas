@@ -473,6 +473,8 @@ def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES):
     rc = re.sub(r"(?m)^# LAYERS-M10M11[^\n]*\n|^set_layer_rc -layer M1[0-3] [^\n]*\n|^set_layer_rc -via V1[0-2] [^\n]*\n", "", rc)
     _rewrite(rcf, rc + rc_lines(), ref)
     pdn, removed = strip_die_reservation((kit / "pdn.tcl").read_text())
+    taps = list(taps)
+    taps += [p for p in clock_pin_points(kit) if not any(abs(p[0] - a) < 0.21 and abs(p[1] - b) < 0.21 for a, b in taps)]
     resets = [p for p in reset_pin_points(kit) if p not in taps]
     taps = list(taps) + resets
     pdn += keepout_tcl(m7_straps(pdn), taps, max_layer)
@@ -504,6 +506,24 @@ def reset_pin_points(kit):
     d = json.loads(f.read_text())
     pins = d.get("pins", []) if isinstance(d, dict) else d
     return [(float(p["x"]), float(p["y"])) for p in pins if RESET_PIN_RE.search(str(p.get("name", "")))]
+
+
+CLOCK_PIN_RE = re.compile(r"^(clk|ck)(_[tc]\d+)?(\[\d+\])?$")
+
+
+def clock_pin_points(kit):
+    """(x, y) of the block's die clock-tap pins: INTERIOR M7 pins clk / clk_tN / clk_cN of plan_pins.json.  KEEPOUT-TAPS 12-08:
+    the tap list given to the patch (plan clock.taps) missed up to 424 of 437 of them."""
+    f = Path(kit) / "plan_pins.json"
+    if not f.is_file():
+        return []
+    d = json.loads(f.read_text())
+    pins = d.get("pins", []) if isinstance(d, dict) else d
+    cfg = (Path(kit) / "config.mk").read_text()
+    die = re.findall(r"(?m)^export DIE_AREA\s*=\s*(.*)$", cfg)
+    x0, y0, x1, y1 = [float(v) for v in die[-1].split()] if die else (-1e18, -1e18, 1e18, 1e18)
+    return [(float(p["x"]), float(p["y"])) for p in pins if CLOCK_PIN_RE.match(str(p.get("name", ""))) and p.get("layer") == "M7"
+            and x0 + 1.0 < float(p["x"]) < x1 - 1.0 and y0 + 1.0 < float(p["y"]) < y1 - 1.0]
 
 
 def check_no_fine_80nm(kit):

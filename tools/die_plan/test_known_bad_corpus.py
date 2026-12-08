@@ -75,6 +75,14 @@ def test_a_connection_that_ends_on_a_block_which_is_not_pin_metal_is_open(corpus
     assert clean["stats"]["macro_pin_landing"] == dict(checked=1, open_on_suspect=0, first=[])
 
 
+def test_signal_metal_inside_a_die_pad_fails_whatever_the_kit_script_says(corpus):
+    for case, want in (("wire_in_die_pad", True), ("clean", False)):
+        p = run(corpus, "/w/odb_short_scan.py", OT_SHORT_SCAN_ARGS="/w/%s.odb --out /w/%s.pads.json --die-pads --fail-exit" % (case, case))
+        dp = json.loads((corpus / (case + ".pads.json")).read_text())["stats"]["die_pads"]
+        assert dp["tap_pads"] and dp["pg_pads"] and bool(dp["tap_hits"]) is want, (case, dp, p.stdout[-1500:])
+        assert (p.returncode == 1) is want, p.stdout[-1500:]
+
+
 def test_half_routed_is_not_a_pass(corpus):
     p, _rep = record_scan(corpus, "half_routed")
     assert p.returncode == 3 and "UNROUTED" in p.stdout, p.stdout[-2000:]

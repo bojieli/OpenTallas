@@ -154,3 +154,13 @@ def test_the_first_14_layer_record_and_log_format_is_read(tmp_path):
     assert SO.m9_reservation_check(k)["verdict"] == "PASS"
     log.write_text("STACK14 keepout: 120 PG stack sites on M8 M9, %d clock tap pads on M8 M9\n" % (n - 1))
     assert SO.m9_reservation_check(k)["verdict"] == "FAIL"
+
+
+def test_every_clock_tap_pin_of_the_kit_gets_a_pad_whatever_list_the_patch_was_given(tmp_path):
+    k = make_kit(tmp_path)
+    (k / "plan_pins.json").write_text(json.dumps({"pins": [
+        {"name": "clk_t3", "layer": "M7", "x": 50.0, "y": 60.0}, {"name": "clk_c0", "layer": "M7", "x": 70.0, "y": 80.0},
+        {"name": "clk_t9", "layer": "M4", "x": 0.0, "y": 5.0}]}))
+    rec = S.patch(k, [(10.0, 20.0)])
+    taps = [tuple(t) for t in rec["taps"]]
+    assert (50.0, 60.0) in taps and (70.0, 80.0) in taps and (10.0, 20.0) in taps and (0.0, 5.0) not in taps

@@ -29,6 +29,8 @@ routed (0 wired nets, or fewer than --min-wired-frac of them): "shorts 0" on unr
 shorts 0 over 159,870,408 shapes with wired 0 of 1,468,679 nets).  The verdict line carries "wired W of N nets"; --allow-unrouted
 is the explicit opt-out for a power-grid-only scan and is recorded in the JSON.
 """
+import re
+import os
 import array
 import collections
 import json
@@ -358,6 +360,70 @@ def judge_landings(landings, boxes):
     return dict(checked=checked, open_on_suspect=len(bad), first=bad[:20])
 
 
+CLOCK_TAP_RE = re.compile(r"^(clk|ck)(_[tc]\d+)?(\[\d+\])?$")
+RESET_TAP_RE = re.compile(r"(^|_)(a?rst|reset)(_?n)?(_|\[|$)|^rst_o", re.I)
+
+
+def die_pads_of(block):
+    """CONTENT-KEEPOUT 12-08: the pads the die needs in a block under the added-layer rule, read from the database itself (never from
+    a kit's keepout script): PG via-stack sites every 4.32 um (from 2.16, none within 4.411 of the S / N edge) on each vertical M7
+    supply strap, and 0.4 um squares over the clock-tap and reset pins.  -> [(x0, y0, x1, y1, 'pg' | 'tap')] dbu"""
+    u = block.getDefUnits()
+    um = lambda v: int(round(v * u))
+    die = block.getDieArea()
+    out, straps = [], {}
+    for net in block.getNets():
+        if net.getSigType() not in ("POWER", "GROUND"):
+            continue
+        for sw in net.getSWires():
+            for b in sw.getWires():
+                if not b.isVia() and b.getTechLayer() is not None and b.getTechLayer().getName() == "M7" and b.yMax() - b.yMin() > 4 * (b.xMax() - b.xMin()):
+                    straps.setdefault((b.xMin(), b.xMax()), []).append((b.yMin(), b.yMax()))
+    for (x0, x1), spans in straps.items():
+        y = um(2.16)
+        while y <= die.yMax() - um(4.411):
+            if y >= um(4.411) and any(a <= y <= b for a, b in spans):
+                out.append((x0, y - um(0.10), x1, y + um(0.10), "pg"))
+            y += um(4.32)
+    for bt in block.getBTerms():
+        name = bt.getName()
+        if name.startswith("strap_") or not (CLOCK_TAP_RE.search(name) or RESET_TAP_RE.search(name)):
+            continue
+        for bp in bt.getBPins():
+            for b in bp.getBoxes():
+                if b.getTechLayer() is not None and b.getTechLayer().getName() == "M7" and (
+                        die.xMin() + um(1.0) < b.xMin() and b.xMax() < die.xMax() - um(1.0) and die.yMin() + um(1.0) < b.yMin() and b.yMax() < die.yMax() - um(1.0)):
+                    x, y = (b.xMin() + b.xMax()) // 2, (b.yMin() + b.yMax()) // 2
+                    out.append((x - um(0.2), y - um(0.2), x + um(0.2), y + um(0.2), "tap"))
+    return out
+
+
+def die_pad_hits(S, pads, layers=("M8", "M9")):
+    """signal metal of the loaded shapes inside the die pads -> dict(pg_pads, tap_pads, pg_hits, tap_hits, first)"""
+    B = 2000
+    bins = {}
+    for p in pads:
+        for i in range(p[0] // B, p[2] // B + 1):
+            for j in range(p[1] // B, p[3] // B + 1):
+                bins.setdefault((i, j), []).append(p)
+    got = dict(pg_pads=sum(p[4] == "pg" for p in pads), tap_pads=sum(p[4] == "tap" for p in pads), pg_hits=0, tap_hits=0, first=[])
+    for layer in layers:
+        a = S.lay.get(layer) or ()
+        for k in range(0, len(a), 5):
+            x0, y0, x1, y1, o = a[k:k + 5]
+            if o in S.special or S.owners[o].startswith(("inst:", "<")):
+                continue
+            for i in range(x0 // B, x1 // B + 1):
+                hit = next((p for j in range(y0 // B, y1 // B + 1) for p in bins.get((i, j), ())
+                            if x0 < p[2] and p[0] < x1 and y0 < p[3] and p[1] < y1), None)
+                if hit:
+                    got[hit[4] + "_hits"] += 1
+                    if len(got["first"]) < 10:
+                        got["first"].append(dict(layer=layer, net=S.owners[o], pad=hit[4]))
+                    break
+    return got
+
+
 def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     import odb
     db = odb.dbDatabase.create()
@@ -367,6 +433,7 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     if hasattr(S, "window"):
         S.window([(b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in (i.getBBox() for i in block.getInsts() if i.getMaster().isBlock())])
     S.cover = {}                                  # (obstruction owner, net owner, layer) -> that net's pin rects on that instance
+    S.die_pads = die_pads_of(block) if os.environ.get("OT_DIE_PADS") == "1" else None
     via_cache = {}
 
     def via_boxes(v):
@@ -825,6 +892,7 @@ def main(argv):
     ap.add_argument("--no-macro", action="store_true")
     ap.add_argument("--no-special", action="store_true")
     ap.add_argument("--no-instance-pins", action="store_true", help="do not load standard-cell pins (never for a record scan)")
+    ap.add_argument("--die-pads", action="store_true", help="added-layer kits: no signal metal on M8 / M9 inside the die's PG sites and tap pads")
     ap.add_argument("--macro-only", action="store_true", help="only what lies over a hard macro (fleet check, not the record scan)")
     ap.add_argument("--pins-only", action="store_true", help="block pins against every other-net shape and pin only (low memory)")
     ap.add_argument("--min-wired-frac", type=float, default=0.0, help="exit 3 when fewer than this share of the nets have a wire")
@@ -832,6 +900,8 @@ def main(argv):
     ap.add_argument("--allow-unrouted", action="store_true", help="scan a database with 0 wired nets (power grid only); recorded")
     a = ap.parse_args(argv)
     t0 = time.time()
+    if a.die_pads:
+        os.environ["OT_DIE_PADS"] = "1"
     try:
         if a.rects:
             S, dbu, stats, name = load_rects(a.rects), a.dbu, {}, a.rects
@@ -859,6 +929,9 @@ def main(argv):
     rep.update(block=name, db=a.db or a.deff or a.rects, source="def" if a.deff else ("rects" if a.rects else "odb"), stats=stats, load_s=round(t1 - t0, 1), scan_s=round(time.time() - t1, 1))
     if a.macro_only:
         rep["mode"] = "macro-only"
+    if a.die_pads:
+        pads = getattr(S, "die_pads", None)
+        stats["die_pads"] = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, pg_hits=0, tap_hits=0, first=[])
     unrouted = wired_verdict(stats, rep["source"], a.min_wired_frac, a.allow_unrouted)
     rep.update(unrouted=unrouted, allow_unrouted=bool(a.allow_unrouted))
     if a.out:
@@ -882,7 +955,11 @@ def main(argv):
     opens = (stats.get("macro_pin_landing") or {}).get("open_on_suspect", 0)
     if opens:
         print("ODB_SHORT_SCAN OPEN %s: %d macro pin connections end on abstract metal that is not pin metal" % (name, opens), flush=True)
-    return 1 if a.fail_exit and (rep["shorts"] or rep["macro_overlaps"] or opens) else 0
+    dp = stats.get("die_pads")
+    if dp is not None:
+        print("ODB_SHORT_SCAN DIE-PADS %s: %d PG sites, %d tap pads; signal metal inside: %d / %d" % (name, dp["pg_pads"], dp["tap_pads"], dp["pg_hits"], dp["tap_hits"]), flush=True)
+    pad_bad = dp is not None and (dp["pg_hits"] or dp["tap_hits"] or not dp["pg_pads"] or not dp["tap_pads"])
+    return 1 if a.fail_exit and (rep["shorts"] or rep["macro_overlaps"] or opens or pad_bad) else 0
 
 
 if __name__ == "__main__":

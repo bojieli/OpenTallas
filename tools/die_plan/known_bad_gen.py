@@ -2,7 +2,7 @@
 import odb
 
 LEF = "/OpenROAD-flow-scripts/flow/platforms/asap7/lef/"
-CASES = ("clean", "pin_pin", "wire_on_block_pin", "wire_on_macro_pin", "wire_on_cell_pin", "wire_wire", "strap_on_macro_pin", "wire_over_macro_obs", "open_on_blanket_pin", "half_routed")
+CASES = ("clean", "pin_pin", "wire_on_block_pin", "wire_on_macro_pin", "wire_on_cell_pin", "wire_wire", "strap_on_macro_pin", "wire_over_macro_obs", "open_on_blanket_pin", "wire_in_die_pad", "half_routed")
 
 
 def build(case):
@@ -10,7 +10,7 @@ def build(case):
     odb.read_lef(db, LEF + "asap7_tech_1x_201209.lef")
     lib = odb.read_lef(db, LEF + "asap7sc7p5t_28_R_1x_220121a.lef")
     tech = db.getTech()
-    L = {n: tech.findLayer(n) for n in ("M1", "M2", "M4", "M7")}
+    L = {n: tech.findLayer(n) for n in ("M1", "M2", "M4", "M7", "M8")}
     mlib = odb.dbLib.create(db, "mac", tech)
     mac = odb.dbMaster.create(mlib, "mac1")
     mac.setWidth(4000)
@@ -85,6 +85,15 @@ def build(case):
     if case in ("clean", "open_on_blanket_pin"):             # clean reaches the real stub; the bad one stops on the block
         m.findITerm("B").connect(nets["d"])
         wire("d", "M4", 25000, 22000 if case == "clean" else 21600, 23500 if case == "clean" else 22500, 22000 if case == "clean" else 21600)
+    if True:                                                 # a die clock tap pin on M7 and one vertical M7 supply strap
+        t = odb.dbBTerm.create(nets["b"], "clk_t0")
+        bp = odb.dbBPin.create(t)
+        odb.dbBox.create(bp, L["M7"], 30000, 30000, 30032, 30200)
+        bp.setPlacementStatus("FIRM")
+        sw = odb.dbSWire.create(vdd, "ROUTED")
+        odb.dbSBox.create(sw, L["M7"], 35000, 0, 35288, 40000, "STRIPE")
+    if case == "wire_in_die_pad":                            # signal metal on M8 right over the tap pin: no keepout held it off
+        wire("d", "M8", 29000, 30100, 31000, 30100)
     odb.write_db(db, "/w/%s.odb" % case)
 
 
