@@ -456,6 +456,14 @@ class DieSide:
                 self.conn[name] = {t.getMTerm().getName(): t.getNet().getName() for t in i.getITerms() if t.getNet() is not None}
             else:
                 cells.append((i.getName(), n, str(i.getOrient()), box(i.getBBox())))
+        # straps are programmed by the die: an untied strap, or an open hand tie of a counted block, fails the die
+        here = os.path.dirname(os.path.abspath(globals().get("__file__") or sys.argv[0]))
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import strap_tie
+        _, bad_straps, open_ties = strap_tie.die_strap_state(blk)
+        self.strap_level = {"strap_pins_not_on_supply": len(bad_straps), "strap_obligations_open": len(open_ties)}
+        self.strap_examples = dict(not_on_supply=bad_straps[:20], obligations_open=open_ties[:20])
         self.block_masters = sorted({v[0] for v in self.insts.values()})
         self.select = [m for m in self.block_masters if select is None or m in select]
         self.hash = {}
@@ -838,10 +846,10 @@ def run():
         log("MASTER", mn, json.dumps(masters[mn]["fail"]), masters[mn].get("error", ""))
     die_level = {"std_cells_outside_every_block": len(die.cells_outside),
                  "die_has_no_supply_vias": int(die.supply_vias_total == 0),
-                 "masters_not_checked": len(die.block_masters) - len(masters)}
+                 "masters_not_checked": len(die.block_masters) - len(masters), **die.strap_level}
     out = {"schema": SCHEMA, "rule": rule, "reserve_dir": rdir, "die": {"odb": env["DIE_ODB"], "sha256": sha256_file(env["DIE_ODB"]), "block_masters": die.block_masters},
            "masters": masters, "die_level": die_level, "totals": totals(masters),
-           "cells_outside_every_block": die.cells_outside[:100],
+           "cells_outside_every_block": die.cells_outside[:100], "straps": die.strap_examples,
            "not_checked": ["spacing/width rules", "cut layers", "die std cell metal against die routing", "routing obstructions of the block", "RTL identity"]}
     out["verdict"], out["reasons"] = verdict(masters, die_level)
     json.dump(out, open(env["OUT"], "w"), indent=1)

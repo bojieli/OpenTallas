@@ -87,3 +87,24 @@ def test_extra_ties_close_only_listed_failures_at_the_same_placement():
     with pytest.raises(SystemExit):
         T.merge_extra([], failed, extra, {"a": ("R0", 9, 9)})
     assert T.unconnected([("a", "strap_x", "VDD"), ("b", "strap_x", None), ("c", "strap_y", "n1")]) == [("b", "strap_x", None), ("c", "strap_y", "n1")]
+
+
+def test_open_obligation_until_the_pin_is_on_the_right_supply_and_the_metal_is_drawn():
+    import json
+    from pathlib import Path
+    import strap_tie as T
+    obs = json.loads((Path(T.__file__).parent / T.OBLIGATIONS).read_text())["ties"]
+    assert sorted(t["inst"] for t in obs if t["master"].startswith("slw_fw")) == ["sl_W0_fw", "sl_W2_fw", "sl_W4_fw"]
+    assert len(obs) == 23
+    obs = [t for t in obs if t["master"].startswith("slw_fw")]
+    masters = {t["inst"]: t["master"] for t in obs}
+    pins = {(t["inst"], t["pin"]): t["net"] for t in obs}
+    vias = {}
+    for t in obs:
+        vias.setdefault(t["net"], set()).update((s[2], s[3]) for s in t["shapes"] if s[0] == "VIA")
+    assert T.open_obligations(masters, pins, vias, obs) == []
+    assert len(T.open_obligations(masters, {}, vias, obs)) == 3                       # unapplied
+    wrong = dict(pins); wrong[("sl_W4_fw", obs[0]["pin"])] = "VSS"                    # sl_W4 needs VDD
+    assert [o[0] for o in T.open_obligations(masters, wrong, vias, obs)] == ["sl_W4_fw"]
+    assert len(T.open_obligations(masters, pins, {}, obs)) == 3                       # connected, no metal
+    assert T.open_obligations({"x": "another_master"}, {}, {}, obs) == []             # other dies unaffected

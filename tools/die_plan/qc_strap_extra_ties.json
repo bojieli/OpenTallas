@@ -1,6 +1,6 @@
 {
  "schema": "opentallas.strap_tie.v1",
- "note": "slw_fw_v1__clf51c11d8__cl592e3d37 strap_ca_k_sc_wi[4]: no tie from the pin; tied from the block's own M4 net about 38 um inside (M4 stub, VIA45, M5, VIA56, M6, VIA67 to the block M7 stripe). Checked against the routed database eedf6820 metal M4-M6; not yet routed on the die.",
+ "note": "slw_fw_v1__clf51c11d8__cl592e3d37 strap_ca_k_sc_wi[4]: no tie from the pin; tied from the block's own M4 net about 38 um inside (M4 stub, VIA45, M5, VIA56, M6, VIA67 to the block M7 stripe). Checked against the routed database eedf6820 metal M4-M6; not yet routed on the die.  cbn_q11__cl49ae4555 (20 pins): strap_ca_k_bc_i32[4] tied from its own net to an M7 stripe (M4/M5/M6 metal); strap_ca_k_nb_i22[6] by one VIA56 from its own M5 wire to the block's crossing M6 VDD stripe.  Static, against the routed database metal; not yet routed on a die.",
  "ties": [
   {
    "inst": "sl_W0_fw",
@@ -58,7 +58,8 @@
     "R0",
     13919040,
     11577600
-   ]
+   ],
+   "master": "slw_fw_v1__clf51c11d8__cl592e3d37"
   },
   {
    "inst": "sl_W2_fw",
@@ -116,7 +117,8 @@
     "R0",
     8976960,
     11577600
-   ]
+   ],
+   "master": "slw_fw_v1__clf51c11d8__cl592e3d37"
   },
   {
    "inst": "sl_W4_fw",
@@ -174,7 +176,518 @@
     "R0",
     4034880,
     11577600
-   ]
+   ],
+   "master": "slw_fw_v1__clf51c11d8__cl592e3d37"
+  },
+  {
+   "inst": "c_E0_bn_11",
+   "pin": "strap_ca_k_bc_i32[4]",
+   "net": "VSS",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     18289368,
+     7554976
+    ],
+    [
+     "M6",
+     18286413,
+     7554960,
+     18289395,
+     7554992
+    ],
+    [
+     "VIA",
+     "VIA67",
+     18286440,
+     7554976
+    ]
+   ],
+   "placed": [
+    "MX",
+    17625600,
+    5071680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E0_tn_11",
+   "pin": "strap_ca_k_bc_i32[4]",
+   "net": "VSS",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     18289368,
+     18088672
+    ],
+    [
+     "M6",
+     18286413,
+     18088656,
+     18289395,
+     18088688
+    ],
+    [
+     "VIA",
+     "VIA67",
+     18286440,
+     18088672
+    ]
+   ],
+   "placed": [
+    "R0",
+    17625600,
+    18031680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E1_bn_11",
+   "pin": "strap_ca_k_bc_i32[4]",
+   "net": "VSS",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     20760408,
+     7554976
+    ],
+    [
+     "M6",
+     20757453,
+     7554960,
+     20760435,
+     7554992
+    ],
+    [
+     "VIA",
+     "VIA67",
+     20757480,
+     7554976
+    ]
+   ],
+   "placed": [
+    "MX",
+    20096640,
+    5071680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E1_tn_11",
+   "pin": "strap_ca_k_bc_i32[4]",
+   "net": "VSS",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     20760408,
+     18088672
+    ],
+    [
+     "M6",
+     20757453,
+     18088656,
+     20760435,
+     18088688
+    ],
+    [
+     "VIA",
+     "VIA67",
+     20757480,
+     18088672
+    ]
+   ],
+   "placed": [
+    "R0",
+    20096640,
+    18031680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E2_bn_11",
+   "pin": "strap_ca_k_bc_i32[4]",
+   "net": "VSS",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     23231448,
+     7554976
+    ],
+    [
+     "M6",
+     23228493,
+     7554960,
+     23231475,
+     7554992
+    ],
+    [
+     "VIA",
+     "VIA67",
+     23228520,
+     7554976
+    ]
+   ],
+   "placed": [
+    "MX",
+    22567680,
+    5071680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E2_tn_11",
+   "pin": "strap_ca_k_bc_i32[4]",
+   "net": "VSS",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     23231448,
+     18088672
+    ],
+    [
+     "M6",
+     23228493,
+     18088656,
+     23231475,
+     18088688
+    ],
+    [
+     "VIA",
+     "VIA67",
+     23228520,
+     18088672
+    ]
+   ],
+   "placed": [
+    "R0",
+    22567680,
+    18031680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E3_bn_11",
+   "pin": "strap_ca_k_bc_i32[4]",
+   "net": "VSS",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     25702488,
+     7554976
+    ],
+    [
+     "M6",
+     25699533,
+     7554960,
+     25702515,
+     7554992
+    ],
+    [
+     "VIA",
+     "VIA67",
+     25699560,
+     7554976
+    ]
+   ],
+   "placed": [
+    "MX",
+    25038720,
+    5071680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E3_tn_11",
+   "pin": "strap_ca_k_bc_i32[4]",
+   "net": "VSS",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     25702488,
+     18088672
+    ],
+    [
+     "M6",
+     25699533,
+     18088656,
+     25702515,
+     18088688
+    ],
+    [
+     "VIA",
+     "VIA67",
+     25699560,
+     18088672
+    ]
+   ],
+   "placed": [
+    "R0",
+    25038720,
+    18031680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E4_bn_11",
+   "pin": "strap_ca_k_bc_i32[4]",
+   "net": "VSS",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     28173528,
+     7554976
+    ],
+    [
+     "M6",
+     28170573,
+     7554960,
+     28173555,
+     7554992
+    ],
+    [
+     "VIA",
+     "VIA67",
+     28170600,
+     7554976
+    ]
+   ],
+   "placed": [
+    "MX",
+    27509760,
+    5071680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E4_tn_11",
+   "pin": "strap_ca_k_bc_i32[4]",
+   "net": "VSS",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     28173528,
+     18088672
+    ],
+    [
+     "M6",
+     28170573,
+     18088656,
+     28173555,
+     18088688
+    ],
+    [
+     "VIA",
+     "VIA67",
+     28170600,
+     18088672
+    ]
+   ],
+   "placed": [
+    "R0",
+    27509760,
+    18031680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E0_bn_11",
+   "pin": "strap_ca_k_nb_i22[6]",
+   "net": "VDD",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     17908536,
+     7583568
+    ]
+   ],
+   "placed": [
+    "MX",
+    17625600,
+    5071680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E0_tn_11",
+   "pin": "strap_ca_k_nb_i22[6]",
+   "net": "VDD",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     17908536,
+     18059952
+    ]
+   ],
+   "placed": [
+    "R0",
+    17625600,
+    18031680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E1_bn_11",
+   "pin": "strap_ca_k_nb_i22[6]",
+   "net": "VDD",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     20379576,
+     7583568
+    ]
+   ],
+   "placed": [
+    "MX",
+    20096640,
+    5071680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E1_tn_11",
+   "pin": "strap_ca_k_nb_i22[6]",
+   "net": "VDD",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     20379576,
+     18059952
+    ]
+   ],
+   "placed": [
+    "R0",
+    20096640,
+    18031680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E2_bn_11",
+   "pin": "strap_ca_k_nb_i22[6]",
+   "net": "VDD",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     22850616,
+     7583568
+    ]
+   ],
+   "placed": [
+    "MX",
+    22567680,
+    5071680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E2_tn_11",
+   "pin": "strap_ca_k_nb_i22[6]",
+   "net": "VDD",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     22850616,
+     18059952
+    ]
+   ],
+   "placed": [
+    "R0",
+    22567680,
+    18031680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E3_bn_11",
+   "pin": "strap_ca_k_nb_i22[6]",
+   "net": "VDD",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     25321656,
+     7583568
+    ]
+   ],
+   "placed": [
+    "MX",
+    25038720,
+    5071680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E3_tn_11",
+   "pin": "strap_ca_k_nb_i22[6]",
+   "net": "VDD",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     25321656,
+     18059952
+    ]
+   ],
+   "placed": [
+    "R0",
+    25038720,
+    18031680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E4_bn_11",
+   "pin": "strap_ca_k_nb_i22[6]",
+   "net": "VDD",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     27792696,
+     7583568
+    ]
+   ],
+   "placed": [
+    "MX",
+    27509760,
+    5071680
+   ],
+   "master": "cbn_q11__cl49ae4555"
+  },
+  {
+   "inst": "c_E4_tn_11",
+   "pin": "strap_ca_k_nb_i22[6]",
+   "net": "VDD",
+   "shapes": [
+    [
+     "VIA",
+     "VIA56",
+     27792696,
+     18059952
+    ]
+   ],
+   "placed": [
+    "R0",
+    27509760,
+    18031680
+   ],
+   "master": "cbn_q11__cl49ae4555"
   }
  ]
 }

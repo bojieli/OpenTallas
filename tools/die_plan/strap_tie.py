@@ -351,16 +351,72 @@ def unconnected(pins):
     return [(i, p, n) for i, p, n in pins if n not in ("VDD", "VSS")]
 
 
+OBLIGATIONS = "qc_strap_extra_ties.json"     # beside this file: hand-checked ties a counted block depends on
+
+
+def load_obligations():
+    here = Path(globals().get("__file__") or sys.argv[0]).resolve().parent
+    p = Path(os.environ.get("STRAP_OBLIGATIONS") or here / OBLIGATIONS)
+    return json.loads(p.read_text())["ties"]
+
+
+def open_obligations(masters, pin_net, vias, obligations):
+    """masters {inst: master}, pin_net {(inst, pin): net}, vias {net: {(x, y)}} of the supply special wires.  An
+    obligation binds a die that places its master: the pin must be on the stated supply AND the tie's vias drawn."""
+    present = set(masters.values())
+    out = []
+    for t in obligations:
+        if not any(m == t["master"] or m.startswith(t["master"] + "__pf") for m in present):
+            continue
+        key = (t["inst"], t["pin"])
+        want = {(s[2], s[3]) for s in t["shapes"] if s[0] == "VIA"}
+        if pin_net.get(key) != t["net"]:
+            out.append((*key, "not on " + t["net"]))
+        elif not want <= vias.get(t["net"], set()):
+            out.append((*key, "tie metal not drawn"))
+    return out
+
+
+def die_strap_state(block, obligations=None):
+    """(number of strap terminals, those not on a supply, open obligations) of a die database block"""
+    masters, rows = {}, []
+    for i in block.getInsts():
+        m = i.getMaster()
+        if not m.isBlock():
+            continue
+        masters[i.getName()] = m.getName()
+        rows += [(i.getName(), t.getMTerm().getName(), t.getNet().getName() if t.getNet() else None)
+                 for t in i.getITerms() if STRAP.match(t.getMTerm().getName())]
+    obligations = load_obligations() if obligations is None else obligations
+    wanted = {(s[2], s[3]) for t in obligations for s in t["shapes"] if s[0] == "VIA"}
+    vias = {}
+    for name in ("VDD", "VSS"):
+        net = block.findNet(name)
+        found = vias[name] = set()
+        for sw in (net.getSWires() if net is not None else ()):
+            for box in sw.getWires():
+                if box.isVia():
+                    xy = box.getViaXY()
+                    xy = (xy[0], xy[1]) if isinstance(xy, (list, tuple)) else (xy.getX(), xy.getY())
+                    if xy in wanted:
+                        found.add(xy)
+    pin_net = {(i, p): n for i, p, n in rows}
+    return len(rows), unconnected(rows), open_obligations(masters, pin_net, vias, obligations)
+
+
+def report_die(block):
+    n, bad, opened = die_strap_state(block)
+    ok = n > 0 and not bad and not opened
+    print("STRAP_CHECK", "PASS" if ok else "FAIL", "strap_pins", n, "unconnected", len(bad), bad[:6],
+          "obligations_open", len(opened), opened[:6], flush=True)
+    return ok
+
+
 def check_die():
     import odb
     db = odb.dbDatabase.create()
     odb.read_db(db, os.environ["STRAP_CHECK"])
-    rows = [(i.getName(), t.getMTerm().getName(), t.getNet().getName() if t.getNet() else None)
-            for i in db.getChip().getBlock().getInsts() if i.getMaster().isBlock()
-            for t in i.getITerms() if STRAP.match(t.getMTerm().getName())]
-    bad = unconnected(rows)
-    print("STRAP_CHECK", "PASS" if rows and not bad else "FAIL", "strap_pins", len(rows), "unconnected", len(bad), bad[:10], flush=True)
-    if bad or not rows:
+    if not report_die(db.getChip().getBlock()):
         sys.stdout.flush()
         os._exit(1)
 
@@ -405,6 +461,12 @@ def apply():
     db = odb.dbDatabase.create()
     odb.read_db(db, os.environ["STRAP_IN"])
     block, tech = db.getChip().getBlock(), db.getTech()
+    print("STRAP_TIE_APPLY", json.dumps(apply_ties(block, tech, d)), flush=True)
+    odb.write_db(db, os.environ["STRAP_OUT"])
+
+
+def apply_ties(block, tech, d):
+    import odb
     if block.getDbUnitsPerMicron() != 1000:
         raise SystemExit("strap_tie: die database units are not nm")
     layers = {n: tech.findLayer(n) for n in ("M4", "M5", "M6")}
@@ -431,8 +493,7 @@ def apply():
             else:
                 odb.dbSBox_create(w, layers[s[0]], s[1], s[2], s[3], s[4], "STRIPE")
         st["tied"] += 1
-    odb.write_db(db, os.environ["STRAP_OUT"])
-    print("STRAP_TIE_APPLY", json.dumps(dict(st)), flush=True)
+    return dict(st)
 
 
 def main(argv=None):
