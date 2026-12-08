@@ -2660,3 +2660,4 @@
 - 2026-12-07 22:05 PST HOST-REPORT 2026-12-07 22:05 | tolera L254.26/112 units0 free1061G | loved- L236.62/96 units106 free3266G | outgoi L220.72/96 units42 free2803G | renewe L217.05/96 units60 free4234G | civil- L250.72/96 units89 free2872G | mighty L239.81/96 units57 free4121G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-07 22:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc10: the cleanup timer has not completed a pass for 97 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc10
 - 2026-12-07 22:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 104 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
+- 2026-12-07 22:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 119 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
