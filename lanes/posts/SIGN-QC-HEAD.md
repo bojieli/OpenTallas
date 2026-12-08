@@ -67,3 +67,4 @@
 - 2026-12-08 08:57 PST slw_fw_v1 eedf6820: COUNT-DIRECT row withdrawn pending ruling. DIE-QC: strap_ca_k_sc_wi[4] cannot be tied on the die (no free M4 path; sl_W0_fw, sl_W2_fw, sl_W4_fw); other 105 straps tie in a static plan not yet applied. Timing and DRC results unchanged.
 - 2026-12-08 09:06 PST slw_fw_v1 eedf6820: DIE-QC named a die-level tie for strap_ca_k_sc_wi[4]; COUNT-DIRECT row restored; open die obligation (owner DIE-QC) in evidence/SIGN-QC-HEAD/die_obligation_slw_fw_strap.txt.
 - 2026-12-08 09:11 PST glue 42baa91e fresh check_drc 632/632, added 0, opens 0. R23 fresh DRC now complete on all trimmed databases, none added markers.
+- 2026-12-08 09:37 PST stopped a restarted stage-2 run of cbx_q10__cl94a12200_h on epyc9 (waiter 779993, unit oth-ubuntu-3100753-1796746089; TT -995). It restarted at 14:19Z after my 06:06 stop; relauncher not confirmed, asked AUTO-CLOSE2. cbf_q01_s2 waiter on epyc8 (pid 3256186) also reappeared; left queued.
