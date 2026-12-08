@@ -17,6 +17,26 @@ def test_patch_chains_after_the_kits_own_hooks(tmp_path):
     assert not B.patch(tmp_path)
 
 
+@pytest.mark.parametrize("expected", [False, True])
+def test_type_kit_stages_explicitly_requested_die_bay_hooks(tmp_path, monkeypatch, expected):
+    import json
+    from pathlib import Path
+
+    import gen_phys
+    import schema
+
+    monkeypatch.setenv("OT_GEN_DIE_BAYS", "1" if expected else "0")
+    plan = Path(__file__).parent / "examples" / "tiny_plan.json"
+    kit = gen_phys.write_type_kit(schema.Plan(json.loads(plan.read_text())), "mid", str(tmp_path), [])
+    cfg = (kit / "config.mk").read_text()
+    for var, source, chain in B.HOOKS:
+        assert (kit / chain).is_file() is expected
+        assert (kit / source).is_file() is expected
+        assert (f"export {var} = /work/{chain}" in cfg) is expected
+        if expected:
+            assert (kit / chain).read_text().splitlines()[-1] == f"source /work/{source}"
+
+
 def test_a_bay_with_metal_is_reported():
     bays = [(0, 0, 6480, 810), (69120, 0, 75600, 810)]
     shapes = [("wire", "M3", (100, 100, 200, 5000)), ("pg", "M7", (6480, 0, 6768, 810))]
