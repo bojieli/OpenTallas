@@ -97843,3 +97843,12 @@ epyc14: ok
 - 2026-12-08T00:26Z FINDING CODEX3-HICHAIN | t11 exact audited ODB b118271a68335dbfaf32c5bdf85cb4d8b4a0e3df36d66ef23fcd0a911db1121c, EXTRACTED TT worst setup -694.408311 ps is boot collector u_cland_collect_rst_root_n/ready_o to cland_up_ready[0]. Extracted final port arc 1,446.81 ps after output1035/Y under provisional vclk envelope. The worst clk-group max is -432.42 ps on a reset-relay Q to reset-tap FF; asynchronous recovery worst -366.58 ps. EXTRACTED FF internal hold -274.843201 ps on HQD bit 93 launch clk_t62 to WR1 bit 93 capture clk_t87: clock arrivals 22.70 ps versus 306.06 ps in this extracted STA run and only 8.85 ps comb/net delay after launch Q. Timing closure work should place/extend boot-ready registers toward the output and align the short HQD/WR1 register pair clock arrivals before sizing local hold delays. Existing S81 t11 timing fail only; no RTL timing change or family rollout launched.
 - 2026-12-07 16:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
 ## EXTRACTED | 2026-12-08 00:27:43Z
+- 2026-12-07 16:29 PST QC-WATCH [ATTEND]
+    intel2 sle_ctl | 5_1_grt.tmp.log 00:29Z | odb=4_cts.odb | grt= | drt= |  client=1
+    intel2 cbf_q00_s2 | generate_abstract.log 00:08Z | odb=6_final.odb | grt=Total 675391902 43121596 6.38% 0 / 0 / 0 | drt= Completing 100% with 0 violations.;[INFO DRT-0199] Number of violations = 0.; |  client=1
+    intel2 coll_core | generate_abstract.log 00:25Z | odb=6_final.odb | grt=Total 556155861 39709097 7.14% 0 / 0 / 0 | drt= Completing 100% with 0 violations.;[INFO DRT-0199] Number of violations = 0.; |  client=1
+    epyc13 cl19 | generate_abstract.log 00:24Z | odb=6_final.odb | grt=Total 190628701 29775096 15.62% 13 / 4 / 535 | drt= Completing 100% with 8 violations.;[INFO DRT-0199] Number of violations = 8.; |  client=1
+    epyc8 cbf_q01_s2 | generate_abstract.log 16:44Z | odb=6_final.odb | grt=Total 203279187 19024215 9.36% 7 / 1 / 134 | drt= Completing 100% with 0 violations.;[INFO DRT-0199] Number of violations = 0.; |  client=0
+    gen cbn_q00__cldbcda913 inactive KW_STAGE visual_checkpoint
+    gen sle_fe_v2 inactive KW_STAGE visual_checkpoint
+    gen sle_fw_v3 inactive KW_STAGE bind_plan
