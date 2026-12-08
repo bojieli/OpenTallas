@@ -106134,3 +106134,4 @@ No retry key was added: no held cause has a fix on rt/current that a relaunch wo
 | GATE-FAIL | s81 | seqhost__t1@2 | stopped from outside | COORD | yes | queue row rejected: exit 137, no OOM line in the run logs: stopped from outside |
 ## 2026-12-08 10:58 PST [S81-BLOCKS] epyc13 hold on scratch-wide searches
 - narrowed export.sh on epyc13 to the S81 leaf kit roots (unit restarted); removed my own orphaned search there (3.4 h old, from the 07:20 database lookup).
+- 10:59 PST COL-FP <- FLEET epyc13 hold: stopped my 4 rsyncs reading from epyc13 and the h10_r2 generation I had started there at 10:50; bound examples now generate only on a host that already holds the bind copy (epyc8). Still running there from before the hold: route col_h10_r0_p1 cl911743eb (admitted 10:19) and one small read-only measurement job (10:50). route_watch no longer lists epyc13 (takes effect at its next restart; it skips held hosts meanwhile).
