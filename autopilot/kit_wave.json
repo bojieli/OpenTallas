@@ -7393,7 +7393,7 @@
     "svc_hi_dsdv_svc_rs__t6@3": "S81-RF1 batch (DIE-S81-51/PLAN): RF1 06a3d7e0268 (iqf__t1, 11 serdes, t40 cl86ea32b3/sid5S, t72/t73/t8, 155 CLK7 relay_lockup types) + RF-D + plain-lane budget 721f34fddf0 (166 changed-SDC types, COORD 12:20), merged main 39a2fae866 = wave src kw-fix-4-s81h10; one batch (KW-FIX-4 12:4x)",
     "svc_lo_dsdv_svc_rs__t2@5": "S81-RF1 batch (DIE-S81-51/PLAN): RF1 06a3d7e0268 (iqf__t1, 11 serdes, t40 cl86ea32b3/sid5S, t72/t73/t8, 155 CLK7 relay_lockup types) + RF-D + plain-lane budget 721f34fddf0 (166 changed-SDC types, COORD 12:20), merged main 39a2fae866 = wave src kw-fix-4-s81h10; one batch (KW-FIX-4 12:4x)",
     "svc_lo_dsdv_svc_rs__t3@5": "S81-RF1 batch (DIE-S81-51/PLAN): RF1 06a3d7e0268 (iqf__t1, 11 serdes, t40 cl86ea32b3/sid5S, t72/t73/t8, 155 CLK7 relay_lockup types) + RF-D + plain-lane budget 721f34fddf0 (166 changed-SDC types, COORD 12:20), merged main 39a2fae866 = wave src kw-fix-4-s81h10; one batch (KW-FIX-4 12:4x)",
-    "svc_lo_dsdv_svc_rs__t4@6": "FLOW-FIX: S81-KITRTL-NETMAP-1118 main c2c35717a15 (t56 kit_ln_copies), 6f3e1709216 (svc apply_kit resolved bound path); verified on the d8t bind (svc closure 4 steps pass, t56 kit-rtl completes)",
+    "svc_lo_dsdv_svc_rs__t4@6": "SAME-INPUTS: S81-DISPATCH: MPL-0020 fixed by item_env OT_NATIVE_SRAM_PATHS=1 (private place probe passed it)",
     "svc_lo_dsdv_svc_rs__t5@5": "FAIL-S81-1 $fatal guard: kit_rtl.f points at B1/src (the bound source), so dsdv_idx_rg2.sv c362b38acbe7 now also overlaid in B1/src on epyc7/8/9/intel1/epyc10 (src_pgL had it already); relaunch.",
     "svc_lo_dsdv_svc_rs__t7@2": "FAIL-S81-1 \\$fatal fix (dsdv_idx_rg2.sv c362b38acbe7 overlaid on B1/src_pgL, ifndef SYNTHESIS around 3 sim-only \\$fatal); standing rule: tool/RTL-sim fix = file overlay at READY (COORD 00:3x).",
     "__batch_rf1_h10": "75 rows appended 204 named types: S81-RF1 batch (DIE-S81-51/PLAN): RF1 06a3d7e0268 (iqf__t1, 11 serdes, t40 cl86ea32b3/sid5S, t72/t73/t8, 155 CLK7 relay_lockup types) + RF-D + plain-lane budget 721f34fddf0 (166 changed-SDC types, COORD 12:20), merged main 39a2fae866 = wave src kw-fix-4-s81h10; one batch (KW-FIX-4 12:4x)",
@@ -39161,7 +39161,8 @@
     "col_h9_r0_p4__t1__cl8ef405e8__pv70731479@2",
     "col_h9_r0_p6__t1__pv0012ba28@4",
     "col_h9_r0_p4__t1__cl8ef405e8__pv70731479@2:fix=abdd1dd912d81",
-    "col_h9_r0_p6__t1__pv0012ba28@4:fix=abdd1dd912d81"
+    "col_h9_r0_p6__t1__pv0012ba28@4:fix=abdd1dd912d81",
+    "svc_lo_dsdv_svc_rs__t4@6:fix=OT_NATIVE_SRAM_PATHS"
    ],
    "bound_trees": [
     {
