@@ -149,3 +149,13 @@ def test_a_one_bit_block_pin_x0_is_the_die_pin_x():
     assert block["x"] == [shape] and "x[0]" not in block and "v[0]" in block and "w[0]" in block
     c = compare_pins(die, block)
     assert c.get("missing_in_block", 0) == 1          # only the real 2-bit bus w, not the renamed scalar x
+
+
+def test_a_greedy_first_column_does_not_fail_a_cell_that_has_two():
+    from die_real_block_check import column_for, columns_exist
+    a = ([(100, 100, 400, 100)], [])                      # A can sit anywhere along its shape
+    y = ([(100, 100, 118, 100)], [])                      # Y has one place, where A's first choice lands
+    first = column_for(a[0], a[1])
+    assert column_for(y[0], y[1], [first]) is None        # greedy order alone would call the cell blocked
+    assert columns_exist([a, y])
+    assert not columns_exist([y, y])

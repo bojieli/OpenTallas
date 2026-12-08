@@ -233,18 +233,38 @@ RULES = {"strict": ("M1", "M2", "M3"), "column": ("M1", "M2"), "m1m2": ("M1", "M
 COL_W, COL_H = 162, 180
 
 
-def column_for(rects, hits, taken=()):
-    """rects: the pin's shapes; hits: block shapes near them (any layer >= 2); taken: columns of other pins ->
-    the first clear column (x0, y0, x1, y1) whose centre lies on the pin, else None"""
+def column_candidates(rects, hits):
+    """clear columns (x0, y0, x1, y1) whose centre lies on the pin, in search order"""
     for x0, y0, x1, y1 in rects:
         xs = list(range(x0, x1 + 1, 27)) + [(x0 + x1) // 2]
         ys = list(range(y0, y1 + 1, 45)) + [(y0 + y1) // 2]
         for cy in ys:
             for cx in xs:
                 w = (cx - COL_W // 2, cy - COL_H // 2, cx + COL_W // 2, cy + COL_H // 2)
-                if not any(overlaps(w, h) for h in hits) and not any(overlaps(w, t) for t in taken):
-                    return w
-    return None
+                if not any(overlaps(w, h) for h in hits):
+                    yield w
+
+
+def column_for(rects, hits, taken=()):
+    """rects: the pin's shapes; hits: block shapes near them (any layer >= 2); taken: columns of other pins ->
+    the first clear column not shared with them, else None"""
+    return next((w for w in column_candidates(rects, hits) if not any(overlaps(w, t) for t in taken)), None)
+
+
+def columns_exist(pins, taken=()):
+    """pins: [(rects, hits)] of one cell -> True when SOME choice gives every pin its own clear column (a first choice
+    for one pin must not fail the cell when another choice leaves room for the next)"""
+    if not pins:
+        return True
+    rects, hits = pins[0]
+    tried = []
+    for w in column_candidates(rects, hits):
+        if any(overlaps(w, t) for t in taken) or w in tried:
+            continue
+        tried.append(w)
+        if columns_exist(pins[1:], list(taken) + [w]):
+            return True
+    return False
 
 
 def signal_violation(layers, rule):
@@ -764,13 +784,10 @@ def check_master(odb, die, mn, entry, reserve, rule="strict"):
         res["cell_detail"] = dict(rails)
         res["strict_cells_over_block_signal"] = sum(bool(v) for v in cell_sig)
         res["m1m2_cells_over_block_signal"] = sum(bool(v & {"M1", "M2"}) for v in cell_sig)
-        taken, blocked = collections.defaultdict(list), set()
+        by_cell = collections.defaultdict(list)
         for p, (k, rects) in enumerate(sig_pins):
-            got = column_for(rects, col_hits[p], taken[k])
-            if got is None:
-                blocked.add(k)
-            else:
-                taken[k].append(got)
+            by_cell[k].append((rects, col_hits[p]))
+        blocked = {k for k, v in by_cell.items() if not columns_exist(v)}
         res["cells_with_blocked_pin_column"] = len(blocked)
         res["column_rule_failing_cells"] = len(blocked | {k for k, v in enumerate(cell_sig) if v & {"M1", "M2"}})
         for k in sorted(blocked)[:MAX_EXAMPLES]:
