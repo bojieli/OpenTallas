@@ -25,6 +25,7 @@ def cache(gen):
 @pytest.fixture
 def env(tmp_path, monkeypatch):
     (tmp_path / "lanes").mkdir()
+    (tmp_path / "lanes" / "COUNT-DO-NOT-COUNT.tsv").write_text("# no holds\n")     # R22: a missing hold list stops the count
     monkeypatch.setattr(CH, "COORD", tmp_path)
     monkeypatch.setattr(CH, "CACHE", tmp_path / "cache.json")
     monkeypatch.setattr(CH, "STATE", tmp_path / "state")
@@ -206,3 +207,9 @@ def test_archived_credit_honours_no_netlist_rows():
     assert CH.credit_archived(c, [src], led, [(t, "epyc7:/c/closed/k/base")], [], alias={})[1] == []   # src path under the dir
     assert CH.credit_archived(c, [src], led, [(t, "odb:bbef")], [], alias={})[1] == []                 # ODB sha key
     assert len(CH.credit_archived(c, [src], led, [(t, "odb:other")], [], alias={})[1]) == 1
+
+
+def test_no_row_without_a_readable_hold_list(env):
+    (env / "lanes" / "COUNT-DO-NOT-COUNT.tsv").unlink()
+    put(env, NOW - 600)
+    assert CH.run(NOW, lambda: 0, lambda: 0) == 1 and rows(env) == []

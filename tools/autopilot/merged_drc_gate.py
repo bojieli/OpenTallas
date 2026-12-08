@@ -112,6 +112,28 @@ def id_match(value, prefixes):
     return len(value) >= 12 and any(value.startswith(p) for p in prefixes)
 
 
+def check_holds(dnc_path, known):
+    """R22 12-08, fail closed: -> list of problems.  The hold file must be readable, and a hold keyed by identity (db: / RECORD:)
+    must name an id that exists: a hold that matches nothing lets the record it meant count."""
+    try:
+        with open(dnc_path) as fh:
+            lines = fh.read().split("\n")
+    except (OSError, UnicodeError) as e:
+        return ["hold file unreadable: %s" % e]
+    bad = []
+    for line in lines:
+        f = line.split("\t")
+        if line.startswith("#") or len(f) < 3 or f[1].strip() != "HOLD" or not f[0].startswith(("db:", "RECORD:")):
+            continue
+        recs, odbs = hold_ids(f[2])
+        ids = recs | odbs
+        if f[0].startswith("RECORD:"):
+            ids = ids | {f[0].partition(":")[2].strip("/")}
+        if not any(k.startswith(i) for i in ids if len(i) >= 12 for k in known):
+            bad.append("hold matches nothing: %s" % f[0])
+    return bad
+
+
 def hold_identities(dnc_path, superseded=()):
     """-> (record id prefixes, ODB sha prefixes) of every HOLD row of the file (a C-MERGED-DRC hold whose key is superseded by a newer
     PASS holds nothing); an unreadable file holds nothing by identity"""
