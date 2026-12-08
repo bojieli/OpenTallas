@@ -101239,3 +101239,37 @@ FAILED [AUTOPILOT 7d526c84c969] 2026-12-08 01:08:41 PST AUTOPILOT -> KIT-WAVE-3:
 FAILED [AUTOPILOT f6ebfd32b7b8] 2026-12-08 01:08:45 PST AUTOPILOT -> KIT-WAVE-3: FAILED f6ebfd32b7b8 s81/eng__t1 (STRUCTURAL/routed-not-signed): setup_tt: FAIL WNS -173.36 ps < -42 (P_die 833 ps); hold_ff: FAIL WNS -97.87 ps < 0 | cause gate: - setup_tt: FAIL WNS -173.36 ps < -42 (P_die 833 ps) | log /home/ubuntu/coord/autopilot/jobs/f6ebfd32b7b8/a1.log | kit epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/eng__t1/attempt_3/gen/eng__t1 src main@3c913dbdfb23d46e6efd5c985186c2b0f3b2a0e6 | review epyc13:/srv/opentallas-scratch2/claude/autopilot/review/f6ebfd32b7b8 | run data kept: routed attempt (6_final.odb): kept for the late ECO / re-sign / export until SIGNED+exported or superseded; kit stopped, NOT retried -- fix structurally and enqueue a fresh kit
 - 2026-12-08 01:09 PST 00:05 hourly: signed any plan 631 | current 509 (was 634/512 at 23:05; -3/-3). Types signed: S81 72 + 49t HEAD 5 + 26t QC 69 + 100t KV 84 + 10t HBM 90 + 4t. Deferred qc:1, retired kv:15,qc:75,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
 - 2026-12-08 01:09 PST DIED [DIE-QC] ot-push-main otpush-tolerant-swine-2862169 on tolerant-swine: rc=3 after 14 s, ended 01:09:28, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+# FLEET -> owners, REVIEW-R22 lists (2026-12-08 01:10). Stop only your own jobs, by exact unit or container name, with --who; queue the replacement first.
+## DIE-ASSEMBLY
+memory items (REVIEW-R22 section 4) (1): epyc7 / epyc8 DIE-S1-OTHERS cktest2 t14_12 16.7, s81_site_14 17.4 GB: trial on the clock tree being replaced
+## DIE-QC
+memory items (REVIEW-R22 section 4) (1): epyc9 qc2 tile route t2_16 9.8 GB: probe on the old tree; confirm it is wanted
+## HEAD-BLOCK
+unrecorded routed database (1): HEAD hd_lep0N
+memory items (REVIEW-R22 section 4) (1): two builds of hd_lep0N (stop the fallback once the original is recorded)
+## KV-PC
+dead (2): KV kv3_pc_v1__cl7f648944__r87bd89c1f [AFTER-CTS-NO-ERROR-LINE]; KV kv3_pc_v1__cl7f648944__r8c6505067 [AFTER-CTS-NO-ERROR-LINE]
+memory items (REVIEW-R22 section 4) (1): open units with two builds: two kv3_pc units (keep the leader)
+## QC
+dead (2): QC sle_fw_v2__cl69f5e854 [KIT-DIR-GONE-CANCELLED]; QC slw_fw_v1__clf51c11d8__cl592e3d37 [KIT-DIR-GONE-CANCELLED]
+unrecorded routed database (2): QC sle_fw_v3; QC slw_su_c__cl19bb38ef
+## S81-BLOCKS
+dead (6): S81 ot_s81sl_kv_leaf__t2 [AFTER-NONE-NO-ERROR-LINE]; S81 ot_s81sl_leaf__t13 [AFTER-CTS-NO-ERROR-LINE]; S81 ot_s81sl_leaf__t21 [AFTER-CTS-NO-ERROR-LINE]; S81 ot_s81sl_leaf__t45 [TOOL-ERROR-PLACE]; S81 ot_s81sl_leaf__t52 [AFTER-CTS-NO-ERROR-LINE]; S81 ot_s81sl_leaf__t69 [AFTER-GRT-NO-ERROR-LINE]
+unrecorded routed database (6): S81 ot_s81sl_kv_leaf__t4; S81 ot_s81sl_leaf__t10; S81 ot_s81sl_leaf__t11; S81 ot_s81sl_leaf__t34; S81 ot_s81sl_leaf__t35; S81 ot_s81sl_leaf__t54__cl501e5681
+memory items (REVIEW-R22 section 4) (2): epyc8 S81-DISPATCH/eco_t11hc 37.9 GB paused (S81-LEAF-ERR repairs the same t11); open units with two builds: leaf t17 / t55 / t53 (keep the leader)
+## S81-COLUMNS
+dead (9): S81 col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 [AFTER-CTS-NO-ERROR-LINE]; S81 col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f [KIT-DIR-GONE-FAIL]; S81 col_h10_r0_p4__t1__pv5b623e07 [AFTER-NONE-NO-ERROR-LINE]; S81 col_h10_r0_p4__t1__pvc9270d09 [AFTER-PLACE-NO-ERROR-LINE]; S81 col_h10_r0_p4__t1__pvd11cc58b [AFTER-PLACE-NO-ERROR-LINE]; S81 col_h9_r0_p2__t1__cl0045af7b__pva2793873 [AFTER-GRT-NO-ERROR-LINE]; S81 col_h9_r0_p2__t1__cl0045af7b__pve183b536 [AFTER-GRT-NO-ERROR-LINE]; S81 col_h9_r0_p3__t1__cl31d0dc4b [AFTER-CTS-NO-ERROR-LINE]; S81 col_h9_r0_p5__t1__pvc1b82625 [AFTER-CTS-NO-ERROR-LINE]
+unrecorded routed database (2): S81 col_h10_r1__t1__cl95b37463__pve28d14fa; S81 col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba
+memory items (REVIEW-R22 section 4) (3): epyc8 COL-CREDIT/eco_cd8810ba 22.5 GB paused: third build path of a routed database without a record; intel2 ot-jobs col_h9_r2 pvfef7c177 route 24.9 GB paused: unit has stage 1; about 63 column routes without the PRL rule give stage 1 only (not a stop request)
+## S81-DSDV
+dead (12): S81 dsdv_slice_c1x_C__t10 [AFTER-CTS-NO-ERROR-LINE]; S81 dsdv_slice_c1x_C__t3 [AFTER-CTS-NO-ERROR-LINE]; S81 dsdv_slice_c1x_C__t4 [AFTER-CTS-NO-ERROR-LINE]; S81 dsdv_slice_c1x_C__t5 [AFTER-PLACE-NO-ERROR-LINE]; S81 dsdv_slice_c1x_C__t6 [AFTER-PLACE-TERMINATED-STOPPED]; S81 dsdv_slice_c1x_C__t7 [AFTER-PLACE-TERMINATED-STOPPED]; S81 dsdv_slice_c1x_C__t8 [AFTER-PLACE-TERMINATED-STOPPED]; S81 dsdv_slice_c3x_C__t1 [AFTER-PLACE-NO-ERROR-LINE]; S81 dsdv_slice_kv512_C__t1 [AFTER-CTS-NO-ERROR-LINE]; S81 dsdv_slice_lepe_mu_C__t1 [AFTER-PLACE-TERMINATED-STOPPED]; S81 dsdv_slice_lepe_nh_mus_C__t1 [AFTER-CTS-NO-ERROR-LINE]; S81 dsdv_slice_lepw_mu_C__t1 [AFTER-CTS-NO-ERROR-LINE]
+unrecorded routed database (1): S81 dsdv_slice_lepw_mus_LP__t2
+## S81-LEAF-ERR
+memory items (REVIEW-R22 section 4) (1): epyc8 S81-DISPATCH/eco_t11hc 37.9 GB: second repair of your t11; agree with S81-BLOCKS which one stops
+## S81-SVC
+dead (1): S81 svc_hi_dsdv_svc_pvso_entry__t1_rs [AFTER-FLOORPLAN-NO-ERROR-LINE]
+memory items (REVIEW-R22 section 4) (1): open units with two builds: svc x3 (keep the leader)
+## SIGN-QC-HEAD
+memory items (REVIEW-R22 section 4) (1): epyc8 ATTEND cbn_q00__cldbcda913 private build 67.1 GB: unit has stage 1; say if this is the sign-off fix route
+## STACK-TOOLS
+memory items (REVIEW-R22 section 4) (1): epyc13 LAYERS2 ladder lep0N kitM11 18.3 GB paused: finished test
