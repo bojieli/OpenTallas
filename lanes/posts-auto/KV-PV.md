@@ -1,0 +1,1 @@
+- 2026-12-07 17:14 PST DONE [KV-PV] ot-run oth-ubuntu-533106-1796692183 on tolerant-swine: rc=0 after 274 s, ended 17:14:03, log /srv/opentallas-scratch2/claude/KV-PV/spec/kv3_pv_v1/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-
