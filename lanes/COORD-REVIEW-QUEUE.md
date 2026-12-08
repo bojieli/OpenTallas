@@ -107334,3 +107334,4 @@ epyc14: ok
   NO-PROGRESS intel2 ot_s81sl_leaf__t15 - stage 0.0 h job 11.7 h: no stage log, cpu idle 0.0 cores, job 11.7 h (hung)
   NO-PROGRESS epyc8 in - stage 0.0 h job 3.1 h: no stage log, cpu idle 0.0 cores, job 3.1 h (hung)
   NO-PROGRESS epyc8 kit - stage 0.0 h job 6.2 h: no stage log, cpu idle 0.0 cores, job 6.2 h (hung)
+- 2026-12-08 13:52 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] civil-redfish: ?: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst col_h9_r0_p5__t1__pvf71da13a 16559: u_ist_frame_int_o0_3/q -> u_ist_frame_int_o0_4/q 376.0 um); tap skew>=100 ps in 0 || s81: 2 kits; FOLD 1 (ot_s81sl_leaf__t32); placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst col_h9_r0_p6__t1__pv87853a7e 11947: u_ist_frame_int_o0_3/q -> u_ist_frame_int_o0_4/q 377.0 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
