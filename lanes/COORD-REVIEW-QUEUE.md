@@ -106796,3 +106796,4 @@ epyc14: ok
 - HEAD lep_pair: CLEARED for function: 44c8 netlist with KCRED 28 co-sim MATCH (281 active ports); control KCRED 12 differs on 151 ports. Count must move to db 44c8f27e422f.
 - QC tiles nk/nl a0c (bound and counted netlists): zero data differences in co-sim with tile_id static (blackbox clock pins excluded). Controls running/seen below.
 - QC stations: control SKEW_N=8 flagged NOT EQUIVALENT.
+- 2026-12-08 12:37 PST [S81-WIDEN-BIND kit watch] FAIL=6 floorplan=2 prep:=6 prep:abs_inputs=1 prep:gen=11 prep:kit_rtl=3 prep:kit_snap=1 prep:kit_topology=1 prep:place=1 prep:preflight_route=1 route=2  :: leaf__t26[prep: IO_FAIL live=1] leaf__t40__cl86ea32b3__sid5S[prep: IO_FAIL live=0] leaf__t47[prep: IO_FAIL live=0] leaf__t54__cl706d9749[prep: IO_FAIL live=0] leaf__t6[prep: IO_FAIL live=0] leaf__t73[prep: IO_FAIL live=0] 
