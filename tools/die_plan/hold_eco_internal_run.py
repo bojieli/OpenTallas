@@ -565,19 +565,25 @@ def main(argv=None):
 
     # 3. insert, 4. incremental route of the touched nets only
     common = ["docker", "run", "--rm"] + user + nomcap_mount(so1 / "tt" / "cmd.sh")
-    if run(common + ["-v", "%s:/in:ro" % (out / "in"), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit]
-           + (["-v", "%s:/ins_tcl:ro" % custom.parent] if custom is not None else []) + [
-                     a.image, OPENROAD, "-no_init", "-exit", "/out/drv.tcl"], out / "ins" / "drv.log"):
-        return finish(3, "insert failed (ins/drv.log)")
+    ins_rc = run(common + ["-v", "%s:/in:ro" % (out / "in"), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit]
+                 + (["-v", "%s:/ins_tcl:ro" % custom.parent] if custom is not None else []) + [
+                     a.image, OPENROAD, "-no_init", "-exit", "/out/drv.tcl"], out / "ins" / "drv.log")
+    if ins_rc:
+        note = route_exit_note(ins_rc, Path("/proc/meminfo").read_text())    # a kill / crash leaves no line in drv.log
+        with open(out / "ins" / "drv.log", "a") as fh:
+            fh.write("\nOT_HEI_INSERT_EXIT %s\n" % note)
+        return finish(3, "insert failed (ins/drv.log): %s" % note)
     drv_log = (out / "ins" / "drv.log").read_text()
     net_viol = [ln for ln in drv_log.splitlines() if ln.startswith("OT_LIMIT")]
     if net_viol:
         res["limits"]["violations"] = net_viol
         return finish(4, "REFUSED by limits: " + "; ".join(net_viol))
-    skipped = [ln for ln in drv_log.splitlines() if ln.startswith("OT_HEI skip dont_touch")]
-    if supplied is not None and skipped:
+    skipped = [ln for ln in drv_log.splitlines() if ln.startswith("OT_HEI skip ")]
+    if skipped:
+        res["limits"]["skipped_ends"] = {"count": len(skipped), "first": skipped[:50]}
+    if supplied is not None and skipped and len(skipped) >= len(supplied):       # nothing at all could be placed
         res["limits"]["violations"] = skipped
-        return finish(4, "REFUSED: %d supplied rows sit on dont_touch nets, e.g. %s" % (len(skipped), skipped[0]))
+        return finish(4, "REFUSED: all %d supplied rows were skipped, e.g. %s" % (len(skipped), skipped[0]))
     if "DRV check_placement OK" not in drv_log:
         return finish(3, "check_placement did not pass after the insert (ins/drv.log)")
     (out / "ins" / "route").mkdir(exist_ok=True)

@@ -661,3 +661,10 @@ def test_queue_keeps_a_sealed_kit_that_vanishes_while_waiting_for_the_stage1_rec
     r.wait()
     out = q.communicate(timeout=60)[0]
     assert q.returncode == 0 and "snapshot" in out
+
+
+def test_one_unplaceable_end_is_skipped_not_fatal():
+    tcl = (HERE / "post_route_drv" / "hold_eco_internal_insert.tcl").read_text()
+    assert 'OT_HEI skip no_site' in tcl and 'error "OT_HEI no free site' not in tcl
+    run = (HERE / "hold_eco_internal_run.py").read_text()
+    assert "len(skipped) >= len(supplied)" in run

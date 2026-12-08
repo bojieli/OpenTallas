@@ -134,7 +134,8 @@ proc ot_hei_run {} {
       dict lappend occ $ry [list $px [expr {$px + $mw}]]
       if {[llength $chosen] == $n} break
     }
-    if {[llength $chosen] < $n} { error "OT_HEI no free site within $radius um of $capture: [llength $chosen] of $n" }
+    # SIGN-S81 12-07: one end without a free site is that end's problem, not the pass's (2818 ends / 4236 pads were lost to one)
+    if {[llength $chosen] < $n} { puts "OT_HEI skip no_site capture $capture: [llength $chosen] of $n within $radius um"; incr skipped $n; continue }
     # remove removable filler under the chosen slots
     foreach s $chosen {
       lassign $s px ry ror
