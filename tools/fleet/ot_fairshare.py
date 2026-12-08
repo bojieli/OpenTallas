@@ -46,7 +46,7 @@ def fleet(ot_run=None):
                 return re.findall(r'"([\w.-]+)"', m.group(1))
         except OSError:
             pass
-    return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
+    return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]
 DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=900, mem_hold_gb=80, mem_release_gb=100, hub_hold_gb=120, hub_release_gb=150,
                 max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2, reserved=[], reserved_threads=96, mem_short_gb=200, small_wait_s=900, small_job_threads=8, small_job_mem_gb=24, small_share_threads=24,
                 resume_max=1, mem_resume_gb=80, hub_resume_gb=80, mem_pause_gb=60, hub_pause_gb=64, mem_min_running=8, mem_escape_gb=34, mem_pause_max=4, mem_paused_max=12, tiles_clean=[], priority=["drdfull_"],

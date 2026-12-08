@@ -23,7 +23,7 @@ import sys
 import time
 import zlib
 
-HOSTS = ("intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14")
+HOSTS = ("intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3")
 DIES = (("s81", "S81"), ("s81_head", "HEAD"), ("qwen_compute", "QC"), ("qwen_kvsys", "KV"), ("hbm", "HBM"))
 SETUP_LIMIT = -42.0
 RANK = {"none": 0, "synth": 1, "floorplan": 2, "place": 3, "cts": 4, "grt": 5, "route": 6, "signoff": 7}

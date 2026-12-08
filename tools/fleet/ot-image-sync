@@ -15,7 +15,7 @@ import sys
 
 TERMINATED = {"epyc3", "epyc4", "epyc5", "epyc6", "epyc11", "epyc12", "ot-epyc3", "ot-epyc4", "ot-epyc5", "ot-epyc6", "ot-epyc11", "ot-epyc12",
               "epyc1", "ot-epyc1", "ot-gold1", "ot-gold2"}
-LIVE_ORDER = ["epyc10", "epyc13", "epyc14", "epyc7", "epyc8", "epyc9"]
+LIVE_ORDER = ["epyc10", "epyc13", "epyc14", "intel3", "epyc7", "epyc8", "epyc9"]
 MIN_FREE_GB = float(os.environ.get("OT_IMAGE_SYNC_MIN_FREE_GB", "300"))
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15"]
 

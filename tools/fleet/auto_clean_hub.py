@@ -7,7 +7,7 @@ The hub cron alerts on stale completion and reports reclaimed space every four h
 usage: auto_clean_hub.py [--hosts h1,h2] [--report] [--dry]"""
 import concurrent.futures as cf, fcntl, json, os, re, subprocess, sys, time
 
-HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]   # TABLE-HYGIENE 12-05: intel1 / epyc2 terminated   # DISK 12-01: the hub runs the same timer and is watched like every live host
+HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]   # TABLE-HYGIENE 12-05: intel1 / epyc2 terminated   # DISK 12-01: the hub runs the same timer and is watched like every live host
 STATE = os.path.expanduser("~/.local/state/auto-clean")
 RT = "/srv/opentallas-scratch2/claude/rt/current/tools/fleet"
 REPORT_EVERY_S = 4 * 3600

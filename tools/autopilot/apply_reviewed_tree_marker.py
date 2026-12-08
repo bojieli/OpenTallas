@@ -28,7 +28,7 @@ def atomic(path, data):
     os.replace(tmp, path)
 
 
-FLEET_POOL = ("epyc10", "epyc13", "epyc14", "epyc7", "epyc8", "epyc9")
+FLEET_POOL = ("epyc10", "epyc13", "epyc14", "intel3", "epyc7", "epyc8", "epyc9")
 
 
 def old_tree_holders(old_src, pool, skip, run=None):

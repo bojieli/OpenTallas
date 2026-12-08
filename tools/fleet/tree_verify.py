@@ -10,7 +10,7 @@
   Run hourly from cron on the hub: `tree_verify.py restore`.  Stdlib only."""
 import argparse, json, os, shlex, subprocess, sys, time
 
-HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
+HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]
 ROOTS = ["/srv/opentallas-scratch2/claude", "/srv/opentallas-scratch3/claude", "/srv/opentallas-scratch/claude"]
 SCAN_PY = r'''
 import os, json, subprocess, sys

@@ -9,8 +9,8 @@ lane owner cancels its OWN client by exact PID (`kill PID` after `ps -o pid,cmd 
 Output: summary per pinned host (clients, requested GB, requested threads) and the TSV (host_of_client pid age_s pinned dir mem thr kind dir_hosts movable)."""
 import argparse, collections, shlex, subprocess, sys
 
-HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
-ALIAS = {"loved-redfish": "epyc7", "outgoing-giraffe": "epyc8", "renewed-glider": "epyc9", "civil-redfish": "epyc10", "mighty-parakeet": "epyc13", "exact-sole": "epyc14", "tolerant-swine": "intel2", "localhost": "intel2"}
+HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]
+ALIAS = {"loved-redfish": "epyc7", "outgoing-giraffe": "epyc8", "renewed-glider": "epyc9", "civil-redfish": "epyc10", "mighty-parakeet": "epyc13", "exact-sole": "epyc14", "helped-puma": "intel3", "tolerant-swine": "intel2", "localhost": "intel2"}
 REMOTE = ("ps -eo pid,etimes,args | grep -E '[o]t-run ' | grep -v -E 'ssh |bash -c|until |while '")
 
 

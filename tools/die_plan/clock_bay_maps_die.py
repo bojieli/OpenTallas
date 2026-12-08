@@ -27,7 +27,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-HOSTS = ("intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14")
+HOSTS = ("intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3")
 ROOT = "/srv/opentallas-scratch2/claude"
 STATE = Path.home() / ".local/state/fleet-viz"
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]

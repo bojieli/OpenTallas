@@ -56,7 +56,7 @@ import ot_store as OS  # noqa: E402
 AC = "ac"
 ENTRY_SCHEMA = "opentallas.ot_cas.ac_entry.v1"
 LOG = "log.jsonl"
-PEERS = tuple(h for h in os.environ.get("OT_CAS_PEERS", "intel1 intel2 epyc2 epyc7 epyc8 epyc9 epyc10 epyc13 epyc14").split() if h)
+PEERS = tuple(h for h in os.environ.get("OT_CAS_PEERS", "intel1 intel2 epyc2 epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3").split() if h)
 RETIRED = frozenset(("epyc3", "epyc4", "epyc5", "epyc6", "epyc11", "epyc12"))
 AC_TTL_H = float(os.environ.get("OT_CAS_AC_TTL_H", "96"))
 BUF = 1 << 20

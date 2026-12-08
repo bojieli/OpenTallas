@@ -15,7 +15,7 @@ import subprocess
 import sys
 import time
 
-HOSTS = ["epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel2"]   # live hosts only (epyc2 / intel1 terminated 12-05)
+HOSTS = ["epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3", "intel2"]   # live hosts only (epyc2 / intel1 terminated 12-05)
 LANE = "QC-PUB"
 HUB = "intel2"
 KW = "/home/ubuntu/coord/autopilot/kit_wave.json"

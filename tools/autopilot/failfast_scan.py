@@ -20,7 +20,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 RULES = os.path.join(HERE, "..", "..", "physical", "common_flow", "failfast_rules.py")
 HOSTSCAN = os.path.join(HERE, "failfast_hostscan.py")
-DEFAULT_HOSTS = "epyc7,epyc8,epyc9,epyc10,epyc13,epyc14"   # epyc4 terminated
+DEFAULT_HOSTS = "epyc7,epyc8,epyc9,epyc10,epyc13,epyc14,intel3"   # epyc4 terminated
 
 
 def payload():

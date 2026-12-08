@@ -5,7 +5,7 @@
 Called from `ot-tools-sync catchup` so a new host gets it with the first promotion.  Prints one line per host that needed it.  Stdlib only."""
 import argparse, shlex, subprocess, sys
 
-HOSTS = ["epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel2"]
+HOSTS = ["epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3", "intel2"]
 ROOT = "/srv/opentallas-scratch2/claude/mq-gate"
 PY = ROOT + "/venv/bin/python"
 

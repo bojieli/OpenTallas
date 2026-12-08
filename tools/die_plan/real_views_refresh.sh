@@ -4,7 +4,7 @@
 #   real_views_refresh.sh [EXPORT [HOST ...]]
 set -u; export PYTHONDONTWRITEBYTECODE=1
 H=$(cd "$(dirname "$0")" && pwd); E=${1:-$HOME/signed-export-1114}; shift $(( $# ? 1 : 0 ))
-hosts=${*:-intel2 intel1 epyc2 epyc7 epyc8 epyc9 epyc10 epyc13 epyc14}
+hosts=${*:-intel2 intel1 epyc2 epyc7 epyc8 epyc9 epyc10 epyc13 epyc14 intel3}
 S=${REAL_VIEWS_STORE:-$HOME/.local/state/real-views}; mkdir -p "$S"; rc=0
 exec 9>"$S/.refresh.lock"; flock -n 9 || exit 0
 for d in s81 s81_head qwen_compute qwen_kvsys; do

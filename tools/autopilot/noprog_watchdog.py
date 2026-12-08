@@ -50,7 +50,7 @@ def step_window(log):
     return WINDOW_S, False
 MIN_IMPROVE = 0.02
 HUB = os.environ.get("OT_HUB_NAME", "intel2")
-HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
+HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]
 STATE_DIR = os.path.expanduser(os.environ.get("NOPROG_DIR", "~/.local/state/noprog"))
 COORD = os.path.expanduser(os.environ.get("OT_COORD_DIR", "~/coord"))
 MAX_SAMPLES = 80
@@ -2444,7 +2444,7 @@ PLATEAU2_FALL = 0.05               # best violations fell >= 5 % in the window =
 PLATEAU2_LOW = 50                  # R2: flat and <= 50 = LOW (ECO-route at DRT end), flat and > 50 = DEAD
 PLATEAU2_ECO_MAX = 20              # R9 (QC-DRT-ECO-R2 11-26): at or under this many violations the kit is an ECO-route hand-off candidate; a silent log is a long stubborn-tile iteration, never DEAD
 ECO_HANDOFF_LIVE_FILE = "lanes/ECO-HANDOFF.live"    # COORD 11-26: absent = the ECO-HANDOFF line stays report-only; present = the watchdog arms one waiter per kit
-ECO_KIT_HOSTS = ("epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14")     # live kit hosts 12-05 (intel1 terminated; epyc9 back, owner: never pin)
+ECO_KIT_HOSTS = ("epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3")     # live kit hosts 12-05 (intel1 terminated; epyc9 back, owner: never pin)
 ECO_WAITER_DIR = "/srv/opentallas-scratch2/claude/QC-DRT-ECO"
 ECO_WAITER_SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "eco_handoff_waiter.sh")
 PLATEAU2_SILENT_H = 3.0            # R3: log silent this long while openroad burns CPU = no trend = DEAD

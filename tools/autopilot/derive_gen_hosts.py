@@ -11,7 +11,7 @@ import argparse, fcntl, json, os, shlex, shutil, subprocess, sys
 # hold the die trees and the ORFS images -- were never gen hosts; tree_hosts() then cut every stage list to gen_hosts (epyc7/epyc8/intel1) and no kit row could run on them.
 # Candidates now are every live build host; a host that does not hold the tree / image / room is dropped by the probes below, a host to keep out goes to derive_exclude_hosts.
 # OWNER 12-06: intel2 is for coordination.
-HOSTS = ("epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14")
+HOSTS = ("epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3")
 HASHFILE = ".src-manifest.sha256"
 HARD_FLOOR, MARGIN = 50, 20
 # COORD 11-17: ~/.local/opentallas-pdk-asap7 (the legacy PDK root ref_tile.py gen routes use) existed on intel1 and epyc2 only, so svc core routes failed on epyc8.  A host that lacks a required

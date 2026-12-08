@@ -14,7 +14,7 @@ A test run never reads the machine's files (PYTEST_CURRENT_TEST).  Stdlib only."
 import os
 
 DEFAULT_HUB = "intel2"
-DEFAULT_BUILD_HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
+DEFAULT_BUILD_HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]
 CONF_DIR = "~/.config/ot-hub"
 SSH = ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none"]
 

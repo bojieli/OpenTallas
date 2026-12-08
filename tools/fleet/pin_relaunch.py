@@ -12,8 +12,8 @@ environment (OT_LANE etc.) and same stdout file, without --hosts / --no-spill / 
 (--ledger), `--dry` only prints.  Nothing else is touched.  usage: pin_relaunch.py [--dry] [--ledger FILE] [--limit N]"""
 import argparse, json, os, re, shlex, subprocess, sys, time
 
-HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
-ALIAS = {"tolerant-swine": "intel2", "loved-redfish": "epyc7", "outgoing-giraffe": "epyc8", "renewed-glider": "epyc9", "civil-redfish": "epyc10", "mighty-parakeet": "epyc13", "exact-sole": "epyc14"}
+HOSTS = ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]
+ALIAS = {"tolerant-swine": "intel2", "loved-redfish": "epyc7", "outgoing-giraffe": "epyc8", "renewed-glider": "epyc9", "civil-redfish": "epyc10", "mighty-parakeet": "epyc13", "exact-sole": "epyc14", "helped-puma": "intel3"}
 
 REMOTE_COLLECT = r'''
 import os,json,socket,re

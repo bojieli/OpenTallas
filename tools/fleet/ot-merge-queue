@@ -124,7 +124,7 @@ WHOLE_TOPS = [x for x in os.environ.get("MQ_GATE_WHOLE_TOPS", "rtl").split(",") 
 # FLOW-HEALTH-1 11-16 (COORD): --needs names the script path: a host that does not hold /srv/.../mq-gate/ot-gate-remote (localhost, the hub) is skipped by
 # ot-run's NEEDS check instead of being picked (the clone of the intel2 mirror failed on localhost, exit 3) or refused for an undeclared script path
 GATE_SCRIPT = "/srv/opentallas-scratch2/claude/mq-gate/ot-gate-remote"
-GATE_BUILD_HOSTS = "epyc7,epyc8,epyc9,epyc10,epyc13,epyc14"
+GATE_BUILD_HOSTS = "epyc7,epyc8,epyc9,epyc10,epyc13,epyc14,intel3"
 # Candidate and failing-baseline worktrees can coexist; an expanded baseline checkout used about 45 GB on epyc8.
 GATE_REMOTE = os.environ.get("MQ_GATE_REMOTE", f"ot-run --mem 48 --threads 16 --disk 60 --hosts {GATE_BUILD_HOSTS} --needs {GATE_SCRIPT} --dir "
                              f"/srv/opentallas-scratch2/claude/mq-gate -- bash {GATE_SCRIPT} "

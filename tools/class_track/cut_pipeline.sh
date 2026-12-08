@@ -11,7 +11,7 @@ S2=/srv/opentallas-scratch2/claude; B=$S2/CLASS-TRACK; T=$B/wt/tools/class_track
 TAG=$(echo "$LABEL" | tr -c 'A-Za-z0-9' '_'); D=$B/cut_$TAG; mkdir -p $D/pre; cd $D
 python3 -I $T/class_track.py plans --kit-wave $C/autopilot/kit_wave.json > live_plans.tsv
 CK="FP-FLOORPLAN,LEG405-ZERO,TAP-LOAD,RELAY-SEAT,RAW-RESET-TO-PORT,LAND-REACH"
-HOSTS=intel1,epyc7,epyc8,epyc10,epyc13,epyc14
+HOSTS=intel1,epyc7,epyc8,epyc10,epyc13,epyc14,intel3
 tail -n +2 live_plans.tsv | while IFS=$'\t' read die plan tree asb bind; do
   d=$(echo $die | tr A-Z a-z); [ "$plan" = "-" ] && continue
   A=$asb; [ "$A" = "-" ] && A=-

@@ -8,7 +8,7 @@ Hosts: the live build hosts epyc7/8/9/10/13 (fleet mean) and the hub intel2 (rep
 Files (hub): ~/coord/lanes/UTIL-HOURLY.tsv, ~/coord/lanes/posts/FLEET-UTIL.md, ~/coord/lanes/FLEET-UTIL-FLAG.txt (exists only while flagged)."""
 import argparse, os, re, subprocess, sys, time
 
-BUILD = ["epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
+BUILD = ["epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]
 HUB = "intel2"
 L = os.path.expanduser(os.environ.get("FLEET_UTIL_LANES", "~/coord/lanes"))
 SAR = ("LC_ALL=C; f=/var/log/sysstat/sa$(date +%d); s=$(date -d '-60 min' +%H:%M:%S); "

@@ -20,7 +20,7 @@ import pin_relaunch as PR
 import ot_fanout as OF
 
 KILL = os.path.expanduser("~/coord/policy/repick.off")
-ORDER = ["epyc7", "epyc10", "intel2", "epyc9", "epyc8", "epyc13", "epyc14"]
+ORDER = ["epyc7", "epyc10", "intel2", "epyc9", "epyc8", "epyc13", "epyc14", "intel3"]
 STATUS_NAME = {"localhost": "intel2"}
 
 
@@ -74,7 +74,7 @@ def du_gb(host, d):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dry", action="store_true"); ap.add_argument("--max-moves", type=int, default=4); ap.add_argument("--min-wait-s", type=int, default=600)
-    ap.add_argument("--max-gb", type=float, default=5.0); ap.add_argument("--sources", default="epyc8,epyc9,epyc13,epyc10,epyc14")
+    ap.add_argument("--max-gb", type=float, default=5.0); ap.add_argument("--sources", default="epyc8,epyc9,epyc13,epyc10,epyc14,intel3")
     ap.add_argument("--ledger", default=os.path.expanduser("~/coord/lanes/QUEUE-REPICK-LEDGER.tsv"))
     a = ap.parse_args(argv)
     if kill_switch():
