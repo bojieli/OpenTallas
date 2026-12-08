@@ -3787,6 +3787,14 @@ def main():
     _ew = emit_mem_refusal(os.environ.get("OT_RUN_PLAN_JOB", ""), a[1:], mem)
     if _ew:
         not_run(_ew)
+    try:     # OWNER 12-08 (ASAP7+4): a block build with MAX_ROUTING_LAYER M12 or above is not admitted
+        import ot_m12_hold as _M12
+        _mw = _M12.refusal(d, cmd, [h for h in hosts if hosts is not HOSTS],
+                                          die=os.environ.get("OT_RUN_PRIO_ENV", "").startswith(("OT_HEAVY_PRIO=die", "OT_HEAVY_PRIO=plan")))
+    except Exception:
+        _mw = ""
+    if _mw:
+        not_run(_mw)
     try:     # P-LAUNCH-SETUP-FAIL (COORD 2.12): a literal $PWD / ${...} in --dir or a path argument, and the repeat guard
         import ot_setup_repeat as _SR
         _uv = _SR.unexpanded_var(d, cmd)

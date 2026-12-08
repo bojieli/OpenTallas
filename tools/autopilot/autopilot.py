@@ -3021,6 +3021,24 @@ def private_build_of(j, ps=None):
     return 0
 
 
+def layer_held(j):
+    """OWNER 12-08: no new or restarted block build up to M10 or above until the 124 nm tech is promoted (ot_m12_hold).  The
+    answer is kept on the job so the kit is read once per threshold"""
+    try:
+        sys.path.insert(0, str(HERE.parent / "fleet"))
+        import ot_m12_hold as H
+        key = H.hold_from()
+        seen = j.get("layer_hold") or {}
+        if seen.get("from") != key:
+            why = H.refusal(j["path"], ["run_kit.sh"], [j.get("host")] if j.get("host") else [])
+            j["layer_hold"] = seen = {"from": key, "why": why}
+            if why:
+                log(f"SUBMIT-HELD {j['id']} {j.get('die')}/{j.get('type')}: {why}")
+        return bool(seen.get("why"))
+    except (ImportError, OSError, KeyError):
+        return False
+
+
 def submit(st, j, attempt_note=""):
     if not DRY and j.get("goal") == "route" and (pid := private_build_of(j)):
         log(f"SUBMIT-HELD {j['id']} {j.get('die')}/{j.get('type')}: another live client (pid {pid}) already builds this unit")
@@ -3028,6 +3046,8 @@ def submit(st, j, attempt_note=""):
     if attempt_note and (event := queued_wave_event(j)):
         if hold_wave_submission(st, j, wave_review_snapshot(), event):
             return
+    if not DRY and layer_held(j):
+        return
     n = j.get("attempts", 0) + 1
     unit = f"ap-{j['id']}-a{n}"
     logf = AP_DIR / "jobs" / j["id"] / f"a{n}.log"
