@@ -40,6 +40,11 @@ class T(unittest.TestCase):
         r = G.judge(nets, provisional={"rraw_hg"})
         self.assertEqual((r["verdict"], r["counts"]["provisional"]), ("PASS", 1))
 
+    def test_forwarded_clock_uses_slew_table(self):
+        self.assertEqual(self.judge(landing_cland_clk__a=[(600, "M9")])["verdict"], "FAIL")
+        self.assertEqual(self.judge(w_data=[(600, "M9")])["verdict"], "PASS")
+        self.assertEqual(self.judge(landing_cland_clk__a=[(480, "M9")])["verdict"], "PASS")
+
     def test_no_signal_net_is_not_a_pass(self):
         self.assertEqual(self.judge(ck_b1=[(10, "M5")])["verdict"], "NONE")
 

@@ -5,6 +5,7 @@ G0 checks planned lanes only; it cannot see the wires the die route actually nee
 M5 / M7 with G0 reach 0 over).  This gate reads the die global-route guide and fails closed.
   used(net) = sum over layers of routed length / reach(layer); FAIL when used > 1.  A layer without a reach value counts at the
   smallest listed reach.  Defaults = the plan reach table (results/arch/die_reach_m89_1022.json): M2-M7 405 um, M8 1001, M9 1013.
+Forwarded clocks (nets *cland_clk*) use the unbuffered-slew table: M2-M7 400 um, M8-M10 500 um.
 Not judged here (counted and printed): die clock nets (ck_*), die reset nets (own gate), provisional boundary ports (pst_*, *rst_start_raw*, and every name in --provisional:
 no wire is designed yet; they are listed as OPEN, never as passing).  Exit 0 PASS, 1 FAIL, 2 no signal net."""
 import argparse
@@ -16,6 +17,10 @@ import sys
 REACH = {"M2": 405.0, "M3": 405.0, "M4": 405.0, "M5": 405.0, "M6": 405.0, "M7": 405.0, "M8": 1001.2, "M9": 1012.8}
 RESET = re.compile(r"^rstw?_|(^|_)a?rst_n|_rst_o_|^arst")
 PROVISIONAL = re.compile(r"^pst_|rst_start_raw")
+FWD_CLOCK = re.compile(r"cland_(mon_)?clk|^fclk_")
+# source-forwarded clocks: unbuffered receiver slew, not data reach (KV-AREA-SYSIO 12-08, OpenSTA SS, BUFx12 -> BUFx4: M7 400 um 240 ps,
+# M9 500 um 268 ps, library max transition 320 ps)
+CLOCK_REACH = {"M2": 400.0, "M3": 400.0, "M4": 400.0, "M5": 400.0, "M6": 400.0, "M7": 400.0, "M8": 500.0, "M9": 500.0, "M10": 500.0}
 
 
 def read_guide(lines):
@@ -53,7 +58,11 @@ def judge(nets, reach=REACH, provisional=()):
         counts[k] += 1
         if k != "signal":
             continue
-        used = sum(v / reach.get(l, low) for l, v in layers.items())
+        if FWD_CLOCK.search(n):
+            counts["forwarded_clock"] += 1
+            used = sum(v / CLOCK_REACH.get(l, 400.0) for l, v in layers.items())
+        else:
+            used = sum(v / reach.get(l, low) for l, v in layers.items())
         if used > 1.0 + 1e-9:
             over.append((used, sum(layers.values()), n, dict(layers)))
     over.sort(reverse=True)
