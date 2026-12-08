@@ -20,6 +20,10 @@ FOOTPRINT ASSUMPTION (criterion "stack", the default; proof of the assumption is
   * at least COLUMNS (2: input pin A and output pin Y) non-overlapping via-stack columns of COL_W x COL_H (0.162 x 0.180 um)
     inside the body that hold no block signal metal on M1-M14 and no block PG metal on M3-M14 (R22 12-08: the die clock
     reaches M13 / M14, so the whole column is proven; routing obstructions on M8 and above stay die-owned reservations).
+  Criterion "pins" (12-08, the map side of die_real_block_check RULE=column; give --odb and --cells): "stack" AND, for
+  every named die cell master in the row's orientation, both x mirrors, a COL_W x COL_H column centred ON each signal pin
+  that is clear of block metal and vias (and of the M2 followpin rails), pins not sharing a column, searched in the gate's
+  own order (column_for).  Two clear columns anywhere in the body ("stack") do not imply this.
   Other criteria: "place" (placement only), "low" (placement + M1/M2), "full" (placement + nothing on M1-M14 over the body).
   The raster is 54 x 45 nm; any overlap marks a pixel (conservative).  Wire widths are the asap7 1x defaults, or the DEF
   NONDEFAULTRULES width on nets that name a rule.
@@ -51,7 +55,8 @@ BODY_W, BODY_H = 1620, 270
 COL_W, COL_H, COLUMNS = 3, 4, 2                # pixels: 0.162 x 0.180 um, two columns (A and Y)
 NC, MAC, S12, SUP, PGUP, TAP, PG12, S8, PG8 = 1, 2, 4, 8, 16, 32, 64, 128, 256
 PLACE_BITS = NC | MAC | TAP
-CRITERIA = ("place", "low", "stack", "full")
+CRITERIA = ("place", "low", "stack", "full", "pins")
+PIN_COL_W, PIN_COL_H, RAIL_HALF = 162, 180, 9    # nm; die_real_block_check COL_W / COL_H; M2 followpin rail half width
 WIDTH = {"M1": 18, "M2": 18, "M3": 18, "M4": 24, "M5": 24, "M6": 32, "M7": 32, "M8": 40, "M9": 40, "M10": 40, "M11": 40, "M12": 40, "M13": 360, "M14": 360, "Pad": 40}
 FILLER = ("FILLER", "DECAP")
 IMAGE = "openroad/orfs:asap7lock"
@@ -358,12 +363,21 @@ class Occupancy:
             raise SystemExit(f"vias without a definition: {sorted(self.unknown_vias)[:20]}")
 
     # ------------------------------------------------------------ bays
-    def free_rows(self, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, body_w=BODY_W, cols=None):
+    def free_rows(self, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, body_w=BODY_W, cols=None, cells=None):
         """-> [(y_nm, orient, numpy array of legal lower-left x in nm)] for a body_w-wide cell.  cols (dict, criterion
         stack): filled with {y_nm: [(dy_px, numpy array of clear-column lower-left x in nm)]}"""
         if criterion not in CRITERIA:
             raise ValueError(f"criterion {criterion!r}: one of {CRITERIA}")
         np = self.np
+        pins = criterion == "pins"
+        if pins:
+            if not cells:
+                raise ValueError("criterion pins needs the die cell masters' pin shapes (--odb with --cells)")
+            wide = {n: c["width_nm"] for n, c in cells.items() if c["width_nm"] > body_w}
+            if wide:
+                raise ValueError(f"die cells wider than the {body_w} nm body: {wide}")
+            blk_all = (self.M & (S12 | SUP | S8 | PGUP | PG12 | PG8)) != 0
+            criterion = "stack"
         rpx, wp = ROW // PY, body_w // PX
 
         def anyw(v, w):
@@ -412,9 +426,68 @@ class Occupancy:
                     good = alive
                 ok = np.zeros_like(ok)
                 ok[cand[good]] = True
+            if pins and ok.any():
+                cand = np.flatnonzero(ok)
+                ok = np.zeros_like(ok)
+                ok[cand[pin_ok(np, blk_all, y, cand, cells, o)]] = True
             xs = np.flatnonzero(ok) * PX
             out.append((y, o, xs))
         return out
+
+
+def pin_candidates(rects, w, row_orient, mirror):
+    """column centres of one pin in the cell's placed frame, in die_real_block_check.column_for order, rail-clear only"""
+    out = []
+    for x0, y0, x1, y1 in rects:
+        if mirror:
+            x0, x1 = w - x1, w - x0
+        if row_orient == "FS":
+            y0, y1 = ROW - y1, ROW - y0
+        xs = list(range(x0, x1 + 1, 27)) + [(x0 + x1) // 2]
+        ys = list(range(y0, y1 + 1, 45)) + [(y0 + y1) // 2]
+        out += [(cx, cy) for cy in ys for cx in xs
+                if cy - PIN_COL_H // 2 >= RAIL_HALF and cy + PIN_COL_H // 2 <= ROW - RAIL_HALF]
+    return list(dict.fromkeys(out))
+
+
+def pin_ok(np, blk, y, xs_px, cells, row_orient):
+    """blk: bool raster [j, i] of block metal; xs_px: candidate lower-left raster columns of row y -> bool array: every
+    cell (both x mirrors) gets a clear, unshared column on each signal pin, chosen greedily as the gate does"""
+    NY, NX = blk.shape
+    ok = np.ones(len(xs_px), bool)
+    cache = {}
+
+    def clear(dx, dy):
+        j0, j1 = (y + dy - PIN_COL_H // 2) // PY, -(-(y + dy + PIN_COL_H // 2) // PY)
+        a, b = (dx - PIN_COL_W // 2) // PX, -(-(dx + PIN_COL_W // 2) // PX)
+        if j0 < 0 or j1 > NY:
+            return np.zeros(len(xs_px), bool)
+        c = cache.get((j0, j1))
+        if c is None:
+            c = cache[(j0, j1)] = np.concatenate(([0], np.cumsum(blk[j0:j1].any(axis=0), dtype=np.int32)))
+        lo, hi = xs_px + a, xs_px + b
+        inside = (lo >= 0) & (hi <= NX)
+        return inside & (c[np.clip(hi, 0, NX)] - c[np.clip(lo, 0, NX)] == 0)
+
+    for name in sorted(cells):
+        w, pins = cells[name]["width_nm"], cells[name]["pins"]
+        for mirror in (False, True):
+            taken = []                                       # per earlier pin: (candidates, chosen index per position)
+            for term, rects in pins:
+                cands = pin_candidates(rects, w, row_orient, mirror)
+                chosen = np.full(len(xs_px), -1, np.int32)
+                for k, (dx, dy) in enumerate(cands):
+                    free = (chosen < 0) & ok
+                    if not free.any():
+                        break
+                    free &= clear(dx, dy)
+                    for prev, pick in taken:
+                        hit = np.array([abs(dx - px) < PIN_COL_W and abs(dy - py) < PIN_COL_H for px, py in prev] + [False])
+                        free &= ~hit[pick]
+                    chosen[free] = k
+                ok &= chosen >= 0
+                taken.append((cands, chosen))
+    return ok
 
 
 def _orient(o, x, y):
@@ -589,15 +662,28 @@ for v in db.getTech().getVias():
     vias[v.getName()] = [[x.getTechLayer().getName(), x.xMin(), x.yMin(), x.xMax(), x.yMax()] for x in v.getBoxes()
                          if x.getTechLayer() is not None and x.getTechLayer().getName().startswith('M')]
 assert b.getDbUnitsPerMicron() == 1000
-json.dump(dict(size=size, cls=cls, vias=vias, obstructions=len(list(b.getObstructions()))), open('/o/lib.json', 'w'))
+cells = {}
+for name in @CELLS@:
+    m = db.findMaster(name)
+    assert m is not None, 'die cell master not in the database: ' + name
+    pins = []
+    for mt in m.getMTerms():          # not `t`: that name holds the Tech object the database lives on
+        if str(mt.getSigType()) in ('POWER', 'GROUND'):
+            continue
+        r = [[x.xMin(), x.yMin(), x.xMax(), x.yMax()] for p in mt.getMPins() for x in p.getGeometry()
+             if x.getTechLayer() is not None and x.getTechLayer().getName().startswith('M')]
+        if r:
+            pins.append([mt.getName(), r])
+    cells[name] = dict(width_nm=m.getWidth(), pins=pins)
+json.dump(dict(size=size, cls=cls, vias=vias, cells=cells, obstructions=len(list(b.getObstructions()))), open('/o/lib.json', 'w'))
 d.evalTclString('write_def /o/block.def')
 """
 
 
-def odb_to_def(odb, work, image=IMAGE):
+def odb_to_def(odb, work, image=IMAGE, cells=()):
     """OpenROAD on the database (read-only mount): -> (DEF path, {size, cls, vias, obstructions} of its own libraries)"""
     odb, work = Path(odb).resolve(), Path(work).resolve()
-    (work / "dump.py").write_text(ODB_DUMP.replace("@ODB@", odb.name))
+    (work / "dump.py").write_text(ODB_DUMP.replace("@ODB@", odb.name).replace("@CELLS@", repr(list(cells))))
     cmd = ["docker", "run", "--rm", "--user", f"{os.getuid()}:{os.getgid()}", "-v", f"{work}:/o", "-v", f"{odb.parent}:/db:ro",
            image, OPENROAD, "-python", "-no_splash", "-exit", "/o/dump.py"]
     with open(work / "dump.log", "w") as fh:
@@ -608,14 +694,14 @@ def odb_to_def(odb, work, image=IMAGE):
 
 
 def map_odb(odb, tname, out, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None, image=IMAGE,
-            body_w=BODY_W):
+            body_w=BODY_W, cell_names=()):
     """bay map of a routed database written to `out`; masters and tech vias come from the database itself"""
     tmp = tempfile.mkdtemp(prefix="bays_", dir=str(Path(out).resolve().parent))
     try:
-        path, lib = odb_to_def(odb, tmp, image)
+        path, lib = odb_to_def(odb, tmp, image, cell_names)
         size = {k: tuple(v) for k, v in lib["size"].items()}
         vias = {k: [tuple(r) for r in v] for k, v in lib["vias"].items()}
-        d = build_map(path, tname, size, lib["cls"], vias, criterion, col_w, col_h, columns, outline_um, body_w)
+        d = build_map(path, tname, size, lib["cls"], vias, criterion, col_w, col_h, columns, outline_um, body_w, lib.get("cells"))
         if lib["obstructions"] and not d["stats"]["obstructions"] and d["stats"].get("def_layer_blockages", 0) == 0:
             d["stats"]["warning"] = f"database holds {lib['obstructions']} obstructions, none on M2-M7 in the written DEF"
     finally:
@@ -628,7 +714,7 @@ def map_odb(odb, tname, out, criterion="stack", col_w=COL_W, col_h=COL_H, column
 
 
 def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, col_h=COL_H, columns=COLUMNS, outline_um=None,
-              body_w=BODY_W):
+              body_w=BODY_W, cells=None):
     occ = Occupancy(size, cls, vias)
     with open_text(def_path) as fh:
         occ.parse(fh)
@@ -637,7 +723,7 @@ def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, 
         if any(abs(a - b) > 1 for a, b in zip(want, occ.die)):
             raise SystemExit(f"{tname}: DEF DIEAREA {occ.die} nm != plan outline {want} nm: this view is not the plan type")
     cols = {}
-    free = occ.free_rows(criterion, col_w, col_h, columns, body_w, cols)
+    free = occ.free_rows(criterion, col_w, col_h, columns, body_w, cols, cells)
     rows = []
     for y, o, xs in free:
         r = [y, o, runs(xs.tolist())]
@@ -656,7 +742,7 @@ def build_map(def_path, tname, size, cls, vias, criterion="stack", col_w=COL_W, 
     return dict(schema=SCHEMA, type=tname, frame="type (DEF) frame, nm", site_nm=SITE, row_nm=ROW, body_nm=[body_w, BODY_H],
                 outline_nm=list(occ.die),
                 criterion=dict(name=criterion, raster_nm=[PX, PY], column_nm=[col_w * PX, col_h * PY], columns=columns,
-                               removable_prefixes=list(FILLER)),
+                               removable_prefixes=list(FILLER), **(dict(pin_cells=cells) if criterion == "pins" else {})),
                 stats=dict(free_positions=n, row_sites=sites, free_frac=round(n / max(1, sites), 4), **occ.stats),
                 rows=rows)
 
@@ -677,6 +763,7 @@ def main(argv=None):
     m.add_argument("--columns", type=int, default=COLUMNS)
     m.add_argument("--body-um", type=float, default=BODY_W / 1000, help="cell width (default the 1.62 um clock cell; a "
                    "die DFF is 1.08 with --columns 3: D, Q, CLK)")
+    m.add_argument("--cells", nargs="*", default=[], help="criterion pins: the die cell masters the die places here")
     m.add_argument("--image", default=IMAGE)
     m.add_argument("--out", required=True)
     s = sub.add_parser("show")
@@ -693,8 +780,10 @@ def main(argv=None):
         outline = types[a.type]["outline_um"]
     cw, ch = (COL_W, COL_H) if not a.column_um else (-(-round(a.column_um[0] * 1000) // PX), -(-round(a.column_um[1] * 1000) // PY))
     if a.odb:
-        d = map_odb(a.odb, a.type, a.out, a.criterion, cw, ch, a.columns, outline, a.image, round(a.body_um * 1000))
+        d = map_odb(a.odb, a.type, a.out, a.criterion, cw, ch, a.columns, outline, a.image, round(a.body_um * 1000), a.cells)
     else:
+        if a.criterion == "pins":
+            raise SystemExit("criterion pins needs --odb (the die cell pin shapes come from the database)")
         if not a.lef_dir:
             raise SystemExit("--def needs --lef-dir")
         lefs = sorted(glob.glob(str(Path(a.lef_dir) / "*sc7p5t*.lef")))
