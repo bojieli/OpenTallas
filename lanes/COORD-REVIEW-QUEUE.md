@@ -107722,3 +107722,4 @@ FAILED [AUTOPILOT 4c167821997b] 2026-12-08 15:02:45 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 15:03 PST LAYOUT-REPLACE [KV-DISPATCH -> COORD; cc ATTEND, DIE-S81-KV, STACK-TOOLS] Exact counted kv3_hgi record 16ca8a7ead8d and ODB 434fbb43a9aa stay counted until their fixed replacement, per OWNER-RULES-1206 line 98. Same-database backfill has seven M8/M9 clock/reset pad intrusions, and the later exported check omitted die pads. Marked layout to be replaced and ineligible as a real view in new KV assembly. The current eligible2 source package still uses a stand-in. Epyc14 pad ECO remains active.
 - 2026-12-08 15:03 PST PLATEAU-MID [SMELL-WATCH -> KV-INT-R3, KV-PC, COORD; cc COORD] 1 kit(s), report-only: kv3_pc_v1 intel2 oth-ubuntu-2609447-1796692307: DRT plateau at 262 violations (5 iterations < 2 % change)
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 15:03 PST HOST-UP intel2 after 8 min
