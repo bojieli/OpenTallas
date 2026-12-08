@@ -445,6 +445,23 @@ def test_clock_pairs_reuse_the_same_database_signoff_spefs(tmp_path, monkeypatch
     assert "SPEF=eco/base/6_final.spef" in (out / "spec").read_text()
 
 
+def test_clock_pair_frame_uses_the_ff_overlay_only_when_signoff_read_it(tmp_path):
+    kit = tmp_path / "kit"
+    so = kit / "signoff"
+    golden = so / "tt/sdcdir/golden.sdc"
+    overlay = so / "ff/sdcdir/core_taps_ff.sdc"
+    for f in (golden, overlay):
+        f.parent.mkdir(parents=True)
+        f.write_text("candidate SDC")
+    session = so / "ff/session.tcl"
+    session.write_text("read_sdc /sdc/golden.sdc\n# read_sdc /sdc/core_taps_ff.sdc\n")
+    assert S2.pair_sdc_frame(kit, so) == {"SDC": golden.relative_to(kit)}
+    session.write_text("read_sdc /sdc/golden.sdc\nread_sdc /sdc/core_taps_ff.sdc\n")
+    assert S2.pair_sdc_frame(kit, so) == {
+        "SDC": golden.relative_to(kit), "CR_OVERLAY": overlay.relative_to(kit),
+    }
+
+
 def test_tcl_final_trim_replaces_the_fatal_overshoot():
     s = TCL.read_text()
     assert "S2_OVERSHOOT_LEFT" not in s and "final trim" in s and "min_exceeds $nmin over $nover" in s
