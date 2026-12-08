@@ -133,6 +133,35 @@ def stale(row):
     return bool(row.get("unread") or row["lef_only"] or row["lib_only"] or row["moved"] or row["own_only"] or row["size_differs"])
 
 
+def repair_cfg7_clock_port(text):
+    """Remove the blanket M5 port that overlaps a different net in the routed CFG7 child.
+
+    Only rewrite the staged abstract when the genuine child clock port is still present.
+    """
+    macro = _macro_span(text, "ot_s81_cfg7_seq_bfp")
+    if macro is None:
+        return text
+    clock = next((pin for pin in _PIN.finditer(text[macro[0]:macro[1]]) if pin[2] == "clk[0]"), None)
+    if clock is None:
+        return text
+    ports = re.finditer(r"^[ \t]*PORT[ \t]*\n(.*?)^[ \t]*END[ \t]*(?:\n|$)", clock[3], re.M | re.S)
+    port_geometry = {}
+    for port in ports:
+        shape = re.fullmatch(
+            r"\s*LAYER\s+M5\s*;\s*RECT\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*;\s*",
+            port[1],
+        )
+        if shape:
+            port_geometry.setdefault(tuple(map(float, shape.groups())), []).append(port)
+    real = port_geometry.get((15.108, 30.0, 15.156, 30.48), [])
+    invalid = port_geometry.get((4.464, 29.365, 15.96, 30.899), [])
+    if len(real) != 1 or len(invalid) != 1:
+        return text
+    offset = macro[0] + clock.start(3)
+    false_port = invalid[0]
+    return text[:offset + false_port.start()] + text[offset + false_port.end():]
+
+
 def _own_text(lef, lib, resolve):
     own = resolve(own_lef_path(lib))
     if not own.is_file():
@@ -156,14 +185,21 @@ def stage_kit_macros(kd, macros, resolve, prune=True, log=print):
         try:
             staged = Path(kd) / "macros" / resolve(lef).name
             text = staged.read_text(errors="replace")
+            actions = []
+            if mod == "ot_s81_cfg7_seq_bfp":
+                repaired = repair_cfg7_clock_port(text)
+                if repaired != text:
+                    staged.write_text(repaired)
+                    text = repaired
+                    actions.append("removed false cfg7 clock port")
             row = compare(text, resolve(lib), _own_text(lef, lib, resolve))
-            action = "none"
             keep = lib_view(resolve(lib))[1]
             if prune and row["lef_only"] and keep and not _has_own(lib, resolve):
                 new, removed = prune_lef_text(text, row["cell"], keep)
                 if removed:
                     staged.write_text(new)
-                    action = f"pruned {len(removed)} LEF-only pins"
+                    actions.append(f"pruned {len(removed)} LEF-only pins")
+            action = ", ".join(actions) or "none"
         except Exception as e:  # noqa: BLE001 - advisory: never stop a gen
             log("OT_VIEW_LEF " + json.dumps(dict(module=mod, lef=str(lef), lib=str(lib), error=f"{type(e).__name__}: {e}")))
             continue

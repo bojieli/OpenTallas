@@ -228,5 +228,36 @@ class Plan(Base):
             self.run_move("nope")
 
 
+
+class Cfg7(Base):
+    def test_removes_only_the_false_port_from_the_staged_view(self):
+        master = "ot_s81_cfg7_seq_bfp"
+        false_port = "    PORT\n      LAYER M5 ;\n        RECT 4.464 29.365 15.96 30.899 ;\n    END\n"
+        clock = (
+            "  PIN clk[0]\n    DIRECTION INPUT ;\n    USE SIGNAL ;\n"
+            "    PORT\n      LAYER M5 ;\n        RECT 15.108 30 15.156 30.4800 ;\n    END\n"
+            "  END clk[0]\n"
+        )
+        original = lef(master, NARROW + [clock.replace("  END clk[0]", false_port + "  END clk[0]")])
+        lef_rel = self.put(f"views/{master}.lef", original)
+        lib_rel = self.put(f"views/{master}_tt.lib", lib(master, scalars=("ck", "clk[0]")))
+        staged = self.kd / "macros" / f"{master}.lef"
+        staged.write_text(original)
+        macros = [("u", master, lef_rel, lib_rel, 0, 0, "R0")]
+
+        results = V.stage_kit_macros(self.kd, macros, self.resolve, prune=False, log=self.lines.append)
+
+        expected = original.replace(false_port, "")
+        self.assertEqual(results[0][2], "removed false cfg7 clock port")
+        self.assertEqual(staged.read_text(), expected)
+        self.assertEqual((self.d / lef_rel).read_text(), original)
+        self.assertEqual(V.repair_cfg7_clock_port(expected), expected)
+        other = original.replace(master, "other")
+        self.assertEqual(V.repair_cfg7_clock_port(other), other)
+        no_real_port = original.replace("RECT 15.108 30 15.156 30.4800", "RECT 1 2 3 4")
+        self.assertEqual(V.repair_cfg7_clock_port(no_real_port), no_real_port)
+
+
+
 if __name__ == "__main__":
     unittest.main()
