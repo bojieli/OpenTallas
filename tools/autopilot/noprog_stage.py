@@ -62,7 +62,7 @@ POST_LANE = os.environ.get("NOPROG_POST_LANE", "NOPROG-FIX-1115")
 WATCHDOG_NOTE = ("this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, "
                  "per-host log ~/.local/state/noprog/actions.jsonl")
 LIB = "~/.local/lib/noprog"
-CLASSES = ["NO-PROGRESS", "PLATEAU", "SLOW", "PROGRESSING"]
+CLASSES = ["NO-PROGRESS", "PLATEAU", "SLOW", "PROGRESSING", "PAUSED"]
 
 # ---------------------------------------------------------------- stage kinds (pure)
 KIND_BY_NAME = [
@@ -314,7 +314,8 @@ def scan(now=None, probe_s=4):
         stage = "lec" if kind == "lec" else (os.path.basename(log).replace(".tmp.log", "").replace(".log", "") if log else "-")
         cg, cpu_a = cg0[c["Id"]]
         row = {"host": host, "container": name, "type": W.base_type(name), "kit": kit, "stage": stage, "kind": kind,
-               "job_h": round((now - started) / 3600, 1), "gb": round(W.mem_gb(cg), 1), "_cg": cg, "_cpu0": cpu_a}
+               "job_h": round((now - started) / 3600, 1), "gb": round(W.mem_gb(cg), 1), "_cg": cg, "_cpu0": cpu_a,
+               "_docker_paused": c["State"].get("Paused", False)}
         if not log and not lec_mt:
             row.update(stage_h=0.0, _ctx=("nolog", now - started))
             rows.append(row)
@@ -346,7 +347,11 @@ def scan(now=None, probe_s=4):
                 cores = round((c1 - c0) / 1e6 / max(t1 - t_probe, 1e-3), 2)
         r["cores_now"] = cores
         ctx = r.pop("_ctx", None)
-        if ctx and ctx[0] == "nolog":
+        if r.pop("_docker_paused", False):
+            r.update(cls="PAUSED", evidence="Docker reports the container paused")
+        elif W.cgroup_frozen(cg):
+            r.update(cls="PAUSED", evidence="container cgroup is frozen")
+        elif ctx and ctx[0] == "nolog":
             r["cls"], r["evidence"] = classify_nolog(ctx[1], cores)
         elif ctx:
             kind, res, anchors, mt, started, exact, lec_mt = ctx
@@ -376,7 +381,8 @@ def summary(rows, stamp, missing):
     n = {c: sum(1 for r in rows if r["cls"] == c) for c in CLASSES}
     bad = sorted((r for r in rows if r["cls"] == "NO-PROGRESS"), key=lambda r: -float(r.get("stage_h") or 0))
     head = (f"STATE [{POST_LANE} -> COORD] NOPROG hourly {stamp}: {len(rows)} running jobs, PROGRESSING {n['PROGRESSING']}, "
-            f"PLATEAU {n['PLATEAU']}, SLOW {n['SLOW']}, NO-PROGRESS {n['NO-PROGRESS']} ({WATCHDOG_NOTE}); table lanes/NOPROG.tsv")
+            f"PLATEAU {n['PLATEAU']}, SLOW {n['SLOW']}, NO-PROGRESS {n['NO-PROGRESS']}, PAUSED {n['PAUSED']} "
+            f"({WATCHDOG_NOTE}); table lanes/NOPROG.tsv")
     if missing:
         head += f"; hosts without report {missing}"
     lines = [head]

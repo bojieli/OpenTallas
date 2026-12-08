@@ -244,6 +244,34 @@ def row(cls, host="epyc2", stage="5_1_grt", stage_h=13.0, ev="e"):
             "cores_now": 1.0, "gb": 5.0, "container": f"c-{cls}-{host}", "evidence": ev}
 
 
+def test_scan_reports_actual_pause_instead_of_hung(tmp_path, monkeypatch):
+    inspections = []
+    for pid, name, paused, frozen in ((1, "docker-paused", True, False), (2, "scope-frozen", False, True),
+                                      (3, "idle", False, False)):
+        cg = tmp_path / str(pid)
+        cg.mkdir()
+        (cg / "cgroup.events").write_text(f"populated 1\nfrozen {int(frozen)}\n")
+        (cg / "cpu.stat").write_text("usage_usec 0\n")
+        inspections.append({
+            "Id": str(pid),
+            "Name": name,
+            "State": {"Pid": pid, "Paused": paused, "StartedAt": "2001-09-07T01:00:00Z"},
+            "Config": {},
+            "Mounts": [],
+        })
+    monkeypatch.setattr(ns, "STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(ns.W, "sh", lambda *args: "1 2 3" if args[1] == "ps" else json.dumps(inspections))
+    monkeypatch.setattr(ns.W, "scopes", lambda: {})
+    monkeypatch.setattr(ns.W, "cgroup_dir", lambda pid: str(tmp_path / str(pid)))
+    monkeypatch.setattr(ns.W, "candidate_logs", lambda *args: (None, 0.0))
+
+    rows = {r["container"]: r for r in ns.scan(now=NOW, probe_s=0)}
+    assert rows["docker-paused"]["cls"] == rows["scope-frozen"]["cls"] == "PAUSED"
+    assert rows["idle"]["cls"] == "NO-PROGRESS"
+    assert "PAUSED 2" in ns.summary(list(rows.values()), "fixture stamp", [])
+    assert ns.tsv(list(rows.values()), "fixture stamp", []).count("PAUSED\t") == 2
+
+
 def test_tsv_sorts_no_progress_first_and_summary_lists_evidence():
     rows = [row("PROGRESSING"), row("NO-PROGRESS", stage_h=20, ev="repair_TNS best 534718 stagnant 8.0 h"), row("SLOW", host="epyc7")]
     t = ns.tsv(rows, "2026-11-15 17:00 PST", [])
@@ -263,6 +291,7 @@ def test_hub_writes_tsv_and_posts_through_post_sh_only(monkeypatch):
     os.makedirs(os.path.join(d, "state"))
     monkeypatch.setattr(ns, "COORD", d)
     monkeypatch.setattr(ns, "STATE_DIR", os.path.join(d, "state"))
+    monkeypatch.setattr(ns, "HOSTS", ("epyc2", "epyc7"))
     monkeypatch.setattr(ns, "push_and_scan", lambda host: (
         host, [row("NO-PROGRESS" if host == "epyc2" else "PROGRESSING", host=host)],
     ))
