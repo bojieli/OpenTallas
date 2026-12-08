@@ -100,9 +100,17 @@ def judge(text, path, allowed, probe=False):
     return "HELD (OWNER 12-08): %s [%s]" % (why, path)
 
 
+DIE_LANES = re.compile(r"/claude/DIE-[A-Z0-9-]+(/|$)")       # DIE-QC, DIE-ASSEMBLY, DIE-S81-KV, DIE-S1-...
+
+
+def die_chain(d, cmd):
+    """die-level work (signals to M11, die clock / reset / power on M12-M13 by owner rule) is not a block build"""
+    return any(DIE_LANES.search(k) for k in kit_dirs(d, cmd))
+
+
 def refusal(d, cmd, hosts=(), die=False, run=subprocess.run, env=None):
     """-> why this job is not admitted, or ''"""
-    if die or not is_build(cmd):
+    if die or die_chain(d, cmd) or not is_build(cmd):
         return ""
     env = os.environ if env is None else env
     allowed = exceptions()

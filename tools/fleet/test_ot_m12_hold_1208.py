@@ -43,3 +43,10 @@ def test_marked_probe_records_and_die_pass(tmp_path, monkeypatch):
     assert H.refusal(k, ["python3", "signoff.py", "stage1"]) == "" and H.refusal(k, BUILD, die=True) == ""
     open(os.path.join(k, "LAYER_PROBE"), "w").close()
     assert H.refusal(k, BUILD) == ""
+
+
+def test_die_lane_kits_are_not_block_builds(tmp_path, monkeypatch):
+    allow(tmp_path, monkeypatch)
+    assert H.refusal("/srv/x/claude/DIE-QC/qc3/kit", BUILD) == ""
+    assert H.die_chain(None, ["bash", "/srv/x/claude/DIE-S81-KV/s81/run_kit.sh"])
+    assert not H.die_chain("/srv/x/claude/S81-LEAF-ERR/t5/gen", BUILD)
