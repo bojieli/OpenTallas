@@ -2329,6 +2329,14 @@
         "type": "number",
         "exclusiveMinimum": 0
        },
+       "view_taps": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "minItems": 3,
+         "maxItems": 3
+        }
+       },
        "tap_model": {
         "enum": [
          "consumed",
