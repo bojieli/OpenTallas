@@ -104479,3 +104479,16 @@ ot_s81sl_leaf__t34
 ot_s81sl_leaf__t35. t22 t46 t4 have no in-outline row and are not built by me.
 - 2026-12-08 07:24 PST STATE NOT-READY [KV-AREA] ot-run oth-ubuntu-2039786-1796743360 on civil-redfish: rc=1 after 111 s, ended 15:24:26, log /srv/opentallas-scratch2/claude/KV-AREA/hgiland/gateH0ctl.out, cmd: --die --mem 52 --threads 48 --no-spill --hosts epyc10 --dir /srv/opentallas-scratch2/claude/KV-AREA/hgiland -- python3 -I -B /srv/opentallas | class=STATE-NOT-DEATH cause=ROW-GATE NOT-READY lane=KV-AREA die=qwen_kvsys plan=- seconds=55.7 why=row apply rc 1 (script rows_kv_gp1c_sta
 - 2026-12-08 07:24 PST WATCH [HGI-LAND] gate ctl (civil-redfish /srv/opentallas-scratch2/claude/KV-AREA/hgiland/gateH0ctl) rc 1; verdict NOT-READY why ["row apply rc 1 (script rows_kv_gp1c_state.py: ['no plan written'])"] | g0 None None | plan  | seconds 55.7 
+- 07:24 PST t3 armA detail route finished with 0 violations (M2-M9, die M8 reservation removed); record+export chain launched (epyc9 eco_t3le).
+- 2026-12-08 07:24 PST [QC-STAGE] st_a respun: PD-LINT withdrew the die-edge IO findings (notes3), so E clands / SRAMs no longer move; only the narrow south channels (cl_x_fw_i, cl_x_fw_ctl_i, u_r0). 913 displaced sites instead of 3,195. gate3_sta result superseded; gate4_sta running on intel3, build chained (unit qcstage-chain-sta). Only RTL stage = config +1 (bin to u_r0/u_r3 pins 1,030 um apart, no single register site reaches both); fw_v1/sc_v1 etc. carry no RTL stage (seats only).
+- 2026-12-08 07:24 PST [QC-STAGE] STATE for resume. (1) hc1: building on intel3 (global place), runs to stage 1 by itself (unit qcstage-run-hc1); still to check: legs > 405 um on its placed db (seats derived from the older counted db). (2) st_a: gate4_sta + build chained, waiting for the intel3 FAIRSHARE-MEM hold (units qcstage-gate-gate4_sta, qcstage-chain-sta); then pd_gate on its floorplan before any sibling. (3) st_b: place probe in global place (unit qcstage-run-stb, stops at place); NEXT is manual: dump legs, seats, gate, route build; collector leg of this type not yet fixed. (4) PD-LINT notes4 agrees hc1 is a locked-flop (L) fix, no stage. Face flops caveat: hc1 moves 6 output face registers up to 165 um inward, st_a 8 output and 4 input face registers; check against the die port contract before counting. fe_v1 collector leg (slw_fe_v1__clfe325744) not started.
+# UNIT-FAIL 2026-12-08 07:25:01 (hourly; failed systemd user/system units per live host)
+intel2: gap-audit.service,qcplace-bind-cbn.service,qcplace-kit-glue.service,qcplace-run-glue.service
+epyc7: ok
+epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+- 2026-12-08 07:30 PST [QC-PLACE] PENDING SIBLINGS (counted; no build until the family example routes): sle_fw_v1 (behind slw_fw_v2; seat spec from QC-STAGE), sle_sc_v1 (behind sle_sc_v2; seat spec from QC-STAGE), coll_n, cbf_q01, cbf_q11, cbn_q11__cl49ae4555, cbn_q00__cldbcda913, sle_fw_v2__cl69f5e854, sle_fw_v3, slw_fe* and slw_st_b* (bank_shift ready), slw_su_c (follows sle_su_c).
+- 2026-12-08 07:30 PST [QC-PLACE] glue synthesis died on intel3 (yosys exit 241, host then at 42 GB free and held); kit will rerun there when the hold lifts.
