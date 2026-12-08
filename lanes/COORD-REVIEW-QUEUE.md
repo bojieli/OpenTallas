@@ -98365,3 +98365,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 - 2026-12-07T17:25:05-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
+- 2026-12-07 17:25 PST DIED [COL-CREDIT] ot-run oth-ubuntu-3420439-1796693116 on tolerant-swine: rc=12 after 12 s, ended 17:25:19, log /srv/opentallas-scratch2/claude/COL-CREDIT/m9_col_h10_r0_p1__t1__cl574cc59d__pv67036687.log, cmd: --mem 48 --threads 8 --hosts exact-sole --dir /srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h10_r0_p1__t1__cl574cc59d__pv67036687/gen/co | class=NO-PATTERN cause=RESYNTH-GUARD: make goal route would rebuild from synth: /srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h10
