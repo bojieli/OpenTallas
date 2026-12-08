@@ -91,7 +91,7 @@ def crossing_depth(boxes, layer, axis, s, b0, b1):
 
 # a seam terminal on a thick layer has no pin access (M14 is the top layer; measured on the HEAD 14-layer die: DRT-0074,
 # longer or wider M14 shapes too): the terminal sits one signal layer below in the same direction
-TERM_LAYER = {'M13': 'M11', 'M14': 'M12'}
+TERM_LAYER = {'M12': 'M10', 'M13': 'M11', 'M14': 'M12'}
 
 
 def seam_edges(boxes, xs, ys, min_depth=0, info=None):

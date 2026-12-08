@@ -37,8 +37,9 @@ HDIR.update({'M10': True, 'M11': False, 'M12': True, 'M13': False, 'M14': True})
 
 
 def top_layer(layers):
-    """highest routing layer of the die: M14 on the 14-layer stack, else M9"""
-    return 'M14' if 'M14' in layers else 'M9'
+    """highest routing layer of the die: M14 (retired 14-layer stack), M13 (stack13: M10-M11 signal, M12-M13 thick
+    die PG / clock / reset, OWNER 12-08), else M9"""
+    return 'M14' if 'M14' in layers else 'M13' if 'M13' in layers else 'M9'
 
 
 def die_layer_names(layers):
@@ -160,8 +161,8 @@ def clipped_boxes(arrays, origin, clip):
 
 def stack_ndr(tech, ndr):
     """the M8/M9 die clock rule does not apply to a 14-layer database"""
-    if tech.findLayer('M14') is not None and ndr == 'footprint':
-        print('DRD stack14: die clock on M13/M14, no M8/M9 clock rule', flush=True)
+    if tech.findLayer('M13') is not None and ndr == 'footprint':
+        print('DRD added layers: die clock on the thick layers, no M8/M9 clock rule', flush=True)
         return 'none'
     return ndr
 LV = {f'M{k}': k for k in range(1, 10)}
@@ -1939,7 +1940,8 @@ def full(a):
     (out / 'ck' / 'combo.tcl').write_text(ckpt_tcl((grt / 'combo.tcl').read_text(), a.clock_ndr,
                                                   a.grt_signal_layers))
     (out / 'ck' / 'combo.v').write_bytes((grt / 'combo.v').read_bytes())
-    top = 'M14' if 'stack14' in (grt / 'combo.tcl').read_text() else 'M9'
+    combo = (grt / 'combo.tcl').read_text()
+    top = 'M14' if 'stack14' in combo else 'M13' if 'stack13' in combo else 'M9'
     (out / 'drt.tcl').write_text(full_tcl(a.threads, a.drt_iters, not a.no_rcx, top))
     (out / 'region_drt.py').write_text(Path(__file__).read_text())
     (out / 'run.json').write_text(json.dumps(dict(grt=str(grt), kit=str(kit), corner=a.corner, image=a.image,
