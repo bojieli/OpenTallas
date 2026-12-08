@@ -1,0 +1,904 @@
+{
+  "window_um": [
+    344,
+    258,
+    387,
+    301
+  ],
+  "moves": [
+    {
+      "instance": "wire174972",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 38,
+      "old": [
+        356.4,
+        290.25
+      ],
+      "new": [
+        353.16,
+        301.05
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 221.818,
+      "new_manhattan": 215.338,
+      "old_hot_horizontal": 25.34,
+      "new_hot_horizontal": 9.43,
+      "external_pins": [
+        [
+          "_35034_",
+          "Y",
+          316.305,
+          235.035
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "p[8]",
+          320.013,
+          379.831
+        ]
+      ]
+    },
+    {
+      "instance": "wire174981",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 38,
+      "old": [
+        355.86,
+        290.25
+      ],
+      "new": [
+        352.62,
+        304.83
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 233.082,
+      "new_manhattan": 226.602,
+      "old_hot_horizontal": 24.26,
+      "new_hot_horizontal": 8.89,
+      "external_pins": [
+        [
+          "_35024_",
+          "Y",
+          310.257,
+          234.495
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "c3[31]",
+          314.28,
+          379.854
+        ]
+      ]
+    },
+    {
+      "instance": "wire174960",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "R0",
+      "pressure": 36,
+      "old": [
+        356.832,
+        288.9
+      ],
+      "new": [
+        352.512,
+        309.42
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 205.042,
+      "new_manhattan": 196.402,
+      "old_hot_horizontal": 26.204,
+      "new_hot_horizontal": 8.782,
+      "external_pins": [
+        [
+          "_35047_",
+          "Y",
+          326.349,
+          235.035
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "p[20]",
+          327.609,
+          379.831
+        ]
+      ]
+    },
+    {
+      "instance": "wire174993",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "R0",
+      "pressure": 36,
+      "old": [
+        356.832,
+        288.36
+      ],
+      "new": [
+        352.512,
+        305.1
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 251.25,
+      "new_manhattan": 242.61,
+      "old_hot_horizontal": 26.204,
+      "new_hot_horizontal": 8.782,
+      "external_pins": [
+        [
+          "_35011_",
+          "Y",
+          301.347,
+          234.765
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "c3[19]",
+          306.696,
+          379.854
+        ]
+      ]
+    },
+    {
+      "instance": "wire174970",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 34,
+      "old": [
+        356.94,
+        290.25
+      ],
+      "new": [
+        352.62,
+        309.69
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 220.234,
+      "new_manhattan": 211.594,
+      "old_hot_horizontal": 26.42,
+      "new_hot_horizontal": 8.89,
+      "external_pins": [
+        [
+          "_35036_",
+          "Y",
+          317.709,
+          235.035
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "p[10]",
+          321.273,
+          379.831
+        ]
+      ]
+    },
+    {
+      "instance": "wire174986",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 33,
+      "old": [
+        354.348,
+        290.25
+      ],
+      "new": [
+        352.188,
+        301.05
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 236.866,
+      "new_manhattan": 232.546,
+      "old_hot_horizontal": 21.236,
+      "new_hot_horizontal": 8.458,
+      "external_pins": [
+        [
+          "_35018_",
+          "Y",
+          306.045,
+          235.035
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "c3[26]",
+          311.121,
+          379.831
+        ]
+      ]
+    },
+    {
+      "instance": "wire174983",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "R0",
+      "pressure": 31,
+      "old": [
+        357.372,
+        289.44
+      ],
+      "new": [
+        356.292,
+        302.4
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 237.624,
+      "new_manhattan": 235.464,
+      "old_hot_horizontal": 27.284,
+      "new_hot_horizontal": 12.562,
+      "external_pins": [
+        [
+          "_35022_",
+          "Y",
+          309.987,
+          234.495
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "c3[29]",
+          313.032,
+          379.854
+        ]
+      ]
+    },
+    {
+      "instance": "wire174991",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "R0",
+      "pressure": 28,
+      "old": [
+        356.832,
+        287.82
+      ],
+      "new": [
+        356.832,
+        306.72
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 248.544,
+      "new_manhattan": 248.544,
+      "old_hot_horizontal": 26.204,
+      "new_hot_horizontal": 13.102,
+      "external_pins": [
+        [
+          "_35013_",
+          "Y",
+          302.535,
+          235.035
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "c3[21]",
+          307.944,
+          379.854
+        ]
+      ]
+    },
+    {
+      "instance": "wire174966",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 28,
+      "old": [
+        355.32,
+        289.71
+      ],
+      "new": [
+        353.16,
+        305.37
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 211.45,
+      "new_manhattan": 207.13,
+      "old_hot_horizontal": 23.18,
+      "new_hot_horizontal": 9.43,
+      "external_pins": [
+        [
+          "_35040_",
+          "Y",
+          321.273,
+          234.495
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "p[14]",
+          323.793,
+          379.831
+        ]
+      ]
+    },
+    {
+      "instance": "wire174962",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 26,
+      "old": [
+        355.32,
+        288.09
+      ],
+      "new": [
+        353.16,
+        309.69
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 204.574,
+      "new_manhattan": 200.254,
+      "old_hot_horizontal": 23.18,
+      "new_hot_horizontal": 9.43,
+      "external_pins": [
+        [
+          "_35045_",
+          "Y",
+          325.053,
+          235.035
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "p[18]",
+          326.349,
+          379.831
+        ]
+      ]
+    },
+    {
+      "instance": "wire174967",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 25,
+      "old": [
+        355.86,
+        289.71
+      ],
+      "new": [
+        355.86,
+        307.53
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 214.32,
+      "new_manhattan": 214.32,
+      "old_hot_horizontal": 24.26,
+      "new_hot_horizontal": 12.13,
+      "external_pins": [
+        [
+          "_35039_",
+          "Y",
+          320.139,
+          234.495
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "p[13]",
+          323.16,
+          379.854
+        ]
+      ]
+    },
+    {
+      "instance": "wire150967",
+      "master": "BUFx10_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 24,
+      "old": [
+        362.016,
+        298.89
+      ],
+      "new": [
+        364.176,
+        291.87
+      ],
+      "size": [
+        0.756,
+        0.27
+      ],
+      "old_manhattan": 226.395,
+      "new_manhattan": 224.505,
+      "old_hot_horizontal": 12.015,
+      "new_hot_horizontal": 5.805,
+      "external_pins": [
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_4_u_cst_hi_gd_s_0_u_src_32f014bfad5256c45e48_q\\[215\\]$_DFF_P_",
+          "D",
+          370.224,
+          297.675
+        ],
+        [
+          "wire150968",
+          "Y",
+          364.554,
+          189.135
+        ],
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_5_u_cst_hi_gd_s_0_u_src_32f014bfad5256c45e48_q\\[215\\]$_DFF_P_",
+          "D",
+          364.419,
+          402.165
+        ]
+      ]
+    },
+    {
+      "instance": "wire151916",
+      "master": "BUFx12f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 24,
+      "old": [
+        354.51,
+        296.73
+      ],
+      "new": [
+        359.91,
+        301.05
+      ],
+      "size": [
+        0.972,
+        0.27
+      ],
+      "old_manhattan": 266.355,
+      "new_manhattan": 265.599,
+      "old_hot_horizontal": 25.738,
+      "new_hot_horizontal": 4.266,
+      "external_pins": [
+        [
+          "place126305",
+          "Y",
+          311.553,
+          355.995
+        ],
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_13_u_cst_hi_gd_s_0_u_src_32f014bfad5256c45e48_q\\[149\\]$_DFF_P_",
+          "D",
+          360.234,
+          199.395
+        ],
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_12_u_cst_hi_gd_s_0_u_src_32f014bfad5256c45e48_q\\[149\\]$_DFF_P_",
+          "D",
+          364.5,
+          245.295
+        ]
+      ]
+    },
+    {
+      "instance": "wire154919",
+      "master": "BUFx12f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 24,
+      "old": [
+        354.348,
+        297.81
+      ],
+      "new": [
+        352.188,
+        314.01
+      ],
+      "size": [
+        0.972,
+        0.27
+      ],
+      "old_manhattan": 211.95,
+      "new_manhattan": 211.95,
+      "old_hot_horizontal": 12.616,
+      "new_hot_horizontal": 8.674,
+      "external_pins": [
+        [
+          "wire154920",
+          "Y",
+          308.016,
+          230.445
+        ],
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_12_u_cst_hi_gd_s_1_u_src_32f014bfad5256c45e48_q\\[52\\]$_DFF_P_",
+          "D",
+          356.616,
+          393.795
+        ]
+      ]
+    },
+    {
+      "instance": "wire143245",
+      "master": "BUFx12f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 24,
+      "old": [
+        356.67,
+        297.81
+      ],
+      "new": [
+        360.99,
+        301.05
+      ],
+      "size": [
+        0.972,
+        0.27
+      ],
+      "old_manhattan": 264.141,
+      "new_manhattan": 263.385,
+      "old_hot_horizontal": 23.578,
+      "new_hot_horizontal": 2.106,
+      "external_pins": [
+        [
+          "place126306",
+          "Y",
+          313.497,
+          355.995
+        ],
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_13_u_cst_hi_gd_s_0_u_src_32f014bfad5256c45e48_q\\[148\\]$_DFF_P_",
+          "D",
+          361.314,
+          198.315
+        ],
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_12_u_cst_hi_gd_s_0_u_src_32f014bfad5256c45e48_q\\[148\\]$_DFF_P_",
+          "D",
+          363.42,
+          245.565
+        ]
+      ]
+    },
+    {
+      "instance": "place119553",
+      "master": "BUFx3_ASAP7_75t_L",
+      "orientation": "R0",
+      "pressure": 24,
+      "old": [
+        355.698,
+        259.2
+      ],
+      "new": [
+        358.938,
+        257.58
+      ],
+      "size": [
+        0.324,
+        0.27
+      ],
+      "old_manhattan": 213.003,
+      "new_manhattan": 206.847,
+      "old_hot_horizontal": 32.103,
+      "new_hot_horizontal": 13.581,
+      "external_pins": [
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_4_u_cst_hi_gd_s_0_u_src_32f014bfad5256c45e48_q\\[48\\]$_DFF_P_",
+          "D",
+          364.716,
+          297.675
+        ],
+        [
+          "place119554",
+          "Y",
+          351.135,
+          370.305
+        ],
+        [
+          "wire141953",
+          "A",
+          371.304,
+          242.055
+        ],
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_12_u_cst_hi_gd_s_0_u_src_32f014bfad5256c45e48_q\\[48\\]$_DFF_P_",
+          "D",
+          358.938,
+          245.025
+        ]
+      ]
+    },
+    {
+      "instance": "wire174988",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 22,
+      "old": [
+        355.428,
+        291.33
+      ],
+      "new": [
+        354.348,
+        312.93
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 241.204,
+      "new_manhattan": 239.044,
+      "old_hot_horizontal": 23.396,
+      "new_hot_horizontal": 10.618,
+      "external_pins": [
+        [
+          "_35016_",
+          "Y",
+          305.127,
+          235.035
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "c3[24]",
+          309.861,
+          379.831
+        ]
+      ]
+    },
+    {
+      "instance": "wire154942",
+      "master": "BUFx12f_ASAP7_75t_SL",
+      "orientation": "MX",
+      "pressure": 21,
+      "old": [
+        355.32,
+        297.27
+      ],
+      "new": [
+        353.16,
+        317.79
+      ],
+      "size": [
+        0.972,
+        0.27
+      ],
+      "old_manhattan": 200.691,
+      "new_manhattan": 200.691,
+      "old_hot_horizontal": 12.616,
+      "new_hot_horizontal": 9.646,
+      "external_pins": [
+        [
+          "place122856",
+          "Y",
+          318.195,
+          235.035
+        ],
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_12_u_cst_hi_gd_s_1_u_src_32f014bfad5256c45e48_q\\[64\\]$_DFF_P_",
+          "D",
+          356.616,
+          397.305
+        ]
+      ]
+    },
+    {
+      "instance": "place136374",
+      "master": "BUFx2_ASAP7_75t_L",
+      "orientation": "R0",
+      "pressure": 21,
+      "old": [
+        355.32,
+        294.3
+      ],
+      "new": [
+        365.04,
+        309.96
+      ],
+      "size": [
+        0.27,
+        0.27
+      ],
+      "old_manhattan": 82.89,
+      "new_manhattan": 82.89,
+      "old_hot_horizontal": 18.36,
+      "new_hot_horizontal": 0.513,
+      "external_pins": [
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_4_u_cst_hi_gd_s_0_u_src_32f014bfad5256c45e48_q\\[2\\]$_DFF_P_",
+          "QN",
+          365.688,
+          294.165
+        ],
+        [
+          "wire167843",
+          "A",
+          347.328,
+          358.695
+        ]
+      ]
+    },
+    {
+      "instance": "place134989",
+      "master": "BUFx2_ASAP7_75t_L",
+      "orientation": "MX",
+      "pressure": 19,
+      "old": [
+        356.238,
+        294.03
+      ],
+      "new": [
+        358.398,
+        309.69
+      ],
+      "size": [
+        0.27,
+        0.27
+      ],
+      "old_manhattan": 101.25,
+      "new_manhattan": 101.25,
+      "old_hot_horizontal": 15.1,
+      "new_hot_horizontal": 0.567,
+      "external_pins": [
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_9_u_cst_hi_gd_s_0_u_src_32f014bfad5256c45e48_q\\[64\\]$_DFF_P_",
+          "QN",
+          359.1,
+          284.985
+        ],
+        [
+          "wire168514",
+          "A",
+          327.51,
+          354.645
+        ]
+      ]
+    },
+    {
+      "instance": "wire174963",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "R0",
+      "pressure": 19,
+      "old": [
+        356.292,
+        290.52
+      ],
+      "new": [
+        356.292,
+        312.12
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 207.942,
+      "new_manhattan": 207.942,
+      "old_hot_horizontal": 25.124,
+      "new_hot_horizontal": 12.562,
+      "external_pins": [
+        [
+          "_35044_",
+          "Y",
+          324.297,
+          235.035
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "p[17]",
+          325.704,
+          379.854
+        ]
+      ]
+    },
+    {
+      "instance": "wire174969",
+      "master": "BUFx6f_ASAP7_75t_SL",
+      "orientation": "R0",
+      "pressure": 19,
+      "old": [
+        356.832,
+        290.52
+      ],
+      "new": [
+        352.512,
+        309.96
+      ],
+      "size": [
+        0.54,
+        0.27
+      ],
+      "old_manhattan": 219.132,
+      "new_manhattan": 210.492,
+      "old_hot_horizontal": 26.204,
+      "new_hot_horizontal": 8.782,
+      "external_pins": [
+        [
+          "_35037_",
+          "Y",
+          317.979,
+          235.035
+        ],
+        [
+          "u_bound.u_u_lf4_u_vp_g_ln_13_u_l",
+          "p[11]",
+          321.912,
+          379.854
+        ]
+      ]
+    },
+    {
+      "instance": "wire156267",
+      "master": "BUFx12f_ASAP7_75t_SL",
+      "orientation": "R0",
+      "pressure": 18,
+      "old": [
+        354.348,
+        288.9
+      ],
+      "new": [
+        352.188,
+        288.9
+      ],
+      "size": [
+        0.972,
+        0.27
+      ],
+      "old_manhattan": 239.976,
+      "new_manhattan": 235.656,
+      "old_hot_horizontal": 21.668,
+      "new_hot_horizontal": 17.348,
+      "external_pins": [
+        [
+          "wire156268",
+          "Y",
+          290.412,
+          354.915
+        ],
+        [
+          "wire156266",
+          "A",
+          322.38,
+          211.815
+        ]
+      ]
+    },
+    {
+      "instance": "wire154909",
+      "master": "BUFx12f_ASAP7_75t_SL",
+      "orientation": "R0",
+      "pressure": 18,
+      "old": [
+        355.482,
+        293.76
+      ],
+      "new": [
+        352.242,
+        314.28
+      ],
+      "size": [
+        0.972,
+        0.27
+      ],
+      "old_manhattan": 210.87,
+      "new_manhattan": 210.87,
+      "old_hot_horizontal": 12.616,
+      "new_hot_horizontal": 8.728,
+      "external_pins": [
+        [
+          "wire154910",
+          "Y",
+          312.336,
+          226.395
+        ],
+        [
+          "u_bound.g_u_lf4_u_vp_g_ln_12_u_cst_hi_gd_s_1_u_src_32f014bfad5256c45e48_q\\[48\\]$_DFF_P_",
+          "D",
+          356.616,
+          392.985
+        ]
+      ]
+    }
+  ]
+}

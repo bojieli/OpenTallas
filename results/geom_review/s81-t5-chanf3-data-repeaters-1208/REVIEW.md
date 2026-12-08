@@ -1,0 +1,5 @@
+# S81 leaf t5 data repeater placement review
+
+The chanF3 4_cts checkpoint had a 2,238 final overflow. The x344–387 µm, y258–301 µm bin held 479 reported horizontal overflow units and nine vertical. Exact ODB endpoint queries found 155 of 155 top related nets. The ln13 HI s2 and ln4 HI s0 banks each retain 257 planned registers; they do not move in this candidate.
+
+The proposal moves 24 existing signal buffers or inverters to available legal-row sites and limits concentration near already selected sites. It keeps their masters, orientation and connectivity. The estimated selected local horizontal overlap decreases from 534.906 to 213.082 µm, and their summed endpoint Manhattan estimate from 5,170.603 to 5,091.925 µm. These are placement metrics with both routes still unmeasured for the candidate. Visual review found no overlap with the two banks or with the exact native blockage/cell geometry screened by the solver. Carry forward only from the reviewed exact CTS with native placement legality and the same global-route settings. Stop before detailed route.
