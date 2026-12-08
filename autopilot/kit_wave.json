@@ -39486,10 +39486,10 @@
     "ot_s81sl_leaf__t36": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
     "ot_s81sl_leaf__t51": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
     "ot_s81sl_leaf__t72": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
-    "ot_s81sl_leaf__t74": "owner=S81-LEAF-ERR eta=2026-12-08 12:00 stage-1 resume M2-M9 + lane PG-stripe trim live in the latest attempt kit; one build per type",
+    "ot_s81sl_leaf__t74": "owner=S81-BLOCKS eta=2026-12-08 18:00 HELD: has a stage-1 record (export ledger); rebuild stopped on COORD order 12-07, no rebuild without an outline/die change",
     "ot_s81sl_leaf__t24__cl81374cd8": "owner=S81-WIDEN-BIND eta=2026-12-08 12:00 HELD: failed GRT at M2-M9, overflow 38915; waiting for the widened-gap form (private per-type bind), 12-07 18:2x [S81-BLOCKS]",
     "ot_s81sl_leaf__t45": "owner=S81-LEAF-ERR eta=2026-12-08 18:00 no base-geometry build; widened t45_vn live on epyc9; next build = widened _vn (S81-WIDEN-BIND), do not rebuild this geometry",
-    "ot_s81sl_leaf__t2": "owner=S81-BLOCKS eta=2026-12-08 18:00 S81-BLOCKS M2-M9 attempt_3 detail route live (R20: one build per unit)",
+    "ot_s81sl_leaf__t2": "owner=S81-BLOCKS eta=2026-12-08 06:00 HELD: private M2-M9 resume of attempt_3 on epyc10 is in detail route; no wave duplicate beside it",
     "serdes__t12": "owner=S81-SERDES eta=2026-12-08 12:00 one build per type: private M2-M9 builds live (hub lanes/posts/S81-SERDES.md); a wave rebuild would be the old M8 layout",
     "serdes__t14": "owner=S81-SERDES eta=2026-12-08 12:00 one build per type: private M2-M9 builds live (hub lanes/posts/S81-SERDES.md); a wave rebuild would be the old M8 layout",
     "serdes__t15__cla2127225": "owner=S81-SERDES eta=2026-12-08 12:00 one build per type: private M2-M9 builds live (hub lanes/posts/S81-SERDES.md); a wave rebuild would be the old M8 layout",
@@ -39497,7 +39497,12 @@
     "serdes__t16": "owner=S81-SERDES eta=2026-12-08 12:00 one build per type: private M2-M9 builds live (hub lanes/posts/S81-SERDES.md); a wave rebuild would be the old M8 layout",
     "serdes__t2": "owner=S81-SERDES eta=2026-12-08 12:00 one build per type: private M2-M9 builds live (hub lanes/posts/S81-SERDES.md); a wave rebuild would be the old M8 layout",
     "serdes__t3": "owner=S81-SERDES eta=2026-12-08 12:00 one build per type: private M2-M9 builds live (hub lanes/posts/S81-SERDES.md); a wave rebuild would be the old M8 layout",
-    "serdes__t4": "owner=S81-SERDES eta=2026-12-08 12:00 one build per type: private M2-M9 builds live (hub lanes/posts/S81-SERDES.md); a wave rebuild would be the old M8 layout"
+    "serdes__t4": "owner=S81-SERDES eta=2026-12-08 12:00 one build per type: private M2-M9 builds live (hub lanes/posts/S81-SERDES.md); a wave rebuild would be the old M8 layout",
+    "ot_s81sl_kv_leaf__t1": "owner=S81-BLOCKS eta=2026-12-08 18:00 HELD: has a stage-1 record (export ledger); rebuild stopped on COORD order 12-07, no rebuild without an outline/die change",
+    "ot_s81sl_leaf__t16": "owner=S81-BLOCKS eta=2026-12-08 18:00 HELD: has a stage-1 record (export ledger); rebuild stopped on COORD order 12-07, no rebuild without an outline/die change",
+    "ot_s81sl_leaf__t42": "owner=S81-BLOCKS eta=2026-12-08 18:00 HELD: has a stage-1 record (export ledger); rebuild stopped on COORD order 12-07, no rebuild without an outline/die change",
+    "ot_s81sl_leaf__t65": "owner=S81-BLOCKS eta=2026-12-08 18:00 HELD: has a stage-1 record (export ledger); rebuild stopped on COORD order 12-07, no rebuild without an outline/die change",
+    "ot_s81sl_leaf__t40__cl86ea32b3": "owner=S81-BLOCKS eta=2026-12-08 18:00 HELD: has a stage-1 record (export ledger); rebuild stopped on COORD order 12-07, no rebuild without an outline/die change"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
