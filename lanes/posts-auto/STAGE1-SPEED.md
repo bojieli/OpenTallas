@@ -1,2 +1,3 @@
 - 2026-12-07 17:43 PST DONE [STAGE1-SPEED] ot-push-main otpush-tolerant-swine-3962946 on tolerant-swine: rc=0 after 129 s, ended 17:43:36, log none, cmd: ot-push-main 
 - 2026-12-07 17:44 PST DONE [STAGE1-SPEED] ot-push-main otpush-tolerant-swine-4072869 on tolerant-swine: rc=0 after 40 s, ended 17:44:58, log none, cmd: ot-push-main 
+- 2026-12-07 17:46 PST DONE [STAGE1-SPEED] ot-push-main otpush-tolerant-swine-4129695 on tolerant-swine: rc=0 after 31 s, ended 17:46:13, log none, cmd: ot-push-main 
