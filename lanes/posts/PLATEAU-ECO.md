@@ -40,3 +40,4 @@
 - 2026-12-07 05:35 PST DRT-END-EARLY epyc10 2721853 oth-ubuntu-2721194-1796490091: 6 violations, route ends after the running iteration; not armed: no usable kit path
 - 2026-12-07 05:48 PST DRT-END-EARLY epyc10 2721853 oth-ubuntu-2721194-1796490091: 6 violations, route ends after the running iteration; not armed: no usable kit path
 - 2026-12-07 06:02 PST DRT-END-EARLY epyc10 2721853 oth-ubuntu-2721194-1796490091: 6 violations, route ends after the running iteration; not armed: no usable kit path
+- 2026-12-08 03:31 PST DRT-END-EARLY epyc8 kv3_pc oth-ubuntu-778373-1796691592: 6 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
