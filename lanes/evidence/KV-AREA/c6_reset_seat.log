@@ -1,0 +1,12 @@
+ot-run: epyc8          admits    99 GB (avail 227, reserve 0, fresh 0, peak 318.7, headroom 0, waiters 2/199 GB, oldest 24.4 h) load 199/96 running 48 disk 1763 GB 
+ot-run: PREFLIGHT WARN epyc8: script /srv/opentallas-scratch2/claude/KV-AREA/gateC1/rows_kv_c6_reset_seat_1208.py imports reset_tree, schema: on no sys.path, beside the script or under --dir (ModuleNotFoundError unless it extends sys.path)
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/bd39f6f2fcab (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-1258603-1796766155 after 0 s
+ot-heavy: die class: container memory cap 192G (--mem 48G)
+base changed_count {'hg': 9, 'hgi': 1, 'io': 1, 'pc': 2, 'pv': 1}
+base changed_pc ['kv3_pc__cl5a95b461__r85c02c25c', 'kv3_pc_v1__cl23f6a148']
+record changed_count {'hg': 12, 'hgi': 11, 'hub': 5, 'io': 4, 'pv': 30, 'pve': 1, 'sys': 1}
+record changed_pc []
+C6 reset: 22 pinned; kv3_io_ft_v1 W0 (8.16, 129.568) -> (8.16, 120.928); nearest pinned hop 275.5 -> 266.880 um; max release 447
+ot-run: RAN on epyc8 (unit oth-ubuntu-1258603-1796766155): exit 0
