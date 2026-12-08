@@ -31,8 +31,15 @@ if [ -e "$K/.no_stage2" ]; then echo "STAGE2-QUEUE $K/.no_stage2: dropped from s
 # a sealed job folder (<...>/ot-jobs/<job>/work) is deleted when its job ends, which can be while this waits: mirror it on every poll
 SNAP=; case "$K" in */ot-jobs/*) SNAP=$(dirname "${K%/ot-jobs/*}/x")/AUTO-CLOSE/snap/$(basename "$(dirname "$K")");; esac
 ot_s2_mirror() { [ -n "$SNAP" ] && [ -f "$K/config.mk" ] || return 0; mkdir -p "$SNAP"; cp -aln "$K/." "$SNAP/" 2>/dev/null; cp -an "$K/." "$SNAP/" 2>/dev/null; true; }
+ot_s2_has_record() {
+  local record
+  for record in "$K"/stage1*/signoff.json "$K"/signoff*/signoff.json; do
+    if [ -f "$record" ]; then return 0; fi
+  done
+  return 1
+}
 s1w=0
-while ! ls "$K"/stage1*/signoff.json "$K"/signoff*/signoff.json >/dev/null 2>&1 &&
+while ! ot_s2_has_record &&
       ps -eo args | grep -F -- "$K" | grep -Eq "run_kit[^ ]*\.sh|signoff\.py stage1|stage1_backfill\.py"; do
   [ "$s1w" = 0 ] && echo "STAGE2-QUEUE $(date -u +%FT%TZ) waits for the stage-1 record of $K"
   ot_s2_mirror
@@ -52,7 +59,22 @@ if [ -z "$MEM" ]; then
   DBF="$B/6_final.odb"; [ -f "$DBF" ] || DBF="$B/5_route.odb"
   MEM=$(python3 -I -c 'import os,sys; g=os.path.getsize(sys.argv[1])/2**30; print(int(max(48, 24 + 28*g + 0.999)))' "$DBF" 2>/dev/null); MEM=${MEM:-48}
 fi
-[ ! -e "$K/s2close/S2CLOSE.json" ] || { echo "STAGE2-QUEUE $K/s2close/S2CLOSE.json exists: this routed database already went through stage 2"; exit 0; }
+ot_s2_needed() {
+  if [ -e "$K/.no_stage2" ]; then
+    echo "STAGE2-QUEUE $K/.no_stage2: dropped from stage 2"
+    exit 0
+  fi
+  if [ -e "$K/s2close/S2CLOSE.json" ]; then
+    echo "STAGE2-QUEUE $K/s2close/S2CLOSE.json exists: this routed database already went through stage 2"
+    exit 0
+  fi
+}
+ot_s2_needed
+exec {S2_KIT_LOCK}>"$K/.stage2-queue.lock" || exit 2
+if ! flock -n "$S2_KIT_LOCK"; then
+  echo "STAGE2-QUEUE $K already has a stage-2 holder"
+  exit 0
+fi
 FS=      # stage2_close picks the newest sign-off record of THIS database by sha256 itself (else it runs a fresh one)
 # WHEN IT STARTS (12-06, after epyc13 ran out of memory with stage-2 routes on it: ot-heavy charged the class 14 GB, the p90 of its quick
 # runs, for jobs that peak at 45-50 GB, and the first rule let any number start while there was no waiter):
@@ -84,12 +106,14 @@ print(int(j.get("waiting") or 0))' "$j" "$MEM" "${OT_STAGE2_SLOT_HEADROOM_GB:-64
 }
 t0=$(date +%s); last=0; HOW=
 until ot_s2_take; do
+  ot_s2_needed
   now=$(date +%s)
   if [ $((now - last)) -ge 1800 ]; then echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N waits (no free stage-2 slot or less than $MEM + ${OT_STAGE2_SLOT_HEADROOM_GB:-64} GB really available), waited $(( (now - t0) / 60 )) min"; last=$now; fi
   pct=$(df --output=pcent "$K" 2>/dev/null | tail -1 | tr -dc 0-9)
   if [ -n "$pct" ] && [ "$pct" -ge "${OT_STAGE2_DISK_PCT:-85}" ]; then echo "STAGE2-QUEUE $N gives the kit up: disk ${pct}% full, stage 2 not run"; exit 4; fi
   sleep "$POLL"
 done
+ot_s2_needed
 echo "STAGE2-QUEUE $(date -u +%FT%TZ) $N starts after $(( ($(date +%s) - t0) / 60 )) min ($HOW)"
 OT_HEAVY_STAGE=2 ot-heavy --mem "$MEM" -- env OT_HEAVY_STAGE=2 python3 -I "$HERE/stage2_close.py" run --kit "$K" --base "$B" --name "$N" --threads "$TH" $FS ${OT_STAGE2_ARGS:-}
 rc=$?
