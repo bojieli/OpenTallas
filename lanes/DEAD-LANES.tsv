@@ -28,6 +28,7 @@ FLOW-RESUME			-	2026-12-06 10:30	dead	COORD	no heartbeat, no recent distinct pos
 HEAD-DECKFIX	HEAD		-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-HL8	HEAD		-	2026-12-06 19:26	dead	COORD	no heartbeat, no recent distinct post or job
 HICHAIN-DESIGN			-	2026-12-06 07:45	dead	COORD	no heartbeat, no recent distinct post or job
+KIT-WAVE			-	2026-12-07 15:26	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-J	KV		-	2026-12-06 20:14	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-M	KV		-	2026-12-06 20:48	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-R	KV		-	2026-12-06 15:38	dead	COORD	no heartbeat, no recent distinct post or job
@@ -62,6 +63,7 @@ SPINE-H10			-	2026-12-07 07:09	dead	COORD	no heartbeat, no recent distinct post 
 SVC-ARRIVAL			-	2026-12-07 08:34	dead	COORD	no heartbeat, no recent distinct post or job
 SVC-RTLSTAGES			-	2026-12-06 12:55	dead	COORD	no heartbeat, no recent distinct post or job
 TILES2			-	2026-12-07 00:05	dead	COORD	no heartbeat, no recent distinct post or job
+XTAP2			-	2026-12-07 16:00	dead	COORD	no heartbeat, no recent distinct post or job
 explorer-store-r1			-	2026-12-05 23:01	dead	COORD	no heartbeat, no recent distinct post or job
 moved			-	2026-12-06 07:23	dead	COORD	no heartbeat, no recent distinct post or job
 rtqual3-wt			-	2026-12-06 08:09	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1887,6 +1889,7 @@ S81-COLROUTE-HOPS	S81		-	2026-12-02 22:17	dead	COORD	no heartbeat, no recent dis
 S81-COLROUTE-R0	S81		-	2026-12-01 22:23	dead	COORD	no heartbeat, no recent distinct post or job
 S81-COLROUTE	S81		-	2026-12-01 12:34	dead	COORD	no heartbeat, no recent distinct post or job
 S81-COLUMN	S81		-	2026-12-01 19:50	dead	COORD	no heartbeat, no recent distinct post or job
+S81-COLUMNS	S81		-	2026-12-07 16:01	dead	COORD	no heartbeat, no recent distinct post or job
 S81-COREGDS	S81		-	2026-11-30 03:48	dead	COORD	no heartbeat, no recent distinct post or job
 S81-CORES-1115	S81		-	2026-11-17 00:46	dead	COORD	no heartbeat, no recent distinct post or job
 S81-CORES-OPUS	S81		-	2026-11-18 13:44	dead	COORD	no heartbeat, no recent distinct post or job
