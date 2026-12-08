@@ -1092,6 +1092,9 @@ def post(text):
 
 
 SCAN_PROBE_S = [3 * 3600]     # a timer drain lowers it to its wall limit
+# 12-08: collect() returns only when every host answered, so one saturated host held every other host's fresh records for the whole
+# 1800 s probe limit on each drain.  The spool read gets its own short limit; a host that misses it is read again on the next tick.
+SPOOL_PROBE_S = int(os.environ.get('OT_SPOOL_PROBE_S', '420'))
 
 
 def collect(hosts, scan, spool=True):
@@ -1101,7 +1104,7 @@ def collect(hosts, scan, spool=True):
     def one(h):
         out = []
         try:
-            for u in (probe(h, 'spool', {}) if spool else ()):
+            for u in (probe(h, 'spool', {}, timeout=SPOOL_PROBE_S) if spool else ()):
                 out.append(dict(u, host=h, via='spool'))
             if scan:
                 for u in probe(h, 'scan', dict(hours=WINDOW_H, roots=ROOTS), timeout=SCAN_PROBE_S[0]):

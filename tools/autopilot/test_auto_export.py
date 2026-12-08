@@ -464,3 +464,19 @@ def test_r_minimal_refuses_internal_hold_setup_and_drc_but_not_port_only_hold(tm
     row = [json.loads(l) for l in out.splitlines() if l.startswith('{')][0]
     assert 'R-MINIMAL measured' in row['err'] and 'FF hold' in row['err']           # the remote unit() refuses it too
     assert 'port starts only' not in str(AE.ff_text(dict(ff=1.0))) and 'input-port' in AE.ff_text(dict(ff=-99.22))
+
+
+def test_spool_read_has_its_own_short_limit(monkeypatch):
+    """12-08: a saturated host must not hold every other host's records for the scan probe limit"""
+    seen = {}
+
+    def fake(host, mode, arg, timeout=1800):
+        seen[(host, mode)] = timeout
+        if host == 'slow':
+            raise subprocess.TimeoutExpired('ssh', timeout)
+        return [dict(signoff='/x/signoff.json')]
+
+    monkeypatch.setattr(AE, 'probe', fake)
+    got = AE.collect(['slow', 'fast'], scan=False)
+    assert [u['host'] for u in got] == ['fast']
+    assert seen[('slow', 'spool')] == AE.SPOOL_PROBE_S <= 600
