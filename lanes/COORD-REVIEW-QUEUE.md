@@ -100040,3 +100040,12 @@ FAILED [AUTOPILOT 6e7ba56f4978] 2026-12-07 21:17:21 PST AUTOPILOT -> KIT-WAVE-3:
   M9 side effect: r8afe M9+hook was aborted in the CLOCK-only pass by the NOT_FALLING rule (vertical 2D count 8,202 on 32 edges; layer-assigned overflow 20). That rule is turned off (OT_GRT_ABORT_FALL_SPAN=0; final >= 1,000 gate kept) in the M9 kits; r8afe relaunched. Two more r8f64 arms from CTS: -wide (spread over 96 um) and -adj (M4/M6/M8 GRT capacity derate 0.25 -> 0.10).
 - 2026-12-07 21:24 PST [S81-WIDEN-BIND in-outline watch] inoutG4:none inoutF:BOUND inoutG2:none inoutG3:none [IO_SKIP db=none x2] [building db=none x8] 
 - 2026-12-07 21:24 PST [SIGN-KV] No closure step finished yet. Fleet memory is full (every host under a FAIRSHARE-MEM or OVERCAP hold); on epyc10 (67 GB free) two hgi ECO routes were killed without an error (cl141fc26e, cl2862d491; the tool retries, attempt 1 of 3). Stage 2 of the 5 hgi blocks is memory-bound, not timing-tool bound.
+# UNIT-FAIL 2026-12-07 21:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+- 2026-12-07T21:25:25-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
