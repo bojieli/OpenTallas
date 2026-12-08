@@ -2690,3 +2690,4 @@
 - 2026-12-08 07:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 120 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
 - 2026-12-08 07:53 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 983cf136baa5: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-08 08:03 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-S81-KV on epyc14 wrote 129 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-08 08:03 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-INT-R3 on epyc14 wrote 80 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
