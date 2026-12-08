@@ -38,6 +38,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import hold_eco_internal as HEI  # noqa: E402
+import hold_eco_internal_run as HR  # noqa: E402
 
 GS, GH = -42.0, 0.0
 PAD_CAP = 12                      # pads per end (the manual tool stops at 4; here the setup room decides)
@@ -348,6 +349,9 @@ def killed_route(res, out):
         tail = log.read_text(errors="replace")[-4000:]
     except OSError:
         return True
+    match = re.search(r"^OT_HEI_ROUTE_EXIT rc (\d+)\b", tail, re.M)
+    if match and int(match.group(1)) not in (137, 143):
+        return False
     return not any(k in tail for k in ("[ERROR", "Error:", "OT_HEI_ROUTE_DONE"))
 
 
@@ -355,24 +359,33 @@ def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, 
     """one ECO step (insert -> incremental route -> refill -> sign-off); a route that was killed is run again (up to tries) in a new
     directory, each time after the host has need_gb really free"""
     rc, res = 3, {}
+    previous = None
     for k in range(tries):
         o = out if k == 0 else out.with_name("%s_try%d" % (out.name, k + 1))
         waited = wait_for_memory(need_gb)
-        rc, res = eco_once(kit, base, name, so, o, threads, plan_file, insert_tcl)
+        restart = {"resume_from": previous} if previous is not None else {}
+        rc, res = eco_once(kit, base, name, so, o, threads, plan_file, insert_tcl, **restart)
         res["dir"], res["waited_for_memory_s"], res["attempt"] = str(o), waited, k + 1
         if not (rc == 3 and killed_route(res, o)):
             break
         print("S2CLOSE route killed without an error (attempt %d of %d): %s" % (k + 1, tries, o), flush=True)
+        routed = Path(base) / "6_final.odb"
+        if not routed.is_file():
+            routed = Path(base) / "5_route.odb"
+        if HR.route_checkpoint(o, base, kit, name, routed) and (previous is None or HR.grt_checkpoint(o) is not None):
+            previous = o
     return rc, res
 
 
-def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None):
+def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resume_from=None):
     cmd = [sys.executable, "-I", HERE / "hold_eco_internal_run.py", "--base", base, "--kit", kit, "--name", name, "--out", out,
            "--first-signoff", so, "--threads", threads, "--plan-file", plan_file, "--max-ends", 10 ** 7, "--max-worst-ps", 10 ** 7,
            "--min-setup-room-ps", GS, "--slot-radius-um", 20,
            "--skip-setup-room"]             # pad_plan() judged the room (an end with no TT path, e.g. a macro data pin, pays any count); the sign-off after decides
     if insert_tcl:
         cmd += ["--insert-tcl", insert_tcl, "--insert-corner", "ff"]
+    if resume_from is not None:
+        cmd += ["--resume-route-from", resume_from]
     rc = sh(cmd, str(out) + ".log")
     res = json.loads((out / "RESULT.json").read_text()) if (out / "RESULT.json").is_file() else {}
     return rc, res
@@ -612,7 +625,6 @@ def run(a):
     rec["first_signoff"] = str(found) if found else "fresh (no record of this database%s)" % (": --first-signoff is of another database" if a.first_signoff else "")
     so = found.resolve() if found else out / "so0"
     if not found:
-        import hold_eco_internal_run as HR
         n = stage_nomcap(kit)
         if n:
             print("S2CLOSE staged %d nomcap libraries the kit's config.mk reads but did not carry" % n, flush=True)
