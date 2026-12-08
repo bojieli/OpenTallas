@@ -72,3 +72,13 @@ def test_domain_edges_near_the_die_edge_are_snapped():
     d = [("VDDPHY", (440000, 4320, 656640, 212000))]
     assert P.snap_domains(d, 665280, 216000) == [("VDDPHY", (440000, 0, 665280, 216000))]
     assert P.snap_domains([("V", (100000, 30000, 200000, 60000))], 665280, 216000) == [("V", (100000, 30000, 200000, 60000))]
+
+
+def test_metal_proof_fails_on_missing_lists_and_dead_instances():
+    ok = P.metal_proof(3, 3, 10, 10, set(), [])
+    assert ok["verdict"] == "PASS" and not ok["reasons"]
+    miss = P.metal_proof(809, 54, 249751, 100, {"m%d" % i for i in range(351)}, [])      # the S81 run that said checked: true
+    assert miss["verdict"] == "FAIL" and "755 of 809" in miss["reasons"][0] and miss["coverage"]["instances_listed"] == 54
+    assert P.metal_proof(3, 2, 10, 7, {"x"}, [])["verdict"] == "FAIL"                    # injected defect: one list removed
+    assert P.metal_proof(3, 3, 10, 10, set(), ["u1"])["verdict"] == "FAIL"               # injected defect: unpowered instance
+    assert P.metal_proof(0, 0, 0, 0, set(), [])["verdict"] == "FAIL"

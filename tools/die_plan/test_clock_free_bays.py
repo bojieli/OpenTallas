@@ -174,3 +174,18 @@ def test_flop_sized_body(tmp_path):
     assert flop.free(2700 - 1080, 0) and not clock.free(2700 - 1080, 0)
     assert not flop.free(2700 - 1080 + 54, 0)
 
+
+
+def test_upper_stack_metal_blocks_a_column_through_m14():
+    for n in range(9, 15):                       # injected defect: block metal above M8 in the via column
+        assert B.layer_bit("M%d" % n, False) == B.SUP, n
+        assert B.layer_bit("M%d" % n, True) == B.PGUP, n
+    assert B.layer_bit("M8", False) == B.S8 and B.layer_bit("Pad", False) == 0
+
+
+@pytest.mark.parametrize("layer", ["M9", "M11", "M13"])
+def test_column_rule_sees_block_metal_up_the_whole_stack(tmp_path, layer):
+    # injected defect: block metal above M8 across the middle of row 0 (the die clock stack reaches M13 / M14)
+    nets = f" - a ( x y ) + USE SIGNAL\n   + ROUTED {layer} ( 0 135 ) ( 2600 * ) ;\n"
+    build = make(tmp_path, nets=nets)
+    assert not build("stack").free(0, 0) and build("low").free(0, 0)

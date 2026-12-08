@@ -18,8 +18,9 @@ FOOTPRINT ASSUMPTION (criterion "stack", the default; proof of the assumption is
     the landing picks a free die track) are not column blockers.  GIVE THE DATABASE (--odb): a kit's 6_final.def may not
     carry the database's obstructions (hd_tile: 9,157 in the ODB, none in the DEF);
   * at least COLUMNS (2: input pin A and output pin Y) non-overlapping via-stack columns of COL_W x COL_H (0.162 x 0.180 um)
-    inside the body that hold no block signal metal on M1-M8 and no PG metal on M3-M7.
-  Other criteria: "place" (placement only), "low" (placement + M1/M2), "full" (placement + nothing on M1-M8 over the body).
+    inside the body that hold no block signal metal on M1-M14 and no block PG metal on M3-M14 (R22 12-08: the die clock
+    reaches M13 / M14, so the whole column is proven; routing obstructions on M8 and above stay die-owned reservations).
+  Other criteria: "place" (placement only), "low" (placement + M1/M2), "full" (placement + nothing on M1-M14 over the body).
   The raster is 54 x 45 nm; any overlap marks a pixel (conservative).  Wire widths are the asap7 1x defaults, or the DEF
   NONDEFAULTRULES width on nets that name a rule.
 
@@ -51,7 +52,7 @@ COL_W, COL_H, COLUMNS = 3, 4, 2                # pixels: 0.162 x 0.180 um, two c
 NC, MAC, S12, SUP, PGUP, TAP, PG12, S8, PG8 = 1, 2, 4, 8, 16, 32, 64, 128, 256
 PLACE_BITS = NC | MAC | TAP
 CRITERIA = ("place", "low", "stack", "full")
-WIDTH = {"M1": 18, "M2": 18, "M3": 18, "M4": 24, "M5": 24, "M6": 32, "M7": 32, "M8": 40, "M9": 40, "Pad": 40}
+WIDTH = {"M1": 18, "M2": 18, "M3": 18, "M4": 24, "M5": 24, "M6": 32, "M7": 32, "M8": 40, "M9": 40, "M10": 40, "M11": 40, "M12": 40, "M13": 360, "M14": 360, "Pad": 40}
 FILLER = ("FILLER", "DECAP")
 IMAGE = "openroad/orfs:asap7lock"
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
@@ -114,8 +115,8 @@ def read_lef_vias(files):
 
 
 def layer_bit(layer, pg, follow=False):
-    n = int(layer[1:]) if layer[1:].isdigit() else 9
-    if n >= 9:
+    n = int(layer[1:]) if layer[1:].isdigit() else 15
+    if n >= 15:                                  # Pad: above the die clock's own layers
         return 0
     if pg:
         if n <= 2:

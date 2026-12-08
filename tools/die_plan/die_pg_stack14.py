@@ -10,7 +10,8 @@ STACK-TOOLS 12-07.  Companion of die_pg_build.py (M8/M9 grid) for dies on stack1
             Skipped and counted when an other-net M13 stripe is in the way, or when PG_BLOCK_METAL lists real block metal
             on M8..M12 under the pad.  A block's abstract OBS is NOT treated as metal (old views list reservations there):
             PG_BLOCK_METAL = JSON {master: {"M8": [[x0,y0,x1,y1] dbu master frame], ...}} read from the block's own routed
-            database is the check; without it the stats say checked: false.
+            database is the check.  The run FAILS (exit 1, metal_proof.verdict FAIL, checked false) unless every block instance has
+            a list and a contact; metal_proof.coverage states what was covered.  PG_ALLOW_UNLISTED=1 keeps exit 0 (still FAIL).
   domains   PG_PLAN = die plan JSON: each die.pg.domains row (power net such as VDDPHY, VSS common) gets local die metal inside
             its rect_um: every other core-VDD stripe (M14 rows k%4 == 0, M13 stripes j%4 == 0) becomes the domain net there, with a
             spacing gap to the core pieces, so both core VDD and the domain supply exist in the region and VSS is shared.  Block
@@ -197,6 +198,22 @@ def blocked_of(master, blk, names):
     return blk.get(master, blk.get(names.get(master)))
 
 
+def metal_proof(instances, listed, pin_rects, pin_rects_listed, unlisted, dead):
+    """-> dict(verdict, reasons, coverage).  PASS only when EVERY block instance has a block-metal list (PG_BLOCKED or
+    PG_BLOCK_METAL) and every block instance got at least one supply contact.  DIE-S81-KV R22 12-08: a run that listed 54 of
+    809 instances used to say checked: true."""
+    reasons = []
+    if not instances:
+        reasons.append("no block instance")
+    if listed < instances:
+        reasons.append("%d of %d block instances have no block-metal list (%d masters)" % (instances - listed, instances, len(unlisted)))
+    if dead:
+        reasons.append("%d block instances without any supply contact, e.g. %s" % (len(dead), sorted(dead)[:4]))
+    return dict(verdict="FAIL" if reasons else "PASS", reasons=reasons,
+                coverage=dict(instances=instances, instances_listed=listed, pin_rects=pin_rects, pin_rects_listed=pin_rects_listed,
+                              masters_unlisted=len(unlisted), instances_without_contact=len(dead)))
+
+
 def build(env=os.environ):
     import odb
     db = odb.dbDatabase.create()
@@ -260,6 +277,7 @@ def build(env=os.environ):
     log = lambda *a: print("DIE_PG_STACK14", *a, flush=True)
     log("stripes", len(rows), len(s13), "M13-M14 vias", n1314)
     stats = collections.Counter()
+    dead = []
     for inst in block.getInsts():
         master = inst.getMaster()
         if not master.isBlock():
@@ -271,9 +289,12 @@ def build(env=os.environ):
         stats["instances_off_row_lattice"] += bool(loc[1] % ROW)
         bm = blocked_of(master.getName(), blk, names)
         stats["instances_with_blocked_list"] += bm is not None
-        if blk and bm is None:
+        listed = bm is not None or master.getName() in metal
+        stats["instances_listed"] += listed
+        if not listed:
             unlisted.add(master.getName())
         bm = bm or {}
+        before, rects_before = stats["stacks"], stats["pin_rects"]
         m = metal.get(master.getName(), {})
         placed = [place_rect(orient, loc[0], loc[1], w, h, r) for lay in PAD_LAYERS for r in m.get(lay, ())]
         for mterm in master.getMTerms():
@@ -308,11 +329,20 @@ def build(env=os.environ):
                             box(name, "M13", x - M13_LAND // 2, y - M13_LAND // 2, x + M13_LAND // 2, y + M13_LAND // 2)
                         via(name, "VIAM13_M14", x, y)
                         stats["stacks"] += 1
+        if listed:
+            stats["pin_rects_listed"] += stats["pin_rects"] - rects_before
+        if stats["stacks"] == before:
+            dead.append(inst.getName())
     odb.write_db(db, env["PG_OUT"])
     out = dict(schema=SCHEMA, params=p, m14_stripes=len(rows), m13_stripes=len(s13), vias_m13_m14=n1314,
-               k=K, domains=len(domains), domain_nets=dnets, checked=bool(metal or blk), masters_without_list=sorted(unlisted), **stats)
+               k=K, domains=len(domains), domain_nets=dnets, masters_without_list=sorted(unlisted), **stats)
+    proof = metal_proof(stats["instances"], stats["instances_listed"], stats["pin_rects"], stats["pin_rects_listed"], unlisted, dead)
+    out.update(checked=proof["verdict"] == "PASS", metal_proof=proof)
     json.dump(out, open(env["PG_STATS"], "w"), indent=1)
     print("DIE_PG_STACK14", json.dumps(out))
+    print("DIE_PG_STACK14_PROOF", proof["verdict"], json.dumps(proof["coverage"]), "; ".join(proof["reasons"]), flush=True)
+    if proof["verdict"] != "PASS" and env.get("PG_ALLOW_UNLISTED") != "1":
+        raise SystemExit(1)                       # the grid is written for inspection, but the proof FAILED
     return out
 
 
