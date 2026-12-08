@@ -96,3 +96,15 @@ def test_unrouted_and_abutted_pins_are_not_opens():
     c.feed("M4", (500, 0, 524, 100), "n", "SIGNAL")
     assert c.result()["opens"] == 0                          # the two real pins abut each other
     assert L.Landing([], real[:1]).result()["opens"] == 0    # a net without any wire is not judged here
+
+
+def test_staged_klayout_tech_has_no_unparsable_map(tmp_path):
+    import re, xml.dom.minidom
+    import merged_gds_drc as M
+    for stack in ("stack13", "stack14"):
+        M.stage_stack(tmp_path, stack)
+        text = (tmp_path / "stack.lyt").read_text()
+        xml.dom.minidom.parseString(text.encode())
+        assert "layer_map(;" not in text
+        lefdef = re.search(r"<layer-map>layer_map\('BOUNDARY[^<]*</layer-map>", text).group(0)
+        assert "'M9 : 90/0'" in lefdef and "'M10 : 110/0'" in lefdef and "'M13 : 140/0'" in lefdef

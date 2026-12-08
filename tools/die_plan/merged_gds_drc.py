@@ -70,11 +70,28 @@ def def_uses_m14(path):
     return False
 
 
+def klayout_tech(text):
+    """The stack .lyt files carry their added layers as `layer_map(;'M10 ...` in the first map, which KLayout refuses to parse
+    (every merged run failed at the first DEF read); move those entries into the LEF/DEF reader's map, after M9."""
+    m = re.search(r"<layer-map>layer_map\(;([^<]*)\)</layer-map>", text)
+    if not m:
+        return text
+    text = text.replace(m.group(0), "<layer-map>layer_map()</layer-map>", 1)
+    text, n = re.subn(r"(<layer-map>layer_map\('BOUNDARY[^<]*)\)</layer-map>", lambda g: g.group(1) + ";" + m.group(1) + ")</layer-map>",
+                      text, count=1)
+    if n != 1:
+        raise RuntimeError("stack .lyt: no LEF/DEF layer map to take the added layers")
+    return text
+
+
 def stage_stack(out, stack=STACK_CURRENT):
     got = [stack_file(stack + ext) for ext in (".lydrc", ".lyt")]
     if all(got):
         for src, name in zip(got, ("stack.lydrc", "stack.lyt")):
-            (Path(out) / name).write_bytes(src.read_bytes())
+            if name.endswith(".lyt"):
+                (Path(out) / name).write_text(klayout_tech(src.read_text()))
+            else:
+                (Path(out) / name).write_bytes(src.read_bytes())
 
 
 def stack_inputs(run_dir, seen_as):
@@ -130,7 +147,8 @@ PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec
                      "4fdc5b25203e71686297b1ac437110c5e909df6c2907e65ebd8d64e6bd6fcb1e",
                      "d3d07428f75a4f6a38e72b87a0f5ad235227993a72f314c63ccbec06db60bd01",
                      "d186083469c4adb11bd45b1aca7109b26a80959a8856e82d790627dfd91b06d2",
-                     "617d58828a291aa6c05edf57380777e992f7b3b2dc6579e5d1030ee4a21c4ba9"}     # before MDRC-CORES 12-08 (parallel windows)
+                     "617d58828a291aa6c05edf57380777e992f7b3b2dc6579e5d1030ee4a21c4ba9",
+                     "daa497b4dce562805adc64c406a86d52ee17e296c85f6b05e6457d914ba9e785"}     # before MDRC-CORES 12-08 (stack .lyt)
 
 
 def tool_sha256():
