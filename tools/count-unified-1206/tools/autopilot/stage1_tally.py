@@ -138,6 +138,24 @@ def pin_scan_line(rows, lanes):
         len(one), covered, len(one) - covered - nodb, nodb)
 
 
+OLD_STACK = "OLD-STACK.tsv"                  # odb sha256, die, unit, top signal layer (STACK-TOOLS); OWNER 12-08: M10+ is the old stack
+
+
+def old_stack_line(rows, lanes):
+    """counted units whose routed database has signal wire on M10 or above: still counted, shown apart, reroute pending"""
+    top = {}
+    try:
+        for ln in (Path(lanes) / OLD_STACK).read_text().split("\n"):
+            f = ln.split("\t")
+            if len(f) >= 4 and len(f[0]) == 64 and f[3].lstrip("M").isdigit() and int(f[3].lstrip("M")) >= 10:
+                top[f[0]] = f[3]
+    except OSError:
+        return "OLD-STACK (signal wire on M10 or above, reroute pending): not listed yet (lanes/OLD-STACK.tsv)\n"
+    hit = [r for r in rows if r["die"] != "HBM" and r["stage1"] == "yes" and r["odb_sha256"] in top]
+    return "OLD-STACK (signal wire on M10 or above, reroute pending; counted below, shown apart): stage 1 %d, of which signed off %d (%s)\n" % (
+        len(hit), sum(r["signed"] == "yes" for r in hit), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in hit).items())) or "none")
+
+
 def tally(items, cache, type_status=None, class_owners=None):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
@@ -287,7 +305,7 @@ def write(items, cache_path, coord, stamp=None):
     except OSError:
         n = 0
     note = "HELD for real pin-to-pin shorts (not stage 1, not signed off): %d databases, lanes/COUNT-DO-NOT-COUNT.tsv PIN-SHORT; replacements count when they pass\n" % n if n else ""
-    _put(lanes / "STAGE1-SUMMARY.txt", pin_scan_line(rows, lanes) + summary_text(rows, stamp) + note)
+    _put(lanes / "STAGE1-SUMMARY.txt", pin_scan_line(rows, lanes) + old_stack_line(rows, lanes) + summary_text(rows, stamp) + note)
     _put(lanes / "REPLICATION.tsv", replication_text(rows, stamp))
     return rows
 
