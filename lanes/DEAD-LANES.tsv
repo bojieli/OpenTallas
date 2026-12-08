@@ -378,6 +378,7 @@ DIE-LEVEL-CHECK-1119			-	2026-11-20 03:16	dead	COORD	no heartbeat, no recent dis
 DIE-LEVEL-R2			-	2026-12-01 20:50	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-PROTO			-	2026-11-25 22:10	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-ROUTE			-	2026-12-01 02:00	dead	COORD	no heartbeat, no recent distinct post or job
+DIE-S1-OTHERS-wt			-	2026-12-07 17:00	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-S81-92	S81		-	2026-12-05 16:45	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-SIZE			-	2026-12-07 00:50	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-TIMING			-	2026-12-01 04:03	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1804,6 +1805,7 @@ REVIEW-R17-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R18-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R19-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R20-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
+REVIEW-R21-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R4-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R5-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R6-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
@@ -1964,6 +1966,7 @@ S81-LEAF-GEN	S81		-	2026-12-05 16:45	dead	COORD	no heartbeat, no recent distinct
 S81-LEAF-J9	S81		-	2026-11-23 17:23	dead	COORD	no heartbeat, no recent distinct post or job
 S81-LEAF-PLAN	S81		-	2026-11-16 00:20	dead	COORD	no heartbeat, no recent distinct post or job
 S81-LEAF-R3	S81		-	2026-12-03 09:49	dead	COORD	no heartbeat, no recent distinct post or job
+S81-LEAF-SVC	S81		-	2026-12-07 17:04	dead	COORD	no heartbeat, no recent distinct post or job
 S81-LEAFBCAST	S81		-	2026-12-03 04:54	dead	COORD	no heartbeat, no recent distinct post or job
 S81-LEG405	S81		-	2026-11-26 10:00	dead	COORD	no heartbeat, no recent distinct post or job
 S81-LEPFLF-HOLD	S81		-	2026-11-24 01:41	dead	COORD	no heartbeat, no recent distinct post or job
