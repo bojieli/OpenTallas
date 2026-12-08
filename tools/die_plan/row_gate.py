@@ -686,7 +686,7 @@ def gate(a):
             q.write_text(p.read_text())
             R["ledger_file"] = str(q)
         print(f"ROW-GATE {verdict} lane={lane} die={a.die} plan={R.get('plan', {}).get('sha256', '-')[:12]} "
-              f"seconds={R['seconds']['total']} why={'; '.join(why) or '-'} -> {p}")
+              f"seconds={R['seconds']['total']} why={'; '.join(why) or '-'}{tapreach_tail(R)} -> {p}")
         return 0 if verdict == "READY" else 1
 
     # inputs
@@ -839,6 +839,9 @@ def gate(a):
         if tap_reach_fix.enabled(raw):
             (out / "tap_reach.json").write_text(json.dumps(reach_report, indent=1) + "\n")
             R["tap_reach"] = {"types": reach_types, "report": str(out / "tap_reach.json")}
+            block = tapreach_reverts(R, tap_reach_fix.reverted(reach_report))
+            if block:
+                done("NOT", block)
         nrep = RN.normalize_plan(braw0, raw, str(L), (tree / a.base).resolve(), plan.resolve(), a.skip_normalize)
         row_types = [tn for tn in row_tap_types(work, len(specs)) if tn not in tap_types]
         if row_types:                            # ports a script row added: the same follow-up as a derive, minus the density check
@@ -1203,6 +1206,27 @@ def gate(a):
     elif keep_tree and not a.keep_tree:
         print(f"row_gate: NOT-READY: fork kept for resume ({tree}); run again with the same --out or --resume-fork {out}", flush=True)
     return rc
+
+
+def tapreach_reverts(R, reverts):
+    """TAPREACH-PINSITE 12-08: gate C3's tap reach put three types back and the verdict said nothing.  Record every revert with its
+    exact error in R; return the blocking reason (stage >= 2 or OT_STAGE1_STRICT) or None (stage 1: one named advisory line)."""
+    if not reverts:
+        return None
+    R.setdefault("tap_reach", {})["reverted"] = dict(reverts)
+    R.setdefault("stage1_advisories", {})["TAPREACH_REVERT"] = dict(reverts)
+    text = "%d type(s) keep their old clock taps: %s" % (len(reverts), "; ".join("%s: %s" % kv for kv in sorted(reverts.items())))
+    for tn, status in sorted(reverts.items()):
+        print(f"row_gate: TAPREACH_REVERT {tn}: {status}", flush=True)
+    if SP and SP.advisory("TAPREACH_REVERT", text):
+        return None
+    return f"TAPREACH_REVERT {len(reverts)} type(s): {', '.join(sorted(reverts))}"
+
+
+def tapreach_tail(R):
+    """the TAPREACH_REVERT field of the ROW-GATE verdict line ('' when nothing was reverted)"""
+    rv = (R.get("tap_reach") or {}).get("reverted") or {}
+    return f" TAPREACH_REVERT {len(rv)} type(s): {','.join(sorted(rv))}" if rv else ""
 
 
 def relocate_bind_paths(bind_dir, roots, src, keep_dir):

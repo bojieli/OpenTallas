@@ -29,6 +29,13 @@ already there):
     density             the far non-plan seats join clock.sink_sites_um (+ reach_fix_sinks); the density generator then
                         places the taps; far 'plan' (inventory) seats are the density generator's own business.
 
+Occupied pin sites (TAPREACH-PINSITE 12-08): a site that already carries another interior pin on the tap layer (arst_n,
+start_i, reset outs, straps, reset spine, landing scalars: pin_sites.type_pins, the G0 pin_sites inventory) is taken for
+both site generators; a new tap there made two pins on one site (G0 pin_sites, GRT-0080).  Only an exact hit moves a tap.
+
+Reverts are loud: reverted(report) lists every type put back, with its exact error; row_gate records them as the named
+advisory class TAPREACH_REVERT (stage_profile; OT_STAGE1_STRICT=TAPREACH_REVERT makes the gate NOT-READY).
+
 Sites: one tap per radius-bounded group of far seats (farthest-first greedy k-centre at the weighted L1 median of the
 group), legal by schema.tap_clear(strict) off hard cores / keepouts / the other taps, pin-snapped like gen_phys.  The
 far non-plan seats join clock.sink_sites_um / reach_fix_sinks (reach_fix's own mechanism) so the planner's no-empty-tap
@@ -135,6 +142,30 @@ def _far_groups(A, radius, firm_only):
     return sorted(by.items(), key=lambda kv: (-len(kv[1]), kv[0]))
 
 
+def occupied_pin_sites(PQ, tn):
+    """-> (set sites [(x, y)] of the interior pins on the tap layer, error or None).  Same inventory as G0 pin_sites."""
+    import pin_sites as PS
+    try:
+        top = PQ.layer_budget["partition_signal_max"]
+        return [(x, y) for _n, ln, x, y, _src in PS.type_pins(PQ, tn) if ln == top], None
+    except Exception as e:  # noqa: BLE001  -- G0 reports such a type as "census not computable"; the record carries it too
+        return [], "%s: %s" % (type(e).__name__, str(e)[:160])
+
+
+def _clear_of_pins(S, t, x, y, taken, pins, **kw):
+    """S.tap_clear, then again with every pin the answer sits ON added to `taken`, until the site is free (None: none left)"""
+    import pin_sites as PS
+    extra = []
+    while True:
+        q = S.tap_clear(t, x, y, list(taken) + extra, **kw)
+        if q is None:
+            return None
+        hit = [p for p in pins if abs(p[0] - q[0]) <= PS.SAME_UM and abs(p[1] - q[1]) <= PS.SAME_UM and p not in extra]
+        if not hit:
+            return None if any(abs(p[0] - q[0]) <= PS.SAME_UM and abs(p[1] - q[1]) <= PS.SAME_UM for p in extra) else q
+        extra += hit
+
+
 def new_sites(PQ, tn, A, radius, RF):
     """legal tap sites for the far seats of one measurement (reach_fix.fix_taps radius branch, minimal)"""
     import schema as S
@@ -150,6 +181,7 @@ def new_sites(PQ, tn, A, radius, RF):
         axes = None
     snap = lambda x, y: gen_phys._snap_tap(PQ, x, y, pg_legal=True)  # noqa: E731
     new, blocked = [], []
+    pins, new_sites.pin_error = occupied_pin_sites(PQ, tn)
     far = [s for s, d in zip(A["sinks"], A["dist"]) if d > radius + 1e-6]
     rem = sorted(far, key=lambda p: (-min(_d(p, (gx, gy)) for _, gx, gy in grid), p[0], p[1]))
     while rem:
@@ -158,7 +190,7 @@ def new_sites(PQ, tn, A, radius, RF):
         gp = [p if p[2] > 0 else (p[0], p[1], 1.0) for p in grp]
         cx, cy = TP._wmedian(gp, 0), TP._wmedian(gp, 1)
         try:
-            q = S.tap_clear(t, cx, cy, core + all_xy + new, strict=True, pin_snap=snap, legal_axes=axes)
+            q = _clear_of_pins(S, t, cx, cy, core + all_xy + new, pins, strict=True, pin_snap=snap, legal_axes=axes)
         except Exception:  # noqa: BLE001
             q = None
         if q is not None:
@@ -194,6 +226,7 @@ def span_sites(PQ, tn, A, span, radius, RF):
     for sk, j in zip(A["sinks"], A["own"]):
         by[j].append(sk)
     new = []
+    pins, span_sites.pin_error = occupied_pin_sites(PQ, tn)
     for j in sorted(by):
         pts = by[j]
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
@@ -207,8 +240,10 @@ def span_sites(PQ, tn, A, span, radius, RF):
             if c == keep or not groups[c]:
                 continue
             try:
-                q = S.tap_clear(t, x, y, core + all_xy + new, strict=True, pin_snap=snap, legal_axes=axes)
+                q = _clear_of_pins(S, t, x, y, core + all_xy + new, pins, strict=True, pin_snap=snap, legal_axes=axes)
             except Exception:  # noqa: BLE001
+                continue
+            if q is None:
                 continue
             q = (round(q[0], 4), round(q[1], 4))
             if _d(q, (x, y)) > 0.5 * radius or q in all_xy or q in new:
@@ -369,6 +404,8 @@ def _solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=No
             if A is None or not m["over"]:
                 break
             new = new_sites(PQ, tn, A, radius, RF)
+            if getattr(new_sites, "pin_error", None):
+                rec["pin_census_error"] = new_sites.pin_error
             rec["blocked_seats"] = [[round(p[0], 1), round(p[1], 1)] for p in getattr(new_sites, "blocked", [])][:12]
             if not new:
                 rec["unfixed"] = "no legal tap site within reach of %d far seats" % m["over"]
@@ -390,6 +427,8 @@ def _solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=No
             if A is None or not m["span_taps_over_300"]:
                 break
             new = span_sites(PQ, tn, A, span, radius, RF)
+            if getattr(span_sites, "pin_error", None):
+                rec["pin_census_error"] = span_sites.pin_error
             if not new:
                 rec["span_unfixed"] = "no legal split site for %d taps over the span" % m["span_taps_over_300"]
                 break
@@ -428,6 +467,11 @@ def _solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=No
     rec["after"] = {k: after[k] for k in KEYS}
     rec["status"] = "derive"
     return rec
+
+
+def reverted(report):
+    """{type: exact status} of every type the generator put back (its taps are unchanged, its reach stays unmet)"""
+    return {tn: r["status"] for tn, r in sorted((report or {}).items()) if str(r.get("status", "")).startswith("reverted")}
 
 
 def _far_groups_flat(A, radius):
@@ -611,7 +655,8 @@ def main(argv=None):
     selected, report = derive(raw, a.plan, a.tree)
     import row_normalize
     row_normalize.dump(raw, Path(a.out))
-    print(json.dumps(dict(changed=selected, report={k: dict(status=v["status"], before=v.get("before"), after=v.get("after"),
+    rv = reverted(report)
+    print(json.dumps(dict(changed=selected, n_reverted=len(rv), reverted=sorted(rv), report={k: dict(status=v["status"], before=v.get("before"), after=v.get("after"),
                                                            added=len(v.get("added") or []), added_sinks=v.get("added_sinks"),
                                                            blocked=v.get("blocked_seats")) for k, v in report.items()
                                                     if v["status"] != "within reach"}), indent=1))

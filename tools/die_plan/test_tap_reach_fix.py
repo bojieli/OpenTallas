@@ -175,3 +175,99 @@ def test_density_with_stored_added_taps_takes_the_append_path():
     assert not TR.density_added({"tap_mode": "density", "added_taps": []})
     assert not TR.density_added({"tap_mode": "density"})
     assert not TR.density_added({"tap_mode": "grid+explicit", "added_taps": [{"name": "clk_t5", "xy": [1, 1]}]})
+
+
+def _arst_on(monkeypatch, site):
+    """arst_n placed by the pin generator on `site`: the kv3_hgi_v5 case (arst_n (tap), clk_t156 (tap) on one M7 site)"""
+    import gen_phys as GP
+    orig = GP.tap_pins
+    monkeypatch.setattr(GP, "tap_pins", lambda P, tn: list(orig(P, tn)) + ([("arst_n",) + tuple(site)] if tn == "mid" else []))
+
+
+def _dups(raw, path):
+    import pin_sites as PS
+    P = RF.plan_obj(raw, path)
+    RF._reset_caches(P)
+    return PS.duplicates(P, "mid")
+
+
+def _derived(tmp_path, cfg=None):
+    raw = copy.deepcopy(EX)
+    raw[TR.FLAG] = dict({"enable": 1}, **(cfg or {}))
+    path = _plan(tmp_path, raw)
+    _sel, rep = TR.derive(raw, path, tmp_path)
+    return raw, path, rep
+
+
+def test_new_tap_never_lands_on_an_occupied_pin_site(tmp_path, monkeypatch):
+    raw0, path, rep0 = _derived(tmp_path)
+    site = tuple(rep0["mid"]["added"][-1])                       # where the generator puts a tap when the site is free
+    _arst_on(monkeypatch, site)
+    assert [d[3] for d in _dups(raw0, path)], "fixture: the old answer must be a duplicate site"
+    real = TR.occupied_pin_sites
+    monkeypatch.setattr(TR, "occupied_pin_sites", lambda P, tn: ([], None))            # the code before the fix
+    bad, path, _ = _derived(tmp_path)
+    assert any("arst_n (tap)" in d[3] and any(n.startswith("clk") for n in d[3]) for d in _dups(bad, path))
+    monkeypatch.setattr(TR, "occupied_pin_sites", real)
+    good, path, rep = _derived(tmp_path)
+    assert _dups(good, path) == [] and rep["mid"]["status"] == "derive"
+    assert _measure(good, path)["over"] == 0 and list(site) not in rep["mid"]["added"]
+    # only the colliding tap moved
+    assert len(rep["mid"]["added"]) == len(rep0["mid"]["added"])
+    assert sum(a != b for a, b in zip(rep["mid"]["added"], rep0["mid"]["added"])) == 1
+
+
+def test_a_pin_that_is_not_hit_moves_nothing(tmp_path, monkeypatch):
+    _raw, _path, rep0 = _derived(tmp_path)
+    x, y = rep0["mid"]["added"][-1]
+    _arst_on(monkeypatch, (x + 0.432, y))                         # near, not the same site
+    _raw, _path, rep = _derived(tmp_path)
+    assert rep["mid"]["added"] == rep0["mid"]["added"]
+
+
+def test_span_generator_keeps_off_occupied_pin_sites(tmp_path, monkeypatch):
+    import schema as S
+    seen = []
+
+    def fake_clear(t, x, y, taken=(), **kw):
+        seen.append(list(taken))
+        return (200.0, 200.0) if (200.0, 200.0) not in taken else (208.64, 200.0)
+
+    monkeypatch.setattr(S, "tap_clear", fake_clear)
+    pins = [(200.0, 200.0)]
+    assert TR._clear_of_pins(S, None, 200.0, 200.0, [], pins) == (208.64, 200.0)
+    assert TR._clear_of_pins(S, None, 1.0, 1.0, [], []) == (200.0, 200.0)
+    import inspect
+    for gen in (TR.new_sites, TR.span_sites):
+        src = inspect.getsource(gen)
+        assert "_clear_of_pins(" in src and "S.tap_clear(" not in src and "occupied_pin_sites(PQ, tn)" in src
+
+
+def test_failed_export_is_listed_and_counted(tmp_path, monkeypatch, capsys):
+    import row_gate as G
+    raw = copy.deepcopy(EX)
+    raw[TR.FLAG] = {"enable": 1}
+    path = _plan(tmp_path, raw)
+    monkeypatch.setattr(TR, "_drop_illegal", lambda *a, **k: None)
+    real = TR._append_taps
+
+    def append_bad(ck, mode, new, PQ, tn, name_base=None):        # a tap the export validator refuses (outside the outline)
+        real(ck, mode, new, PQ, tn, name_base)
+        if tn == "mid":
+            ck["added_taps"][-1]["xy"] = [-500.0, -500.0]
+
+    monkeypatch.setattr(TR, "_append_taps", append_bad)
+    _sel, rep = TR.derive(raw, path, tmp_path)
+    rv = TR.reverted(rep)
+    assert list(rv) == ["mid"] and rv["mid"].startswith("reverted: ") and "violates outline/halo/tap spacing" in rv["mid"], rep
+    for k in ("OT_STAGE", "OT_STAGE1_STRICT"):
+        monkeypatch.delenv(k, raising=False)
+    R = {"tap_reach": {"types": []}}
+    assert G.tapreach_reverts(R, rv) is None                      # stage 1: advisory, named, not silent
+    assert R["tap_reach"]["reverted"] == rv and R["stage1_advisories"]["TAPREACH_REVERT"] == rv
+    assert G.tapreach_tail(R) == " TAPREACH_REVERT 1 type(s): mid"
+    out = capsys.readouterr()
+    assert "STAGE1-ADVISORY TAPREACH_REVERT" in out.err and rv["mid"][:40] in out.out
+    monkeypatch.setenv("OT_STAGE1_STRICT", "TAPREACH_REVERT")
+    assert G.tapreach_reverts({}, rv) == "TAPREACH_REVERT 1 type(s): mid"
+    assert G.tapreach_reverts({}, {}) is None and G.tapreach_tail({}) == ""
