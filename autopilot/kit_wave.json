@@ -23658,14 +23658,7 @@
     "svc_hi_dsdv_svc_pvso_entry__t1@13",
     "svc_hi_dsdv_svc_pvso_entry__t2@13"
    ],
-   "rebuild_counted": [
-    "col_h10_r2__t1__cl1f5d6c2a__pv16277ca6",
-    "col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0",
-    "col_h10_r2__t1__cl1f5d6c2a__pvcd889288",
-    "col_h10_r2__t1__cl99efd374__pv4c1f67ff",
-    "col_h10_r2__t1__cl99efd374__pv7a8a5452",
-    "col_h10_r2__t1__clac068e56"
-   ],
+   "rebuild_counted": [],
    "rebuild_counted_prev_kw43fb_added": [
     "slice_station__t17",
     "slice_station__t21",
@@ -39536,7 +39529,15 @@
     "col_h9_r1__t1__cl49d7a23e__pvebe696ff": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pvebe696ff (PRL + cfg7 fix)",
     "col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pvf0f1ccb2 (PRL + cfg7 fix)",
     "col_h9_r1__t1__cl49d7a23e__pvfed9fee6": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pvfed9fee6 (PRL + cfg7 fix)",
-    "ot_s81sl_leaf__t61": "owner=S81-LEAF-ERR eta=2026-12-09 12:00 do not rebuild base geometry: S81-LEAF-ERR t61comb building (epyc9): PD-AUDIT2 packed flop column fix; NEEDS-GROWTH 1546.56x1252.80 if it fails"
+    "ot_s81sl_leaf__t61": "owner=S81-LEAF-ERR eta=2026-12-09 12:00 do not rebuild base geometry: S81-LEAF-ERR t61comb building (epyc9): PD-AUDIT2 packed flop column fix; NEEDS-GROWTH 1546.56x1252.80 if it fails",
+    "col_h10_r2__t1__cl1f5d6c2a__pvec003743": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
+    "col_h9_r2__t1__clce45cab5__pv1aac64f0": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
+    "col_h9_r2__t1__clce45cab5__pvd60e699f": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
+    "col_h9_r2__t1__clc9ad8f7e__pvfef7c177": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
+    "col_h10_r2__t1__cl99efd374__pv9ae398c2": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
+    "col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
+    "col_h9_r2__t1__cl774acf45__pv858fb2ba": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
+    "col_h10_r1__t1__cl95b37463__pve28d14fa": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
