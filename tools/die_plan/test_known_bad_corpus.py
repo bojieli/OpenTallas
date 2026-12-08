@@ -68,6 +68,13 @@ def test_wire_over_a_macro_obstruction_is_reported_and_own_pin_access_is_not(cor
     assert clean["macro_overlaps"] == 0 and clean["macro_pin_cover"] >= 1 and clean["stats"]["macro_obs_shapes"] == 1
 
 
+def test_a_connection_that_ends_on_a_block_which_is_not_pin_metal_is_open(corpus):
+    p, rep = record_scan(corpus, "open_on_blanket_pin")
+    assert p.returncode == 1 and rep["stats"]["macro_pin_landing"]["open_on_suspect"] == 1, p.stdout[-2000:]
+    _p, clean = record_scan(corpus, "clean")
+    assert clean["stats"]["macro_pin_landing"] == dict(checked=1, open_on_suspect=0, first=[])
+
+
 def test_half_routed_is_not_a_pass(corpus):
     p, _rep = record_scan(corpus, "half_routed")
     assert p.returncode == 3 and "UNROUTED" in p.stdout, p.stdout[-2000:]

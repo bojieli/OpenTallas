@@ -121,6 +121,51 @@ def _inside(r, p):
             and max(r[0], r[2]) <= max(p[0], p[2]) + eps and max(r[1], r[3]) <= max(p[1], p[3]) + eps)
 
 
+STUB_MAX_UM = 0.1  # a pin net's own stub is wire-shaped: its narrow side is at most this (or twice the pin's narrow side)
+
+
+def blanket_over(r, layer, pin_rs, pg):
+    """True when OBS rect r cannot be the pin net's own stub: it is wider than a wire (the exporter's merged block) or it
+    covers supply metal of the same layer.  CFG7-CLK 12-08: an 11.5 x 1.5 um M5 block over the straps was moved into the
+    interior clock pin, parents landed their clock on it (open clock, short to VDD)."""
+    narrow = min(r[2] - r[0], r[3] - r[1])
+    own = max(min(x[3] - x[1], x[4] - x[2]) for x in pin_rs if x[0] == layer and _ov(r, x[1:]))
+    return narrow > max(STUB_MAX_UM, 2 * own) + 1e-6 or any(x[0] == layer and _ov(r, x[1:]) for x in pg)
+
+
+def demote_blankets(text):
+    """repair an already exported view: a PORT rect of a signal pin that is a blanket (against that pin's narrower rects) goes
+    back to OBS, opened around the pin's real rects.  -> (text, [(pin, layer, rect)])"""
+    head, obs = split_lef(text)
+    pins, pg = pin_rects(head)
+    bad = []
+    for name, rs in pins.items():
+        for x in rs:
+            real = [y for y in rs if y is not x and y[0] == x[0] and _ov(x[1:], y[1:]) and not _inside(x[1:], y[1:])
+                    and min(y[3] - y[1], y[4] - y[2]) < min(x[3] - x[1], x[4] - x[2])]
+            if real and blanket_over(x[1:], x[0], real, pg):
+                bad.append((name, x[0], x[1:], real))
+    for name, layer, r, real in bad:
+        pm = re.search(rf"\n  PIN {re.escape(name)}\n.*?\n  END {re.escape(name)}(?=\n)", head, flags=re.S)
+        body = pm.group(0)
+        ports = re.findall(r"\n    PORT\n.*?\n    END(?=\n)", body, flags=re.S)
+        hit = [q for q in ports if any(tuple(map(float, m)) == tuple(r) for m in re.findall(r"RECT\s+([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)", q))]
+        assert len(hit) == 1 and len(re.findall(r"RECT", hit[0])) == 1, f"{name}: the blanket is not alone in its PORT"
+        head = head[:pm.start()] + body.replace(hit[0], "", 1) + head[pm.end():]
+        k = keep_um(layer)
+        holes = [(y[1] - k, y[2] - k, y[3] + k, y[4] + k) for y in real]
+        pieces = [(a / U, b / U, c / U, d / U) for a, b, c, d in rect_minus(tuple(map(_iu, r)), [tuple(map(_iu, h)) for h in holes])]
+        add = "".join(f"\n    LAYER {layer} ;\n" + "\n".join(f"      RECT  {a:g} {b:g} {c:g} {d:g} ;" for a, b, c, d in pieces) for _ in [0])
+        obs = re.sub(r"(\n[ \t]*OBS[ \t]*)(?=\n)", lambda m: m.group(1) + add, obs, count=1)
+    return head + obs, [(n, layer, r) for n, layer, r, _real in bad]
+
+
+def pin_supply_overlaps(text):
+    """signal pin rects that cover supply pin metal of the same layer: no real view has one"""
+    pins, pg = pin_rects(split_lef(text)[0])
+    return [(n, x[0], x[1:]) for n, rs in pins.items() for x in rs if any(y[0] == x[0] and _ov(x[1:], y[1:]) for y in pg)]
+
+
 def move_stubs(head, obs, pins):
     """step 1; returns (head, obs, moved {pin: [(layer, (x0, y0, x1, y1) strings)]}).  1a: an OBS rect inside one of the
     pin's own same-layer rects only duplicates pin metal and is dropped, never moved (listed in DROPPED)"""
@@ -129,6 +174,7 @@ def move_stubs(head, obs, pins):
     out, cur = [], None
     names = list(pins)
     idx = pin_index(pins)
+    pg = pin_rects(head)[1]
     for line in obs.split("\n"):
         m = re.match(r"\s*LAYER (\S+)", line)
         if m: cur = m.group(1); out.append(line); continue
@@ -137,6 +183,14 @@ def move_stubs(head, obs, pins):
             r = tuple(map(float, m.groups()))
             hit = [p for p in (names[k] for k in _candidates(idx, cur, r))
                    if any(x[0] == cur and _ov(r, x[1:]) for x in pins[p])]
+            if len(hit) == 1 and blanket_over(r, cur, pins[hit[0]], pg):
+                # 1c BLANKET: never pin metal.  The block stays an obstruction, opened only around the pin rect (access band)
+                k = keep_um(cur)
+                holes = [(x[1] - k, x[2] - k, x[3] + k, x[4] + k) for x in pins[hit[0]] if x[0] == cur and _ov(r, x[1:])]
+                ind = re.match(r"\s*", line).group()
+                out += [f"{ind}RECT  {_um(a)} {_um(b)} {_um(c)} {_um(e)} ;"
+                        for a, b, c, e in rect_minus(tuple(map(_iu, r)), [tuple(map(_iu, h)) for h in holes])]
+                continue
             if len(hit) == 1:
                 if any(x[0] == cur and _inside(r, x[1:]) for x in pins[hit[0]]):
                     # 1a DUPLICATE (FAM-S81-COL-H10-R4 11-22): an OBS rect inside the pin's own rect is a copy of the pin
@@ -682,6 +736,18 @@ def process(text):
     return head + obs, msg
 
 
+def repair_main(src, dst):
+    text = open(src).read()
+    new, done = demote_blankets(text)
+    left = pin_supply_overlaps(new)
+    if left:
+        print("REPAIR FAILED: signal pins still over supply metal: %s" % left[:5])
+        return 1
+    open(dst, "w").write(new)
+    print("repaired %s: %s" % (dst, ", ".join("%s %s %s" % d for d in done) or "nothing to do"))
+    return 0
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 2:
@@ -712,4 +778,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--demote"]:           # --demote IN.lef OUT.lef: repair an exported view in place or to OUT
+        sys.exit(repair_main(sys.argv[2], sys.argv[3]))
     sys.exit(main())

@@ -2661,6 +2661,14 @@ def grt_max_layer(kit):
     return best
 
 
+def max_layer_used(scan):
+    """R23 L2: the highest metal a routed signal / clock wire of the database is on, from the scan's wire census (never from
+    config.mk) -> "Mx" | "NOT MEASURED" """
+    used = (scan or {}).get("wire_layers")
+    n = [int(k[1:]) for k, v in used.items() if v and re.fullmatch(r"M\d+", k)] if isinstance(used, dict) else []
+    return "M%d" % max(n) if n else "NOT MEASURED"
+
+
 def route_layer_check(kit, scan):
     """ROUTE-LAYER 12-07: routed signal / clock wire above the kit's MAX_ROUTING_LAYER is die routing resource the block was not given.
     Allowed above it: the layers of the block's own pins and an explicit `export OT_GRANTED_LAYERS = Mx ...` of the kit (an M8 / M9 grant
@@ -2695,6 +2703,7 @@ def route_layer_check(kit, scan):
 def route_layer_guard(rec):
     """an export routed above its kit's layer ceiling is never signed off or exported, under every profile (like m9_reservation_guard);
     records without a census (older scans) are unchanged"""
+    rec["max_layer_used"] = max_layer_used(rec.get("short_scan"))
     c = route_layer_check((rec.get("inputs") or {}).get("kit"), rec.get("short_scan"))
     if c["verdict"] == "NA":
         return rec
@@ -2769,13 +2778,15 @@ def short_scan_result(report, rc, **info):
     if not report.get("shapes") or not stats.get("wired"):
         return not_run(f"ERROR: nothing routed was read (shapes {report.get('shapes')}, wired nets {stats.get('wired')})")
     sites = report.get("sites") or []
-    bad = stack_violation(stats)
+    land = (stats.get("macro_pin_landing") or {}).get("open_on_suspect")
+    bad = stack_violation(stats) or (land and "macro_pin: %d connection(s) end on abstract metal that is not pin metal (open)" % land)
     if bad:
         return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, wire_layers=stats.get("wire_layers"),
                     shapes=report.get("shapes"), nets_wired=stats.get("wired"))
     return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n,
                 short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
                 fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),
+                macro_pin_landing=stats.get("macro_pin_landing"),
                 wire_layers=stats.get("wire_layers"), pin_layers=stats.get("pin_layers"),
                 first=[dict(layer=x["layer"], a=x["a"], b=x["b"], bbox_um=x["bbox_um"]) for x in sites[:20]])
 
@@ -2800,7 +2811,8 @@ def prior_geometry_results(disc):
             continue
         ss = (r.get("checks") or {}).get("short_scan") or r.get("short_scan") or {}
         pg = r.get("pg_connectivity") or {}
-        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha:
+        # an older PASS never looked where a wire lands on a macro pin (CFG7-CLK 12-08): scan again
+        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and ss.get("macro_pin_landing") is not None:
             out["short_scan"] = dict(ss, reused_from=str(f))
         if "pg_connectivity" not in out and pg.get("verdict") in ("PASS", "FAIL"):
             out["pg_connectivity"] = dict(pg, reused_from=str(f))
@@ -4174,7 +4186,7 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
     tier = "ROUTED" if not why else "NOT-ROUTED"
     rec = dict(schema=SCHEMA, profile=STAGE1_PROFILE, stage=1, name=name or pr.get("name") or disc.get("design") or Path(disc["base"]).name,
                generated=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), host=socket.gethostname(),
-               verdict="NOT SIGNED", tier=tier,
+               verdict="NOT SIGNED", tier=tier, max_layer_used=max_layer_used(ss),
                reasons=why + ["stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)"],
                inputs=dict(base=disc.get("base"), odb=odb, odb_sha256=sha, kit=disc.get("kit"), design=disc.get("design")),
                checks=dict(drc=dict(count=drc, source=src, verdict="INFO"), short_scan=ss, pg_connectivity=pgc,

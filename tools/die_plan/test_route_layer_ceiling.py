@@ -67,3 +67,10 @@ def test_resumed_database_with_a_higher_clock_range_is_lowered(tmp_path):
     p = subprocess.run(["docker", "run", "--rm", "-v", "%s:/w:ro" % tmp_path, IMAGE, "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad",
                         "-no_init", "-exit", "/w/t.tcl"], capture_output=True, text=True, timeout=600)
     assert "AFTER 7 7" in p.stdout, p.stdout[-2000:]
+
+
+def test_record_layer_is_measured_from_the_wires_not_the_config(tmp_path):
+    rec = {"inputs": {"kit": str(kit(tmp_path, "export MAX_ROUTING_LAYER = M9"))}, "short_scan": {"wire_layers": {"M2": 4, "M11": 1, "M12": 0}}}
+    S.route_layer_guard(rec)
+    assert rec["max_layer_used"] == "M11" and rec["verdict"] == "NOT SIGNED"
+    assert S.max_layer_used({}) == "NOT MEASURED"

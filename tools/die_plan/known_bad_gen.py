@@ -2,7 +2,7 @@
 import odb
 
 LEF = "/OpenROAD-flow-scripts/flow/platforms/asap7/lef/"
-CASES = ("clean", "pin_pin", "wire_on_block_pin", "wire_on_macro_pin", "wire_on_cell_pin", "wire_wire", "strap_on_macro_pin", "wire_over_macro_obs", "half_routed")
+CASES = ("clean", "pin_pin", "wire_on_block_pin", "wire_on_macro_pin", "wire_on_cell_pin", "wire_wire", "strap_on_macro_pin", "wire_over_macro_obs", "open_on_blanket_pin", "half_routed")
 
 
 def build(case):
@@ -19,6 +19,10 @@ def build(case):
     for name, use, y in (("A", "SIGNAL", 1000), ("VSS", "GROUND", 3000)):
         t = odb.dbMTerm.create(mac, name, "INOUT", use)
         odb.dbBox.create(odb.dbMPin.create(t), L["M4"], 0, y - 50, 600, y + 50)
+    t = odb.dbMTerm.create(mac, "B", "INPUT", "SIGNAL")      # a real stub plus a block that is not pin metal (CFG7 clk)
+    mp = odb.dbMPin.create(t)
+    odb.dbBox.create(mp, L["M4"], 3400, 1975, 4000, 2025)
+    odb.dbBox.create(mp, L["M4"], 2000, 1500, 4000, 2500)
     odb.dbBox.create(mac, L["M4"], 0, 0, 4000, 4000)        # blanket obstruction over the pins too (as lep_pair)
     mac.setFrozen()
     chip = odb.dbChip.create(db, tech)
@@ -77,7 +81,10 @@ def build(case):
         sw = odb.dbSWire.create(vdd, "ROUTED")
         odb.dbSBox.create(sw, L["M4"], 19000, 22950, 25000, 23050, "STRIPE")
     if case == "wire_over_macro_obs":                    # a net crossing the obstruction away from its own pin
-        wire("d", "M4", 19000, 22000, 22000, 22000)
+        wire("d", "M4", 19000, 23500, 22000, 23500)
+    if case in ("clean", "open_on_blanket_pin"):             # clean reaches the real stub; the bad one stops on the block
+        m.findITerm("B").connect(nets["d"])
+        wire("d", "M4", 25000, 22000 if case == "clean" else 21600, 23500 if case == "clean" else 22500, 22000 if case == "clean" else 21600)
     odb.write_db(db, "/w/%s.odb" % case)
 
 

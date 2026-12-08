@@ -289,6 +289,75 @@ def place_rect(inst, x0, y0, x1, y1):
     return (bb.xMin() + min(a[0], b[0]), bb.yMin() + min(a[1], b[1]), bb.xMin() + max(a[0], b[0]), bb.yMin() + max(a[1], b[1]))
 
 
+def suspect_rects(pins, supply, unit=1.0):
+    """CFG7-CLK 12-08: {pin: [rects]} of a macro abstract that cannot be that pin's metal: they cover supply pin metal of their
+    layer, or are a block (narrow side > 0.1 um and > twice a narrower rect of the same pin they overlap).  pins {name:
+    [(layer, x0, y0, x1, y1)]}, supply [(layer, ...)], unit = coordinate units per um."""
+    by_layer = {}
+    for s in supply:
+        for i in range(int(s[1] / (5 * unit)), int(s[3] / (5 * unit)) + 1):
+            by_layer.setdefault((s[0], i), []).append(s[1:])
+    out = {}
+    for name, rects in pins.items():
+        for x in rects:
+            narrow = min(x[3] - x[1], x[4] - x[2])
+            block = narrow > 0.1 * unit + 1e-9 and any(
+                y is not x and y[0] == x[0] and x[1] < y[3] and y[1] < x[3] and x[2] < y[4] and y[2] < x[4]
+                and narrow > 2 * min(y[3] - y[1], y[4] - y[2]) for y in rects)
+            on_pg = any(x[1] < r[2] and r[0] < x[3] and x[2] < r[3] and r[1] < x[4]
+                        for i in range(int(x[1] / (5 * unit)), int(x[3] / (5 * unit)) + 1) for r in by_layer.get((x[0], i), ()))
+            if block or on_pg:
+                out.setdefault(name, []).append(x)
+    return out
+
+
+def macro_landings(block):
+    """-> {net name: [(instance, pin, real pin rects placed, suspect rects placed)]} for macro pins with suspect rects"""
+    views, out = {}, {}
+    for inst in block.getInsts():
+        m = inst.getMaster()
+        if not m.isBlock():
+            continue
+        v = views.get(m.getName())
+        if v is None:
+            pins, sup = {}, []
+            for t in m.getMTerms():
+                rs = [(g.getTechLayer().getName(), g.xMin(), g.yMin(), g.xMax(), g.yMax()) for mp in t.getMPins() for g in mp.getGeometry()
+                      if not g.isVia() and g.getTechLayer() is not None and g.getTechLayer().getName().startswith("M")]
+                if str(t.getSigType()) in ("POWER", "GROUND"):
+                    sup += rs
+                else:
+                    pins[t.getName()] = rs
+            v = views[m.getName()] = (pins, suspect_rects(pins, sup, unit=block.getDefUnits()))
+        pins, sus = v
+        if not sus:
+            continue
+        for it in inst.getITerms():
+            name, net = it.getMTerm().getName(), it.getNet()
+            if name in sus and net is not None:
+                def placed(rs):
+                    return [(r[0], place_rect(inst, *r[1:])) for r in rs]
+                out.setdefault(net.getName(), []).append((inst.getName(), name, placed([x for x in pins[name] if x not in sus[name]]), placed(sus[name])))
+    return out
+
+
+def judge_landings(landings, boxes):
+    """boxes {net: [(layer, rect)]} of the routed wire.  A pin is open_on_suspect when its net's wire touches only rects that
+    are not pin metal (an unrouted net is left to the connectivity checks)."""
+    def touches(rects, wire):
+        return any(L == l and r[0] <= b[2] and b[0] <= r[2] and r[1] <= b[3] and b[1] <= r[3] for L, r in rects for l, b in wire)
+    checked, bad = 0, []
+    for net, pins in landings.items():
+        wire = boxes.get(net)
+        if not wire:
+            continue
+        for inst, pin, real, sus in pins:
+            checked += 1
+            if not touches(real, wire) and touches(sus, wire):
+                bad.append(dict(inst=inst, pin=pin, net=net))
+    return dict(checked=checked, open_on_suspect=len(bad), first=bad[:20])
+
+
 def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     import odb
     db = odb.dbDatabase.create()
@@ -310,7 +379,17 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
             r = via_cache[key] = [(ln, x0 - ox, y0 - oy, x1 - ox, y1 - oy) for (ln, x0, y0, x1, y1) in bs]
         return r
 
+    landings = macro_landings(block) if macro else {}
+    landed = {}                                   # net -> routed boxes, kept only for nets on a pin with suspect rects
+    keep = [None]
+
     def put(sh, oid):
+        if keep[0] is not None:
+            if sh.isVia():
+                v = sh.getTechVia() or sh.getVia()
+                keep[0] += [(ln, (sh.xMin() + x0, sh.yMin() + y0, sh.xMin() + x1, sh.yMin() + y1)) for (ln, x0, y0, x1, y1) in via_boxes(v)]
+            elif sh.getTechLayer() is not None:
+                keep[0].append((sh.getTechLayer().getName(), (sh.xMin(), sh.yMin(), sh.xMax(), sh.yMax())))
         if sh.isVia():
             v = sh.getTechVia()
             if v is None:
@@ -351,6 +430,7 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
                 stats["fixed_wired"] += 1
             itr.begin(w)
             used = set()
+            keep[0] = landed.setdefault(nm, []) if nm in landings else None
             while itr.getNextPath(path):
                 while itr.getNextShape(pshape):
                     sh = pshape.shape
@@ -360,6 +440,7 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
                         used.update(box[0] for box in via_boxes(v))
                     elif sh.getTechLayer() is not None:
                         used.add(sh.getTechLayer().getName())
+            keep[0] = None
             for ln in used:
                 wire_layers[ln] = wire_layers.get(ln, 0) + 1
         if special:
@@ -428,6 +509,8 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
                 stats[key] += 1
                 if isblk:
                     S.cover.setdefault((oid, pid, ln), []).append(r)
+    if macro:
+        stats["macro_pin_landing"] = judge_landings(landings, landed)
     stats["wire_layers"] = {k: n for k, n in sorted(wire_layers.items()) if k.startswith("M")}
     stats["tech_pitch_nm"] = {n: int(round(db.getTech().findLayer(n).getPitch() * 1000 / block.getDefUnits()))
                               for n in ("M10", "M11") if db.getTech().findLayer(n) is not None}
@@ -796,7 +879,10 @@ def main(argv):
     if stats.get("unknown_vias"):
         print("ODB_SHORT_SCAN INCOMPLETE %s: %d vias have no definition; not a clean result" % (name, stats["unknown_vias"]), flush=True)
         return 3
-    return 1 if a.fail_exit and (rep["shorts"] or rep["macro_overlaps"]) else 0
+    opens = (stats.get("macro_pin_landing") or {}).get("open_on_suspect", 0)
+    if opens:
+        print("ODB_SHORT_SCAN OPEN %s: %d macro pin connections end on abstract metal that is not pin metal" % (name, opens), flush=True)
+    return 1 if a.fail_exit and (rep["shorts"] or rep["macro_overlaps"] or opens) else 0
 
 
 if __name__ == "__main__":
