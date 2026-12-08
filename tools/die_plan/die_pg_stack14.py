@@ -11,7 +11,11 @@ STACK-TOOLS 12-07.  Companion of die_pg_build.py (M8/M9 grid) for dies on stack1
             on M8..M12 under the pad.  A block's abstract OBS is NOT treated as metal (old views list reservations there):
             PG_BLOCK_METAL = JSON {master: {"M8": [[x0,y0,x1,y1] dbu master frame], ...}} read from the block's own routed
             database is the check; without it the stats say checked: false.
-NOT done: IR / EM, PHY supply domains, die-level standard cells, die clock and reset (DIE-ASSEMBLY).  Defaults are assumed.
+  domains   PG_PLAN = die plan JSON: each die.pg.domains row (power net such as VDDPHY, VSS common) gets local die metal inside
+            its rect_um: every other core-VDD stripe (M14 rows k%4 == 0, M13 stripes j%4 == 0) becomes the domain net there, with a
+            spacing gap to the core pieces, so both core VDD and the domain supply exist in the region and VSS is shared.  Block
+            supply pins named after a domain net get stacks to it; one block terminal per domain net (fed by the region's bumps).
+NOT done: IR / EM (including the halved core VDD density inside a domain), die-level standard cells, die clock and reset (DIE-ASSEMBLY).  Defaults are assumed.
   slide     PG_BLOCKED = JSON {master: {"<M7 strap centre x, dbu, master frame>": [[y0, y1] dbu, master frame, ...]}}: the y ranges
             where the block DATABASE has metal on M8..M12 inside that strap's pad column.  A blocked pad slides along its strap
             inside the M14 stripe; if no free y is left there the contact is dropped and counted.
@@ -53,12 +57,63 @@ def m13_stripes(die_w, w13=DEFAULTS["w13"], half13=DEFAULTS["half13"], x0_13=DEF
     return out
 
 
-def m13_clear(x, half, net, stripes, w13):
+M14_SP = 360                           # gap between a domain segment and the core segment of the same stripe
+
+
+def plan_domains(plan):
+    """die.pg.domains -> [(net, (x0, y0, x1, y1) dbu)]; the net of a domain is its one non-VSS supply"""
+    out = []
+    for d in ((plan.get("die") or {}).get("pg") or {}).get("domains") or []:
+        nets = [n for n in d.get("nets", ()) if n != "VSS"]
+        if len(nets) != 1:
+            raise ValueError("pg domain %s: expected one power net beside VSS, got %s" % (d.get("name"), d.get("nets")))
+        out.append((nets[0], tuple(int(round(v * DBU)) for v in d["rect_um"])))
+    return out
+
+
+def snap_domains(domains, die_w, die_h, mx=90000, my=20000):
+    """a domain edge closer than mx / my to the die edge goes to the edge: a shorter core remnant would cross no core stripe"""
+    return [(n, (0 if x0 < mx else x0, 0 if y0 < my else y0, die_w if die_w - x1 < mx else x1, die_h if die_h - y1 < my else y1))
+            for n, (x0, y0, x1, y1) in domains]
+
+
+def net_at(index, base, x, y, domains):
+    """net of stripe `index` (core net `base`) at point (x, y): a domain takes every 4th stripe (index%4 == 0, a VDD one)"""
+    if index % 4 == 0:
+        for net, (x0, y0, x1, y1) in domains:
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                return net
+    return base
+
+
+def stripe_pieces(index, base, centre, length, width, horizontal, domains):
+    """[(a, b, net)] along one stripe: the core net, cut where a domain takes it, with M14_SP gaps at the domain ends"""
+    if index % 4:
+        return [(0, length, base)]
+    spans = []
+    for net, (x0, y0, x1, y1) in domains:
+        lo, hi, a, b = (y0, y1, x0, x1) if horizontal else (x0, x1, y0, y1)
+        if lo <= centre <= hi:
+            spans.append((max(0, a), min(length, b), net))
+    out, at = [], 0
+    for a, b, net in sorted(spans):
+        if a - M14_SP > at:
+            out.append((at, a - M14_SP, base))
+        out.append((max(a, at), b, net))
+        at = b + M14_SP
+    if at < length:
+        out.append((at, length, base))
+    return out
+
+
+def m13_clear(x, half, net, stripes, w13, y=0, domains=()):
     """-> (blocked by an other-net stripe, already on a same-net stripe) for an M13 shape x +- half"""
     same = False
     xs = [s[0] for s in stripes]
     i = bisect.bisect_left(xs, x)
-    for cx, n in stripes[max(0, i - 2):i + 2]:
+    for j in range(max(0, i - 2), min(len(stripes), i + 2)):
+        cx, base = stripes[j]
+        n = net_at(j, base, cx, y, domains) if domains else base
         gap = abs(cx - x) - w13 // 2 - half
         if n != net and gap < M13_SP:
             return True, False
@@ -88,13 +143,17 @@ def thin(items, k):
     return [v for i, v in enumerate(items) if i % k == 0 or i == len(items) - 1]
 
 
-def contacts(pin, net, inst_y0, inst_y1, rows, stripes13, w13=DEFAULTS["w13"], metal=(), blocked_y=(), w14=DEFAULTS["w14"]):
+def contacts(pin, net, inst_y0, inst_y1, rows, stripes13, w13=DEFAULTS["w13"], metal=(), blocked_y=(), w14=DEFAULTS["w14"],
+             domains=()):
     """one block M7 supply pin rect (die frame) -> ([(x, y, landing_needed)], {reason: count})"""
     x0, y0, x1, y1 = pin
     x = (x0 + x1) // 2
     got, why = [], collections.Counter()
     ys = [r[0] for r in rows]
-    for y, n in rows[bisect.bisect_left(ys, y0 + PAD_H // 2):bisect.bisect_right(ys, y1 - PAD_H // 2)]:
+    first = bisect.bisect_left(ys, y0 + PAD_H // 2)
+    for k, (y, n) in enumerate(rows[first:bisect.bisect_right(ys, y1 - PAD_H // 2)], first):
+        if domains:
+            n = net_at(k, n, x, y, domains)
         if n != net or y - inst_y0 < EDGE or inst_y1 - y < EDGE:
             continue
         if blocked_y:
@@ -108,7 +167,7 @@ def contacts(pin, net, inst_y0, inst_y1, rows, stripes13, w13=DEFAULTS["w13"], m
         if any(a < pad[2] and c > pad[0] and b < pad[3] and d > pad[1] for a, b, c, d in metal):
             why["block_metal"] += 1
             continue
-        in_way, on = m13_clear(x, M13_LAND // 2, net, stripes13, w13)
+        in_way, on = m13_clear(x, M13_LAND // 2, net, stripes13, w13, y, domains)
         if on:
             got.append((x, y, False))
         elif in_way:
@@ -158,11 +217,15 @@ def build(env=os.environ):
     names = json.load(open(env["PG_NAME_MAP"])) if env.get("PG_NAME_MAP") else {}
     unlisted = set()
     K = max(1, int(env.get("PG_K", 4)))
+    domains = plan_domains(json.load(open(env["PG_PLAN"]))) if env.get("PG_PLAN") else []
+    domains = snap_domains(domains, W, H)
+    dnets = sorted({n for n, _r in domains})
+    allnets = NETS + tuple(dnets)
     wires = {}
-    for name in NETS:
+    for name in allnets:
         net = block.findNet(name) or odb.dbNet.create(block, name)
         net.setSpecial()
-        net.setSigType("POWER" if name == "VDD" else "GROUND")
+        net.setSigType("GROUND" if name == "VSS" else "POWER")
         wires[name] = odb.dbSWire.create(net, "ROUTED")
 
     def box(net, lay, a, b, c, d):
@@ -171,23 +234,26 @@ def build(env=os.environ):
     def via(net, v, x, y):
         odb.dbSBox_create(wires[net], vias[v], x, y, "STRIPE")
     pins = {}
-    for name in NETS:                                   # one block terminal per supply, a FIRM shape on every M14 stripe
+    for name in allnets:                                # one block terminal per supply, a FIRM shape on every M14 piece
         net = block.findNet(name)
         bt = block.findBTerm(name) or odb.dbBTerm.create(net, name)
-        bt.setSigType("POWER" if name == "VDD" else "GROUND")
+        bt.setSigType("GROUND" if name == "VSS" else "POWER")
         bt.setSpecial()
         pins[name] = odb.dbBPin.create(bt)
         pins[name].setPlacementStatus("FIRM")
-    for y, n in rows:
-        box(n, "M14", 0, y - p["w14"] // 2, W, y + p["w14"] // 2)
-        odb.dbBox.create(pins[n], layer["M14"], 0, y - p["w14"] // 2, W, y + p["w14"] // 2)
-    for x, n in s13:
-        box(n, "M13", x - p["w13"] // 2, 0, x + p["w13"] // 2, H)
+    for k, (y, n) in enumerate(rows):
+        for a, b, m in stripe_pieces(k, n, y, W, p["w14"], True, domains):
+            box(m, "M14", a, y - p["w14"] // 2, b, y + p["w14"] // 2)
+            odb.dbBox.create(pins[m], layer["M14"], a, y - p["w14"] // 2, b, y + p["w14"] // 2)
+    for j, (x, n) in enumerate(s13):
+        for a, b, m in stripe_pieces(j, n, x, H, p["w13"], False, domains):
+            box(m, "M13", x - p["w13"] // 2, a, x + p["w13"] // 2, b)
     n1314 = 0
     span = (p["w13"] // 2 - 200) // 700
-    for y, n in rows:
-        for x, m in s13:
-            if n == m:
+    for kk, (y, base14) in enumerate(rows):
+        for j, (x, base13) in enumerate(s13):
+            n = net_at(kk, base14, x, y, domains)
+            if n == net_at(j, base13, x, y, domains):
                 for k in range(-span, span + 1):
                     via(n, "VIAM13_M14", x + 700 * k, y)
                     n1314 += 1
@@ -212,7 +278,7 @@ def build(env=os.environ):
         placed = [place_rect(orient, loc[0], loc[1], w, h, r) for lay in PAD_LAYERS for r in m.get(lay, ())]
         for mterm in master.getMTerms():
             name = mterm.getName()
-            if name not in NETS:
+            if name not in allnets:
                 continue
             for mpin in mterm.getMPins():
                 for g in mpin.getGeometry():
@@ -223,7 +289,11 @@ def build(env=os.environ):
                     cx = (g.xMin() + g.xMax()) // 2
                     col = next((v for kx, v in bm.items() if abs(int(kx) - cx) <= 2), ())
                     col = [(loc[1] + h - b, loc[1] + h - a) if orient in ("MX", "R180") else (loc[1] + a, loc[1] + b) for a, b in col]
-                    got, why = contacts(pin, name, loc[1], loc[1] + h, rows, s13, p["w13"], near, col, p["w14"])
+                    got, why = contacts(pin, name, loc[1], loc[1] + h, rows, s13, p["w13"], near, col, p["w14"], domains)
+                    if name in dnets:
+                        stats["domain_pin_rects"] += 1
+                        stats["domain_pin_rects_without_contact"] += not got
+                        stats["domain_stacks"] += len(thin(got, K))
                     stats.update(why)
                     stats["pin_rects"] += 1
                     stats["pin_rects_without_contact"] += not got
@@ -240,7 +310,7 @@ def build(env=os.environ):
                         stats["stacks"] += 1
     odb.write_db(db, env["PG_OUT"])
     out = dict(schema=SCHEMA, params=p, m14_stripes=len(rows), m13_stripes=len(s13), vias_m13_m14=n1314,
-               k=K, checked=bool(metal or blk), masters_without_list=sorted(unlisted), **stats)
+               k=K, domains=len(domains), domain_nets=dnets, checked=bool(metal or blk), masters_without_list=sorted(unlisted), **stats)
     json.dump(out, open(env["PG_STATS"], "w"), indent=1)
     print("DIE_PG_STACK14", json.dumps(out))
     return out

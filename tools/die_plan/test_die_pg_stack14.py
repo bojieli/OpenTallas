@@ -52,3 +52,23 @@ def test_blocked_list_lookup_by_name_or_map():
     blk = {"mod__t1": {"1": [[0, 1]]}, "plain": {}}
     assert P.blocked_of("plain", blk, {}) == {} and P.blocked_of("m", blk, {"m": "mod__t1"}) == blk["mod__t1"]
     assert P.blocked_of("other", blk, {}) is None
+
+
+def test_domain_supply_takes_every_other_vdd_stripe_inside_its_region():
+    dom = P.plan_domains({"die": {"pg": {"domains": [{"name": "phy", "nets": ["VDDPHY", "VSS"], "rect_um": [20, 20, 80, 60]}]}}})
+    assert dom == [("VDDPHY", (20000, 20000, 80000, 60000))]
+    rows = P.m14_rows(100000)
+    inside = [P.net_at(k, n, 50000, y, dom) for k, (y, n) in enumerate(rows) if 20000 <= y <= 60000]
+    assert set(inside) == {"VDDPHY", "VSS", "VDD"} and inside.count("VDDPHY") <= inside.count("VSS")
+    k = next(k for k, (y, n) in enumerate(rows) if k % 4 == 0 and 20000 <= y <= 60000)
+    assert P.stripe_pieces(k, "VDD", rows[k][0], 100000, 1080, True, dom) == [(0, 19640, "VDD"), (20000, 80000, "VDDPHY"), (80360, 100000, "VDD")]
+    assert P.stripe_pieces(k + 1, "VSS", rows[k + 1][0], 100000, 1080, True, dom) == [(0, 100000, "VSS")]
+    s13 = P.m13_stripes(100000)
+    got, _why = P.contacts((50000, 20000, 50288, 60000), "VDDPHY", 0, 100000, rows, s13, domains=dom)
+    assert got and all(P.net_at((y - 2160) // 4320, "VDD", x, y, dom) == "VDDPHY" for x, y, _l in got)
+
+
+def test_domain_edges_near_the_die_edge_are_snapped():
+    d = [("VDDPHY", (440000, 4320, 656640, 212000))]
+    assert P.snap_domains(d, 665280, 216000) == [("VDDPHY", (440000, 0, 665280, 216000))]
+    assert P.snap_domains([("V", (100000, 30000, 200000, 60000))], 665280, 216000) == [("V", (100000, 30000, 200000, 60000))]
