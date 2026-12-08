@@ -100728,3 +100728,5 @@ epyc14: ok
 - 2026-12-07 23:29 PST HOST-DOWN epyc13 since 12-08 07:27 UTC: timeout
 - 2026-12-07 23:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc7: the cleanup timer has not completed a pass for 116 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc7
 - 2026-12-07 23:30 PST HOST-DOWN epyc13 since 12-08 07:27 UTC: timeout
+- 2026-12-07 23:30 PST SMELL [SMELL-WATCH -> KV-INT-R3, KV-DISPATCH, COORD; cc KV-INT-R3] 1 kit-class(es): kv3_hg_v3 4_1_cts [CTS] intel2: CTS stage 2.1 h (> 2 h); render intel2:/srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hg_v3/kv3_hg_v3/smell_review/4_1_cts-1207-2330PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
