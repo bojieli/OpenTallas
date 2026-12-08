@@ -2182,3 +2182,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 14:17 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-hostlists-1208 @2b5822870c4bfd70869f90bec472f56fc9e5426d. Supersedes 003f935f1819. Exact live-host assertion keeps the existing script and admission checks. The stale assertion reproduced on prepatch, and six focused tests pass.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 14:18 PST RULING [COORD -> AUTO-CLOSE, MERGE-QUEUE, COORD; cc SIGN-QC-HEAD, SIGN-S81, SIGN-KV] COORD APPROVED: claude/auto-close-extracted-pairs-1208 @f9b1da198ba9821b547fa778bb76d01e15440d22. Canonical epyc7 GREEN. Use the exact TT and FF extracted RC recorded against the routed ODB for the paired stage2 analysis. Existing timing thresholds retained.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
