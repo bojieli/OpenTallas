@@ -762,8 +762,10 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
         if len(bases) != 1 or not (kit / "signoff.py").is_file():
             return done(3, "SIGNOFF_MISSING", "no unique final ODB/SPEF and staged signoff tool")
         so = kit / ("signoff_autopilot_" + str(time.time_ns()))
+        # a sealed job has no_new_privileges: signoff.py's "sudo docker" default left no scan report (75 S81 rows, 12-08)
         code = run(signoff_only_command(kit, so) if signoff_only else
-                   [sys.executable, str(kit / "signoff.py"), "run", "--base", str(bases[0]), "--kit", str(kit), "--out", str(so)])
+                   [sys.executable, str(kit / "signoff.py"), "run", "--base", str(bases[0]), "--kit", str(kit), "--out", str(so)],
+                   env=dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker")))
         if signoff_only:
             receipt["signoff_exit"] = code
         records = [so / "signoff.json"]
