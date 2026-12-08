@@ -106904,3 +106904,5 @@ epyc14: ok
   NO-PROGRESS epyc8 in - stage 0.0 h job 2.1 h: no stage log, cpu idle 0.0 cores, job 2.1 h (hung)
   NO-PROGRESS epyc8 kit - stage 0.0 h job 5.2 h: no stage log, cpu idle 0.0 cores, job 5.2 h (hung)
 - 2026-12-08 12:52 PST [S81-WIDEN-BIND kit watch] FAIL=8 floorplan=5 placing=2 prep:gen=5 prep:gen_lint=1 prep:kit_plan_copy=1 prep:place=1 prep:preflight=1 prep:preflight_route=1 prep:resume_fp=7 prep:seal_derived=1 route=2  :: leaf__t26[prep: IO_FAIL live=0] leaf__t40__cl86ea32b3__sid5S[prep: IO_FAIL live=0] leaf__t47[prep: IO_FAIL live=0] leaf__t54__cl706d9749[prep: IO_FAIL live=0] leaf__t6[prep: IO_FAIL live=0] leaf__t73[prep: IO_FAIL live=0] kv_leaf__t3[prep:place_probe IO_FAIL live=0] leaf__t26[prep:place_probe IO_FAIL live=0] 
+- 2026-12-08 12:53 PST 61/62 compared: 4 hc2 now counted newer (RECORDS-HYGIENE agreed). 50 unchanged-db views byte-identical to counted record. kit8 chain: epyc10 DIE-QC/follow8.sh (waits rebuilds epyc9+epyc7, builds views8/bays8/plan v5, qc8). 23 cland views: not releasable (r002t trees sealed and open); told FLEET.
+- 2026-12-08 12:53 PST [QC-STAGE] crh_rp1 MIF=1 build on epyc10 ended rc=2: KeyError: 'island' 
