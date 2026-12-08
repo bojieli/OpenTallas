@@ -2615,6 +2615,48 @@ M9_MIN_BAND_RECTS = 8        # without a grant header: at least the die PG bands
 M9_GRANT_RE = re.compile(r"# M9 GRANT (\S+) .*?routes M9 only on its (\d+) of\s+(\d+) tracks; die tracks \(PG (\d+), die reserve (\d+), die route\s+(\d+)\)", re.S)
 
 
+def stack13_keepout_check(kit, cfg, top, n=13):
+    """13-layer rule (OWNER 12-08): die PG / clock / reset are on M12 / M13, so there is NO M9 track reservation or grant.  What a
+    block must leave free below them are the die's via-stack sites on its M7 straps and the pads over its clock / reset pins, on
+    every layer M8..MAX (stack13.keepout_tcl).  A kit of the superseded 14-layer patch (n=14, die PG on M13 / M14) has the same
+    obligation and the same block, so it is judged the same way.  PASS only if the kit's PDN script obstructs them on the block's top layers AND,
+    once floorplanned, the PDN log says the script ran (so they are in the database).  -> dict(verdict PASS | FAIL, ...)"""
+    kit = Path(kit)
+    out = dict(max_routing_layer=top, rule="stack%d die via-stack keepouts (no M9 track reservation under the added-layer rule)" % n)
+
+    def fail(why):
+        return dict(out, verdict="FAIL", reason="stack%d kit routing %s: %s" % (n, top, why))
+    try:
+        rec = json.loads((kit / ("stack%d_kit.json" % n)).read_text())
+        pdn = (kit / "pdn.tcl").read_text(errors="replace")
+    except (OSError, ValueError) as exc:
+        return fail("unreadable stack%d_kit.json / pdn.tcl (%s)" % (n, exc))
+    if not re.search(r"(?m)^override export TECH_LEF = /work/stack%d\.lef\s*$" % n, cfg):
+        return fail("config.mk does not load the stack%d technology" % n)
+    blk = re.search(r"(?s)# STACK%d BEGIN.*?# STACK%d END" % (n, n), pdn)
+    if not blk:
+        return fail("pdn.tcl has no STACK%d keepout block" % n)
+    need = {"M8", "M9", "M10", "M11"} & {"M%d" % i for i in range(8, int(top[1:]) + 1)}
+    calls = re.findall(r"(?m)^\s*s14_obs \$s14_blk \$s14_u \{([^}]*)\}", blk[0])
+    if len(calls) < 2 or any(need - set(c.split()) for c in calls):
+        return fail("the keepouts do not cover %s at both the PG stack sites and the tap pads" % " ".join(sorted(need)))
+    taps = rec.get("taps") or []
+    listed = re.search(r"(?m)^foreach p \{(.*)\} \{$", blk[0])
+    if not taps or not listed or len(re.findall(r"\{[^{}]+\}", listed[1])) != len(taps):
+        return fail("clock / reset tap pads missing or not those of stack%d_kit.json (%d)" % (n, len(taps)))
+    logs = glob.glob(str(kit / "run/logs/asap7/*/base/2_4_floorplan_pdn.log"))
+    out.update(tap_pads=len(taps), layers=sorted(need))
+    if not logs:
+        if glob.glob(str(kit / "run/logs/asap7/*/base/[345]_*.log")):
+            return fail("no floorplan PDN log: nothing shows the keepouts are in the routed database")
+        return dict(out, verdict="PASS", evidence="kit files (not floorplanned yet)")
+    said = [m for f in logs for m in re.findall(r"STACK%d keepout: (\d+) PG stack sites and (\d+) clock tap pads on ([M0-9 ]+)" % n,
+                                               Path(f).read_text(errors="replace"))]
+    if not said or int(said[-1][0]) < 1 or int(said[-1][1]) != len(taps) or need - set(said[-1][2].split()):
+        return fail("the floorplan PDN log does not show the keepouts were created (%s)" % (said[-1:] or "no keepout line"))
+    return dict(out, verdict="PASS", pg_stack_sites=int(said[-1][0]), evidence="2_4_floorplan_pdn.log")
+
+
 def m9_reservation_check(kit):
     """M9-RESERVE 12-07 (OWNER "1 yes": a block may use M9 over its own area once the die plan has first reserved the M9 tracks the die's
     power, clock and reset need there; COORD: tonight's M9 arms routed with zero M9 obstructions).  A kit whose config.mk routes up to M9
@@ -2625,6 +2667,9 @@ def m9_reservation_check(kit):
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
     top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*(\S+)", cfg)
+    for n in (13, 14):
+        if top and top[-1] in ("M8", "M9", "M10", "M11") and (Path(kit) / ("stack%d_kit.json" % n)).is_file():
+            return stack13_keepout_check(kit, cfg, top[-1], n)
     if not top or top[-1] != "M9":
         return dict(verdict="NA", max_routing_layer=top[-1] if top else None)
     text = ""

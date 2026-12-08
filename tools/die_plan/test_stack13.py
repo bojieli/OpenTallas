@@ -95,3 +95,46 @@ def test_record_scan_refuses_m12_signal_and_80nm_wire():
     r = SO.short_scan_result(scan({"M10": 1}, old), 0)
     assert r["verdict"] == "FAIL" and "superseded" in r["reason"]
     assert SO.short_scan_result(scan({"M9": 1}, old), 0)["verdict"] == "PASS"       # an old build using <= M9 stays valid
+
+
+def routed_kit(tmp_path, log=True):
+    k = make_kit(tmp_path)
+    S.patch(k, [(10.0, 20.0)])
+    d = k / "run/logs/asap7/x/base"
+    d.mkdir(parents=True)
+    n = len(json.loads((k / "stack13_kit.json").read_text())["taps"])
+    if log:
+        (d / "2_4_floorplan_pdn.log").write_text("STACK13 keepout: 120 PG stack sites and %d clock tap pads on M8 M9\n" % n)
+    (d / "5_2_route.log").write_text("routed\n")
+    return k
+
+
+def test_sign_off_judges_a_stack13_m9_kit_on_the_die_keepouts_not_on_an_m9_grant(tmp_path):
+    r = SO.m9_reservation_check(routed_kit(tmp_path))
+    assert r["verdict"] == "PASS" and r["pg_stack_sites"] == 120 and "no M9 track reservation" in r["rule"], r
+
+
+def test_a_superseded_14_layer_kit_is_judged_on_its_keepouts_too(tmp_path):
+    k = routed_kit(tmp_path)
+    (k / "stack14_kit.json").write_text((k / "stack13_kit.json").read_text())
+    (k / "stack13_kit.json").unlink()
+    for f in ("pdn.tcl", "config.mk", "run/logs/asap7/x/base/2_4_floorplan_pdn.log"):
+        (k / f).write_text((k / f).read_text().replace("STACK13", "STACK14").replace("stack13.lef", "stack14.lef"))
+    assert SO.m9_reservation_check(k)["verdict"] == "PASS"
+    (k / "pdn.tcl").write_text(PDN)
+    assert SO.m9_reservation_check(k)["verdict"] == "FAIL"
+
+
+@pytest.mark.parametrize("break_it", ["no_block", "m8_only", "no_log_line", "no_log", "tap_dropped"])
+def test_a_stack13_kit_without_its_keepouts_still_fails(tmp_path, break_it):
+    k = routed_kit(tmp_path, log=break_it != "no_log")
+    pdn = (k / "pdn.tcl").read_text()
+    if break_it == "no_block":
+        (k / "pdn.tcl").write_text(PDN)
+    elif break_it == "m8_only":
+        (k / "pdn.tcl").write_text(pdn.replace("{M8 M9}", "{M8}"))
+    elif break_it == "no_log_line":
+        (k / "run/logs/asap7/x/base/2_4_floorplan_pdn.log").write_text("pdngen done\n")
+    elif break_it == "tap_dropped":
+        (k / "pdn.tcl").write_text(re.sub(r"(?m)^foreach p \{.*\} \{$", "foreach p {} {", pdn))
+    assert SO.m9_reservation_check(k)["verdict"] == "FAIL", break_it
