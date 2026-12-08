@@ -14,3 +14,4 @@
 - 2026-12-07 17:06 PST DONE [LAYERS2] ot-push-main otpush-tolerant-swine-2263967 on tolerant-swine: rc=0 after 82 s, ended 17:06:39, log none, cmd: ot-push-main 
 - 2026-12-07 17:26 PST DIED [LAYERS2] ot-push-main otpush-tolerant-swine-3014178 on tolerant-swine: rc=4 after 306 s, ended 17:26:15, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-07 17:33 PST DONE [LAYERS2] ot-push-main otpush-tolerant-swine-3564159 on tolerant-swine: rc=0 after 24 s, ended 17:33:43, log none, cmd: ot-push-main --no-test
+- 2026-12-07 17:41 PST DONE [LAYERS2] ot-push-main otpush-tolerant-swine-3951136 on tolerant-swine: rc=0 after 30 s, ended 17:41:37, log none, cmd: ot-push-main 
