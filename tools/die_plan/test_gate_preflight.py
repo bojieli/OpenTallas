@@ -267,3 +267,23 @@ def test_a_heavy_row_is_cut_off_and_reported_as_a_warning(tmp_path):
     rec = GPF.run(a, [RG.parse_spec(s) for s in a.row], src, rt, dict(os.environ, OT_ROW_GATE_PREFLIGHT_DRY_S="2"), RG.apply_rows, KC)
     assert time.time() - t0 < 20 and rec["verdict"] == "PASS"
     assert by(rec)["keyclash"]["verdict"] == "WARN" and "within 2 s" in by(rec)["keyclash"]["detail"]
+
+
+def test_frozen_die_plan_row_declares_and_keys_its_autopilot_helpers(tmp_path):
+    rt = full_rt(tmp_path)
+    frozen = tmp_path / "old" / "tools"
+    row = frozen / "die_plan" / "row.py"
+    helper = frozen / "autopilot" / "goal_table.py"
+    for p in (row, helper):
+        p.parent.mkdir(parents=True)
+        p.write_text("pass\n")
+    a, src = gate_args(tmp_path, [f"script:{row}"], cow=True)
+    inputs = RG.gate_inputs(a, {})
+    assert str(row.parent) in inputs and str(helper.parent) in inputs
+
+    specs = [RG.parse_spec(a.row[0])]
+    old, _ = RG.RZ.row_inputs(specs, src, rt, a.out)
+    helper.write_text("VALUE = 3\n")
+    new, _ = RG.RZ.row_inputs(specs, src, rt, a.out)
+    assert old.keys() == new.keys()
+    assert old["row0.autopilot"] != new["row0.autopilot"]

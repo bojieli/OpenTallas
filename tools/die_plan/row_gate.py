@@ -1534,6 +1534,8 @@ def gate_inputs(a, environ=None):
             r = parse_spec(spec)
         except ValueError:
             continue
+        if r["kind"] == "script" and (autopilot := RZ.script_autopilot_dir(r["path"])):
+            vals.append(str(autopilot))
         vals += [r.get("path"), r.get("base")] + re.findall(r"(?<![\w.-])/[\w.@+=/-]+", r.get("args") or "")
     vals += [str(kv).partition("=")[2] for kv in a.env or []]
     vals += [env.get(k) for k in ("OT_ROW_GATE_KW_JSON", "OT_BIND_YOSYS", "OT_TAPLOAD_MANIFEST")]

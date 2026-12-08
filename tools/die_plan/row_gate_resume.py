@@ -228,6 +228,15 @@ def _within(p, roots):
     return any(p == r or p.startswith(r + os.sep) for r in roots)
 
 
+def script_autopilot_dir(path):
+    """The sibling import directory used by die-plan scripts from a separate runtime release."""
+    die_plan = Path(path).resolve().parent
+    autopilot = die_plan.parent / "autopilot"
+    if die_plan.name == "die_plan" and die_plan.parent.name == "tools" and autopilot.is_dir():
+        return autopilot
+    return None
+
+
 def row_inputs(specs, src, rt, out):
     """-> ({label: {name: identity}}, env names the row sources read).  The row files, the python files beside each row script, the
     paths in its arguments and source text, and the files that JSON rows name."""
@@ -242,6 +251,8 @@ def row_inputs(specs, src, rt, out):
         if s["kind"] == "script":
             if not _within(Path(s["path"]).parent, covered[1:]):          # (rt scripts: in the tool tree identity)
                 comps[f"row{i}.siblings"] = {f.name: path_files(f)[""] for f in sorted(Path(s["path"]).parent.glob("*.py"))}
+                if autopilot := script_autopilot_dir(s["path"]):
+                    comps[f"row{i}.autopilot"] = path_files(autopilot, out)
             try:
                 text = Path(s["path"]).read_text(errors="replace")
             except OSError:
