@@ -22,3 +22,4 @@
 - 2026-12-07 22:05 PST DONE [LAYERS2] ot-push-main otpush-tolerant-swine-1104848 on tolerant-swine: rc=0 after 95 s, ended 22:05:10, log /tmp/vssb_push.log, cmd: ot-push-main 
 - 2026-12-08 00:18 PST DONE [LAYERS2] ot-push-main otpush-tolerant-swine-1346531 on tolerant-swine: rc=0 after 34 s, ended 00:18:59, log /tmp/pin_push.log, cmd: ot-push-main 
 - 2026-12-08 00:19 PST DONE [LAYERS2] ot-run oth-ubuntu-2205750-1796717470 on outgoing-giraffe: rc=0 after 518 s, ended 08:19:43, log none, cmd: --mem 60 --threads 4 --dir /srv/opentallas-scratch2/claude/LAYERS2/s81pgd --hosts localhost --no-spill -- bash /srv/opentallas-scratch2/clau
+- 2026-12-08 01:39 PST DONE [LAYERS2] ot-push-main otpush-tolerant-swine-3699738 on tolerant-swine: rc=0 after 298 s, ended 01:39:06, log /tmp/s13push.log, cmd: ot-push-main 
