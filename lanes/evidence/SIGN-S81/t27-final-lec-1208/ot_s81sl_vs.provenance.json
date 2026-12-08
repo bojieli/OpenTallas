@@ -1,0 +1,117 @@
+{
+ "kit": {
+  "schema": "opentallas.s81.core_freeze.v1",
+  "kit": "ot_s81sl_vs_rf1s",
+  "module": "ot_s81sl_vs",
+  "plan_type": "ot_s81sl_leaf__t1",
+  "outline_um": [
+   172.8,
+   172.8
+  ],
+  "ref_tile": "physical/ref_tile/s81sl_vs",
+  "spec": "physical/ref_tile/s81sl_vs/spec.json",
+  "spec_sha256": "7a4f3e979e100a7da475db1b115c07da14edfe689000f7290626133cf28a4fc3",
+  "pins_file": "inputs/core_pins/ot_s81sl_vs_rf1.json",
+  "pins_sha256": "799aec1aaab8c0f6c3a5bd0d2538bf4d729eecbeec3a6623cdaefe4ac1749c98",
+  "pins": 2536,
+  "plan_lef": "physical/die_plan/s81/cores/legacy/rf1_lef/ot_s81sl_vs_rf1.lef",
+  "pins_canon_sha256": "449d37ac52dba920a708abfa60f65622b64fb2b310001af1620647547028ee90",
+  "pins_placed_canon_sha256": "449d37ac52dba920a708abfa60f65622b64fb2b310001af1620647547028ee90",
+  "pins_staged_file": "declared_pin_contract/ot_s81sl_vs_rf1.json",
+  "pins_staged_sha256": "799aec1aaab8c0f6c3a5bd0d2538bf4d729eecbeec3a6623cdaefe4ac1749c98",
+  "clocks": [
+   "clk"
+  ],
+  "resets": [
+   "rst_n"
+  ],
+  "recipe_sha256": "778cabe16869fdd69a19c6363282510c314b1c548dd248471587e0b150e2b702",
+  "period_ps": 833.0,
+  "insertion_ps": 250.0,
+  "insertion_tol_ps": 40.0,
+  "unc_setup_ps": 0.0,
+  "unc_hold_ps": 25.0,
+  "flow": "modern (core_flow: RCX RC, per-corner vclk, FF-only GRT hold)",
+  "insertion_ff_ps": 202.5,
+  "insertion_basis": {
+   "tt": "plan clock.insertion_ps",
+   "ff": "FF_TT_INSERTION_RATIO 0.81 x TT"
+  },
+  "rc": "setRC_rcx_asap7.tcl",
+  "regional_taps": {
+   "nx": 2,
+   "ny": 2,
+   "firm_spine": true,
+   "_why": "S81-CORES-KITS-5/6 10-30: V2 kit-side clock reach fix (2x2 regional taps, spine FIRM after CTS legalization; AUTO-GEOM clock_reach attn 328->95, ve_m 421->129, vs 251->89, vn_a 427->118, GEOM-80/81/79 reviewed)"
+  },
+  "gates": [
+   "rtl_lint (pre-synth)",
+   "sdc_lint (pre-synth)",
+   "face_guard (post-synth)",
+   "LEC EQUIVALENT (post-synth)",
+   "reg_fanout (post-synth)",
+   "TT/FF insertion (GRT, before route)",
+   "pin_audit",
+   "signoff.py tt,ff"
+  ],
+  "repo_rev": "e70305ee391",
+  "sdc_lint_sha256": "830216434852995ca25fccd6c1ba0736edf6c48e86f2a40087ef69d4f08855b5",
+  "face_guard_sha256": "0cc7b51ab9a7be5d45204f7bc479a0a304e51c1c59686671cb6ac2374c68876c",
+  "signoff_sha256": "1c2a38cd6a0721a7ec4093ded3a8719d5d858b20ee4511476a1eaf3f7b5b14eb",
+  "macros": {},
+  "rtl_patches": [],
+  "kit_hash": "80c355e05f44d515",
+  "reset_contract": {
+   "edges": 64,
+   "module": "ot_s81sl_vs",
+   "contract_sha256": "8eb7a65af236c88c47e0ef7abb66e53c47c2e85f1380fc268a2e58b12a03632c",
+   "receipt_sha256": "21cf163fd79a21451941491cd1fce2ff54403890a3b1374d4873927890428ae8"
+  },
+  "timing_modes": {
+   "mode": "two-mode tc setup / BC hold (kit_modes.py stage)",
+   "tt": 250.0,
+   "ff": 202.5,
+   "default": false
+  },
+  "pins_canon_basis": "kit freeze record"
+ },
+ "verdict": "SIGNED (signoff.py verdict SIGNED; routed LEC EQUIVALENT)",
+ "views_status": "signoff",
+ "src": "/srv/opentallas-scratch2/claude/ss32/resign/kit_vs5",
+ "src_commit": "a516b899874b38794d018f6a824a949b9d4e0179",
+ "flow_tag": "flow-20261105-s-s81",
+ "autopilot_id": null,
+ "export": {
+  "tool": "tools/autopilot/export_view.py (autopilot PROBE_VIEW_READ + view_payload)",
+  "exported": "2026-12-08T15:43:03-08:00",
+  "kit": "/srv/opentallas-scratch2/claude/ss32/resign/kit_vs5",
+  "base": "/srv/opentallas-scratch2/claude/SIGN-S81/t27-final-lec-1208/vs-view-refresh/base",
+  "signoff": "/srv/opentallas-scratch2/claude/ss32/resign/vs5_s/signoff/signoff.json",
+  "signoff_sha256": "13ba73e418fcfe120076193786db2606c660ef49cbfd99d4cbf1388ffc610464",
+  "signoff_generated": "2026-11-05T05:19:01-08:00",
+  "odb": "/srv/opentallas-scratch2/claude/SIGN-S81/t27-final-lec-1208/vs-view-refresh/base/6_final.odb",
+  "odb_not_newer_than_signoff": true,
+  "lec": "/srv/opentallas-scratch2/claude/ss32/resign/vs5_s/lecrun/lec/lec.json",
+  "note": null,
+  "lib_basis": {
+   "ot_s81sl_vs_tt.lib": "base ot_s81sl_vs_tt.lib (ORFS finish ETM of 6_final; no kit/views or signoff-dir lib)",
+   "ot_s81sl_vs_ff.lib": "base ot_s81sl_vs_ff.lib (ORFS finish ETM of 6_final; no kit/views or signoff-dir lib)"
+  },
+  "files_sha256": {
+   "ot_s81sl_vs.lef": "95545c1475d73d0da43f0bdbd20fbf461a75915b92688e5c854fc5ebf53104e7",
+   "ot_s81sl_vs_ff.lib": "222b117d60b9bf5578ffe61eae32dbb5f41aeef614fc865addbd8f1d4f620b71",
+   "ot_s81sl_vs_tt.lib": "6112a5351c859ecaefa1c2674c586a0de1e26c84b2ab18857a1af69e3070270e",
+   "pins.json": "4dbd9074266d7e16b5970d71ad26f3789f33723ca7c02e062ab69b80fc70edb5"
+  },
+  "pin_access": {
+   "ok": true,
+   "top_layer": "M5",
+   "signal_pins": 2536,
+   "without_access": [],
+   "n_without_access": 0
+  },
+  "closed": {
+   "signoff.json": "13ba73e418fcfe120076193786db2606c660ef49cbfd99d4cbf1388ffc610464"
+  }
+ }
+}

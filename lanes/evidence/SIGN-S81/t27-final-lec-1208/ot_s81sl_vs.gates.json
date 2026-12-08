@@ -1,0 +1,28 @@
+{
+ "schema": "opentallas.autopilot.gates.v1",
+ "id": "export-view:13ba73e418fc",
+ "die": "s81",
+ "type": "ot_s81sl_vs",
+ "src": "/srv/opentallas-scratch2/claude/ss32/resign/kit_vs5",
+ "geom": "n/a (view export of a signed run; geometry was reviewed at sign-off)",
+ "preflight": "PASS (kit_preflight before runner)",
+ "signoff": "SIGNED",
+ "signoff_record": "/srv/opentallas-scratch2/claude/ss32/resign/vs5_s/signoff/signoff.json",
+ "tt_wns_ps": 6.82,
+ "ff_wns_ps": 3.63,
+ "gates": {},
+ "routed_lec": "EQUIVALENT",
+ "routed_lec_all_shown": true,
+ "routed_lec_record": "/srv/opentallas-scratch2/claude/ss32/resign/vs5_s/lecrun/lec/lec.json",
+ "lec_tool": null,
+ "admission_tools_sha256": null,
+ "view_complete": true,
+ "view_problems": [],
+ "pin_access": {
+  "ok": true,
+  "top_layer": "M5",
+  "signal_pins": 2536,
+  "without_access": [],
+  "n_without_access": 0
+ }
+}
