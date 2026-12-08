@@ -230,3 +230,35 @@ def test_clock_bays_are_reserved_through_m9_whatever_the_ceiling_at_pdn(tmp_path
     r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     assert {"OBS M8", "OBS M9"} <= set(r.stdout.split("\n")) and "top=M9" in r.stdout
+
+
+@pytest.mark.parametrize("seats", [False, True])
+def test_bays_move_off_explicit_feed_through_register_seats(tmp_path, seats):
+    """known bad (col_h10_r0_p1): an ft_bit_sites.tcl register seat where the lattice would put a die clock bay"""
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("no tclsh")
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = x\n")
+    assert B.patch(tmp_path)
+    (tmp_path / "mock.tcl").write_text(MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", ""))
+    chain = tmp_path / "post_pdn_bays_chain.tcl"
+    chain.write_text(chain.read_text().replace("/work/", f"{tmp_path}/"))
+    env = dict(os.environ, RESULTS_DIR=str(tmp_path), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain))
+    env.pop("DIE_BAYS_EXTRA", None)
+
+    def bays():
+        r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+        assert r.returncode == 0, r.stderr
+        return B.read_tsv(tmp_path / "die_bays.tsv"), r.stdout
+
+    before, _ = bays()
+    x, y = before[0][0] / 1000, before[0][1] / 1000                 # a seat exactly where the first bay goes
+    seat = (before[0][0], before[0][1], before[0][0] + 1404, before[0][1] + 270)
+    if not seats:
+        assert any(overlaps(b, seat) for b in before)
+        return
+    (tmp_path / "ft_bit_sites.tcl").write_text("set ff_bit_sites {}\nset ff_bit_site_cells {}\n"
+                                               "dict set ff_bit_site_cells {ft2} {1.404 0.27}\n"
+                                               "dict set ff_bit_sites {ft2,2,62} {%.3f %.3f}\n" % (x, y))
+    after, out = bays()
+    assert "ft_seats=1" in out and len(after) == len(before) and not any(overlaps(b, seat) for b in after), after[:3]

@@ -95,7 +95,29 @@ if {[file exists $ot_seats]} {
     }
   }
 }
-puts "OT_DIE_BAYS keepout landing_rects=$ot_nband fixed_seats=$ot_nseat"
+# FT-SEAT 12-08 (COL-FP, col_h10_r0_p1: an explicit feed-through register seat inside a die bay): face_flops.tcl seats the
+# ft_bit_sites.tcl cells after this hook, so their footprints are obstacles here too
+proc ot_ft_seats {file} {
+  source $file          ;# sets ff_bit_sites / ff_bit_site_cells in this proc only; face_flops.tcl sources the file itself later
+  set out {}
+  if {![info exists ff_bit_sites] || ![info exists ff_bit_site_cells]} { return $out }
+  dict for {key xy} $ff_bit_sites {
+    lassign [dict get $ff_bit_site_cells [lindex [split $key ,] 0]] w h
+    lassign $xy x y
+    lappend out [list $x $y [expr {$x + $w}] [expr {$y + $h}]]
+  }
+  return $out
+}
+set ot_nft 0
+set ot_ft [file join $ot_kit ft_bit_sites.tcl]
+if {[file exists $ot_ft]} {
+  foreach r [ot_ft_seats $ot_ft] {
+    lassign $r a b c d
+    ot_keepout ft_seat [ot_um $a] [ot_um $b] [ot_um $c] [ot_um $d]
+    incr ot_nft
+  }
+}
+puts "OT_DIE_BAYS keepout landing_rects=$ot_nband fixed_seats=$ot_nseat ft_seats=$ot_nft"
 proc ot_free {x0 y0 x1 y1} {
   upvar #0 ot_ob ob B B
   set m 100
