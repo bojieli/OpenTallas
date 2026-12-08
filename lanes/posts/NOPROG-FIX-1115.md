@@ -1995,3 +1995,5 @@
   NO-PROGRESS epyc14 dsdv_slice_c1x_C__t3 1_1_yosys_canonicalize stage 1.8 h job 4.6 h: last event 1.8 h ago, log write 1.8 h ago (134 lines), cpu idle (hung)
   NO-PROGRESS epyc14 dsdv_slice_lepw_mus_C__t1 sdc_lint stage 1.3 h job 1.3 h: last event 1.3 h ago, log write 1.3 h ago (1 lines), cpu idle (hung)
   NO-PROGRESS epyc7 ot_s81_spine_h9r0c__t1 - stage 0.0 h job 1.1 h: no stage log, cpu idle 0.0 cores, job 1.1 h (hung)
+- 2026-12-07 17:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 17:52 PST: 369 running jobs, PROGRESSING 355, PLATEAU 0, SLOW 13, NO-PROGRESS 1 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 kv3_hub_C STAGE1_ADVISORY stage 15.4 h job 15.4 h: no new meaningful log line for 7.8 h; last: STAGE1-FAST (balance skipped): cell_census.tcl, cts_post_report.tcl, tap_insertion.tcl, cland_fclk_s
