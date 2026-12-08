@@ -2693,3 +2693,4 @@
 - 2026-12-08 08:03 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-INT-R3 on epyc14 wrote 80 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-08 08:05 PST HOST-REPORT 2026-12-08 08:05 | tolera L125.50/112 units0 free896G | loved- L113.29/96 units59 free2252G | outgoi L159.37/96 units42 free2422G | renewe L72.99/96 units106 free3271G | civil- L169.59/96 units44 free2907G | mighty L248.57/96 units46 free3861G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-08 08:30 PST STATE tools sync recovered after 37 min (rt/current 8cf29dcab067)
+- 2026-12-08 09:05 PST HOST-REPORT 2026-12-08 09:05 | tolera L118.63/112 units0 free887G | loved- L179.25/96 units54 free2166G | outgoi L184.11/96 units83 free2333G | renewe L157.46/96 units84 free3231G | civil- L173.06/96 units41 free2891G | mighty L252.60/96 units57 free3808G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
