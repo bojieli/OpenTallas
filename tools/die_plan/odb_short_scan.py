@@ -364,6 +364,8 @@ def load_odb(path, macro=True, special=True, S=None):
                             continue
                         S.add(tl.getName(), *place_rect(inst, b.xMin(), b.yMin(), b.xMax(), b.yMax()), pid)
     stats["wire_layers"] = {k: n for k, n in sorted(wire_layers.items()) if k.startswith("M")}
+    stats["tech_pitch_nm"] = {n: int(round(db.getTech().findLayer(n).getPitch() * 1000 / block.getDefUnits()))
+                              for n in ("M10", "M11") if db.getTech().findLayer(n) is not None}
     stats["pin_layers"] = sorted(k for k in pin_layers if k.startswith("M"))
     return S, block.getDefUnits(), stats, block.getName()
 

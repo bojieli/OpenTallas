@@ -1539,14 +1539,15 @@ def stack14_session(text, kit, od):
     session that reads a SPEF: text unchanged.  A stack14 kit without the rules file fails closed."""
     k = Path(kit) if kit else None
     stock = f"extract_parasitics -ext_model_file {PLAT}/rcx_patterns.rules\n"
-    if k is None or not (k / "stack14_kit.json").is_file() or stock not in text:
+    ver = "stack13" if k is not None and (k / "stack13_kit.json").is_file() else "stack14"
+    if k is None or not (k / (ver + "_kit.json")).is_file() or stock not in text:
         return text
-    rules = k / "stack14.rcx.rules"
+    rules = k / (ver + ".rcx.rules")
     if not rules.is_file():
-        raise ValueError(f"signoff: stack14 kit {k} has no stack14.rcx.rules (re-run stack14.py patch)")
-    shutil.copyfile(rules, Path(od) / "stack14.rcx.rules")
-    m = re.search(r"(?s)# STACK14 BEGIN.*?# STACK14 END\n", (k / "setRC_rcx.tcl").read_text()) if (k / "setRC_rcx.tcl").is_file() else None
-    return text.replace(stock, (m[0] if m else "") + "extract_parasitics -ext_model_file /out/stack14.rcx.rules\n", 1)
+        raise ValueError(f"signoff: {ver} kit {k} has no {ver}.rcx.rules (re-run {ver}.py patch)")
+    shutil.copyfile(rules, Path(od) / rules.name)
+    m = re.search(r"(?s)# STACK1[34] BEGIN.*?# STACK1[34] END\n", (k / "setRC_rcx.tcl").read_text()) if (k / "setRC_rcx.tcl").is_file() else None
+    return text.replace(stock, (m[0] if m else "") + "extract_parasitics -ext_model_file /out/%s\n" % rules.name, 1)
 
 
 def session_tcl(corner, mlibs_ctr, spef, ins_tol=INSERTION_TOL_PS, fanout_max=FANOUT_MAX, odb="6_final.odb",
@@ -2717,6 +2718,20 @@ def short_scan_tool(fallback=SHORT_SCAN_FALLBACK):
     return None
 
 
+def stack_violation(stats):
+    """OWNER 12-08 metal stack (13 layers): no block signal wire on M12 or above, and none on an M10 / M11 whose pitch is not
+    124 nm (the superseded 80 nm layers).  -> reason or None"""
+    wl = stats.get("wire_layers") or {}
+    high = sorted(k for k, n in wl.items() if n and re.fullmatch(r"M1[2-9]", k))
+    if high:
+        return "stack: block signal wire on %s (no block signal on M12 or above, OWNER 12-08)" % " ".join(high)
+    pitch = stats.get("tech_pitch_nm") or {}
+    old = sorted(k for k in ("M10", "M11") if wl.get(k) and pitch.get(k) != 124)
+    if old:
+        return "stack: wire on superseded %s geometry (pitch %s nm, adopted 124)" % (" ".join(old), pitch.get(old[0]))
+    return None
+
+
 def short_scan_result(report, rc, **info):
     """report: the odb_short_scan JSON (None when unreadable).  -> the record entry.  A scan that did not run, did not
     exit 0 or read no signal wire is NOT RUN, never zero shorts."""
@@ -2731,6 +2746,10 @@ def short_scan_result(report, rc, **info):
     if not report.get("shapes") or not stats.get("wired"):
         return not_run(f"ERROR: nothing routed was read (shapes {report.get('shapes')}, wired nets {stats.get('wired')})")
     sites = report.get("sites") or []
+    bad = stack_violation(stats)
+    if bad:
+        return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, wire_layers=stats.get("wire_layers"),
+                    shapes=report.get("shapes"), nets_wired=stats.get("wired"))
     return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n,
                 short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
                 fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),

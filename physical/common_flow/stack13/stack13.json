@@ -1,0 +1,31 @@
+{
+ "version": "stack13.v1",
+ "fine_pitch_um": 0.124,
+ "signal_top": "M11",
+ "gds": {
+  "M10": 110,
+  "V10": 115,
+  "M11": 120,
+  "V11": 125,
+  "M12": 130,
+  "V12": 135,
+  "M13": 140,
+  "V13": 145
+ },
+ "assumptions": [
+  "No foundry or ASAP7 rule, RC or GDS layer exists above M9; every value below is invented for academic validation.",
+  "M10 (H), M11 (V): pitch 124 nm, width 62, spacing 62 (OWNER: coarser pitch per the TSMC table), M8 / M9 rule shapes otherwise; R = M8 / M9 R x 40/62, C unchanged; V9 40 nm cut (M9 side), V10 62 nm cut / spacing 90.",
+  "M12 (H), M13 (V): thick, pitch 720 nm, width 360, spacing 360, thickness 850 nm, 0.022 ohm/sq, C 0.20 fF/um, max width 12 um; V11 180 nm cut / spacing 200 (lands inside the die pad on M11), V12 360 nm / 340.",
+  "The 124 nm tracks do not repeat on the 8.64 um die lattice: M10 / M11 are block-internal; a die route over a block on them is not track-aligned with mirrored instances.",
+  "ASAP7 Pad stays above M13 and is not routed; V9 joins M9-M10, V13 joins M13-Pad.  GDS M10..M13 = 110,120,130,140.",
+  "KLayout DRC: width / spacing / area / cut size / cut spacing / 20 nm two-side enclosure for the added layers only (no deck).",
+  "OpenRCX: no field solver; stack13.rcx.rules borrows M8 / M9 tables (M10 / M11 resistance x 40/62, M12 / M13 thick value).",
+  "Die PG reaches a block's M7 straps by via stacks: one per M7 strap per 4.32 um, a (strap width) x 0.20 um pad on M8..M11; y = 2.16 + 4.32k with 4.411 <= y <= H - 4.411; die clock / reset reach each tap and reset pin by a 0.40 um pad on M8..M11. IR drop is NOT analysed."
+ ],
+ "sha256": {
+  "stack13.lef": "0f36baba63506e881985c7044ec8140ea28156179ed4bff9b8d376da813c7819",
+  "stack13.lyt": "a4715e5a88d0e465443eb02b406dc407b75d37968d15e0cd42079bd9ba51cc1c",
+  "stack13.lydrc": "e6db8156b98ee9cdd616cdf9aa38ea0003e550b18450b7035ac5a2a4bea8ade4",
+  "stack13.rcx.rules": "d041f146015c2cc447a65b2ef92704b120fb481934b52c1800e97ed44a5bbe7f"
+ }
+}
