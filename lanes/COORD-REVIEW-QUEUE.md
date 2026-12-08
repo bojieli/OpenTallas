@@ -107818,3 +107818,4 @@ epyc10: dieqc-render-kit8-1208-r2.service,dieqc-render-kit8-1208.service,kv-ectl
 epyc13: kv-sysc-vss-bridge-preview.service
 epyc14: ok
 - 2026-12-08 15:26 PST -
+- 2026-12-08 15:26 PST Leaf t27 exact final-netlist LEC EQUIVALENT 56099/56099, 0 differences, 0 undecided (Intel2 94965, exit 0), on existing Stage2 ecoroute ODB 80b32f9147fb and timing TT +76.21 ps/internal FF zero. All ten exact core GDS views located. Integrated release awaits the two absent SRAM compiler bodies (512x128 and 128x256) and current exact signed child ETM chain. No record rewrite.
