@@ -1,0 +1,86 @@
+# known-bad databases for the short checks (run inside `openroad -python`): one injected defect per case, plus a clean one
+import odb
+
+LEF = "/OpenROAD-flow-scripts/flow/platforms/asap7/lef/"
+CASES = ("clean", "pin_pin", "wire_on_block_pin", "wire_on_macro_pin", "wire_on_cell_pin", "wire_wire", "strap_on_macro_pin", "wire_over_macro_obs", "half_routed")
+
+
+def build(case):
+    db = odb.dbDatabase.create()
+    odb.read_lef(db, LEF + "asap7_tech_1x_201209.lef")
+    lib = odb.read_lef(db, LEF + "asap7sc7p5t_28_R_1x_220121a.lef")
+    tech = db.getTech()
+    L = {n: tech.findLayer(n) for n in ("M1", "M2", "M4", "M7")}
+    mlib = odb.dbLib.create(db, "mac", tech)
+    mac = odb.dbMaster.create(mlib, "mac1")
+    mac.setWidth(4000)
+    mac.setHeight(4000)
+    mac.setType("BLOCK")
+    for name, use, y in (("A", "SIGNAL", 1000), ("VSS", "GROUND", 3000)):
+        t = odb.dbMTerm.create(mac, name, "INOUT", use)
+        odb.dbBox.create(odb.dbMPin.create(t), L["M4"], 0, y - 50, 600, y + 50)
+    odb.dbBox.create(mac, L["M4"], 0, 0, 4000, 4000)        # blanket obstruction over the pins too (as lep_pair)
+    mac.setFrozen()
+    chip = odb.dbChip.create(db, tech)
+    b = odb.dbBlock.create(chip, "kb_" + case)
+    b.setDefUnits(1000)
+    b.setDieArea(odb.Rect(0, 0, 40000, 40000))
+    nets = {}
+    for n in ("a", "b", "c", "d"):
+        nets[n] = odb.dbNet.create(b, n)
+    vdd = odb.dbNet.create(b, "VDD")
+    vdd.setSpecial()
+    vdd.setSigType("POWER")
+
+    def pin(net, name, layer, x0, y0, x1, y1):
+        t = odb.dbBTerm.create(nets[net], name)
+        p = odb.dbBPin.create(t)
+        odb.dbBox.create(p, L[layer], x0, y0, x1, y1)
+        p.setPlacementStatus("FIRM")
+
+    def wire(net, layer, x0, y0, x1, y1):
+        w = nets[net].getWire() or odb.dbWire.create(nets[net])
+        e = odb.dbWireEncoder()
+        e.append(w)
+        e.newPath(L[layer], "ROUTED")
+        e.addPoint(x0, y0)
+        e.addPoint(x1, y1)
+        e.end()
+    cell = odb.dbInst.create(b, db.findMaster("INVx1_ASAP7_75t_R"), "u0")
+    cell.setLocation(10000, 10800)
+    cell.setPlacementStatus("PLACED")
+    cell.findITerm("A").connect(nets["c"])
+    m = odb.dbInst.create(b, mac, "m0")
+    m.setLocation(20000, 20000)
+    m.setPlacementStatus("FIRM")
+    m.findITerm("A").connect(nets["a"])
+    pin("a", "pa", "M7", 1000, 100, 1032, 900)
+    pin("b", "pb", "M7", 3000, 100, 3032, 900)
+    wire("a", "M4", 19000, 21000, 20300, 21000)          # a reaches its own macro pin: legal
+    wire("b", "M2", 1000, 5000, 3000, 5000)
+    ab = cell.findITerm("A").getBBox()
+    cx, cy = (ab.xMin() + ab.xMax()) // 2, (ab.yMin() + ab.yMax()) // 2
+    if case != "half_routed":
+        wire("c", "M2", 1000, 7000, 3000, 7000)
+        wire("d", "M2", 1000, 9000, 3000, 9000)
+    if case == "pin_pin":
+        pin("b", "pb2", "M7", 1000, 800, 1032, 1500)
+    if case == "wire_on_block_pin":
+        wire("d", "M7", 3016, 500, 3016, 2000)
+    if case == "wire_on_macro_pin":
+        wire("b", "M4", 19000, 21000 - 0, 20300, 21000)
+    if case == "wire_on_cell_pin":
+        wire("d", "M1", cx - 20, cy, cx + 20, cy)
+    if case == "wire_wire":
+        wire("d", "M2", 2000, 5000, 4000, 5000)
+    if case == "strap_on_macro_pin":
+        sw = odb.dbSWire.create(vdd, "ROUTED")
+        odb.dbSBox.create(sw, L["M4"], 19000, 22950, 25000, 23050, "STRIPE")
+    if case == "wire_over_macro_obs":                    # a net crossing the obstruction away from its own pin
+        wire("d", "M4", 19000, 22000, 22000, 22000)
+    odb.write_db(db, "/w/%s.odb" % case)
+
+
+for c in CASES:
+    build(c)
+print("CORPUS built", len(CASES))

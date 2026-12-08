@@ -125,6 +125,7 @@ def short_scan(kit, db, out, a):
     out, db = Path(out).resolve(), Path(db).resolve()
     out.mkdir(parents=True, exist_ok=True)
     shutil.copy2(HERE / "short_scan.py", out / "short_scan.py")
+    shutil.copy2(HERE.parent.parent / "die_plan" / "odb_short_scan.py", out / "odb_short_scan.py")
     rep = out / "short_scan.json"
     if rep.is_file():
         rep.unlink()
@@ -133,7 +134,7 @@ def short_scan(kit, db, out, a):
            kit.image, OR, "-python", "-no_init", "-exit", "/out/short_scan.py"]
     p = subprocess.run(cmd, capture_output=True, text=True)
     (out / "short_scan.log").write_text(p.stdout + p.stderr)
-    if p.returncode or not rep.is_file():
+    if p.returncode not in (0, 1) or not rep.is_file():          # 1 = scanned, shorts found
         return {"error": "short scan rc %d (%s/short_scan.log)" % (p.returncode, out)}
     return json.loads(rep.read_text())
 

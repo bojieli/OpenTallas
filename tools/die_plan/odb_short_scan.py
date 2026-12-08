@@ -66,6 +66,31 @@ class Shapes:
         return sum(len(a) // 5 for a in self.lay.values())
 
 
+class MacroSink(Shapes):
+    """--macro-only: Shapes that keeps only what lies over a hard macro (window() is called before any shape arrives).  The
+    fleet check of wire-over-macro-obstruction on records; not the record scan."""
+    BIN = 20000                                    # dbu
+
+    def __init__(self):
+        super().__init__()
+        self.bins = collections.defaultdict(list)
+
+    def window(self, boxes):
+        B = self.BIN
+        for box in boxes:
+            for bx in range(box[0] // B, box[2] // B + 1):
+                for by in range(box[1] // B, box[3] // B + 1):
+                    self.bins[(bx, by)].append(box)
+
+    def add(self, layer, x0, y0, x1, y1, owner_id):
+        B = self.BIN
+        for bx in range(x0 // B, x1 // B + 1):
+            for by in range(y0 // B, y1 // B + 1):
+                for a, b, c, d in self.bins.get((bx, by), ()):
+                    if a < x1 and c > x0 and b < y1 and d > y0:
+                        return super().add(layer, x0, y0, x1, y1, owner_id)
+
+
 class PinSink(Shapes):
     """--pins-only: same interface as Shapes, but only pin shapes (add_pin) are kept; every other shape is compared with the kept
     pins as it arrives and forgotten.  Memory = the block's pins."""
@@ -222,12 +247,22 @@ def scan(shapes, dbu=1000, max_list=2000, kind=None):
         if ko == "net" and kp != "net":
             return o in shapes.special or pnet[p] == shapes.owners[o]
         return False
+    # MACRO-OBS 12-08: an abstract may draw a blanket obstruction over its own pins.  A net / obstruction overlap that lies wholly
+    # inside that net's own pin rectangle on that instance and layer is pin access (counted as macro_pin_cover); any other part
+    # of a net over a macro obstruction is a crossing (class "macro": the abstract says there may be metal there).
+    cover = getattr(shapes, "cover", {})
+    covered = 0
     sites = []
     per_layer = {}
     for layer, a in shapes.lay.items():
         ov = layer_overlaps(a, same)
         for (p, o), boxes in sorted(ov.items()):
             cls = "net" if kinds[p] == "net" and kinds[o] == "net" else "macro"
+            own = cover.get((p, o, layer)) or cover.get((o, p, layer))
+            if own:
+                rest = [b for b in boxes if not any(r[0] <= b[0] and r[1] <= b[1] and r[2] >= b[2] and r[3] >= b[3] for r in own)]
+                covered += len(boxes) - len(rest)
+                boxes = rest
             for b in merge_boxes(boxes):
                 sites.append(dict(cls=cls, layer=layer, a=shapes.owners[p], b=shapes.owners[o],
                                   bbox_um=[round(v / dbu, 4) for v in b], w_nm=round((b[2] - b[0]) * 1000 / dbu),
@@ -237,7 +272,7 @@ def scan(shapes, dbu=1000, max_list=2000, kind=None):
     net = [s for s in sites if s["cls"] == "net"]
     mac = [s for s in sites if s["cls"] == "macro"]
     return dict(schema=SCHEMA, shapes=shapes.count(), shorts=len(net), short_pairs=len({(s["a"], s["b"]) for s in net}),
-                macro_overlaps=len(mac), per_layer=per_layer, sites=net[:max_list], macro_sites=mac[:max_list],
+                macro_overlaps=len(mac), macro_pin_cover=covered, per_layer=per_layer, sites=net[:max_list], macro_sites=mac[:max_list],
                 truncated=len(net) > max_list or len(mac) > max_list)
 
 
@@ -254,12 +289,15 @@ def place_rect(inst, x0, y0, x1, y1):
     return (bb.xMin() + min(a[0], b[0]), bb.yMin() + min(a[1], b[1]), bb.xMin() + max(a[0], b[0]), bb.yMin() + max(a[1], b[1]))
 
 
-def load_odb(path, macro=True, special=True, S=None):
+def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     import odb
     db = odb.dbDatabase.create()
     odb.read_db(db, path)
     block = db.getChip().getBlock()
     S = Shapes() if S is None else S
+    if hasattr(S, "window"):
+        S.window([(b.xMin(), b.yMin(), b.xMax(), b.yMax()) for b in (i.getBBox() for i in block.getInsts() if i.getMaster().isBlock())])
+    S.cover = {}                                  # (obstruction owner, net owner, layer) -> that net's pin rects on that instance
     via_cache = {}
 
     def via_boxes(v):
@@ -341,28 +379,55 @@ def load_odb(path, macro=True, special=True, S=None):
                         tl = b.getTechLayer()
                         if tl is not None:
                             S.add(tl.getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax(), oid)
-    if macro:
-        for inst in block.getInsts():
-            m = inst.getMaster()
-            if not m.isBlock():
-                continue
+    # PIN-SHORT-2 12-08 (REVIEW-R22 B2/B3): every instance pin (standard cell and macro) is metal of its ITerm's net, so a wire,
+    # via or strap of another net over it is a SHORT.  An unconnected pin belongs to no net.  Macro obstructions stay class "macro"
+    # (an abstract's blanket can surround the net's own pin).
+    stats.update(cell_insts=0, cell_pin_shapes=0, macro_pin_shapes=0, macro_obs_shapes=0, instance_pins=bool(instance_pins))
+    mpins = {}                                   # master name -> {term: [(layer, rect)]} in the master frame, routing layers
+
+    def master_pins(m):
+        r = mpins.get(m.getName())
+        if r is None:
+            r = mpins[m.getName()] = {}
+            for t in m.getMTerms():
+                bs = [(b.getTechLayer().getName(), b.xMin(), b.yMin(), b.xMax(), b.yMax()) for mp in t.getMPins() for b in mp.getGeometry()
+                      if not b.isVia() and b.getTechLayer() is not None and b.getTechLayer().getType() == "ROUTING"]
+                if bs:
+                    r[t.getName()] = bs
+        return r
+    for inst in block.getInsts() if (instance_pins or macro) else ():
+        m = inst.getMaster()
+        isblk = m.isBlock()
+        if isblk and not macro or not isblk and not instance_pins:
+            continue
+        iname = inst.getName()
+        if isblk:
             stats["macros"] += 1
-            iname = inst.getName()
             oid = S.owner("inst:%s:OBS" % iname)
             for b in m.getObstructions():
                 tl = b.getTechLayer()
                 if tl is None:
                     continue
                 S.add(tl.getName(), *place_rect(inst, b.xMin(), b.yMin(), b.xMax(), b.yMax()), oid)
-            for itm in inst.getITerms():
-                n = itm.getNet()
-                pid = S.owner("inst:%s:PIN:%s" % (iname, n.getName() if n is not None else "<open>" + itm.getMTerm().getName()))
-                for mp in itm.getMTerm().getMPins():
-                    for b in mp.getGeometry():
-                        tl = b.getTechLayer()
-                        if tl is None:
-                            continue
-                        S.add(tl.getName(), *place_rect(inst, b.xMin(), b.yMin(), b.xMax(), b.yMax()), pid)
+                stats["macro_obs_shapes"] += 1
+        else:
+            stats["cell_insts"] += 1
+        pins = master_pins(m)
+        if not pins:
+            continue
+        key = "macro_pin_shapes" if isblk else "cell_pin_shapes"
+        for itm in inst.getITerms():
+            bs = pins.get(itm.getMTerm().getName())
+            if not bs:
+                continue
+            n = itm.getNet()
+            pid = S.owner(n.getName() if n is not None else "<open>")
+            for ln, x0, y0, x1, y1 in bs:
+                r = place_rect(inst, x0, y0, x1, y1)
+                S.add(ln, *r, pid)
+                stats[key] += 1
+                if isblk:
+                    S.cover.setdefault((oid, pid, ln), []).append(r)
     stats["wire_layers"] = {k: n for k, n in sorted(wire_layers.items()) if k.startswith("M")}
     stats["tech_pitch_nm"] = {n: int(round(db.getTech().findLayer(n).getPitch() * 1000 / block.getDefUnits()))
                               for n in ("M10", "M11") if db.getTech().findLayer(n) is not None}
@@ -676,8 +741,11 @@ def main(argv):
     ap.add_argument("--max-list", type=int, default=2000)
     ap.add_argument("--no-macro", action="store_true")
     ap.add_argument("--no-special", action="store_true")
+    ap.add_argument("--no-instance-pins", action="store_true", help="do not load standard-cell pins (never for a record scan)")
+    ap.add_argument("--macro-only", action="store_true", help="only what lies over a hard macro (fleet check, not the record scan)")
     ap.add_argument("--pins-only", action="store_true", help="block pins against every other-net shape and pin only (low memory)")
     ap.add_argument("--min-wired-frac", type=float, default=0.0, help="exit 3 when fewer than this share of the nets have a wire")
+    ap.add_argument("--fail-exit", action="store_true", help="exit 1 when shorts or macro crossings > 0 (default: 0 = scanned, read the JSON)")
     ap.add_argument("--allow-unrouted", action="store_true", help="scan a database with 0 wired nets (power grid only); recorded")
     a = ap.parse_args(argv)
     t0 = time.time()
@@ -688,7 +756,8 @@ def main(argv):
             fh = sys.stdin if a.deff == "-" else open(a.deff, errors="replace")
             S, dbu, stats, name = load_def(fh, a.tech_lef, special=not a.no_special, S=PinSink() if a.pins_only else None)
         elif a.db:
-            S, dbu, stats, name = load_odb(a.db, macro=not a.no_macro, special=not a.no_special, S=PinSink() if a.pins_only else None)
+            S, dbu, stats, name = load_odb(a.db, macro=not a.no_macro, special=not a.no_special, S=PinSink() if a.pins_only else MacroSink() if a.macro_only else None,
+                                            instance_pins=not (a.no_instance_pins or a.pins_only or a.macro_only))
         else:
             ap.error("DB.odb or --rects FILE")
         t1 = time.time()
@@ -705,6 +774,8 @@ def main(argv):
         traceback.print_exc()
         return 2
     rep.update(block=name, db=a.db or a.deff or a.rects, source="def" if a.deff else ("rects" if a.rects else "odb"), stats=stats, load_s=round(t1 - t0, 1), scan_s=round(time.time() - t1, 1))
+    if a.macro_only:
+        rep["mode"] = "macro-only"
     unrouted = wired_verdict(stats, rep["source"], a.min_wired_frac, a.allow_unrouted)
     rep.update(unrouted=unrouted, allow_unrouted=bool(a.allow_unrouted))
     if a.out:
@@ -716,10 +787,16 @@ def main(argv):
              stats.get("nets", "-"), rep["load_s"], rep["scan_s"]), flush=True)
     for s in rep["sites"][:40]:
         print("  SHORT %s %s | %s  (%.4f %.4f)-(%.4f %.4f) um  %dx%d nm" % (s["layer"], s["a"], s["b"], *s["bbox_um"], s["w_nm"], s["h_nm"]))
+    loaded = {k: stats.get(k) for k in ("wired", "special", "block_pin_shapes", "macros", "macro_pin_shapes", "macro_obs_shapes",
+                                        "cell_insts", "cell_pin_shapes", "unknown_vias") if k in stats}
+    print("ODB_SHORT_SCAN LOADED %s %s" % (name, json.dumps(loaded)), flush=True)
     if unrouted:
         print("ODB_SHORT_SCAN UNROUTED %s: %s; the shorts count above is NOT a result" % (name, unrouted), flush=True)
         return 3
-    return 0
+    if stats.get("unknown_vias"):
+        print("ODB_SHORT_SCAN INCOMPLETE %s: %d vias have no definition; not a clean result" % (name, stats["unknown_vias"]), flush=True)
+        return 3
+    return 1 if a.fail_exit and (rep["shorts"] or rep["macro_overlaps"]) else 0
 
 
 if __name__ == "__main__":

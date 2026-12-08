@@ -219,37 +219,38 @@ def collect(block, odb, def_path):
 
 
 def main():
-    import odb
-    db = odb.dbDatabase.create()
-    odb.read_db(db, os.environ["SS_DB"])
-    block = db.getChip().getBlock()
-    dbu = float(block.getDbUnitsPerMicron())
-    deftmp = os.environ["SS_OUT"] + ".def"
-    block.setDefUnits(int(dbu))                      # a DEF in coarser units (ORFS aes: 100/um) would round 18 nm wires; this DB copy is never saved
-    odb.write_def(block, deftmp)
+    """ONE scanner (REVIEW-R22 B9): the check itself is tools/die_plan/odb_short_scan.py (wires, vias, special wires, block pins,
+    macro and standard-cell pins), found beside this script or in ../../die_plan.  Exit 0 = scanned, 0 shorts; 1 = shorts; 2 = not run.
+    (overlaps / collect above stay for die_pg_cell_stacks, which needs the raw wire shapes.)"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = next((x for x in (here, os.path.join(here, "..", "..", "die_plan")) if os.path.isfile(os.path.join(x, "odb_short_scan.py"))), None)
+    if d is None:
+        print("SHORT_SCAN FAILED odb_short_scan.py is not beside this script", flush=True)
+        return 2
+    sys.path.insert(0, os.path.abspath(d))
+    import odb_short_scan as S
     try:
-        layers, names = collect(block, odb, deftmp)
-    finally:
-        os.remove(deftmp)
-    res = {"db": os.environ["SS_DB"], "shapes": 0, "shorts": 0, "by_layer": {}, "examples": []}
-    allpairs = set()
-    for layer, shapes in sorted(layers.items()):
-        pairs, ex = overlaps(shapes)
-        res["shapes"] += len(shapes)
-        if pairs:
-            res["by_layer"][layer] = len(pairs)
-            res["shorts"] += len(pairs)
-            allpairs |= pairs
-            res["examples"] += [{"layer": layer, "nets": [names[a], names[b]], "bbox_um": [round(v / dbu, 4) for v in box]} for (a, b), box in ex]
-    res["net_pairs"] = len(allpairs)
+        shapes, dbu, stats, name = S.load_odb(os.environ["SS_DB"])
+        if not stats.get("wired"):
+            raise ValueError("no wired net: nothing routed was read")
+        rep = S.scan(shapes, dbu=dbu, max_list=1000)
+    except Exception as exc:  # noqa: BLE001 - a scan that did not run must never read as zero shorts
+        print("SHORT_SCAN FAILED %s: %s" % (type(exc).__name__, exc), flush=True)
+        return 2
+    by_layer = {}
+    for x in rep["sites"]:
+        by_layer[x["layer"]] = by_layer.get(x["layer"], 0) + 1
+    res = {"db": os.environ["SS_DB"], "block": name, "shapes": rep["shapes"], "shorts": rep["shorts"], "net_pairs": rep["short_pairs"],
+           "by_layer": by_layer, "macro_overlaps": rep["macro_overlaps"], "loaded": stats,
+           "examples": [{"layer": x["layer"], "bbox_um": x["bbox_um"], "nets": [x["a"], x["b"]]} for x in rep["sites"]]}
     with open(os.environ["SS_OUT"], "w") as f:
         json.dump(res, f, indent=1)
-    print("SHORT_SCAN shorts %d net_pairs %d shapes %d %s" % (res["shorts"], res["net_pairs"], res["shapes"], res["by_layer"]), flush=True)
-    return 0
+    print("SHORT_SCAN shorts %d net_pairs %d shapes %d" % (res["shorts"], res["net_pairs"], res["shapes"]), flush=True)
+    return 1 if res["shorts"] else 0
 
 
-if __name__ == "__main__":
-    rc = main()
-    sys.stdout.flush()
-    if rc:
-        sys.exit(2)
+if __name__ == "__main__" or os.environ.get("SS_DB"):
+    if os.environ.get("SS_DB"):
+        rc = main()
+        sys.stdout.flush()
+        os._exit(rc)

@@ -94,7 +94,7 @@ def fake_docker(tmp, rep, rc=0):
     """a docker stand-in: writes the report into the /out mount"""
     f = tmp / "docker.py"
     f.write_text("#!%s\nimport sys, json\nrep = %r\nout = [a for a in sys.argv if a.endswith(':/out')][0][:-5]\n"
-                 "assert any(a.startswith('OT_SHORT_SCAN_ARGS=/input.odb ') and '--no-macro' in a for a in sys.argv)\n"
+                 "assert any(a.startswith('OT_SHORT_SCAN_ARGS=/input.odb ') and '--min-wired-frac' in a and '--no-macro' not in a for a in sys.argv)   # REVIEW-R22: macro and cell pins loaded\n"
                  "if rep is not None:\n    open(out + '/short_scan.json', 'w').write(json.dumps(rep))\nsys.exit(%d)\n"
                  % (sys.executable, rep, rc))
     f.chmod(f.stat().st_mode | stat.S_IXUSR)

@@ -301,6 +301,10 @@ def build(env=os.environ):
             name = mterm.getName()
             if name not in allnets:
                 continue
+            iterm = inst.findITerm(name)                 # the die net owns the block supply pin (S81 VDDPHY: PSM saw floating pads)
+            if iterm is not None and iterm.getNet() is None:
+                iterm.connect(block.findNet(name))
+                stats["iterms_connected"] += 1
             for mpin in mterm.getMPins():
                 for g in mpin.getGeometry():
                     if g.getTechLayer() is None or g.getTechLayer().getName() != "M7":

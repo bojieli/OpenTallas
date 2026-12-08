@@ -75,7 +75,7 @@ CHECKS (each PASS / FAIL / NOT RUN; SIGNED only if every blocking check PASSes):
                 Log, census, island dumps and PSM error files in <out>/pg_connectivity/.  Records from before the gate
                 (no policy.pg_connectivity, no result) carry no such check.
   short_scan    (LIB-INTEG 12-05) metal overlap between two DIFFERENT nets on any layer of the final routed ODB, read from    blocking
-                the database geometry (odb_short_scan.py --no-macro, same image), never from the router's count (ECO-SHORT:
+                the database geometry (odb_short_scan.py with block, macro and standard-cell pins, same image), never from the router's count (ECO-SHORT:
                 DRT re-routes FIXED nets in its own model, so its 0 need not describe the database).  PASS only for a scan
                 that ran, read routed shapes and found 0; shorts = FAIL; not run / crashed / no report = NOT RUN; both block
                 every profile.  Net-against-macro overlaps are not scanned here (merged-GDS DRC / check_drc cover them).
@@ -2739,6 +2739,8 @@ def short_scan_result(report, rc, **info):
         return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="NOT RUN", reason=why, shorts=None)
     if not isinstance(report, dict):
         return not_run(f"ERROR: no readable scan report (rc {rc})")
+    if report.get("mode") in ("pins-only", "macro-only"):
+        return not_run("ERROR: a partial-mode report is not the record scan")
     stats = report.get("stats") or {}
     n = report.get("shorts")
     if rc != 0 or not isinstance(n, int):
@@ -2803,7 +2805,7 @@ def run_short_scan(disc, out, image=IMAGE, docker="sudo docker"):
         stage = " --label org.opentallas.stage=routed-final-signoff" if final_routed_inputs(disc) else ""
         cmd = (f"{docker} run --rm --network none --name so_{os.getpid()}_short_{info['odb_sha256'][:10]}{stage} "
                f"-v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out "
-               f"-e OT_SHORT_SCAN_ARGS={shlex.quote('/input.odb --out /out/short_scan.json --no-macro --max-list 200')} "
+               f"-e OT_SHORT_SCAN_ARGS={shlex.quote('/input.odb --out /out/short_scan.json --min-wired-frac 0.5 --max-list 200')} "
                f"{shlex.quote(image)} {OPENROAD} -no_init -python -exit /out/{SHORT_SCAN_TOOL}")
         (od / "cmd.sh").write_text(cmd + "\n")
         with open(od / "scan.log", "w") as lf:
