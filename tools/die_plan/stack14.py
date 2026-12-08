@@ -317,6 +317,10 @@ def keepout_tcl(straps, taps, max_layer=SIGNAL_TOP):
         "set s14_ym [expr {double([$s14_d yMax]) / $s14_u}]",
         "set s14_n 0",
         "proc s14_obs {blk u layers x0 y0 x1 y1} {",
+        "  set d [$blk getDieArea]",
+        "  set x0 [expr {max($x0, [$d xMin] / double($u))}]; set y0 [expr {max($y0, [$d yMin] / double($u))}]",
+        "  set x1 [expr {min($x1, [$d xMax] / double($u))}]; set y1 [expr {min($y1, [$d yMax] / double($u))}]",
+        "  if {$x1 <= $x0 || $y1 <= $y0} return",
         "  foreach n $layers {",
         "    odb::dbObstruction_create $blk [[ord::get_db_tech] findLayer $n] [expr {round($x0*$u)}] [expr {round($y0*$u)}] "
         "[expr {round($x1*$u)}] [expr {round($y1*$u)}] } }",
@@ -472,6 +476,8 @@ def patch(kit, taps, max_layer=SIGNAL_TOP, files=FILES):
     rc = re.sub(r"(?m)^# LAYERS-M10M11[^\n]*\n|^set_layer_rc -layer M1[0-3] [^\n]*\n|^set_layer_rc -via V1[0-2] [^\n]*\n", "", rc)
     _rewrite(rcf, rc + rc_lines(), ref)
     pdn, removed = strip_die_reservation((kit / "pdn.tcl").read_text())
+    resets = [p for p in reset_pin_points(kit) if p not in taps]
+    taps = list(taps) + resets
     pdn += keepout_tcl(m7_straps(pdn), taps, max_layer)
     _rewrite(kit / "pdn.tcl", pdn, ref)
     # the run script rewrites the abstract's M8 / M9 OBS to the die grant when m8_grant.json exists: there is no grant any more
@@ -479,16 +485,35 @@ def patch(kit, taps, max_layer=SIGNAL_TOP, files=FILES):
         os.replace(kit / "m8_grant.json", kit / "m8_grant.json.pre_stack14")
     if Path(__file__).resolve() != (kit / "stack14.py").resolve():
         _rewrite(kit / "stack14.py", Path(__file__).read_text(), ref)      # the run script calls it for the abstract
-    rec = dict(version=VERSION, max_routing_layer=max_layer, die_reservation_removed=removed, clock_taps=len(taps), taps=taps,
+    rec = dict(version=VERSION, max_routing_layer=max_layer, die_reservation_removed=removed, clock_taps=len(taps) - len(resets),
+               reset_pin_pads=len(resets), taps=taps,
                files=man["sha256"], assumptions=ASSUMPTIONS)
     (kit / "stack14_kit.json").write_text(json.dumps(rec, indent=1) + "\n")
     return rec
 
 
+RESET_PIN_RE = re.compile(r"(^|_)(a?rst|reset)(_?n)?(_|\[|$)|^rst_o", re.I)
+
+
+def reset_pin_points(kit):
+    """(x, y) of the block's reset pins from the kit's plan_pins.json (die plan pin records); [] when the kit has none"""
+    f = Path(kit) / "plan_pins.json"
+    if not f.is_file():
+        return []
+    d = json.loads(f.read_text())
+    pins = d.get("pins", []) if isinstance(d, dict) else d
+    return [(float(p["x"]), float(p["y"])) for p in pins if RESET_PIN_RE.search(str(p.get("name", "")))]
+
+
 def plan_taps(plan, tn):
     sys.path.insert(0, str(HERE))
     import schema as S
-    P = S.Plan(S.load(plan), Path(plan))
+    return taps_of(S.Plan(S.load(plan), Path(plan)), tn)
+
+
+def taps_of(P, tn):
+    sys.path.insert(0, str(HERE))
+    import schema as S
     return [(float(x), float(y)) for _, x, y in S.tap_grid(P, tn)] + [(float(r[1]), float(r[2])) for r in S.core_taps(P, tn)]
 
 
@@ -527,7 +552,7 @@ def main(argv=None):
     else:
         ap.error("patch needs --taps FILE or --plan P --type T (the die clock pads sit over the block's tap pins)")
     r = patch(a.kit, taps, a.max_layer, a.files)
-    print("STACK14 patched", a.kit, json.dumps({k: r[k] for k in ("max_routing_layer", "die_reservation_removed", "clock_taps")}))
+    print("STACK14 patched", a.kit, json.dumps({k: r[k] for k in ("max_routing_layer", "die_reservation_removed", "clock_taps", "reset_pin_pads")}))
     return 0
 
 

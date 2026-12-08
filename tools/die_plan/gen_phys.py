@@ -10852,6 +10852,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     if _hf:
         raise ValueError(f"type {tn}: hold stages do not see the sign-off SDC ({len(_hf)}): " + "; ".join(_hf[:4]))
     install_svc_site_pack(kd, P.name, tn)
+    if os.environ.get("OT_GEN_STACK14", "0").strip() == "1":   # OWNER 12-07 14-layer stack, opt-in per kit at generation:
+        import stack14                                          # replaces the plan's layer_budget M8/M9 grant and max layer
+        stack14.patch(kd, stack14.taps_of(P, tn), os.environ.get("OT_GEN_STACK14_MAX", stack14.SIGNAL_TOP))
     import dpl_unstick                                   # R19 12-07: diamond kits start cells outside macros (3_5 stall)
     dpl_unstick.install(kd)
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)

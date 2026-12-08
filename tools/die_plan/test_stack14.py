@@ -111,3 +111,13 @@ def test_abstract_pads_are_cut_from_obstructions_only():
     for a, b, c, d in pads:                              # no obstruction left inside a pad
         assert not any(x0 < c - 1e-6 and x1 > a + 1e-6 and y0 < d - 1e-6 and y1 > b + 1e-6 for x0, y0, x1, y1 in obs)
     assert S.fix_abstract_lef(out, pads)[1] == {}        # idempotent
+
+
+def test_reset_pins_get_pads_and_gen_hook_exists(tmp_path):
+    k = make_kit(tmp_path)
+    (k / "plan_pins.json").write_text(json.dumps({"pins": [{"name": "arst_n", "x": 5.0, "y": 6.0}, {"name": "ri_u_rst_n[0]", "x": 7.0, "y": 8.0},
+                                                          {"name": "rst_o_3", "x": 9.0, "y": 9.5}, {"name": "first_i[0]", "x": 1.0, "y": 1.0}]}))
+    r = S.patch(k, [(10.0, 20.0)])
+    assert r["reset_pin_pads"] == 3 and r["clock_taps"] == 1
+    assert "{5.000 6.000}" in (k / "pdn.tcl").read_text() and "{1.000 1.000}" not in (k / "pdn.tcl").read_text()
+    assert "OT_GEN_STACK14" in (HERE / "gen_phys.py").read_text()
