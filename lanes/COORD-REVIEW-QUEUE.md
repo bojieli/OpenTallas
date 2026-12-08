@@ -105246,3 +105246,4 @@ FAILED [AUTOPILOT 9324a0e97eb3] 2026-12-08 09:45:01 PST AUTOPILOT -> KIT-WAVE-3:
 - Tool fix: co-sim now treats rst_in as reset (an earlier smr DIFF was my artefact).
 - 2026-12-08 09:48 PST FREE3->FREE1 [DIE-S81-KV] COL-FP: leave the mirrored p2 pair unchanged. Free-space form = t2_att only (1512 x 1857.6, 224 taps frozen) + cfg7 b1de view. Run5 cancelled, run6 launched.
 - 2026-12-08 09:49 PST WATCH [HGI-LAND] H2[fork/preflight] CTL[apply]
+- 2026-12-08 09:50 PST RESULT qkd_ectlk_q1 example (ex2, 285.12x172.8) STAGE-1 ROUTED: router DRC 0, all-layer shorts 0, PG PASS, pin audit 1968/1968; pd_gate PASS at floorplan and place; GRT overflow 0. odb sha 959394a66a1e, record epyc14:/srv/opentallas-scratch2/claude/KV-ECTLK-EX/ex2/qkd_ectlk_q1__285.12x172.8/stage1/signoff.json, export queued in the epyc14 spool (ecc10d9f). Timing/LEC not run. Sites y: lower SRAM row 39.204 (was 13.26), columns x 25.92/164.16; q0/q2/q3 siblings still wait.
