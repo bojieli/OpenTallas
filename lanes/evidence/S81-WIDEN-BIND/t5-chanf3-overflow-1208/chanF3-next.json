@@ -1,0 +1,56 @@
+{
+ "schema": "opentallas.next_iteration.v1",
+ "type": "ot_s81sl_leaf__t5",
+ "work": "/work",
+ "rule": "FINAL_OVERFLOW",
+ "overflow": 2238,
+ "cong_class": "OPEN-HOTSPOT",
+ "fix": "grt-discriminator",
+ "cong": {
+  "schema": "opentallas.cong_class.v1",
+  "total": 2238,
+  "axis": null,
+  "axis_share": 0.749,
+  "shares": {
+   "macro": 0.0,
+   "channel": 0.0,
+   "face": 0.0,
+   "open": 1.0
+  },
+  "spread_frac": 0.024,
+  "macro_area_frac": 0.0,
+  "report_capped": false,
+  "class": "OPEN-HOTSPOT",
+  "fix": "grt-discriminator",
+  "gen_env": {},
+  "evidence": "layers M2:49 M3:155 M4:579 M5:152 M6:333 M7:97 M8:716 M9:157; H 1488 V 553; pack_check OK hot bins 56 / 389 vertical; report share over macros 0% channels 0% pin faces 0% open 100%; hot 43 um bins 2% of the die; macros 0% of the die"
+ },
+ "iteration": null,
+ "why": "final global route overflow 2238 >= 1000: no repair or detailed route (-allow_congestion does not override)",
+ "log": "5_1_grt.tmp.log",
+ "hotspot": {
+  "box_um": [
+   344.0,
+   258.0,
+   387.0,
+   301.0
+  ],
+  "share_pct": 21,
+  "nets": [
+   "net#",
+   "_#_",
+   "u_bound.g_u_lf#_u_vp_g_ln_#_u_cst_hi_gd_s_#_u_src_#f#bfad#c#"
+  ]
+ },
+ "kept": "placed / CTS databases under run/results",
+ "action": "widen the floorplan at the hot spot and launch the next iteration; never relaunch the same inputs",
+ "thresholds": {
+  "OT_GRT_ABORT": 1,
+  "OT_GRT_ABORT_ITER": 10,
+  "OT_GRT_ABORT_ITER_OVF": 20000,
+  "OT_GRT_ABORT_FINAL_OVF": 1000,
+  "OT_GRT_ABORT_FALL_SPAN": 5,
+  "OT_GRT_ABORT_FALL_PCT": 20
+ },
+ "utc": "2026-12-08 23:09:18"
+}

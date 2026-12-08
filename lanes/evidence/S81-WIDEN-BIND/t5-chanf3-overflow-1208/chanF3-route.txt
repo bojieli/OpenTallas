@@ -1,0 +1,7 @@
+[INFO GRT-9131] OT layer overflow final: total 0 :: M2 ovf 0 edges 0 max 0 use 0.2%; M3 ovf 0 edges 0 max 0 use 0.2%; M4 ovf 0 edges 0 max 0 use 0.2%; M5 ovf 0 edges 0 max 0 use 0.2%; M6 ovf 0 edges 0 max 0 use 0.1%; M7 ovf 0 edges 0 max 0 use 0.0%; M8 ovf 0 edges 0 max 0 use 0.0%; M9 ovf 0 edges 0 max 0 use 0.0%;
+[INFO GRT-9130] OT congestion iteration 9/10: 2D overflow 2374 (H 1664 V 710) max 14 on 1568 edges, delta -943.
+[INFO GRT-9130] OT congestion iteration 10/10: 2D overflow 2041 (H 1488 V 553) max 12 on 1390 edges, delta -333.
+[INFO GRT-9131] OT layer overflow final: total 2238 :: M2 ovf 49 edges 37 max 4 use 9.5%; M3 ovf 155 edges 87 max 7 use 15.7%; M4 ovf 579 edges 470 max 4 use 6.2%; M5 ovf 152 edges 95 max 6 use 8.2%; M6 ovf 333 edges 264 max 4 use 7.1%; M7 ovf 97 edges 71 max 5 use 9.3%; M8 ovf 716 edges 645 max 4 use 3.7%; M9 ovf 157 edges 101 max 4 use 2.9%;
+OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_s81sl_leaf__t5 rule=FINAL_OVERFLOW overflow=2238 hot=(344,258)-(387,301)um share=21% cong_class=OPEN-HOTSPOT fix=grt-discriminator; final global route overflow 2238 >= 1000: no repair or detailed route (-allow_congestion does not override); NEXT-ITERATION record NEXT_ITERATION.json (OVERFLOW-STOP) 2026-12-08 23:09:18
+OT_GRT_STOP grt_overflow: stage rc 143 -> 21 (no re-run)
+3384e0b226ad410b170c8bbf518124f4d58146ce6b9fec3155c7b32f88d0f798  /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanF3/ot_s81sl_leaf__t5/kit/gen/ot_s81sl_leaf__t5/run/results/asap7/dp_ot_s81sl_leaf__t5/base/4_cts.odb
