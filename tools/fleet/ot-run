@@ -3448,6 +3448,34 @@ def selftest(hosts):
 HELD_FILE = os.path.expanduser("~/.config/ot-run/held_hosts")
 
 
+# COORD 12-08 (every host on FAIRSHARE-MEM hold, the last unrouted HEAD / QC units could not start): the top-priority class passes a
+# MEMORY hold on a host that has its stated size plus the earlyoom margin free.  Other holds (drain, reserve, head route) still bind.
+TOP_CLASS_RE = re.compile(r"hd_lep0N|sle_ctl__|sle_su_c|slw_su_c|ATTEND/cl19|ATTEND/slectl|HEAD-LEP0N")
+TOP_MARGIN_GB = 30
+
+
+def host_free_gb(host):
+    try:
+        argv = ["awk", "/MemAvailable/{print int($2/1048576)}", "/proc/meminfo"]
+        if host != "localhost":
+            argv = ["ssh", "-n", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", host, "awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo"]
+        return int(subprocess.run(argv, capture_output=True, text=True, timeout=40).stdout.split()[0])
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return 0
+
+
+def top_class_exempt(held, hosts, cmd, d, mem, free=host_free_gb):
+    """held-hosts dict without the memory holds this job may pass"""
+    if not held or not TOP_CLASS_RE.search(" ".join(map(str, cmd or [])) + " " + str(d or "")):
+        return held
+    out = dict(held)
+    for h in hosts:
+        if "FAIRSHARE-MEM" in out.get(h, "") and free(h) >= float(mem or 0) + TOP_MARGIN_GB:
+            print(f"ot-run: TOP-CLASS: {h} is on a memory hold but has >= {mem} + {TOP_MARGIN_GB} GB free: admitted past the hold", file=sys.stderr)
+            del out[h]
+    return out
+
+
 def held_hosts():
     try:
         return {ln.split()[0]: (ln.split(None, 1)[1].strip() if len(ln.split()) > 1 else "held")
@@ -3832,6 +3860,7 @@ def main():
     hosts = _pool
     held = held_hosts()
     if held and not os.environ.get("OT_RUN_INCLUDE_HELD"):
+        held = top_class_exempt(held, hosts, cmd, d, mem)
         kept = [h for h in hosts if h not in held]
         if not kept and hosts is not HOSTS:
             kept = pin_fallback_pool(hosts, held, cmd) or []
