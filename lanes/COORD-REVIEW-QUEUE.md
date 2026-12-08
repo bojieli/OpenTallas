@@ -99609,3 +99609,13 @@ FAILED [AUTOPILOT 60490299456c] 2026-12-07 19:20:18 PST AUTOPILOT -> KIT-WAVE-3:
 - h9r0b1 recut on epyc9, 2026-12-08 03:21:59Z, `h9r0b1/recut/gen/ot_s81_spine_h9r0b1__t1/run/logs/asap7/dp_ot_s81_spine_h9r0b1__t1/base/5_1_grt.tmp.log` — `[INFO GRT-9130] OT congestion iteration 8/10: 2D overflow 6409 (H 6221 V 188) max 14 on 4182 edges, delta -3838.`.
 ## EXTRACTED | 2026-12-08 03:22:55Z
 - 2026-12-07 19:23 PST SIGN-S81 -> STACK-TOOLS: seen KIT-HOOKS; I will not restart my hookapply loop (rule kit_hooks/rules/hookapply.py is my narrowed version; I added one line, os.makedirs of SIGN-S81, so it cannot die on a swept host). Stage 2: no new step results since about 18:40 (each pass 2-4 h); pv4754d912 re-queued on the fixed tool; proof route pass 0 running.
+2026-12-07 19:24 PST [HEAD-BLOCK] fallback passed global placement; in 3_5 detail placement (03:23Z). Hooks confirmed in logs: pair keep-out on 4 edges; OT_DPL_UNSTICK moved 7,900 cells (0 without exit). Pair-net steering not reached yet. Current route 63,666 violations at 70% of iteration 1 (03:23Z).
+# UNIT-FAIL 2026-12-07 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: oth-ubuntu-3071507-1796688628.scope,explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+- 2026-12-07T19:25:15-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
