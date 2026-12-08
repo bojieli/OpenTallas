@@ -2,6 +2,8 @@
 # A bay is 3.24 x 0.81 um (3 rows, 6 die clock cells; fits between the M5 strap pairs) on a 69.12 um lattice: hard placement blockage plus routing
 # obstructions through the block's top signal layer.  PG is not cut (the PG is already built; a bay avoids fixed
 # cells, macros and PG metal above M2).  The followpin rails stay: they feed the die cells.
+# ORFS sources stage hooks inside a proc (source_env_var_if_exists): run at global level, which the procs below need
+if {[info level] > 0} { uplevel #0 [list source [info script]]; return }
 set blk [ord::get_db_block]
 set tech [ord::get_db_tech]
 set dbu [$blk getDbUnitsPerMicron]

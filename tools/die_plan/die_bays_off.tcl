@@ -1,5 +1,7 @@
 # die_bays: at POST_DETAIL_ROUTE, remove the bays' routing obstructions so the exported database and abstract show the
 # bays as free space (the die's bay maps and openings then use them).  Placement blockages stay.
+# ORFS sources stage hooks inside a proc (source_env_var_if_exists): run at global level, which the procs below need
+if {[info level] > 0} { uplevel #0 [list source [info script]]; return }
 if {[file exists $::env(RESULTS_DIR)/die_bays.tsv]} {
   set blk [ord::get_db_block]
   set dbu [$blk getDbUnitsPerMicron]
