@@ -101000,3 +101000,4 @@ FAILED [AUTOPILOT ec8769b64a27] 2026-12-08 00:50:06 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc10 svc_hi_dsdv_svc_rs__t3_rs 5_1_grt stage 2.8 h job 2.8 h: last event 2.1 h ago, log write 2.1 h ago (2329 lines), cpu idle (hung)
   NO-PROGRESS epyc14 col_h10_r2__t1__cl99efd374__pv4c1f67ff stage1 stage 2.8 h job 8.6 h: last event 2.6 h ago, log write 2.5 h ago (4 lines), cpu idle (hung)
   ... and 45 more in lanes/NOPROG.tsv
+- 2026-12-08 00:52 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] loved-redfish: s81: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst col_h9_r0_p5__t1__pv8995e794 16960: u_ist_frame_int_o0_3/q -> u_ist_frame_int_o0_4/q 376.7 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
