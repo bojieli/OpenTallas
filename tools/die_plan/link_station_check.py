@@ -8,7 +8,10 @@ moved cores, added no link station, and static G0 passed.)
 
 Per link class:  core-core, core-bus, core-leaf, core-face : need = ceil(Manhattan(pin-group centroid, partner) / reach) - 1
                  chain-hop (every hop of every declared station chain) and ft-hop (feed-through slot hops, face ends)
-NOT COVERED (listed, never counted as passing): reset ports, glue / leaf logic without a placed object, hard-core types without a
+core_conns.json is not a netlist: with LEF pin directions, a pair of two inputs or two outputs and an input naming several driver
+cores are dropped as non-wires; remaining core pairs can still be non-wires (KV 12-08: of 120 sampled "missing" core-core links a
+netlist trace found none real), so confirm a core-core finding in the type's netlist before adding a station.
+NOT COVERED (listed, never counted as passing): non-wire core pairs, reset ports, glue / leaf logic without a placed object, hard-core types without a
 connectivity entry, conns ports without pins, buses without a port window, die lanes between non-adjacent partitions, reset / relay
 trees, landing macros and soft wrapper logic.
 Connectivity is read from --conns, else <plan dir>, <root>/physical/die_plan/<die>/plan_of_record, <root>/physical/die_plan/<die>
@@ -124,11 +127,27 @@ def table_pins(d):
         yield name, xy[0], xy[1]
 
 
+def lef_dirs(path):
+    """{port: "INPUT" | "OUTPUT"} of a LEF macro"""
+    out = {}
+    for m in re.finditer(r"^\s*PIN\s+(\S+)\s*\n\s*DIRECTION\s+(INPUT|OUTPUT)\b", Path(path).read_text(), re.M):
+        out[re.sub(r"\[\d+\]$", "", m[1].replace("\\", ""))] = m[2]
+    return out
+
+
 class Pins:
     """pin-group centroids {port: (x, y, n)} of a hard core, macro frame"""
 
     def __init__(self, dirs):
-        self.dirs, self.cache, self.missing = dirs, {}, set()
+        self.dirs, self.cache, self.missing, self._d = dirs, {}, set(), {}
+
+    def directions(self, hc):
+        """port directions from the core LEF; {} (unknown) when the core has none that can be found"""
+        rel = hc.get("lef")
+        if rel not in self._d:
+            f = rel and self.find(rel)
+            self._d[rel] = lef_dirs(f) if f else {}
+        return self._d[rel]
 
     def find(self, rel):
         p = Path(rel)
@@ -321,6 +340,29 @@ def check_type(plan, tn, conns, pins, windows, reach, nc):
                 nc["conns port without pins"].append("%s.%s.%s" % (tn, inst, port))
                 continue
             a = place(hcs[inst], g[0], g[1])
+            mydir = pins.directions(hcs[inst]).get(port)
+            if mydir == "INPUT":
+                # one input has one driver: of the core destinations only an output can be it, and more than one such core means
+                # the entry is not a wire list (KV PV: every data input names all 19 other cores)
+                drivers, keep = set(), []
+                for dest in dests:
+                    kind, _, val = str(dest).partition(":")
+                    other, mport = resolve(val) if kind == "core" else (None, None)
+                    if other is None:
+                        keep.append(dest)
+                        continue
+                    od = pins.directions(hcs[other])
+                    cands = [mport] if mport else [p for p, dd in (cc.get(other) or {}).items()
+                                                   if any(str(x) == "core:" + inst or str(x).startswith("core:%s." % inst) for x in dd or [])]
+                    if cands and all(od.get(p) == "INPUT" for p in cands):
+                        nc["core pair of two inputs (not a wire)"].append("%s.%s.%s -> %s" % (tn, inst, port, other))
+                        continue
+                    drivers.add(other)
+                    keep.append(dest)
+                if len(drivers) > 1:
+                    nc["input naming several driver cores (not a wire list)"].append("%s.%s.%s: %d cores" % (tn, inst, port, len(drivers)))
+                    keep = [d for d in keep if not (str(d).startswith("core:") and resolve(str(d)[5:])[0] is not None)]
+                dests = keep
             for dest in dests:
                 kind, _, val = str(dest).partition(":")
                 mate = None
@@ -336,9 +378,13 @@ def check_type(plan, tn, conns, pins, windows, reach, nc):
                 if kind == "core":
                     if mport is None:
                         cands = [p for p, dd in ((cc.get(other) or {}).items()) if p in pg[other]
+                                 and not (mydir and pins.directions(hcs[other]).get(p) == mydir)
                                  and any(str(x) == "core:" + inst or str(x).startswith("core:%s." % inst) for x in dd or [])]
                         if cands:
                             mport = min(cands, key=lambda p: man(a, place(hcs[other], *pg[other][p][:2])))
+                    if mydir and mport and pins.directions(hcs[other]).get(mport) == mydir:
+                        nc["core pair of two %ss (not a wire)" % mydir.lower()].append("%s.%s.%s -> %s.%s" % (tn, inst, port, other, mport))
+                        continue
                     mg = pg[other].get(mport) if mport else None
                     b = place(hcs[other], mg[0], mg[1]) if mg else centre[other]
                     key = frozenset([(inst, port), (other, mport if mg else None)])

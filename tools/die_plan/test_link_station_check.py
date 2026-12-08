@@ -107,3 +107,30 @@ def test_empty_entry_does_not_hide_the_real_one(tmp_path, capsys):
     assert run(p, tmp_path) == 1                               # the die-level file's links are still checked
     (d / "core_conns.json").write_text(json.dumps({"T": {"a": {}}}))
     assert run(p, tmp_path) == 0 and "without a connectivity entry" in capsys.readouterr().out
+
+
+def test_an_input_that_names_nineteen_cores_is_not_a_wire_list(tmp_path, capsys):
+    plan, p = tree(tmp_path)
+    d = tmp_path / "physical" / "die_plan" / "d" / "plan_of_record"
+    lef = lambda pins: "".join("  PIN %s[0]\n    DIRECTION %s ;\n  END %s[0]\n" % (n, k, n) for n, k in pins)
+    (d / "in.lef").write_text(lef([("d", "INPUT")]))
+    (d / "pins" / "b.json").write_text(json.dumps({"d[0]": [0, 50]}))
+    names = ["c%d" % i for i in range(20)]
+    t_ = plan["partition_types"]["T"]
+    t_["outline_um"] = [20000, 100]
+    t_["hard_cores"] = [dict(inst=n, module="m", pins_file="pins/b.json", lef="in.lef", origin_um=[1000 * i, 0], outline_um=[100, 100])
+                        for i, n in enumerate(names)]
+    (d.parent / "core_conns.json").write_text(json.dumps({"T": {n: {"d": ["core:" + m for m in names if m != n]} for n in names}}))
+    p.write_text(json.dumps(plan))
+    assert run(p, tmp_path, "--json", str(tmp_path / "r.json")) == 0
+    out = capsys.readouterr().out
+    assert "two inputs" in out and json.loads((tmp_path / "r.json").read_text())["rows"] == {}
+    # the same entry with output pins on the partners still cannot be a wire list for one input
+    (d / "out.lef").write_text(lef([("d", "OUTPUT")]))
+    for h in t_["hard_cores"][1:]:
+        h["lef"] = "out.lef"
+    (d.parent / "core_conns.json").write_text(json.dumps({"T": {names[0]: {"d": ["core:" + m for m in names[1:]]},
+                                                               **{n: {"d": ["core:c0"]} for n in names[1:]}}}))
+    p.write_text(json.dumps(plan))
+    run(p, tmp_path, "--types", "^T$")
+    assert "several driver cores" in capsys.readouterr().out
