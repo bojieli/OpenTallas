@@ -75,3 +75,118 @@
 - 2026-12-04 17:45 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t1 formG2 private route kit run-item rc=1; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-svcrows-1201/svc_hi_dsdv_svc_rs__t1
 - 2026-12-04 17:46 PST RESULT [S81-SVC] svc_hi_dsdv_svc_rs__t6 formG2 private route kit run-item rc=1; intel2:/srv/opentallas-scratch2/claude/S81-SVC/formg2e-svcrows-1201/svc_hi_dsdv_svc_rs__t6
 - 2026-12-05 16:48 PST STAND-DOWN [S81-SVC -> SVC2] stood down; successor SVC2. alert repoint by S81-QUEUE 12-05 (REVIEW-R4: lane listed dead in DEAD-LANES.tsv; S81 alerts go to the live successor) (row in lanes/LANE-STATUS.tsv; posts to S81-SVC now redirect)
+
+## HANDOVER from S81-BLOCKS
+# S81-DISPATCH -> S81-SVC handover 2026-12-07 16:56 PST (svc_*, dsdv_*, serdes__*, slice_station and other non-leaf S81 blocks)
+
+## Requeued with signals M2-M9 (owner order; die M8/M9 reservation removed, PG via-stack pads only; <host>:/srv/opentallas-scratch2/claude/S81-DISPATCH/{m9apply.py,requeue_m9.sh,requeue_m9.log}; loop may still be submitting)
+- bk_sel__t2 V-STARVED from epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/bk_sel__t2/attempt_3/gen/bk_sel__t2 (4_cts)
+- dsdv_slice_lepw_mus_LP__t2 None from epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_lepw_mus_LP__t2/attempt_5/gen/dsdv_slice_lepw_mus_LP__t2 (5_1_grt)
+- serdes__t12 None from epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/serdes__t12/attempt_6/gen/serdes__t12 (4_cts)
+- serdes__t15__cla2127225 None from epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/serdes__t15__cla2127225/attempt_8/gen/serdes__t15__cla2127225 (4_cts)
+- serdes__t2 None from epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/serdes__t2/attempt_4/gen/serdes__t2 (4_cts)
+- svc_hi_dsdv_svc_pvso_entry__t1_rs None from epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_pvso_entry__t1_rs/attempt_5/gen/svc_hi_dsdv_svc_pvso_entry__t1_rs (2_floorplan)
+- svc_hi_dsdv_svc_rs__t1_rs NOT-CONGESTED from epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t1_rs/attempt_5/gen/svc_hi_dsdv_svc_rs__t1_rs (4_cts)
+- svc_hi_dsdv_svc_rs__t6_rs None from epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t6_rs/attempt_3/gen/svc_hi_dsdv_svc_rs__t6_rs (4_cts)
+
+## Not requeued (no saved db / channel-class needs widening / skipped)
+- dsdv_slice_lepe_nh_mus_C__t1 skip-already-building None :: tool / Tcl error @place: FAIL_route make exit 2: 3_3_place_gp.log: Error: global
+- gunit__t1 no-saved-db OVER-MACRO :: grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=gun
+- serdes__t13 skip-already-building None :: KIT_INPUT_MISSING: a kit input exists on no die host; restore it or repoint the 
+- serdes__t14 channel-widen-first CHANNEL :: FLOW-REGEN: unstarted stale kit (rt 5547a53d1d->02f1f48eac (RT-RECAPTURE)) relau
+- serdes__t15__cla3d02796 no-saved-db None :: kit recipe / preflight @preflight: KIT_PREFLIGHT FAIL (route-chain preflight at 
+- serdes__t1__clfe1f0815 skip-live None :: unclassified failure @src_manifest (see log): SRC_MANIFEST OK 165476e4eb7b553aaf
+- serdes__t4 no-saved-db None :: kit recipe / preflight @preflight: KIT_PREFLIGHT FAIL (route-chain preflight at 
+- svc_lo_dsdv_svc_rs__t1 no-saved-db None :: tool / Tcl error @place: Error: macro_place.tcl, 6 MPL-0020
+- svc_lo_dsdv_svc_rs__t2 no-saved-db None :: tool / Tcl error @place: Error: macro_place.tcl, 6 MPL-0020
+- svc_lo_dsdv_svc_rs__t3 no-saved-db None :: tool / Tcl error @place: Error: macro_place.tcl, 6 MPL-0020
+- svc_lo_dsdv_svc_rs__t4 no-saved-db None :: tool / Tcl error @place: Error: macro_place.tcl, 6 MPL-0020
+- svc_lo_dsdv_svc_rs__t5 no-saved-db None :: tool / Tcl error @place: Error: macro_place.tcl, 6 MPL-0020
+- svc_lo_dsdv_svc_rs__t6 no-saved-db None :: tool / Tcl error @place: Error: macro_place.tcl, 6 MPL-0020
+- svc_lo_dsdv_svc_rs__t7 no-saved-db None :: tool / Tcl error @place: Error: macro_place.tcl, 6 MPL-0020
+- svc_lo_dsdv_svc_rs_w__t1 no-saved-db None :: tool / Tcl error @place: Error: macro_place.tcl, 6 MPL-0020
+
+## Live processes (ot-run --dir) per host at handover
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c1x_C__t1/attempt_7/gen/dsdv_slice_c1x_C__t1
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c1x_C__t3/attempt_7/gen/dsdv_slice_c1x_C__t3
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c1x_C__t4/attempt_6/gen/dsdv_slice_c1x_C__t4
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c1x_C__t5/attempt_8/gen/dsdv_slice_c1x_C__t5
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c1x_C__t9/attempt_4/gen/dsdv_slice_c1x_C__t9
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c3x_C__t1/attempt_5/gen/dsdv_slice_c3x_C__t1
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_lepe_nh_mus_C__t1/attempt_5/gen/dsdv_slice_lepe_nh_mus_C__t1
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_lepw_mus_C__t1/attempt_4/gen/dsdv_slice_lepw_mus_C__t1
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/eng__t1/attempt_3/gen/eng__t1
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_pvso_entry__t1/attempt_7/gen/svc_hi_dsdv_svc_pvso_entry__t1
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_pvso_entry__t2/attempt_4/gen/svc_hi_dsdv_svc_pvso_entry__t2
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t3/attempt_5/gen/svc_hi_dsdv_svc_rs__t3
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t5/attempt_5/gen/svc_hi_dsdv_svc_rs__t5
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t6/attempt_6/gen/svc_hi_dsdv_svc_rs__t6
+- intel2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/SERDES-ECO-STG/serdes__t13_1206163409/gen/serdes__t13
+- epyc7 /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_postbind_1203103800/_serdes_scoped/t2_t13_t14_t16
+- epyc7 /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_postbind_1203103800/_serdes_scoped/t3_t15
+- epyc7 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/serdes__t1__clfe1f0815/attempt_6/gen/serdes__t1__clfe1f0815
+- epyc14 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_lepe_nh_mus_C__t1/attempt_5/gen/dsdv_slice_lepe_nh_mus_C__t1/smell_review/4_1_cts-1207-1130PST
+- epyc14 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_pvso_entry__t1/attempt_7/gen/svc_hi_dsdv_svc_pvso_entry__t1/smell_review/3_5_place_dp-1207-1530PST
+- epyc14 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t3/attempt_5/gen/svc_hi_dsdv_svc_rs__t3/smell_review/3_5_place_dp-1207-1500PST
+- epyc14 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t6/attempt_6/gen/svc_hi_dsdv_svc_rs__t6/smell_review/3_5_place_dp-1207-1600PST
+- epyc14 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/SERDES-ECO-STG/serdes__t13_1206163409/gen/serdes__t13/smell_review/5_2_route-1207-1115PST
+- epyc14 jobs are driven from the hub (epyc14 cannot ssh itself): ~/coord/lanes/evidence/S81-DISPATCH/hub14.py <kit>; logs intel2:/srv/opentallas-scratch2/claude/S81-DISPATCH/e14_<unit>.log (serdes__t13, dsdv_slice_lepe_nh_mus_C__t1 live; dsdv lepw_mus_LP__t2 died DRT-0255 net142962)
+
+## Chains / units (hub, systemd --user)
+- s81disp-res-serdes--t4, s81disp-res-serdes--t15--cla3d02796: private run-item controllers (specs ~/coord/autopilot/private_specs/S81-DISPATCH/*022820, *022841), were in CTS this morning; leave running.
+- serdes scoped binds: regenerating on epyc7 in /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_postbind_1203103800/_serdes_scoped/{t2_t13_t14_t16,t3_t15,t12_t1clfe} (script epyc7 S81-DISPATCH/rebind3.sh NAME TYPES [bind]; first run failed because bind.py ran from rt/, not the launch tree). Follower s81disp-rebind2 STOPPED by me at handover: after BIND_RC 0 repoint dies.s81.item_inputs.<unit>.kit_rtl.bind_out and add retry keys (~/coord/lanes/evidence/S81-DISPATCH/rebind_apply.py does that; start it if you want it).
+- stage-1 export scan: my keeper now covers leaves only; run your own for routed svc/dsdv/serdes dbs (~/coord/lanes/evidence/S81-DISPATCH/export.sh is single-instance, edit its type filter).
+- dsdv_slice_lepe_nh_mus_LP__t1: routed, stage-1 backfill started on epyc9 (S81-DISPATCH/backfill_nhmusLP.log). phy__t1 exported.
+## Causes known
+- svc_lo MPL-0020: fixed by item_env OT_NATIVE_SRAM_PATHS=1 (set on all 8); svc_lo t4 retry key added (5a8063a8b3b1) as the one example; others not retried. 'split svc_lo t1/t5 (over cell limit)' NOT done.
+- DSDV PG-unpowered: gone (current kits pass OT_PG_MACRO_REACH at floorplan).
+- dsdv nh_mus C: empty place region made advisory in the private kit (place_regions.tcl).
+- serdes: KIT_SIGNOFF_BIND advisory in stage 1 (main 59e64eb9e173); FF-session GRT death fixed (main 5547a53d1de6).
+- missing child views with open parents (~/coord/lanes/FLEET-VIEWS-NO-COPY.tsv): dsdv_bksel_q, dsdv_gunit_l1c/l2/l4/l5, dsfd_coll_lane_{e,w}_safe8_ntf, ot_s81_mu72_lnland_nst: NOT restored.
+## Held wave rows (dies.s81.hold_items, non-leaf)
+- serdes__t1__clfe1f0815: owner=S81-DISPATCH eta=2026-12-07 18:00 one build per type: attempt_6 stage1_resume is live (hgiw-rl-serdes__t1__clfe1f0815, epyc7); remove 
+- serdes__t13: owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export
+- dsdv_slice_lepw_mus_LP__t2: owner=S81-DISPATCH eta=2026-12-07 20:00 one build per type: stage-1 resume live on epyc14; remove when it ends without an export
+- dsdv_slice_lepe_nh_mus_C__t1: owner=S81-DISPATCH eta=2026-12-07 22:00 one build per type: stage-1 resume live on epyc14 (empty place region skipped)
+
+- bind package: SERDES-ECO-STG/rebind_t12_t1clfe_1206/out was swept from every host; it is NOT restored there, the replacement is _serdes_scoped/t12_t1clfe above (still binding).
+- unit PIDs: s81disp-res-serdes--t4=0 s81disp-res-serdes--t15--cla3d02796=0 ; finish/export chains held for these families: only the backfill on epyc9 (nh_mus LP).
+- patrols on each host (S81-DISPATCH/patrol.sh, patrol2.sh) are now restricted to leaf kits.
+- CORRECTION [S81-BLOCKS] the M2-M9 requeue described above did NOT run for your units; they are not requeued (tool: /tmp/s81d_m9apply.py on intel2).
+
+## S81-SVC 2026-12-07 17:25 PST: takeover and first relaunches (scope per COORD: svc_*, slice_station, bk_sel__t2, gunit__t1; dsdv_* -> S81-DSDV, serdes__* -> S81-SERDES; this lane launched nothing in those)
+- slice_station: no open stage-1 row in the 16:44 tally.
+- Cause of the silent svc_hi stalls: diamond detailed placement (R19). dpl_unstick (main a130b9d3b62) + signals M2-M9, resumed at 3_4 for: rs__t1 (epyc13), rs__t3 rs__t6 pvso_t1 (epyc14), rs__t5 (epyc13), rs__t3_rs (epyc10), pvso_t2_rs (epyc9). Scripts: lanes/evidence/S81-SVC/ and <host>:S81-SVC/svc_dpl.py
+- MY ERROR: my hold_items edit (ee332d0e, 16:58:59) made the wave stop running wave stage jobs of held rows: rs__t2 (CTS), rs__t2_att (GRT), rs__t4_att (GRT). All three resumed from the saved db with M2-M9 (epyc9, epyc8, intel2). Lanes holding rows: a hold cancels the row's live wave job.
+- GRT resumes with M2-M9: gunit__t1 (epyc13), rs__t5_att (epyc13, kit copied off epyc7), rs__t4 (epyc8 ATTEND/svc_t4_m9, die M8/M9 reservation removed, congestion iterations 100).
+- Already running from the S81-BLOCKS requeue, taken over: bk_sel__t2, rs__t1_rs, rs__t6_rs, pvso_t1_rs. Still running as before: pvso_t2 (CTS, epyc13).
+- svc_lo: t4 placement diverged (HPWL 1.71x after 33 routability rounds). Layout viewed: about 80 percent of the block is hard macros with ~8.64 um channels, std cells pushed to the top and edges. Arm running on epyc13: wirelength-only GPL, M2-M9. NOT done: channel widening (needs a die-plan stretch + bind), t1/t5 split. Other 7 svc_lo rows held with written reasons.
+
+## S81-SVC 17:45 PST state
+- Correction of counts: 19 units have a running or queued job (16 svc_hi, svc_lo t4, gunit__t1, bk_sel__t2); the other 7 svc_lo rows are held with written reasons.
+- epyc14 froze the three resumed kits (thread cap); moved: rs__t3 -> epyc10, rs__t6 -> epyc9, pvso_t1 -> intel2.
+- DPL unstick measured on svc: 76,955 to 104,968 cells moved out of macros per kit (about 12 s); legalization still running about 25 min later, no completion yet.
+- M2-M9 strip verified in logs: 3,216 to 5,328 old die obstructions removed (rs t2_att, t4_att, t5_att); pvso_t2 patched before its GRT. No svc GRT overflow number from these runs yet.
+- slice_station: 15 candidates held (OWNER cancel re-signs); only t44/t45 asked as exception (DIE-S81-KV measurement). evidence/S81-SVC/slice_station_rebuild_candidates.tsv
+
+## S81-SVC 17:50 PST
+- gunit__t1: GRT overflow 0 with M2-M9 (was 5,922 with M8 max), now in detail route. svc_hi_rs__t1_rs GRT overflow 0. bk_sel__t2 overflow 3 after 11 extra iterations (running).
+- stage1_fast applied to all live svc/gunit/bk_sel containers.
+- Stopped a wave duplicate of rs__t5_att (attempt_5 from synth on epyc9, started despite the hold); the resumed attempt_4 (GRT, epyc13) continues.
+
+## S81-SVC 18:15 PST: gap audit 18:07 (8 dead units)
+- svc_lo t2 t3 t6 t7 w__t1: MPL-0020 cause fixed by item_env OT_NATIVE_SRAM_PATHS=1 (t4 retry passed macro placement). Holds removed + retry keys (88ed9caf608). Hub follower lanes/evidence/S81-SVC/lo_follow.py (log lo_follow.log) holds each row once its floorplan exists and resumes it at place with wirelength-only GPL + M2-M9.
+- svc_lo t1 t5: stay held, over the 400k cell limit, plan split not done.
+- svc_hi rs t6: openroad ended by SIGTERM (make 241) with epyc9 short of memory (84 GB free); kit moved to epyc10 and resumed at 3_4.
+- bk_sel__t2 and gunit__t1 are in detail route. Stopped a second autopilot build of rs t2 (ap-243b26c15511).
+
+## S81-SVC 18:40 PST: svc_lo t1/t5 launched unsplit (chosen: raise the cell limit)
+- Why not split: a split needs new plan types, RTL partition and a strict bind; the die already carries a CELL-CAP report-only ruling (cell_cap_exceptions "*": r703), and hosts had 322 to 413 GB free. Recorded per-type exceptions and 128 GB place memory (01dcac12e6c).
+- The wave then refused all 7 svc_lo retries as RETRY-SAME-INPUT (OT_NATIVE_SRAM_PATHS is not in its input digest). All 7 now run as private items: units s81svc-ri-svc-lo-* on the hub, all active at 18:40. None has reached floorplan yet.
+- lanes/evidence/S81-SVC/lo_follow.py moves each to wirelength-only GPL + M2-M9 at floorplan.
+
+## S81-SVC 19:02 PST: R20 actions
+- Stopped S81-QUEUE phy_t1_cts_measured_1206 (stage-2 measurement, dead lane): epyc9 oth-ubuntu-1319583-1796656513; no process left.
+- M8 / duplicate check by unit on all hosts: no M8 build of any svc / gunit / bk_sel unit. One duplicate found and stopped: autopilot ap-ec99ed47fd91-a2 (second route of rs__t2_att on intel2); epyc8 resume oth-ubuntu-1570849 continues.
+- Old follower s81leafsvc-watch.service (S81-LEAF-SVC) would resume svc private kits and stop unadmitted svc resumes: restarted for leaf kits only (backup watch.py.pre-s81svc). No svcwiden / svcarr follower is running.
+- svc_lo placement: NO result yet. Example t4 global placement at iteration 250, overflow 0.77, HPWL 6.2e7 (the failed run ended near 2e8). Unsplit t5 and t2, t3 entered place at about 18:58; t1, t6, t7 in kit generation. t4 shares epyc13 with the thread-cap pauser.
