@@ -465,6 +465,11 @@ def apply():
     odb.write_db(db, os.environ["STRAP_OUT"])
 
 
+def die_pin_names(pin):
+    """names a strap pin may carry on the die: a 1-bit port is x[0] in a routed view and x in the die netlist"""
+    return (pin, pin[:-3]) if pin.endswith("[0]") else (pin,)
+
+
 def apply_ties(block, tech, d):
     import odb
     if block.getDbUnitsPerMicron() != 1000:
@@ -478,7 +483,7 @@ def apply_ties(block, tech, d):
     st = collections.Counter()
     for t in d["ties"]:
         inst = block.findInst(t["inst"])
-        it = inst.findITerm(t["pin"]) if inst is not None else None
+        it = next((x for x in (inst.findITerm(n) for n in die_pin_names(t["pin"])) if x is not None), None) if inst is not None else None
         if it is None:
             st["pin_not_in_die"] += 1
             continue

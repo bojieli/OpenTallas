@@ -108,3 +108,9 @@ def test_open_obligation_until_the_pin_is_on_the_right_supply_and_the_metal_is_d
     assert [o[0] for o in T.open_obligations(masters, wrong, vias, obs)] == ["sl_W4_fw"]
     assert len(T.open_obligations(masters, pins, {}, obs)) == 3                       # connected, no metal
     assert T.open_obligations({"x": "another_master"}, {}, {}, obs) == []             # other dies unaffected
+
+
+def test_a_one_bit_strap_x0_is_also_the_die_pin_x():
+    import strap_tie as T
+    assert T.die_pin_names("strap_cland_use_0[0]") == ("strap_cland_use_0[0]", "strap_cland_use_0")
+    assert T.die_pin_names("strap_k[1]") == ("strap_k[1]",)
