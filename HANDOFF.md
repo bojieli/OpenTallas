@@ -4329,3 +4329,4 @@ CODEX: 2026-12-08 13:40 PST takeover at main bd39f6f2fcab. Existing die, block, 
 CODEX: 2026-12-08 13:53 PST recovered the S81-SVC compile checkpoints, obtained PCPIPE6 re-proof, propagated the existing epyc13 hold, and cleared the coordination queue race.
 
 CODEX: 2026-12-08 14:10 PST HEAD track repair and START gate advanced, QC kit8 resumed, KV C5 started, S81 blocks/columns advanced and native token results collected. Exact archive viewpull landed at 65d27bcfd87.
+OPS-WRITEUP: 2026-12-08 14:13 PST 14:13 hourly: 634 any / 503 current (+4 / +7 vs 13:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
