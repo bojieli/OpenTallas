@@ -39535,7 +39535,8 @@
     "col_h9_r1__t1__cl49d7a23e__pve273b259": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pve273b259 (PRL + cfg7 fix)",
     "col_h9_r1__t1__cl49d7a23e__pvebe696ff": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pvebe696ff (PRL + cfg7 fix)",
     "col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pvf0f1ccb2 (PRL + cfg7 fix)",
-    "col_h9_r1__t1__cl49d7a23e__pvfed9fee6": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pvfed9fee6 (PRL + cfg7 fix)"
+    "col_h9_r1__t1__cl49d7a23e__pvfed9fee6": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pvfed9fee6 (PRL + cfg7 fix)",
+    "ot_s81sl_leaf__t61": "owner=S81-LEAF-ERR eta=2026-12-09 12:00 do not rebuild base geometry: S81-LEAF-ERR t61comb building (epyc9): PD-AUDIT2 packed flop column fix; NEEDS-GROWTH 1546.56x1252.80 if it fails"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
