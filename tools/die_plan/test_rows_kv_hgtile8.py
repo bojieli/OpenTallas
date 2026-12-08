@@ -129,3 +129,24 @@ def test_row_emits_no_bay_geometry():
     _, rep = R.retile(synth(), keep=True)
     tcl = R.kit_tcl(rep)
     assert "create_obstruction" not in tcl and "OT_GEN_DIE_BAYS=1" in tcl and "bays" not in rep
+
+
+def test_added_taps_are_made_legal_without_renaming():
+    boxes = [(100.0, 100.0, 300.0, 300.0)]
+    table = [dict(name="clk_t1", xy=[200.0, 200.0]), dict(name="clk_t2", xy=[50.0, 50.0]), dict(name="clk_t3", xy=[52.0, 52.0]),
+             dict(name="clk_t4", xy=[2.0, 400.0])]
+    moves = R.seat_added_taps(table, 1000.0, 600.0, 8.64, boxes, [(500.0, 500.0)])
+    assert [p["name"] for p in table] == ["clk_t1", "clk_t2", "clk_t3", "clk_t4"]
+    assert {m["name"] for m in moves} == {"clk_t1", "clk_t3", "clk_t4"} and table[1]["xy"] == [50.0, 50.0]
+    taken = [(500.0, 500.0)]
+    for p in table:
+        x, y = p["xy"]
+        assert 8.64 <= x <= 991.36 and 8.64 <= y <= 591.36
+        assert not (100.0 < x < 300.0 and 100.0 < y < 300.0)
+        assert not any(abs(x - a) < 8.64 and abs(y - b) < 8.64 for a, b in taken)
+        taken.append((x, y))
+
+
+def test_added_tap_without_a_site_is_refused():
+    with pytest.raises(ValueError, match="no legal site"):
+        R.seat_added_taps([dict(name="clk_t1", xy=[50.0, 50.0])], 100.0, 100.0, 8.64, [(0.0, 0.0, 100.0, 100.0)], [], reach=40.0)

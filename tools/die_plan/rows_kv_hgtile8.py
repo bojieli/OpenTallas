@@ -13,6 +13,7 @@ Rules (by geometry, no instance names):
   Mid street >= 103.68 um between columns 4 and 5 and four 30.24 um strips for die clock cells: no core, landing or register seat.
   Landing macros stand off die sides and cores, never between head pin faces.  Soft seats move with the core they stand next to.
 Default adds feed-through / station registers so no in-type hop exceeds 405 um; --keep-counts keeps every count (netlist kept).
+With --tools: added clock taps are re-seated under the kit's own legality test and the tap solve must pass.
 With --tools (a full plan): die hops > 405 um get stations (rows_kv_hgstrip.refit_insert) and the latency table is re-derived.
 A station / feed-through bank over 500 bits with plan sites is seated as a 100 um band, rows half used, 15 um off every macro.
 Kit inputs: REPORT.tcl.d/<type>.tcl = head face bands (never over a plan landing area).  Die clock / reset bays are the die's
@@ -933,6 +934,70 @@ def die_refit(plan, base, types, tools, rep):
     rep["hops_over_final"] = len(RR.new_hop_overs(base, plan, REACH))
 
 
+def seat_added_taps(table, w, h, clear, boxes, taken, step=1.08, reach=300.0):
+    """the kit's added-tap legality (taps.grid_explicit_sites): inside the outline by `clear`, outside every halo-grown placement
+    box, >= `clear` (per axis) from every tap before it.  Moves only the illegal taps to the nearest legal site (names and order
+    kept) -> list of moves; raises when one has no legal site within `reach`."""
+    eps = 1e-8
+    taken = list(taken)
+
+    def legal(x, y):
+        return (clear - eps <= x <= w - clear + eps and clear - eps <= y <= h - clear + eps
+                and not any(abs(x - a) < clear - eps and abs(y - b) < clear - eps for a, b in taken)
+                and not any(a + eps < x < c - eps and b + eps < y < d - eps for a, b, c, d in boxes))
+    offs = None
+    later = [tuple(map(float, p["xy"])) for p in table]
+    moves = []
+    for k, p in enumerate(table):
+        x0, y0 = later[k]
+        if not legal(x0, y0):
+            if offs is None:
+                n = int(reach / step)
+                offs = sorted((abs(i) + abs(j), i * step, j * step) for i in range(-n, n + 1) for j in range(-(n - abs(i)), n - abs(i) + 1))
+            best = None
+            for d, dx, dy in offs:
+                x, y = round(x0 + dx, 3), round(y0 + dy, 3)
+                if legal(x, y):
+                    if not any(abs(x - a) < clear - eps and abs(y - b) < clear - eps for a, b in later[k + 1:]):
+                        best = (x, y, d)
+                        break
+                    best = best or (x, y, d)       # a site that pushes a later tap: only when nothing else is legal
+            if best is None:
+                raise ValueError(f"hgtile8: added tap {p['name']} at {[x0, y0]} has no legal site within {reach} um")
+            p["xy"] = [best[0], best[1]]
+            moves.append(dict(name=p["name"], old=[x0, y0], new=p["xy"], um=round(best[2], 3)))
+        taken.append(tuple(map(float, p["xy"])))
+    return moves
+
+
+def legalize_taps(plan, types, tools, plan_path, violations):
+    """grid+explicit types: re-seat every added clock tap the moved cores made illegal, then prove it with schema.tap_grid"""
+    sys.path.insert(0, str(tools))
+    import schema as SC
+    from placement_obstacles import placement_boxes
+    P = SC.Plan(plan, plan_path)
+    out = {}
+    for tn in sorted(types):
+        t = plan["partition_types"][tn]
+        ck = t.get("clock") or {}
+        if ck.get("tap_mode") != "grid+explicit" or not ck.get("added_taps"):
+            continue
+        typ = P.types[tn]
+        clear = SC.type_tap_clear(typ)
+        w, h = typ["outline_um"]
+        grid = [(x, y) for _, x, y in SC._grid_taps(P, tn)]
+        out[tn] = seat_added_taps(ck["added_taps"], w, h, clear, list(placement_boxes(typ, halo=clear).values()), grid)
+        if typ is not t:
+            typ["clock"]["added_taps"] = copy.deepcopy(ck["added_taps"])
+    P = SC.Plan(plan, plan_path)
+    for tn in out:
+        try:
+            SC.tap_grid(P, tn)
+        except Exception as e:  # noqa: BLE001  the row must not hand over a type the tap solve refuses
+            violations.append(f"{tn}: tap solve fails: {str(e)[:200]}")
+    return out
+
+
 def main(argv):
     pin, pout, report = argv[:3]
     a = argv[3:]
@@ -960,8 +1025,13 @@ def main(argv):
     for tn in types:                                  # after the die refit (it drops the sites of a slot it changes)
         out[tn]["wide_banks"] = spread_banks(plan["partition_types"][tn], [(a, b) for _, a, b in out[tn]["strips_um"]])
     print("KV_HGTILE8 wide banks", json.dumps(out[types[0]]["wide_banks"])[:700], flush=True)
+    tap_moves = {}
+    if tools:
+        tap_moves = legalize_taps(plan, types, tools, Path(pin).resolve(), viol)
+        print("KV_HGTILE8 added taps re-seated", sum(map(len, tap_moves.values())), "in", len(tap_moves), "types, max um",
+              max((m["um"] for v in tap_moves.values() for m in v), default=0), flush=True)
     Path(pout).write_text(json.dumps(plan, separators=(",", ":")) + "\n")
-    Path(report).write_text(json.dumps(dict(types=out, keep_counts=keep, violations=viol, die_refit=die,
+    Path(report).write_text(json.dumps(dict(types=out, keep_counts=keep, violations=viol, die_refit=die, added_tap_moves=tap_moves,
                                             tap_types=types,
                                             intended_drops=["partition_types.%s.clock.added_taps*" % t for t in types]), indent=1) + "\n")
     tcl_dir = Path(report).parent / (Path(report).stem + ".tcl.d")
