@@ -106702,3 +106702,4 @@ KV-AREA-C1 C5 EXAMPLE-KIT RECIPE (agreed with the KV owner; pattern proven once 
   - intel2 pid 2989191 203 h lane MERGED-DRC (last post 27 h ago): bash -c until grep -qE 'BATCH_DONE static|NOT RUN:|RAN on|ot-heavy: admitted' /srv/opentallas-scratch2/claude/
   - intel2 pid 142543 203 h lane S81-COREGDS (last post 200 h ago): bash -c while ! grep -qE 'LIB_DONE|VIEWS_DONE|Traceback|Error ' /srv/opentallas-scratch2/claude/S81-COREGDS/ru
   - intel2 pid 1085595 203 h lane MERGED-DRC (last post 27 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
+- 2026-12-08 12:17 PST [collect] hd_tile REC: STAGE1 ROUTED dp_hd_tile router DRC 2 (5_2_route.json), short scan PASS shorts 0, pg PASS, odb sha256 21cf30a3701c721b -> /srv/opentallas-scratch2/claude/HEAD-FIX/hd_tile_b/hd_tile/stage1/signoff.json
