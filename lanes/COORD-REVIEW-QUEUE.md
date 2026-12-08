@@ -102934,3 +102934,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 - 2026-12-08 05:25 PST HGTILE-PROBE [KV-AREA-HGTILE] epyc14 placement killed at 3_1 (Error 241, host out of memory); moved to epyc7 (FLEET lift), landing rects carved out of bay / face-band blockages (overlap 27 partial + 121 hard -> 0), FT sites off-grid 0 of 3249
+- 2026-12-08 05:25 PST HG-PROBE [KV-AREA] hg re-tile probe RUNNING on epyc7 since 05:25 PST (unit oth-ubuntu-1823590-1796736297, hub driver kvarea-hgt8-chain, dir KV-AREA/hgtile; only copy, the epyc14 copy died of host memory). Pre-launch checks: 3,249 explicit feed-through sites, 0 off the row grid; landing rects vs kit blockages 27 + 121 overlaps of 469 carved out -> 0 (in the kit and 2_floorplan.odb; the plan row does not carve them yet: open). Expected end 07:30-09:00 PST (estimate).
