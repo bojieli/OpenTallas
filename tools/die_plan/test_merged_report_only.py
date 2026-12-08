@@ -337,3 +337,10 @@ def test_the_exact_offer_is_removed_after_the_run(tmp_path, monkeypatch):
     assert offer + "/ot_core__" + A in pushed
     gone = [i for i, c in enumerate(sent) if "rmtree" in c and offer in c]
     assert gone and gone[0] > sent.index("RUN")
+
+
+@pytest.fixture(autouse=True)
+def _coverage_without_docker(monkeypatch):
+    """the fake core builds here cannot be exported by OpenROAD: view coverage reads equal, the ranking stays the PG / pin one"""
+    import merged_drc_record
+    monkeypatch.setattr(merged_drc_record, "view_gap_um2", lambda *a, **k: 0.0)

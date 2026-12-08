@@ -31,10 +31,13 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:            # run as python3 -I: the script directory is not on the path
+    sys.path.append(str(HERE))
 try:
     import view_sources as VS  # noqa: E402
-except ImportError:                      # a tool copy without it: nothing is named, behaviour as before
-    VS = None
+    VS_ERROR = None
+except ImportError as _e:                # reported as an ERROR verdict by main(): a core pick without it is not trusted
+    VS, VS_ERROR = None, str(_e)
 IMAGE = "openroad/orfs:asap7lock"
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 # generated memory models and third-party hard IP: their LEF is the only model, there is no layout to merge
@@ -373,6 +376,8 @@ def main(argv=None):
         return 0 if verdict in ("PASS", "NA") else 1
 
     try:
+        if VS is None:
+            return done("ERROR", why="view_sources did not import (%s): the core build each view was cut from cannot be chosen" % VS_ERROR)
         parent = json.loads((extract(a.odb, out / "p", views_only=True) / "views.json").read_text())
         views = parent["views"]
         rec.update(design=parent["design"], macros={m: v["insts"] for m, v in views.items()})
@@ -413,8 +418,8 @@ def main(argv=None):
                 try:
                     gaps = {x[0].name: view_gap_um2(out / "p" / "lef" / (m + ".lef"), x[0], cache / x[0].name) for x in matched} \
                         if m in views else {}
-                except Exception as e:  # noqa: BLE001 - the ranking stays the PG / pin one
-                    tried.append("view coverage not compared: %s: %s" % (type(e).__name__, e))
+                except Exception as e:  # noqa: BLE001 - never fall back silently to a build the view may not be cut from
+                    raise RuntimeError("view coverage of %s not compared: %s: %s" % (m, type(e).__name__, e)) from e
                 if gaps:
                     best = min(matched, key=lambda x: (round(gaps[x[0].name], 4), x[2]["false"], x[2]["extra_pin_metal"]))
             if want:                                  # the build the view was cut from, when offered, goes ahead of the pin ranking

@@ -56,3 +56,22 @@ def test_view_gap_module_loads_when_run_isolated():
             "except ModuleNotFoundError: sys.exit(1)\n"
             "except Exception: pass") % str(here / "merged_drc_record.py")
     assert subprocess.run([sys.executable, "-I", "-c", code]).returncode == 0
+
+
+def test_record_errors_loudly_without_view_sources(tmp_path, monkeypatch):
+    import json
+    import merged_drc_record as R
+    monkeypatch.setattr(R, "VS", None)
+    monkeypatch.setattr(R, "VS_ERROR", "No module named view_sources")
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"x")
+    assert R.main(["--odb", str(odb), "--out", str(tmp_path / "o")]) == 1
+    rec = json.loads((tmp_path / "o" / "record.json").read_text())
+    assert rec["verdict"] == "ERROR" and "view_sources" in rec["why"]
+
+
+def test_view_sources_imports_when_run_isolated():
+    import pathlib, subprocess, sys
+    here = pathlib.Path(__file__).resolve().parent
+    code = "import runpy,sys; m=runpy.run_path(%r); sys.exit(0 if m['VS'] is not None else 1)" % str(here / "merged_drc_record.py")
+    assert subprocess.run([sys.executable, "-I", "-c", code]).returncode == 0
