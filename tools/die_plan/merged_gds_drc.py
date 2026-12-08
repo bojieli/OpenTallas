@@ -129,7 +129,8 @@ PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec
                      "21eba91f1782e7b4376a1bbee8307f9d6ca0969f0e8e9e04f130581f8d056e19",
                      "4fdc5b25203e71686297b1ac437110c5e909df6c2907e65ebd8d64e6bd6fcb1e",
                      "d3d07428f75a4f6a38e72b87a0f5ad235227993a72f314c63ccbec06db60bd01",
-                     "d186083469c4adb11bd45b1aca7109b26a80959a8856e82d790627dfd91b06d2"}     # before MDRC-CORES 12-08 (13-layer stack)
+                     "d186083469c4adb11bd45b1aca7109b26a80959a8856e82d790627dfd91b06d2",
+                     "617d58828a291aa6c05edf57380777e992f7b3b2dc6579e5d1030ee4a21c4ba9"}     # before MDRC-CORES 12-08 (parallel windows)
 
 
 def tool_sha256():
@@ -430,7 +431,7 @@ def build_script(a, cores, P):
         lines.append("awk -f %s/beol.awk %s > %s/beol.lydrc" % (O, stack_inputs(a.out, O)[0], O))
         lines.append(deck_pin_line(O))
         deck = "%s/beol.lydrc" % O
-    lines += window_lines(O, P["tool"], deck)
+    lines += window_lines(O, P["tool"], deck, jobs=int(os.environ.get("OT_MDRC_JOBS") or 6))     # same verdict, more windows at once
     if getattr(a, "hier", False):          # report only: the deep-mode full-chip run under-reports and never gates
         for g in ("merged", "parent_only", "macros_only"):
             lines.append("( klayout -b -r %s -rd in_gds=%s/%s.gds -rd report_file=%s/%s.lyrdb > %s/drc_%s.log 2>&1"
