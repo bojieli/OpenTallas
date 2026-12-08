@@ -23,7 +23,8 @@ def derive(plan_raw, plan_path, side):
     import schema as S
     import plan_gate_pre as G
     P = S.Plan(plan_raw, plan_path)
-    max_release = int(RT.wf_plan(P)["max_release"])
+    import spine_relays
+    max_release = int(RT.wf_plan(P)["max_release"]) + spine_relays.release_extra(plan_raw)
     side = copy.deepcopy(side)
     col = side.get("collector") or {}
     bud = col.get("boot_budget")

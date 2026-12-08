@@ -92,6 +92,9 @@ def network(P, start=True):
             wire='stw_'+re.sub(r'\W','_',src)
             wires.add(wire);bindings[parent][pin]=wire
             bindings[part]['start_i']=chain(wire,part,r,'stw')
+    import spine_relays
+    sw, sr = spine_relays.route_network(P)
+    wires.update(sw); relays.update(sr)
     return dict(schema='ot_reset_route/1',root=root,wires=sorted(wires),bindings=bindings,
                 **({'die_relays':relays} if relays else {}),
                 edges=edges,raw_loads=[dict(part=root,pin='arst_n')],

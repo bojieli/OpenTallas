@@ -5440,6 +5440,12 @@ def reset_spine_nets(P, bound):
             sites[tn] = [(name, re.match(r"(.*)\[(\d+)\]$", name)) for name, *_ in gen_phys.reset_spine_pin_sites(P, tn)]
         for name, m in sites[tn]:
             rows[n, m.group(1), int(m.group(2))] = (bound.bit(sv(n), name) if bound is not None else None)
+    import spine_relays
+    taken = spine_relays.route_pins(P)       # pins on a declared reset.spine_relays tree (nets declared by reset_route)
+    for key in list(rows):
+        n, port, bit = key
+        if bit == 0 and ((n, port) in taken):
+            rows[key] = None
     nets = defaultdict(list)
     for key, b in rows.items():
         if b is not None and b[0] != "const":
@@ -5450,6 +5456,8 @@ def reset_spine_nets(P, bound):
         wires.append(w)
         for n, port, bit in keys:
             conns[n].setdefault(port, {})[bit] = w
+    for (n, port), w in taken.items():
+        conns[n][port] = {0: w}
     used = sum(len(v) for ports in conns.values() for v in ports.values())
     out = {}
     for n, ports in conns.items():

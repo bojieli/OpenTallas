@@ -1237,6 +1237,7 @@ def optional_gen_cells(raw, cells):
     import pin_entry_phase as PEP
     for used, mod, text in ((gen_rtl.uses_entry_fall(raw), "ot_dp_rrelay_fn", gen_rtl.ENTRY_FALL_CELLS),
                             (PED.uses(raw), "ot_dp_rrelay_delay", PED.CELL_RTL),
+                            (__import__("spine_relays").uses(raw), "ot_dp_rrelay_aa", __import__("spine_relays").CELL_RTL),
                             (PEP.uses(raw), "ot_dp_rrelay_ph", PEP.CELL_RTL),
                             (PEP.uses_hb(raw), "ot_dp_rrelay_ph_hb", PEP.CELL_RTL_HB),
                             (gen_rtl.uses_relay_lockup(raw, "negedge"), "ot_dp_rrelay_nl", gen_rtl.LOCKUP_CELLS)):
@@ -1247,7 +1248,7 @@ def optional_gen_cells(raw, cells):
 
 # generated cells the kit's own flow supplies (kit_rtl excludes the same names from its leaf list)
 KIT_PROVIDED_CELLS = {"ot_dp_st", "ot_dp_dly", "ot_dp_dly_keep", "ot_dp_or", "ot_dp_and", "ot_dp_rsync", "ot_reset_sync", "ot_dp_rrelay",
-                      "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail"}
+                      "ot_dp_rrelay_nl", "ot_dp_rgate", "ot_dp_rsync_s2", "ot_dp_rsync_s3", "ot_dp_lockq", "ot_dp_rtail", "ot_dp_rrelay_aa"}
 _SV_KEYWORDS = {"module", "endmodule", "input", "output", "inout", "wire", "reg", "logic", "assign", "always", "begin", "end", "if", "else",
                 "generate", "endgenerate", "genvar", "for", "localparam", "parameter", "initial", "case", "endcase", "function", "task"}
 
@@ -6348,6 +6349,16 @@ class Binder:
                 for q, d in sout.items():
                     reset_out.setdefault(q, {}).update(d)
         conn = defaultdict(list)            # part -> [(port, wire)]
+        import spine_relays                 # reset.spine_relays (KV host reset spine stages); {} without the key
+        raw_reset = dict(reset=(self.plan.get("reset") or {}))
+        sp_links = [(L["src"], L["oname"], L["dst"], short_id(f"x_{L['src']}__{L['oname']}__{L['dst']}", 120))
+                    for L in self.links if L.get("spine")]
+        try:
+            sp_take, sp_src = spine_relays.top_nets(raw_reset, sp_links)
+        except ValueError as exc:
+            raise BindError(str(exc)) from exc
+        if sp_src:
+            wires += spine_relays.die_rtl(raw_reset, sp_src, f"clk_{sv_id(self.default_domain(sorted(self.members)[0]))}")
         for L in self.links:
             hops = L.get("hops") or [(L["src"], L["oname"], L["dst"], L["iname"])]
             for sp, sb, dp, db in hops:
@@ -6355,7 +6366,7 @@ class Binder:
                 wires.append(f"    wire [{L['width'] - (1 if L.get('spine') else 0)}:0] {nm};" +
                              (f"  // lane {L['lane']}" if L.get("lane") else "  // reset spine" if L.get("spine") else ""))
                 conn[sp].append((sb, nm))
-                conn[dp].append((db, nm))
+                conn[dp].append((db, sp_take.get((dp, nm), nm) if L.get("spine") else nm))
         import spare_ft
         for p, sp in getattr(self, "spare_ft", {}).items():
             conn[p].extend(spare_ft.connections(sp))

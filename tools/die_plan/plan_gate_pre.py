@@ -2076,6 +2076,9 @@ def check_startsettle(tree, plan, sidecar=None, asbuilt=None, today=None, max_re
             if not _RT.wavefront(P):
                 return ["PASS START-SETTLE n/a: plan reset.release is not wavefront (no START settle bound applies)"]
             max_release = int(_in_tree(tree, lambda: _RT.wf_plan(P))["max_release"])
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import spine_relays                   # reset.spine_relays stages add to the release (0 without the key)
+        max_release += spine_relays.release_extra((_load(plan) if Path(plan).is_file() else None) or {})
         need = start_settle_bound(doc, max_release)
         have = int(((doc.get("count_aligned") or {}).get("root_settle_cycles")) or 64)
         bud = ((doc.get("collector") or {}).get("boot_budget") or {})

@@ -1549,6 +1549,15 @@ SCHEMA = {
                         "properties": {"type": _name, "source": _name, "input_um": _xy, "output_um": _xy,
                                        "entry_stages": {"type": "integer"}, "depth_K": {"type": "integer"},
                                        "release": {"type": "integer"}}}}}},
+            # KV-AREA-RST 12-08 host reset spine stages (spine_relays.py): per signal a die-top flop tree
+            "spine_relays": {"type": "object", "additionalProperties": {
+                "type": "object", "additionalProperties": False, "required": ["source", "depth", "flops", "leaves"],
+                "properties": {"source": {"type": "object", "additionalProperties": False, "required": ["part", "pin"],
+                                          "properties": {"part": _name, "pin": _name}},
+                               "depth": {"type": "integer", "minimum": 0},
+                               "flops": {"type": "array", "items": {"type": "array", "minItems": 4, "maxItems": 4}},
+                               "leaves": {"type": "object", "additionalProperties":
+                                          {"type": "array", "minItems": 2, "maxItems": 2}}}}},
             # R-REACH-1 die reset relays (S81-DIE-R4 11-20; reset_tree.plan_die_relays / reach_relay_plan.py): per child
             # partition, registered die-top relay flops on its wavefront hop (solved parent + rst_o site, die-frame sites,
             # every segment <= hop_um); each relay = +1 release cycle of the child's subtree (reset_tree.wf_plan)
