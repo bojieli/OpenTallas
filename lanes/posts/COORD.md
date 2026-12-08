@@ -2180,3 +2180,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 14:10 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc DIE-ASSEMBLY, DIE-QC, DIE-S81-KV] COORD APPROVED: claude/stack-tools-center-drt-grid-1208 @23e3f583633f0a5d2de0720596ad24ff1ed9d316. Thirty-five focused tests passed. The new cropped grid has real M12/M13 tracks in both edge cells and leaves physical tracks and guides intact. The reviewed HEAD tiles cleared their prior assignment failures.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 14:17 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-hostlists-1208 @2b5822870c4bfd70869f90bec472f56fc9e5426d. Supersedes 003f935f1819. Exact live-host assertion keeps the existing script and admission checks. The stale assertion reproduced on prepatch, and six focused tests pass.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
