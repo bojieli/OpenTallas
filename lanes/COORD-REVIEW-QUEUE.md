@@ -101468,3 +101468,4 @@ epyc9 M12 oth-ubuntu-2069814-1796707507 3_3_place_gp [running] S81-LEAF-ERR/t67m
 epyc9 M12 oth-ubuntu-1428850-1796705271 5_2_route [running] S81-LEAF-ERR/t7m12b/gen/ot_s81sl_leaf__t7
 ## S81-SVC 1
 epyc8 M11 oth-ubuntu-3988623-1796712709 4_1_cts [paused] kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/t2att_m12b/gen/svc_hi_dsdv_svc_rs__t2_att
+- 2026-12-08 01:31 PST SMELL [SMELL-WATCH -> S81-DISPATCH; cc COORD] 1 kit-class(es): ot_s81sl_leaf__t57 5_1_grt [GRT] epyc13: overflow 1878 at iteration 10 (> 1000 at iteration >= 10); render epyc13:/srv/opentallas-scratch2/claude/S81-DISPATCH/m12/leaf__t57/gen/ot_s81sl_leaf__t57/smell_review/5_1_grt-1208-0131PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
