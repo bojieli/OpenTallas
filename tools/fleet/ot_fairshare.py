@@ -18,13 +18,13 @@ Memory admission is untouched: a newly admitted job that does not fit the cap is
                                              mem_hold_gb gets a FAIRSHARE-MEM line in ot-run held_hosts (no NEW job) until
                                              mem_release_gb: paused jobs keep their memory
 
-Order of who runs: jobs whose container / unit name matches ~/.config/ot-fairshare/conf.json "priority" come first (inside the cap); 0. rotation (up to rotate_share of the cap: jobs paused longer than max_pause_s, for rotate_s); 1. die / gate jobs, up to DIE_SHARE of the cap; 2. everything else by (tier, stage, already running,
+Order of who runs: first jobs in the late passes of detail route, then jobs whose names / paths match ~/.config/ot-fairshare/conf.json "priority" (list order), inside the cap; 0. rotation (up to rotate_share of the cap: jobs paused longer than max_pause_s, for rotate_s); 1. die / gate jobs, up to DIE_SHARE of the cap; 2. everything else by (tier, stage, already running,
 age).  tier 0 = the best build of each open type; 1 = unnamed; 2 = duplicate arm of an open type; 3 = die route tiles (until a tile set is listed in conf tiles_clean), stage-2/3,
 diagnostic, or type already exported at stage 1.  stage: export > detail route > GRT > CTS > detail place > global place >
 floorplan > synth.  A job with no tool process and no CPU (waiter, wrapper) counts 0 and is never paused; a job holding a
 file lock another job waits for is never paused.
 """
-import argparse, concurrent.futures as cf, contextlib, fcntl, json, os, re, subprocess, sys, time
+import argparse, concurrent.futures as cf, contextlib, fcntl, glob, json, os, re, subprocess, sys, time
 
 HOME = os.path.expanduser("~")
 STATE_DIR = os.environ.get("OT_FAIRSHARE_STATE", os.path.join(HOME, ".local/state/ot-fairshare"))
@@ -160,6 +160,25 @@ def stage_rank(text):
     return 1
 
 
+def near_text(log_tail):
+    """detail route in its late passes: the next export is close (PRIORITY-1207 class 1)"""
+    it = [int(x) for x in re.findall(r"Start (\d+)(?:st|nd|rd|th) (?:optimization|stubborn tiles|guides tiles) iteration", log_tail)]
+    v = [int(x) for x in re.findall(r"(?:violations =|with) (\d+)(?: violations)?", log_tail)]
+    return bool(it and v) and (it[-1] >= 15 or (it[-1] >= 3 and v[-1] <= 2000))
+
+
+def near_export(work):
+    for f in glob.glob(os.path.join(glob.escape(work), "run/logs/*/*/base/5_2_route.tmp.log")):
+        try:
+            with open(f, "rb") as h:
+                h.seek(max(0, os.path.getsize(f) - 65536))
+                if near_text(h.read().decode(errors="replace")):
+                    return True
+        except OSError:
+            pass
+    return False
+
+
 def late_of(cmd):
     """stage-2/3 or diagnostic work, from the job's command.  Environment settings are not work (OT_LEC_ASYNC=0 switches LEC
     OFF); only OT_STAGE / OT_HEAVY_STAGE say which stage runs, and stage 1 declared there wins"""
@@ -260,8 +279,11 @@ def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0
             j["tier"] = 0 if best.get(j["type"]) == j["key"] else 3
     # a paused job keeps its memory: on a host short of memory the big jobs of a tier run first, so they finish and give it back
     rest.sort(key=lambda j: (j["tier"], -(j.get("mem") or 0) if mem_short else 0) + order(j))
-    for j in rest:                                   # named by the coordinator (conf "priority"): first, inside the cap
-        if j.get("first") and used + j["threads"] <= cap:
+    # PRIORITY-1207 (COORD): 1 jobs near an export / record, 2 the named first examples of a fix, in list order (conf
+    # "priority"), 3 everything else by tier (second builds and experiments last); all inside the cap
+    named = sorted((j for j in rest if j.get("near") or j.get("first")), key=lambda j: (not j.get("near"), j.get("first_rank", 0)))
+    for j in named:
+        if used + j["threads"] <= cap:
             run.add(j["key"]); used += j["threads"]
     # STAGE2-SLOT (AUTO-CLOSE 12-07): stage-2 closure jobs are tier 3, so on a saturated host they never ran (incremental routes
     # of a few nets paused for hours).  A small reserved slot: up to eco_slots of them run, inside the cap.
@@ -363,7 +385,8 @@ def inventory(prev_cpu):
     for i in range(0, len(new), 50):
         for c in inspect_some(new[i:i + 50]):
             _INSPECT[c["Id"]] = dict(unit=(c["Config"].get("Labels") or {}).get("ot.unit"),
-                                     text=" ".join([c["Path"]] + c["Args"] + [m["Source"] for m in c["Mounts"]])[-4000:])
+                                     text=" ".join([c["Path"]] + c["Args"] + [m["Source"] for m in c["Mounts"]])[-4000:],
+                                     work=next((m["Source"] for m in c["Mounts"] if m.get("Destination") == "/work"), ""))
     parent = {}
     jobs = {}
 
@@ -399,6 +422,8 @@ def inventory(prev_cpu):
         j["containers"].append(name); j["cgs"].append(d); j["pids"] += pids
         j["paused_c"] += state == "paused"
         j["text"] += " " + i["text"]
+        if i.get("work"):
+            j.setdefault("works", []).append(i["work"])
         t = 0
         for p in pids:
             a = rd("/proc/%d/cmdline" % p).replace("\0", " ")
@@ -443,6 +468,7 @@ def inventory(prev_cpu):
         j["stage"] = stage_rank(cur)
         j["type"] = type_of(j.get("now", "") + " " + j["text"]) or unit_in((j["cmd"] or "")[:4000] + " " + j["text"][:4000], units)
         j["late"] = late_of(j["cmd"] or j["text"])
+        j["near"] = j["stage"] >= stage_rank("detail_route") and any(near_export(w) for w in j.get("works", []))
         j["eco"] = bool(ECO_RE.search(j["cmd"] + " " + j.get("now", "")))
         j["tile"] = not KIT_RE.search(j["cmd"]) and not j["type"] and bool(TILE_RE.search(j["text"][:6000]))
         prep = bool(DIEPREP_RE.search(j["cmd"] + " " + " ".join(j["containers"])))
@@ -502,8 +528,11 @@ def memory_guard(items, keep, paused, avail_gb, c, hub=False):
     floor = c["hub_resume_gb"] if hub else c["mem_resume_gb"]
     by = {j["key"]: j for j in items}
     coming = sorted((k for k in keep if k in paused and not by[k].get("locked")),
-                    key=lambda k: (by[k].get("tier", 0), -by[k]["stage"], -by[k]["age"], k))
+                    key=lambda k: (not by[k].get("near"), not by[k].get("first"), by[k].get("first_rank", 0), by[k].get("tier", 0), -by[k]["stage"], -by[k]["age"], k))
     allowed = coming[:c["resume_max"]] if avail_gb >= floor else []
+    # a paused job already holds its memory: the two highest named classes resume a pair per tick above the pause floor
+    if not allowed and avail_gb >= c["mem_pause_gb"] + 8:
+        allowed = [k for k in coming if by[k].get("near") or by[k].get("first")][:2]
     # paused jobs keep their memory: if few jobs are left running nothing will free it, so resume one per tick above the pause floor
     least = c.get("mem_min_running", 0)
     active = sum(1 for k in keep if k not in paused and not by[k]["idle"])
@@ -512,7 +541,7 @@ def memory_guard(items, keep, paused, avail_gb, c, hub=False):
     keep = keep - (set(coming) - set(allowed))
     if avail_gb < c["mem_pause_gb"]:
         running = [by[k] for k in keep if k not in paused and not by[k]["idle"] and not by[k]["locked"]]
-        for j in sorted(running, key=lambda j: (-j.get("tier", 0), j["stage"], j["age"]))[:max(0, min(c["mem_pause_max"], active - least))]:     # pausing frees nothing: never stall a host
+        for j in sorted(running, key=lambda j: (bool(j.get("near")), bool(j.get("first")), -j.get("tier", 0), j["stage"], j["age"]))[:max(0, min(c["mem_pause_max"], active - least))]:     # pausing frees nothing: never stall a host
             keep = keep - {j["key"]}
     return keep
 
@@ -542,7 +571,9 @@ def _tick(prev_cpu, dry):
         j["idle"] = not ours and not j["tool"] and not j["busy"] and (j["cores"] is not None and j["cores"] < c["idle_cores"])
         j["running"] = not ours
         j["locked"] = j["locked"] or bool(exempt & set(j["units"] + j["containers"])) or (ours and stop_requested(j["pids"]))
-        j["first"] = any(x in n for x in c["priority"] for n in j["containers"] + j["units"])
+        hay = " ".join(j["containers"] + j["units"]) + " " + j["text"][:8000]
+        ranks = [i for i, x in enumerate(c["priority"]) if x in hay]
+        j["first"], j["first_rank"] = bool(ranks), min(ranks, default=0)
         j["paused_for"] = now - s["paused"][k]["since"] if ours else 0
         j["boost"] = s.get("boost", {}).get(k, 0) > now
         j["tile"] = j["tile"] and not any(x in j["text"] for x in c["tiles_clean"])
