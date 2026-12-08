@@ -49,8 +49,23 @@ B=/srv/opentallas-scratch2/claude/mq-gate
 M=ubuntu@185.8.106.226:/srv/opentallas-scratch2/git/OpenTallas.git
 [ "$(hostname -s)" = tolerant-swine ] && M=/srv/opentallas-scratch2/git/OpenTallas.git
 mkdir -p $B
-if [ ! -x $B/venv/bin/python ]; then
-  ( flock 9; [ -x $B/venv/bin/python ] || { python3 -m venv --system-site-packages $B/venv && $B/venv/bin/python -m pip -q install pytest pytest-xdist; } ) 9>$B/venv.lock
+gate_venv_ready() { "$B/venv/bin/python" -c 'import pytest, xdist' >/dev/null 2>&1; }
+if ! gate_venv_ready; then
+  (
+    flock 9 || exit 1
+    gate_venv_ready && exit 0
+    venv="$B/venv"
+    if [ -L "$venv" ] || [ ! -e "$venv" ]; then
+      staged=$(mktemp -d "$B/.venv-runtime.XXXXXX") || exit 1
+      venv="$staged"
+    fi
+    python3 -m venv --system-site-packages "$venv" &&
+      "$venv/bin/python" -m pip -q install pytest pytest-xdist &&
+      "$venv/bin/python" -c 'import pytest, xdist' || exit 1
+    if [ -n "${staged:-}" ]; then
+      ln -s "$staged" "$staged/.publish" && mv -Tf "$staged/.publish" "$B/venv" || exit 1
+    fi
+  ) 9>"$B/venv.lock" || { echo "INFRA: gate venv unavailable on $HN"; exit 3; }
 fi
 S=""
 while [ -z "$S" ]; do
