@@ -185,6 +185,24 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
 SUPERSEDED_RECORDS = {"9a23f9a4063094d8ef2dbe487f39ad68bebdac92a8ca3d12c4612930b4acee64": "kv3_sys_c: superseded database (current: f948c5ee8853)"}
 
 
+# COORD 12-08: from the moment the pin-metal check (CFG7 open clock) was on main, a record of a unit WITH macros must carry its result;
+# kits bundle their own sign-off tools, so an old kit would otherwise record a database nobody checked.  Earlier records are untouched.
+PIN_METAL_SINCE = "2026-12-08T14:35:00"
+
+
+def pin_metal_missing(rec):
+    """-> reason, or None.  rec: signoff record dict"""
+    pg = rec.get("pg_connectivity") if isinstance(rec.get("pg_connectivity"), dict) else {}
+    try:
+        macros = int(pg.get("macros") or 0)
+    except (TypeError, ValueError):
+        macros = 0
+    ss = rec.get("short_scan") if isinstance(rec.get("short_scan"), dict) else {}
+    if macros > 0 and str(rec.get("generated") or "")[:19] >= PIN_METAL_SINCE and ss.get("macro_pin_landing") is None:
+        return "macro unit recorded without the pin-metal check result (sign-off tools older than 12-08 14:35Z): record again"
+    return None
+
+
 def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=False):
     """-> why the record is not ROUTED (tier 1), or None.  Mutates out for sidecar-filled columns."""
     from merged_drc_gate import record_db_sha
@@ -193,6 +211,8 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=Fa
         return no(SUPERSEDED_RECORDS[rid])
     if not isinstance(rec, dict):
         return no("no sign-off record")
+    if pin_metal_missing(rec):
+        return no(pin_metal_missing(rec))
     status = (row or {}).get("status") or ""
     if record_meta.child_macro_credit((row or {}).get("element"), (row or {}).get("src"), rec.get("name")):
         return no("record is of a child landing macro (%s), not of this type" % str(rec.get("name"))[:60])
