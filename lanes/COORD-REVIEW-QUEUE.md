@@ -104848,3 +104848,4 @@ FAILED [AUTOPILOT b6c65eb983e4] 2026-12-08 08:29:11 PST AUTOPILOT -> KIT-WAVE-3:
 ## 2026-12-08 08:28 PST [S81-BLOCKS] two more M9 placement-fix probe results (base geometry)
 - t36: GRT overflow 1,344 (was 1,530 without the fix; limit 1,000): still fails.
 - t57: GRT overflow 94,814 (GRT-0116): far worse. The placement-only fix is not a route for these; they need the moved-macro form (S81-WIDEN-BIND / LEAF-REFUSED).
+- 2026-12-08 08:30 PST WATCH [HGI-LAND] control: r8 prepass wrote bus_groups.json on the nothing-moved base
