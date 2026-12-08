@@ -5,3 +5,7 @@ QC	qfd_dv_s8_crh_rp1	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad7728,
 QC	sle_su_c	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad7728, db 94142708f76f) is MIF=0, parents need MIF=1 (this type contains it); QC-STAGE rebuilds
 QC	slw_su_c__cl92142dac	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad7728, db 94142708f76f) is MIF=0, parents need MIF=1 (this type contains it); QC-STAGE rebuilds
 QC	slw_su_c__cl19bb38ef	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad7728, db 94142708f76f) is MIF=0, parents need MIF=1 (this type contains it); QC-STAGE rebuilds
+HEAD	hd_lep0N_w	COORD 12-08: die-used record is stage 1 only (not signed); the signed record does not fit the die
+HEAD	hd_mesh_e	COORD 12-08: die-used record is stage 1 only (not signed)
+HEAD	hd_spn	COORD 12-08: die-used record is stage 1 only (not signed); the signed record does not fit the die
+HEAD	hd_tile	COORD 12-08: counted layout does not fit the die; die-used record has sdc_lint FAIL

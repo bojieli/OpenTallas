@@ -920,3 +920,14 @@ RECORD:d31f69ad7728/	HOLD	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: QC qfd_dv_s8_crh_rp1:
 RECORD:4ab18333a125/	HOLD	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: QC qfd_dv_s8_crh_rp1: same build as d31f69ad7728 (QC-STAGE 12-08)	2026-12-08
 RECORD:7690b339ec03/	HOLD	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: QC qfd_dv_s8_crh_rp1: older build, UNCHECKED; held until CORE-DEFINES checks it (QC-STAGE 12-08)	2026-12-08
 db:94142708f76f/	HOLD	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: QC qfd_dv_s8_crh_rp1: MIF=0 database of record d31f69ad7728	2026-12-08
+db:ba3de7096e6f/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_ctl: counted layout does not fit the die plan pins (missing/moved 0/47; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
+db:22f9935a72c2/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_ctl_n: counted layout does not fit the die plan pins (missing/moved 10/0; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
+db:4efcf1bacdb4/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_host_w: counted layout does not fit the die plan pins (missing/moved 44/40; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
+db:fbf33a8593b6/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_lep0N_w: counted layout does not fit the die plan pins (missing/moved 25/33; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
+db:5cb12bb9c033/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_mesh: counted layout does not fit the die plan pins (missing/moved 32/81; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
+db:c81b06ed1d98/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_spn: counted layout does not fit the die plan pins (missing/moved 7/0; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
+db:b626a435a483/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_spn_wshim_rx: counted layout does not fit the die plan pins (missing/moved 0/10; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
+db:d9a572df28df/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_st_n3_transit: counted layout does not fit the die plan pins (missing/moved 5/15; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
+db:c04a4a3834f6/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_st_n4: counted layout does not fit the die plan pins (missing/moved 0/1028; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
+db:e2f8e18af4f2/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_tile: counted layout does not fit the die plan pins (missing/moved 0/48; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
+db:c0a561e933d7/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_turn_a: counted layout does not fit the die plan pins (missing/moved 2/7; DIE-ASSEMBLY head_view_class_1208)	2026-12-08

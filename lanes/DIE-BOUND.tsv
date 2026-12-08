@@ -1,3 +1,14 @@
 # die unit db_sha256 evidence: the database the die view / LEF is bound to; the stage-1 row cites it
 HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	COORD 12-08: die and bound LEF match __ax_44c8f27e42 (rst_n south face); 488b201207 has rst_n at the core centre
 S81	dsdv_svc_sx_hrow	79bc1cd3a0ed65e6fdffd8b823b7e5bf2f164acb23ce5db6effe976c1a89ff86	S81-SVC 12-08: replacement H8 record 617a33150938 (the die view / citation to use once exported)
+HEAD	hd_ctl	f0936b698c2ca3044f9cfd33f46e5f51e0ed48e4931d132aa104cb0775dce198	COORD / DIE-ASSEMBLY 12-08: die-used record hd_ctl__ax_f0936b698c (SIGNED 12-01), matches the plan pins
+HEAD	hd_ctl_n	98ab6a16c03c78fa6cca4a57e6bc6cd9442a811921c0eb1444e5c4ec4f30000b	COORD / DIE-ASSEMBLY 12-08: die-used record hd_ctl_n__ax_98ab6a16c0 (SIGNED 12-01), matches the plan pins
+HEAD	hd_host_w	46480bbe84150fc6b4f867c8b4d8816314ba0208098dea431153ecfbeac2baa5	COORD / DIE-ASSEMBLY 12-08: die-used record hd_host_w__ax_46480bbe84 (SIGNED 12-04), matches the plan pins
+HEAD	hd_lep0N_w	b51199abd07882ec89aa7ca7e5948e7a437eb8025266fbad9dd2a3837ebb30f3	COORD / DIE-ASSEMBLY 12-08: die-used record hd_lep0N_w__ax_b51199abd0 (NOT SIGNED (stage1) 12-07), matches the plan pins
+HEAD	hd_mesh	fc0e0d70a6539b71fe32e4230222a7d5b9a2253fc1b07d887912f87a0f110d1a	COORD / DIE-ASSEMBLY 12-08: die-used record hd_mesh__ax_fc0e0d70a6 (SIGNED 12-01), matches the plan pins
+HEAD	hd_mesh_e	c3b3ab0ed53123e36507d47c17f9630c84af3112a88f9cfe155f978f1d49538d	COORD / DIE-ASSEMBLY 12-08: die-used record hd_mesh_e__ax_c3b3ab0ed5 (NOT SIGNED (stage1) 12-06), matches the plan pins
+HEAD	hd_spn	e8ef5854caadc48cadecd8e529c80254f9b8c55ebd1c93a82ab5375022362e24	COORD / DIE-ASSEMBLY 12-08: die-used record hd_spn__ax_e8ef5854ca (NOT SIGNED (stage1) 12-07), matches the plan pins
+HEAD	hd_spn_wshim_rx	a5ea4f0eb40c3f2f4816a65273ad94e1c14742568846c92a2037c7d0a2fd575d	COORD / DIE-ASSEMBLY 12-08: die-used record hd_spn_wshim_rx__ax_a5ea4f0eb4 (SIGNED 11-30), matches the plan pins
+HEAD	hd_st_n3_transit	1835e54c14a47b529cc1ff593251f96734aafc32f9d1e6172b5f40b220b8c7d4	COORD / DIE-ASSEMBLY 12-08: die-used record hd_st_n3_transit__ax_1835e54c14 (SIGNED 11-30), matches the plan pins
+HEAD	hd_st_n4	112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	COORD / DIE-ASSEMBLY 12-08: die-used record hd_st_n4__ax_112bac3789 (SIGNED 11-30), matches the plan pins
+HEAD	hd_turn_a	d1ad2183862681fdd0f0d27f2a627414c0968dd6295dcf499601f84bf6f8b26d	COORD / DIE-ASSEMBLY 12-08: die-used record hd_turn_a__ax_d1ad218386 (SIGNED 11-30), matches the plan pins
