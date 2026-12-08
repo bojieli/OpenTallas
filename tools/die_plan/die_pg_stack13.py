@@ -5,6 +5,9 @@ die PG / clock / reset on the thick pair M12-M13).  Successor of die_pg_stack14.
   stripes   M12 horizontal, one net per row, centres y = 2.16 + 4.32 k (the block pad rows; VDD on even k), width w12;
             M13 vertical, centres x = x0_13 + half13 k, width w13, nets alternate (VDD first); block terminals on M13.
   vias      M12-M13 cut array at every same-net crossing.
+  jog       a pin rectangle that no same-net M12 row crosses (short strap pieces; PG_JOG=0 turns this off): the same pad
+            stack inside the rectangle up to M11, then an M11 strap (pad width) to the nearest same-net M12 row, at most
+            MAX_JOG away, and VIAM11_M12 there.  die_pg_connect_check.py proves every rectangle from the written database.
   contacts  for every block M7 supply pin rectangle and every M12 stripe of its net whose pad row lies inside the block
             (4.411 um off the S / N edges): one via stack M7 -> M12 through the reserved pad (M8..M11, strap width x
             0.20 um).  The stack ends on the lower thick layer, so no M13 stripe is in its way.  Each block supply ITerm
@@ -66,6 +69,39 @@ def master_names(names, blk):
     if sum(k in blk for k in names) > sum(v in blk for v in names.values()):
         return {v: k for k, v in names.items()}
     return names
+
+
+MAX_JOG = 2 * 8640                               # two same-net row pitches
+
+
+def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG):
+    """a pin rect without a direct contact -> (x, y_pad, y_row) or None: the pad inside the rect (clear of blocked ranges
+    and block metal), the same-net row nearest to it such that the whole M11 path is clear of them too"""
+    x0, y0, x1, y1 = pin
+    x = (x0 + x1) // 2
+    half = PAD_H // 2
+
+    def clear(a, b):                                           # the pad column from y = a to y = b
+        if any(lo < b + 40 and hi > a - 40 for lo, hi in blocked_y):
+            return False
+        return not any(c < x + PAD_W // 2 and e > x - PAD_W // 2 and d < b and f > a for c, d, e, f in metal)
+
+    mid = (y0 + y1) // 2
+    lo, hi = y0 + half, y1 - half
+    if lo > hi:
+        lo = hi = mid
+    cands = [mid, lo, hi] + [v for a, b in blocked_y for v in (a - half - 40, b + half + 40)]
+    pads = sorted({c for c in cands if lo <= c <= hi and clear(c - half, c + half)}, key=lambda c: (abs(c - mid), c))
+    ys = [r[0] for r in rows]
+    for yp in pads:
+        i0, i1 = bisect.bisect_left(ys, yp - max_jog), bisect.bisect_right(ys, yp + max_jog)
+        for k in sorted(range(i0, i1), key=lambda k: (abs(ys[k] - yp), ys[k])):
+            yr, n = rows[k]
+            if domains:
+                n = net_at(k, n, x, yr, domains)
+            if n == net and clear(min(yp, yr) - half, max(yp, yr) + half):
+                return x, yp, yr
+    return None
 
 
 def build(env=os.environ):
@@ -170,8 +206,29 @@ def build(env=os.environ):
                     got, why = contacts13(pin, name, loc[1], loc[1] + h, rows, near, col, p["w12"], domains)
                     stats.update(why)
                     stats["pin_rects"] += 1
-                    stats["pin_rects_without_contact"] += not got
-                    for x, y in thin(got, K):
+                    if not got and env.get("PG_JOG", "1") != "0":
+                        j = jog13(pin, name, rows, near, col, domains)
+                        if j:
+                            x, yp, yr = j
+                            for lay in PAD_LAYERS:
+                                box(name, lay, x - PAD_W // 2, yp - PAD_H // 2, x + PAD_W // 2, yp + PAD_H // 2)
+                            for v in PAIR_VIAS:
+                                via(name, v, x - 70, yp)
+                                via(name, v, x + 70, yp)
+                            via(name, ONE_VIAS[0], x, yp)
+                            box(name, "M11", x - PAD_W // 2, min(yp, yr) - PAD_H // 2, x + PAD_W // 2, max(yp, yr) + PAD_H // 2)
+                            via(name, ONE_VIAS[1], x, yr)
+                            stats["jogged"] += 1
+                            stats["stacks"] += 1
+                            got = [(x, yp)]
+                            thin_got = []
+                        else:
+                            stats["pin_rects_without_contact"] += 1
+                            thin_got = []
+                    else:
+                        stats["pin_rects_without_contact"] += not got
+                        thin_got = thin(got, K)
+                    for x, y in thin_got:
                         for lay in PAD_LAYERS:
                             box(name, lay, x - PAD_W // 2, y - PAD_H // 2, x + PAD_W // 2, y + PAD_H // 2)
                         for v in PAIR_VIAS:
