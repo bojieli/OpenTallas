@@ -246,6 +246,32 @@ def test_at_most_two_stage2_jobs_per_host(tmp_path):
         p.kill()
 
 
+def test_queue_releases_duplicate_and_observes_completion_while_waiting(tmp_path):
+    kit = tmp_path / "kit"
+    base = kit / "run/results/asap7/dp_x/base"
+    base.mkdir(parents=True)
+    (base / "6_final.odb").write_bytes(b"routed")
+    b = _fake_tools(tmp_path, '{"waiting": 1, "admit_gb": 0, "avail_gb": 60}')
+    env = {
+        "PATH": "%s:/usr/bin:/bin" % b,
+        "HOME": str(tmp_path / "home"),
+        "OT_STAGE2_POLL_S": "0.05",
+        "OT_S2Q_SCOPED": "1",
+        "OT_S2Q_SG": "1",
+    }
+    cmd = ["bash", str(HERE / "stage2_queue.sh"), str(kit)]
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, env=env) as waiter:
+        assert "waits" in waiter.stdout.readline()
+        duplicate = subprocess.run(cmd, capture_output=True, text=True, timeout=5, env=env)
+        assert duplicate.returncode == 0 and "already has a stage-2 holder" in duplicate.stdout
+        result = kit / "s2close/S2CLOSE.json"
+        result.parent.mkdir()
+        result.write_text("{}")
+        output, _ = waiter.communicate(timeout=5)
+        assert waiter.returncode == 0 and "already went through stage 2" in output
+    assert not (tmp_path / "heavy.txt").exists()
+
+
 def test_queue_refuses_a_kit_without_a_routed_database(tmp_path):
     (tmp_path / "kit").mkdir()
     b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 60, "avail_gb": 500}')
