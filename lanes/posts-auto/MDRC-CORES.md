@@ -6,3 +6,4 @@
 - 2026-12-07 20:00 PST DIED [MDRC-CORES] ot-push-main otpush-tolerant-swine-960130 on tolerant-swine: rc=6 after 9 s, ended 20:00:11, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 6, no log line
 - 2026-12-07 20:01 PST DONE [MDRC-CORES] ot-push-main otpush-tolerant-swine-976203 on tolerant-swine: rc=0 after 66 s, ended 20:01:24, log none, cmd: ot-push-main 
 - 2026-12-08 01:18 PST DONE [MDRC-CORES] ot-push-main otpush-tolerant-swine-3145819 on tolerant-swine: rc=0 after 76 s, ended 01:18:30, log none, cmd: ot-push-main 
+- 2026-12-08 01:43 PST DONE [MDRC-CORES] ot-push-main otpush-tolerant-swine-3977339 on tolerant-swine: rc=0 after 99 s, ended 01:43:28, log none, cmd: ot-push-main 
