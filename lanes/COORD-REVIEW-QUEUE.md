@@ -106737,3 +106737,12 @@ FAILED [AUTOPILOT aa0df96b6ae1] 2026-12-08 12:23:35 PST AUTOPILOT -> KIT-WAVE-3:
 - Earlier unguarded output (15,916 cells moved after legalization): none newly inside a macro, 1 um halo, hard blockage or clock landing band.
 - Guarded pass on the same database: 219 moves refused (macro halo), DPL + check_placement ok, 15,642 moved, none newly inside; pile counts unchanged (8 over-full bins, 0 under rom faces). This database has no die bays, so the die-bay part is exercised only as hard blockages.
 - FOUND on h10_r0_p1: 1 original ft bit site (ft2,2,62, not one of my moved ones) was inside a die bay: die_bays does not avoid ft_bit_sites.tcl seats [-> DIE-QC / die_bays owner]. Seat file fixed, but face_flops had already placed it: a PRE_DETAIL_PLACE hook moves that cell. New COL-FP kits run seatfix.py before face_flops.
+- 2026-12-08 12:25 PST epyc13 DISK FAILING (FLEET order): moved off. Stopped by pid/unit: my 8 epyc13 kit builds, retry/redo loops, bind gC. KEPT: t25__cl431c660f route on epyc13 (running, global route). Rebuilding on intel2 from the passed gA bind: t1 t21 t66 t67 (kit prep); new bind gD on intel2 (t45 t40__clf8bbdae1 t7 t36). Copy off epyc13 abandoned (~1 MB/s). No softcs spread on the new kits.
+# UNIT-FAIL 2026-12-08 12:25:01 (hourly; failed systemd user/system units per live host)
+intel2: count-hourly-hub.service,qcplace-then-cbn.service,qcsignfix-bind-cbx.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: oth-ubuntu-1006418-1796754231.scope
+epyc14: ok
