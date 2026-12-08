@@ -1,0 +1,47 @@
+{
+  "block": "kv3_hroot_part",
+  "odb_sha256": "ea27efdbc3e043d6776868185fc454b0e3ddc459d71d7f7345129f85f2a95ccc",
+  "scan_tool_sha256": "6aa606aec2224f070fe8c2c88c625143745a83756eb946870679a27e7fad6dc9",
+  "scope": "Current stock die pads against block pin/signal route metal. Whole block shorts were not run.",
+  "units_per_um": 1000,
+  "wire_layers": {
+    "M1": 108319,
+    "M2": 108319,
+    "M3": 98413,
+    "M4": 36688,
+    "M5": 13530,
+    "M6": 7332,
+    "M7": 3691,
+    "M8": 1089
+  },
+  "die_pads": {
+    "pg_pads": 88871,
+    "tap_pads": 65,
+    "shapes_checked": 4176,
+    "pg_hits": 0,
+    "tap_hits": 4,
+    "own_net_excluded": 15,
+    "first": [
+      {
+        "layer": "M8",
+        "net": "cland_fwd_net_fclk_out_ft4_o",
+        "pad": "tap"
+      },
+      {
+        "layer": "M8",
+        "net": "cland_fwd_net_fclk_out_ft5_o",
+        "pad": "tap"
+      },
+      {
+        "layer": "M8",
+        "net": "cland_fwd_net_fclk_out_ft5_o",
+        "pad": "tap"
+      },
+      {
+        "layer": "M8",
+        "net": "cland_fwd_net_fclk_out_o_idhr_Q_y",
+        "pad": "tap"
+      }
+    ]
+  }
+}
