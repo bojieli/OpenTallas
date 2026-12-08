@@ -105918,3 +105918,20 @@ epyc14: ok
   DIE PG PROOF (trial die db; die power wiring, NOT a signal exception): cause of 923 unserved = short supply pin rects no same-net M12 row crosses. Fix: pad stack + M11 jog (899 jogs, 3,466.7 um total, max 4.32 um); 24 remaining are abstract pieces of one block strap (continuous M7 pin metal in hd_serdes db). Independent check from the written db: 77,523 rects, 0 unconnected (24 via block pin metal), PASS; injected-disconnect control: see next line. M10/M11 crossing: M10-M11-EXCEPTIONS.tsv has no s81_head unit and no HEAD block database has an M10 or M11 layer, so the jogs cross no block metal there. Still FAIL for the die as a whole: hd_lep0N has no block-metal list.
   START: pst_* (358) are die-top placeholders, so the running strict route is NOT a complete die route. Provider adopted (COORD): START-TREE-1; BIND exists (plan sidecar), PROOF for the current tree must be built (arrival run started 10:52 PST).
   LINK CHECK (link_station_check): 19 over-reach core-core links without station (host_w 7, lep0N 12). SIGNAL REACH: 0 real die signal nets over 405 um.
+- 2026-12-08 10:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-08 10:52 PST: 269 running jobs, PROGRESSING 241, PLATEAU 3, SLOW 9, NO-PROGRESS 16 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel2 col_h10_r1__t1__cl95b37463__pva3a8bfd1 5_2_route stage 12.2 h job 15.4 h: last event 1.3 h ago, log write 1.2 h ago (1397 lines), cpu idle (hung)
+  NO-PROGRESS intel2 col_h9_r1__t1__cl49d7a23e__pv4593e8e5 5_2_route stage 10.2 h job 12.4 h: last event 4.0 h ago, log write 3.8 h ago (1353 lines), cpu idle (hung)
+  NO-PROGRESS intel2 col_h9_r1__t1__cl49d7a23e__pv88891f20 5_2_route stage 10.1 h job 12.4 h: last event 4.0 h ago, log write 3.8 h ago (1342 lines), cpu idle (hung)
+  NO-PROGRESS intel2 col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3 5_2_route stage 10.1 h job 12.4 h: last event 4.5 h ago, log write 4.3 h ago (1279 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 ot_s81sl_leaf__t40__cl86ea32b3 5_2_route stage 8.7 h job 8.7 h: last event 2.1 h ago, log write 2.1 h ago (335 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e 5_2_route stage 6.2 h job 12.4 h: last event 3.3 h ago, log write 2.8 h ago (1294 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 ot_s81sl_kv_leaf__t5 3_3_place_gp stage 5.9 h job 6.2 h: last event 5.3 h ago, log write 5.3 h ago (445 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 ot_s81sl_leaf__t74 2_1_floorplan stage 5.6 h job 5.6 h: last event 5.6 h ago, log write 5.6 h ago (63 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 ot_s81sl_leaf__t54__cl501e5681 2_4_floorplan_pdn stage 5.6 h job 5.7 h: last event 5.6 h ago, log write 5.6 h ago (1064 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 kv3_pv_v12e 3_4_place_resized stage 4.9 h job 8.3 h: last event 4.9 h ago, log write 4.9 h ago (335 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r1__t1__cl49d7a23e__pvafa6f454 5_2_route stage 4.0 h job 4.0 h: last event 3.3 h ago, log write 3.2 h ago (1282 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r1__t1__cl49d7a23e__pvebe696ff 5_2_route stage 3.9 h job 3.9 h: last event 3.5 h ago, log write 3.4 h ago (1278 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r1__t1__cl49d7a23e__pv70f04488 5_2_route stage 3.9 h job 3.9 h: last event 3.3 h ago, log write 3.2 h ago (1282 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 col_h9_r0_p1__t1__pvb3e2a60a 5_2_route stage 2.5 h job 12.4 h: last event 1.3 h ago, log write 1.1 h ago (1288 lines), cpu idle (hung)
+  NO-PROGRESS intel2 ot_s81sl_leaf__t15 - stage 0.0 h job 8.7 h: no stage log, cpu idle 0.0 cores, job 8.7 h (hung)
+  NO-PROGRESS epyc8 kit - stage 0.0 h job 3.2 h: no stage log, cpu idle 0.0 cores, job 3.2 h (hung)
