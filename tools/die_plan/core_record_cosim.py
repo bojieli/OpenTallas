@@ -12,6 +12,8 @@ ap.add_argument("--cycles", type=int, default=220); ap.add_argument("--shift", t
 ap.add_argument("--rst", type=int, default=16); ap.add_argument("--warm", type=int, default=48)
 ap.add_argument("--quiet", type=int, default=12)
 ap.add_argument("--static", default=r"^(sid|gid|hid|bsel|strap\w*|kid|inst_id|cfg_k|id_i|pos_id|lane_id)$")
+ap.add_argument("--valid", action="append", default=[], help="DATA=VALID: compare output DATA only where output VALID is 1 on both sides")
+ap.add_argument("--reset", action="append", default=[], help="PORT=ASSERTED_VALUE for a reset not named like one")
 ap.add_argument("--json")
 a = ap.parse_args()
 spec = importlib.util.spec_from_file_location("lecmod", a.lecpy); L = importlib.util.module_from_spec(spec); spec.loader.exec_module(L)
@@ -44,11 +46,17 @@ try:
 except (OSError, ValueError):
     asserted = {}
 resets = {k: v for k, v in asserted.items() if k in base}
-if not resets:
+RST = re.compile(r"(^|_)([a-z]?rst|reset|por)(_?n|_ni|_in)?$")
+for p in ports:                      # every reset-named 1-bit port (wrst_n, rrst_n, rst_in, t_rst_n ...), also beside lec's own list
+    b = base[p]
+    m = RST.search(b)
+    if p not in resets and widths[b] == 1 and m:
+        resets[p] = 0 if (m[3] in ("n", "_n", "_ni", "_in")) else 1
+for x in a.reset:
+    n, v = x.split("=")
     for p in ports:
-        b = base[p]
-        if widths[b] == 1 and re.search(r"(^|_)(rst|reset|arst|por)(_?n)?$", b):
-            resets[p] = 0 if b.endswith("n") else 1
+        if base[p] == n:
+            resets[p] = int(v)
 clocks = {p for p in ports if re.search(r"(^|_)(clk|ck|fclk)$", base[p]) and widths[base[p]] == 1}
 statics = {p for p in ports if re.search(a.static, base[p])}
 
@@ -142,14 +150,16 @@ for seed, density in ((1, 0.5), (2, 0.15), (3, 0.85)):
         r["bits"] += 1
         g, t = og[k], ot[k]
         if len(set(g[start:])) > 1 or (g[start:] and g[start] not in (0, ALL)): r["active"] += 1
+        vk = dict(v.split("=") for v in a.valid).get(b[3:])
+        vk = vk and "po:" + vk
         for s in r["mism"]:
             m = 0
             for c in range(start, a.cycles - a.shift):
-                m |= g[c] ^ t[c + s]
+                m |= (g[c] ^ t[c + s]) & ((og[vk][c] & ot[vk][c + s]) if vk else ALL)
             r["mism"][s] += bin(m).count("1")
         if r["first"] is None:
             for c in range(start, a.cycles - a.shift):
-                x = g[c] ^ t[c]
+                x = (g[c] ^ t[c]) & ((og[vk][c] & ot[vk][c]) if vk else ALL)
                 if x:
                     r["first"] = dict(bit=k, cycle=c, patterns=bin(x).count("1"), pattern=(x & -x).bit_length() - 1)
                     break

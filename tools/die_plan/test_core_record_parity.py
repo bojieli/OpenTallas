@@ -1,5 +1,6 @@
 """Negative controls: a netlist that computes something else, and a view with a moved / extra pin, must be flagged."""
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -30,6 +31,13 @@ def test_cosim_same_function(tmp_path):
 
 def test_cosim_flags_other_function(tmp_path):
     assert _cosim(tmp_path, (2, 5)) == "COSIM-DIFF"
+
+
+def test_cosim_reset_names():
+    src = (HERE / "core_record_cosim.py").read_text()
+    pat = re.compile(src.split('RST = re.compile(r"')[1].split('")')[0])
+    assert all(pat.search(n) for n in ("rst", "rst_n", "rst_in", "wrst_n", "u_ox__rrst_n", "t_rst_n"))
+    assert not any(pat.search(n) for n in ("first", "burst", "worst_n"))
 
 
 LEF = """MACRO m
