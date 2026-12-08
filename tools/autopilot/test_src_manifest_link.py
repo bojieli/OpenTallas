@@ -117,6 +117,7 @@ class Link(unittest.TestCase):
         od = __import__("importlib.util").util.module_from_spec(spec); spec.loader.exec_module(od)
         class G:
             def refuse(self, t, protected=None): return None
+            def live_usage_refusal(self, t, ptext=None, fresh=False): return None   # ot-delete rechecks live use
         self.assertEqual(od.main([self.t + "/d1"], guard=G()), 0)
         self.assertFalse(os.path.exists(self.t + "/d1"))
         after = {r: (stat.S_IMODE(os.lstat(os.path.join(self.base, r)).st_mode), os.lstat(os.path.join(self.base, r)).st_ino) for r in before}
