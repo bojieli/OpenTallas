@@ -97947,3 +97947,4 @@ FAILED [AUTOPILOT e4da1e6daa3c] 2026-12-07 16:44:34 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS epyc14 dsdv_slice_c1x_C__t3 1_1_yosys_canonicalize stage 1.8 h job 4.6 h: last event 1.8 h ago, log write 1.8 h ago (134 lines), cpu idle (hung)
   NO-PROGRESS epyc14 dsdv_slice_lepw_mus_C__t1 sdc_lint stage 1.3 h job 1.3 h: last event 1.3 h ago, log write 1.3 h ago (1 lines), cpu idle (hung)
   NO-PROGRESS epyc7 ot_s81_spine_h9r0c__t1 - stage 0.0 h job 1.1 h: no stage log, cpu idle 0.0 cores, job 1.1 h (hung)
+- 2026-12-07 16:52 PST AUTO-EXPORT qwen_compute/sle_fw_v3 (spool epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/ATTEND/sle_fw_v3_1207011541/gen/sle_fw_v3/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/sle_fw_v3__ax_334b0adcd0 (full record rtx-pro, metadata+display AGIdock), ODB sha 334b0adcd025, record 8a55001fbab1, TT None FF None, INDEX rows on both
