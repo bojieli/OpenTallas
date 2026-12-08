@@ -1008,9 +1008,12 @@ def replay_blocked(name, state_file=None, retries=None):
     return ""
 
 
+_CLOSED_POSTED = set()
+
+
 def replay_gate(d, name, runner=None, poster=None, state_file=None, lock_file=None, tests=None, timeout_s=None, retries=None,
                 baseline_file=None, cur=None):
-    """-> (verdict, note); verdict: ok | warn (fail-open: timeout/infra, or only failures already failing on current) | busy | fail | blocked.
+    """-> (verdict, note); verdict: ok | warn (only failures already failing on current) | busy (also timeout / infra: fail closed) | fail | blocked.
     Baseline-tolerant: a test id that already fails on the current snapshot never blocks; only ids NEW against it do, and a whole-file
     collection error only when that file exists in and collected on current."""
     import fcntl
@@ -1040,8 +1043,16 @@ def replay_gate(d, name, runner=None, poster=None, state_file=None, lock_file=No
             return out
 
         files = files_of(d)
+
+        def closed(msg):
+            """FAIL CLOSED (R23 / F08, 12-08): a replay that did not finish proves nothing, so nothing flips; retried next cycle, posted once"""
+            if name not in _CLOSED_POSTED:
+                _CLOSED_POSTED.add(name)
+                post(msg)
+            return "busy", msg
+
         if not files:
-            return "warn", "replay: no test files found in candidate; skipped (fail-open)"
+            return closed(f"WARN replay of {name}: no test files found in candidate; current stays")
         tmp = MQ / "replay-tmp"
         tmp.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(tmp))
@@ -1057,13 +1068,9 @@ def replay_gate(d, name, runner=None, poster=None, state_file=None, lock_file=No
         out = (p.stdout or "") + (p.stderr or "")
         rc = p.returncode
         if rc == 124:
-            msg = f"WARN replay of {name} timed out after {int(timeout_s)}s; flipping anyway (fail-open)"
-            post(msg)
-            return "warn", msg
+            return closed(f"WARN replay of {name} timed out after {int(timeout_s)}s; current stays")
         if rc not in (0, 1, 5):
-            msg = f"WARN replay of {name} not run (rc={rc}: {out.strip()[-200:]}); flipping anyway (fail-open)"
-            post(msg)
-            return "warn", msg
+            return closed(f"WARN replay of {name} not run (rc={rc}: {out.strip()[-200:]}); current stays")
         failed = replay_failed_tests(out) if rc == 1 else []
         if rc == 1 and not failed:
             failed = ["(see replay output)"]
@@ -1085,9 +1092,7 @@ def replay_gate(d, name, runner=None, poster=None, state_file=None, lock_file=No
                         bl[cur] = base
                         _replay_save(bf, bl)
             if base is None:
-                msg = f"WARN replay of {name}: failures {failed[:6]} but no baseline for current {cur or '-'}; flipping anyway (fail-open)"
-                post(msg)
-                return "warn", msg
+                return closed(f"WARN replay of {name}: failures {failed[:6]} but no baseline for current {cur or '-'}; current stays")
             for i in failed:
                 if i in base:
                     continue

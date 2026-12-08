@@ -51,18 +51,18 @@ class Replay(unittest.TestCase):
         self.assertEqual(sorted(c for c in cmd if c.startswith("tools/")), ["tools/test_a.py", "tools/test_b.py"])
         self.assertEqual(self.posts, [])
 
-    def test_timeout_fails_open_with_warn(self):
+    def test_timeout_fails_closed_with_warn(self):
         self.rc = 124
         v, note = self.gate(timeout_s=1)
-        self.assertEqual(v, "warn")
+        self.assertEqual(v, "busy")
         self.assertEqual(self.calls[0][2], 1)
         self.assertEqual(len(self.posts), 1)
-        self.assertTrue(self.posts[0].startswith("WARN") and "fail-open" in self.posts[0])
+        self.assertTrue(self.posts[0].startswith("WARN") and "current stays" in self.posts[0])
         self.assertFalse((self.m.RT / ".replay-state.json").exists())     # a timeout never counts as a failure
 
-    def test_infra_error_fails_open(self):
+    def test_infra_error_fails_closed(self):
         self.rc, self.out = 3, "usage error"
-        self.assertEqual(self.gate()[0], "warn")
+        self.assertEqual(self.gate()[0], "busy")
 
     def test_failure_keeps_current_and_posts_one_needs_action(self):
         self.rc, self.out = 1, "FAILED tools/test_a.py::test_x - boom\nFAILED tools/test_b.py::test_y\n"
@@ -187,7 +187,7 @@ class Replay(unittest.TestCase):
         p = self.m.run(["sleep", "30"], timeout=1)
         self.assertEqual(p.returncode, 124)
 
-    def test_hung_runner_warns_and_flips(self):
+    def test_hung_runner_never_flips(self):
         m = self.m
         m.current = lambda root=None: ""
         m.run = lambda cmd, cwd=None, timeout=900, env=None, input=None: subprocess.CompletedProcess(cmd, 124, "", "timeout")
@@ -203,7 +203,7 @@ class Replay(unittest.TestCase):
             rc = m.prepare_rollout("abc123abc123" + "0" * 28, False, False, coalesce=False)
         finally:
             m.REPLAY_ACTIVE.reset(tok)
-        self.assertEqual(flips, ["abc123abc123"])
+        self.assertEqual(flips, [])
         self.assertNotEqual(rc, 6)
 
     def test_blocked_sha_short_circuits_before_lock_and_copy(self):
