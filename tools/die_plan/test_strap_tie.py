@@ -1,0 +1,70 @@
+import json
+
+import strap_tie as T
+
+LEF = """MACRO blk
+  SIZE 40 BY 20 ;
+  PIN VDD
+    PORT
+      LAYER M7 ;
+        RECT 24.000 1.000 24.288 19.000 ;
+    END
+  END VDD
+  PIN VSS
+    PORT
+      LAYER M7 ;
+        RECT 16.000 1.000 16.288 19.000 ;
+    END
+  END VSS
+  PIN strap_k[0]
+    PORT
+      LAYER M5 ;
+        RECT 20.076 8.000 20.100 8.768 ;
+    END
+  END strap_k[0]
+  PIN strap_k[1]
+    PORT
+      LAYER M5 ;
+        RECT 20.268 8.000 20.292 8.768 ;
+    END
+  END strap_k[1]
+  OBS
+    LAYER M6 ;
+      RECT 21.000 8.300 21.100 8.340 ;
+  END
+END blk
+"""
+
+
+def kit(tmp_path, orient="R0"):
+    (tmp_path / "kit/grt").mkdir(parents=True)
+    (tmp_path / "views/blk").mkdir(parents=True)
+    (tmp_path / "views/blk/blk.lef").write_text(LEF)
+    (tmp_path / "kit/grt/grt.tcl").write_text(f"ot_place u0 100.0 200.0 {orient}\n")
+    (tmp_path / "kit/grt/route.v").write_text("  blk u0 (.a(b));\n")
+    (tmp_path / "v.json").write_text(json.dumps({"blk": {"u0": {"strap_k": "2'b01"}}}))
+    T.main(["plan", "--kit", str(tmp_path / "kit"), "--views", str(tmp_path / "views"), "--values",
+            str(tmp_path / "v.json"), "--out", str(tmp_path / "t.json"), "--jobs", "1"])
+    return json.loads((tmp_path / "t.json").read_text())
+
+
+def test_each_bit_goes_to_its_supply_clear_of_block_metal(tmp_path):
+    for orient in ("R0", "MX"):
+        d = kit(tmp_path / orient, orient)
+        assert d["stats"]["tied"] == 2 and not d["failed"]
+        by = {t["pin"]: t for t in d["ties"]}
+        assert by["strap_k[0]"]["net"] == "VDD" and by["strap_k[1]"]["net"] == "VSS"
+        fr = T.Frame(orient, 100000, 200000, 40000, 20000)
+        obstacle = fr.die((21000, 8300, 21100, 8340))
+        wires = [(t["net"], tuple(s[1:])) for t in d["ties"] for s in t["shapes"] if s[0] == "M6"]
+        for net, w in wires:
+            assert (w[1] + T.HALF6 - T.M6_TRACK) % T.M6_PITCH == 0
+            assert T.clear([obstacle], w)
+        (a, b) = (wires[0][1], wires[1][1])                  # the two nets keep one M6 space
+        assert max(b[1] - a[3], a[1] - b[3]) >= 32 or max(b[0] - a[2], a[0] - b[2]) >= 40
+
+
+def test_bit_of():
+    v = {"strap_k": "6'b011101", "strap_h": "8'hA0"}
+    assert [T.bit_of(v, f"strap_k[{i}]") for i in range(6)] == [1, 0, 1, 1, 1, 0]
+    assert T.bit_of(v, "strap_h[7]") == 1 and T.bit_of(v, "strap_none[0]") is None
