@@ -105,8 +105,10 @@ def build_lyt(base):
         ent += ";'%s : %d/0'" % (n, g)
         if n.startswith("M"):
             ent += ";'%s.LABEL : %d/2';'%s.PIN : %d/251'" % (n, g, n, g)
-    s, k = re.subn(r"(<layer-map>layer_map\(.*?)(\)</layer-map>)", lambda m: m[1] + ent + m[2], base, count=1, flags=re.S)
-    assert k == 1, "lyt: no layer-map"
+    # LYT-MAP 12-08: the technology file has empty layer maps too; extend the one that maps M9 (extending an empty one gave
+    # "layer_map(;..." and every stack13 GDS merge died in Technology.load)
+    s, k = re.subn(r"(<layer-map>layer_map\([^<]*?'M9 : [^<]*?)(\)</layer-map>)", lambda m: m[1] + ent + m[2], base, count=1)
+    assert k == 1, "lyt: no layer-map that maps M9"
     chain = ["M9", "V9", "M10", "V10", "M11", "V11", "M12", "V12", "M13", "V13", "Pad"]
     conn = "\n  ".join("<connection>%s,%s,%s</connection>" % tuple(chain[i:i + 3]) for i in range(0, len(chain) - 2, 2))
     old = "<connection>M9,V9,Pad</connection>"

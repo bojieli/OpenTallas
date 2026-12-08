@@ -164,3 +164,13 @@ def test_every_clock_tap_pin_of_the_kit_gets_a_pad_whatever_list_the_patch_was_g
     rec = S.patch(k, [(10.0, 20.0)])
     taps = [tuple(t) for t in rec["taps"]]
     assert (50.0, 60.0) in taps and (70.0, 80.0) in taps and (10.0, 20.0) in taps and (0.0, 5.0) not in taps
+
+
+def test_the_layer_map_extends_the_one_that_maps_m9_not_an_empty_one():
+    lyt = (F / "stack13.lyt").read_text()
+    assert "layer_map(;" not in lyt
+    full = [m for m in re.findall(r"<layer-map>layer_map\(([^<]*)\)</layer-map>", lyt) if "'M9 : " in m]
+    assert len(full) == 1 and "'M10 : 110/0'" in full[0] and "'M13.PIN : 140/251'" in full[0]
+    base = "<a><layer-map>layer_map()</layer-map><layer-map>layer_map('M9 : 90/0')</layer-map><connection>M9,V9,Pad</connection></a>"
+    out = S.build_lyt(base)
+    assert "<layer-map>layer_map()</layer-map>" in out and "'M9 : 90/0';'M10 : 110/0'" in out
