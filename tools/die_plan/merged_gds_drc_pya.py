@@ -270,7 +270,8 @@ elif mode == "window":
         wins.append(dict(i=n, master=rec["master"], bbox=w))
     json.dump(wins, open(out_prefix + "_windows.json", "w"), indent=1)  # noqa: F821
 elif mode == "shorts":
-    LAYERS = dict(M1=19, V1=21, M2=20, V2=25, M3=30, V3=35, M4=40, V4=45, M5=50, V5=55, M6=60, V6=65, M7=70, V7=75, M8=80, V8=85, M9=90, V9=95)
+    LAYERS = dict(M1=19, V1=21, M2=20, V2=25, M3=30, V3=35, M4=40, V4=45, M5=50, V5=55, M6=60, V6=65, M7=70, V7=75, M8=80, V8=85, M9=90, V9=95,
+                  M10=110, V10=115, M11=120, V11=125, M12=130, V12=135, M13=140, V13=145, M14=150)      # stack14 GDS numbers
     wins = json.load(open(win_dir + "/merged_windows.json"))  # noqa: F821
     for w in wins:
         i = w["i"]

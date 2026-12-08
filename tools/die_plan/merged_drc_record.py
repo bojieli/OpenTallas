@@ -280,6 +280,23 @@ def odb_sha(path):
         return None
 
 
+def landing_check(odb, out, mem_gb=48):
+    """parent metal on a macro pin of another net (merged_landing_check.py) -> its report, or None when the check is not beside us"""
+    odb = Path(odb).resolve()
+    if not (HERE / "merged_landing_check.py").is_file():
+        return None
+    got = Path(out) / "landing.json"
+    got.unlink(missing_ok=True)
+    cmd = ["docker", "run", "--rm", "--memory", "%dg" % mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()), "-v", "%s:/o" % out,
+           "-v", "%s:/db:ro" % odb.parent, "-v", "%s:/tool:ro" % HERE, "-e", "MLC_ODB=/db/%s" % odb.name, "-e", "MLC_OUT=/o/landing.json",
+           IMAGE, OPENROAD, "-python", "-no_init", "-exit", "/tool/merged_landing_check.py"]
+    with open(Path(out) / "landing.log", "w") as fh:
+        subprocess.call(cmd, stdout=fh, stderr=subprocess.STDOUT)
+    if not got.is_file():
+        raise RuntimeError("landing check failed: %s" % (Path(out) / "landing.log"))
+    return json.loads(got.read_text())
+
+
 def view_gap_um2(view_lef, core_dir, cache, mem_gb=24):
     """M4/M5 metal of this core database that the bound view covers by neither OBS nor PIN, um2.  The database a view was cut
     from has 0: it separates builds with identical pins (dsfd_qbank_S 9449f1c8 0, 21dc0752 41 um2 of false SHORT.M5)."""
@@ -322,6 +339,8 @@ def main(argv=None):
     ap.add_argument("--rom-only-empty", action="store_true",
                     help="require physical interiors for every instantiated non-ROM master, including nested cells")
     ap.add_argument("--static-only", action="store_true")
+    ap.add_argument("--landing-check", action="store_true",
+                    help="also require every parent shape on a macro pin to be on that pin's net (merged_landing_check.py)")
     ap.add_argument("--need-all-cores", action="store_true",
                     help="a logic macro without a layout can never PASS: answer UNVERIFIABLE without running the deck")
     ap.add_argument("--mem-gb", type=int, default=64)
@@ -343,6 +362,10 @@ def main(argv=None):
 
     def done(verdict, **kw):
         rec.update(verdict=verdict, **kw)
+        bad = (rec.get("landing") or {}).get("violations")
+        if bad and verdict in ("PASS", "NA", "UNVERIFIABLE"):      # a measured short outranks a missing layout
+            verdict = "FAIL"
+            rec.update(verdict=verdict, why="%d parent shapes on a macro pin of another net" % bad)
         (out / "record.json").write_text(json.dumps(rec, indent=1))
         print("MDRC_RECORD", verdict, json.dumps({k: rec.get(k) for k in ("design", "why")}))
         return 0 if verdict in ("PASS", "NA") else 1
@@ -353,6 +376,11 @@ def main(argv=None):
         rec.update(design=parent["design"], macros={m: v["insts"] for m, v in views.items()})
         if a.rom_only_empty:
             rec["empty_policy"] = "rom-only"
+        if a.landing_check and not a.static_only:
+            land = landing_check(a.odb, out)
+            if land is None:
+                raise RuntimeError("--landing-check: merged_landing_check.py is not beside this tool")
+            rec["landing"] = land
         exempt = generated_rom if a.rom_only_empty else generated
         hard = sorted(m for m in views if not exempt(m))
         if not hard:

@@ -1,0 +1,169 @@
+"""Net-aware landing check of a routed parent against its macro pins (MDRC-CORES 12-08, COORD R22).
+
+The merged-GDS DRC cannot see it: a parent pad on a core pin merges with the pin shape (no deck marker) and the geometric SHORT check
+removes every overlap inside the core's pin-purpose shapes, whatever net the pad belongs to.  Here every parent shape (wire, patch, via,
+special wire, block terminal) that overlaps or abuts a pin shape of a macro instance must be on the net bound to that instance pin.
+
+  openroad -python -exit merged_landing_check.py      env MLC_ODB, MLC_OUT (json); MLC_MUTATE=1 swaps the nets of two landed pins in
+                                                      memory (negative control: the result must then be non-zero)
+"""
+import collections
+import json
+import os
+
+CELL = 2000          # nm bin
+PG = ("POWER", "GROUND")
+
+
+def bins(rect):
+    for g in range(rect[0] // CELL, rect[2] // CELL + 1):
+        for h in range(rect[1] // CELL, rect[3] // CELL + 1):
+            yield g, h
+
+
+def touch(a, b):
+    """overlap or abutment along an edge (a shared corner point is not a connection)"""
+    x = min(a[2], b[2]) - max(a[0], b[0])
+    y = min(a[3], b[3]) - max(a[1], b[1])
+    return x >= 0 and y >= 0 and (x > 0 or y > 0)
+
+
+class Landing:
+    """pins: (layer, rect, inst, pin, net or None, pin use).  feed() every parent shape; bad holds the wrong-net contacts."""
+
+    def __init__(self, pins):
+        self.pins, self.index = list(pins), collections.defaultdict(list)
+        for k, p in enumerate(self.pins):
+            for b in bins(p[1]):
+                self.index[(p[0],) + b].append(k)
+        self.bad, self.landed = {}, set()
+
+    def feed(self, layer, rect, net, net_use):
+        for b in bins(rect):
+            for k in self.index.get((layer,) + b, ()):
+                _, pr, inst, pin, want, use = self.pins[k]
+                if not touch(pr, rect):
+                    continue
+                if want == net and want is not None:
+                    self.landed.add(k)
+                    continue
+                if want is None and use in PG and net_use == use:      # a PG pin without an explicit binding takes its own supply
+                    self.landed.add(k)
+                    continue
+                self.bad[(inst, pin, net)] = dict(inst=inst, pin=pin, pin_net=want, parent_net=net, layer=layer, shape=list(rect))
+
+    def result(self):
+        return dict(schema="opentallas.macro_landing.v1", pins=len(self.pins), landed_pin_shapes=len(self.landed),
+                    violations=len(self.bad), examples=list(self.bad.values())[:20])
+
+
+def main():
+    import odb
+    db = odb.dbDatabase.create()
+    r = odb.read_db(db, os.environ["MLC_ODB"])
+    db = r if r is not None and hasattr(r, "getChip") else db
+    blk = db.getChip().getBlock()
+    names = {}
+
+    def lname(layer):
+        if layer is None:
+            return ""
+        k = layer.getId()
+        if k not in names:
+            names[k] = layer.getName()
+        return names[k]
+
+    pins = []
+    for inst in blk.getInsts():
+        m = inst.getMaster()
+        if not m.isBlock():
+            continue
+        t = inst.getTransform()
+        for it in inst.getITerms():
+            mt, net = it.getMTerm(), it.getNet()
+            use = mt.getSigType()
+            for mp in mt.getMPins():
+                for box in mp.getGeometry():
+                    if box.isVia() or box.getTechLayer() is None:
+                        continue
+                    rc = odb.Rect(box.xMin(), box.yMin(), box.xMax(), box.yMax())
+                    t.apply(rc)
+                    pins.append((lname(box.getTechLayer()), (rc.xMin(), rc.yMin(), rc.xMax(), rc.yMax()), inst.getName(),
+                                 mt.getName(), net.getName() if net is not None else None, use))
+    if os.environ.get("MLC_MUTATE") == "1":
+        # negative control: give two different signal pins each other's net
+        sig = [i for i, p in enumerate(pins) if p[5] not in PG and p[4] is not None]
+        a = sig[0]
+        b = next(i for i in sig if pins[i][4] != pins[a][4])
+        na, nb = pins[a][4], pins[b][4]
+        pins[a] = pins[a][:4] + (nb,) + pins[a][5:]
+        pins[b] = pins[b][:4] + (na,) + pins[b][5:]
+    chk = Landing(pins)
+    vcache = {}
+
+    def via_rects(via, tag):
+        if via is None:
+            return []
+        key = tag, via.getId()
+        if key not in vcache:
+            vcache[key] = [(lname(s.getTechLayer()), s.xMin(), s.yMin(), s.xMax(), s.yMax()) for s in via.getBoxes()]
+        return vcache[key]
+
+    D = odb.dbWireDecoder
+    pitr, path, pshape, decoder = odb.dbWirePathItr(), odb.dbWirePath(), odb.dbWirePathShape(), D()
+    for n in blk.getNets():
+        net, use = n.getName(), n.getSigType()
+        for bt in n.getBTerms():
+            for bp in bt.getBPins():
+                for b in bp.getBoxes():
+                    chk.feed(lname(b.getTechLayer()), (b.xMin(), b.yMin(), b.xMax(), b.yMax()), net, use)
+        for sw in n.getSWires():
+            for s in sw.getWires():
+                if s.isVia():
+                    via, tag = s.getTechVia(), "tech"
+                    if via is None:
+                        via, tag = s.getBlockVia(), "block"
+                    x, y = s.getViaXY()
+                    for layer, a, b, c, d in via_rects(via, tag):
+                        chk.feed(layer, (x + a, y + b, x + c, y + d), net, use)
+                else:
+                    chk.feed(lname(s.getTechLayer()), (s.xMin(), s.yMin(), s.xMax(), s.yMax()), net, use)
+        w = n.getWire()
+        if w is None:
+            continue
+        pitr.begin(w)
+        while pitr.getNextPath(path):
+            while pitr.getNextShape(pshape):
+                s = pshape.shape
+                if s.isVia():
+                    via, tag = s.getTechVia(), "tech"
+                    if via is None:
+                        via, tag = s.getVia(), "block"
+                    x, y = s.getViaXY()
+                    for layer, a, b, c, d in via_rects(via, tag):
+                        chk.feed(layer, (x + a, y + b, x + c, y + d), net, use)
+                else:
+                    chk.feed(lname(s.getTechLayer()), (s.xMin(), s.yMin(), s.xMax(), s.yMax()), net, use)
+        decoder.begin(w)
+        pt = None
+        while True:
+            op = decoder.next()
+            if op == D.END_DECODE:
+                break
+            if op == D.POINT:
+                pt = decoder.getPoint()
+            elif op == D.POINT_EXT:
+                pt = decoder.getPoint_ext()[:2]
+            elif op == D.RECT and pt is not None:
+                j = decoder.getJunctionId()
+                a, b, c, d = (w.getData(j + i) for i in range(4))
+                x, y = pt
+                chk.feed(lname(decoder.getLayer()), (x + min(a, c), y + min(b, d), x + max(a, c), y + max(b, d)), net, use)
+    out = chk.result()
+    with open(os.environ["MLC_OUT"], "w") as fh:
+        json.dump(out, fh, indent=1)
+    print("MACRO_LANDING", json.dumps({k: out[k] for k in ("pins", "landed_pin_shapes", "violations")}))
+
+
+if os.environ.get("MLC_ODB"):
+    main()

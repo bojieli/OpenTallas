@@ -56,7 +56,8 @@ CORE_STORE = Path(os.environ.get("MDRC_CORE_STORE", "/home/ubuntu/mdrc-core-stor
 STATE = Path(os.environ.get("MDRC_STATE", str(Path.home() / ".local/state/ot-merged-drc")))
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
 TOOLS = ("merged_drc_record.py", "mdrc_extract.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "abstract_exact.py",
-         "abstract_detail.py", "kvpc_exact_m45.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "abstract_gapfill.py")
+         "abstract_detail.py", "kvpc_exact_m45.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "abstract_gapfill.py",
+         "merged_landing_check.py", "stack14.lydrc", "stack14.lyt")
 
 
 # MDRC-CORES 12-07: localhost keeps tiny records only (OWNER 12-06), so routed databases and DEFs of exports, parents AND cores,
@@ -269,12 +270,17 @@ def core_exports(units, masters, store=None):
 
 
 def tool_src(name):
-    return HERE / name if (HERE / name).is_file() else HERE.parent / "die_plan" / name
+    if (HERE / name).is_file():
+        return HERE / name
+    if name.startswith("stack14."):
+        return HERE.parents[1] / "physical" / "common_flow" / "stack14" / name
+    return HERE.parent / "die_plan" / name
 
 
 def tool_files():
     """repo-relative (under tools/) files of one runner copy: the queue, its gate and every tool run_one ships"""
-    return ["autopilot/merged_drc_queue.py", "autopilot/merged_drc_gate.py"] + ["die_plan/" + t for t in TOOLS]
+    return ["autopilot/merged_drc_queue.py", "autopilot/merged_drc_gate.py"] + [
+        "../physical/common_flow/stack14/" + t if t.startswith("stack14.") else "die_plan/" + t for t in TOOLS]
 
 
 _BULK = threading.Lock()
@@ -686,7 +692,7 @@ def run_one(u, units):
     # MDRC-FIX 12-06: merged DRC is stage 3 and must not compete with stage-1 routes: normal ot-run priority (the empty
     # OT_RUN_PRIO_ENV also stops ot-run from classing it die-level by name) and OT_HEAVY_STAGE=3 for low container CPU shares
     cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_HEAVY_STAGE=3 OT_MDRC_NET_WITNESS=1 "
-           "python3 -I %s/tool/merged_drc_record.py --need-all-cores --odb %s/6_final.odb %s--cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
+           "python3 -I %s/tool/merged_drc_record.py --need-all-cores --landing-check --odb %s/6_final.odb %s--cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
            % (HOST, WORK, WORK, base, "--def %s/%s " % (base, dfile) if present(u["dir"], dfile) else "", WORK, WORK, WORK, name, exact))
     # no deadline on the run: dropping the ssh would leave the job running and release the claim
     subprocess.run(SSH + ["-o", "ServerAliveInterval=60", "-o", "ServerAliveCountMax=10", HUB, cmd])
