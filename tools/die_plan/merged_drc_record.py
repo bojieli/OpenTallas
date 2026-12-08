@@ -283,13 +283,25 @@ def odb_sha(path):
         return None
 
 
-def real_pin_metal(chosen, cache):
-    """{master: {pin: [[layer, x0, y0, x1, y1] nm from the core lower left]}} of the signal pins of the chosen core databases"""
+def real_pin_metal(chosen, cache, mem_gb=48):
+    """{master: {pin: [[layer, x0, y0, x1, y1] nm from the core lower left]}}: all metal of each signal port net of the chosen core
+    databases (merged_landing_check.port_metal), extracted once per core into its cache directory"""
     out = {}
     for m, d in chosen.items():
-        c = json.loads((Path(cache) / d.name / "self.json").read_text())
-        out[m] = {n: [[r[0]] + [int(round(v * 1000)) for v in _local_core(c, r)] for r in t["rects"]]
-                  for n, t in c["bterms"].items() if t["use"] not in ("POWER", "GROUND")}
+        db = (Path(d) / "6_final.odb").resolve()
+        got = Path(cache) / Path(d).name / "port_metal.json"
+        if not got.exists():
+            got.parent.mkdir(parents=True, exist_ok=True)
+            tmp = got.with_suffix(".%d" % os.getpid())
+            cmd = ["docker", "run", "--rm", "--memory", "%dg" % mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()),
+                   "-v", "%s:/o" % got.parent.resolve(), "-v", "%s:/db:ro" % db.parent, "-v", "%s:/tool:ro" % HERE,
+                   "-e", "MLC_ODB=/db/%s" % db.name, "-e", "MLC_PORTS=/o/%s" % tmp.name, IMAGE,
+                   "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad", "-python", "-no_init", "-exit", "/tool/merged_landing_check.py"]
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=7200)
+            if r.returncode != 0 or not tmp.exists():
+                raise RuntimeError("port metal of %s: rc %d: %s" % (m, r.returncode, (r.stdout + r.stderr)[-400:]))
+            os.replace(tmp, got)
+        out[m] = json.loads(got.read_text())
     return out
 
 

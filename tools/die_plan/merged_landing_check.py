@@ -51,15 +51,15 @@ class Landing:
         self.real, self.real_index, self.wired, self.reached = list(real), collections.defaultdict(list), set(), set()
         for k, p in enumerate(self.real):
             for b in bins(p[1]):
-                self.real_index[(p[0],) + b].append(k)
+                self.real_index[(p[4], p[0]) + b].append(k)       # by net: a bin holds thousands of core-internal shapes
 
     def feed(self, layer, rect, net, net_use, wire=True):
         if wire and net_use not in PG:
             self.wired.add(net)
         for b in bins(rect):
-            for k in self.real_index.get((layer,) + b, ()):
-                _, pr, inst, pin, want = self.real[k]
-                if want == net and touch(pr, rect):
+            for k in self.real_index.get((net, layer) + b, ()):
+                _, pr, inst, pin, _ = self.real[k]
+                if touch(pr, rect):
                     self.reached.add((inst, pin))
         for b in bins(rect):
             for k in self.index.get((layer,) + b, ()):
@@ -78,10 +78,12 @@ class Landing:
         """routed signal nets that never touch the real metal of a macro pin they are bound to (abutting real pins count)"""
         reached = set(self.reached)
         for k, (layer, rc, inst, pin, net) in enumerate(self.real):
+            if (inst, pin) in reached:
+                continue
             for b in bins(rc):
-                for j in self.real_index.get((layer,) + b, ()):
+                for j in self.real_index.get((net, layer) + b, ()):
                     o = self.real[j]
-                    if o[2] != inst and o[4] == net and touch(o[1], rc):
+                    if o[2] != inst and touch(o[1], rc):
                         reached.add((inst, pin))
         out = {}
         for layer, rc, inst, pin, net in self.real:
@@ -96,12 +98,53 @@ class Landing:
                     real_pins_checked=len({(r[2], r[3]) for r in self.real}), opens=len(opens), open_examples=opens[:20])
 
 
+def port_metal(odb, blk):
+    """{port: [[layer, x0, y0, x1, y1] dbu from the die lower left]}: ALL metal of the net behind each signal block terminal of a core.
+    The bterm rectangle alone is not the pin: an exact view also offers the internal wire of that net, and a parent landing there is
+    connected (counting only bterm rectangles reported 1153 false opens on one column)."""
+    die = blk.getDieArea()
+    x0, y0 = die.xMin(), die.yMin()
+    pitr, path, ps = odb.dbWirePathItr(), odb.dbWirePath(), odb.dbWirePathShape()
+    out = {}
+    for bt in blk.getBTerms():
+        n = bt.getNet()
+        if n is None or bt.getSigType() in PG:
+            continue
+        got = []
+
+        def add(layer, a, b, c, d):
+            if layer is not None and layer.getName().startswith("M"):
+                got.append([layer.getName(), a - x0, b - y0, c - x0, d - y0])
+        for bp in bt.getBPins():
+            for b in bp.getBoxes():
+                add(b.getTechLayer(), b.xMin(), b.yMin(), b.xMax(), b.yMax())
+        w = n.getWire()
+        if w is not None:
+            pitr.begin(w)
+            while pitr.getNextPath(path):
+                while pitr.getNextShape(ps):
+                    s = ps.shape
+                    if s.isVia():
+                        via = s.getTechVia() or s.getVia()
+                        x, y = s.getViaXY()
+                        for b in via.getBoxes():
+                            add(b.getTechLayer(), x + b.xMin(), y + b.yMin(), x + b.xMax(), y + b.yMax())
+                    else:
+                        add(s.getTechLayer(), s.xMin(), s.yMin(), s.xMax(), s.yMax())
+        out[bt.getName()] = got
+    return out
+
+
 def main():
     import odb
     db = odb.dbDatabase.create()
     r = odb.read_db(db, os.environ["MLC_ODB"])
     db = r if r is not None and hasattr(r, "getChip") else db
     blk = db.getChip().getBlock()
+    if os.environ.get("MLC_PORTS"):                    # dump a core's port metal (input of MLC_REAL)
+        with open(os.environ["MLC_PORTS"], "w") as fh:
+            json.dump(port_metal(odb, blk), fh)
+        return
     names = {}
 
     def lname(layer):

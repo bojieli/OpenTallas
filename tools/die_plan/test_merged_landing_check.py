@@ -108,3 +108,11 @@ def test_staged_klayout_tech_has_no_unparsable_map(tmp_path):
         assert "layer_map(;" not in text
         lefdef = re.search(r"<layer-map>layer_map\('BOUNDARY[^<]*</layer-map>", text).group(0)
         assert "'M9 : 90/0'" in lefdef and "'M10 : 110/0'" in lefdef and "'M13 : 140/0'" in lefdef
+
+
+def test_wire_on_internal_metal_of_the_port_net_is_connected():
+    """an exact view offers the core's own wire behind the pin; the real metal list must carry it (port_metal), else false opens"""
+    real = [("M5", (0, 900, 24, 984), "u0", "d", "n"), ("M4", (0, 700, 600, 724), "u0", "d", "n")]
+    c = L.Landing([], real)
+    c.feed("M4", (500, 700, 900, 724), "n", "SIGNAL")
+    assert c.result()["opens"] == 0
