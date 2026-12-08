@@ -49,7 +49,7 @@ def fleet(ot_run=None):
     return ["localhost", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
 DEFAULTS = dict(factor=2.0, die_share=0.25, tick_s=20, idle_cores=0.2, stale_s=900, mem_hold_gb=80, mem_release_gb=100, hub_hold_gb=120, hub_release_gb=150,
                 max_pause_s=4 * 3600, rotate_s=1200, rotate_share=0.15, eco_slots=2, reserved=[], reserved_threads=96, mem_short_gb=200, small_wait_s=900, small_job_threads=8, small_job_mem_gb=24, small_share_threads=24,
-                resume_max=1, mem_resume_gb=48, hub_resume_gb=80, mem_pause_gb=36, hub_pause_gb=64, mem_min_running=8, mem_escape_gb=34, mem_pause_max=1, mem_paused_max=3, tiles_clean=[], priority=["drdfull_"],
+                resume_max=1, mem_resume_gb=80, hub_resume_gb=80, mem_pause_gb=60, hub_pause_gb=64, mem_min_running=8, mem_escape_gb=34, mem_pause_max=4, mem_paused_max=12, tiles_clean=[], priority=["drdfull_"],
                 never_pause=["LAYERS-M10M11/kit_", "layers-hg-", "layers-pv-", "/dev/shm/CODEX-X/kit", "signoff.py stage1", "odb_short_scan"])   # OWNER layer test (real kits + pv/hg arms); 40 h near-clean route
 
 TOOL_RE = re.compile(r"(^|/)(openroad|yosys|yosys-abc|klayout|strm2|verilator_bin\w*|cc1plus|cc1|vvp|sta|V[\w]+)( |$)")
@@ -292,6 +292,17 @@ def type_of(text):
     return None
 
 
+# OWNER 12-08 05:25 (OWNER-RULES-1206 "DECEMBER 31 SCOPE"): sign-off (stage 2/3) goes to HEAD and QC first.  S81/KV stage-2/3
+# work may continue but must not starve HEAD/QC sign-off or any stage-1 work.
+STAGE23_RE = re.compile(r"prd-s2eco|s81disp-eco|stage[23#]_close|SIGN-(S81|KV)\b|SIGN-(S81|KV)/|/eco_[A-Za-z0-9]|hold_eco|merged_drc|/mdrc|MDRC-")
+S81KV_RE = re.compile(r"s81|S81|kv3_|SIGN-KV|/KV[-/]|qwen_kvsys|col_h\d|/serdes|dpkit-serdes|t1cl")
+
+
+def behind_signoff(hay):
+    """an S81 / KV job doing stage-2/3 work"""
+    return bool(STAGE23_RE.search(hay)) and bool(S81KV_RE.search(hay))
+
+
 def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0, eco_slots=0, reserved_threads=0, mem_short=False, small=None):
     """jobs: dict(key, threads, stage, type, die, late, idle, locked, running, age).  -> set of keys that run"""
     run, used = set(), 0
@@ -311,7 +322,9 @@ def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0
     for j in rest:
         # R20 12-07, pause order from last to first: 4 a rebuild of a unit that already has its stage-1 record, 3 a second build of a unit,
         # 2 stage-2/3, diagnostics and unproven die tiles, then the first builds
-        if j["late"] or j.get("tile"):
+        if j.get("behind"):
+            j["tier"] = 5
+        elif j["late"] or j.get("tile"):
             j["tier"] = 2
         elif j["type"] in done:
             j["tier"] = 4
@@ -659,7 +672,8 @@ def _tick(prev_cpu, dry):
         j["locked"] = j["locked"] or bool(exempt & set(j["units"] + j["containers"])) or (ours and stop_requested(j["pids"]))
         hay = " ".join(j["containers"] + j["units"]) + " " + j["text"][:8000]
         ranks = [i for i, x in enumerate(c["priority"]) if x in hay]
-        j["first"], j["first_rank"] = bool(ranks), min(ranks, default=0)
+        j["behind"] = behind_signoff(hay)
+        j["first"], j["first_rank"] = bool(ranks) and not j["behind"], min(ranks, default=0)
         j["paused_for"] = now - s["paused"][k]["since"] if ours else 0
         j["boost"] = s.get("boost", {}).get(k, 0) > now
         j["tile"] = j["tile"] and not any(x in j["text"] for x in c["tiles_clean"])

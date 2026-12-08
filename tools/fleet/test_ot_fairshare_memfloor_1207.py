@@ -12,20 +12,21 @@ def guard(avail, running, paused=("p1", "p2"), memset=None):
 
 
 def test_no_resume_between_floors_while_jobs_run():
-    assert not {"p1", "p2"} & guard(42, 20)
+    assert not {"p1", "p2"} & guard(70, 20)
 
 
 def test_one_resume_per_tick_above_the_floor():
-    assert len({"p1", "p2"} & guard(60, 20)) == 1
+    assert len({"p1", "p2"} & guard(90, 20)) == 1
 
 
-def test_pause_only_at_a_very_low_floor_one_per_tick():
-    assert len(guard(40, 20) - {"p1", "p2"}) == 20
-    assert len(guard(33, 20)) == 19
+def test_pause_below_the_floor_four_per_tick():
+    # 12-08: free memory fell 40 GB in a minute on epyc14; act well above earlyoom's 30 GB line
+    assert len(guard(65, 20) - {"p1", "p2"}) == 20
+    assert len(guard(55, 20)) == 16
 
 
-def test_never_more_than_a_few_paused_for_memory():
-    held = ("m1", "m2", "m3")
+def test_memory_pauses_stay_bounded():
+    held = tuple("m%d" % i for i in range(12))
     assert len(guard(33, 20, held, set(held)) - set(held)) == 20
 
 
