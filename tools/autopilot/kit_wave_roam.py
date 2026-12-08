@@ -201,9 +201,11 @@ class Done:
         self.returncode, self.stdout = returncode, stdout
 
 
-def run_watch(argv, ef, live, others, home_dir, ops, status_fn, log, repin_s=REPIN_S, poll_s=30, clock=time.time, popen=subprocess.Popen, timeout=None):
+def run_watch(argv, ef, live, others, home_dir, ops, status_fn, log, repin_s=REPIN_S, poll_s=30, clock=time.time, popen=subprocess.Popen, timeout=None, hub=""):
     """run the ot-run argv; a stage pinned to ONE host and not admitted within repin_s moves to a host that admits it (see above) -> Done(rc, stdout)"""
     pin, d = single_pin(argv), arg_after(argv, "--dir")
+    # ot-run calls the hub localhost, but rsync on a build host needs its fleet name.
+    home = hub if pin == "localhost" and hub else pin
     mem = int(arg_after(argv, "--mem") or 0)
     movable = is_movable(argv, others, home_dir, repin_s)
     p = popen(list(argv), stdout=subprocess.PIPE, stderr=ef, text=True)
@@ -221,7 +223,7 @@ def run_watch(argv, ef, live, others, home_dir, ops, status_fn, log, repin_s=REP
                 break                                      # admitted: it runs, never touched
         except OSError:
             pass
-        alt = pick_alt(parse_admits(status_fn()), mem, {pin}, others)
+        alt = pick_alt(parse_admits(status_fn()), mem, {pin, home}, others)
         if not alt:
             t0 = clock()                                   # nothing admits it now: look again in repin_s
             continue
@@ -231,7 +233,7 @@ def run_watch(argv, ef, live, others, home_dir, ops, status_fn, log, repin_s=REP
             continue
         log(f"KW_REPIN {d[-60:]}: not admitted on {pin} after {int(clock() - t0)} s; copying the attempt dir to {alt}")
         try:
-            rc, txt = ops.copy(pin, alt, d)
+            rc, txt = ops.copy(home, alt, d)
         finally:
             slot.close()
         if rc:
@@ -248,8 +250,14 @@ def run_watch(argv, ef, live, others, home_dir, ops, status_fn, log, repin_s=REP
         argv2[argv2.index("--hosts") + 1] = alt
         p2 = popen(argv2, stdout=subprocess.PIPE, stderr=ef, text=True)
         out, _ = p2.communicate(timeout=timeout)
-        b, note = ops.copy(alt, pin, d, delete=False)
-        log(f"KW_REPIN: ran on {alt}" + (f"; outputs copied back to {pin}" if not b else f"; COPY-BACK FAILED rc {b}: {note[-120:]}"))
-        return Done(p2.returncode if not b else (p2.returncode or 1), out)
+        b, note = ops.copy(alt, home, d, delete=False)
+        if b:
+            failure = f"KW_REPIN_COPYBACK_FAIL {alt}->{home} rc {b}: {note[-200:].strip()}"
+            log(failure)
+            if p2.returncode == 0:
+                return Done(1, (out or "") + "\n" + failure + "\n")
+            return Done(p2.returncode, out)
+        log(f"KW_REPIN: ran on {alt}; outputs copied back to {home}")
+        return Done(p2.returncode, out)
     out, _ = p.communicate(timeout=timeout)
     return Done(p.returncode, out)

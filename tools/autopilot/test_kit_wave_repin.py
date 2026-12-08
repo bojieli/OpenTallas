@@ -36,15 +36,17 @@ class FakeP:
 
 
 class Ops:
-    def __init__(self, rc=0):
-        self.calls, self.rc = [], rc
+    def __init__(self, rc=0, copyback_rc=0):
+        self.calls, self.rc, self.copyback_rc = [], rc, copyback_rc
 
     def copy(self, s, d, p, delete=True):
         self.calls.append((s, d, p, delete))
+        if not delete and self.copyback_rc:
+            return self.copyback_rc, "transfer failed"
         return self.rc, ""
 
 
-def go(tmp, live_text, rc=0, waits=100, others=("epyc7", "epyc9"), status=STATUS):
+def go(tmp, live_text, rc=0, waits=100, others=("epyc7", "epyc9"), status=STATUS, pin="epyc2", hub="", copyback_rc=0):
     live = tmp / "geom.live.log"
     live.write_text(live_text)
     procs, t = [], [0.0]
@@ -57,9 +59,10 @@ def go(tmp, live_text, rc=0, waits=100, others=("epyc7", "epyc9"), status=STATUS
     def clock():
         t[0] += 700
         return t[0]
-    logs, ops = [], Ops(rc)
-    argv = ["ot-run", "--mem", "24", "--dir", "/w/a/attempt_3", "--hosts", "epyc2", "--", "bash"]
-    d = R.run_watch(argv, None, str(live), list(others), "/w/a/attempt_3", ops, lambda: status, logs.append, repin_s=1800, poll_s=1, clock=clock, popen=popen)
+    logs, ops = [], Ops(rc, copyback_rc)
+    argv = ["ot-run", "--mem", "24", "--dir", "/w/a/attempt_3", "--hosts", pin, "--", "bash"]
+    d = R.run_watch(argv, None, str(live), list(others), "/w/a/attempt_3", ops, lambda: status, logs.append,
+                    repin_s=1800, poll_s=1, clock=clock, popen=popen, hub=hub)
     return d, procs, ops, logs
 
 
@@ -85,3 +88,21 @@ def test_copy_failure_or_no_free_host_keeps_the_pin(tmp_path):
 def test_no_roam_hosts_or_outside_attempt_dir(tmp_path):
     d, procs, ops, logs = go(tmp_path, "waiting", waits=6, others=())
     assert len(procs) == 1 and ops.calls == []
+
+
+def test_hub_copyback_uses_fleet_alias(tmp_path):
+    d, procs, ops, _ = go(tmp_path, "waiting", pin="localhost", hub="intel2",
+                          others=("intel2", "epyc9"),
+                          status="ot-run status: localhost admits 222 GB | epyc9 admits 129 GB")
+    assert d.returncode == 0 and "--hosts epyc9" in " ".join(procs[-1].argv)
+    assert ops.calls == [("intel2", "epyc9", "/w/a/attempt_3", True),
+                         ("epyc9", "intel2", "/w/a/attempt_3", False)]
+
+
+def test_failed_copyback_retains_transport_diagnosis(tmp_path):
+    from kit_wave import classify
+
+    d, _, _, _ = go(tmp_path, "waiting", pin="localhost", hub="intel2", copyback_rc=255)
+    assert d.returncode == 1
+    cls, reason = classify("gen_lint", d.stdout)
+    assert cls == "INFRA" and "epyc9->intel2 rc 255: transfer failed" in reason

@@ -39,6 +39,20 @@ def test_manual_cancel_reason():
     assert KW.manual_cancel_reason("command exit 143") is None
 
 
+def test_exact_unit_ledger_manual_stop_survives_probe_output():
+    stop = ("ot-run: OT-KILL unit oth-ubuntu-1041751-1796763010 stopped by S81-WIDEN-BIND "
+            "(ot-heavy-stop, class manual): manual: another attempt is ahead")
+    probe = 'KW_PREPLACE_LEC {"verdict": "SKIPPED", "reason": "STAGE1-PROFILE: LEC is stage 3"}'
+    text = stop + "\n" + probe + "\n"
+    assert KW.last_cancel_record(text).group(0) == stop
+    assert KW.manual_cancel_reason(text) == "manual"
+    assert KW.stage_retry_decision(143, text, [], 0, "ot-run", False, 0, 1)[0] == "cancel"
+    for reason in ("hang", "design", "infra", "retire", "oom"):
+        automatic = stop.replace("class manual", f"class {reason}").replace("S81-WIDEN-BIND", "watchdog")
+        assert KW.manual_cancel_reason(automatic) is None
+        assert KW.stage_retry_decision(143, automatic, [], 0, "ot-run", False, 0, 1)[0] == "done"
+
+
 def test_manual_cancel_is_not_infra():
     assert KW.is_infra_fail({"reason": "rc 143 OT-RUN-CANCEL reason=hang"}) is False
     assert KW.is_infra_fail({"reason": "rc 143 OT-RUN-CANCEL reason=infra"}) is True
