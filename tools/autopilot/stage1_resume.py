@@ -282,6 +282,22 @@ def fleet_name(node=None, ot_run=None):
     return "localhost" if name == "intel2" else name
 
 
+def ssh_ok(name):
+    """can this host reach `name` over ssh as ot-run would? (epyc14 cannot ssh at all, not even to itself)"""
+    if name == "localhost":
+        return True
+    try:
+        return subprocess.call(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", name, "true"],
+                               stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=40) == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def local_cmd(cmd, mem):
+    """pure: the ot-run command as a job of THIS host under ot-heavy (same payload after --)"""
+    return ["ot-heavy", "--mem", str(mem), "--"] + cmd[cmd.index("--") + 1:]
+
+
 def stage1_recorded(kit):
     '''a stage-1 record with tier ROUTED exists in the kit (written and spooled before stage 2 may replace the routed database)'''
     import glob
@@ -387,13 +403,19 @@ def main(argv=None):
         print("STAGE1-RESUME note: step not in this runner (nothing to switch off): " + m)
     if a.start:
         (kit / ".resume_from").write_text(a.start + "\n")
+    env = None
+    if a.launch and not ssh_ok(cmd[cmd.index("--hosts") + 1]):
+        print("STAGE1-RESUME this host cannot ssh to itself: running locally under ot-heavy", flush=True)
+        env = {k: v for k, v in os.environ.items() if k not in ("OT_HEAVY_STAGE", "OT_HEAVY_UNIT")}
+        env["OT_HEAVY_THREADS"] = str(a.threads)
+        cmd = local_cmd(cmd, a.mem)
     line = " ".join(shlex.quote(c) for c in cmd)
     print("STAGE1-RESUME runner %s%s" % (runner, " resume-from " + a.start if a.start else ""))
     print("STAGE1-RESUME %s %s" % ("LAUNCH" if a.launch else "DRY (add --launch)", line), flush=True)
     if not a.launch:
         return 0
     log = open(str(kit) + ".stage1_resume.log", "a")
-    p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True, env=env)
     if a.unit:
         # KV-RESET 12-06 (first real use, hg-rs): the old unit held ~29 GB and the new job waited for memory behind it.  Order now: the new
         # client is queued first (its command line names the kit dir, so the kit is never unattended), then the old unit is stopped here.

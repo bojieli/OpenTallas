@@ -267,3 +267,10 @@ def test_core_kit_post_grt_repair_hooks_are_gated(tmp_path, capsys):
     assert Path(str(k) + ".core_final_repair.tcl.pre_stage1").read_text() == old
     assert "kit hook gated for stage 1" in (k / "STAGE1_ADVISORY.log").read_text() and "kit hook gated" in capsys.readouterr().out
     assert R.main([str(k)]) == 0 and (k / "core_final_repair.tcl").read_text() == new      # idempotent
+
+
+def test_local_cmd_runs_the_same_payload_under_ot_heavy():
+    import stage1_resume as S
+    cmd = ["python3", "-I", "/rt/fleet/ot-run", "--mem", "64", "--threads", "16", "--hosts", "epyc14", "--dir", "/k", "--", "bash", "-c", "x"]
+    assert S.local_cmd(cmd, 64) == ["ot-heavy", "--mem", "64", "--", "bash", "-c", "x"]
+    assert S.ssh_ok("localhost")

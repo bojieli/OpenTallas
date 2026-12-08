@@ -149,11 +149,15 @@ def port_setup(c):
     return [e for e, _s in c["setup_fail"] if is_port(e)]
 
 
-def choose(c, rows, unpaid, tried, clock_first=False):
+def choose(c, rows, unpaid, tried, clock_first=False, can_register=False):
     """pure: the next step.  tried = steps that already ran without gain (never repeated).  clock_first: rebalance before any pad
     (a pad costs about 4.4 ps of TT setup per ps of FF hold, a clock offset about 1.3)."""
     if c["passed"]:
         return None
+    # SIGN-S81 12-08: an internal setup end needs the register stage, whose re-route throws away every ECO made on this database
+    # (hours each): when it can be run (runner + CTS / GRT database) it goes first
+    if can_register and "register" not in tried and any(e not in set(port_setup(c)) for e, _s in c["setup_fail"]):
+        return "register"
     if port_setup(c):               # a setup end that is an output port: its own wire (and then a relay register), not the clock
         for s in ("port", "portreg"):
             if s not in tried:
@@ -381,6 +385,13 @@ def stage_db(base):
     return None
 
 
+def can_register(kit, base):
+    """the register step can run to its end: a runner beside the kit and a CTS (or GRT) database to restart from"""
+    gen = Path(kit).parent
+    return any((gen / r).is_file() for r in ("run_kit.sh", "run_kit_kv.sh")) and str(stage_db(Path(base))).startswith(("4_", "5_1")) \
+        and (HERE / "autoclose_run.sh").is_file()
+
+
 def acl_iters(tsv):
     """pure-ish: (stage-frame WNS of iteration 0, flops added in total) from the register loop's iters.tsv.  A "rollback" row undoes
     the iteration before it (SIGN-QC-HEAD 12-07: 2169 rolled-back flops were reported as inserted and the unchanged netlist re-routed)."""
@@ -554,7 +565,7 @@ def run(a):
     tried, clock_info, unpaid, failed = set(s for s in ("clock", "pads", "register", "port", "portreg") if s not in steps_allowed), None, [], {}
     for it in range(a.max_iter):
         rows, unpaid = pad_plan(cur["hold_internal"], tt)
-        step = choose(cur, rows, unpaid, tried, a.clock_first)
+        step = choose(cur, rows, unpaid, tried, a.clock_first, can_register=can_register(kit, base))
         if step is None:
             break
         d = out / ("i%d_%s" % (it, step))
@@ -593,6 +604,9 @@ def run(a):
                     st["result"] = "registers inserted on %s; %s" % (sd, st["reroute"].get("launched") and "route resumed in %s" % st["reroute"]["fork"] or st["reroute"].get("why") or "fork ready, not launched")
                 else:
                     st["result"] = failed["register"] = "register loop wrote no certified acl.odb (rc %s, %s.log)" % (st["rc"], d)
+                if st.get("reroute", {}).get("launched"):         # the fork replaces this database: no further ECO on it
+                    print("S2CLOSE step", it, step, st["result"], flush=True)
+                    break
             continue
         if step in ("port", "portreg"):
             d.mkdir(parents=True, exist_ok=True)

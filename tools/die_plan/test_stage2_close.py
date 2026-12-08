@@ -717,3 +717,11 @@ def test_missing_nomcap_is_staged_and_signoff_errors_are_named(tmp_path):
     assert S2.signoff_error(log, tmp_path / "so0") == ""
     log.write_text("running\nValueError: signoff: container preflight FAILED (tt)\n")
     assert S2.signoff_error(log, tmp_path / "so0").startswith("ValueError")
+
+
+def test_register_goes_first_when_it_can_run_and_internal_setup_fails():
+    c = S2.classify([], {"u_a/q$_DFF_P_/D": -120.0})
+    assert S2.choose(c, [], [], set()) == "clock"
+    assert S2.choose(c, [], [], set(), can_register=True) == "register"
+    assert S2.choose(c, [], [], {"register"}, can_register=True) == "clock"
+    assert S2.choose(S2.classify([], {"o_x[1]": -120.0}), [], [], set(), can_register=True) == "port"
