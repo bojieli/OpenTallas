@@ -3,7 +3,20 @@
 # MIN/MAX_ROUTING_LAYER ("M6" resumes ran GRT at Max routing layer: M5).  Sourced first by the PRE_GLOBAL_ROUTE hook:
 # when the odb signal range differs from MIN/MAX_ROUTING_LAYER, re-apply set_routing_layers -signal from the config.
 # A fresh run (floorplan in the same config) has equal ranges: no command runs, the kit behaves as before.
-# OT_GRT_LAYERS_SYNC=0 turns it off.  The clock range (MIN_CLK_ROUTING_LAYER, kit hooks) is not touched.
+# OT_GRT_LAYERS_SYNC=0 turns it off.  LAYER-CEIL 12-08: a CLOCK range the odb keeps above MAX_ROUTING_LAYER is lowered to it
+# (resumed M12 floorplans routed M9 kits on M12); a clock range inside the ceiling is not touched.
+proc ot_grt_clock_ceiling {tech blk hi} {
+  set lhi [$tech findLayer $hi]
+  if {$lhi eq "NULL"} { return }
+  if {[catch {set have [$blk getMaxLayerForClock]}]} { return }
+  set want [$lhi getRoutingLevel]
+  if {$have <= $want} { return }
+  set low [$blk getMinLayerForClock]
+  if {$low < 1 || $low > $want} { set low [$blk getMinRoutingLayer] }
+  set lname [[$tech findRoutingLayer $low] getName]
+  puts "OT_GRT_LAYERS: odb clock range reaches level $have above config $hi: set_routing_layers -clock $lname-$hi"
+  set_routing_layers -clock $lname-$hi
+}
 proc ot_grt_layers_sync {} {
   if {[info exists ::env(OT_GRT_LAYERS_SYNC)] && $::env(OT_GRT_LAYERS_SYNC) eq "0"} { return }
   if {![info exists ::env(MIN_ROUTING_LAYER)] || ![info exists ::env(MAX_ROUTING_LAYER)]} { return }
@@ -18,6 +31,7 @@ proc ot_grt_layers_sync {} {
   if {$tech eq "NULL" || $blk eq "NULL"} { return }
   set llo [$tech findLayer $lo]; set lhi [$tech findLayer $hi]
   if {$llo eq "NULL" || $lhi eq "NULL"} { puts "OT_GRT_LAYERS: WARNING unknown layer $lo/$hi, odb range kept"; return }
+  ot_grt_clock_ceiling $tech $blk $hi
   set want_lo [$llo getRoutingLevel]; set want_hi [$lhi getRoutingLevel]
   set have_lo [$blk getMinRoutingLayer]; set have_hi [$blk getMaxRoutingLayer]
   if {$have_lo == $want_lo && $have_hi == $want_hi} {

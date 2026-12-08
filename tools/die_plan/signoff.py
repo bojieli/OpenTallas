@@ -100,6 +100,7 @@ import concurrent.futures as cf
 import datetime
 import gzip
 import hashlib
+import glob
 import json
 import os
 import math
@@ -2648,6 +2649,18 @@ def m9_reservation_check(kit):
     return dict(out, verdict="PASS")
 
 
+def grt_max_layer(kit):
+    """highest "GRT-0021 Max routing layer" of the kit's global-route logs (the last statement of each log) -> int, 0 = none"""
+    best = 0
+    for f in glob.glob(str(Path(kit or "/nonexistent") / "run/logs/asap7/*/base/5_1_grt.log")):
+        try:
+            v = re.findall(r"GRT-0021\] Max routing layer: M(\d+)", Path(f).read_text(errors="replace"))
+        except OSError:
+            continue
+        best = max(best, int(v[-1]) if v else 0)
+    return best
+
+
 def route_layer_check(kit, scan):
     """ROUTE-LAYER 12-07: routed signal / clock wire above the kit's MAX_ROUTING_LAYER is die routing resource the block was not given.
     Allowed above it: the layers of the block's own pins and an explicit `export OT_GRANTED_LAYERS = Mx ...` of the kit (an M8 / M9 grant
@@ -2656,15 +2669,23 @@ def route_layer_check(kit, scan):
         cfg = (Path(kit) / "config.mk").read_text(errors="replace")
     except (OSError, TypeError):
         return dict(verdict="NA", reason="no kit config.mk")
-    top = re.findall(r"(?m)^(?:export\s+)?MAX_ROUTING_LAYER\s*\??=\s*M(\d+)\s*$", cfg)
+    top = re.findall(r"(?m)^(?:override\s+)?(?:export\s+)?MAX_ROUTING_LAYER\s*\??=\s*M(\d+)\s*$", cfg)
     used = (scan or {}).get("wire_layers")
-    if not top or not isinstance(used, dict) or not used:
-        return dict(verdict="NA", reason="no MAX_ROUTING_LAYER or no wire-layer census in the short scan")
+    grt = grt_max_layer(kit)
+    if not top or not (isinstance(used, dict) and used or grt):
+        return dict(verdict="NA", reason="no MAX_ROUTING_LAYER, or neither a wire-layer census nor a global-route log")
     top = int(top[-1])
+    if not (isinstance(used, dict) and used):          # no census: the router's own statement of the range it used
+        out = dict(max_routing_layer="M%d" % top, grt_max_layer="M%d" % grt)
+        if grt > top:
+            return dict(out, verdict="FAIL", reason="global route ran to M%d (GRT-0021) above the kit MAX_ROUTING_LAYER M%d" % (grt, top))
+        return dict(verdict="NA", reason="no wire-layer census in the short scan")
     granted = {x for line in re.findall(r"(?m)^(?:export\s+)?OT_GRANTED_LAYERS\s*\??=\s*(.*)$", cfg) for x in re.findall(r"M\d+", line)}
     granted |= set((scan or {}).get("pin_layers") or [])
     above = {k: n for k, n in used.items() if k[1:].isdigit() and int(k[1:]) > top and k not in granted}
     out = dict(max_routing_layer="M%d" % top, wire_layers=used, allowed_above=sorted(granted))
+    if grt:
+        out["grt_max_layer"] = "M%d" % grt
     if above:
         return dict(out, verdict="FAIL", above=above, reason="routed above the kit MAX_ROUTING_LAYER M%d: %s" % (
             top, ", ".join("%s on %d net(s)" % kv for kv in sorted(above.items()))))
