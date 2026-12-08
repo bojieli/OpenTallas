@@ -9,3 +9,4 @@
 - 2026-12-08 01:43 PST DONE [MDRC-CORES] ot-push-main otpush-tolerant-swine-3977339 on tolerant-swine: rc=0 after 99 s, ended 01:43:28, log none, cmd: ot-push-main 
 - 2026-12-08 01:48 PST DONE [MDRC-CORES] ot-push-main otpush-tolerant-swine-4170647 on tolerant-swine: rc=0 after 64 s, ended 01:48:57, log none, cmd: ot-push-main 
 - 2026-12-08 02:08 PST DIED [MDRC-CORES] ot-push-main otpush-tolerant-swine-613672 on tolerant-swine: rc=4 after 14 s, ended 02:08:06, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-08 02:09 PST DONE [MDRC-CORES] ot-push-main otpush-tolerant-swine-632832 on tolerant-swine: rc=0 after 59 s, ended 02:09:34, log none, cmd: ot-push-main 
