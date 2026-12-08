@@ -382,14 +382,16 @@ for name, t0 in eligible.items():
             continue
         why = 'attempt %d of %s/%s is recorded %s but its scope lives on (cpu %.2f cores)' % (n, die, item, own[0][2], busy)
         if not dry:
-            subprocess.run(['ot-heavy-stop', '--unit', u], env=dict(os.environ, OT_STOP_WHO='wave_jobs'), capture_output=True, timeout=300)
+            subprocess.run(['ot-heavy-stop', '--unit', u, '--who', 'wave_jobs', '--reason', 'retire: ' + why],
+                           capture_output=True, timeout=300)
         out.append({'unit': u, 'why': why, 'age_h': round((now - t0) / 3600, 1)})
         continue
     if not newer:
         continue
     why = 'attempt %d of %s/%s older than attempt %d started %d s after it' % (n, die, item, max(r[0] for r in newer), int(max(r[1] for r in newer) - t0))
     if not dry:
-        subprocess.run(['ot-heavy-stop', '--unit', u], env=dict(os.environ, OT_STOP_WHO='wave_jobs'), capture_output=True, timeout=300)
+        subprocess.run(['ot-heavy-stop', '--unit', u, '--who', 'wave_jobs', '--reason', 'retire: ' + why],
+                       capture_output=True, timeout=300)
     out.append({'unit': u, 'why': why, 'age_h': round((now - t0) / 3600, 1)})
 print(json.dumps({'orphans': out}))
 '''

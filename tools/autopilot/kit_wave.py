@@ -13414,6 +13414,9 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
         if rc or not odb:
             # WAVE-COPYBACK-1115: RC=0 and no odb on any named host is INFRA (classify: place_rc0_no_odb); the marker is the last line
             # so the stored tail keeps it, and the reason never quotes the 'GRTM mode edge_outline' banner of the log
+            killed = last_cancel_record(txt) if rc else None
+            if killed:
+                res["cancel_evidence"] = killed.group(0)[:600]
             return fail("place", txt[-2000:] + "\n" + ptxt + ("" if rc else f"\nKW_PLACE_NO_ODB {T}: RC=0, no 3_place.odb on {','.join(cands)}"),
                         f"{kh}:{K}")
         if cfg_require_render(sp) and "LAYOUT_PNG" not in ptxt:
@@ -21198,13 +21201,14 @@ def _collect_body(AP, cfg, st, notices):
             notices.setdefault(rec["die"], []).append(f"{rec['item']}@{rec.get('attempt')} place CANCELLED by ot-run --cancel (final; retry {rec['item']}@{rec.get('attempt')} relaunches)")
             AP.log(f"KIT-WAVE PLACE-CANCELLED {rec['die']}/{rec['item']}@{rec.get('attempt')}: {_cx[:160]}")
             continue
-        _mc = manual_cancel_reason((res.get("errors") or "") + "\n" + (res.get("tail") or ""))
-        if _mc and _mc != "infra":
-            # FABLE-FLOW-0000 F2: `ot-run --cancel --reason hang|design` (or no reason) is a manual stop: CANCELLED, no free INFRA retry
+        cancel_text = res.get("cancel_evidence") or (res.get("errors") or "") + "\n" + (res.get("tail") or "")
+        stop = last_cancel_record(cancel_text)
+        if stop and "infra" not in stop.groups():
+            evidence = stop.group(0)[:230]
             rec.update(status="CANCELLED", **{"class": "MANUAL-CANCEL"}, updated=time.time(),
-                       reason=f"cancelled by ot-run --cancel (reason {_mc}; final, no free INFRA retry; retry {rec['item']}@{rec.get('attempt')} relaunches)")
-            notices.setdefault(rec["die"], []).append(f"{rec['item']}@{rec.get('attempt')} CANCELLED by ot-run --cancel (reason {_mc}; no free retry)")
-            AP.log(f"KIT-WAVE MANUAL-CANCEL {rec['die']}/{rec['item']}@{rec.get('attempt')}: reason {_mc}")
+                       reason=f"explicit stop: {evidence}")
+            notices.setdefault(rec["die"], []).append(f"{rec['item']}@{rec.get('attempt')} CANCELLED ({evidence}; no free retry)")
+            AP.log(f"KIT-WAVE MANUAL-CANCEL {rec['die']}/{rec['item']}@{rec.get('attempt')}: {evidence}")
             continue
         _ss = stopped_by_struct(st, rec, res)
         if _ss:
@@ -26102,13 +26106,22 @@ def same_input_records(a, b):
 INFRA_FAIL_RE = re.compile(r"FLOW-REFRESH-PARTIAL|\] Error 24[17]\b|\bearlyoom\b|\brc[ =]+1(?:37|43)\b|\bexit -(?:9|15)\b|\bexit 14[3]\b|\bterminated by signal (?:9|15)\b|INFRA_KILLED|\bOOM\b.*host")
 
 
-MANUAL_CANCEL_RE = re.compile(r"OT-RUN-CANCEL reason=(hang|design|infra|manual)\b")
+MANUAL_CANCEL_RE = re.compile(
+    r"OT-RUN-CANCEL reason=(hang|design|infra|manual)\b[^\n]*|"
+    r"^ot-run: OT-KILL unit \S+ stopped by [^\n]*?\(ot-heavy-stop, class (hang|design|infra|manual|retire)\):[^\n]*",
+    re.M,
+)
+
+
+def last_cancel_record(text):
+    """The last explicit stop from the client or the current unit's kill ledger."""
+    matches = list(MANUAL_CANCEL_RE.finditer(str(text or "")))
+    return matches[-1] if matches else None
 
 
 def manual_cancel_reason(text):
-    """FABLE-FLOW-0000 F2: the reason an `ot-run --cancel` client printed (last one wins), or None"""
-    got = MANUAL_CANCEL_RE.findall(str(text or ""))
-    return got[-1] if got else None
+    stop = last_cancel_record(text)
+    return (stop.group(1) or stop.group(2)) if stop else None
 
 
 def is_infra_fail(r):

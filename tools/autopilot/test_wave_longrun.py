@@ -298,10 +298,10 @@ class Orphans(unittest.TestCase):
             live_rows = KW.orphan_rows(st)
             orphans, calls = remote_run(live_rows)
             self.assertEqual(orphans, [])
-            self.assertNotIn(stop, calls)
+            self.assertNotIn(stop, [call[:3] for call in calls])
             orphans, calls = remote_run({"s81|D8i|dsdv": [newer]})
             self.assertEqual([orphan["unit"] for orphan in orphans], [unit])
-            self.assertIn(stop, calls)
+            self.assertIn(stop + ["--who", "wave_jobs", "--reason", "retire: " + orphans[0]["why"]], calls)
             superseded = {"s81|D8i|dsdv": [newer]}
             (proc / "environ").write_bytes(b"OT_LANE=FAM-RESTORE\0")
             self.assertEqual(remote_run(superseded), ([], [calls[0]]))
