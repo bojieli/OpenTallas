@@ -122,3 +122,4 @@ S81 svc growth rows (abutment-preserving map keeping existing gaps; STATIC, no p
 - 2026-12-08 14:52 PST Reviewed S81 v5 full trim geometry and exact eligible coverage. 49 FIT and 354 explicit stand-in types. Four exact stations have 6,569 moved pins; rebuilding exact ODB-bound bay maps and holding the stale driver. No die route started.
 - 2026-12-08 15:15 PST -
 - 2026-12-08 15:18 PST S81 v5 visually reviewed private station-port re-seat. Four pinned exact ODBs yield all bay maps; 11 native window mismatches to 0 by nine counterpart re-seats, zero solver overlaps/conflicts. Whole design G0 remains live, no route or release.
+- 2026-12-08 15:26 PST -
