@@ -146,6 +146,27 @@ def test_a_relay_rect_inside_a_macro_is_skipped_and_listed(tmp_path):
     assert "relay\t110.000\t130.000\t114.000\t132.000\tmacro:u_ram" in (tmp_path / "die_bays_skipped.tsv").read_text()
 
 
+@pytest.mark.parametrize("header", ["x0\ty0\tx1\ty1\n", ""])
+def test_every_listed_spot_is_reserved_with_or_without_a_header(tmp_path, header):
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("no tclsh")
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = x\n")
+    assert B.patch(tmp_path)
+    (tmp_path / "relay.tsv").write_text(header + "50\t60\t60\t61\n70 80 74 81\n90\t100\t94\t101\n")
+    (tmp_path / "mock.tcl").write_text(MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", ""))
+    chain = tmp_path / "post_pdn_bays_chain.tcl"
+    chain.write_text(chain.read_text().replace("/work/", f"{tmp_path}/"))
+    env = dict(os.environ, RESULTS_DIR=str(tmp_path), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain),
+               DIE_BAYS_EXTRA=str(tmp_path / "relay.tsv"))
+    r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert "relay_rects=3 relay_rects_skipped=0 relay_input_rows=3" in r.stdout
+    (tmp_path / "relay.tsv").write_text(header + "50\t60\t60\t61\nbroken line\n")
+    r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode != 0 and "is not 'x0 y0 x1 y1'" in r.stderr
+
+
 def test_hooks_run_as_the_flow_sources_them(tmp_path):
     tclsh = shutil.which("tclsh")
     if not tclsh:

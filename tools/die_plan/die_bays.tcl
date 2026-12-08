@@ -156,12 +156,21 @@ foreach r $bays {
 }
 # die relay flop groups of this type (die plan; block coordinates): cells and M1 / M2 wires stay out; PG may cross
 set relays {}
+set ot_rin 0
 if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]} {
   set f [open $::env(DIE_BAYS_EXTRA) r]
-  gets $f
+  set ot_lineno 0
   while {[gets $f line] >= 0} {
-    lassign [split $line "\t"] a b c d
-    if {$d eq ""} continue
+    incr ot_lineno
+    set ot_f [regexp -all -inline {\S+} $line]
+    if {![llength $ot_f] || [string index [lindex $ot_f 0] 0] eq "#"} continue
+    lassign $ot_f a b c d
+    if {![string is double -strict $a] || ![string is double -strict $b] || ![string is double -strict $c] || ![string is double -strict $d]} {
+      # only the first line may be a header; a spot is never dropped silently
+      if {$ot_lineno == 1} continue
+      error "OT_DIE_BAYS: $::env(DIE_BAYS_EXTRA) line $ot_lineno is not 'x0 y0 x1 y1': $line"
+    }
+    incr ot_rin
     set x0 [ot_um $a]; set y0 [ot_um $b]; set x1 [ot_um $c]; set y1 [ot_um $d]
     set why {}
     foreach q $ot_keep {
@@ -195,4 +204,4 @@ foreach r $skipped {
   puts $f [format "%s\t%.3f\t%.3f\t%.3f\t%.3f\t%s" $kind [expr {double($x0) / $dbu}] [expr {double($y0) / $dbu}] [expr {double($x1) / $dbu}] [expr {double($y1) / $dbu}] $why]
 }
 close $f
-puts "OT_DIE_BAYS bays=[llength $bays] relay_rects=[llength $relays] relay_rects_skipped=$ot_rskip lattice_points_without_room=$missed top=M$ot_topn"
+puts "OT_DIE_BAYS bays=[llength $bays] relay_rects=[llength $relays] relay_rects_skipped=$ot_rskip relay_input_rows=$ot_rin lattice_points_without_room=$missed top=M$ot_topn"
