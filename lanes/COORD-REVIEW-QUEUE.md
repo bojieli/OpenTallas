@@ -102183,3 +102183,5 @@ epyc9: svc-t7-band-dump-1208.service
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-08 03:25 PST VERDICT [KV-AREA-C1] gate C1 (epyc8): NOT-READY after 4535 s; G0 PASS (0 blocking; 73 reach advisory), elab rc 0; plan sha256 941c3cc00d1c (gateC1/gate/plan.json), die 19077.12 x 27043.2. Error classes left: (1) normalize resetchain 8 = the 8 __i1 split copies (first kv3_hg__i1: no input ring band with face geometry); (2) r8-prepass 1 = SIDECAR_STALE, sidecar lacks those same 8 types; (3) PRE-DIFF 2 = START-SETTLE (first: root_settle_cycles 736 < ready bound 761, max release 412; second: boot_budget raw release 387 != 412), caused by my row order: rows_start_settle ran before the stretch. Advisory: RAW_REPICK 7, KEYCLASH 2475, compose drops undeclared 24, widen_check 105. Strict bind did not run. (1)(2) are absent by construction in C2 (0 splits); (3) will hit C2 too; C3 = settle row after the stretch + unmapped-key fix.
+- 2026-12-08T03:25:54-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
