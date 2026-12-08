@@ -102980,3 +102980,5 @@ FAILED [AUTOPILOT d25d2f116a92] 2026-12-08 05:28:23 PST AUTOPILOT -> KIT-WAVE-3:
 | slw_su_c__cl19bb38ef | short ECO routing | ATTEND | route 12-08; signed 12-09 |
 | slw_su_c__cl92142dac | CTS restarted | ATTEND | 12-10 or later |
 - 2026-12-08 05:45 PST hd_lep0N update (HEAD-BLOCK): 13-layer build running epyc7 HEAD-LEP0N13/build/gen/hd_lep0N since 05:25 (preflight); stage-1 ETA >= 12-09 06:00, may stop at the 1,000-overflow gate (M9 build).
+- 2026-12-08 05:30 PST PLATEAU-REPAIR [SMELL-WATCH -> kw43-wave-1109n, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: ot_s81sl_leaf__t53 epyc7 oth-ubuntu-2141056-1796691430: DRT plateau at 16 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
