@@ -899,11 +899,15 @@ def unit_names(tsv):
     return sorted({p[1] for p in (l.split("\t") for l in tsv.splitlines()) if len(p) > 3 and p[0] != "die"})
 
 
-def done_names(tsv):
+def done_names(tsv, old_stack=""):
+    """units whose stage-1 record counts.  OWNER 12-08: rebuilds of already-counted blocks wait; unrouted, held or old-stack
+    units are not counted, so a record whose database is listed in lanes/OLD-STACK.tsv does not make its unit done."""
+    old = {line.split("\t")[0] for line in old_stack.splitlines() if line and not line.startswith("#")}
+    col = next((x.split("\t").index("odb_sha256") for x in tsv.splitlines() if x.startswith("die\t") and "odb_sha256" in x), None)
     out = set()
     for line in tsv.splitlines():
         p = line.split("\t")
-        if len(p) > 3 and p[0] != "die" and p[3].strip() not in ("", "no"):
+        if len(p) > 3 and p[0] != "die" and not p[0].startswith("#") and p[3].strip() not in ("", "no") and not (col is not None and len(p) > col and p[col] in old):
             out.add(p[1])
     return sorted(out)
 
@@ -1034,7 +1038,7 @@ def main(argv=None):
         install_hub()
     elif a.cmd == "push-done":
         tally = rd(os.path.join(HOME, "coord/lanes/STAGE1-TALLY.tsv"))
-        names = "\n".join(done_names(tally))
+        names = "\n".join(done_names(tally, rd(os.path.join(HOME, "coord/lanes/OLD-STACK.tsv")) or ""))
         every = "\n".join(unit_names(tally))
         for h in fleet():
             c = "mkdir -p ~/.local/state/ot-fairshare && cat > ~/.local/state/ot-fairshare/units.txt"

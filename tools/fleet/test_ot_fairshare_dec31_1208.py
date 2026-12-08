@@ -15,3 +15,9 @@ def test_behind_job_pauses_first():
         return dict(key=k, threads=8, stage=3, type=k, die=False, late=True, idle=False, locked=False, running=True, age=10, behind=behind, paused_for=0, tile=False)
     run = F.plan([job("s81", True), job("qc", False)], 8, 0)
     assert "qc" in run and "s81" not in run
+
+
+def test_old_stack_record_does_not_make_a_unit_done():
+    head = "die\tunit\tkind\tstage1\tbasis\todb_sha256\n"
+    tally = "# stamp\n" + head + "KV\told\ttype\tyes\tE\taaa\nKV\tnew\ttype\tyes\tE\tbbb\nKV\topen\ttype\tno\tE\t\n"
+    assert F.done_names(tally, "# h\naaa\tKV\told\tM12\n") == ["new"]
