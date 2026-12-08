@@ -918,7 +918,7 @@ db:2208413fc7d7/	HOLD	KNOWN-DEFECT[C-SLOT-OUTLINE]: KV kv3_io_cor_v1: 1278.72x10
 db:bde287886947/	HOLD	KNOWN-DEFECT[C-SLOT-OUTLINE]: KV kv3_hub_Ei: 1278.72x1676.16, assembly plan gP1c slot is 1494.72 wide (DIE-S81-KV / COORD 12-08)	2026-12-08
 RECORD:d31f69ad7728/	HOLD	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: QC qfd_dv_s8_crh_rp1: MIF=0 netlist, parents need MIF=1 (CORE-DEFINES / QC-STAGE 12-08)	2026-12-08
 RECORD:4ab18333a125/	HOLD	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: QC qfd_dv_s8_crh_rp1: same build as d31f69ad7728 (QC-STAGE 12-08)	2026-12-08
-RECORD:7690b339ec03/	HOLD	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: QC qfd_dv_s8_crh_rp1: older build, UNCHECKED; held until CORE-DEFINES checks it (QC-STAGE 12-08)	2026-12-08
+RECORD:7690b339ec03/	HOLD	KNOWN-DEFECT[C-SLOT-OUTLINE]: QC qfd_dv_s8_crh_rp1: not the MIF=0 build (CORE-DEFINES 12-08: it is MIF=1), but 259.2x276.48 does not fit the bound 250.56x216 and no netlist for LEC	2026-12-08
 db:94142708f76f/	HOLD	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: QC qfd_dv_s8_crh_rp1: MIF=0 database of record d31f69ad7728	2026-12-08
 db:ba3de7096e6f/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_ctl: counted layout does not fit the die plan pins (missing/moved 0/47; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
 db:22f9935a72c2/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_ctl_n: counted layout does not fit the die plan pins (missing/moved 10/0; DIE-ASSEMBLY head_view_class_1208)	2026-12-08
