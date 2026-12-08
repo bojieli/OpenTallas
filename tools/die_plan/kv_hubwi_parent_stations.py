@@ -21,6 +21,14 @@ wire + margin budget (signed hr libs, early-tap credit) get a structural fix her
            one extra bit.  side "write": glue -> stage T -> core FIFO write port; core wr = !T.empty (the core FIFO pushes
            only on wr && !wfull; T pops only on !wfull).  "quiet" assigns that test emptiness / no write in flight also see
            the stage contents.
+  fifo_pipe "stages" (KV-RTL 12-08) 1..6 on either side (defaults unchanged: read 2, write 1): a chain of the same
+           two-entry stages, for FIFO ports further than one stage reaches.  Full rate, order kept, +1 cycle per stage.
+  channel  (KV-RTL 12-08) D register stages on a CREDIT or VALID-ONLY bundle at one core instance: valid + data forward
+           and the credit-return pulse backward (valid / credit flops reset, data enable-free).  "side" out: v / d are
+           core outputs and cr a core input; "side" in: the reverse.  Safe only where the sender is bounded by credits
+           (or the receiver takes every beat): the credit count is unchanged, so nothing can overflow, but sustained rate
+           is at most credits / round trip and the round trip grows by stages + cr_stages.  "quiet" assigns that test
+           the valid net also see words and credits inside the pipe.
   reset_relay (KVT-HUBWI 12-01) a core reset output: assertion stays asynchronous, release goes through a root flop, mid
            flops and one leaf flop per load group (each core instance, each soft-logic block, the module output), so the
            release slips `stages` clocks.  "follow" delays a control output by the same count, cleared while the named reset
@@ -236,16 +244,22 @@ def fifo_pipes(src, load, items):
             rd, word, empty = expr
             pre = it.get("precompute")
             D = int(it.get("stages", 2))
-            if D not in (1, 2) or (pre and D != 2):
-                raise GenError(f"fifo_pipe {inst}.{p}: stages 1 or 2 (2 with a precompute)")
+            if D < 1 or D > 6 or (pre and D < 2):
+                raise GenError(f"fifo_pipe {inst}.{p}: stages 1..6 (at least 2 with a precompute)")
             decl += [f"  wire {t}_rd, {t}_rempty, {t}_b_full;", f"  wire [{W - 1}:0] {t}_rdata;"]
             new = {"rd": f"{t}_rd", "rdata": f"{t}_rdata", "rempty": f"{t}_rempty"}
-            if D == 2:
-                decl += [f"  wire {t}_a_full, {t}_a_empty;", f"  wire [{W - 1}:0] {t}_a_q;"]
-                cells += [f"  assign {t}_rd = !{t}_a_full;",
-                          f"  kvhw_fifo2 #(.W({W})) u_{t}_a (.clk({clk}), .rst_n({rst}), .wr(!{t}_rempty), .d({t}_rdata), "
-                          f".full({t}_a_full), .ready(), .rd(!{t}_b_full), .empty({t}_a_empty), .q({t}_a_q));"]
-                bwr, bd = f"!{t}_a_empty", f"{t}_a_q"
+            # stages a, a2, a3 ... then b (the consumer-facing one)
+            av = ["a" if k == 0 else f"a{k + 1}" for k in range(D - 1)]
+            if av:
+                for x in av:
+                    decl += [f"  wire {t}_{x}_full, {t}_{x}_empty;", f"  wire [{W - 1}:0] {t}_{x}_q;"]
+                cells.append(f"  assign {t}_rd = !{t}_a_full;")
+                bwr, bd = f"!{t}_rempty", f"{t}_rdata"
+                for k, x in enumerate(av):
+                    nxt = av[k + 1] if k + 1 < len(av) else "b"
+                    cells.append(f"  kvhw_fifo2 #(.W({W})) u_{t}_{x} (.clk({clk}), .rst_n({rst}), .wr({bwr}), .d({bd}), "
+                                 f".full({t}_{x}_full), .ready(), .rd(!{t}_{nxt}_full), .empty({t}_{x}_empty), .q({t}_{x}_q));")
+                    bwr, bd = f"!{t}_{x}_empty", f"{t}_{x}_q"
             else:
                 cells.append(f"  assign {t}_rd = !{t}_b_full;")
                 bwr, bd = f"!{t}_rempty", f"{t}_rdata"
@@ -258,23 +272,41 @@ def fifo_pipes(src, load, items):
                 if len(hits) != 1:
                     raise GenError(f"precompute: {target!r} needs exactly one assign")
                 out = out[:hits[0].start(1)] + f"{t}_pre_q" + out[hits[0].end(1):]
-                cells.append(f"  kvhw_pre_{p.strip('_')} u_{t}_pre (.w({t}_a_q), .y({t}_pre_d));")
-                bw, bd, bq = W + 1, f"{{{t}_pre_d, {t}_a_q}}", f"{{{t}_pre_q, {word}}}"
+                cells.append(f"  kvhw_pre_{p.strip('_')} u_{t}_pre (.w({bd}), .y({t}_pre_d));")
+                bw, bd, bq = W + 1, f"{{{t}_pre_d, {bd}}}", f"{{{t}_pre_q, {word}}}"
             cells.append(f"  kvhw_fifo2 #(.W({bw})) u_{t}_b (.clk({clk}), .rst_n({rst}), .wr({bwr}), .d({bd}), "
                          f".full({t}_b_full), .ready(), .rd({rd}), .empty({empty}), .q({bq}));")
             decl.append(f"  wire {t}_all_empty;")
-            mid = f" && {t}_a_empty" if D == 2 else ""
+            mid = "".join(f" && {t}_{x}_empty" for x in av)
             cells.append(f"  assign {t}_all_empty = {empty}{mid} && {t}_rempty;")
             for q in it.get("quiet", []):
                 out = edit_assign(out, q, empty, f"{t}_all_empty")
             cycles, stages = D, D
         else:
             wr, word, full = expr
+            D = int(it.get("stages", 1))
+            if D < 1 or D > 6:
+                raise GenError(f"fifo_pipe {inst}.{p}: stages 1..6")
             decl += [f"  wire {t}_wr, {t}_wfull, {t}_t_empty;", f"  wire [{W - 1}:0] {t}_wdata;"]
             new = {"wr": f"{t}_wr", "wdata": f"{t}_wdata", "wfull": f"{t}_wfull"}
-            cells += [f"  assign {t}_wr = !{t}_t_empty;",
-                      f"  kvhw_fifo2 #(.W({W})) u_{t}_t (.clk({clk}), .rst_n({rst}), .wr({wr}), .d({word}), .full({full}), "
-                      f".ready({t + '_ready' if it.get('ready') else ''}), .rd(!{t}_wfull), .empty({t}_t_empty), .q({t}_wdata));"]
+            # stages s0, s1 ... then t (the FIFO-facing one)
+            sv = [f"s{k}" for k in range(D - 1)] + ["t"]
+            for x in sv[:-1]:
+                decl += [f"  wire {t}_{x}_full, {t}_{x}_empty;", f"  wire [{W - 1}:0] {t}_{x}_q;"]
+            cells.append(f"  assign {t}_wr = !{t}_t_empty;")
+            swr, sd = wr, word
+            for k, x in enumerate(sv):
+                last = x == "t"
+                sfull = full if k == 0 else f"{t}_{x}_full"
+                srd = f"!{t}_wfull" if last else ("!" + (f"{t}_{sv[k + 1]}_full"))
+                sempty = f"{t}_t_empty" if last else f"{t}_{x}_empty"
+                sq = f"{t}_wdata" if last else f"{t}_{x}_q"
+                sready = (t + "_ready") if (k == 0 and it.get("ready")) else ""
+                if last and k:
+                    decl.append(f"  wire {t}_t_full;")
+                cells.append(f"  kvhw_fifo2 #(.W({W})) u_{t}_{x} (.clk({clk}), .rst_n({rst}), .wr({swr}), .d({sd}), .full({sfull}), "
+                             f".ready({sready}), .rd({srd}), .empty({sempty}), .q({sq}));")
+                swr, sd = f"!{sempty}", sq
             if it.get("ready"):
                 # the producer's ready pin gets its own flop (one load) instead of ! of the full flag
                 decl.append(f"  wire {t}_ready;")
@@ -283,10 +315,11 @@ def fifo_pipes(src, load, items):
                     raise GenError(f"fifo_pipe ready {it['ready']!r}: not the single assign ! {full!r}")
                 out = out[:hits[0].start(1)] + f"{t}_ready" + out[hits[0].end(1):]
             decl.append(f"  wire {t}_busy;")
-            cells.append(f"  assign {t}_busy = {wr} || !{t}_t_empty;")
+            more = "".join(f" || !{t}_{x}_empty" for x in sv[:-1])
+            cells.append(f"  assign {t}_busy = {wr}{more} || !{t}_t_empty;")
             for q in it.get("quiet", []):
                 out = edit_assign(out, q, wr, f"{t}_busy")
-            cycles, stages = 1, 1
+            cycles, stages = D, D
         insts = core_insts(out)
         mod, a, conns = core_conns(out, insts, inst)
         for n in sorted(names, key=lambda n: -conns[p + n].start(2)):
@@ -380,6 +413,121 @@ def reset_relays(out, load, items):
                 cells.append(f"  kvhw_rflop u_{ft}_{k} (.clk({clk}), .arst_n({t}_raw), .d({prev}), .q({q}));")
                 prev = q
             rows.append(dict(kind="follow", inst=f["inst"], port=f["port"], net=fn, cycles=D, reset=net, clk=clk))
+    return out, decl, cells, rows
+
+
+# ---- KV-RTL 12-08: register stages on credit / valid-only bundles --------------------------------------------------
+CHAN_MOD = """// KV-RTL: D register ranks on a (valid, data) beat; valid ranks reset, data enable-free
+module kvhw_vp #(parameter integer W = 1, parameter integer D = 1) (
+  input wire clk, input wire rst_n, input wire v, input wire [W-1:0] d, output wire qv, output wire [W-1:0] q, output wire busy);
+`ifdef KVHW_WIRE
+  assign qv = v;
+  assign q = d;
+  assign busy = 1'b0;
+`else
+  (* keep *) reg [W-1:0] dr [0:D-1];
+  (* keep *) reg [D-1:0] vr;
+  wire [D:0] vc = {vr, v};
+  integer k;
+  always @(posedge clk) begin
+    dr[0] <= d;
+    for (k = 1; k < D; k = k + 1) dr[k] <= dr[k-1];
+  end
+  always @(posedge clk or negedge rst_n)
+    if (!rst_n) vr <= {D{1'b0}};
+    else vr <= vc[D-1:0];
+  assign qv = vr[D-1];
+  assign q = dr[D-1];
+  assign busy = |vr;
+`endif
+endmodule
+// KV-RTL: D reset register ranks on a credit-return pulse
+module kvhw_cp #(parameter integer D = 1) (input wire clk, input wire rst_n, input wire p, output wire q, output wire busy);
+`ifdef KVHW_WIRE
+  assign q = p;
+  assign busy = 1'b0;
+`else
+  (* keep *) reg [D-1:0] r;
+  wire [D:0] c = {r, p};
+  always @(posedge clk or negedge rst_n)
+    if (!rst_n) r <= {D{1'b0}};
+    else r <= c[D-1:0];
+  assign q = r[D-1];
+  assign busy = |r;
+`endif
+endmodule
+"""
+
+
+def channels(out, load, items):
+    """-> (new text, declarations, cells, rows)"""
+    decl, cells, rows, seen = [], [], [], set()
+    for it in items:
+        name, inst, side = it["name"], it["inst"], it["side"]
+        D = int(it.get("stages", 1))
+        DC = int(it.get("cr_stages", D))
+        if side not in ("out", "in") or D < 1 or DC < 1 or name in seen or not re.fullmatch(r"\w+", name):
+            raise GenError(f"channel {name}: side out / in, stages >= 1, a unique plain name")
+        seen.add(name)
+        insts = core_insts(out)
+        mod, a, conns = core_conns(out, insts, inst)
+        ports = wrapper_ports(load(mod))
+        v, ds, cr = it["v"], list(it["d"]), it.get("cr")
+        fwd, back = ("output", "input") if side == "out" else ("input", "output")
+        for p, want in [(v, fwd)] + [(x, fwd) for x in ds] + ([(cr, back)] if cr else []):
+            if ports.get(p, ("?",))[0] != want or p not in conns or not conns[p].group(2).strip():
+                raise GenError(f"channel {name}: {inst}.{p} is missing, unconnected or not an {want}")
+            if conns[p].group(2).strip().startswith("kvhw_"):
+                raise GenError(f"channel {name}: {inst}.{p} already carries a parent stage")
+        if ports[v][1] != 1 or (cr and ports[cr][1] != 1) or not ds:
+            raise GenError(f"channel {name}: valid and credit are one bit, data is not empty")
+        rp = it["rst"]
+        if ports.get(rp, ("?",))[0] != "input" or rp not in conns or "ck" not in conns:
+            raise GenError(f"channel {name}: no reset / clock connection {inst}.{rp}")
+        clk, rst = conns["ck"].group(2).strip(), conns[rp].group(2).strip() + " "
+
+        def ex(p):
+            e = conns[p].group(2).strip()
+            return e + (" " if e.startswith("\\") else "")
+
+        t = f"kvhw_ch_{name}"
+        W = sum(ports[x][1] for x in ds)
+        driven = ([v] + ds) if side == "out" else ([cr] if cr else [])
+        for p in driven:
+            if not LVALUE.match(ex(p).strip()):
+                raise GenError(f"channel {name}: {inst}.{p} drives {ex(p)!r}, not a net / slice / concatenation")
+        edits = {}
+        for p in [v] + ds:
+            w = f"{t}__{p}"
+            decl.append(f"  wire [{ports[p][1] - 1}:0] {w};")
+            edits[p] = w
+        raw_d = "{" + ", ".join(edits[x] for x in ds) + "}"
+        net_d = "{" + ", ".join(ex(x) for x in ds) + "}"
+        if side == "out":
+            vin, din, vq, dq = edits[v], raw_d, ex(v), net_d
+        else:
+            vin, din, vq, dq = ex(v), net_d, edits[v], raw_d
+        decl.append(f"  wire {t}_busy, {t}_vbusy, {t}_cbusy;")
+        cells.append(f"  kvhw_vp #(.W({W}), .D({D})) u_{t}_f (.clk({clk}), .rst_n({rst}), .v({vin}), .d({din}), "
+                     f".qv({vq}), .q({dq}), .busy({t}_vbusy));")
+        if cr:
+            w = f"{t}__{cr}"
+            decl.append(f"  wire {w};")
+            edits[cr] = w
+            cin, cq = (ex(cr), w) if side == "out" else (w, ex(cr))
+            cells.append(f"  kvhw_cp #(.D({DC})) u_{t}_c (.clk({clk}), .rst_n({rst}), .p({cin}), .q({cq}), .busy({t}_cbusy));")
+        else:
+            cells.append(f"  assign {t}_cbusy = 1'b0;")
+        cells.append(f"  assign {t}_busy = {t}_vbusy || {t}_cbusy;")
+        for p in sorted(edits, key=lambda p: -conns[p].start(2)):
+            m = conns[p]
+            out = out[:a + m.start(2)] + edits[p] + out[a + m.end(2):]
+        quiet = []
+        for q in it.get("quiet", []):
+            out = edit_assign(out, q["assign"], q["net"], f"({q['net']}|| {t}_busy)")
+            quiet.append(q["assign"])
+        rows.append(dict(kind="channel", name=name, inst=inst, port=v, side=side, data=ds, credit=cr, width=W, cycles=D,
+                         credit_cycles=DC if cr else 0, clk=clk, rst=rst.strip(), quiet=quiet))
     return out, decl, cells, rows
 
 
@@ -627,35 +775,36 @@ def generate_text(src, wrappers, spec):
             edits.append((a + m.start(2), a + m.end(2), wire))
             rows.append(dict(kind=kind, inst=inst, module=mod, port=p, dir=d, width=w, cycles=D, clk=clk, net=expr,
                              cell=f"u_{wire}"))
-    if not rows and not spec.get("fifo_pipes") and not spec.get("reset_relays"):
+    if not rows and not spec.get("fifo_pipes") and not spec.get("reset_relays") and not spec.get("channels"):
         raise GenError("empty spec")
     out = src
     for s, e, wire in sorted(edits, reverse=True):
         out = out[:s] + wire + out[e:]
     out, fdecl, fcells, fmods, frows = fifo_pipes(out, load, spec.get("fifo_pipes", []))
     out, rdecl, rcells, rrows = reset_relays(out, load, spec.get("reset_relays", []))
+    out, cdecl, ccells, crows = channels(out, load, spec.get("channels", []))
     nst = sum(r["kind"] == "station" for r in rows)
     nlk = sum(r["kind"] == "latch" for r in rows)
     nis = sum(r["kind"] == "input_station" for r in rows)
-    mods = MODS + ("".join(fmods) + FIFO_MOD if frows else "") + (RELAY_MOD if rrows else "")
+    mods = MODS + ("".join(fmods) + FIFO_MOD if frows else "") + (RELAY_MOD if rrows else "") + (CHAN_MOD if crows else "")
     # declarations go before the first use (module body start), cells before endmodule
-    if fdecl or rdecl:
+    if fdecl or rdecl or cdecl:
         at = out.index("\n  wire ") + 1
-        out = out[:at] + "  // KVT-HUBWI stage / relay nets\n" + "\n".join(fdecl + rdecl) + "\n" + out[at:]
+        out = out[:at] + "  // KVT-HUBWI stage / relay nets\n" + "\n".join(fdecl + rdecl + cdecl) + "\n" + out[at:]
     end = out.rindex("endmodule")
     out = (out[:end] + f"{MARK} {len(rows)} ports ({nst} stationed, {nlk} latched, {nis} input-stationed)\n"
-           + "\n".join(decl + cells + fcells + rcells) + "\n" + out[end:])
+           + "\n".join(decl + cells + fcells + rcells + ccells) + "\n" + out[end:])
     nrows = []
     if spec.get("net_reset_relays"):
         out, nrows = net_reset_relays(out, spec["net_reset_relays"])
         if not rrows:
             mods += RELAY_MOD
     out = out.rstrip("\n") + "\n" + mods
-    rows = rows + frows + rrows + nrows
+    rows = rows + frows + rrows + crows + nrows
     rec = dict(schema="kv-hubwi.parent_stations.v1", spec=spec,
                source_sha256=hashlib.sha256(src.encode()).hexdigest(),
                parent_sha256=hashlib.sha256(out.encode()).hexdigest(), rows=rows,
-               declared_cycles={f"{r['inst']}.{r['port']}": r["cycles"] for r in rows if r["kind"] in ("station", "input_station")})
+               declared_cycles={f"{r['inst']}.{r['port']}": r["cycles"] for r in rows if r["kind"] in ("station", "input_station", "channel")})
     return out, rec
 
 

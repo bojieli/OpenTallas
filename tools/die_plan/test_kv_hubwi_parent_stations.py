@@ -203,3 +203,70 @@ def test_net_reset_relay_moves_every_load_and_fails_closed():
         ps.net_reset_relays(src, [dict(net="\\nope.reset_pipe [1]", clk="clk", stages=3)])
     with pytest.raises(ps.GenError):
         ps.net_reset_relays(src, [dict(net=net, clk="clk", stages=1)])
+
+
+# ---- KV-RTL 12-08: channels and longer FIFO chains --------------------------------------------------------------------
+CHWRAP = """module qkd_hr_c (ck, rn, o_v, o_d, o_cr);
+    input  wire ck;
+    input  wire [0:0] rn;
+    output wire [0:0] o_v;
+    output wire [7:0] o_d;
+    input  wire [0:0] o_cr;
+endmodule
+"""
+CHPARENT = """module top (ck_a, rn, x);
+  wire _1_;
+  wire v;
+  wire [7:0] d;
+  wire cr;
+  assign _1_ = ! v;
+  qkd_hr_c host__qkd_hr_c (
+    .ck(ck_a),
+    .o_cr(cr),
+    .o_d(d),
+    .o_v(v),
+    .rn(rn)
+  );
+endmodule
+"""
+
+
+def _ch(**kw):
+    c = dict(name="a", inst="host__qkd_hr_c", side="out", v="o_v", d=["o_d"], cr="o_cr", rst="rn", stages=2,
+             quiet=[dict(assign="_1_", net="v")])
+    c.update(kw)
+    return {"channels": [c]}
+
+
+def test_channel_out():
+    out, rec = ps.generate_text(CHPARENT, {"qkd_hr_c": CHWRAP}, _ch())
+    assert ".o_v(kvhw_ch_a__o_v)" in out and ".o_cr(kvhw_ch_a__o_cr)" in out
+    assert (".v(kvhw_ch_a__o_v), .d({kvhw_ch_a__o_d}), .qv(v), .q({d})" in out)
+    assert "u_kvhw_ch_a_c (.clk(ck_a), .rst_n(rn ), .p(cr), .q(kvhw_ch_a__o_cr)" in out
+    assert "assign _1_ = ! (v|| kvhw_ch_a_busy);" in out and "module kvhw_vp" in out
+    assert rec["declared_cycles"] == {"host__qkd_hr_c.o_v": 2}
+
+
+@pytest.mark.parametrize("kw,why", [
+    (dict(side="in"), "not an input"),
+    (dict(stages=0), "stages >= 1"),
+    (dict(v="o_d"), "one bit"),
+    (dict(rst="o_v"), "no reset"),
+    (dict(cr="nope"), "missing"),
+])
+def test_channel_fail_closed(kw, why):
+    with pytest.raises(ps.GenError, match=why):
+        ps.generate_text(CHPARENT, {"qkd_hr_c": CHWRAP}, _ch(**kw))
+
+
+@pytest.mark.skipif(not (HUB / "parent_stations_spec_kvrtl.json").exists(), reason="hub_Wi parent not in this checkout's cone")
+def test_hubwi_kvrtl_spec_generates_and_default_unchanged():
+    load = lambda m: (HUB / "wrappers_s" / m / f"{m}.sv").read_text()
+    src = (HUB / "parent_src.sv").read_text()
+    base = json.loads((HUB / "parent_stations_spec.json").read_text())
+    assert ps.generate_text(src, load, base)[0] == (HUB / "parent.sv").read_text()
+    opt = json.loads((HUB / "parent_stations_spec_kvrtl.json").read_text())
+    out, rec = ps.generate_text(src, load, opt)
+    kinds = [r["kind"] for r in rec["rows"]]
+    assert kinds.count("channel") == 13 and kinds.count("fifo_pipe") == 4
+    assert "u_kvhw_fpr_hx_a3" in out and "u_kvhw_fpw_ox_s1" in out
