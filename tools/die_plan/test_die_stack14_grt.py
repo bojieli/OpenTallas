@@ -20,3 +20,13 @@ def test_missing_line_fails_closed():
 def test_m9_signal_form_accepted():
     out = G.convert(COMBO.replace("-signal M4-M7", "-signal M4-M9"), KIT_TRACKS)
     assert G.LAYERS_NEW in out and "-clock M8-M9" not in out
+
+
+def test_reset_on_top_and_m8_m9_free():
+    import re
+    out = G.convert(COMBO.replace(G.LAST_ADJ, "set_global_routing_layer_adjustment M8 0.4\n" + G.LAST_ADJ), KIT_TRACKS)
+    assert out.index("OT_RESET_ON_TOP") < out.index("\nglobal_route")
+    assert "adjustment M8 0\n" in out and "adjustment M9 0\n" in out and "M9 0.4" not in out
+    rx = re.compile(G.RESET_NET_RE)
+    assert all(rx.search(n) for n in ("rst_n", "rstw_ctl_rst_o_0", "arst_n", "x_rst_o_2"))
+    assert not any(rx.search(n) for n in ("ck_n12", "first_i", "burst_len_0", "w_coll_s__crec_rx_s1__0"))
