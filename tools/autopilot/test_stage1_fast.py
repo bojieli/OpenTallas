@@ -55,5 +55,8 @@ def test_guard_runs_in_tcl(tmp_path):
     src = "source %s\n" % (k / "tap_balance.tcl")
     assert "STAGE1-FAST skip" in run("", src) and "FULL_" not in run("set ::env(OT_S1) 1\n", src)
     assert "FULL_tap_balance" in run('set ::env(OT_S1) ""\n', src)
+    tb = "source %s\nputs AFTER\n" % (k / "tapbal_grt.tcl")
+    assert "AFTER" not in run("", tb) and "FULL_" not in run("", tb)
+    assert "exit 0\n}" in (k / "tapbal_grt.tcl").read_text()
     pg = "source %s\not_pg_macro_reach %%s %s\n" % (k / "pg_macro_reach.tcl", k)
     assert "FULL_floorplan" in run("", pg % "floorplan") and "FULL_" not in run("", pg % "place")

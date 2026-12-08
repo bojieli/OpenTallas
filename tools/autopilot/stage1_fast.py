@@ -44,6 +44,7 @@ HOOKS = {
     "tapbal_grt.tcl": ("grt", "", "balance"),
     "tap_balance_grt.tcl": ("grt", "", "balance"),
 }
+SCRIPTS = ("tapbal_grt.tcl",)     # run as the openroad script itself (make run RUN_SCRIPT=): top-level `return` is an error there
 KEEP_BALANCE_RE = re.compile(r"^(dp_)?(col_h|ot_s81_spine)")
 STAGE_DB = {"place": ("3_5_place_dp.odb", "3_place.odb"), "cts": ("4_cts.odb", "4_1_cts.odb"), "grt": ("5_1_grt.odb",), "route": ("5_2_route.odb", "5_route.odb")}
 
@@ -63,8 +64,9 @@ def current_step(kit):
 
 
 def guard(name, stub):
-    return "%s (tools/autopilot/stage1_fast.py)\nif {%s} {\n  puts \"STAGE1-FAST skip %s t=[clock seconds]\"\n%s  return\n}\n%s\n" % (
-        BEGIN, ON, name, "  %s\n" % stub if stub else "", END)
+    leave = "exit 0" if name in SCRIPTS else "return"
+    return "%s (tools/autopilot/stage1_fast.py)\nif {%s} {\n  puts \"STAGE1-FAST skip %s t=[clock seconds]\"\n%s  %s\n}\n%s\n" % (
+        BEGIN, ON, name, "  %s\n" % stub if stub else "", leave, END)
 
 
 def rewrite(path, text):
