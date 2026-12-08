@@ -98998,3 +98998,4 @@ FAILED [AUTOPILOT b862ffd45b28] 2026-12-07 18:09:31 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 18:13 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t67 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t67.attempt_4.epyc9.1796695690
 - 2026-12-07 18:13 PST [S81-DISPATCH cong] epyc10 ot_s81sl_leaf__t2 attempt_3: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t2.attempt_3.epyc10.1796695744
 - 2026-12-07 18:13 PST ALERT NO-ADVANCE s81: 2 item(s) with 2+ attempts in 6 h ending on the same failing stage with an unchanged input digest (serdes__t16 x3@kit_rtl, ot_s81sl_leaf__t32 x2@place)
+- 2026-12-07 18:13 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t38 attempt_8: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t38.attempt_8.epyc13.1796695551
