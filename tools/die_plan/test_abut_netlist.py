@@ -164,3 +164,20 @@ def test_start_anchor_is_moved_off_a_block_pin_and_not_compared_with_the_bound_t
     bound = AN.Top("module b (pst); input pst; m_A a (.arst_n(pst)); endmodule")
     rep = AN.check(inst, macros, route, bound)
     assert rep["verdict"] == "PASS" and rep["route_anchors_not_in_bound"] == 1
+
+
+def test_reset_parent_difference_is_advisory_only_for_reset_pins(monkeypatch):
+    import pytest
+    monkeypatch.delenv("OT_LATENCY_STRICT", raising=False)
+    rep = dict(verdict="FAIL", mismatches={"route_pair_not_one_bound_net": 1},
+               mismatch_examples={"route_pair_not_one_bound_net": [["a.arst_n", "b.rst_o_0[0]", "x", "None"]]})
+    assert AN.require(rep) is rep
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")
+    with pytest.raises(AN.AbutMismatch):
+        AN.require(rep)
+    monkeypatch.delenv("OT_LATENCY_STRICT")
+    for bad in (dict(rep, mismatch_examples={"route_pair_not_one_bound_net": [["a.d_i[0]", "b.d_o[0]", "x", "None"]]}),
+                dict(rep, mismatches={"route_pair_not_one_bound_net": 1, "touching_not_one_route_net": 1})):
+        bad.setdefault("mismatch_examples", {}).setdefault("touching_not_one_route_net", [["a.arst_n", "b.rst_o_0", "x", "y"]])
+        with pytest.raises(AN.AbutMismatch):
+            AN.require(bad)

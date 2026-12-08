@@ -17,6 +17,7 @@ die_trial's `abut` route netlist form calls check() on every kit it writes: a to
 import argparse
 import collections
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -496,7 +497,25 @@ def check_kit(kit, route_text=None, bound_text=None, extra_place=None):
     return check(inst, macros, route, Top(bound_text) if bound_text is not None else None)
 
 
+_RESET_PIN = re.compile(r"\.(arst_n|rst_n|rst_o_\d+|start_i|start_o_\d+)(\[\d+\])?$")
+
+
+def reset_parent_only(rep):
+    """True when the only mismatch is the die reset / start wavefront taking another parent than the bound top (every
+    listed pin is a reset or start pin of a route net).  No pins touch: not a short; release order is a latency matter
+    (advisory, OWNER 12-06).  The mismatch stays in netlist_report.json."""
+    bad = rep.get("mismatches") or {}
+    if set(bad) != {"route_pair_not_one_bound_net"}:
+        return False
+    ex = rep["mismatch_examples"]["route_pair_not_one_bound_net"]
+    return len(ex) == bad["route_pair_not_one_bound_net"] and all(
+        _RESET_PIN.search(e[0]) and _RESET_PIN.search(e[1]) for e in ex)
+
+
 def require(rep):
+    if rep["verdict"] != "PASS" and reset_parent_only(rep) and not os.environ.get("OT_LATENCY_STRICT"):
+        print(f"ABUT_ADVISORY reset/start wavefront parent differs from the bound top: {rep['mismatches']}", flush=True)
+        return rep
     if rep["verdict"] != "PASS":
         lines = [f"{k}: {n} pairs, e.g. " + "; ".join(" | ".join(e[:4]) for e in rep["mismatch_examples"][k][:5])
                  for k, n in rep["mismatches"].items()]
