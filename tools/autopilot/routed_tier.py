@@ -197,7 +197,9 @@ def pin_metal_missing(rec):
         macros = int(pg.get("macros") or 0)
     except (TypeError, ValueError):
         macros = 0
-    ss = rec.get("short_scan") if isinstance(rec.get("short_scan"), dict) else {}
+    # a stage-1 record keeps the scan under checks (checks.short_scan); reading only the top level refused every such macro unit (12-08)
+    ss = (rec.get("checks") or {}).get("short_scan") or rec.get("short_scan")
+    ss = ss if isinstance(ss, dict) else {}
     if macros > 0 and str(rec.get("generated") or "")[:19] >= PIN_METAL_SINCE and ss.get("macro_pin_landing") is None:
         return "macro unit recorded without the pin-metal check result (sign-off tools older than 12-08 14:35Z): record again"
     return None
