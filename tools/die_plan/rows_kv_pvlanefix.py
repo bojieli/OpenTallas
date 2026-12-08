@@ -6,6 +6,7 @@ reach through a pv slot get their pv slot registers (with their bit-site row) re
 after it, like after any row that moves stations."""
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -147,6 +148,7 @@ def main(argv=None):
     ap.add_argument("plan_in")
     ap.add_argument("plan_out")
     ap.add_argument("--tools", help="die_plan tools directory (default: this file's directory)")
+    ap.add_argument("--repo", default=os.environ.get("OT_REPO_ROOT", "."), help="tree holding lefs and sink bins")
     a = ap.parse_args(argv)
     sys.path.insert(0, str(Path(a.tools or Path(__file__).resolve().parent)))
     import schema as SC
@@ -154,6 +156,7 @@ def main(argv=None):
     from die_hop_scan import first_internal_hops, pin_table
     src = Path(a.plan_in)
     raw = json.loads(src.read_text())
+    R.require_inputs(src, raw, [t for t in raw["partition_types"] if t.startswith("kv3_pv")], a.repo)
     P = SC.Plan(raw, src)
     reach = float(P.reach)
     tables = {}

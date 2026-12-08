@@ -896,6 +896,8 @@ SCHEMA = {
                                 "bit_site_cell_um": {"type": "array", "minItems": 2, "maxItems": 2,
                                                      "items": {"type": "number", "exclusiveMinimum": 0}}}}},
                         "sink_bins_file": {"type": "string"},
+                        # KV-AREA-PVTILE: a row re-arranged the hard cores; landing_remap moves the old tap table with them.
+                        "tap_follow_cores": {"type": "boolean"},
                         # Geometry/model PREP from complete native net/FF census. No periods or clock waivers.
                         "native_domains": {"type": "object", "additionalProperties": False,
                             "required": ["schema","census_file","source_odb_sha256","core_root","macro_pins"],

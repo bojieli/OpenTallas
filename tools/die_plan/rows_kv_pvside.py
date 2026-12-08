@@ -690,6 +690,7 @@ def main(argv=None):
     ap.add_argument("--bins-dir")
     ap.add_argument("--add-regs", default="12")
     ap.add_argument("--bind-rtl", help="rtl/ directory of the bind of record: adds stations on face-to-face pass-through outputs")
+    ap.add_argument("--tap-base", help="landing-remap base plan (frame-shifted as normalize uses it): check every named tap has a successor")
     ap.add_argument("--selpipe", help="KV-PV SELPIPE qkd_pv16_vport_b.sv to install into the (private) --repo fork")
     ap.add_argument("--set", action="append", default=[], help="extra street_rule --set KEY=VALUE")
     ap.add_argument("--tools", help="die_plan tools directory holding street_rule.py (default: this file's directory)")
@@ -703,6 +704,7 @@ def main(argv=None):
     install(SR, {})
     raw = json.loads(Path(a.plan_in).read_text())
     types = a.types or ",".join(t for t in raw["partition_types"] if t.startswith("kv3_pv"))
+    require_inputs(a.plan_in, raw, types.split(","), a.repo, a.bind_rtl)
     filled = fill_windows(raw, types.split(","))
     plan_filled = str(Path(a.plan_in).resolve()) + ".filled.json"
     Path(plan_filled).write_text(json.dumps(raw))
@@ -723,6 +725,19 @@ def main(argv=None):
             f.pop(key, None)
     Path(a.plan_out).write_text(json.dumps(Q, indent=1) + "\n")
     finish(a.plan_in, a.plan_out, a.event, types.split(","), a.repo, a.bind_rtl)
+    if a.tap_base:
+        import frame_shift as FS
+        import landing_remap as LM
+        import schema as SC
+        Q = json.loads(Path(a.plan_out).read_text())
+        B = FS.shifted_base(json.loads(Path(a.tap_base).read_text()), Q, str(Path(a.tap_base).resolve()))
+        here = Path(a.plan_out).resolve().parent / "die_plan.json"
+        PB, PQ = SC.Plan(B, here), SC.Plan(Q, here)
+        for r in json.loads(Path(a.event).read_text())["rows"]:
+            n = r["type"]
+            if r.get("applied") and LM.tap_refs(Q["partition_types"][n]):
+                k = tap_follow_check(LM, B["partition_types"][n], Q["partition_types"][n], LM.tap_groups(PB, n), LM.tap_groups(PQ, n))
+                print("PVSIDE tap-follow", n, "names", k, flush=True)
     return rc
 
 
@@ -1055,6 +1070,59 @@ def die_obstacles(t, placement):
     return out
 
 
+def require_inputs(plan_in, raw, types, repo, bind_rtl=None):
+    """KV-AREA-SYSIO audit 12-08: without the files beside the plan the pipeline fell back silently (rc 0, a different result:
+    v12e 2,199 chains / 7,846 regs in a bare dir against 2,203 / 7,931 in plan_of_record).  Fail and list every missing input."""
+    here, repo = Path(plan_in).resolve().parent, Path(repo).resolve()
+    miss = set()
+    if not any((here / n).is_file() for n in ("core_conns.json", "core_conns.json.gz")):
+        miss.add(f"core_conns.json[.gz] beside the plan ({here})")
+    for tn in types:
+        t = raw["partition_types"].get(tn) or {}
+        for h in t.get("hard_cores") or []:
+            if h.get("pins_file") and not (here / h["pins_file"]).is_file():
+                miss.add(f"pins_file beside the plan: {h['pins_file']}")
+            if h.get("lef") and not any((d / h["lef"]).is_file() for d in (repo, here)):
+                miss.add(f"lef under --repo: {h['lef']}")
+        bins = (t.get("clock") or {}).get("sink_bins_file")
+        if bins and not any((d / bins).is_file() for d in (repo, here)):
+            miss.add(f"sink_bins_file: {bins}")
+    if bind_rtl and not Path(bind_rtl).is_dir():
+        miss.add(f"--bind-rtl directory: {bind_rtl}")
+    if miss:
+        raise SystemExit(f"PVSIDE: {len(miss)} input(s) missing, refusing to run (put the plan in plan_of_record):\n  "
+                         + "\n  ".join(sorted(miss)))
+
+
+def declare_tap_follow(t0, t1):
+    """the declared image of a tap named by its old site: when this row moved cores of the type, the tap references (forwarded-clock
+    source_clock_tap etc., any key) follow the cores their sinks stand on (landing_remap.follow_core_moves).  -> True when set"""
+    old = {h["inst"]: (list(h["origin_um"]), h.get("orient", "R0")) for h in t0.get("hard_cores") or []}
+    moved = any(h["inst"] in old and old[h["inst"]] != (list(h["origin_um"]), h.get("orient", "R0")) for h in t1.get("hard_cores") or [])
+    if moved and t1.get("clock") is not None:
+        t1["clock"]["tap_follow_cores"] = True
+        return True
+    return False
+
+
+def tap_follow_check(LM, t_base, t_new, g_base, g_new):
+    """self-check: every tap the type names must have a successor once the tap table is moved with the cores; raises when a named
+    tap's sinks moved and no declared image exists.  -> number of distinct names checked"""
+    need = {c[k] for c, k in LM.tap_refs(t_new)}
+    ck = t_new.get("clock") or {}
+    if not need or ck.get("tap_mode") != "density":
+        return 0
+    added = {a.get("name") for a in ck.get("added_taps") or [] if isinstance(a, dict)}
+    fresh = {n for n in need if n not in g_base and n in g_new and n in added}
+    unknown = sorted(need - fresh - set(g_base))
+    if unknown:
+        raise LM.RemapError(f"tap reference(s) {unknown[:8]} are not in the base tap table")
+    if ck.get("tap_follow_cores"):
+        g_base = LM.follow_core_moves(g_base, t_base, t_new, g_new)
+    LM.match_taps(g_base, g_new, float(ck.get("tap_radius_um", 200.0)), need=need - fresh)
+    return len(need)
+
+
 def finish(plan_in, plan_out, event, types, repo, bind_rtl=None):
     """after the legalize pipeline: die clock islands / reserved die sites stay at their die positions unless a macro now stands
     there (count under a macro must be 0), and the per-type audit is written beside the event record"""
@@ -1096,6 +1164,7 @@ def finish(plan_in, plan_out, event, types, repo, bind_rtl=None):
             taps = None
             rep.setdefault("_tap_grid_errors", {})[n] = str(e)[:300]
         au = audit(t0, t1, taps)
+        au["tap_follow_cores"] = declare_tap_follow(t0, t1)
         au["collector_pins_kept"], au["ft_stages_cleared"] = pins_kept, cells_moved
         au["selpipe_define"] = bool(selpipe)
         au["ft_sites_snapped"], au["ft_sites"] = snapped

@@ -188,3 +188,65 @@ def test_die_obstacles_include_plan_boxes():
     ob = R.die_obstacles(t, [[2609.664, 604.8, 2782.464, 777.6]])
     spot = [2606.8, 664.74, 2609.5, 665.55]
     assert not R._hit(spot, ob[0]) and any(R._hit(spot, b) for b in ob) and len(ob) == 3
+
+
+def _plan_dir(tmp_path):
+    import json
+    por, repo = tmp_path / "por", tmp_path / "repo"
+    (por / "cores").mkdir(parents=True)
+    (repo / "lef").mkdir(parents=True)
+    t = dict(hard_cores=[dict(inst="p", pins_file="cores/p_pins.json", lef="lef/p.lef")], clock=dict(sink_bins_file="lef/bins.json"))
+    raw = dict(partition_types={"kv3_pv_x": t})
+    for f in (por / "core_conns.json", por / "cores/p_pins.json", repo / "lef/p.lef", repo / "lef/bins.json"):
+        f.write_text("{}")
+    (por / "plan.json").write_text(json.dumps(raw))
+    return por, repo, raw
+
+
+def test_inputs_present(tmp_path):
+    por, repo, raw = _plan_dir(tmp_path)
+    R.require_inputs(por / "plan.json", raw, ["kv3_pv_x"], repo)
+
+
+def test_bare_dir_fails_and_lists_inputs(tmp_path):
+    por, repo, raw = _plan_dir(tmp_path)
+    bare = tmp_path / "bare"
+    bare.mkdir()
+    (bare / "plan.json").write_text((por / "plan.json").read_text())
+    with pytest.raises(SystemExit) as e:
+        R.main([str(bare / "plan.json"), str(bare / "out.json"), str(bare / "ev.json"), "--repo", str(repo), "--types", "kv3_pv_x",
+                "--tools", str(_tools())])
+    assert "core_conns" in str(e.value) and "cores/p_pins.json" in str(e.value)
+    assert not (bare / "out.json").exists() and not (bare / "plan.json.filled.json").exists()
+    import rows_kv_pvlanefix as LF
+    with pytest.raises(SystemExit) as e:
+        LF.main([str(bare / "plan.json"), str(bare / "out.json"), "--repo", str(repo), "--tools", str(_tools())])
+    assert "core_conns" in str(e.value)
+
+
+def _tools():
+    import os
+    return os.environ.get("OT_KVS_TOOLS") or Path(__file__).resolve().parent
+
+
+def test_declare_tap_follow():
+    t0 = dict(hard_cores=[dict(inst="p", origin_um=[0, 0])], clock={})
+    t1 = dict(hard_cores=[dict(inst="p", origin_um=[0, 0])], clock={})
+    assert not R.declare_tap_follow(t0, t1) and "tap_follow_cores" not in t1["clock"]
+    t1["hard_cores"][0]["origin_um"] = [100, 0]
+    assert R.declare_tap_follow(t0, t1) and t1["clock"]["tap_follow_cores"]
+
+
+def test_tap_follow_check_fails_without_declared_image():
+    sys.path.insert(0, str(_tools()))
+    import landing_remap as LM
+    core = lambda x, y: dict(inst="p", origin_um=[x, y], outline_um=[380.16, 190.08], orient="MY")
+    t0 = dict(hard_cores=[core(14.736, 803.52)])
+    pins = [dict(source_clock_tap="clk_t73")]
+    t1 = dict(hard_cores=[core(95.04, 1019.52)], clock=dict(tap_mode="density", tap_radius_um=200.0, landing_contract=dict(pins=pins)))
+    g0 = {"clk_t73": ((178.208, 794.848), frozenset({(167.4, 804.6), (178.2, 793.8), (178.2, 804.6)}))}
+    g1 = {"clk_t73": ((258.5, 1214.6), frozenset({(1.0, 1.0)}))}
+    with pytest.raises(LM.RemapError):
+        R.tap_follow_check(LM, t0, t1, g0, g1)
+    t1["clock"]["tap_follow_cores"] = True
+    assert R.tap_follow_check(LM, t0, t1, g0, g1) == 1

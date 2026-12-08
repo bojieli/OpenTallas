@@ -2944,6 +2944,9 @@
        "sink_bins_file": {
         "type": "string"
        },
+       "tap_follow_cores": {
+        "type": "boolean"
+       },
        "native_domains": {
         "type": "object",
         "additionalProperties": false,

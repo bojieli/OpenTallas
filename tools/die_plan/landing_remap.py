@@ -116,6 +116,48 @@ def match_taps(old, new, tol_um, need=None):
     return out
 
 
+def follow_core_moves(groups, t_old, t_new, new_groups=None, halo=6.0):
+    """KV-AREA-PVTILE 12-08, opt-in clock.tap_follow_cores (a row that re-arranges the hard cores of a type): the OLD tap table seen
+    after the type's own core moves.  A sink on (within halo of) a core moves rigidly with it (mirrors included); a tap moves by the
+    mean move of its core-borne sinks when they are at least half of them.  tap_radius_um is a sink-to-tap radius, so a moved tap is
+    then measured from whichever of its moved position or moved sinks is closest to a NEW tap (new_groups)."""
+    new = {h.get("inst"): h for h in t_new.get("hard_cores") or []}
+    moves = []
+    for h in t_old.get("hard_cores") or []:
+        q = new.get(h.get("inst"))
+        if q is None:
+            continue
+        (x, y), (w, hh) = h["origin_um"], h["outline_um"]
+        o0, o1 = h.get("orient", "R0"), q.get("orient", "R0")
+        fx = (o0 in ("MY", "R180")) != (o1 in ("MY", "R180"))
+        fy = (o0 in ("MX", "R180")) != (o1 in ("MX", "R180"))
+        moves.append((x, y, w, hh, q["origin_um"][0], q["origin_um"][1], fx, fy))
+
+    def image(p):
+        best = None
+        for x, y, w, h, nx, ny, fx, fy in moves:
+            d = max(x - p[0], p[0] - x - w, 0.0) + max(y - p[1], p[1] - y - h, 0.0)
+            if d <= halo and (best is None or d < best[0]):
+                u, v = p[0] - x, p[1] - y
+                best = (d, (round(nx + (w - u if fx else u), 2), round(ny + (h - v if fy else v), 2)))
+        return best[1] if best else None
+    out = {}
+    for name, (xy, sinks) in groups.items():
+        img, shift, borne = [], [], []
+        for p in sinks:
+            q = image(p)
+            img.append(q or p)
+            if q:
+                shift.append((q[0] - p[0], q[1] - p[1]))
+                borne.append(q)
+        if shift and 2 * len(shift) >= len(sinks) and any(abs(a) + abs(b) > 0.05 for a, b in shift):
+            xy = (xy[0] + sum(v[0] for v in shift) / len(shift), xy[1] + sum(v[1] for v in shift) / len(shift))
+            if new_groups:
+                xy = min([xy] + sorted(borne), key=lambda c: min(_d(c, v[0]) for v in new_groups.values()))
+        out[name] = (xy, frozenset(img))
+    return out
+
+
 def remap_type_taps(tn, t_new, mapping):
     """rewrite the tap references of t_new through mapping (old name -> (new, ..)); -> receipt rows"""
     rows = []
@@ -706,12 +748,18 @@ def _remap_plan(old_raw, new_raw, root, plan_dir, types=None, keep_anchor=False,
             continue
         g_old, g_new = groups_fn(old_raw, tn), groups_fn(new_raw, tn)
         need = {c[k] for c, k in tap_refs(t_new)}
+        if ck.get("tap_follow_cores"):
+            g_old = follow_core_moves(g_old, old_raw["partition_types"][tn], t_new, g_new)
+            rec.setdefault("tap_follow_cores", []).append(tn)
         # LANDREMAP-FRESHTAP-1125 (KV A5t8 normalize rc 3, kv3_sys_SD clk_t11): a reference to a tap that the NEW plan adds
         # itself (clock.added_taps, a name absent from the OLD tap table, present in the NEW one) was written by the row
         # against the new tap: keep it as is.  Any other unknown name still fails closed (remap_type_taps).
         added = {a.get("name") for a in ck.get("added_taps") or [] if isinstance(a, dict)}
         fresh = sorted(n for n in need if n not in g_old and n in g_new and n in added)
-        m = match_taps(g_old, g_new, float(ck.get("tap_radius_um", 200.0)), need=need - set(fresh))
+        try:  # KVC1-NAME: name the type
+            m = match_taps(g_old, g_new, float(ck.get("tap_radius_um", 200.0)), need=need - set(fresh))
+        except RemapError as e:
+            raise RemapError(f"{tn}: {e}") from e
         for n in fresh:
             m.setdefault(n, (n, 0.0, 0))
         if fresh:
