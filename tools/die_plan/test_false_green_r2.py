@@ -104,7 +104,7 @@ def test_pre_main_verdict_unchecked_exit_1(tmp_path, monkeypatch, capsys):
     p = tmp_path / "plan.json"
     p.write_text(json.dumps(head_plan()))
     monkeypatch.setattr(PGP, "check", lambda *a, **k: PGP.promote_crashes(["WARN MONLEG-REACH-UNCHECKED KeyError: 'index'"], env={}))
-    monkeypatch.setattr(PGP, "lane_slot", lambda tree: None)
+    monkeypatch.setattr(PGP, "lane_slot", lambda tree, **_kw: None)
     monkeypatch.setenv("OT_PRE_RECORD", "off")
     out = tmp_path / "pre.json"
     rc = PGP.main(["check", "--tree", str(tmp_path), "--plan", str(p), "--json", str(out), "--quiet"])
@@ -201,7 +201,7 @@ def test_pre_reset_receipt_is_a_list_line_not_a_fail(tmp_path, monkeypatch, caps
     pc.write_text(json.dumps(cur))
     rcp.write_text(json.dumps({"types": RF.forms(base)}))
     monkeypatch.setattr(PGP, "check", lambda *a, **k: [])
-    monkeypatch.setattr(PGP, "lane_slot", lambda tree: None)
+    monkeypatch.setattr(PGP, "lane_slot", lambda tree, **_kw: None)
     monkeypatch.setenv("OT_PRE_RECORD", "off")
     out = tmp_path / "pre.json"
     rc = PGP.main(["check", "--tree", str(tmp_path), "--plan", str(pc), "--json", str(out), "--reset-receipts", str(rcp)])

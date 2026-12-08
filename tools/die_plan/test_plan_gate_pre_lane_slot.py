@@ -38,3 +38,32 @@ def test_idle_host_and_cap_zero_are_never_gated(tmp_path):
     assert P.lane_slot(str(t), env(tmp_path, OT_PRE_LOAD_X="100000")) is None
     assert P.lane_slot(str(t), env(tmp_path, OT_PRE_LANE_CAP="0")) is None
     assert not P._LANE_SLOT
+
+
+def test_cli_check_releases_slot_on_return(tmp_path, monkeypatch):
+    tree = tmp_path / "claude" / "lane"
+    tree.mkdir(parents=True)
+    plan = tree / "plan.json"
+    plan.write_text("{}")
+    settings = env(tmp_path)
+    for key, value in settings.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setenv("OT_PRE_RECORD", "off")
+
+    def check(*args, **kwargs):
+        assert P.lane_slot(str(tree), settings, io.StringIO()) is None
+        return []
+
+    monkeypatch.setattr(P, "check", check)
+    argv = ["check", "--tree", str(tree), "--plan", str(plan)]
+    assert P.main(argv) == 0
+    assert P.main(argv) == 0
+
+    def invalid_check(*args, **kwargs):
+        raise ValueError("invalid fixture plan")
+
+    monkeypatch.setattr(P, "check", invalid_check)
+    assert P.main(argv) == 2
+    held = []
+    assert P.lane_slot(str(tree), settings, fds=held) == 0
+    os.close(held[0])

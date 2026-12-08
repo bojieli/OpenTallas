@@ -4220,11 +4220,11 @@ def advisory_lines(tree, plan, asbuilt=None, baseline=None, scope=None, reset_pl
 _LANE_SLOT = []
 
 
-def lane_slot(tree, env=None, out=None):
+def lane_slot(tree, env=None, out=None, fds=None):
     """FLEET-OPS 11-25 (epyc12 load 293 on 96 cores: 35 concurrent PRE checks, 153 processes, 18 from one lane): while the HOST is overloaded
     (load1 > $OT_PRE_LOAD_X (1.5) x cores) at most $OT_PRE_LANE_CAP (3, 0 = off) PRE checks of one lane (the claude/<lane> dir of the tree) run on this host at once;
     the others wait for a flock slot in $OT_PRE_SLOT_DIR (/tmp/ot-pre-slots) for at most $OT_PRE_LANE_WAIT_S (900 s), then run anyway (never starved).
-    The flock dies with the process, so a killed check frees its slot.  An idle host is never gated.  -> slot index, or None when not gated / not waited"""
+    The CLI holds its slot until the check returns. A killed process also frees its slot. An idle host is never gated.  -> slot index, or None when not gated / not waited"""
     import fcntl
     import time as _t
     env = os.environ if env is None else env
@@ -4246,7 +4246,7 @@ def lane_slot(tree, env=None, out=None):
                 fd = os.open(os.path.join(d, f"{re.sub(r'[^A-Za-z0-9_.-]', '_', lane)}.{i}"), os.O_RDWR | os.O_CREAT, 0o666)
                 try:
                     fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                    _LANE_SLOT.append(fd)
+                    (_LANE_SLOT if fds is None else fds).append(fd)
                     return i
                 except OSError:
                     os.close(fd)
@@ -4409,7 +4409,16 @@ def main(argv=None):
     tier = GP.tier_of(a.tier)
     if tier == "block":                              # explicit in the skip list, so the base cache key and the PRE record carry it
         a.skip = list(a.skip) + [c for c in GP.SKIP_IN_BLOCK if c not in a.skip]
-    lane_slot(a.tree)
+    held = []
+    lane_slot(a.tree, fds=held)
+    try:
+        return run_check(a)
+    finally:
+        for fd in held:
+            os.close(fd)
+
+
+def run_check(a):
     global _BASE_TREE
     _BASE_TREE = a.base_tree
     _t0 = time.time()
