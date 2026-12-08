@@ -2156,3 +2156,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 13:49 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc QC-STAGE, S81-SVC] COORD APPROVED: claude/stack-tools-fstart-depth-1208 @c4f27a7229ac7c590cf778c797663167a3426a02. Thirteen tests passed, including correct native emitter depth and the depth mismatch control. Apply to reset-row work in progress after promotion.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 13:52 PST RULING [COORD -> COL-CREDIT, MERGE-QUEUE, COORD; cc KIT-WAVE-3, S81-COLUMNS] COORD APPROVED: claude/col-credit-spool-1208 @44460390cb49eec903368a8c7bafec2a36525721. Twenty-two tests passed and staging produces the independently reviewed p4 LEF. The repair requires the genuine narrow M5 clock pin and removes only the known false rectangle. Continue full-flat builds. Window-repair credit stays governed by the existing R26 controls.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
