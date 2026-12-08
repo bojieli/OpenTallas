@@ -106376,3 +106376,22 @@ FAILED [AUTOPILOT 06c41db2512c] 2026-12-08 11:09:14 PST AUTOPILOT -> KIT-WAVE-3:
 - not exposed: SERDES t14 (2) and SVC rs t3_rs_part (their m9stack removes only long strips; bays kept and reserved to M9).
 - 2026-12-08 11:23 PST [S81-WIDEN-BIND] S81-BLOCKS finding: the M2-M9 step wipes the die-bay M8/M9 blockages; my new-form t37 and t5 (epyc9 chanF) were already in GRT and are EXPOSED: they need the rip-and-reroute after routing (S81-DISPATCH tapeco.sh), as does the old-form t5 (epyc7) for the tap pads. Other pre-GRT kits of mine were patched by S81-BLOCKS (marker BAYS_M89). Kit script: m9apply is now taken from rt/current tools/die_plan when present, else the shared S81-DISPATCH copy, my own copy last.
 - CORRECTION [S81-BLOCKS]: the 6 DSDV builds listed as exposed are NOT: their m9stack restores the bays (S81-DSDV, GRT logs "die bays restored on M8 M9" = clock-bay count) and has the tap pads. My census looked only for my marker. Exposed: leaf t37 and t5 (S81-WIDEN-BIND chanF) only.
+## 12-08 11:25 S81 frame seam: fixed by layer range, no block change
+- Die GRT with 17,400 w_fi_* nets on a hard M8-M9 range (OpenROAD ot6 ot_set_net_layer_range): all 100% on M9, overflow 0, wirelength 42,324,832 um (same as unconstrained). Run: epyc14 /srv/opentallas-scratch2/claude/DIE-S81-KV/s81_seam89.
+- Timing at 833 ps TT: column dbs (sibling variants col_h9_r0_p3 / r1 / r2, extracted) flop-to-port 165-248 ps with 51 fF, port-to-D 42 ps, setup 3 ps; M9 wire 94 ps max (computed from routed lengths with asap7 setRC, not extracted); slack about 400 ps before die clock skew. 5 bits per side; SS corner pending.
+- Reach gate: 15 forwarded clocks still FAIL (14 at 724-961 um: tap-move row at next publish; 1 at 443 um added to the M8-M9 list). 233 pst_* placeholder ports OPEN.
+- die13.sh (epyc8) applies the range for s81 (seamnets_s81.txt; fails closed on a missing net).
+- 2026-12-08 11:25 PST ALERT NO-PROGRESS qwen_kvsys: 7 eligible rows, 0 KIT-WAVE LAUNCH for 67 min (last 10:18) and 0 private-spec launches for 60 min (last 03:22 ot-run KV-DISPATCH kv3_hub_Eo); 80 hold(s): 0 without eta, 12 overdue, next eta 12-08 12:00; NO-LAUNCH x3
+- 2026-12-08 11:25 PST MERGED [TOKEN -> COORD, REVIEW, S81] main c8f592f9e5ac: frame_schedule_asb relay-delay fixes + emitted_depth.py independent oracle + 15 new tests (R25-B20 / item 44 TOKEN checker). Final 72-frame run on the merged extractor 63b1c080c020: 72/72 PASS; same run: xo-stage mutant FAIL 2 rows, seam offset CONTROL_FAIL 11 rows, base u_f_0R01 misaligned. emitted-pipe oracle 72/72, 1,933,994 bits, 3 mutants FAIL.
+# UNIT-FAIL 2026-12-08 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: qcplace-then-cbn.service,qcsignfix-bind-cbx.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: oth-ubuntu-1006418-1796754231.scope,oth-ubuntu-782611-1796753651.scope
+epyc14: ok
+- 2026-12-08 11:27 PST [DIE-ASSEMBLY]
+  PG negative control: 5 injected disconnects, 5 reported, check FAILs (passes only with none). Tool on main b5b185c6521.
+  START (COORD approved provider): proof built for the strict tree (14,176 taps, TT+FF); CA plan with --start-max-hop-um 405 and actual pins emits 992 stages / 3,960 flops. FAILS still: 21 start edges over reach, so no CA pass, no die STA count-align, no misaligned control yet. Work dir epyc14 DIE-S1-OTHERS/startclk (startca.sh, emit2.sh; bind region aliases removed from a copy of the proof; start_xy.json = pst pin positions).
+  STRICT CHAIN: GRT1 overflow 0; GRT1 left pst / reset / start nets on M10-M11 despite -signal M4-M9, so GRT2 sets M10/M11 capacity to zero (verify from guides, then routed wires). PG step paused by the thread cap since about 11:15 PST; FLEET asked.
