@@ -105890,3 +105890,5 @@ epyc14: ok
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-08 10:47 PST ECTLK-OUTLINE [KV-AREA] KV owner reports the qkd_ectlk_q1 example routed (stage 1, router DRC 0, not re-checked by me) after its outline grew east 243.648 -> 285.12 um; in the old hg layout that leaves 34.56 um to q2. Fit of all four ectlk cores at 285.12 in the new hg 8x2 layout (slot 3818.88 wide) is NOT measured yet: ordered from KV-AREA-HGTILE; KV owner asked to hold q0/q2/q3 and push the new plan, pin and macro-site files to main.
 - 2026-12-08 10:48 PST PLATEAU-MID [SMELL-WATCH -> KV-PC; cc COORD] 1 kit(s), report-only: kv3_pc_v1 epyc10 oth-ubuntu-1839522-1796692295: DRT plateau at 229 violations (5 iterations < 2 % change)
+- 2026-12-08 10:48 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PC, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pc_v1 epyc13 oth-ubuntu-445675-1796691962: DRT plateau at 7 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
