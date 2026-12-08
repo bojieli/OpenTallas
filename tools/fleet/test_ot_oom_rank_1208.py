@@ -23,3 +23,7 @@ def test_young_jobs_are_not():
 def test_scripts_only_move_their_own_value():
     assert '-lt 500' in R.RAISE and 'echo 500' in R.RAISE
     assert '"$v" = 500' in R.LOWER
+
+
+def test_young_signoff_decks_are_protected():
+    assert R.protected(dict(die=False, stage=1, age_s=600, cmd="bash /srv/x/MDRC-CORES/redo_cb/cb_one.sh cbn"), 600)

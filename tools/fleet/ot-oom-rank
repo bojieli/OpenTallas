@@ -4,9 +4,11 @@
 earlyoom picks the largest oom_score.  Lowering a score needs root, raising it does not: every other job's processes get
 oom_score_adj YOUNG_ADJ inside their own container; a job that has become protected goes back to its floor.  Nothing is
 paused, stopped or re-capped, and admission is untouched.  Run on each build host every 2 minutes."""
-import json, os, subprocess, sys, time, calendar
+import json, os, re, subprocess, sys, time, calendar
 
 YOUNG_ADJ = 500
+# HEAD / QC sign-off decks and die work are protected at any age (12-08: ten young merged-DRC decks became earlyoom's first victims)
+KEEP_RE = re.compile(r"MDRC-CORES|merged_drc|SIGN-QC-HEAD|hd_lep0N|DIE-ASSEMBLY|DIE-QC")
 LONG_S = 4 * 3600          # any job this old is protected
 ROUTE_S = 2 * 3600         # a detail route (stage >= 6) is protected from this age
 
@@ -14,6 +16,8 @@ ROUTE_S = 2 * 3600         # a detail route (stage >= 6) is protected from this 
 def protected(job, age_s):
     """job: the ot-fairshare jobs.json row of the container (or None).  age_s: the container's own age."""
     if job:
+        if KEEP_RE.search(str(job.get("cmd", ""))):
+            return True
         age_s = max(age_s, job.get("age_s", 0))
         if job.get("die"):
             return True
