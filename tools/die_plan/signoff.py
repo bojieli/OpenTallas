@@ -2640,8 +2640,10 @@ def stack13_keepout_check(kit, cfg, top, n=13):
     calls = re.findall(r"(?m)^\s*s14_obs \$s14_blk \$s14_u \{([^}]*)\}", blk[0])
     if len(calls) < 2 or any(need - set(c.split()) for c in calls):
         return fail("the keepouts do not cover %s at both the PG stack sites and the tap pads" % " ".join(sorted(need)))
-    taps = rec.get("taps") or []
     listed = re.search(r"(?m)^foreach p \{(.*)\} \{$", blk[0])
+    taps = rec.get("taps") or []
+    if not taps and listed and isinstance(rec.get("clock_taps"), int):      # first 14-layer patch: the record has the count only
+        taps = [None] * rec["clock_taps"]
     if not taps or not listed or len(re.findall(r"\{[^{}]+\}", listed[1])) != len(taps):
         return fail("clock / reset tap pads missing or not those of stack%d_kit.json (%d)" % (n, len(taps)))
     logs = glob.glob(str(kit / "run/logs/asap7/*/base/2_4_floorplan_pdn.log"))
@@ -2650,7 +2652,7 @@ def stack13_keepout_check(kit, cfg, top, n=13):
         if glob.glob(str(kit / "run/logs/asap7/*/base/[345]_*.log")):
             return fail("no floorplan PDN log: nothing shows the keepouts are in the routed database")
         return dict(out, verdict="PASS", evidence="kit files (not floorplanned yet)")
-    said = [m for f in logs for m in re.findall(r"STACK%d keepout: (\d+) PG stack sites and (\d+) clock tap pads on ([M0-9 ]+)" % n,
+    said = [m for f in logs for m in re.findall(r"STACK%d keepout: (\d+) PG stack sites(?: and| on [M0-9 ]+,) (\d+) clock tap pads on ([M0-9 ]+)" % n,
                                                Path(f).read_text(errors="replace"))]
     if not said or int(said[-1][0]) < 1 or int(said[-1][1]) != len(taps) or need - set(said[-1][2].split()):
         return fail("the floorplan PDN log does not show the keepouts were created (%s)" % (said[-1:] or "no keepout line"))

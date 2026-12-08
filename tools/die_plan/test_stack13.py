@@ -138,3 +138,19 @@ def test_a_stack13_kit_without_its_keepouts_still_fails(tmp_path, break_it):
     elif break_it == "tap_dropped":
         (k / "pdn.tcl").write_text(re.sub(r"(?m)^foreach p \{.*\} \{$", "foreach p {} {", pdn))
     assert SO.m9_reservation_check(k)["verdict"] == "FAIL", break_it
+
+
+def test_the_first_14_layer_record_and_log_format_is_read(tmp_path):
+    k = routed_kit(tmp_path)
+    rec = json.loads((k / "stack13_kit.json").read_text())
+    n = len(rec.pop("taps"))
+    rec["clock_taps"] = n
+    (k / "stack14_kit.json").write_text(json.dumps(rec))
+    (k / "stack13_kit.json").unlink()
+    for f in ("pdn.tcl", "config.mk"):
+        (k / f).write_text((k / f).read_text().replace("STACK13", "STACK14").replace("stack13.lef", "stack14.lef"))
+    log = k / "run/logs/asap7/x/base/2_4_floorplan_pdn.log"
+    log.write_text("STACK14 keepout: 120 PG stack sites on M8 M9, %d clock tap pads on M8 M9 (pads)\n" % n)
+    assert SO.m9_reservation_check(k)["verdict"] == "PASS"
+    log.write_text("STACK14 keepout: 120 PG stack sites on M8 M9, %d clock tap pads on M8 M9\n" % (n - 1))
+    assert SO.m9_reservation_check(k)["verdict"] == "FAIL"
