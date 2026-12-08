@@ -3022,12 +3022,12 @@ def private_build_of(j, ps=None):
 
 
 def layer_held(j):
-    """OWNER 12-08: no new or restarted block build up to M10 or above until the 124 nm tech is promoted (ot_m12_hold).  The
-    answer is kept on the job so the kit is read once per threshold"""
+    """OWNER 12-08: admission by routing layer and tech (ot_m12_hold).  The answer is kept on the job so the kit is read once per
+    exception list"""
     try:
         sys.path.insert(0, str(HERE.parent / "fleet"))
         import ot_m12_hold as H
-        key = H.hold_from()
+        key = "|".join(sorted(H.exceptions())) or "none"
         seen = j.get("layer_hold") or {}
         if seen.get("from") != key:
             why = H.refusal(j["path"], ["run_kit.sh"], [j.get("host")] if j.get("host") else [])

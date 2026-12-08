@@ -1,33 +1,45 @@
-"""OWNER 12-08: no new block build with MAX_ROUTING_LAYER M12 or above; records, sign-off and die work are not held"""
+"""OWNER 12-08 admission by routing layer: M9 free; M10+ old tech never; stack13 M10/M11 by exception list or probe mark"""
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_m12_hold as H
 
+BUILD = ["bash", "run_kit.sh", "route"]
 
-def kit(tmp_path, layer):
-    k = tmp_path / ("k%d" % layer)
-    k.mkdir()
-    (k / "config.mk").write_text("export MIN_ROUTING_LAYER = M2\nexport MAX_ROUTING_LAYER = M9\noverride export MAX_ROUTING_LAYER = M%d\n" % layer)
+
+def kit(tmp_path, layer, tech="stack13", name="unit_a"):
+    k = tmp_path / ("%s_%d" % (tech, layer)) / name
+    k.mkdir(parents=True)
+    (k / "config.mk").write_text("export MAX_ROUTING_LAYER = M2\noverride export MAX_ROUTING_LAYER = M%d\noverride export TECH_LEF = /work/%s.lef\n" % (layer, tech))
     return str(k)
 
 
-def test_m10_and_above_is_held_m9_is_not(tmp_path, monkeypatch):
-    monkeypatch.setattr(H, "HOLD_FILE", str(tmp_path / "none"))
-    assert "M10" in H.refusal(kit(tmp_path, 10), ["bash", "run_kit.sh", "route"])
-    assert H.refusal(kit(tmp_path, 9), ["bash", "run_kit.sh", "route"]) == ""
-    assert H.refusal(None, ["bash", kit(tmp_path, 14) + "/run_kit.sh"])
+def allow(tmp_path, monkeypatch, *units):
+    f = tmp_path / "exc.tsv"
+    f.write_text("die\tunit\tfix\n" + "".join("KV\t%s\tx\n" % u for u in units))
+    monkeypatch.setattr(H, "EXCEPTIONS", str(f))
+    monkeypatch.delenv("OT_LAYER_PROBE", raising=False)
 
 
-def test_records_and_die_jobs_pass(tmp_path):
-    k = kit(tmp_path, 12)
-    assert H.refusal(k, ["python3", "signoff.py", "stage1"]) == ""
-    assert H.refusal(k, ["make", "do-export"]) == ""
-    assert H.refusal(k, ["bash", "run_kit.sh"], die=True) == ""
+def test_m9_free_old_tech_never(tmp_path, monkeypatch):
+    allow(tmp_path, monkeypatch, "unit_a")
+    assert H.refusal(kit(tmp_path, 9, "stack14"), BUILD) == ""
+    assert "not stack13" in H.refusal(kit(tmp_path, 10, "stack14"), BUILD)
+    assert H.refusal(kit(tmp_path, 12, "stack14"), BUILD, env={"OT_LAYER_PROBE": "1"})
 
 
-def test_the_hold_can_be_raised_after_promotion(tmp_path, monkeypatch):
-    (tmp_path / "hold").write_text("12\n")
-    monkeypatch.setattr(H, "HOLD_FILE", str(tmp_path / "hold"))
-    assert H.refusal(kit(tmp_path, 11), ["bash", "run_kit.sh"]) == ""
+def test_stack13_m11_only_listed_units(tmp_path, monkeypatch):
+    allow(tmp_path, monkeypatch, "unit_a")
+    assert H.refusal(kit(tmp_path, 11), BUILD) == ""
+    assert "EXCEPTIONS" in H.refusal(kit(tmp_path, 10, name="unit_b"), BUILD)
+    assert "die PG" in H.refusal(kit(tmp_path, 12), BUILD)
+
+
+def test_marked_probe_records_and_die_pass(tmp_path, monkeypatch):
+    allow(tmp_path, monkeypatch)
+    k = kit(tmp_path, 11)
+    assert H.refusal(k, BUILD)
+    assert H.refusal(k, ["python3", "signoff.py", "stage1"]) == "" and H.refusal(k, BUILD, die=True) == ""
+    open(os.path.join(k, "LAYER_PROBE"), "w").close()
+    assert H.refusal(k, BUILD) == ""
