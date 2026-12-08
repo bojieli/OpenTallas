@@ -206,3 +206,7 @@
 ## S81-SVC 21:55 PST: CORRECTION and svc_hi_rs__t6_rs channel fix
 - CORRECTION: the "GRT overflow 0" I posted for rs t1_rs (17:50), t2_att, t4_att, t5_att, t6_rs (20:08) was the clock-first pass report, not the signal global route. t1_rs final was 727; t6_rs aborted at 30,810 (iteration 10, OT_GRT_OVERFLOW_ABORT). t2_att / t4_att / t5_att signal GRT is still running: overflow unknown. gunit and bk_sel numbers (0, 3) stand: they passed GRT into detail route.
 - t6_rs hotspot (430,774)-(473,817) um viewed: 2 x 2 of 138 x 164 um row macros with 8.64 um channels while the upper two thirds of the block is empty. Arm launched on epyc7 private/S81-SVC/t6rs_spread: macro rows spread 1.8x in y inside the same outline (min stacked gap 4.3 -> 25.9 um, cluster gap about 146 um), right row column +17.28 um in x, M2-M9, from synthesis. Pins and outline unchanged.
+
+## S81-SVC 22:45 PST
+- My svc_lo follower crashed (kit copy off epyc10 timed out), so the 7 svc_lo private kits had kept the stock global-placement settings that diverged on t4. All converted in place now (wirelength-only GPL, M2-M9, dpl_unstick + site pack), old units stopped.
+- rs t2_att signal GRT failed: final overflow 27,294 with M2-M9, 92 % over macros, 96 % horizontal. Layout viewed: 98 macros stacked with 6.5 um row channels fill the 1512 x 1737 um block; no room to spread inside the outline. Needs a larger block (die-plan stretch): not started.
