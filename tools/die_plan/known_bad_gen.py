@@ -22,7 +22,7 @@ def build(case):
     t = odb.dbMTerm.create(mac, "B", "INPUT", "SIGNAL")      # a real stub plus a block that is not pin metal (CFG7 clk)
     mp = odb.dbMPin.create(t)
     odb.dbBox.create(mp, L["M4"], 3400, 1975, 4000, 2025)
-    odb.dbBox.create(mp, L["M4"], 2000, 1500, 4000, 2500)
+    odb.dbBox.create(mp, L["M4"], 2000, 1500, 3900, 2500)      # interior: a face rect is the ordinary pin
     odb.dbBox.create(mac, L["M4"], 0, 0, 4000, 4000)        # blanket obstruction over the pins too (as lep_pair)
     mac.setFrozen()
     chip = odb.dbChip.create(db, tech)

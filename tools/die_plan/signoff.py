@@ -2876,7 +2876,7 @@ def prior_geometry_results(disc):
         ss = (r.get("checks") or {}).get("short_scan") or r.get("short_scan") or {}
         pg = r.get("pg_connectivity") or {}
         # an older PASS never looked where a wire lands on a macro pin (CFG7-CLK 12-08): scan again
-        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and ss.get("macro_pin_landing") is not None:
+        if "short_scan" not in out and ss.get("verdict") in ("PASS", "FAIL") and ss.get("odb_sha256") == sha and (ss.get("macro_pin_landing") or {}).get("rule") == 2:
             out["short_scan"] = dict(ss, reused_from=str(f))
         if "pg_connectivity" not in out and pg.get("verdict") in ("PASS", "FAIL"):
             out["pg_connectivity"] = dict(pg, reused_from=str(f))

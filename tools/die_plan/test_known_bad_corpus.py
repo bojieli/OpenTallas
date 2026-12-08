@@ -72,7 +72,7 @@ def test_a_connection_that_ends_on_a_block_which_is_not_pin_metal_is_open(corpus
     p, rep = record_scan(corpus, "open_on_blanket_pin")
     assert p.returncode == 1 and rep["stats"]["macro_pin_landing"]["open_on_suspect"] == 1, p.stdout[-2000:]
     _p, clean = record_scan(corpus, "clean")
-    assert clean["stats"]["macro_pin_landing"] == dict(checked=1, open_on_suspect=0, first=[])
+    assert clean["stats"]["macro_pin_landing"] == dict(rule=2, checked=1, open_on_suspect=0, first=[])
 
 
 def test_signal_metal_inside_a_die_pad_fails_whatever_the_kit_script_says(corpus):

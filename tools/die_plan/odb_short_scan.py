@@ -291,9 +291,14 @@ def place_rect(inst, x0, y0, x1, y1):
     return (bb.xMin() + min(a[0], b[0]), bb.yMin() + min(a[1], b[1]), bb.xMin() + max(a[0], b[0]), bb.yMin() + max(a[1], b[1]))
 
 
-def suspect_rects(pins, supply, unit=1.0):
+LANDING_RULE = 2            # bump when what counts as suspect changes: older results are then not reused
+
+
+def suspect_rects(pins, supply, unit=1.0, size=None):
     """CFG7-CLK 12-08: {pin: [rects]} of a macro abstract that cannot be that pin's metal: they cover supply pin metal of their
-    layer, or are a block (narrow side > 0.1 um and > twice a narrower rect of the same pin they overlap).  pins {name:
+    layer, or are a block (narrow side > 0.1 um and > twice a narrower rect of the same pin they overlap) that does not sit on a
+    face of the macro (size = (width, height)): a face stub is the ordinary pin even when thin shapes hang off it (dsfd_qbank_N
+    ck[0], 0.12 x 0.48 um, all core metal).  pins {name:
     [(layer, x0, y0, x1, y1)]}, supply [(layer, ...)], unit = coordinate units per um."""
     by_layer = {}
     for s in supply:
@@ -303,7 +308,8 @@ def suspect_rects(pins, supply, unit=1.0):
     for name, rects in pins.items():
         for x in rects:
             narrow = min(x[3] - x[1], x[4] - x[2])
-            block = narrow > 0.1 * unit + 1e-9 and any(
+            face = size is not None and (x[1] <= 0.001 * unit or x[2] <= 0.001 * unit or x[3] >= size[0] - 0.001 * unit or x[4] >= size[1] - 0.001 * unit)
+            block = not face and narrow > 0.1 * unit + 1e-9 and any(
                 y is not x and y[0] == x[0] and x[1] < y[3] and y[1] < x[3] and x[2] < y[4] and y[2] < x[4]
                 and narrow > 2 * min(y[3] - y[1], y[4] - y[2]) for y in rects)
             on_pg = any(x[1] < r[2] and r[0] < x[3] and x[2] < r[3] and r[1] < x[4]
@@ -330,7 +336,7 @@ def macro_landings(block):
                     sup += rs
                 else:
                     pins[t.getName()] = rs
-            v = views[m.getName()] = (pins, suspect_rects(pins, sup, unit=block.getDefUnits()))
+            v = views[m.getName()] = (pins, suspect_rects(pins, sup, unit=block.getDefUnits(), size=(m.getWidth(), m.getHeight())))
         pins, sus = v
         if not sus:
             continue
@@ -357,7 +363,7 @@ def judge_landings(landings, boxes):
             checked += 1
             if not touches(real, wire) and touches(sus, wire):
                 bad.append(dict(inst=inst, pin=pin, net=net))
-    return dict(checked=checked, open_on_suspect=len(bad), first=bad[:20])
+    return dict(rule=LANDING_RULE, checked=checked, open_on_suspect=len(bad), first=bad[:20])
 
 
 CLOCK_TAP_RE = re.compile(r"^(clk|ck)(_[tc]\d+)?(\[\d+\])?$")
