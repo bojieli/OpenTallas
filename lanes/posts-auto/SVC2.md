@@ -126,3 +126,5 @@
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
 - 2026-12-08 13:41 PST DIED [S81-SVC] ot-run oth-ubuntu-23106-1796757082 on tolerant-swine: rc=143 after 9001 s, ended 13:41:16, log /srv/opentallas-scratch2/claude/S81-SVC/hrow/hubbench_lx.log, cmd: --mem 24 --threads 8 --hosts localhost --dir /srv/opentallas-scratch2/claude/S81-SVC/hrow/tree -- env SVC_HEADS=8 SX_SAMPLES=64 XGO=2 XGI=2  | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
+- 2026-12-08 13:42 PST DIED [S81-SVC] ot-run oth-ubuntu-22277-1796757081 on tolerant-swine: rc=137 after 9072 s, ended 13:42:27, log /srv/opentallas-scratch2/claude/S81-SVC/hrow/hubbench_base.log, cmd: --mem 24 --threads 8 --hosts localhost --dir /srv/opentallas-scratch2/claude/S81-SVC/hrow/tree -- env SVC_HEADS=8 SX_SAMPLES=64 XGO=0 XGI=0  | class=OOM cause=bash: line 2: 22277 Killed OT_LANE=S81-SVC OT_HEAVY_SHORT_SLOTS=12 OT_HEAVY_THREADS=8 OT_HEAVY_WAIT_SINCE=1796
+  [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
