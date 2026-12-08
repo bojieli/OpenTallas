@@ -101,3 +101,4 @@ Blocks: West13 hd_lep0N_w resumed grt->route (epyc10, GRT overflow 0, in 5_2 05:
 2026-12-07 22:56 PST [HEAD-BLOCK] fallback hd_lep0N (spread SRAMs + keep-out + pair nets) GLOBAL ROUTE OVERFLOW 0 (iteration 13 of 30), now in detail route (06:53Z). Original build detail route converging: 146,301 -> 33,239 -> 22,364 -> 9,359 at 60% of iteration 3 (06:55Z).
 
 2026-12-07 23:58 PST [HEAD-BLOCK] hd_lep0N original build detail route down to 2 violations (both M5 metal spacing to obstructions at (334.3-334.5, 570.0-570.2) um, no shorts in the router report), iteration 57 of 64 (07:56Z). Export, short scan, PG follow. Fallback detail route still in its first pass (log 06:53Z).
+2026-12-08 00:32 PST [HEAD-BLOCK] fixed short scanner (pins): hd_lep0N_w b51199abd07882ec PASS, hd_spn e8ef5854caadc48c PASS (STACK-TOOLS). hd_lep0N: detail route done 08:01Z, router DRC 2; in 5_3 fillcell.
