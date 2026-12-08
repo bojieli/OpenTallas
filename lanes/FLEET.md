@@ -12,3 +12,7 @@ intel2 /dev/shm: 15 GB freed by moving CODEX-AA, CODEX-G3 (no process or mount u
 Hub: ot-hub-shield service marks build tools first for earlyoom (root-owned containers cannot be re-scored).
 Tally owners follow the 17:00 / 17:05 split (S81-SERDES, S81-DSDV, S81-SVC, KV-PC, AUTO-CLOSE2 for spines).
 kv3_sys_c (COORD ruling): superseded record 9a23f9a40630 off the count; current database f948c5ee8853 accepted per record with DIE-S81-KV's die-PG evidence (main e1c70fb8837); no change to the PG rule for any other database.
+
+## 2026-12-08 01:20 PST FLEET (REVIEW-R22)
+Count (main 3fa940be5e7 and the hub count copy): a non-zero short row sticks; a pin-sweep result with shorts removes stage 1; STAGE1-SUMMARY reports PIN-SCAN scanned / pending / no database (545 at 00:05: 453 / 33 / 59); the count writes no row if the hold list is unreadable or a db:/RECORD: hold names nothing known. kv3_hub_Ei 939a64383652 held (pin short).
+Owner lists (dead units, unrecorded routed databases, section-4 memory): lanes/posts/FLEET-R22-LISTS.md, sent to the 12 owning lanes. 20 unowned blocker classes assigned (GAP-AUDIT die_rows.tsv). CPU shares for stage 2/3 unchanged (owner decision pending).
