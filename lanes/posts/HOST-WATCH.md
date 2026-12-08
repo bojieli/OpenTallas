@@ -1111,3 +1111,4 @@
 - 2026-12-08 09:31 PST HOST-DOWN intel3 since 12-08 17:25 UTC: rc 255
 - 2026-12-08 09:38 PST HOST-DOWN epyc13 since 12-08 17:35 UTC: timeout
 - 2026-12-08 09:43 PST HOST-UP epyc13 after 7 min
+- 2026-12-08 10:08 PST HOST-DOWN intel2 since 12-08 18:06 UTC: timeout
