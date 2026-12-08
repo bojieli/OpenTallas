@@ -1,0 +1,2 @@
+# db_sha256 PASS|OPEN|NOT-RUN note (tools/die_plan/pc_clk_check.py). The counter takes a KV PC record only with a PASS of its database.
+70c1df1834a88c6f8a7ef5324f534414f0a84600f253c18dcad88b075c1ae89f	OPEN	known-bad control kv3_pc__cl5a95b461__r85c02c25c: clock wire ends on the false rect of qkd_kvs_pcf ck[0] on 3 instances (RECORDS-HYGIENE)

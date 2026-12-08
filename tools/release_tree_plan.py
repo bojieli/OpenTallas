@@ -705,6 +705,22 @@ def strap_filter(st, vrefs):
     return out
 
 
+def split_pc_unchecked(recs, path=None):
+    """KV PC 12-08: a PC record counts only when its database passed the pcc / pcf clock pin check (lanes/PCCLK-CHECK.tsv).  -> (kept, gone)"""
+    try: lines = pathlib.Path(path or COUNT_DNC).with_name('PCCLK-CHECK.tsv').read_text().splitlines()
+    except Exception: lines = []
+    seen = {}
+    for ln in lines:
+        f = ln.split('\t')
+        if len(f) >= 2 and re.fullmatch(r'[0-9a-f]{64}', f[0]): seen[f[0]] = seen.get(f[0], True) and f[1].strip() == 'PASS'
+    kept, gone = [], []
+    for r in recs:
+        if re.match(r'^(dp_)?kv3_pc($|_)', str(r.get('top') or r.get('name') or '')) and not seen.get(str(r.get('odb_sha') or '')):
+            gone.append(dict(r, retired='KV PC record without a passing pcc / pcf clock pin check of its database'))
+        else: kept.append(r)
+    return kept, gone
+
+
 def split_dnc(recs, rows):
     """-> (kept, held).  The record is one identity across its aliases: a marker beside any copy holds all of them."""
     if not any(row['state'] == 'HOLD' for row in rows): return recs, []
@@ -2364,6 +2380,8 @@ def refresh(log=lambda *a: None, old=None):
         recs, gone = split_dnc(recs, dnc_rows()); res['retired_records'] += gone; dnc_gone = gone
         mgd_file = pathlib.Path(__file__).resolve().parent.parent / merged_drc_gate.VERDICTS
         recs, gone = split_mgd(recs, merged_drc_gate.load_passed(mgd_file), merged_drc_gate.load_failed(mgd_file))
+        res['retired_records'] += gone
+        recs, gone = split_pc_unchecked(recs)
         res['retired_records'] += gone
         # OWNER 12-06: merged DRC is stage 3.  A tile record waiting only for its merged DRC still counts for stage-1 TILE credit (exported routing +
         # contract/LEF bind); a merged-DRC FAIL (real defect) stays out.
