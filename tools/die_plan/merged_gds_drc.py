@@ -47,35 +47,47 @@ STD_LEFS = [PLAT + "/lef/asap7_tech_1x_201209.lef"] + [PLAT + "/lef/asap7sc7p5t_
                                                          for v in ("R", "L", "SL")]
 STD_GDS = [PLAT + "/gds/asap7sc7p5t_28_%s_220121a.gds" % v for v in ("R", "L", "SL")]
 DECK = PLAT + "/drc/asap7.lydrc"
-STACK14_FILES = ("stack14.lydrc", "stack14.lyt")      # copied into the run directory; M10-M14 rules and DEF -> GDS layer map
+STACK_CURRENT = "stack13"     # OWNER 12-08: ASAP7 + 4 layers (M10 / M11 signal at 124 nm, M12 / M13 thick); stack14 is the old stack
+# Rules and DEF -> GDS layer map above M9 come from physical/common_flow/<stack>/, staged into the run directory as stack.lydrc / stack.lyt
 
 
-def stack14_file(name):
-    """beside this tool (runner copies) or in the repository, else None (kit-staged copies: platform deck, no layer above M9)"""
-    for d in (HERE, HERE.parents[1] / "physical" / "common_flow" / "stack14"):
+def stack_file(name):
+    """<stack>.lydrc / .lyt beside this tool (runner copies) or in the repository, else None (kit-staged copies: platform deck)"""
+    for d in (HERE, HERE.parents[1] / "physical" / "common_flow" / name.split(".")[0]):
         if (d / name).is_file():
             return d / name
     return None
 
 
-def stage_stack14(out):
-    for name in STACK14_FILES:
-        src = stack14_file(name)
-        if src is not None:
+def def_uses_m14(path):
+    """True when a routed DEF carries metal on M14: a database of the old 14-layer stack"""
+    with open(path, "rb") as fh:
+        tail = b""
+        for chunk in iter(lambda: fh.read(1 << 22), b""):
+            if b" M14 " in tail + chunk:
+                return True
+            tail = chunk[-8:]
+    return False
+
+
+def stage_stack(out, stack=STACK_CURRENT):
+    got = [stack_file(stack + ext) for ext in (".lydrc", ".lyt")]
+    if all(got):
+        for src, name in zip(got, ("stack.lydrc", "stack.lyt")):
             (Path(out) / name).write_bytes(src.read_bytes())
 
 
 def stack_inputs(run_dir, seen_as):
-    """-> (deck source, KLayout tech template) for a run directory staged by stage_stack14 (seen_as: its path inside the image)"""
-    have = all((Path(run_dir) / n).is_file() for n in STACK14_FILES)
-    return (seen_as + "/stack14.lydrc", seen_as + "/stack14.lyt") if have else (DECK, PLAT + "/KLayout/asap7.lyt")
+    """-> (deck source, KLayout tech template) of a run directory staged by stage_stack (seen_as: its path inside the image)"""
+    have = all((Path(run_dir) / n).is_file() for n in ("stack.lydrc", "stack.lyt"))
+    return (seen_as + "/stack.lydrc", seen_as + "/stack.lyt") if have else (DECK, PLAT + "/KLayout/asap7.lyt")
 # BEOL deck (default): the platform deck cut to the layer sections an exact-abstract view can change.  The view keeps M1-M3 as
 # one blanket OBS and its FEOL is the signed core's, so the parent can only add M4-M7 / V3-V6 shapes over a core; the full
 # deck spends > 1 h on FEOL checks of the std cells per block (HEAD hd_host_e: line 154 of 561 after 56 min).
 # MDRC-CORES 12-08 (COORD R22): every routing / cut layer from M3 up.  M8-V9 are the platform deck's rules; M10-M14 / V10-V13
 # are stack14.lydrc's assumed rules (M13 / M14 / V12 / V13 sit in its V11 block).  M1 / M2 stay standard-cell internal.
 BEOL_SECTIONS = ("M3", "V3", "M4", "V4", "M5", "V5", "M6", "V6", "M7", "V7", "M8", "M9", "V8", "V9",
-                 "M10", "M11", "M12", "V10", "V11")
+                 "M10", "M11", "M12", "V10", "V11", "stack13.v1")
 BEOL_AWK = ('{sub(/\\r$/, "")}\n'            # the deck has CRLF line ends
             '/^<\\/(text|klayout-macro)>/ {next}\n'      # the last kept section may run to the file end: END writes the tags once
             '/^info\\("DRC section"\\)/ {print; drc=1; keep=0; next}\n'
@@ -97,10 +109,11 @@ FLAT_MODE = "flat-windows-location-v1"
 WINDOW_MARGIN_UM = 5.0
 # F6 (FABLE-INDEP re-review 11-27): the gate is only valid on the calibrated BEOL deck.  A deck whose awk cut stops matching section headers has zero rules, every report is empty and the
 # run would PASS; so the generated beol.lydrc is pinned by sha256 (calibration deck d8b963c69872, H10 R2 windows #16/#26/#32 + su_smr seeded fixture) and a mismatch aborts the run.
-PINNED_BEOL_DECK_SHA256 = "ced5fff03439480623b84d9185fd1dc9ed38ed4c3c8fa3b8827f164c172e9236"       # stack14.lydrc, sections above
+PINNED_BEOL_DECK_SHA256 = "7623526470a874cfb73b8215a18a69efc1de1f321bfda72ce219fd83ae24bec1"       # stack13.lydrc, sections above
+PINNED_STACK14_DECK_SHA256 = "ced5fff03439480623b84d9185fd1dc9ed38ed4c3c8fa3b8827f164c172e9236"    # old 14-layer databases
 PINNED_PLATFORM_DECK_SHA256 = "117ce33c32b3956291e47df15750ef001d0643441a6895695b531362441392a8"   # platform deck (no stack14 files beside the tool): M3-V9 only
 PRIOR_DECK_SHA256 = {"d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9"}      # M3-M7 deck: earlier verdicts stay bound
-DECK_PINS = (PINNED_BEOL_DECK_SHA256, PINNED_PLATFORM_DECK_SHA256)
+DECK_PINS = (PINNED_BEOL_DECK_SHA256, PINNED_STACK14_DECK_SHA256, PINNED_PLATFORM_DECK_SHA256)
 DEFAULT_HALO_UM = 1.0          # F5: the only halo the gate accepts (verdicts record it; gate_check compares)
 MAX_HALO_UM = WINDOW_MARGIN_UM  # no marker exists outside the window, so a larger halo is meaningless and a negative one empties the HARDCORE zone
 
@@ -115,7 +128,8 @@ PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec
                      "90c77baa6d9264a0058db1d084e2ab741dbfcac63e698d8ca9ebc6d02b072f40",     # 171a5415214 (before KIT-BIND hard-core gate)
                      "21eba91f1782e7b4376a1bbee8307f9d6ca0969f0e8e9e04f130581f8d056e19",
                      "4fdc5b25203e71686297b1ac437110c5e909df6c2907e65ebd8d64e6bd6fcb1e",
-                     "d3d07428f75a4f6a38e72b87a0f5ad235227993a72f314c63ccbec06db60bd01"}     # before MDRC-CORES 12-08 (deck tags)
+                     "d3d07428f75a4f6a38e72b87a0f5ad235227993a72f314c63ccbec06db60bd01",
+                     "d186083469c4adb11bd45b1aca7109b26a80959a8856e82d790627dfd91b06d2"}     # before MDRC-CORES 12-08 (13-layer stack)
 
 
 def tool_sha256():
@@ -480,7 +494,7 @@ def run(a):
 
 
 def _run(a, out, cores):
-    stage_stack14(out)
+    stage_stack(out, "stack14" if def_uses_m14(a.parent_def) else STACK_CURRENT)
     lefdir = out / "lefs"
     lefdir.mkdir(exist_ok=True)
     for i, l in enumerate(a.lef):
@@ -708,7 +722,7 @@ def selftest(a):
     deck_dir = out / "deck"
     deck_dir.mkdir(exist_ok=True)
     (deck_dir / "beol.awk").write_text(BEOL_AWK)
-    stage_stack14(out)
+    stage_stack(out)
     O = P["out"]
     lines = ["set -e", "cd %s" % O,
              "klayout -b -r %s/merged_gds_drc_pya.py -rd mode=selftest -rd core_gds=%s/%s -rd out_dir=%s > %s/selftest.log 2>&1"
@@ -1072,7 +1086,7 @@ def core_gds(a):
     lefdir.mkdir(exist_ok=True)
     for l in a.lef:
         (lefdir / os.path.basename(l)).write_bytes(Path(l).read_bytes())
-    stage_stack14(work)
+    stage_stack(work)
     sh = ["set -e", "python3 %s/util/generate_klayout_tech.py --template %s --output /w/k.lyt --lef-files %s"
           % (ORFS, stack_inputs(work, "/w")[1], " ".join(lefs))]
     if src.endswith(".odb"):

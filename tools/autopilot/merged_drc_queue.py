@@ -57,7 +57,8 @@ STATE = Path(os.environ.get("MDRC_STATE", str(Path.home() / ".local/state/ot-mer
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
 TOOLS = ("merged_drc_record.py", "mdrc_extract.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "abstract_exact.py",
          "abstract_detail.py", "kvpc_exact_m45.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "abstract_gapfill.py",
-         "merged_landing_check.py", "stack14.lydrc", "stack14.lyt")
+         "merged_landing_check.py", "stack13.lydrc", "stack13.lyt",
+         "stack14.lydrc", "stack14.lyt")
 
 
 # MDRC-CORES 12-07: localhost keeps tiny records only (OWNER 12-06), so routed databases and DEFs of exports, parents AND cores,
@@ -272,15 +273,15 @@ def core_exports(units, masters, store=None):
 def tool_src(name):
     if (HERE / name).is_file():
         return HERE / name
-    if name.startswith("stack14."):
-        return HERE.parents[1] / "physical" / "common_flow" / "stack14" / name
+    if name.startswith("stack1"):
+        return HERE.parents[1] / "physical" / "common_flow" / name.split(".")[0] / name
     return HERE.parent / "die_plan" / name
 
 
 def tool_files():
     """repo-relative (under tools/) files of one runner copy: the queue, its gate and every tool run_one ships"""
     return ["autopilot/merged_drc_queue.py", "autopilot/merged_drc_gate.py"] + [
-        "../physical/common_flow/stack14/" + t if t.startswith("stack14.") else "die_plan/" + t for t in TOOLS]
+        "../physical/common_flow/%s/%s" % (t.split(".")[0], t) if t.startswith("stack1") else "die_plan/" + t for t in TOOLS]
 
 
 _BULK = threading.Lock()
