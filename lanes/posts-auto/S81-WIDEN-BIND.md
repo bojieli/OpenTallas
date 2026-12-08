@@ -1,0 +1,1 @@
+- 2026-12-07 18:20 PST DONE [S81-WIDEN-BIND] ot-run oth-ubuntu-1859459-1796696215 on renewed-glider: rc=0 after 207 s, ended 02:20:16, log /srv/opentallas-scratch2/claude/S81-DISPATCH/wide/ot_s81sl_leaf__t35/spec/kit_rtl.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/S81-DISPATCH/wide/ot_s81sl_leaf__t35/kit --hosts epyc9 --stage /srv/opentallas-sc
