@@ -283,16 +283,30 @@ def odb_sha(path):
         return None
 
 
-def landing_check(odb, out, mem_gb=48):
+def real_pin_metal(chosen, cache):
+    """{master: {pin: [[layer, x0, y0, x1, y1] nm from the core lower left]}} of the signal pins of the chosen core databases"""
+    out = {}
+    for m, d in chosen.items():
+        c = json.loads((Path(cache) / d.name / "self.json").read_text())
+        out[m] = {n: [[r[0]] + [int(round(v * 1000)) for v in _local_core(c, r)] for r in t["rects"]]
+                  for n, t in c["bterms"].items() if t["use"] not in ("POWER", "GROUND")}
+    return out
+
+
+def landing_check(odb, out, mem_gb=48, real=None):
     """parent metal on a macro pin of another net (merged_landing_check.py) -> its report, or None when the check is not beside us"""
     odb = Path(odb).resolve()
     if not (HERE / "merged_landing_check.py").is_file():
         return None
     got = Path(out) / "landing.json"
     got.unlink(missing_ok=True)
+    env = []
+    if real:
+        (Path(out) / "real_pins.json").write_text(json.dumps(real))
+        env = ["-e", "MLC_REAL=/o/real_pins.json"]
     cmd = ["docker", "run", "--rm", "--memory", "%dg" % mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()), "-v", "%s:/o" % out,
            "-v", "%s:/db:ro" % odb.parent, "-v", "%s:/tool:ro" % HERE, "-e", "MLC_ODB=/db/%s" % odb.name, "-e", "MLC_OUT=/o/landing.json",
-           IMAGE, OPENROAD, "-python", "-no_init", "-exit", "/tool/merged_landing_check.py"]
+           *env, IMAGE, OPENROAD, "-python", "-no_init", "-exit", "/tool/merged_landing_check.py"]
     with open(Path(out) / "landing.log", "w") as fh:
         subprocess.call(cmd, stdout=fh, stderr=subprocess.STDOUT)
     if not got.is_file():
@@ -367,10 +381,12 @@ def main(argv=None):
 
     def done(verdict, **kw):
         rec.update(verdict=verdict, **kw)
-        bad = (rec.get("landing") or {}).get("violations")
-        if bad and verdict in ("PASS", "NA", "UNVERIFIABLE"):      # a measured short outranks a missing layout
+        land = rec.get("landing") or {}
+        bad, opens = land.get("violations"), land.get("opens")
+        if (bad or opens) and verdict in ("PASS", "NA", "UNVERIFIABLE"):      # a measured short / open outranks a missing layout
             verdict = "FAIL"
-            rec.update(verdict=verdict, why="%d parent shapes on a macro pin of another net" % bad)
+            rec.update(verdict=verdict, why="%d parent shapes on a macro pin of another net; %d macro pins whose net never reaches "
+                       "the real pin metal" % (bad or 0, opens or 0))
         (out / "record.json").write_text(json.dumps(rec, indent=1))
         print("MDRC_RECORD", verdict, json.dumps({k: rec.get(k) for k in ("design", "why")}))
         return 0 if verdict in ("PASS", "NA") else 1
@@ -383,14 +399,11 @@ def main(argv=None):
         rec.update(design=parent["design"], macros={m: v["insts"] for m, v in views.items()})
         if a.rom_only_empty:
             rec["empty_policy"] = "rom-only"
-        if a.landing_check and not a.static_only:
-            land = landing_check(a.odb, out)
-            if land is None:
-                raise RuntimeError("--landing-check: merged_landing_check.py is not beside this tool")
-            rec["landing"] = land
         exempt = generated_rom if a.rom_only_empty else generated
         hard = sorted(m for m in views if not exempt(m))
         if not hard:
+            if a.landing_check:
+                rec["landing"] = landing_check(a.odb, out)
             reason = "only generated ROM macros" if a.rom_only_empty else "only generated memory / hard-IP abstract macros (no layout exists)"
             return done("NA", why=reason if views else "no macro instances")
         chosen, missing, static, usual = {}, {}, {}, {}      # usual[m] = the pick without database knowledge, where it differs
@@ -466,6 +479,11 @@ def main(argv=None):
                    exact="false" if "false" in flags else "unknown" if "unknown" in flags else "true")
         if a.static_only:
             return done("STATIC", why=None)
+        if a.landing_check:
+            land = landing_check(a.odb, out, real=real_pin_metal(chosen, cache) if chosen else None)
+            if land is None:
+                raise RuntimeError("--landing-check: merged_landing_check.py is not beside this tool")
+            rec["landing"] = land
         if not chosen or (a.need_all_cores and missing):
             return done("UNVERIFIABLE", why="no matching core layout for %s: regenerate the core GDS from the core DB that built the view"
                         % ", ".join(sorted(missing)))

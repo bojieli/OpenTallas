@@ -40,14 +40,27 @@ def place(rect, orient, x, y, w, h):
 class Landing:
     """pins: (layer, rect, inst, pin, net or None, pin use).  feed() every parent shape; bad holds the wrong-net contacts."""
 
-    def __init__(self, pins):
+    def __init__(self, pins, real=()):
         self.pins, self.index = list(pins), collections.defaultdict(list)
         for k, p in enumerate(self.pins):
             for b in bins(p[1]):
                 self.index[(p[0],) + b].append(k)
         self.bad, self.landed = {}, set()
+        # real = the pin metal of the core DATABASE (not of the view): (layer, rect, inst, pin, net).  A view can offer a pin shape
+        # with no core metal under it (ot_s81_cfg7_seq_bfp clk[0]): a wire ending there passes every deck and leaves the pin open
+        self.real, self.real_index, self.wired, self.reached = list(real), collections.defaultdict(list), set(), set()
+        for k, p in enumerate(self.real):
+            for b in bins(p[1]):
+                self.real_index[(p[0],) + b].append(k)
 
-    def feed(self, layer, rect, net, net_use):
+    def feed(self, layer, rect, net, net_use, wire=True):
+        if wire and net_use not in PG:
+            self.wired.add(net)
+        for b in bins(rect):
+            for k in self.real_index.get((layer,) + b, ()):
+                _, pr, inst, pin, want = self.real[k]
+                if want == net and touch(pr, rect):
+                    self.reached.add((inst, pin))
         for b in bins(rect):
             for k in self.index.get((layer,) + b, ()):
                 _, pr, inst, pin, want, use = self.pins[k]
@@ -61,9 +74,26 @@ class Landing:
                     continue
                 self.bad[(inst, pin, net)] = dict(inst=inst, pin=pin, pin_net=want, parent_net=net, layer=layer, shape=list(rect))
 
+    def opens(self):
+        """routed signal nets that never touch the real metal of a macro pin they are bound to (abutting real pins count)"""
+        reached = set(self.reached)
+        for k, (layer, rc, inst, pin, net) in enumerate(self.real):
+            for b in bins(rc):
+                for j in self.real_index.get((layer,) + b, ()):
+                    o = self.real[j]
+                    if o[2] != inst and o[4] == net and touch(o[1], rc):
+                        reached.add((inst, pin))
+        out = {}
+        for layer, rc, inst, pin, net in self.real:
+            if net in self.wired and (inst, pin) not in reached:
+                out[(inst, pin)] = dict(inst=inst, pin=pin, net=net, layer=layer, real=list(rc))
+        return list(out.values())
+
     def result(self):
-        return dict(schema="opentallas.macro_landing.v1", pins=len(self.pins), landed_pin_shapes=len(self.landed),
-                    violations=len(self.bad), examples=list(self.bad.values())[:20])
+        opens = self.opens()
+        return dict(schema="opentallas.macro_landing.v2", pins=len(self.pins), landed_pin_shapes=len(self.landed),
+                    violations=len(self.bad), examples=list(self.bad.values())[:20],
+                    real_pins_checked=len({(r[2], r[3]) for r in self.real}), opens=len(opens), open_examples=opens[:20])
 
 
 def main():
@@ -82,7 +112,11 @@ def main():
             names[k] = layer.getName()
         return names[k]
 
-    pins = []
+    pins, real = [], []
+    metal = {}
+    if os.environ.get("MLC_REAL"):
+        with open(os.environ["MLC_REAL"]) as fh:
+            metal = json.load(fh)                      # {master: {pin: [[layer, x0, y0, x1, y1] nm from the core's lower left]}}
     for inst in blk.getInsts():
         m = inst.getMaster()
         if not m.isBlock():
@@ -92,6 +126,9 @@ def main():
         for it in inst.getITerms():
             mt, net = it.getMTerm(), it.getNet()
             use = mt.getSigType()
+            if net is not None and use not in PG:
+                for layer, a, b, c, d in metal.get(m.getName(), {}).get(mt.getName(), ()):
+                    real.append((layer, place((a, b, c, d), orient, x, y, w, h), inst.getName(), mt.getName(), net.getName()))
             for mp in mt.getMPins():
                 for box in mp.getGeometry():
                     if box.isVia() or box.getTechLayer() is None:
@@ -107,7 +144,7 @@ def main():
         na, nb = pins[a][4], pins[b][4]
         pins[a] = pins[a][:4] + (nb,) + pins[a][5:]
         pins[b] = pins[b][:4] + (na,) + pins[b][5:]
-    chk = Landing(pins)
+    chk = Landing(pins, real)
     vcache = {}
 
     def via_rects(via, tag):
@@ -125,7 +162,7 @@ def main():
         for bt in n.getBTerms():
             for bp in bt.getBPins():
                 for b in bp.getBoxes():
-                    chk.feed(lname(b.getTechLayer()), (b.xMin(), b.yMin(), b.xMax(), b.yMax()), net, use)
+                    chk.feed(lname(b.getTechLayer()), (b.xMin(), b.yMin(), b.xMax(), b.yMax()), net, use, wire=False)
         for sw in n.getSWires():
             for s in sw.getWires():
                 if s.isVia():
@@ -171,7 +208,7 @@ def main():
     out = chk.result()
     with open(os.environ["MLC_OUT"], "w") as fh:
         json.dump(out, fh, indent=1)
-    print("MACRO_LANDING", json.dumps({k: out[k] for k in ("pins", "landed_pin_shapes", "violations")}))
+    print("MACRO_LANDING", json.dumps({k: out[k] for k in ("pins", "landed_pin_shapes", "violations", "real_pins_checked", "opens")}))
 
 
 if os.environ.get("MLC_ODB"):

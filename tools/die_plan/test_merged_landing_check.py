@@ -75,3 +75,24 @@ def test_view_sources_imports_when_run_isolated():
     here = pathlib.Path(__file__).resolve().parent
     code = "import runpy,sys; m=runpy.run_path(%r); sys.exit(0 if m['VS'] is not None else 1)" % str(here / "merged_drc_record.py")
     assert subprocess.run([sys.executable, "-I", "-c", code]).returncode == 0
+
+
+def test_wire_on_a_view_pin_shape_without_core_metal_is_an_open():
+    """ot_s81_cfg7_seq_bfp clk[0]: the view offers a big rectangle, the core has metal only in a small one"""
+    view = [("M5", (0, 0, 11000, 1500), "u0", "clk", "n", "CLOCK"), ("M5", (10000, 600, 10048, 1080), "u0", "clk", "n", "CLOCK")]
+    real = [("M5", (10000, 600, 10048, 1080), "u0", "clk", "n")]
+    c = L.Landing(view, real)
+    c.feed("M5", (100, 0, 124, 3000), "n", "CLOCK")          # lands on the false part only
+    r = c.result()
+    assert (r["violations"], r["opens"]) == (0, 1) and r["open_examples"][0]["pin"] == "clk"
+    c = L.Landing(view, real)
+    c.feed("M5", (10000, 900, 10048, 3000), "n", "CLOCK")
+    assert c.result()["opens"] == 0
+
+
+def test_unrouted_and_abutted_pins_are_not_opens():
+    real = [("M4", (0, 0, 24, 100), "u0", "d", "n"), ("M4", (24, 0, 48, 100), "u1", "q", "n")]
+    c = L.Landing([], real)
+    c.feed("M4", (500, 0, 524, 100), "n", "SIGNAL")
+    assert c.result()["opens"] == 0                          # the two real pins abut each other
+    assert L.Landing([], real[:1]).result()["opens"] == 0    # a net without any wire is not judged here
