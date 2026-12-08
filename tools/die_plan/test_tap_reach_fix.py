@@ -323,7 +323,7 @@ def test_stale_names_restamp_drops_an_illegal_new_tap_by_its_exported_name(monke
 
 def test_restamp_types_reaches_only_the_named_types(tmp_path, monkeypatch):
     seen = {}
-    monkeypatch.setattr(TR, "_solve_type", lambda raw, p, tn, radius, rounds, RF, span, restamp=False: seen.__setitem__(tn, restamp) or dict(status="unchanged"))
+    monkeypatch.setattr(TR, "_solve_type", lambda raw, p, tn, radius, rounds, RF, span, restamp=False, append=False: seen.__setitem__(tn, restamp) or dict(status="unchanged"))
     for cfg, want in (({}, []), ({"restamp_types": "^mid$"}, ["mid"])):
         seen.clear()
         raw = copy.deepcopy(EX)
@@ -336,3 +336,78 @@ def test_restamp_types_reaches_only_the_named_types(tmp_path, monkeypatch):
     assert TR.main(["--row", str(_plan(tmp_path, raw, "i.json")), str(out), str(rep), "--restamp-types", "^mid$"]) == 0
     got = json.loads(out.read_text())
     assert got[TR.FLAG] == {"enable": 1, "restamp_types": "^mid$"} and S.validate(got) == []
+
+
+def _inventory_density(monkeypatch, append):
+    """a density type with NO stored added taps and seats beyond the radius, through the real _solve_type on stub geometry"""
+    import schema as S
+    ck = dict(tap_mode="density")
+    raw = {"partition_types": {"hd": dict(outline_um=[1000, 1000], clock=ck)}}
+    before = json.dumps(raw, sort_keys=True)
+    far = dict(sinks=[(900.0, 900.0, 4.0)], dist=[300.0], kinds=["relay:r"], grid=[("clk", 10.0, 10.0)], own=[0])
+    calls = {"froze": 0, "sinks": 0}
+
+    class Fake:
+        plan_obj = staticmethod(lambda r, p: r)
+        _reset_caches = staticmethod(lambda P: None)
+        _freeze_reset_consumers = staticmethod(lambda P, tn, t, rec: calls.__setitem__("froze", calls["froze"] + 1))
+        _add_reach_sinks = staticmethod(lambda ck, add: calls.__setitem__("sinks", calls["sinks"] + 1) or add)
+
+    def metrics(P, tn, radius=None, RF=None, span=None):
+        n = len(P["partition_types"][tn]["clock"].get("added_taps") or [])
+        done = n > 0 or calls["sinks"] > 0
+        m = dict(over=0 if done else 1, over220=0 if done else 1, over300=0, c1_max_um=100.0 if done else 300.0,
+                 kinds={} if done else {"relay": 1}, span_taps_over_300=0, span_taps=1)
+        return m, far
+
+    monkeypatch.setattr(TR, "measure", metrics)
+    monkeypatch.setattr(TR, "new_sites", lambda PQ, tn, A, radius, RF: [(900.0, 880.0)])
+    TR.new_sites.blocked = []
+    monkeypatch.setattr(TR, "_drop_illegal", lambda *a, **k: None)
+    monkeypatch.setattr(TR, "_reset_sig", lambda P, tn: ("moved",) if calls["sinks"] else ("base",))
+    monkeypatch.setattr(S, "tap_grid", lambda P, tn: [("clk", 10.0, 10.0)] + [(r["name"], *r["xy"]) for r in P["partition_types"][tn]["clock"].get("added_taps") or []])
+    rec = TR.solve_type(raw, None, "hd", 200.0, 4, Fake, None, False, append)
+    return raw, before, rec, calls
+
+
+def test_append_off_reverts_and_leaves_the_plan_byte_identical(monkeypatch):
+    raw, before, rec, calls = _inventory_density(monkeypatch, False)
+    assert rec["status"].startswith("reverted: the new taps move") and json.dumps(raw, sort_keys=True) == before
+    assert calls == {"froze": 0, "sinks": 1}
+    u = TR.unmet_record(rec)
+    assert u["over"] == 1 and "append_types" in u["close"]
+
+
+def test_append_on_adds_a_tap_behind_the_density_taps_and_freezes_the_reset(monkeypatch):
+    raw, _before, rec, calls = _inventory_density(monkeypatch, True)
+    ck = raw["partition_types"]["hd"]["clock"]
+    assert rec["status"] == "derive" and rec["append"] and calls == {"froze": 1, "sinks": 0}
+    assert ck["tap_mode"] == "density" and ck["added_taps"] == [dict(name="clk_t1", xy=[900.0, 880.0])]
+    assert TR.unmet_record(rec) is None
+
+
+def test_append_types_default_off_and_in_row_and_schema(tmp_path, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(TR, "_solve_type", lambda raw, p, tn, radius, rounds, RF, span, restamp=False, append=False: seen.__setitem__(tn, append) or dict(status="unchanged"))
+    for cfg, want in (({}, []), ({"append_types": "^mid$"}, ["mid"])):
+        seen.clear()
+        raw = copy.deepcopy(EX)
+        raw[TR.FLAG] = dict({"enable": 1}, **cfg)
+        TR.derive(raw, _plan(tmp_path, raw), tmp_path)
+        assert seen and sorted(t for t, v in seen.items() if v) == want
+    import schema as S
+    out, rep = tmp_path / "o.json", tmp_path / "r.json"
+    assert TR.main(["--row", str(_plan(tmp_path, EX, "i.json")), str(out), str(rep), "--append-types", "^mid$"]) == 0
+    got = json.loads(out.read_text())
+    assert got[TR.FLAG] == {"enable": 1, "append_types": "^mid$"} and S.validate(got) == []
+
+
+def test_unmet_is_printed_with_reason_and_remedy(capsys):
+    rep = {"a": dict(status="derive", before={"over": 18, "c1_max_um": 305.6},
+                     after={"over": 17, "c1_max_um": 292.9, "kinds": {"plan": 17}}, blocked_seats=[[1.0, 2.0]]),
+           "b": dict(status="derive", before={"over": 2, "c1_max_um": 250.0}, after={"over": 0, "c1_max_um": 150.0}),
+           "c": dict(status="within reach", before={"over": 0, "c1_max_um": 90.0})}
+    got = TR.mark_unmet(rep)
+    out = capsys.readouterr().out
+    assert list(got) == ["a"] and rep["a"]["unmet"]["over"] == 17 and "unmet" not in rep["b"]
+    assert "TAPREACH_UNMET a: 17 seat(s)" in out and "to close:" in out and "TAPREACH_UNMET total: 1 type(s): a" in out

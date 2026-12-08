@@ -12684,6 +12684,10 @@
     "restamp_types": {
      "type": "string",
      "minLength": 1
+    },
+    "append_types": {
+     "type": "string",
+     "minLength": 1
     }
    }
   },

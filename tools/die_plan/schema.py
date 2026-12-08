@@ -2333,7 +2333,8 @@ SCHEMA["properties"]["budgets"]["properties"]["relay_hop_fail_types"] = {"type":
 SCHEMA["properties"]["tap_reach"] = {"type": "object", "additionalProperties": False, "properties": {
     "enable": {"type": ["integer", "boolean"]}, "radius_um": {"type": "number", "exclusiveMinimum": 0},
     "span_um": {"type": "number", "exclusiveMinimum": 0}, "rounds": {"type": "integer", "minimum": 1},
-    "jobs": {"type": "integer", "minimum": 1}, "types": {"type": "string"}, "restamp_types": {"type": "string", "minLength": 1}}}
+    "jobs": {"type": "integer", "minimum": 1}, "types": {"type": "string"}, "restamp_types": {"type": "string", "minLength": 1},
+    "append_types": {"type": "string", "minLength": 1}}}
 # FRAME-SHIFT (KV-DIEPLAN 12-05, frame_shift.py): {type: [dx, dw]} a row declared when it moved a type's contents east inside its widened frame
 SCHEMA["properties"]["frame_shift_um"] = {"type": "object", "additionalProperties": {
     "type": "array", "items": {"type": ["number", "array"]}, "minItems": 2, "maxItems": 3}}   # [dx, dw] or [dx, dw, [[x_cut, gap], ...]] (CUTS form)

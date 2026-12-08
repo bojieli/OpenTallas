@@ -18,7 +18,17 @@ GENERATOR (default OFF; plan flag at the top level of the plan dict):
 
     "tap_reach": {"enable": 1, "radius_um": 200, "rounds": 4, "types": "<regex>", "jobs": 1,
      "span_um": 300,      (opt-in TAP-SPAN stage; absent = reach only)
-     "restamp_types": "<regex>"}      (opt-in per type, STALE NAMES below; absent = no type)
+     "restamp_types": "<regex>",      (opt-in per type, STALE NAMES below; absent = no type)
+     "append_types": "<regex>"}       (opt-in per type, APPEND below; absent = no type)
+
+APPEND (12-08): a density type with NO stored added_taps takes the sink-inventory path (above): the density generator
+re-places the whole tap set and the reset consumer sites are not frozen, so the reset tree re-solves and the type is
+reverted ("new taps move the type's reset relays").  For types matching append_types the new taps are APPENDED behind
+the density taps (tap_mode and sink inventory untouched, consumers frozen): the existing taps and the reset tree stay.
+It ADDS TAPS (block pins): name rebinding types, or one example of a kit-plan family first.
+
+Every type left with seats beyond the radius (derived, reverted or untouched) is printed as TAPREACH_UNMET with the
+reason and what would close it, and carries the record rec["unmet"].
 
 STALE NAMES (12-08): after an outline change the density tap count moves while the stored added_taps keep their old
 contiguous clk_t<k>.. run (the export renumbers such a run; row_normalize TAPNAME renames the plan later, after this
@@ -357,18 +367,18 @@ def _append_taps(ck, mode, new, PQ, tn, name_base=None):
             tbl.append(dict(name="clk_t%d" % (n0 + len(tbl)), xy=list(q)))
 
 
-def solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=None, restamp=False):
+def solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=None, restamp=False, append=False):
     """_solve_type with a restore on any error: a type that raises is put back and reported, never half-edited"""
     saved = copy.deepcopy(raw["partition_types"][tn])
     try:
-        return _solve_type(raw, plan_path, tn, radius, rounds, RF, span, restamp)
+        return _solve_type(raw, plan_path, tn, radius, rounds, RF, span, restamp, append)
     except Exception as e:  # noqa: BLE001
         raw["partition_types"][tn] = saved
         return dict(type=tn, mode=(saved.get("clock") or {}).get("tap_mode", "grid"), added=[], changes=[],
                     status="reverted: error %s: %s" % (type(e).__name__, str(e)[:200]))
 
 
-def _solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=None, restamp=False):
+def _solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=None, restamp=False, append=False):
     """append sink taps to type tn of plan dict `raw` (in place) until no seat is beyond the radius or no site helps.
     With span (opt-in span_um) taps whose sink box W + H exceeds it are split as well (TAP-SPAN stage).
     Returns a record; the type is restored when the result is not strictly better."""
@@ -396,6 +406,10 @@ def _solve_type(raw, plan_path, tn, radius=None, rounds=ROUNDS, RF=None, span=No
     sig0 = _reset_sig(P0, tn)
     mode = ck.get("tap_mode", "grid")
     dens_add = density_added(ck)
+    if append and mode == "density" and not dens_add:
+        ck.setdefault("added_taps", [])
+        dens_add = True
+        rec["append"] = True
     if mode == "density" and not dens_add:
         if not base["over"]:
             rec["status"] = "density: span stage not supported (taps follow the sink inventory)"
@@ -499,6 +513,45 @@ def reverted(report):
     return {tn: r["status"] for tn, r in sorted((report or {}).items()) if str(r.get("status", "")).startswith("reverted")}
 
 
+def unmet_record(rec):
+    """{over, max_um, kinds, why, close} for a type whose seats stay beyond the radius after this step, else None"""
+    before, after, status = rec.get("before"), rec.get("after"), str(rec.get("status", ""))
+    m = after if status == "derive" and after else before
+    if not m or not m.get("over"):
+        if status.startswith("reverted") and not before:
+            return dict(over=None, max_um=None, kinds={}, why=status, close="fix the error; the type could not be measured")
+        return None
+    if "reset relays" in status:
+        why, close = status, "tap_reach.append_types for this type (appends taps, keeps the reset tree)"
+    elif "added tap names/order" in status:
+        why, close = status, "tap_reach.restamp_types for this type (new taps continue the stored names)"
+    elif status.startswith("reverted: over-radius"):
+        why, close = status, "no new tap helped: legal site near the far seats (keepout / macro / halo), or move the seats"
+    elif rec.get("blocked_seats") or rec.get("unfixed"):
+        why = rec.get("unfixed") or "no legal tap site within the radius of %d seat group(s), first at %s" % (
+            len(rec["blocked_seats"]), rec["blocked_seats"][:3])
+        close = "free a legal tap site there (keepout / macro / halo), move the seats, or accept a larger radius for them"
+    elif status == "derive":
+        why, close = "seats left after the tap rounds", "more rounds, or a legal tap site nearer these seats"
+    else:
+        why, close = status, "this type's tap mode / ownership is outside the generator"
+    return dict(over=m["over"], max_um=m.get("c1_max_um"), kinds=m.get("kinds") or {}, why=why, close=close)
+
+
+def mark_unmet(report):
+    """set rec["unmet"] and print one loud line per type left beyond the radius -> {type: record}"""
+    out = {}
+    for tn, rec in sorted((report or {}).items()):
+        u = unmet_record(rec)
+        if u:
+            rec["unmet"] = out[tn] = u
+            print("TAPREACH_UNMET %s: %s seat(s) beyond the radius, max %s um, kinds %s; why: %s; to close: %s" % (
+                tn, u["over"], u["max_um"], u["kinds"], u["why"], u["close"]), flush=True)
+    if out:
+        print("TAPREACH_UNMET total: %d type(s): %s" % (len(out), ",".join(out)), flush=True)
+    return out
+
+
 def _far_groups_flat(A, radius):
     out = []
     for (x, y, w), d, k in zip(A["sinks"], A["dist"], A["kinds"]):
@@ -522,13 +575,14 @@ def derive(raw, plan_path, tree, *, types=None):
     selected, report = [], {}
     jobs = int(cfg.get("jobs") or 1)
     stale = re.compile(cfg["restamp_types"]) if cfg.get("restamp_types") else None
+    app = re.compile(cfg["append_types"]) if cfg.get("append_types") else None
     with row_normalize.in_tree(Path(tree).resolve()):
         P = RF.plan_obj(raw, plan_path)
         todo = [tn for tn in sorted({p["type"] for p in P.parts.values()})
                 if rx.search(tn) and not raw["partition_types"][tn].get("hard") and raw["partition_types"][tn].get("clock")]
         if jobs > 1 and len(todo) > 1:
             import multiprocessing as mp
-            _SOLVE.update(raw=raw, plan_path=plan_path, radius=radius, rounds=rounds, RF=RF, span=span, stale=stale)
+            _SOLVE.update(raw=raw, plan_path=plan_path, radius=radius, rounds=rounds, RF=RF, span=span, stale=stale, app=app)
             with mp.get_context("fork").Pool(min(jobs, len(todo))) as pool:
                 results = pool.map(_solve_job, todo, chunksize=1)
             for tn, rec, tdict in results:
@@ -537,8 +591,9 @@ def derive(raw, plan_path, tree, *, types=None):
                 report[tn] = rec
         else:
             for tn in todo:
-                report[tn] = solve_type(raw, plan_path, tn, radius, rounds, RF, span, bool(stale and stale.search(tn)))
+                report[tn] = solve_type(raw, plan_path, tn, radius, rounds, RF, span, bool(stale and stale.search(tn)), bool(app and app.search(tn)))
     selected = [tn for tn in sorted(report) if report[tn]["status"] == "derive"]
+    mark_unmet(report)
     return selected, report
 
 
@@ -547,7 +602,8 @@ _SOLVE = {}
 
 def _solve_job(tn):
     g = _SOLVE
-    rec = solve_type(g["raw"], g["plan_path"], tn, g["radius"], g["rounds"], g["RF"], g["span"], bool(g["stale"] and g["stale"].search(tn)))
+    rec = solve_type(g["raw"], g["plan_path"], tn, g["radius"], g["rounds"], g["RF"], g["span"], bool(g["stale"] and g["stale"].search(tn)),
+                     bool(g["app"] and g["app"].search(tn)))
     return tn, rec, (g["raw"]["partition_types"][tn] if rec["status"] == "derive" else None)
 
 
@@ -616,6 +672,7 @@ def row_main(argv):
     ap.add_argument("report")
     ap.add_argument("--types")
     ap.add_argument("--restamp-types", help="types whose stale added-tap names new taps continue (they gain taps: rebinding types only)")
+    ap.add_argument("--append-types", help="density types without stored added taps whose new taps are appended (reset tree kept)")
     ap.add_argument("--radius", type=float)
     ap.add_argument("--span", type=float)
     ap.add_argument("--jobs", type=int)
@@ -625,7 +682,7 @@ def row_main(argv):
     cfg = dict(plan.get(FLAG) or {})
     cfg["enable"] = 1
     for key, val in (("types", A.types), ("radius_um", A.radius), ("span_um", A.span), ("jobs", A.jobs), ("rounds", A.rounds),
-                     ("restamp_types", A.restamp_types)):
+                     ("restamp_types", A.restamp_types), ("append_types", A.append_types)):
         if val is not None:
             cfg[key] = val
     plan[FLAG] = cfg
