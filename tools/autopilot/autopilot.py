@@ -3007,7 +3007,24 @@ def latest_eco_runtime(candidate, kit):
     return current, ""
 
 
+def private_build_of(j, ps=None):
+    """pid of a live ot-run client building this unit from another wave attempt dir (a lane's private resume of .../items/<type>/attempt_N/...),
+    which the wave's own rows do not see; 0 when none.  The job's own kit is hub_procs' business."""
+    typ, mine = str(j.get("type") or ""), str(j.get("path") or "").rstrip("/")
+    if not typ:
+        return 0
+    rx = re.compile(r"ot-run\b.*? --dir (\S*/items/" + re.escape(typ) + r"/\S*)")
+    for line in (hub_ps_text() if ps is None else ps).split("\n"):
+        m = rx.search(line.split(" -- ")[0])
+        if m and m.group(1).rstrip("/") != mine:
+            return int(line.split()[0])
+    return 0
+
+
 def submit(st, j, attempt_note=""):
+    if not DRY and j.get("goal") == "route" and (pid := private_build_of(j)):
+        log(f"SUBMIT-HELD {j['id']} {j.get('die')}/{j.get('type')}: another live client (pid {pid}) already builds this unit")
+        return
     if attempt_note and (event := queued_wave_event(j)):
         if hold_wave_submission(st, j, wave_review_snapshot(), event):
             return
