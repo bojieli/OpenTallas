@@ -103474,3 +103474,36 @@ Open but correctly waiting (not started, should NOT move yet): F20, F38, R22-07,
 - 2026-12-08 05:52 PST [QC-SIGNFIX] cbf_q01_s2 cause MEASURED: 113 failing ends all in u_cland_serdes_tx_tx_flit_i ring; band 464 x 13 um, 35 bits have a slot flop > 100 um (max 463) from their read register (group straddles row end). Fix (positions only, 0 cycles): OT_CLAND_GROUP_ROW=1, band -> x 228.96-452.52 y 28.08-58.32 (pins 290-392), + leg_reach + die_bays. Example launched: units qcsignfix-run-cbf_q01_s2 / -watch- (kit .../private/QC-SIGNFIX/cbf_q01_s2_1208055042).
 - 2026-12-08 05:52 PST [S81-WIDEN-BIND kit watch] FAIL=2 floorplan=7 placing=5 prep=12  :: kv_leaf__t3[3_2_place_iop.odb IO_FAIL_run-item-place live=0] leaf__t5[3_3_place_gp.odb IO_FAIL_run-item-place live=0] 
 - 2026-12-08 05:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc10: rt/current a993a6c8931b != hub 7abca4573324 ; epyc13: rt/current a993a6c8931b != hub 7abca4573324 ; epyc14: rt/current a993a6c8931b != hub 7abca4573324 ; epyc8: rt/current a993a6c8931b != hub 7abca4573324 ; epyc9: rt/current a993a6c8931b != hub 7abca4573324
+- 2026-12-08 05:52 PST MAIN-PUSH [KV-AREA-HGTILE] main 9482f44bc6e90cfeb9f679bd3391feba4be15c2d: tools/die_plan/rows_kv_hgtile8.py + test (7 pass on the hub through ot-push-main). The row now carves every plan landing area out of its density / bay bands (v1p2: 531 landing rects, 0 overlaps; 6 of 140 clock taps have no bay within 20 um, 0 beyond 60). Probe-only helpers (kit_retile / carve / fix_ft) not pushed.
+- 2026-12-08 05:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-08 05:52 PST: 324 running jobs, PROGRESSING 289, PLATEAU 0, SLOW 4, NO-PROGRESS 31 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 slw_hc2__cla3497502__cl16607c7a s2close.queue stage 15.0 h job 15.0 h: last event 15.0 h ago, log write 15.0 h ago (22 lines), cpu idle (hung)
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t1 4_1_cts stage 9.1 h job 10.5 h: no new meaningful log line for 7.5 h; last: STAGE1-FAST skip tap_balance.tcl t=1796711060
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pv7466df46 5_2_route stage 8.3 h job 10.9 h: last event 1.1 h ago, log write 1.1 h ago (1286 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 cbn_q00__cldbcda913 sqh_pads stage 7.9 h job 7.9 h: last event 7.9 h ago, log write 7.9 h ago (6 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pve3f8a86c 5_2_route stage 7.9 h job 10.9 h: last event 1.8 h ago, log write 1.8 h ago (1276 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pv62bca836 5_2_route stage 7.0 h job 10.6 h: last event 2.2 h ago, log write 2.2 h ago (45 lines), cpu idle (hung)
+  NO-PROGRESS intel2 col_h9_r1__t1__cl49d7a23e__pv6c1e320a 5_2_route stage 5.1 h job 7.4 h: last event 3.7 h ago, log write 3.7 h ago (44 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 kit s2close.queue stage 3.7 h job 3.7 h: last event 3.3 h ago, log write 3.3 h ago (7 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r0_p5__t1__pvee6f8140 5_2_route stage 2.9 h job 10.1 h: last event 2.9 h ago, log write 2.9 h ago (44 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 kv3_pv_v12e 3_3_place_gp stage 2.2 h job 3.3 h: last event 1.2 h ago, log write 1.2 h ago (514 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 kv3_hg_v1p6 4_1_cts stage 1.8 h job 1.8 h: last event 1.6 h ago, log write 1.6 h ago (7238 lines), cpu idle (hung)
+  NO-PROGRESS epyc8 ot_s81sl_leaf__t25__cl431c660f 3_5_place_dp stage 1.6 h job 4.2 h: last event 1.5 h ago, log write 1.5 h ago (49 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 kv3_pc_v1__cl7f648944__r8d9b5d53e 3_5_place_dp stage 1.4 h job 2.9 h: last event 1.3 h ago, log write 1.3 h ago (66 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r2__t1__clc9ad8f7e__pvfef7c177 5_2_route stage 1.3 h job 1.3 h: last event 1.0 h ago, log write 1.0 h ago (1276 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 cbx_q10__cl89936551 sqh_s2 stage 1.0 h job 1.0 h: last event 1.0 h ago, log write 1.0 h ago (6 lines), cpu idle (hung)
+  NO-PROGRESS intel2 ot_s81sl_leaf__t15 - stage 0.0 h job 3.7 h: no stage log, cpu idle 0.0 cores, job 3.7 h (hung)
+  NO-PROGRESS epyc7 hubEi - stage 0.0 h job 2.7 h: no stage log, cpu idle 0.0 cores, job 2.7 h (hung)
+  NO-PROGRESS epyc7 leafeco.tcl - stage 0.0 h job 2.8 h: no stage log, cpu idle 0.0 cores, job 2.8 h (hung)
+  NO-PROGRESS epyc8 kit - stage 0.0 h job 1.1 h: no stage log, cpu idle 0.0 cores, job 1.1 h (hung)
+  NO-PROGRESS epyc8 ot_s81sl_leaf__t35 - stage 0.0 h job 1.3 h: no stage log, cpu idle 0.0 cores, job 1.3 h (hung)
+  NO-PROGRESS epyc8 kit - stage 0.0 h job 1.5 h: no stage log, cpu idle 0.0 cores, job 1.5 h (hung)
+  NO-PROGRESS epyc8 sle_fe_v2 - stage 0.0 h job 1.5 h: no stage log, cpu idle 0.0 cores, job 1.5 h (hung)
+  NO-PROGRESS epyc8 leafeco.tcl - stage 0.0 h job 2.4 h: no stage log, cpu idle 0.0 cores, job 2.4 h (hung)
+  NO-PROGRESS epyc8 cbf_q01_s2 - stage 0.0 h job 2.5 h: no stage log, cpu idle 0.0 cores, job 2.5 h (hung)
+  NO-PROGRESS epyc8 ot_s81sl_leaf__t60 - stage 0.0 h job 2.9 h: no stage log, cpu idle 0.0 cores, job 2.9 h (hung)
+  NO-PROGRESS epyc9 kit - stage 0.0 h job 2.0 h: no stage log, cpu idle 0.0 cores, job 2.0 h (hung)
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t40__cl86ea32b3 - stage 0.0 h job 3.0 h: no stage log, cpu idle 0.0 cores, job 3.0 h (hung)
+  NO-PROGRESS epyc10 ot_s81sl_leaf__t24__cl2456157b - stage 0.0 h job 2.1 h: no stage log, cpu idle 0.0 cores, job 2.1 h (hung)
+  NO-PROGRESS epyc10 kv3_pc__cl254f2e73__r872e39b5a-route-civil-redfish-1563481-1796636096 - stage 0.0 h job 4.1 h: no stage log, cpu idle 0.0 cores, job 4.1 h (hung)
+  NO-PROGRESS epyc13 ot_s81sl_leaf__t34 - stage 0.0 h job 1.8 h: no stage log, cpu idle 0.0 cores, job 1.8 h (hung)
+  NO-PROGRESS epyc13 ot_s81sl_leaf__t54__cl501e5681 - stage 0.0 h job 3.4 h: no stage log, cpu idle 0.0 cores, job 3.4 h (hung)
