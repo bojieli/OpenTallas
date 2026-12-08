@@ -131,7 +131,7 @@ def bay_boxes(kit):
 def macro_boxes(kit):
     size = {}
     for lef in glob.glob(os.path.join(kit, "macros", "*.lef")):
-        for m in re.finditer(r"MACRO (\S+).*?SIZE ([\d.]+) BY ([\d.]+)", open(lef).read(), re.S):
+        for m in re.finditer(r"^MACRO (\S+)[ \t]*$.*?SIZE ([\d.]+) BY ([\d.]+)", open(lef).read(), re.S | re.M):
             size[m[1]] = (float(m[2]), float(m[3]))
     keys = (("rxsb", "dsfd_su_t_rxsb"), ("rxsf", "dsfd_su_t_rxsf"), ("ve_u_m", "ot_s81sl_ve_m"), ("ve_u_s", "ot_s81sl_ve_s"),
             ("vn_u_a", "ot_s81sl_vn_a"), ("vn_u_b", "ot_s81sl_vn_b"), ("_u_l", "ot_dsrom_su_hcpost_lane_pr"), ("vsw", "ot_s81sl_vsw"),
