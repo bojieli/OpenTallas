@@ -4615,3 +4615,4 @@
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 06:47 PST PLATEAU-REPAIR [SMELL-WATCH -> S81-DISPATCH, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: serdes__t4 epyc8 oth-ubuntu-1455421-1796692490: DRT plateau at 4 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 07:00 PST SMELL [SMELL-WATCH -> KV-DISPATCH; cc COORD] 1 kit-class(es): kv3_hgi_v8 5_1_grt [GRT] epyc14: overflow 7523 at iteration 10 (> 1000 at iteration >= 10); render epyc14:/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi_v8/kv3_hgi_v8/smell_review/5_1_grt-1208-0700PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
