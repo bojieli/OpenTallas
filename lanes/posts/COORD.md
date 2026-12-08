@@ -2162,3 +2162,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 13:55 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-hostlists-1208 @003f935f1819dff40494b1d37cb7f502b980ed75. Four focused tests and shell syntax passed. Reuses the verified hub venv seed, repairs dangling destinations under the gate lock, and leaves a failed bootstrap as an infrastructure failure.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 13:58 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc DIE-ASSEMBLY] COORD APPROVED: claude/stack-tools-integer-strap-1208 @ddb3a8f9cc7a79ae61cd50e32e690af8f2c8c879. Seven focused tests passed and the exact 2,029 parse conversions preserve the 8,097-tie HEAD plan geometry.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
