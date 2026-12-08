@@ -362,7 +362,13 @@ def run_cmd(a):
         rows.insert(0, stretch_row(tools, a.types, a.gap_um, a.stretch_arg))
     if not rows:
         raise SystemExit("widen_bind run: give --gap-um G --types REGEX and / or --row SPEC")
-    if not getattr(a, "no_start_settle", False) and not any("rows_start_settle.py" in r for r in rows):
+    last_settle = max((i for i, r in enumerate(rows) if "rows_start_settle.py" in r), default=-1)
+    stale = last_settle >= 0 and any(re.search(r"rows_kv_hgxy|die_frame_stretch", r) for r in rows[last_settle + 1:])
+    if stale:
+        print("widen_bind: rows_start_settle is followed by a stretch row (KV-AREA 12-08: PRE START-SETTLE); %s"
+              % ("--no-start-settle given, nothing appended" if getattr(a, "no_start_settle", False) else "appending it again as the last row"),
+              flush=True)
+    if not getattr(a, "no_start_settle", False) and (last_settle < 0 or stale):
         # a grown type releases its reset later: the START boot numbers of the landing sidecar (count_aligned.root_settle_cycles, boot
         # budget) are derived rows too (svc_x4r 23:48: strict bind 0 errors, PRE 'START-SETTLE root_settle_cycles 1245 < ready bound 1355',
         # 'raw_reset_release_max_cycles 319 != plan max release 464'); rows_start_settle.py re-derives them, always the last row

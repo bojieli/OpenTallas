@@ -1,4 +1,5 @@
 import re
+import pytest
 import rows_kv_hgxy as X
 
 CUTS = [[(50.0 + 0.08, 17.28), (306.72, 181.44)], [(246.24, 155.52), (978.0, 86.4)]]
@@ -87,3 +88,41 @@ def test_family_regex_grows_another_family_in_y_only():
         assert org["p1"] == [52.0, 336.96] and org["j"] == [164.0, 760.32]       # the join moves up, the pair row below the cut stays
     finally:
         X.HG = X.HG_DEFAULT
+
+
+# ---- KV-AREA 12-08: spanning bands, one-axis cuts, cut-crossing self-gate ---------------------------------------------------
+def spanning():
+    t = {"outline_um": [1080.0, 100.0], "hard_cores": [{"inst": "a", "origin_um": [0.0, 0.0], "outline_um": [100.0, 50.0]}]}
+    wide = {"outline_um": [2160.0, 100.0], "hard_cores": []}
+    parts = [{"name": "p0", "type": "kv3_hg", "origin_um": [0.0, 0.0], "orient": "R0"},
+             {"name": "p1", "type": "kv3_hg", "origin_um": [1080.0, 0.0], "orient": "R0"},
+             {"name": "v", "type": "kv3_hg_v1n", "origin_um": [0.0, 100.0], "orient": "R0"}]
+    return {"die": {"outline_um": [2160.0, 200.0]}, "partition_types": {"kv3_hg": t, "kv3_hg_v1n": wide}, "partitions": parts, "ports": []}
+
+
+def cuts_span(tn):
+    return [[(540.0, 1080.0), (1620.0, 1080.0)] if tn.endswith("v1n") else [(540.0, 1080.0)], []]
+
+
+def test_spanning_band_merges_and_empty_ycuts():
+    dc = X.die_cuts(spanning(), cuts_span)
+    assert dc[0] == [(540.0, 1080.0), (1620.0, 1080.0)] and dc[1] == []
+
+
+def test_spanning_band_refuses_a_disagreement():
+    bad = lambda tn: [[(540.0, 1080.0), (1700.0, 1080.0)] if tn.endswith("v1n") else [(540.0, 1080.0)], []]
+    with pytest.raises(SystemExit, match="common range"):
+        X.die_cuts(spanning(), bad)
+
+
+def test_self_gate_core_and_port_crossing():
+    assert X.cut_crossings(spanning(), cuts_span) == []
+    through_core = lambda tn: [[(50.0, 8.64)], []]
+    assert any("hard core a" in m for m in X.cut_crossings(spanning(), through_core))
+    assert X.cut_crossings(spanning(), through_core, allow="^kv3_hg") == []
+    raw = spanning()
+    raw["ports"] = [{"id": "L0", "face": "N", "window_um": [530.0, 550.0], "src": {"part": "p0"}, "dst": {"part": "v"}}]
+    assert any("port L0" in m for m in X.cut_crossings(raw, cuts_span))
+    raw = spanning()
+    raw["partitions"][1]["orient"] = "MY"                    # mirrored: the opt-out does not apply
+    assert any("hard core a" in m for m in X.cut_crossings(raw, through_core, allow="^kv3_hg"))

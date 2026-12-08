@@ -256,3 +256,22 @@ def test_frame_shift_follow_also_reanchors_over_the_reach_in_stage_1(monkeypatch
     monkeypatch.setenv("OT_STAGE", "2")
     with pytest.raises(ValueError, match="no tap relay within 405 um"):
         SR._carry_cland_copies(old, new(), info=[], follow_depth=True)
+
+
+# ---- KV-AREA 12-08: a settle row listed before the stretch does not settle the stretched plan (gates C1 / C2: PRE START-SETTLE) --
+def _run_rows(rows, no_settle=False):
+    import argparse
+    args = argparse.Namespace(die="qwen_kvsys", src="/s", base="p/plan.json", asbuilt="p/ab.json", out="/o", gap_um=None, types=None,
+                              stretch_arg=[], row=rows, rt=None, lane=None, resume=None, gate_arg=[], hosts=None, bind_types="all",
+                              widen_check="report", no_start_settle=no_settle)
+    cmd = WB.run_cmd(args)
+    return [cmd[i + 1] for i, c in enumerate(cmd) if c == "--row"]
+
+
+def test_settle_before_a_stretch_is_appended_again():
+    settle, stretch = "script:/t/rows_start_settle.py::{in} {out} {report}", "script:/t/rows_kv_hgxy.py::{in} {out} {report}"
+    got = _run_rows([settle, stretch])
+    assert got[:2] == [settle, stretch] and len(got) == 3 and "rows_start_settle.py" in got[2]
+    assert _run_rows([stretch, settle]) == [stretch, settle]                       # already after the stretch: unchanged
+    assert _run_rows([settle, "script:/t/rows_x.py"]) == [settle, "script:/t/rows_x.py"]   # no stretch row behind it: unchanged
+    assert _run_rows([settle, stretch], no_settle=True) == [settle, stretch]

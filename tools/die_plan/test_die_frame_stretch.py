@@ -259,3 +259,41 @@ def test_physical_parts_of_a_content_move_as_one_body_and_the_pg_domain_follows(
     assert rep["phy_macro_rederived"] == ["phy_s"]
     r = dom["rect_um"]
     assert r[0] <= dom["phy_macro_um"][0] and r[1] <= dom["phy_macro_um"][1] and r[2] >= dom["phy_macro_um"][2] and r[3] >= dom["phy_macro_um"][3]
+
+
+# ---- KV-AREA 12-08: coordinate rows the walker used to leave behind -----------------------------------------------------------
+import pytest as _pytest
+from collections import defaultdict as _dd
+
+import die_frame_stretch as _DF
+
+_PT = lambda q: [q[0] + 1000.0 if q[0] >= 500.0 else q[0], q[1]] + list(q[2:])
+_RECT = lambda r: _PT(r[:2]) + _PT(r[2:])
+
+
+@_pytest.mark.parametrize("key", ["export_relay_xy_um", "status_pins_xy_um", "reset_sites_um", "start_sites_um", "leaf_um",
+                                  "collector_root_xy", "root", "start_in", "outs", "reach_fix_sinks"])
+def test_walker_moves_point_key(key):
+    row = {"clock": {key: [[600.0, 10.0, 1.0], [20.0, 30.0, 1.0]]}}
+    unknown = _dd(int)
+    _DF.walk(row, _PT, _RECT, unknown)
+    assert row["clock"][key] == [[1600.0, 10.0, 1.0], [20.0, 30.0, 1.0]] and not unknown
+
+
+@_pytest.mark.parametrize("key", ["stack_um", "die_islands_um", "freg_rect_um"])
+def test_walker_site_rect_moves_and_keeps_size(key):
+    row = {"clock": {key: [[600.0, 0.0, 602.0, 1.0], [499.0, 0.0, 501.0, 1.0]]}}
+    _DF.walk(row, _PT, _RECT, _dd(int))
+    assert row["clock"][key] == [[1600.0, 0.0, 1602.0, 1.0], [499.0, 0.0, 501.0, 1.0]]     # the straddler is not widened
+
+
+def test_walker_keepout_is_a_band_and_strings_pass():
+    row = {"pad_ram": {"keepout_um": [[400.0, 0.0, 600.0, 5.0]]}, "x": {"root": "hub_C"}}
+    _DF.walk(row, _PT, _RECT, _dd(int))
+    assert row["pad_ram"]["keepout_um"] == [[400.0, 0.0, 1600.0, 5.0]] and row["x"]["root"] == "hub_C"
+
+
+def test_walker_still_reports_unknown_numeric_rows():
+    unknown = _dd(int)
+    _DF.walk({"clock": {"mystery_xy": [600.5, 1.5]}}, _PT, _RECT, unknown)
+    assert dict(unknown) == {".clock.mystery_xy": 1}

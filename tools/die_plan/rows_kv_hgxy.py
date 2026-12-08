@@ -6,7 +6,9 @@ map per axis); only its step solver is replaced by the explicit steps built here
 orient).  Rows / columns shared with other partitions stretch them too; a type whose instances are cut differently is split.
 --cuts is the default for every hg type, --cuts-for overrides by type regex (kv3_hg has its own y cuts).
 --family REGEX (repeatable; PV-WIDEN 12-06) grows further families in the SAME die step map, each with its own --cuts-for file
-(e.g. --family '^kv3_pv' --cuts-for '^kv3_pv=PV_WIDEN.json': the PV pair / join y gaps); --only-family drops the hg default."""
+(e.g. --family '^kv3_pv' --cuts-for '^kv3_pv=PV_WIDEN.json': the PV pair / join y gaps); --only-family drops the hg default.
+Self-gate (12-08): a cut through a hard core or a die port window of any instance is refused; --allow-crossing REGEX accepts it for a
+family with no free position, never for a type with mirrored instances.  An empty xcuts_um / ycuts_um list cuts one axis only."""
 import json, os, re, sys
 from pathlib import Path
 
@@ -51,11 +53,66 @@ def die_cuts(raw, cuts_of):
                 raise SystemExit(f"hgxy: {p['name']}: axis {'xy'[ax]} band {key} cut differently by two hg instances: {old} vs {lst}")
     out = []
     for ax in (0, 1):
+        # bands may overlap (a partition spanning two columns, kv3_pv_v1n): merged, refused only when two of them cut their common
+        # range differently
         spans = sorted(bands[ax])
-        if any(a[1] > b[0] + 1e-6 for a, b in zip(spans, spans[1:])):
-            raise SystemExit(f"hgxy: hg bands overlap on axis {'xy'[ax]}: {spans}")
-        out.append(sorted(c for k in spans for c in bands[ax][k]))
+        for i, a in enumerate(spans):
+            for b in spans[i + 1:]:
+                lo, hi = max(a[0], b[0]), min(a[1], b[1])
+                if hi - lo <= 1e-6:
+                    continue
+                inside = lambda k: [c for c in bands[ax][k] if lo - 1e-3 < c[0] < hi + 1e-3]
+                u, v = inside(a), inside(b)
+                if len(u) != len(v) or any(abs(p - q) > 1e-3 or abs(m - n) > 1e-6 for (p, m), (q, n) in zip(u, v)):
+                    raise SystemExit(f"hgxy: hg bands cut their common range differently on axis {'xy'[ax]}: {a} {u} vs {b} {v}")
+        merged = []
+        for c in sorted(c for k in spans for c in bands[ax][k]):
+            if merged and abs(merged[-1][0] - c[0]) <= 1e-3:
+                if abs(merged[-1][1] - c[1]) > 1e-6:
+                    raise SystemExit(f"hgxy: two adds at die {'xy'[ax]} {c[0]}: {merged[-1]} vs {c}")
+                continue
+            merged.append(c)
+        out.append(merged)
     return out
+
+
+def cut_crossings(raw, cuts_of, allow=None):
+    """(KV-AREA 12-08, gates C1 / C2) a cut line through a hard core, through a die port window, or exactly on a coordinate of a
+    mirrored type moves the body / pin differently in mirrored instances (split types, pin tables that differ) -> [message].
+    allow: type regex whose crossings are accepted (a family with no free position) -- never for a type with mirrored instances."""
+    pt, parts = raw["partition_types"], {p["name"]: p for p in raw["partitions"]}
+    fam = [p for p in raw["partitions"] if re.search(HG, p["type"])]
+    flips = {}
+    for p in fam:
+        for ax in (0, 1):
+            flips.setdefault((p["type"], ax), set()).add(p.get("orient", "R0") in DF.FLIP[ax])
+    ok = lambda tn, ax: bool(allow and re.search(allow, tn)) and len(flips.get((tn, ax), ())) < 2
+    out = set()
+    for p in fam:
+        tn, t = p["type"], pt[p["type"]]
+        c, wh = cuts_of(tn), t["outline_um"]
+        for ax in (0, 1):
+            if ok(tn, ax):
+                continue
+            for v, _ in c[ax]:
+                for h in t.get("hard_cores") or []:
+                    lo = h["origin_um"][ax]
+                    if lo + 1e-6 < v < lo + h["outline_um"][ax] - 1e-6:
+                        out.add(f"{tn}: {'xy'[ax]} cut {v} crosses hard core {h.get('inst')} [{lo}, {lo + h['outline_um'][ax]}]")
+                x0, flip = p["origin_um"][ax], p.get("orient", "R0") in DF.FLIP[ax]
+                u = x0 + (wh[ax] - v if flip else v)
+                for q in raw.get("ports") or []:
+                    w, face = q.get("window_um"), q.get("face")
+                    if not w or face not in (("N", "S") if ax == 0 else ("E", "W")):
+                        continue
+                    if p["name"] in (q["src"].get("part"), q["dst"].get("part")) and min(w) + 1e-6 < u < max(w) - 1e-6:
+                        out.add(f"{tn}: {'xy'[ax]} cut {v} crosses the window of port {q.get('id')} {w} (instance {p['name']})")
+                if len(flips.get((tn, ax), ())) > 1:
+                    for key in ("internal_stations", "ft_slots"):
+                        for r in t.get(key) or []:
+                            if any(abs(q[ax] - v) < 1e-6 for q in r.get("regs_um") or []):
+                                out.add(f"{tn}: {'xy'[ax]} cut {v} lies exactly on a register coordinate of a mirrored type")
+    return sorted(out)
 
 
 def step_of(cuts):
@@ -166,6 +223,10 @@ def main(argv):
             raise SystemExit(f"hgxy: no cut map for {tn}: give --cuts or a matching --cuts-for")
         return c
     raw = json.loads(Path(pin).read_text())
+    cross = cut_crossings(raw, cuts_of, opt("--allow-crossing"))
+    if cross:
+        raise SystemExit("KV_HGXY SELF-GATE FAIL (%d cut crossings; move the cut or --allow-crossing TYPE_REGEX for an unmirrored family): "
+                         % len(cross) + "; ".join(cross[:8]))
     new, rep = stretch(raw, cuts_of, plan_path=pin, reset_post="--no-reset-post" not in a)
     viol = list(rep["placement_errors"]) + rep["hg_outline_errors"]
     if "--no-refit" not in a:

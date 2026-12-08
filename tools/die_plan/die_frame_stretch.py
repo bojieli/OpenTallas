@@ -54,6 +54,13 @@ RECT_KEYS = {"rect_um", "rects_um", "origin_rect_um", "reseated_from_um", "resit
              "esd_um", "core_strip_um", "phy_macro_um"}
 BOX_PARENTS = {"hard_cores", "contents"}          # rigid bodies: origin_um + outline_um
 RIGID_RECT_PARENTS = {"macro_under_ft"}           # rigid rect_um
+# KV-AREA 12-08 (gates A / C1-C3): rows the walker did not know, so they stayed in the old frame inside stretched types, silently
+# (export relay legs 975-1893 um at G0; "collector root moved"; die islands / reserved sites left behind).
+POINT_KEYS |= {"export_relay_xy_um", "status_pins_xy_um", "reset_sites_um", "start_sites_um", "leaf_um", "collector_root_xy",
+               "root", "start_in", "outs", "reach_fix_sinks"}
+RECT_KEYS |= {"stack_um", "die_islands_um", "freg_rect_um", "keepout_um"}
+# small site rects (a flop stack, a die island): a corner on each side of a step is not a band -- they keep their size
+SITE_RECT_KEYS = {"stack_um", "die_islands_um", "freg_rect_um"}
 # lengths, sizes, limits, counts: never coordinates
 LENGTH_KEYS = {"outline_um", "halo_um", "track_offset_um", "bit_site_cell_um", "max_hop_um", "reach_um", "plan_reach_um",
                "tap_reach_um", "tol_um", "max_extent_um", "max_pin_to_band_hop_um", "tap_offset_um", "pin_slide_um",
@@ -503,6 +510,12 @@ def _map_rects(v, f):
     return v
 
 
+def _moved_same_size(r, pt):
+    """a site rect moved by its low corner (type frame: mirrored instances agree), size unchanged"""
+    a = pt(r[:2])
+    return [a[0], a[1], round(a[0] + r[2] - r[0], 6), round(a[1] + r[3] - r[1], 6)]
+
+
 def walk(o, pt, rect, unknown, path=""):
     """generic row walker: point / rect keys through pt / rect; everything it does not know and that looks like a coordinate is
     counted in `unknown`"""
@@ -510,6 +523,8 @@ def walk(o, pt, rect, unknown, path=""):
         for k, v in list(o.items()):
             if k in POINT_KEYS:
                 o[k] = _map_pts(v, pt)
+            elif k in SITE_RECT_KEYS:
+                o[k] = _map_rects(v, lambda r: _moved_same_size(r, pt))
             elif k in RECT_KEYS:
                 o[k] = _map_rects(v, rect)
             elif k in LENGTH_KEYS or isnum(v) or isinstance(v, (str, bool)) or v is None:
@@ -568,6 +583,8 @@ def map_type(t, M, unknown):
             continue
         if k in POINT_KEYS:
             t[k] = _map_pts(t[k], M.pt)
+        elif k in SITE_RECT_KEYS:
+            t[k] = _map_rects(t[k], lambda r: _moved_same_size(r, M.pt))
         elif k in RECT_KEYS:
             t[k] = _map_rects(t[k], M.rect)
         elif isinstance(t[k], (dict, list)):
