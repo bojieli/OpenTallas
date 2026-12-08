@@ -43,16 +43,16 @@ PYA = HERE / "merged_gds_drc_pya.py"
 ORFS = "/OpenROAD-flow-scripts/flow"
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 PLAT = ORFS + "/platforms/asap7"
-STD_LEFS = [PLAT + "/lef/asap7_tech_1x_201209.lef"] + [PLAT + "/lef/asap7sc7p5t_28_%s_1x_220121a.lef" % v
-                                                         for v in ("R", "L", "SL")]
+STD_TECH_LEF = PLAT + "/lef/asap7_tech_1x_201209.lef"
+STD_CELL_LEFS = [PLAT + "/lef/asap7sc7p5t_28_%s_1x_220121a.lef" % v for v in ("R", "L", "SL")]
 STD_GDS = [PLAT + "/gds/asap7sc7p5t_28_%s_220121a.gds" % v for v in ("R", "L", "SL")]
 DECK = PLAT + "/drc/asap7.lydrc"
 STACK_CURRENT = "stack13"     # OWNER 12-08: ASAP7 + 4 layers (M10 / M11 signal at 124 nm, M12 / M13 thick); stack14 is the old stack
-# Rules and DEF -> GDS layer map above M9 come from physical/common_flow/<stack>/, staged into the run directory as stack.lydrc / stack.lyt
+# Rules, DEF-to-GDS layer map and fixed vias come from the selected physical/common_flow/<stack>.
 
 
 def stack_file(name):
-    """<stack>.lydrc / .lyt beside this tool (runner copies) or in the repository, else None (kit-staged copies: platform deck)"""
+    """Find the named stack asset in a kit, standalone tool copy or source tree."""
     for d in (HERE, HERE.parents[1] / "physical" / "common_flow" / name.split(".")[0]):
         if (d / name).is_file():
             return d / name
@@ -85,13 +85,31 @@ def klayout_tech(text):
 
 
 def stage_stack(out, stack=STACK_CURRENT):
+    out = Path(out)
     got = [stack_file(stack + ext) for ext in (".lydrc", ".lyt")]
     if all(got):
         for src, name in zip(got, ("stack.lydrc", "stack.lyt")):
             if name.endswith(".lyt"):
-                (Path(out) / name).write_text(klayout_tech(src.read_text()))
+                (out / name).write_text(klayout_tech(src.read_text()))
             else:
-                (Path(out) / name).write_bytes(src.read_bytes())
+                (out / name).write_bytes(src.read_bytes())
+    tech = stack_file(stack + ".lef")
+    if tech:
+        (out / "stack.lef").write_bytes(tech.read_bytes())
+    else:
+        (out / "stack.lef").unlink(missing_ok=True)
+
+
+def stream_lefs(run_dir, seen_as):
+    """Use the selected stack's tech LEF ahead of the standard cell and macro LEFs."""
+    tech = seen_as + "/stack.lef" if (Path(run_dir) / "stack.lef").is_file() else STD_TECH_LEF
+    return [tech, *STD_CELL_LEFS]
+
+
+def check_stream_vias(log):
+    """A KLayout warning can omit a routed PG via and still leave a successful GDS."""
+    log = shlex.quote(log)
+    return f"if grep -Fq 'Invalid via name: OT_PG_V4_M5_120' {log}; then cat {log} >&2; exit 6; fi"
 
 
 def stack_inputs(run_dir, seen_as):
@@ -419,7 +437,7 @@ def build_script(a, cores, P):
     """bash for the ORFS image.  P maps the roles out / tool / lefs / pdef / core<i> to directories (docker: mount points)"""
     q = shlex.quote
     O = P["out"]
-    lefs = STD_LEFS + ["%s/%d_%s" % (P["lefs"], i, os.path.basename(l)) for i, l in enumerate(a.lef)]
+    lefs = stream_lefs(a.out, O) + ["%s/%d_%s" % (P["lefs"], i, os.path.basename(l)) for i, l in enumerate(a.lef)]
     lines = ["set -e", "cd %s" % q(O), "K='klayout -b -r %s/merged_gds_drc_pya.py'" % P["tool"],
              "python3 %s/util/generate_klayout_tech.py --template %s --output %s/k.lyt "
              "--lef-files %s" % (ORFS, stack_inputs(a.out, O)[1], O, " ".join(lefs))]
@@ -439,12 +457,14 @@ def build_script(a, cores, P):
         lines.append("D=$(awk '/^DESIGN /{print $2; exit}' %s); $K -rd mode=core -rd in_def=%s -rd design_name=$D "
                      "-rd master=%s -rd tech_file=%s/k.lyt -rd gds_files=%s -rd out_file=%s/core_%s.gds "
                      "> %s/core_%s.log 2>&1" % (cdef, cdef, m, O, q(" ".join(STD_GDS)), O, m, O, m))
+        lines.append(check_stream_vias(f"{O}/core_{m}.log"))
         cmap[m] = "%s/core_%s.gds" % (O, m)
     Path(a.out, "macro_map.json").write_text(json.dumps(cmap, indent=1))
     lines.append("$K -rd mode=parent -rd in_def=%s/%s -rd design_name=%s -rd tech_file=%s/k.lyt -rd gds_files=%s "
                  "-rd macro_map=%s/macro_map.json -rd allow_empty=%s -rd out_dir=%s > %s/parent.log 2>&1"
                  % (P["pdef"], os.path.basename(a.parent_def), q(a.design), O, q(" ".join(STD_GDS)), O,
                     q(a.allow_empty or ""), O, O))
+    lines.append(check_stream_vias(f"{O}/parent.log"))
     deck = DECK
     if getattr(a, "deck", "beol") == "beol":
         Path(a.out, "beol.awk").write_text(BEOL_AWK)
@@ -1115,12 +1135,12 @@ def core_gds(a):
     work = out.parent / (out.name + ".work")
     work.mkdir(parents=True, exist_ok=True)
     src = os.path.realpath(a.db)
-    lefs = STD_LEFS + ["/lefs/%s" % os.path.basename(l) for l in a.lef]
     lefdir = work / "lefs"
     lefdir.mkdir(exist_ok=True)
     for l in a.lef:
         (lefdir / os.path.basename(l)).write_bytes(Path(l).read_bytes())
-    stage_stack(work)
+    stage_stack(work, "stack14" if src.endswith(".def") and def_uses_m14(src) else STACK_CURRENT)
+    lefs = stream_lefs(work, "/w") + ["/lefs/%s" % os.path.basename(l) for l in a.lef]
     sh = ["set -e", "python3 %s/util/generate_klayout_tech.py --template %s --output /w/k.lyt --lef-files %s"
           % (ORFS, stack_inputs(work, "/w")[1], " ".join(lefs))]
     if src.endswith(".odb"):
@@ -1132,6 +1152,7 @@ def core_gds(a):
     sh.append("D=$(awk '/^DESIGN /{print $2; exit}' %s); klayout -b -r /tool/merged_gds_drc_pya.py -rd mode=core -rd in_def=%s "
               "-rd design_name=$D -rd master=%s -rd tech_file=/w/k.lyt -rd gds_files=%s -rd out_file=/w/core.gds > /w/core.log 2>&1"
               % (d, d, a.master, shlex.quote(" ".join(STD_GDS))))
+    sh.append(check_stream_vias("/w/core.log"))
     sh.append("echo OT_CORE_GDS_DONE")
     (work / "run.sh").write_text("\n".join(sh) + "\n")
     cmd = ["docker", "run", "--rm", "--memory", "%dg" % a.mem_gb, "--user", "%d:%d" % (os.getuid(), os.getgid()),

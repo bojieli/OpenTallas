@@ -57,8 +57,8 @@ STATE = Path(os.environ.get("MDRC_STATE", str(Path.home() / ".local/state/ot-mer
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
 TOOLS = ("merged_drc_record.py", "mdrc_extract.py", "merged_gds_drc.py", "merged_gds_drc_pya.py", "abstract_exact.py",
          "abstract_detail.py", "kvpc_exact_m45.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py", "abstract_gapfill.py",
-         "merged_landing_check.py", "stack13.lydrc", "stack13.lyt",
-         "stack14.lydrc", "stack14.lyt")
+         "merged_landing_check.py", "stack13.lydrc", "stack13.lyt", "stack13.lef",
+         "stack14.lydrc", "stack14.lyt", "stack14.lef")
 
 
 # MDRC-CORES 12-07: localhost keeps tiny records only (OWNER 12-06), so routed databases and DEFs of exports, parents AND cores,

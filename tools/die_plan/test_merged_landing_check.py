@@ -109,6 +109,23 @@ def test_staged_klayout_tech_has_no_unparsable_map(tmp_path):
         lefdef = re.search(r"<layer-map>layer_map\('BOUNDARY[^<]*</layer-map>", text).group(0)
         assert "'M9 : 90/0'" in lefdef and "'M10 : 110/0'" in lefdef and "'M13 : 140/0'" in lefdef
 
+        assert (tmp_path / "stack.lef").read_bytes() == M.stack_file(stack + ".lef").read_bytes()
+        assert M.stream_lefs(tmp_path, "/out") == ["/out/stack.lef", *M.STD_CELL_LEFS]
+        if stack == "stack13":
+            assert "VIA OT_PG_V4_M5_120" in (tmp_path / "stack.lef").read_text()
+
+
+def test_missing_fixed_pg_via_blocks_stream_out(tmp_path):
+    import subprocess
+    import merged_gds_drc as M
+
+    log = tmp_path / "stream log"
+    check = M.check_stream_vias(str(log))
+    log.write_text("stream complete\n")
+    assert subprocess.run(["bash", "-ec", check], capture_output=True).returncode == 0
+    log.write_text("Warning: Invalid via name: OT_PG_V4_M5_120 (line=99)\n")
+    assert subprocess.run(["bash", "-ec", check], capture_output=True).returncode == 6
+
 
 def test_wire_on_internal_metal_of_the_port_net_is_connected():
     """an exact view offers the core's own wire behind the pin; the real metal list must carry it (port_metal), else false opens"""
