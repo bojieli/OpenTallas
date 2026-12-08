@@ -14,6 +14,7 @@ Rules (by geometry, no instance names):
   Landing macros stand off die sides and cores, never between head pin faces.  Soft seats move with the core they stand next to.
 Default adds feed-through / station registers so no in-type hop exceeds 405 um; --keep-counts keeps every count (netlist kept).
 With --tools (a full plan): die hops > 405 um get stations (rows_kv_hgstrip.refit_insert) and the latency table is re-derived.
+Die clock / reset spots (reserved_sites_um, die_islands_um) that end up under a macro are re-seated beside it; self-gate: 0 left.
 A station / feed-through bank over 500 bits with plan sites is seated as a 100 um band, rows half used, 15 um off every macro.
 Kit inputs: REPORT.tcl.d/<type>.tcl = head face bands (never over a plan landing area).  Die clock / reset bays are the die's
 block deliverable: generate the kit with OT_GEN_DIE_BAYS=1 (die_bays.py), no bay geometry of this row.
@@ -821,6 +822,50 @@ def spread_banks(t, strips):
     return rows
 
 
+def die_spots(t):
+    """die clock / reset spots the plan reserves inside a type, as rows_kv_spotcheck counts them: every reserved-site stack rect
+    and every die island -> [(key, entry index, rect)]"""
+    ck = t.get("clock") or {}
+    out = [("reserved_sites_um", i, r) for i, e in enumerate(ck.get("reserved_sites_um") or []) for r in e.get("stack_um") or [e["rect_um"]]]
+    out += [("die_islands_um", i, r) for i, r in enumerate(ck.get("die_islands_um") or [])]
+    return out
+
+
+def macro_boxes(t):
+    out = [box(c) for c in t["hard_cores"]] + parts_of(t)
+    return out + [box(c) for c in t.get("contents") or [] if c.get("origin_um") and c.get("outline_um")]
+
+
+def spots_under_macros(t):
+    boxes = macro_boxes(t)
+    return [(k, i, r) for k, i, r in die_spots(t) if any(overlap(r, b) for b in boxes)]
+
+
+def reseat_spots(new, M):
+    """a die spot under a hard core / landing macro / SRAM moves to the nearest free position (whole sites / rows from where it
+    was; a reserved site moves as one piece: its rect and every stack rect) -> list of moves"""
+    ck = new.get("clock") or {}
+    moves = []
+    for key, i in sorted({(k, i) for k, i, _ in spots_under_macros(new)}):
+        e = ck[key][i]
+        rects = [e] if key == "die_islands_um" else [e["rect_um"]] + list(e.get("stack_um") or [])
+        hull = [min(r[0] for r in rects), min(r[1] for r in rects), max(r[2] for r in rects), max(r[3] for r in rects)]
+        q = M.clear_rect(hull)
+        dx = round((q[0] - hull[0]) / SITE_W) * SITE_W
+        dy = round((q[1] - hull[1]) / ROW_H) * ROW_H
+
+        def mv(r):
+            return [round(r[0] + dx, 4), round(r[1] + dy, 4), round(r[2] + dx, 4), round(r[3] + dy, 4)] + list(r[4:])
+        if key == "die_islands_um":
+            ck[key][i] = mv(e)
+        else:
+            e["rect_um"] = mv(e["rect_um"])
+            if e.get("stack_um"):
+                e["stack_um"] = [mv(r) for r in e["stack_um"]]
+        moves.append(dict(key=key, index=i, old=hull, new=mv(hull)[:4], um=round(abs(dx) + abs(dy), 3)))
+    return moves
+
+
 def retile(t0, keep):
     """-> (new type, report)"""
     t = inset_parts(t0)
@@ -841,6 +886,7 @@ def retile(t0, keep):
         c["origin_um"] = [round(S["pos"][i][0], 4), round(S["pos"][i][1], 4)]
         if i in S["flip"]:
             c["orient"] = FLIP_X[c.get("orient", "R0")]
+    spot_moves = reseat_spots(new, M)
     occ = Occ()
     for k, p in list((new.get("relay_sites") or {}).items()):
         new["relay_sites"][k] = occ.place(p, M)
@@ -851,6 +897,12 @@ def retile(t0, keep):
     for tp in (new.get("clock") or {}).get("added_taps") or []:
         tp["xy"] = list(M.legal(tp["xy"][0], tp["xy"][1], False, 0.54))
     rep = check(t, new, S, M)
+    left = spots_under_macros(new)
+    rep["die_spots"] = dict(total=len(die_spots(new)), under_macro_before=len(spots_under_macros(t0)), under_macro_after=len(left),
+                            moved=len(spot_moves), max_move_um=max((m["um"] for m in spot_moves), default=0.0))
+    rep["die_spot_moves"] = spot_moves
+    if left or len(die_spots(new)) != len(die_spots(t0)):
+        rep["violations"].append(f"die spots under a macro: {len(left)} (first {left[:1]}), spots {len(die_spots(t0))} -> {len(die_spots(new))}")
     rep["keys"] = key_audit(t0, new)
     rep.update(ft=ftrep, stations=strep, bay_model=BAY_MODEL, face_bands=face_bands(new, S), cols_x=S["cols_x"], rows_y=S["rows_y"], channel_x_um=S["channel_x"],
                row_gap_um=S["row_gap"], street_um=S["street"], strips_um=S["strips"],
@@ -948,6 +1000,7 @@ def main(argv):
         plan["partition_types"][tn] = new
         out[tn] = rep
         viol += [f"{tn}: {v}" for v in rep["violations"]]
+        print("KV_HGTILE8", tn, "die_spots", json.dumps(rep["die_spots"]), flush=True)
         print("KV_HGTILE8", tn, "cores", len(new["hard_cores"]), "viol", len(rep["violations"]), "head_gap", rep["min_head_gap_um"],
               "windows_moved", rep["moved_port_windows"], json.dumps(rep["counts"]), flush=True)
     if not types:
