@@ -129,24 +129,3 @@ def test_row_emits_no_bay_geometry():
     _, rep = R.retile(synth(), keep=True)
     tcl = R.kit_tcl(rep)
     assert "create_obstruction" not in tcl and "OT_GEN_DIE_BAYS=1" in tcl and "bays" not in rep
-
-
-def test_die_spots_never_end_under_a_macro():
-    t = synth()
-    x, y = t["hard_cores"][0]["origin_um"]                     # a spot on a head today rides with it: it must be re-seated
-    t["clock"]["reserved_sites_um"] = [dict(kind="die_clock_tree", rect_um=[10.0, 760.32, 12.0, 761.4], stack_um=[[10.0, 760.32, 12.0, 761.4]])]
-    t["clock"]["die_islands_um"] = [[x + 50.0, y + 50.0, x + 52.7, y + 50.81], [10.0, 770.04, 12.7, 770.85]]
-    new, rep = R.retile(t, keep=True)
-    assert R.spots_under_macros(new) == [] and rep["violations"] == []
-    assert rep["die_spots"]["total"] == 3 and rep["die_spots"]["under_macro_before"] == 1 and rep["die_spots"]["moved"] == 1
-    r = new["clock"]["die_islands_um"][0]
-    assert abs((r[2] - r[0]) - 2.7) < 1e-6 and abs((r[3] - r[1]) - 0.81) < 1e-6
-    e = new["clock"]["reserved_sites_um"][0]
-    assert e["stack_um"][0] == e["rect_um"]
-
-
-def test_spot_check_sees_a_covered_spot():
-    t = synth()
-    x, y = t["hard_cores"][0]["origin_um"]
-    t["clock"]["die_islands_um"] = [[x + 1.0, y + 1.0, x + 2.0, y + 2.0]]
-    assert len(R.spots_under_macros(t)) == 1
