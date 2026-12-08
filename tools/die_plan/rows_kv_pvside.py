@@ -35,10 +35,6 @@ RIDE_NEAR = 60.0
 EDGE_NEAR = 20.0
 FACE_KEEP = 16.0           # PD-GATE IO-PINS-BOXED: >= 15 um in front of die pins
 EDGE_KEEP = 45.0          # a free point this close to the outline belongs to the die pin windows: it does not move
-BAY = 8.64                # die clock / reset repeater bay (square)
-BAY_X = (180.0, 540.0, 900.0, 1080.0, 1260.0, 1620.0, 1980.0)     # per 2160 block; 1080 = the street
-BAY_Y = (90.0, 420.0, 760.0, 1090.0, 1420.0)
-BAY_CLEAR = 10.0
 NARROW = 30.0
 
 
@@ -234,48 +230,6 @@ def _free_spot(want, w, h, W, H, blocks, step=(GX, GY), span=40):
 
 def _core_boxes(t):
     return [_box(h) for h in t["hard_cores"]]
-
-
-def _points(t):
-    """fixed points of a type that a bay must not cover"""
-    out = []
-    for f in t.get("ft_slots") or []:
-        out += [r[:2] for r in f.get("regs_um") or [] if isinstance(r, list)]
-        for st in f.get("bit_sites_um") or []:
-            out += [p[:2] for p in st] if st and isinstance(st[0], list) else [st[:2]]
-    for s in t.get("internal_stations") or []:
-        out += [r[:2] for r in s.get("regs_um") or []]
-        for st in s.get("bit_sites_um") or []:
-            out += [p[:2] for p in st] if st and isinstance(st[0], list) else [st[:2]]
-    out += [v[:2] for v in (t.get("relay_sites") or {}).values()]
-    return out
-
-
-def reserve_bays(t, extra_points=()):
-    """die clock / reset repeater bays of the widened type, as clock.reserved_sites_um rows (gen_phys: hard placement blockage +
-    M2-M9 routing obstruction).  -> [[x, y, w, h]]"""
-    W, H = t["outline_um"]
-    ck = t.setdefault("clock", {})
-    blocks = [(a - BAY_CLEAR, b - BAY_CLEAR, c + BAY_CLEAR, d + BAY_CLEAR) for a, b, c, d in _core_boxes(t)]
-    blocks += [(p[0] - 2.16, p[1] - 2.16, p[0] + 3.6, p[1] + 2.4) for p in list(_points(t)) + list(extra_points)]
-    blocks += [tuple(r) for r in (ck.get("die_islands_um") or []) + (ck.get("keepouts_um") or [])]
-    for b in (((ck.get("landing_contract") or {}).get("bands")) or {}).values():
-        if b.get("rect_um"):
-            blocks.append(tuple(b["rect_um"]))
-    bays = []
-    for blk in range(int(round(W / BLOCK_W))):
-        for bx in BAY_X:
-            for by in BAY_Y:
-                want = (blk * BLOCK_W + bx - BAY / 2, by - BAY / 2)
-                q = _free_spot(want, BAY, BAY, W, H, blocks)
-                if q is None:
-                    raise SystemExit(f"no free bay near {want}")
-                bays.append([q[0], q[1], BAY, BAY])
-                blocks.append((q[0], q[1], q[0] + BAY, q[1] + BAY))
-    rows = [r for r in ck.get("reserved_sites_um") or [] if r.get("note") != "KV-AREA-PVTILE bay"]
-    ck["reserved_sites_um"] = rows + [dict(kind="die_clock_tree", rect_um=[x, y, round(x + w, 4), round(y + h, 4)],
-                                           route_layers="M2-M9", note="KV-AREA-PVTILE bay") for x, y, w, h in bays]
-    return bays
 
 
 def _windows(t):
@@ -891,7 +845,7 @@ def selpipe_install(repo, dropin):
 
 
 def finish(plan_in, plan_out, event, types, repo):
-    """after the legalize pipeline: die clock islands stay at their die positions (off the cores), repeater bays are reserved and the
+    """after the legalize pipeline: die clock islands stay at their die positions (off the cores), the
     per-type audit is written beside the event record"""
     import json
     import schema as SC
@@ -927,7 +881,6 @@ def finish(plan_in, plan_out, event, types, repo):
         legal_local_taps(t1)
         trim_ft_hops(t1)
         snapped = snap_ft_sites(t1)
-        bays = reserve_bays(t1, extra_points=(t1.get("reset") or {}).get("local_taps_um") or [])
         try:
             grid = SC.tap_grid(SC.Plan(Q, Path(plan_in).resolve()), n)
             taps = [[v[1], v[2]] for v in grid]
@@ -940,13 +893,12 @@ def finish(plan_in, plan_out, event, types, repo):
         au["ft_sites_snapped"], au["ft_sites"] = snapped
         au["pinface_bands_um"] = pinface_bands(t1)
         au["die_islands"] = dict(total=len(isl0), moved_off_core=moved_isl)
-        au["bays_um_x_y_w_h"] = bays
         rep[n] = au
     Path(plan_out).write_text(json.dumps(Q, indent=1) + "\n")
     Path(event + ".pvside.json").write_text(json.dumps(rep, indent=1) + "\n")
     for n, au in rep.items():
         if not n.startswith("_"):
-            print("PVSIDE", n, json.dumps({k: v for k, v in au.items() if k not in ("bays_um_x_y_w_h", "pinface_bands_um")}), "bays", len(au["bays_um_x_y_w_h"]))
+            print("PVSIDE", n, json.dumps({k: v for k, v in au.items() if k != "pinface_bands_um"}))
 
 
 if __name__ == "__main__":

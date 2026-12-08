@@ -124,3 +124,10 @@ def test_pinface_bands_carved_around_landing_bands():
     assert bands and all(not R._hit(b[:4], land) for b in bands) and all(b[4] == 35 for b in bands)
     y = [b for b in bands if b[1] == pytest.approx(362.88) and b[0] < 480]
     assert sorted((b[0], b[2]) for b in y) == [(95.04, 199.0), (231.0, 475.2)]
+
+
+def test_row_emits_no_repeater_bays():
+    """die repeater bays are the die's deliverable (die_bays.py, OT_GEN_DIE_BAYS): the row's own M2-M9 keep-outs cost GRT overflow
+    and failed the placed-in-rows check on the v12e probe"""
+    src = (Path(__file__).resolve().parent / "rows_kv_pvside.py").read_text()
+    assert not hasattr(R, "reserve_bays") and "reserved_sites_um" not in src
