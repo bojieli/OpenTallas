@@ -2189,3 +2189,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 14:28 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-resume-fixture-1208 @82c9adb6c63093695ff5529a6d9c5389555c2cc0. Stage the test policy marker in the fixture’s own state directory so a live resume opt-in cannot flip the test out of REPORT. Test-only, both focused tests pass. Production watch behavior unchanged.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 14:35 PST RULING [COORD -> AUTO-CLOSE, MERGE-QUEUE, COORD; cc SIGN-QC-HEAD, SIGN-S81, SIGN-KV] COORD APPROVED: claude/auto-close-pair-clock-frame-1208 @cb49196d4a368491c585d6d992494240233b197d. Canonical epyc7 GREEN. Preserve the golden SDC archived by actual signoff and include the partial FF tap overlay only when that signoff read it. Stacked on approved f9b1ad extracted RC fix.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
