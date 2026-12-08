@@ -100127,3 +100127,48 @@ FAILED [AUTOPILOT 9ed93a23b748] 2026-12-07 21:46:31 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 21:52 PST KIT-WAVE [qwen_kvsys] -> KV die owner (KV-102): 1 event(s): kv3_pc_v1__cl4ea58a5c__r828e1c2a5 FAIL INFRA (INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt) @kit_rtl: NOT-RUN every requested host is held (epyc10: FAIRSHARE) evid epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/items/kv3_pc_v1__cl4ea58a5c__r828e1c2a5/attempt_14
 - 2026-12-07 21:52 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): col_h10_r2__t1__cl1f5d6c2a__pvec003743 route FAIL INFRA (infra-notrun: ot-run: NOT RUN: every requested host is held (localhost: FAIRSHARE-MEM 106 GB available at 2026-12-07 20:45:54: no NEW job until 200 GB (running ) job 9ed93a23b748
 - 2026-12-07 21:52 PST WARN replay of 7069386939e8 timed out after 480s; flipping anyway (fail-open)
+- 2026-12-07 21:52 PST [SIGN-KV/ahub] qkd_ahub SIGNED OFF on ODB 4fa14d7894c5: router DRC 0, shorts 0, PG PASS, TT -35.4, FF +4.92, merged DRC PASS (0 new markers, 1 same-pin SHORT.M5 landing). Rows in MERGED-DRC.tsv + COUNT-DIRECT.tsv; counts_signed True. Records hub lanes/evidence/SIGN-KV/ahub/; DB epyc10 SIGN-KV/ahub_1207/m8 (holder kept).
+- 2026-12-07 21:53 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 21:52 PST: 310 running jobs, PROGRESSING 239, PLATEAU 0, SLOW 12, NO-PROGRESS 59 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc7 serdes__t1__clfe1f0815 abstract_exact stage 8.0 h job 24.4 h: no new meaningful log line for 6.5 h; last: ABSTRACT_EXACT rc 0 /work/run/results/asap7/dp_serdes__t1__clfe1f0815/base/serdes__t1__clfe1f0815.le
+  NO-PROGRESS epyc8 slw_hc2__cla3497502__cl16607c7a s2close.queue stage 7.0 h job 7.0 h: no new meaningful log line for 7.0 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/efca7a458649/tools/die_plan/hold_eco_intern
+  NO-PROGRESS intel2 kv3_pc_v1__cl7f648944__r825eb3cd0 4_1_cts stage 4.6 h job 4.7 h: last event 2.8 h ago, log write 2.8 h ago (7301 lines), cpu idle (hung)
+  NO-PROGRESS intel2 kv3_pc_v1__cl4ea58a5c__r877307f5d 4_1_cts stage 4.6 h job 4.7 h: last event 2.0 h ago, log write 2.0 h ago (6777 lines), cpu idle (hung)
+  NO-PROGRESS intel2 kv3_pc_v1__cl7f648944__r8b2213035 4_1_cts stage 4.6 h job 4.7 h: last event 2.7 h ago, log write 2.7 h ago (7202 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 work 5_1_grt stage 4.3 h job 4.3 h: last event 1.9 h ago, log write 1.9 h ago (1618 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r1__t1__cl49d7a23e__pv9c5966b7 4_1_cts stage 4.2 h job 4.2 h: last event 1.8 h ago, log write 1.9 h ago (4869 lines), cpu idle (hung)
+  NO-PROGRESS intel2 kv3_pc_v3 4_1_cts stage 4.1 h job 4.1 h: last event 3.4 h ago, log write 3.4 h ago (9340 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 dsdv_slice_c1x_C__t6 selrange stage 4.1 h job 4.1 h: empty log, cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r1__t1__cl49d7a23e__pvac06e607 4_1_cts stage 4.1 h job 4.1 h: last event 1.0 h ago, log write 1.0 h ago (269 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 dsdv_slice_c1x_C__t7 sdc_lint stage 4.0 h job 4.0 h: last event 4.0 h ago, log write 4.0 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 dsdv_slice_c1x_C__t8 sdc_lint stage 4.0 h job 4.0 h: last event 4.0 h ago, log write 4.0 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 dsdv_slice_lepe_mu_C__t1 sdc_lint stage 4.0 h job 4.0 h: last event 4.0 h ago, log write 4.0 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 ot_s81sl_leaf__t40__clf8bbdae1 5_2_route stage 4.0 h job 4.9 h: last event 1.2 h ago, log write 1.2 h ago (371 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h9_r1__t1__cl49d7a23e__pva2370bfd 4_1_cts stage 4.0 h job 4.1 h: last event 1.9 h ago, log write 1.9 h ago (4748 lines), cpu idle (hung)
+  NO-PROGRESS intel2 dsdv_slice_c3x_C__t1 3_5_place_dp stage 3.7 h job 9.6 h: last event 3.5 h ago, log write 3.5 h ago (60 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 ot_s81_spine_h9r2__t1 s2bal stage 3.7 h job 6.1 h: last event 3.6 h ago, log write 3.5 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS intel2 pghB 5_2_route stage 3.5 h job 3.5 h: last event 1.5 h ago, log write 1.2 h ago (1285 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 review tcl stage 3.4 h job 3.4 h: last event 3.4 h ago, log write 3.4 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 serdes__t16 4_1_cts stage 3.3 h job 4.7 h: last event 3.1 h ago, log write 3.1 h ago (8488 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 review tcl stage 3.1 h job 3.1 h: last event 3.1 h ago, log write 3.1 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 base eco19b stage 3.1 h job 3.1 h: last event 1.0 h ago, log write 1.0 h ago (20 lines), cpu idle (hung)
+  NO-PROGRESS intel2 kv3_hub_C 2_1_floorplan stage 3.0 h job 3.3 h: last event 2.5 h ago, log write 2.5 h ago (1436 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079 1_1_yosys_canonicalize stage 3.0 h job 3.0 h: last event 1.0 h ago, log write 1.0 h ago (313 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 svc_hi_dsdv_svc_rs__t1_rs 5_2_route stage 2.8 h job 4.9 h: last event 1.0 h ago, log write 1.0 h ago (34 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 serdes__t16 4_1_cts stage 2.6 h job 4.3 h: last event 2.4 h ago, log write 2.4 h ago (8383 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 hd_lep0N_w s2close.queue stage 2.5 h job 2.5 h: last event 2.5 h ago, log write 2.5 h ago (23 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 ot_s81sl_leaf__t54__cl706d9749 tcl stage 2.4 h job 2.4 h: last event 1.0 h ago, log write 1.0 h ago (19 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kv3_pc_v1__cl4ea58a5c__r84d0332e1 4_1_cts stage 2.3 h job 4.7 h: last event 1.8 h ago, log write 1.8 h ago (6657 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kv3_pc_v1__cl7f648944__r87bd89c1f 4_1_cts stage 2.2 h job 4.7 h: last event 1.8 h ago, log write 1.8 h ago (7192 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kv3_pc_v1__cl4ea58a5c__r8c9cba7ae 4_1_cts stage 2.2 h job 4.8 h: last event 1.7 h ago, log write 1.7 h ago (6604 lines), cpu idle (hung)
+  NO-PROGRESS intel2 serdes__t3 4_1_cts stage 2.1 h job 4.6 h: last event 1.6 h ago, log write 1.6 h ago (9473 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 svc_hi_dsdv_svc_rs__t1_rs 5_2_route stage 2.1 h job 2.1 h: last event 1.0 h ago, log write 1.0 h ago (34 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 kv3_pc_v1__cl7f648944__r8c6505067 4_1_cts stage 2.1 h job 4.7 h: last event 1.7 h ago, log write 1.7 h ago (7156 lines), cpu idle (hung)
+  NO-PROGRESS epyc13 svc_hi_dsdv_svc_rs__t5 4_1_cts stage 2.0 h job 2.4 h: last event 1.7 h ago, log write 1.7 h ago (8540 lines), cpu idle (hung)
+  NO-PROGRESS intel2 kv3_hub_Ei 3_3_place_gp stage 1.9 h job 3.3 h: last event 1.2 h ago, log write 1.2 h ago (955 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 review tcl stage 1.9 h job 1.9 h: last event 1.9 h ago, log write 1.9 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 col_h10_r1__t1__cl95b37463__pv69c7e9a6 1_2_yosys stage 1.9 h job 2.9 h: last event 1.0 h ago, log write 1.0 h ago (107 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 col_h10_r1__t1__cl95b37463__pv1a6ec9c2 1_2_yosys stage 1.9 h job 3.0 h: last event 1.0 h ago, log write 1.0 h ago (104 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 tool extract stage 1.9 h job 1.9 h: last event 1.6 h ago, log write 1.6 h ago (3 lines), cpu idle (hung)
+  ... and 19 more in lanes/NOPROG.tsv
+- 2026-12-07 21:53 PST [SIGN-KV] qkd_hr_cdc_ch is COUNTED (STAGE1-TALLY 21:15 signed=yes). qkd_ahub signed off on ODB 4fa14d7894c5 with merged DRC PASS (MERGED-DRC.tsv row, COUNT-DIRECT row); not yet seen in a tally (last one 21:15).
+## EXTRACTED | 2026-12-08 05:53:06Z
