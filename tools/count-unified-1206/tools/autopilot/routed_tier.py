@@ -58,11 +58,40 @@ def sidecar(path, ncols):
     return out
 
 
+def nonzero(v):
+    try:
+        return float(v) > 0
+    except ValueError:
+        return False
+
+
+PIN_SWEEP = "evidence/LAYERS2/pinsweep/results"      # <odb sha256>.json of the pin-aware scanner (main d918ab17ac5 or later)
+
+
+def pin_sweep(lanes):
+    """-> {database sha256: shorts} of the databases the pin-aware scanner has read"""
+    out = {}
+    for p in (Path(lanes) / PIN_SWEEP).glob("*.json"):
+        try:
+            j = json.loads(p.read_text())
+        except (OSError, ValueError):
+            continue
+        if HEX64.match(p.stem) and "pin_shapes" in j and isinstance(j.get("shorts"), int):
+            out[p.stem] = j["shorts"]
+    return out
+
+
 def load_sidecars(coord):
     """lanes/SHORT-SCAN.tsv   db sha256 <tab> shorts <tab> source        (a scan of exactly that database, EXTRACTED)
        lanes/PWR-PRECHECK.tsv db sha256 <tab> POWERED|UNPOWERED <tab> source   (static pre-launch check, ESTIMATE)"""
     lanes = Path(coord) / "lanes"
-    scans = {f[0]: f for f in sidecar(lanes / "SHORT-SCAN.tsv", 3) if HEX64.match(f[0])}
+    scans = {}
+    for f in sidecar(lanes / "SHORT-SCAN.tsv", 3):
+        if HEX64.match(f[0]) and not (f[0] in scans and nonzero(scans[f[0]][1])):     # R22: a non-zero row sticks
+            scans[f[0]] = f
+    for sha, n in pin_sweep(lanes).items():                                          # R22: the pin-aware re-scan
+        if n > 0:
+            scans[sha] = [sha, str(n), "pin sweep (pins-only scan)"]
     pwr = {f[0]: f for f in sidecar(lanes / "PWR-PRECHECK.tsv", 3) if HEX64.match(f[0])}
     return scans, pwr
 

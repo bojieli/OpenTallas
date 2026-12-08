@@ -653,6 +653,17 @@ def read_cache():
     return json.loads(CACHE.read_text())
 
 
+def hold_problems(coord, index_json):
+    """-> why the hold list cannot be trusted (unreadable, or an identity hold naming nothing the count knows)"""
+    known = {p.name.partition(".")[0] for p in (Path(coord) / "signed-store" / "records").glob("*/*.json.gz")}
+    try:
+        for ln in (json.loads(Path(index_json).read_text()).get("agidock_index_tsv") or "").splitlines()[1:]:
+            known.update(x for x in ln.split("\t") if len(x) == 64)
+    except (OSError, ValueError):
+        pass
+    return merged_drc_gate.check_holds(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", known)
+
+
 def run(now=None, scan=None, commit=None, force=None):
     """-> process exit code"""
     now = now or time.time()
@@ -687,6 +698,10 @@ def run(now=None, scan=None, commit=None, force=None):
         print("count_hourly: cache still %d min old after the scan, no row" % ((now - float(cache.get("generated") or 0)) / 60), file=sys.stderr)
         return 1
     idx = CACHE.with_name("agidock_archive_index.json")
+    bad = hold_problems(COORD, idx)
+    if bad:                                           # R22 12-08: fail closed, no row and no tally from a hold list that does not hold
+        print("count_hourly: %s: no row" % "; ".join(bad[:5]), file=sys.stderr)
+        return 1
     # INDEX-CREDIT (main only before the unification; the live hub never ran it) moves the CURRENT-PLAN count: off until decided
     if os.environ.get("COUNT_INDEX_CREDIT") == "1":
         rev, hold = stop_rows(COORD)

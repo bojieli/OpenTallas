@@ -127,6 +127,17 @@ def apply_aliases(rows, aliases):
     return rows
 
 
+def pin_scan_line(rows, lanes):
+    """R22 12-08: how many counted units the pin-aware short scan has read; the others are pending, not dropped"""
+    from routed_tier import pin_sweep
+    done = pin_sweep(lanes)
+    one = [r for r in rows if r["stage1"] == "yes" and r["die"] != "HBM"]
+    nodb = sum(not r["odb_sha256"] for r in one)
+    covered = sum(r["odb_sha256"] in done for r in one if r["odb_sha256"])
+    return "PIN-SCAN (pin-aware scanner, main d918ab17ac5 or later; active four dies, stage 1 = %d): %d scanned, %d scan pending, %d with no database to scan (signed flag only)\n" % (
+        len(one), covered, len(one) - covered - nodb, nodb)
+
+
 def tally(items, cache, type_status=None, class_owners=None):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
@@ -276,7 +287,7 @@ def write(items, cache_path, coord, stamp=None):
     except OSError:
         n = 0
     note = "HELD for real pin-to-pin shorts (not stage 1, not signed off): %d databases, lanes/COUNT-DO-NOT-COUNT.tsv PIN-SHORT; replacements count when they pass\n" % n if n else ""
-    _put(lanes / "STAGE1-SUMMARY.txt", summary_text(rows, stamp) + note)
+    _put(lanes / "STAGE1-SUMMARY.txt", pin_scan_line(rows, lanes) + summary_text(rows, stamp) + note)
     _put(lanes / "REPLICATION.tsv", replication_text(rows, stamp))
     return rows
 

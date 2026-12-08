@@ -1,0 +1,276 @@
+"""OWNER 11-30: a block that contains macros counts as signed off only after the full merged-layout (merged-GDS) DRC PASSes.
+
+Which records: hard-core macros (our own hardened blocks; generated SRAM/ROM models and hard-IP PHY abstracts have no layout to
+merge, so there is nothing to check).  Records signed off before SINCE stay counted until they have a verdict; records with a
+real violation are held by mark-only KNOWN-DEFECT rows in lanes/COUNT-DO-NOT-COUNT.tsv.  Records signed off from SINCE on count
+only with a PASS row in lanes/MERGED-DRC.tsv (tools/autopilot/merged_drc_queue.py writes it):
+
+  odb_sha <tab> record_sha <tab> host:signoff_dir <tab> die <tab> element <tab> PASS|FAIL|UNVERIFIABLE|ERROR <tab> detail <tab> date
+
+Pure functions without imports from the checkout: the counter's remote record scan embeds them as source (REMOTE_PY).
+"""
+import re
+
+GENERATED = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)"
+SINCE = "2026-11-30T09:30:00"          # UTC, the record's `generated` stamp
+VERDICTS = "lanes/MERGED-DRC.tsv"
+
+
+def mgd_hard_macros(record):
+    """hard-core macro masters the record's STA loaded a Liberty model for"""
+    import re
+    names = set()
+    corners = record.get("corners") if isinstance(record, dict) else None
+    for corner in (corners or {}).values():
+        if isinstance(corner, dict):
+            for lib in corner.get("macro_libs") or []:
+                names.add(re.sub(r"(_(tt|ff|ss))?\.lib(\.gz)?$", "", str(lib).rsplit("/", 1)[-1]))
+    generated = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)"
+    return sorted(n for n in names if not re.match(generated, n))
+
+
+def mgd_needed(record, since="2026-11-30T09:30:00"):
+    """True when this record counts only with a merged-DRC PASS"""
+    from datetime import datetime, timezone
+    # GATE-HOLES 12-05 (COORD): a record that itself says its merged-layout DRC is open or failed binds a hard-core view and
+    # never counts without a PASS row, whatever its date (13 QC units still credited such records beside clean ones)
+    checks = (record or {}).get("checks") if isinstance(record, dict) else None
+    own = (checks or {}).get("merged_gds_drc") if isinstance(checks, dict) else None
+    if isinstance(own, dict) and own.get("verdict") in ("NOT RUN", "FAIL", "ERROR", "UNVERIFIABLE", "PENDING"):
+        return True
+
+    def as_utc(timestamp):
+        stamp = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00"))
+        if stamp.tzinfo is None:
+            return stamp.replace(tzinfo=timezone.utc)
+        return stamp.astimezone(timezone.utc)
+
+    try:
+        generated = as_utc((record or {}).get("generated"))
+        cutoff = as_utc(since)
+    except ValueError:
+        return False
+    return generated >= cutoff and bool(mgd_hard_macros(record))
+
+
+def _rows(path):
+    rows = []
+    try:
+        with open(path) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if len(f) >= 6 and not line.startswith("#"):
+                    rows.append(f)
+    except OSError:
+        pass
+    return rows
+
+
+def latest_verdicts(rows):
+    """COREGDS-R2 (COORD 12-01): the LATEST decisive verdict per ODB wins (the ledger is append-only, so file order is time order).
+    A FAIL from a tool older than the in-tool witness fix (3904d958155) is superseded by any newer PASS/FAIL row of the same ODB; UNVERIFIABLE /
+    ERROR rows decide nothing.  Optional 9th column = the tool sha that judged the row (informative).  -> {odb_sha: row}"""
+    last = {}
+    for f in rows:
+        if f[5] in ("PASS", "FAIL") and f[0]:
+            last[f[0]] = f
+    return last
+
+
+def load_passed(path):
+    """-> set of identities (odb sha, record sha, host:signoff_dir/) whose LATEST decisive verdict is PASS"""
+    out = set()
+    for f in latest_verdicts(_rows(path)).values():
+        if f[5] == "PASS":
+            out.update(x for x in (f[0], f[1]) if x)
+            if ":" in f[2]:
+                out.add(f[2].rstrip("/") + "/")
+    return out
+
+
+# ECO-SHORT 12-05 (COORD decision): a HOLD row is written beside ONE copy of a record (host:dir/), and a scan copy of the same record
+# elsewhere stayed counted (cbx_q10__cl89936551 9c80533da34d through an ot-jobs work dir).  Every HOLD row therefore also holds by the
+# RECORD ID its text names ("record <hex>", 12+ digits, prefix match).  A hold for a defect of the GEOMETRY itself (a real route short,
+# a shorted child core) additionally holds by the DATABASE hash it names ("ODB <hex>"): every record signing the same bytes carries the
+# same metal.  Evidence holds (merged DRC not run, LEC, timing, PG census ...) never match by database hash: another record of the same
+# database can bring the missing evidence (S81 gapped wing 7458e2d025a5: same ODB as held 2c87809913eb, with a passing merged DRC).
+GEOMETRY_HOLDS = ("KNOWN-DEFECT[C-ROUTE-DRC-REAL]", "KNOWN-DEFECT[C-CHILD-CORE-SHORT]")
+
+
+def hold_ids(reason):
+    """-> (record id prefixes, ODB sha prefixes) by which a HOLD row with this text holds, beside its host:dir/ key"""
+    reason = str(reason or "")
+    recs = set(re.findall(r"\brecord ([0-9a-f]{12,64})\b", reason))
+    odbs = set(re.findall(r"\bODB (?:sha )?([0-9a-f]{12,64})\b", reason)) if reason.lstrip().startswith(GEOMETRY_HOLDS) else set()
+    if reason.lstrip().startswith("KNOWN-DEFECT[C-MDRC-LOGIC-EMPTY]"):     # COUNT-INTEG 12-05: a re-sign inherits a database's PASS, so the
+        odbs |= set(re.findall(r"\bdatabase ([0-9a-f]{12,64})\b", reason))  # hold on a FALSE pass is of the database too (ends the same way)
+    return recs, odbs
+
+
+def id_match(value, prefixes):
+    value = str(value or "")
+    return len(value) >= 12 and any(value.startswith(p) for p in prefixes)
+
+
+def check_holds(dnc_path, known):
+    """R22 12-08, fail closed: -> list of problems.  The hold file must be readable, and a hold keyed by identity (db: / RECORD:)
+    must name an id that exists: a hold that matches nothing lets the record it meant count."""
+    try:
+        with open(dnc_path) as fh:
+            lines = fh.read().split("\n")
+    except (OSError, UnicodeError) as e:
+        return ["hold file unreadable: %s" % e]
+    bad = []
+    for line in lines:
+        f = line.split("\t")
+        if line.startswith("#") or len(f) < 3 or f[1].strip() != "HOLD" or not f[0].startswith(("db:", "RECORD:")):
+            continue
+        recs, odbs = hold_ids(f[2])
+        ids = recs | odbs
+        if f[0].startswith("RECORD:"):
+            ids = ids | {f[0].partition(":")[2].strip("/")}
+        if not any(k.startswith(i) for i in ids if len(i) >= 12 for k in known):
+            bad.append("hold matches nothing: %s" % f[0])
+    return bad
+
+
+def hold_identities(dnc_path, superseded=()):
+    """-> (record id prefixes, ODB sha prefixes) of every HOLD row of the file (a C-MERGED-DRC hold whose key is superseded by a newer
+    PASS holds nothing); an unreadable file holds nothing by identity"""
+    import os
+    recs, odbs = set(), set()
+    try:
+        with open(dnc_path) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if line.startswith("#") or len(f) < 3 or f[1].strip() != "HOLD":
+                    continue
+                if "KNOWN-DEFECT[C-MERGED-DRC]" in line and f[0].strip().rstrip("/") + "/" in superseded:
+                    continue
+                if logic_released(f[2], os.path.join(os.path.dirname(str(dnc_path)), "MERGED-DRC.tsv")):
+                    continue
+                r, o = hold_ids(f[2])
+                recs |= r
+                odbs |= o
+    except (OSError, UnicodeError):
+        return set(), set()
+    return recs, odbs
+
+
+# COUNT-INTEG 12-05 (COORD): a merged-DRC PASS is FALSE when a filled hard core leaves LOGIC cells empty (qfd_tile_nk_a0c with
+# ot_qwen_tile_node / ot_qwen_tile_lsl_rawfault_m3 empty while the parent verdict listed no empty cell).  Such records are held
+# by evidence rows of class LOGIC_EMPTY_HOLD naming "record <id>" (and optionally "database <odb>"); a hold of that class ends by
+# itself once the LATEST decisive verdict of that record / database is a PASS the queue marked FILLED_MARK.  The row is never edited.
+LOGIC_EMPTY_HOLD = "KNOWN-DEFECT[C-MDRC-LOGIC-EMPTY]"
+FILLED_MARK = "nested_logic=filled"
+
+
+def logic_released(reason, verdicts_path):
+    import re
+    reason = str(reason or "")
+    if "KNOWN-DEFECT[C-MDRC-LOGIC-EMPTY]" not in reason:
+        return False
+    keys = re.findall(r"\b(?:record|database) ([0-9a-f]{12,64})\b", reason)
+    last = None
+    try:
+        with open(verdicts_path) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if len(f) >= 6 and not line.startswith("#") and f[5] in ("PASS", "FAIL") and any(
+                        f[0].startswith(k) or f[1].startswith(k) for k in keys):
+                    last = f
+    except OSError:
+        return False
+    return bool(last) and last[5] == "PASS" and "nested_logic=filled" in "\t".join(last[6:])
+
+
+def hold_key(where, die, element):
+    """the COUNT-DO-NOT-COUNT key the queue writes for a FAIL (host:dir/, or INDEX:die/element/ for an export without a host dir)"""
+    return (where.rstrip("/") if where and where != "-" else "INDEX:%s/%s" % (die, element)) + "/"
+
+
+def superseded_holds(path):
+    """-> set of hold keys whose every ODB now has a LATEST verdict PASS (a KNOWN-DEFECT[C-MERGED-DRC] HOLD on such a key no longer holds;
+    the HOLD row itself is never edited)"""
+    rows = _rows(path)
+    latest = latest_verdicts(rows)
+    by_key = {}
+    for f in latest.values():
+        by_key.setdefault(hold_key(f[2], f[3], f[4]), []).append(f[5])
+    return {k for k, v in by_key.items() if v and all(x == "PASS" for x in v)}
+
+
+def index_held_by_key(dnc_path, verdicts_path):
+    """-> {"INDEX:<die>/<element>/": {odb sha, record sha, ...}} of the records each such merged-DRC HOLD stops: the key names an
+    export with no host directory, so it is resolved through the ledger to exactly those ODBs whose LATEST decisive verdict
+    under that key is a measured FAIL (UNVERIFIABLE / ERROR / no row never hold; another build of the element with a PASS stays
+    counted).  A hold file or ledger that cannot be read holds nothing: the count then reads as it did before these keys."""
+    keys = set()
+    try:
+        with open(dnc_path) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if len(f) >= 3 and f[1].strip() == "HOLD" and f[0].startswith("INDEX:") and "KNOWN-DEFECT[C-MERGED-DRC]" in line:
+                    keys.add(f[0].strip().rstrip("/") + "/")
+    except (OSError, UnicodeError):
+        return {}
+    if not keys:
+        return {}
+    try:
+        rows = _rows(verdicts_path)             # a missing / unreadable ledger reads as no rows
+    except UnicodeError:
+        return {}
+    out = {k: set() for k in keys}
+    for odb, f in latest_verdicts(rows).items():
+        k = hold_key(f[2], f[3], f[4])
+        if f[5] == "FAIL" and k in out:
+            out[k] |= {odb} | {r[1] for r in rows if r[0] == odb and r[1]}
+    return out
+
+
+def index_held(dnc_path, verdicts_path):
+    return set().union(*index_held_by_key(dnc_path, verdicts_path).values())
+
+
+def record_db_sha(record, record_id="", sidecar=None):
+    """COUNT-INTEG 12-05 (COORD): the sha256 of the routed database a sign-off record judged, so a RE-SIGN record inherits that
+    database's merged-DRC FAIL / geometry hold.  qkd_ahub 2b8090627b37 re-signed a merged-DRC-failed database and carried no hash.
+    From the record itself (inputs, route binding, short scan), else from lanes/RECORD-DB.tsv (record id <tab> database sha) for
+    records signed before the field existed.  Disagreeing hashes -> None (nothing is guessed)."""
+    got = set()
+    if isinstance(record, dict):
+        checks = record.get("checks") if isinstance(record.get("checks"), dict) else {}
+        route = record.get("route") if isinstance(record.get("route"), dict) else {}
+        for box in (record.get("inputs"), checks.get("drc"), checks.get("short_scan"), route.get("binding")):
+            v = box.get("odb_sha256") if isinstance(box, dict) else None
+            if isinstance(v, str) and len(v) == 64:
+                got.add(v)
+        own = record.get("inputs") if isinstance(record.get("inputs"), dict) else {}
+        if isinstance(own.get("odb_sha256"), str) and len(own["odb_sha256"]) == 64:
+            return own["odb_sha256"]
+    if len(got) == 1:
+        return got.pop()
+    if sidecar and record_id:
+        return sidecar.get(record_id) or sidecar.get(record_id[:12])
+    return None
+
+
+def load_record_dbs(path):
+    """lanes/RECORD-DB.tsv -> {record id or its 12-digit prefix: database sha256}"""
+    out = {}
+    try:
+        with open(path) as fh:
+            for line in fh:
+                f = line.rstrip("\n").split("\t")
+                if len(f) >= 2 and not line.startswith("#") and len(f[0]) >= 12 and len(f[1]) == 64:
+                    out[f[0]] = f[1]
+    except OSError:
+        pass
+    return out
+
+
+def passed(identities, done):
+    return any(i and i in done for i in identities)
+
+
+assert re.match(GENERATED, "ot_sram_1r1w_32x64_m1")
