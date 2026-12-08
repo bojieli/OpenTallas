@@ -27,6 +27,7 @@ from pathlib import Path
 
 DIES = (("s81", "S81"), ("s81_head", "HEAD"), ("qwen_compute", "QC"), ("qwen_kvsys", "KV"), ("hbm", "HBM"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import merged_drc_gate  # noqa: E402
 import owner_list  # noqa: E402
 import tally_marks  # noqa: E402
 
@@ -180,14 +181,23 @@ def net_line(rows, lanes):
     return "NET stage 1 (active four): %d = %d - %d old-stack - %d signed-flag-only unverified (%s)%s\n" % (tot - to - tf, tot, to, tf, ", ".join(parts), more)
 
 
-def tally(items, cache, type_status=None, class_owners=None):
+def is_held(item, held):
+    """a count hold names this record or this database (lanes/COUNT-DO-NOT-COUNT.tsv)"""
+    return merged_drc_gate.id_match(item.get("record"), held[0]) or merged_drc_gate.id_match(item.get("odb_sha256"), held[1])
+
+
+def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset())):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
-    by_name = defaultdict(list)
+    by_name, signed_by_name = defaultdict(list), defaultdict(list)
     for c in items:
-        if c.get("source", "INDEX") == "INDEX" and c.get("routed_evidence", c.get("routed")) in YES:
-            for n in {c.get("element"), VARIANT.sub("", c.get("element") or "")}:
+        if c.get("source", "INDEX") != "INDEX":
+            continue
+        for n in {c.get("element"), VARIANT.sub("", c.get("element") or "")}:
+            if c.get("routed_evidence", c.get("routed")) in YES:
                 by_name[(c.get("die"), n)].append(c)
+            if c.get("signed_off") in YES and not is_held(c, held):
+                signed_by_name[(c.get("die"), n)].append(c)
     out = []
     units = plan_units(cache)
     for die, short in DIES:
@@ -200,9 +210,18 @@ def tally(items, cache, type_status=None, class_owners=None):
             else:
                 basis = ""
             prov = u["composed"] and not recs
-            best = sorted(recs, key=lambda c: (c.get("routed_timing_evidence") not in YES, c.get("routed_drc_evidence") not in YES, c.get("record") or ""))[:1]
+            # 12-08: a row never cites a held record while an unheld one exists (qfd_tile_nk_a0c cited its logic-empty database)
+            cite = [c for c in recs if not is_held(c, held)]
+            if recs and not cite and u["signed"]:
+                cite = [c for n in u["names"] for c in signed_by_name.get((die, n), ())]
+                if cite and not any(c.get("short_scan") == "PASS" and c.get("power") == "POWERED" for c in cite):
+                    basis = SIGNOFF                         # the unheld signed export shows no short scan + power of its own
+            cite = cite or recs
+            best = sorted(cite, key=lambda c: (c.get("routed_timing_evidence") not in YES, c.get("routed_drc_evidence") not in YES, c.get("record") or ""))[:1]
             best = best[0] if best else {}
             private = ""
+            if best and is_held(best, held):
+                private = "CITES-HELD-RECORD"
             if basis == EVIDENCE and not u["signed"]:
                 if u["unmatched"] or all(PRIVATE_OUTLINE.search(c.get("src") or "") for c in recs):
                     private = "PRIVATE-OUTLINE"
@@ -312,7 +331,8 @@ def write(items, cache_path, coord, stamp=None):
     stamp = stamp or time.strftime("%Y-%m-%d %H:%M")
     lanes = Path(coord) / "lanes"
     cache = json.loads(Path(cache_path).read_text())
-    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"))
+    held = merged_drc_gate.hold_identities(lanes / "COUNT-DO-NOT-COUNT.tsv")
+    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held)
     try:
         ap = Path(coord) / "autopilot"
         cfg = json.loads((ap / "kit_wave.json").read_text())

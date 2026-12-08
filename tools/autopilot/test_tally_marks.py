@@ -69,3 +69,16 @@ def test_tally_write_has_the_columns_and_the_net_line_keeps_only_unverified_sign
     summary = (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text()
     assert "NET stage 1 (active four): 1 = 2 - 0 old-stack - 1 signed-flag-only unverified" in summary and "includes 1 signed-flag units" in summary
     assert "EQUIVALENCE PENDING" in summary and (tmp_path / "lanes" / "EQUIVALENCE-PENDING.tsv").read_text()
+
+
+def test_a_row_cites_the_unheld_record_not_the_held_one(tmp_path):       # 12-08: qfd_tile_nk_a0c
+    cache = {"plans": {"p": {"die": "qwen_kvsys", "plan_types": {"a": None, "b": None}, "signed_types": {"a": []}}}}
+    held_rec, good_rec = "1" * 64, "2" * 64
+    items = [dict(die="qwen_kvsys", element="a", source="INDEX", routed_evidence=True, signed_off=False, record=held_rec, odb_sha256=A),
+             dict(die="qwen_kvsys", element="a", source="INDEX", routed_evidence=False, signed_off=True, record=good_rec, odb_sha256=B),
+             dict(die="qwen_kvsys", element="b", source="INDEX", routed_evidence=True, record=held_rec, odb_sha256=A)]
+    rows = {r["unit"]: r for r in S.tally(items, cache, held=({held_rec[:12]}, set()))}
+    assert (rows["a"]["record"], rows["a"]["odb_sha256"], rows["a"]["basis"], rows["a"]["outline"]) == (good_rec, B, S.SIGNOFF, "")
+    items[1].update(short_scan="PASS", power="POWERED")
+    assert {r["unit"]: r for r in S.tally(items, cache, held=({held_rec[:12]}, set()))}["a"]["basis"] == S.EVIDENCE
+    assert rows["b"]["outline"] == "CITES-HELD-RECORD"                   # nothing else to cite: said, not hidden
