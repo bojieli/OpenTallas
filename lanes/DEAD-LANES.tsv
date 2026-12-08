@@ -804,6 +804,7 @@ FLEET-OPS	FLEET		-	2026-11-25 18:24	dead	COORD	no heartbeat, no recent distinct 
 FLEET-R2	FLEET		-	2026-12-02 12:19	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-R3	FLEET		-	2026-12-04 02:12	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-REAP	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
+FLEET-TOOLS	FLEET		-	2026-12-07 13:25	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-TRIAGE	FLEET		-	2026-12-07 12:26	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-1400	FLEET		-	2026-11-20 16:09	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-1630	FLEET		-	2026-11-20 20:12	dead	COORD	no heartbeat, no recent distinct post or job
