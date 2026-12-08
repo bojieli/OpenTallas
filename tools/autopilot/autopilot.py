@@ -1655,6 +1655,15 @@ def minimal_near_miss(c, so, jm=None):
 DISK_FULL_RE = re.compile(r"No space left on device|ENOSPC|disk quota exceeded", re.I)
 
 
+TIMING_GATES = ("setup_tt", "hold_ff", "setup_ss", "hold_tt", "setup_ff", "hold_ss", "drv", "io_hold_parent")
+
+
+def timing_only(reasons):
+    """every reason is a FAILED timing gate with its number (a gate NOT RUN, DRC, short scan or power reason is not timing)"""
+    rs = [str(r) for r in (reasons or [])]
+    return bool(rs) and all(r.split(":", 1)[0].strip() in TIMING_GATES and "FAIL" in r and "NOT RUN" not in r for r in rs)
+
+
 def classify(c, client):
     if client.get("cancelled"):
         # an explicit ot-run --cancel (exit 143 = SIGTERM): an operator decision, never an infra crash or a resubmit
@@ -1707,6 +1716,9 @@ def classify(c, client):
         if (not structural_fail and timing_ok and (ov in (None, 0)) and drc <= NEAR_DRC_MAX
                 and (timing_neg or drc > 0 or "drv" in fails)):
             return "NEAR-MISS", "routed", reasons
+        if c.get("goal") != "grt" and not client.get("publish_return") and timing_only(so.get("reasons")) and not drc and ov in (None, 0):
+            # OWNER 12-08: later stages never gate earlier ones.  Only timing failed, so the route stands: stage 1 (ROUTED), timing is stage 2
+            return "ROUTED", "stage1", f"STAGE1 ROUTED (timing only failed; stage 2): {reasons}"
         return "STRUCTURAL", "routed-not-signed", reasons
     if client.get("publish_return"):
         return "CRASH", "infra-publish-return", client["publish_return"]["reason"]
@@ -4705,7 +4717,7 @@ def finish(st, j, c, client):
                     cls, kind, reasons = classify({"place_setup_stop": retained["place_setup_stop"]}, {})
                 else:
                     j["retained_signoff"] = retained
-                    cls, kind, reasons = classify({"signoff": retained["signoff"]}, {})
+                    cls, kind, reasons = classify({"signoff": retained["signoff"]}, {"publish_return": client["publish_return"]})
                 reasons = f"{reasons} | return copy failed; retained {retained['host']}:{j['publish_return']['root']}"
     if j.get("chain_required") and cls in ("SIGNED", "WAIT-PARENT"):
         chain = c.get("chain") or {}
