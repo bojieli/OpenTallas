@@ -105,6 +105,30 @@ class Buried(unittest.TestCase):
         self.assertAlmostEqual(row["stack_um"][0][0], row["rect_um"][0])      # the stack window moves with its row
 
 
+class BitCellsAndPins(unittest.TestCase):
+    def test_bit_cell_left_of_a_macro_is_resited_clear_of_it(self):
+        t = dict(outline_um=[500.0, 500.0], ft_slots=[dict(regs_um=[], bit_sites_um=[[[99.5, 150.0]]])], clock={})
+        n = R.resite_buried(FakeSR, t, [(100.0, 100.0, 200.0, 200.0)])
+        self.assertEqual(n, {"ft_slots.bit_sites": 1})
+
+    def test_ft_ends_come_from_an_r0_instance_of_a_replicated_type(self):
+        plan = dict(partitions=[dict(name="a", type="x", orient="MY", origin_um=[900.0, 0.0]), dict(name="b", type="x", origin_um=[0.0, 1000.0])],
+                    ports=[dict(window_um=[1010.0, 1012.0], dst=dict(part="b", bus="ft0_i")), dict(window_um=[1100.0, 1102.0], src=dict(part="b", bus="ft0_o"))])
+        t = dict(outline_um=[300.0, 400.0], ft_slots=[dict(name="ft0", in_face="E", out_face="W")])
+        self.assertEqual(R.ft_pin_ends(plan, "x", t), {0: ((300.0, 11.0), (0.0, 101.0))})
+
+
+class FtWindows(unittest.TestCase):
+    def test_a_slot_end_is_the_chain_end_not_the_face_centre(self):
+        t = dict(outline_um=[1000.0, 800.0], ft_slots=[dict(name="ft6", in_face="N", out_face="S", regs_um=[[415.0, 800.0], [415.0, 300.0]]),
+                                                       dict(name="ft7", in_face="E", out_face="W", in_window_um=[5.0, 7.0], regs_um=[[0.0, 20.0]])])
+        added = R.inject_ft_windows(dict(), "x", t)
+        self.assertEqual(added, [(0, "in_window_um"), (0, "out_window_um"), (1, "out_window_um")])
+        self.assertEqual(t["ft_slots"][0]["out_window_um"], [415.0, 415.0])
+        self.assertEqual(t["ft_slots"][1]["in_window_um"], [5.0, 7.0])
+        self.assertEqual(t["ft_slots"][1]["out_window_um"], [20.0, 20.0])
+
+
 class SpinePins(unittest.TestCase):
     def test_covered_spine_pins_get_distinct_sites_and_others_return_to_base(self):
         rows = [dict(name="a", layer="M7", sites_um=[[150.0, 150.0]]), dict(name="b", layer="M7", sites_um=[[150.0, 158.64]]),

@@ -442,6 +442,9 @@ def targets_of(macros):
 
 
 # ------------------------------------------------------------------------------------------------ street_rule
+CELL_UM = (1.404, 0.27)          # a station bit cell
+
+
 def resite_buried(SR, t, macro_boxes, margin=0.5):
     """after the move: planned points that stand under any macro (hard core or LEF content macro) go to the nearest free spot:
     ft / station registers and bit sites, relay sites, raw-branch and collector relay seats, reserved clock sites (rect + stack as one).
@@ -480,10 +483,22 @@ def resite_buried(SR, t, macro_boxes, margin=0.5):
 
     def buried(p):
         return any(x0 < p[0] < x1 and y0 < p[1] < y1 for x0, y0, x1, y1 in macro_boxes)
-    hit = [(k, p) for k, p in refs if buried(p)]
+    cw, ch = (t.get("bit_site_cell_um") or CELL_UM)
+    C = [(x0 - cw - margin, y0 - ch - margin, x1 + margin, y1 + margin) for x0, y0, x1, y1 in macro_boxes]
+
+    def touched(k, p):
+        if k.endswith("bit_sites"):
+            return any(x0 - cw < p[0] < x1 and y0 - ch < p[1] < y1 for x0, y0, x1, y1 in macro_boxes)
+        return buried(p)
+    hit = [(k, p) for k, p in refs if touched(k, p)]
     out = {}
     if hit:
-        proj = SR._project_out(np.array([p[:2] for _k, p in hit], float), R, bounds)
+        proj = [None] * len(hit)
+        for cells, boxes in ((True, C), (False, R)):
+            idx = [i for i, (k, _p) in enumerate(hit) if k.endswith("bit_sites") == cells]
+            if idx:
+                for i, q in zip(idx, SR._project_out(np.array([hit[i][1][:2] for i in idx], float), boxes, bounds)):
+                    proj[i] = q
         for (k, p), q in zip(hit, proj):
             if np.all(np.isfinite(q)):
                 p[0], p[1] = round(float(q[0]), 4), round(float(q[1]), 4)
@@ -545,8 +560,9 @@ def reseat_spine_pins(t0, t, macro_boxes, step=8.64, clear=2.16):
 def ft_pin_ends(plan, tn, t):
     """{ft slot index: (in point, out point)} of a type from the die port windows (what G0's hop check measures), not face midpoints.
     A slot whose two windows are not both found keeps the legalizer's midpoint form."""
-    parts = [p for p in plan.get("partitions") or [] if p.get("type") == tn]
-    if len(parts) != 1 or parts[0].get("orient", "R0") != "R0":
+    # every instance of a type has the same pin table in the type frame: an R0 instance gives it
+    parts = [p for p in plan.get("partitions") or [] if p.get("type") == tn and p.get("orient", "R0") == "R0"]
+    if not parts:
         return {}
     name, (ox, oy) = parts[0]["name"], parts[0]["origin_um"]
     W, H = t["outline_um"]
@@ -569,6 +585,27 @@ def ft_pin_ends(plan, tn, t):
         if len(pts) == 2:
             out[k] = (pts[0], pts[1])
     return out
+
+
+def inject_ft_windows(plan, tn, t):
+    """the legalizer's hop checks and stage splitter take an ft slot's end at the MIDDLE of its face unless the slot carries a window;
+    a chain whose pin is elsewhere (hgi: straight lanes at x = 415) then gets a stage heading to the face centre (G0: 643-um hops).
+    Give every slot its end: the die port window where known, else the base chain's own end.  -> [(slot index, key)] to strip again"""
+    ends = ft_pin_ends(plan, tn, t)
+    added = []
+    for k, f in enumerate(t.get("ft_slots") or []):
+        regs = [r for r in f.get("regs_um") or [] if isinstance(r, list)]
+        if not regs:
+            continue
+        for i, (fk, wk, reg) in enumerate((("in_face", "in_window_um", regs[0]), ("out_face", "out_window_um", regs[-1]))):
+            face = f.get(fk)
+            if f.get(wk) or face not in ("N", "S", "E", "W"):
+                continue
+            ax = 0 if face in ("N", "S") else 1
+            v = ends[k][i][ax] if k in ends else reg[ax]
+            f[wk] = [round(v, 4), round(v, 4)]
+            added.append((k, wk))
+    return added
 
 
 def all_boxes(t):
@@ -666,8 +703,6 @@ def install(SR, targets, plan=None):
         n = resite_buried(SR, tnew, all_boxes(tnew))
         if n:
             print("KV_HUBREPACK resited buried points", state["cur"], n, flush=True)
-        if plan is not None:
-            kw.setdefault("ends", ft_pin_ends(plan, state["cur"], tnew))
         return base_add_ft(M, t0, tnew, reach, add_max, *a, **kw)
     SR.add_ft_regs = add_ft_regs
     SR.make_free_map = make_free_map
@@ -756,8 +791,9 @@ def main(argv):
     # beside the INPUT plan: street_rule reads core_conns and the pin sidecars from the plan's directory (written elsewhere it sees no
     # core link, adds no link station and says nothing)
     pin2 = str(Path(pin).resolve().parent / (Path(pin).stem + "_hubrepack_in.json"))
-    Path(pin2).write_text(json.dumps(plan))
     types = types or list(targets)
+    injected = {tn: inject_ft_windows(plan, tn, plan["partition_types"][tn]) for tn in targets}
+    Path(pin2).write_text(json.dumps(plan))
     if os.environ.get("KV_HUBREPACK_SOLVE_ONLY") == "1":
         for tn in types:
             for h in plan["partition_types"][tn]["hard_cores"]:
@@ -777,6 +813,13 @@ def main(argv):
     rc = SR.main(cmd)
     rec = json.loads(Path(report).read_text())
     out = json.loads(Path(pout).read_text())
+    for tn, keys in injected.items():                  # the synthetic ft windows never reach the plan
+        slots = out["partition_types"][tn].get("ft_slots") or []
+        for k, wk in keys:
+            if k < len(slots):
+                slots[k].pop(wk, None)
+            plan["partition_types"][tn]["ft_slots"][k].pop(wk, None)
+    Path(pout).write_text(json.dumps(out, indent=1) + "\n")
     bad = []
     for r in rec["rows"]:
         tn = r["type"]
