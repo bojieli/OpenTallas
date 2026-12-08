@@ -71,3 +71,55 @@ S81-SVC keeps svc_* (and slice_station/other); S81-BLOCKS keeps leaf congestion 
 
 ## COORD 12-07 17:35 (after the 17:01 incident: 99 live routes stopped by a pattern-based dedup)
 Never stop processes or jobs by pattern or by shared --dir: only a job you launched, verified by unit name. Keep scripts in a per-lane folder.
+
+## 2026-12-08 01:30 OWNER: METAL STACK = ASAP7 + 4 (13 layers). Supersedes the 14-layer (M10-M12 signal + M13-M14 thick) entry.
+Owner verbatim: "i feel that a better approach is both: M8-M9 for signal routing + M10-M11 top thick metal layers for clock and reset + moving things apart (moving registers, widening channels, re-layout for local congestions), so we simply add 2 top metal layers for die-level routing, which is credible because ASAP7 was never designed for die-level routing and typical N7 process has 13+ layers"
+COORD proposed 13 layers because KV hg/PV and HEAD lep0N are far over at M9; owner verbatim: "yes, I agree".
+RULE:
+1. M1-M9 ASAP7; block signals use M8-M9. M10 (H), M11 (V) added SIGNAL layers, ONLY for blocks whose congestion cannot be fixed physically.
+2. M12, M13 thick: die power, clock, reset. No block signal on M12 or above.
+3. Physical fixes first (move registers, widen channels, re-layout local hot spots) before using M10-M11.
+4. From now: every new or restarted block build has MAX_ROUTING_LAYER <= M11 (default M9). No new M12 signal builds. M10/M11 geometry is unchanged, so builds using <= M11 stay valid.
+
+## 2026-12-08 01:40 OWNER: M10-M11 PITCH = 124 nm (coarser, per the published TSMC N7 table).
+Owner verbatim: "yes, adopt the coarser pitch according to TSMC table."
+RULE: 13-layer stack with M10 (H), M11 (V) signal at 0.124 um pitch (not 0.080); M12 (H), M13 (V) thick at 0.720 um. M1-M9 unchanged.
+Consequence: only builds whose top signal layer is <= M9 are unaffected. Anything using M10 or above must use the new 13-layer tech; earlier 80 nm M10/M11 results are old-stack.
+
+## 2026-12-08 01:50 OWNER: PITCH IS FIXED; move things apart.
+Owner verbatim: "if it does not close, you should move things apart rather than changing the pitch."
+RULE: a block that does not close on the 13-layer stack (M10-M11 at 124 nm) is fixed physically (spread, widen channels, move register banks, re-layout, grow within the reticle). Do not fall back to a finer M10-M11 pitch or add layers.
+
+## 2026-12-08 01:55 OWNER: M10-M11 ARE EXCEPTION LAYERS; FIX BAD PHYSICAL DESIGN NOW, ROUTED OR NOT.
+Owner verbatim: "yes, I agree using M10-M11 as an exception. the narrow channels and placement problems and register movements and KV die area increase should be done immediately, because these are bad physical designs that would be spotted by any expert, regardless of whether or not it can close routing"
+RULE:
+1. Default block signals M2-M9. M10-M11 (124 nm) only for a block where a physical fix at M9 was tried and failed; every exception is listed (unit, what was tried, overflow) in ~/coord/lanes/M10-M11-EXCEPTIONS.tsv.
+2. Narrow channels, bad placement (empty area beside congested area, stranded or script-packed register banks, macro walls) and the KV die area increase are done IMMEDIATELY, whether or not the block/die can already route. Includes blocks that already routed.
+3. COORD interpretation: an existing counted record stays counted until its fixed replacement records; mark it "layout to be replaced".
+
+## 2026-12-08 02:00 OWNER: RETICLE IS NOT A HARD LIMIT FOR S81.
+Owner verbatim: "S81 has almost no room to grow: the reticle size is not a hard limit, you should grow it if needed."
+RULE: S81 blocks and die may grow past 33 x 26 mm where a good layout needs it (wider channels, spread macros, register room). Supersedes "within reticle" for S81. COORD: grow only as much as needed; record the die size and the overshoot after each outline change.
+
+## 2026-12-08 02:10 OWNER AGREED: S81 DIE PLAN.
+Owner verbatim: "yes, agreed" to COORD's recommendation:
+1. rs t2_att stays within its slot (larger 2229x2022 version only if the in-slot M9 build fails).
+2. Column groups grow in height only where an M9 build in the current outline proves it necessary (h10_r0_p4, h9_r0_p3, h10_r0_p1).
+3. No shrinking of mostly-empty types.
+4. Die-level wiring channels are added if the die floorplan review (PD-AUDIT) agrees (~0.4 mm width).
+
+## 2026-12-08 02:35 COORD: die channels ON HOLD (all four dies).
+Owner asked (verbatim): "in addition I remember we had channels and routing space planned inside the cores, so why we need channels? I remember we made the abutted layout decision before closing cores"
+COORD: the owner is right; withdraw the die-channel additions (supersedes item 4 of the 02:10 S81 plan until the owner says otherwise). Dies stay abutted; routing, feedthrough, relay and die clock/reset sites belong inside blocks. A die channel needs measured evidence (die route overflow, or die cells with no legal reserved site).
+
+## 2026-12-08 02:55 OWNER: STAGE 2/3 GETS THE SAME CPU PRIORITY AS STAGE 1.
+Owner verbatim: "yes, get the same CPU priority" (to: should timing and sign-off runs get the same CPU priority as new builds?)
+RULE: timing, ECO and sign-off (stage 2/3) jobs run at the same CPU shares as builds (1024, not 128), on all hosts, running and new jobs. Memory admission and the thread cap rules are unchanged.
+
+## 2026-12-08 03:00 OWNER: DO THE FOUR ABUTTED-DESIGN FIXES IMMEDIATELY.
+Owner verbatim: "go with these 4 immediately" (the plan below).
+1. INSIDE BLOCKS: every type checked for gaps where wires needed > tracks available (by connection count); owners move macros/register banks, add register stages, grow only if that fails; a new build with an overfull gap is fixed before launch. Done: failing types route at M9; M10-M11 only on the exception list.
+2. CLOCK: every block reserves the die clock buffer spots; record fails if a spot has anything drawn; die trees only on those spots, far fewer buffers. Done: real-block check finds no die cell on block logic.
+3. RESET: same reservation and check incl. reset relay positions; register stages on over-long reset wires (KV hgi first); die reset on M12-M13.
+4. ACROSS DIE: die global route redone on 13 layers; then one full die detail route, QC first. Done: no shorts. Die channels only if it shows a need.
+All four run in parallel; none gates stage-1 block routing already past placement.
