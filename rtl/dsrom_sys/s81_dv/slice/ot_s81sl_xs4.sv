@@ -43,6 +43,15 @@
 //   on the scattered c1x arrays).  The registered read-mux lines, the frame-word controller bits (bc_hr, bv copies) and
 //   the fault output are delayed by the same 2 edges: xw_v / xw_d / fault = the default form 2 edges later (RDQ_N).
 //   Mutant OT_S81SL_XS4_MUT_RDQ (negative control): the read-mux lines are delayed 1 edge instead of 2.
+// HOPS (lane S81-STAGES 12-08; PD-LINT long legs: macro read -> stage 3 up to 977 um, gd_b -> write port up to 713 um,
+//   reach 405 um).  Opt-in, only meaningful with OT_S81SL_XS4_RDQ; both default 0 = the RDQ / default forms unchanged.
+//   OT_S81SL_XS4_RHOP = H  H further plain flops on every macro read bit after the RDQ pair (read chain 2 + H).
+//   OT_S81SL_XS4_PHOP = K  K plain flops on EVERY port bit of every x-buffer / exponent macro (write and read ports
+//                          alike, one chain per macro so the flops spread along the wire).  Write and read move together,
+//                          so every read still sees exactly the same contents (no hazard changes).
+//   Frame bits, read-mux lines and the fault output wait the same 2 + H + K edges: xw_v / xw_d / fault = the default form
+//   2 + H + K edges later (+ the WREG edge if set).  Gather / issuer acceptance is unchanged (no back-pressure exists).
+//   Mutant OT_S81SL_XS4_MUT_PHOP (negative control): the macro read ports get K - 1 flops.
 // Mutants (negative controls; DUT only): OT_S81SL_XS_MUT_BANK / _OFF / _QSWAP (as main), OT_S81SL_XS4_MUT_WCOPY (one
 // rotation-select copy of write leaf (1, 3) one column off), OT_S81SL_XS4_MUT_TPAR (q table group 5 parity replica
 // misses the window open), OT_S81SL_XS4_MUT_EXP (q1 exponent half select swapped).
@@ -52,6 +61,30 @@
 `else
 `define OT_S81SL_XS4_ROM(n) ot_rom_4096x72_m8 #(.INSTANCE(INSTANCE == "" ? n : {INSTANCE, ".", n}))
 `endif
+
+`ifndef OT_S81SL_XS4_RHOP
+`define OT_S81SL_XS4_RHOP 0
+`endif
+`ifndef OT_S81SL_XS4_PHOP
+`define OT_S81SL_XS4_PHOP 0
+`endif
+// N plain pipeline flops (N = 0: a wire).  Reset-free: carries payload and macro-port bits only.
+module ot_s81sl_xs4_hop #(parameter integer W = 1, parameter integer N = 0) (
+    input  wire         clk,
+    input  wire [W-1:0] d,
+    output wire [W-1:0] q
+);
+    // one named register per stage (a reg array would be inferred as a memory and lose the keep)
+    wire [W-1:0] c [0:N];
+    assign c[0] = d;
+    genvar i;
+    generate for (i = 0; i < N; i = i + 1) begin : g_st
+        (* keep = "true" *) reg [W-1:0] r;
+        always @(posedge clk) r <= c[i];
+        assign c[i+1] = r;
+    end endgenerate
+    assign q = c[N];
+endmodule
 
 // ===================================================================================================================== reset
 // rst_n port drives 2 flops.  e: 4 early regions (release R+3 = main's ot_rst_relay edge: the capture valids, which
@@ -1099,32 +1132,46 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
         assign mr_a[gm] = (|hit) ? brow : qrow;
     end endgenerate
     // the macros
+`ifdef OT_S81SL_XS4_RDQ
+    localparam integer PHOP = `OT_S81SL_XS4_PHOP, RHOP = `OT_S81SL_XS4_RHOP;
+`else
+    localparam integer PHOP = 0, RHOP = 0;
+`endif
+`ifdef OT_S81SL_XS4_MUT_PHOP
+    localparam integer PHOP_R = PHOP - 1;
+`else
+    localparam integer PHOP_R = PHOP;
+`endif
     wire [255:0] mrd [0:2][0:7];
     wire [63:0]  erd [0:2][0:1];
     generate for (gs = 0; gs < 3; gs = gs + 1) begin : g_bank
         for (gm = 0; gm < 8; gm = gm + 1) begin : g_mac
+            wire p_re, p_we; wire [6:0] p_ra, p_wa; wire [255:0] p_wd, p_wm;
+            ot_s81sl_xs4_hop #(.W(8), .N(PHOP_R)) u_hr (.clk(clk), .d({mr_e[gm], mr_a[gm]}), .q({p_re, p_ra}));
+            ot_s81sl_xs4_hop #(.W(520), .N(PHOP)) u_hw (.clk(clk),
+                .d({mw_e[gs][gm], mw_a[gs][gm], mw_d[gs][gm], mw_m[gs][gm]}), .q({p_we, p_wa, p_wd, p_wm}));
             ot_sram_1r1w_128x256_m1_r2c2 u_mem (
-                .clk(clk), .r_ce_in(mr_e[gm]), .r_addr_in(mr_a[gm]), .rd_out(mrd[gs][gm]),
-                .w_ce_in(mw_e[gs][gm]), .w_addr_in(mw_a[gs][gm]), .wd_in(mw_d[gs][gm]), .w_mask_in(mw_m[gs][gm]),
+                .clk(clk), .r_ce_in(p_re), .r_addr_in(p_ra), .rd_out(mrd[gs][gm]),
+                .w_ce_in(p_we), .w_addr_in(p_wa), .wd_in(p_wd), .w_mask_in(p_wm),
                 .rr_en(2'b0), .rr_addr(14'b0), .cr_en(2'b0), .cr_sel(16'b0));
         end
         for (gc = 0; gc < 2; gc = gc + 1) begin : g_ex
+            wire [19:0] ed_c = {gd_b[1024*gs + 522 +: 10], gd_b[1024*gs + 256 +: 10]};
 `ifdef OT_S81SL_XS4_WREG
-            wire ew_w = ew[gs][gc]; wire [6:0] ea_w = ea[gs];   // already W-staged in g_ew
-            reg [19:0] ed_w;
-            always @(posedge clk) ed_w <= {gd_b[1024*gs + 522 +: 10], gd_b[1024*gs + 256 +: 10]};
-            ot_sram_1r1w2c_128x64_m1 u_em (
-                .wclk(clk), .rclk(clk), .r_ce_in(gc == 0 ? er0ce : er1ce), .r_addr_in(gc == 0 ? er0a : er1a),
-                .rd_out(erd[gs][gc]), .w_ce_in(ew_w), .w_addr_in(ea_w),
-                .wd_in({44'd0, ed_w}),
-                .w_mask_in({44'd0, 20'hfffff}));
+            reg [19:0] ed_w;                                     // ew / ea already W-staged in g_ew
+            always @(posedge clk) ed_w <= ed_c;
 `else
-            ot_sram_1r1w2c_128x64_m1 u_em (
-                .wclk(clk), .rclk(clk), .r_ce_in(gc == 0 ? er0ce : er1ce), .r_addr_in(gc == 0 ? er0a : er1a),
-                .rd_out(erd[gs][gc]), .w_ce_in(ew[gs][gc]), .w_addr_in(ea[gs]),
-                .wd_in({44'd0, gd_b[1024*gs + 522 +: 10], gd_b[1024*gs + 256 +: 10]}),
-                .w_mask_in({44'd0, 20'hfffff}));
+            wire [19:0] ed_w = ed_c;
 `endif
+            wire p_re, p_we; wire [6:0] p_ra, p_wa; wire [19:0] p_wd;
+            ot_s81sl_xs4_hop #(.W(8), .N(PHOP_R)) u_hr (.clk(clk),
+                .d({gc == 0 ? er0ce : er1ce, gc == 0 ? er0a : er1a}), .q({p_re, p_ra}));
+            ot_s81sl_xs4_hop #(.W(28), .N(PHOP)) u_hw (.clk(clk), .d({ew[gs][gc], ea[gs], ed_w}), .q({p_we, p_wa, p_wd}));
+            ot_sram_1r1w2c_128x64_m1 u_em (
+                .wclk(clk), .rclk(clk), .r_ce_in(p_re), .r_addr_in(p_ra),
+                .rd_out(erd[gs][gc]), .w_ce_in(p_we), .w_addr_in(p_wa),
+                .wd_in({44'd0, p_wd}),
+                .w_mask_in({44'd0, 20'hfffff}));
         end
     end endgenerate
     // ---- stage 2: table lookups (one-hot index lines) -> registered one-hot read-mux lines
@@ -1211,13 +1258,13 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
             (* keep = "true" *) reg [255:0] l;
             (* keep = "true" *) reg [255:0] h;
             always @(posedge clk) begin l <= mrd[gs][gm]; h <= l; end
-            assign mrd_s[gs][gm] = h;
+            ot_s81sl_xs4_hop #(.W(256), .N(RHOP)) u_rh (.clk(clk), .d(h), .q(mrd_s[gs][gm]));
         end
         for (gc = 0; gc < 2; gc = gc + 1) begin : g_e
             (* keep = "true" *) reg [19:0] l;
             (* keep = "true" *) reg [19:0] h;
             always @(posedge clk) begin l <= erd[gs][gc][19:0]; h <= l; end
-            assign erd_s[gs][gc] = h;
+            ot_s81sl_xs4_hop #(.W(20), .N(RHOP)) u_rh (.clk(clk), .d(h), .q(erd_s[gs][gc]));
         end
     end endgenerate
     // the registered read-mux lines and the controller frame bits wait the same 2 edges
@@ -1236,15 +1283,21 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
 `endif
         bcx_s <= bcx_p; bvc_s <= bvc_p;
     end
+    localparam integer XCT = RHOP + PHOP;
+    wire [95:0] ql0_t, ql1_t; wire [5:0] es0_t, es1_t; wire [767:0] bln_t; wire [77:0] bcx_t; wire [68:0] bvc_t;
+    ot_s81sl_xs4_hop #(.W(192), .N(XCT)) u_cq (.clk(clk), .d({ql0_s, ql1_s}), .q({ql0_t, ql1_t}));
+    ot_s81sl_xs4_hop #(.W(12), .N(XCT)) u_ce (.clk(clk), .d({es0_s, es1_s}), .q({es0_t, es1_t}));
+    ot_s81sl_xs4_hop #(.W(768), .N(XCT)) u_cb (.clk(clk), .d(bln_s), .q(bln_t));
+    ot_s81sl_xs4_hop #(.W(147), .N(XCT)) u_cf (.clk(clk), .d({bcx_s, bvc_s}), .q({bcx_t, bvc_t}));
 `define OT_XS4_MRD(a, b) mrd_s[a][b]
 `define OT_XS4_ERD(a, c, i) erd_s[a][c][i]
-`define OT_XS4_QL0 ql0_s
-`define OT_XS4_QL1 ql1_s
-`define OT_XS4_ES0 es0_s
-`define OT_XS4_ES1 es1_s
-`define OT_XS4_BLN bln_s
-    wire [31:0] fb_hi = bcx_s[77:46]; wire [45:0] fb_lo = bcx_s[45:0];
-    wire [68:0] bvc_f = bvc_s;
+`define OT_XS4_QL0 ql0_t
+`define OT_XS4_QL1 ql1_t
+`define OT_XS4_ES0 es0_t
+`define OT_XS4_ES1 es1_t
+`define OT_XS4_BLN bln_t
+    wire [31:0] fb_hi = bcx_t[77:46]; wire [45:0] fb_lo = bcx_t[45:0];
+    wire [68:0] bvc_f = bvc_t;
 `else
 `define OT_XS4_MRD(a, b) mrd[a][b]
 `define OT_XS4_ERD(a, c, i) erd[a][c][i]
@@ -1332,7 +1385,10 @@ module ot_s81sl_xs4 #(parameter INSTANCE = "") (
     always @(posedge clk or negedge rst_l[30])
         if (!rst_l[30]) fault_i <= 1'b0;
         else if (is_fault || cal_fault || ctl_fault || wr_fault || rd_fault || lx_fault) fault_i <= 1'b1;
-    always @(posedge clk) begin fault_h <= fault_i; fault <= fault_h; end
+    wire fault_t;
+    ot_s81sl_xs4_hop #(.W(1), .N(RHOP + PHOP)) u_cx (.clk(clk), .d(fault_h), .q(fault_t));
+    always @(posedge clk) fault_h <= fault_i;
+    always @(posedge clk) fault <= fault_t;
 `else
     always @(posedge clk or negedge rst_l[30])
         if (!rst_l[30]) fault <= 1'b0;

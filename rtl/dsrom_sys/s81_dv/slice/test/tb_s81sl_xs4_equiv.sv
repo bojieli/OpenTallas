@@ -27,10 +27,11 @@ module tb_s81sl_xs4_equiv (input wire clk);
     reg [2:0] r_gv = 0, r_gf = 0; reg [20:0] r_gi = 0; reg [3071:0] r_gd = 0; reg r_isv = 0; reg [159:0] r_isd = 0;
 `ifdef OT_S81SL_XS4_RDQ
     // DSDV 12-05: the RDQ form declares +2 latency (macro read landing pair); with WREG +3: RLY-edge reference relay
+    // S81-STAGES 12-08: RHOP / PHOP add their edges on top
 `ifdef OT_S81SL_XS4_WREG
-    localparam integer RLY = 4;
+    localparam integer RLY = 4 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP;
 `else
-    localparam integer RLY = 3;
+    localparam integer RLY = 3 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP;
 `endif
     reg s_rst_n [0:RLY-2];
     reg [2:0] s_gv [0:RLY-2], s_gf [0:RLY-2]; reg [20:0] s_gi [0:RLY-2]; reg [3071:0] s_gd [0:RLY-2];
@@ -142,7 +143,7 @@ module tb_s81sl_xs4_equiv (input wire clk);
         // RDQ: the reference is the default form with its INPUTS RLY edges late, the DUT has its read OUTPUTS 2 edges late.  The two differ
         // only where an output does not come from an input: the power-up level of l_sv (controller bits, no reset) reaches xw_d[282:281]
         // at cyc 10 in the reference and at cyc 12 in the DUT, with xw_v = 0 and rst_n still low (first release cyc 14).  Compare from 12.
-        if (cyc > 11 && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
+        if (cyc > 11 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
 `else
         if (cyc > 2 && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
 `endif

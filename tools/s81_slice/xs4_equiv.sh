@@ -24,8 +24,13 @@ case "$MUT" in
   rdq) D="+define+OT_S81SL_XS4_RDQ";;  # DSDV 12-05: macro read landing pair (+2 edges), must PASS every legal case
   rdqw) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_WREG";;  # both stages (+3 edges), must PASS every legal case
   mutrdq) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_MUT_RDQ";;  # negative control: read-mux lines 1 edge early
+  # S81-STAGES 12-08: HOPS_R / HOPS_P (env, default 2 / 2) further read-data / macro-port flops; +2+R+P edges
+  hops) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_RHOP=${HOPS_R:-2} +define+OT_S81SL_XS4_PHOP=${HOPS_P:-2}";;
+  hopsw) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_WREG +define+OT_S81SL_XS4_RHOP=${HOPS_R:-2} +define+OT_S81SL_XS4_PHOP=${HOPS_P:-2}";;
+  mutphop) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_RHOP=${HOPS_R:-2} +define+OT_S81SL_XS4_PHOP=${HOPS_P:-2} +define+OT_S81SL_XS4_MUT_PHOP";;  # negative control: macro reads one edge early
   *) echo "unknown mutant $MUT"; echo "XS4_EQUIV_BENCH FAIL"; exit 2;;
 esac
+case "$D" in *RHOP*) ;; *) D="$D +define+OT_S81SL_XS4_RHOP=0 +define+OT_S81SL_XS4_PHOP=0";; esac
 S=rtl/dsrom_sys/s81_dv/slice
 CAT=results/rtl/dsrom_recovery_20261004/immutable_fullcatalog
 MAC="physical/asap7_memory_macros_v2/ot_rom_4096x72_m8/ot_rom_4096x72_m8.v physical/asap7_memory_macros_v2/ot_sram_1r1w_128x256_m1_r2c2/ot_sram_1r1w_128x256_m1_r2c2.v physical/asap7_memory_macros_v2/ot_sram_1r1w2c_128x64_m1/ot_sram_1r1w2c_128x64_m1.v"
@@ -71,7 +76,7 @@ run() {  # case program expect(PASS|FAIL) plusargs...
 L0="--stage-dir $CAT/stage0"; L2="--stage-dir $CAT/stage3"
 prog L0n5  $L0 --order near --slice 5 || ALL=0
 prog L2n9  $L2 --order near --slice 9 || ALL=0
-if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ]; then
+if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ]; then
   prog L0f0  $L0 --order far --slice 0 --off 52 || ALL=0
   prog L0r15 $L0 --order rand --slice 15 --seed 7 --off 29 || ALL=0
   prog L2r3  $L2 --order rand --slice 3 --seed 11 --off 44 || ALL=0
