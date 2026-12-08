@@ -1,0 +1,20 @@
+#!/bin/bash
+# FLEET 12-08: ssh to this host's own alias runs the command locally; every other target goes to the real client.  No key changes.
+self=${OT_SELF_ALIAS:-}
+args=("$@"); i=0; null=0
+while [ $i -lt ${#args[@]} ]; do
+  case ${args[$i]} in
+    -o|-i|-p|-l|-F|-J|-L|-R|-D|-b|-c|-e|-m|-S|-W) i=$((i+2));;
+    -n) null=1; i=$((i+1));;
+    -*) i=$((i+1));;
+    *) break;;
+  esac
+done
+host=${args[$i]:-}; host=${host#*@}
+if [ -n "$self" ] && [ "$host" = "$self" ] && [ $((i+1)) -lt ${#args[@]} ]; then
+  cmd="${args[*]:$((i+1))}"
+  cd "$HOME" || exit 255
+  if [ $null = 1 ]; then exec bash -c "$cmd" </dev/null; fi
+  exec bash -c "$cmd"
+fi
+exec /usr/bin/ssh "$@"

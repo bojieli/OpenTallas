@@ -26570,7 +26570,22 @@ def _merged(AP, cfg):
 
 
 # ------------------------------------------------------------------------------------------------ CLI
+SELF_ALIAS = {"helped-puma": "intel3", "exact-sole": "epyc14"}     # hosts that cannot ssh outward, not even to themselves
+
+
+def self_ssh_env(hostname=None, env=None):
+    """on such a host, `ssh <own alias> cmd` of this process and its children runs cmd locally (tools/fleet/selfssh/ssh)"""
+    env = os.environ if env is None else env
+    alias = SELF_ALIAS.get(hostname or os.uname().nodename)
+    shim = str(Path(__file__).resolve().parent.parent / "fleet" / "selfssh")
+    if alias and shim not in env.get("PATH", "").split(":"):
+        env["OT_SELF_ALIAS"] = alias
+        env["PATH"] = shim + ":" + env.get("PATH", "/usr/bin:/bin")
+    return alias
+
+
 def main(argv=None):
+    self_ssh_env()
     if (argv if argv is not None else sys.argv[1:])[:1] == ["probe-bg"]:
         probe_bg((argv if argv is not None else sys.argv[1:])[1:])
         return 0
