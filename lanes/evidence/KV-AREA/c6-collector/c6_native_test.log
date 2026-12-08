@@ -1,0 +1,10 @@
+ot-run: epyc8          admits    95 GB (avail 221, reserve 0, fresh 0, peak 534.6, headroom 0, waiters 3/248 GB, oldest 24.8 h) load 201/96 running 53 disk 1733 GB 
+ot-run: PREFLIGHT WARN epyc8: script /srv/opentallas-scratch2/claude/KV-AREA/pvtile/c6-ring-seats/test_collector_native.py imports landing_collector, reset_tree: on no sys.path, beside the script or under --dir (ModuleNotFoundError unless it extends sys.path)
+ot-run: -> epyc8
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/bd39f6f2fcab (current; TOOLSTALE reference for the whole run)
+ot-heavy: admitted on outgoing-giraffe as oth-ubuntu-3891891-1796767791 after 3 s
+kv3_pv_v12e-exact COLLECTOR_PASS sources=69 depth=13 edges=680
+kv3_pv_v12e-drop-fault0 FATAL: /srv/opentallas-scratch2/claude/KV-AREA/pvtile/c6-ring-seats/native-test/kv3_pv_v12e-drop-fault0.sv:692: collector mismatch cycle=678 expected 01 measured 00
+kv3_hg_v1p2-exact COLLECTOR_PASS sources=22 depth=20 edges=304
+kv3_hg_v1p2-drop-fault0 FATAL: /srv/opentallas-scratch2/claude/KV-AREA/pvtile/c6-ring-seats/native-test/kv3_hg_v1p2-drop-fault0.sv:1078: collector mismatch cycle=109 expected 01 measured 00
+ot-run: RAN on epyc8 (unit oth-ubuntu-3891891-1796767791): exit 0

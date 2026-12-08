@@ -1,0 +1,424 @@
+{
+ "kv3_pv_v12e": {
+  "verdict": "reattach requires another source row",
+  "reason": "collector source ft19_i: no depth-15 relay",
+  "before": 78
+ },
+ "kv3_hg_v1p2": {
+  "verdict": "candidate",
+  "before": 52,
+  "after": 0,
+  "collector_cycles_added": 8,
+  "residual": [],
+  "reattach": {
+   "reattached": {
+    "kv3_hg_v1p2": {
+     "added_collector_cycles": 8,
+     "written": [
+      [
+       "collector_local_sources[0].node",
+       "rst_n_t58",
+       "rst_n_t105"
+      ],
+      [
+       "collector_local_sources[0].tap",
+       58,
+       105
+      ],
+      [
+       "collector_local_sources[1].node",
+       "rst_n_t9",
+       "rst_n_t105"
+      ],
+      [
+       "collector_local_sources[1].tap",
+       9,
+       105
+      ],
+      [
+       "collector_local_sources[2].node",
+       "rst_n_t64",
+       "rst_n_t6"
+      ],
+      [
+       "collector_local_sources[2].tap",
+       64,
+       6
+      ],
+      [
+       "collector_local_sources[3].node",
+       "rst_n_t10",
+       "rst_n_t26"
+      ],
+      [
+       "collector_local_sources[3].tap",
+       10,
+       26
+      ],
+      [
+       "collector_local_sources[4].node",
+       "rst_n_t43",
+       "rst_n_t79"
+      ],
+      [
+       "collector_local_sources[4].tap",
+       43,
+       79
+      ],
+      [
+       "collector_local_sources[5].node",
+       "rst_n_t40",
+       "rst_n_t138"
+      ],
+      [
+       "collector_local_sources[5].tap",
+       40,
+       138
+      ],
+      [
+       "collector_local_sources[6].node",
+       "rst_n_t64",
+       "rst_n_t6"
+      ],
+      [
+       "collector_local_sources[6].tap",
+       64,
+       6
+      ],
+      [
+       "collector_local_sources[7].node",
+       "rst_n_t65",
+       "rst_n_t18"
+      ],
+      [
+       "collector_local_sources[7].tap",
+       65,
+       18
+      ],
+      [
+       "collector_local_sources[8].node",
+       "rst_n_t58",
+       "rst_n_t105"
+      ],
+      [
+       "collector_local_sources[8].tap",
+       58,
+       105
+      ],
+      [
+       "collector_local_sources[9].node",
+       "rst_n_t64",
+       "rst_n_t6"
+      ],
+      [
+       "collector_local_sources[9].tap",
+       64,
+       6
+      ],
+      [
+       "collector_local_sources[10].node",
+       "rst_n_t58",
+       "rst_n_t34"
+      ],
+      [
+       "collector_local_sources[10].tap",
+       58,
+       34
+      ],
+      [
+       "collector_local_sources[11].node",
+       "rst_n_t61",
+       "rst_n_t141"
+      ],
+      [
+       "collector_local_sources[11].tap",
+       61,
+       141
+      ],
+      [
+       "collector_local_sources[12].node",
+       "rst_n_t43",
+       "rst_n_t71"
+      ],
+      [
+       "collector_local_sources[12].tap",
+       43,
+       71
+      ],
+      [
+       "collector_local_sources[13].node",
+       "rst_n_t48",
+       "rst_n_t66"
+      ],
+      [
+       "collector_local_sources[13].tap",
+       48,
+       66
+      ],
+      [
+       "collector_local_sources[14].node",
+       "rst_n_t61",
+       "rst_n_t141"
+      ],
+      [
+       "collector_local_sources[14].tap",
+       61,
+       141
+      ],
+      [
+       "collector_local_sources[15].node",
+       "rst_n_t9",
+       "rst_n_t105"
+      ],
+      [
+       "collector_local_sources[15].tap",
+       9,
+       105
+      ],
+      [
+       "collector_local_sources[16].node",
+       "rst_n_t9",
+       "rst_n_t105"
+      ],
+      [
+       "collector_local_sources[16].tap",
+       9,
+       105
+      ],
+      [
+       "collector_local_sources[17].node",
+       "rst_n_t43",
+       "rst_n_t79"
+      ],
+      [
+       "collector_local_sources[17].tap",
+       43,
+       79
+      ],
+      [
+       "collector_local_sources[18].node",
+       "rst_n_t61",
+       "rst_n_t141"
+      ],
+      [
+       "collector_local_sources[18].tap",
+       61,
+       141
+      ],
+      [
+       "collector_local_sources[19].node",
+       "rst_n_t60",
+       "rst_n_t66"
+      ],
+      [
+       "collector_local_sources[19].tap",
+       60,
+       66
+      ],
+      [
+       "collector_local_sources[20].node",
+       "rst_n_t61",
+       "rst_n_t141"
+      ],
+      [
+       "collector_local_sources[20].tap",
+       61,
+       141
+      ],
+      [
+       "collector_local_sources[21].node",
+       "rst_n_t0",
+       "rst_n_t17"
+      ],
+      [
+       "collector_local_sources[21].tap",
+       0,
+       17
+      ]
+     ],
+     "max_source_hop_um": 274.06720000000007,
+     "moved": [
+      {
+       "name": "ft0_i",
+       "old_node": "rst_n_t58",
+       "node": "rst_n_t105",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 266.03999999999996
+      },
+      {
+       "name": "ft1_i",
+       "old_node": "rst_n_t9",
+       "node": "rst_n_t105",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 33.17199999999997
+      },
+      {
+       "name": "ft2_i",
+       "old_node": "rst_n_t64",
+       "node": "rst_n_t6",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 158.2212
+      },
+      {
+       "name": "ft3_i",
+       "old_node": "rst_n_t10",
+       "node": "rst_n_t26",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 241.99250000000006
+      },
+      {
+       "name": "i_astk_Q__u_strip_g_er_chain_u_er_g_owner_N__u_owner_fault",
+       "old_node": "rst_n_t43",
+       "node": "rst_n_t79",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 107.78680000000003
+      },
+      {
+       "name": "i_astk_Q__u_strip_g_er_chain_u_er_g_owner_N__u_owner_next_addr",
+       "old_node": "rst_n_t40",
+       "node": "rst_n_t138",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 135.5964
+      },
+      {
+       "name": "i_astk_Q__u_strip_g_er_chain_u_er_g_owner_N__u_owner_next_v",
+       "old_node": "rst_n_t64",
+       "node": "rst_n_t6",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 156.02640000000025
+      },
+      {
+       "name": "i_astk_Q__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_addr",
+       "old_node": "rst_n_t65",
+       "node": "rst_n_t18",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 274.06720000000007
+      },
+      {
+       "name": "i_astk_Q__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_data",
+       "old_node": "rst_n_t58",
+       "node": "rst_n_t105",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 252.38319999999982
+      },
+      {
+       "name": "i_astk_Q__u_strip_g_er_chain_u_er_g_owner_N__u_owner_response_v",
+       "old_node": "rst_n_t64",
+       "node": "rst_n_t6",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 156.97400000000022
+      },
+      {
+       "name": "i_astk_Q__u_strip_u_strip_g_ep_N__u_ep_xo",
+       "old_node": "rst_n_t58",
+       "node": "rst_n_t34",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 217.24759999999998
+      },
+      {
+       "name": "i_astk_Q__u_strip_u_strip_g_ep_N__u_ep_zo",
+       "old_node": "rst_n_t61",
+       "node": "rst_n_t141",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 252.21240000000012
+      },
+      {
+       "name": "i_astk_Q__u_strip_u_strip_g_ep_N__u_ep_zo_d1",
+       "old_node": "rst_n_t43",
+       "node": "rst_n_t71",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 102.75560000000002
+      },
+      {
+       "name": "i_astk_Q__u_strip_u_strip_u_ctl_qo",
+       "old_node": "rst_n_t48",
+       "node": "rst_n_t66",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 141.6364000000001
+      },
+      {
+       "name": "i_fch_hg_Q_N_q",
+       "old_node": "rst_n_t61",
+       "node": "rst_n_t141",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 206.25839999999994
+      },
+      {
+       "name": "i_head_Q_N_N__u_fts_s_b",
+       "old_node": "rst_n_t9",
+       "node": "rst_n_t105",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 37.54799999999997
+      },
+      {
+       "name": "i_hst_Q_N_N_sN_s_b",
+       "old_node": "rst_n_t9",
+       "node": "rst_n_t105",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 33.27999999999997
+      },
+      {
+       "name": "i_idhg_Q_N_y",
+       "old_node": "rst_n_t43",
+       "node": "rst_n_t79",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 106.98320000000001
+      },
+      {
+       "name": "i_kvs_attn_acal_Q",
+       "old_node": "rst_n_t61",
+       "node": "rst_n_t141",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 209.74120000000016
+      },
+      {
+       "name": "i_kvs_hroot_Q_o_cN",
+       "old_node": "rst_n_t60",
+       "node": "rst_n_t66",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 171.58680000000027
+      },
+      {
+       "name": "i_kvs_hroot_Q_o_kg",
+       "old_node": "rst_n_t61",
+       "node": "rst_n_t141",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 212.90480000000002
+      },
+      {
+       "name": "i_slg_Q_N_krsp",
+       "old_node": "rst_n_t0",
+       "node": "rst_n_t17",
+       "old_depth": 11,
+       "depth": 19,
+       "max_source_hop_um": 107.7435
+      }
+     ],
+     "repicked_over_reach": false
+    }
+   },
+   "over": {}
+  }
+ }
+}
