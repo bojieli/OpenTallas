@@ -100726,3 +100726,4 @@ epyc14: ok
 - 2026-12-07T23:25:34-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
 - 2026-12-07 23:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
 - 2026-12-07 23:29 PST HOST-DOWN epyc13 since 12-08 07:27 UTC: timeout
+- 2026-12-07 23:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc7: the cleanup timer has not completed a pass for 116 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc7
