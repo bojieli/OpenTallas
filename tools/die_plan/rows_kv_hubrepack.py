@@ -205,6 +205,63 @@ def short_table(macros, W, H):
     return rows
 
 
+# ------------------------------------------------------------------------------------------------ self-check (FAILING)
+def demand_um(pins, vertical):
+    """PD-AUDIT2 channel target: 1.25 x pins in the facing span / tracks per um (52 vertical channel, 33 horizontal), floor 15"""
+    return max(15.0, 1.25 * pins / (52.0 if vertical else 33.0))
+
+
+def demand_shorts(macros):
+    """macro-to-macro channels with facing pins and nothing in between that are narrower than demand_um"""
+    out = []
+    for i, a in enumerate(macros):
+        for b in macros[i + 1:]:
+            _ok, g, n, _need = pair_ok(a, b)
+            if g is None or g < -0.05 or not n:
+                continue
+            vert = max(b.y - a.y - a.h, a.y - b.y - b.h) < -0.5          # the macros overlap in y: the channel runs in y
+            if vert:
+                lo, hi, (l, r) = max(a.y, b.y), min(a.y + a.h, b.y + b.h), (a, b) if a.x <= b.x else (b, a)
+                between = any(o is not a and o is not b and o.x >= l.x + l.w - .05 and o.x + o.w <= r.x + .05
+                              and o.y < hi and lo < o.y + o.h for o in macros)
+            else:
+                lo, hi, (l, r) = max(a.x, b.x), min(a.x + a.w, b.x + b.w), (a, b) if a.y <= b.y else (b, a)
+                between = any(o is not a and o is not b and o.y >= l.y + l.h - .05 and o.y + o.h <= r.y + .05
+                              and o.x < hi and lo < o.x + o.w for o in macros)
+            need = demand_um(n, vert)
+            if not between and g < need - 0.05:
+                out.append("channel %s | %s: %.2f um, %d pins, demand %.1f um" % (a.name, b.name, g, n, need))
+    return out
+
+
+def reserved_on_macro(t, macros):
+    """reserved clock sites (clock.reserved_sites_um, any kind) that overlap any macro, hard core or content"""
+    out = []
+    for row in (t.get("clock") or {}).get("reserved_sites_um") or []:
+        rc = row.get("rect_um") if isinstance(row, dict) else row
+        if not rc:
+            continue
+        hit = [m.name for m in macros if m.x < rc[2] and rc[0] < m.x + m.w and m.y < rc[3] and rc[1] < m.y + m.h]
+        if hit:
+            out.append("reserved site (%.2f, %.2f)-(%.2f, %.2f) kind %s on macro %s" % (
+                rc[0], rc[1], rc[2], rc[3], row.get("kind") if isinstance(row, dict) else None, hit[0]))
+    return out
+
+
+def self_check(plan, types, root):
+    """{hub type: [findings]} on the OUTPUT plan; types outside HUBS (designed-move users) are not judged"""
+    found = {}
+    for tn in types:
+        if tn not in HUBS or tn not in plan["partition_types"]:
+            continue
+        t = plan["partition_types"][tn]
+        macros = macros_of(t, root)
+        bad = demand_shorts(macros) + reserved_on_macro(t, macros)
+        if bad:
+            found[tn] = bad
+    return found
+
+
 # ------------------------------------------------------------------------------------------------ obstacles
 def reg_points(t):
     pts = []
@@ -922,6 +979,12 @@ def main(argv):
         print("KV_HUBREPACK connectivity", tn, "found", c["connectivity_found"], "links", c["links_seen"], "link stations added",
               c.get("link_stations_added"), flush=True)
     rec["hubrepack"] = solved
+    rec["self_check"] = self_check(out, solved, root)
+    for tn, rows in rec["self_check"].items():
+        for line in rows:
+            print("KV_HUBREPACK SELF-CHECK FAIL", tn, line, flush=True)
+    print("KV_HUBREPACK self-check (demand-target channels, reserved sites on macros): %d finding(s) on %d hub type(s)" % (
+        sum(map(len, rec["self_check"].values())), sum(1 for t in solved if t in HUBS)), flush=True)
     applied = [r["type"] for r in rec["rows"] if r.get("applied")]
     rec["tap_types"] = applied
     rec["intended_drops"] = ["partition_types.%s.clock.added_taps* # TAP-ADDED-RENUMBER: the legaliser renumbers the added taps" % t
@@ -932,6 +995,8 @@ def main(argv):
               s.get("loaded_final"), (s.get("legalizer") or {}).get("reason"), flush=True)
     if bad:
         raise SystemExit("KV_HUBREPACK not applied: %s" % bad)
+    if rec["self_check"]:
+        raise SystemExit("KV_HUBREPACK self-check failed: %s" % {t: "%d finding(s), first: %s" % (len(v), v[0]) for t, v in rec["self_check"].items()})
     return rc
 
 

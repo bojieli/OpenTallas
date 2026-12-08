@@ -78,6 +78,42 @@ class Solver(unittest.TestCase):
         self.assertNotEqual(t["contents"][0]["origin_um"], [259.2, 366.0])
 
 
+class SelfCheck(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.root = Path(self.d.name)
+        R._PINCACHE.clear()
+
+    def tearDown(self):
+        self.d.cleanup()
+
+    def check(self, tn="kv3_hub_Wi", **kw):
+        return R.self_check(dict(partition_types={tn: make(self.root, **kw)}), [tn], self.root)
+
+    def test_demand_formula(self):
+        self.assertAlmostEqual(R.demand_um(1791, True), 43.05, 1)
+        self.assertAlmostEqual(R.demand_um(925, False), 35.04, 1)
+        self.assertEqual(R.demand_um(5, True), 15.0)
+
+    def test_channel_under_demand_fails_and_wide_one_passes(self):
+        bad = self.check(gap=10.0, n=700)                      # 1,374 pins in the facing span: 33 um wanted
+        self.assertEqual(list(bad), ["kv3_hub_Wi"])
+        self.assertIn("channel a | b: 10.00 um, 1374 pins, demand 33.0 um", bad["kv3_hub_Wi"][0])
+        R._PINCACHE.clear()
+        self.assertEqual(self.check(gap=40.0, n=700), {})
+
+    def test_reserved_site_on_a_macro_fails_and_beside_it_passes(self):
+        on = dict(clock=dict(reserved_sites_um=[dict(kind="die_clock_tree", rect_um=[270.0, 270.0, 272.0, 271.0])]))
+        bad = self.check(gap=200.0, extra=on)
+        self.assertIn("kind die_clock_tree on macro a", bad["kv3_hub_Wi"][0])
+        R._PINCACHE.clear()
+        off = dict(clock=dict(reserved_sites_um=[dict(kind="die_clock_tree", rect_um=[100.0, 100.0, 102.0, 101.0])]))
+        self.assertEqual(self.check(gap=200.0, extra=off), {})
+
+    def test_other_types_are_not_judged(self):
+        self.assertEqual(self.check(tn="kv3_hgi_v5", gap=10.0), {})
+
+
 class FakeSR:
     @staticmethod
     def _project_out(pts, boxes, bounds):
