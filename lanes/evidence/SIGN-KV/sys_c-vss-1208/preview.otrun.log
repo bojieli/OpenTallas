@@ -1,0 +1,12 @@
+ot-run: epyc10         admits    76 GB (avail 192, reserve 0, fresh 0, peak 850.5, headroom 0, waiters 3/257 GB, oldest 2.6 h) load 158/96 running 60 disk 2708 GB 
+ot-run: -> epyc10
+ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch3/claude/rt-data/65d27bcfd879 (current; TOOLSTALE reference for the whole run)
+ot-heavy: waiting for memory on civil-redfish: SIMPLE_PEAK: MemAvailable 191 - 48 headroom - 67 expected growth of 60 running [stage peaks 155 GB over 45 build procs] (x0) - 52 unstarted = 24 GB vs expected peak 52 GB of class 'sys_c-phy-vss-#/go.sh' (p90 of its completed runs, else the request), admissible 24 GB
+ot-heavy: admitted on civil-redfish as oth-ubuntu-4174120-1796768680 after 43 s
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 4 thread(s).
+PHY_VSS_BRIDGE_PREVIEW candidates 188 blocked 0 via via6_7_200_288_4_3_66_66
+ot-run: RAN on epyc10 (unit oth-ubuntu-4174120-1796768680): exit 0
