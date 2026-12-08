@@ -389,7 +389,7 @@ def die_pads_of(block):
         y = um(2.16)
         while y <= die.yMax() - um(4.411):
             if y >= um(4.411) and any(a <= y <= b for a, b in spans):
-                out.append((x0, y - um(0.10), x1, y + um(0.10), "pg"))
+                out.append((x0, y - um(0.10), x1, y + um(0.10), "pg", None))
             y += um(4.32)
     for bt in block.getBTerms():
         name = bt.getName()
@@ -400,33 +400,37 @@ def die_pads_of(block):
                 if b.getTechLayer() is not None and b.getTechLayer().getName() == "M7" and (
                         die.xMin() + um(1.0) < b.xMin() and b.xMax() < die.xMax() - um(1.0) and die.yMin() + um(1.0) < b.yMin() and b.yMax() < die.yMax() - um(1.0)):
                     x, y = (b.xMin() + b.xMax()) // 2, (b.yMin() + b.yMax()) // 2
-                    out.append((x - um(0.2), y - um(0.2), x + um(0.2), y + um(0.2), "tap"))
+                    out.append((x - um(0.2), y - um(0.2), x + um(0.2), y + um(0.2), "tap", bt.getNet().getName() if bt.getNet() is not None else None))
     return out
 
 
-def die_pad_hits(S, pads, layers=("M8", "M9")):
-    """signal metal of the loaded shapes inside the die pads -> dict(pg_pads, tap_pads, pg_hits, tap_hits, first)"""
+def die_pad_hits(S, pads, layers=("M8", "M9", "M10", "M11")):
+    """signal metal of ANOTHER net inside the die pads (a tap pad may hold the tap net's own metal: counted as own_net_excluded)
+    -> dict(pg_pads, tap_pads, shapes_checked, pg_hits, tap_hits, own_net_excluded, first)"""
     B = 2000
     bins = {}
     for p in pads:
         for i in range(p[0] // B, p[2] // B + 1):
             for j in range(p[1] // B, p[3] // B + 1):
                 bins.setdefault((i, j), []).append(p)
-    got = dict(pg_pads=sum(p[4] == "pg" for p in pads), tap_pads=sum(p[4] == "tap" for p in pads), pg_hits=0, tap_hits=0, first=[])
+    got = dict(pg_pads=sum(p[4] == "pg" for p in pads), tap_pads=sum(p[4] == "tap" for p in pads), shapes_checked=0, pg_hits=0, tap_hits=0,
+               own_net_excluded=0, first=[])
     for layer in layers:
         a = S.lay.get(layer) or ()
         for k in range(0, len(a), 5):
             x0, y0, x1, y1, o = a[k:k + 5]
             if o in S.special or S.owners[o].startswith(("inst:", "<")):
                 continue
-            for i in range(x0 // B, x1 // B + 1):
-                hit = next((p for j in range(y0 // B, y1 // B + 1) for p in bins.get((i, j), ())
-                            if x0 < p[2] and p[0] < x1 and y0 < p[3] and p[1] < y1), None)
-                if hit:
-                    got[hit[4] + "_hits"] += 1
-                    if len(got["first"]) < 10:
-                        got["first"].append(dict(layer=layer, net=S.owners[o], pad=hit[4]))
-                    break
+            got["shapes_checked"] += 1
+            under = [p for i in range(x0 // B, x1 // B + 1) for j in range(y0 // B, y1 // B + 1) for p in bins.get((i, j), ())
+                     if x0 < p[2] and p[0] < x1 and y0 < p[3] and p[1] < y1]
+            hit = next((p for p in under if p[5] != S.owners[o]), None)
+            if hit:
+                got[hit[4] + "_hits"] += 1
+                if len(got["first"]) < 10:
+                    got["first"].append(dict(layer=layer, net=S.owners[o], pad=hit[4]))
+            elif under:
+                got["own_net_excluded"] += 1
     return got
 
 
@@ -937,7 +941,7 @@ def main(argv):
         rep["mode"] = "macro-only"
     if a.die_pads:
         pads = getattr(S, "die_pads", None)
-        stats["die_pads"] = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, pg_hits=0, tap_hits=0, first=[])
+        stats["die_pads"] = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, shapes_checked=0, pg_hits=0, tap_hits=0, own_net_excluded=0, first=[])
     unrouted = wired_verdict(stats, rep["source"], a.min_wired_frac, a.allow_unrouted)
     rep.update(unrouted=unrouted, allow_unrouted=bool(a.allow_unrouted))
     if a.out:
@@ -963,7 +967,8 @@ def main(argv):
         print("ODB_SHORT_SCAN OPEN %s: %d macro pin connections end on abstract metal that is not pin metal" % (name, opens), flush=True)
     dp = stats.get("die_pads")
     if dp is not None:
-        print("ODB_SHORT_SCAN DIE-PADS %s: %d PG sites, %d tap pads; signal metal inside: %d / %d" % (name, dp["pg_pads"], dp["tap_pads"], dp["pg_hits"], dp["tap_hits"]), flush=True)
+        print("ODB_SHORT_SCAN DIE-PADS %s: %d PG sites, %d tap pads, %d upper-layer shapes checked, %d of the tap net itself excluded; foreign metal inside: %d / %d"
+              % (name, dp["pg_pads"], dp["tap_pads"], dp["shapes_checked"], dp["own_net_excluded"], dp["pg_hits"], dp["tap_hits"]), flush=True)
     pad_bad = dp is not None and (dp["pg_hits"] or dp["tap_hits"] or not dp["pg_pads"] or not dp["tap_pads"])
     return 1 if a.fail_exit and (rep["shorts"] or rep["macro_overlaps"] or opens or pad_bad) else 0
 

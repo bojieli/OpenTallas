@@ -2,7 +2,7 @@
 import odb
 
 LEF = "/OpenROAD-flow-scripts/flow/platforms/asap7/lef/"
-CASES = ("clean", "pin_pin", "wire_on_block_pin", "wire_on_macro_pin", "wire_on_cell_pin", "wire_wire", "strap_on_macro_pin", "wire_over_macro_obs", "open_on_blanket_pin", "wire_in_die_pad", "half_routed")
+CASES = ("clean", "pin_pin", "wire_on_block_pin", "wire_on_macro_pin", "wire_on_cell_pin", "wire_wire", "strap_on_macro_pin", "wire_over_macro_obs", "open_on_blanket_pin", "wire_in_die_pad", "own_wire_in_die_pad", "half_routed")
 
 
 def build(case):
@@ -92,6 +92,8 @@ def build(case):
         bp.setPlacementStatus("FIRM")
         sw = odb.dbSWire.create(vdd, "ROUTED")
         odb.dbSBox.create(sw, L["M7"], 35000, 0, 35288, 40000, "STRIPE")
+    if case == "own_wire_in_die_pad":                        # the tap net's own metal over its tap: not a violation
+        wire("b", "M8", 29000, 30100, 31000, 30100)
     if case == "wire_in_die_pad":                            # signal metal on M8 right over the tap pin: no keepout held it off
         wire("d", "M8", 29000, 30100, 31000, 30100)
     odb.write_db(db, "/w/%s.odb" % case)

@@ -83,6 +83,12 @@ def test_signal_metal_inside_a_die_pad_fails_whatever_the_kit_script_says(corpus
         assert (p.returncode == 1) is want, p.stdout[-1500:]
 
 
+def test_the_tap_nets_own_metal_is_excluded_and_counted(corpus):
+    p = run(corpus, "/w/odb_short_scan.py", OT_SHORT_SCAN_ARGS="/w/own_wire_in_die_pad.odb --out /w/own.json --die-pads")
+    dp = json.loads((corpus / "own.json").read_text())["stats"]["die_pads"]
+    assert dp["tap_hits"] == 0 and dp["own_net_excluded"] >= 1 and dp["shapes_checked"] >= 1, (dp, p.stdout[-1500:])
+
+
 def test_half_routed_is_not_a_pass(corpus):
     p, _rep = record_scan(corpus, "half_routed")
     assert p.returncode == 3 and "UNROUTED" in p.stdout, p.stdout[-2000:]

@@ -2850,7 +2850,7 @@ def short_scan_result(report, rc, **info):
     return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n, block_pin_shapes=stats.get("block_pin_shapes"),
                 short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
                 fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),
-                macro_pin_landing=stats.get("macro_pin_landing"),
+                macro_pin_landing=stats.get("macro_pin_landing"), die_pads=stats.get("die_pads"),
                 wire_layers=stats.get("wire_layers"), pin_layers=stats.get("pin_layers"),
                 first=[dict(layer=x["layer"], a=x["a"], b=x["b"], bbox_um=x["bbox_um"]) for x in sites[:20]])
 
