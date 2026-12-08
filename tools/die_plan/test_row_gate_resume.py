@@ -386,3 +386,19 @@ def test_cow_gate_resumes_in_a_new_overlay(tmp_path, monkeypatch, step):
         w.src.chmod(0o755)
         for p in w.src.rglob("*"):
             p.chmod(0o755 if p.is_dir() else 0o644)
+
+
+def test_autoclean_guard_paths_do_not_change_gate_inputs(tmp_path):
+    coord = tmp_path / "coord"
+    coord.mkdir()
+    coord_note = coord / "log.md"
+    coord_note.write_text("first status")
+    plan = tmp_path / "plan.json"
+    plan.write_text("{}")
+    env = {"OT_GUARD_EXTRA_COORDS": str(coord), "OT_TAPLOAD_MANIFEST": str(plan)}
+    before = RG.RZ.env_inputs({}, [], set(), env, tmp_path / "gate")
+
+    coord_note.write_text("a newer status")
+    assert RG.RZ.env_inputs({}, [], set(), env, tmp_path / "gate") == before
+    plan.write_text('{"changed": true}')
+    assert RG.RZ.env_inputs({}, [], set(), env, tmp_path / "gate") != before

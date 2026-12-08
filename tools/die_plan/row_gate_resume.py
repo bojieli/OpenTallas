@@ -41,7 +41,8 @@ BESIDE_PRE = PRE_FILES + ("pre_advisory.json", "logs/pre_advisory.log")
 NOISE = re.compile(r"(\.(log|out|err|pid|lock|exit|status|tmp|pyc)$)|(^nohup)")
 # process bookkeeping and resource knobs: not inputs of a result
 ENV_DROP = re.compile(r"^(OT_HEAVY_|OT_RUN_|OT_LANE$|OT_JOB|OT_TICKET|OT_ACTION_|OT_CAS_|OT_STORE$|OT_DECLARED_|OT_BUILD_HASH_CACHE$|OT_PUSH_|"
-                      r"OT_TOOLSTALE_RT$|OT_RT_CURRENT$|OT_SCRATCH$|OT_ROW_GATE_|OT_PRE_|OT_HUB|OT_STATUS|OT_VL_JCAP|OT_DIE_MEM_|OT_STOP_|OT_SPILL_|OT_TAR_)"
+                      r"OT_TOOLSTALE_RT$|OT_RT_CURRENT$|OT_SCRATCH$|OT_ROW_GATE_|OT_PRE_|OT_HUB|OT_STATUS|OT_VL_JCAP|OT_DIE_MEM_|OT_STOP_|OT_SPILL_|OT_TAR_|"
+                      r"OT_GUARD_EXTRA_COORDS$)"
                       r"|(_J|_JOBS|_JMAX|_THREADS|_MEM_GB)$")
 ENV_READ = re.compile(r"""(?:environ(?:\.get\(|\.pop\(|\[)|getenv\()\s*["']([A-Za-z_][A-Za-z0-9_]*)["']""")
 ABS_LITERAL = re.compile(r"(?<![\w.}-])/[\w.@+=-]+(?:/[\w.@+=-]+)+")
