@@ -2,7 +2,7 @@
 """FSTART-DEPTH-CLASS (S81-OPEN-FSTART 11-23, S81-ALLFIX-INT spec 19:12): scan EVERY type of a plan for the landing_local_resets
 depth mismatch the bind refuses at EMIT, and re-pick the raw relays as one ops file (old values carried).
 
-Class: clock_landings._local_resets refuses a copy whose raw relay depth + 1 differs from the depth of the reset its consumer
+Class: clock_landings._local_resets_with_body refuses a copy whose raw relay depth + 1 differs from the depth of the reset its consumer
 had ("landing_local_resets.<name>: consumer C reset R depth D != copy depth D' (raw X): release edge would move").  On S81
 this hit serdes__t13 fstart_0 (10 != 9), the 12 col_h9_r0_p5 fstart_1 (9 != 8) and more, one family at a time, each only after
 a multi-hour strict bind.  This tool asks the SAME rule up front, with the bind's own code, for every type that carries
@@ -10,7 +10,7 @@ clock.landing_local_resets:
 
   * the reset tree the bind builds (reset_tree.for_type on the plan), the bind's anchor re-pick (reset_anchor.resolve, on a
     copy of the type), the landing emitter (clock_landings.Landings.type_rtl on a header synthesised from the type's landed
-    buses + the tree RTL), and the generator's own _local_resets check, asked once PER CONSUMER (so every mismatch of a type
+    buses + the tree RTL), and the generator's own local reset check, asked once PER CONSUMER (so every mismatch of a type
     is listed, not only the first one the bind would stop at);
   * a mismatch (MISMATCH) is fixed by re-picking the entry's raw onto the non-ported rst_rl relay of depth D-1 (D = the
     consumer's reset depth) nearest to the entry's xy_um, within --reach-um (default 300, the reset hop cap), whose name does
@@ -275,11 +275,11 @@ def setup(plan_path, asbuilt, tree, tools):
     CTX.table = json.loads((tbl if tbl.is_absolute() else Path(tree or ".") / tbl).read_text())
 
     class Probe(CL.Landings):
-        """type_rtl with _local_resets captured (body, logic) instead of applied"""
+        """type_rtl with the full local reset transform captured (body, logic) instead of applied"""
 
-        def _local_resets(self, tn, key, body, logic):
+        def _local_resets_with_body(self, tn, key, body, logic):
             self._cap = (key, body, list(logic))
-            return logic
+            return body, logic
     CTX.L = Probe(CTX.raw, CTX.table, plan_path=CTX.plan_path)
 
 
@@ -314,7 +314,7 @@ def probe_type(tn):
             except CL.LandingError as exc:
                 if L._cap is None:
                     raise
-                res["post_error"] = str(exc)[:300]   # after _local_resets: not this class
+                res["post_error"] = str(exc)[:300]   # after the intercepted transform: outside this failure class
             if L._cap is None:
                 raise CL.LandingError("type_rtl did not reach landing_local_resets")
             _k, body, logic = L._cap
@@ -331,7 +331,7 @@ def probe_type(tn):
                     L.reset_placements.setdefault(tn, {}).pop("local_resets", None)
                     v = dict(ok=True, raw=e.get("raw"), old=None, old_depth=None, copy_depth=None, rederived_from=None, error=None)
                     try:
-                        L.__class__.__bases__[0]._local_resets(L, tn, key, body, list(logic))
+                        CL.Landings._local_resets_with_body(L, tn, key, body, list(logic))
                         rec = (L.reset_placements.get(tn, {}).get("local_resets") or [{}])[-1]
                         v.update(raw=rec.get("raw"), copy_depth=rec.get("depth"), rederived_from=rec.get("raw_rederived_from"),
                                  old=(rec.get("replaced") or {}).get(c))
