@@ -101380,3 +101380,4 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-08 01:25 PST DIED [S81-LEAF-ERR] ot-run oth-ubuntu-3535444-1796721272 on loved-redfish: rc=143 after 654 s, ended 09:25:22 env=wave+0, log /srv/opentallas-scratch2/claude/S81-LEAF-ERR/t5m12fp/gen/ot_s81sl_leaf__t5.stage1_resume.log, cmd: --mem 96 --threads 16 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-LEAF-ERR/t5m12fp/gen/ot_s81sl_leaf__t5 -- bash -c python3 -I / | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | killer=stage1_resume (ot-heavy-stop, class unknown): unspecified | evidence=./run_route.log: 290 | 0.5142 | 3.051029e+06 | -1.69% | 6.00e-08 | ./run_route.log: 300 | 0.4680 | 3.015510e+06 | -1.16% | 9.77e-08 | ./run_route.log: 310 | 0.4268 | 2.973523e+06 | -1.39% | 1.59e-07 | ./run_route.log: 320 | 0.3757 | 2.936868e+06 | -1.23% | 2.59e-07 | ./run_route.log: 330 | 0.3323 | 
