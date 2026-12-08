@@ -1,9 +1,9 @@
-# REPLICATION.tsv 2026-12-07 16:05: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 403. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-07 16:28: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 392. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
 S81	leaf	75	11	0	64	cts 42; grt 11; floorplan 10; none 1	S81DISP-B-BUILDING 58; S81DISP-D-KIT-SWEPT-WHILE-ROUTE-HELD 4; S81DISP-D-INFRA-CAUSE-CAP 1	S81-BLOCKS 64
 S81	col_h9_r0	60	1	0	59	cts 30; grt 13; none 11; place 4; route 1	COLUMN-FLAT-BUILD (waits its own flat route record 48; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 11	S81-COLUMNS 59
 S81	col_h9_r1	60	1	0	59	place 38; floorplan 12; grt 7; cts 2	COLUMN-FLAT-BUILD (waits its own flat route record 59	S81-COLUMNS 59
-S81	col_h9_r2	60	13	0	47	signoff 16; grt 16; route 14; place 1	COLUMN-FLAT-BUILD (waits its own flat route record 47	S81-COLUMNS 47
+S81	col_h9_r2	60	24	0	36	grt 16; route 14; signoff 5; place 1	COLUMN-FLAT-BUILD (waits its own flat route record 36	S81-COLUMNS 36
 S81	svc	24	0	0	24	floorplan 9; cts 6; none 5; place 2; grt 1	S81DISP-B-BUILDING 23; S81DISP-D-HELD-PRIVATE-M9-ROUTE 1	S81-BLOCKS 24
 S81	dsdv	41	24	21	17	cts 8; place 6; floorplan 2; grt 1	S81DISP-DSDV-BUILDING 16; S81DISP-B-BUILDING 1	S81-BLOCKS 17
 S81	col_h10_r0	12	0	0	12	cts 4; place 4; none 3; floorplan 1	COLUMN-FAMILY-HOLD (waits the family's flat exampl 11; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 1	S81-COLUMNS 12
