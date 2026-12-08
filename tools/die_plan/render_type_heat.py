@@ -84,10 +84,18 @@ def chain_legs(t, slot_ends=None):
             pts.append(b)
         hops = [abs(p[0] - q[0]) + abs(p[1] - q[1]) for p, q in zip(pts, pts[1:])]
         out.append((str(f.get("name")), pts, hops))
+    outputs = {f"bus:{b['name']}" for b in t.get("buses") or [] if b.get("dir") == "out"}
     for s in t.get("internal_stations") or []:
         if isinstance(s, dict) and s.get("from_um") and s.get("to_um"):
-            pts = [tuple(s["from_um"][:2])] + [tuple(r[:2]) for r in s.get("regs_um") or []] + [tuple(s["to_um"][:2])]
-            out.append((str(s.get("conn", "st")), pts, [abs(p[0] - q[0]) + abs(p[1] - q[1]) for p, q in zip(pts, pts[1:])]))
+            conn = str(s.get("conn", "st"))
+            a, b = tuple(s["from_um"][:2]), tuple(s["to_um"][:2])
+            # The kit assigns authored banks in signal order. A face-led output
+            # row describes its endpoints face-to-core while its banks run core-to-face.
+            if (conn in outputs and not s.get("core") and s.get("bit_sites_um")
+                    and str(s.get("launch", "")).startswith("face bus")):
+                a, b = b, a
+            pts = [a] + [tuple(r[:2]) for r in s.get("regs_um") or []] + [b]
+            out.append((conn, pts, [abs(p[0] - q[0]) + abs(p[1] - q[1]) for p, q in zip(pts, pts[1:])]))
     return out
 
 
