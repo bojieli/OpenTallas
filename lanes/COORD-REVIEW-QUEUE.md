@@ -101563,3 +101563,4 @@ epyc8 M11 oth-ubuntu-3988623-1796712709 4_1_cts [paused] kw43-wave-1109n/runs/s8
 - 2026-12-08 01:49 PST WATCH [ac2watch, epyc8] /srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v1__cl141fc26e/kv3_hgi_v1__cl141fc26e/s2close: ended-no-json
 - 2026-12-08 01:49 PST WATCH [ac2watch, epyc9] /srv/opentallas-scratch2/claude/KV-DISPATCH/s14c/kv3_hgi_v3/kv3_hgi_v3/s2close: ended-no-json
 - 2026-12-08 01:49 PST WATCH [ac2watch, epyc13] /srv/opentallas-scratch2/claude/KV-DISPATCH/s14_hgi/kv3_hgi_v2__cl2862d491/s2close: ended-no-json
+- 2026-12-08T01:49:48-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
