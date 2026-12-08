@@ -103021,3 +103021,5 @@ FAILED [AUTOPILOT d25d2f116a92] 2026-12-08 05:28:23 PST AUTOPILOT -> KIT-WAVE-3:
 3. Stack on: plan fix6s/plan_s81_colstrip.json, bind out epyc13:/srv/opentallas-scratch2/claude/COL-CREDIT/fix6s/tree/_postbind/out (base: S81-INT-R3 formG2g_nonsvc plan, bind command in mks.sh).
 4. cfg7_seq_bfp: repaired source view ~/coord/lanes/evidence/LAYERS2/cfg7fix/ot_s81_cfg7_seq_bfp.lef; new kits are repaired automatically by the kit-hooks rule cfg7.py (LEF before floorplan, M5 block hook after). Nothing to do by hand.
 Also live: pvfef7c177 route arms (e2e_fef7c177, e2e_fefP2, e2e_fefK2, epyc9), long-leg example e2e_legfix_h10r1 (leg_relax.tcl), clock re-route proof cfg7/proof_fef (epyc8).
+- 05:41 PST COL-CREDIT correction: the strip (fix6s), fix5y p1/p2 and taller h10_r0 kits are NOT generated yet: generation has failed on ssh timeouts (rt_tools stage, hub load ~230) and is retrying (s6r.sh, yr.sh, tr.sh). Binds themselves passed.
+- 2026-12-08 05:41 PST [S81-WIDEN-BIND kit watch] floorplan=8 placing=5 prep=13 
