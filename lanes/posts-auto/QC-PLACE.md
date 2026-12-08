@@ -1,0 +1,1 @@
+- 2026-12-08 03:16 PST DONE [QC-PLACE] ot-run oth-ubuntu-2986342-1796728457 on tolerant-swine: rc=0 after 121 s, ended 03:16:12, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-PLACE/coll_s/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205
