@@ -2567,7 +2567,7 @@ def stage_admission_tools(source_chain=None, source_tools=None, root=None):
 
 def admission_pullless():
     """EPYC14 12-07: hosts that cannot ssh outward, so ADMISSION_BOOTSTRAP can never fetch there: the bundle is pushed to them"""
-    return [h for h in os.environ.get("AP_ADMISSION_PUSH_HOSTS", "epyc14,intel3", "intel3").split(",") if h]
+    return [h for h in os.environ.get("AP_ADMISSION_PUSH_HOSTS", "epyc14,intel3").split(",") if h]
 
 
 def sync_admission_pullless(root=None, run=None, push=None, max_age_h=24.0, now=None, per_tick=4):

@@ -22,7 +22,7 @@ def test_die_level_commands_detected():
 
 def test_die_prefers_epyc13_then_epyc10(monkeypatch):
     monkeypatch.setattr(R, "physically_capable", lambda r, m: True)
-    assert R.DIE_PREFER == ["epyc14", "epyc13", "epyc10", "epyc9"]
+    assert R.DIE_PREFER == ["epyc14", "epyc13", "epyc10", "epyc9", "intel3"]
     res = {"epyc2": row(900), "epyc13": row(500), "epyc10": row(400)}
     R.PREFER_DIE[0] = True
     try:

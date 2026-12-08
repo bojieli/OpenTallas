@@ -15,7 +15,7 @@ def test_terminated_list_matches_host_caps():
 
 
 def test_default_die_prefer_is_live_hosts_only():
-    assert R.DIE_PREFER == ["epyc14", "epyc13", "epyc10", "epyc9"] and not set(R.DIE_PREFER) & set(R.TERMINATED_HOSTS)
+    assert R.DIE_PREFER == ["epyc14", "epyc13", "epyc10", "epyc9", "intel3"] and not set(R.DIE_PREFER) & set(R.TERMINATED_HOSTS)
     assert not set(R.HOSTS) & set(R.TERMINATED_HOSTS) and "epyc13" in R.HOSTS
 
 

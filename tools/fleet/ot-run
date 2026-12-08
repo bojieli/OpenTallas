@@ -1849,7 +1849,7 @@ def plan_job():
 # DIECLASS_1125 (COORD 11-25 00:3x): die-class jobs (--die / --priority die|plan / --plan-job, or a die-level command: the ot-heavy-reconcile DIE_LEVEL_RE
 # set) go to the first of OT_RUN_DIE_PREFER (default epyc13, epyc10, epyc9: the live big hosts; terminated hosts in the variable are dropped) that qualifies (has --dir / inputs / disk);
 # ot-heavy admits die class at once there.  None qualifies -> the normal choice.  OT_RUN_DIE_PREFER= (empty) turns it off.
-DIE_PREFER = drop_terminated([h.strip() for h in os.environ.get("OT_RUN_DIE_PREFER", "intel3,epyc14,epyc13,epyc10,epyc9").split(",") if h.strip()], "OT_RUN_DIE_PREFER")
+DIE_PREFER = drop_terminated([h.strip() for h in os.environ.get("OT_RUN_DIE_PREFER", "epyc14,epyc13,epyc10,epyc9,intel3").split(",") if h.strip()], "OT_RUN_DIE_PREFER")
 DIE_LEVEL_RE = re.compile(r"(?i)(plan_gate_pre\.py|bind_phases|die_plan/bind\.py\s+(?!kit-rtl\b)[a-z]|die_plan/check\.py|plan_census|"
                           r"(?:^|[/\s])[A-Za-z0-9_]*compose[A-Za-z0-9_]*\.(?:py|sh)\b|(?:^|[/\s])(?:run_)?gate_[A-Za-z0-9_]*\.sh\b|(?:^|[/\s])run_[A-Za-z0-9_]*_gate\.sh\b|"
                           r"(?:^|[/\s])bind[A-Za-z0-9_]*\.sh\b)")

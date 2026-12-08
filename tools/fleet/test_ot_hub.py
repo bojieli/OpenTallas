@@ -7,7 +7,7 @@ import ot_hub as H
 def test_default_is_the_old_hub_and_it_is_a_build_host(monkeypatch):
     monkeypatch.delenv("OT_HUB_NAME", raising=False); monkeypatch.delenv("OT_BUILD_HOSTS", raising=False)
     assert H.name() == "intel2" and H.is_build_host()
-    assert H.build_hosts() == ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]
+    assert H.build_hosts() == ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]
     assert H.client_hosts() == H.build_hosts()
     assert H.is_local("intel2") and H.is_local("localhost") and not H.is_local("epyc7")
     assert H.argv("intel2", "true") == ["bash", "-c", "true"]
@@ -83,7 +83,7 @@ def test_fleet_live_sync_never_takes_this_machine_for_intel2(monkeypatch):
         returncode, stdout = 0, "# host x 1 docker=none\n"
     F = _reload_fls(monkeypatch, "rtx")
     monkeypatch.setattr(F.subprocess, "run", lambda cmd, **kw: calls.append(cmd) or R())
-    assert F.HUB == "rtx" and F.HOSTS == ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "rtx"]
+    assert F.HUB == "rtx" and F.HOSTS == ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3", "rtx"]
     F.export_host("intel2")
     assert calls[-1][0] == "ssh" and "intel2" in calls[-1]
     F.export_host("rtx")
@@ -92,7 +92,7 @@ def test_fleet_live_sync_never_takes_this_machine_for_intel2(monkeypatch):
     assert calls[-1][0] == "rsync" and calls[-1][-1] == "intel2:.local/state/ot-delete-guard/fleet_live.txt"
     F = _reload_fls(monkeypatch, "intel2")
     monkeypatch.setattr(F.subprocess, "run", lambda cmd, **kw: calls.append(cmd) or R())
-    assert F.HUB == "intel2" and F.HOSTS == ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14"]      # the old hub: unchanged
+    assert F.HUB == "intel2" and F.HOSTS == ["intel2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc13", "epyc14", "intel3"]      # the old hub: unchanged
     F.export_host("intel2")
     assert calls[-1] == ["python3", "-I", "-"]
 
