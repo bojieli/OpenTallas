@@ -467,8 +467,25 @@ if n or a["dnc"]:
 '''
 
 
+def current_deck(record):
+    """a PASS counts only when the deck that judged it is the current one (REVIEW R23: decks pinned in long runs and private
+    tool copies published M3-M7 passes after the rules had been extended)"""
+    mgd = record.get("mgd") or {}
+    if record.get("verdict") != "PASS" or not mgd:
+        return True
+    sys.path.append(str(tool_src("merged_gds_drc.py").parent))
+    import merged_gds_drc as M
+    return mgd.get("deck_sha256") in M.DECK_PINS
+
+
 def publish(results):
     """results = [(unit, record)]"""
+    for u, r in results:
+        if not current_deck(r):
+            print("MDRC NOT published, PASS from a superseded deck: %s %s" % (u["die"], u["element"]), flush=True)
+    results = [(u, r) for u, r in results if current_deck(r)]
+    if not results:
+        return "nothing to publish"
     date = time.strftime("%Y-%m-%d")
     rows = ["\t".join(row_of(u, r, date)) for u, r in results]
     dnc = [x for x in (dnc_line(u, r, date) for u, r in results) if x]

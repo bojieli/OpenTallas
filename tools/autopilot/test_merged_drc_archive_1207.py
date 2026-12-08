@@ -25,3 +25,15 @@ def test_masters_named_missing_are_offered():
     row = ["o", "r", "w", "d", "e", "UNVERIFIABLE", "no matching core layout for leaf_a, leaf_b: these logic cells are empty"]
     assert Q.named_missing([row]) == {"leaf_a", "leaf_b"}
     assert Q.wanted_masters(dict(signoff={}, nested=["leaf_a"])) == {"leaf_a"}
+
+
+def test_pass_from_a_superseded_deck_is_not_published(monkeypatch):
+    import sys, pathlib
+    sys.path.append(str(pathlib.Path(Q.__file__).resolve().parent.parent / "die_plan"))
+    import merged_gds_drc as M
+    old = dict(verdict="PASS", mgd=dict(deck_sha256="d8b963c69872510159604162dd0c0585d97ea58e51940b2cabffed20fdd50ea9"))
+    assert not Q.current_deck(old)
+    assert Q.current_deck(dict(verdict="PASS", mgd=dict(deck_sha256=M.PINNED_BEOL_DECK_SHA256)))
+    assert Q.current_deck(dict(verdict="FAIL", mgd=old["mgd"])) and Q.current_deck(dict(verdict="NA"))
+    monkeypatch.setattr(Q, "sh", lambda *a, **k: (_ for _ in ()).throw(AssertionError("hub written")))
+    assert Q.publish([(dict(die="d", element="e"), old)]) == "nothing to publish"
