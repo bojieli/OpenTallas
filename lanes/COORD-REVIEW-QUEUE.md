@@ -100722,3 +100722,5 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-07 23:25 PST [S81-WIDEN-BIND in-outline watch] inoutG4:none inoutF:BOUND inoutG2:none inoutG3:none [IO_FAIL db=none x8] [IO_SKIP db=none x2]  FAIL: ot_s81sl_leaf__t13 ot_s81sl_leaf__t29 ot_s81sl_leaf__t37 ot_s81sl_leaf__t38 ot_s81sl_leaf__t47 ot_s81sl_leaf__t54__cl706d9749 ot_s81sl_leaf__t56 ot_s81sl_leaf__t67 
+- 2026-12-07T23:25:34-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
