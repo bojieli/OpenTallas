@@ -105810,3 +105810,12 @@ Argument-level refusals that already run before apply: :1651, :1655, :1660, :167
 - 2026-12-08 10:24 PST [collect] hd_st_n3_turn REC: STAGE1 ROUTED dp_hd_st_n3_turn router DRC 0 (5_2_route.json), short scan PASS shorts 0, pg PASS, odb sha256 b931458c0c917c8f -> /srv/opentallas-scratch2/claude/HEAD-FIX/st_n3_turn_b/hd_st_n3_turn/stage1/signoff.json
 - 2026-12-08 10:24 PST C5-FLOORS [KV-AREA] present-count floors are in the C5 gate script (rows_kv_floors.py; from the proven c10 plan, 51 rebuilt types: hub_Wi 287 link-station rows / 439 regs, hg v1p2 relay_depth 11, PV pass-through 66 rows, ...; control: the broken-hub arm fails it with 115 items). The PV rows run through the wrapper rows_kv_pvc4.py in the gate script as offline (rows_kv_pvside.py is never called directly). Launch arm c11 running: c10 pre-normalize plan -> tap reach -> normalize -> G0 + checks, with the duplicate pin-site count before / after tap reach; the hub sub-lane patched tap_reach_fix is staged for the case duplicates > 0.
 - 2026-12-08 10:24 PST LINKCHECK-VERIFY [KV-AREA] COORD order: the core-to-core "missing stations" rise on the C5 chain plan (hg 614 -> 1,880, pv 4,081 -> 7,646, hub_C 128 -> 322; upper bounds, unverified) is being VERIFIED by sample (KV-AREA-SYSIO): >= 30 links per type on kv3_hg_v1p2, kv3_pv_v12e, kv3_hub_C, each judged from the bind RTL / netlist / placed database as REAL unregistered leg from the new row, COVERED by registers the check does not see (wrapper logic, core_link_pipe stages of KV-HG-STAGES, KV-PV join-link), or NOT A TIMING PATH; real plan-owned legs get station rows now (gate after C5), real block-logic legs go to their stage owners with bus lists. C5 launch is not held for it. The method is written up and shared with DIE-S81-KV for S81.
+- 2026-12-08 10:25 PST leaf_resite check now refuses any moved non-lane core newly on a clock landing band (main @928f67021e5, 38 tests). My 12 rows: none newly on a band; t7/t40 gC rows meet the 10:06 targets.
+# UNIT-FAIL 2026-12-08 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: qcplace-run-cbf_q00__cl1b5a6458.service,queue-view.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
