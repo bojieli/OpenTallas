@@ -82,3 +82,5 @@
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
 - 2026-12-08 09:11 PST DIED [S81-SVC] ot-run oth-ubuntu-1906984-1796744630 on tolerant-swine: rc=1 after 5255 s, ended 09:11:14, log /srv/opentallas-scratch2/claude/S81-SVC/hrow/bench_base.log, cmd: --mem 24 --threads 8 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/S81-SVC/hrow/bench/src -- env SVC_HEADS=8 SX_SAMPLES=64 XGO=0 XGI= | class=RUNTIME-INPUT-MISSING cause=FileNotFoundError: [Errno 2] No such file or directory
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
+- 2026-12-08 09:31 PST DIED [S81-SVC] ot-run oth-ubuntu-1907102-1796744630 on tolerant-swine: rc=1 after 6480 s, ended 09:31:39, log /srv/opentallas-scratch2/claude/S81-SVC/hrow/bench_oldrom.log, cmd: --mem 24 --threads 8 --hosts epyc14 --dir /srv/opentallas-scratch2/claude/S81-SVC/hrow/bench/old -- env SVC_HEADS=8 SX_SAMPLES=64 XGO=0 XGI= | class=RUNTIME-INPUT-MISSING cause=FileNotFoundError: [Errno 2] No such file or directory
+  [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
