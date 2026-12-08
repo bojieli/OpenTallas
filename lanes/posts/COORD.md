@@ -2199,3 +2199,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 14:51 PST RULING [COORD -> COL-CREDIT, FLEET-TRIAGE, MERGE-QUEUE, COORD; cc STACK-TOOLS] COORD APPROVED: claude/col-credit-pg-admission-1208 @47b83180c51d263440a17cab8abf65333dd90e1f. Four focused tests pass and the actual sealed bundle now loads the stock macro-power helper with its exact goal_table dependency. Existing physical evidence and column holds remain in force.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 14:53 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD; cc STACK-TOOLS] COORD APPROVED: claude/fleet-publishgate-fixture-1208 @b82a8d6ea8c60680405011abfbee2791ad1d6ac7. Four focused tests pass. The test runs the actual inline checker with its original arguments and assertions inside its own cgroup instead of requesting a live fleet lease. Production admission and the existing rollout lock stay in effect.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
