@@ -358,3 +358,15 @@
 - unrecorded routed: kv_leaf t4, leaf t34, t35 now have stage-1 records (router DRC 0, export queued); t10 t11 t54__cl501e5681 are S81-LEAF-ERR units.
 - eco_t11hc (epyc8): the live chain is S81-LEAF-ERR (leaferr_tools), told it; not stopped by me.
 - t17 t53(x2) t55: one container each (epyc7, paused at global-route db); no second build found on any host, nothing stopped.
+
+## 2026-12-08 01:29 PST [S81-BLOCKS] OWNER 12-08 layer change (relayed by COORD): M10-M11 pitch 124 nm, nothing new on the old tech
+- Only M11 restart made (leaf t38 from GRT, S81-DISPATCH/m12/leaf__t38) is stopped; its config now says M11 and its M12 route files are in m12_stopped/. Rerun on STACK-TOOLS 13-layer tech when it lands.
+- No M11 global-route figures exist for any of my leaves.
+- 12 older M12 builds (old 80 nm tech) still running pending COORD decision.
+
+## 2026-12-08 01:40 PST [S81-BLOCKS -> S81-WIDEN-BIND, S81-LEAF-ERR] M9 physical builds (owner 01:55)
+- Mine, M2-M9 placement-fix probes (density 0.10 + 18 um partial blockage round every macro, base bound geometry, from floorplan), live: t13, t24__cl81374cd8, t25__cl431c660f, t36, t40__cl86ea32b3__sid5S, t57, t66. Please do not build these same forms.
+- Left to S81-WIDEN-BIND (live in-outline bind, kits follow): t9, t39, t41, t44__clf4ea6d4b, t73. Its t13 and t38 in-outline kits logged IO_FAIL; its stage-adding rows for other types are not builds yet.
+
+## 2026-12-08 01:54 PST [S81-BLOCKS] six more M2-M9 placement-fix probes (S81-WIDEN-BIND stopped its court binds/kits for them)
+t9, t38, t39, t41, t44__clf4ea6d4b, t73: density 0.10 + 18 um blockage round macros, base bound geometry, from floorplan. Probes only; the moved-macro form is S81-WIDEN-BIND.

@@ -1,20 +1,20 @@
-# REPLICATION.tsv 2026-12-08 01:05: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 320. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-08 02:05: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 315. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
-S81	leaf	75	15	0	60	grt 27; cts 27; route 2; floorplan 2; none 1	S81DISP-B-BUILDING 54; S81DISP-D-KIT-SWEPT-WHILE-ROUTE-HELD 4; S81DISP-D-INFRA-CAUSE-CAP 1	S81-BLOCKS 60
+S81	leaf	75	16	0	59	grt 31; cts 20; route 3; floorplan 3; none 1	S81DISP-B-BUILDING 53; S81DISP-D-KIT-SWEPT-WHILE-ROUTE-HELD 4; S81DISP-D-INFRA-CAUSE-CAP 1	S81-BLOCKS 59
 S81	col_h9_r0	60	2	0	58	grt 28; cts 18; none 11; route 1	COLUMN-FLAT-BUILD (waits its own flat route record 45; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 11; COLUMN-FAMILY-HOLD (waits the family's flat exampl 2	S81-COLUMNS 58
-S81	col_h9_r1	60	7	0	53	grt 37; cts 14; place 2	COLUMN-FLAT-BUILD (waits its own flat route record 53	S81-COLUMNS 53
-S81	svc	24	0	0	24	floorplan 8; cts 8; place 6; grt 2	S81DISP-B-BUILDING 23; S81DISP-D-HELD-PRIVATE-M9-ROUTE 1	S81-SVC 24
+S81	col_h9_r1	60	8	0	52	grt 41; cts 7; route 2; place 2	COLUMN-FLAT-BUILD (waits its own flat route record 52	S81-COLUMNS 52
+S81	svc	24	0	0	24	cts 10; floorplan 8; place 4; grt 2	S81DISP-B-BUILDING 23; S81DISP-D-HELD-PRIVATE-M9-ROUTE 1	S81-SVC 24
 S81	dsdv	41	25	21	16	cts 9; place 7	S81DISP-DSDV-BUILDING 16	S81-DSDV 16
 S81	col_h10_r0	12	0	0	12	cts 6; none 3; place 2; grt 1	COLUMN-FAMILY-HOLD (waits the family's flat exampl 11; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 1	S81-COLUMNS 12
 S81	col_h10_r1	12	3	0	9	grt 8; none 1	COLUMN-FLAT-BUILD (waits its own flat route record 7; COLUMN-FAMILY-HOLD (waits the family's flat exampl 1; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 1	S81-COLUMNS 9
 S81	serdes	11	3	1	8	grt 7; cts 1	S81DISP-B-BUILDING 4; S81DISP-D-KIT-STAGING-BUG 3; S81DISP-D-STALE-FOLLOWER-HOLD 1	S81-SERDES 8
-S81	other	76	74	73	2	grt 2	S81-PG-UNPOWERED 2	S81-SVC 2
+S81	other	76	74	73	2	grt 1; route 1	S81-PG-UNPOWERED 2	S81-SVC 2
 S81	slice-other	17	15	12	2	none 1; grt 1	S81DISP-B-BUILDING 2	S81-BLOCKS 2
 S81	col_h10_r2	12	11	0	1	tile-composed 1	PROVISIONAL tile-composed: no assembled routed blo 1	S81-COLUMNS 1
-S81	col_h9_r2	60	59	0	1	grt 1	COLUMN-FLAT-BUILD (waits its own flat route record 1	S81-COLUMNS 1
+S81	col_h9_r2	60	59	0	1	route 1	COLUMN-FLAT-BUILD (waits its own flat route record 1	S81-COLUMNS 1
 HEAD	hd	27	26	26	1	route 1	HEAD-EAST-SPLIT 1	HEAD-BLOCK 1
-QC	su/st/fe/fw	123	116	114	7	grt 4; none 1; cts 1; route 1	QC-SU_C-SEAT 3; QC-SL-NEARMISS 2; QC-SLECTL-HC-STATION 1	QC 7
+QC	su/st/fe/fw	123	119	114	4	grt 2; cts 1; route 1	QC-SU_C-SEAT 3; QC-SLECTL-HC-STATION 1	QC 4
 KV	pv	32	1	1	31	none 15; floorplan 9; place 4; cts 2; grt 1	WAITS-FAMILY-ROUTE 22; UNCENSUSED/HELD 9	KV 31
-KV	pc	24	3	0	21	grt 12; cts 8; place 1	WAITS-FAMILY-ROUTE 21	KV-PC 21
+KV	pc	24	3	0	21	grt 16; cts 4; place 1	WAITS-FAMILY-ROUTE 21	KV-PC 21
 KV	hg/hgi	23	12	0	11	place 7; cts 4	WAITS-FAMILY-ROUTE 11	KV 11
 KV	hub/sys/cores	34	31	29	3	floorplan 1; place 1; grt 1	WAITS-FAMILY-ROUTE 3	KV 3

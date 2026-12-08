@@ -227,3 +227,30 @@
 - FLEET R22: no svc / gunit / bk_sel unit has two live builds now (checked containers and ot-run clients on all hosts). Dead unit pvso_entry__t1_rs: global placement HPWL diverged 1.38x; moved to epyc10 and resumed at place with wirelength-only GPL, M2-M9.
 - t2att in-slot floorplan check passed (epyc13, 1512 x 1857.6).
 - t6_rs spread arm failed at place (OT_CLAND: no pin-side row for the ft ring strip beside the moved macros); resumed at place with OT_CLAND_PINSLOT = 0.
+
+## S81-SVC 01:45 PST 12-08: owner stack change (M10-M11 now 124 nm; wait for the new 13-layer tech)
+- Stopped t2att_m12b (epyc8 oth-ubuntu-3988623-1796712709, was set to M11, in CTS); databases kept by a holder process (s81svc-keep-db, 48 h). No other svc / gunit / bk_sel build with MAX above M9 is running.
+- In-slot channel widening for rs t2_att runs now at MAX M9: private/S81-SVC/t2att_slot_m12 on epyc10 (1512 x 1857.6, macro row channels about 26 um), from place. The "m12" in the directory name is historical.
+- rs t6_rs: in-outline macro spread arm continues at M9 (epyc7).
+- Told S81-DSDV about its 3 old-stack builds on the FLEET list; none for SerDes there.
+- 12-08 S81-SVC: per owner 01:55 (M10-M11 exceptions only) the same-size rs t2_att on M10-M11 is NOT queued and not waiting; it is considered only if the widened M9 build (t2att_slot_m12, epyc10) fails, and would then be listed in M10-M11-EXCEPTIONS.tsv.
+
+## S81-SVC 01:40 PST 12-08: OWNER "the reticle size is not a hard limit, you should grow it if needed"
+- Widened rs t2_att (2229.12 x 2021.76 um, 100 um between hard cores, M2-M9) restarted as a private example: bind of the stretched plan on epyc7, then kit (hub unit s81svc-widen-follow). Outline NOT published; sizes sent to DIE-S81-KV for one combined die plan.
+- The in-slot build (epyc10) keeps running in parallel.
+- 12-08 01:40 S81-SVC (per DIE-S81-KV): widened rs t2_att uses a plan where ONLY this type is stretched (not die_g100); channel_stretch leaves its south-face pin windows unchanged. Bind on epyc7.
+- 12-08 S81-SVC (agreed with DIE-S81-KV): rs t2_att prefers the in-slot 1512 x 1857.6 if it routes at M9 (no die cost); the 2229.12 x 2021.76 version costs about 0.63 mm of die width and is the fallback. Report which one wins to DIE-S81-KV.
+- 2026-12-08 01:39 PST [widen_follow] widened bind rc=2: bind: ERROR /srv/opentallas-scratch2/claude/S81-SVC/widen/bind/out2: no asbuilt.json or asbuilt.json.gz (run bind.py elab, or stage the packaged cached elaboration) 
+
+## S81-SVC 01:55 PST 12-08
+- gunit__t1: detail route finished with router DRC 0 (5_2_route.json: 31,267 -> 2,509 -> 1,111 -> ... -> 0; evidence/S81-SVC/gunit__t1_5_2_route.json), signals M2-M9. Finish / stage-1 record (short scan, PG, export) running on epyc13: not yet exported.
+- rs t4 (ATTEND kit) is in detail route.
+- 2026-12-08 01:56 PST [widen_follow] widened bind rc=1: ValueError: svc_hi_dsdv_svc_rs__t2_att: added tap clk_t203 violates outline/halo/tap spacing 
+
+## S81-SVC 02:00 PST 12-08: PD-LINT batch 1 (hrow stacks 8.64 um apart)
+- rs__t6_rs: spread arm already running (epyc7 t6rs_spread). rs__t2 and pvso_entry__t2_rs: launching channel-spread arms on epyc7 (t2_spread2, pvso2rs_spread2; macro rows spread 1.8x in y inside the outline, M2-M9). Their running GRTs are left going. The same spread has to be checked against the pin-face SRAM / density rows after placement.
+
+## S81-SVC 02:15 PST 12-08
+- Owner-agreed S81 plan: rs t2_att stays in its slot; the 2229 x 2022 version (bind failed on one added clock tap, gap search stopped) and its follower are stopped. It restarts only if the in-slot M9 build fails.
+- Die relay spots reserved (DIE-S81-KV s81_relay_bays.tsv; placement blockage + M1/M2) in the 7 svc_lo kits and the new spread arms (t2_spread3, pvso2rs_spread3). DIE-QC die_bays.py (clock lattice) is not in rt/current yet: not applied.
+- 12-08 S81-SVC: PD-LINT long legs (>405 um; PD-LINT-LEGS.tsv): register stages are NOT in the running channel-spread rebuilds (they reuse the mapped netlist). Owed: a svc rebuild from the newer source with SVC-RTLSTAGES stations enabled + bind + synthesis. Not started.
