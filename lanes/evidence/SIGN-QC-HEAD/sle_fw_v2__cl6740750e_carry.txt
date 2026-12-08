@@ -1,0 +1,10 @@
+# sle_fw_v2__cl6740750e: original signed timing carried to the trimmed database (COORD ruling 12-08). Generated Tue Dec  8 05:33:18 AM PST 2026
+original record 04008bd9ed2b45709095c985501a94c021cb997640082de47c2ea9ccc7831410 db 49e124765134 verdict SIGNED TT -37.62 internal FF violators 0
+(1) original check_setup: unconstrained 0, unclocked 0, loops 0; static_strap_endpoints 176 (declared straps); sdc_lint PASS
+(2) byte identity, original archive (AGIdock ax_49e1247651) vs ATTEND/pineco base (trimmed db bbd3ae918ef0):
+    6_final.v    2289c8512dda94b8fa04aed639f77c9bbb019afe4b78b16d625ffcc2ddeb4bd2 (both)
+    6_final.sdc  4c85ea525ea62151e292e11ceb3e37922ec94414762368170d6990d51d7c060e (both)
+    6_final.spef (decompressed) 6529cd019faac3eee10bdf1dc0a0feacc247c8689a8ae4ea4c23f0b16a70dd48 (both)
+(3) pin-aware short scan: shorts 0, pin layers M4-M7 (ATTEND stage-1 record); merged DRC: not applicable, no hard macro in the block (merged_drc_gate.mgd_needed False); fresh check_drc: PENDING
+2026-12-08 07:37: re-measured on the trimmed db bbd3ae918ef0 (epyc13 SIGN-QC-HEAD/pin/sle_fw_v2__cl6740750e/signoff_strap): TT -37.62, FF -116.87 = the original exactly, same FF vclk reference (207.022926 ps), internal FF violators 0, router DRC 0 carried. Its unconstrained count is 176 (the exported SDC fails sdc_lint, so the strap list is not applied); the original classes those 176 endpoints as declared static straps (unconstrained 0).
+2026-12-08 08:49: (3) fresh check_drc on bbd3ae918ef0: markers 1428 original / 1428 trimmed, added 0, removed 0, opens 0 of 506094, geometry difference = pin fclk_in_sc_ei[0] only. DIE-QC 08:20: die plan pins match. All three conditions met.
