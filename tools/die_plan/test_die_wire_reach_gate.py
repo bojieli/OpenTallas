@@ -34,6 +34,12 @@ class T(unittest.TestCase):
         self.assertEqual(r["verdict"], "PASS")
         self.assertEqual(r["counts"], {"signal": 1, "clock": 1, "reset": 1, "provisional": 1})
 
+    def test_listed_boundary_port_is_open_not_signal(self):
+        nets = G.read_guide(guide(w_a=[(10, "M5")], rraw_hg=[(36000, "M9")]))
+        self.assertEqual(G.judge(nets)["verdict"], "FAIL")
+        r = G.judge(nets, provisional={"rraw_hg"})
+        self.assertEqual((r["verdict"], r["counts"]["provisional"]), ("PASS", 1))
+
     def test_no_signal_net_is_not_a_pass(self):
         self.assertEqual(self.judge(ck_b1=[(10, "M5")])["verdict"], "NONE")
 

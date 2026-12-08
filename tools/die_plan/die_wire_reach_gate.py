@@ -5,8 +5,8 @@ G0 checks planned lanes only; it cannot see the wires the die route actually nee
 M5 / M7 with G0 reach 0 over).  This gate reads the die global-route guide and fails closed.
   used(net) = sum over layers of routed length / reach(layer); FAIL when used > 1.  A layer without a reach value counts at the
   smallest listed reach.  Defaults = the plan reach table (results/arch/die_reach_m89_1022.json): M2-M7 405 um, M8 1001, M9 1013.
-Not judged here (counted and printed): die clock nets (ck_*), die reset nets (own gate), provisional START ports (pst_*,
-*rst_start_raw*: no wire is designed yet; they are listed as OPEN, never as passing).  Exit 0 PASS, 1 FAIL, 2 no signal net."""
+Not judged here (counted and printed): die clock nets (ck_*), die reset nets (own gate), provisional boundary ports (pst_*, *rst_start_raw*, and every name in --provisional:
+no wire is designed yet; they are listed as OPEN, never as passing).  Exit 0 PASS, 1 FAIL, 2 no signal net."""
 import argparse
 import collections
 import json
@@ -35,8 +35,8 @@ def read_guide(lines):
     return out
 
 
-def kind(net):
-    if PROVISIONAL.search(net):
+def kind(net, provisional=()):
+    if PROVISIONAL.search(net) or net in provisional or re.sub(r"\[\d+\]$", "", net) in provisional:
         return "provisional"
     if net.startswith("ck_"):
         return "clock"
@@ -45,11 +45,11 @@ def kind(net):
     return "signal"
 
 
-def judge(nets, reach=REACH):
+def judge(nets, reach=REACH, provisional=()):
     low = min(reach.values())
     over, counts = [], collections.Counter()
     for n, layers in nets.items():
-        k = kind(n)
+        k = kind(n, provisional)
         counts[k] += 1
         if k != "signal":
             continue
@@ -69,6 +69,8 @@ def main(argv=None):
     ap.add_argument("guide")
     ap.add_argument("--reach", help="layer=um,... overrides")
     ap.add_argument("--json")
+    ap.add_argument("--provisional", help="file of provisional boundary port names, one per line (die kit grt/landing_boundary_ports.txt): "
+                    "ports with only a placeholder pin; counted as OPEN, not judged")
     a = ap.parse_args(argv)
     reach = dict(REACH)
     for kv in (a.reach or "").split(","):
@@ -76,12 +78,12 @@ def main(argv=None):
             k, v = kv.split("=")
             reach[k] = float(v)
     with open(a.guide) as f:
-        r = judge(read_guide(f), reach)
+        r = judge(read_guide(f), reach, set(open(a.provisional).read().split()) if a.provisional else ())
     if a.json:
         with open(a.json, "w") as f:
             json.dump(r, f, indent=1)
     c = r["counts"]
-    print("DIE_WIRE_REACH %s signal nets %d over reach %d (max %.0f um) | not judged here: clock %d reset %d | OPEN provisional start ports %d"
+    print("DIE_WIRE_REACH %s signal nets %d over reach %d (max %.0f um) | not judged here: clock %d reset %d | OPEN provisional boundary ports %d"
           % (r["verdict"], c.get("signal", 0), r["over"], r["over_max_um"], c.get("clock", 0), c.get("reset", 0), c.get("provisional", 0)))
     for w in r["worst"][:5]:
         print("   ", w["net"], w["um"], "um", w["layers"])
