@@ -2688,3 +2688,4 @@
 - 2026-12-08 07:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 90 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
 - 2026-12-08 07:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 105 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
 - 2026-12-08 07:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 120 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
+- 2026-12-08 07:53 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 983cf136baa5: exit 4 (see /home/ubuntu/merge-queue/log)
