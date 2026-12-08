@@ -14,3 +14,4 @@ s81_head	ot_s81hd_turn_a	hd_turn_a	2026-12-01
 s81_head	ot_s81hd_turn_b	hd_turn_b	2026-12-01
 s81_head	hd_lep0N_part	hd_lep0N	2026-12-01 exported under the plan module name (netlist top)
 s81_head	hd_lep0N_w_part	hd_lep0N_w	2026-12-01 exported under the plan module name (netlist top)
+s81	s81p_ot_s81sl_leaf__t59	ot_s81sl_leaf__t59	2026-12-08 exact stage1 e81452778897 ODB ac960ddeb9c2 exported under netlist top
