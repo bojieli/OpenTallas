@@ -102,6 +102,8 @@ def main():
         if not m.isBlock():
             continue
         b, w, h, o = i.getBBox(), m.getWidth(), m.getHeight(), str(i.getOrient())
+        if not any(b.xMin() < v[2] and b.xMax() > v[0] and b.yMin() < v[3] and b.yMax() > v[1] for v in wins):
+            continue                    # a block away from every cell to move: its millions of OBS are not read
         f = {"R0": lambda x, y: (x, y), "MY": lambda x, y: (w - x, y), "MX": lambda x, y: (x, h - y),
              "R180": lambda x, y: (w - x, h - y)}[o]
         for g in m.getObstructions():
