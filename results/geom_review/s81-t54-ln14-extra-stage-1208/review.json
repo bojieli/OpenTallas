@@ -1,0 +1,1757 @@
+{
+  "staffed_bit_stages": {
+    "ho": 33408,
+    "hi": 16768
+  },
+  "width_um": [
+    1442.88,
+    1226.88
+  ],
+  "report_cycles": "+2 hi, +4 ho",
+  "hard_cores": [
+    {
+      "inst": "u_lf.u_ve.u_m",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_m_tpl.lef",
+      "lib": "physical/die_plan/s81/cores/views/rt22m_hx_1030/ot_s81sl_ve_m/ot_s81sl_ve_m_tt.lib",
+      "module": "ot_s81sl_ve_m",
+      "note": "TYPE-REDUCE-2: template table inputs/core_pins/ot_s81sl_ve_m_tpl.json (orient MX->MX)",
+      "obs_max": "M7",
+      "orient": "MX",
+      "origin_um": [
+        1166.4,
+        60.48
+      ],
+      "outline_um": [
+        172.8,
+        345.6
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_ve_m_tpl.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_ve.u_s",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_s_tpl_w1728.lef",
+      "lib": "physical/die_plan/s81/cores/views/s40h35b_1030/ot_s81sl_ve_s/ot_s81sl_ve_s_tt.lib",
+      "module": "ot_s81sl_ve_s",
+      "note": "TYPE-REDUCE-2: template table inputs/core_pins/ot_s81sl_ve_s_tpl.json (orient MX->MX) | DIE-S81-36/VES W172.8 one-block fix (E-side growth, delta_ves_w1728_1030.py)",
+      "obs_max": "M7",
+      "orient": "MX",
+      "origin_um": [
+        972.0,
+        43.2
+      ],
+      "outline_um": [
+        172.8,
+        345.6
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_ve_s_tpl_w1728.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vsw",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vsw_tpl.lef",
+      "lib": "physical/ref_tile/s81sl_vsw/views/ot_s81sl_vsw/ot_s81sl_vsw_tt.lib",
+      "module": "ot_s81sl_vsw",
+      "obs_max": "M5",
+      "orient": "R180",
+      "origin_um": [
+        1162.08,
+        665.28
+      ],
+      "outline_um": [
+        224.64,
+        224.64
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_vsw_tpl.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vn.u_b",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_b_tpl.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_s81sl_vn_b_signed_1101/ot_s81sl_vn_b_tt.lib",
+      "module": "ot_s81sl_vn_b",
+      "note": "TYPE-REDUCE-2: template table inputs/core_pins/ot_s81sl_vn_b_tpl.json (orient MX->MX)",
+      "obs_max": "M7",
+      "orient": "MX",
+      "origin_um": [
+        600.48,
+        34.56
+      ],
+      "outline_um": [
+        356.4,
+        172.8
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_vn_b_tpl.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vs",
+      "lef": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs.lef",
+      "lib": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs_tt.lib",
+      "module": "ot_s81sl_vs",
+      "note": "signed vs5 view (flow-20261105-s-s81); pins inputs/core_pins/ot_s81sl_vs_rf1.json (S81-RF1 RF-A strap-clear)",
+      "obs_max": "M7",
+      "orient": "MX",
+      "origin_um": [
+        1123.2,
+        475.2
+      ],
+      "outline_um": [
+        172.8,
+        172.8
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_vs_rf1.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vn.u_a",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_a_tpl.lef",
+      "lib": "physical/die_plan/s81/cores/views/rt22am_1030/ot_s81sl_vn_a/ot_s81sl_vn_a_tt.lib",
+      "module": "ot_s81sl_vn_a",
+      "note": "TYPE-REDUCE-2: template table inputs/core_pins/ot_s81sl_vn_a_tpl.json (orient MX->MX)",
+      "obs_max": "M7",
+      "orient": "MX",
+      "origin_um": [
+        639.36,
+        596.16
+      ],
+      "outline_um": [
+        356.4,
+        164.16
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_vn_a_tpl.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_rxsb",
+      "lef": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb.lef",
+      "lib": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb_tt.lib",
+      "module": "dsfd_su_t_rxsb",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        794.88,
+        933.12
+      ],
+      "outline_um": [
+        140.4,
+        140.4
+      ],
+      "pins_file": "inputs/core_pins/dsfd_su_t_rxsb.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_rxsf",
+      "lef": "physical/die_plan/s81/cores/rx/lef/dsfd_su_t_rxsf.lef",
+      "lib": "physical/die_plan/s81/cores/views/rxsf_signed_1029/dsfd_su_t_rxsf_tt.lib",
+      "module": "dsfd_su_t_rxsf",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        838.08,
+        777.6
+      ],
+      "outline_um": [
+        140.4,
+        140.4
+      ],
+      "pins_file": "inputs/core_pins/dsfd_su_t_rxsf.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vq",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vq_tpl.lef",
+      "lib": "physical/die_plan/s81/cores/views/rt6e_hx3_1030/ot_s81sl_vq/ot_s81sl_vq_tt.lib",
+      "module": "ot_s81sl_vq",
+      "note": "TYPE-REDUCE-2: template table inputs/core_pins/ot_s81sl_vq_tpl.json (orient MX->MX)",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        924.48,
+        440.64
+      ],
+      "outline_um": [
+        172.8,
+        129.6
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_vq_tpl.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[0].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        36.72
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[10].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        1077.84
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[11].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        781.92
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[12].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        930.96
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[13].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        781.92
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[14].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        300.24,
+        1077.84
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[15].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        632.88
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[1].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        36.72
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[2].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        185.76
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[3].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        185.76
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[4].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        483.84
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[5].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        334.8
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[6].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        483.84
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[7].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        334.8
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[8].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        632.88
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[9].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        930.96
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.u_b0",
+      "lef": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0.lef",
+      "lib": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0_tt.lib",
+      "module": "ot_sram_1r1w_512x128_m4_r0c0",
+      "obs_max": "M4",
+      "orient": "MX",
+      "origin_um": [
+        604.8,
+        290.52
+      ],
+      "outline_um": [
+        169.368,
+        29.16
+      ],
+      "pins_file": "inputs/core_pins/ot_sram_1r1w_512x128_m4_r0c0.json",
+      "track_offset_um": [
+        0.108,
+        0.012
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.u_b1",
+      "lef": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0.lef",
+      "lib": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0_tt.lib",
+      "module": "ot_sram_1r1w_512x128_m4_r0c0",
+      "obs_max": "M4",
+      "orient": "MX",
+      "origin_um": [
+        604.8,
+        354.24
+      ],
+      "outline_um": [
+        169.368,
+        29.16
+      ],
+      "pins_file": "inputs/core_pins/ot_sram_1r1w_512x128_m4_r0c0.json",
+      "track_offset_um": [
+        0.108,
+        0.012
+      ]
+    }
+  ],
+  "ln14_ho": [
+    {
+      "bits": 1,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_a.hw_v|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        639.402,
+        755.892
+      ],
+      "launch": "core:u_lf.u_vn.u_a.hw_v",
+      "note": "R3 inside cores (coordinator ruling 10-24 (a)): 501 um > 405-um kit reach: 1 FIRM station(s), +1 cycle(s) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 347.91 um, 2 regs kept) | J6 SR ho site (B): +1 SR lane stage sited, max leg 185.8 -> 185.8 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 547 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | J9-LEAF-ISTN-REAIM: from_um set to the real hw_v pin (26 um off) | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by 17.28,-15.12 | S81-LEAF-GEN +4 per-lane ho stage (+4 cycle, restage LF_CS_HO_D): a moved lane's path was over 405 um a hop | S81-LEAF-GEN ho re-sited for the moved lane",
+      "regs_um": [
+        [
+          523.016,
+          470.88
+        ],
+        [
+          423.36,
+          474.0
+        ],
+        [
+          421.2,
+          576.776
+        ],
+        [
+          421.2,
+          679.552
+        ],
+        [
+          423.36,
+          780.168
+        ],
+        [
+          421.2,
+          885.104
+        ],
+        [
+          421.2,
+          987.88
+        ]
+      ],
+      "to_um": [
+        414.828,
+        1077.876
+      ]
+    },
+    {
+      "bits": 3,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_a.hw_j|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        639.402,
+        755.508
+      ],
+      "launch": "core:u_lf.u_vn.u_a.hw_j",
+      "note": "R3 inside cores (coordinator ruling 10-24 (a)): 501 um > 405-um kit reach: 1 FIRM station(s), +1 cycle(s) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 348.294 um, 2 regs kept) | J6 SR ho site (B): +1 SR lane stage sited, max leg 185.8 -> 185.8 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 547 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | J9-LEAF-ISTN-REAIM: from_um set to the real hw_j pin (26 um off) | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by 17.28,-15.12 | S81-LEAF-GEN +4 per-lane ho stage (+4 cycle, restage LF_CS_HO_D): a moved lane's path was over 405 um a hop | S81-LEAF-GEN ho re-sited for the moved lane",
+      "regs_um": [
+        [
+          523.016,
+          470.88
+        ],
+        [
+          423.36,
+          474.0
+        ],
+        [
+          421.2,
+          576.776
+        ],
+        [
+          421.2,
+          679.552
+        ],
+        [
+          423.36,
+          780.168
+        ],
+        [
+          421.2,
+          885.104
+        ],
+        [
+          421.2,
+          987.88
+        ]
+      ],
+      "to_um": [
+        414.828,
+        1077.876
+      ]
+    },
+    {
+      "bits": 1,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_a.hw_hf|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        639.402,
+        755.124
+      ],
+      "launch": "core:u_lf.u_vn.u_a.hw_hf",
+      "note": "R3 inside cores (coordinator ruling 10-24 (a)): 500 um > 405-um kit reach: 1 FIRM station(s), +1 cycle(s) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 348.678 um, 2 regs kept) | J6 SR ho site (B): +1 SR lane stage sited, max leg 185.8 -> 185.8 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 547 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | J9-LEAF-ISTN-REAIM: from_um set to the real hw_hf pin (26 um off) | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by 17.28,-15.12 | S81-LEAF-GEN +4 per-lane ho stage (+4 cycle, restage LF_CS_HO_D): a moved lane's path was over 405 um a hop | S81-LEAF-GEN ho re-sited for the moved lane",
+      "regs_um": [
+        [
+          523.016,
+          470.88
+        ],
+        [
+          423.36,
+          474.0
+        ],
+        [
+          421.2,
+          576.776
+        ],
+        [
+          421.2,
+          679.552
+        ],
+        [
+          423.36,
+          780.168
+        ],
+        [
+          421.2,
+          885.104
+        ],
+        [
+          421.2,
+          987.88
+        ]
+      ],
+      "to_um": [
+        414.828,
+        1077.876
+      ]
+    },
+    {
+      "bits": 256,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_a.hw_d|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        639.402,
+        730.745
+      ],
+      "launch": "core:u_lf.u_vn.u_a.hw_d",
+      "note": "R3 inside cores (coordinator ruling 10-24 (a)): 476 um > 405-um kit reach: 1 FIRM station(s), +1 cycle(s) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 374.458 um, 2 regs kept) | J6 SR ho site (B): +1 SR lane stage sited, max leg 211.7 -> 211.7 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 572 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | J9-LEAF-ISTN-REAIM: from_um set to the real hw_d pin (26 um off) | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by 17.28,-15.12 | S81-LEAF-GEN +4 per-lane ho stage (+4 cycle, restage LF_CS_HO_D): a moved lane's path was over 405 um a hop | S81-LEAF-GEN ho re-sited for the moved lane",
+      "regs_um": [
+        [
+          523.016,
+          470.88
+        ],
+        [
+          423.36,
+          474.0
+        ],
+        [
+          421.2,
+          576.776
+        ],
+        [
+          421.2,
+          679.552
+        ],
+        [
+          423.36,
+          780.168
+        ],
+        [
+          421.2,
+          885.104
+        ],
+        [
+          421.2,
+          987.88
+        ]
+      ],
+      "to_um": [
+        414.828,
+        1077.876
+      ]
+    },
+    {
+      "bits": 256,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_b.hw_d|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        600.63,
+        175.298
+      ],
+      "launch": "core:u_lf.u_vn.u_b.hw_d",
+      "note": "S81-LEAF-CYC quad2: vn->lane bundle entry (all 16 lanes of the port are stationed) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 928.54 um, 2 regs kept) | J6 SR ho site (A): +1 SR lane stage sited, max leg 403.7 -> 272.9 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 1127 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | S81-HI-CORRIDOR lane move u_lf.u_vn.u_b by -12.96,12.96 | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by 17.28,-15.12 | S81-LEAF-GEN +4 per-lane ho stage (+4 cycle, restage LF_CS_HO_D): a moved lane's path was over 405 um a hop | S81-LEAF-GEN ho re-sited for the moved lane",
+      "regs_um": [
+        [
+          523.016,
+          470.88
+        ],
+        [
+          423.36,
+          474.0
+        ],
+        [
+          421.2,
+          576.776
+        ],
+        [
+          421.2,
+          679.552
+        ],
+        [
+          423.36,
+          780.168
+        ],
+        [
+          421.2,
+          885.104
+        ],
+        [
+          421.2,
+          987.88
+        ]
+      ],
+      "to_um": [
+        414.828,
+        1077.876
+      ]
+    },
+    {
+      "bits": 1,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_b.hw_hf|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        600.63,
+        202.104
+      ],
+      "launch": "core:u_lf.u_vn.u_b.hw_hf",
+      "note": "S81-LEAF-CYC quad2: vn->lane bundle entry (all 16 lanes of the port are stationed) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 901.734 um, 2 regs kept) | J6 SR ho site (A): +1 SR lane stage sited, max leg 402.8 -> 266.2 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 1100 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | S81-HI-CORRIDOR lane move u_lf.u_vn.u_b by -12.96,12.96 | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by 17.28,-15.12 | S81-LEAF-GEN +4 per-lane ho stage (+4 cycle, restage LF_CS_HO_D): a moved lane's path was over 405 um a hop | S81-LEAF-GEN ho re-sited for the moved lane",
+      "regs_um": [
+        [
+          523.016,
+          470.88
+        ],
+        [
+          423.36,
+          474.0
+        ],
+        [
+          421.2,
+          576.776
+        ],
+        [
+          421.2,
+          679.552
+        ],
+        [
+          423.36,
+          780.168
+        ],
+        [
+          421.2,
+          885.104
+        ],
+        [
+          421.2,
+          987.88
+        ]
+      ],
+      "to_um": [
+        414.828,
+        1077.876
+      ]
+    },
+    {
+      "bits": 3,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_b.hw_j|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        600.63,
+        202.584
+      ],
+      "launch": "core:u_lf.u_vn.u_b.hw_j",
+      "note": "S81-LEAF-CYC quad2: vn->lane bundle entry (all 16 lanes of the port are stationed) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 901.254 um, 2 regs kept) | J6 SR ho site (A): +1 SR lane stage sited, max leg 402.4 -> 266.1 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 1100 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | S81-HI-CORRIDOR lane move u_lf.u_vn.u_b by -12.96,12.96 | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by 17.28,-15.12 | S81-LEAF-GEN +4 per-lane ho stage (+4 cycle, restage LF_CS_HO_D): a moved lane's path was over 405 um a hop | S81-LEAF-GEN ho re-sited for the moved lane",
+      "regs_um": [
+        [
+          523.016,
+          470.88
+        ],
+        [
+          423.36,
+          474.0
+        ],
+        [
+          421.2,
+          576.776
+        ],
+        [
+          421.2,
+          679.552
+        ],
+        [
+          423.36,
+          780.168
+        ],
+        [
+          421.2,
+          885.104
+        ],
+        [
+          421.2,
+          987.88
+        ]
+      ],
+      "to_um": [
+        414.828,
+        1077.876
+      ]
+    },
+    {
+      "bits": 1,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_b.hw_v|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        600.63,
+        202.968
+      ],
+      "launch": "core:u_lf.u_vn.u_b.hw_v",
+      "note": "S81-LEAF-CYC quad2: vn->lane bundle entry (all 16 lanes of the port are stationed) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 900.87 um, 2 regs kept) | J6 SR ho site (A): +1 SR lane stage sited, max leg 402.0 -> 266.0 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 1100 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | S81-HI-CORRIDOR lane move u_lf.u_vn.u_b by -12.96,12.96 | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by 17.28,-15.12 | S81-LEAF-GEN +4 per-lane ho stage (+4 cycle, restage LF_CS_HO_D): a moved lane's path was over 405 um a hop | S81-LEAF-GEN ho re-sited for the moved lane",
+      "regs_um": [
+        [
+          523.016,
+          470.88
+        ],
+        [
+          423.36,
+          474.0
+        ],
+        [
+          421.2,
+          576.776
+        ],
+        [
+          421.2,
+          679.552
+        ],
+        [
+          423.36,
+          780.168
+        ],
+        [
+          421.2,
+          885.104
+        ],
+        [
+          421.2,
+          987.88
+        ]
+      ],
+      "to_um": [
+        414.828,
+        1077.876
+      ]
+    }
+  ],
+  "ln14_ho_original": [
+    {
+      "bits": 1,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_a.hw_v|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        639.402,
+        755.892
+      ],
+      "launch": "core:u_lf.u_vn.u_a.hw_v",
+      "note": "R3 inside cores (coordinator ruling 10-24 (a)): 501 um > 405-um kit reach: 1 FIRM station(s), +1 cycle(s) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 347.91 um, 2 regs kept) | J6 SR ho site (B): +1 SR lane stage sited, max leg 185.8 -> 185.8 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 547 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | J9-LEAF-ISTN-REAIM: from_um set to the real hw_v pin (26 um off)",
+      "regs_um": [
+        [
+          607.571,
+          514.08
+        ],
+        [
+          492.806,
+          790.56
+        ],
+        [
+          487.535,
+          937.44
+        ]
+      ],
+      "to_um": [
+        397.548,
+        1092.996
+      ]
+    },
+    {
+      "bits": 3,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_a.hw_j|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        639.402,
+        755.508
+      ],
+      "launch": "core:u_lf.u_vn.u_a.hw_j",
+      "note": "R3 inside cores (coordinator ruling 10-24 (a)): 501 um > 405-um kit reach: 1 FIRM station(s), +1 cycle(s) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 348.294 um, 2 regs kept) | J6 SR ho site (B): +1 SR lane stage sited, max leg 185.8 -> 185.8 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 547 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | J9-LEAF-ISTN-REAIM: from_um set to the real hw_j pin (26 um off)",
+      "regs_um": [
+        [
+          607.573,
+          514.08
+        ],
+        [
+          492.807,
+          790.56
+        ],
+        [
+          487.535,
+          937.44
+        ]
+      ],
+      "to_um": [
+        397.548,
+        1092.996
+      ]
+    },
+    {
+      "bits": 1,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_a.hw_hf|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        639.402,
+        755.124
+      ],
+      "launch": "core:u_lf.u_vn.u_a.hw_hf",
+      "note": "R3 inside cores (coordinator ruling 10-24 (a)): 500 um > 405-um kit reach: 1 FIRM station(s), +1 cycle(s) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 348.678 um, 2 regs kept) | J6 SR ho site (B): +1 SR lane stage sited, max leg 185.8 -> 185.8 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 547 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | J9-LEAF-ISTN-REAIM: from_um set to the real hw_hf pin (26 um off)",
+      "regs_um": [
+        [
+          607.574,
+          514.08
+        ],
+        [
+          492.807,
+          790.56
+        ],
+        [
+          487.536,
+          937.44
+        ]
+      ],
+      "to_um": [
+        397.548,
+        1092.996
+      ]
+    },
+    {
+      "bits": 256,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_a.hw_d|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        639.402,
+        730.745
+      ],
+      "launch": "core:u_lf.u_vn.u_a.hw_d",
+      "note": "R3 inside cores (coordinator ruling 10-24 (a)): 476 um > 405-um kit reach: 1 FIRM station(s), +1 cycle(s) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 374.458 um, 2 regs kept) | J6 SR ho site (B): +1 SR lane stage sited, max leg 211.7 -> 211.7 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 572 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage | J9-LEAF-ISTN-REAIM: from_um set to the real hw_d pin (26 um off)",
+      "regs_um": [
+        [
+          607.694,
+          514.08
+        ],
+        [
+          492.868,
+          790.56
+        ],
+        [
+          487.573,
+          937.44
+        ]
+      ],
+      "to_um": [
+        397.548,
+        1092.996
+      ]
+    },
+    {
+      "bits": 256,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_b.hw_d|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        613.59,
+        162.338
+      ],
+      "launch": "core:u_lf.u_vn.u_b.hw_d",
+      "note": "S81-LEAF-CYC quad2: vn->lane bundle entry (all 16 lanes of the port are stationed) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 928.54 um, 2 regs kept) | J6 SR ho site (A): +1 SR lane stage sited, max leg 403.7 -> 272.9 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 1127 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage",
+      "regs_um": [
+        [
+          607.147,
+          505.066
+        ],
+        [
+          492.592,
+          786.016
+        ],
+        [
+          487.403,
+          934.635
+        ]
+      ],
+      "to_um": [
+        397.548,
+        1092.996
+      ]
+    },
+    {
+      "bits": 1,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_b.hw_hf|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        613.59,
+        189.144
+      ],
+      "launch": "core:u_lf.u_vn.u_b.hw_hf",
+      "note": "S81-LEAF-CYC quad2: vn->lane bundle entry (all 16 lanes of the port are stationed) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 901.734 um, 2 regs kept) | J6 SR ho site (A): +1 SR lane stage sited, max leg 402.8 -> 266.2 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 1100 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage",
+      "regs_um": [
+        [
+          607.257,
+          504.847
+        ],
+        [
+          492.647,
+          785.906
+        ],
+        [
+          487.437,
+          934.566
+        ]
+      ],
+      "to_um": [
+        397.548,
+        1092.996
+      ]
+    },
+    {
+      "bits": 3,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_b.hw_j|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        613.59,
+        189.624
+      ],
+      "launch": "core:u_lf.u_vn.u_b.hw_j",
+      "note": "S81-LEAF-CYC quad2: vn->lane bundle entry (all 16 lanes of the port are stationed) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 901.254 um, 2 regs kept) | J6 SR ho site (A): +1 SR lane stage sited, max leg 402.4 -> 266.1 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 1100 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage",
+      "regs_um": [
+        [
+          607.259,
+          504.843
+        ],
+        [
+          492.648,
+          785.904
+        ],
+        [
+          487.438,
+          934.565
+        ]
+      ],
+      "to_um": [
+        397.548,
+        1092.996
+      ]
+    },
+    {
+      "bits": 1,
+      "capture": "u_lf.u_vp.g_ln[14].u_l",
+      "conn": "core:u_lf.u_vn.u_b.hw_v|core:u_lf.u_vp.g_ln[14].u_l",
+      "from_um": [
+        613.59,
+        190.008
+      ],
+      "launch": "core:u_lf.u_vn.u_b.hw_v",
+      "note": "S81-LEAF-CYC quad2: vn->lane bundle entry (all 16 lanes of the port are stationed) | S81-LEAF-CYC quad2 (CS_HO_D 2 GS 2 G 4, 63676d718d59): quad 3 stages m (vn pins/quad minimax) + q (quad), +2 cycles declared | CORE-PLACE-1 re-sited (HV, 900.87 um, 2 regs kept) | J6 SR ho site (A): +1 SR lane stage sited, max leg 402.0 -> 266.0 um | S81-HI-CORRIDOR lane move u_lf.u_vp.g_ln[14].u_l by -73.44,125.28 | S81-LEAF-REGRID per-lane ho sites (GS 0), 1100 um / 4 hops | S81-LANE-BANK hi stages >= 0 on one clean-footprint site per lane stage",
+      "regs_um": [
+        [
+          607.26,
+          504.839
+        ],
+        [
+          492.649,
+          785.902
+        ],
+        [
+          487.438,
+          934.564
+        ]
+      ],
+      "to_um": [
+        397.548,
+        1092.996
+      ]
+    }
+  ],
+  "original_hard_cores": [
+    {
+      "inst": "u_lf.u_ve.u_m",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_m_tpl.lef",
+      "lib": "physical/die_plan/s81/cores/views/rt22m_hx_1030/ot_s81sl_ve_m/ot_s81sl_ve_m_tt.lib",
+      "module": "ot_s81sl_ve_m",
+      "note": "TYPE-REDUCE-2: template table inputs/core_pins/ot_s81sl_ve_m_tpl.json (orient MX->MX)",
+      "obs_max": "M7",
+      "orient": "MX",
+      "origin_um": [
+        1166.4,
+        60.48
+      ],
+      "outline_um": [
+        172.8,
+        345.6
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_ve_m_tpl.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_ve.u_s",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_ve_s_tpl_w1728.lef",
+      "lib": "physical/die_plan/s81/cores/views/s40h35b_1030/ot_s81sl_ve_s/ot_s81sl_ve_s_tt.lib",
+      "module": "ot_s81sl_ve_s",
+      "note": "TYPE-REDUCE-2: template table inputs/core_pins/ot_s81sl_ve_s_tpl.json (orient MX->MX) | DIE-S81-36/VES W172.8 one-block fix (E-side growth, delta_ves_w1728_1030.py)",
+      "obs_max": "M7",
+      "orient": "MX",
+      "origin_um": [
+        984.96,
+        43.2
+      ],
+      "outline_um": [
+        172.8,
+        345.6
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_ve_s_tpl_w1728.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vsw",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vsw_tpl.lef",
+      "lib": "physical/ref_tile/s81sl_vsw/views/ot_s81sl_vsw/ot_s81sl_vsw_tt.lib",
+      "module": "ot_s81sl_vsw",
+      "obs_max": "M5",
+      "orient": "R180",
+      "origin_um": [
+        1162.08,
+        639.36
+      ],
+      "outline_um": [
+        224.64,
+        224.64
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_vsw_tpl.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vn.u_b",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_b_tpl.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_s81sl_vn_b_signed_1101/ot_s81sl_vn_b_tt.lib",
+      "module": "ot_s81sl_vn_b",
+      "note": "TYPE-REDUCE-2: template table inputs/core_pins/ot_s81sl_vn_b_tpl.json (orient MX->MX)",
+      "obs_max": "M7",
+      "orient": "MX",
+      "origin_um": [
+        613.44,
+        21.6
+      ],
+      "outline_um": [
+        356.4,
+        172.8
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_vn_b_tpl.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vs",
+      "lef": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs.lef",
+      "lib": "physical/die_plan/s81/cores/views/vs5_1105/ot_s81sl_vs/ot_s81sl_vs_tt.lib",
+      "module": "ot_s81sl_vs",
+      "note": "signed vs5 view (flow-20261105-s-s81); pins inputs/core_pins/ot_s81sl_vs_rf1.json (S81-RF1 RF-A strap-clear)",
+      "obs_max": "M7",
+      "orient": "MX",
+      "origin_um": [
+        1123.2,
+        423.36
+      ],
+      "outline_um": [
+        172.8,
+        172.8
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_vs_rf1.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vn.u_a",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vn_a_tpl.lef",
+      "lib": "physical/die_plan/s81/cores/views/rt22am_1030/ot_s81sl_vn_a/ot_s81sl_vn_a_tt.lib",
+      "module": "ot_s81sl_vn_a",
+      "note": "TYPE-REDUCE-2: template table inputs/core_pins/ot_s81sl_vn_a_tpl.json (orient MX->MX)",
+      "obs_max": "M7",
+      "orient": "MX",
+      "origin_um": [
+        639.36,
+        596.16
+      ],
+      "outline_um": [
+        356.4,
+        164.16
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_vn_a_tpl.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_rxsb",
+      "lef": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb.lef",
+      "lib": "physical/die_plan/s81/pgviews_1129/dsfd_su_t_rxsb_83d5aff8/dsfd_su_t_rxsb_tt.lib",
+      "module": "dsfd_su_t_rxsb",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        794.88,
+        933.12
+      ],
+      "outline_um": [
+        140.4,
+        140.4
+      ],
+      "pins_file": "inputs/core_pins/dsfd_su_t_rxsb.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_rxsf",
+      "lef": "physical/die_plan/s81/cores/rx/lef/dsfd_su_t_rxsf.lef",
+      "lib": "physical/die_plan/s81/cores/views/rxsf_signed_1029/dsfd_su_t_rxsf_tt.lib",
+      "module": "dsfd_su_t_rxsf",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        838.08,
+        777.6
+      ],
+      "outline_um": [
+        140.4,
+        140.4
+      ],
+      "pins_file": "inputs/core_pins/dsfd_su_t_rxsf.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vq",
+      "lef": "physical/die_plan/s81/cores/leaf/lef/ot_s81sl_vq_tpl.lef",
+      "lib": "physical/die_plan/s81/cores/views/rt6e_hx3_1030/ot_s81sl_vq/ot_s81sl_vq_tt.lib",
+      "module": "ot_s81sl_vq",
+      "note": "TYPE-REDUCE-2: template table inputs/core_pins/ot_s81sl_vq_tpl.json (orient MX->MX)",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        941.76,
+        440.64
+      ],
+      "outline_um": [
+        172.8,
+        129.6
+      ],
+      "pins_file": "inputs/core_pins/ot_s81sl_vq_tpl.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[0].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        36.72
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[10].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        1092.96
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[11].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        792.72
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[12].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        943.92
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[13].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        792.72
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[14].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        1092.96
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[15].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        641.52
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[1].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        36.72
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[2].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        187.92
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[3].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        187.92
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[4].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        490.32
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[5].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        339.12
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[6].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        490.32
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[7].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        339.12
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[8].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        432.0,
+        641.52
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.g_ln[9].u_l",
+      "lef": "physical/ref_tile/s81sl_hcpl/views/ot_dsrom_su_hcpost_lane_pr/ot_dsrom_su_hcpost_lane_pr.lef",
+      "lib": "physical/die_plan/s81/cores/views/ot_dsrom_su_hcpost_lane_pr_signed_1101/ot_dsrom_su_hcpost_lane_pr_tt.lib",
+      "module": "ot_dsrom_su_hcpost_lane_pr",
+      "obs_max": "M5",
+      "orient": "MX",
+      "origin_um": [
+        282.96,
+        943.92
+      ],
+      "outline_um": [
+        114.48,
+        114.48
+      ],
+      "pins_file": "inputs/core_pins/ot_dsrom_su_hcpost_lane_pr.json",
+      "track_offset_um": [
+        0.108,
+        0.036
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.u_b0",
+      "lef": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0.lef",
+      "lib": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0_tt.lib",
+      "module": "ot_sram_1r1w_512x128_m4_r0c0",
+      "obs_max": "M4",
+      "orient": "MX",
+      "origin_um": [
+        604.8,
+        290.52
+      ],
+      "outline_um": [
+        169.368,
+        29.16
+      ],
+      "pins_file": "inputs/core_pins/ot_sram_1r1w_512x128_m4_r0c0.json",
+      "track_offset_um": [
+        0.108,
+        0.012
+      ]
+    },
+    {
+      "inst": "u_lf.u_vp.u_b1",
+      "lef": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0.lef",
+      "lib": "physical/asap7_memory_macros_v2/ot_sram_1r1w_512x128_m4_r0c0/ot_sram_1r1w_512x128_m4_r0c0_tt.lib",
+      "module": "ot_sram_1r1w_512x128_m4_r0c0",
+      "obs_max": "M4",
+      "orient": "MX",
+      "origin_um": [
+        604.8,
+        354.24
+      ],
+      "outline_um": [
+        169.368,
+        29.16
+      ],
+      "pins_file": "inputs/core_pins/ot_sram_1r1w_512x128_m4_r0c0.json",
+      "track_offset_um": [
+        0.108,
+        0.012
+      ]
+    }
+  ]
+}
