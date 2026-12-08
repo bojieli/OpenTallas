@@ -10,7 +10,8 @@ OpenROAD-python entry (openroad -no_init -python -exit die_real_block_check.py),
   MANIFEST     JSON {"masters": {die master name: {"odb": path, "sha256": hex}}}
   OUT          result JSON (schema opentallas.die_real_block_check.v1)
   RESERVE_DIR  optional: reserve_<master>.tsv (column "instance") = block filler/decap instances removed under die cells
-  RULE         strict (default): a die cell over block signal M1, M2 or M3 fails.  m1only: only M1 fails; M2/M3 over the
+  RULE         strict (default): a die cell over block signal M1, M2 or M3 fails.  m1m2: M1 / M2 fail.  m1only: only M1
+               fails; M2/M3 over the
                body is counted (cell_detail) and left to the reroute on real abstracts to prove pin access.
   MASTERS      optional comma list: check only these masters (partial result; combine with "merge")
 Plain python:  die_real_block_check.py merge OUT.json PART.json...
@@ -211,7 +212,9 @@ def read_reserve(path):
     return out
 
 
-RULES = {"strict": ("M1", "M2", "M3"), "m1only": ("M1",)}
+# m1m2: for die cells whose own metal is M1 only (CKINVDCx16), block M3 over the body is routing over a cell; the die
+# via columns are checked by die_shape_on_other_block_net.  Opt-in; M3 hits stay counted in cell_detail.
+RULES = {"strict": ("M1", "M2", "M3"), "m1m2": ("M1", "M2"), "m1only": ("M1",)}
 
 
 def signal_violation(layers, rule):

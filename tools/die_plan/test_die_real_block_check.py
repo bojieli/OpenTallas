@@ -121,3 +121,8 @@ if __name__ == "__main__":
 def test_levels_above_the_block_tech_are_named_not_a_key_error():
     names = D.LayerNames({1: "M1", 9: "M9"})
     assert names[9] == "M9" and names[13] == "M13"
+
+
+def test_m1m2_rule_passes_m3_over_a_cell_body_only():
+    f = D.signal_violation
+    assert f(["M3"], "strict") and not f(["M3"], "m1m2") and f(["M2"], "m1m2") and f(["M1"], "m1m2")
