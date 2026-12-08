@@ -130,3 +130,5 @@
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
 - 2026-12-08 13:54 PST DONE [S81-SVC] ot-run oth-ubuntu-2771684-1796760470 on tolerant-swine: rc=0 after 6417 s, ended 13:54:43, log /srv/opentallas-scratch2/claude/S81-SVC/pr2/run_sms_pr.log, cmd: --mem 12 --threads 8 --hosts localhost --dir /srv/opentallas-scratch2/claude/S81-SVC/pr2/src -- bash /srv/opentallas-scratch2/claude/S81-SVC
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
+- 2026-12-08 13:56 PST DONE [S81-SVC] ot-run oth-ubuntu-2771645-1796760470 on tolerant-swine: rc=0 after 6536 s, ended 13:56:42, log /srv/opentallas-scratch2/claude/S81-SVC/pr2/run_sms_orig.log, cmd: --mem 12 --threads 8 --hosts localhost --dir /srv/opentallas-scratch2/claude/S81-SVC/pr2/src -- bash /srv/opentallas-scratch2/claude/S81-SVC
+  [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
