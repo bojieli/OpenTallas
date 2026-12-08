@@ -21012,7 +21012,9 @@
     "slice_station__t52": 56,
     "slice_station__t36": 56,
     "slice_station__t49": 56,
-    "slice_station__t43": 56
+    "slice_station__t43": 56,
+    "svc_lo_dsdv_svc_rs__t1": 128,
+    "svc_lo_dsdv_svc_rs__t5": 128
    },
    "note_kw43kvl2": "KW-FIX-43 11-10: kv_leaf t2 place 64 GB + retry @12. Revert place_mem_gb_by_item <- *_prev_kw43kvl2.",
    "hold_items_prev_kw43dsdv": {
@@ -39192,7 +39194,9 @@
     "svc_lo_dsdv_svc_rs__t3@5:fix=OT_NATIVE_SRAM_PATHS",
     "svc_lo_dsdv_svc_rs__t6@6:fix=OT_NATIVE_SRAM_PATHS",
     "svc_lo_dsdv_svc_rs__t7@5:fix=OT_NATIVE_SRAM_PATHS",
-    "svc_lo_dsdv_svc_rs_w__t1@5:fix=OT_NATIVE_SRAM_PATHS"
+    "svc_lo_dsdv_svc_rs_w__t1@5:fix=OT_NATIVE_SRAM_PATHS",
+    "svc_lo_dsdv_svc_rs__t1@3:fix=OT_NATIVE_SRAM_PATHS",
+    "svc_lo_dsdv_svc_rs__t5@5:fix=OT_NATIVE_SRAM_PATHS"
    ],
    "bound_trees": [
     {
@@ -39455,9 +39459,7 @@
     "svc_hi_dsdv_svc_rs__t5_att": "owner=S81-SVC eta=2026-12-08 12:00 [S81-SVC 12-07: lane drives this row by in-place resume (dpl_unstick, signals M2-M9); wave must not start a duplicate build]",
     "svc_hi_dsdv_svc_rs__t6": "owner=S81-SVC eta=2026-12-08 12:00 [S81-SVC 12-07: lane drives this row by in-place resume (dpl_unstick, signals M2-M9); wave must not start a duplicate build]",
     "svc_hi_dsdv_svc_rs__t6_rs": "owner=S81-SVC eta=2026-12-08 12:00 [S81-SVC 12-07: lane drives this row by in-place resume (dpl_unstick, signals M2-M9); wave must not start a duplicate build]",
-    "svc_lo_dsdv_svc_rs__t1": "owner=S81-SVC eta=2026-12-08 12:00 [over the 400k per-run cell limit (821k / 695k, KIT-WAVE CELL-CAP): needs a plan split, not done; waits the svc_lo example t4]",
     "svc_lo_dsdv_svc_rs__t4": "owner=S81-SVC eta=2026-12-08 12:00 [svc_lo example, driven by hand: epyc13 private/S81-DISPATCH/svc_lo_dsdv_svc_rs__t4_1207002852 resumed at place]",
-    "svc_lo_dsdv_svc_rs__t5": "owner=S81-SVC eta=2026-12-08 12:00 [over the 400k per-run cell limit (821k / 695k, KIT-WAVE CELL-CAP): needs a plan split, not done; waits the svc_lo example t4]",
     "ot_s81sl_kv_leaf__t2": "owner=S81-BLOCKS eta=2026-12-08 18:00 HELD: GEN_LINT defparam HARD (pool_safe_alternate.sv); private hard-off form ran synthesis 22 h without finishing and was cancelled; needs the source form fixed before any build",
     "ot_s81sl_leaf__t57": "owner=S81-BLOCKS eta=2026-12-08 12:00 HELD: CHANNEL class, widening first (row gate s81blocks-gatech, 120 um perimeter band + growth), then M2-M9 route on the widened form",
     "dsdv_slice_c1x_C__t1": "owner=S81-DSDV eta=2026-12-08 18:00 S81-DSDV owns the unit: private arms on the congestion class; no stock M8 wave relaunch (live jobs keep running)",
@@ -39893,7 +39895,9 @@
    "note_gen_tools_pin_j7": "S81-J6-ASSEMBLY-R5 11-21 (COORD toolskew risk): every J7 row gens from the sealed tree tools (== rt 404887a342b0) via item_inputs gen_tools_pin; flow refresh still from rt/current. Remove only with a strict rebind of J7 on the newer rt.",
    "auto_bind": true,
    "cell_cap_exceptions": {
-    "*": "r703"
+    "*": "r703",
+    "svc_lo_dsdv_svc_rs__t1": "S81-SVC 12-07 (COORD: raise the limit, do not split): stage 1 builds the type unsplit",
+    "svc_lo_dsdv_svc_rs__t5": "S81-SVC 12-07 (COORD: raise the limit, do not split): stage 1 builds the type unsplit"
    },
    "resign_items": {},
    "kit_rtl_mem_gb": 16,
