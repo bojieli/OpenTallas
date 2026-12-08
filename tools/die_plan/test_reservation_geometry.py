@@ -27,6 +27,12 @@ def test_modes(tmp_path):
     assert S.die_pad_rule(kit(tmp_path)) == "enforce"
     (tmp_path / "stack13_kit.json").unlink()
     assert S.die_pad_rule(tmp_path) == "report"
+    (tmp_path / "m9stack.tcl").write_text("# PG stack sites only: no pads over the taps\n")
+    assert S.die_pad_rule(tmp_path) == "report"
+    for text in ('puts "STACK13 keepout: $n PG stack sites and 263 clock tap pads on M8 M9"', 'puts "M9PADS applied: 4 clock tap pads"',
+                 "source /work/s13_keepout.tcl"):
+        (tmp_path / "m9stack.tcl").write_text(text)
+        assert S.die_pad_rule(tmp_path) == "enforce", text
     assert S.die_pad_rule(kit(tmp_path, (), "M7")) is None
 
 
@@ -56,7 +62,8 @@ def test_plain_kit_records_hits_without_a_new_verdict(tmp_path):
 
 def test_report_mode_does_not_fail_the_scan():
     rep = dict(shorts=0, shapes=5, stats=dict(wired=5, die_pads=dict(PADS, tap_hits=2)))
-    assert S.short_scan_result(rep, 0, die_pads_mode="report")["verdict"] == "PASS"
+    got = S.short_scan_result(rep, 0, die_pads_mode="report")
+    assert got["verdict"] == "PASS" and got["die_pads_mark"].startswith("DIE-PAD-HITS pg 0 tap 2") and got["die_pads"]["tap_hits"] == 2
     assert S.short_scan_result(rep, 0, die_pads_mode="enforce")["verdict"] == "FAIL"
 
 

@@ -2716,10 +2716,22 @@ def max_layer_used(scan):
     return "M%d" % max(n) if n else "NOT MEASURED"
 
 
+DIE_SPOT_MARK = re.compile(r"keepout: .{0,80}clock tap pads|M9PADS|S13PADS|s13_keepout")
+
+
+def die_spot_reserved(kit):
+    """True when a kit script obstructs the die's clock / reset tap pads (stack13.keepout_tcl or the kit-hook pad rules)"""
+    try:
+        return any(DIE_SPOT_MARK.search(f.read_text(errors="replace")) for f in Path(kit).glob("*.tcl"))
+    except (OSError, TypeError):
+        return False
+
+
 def die_pad_rule(kit):
     """for a kit that routes M8 or higher, whose database is read for what is really inside the die's pads (odb_short_scan
-    --die-pads): "enforce" for a kit built under the added-layer rule (die PG / clock / reset above the signal layers),
-    "report" for a plain-technology kit (counts recorded, no verdict from them), None below M8."""
+    --die-pads): "enforce" (foreign metal in a pad fails) for a kit built under the added-layer rule, and for a
+    plain-technology kit that carried the die-spot reservation (COORD 12-08, the owner's rule for new builds); "report" for a
+    kit generated without it (counts and a mark, no failure: the existing-block rule is an open owner question); None below M8."""
     try:
         k = Path(kit)
         cfg = (k / "config.mk").read_text(errors="replace")
@@ -2728,7 +2740,7 @@ def die_pad_rule(kit):
     top = re.findall(r"(?m)^export MAX_ROUTING_LAYER\s*=\s*M(\d+)", cfg)
     if not top or int(top[-1]) < 8:
         return None
-    return "enforce" if any((k / f).is_file() for f in ("stack13_kit.json", "stack14_kit.json", "m9stack.tcl")) else "report"
+    return "enforce" if any((k / f).is_file() for f in ("stack13_kit.json", "stack14_kit.json")) or die_spot_reserved(k) else "report"
 
 
 def reservation_geometry(kit, check, scan):
@@ -2896,6 +2908,9 @@ def short_scan_result(report, rc, **info):
     if not report.get("shapes") or not stats.get("wired"):
         return not_run(f"ERROR: nothing routed was read (shapes {report.get('shapes')}, wired nets {stats.get('wired')})")
     sites = report.get("sites") or []
+    hit = stats.get("die_pads") or {}
+    if info.get("die_pads_mode") == "report" and (hit.get("pg_hits") or hit.get("tap_hits")):
+        info["die_pads_mark"] = "DIE-PAD-HITS pg %d tap %d (kit without die-spot reservation: not failed)" % (hit["pg_hits"], hit["tap_hits"])
     land = (stats.get("macro_pin_landing") or {}).get("open_on_suspect")
     dp = stats.get("die_pads")
     pad_bad = dp is not None and info.get("die_pads_mode") != "report" and (
