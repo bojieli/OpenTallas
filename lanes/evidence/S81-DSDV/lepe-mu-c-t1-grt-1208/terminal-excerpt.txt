@@ -1,0 +1,13 @@
+[routecut   40.3s] iteration 0: overflow H 162966 V 257323
+[routecut   45.0s] iteration 5: overflow H 34884 V 131001
+[routecut   49.7s] iteration 10: overflow H 36180 V 113951
+[routecut   54.0s] iteration 15: overflow H 36540 V 110033
+[routecut   58.0s] iteration 20: overflow H 34892 V 107343
+[routecut   61.5s] iteration 25: overflow H 33779 V 105413
+[routecut   64.7s] iteration 30: overflow H 33539 V 104243
+ROUTECUT s81p_dsdv_slice_lepe_mu_C__t1: FAIL (overflow H 33710 V 103257, usage 24.3%, max layer M9, 12 cuts, 67 s)
+OT_GRT_RESID_REFUSE total overflow 64025 is above the residual rule (FLOW-GRT-RESID)
+Error: global_route.tcl, 198 GRT-0116 global route finished with congestion above the residual allowance
+OT-RUN-EVIDENCE ./run_route.log: make[1]: *** [Makefile:585: do-5_1_grt] Error 1
+OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:585: /work/run/results/asap7/dp_dsdv_slice_lepe_mu_C__t1/base/5_1_grt.odb] Error 2
+ot-run: RAN on epyc7 (unit oth-ubuntu-1660338-1796736057): exit 2
