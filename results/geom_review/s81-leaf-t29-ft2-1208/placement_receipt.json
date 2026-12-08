@@ -1,0 +1,19 @@
+{
+  "old_um": [
+    108.702,
+    17.28,
+    236.538,
+    56.16
+  ],
+  "new_um": [
+    282.15,
+    17.28,
+    438.48,
+    112.32
+  ],
+  "old_area_um2": 4970.264,
+  "new_area_um2": 14857.603,
+  "mapped_baseline_flops": 6364,
+  "pin_count": 598,
+  "worst_pin_to_any_candidate_corner_um": 336.784
+}

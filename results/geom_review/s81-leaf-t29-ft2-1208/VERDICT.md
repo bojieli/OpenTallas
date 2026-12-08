@@ -1,0 +1,3 @@
+# S81 leaf t29 FT2 landing
+
+**PASS-COND for placement and M9 GRT.** Opened `t29-ft2-review.png` against the previous attempt's south edge. The 51,839-overflow run placed 6,364 ring flops in 4,970.264 µm² next to the x215–258, y0–43 congestion bin, which held 31% of overflow. Move the seating band east and north into 14,857.603 µm² of previously free area. The widest possible input-pad-to-band-corner Manhattan distance is 336.784 µm. The new band clears the modeled hard macros and other CLAND regions by the checked 2.16 µm buffer. Retain all 598 physical pad positions, the footprint, stage count and clock/reset topology. The enlarged band provides internal seating room; actual legal placement, die-bay exclusion, PDN continuity and M9 overflow are the next measurements.
