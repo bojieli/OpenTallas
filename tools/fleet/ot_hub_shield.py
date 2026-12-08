@@ -4,6 +4,7 @@ processes at the lowest score an unprivileged user may set (100).  Raising a sco
 works down to the process's oom_score_adj_min.  Loops every 15 s."""
 import os
 import re
+import subprocess
 import sys
 import time
 
@@ -19,8 +20,25 @@ def want(comm, cmd):
     return TOOL_ADJ if TOOLS.match(comm) else None
 
 
+KEEP = os.path.expanduser("~/.config/ot-hub-shield.keep")          # one substring of a container mount per line
+
+
+def kept_ids():
+    """ids of the containers whose mounts match the keep list: their tools get the protected score, not the victim score"""
+    try:
+        pats = [x.strip() for x in open(KEEP) if x.strip() and not x.startswith("#")]
+    except OSError:
+        return []
+    if not pats:
+        return []
+    r = subprocess.run("docker ps -q --no-trunc | xargs -r docker inspect -f '{{.Id}} {{range .Mounts}}{{.Source}} {{end}}'",
+                       shell=True, capture_output=True, text=True, timeout=60)
+    return [l.split()[0] for l in r.stdout.splitlines() if any(p in l for p in pats)]
+
+
 def sweep():
     done = failed = 0
+    keep = kept_ids()
     for p in os.listdir("/proc"):
         if not p.isdigit():
             continue
@@ -34,6 +52,12 @@ def sweep():
                 continue
             with open("/proc/%s/oom_score_adj" % p) as f:
                 cur = int(f.read())
+            if w == TOOL_ADJ and keep:
+                with open("/proc/%s/cgroup" % p) as f:
+                    if any(i in f.read() for i in keep):
+                        if cur <= CORE_ADJ:
+                            continue
+                        w = CORE_ADJ
             if cur == w or (w == TOOL_ADJ and (cur > w or cur <= -1000)):    # never touch a die job protected at -1000
                 continue
             with open("/proc/%s/oom_score_adj" % p, "w") as f:
