@@ -99674,3 +99674,22 @@ FAILED [AUTOPILOT 7b04220cb1a1] 2026-12-07 19:35:16 PST AUTOPILOT -> KIT-WAVE-1:
 - STAGE-2 ITEM (relay from S81-BLOCKS / AUTO-CLOSE stale_audit_1207.tsv): the slice kits carry ot_s81sl_xs4 without OT_S81SL_XS4_RDQ; not rebuilt for stage 1.
 - 2026-12-07T19:49:47-08:00 CODEX-W pvc25aad1b no stage log | ot-run: interrupted (signal 15 from pid 4116574 (python3 -I -u - --apply; parent 4116556 (sshd-session: ubuntu@notty))); the admitted unit oth-ubuntu-3943676-1796491166 on epyc8 was STOPPED with its client (ot-heavy-stop: 2 scope(s) stopped): NOT COMPLETED | epyc8:/dev/shm/CODEX-W/accepted
 - 2026-12-07 19:51 PST DIED [KV-DISPATCH] ot-run oth-ubuntu-2481528-1796679987 on outgoing-giraffe: rc=21 after 21907 s, ended 03:51:29 env=wave+0, log /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-DISPATCH/kv3_pc_v1__cl7f648944__r8d9b5d53e_1207005037/gen/kv3_pc_v1__cl7f648944__r8d9b5d53e.stage1_resume.log, cmd: --mem 32 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c | class=ROUTE-FAIL cause=OT-RUN-EVIDENCE ./run_route.log: make: *** [Makefile:603: do-grt] Error 2 | evidence=./run_route.log: child process exited abnormally ./run_route.log: Error: global_route.tcl, 198 OT_GRT_OVERFLOW_ABORT global route overflow above the limit: repair / detailed route refused ./run_route.log: Elapsed time: 1:54:59.73[h:]min:sec. CPU time: user 11967.63 sys 118.93 (175%). Peak memory: 25
+- 2026-12-07 19:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-07 19:52 PST: 397 running jobs, PROGRESSING 375, PLATEAU 0, SLOW 4, NO-PROGRESS 18 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc14 dsdv_slice_c1x_C__t3 STAGE1_ADVISORY stage 7.6 h job 7.6 h: last event 4.8 h ago, log write 2.1 h ago (2 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 serdes__t1__clfe1f0815 abstract_exact stage 6.0 h job 22.4 h: last event 4.5 h ago, log write 3.3 h ago (10 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 cbn_q01__cld9ff4c40__207cb033 static stage 2.5 h job 2.5 h: last event 2.5 h ago, log write 2.5 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 dsdv_slice_c1x_C__t6 sdc_lint stage 2.1 h job 2.1 h: last event 2.1 h ago, log write 2.1 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 p extract stage 2.1 h job 2.1 h: last event 2.1 h ago, log write 2.1 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 s81__serdes__t1__clb45db5be__020c12b0 extract stage 2.1 h job 2.1 h: last event 2.1 h ago, log write 2.1 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 dsdv_slice_c1x_C__t7 sdc_lint stage 2.0 h job 2.0 h: last event 2.0 h ago, log write 2.0 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 dsdv_slice_c1x_C__t8 sdc_lint stage 2.0 h job 2.0 h: last event 2.0 h ago, log write 2.0 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 dsdv_slice_lepe_mu_C__t1 sdc_lint stage 2.0 h job 2.0 h: last event 2.0 h ago, log write 2.0 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 ot_s81_spine_h9r2__t1 s2bal stage 1.7 h job 4.1 h: last event 1.6 h ago, log write 1.5 h ago (3 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 review tcl stage 1.4 h job 1.4 h: last event 1.4 h ago, log write 1.4 h ago (4 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 base eco19b stage 1.1 h job 1.1 h: last event 1.1 h ago, log write 1.1 h ago (11 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h10_r2__t1__cl1f5d6c2a__pvec003743 sdc_lint stage 1.1 h job 1.1 h: last event 1.1 h ago, log write 1.1 h ago (1 lines), cpu idle (hung)
+  NO-PROGRESS epyc14 col_h10_r2__t1__cl1f5d6c2a__pv0c1de895 4_1_cts stage 1.1 h job 1.1 h: last event 1.0 h ago, log write 1.0 h ago (31 lines), cpu idle (hung)
+  NO-PROGRESS epyc7 col_h10_r1__t1__cl95b37463__pv1a6ec9c2 1_1_yosys_canonicalize stage 1.0 h job 1.0 h: last event 1.0 h ago, log write 1.0 h ago (275 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 cbx_q10__cl94a12200_h - stage 0.0 h job 1.4 h: no stage log, cpu idle 0.0 cores, job 1.4 h (hung)
+  NO-PROGRESS epyc10 kv3_hgi_v2__cl2862d491 - stage 0.0 h job 1.4 h: no stage log, cpu idle 0.0 cores, job 1.4 h (hung)
+  NO-PROGRESS epyc10 col_h9_r2__t1__clce45cab5__pv7a260fc0-route-civil-redfish-3562254-1796661275 - stage 0.0 h job 1.8 h: no stage log, cpu idle 0.0 cores, job 1.8 h (hung)
