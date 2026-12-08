@@ -100049,3 +100049,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 - 2026-12-07T21:25:25-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
+- 2026-12-07 21:27 PST OQ transplant detail route on epyc8 see transplant/router.unit.log. waiting for upstream OQ DRT seed or transplant router log.
