@@ -11443,6 +11443,59 @@
       }
      }
     },
+    "spine_relays": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "source",
+       "depth",
+       "flops",
+       "leaves"
+      ],
+      "properties": {
+       "source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "part",
+         "pin"
+        ],
+        "properties": {
+         "part": {
+          "type": "string",
+          "minLength": 1
+         },
+         "pin": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
+       },
+       "depth": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "flops": {
+        "type": "array",
+        "items": {
+         "type": "array",
+         "minItems": 4,
+         "maxItems": 4
+        }
+       },
+       "leaves": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2
+        }
+       }
+      }
+     }
+    },
     "die_relays": {
      "type": "object",
      "additionalProperties": {
