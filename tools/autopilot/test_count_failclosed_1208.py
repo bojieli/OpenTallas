@@ -49,3 +49,12 @@ def test_a_held_lock_is_retried_not_skipped(tmp_path):
     assert CH._take_lock(other, wait_s=0.2, step_s=0.05) is False
     threading.Timer(0.2, fcntl.flock, (holder, fcntl.LOCK_UN)).start()
     assert CH._take_lock(other, wait_s=5, step_s=0.05) is True
+
+
+def test_an_unmatched_hold_is_reported_and_does_not_block(tmp_path):                  # COORD 12-08: S81 t11 rows
+    import count_hourly as CH
+    block, warn = CH.split_hold_problems(["hold matches nothing: db:abc/", "hold file unreadable: x"])
+    assert block == ["hold file unreadable: x"] and warn == ["hold matches nothing: db:abc/"]
+    (tmp_path / "lanes").mkdir()
+    CH.report_unmatched_holds(tmp_path, warn)
+    assert "db:abc/" in (tmp_path / "lanes" / "HOLD-PROBLEMS.tsv").read_text()

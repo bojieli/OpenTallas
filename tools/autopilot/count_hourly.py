@@ -665,6 +665,24 @@ def hold_problems(coord, index_json):
     return merged_drc_gate.check_holds(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", known)
 
 
+def split_hold_problems(problems):
+    """COORD 12-08: -> (blocking, unmatched).  A hold row that matches nothing (a record not ingested yet, or a typo) is reported,
+    it does not stop the count: 12-08 two such rows stopped every row and tally for half an hour."""
+    unmatched = [p for p in problems if p.startswith("hold matches nothing: ")]
+    return [p for p in problems if p not in unmatched], unmatched
+
+
+def report_unmatched_holds(coord, unmatched):
+    """lanes/HOLD-PROBLEMS.tsv: the hold rows whose author must check the id (rewritten every run, empty when all match)"""
+    try:
+        (Path(coord) / "lanes" / "HOLD-PROBLEMS.tsv").write_text("# hold rows that match no record or database: check the id\n"
+                                                                 + "".join(p + "\n" for p in unmatched))
+    except OSError:
+        pass
+    if unmatched:
+        print("count_hourly: WARNING %d hold row(s) match nothing (lanes/HOLD-PROBLEMS.tsv): %s" % (len(unmatched), "; ".join(unmatched[:5])), file=sys.stderr)
+
+
 def _take_lock(lock, wait_s=None, step_s=10):
     """-> True once the lock is ours; retries a held lock for wait_s seconds"""
     end = time.monotonic() + (LOCK_WAIT_S if wait_s is None else wait_s)
@@ -712,8 +730,9 @@ def run(now=None, scan=None, commit=None, force=None):
         print("count_hourly: cache still %d min old after the scan, no row" % ((now - float(cache.get("generated") or 0)) / 60), file=sys.stderr)
         return 1
     idx = CACHE.with_name("agidock_archive_index.json")
-    bad = hold_problems(COORD, idx)
-    if bad:                                           # R22 12-08: fail closed, no row and no tally from a hold list that does not hold
+    bad, unmatched = split_hold_problems(hold_problems(COORD, idx))
+    report_unmatched_holds(COORD, unmatched)
+    if bad:                                           # R22 12-08: fail closed on a hold list that cannot be read
         print("count_hourly: %s: no row" % "; ".join(bad[:5]), file=sys.stderr)
         return 1
     # INDEX-CREDIT (main only before the unification; the live hub never ran it) moves the CURRENT-PLAN count: off until decided
