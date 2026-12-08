@@ -1,0 +1,104 @@
+{
+ "blocking": false,
+ "schema": "opentallas.pg_connectivity.v1",
+ "verdict": "PASS",
+ "reason": null,
+ "tcl_verdict": "PASS",
+ "tcl_reasons": [],
+ "errors": [],
+ "rc": 0,
+ "nets": {
+  "VSS": {
+   "type": "GROUND",
+   "sshapes": 2842853,
+   "bterms": 1,
+   "iterms": 5495998,
+   "psm": {
+    "mode": "bterm",
+    "rc": 0,
+    "msg": "fast union-find: one network, every supply pin on it"
+   }
+  },
+  "VDD": {
+   "type": "POWER",
+   "sshapes": 2822946,
+   "bterms": 1,
+   "iterms": 5495997,
+   "psm": {
+    "mode": "bterm",
+    "rc": 0,
+    "msg": "fast union-find: one network, every supply pin on it"
+   }
+  },
+  "VDDPHY": {
+   "type": "POWER",
+   "sshapes": 17559,
+   "bterms": 1,
+   "iterms": 1,
+   "psm": {
+    "mode": "bterm",
+    "rc": 0,
+    "msg": "fast union-find: one network, every supply pin on it"
+   }
+  }
+ },
+ "instances": 5495998,
+ "macros": 6,
+ "macros_without_supply_pin": 0,
+ "open_macro_supply_iterms": 0,
+ "open_stdcell_supply_iterms": 0,
+ "open_before_global_connect": 0,
+ "open_after": 0,
+ "supply_iterms_connected_by_signoff": 0,
+ "open_by_master": {},
+ "unconnected_instances": [],
+ "unconnected_instance_messages": 0,
+ "unconnected_nodes": [],
+ "unconnected_node_messages": 0,
+ "odb": "/srv/opentallas-scratch2/claude/KV-GATES/sys_c-phy-vss-1208/bridge.odb",
+ "image": "openroad/orfs:asap7lock-ot6",
+ "odb_sha256": "91f045ffddb5a522577207f3e15b436bd9440dbf2e259f1fe2e9e0017a375863",
+ "log": "/srv/opentallas-scratch2/claude/KV-GATES/sys_c-phy-vss-1208/bridge-pg/pg_connectivity/pg_check.log",
+ "wall_s": 379.3,
+ "pin_coverage": {
+  "checked": true,
+  "nets": {
+   "VSS": {
+    "pin_rects": 5496531,
+    "pins": 5496531,
+    "untouched": 0,
+    "pieces": 5496531,
+    "partial_pins": 0,
+    "unreached_pieces": 0
+   },
+   "VDD": {
+    "pin_rects": 5496356,
+    "pins": 5496356,
+    "untouched": 0,
+    "pieces": 5496356,
+    "partial_pins": 0,
+    "unreached_pieces": 0
+   },
+   "VDDPHY": {
+    "pin_rects": 180,
+    "pins": 180,
+    "untouched": 0,
+    "pieces": 180,
+    "partial_pins": 0,
+    "unreached_pieces": 0
+   }
+  },
+  "miswired_count": 1,
+  "miswired": [
+   {
+    "inst": "u_bound.u_ucie_rom",
+    "master": "ot_qkvd_ucie_x64_phy",
+    "pin": "VDD",
+    "use": "POWER",
+    "net": "VDDPHY"
+   }
+  ],
+  "unreached_pieces": 0,
+  "untouched_pins": 0
+ }
+}
