@@ -256,6 +256,7 @@ SCHEMA = {
             "additionalProperties": False,
             "properties": {
                 "name": _name, "label": {"type": "string"}, "tech": {"enum": ["asap7"]},
+                "pin_tall_rule": {"type": "boolean"},   # landing_contract: real height of edge clock pins
                 "outline_um": _wh, "period_ps": _pos,
                 "reach_um": _pos,                    # one-cycle signal hop: 405 (M4-M7; larger values are capped, G0 WARN)
                 "rep_um": _pos,                      # repeater spacing (450)
@@ -416,6 +417,7 @@ SCHEMA = {
                 "type": "object", "required": ["module", "outline_um"], "additionalProperties": False,
                 "properties": {
                     "module": _name,                 # generated wrapper module name
+                    "pin_tall_rule": {"type": "boolean"},   # per-type override of die.pin_tall_rule
                     # Default-off physical source PREP with unchanged native gold; actual parent/die
                     # producers and expanded-child native EQ are required before any activation.
                     "signed_parent_source": {"type": "object", "required": ["views"], "additionalProperties": False,

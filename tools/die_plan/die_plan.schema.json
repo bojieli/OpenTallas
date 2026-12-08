@@ -184,7 +184,7 @@
     "reach_um"
    ],
    "additionalProperties": false,
-   "properties": { "pin_tall_rule": {"type": "boolean"},
+   "properties": {
     "name": {
      "type": "string",
      "minLength": 1
@@ -196,6 +196,9 @@
      "enum": [
       "asap7"
      ]
+    },
+    "pin_tall_rule": {
+     "type": "boolean"
     },
     "outline_um": {
      "type": "array",
@@ -1062,10 +1065,13 @@
      "outline_um"
     ],
     "additionalProperties": false,
-    "properties": { "pin_tall_rule": {"type": "boolean"},
+    "properties": {
      "module": {
       "type": "string",
       "minLength": 1
+     },
+     "pin_tall_rule": {
+      "type": "boolean"
      },
      "signed_parent_source": {
       "type": "object",
