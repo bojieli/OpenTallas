@@ -106,6 +106,17 @@ def lp_schedule_rev(m):
     raise ValueError(f'no ROOT revision holds the selected LP schedule {path} (source root {sroot()})')
 
 
+def root_relative_map(ab, manifest, root):
+    """a manifest may name its binder map relative to itself (../../bind/inputs/...); readers join it to the root"""
+    m = ab.get('map_file')
+    if not isinstance(m, str) or (root / m).is_file():
+        return ab
+    near = (manifest.parent / m).resolve()
+    if not (near.is_file() and near.is_relative_to(root)):
+        raise ValueError('manifest map_file absent or outside the source root: ' + m)
+    return dict(ab, map_file=str(near.relative_to(root)))
+
+
 def sha(f):
     return hashlib.sha256((SRC[0] / f).read_bytes()).hexdigest()
 
@@ -333,13 +344,64 @@ def _san(name):
     return re.sub(r'_+', '_', re.sub(r'[^A-Za-z0-9_]', '_', name)).strip('_')
 
 
+SPLIT_PORTS = []   # [(band, element, port, D, {half: lockup edges})] split-ROM input ports scheduled at the element pin
+
+
+def schedulable_rows(rows, master):
+    """The rows as the tracer applies them.  (a) A lockup row's lockup_cycles are real edges in front of the sink.  (b) The
+    split ROM element is two emitted halves u_e<k>.u_w / u_e<k>.u_e with a declared input pipe each (equal total depth; one
+    half may take its last edge as a lockup latch): the frame trace sees
+    one black box u_e<k>, so an equal pair is applied at that element pin (it was skipped as element-internal, which
+    timed those inputs early).  Unpaired or unequal halves raise."""
+    out, halves = [], collections.defaultdict(dict)
+    for t, r in rows:
+        r = dict(r)
+        extra = int(r.get('lockup_cycles') or 0)
+        if extra:
+            if r.get('side') != 'sink' or not r.get('lockup'):
+                raise ValueError(f'lockup_cycles on a row that is not a sink lockup: {t} {r}')
+            r['D'] = int(r['D']) + extra
+        m = re.fullmatch(r'(?:u_r\d_)?(u_e\d+)_u_([we])', r['inst'])
+        if m is None:
+            out.append((t, r))
+            continue
+        if r.get('side') != 'sink' or r.get('bits') is not None:
+            raise ValueError(f'unsupported split-ROM half row: {t} {r}')
+        halves[t, m.group(1), r['port']][m.group(2)] = (int(r['D']), extra)
+    SPLIT_PORTS.clear()
+    for (t, elem, port), pair in sorted(halves.items()):
+        if set(pair) != {'w', 'e'} or pair['w'][0] != pair['e'][0]:
+            raise ValueError(f'split-ROM halves lack one common depth: {t} {elem}.{port} {pair}')
+        band = 'u_r' + re.match(re.escape(master) + r'_r(\d)', t).group(1)
+        d = pair['w'][0]
+        SPLIT_PORTS.append((band, elem, port, d, {h: pair[h][1] for h in ('w', 'e')}))
+        out.append((t, dict(inst=f'{band}_{elem}', port=port, side='sink', D=d)))
+    return out
+
+
+def instance_named_cells(yjs, top):
+    """Flattened cells are named $flatten\\u_r0.\\u_x...; sink relay rows select loads by instance-path prefix, so give the
+    cells their instance path (without this every sink row on a flattened station was silently dropped)."""
+    mod, cells = yjs['modules'][top], {}
+    for name, node in mod['cells'].items():
+        clean = name
+        if name.startswith('$flatten\\'):
+            t = name[len('$flatten\\'):].replace('\\', '')
+            if re.match(r'u_r\d\.', t):
+                clean = t
+        if clean in cells:
+            raise ValueError('ambiguous flattened cell ' + clean)
+        cells[clean] = node
+    return dict(yjs, modules=dict(yjs['modules'], **{top: dict(mod, cells=cells)}))
+
+
 def relay_depth_extra(rows, master):
     """FABLE-FIX-S81-BANKLEAF 11-18 (--schedule-relay-depth, opt-in): [(type, row)] of relay_depth_rows() ->
     {band 'u_r<k>': {(leaf, port, side, lo, hi): D}}.  The rows of every type of one band must be the same set (the leaf name
     with or without the content instance u_r<k>_ is the same leaf): one schedule per master cannot carry depths that differ
     between frame instances (tools/die_plan/relay_depth.py merge --equalise makes them equal)."""
     per = collections.defaultdict(dict)
-    for t, r in rows:
+    for t, r in schedulable_rows(rows, master):
         k = re.match(re.escape(master) + r'_r(\d)', t).group(1)
         leaf = re.sub(r'^u_r%s_' % k, '', r['inst'])
         side = r.get('side', 'relay')
@@ -377,7 +439,7 @@ def relay_depth_index(mod, extra):
     net, edge, pin = {}, collections.defaultdict(list), {}
     for band, rows in extra.items():
         for (leaf, port, side, lo, hi), d in rows.items():
-            p = paths.get((band, leaf))
+            p = paths.get((band, leaf)) or paths.get((band, _san(leaf)))   # rows may spell u_t6__payload
             if p is None:
                 # S81-SCHED-R2: a row on a sub-instance INSIDE an end-point black box (the ROM input stage of an element,
                 # FAM-S81-COL lever 1) is element-local timing, not a frame link: skip it, but only when a leading part of the
@@ -415,6 +477,8 @@ def relay_depth_index(mod, extra):
 
 
 def trace(yjs, top, seam_extra=None, rd_extra=None):
+    if rd_extra:
+        yjs = instance_named_cells(yjs, top)
     mod = yjs['modules'][top]
     xbits = seam_extra_bits(mod, seam_extra) if seam_extra else {}
     rd_net, rd_edge, rd_pin = relay_depth_index(mod, rd_extra) if rd_extra else ({}, {}, {})
@@ -544,6 +608,25 @@ def pin_labels(cells, labels, cn, port, which=None):
     return out
 
 
+def cross_depths(nn, labels, a, b):
+    """edges from net a to net b.  Same-width nets cross bit for bit: pooling all bits reports false depths when the bits of
+    one source arrive at different ages (a per-bit relay_depth row upstream).  Different widths stay pooled per source."""
+    ba, bb = nn[a]['bits'], nn[b]['bits']
+
+    def at(bits):
+        out = collections.defaultdict(set)
+        for x in bits:
+            for lab, d in labels.get(x, ()):
+                out[lab].add(d)
+        return out
+    pairs = [([x], [y]) for x, y in zip(ba, bb)] if len(ba) == len(bb) else [(ba, bb)]
+    ds = set()
+    for x, y in pairs:
+        da, db = at(x), at(y)
+        ds |= {d2 - d1 for lab in set(da) & set(db) for d1 in da[lab] for d2 in db[lab]}
+    return sorted(ds)
+
+
 def measure(yjs, top, seam_extra=None, rd_extra=None):
     mod, cells, kind, labels = trace(yjs, top, seam_extra, rd_extra)
     by = collections.defaultdict(list)
@@ -581,17 +664,8 @@ def measure(yjs, top, seam_extra=None, rd_extra=None):
     # against the writer band's packed seam net u_r<i>.lpl_<n>_d (fint + reader = the seam's K + 1)
     nn = mod['netnames']
 
-    def at(net):
-        out = collections.defaultdict(set)
-        for b in nn[net]['bits']:
-            for lab, d in labels.get(b, ()):
-                out[lab].add(d)
-        return out
-
     def cross(a, b):
-        da, db = at(a), at(b)
-        ds = {d2 - d1 for lab in set(da) & set(db) for d1 in da[lab] for d2 in db[lab]}
-        return sorted(ds)
+        return cross_depths(nn, labels, a, b)
     for net in sorted(nn):
         mm = re.fullmatch(r'u_s(\d)(\d)\.d', net)
         if mm and net[:-1] + 'q' in nn:
@@ -748,6 +822,40 @@ def plan_lanes(master, frame_parts=None):
     return {k: sorted(v) for k, v in out.items()}
 
 
+EMITTED = {}   # --bound-rtl: {band: emitted_depth.Wrapper} of the traced frame's own bound types
+
+
+def one_depth(values, what):
+    values = sorted(set(values))
+    if len(values) > 1:
+        raise ValueError(f'{what}: depths disagree {values}')
+    return values[0] if values else 0
+
+
+def declared_xo_depth(rows):
+    return one_depth([int(r.get('D', 0)) for _, r in rows
+                      if re.search(r'u_y_xo\d+_\d+$', r['inst']) and r.get('side', 'relay') != 'sink'], 'xo relay_depth rows')
+
+
+def declared_seam_sink(rows, master, band, lpl):
+    return one_depth([int(r['D']) + int(r.get('lockup_cycles') or 0) for t, r in rows
+                      if r.get('side') == 'sink' and r.get('port') == 'd' and re.match(f'{master}_{band}(_|$)', t)
+                      and re.fullmatch(r'(u_r\d_)?u_lpl_%s_r' % lpl, r['inst'])], f'u_lpl_{lpl}_r.d sink rows')
+
+
+def emitted_split_check(emitted, split_ports):
+    """-> mismatches between the emitted wrappers and the split rows: the relay flops must be the declared depth less that
+    half's lockup edge, and a declared lockup edge needs a relay latch driving the pin"""
+    bad = []
+    for band, elem, port, d, lks in split_ports:
+        for half in ('w', 'e'):
+            lk = lks[half]
+            got = sorted(emitted[band].leaf_counts(f'{band}.{elem}.u_{half}', port))
+            if len(got) != 1 or got[0][0] != d - lk or (lk and not got[0][1]):
+                bad.append(f'{band}.{elem}.u_{half}.{port} emitted (flops, pin latch) {got} declared flops {d - lk} lockup edge {lk}')
+    return bad
+
+
 def schedule(meas_v, meas_t, meas_ab, lp_sched, plan_map, master, var, src_sha, frame_parts=None, internal_profile=None):
     """Use direct return depths and validated station deltas; retain every physical plan latency check.
 
@@ -839,14 +947,16 @@ def schedule(meas_v, meas_t, meas_ab, lp_sched, plan_map, master, var, src_sha, 
     if var == 'x':
         # with --schedule-relay-depth the plan declares the xo source relay stages (relay_depth rows u_y_xo*_1, side
         # source): the link is the static plan_map edges + that depth; all xo rows must agree.
-        xo_d = sorted({int(r_.get('D', 0)) for _, r_ in RD_ROWS
-                       if re.search(r'u_y_xo\d+_\d+$', r_['inst']) and r_.get('side') == 'source'}) if RD_ON[0] else []
-        if len(xo_d) > 1:
-            raise ValueError(f'xo relay_depth source rows disagree: {xo_d}')
+        xo_d = declared_xo_depth(RD_ROWS) if RD_ON[0] else 0
+        basis = f'{PLAN_MAP.format(m=master)} latency_edges.x_i0_to_xo_o0'
+        if EMITTED:
+            got = one_depth(EMITTED['u_r0'].xo_stages(), 'emitted xo stages')
+            prow('xo relay stages (emitted wrapper vs declared rows)', [got], [xo_d], 'bind/rtl ot_dp_dly walk vs plan rows')
+            xo_d, basis = got, basis + ' + stages counted in the emitted r0 wrapper'
+        elif xo_d:
+            basis += ' + relay_depth xo rows (declared; not checked against emitted RTL)'
         prow('x_i0 -> xo_o0', sorted({x[1] for x in meas_ab['links'].get('->xo', []) if x[0] == 'x'}),
-             [le['x_i0_to_xo_o0'] + (xo_d[0] if xo_d else 0)],
-             f'{PLAN_MAP.format(m=master)} latency_edges.x_i0_to_xo_o0' + (f' + relay_depth xo source rows ({xo_d[0]:+d})' if xo_d else ''),
-             '->xo')
+             [le['x_i0_to_xo_o0'] + xo_d], basis, '->xo')
     lanes = plan_lanes(master, frame_parts)
     for k, v in sorted(meas_ab['links'].items()):
         mm = re.fullmatch(r'fint (r\d)->(r\d)', k)
@@ -858,8 +968,16 @@ def schedule(meas_v, meas_t, meas_ab, lp_sched, plan_map, master, var, src_sha, 
         if mm:
             seam = f'u_s{mm.group(2)[3:]}{mm.group(3)[1:]}'
             ext = BOUND_EXTRA.get(seam, 0)
+            sink = declared_seam_sink(RD_ROWS, master, mm.group(3), mm.group(1)) if RD_ON[0] else 0
+            if EMITTED:
+                got = one_depth(EMITTED['u_' + mm.group(3)].leaf_stages(f'u_{mm.group(3)}.u_lpl_{mm.group(1)}_r', 'd'),
+                                f'emitted stages at u_lpl_{mm.group(1)}_r.d')
+                if got or sink:
+                    prow(f'seam lpl_{mm.group(1)} reader stages (emitted wrapper vs declared rows)', [got], [sink],
+                         'bind/rtl ot_dp_dly walk vs plan rows')
+                sink = got
             prow(f'seam lpl_{mm.group(1)} {mm.group(2)[2:]}->{mm.group(3)} (writer data to reader station)', v,
-                 [le['seam_K_plus_1'] + ext], f'{PLAN_MAP.format(m=master)} latency_edges.seam_K_plus_1'
+                 [le['seam_K_plus_1'] + ext + sink], f'{PLAN_MAP.format(m=master)} latency_edges.seam_K_plus_1'
                  + (f' + {ext} bound-plan stages on {seam} (frame compiler must schedule this read {ext} later)'
                     if ext else ''), k)
     sched = dict(schema='opentallas.s81.frame_schedule.v1', source_sha256=src_sha,
@@ -898,6 +1016,9 @@ def main():
                     help='opt-in (FABLE-FIX-S81-BANKLEAF 11-18): trace the bound plan relay_depth rows as stages (rows equal '
                          'over the types of a band, else refused) instead of the RELAY_DEPTH_UNSCHEDULED fail; the frame '
                          'bench on that schedule is still required before it is used')
+    ap.add_argument('--bound-rtl', type=Path, default=None,
+                    help='bind output directory of --bound-plan: take the xo / seam-reader / split-ROM stage depths from its '
+                         'emitted rtl/<type>.sv wrappers (independent of the plan rows); requires --frame-instance')
     ap.add_argument('--frame-instance', help='exact selected die instance; requires --bound-plan and binder map')
     ap.add_argument('--bound-plan', type=Path, default=None,
                     help='trace at this plan\'s bound fint seam depths and check against it (relay/type-safe event)')
@@ -926,6 +1047,7 @@ def main():
     import slice_source
     selected, ab, _, _ = slice_source.manifest_selection(sroot().resolve(), a.manifest)
     MANIFEST = str(selected.relative_to(sroot().resolve()))
+    ab = root_relative_map(ab, selected, sroot().resolve())
     m, v = a.master, a.var
     work = a.work or a.out / 'work'
     work.mkdir(parents=True, exist_ok=True)
@@ -962,6 +1084,17 @@ def main():
                      relay_depth_rows=len(rd_rows), relay_depth_cycles=sum(int(r.get('D', 0)) for _, r in rd_rows),
                      basis='as-built s81b_fint seam + (plan depth - 2) whole-bus stages on its q '
                            '(tools/die_plan/ts_relay_miter.py: bound lane == as-built lane delayed by k)')
+    EMITTED.clear()
+    if a.bound_rtl is not None:
+        if frame_parts is None or not a.schedule_relay_depth:
+            raise ValueError('--bound-rtl needs --frame-instance and --schedule-relay-depth')
+        prov = json.loads((a.bound_rtl / 'provenance_bind.json').read_text())['provenance']
+        if prov['plan_sha256'] != bound['plan_sha256']:
+            raise ValueError('--bound-rtl was bound from another plan than --bound-plan')
+        import emitted_depth
+        types = {p_['name']: p_['type'] for p_ in plan_raw['partitions']}
+        EMITTED.update({band: emitted_depth.load(a.bound_rtl / 'rtl', types[part]) for band, part in frame_parts.items()})
+        bound['bound_rtl'] = str(a.bound_rtl)
     # (1) validation: tracer on the LP seam twin at the LP schedule's own revision (all its source hashes match)
     rev = lp_schedule_rev(m)
     SRC[0] = archive(rev, work / f'rev_{rev[:11]}')
@@ -1019,6 +1152,10 @@ def main():
     fails = ['VALIDATION ' + f for f in vfails if '.xs_' in f]
     sched, rows, plan, pf = schedule(meas_v, meas_t, meas_ab, lp_sched, plan_map, m, v, src, internal_profile=internal_profile, frame_parts=set(frame_parts.values()) if frame_parts else None)
     sched['selected_station_variants'] = selected_variants
+    if EMITTED:
+        bad = emitted_split_check(EMITTED, SPLIT_PORTS)
+        pf = pf + ['EMITTED_SPLIT_ROM ' + b_ for b_ in bad[:20]]
+        bound['emitted_split_ports_checked'] = 2 * len(SPLIT_PORTS)
     if internal_profile is not None:
         sched['internal_visibility_profile'] = dict(internal_profile, profile_sha256=hashlib.sha256(a.internal_visibility_profile.read_bytes()).hexdigest())
         sched['frame_cohort'] = a.frame_cohort
