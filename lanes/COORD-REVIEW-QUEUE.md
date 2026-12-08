@@ -106208,3 +106208,83 @@ FAILED [AUTOPILOT 06c41db2512c] 2026-12-08 11:09:14 PST AUTOPILOT -> KIT-WAVE-3:
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
 - 2026-12-08 [S81-SVC] sx_hrow H8 RE-HARDEN SIGNED (minimal profile): epyc14:/srv/opentallas-scratch2/claude/S81-SVC/hrow/kits/dsdv_svc_sx_hrow_h8 (signoff/signoff.json 617a33150938, 6_final.odb 79bc1cd3a0ed): router DRC 0, antennas 0, TT setup +1.28, FF port hold -111.9 (old record -117.58), 138.24 x 164.16. Netlist ROM check: all 16 slice ids = H8 ROM (only sid 9 differs from H16). All 3851 signal pins overlap the old view's pins on the same layer. Open: H8 exact benches (moved to intel2), die view repackaging (abstract_exact pin-stack form, DIE-S81-KV), export. h8lx (gather-stage variant) still building.
 - 11:12 next S81 publish item (from S81-SVC): rebind dsdv_svc_sx_hrow from epyc14 S81-SVC/hrow/kits/dsdv_svc_sx_hrow_h8 6_final.odb sha 79bc1cd3a0ed (bound view pgviews_1129 935fc6b5 is stale: 16-head ROM); same outline, abstract_exact pin-stack form. Not yet done.
+2026-12-08 11:13 PST [HEAD-BLOCK] link_station_check vs new placed lep0N: rx SRAM write data is registered (no SRAM-to-SRAM link). OPEN long legs (reg -> wd_in through buffers, > 405 um): rx0.bank2 513, rx0.bank3 502, rx0.bank4 643, rx3.bank1 674, rx3.bank2 415, rx3.bank3 415 um. Not fixed in this build (placement or a stage; stage 2 timing will show).
+## 2026-12-08 11:13 PST [S81-BLOCKS] tap/reset pad keepout: live-kit census (all lanes, kits with m9stack.tcl)
+- before global route: 24 dirs, all carry the pads now. Past that point (need rip-and-reroute if the record fails die_pads): in GRT 14, in detail route 19, routed 16.
+- host state action unit kit:
+  - intel2 IN-GRT NEEDS serdes__t3 /srv/opentallas-scratch2/claude/S81-SERDES-1207/serdes__t3_spread/gen/serdes__t3
+  - intel2 ROUTED NEEDS ot_s81sl_leaf__t59 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t59/attempt_10/gen/ot_s81sl_leaf__t59
+  - epyc7 IN-GRT NEEDS dsdv_slice_lepe_mu_C__t1 /srv/opentallas-scratch2/claude/S81-DSDV/lemu.fp/gen/dsdv_slice_lepe_mu_C__t1
+  - epyc7 IN-ROUTE NEEDS ot_s81sl_leaf__t40__clf8bbdae1 /srv/opentallas-scratch2/claude/S81-LEAF-ERR/t40__clf8bbdae1comb/gen/ot_s81sl_leaf__t40__clf8bbdae1
+  - epyc7 PRE-GRT HAS ot_s81sl_leaf__t6 /srv/opentallas-scratch2/claude/S81-LEAF-ERR/t6comb/gen/ot_s81sl_leaf__t6
+  - epyc7 IN-GRT NEEDS serdes__t14 /srv/opentallas-scratch2/claude/S81-SERDES-1207/serdes__t14_stg/gen/serdes__t14
+  - epyc7 IN-ROUTE NEEDS bk_sel__t2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/bk_sel__t2/attempt_3/gen/bk_sel__t2
+  - epyc7 IN-ROUTE NEEDS ot_s81sl_leaf__t13 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t13/attempt_6/gen/ot_s81sl_leaf__t13
+  - epyc7 IN-ROUTE NEEDS ot_s81sl_leaf__t17 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t17/attempt_5/gen/ot_s81sl_leaf__t17
+  - epyc7 ROUTED NEEDS ot_s81sl_leaf__t23 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t23/attempt_5/gen/ot_s81sl_leaf__t23
+  - epyc7 IN-ROUTE NEEDS ot_s81sl_leaf__t24__cl81374cd8 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t24__cl81374cd8/attempt_3/gen/ot_s81sl_leaf__t24__cl81374cd8
+  - epyc7 ROUTED NEEDS ot_s81sl_leaf__t25__cl55642d17 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t25__cl55642d17/attempt_4/gen/ot_s81sl_leaf__t25__cl55642d17
+  - epyc7 ROUTED NEEDS ot_s81sl_leaf__t4 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t4/attempt_7/gen/ot_s81sl_leaf__t4
+  - epyc7 ROUTED NEEDS ot_s81sl_leaf__t55 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t55/attempt_3/gen/ot_s81sl_leaf__t55
+  - epyc7 ROUTED NEEDS ot_s81sl_leaf__t70 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t70/attempt_4/gen/ot_s81sl_leaf__t70
+  - epyc7 ROUTED NEEDS ot_s81sl_leaf__t71 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t71/attempt_3/gen/ot_s81sl_leaf__t71
+  - epyc7 IN-ROUTE NEEDS svc_hi_dsdv_svc_rs__t1_rs_part /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t1_rs/attempt_5/gen/svc_hi_dsdv_svc_rs__t1_rs
+  - epyc7 ROUTED NEEDS ot_s81sl_leaf__t68 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DISPATCH/ot_s81sl_leaf__t68_1207002953/gen/ot_s81sl_leaf__t68
+  - epyc7 IN-ROUTE NEEDS serdes__t14 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SERDES/serdes__t14_pmagap_1208041501/gen/serdes__t14
+  - epyc7 PRE-GRT HAS svc_hi_dsdv_svc_pvso_entry__t2_rs_part /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/pvso2rs_ex/gen/svc_hi_dsdv_svc_pvso_entry__t2_rs
+  - epyc7 PRE-GRT HAS svc_hi_dsdv_svc_rs__t2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/t2_grow/gen/svc_hi_dsdv_svc_rs__t2
+  - epyc7 PRE-GRT HAS svc_hi_dsdv_svc_rs__t2_att_part /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/t2att_slot_m9/gen/svc_hi_dsdv_svc_rs__t2_att
+  - epyc7 IN-GRT NEEDS svc_hi_dsdv_svc_rs__t3_rs_part /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/t3rs_ex/gen/svc_hi_dsdv_svc_rs__t3_rs
+  - epyc7 PRE-GRT HAS svc_hi_dsdv_svc_rs__t4_att_part /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/t4att_grow2/gen/svc_hi_dsdv_svc_rs__t4_att
+  - epyc7 PRE-GRT HAS svc_hi_dsdv_svc_rs__t6 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/t6_grow2/gen/svc_hi_dsdv_svc_rs__t6
+  - epyc8 IN-ROUTE NEEDS svc_hi_dsdv_svc_rs__t4 /srv/opentallas-scratch2/claude/ATTEND/svc_t4_m9/kit
+  - epyc8 IN-GRT NEEDS dsdv_slice_lepw_mu_C__t1 /srv/opentallas-scratch2/claude/S81-DSDV/mu.fp/gen/dsdv_slice_lepw_mu_C__t1
+  - epyc8 IN-GRT NEEDS dsdv_slice_lepe_nh_mus_C__t1 /srv/opentallas-scratch2/claude/S81-DSDV/nh.fp/gen/dsdv_slice_lepe_nh_mus_C__t1
+  - epyc8 PRE-GRT HAS ot_s81sl_leaf__t29 /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanF/ot_s81sl_leaf__t29/kit/gen/ot_s81sl_leaf__t29
+  - epyc8 PRE-GRT HAS ot_s81sl_leaf__t25__cl431c660f /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t25__cl431c660f/attempt_8/gen/ot_s81sl_leaf__t25__cl431c660f
+  - epyc8 IN-ROUTE NEEDS ot_s81sl_leaf__t39 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t39/attempt_7/gen/ot_s81sl_leaf__t39
+  - epyc8 ROUTED NEEDS ot_s81sl_leaf__t44__clf6cf8492 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t44__clf6cf8492/attempt_6/gen/ot_s81sl_leaf__t44__clf6cf8492
+  - epyc8 PRE-GRT HAS ot_s81sl_leaf__t66 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t66/attempt_4/gen/ot_s81sl_leaf__t66
+  - epyc8 IN-ROUTE NEEDS ot_s81sl_leaf__t9 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t9/attempt_3/gen/ot_s81sl_leaf__t9
+  - epyc9 ROUTED NEEDS ot_s81sl_leaf__t12 /srv/opentallas-scratch2/claude/S81-DISPATCH/eco_t12le/kit
+  - epyc9 ROUTED NEEDS ot_s81sl_leaf__t3 /srv/opentallas-scratch2/claude/S81-DISPATCH/eco_t3le/kit
+  - epyc9 ROUTED NEEDS ot_s81sl_leaf__t3 /srv/opentallas-scratch2/claude/S81-LEAF-ERR/t3armA/gen/ot_s81sl_leaf__t3
+  - epyc9 IN-GRT NEEDS ot_s81sl_leaf__t61 /srv/opentallas-scratch2/claude/S81-LEAF-ERR/t61comb/gen/ot_s81sl_leaf__t61
+  - epyc9 PRE-GRT HAS dsdv_slice_c1x_C__t9 /srv/opentallas-scratch2/claude/S81-STAGES/t9.hops/gen/dsdv_slice_c1x_C__t9
+  - epyc9 IN-GRT HAS ot_s81sl_leaf__t37 /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanF/ot_s81sl_leaf__t37/kit/gen/ot_s81sl_leaf__t37
+  - epyc9 IN-GRT HAS ot_s81sl_leaf__t5 /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanF/ot_s81sl_leaf__t5/kit/gen/ot_s81sl_leaf__t5
+  - epyc9 PRE-GRT HAS ot_s81sl_leaf__t68 /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanF/ot_s81sl_leaf__t68/kit/gen/ot_s81sl_leaf__t68
+  - epyc9 PRE-GRT HAS ot_s81sl_leaf__t71 /srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanF/ot_s81sl_leaf__t71/kit/gen/ot_s81sl_leaf__t71
+  - epyc9 IN-ROUTE NEEDS dsdv_slice_lepw_mus_LP__t2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_lepw_mus_LP__t2/attempt_5/gen__s2r2/dsdv_slice_lepw_mus_LP__t2
+  - epyc9 ROUTED NEEDS ot_s81sl_kv_leaf__t5 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_kv_leaf__t5/attempt_4/gen/ot_s81sl_kv_leaf__t5
+  - epyc9 IN-ROUTE NEEDS ot_s81sl_kv_leaf__t5 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_kv_leaf__t5/attempt_4/gen__s2r0/ot_s81sl_kv_leaf__t5
+  - epyc9 ROUTED NEEDS ot_s81sl_leaf__t10 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t10/attempt_5/gen/ot_s81sl_leaf__t10
+  - epyc9 IN-ROUTE NEEDS ot_s81sl_leaf__t10 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t10/attempt_5/gen__s2r0/ot_s81sl_leaf__t10
+  - epyc9 IN-ROUTE NEEDS ot_s81sl_leaf__t41 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t41/attempt_8/gen/ot_s81sl_leaf__t41
+  - epyc9 IN-ROUTE NEEDS ot_s81sl_leaf__t73 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t73/attempt_7/gen/ot_s81sl_leaf__t73
+  - epyc9 PRE-GRT HAS svc_lo_dsdv_svc_rs__t3 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/lo3_shelf/gen/svc_lo_dsdv_svc_rs__t3
+  - epyc9 PRE-GRT HAS svc_lo_dsdv_svc_rs__t1 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/svc_lo_dsdv_svc_rs__t1_1207183759/gen/svc_lo_dsdv_svc_rs__t1
+  - epyc9 PRE-GRT HAS svc_lo_dsdv_svc_rs__t3 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/svc_lo_dsdv_svc_rs__t3_1207183154/gen/svc_lo_dsdv_svc_rs__t3
+  - epyc9 PRE-GRT HAS svc_lo_dsdv_svc_rs__t5 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/svc_lo_dsdv_svc_rs__t5_1207183307/gen/svc_lo_dsdv_svc_rs__t5
+  - epyc9 PRE-GRT HAS svc_lo_dsdv_svc_rs__t6 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/svc_lo_dsdv_svc_rs__t6_1207183418/gen/svc_lo_dsdv_svc_rs__t6
+  - epyc9 PRE-GRT HAS svc_lo_dsdv_svc_rs_w__t1 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/svc_lo_dsdv_svc_rs_w__t1_1207183644/gen/svc_lo_dsdv_svc_rs_w__t1
+  - epyc9 PRE-GRT HAS ot_s81sl_leaf__t61 /srv/opentallas-scratch2/claude/ot-jobs/ot_s81sl_leaf__t61-route-renewed-glider-2541219-1796744446/work
+  - epyc10 IN-GRT NEEDS dsdv_slice_iq_C__t1 /srv/opentallas-scratch2/claude/S81-DSDV/iq.split/gen/dsdv_slice_iq_C__t1
+  - epyc10 IN-ROUTE NEEDS ot_s81sl_leaf__t69 /srv/opentallas-scratch2/claude/S81-LEAF-ERR/t69armA/gen/ot_s81sl_leaf__t69
+  - epyc10 ROUTED NEEDS ot_s81sl_leaf__t2 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t2/attempt_3/gen/ot_s81sl_leaf__t2
+  - epyc10 IN-ROUTE NEEDS ot_s81sl_leaf__t28 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t28/attempt_4/gen/ot_s81sl_leaf__t28
+  - epyc10 IN-ROUTE NEEDS serdes__t15__cla2127225 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/serdes__t15__cla2127225/attempt_8/gen/serdes__t15__cla2127225
+  - epyc10 IN-GRT NEEDS svc_hi_dsdv_svc_pvso_entry__t1_rs_part /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_pvso_entry__t1_rs/attempt_5/gen/svc_hi_dsdv_svc_pvso_entry__t1_rs
+  - epyc10 IN-GRT NEEDS svc_hi_dsdv_svc_rs__t3 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t3/attempt_5/gen/svc_hi_dsdv_svc_rs__t3
+  - epyc10 IN-GRT NEEDS svc_hi_dsdv_svc_rs__t6 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t6/attempt_6/gen/svc_hi_dsdv_svc_rs__t6
+  - epyc10 PRE-GRT HAS svc_hi_dsdv_svc_pvso_entry__t1 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/pvso1_pack/gen/svc_hi_dsdv_svc_pvso_entry__t1
+  - epyc13 IN-GRT NEEDS dsdv_slice_lepw_mus_C__t1 /srv/opentallas-scratch2/claude/S81-DSDV/mus.split/gen/dsdv_slice_lepw_mus_C__t1
+  - epyc13 IN-GRT NEEDS dsdv_slice_c1x_C__t9 /srv/opentallas-scratch2/claude/S81-DSDV/t9.split/gen/dsdv_slice_c1x_C__t9
+  - epyc13 PRE-GRT HAS ot_s81sl_leaf__t47 /srv/opentallas-scratch2/claude/S81-LEAF-ERR/t47soft/gen/ot_s81sl_leaf__t47
+  - epyc13 ROUTED NEEDS serdes__t14 /srv/opentallas-scratch2/claude/S81-SERDES-1207/serdes__t14_spread/gen/serdes__t14
+  - epyc13 IN-ROUTE NEEDS gunit__t1 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/gunit__t1/gen__s2r0/gunit__t1
+  - epyc13 PRE-GRT HAS ot_s81sl_leaf__t38 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t38/attempt_8/gen/ot_s81sl_leaf__t38
+  - epyc13 IN-GRT NEEDS svc_hi_dsdv_svc_rs__t1 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t1/attempt_3/gen/svc_hi_dsdv_svc_rs__t1
+  - epyc13 PRE-GRT APPLIED svc_lo_dsdv_svc_rs__t4 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DISPATCH/svc_lo_dsdv_svc_rs__t4_1207002852/gen/svc_lo_dsdv_svc_rs__t4
+  - epyc13 PRE-GRT APPLIED svc_hi_dsdv_svc_rs__t5 /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/t5rs_pack/gen/svc_hi_dsdv_svc_rs__t5
+- tool: main b02efc23d45 tools/die_plan/m9apply.py + m9_tappads.tcl; scratch copy <host>:S81-DISPATCH/m9apply.py (leased 7 d, md5 25026ebc).
