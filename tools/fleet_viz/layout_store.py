@@ -48,7 +48,8 @@ LOCAL_MAX_DB = float(os.environ.get('LV_LOCAL_MAX_DB', 400e6))   # archive DBs u
 STREAM_ROOT = {'ot-epyc4': '/srv/opentallas-scratch2/claude',
                'ot-epyc7': '/srv/opentallas-scratch/claude', 'ot-epyc8': '/srv/opentallas-scratch/claude', 'ot-epyc9': '/srv/opentallas-scratch/claude', 'ot-gold2': '/srv/opentallas-scratch/claude', 'ot-gold1': '/srv/opentallas-scratch/claude',
                'ot-agidock128': '/srv/opentallas-scratch/claude',
-               'ot-pve1': '/srv/opentallas-scratch/claude'}
+               'ot-pve1': '/srv/opentallas-scratch/claude',
+               'epyc14': '/srv/opentallas-scratch2/claude', 'intel3': '/srv/opentallas-scratch2/claude'}   # 12-08: records built there
 STREAM_HOSTS = sorted(STREAM_ROOT)       # larger archive DBs are streamed (zstd) to one of these and cut there
 EXTRACT_VERSION = 'e2'   # bump when lv_extract.py output changes (forces re-extraction)
 TILE_VERSION = 't4'      # bump when lv_tile.py / lv_lint.py output changes (re-cut from the kept extraction)
