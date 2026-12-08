@@ -105652,3 +105652,4 @@ The decisive schedule evidence is a **repeatable CFG7 repair**, a **native stack
   t14 containers, deliberate arms, not duplicates (each replaces the record later): epyc7 serdes__t14_stg = RTL register stages (COORD order); epyc7 serdes__t14_pmagap = plan row PMA channel 11.88 -> 42.12 um (COORD order). epyc13 spread = the record build. If one must go, stop _stg (it is behind).
   KEEPOUT: serdes__t2 (19) and t12 (8) die clock pad hits (DIE-KEEPOUT-VIOLATED.tsv). Cause: the M2-M9 patch (m9apply.py) reserves PG via-stack pads only, tap list empty; all serdes M9 builds share it. Marked, not held; a rebuild would have to pass the die clock tap list.
   NOT MINE: a stage-2 job (stage2_close, intel2) runs on my OLD pre-bridge copy S81-SERDES-1207/t13_pg; the recorded/exported t13 database is epyc8 S81-SERDES-1207/t13_br (export s81/serdes__t13__ax_d043fb8c00).
+- 2026-12-08 10:08 PST HOST-UP intel2 after 2 min
