@@ -674,3 +674,20 @@ def test_a_rolled_back_register_cut_counts_as_nothing(tmp_path):
     f = tmp_path / "iters.tsv"
     f.write_text("iter\twns\ttns\tn_fail\tflops_added\n0\t-81.3\t-464\t6\t0\n1\t-578\t-371169\t1032\t2169\nrollback\t-81.3\t-464\t6\t0\n")
     assert S2.acl_iters(f) == (-81.3, 0)
+
+
+def test_halfcycle_ring_ends_need_an_rtl_stage():
+    ring = "u_bound.u_cland_ft1_i/u_ring.dch[0].sd_c[111]$_DFFE_NP_/D"
+    other = "u_bound.u_d14_u_r0_u_cf_rs_r35_s0/q$_DFF_P_/D"
+    assert S2.rtl_stage_ends([(ring, -440.5), (other, -124.6)]) == [(ring, -440.5)]
+    assert S2.rtl_stage_ends([("u_a/u_ring.dch[1].sd_c[2]$_DFFE_PP_/D", -50.0)]) == []
+
+
+def test_freg_goes_only_on_port_fed_falling_edge_rings():
+    import s81_spine_recipe as R
+    text = ("ot_dp_clk_landing_cas #(.W(71), .WFALL(1), .WREG(1)) u_a (.fclk(i_f[0]), .d({i_ft0[1], i_ft0[0]}), .q(w));\n"
+            "ot_dp_clk_landing_cas #(.W(71), .WFALL(1), .FREG(1)) u_b (.d({i_ft1[0]}), .q(w));\n"
+            "ot_dp_clk_landing_cas #(.W(71), .WFALL(1)) u_c (.d({w_int[0]}), .q(w));\n")
+    new, names = R.add_freg(text)
+    assert names == ["u_a"] and new.count(".FREG(1)") == 2 and R.halfcycle_rings(new) == []
+    assert new.replace(", .FREG(1)) u_a", ") u_a") == text

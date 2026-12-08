@@ -29,6 +29,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -55,6 +56,16 @@ def _num(t):
         return math.isfinite(float(t))
     except ValueError:
         return False
+
+
+# a landing ring's write data captured on the falling forwarded-clock edge: a half-cycle path from the input port.  No ECO, pad or
+# cut-set register can repair it (h9r0c: 207 ends, -440.5 ps; the loop skips them as PHASE-BOUND): it needs the RTL face stage.
+RTL_STAGE_END = re.compile(r"/u_ring\.dch\[\d+\]\.sd_c\[\d+\]\$_DFFE?_N")
+
+
+def rtl_stage_ends(setup_fail):
+    """pure: [(endpoint, slack)] of the failing setup ends that only an RTL capture stage can repair"""
+    return [(e, s) for e, s in setup_fail if RTL_STAGE_END.search(e)]
 
 
 def read_signoff(so):
@@ -496,6 +507,13 @@ def run(a):
         return finish(3, "first sign-off has no tt/ep_tt.tsv: %s" % so)
     cur = classify(ff, tt)
     rec["first"] = summary(cur)
+    need = rtl_stage_ends(cur["setup_fail"])
+    if need and not os.environ.get("OT_S2_IGNORE_RTL_STAGE"):
+        rec["needs_rtl_stage"] = {"ends": len(need), "of_setup_ends": len(cur["setup_fail"]), "worst_ps": min(s for _e, s in need),
+                                  "first": [e for e, _s in need[:20]], "fix": "ot_dp_clk_landing_cas FREG=1 (s81_spine_recipe.py freg KIT; die strap K + 1)"}
+        rec["final"] = summary(cur)
+        return finish(5, "NEEDS RTL STAGE: %d half-cycle input ends into landing rings (worst %.1f ps); nothing run, so no padding is redone"
+                      % (len(need), rec["needs_rtl_stage"]["worst_ps"]))
     tried, clock_info, unpaid, failed = set(s for s in ("clock", "pads", "register", "port", "portreg") if s not in steps_allowed), None, [], {}
     for it in range(a.max_iter):
         rows, unpaid = pad_plan(cur["hold_internal"], tt)
