@@ -247,6 +247,10 @@ def routed_tier_pass(rec):
     if own is not None and own != h:
         return False
     pgc, pg = d(rec.get("pg_connectivity")) or d(ch.get("pg_connectivity")), d(ch.get("pg"))
+    # R24 INGEST 12-08: a database with hard macros whose record never looked where its wires land on macro pins (written by a kit's
+    # older sign-off copy) is not exported; stage1_backfill re-runs it with the current tool
+    if pgc.get("macros") and ss.get("macro_pin_landing") is None:
+        return False
     if pgc:
         ob = d(pgc.get("block_rail_obligation"))      # TOOL-DIEPG 12-06 die mode (as explorer record_meta)
         rail = (pgc.get("verdict") != "FAIL" and "PASS-WITH-BLOCK-RAIL-OBLIGATION" in (pgc.get("verdict"), pgc.get("finding_verdict"))

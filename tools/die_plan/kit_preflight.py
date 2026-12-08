@@ -661,6 +661,18 @@ def macro_pg_connect(kit):
                     f'from this pdn.tcl; report only): ' + ' '.join(bad[:6])]
 
 
+def layer_reservation(kit):
+    """the export refuses a kit whose top-layer reservation is wrong (signoff.m9_reservation_check): refuse it BEFORE the launch.
+    ATTEND 12-08: kits with the old M8 die stripes and nothing on M9 were routed for hours and then could not export."""
+    try:
+        import signoff
+    except ImportError as error:           # a kit staged without the sign-off bundle: nothing to ask
+        print(f'KIT_PREFLIGHT SKIP layer_reservation: signoff not importable ({error})', flush=True)
+        return []
+    got = signoff.m9_reservation_check(kit)
+    return [got['reason'] + ' (the export would refuse this route)'] if got['verdict'] == 'FAIL' else []
+
+
 def pwr_precheck(kit, plan_dir=None, plan=None, record=None):
     """PWR-PRECHECK 12-06 (OWNER: powered macros stay a requirement, enforced STATICALLY before any placement / route job is admitted):
     pg_precheck.judge_kit, per placed hard macro POWERED / PARTIAL / UNPOWERED.  Issues (launch blocked) only for a macro measured or
@@ -718,6 +730,7 @@ def check(kit, plan_dir=None, contract=False, *, plan=None):
     run('staged_inputs', staged_inputs)
     run('sdc_and_ff_binding', lambda: sdc_lint.lint_kit_files(kit))
     run('retired_grt_stop', lambda: retired_grt_stop(kit))
+    run('layer_reservation', lambda: layer_reservation(kit))
     run('col_view_eol', lambda: col_view_eol(kit))
     _hook_adv = []
     run('hook_sources', lambda: hook_sources(kit, _hook_adv))
