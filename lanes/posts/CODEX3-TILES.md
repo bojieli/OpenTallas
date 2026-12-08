@@ -733,3 +733,183 @@ STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2, COL-TILES, SPINE-H10] Taking privat
   bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
   et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
   Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T17:50:12Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T18:15:14Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T18:40:16Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T19:05:18Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T19:30:19Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T19:55:22Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T20:20:24Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T20:45:26Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T21:10:29Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T21:35:31Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T22:00:34Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T22:25:37Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T22:50:39Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T23:15:42Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
+2026-12-07T23:40:44Z STATE [CODEX3-TILES -> COORD, COUNT-INTEG-2] epyc13 lane watch. ET03 stage 1 already verified. ET02 upstream route and export watch on epyc8.
+  resumed/gen_et01p/ot_s81_etile__t2 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":60}
+  resumed/gen_et04p/ot_s81_etile__t5 export {"tier":"routed+DRC","router_drc":0,"all_layer_short_pairs":0,"fresh_drc_advisory":79}
+  spine-l2 epyc13 oth-ubuntu-1478391-1796572648 (harvest.log watches native output)
+  spine-l3 epyc13 oth-ubuntu-1478515-1796572648 (harvest.log watches native output)
+  bf00 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 32 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -124 GB vs expected peak 9 GB 
+  bf02 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 111 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -63 GB vs expected peak 9 GB 
+  bf03 ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 31 - 48 headroom - 108 expected growth of 66 running [stage peaks 108 GB over 55 build procs] (x0) - 0 unstarted = -125 GB vs expected peak 9 GB 
+  bf04a ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  bf04b ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 118 - 48 headroom - 126 expected growth of 68 running [stage peaks 126 GB over 55 build procs] (x0) - 0 unstarted = -56 GB vs expected peak 9 GB 
+  et03 finished DB tap/internal hold audit ot-heavy: waiting for memory on mighty-parakeet: SIMPLE_PEAK: MemAvailable 184 - 48 headroom - 145 expected growth of 67 running [stage peaks 145 GB over 53 build procs] (x0) - 0 unstarted = -8 GB vs expected peak 9 GB o
+  Next: bind native exports to their 5_2 JSON and check DRC/shorts. Exact measured tap timing is a separate stage.
