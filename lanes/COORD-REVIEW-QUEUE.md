@@ -106541,3 +106541,4 @@ SUSPECT: S81 eng_rr_e, coll_lane_e/w_safe8_ntf; HEAD elemA, elemB (co-sim differ
 NOT CHECKED: mostly my kits could not assemble the sources (not a verdict on the core). lnland_nst: no RTL in the die tree (parents elaborate a stub). Lists: lanes/evidence/CORE-DEFINES/final_{S81,HEAD,QC,KV}.json; key proofs in lec/. S81 vn_b and kp4 runs were still paused at cutoff; I stopped my remaining jobs.
 Tool on main dbe314cbb6d0 (tools/die_plan/core_record_*.py).
 OWNERS ASKED: S81-SVC (SU stages; sx_hrow already); die-view recut for cfg7_seq, gunit_l5, hcpost_lane_pr (suggest DIE-S81-KV, NOT messaged); eng_rr_h0 rebuild (S81 eng owner, none named); qkd_ectlk_q0 (KV owner, none messaged).
+- 2026-12-08 11:54 PST HOST-DOWN intel2 since 12-08 19:47 UTC: timeout
