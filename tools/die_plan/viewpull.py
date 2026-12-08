@@ -36,6 +36,18 @@ import json, os, re, sys
 root = "/archive/opentallas-signed-1114"
 req = json.load(sys.stdin)
 out = {}
+index = {}                      # database sha -> record directories, from the store's own index (any die folder)
+try:
+    for ln in open(os.path.join(root, "INDEX.tsv"), errors="replace"):
+        f = ln.split("\t")
+        for k, x in enumerate(f):
+            if re.fullmatch(r"[0-9a-f]{64}", x):
+                for y in f:
+                    m = re.match(r"/(?:archive/opentallas-signed-1114|home/ubuntu/signed-export-1114)/(.+)/6_final\.odb", y)
+                    if m:
+                        index.setdefault(x, []).append(m.group(1))
+except OSError:
+    pass
 for die, types in req.items():
     d = os.path.join(root, die)
     names = os.listdir(d) if os.path.isdir(d) else []
@@ -44,16 +56,17 @@ for die, types in req.items():
         by.setdefault(e.split("__ax_")[0], []).append(e)
     for t, (mod, W, H, sha, rec) in types.items():
         hits, why = [], "no record with the counted database"
-        for e in by.get(t, []):
+        listed = set(index.get(sha, []))
+        for e in [os.path.join(die, x) for x in by.get(t, [])] + sorted(listed):
             try:
-                m = json.load(open(os.path.join(d, e, "MANIFEST.json")))
+                m = json.load(open(os.path.join(root, e, "MANIFEST.json")))
             except (OSError, ValueError):
-                if ("__ax_" + sha[:10]) not in e:
+                if ("__ax_" + sha[:10]) not in e and e not in listed:
                     continue
                 m = {}
             if m.get("odb_sha256", sha) != sha:
                 continue
-            p = os.path.join(d, e, "display", mod + ".lef")
+            p = os.path.join(root, e, "display", mod + ".lef")
             if not os.path.isfile(p):
                 why = "counted record has no display LEF"
                 continue
@@ -67,7 +80,7 @@ for die, types in req.items():
             if not size or abs(size[0] - W) > 0.01 or abs(size[1] - H) > 0.01:
                 why = "counted view size %s != plan outline" % (size,)
                 continue
-            hits.append((m.get("record") != rec, len(e), e, p, os.path.getsize(p)))
+            hits.append((m.get("record") != rec, len(e), os.path.basename(e), p, os.path.getsize(p)))
         if hits:
             _, _, e, p, n = sorted(hits)[0]
             out[die + "/" + t] = [e, p, n, ""]
