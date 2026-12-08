@@ -2160,3 +2160,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 13:53 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc DIE-QC, DIE-ASSEMBLY, DIE-S81-KV] COORD APPROVED: claude/stack-tools-pin-coverage-1208 @1854d8d1470c3d1add6a9ae209fb97c9867f8837. Eighteen focused tests PASS, including absent and partly matched pin geometry. Apply the checker and source LEF identity to new die kits and saved inputs before route.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 13:55 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-hostlists-1208 @003f935f1819dff40494b1d37cb7f502b980ed75. Four focused tests and shell syntax passed. Reuses the verified hub venv seed, repairs dangling destinations under the gate lock, and leaves a failed bootstrap as an infrastructure failure.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
