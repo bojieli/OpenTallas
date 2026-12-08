@@ -17,6 +17,7 @@ from test_kit_resume import make_kit  # noqa: E402
 def setup(monkeypatch, d, mode):
     sd = Path(d) / "state"
     (sd / "policy").mkdir(parents=True)
+    monkeypatch.setattr(NW, "STATE_DIR", str(sd))
     monkeypatch.setenv("NOPROG_FLOW_RESUME", mode)
     monkeypatch.setenv("OT_RT_ROOT", str(Path(d) / "nort"))
     monkeypatch.setattr(KL, "LEDGER", str(Path(d) / "kill.jsonl"))
