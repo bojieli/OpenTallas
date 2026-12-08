@@ -752,6 +752,33 @@ def seam_wire(layer, horizontal, seam, track, half):
     return [('path', layer, 'ROUTED', None), ('rule',), ('pt', *a, -1), ('pt', *b, -2)]
 
 
+def tile_moves(out, done):
+    """[(name, x, y, orient)] of the die cells the routed tiles moved (ck_move: <tile>/moves.tsv, die frame, dbu)"""
+    moves = {}
+    for name in sorted(done):
+        p = out / name / 'moves.tsv'
+        if not p.exists():
+            continue
+        for line in p.read_text().splitlines()[1:]:
+            inst, _ox, _oy, x, y, orient = line.split('\t')
+            moves[inst] = (inst, int(x), int(y), orient)
+    return list(moves.values())
+
+
+def apply_moves(block, moves):
+    """move the cells in the die database to where their tile routed them; every name must exist"""
+    for name, x, y, orient in moves:
+        inst = block.findInst(name)
+        if inst is None:
+            raise SystemExit(f'DRD_FAIL: moved cell {name} is not in the die database')
+        status = inst.getPlacementStatus()
+        inst.setPlacementStatus('PLACED')
+        inst.setOrient(orient)
+        inst.setLocation(x, y)
+        inst.setPlacementStatus(status)
+    return len(moves)
+
+
 def merge():
     """DRD_MERGE=T: the die checkpoint + every routed tile -> T/merged.odb; per-net connectivity -> T/connectivity.json"""
     import odb
@@ -780,6 +807,7 @@ def merge():
         odb.dbDatabase.destroy(tdb)
     db = R.load_checkpoint(odb, man['ckpt'], man['clock_ndr'])
     block, tech = db.getChip().getBlock(), db.getTech()
+    st['cells_moved'] = apply_moves(block, tile_moves(out, done))
     xs, ys = man['xs'], man['ys']
     dbu = man['dbu']
     for nm, axis, s, layer, t in json.loads((out / 'seams.json').read_text()):
@@ -804,7 +832,8 @@ def merge():
         st['nets_written'] += 1
     st.update({f'min_edge_{k}': v for k, v in R.fill_min_edges(odb, block).items()})   # min_edge.py
     # connectivity of every net whose pins all lie in routed tiles
-    alll = tuple(f'M{i}' for i in range(1, 10))
+    layers = {l.getName() for l in tech.getLayers() if l.getType() == 'ROUTING'}
+    alll = tuple(f'M{i}' for i in range(1, int(R.top_layer(layers)[1:]) + 1))      # 14 layers on a stack14 die
     opens = []
     for net in block.getNets():
         if not routable(net):
