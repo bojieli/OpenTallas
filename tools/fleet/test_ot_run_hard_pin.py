@@ -59,6 +59,7 @@ def test_pinned_disk_floor_waits_on_the_pin_and_never_runs_elsewhere():
     sys.path.insert(0, str(H))
     from test_ot_run_load_hold import exercise, load, row
     m = load(H / "ot-run")
+    m.HELD_FILE = "/nonexistent/held_hosts"          # the hub's live holds must not decide the test
     rows = dict(epyc8={**row(200, 10, 96), "disk_refusal": "scratch disk /srv/opentallas-scratch has 99 GB free < floor 100 GB"},
                 epyc2={**row(400, 10, 128)})
     r = exercise(m, rows, extra=("--hosts", "epyc8", "--dir", "/srv/k"), mem=24)
