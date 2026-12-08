@@ -17,6 +17,8 @@ generated here, and every container runs as the calling user (no root-owned file
 Run it on a build host through ot-run (it starts docker); exit 0 = final sign-off SIGNED, 1 = not signed, 2 = nothing to do (no
 endpoint below the plan's selection threshold), 3 = a step failed, 4 = REFUSED by a limit (nothing was signed).
 Result: OUTDIR/RESULT.json.
+To resume an interrupted incremental route, pass --resume-route-from OLD_OUT with a fresh --out.
+The legal insert and, when present, its saved global-route database are reused.
 
 LIMITS (FABLE-CLOSURE-STRATEGY 11-17 lever 8: the ECO is for a few small near-misses, never a way to buy a bigger hold hole; it is the
 automatic fallback after a routed FF-hold FAIL only inside these):
@@ -435,6 +437,43 @@ def route_exit_note(rc, meminfo):
     return "rc %s %s; host MemAvailable %s GB" % (rc, what, int(m[0][1]) // 1048576 if m else "?")
 
 
+RESUME_FILES = (
+    "in/6_final.odb",
+    "ins/ins.odb",
+    "ins/hold_eco_internal_cells.tsv",
+    "ins/libs.txt",
+    "ins/obs.tcl",
+    "ins/drv.log",
+)
+
+
+def route_checkpoint(previous, base, kit, name, routed):
+    """Bind the saved insert to the exact prior invocation and routed input."""
+    try:
+        result = previous / "RESULT.json"
+        if result.is_file():
+            res = json.loads(result.read_text())
+            if res.get("exit") != 3 or not res.get("why", "").startswith("incremental route failed"):
+                return None
+        else:
+            res = json.loads((previous / "INSERTED.json").read_text())
+        if (any(res.get(k) != str(v) for k, v in (("base", base), ("kit", kit), ("name", name), ("routed", routed)))
+                or not all((previous / f).is_file() for f in RESUME_FILES)
+                or not os.path.samefile(previous / "in/6_final.odb", routed)
+                or "DRV check_placement OK" not in (previous / "ins/drv.log").read_text()):
+            return None
+        return res
+    except (OSError, ValueError):
+        return None
+
+
+def grt_checkpoint(previous):
+    route = previous / "ins" / "route"
+    if all((route / f).is_file() for f in ("hei_grt.odb", "selected_nets.txt")):
+        return route
+    return None
+
+
 def signoff_cmd(rt, base, kit, name, out, image):
     return [sys.executable, "-I", str(rt / "tools/die_plan/signoff.py"), "run", "--base", str(base), "--kit", str(kit),
             "--sdc", str(kit / "constraint.sdc"), "--name", name, "--corners", "tt,ff", "--margin-policy", "nominal",
@@ -461,6 +500,7 @@ def main(argv=None):
     ap.add_argument("--slot-radius-um", type=float, help="free-site search radius around a padded capture pin (default: the insert's 7.2)")
     ap.add_argument("--insert-tcl", help="custom insert script run in place of the HB4 insert (needs --plan-file in that script's format)")
     ap.add_argument("--insert-corner", default="tt", choices=("tt", "ff"), help="libraries of the --insert-tcl session (default tt)")
+    ap.add_argument("--resume-route-from", type=Path, help="continue a failed incremental route in a fresh output directory")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     custom = Path(a.insert_tcl).resolve() if a.insert_tcl else None
@@ -482,6 +522,10 @@ def main(argv=None):
         raise SystemExit("no 6_final.odb / 5_route.odb in %s" % base)
     if out.exists() and any(out.iterdir()):
         raise SystemExit("%s exists and is not empty (never overwrite a previous ECO)" % out)
+    previous = a.resume_route_from.resolve() if a.resume_route_from is not None else None
+    prior = route_checkpoint(previous, base, kit, a.name, routed) if previous is not None else None
+    if previous is not None and (prior is None or a.dry_run or not a.first_signoff):
+        raise SystemExit("--resume-route-from needs a matching legal insert and --first-signoff")
     user = ["-u", "%d:%d" % (os.getuid(), os.getgid())]
     dry = a.dry_run
     for d in ("in", "ins", "dump"):
@@ -502,96 +546,111 @@ def main(argv=None):
     for c in ("ff", "tt"):
         if not dry and not (so1 / c / "session.tcl").is_file():
             return finish(3, "first sign-off has no %s/session.tcl: %s" % (c, so1))
-    libs_all, libs_std = ([], [])
-    if not dry:
-        libs_all, libs_std = libs_from_receipt(so1 / "tt" / "libraries.json")
-        (out / "ins" / "libs.txt").write_text("\n".join(libs_all) + "\n")
-        if custom is not None and a.insert_corner == "ff":
-            libs_std = libs_from_receipt(so1 / "ff" / "libraries.json")[1]
-        (out / "ins" / "libs_std.txt").write_text("\n".join(libs_std) + "\n")
-
-    # 2. endpoint dump from the sign-off's own sessions (ROUTE-LOSS 11-18: a current sign-off already wrote both tables)
-    procs = []
-    native = (not dry) and native_tables(so1)
-    res["steps"]["endpoint_tables"] = "signoff" if native else "dump"
-    for c in ("ff", "tt"):
-        d = out / "dump" / c
-        if native:
-            d.mkdir(parents=True, exist_ok=True)
-            shutil.copy(so1 / c / ("ep_%s.tsv" % c), d / ("ep_%s.tsv" % c))
-            continue
+    common = ["docker", "run", "--rm"] + user
+    if prior is None or any(f.startswith("/nomcap/") for f in (previous / "ins/libs.txt").read_text().splitlines()):
+        common += [] if dry else nomcap_mount(so1 / "tt" / "cmd.sh")
+    if prior is not None:
+        for f in RESUME_FILES:
+            link_readonly(previous / f, out / f)
+        for key in ("steps", "limits", "custom_insert", "supplied_plan", "slot_radius_um"):
+            if key in prior:
+                res[key] = prior[key]
+        res["resumed_from"] = str(previous)
+        drv_log = (out / "ins" / "drv.log").read_text()
+    else:
+        libs_all, libs_std = ([], [])
         if not dry:
-            shutil.copytree(so1 / c, d)
-            (d / "session.tcl").write_text(patch_session((so1 / c / "session.tcl").read_text(), c))
-            (d / "cmd.sh").write_text(retarget_cmd((so1 / c / "cmd.sh").read_text(), str(so1 / c), str(d), "hei_dump_%s_%d" % (c, os.getpid())))
-            print("+ bash", d / "cmd.sh", flush=True)
-            procs.append(subprocess.Popen(["bash", str(d / "cmd.sh")], stdout=open(d / "run.log", "w"), stderr=subprocess.STDOUT))
-    if any(p.wait() for p in procs):
-        return finish(3, "endpoint dump failed (dump/*/run.log)")
-    if dry:
-        return finish(0, "dry run")
-    n = merge_endpoints(out / "dump", out / "hold_endpoints.tsv")
-    res["steps"]["negative_hold_endpoints"] = n
-    if custom is not None:
-        shutil.copy(a.plan_file, out / "plan.tsv")
-        res["custom_insert"] = {"tcl": str(custom), "plan": str(Path(a.plan_file).resolve()), "corner": a.insert_corner}
-    elif supplied is not None:
-        (out / "plan.tsv").write_text("# supplied pad table %s\n" % a.plan_file + "".join("%s\t%d\n" % r for r in supplied))
-        res["supplied_plan"] = {"file": str(Path(a.plan_file).resolve()), "allow_port_nets": a.allow_port_nets,
-                                "hb4": sum(n for _p, n in supplied)}
-    elif run([sys.executable, "-I", str(rt / "tools/die_plan/hold_eco_internal.py"), "plan", str(out / "hold_endpoints.tsv"), str(out / "plan.tsv")],
-           out / "plan.log"):
-        return finish(3, "hold_eco_internal.py plan failed (plan.log)")
-    rows = [ln for ln in (out / "plan.tsv").read_text().splitlines() if ln and not ln.startswith("#")]
-    res["steps"]["plan_rows"] = len(rows)
-    if not rows:
-        return finish(2, "no endpoint selected by the plan (nothing to pad)")
-    viol = [] if custom is not None else check_limits(out / "hold_endpoints.tsv", out / "plan.tsv", a.max_worst_ps, a.max_ends, a.min_setup_room_ps)
-    if supplied is not None:                                   # port-start ends are not in the FF-negative table: judge room on the full TT dump
-        sys.path.insert(0, str(HERE))
-        import hold_eco_internal as HEI
-        viol = [v for v in viol if not v.startswith("setup_room ")]
-        if not a.skip_setup_room:
-            viol += supplied_room(out / "dump" / "tt" / "ep_tt.tsv", supplied, a.min_setup_room_ps, HEI.HB4_TT_MAX_PS)
-    res["limits"] = {"max_worst_ps": a.max_worst_ps, "max_ends": a.max_ends, "min_setup_room_ps": a.min_setup_room_ps, "violations": viol}
-    if viol:
-        for v in viol:
-            print("OT_LIMIT", v)
-        return finish(4, "REFUSED by limits: " + "; ".join(viol))
-    link_readonly(routed, out / "in" / "6_final.odb")           # mounted read-only: the routed DB itself is never opened for writing
-    shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
-    (out / "ins" / "drv.tcl").write_text(custom_drv_tcl(custom.name) if custom is not None else drv_tcl(a.slot_radius_um))
-    if custom is not None:
-        sdc = base / (routed.stem + ".sdc")
-        shutil.copy(sdc if sdc.is_file() else kit / "constraint.sdc", out / "ins" / "in.sdc")
-    if a.slot_radius_um is not None:
-        res["slot_radius_um"] = a.slot_radius_um
-    (out / "ins" / "netcheck.tcl").write_text(netcheck_tcl(a.allow_port_nets))
-    (out / "ins" / "obs.tcl").write_text(OBS)
+            libs_all, libs_std = libs_from_receipt(so1 / "tt" / "libraries.json")
+            (out / "ins" / "libs.txt").write_text("\n".join(libs_all) + "\n")
+            if custom is not None and a.insert_corner == "ff":
+                libs_std = libs_from_receipt(so1 / "ff" / "libraries.json")[1]
+            (out / "ins" / "libs_std.txt").write_text("\n".join(libs_std) + "\n")
 
-    # 3. insert, 4. incremental route of the touched nets only
-    common = ["docker", "run", "--rm"] + user + nomcap_mount(so1 / "tt" / "cmd.sh")
-    ins_rc = run(common + ["-v", "%s:/in:ro" % (out / "in"), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit]
-                 + (["-v", "%s:/ins_tcl:ro" % custom.parent] if custom is not None else []) + [
-                     a.image, OPENROAD, "-no_init", "-exit", "/out/drv.tcl"], out / "ins" / "drv.log")
-    if ins_rc:
-        note = route_exit_note(ins_rc, Path("/proc/meminfo").read_text())    # a kill / crash leaves no line in drv.log
-        with open(out / "ins" / "drv.log", "a") as fh:
-            fh.write("\nOT_HEI_INSERT_EXIT %s\n" % note)
-        return finish(3, "insert failed (ins/drv.log): %s" % note)
-    drv_log = (out / "ins" / "drv.log").read_text()
-    net_viol = [ln for ln in drv_log.splitlines() if ln.startswith("OT_LIMIT")]
-    if net_viol:
-        res["limits"]["violations"] = net_viol
-        return finish(4, "REFUSED by limits: " + "; ".join(net_viol))
-    skipped = [ln for ln in drv_log.splitlines() if ln.startswith("OT_HEI skip ")]
-    if skipped:
-        res["limits"]["skipped_ends"] = {"count": len(skipped), "first": skipped[:50]}
-    if supplied is not None and skipped and len(skipped) >= len(supplied):       # nothing at all could be placed
-        res["limits"]["violations"] = skipped
-        return finish(4, "REFUSED: all %d supplied rows were skipped, e.g. %s" % (len(skipped), skipped[0]))
-    if "DRV check_placement OK" not in drv_log:
-        return finish(3, "check_placement did not pass after the insert (ins/drv.log)")
+        # 2. endpoint dump from the sign-off's own sessions (ROUTE-LOSS 11-18: a current sign-off already wrote both tables)
+        procs = []
+        native = (not dry) and native_tables(so1)
+        res["steps"]["endpoint_tables"] = "signoff" if native else "dump"
+        for c in ("ff", "tt"):
+            d = out / "dump" / c
+            if native:
+                d.mkdir(parents=True, exist_ok=True)
+                shutil.copy(so1 / c / ("ep_%s.tsv" % c), d / ("ep_%s.tsv" % c))
+                continue
+            if not dry:
+                shutil.copytree(so1 / c, d)
+                (d / "session.tcl").write_text(patch_session((so1 / c / "session.tcl").read_text(), c))
+                (d / "cmd.sh").write_text(retarget_cmd((so1 / c / "cmd.sh").read_text(), str(so1 / c), str(d), "hei_dump_%s_%d" % (c, os.getpid())))
+                print("+ bash", d / "cmd.sh", flush=True)
+                procs.append(subprocess.Popen(["bash", str(d / "cmd.sh")], stdout=open(d / "run.log", "w"), stderr=subprocess.STDOUT))
+        if any(p.wait() for p in procs):
+            return finish(3, "endpoint dump failed (dump/*/run.log)")
+        if dry:
+            return finish(0, "dry run")
+        n = merge_endpoints(out / "dump", out / "hold_endpoints.tsv")
+        res["steps"]["negative_hold_endpoints"] = n
+        if custom is not None:
+            shutil.copy(a.plan_file, out / "plan.tsv")
+            res["custom_insert"] = {"tcl": str(custom), "plan": str(Path(a.plan_file).resolve()), "corner": a.insert_corner}
+        elif supplied is not None:
+            (out / "plan.tsv").write_text("# supplied pad table %s\n" % a.plan_file + "".join("%s\t%d\n" % r for r in supplied))
+            res["supplied_plan"] = {"file": str(Path(a.plan_file).resolve()), "allow_port_nets": a.allow_port_nets,
+                                    "hb4": sum(n for _p, n in supplied)}
+        elif run([sys.executable, "-I", str(rt / "tools/die_plan/hold_eco_internal.py"), "plan", str(out / "hold_endpoints.tsv"), str(out / "plan.tsv")],
+               out / "plan.log"):
+            return finish(3, "hold_eco_internal.py plan failed (plan.log)")
+        rows = [ln for ln in (out / "plan.tsv").read_text().splitlines() if ln and not ln.startswith("#")]
+        res["steps"]["plan_rows"] = len(rows)
+        if not rows:
+            return finish(2, "no endpoint selected by the plan (nothing to pad)")
+        viol = [] if custom is not None else check_limits(out / "hold_endpoints.tsv", out / "plan.tsv", a.max_worst_ps, a.max_ends, a.min_setup_room_ps)
+        if supplied is not None:                                   # port-start ends are not in the FF-negative table: judge room on the full TT dump
+            sys.path.insert(0, str(HERE))
+            import hold_eco_internal as HEI
+            viol = [v for v in viol if not v.startswith("setup_room ")]
+            if not a.skip_setup_room:
+                viol += supplied_room(out / "dump" / "tt" / "ep_tt.tsv", supplied, a.min_setup_room_ps, HEI.HB4_TT_MAX_PS)
+        res["limits"] = {"max_worst_ps": a.max_worst_ps, "max_ends": a.max_ends, "min_setup_room_ps": a.min_setup_room_ps, "violations": viol}
+        if viol:
+            for v in viol:
+                print("OT_LIMIT", v)
+            return finish(4, "REFUSED by limits: " + "; ".join(viol))
+        link_readonly(routed, out / "in" / "6_final.odb")           # mounted read-only: the routed DB itself is never opened for writing
+        shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
+        (out / "ins" / "drv.tcl").write_text(custom_drv_tcl(custom.name) if custom is not None else drv_tcl(a.slot_radius_um))
+        if custom is not None:
+            sdc = base / (routed.stem + ".sdc")
+            shutil.copy(sdc if sdc.is_file() else kit / "constraint.sdc", out / "ins" / "in.sdc")
+        if a.slot_radius_um is not None:
+            res["slot_radius_um"] = a.slot_radius_um
+        (out / "ins" / "netcheck.tcl").write_text(netcheck_tcl(a.allow_port_nets))
+        (out / "ins" / "obs.tcl").write_text(OBS)
+
+        # 3. insert, 4. incremental route of the touched nets only
+        ins_rc = run(common + ["-v", "%s:/in:ro" % (out / "in"), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit]
+                     + (["-v", "%s:/ins_tcl:ro" % custom.parent] if custom is not None else []) + [
+                         a.image, OPENROAD, "-no_init", "-exit", "/out/drv.tcl"], out / "ins" / "drv.log")
+        if ins_rc:
+            note = route_exit_note(ins_rc, Path("/proc/meminfo").read_text())    # a kill / crash leaves no line in drv.log
+            with open(out / "ins" / "drv.log", "a") as fh:
+                fh.write("\nOT_HEI_INSERT_EXIT %s\n" % note)
+            return finish(3, "insert failed (ins/drv.log): %s" % note)
+        drv_log = (out / "ins" / "drv.log").read_text()
+        net_viol = [ln for ln in drv_log.splitlines() if ln.startswith("OT_LIMIT")]
+        if net_viol:
+            res["limits"]["violations"] = net_viol
+            return finish(4, "REFUSED by limits: " + "; ".join(net_viol))
+        skipped = [ln for ln in drv_log.splitlines() if ln.startswith("OT_HEI skip ")]
+        if skipped:
+            res["limits"]["skipped_ends"] = {"count": len(skipped), "first": skipped[:50]}
+        if supplied is not None and skipped and len(skipped) >= len(supplied):       # nothing at all could be placed
+            res["limits"]["violations"] = skipped
+            return finish(4, "REFUSED: all %d supplied rows were skipped, e.g. %s" % (len(skipped), skipped[0]))
+        if "DRV check_placement OK" not in drv_log:
+            return finish(3, "check_placement did not pass after the insert (ins/drv.log)")
+    inserted = out / "INSERTED.json"
+    pending = inserted.with_suffix(".tmp")
+    pending.write_text(json.dumps(res, indent=1) + "\n")
+    pending.replace(inserted)
     (out / "ins" / "route").mkdir(exist_ok=True)
     env = ["-e", "OT_HEI_IN=/out/ins.odb", "-e", "OT_HEI_CELLS=/out/hold_eco_internal_cells.tsv", "-e", "OT_HEI_OUT=/out/route",
            "-e", "OT_HEI_LIBS=/out/libs.txt", "-e", "OT_HEI_PG_DIR=/work", "-e", "OT_HEI_THREADS=%d" % a.threads]
@@ -600,9 +659,16 @@ def main(argv=None):
     if top:
         env += ["-e", "OT_HEI_MAX_LAYER=" + top]
     extra = []
+    checkpoint = grt_checkpoint(previous) if previous is not None else None
+    restart = []
+    if checkpoint is not None:
+        restart = ["-v", "%s:/resume:ro" % checkpoint, "-e", "OT_HEI_GRT_IN=/resume/hei_grt.odb"]
+        res["resumed_stage"] = "detail_route"
+    elif previous is not None:
+        res["resumed_stage"] = "global_route"
     for _ in range(2):          # a second pass only for DRT-0206: the nets it names are ripped and routed again
         route_rc = run(common + ["--name", eco_container(a.name, os.getpid()), "-v", "%s:/out" % (out / "ins"), "-v", "%s:/ro:ro" % ro, "-v", "%s:/work:ro" % kit] + env
-                       + (["-e", "OT_HEI_EXTRA_NETS=" + " ".join("{%s}" % n for n in extra)] if extra else [])
+                       + (["-e", "OT_HEI_EXTRA_NETS=" + " ".join("{%s}" % n for n in extra)] if extra else restart)
                        + [a.image, OPENROAD, "-no_init", "-exit", "/ro/hold_eco_internal_route.tcl"], out / "ins" / "route.log")
         broken = broken_nets((out / "ins" / "route.log").read_text(errors="replace"))
         if extra or not broken:
@@ -615,7 +681,7 @@ def main(argv=None):
     with open(out / "ins" / "route.log", "a") as fh:
         fh.write("\nOT_HEI_ROUTE_EXIT %s\n" % note)
     routed2 = out / "ins" / "route" / "hei_routed.odb"
-    if not routed2.is_file() or "OT_HEI_ROUTE_DONE" not in (out / "ins" / "route.log").read_text():
+    if route_rc or not routed2.is_file() or "OT_HEI_ROUTE_DONE" not in (out / "ins" / "route.log").read_text():
         return finish(3, "incremental route failed (ins/route.log)")
 
     def obstructions(odb_dir, odb_name):

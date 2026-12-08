@@ -9,7 +9,9 @@ foreach v {OT_HEI_IN OT_HEI_CELLS OT_HEI_OUT OT_HEI_LIBS} { if {![info exists ::
 set fh [open $::env(OT_HEI_LIBS) r]
 foreach f [split [read $fh] \n] { if {$f ne ""} { read_liberty $f } }
 close $fh
-read_db $::env(OT_HEI_IN)
+set resume [info exists ::env(OT_HEI_GRT_IN)]
+set input [expr {$resume ? $::env(OT_HEI_GRT_IN) : $::env(OT_HEI_IN)}]
+read_db $input
 set blk [ord::get_db_block]
 set_thread_count [expr {[info exists ::env(OT_HEI_THREADS)] ? $::env(OT_HEI_THREADS) : 4}]
 # top routing layer = the highest routing layer that has a track structure in this DB (a hard-core kit has no M8 tracks:
@@ -35,6 +37,23 @@ if {[info exists ::env(OT_HEI_MAX_LAYER)] && $::env(OT_HEI_MAX_LAYER) ne ""} {
 }
 set_routing_layers -signal M2-$hei_top -clock M2-$hei_top
 set_global_routing_layer_adjustment M2-$hei_top 0.25
+set out $::env(OT_HEI_OUT)
+if {$resume} {
+  set selected_file [file join [file dirname $input] selected_nets.txt]
+  file copy $selected_file $out/selected_nets.txt
+  set fh [open $out/selected_nets.txt r]
+  set resumed_nets [split [string trim [read $fh]] "\n"]
+  close $fh
+  foreach name $resumed_nets {
+    set net [$blk findNet $name]
+    if {$net eq "NULL" || ![llength [$net getGuides]]} { error "OT_HEI_ROUTE no saved guide for $name" }
+  }
+  puts "OT_HEI_ROUTE resuming detail route of [llength $resumed_nets] nets from $input"
+  ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
+  write_db $out/hei_routed.odb
+  puts "OT_HEI_ROUTE_DONE nets [llength $resumed_nets]"
+  exit
+}
 set fh [open $::env(OT_HEI_CELLS) r]; set names {}
 foreach ln [lrange [split [read $fh] \n] 1 end] { if {$ln ne ""} { lappend names [lindex [split $ln \t] 2] } }
 close $fh
@@ -56,7 +75,6 @@ if {[info exists ::env(OT_HEI_EXTRA_NETS)]} {
     dict set selected $name $net
   }
 }
-set out $::env(OT_HEI_OUT)
 set f [open $out/selected_nets.txt w]; set deleted 0
 dict for {name net} $selected {
   puts $f $name

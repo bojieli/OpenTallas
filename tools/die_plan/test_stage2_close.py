@@ -523,6 +523,45 @@ def test_killed_route_is_retried_after_memory_is_back(tmp_path, monkeypatch):
     assert rc == 3 and calls == ["e2"]
 
 
+def test_killed_route_reuses_the_legal_insert_and_saved_guides(tmp_path, monkeypatch):
+    import json
+
+    calls = []
+    base, kit = tmp_path / "base", tmp_path / "kit"
+    base.mkdir()
+    kit.mkdir()
+    routed = base / "6_final.odb"
+    routed.write_text("input")
+    out = tmp_path / "eco"
+
+    def fake_once(_kit, _base, name, so, child, threads, plan, insert_tcl=None, resume_from=None):
+        calls.append(resume_from)
+        (child / "in").mkdir(parents=True)
+        (child / "ins/route").mkdir(parents=True)
+        (child / "ins/route.log").write_text("OT_HEI_ROUTE_EXIT rc 137 SIGKILL\n")
+        if resume_from is None:
+            (child / "in/6_final.odb").hardlink_to(routed)
+            for f in S2.HR.RESUME_FILES[1:]:
+                (child / f).write_text("DRV check_placement OK")
+            (child / "ins/route/hei_grt.odb").write_text("saved global route")
+            (child / "ins/route/selected_nets.txt").write_text("data_net\n")
+            (child / "INSERTED.json").write_text(json.dumps(
+                dict(base=str(base), kit=str(kit), routed=str(routed), name=name)))
+        else:
+            assert resume_from == out
+        return 3, {"why": "incremental route failed (ins/route.log)"}
+
+    monkeypatch.setattr(S2, "eco_once", fake_once)
+    monkeypatch.setattr(S2, "wait_for_memory", lambda need_gb: 0)
+    S2.eco(kit, base, "design", tmp_path, out, 4, tmp_path / "plan")
+    assert calls == [None, out, out]
+
+    replacement = base / "replacement.odb"
+    replacement.write_text("different input")
+    replacement.replace(routed)
+    assert S2.HR.route_checkpoint(out, base, kit, "design", routed) is None
+
+
 def test_wait_for_memory_holds_until_the_host_has_it():
     seq = iter([10.0, 30.0, 80.0])
     slept = []
@@ -537,6 +576,8 @@ def test_route_exit_note_names_the_kill_and_keeps_it_retryable(tmp_path):
     (tmp_path / "ins").mkdir()
     (tmp_path / "ins" / "route.log").write_text("Completing 30%%\nOT_HEI_ROUTE_EXIT %s\n" % note)
     assert S2.killed_route(dict(why="incremental route failed (ins/route.log)"), tmp_path)
+    (tmp_path / "ins" / "route.log").write_text("OT_HEI_ROUTE_EXIT rc 139 SIGSEGV\n")
+    assert not S2.killed_route(dict(why="incremental route failed (ins/route.log)"), tmp_path)
 
 
 def test_scan_requeues_only_a_killed_route(tmp_path):
