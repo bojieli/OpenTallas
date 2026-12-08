@@ -193,6 +193,24 @@ STEP_THREADS = [(r"detail_route|drt\.tcl|hold_eco_internal_route|resume-child-dr
                 (r"global_route|global_place|grt|cts\.tcl", 2)]
 
 
+# REAL THREADS (OWNER 12-07 "cap counts real threads"; epyc14 held 75 jobs paused at load 141 on a 192 cap because 16-thread routes were counted
+# as 16 while using fewer): a running job counts its measured peak cores of the last CORE_SAMPLES ticks.  Under oversubscription (load near the
+# cap) measured cores read low, so the declared estimate stands.
+CORE_SAMPLES, CORE_HIST = 6, {}
+
+
+def real_threads(key, cores, estimate, claimed, load, cap, frozen):
+    if frozen or cores is None:
+        CORE_HIST.pop(key, None)
+        return estimate
+    h = CORE_HIST.setdefault(key, [])
+    h.append(cores)
+    del h[:-CORE_SAMPLES]
+    if len(h) < 3 or load >= 0.9 * cap:
+        return estimate
+    return max(1, min(max(claimed, 1), int(max(h) + 0.99)))
+
+
 def step_threads(now, claimed, cores=None):
     n = 1
     for pat, t in STEP_THREADS:
@@ -413,7 +431,8 @@ def inventory(prev_cpu):
                  frozen=any("frozen 1" in rd(d + "/cgroup.events") for d in j["cgs"]),
                  die=False)
         j["claimed"] = max(j["declared"], j["cthreads"]) or 1
-        j["threads"] = step_threads(j.get("now", ""), j["claimed"], cores)
+        j["threads"] = real_threads(k, cores, step_threads(j.get("now", ""), j["claimed"], cores), j["claimed"], os.getloadavg()[0],
+                                    int(conf()["factor"] * (os.cpu_count() or 96)), j["frozen"] or bool(j["paused_c"]))
         j["text"], j["cmd"] = scrub(j["text"]), scrub(j["cmd"])
         cur = j.get("now") or j["text"]
         j["stage"] = stage_rank(cur)
