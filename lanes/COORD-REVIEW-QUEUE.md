@@ -99147,3 +99147,22 @@ FAILED [AUTOPILOT e71bc8d0f61d] 2026-12-07 18:23:09 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 18:24 PST DIED [KV-PV] ot-run otrun-tolerant-swine-1485214 on tolerant-swine: rc=78 after 0 s, ended 18:24:18, log /srv/opentallas-scratch2/claude/KV-PV/spec/kv3_pv_v4ne/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor- | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: FAIRSHARE-MEM 44 GB available at 2026-12-07 18:15:49: no NEW job
 - 2026-12-07 18:24 PST [S81-DISPATCH cong] intel2 ot_s81sl_leaf__t59 attempt_10: class=OTHER-FAIL[FAIL_route make exit 137 (see run_route.log)] row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t59.attempt_10.intel2.1796696615
 - 2026-12-07 18:24 PST DIED [KV-PV] ot-run otrun-tolerant-swine-1490661 on tolerant-swine: rc=78 after 0 s, ended 18:24:29, log /srv/opentallas-scratch2/claude/KV-PV/spec/kv3_pv_v6e/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1 | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: FAIRSHARE-MEM 44 GB available at 2026-12-07 18:15:49: no NEW job
+- 2026-12-07 18:24 PST DIED [KV-PV] ot-run otrun-tolerant-swine-1492618 on tolerant-swine: rc=78 after 0 s, ended 18:24:32, log /srv/opentallas-scratch2/claude/KV-PV/spec/kv3_pv_v5/kit_topology.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1 | class=NOT-RUN cause=NOT-RUN every requested host is held (epyc13: FAIRSHARE-MEM 44 GB available at 2026-12-07 18:15:49: no NEW job
+- 2026-12-07 18:24 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t37 attempt_7: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t37.attempt_7.epyc7.1796696201
+- 2026-12-07 18:25 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t55 attempt_3: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t55.attempt_3.epyc7.1796696060
+- 2026-12-07 18:25 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t70 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t70.attempt_4.epyc7.1796696012
+- 2026-12-07 18:25 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t1 attempt_5: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t1.attempt_5.epyc8.1796696225
+- 2026-12-07 18:25 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t43 attempt_3: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t43.attempt_3.epyc8.1796696683
+- 2026-12-07 18:25 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t56 attempt_3: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t56.attempt_3.epyc8.1796696342
+- 2026-12-07 18:25 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t74 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t74.attempt_4.epyc8.1796696026
+- 2026-12-07 18:25 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t36 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t36.attempt_4.epyc9.1796696421
+- 2026-12-07 18:25 PST [S81-DISPATCH cong] epyc9 ot_s81sl_leaf__t67 attempt_4: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t67.attempt_4.epyc9.1796696421
+# UNIT-FAIL 2026-12-07 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: queue-view.service
+epyc7: ok
+epyc8: explorer-count-watch.service,explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+- 2026-12-07T18:25:09-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
