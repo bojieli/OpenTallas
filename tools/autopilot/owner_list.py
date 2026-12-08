@@ -13,7 +13,6 @@ from pathlib import Path
 PAIR = re.compile(r"(?:\b\d|owner)\s+([A-Z][A-Z0-9-]+)(?:\s*\([^)]*\))?\s+(a[0-9a-f]{16})\b")
 DIES = {"S81-COLUMNS": "S81", "S81-BLOCKS": "S81", "KV": "KV", "QC": "QC", "HEAD-BLOCK": "HEAD", "DIE-ASSEMBLY": "ALL",
         "STACK-TOOLS": "ALL", "FLEET": "ALL", "AUTO-CLOSE2": "ALL"}
-COLUMN = re.compile(r"^(col_h\d|ot_s81_spine|ot_s81_bftile|ot_s81_bfwing)")
 
 
 def parse(text):
@@ -22,19 +21,23 @@ def parse(text):
     return PAIR.findall(lines[-1]) if lines else []
 
 
+# FIX-LEDGER F40 12-08: the lane that holds each family now (die, unit prefix, lane); first match wins.  The lane names of the 12-07
+# owner list (S81-COLUMNS, S81-BLOCKS, KV, QC, AUTO-CLOSE2) have no live lane.
+FAMILY = (("S81", ("ot_s81_spine", "ot_s81_bftile"), "AUTO-CLOSE"), ("S81", ("col_h", "ot_s81_bfwing"), "COL-CREDIT"),
+          ("S81", ("serdes",), "S81-SERDES"), ("S81", ("dsdv_",), "S81-DSDV"), ("S81", ("ot_s81sl_leaf", "ot_s81sl_kv_leaf"), "S81-WIDEN-BIND"),
+          ("S81", ("",), "S81-SVC"), ("HEAD", ("",), "HEAD-BLOCK"), ("KV", ("kv3_pc",), "KV-PC"), ("KV", ("kv3_pv",), "KV-PV"),
+          ("KV", ("kv3_hg_", "kv3_hg#"), "KV-AREA"), ("KV", ("",), "KV-DISPATCH"),
+          ("QC", ("coll_", "cbf_q01_s2", "cbx_q10"), "ATTEND"), ("QC", ("sle_st", "slw_st"), "QC-STAGE"),
+          ("QC", ("sle_su_c", "sle_hc", "slw_hc", "cb"), "QC-PLACE"), ("QC", ("",), "ATTEND"), ("HBM", ("",), "PARKED-HBM"))
+
+
 def owner_of(die, unit):
-    if die == "S81":                                   # OWNER 12-07 17:00 / 17:05 split
-        if unit.startswith(("ot_s81_spine", "ot_s81_bftile")):
-            return "AUTO-CLOSE2"
-        if COLUMN.match(unit):
-            return "S81-COLUMNS"
-        for pat, lane in (("serdes", "S81-SERDES"), ("dsdv_", "S81-DSDV"), ("ot_s81sl_leaf", "S81-BLOCKS"), ("ot_s81sl_kv_leaf", "S81-BLOCKS")):
-            if unit.startswith(pat):
-                return lane
-        return "S81-SVC"
-    if die == "KV" and unit.startswith("kv3_pc"):
-        return "KV-PC"
-    return {"HEAD": "HEAD-BLOCK", "QC": "QC", "KV": "KV", "HBM": "PARKED-HBM"}.get(die, "FLEET")
+    if die == "KV" and unit == "kv3_hg":
+        return "KV-AREA"
+    for d, prefixes, lane in FAMILY:
+        if d == die and unit.startswith(prefixes):
+            return lane
+    return "FLEET"
 
 
 def live_lanes(owners, stamp):
