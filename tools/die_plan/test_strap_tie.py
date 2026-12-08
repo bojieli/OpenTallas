@@ -36,13 +36,13 @@ END blk
 """
 
 
-def kit(tmp_path, orient="R0"):
+def kit(tmp_path, orient="R0", value="2'b01"):
     (tmp_path / "kit/grt").mkdir(parents=True)
     (tmp_path / "views/blk").mkdir(parents=True)
     (tmp_path / "views/blk/blk.lef").write_text(LEF)
     (tmp_path / "kit/grt/grt.tcl").write_text(f"ot_place u0 100.0 200.0 {orient}\n")
     (tmp_path / "kit/grt/route.v").write_text("  blk u0 (.a(b));\n")
-    (tmp_path / "v.json").write_text(json.dumps({"blk": {"u0": {"strap_k": "2'b01"}}}))
+    (tmp_path / "v.json").write_text(json.dumps({"blk": {"u0": {"strap_k": value}}}))
     T.main(["plan", "--kit", str(tmp_path / "kit"), "--views", str(tmp_path / "views"), "--values",
             str(tmp_path / "v.json"), "--out", str(tmp_path / "t.json"), "--jobs", "1"])
     return json.loads((tmp_path / "t.json").read_text())
@@ -114,3 +114,11 @@ def test_a_one_bit_strap_x0_is_also_the_die_pin_x():
     import strap_tie as T
     assert T.die_pin_names("strap_cland_use_0[0]") == ("strap_cland_use_0[0]", "strap_cland_use_0")
     assert T.die_pin_names("strap_k[1]") == ("strap_k[1]",)
+
+
+def test_json_integer_and_sized_literal_plan_identical_physical_ties(tmp_path):
+    old = kit(tmp_path / "sized", "MX", "2'b01")
+    integer = kit(tmp_path / "integer", "MX", 1)
+    assert integer == old and integer["stats"]["tied"] == 2
+    for invalid in (-1, True, 1.5, "2'b02"):
+        assert T.bit_of({"strap_k": invalid}, "strap_k[1]") is None
