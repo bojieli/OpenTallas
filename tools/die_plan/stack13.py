@@ -32,6 +32,17 @@ THICK_RC = ("6.11000E-05", "2.00000E-01")                                       
 VIA_R = {"V9": "6.30000E-03", "V10": "4.00000E-03", "V11": "1.00000E-03", "V12": "5.00000E-04"}
 STACK_Y_PITCH, STACK_Y_OFF, STACK_H, TAP_HALF = 4.32, 2.16, 0.20, 0.20             # um
 STACK_Y_EDGE = 4.411          # DIE-ASSEMBLY 12-07: no PG stack site closer than this to the block's S / N edge
+PG_V4_BAR = "OT_PG_V4_M5_120"
+PG_V4_BAR_LEF = f"""VIA {PG_V4_BAR}
+  LAYER M4 ;
+ RECT -0.072 -0.012 0.072 0.012 ;
+  LAYER V4 ;
+ RECT -0.060 -0.012 0.060 0.012 ;
+  LAYER M5 ;
+ RECT -0.060 -0.024 0.060 0.024 ;
+END {PG_V4_BAR}
+
+"""
 ASSUMPTIONS = [
     "No foundry or ASAP7 rule, RC or GDS layer exists above M9; every value below is invented for academic validation.",
     "M10 (H), M11 (V): pitch 124 nm, width 62, spacing 62 (OWNER: coarser pitch per the TSMC table), M8 / M9 rule shapes otherwise; "
@@ -95,7 +106,7 @@ def build_lef(base):
     i = s.index("VIA VIA9Pad Default")
     hdr = "# ASAP7 + 4 ADDED LAYERS (%s, tools/die_plan/stack13.py).  NOT the ASAP7 PDK; opt-in per kit.\n" % VERSION
     hdr += "".join("# ASSUMPTION: %s\n" % a for a in ASSUMPTIONS)
-    return hdr + s[:i] + vias + s[i:]
+    return hdr + s[:i] + vias + PG_V4_BAR_LEF + s[i:]
 
 
 # ------------------------------------------------------------------------------------------------------- layer map, DRC
@@ -443,6 +454,18 @@ def _rewrite(p, new, ref):
     os.utime(p, (st.st_atime, st.st_mtime))
 
 
+def pg_v4_bar(pdn):
+    """Use a full-width V4 cut on the stock 120 nm M5 power stripes."""
+    widths = re.findall(r"(?m)^add_pdn_stripe -grid \{top\} -layer \{M5\} -width \{([^{}]+)\}", pdn)
+    if widths != ["0.12"]:
+        return pdn
+    # M5 is vertical. A 120 nm bar spanning its width satisfies V4.M5.AUX.2.
+    # Limit the fixed via to the stock top stack and M4 macro connections.
+    stock = (r"(?m)^(add_pdn_connect -grid \{top\} -layers \{M2 M5\}|"
+             r"add_pdn_connect -grid \{(?:core_pg_M4|core_macros|macro)\} -layers \{M4 M5\})$")
+    return re.sub(stock, lambda m: f"{m[0]} -fixed_vias {{{PG_V4_BAR}}}", pdn)
+
+
 def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):
     """pins: the die-plan pin records, for a generator that has not written plan_pins.json yet"""
     kit, files = Path(kit), Path(files)
@@ -479,6 +502,7 @@ def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):
     rc = re.sub(r"(?m)^# LAYERS-M10M11[^\n]*\n|^set_layer_rc -layer M1[0-3] [^\n]*\n|^set_layer_rc -via V1[0-2] [^\n]*\n", "", rc)
     _rewrite(rcf, rc + rc_lines(), ref)
     pdn, removed = strip_die_reservation((kit / "pdn.tcl").read_text())
+    pdn = pg_v4_bar(pdn)
     taps = list(taps)
     taps += [p for p in clock_pin_points(kit, pins) if not any(abs(p[0] - a) < 0.21 and abs(p[1] - b) < 0.21 for a, b in taps)]
     resets = [p for p in reset_pin_points(kit, pins) if p not in taps]
@@ -495,7 +519,7 @@ def patch(kit, taps, max_layer=DEFAULT_MAX, files=FILES, pins=None):
             os.replace(f, f.with_name(f.name + ".superseded"))
     check_no_fine_80nm(kit)
     rec = dict(version=VERSION, max_routing_layer=max_layer, die_reservation_removed=removed, clock_taps=len(taps) - len(resets),
-               reset_pin_pads=len(resets), taps=taps,
+               reset_pin_pads=len(resets), taps=taps, pg_v4_bar=PG_V4_BAR in pdn,
                files=man["sha256"], assumptions=ASSUMPTIONS)
     (kit / "stack13_kit.json").write_text(json.dumps(rec, indent=1) + "\n")
     return rec

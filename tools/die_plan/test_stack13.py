@@ -185,3 +185,25 @@ def test_pads_come_from_the_pin_records_and_a_kit_without_them_is_refused(tmp_pa
         S.patch(tmp_path, [(1.0, 1.0)], files=F)
     gen = (Path(S.__file__).with_name("gen_phys.py")).read_text()
     assert "pins=planned_pins)" in gen
+
+
+def test_stock_m5_pdn_uses_the_nondefault_full_width_v4_bar(tmp_path):
+    k = make_kit(tmp_path)
+    before = ((k / "pdn.tcl").read_text()
+              + "add_pdn_stripe -grid {top} -layer {M5} -width {0.12} -spacing {0.072} -pitch {4.32} -offset {2.064}\n"
+              + "add_pdn_connect -grid {top} -layers {M2 M5}\n"
+              + "add_pdn_connect -grid {core_pg_M4} -layers {M4 M5}\n"
+              + "add_pdn_connect -grid {other} -layers {M4 M5}\n")
+    (k / "pdn.tcl").write_text(before)
+    receipt = S.patch(k, [])
+    assert receipt["pg_v4_bar"]
+    after = (k / "pdn.tcl").read_text()
+    assert "add_pdn_connect -grid {top} -layers {M2 M5} -fixed_vias {OT_PG_V4_M5_120}" in after
+    assert "add_pdn_connect -grid {core_pg_M4} -layers {M4 M5} -fixed_vias {OT_PG_V4_M5_120}" in after
+    assert "add_pdn_connect -grid {other} -layers {M4 M5}\n" in after
+    assert S.pg_v4_bar(after) == after
+    narrow = before.replace("-width {0.12}", "-width {0.048}")
+    assert S.pg_v4_bar(narrow) == narrow
+    via = (k / "stack13.lef").read_text()
+    assert S.PG_V4_BAR_LEF in via
+    assert "VIA OT_PG_V4_M5_120 Default" not in via
