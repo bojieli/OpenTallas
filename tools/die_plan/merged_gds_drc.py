@@ -148,7 +148,8 @@ PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec
                      "d3d07428f75a4f6a38e72b87a0f5ad235227993a72f314c63ccbec06db60bd01",
                      "d186083469c4adb11bd45b1aca7109b26a80959a8856e82d790627dfd91b06d2",
                      "617d58828a291aa6c05edf57380777e992f7b3b2dc6579e5d1030ee4a21c4ba9",
-                     "daa497b4dce562805adc64c406a86d52ee17e296c85f6b05e6457d914ba9e785"}     # before MDRC-CORES 12-08 (stack .lyt)
+                     "daa497b4dce562805adc64c406a86d52ee17e296c85f6b05e6457d914ba9e785",
+                     "9669a1b17c0d51b9b3b57bcdfc527b7f016883048be5bc1c0c1dab0385042a5e"}     # before MDRC-CORES 12-08 (window jobs by memory)
 
 
 def tool_sha256():
@@ -449,7 +450,7 @@ def build_script(a, cores, P):
         lines.append("awk -f %s/beol.awk %s > %s/beol.lydrc" % (O, stack_inputs(a.out, O)[0], O))
         lines.append(deck_pin_line(O))
         deck = "%s/beol.lydrc" % O
-    lines += window_lines(O, P["tool"], deck, jobs=int(os.environ.get("OT_MDRC_JOBS") or 6))     # same verdict, more windows at once
+    lines += window_lines(O, P["tool"], deck, jobs=window_jobs(getattr(a, "mem_gb", 0)))     # same verdict, more windows at once
     if getattr(a, "hier", False):          # report only: the deep-mode full-chip run under-reports and never gates
         for g in ("merged", "parent_only", "macros_only"):
             lines.append("( klayout -b -r %s -rd in_gds=%s/%s.gds -rd report_file=%s/%s.lyrdb > %s/drc_%s.log 2>&1"
@@ -467,6 +468,15 @@ def deck_pin_line(O):
     """bash: abort (rc 5) unless the generated BEOL deck is the pinned calibration deck"""
     return ("{ %s; } > %s/deck_pin.log 2>&1 || { echo DECK_SHA_MISMATCH; exit 5; }"
             % (" || ".join("echo '%s  %s/beol.lydrc' | sha256sum -c -" % (h, O) for h in DECK_PINS), O))
+
+
+GB_PER_WINDOW = 16          # one flat window deck peaks near 15 GB on a large parent
+
+
+def window_jobs(mem_gb):
+    """windows in parallel: OT_MDRC_JOBS (default 6), never more than the container memory holds (8 in 80 GB killed 10 decks, rc 123)"""
+    want = int(os.environ.get("OT_MDRC_JOBS") or 6)
+    return max(1, min(want, mem_gb // GB_PER_WINDOW)) if mem_gb else want
 
 
 def window_lines(O, tool, deck, jobs=6):

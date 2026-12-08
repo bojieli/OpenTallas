@@ -116,3 +116,11 @@ def test_wire_on_internal_metal_of_the_port_net_is_connected():
     c = L.Landing([], real)
     c.feed("M4", (500, 700, 900, 724), "n", "SIGNAL")
     assert c.result()["opens"] == 0
+
+
+def test_parallel_windows_fit_the_container(monkeypatch):
+    import merged_gds_drc as M
+    monkeypatch.setenv("OT_MDRC_JOBS", "8")
+    assert [M.window_jobs(g) for g in (80, 64, 8, 0)] == [5, 4, 1, 8]
+    monkeypatch.delenv("OT_MDRC_JOBS")
+    assert M.window_jobs(128) == 6
