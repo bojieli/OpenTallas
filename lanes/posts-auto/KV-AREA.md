@@ -73,3 +73,4 @@
 - 2026-12-08 06:46 PST DIED [KV-AREA] ot-push-main otpush-civil-redfish-1144368 on civil-redfish: rc=3 after 9 s, ended 14:46:27, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
 - 2026-12-08 06:48 PST DONE [KV-AREA] ot-push-main otpush-civil-redfish-1162212 on civil-redfish: rc=0 after 36 s, ended 14:48:07, log none, cmd: ot-push-main 
 - 2026-12-08 06:48 PST DIED [KV-AREA] ot-push-main otpush-renewed-glider-1462026 on renewed-glider: rc=3 after 8 s, ended 14:48:24, log /srv/opentallas-scratch2/claude/KV-AREA/hgiland/push.out, cmd: ot-push-main  | class=PUSH-CONFLICT cause=REBASE CONFLICT on main 46d4b9be58b in: | ot-push-main: rc 3: REBASE CONFLICT on main 46d4b9be58b in:
+- 2026-12-08 06:49 PST DONE [KV-AREA] ot-push-main otpush-tolerant-swine-4154012 on tolerant-swine: rc=0 after 1147 s, ended 06:49:18, log /srv/opentallas-scratch2/claude/KV-AREA/rst/push.out, cmd: ot-push-main 
