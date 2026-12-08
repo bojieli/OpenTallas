@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""die_pg_stack13: die power grid of a stitched die ODB on ASAP7 + 4 added layers (tools/die_plan/stack13.py; OWNER 12-08:
+die PG / clock / reset on the thick pair M12-M13).  Successor of die_pg_stack14.py; defaults are assumed.
+
+  stripes   M12 horizontal, one net per row, centres y = 2.16 + 4.32 k (the block pad rows; VDD on even k), width w12;
+            M13 vertical, centres x = x0_13 + half13 k, width w13, nets alternate (VDD first); block terminals on M13.
+  vias      M12-M13 cut array at every same-net crossing.
+  contacts  for every block M7 supply pin rectangle and every M12 stripe of its net whose pad row lies inside the block
+            (4.411 um off the S / N edges): one via stack M7 -> M12 through the reserved pad (M8..M11, strap width x
+            0.20 um).  The stack ends on the lower thick layer, so no M13 stripe is in its way.  Each block supply ITerm
+            is connected to its die net (without it the power-grid check sees floating pads).
+  proof     the same fail-closed block-metal proof as die_pg_stack14: PG_BLOCKED (slide) / PG_BLOCK_METAL (skip) lists,
+            PG_NAME_MAP; the run exits 1 unless every block instance has a list and a contact (PG_ALLOW_UNLISTED=1 keeps
+            exit 0, the verdict stays FAIL).  PG_PLAN: power domains.  PG_K: contact thinning (default 4).
+NOT done: IR / EM, die-level standard cells, die clock and reset (die_stack13_grt.py).
+  PG_IN=die.odb PG_OUT=die_pg.odb PG_STATS=s.json [PG_BLOCKED=b.json] openroad -no_init -python -exit die_pg_stack13.py
+Everything above build() is pure geometry in dbu, importable without odb (test_stack13_die.py)."""
+import bisect
+import collections
+import json
+import os
+import sys
+
+sys.path.insert(0, os.environ.get("PG_TOOLS") or os.path.dirname(os.path.abspath(globals().get("__file__", sys.argv[0]))))
+from die_pg_stack14 import (DBU, EDGE, NETS, PAD_H, PAD_W, ROW, blocked_of, m13_stripes, m14_rows, metal_proof, net_at,
+                            place_rect, plan_domains, slide, snap_domains, stripe_pieces, thin)
+
+SCHEMA = "opentallas.die_pg_stack13.v1"
+DEFAULTS = dict(w12=1080, w13=1800, half13=21600, x0_13=10800)
+PAD_LAYERS = ("M8", "M9", "M10", "M11")
+PAIR_VIAS = ("VIA78", "VIA89", "VIAM9_M10")      # two each, side by side
+ONE_VIAS = ("VIAM10_M11", "VIAM11_M12")          # one each: the 62 / 180 nm cuts do not fit twice in the pad
+CUT_PITCH_1213 = 700                             # M12-M13 cuts: 360 nm, spacing 340
+
+
+def contacts13(pin, net, inst_y0, inst_y1, rows, metal=(), blocked_y=(), w12=DEFAULTS["w12"], domains=()):
+    """one block M7 supply pin rect (die frame) -> ([(x, y)], {reason: count})"""
+    x0, y0, x1, y1 = pin
+    x = (x0 + x1) // 2
+    got, why = [], collections.Counter()
+    ys = [r[0] for r in rows]
+    first = bisect.bisect_left(ys, y0 + PAD_H // 2)
+    for k, (y, n) in enumerate(rows[first:bisect.bisect_right(ys, y1 - PAD_H // 2)], first):
+        if domains:
+            n = net_at(k, n, x, y, domains)
+        if n != net or y - inst_y0 < EDGE or inst_y1 - y < EDGE:
+            continue
+        if blocked_y:
+            moved = slide(y, blocked_y, w12 // 2 - PAD_H // 2)
+            if moved is None:
+                why["no_free_y"] += 1
+                continue
+            why["slid"] += moved != y
+            y = moved
+        pad = (x - PAD_W // 2, y - PAD_H // 2, x + PAD_W // 2, y + PAD_H // 2)
+        if any(a < pad[2] and c > pad[0] and b < pad[3] and d > pad[1] for a, b, c, d in metal):
+            why["block_metal"] += 1
+            continue
+        got.append((x, y))
+    return got, why
+
+
+def build(env=os.environ):
+    import odb
+    db = odb.dbDatabase.create()
+    odb.read_db(db, env["PG_IN"])
+    block, tech = db.getChip().getBlock(), db.getTech()
+    p = {k: int(env.get("PG_" + k.upper(), v)) for k, v in DEFAULTS.items()}
+    die = block.getDieArea()
+    W, H = die.xMax(), die.yMax()
+    layer = {n: tech.findLayer(n) for n in PAD_LAYERS + ("M7", "M12", "M13")}
+    vias = {n: tech.findVia(n) for n in PAIR_VIAS + ONE_VIAS + ("VIAM12_M13",)}
+    missing = [n for n, v in list(layer.items()) + list(vias.items()) if v is None]
+    if missing:
+        raise SystemExit("die_pg_stack13: database is not on the stack13 tech LEF, missing %s" % missing)
+    if tech.findLayer("M14") is not None:
+        raise SystemExit("die_pg_stack13: this is a 14-layer database")
+    rows, s13 = m14_rows(H, p["w12"]), m13_stripes(W, p["w13"], p["half13"], p["x0_13"])
+    metal = json.load(open(env["PG_BLOCK_METAL"])) if env.get("PG_BLOCK_METAL") else {}
+    blk = json.load(open(env["PG_BLOCKED"])) if env.get("PG_BLOCKED") else {}
+    names = json.load(open(env["PG_NAME_MAP"])) if env.get("PG_NAME_MAP") else {}
+    K = max(1, int(env.get("PG_K", 4)))
+    domains = snap_domains(plan_domains(json.load(open(env["PG_PLAN"]))) if env.get("PG_PLAN") else [], W, H)
+    dnets = sorted({n for n, _r in domains})
+    allnets = NETS + tuple(dnets)
+    wires, pins, nets = {}, {}, {}
+    for name in allnets:
+        net = block.findNet(name) or odb.dbNet.create(block, name)
+        net.setSpecial()
+        net.setSigType("GROUND" if name == "VSS" else "POWER")
+        nets[name] = net
+        wires[name] = odb.dbSWire.create(net, "ROUTED")
+        bt = block.findBTerm(name) or odb.dbBTerm.create(net, name)
+        bt.setSigType("GROUND" if name == "VSS" else "POWER")
+        bt.setSpecial()
+        pins[name] = odb.dbBPin.create(bt)
+        pins[name].setPlacementStatus("FIRM")
+
+    def box(net, lay, a, b, c, d):
+        odb.dbSBox_create(wires[net], layer[lay], a, b, c, d, "STRIPE")
+
+    def via(net, v, x, y):
+        odb.dbSBox_create(wires[net], vias[v], x, y, "STRIPE")
+    for k, (y, n) in enumerate(rows):
+        for a, b, m in stripe_pieces(k, n, y, W, p["w12"], True, domains):
+            box(m, "M12", a, y - p["w12"] // 2, b, y + p["w12"] // 2)
+    for j, (x, n) in enumerate(s13):
+        for a, b, m in stripe_pieces(j, n, x, H, p["w13"], False, domains):
+            box(m, "M13", x - p["w13"] // 2, a, x + p["w13"] // 2, b)
+            odb.dbBox.create(pins[m], layer["M13"], x - p["w13"] // 2, a, x + p["w13"] // 2, b)
+    n1213 = 0
+    span = (p["w13"] // 2 - 200) // CUT_PITCH_1213
+    for k, (y, base12) in enumerate(rows):
+        for j, (x, base13) in enumerate(s13):
+            n = net_at(k, base12, x, y, domains)
+            if n == net_at(j, base13, x, y, domains):
+                for i in range(-span, span + 1):
+                    via(n, "VIAM12_M13", x + CUT_PITCH_1213 * i, y)
+                    n1213 += 1
+    print("DIE_PG_STACK13 stripes", len(rows), len(s13), "M12-M13 vias", n1213, flush=True)
+    stats, unlisted, dead = collections.Counter(), set(), []
+    for inst in block.getInsts():
+        master = inst.getMaster()
+        if not master.isBlock():
+            continue
+        loc = inst.getLocation()
+        w, h = master.getWidth(), master.getHeight()
+        orient = inst.getOrient()
+        stats["instances"] += 1
+        stats["instances_off_row_lattice"] += bool(loc[1] % ROW)
+        bm = blocked_of(master.getName(), blk, names)
+        stats["instances_with_blocked_list"] += bm is not None
+        listed = bm is not None or master.getName() in metal
+        stats["instances_listed"] += listed
+        if not listed:
+            unlisted.add(master.getName())
+        bm = bm or {}
+        before, rects_before = stats["stacks"], stats["pin_rects"]
+        m = metal.get(master.getName(), {})
+        placed = [place_rect(orient, loc[0], loc[1], w, h, r) for lay in PAD_LAYERS for r in m.get(lay, ())]
+        for mterm in master.getMTerms():
+            name = mterm.getName()
+            if name not in allnets:
+                continue
+            it = inst.findITerm(name)
+            if it is not None and it.getNet() is None:
+                it.connect(nets[name])
+                stats["supply_iterms_connected"] += 1
+            for mpin in mterm.getMPins():
+                for g in mpin.getGeometry():
+                    if g.getTechLayer() is None or g.getTechLayer().getName() != "M7":
+                        continue
+                    pin = place_rect(orient, loc[0], loc[1], w, h, (g.xMin(), g.yMin(), g.xMax(), g.yMax()))
+                    near = [r for r in placed if r[0] < pin[2] + PAD_W and r[2] > pin[0] - PAD_W]
+                    cx = (g.xMin() + g.xMax()) // 2
+                    col = next((v for kx, v in bm.items() if abs(int(kx) - cx) <= 2), ())
+                    col = [(loc[1] + h - b, loc[1] + h - a) if orient in ("MX", "R180") else (loc[1] + a, loc[1] + b)
+                           for a, b in col]
+                    got, why = contacts13(pin, name, loc[1], loc[1] + h, rows, near, col, p["w12"], domains)
+                    stats.update(why)
+                    stats["pin_rects"] += 1
+                    stats["pin_rects_without_contact"] += not got
+                    for x, y in thin(got, K):
+                        for lay in PAD_LAYERS:
+                            box(name, lay, x - PAD_W // 2, y - PAD_H // 2, x + PAD_W // 2, y + PAD_H // 2)
+                        for v in PAIR_VIAS:
+                            via(name, v, x - 70, y)
+                            via(name, v, x + 70, y)
+                        for v in ONE_VIAS:
+                            via(name, v, x, y)
+                        stats["stacks"] += 1
+        if listed:
+            stats["pin_rects_listed"] += stats["pin_rects"] - rects_before
+        if stats["stacks"] == before:
+            dead.append(inst.getName())
+    odb.write_db(db, env["PG_OUT"])
+    out = dict(schema=SCHEMA, params=p, m12_stripes=len(rows), m13_stripes=len(s13), vias_m12_m13=n1213,
+               k=K, domains=len(domains), domain_nets=dnets, masters_without_list=sorted(unlisted), **stats)
+    proof = metal_proof(stats["instances"], stats["instances_listed"], stats["pin_rects"], stats["pin_rects_listed"],
+                        unlisted, dead)
+    out.update(checked=proof["verdict"] == "PASS", metal_proof=proof)
+    json.dump(out, open(env["PG_STATS"], "w"), indent=1)
+    print("DIE_PG_STACK13", json.dumps(out))
+    print("DIE_PG_STACK13_PROOF", proof["verdict"], json.dumps(proof["coverage"]), "; ".join(proof["reasons"]), flush=True)
+    if proof["verdict"] != "PASS" and env.get("PG_ALLOW_UNLISTED") != "1":
+        sys.stdout.flush()
+        os._exit(1)                        # `openroad -python -exit` swallows SystemExit
+    return out
+
+
+if os.environ.get("PG_IN") and __name__ in ("__main__", "builtins"):
+    build()
