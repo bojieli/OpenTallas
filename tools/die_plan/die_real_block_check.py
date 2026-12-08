@@ -221,6 +221,14 @@ def signal_violation(layers, rule):
     return bool(set(layers) & set(RULES[rule]))
 
 
+class LayerNames(dict):
+    """routing level -> name, taken from the block's tech.  A die has more layers than an older block tech: those
+    levels are named M<level> (a level is the metal number on ASAP7 and on the added stacks), never a KeyError."""
+
+    def __missing__(self, level):
+        return "M%d" % level
+
+
 def is_fill(cell):
     return cell.upper().startswith(("FILL", "DECAP"))
 
@@ -487,7 +495,7 @@ def check_master(odb, die, mn, entry, reserve, rule="strict"):
         fail["outline_mismatch"] += 1
         res["outline_block"] = box(blk.getDieArea())
         return res
-    tech_name = {}
+    tech_name = LayerNames()
     for l in db.getTech().getLayers():
         if routing(l):
             tech_name[l.getRoutingLevel()] = l.getName()
