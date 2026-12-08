@@ -60,3 +60,5 @@
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
 - 2026-12-07 18:54 PST DONE [S81-SVC] ot-run oth-ubuntu-2770716-1796697977 on tolerant-swine: rc=0 after 505 s, ended 18:54:35, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/S81-SVC/s81_svc_lo_dsdv_svc_rs__t1_1207183901/gen.live.log, cmd: --mem 16 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-SVC/svc_lo_dsdv_svc_
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
+- 2026-12-07 23:18 PST DIED [S81-SVC] ot-run oth-ubuntu-2574378-1796714277 on mighty-parakeet: rc=143 after 66 s, ended 07:18:57, log /srv/opentallas-scratch2/claude/S81-SVC/widen/bind_client.log, cmd: --mem 48 --threads 8 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-SVC/widen/bind -- bash /srv/opentallas-scratch2/claude/S81-SVC | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | killer=S81-SVC (ot-heavy-stop, class manual): manual: widened t2_att plan is over the reticle, not to be applied (COORD)
+  [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
