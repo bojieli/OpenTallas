@@ -60,6 +60,8 @@ TILE_RE = re.compile(r"qc_tiles|/tiles[/_]|_tiles_|tiles\.py|htree_\w+/tiles|/wo
 DIEPREP_RE = re.compile(r"drdfull|region_drt\.py (full|prep)|route_prep")                     # the ONE die checkpoint job: die level
 ECO_RE = re.compile(r"stage2_close\.py\s+run|hold_eco_internal_(route|insert|run)|clk_trim_insert|clk_rebal_run")   # the running stage-2 closure job (not its holder)
 KIT_RE = re.compile(r"/items/|run_kit\.sh")
+# GATE CLASS 12-08 (REVIEW-R23): bind gates and plan probes unblock many types: they run ahead of builds, in a bounded share
+GATE_RE = re.compile(r"[/_-]gate\d*(?![a-z])|gate[/_.-]|bind[\w.-]*\.sh|[/_-]bind(?![a-z])|[Bb]ind_?gate|latcheck|probe|kvgrt-|KV-AREA/(grt|pvtile|hgtile)|[/_-]g0(?![a-z0-9])")
 STAGES = [(7, r"final_report|generate_abstract|abstract_exact|odb_short|short_scan|pg_connectivity|\bdrv\b|export_v|export\.tcl|6_report"), (6, r"detail_route|drt\.tcl|\bdrt\b|5_2_route"),
           (5, r"global_route|grt|tapbal_grt"), (4, r"\bcts\b|cts\.tcl"), (3, r"detail_place|resize|3_4|3_5"), (2, r"global_place"),
           (1, r"floorplan|pdn|tapcell|macro_place|io_placement"), (0, r"synth|yosys|kit_rtl|kit_gen|\bgen_kit")]
@@ -158,6 +160,11 @@ def stage_rank(text):
         if re.search(pat, text, re.I):
             return r
     return 1
+
+
+def is_gate(text, threads, mem):
+    """a bind gate or plan probe: named as one, a few threads, modest memory, and not a kit build"""
+    return threads <= 8 and mem <= 96e9 and bool(GATE_RE.search(text)) and not KIT_RE.search(text)
 
 
 def near_text(log_tail):
@@ -285,6 +292,10 @@ def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0
     for j in named:
         if used + j["threads"] <= cap:
             run.add(j["key"]); used += j["threads"]
+    gate_slot, gate_used = int(cap * 0.2), 0              # GATE CLASS: running ones first, then the longest paused
+    for j in sorted((j for j in rest if j.get("gate")), key=lambda j: (not j["running"], -j.get("paused_for", 0), j["key"])):
+        if j["key"] not in run and used + j["threads"] <= cap and gate_used + j["threads"] <= gate_slot:
+            run.add(j["key"]); used += j["threads"]; gate_used += j["threads"]
     # STAGE2-SLOT (AUTO-CLOSE 12-07): stage-2 closure jobs are tier 3, so on a saturated host they never ran (incremental routes
     # of a few nets paused for hours).  A small reserved slot: up to eco_slots of them run, inside the cap.
     eco = sum(1 for j in jobs if j.get("eco") and j["key"] in run and not j["idle"])
@@ -478,6 +489,7 @@ def inventory(prev_cpu):
         j["type"] = type_of(j.get("now", "") + " " + j["text"]) or unit_in((j["cmd"] or "")[:4000] + " " + j["text"][:4000], units)
         j["late"] = late_of(j["cmd"] or j["text"])
         j["near"] = j["stage"] >= stage_rank("detail_route") and any(near_export(w) for w in j.get("works", []))
+        j["gate"] = is_gate(j["cmd"] + " " + " ".join(j["containers"] + j.get("works", [])), j["claimed"], j.get("mem") or 0)
         j["eco"] = bool(ECO_RE.search(j["cmd"] + " " + j.get("now", "")))
         j["tile"] = not KIT_RE.search(j["cmd"]) and not j["type"] and bool(TILE_RE.search(j["text"][:6000]))
         prep = bool(DIEPREP_RE.search(j["cmd"] + " " + " ".join(j["containers"])))
@@ -559,7 +571,7 @@ def memory_guard(items, keep, paused, avail_gb, c, hub=False, memset=None):
     memset &= set(paused)
     by = {j["key"]: j for j in items}
     coming = sorted((k for k in keep if k in paused and not by[k].get("locked")),
-                    key=lambda k: (not by[k].get("near"), not by[k].get("first"), by[k].get("first_rank", 0), by[k].get("tier", 0), -by[k]["stage"], -by[k]["age"], k))
+                    key=lambda k: (not by[k].get("near"), not by[k].get("first"), by[k].get("first_rank", 0), not by[k].get("gate"), not by[k].get("rotated"), by[k].get("tier", 0), -by[k]["stage"], -by[k]["age"], k))
     allowed = coming[:c["resume_max"]] if avail_gb >= floor else []
     # a paused job already holds its memory: the two highest named classes resume a pair per tick above the pause floor
     if not allowed and avail_gb >= low + 8:

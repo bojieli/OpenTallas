@@ -156,6 +156,26 @@ def old_stack_line(rows, lanes):
         len(hit), sum(r["signed"] == "yes" for r in hit), ", ".join("%s %d" % kv for kv in sorted(Counter(r["die"] for r in hit).items())) or "none")
 
 
+def net_line(rows, lanes):
+    """REVIEW-R23: stage 1 that stands = stage 1 minus old-stack records (re-route pending) and units counted on the signed flag alone"""
+    old = set()
+    try:
+        for ln in (Path(lanes) / OLD_STACK).read_text().split("\n"):
+            f = ln.split("\t")
+            if len(f) >= 4 and len(f[0]) == 64:
+                old.add(f[0])
+    except OSError:
+        pass
+    parts, tot, to, tf = [], 0, 0, 0
+    for _, short in DIES[:4]:
+        one = [r for r in rows if r["die"] == short and r["stage1"] == "yes"]
+        o = sum(r["odb_sha256"] in old for r in one)
+        f = sum(r["basis"] == SIGNOFF for r in one)
+        parts.append("%s %d" % (short, len(one) - o - f))
+        tot, to, tf = tot + len(one), to + o, tf + f
+    return "NET stage 1 (active four): %d = %d - %d old-stack - %d signed-flag-only (%s)\n" % (tot - to - tf, tot, to, tf, ", ".join(parts))
+
+
 def tally(items, cache, type_status=None, class_owners=None):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
@@ -300,7 +320,7 @@ def write(items, cache_path, coord, stamp=None):
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
         ["\t".join(COLS)] + ["\t".join(str(r[k]).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
-    _put(lanes / "STAGE1-SUMMARY.txt", pin_scan_line(rows, lanes) + old_stack_line(rows, lanes) + summary_text(rows, stamp))
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + old_stack_line(rows, lanes) + summary_text(rows, stamp))
     _put(lanes / "REPLICATION.tsv", replication_text(rows, stamp))
     return rows
 

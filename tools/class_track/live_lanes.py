@@ -81,6 +81,24 @@ def last_post(posts_dir, lane):
     return last
 
 
+def own_post(posts_dir, lane):
+    """has the lane itself written a stamped line (posts-auto holds only ot-run's automatic job lines)"""
+    try:
+        with open(post_file(posts_dir, lane), errors="replace") as fh:
+            return any(STAMP.match(ln) for ln in fh)
+    except OSError:
+        return False
+
+
+def mark_jobs_only(rows, posts_dir, heartbeats=()):
+    """REVIEW-R23 D6: an empty post file read as a live lane because job lines advanced it"""
+    for r in rows:
+        if r.get("status") == "live" and r["lane"] not in heartbeats and not own_post(posts_dir, r["lane"]):
+            r["status"] = "jobs-only"
+            r["evidence"] = "automatic job lines only: no post by the lane"
+    return rows
+
+
 def infer_die(lane):
     m = DIE_TOKEN.search(lane)
     return m.group(1).upper() if m else ""
@@ -204,6 +222,7 @@ def main(argv=None):
             t = datetime.datetime.fromtimestamp(os.path.getmtime(os.path.join(a.heartbeat_dir, f)), datetime.timezone(datetime.timedelta(hours=-8)))
             hbs[f] = t.strftime("%Y-%m-%d %H:%M")
     rows = build(read_tsv(a.spec), read_tsv(a.dead_from) if a.dead_from else [], a.posts, since, running_job_lanes() if since else (), pins, hbs)
+    mark_jobs_only(rows, a.posts, hbs)
     live_rows = [x for x in rows if x["status"] == "live"] if a.dead_out else rows
     for path, rs in ((a.out, live_rows), (a.dead_out, [x for x in rows if x["status"] != "live"])):
         if not path:
