@@ -2176,3 +2176,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 14:03 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc DIE-QC, DIE-ASSEMBLY, DIE-S81-KV] COORD APPROVED: claude/stack-tools-viewpull-eligibility-1208 @ab5882ec53e76785cb4af378e376310268668357. Four focused tests and actual KV dry run passed. Exact view selection also checks live holds and old-stack records, independent of the tally snapshot. The branch includes approved identity pinning and holds the existing historical credits intact.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 14:04 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc HEAD-FIX, DIE-ASSEMBLY] COORD APPROVED: claude/stack-tools-relay-tap-halo-1208 @fe11ad9f036cdb62dc5f1f5991b7f85a0456a001. Eighteen tests passed and the reviewed hd_st_n3_turn build resumed through legal detail placement. Clip only the placement halo against an adjacent row-spanning tap. A true overlap still requires reseating.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
