@@ -223,7 +223,7 @@ def pending(units, rows, since=G.SINCE, reopen=frozenset()):
             continue
         if not retry_ready(u, [r for r in rows if not (again and r[5] == "PASS" and G.FILLED_MARK not in "\t".join(r[6:]))], units):
             continue
-        if u.get("dir") and not has_def(u["dir"]):
+        if u.get("dir") and not has_def(u["dir"]) and not have(u["dir"], "6_final.odb"):
             # FLEET-HEALTH 12-05: five exports without a DEF were re-submitted every run, died NOT-RUN "missing input 6_final.def" and wrote no row
             print("MDRC not queued, export has no 6_final.def[.zst]: %s %s %s" % (u["die"], u["element"], u["dir"]), file=sys.stderr)
             continue
@@ -671,8 +671,8 @@ def run_one(u, units):
     # MDRC-FIX 12-06: merged DRC is stage 3 and must not compete with stage-1 routes: normal ot-run priority (the empty
     # OT_RUN_PRIO_ENV also stops ot-run from classing it die-level by name) and OT_HEAVY_STAGE=3 for low container CPU shares
     cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_HEAVY_STAGE=3 OT_MDRC_NET_WITNESS=1 "
-           "python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb --def %s/%s --cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
-           % (HOST, WORK, WORK, base, base, dfile, WORK, WORK, WORK, name, exact))
+           "python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb %s--cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
+           % (HOST, WORK, WORK, base, "--def %s/%s " % (base, dfile) if have(u["dir"], dfile) else "", WORK, WORK, WORK, name, exact))
     # no deadline on the run: dropping the ssh would leave the job running and release the claim
     subprocess.run(SSH + ["-o", "ServerAliveInterval=60", "-o", "ServerAliveCountMax=10", HUB, cmd])
     wait_run(name)                        # the ssh can end while the job goes on
