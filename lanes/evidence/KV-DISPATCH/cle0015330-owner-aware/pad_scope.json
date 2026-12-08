@@ -1,0 +1,27 @@
+{
+  "block": "kv3_hgi_v2__cle0015330",
+  "odb_sha256": "99030f160cea65301064737b1eb2c18d2474fb7932badd0b41b5c57de42424d9",
+  "scan_tool_sha256": "6aa606aec2224f070fe8c2c88c625143745a83756eb946870679a27e7fad6dc9",
+  "scope": "Current stock die pads against block pin/signal route metal. Whole block shorts were not run.",
+  "units_per_um": 1000,
+  "wire_layers": {
+    "M1": 146431,
+    "M2": 147279,
+    "M3": 143755,
+    "M4": 71465,
+    "M5": 48414,
+    "M6": 22853,
+    "M7": 16190,
+    "M8": 11133,
+    "M9": 4604
+  },
+  "die_pads": {
+    "pg_pads": 94780,
+    "tap_pads": 104,
+    "shapes_checked": 135399,
+    "pg_hits": 0,
+    "tap_hits": 0,
+    "own_net_excluded": 3,
+    "first": []
+  }
+}

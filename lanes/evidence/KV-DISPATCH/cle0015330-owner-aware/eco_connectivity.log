@@ -1,0 +1,42 @@
+    Completing 70% with 138 violations.
+    elapsed time = 00:01:51, memory = 36523.92 (MB).
+    Completing 80% with 102 violations.
+    elapsed time = 00:02:06, memory = 36523.92 (MB).
+    Completing 90% with 42 violations.
+    elapsed time = 00:02:22, memory = 36523.92 (MB).
+    Completing 100% with 0 violations.
+    elapsed time = 00:02:32, memory = 36523.92 (MB).
+Error: cland_raw_reset_out[0] 1 pin not visited #guides = 5
+Error: checkConnectivity break, net cland_raw_reset_out[0]
+Objs not visited:
+frPathSeg: begin (267525 326241 ) end ( 267525 326385 ) layerNum 6
+	beginStyle: 1
+	endStyle: 1
+frPathSeg: begin (267525 326241 ) end ( 271320 326241 ) layerNum 4
+	beginStyle: 1
+	endStyle: 1
+frVia: at ( 267525 326241 )
+VIA DEF:
+VIA VIA23 DEFAULT
+  RECT -14 -9 14 9
+  RECT -9 -9 9 9
+  RECT -9 -14 9 14
+frVia: at ( 267525 326385 )
+VIA DEF:
+VIA VIA12 DEFAULT
+  RECT -9 -11 9 11
+  RECT -9 -9 9 9
+  RECT -14 -9 14 9
+frVia: at ( 267525 326385 )
+VIA DEF:
+VIA VIA23 DEFAULT
+  RECT -14 -9 14 9
+  RECT -9 -9 9 9
+  RECT -9 -14 9 14
+INSTTERM: (INST/CELL/TERM/NET) output3085 BUFx2_ASAP7_75t_L Y cland_raw_reset_out[0]
+
+[INFO DRT-0180] Post processing.
+[ERROR DRT-0206] checkConnectivity error.
+Error: detail_route.tcl, 83 DRT-0206
+Elapsed time: 4:48:36.24[h:]min:sec. CPU time: user 75143.80 sys 7740.53 (478%). Peak memory: 39655060KB.
+make: *** [Makefile:589: do-5_2_route] Error 1
