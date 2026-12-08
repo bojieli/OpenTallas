@@ -1,0 +1,61 @@
+{
+  "schema": "opentallas.signoff.v1",
+  "name": "kl_dsdv_eng_rr_h0_rfpr",
+  "verdict": "SIGNED",
+  "flow_tag": "UNRESOLVED",
+  "inputs": {
+    "odb_sha256": "e85ca92d5794c62955f1d9e3d95b8544074b32704e7fc38ee78cac209f6635ae"
+  },
+  "checks": {
+    "setup_tt": {
+      "verdict": "PASS",
+      "wns_ps": 61.96,
+      "tns_ps": 0.0,
+      "violators": 0.0,
+      "sdc_wns_ps": 61.96,
+      "vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 279.729245 samples 644 missing 0 clocks 1 forwarded_excluded 0",
+      "reason": null
+    },
+    "hold_ff": {
+      "verdict": "PASS",
+      "wns_ps": 9.48,
+      "tns_ps": 0.0,
+      "violators": 0.0,
+      "sdc_wns_ps": 9.48,
+      "overlay": "applied vclk in_min -40 out_min 0",
+      "ff_vclk_reference": "applied mode bound_ff clock vclk latency_ps 202.500000",
+      "reason": null
+    },
+    "drc": {
+      "verdict": "PASS",
+      "count": 0,
+      "source": "5_2_route.json",
+      "binding": "FLOW-UNEDITED",
+      "odb_sha256": "e85ca92d5794c62955f1d9e3d95b8544074b32704e7fc38ee78cac209f6635ae",
+      "seed": {
+        "path": "/srv/opentallas-scratch2/claude/S81-ENG-RR/kits/dsdv_eng_rr_h0_rfpr/run/results/asap7/kl_dsdv_eng_rr_h0_rfpr/base/5_2_route.odb",
+        "sha256": "935aa9c11a0f20ce95014f53cffc46cd7295cc1374a95925b0aae8bc0b264ca6",
+        "anchor": "router log sha1 0df4ac8d604874d272ee (5_2_route.log)"
+      },
+      "digest": null,
+      "report_count": 0,
+      "added": null,
+      "note": "final DB is the flow's own output of the router DB (router log sha1 0df4ac8d604874d272ee (5_2_route.log)): no sign of an edit, geometry not compared"
+    },
+    "antenna": {
+      "verdict": "PASS",
+      "count": 0,
+      "source": "5_2_route.json"
+    },
+    "pg_connectivity": {
+      "verdict": "PASS",
+      "open_after": 0
+    },
+    "short_scan": {
+      "verdict": "PASS"
+    },
+    "clock": {
+      "verdict": "PASS"
+    }
+  }
+}
