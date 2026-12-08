@@ -369,6 +369,8 @@ def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0
         # 2 stage-2/3, diagnostics and unproven die tiles, then the first builds
         if j.get("behind"):
             j["tier"] = 5
+        elif j.get("die") and not j.get("tile"):
+            j["tier"] = -1         # OWNER 11-24 die-level first: a die gate / bind is never ranked as a second build or a rebuild
         elif j["late"] or j.get("tile"):
             j["tier"] = 2
         elif j["type"] in done:
