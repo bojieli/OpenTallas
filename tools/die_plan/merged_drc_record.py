@@ -36,7 +36,7 @@ except ImportError:                      # a tool copy without it: nothing is na
 IMAGE = "openroad/orfs:asap7lock"
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 # generated memory models and third-party hard IP: their LEF is the only model, there is no layout to merge
-GENERATED = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)"
+GENERATED = r"^(ot_sram_|ot_rom_|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g|ot_s81_pma_|ot_qkvd_ucie_)"
 TOL = 0.002
 
 
@@ -326,8 +326,10 @@ def main(argv=None):
             reason = "only generated ROM macros" if a.rom_only_empty else "only generated memory / hard-IP abstract macros (no layout exists)"
             return done("NA", why=reason if views else "no macro instances")
         chosen, missing, static, usual = {}, {}, {}, {}      # usual[m] = the pick without database knowledge, where it differs
-        for m in hard:
-            want, unnamed, geom = named_source(m, views[m], registry, libs.get(m))
+        depth, todo = {m: 0 for m in hard}, list(hard)
+        nview = {m: views[m] for m in hard}
+        for m in todo:                                # grows: the logic macros inside each chosen core are appended
+            want, unnamed, geom = named_source(m, nview[m], registry, libs.get(m))
             best, tried, matched = None, [], []
             for d in candidates(m, a.cores):
                 try:
@@ -335,11 +337,11 @@ def main(argv=None):
                 except RuntimeError as e:
                     tried.append("%s: %s" % (d.name, e))
                     continue
-                ok, total = pin_match(views[m], c)
+                ok, total = pin_match(nview[m], c)
                 tried.append("%s: %d/%d signal pins" % (d.name, ok, total))
                 if ok == total:
-                    chk = false_pg_ports(views[m], c)
-                    chk["extra_pin_metal"] = extra_pin_metal(views[m], c)
+                    chk = false_pg_ports(nview[m], c)
+                    chk["extra_pin_metal"] = extra_pin_metal(nview[m], c)
                     matched.append((d, c, chk))
                     if best is None or (chk["false"], chk["extra_pin_metal"]) < (best[2]["false"], best[2]["extra_pin_metal"]):
                         best = (d, c, chk)
@@ -350,12 +352,12 @@ def main(argv=None):
                         continue
                     try:
                         c = json.loads((extract(d / "6_final.odb", cache / d.name) / "self.json").read_text())
-                        ok, total = pin_match(views[m], c)
+                        ok, total = pin_match(nview[m], c)
                         tried.append("%s: %d/%d signal pins" % (d.name, ok, total))
                         if ok != total:
                             continue
-                        chk = false_pg_ports(views[m], c)
-                        chk["extra_pin_metal"] = extra_pin_metal(views[m], c)
+                        chk = false_pg_ports(nview[m], c)
+                        chk["extra_pin_metal"] = extra_pin_metal(nview[m], c)
                     except Exception as e:  # noqa: BLE001 - an extra build that cannot be read is not offered
                         tried.append("%s: %s: %s" % (d.name, type(e).__name__, e))
                         continue
@@ -365,7 +367,7 @@ def main(argv=None):
                     usual[m] = (best, tried, want)
                 best = exact or best
             got = odb_sha(best[0] / "6_final.odb") if best else None
-            static[m] = dict(view=view_key(views[m]), view_geom=geom, view_lib_sha256=libs.get(m) or {}, view_src_odb_sha256=want,
+            static[m] = dict(view=view_key(nview[m]), view_geom=geom, view_lib_sha256=libs.get(m) or {}, view_src_odb_sha256=want,
                              core_odb_sha256=got, exact="unknown" if not want or not got else "true" if want == got else "false")
             if unnamed:
                 static[m]["exact_why"] = unnamed
@@ -374,6 +376,12 @@ def main(argv=None):
             else:
                 chosen[m] = best[0]
                 static[m].update(core=best[0].name, pg_ports=best[2])
+            if best is not None:
+                inner = cache / best[0].name / "views.json"
+                for n, nv in (json.loads(inner.read_text())["views"].items() if inner.is_file() else ()):
+                    if not exempt(n) and n not in depth:
+                        depth[n], nview[n] = depth[m] + 1, nv
+                        todo.append(n)
         flags = {v["exact"] for v in static.values()}
         rec.update(static=static, missing_cores=missing,
                    exact="false" if "false" in flags else "unknown" if "unknown" in flags else "true")
@@ -394,7 +402,7 @@ def main(argv=None):
             # S81-MDRC-R3 12-03: the same-pin witness needs each core's signed ODB; a DEF core carries none, so every SHORT of such a
             # core stayed gating.  Name the ODB beside the chosen DEF (merged_gds_drc.core_odbs reads OT_MDRC_CORE_ODB_MAP).
             odb_map = core_odb_map(chosen, out)
-            for m, d in sorted(chosen.items()):
+            for m, d in sorted(chosen.items(), key=lambda x: (depth.get(x[0], 0), x[0])):      # outer cores first
                 ext = cache / d.name
                 for lef in sorted((ext / "lef").glob("*.lef")):          # macros inside the core (SRAMs): LEF needed to read its DEF
                     lefs.setdefault(lef.stem, lef)

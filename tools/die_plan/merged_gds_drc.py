@@ -83,7 +83,8 @@ PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec
                      "cffa411baa2bbd72f82e9b95055c5f3013e9f1f48dc71bb69dc1090b2aa725c8",     # f5d86f3007e (core ODBs by digest)
                      "659813deeb3bd75b0b9606066f58214b7929a437aa3adf361979654f893dada7",     # e8fb3c07e86 (before CORRIDOR-GATE)
      "4732a098f2a88a253f196d5436e1800f330dd9c90afd65615cd84a45d17fab72",     # d34d6a78d16 (before MDRC-EMPTY clip edge / layout empties)
-                     "90c77baa6d9264a0058db1d084e2ab741dbfcac63e698d8ca9ebc6d02b072f40"}     # 171a5415214 (before KIT-BIND hard-core gate)
+                     "90c77baa6d9264a0058db1d084e2ab741dbfcac63e698d8ca9ebc6d02b072f40",     # 171a5415214 (before KIT-BIND hard-core gate)
+                     "21eba91f1782e7b4376a1bbee8307f9d6ca0969f0e8e9e04f130581f8d056e19"}     # before MDRC-CORES 12-07 (nested cores)
 
 
 def tool_sha256():
@@ -610,8 +611,10 @@ def nested_logic_empty(out, cores):
                     metas[m] = p
                     break
     named = layout_empties(out)
+    filled = {m for m, _ in cores or ()}      # a nested core filled in this run is judged by the layout itself (layout_empties)
     for m, p in sorted(metas.items()):
-        named[m] = sorted(set(named.get(m, [])) | set(json.loads(p.read_text()).get("empty_cells") or []))
+        own = [c for c in json.loads(p.read_text()).get("empty_cells") or [] if re.sub(r"\$\d+$", "", c) not in filled]
+        named[m] = sorted(set(named.get(m, [])) | set(own))
     got = {}
     for m, cells in sorted(named.items()):
         cells = [c for c in cells if not re.search(NESTED_MAY_BE_EMPTY, c)]

@@ -127,17 +127,18 @@ elif mode == "parent":
     fill_std(ly, top, gds_files.split())  # noqa: F821
     allow = re.compile(allow_empty) if g.get("allow_empty") else None
     filled = {}
-    for m, gds in macros.items():
-        cell = ly.cell(m)
-        if cell is None:
+    for m, gds in macros.items():      # outer cores first: a nested core's cell exists only once its holder is filled
+        cells = [c.cell_index() for c in ly.each_cell() if c.name.split("$")[0] == m]
+        if not cells:
             continue
         src = pya.Layout()
         src.read(gds)
         sc = src.cell(m)
         if sc is None:
             raise RuntimeError("core GDS %s has no cell %s" % (gds, m))
-        cell.clear()
-        cell.copy_tree(sc)           # children are created anew in ly: no name clash with the parent's own cells
+        for i in cells:              # two holders of one nested core carry it as NAME and NAME$N
+            ly.cell(i).clear()
+            ly.cell(i).copy_tree(sc)  # children are created anew in ly: no name clash with the parent's own cells
         filled[m] = gds
     nested = {}                      # P-DRC F3: empty cells inside a filled core are real unchecked geometry: they need --allow-empty like top-level ones
     for m in filled:

@@ -11,7 +11,7 @@ Pure functions without imports from the checkout: the counter's remote record sc
 """
 import re
 
-GENERATED = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)"
+GENERATED = r"^(ot_sram_|ot_rom_|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g|ot_s81_pma_|ot_qkvd_ucie_)"
 SINCE = "2026-11-30T09:30:00"          # UTC, the record's `generated` stamp
 VERDICTS = "lanes/MERGED-DRC.tsv"
 
@@ -25,7 +25,7 @@ def mgd_hard_macros(record):
         if isinstance(corner, dict):
             for lib in corner.get("macro_libs") or []:
                 names.add(re.sub(r"(_(tt|ff|ss))?\.lib(\.gz)?$", "", str(lib).rsplit("/", 1)[-1]))
-    generated = r"^(ot_sram_|ot_rom_4096|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g)"
+    generated = r"^(ot_sram_|ot_rom_|ctl_sram_|d2d_sram_|ot_rf_|fakeram|qkd_hbm3e_phy|ot_qfd_serdes_112g|ot_s81_pma_|ot_qkvd_ucie_)"
     return sorted(n for n in names if not re.match(generated, n))
 
 

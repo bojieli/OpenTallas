@@ -59,6 +59,43 @@ TOOLS = ("merged_drc_record.py", "mdrc_extract.py", "merged_gds_drc.py", "merged
          "abstract_detail.py", "kvpc_exact_m45.py", "merged_net_witness.py", "merged_net_witness_odb.py", "view_sources.py")
 
 
+# MDRC-CORES 12-07: localhost keeps tiny records only (OWNER 12-06), so routed databases and DEFs of exports, parents AND cores,
+# live on the archive.  MDRC_ARCHIVE="user@host:/root" (+ MDRC_ARCHIVE_SSH extra ssh arguments) names the mirror of MDRC_EXPORT; a
+# file that is not here is streamed from there to the build host.  Unset: only local files, as before.
+ARCHIVE = os.environ.get("MDRC_ARCHIVE", "")
+ARCHIVE_SSH = shlex.split(os.environ.get("MDRC_ARCHIVE_SSH", ""))
+_ARCHIVED = []
+
+
+def archive_cmd(cmd):
+    return SSH + ARCHIVE_SSH + [ARCHIVE.partition(":")[0], cmd]
+
+
+def archived():
+    """relative paths of the run inputs the archive holds (asked once per run; unreachable = none)"""
+    if not _ARCHIVED:
+        got = set()
+        if ARCHIVE:
+            cmd = ("cd %s && find . -mindepth 2 -maxdepth 4 -type f \\( -name 6_final.odb -o -name 6_final.def -o -name 6_final.def.zst "
+                   "-o -name signoff.json \\) -printf '%%P\\n'" % shlex.quote(ARCHIVE.partition(":")[2]))
+            try:
+                got = set(subprocess.run(archive_cmd(cmd), capture_output=True, text=True, timeout=900, check=True).stdout.split("\n"))
+            except (subprocess.SubprocessError, OSError) as e:
+                print("MDRC archive not listed: %s" % type(e).__name__, flush=True)
+        _ARCHIVED.append(got)
+    return _ARCHIVED[0]
+
+
+def archive_rel(d, f):
+    """the archive path of <export dir>/<f>, or None"""
+    rel = os.path.relpath(os.path.join(d, f), str(EXPORT))
+    return rel if ARCHIVE and not rel.startswith("..") and rel in archived() else None
+
+
+def have(d, f):
+    return os.path.isfile(os.path.join(d, f)) or archive_rel(d, f) is not None
+
+
 def sh(host, cmd, stdin=None, timeout=900):
     return subprocess.run(SSH + [host, cmd], input=stdin, capture_output=True, text=True, timeout=timeout, check=True).stdout
 
@@ -163,7 +200,7 @@ def hub_holds():
 
 
 def has_def(d):
-    return not os.path.isdir(d) or any(os.path.isfile(os.path.join(d, f)) for f in ("6_final.def.zst", "6_final.def"))
+    return not os.path.isdir(d) or any(have(d, f) for f in ("6_final.def.zst", "6_final.def"))
 
 
 def reopened(text):
@@ -209,8 +246,10 @@ def core_exports(units, masters, store=None):
             out[d.name] = str(d)
     for u in units:
         base = re.split(r"__(?:ax|vec)", u["element"])[0]
-        if base in masters and os.path.isfile(os.path.join(u["dir"], "6_final.odb")):
-            out["%s__%s" % (base, u["odb_sha"][:8])] = u["dir"]
+        key = "%s__%s" % (base, u["odb_sha"][:8])
+        local = os.path.isfile(os.path.join(u["dir"], "6_final.odb"))
+        if base in masters and (local or (key not in out and have(u["dir"], "6_final.odb"))):
+            out[key] = u["dir"]
     return out
 
 
@@ -246,11 +285,20 @@ def _push(src_dir, dst):
     sh(HOST, "mkdir -p %s" % shlex.quote(dst))
     for f in ("6_final.odb", "6_final.def.zst", "6_final.def", "signoff.json"):
         p = os.path.join(src_dir, f)
-        if os.path.isfile(p):
+        local = os.path.isfile(p)
+        rel = None if local else archive_rel(src_dir, f)
+        if local or rel:
             q = shlex.quote(dst + "/" + f)
             if subprocess.run(SSH + [HOST, "test -s " + q]).returncode == 0:
                 continue
-            z = subprocess.Popen(["nice", "zstd", "-1", "-q", "-c", p], stdout=subprocess.PIPE)
+            if local:
+                a = None
+                z = subprocess.Popen(["nice", "zstd", "-1", "-q", "-c", p], stdout=subprocess.PIPE)
+            else:
+                path = shlex.quote(ARCHIVE.partition(":")[2] + "/" + rel)
+                a = subprocess.Popen(archive_cmd("cat " + path), stdout=subprocess.PIPE)
+                z = subprocess.Popen(["nice", "zstd", "-1", "-q", "-c"], stdin=a.stdout, stdout=subprocess.PIPE)
+                a.stdout.close()
             # FLEET-R3 12-03: records that share a core push the same file at once; one temporary name per push, renamed into
             # place (cbn_q00: the second `mv core/.../6_final.odb.tmp` found nothing and the record's run died)
             t = shlex.quote(dst + "/" + f + ".tmp." + uuid.uuid4().hex)
@@ -258,6 +306,9 @@ def _push(src_dir, dst):
                            stdin=z.stdout, check=True, timeout=3600)
             if z.wait():
                 raise RuntimeError("zstd failed on %s" % p)
+            if a is not None and a.wait():
+                sh(HOST, "rm -f " + q)
+                raise RuntimeError("archive read failed: %s" % rel)
 
 
 _REGISTRY = {}
@@ -330,10 +381,10 @@ def exact_offer(u, units, store=None):
         reg = view_registry(macros, units)
         libs = VS.parent_libs(u["signoff"])
         wanted = {m: VS.possible(m, reg, libs.get(m)) for m in macros}
-        have = {x["odb_sha"]: x["dir"] for x in units if os.path.isfile(os.path.join(x["dir"], "6_final.odb"))}
+        held_at = {x["odb_sha"]: x["dir"] for x in units if have(x["dir"], "6_final.odb")}
         if any(wanted.values()):
-            have.update(store_shas(store))
-        return reg, {"%s__%s" % (m, d): have[d] for m, ds in wanted.items() for d in ds if d in have}
+            held_at.update(store_shas(store))
+        return reg, {"%s__%s" % (m, d): held_at[d] for m, ds in wanted.items() for d in ds if d in held_at}
     except Exception as e:  # noqa: BLE001 - never a gate
         print("MDRC exact builds not offered for %s: %s: %s" % (u.get("element"), type(e).__name__, e), flush=True)
         return [], {}
@@ -605,7 +656,7 @@ def run_one(u, units):
         tmp = shlex.quote(dst + ".tmp." + uuid.uuid4().hex)          # a running record must never read a half-written tool
         sh(HOST, "cat > %s && mv -f %s %s" % (tmp, tmp, shlex.quote(dst)), src.read_text())
     base = "%s/rec/%s" % (WORK, name)
-    dfile = "6_final.def.zst" if os.path.isfile(os.path.join(u["dir"], "6_final.def.zst")) else "6_final.def"
+    dfile = "6_final.def.zst" if have(u["dir"], "6_final.def.zst") else "6_final.def"
     reg, extra = exact_offer(u, units)
     exact = ""
     if extra or reg:
