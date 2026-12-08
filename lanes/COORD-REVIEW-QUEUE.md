@@ -102933,3 +102933,4 @@ epyc9: dieqc-kit5-follower.service
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-08 05:25 PST HGTILE-PROBE [KV-AREA-HGTILE] epyc14 placement killed at 3_1 (Error 241, host out of memory); moved to epyc7 (FLEET lift), landing rects carved out of bay / face-band blockages (overlap 27 partial + 121 hard -> 0), FT sites off-grid 0 of 3249
