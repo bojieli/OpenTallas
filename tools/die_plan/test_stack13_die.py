@@ -28,3 +28,10 @@ def test_pg_contacts_sit_on_the_m12_rows_of_the_net():
     blocked, why = PG.contacts13(pin, "VDD", 0, 50000, rows, metal=[(0, 0, 5000, 100000)])
     assert not blocked and why["block_metal"] == len(got)
     assert PG.PAD_LAYERS[-1] == "M11" and PG.ONE_VIAS[-1] == "VIAM11_M12"
+
+
+def test_name_map_is_accepted_in_either_direction():
+    blk = {"cbf_q00_s2": {}, "glue": {}}
+    right = {"qfd_qc_cb_f_q00": "cbf_q00_s2", "qfd_qc_glue_part": "glue"}
+    assert PG.master_names(right, blk) == right
+    assert PG.master_names({v: k for k, v in right.items()}, blk) == right

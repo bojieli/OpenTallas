@@ -60,6 +60,14 @@ def contacts13(pin, net, inst_y0, inst_y1, rows, metal=(), blocked_y=(), w12=DEF
     return got, why
 
 
+def master_names(names, blk):
+    """{die master name: list key}.  A map written the other way round ({list key: master}, die kit.json order) is
+    inverted: the right direction is the one whose values are list keys."""
+    if sum(k in blk for k in names) > sum(v in blk for v in names.values()):
+        return {v: k for k, v in names.items()}
+    return names
+
+
 def build(env=os.environ):
     import odb
     db = odb.dbDatabase.create()
@@ -78,7 +86,7 @@ def build(env=os.environ):
     rows, s13 = m14_rows(H, p["w12"]), m13_stripes(W, p["w13"], p["half13"], p["x0_13"])
     metal = json.load(open(env["PG_BLOCK_METAL"])) if env.get("PG_BLOCK_METAL") else {}
     blk = json.load(open(env["PG_BLOCKED"])) if env.get("PG_BLOCKED") else {}
-    names = json.load(open(env["PG_NAME_MAP"])) if env.get("PG_NAME_MAP") else {}
+    names = master_names(json.load(open(env["PG_NAME_MAP"])) if env.get("PG_NAME_MAP") else {}, blk)
     K = max(1, int(env.get("PG_K", 4)))
     domains = snap_domains(plan_domains(json.load(open(env["PG_PLAN"]))) if env.get("PG_PLAN") else [], W, H)
     dnets = sorted({n for n, _r in domains})
