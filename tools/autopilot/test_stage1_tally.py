@@ -111,3 +111,28 @@ def test_one_published_count_and_an_older_scan_writes_nothing(tmp_path):        
     (tmp_path / "lanes" / ".tally.scan").write_text("200")
     txt = S.published_text([dict(die="QC", stage1="yes", signed="no")], "t", "r1", {"records": "ab"}, "s")
     assert "SIGNED OFF (sign-off counter): 0 " in txt and "ROUTED, stage 1 (NOT a sign-off number): 1 " in txt and "run r1" in txt
+
+
+def test_writer_uses_exact_count_alias_and_preserves_hold_precedence(tmp_path):
+    lanes = tmp_path / "lanes"
+    lanes.mkdir()
+    cache = tmp_path / "cache.json"
+    cache.write_text(json.dumps(CACHE))
+    (lanes / "COUNT-ALIAS.tsv").write_text("qwen_kvsys\tblock_b_top\tb\tarchived under its top\n")
+    older = item("b", record="a" * 64, odb_sha256="1" * 64, routed_drc_evidence=True)
+    repaired = item("block_b_top", record="e" * 64, odb_sha256="2" * 64, routed_drc_evidence=True)
+    unrelated = item("block_b_top_extra", record="0" * 64, routed_drc_evidence=True, routed_timing_evidence=True)
+    wrong_die = item("block_b_top", die="s81", record="0" * 64, routed_drc_evidence=True, routed_timing_evidence=True)
+    inputs = [older, repaired, unrelated, wrong_die]
+    S.write(inputs, cache, tmp_path, "now")
+    tally = lanes / "STAGE1-TALLY.tsv"
+    assert S.previous_tally(tally)["KV", "b"]["record"] == older["record"]
+    (lanes / "COUNT-DO-NOT-COUNT.tsv").write_text(
+        "db:" + older["odb_sha256"] + "\tHOLD\tKNOWN-DEFECT[C-SUPERSEDED-EXPORT] replaced ODB " + older["odb_sha256"] + "\n"
+    )
+    S.write(inputs, cache, tmp_path, "now")
+    repaired_row = S.previous_tally(tally)["KV", "b"]
+    assert (repaired_row["basis"], repaired_row["record"], repaired_row["odb_sha256"]) == (
+        S.EVIDENCE, repaired["record"], repaired["odb_sha256"]
+    )
+    assert repaired["element"] == "block_b_top"

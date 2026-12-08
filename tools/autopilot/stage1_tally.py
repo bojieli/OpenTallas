@@ -29,6 +29,7 @@ from pathlib import Path
 
 DIES = (("s81", "S81"), ("s81_head", "HEAD"), ("qwen_compute", "QC"), ("qwen_kvsys", "KV"), ("hbm", "HBM"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import count_alias  # noqa: E402
 import merged_drc_gate  # noqa: E402
 import owner_list  # noqa: E402
 import tally_marks  # noqa: E402
@@ -188,18 +189,22 @@ def is_held(item, held):
     return merged_drc_gate.id_match(item.get("record"), held[0]) or merged_drc_gate.id_match(item.get("odb_sha256"), held[1])
 
 
-def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None):
+def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None, aliases=None):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
+    aliases = aliases or {}
     by_name, signed_by_name = defaultdict(list), defaultdict(list)
     for c in items:
         if c.get("source", "INDEX") != "INDEX":
             continue
-        for n in {c.get("element"), VARIANT.sub("", c.get("element") or "")}:
+        die, element = c.get("die"), c.get("element") or ""
+        stem = VARIANT.sub("", element)
+        alias = aliases.get((die, element)) or aliases.get((die, stem))
+        for name in {alias} if alias else {element, stem}:
             if c.get("routed_evidence", c.get("routed")) in YES:
-                by_name[(c.get("die"), n)].append(c)
+                by_name[(die, name)].append(c)
             if c.get("signed_off") in YES and not is_held(c, held):
-                signed_by_name[(c.get("die"), n)].append(c)
+                signed_by_name[(die, name)].append(c)
     out = []
     units = plan_units(cache)
     for die, short in DIES:
@@ -435,7 +440,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
     cache = json.loads(Path(cache_path).read_text())
     held = merged_drc_gate.hold_identities(lanes / "COUNT-DO-NOT-COUNT.tsv")
     bound = {(f[0], f[1]): f[2] for f in tally_marks._lines(lanes / "DIE-BOUND.tsv") if len(f) >= 3}     # die <tab> unit <tab> db sha256 <tab> evidence
-    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound)
+    aliases = count_alias.aliases(lanes / "COUNT-ALIAS.tsv")
+    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound, aliases)
     try:
         ap = Path(coord) / "autopilot"
         cfg = json.loads((ap / "kit_wave.json").read_text())
