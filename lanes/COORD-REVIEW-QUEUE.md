@@ -103692,3 +103692,4 @@ FAILED [AUTOPILOT 5c1ef068c73b] 2026-12-08 06:14:53 PST AUTOPILOT -> KIT-WAVE-3:
   - intel2 pid 2989191 197 h lane MERGED-DRC (last post 21 h ago): bash -c until grep -qE 'BATCH_DONE static|NOT RUN:|RAN on|ot-heavy: admitted' /srv/opentallas-scratch2/claude/
   - intel2 pid 142543 197 h lane S81-COREGDS (last post 194 h ago): bash -c while ! grep -qE 'LIB_DONE|VIEWS_DONE|Traceback|Error ' /srv/opentallas-scratch2/claude/S81-COREGDS/ru
   - intel2 pid 1085595 197 h lane MERGED-DRC (last post 21 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
+- 2026-12-08 06:17 PST STATE [KV owner] hub_Wi long-leg rebuild now carries KV-RTL parent 987501a3ed15 (settle gate kept, 13 channel stages + FIFO chains; my part_bound +2/+4/+3 stages unchanged); re-synthesis restarted, epyc7 KV-DISPATCH/reseat/kv3_hub_Wi. Previous run kept as run.preKVRTL.
