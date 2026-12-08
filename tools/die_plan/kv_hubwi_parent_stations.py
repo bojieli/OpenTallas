@@ -531,6 +531,61 @@ def channels(out, load, items):
     return out, decl, cells, rows
 
 
+# ---- KV-AREA-RST 12-08: optional die-settle gate on a core INPUT (spec "settle_gates"; absent = output unchanged) ------
+# q = d & ok; ok rises `cycles` clocks after the named reset OUTPUT of a core is released and falls asynchronously with it.
+# Use: u_control__service_ready of qkd_hr_core_prompt gated from u_control__die_rst_n.  The step-acceptance term of
+# qkd_host_ctl_service_pins is ready_q && ... && service_q, so no host step is accepted until the staged die reset legs
+# (reset.spine_relays) have released every destination.  sys_ready itself is consumed INSIDE the hard core and cannot be
+# delayed from the parent.
+SETTLE_MOD = '''
+module kvhw_settle #(parameter integer N = 128) (input wire clk, input wire arst_n, input wire d, output wire q);
+`ifdef KVHW_WIRE
+  assign q = d;
+`else
+  reg [$clog2(N+1)-1:0] c;
+  reg ok;
+  always @(posedge clk or negedge arst_n)
+    if (!arst_n) begin c <= 0; ok <= 1'b0; end
+    else if (c == N - 1) ok <= 1'b1;
+    else c <= c + 1'b1;
+  assign q = d & ok;
+`endif
+endmodule
+'''
+
+
+def settle_gates(out, load, items, relay_rows):
+    decl, cells, rows = [], [], []
+    for it in items:
+        inst, p, N = it["inst"], it["port"], int(it.get("cycles", 128))
+        rs = it["reset"]
+        if N < 2:
+            raise GenError(f"settle_gate {inst}.{p}: cycles must be >= 2")
+        insts = core_insts(out)
+        mod, a, conns = core_conns(out, insts, inst)
+        if wrapper_ports(load(mod)).get(p, ("?", 0)) != ("input", 1) or p not in conns or not conns[p].group(2).strip():
+            raise GenError(f"settle_gate {inst}.{p}: not a connected 1-bit input")
+        expr = conns[p].group(2).strip()
+        relayed = [r for r in relay_rows if r["kind"] == "reset_relay" and (r["inst"], r["port"]) == (rs["inst"], rs["port"])]
+        if relayed:
+            rnet = relayed[0]["net"]                      # the relayed net, the one the parent actually uses
+        else:
+            rmod, _a, rconns = core_conns(out, insts, rs["inst"])
+            if wrapper_ports(load(rmod)).get(rs["port"], ("?", 0)) != ("output", 1) or rs["port"] not in rconns:
+                raise GenError(f"settle_gate {inst}.{p}: reset {rs['inst']}.{rs['port']} is not a connected 1-bit output")
+            rnet = rconns[rs["port"]].group(2).strip()
+        if "ck" not in conns:
+            raise GenError(f"{inst}: no .ck connection")
+        clk = conns["ck"].group(2).strip()
+        w = f"kvhw_sg_{inst[len('host__'):]}__{p}"
+        m = conns[p]
+        out = out[:a + m.start(2)] + w + out[a + m.end(2):]
+        decl.append(f"  wire {w};")
+        cells.append(f"  kvhw_settle #(.N({N})) u_{w} (.clk({clk}), .arst_n({rnet} ), .d({expr} ), .q({w}));")
+        rows.append(dict(kind="settle_gate", inst=inst, port=p, cycles=N, reset=rnet, clk=clk, net=expr, cell=f"u_{w}"))
+    return out, decl, cells, rows
+
+
 # ---- FUND-KVHUB 12-03: optional core bypass (OFF unless --bypass FILE is given) ---------------------------------
 # dead: a FIFO prefix of a core whose write enable is constant 0 in this parent (checked here, fail closed): the FIFO is
 #   never written, so it is always empty and rd has no effect (push = wr && !wfull, pop = rd && !rempty).  The parent nets
@@ -775,7 +830,7 @@ def generate_text(src, wrappers, spec):
             edits.append((a + m.start(2), a + m.end(2), wire))
             rows.append(dict(kind=kind, inst=inst, module=mod, port=p, dir=d, width=w, cycles=D, clk=clk, net=expr,
                              cell=f"u_{wire}"))
-    if not rows and not spec.get("fifo_pipes") and not spec.get("reset_relays") and not spec.get("channels"):
+    if not rows and not spec.get("fifo_pipes") and not spec.get("reset_relays") and not spec.get("channels") and not spec.get("settle_gates"):
         raise GenError("empty spec")
     out = src
     for s, e, wire in sorted(edits, reverse=True):
@@ -799,8 +854,16 @@ def generate_text(src, wrappers, spec):
         out, nrows = net_reset_relays(out, spec["net_reset_relays"])
         if not rrows:
             mods += RELAY_MOD
+    grows = []
+    if spec.get("settle_gates"):
+        out, gdecl, gcells, grows = settle_gates(out, load, spec["settle_gates"], rrows)
+        at = out.index("\n  wire ") + 1
+        out = out[:at] + "  // KV-AREA-RST die-settle gate nets\n" + "\n".join(gdecl) + "\n" + out[at:]
+        end = out.index("\nendmodule", out.rindex(MARK)) + 1      # before the parent module's own endmodule
+        out = out[:end] + "\n".join(gcells) + "\n" + out[end:]
+        mods += SETTLE_MOD
     out = out.rstrip("\n") + "\n" + mods
-    rows = rows + frows + rrows + crows + nrows
+    rows = rows + frows + rrows + crows + nrows + grows
     rec = dict(schema="kv-hubwi.parent_stations.v1", spec=spec,
                source_sha256=hashlib.sha256(src.encode()).hexdigest(),
                parent_sha256=hashlib.sha256(out.encode()).hexdigest(), rows=rows,
