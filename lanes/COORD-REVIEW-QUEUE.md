@@ -101852,3 +101852,12 @@ Note (PD-LINT): the demand target is itself an upper bound; routed units sit up 
 - 2026-12-08 02:22 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0 signoff FAIL TIMING (routed-not-signed: TT 77.21 FF -107.61 ps hold_ff: FAIL WNS -107.61 ps < 0) job 4bf82ec6fef2
 - 2026-12-08 02:23 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] loved-redfish: s81: 1 kits; FOLD 1 (ot_s81sl_leaf__t61); placed scans OK 0, FAILED 0; legs>405 in 0 of 0; tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
 - 2026-12-08 02:23 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109n on epyc7 wrote 49 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+# UNIT-FAIL 2026-12-08 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: explorer2-health.service,explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: oth-ubuntu-143901-1796721578.scope
+epyc14: ok
+- 2026-12-08T02:25:49-08:00 CODEX-X route monitor. epyc13 pv110cabb8 — probe unavailable | epyc10 pvcd8810ba — job exited; Total                                171521          47488 | intel2 pv110cabb8 pre-repair DRT — probe unavailable
