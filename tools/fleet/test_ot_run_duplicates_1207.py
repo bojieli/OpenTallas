@@ -33,3 +33,10 @@ def test_same_kit_and_command_is_a_duplicate(tmp_path):
 
 def test_cancel_of_the_shared_root_is_refused(capsys):
     assert R.cancel(ROOT, True) == 2 and "REFUSED" in capsys.readouterr().out
+
+
+def test_pid_cancel_never_stops_by_a_dir_another_client_holds():
+    cl = {1: (["--dir", "/srv/k", "--", "a"], "/srv/k"), 2: (["--dir", "/srv/k", "--", "a"], "/srv/k"), 3: (["--dir", "/srv/j", "--", "a"], "/srv/j")}
+    assert R.own_dirs({2: cl[2]}, set(), cl) == []
+    assert R.own_dirs({3: cl[3]}, set(), cl) == ["/srv/j"]
+    assert R.own_dirs({9: (["--dir", ROOT, "--", "a"], ROOT)}, set(), cl) == []

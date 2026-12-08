@@ -2548,6 +2548,13 @@ def duplicates_report(cl=None):
     return {k: v for k, v in by.items() if len(v) > 1}
 
 
+def own_dirs(hit, below, cl):
+    """the --dir paths a pid / unit cancel may stop containers by: only a job's own kit, never one another live client also holds (cancelling
+    the second client of ot_s81sl_leaf__t59 stopped the first one's container too, 12-07) and never the shared job root"""
+    others = {client_kit(*v) for p, v in cl.items() if p not in hit and p not in below}
+    return sorted({d for rest, d in hit.values() if d and d.startswith("/srv/") and not shared_job_root(d) and client_kit(rest, d) not in others})
+
+
 def unit_clients(unit, d=None, alive=None):
     """OTRUN-ORPHAN 11-23: live local client pids whose ot-status record names this admitted ot-heavy unit (oth-...)"""
     alive = alive or _client_alive
@@ -2859,7 +2866,9 @@ def cancel(sub, all_dirs, reason="manual"):
     if not os.environ.get("OT_RUN_CANCEL_KEEP_STARTED"):
         try:
             stop_started(stop_targets({**hit, **below}, sub, [h for h in HOSTS if h != "localhost"]), path=sub if sub.startswith("/srv/") else None, fleet=list(HOSTS))
-            stop_by_path([sub] if sub.startswith("/srv/") else [d for d in dirs if d.startswith("/srv/")], fleet=list(HOSTS))   # FLEET-WATCH-R4: the client's own --dir names the container too
+            paths = [sub] if sub.startswith("/srv/") else own_dirs(hit, below, cl)
+            if paths:
+                stop_by_path(paths, fleet=list(HOSTS))   # FLEET-WATCH-R4: the client's own --dir names the container too
         except Exception as e:                 # the cancel itself already happened
             print(f"ot-run --cancel: stopping started jobs failed: {type(e).__name__}: {e}")
     log_signal(f"--cancel {sub!r} reason={reason} by pid {os.getpid()} parent {sender(os.getppid())}: {sorted(hit)}")
