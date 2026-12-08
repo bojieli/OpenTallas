@@ -22,7 +22,10 @@ def run(tmp_path, defines, mut=0):
     return subprocess.run(["vvp", str(out)], check=True, capture_output=True, text=True, cwd=tmp_path, timeout=300).stdout
 
 
-@pytest.mark.parametrize("defines", [[], ["-DOT_PV_VPORT_SELREP32"]])
+PIPE = ["-DOT_PV_VPORT_SELREP32", "-DOT_PV_VPORT_SELPIPE"]
+
+
+@pytest.mark.parametrize("defines", [[], ["-DOT_PV_VPORT_SELREP32"], PIPE])
 def test_lockstep_pass(tmp_path, defines):
     assert "KVBA_VPORT PASS" in run(tmp_path, defines)
 
@@ -30,3 +33,8 @@ def test_lockstep_pass(tmp_path, defines):
 @pytest.mark.parametrize("mut", [1, 5])
 def test_mutants_fail_with_selrep(tmp_path, mut):
     assert "KVBA_VPORT FAIL" in run(tmp_path, ["-DOT_PV_VPORT_SELREP32"], mut)
+
+
+@pytest.mark.parametrize("mut", [1, 5])
+def test_mutants_fail_with_selpipe(tmp_path, mut):
+    assert "KVBA_VPORT FAIL" in run(tmp_path, PIPE, mut)

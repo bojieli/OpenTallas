@@ -18,6 +18,7 @@
 // file's old netlist flop for flop) replaces the single sel_q flop that fans out to ~1,060 loads (1,024 data-row muxes + t0
 // + epoch + control) by 32 kept copies, each holding the SAME value on the SAME edge (0 added cycles): copy g drives data
 // bits [32 g +: 32]; copy 0 also drives the control / t0 / own terms; copy 1 drives the 16 epoch muxes.  Each copy is its own
+// OT_PV_VPORT_SELPIPE (default OFF, needs SELREP32) adds a register stage in front of the copies, see below.
 // kept-hierarchy flop (qkd_pv16_selcp) so synthesis cannot fold them back into one.  Lock-step bench:
 // rtl/test/kv_bootage_1019/tb_kvba_vport.sv run with and without -DOT_PV_VPORT_SELREP32 (tools/die_plan/test_pvgen_vport_selrep.py).
 (* keep_hierarchy = "yes" *)
@@ -93,9 +94,23 @@ module qkd_pv16_vport_b #(parameter integer MUT = 0, DQ = 15, RT = 63) (
     wire sel_x = sel ^ ((MUT == 1) ? 1'b1 : 1'b0);
     wire [31:0] selr;
     genvar g;
+`ifdef OT_PV_VPORT_SELPIPE
+    // KV-PV 12-08 (PD-LINT stage-missing legs): one more register on the select fan-out, 0 added cycles.  The slot line is a
+    // plain shift register, so ss[sl_q] now equals ss[sl_q-1] one edge ago (sl_q static after the seal): 4 kept relay copies
+    // take the tap one edge early and each feeds 8 of the 32 sel copies, so copy and relay can be placed along the wire.
+    wire sel_early = (sl_ok && ss[(sl_q == 8'd0) ? 8'd0 : sl_q - 8'd1]) ^ ((MUT == 1) ? 1'b1 : 1'b0);
+    wire [3:0] selm;
+    generate for (g = 0; g < 4; g = g + 1) begin : g_selmid
+        qkd_pv16_selcp u_mid (.ck(ck), .d(sel_early), .q(selm[g]));
+    end endgenerate
+    generate for (g = 0; g < 32; g = g + 1) begin : g_selcp
+        qkd_pv16_selcp u_cp (.ck(ck), .d(selm[g / 8]), .q(selr[g]));
+    end endgenerate
+`else
     generate for (g = 0; g < 32; g = g + 1) begin : g_selcp
         qkd_pv16_selcp u_cp (.ck(ck), .d(sel_x), .q(selr[g]));
     end endgenerate
+`endif
     wire sel_q = selr[0];
 `else
     reg sel_q;
