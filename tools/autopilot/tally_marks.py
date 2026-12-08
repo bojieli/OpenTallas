@@ -61,6 +61,12 @@ def layout_marks(lanes):
     return {k: "; ".join(v) for k, v in got.items() if v}
 
 
+def _masters(unit):
+    """database block names that are this unit: its own name, a core design without the #outline/pins suffix, a QC wrapper"""
+    u = _unit(unit)
+    return (u, u.split("#")[0], "qfd_qc_%s_part" % u)
+
+
 def verified(lanes):
     """-> {(die, unit): (db sha256, 'PASS' | 'FAIL')}; the last row of a unit wins.  PASS also needs an all-layer short scan of that
     database in lanes/SHORT-SCAN.tsv with 0 and none above 0 (a pin-only sweep alone is not one)."""
@@ -70,7 +76,7 @@ def verified(lanes):
             scans[f[0]] = f[1]
     for f in _lines(Path(lanes) / "SIGNED-VERIFIED.tsv"):
         if len(f) >= 7 and len(f[2]) == 64 and HEX.match(f[2]):
-            ok = f[3] == "yes" and f[4] == "0" and f[5] == "PASS" and scans.get(f[2]) == "0" and f[6] == _unit(f[1])     # 12-08: an export of a sibling is not this unit
+            ok = f[3] == "yes" and f[4] == "0" and f[5] == "PASS" and scans.get(f[2]) == "0" and f[6] in _masters(f[1])     # 12-08: an export of a sibling is not this unit
             out[(f[0], f[1])] = (f[2], "PASS" if ok else "FAIL")
     return out
 

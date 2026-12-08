@@ -180,3 +180,7 @@ def test_changes_carry_a_reason_and_old_stack_stays_remaining(tmp_path):        
     marked = M.apply([row("b", odb_sha256=B)], tmp_path)
     assert marked[0]["old_stack"] == "yes" and "OLD-STACK REROUTE OWED (counted, column old_stack): 1" in M.summary_lines(marked)
     assert S.series_line(marked, "t").split("\t")[-2] == "1"
+
+
+def test_core_design_and_wrapper_block_names_are_the_unit():
+    assert "m" in M._masters("m#60.48x259.2/abc") and "qfd_qc_glue_part" in M._masters("glue") and "u_1" not in M._masters("u")
