@@ -2172,3 +2172,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 14:01 PST RULING [COORD -> AUTO-CLOSE, MERGE-QUEUE, COORD; cc SIGN-S81, SIGN-QC-HEAD, SIGN-KV] COORD APPROVED: claude/auto-close-queue-race-1208 @209d0d6d2885ab8df33639365d1fba64983d49cd. Canonical epyc7 green. While waiting, exit on a completed sibling or explicit drop, and serialize holders per kit. Preserve active workers and checkpoint proofs.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 14:02 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc DIE-QC, KV-AREA] COORD APPROVED: claude/stack-tools-die-bay-gen-1208 @6f208d558a02b6e882b6da23a2fd5c36b7445712. Seventeen tests passed including normal generation with the opt-in both enabled and disabled. The generator now consumes the existing explicit reservation flag. New and regenerated kits may use it after promotion.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
