@@ -84,6 +84,33 @@ int main(int argc, char** argv) {
       o = 2;                                   // counted once per pin
     }
   }
-  std::printf("grid=%zu components=%zu pins=%zu untouched=%zu bad=%zu\n", g.size(), comps, p.size(), untouched, bad.size());
+  // BOX-PER-PIN (R22 B11): one reached box says nothing about the rest of the pin.  Boxes of one pin that touch on a layer are one
+  // piece of metal; count the pieces of each pin that no grid shape of MAIN reaches.
+  std::unordered_map<int32_t, std::vector<uint32_t>> of;
+  of.reserve(p.size());
+  for (uint32_t k = 0; k < p.size(); k++) of[p[k].group].push_back(k);
+  size_t pieces = 0, unreached = 0, partial = 0, worst = 1000;
+  for (auto& kv : of) {
+    std::vector<uint32_t>& v = kv.second;
+    std::sort(v.begin(), v.end(), [&](uint32_t a, uint32_t b) { return p[a].layer != p[b].layer ? p[a].layer < p[b].layer : p[a].x0 < p[b].x0; });
+    std::vector<uint32_t> up(v.size());
+    for (uint32_t i = 0; i < v.size(); i++) up[i] = i;
+    auto top = [&](uint32_t a) { while (up[a] != a) { up[a] = up[up[a]]; a = up[a]; } return a; };
+    for (uint32_t i = 0; i < v.size(); i++)
+      for (uint32_t j = i + 1; j < v.size() && p[v[j]].layer == p[v[i]].layer && p[v[j]].x0 <= p[v[i]].x1; j++)
+        if (touch(p[v[i]], p[v[j]])) up[top(j)] = top(i);
+    std::unordered_map<uint32_t, char> got;
+    for (uint32_t i = 0; i < v.size(); i++) got[top(i)] |= hit[v[i]];
+    size_t miss = 0;
+    for (auto& c : got) miss += !c.second;
+    pieces += got.size();
+    if (miss && miss < got.size()) {        // a pin with no reached piece at all is `untouched` above
+      if (partial++ < 4) { const R& r = p[v[0]]; std::fprintf(stderr, "partial layer=%d %zu of %zu pieces unreached, pin at %d %d\n", r.layer, miss, got.size(), r.x0, r.y0); }
+      unreached += miss;
+      worst = std::min(worst, 1000 * (got.size() - miss) / got.size());
+    }
+  }
+  std::printf("grid=%zu components=%zu pins=%zu untouched=%zu bad=%zu pieces=%zu partial_pins=%zu unreached_pieces=%zu worst_reached_permille=%zu\n",
+              g.size(), comps, p.size(), untouched, bad.size(), pieces, partial, unreached, worst);
   return 0;
 }

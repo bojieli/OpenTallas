@@ -85,6 +85,8 @@ def main():
         data[n.getName()] = a
     net_of = {k: v[0] for k, v in kinds.items() if len(v) == 1}
     cache, pin_id = {}, 0
+    type_of = {n.getName(): n.getSigType() for n in supplies}
+    rects, miswired = {}, []                      # R25(5): every supply rectangle counted; a pin on the wrong supply is named
     for inst in block.getInsts():
         m = inst.getMaster()
         o = inst.getOrient()
@@ -111,6 +113,11 @@ def main():
         bb = inst.getBBox()
         x, y = bb.xMin(), bb.yMin()
         for st, term, boxes in pins:
+            if inst.getMaster().isBlock():                    # what the database says this macro pin is wired to
+                it = inst.findITerm(term)
+                b = it.getNet().getName() if it is not None and it.getNet() is not None else None
+                if b is None or type_of.get(b) != st or (("PHY" in term.upper()) != ("PHY" in b.upper())):
+                    miswired.append(dict(inst=inst.getName(), master=m.getName(), pin=term, use=st, net=b))
             net = net_of.get(st)
             if net is None:
                 bound = inst.findITerm(term).getNet()
@@ -119,6 +126,7 @@ def main():
                     return
                 net = bound.getName()
             a = data[net]
+            rects[net] = rects.get(net, 0) + len(boxes)
             for ln, x0, y0, x1, y1 in boxes:
                 a.extend((x + x0, y + y0, x + x1, y + y1, ln, 1, pin_id))
             pin_id += 1
@@ -145,12 +153,13 @@ def main():
         # one network; other pieces are allowed only as floating stubs with no pin and no block terminal (KV 12-07: 3-shape slivers sent
         # a sound net to PSM for 30-60 min to end report-only).  A stub against a signal net is a short and is the short scan's finding.
         d["connected"] = d["untouched"] == 0 and d["bad"] == 0 and d["grid"] > 0
+        d["pin_rects"] = rects.get(name, 0)
         res[name] = d
         if d["connected"]:
             ok.append(name)
         print("PG_FAST net=%s %s connected=%d" % (name, out, d["connected"]))
     with open(os.path.join(OUT, "fast.json"), "w") as f:
-        json.dump(dict(nets=res, read_s=round(t_read, 1), dump_s=round(t_dump, 1), total_s=round(time.time() - t0, 1)), f)
+        json.dump(dict(nets=res, miswired=miswired[:50], miswired_count=len(miswired), read_s=round(t_read, 1), dump_s=round(t_dump, 1), total_s=round(time.time() - t0, 1)), f)
     with open(os.path.join(OUT, "fast_ok.txt"), "w") as f:
         f.write("".join(n + "\n" for n in ok))
     print("PG_FAST done read %.0f s dump %.0f s total %.0f s ok=%s" % (t_read, t_dump, time.time() - t0, ",".join(ok)))

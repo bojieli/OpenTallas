@@ -234,6 +234,22 @@ def analyze(net, text):
                            unconnected_instances=len(insts)))
 
 
+def pin_coverage(fast_json):
+    """R25(5): what the fast pass looked at, per supply net: every instance supply-pin rectangle, the pieces of pins no grid
+    shape reaches, and macro pins wired to the wrong supply (REPORT: the blocking rule is unchanged).  No readable
+    fast.json -> {"checked": False}: nothing here may read as covered."""
+    try:
+        d = json.loads(Path(fast_json).read_text())
+        nets = {n: {k: v.get(k) for k in ("pin_rects", "pins", "untouched", "pieces", "partial_pins", "unreached_pieces")} for n, v in d["nets"].items()}
+    except (OSError, ValueError, KeyError, AttributeError):
+        return dict(checked=False)
+    if not nets:
+        return dict(checked=False)
+    return dict(checked=True, nets=nets, miswired_count=d.get("miswired_count"), miswired=(d.get("miswired") or [])[:10],
+                unreached_pieces=sum(v["unreached_pieces"] or 0 for v in nets.values()),
+                untouched_pins=sum(v["untouched"] or 0 for v in nets.values()))
+
+
 # ---- what the sign-off record carries -----------------------------------------------------------------------------------
 def check_of(res):
     """a result (or a stored check) -> checks.pg_connectivity.  verdict FAIL only for the blocking defect, PASS for a
@@ -570,7 +586,7 @@ def run(odb, out, image, openroad, docker="sudo docker", tag="", stage_label="",
             if v.get("psm") and v["psm"]["rc"]:
                 v["psm"]["error_file"] = str(od / f"psm_{net}.err")
                 v["psm"]["error_file_violations"] = _err_violations(od / f"psm_{net}.err")
-        res.update(info, wall_s=round(time.time() - t0, 1))
+        res.update(info, wall_s=round(time.time() - t0, 1), pin_coverage=pin_coverage(od / "fast.json"))
         return apply_obligation(res, kit)
     except Exception as exc:  # noqa: BLE001 - fail closed: a crash of the check is not a PASS
         return not_run(f"ERROR: {type(exc).__name__}: {str(exc)[:200]}", wall_s=round(time.time() - t0, 1), **info)
