@@ -10,6 +10,7 @@ t = tsv("STAGE1-TALLY.tsv"); head = t[0]
 R = [dict(zip(head, r + [""] * (len(head) - len(r)))) for r in t[1:]]
 notes = {(r[0], r[1]): r[2:] for r in tsv("evidence/SIGN-QC-HEAD/headqc_notes.tsv")}
 keep = {r[1]: r[7] for r in tsv("evidence/LAYERS2/DIE-KEEPOUT-VIOLATED.tsv") if len(r) > 7}
+repin = {f for row in tsv("evidence/DIE-QC/qc_repin11.tsv") for f in row[:2]}
 out = []
 for r in R:
     if r["die"] not in ("HEAD", "QC"): continue
@@ -19,10 +20,12 @@ for r in R:
         marks.append("UNSIGNED"); checks.append(n[0]); owners.append(n[1]); etas.append(n[2])
     if r["slot_fit"]:
         marks.append("SLOT-FIT"); a = r["slot_fit"]
-        if a.startswith("PIN-MOVED"): checks.append("pins moved vs die plan: die view change or block rebuild"); owners.append("DIE-HEAD/QC die lane")
-        elif "tap view pending" in a: checks.append("die tap view pending (" + a[:60] + ")"); owners.append("DIE-QC")
-        else: checks.append("clock taps ok; die view differs (" + a[:60] + "): DIE-QC confirms and clears or lists rebuild"); owners.append("DIE-QC")
-        etas.append("none")
+        if r["die"] == "QC" and r["unit"] in repin:
+            checks.append("pins at pre-SUC-N position: rebuild (evidence/DIE-QC/qc_repin11.tsv)"); owners.append("QC-PLACE"); etas.append("none")
+        elif r["die"] == "QC":
+            checks.append("die-view proof from the counted database, then RECORDS-HYGIENE clears (" + a[:50] + ")"); owners.append("DIE-QC"); etas.append("12-08 15:00-16:00 (its estimate)")
+        else:
+            checks.append("slot fit: " + a[:70]); owners.append("DIE-ASSEMBLY"); etas.append("none")
     if r["die_keepout"]:
         c = keep.get(r["unit"], "not classified"); marks.append("KEEPOUT")
         checks.append("die keepout: " + c); owners.append({"die-can-move": ("DIE-QC" if r["die"] == "QC" else "DIE-ASSEMBLY") + " records moved landing", "needs-reroute": "build lane re-route"}.get(c, "STACK-TOOLS classifies")); etas.append("none")
