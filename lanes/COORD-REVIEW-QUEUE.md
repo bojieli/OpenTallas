@@ -107234,3 +107234,8 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-08 13:26 PST AUTO-EXPORT qwen_kvsys/qkd_ectlk_q3 (spool intel3:/srv/opentallas-scratch2/claude/KV-ECTLK-EX/q3/b/qkd_ectlk_q3__216x172.8/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/qkd_ectlk_q3__ax_80b3c61ee1 (full record rtx-pro, metadata+display AGIdock), ODB sha 80b3c61ee1b1, record ff15b450d33d, TT None FF None, INDEX rows on both
+  AUTO-EXPORT qwen_kvsys/qkd_ectlk_q2 (spool intel3:/srv/opentallas-scratch2/claude/KV-ECTLK-EX/q2/b/qkd_ectlk_q2__285.12x172.8/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/qkd_ectlk_q2__ax_02f78ef884 (full record rtx-pro, metadata+display AGIdock), ODB sha 02f78ef884f5, record 398b23f783bd, TT None FF None, INDEX rows on both
+  AUTO-EXPORT qwen_kvsys/qkd_ectlk_q0 (spool epyc10:/srv/opentallas-scratch2/claude/KV-ECTLK-EX/q0h15/qkd_ectlk_q0__216x172.8/stage1/signoff.json) RTX-FULL-AGI-META qwen_kvsys/qkd_ectlk_q0__ax_abf49a426c (full record rtx-pro, metadata+display AGIdock), ODB sha abf49a426c70, record 684f1fe9aca3, TT None FF None, INDEX rows on both
+  AUTO-EXPORT s81_head/hd_host_e (spool epyc13:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_host_e_a/hd_host_e/stage1/signoff.json) RTX-FULL-AGI-META s81_head/hd_host_e__ax_0463f6632f (full record rtx-pro, metadata+display AGIdock), ODB sha 0463f6632f81, record a19c4f9ad68c, TT None FF None, INDEX rows on both
+  AUTO-EXPORT s81_head/hd_tile (spool epyc13:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_tile_b/hd_tile/stage1/signoff.json) RTX-FULL-AGI-META s81_head/hd_tile__ax_21cf30a370 (full record rtx-pro, metadata+display AGIdock), ODB sha 21cf30a3701c, record ec8d28e9c72a, TT None FF None, INDEX rows on both
