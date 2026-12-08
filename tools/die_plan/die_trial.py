@@ -6998,7 +6998,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
     for tn, t in sorted(P.types.items()):
         v = view_ok.get(tn)
         if v:
-            txt = retarget_lef_macro(v.read_text(), t["module"], smod[tn])
+            view_bytes = v.read_bytes()
+            txt = retarget_lef_macro(view_bytes.decode(), t["module"], smod[tn])
             _w = {}
             for bus, bit, *_r in gen_phys.type_pins(P, tn):
                 _w[bus] = max(_w.get(bus, 0), bit + 1)
@@ -7015,7 +7016,8 @@ def write_kit(plan_path, out, views=None, leaf_um=600.0, rep_um=450.0, coarse=0.
             raw_abs[tn] = txt          # --bay-openings opens a real view too, only where its map proves it free
             txt = block_metal_obs(block_metal, tn, txt, ab, block_metal_merge_nm)
             (out / "abstracts" / f"{smod[tn]}.lef").write_text(txt)
-            ab.setdefault(tn, {}).update(source="closed view", path=str(v))
+            ab.setdefault(tn, {}).update(source="closed view", path=str(v),
+                                         source_lef_sha256=hashlib.sha256(view_bytes).hexdigest())
         else:
             txt, st = _abs[tn]
             txt = phy_supply_pins(P, tn, txt, st)

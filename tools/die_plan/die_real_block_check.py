@@ -180,12 +180,20 @@ def compare_pins(die_pins, block_pins):
     for name, shapes in die_pins.items():
         if name not in block_pins:
             c["missing_in_block"] += 1
-        elif all(tuple(s) in set(block_pins[name]) for s in shapes):
+            continue
+        real_shapes = set(block_pins[name])
+        if not shapes or not real_shapes:
+            c["missing_geometry"] += 1
+        elif set(shapes) <= real_shapes:
             c["exact"] += 1
-        elif any(s[0] == t[0] and overlaps(s[1:], t[1:]) for s in shapes for t in block_pins[name]):
-            c["overlap"] += 1
         else:
-            c["moved"] += 1
+            matched = [any(s[0] == t[0] and overlaps(s[1:], t[1:]) for t in real_shapes) for s in shapes]
+            if all(matched):
+                c["overlap"] += 1
+            elif any(matched):
+                c["partly_matched"] += 1
+            else:
+                c["moved"] += 1
     c["extra_in_block_not_gated"] = sum(1 for n in block_pins if n not in die_pins)
     return dict(c)
 
@@ -569,7 +577,8 @@ def check_master(odb, die, mn, entry, reserve, rule="strict"):
     res["scalar_pins_aliased"] = alias_scalar_pins(set(g["pins"]), bpins)    # also the die-net -> block-net lookup below
     res["signal_pins"] = compare_pins({n: flat(s) for n, (st, s) in g["pins"].items() if st not in ("POWER", "GROUND")},
                                       {n: flat(v[1]) for n, v in bpins.items() if v[0] not in ("POWER", "GROUND")})
-    fail["signal_pin_mismatch"] += res["signal_pins"].get("moved", 0) + res["signal_pins"].get("missing_in_block", 0)
+    fail["signal_pin_mismatch"] += sum(res["signal_pins"].get(k, 0)
+                                      for k in ("moved", "missing_in_block", "missing_geometry", "partly_matched"))
     supply_nets = {n.getName() for n in blk.getNets() if str(n.getSigType()) in ("POWER", "GROUND")}
     vias = Vias()
     # ---- what the die puts here
