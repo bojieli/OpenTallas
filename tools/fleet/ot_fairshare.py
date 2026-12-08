@@ -828,6 +828,7 @@ def hold_lines(text, summaries, c, off=False):
         hold, release = c["mem_hold_gb"], c["mem_release_gb"]
         if h == "localhost":                         # the hub also runs the scheduler, git, sync and count services
             hold, release = c.get("hub_hold_gb", hold), c.get("hub_release_gb", release)
+        hold, release = (c.get("host_hold") or {}).get(h, (hold, release))   # a host with kills holds earlier (COORD 12-07)
         if off or (s and s["mem_avail_gb"] >= release):
             mine.pop(h, None)
         elif s and s["mem_avail_gb"] < hold and h not in mine:

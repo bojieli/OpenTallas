@@ -32,3 +32,12 @@ def test_never_more_than_a_few_paused_for_memory():
 def test_stalled_host_still_finishes_something():
     assert len({"p1", "p2"} & guard(40, 3)) == 1
     assert not {"p1", "p2"} & guard(31, 3)
+
+
+def test_one_host_can_hold_earlier():
+    c = dict(F.DEFAULTS, host_hold={"epyc10": [120, 150]})
+    summ = {"epyc10": dict(mem_avail_gb=100), "epyc9": dict(mem_avail_gb=100)}
+    text = F.hold_lines("", summ, c)
+    assert "epyc10" in text and "epyc9" not in text
+    assert "epyc10" in F.hold_lines(text, {"epyc10": dict(mem_avail_gb=140)}, c)
+    assert "epyc10" not in F.hold_lines(text, {"epyc10": dict(mem_avail_gb=151)}, c)
