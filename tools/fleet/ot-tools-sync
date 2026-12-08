@@ -1052,7 +1052,10 @@ def replay_gate(d, name, runner=None, poster=None, state_file=None, lock_file=No
             return "busy", msg
 
         if not files:
-            return closed(f"WARN replay of {name}: no test files found in candidate; current stays")
+            have = current()
+            if have and files_of(RT / have):          # the running tree has replay tests and the candidate lost them
+                return closed(f"WARN replay of {name}: no test files found in candidate; current stays")
+            return "warn", "replay: no replay tests in the candidate or in current; skipped"
         tmp = MQ / "replay-tmp"
         tmp.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(tmp))
