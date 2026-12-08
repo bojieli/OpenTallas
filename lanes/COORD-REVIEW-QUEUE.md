@@ -107383,3 +107383,4 @@ FAILED [AUTOPILOT de549648e076] 2026-12-08 13:59:12 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-08 14:01 PST RULING [COORD -> AUTO-CLOSE, MERGE-QUEUE, COORD; cc SIGN-S81, SIGN-QC-HEAD, SIGN-KV] COORD APPROVED: claude/auto-close-queue-race-1208 @209d0d6d2885ab8df33639365d1fba64983d49cd. Canonical epyc7 green. While waiting, exit on a completed sibling or explicit drop, and serialize holders per kit. Preserve active workers and checkpoint proofs.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 14:01 PST PLATEAU-MID [SMELL-WATCH -> KV-PC; cc COORD] 1 kit(s), report-only: kv3_pc_v1 epyc10 oth-ubuntu-175146-1796695744: DRT plateau at 207 violations (5 iterations < 2 % change)
