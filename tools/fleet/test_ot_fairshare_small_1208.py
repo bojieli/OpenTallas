@@ -23,5 +23,5 @@ def test_small_job_waits_then_runs_inside_the_cap():
 def test_share_is_bounded_and_big_jobs_do_not_use_it():
     small = [job("s%d" % i, threads=8, mem=1e9, paused_for=1000, running=False, late=True) for i in range(6)]
     heavy = job("h", threads=8, mem=60e9, paused_for=1000, running=False, late=True)
-    keep = plan([job("b%d" % i) for i in range(8)] + small + [heavy])
+    keep = plan([job("b%d" % i) for i in range(8)] + small + [heavy], cap=72)     # no leftover for the fill pass
     assert len([k for k in keep if k.startswith("s")]) == 3 and "h" not in keep
