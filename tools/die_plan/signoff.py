@@ -1532,6 +1532,23 @@ def ep_dump_tcl(corner):
     return {"ff": EP_FF_TCL, "tt": EP_TT_TCL.replace("@EP_TT_MAX@", str(EP_TT_SLACK_MAX_PS))}.get(corner, "")
 
 
+def stack14_session(text, kit, od):
+    """STACK14-RCX 12-07 (SIGN-KV): a database on the 14-layer stack has 15 routing levels; extracting it with the platform
+    rcx_patterns.rules (10 levels) segfaults OpenRCX.  For a stack14 kit (stack14_kit.json) the session extracts with the
+    kit's stack14.rcx.rules and sets the added layers' R/C (the STACK14 block of the kit setRC_rcx.tcl).  Other kits, and a
+    session that reads a SPEF: text unchanged.  A stack14 kit without the rules file fails closed."""
+    k = Path(kit) if kit else None
+    stock = f"extract_parasitics -ext_model_file {PLAT}/rcx_patterns.rules\n"
+    if k is None or not (k / "stack14_kit.json").is_file() or stock not in text:
+        return text
+    rules = k / "stack14.rcx.rules"
+    if not rules.is_file():
+        raise ValueError(f"signoff: stack14 kit {k} has no stack14.rcx.rules (re-run stack14.py patch)")
+    shutil.copyfile(rules, Path(od) / "stack14.rcx.rules")
+    m = re.search(r"(?s)# STACK14 BEGIN.*?# STACK14 END\n", (k / "setRC_rcx.tcl").read_text()) if (k / "setRC_rcx.tcl").is_file() else None
+    return text.replace(stock, (m[0] if m else "") + "extract_parasitics -ext_model_file /out/stack14.rcx.rules\n", 1)
+
+
 def session_tcl(corner, mlibs_ctr, spef, ins_tol=INSERTION_TOL_PS, fanout_max=FANOUT_MAX, odb="6_final.odb",
                 ff_vclk="sdc", ff_bound_ps=None, hold_in_min=None, hold_out_min=None, hold_in_min_ports=None, core_taps_ff=False, hold_out_min_ports=None,
                 ft_decl=None, tap_window=None, droop=None, pair_targets=False, fwd_ring=None, margin_policy=None,
@@ -2410,6 +2427,7 @@ def run_corner(corner, disc, out, image=IMAGE, docker="sudo docker", dry=False, 
                                                 static_straps=declared_static_straps(disc.get("kit"), Path(disc["sdc"]).read_text()),
                                                 tt_vclk=disc.get("tt_vclk", "sdc"),
                                                 hard_ins=hard_core_insertion(mlibs)))
+    (od / "session.tcl").write_text(stack14_session((od / "session.tcl").read_text(), disc.get("kit"), od))
     if corner == "tt":
         export_related_pairs_tcl(od)
     ncd = nomcap_dir()

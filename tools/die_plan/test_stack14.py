@@ -121,3 +121,16 @@ def test_reset_pins_get_pads_and_gen_hook_exists(tmp_path):
     assert r["reset_pin_pads"] == 3 and r["clock_taps"] == 1
     assert "{5.000 6.000}" in (k / "pdn.tcl").read_text() and "{1.000 1.000}" not in (k / "pdn.tcl").read_text()
     assert "OT_GEN_STACK14" in (HERE / "gen_phys.py").read_text()
+
+
+def test_signoff_session_uses_stack14_rcx_rules(tmp_path):
+    import signoff as SO
+    k = make_kit(tmp_path)
+    od = tmp_path / "od"
+    od.mkdir()
+    text = "source %s/setRC.tcl\nextract_parasitics -ext_model_file %s/rcx_patterns.rules\nwrite_spef /out/rcx.spef\n" % (SO.PLAT, SO.PLAT)
+    assert SO.stack14_session(text, str(k), od) == text          # not a stack14 kit: unchanged
+    S.patch(k, [(1.0, 1.0)])
+    out = SO.stack14_session(text, str(k), od)
+    assert "-ext_model_file /out/stack14.rcx.rules" in out and "rcx_patterns" not in out
+    assert "set_layer_rc -layer M14" in out and (od / "stack14.rcx.rules").is_file()
