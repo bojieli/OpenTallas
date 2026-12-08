@@ -632,7 +632,15 @@ elif mode == "stage1":
             continue
         dbs = [q for pat in ("run/results/*/*/base/6_final.odb", "*/run/results/*/*/base/6_final.odb", "gen/*/run/results/*/*/base/6_final.odb") for q in _g.glob(os.path.join(_g.escape(K), pat))]
         if len(dbs) == 1:
-            print(json.dumps(dict(kit=dbs[0].split("/run/results/")[0], needs_stage1=True, odb_gb=round(os.path.getsize(dbs[0]) / 2.0 ** 30, 3))), flush=True)
+            ni = 0
+            try:
+                with open(dbs[0][:-4] + ".def", "rb") as fh:
+                    for line in fh:
+                        if line.startswith(b"COMPONENTS "):
+                            ni = int(line.split()[1]); break
+            except (OSError, ValueError, IndexError):
+                pass
+            print(json.dumps(dict(kit=dbs[0].split("/run/results/")[0], needs_stage1=True, odb_gb=round(os.path.getsize(dbs[0]) / 2.0 ** 30, 3), minst=ni / 1e6)), flush=True)
 elif mode == "hash":
     try: cache = json.load(open(CACHE))
     except Exception: cache = {}
@@ -1162,10 +1170,10 @@ def record_refs(path=None, skip=(), now=None, max_age_h=72.0):
     return out
 
 
-def launch_stage1_backfill(host, kit, odb_gb):
+def launch_stage1_backfill(host, kit, odb_gb, minst=0.0):
     """the record tool on the kit host through ot-run (short scan + PG connectivity + stage-1 record + spool), detached; memory 10 x the database"""
     here = os.path.dirname(os.path.abspath(__file__))
-    cmd = ['python3', '-I', os.path.join(here, '..', 'fleet', 'ot-run'), '--mem', str(max(8, int(10 * float(odb_gb or 0) + 0.999))), '--threads', '4',
+    cmd = ['python3', '-I', os.path.join(here, '..', 'fleet', 'ot-run'), '--mem', str(max(8, int(10 * float(odb_gb or 0) + 0.999), int(10 * float(minst or 0) + 8.999))), '--threads', '4',
            '--hosts', host, '--dir', kit, '--', 'env', 'SIGNOFF_DOCKER=docker', 'python3', '-I',
            '/srv/opentallas-scratch2/claude/rt/current/tools/autopilot/stage1_backfill.py', 'run', kit, '--local']
     return _detach_popen(cmd)
@@ -1199,7 +1207,7 @@ def collect_routed(L, hosts, refs=None, probe_fn=None, launch=None, records=None
                 if time.time() - tried.get(key, 0) > STAGE1_RETRY_S:
                     tried[key] = time.time()
                     try:
-                        (launch or launch_stage1_backfill)(h, u['kit'], u.get('odb_gb') or 0)
+                        (launch or launch_stage1_backfill)(h, u['kit'], u.get('odb_gb') or 0, *([u['minst']] if u.get('minst') else []))
                         say('ROUTED kit %s has a routed database and no stage-1 record: record tool launched (stage1_backfill.py)' % key)
                     except Exception as e:      # noqa: BLE001
                         say('ROUTED kit %s: record tool not launched: %r' % (key, e))

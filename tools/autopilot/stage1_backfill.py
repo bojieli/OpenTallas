@@ -91,9 +91,27 @@ def state(loc, tier_pass=None):
     return "NEEDS", (loc["record"] or (recs[-1] if recs else None))
 
 
+GB_PER_M_INST = 10.0      # PG connectivity check: serdes__t1 (9.8 M instances, 3.9 GB database) was OOM-killed (rc 137) at 39 GB on 12-07
+
+
+def instances(odb):
+    """COMPONENTS count of the DEF beside the database (read from its head); 0 when unknown"""
+    try:
+        with open(os.path.splitext(odb)[0] + ".def", "rb") as fh:
+            for _ in range(2_000_000):
+                line = fh.readline()
+                if not line:
+                    break
+                if line.startswith(b"COMPONENTS "):
+                    return int(line.split()[1])
+    except (OSError, ValueError, IndexError):
+        pass
+    return 0
+
+
 def mem_gb(odb):
-    """10 x the database size (COUNT-INTEG-2: openroad ODB-mode scan), at least 8"""
-    return max(8, int(math.ceil(10 * os.path.getsize(odb) / 2 ** 30)))
+    """10 x the database size (COUNT-INTEG-2: openroad ODB-mode scan), or GB_PER_M_INST per million instances + 8 for the PG check; at least 8"""
+    return max(8, int(math.ceil(10 * os.path.getsize(odb) / 2 ** 30)), int(math.ceil(GB_PER_M_INST * instances(odb) / 1e6 + 8)))
 
 
 def command(loc, prior, out=None, image=None):
