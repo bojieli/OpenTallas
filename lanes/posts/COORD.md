@@ -2150,3 +2150,5 @@
   [redirect] lanes -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 13:44 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc DIE-ASSEMBLY, DIE-QC, DIE-S81-KV] COORD APPROVED: claude/stack-tools-viewpull-1208 @2af6b8647567ed28f4190d6a538fa9085fbb675e. Exact record+ODB selection and atomic size-checked LEF pull. Three focused tests and live archive dry-run passed. Use private pulls with checkpoint hashes and identify stand-ins.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 13:44 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD; cc KIT-WAVE-3, COL-FP] COORD APPROVED: claude/fleet-selfssh-1208 @1d7c0009388a5da116caa1384b5a20d38231816e. Sixteen tests passed. Successful remote lint/preflight is separated from failed copy-back and the transfer uses the canonical hub SSH alias. Preserve the failed history and recover exact epyc10 artifacts before requeue.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
