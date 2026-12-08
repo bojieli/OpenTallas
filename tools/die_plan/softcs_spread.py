@@ -143,6 +143,8 @@ def macro_boxes(kit):
             if m[1].endswith(suf):
                 wh = next((size[k] for k in sorted(size, key=len) if k == name or k.startswith(name + "_")), None)
                 break
+        if wh is None and re.search(r"_u_vp_u_b\d+$", m[1]):            # the leaf's SRAM banks (plan module ot_sram_1r1w_512x128_*)
+            wh = next((size[k] for k in size if k.startswith("ot_sram_1r1w_512x128")), None)
         if wh is None:
             raise SystemExit("REFUSE: size of macro instance %s is unknown" % m[1])
         w, h = wh

@@ -72,3 +72,17 @@ def test_landing_band_limits_the_spread_and_unknown_bays_refuse(tmp_path):
         raise AssertionError("applied without die_bays.tsv")
     except SystemExit as e:
         assert "die_bays.tsv" in str(e)
+
+
+def test_leaf_sram_banks_are_sized_and_unknown_macros_refuse(tmp_path):
+    (tmp_path / "macros").mkdir()
+    (tmp_path / "macros" / "s.lef").write_text("MACRO ot_sram_1r1w_512x128_m4_r0c0\n  SIZE 169.368 BY 29.160 ;\nEND\n")
+    mp = tmp_path / "macro_place.tcl"
+    mp.write_text("place_macro -macro_name {u_bound.u_u_lf1_u_vp_u_b0} -location {10.0 20.0} -orientation R0\n")
+    assert S.macro_boxes(str(tmp_path)) == [(10.0, 20.0, 10.0 + 169.368, 20.0 + 29.16)]
+    mp.write_text("place_macro -macro_name {u_new} -location {10.0 20.0} -orientation R0\n")
+    try:
+        S.macro_boxes(str(tmp_path))
+        raise AssertionError("unknown macro accepted")
+    except SystemExit as e:
+        assert "unknown" in str(e)
