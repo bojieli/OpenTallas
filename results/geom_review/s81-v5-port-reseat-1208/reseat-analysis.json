@@ -1,0 +1,451 @@
+{
+  "anchors": [
+    "slice_station__t27",
+    "slice_station__t36",
+    "slice_station__t43",
+    "slice_station__t6__cl54a9ceeb"
+  ],
+  "mirror_parity": [],
+  "mirror_parity_left": [],
+  "moved": [
+    {
+      "type": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
+      "bus": "ft1_o",
+      "old": {
+        "face": "E",
+        "window_um": [
+          57.984,
+          75.044
+        ]
+      },
+      "new": {
+        "face": "E",
+        "window_um": [
+          -54.322,
+          -37.262
+        ],
+        "layers": [
+          "M6",
+          "M4"
+        ],
+        "order": "lsb_low"
+      },
+      "ports": [
+        "rt_E1_out_2__5"
+      ]
+    },
+    {
+      "type": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
+      "bus": "ft2_o",
+      "old": {
+        "face": "E",
+        "window_um": [
+          76.224,
+          93.284
+        ]
+      },
+      "new": {
+        "face": "E",
+        "window_um": [
+          -36.102,
+          -19.042
+        ],
+        "layers": [
+          "M6",
+          "M4"
+        ],
+        "order": "lsb_low"
+      },
+      "ports": [
+        "rt_E1_out_1__4"
+      ]
+    },
+    {
+      "type": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
+      "bus": "ft3_o",
+      "old": {
+        "face": "E",
+        "window_um": [
+          94.464,
+          111.524
+        ]
+      },
+      "new": {
+        "face": "E",
+        "window_um": [
+          -17.862,
+          -0.802
+        ],
+        "layers": [
+          "M6",
+          "M4"
+        ],
+        "order": "lsb_low"
+      },
+      "ports": [
+        "rt_E1_out_0__3"
+      ]
+    },
+    {
+      "type": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
+      "bus": "x_i0",
+      "old": {
+        "face": "E",
+        "window_um": [
+          520.56,
+          760.524
+        ]
+      },
+      "new": {
+        "face": "E",
+        "window_um": [
+          679.118,
+          919.082
+        ],
+        "layers": [
+          "M6",
+          "M4"
+        ],
+        "order": "lsb_low"
+      },
+      "ports": [
+        "x_E1_in__5"
+      ]
+    },
+    {
+      "type": "col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f",
+      "bus": "x_i0",
+      "old": {
+        "face": "E",
+        "window_um": [
+          520.56,
+          760.524
+        ]
+      },
+      "new": {
+        "face": "E",
+        "window_um": [
+          739.598,
+          979.562
+        ],
+        "layers": [
+          "M6",
+          "M4"
+        ],
+        "order": "lsb_low"
+      },
+      "ports": [
+        "x_W0_in__5"
+      ]
+    },
+    {
+      "type": "col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc",
+      "bus": "x_i0",
+      "old": {
+        "face": "E",
+        "window_um": [
+          520.56,
+          760.524
+        ]
+      },
+      "new": {
+        "face": "E",
+        "window_um": [
+          739.598,
+          979.562
+        ],
+        "layers": [
+          "M6",
+          "M4"
+        ],
+        "order": "lsb_low"
+      },
+      "ports": [
+        "x_W2_in__3"
+      ]
+    },
+    {
+      "type": "slice_station__t44",
+      "bus": "ft0_o",
+      "old": {
+        "face": "W",
+        "window_um": [
+          645.504,
+          704.036
+        ]
+      },
+      "new": {
+        "face": "W",
+        "window_um": [
+          334.474,
+          393.006
+        ],
+        "layers": [
+          "M6",
+          "M4"
+        ],
+        "order": "lsb_low"
+      },
+      "ports": [
+        "tl__bk_sel__s_0N_LP__5"
+      ]
+    },
+    {
+      "type": "slice_station__t44",
+      "bus": "ft3_i",
+      "old": {
+        "face": "W",
+        "window_um": [
+          505.728,
+          565.796
+        ]
+      },
+      "new": {
+        "face": "W",
+        "window_um": [
+          211.978,
+          272.046
+        ],
+        "layers": [
+          "M6",
+          "M4"
+        ],
+        "order": "lsb_low"
+      },
+      "ports": [
+        "ca__s_0N_LP__bk_sel__4"
+      ]
+    },
+    {
+      "type": "slice_station__t44",
+      "bus": "ft4_i",
+      "old": {
+        "face": "W",
+        "window_um": [
+          575.616,
+          635.684
+        ]
+      },
+      "new": {
+        "face": "W",
+        "window_um": [
+          273.226,
+          333.294
+        ],
+        "layers": [
+          "M6",
+          "M4"
+        ],
+        "order": "lsb_low"
+      },
+      "ports": [
+        "cb__s_0N_LP__bk_sel__4"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "overlaps": [],
+  "skipped": [],
+  "mismatches_before": 11,
+  "mismatches_after": 0,
+  "mismatch_ports_after": [],
+  "types_touched": [
+    "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97",
+    "col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f",
+    "col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc",
+    "slice_station__t27",
+    "slice_station__t36",
+    "slice_station__t43",
+    "slice_station__t44",
+    "slice_station__t6__cl54a9ceeb"
+  ],
+  "exact_windows": [
+    {
+      "type": "slice_station__t27",
+      "bus": "ft12_i",
+      "pins": 71,
+      "old": [
+        1054.876,
+        1071.936
+      ],
+      "new": [
+        1167.202,
+        1184.262
+      ],
+      "exact_centers_span": [
+        1167.432,
+        1184.0320000000002
+      ]
+    },
+    {
+      "type": "slice_station__t27",
+      "bus": "ft13_i",
+      "pins": 71,
+      "old": [
+        1073.116,
+        1090.176
+      ],
+      "new": [
+        1185.442,
+        1202.502
+      ],
+      "exact_centers_span": [
+        1185.672,
+        1202.272
+      ]
+    },
+    {
+      "type": "slice_station__t27",
+      "bus": "ft14_i",
+      "pins": 71,
+      "old": [
+        1091.356,
+        1108.416
+      ],
+      "new": [
+        1203.662,
+        1220.722
+      ],
+      "exact_centers_span": [
+        1203.912,
+        1220.472
+      ]
+    },
+    {
+      "type": "slice_station__t27",
+      "bus": "ft1_o",
+      "pins": 1105,
+      "old": [
+        405.876,
+        645.84
+      ],
+      "new": [
+        247.318,
+        487.282
+      ],
+      "exact_centers_span": [
+        247.51999999999998,
+        487.08
+      ]
+    },
+    {
+      "type": "slice_station__t36",
+      "bus": "ft1_o",
+      "pins": 1105,
+      "old": [
+        466.356,
+        706.32
+      ],
+      "new": [
+        247.318,
+        487.282
+      ],
+      "exact_centers_span": [
+        247.51999999999998,
+        487.08
+      ]
+    },
+    {
+      "type": "slice_station__t43",
+      "bus": "ft0_i",
+      "pins": 1105,
+      "old": [
+        282.624,
+        522.588
+      ],
+      "new": [
+        6.158,
+        246.122
+      ],
+      "exact_centers_span": [
+        6.359999999999999,
+        245.92000000000002
+      ]
+    },
+    {
+      "type": "slice_station__t43",
+      "bus": "ft11_o",
+      "pins": 277,
+      "old": [
+        782.208,
+        842.276
+      ],
+      "new": [
+        488.458,
+        548.526
+      ],
+      "exact_centers_span": [
+        488.664,
+        548.3199999999999
+      ]
+    },
+    {
+      "type": "slice_station__t43",
+      "bus": "ft12_o",
+      "pins": 277,
+      "old": [
+        852.096,
+        912.164
+      ],
+      "new": [
+        549.706,
+        609.774
+      ],
+      "exact_centers_span": [
+        549.912,
+        609.568
+      ]
+    },
+    {
+      "type": "slice_station__t43",
+      "bus": "ft1_i",
+      "pins": 1105,
+      "old": [
+        532.416,
+        772.38
+      ],
+      "new": [
+        247.31,
+        487.274
+      ],
+      "exact_centers_span": [
+        247.512,
+        487.072
+      ]
+    },
+    {
+      "type": "slice_station__t43",
+      "bus": "ft2_i",
+      "pins": 277,
+      "old": [
+        921.984,
+        980.516
+      ],
+      "new": [
+        610.954,
+        669.486
+      ],
+      "exact_centers_span": [
+        611.1600000000001,
+        669.28
+      ]
+    },
+    {
+      "type": "slice_station__t6__cl54a9ceeb",
+      "bus": "ft1_o",
+      "pins": 1105,
+      "old": [
+        466.356,
+        706.32
+      ],
+      "new": [
+        247.318,
+        487.282
+      ],
+      "exact_centers_span": [
+        247.51999999999998,
+        487.08
+      ]
+    }
+  ]
+}
