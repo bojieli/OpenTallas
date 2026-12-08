@@ -116,7 +116,7 @@ class Rebalance(unittest.TestCase):
             calls.clear()
             with patch.object(module, 'HOSTS', ['a']), patch.object(module, 'probe', return_value=('a', row(10,0,128))), \
                  patch.object(module, 'run', side_effect=run), patch.object(module.sys, 'argv', ['ot-run','--hosts','a','--mem','80',*extra,'--','true']), \
-                 patch.dict(os.environ, {}, clear=True), contextlib.redirect_stderr(io.StringIO()):
+                 patch.dict(os.environ, {"OT_RUN_REQUEUE": "0"}, clear=True), contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit) as ex:
                     module.main()
             self.assertEqual(ex.exception.code, 78)     # FLOW-1700: a request that never started ends NOT-RUN / 78

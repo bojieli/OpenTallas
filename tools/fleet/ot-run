@@ -169,6 +169,29 @@ NOTRUN_EXIT = 78   # FLOW-1700: every refusal before the unit starts ends with "
 REPEAT_CTX = {}     # P-LAUNCH-SETUP-FAIL: set by main() once the command is known; a SETUP refusal then counts toward the repeat guard
 
 
+# COORD 12-08 (admission now charges the stated size, so waits are longer): a request refused for MEMORY is not dropped when its queue
+# time limit ends or every host is memory-held; the client waits and places it again.  --pick and short waits (< 300 s: probes,
+# callers with their own fallback) and OT_RUN_REQUEUE=0 keep the old NOT RUN.
+REQUEUE_MEM_RE = re.compile(r"no memory on|status 75\)|FAIRSHARE-MEM|FLEET-RESERVE|FLEET-HEADROUTE")
+REQUEUE_PAUSE_S, REQUEUE_LIMIT_S = 300, 12 * 3600
+
+
+def requeue_pause(reason, argv, env, now):
+    """-> seconds to wait before placing the same request again, or None (refuse as before)"""
+    own = argv[:argv.index("--")] if "--" in argv else argv
+    if env.get("OT_RUN_REQUEUE") == "0" or "--pick" in own or not REQUEUE_MEM_RE.search(str(reason)):
+        return None
+    if "--max-wait" in own:
+        try:
+            if int(own[own.index("--max-wait") + 1]) < 300:
+                return None
+        except (ValueError, IndexError):
+            return None
+    if now - float(env.get("OT_RUN_REQUEUE_T0") or now) > REQUEUE_LIMIT_S:
+        return None
+    return REQUEUE_PAUSE_S
+
+
 def not_run(reason, code=NOTRUN_EXIT):
     """one loud, greppable last line for a request that never started; ot_wait and lane scripts key on it"""
     if REPEAT_CTX and str(reason).startswith("SETUP"):
@@ -179,6 +202,14 @@ def not_run(reason, code=NOTRUN_EXIT):
             pass
     if _OTS is not None and hasattr(_OTS, "set_refusal"):
         _OTS.set_refusal(reason)
+    pause = requeue_pause(reason, sys.argv[1:], os.environ, time.time()) if code != ARGV_REFUSE_EXIT_VALUE else None
+    if pause:
+        os.environ.setdefault("OT_RUN_REQUEUE_T0", str(time.time()))
+        print(f"ot-run: REQUEUE: refused for memory ({str(reason)[:200]}); nothing started; placing again in {pause} s (OT_RUN_REQUEUE=0 to refuse instead)",
+              file=sys.stderr, flush=True)
+        time.sleep(pause)
+        signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT, signal.SIGTERM, signal.SIGHUP})
+        os.execv(sys.executable, [sys.executable] + (["-I"] if sys.flags.isolated else []) + sys.argv)
     print(f"NOT-RUN {reason}", file=sys.stderr, flush=True)
     sys.exit(code)
 
@@ -6038,6 +6069,7 @@ def place(hosts, d, disk, mem, quiet=False):
 
 MAINT_FLAGS = ("--selftest", "--status", "--spill-sweep", "--spill-handoff", "--cancel", "--cancel-dir", "--duplicates")
 ARGV_REFUSE_EXIT = 64      # FLOW-OPS-0900 (FABLE-FLOW-0745 g): a request malformed at parse time; no unit, no status record, no DIED post
+ARGV_REFUSE_EXIT_VALUE = ARGV_REFUSE_EXIT
 RUN_KIT_RE = re.compile(r"(?:^|/)run_kit[A-Za-z0-9_.-]*\.sh$")
 
 
