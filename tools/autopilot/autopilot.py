@@ -2521,6 +2521,11 @@ def stage_admission_tools(source_chain=None, source_tools=None, root=None):
              not any(x in ("__pycache__", ".pytest_cache", ".git") for x in p.relative_to(tools).parts)]
     chain_bytes = chain.read_bytes()
     payload = {path.relative_to(tools): path.read_bytes() for path in sorted(files)}
+    # pg_precheck imports gen_phys, which normally finds this table in its
+    # repository sibling. A sealed admission job only mounts this bundle.
+    goal_table = tools.parent / "autopilot" / "goal_table.py"
+    if goal_table.is_file():
+        payload[Path("goal_table.py")] = goal_table.read_bytes()
     # signoff.py also depends on this shared physical helper. Standalone admission
     # bundles have no repository sibling tree, so place it beside signoff.py.
     if (tools / "signoff.py").is_file() and Path("clock_family.tcl") not in payload:
