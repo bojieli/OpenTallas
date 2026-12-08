@@ -138,3 +138,14 @@ def test_column_rule_needs_a_clear_via_column_on_every_pin():
     assert m.column_for(pin, [], taken=[(800, 0, 1200, 400)]) is None            # the other pin holds it
     assert m.signal_violation(["M3"], "strict") and not m.signal_violation(["M3"], "column")
     assert "cell_column_blocked" in m.GATES
+
+
+def test_a_one_bit_block_pin_x0_is_the_die_pin_x():
+    from die_real_block_check import alias_scalar_pins, compare_pins
+    shape = ("M4", 0, 0, 24, 100)
+    die = {"x": [shape], "v": [shape], "w": [shape], "z[0]": [shape]}
+    block = {"x[0]": [shape], "v": [shape], "v[0]": [shape], "w[0]": [shape], "w[1]": [shape], "z[0]": [shape]}
+    assert alias_scalar_pins(set(die), block) == 1
+    assert block["x"] == [shape] and "x[0]" not in block and "v[0]" in block and "w[0]" in block
+    c = compare_pins(die, block)
+    assert c.get("missing_in_block", 0) == 1          # only the real 2-bit bus w, not the renamed scalar x

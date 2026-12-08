@@ -162,6 +162,18 @@ def components(layers, rects, links, bx=4000, by=500):
     return array.array("i", (find(i) for i in range(n)))
 
 
+def alias_scalar_pins(die_names, block_pins):
+    """a routed block names a 1-bit port x[0] where the die view says x (die_trial.scalar_view_pins): rename the block
+    entry to the die name when the block has neither x nor x[1] and the die does not use x[0] itself -> renamed count"""
+    n = 0
+    for name in die_names:
+        bit = name + "[0]"
+        if name not in block_pins and bit in block_pins and name + "[1]" not in block_pins and bit not in die_names:
+            block_pins[name] = block_pins.pop(bit)
+            n += 1
+    return n
+
+
 def compare_pins(die_pins, block_pins):
     """die_pins / block_pins: {name: [(layer, x0, y0, x1, y1)]} of SIGNAL pins"""
     c = collections.Counter()
@@ -526,6 +538,7 @@ def check_master(odb, die, mn, entry, reserve, rule="strict"):
         sh = [(b.getTechLayer().getRoutingLevel(), box(b)) for p in t.getBPins() for b in p.getBoxes() if routing(b.getTechLayer())]
         bpins[t.getName()] = (str(t.getSigType()), sh, t.getNet().getName() if t.getNet() else None)
     flat = lambda sh: [(l,) + r for l, r in sh]
+    res["scalar_pins_aliased"] = alias_scalar_pins(set(g["pins"]), bpins)    # also the die-net -> block-net lookup below
     res["signal_pins"] = compare_pins({n: flat(s) for n, (st, s) in g["pins"].items() if st not in ("POWER", "GROUND")},
                                       {n: flat(v[1]) for n, v in bpins.items() if v[0] not in ("POWER", "GROUND")})
     fail["signal_pin_mismatch"] += res["signal_pins"].get("moved", 0) + res["signal_pins"].get("missing_in_block", 0)
