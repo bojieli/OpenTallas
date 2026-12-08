@@ -640,3 +640,24 @@ def test_gain_keeps_a_closed_setup_under_a_larger_open_hold():
     keep, why = S2.gain(before, after)
     assert keep and why.startswith("setup")
     assert not S2.gain(before, S2.classify([ffrow("b/D", "c/Q", -230.0)], {"o_x": -30.81}))[0]     # hold really worse
+
+
+def test_queue_keeps_a_sealed_kit_that_vanishes_while_waiting_for_the_stage1_record(tmp_path):
+    import time
+    kit = tmp_path / "ot-jobs" / "job-2" / "work"
+    base = kit / "run" / "results" / "asap7" / "d" / "base"
+    base.mkdir(parents=True)
+    (kit / "config.mk").write_text("x")
+    (base / "6_final.odb").write_text("db")
+    (kit / "s2close").mkdir()
+    (kit / "s2close" / "S2CLOSE.json").write_text("{}")
+    runner = tmp_path / "run_kit.sh"
+    runner.write_text("sleep 4\n")
+    r = subprocess.Popen(["bash", str(runner), str(kit)])
+    q = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kit)], stdout=subprocess.PIPE, text=True,
+                         env={"PATH": "/usr/bin:/bin", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path), "OT_STAGE2_POLL_S": "1"})
+    time.sleep(2)
+    shutil.rmtree(kit)
+    r.wait()
+    out = q.communicate(timeout=60)[0]
+    assert q.returncode == 0 and "snapshot" in out
