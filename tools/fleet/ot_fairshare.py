@@ -569,6 +569,21 @@ def note_resume(s, e, now):
         h["total_s"] += now - e["since"]; h["last_resume"] = now
 
 
+# 12-08: ExecStopPost thawed every paused job on each tool-update restart (41 at once on epyc14 while memory was short).  A planned
+# restart touches this marker; the new controller reads the same state file and keeps what it had paused.  A crash or a plain stop
+# still thaws, and the deadman still thaws if the controller does not come back.
+KEEP = os.path.join(STATE_DIR, "keep-paused")
+
+
+def keep_paused(now=None):
+    try:
+        age = (now or time.time()) - os.path.getmtime(KEEP)
+        os.unlink(KEEP)
+    except OSError:
+        return False
+    return age < 120
+
+
 def thaw_all(why):
     with locked():
         return _thaw_all(why)
@@ -998,7 +1013,10 @@ def main(argv=None):
     if a.cmd == "run":
         run(a.once, a.dry_run)
     elif a.cmd == "thaw":
-        thaw_all("thaw requested")
+        if keep_paused():
+            print("ot-fairshare: restart requested, paused jobs stay paused")
+        else:
+            thaw_all("thaw requested")
     elif a.cmd == "deadman":
         deadman()
     elif a.cmd == "is-paused":
