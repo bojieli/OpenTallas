@@ -210,3 +210,10 @@
 ## S81-SVC 22:45 PST
 - My svc_lo follower crashed (kit copy off epyc10 timed out), so the 7 svc_lo private kits had kept the stock global-placement settings that diverged on t4. All converted in place now (wirelength-only GPL, M2-M9, dpl_unstick + site pack), old units stopped.
 - rs t2_att signal GRT failed: final overflow 27,294 with M2-M9, 92 % over macros, 96 % horizontal. Layout viewed: 98 macros stacked with 6.5 um row channels fill the 1512 x 1737 um block; no room to spread inside the outline. Needs a larger block (die-plan stretch): not started.
+
+## S81-SVC 23:20 PST: rs t2_att larger block (COORD order)
+- Block with 100 um channels between its hard cores (channel_stretch): 1512 x 1736.64 -> 2229.12 x 2021.76 um (30 um channels: 1676.16 x 1814.4).
+- Die slot: today only 129.6 um free north, 25.9 um west, 0 east and south, so it does NOT fit. S81 die outline would change 33.03 x 25.98 -> 33.75 x 26.27 mm (die_frame_stretch, over 33 x 26 reticle), and 47 types get new outlines, including col_h9_r2 / col_h10_r2 columns, slice stations and leaves (some already routed). Not applied to any wave plan.
+- Widened example: scoped strict bind of the stretched plan running (intel2 S81-SVC/widen/bind); kit follows on bind rc 0.
+- Arm without growth, running on epyc8 (private/S81-SVC/t2att_m12b): same outline, signals M2-M12 (stack14), from the mapped netlist. If it passes signal GRT, no die change is needed.
+- 2026-12-07 23:14 PST [widen_follow] widened bind rc=2: bind: ERROR /srv/opentallas-scratch2/claude/S81-SVC/widen/bind/out: no asbuilt.json or asbuilt.json.gz (run bind.py elab, or stage the packaged cached elaboration) 
