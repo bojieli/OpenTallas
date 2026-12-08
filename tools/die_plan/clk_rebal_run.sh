@@ -16,7 +16,7 @@ run() { # corner mode smax vclk
     FF) parasitics=${SPEF_FF:-$SPEF} ;;
   esac
   docker run --rm --memory="${CR_MEM:-24}g" -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$K":/work:ro -v "$OUT":/out -v "$HERE":/crtool:ro ${NOMCAP:+-v $NOMCAP:/nomcap:ro -e OT_NOMCAP_DIR=/nomcap} \
-    -e CR_CORNER=$1 -e CR_MODE=$2 -e CR_SMAX=$3 -e CR_K=${CR_K:-8} -e CR_VCLK=$4 -e CR_OUTMIN=$CR_OUTMIN -e CR_REPO=/crtool ${CR_OVERLAY:+-e CR_OVERLAY=/work/$CR_OVERLAY} -e CR_OUT=/out \
+    -e CR_CORNER=$1 -e CR_MODE=$2 -e CR_SMAX=$3 -e CR_K=${CR_K:-8} -e CR_VCLK=$4 -e CR_OUTMIN=$CR_OUTMIN -e CR_REPO=/crtool -e "CR_OVERLAY=${CR_OVERLAY:+/work/$CR_OVERLAY}" -e CR_OUT=/out \
     -e CR_DB=/work/$DB -e CR_SDC=/work/$SDC -e "CR_SPEF=${parasitics:+/work/$parasitics}" -w /OpenROAD-flow-scripts/flow "$IMG" \
     /OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad -no_init -exit /crtool/clk_rebal_dump.tcl > "$OUT/dump_$1_$2.log" 2>&1
   echo "rc $? $1 $2"; grep -E "OT_CR_|rror" "$OUT/dump_$1_$2.log" | head -5

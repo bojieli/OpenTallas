@@ -316,6 +316,23 @@ def pair_spefs(kit, base, so, db):
         return {}
 
 
+def pair_sdc_frame(kit, so):
+    """The archived sign-off constraints, including an FF-only tap overlay when it was actually read."""
+    files = {}
+    try:
+        golden = so / "tt" / "sdcdir" / "golden.sdc"
+        if golden.is_file():
+            files["SDC"] = golden.resolve().relative_to(kit)
+        overlay = so / "ff" / "sdcdir" / "core_taps_ff.sdc"
+        session = so / "ff" / "session.tcl"
+        if (overlay.is_file() and session.is_file()
+                and "read_sdc /sdc/core_taps_ff.sdc" in session.read_text().splitlines()):
+            files["CR_OVERLAY"] = overlay.resolve().relative_to(kit)
+    except (OSError, ValueError):
+        pass
+    return files
+
+
 def pairs_dump(kit, base, so, out, smax=150):
     """extracted launch/capture pairs of the routed DB (clk_rebal_dump.tcl, both corners); the DB and SPEF must sit under KIT"""
     try:
@@ -328,6 +345,7 @@ def pairs_dump(kit, base, so, out, smax=150):
     spec = out / "spec"
     values = {"K": kit, "DB": rel / db, "SDC": rel / (db[:-4] + ".sdc"),
               "OUT": out, "CR_SMAX_S": smax, "CR_SMAX_H": smax, **spefs}
+    values.update(pair_sdc_frame(kit, so))
     if nomcap := nomcap_dir(so):
         values["NOMCAP"] = nomcap
     spec.write_text("".join(f"{key}={shlex.quote(str(value))}\n" for key, value in values.items()))
