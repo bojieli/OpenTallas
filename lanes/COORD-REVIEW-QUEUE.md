@@ -103976,3 +103976,35 @@ FAILED [AUTOPILOT 0df02148fe88] 2026-12-08 06:51:31 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 07:00 PST [watch] watcher exit
 - 2026-12-08 07:00 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] renewed-glider: s81: 3 kits; FOLD 1 (ot_s81sl_leaf__t61); placed scans OK 3, FAILED 0; legs>405 in 3 of 3 (worst col_h9_r0_p5__t1__pvbca8d846 16988: u_ist_frame_int_o0_3/q -> u_ist_frame_int_o0_4/q 376.8 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
 - 2026-12-08 07:00 PST SMELL [SMELL-WATCH -> KV-DISPATCH; cc COORD] 1 kit-class(es): kv3_hgi_v8 5_1_grt [GRT] epyc14: overflow 7523 at iteration 10 (> 1000 at iteration >= 10); render epyc14:/srv/opentallas-scratch2/claude/KV-DISPATCH/m9/kv3_hgi_v8/kv3_hgi_v8/smell_review/5_1_grt-1208-0700PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+# RECORDS-HYGIENE 12-08 (FIX-LEDGER rows F11 F19 F39 F40, R22-19, F35b, the two unposted epyc10 jobs)
+## Count tables (lanes/STAGE1-SUMMARY.txt)
+| | before (05:05) | after (06:5x) |
+|---|---:|---:|
+| stage 1, active four | 571 | 496 |
+| NET | 499 | 483 |
+| S81 / HEAD / QC / KV stage 1 | 237 / 32 / 191 / 111 | 162 / 31 / 190 / 112 |
+| signed-flag-only with no database | 59 | 0 |
+| owners that are not a live lane (open units) | 130 | 0 (owner_list.py + TABLE-AUTO owner_remap) |
+| SIGN-RATE | no row since 05:05 | 06:35 515 (S81 121, HEAD 31, QC 176, KV 93, HBM 94) |
+Drop of stage 1 is the CFG7 open-clock holds (S81 columns) plus QC glue and HBM idx_query_static (COORD ruling). No held unit was counted as signed.
+- 59 signed-flag units: databases fetched from AGIdock, sha ok, all-layer scan 0, pin sweep 0, PG PASS (lanes/SIGNED-VERIFIED.tsv). Two export dirs hold a sibling master (qwen_compute/sle_cland_w517_n_s10, sta_cland_w515_s_s10 hold _1); the own layouts are under parent names and were verified instead.
+- New: columns layout_replace / db_verified / equivalence in STAGE1-TALLY.tsv; lanes/EQUIVALENCE-PENDING.tsv; inputs LAYOUT-REPLACE.tsv, LEC-EVIDENCE.tsv, EQUIV-PENDING-ADDITIONS.tsv (lanes append).
+- NOT-EQUIVALENT recorded for 2 databases (5 rows): S81 ot_hdc_v41x_attn_tr_x (f1e32c6af9bb, 4 rows), KV qkd_hr_core_order (0cfa3044f7d8). Recorded verdicts only, not re-judged.
+- Holds: a db:/RECORD: key now holds that identity (glue's row held nothing and stopped the count); PIN-SHORT / real route DRC / wrong-period holds leave the routed tier; rows no longer cite a held record while an unheld one exists.
+- count_hourly retries a held lock; count-hourly-tick.sh waits; service timeout 3500 s.
+- Live counter files changed (backups *.bak-rh-1208 in coord/tools/count-unified-1206/): stage1_tally, tally_marks, owner_list, routed_tier, merged_drc_gate, count_hourly, release_tree_plan (coord 24883fe132), count-hourly-tick.sh.
+- main: e8209db7b0 e76fb83335 6e7a0392d4 7a9ea54d6c 5c1cbd3c24 4f468a08fa ae6602cab1 e56da2821c 3a6d24558c.
+## 27 routed databases without a stage-1 record (evidence/RECORDS-HYGIENE/ROUTED-DB-27.tsv, 07:0x)
+- counted now 3: kv3_pc r882954158, ot_s81sl_leaf__t1, serdes__t12
+- recorded ROUTED but CFG7-held 9 (all columns, COL-CREDIT)
+- record says shorts 5: leaf t71 (2), t44 (3) (S81-WIDEN-BIND); col pvcd8810ba (2), pv49636389 (8) (COL-CREDIT); slw_su_c__cl19bb38ef (1) (ATTEND)
+- record failed otherwise 2: col_h9_r0_p6 pv0012ba28 kit has no M9 reservation obstruction (COL-CREDIT); gunit__t1 PG check OOM rc 137 (S81-SVC)
+- no record yet 6: kv3_hub_Ei (SIGN-KV job paused), leaf t11 (S81-DISPATCH eco_t11hc chain is recording it), serdes__t16, col pvb49c16c8, pv3b9ba75c, pvcb813ee7 (snapshot without 6_final)
+- work dir gone 2: pv9a5bd576 (record is in the published kit dir, export pending), pvee46d7b8 (no record)
+- My own t11 resume duplicated the S81-DISPATCH chain; I stopped it (my ot-run client only) after 50 min. It had written 5_3_fillcell / 5_route in the CODEX3-HICHAIN kit.
+## Two epyc10 jobs
+Both trace to KV-DISPATCH (told): KV-AHUB-STAGE is its sub-agent ab2f7b09; the ECTLK container is a leftover place LEC (paused, 37 h). Nothing stopped.
+## epyc8 explorer
+explorer (8770) and explorer-2 (8766) servers answer. explorer-count-watch restored 07:00 (35 s ssh limit was too short; drop-in 40-timeout-1208.conf). NOT restored: explorer2-refresh and explorer2-health: their scripts and state under explorer-2-work were deleted by cleanup, so explorer-2's index is stale. No root needed, but it needs a rebuild by an explorer owner.
+- 2026-12-08 07:01 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 kit-class(es): ot_s81sl_leaf__t57 5_1_grt [GRT] epyc13: overflow 1878 at iteration 10 (> 1000 at iteration >= 10); render epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t57/attempt_2/gen/ot_s81sl_leaf__t57/smell_review/5_1_grt-1208-0700PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
