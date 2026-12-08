@@ -44751,6 +44751,21 @@
    "reviewer_lane": "COORD",
    "bind_probe_avoid_hosts": [
     "epyc13"
+   ],
+   "type_template_build": [
+    "col_h10_r0_p4__t1__pvd8c0565f",
+    "col_h10_r1__t1__cl95b37463__pv74ebbc00",
+    "col_h9_r0_p6__t1__pv082a7609",
+    "col_h9_r0_p6__t1__pv6398a5b7",
+    "col_h9_r0_p6__t1__pv7808008f",
+    "col_h9_r0_p6__t1__pv8241ebb8",
+    "col_h9_r0_p6__t1__pv87853a7e",
+    "col_h9_r0_p6__t1__pv8d617470",
+    "col_h9_r0_p6__t1__pv9da72aa7",
+    "col_h9_r0_p6__t1__pvb38a9d6c",
+    "col_h9_r0_p6__t1__pvbdbd69f2",
+    "col_h9_r0_p6__t1__pvde240d6d",
+    "col_h9_r0_p6__t1__pvea45abf3"
    ]
   },
   "s81_head": {
