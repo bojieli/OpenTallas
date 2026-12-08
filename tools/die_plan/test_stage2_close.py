@@ -751,3 +751,8 @@ def test_own_copy_breaks_the_hard_link(tmp_path):
 def test_resign_only_pin_kits_are_not_queued():
     import stage2_scan as SC
     assert not SC.decide("/srv/x/claude/SIGN-QC-HEAD/pin/sle_fw/ownkit/sle_fw", True, False, None, False)[0]
+
+
+def test_a_second_clock_pass_takes_free_instance_names():
+    tcl = (HERE / "post_route_drv" / "clk_trim_insert.tcl").read_text()
+    assert 'S2_EXISTING_NAME' not in tcl.split("proc cell ", 1)[1].split("return", 1)[0] and "set name ${base}_r$k" in tcl

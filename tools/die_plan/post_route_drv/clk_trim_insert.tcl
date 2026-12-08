@@ -119,7 +119,9 @@ namespace eval ::s2 {
   # one cell of master M between net IN and a new net; returns {inst outnet}
   proc cell {m name in cx cy rad} {
     set blk [ord::get_db_block]
-    if {[$blk findInst $name] ne "NULL"} { error "S2_EXISTING_NAME $name" }
+    # SIGN-QC-HEAD 12-08: a second clock pass on an already trimmed database numbers its groups from 0 again: take the next free name
+    set base $name; set k 1
+    while {[$blk findInst $name] ne "NULL" || [$blk findNet ${name}_n] ne "NULL"} { set name ${base}_r$k; incr k }
     lassign [site $cx $cy [$m getWidth] $rad] px py ror
     set i [odb::dbInst_create $blk $m $name]
     $i setOrient $ror; $i setLocation $px $py; $i setPlacementStatus PLACED
