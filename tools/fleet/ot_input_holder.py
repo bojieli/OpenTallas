@@ -122,6 +122,22 @@ def route_kits(roots=None, now=None):
     return out
 
 
+def unexported_kits(spool=None):
+    """a kit named by an auto-export spool file (queued or failed) is held until the export removes the file"""
+    spool = os.path.expanduser("~/.local/state/ot-auto-export/spool") if spool is None else spool
+    out = {}
+    for f in glob.glob(os.path.join(spool, "*.json")) + glob.glob(os.path.join(spool, "failed", "*.json")):
+        try:
+            with open(f) as fh:
+                so = json.load(fh)["signoff"]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        k = os.path.dirname(os.path.dirname(so))
+        if os.path.isdir(k):
+            out[k] = "auto-export pending"
+    return out
+
+
 def write_status(state, held, want, absent):
     try:
         os.makedirs(state, exist_ok=True)
@@ -146,7 +162,7 @@ def hold(d, period=30, state=STATE, once=False):
         want = read_lists(d)
         if time.time() - t_kits > 180 and not once:
             try:
-                kits = route_kits()
+                kits = {**route_kits(), **unexported_kits()}
             except OSError:
                 pass
             t_kits = time.time()

@@ -1141,6 +1141,27 @@ def routed_refs(path=None):
     return out
 
 
+def record_refs(path=None, skip=(), now=None, max_age_h=72.0):
+    """SPOOL-RO 12-07: [(host, kit path)] of every other recent route job.  A sealed route job cannot write the spool ("Read-only file system") and
+    a routed copy ends DONE-STRUCTURAL (routed-not-signed) or is still writing its abstract, never ROUTED: its stage-1 record must be looked for."""
+    try:
+        with open(path or AP_STATE) as fh:
+            jobs = json.load(fh).get('jobs') or {}
+    except (OSError, ValueError, AttributeError):
+        return []
+    now, out, have = now or time.time(), [], set(skip)
+    for j in jobs.values() if isinstance(jobs, dict) else ():
+        if not isinstance(j, dict) or j.get('goal') != 'route' or j.get('status') in ('ROUTED', 'CANCELLED'):
+            continue
+        if now - float(j.get('finished') or j.get('started') or 0) > max_age_h * 3600:
+            continue
+        h, k = j.get('ran_on') or j.get('probe') or j.get('host'), str(j.get('path') or '')
+        if h and k.startswith('/') and (h, k) not in have:
+            have.add((h, k))
+            out.append((h, k))
+    return out
+
+
 def launch_stage1_backfill(host, kit, odb_gb):
     """the record tool on the kit host through ot-run (short scan + PG connectivity + stage-1 record + spool), detached; memory 10 x the database"""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -1150,14 +1171,17 @@ def launch_stage1_backfill(host, kit, odb_gb):
     return _detach_popen(cmd)
 
 
-def collect_routed(L, hosts, refs=None, probe_fn=None, launch=None):
+def collect_routed(L, hosts, refs=None, probe_fn=None, launch=None, records=None):
     """STAGE1-PROFILE 12-06: one candidate unit per ROUTED wave kit, with no lane action and whether or not the runner could spool it (the
     sealed runner has a read-only HOME).  A ROUTED kit with a routed database and no stage-1 record gets the record tool launched on its host,
     once per STAGE1_RETRY_S; the unit appears on a later tick."""
+    if records is None:
+        records = record_refs(skip=routed_refs()) if refs is None else []
     refs = routed_refs() if refs is None else refs
     probe_fn = probe_fn or probe
-    by, out = {}, []
-    for h, k in refs:
+    by, out, only_records = {}, [], {('intel2' if h == 'localhost' else h, k) for h, k in records}
+    for h, k in list(refs) + list(records):
+        h = 'intel2' if h == 'localhost' else h
         if h in hosts:
             by.setdefault(h, []).append(k)
     tried = L.setdefault('stage1_backfill', {})
@@ -1169,6 +1193,8 @@ def collect_routed(L, hosts, refs=None, probe_fn=None, launch=None):
             continue
         for u in res:
             if u.get('needs_stage1'):
+                if (h, u.get('kit')) in only_records or any(r == h and str(u.get('kit') or '').startswith(k) for r, k in only_records):
+                    continue                # not a finished routed job: its own runner writes the record
                 key = '%s:%s' % (h, u.get('kit'))
                 if time.time() - tried.get(key, 0) > STAGE1_RETRY_S:
                     tried[key] = time.time()
