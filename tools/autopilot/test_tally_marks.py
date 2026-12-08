@@ -200,3 +200,9 @@ def test_die_obligation_is_a_mark(tmp_path):
     lanes_dir(tmp_path, DIE_OBLIGATION="QC\ta\tdie ties 105 straps\n")
     r = M.apply([row("a")], tmp_path)[0]
     assert r["die_obligation"] == "die ties 105 straps" and r["stage1"] == "yes"
+
+
+def test_a_proof_of_one_database_does_not_lift_the_others(tmp_path):                  # S81-SVC 12-08: sx_hrow
+    (tmp_path / "LEC-UNIT.tsv").write_text("QC\ta\tNOT-EQUIVALENT\told\nQC\ta\tEQUIVALENT\tnew build\t%s\n" % B)
+    rows = M.apply([row("a", odb_sha256=A), row("a", odb_sha256=B), row("a")], tmp_path)
+    assert [r["equivalence"] for r in rows] == ["NOT-EQUIVALENT", "EQUIVALENT", "NOT-EQUIVALENT"]

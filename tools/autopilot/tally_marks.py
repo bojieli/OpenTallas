@@ -12,7 +12,7 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
   die_keepout     lanes/evidence/LAYERS2/DIE-KEEPOUT-VIOLATED.tsv (db sha256 unit state ...): mark only; rows with state clean are not marked
   old_stack       the cited database has signal wire on M10 or above (lanes/OLD-STACK.tsv): counted, but still owes a reroute
   die_obligation  lanes/DIE-OBLIGATION.tsv (die unit text): counted, the die must supply something for this block
-  lanes/LEC-UNIT.tsv  die <tab> unit <tab> verdict <tab> evidence : a measured verdict of the unit.  It applies whatever database the
+  lanes/LEC-UNIT.tsv  die <tab> unit <tab> verdict <tab> evidence [<tab> db sha256] : a measured verdict.  Without a database it applies whatever database the
                   row cites, and a NOT-EQUIVALENT found once is written there: a measured mismatch never reads PENDING again.
   lanes/LEC-OVERRIDE.tsv  id <tab> EQUIVALENT | UNPROVEN <tab> evidence : replaces an earlier verdict that was judged wrong
   equivalence     EQUIVALENT only with a recorded proof of the counted record or database (lanes/COUNT-LEC-AUDIT.tsv,
@@ -122,8 +122,9 @@ def keepout(lanes):
 
 
 def unit_verdicts(lanes):
-    """-> {(die, unit): verdict}; the last row of a unit wins"""
-    return {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "LEC-UNIT.tsv")
+    """-> {(die, unit, db sha256 or ''): verdict}; the last row of a key wins.  A 5th column (db sha256) limits a verdict to that database:
+    an EQUIVALENT proof of a replacement never lifts the mismatch recorded for the unit's other databases."""
+    return {(f[0], f[1], f[4].strip() if len(f) > 4 else ""): f[2] for f in _lines(Path(lanes) / "LEC-UNIT.tsv")
             if len(f) >= 4 and f[2] in ("EQUIVALENT", "NOT-EQUIVALENT", "UNPROVEN") and f[3].strip()}
 
 
@@ -160,7 +161,7 @@ def apply(rows, lanes):
         r["die_obligation"] = owed.get((r["die"], r["unit"]), "")
         r["old_stack"] = "yes" if (r.get("odb_sha256") or "") in old else ""
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
-        said = unit.get((r["die"], r["unit"]))
+        said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))
         if said:
             r["equivalence"] = said
         elif r["equivalence"] == "NOT-EQUIVALENT":
