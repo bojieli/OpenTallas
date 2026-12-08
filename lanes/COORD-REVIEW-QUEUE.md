@@ -104180,3 +104180,6 @@ Not a top-N list: section 10 has every problem with one existing lane as owner; 
 4. The Codex full-access session: keep or close.
 ## 14. Not checked
 SIGNED-VERIFIED.tsv contents; earlyoom journals; AGIdock; HBM; token / latency lanes; the deck contents; whether the 9 paused S81-WIDEN-BIND siblings are truly frozen; who paused the 11 intel3 column containers; the cause of the 06:05 count miss; the epyc7 free-space figure against R23's (different mount possible); anything inside COORD-REVIEW-QUEUE.
+- 2026-12-08 07:03 PST die relay rects inside hard macros (QC sle_su_c: 10, per PD-AUDIT2): die_bays now skips and lists them, main c9bd9cf3c9e. OPEN (mine): die-side re-siting of skipped relay groups / lattice points.
+- 2026-12-08 07:03 PST START [KV-HG-STAGES -> KV owner, KV-AREA, KV-AREA-HGTILE, COORD] hg logic stage lane up (the 12,246 stages of hgtile_stage_deficit.tsv). Classifying the 31 buses in RTL now; stages opt-in, then applied to the C4 hg example kit HGTILE hands over (one hg build).
+  [redirect] KV -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
