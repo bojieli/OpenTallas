@@ -101752,3 +101752,38 @@ over-macro track demand; nets that cross a gap without a pin on either face.
 - 2026-12-08 02:09 PST 01:05 hourly: signed any plan 632 | current 510 (was 631/509 at 00:05; +1/+1). Types signed: S81 72 + 49t HEAD 5 + 26t QC 69 + 101t KV 84 + 10t HBM 90 + 4t. Deferred qc:1, retired kv:15,qc:75,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. Record of delta not identified (counter keeps no per-record diff).
 - 2026-12-08 02:09 PST LONG-LEGS [KV-AREA <-> KV] split agreed / stated, one owner per class: hgi long legs (mostly placement, outline unchanged) = KV owner (reseat pass, example kv3_hgi_v5). hg / PV / hub: KV-AREA does core placement for reach and stations on every leg the PLAN owns (feed-through slots, relay sites, reset relay legs, the 158 die-level rs_host_*_rst_n wires). NOT done by KV-AREA: register stages inside block logic (PD-LINT-LEGS stage-missing: hub_Wi 20,791 data legs max 2,020 um; hg_v1 about 4,500; hg_v3 5,653; pv_v1n 2,769): the sub-lanes deliver a census by bus; the stages go to the KV owner / the timing tool on the NEW layout (hub_Wi can start now: its outline and pins do not change).
 - 2026-12-08 02:10 PST [S81-WIDEN-BIND t5] scoped strict bind: PASS 0 {} [] (intel2 S81-WIDEN-BIND/t5io/bound/bind_errors_all.json); no kit launched (COORD: bind only)
+## 2. Channel rule (agreed with PD-LINT)
+ONE RULE: target gap = max(15, 1.25 x need) um, need = pins inside the facing span / usable tracks per um (52 for a vertical channel between E/W faces, 33 for a horizontal channel between N/S faces). Source of record: hub evidence/PD-LINT/leaf_channel_targets.json and pd_lint.py. PD-AUDIT's flat 60 / 100 / 150 um figures are WITHDRAWN. Extra condition kept (measured: t73 and KV hg hot spots sit in 54-60 um channels full of flops): cell density inside the gap <= 50%.
+Pins are counted by coordinate inside the span (PD-AUDIT dump). "have" = measured gap in the named database.
+| unit (database) | channel | pins in span | have um | target um | verdict |
+| leaf t7 m9fp floorplan | vs / ve_m (H) | 2,143 | 51.84 | 81.2 | open +29.4 |
+| leaf t7 m9fp | vn_a / vs (V) | 857 | 54.00 | 20.6 | ok |
+| leaf t7 m9fp | ve_m / ve_s (V) | 703 | 56.16 | 16.9 | ok |
+| leaf t7 m9fp | vs / vsw (V) | 285 | 51.84 | 15 | ok |
+| leaf t73 m12 | ve_s / vs (H) | 1,120 | 17.28 | 42.4 | open +25.1 |
+| leaf t73 m12 | vs / vn_a (V) | 813 | 17.28 | 19.5 | open +2.3 |
+| leaf t73 m12 | rxsb / rxsf (V) | 194 | 6.48 | 15 | open +8.5 |
+| leaf t7 m12b | vs / vsw (V) | 285 | 8.64 | 15 | open +6.4 |
+| leaf t7 m12b | ve_m / ve_s (V) | 713 | 21.60 | 17.1 | ok |
+| leaf t7 m12b | vs / ve_m (H) | 2,087 | 47.52 | 79.1 | open +31.5 |
+| svc_hi rs t6_rs spread | sx_hrow / sx_hrow (V) | 2,172 | 8.64 and 25.92 | 52.2 | open +43.6 / +26.3 |
+| svc_hi rs t6_rs spread | su_smr / sx_hrow (V) | 1,151 | 8.64 | 27.7 | open +19.0 |
+| svc_hi rs t6_rs spread | smd_fold2 / smr, sml_fold2 / smc (V) | 651, 647 | 8.64 | 15.6 | open +7.0 |
+| svc_hi rs t6_rs spread | sx_hrow / SRAM 160x256 (V) | 656 | 10.69 | 15.8 | open +5.1 |
+| serdes t14 spread | pma_rxm / pma_txm (H) | 1,091 | 11.88 | 41.3 | open +29.4 |
+| serdes t14 spread | SRAM / kp4_dchn (V) | 1,031; 827 | 34.56; 37.37 | 24.8; 19.9 | ok (my SRAM move is withdrawn) |
+| KV pv v12e vfix | pv_pair / cland_w523 (H) | 904 | 8.84 | 34.2 | open +25.4 |
+| KV pv v12e vfix | pv_pair / cland_w1057 (H) | 1,102 | 38.89 | 41.7 | open +2.8 |
+| KV pv v12e vfix | pv_pair / SRAM (V) | 410 | 48.50 | 15 | ok |
+| KV hg v1p2 | head_eighth / head_eighth (H) | 1,752 | 51.84 | 66.4 | open +14.6 |
+| KV hg v1p2 | cland_w1057 / head_eighth (V) | 524 | 8.20 | 15 | open +6.8 |
+| KV hgi v2 (routed) | cland_w1057 / head_eighth (H) | 1,794; 1,269 | 38.00; 34.57 | 68.0; 48.1 | below target, routed anyway |
+| col_h9_r2 | bf16_half / bf_col3_c (V) | 630 | 0.00 | 15.1 | open, or declare the abutment pair |
+| dsdv_slice_iq_C | xrt3 / SRAM (V) | 994 | 43.09 | 23.9 | ok |
+| dsdv_slice_iq_C | egg / egn (H) | 69 | 8.64 | 15 | open +6.4 |
+Withdrawn with the flat rule: "vs/ve_m >= 100 um", "KV hg >= 150 um between facing head faces" (replaced by the 66.4 um target plus the <= 50% density condition), "serdes SRAMs 120 um from dchn".
+Note (PD-LINT): the demand target is itself an upper bound; routed units sit up to 3x over it (8 leaves with 8.6-17 um channels routed with 0 violations at M2-M9; KV hgi v2 above).
+## 3. Block families
+(filled as the reviews finish)
+- 2026-12-08 02:10 PST PD-AUDIT [KV-PV]. ex13 keeps the pvg3_p0 | cland_ft57 8.84 um channel (904 pins): the landing contract band ft57_i IS that macro footprint (plan data), so it is not moved by hand; fix at the source in the regenerated plan (KV-AREA). pd_gate on the ex13 floorplan will report it.
+- 2026-12-08 02:10 PST DIED [S81-LEAF-ERR] ot-run oth-ubuntu-2415074-1796722406 on renewed-glider: rc=143 after 2256 s, ended 10:10:55 env=wave+0, log /srv/opentallas-scratch2/claude/S81-LEAF-ERR/t7m9fp/gen/ot_s81sl_leaf__t7.stage1_resume.log, cmd: --mem 96 --threads 16 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/S81-LEAF-ERR/t7m9fp/gen/ot_s81sl_leaf__t7 -- bash -c python3 -I /s | class=CANCEL cause=SIGTERM (rc 143): cancelled or unit stopped | killer=stage1_resume (ot-heavy-stop, class unknown): unspecified | evidence=./run_route.log: 90 | 0.8509 | 2.907662e+06 | -1.59% | 2.89e-12 | ./run_route.log: 100 | 0.8612 | 2.875297e+06 | -1.11% | 4.70e-12 | ./run_route.log: 110 | 0.8629 | 2.855425e+06 | -0.69% | 7.66e-12 | ./run_route.log: 120 | 0.8622 | 2.849804e+06 | -0.20% | 1.25e-11 | ./run_route.log: 130 | 0.8562 | 2
