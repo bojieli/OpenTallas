@@ -269,6 +269,14 @@ def verify(root, expect="", ro=False, full=False):
                 return [], info
         except (OSError, ValueError):
             pass
+        try:                                             # EXTRA-CACHE-1208: a tree whose only findings are extra files (tracked content verified)
+            with open(cf + ".extra") as f:
+                c = json.load(f)
+            if c.get("sig") == sig and c.get("hash") == h and c.get("errs"):
+                info.update(cached=True, drift=len(c["errs"]))
+                return list(c["errs"]), info
+        except (OSError, ValueError):
+            pass
     want = m.get("files") or {}
     have = walk_tree(root)
     lbase = link_base(root)
@@ -299,6 +307,17 @@ def verify(root, expect="", ro=False, full=False):
     if ro and writable(root):
         errs.append("SRC_MANIFEST DRIFT . (tree dir writable)")
     info["drift"] = len(errs)
+    # EXTRA-CACHE-1208: one file written into a published tree made every later verify re-hash the whole tree (S81 formG2g on epyc13: 336609 files,
+    # 85 GB per gen, five at once saturating the disk), because the cache was written only for an error-free pass.  Extra files change no tracked
+    # content (kit_wave only notes them): remember that result in a SEPARATE file, so cached_receipt / host_receipt still see no clean verification.
+    if errs and not ro and all(e.endswith("(extra: not in the manifest)") for e in errs):
+        try:
+            os.makedirs(CACHE_DIR, exist_ok=True)
+            with open(cf + ".extra.tmp", "w") as f:
+                json.dump({"sig": sig, "hash": h, "errs": errs}, f)
+            os.replace(cf + ".extra.tmp", cf + ".extra")
+        except OSError:
+            pass
     if not errs:
         try:
             os.makedirs(CACHE_DIR, exist_ok=True)
