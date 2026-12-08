@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""tally_marks.py -- marks on the stage-1 tally rows (RECORDS-HYGIENE 12-08, FIX-LEDGER F11 / F19 / F39).  Marks never add or remove
+stage 1 or signed credit; they say what is still owed.  All inputs are optional tables under <coord>; a missing one marks nothing.
+
+  layout_replace  a counted unit whose layout is to be replaced (COORD 12-08: the record stays counted until the replacement records).
+                  lanes/PD-LINT.tsv rows with counted=yes and severity HIGH, plus lanes/LAYOUT-REPLACE.tsv  die <tab> unit <tab> reason
+  db_verified     a unit counted on the signed flag alone whose database was fetched and checked:
+                  lanes/SIGNED-VERIFIED.tsv  die <tab> unit <tab> db sha256 <tab> sha_ok <tab> pin shorts <tab> PG verdict <tab> note
+                  PASS (sha_ok=yes, 0 shorts, PG PASS) fills the database sha; anything else is FAIL, to be listed for a hold
+  equivalence     EQUIVALENT only with a recorded proof of the counted record or database (lanes/COUNT-LEC-AUDIT.tsv,
+                  lanes/LEC-EVIDENCE.tsv  id <tab> verdict  with id = record id or db sha256, >= 12 hex); NOT-EQUIVALENT if one says so;
+                  PENDING otherwise.  lanes/EQUIVALENCE-PENDING.tsv lists the pending units and, from
+                  lanes/EQUIV-PENDING-ADDITIONS.tsv (die <tab> scope <tab> change <tab> lane), changes not yet in any counted record.
+"""
+import os
+import re
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ACTIVE = ("S81", "HEAD", "QC", "KV")
+COLS = ("layout_replace", "db_verified", "equivalence")
+HEX = re.compile(r"^[0-9a-f]{12,64}$")
+
+
+def _lines(path):
+    try:
+        text = Path(path).read_text(errors="replace")
+    except OSError:
+        return []
+    return [ln.split("\t") for ln in text.split("\n") if ln.strip() and not ln.startswith("#")]
+
+
+def _unit(name):
+    return name[:-5] if name.endswith("#core") else name
+
+
+def layout_marks(lanes):
+    """-> {(die, unit): reason text}"""
+    got = defaultdict(list)
+    lint = _lines(Path(lanes) / "PD-LINT.tsv")
+    if lint:
+        head = {n: i for i, n in enumerate(lint[0])}
+        need = ("die", "unit", "counted", "defect_class", "severity")
+        if all(n in head for n in need):
+            classes = defaultdict(set)
+            for f in lint[1:]:
+                if len(f) > max(head[n] for n in need) and f[head["counted"]] == "yes" and f[head["severity"]] == "HIGH":
+                    classes[(f[head["die"]], f[head["unit"]])].add(f[head["defect_class"]])
+            for k, v in classes.items():
+                got[k].append("PD-LINT HIGH: " + ",".join(sorted(v)))
+    for f in _lines(Path(lanes) / "LAYOUT-REPLACE.tsv"):
+        if len(f) >= 3 and f[2] not in got[(f[0], f[1])]:
+            got[(f[0], f[1])].append(f[2])
+    return {k: "; ".join(v) for k, v in got.items() if v}
+
+
+def verified(lanes):
+    """-> {(die, unit): (db sha256, 'PASS' | 'FAIL')}; the last row of a unit wins"""
+    out = {}
+    for f in _lines(Path(lanes) / "SIGNED-VERIFIED.tsv"):
+        if len(f) >= 6 and len(f[2]) == 64 and HEX.match(f[2]):
+            ok = f[3] == "yes" and f[4] == "0" and f[5] == "PASS"
+            out[(f[0], f[1])] = (f[2], "PASS" if ok else "FAIL")
+    return out
+
+
+def proofs(lanes):
+    """-> {id prefix (12 hex): 'EQUIVALENT' | 'NOT-EQUIVALENT'}; a NOT-EQUIVALENT row sticks"""
+    rows = []
+    for f in _lines(Path(lanes) / "COUNT-LEC-AUDIT.tsv"):
+        if len(f) > 4:
+            rows.append((f[2], f[4]))
+    rows += [(f[0], f[1]) for f in _lines(Path(lanes) / "LEC-EVIDENCE.tsv") if len(f) >= 2]
+    out = {}
+    for key, verdict in rows:
+        v = verdict.strip().upper().replace("_", "-").replace(" ", "-")
+        if v in ("EQUIVALENT", "NOT-EQUIVALENT") and HEX.match(key) and out.get(key[:12]) != "NOT-EQUIVALENT":
+            out[key[:12]] = v
+    return out
+
+
+def apply(rows, lanes):
+    """set layout_replace / db_verified / equivalence on every row (in place)"""
+    layout, ver, lec = layout_marks(lanes), verified(lanes), proofs(lanes)
+    for r in rows:
+        r.update({c: "" for c in COLS})
+        if r["stage1"] != "yes":
+            continue
+        k = (r["die"], _unit(r["unit"]))
+        k = k if (k in layout or k in ver) else (r["die"], r["unit"])
+        r["layout_replace"] = layout.get(k, "")
+        if r["basis"] == "SIGNOFF" and k in ver:
+            sha, r["db_verified"] = ver[k]
+            if r["db_verified"] == "PASS":
+                r["odb_sha256"] = sha
+        ids = [x[:12] for x in (r.get("record"), r.get("odb_sha256"), ver.get(k, ("",))[0]) if x]
+        found = {lec[i] for i in ids if i in lec}
+        r["equivalence"] = "NOT-EQUIVALENT" if "NOT-EQUIVALENT" in found else "EQUIVALENT" if found else "PENDING"
+    return rows
+
+
+def _by_die(hit):
+    c = Counter(r["die"] for r in hit)
+    return ", ".join("%s %d" % (d, c[d]) for d in ACTIVE)
+
+
+def summary_lines(rows):
+    one = [r for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE]
+    lay = [r for r in one if r.get("layout_replace")]
+    pend = [r for r in one if r.get("equivalence") == "PENDING"]
+    neq = sum(r.get("equivalence") == "NOT-EQUIVALENT" for r in one)
+    sign = [r for r in one if r["basis"] == "SIGNOFF"]
+    return ("LAYOUT TO BE REPLACED (counted, stands until the replacement records): %d of %d stage 1 (%s)\n" % (len(lay), len(one), _by_die(lay))
+            + "EQUIVALENCE PENDING (no recorded proof of the counted record / database): %d of %d stage 1 (%s); NOT-EQUIVALENT %d; "
+              "list lanes/EQUIVALENCE-PENDING.tsv\n" % (len(pend), len(one), _by_die(pend), neq)
+            + "SIGNED-FLAG-ONLY units %d: database verified %d, verification FAILED %d, not verified %d\n" % (
+                len(sign), sum(r.get("db_verified") == "PASS" for r in sign), sum(r.get("db_verified") == "FAIL" for r in sign),
+                sum(not r.get("db_verified") for r in sign)))
+
+
+def pending_text(rows, lanes, stamp):
+    out = ["# %s tools/autopilot/tally_marks.py: stage-1 units with no recorded equivalence proof, then changes still owing one" % stamp,
+           "die\tunit\tbasis\tsigned\trecord\todb_sha256\tchange\tlane"]
+    for r in rows:
+        if r["stage1"] == "yes" and r.get("equivalence") in ("PENDING", "NOT-EQUIVALENT"):
+            out.append("\t".join([r["die"], r["unit"], r["basis"], r["signed"], r.get("record", ""), r.get("odb_sha256", ""),
+                                  "" if r["equivalence"] == "PENDING" else "NOT-EQUIVALENT", ""]))
+    for f in _lines(Path(lanes) / "EQUIV-PENDING-ADDITIONS.tsv"):
+        if len(f) >= 4:
+            out.append("\t".join([f[0], f[1], "ADDITION", "", "", "", f[2], f[3]]))
+    return "\n".join(out) + "\n"

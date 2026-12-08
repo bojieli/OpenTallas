@@ -10,7 +10,8 @@ A type credited only by tile composition is PROVISIONAL (OWNER 12-07): not stage
             counted plan) whose representative has its own hash-bound EVIDENCE record; column alias_of names the representative.
 Exports from a lane's own kit count and are labelled PRIVATE-OUTLINE (widened / re-sized outline) or PRIVATE-KIT (OWNER 12-06).
 Everything else is listed with its furthest stage and owner (lanes/TYPE-STATUS.tsv, lanes/CLASS-OWNERS.tsv).
-Writes lanes/STAGE1-TALLY.tsv (one row per unit), lanes/STAGE1-SUMMARY.txt and lanes/REPLICATION.tsv.  Reads only otherwise.
+Writes lanes/STAGE1-TALLY.tsv (one row per unit), lanes/STAGE1-SUMMARY.txt, lanes/EQUIVALENCE-PENDING.tsv and lanes/REPLICATION.tsv.
+Columns layout_replace / db_verified / equivalence: tally_marks.py (marks only; they add or remove no credit).  Reads only otherwise.
 
     python3 stage1_tally.py --tiers routed_tier.tsv --cache release_tree_plan_cache.json --coord ~/coord
 """
@@ -27,6 +28,7 @@ from pathlib import Path
 DIES = (("s81", "S81"), ("s81_head", "HEAD"), ("qwen_compute", "QC"), ("qwen_kvsys", "KV"), ("hbm", "HBM"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import owner_list  # noqa: E402
+import tally_marks  # noqa: E402
 
 VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")
 # read from the export's source path (INFERRED, the outline itself is not measured here): a kit that declares its own outline (WxH run
@@ -170,7 +172,7 @@ def net_line(rows, lanes):
     for _, short in DIES[:4]:
         one = [r for r in rows if r["die"] == short and r["stage1"] == "yes"]
         o = sum(r["odb_sha256"] in old for r in one)
-        f = sum(r["basis"] == SIGNOFF for r in one)
+        f = sum(r["basis"] == SIGNOFF and r.get("db_verified") != "PASS" for r in one)    # a fetched and checked database is not flag-only
         parts.append("%s %d" % (short, len(one) - o - f))
         tot, to, tf = tot + len(one), to + o, tf + f
     return "NET stage 1 (active four): %d = %d - %d old-stack - %d signed-flag-only (%s)\n" % (tot - to - tf, tot, to, tf, ", ".join(parts))
@@ -295,7 +297,7 @@ def replication_text(rows, stamp, capacity=""):
     return "\n".join(out) + "\n"
 
 
-COLS = ("die", "unit", "kind", "stage1", "basis", "signed", "outline", "record", "odb_sha256", "drc_router", "stage", "blocker", "owner", "alias_of")
+COLS = ("die", "unit", "kind", "stage1", "basis", "signed", "outline", "record", "odb_sha256", "drc_router", "stage", "blocker", "owner", "alias_of") + tally_marks.COLS
 
 
 def _put(path, text):
@@ -316,11 +318,19 @@ def write(items, cache_path, coord, stamp=None):
         apply_aliases(rows, template_aliases(cfg, json.loads((ap / "kit_wave_state.json").read_text()), cache))
     except (OSError, ValueError) as e:                  # no wave files: no alias credit, the tally is still written
         print("stage1_tally: alias credit skipped: %s" % e, file=sys.stderr)
+    tally_marks.apply(rows, lanes)
     if not rows:
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
         ["\t".join(COLS)] + ["\t".join(str(r[k]).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
-    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + old_stack_line(rows, lanes) + summary_text(rows, stamp))
+    try:                                              # COORD 12-08: say what was taken off for a real short
+        n = sum("[C-ROUTE-DRC-REAL]: PIN-SHORT" in ln for ln in (lanes / "COUNT-DO-NOT-COUNT.tsv").read_text().split("\n"))
+    except OSError:
+        n = 0
+    note = "HELD for real pin-to-pin shorts (not stage 1, not signed off): %d databases, lanes/COUNT-DO-NOT-COUNT.tsv PIN-SHORT; replacements count when they pass\n" % n if n else ""
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + old_stack_line(rows, lanes)
+         + tally_marks.summary_lines(rows) + summary_text(rows, stamp) + note)
+    _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
     _put(lanes / "REPLICATION.tsv", replication_text(rows, stamp))
     return rows
 

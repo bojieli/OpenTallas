@@ -1,0 +1,64 @@
+"""tally_marks: layout-to-be-replaced, signed-flag database verification and equivalence-pending marks (RECORDS-HYGIENE 12-08)."""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stage1_tally as S
+import tally_marks as M
+
+A, B = "a" * 64, "b" * 64
+
+
+def row(unit, die="QC", stage1="yes", basis="EVIDENCE", **kw):
+    return dict(dict(die=die, unit=unit, stage1=stage1, basis=basis, signed="no", record="", odb_sha256=""), **kw)
+
+
+def lanes_dir(tmp_path, **files):
+    for name, text in files.items():
+        (tmp_path / (name.replace("_", "-") + ".tsv")).write_text(text)
+    return tmp_path
+
+
+def test_layout_marks_only_counted_high_and_listed_units(tmp_path):
+    lanes_dir(tmp_path, PD_LINT="# c\ndie\tunit\tstage\tcounted\tdefect_class\tseverity\n"
+                                "QC\ta\tx\tyes\tNARROW-CHANNEL\tHIGH\nQC\ta\tx\tyes\tLONG-DATA-LEG\tHIGH\n"
+                                "QC\tb\tx\tyes\tCLUMP\tMED\nQC\tc\tx\tno\tCLUMP\tHIGH\n",
+              LAYOUT_REPLACE="KV\tk\tKV outline change\nQC\tc\tNO_DIE_BAYS\n")
+    rows = M.apply([row("a"), row("b"), row("c", stage1="no"), row("k#core", die="KV")], tmp_path)
+    assert rows[0]["layout_replace"] == "PD-LINT HIGH: LONG-DATA-LEG,NARROW-CHANNEL"
+    assert (rows[1]["layout_replace"], rows[2]["layout_replace"]) == ("", "")       # MED only / not counted
+    assert rows[3]["layout_replace"] == "KV outline change"
+    assert rows[0]["stage1"] == "yes"                                              # a mark removes no credit
+    assert "LAYOUT TO BE REPLACED" in M.summary_lines(rows) and "2 of 3 stage 1 (S81 0, HEAD 0, QC 1, KV 1)" in M.summary_lines(rows)
+
+
+def test_signed_flag_unit_is_verified_only_on_all_three_checks(tmp_path):
+    lanes_dir(tmp_path, SIGNED_VERIFIED="QC\tok\t%s\tyes\t0\tPASS\t\nQC\tshort\t%s\tyes\t2\tPASS\t\nQC\tpg\t%s\tyes\t0\tFAIL\t\n" % (A, B, B))
+    rows = M.apply([row(u, basis="SIGNOFF") for u in ("ok", "short", "pg", "none")], tmp_path)
+    assert [r["db_verified"] for r in rows] == ["PASS", "FAIL", "FAIL", ""]
+    assert [r["odb_sha256"] for r in rows] == [A, "", "", ""]
+    assert "units 4: database verified 1, verification FAILED 2, not verified 1" in M.summary_lines(rows)
+
+
+def test_equivalence_pending_without_a_proof_of_this_record_or_database(tmp_path):
+    lanes_dir(tmp_path, COUNT_LEC_AUDIT="die\titem\trecord_id\texport_path\tlec_status\nq\tx\t%s\tp\tEQUIVALENT\n" % ("1" * 12),
+              LEC_EVIDENCE="%s\tEQUIVALENT\n%s\tNOT_EQUIVALENT\n%s\tEQUIVALENT\n" % (A, B, B),
+              EQUIV_PENDING_ADDITIONS="KV\tkv3_hub_Wi\tregister stages\tKV-DISPATCH\n")
+    rows = M.apply([row("rec", record="1" * 64), row("db", odb_sha256=A), row("neq", odb_sha256=B), row("none", record="2" * 64)], tmp_path)
+    assert [r["equivalence"] for r in rows] == ["EQUIVALENT", "EQUIVALENT", "NOT-EQUIVALENT", "PENDING"]
+    text = M.pending_text(rows, tmp_path, "now")
+    assert "\nQC\tnone\t" in text and "\nQC\tneq\t" in text and "\nQC\tdb\t" not in text and "kv3_hub_Wi\tADDITION" in text
+
+
+def test_tally_write_has_the_columns_and_the_net_line_keeps_only_unverified_signed(tmp_path):
+    (tmp_path / "lanes").mkdir()
+    cache = tmp_path / "c.json"
+    cache.write_text(json.dumps({"plans": {"p": {"die": "qwen_kvsys", "plan_types": {"a": None, "b": None}, "signed_types": {"a": [], "b": []}}}}))
+    (tmp_path / "lanes" / "SIGNED-VERIFIED.tsv").write_text("KV\ta\t%s\tyes\t0\tPASS\t\n" % A)
+    S.write([], cache, tmp_path, "now")
+    head = (tmp_path / "lanes" / "STAGE1-TALLY.tsv").read_text().split("\n")[1].split("\t")
+    assert head[:5] == ["die", "unit", "kind", "stage1", "basis"] and head[-3:] == list(M.COLS)
+    summary = (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text()
+    assert "NET stage 1 (active four): 1 = 2 - 0 old-stack - 1 signed-flag-only" in summary
+    assert "EQUIVALENCE PENDING" in summary and (tmp_path / "lanes" / "EQUIVALENCE-PENDING.tsv").read_text()
