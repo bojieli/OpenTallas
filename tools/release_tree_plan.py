@@ -721,6 +721,27 @@ def split_pc_unchecked(recs, path=None):
     return kept, gone
 
 
+def split_wrong_outline(recs, path=None):
+    """COORD 12-08: a record whose database is not the outline of its die slot does not count (lanes/DB-OUTLINE.tsv against
+    SLOT-OUTLINES.tsv, agreed outlines in OUTLINE-AGREED.tsv).  Only a read, differing outline refuses here.  -> (kept, gone)"""
+    base = pathlib.Path(path or COUNT_DNC)
+    def tsv(name, n):
+        try: return [f for f in (ln.split('\t') for ln in base.with_name(name).read_text().splitlines() if not ln.startswith('#')) if len(f) >= n]
+        except Exception: return []
+    slots = {}
+    for f in tsv('SLOT-OUTLINES.tsv', 4): slots.setdefault(f[1], set()).add((float(f[2]), float(f[3])))
+    for f in tsv('OUTLINE-AGREED.tsv', 4): slots.setdefault(f[1], set()).add((float(f[2]), float(f[3])))
+    dbs = {f[0]: (float(f[1]), float(f[2])) for f in tsv('DB-OUTLINE.tsv', 3) if re.fullmatch(r'[0-9a-f]{64}', f[0])}   # a record without a database sha matches nothing
+    kept, gone = [], []
+    for r in recs:
+        top = re.sub(r'^dp_', '', str(r.get('top') or r.get('name') or ''))
+        wh, want = dbs.get(str(r.get('odb_sha') or '')), slots.get(top)
+        if wh and want and not any(abs(wh[0] - w) < 0.01 and abs(wh[1] - h) < 0.01 for w, h in want):
+            gone.append(dict(r, retired='outline %gx%g is not the die slot of %s' % (wh[0], wh[1], top)))
+        else: kept.append(r)
+    return kept, gone
+
+
 def split_dnc(recs, rows):
     """-> (kept, held).  The record is one identity across its aliases: a marker beside any copy holds all of them."""
     if not any(row['state'] == 'HOLD' for row in rows): return recs, []
@@ -2382,6 +2403,8 @@ def refresh(log=lambda *a: None, old=None):
         recs, gone = split_mgd(recs, merged_drc_gate.load_passed(mgd_file), merged_drc_gate.load_failed(mgd_file))
         res['retired_records'] += gone
         recs, gone = split_pc_unchecked(recs)
+        res['retired_records'] += gone
+        recs, gone = split_wrong_outline(recs)
         res['retired_records'] += gone
         # OWNER 12-06: merged DRC is stage 3.  A tile record waiting only for its merged DRC still counts for stage-1 TILE credit (exported routing +
         # contract/LEF bind); a merged-DRC FAIL (real defect) stays out.
