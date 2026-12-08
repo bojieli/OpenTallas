@@ -41,3 +41,19 @@ def test_archive_prefers_the_exact_counted_record(tmp_path):
     with idx.open("a") as f:
         f.write(f"Qwen_ROM\ttile\tt\t{counted}\t\t/home/ubuntu/signed-export-1114/Qwen_ROM/tile_canonical/6_final.odb\t0\t{odb_sha}\n")
     assert remote_pick() == "Qwen_ROM/tile_canonical"
+
+
+def test_exact_historical_tally_rows_can_be_ineligible_for_current_assembly(tmp_path):
+    old, held_db, held_record = "a" * 64, "b" * 64, "c" * 64
+    (tmp_path / "OLD-STACK.tsv").write_text(f"{old}\tKV\thub\tM12\n")
+    (tmp_path / "COUNT-DO-NOT-COUNT.tsv").write_text(
+        f"db:{held_db[:12]}/\tHOLD\tknown false clock\n"
+        f"RECORD:{held_record[:12]}/\tHOLD\tspecific record\n"
+        f"db:{'d' * 12}/\tCLEARED\tknown recovered\n"
+    )
+    excluded = V.current_assembly_exclusions(tmp_path)
+    assert excluded(old, "e" * 64) == "superseded technology in OLD-STACK.tsv"
+    assert excluded(held_db, "e" * 64) == "held by COUNT-DO-NOT-COUNT.tsv"
+    assert excluded("e" * 64, held_record) == "held by COUNT-DO-NOT-COUNT.tsv"
+    assert excluded("d" * 64, "e" * 64) is None
+    assert excluded("e" * 64, "e" * 64) is None
