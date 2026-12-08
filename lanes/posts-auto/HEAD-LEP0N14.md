@@ -1,0 +1,1 @@
+- 2026-12-08 01:49 PST DONE [HEAD-LEP0N14] ot-run oth-ubuntu-373843-1796722447 on mighty-parakeet: rc=0 after 928 s, ended 09:49:31, log /srv/opentallas-scratch2/claude/HEAD-LEP0N14/qc/qc.log, cmd: --mem 120 --threads 4 --dir /srv/opentallas-scratch2/claude/HEAD-LEP0N14/qc --hosts epyc13 --no-spill -- bash /srv/opentallas-scratch2/claud
