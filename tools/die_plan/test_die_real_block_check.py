@@ -126,3 +126,15 @@ def test_levels_above_the_block_tech_are_named_not_a_key_error():
 def test_m1m2_rule_passes_m3_over_a_cell_body_only():
     f = D.signal_violation
     assert f(["M3"], "strict") and not f(["M3"], "m1m2") and f(["M2"], "m1m2") and f(["M1"], "m1m2")
+
+
+def test_column_rule_needs_a_clear_via_column_on_every_pin():
+    m = D
+    pin = [(1000, 100, 1018, 200)]
+    got = m.column_for(pin, [])
+    assert got and got[0] <= 1018 and got[2] >= 1000
+    assert m.column_for(pin, [(900, 0, 1100, 400)]) is None                      # block metal above the pin
+    assert m.column_for(pin, [(1200, 0, 1300, 400)]) is not None                 # metal beside the column
+    assert m.column_for(pin, [], taken=[(800, 0, 1200, 400)]) is None            # the other pin holds it
+    assert m.signal_violation(["M3"], "strict") and not m.signal_violation(["M3"], "column")
+    assert "cell_column_blocked" in m.GATES

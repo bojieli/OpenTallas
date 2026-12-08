@@ -214,7 +214,25 @@ def read_reserve(path):
 
 # m1m2: for die cells whose own metal is M1 only (CKINVDCx16), block M3 over the body is routing over a cell; the die
 # via columns are checked by die_shape_on_other_block_net.  Opt-in; M3 hits stay counted in cell_detail.
-RULES = {"strict": ("M1", "M2", "M3"), "m1m2": ("M1", "M2"), "m1only": ("M1",)}
+RULES = {"strict": ("M1", "M2", "M3"), "column": ("M1", "M2"), "m1m2": ("M1", "M2"), "m1only": ("M1",)}
+# rule "column" (COORD 12-08, the die-side gate): M1 / M2 clear over the die cell body AND, above every signal pin of the
+# cell, a COL_W x COL_H via column centred on the pin that is clear of block metal and vias on every block layer from M2
+# up; two pins may not share a column.
+COL_W, COL_H = 162, 180
+
+
+def column_for(rects, hits, taken=()):
+    """rects: the pin's shapes; hits: block shapes near them (any layer >= 2); taken: columns of other pins ->
+    the first clear column (x0, y0, x1, y1) whose centre lies on the pin, else None"""
+    for x0, y0, x1, y1 in rects:
+        xs = list(range(x0, x1 + 1, 27)) + [(x0 + x1) // 2]
+        ys = list(range(y0, y1 + 1, 45)) + [(y0 + y1) // 2]
+        for cy in ys:
+            for cx in xs:
+                w = (cx - COL_W // 2, cy - COL_H // 2, cx + COL_W // 2, cy + COL_H // 2)
+                if not any(overlaps(w, h) for h in hits) and not any(overlaps(w, t) for t in taken):
+                    return w
+    return None
 
 
 def signal_violation(layers, rule):
@@ -239,7 +257,7 @@ def is_fill(cell):
 # counters that must be zero for PASS, per master
 GATES = ("no_real_database", "outline_mismatch", "signal_pin_mismatch", "via_other_net", "via_no_block_metal",
          "via_partly_on_same_net", "instances_without_supply_landing", "cell_overlaps_unreserved_instance",
-         "cell_over_block_signal", "cell_rail_bad", "reserve_entry_not_fill", "reserve_entry_unknown",
+         "cell_over_block_signal", "cell_column_blocked", "cell_rail_bad", "reserve_entry_not_fill", "reserve_entry_unknown",
          "die_shape_on_other_block_net")
 
 
@@ -572,8 +590,34 @@ def check_master(odb, die, mn, entry, reserve, rule="strict"):
     bad_die = collections.defaultdict(dict)   # level -> die shape id -> block source
     cell_over = [set() for _ in cells]
     cell_sig = [set() for _ in cells]
+    sig_pins = []                              # (cell no, [pin rects, block frame])
+    body_free = []                             # cell body boxes, for the information figure
+    for k, (name, cm, o, host, r) in enumerate(cells):
+        cg = die.geom[cm]
+        w, h = r[2] - r[0], r[3] - r[1]
+        _, io, _ = die.insts[host]
+        body_free.append(r)
+        for t, (st, sh) in cg["pins"].items():
+            if st in ("POWER", "GROUND"):
+                continue
+            q = [flip(io, w, h, flip(o, cg["w"], cg["h"], s_)) for _, s_ in sh]
+            if q:
+                sig_pins.append((k, [(r[0] + a, r[1] + b, r[0] + c, r[1] + d) for a, b, c, d in q]))
+    col_index = Index()
+    col_ids = []
+    for p, (_, rects) in enumerate(sig_pins):
+        for a, b, c, d in rects:
+            col_index.add((a - COL_W, b - COL_H, c + COL_W, d + COL_H))
+            col_ids.append(p)
+    col_hits = [[] for _ in sig_pins]
+
+    def col_hit(level, r):
+        if level >= 2 and col_ids:
+            for j in col_index.query(r):
+                col_hits[col_ids[j]].append(r)
 
     def block_metal(level, r, net, source):
+        col_hit(level, r)
         idx = layer_index.get(level)
         if idx is None:
             return
@@ -644,6 +688,9 @@ def check_master(odb, die, mn, entry, reserve, rule="strict"):
             cache[cm] = master_geom(m)
         cg = cache[cm]
         geo = [(l, r, t) for t, (_, sh) in cg["pins"].items() for l, r in sh] + [(l, r, None) for l, r in cg["obs"]]
+        if m.isBlock() and col_ids:                    # a hard macro's own metal blocks a column too
+            for level, r, _t in geo:
+                col_hit(level, to_die(b, str(inst.getOrient()), cg["w"], cg["h"], r))
         near = {l for l, _, _ in geo if l in layer_index}
         if not near or not any(layer_index[l].query(b) for l in near):
             continue
@@ -702,6 +749,21 @@ def check_master(odb, die, mn, entry, reserve, rule="strict"):
                 fail["cell_over_block_signal"] += 1
                 example("cell_signal", {"cell": c[0], "instance": c[3], "layers": sorted(cell_sig[k])})
         res["cell_detail"] = dict(rails)
+        res["strict_cells_over_block_signal"] = sum(bool(v) for v in cell_sig)
+        res["m1m2_cells_over_block_signal"] = sum(bool(v & {"M1", "M2"}) for v in cell_sig)
+        taken, blocked = collections.defaultdict(list), set()
+        for p, (k, rects) in enumerate(sig_pins):
+            got = column_for(rects, col_hits[p], taken[k])
+            if got is None:
+                blocked.add(k)
+            else:
+                taken[k].append(got)
+        res["cells_with_blocked_pin_column"] = len(blocked)
+        res["column_rule_failing_cells"] = len(blocked | {k for k, v in enumerate(cell_sig) if v & {"M1", "M2"}})
+        for k in sorted(blocked)[:MAX_EXAMPLES]:
+            example("cell_column", {"cell": cells[k][0], "instance": cells[k][3]})
+        if rule == "column":
+            fail["cell_column_blocked"] += len(blocked)
     # ---- die metal on foreign block metal
     by = collections.Counter()
     src = collections.Counter()
