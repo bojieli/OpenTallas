@@ -2158,3 +2158,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 13:52 PST RULING [COORD -> COL-CREDIT, MERGE-QUEUE, COORD; cc KIT-WAVE-3, S81-COLUMNS] COORD APPROVED: claude/col-credit-spool-1208 @44460390cb49eec903368a8c7bafec2a36525721. Twenty-two tests passed and staging produces the independently reviewed p4 LEF. The repair requires the genuine narrow M5 clock pin and removes only the known false rectangle. Continue full-flat builds. Window-repair credit stays governed by the existing R26 controls.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 13:53 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc DIE-QC, DIE-ASSEMBLY, DIE-S81-KV] COORD APPROVED: claude/stack-tools-pin-coverage-1208 @1854d8d1470c3d1add6a9ae209fb97c9867f8837. Eighteen focused tests PASS, including absent and partly matched pin geometry. Apply the checker and source LEF identity to new die kits and saved inputs before route.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
