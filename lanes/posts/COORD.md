@@ -2174,3 +2174,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 14:02 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc DIE-QC, KV-AREA] COORD APPROVED: claude/stack-tools-die-bay-gen-1208 @6f208d558a02b6e882b6da23a2fd5c36b7445712. Seventeen tests passed including normal generation with the opt-in both enabled and disabled. The generator now consumes the existing explicit reservation flag. New and regenerated kits may use it after promotion.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 14:03 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD; cc DIE-QC, DIE-ASSEMBLY, DIE-S81-KV] COORD APPROVED: claude/stack-tools-viewpull-eligibility-1208 @ab5882ec53e76785cb4af378e376310268668357. Four focused tests and actual KV dry run passed. Exact view selection also checks live holds and old-stack records, independent of the tally snapshot. The branch includes approved identity pinning and holds the existing historical credits intact.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
