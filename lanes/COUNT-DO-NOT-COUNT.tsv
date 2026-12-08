@@ -937,3 +937,4 @@ db:5146ec9b77fc/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC sle_hc2__cl9c4c4509__
 db:171aab784169/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_hc2__cl6bcaba89: fclk_in_b_hw_i at x=140.192, die plan 251.936 (DIE-QC 12-08)	2026-12-08
 db:f1887e63bd4b/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_hc2__cla3497502__cldc737267: fclk_in_b_hw_i at x=140.192, die plan 251.936 (DIE-QC 12-08)	2026-12-08
 db:651e96a43619/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_tile: one die plan port has no pin in this database (DIE-FIT.tsv)	2026-12-08
+db:3ffeda7587e0/	HOLD	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: QC slw_su_c__cl19bb38ef uses the MIF=0 qfd_dv_s8_crh_rp1 child; operationalizes COORD 12:29 after old-record auto-export 13:42. Corrected MIF=1 replacement has a new ODB identity.	2026-12-08
