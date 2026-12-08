@@ -691,6 +691,8 @@ def main(argv=None):
     ap.add_argument("--add-regs", default="12")
     ap.add_argument("--bind-rtl", help="rtl/ directory of the bind of record: adds stations on face-to-face pass-through outputs")
     ap.add_argument("--tap-base", help="landing-remap base plan (frame-shifted as normalize uses it): check every named tap has a successor")
+    ap.add_argument("--tap-check-only", action="store_true", help="no row: check PLAN_IN against --tap-base, report to PLAN_OUT")
+    ap.add_argument("--plan-dir", help="directory of the files referenced beside the plan (core_conns, pins files); default: PLAN_IN's")
     ap.add_argument("--selpipe", help="KV-PV SELPIPE qkd_pv16_vport_b.sv to install into the (private) --repo fork")
     ap.add_argument("--set", action="append", default=[], help="extra street_rule --set KEY=VALUE")
     ap.add_argument("--tools", help="die_plan tools directory holding street_rule.py (default: this file's directory)")
@@ -702,8 +704,18 @@ def main(argv=None):
         print("PVSIDE selpipe file", selpipe_install(a.repo, a.selpipe), flush=True)
     import street_rule as SR
     install(SR, {})
+    if a.plan_dir:
+        a.plan_in = stage_plan(a.plan_in, a.plan_dir)
     raw = json.loads(Path(a.plan_in).read_text())
     types = a.types or ",".join(t for t in raw["partition_types"] if t.startswith("kv3_pv"))
+    if a.tap_check_only:
+        if not a.tap_base:
+            raise SystemExit("--tap-check-only needs --tap-base")
+        res = tap_check(a.tap_base, a.plan_in, a.types.split(",") if a.types else None)
+        Path(a.plan_out).write_text(json.dumps(res, indent=1) + "\n")
+        bad = sorted(n for n, v in res.items() if "error" in v)
+        print("PVSIDE tap-follow", len(res), "types checked,", len(bad), "failed", bad, flush=True)
+        return 1 if bad else 0
     require_inputs(a.plan_in, raw, types.split(","), a.repo, a.bind_rtl)
     filled = fill_windows(raw, types.split(","))
     plan_filled = str(Path(a.plan_in).resolve()) + ".filled.json"
@@ -726,18 +738,10 @@ def main(argv=None):
     Path(a.plan_out).write_text(json.dumps(Q, indent=1) + "\n")
     finish(a.plan_in, a.plan_out, a.event, types.split(","), a.repo, a.bind_rtl)
     if a.tap_base:
-        import frame_shift as FS
-        import landing_remap as LM
-        import schema as SC
-        Q = json.loads(Path(a.plan_out).read_text())
-        B = FS.shifted_base(json.loads(Path(a.tap_base).read_text()), Q, str(Path(a.tap_base).resolve()))
-        here = Path(a.plan_out).resolve().parent / "die_plan.json"
-        PB, PQ = SC.Plan(B, here), SC.Plan(Q, here)
-        for r in json.loads(Path(a.event).read_text())["rows"]:
-            n = r["type"]
-            if r.get("applied") and LM.tap_refs(Q["partition_types"][n]):
-                k = tap_follow_check(LM, B["partition_types"][n], Q["partition_types"][n], LM.tap_groups(PB, n), LM.tap_groups(PQ, n))
-                print("PVSIDE tap-follow", n, "names", k, flush=True)
+        applied = [r["type"] for r in json.loads(Path(a.event).read_text())["rows"] if r.get("applied")]
+        bad = [n for n, v in tap_check(a.tap_base, a.plan_out, applied).items() if "error" in v]
+        if bad:
+            raise SystemExit(f"PVSIDE tap-follow check failed: {bad}")
     return rc
 
 
@@ -1094,6 +1098,21 @@ def require_inputs(plan_in, raw, types, repo, bind_rtl=None):
                          + "\n  ".join(sorted(miss)))
 
 
+def stage_plan(plan_in, plan_dir):
+    """--plan-dir: the directory that holds the files referenced beside the plan.  The pipeline resolves them from the plan's own
+    directory, so a plan that lies elsewhere (a gate's work/) is copied there under a name made from its path; -> the path to read"""
+    import hashlib
+    import shutil
+    src, d = Path(plan_in).resolve(), Path(plan_dir).resolve()
+    if not d.is_dir():
+        raise SystemExit(f"PVSIDE: --plan-dir {d} is not a directory")
+    if src.parent == d:
+        return str(src)
+    out = d / ("pvside_in_%s_%s" % (hashlib.sha256(str(src).encode()).hexdigest()[:10], src.name))
+    shutil.copyfile(src, out)
+    return str(out)
+
+
 def declare_tap_follow(t0, t1):
     """the declared image of a tap named by its old site: when this row moved cores of the type, the tap references (forwarded-clock
     source_clock_tap etc., any key) follow the cores their sinks stand on (landing_remap.follow_core_moves).  -> True when set"""
@@ -1105,22 +1124,44 @@ def declare_tap_follow(t0, t1):
     return False
 
 
-def tap_follow_check(LM, t_base, t_new, g_base, g_new):
-    """self-check: every tap the type names must have a successor once the tap table is moved with the cores; raises when a named
-    tap's sinks moved and no declared image exists.  -> number of distinct names checked"""
-    need = {c[k] for c, k in LM.tap_refs(t_new)}
+def tap_follow_check(LM, tn, t_base, t_new, g_base, g_new):
+    """self-check on a copy: every tap reference of the type resolves by a stated rule (landing_remap.follow_remap); raises on a
+    reference that only a nearest-site match would resolve, and when the type names taps but declares no image (no tap_follow_cores).
+    -> dict(names, exports, over_reach)"""
+    import copy
     ck = t_new.get("clock") or {}
-    if not need or ck.get("tap_mode") != "density":
-        return 0
-    added = {a.get("name") for a in ck.get("added_taps") or [] if isinstance(a, dict)}
-    fresh = {n for n in need if n not in g_base and n in g_new and n in added}
-    unknown = sorted(need - fresh - set(g_base))
-    if unknown:
-        raise LM.RemapError(f"tap reference(s) {unknown[:8]} are not in the base tap table")
-    if ck.get("tap_follow_cores"):
-        g_base = LM.follow_core_moves(g_base, t_base, t_new, g_new)
-    LM.match_taps(g_base, g_new, float(ck.get("tap_radius_um", 200.0)), need=need - fresh)
-    return len(need)
+    if not LM.tap_refs(t_new) or ck.get("tap_mode") != "density":
+        return dict(names=0, exports=0, over_reach=0)
+    t = copy.deepcopy(t_new)
+    if not ck.get("tap_follow_cores"):
+        old = {h["inst"]: list(h["origin_um"]) for h in t_base.get("hard_cores") or []}
+        if any(old.get(h["inst"], list(h["origin_um"])) != list(h["origin_um"]) for h in t_new.get("hard_cores") or []):
+            raise LM.RemapError(f"{tn}: cores moved and tap references have no declared image (clock.tap_follow_cores)")
+    names = len({c[k] for c, k in LM.other_refs(t)})
+    _rows, exports = LM.follow_remap(tn, t_base, t, g_base, g_new)
+    return dict(names=names, exports=len(exports), over_reach=sum(1 for r in exports if r["hop_um"] > 300.0))
+
+
+def tap_check(base_path, plan_path, types=None):
+    """tap_follow_check over every kv3_pv* type of a plan (or `types`) against the landing-remap base; -> {type: result or error}"""
+    import json
+    import frame_shift as FS
+    import landing_remap as LM
+    import schema as SC
+    Q = json.loads(Path(plan_path).read_text())
+    B = FS.shifted_base(json.loads(Path(base_path).read_text()), Q, str(Path(base_path).resolve()))
+    here = Path(plan_path).resolve().parent / "die_plan.json"
+    PB, PQ = SC.Plan(B, here), SC.Plan(Q, here)
+    out = {}
+    for n in types or [t for t in Q["partition_types"] if t.startswith("kv3_pv")]:
+        if n not in B["partition_types"] or not LM.tap_refs(Q["partition_types"][n]):
+            continue
+        try:
+            out[n] = tap_follow_check(LM, n, B["partition_types"][n], Q["partition_types"][n], LM.tap_groups(PB, n), LM.tap_groups(PQ, n))
+        except LM.RemapError as e:
+            out[n] = dict(error=str(e)[:300])
+        print("PVSIDE tap-follow", n, out[n], flush=True)
+    return out
 
 
 def finish(plan_in, plan_out, event, types, repo, bind_rtl=None):

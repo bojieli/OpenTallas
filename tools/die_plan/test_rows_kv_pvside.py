@@ -237,16 +237,49 @@ def test_declare_tap_follow():
     assert R.declare_tap_follow(t0, t1) and t1["clock"]["tap_follow_cores"]
 
 
-def test_tap_follow_check_fails_without_declared_image():
+def test_tap_follow_check_rules():
     sys.path.insert(0, str(_tools()))
     import landing_remap as LM
     core = lambda x, y: dict(inst="p", origin_um=[x, y], outline_um=[380.16, 190.08], orient="MY")
     t0 = dict(hard_cores=[core(14.736, 803.52)])
-    pins = [dict(source_clock_tap="clk_t73")]
-    t1 = dict(hard_cores=[core(95.04, 1019.52)], clock=dict(tap_mode="density", tap_radius_um=200.0, landing_contract=dict(pins=pins)))
-    g0 = {"clk_t73": ((178.208, 794.848), frozenset({(167.4, 804.6), (178.2, 793.8), (178.2, 804.6)}))}
-    g1 = {"clk_t73": ((258.5, 1214.6), frozenset({(1.0, 1.0)}))}
-    with pytest.raises(LM.RemapError):
-        R.tap_follow_check(LM, t0, t1, g0, g1)
-    t1["clock"]["tap_follow_cores"] = True
-    assert R.tap_follow_check(LM, t0, t1, g0, g1) == 1
+    pins = [dict(name="fclk_out_x", kind="clock", dir="out", xy_um=[1629.0, 1518.0], source_clock_port="clk_t73",
+                 source_clock_tap="clk_t73")]
+    ck = dict(tap_mode="density", tap_radius_um=200.0, landing_contract=dict(pins=pins), tap_group=dict(fixed_taps=dict(f="clk_t5")))
+    t1 = dict(hard_cores=[core(95.04, 1019.52)], clock=ck)
+    g0 = {"clk_t5": ((500.0, 500.0), frozenset({(500.0, 500.0)})), "clk_t73": ((178.2, 794.8), frozenset({(178.2, 793.8)}))}
+    g1 = {"clk_t8": ((510.0, 500.0), frozenset({(500.0, 500.0)})), "clk_t9": ((1620.0, 1503.0), frozenset({(1.0, 1.0)})),
+          "clk_t73": ((178.2, 794.8), frozenset({(2.0, 2.0)}))}
+    with pytest.raises(LM.RemapError, match="no declared image"):
+        R.tap_follow_check(LM, "t", t0, t1, g0, g1)
+    ck["tap_follow_cores"] = True
+    assert R.tap_follow_check(LM, "t", t0, t1, g0, g1) == dict(names=1, exports=1, over_reach=0)
+    assert pins[0]["source_clock_tap"] == "clk_t73"                      # the check works on a copy
+    rows, exports = LM.follow_remap("t", t0, t1, g0, g1)
+    assert pins[0]["source_clock_port"] == pins[0]["source_clock_tap"] == "clk_t9"     # export: nearest its own pin
+    assert ck["tap_group"]["fixed_taps"]["f"] == "clk_t8" and rows[0]["shared_sinks"] == 1
+    ck["tap_group"]["fixed_taps"]["f"] = "clk_t5"
+    g1["clk_t8"] = ((510.0, 500.0), frozenset({(3.0, 3.0)}))              # nearest site only: refused
+    with pytest.raises(LM.RemapError, match="nearest site only"):
+        R.tap_follow_check(LM, "t", t0, t1, g0, g1)
+
+
+def test_plan_dir_stages_the_input_and_still_fails_when_files_are_missing(tmp_path):
+    import json
+    por, repo, raw = _plan_dir(tmp_path)
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "plan.json").write_text(json.dumps(raw))
+    staged = Path(R.stage_plan(work / "plan.json", por))
+    assert staged.parent == por and json.loads(staged.read_text()) == raw
+    R.require_inputs(staged, raw, ["kv3_pv_x"], repo)
+    assert R.stage_plan(por / "plan.json", por) == str(por / "plan.json")
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    import rows_kv_pvlanefix as LF
+    for call in (lambda: R.main([str(work / "plan.json"), str(work / "o.json"), str(work / "e.json"), "--repo", str(repo), "--types",
+                                 "kv3_pv_x", "--tools", str(_tools()), "--plan-dir", str(empty)]),
+                 lambda: LF.main([str(work / "plan.json"), str(work / "o.json"), "--repo", str(repo), "--tools", str(_tools()),
+                                  "--plan-dir", str(empty)])):
+        with pytest.raises(SystemExit) as e:
+            call()
+        assert "core_conns" in str(e.value) and "cores/p_pins.json" in str(e.value)

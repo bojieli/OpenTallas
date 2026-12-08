@@ -44,3 +44,11 @@ def test_mirror():
     g = {"a": ((10.0, 10.0), frozenset({(10.0, 10.0)}))}
     out = LM.follow_core_moves(g, dict(hard_cores=[_core(0.0, 0.0, "R0")]), dict(hard_cores=[_core(100.0, 0.0, "MX")]))
     assert out["a"][1] == frozenset({(110.0, 180.08)})
+
+
+def test_sink_still_at_its_old_point_does_not_ride():
+    """kv3_pv_v4ne clk_t90: die-face seats a few um from a core's old place stay where they are"""
+    g = {"clk_t90": ((48.6, 1182.0), frozenset({(48.6, 1161.0), (48.6, 1171.8)}))}
+    new = {"clk_t84": ((48.6, 1180.0), frozenset({(48.6, 1161.0), (48.6, 1171.8)}))}
+    moved = LM.follow_core_moves(g, dict(hard_cores=[_core(51.84, 1097.28, "R0")]), dict(hard_cores=[_core(596.16, 1019.52, "R0")]), new)
+    assert moved == g

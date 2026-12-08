@@ -149,15 +149,19 @@ def main(argv=None):
     ap.add_argument("plan_out")
     ap.add_argument("--tools", help="die_plan tools directory (default: this file's directory)")
     ap.add_argument("--repo", default=os.environ.get("OT_REPO_ROOT", "."), help="tree holding lefs and sink bins")
+    ap.add_argument("--plan-dir", help="directory of the files referenced beside the plan; default: PLAN_IN's")
     a = ap.parse_args(argv)
+    if a.plan_dir and not Path(a.plan_dir).is_dir():
+        raise SystemExit(f"PVLANEFIX: --plan-dir {a.plan_dir} is not a directory")
     sys.path.insert(0, str(Path(a.tools or Path(__file__).resolve().parent)))
     import schema as SC
     import check as C
     from die_hop_scan import first_internal_hops, pin_table
     src = Path(a.plan_in)
     raw = json.loads(src.read_text())
-    R.require_inputs(src, raw, [t for t in raw["partition_types"] if t.startswith("kv3_pv")], a.repo)
-    P = SC.Plan(raw, src)
+    here = Path(a.plan_dir).resolve() / src.name if a.plan_dir else src     # only its directory is used to resolve references
+    R.require_inputs(here, raw, [t for t in raw["partition_types"] if t.startswith("kv3_pv")], a.repo)
+    P = SC.Plan(raw, here)
     reach = float(P.reach)
     tables = {}
 
@@ -188,7 +192,7 @@ def main(argv=None):
             if m or left:
                 bands[n] = (m, left)
     print("PVBANDS moved / left under a core per type:", bands)
-    P = SC.Plan(raw, src)
+    P = SC.Plan(raw, here)
     log = []
     for lid in list(P.lanes):
         try:

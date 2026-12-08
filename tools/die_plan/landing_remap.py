@@ -120,7 +120,8 @@ def follow_core_moves(groups, t_old, t_new, new_groups=None, halo=6.0):
     """KV-AREA-PVTILE 12-08, opt-in clock.tap_follow_cores (a row that re-arranges the hard cores of a type): the OLD tap table seen
     after the type's own core moves.  A sink on (within halo of) a core moves rigidly with it (mirrors included); a tap moves by the
     mean move of its core-borne sinks when they are at least half of them.  tap_radius_um is a sink-to-tap radius, so a moved tap is
-    then measured from whichever of its moved position or moved sinks is closest to a NEW tap (new_groups)."""
+    then measured from whichever of its moved position or moved sinks is closest to a NEW tap (new_groups).  A sink the new plan
+    still has at its old point did not ride a core (die-face register seats a few um from a core's old place: kv3_pv_v4ne)."""
     new = {h.get("inst"): h for h in t_new.get("hard_cores") or []}
     moves = []
     for h in t_old.get("hard_cores") or []:
@@ -141,11 +142,12 @@ def follow_core_moves(groups, t_old, t_new, new_groups=None, halo=6.0):
                 u, v = p[0] - x, p[1] - y
                 best = (d, (round(nx + (w - u if fx else u), 2), round(ny + (h - v if fy else v), 2)))
         return best[1] if best else None
+    stayed = {p for _xy, s_ in (new_groups or {}).values() for p in s_}
     out = {}
     for name, (xy, sinks) in groups.items():
         img, shift, borne = [], [], []
         for p in sinks:
-            q = image(p)
+            q = None if p in stayed else image(p)
             img.append(q or p)
             if q:
                 shift.append((q[0] - p[0], q[1] - p[1]))
@@ -158,10 +160,62 @@ def follow_core_moves(groups, t_old, t_new, new_groups=None, halo=6.0):
     return out
 
 
-def remap_type_taps(tn, t_new, mapping):
-    """rewrite the tap references of t_new through mapping (old name -> (new, ..)); -> receipt rows"""
+def export_pins(t):
+    """forwarded-clock OUTPUT pins of the landing contract that name a density tap"""
+    lc = (t.get("clock") or {}).get("landing_contract") or {}
+    return [q for q in lc.get("pins") or [] if q.get("kind") == "clock" and q.get("dir") == "out"
+            and any(TAP.match(str(q.get(k))) for k in ("source_clock_port", "source_clock_tap"))]
+
+
+def other_refs(t):
+    """tap_refs of t that are not a forwarded-clock output's source"""
+    own = {id(q) for q in export_pins(t)}
+    return [(c, k) for c, k in tap_refs(t) if id(c) not in own]
+
+
+def repoint_exports(t_new, g_new):
+    """KV-AREA-PVTILE, stated rule for a forwarded-clock output: its source is the tap nearest its own pin (Manhattan, ties by name),
+    the rule clock_landing_plan composes it with (fwdclk_repoint's unmeasured form).  Never matched by the old name.
+    -> [{pin, was, to, hop_um}]"""
+    taps = sorted(n for n in g_new if n != "clk")
     rows = []
-    refs = tap_refs(t_new)
+    for q in export_pins(t_new):
+        xy = q["xy_um"]
+        near = min(taps, key=lambda n: (_d(g_new[n][0], xy), n))
+        was = None
+        for k in ("source_clock_port", "source_clock_tap"):
+            if TAP.match(str(q.get(k))):
+                was, q[k] = q[k], near
+        rows.append(dict(pin=q["name"], was=was, to=near, hop_um=round(_d(g_new[near][0], xy), 1)))
+    return rows
+
+
+def follow_remap(tn, t_old, t_new, g_old, g_new):
+    """the whole tap re-map of a type with clock.tap_follow_cores, every reference by a stated rule, never by nearest old site:
+    (1) forwarded-clock outputs: repoint_exports; (2) any other reference: the NEW tap sharing sinks with the old one after the
+    core moves, or a tap the NEW plan adds itself under that name.  Anything else raises.  -> (rename rows, export rows)"""
+    refs = other_refs(t_new)
+    added = {a.get("name") for a in (t_new.get("clock") or {}).get("added_taps") or [] if isinstance(a, dict)}
+    need = {c[k] for c, k in refs}
+    fresh = {n for n in need if n not in g_old and n in g_new and n in added}
+    unknown = sorted(need - fresh - set(g_old))
+    if unknown:
+        raise RemapError(f"{tn}: tap reference(s) {unknown[:8]} are not in the old plan's tap table")
+    moved = follow_core_moves(g_old, t_old, t_new, g_new)
+    m = match_taps(moved, g_new, float((t_new.get("clock") or {}).get("tap_radius_um", 200.0)), need=need - fresh)
+    luck = sorted(n for n in need - fresh if not m[n][2])
+    if luck:
+        raise RemapError(f"{tn}: {len(luck)} tap reference(s) match by nearest site only (no shared sink): {luck[:8]}")
+    for n in fresh:
+        m.setdefault(n, (n, 0.0, 0))
+    rows = remap_type_taps(tn, t_new, m, refs)
+    return rows, repoint_exports(t_new, g_new)
+
+
+def remap_type_taps(tn, t_new, mapping, refs=None):
+    """rewrite the tap references of t_new (or the given refs) through mapping (old name -> (new, ..)); -> receipt rows"""
+    rows = []
+    refs = tap_refs(t_new) if refs is None else refs
     missing = sorted({c[k] for c, k in refs} - set(mapping))
     if missing:
         raise RemapError(f"{tn}: tap reference(s) {missing[:8]} are not in the old plan's tap table")
@@ -749,8 +803,12 @@ def _remap_plan(old_raw, new_raw, root, plan_dir, types=None, keep_anchor=False,
         g_old, g_new = groups_fn(old_raw, tn), groups_fn(new_raw, tn)
         need = {c[k] for c, k in tap_refs(t_new)}
         if ck.get("tap_follow_cores"):
-            g_old = follow_core_moves(g_old, old_raw["partition_types"][tn], t_new, g_new)
+            rows, exports = follow_remap(tn, old_raw["partition_types"][tn], t_new, g_old, g_new)
             rec.setdefault("tap_follow_cores", []).append(tn)
+            rec.setdefault("export_sources", []).append(dict(type=tn, pins=exports))
+            if rows:
+                rec["taps"].append(dict(type=tn, remaps=rows))
+            continue
         # LANDREMAP-FRESHTAP-1125 (KV A5t8 normalize rc 3, kv3_sys_SD clk_t11): a reference to a tap that the NEW plan adds
         # itself (clock.added_taps, a name absent from the OLD tap table, present in the NEW one) was written by the row
         # against the new tap: keep it as is.  Any other unknown name still fails closed (remap_type_taps).
