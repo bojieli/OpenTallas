@@ -308,6 +308,26 @@ def procs_of_unit(u):
         return [int(x) for x in open('/sys/fs/cgroup' + cg + '/cgroup.procs').read().split()]
     except Exception:
         return []
+def cg_frozen(cg):
+    try:
+        return 'frozen 1' in open(cg + '/cgroup.events').read()
+    except OSError:
+        return False
+def job_frozen(a, root='/sys/fs/cgroup'):
+    """True when the unit or any container of the job sits in a frozen cgroup (whoever froze it)"""
+    cgs = []
+    if a.get('unit'):
+        cg = subprocess.run(['systemctl', '--user', 'show', '-p', 'ControlGroup', '--value', a['unit']], capture_output=True, text=True).stdout.strip()
+        if cg:
+            cgs.append(root + cg)
+    for c in a.get('containers', []):
+        pid = subprocess.run(['docker', 'inspect', '-f', '{{.State.Pid}}', c], capture_output=True, text=True).stdout.strip()
+        if pid.isdigit() and pid != '0':
+            try:
+                cgs += [root + l.split('::', 1)[1].strip() for l in open('/proc/%s/cgroup' % pid) if '::' in l]
+            except OSError:
+                pass
+    return any(cg_frozen(c) for c in cgs)
 def argv(p):
     try:
         return [x.decode('utf-8', 'replace') for x in open('/proc/%d/cmdline' % p, 'rb').read().split(b'\0') if x]
@@ -407,6 +427,10 @@ def check(a):
             any(time.time() - s['hist'].get(n, {}).get('last_resume', 0) < 3600 for n in names)
     except Exception:
         r['paused'] = False
+    try:
+        r['frozen'] = job_frozen(a)
+    except Exception:
+        r['frozen'] = False
     return r
 res = [check(a) for a in A['jobs']]
 if A.get('cpu_sample_s'):
@@ -653,7 +677,9 @@ def main(argv=None):
                 busy = step in CPU_STEPS and a.cpu_sample_s and v.get('cpu_delta_s') is not None and v['cpu_delta_s'] >= a.cpu_min_s
                 limit = busy_limit_s(step, r.get('age_s'), v.get('progress_n'), v.get('maxwire'))
                 lec_idle = (v.get('cpu_delta_s') is not None and v['cpu_delta_s'] < a.cpu_min_s and not v.get('tool_churn'))
-                if v.get('paused'):
+                if v.get('frozen'):
+                    verdict, reason = 'REPORT', 'frozen cgroup (paused or held, whoever froze it): not hung'
+                elif v.get('paused'):
                     verdict, reason = 'REPORT', 'paused by ot-fairshare (now or within 1 h): not hung'
                 elif v.get('log_mtime') and now - v['log_mtime'] < a.idle_min * 60:
                     verdict, reason = 'REPORT', 'log written again at re-check'

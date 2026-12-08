@@ -411,6 +411,7 @@ class MainTest(unittest.TestCase):
     def test_stdout_moved_not_stopped(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(self.run_main([row()], dict(VERIFY_OK, stdout_recent=True), True, d), [])
+            self.assertEqual(self.run_main([row()], dict(VERIFY_OK, frozen=True), True, d), [])
 
     def _wave_state(self, d, **kw):
         os.makedirs(os.path.join(d, 'autopilot'), exist_ok=True)
