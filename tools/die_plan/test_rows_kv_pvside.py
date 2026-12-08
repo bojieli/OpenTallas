@@ -131,3 +131,31 @@ def test_row_emits_no_repeater_bays():
     and failed the placed-in-rows check on the v12e probe"""
     src = (Path(__file__).resolve().parent / "rows_kv_pvside.py").read_text()
     assert not hasattr(R, "reserve_bays") and "reserved_sites_um" not in src
+
+
+def test_landing_station_starts_at_its_ring():
+    """old behaviour: from_um stayed at the pre-widening point, ~1.5 mm from the landing core"""
+    t = dict(hard_cores=[_core("cl_i_x", "kv_cland_w1057_ns", 1978.56, 1404.0, 165.024, 57.024)],
+             internal_stations=[dict(conn="bus:i_x", launch="landing ring i_x", from_um=[437.0, 1391.1], to_um=[32.5, 414.4],
+                                     regs_um=[[91.7, 1391.04]]),
+                                dict(conn="bus:o_y", launch="bus i_y", from_um=[1.0, 2.0], to_um=[3.0, 4.0])])
+    assert R.landing_station_sources(t) == [0]
+    assert t["internal_stations"][0]["from_um"] == [2061.072, 1403.46]
+    assert t["internal_stations"][1]["from_um"] == [1.0, 2.0]
+    assert R.landing_station_sources(t) == []
+
+
+def test_passthrough_stations():
+    sv = ("    ot_dp_st #(.W(128)) u_bout_o_v_p (.clk(clk), .rst_n(rst_n), .d(i_a_q[127:0]), .ea(rst_n), .q(o_v_p[127:0]));\n"
+          "    ot_dp_st #(.W(128)) u_bout_o_v_p_2 (.clk(clk), .rst_n(rst_n), .d({i_b_q[30:0], i_a_q[96:0]}), .ea(rst_n), .q(x));\n"
+          "    ot_dp_st #(.W(8)) u_bout_o_logic (.clk(clk), .rst_n(rst_n), .d(some_net[7:0]), .ea(rst_n), .q(y));\n")
+    pt = R.passthrough_outputs(sv)
+    assert pt == {"o_v_p": [("i_a", 128)], "o_v_p_2": [("i_a", 97), ("i_b", 31)]}
+    t = dict(outline_um=[2160.0, 1520.64], hard_cores=[], internal_stations=[])
+    wins = dict(S=[[1670.0, 1690.0, 128, "i_a"], [100.0, 120.0, 31, "i_b"]],
+                W=[[760.0, 780.0, 128, "o_v_p"], [40.0, 60.0, 128, "o_v_p_2"]])
+    got = R.passthrough_stations(t, wins, pt)
+    assert [g[0] for g in got] == ["o_v_p", "o_v_p_2"] and got[0][1] == got[1][1] >= 4          # one family: one depth
+    for s in t["internal_stations"]:
+        assert R.st_hop(s) <= 405.0 and s["conn"].startswith("bus:o_v_p")
+    assert R.passthrough_stations(t, wins, pt) == []

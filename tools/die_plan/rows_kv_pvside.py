@@ -471,6 +471,116 @@ def st_hop(s):
     return max(abs(a[0] - b[0]) + abs(a[1] - b[1]) for a, b in zip(ch, ch[1:]))
 
 
+def passthrough_outputs(sv_text):
+    """{output bus: [(input bus, bits)]} of the face output registers of a bound type that are driven only by face input registers
+    (pure face-to-face pass-throughs)"""
+    out = {}
+    for m in re.finditer(r"\bu_bout_(o_[A-Za-z0-9_]+) \(\.clk\(clk\), \.rst_n\(rst_n\), \.d\((\{[^}]*\}|[^()]*)\), \.ea\(", sv_text):
+        bus, expr = m.group(1), m.group(2).strip("{}")
+        acc, pure = {}, True
+        for term in (x.strip() for x in expr.split(",")):
+            q = re.fullmatch(r"(i_[A-Za-z0-9_]+?)_q(?:\[(\d+)(?::(\d+))?\])?", term)
+            if not q:
+                pure = False
+                break
+            n = 1 if q.group(3) is None else abs(int(q.group(2)) - int(q.group(3))) + 1
+            acc[q.group(1)] = acc.get(q.group(1), 0) + n
+        if pure and acc:
+            out[bus] = sorted(acc.items(), key=lambda kv: (-kv[1], kv[0]))
+    return out
+
+
+def face_point(W, H, face, lo, hi):
+    mid = round((lo + hi) / 2, 3)
+    return {"W": [0.0, mid], "E": [W, mid], "S": [mid, 0.0], "N": [mid, H]}[face]
+
+
+def passthrough_stations(t, windows, passthrough, reach=405.0, hop=390.0):
+    """new internal_stations rows for pass-through outputs that have none and whose input / output windows are further apart than
+    reach.  The outputs of one bus family (name without the _p / _p_<k> suffix) get the SAME number of stages, so their bits stay
+    aligned.  Stages stand on an L path, off the cores.  windows: {face: [[lo, hi, bits, bus]]}.  -> [(bus, stages)]"""
+    W, H = (float(v) for v in t["outline_um"])
+    at = {}
+    for face, rows in (windows or {}).items():
+        for lo, hi, _bits, bus in rows:
+            at.setdefault(bus, face_point(W, H, face, lo, hi))
+    have = {str(s.get("conn", ""))[4:] for s in t.get("internal_stations") or [] if str(s.get("conn", "")).startswith("bus:")}
+    want = {}
+    for bus, srcs in (passthrough or {}).items():
+        if bus in have or bus not in at:
+            continue
+        pts = [at[i] for i, _n in srcs if i in at]
+        if not pts:
+            continue
+        far = max(pts, key=lambda p: abs(p[0] - at[bus][0]) + abs(p[1] - at[bus][1]))
+        d = abs(far[0] - at[bus][0]) + abs(far[1] - at[bus][1])
+        if d > reach:
+            fam = re.sub(r"_p(_\d+)?$", "", bus)
+            want[bus] = (fam, far, at[bus], int(math.ceil(d / hop)) - 1, srcs)
+    depth = {}
+    for fam, _a, _b, n, _s in want.values():
+        depth[fam] = max(depth.get(fam, 0), n)
+    boxes = physical_boxes(t)
+
+    def clear(p):
+        x, y = p
+        for a, b, c, d in boxes:
+            if a - 2.0 < x < c + 2.0 and b - 2.0 < y < d + 2.0:
+                x, y = min(((x - a, (a - 2.16, y)), (c - x, (c + 2.16, y)), (y - b, (x, b - 2.16)), (d - y, (x, d + 2.16))))[1]
+        return [round(min(max(x, 0.0), W), 3), round(min(max(y, 0.0), H), 3)]
+    out = []
+    for bus, (fam, a, b, _n, srcs) in sorted(want.items()):
+        n = depth[fam]
+        corner = [a[0], b[1]] if (a[1] in (0.0, H)) else [b[0], a[1]]
+        l1 = abs(corner[0] - a[0]) + abs(corner[1] - a[1])
+        total = l1 + abs(b[0] - corner[0]) + abs(b[1] - corner[1])
+        regs = []
+        for k in range(1, n + 1):
+            d = total * k / (n + 1)
+            p0, p1, r = (a, corner, d) if d <= l1 else (corner, b, d - l1)
+            L = abs(p1[0] - p0[0]) + abs(p1[1] - p0[1])
+            f = r / L if L else 0.0
+            regs.append(clear([p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f]))
+        t.setdefault("internal_stations", []).append(dict(
+            conn="bus:" + bus, launch="bus " + srcs[0][0], capture="face bus " + bus, from_um=list(a), to_um=list(b),
+            regs_um=regs, note="KV-AREA-PVTILE face-to-face pass-through: sources " + ", ".join("%s[%d]" % s for s in srcs)))
+        out.append((bus, n))
+    return out
+
+
+def die_port_windows(SR, raw, plan_path, n):
+    """pin windows of every BUS of type n from the die ports (street_rule skips a type that has ft slot windows of its own)"""
+    keep, SR.type_face_windows = SR.type_face_windows, lambda t: {}
+    try:
+        return SR.plan_face_windows(raw, plan_path, [n]).get(n) or {}
+    finally:
+        SR.type_face_windows = keep
+
+
+def landing_station_sources(t):
+    """a station that launches from a landing ring starts AT the ring's hard core (its face towards the destination).  The x
+    widening and the re-arrangement move the core with its port but not the station's from_um, which left a ~1.5 mm unregistered
+    leg between ring and first stage.  -> station indices changed"""
+    cores = {h["inst"]: h for h in t.get("hard_cores") or []}
+    out = []
+    for i, s in enumerate(t.get("internal_stations") or []):
+        launch = str(s.get("launch", ""))
+        h = cores.get("cl_" + launch[len("landing ring "):].strip()) if launch.startswith("landing ring ") else None
+        if h is None or not s.get("to_um"):
+            continue
+        a, b, c, d = _box(h)
+        tx, ty = s["to_um"][:2]
+        if "_ew" in h.get("module", ""):
+            q = [a - 0.54 if tx < (a + c) / 2 else c + 0.54, round((b + d) / 2, 3)]
+        else:
+            q = [round((a + c) / 2, 3), b - 0.54 if ty < (b + d) / 2 else d + 0.54]
+        q = [round(q[0], 3), round(q[1], 3)]
+        if q != [round(v, 3) for v in s["from_um"][:2]]:
+            s["from_um"] = q
+            out.append(i)
+    return out
+
+
 def install(SR, record):
     import numpy as np
     import rows_kv_pvreseat as R0
@@ -542,7 +652,9 @@ def install(SR, record):
     def add_station_regs(M, tnew, idx, reach, add_max, *a, **k):
         # every station with a hop over reach gets registers, also one the move did not touch (the x stretch left face-to-face
         # forward legs with a single hop of ~1,450 um)
+        src = landing_station_sources(tnew)
         over = [i for i, st in enumerate(tnew.get("internal_stations") or []) if st_hop(st) > 405.0 + 0.01]
+        over += src
         return base_st(M, tnew, sorted(set(idx) | set(over)), reach, add_max, *a, **k)
 
     SR.add_station_regs = add_station_regs
@@ -576,6 +688,7 @@ def main(argv=None):
     ap.add_argument("--jobs", default="8")
     ap.add_argument("--bins-dir")
     ap.add_argument("--add-regs", default="12")
+    ap.add_argument("--bind-rtl", help="rtl/ directory of the bind of record: adds stations on face-to-face pass-through outputs")
     ap.add_argument("--selpipe", help="KV-PV SELPIPE qkd_pv16_vport_b.sv to install into the (private) --repo fork")
     ap.add_argument("--set", action="append", default=[], help="extra street_rule --set KEY=VALUE")
     ap.add_argument("--tools", help="die_plan tools directory holding street_rule.py (default: this file's directory)")
@@ -608,7 +721,7 @@ def main(argv=None):
         else:
             f.pop(key, None)
     Path(a.plan_out).write_text(json.dumps(Q, indent=1) + "\n")
-    finish(a.plan_in, a.plan_out, a.event, types.split(","), a.repo)
+    finish(a.plan_in, a.plan_out, a.event, types.split(","), a.repo, a.bind_rtl)
     return rc
 
 
@@ -844,11 +957,12 @@ def selpipe_install(repo, dropin):
     return "installed"
 
 
-def finish(plan_in, plan_out, event, types, repo):
+def finish(plan_in, plan_out, event, types, repo, bind_rtl=None):
     """after the legalize pipeline: die clock islands stay at their die positions (off the cores), the
     per-type audit is written beside the event record"""
     import json
     import schema as SC
+    import street_rule as SR
     P = json.loads(Path(plan_in).read_text())
     Q = json.loads(Path(plan_out).read_text())
     ev = json.loads(Path(event).read_text())
@@ -881,6 +995,15 @@ def finish(plan_in, plan_out, event, types, repo):
         legal_local_taps(t1)
         trim_ft_hops(t1)
         snapped = snap_ft_sites(t1)
+        added_pt = []
+        if bind_rtl:
+            sv = next((p for p in (Path(bind_rtl) / (n + "_part.sv"), Path(bind_rtl) / (n + ".sv")) if p.is_file()), None)
+            if sv is None:
+                raise SystemExit(f"--bind-rtl: no bound module file for {n} in {bind_rtl}")
+            wins = die_port_windows(SR, Q, Path(plan_in).resolve(), n)
+            if not wins:
+                raise SystemExit(f"--bind-rtl: no die pin windows for {n}")
+            added_pt = passthrough_stations(t1, wins, passthrough_outputs(sv.read_text()))
         try:
             grid = SC.tap_grid(SC.Plan(Q, Path(plan_in).resolve()), n)
             taps = [[v[1], v[2]] for v in grid]
@@ -892,6 +1015,7 @@ def finish(plan_in, plan_out, event, types, repo):
         au["selpipe_define"] = bool(selpipe)
         au["ft_sites_snapped"], au["ft_sites"] = snapped
         au["pinface_bands_um"] = pinface_bands(t1)
+        au["passthrough_station_rows"] = added_pt
         au["die_islands"] = dict(total=len(isl0), moved_off_core=moved_isl)
         rep[n] = au
     Path(plan_out).write_text(json.dumps(Q, indent=1) + "\n")
