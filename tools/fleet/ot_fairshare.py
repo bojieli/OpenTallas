@@ -518,6 +518,25 @@ def _thaw_all(why):
     return n
 
 
+STAGE_LOW_SHARES = "128"      # what the installed docker shim still gives stage-2/3 containers; OWNER 12-08: same priority as builds
+
+
+def raise_stage_shares(run=None):
+    """-> names raised to 1024.  Only the old stage-2/3 value: a job that set its own lower weight (read-only dumps) keeps it"""
+    run = run or sh
+    rc, out, _ = run("docker", "ps", "-q", "--no-trunc", timeout=60)
+    ids = out.split()
+    if rc or not ids:
+        return []
+    rc, out, _ = run("docker", "inspect", "-f", "{{.HostConfig.CpuShares}} {{.Name}}", *ids, timeout=90)
+    done = []
+    for line in out.splitlines():
+        shares, _, name = line.partition(" ")
+        if shares == STAGE_LOW_SHARES and not run("docker", "update", "--cpu-shares=1024", name.lstrip("/"), timeout=120)[0]:
+            done.append(name.lstrip("/"))
+    return done
+
+
 def mem_avail_gb():
     return int(re.search(r"MemAvailable:\s+(\d+)", rd("/proc/meminfo")).group(1)) // 1048576
 
@@ -556,6 +575,11 @@ def tick(prev_cpu, dry=False):
 
 
 def _tick(prev_cpu, dry):
+    if not dry:
+        try:
+            raise_stage_shares()
+        except Exception:                                  # never let the weight pass stop the cap controller
+            pass
     c = conf()
     jobs, cpu_now = inventory(prev_cpu)
     s = load_state()

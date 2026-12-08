@@ -70,7 +70,7 @@ class StageShares(unittest.TestCase):
         return [x for x in self.run_(*a, **dict(base, **env)) if x.startswith('--cpu-shares')]
 
     def test_single_purpose_commands(self):
-        low = ['--cpu-shares=128']
+        low = ['--cpu-shares=1024']
         for a in (('run', 'img', 'openroad', '-exit', '/tools/eco2_session.tcl'),
                   ('run', '--name', 'so_12_ff_345', 'img', 'openroad', '-exit', '/out/session.tcl'),
                   ('run', '-v', '/a:/out', '-v', '/t:/tool:ro', 'img', 'bash', '/out/run.sh'),
@@ -85,9 +85,9 @@ class StageShares(unittest.TestCase):
 
     def test_stage_env_die_crit_and_explicit(self):
         a = ('run', 'img', 'bash', '/work/x.sh')
-        self.assertEqual(self.shares(*a, OT_STAGE='2'), ['--cpu-shares=128'])
-        self.assertEqual(self.shares(*a, OT_HEAVY_STAGE='3', OT_HEAVY_PRIO='die'), ['--cpu-shares=128'])
-        self.assertEqual(self.shares(*a, OT_HEAVY_STAGE='3', OT_HEAVY_CPU='crit'), ['--cpu-shares=128'])
+        self.assertEqual(self.shares(*a, OT_STAGE='2'), ['--cpu-shares=1024'])
+        self.assertEqual(self.shares(*a, OT_HEAVY_STAGE='3', OT_HEAVY_PRIO='die'), ['--cpu-shares=1024'])
+        self.assertEqual(self.shares(*a, OT_HEAVY_STAGE='3', OT_HEAVY_CPU='crit'), ['--cpu-shares=1024'])
         self.assertEqual(self.shares('run', 'img', 'openroad', '/tools/eco2_session.tcl', OT_HEAVY_STAGE='1'), [])
         self.assertEqual(self.shares('run', '--cpu-shares=2048', 'img', OT_STAGE='2'), ['--cpu-shares=2048'])
 

@@ -28,7 +28,8 @@ class Classify(unittest.TestCase):
 
     def test_plan_lowers_once_and_restores_when_back_in_stage1(self):
         hold, route = [OR + '/work/pregrt_ff_hold.tcl'], [OR + '/x/detail_route.tcl']
-        self.assertEqual(T.plan([('i', 'n', 17600, hold)], {}), [('lower', 'i', 'n', 17600, 'hold/timing')])
+        self.assertEqual(T.plan([('i', 'n', 128, hold)], {}), [('lower', 'i', 'n', 128, 'hold/timing')])     # OWNER 12-08: raised to builds' weight
+        self.assertEqual(T.plan([('i', 'n', 17600, hold)], {}), [])
         self.assertEqual(T.plan([('i', 'n', T.LOW, hold)], {'i': 17600}), [])
         self.assertEqual(T.plan([('i', 'n', T.LOW, route)], {'i': 17600}), [('restore', 'i', 'n', 17600, 'stage1')])
         self.assertEqual(T.plan([('i', 'n', T.LOW, ['sleep 1'])], {'i': 0}), [])

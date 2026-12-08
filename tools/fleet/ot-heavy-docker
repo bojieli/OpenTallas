@@ -67,7 +67,7 @@ if [ -z "$_late" ]; then
   elif [[ $_blob != *DESIGN_CONFIG=* ]] && [[ $_blob =~ $_drc ]]; then _late=1
   else case "${OT_STAGE:-}" in 2|3) _late=1;; esac; fi
 fi
-if [ "$_late" = 1 ] && [ -z "$hshares" ] && [ "${OT_HEAVY_STAGE_SHARES:-1}" != 0 ]; then out=("--cpu-shares=${OT_STAGE_LOW_SHARES:-128}" "${out[@]}"); hshares=1; fi
+if [ "$_late" = 1 ] && [ -z "$hshares" ] && [ "${OT_HEAVY_STAGE_SHARES:-1}" != 0 ]; then out=("--cpu-shares=${OT_STAGE_LOW_SHARES:-1024}" "${out[@]}"); hshares=1; fi
 # OOMADJ_999_1022: Docker daemon starts outside the caller scope, so the adjustment is explicit: a die container -999
 # (never -1000: that also exempts it from its own --memory cgroup OOM, a livelock at the cap), anything else >= 0.
 if [ -n "$_die" ]; then out=("--oom-score-adj=-999" "--label=opentallas.priority=die" "${out[@]}")

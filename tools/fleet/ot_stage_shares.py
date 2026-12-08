@@ -10,7 +10,7 @@ directories or bind mounts. Dry run unless --apply; --revert restores everything
 import argparse, json, os, re, subprocess, sys, time
 from pathlib import Path
 
-LOW = int(os.environ.get('OT_STAGE_LOW_SHARES', '128'))
+LOW = int(os.environ.get('OT_STAGE_LOW_SHARES', '1024'))     # OWNER 12-08: stage 2/3 get the same CPU priority as builds
 HIGH = int(os.environ.get('OT_STAGE_ROUTE_SHARES', '4096'))   # FLEET-LOAD 12-06: a live detail route (the stage-1 product); 0 = off
 ROUTE = re.compile(r'^\S*openroad\s.*(detail_route\.tcl|-metrics\s\S*5_2_route)')
 STATE = Path(os.environ.get('OT_STAGE_SHARES_STATE', str(Path.home() / '.local/state/ot-stage-shares.json')))
@@ -44,7 +44,7 @@ def plan(rows, lowered):
     out = []
     for cid, name, shares, procs in rows:
         kind = classify(name, procs)
-        if kind and shares != LOW:
+        if kind and 0 < shares < LOW:                    # only raise: die / crit weights and the default stay
             out.append(('lower', cid, name, shares, kind))
         elif not kind and cid in lowered and any(EARLY.search(p) for p in procs):
             out.append(('restore', cid, name, lowered[cid], 'stage1'))
