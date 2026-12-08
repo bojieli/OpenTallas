@@ -228,6 +228,8 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             private = ""
             if best and is_held(best, held):
                 private = "CITES-HELD-RECORD"
+                if not u["signed"]:                          # COORD 12-08: only held records left = not stage 1; returns by itself
+                    basis = ""
             if basis == EVIDENCE and not u["signed"]:
                 if u["unmatched"] or all(PRIVATE_OUTLINE.search(c.get("src") or "") for c in recs):
                     private = "PRIVATE-OUTLINE"

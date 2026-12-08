@@ -79,3 +79,12 @@ def test_an_older_view_of_a_record_is_not_a_conflict():
     items = T.superseded_views([T.nest(c) for c in twin + [lone]])
     v = T.per_die(items)["s81"]
     assert (v["signed_off"], v["signed_conflict"], items[1]["tier_basis"]) == (1, 1, "SUPERSEDED-VIEW")
+
+
+def test_a_unit_with_only_held_records_leaves_stage1(monkeypatch):                    # COORD 12-08
+    import stage1_tally as S
+    monkeypatch.setattr(S, "plan_units", lambda cache: {S.DIES[0][0]: {"u": dict(names=["u"], signed=False, composed=False, unmatched=False, kind="type")}})
+    item = dict(die=S.DIES[0][0], element="u", record="a" * 64, odb_sha256="b" * 64, routed=True, routed_evidence=True, source="INDEX")
+    assert S.tally([item], {})[0]["stage1"] == "yes"
+    row = S.tally([item], {}, held=(frozenset(), frozenset({"b" * 12})))[0]
+    assert row["stage1"] == "no" and row["outline"] == "CITES-HELD-RECORD"
