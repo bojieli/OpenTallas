@@ -1,0 +1,524 @@
+#!/usr/bin/env python3
+"""routed_tier.py -- the reporting tier ROUTED-DRC-OPEN (OWNER 12-06) and a read-only classifier of every record.
+
+Four tiers, flags on each record (a type counts in every tier it meets).  Nested (see nest()): SIGNED OFF is inside ROUTED+DRC and
+ROUTED+TIMING, both inside ROUTED; ROUTED+DRC and ROUTED+TIMING stay independent of each other:
+  ROUTED           routing clean (OWNER 12-06): detail-routed export on the explorer, bound by record id (64 hex) AND database hash (64 hex,
+                   equal to the exported database sha256; no hashless record), macros powered (record pg evidence; static PWR-PRECHECK
+                   sidecar lanes/PWR-PRECHECK.tsv is ESTIMATE), all-layer short scan of THAT database = 0, router DRC count from
+                   5_2_route.json recorded (any value) beside the fresh drt::check_drc count when recorded.
+  ROUTED+DRC       ROUTED and router DRC == 0.
+  ROUTED+TIMING    ROUTED and EXTRACTED TT setup >= -42 ps and internal FF hold >= 0 (input-port-start hold is the parent's job); DRC may be
+                   open.  An ESTIMATE timing never qualifies.
+  SIGNED OFF       the clean sign-off the counter already credits (count_hourly.archived_index_rows), unchanged; the headline is exactly this.
+The record's "tier" label is its highest meeting set; the four counts are reported per die and never merged or added to a headline.
+Values read from a record are EXTRACTED; values from a static check or inferred are ESTIMATE.  Read-only: writes nothing unless
+--write-tsv / --write-json are given.
+An indexed Stage 1 receipt may have separate native timing. Each row in lanes/STAGE2-TIMING.tsv names the Stage 1 receipt SHA,
+ODB SHA and Stage 2 receipt SHA in that order. The unchanged native Stage 2 JSON is lanes/stage2_timing/<receipt SHA>.json.
+The separate timing receipt must use the 833 ps period, 60 ps setup and 25 ps hold in its golden SDC and applied policy for timing credit.
+
+    python3 routed_tier.py [--index <agidock_archive_index.json>] [--coord ~/coord] [--cache <release cache>] [--write-tsv F] [--write-json F]
+"""
+import base64
+import gzip
+import hashlib
+import json
+import math
+import os
+import re
+import sys
+import tempfile
+from collections import Counter, defaultdict
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+for _p in (HERE.parent / "explorer" / "tools", HERE.parent / "fleet"):
+    sys.path.insert(0, str(_p))
+import record_meta  # noqa: E402  (stdlib only; the explorer reads the same extractor)
+
+SO, RT1, RD, RT, NONE = "SIGNED-OFF", "ROUTED", "ROUTED+DRC", "ROUTED+TIMING", "NOT-ROUTED"
+CLEAN, OPEN, NOT_ROUTED = SO, RT1, NONE      # tier labels kept under the old names for callers
+FLAGS = ("signed_off", "routed", "routed_drc", "routed_timing")
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+EXPORT_STATUS = ("ARCHIVED", "RTX-FULL-AGI-META")
+
+
+def sidecar(path, ncols):
+    """lanes tsv -> list of column lists (comments skipped)"""
+    out = []
+    try:
+        for ln in Path(path).read_text().splitlines():
+            f = ln.split("\t")
+            if ln.strip() and not ln.startswith("#") and len(f) >= ncols:
+                out.append(f)
+    except OSError:
+        pass
+    return out
+
+
+def load_sidecars(coord):
+    """lanes/SHORT-SCAN.tsv   db sha256 <tab> shorts <tab> source        (a scan of exactly that database, EXTRACTED)
+       lanes/PWR-PRECHECK.tsv db sha256 <tab> POWERED|UNPOWERED <tab> source   (static pre-launch check, ESTIMATE)"""
+    lanes = Path(coord) / "lanes"
+    scans = {f[0]: f for f in sidecar(lanes / "SHORT-SCAN.tsv", 3) if HEX64.match(f[0])}
+    pwr = {f[0]: f for f in sidecar(lanes / "PWR-PRECHECK.tsv", 3) if HEX64.match(f[0])}
+    return scans, pwr
+
+
+def merged_column(coord, rid, db):
+    """latest decisive merged-DRC verdict of this record / database (informational), or None"""
+    last = None
+    for f in sidecar(Path(coord) / "lanes" / "MERGED-DRC.tsv", 6):
+        if f[5] in ("PASS", "FAIL") and (f[0] == rid or f[1] == db or (db and f[0] == db)):
+            last = f[5]
+    return last
+
+
+def timing_passes(evidence):
+    tt, ff = evidence["tt_ps"], evidence["ff_ps"]
+    internal = evidence["internal_ff_ps"]
+    ok_hold = (ff is not None and ff >= 0) or (evidence["hold_port_only"] and (internal is None or internal >= 0))
+    return tt is not None and tt >= -42.0 and ok_hold
+
+
+def join_stage2_timing(result, stage1, lanes, binding):
+    """Read a separately retained native timing receipt for this exact indexed Stage 1 result."""
+    if not binding or not result["routed"] or result["signed_off"] or stage1.get("stage") != 1:
+        return
+    if result["tt_ps"] is not None or result["ff_ps"] is not None:
+        return
+    route_record, odb, timing_record = binding[:3]
+    if (route_record != result["record"] or odb != result["odb_sha256"]
+            or stage1.get("tier") != RT1 or not HEX64.fullmatch(timing_record)):
+        return
+    try:
+        raw = (lanes / "stage2_timing" / f"{timing_record}.json").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != timing_record:
+            return
+        timing = json.loads(raw)
+        if timing.get("schema") != "opentallas.signoff.v1" or timing["inputs"]["odb_sha256"] != odb:
+            return
+        for corner in ("tt", "ff"):
+            native = timing["corners"][corner]
+            if native.get("done") is not True or native.get("parasitics") not in ("rcx", "spef"):
+                return
+        evidence = record_meta.tier_evidence(timing)
+    except (OSError, UnicodeError, ValueError, KeyError, TypeError, AttributeError):
+        return
+    if any(v is None or not math.isfinite(v) for v in (evidence["tt_ps"], evidence["ff_ps"])):
+        return
+    result.update(tt_ps=evidence["tt_ps"], ff_ps=evidence["ff_ps"], stage2_record=timing_record)
+    policy = timing.get("policy")
+    sdc = policy.get("sdc_uncertainty_ps") if isinstance(policy, dict) else None
+    required_frame = (
+        isinstance(sdc, dict) and policy.get("period_ps") == 833.0
+        and policy.get("uncertainty_setup_ps") == sdc.get("setup") == 60.0
+        and policy.get("uncertainty_hold_ps") == sdc.get("hold") == 25.0
+    )
+    result["routed_timing"] = required_frame and timing_passes(evidence)
+    if result["routed_timing"]:
+        result["tier"] = RT1 + ("+DRC" if result["routed_drc"] else "") + "+TIMING"
+
+
+def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=None, merged=None):
+    """-> dict(tier, reason, + columns).  rec: signoff record dict or None; row: INDEX row dict (die, element, record, sha256, status).
+    clean: the counter already credits this row.  Pure: no file access."""
+    from merged_drc_gate import record_db_sha
+    scans, pwr = scans or {}, pwr or {}
+    ev = record_meta.tier_evidence(rec)
+    rid, rsha = (row or {}).get("record") or "", (row or {}).get("sha256") or ""
+    out = dict(die=(row or {}).get("die"), element=(row or {}).get("element"), record=rid, odb_sha256=rsha,
+               drc_router=ev["drc_router"], drc_fresh_check=ev["drc_fresh_check"], short_scan=ev["short_scan"],
+               power=ev["power"], power_label="EXTRACTED", tt_ps=ev["tt_ps"], ff_ps=ev["ff_ps"],
+               merged_drc=merged or ev["merged_drc"], label="EXTRACTED", timing_label="EXTRACTED",
+               signed_off=bool(clean), routed=False, routed_drc=False, routed_timing=False)
+
+    def done(reason):
+        if out["signed_off"]:
+            top = SO
+        elif out["routed"]:
+            top = "+".join(["ROUTED"] + (["DRC"] if out["routed_drc"] else []) + (["TIMING"] if out["routed_timing"] else []))
+        else:
+            top = NONE
+        return dict(out, tier=top, reason=reason)
+    why = _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean)
+    if why:
+        return done(("signed off by the counter; not ROUTED: " if clean else "") + why)
+    out["routed"] = True
+    out["routed_drc"] = ev["drc_router"] == 0
+    out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
+    return done("routed export, hash-bound, router DRC %s recorded, short scan 0, powered" % ev["drc_router"])
+
+
+# COORD 12-07: records of a superseded database, off the count
+SUPERSEDED_RECORDS = {"9a23f9a4063094d8ef2dbe487f39ad68bebdac92a8ca3d12c4612930b4acee64": "kv3_sys_c: superseded database (current: f948c5ee8853)"}
+
+
+def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=False):
+    """-> why the record is not ROUTED (tier 1), or None.  Mutates out for sidecar-filled columns."""
+    from merged_drc_gate import record_db_sha
+    no = lambda r: r
+    if rid in SUPERSEDED_RECORDS:
+        return no(SUPERSEDED_RECORDS[rid])
+    if not isinstance(rec, dict):
+        return no("no sign-off record")
+    status = (row or {}).get("status") or ""
+    if record_meta.child_macro_credit((row or {}).get("element"), (row or {}).get("src"), rec.get("name")):
+        return no("record is of a child landing macro (%s), not of this type" % str(rec.get("name"))[:60])
+    if not status.startswith(EXPORT_STATUS) or not ((row or {}).get("db") or (row or {}).get("rtx_db")):
+        return no("no routed export (status %r)" % status[:40])
+    if not HEX64.match(rid) or not HEX64.match(rsha):
+        return no("hashless record (record id / database sha256 not 64 hex)")
+    dbsha = record_db_sha(rec, rid, record_db)
+    if not dbsha:
+        return no("hashless record (record names no database sha)")
+    if dbsha != rsha:
+        return no("record database sha %s != exported database %s" % (dbsha[:12], rsha[:12]))
+    if ev["drc_router"] is None or "5_2_route" not in str(ev["drc_router_source"] or ""):
+        return no("router DRC count from 5_2_route.json not recorded")
+    scan, shorts = ev["short_scan"], ev["short_scan_shorts"]
+    if ev["short_scan_odb"] not in (None, rsha):
+        return no("short scan was of another database (%s)" % ev["short_scan_odb"][:12])
+    if scan == "NONE" and rsha in scans:
+        try:
+            n = int(float(scans[rsha][1]))
+        except ValueError:
+            n = None
+        out["short_scan"] = scan = ("PASS" if n == 0 else "FAIL" if n else "NOT RUN")
+        shorts = n
+    out["short_basis"] = {"PASS": "RECORD-SCAN"}.get(scan, "NONE")
+    if scan == "PASS" and rsha in scans:
+        out["short_basis"] = "SIDECAR-SCAN"
+    if scan == "PASS" and ev["short_scan"] == "NONE":
+        out["short_basis"] = "SIDECAR-SCAN"
+    if scan == "NONE" and clean:
+        # a signed-off record passed the sign-off judge; the all-layer short-scan gate joined it 12-05/06 (policy.short_scan).  A record that
+        # carries no scan result was judged before the gate: counted in the tiers, basis UNVERIFIED and listed (lanes/ROUTED-UNVERIFIED.tsv)
+        gated = bool(((rec.get("policy") or {}).get("short_scan")))
+        out["short_basis"] = "SIGNOFF-GATE" if gated else "UNVERIFIED"
+        scan = "PASS"
+    if scan != "PASS":
+        return no("all-layer short scan %s%s" % (scan, " (%s shorts)" % shorts if shorts else ""))
+    power = ev["power"]
+    if power == "NO-EVIDENCE" and rsha in pwr:
+        power = pwr[rsha][1]
+        out.update(power=power, power_label="ESTIMATE")
+    if power != "POWERED":
+        return no("macros not powered (%s)" % power)
+    out["power_basis"] = ev["power_basis"] or ("PWR-PRECHECK" if rsha in pwr else None)
+    return None
+
+
+def current_plan_names(cache):
+    """{die: set of plan type / module / hard-core names} from the release-tree cache"""
+    out = defaultdict(set)
+    for e in ((cache or {}).get("plans") or {}).values():
+        k = out[e.get("die")]
+        for t, m in (e.get("plan_types") or {}).items():
+            k.add(t)
+            if m:
+                k.add(m)
+        k.update(e.get("hard_cores") or [])
+    return out
+
+
+def in_current_plan(die, element, names):
+    import count_hourly as CH
+    el = element
+    return el in names.get(die, ()) or CH.VARIANT.sub("", el) in names.get(die, ())
+
+
+# 12-07: an export routed above its kit's layer ceiling, or one its owner superseded, counts in no routed tier either
+NEVER_ROUTED_HOLDS = ("KNOWN-DEFECT[C-ROUTE-ABOVE-LAYER]", "KNOWN-DEFECT[C-SUPERSEDED-EXPORT]")
+
+
+def known_short_ids(coord):
+    """-> (record id prefixes, database sha prefixes) of the shorted-child-core HOLD rows of lanes/COUNT-DO-NOT-COUNT.tsv.  A child-core
+    short is not visible to a scan of the parent database (the child is an abstract there), so the sidecar scan alone does not remove
+    such a parent.  Other geometry holds (a spacing violation) are not shorts: stage 1 allows router DRC."""
+    import merged_drc_gate as MG
+    recs, odbs = set(), set()
+    for f in sidecar(Path(coord) / "lanes" / "COUNT-DO-NOT-COUNT.tsv", 3):
+        if f[1].strip() == "HOLD" and f[2].lstrip().startswith("KNOWN-DEFECT[C-CHILD-CORE-SHORT]"):
+            r, o = MG.hold_ids(f[2])
+            recs |= r
+            odbs |= o
+        elif f[1].strip() == "HOLD" and f[2].lstrip().startswith(NEVER_ROUTED_HOLDS):
+            recs |= set(re.findall(r"\brecord ([0-9a-f]{12,64})\b", f[2]))
+            odbs |= set(re.findall(r"\bODB ([0-9a-f]{12,64})\b", f[2]))
+    return recs, odbs
+
+
+def drop_known_short(result, held, scans):
+    """OWNER 12-06: a KNOWN short removes a record from every ROUTED tier (the record is held and listed, never deleted): a shorted-child hold on
+    it, or a sidecar scan of its database with a nonzero count (even beside a record that says PASS)."""
+    import merged_drc_gate as MG
+    rid, db = result.get("record") or "", result.get("odb_sha256") or ""
+    try:
+        n = int(float(scans[db][1])) if db in scans else 0
+    except ValueError:
+        n = 0
+    if not (n > 0 or MG.id_match(rid, held[0]) or MG.id_match(db, held[1])):
+        return
+    result.update(routed=False, routed_drc=False, routed_timing=False, tier=SO if result.get("signed_off") else NONE,
+                  reason="known short (%s); held, not deleted" % ("sidecar scan %d" % n if n > 0 else "HOLD row: shorted child core, "
+                                                                  "layer ceiling or superseded export"))
+
+
+def verified_body(raw, rid):
+    """signoff.json bytes -> dict only when they ARE the record the row names (record id = sha256 of the file)"""
+    if hashlib.sha256(raw).hexdigest() != rid:
+        return None
+    try:
+        d = json.loads(raw)
+    except ValueError:
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def record_bodies(listing, cache_dir=None):
+    """{record id: signoff dict} that survives the archive moving the bulk files.  The listing carries record bodies
+    (agidock_record_blobs, gzip+base64 of the exact signoff.json); each verified body is kept in cache_dir for good, so a later
+    listing without it never turns a routed record into 'no sign-off record' (S1-TALLY 12-06: ~55 records left the tiers so)."""
+    cache = Path(cache_dir) if cache_dir else None
+    if cache:
+        cache.mkdir(parents=True, exist_ok=True)
+        for rid, blob in (listing.get("agidock_record_blobs") or {}).items():
+            f = cache / (rid + ".json.gz")
+            if not HEX64.match(rid) or f.exists():
+                continue
+            try:
+                raw = gzip.decompress(base64.b64decode(blob))
+            except (ValueError, OSError, EOFError):
+                continue
+            if verified_body(raw, rid) is not None:
+                tmp = f.with_suffix(".tmp")
+                tmp.write_bytes(gzip.compress(raw, 6))
+                os.replace(tmp, f)
+    out = {}
+    for rid, blob in (listing.get("agidock_record_blobs") or {}).items():
+        try:
+            d = verified_body(gzip.decompress(base64.b64decode(blob)), rid)
+        except (ValueError, OSError, EOFError):
+            continue
+        if d is not None:
+            out[rid] = d
+    for f in (cache.glob("*.json.gz") if cache else ()):
+        rid = f.name[:-8]
+        if rid not in out:
+            try:
+                d = verified_body(gzip.decompress(f.read_bytes()), rid)
+            except (OSError, EOFError):
+                continue
+            if d is not None:
+                out[rid] = d
+    return out
+
+
+def with_bodies(listing, rows, bodies):
+    """a copy of the listing whose by-meta record map holds the verified bodies, for the sign-off judge (which looks up by meta path).
+    A meta path named by rows of different records gets none: the judge must not read another record's body."""
+    owners = defaultdict(set)
+    for r in rows:
+        owners[r.get("meta")].add(r.get("record"))
+    by_meta = dict(listing.get("agidock_count_signoffs") or {})
+    for r in rows:
+        meta, rid = r.get("meta"), r.get("record")
+        if meta and rid in bodies and len(owners[meta]) == 1:
+            by_meta[meta] = bodies[rid]
+    return dict(listing, agidock_count_signoffs=by_meta)
+
+
+# evidence that CONTRADICTS a sign-off (as opposed to evidence the record never carried)
+CONFLICT = ("known short", "macros not powered (UNPOWERED", "record database sha", "all-layer short scan FAIL",
+            "short scan was of another database", "no routed export (status 'SHA-DIFFERS")
+
+
+def nest(c):
+    """Tiers are nested: signed off => routed+drc and routed+timing => routed.  *_evidence keep the strict per-record flags.
+    A signed-off record whose evidence is only MISSING is counted in every tier with tier_basis SIGNOFF (counted apart as
+    routed_by_signoff); one whose evidence CONTRADICTS the sign-off leaves every tier here and is counted as signed_conflict
+    (the headline counter is not changed by this report)."""
+    for f in FLAGS[1:]:
+        c[f + "_evidence"] = bool(c.get(f))
+    c["tier_basis"], c["signed_conflict"] = "EVIDENCE" if c.get("routed") else "", False
+    if not c.get("signed_off"):
+        return c
+    why = c.get("reason") or ""
+    if any(k in why for k in CONFLICT):
+        c.update(signed_off=False, routed=False, routed_drc=False, routed_timing=False, tier=NONE, signed_conflict=True, tier_basis="CONFLICT")
+        return c
+    if not (c["routed_evidence"] and c["routed_drc_evidence"] and c["routed_timing_evidence"]):
+        c["tier_basis"] = "SIGNOFF"
+    c.update(routed=True, routed_drc=True, routed_timing=True)
+    return c
+
+
+def superseded_views(items):
+    """two INDEX rows of one record: the row whose database the record names is its export; the other is an older view of the same
+    record (hd_spn_end 0868/e515, hd_host_n 9f61/c550), not a sign-off that contradicts its record"""
+    good = {(c["die"], c["record"]) for c in items if c.get("source") == "INDEX" and c.get("routed_evidence")}
+    for c in items:
+        if "record database sha" in (c.get("reason") or "") and (c["die"], c.get("record")) in good:
+            c.update(signed_off=False, routed=False, routed_drc=False, routed_timing=False, signed_conflict=False, tier=NONE,
+                     tier_basis="SUPERSEDED-VIEW", reason="superseded view: another row of this record exports the database it names")
+    return items
+
+
+def classify_all(index_json, coord, cache_path=None, record_cache=None):
+    """read-only census -> list of dicts (one per INDEX row, then one per signed-store record the INDEX does not hold)"""
+    import count_hourly as CH
+    from count_signoff import index_record
+    from merged_drc_gate import load_record_dbs
+    a = json.loads(Path(index_json).read_text())
+    lines = (a.get("agidock_index_tsv") or "").splitlines()
+    head = lines[0].split("\t")
+    rows = [dict(zip(head, ln.split("\t"))) for ln in lines[1:]]
+    bodies = record_bodies(a, record_cache)
+    with tempfile.TemporaryDirectory() as tmpd:
+        judged = Path(tmpd) / "index.json"
+        judged.write_text(json.dumps(with_bodies(a, rows, bodies)))
+        clean = {(r["die"], r["element"], r["record"], r["sha256"]) for r in CH.archived_index_rows(judged)}
+    lanes = Path(coord) / "lanes"
+    scans, pwr = load_sidecars(coord)
+    held = known_short_ids(coord)
+    recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
+    stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
+    names = {}
+    if cache_path and Path(cache_path).exists():
+        names = current_plan_names(json.loads(Path(cache_path).read_text()))
+    out, seen = [], set()
+    for r in rows:
+        rec = bodies.get(r["record"]) or index_record(a, r, Path(coord) / "signed-store")
+        c = classify_record(rec, r, clean=(r["die"], r["element"], r["record"], r["sha256"]) in clean, scans=scans, pwr=pwr,
+                            record_db=recdb, merged=merged_column(coord, r["record"], r["sha256"]))
+        join_stage2_timing(c, rec, lanes, stage2.get(r["record"]))
+        drop_known_short(c, held, scans)
+        nest(c)
+        c["plan"] = "current" if in_current_plan(r["die"], r["element"], names) else "any"
+        c["source"] = "INDEX"
+        c["src"] = r.get("src") or ""
+        out.append(c)
+        seen.add(r["record"])
+    ledger = {}
+    try:
+        for u in (json.loads(Path(CH.LEDGER).read_text()).get("units") or {}).values():
+            if isinstance(u, dict) and u.get("record"):
+                ledger[u["record"]] = u
+    except (OSError, ValueError):
+        pass
+    for p in sorted((Path(coord) / "signed-store" / "records").glob("*/*.json.gz")):
+        rid = p.name[:-8]
+        if rid in seen:
+            continue
+        try:
+            with gzip.open(p, "rt") as fh:
+                e = json.load(fh)
+            sig = None
+            from signed_store import unblob
+            sig = unblob(e.get("signoff_json"))
+        except Exception:
+            sig = None
+        u = ledger.get(rid) or {}
+        die = u.get("die") or "?"
+        row = dict(die=die, element=u.get("element") or e.get("name") or "?", record=rid, sha256=u.get("odb_sha") or "", status="NOT-EXPORTED")
+        c = classify_record(sig, row, scans=scans, pwr=pwr, record_db=recdb)
+        drop_known_short(c, held, scans)
+        nest(c)
+        c["plan"] = "any"
+        c["source"] = "STORE"
+        out.append(c)
+    return superseded_views(out)
+
+
+def per_die(items):
+    """{die: {signed_off, routed, routed_drc, routed_timing, records, + @current splits}}: the four counts, never merged"""
+    t = defaultdict(Counter)
+    for c in items:
+        for key in (None, "current") if c.get("plan") == "current" else (None,):
+            sfx = "@current" if key else ""
+            t[c["die"]]["records" + sfx] += 1
+            for f in FLAGS:
+                if c.get(f):
+                    t[c["die"]][f + sfx] += 1
+            if c.get("routed") and c.get("short_basis") == "UNVERIFIED":
+                t[c["die"]]["routed_unverified" + sfx] += 1
+            if c.get("routed") and c.get("tier_basis") == "SIGNOFF":
+                t[c["die"]]["routed_by_signoff" + sfx] += 1
+            if c.get("signed_conflict"):
+                t[c["die"]]["signed_conflict" + sfx] += 1
+    return {d: dict(v) for d, v in sorted(t.items(), key=lambda x: str(x[0]))}
+
+
+def summary_line(items):
+    """the four counts side by side, never added: the headline signed-off count is exactly the first"""
+    n = {f: sum(1 for c in items if c.get(f)) for f in FLAGS}
+    return "signed-off %(signed_off)d | routed %(routed)d | routed+drc %(routed_drc)d | routed+timing %(routed_timing)d | tiers overlap, not summed" % n
+
+
+def rate_lines(items, stamp):
+    """one lanes/ROUTED-TIER-RATE.tsv line per die: the four counts side by side (records, EXTRACTED), never summed into SIGN-RATE"""
+    return ["%s %s records=%d signed_off=%d routed=%d routed_drc=%d routed_timing=%d routed_unverified=%d routed_by_signoff=%d signed_conflict=%d EXTRACTED" % (
+        stamp, d, v.get("records", 0), v.get("signed_off", 0), v.get("routed", 0), v.get("routed_drc", 0), v.get("routed_timing", 0),
+        v.get("routed_unverified", 0), v.get("routed_by_signoff", 0), v.get("signed_conflict", 0)) for d, v in per_die(items).items()]
+
+
+COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
+        "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src")
+
+
+def to_tsv(items):
+    def cell(v):
+        return "" if v is None else str(v).replace("\t", " ").replace("\n", " ")
+    return "\n".join(["\t".join(COLS)] + ["\t".join(cell(c.get(k)) for k in COLS) for c in items]) + "\n"
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser()
+    state = Path.home() / ".local/state/fleet-viz"
+    ap.add_argument("--index", default=str(state / "agidock_archive_index.json"))
+    ap.add_argument("--cache", default=str(state / "release_tree_plan_cache.json"))
+    ap.add_argument("--coord", default=str(Path.home() / "coord"))
+    ap.add_argument("--write-tsv")
+    ap.add_argument("--write-json")
+    ap.add_argument("--rate-row", metavar="STAMP", help="append the per-die four-count lines to <coord>/lanes/ROUTED-TIER-RATE.tsv (hourly hook)")
+    ap.add_argument("--write-unverified", help="list the records counted with short-scan basis UNVERIFIED (signed before the gate)")
+    ap.add_argument("--record-cache", help="where verified record bodies are kept (default: tier_record_cache beside --index)")
+    ap.add_argument("--no-tally", action="store_true", help="with --rate-row: do not refresh the per-type stage-1 tally")
+    a = ap.parse_args(argv)
+    items = classify_all(a.index, a.coord, a.cache, a.record_cache or str(Path(a.index).parent / "tier_record_cache"))
+    if a.write_tsv:
+        Path(a.write_tsv).write_text(to_tsv(items))
+    if a.rate_row:
+        lines = rate_lines(items, a.rate_row)
+        p = Path(a.coord) / "lanes" / "ROUTED-TIER-RATE.tsv"
+        old = p.read_text() if p.exists() else ""
+        if not any(ln.startswith(a.rate_row[:13]) and lines[0].split(" ", 2)[2:] == ln.split(" ", 2)[2:] for ln in old.splitlines()):
+            with open(p, "a") as f:
+                f.write("\n".join(lines) + "\n")
+        if not a.no_tally:
+            try:     # S1-TALLY 12-06: the per-type stage-1 tally follows the hourly tier row; reporting only
+                import stage1_tally
+                stage1_tally.write(items, a.cache, a.coord, a.rate_row)
+            except Exception as e:  # noqa: BLE001
+                print("stage1 tally skipped: %s: %s" % (type(e).__name__, e), file=sys.stderr)
+    if a.write_unverified:
+        Path(a.write_unverified).write_text("\n".join("\t".join(str(c.get(k) or "") for k in ("die", "element", "record", "odb_sha256", "plan"))
+                                                     for c in items if c.get("routed") and c.get("short_basis") == "UNVERIFIED") + "\n")
+    if a.write_json:
+        Path(a.write_json).write_text(json.dumps({"schema": "opentallas.routed_tier.v1", "label": "EXTRACTED", "items": items}))
+    print(summary_line(items))
+    for die, v in per_die(items).items():
+        print("%-14s %s" % (die, " ".join("%s=%d" % kv for kv in sorted(v.items()))))
+    reasons = Counter(re.sub(r"\(.*", "", c["reason"]).strip() for c in items if not c["routed"])
+    for k, n in reasons.most_common(12):
+        print("  not ROUTED %5d  %s" % (n, k))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
