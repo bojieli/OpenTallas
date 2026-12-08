@@ -39503,7 +39503,8 @@
     "ot_s81sl_leaf__t65": "owner=S81-BLOCKS eta=2026-12-08 18:00 HELD: has a stage-1 record (export ledger); rebuild stopped on COORD order 12-07, no rebuild without an outline/die change",
     "ot_s81sl_leaf__t40__cl86ea32b3": "owner=S81-BLOCKS eta=2026-12-08 18:00 HELD: has a stage-1 record (export ledger); rebuild stopped on COORD order 12-07, no rebuild without an outline/die change",
     "col_h10_r1__t1__cl95b37463__pv1a6ec9c2": "owner=COL-CREDIT eta=2026-12-08 12:00 R21: private M9 build COL-CREDIT/m9 is the live copy (epyc13 detail route)",
-    "col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760": "owner=COL-CREDIT eta=2026-12-08 12:00 R21: private M9 build COL-CREDIT/m9 is the live copy (epyc9)"
+    "col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760": "owner=COL-CREDIT eta=2026-12-08 12:00 R21: private M9 build COL-CREDIT/m9 is the live copy (epyc9)",
+    "col_h9_r0_p6__t1__pv0012ba28": "owner=COL-CREDIT eta=2026-12-08 12:00 R21: private M9 build COL-CREDIT/m9 is the live copy (epyc9 detail route)"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
