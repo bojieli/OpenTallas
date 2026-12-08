@@ -8,6 +8,8 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
                   lanes/SIGNED-VERIFIED.tsv  die <tab> unit <tab> db sha256 <tab> sha_ok <tab> pin shorts <tab> PG verdict <tab> database block name <tab> note
                   PASS (the database block is the unit itself, sha_ok=yes, 0 pin shorts, PG PASS, all-layer scan 0 in lanes/SHORT-SCAN.tsv) fills the database sha; anything else is FAIL, to be listed for a hold
   mdrc_recheck    a counted merged-DRC PASS under re-check: lanes/evidence/MDRC-CORES/affected.tsv  class die element db sha256 ...
+  slot_fit        lanes/SLOT-CHECK.tsv (die unit db sha256 verdict action ...): the cited database against the die plan's slot and ports
+  die_keepout     lanes/evidence/LAYERS2/DIE-KEEPOUT-VIOLATED.tsv (db sha256 unit state ...): mark only; rows with state clean are not marked
   lanes/LEC-OVERRIDE.tsv  id <tab> EQUIVALENT | UNPROVEN <tab> evidence : replaces an earlier verdict that was judged wrong
   equivalence     EQUIVALENT only with a recorded proof of the counted record or database (lanes/COUNT-LEC-AUDIT.tsv,
                   lanes/LEC-EVIDENCE.tsv  id <tab> verdict  with id = record id or db sha256, >= 12 hex); NOT-EQUIVALENT if one says so;
@@ -20,7 +22,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck")
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout")
 HEX = re.compile(r"^[0-9a-f]{12,64}$")
 
 
@@ -98,9 +100,21 @@ def rechecks(lanes):
             if len(f) >= 4}
 
 
+def slot_fit(lanes):
+    """-> {(die, unit, db sha256): 'VERDICT: action'} of the units whose cited database does not simply fit its die slot"""
+    return {(f[0], f[1], f[2]): f[3] + ": " + f[4] for f in _lines(Path(lanes) / "SLOT-CHECK.tsv") if len(f) >= 5 and len(f[2]) == 64}
+
+
+def keepout(lanes):
+    """-> {db sha256: state} (STACK-TOOLS list; clean rows mark nothing)"""
+    return {f[0]: f[2] for f in _lines(Path(lanes) / "evidence" / "LAYERS2" / "DIE-KEEPOUT-VIOLATED.tsv")
+            if len(f) >= 3 and len(f[0]) == 64 and f[2].strip() != "clean"}
+
+
 def apply(rows, lanes):
     """set layout_replace / db_verified / equivalence on every row (in place)"""
     layout, ver, lec, mdrc = layout_marks(lanes), verified(lanes), proofs(lanes), rechecks(lanes)
+    slot, keep = slot_fit(lanes), keepout(lanes)
     for r in rows:
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
@@ -109,6 +123,8 @@ def apply(rows, lanes):
         k = k if (k in layout or k in ver) else (r["die"], r["unit"])
         r["layout_replace"] = layout.get(k, "")
         r["mdrc_recheck"] = mdrc.get((r["die"], _unit(r["unit"])), "")
+        r["slot_fit"] = slot.get((r["die"], r["unit"], r.get("odb_sha256") or ""), "")
+        r["die_keepout"] = keep.get(r.get("odb_sha256") or "", "")
         if r["basis"] == "SIGNOFF" and k in ver:
             sha, r["db_verified"] = ver[k]
             if r["db_verified"] == "PASS":
@@ -132,7 +148,11 @@ def summary_lines(rows):
     sign = [r for r in one if r["basis"] == "SIGNOFF"]
     unproven = sum(r.get("equivalence") == "UNPROVEN" for r in one)
     mdrc = [r for r in one if r.get("mdrc_recheck")]
-    return ("MERGED-DRC UNDER RE-CHECK (counted; PASS may have judged the wrong core build): %d (%s)\n" % (len(mdrc), _by_die(mdrc))
+    unfit = [r for r in one if r.get("slot_fit")]
+    kept = [r for r in one if r.get("die_keepout")]
+    return ("SLOT FIT (counted, cited database differs from its die slot or ports; column slot_fit, list lanes/SLOT-CHECK.tsv): %d (%s)\n" % (len(unfit), _by_die(unfit))
+            + "DIE KEEPOUT VIOLATED (mark only, counted): %d (%s)\n" % (len(kept), _by_die(kept))
+            + "MERGED-DRC UNDER RE-CHECK (counted; PASS may have judged the wrong core build): %d (%s)\n" % (len(mdrc), _by_die(mdrc))
             + "EQUIVALENCE UNPROVEN (checked, some points undecided; listed as pending): %d\n" % unproven
             + "LAYOUT TO BE REPLACED (counted, stands until the replacement records): %d of %d stage 1 (%s)\n" % (len(lay), len(one), _by_die(lay))
             + "EQUIVALENCE PENDING (no recorded proof of the counted record / database): %d of %d stage 1 (%s); NOT-EQUIVALENT %d; "

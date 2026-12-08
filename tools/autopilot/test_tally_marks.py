@@ -143,3 +143,13 @@ def test_a_routed_record_needs_a_pin_pair_check_of_its_database():              
         T.drop_unswept(res, rec, swept)
         assert res["routed"] is routed, (rec, swept)
         assert routed or res["reason"] == T.NO_PIN_PAIR
+
+
+def test_slot_fit_and_keepout_are_marks_on_the_cited_database_only(tmp_path):          # COORD 12-08; STACK-TOOLS
+    lanes_dir(tmp_path, SLOT_CHECK="die\tunit\tdb\tverdict\taction\nQC\ta\t%s\tPIN-MOVED\tmarked only: pin moved\n" % A)
+    (tmp_path / "evidence" / "LAYERS2").mkdir(parents=True)
+    (tmp_path / "evidence" / "LAYERS2" / "DIE-KEEPOUT-VIOLATED.tsv").write_text("# h\n%s\ta\tdie keepout violated\t3\n%s\tb\tclean\t0\n" % (A, B))
+    rows = M.apply([row("a", odb_sha256=A), row("b", odb_sha256=B), row("a", die="KV", odb_sha256=B)], tmp_path)
+    assert [r["slot_fit"] for r in rows] == ["PIN-MOVED: marked only: pin moved", "", ""]
+    assert [r["die_keepout"] for r in rows] == ["die keepout violated", "", ""]
+    assert rows[0]["stage1"] == "yes" and "DIE KEEPOUT VIOLATED (mark only, counted): 1" in M.summary_lines(rows)

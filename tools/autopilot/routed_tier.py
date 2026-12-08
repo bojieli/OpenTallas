@@ -285,7 +285,7 @@ NEVER_ROUTED_HOLDS = ("KNOWN-DEFECT[C-ROUTE-ABOVE-LAYER]", "KNOWN-DEFECT[C-SUPER
                       "KNOWN-DEFECT[C-ROUTE-DRC-AFTER-TRIM]", "KNOWN-DEFECT[C-HIDDEN-MACRO-SHORT]", "KNOWN-DEFECT[C-HIDDEN-MACRO-M3-SHORT]",
                       "KNOWN-DEFECT[C-PG-MACRO-UNPOWERED]", "KNOWN-DEFECT[C-COL3-PG-OMISSION]", "KNOWN-DEFECT[C-PG-OPEN-SUPPLY]",
                       "KNOWN-DEFECT[C-KEPT-REGISTER-MISSING]", "KNOWN-DEFECT[C-LEC-PROVEN-DIFF]", "KNOWN-DEFECT[C-RST-PINREG-DROPPED]",
-                      "KNOWN-DEFECT[C-SYNTH-REG-DROP]")      # COORD 12-08: a real route violation (PIN-SHORT / CFG7 open
+                      "KNOWN-DEFECT[C-SYNTH-REG-DROP]", "KNOWN-DEFECT[C-DIE-PORT-MISSING]", "KNOWN-DEFECT[C-SLOT-OUTLINE]")      # COORD 12-08: a real route violation (PIN-SHORT / CFG7 open
                       # clock included) or a wrong netlist is not a valid route; a clean record of the unit counts again by itself
 
 
