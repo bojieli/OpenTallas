@@ -111,6 +111,9 @@ set bays {}
 set missed 0
 set skipped {}          ;# {kind x0 y0 x1 y1 reason}, DBU: for the die planner to re-site
 set site [ot_um 0.054]
+# cells stay 2 sites away from a bay in x: a pin that abuts the bay's M1 / M2 obstruction routes closer than spacing to
+# it (QC coll_s: 4 router violations, 13 nm, at bay edges)
+set ot_halo [ot_um 0.108]
 # row offsets tried, nearest first; beyond +-15 rows (4 um) a lattice point goes on to +-120 rows (32 um, under half the
 # pitch), so a landing band or macro over the point moves the bay instead of losing it
 set ot_dks {0 3 -3 6 -6 9 -9 12 -12 15 -15}
@@ -128,19 +131,19 @@ for {set py [expr {$cy0 + $PY / 2}]} {$py < $cy1} {incr py $PY} {
       for {set off 0} {$off < [ot_um 17.28]} {incr off [expr {$site * 5}]} {
         set x0 [expr {$cx0 + (($px + $off - $cx0) / $site) * $site}]
         if {$x0 + $W > $cx1} break
-        if {[ot_free $x0 $y0 [expr {$x0 + $W}] [expr {$y0 + $H}]]} { set found 1; break }
+        if {[ot_free [expr {$x0 - $ot_halo}] $y0 [expr {$x0 + $W + $ot_halo}] [expr {$y0 + $H}]]} { set found 1; break }
       }
       if {$found} break
     }
     if {!$found} { incr missed; lappend skipped [list clock $px $py [expr {$px + $W}] [expr {$py + $H}] no_room]; continue }
     lappend bays [list $x0 $y0 [expr {$x0 + $W}] [expr {$y0 + $H}]]
-    ot_add $x0 $y0 [expr {$x0 + $W}] [expr {$y0 + $H}]
+    ot_add [expr {$x0 - $ot_halo}] $y0 [expr {$x0 + $W + $ot_halo}] [expr {$y0 + $H}]
   }
 }
 set row_h [ot_um 0.27]; set inset [ot_um 0.045]
 foreach r $bays {
   lassign $r x0 y0 x1 y1
-  odb::dbBlockage_create $blk $x0 $y0 $x1 $y1
+  odb::dbBlockage_create $blk [expr {$x0 - $ot_halo}] $y0 [expr {$x1 + $ot_halo}] $y1
   for {set n 1} {$n <= $ot_topn} {incr n} {
     set L [$tech findLayer M$n]
     if {$L eq "NULL"} continue
@@ -175,10 +178,10 @@ if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]}
     set why {}
     foreach q $ot_keep {
       lassign $q what ka kb kc kd
-      if {$x0 < $kc && $ka < $x1 && $y0 < $kd && $kb < $y1} { set why $what; break }
+      if {$x0 - $ot_halo < $kc && $ka < $x1 + $ot_halo && $y0 < $kd && $kb < $y1} { set why $what; break }
     }
     if {$why ne {}} { lappend skipped [list relay $x0 $y0 $x1 $y1 $why]; continue }
-    odb::dbBlockage_create $blk $x0 $y0 $x1 $y1
+    odb::dbBlockage_create $blk [expr {$x0 - $ot_halo}] $y0 [expr {$x1 + $ot_halo}] $y1
     foreach n {1 2} { odb::dbObstruction_create $blk [$tech findLayer M$n] $x0 [expr {$y0 + $inset}] $x1 [expr {$y1 - $inset}] }
     lappend relays [list $x0 $y0 $x1 $y1]
   }

@@ -167,6 +167,31 @@ def test_every_listed_spot_is_reserved_with_or_without_a_header(tmp_path, header
     assert r.returncode != 0 and "is not 'x0 y0 x1 y1'" in r.stderr
 
 
+def test_cells_are_kept_two_sites_off_every_obstruction_in_x(tmp_path):
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("no tclsh")
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = x\n")
+    assert B.patch(tmp_path)
+    (tmp_path / "relay.tsv").write_text("50\t60\t60\t61\n")
+    mock = MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", "")
+    mock = mock.replace("proc odb::dbBlockage_create {args} { incr ::blockages }",
+                        "proc odb::dbBlockage_create {args} { incr ::blockages; puts \"BLK [lrange $args 1 end]\" }")
+    mock = mock.replace("proc odb::dbObstruction_create {args} { incr ::obstructions }",
+                        "proc odb::dbObstruction_create {args} { incr ::obstructions; puts \"OBS [lrange $args 2 end]\" }")
+    (tmp_path / "mock.tcl").write_text(mock)
+    chain = tmp_path / "post_pdn_bays_chain.tcl"
+    chain.write_text(chain.read_text().replace("/work/", f"{tmp_path}/"))
+    env = dict(os.environ, RESULTS_DIR=str(tmp_path), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain),
+               DIE_BAYS_EXTRA=str(tmp_path / "relay.tsv"))
+    r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    rows = [l.split() for l in r.stdout.split("\n")]
+    blk = {(int(a[1]), int(a[3])) for a in rows if a[:1] == ["BLK"]}
+    obs = {(int(a[1]), int(a[3])) for a in rows if a[:1] == ["OBS"]}
+    assert obs and blk == {(x0 - 108, x1 + 108) for x0, x1 in obs}
+
+
 def test_hooks_run_as_the_flow_sources_them(tmp_path):
     tclsh = shutil.which("tclsh")
     if not tclsh:
