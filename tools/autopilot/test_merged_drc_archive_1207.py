@@ -9,7 +9,7 @@ def test_archived_files_count_as_present(tmp_path, monkeypatch):
     monkeypatch.setattr(Q, "EXPORT", tmp_path)
     monkeypatch.setattr(Q, "ARCHIVE", "u@h:/a")
     monkeypatch.setattr(Q, "_ARCHIVED", [{"s81/core_a__ax_1/6_final.odb", "s81/core_a__ax_1/6_final.def.zst"}])
-    assert Q.have(str(d), "6_final.odb") and Q.has_def(str(d)) and not Q.have(str(d), "signoff.json")
+    assert Q.present(str(d), "6_final.odb") and Q.has_def(str(d)) and not Q.present(str(d), "signoff.json")
     u = dict(element="core_a__ax", dir=str(d), odb_sha="ab" * 32)
     assert Q.core_exports([u], {"core_a"}, store=tmp_path / "none") == {"core_a__abababab": str(d)}
     monkeypatch.setattr(Q, "ARCHIVE", "")

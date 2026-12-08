@@ -92,7 +92,7 @@ def archive_rel(d, f):
     return rel if ARCHIVE and not rel.startswith("..") and rel in archived() else None
 
 
-def have(d, f):
+def present(d, f):
     return os.path.isfile(os.path.join(d, f)) or archive_rel(d, f) is not None
 
 
@@ -200,7 +200,7 @@ def hub_holds():
 
 
 def has_def(d):
-    return not os.path.isdir(d) or any(have(d, f) for f in ("6_final.def.zst", "6_final.def"))
+    return not os.path.isdir(d) or any(present(d, f) for f in ("6_final.def.zst", "6_final.def"))
 
 
 def reopened(text):
@@ -223,7 +223,7 @@ def pending(units, rows, since=G.SINCE, reopen=frozenset()):
             continue
         if not retry_ready(u, [r for r in rows if not (again and r[5] == "PASS" and G.FILLED_MARK not in "\t".join(r[6:]))], units):
             continue
-        if u.get("dir") and not has_def(u["dir"]) and not have(u["dir"], "6_final.odb"):
+        if u.get("dir") and not has_def(u["dir"]) and not present(u["dir"], "6_final.odb"):
             # FLEET-HEALTH 12-05: five exports without a DEF were re-submitted every run, died NOT-RUN "missing input 6_final.def" and wrote no row
             print("MDRC not queued, export has no 6_final.def[.zst]: %s %s %s" % (u["die"], u["element"], u["dir"]), file=sys.stderr)
             continue
@@ -248,7 +248,7 @@ def core_exports(units, masters, store=None):
         base = re.split(r"__(?:ax|vec)", u["element"])[0]
         key = "%s__%s" % (base, u["odb_sha"][:8])
         local = os.path.isfile(os.path.join(u["dir"], "6_final.odb"))
-        if base in masters and (local or (key not in out and have(u["dir"], "6_final.odb"))):
+        if base in masters and (local or (key not in out and present(u["dir"], "6_final.odb"))):
             out[key] = u["dir"]
     return out
 
@@ -381,7 +381,7 @@ def exact_offer(u, units, store=None):
         reg = view_registry(macros, units)
         libs = VS.parent_libs(u["signoff"])
         wanted = {m: VS.possible(m, reg, libs.get(m)) for m in macros}
-        held_at = {x["odb_sha"]: x["dir"] for x in units if have(x["dir"], "6_final.odb")}
+        held_at = {x["odb_sha"]: x["dir"] for x in units if present(x["dir"], "6_final.odb")}
         if any(wanted.values()):
             held_at.update(store_shas(store))
         return reg, {"%s__%s" % (m, d): held_at[d] for m, ds in wanted.items() for d in ds if d in held_at}
@@ -656,7 +656,7 @@ def run_one(u, units):
         tmp = shlex.quote(dst + ".tmp." + uuid.uuid4().hex)          # a running record must never read a half-written tool
         sh(HOST, "cat > %s && mv -f %s %s" % (tmp, tmp, shlex.quote(dst)), src.read_text())
     base = "%s/rec/%s" % (WORK, name)
-    dfile = "6_final.def.zst" if have(u["dir"], "6_final.def.zst") else "6_final.def"
+    dfile = "6_final.def.zst" if present(u["dir"], "6_final.def.zst") else "6_final.def"
     reg, extra = exact_offer(u, units)
     exact = ""
     if extra or reg:
@@ -672,7 +672,7 @@ def run_one(u, units):
     # OT_RUN_PRIO_ENV also stops ot-run from classing it die-level by name) and OT_HEAVY_STAGE=3 for low container CPU shares
     cmd = ("cd / && OT_RUN_PRIO_ENV= ot-run --disk 8 --mem 70 --threads 8 --hosts %s --dir %s -- env OT_HEAVY_STAGE=3 OT_MDRC_NET_WITNESS=1 "
            "python3 -I %s/tool/merged_drc_record.py --odb %s/6_final.odb %s--cores %s/core --core-cache %s/out/cores --out %s/out/drc/%s%s"
-           % (HOST, WORK, WORK, base, "--def %s/%s " % (base, dfile) if have(u["dir"], dfile) else "", WORK, WORK, WORK, name, exact))
+           % (HOST, WORK, WORK, base, "--def %s/%s " % (base, dfile) if present(u["dir"], dfile) else "", WORK, WORK, WORK, name, exact))
     # no deadline on the run: dropping the ssh would leave the job running and release the claim
     subprocess.run(SSH + ["-o", "ServerAliveInterval=60", "-o", "ServerAliveCountMax=10", HUB, cmd])
     wait_run(name)                        # the ssh can end while the job goes on
