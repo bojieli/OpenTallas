@@ -196,3 +196,9 @@
 - svc_lo t4 (example, wirelength-only GPL): global placement converged, overflow 0.195, HPWL 6.0e7, 3,526 s; now in resize (3_4). Unsplit t1/t5 still in synthesis.
 - rs__t1_rs reached detail route.
 - 12-07 S81-SVC: SIGN-S81 / AUTO-CLOSE2 stale-source audit (16 live svc kits predate SVC-RTLSTAGES relay stations and OT_SVC_PCPIPE): no rebuild in stage 1; take in at the stage-2 rebuild. List lanes/evidence/AUTO-CLOSE/stale_audit_1207.tsv
+
+## S81-SVC 20:08 PST
+- svc_hi detailed-placement stall cleared on all 7 stalled kits with svc_site_pack (legalizer 10 to 51 s; pvso_t2_rs, rs t3_rs, rs t5 already in CTS).
+- GRT overflow 0 with M2-M9: rs t2_att, t4_att, t5_att, t6_rs, gunit. rs t1_rs 727 (below 1,000, in detail route). bk_sel 3.
+- Detail route, first pass: gunit 9,539 violations at 50 %; bk_sel 43,190 at 40 %.
+- svc_lo: t4 in detailed placement; other 7 in floorplan (6 on epyc9, 96 GB free: lo_follow.py now moves a kit to the host with the most memory before placing it).
