@@ -1,0 +1,498 @@
+# counted database against the die plan's ports (name, layer, position) and slot outline; RECORDS-HYGIENE 12-08
+die	unit	stage1	signed	db	verdict	missing	missing_clock_taps	moved	examples
+S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	yes	no	a5e2ee3afb61	FITS	0	0	0	
+S81	col_h10_r1__t1__cl95b37463__pve28d14fa	yes	no	3885ec8341d8	FITS	0	0	0	
+S81	col_h10_r1__t1__cl95b37463__pvf724da2a	yes	no	1ae0049372fb	FITS	0	0	0	
+S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	yes	no	b078aeffe1d4	FITS	0	0	0	
+S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	yes	no	b192c2742352	FITS	0	0	0	
+S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	yes	no	ea77ecb52dd1	FITS	0	0	0	
+S81	col_h9_r0_p5__t1__pv35382794	yes	no	3ac4e60d61f7	NOT-CHECKED layout not read	0	0	0	
+S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	yes	no	e3c948b7e972	NOT-CHECKED layout not read	0	0	0	
+S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	yes	no	ba18037fb91d	NOT-CHECKED layout not read	0	0	0	
+S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	yes	no	ebeba66226bb	NOT-CHECKED layout not read	0	0	0	
+S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	yes	no	bd15ff616c3c	NOT-CHECKED layout not read	0	0	0	
+S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	yes	no	c6d71d240509	FITS	0	0	0	
+S81	dsdv_bk_g	yes	yes	449a377934ec	FITS	0	0	0	
+S81	dsdv_bksel_c	yes	yes	11f32154a370	FITS	0	0	0	
+S81	dsdv_bksel_q	yes	yes	ac34039bf1b1	FITS	0	0	0	
+S81	dsdv_eng_rr_e	yes	yes	e2eb598de76e	FITS	0	0	0	
+S81	dsdv_eng_rr_h0	yes	no	6dd854b03895	FITS	0	0	0	
+S81	dsdv_eng_rr_h1	yes	yes	fb5089a9f370	FITS	0	0	0	
+S81	dsdv_gunit_l0	yes	yes	c6afa1f282a0	FITS	0	0	0	
+S81	dsdv_gunit_l0r	yes	yes	244d2bde6236	FITS	0	0	0	
+S81	dsdv_gunit_l1	yes	yes	cce90e90465e	FITS	0	0	0	
+S81	dsdv_gunit_l1c	yes	yes	c295dfdfac28	FITS	0	0	0	
+S81	dsdv_gunit_l1f_ba0	yes	yes	97866b7d4f8e	FITS	0	0	0	
+S81	dsdv_gunit_l1f_ba1	yes	yes	3d1df6a8acf2	FITS	0	0	0	
+S81	dsdv_gunit_l1f_bf	yes	yes	5a662c50270a	FITS	0	0	0	
+S81	dsdv_gunit_l2	yes	yes	afaba7beabdd	FITS	0	0	0	
+S81	dsdv_gunit_l3	yes	yes	5385ccbde304	FITS	0	0	0	
+S81	dsdv_gunit_l4	yes	yes	bd39039f564b	FITS	0	0	0	
+S81	dsdv_gunit_l4r	yes	yes	85fe04f1d36d	FITS	0	0	0	
+S81	dsdv_gunit_l5	yes	yes	a616430069c6	FITS	0	0	0	
+S81	dsdv_gunit_l5f	yes	yes	bf40b340c5f4	FITS	0	0	0	
+S81	dsdv_idx_tx_n32	yes	yes	5cf8b78f6ea4	PIN-MOVED	0	0	3	vi[215],vi[5],vo[199]
+S81	dsdv_slice_lepe_mu_LP__t2	yes	no	7f5c9e6ec7b3	FITS	0	0	0	
+S81	dsdv_slice_lepe_nh_mus_LP__t1	yes	no	494deb43d6e7	FITS	0	0	0	
+S81	dsdv_slice_lepw_mu_LP__t2	yes	no	f6e03dc3ea4a	FITS	0	0	0	
+S81	dsdv_slice_lepw_mus_LP__t2	yes	no	bd005888ff30	FITS	0	0	0	
+S81	dsdv_svc_sx_hrow	yes	yes	79bc1cd3a0ed	PIN-MOVED	0	0	1591	gi_e[105],gi_e[110],gi_e[116],gi_e[121]
+S81	dsfd_bf_front_roots	yes	yes	cf4bae456ed1	FITS	0	0	0	
+S81	dsfd_cfifo_crs4	yes	yes	be76a1e3db98	FITS	0	0	0	
+S81	dsfd_coll_lane_e_safe8_ntf	yes	yes	78b18bc6b81d	FITS	0	0	0	
+S81	dsfd_coll_lane_w_safe8_ntf	yes	yes	1dd595852586	FITS	0	0	0	
+S81	dsfd_node_LLd	yes	yes	932488f00d60	FITS	0	0	0	
+S81	dsfd_node_LLfd	yes	yes	f9cb03b476b4	FITS	0	0	0	
+S81	dsfd_node_LLfu	yes	yes	db095894cb86	FITS	0	0	0	
+S81	dsfd_node_NNfd	yes	yes	8b35d3feaf57	FITS	0	0	0	
+S81	dsfd_node_NNfu	yes	yes	6a9459a0a974	FITS	0	0	0	
+S81	dsfd_qbank_N	yes	yes	7aed6bb4203d	FITS	0	0	0	
+S81	dsfd_qbank_S	yes	yes	9449f1c8154a	FITS	0	0	0	
+S81	dsfd_rstg	yes	yes	4491a8aa8e79	FITS	0	0	0	
+S81	dsfd_su_t_rxsb	yes	yes	c0261b8e5891	FITS	0	0	0	
+S81	dsfd_su_t_rxsf	yes	yes	fd8a6e2aea5e	FITS	0	0	0	
+S81	eng__t1	yes	no	07b2d4f71974	FITS	0	0	0	
+S81	iqf__t1	yes	yes	36c61bad9f9c	FITS	0	0	0	
+S81	ot_dsrom_su_hcpost_lane_pr	yes	yes	ae9461d88bbb	FITS	0	0	0	
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	yes	yes	4889224bfc96	FITS	0	0	0	
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	yes	yes	363b6f50f8e3	FITS	0	0	0	
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	yes	yes	95a37e0cd906	FITS	0	0	0	
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	yes	yes	535da5d19c53	FITS	0	0	0	
+S81	ot_s81_cfg7_seq	yes	yes	9de8cd8147e5	FITS	0	0	0	
+S81	ot_s81_cfg7_seq_bfp	yes	yes	ba6f142adeaa	PIN-MOVED	0	0	1	rst_n[0]
+S81	ot_s81_kp4_dchn	yes	yes	3afdd80f74ad	FITS	0	0	0	
+S81	ot_s81_mu72_lnland	yes	yes	cdf96f7c0c91	FITS	0	0	0	
+S81	ot_s81_mu72_lnland_nst	yes	yes	394a4bcc32e7	FITS	0	0	0	
+S81	ot_s81_sstn_base566	yes	yes	f13e2df909f5	FITS	0	0	0	
+S81	ot_s81_sstn_payload536	yes	yes	4508bc7cafa2	FITS	0	0	0	
+S81	ot_s81_su_smc	yes	yes	9601dd59ebf8	FITS	0	0	0	
+S81	ot_s81_su_smd_fold2	yes	yes	22342baf8789	FITS	0	0	0	
+S81	ot_s81_su_sml_fold2	yes	yes	b1717dab03b3	FITS	0	0	0	
+S81	ot_s81_su_smr	yes	yes	5a5694f83bce	FITS	0	0	0	
+S81	ot_s81_svc_idx_hslice_fp	yes	yes	31eac4678512	FITS	0	0	0	
+S81	ot_s81_svc_merge_h4	yes	yes	c191ce94c328	FITS	0	0	0	
+S81	ot_s81c_attn_hcore	yes	yes	b158a0182132	FITS	0	0	0	
+S81	ot_s81dv_eng_finish	yes	yes	5a5c86d969e9	FITS	0	0	0	
+S81	ot_s81dv_norm_finish	yes	yes	647beff11680	FITS	0	0	0	
+S81	ot_s81sl_capc5r	yes	yes	1bd42f9b082c	FITS	0	0	0	
+S81	ot_s81sl_egg	yes	yes	5ea83db0b52c	FITS	0	0	0	
+S81	ot_s81sl_egn	yes	yes	1864cc3e9ddd	FITS	0	0	0	
+S81	ot_s81sl_kv_leaf__t1	yes	no	d9827f3f7ac5	FITS	0	0	0	
+S81	ot_s81sl_kv_leaf__t3	yes	no	9dd5e3a5f1da	FITS	0	0	0	
+S81	ot_s81sl_kv_leaf__t4	yes	no	69b353aaaf2c	FITS	0	0	0	
+S81	ot_s81sl_kv_leaf__t5	yes	no	c5572e4c8ff4	FITS	0	0	0	
+S81	ot_s81sl_leaf__t1	yes	no	d6beda754193	FITS	0	0	0	
+S81	ot_s81sl_leaf__t10	yes	no	da546765c20d	FITS	0	0	0	
+S81	ot_s81sl_leaf__t12	yes	no	83da8c7d6e7f	FITS	0	0	0	
+S81	ot_s81sl_leaf__t15	yes	no	b583ec20ac15	FITS	0	0	0	
+S81	ot_s81sl_leaf__t16	yes	no	13f74247aa00	FITS	0	0	0	
+S81	ot_s81sl_leaf__t23	yes	no	54781a9dff48	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
+S81	ot_s81sl_leaf__t24__cl2456157b	yes	no	c15a18a1bc36	FITS	0	0	0	
+S81	ot_s81sl_leaf__t25__cl55642d17	yes	no	2f11d08928c8	FITS	0	0	0	
+S81	ot_s81sl_leaf__t27	yes	no	820f1f9b990d	FITS	0	0	0	
+S81	ot_s81sl_leaf__t30	yes	no	167d1e998698	FITS	0	0	0	
+S81	ot_s81sl_leaf__t31	yes	no	909ce04e3a0d	FITS	0	0	0	
+S81	ot_s81sl_leaf__t34	yes	no	3de436490ecc	FITS	0	0	0	
+S81	ot_s81sl_leaf__t35	yes	no	db244bd7f5fb	FITS	0	0	0	
+S81	ot_s81sl_leaf__t4	yes	no	552db020076f	FITS	0	0	0	
+S81	ot_s81sl_leaf__t40__cl86ea32b3	yes	no	b82fabb6a335	FITS	0	0	0	
+S81	ot_s81sl_leaf__t42	yes	no	8a54ca49a9ce	FITS	0	0	0	
+S81	ot_s81sl_leaf__t50	yes	no	28c0e445c4c3	FITS	0	0	0	
+S81	ot_s81sl_leaf__t51	yes	no	8cbe135a0b20	FITS	0	0	0	
+S81	ot_s81sl_leaf__t53__cl958451dd	yes	no	221d0a444c2b	FITS	0	0	0	
+S81	ot_s81sl_leaf__t54__cl501e5681	yes	no	f02aa2762044	FITS	0	0	0	
+S81	ot_s81sl_leaf__t55	yes	no	09b007ba57eb	FITS	0	0	0	
+S81	ot_s81sl_leaf__t58	yes	no	4c7eb3da324b	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
+S81	ot_s81sl_leaf__t59	yes	no	00d8a27f7482	FITS	0	0	0	
+S81	ot_s81sl_leaf__t60	yes	no	8eec5d259a61	STRAP-OR-TAP-POSITION	0	0	0	clk_t4[0],clk_t5[0],clk_t7[0],clk_t9[0] strap/tap-moved 121
+S81	ot_s81sl_leaf__t65	yes	no	e73768c23e5d	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
+S81	ot_s81sl_leaf__t70	yes	no	bf89b074eb08	FITS	0	0	0	
+S81	ot_s81sl_leaf__t74	yes	no	08a2d5729337	FITS	0	0	0	
+S81	ot_s81sl_ve_m	yes	yes	2e13f623b612	FITS	0	0	0	
+S81	ot_s81sl_ve_s	yes	yes	cb9be51d939d	FITS	0	0	0	
+S81	ot_s81sl_vn_a	yes	yes	3dd80461ccd5	FITS	0	0	0	
+S81	ot_s81sl_vn_b	yes	yes	5f7472e81291	FITS	0	0	0	
+S81	ot_s81sl_vq	yes	yes	9e4df6ba54ba	FITS	0	0	0	
+S81	ot_s81sl_vs	yes	yes	812b98c5fe77	FITS	0	0	0	
+S81	ot_s81sl_vsw	yes	yes	1b153a66d697	FITS	0	0	0	
+S81	ot_s81sl_xrt1	yes	yes	6a1fb6f8764a	FITS	0	0	0	
+S81	ot_s81sl_xrt3	yes	yes	8509377be625	FITS	0	0	0	
+S81	ot_v41_bf16_half	yes	yes	3f6755b8bc62	FITS	0	0	0	
+S81	ot_v41_bf_col3_c	yes	yes	9228721635f5	FITS	0	0	0	
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	yes	yes	8096babd0bb2	FITS	0	0	0	
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	yes	yes	45250970cbb5	FITS	0	0	0	
+S81	seqhost__t1	yes	yes	95234b7118d9	FITS	0	0	0	
+S81	serdes__t12	yes	no	1bb207089abd	FITS	0	0	0	
+S81	serdes__t13	yes	no	d043fb8c0095	FITS	0	0	0	
+S81	serdes__t1__clb45db5be	yes	yes	f2ba6fd5b97a	FITS	0	0	0	
+S81	serdes__t1__clfe1f0815	yes	no	87de3decb61c	FITS	0	0	0	
+S81	serdes__t2	yes	no	baf0542a19ae	FITS	0	0	0	
+S81	slice_station__t12	yes	yes	8480dba3396b	CLOCK-TAP-ONLY	0	4	0	clk_t20[0],clk_t21[0],clk_t22[0],clk_t23[0] strap/tap-moved 8
+S81	slice_station__t14	yes	yes	7ce56cbb8f8f	FITS	0	0	0	
+S81	slice_station__t17	yes	yes	64c453af2476	CLOCK-TAP-ONLY	0	4	0	clk_t17[0],clk_t18[0],clk_t19[0],clk_t20[0] strap/tap-moved 20
+S81	slice_station__t18	yes	yes	b8f65c2094d7	FITS	0	0	0	
+S81	slice_station__t20	yes	yes	95882c9cd9c5	FITS	0	0	0	
+S81	slice_station__t21	yes	yes	53357fa67e99	FITS	0	0	0	
+S81	slice_station__t22	yes	yes	ecff154087a4	FITS	0	0	0	
+S81	slice_station__t23	yes	yes	802ae928d711	FITS	0	0	0	
+S81	slice_station__t24__cl64811a5d	yes	yes	2500b281e082	CLOCK-TAP-ONLY	0	10	0	clk_t44[0],clk_t45[0],clk_t46[0],clk_t47[0]
+S81	slice_station__t24__cl66b71008	yes	yes	78f16043ab30	CLOCK-TAP-ONLY	0	10	0	clk_t31[0],clk_t32[0],clk_t33[0],clk_t34[0] strap/tap-moved 14
+S81	slice_station__t24__cleece78ec	yes	yes	c9cb8372f676	CLOCK-TAP-ONLY	0	6	0	clk_t24[0],clk_t25[0],clk_t26[0],clk_t27[0]
+S81	slice_station__t25	yes	yes	d638287211d3	FITS	0	0	0	
+S81	slice_station__t26	yes	yes	302c490acc00	FITS	0	0	0	
+S81	slice_station__t27	yes	yes	a1f9940569be	PIN-MOVED	0	18	1318	ft1_o[0],ft1_o[1],ft1_o[2],ft1_o[3]
+S81	slice_station__t28	yes	yes	0c6ee24bef95	FITS	0	0	0	
+S81	slice_station__t29__cl2e5c855a	yes	yes	8f7584274fa0	FITS	0	0	0	
+S81	slice_station__t29__clc7772371	yes	yes	70a2bc6f2d48	CLOCK-TAP-ONLY	0	8	0	clk_t33[0],clk_t34[0],clk_t35[0],clk_t36[0] strap/tap-moved 44
+S81	slice_station__t30__cl1653104c	yes	yes	995cbe227b4e	CLOCK-TAP-ONLY	0	5	0	clk_t14[0],clk_t15[0],clk_t16[0],clk_t17[0]
+S81	slice_station__t30__cl6a190133	yes	yes	95312924e432	FITS	0	0	0	
+S81	slice_station__t30__clcedefe91	yes	yes	117bc5b0d758	CLOCK-TAP-ONLY	0	12	0	clk_t18[0],clk_t19[0],clk_t20[0],clk_t21[0]
+S81	slice_station__t31	yes	yes	e03de4d5ad1a	FITS	0	0	0	
+S81	slice_station__t36	yes	yes	3059e33daf02	PIN-MOVED	0	40	1105	ft1_o[0],ft1_o[1],ft1_o[2],ft1_o[3] strap/tap-moved 80
+S81	slice_station__t37	yes	yes	104868a26ad5	CLOCK-TAP-ONLY	0	26	0	clk_t85[0],clk_t86[0],clk_t87[0],clk_t88[0]
+S81	slice_station__t38	yes	yes	cc1075f5bd7a	CLOCK-TAP-ONLY	0	22	0	clk_t65[0],clk_t66[0],clk_t67[0],clk_t68[0]
+S81	slice_station__t40__cl1ea9de02	yes	yes	a8dd95b08e41	FITS	0	0	0	
+S81	slice_station__t40__clc8fb2c8c	yes	yes	9f3656dbcce3	CLOCK-TAP-ONLY	0	18	0	clk_t61[0],clk_t62[0],clk_t63[0],clk_t64[0] strap/tap-moved 20
+S81	slice_station__t41	yes	yes	614ed61551e6	CLOCK-TAP-ONLY	0	36	0	clk_t80[0],clk_t81[0],clk_t82[0],clk_t83[0]
+S81	slice_station__t42__cl4bd1432c	yes	yes	8bd2121bfdf6	CLOCK-TAP-ONLY	0	17	0	clk_t61[0],clk_t62[0],clk_t63[0],clk_t64[0]
+S81	slice_station__t42__clcf44e680	yes	yes	2aceb8575afc	CLOCK-TAP-ONLY	0	17	0	clk_t62[0],clk_t63[0],clk_t64[0],clk_t65[0]
+S81	slice_station__t43	yes	yes	2c379bed17e2	PIN-MOVED	0	24	3041	ft1_i[0],ft1_i[1],ft1_i[2],ft1_i[3] strap/tap-moved 74
+S81	slice_station__t44	yes	yes	ce1dfe82fe46	FITS	0	0	0	
+S81	slice_station__t45	yes	yes	ebe92d811b18	FITS	0	0	0	
+S81	slice_station__t46	yes	yes	482eb348126f	FITS	0	0	0	
+S81	slice_station__t47	yes	yes	c2dc95fc54f9	FITS	0	0	0	
+S81	slice_station__t48	yes	yes	a7e31d21e348	FITS	0	0	0	
+S81	slice_station__t49	yes	yes	305256a8ff57	CLOCK-TAP-ONLY	0	16	0	clk_t87[0],clk_t88[0],clk_t89[0],clk_t90[0]
+S81	slice_station__t50__cl39451317	yes	yes	21369e0804bf	CLOCK-TAP-ONLY	0	18	0	clk_t64[0],clk_t65[0],clk_t66[0],clk_t67[0]
+S81	slice_station__t50__cld84c9e24	yes	yes	96906eca8b5a	CLOCK-TAP-ONLY	0	20	0	clk_t60[0],clk_t61[0],clk_t62[0],clk_t63[0]
+S81	slice_station__t51	yes	yes	dd1ff9c1618d	CLOCK-TAP-ONLY	0	35	0	clk_t73[0],clk_t74[0],clk_t75[0],clk_t76[0] strap/tap-moved 74
+S81	slice_station__t52	yes	yes	ccbe27ba2702	CLOCK-TAP-ONLY	0	22	0	clk_t72[0],clk_t73[0],clk_t74[0],clk_t75[0] strap/tap-moved 68
+S81	slice_station__t6__cl0755c26e	yes	yes	9ddb5ef3d482	CLOCK-TAP-ONLY	0	11	0	clk_t38[0],clk_t39[0],clk_t40[0],clk_t41[0]
+S81	slice_station__t6__cl54a9ceeb	yes	yes	b80ce4906fd5	PIN-MOVED	0	9	1105	ft1_o[0],ft1_o[1],ft1_o[2],ft1_o[3] strap/tap-moved 50
+S81	slice_station__t7__cl362204c4	yes	yes	fe57ca07208a	CLOCK-TAP-ONLY	0	3	0	clk_t25[0],clk_t26[0],clk_t27[0]
+S81	slice_station__t7__cl503f4913	yes	yes	27c7f2c1012f	CLOCK-TAP-ONLY	0	3	0	clk_t24[0],clk_t25[0],clk_t26[0]
+S81	slice_station__t7__cl945bc067	yes	yes	5e648d2f11c6	FITS	0	0	0	
+S81	slice_station__t8	yes	yes	cd7a444931e7	FITS	0	0	0	
+HEAD	hd_ctl	yes	yes	f0936b698c2c	FITS	0	0	0	
+HEAD	hd_ctl_e	yes	yes	a350408a6122	FITS	0	0	0	
+HEAD	hd_ctl_n	yes	yes	98ab6a16c03c	FITS	0	0	0	
+HEAD	hd_host_e	yes	yes	3bc2808210f1	FITS	0	0	0	
+HEAD	hd_host_n	yes	yes	e028b95da2a8	FITS	0	0	0	
+HEAD	hd_host_w	yes	yes	46480bbe8415	FITS	0	0	0	
+HEAD	hd_lep0N	yes	no	566976b27306	FITS	0	0	0	
+HEAD	hd_lep0N_w	yes	no	b51199abd078	FITS	0	0	0	
+HEAD	hd_mesh	yes	yes	fc0e0d70a653	FITS	0	0	0	
+HEAD	hd_mesh_e	yes	no	c3b3ab0ed531	FITS	0	0	0	
+HEAD	hd_serdes	yes	yes	3c080a48039a	FITS	0	0	0	
+HEAD	hd_spn	yes	no	e8ef5854caad	FITS	0	0	0	
+HEAD	hd_spn_end	yes	yes	97f5279c0184	FITS	0	0	0	
+HEAD	hd_spn_eshim_rx	yes	yes	37a20c4fb6ab	FITS	0	0	0	
+HEAD	hd_spn_eshim_tx	yes	yes	e430faed255b	FITS	0	0	0	
+HEAD	hd_spn_wshim_rx	yes	yes	a5ea4f0eb40c	FITS	0	0	0	
+HEAD	hd_spn_wshim_tx	yes	yes	6123686adf0f	FITS	0	0	0	
+HEAD	hd_st_k5	yes	yes	db22e890b443	FITS	0	0	0	
+HEAD	hd_st_m	yes	yes	39faa3b05fd7	FITS	0	0	0	
+HEAD	hd_st_n3_transit	yes	yes	1835e54c14a4	FITS	0	0	0	
+HEAD	hd_st_n3_turn	yes	yes	ec0e39f336ca	FITS	0	0	0	
+HEAD	hd_st_n4	yes	yes	112bac378925	FITS	0	0	0	
+HEAD	hd_st_str	yes	yes	1ca61e990b40	FITS	0	0	0	
+HEAD	hd_st_turn	yes	yes	03e3f5731316	FITS	0	0	0	
+HEAD	hd_tile	yes	no	651e96a43619	PORT-MISSING	1	0	0	strap_rst_ph[0],strap_ca_efall[0],strap_ca_k_i[0],strap_ca_k_i[1] strap/tap-moved 8
+HEAD	hd_turn_a	yes	yes	d1ad21838626	FITS	0	0	0	
+HEAD	hd_turn_b	yes	yes	4acee67e5567	FITS	0	0	0	
+HEAD	ot_s81_kp4_dchn	yes	yes	3afdd80f74ad	FITS	0	0	0	
+HEAD	ot_s81hd_elemA_cv	yes	yes	8b179951550a	FITS	0	0	0	
+HEAD	ot_s81hd_elemB_cv	yes	yes	ec8e457d9732	FITS	0	0	0	
+HEAD	ot_s81hd_he_epc	yes	yes	63bb24d399d3	FITS	0	0	0	
+HEAD	ot_s81hd_lep_pair	yes	yes	44c8f27e422f	PIN-MOVED	0	0	1	rst_n[0]
+QC	cbf_q00__cl1b5a6458	yes	yes	61d58a295f71	FITS	0	0	0	
+QC	cbf_q00__cl870de686	yes	yes	a0a3c821089e	FITS	0	0	0	
+QC	cbf_q01	yes	no	ec7b6d5a6587	FITS	0	0	0	
+QC	cbf_q01_s2	yes	no	28db8a92fd64	FITS	0	0	0	
+QC	cbf_q11	yes	yes	de788517823e	FITS	0	0	0	
+QC	cbn_q00__cl622f65d2	yes	no	76765eae9667	FITS	0	0	0	
+QC	cbn_q00__cld7bf7197	yes	yes	fba3ac39e115	STRAP-OR-TAP-POSITION	0	0	0	strap_ca_efall[0],strap_ca_k_bc_i00[0],strap_ca_k_bc_i00[1],strap_ca_k_bc_i00[2] strap/tap-moved 32
+QC	cbn_q00__cldbcda913	yes	no	0114babfbd99	FITS	0	0	0	
+QC	cbn_q01__clab6e67f2	yes	yes	bedb9975fedc	FITS	0	0	0	
+QC	cbn_q01__cld9ff4c40	yes	yes	207cb0332d28	FITS	0	0	0	
+QC	cbn_q01__cldd6ea846	yes	yes	e8692919ed39	STRAP-OR-TAP-POSITION	0	0	0	strap_ca_efall[0],strap_ca_k_a00_i[0],strap_ca_k_a00_i[1],strap_ca_k_a00_i[2] strap/tap-moved 26
+QC	cbn_q11__cl49ae4555	yes	yes	9d13c03eed0d	FITS	0	0	0	
+QC	cbn_q11__cl5cc92dfe	yes	yes	b353a1f9b2a1	FITS	0	0	0	
+QC	cbx_q10__cl89936551	yes	no	19bd41672305	FITS	0	0	0	
+QC	cbx_q10__cl89936551_h	yes	no	12036017f348	FITS	0	0	0	
+QC	cbx_q10__cl94a12200_h	yes	no	90d4757e70e3	FITS	0	0	0	
+QC	coll_ft__cl78c7b300	yes	yes	657dcf2e3f34	STRAP-OR-TAP-POSITION	0	0	0	strap_ca_k_crec_rx_s1_i[0],strap_ca_k_crec_rx_s1_i[1],strap_ca_k_crec_rx_s1_i[2],strap_ca_k_crec_rx_s1_i[3] strap/tap-moved 30
+QC	coll_ft__cla4a25d77	yes	yes	58a9891160cc	CLOCK-TAP-ONLY	0	17	0	clk_t8[0],clk_t9[0],clk_t10[0],clk_t11[0] strap/tap-moved 36
+QC	coll_ftm	yes	yes	f7e5e165a742	FITS	0	0	0	
+QC	coll_ftn	yes	yes	08d954a4d337	FITS	0	0	0	
+QC	coll_n	yes	yes	35798622b3a6	FITS	0	0	0	
+QC	coll_s	yes	yes	58d05a2d1e29	CLOCK-TAP-ONLY	0	1	0	clk_t41[0],clk_t6[0],clk_t9[0],clk_t18[0] strap/tap-moved 8
+QC	glue	yes	yes	42baa91e120e	FITS	0	0	0	
+QC	native59	yes	yes	09acdbb56187	FITS	0	0	0	
+QC	ot_coll_fold_slice	yes	yes	182b8bf904a9	FITS	0	0	0	
+QC	qc_cland_w515_n_d8_local32_codex	yes	yes	68f35d566ff0	FITS	0	0	0	
+QC	qc_cland_w515_n_d8_nb_codex	yes	yes	de26bc1017ae	FITS	0	0	0	
+QC	qc_cland_w515_n_d8_rsf_codex	yes	yes	214a7e3e12bd	FITS	0	0	0	
+QC	qc_cland_w517_s_d4_bci00_codex	yes	yes	490eda320d4e	FITS	0	0	0	
+QC	qc_cland_w517_s_d4_bci10_codex	yes	yes	adefc742cfcd	FITS	0	0	0	
+QC	qfd_dv_s5_ctl_repair4_leaf	yes	yes	d4eea4539479	FITS	0	0	0	
+QC	qfd_dv_s5_red2_leaf	yes	yes	468d77ec169e	FITS	0	0	0	
+QC	qfd_dv_s5_sc2_leaf	yes	yes	09dbfae5cdcd	FITS	0	0	0	
+QC	qfd_dv_s5_sc2_leaf_dn0	yes	yes	637aa27a7f9f	FITS	0	0	0	
+QC	qfd_dv_s5_sc2_leaf_up0	yes	yes	974b11c41536	FITS	0	0	0	
+QC	qfd_dv_s5_su8_rst3	yes	yes	db3f2140b672	FITS	0	0	0	
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	yes	yes	5584bfb1055c	FITS	0	0	0	
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	yes	yes	33db64b4f940	FITS	0	0	0	
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	yes	yes	da839e1fce69	FITS	0	0	0	
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	yes	yes	79cc5d69d4cb	FITS	0	0	0	
+QC	qfd_dv_s8_tap_bounded	yes	yes	790e3201db00	FITS	0	0	0	
+QC	qfd_dv_s8x_btab	yes	yes	f2c8b17e1677	FITS	0	0	0	
+QC	qfd_dv_s8x_prog	yes	yes	66fba7457844	FITS	0	0	0	
+QC	qfd_dv_s8x_vmr	yes	yes	4c6148c307af	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l0	yes	yes	73345c358712	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l1	yes	yes	bcadfa7b9d3c	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l2	yes	yes	913431e201e8	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l3	yes	yes	ba4c386c8bf2	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l4	yes	yes	8a0c23318a4a	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l5	yes	yes	2a2079f9d34d	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l6	yes	yes	26f216645875	FITS	0	0	0	
+QC	qfd_qc_su_lane_w_l7	yes	yes	17b530740b78	FITS	0	0	0	
+QC	qfd_tile_nk_a0c	yes	yes	5a5bf603105a	FITS	0	0	0	
+QC	qfd_tile_nl_a0c	yes	yes	0e593a1b4435	FITS	0	0	0	
+QC	sle_cland_w120_s_s3	yes	yes	26712989e610	FITS	0	0	0	
+QC	sle_cland_w2104_s_s34	yes	yes	06ee51d397ee	FITS	0	0	0	
+QC	sle_cland_w257_e_s6	yes	yes	5175e2cf48c7	FITS	0	0	0	
+QC	sle_cland_w269_w_s6	yes	yes	b2e5faccabc3	FITS	0	0	0	
+QC	sle_cland_w2_e_200	yes	yes	d300246f8720	FITS	0	0	0	
+QC	sle_cland_w457_e_s9	yes	yes	83ec8d8b6862	FITS	0	0	0	
+QC	sle_cland_w457_s_s9	yes	yes	30dbd2e88292	FITS	0	0	0	
+QC	sle_cland_w515_n	yes	yes	205980c56fa4	FITS	0	0	0	
+QC	sle_cland_w515_n_300	yes	yes	2e19de443f80	FITS	0	0	0	
+QC	sle_cland_w515_n_301	yes	yes	2a8cf1b9ce6c	FITS	0	0	0	
+QC	sle_cland_w515_s_200	yes	yes	c2ab3f6d9990	FITS	0	0	0	
+QC	sle_cland_w515_s_201	yes	yes	17363fd0d649	FITS	0	0	0	
+QC	sle_cland_w517_n_200	yes	yes	cec1348818e9	FITS	0	0	0	
+QC	sle_cland_w517_n_s10	yes	yes	dfa901519e28	FITS	0	0	0	
+QC	sle_cland_w517_n_s10_1	yes	yes	d252a0b34577	FITS	0	0	0	
+QC	sle_cland_w517_n_s10_2	yes	yes	97b8d14d347f	FITS	0	0	0	
+QC	sle_cland_w517_s_300	yes	yes	367a8fa384c3	FITS	0	0	0	
+QC	sle_cland_w517_s_301	yes	yes	6b8b334b2fcb	FITS	0	0	0	
+QC	sle_cland_w537_e_s10	yes	yes	46a425d7916a	FITS	0	0	0	
+QC	sle_cland_w537_s_s10	yes	yes	a7d3e7e20cb6	FITS	0	0	0	
+QC	sle_cland_w537_w_s10	yes	yes	feae27d245b4	FITS	0	0	0	
+QC	sle_cland_w653_w_s12	yes	yes	607df2b4b8d9	FITS	0	0	0	
+QC	sle_cland_w765_e_200	yes	yes	ea34fa385307	FITS	0	0	0	
+QC	sle_cland_w767_e_200	yes	yes	0da2c80b2048	FITS	0	0	0	
+QC	sle_cland_w94_s_s3	yes	yes	ec9cb20bdffa	FITS	0	0	0	
+QC	sle_fe_v1__cl1cbb7497	yes	yes	cbc1bc130d33	FITS	0	0	0	
+QC	sle_fe_v1__cl8210183c	yes	yes	5d973208ec9e	CLOCK-TAP-ONLY	0	88	0	clk_t115[0],clk_t116[0],clk_t117[0],clk_t118[0] strap/tap-moved 115
+QC	sle_fe_v2	yes	no	d5ff5524eae1	FITS	0	0	0	
+QC	sle_fe_v3	yes	yes	853f68e26085	CLOCK-TAP-ONLY	0	27	0	clk_t21[0],clk_t22[0],clk_t23[0],clk_t24[0] strap/tap-moved 21
+QC	sle_fw_v1__cl9d029624	yes	yes	5d9b4241c688	CLOCK-TAP-ONLY	0	1	0	clk_t94[0]
+QC	sle_fw_v1__clf58b4dfb	yes	yes	02d93ca52a3f	FITS	0	0	0	
+QC	sle_fw_v2__cl6740750e	yes	no	bbd3ae918ef0	CLOCK-TAP-ONLY	0	87	0	clk_t65[0],clk_t66[0],clk_t67[0],clk_t68[0]
+QC	sle_fw_v2__cl69f5e854	yes	yes	b41b1774cd54	FITS	0	0	0	
+QC	sle_fw_v3	yes	no	4a50cb423815	FITS	0	0	0	
+QC	sle_hc0__cl05696ed1	yes	yes	bfdb27130423	FITS	0	0	0	
+QC	sle_hc0__cl929603c0__cl38badc56	yes	yes	68fc332d7b0b	CLOCK-TAP-ONLY	0	91	0	clk_t126[0],clk_t127[0],clk_t128[0],clk_t129[0] strap/tap-moved 126
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	yes	yes	e105111a9e51	FITS	0	0	0	
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	yes	yes	1d4990767229	FITS	0	0	0	
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	yes	yes	69ca93e51952	CLOCK-TAP-ONLY	0	3	0	clk_t127[0],clk_t128[0],clk_t129[0]
+QC	sle_hc1__cl22c1ff36__pve230954c	yes	yes	dfee48886383	CLOCK-TAP-ONLY	0	84	0	clk_t129[0],clk_t130[0],clk_t131[0],clk_t132[0] strap/tap-moved 129
+QC	sle_hc1__cl22c1ff36__pve289215f	yes	yes	18a79b2b352d	FITS	0	0	0	
+QC	sle_hc1__cl7d360508__pv77c16c8a	yes	yes	bc7e4f157c58	CLOCK-TAP-ONLY	0	36	0	clk_t145[0],clk_t146[0],clk_t147[0],clk_t148[0] strap/tap-moved 146
+QC	sle_hc1__cl7d360508__pv97423966	yes	yes	2452c9fb3e57	FITS	0	0	0	
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	yes	yes	d85bd668533b	FITS	0	0	0	
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	yes	yes	d5aa45b2a9c9	CLOCK-TAP-ONLY	0	9	0	clk_t126[0],clk_t127[0],clk_t128[0],clk_t129[0] strap/tap-moved 126
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	yes	yes	018c9f4950ac	CLOCK-TAP-ONLY	0	3	0	clk_t126[0],clk_t127[0],clk_t128[0],clk[0] strap/tap-moved 126
+QC	sle_hc2__clcc5e3e61	yes	yes	6d612d90ea99	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t1[0],clk_t2[0],clk_t3[0] strap/tap-moved 126
+QC	sle_sc_v1__cl115da35f	yes	yes	fd09344155a8	FITS	0	0	0	
+QC	sle_sc_v1__cl7479a5ec	yes	yes	f83b6cc29288	PIN-MOVED	0	3	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	sle_sc_v2	yes	yes	d6bc6c42889c	PIN-MOVED	0	65	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 72
+QC	sle_sc_v3	yes	yes	b5b4dc672713	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	sle_st_a_v1__cl67389ecd	yes	yes	58d53b019fbd	FITS	0	0	0	
+QC	sle_st_a_v1__cl989804f6__cl18eece69	yes	yes	32c9dfad6443	FITS	0	0	0	
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	yes	yes	5f86d9d1c817	FITS	0	0	0	
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	yes	yes	7c882e3c89cc	FITS	0	0	0	
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	yes	yes	892f7756fa60	FITS	0	0	0	
+QC	sle_st_a_v2__pv4242de79	yes	yes	d1fd73cad5de	FITS	0	0	0	
+QC	sle_st_b_v1__pv0e7b1dcc	yes	yes	341a621d6cba	CLOCK-TAP-ONLY	0	14	0	clk_t127[0],clk_t128[0],clk_t129[0],clk_t130[0] strap/tap-moved 127
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	yes	yes	1bdf50fc52fc	CLOCK-TAP-ONLY	0	96	0	clk_t128[0],clk_t129[0],clk_t130[0],clk_t131[0] strap/tap-moved 128
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	yes	yes	5dea9380ad5f	CLOCK-TAP-ONLY	0	12	0	clk_t132[0],clk_t133[0],clk_t134[0],clk_t135[0] strap/tap-moved 132
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	yes	yes	e2093c3e6a3e	CLOCK-TAP-ONLY	0	8	0	clk_t123[0],clk_t124[0],clk_t125[0],clk_t126[0] strap/tap-moved 123
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	yes	yes	5b7479590d7e	CLOCK-TAP-ONLY	0	4	0	clk_t126[0],clk_t127[0],clk_t128[0],clk_t129[0] strap/tap-moved 126
+QC	sle_st_b_v2__clfde1249e	yes	yes	0f32d7f298d5	CLOCK-TAP-ONLY	0	5	0	clk_t124[0],clk_t125[0],clk_t126[0],clk_t127[0] strap/tap-moved 124
+QC	sle_stm_v1__cl27746664	yes	yes	4410aacb81ad	FITS	0	0	0	
+QC	sle_stm_v1__clbe630b9c	yes	yes	3b1f4c5ca2f0	PIN-MOVED	0	2	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 2
+QC	sle_stm_v2__cl55be2264	yes	yes	011c0d52feb0	PIN-MOVED	0	41	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 80
+QC	sle_stm_v2__cl7b3062fa	yes	yes	2a9ceaa18d4e	PIN-MOVED	0	2	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 2
+QC	sle_stm_v3	yes	yes	ccb3c413a6bd	CLOCK-TAP-ONLY	0	39	0	clk_t93[0],clk_t94[0],clk_t95[0],clk_t96[0] strap/tap-moved 93
+QC	sle_su_l0__cl086d85ba	yes	yes	be220b0affca	FITS	0	0	0	
+QC	sle_su_l0__cl7a55c676	yes	yes	5e4d3826ac1c	FITS	0	0	0	
+QC	sle_su_l1__cl5ea486db	yes	yes	05f36f4a78d0	FITS	0	0	0	
+QC	sle_su_l1__clc6d66f5b	yes	yes	99885276b813	FITS	0	0	0	
+QC	slw_fe_v1__cl95cd1d0c	yes	yes	1b25be8d6c8a	CLOCK-TAP-ONLY	0	148	0	clk_t102[0],clk_t103[0],clk_t104[0],clk_t105[0] strap/tap-moved 102
+QC	slw_fe_v1__clfe325744__cl08d14f0d	yes	yes	bbef4a64f1d0	CLOCK-TAP-ONLY	0	98	0	clk_t112[0],clk_t113[0],clk_t114[0],clk_t115[0] strap/tap-moved 112
+QC	slw_fe_v1__clfe325744__cldb4efe33	yes	yes	0773fb1a29b5	CLOCK-TAP-ONLY	0	2	0	clk_t93[0],clk_t94[0]
+QC	slw_fe_v2__cle312294d	yes	yes	ad1a053eb525	CLOCK-TAP-ONLY	0	7	0	clk_t90[0],clk_t91[0],clk_t92[0],clk_t93[0]
+QC	slw_fe_v2__clf110fab2	yes	yes	635db093eaad	FITS	0	0	0	
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	yes	yes	eedf68201d98	FITS	0	0	0	
+QC	slw_fw_v2__cl8537f156	yes	yes	42825e5bb61c	CLOCK-TAP-ONLY	0	47	0	clk_t83[0],clk_t84[0],clk_t85[0],clk_t86[0]
+QC	slw_fw_v2__cl8f84514c	yes	yes	0897f930cd94	CLOCK-TAP-ONLY	0	6	0	clk_t118[0],clk_t119[0],clk_t120[0],clk_t121[0]
+QC	slw_fw_v3	yes	yes	fbd13170f11e	FITS	0	0	0	
+QC	slw_hc0__cl1bc59e1c	yes	yes	b935e416eb9d	CLOCK-TAP-ONLY	0	101	0	clk_t129[0],clk_t130[0],clk_t131[0],clk_t132[0] strap/tap-moved 129
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	yes	yes	1ca656371151	FITS	0	0	0	
+QC	slw_hc0__cl4f54b7a3__pvde134a90	yes	yes	ccb472cfa210	FITS	0	0	0	
+QC	slw_hc1__cl3449ea95	yes	yes	6013362ae922	CLOCK-TAP-ONLY	0	49	0	clk_t127[0],clk_t128[0],clk_t129[0],clk_t130[0] strap/tap-moved 127
+QC	slw_hc1__cl68f9248e__cl144ee7b3	yes	yes	68f3eb32920f	FITS	0	0	0	
+QC	slw_hc1__cl68f9248e__cle683a076	yes	yes	e845c4d8de76	CLOCK-TAP-ONLY	0	40	0	clk_t132[0],clk_t133[0],clk_t134[0],clk_t135[0] strap/tap-moved 132
+QC	slw_hc2__cl6bcaba89	yes	yes	cbc0ab95d085	FITS	0	0	0	
+QC	slw_hc2__cla3497502__cl16607c7a	yes	yes	f67c843ceb34	CLOCK-TAP-ONLY	0	4	0	clk_t125[0],clk_t126[0],clk_t127[0],clk_t128[0] strap/tap-moved 125
+QC	slw_hc2__cla3497502__cldc737267	yes	yes	a4b1f498c4c6	FITS	0	0	0	
+QC	slw_hc3__clccfc3e6b__pv39aac7a1	yes	yes	614daa26c46a	FITS	0	0	0	
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	yes	yes	d68914163269	FITS	0	0	0	
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	yes	yes	a0d3bf3ac79e	FITS	0	0	0	
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	yes	yes	d0c405541add	FITS	0	0	0	
+QC	slw_sc_v1__cl63e5a7a2	yes	yes	177b6a91e949	PIN-MOVED	0	3	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	slw_sc_v1__cl64543eaf__cl4590432d	yes	yes	598e50806d14	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	slw_sc_v1__cl64543eaf__cl5e017c6f	yes	yes	9996fd6a021b	PIN-MOVED	0	2	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	slw_sc_v2	yes	yes	619f7be534e8	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	slw_sc_v3	yes	yes	07d7386e3a77	PIN-MOVED	0	44	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 71
+QC	slw_st_a_v1__clb036e152	yes	yes	efd2331074f1	FITS	0	0	0	
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	yes	yes	c7e4693f466b	FITS	0	0	0	
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	yes	yes	0135ad654407	FITS	0	0	0	
+QC	slw_st_a_v2__cl9f076a5c	yes	yes	2abf392704b4	FITS	0	0	0	
+QC	slw_st_a_v2__clf4365a62	yes	yes	ee9bc57c97b7	CLOCK-TAP-ONLY	0	59	0	clk_t340[0],clk_t341[0],clk_t342[0],clk_t343[0] strap/tap-moved 398
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	yes	yes	4146607ffa2e	CLOCK-TAP-ONLY	0	83	0	clk_t122[0],clk_t123[0],clk_t124[0],clk_t125[0] strap/tap-moved 122
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	yes	yes	a90cb327634e	CLOCK-TAP-ONLY	0	11	0	clk_t122[0],clk_t123[0],clk_t124[0],clk_t125[0] strap/tap-moved 122
+QC	slw_st_b_v1__cle6023ec2	yes	yes	8da63ccfb6a1	CLOCK-TAP-ONLY	0	4	0	clk_t120[0],clk_t121[0],clk_t122[0],clk_t123[0]
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	yes	yes	59698bb4bb7d	CLOCK-TAP-ONLY	0	13	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0] strap/tap-moved 116
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	yes	yes	e31e5a64e992	CLOCK-TAP-ONLY	0	4	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0]
+QC	slw_st_b_v2__pvc2ec5bfb	yes	yes	7231ee658391	CLOCK-TAP-ONLY	0	4	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0] strap/tap-moved 73
+QC	slw_stm_v1__cle34a73c3	yes	yes	5aa17eddcefc	PIN-MOVED	0	132	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 86
+QC	slw_stm_v2__cl1ca9c415	yes	yes	a1a03e06a131	CLOCK-TAP-ONLY	0	123	0	clk_t86[0],clk_t87[0],clk_t88[0],clk_t89[0] strap/tap-moved 86
+QC	slw_stm_v2__cl9beb65e6	yes	yes	133183d0e88b	PIN-MOVED	0	5	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 2
+QC	slw_stm_v3	yes	yes	e8260dc093de	CLOCK-TAP-ONLY	0	158	0	clk_t84[0],clk_t85[0],clk_t86[0],clk_t87[0] strap/tap-moved 84
+QC	slw_su_l0__cl1a1c1f8f	yes	yes	18f47304c3b1	FITS	0	0	0	
+QC	slw_su_l0__cl1e5219ea	yes	yes	5e6503963035	FITS	0	0	0	
+QC	slw_su_l0__cl76fb247e	yes	yes	c2521d89e6ea	FITS	0	0	0	
+QC	slw_su_l1__cla2a78701	yes	yes	1ba48cf83597	FITS	0	0	0	
+QC	slw_su_l1__clcc9d0155	yes	yes	9ceee1712e8e	FITS	0	0	0	
+QC	sta_cland_w1081_e_s18	yes	yes	2953fa25cd1a	FITS	0	0	0	
+QC	sta_cland_w1574_e_s26	yes	yes	7c4de145e6a4	FITS	0	0	0	
+QC	sta_cland_w259_s_s6	yes	yes	3f3c7b6b5a00	FITS	0	0	0	
+QC	sta_cland_w515_s_s10	yes	yes	b12800051d24	FITS	0	0	0	
+QC	sta_cland_w515_s_s10_1	yes	yes	5a3a9d44f130	FITS	0	0	0	
+QC	sta_cland_w515_s_s10_2	yes	yes	2476841408a9	FITS	0	0	0	
+QC	sta_cland_w515_s_s10_3	yes	yes	f3098fd785ee	FITS	0	0	0	
+QC	sta_cland_w537_s_s10	yes	yes	491148c81e96	FITS	0	0	0	
+QC	sta_cland_w537_s_s10_1	yes	yes	444e1bae166d	FITS	0	0	0	
+QC	sta_cland_w632_e_s11	yes	yes	4a6e0c9c7169	FITS	0	0	0	
+QC	sta_region_nb0_h15_n9_s11_bt3	yes	yes	084734b4b147	FITS	0	0	0	
+QC	sta_region_nb0_h17_n7_s8_bt3	yes	yes	59466e53427f	FITS	0	0	0	
+QC	sta_region_nb0_h18_n7_s8_bt3	yes	yes	55d011c83e63	FITS	0	0	0	
+QC	tt_ctlm	yes	yes	5f74eea2716f	FITS	0	0	0	
+KV	kv3_astk	yes	yes	1aeabd409cf3	FITS	0	0	0	
+KV	kv3_head_eighth_e0	yes	yes	77bf22569002	FITS	0	0	0	
+KV	kv3_head_eighth_e1	yes	yes	040dfb6e50c6	FITS	0	0	0	
+KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	yes	yes	55128e5efb7b	FITS	0	0	0	
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	yes	yes	55128e5efb7b	PIN-MOVED	0	0	68	g_t_4_u_stk__gf_o[0],g_t_4_u_stk__kp_o[0],g_t_4_u_stk__kp_o[1],g_t_4_u_stk__kp_o[2]
+KV	kv3_head_eighth_e5	yes	yes	4df37ad00029	FITS	0	0	0	
+KV	kv3_head_eighth_e6	yes	yes	37e42e905c9d	FITS	0	0	0	
+KV	kv3_hg_v1p2	yes	no	4d924706a53d	STRAP-OR-TAP-POSITION	0	0	0	clk_c30[0] strap/tap-moved 1
+KV	kv3_hgi	yes	no	b746ee6cb299	FITS	0	0	0	
+KV	kv3_hgi_v1__cl141fc26e	yes	no	0f4e2d8f26d0	FITS	0	0	0	
+KV	kv3_hgi_v1__cl42bc8b12	yes	no	d0e1a09935f7	FITS	0	0	0	
+KV	kv3_hgi_v2__cl2862d491	yes	no	fe842dded5e9	FITS	0	0	0	
+KV	kv3_hgi_v2__cle0015330	yes	no	350488691901	FITS	0	0	0	
+KV	kv3_hgi_v3	yes	no	5b4ff4c1c00e	FITS	0	0	0	
+KV	kv3_hgi_v4	yes	no	c7981270b75b	FITS	0	0	0	
+KV	kv3_hgi_v5	yes	no	24e8c83f5139	FITS	0	0	0	
+KV	kv3_hgi_v6	yes	no	2d85ec2141bd	FITS	0	0	0	
+KV	kv3_hgi_v7	yes	no	b0db5e3b0067	FITS	0	0	0	
+KV	kv3_hgi_v8	yes	no	ffb770b4c983	FITS	0	0	0	
+KV	kv3_hub_Eo	yes	no	49e6b9e631df	FITS	0	0	0	
+KV	kv3_io_ft	yes	yes	e53bf6b2a66a	FITS	0	0	0	
+KV	kv3_io_ft_v1	yes	yes	f3a50db9d7ea	CLOCK-TAP-ONLY	0	3	0	clk_t33[0],clk_t34[0],clk_t35[0],strap_ca_k_ft2_i[1] strap/tap-moved 11
+KV	kv3_phy	yes	yes	60610883b0be	FITS	0	0	0	
+KV	kv3_phy_v1	yes	yes	aedd76dfead6	FITS	0	0	0	
+KV	kv3_pv_pair	yes	yes	5361273f29fd	FITS	0	0	0	
+KV	kv3_sys_SD	yes	yes	19eca0f83f6f	FITS	0	0	0	
+KV	kv3_sys_SD_v1	yes	yes	6cc7338aae97	CLOCK-TAP-ONLY	0	8	0	clk_t11[0],clk_t12[0],clk_t13[0],clk_t14[0] strap/tap-moved 11
+KV	kv3_sys_c	yes	no	f948c5ee8853	FITS	0	0	0	
+KV	kv_cland_w1045_ns_ddbeb	yes	yes	cf978a33ed95	FITS	0	0	0	
+KV	kv_cland_w1057_ew_94a44	yes	yes	3b7aecc7f260	FITS	0	0	0	
+KV	kv_cland_w1057_ns_94a44	yes	yes	64dfd0abb53e	FITS	0	0	0	
+KV	kv_cland_w1063_ew_dbe00	yes	yes	370f0c63cb9f	FITS	0	0	0	
+KV	kv_cland_w1119_ew_86ca8	yes	yes	d18b3a9b1090	FITS	0	0	0	
+KV	kv_cland_w129_ew_7738e	yes	yes	3645574e3b52	FITS	0	0	0	
+KV	kv_cland_w144_ew_5f45d	yes	yes	2f9c1be1ba5e	FITS	0	0	0	
+KV	kv_cland_w145_ew_8341d	yes	yes	8fd713cde81f	FITS	0	0	0	
+KV	kv_cland_w1560_ew_0433f	yes	yes	963f7cb71c56	FITS	0	0	0	
+KV	kv_cland_w175_ew_50ae4	yes	yes	57b821157794	FITS	0	0	0	
+KV	kv_cland_w257_ew_69586	yes	yes	e75a0aaa0397	FITS	0	0	0	
+KV	kv_cland_w257_ew_aee53	yes	yes	b35b378e6c1d	FITS	0	0	0	
+KV	kv_cland_w257_ns_69586	yes	yes	36be50babf7a	FITS	0	0	0	
+KV	kv_cland_w259_ns_a43af	yes	yes	7e65c32482d7	FITS	0	0	0	
+KV	kv_cland_w259_ns_fce84	yes	yes	68409aeac675	FITS	0	0	0	
+KV	kv_cland_w268_ns_6081a	yes	yes	e8cc35624ae6	FITS	0	0	0	
+KV	kv_cland_w268_ns_87877	yes	yes	97c40f22c795	FITS	0	0	0	
+KV	kv_cland_w269_ns_0fea0	yes	yes	54e2db96092a	FITS	0	0	0	
+KV	kv_cland_w288_ns_ad575	yes	yes	1858dd7bf97d	FITS	0	0	0	
+KV	kv_cland_w292_ew_81b3f	yes	yes	49af95caa3c4	FITS	0	0	0	
+KV	kv_cland_w292_ns_abd47	yes	yes	2b49add5e282	FITS	0	0	0	
+KV	kv_cland_w294_ew_a7ae4	yes	yes	844d2b14ca67	FITS	0	0	0	
+KV	kv_cland_w300_ew_ba263	yes	yes	39f8028509c3	FITS	0	0	0	
+KV	kv_cland_w300_ew_ebc75	yes	yes	e98d754e326a	FITS	0	0	0	
+KV	kv_cland_w32_ns_58467	yes	yes	c31d0a812127	FITS	0	0	0	
+KV	kv_cland_w33_ew_95a44	yes	yes	400006491b72	FITS	0	0	0	
+KV	kv_cland_w397_ns_ba458	yes	yes	ac02c6e23808	FITS	0	0	0	
+KV	kv_cland_w416_ns_b8e9d	yes	yes	19365b2c74f6	FITS	0	0	0	
+KV	kv_cland_w44_ew_aca8a	yes	yes	4f2d939a29ec	FITS	0	0	0	
+KV	kv_cland_w523_ew_05742	yes	yes	42b0eef99c4d	FITS	0	0	0	
+KV	kv_cland_w523_ew_23deb	yes	yes	1e2a838a32f5	FITS	0	0	0	
+KV	kv_cland_w523_ns_23deb	yes	yes	e4c20515d46a	FITS	0	0	0	
+KV	kv_cland_w524_ns_52911	yes	yes	640afcd339d8	FITS	0	0	0	
+KV	kv_cland_w525_ns_4e51a	yes	yes	9bcd23e17a40	FITS	0	0	0	
+KV	kv_cland_w544_ns_695d2	yes	yes	9a1e0a5f6695	FITS	0	0	0	
+KV	kv_cland_w549_ew_bf94f	yes	yes	46e111a26d0c	FITS	0	0	0	
+KV	kv_cland_w549_ns_ebde9	yes	yes	6765fee14f68	FITS	0	0	0	
+KV	kv_cland_w550_ns_45e4b	yes	yes	ea5671d1f19f	FITS	0	0	0	
+KV	kv_cland_w553_ns_b2e63	yes	yes	cc7e1752fbbe	FITS	0	0	0	
+KV	kv_cland_w573_ns_a0a9f	yes	yes	9ca7304cdbb5	FITS	0	0	0	
+KV	kv_cland_w652_ns_2a350	yes	yes	0136c2c909ec	FITS	0	0	0	
+KV	kv_cland_w653_ns_304c2	yes	yes	3bec4ea2e7ba	FITS	0	0	0	
+KV	kv_cland_w65_ew_43b80	yes	yes	3f1fb265340d	FITS	0	0	0	
+KV	kv_cland_w672_ns_3ae78	yes	yes	a6595addd9e9	FITS	0	0	0	
+KV	kv_cland_w781_ns_9f2d9	yes	yes	d3fa5c917a8d	FITS	0	0	0	
+KV	kv_cland_w800_ns_d4b51	yes	yes	9f324c9700cc	FITS	0	0	0	
+KV	kv_cland_w83_ew_4b021	yes	yes	ad0600703407	FITS	0	0	0	
+KV	kv_cland_w909_ns_e56d0	yes	yes	48ab4a56b79c	FITS	0	0	0	
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	yes	yes	ceda73b2ce30	FITS	0	0	0	
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	yes	yes	ceda73b2ce30	PIN-MOVED	0	0	4619	fault[0],join_go[0],sf[0],sf[1]
+KV	qkd_ahub	yes	yes	3b7ea319e6bd	FITS	0	0	0	
+KV	qkd_astk_ex_s	yes	yes	adf17ac64241	FITS	0	0	0	
+KV	qkd_ectlk_q0	yes	no	9f7a9501a377	FITS	0	0	0	
+KV	qkd_ectlk_q1	yes	yes	526342d08f5b	FITS	0	0	0	
+KV	qkd_ectlk_q2	yes	yes	fbdad447fa52	FITS	0	0	0	
+KV	qkd_ectlk_q3	yes	yes	b298ae9b8e66	FITS	0	0	0	
+KV	qkd_hr_cdc_ch	yes	yes	295c7f931492	FITS	0	0	0	
+KV	qkd_hr_cdc_ci	yes	yes	b8cc7761edcc	FITS	0	0	0	
+KV	qkd_hr_cdc_hi	yes	yes	0525acf1e3e3	FITS	0	0	0	
+KV	qkd_hr_cdc_pc	yes	yes	c8af405d209b	FITS	0	0	0	
+KV	qkd_hr_core_guard	yes	yes	6eeeefc05261	FITS	0	0	0	
+KV	qkd_hr_core_order	yes	yes	0cfa3044f7d8	FITS	0	0	0	
+KV	qkd_hr_core_peer	yes	yes	8ef3c8866570	FITS	0	0	0	
+KV	qkd_hr_core_prompt	yes	yes	1fb4ba2952c9	FITS	0	0	0	
+KV	qkd_hr_core_queue	yes	yes	13bf032b0279	FITS	0	0	0	
+KV	qkd_hr_core_rx	yes	yes	b37e8472aecb	FITS	0	0	0	
+KV	qkd_hr_core_tx	yes	yes	530beb43933b	FITS	0	0	0	
+KV	qkd_hr_ingest_eng	yes	yes	97898d9e017f	FITS	0	0	0	
+KV	qkd_hr_phy_adp	yes	yes	0225e7973106	FITS	0	0	0	
+KV	qkd_hr_phy_pad	yes	yes	c4e0930fa7b7	FITS	0	0	0	
+KV	qkd_kvs_ctl	yes	yes	a210638ca761	FITS	0	0	0	
+KV	qkd_kvs_pcc	yes	yes	c303603e63ad	FITS	0	0	0	
+KV	qkd_kvs_pcc_h_head_p	yes	yes	a71fc358dc74	FITS	0	0	0	
+KV	qkd_kvs_pcf	yes	yes	bd980c620872	FITS	0	0	0	
+KV	qkd_kvs_pcf_h_head_p	yes	yes	a5b1e197a4d5	FITS	0	0	0	
+KV	qkd_pv_fin_s8_pin	yes	yes	91bf0827f206	FITS	0	0	0	
