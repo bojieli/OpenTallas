@@ -11,7 +11,8 @@ The record check (fails when a declared bay holds block metal or a cell):
   BAYS_ODB=6_final.odb BAYS_TSV=die_bays.tsv [BAYS_OUT=check.json] openroad -no_init -python -exit die_bays.py
 DIE_BAYS_EXTRA=relay_<type>.tsv (x0 y0 x1 y1 um, block frame) at build time reserves the die relay flop groups too.
 Bays and relay rects stay clear of the kit's clock landing bands / windows (landing_placement.tcl) and fixed seats; what
-was not reserved is listed in results/.../die_bays_skipped.tsv for the die planner to re-site.
+was not reserved (also relay rects inside a hard macro) is listed in results/.../die_bays_skipped.tsv for the die
+planner to re-site.
 Not metal: followpin PG on M1 / M2, routing obstructions, FILLER / DECAP instances.  Needs die_real_block_check.py
 beside it (wire reading).  PG straps crossing a bay count as metal, so bays sit between the strap pairs."""
 import json

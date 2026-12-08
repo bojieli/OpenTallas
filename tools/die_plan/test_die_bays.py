@@ -29,7 +29,7 @@ proc ord::get_db_block {} { return blk }
 proc ord::get_db_tech {} { return tech }
 proc blk {m args} {
   switch $m { getDbUnitsPerMicron { return 1000 } getCoreArea { return core } getRows { return $::mock_rows }
-              getInsts { return {} } getNets { return {} } getObstructions { return {} } }
+              getInsts { return $::mock_insts } getNets { return {} } getObstructions { return {} } }
 }
 proc core {m} { return [dict get {xMin 0 yMin 0 xMax 216000 yMax 216000} $m] }
 proc tech {m name} { return $name }
@@ -43,6 +43,7 @@ for {set k 0} {$k < 800} {incr k} {
   proc box$k {m} "return $y"
   lappend ::mock_rows row$k
 }
+if {![info exists ::mock_insts]} { set ::mock_insts {} }
 set ::blockages 0
 set ::obstructions 0
 # the flow: ORFS util.tcl sources a stage hook from inside two procs
@@ -117,6 +118,32 @@ def test_a_relay_rect_on_a_landing_band_is_skipped_and_listed(tmp_path):
     assert relay == [["relay", "50.000", "35.000", "60.000", "36.000", "landing:u_cland_monitor_1"]]
     kinds = [l.split("\t")[5] for l in (tmp_path / "die_bays.tsv").read_text().split("\n")[1:] if l]
     assert kinds.count("relay") == 1
+
+
+MACRO = r"""
+set ::mock_insts {mac0}
+proc mac0 {m} { switch $m { isFixed { return 1 } getMaster { return macm } getBBox { return macb } getName { return u_ram } } }
+proc macm {m} { return 1 }
+proc macb {m} { return [dict get {xMin 100000 yMin 120000 xMax 140000 yMax 160000} $m] }
+"""
+
+
+def test_a_relay_rect_inside_a_macro_is_skipped_and_listed(tmp_path):
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("no tclsh")
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = x\n")
+    assert B.patch(tmp_path)
+    (tmp_path / "relay.tsv").write_text("x0\ty0\tx1\ty1\n110\t130\t114\t132\n50\t60\t60\t61\n")
+    (tmp_path / "mock.tcl").write_text(MACRO + MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", ""))
+    chain = tmp_path / "post_pdn_bays_chain.tcl"
+    chain.write_text(chain.read_text().replace("/work/", f"{tmp_path}/"))
+    env = dict(os.environ, RESULTS_DIR=str(tmp_path), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain),
+               DIE_BAYS_EXTRA=str(tmp_path / "relay.tsv"))
+    r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert "relay_rects=1 relay_rects_skipped=1" in r.stdout
+    assert "relay\t110.000\t130.000\t114.000\t132.000\tmacro:u_ram" in (tmp_path / "die_bays_skipped.tsv").read_text()
 
 
 def test_hooks_run_as_the_flow_sources_them(tmp_path):

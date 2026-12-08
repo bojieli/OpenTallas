@@ -62,6 +62,12 @@ proc ot_keepout {what x0 y0 x1 y1} {
   lappend k [list $what $x0 $y0 $x1 $y1]
   ot_add $x0 $y0 $x1 $y1
 }
+# a die relay rect inside a hard macro cannot be reserved by this block: skip and list it for the die planner
+foreach inst [$blk getInsts] {
+  if {![$inst isFixed] || ![[$inst getMaster] isBlock]} continue
+  set b [$inst getBBox]
+  ot_keepout "macro:[$inst getName]" [$b xMin] [$b yMin] [$b xMax] [$b yMax]
+}
 if {[file exists $ot_land]} {
   foreach name {cland_groups cland_optional_groups} {
     foreach spec [ot_kit_list $ot_land $name] {
