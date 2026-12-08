@@ -4785,6 +4785,7 @@ RULES = [
     ("FLOW", r"^abs_inputs$", r"KIT_INPUT_MISSING[^\n]*", "KIT_INPUT_MISSING: pre-gen check, absolute input(s) absent on the gen host (all named); copy into the kit or repoint"),
     # COPY-INFRA-1119 (COORD, FABLE-FLOW-0755: 244 of 247 wave FAILs were kit-store snapshot rsync timeouts): a snapshot copy that timed out, was killed by its own timeout (rc 124/137) or lost its lock wait is
     # the transport / host load, never a design verdict: INFRA retry
+    ("INFRA", None, r"KW_REPIN_COPYBACK_FAIL[^\n]*", "infra (repinned stage output transfer failed)"),
     ("INFRA", None, r"KIT-SNAP FETCH failed|KW_ROAM \w+: \S+ dropped \(sync rc (?:124|137|255|30|12|23|10)\b|rsync error: (?:timeout|unexplained error|error in rsync protocol)|flock: .*timed out",
      "infra (kit snapshot copy timed out or was killed: transport / host load, not a design failure)"),
     ("INFRA-SSH", r"^kit_snap$", SSH_DROP.pattern, "infra (ssh transport)"),
@@ -13079,7 +13080,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             with open(live, "w") as ef:
                 if (stage == "geom" or stage in ROAM.REPIN_STAGES) and not roam and sp.get("place_spill", True) and ROAM.is_movable(argv, roamer.others, W, int(sp.get("repin_s", ROAM.REPIN_S))):   # REPIN-1121 (spill=false rows stay pinned): a geom stage pinned to one host that does not admit it moves after ROAM.REPIN_S
                     p = ROAM.run_watch(argv, ef, live, roamer.others, W, roamer.ops, _status_text, lambda m: print(m, flush=True),
-                                       repin_s=int(sp.get("repin_s", ROAM.REPIN_S)), timeout=timeout)
+                                       repin_s=int(sp.get("repin_s", ROAM.REPIN_S)), timeout=timeout, hub=hub)
                 else:
                     p = subprocess.run(argv, stdout=subprocess.PIPE, stderr=ef, text=True, timeout=timeout)
             txt = (p.stdout or "") + (getattr(p, "stderr", None) or "") + live.read_text(errors="replace")
