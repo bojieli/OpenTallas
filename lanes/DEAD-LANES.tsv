@@ -24,11 +24,11 @@ DIECLK			-	2026-12-06 08:46	dead	COORD	no heartbeat, no recent distinct post or 
 DIECLK2			-	2026-12-06 13:10	dead	COORD	no heartbeat, no recent distinct post or job
 DSDV-PG			-	2026-12-06 18:40	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-UTIL	FLEET		-	2026-12-06 11:00	dead	COORD	no heartbeat, no recent distinct post or job
+FLEET-WATCH-1015	FLEET		-	2026-12-08 02:47	dead	COORD	no heartbeat, no recent distinct post or job
 FLOW-RESUME			-	2026-12-06 10:30	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-DECKFIX	HEAD		-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-HL8	HEAD		-	2026-12-06 19:26	dead	COORD	no heartbeat, no recent distinct post or job
 HICHAIN-DESIGN			-	2026-12-06 07:45	dead	COORD	no heartbeat, no recent distinct post or job
-HOST-WATCH			-	2026-12-07 23:29	dead	COORD	no heartbeat, no recent distinct post or job
 KIT-WAVE			-	2026-12-07 15:26	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-J	KV		-	2026-12-06 20:14	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-M	KV		-	2026-12-06 20:48	dead	COORD	no heartbeat, no recent distinct post or job
@@ -66,7 +66,7 @@ SVC-RTLSTAGES			-	2026-12-06 12:55	dead	COORD	no heartbeat, no recent distinct p
 TILES2			-	2026-12-07 00:05	dead	COORD	no heartbeat, no recent distinct post or job
 XTAP2			-	2026-12-07 16:00	dead	COORD	no heartbeat, no recent distinct post or job
 explorer-store-r1			-	2026-12-05 23:01	dead	COORD	no heartbeat, no recent distinct post or job
-kw43-wave-1109n			-	2026-12-08 07:56	jobs-only	COORD	automatic job lines only: no post by the lane
+kw43-wave-1109n			-	2026-12-08 08:11	jobs-only	COORD	automatic job lines only: no post by the lane
 moved			-	2026-12-06 07:23	dead	COORD	no heartbeat, no recent distinct post or job
 rtqual3-wt			-	2026-12-06 08:09	dead	COORD	no heartbeat, no recent distinct post or job
 BFWING-ROUTE			a0d6b4f46d87f280e	2026-12-05 10:10	dead	COORD	no heartbeat, no recent distinct post or job
@@ -322,7 +322,7 @@ COL-ABUT			-	2026-12-05 08:32	dead	COORD	no heartbeat, no recent distinct post o
 COL-CENSUS-1119			-	2026-11-19 21:55	dead	COORD	no heartbeat, no recent distinct post or job
 COL-D2-RESUME			-	2026-12-05 17:35	dead	COORD	no heartbeat, no recent distinct post or job
 COL-EQUIV			-	2026-12-05 09:12	dead	COORD	no heartbeat, no recent distinct post or job
-COL-FP			-	2026-12-08 07:23	jobs-only	COORD	automatic job lines only: no post by the lane
+COL-FP			-	2026-12-08 09:03	jobs-only	COORD	automatic job lines only: no post by the lane
 COL-FULLROUTE-WATCH			-	2026-12-06 12:36	dead	COORD	no heartbeat, no recent distinct post or job
 COL-H10-1119			-	2026-11-19 19:24	dead	COORD	no heartbeat, no recent distinct post or job
 COL-INTEGRATE			-	2026-12-06 12:07	dead	COORD	no heartbeat, no recent distinct post or job
@@ -343,6 +343,7 @@ COORD-MOVE			-	2026-12-06 21:43	dead	COORD	no heartbeat, no recent distinct post
 COORD-REVIEW-QUEUE			-	2026-11-20 04:07	dead	COORD	no heartbeat, no recent distinct post or job
 COORD-fleetjs			-	2026-12-03 23:33	dead	COORD	no heartbeat, no recent distinct post or job
 CORE-CLK-COMP			-	2026-12-04 00:17	dead	COORD	no heartbeat, no recent distinct post or job
+CORE-DEFINES			-	2026-12-08 08:53	jobs-only	COORD	automatic job lines only: no post by the lane
 CORE-ITEM-AUDIT			-	2026-11-22 00:59	dead	COORD	no heartbeat, no recent distinct post or job
 CORE-LIB-LIMITS-1330			-	2026-11-20 17:27	dead	COORD	no heartbeat, no recent distinct post or job
 CORE-PIN-RELAY-1930			-	2026-11-20 20:18	dead	COORD	no heartbeat, no recent distinct post or job
@@ -815,6 +816,7 @@ FLEET-R2	FLEET		-	2026-12-02 12:19	dead	COORD	no heartbeat, no recent distinct p
 FLEET-R22-LISTS	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-R3	FLEET		-	2026-12-04 02:12	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-REAP	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
+FLEET-S2-STOPPED-1208	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-TOOLS	FLEET		-	2026-12-07 13:25	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-UNATTENDED-1208	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-1400	FLEET		-	2026-11-20 16:09	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1391,6 +1393,7 @@ OPUS-FIX-S81-SVC-R8	S81		-	2026-11-21 20:35	dead	COORD	no heartbeat, no recent d
 OPUS-FIX-S81-SVC-R9	S81		-	2026-11-23 23:14	dead	COORD	no heartbeat, no recent distinct post or job
 OPUS-KV-DIE-R2	KV		-	2026-11-23 03:07	dead	COORD	no heartbeat, no recent distinct post or job
 OPUS-PIPELINE-R2			-	2026-11-23 20:38	dead	COORD	no heartbeat, no recent distinct post or job
+ORPHAN-WATCH			-	2026-12-08 02:17	dead	COORD	no heartbeat, no recent distinct post or job
 ORPHANS			-	2026-12-07 02:33	dead	COORD	no heartbeat, no recent distinct post or job
 OTRUN-ORPHAN			-	2026-11-23 20:57	dead	COORD	no heartbeat, no recent distinct post or job
 OVERFLOW-STOP			-	2026-12-08 01:14	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2293,7 +2296,7 @@ lanes-wt			-	2026-12-06 12:53	dead	COORD	no heartbeat, no recent distinct post o
 lanes			-	2026-12-02 08:30	dead	COORD	no heartbeat, no recent distinct post or job
 leaf-r2-reg			-	2026-12-02 02:27	dead	COORD	no heartbeat, no recent distinct post or job
 leaf-r2-unchain			-	2026-12-02 02:23	dead	COORD	no heartbeat, no recent distinct post or job
-mq-gate			-	2026-12-05 08:23	dead	COORD	no heartbeat, no recent distinct post or job
+mq-gate			-	2026-12-05 08:23	jobs-only	COORD	automatic job lines only: no post by the lane
 mq1			-	2026-12-04 03:46	dead	COORD	no heartbeat, no recent distinct post or job
 noprog-grthold			-	2026-11-24 23:28	dead	COORD	no heartbeat, no recent distinct post or job
 ops-support-r1			-	2026-11-23 21:01	dead	COORD	no heartbeat, no recent distinct post or job
