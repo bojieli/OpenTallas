@@ -4,12 +4,19 @@
 The seats of istations.tcl's is_soft_cs_banks are placed FIRM, so placement knobs cannot move them.  A cluster of seats (x gaps < 20 um)
 whose 5 x 5 um bins hold >= 60 flops in at least 20 bins is a pile (S81 leaf t61: 10,138 seats in x 1084-1154 before three lane pin
 faces).  The pile is stretched in x, away from the nearer macro, up to the next macro (minus 5 um) and at most --max-factor times;
-seats stay on the site grid and y is unchanged.  Physical only: no netlist or latency change.  Without --apply it only reports."""
+seats stay on the site grid and y is unchanged.
+
+DEFECT 12-08 (LEAF-REFUSED, S81-WIDEN-BIND): the first version only looked at macros beside the pile, so macros inside the pile's x range
+at other y received seats (up to 7941 per kit, DPL-0033).  Now: the factor is reduced until no moved seat touches a forbidden region (macro
+grown by --halo, clock landing band / status window of landing_placement.tcl, die bay of die_bays.tsv); the result is checked again and the
+tool REFUSES (exit 2, nothing written) if any moved seat is in one or any seat is inside a macro; a kit that declares die bays but has no
+die_bays.tsv yet is refused; an unknown macro instance is refused; the old file is kept as istations.tcl.pre_spread.  Physical only: no netlist or latency change.  Without --apply it only reports."""
 import argparse
 import collections
 import glob
 import os
 import re
+import shutil
 import sys
 
 SITE = 0.054
@@ -60,6 +67,67 @@ def mapping(pile, side, free, max_factor):
     return f, move
 
 
+def hits(x, y, boxes, w=1.4, h=0.27):
+    """the seat footprint (x, y = its origin) overlaps one of the boxes"""
+    return any(x < c and a < x + w and y < d and b < y + h for a, b, c, d in boxes)
+
+
+def grown(boxes, by):
+    return [(a - by, b - by, c + by, d + by) for a, b, c, d in boxes]
+
+
+def safe_mapping(pile, side, free, max_factor, seats, forbidden, step=0.05):
+    """mapping() with the largest factor <= max_factor that moves no seat into a forbidden box -> (factor, move)"""
+    mine = [(x, y) for x, y in seats if pile[0] <= x <= pile[1]]
+    f = max_factor
+    while f > 1.0:
+        got, move = mapping(pile, side, free, f)
+        if not any(move(x) != x and hits(move(x), y, forbidden) for x, y in mine):
+            return got, move
+        f = min(f, got) - step
+    return 1.0, lambda x: x
+
+
+def violations(before, after, macros, forbidden):
+    """-> (seats of the result inside a macro, moved seats touching a forbidden box); both must be 0 to write"""
+    inside = sum(1 for x, y in after if hits(x + 0.7, y + 0.13, macros, 0.0, 0.0))
+    moved = sum(1 for (x0, _), (x, y) in zip(before, after) if x != x0 and hits(x, y, forbidden))
+    return inside, moved
+
+
+def landing_boxes(kit, status_halo=2.16):
+    """clock landing bands / windows (cland_groups, cland_optional_groups) and status windows (cland_status) of the kit"""
+    path = os.path.join(kit, "landing_placement.tcl")
+    if not os.path.exists(path):
+        return []
+    text, out = open(path).read(), []
+    for name in ("cland_groups", "cland_optional_groups", "cland_status"):
+        m = re.search(r"(?m)^set %s \{(\}|\n.*?\n\})[ \t]*$" % name, text, re.S)
+        if not m:
+            raise SystemExit("REFUSE: %s has no '%s' list" % (path, name))
+        for line in m[1].split("\n"):
+            if name == "cland_status":
+                s = re.match(r"\s*\{\S+ ([\d.]+) ([\d.]+)\}", line)
+                if s:
+                    x, y = float(s[1]), float(s[2])
+                    out.append((x - status_halo, y - status_halo, x + status_halo, y + status_halo))
+            else:
+                s = re.match(r"\s*\{\S+ \{([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)\}", line)
+                if s:
+                    out.append(tuple(float(v) for v in s.groups()))
+    return out
+
+
+def bay_boxes(kit):
+    """die bays / relay rects of the build (die_bays.tsv); a kit that declares bays but has no list yet is refused"""
+    files = glob.glob(os.path.join(kit, "run", "results", "*", "*", "base", "die_bays.tsv"))
+    if files:
+        return [tuple(float(v) for v in ln.split("\t")[:4]) for f in files for ln in open(f).read().split("\n")[1:] if ln]
+    if "die_bays" in open(os.path.join(kit, "config.mk")).read() or glob.glob(os.path.join(kit, "die_bays.tcl")):
+        raise SystemExit("REFUSE: %s declares die bays but has no die_bays.tsv yet (run after PDN)" % kit)
+    return []
+
+
 def macro_boxes(kit):
     size = {}
     for lef in glob.glob(os.path.join(kit, "macros", "*.lef")):
@@ -70,14 +138,14 @@ def macro_boxes(kit):
             ("_vq", "ot_s81sl_vq"), ("_vs", "ot_s81sl_vs"))
     out = []
     for m in re.finditer(r"-macro_name \{([^}]*)\} -location \{([\d.]+) ([\d.]+)\}", open(os.path.join(kit, "macro_place.tcl")).read()):
-        w, h = 169.4, 29.2
+        wh = None
         for suf, name in keys:
             if m[1].endswith(suf):
-                for k in sorted(size, key=len):
-                    if k == name or k.startswith(name + "_"):
-                        w, h = size[k]
-                        break
+                wh = next((size[k] for k in sorted(size, key=len) if k == name or k.startswith(name + "_")), None)
                 break
+        if wh is None:
+            raise SystemExit("REFUSE: size of macro instance %s is unknown" % m[1])
+        w, h = wh
         out.append((float(m[2]), float(m[3]), float(m[2]) + w, float(m[3]) + h))
     return out
 
@@ -87,6 +155,7 @@ def main(argv=None):
     ap.add_argument("kit")
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--max-factor", type=float, default=2.5)
+    ap.add_argument("--halo", type=float, default=2.0)
     a = ap.parse_args(argv)
     kit = a.kit.rstrip("/")
     path = os.path.join(kit, "istations.tcl")
@@ -103,31 +172,38 @@ def main(argv=None):
         return 0
     width = float(re.findall(r"(?m)^export DIE_AREA\s*=\s*0 0 (\S+)", open(os.path.join(kit, "config.mk")).read())[-1])
     macros = macro_boxes(kit)
+    forbidden = grown(macros, a.halo) + landing_boxes(kit) + bay_boxes(kit)
     moves = []
     for p in found:
         side, free = room(p, macros, width)
-        f, mv = mapping(p, side, free, a.max_factor)
+        f, mv = safe_mapping(p, side, free, a.max_factor, seats, forbidden)
         moves.append(mv)
         print(name, "PILE x %.0f-%.0f y %.0f-%.0f seats %d dense_bins %d -> %s factor %.2f (free %.0f um)"
               % (p[0], p[1], p[2], p[3], p[4], p[5], "west" if side < 0 else "east", f, free))
+    def new_seat(m):
+        x = float(m[1])
+        for mv in moves:
+            nx = mv(x)
+            if nx != x:
+                return "{%s %s}" % (("%.3f" % nx).rstrip("0").rstrip("."), m[2])
+        return m[0]
+    for i in idx:
+        lines[i] = SEAT.sub(new_seat, lines[i])
+    after = [(float(x), float(y)) for i in idx for x, y in SEAT.findall(lines[i])]
+    inside, moved = violations(seats, after, macros, forbidden)
+    if inside or moved:
+        print(name, "REFUSE: %d seats inside a macro, %d moved seats in a macro halo / landing band / die bay; nothing written" % (inside, moved))
+        return 2
     if a.apply:
-        def sub(m):
-            x = float(m[1])
-            for mv in moves:
-                nx = mv(x)
-                if nx != x:
-                    return "{%s %s}" % (("%.3f" % nx).rstrip("0").rstrip("."), m[2])
-            return m[0]
-        for i in idx:
-            lines[i] = SEAT.sub(sub, lines[i])
+        if not os.path.exists(path + ".pre_spread"):
+            shutil.copy2(path, path + ".pre_spread")
         st = os.stat(path)
         os.chmod(path, st.st_mode | 0o200)
         with open(path, "w") as fh:
             fh.write("\n".join(lines))
         os.utime(path, (st.st_atime, st.st_mtime))
         os.chmod(path, st.st_mode)
-        after = [(float(x), float(y)) for i in idx for x, y in SEAT.findall(lines[i])]
-        print(name, "applied: dense piles left %d" % len(piles(after)))
+        print(name, "applied: dense piles left %d, backup istations.tcl.pre_spread" % len(piles(after)))
     return 0
 
 

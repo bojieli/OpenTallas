@@ -26,3 +26,49 @@ def test_pile_found_and_spread_west():
 
 def test_sparse_left_alone():
     assert S.piles([(10.0 * i, 10.0 * i) for i in range(100)]) == []
+
+
+def _kit(tmp_path, macro_xy, band=None, bays=False):
+    """KNOWN-BAD shape of 12-08: a dense column plus a thin tail of seats at another y, beside a macro the first version did not see"""
+    k = tmp_path / "ot_x"
+    (k / "macros").mkdir(parents=True)
+    (k / "macros" / "v.lef").write_text("MACRO ot_s81sl_vq_tpl\n  SIZE 50.0 BY 40.0 ;\nEND\n")
+    (k / "macro_place.tcl").write_text("place_macro -macro_name {u_vq} -location {%s %s} -orientation R0\n" % macro_xy)
+    (k / "config.mk").write_text("export DIE_AREA = 0 0 1500 1500\n" + ("export POST_PDN_TCL = /work/die_bays.tcl\n" if bays else ""))
+    seats = _column() + [(1101.2, 900 + 0.27 * j) for j in range(10)]
+    (k / "istations.tcl").write_text("is_soft_cs_banks {{b p {%s} 1.4 0.27}}\n" % " ".join("{%.3f %.3f}" % s for s in seats))
+    if band:
+        (k / "landing_placement.tcl").write_text("set cland_groups {\n  {u_a {%s %s %s %s} x}\n}\nset cland_optional_groups {}\nset cland_status {}\n" % band)
+    return k, seats
+
+
+def _seats(k):
+    return [(float(x), float(y)) for x, y in S.SEAT.findall((k / "istations.tcl").read_text())]
+
+
+def test_known_bad_macro_inside_the_pile_range(tmp_path):
+    k, seats = _kit(tmp_path, (1042.0, 880.0))
+    old = S.mapping(S.piles(seats)[0], -1, 200.0, 2.5)[1]
+    assert S.violations(seats, [(old(x), y) for x, y in seats], S.macro_boxes(str(k)), [])[0] > 0   # what the first version wrote
+    before = (k / "istations.tcl").read_text()
+    assert S.main([str(k), "--apply"]) == 0
+    assert S.violations(seats, _seats(k), S.macro_boxes(str(k)), S.grown(S.macro_boxes(str(k)), 2.0)) == (0, 0)
+    assert (k / "istations.tcl.pre_spread").read_text() == before
+
+
+def test_refuses_a_seat_already_in_a_macro(tmp_path):
+    k, _ = _kit(tmp_path, (1095.0, 500.0))
+    before = (k / "istations.tcl").read_text()
+    assert S.main([str(k), "--apply"]) == 2 and (k / "istations.tcl").read_text() == before
+
+
+def test_landing_band_limits_the_spread_and_unknown_bays_refuse(tmp_path):
+    k, seats = _kit(tmp_path, (1300.0, 100.0), band=("1070.000", "500.000", "1080.000", "590.000"))
+    assert S.main([str(k), "--apply"]) == 0
+    assert not any(S.hits(x, y, [(1070.0, 500.0, 1080.0, 590.0)]) for x, y in _seats(k))
+    k2, _ = _kit(tmp_path / "b", (1300.0, 100.0), bays=True)
+    try:
+        S.main([str(k2), "--apply"])
+        raise AssertionError("applied without die_bays.tsv")
+    except SystemExit as e:
+        assert "die_bays.tsv" in str(e)
