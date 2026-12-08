@@ -674,7 +674,7 @@ def mem_avail_gb():
     return int(re.search(r"MemAvailable:\s+(\d+)", rd("/proc/meminfo")).group(1)) // 1048576
 
 
-def memory_guard(items, keep, paused, avail_gb, c, hub=False, memset=None, cap=0):
+def memory_guard(items, keep, paused, avail_gb, c, hub=False, memset=None, cap=0, escape=None):
     """memory protection on top of the thread cap: resume a few jobs per tick and none below the resume floor (a resumed
     job grows); below the pause floor also pause the lowest-ranked running jobs (youngest, earliest stage)"""
     floor = c["hub_resume_gb"] if hub else c["mem_resume_gb"]
@@ -697,9 +697,21 @@ def memory_guard(items, keep, paused, avail_gb, c, hub=False, memset=None, cap=0
     busy = sum(by[k].get("threads", 0) for k in keep if k not in paused and not by[k]["idle"])
     if not allowed and cap and avail_gb >= low and busy < c.get("mem_underuse_share", 0.7) * cap:
         allowed = coming[:1]
+    # R25: between the escape floor and the pause floor nothing resumed, so a host with most threads idle stayed frozen on memory that only
+    # a finishing job can free: resume ONE (the furthest ranked) and do not re-pause it while memory stays above the escape floor
+    escape = set() if escape is None else escape
+    deep = c.get("mem_lock_gb", 40)          # stays above earlyoom (about 30 GB)
+    escape &= set(by)
+    if avail_gb < deep:
+        escape.clear()
+    elif not allowed and not escape and cap and coming and busy < c.get("mem_escape_share", 0.5) * cap:
+        allowed = coming[:1]
+        escape.add(allowed[0])
+    keep = keep | (escape & set(paused) & set(coming))
+    allowed = list(allowed) + [k for k in coming if k in escape and k not in allowed]
     keep = keep - (set(coming) - set(allowed))
     if avail_gb < low:                    # admission hold is the control; pausing frees nothing, so one at a time and never more than a few
-        running = [by[k] for k in keep if k not in paused and not by[k]["idle"] and not by[k]["locked"]]
+        running = [by[k] for k in keep if k not in paused and k not in escape and not by[k]["idle"] and not by[k]["locked"]]
         for j in sorted(running, key=lambda j: (bool(j.get("near")), bool(j.get("first")), -j.get("tier", 0), j["stage"], j["age"]))[:max(0, min(c["mem_pause_max"], active - least, c.get("mem_paused_max", 10 ** 6) - len(memset)))]:
             keep = keep - {j["key"]}
             memset.add(j["key"])
@@ -760,7 +772,9 @@ def _tick(prev_cpu, dry):
         items.append(j)
     keep = plan(items, cap, c["die_share"], done, c["rotate_share"], c["max_pause_s"], c["eco_slots"], c["reserved_threads"], mem_short=mem_avail_gb() < c["mem_short_gb"], small=c)
     memset = set(s.get("mem_paused", []))
-    keep = memory_guard(items, keep, set(s["paused"]), mem_avail_gb(), c, hub=os.path.isdir(os.path.join(HOME, "coord/lanes")), memset=memset, cap=cap)
+    escape = set(s.get("mem_escape", []))
+    keep = memory_guard(items, keep, set(s["paused"]), mem_avail_gb(), c, hub=os.path.isdir(os.path.join(HOME, "coord/lanes")), memset=memset, cap=cap, escape=escape)
+    s["mem_escape"] = sorted(escape)
     s["mem_paused"] = sorted(memset)
     s["boost"] = {k: v for k, v in s.get("boost", {}).items() if v > now and k in jobs}
     for j in items:
@@ -1006,7 +1020,10 @@ def hold_lines(text, summaries, c, off=False):
         # COORD 12-08: paused jobs keep their memory, so a host whose paused jobs hold more than ~300 GB takes no new job either
         held = (s or {}).get("paused_mem_gb", 0) + (s or {}).get("other_paused_mem_gb", 0)
         high, low = c.get("paused_hold_gb", 300), c.get("paused_release_gb", 260)
-        if off or (s and s["mem_avail_gb"] >= release and held <= low):
+        # R25: paused memory never falls on its own, so a hold older than hold_max_min lifts when the host has the release headroom free
+        since = re.search(r" at (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)", mine.get(h, ""))
+        old = bool(since) and time.time() - time.mktime(time.strptime(since.group(1), "%Y-%m-%d %H:%M:%S")) >= 60 * c.get("hold_max_min", 30)
+        if off or (s and s["mem_avail_gb"] >= release and (held <= low or old)):
             mine.pop(h, None)
         elif s and (s["mem_avail_gb"] < hold or held > high) and h not in mine:
             mine[h] = "%s %s %d GB available, %d GB held by paused jobs at %s: no NEW job until %d GB available and paused <= %d GB (running jobs untouched; delete this line to release)" % (

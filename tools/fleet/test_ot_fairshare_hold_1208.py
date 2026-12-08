@@ -23,5 +23,7 @@ def test_idle_cap_resumes_one_above_the_pause_floor():
     c = dict(F.DEFAULTS, mem_pause_gb=50, mem_resume_gb=64)
     got = F.memory_guard(items, set(keep), {"p1", "p2"}, 55, c, cap=192)
     assert len({"p1", "p2"} & got) == 1
-    assert not {"p1", "p2"} & F.memory_guard(items, set(keep), {"p1", "p2"}, 45, c, cap=192)
+    # R25: below the pause floor with most of the cap idle exactly one still resumes; under the lock floor none does
+    assert len({"p1", "p2"} & F.memory_guard(items, set(keep), {"p1", "p2"}, 45, c, cap=192)) == 1
+    assert not {"p1", "p2"} & F.memory_guard(items, set(keep), {"p1", "p2"}, 36, c, cap=192)
     assert not {"p1", "p2"} & F.memory_guard(items, set(keep), {"p1", "p2"}, 58, c, cap=40)

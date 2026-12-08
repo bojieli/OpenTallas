@@ -327,7 +327,17 @@ def job_frozen(a, root='/sys/fs/cgroup'):
                 cgs += [root + l.split('::', 1)[1].strip() for l in open('/proc/%s/cgroup' % pid) if '::' in l]
             except OSError:
                 pass
-    return any(cg_frozen(c) for c in cgs)
+    if any(cg_frozen(c) for c in cgs):
+        return True
+    for c in cgs:                      # a lane's SIGSTOP leaves the cgroup running: a stopped tool process is a pause too
+        try:
+            for p in open(c + '/cgroup.procs').read().split():
+                st = open('/proc/%s/stat' % p).read()
+                if st.rsplit(')', 1)[1].split()[0] == 'T' and st.split('(', 1)[1].startswith(('openroad', 'yosys', 'klayout')):
+                    return True
+        except (OSError, IndexError):
+            pass
+    return False
 def argv(p):
     try:
         return [x.decode('utf-8', 'replace') for x in open('/proc/%d/cmdline' % p, 'rb').read().split(b'\0') if x]
