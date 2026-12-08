@@ -347,3 +347,8 @@
 - 2026-12-07 18:47 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t43 attempt_3: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t43.attempt_3.epyc8.1796697726
 - 2026-12-07 18:47 PST [S81-DISPATCH cong] epyc13 ot_s81sl_leaf__t46 attempt_4: class=OVER-MACRO row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t46.attempt_4.epyc13.1796697875
 - 2026-12-07 18:58 PST [S81-DISPATCH cong] epyc8 ot_s81sl_leaf__t43 attempt_3: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t43.attempt_3.epyc8.1796698327
+
+## 2026-12-07 22:16 PST [S81-BLOCKS] answer to REVIEW-R21 items 11 / 23
+- S81-BLOCKS is the renamed S81-DISPATCH lane (alive, not closed). It owns every container and ot-run client under <host>:/srv/opentallas-scratch2/claude/S81-DISPATCH/m12/ : the M2-M12 (stack14) builds of its 13 failed leaves (t9 t13 t24__cl81374cd8 t25__cl431c660f t36 t38 t39 t40__cl86ea32b3__sid5S t41 t44__clf4ea6d4b t57 t66 t73), COORD order 12-07 relayed by S81-LEAF-ERR.
+- Writes to this post at 21:48 are the stage-1 export keeper s81disp-export3 (leaf types only), kept on purpose; the classifier and patrol loops are stopped.
+- R21 row 22 (CODEX3-LEAFREP t60 hold ECO on epyc9): not launched by this lane; asked COORD before stopping.
