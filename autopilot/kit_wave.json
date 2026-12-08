@@ -39511,7 +39511,12 @@
     "col_h9_r0_p2__t1__cl0045af7b__pve183b536": "owner=COL-CREDIT eta=2026-12-09 12:00 F33: M8 fails (DRT-0255 / GRT overflow) with unchanged input; private M9 build COL-CREDIT/m9 is the live copy",
     "col_h9_r0_p4__t1__cl8ef405e8__pv91095415": "owner=COL-CREDIT eta=2026-12-09 12:00 F33: M8 fails (DRT-0255 / GRT overflow) with unchanged input; private M9 build COL-CREDIT/m9 is the live copy",
     "col_h9_r0_p3__t1__cl31d0dc4b": "owner=COL-CREDIT eta=2026-12-09 12:00 F33: M8 fails (DRT-0255 / GRT overflow) with unchanged input; private M9 build COL-CREDIT/m9 is the live copy",
-    "col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba": "owner=COL-CREDIT eta=2026-12-09 12:00 F33: M8 fails (DRT-0255 / GRT overflow) with unchanged input; private M9 build COL-CREDIT/m9 is the live copy"
+    "col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba": "owner=COL-CREDIT eta=2026-12-09 12:00 F33: M8 fails (DRT-0255 / GRT overflow) with unchanged input; private M9 build COL-CREDIT/m9 is the live copy",
+    "col_h9_r1__t1__cl49d7a23e__pv8ea75ee5": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pv8ea75ee5 (PRL + cfg7 fix)",
+    "col_h9_r1__t1__cl49d7a23e__pv9c5966b7": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pv9c5966b7 (PRL + cfg7 fix)",
+    "col_h9_r1__t1__cl49d7a23e__pva2370bfd": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pva2370bfd (PRL + cfg7 fix)",
+    "col_h9_r1__t1__cl49d7a23e__pva7e46565": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pva7e46565 (PRL + cfg7 fix)",
+    "col_h9_r1__t1__cl49d7a23e__pvac06e607": "owner=COL-CREDIT eta=2026-12-09 12:00 moved to intel3 COL-CREDIT/e2e_mv3_pvac06e607 (PRL + cfg7 fix)"
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
