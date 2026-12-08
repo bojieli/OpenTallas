@@ -354,6 +354,12 @@ def _rects_overlap(a,b,ha=.432,hb=.432):
     return abs(a[0]-b[0])<.08-1e-6 and abs(a[1]-b[1])<(ha+hb)/2-1e-6
 
 
+def _pins_touch(a,b,ha,hb,tall):
+    """overlapping_pins test.  Tall rule: one pin spacing too -- the placed spine tap is snapped (QC fw types: planned
+    0.613 um apart, placed 0.598 um, a 2 nm short with the clock pin), so the bare heights do not prove clearance."""
+    return abs(a[0]-b[0])<.08-1e-6 and abs(a[1]-b[1])<(ha+hb)/2+(.04 if tall else 0.)-1e-6
+
+
 def _site_clear(a,b,ha=.432,hb=.432):
     """A new site keeps one pin width / spacing from every other pin rectangle."""
     return abs(a[0]-b[0])>=.08+.04 or abs(a[1]-b[1])>=(ha+hb)/2+.04
@@ -433,7 +439,7 @@ def overlapping_pins(P,t):
         if not p.get("layer") or not p.get("xy_um"):continue    # check() reports an incomplete pin
         xy=on_track(P,p["layer"],*p["xy_um"])
         h=_pin_h(t,p["name"],pin_tall(P,t))
-        if any(l==p["layer"] and _rects_overlap(xy,q,h,hq) for l,q,hq in kept):out.append(p["name"])
+        if any(l==p["layer"] and _pins_touch(xy,q,h,hq,pin_tall(P,t)) for l,q,hq in kept):out.append(p["name"])
         else:kept.append((p["layer"],xy,h))
     return out+[n for n in pg_bad_pins(P,t) if n not in out]
 

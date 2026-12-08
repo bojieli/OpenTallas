@@ -138,3 +138,11 @@ def test_pin_tall_rule_is_opt_in():
     assert not LC.pin_tall(SimpleNamespace(die={}), typ)
     assert LC.pin_tall(SimpleNamespace(die={"pin_tall_rule": True}), typ)
     assert not LC.pin_tall(SimpleNamespace(die={"pin_tall_rule": True}), dict(typ, pin_tall_rule=False))
+
+
+def test_tall_rule_moves_a_pin_that_clears_only_by_nanometres():
+    """QC sle_fw_v3: planned 0.613 um apart (heights 0.432 / 0.768 need 0.600), placed shorted after snapping."""
+    a, b = (2.144, 814.47391), (2.144, 815.086658)
+    assert LC._pins_touch(a, b, 0.432, 0.768, True)
+    assert not LC._pins_touch(a, b, 0.432, 0.768, False)
+    assert not LC._pins_touch(a, (2.144, 815.12), 0.432, 0.768, True)
