@@ -105179,3 +105179,6 @@ epyc14: ok
   [redirect] KV-INT-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 09:31 PST HOST-DOWN intel3 since 12-08 17:25 UTC: rc 255
 - 12-08 attn_hcore CLEARED for function: record netlist (db b158a0182132) LEC EQUIVALENT (and co-sim MATCH) to the core as the svc parents define it (OT_S81C_HCORE_CTLA, RST_TIMED, WPRE 2, BZ0 1, WSEG 0). The load stage is parent logic. Open: its die LEF is still the generated stub (pins/outline exact, obstructions unchecked). No rebuild needed for function.
+## 2026-12-08 09:32 PST [S81-BLOCKS] M9 placement-fix probe t40__cl86ea32b3__sid5S ROUTED clean
+- base geometry, M2-M9, density 0.10 + blockage round macros: GRT overflow 0 (was 1,821), detail route 0 violations; record running.
+- so the placement-only fix does work for some leaves; "needs moved macros" holds for t36 / t44 / t57 as measured, not for the whole class.
