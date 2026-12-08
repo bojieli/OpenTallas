@@ -1431,3 +1431,6 @@ ba38d72b20939cb95a261080940a503e2e19a86c9176c6b48b393c33f4ab1273	1	pin-short:COO
 bd226a4a0051a5e563103219b838f2eadf3be012a179bb0764ede22a02e31874	1	pin-short:DIE-QC 2026-12-08 M7 pin overlap (QC/glue)
 66611c2915a7d6611803de53441020a5b2100f49a7be77c4c4695756135a9427	1	pin-short:COORD 2026-12-08 real M7 pin-to-pin short (QC/glue)
 939a6438365243f0215ca2de3679df4be3a756fcc50875cdcb5df82d8a4c5e50	1	pin-short:COORD 2026-12-08 real M7 pin-to-pin short (KV/kv3_hub_Ei)
+a72ab2fe3641b5fa623fdd97bc2253a215b971fec0fbabd0f669cd2230ca77ca	1	pin-short:pin sweep (KV/kv3_hub_Ei)
+54097dcb183242f550e4877cc8fcbc23ea2e942174f47354802782a4d4c74848	1	pin-short:pin sweep (KV/kv3_hub_Ei)
+14bda10eadf3940e369ad5f0a18543ab25cd72dbefe93a032b752c152efeb7a7	1	pin-short:pin sweep (KV/kv3_hub_Ei)
