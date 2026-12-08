@@ -153,3 +153,12 @@ def test_slot_fit_and_keepout_are_marks_on_the_cited_database_only(tmp_path):   
     assert [r["slot_fit"] for r in rows] == ["PIN-MOVED: marked only: pin moved", "", ""]
     assert [r["die_keepout"] for r in rows] == ["die keepout violated", "", ""]
     assert rows[0]["stage1"] == "yes" and "DIE KEEPOUT VIOLATED (mark only, counted): 1" in M.summary_lines(rows)
+
+
+def test_a_row_cites_the_database_the_die_is_bound_to():                              # COORD 12-08: HEAD lep_pair
+    cache = {"plans": {"p": {"die": "qwen_kvsys", "plan_types": {"a": None}}}}
+    items = [dict(die="qwen_kvsys", element="a", source="INDEX", routed_evidence=True, record=c * 64, odb_sha256=db)
+             for c, db in (("1", A), ("2", B))]
+    assert S.tally(items, cache)[0]["odb_sha256"] == A
+    assert S.tally(items, cache, bound={("KV", "a"): B})[0]["odb_sha256"] == B
+    assert S.tally(items, cache, bound={("KV", "a"): "f" * 64})[0]["odb_sha256"] == A     # not among the records: unchanged

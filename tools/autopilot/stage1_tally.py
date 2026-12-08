@@ -186,7 +186,7 @@ def is_held(item, held):
     return merged_drc_gate.id_match(item.get("record"), held[0]) or merged_drc_gate.id_match(item.get("odb_sha256"), held[1])
 
 
-def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset())):
+def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), frozenset()), bound=None):
     """-> list of one dict per current-plan unit"""
     type_status, class_owners = type_status or {}, class_owners or {}
     by_name, signed_by_name = defaultdict(list), defaultdict(list)
@@ -217,6 +217,8 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
                 if cite and not any(c.get("short_scan") == "PASS" and c.get("power") == "POWERED" for c in cite):
                     basis = SIGNOFF                         # the unheld signed export shows no short scan + power of its own
             cite = cite or recs
+            want = (bound or {}).get((short, key))          # 12-08: the database the die view is bound to is the one to cite
+            cite = [c for c in cite if want and (c.get("odb_sha256") or "") == want] or cite
             best = sorted(cite, key=lambda c: (c.get("routed_timing_evidence") not in YES, c.get("routed_drc_evidence") not in YES, c.get("record") or ""))[:1]
             best = best[0] if best else {}
             private = ""
@@ -332,7 +334,8 @@ def write(items, cache_path, coord, stamp=None):
     lanes = Path(coord) / "lanes"
     cache = json.loads(Path(cache_path).read_text())
     held = merged_drc_gate.hold_identities(lanes / "COUNT-DO-NOT-COUNT.tsv")
-    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held)
+    bound = {(f[0], f[1]): f[2] for f in tally_marks._lines(lanes / "DIE-BOUND.tsv") if len(f) >= 3}     # die <tab> unit <tab> db sha256 <tab> evidence
+    rows = tally(items, cache, table(lanes / "TYPE-STATUS.tsv"), table(lanes / "CLASS-OWNERS.tsv"), held, bound)
     try:
         ap = Path(coord) / "autopilot"
         cfg = json.loads((ap / "kit_wave.json").read_text())
