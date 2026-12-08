@@ -14,3 +14,4 @@
 - 2026-12-07 16:07 PST DONE [DIE-S1-OTHERS-wt] ot-push-main otpush-tolerant-swine-643269 on tolerant-swine: rc=0 after 16 s, ended 16:07:51, log /tmp/s1o_push10.log, cmd: ot-push-main 
 - 2026-12-07 16:14 PST DIED [DIE-S1-OTHERS-wt] ot-push-main otpush-tolerant-swine-1060712 on tolerant-swine: rc=4 after 78 s, ended 16:14:18, log /tmp/s1o_push11.log, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=2; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=2; nothing pushed
 - 2026-12-07 16:19 PST DONE [DIE-S1-OTHERS-wt] ot-push-main otpush-tolerant-swine-1522084 on tolerant-swine: rc=0 after 104 s, ended 16:19:23, log /tmp/s1o_push12.log, cmd: ot-push-main 
+- 2026-12-07 16:20 PST DONE [DIE-S1-OTHERS-wt] ot-push-main otpush-tolerant-swine-1755021 on tolerant-swine: rc=0 after 15 s, ended 16:20:22, log /tmp/s1o_push13.log, cmd: ot-push-main 
