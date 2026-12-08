@@ -14,6 +14,7 @@ CODEX3-KVPVROW			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct 
 CODEX3-LEAFREP			codex:LEAFREP	2026-12-07 12:13	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-QCNODE			codex:QCNODE	2026-12-07 05:28	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-QCSEAM			codex:QCSEAM	2026-12-07 06:35	dead	COORD	no heartbeat, no recent distinct post or job
+CODEX3-SERDES			codex:SERDES	2026-12-07 18:58	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-SVCRT			codex:SVCRT	2026-12-07 02:24	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX3-TILES			-	2026-12-07 01:12	dead	COORD	no heartbeat, no recent distinct post or job
 COL-DIEFRAME			-	2026-12-06 20:18	dead	COORD	no heartbeat, no recent distinct post or job
@@ -809,7 +810,6 @@ FLEET-R2	FLEET		-	2026-12-02 12:19	dead	COORD	no heartbeat, no recent distinct p
 FLEET-R3	FLEET		-	2026-12-04 02:12	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-REAP	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-TOOLS	FLEET		-	2026-12-07 13:25	dead	COORD	no heartbeat, no recent distinct post or job
-FLEET-TRIAGE	FLEET		-	2026-12-07 12:26	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-1400	FLEET		-	2026-11-20 16:09	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-1630	FLEET		-	2026-11-20 20:12	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-2000	FLEET		-	2026-11-21 05:49	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1130,6 +1130,7 @@ KV-EVEN	KV		-	2026-12-05 18:41	dead	COORD	no heartbeat, no recent distinct post 
 KV-FAILED-3	KV		-	2026-11-23 19:56	dead	COORD	no heartbeat, no recent distinct post or job
 KV-FAILED-ROWS-2100	KV		-	2026-11-20 20:55	dead	COORD	no heartbeat, no recent distinct post or job
 KV-FLOORPLAN-REVIEW	KV		-	2026-12-04 18:56	dead	COORD	no heartbeat, no recent distinct post or job
+KV-GATES	KV		-	2026-12-07 19:03	dead	COORD	no heartbeat, no recent distinct post or job
 KV-GEOM-STUCK	KV		-	2026-11-24 22:04	dead	COORD	no heartbeat, no recent distinct post or job
 KV-GRID	KV		-	2026-12-05 03:41	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-CAP	KV		-	2026-11-24 10:48	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1806,6 +1807,7 @@ REVIEW-R18-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R19-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R20-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R21-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
+REVIEW-R22-1208			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R4-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R5-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R6-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
