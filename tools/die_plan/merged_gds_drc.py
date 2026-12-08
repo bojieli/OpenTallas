@@ -149,7 +149,8 @@ PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec
                      "d186083469c4adb11bd45b1aca7109b26a80959a8856e82d790627dfd91b06d2",
                      "617d58828a291aa6c05edf57380777e992f7b3b2dc6579e5d1030ee4a21c4ba9",
                      "daa497b4dce562805adc64c406a86d52ee17e296c85f6b05e6457d914ba9e785",
-                     "9669a1b17c0d51b9b3b57bcdfc527b7f016883048be5bc1c0c1dab0385042a5e"}     # before MDRC-CORES 12-08 (window jobs by memory)
+                     "9669a1b17c0d51b9b3b57bcdfc527b7f016883048be5bc1c0c1dab0385042a5e",
+                     "0523cb940f9dc04518dcab834c7f96de01396e100c96487df586fe44c8618756"}     # before MDRC-CORES 12-08 (window retry)
 
 
 def tool_sha256():
@@ -486,8 +487,12 @@ def window_lines(O, tool, deck, jobs=6):
         L.append("klayout -b -r %s/merged_gds_drc_pya.py -rd mode=window -rd in_gds=%s/%s.gds -rd cells_json=%s/parent_cells.json -rd margin_um=%g "
                  "-rd out_prefix=%s/win/%s > %s/win/%s.clip.log 2>&1" % (tool, O, g, O, WINDOW_MARGIN_UM, O, g, O, g))
     L.append("ls %s/win/merged_*.gds %s/win/parent_only_*.gds %s/win/macros_only_*.gds > %s/win/jobs.txt" % (O, O, O, O))
-    L.append("cat %s/win/jobs.txt | xargs -P %d -I{} bash -c 'f={}; klayout -b -r %s -rd in_gds=$f -rd report_file=${f%%.gds}.lyrdb > ${f%%.gds}.log 2>&1'"
-             % (O, jobs, deck))
+    # a window killed from outside (host memory) is retried alone; a report that survives is from THIS run and a finished process
+    one = "klayout -b -r %s -rd in_gds=$f -rd report_file=${f%%.gds}.lyrdb > ${f%%.gds}.log 2>&1" % deck
+    L.append("rm -f %s/win/*.lyrdb" % O)
+    L.append("cat %s/win/jobs.txt | xargs -P %d -I{} bash -c 'f={}; %s || rm -f ${f%%.gds}.lyrdb' || true" % (O, jobs, one))
+    L.append("for f in $(cat %s/win/jobs.txt); do [ -s ${f%%.gds}.lyrdb ] && continue; echo OT_MGD_WIN_RETRY $f; "
+             "%s || { rm -f ${f%%.gds}.lyrdb; echo OT_MGD_WIN_FAILED $f; exit 123; }; done" % (O, one))
     L.append("klayout -b -r %s/merged_gds_drc_pya.py -rd mode=shorts -rd win_dir=%s/win > %s/win/shorts.log 2>&1" % (tool, O, O))
     L.append("echo OT_MGD_WIN_DONE")
     return L

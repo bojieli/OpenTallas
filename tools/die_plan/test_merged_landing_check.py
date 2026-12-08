@@ -124,3 +124,28 @@ def test_parallel_windows_fit_the_container(monkeypatch):
     assert [M.window_jobs(g) for g in (80, 64, 8, 0)] == [5, 4, 1, 8]
     monkeypatch.delenv("OT_MDRC_JOBS")
     assert M.window_jobs(128) == 6
+
+
+def test_killed_window_is_retried_and_failure_still_fails(tmp_path):
+    import subprocess, merged_gds_drc as M
+    (tmp_path / "win").mkdir()
+    (tmp_path / "bin").mkdir()
+    # fake klayout: window "b" dies the first time, "c" always dies when asked; stale reports must not count
+    (tmp_path / "bin" / "klayout").write_text("""#!/bin/bash
+for a in "$@"; do case "$a" in in_gds=*) f=${a#in_gds=};; report_file=*) r=${a#report_file=};; esac; done
+[ -z "$r" ] && exit 0
+case "$f" in *merged_b.gds) [ -e "$f.tried" ] || { : > "$f.tried"; echo partial > "$r"; exit 137; };; *merged_c.gds) [ -n "$KILL_C" ] && exit 137;; esac
+echo done > "$r"
+""")
+    (tmp_path / "bin" / "klayout").chmod(0o755)
+    for g in ("merged_a", "merged_b", "merged_c", "parent_only_a", "macros_only_a"):
+        (tmp_path / "win" / (g + ".gds")).write_text("x")
+    (tmp_path / "win" / "merged_c.lyrdb").write_text("stale")
+    script = "set -e\n" + "\n".join(M.window_lines(str(tmp_path), "/t", "/d", jobs=2))
+    env = dict(PATH="%s:/usr/bin:/bin" % (tmp_path / "bin"), KILL_C="1")
+    r = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True)
+    assert r.returncode == 123 and "OT_MGD_WIN_FAILED" in r.stdout and not (tmp_path / "win" / "merged_c.lyrdb").exists()
+    (tmp_path / "win" / "merged_b.gds.tried").unlink()
+    r = subprocess.run(["bash", "-c", script], env=dict(env, KILL_C=""), capture_output=True, text=True)
+    assert r.returncode == 0 and "OT_MGD_WIN_DONE" in r.stdout
+    assert (tmp_path / "win" / "merged_b.lyrdb").read_text().strip() == "done"
