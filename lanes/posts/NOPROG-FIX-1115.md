@@ -2307,3 +2307,16 @@
   NO-PROGRESS epyc9 dsdv_slice_lepe_nh_mus_LP__t1 - stage 0.0 h job 1.1 h: no stage log, cpu idle 0.0 cores, job 1.1 h (hung)
   NO-PROGRESS epyc14 ot_s81sl_leaf__t30 - stage 0.0 h job 1.7 h: no stage log, cpu idle 0.0 cores, job 1.7 h (hung)
   NO-PROGRESS epyc14 ot_s81sl_leaf__t30 - stage 0.0 h job 1.7 h: no stage log, cpu idle 0.0 cores, job 1.7 h (hung)
+- 2026-12-08 04:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-08 04:52 PST: 307 running jobs, PROGRESSING 291, PLATEAU 1, SLOW 3, NO-PROGRESS 12 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc8 slw_hc2__cla3497502__cl16607c7a s2close.queue stage 14.0 h job 14.0 h: no new meaningful log line for 14.0 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/efca7a458649/tools/die_plan/hold_eco_intern
+  NO-PROGRESS intel2 svc_hi_dsdv_svc_pvso_entry__t1 4_1_cts stage 8.1 h job 9.5 h: no new meaningful log line for 6.5 h; last: STAGE1-FAST skip tap_balance.tcl t=1796711060
+  NO-PROGRESS epyc8 cbn_q00__cldbcda913 sqh_pads stage 6.9 h job 6.9 h: no new meaningful log line for 6.9 h; last: + docker run --rm -u 1000:1000 -v /srv/opentallas-scratch2/claude/rt/a130b9d3b62f/tools/die_plan/nom
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pv47efee8f 5_2_route stage 6.9 h job 9.6 h: last event 1.1 h ago, log write 1.1 h ago (1143 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pvc25aad1b 5_2_route stage 6.2 h job 9.6 h: last event 6.2 h ago, log write 6.2 h ago (42 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r1__t1__cl49d7a23e__pv62bca836 5_2_route stage 6.0 h job 9.6 h: last event 1.2 h ago, log write 1.2 h ago (45 lines), cpu idle (hung)
+  NO-PROGRESS intel2 col_h9_r1__t1__cl49d7a23e__pv6c1e320a 5_2_route stage 4.1 h job 6.4 h: last event 2.7 h ago, log write 2.7 h ago (44 lines), cpu idle (hung)
+  NO-PROGRESS intel2 col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3 5_2_route stage 4.1 h job 6.4 h: last event 2.7 h ago, log write 2.7 h ago (44 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 kit s2close.queue stage 2.7 h job 2.7 h: last event 2.3 h ago, log write 2.3 h ago (7 lines), cpu idle (hung)
+  NO-PROGRESS epyc10 col_h9_r0_p5__t1__pvee6f8140 5_2_route stage 1.9 h job 9.1 h: last event 1.9 h ago, log write 1.9 h ago (44 lines), cpu idle (hung)
+  NO-PROGRESS epyc9 ot_s81sl_leaf__t40__cl86ea32b3 - stage 0.0 h job 2.0 h: no stage log, cpu idle 0.0 cores, job 2.0 h (hung)
+  NO-PROGRESS epyc10 ot_s81sl_leaf__t24__cl2456157b - stage 0.0 h job 1.1 h: no stage log, cpu idle 0.0 cores, job 1.1 h (hung)
