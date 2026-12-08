@@ -4062,6 +4062,25 @@ def grt_clock_first_install(kd):
     return True
 
 
+LANE_PG_TRIM_HOOK = """
+# S81 lane-face PG trim (s81_lane_pg_trim.tcl): die M5 PG stripe ends pulled back from the hcpost lane faces before global route
+source [file join [file dirname [file normalize [info script]]] s81_lane_pg_trim.tcl]
+"""
+
+
+def lane_pg_trim_install(kd):
+    """S81-LEAF-ERR 12-07: ot_dsrom_su_hcpost_lane_pr has M5 pins on its top face and the die PDN starts M5 VSS / VDD stripes 96 nm above
+    that face, in the pin columns, so detail route stalls on signal-against-stripe-end markers (leaf t12 / t51 / t70).  Kits that place the
+    lane macro get s81_lane_pg_trim.tcl and a grt_pre.tcl hook line."""
+    if "hcpost_lane" not in (kd / "config.mk").read_text() and not list(kd.glob("macros/*hcpost_lane*")):
+        return False
+    shutil.copyfile(Path(__file__).with_name("s81_lane_pg_trim.tcl"), kd / "s81_lane_pg_trim.tcl")
+    g = kd / "grt_pre.tcl"
+    if "s81_lane_pg_trim.tcl" not in g.read_text():
+        g.write_text(g.read_text() + LANE_PG_TRIM_HOOK)
+    return True
+
+
 def pg_cell_keepout_value():
     """OT_PG_CELL_KEEPOUT of an R-FLOW kit: gen environment OT_PG_CELL_KEEPOUT (0/1, the rollout switch), else RFLOW."""
     v = os.environ.get("OT_PG_CELL_KEEPOUT", "").strip()
@@ -10077,6 +10096,7 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
             hook.write_text(reset_prefix + hook.read_text())
     pgcap_install(kd)          # DRT0255 C3b (OT_PGCAP=1 only): pg_pair_cap.tcl + hook line at the end of grt_pre.tcl
     grt_clock_first_install(kd)   # FLOW-CLKGRT-1121 (OT_GRT_CLOCK_FIRST=1 only): grt_clock_first.tcl + hook line, after pgcap
+    lane_pg_trim_install(kd)      # S81 lane-macro kits: PG stripe ends back from the lane faces, before the route hooks run
     if edge_split_ports(P, tn):
         for f in ("clock_edge_split.tcl", "clock_edge_balance.tcl"):
             shutil.copyfile(Path(__file__).with_name(f), kd / f)
