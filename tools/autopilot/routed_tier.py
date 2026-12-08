@@ -331,6 +331,25 @@ def drop_path_held(result, paths):
                       reason="HOLD row on this export's directory (defect of the route, power or netlist); held, not deleted")
 
 
+NO_PIN_PAIR = "no pin-pair scan of this database"
+
+
+def drop_unswept(result, rec, swept):
+    """COORD 12-08: a routed record is taken in only with a block pin-to-pin check of its database (drt::check_drc reports no pin-pin
+    overlap; scanners before d918ab17ac5 did not read block pins).  Evidence: a pins-only sweep result of the database, or the record's own
+    all-layer scan that says how many block pin shapes it read."""
+    if not result.get("routed"):
+        return
+    if (result.get("odb_sha256") or "") in swept:                 # a non-zero result is dropped by drop_known_short
+        return
+    rec = rec if isinstance(rec, dict) else {}
+    scan = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {})
+    if isinstance(scan, dict) and scan.get("verdict") == "PASS" and (scan.get("block_pin_shapes") or 0) > 0:
+        return
+    result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
+                  routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE, reason=NO_PIN_PAIR)
+
+
 def drop_known_short(result, held, scans):
     """OWNER 12-06: a KNOWN short removes a record from every ROUTED tier (the record is held and listed, never deleted): a shorted-child hold on
     it, or a sidecar scan of its database with a nonzero count (even beside a record that says PASS)."""
@@ -465,6 +484,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     scans, pwr = load_sidecars(coord)
     held = known_short_ids(coord)
     paths = known_hold_paths(coord)
+    swept = pin_sweep(lanes)
     recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
     stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
     names = {}
@@ -482,6 +502,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         c["source"] = "INDEX"
         c["src"] = r.get("src") or ""
         drop_path_held(c, paths)
+        drop_unswept(c, rec, swept)
         out.append(c)
         seen.add(r["record"])
     ledger = {}

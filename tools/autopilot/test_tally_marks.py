@@ -132,3 +132,14 @@ def test_override_replaces_a_wrong_verdict_and_mdrc_recheck_is_marked(tmp_path):
     assert [r["mdrc_recheck"] for r in rows] == ["RE-CHECK false", ""]
     assert "UNDER RE-CHECK (counted; PASS may have judged the wrong core build): 1" in M.summary_lines(rows)
     assert "\ty\t" in M.pending_text(rows, tmp_path, "now")
+
+
+def test_a_routed_record_needs_a_pin_pair_check_of_its_database():                    # COORD 12-08: pre-trim QC clock-pin shorts
+    import routed_tier as T
+    new = lambda: dict(odb_sha256=A, routed=True, routed_evidence=True, signed_off=False, reason="")
+    for rec, swept, routed in (({}, {}, False), ({}, {A: 0}, True), ({"short_scan": {"verdict": "PASS", "shorts": 0}}, {}, False),
+                               ({"checks": {"short_scan": {"verdict": "PASS", "block_pin_shapes": 7}}}, {}, True)):
+        res = new()
+        T.drop_unswept(res, rec, swept)
+        assert res["routed"] is routed, (rec, swept)
+        assert routed or res["reason"] == T.NO_PIN_PAIR

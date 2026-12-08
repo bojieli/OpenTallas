@@ -353,6 +353,10 @@ def write(items, cache_path, coord, stamp=None):
     _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + old_stack_line(rows, lanes)
          + tally_marks.summary_lines(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
+    wanted = sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
+                     if c.get("reason") == "no pin-pair scan of this database" and c.get("plan", "current") == "current"})
+    _put(lanes / "PIN-SCAN-WANTED.tsv", "# %s exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256\n" % stamp
+         + "".join("\t".join(w) + "\n" for w in wanted))
     _put(lanes / "REPLICATION.tsv", replication_text(rows, stamp))
     return rows
 
