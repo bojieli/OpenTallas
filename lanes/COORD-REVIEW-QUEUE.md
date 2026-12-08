@@ -97838,3 +97838,4 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-08T00:25:25Z MILESTONE CODEX3-HICHAIN | STAGE 2 t11 on epyc8, EXTRACTED block STA: TT setup -694.408311 ps, TNS -153805.374385 ps; FF internal hold -274.843201 ps (4768 negative endpoints); FF all-start STD hold -274.84 ps (includes parent-facing port starts). 833 ps; measured active tap rows TT 112, FF 112 on fresh RCX SPEF and propagated clocks. Parent source-arrival envelope is provisional. ODB b118271a68335dbfaf32c5bdf85cb4d8b4a0e3df36d66ef23fcd0a911db1121c; receipt /srv/opentallas-scratch2/claude/CODEX3-HICHAIN/kit-t11/stage2/extraction.json.
