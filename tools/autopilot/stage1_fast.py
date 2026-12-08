@@ -79,6 +79,11 @@ def rewrite(path, text):
     os.replace(tmp, path)
 
 
+def is_column(kit):
+    names = [Path(kit).name] + re.findall(r"(?m)^export DESIGN_NAME\s*=\s*(\S+)", (Path(kit) / "config.mk").read_text())
+    return any(re.match(r"(dp_)?col_h", n) for n in names)
+
+
 def keep_balance(kit, mode):
     if mode != "auto":
         return mode == "keep"
@@ -111,6 +116,9 @@ def apply(kit, balance="auto", dry=False):
             continue
         text = f.read_text()
         if BEGIN in text:
+            continue
+        # SIGN-S81 12-07: the column pre-GRT FF hold hook lives at the end of tapbal_grt.tcl: never skip that step on a column
+        if name == "tapbal_grt.tcl" and ("S1-COL-PREGRT" in text or is_column(kit)):
             continue
         if not dry:
             rewrite(f, guard(name, stub) + text)

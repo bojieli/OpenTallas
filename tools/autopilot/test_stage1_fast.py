@@ -40,6 +40,11 @@ def test_columns_keep_balance_and_stage2_is_untouched(tmp_path):
     assert F.apply(k)["applied"] == []
 
 
+def test_a_column_never_loses_the_tap_pass(tmp_path):
+    r = F.apply(_kit(tmp_path, "col_h9_r1__t1"), balance="skip")
+    assert "tap_balance.tcl" in r["applied"] and "tapbal_grt.tcl" not in r["applied"]
+
+
 def test_resume_hash_ignores_the_guard(tmp_path):
     k = _kit(tmp_path)
     before = KR.norm_text((k / "tap_balance.tcl").read_text())
