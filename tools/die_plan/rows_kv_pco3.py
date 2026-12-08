@@ -8,19 +8,21 @@ to ALL FOUR buses o_pc0..3 (the logical port i_grp[127:0] of kvpc<q>): the four 
 every core one cycle later (a relay_depth row per core, priced as an internal pipe like the other core-input relay_depth stages; the relay
 seats are placed along the leg by relay_mid).
 
-usage: rows_kv_pco3.py IN OUT REPORT   (run in a die tree / launch tree)"""
+usage: rows_kv_pco3.py IN OUT REPORT [--only REGEX]   (run in a die tree / launch tree)
+--only (KV-RTL 12-08, OWNER example-first): apply to the kv3_pc types whose name matches REGEX; absent = every type."""
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
 PORT, WIDTH = "i_grp", 128      # the LOGICAL core port (qkd_kvs_pc / qkd_kvs_pc_h i_grp[127:0]); i_grp_c / i_grp_f exist only in the physical split views
 
 
-def apply(plan, plan_dir=None, tab_of=None):
+def apply(plan, plan_dir=None, tab_of=None, only=None):
     done = {}
     for tn, t in sorted(plan["partition_types"].items()):
-        if not tn.startswith("kv3_pc"):
+        if not tn.startswith("kv3_pc") or (only and not re.search(only, tn)):
             continue
         cores = {h["inst"]: h for h in t.get("hard_cores") or []}
         rows = t.setdefault("relay_depth", [])
@@ -55,11 +57,15 @@ def plan_dir_of(src):
 
 def main(argv):
     src, dst, rep = argv[:3]
+    rest = argv[3:]
+    if rest and (len(rest) != 2 or rest[0] != "--only"):
+        raise SystemExit("PC-OPC-STAGE: usage IN OUT REPORT [--only REGEX]")
+    only = rest[1] if rest else None
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     sys.path.insert(0, str(Path.cwd() / "tools" / "die_plan"))
     raw = open(src, "rb").read()
     plan = json.loads(raw)
-    done = apply(plan)
+    done = apply(plan, only=only)
     with open(dst, "w") as f:
         json.dump(plan, f, separators=(",", ":"), ensure_ascii=False)
         f.write("\n")

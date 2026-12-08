@@ -28,3 +28,13 @@ def test_refuses_an_existing_row_and_a_missing_core():
     plan["partition_types"]["kv3_pc_x"]["hard_cores"] = [dict(inst="kvpc0")]
     with pytest.raises(SystemExit):
         R.apply(plan)
+
+
+def test_only_filter_keeps_other_types_identical():
+    import copy
+    import rows_kv_pco3 as R
+    cores = [{"inst": f"kvpc{q}"} for q in range(4)]
+    plan = {"partition_types": {"kv3_pc_a": {"hard_cores": cores}, "kv3_pc_b": {"hard_cores": cores}}}
+    before = copy.deepcopy(plan["partition_types"]["kv3_pc_b"])
+    assert R.apply(plan, only=r"^kv3_pc_a$") == {"kv3_pc_a": 4}
+    assert plan["partition_types"]["kv3_pc_b"] == before
