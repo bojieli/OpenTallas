@@ -98468,3 +98468,84 @@ FAILED [AUTOPILOT 9a64374dd0e8] 2026-12-07 17:29:19 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-07 17:29 PST DIED [KV-PV] ot-run otrun-tolerant-swine-3360612 on tolerant-swine: rc=78 after 5 s, ended 17:28:44, log /srv/opentallas-scratch2/claude/KV-PV/spec/kv3_pv_v2n/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1 | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind
 - 2026-12-07 17:29 PST DIED [KV-PV] ot-run otrun-tolerant-swine-3372450 on tolerant-swine: rc=78 after 5 s, ended 17:29:00, log /srv/opentallas-scratch2/claude/KV-PV/spec/kv3_pv_v12/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1 | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/REFLOOR-KV/gate4/bind
 - 2026-12-07 17:29 PST [S81-DISPATCH cong] epyc7 ot_s81sl_leaf__t37 attempt_7: class=NOT-CONGESTED row_written=False evidence /home/ubuntu/coord/lanes/evidence/S81-DISPATCH/grt/ot_s81sl_leaf__t37.attempt_7.epyc7.1796693131
+# S81-BLOCKS -> S81-WIDEN-BIND handover 2026-12-07 17:29 PST
+## (3) The 'WIDEN_FAIL bind' lines were FALSE (fixed ~17:45)
+No bind had failed. cont.sh ran `ps | grep -q` under `set -o pipefail`, so a match gave SIGPIPE and read as 'job gone'. The ot-run jobs were all alive (die_frame_stretch row, single thread, slow). Fixed to pgrep and all 38 continuations restarted: 0 WIDEN_FAIL, no bind job missing. So there is NO real bind error yet; none of the 42 builds has finished its bind.
+## (4) Scripts (same copy in every host's /srv/opentallas-scratch2/claude/S81-DISPATCH/)
+- widen.sh / widen2.sh UNIT HOST [BAND_um]: first half (bind.sh in wide/<tag>: leaf_die_frame_row gap 100 / seam 200 -> hc_drop_tap_rows -> [ft_band 40] -> hc_verify_elab -> bind.py bind --strict --types). Their parent shells were ended (ot-run children kept).
+- widen_vn.sh UNIT HOST: same with u_vn.u_a/b added to the 200 um seam (VISUAL-R1 D1), dirs wide/<unit>_vn; execs cont.sh.
+- cont.sh UNIT HOST SUFFIX: waits bound/bind.ok, private-spec (--ab OT_CONS_UTIL=0.10 OT_CONS_MAX_LAYER=M9), run-item --goal place, appends pinface_blk.tcl to the kit's cons_gpl_pre.tcl (D5), then m9apply.py KIT --launch.
+- recipe origin: CODEX3-HICHAIN t11-stretch-200 (epyc8).
+## (2) Live widening work of mine (all yours now)
+- 42 builds, one ot-run client per wide/<tag> (bind step) + one 'bash cont.sh' (or widen_vn.sh parent) each; logs wide/<tag>.log. To drop one: kill its cont.sh pid and `ot-run --cancel <host>:wide dir`.
+- row_gate (full-die widening, 6 channel types): hub unit s81blocks-gatedfs, log ~/coord/lanes/evidence/S81-DISPATCH/gate_dfs.log, out .../source_s81_formG2g_nonsvc_1203_postbind_1203103800/_s81blocks_channel/dfs (hub, not epyc14).
+- no finish chain, retry key or holder of mine for the widened kits. Wave rows of kv_leaf t2 and t9, t25__cl431c660f, t39, t66, t73, t57 are held (owner=S81-BLOCKS, CHANNEL reason).
+- S81-LEAF-ERR (a4cad42adbc27a88c) asked for the recipe once one bind passes: that is yours to send.
+| host | build (wide/<tag>) | step |
+|---|---|---|
+| epyc10 | ot_s81sl_leaf__t1 | row-done |
+| epyc10 | ot_s81sl_leaf__t38 | bind |
+| epyc10 | ot_s81sl_leaf__t53__cl958451dd | row |
+| epyc10 | ot_s81sl_leaf__t53__cl958451dd_band | row |
+| epyc10 | ot_s81sl_leaf__t53__clb66fa5cb | row |
+| epyc10 | ot_s81sl_leaf__t53__clb66fa5cb_band | row |
+| epyc10 | ot_s81sl_leaf__t55 | row |
+| epyc10 | ot_s81sl_leaf__t55_band | row |
+| epyc10 | ot_s81sl_leaf__t57 | bind |
+| epyc10 | ot_s81sl_leaf__t57_band | row |
+| epyc10 | ot_s81sl_leaf__t59 | row |
+| epyc13 | ot_s81sl_kv_leaf__t3 | row-done |
+| epyc13 | ot_s81sl_kv_leaf__t3_vn | row |
+| epyc13 | ot_s81sl_kv_leaf__t4 | row |
+| epyc13 | ot_s81sl_kv_leaf__t5 | row |
+| epyc13 | ot_s81sl_leaf__t17 | bind |
+| epyc13 | ot_s81sl_leaf__t40__cl86ea32b3__sid5S | row |
+| epyc13 | ot_s81sl_leaf__t71 | row |
+| epyc7 | ot_s81sl_leaf__t13 | row |
+| epyc7 | ot_s81sl_leaf__t2 | row |
+| epyc7 | ot_s81sl_leaf__t23 | row |
+| epyc7 | ot_s81sl_leaf__t24__cl81374cd8 | row |
+| epyc7 | ot_s81sl_leaf__t24__cl81374cd8_band | row |
+| epyc7 | ot_s81sl_leaf__t4 | row |
+| epyc7 | ot_s81sl_leaf__t4_band | row |
+| epyc8 | ot_s81sl_leaf__t24__cl2456157b | row |
+| epyc8 | ot_s81sl_leaf__t25__cl431c660f | row |
+| epyc8 | ot_s81sl_leaf__t25__cl55642d17 | row |
+| epyc8 | ot_s81sl_leaf__t34 | row |
+| epyc8 | ot_s8ot_s81sl_kv_leaf__t3 | row-done |
+| epyc9 | ot_s81sl_leaf__t44__clf4ea6d4b | row |
+| epyc9 | ot_s81sl_leaf__t44__clf4ea6d4b_band | row |
+| epyc9 | ot_s81sl_leaf__t66 | bind |
+| epyc9 | ot_s81sl_leaf__t66_vn | row |
+| epyc9 | ot_s81sl_leaf__t73 | bind |
+| epyc9 | ot_s81sl_leaf__t73_vn | row |
+## (1) My congestion leaf/kv_leaf units: class, base kit (M2-M9 resume, stays with me)
+| unit | class | host | kit |
+|---|---|---|---|
+| ot_s81sl_kv_leaf__t3 | kv_leaf | epyc7 | W/ot_s81sl_kv_leaf__t3/attempt_4/gen/ot_s81sl_kv_leaf__t3 |
+| ot_s81sl_kv_leaf__t4 | kv_leaf | epyc9 | W/ot_s81sl_kv_leaf__t4/attempt_5/gen/ot_s81sl_kv_leaf__t4 |
+| ot_s81sl_kv_leaf__t5 | kv_leaf | epyc9 | W/ot_s81sl_kv_leaf__t5/attempt_4/gen/ot_s81sl_kv_leaf__t5 |
+| ot_s81sl_leaf__t1 | OVER-MACRO | epyc8 | W/ot_s81sl_leaf__t1/attempt_5/gen/ot_s81sl_leaf__t1 |
+| ot_s81sl_leaf__t13 | congestion (see CONGESTION-CLASS.tsv) | epyc7 | W/ot_s81sl_leaf__t13/attempt_6/gen/ot_s81sl_leaf__t13 |
+| ot_s81sl_leaf__t17 | V-STARVED | epyc7 | W/ot_s81sl_leaf__t17/attempt_5/gen/ot_s81sl_leaf__t17 |
+| ot_s81sl_leaf__t2 | congestion (see CONGESTION-CLASS.tsv) | ? |  |
+| ot_s81sl_leaf__t23 | H-STARVED | epyc7 | W/ot_s81sl_leaf__t23/attempt_5/gen/ot_s81sl_leaf__t23 |
+| ot_s81sl_leaf__t24__cl2456157b | congestion (see CONGESTION-CLASS.tsv) | epyc10 | W/ot_s81sl_leaf__t24__cl2456157b/attempt_7/gen/ot_s81sl_leaf__t24__cl2456157b |
+| ot_s81sl_leaf__t24__cl81374cd8 | congestion (see CONGESTION-CLASS.tsv) | epyc7 | W/ot_s81sl_leaf__t24__cl81374cd8/attempt_3/gen/ot_s81sl_leaf__t24__cl81374cd8 |
+| ot_s81sl_leaf__t25__cl431c660f | CHANNEL | epyc8 | W/ot_s81sl_leaf__t25__cl431c660f/attempt_8/gen/ot_s81sl_leaf__t25__cl431c660f |
+| ot_s81sl_leaf__t25__cl55642d17 | congestion (see CONGESTION-CLASS.tsv) | epyc7 | W/ot_s81sl_leaf__t25__cl55642d17/attempt_4/gen/ot_s81sl_leaf__t25__cl55642d17 |
+| ot_s81sl_leaf__t34 | H-STARVED | epyc13 | W/ot_s81sl_leaf__t34/attempt_7/gen/ot_s81sl_leaf__t34 |
+| ot_s81sl_leaf__t38 | OPEN-HOTSPOT | epyc13 | W/ot_s81sl_leaf__t38/attempt_8/gen/ot_s81sl_leaf__t38 |
+| ot_s81sl_leaf__t4 | congestion (see CONGESTION-CLASS.tsv) | epyc7 | W/ot_s81sl_leaf__t4/attempt_7/gen/ot_s81sl_leaf__t4 |
+| ot_s81sl_leaf__t40__cl86ea32b3__sid5S | congestion (see CONGESTION-CLASS.tsv) | epyc9 | W/ot_s81sl_leaf__t40__cl86ea32b3__sid5S/attempt_5/gen/ot_s81sl_leaf__t40__cl86ea32b3__sid5S |
+| ot_s81sl_leaf__t44__clf4ea6d4b | congestion (see CONGESTION-CLASS.tsv) | epyc7 | W/ot_s81sl_leaf__t44__clf4ea6d4b/attempt_7/gen/ot_s81sl_leaf__t44__clf4ea6d4b |
+| ot_s81sl_leaf__t53__cl958451dd | congestion (see CONGESTION-CLASS.tsv) | epyc7 | W/ot_s81sl_leaf__t53__cl958451dd/attempt_5/gen/ot_s81sl_leaf__t53__cl958451dd |
+| ot_s81sl_leaf__t53__clb66fa5cb | OPEN-HOTSPOT | epyc7 | W/ot_s81sl_leaf__t53__clb66fa5cb/attempt_8/gen/ot_s81sl_leaf__t53__clb66fa5cb |
+| ot_s81sl_leaf__t55 | V-STARVED | epyc7 | W/ot_s81sl_leaf__t55/attempt_3/gen/ot_s81sl_leaf__t55 |
+| ot_s81sl_leaf__t57 | congestion (see CONGESTION-CLASS.tsv) | ? |  |
+| ot_s81sl_leaf__t59 | OPEN-HOTSPOT | intel2 | W/ot_s81sl_leaf__t59/attempt_10/gen/ot_s81sl_leaf__t59 |
+| ot_s81sl_leaf__t66 | CHANNEL | epyc8 | W/ot_s81sl_leaf__t66/attempt_4/gen/ot_s81sl_leaf__t66 |
+| ot_s81sl_leaf__t71 | OPEN-HOTSPOT | epyc7 | W/ot_s81sl_leaf__t71/attempt_3/gen/ot_s81sl_leaf__t71 |
+| ot_s81sl_leaf__t73 | CHANNEL | epyc9 | W/ot_s81sl_leaf__t73/attempt_7/gen/ot_s81sl_leaf__t73 |
+| ot_s8ot_s81sl_kv_leaf__t3 | kv_leaf | ? |  |
+W = /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items
