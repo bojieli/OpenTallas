@@ -52,11 +52,13 @@ def test_guard_runs_in_tcl(tmp_path):
     k = _kit(tmp_path)
     F.apply(k)
     run = lambda env, tcl: subprocess.run(["tclsh"], input=env + tcl, capture_output=True, text=True, check=True).stdout
+    on = "set ::env(OT_S1) 1\n"
     src = "source %s\n" % (k / "tap_balance.tcl")
-    assert "STAGE1-FAST skip" in run("", src) and "FULL_" not in run("set ::env(OT_S1) 1\n", src)
-    assert "FULL_tap_balance" in run('set ::env(OT_S1) ""\n', src)
+    assert "STAGE1-FAST skip" in run(on, src) and "FULL_" not in run(on, src)
+    for env in ("", 'set ::env(OT_S1) ""\n'):          # stage 2 / any other tool: full code
+        assert "FULL_tap_balance" in run(env, src)
     tb = "source %s\nputs AFTER\n" % (k / "tapbal_grt.tcl")
-    assert "AFTER" not in run("", tb) and "FULL_" not in run("", tb)
+    assert "AFTER" not in run(on, tb) and "FULL_" not in run(on, tb)
     assert "exit 0\n}" in (k / "tapbal_grt.tcl").read_text()
     pg = "source %s\not_pg_macro_reach %%s %s\n" % (k / "pg_macro_reach.tcl", k)
-    assert "FULL_floorplan" in run("", pg % "floorplan") and "FULL_" not in run("", pg % "place")
+    assert "FULL_floorplan" in run(on, pg % "floorplan") and "FULL_" not in run(on, pg % "place")

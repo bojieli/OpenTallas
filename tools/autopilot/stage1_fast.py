@@ -14,7 +14,7 @@ Removed (each only while the stage that runs it is not complete):
   all   cell census, post-CTS timing report, per-tap insertion report, forwarded-clock slew stop      reports / timing stop: no cost
   place second PG macro-reach check (the PDN is unchanged since the floorplan check; the stage-1 record checks PG again)
   route exact-abstract view BEFORE the record (runners without the early record only)    cost: run `abstract` before die planning uses the view
-Guards are inert under OT_STAGE=2|3 (the runner passes an empty OT_S1); kit_resume ignores them, so no checkpoint is invalidated.
+Guards act ONLY inside a stage-1 build (env OT_S1 non-empty): a stage-2 run or any other tool that sources the hooks gets the full code.\nkit_resume ignores the guards, so no checkpoint is invalidated.
 """
 import argparse
 import json
@@ -29,7 +29,7 @@ BEGIN, END = "# STAGE1-FAST-BEGIN", "# STAGE1-FAST-END"
 FLAG = "stage1_fast.on"
 DEFERRED = ".s1deferred"
 ON = ('[file exists [file join [file dirname [file normalize [info script]]] ' + FLAG + ']] && '
-      '!([info exists ::env(OT_S1)] && $::env(OT_S1) eq "")')
+      '[info exists ::env(OT_S1)] && $::env(OT_S1) ne ""')
 # file -> (stage whose completion makes it moot, stub the callers need, group)
 HOOKS = {
     "cell_census.tcl": ("grt", "proc ot_cell_census {args} {}", "report"),
@@ -120,7 +120,7 @@ def apply(kit, balance="auto", dry=False):
         text = f.read_text()
         m = re.search(r"(?m)^proc ot_pg_macro_reach \{.*\} \{\n", text)
         if m and BEGIN not in text:
-            ins = ('%s\n  if {$stage eq "place" && [file exists [file join $dir %s]] && !([info exists ::env(OT_S1)] && $::env(OT_S1) eq "")} {\n'
+            ins = ('%s\n  if {$stage eq "place" && [file exists [file join $dir %s]] && [info exists ::env(OT_S1)] && $::env(OT_S1) ne ""} {\n'
                    '    puts "STAGE1-FAST skip OT_PG_MACRO_REACH place (checked at floorplan)"; return\n  }\n%s\n' % (BEGIN, FLAG, END))
             if not dry:
                 rewrite(f, text[:m.end()] + ins + text[m.end():])
@@ -156,6 +156,11 @@ def running_kits():
         r = subprocess.run(["docker", "inspect", n, "--format", '{{range .Mounts}}{{if eq .Destination "/work"}}{{.Source}}{{end}}{{end}}'], capture_output=True, text=True)
         if r.stdout.strip():
             yield n, r.stdout.strip()
+
+
+def stage1_container(name):
+    r = subprocess.run(["docker", "inspect", name, "--format", "{{range .Config.Env}}{{println .}}{{end}}"], capture_output=True, text=True)
+    return any(ln.startswith("OT_S1=") and ln != "OT_S1=" for ln in r.stdout.splitlines())
 
 
 def abstract(kit, image):
@@ -194,6 +199,9 @@ def main(argv=None):
     else:
         for name, kit in running_kits():
             if args.match and not re.search(args.match, name + " " + kit):
+                continue
+            if not stage1_container(name):
+                print("SKIP %s %s: not a stage-1 container (no OT_S1): use stage1_resume.py" % (name, kit))
                 continue
             try:
                 r = apply(kit, args.balance, dry=not args.apply)
