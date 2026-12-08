@@ -126,9 +126,11 @@ WHOLE_TOPS = [x for x in os.environ.get("MQ_GATE_WHOLE_TOPS", "rtl").split(",") 
 GATE_SCRIPT = "/srv/opentallas-scratch2/claude/mq-gate/ot-gate-remote"
 GATE_BUILD_HOSTS = "epyc7,epyc8,epyc9,epyc10,epyc13,epyc14,intel3"
 # Candidate and failing-baseline worktrees can coexist; an expanded baseline checkout used about 45 GB on epyc8.
-GATE_REMOTE = os.environ.get("MQ_GATE_REMOTE", f"ot-run --mem 48 --threads 16 --disk 60 --hosts {GATE_BUILD_HOSTS} --needs {GATE_SCRIPT} --dir "
-                             f"/srv/opentallas-scratch2/claude/mq-gate -- bash {GATE_SCRIPT} "
-                             "{key} 16")                       # '' = gate on the hub
+GATE_REMOTE_DEFAULT = (f"ot-run --mem 48 --threads 16 --disk 60 --hosts {{hosts}} --needs {GATE_SCRIPT} --dir "
+                       f"/srv/opentallas-scratch2/claude/mq-gate -- bash {GATE_SCRIPT} {{key}} 16")
+GATE_REMOTE_OVERRIDE = os.environ.get("MQ_GATE_REMOTE")
+GATE_REMOTE = (GATE_REMOTE_DEFAULT.format(hosts=GATE_BUILD_HOSTS, key="{key}")
+               if GATE_REMOTE_OVERRIDE is None else GATE_REMOTE_OVERRIDE)  # '' = gate on the hub
 REDWATCH_LAUNCHER = shlex.quote(str(Path(__file__).resolve().with_name("ot-run")))
 REDWATCH_THREADS = max(1, min(XDIST, 4))
 REDWATCH_REMOTE = os.environ.get("MQ_REDWATCH_REMOTE",
@@ -1683,13 +1685,29 @@ def gate_remote(it, full, base):
     error = gate_ref_error(it["branch"] or "", full)
     if error:
         return "INFRA", error
-    cmd = GATE_REMOTE.format(key=f"{it['branch'] or '-'}@{full}")
+    key = f"{it['branch'] or '-'}@{full}"
+    cmd = GATE_REMOTE.format(key=key)
+    deadline = time.monotonic() + GATE_REMOTE_TIMEOUT
     try:
         r = run_group(cmd, GATE_REMOTE_TIMEOUT)
+        out = (r.stdout or "") + (r.stderr or "")
+        if GATE_REMOTE_OVERRIDE is None and r.returncode == 255:
+            # ot-gate-remote reports this exact ref check before opening a slot or running tests.
+            ref_failure = f"INFRA gate ref {key} (rc 255):"
+            selected = re.findall(r"(?m)^ot-run: -> ([A-Za-z0-9_-]+)(?=[ \t]|$)", out)
+            hosts = GATE_BUILD_HOSTS.split(",")
+            if selected and selected[-1] in hosts and any(line.startswith(ref_failure) for line in out.splitlines()):
+                failed = selected[-1]
+                remaining = deadline - time.monotonic()
+                alternate = ",".join(host for host in hosts if host != failed)
+                if alternate and remaining > 0:
+                    log(f"{key}: mirror-ref SSH exited 255 on {failed} before tests; retrying on another gate host")
+                    cmd = GATE_REMOTE_DEFAULT.format(hosts=alternate, key=key)
+                    r = run_group(cmd, remaining)
+                    out = (r.stdout or "") + (r.stderr or "")
     except S.TimeoutExpired as e:
         tail = ((e.stdout or b"") if isinstance(e.stdout, bytes) else (e.stdout or "").encode())[-300:].decode(errors="replace")
         return "INFRA", f"remote gate timed out after {GATE_REMOTE_TIMEOUT // 60} min ({cmd.split()[0]}): {tail}"
-    out = (r.stdout or "") + (r.stderr or "")
     rec = gate_record(full, base, it)
     if rec:
         return "GREEN", "remote " + rec
