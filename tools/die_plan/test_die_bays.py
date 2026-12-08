@@ -54,6 +54,71 @@ source_env_var_if_exists POST_DETAIL_ROUTE_TCL
 """
 
 
+LANDING = """puts "OT_CLAND face-window x"
+set cland_groups {
+  {u_cland_monitor_1 {0.00000 30.00000 216.00000 40.00000} ring:monitor_1+ff}
+  {u_cland_monitor_2 {10.00000 90.00000 200.00000 112.00000} ring:monitor_2+ff}
+}
+set cland_optional_groups {
+  {u_cland_reset_a {80.00000 100.00000 120.00000 110.00000} raw-copy-optional}
+}
+set cland_status {
+  {cland_dn_trained_0 90.00000 172.00000}
+}
+"""
+
+
+def overlaps(r, s):
+    return r[0] < s[2] and s[0] < r[2] and r[1] < s[3] and s[1] < r[3]
+
+
+@pytest.mark.parametrize("landing", [False, True])
+def test_bays_stay_clear_of_the_clock_landing_bands(tmp_path, landing):
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("no tclsh")
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = x\n")
+    assert B.patch(tmp_path)
+    if landing:
+        (tmp_path / "landing_placement.tcl").write_text(LANDING)
+    (tmp_path / "mock.tcl").write_text(MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", ""))
+    chain = tmp_path / "post_pdn_bays_chain.tcl"
+    chain.write_text(chain.read_text().replace("/work/", f"{tmp_path}/"))
+    env = dict(os.environ, RESULTS_DIR=str(tmp_path), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain))
+    env.pop("DIE_BAYS_EXTRA", None)
+    r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    bays = B.read_tsv(tmp_path / "die_bays.tsv")
+    keep = [(0, 30000, 216000, 40000), (10000, 90000, 200000, 112000), (87840, 169840, 92160, 174160)]
+    hit = [b for b in bays if any(overlaps(b, k) for k in keep)]
+    assert len(bays) >= 6
+    assert (not hit) if landing else hit, hit          # without the kit's bands the lattice does fall inside them
+    assert ("landing_rects=4" if landing else "landing_rects=0") in r.stdout
+
+
+def test_a_relay_rect_on_a_landing_band_is_skipped_and_listed(tmp_path):
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("no tclsh")
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = x\n")
+    assert B.patch(tmp_path)
+    (tmp_path / "landing_placement.tcl").write_text(LANDING)
+    (tmp_path / "relay.tsv").write_text("x0\ty0\tx1\ty1\n50\t35\t60\t36\n50\t60\t60\t61\n")
+    (tmp_path / "mock.tcl").write_text(MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", ""))
+    chain = tmp_path / "post_pdn_bays_chain.tcl"
+    chain.write_text(chain.read_text().replace("/work/", f"{tmp_path}/"))
+    env = dict(os.environ, RESULTS_DIR=str(tmp_path), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain),
+               DIE_BAYS_EXTRA=str(tmp_path / "relay.tsv"))
+    r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert "relay_rects=1 relay_rects_skipped=1" in r.stdout
+    skipped = [l.split("\t") for l in (tmp_path / "die_bays_skipped.tsv").read_text().split("\n")[1:] if l]
+    relay = [s for s in skipped if s[0] == "relay"]
+    assert relay == [["relay", "50.000", "35.000", "60.000", "36.000", "landing:u_cland_monitor_1"]]
+    kinds = [l.split("\t")[5] for l in (tmp_path / "die_bays.tsv").read_text().split("\n")[1:] if l]
+    assert kinds.count("relay") == 1
+
+
 def test_hooks_run_as_the_flow_sources_them(tmp_path):
     tclsh = shutil.which("tclsh")
     if not tclsh:

@@ -41,6 +41,53 @@ foreach net [$blk getNets] {
     }
   }
 }
+# the kit's clock landing bands / windows (landing_placement.tcl, placed at global place, after this hook) and its fixed
+# placement seats are obstacles too: a bay inside a ring band stops placement ("OT_CLAND band ... overlaps hard placement
+# blockage", S81 leaves t54__cl501e5681 / t74), and a bay on a landing window or seat takes its sites
+proc ot_kit_list {file name} {
+  set f [open $file r]; set lines [split [read $f] "\n"]; close $f
+  set i [lsearch -glob $lines "set $name \{*"]
+  if {$i < 0} { error "OT_DIE_BAYS: $file has no '$name' list" }
+  if {[string trim [lindex $lines $i]] eq "set $name \{\}"} { return {} }
+  set j [lsearch -exact -start $i $lines "\}"]
+  if {$j < 0} { error "OT_DIE_BAYS: $file list '$name' is not closed" }
+  return [join [lrange $lines [expr {$i + 1}] [expr {$j - 1}]] "\n"]
+}
+set ot_kit [file dirname [info script]]
+set ot_land [file join $ot_kit landing_placement.tcl]
+set ot_nband 0; set ot_nseat 0
+set ot_keep {}          ;# {what x0 y0 x1 y1}: a die relay rect on one of these is skipped and listed
+proc ot_keepout {what x0 y0 x1 y1} {
+  upvar #0 ot_keep k
+  lappend k [list $what $x0 $y0 $x1 $y1]
+  ot_add $x0 $y0 $x1 $y1
+}
+if {[file exists $ot_land]} {
+  foreach name {cland_groups cland_optional_groups} {
+    foreach spec [ot_kit_list $ot_land $name] {
+      lassign [lindex $spec 1] a b c d
+      ot_keepout "landing:[lindex $spec 0]" [ot_um $a] [ot_um $b] [ot_um $c] [ot_um $d]
+      incr ot_nband
+    }
+  }
+  foreach spec [ot_kit_list $ot_land cland_status] {
+    lassign $spec net a b
+    ot_keepout "status:$net" [ot_um [expr {$a - 2.16}]] [ot_um [expr {$b - 2.16}]] [ot_um [expr {$a + 2.16}]] [ot_um [expr {$b + 2.16}]]
+    incr ot_nband
+  }
+}
+set ot_seats [file join $ot_kit place_fixed_sites_data.tcl]
+if {[file exists $ot_seats]} {
+  source $ot_seats
+  if {[info exists ot_fixed_sites]} {
+    foreach row $ot_fixed_sites {
+      lassign [lrange $row 2 5] a b c d
+      ot_keepout fixed_seat [ot_um $a] [ot_um $b] [ot_um $c] [ot_um $d]
+      incr ot_nseat
+    }
+  }
+}
+puts "OT_DIE_BAYS keepout landing_rects=$ot_nband fixed_seats=$ot_nseat"
 proc ot_free {x0 y0 x1 y1} {
   upvar #0 ot_ob ob B B
   set m 100
@@ -56,13 +103,18 @@ proc ot_free {x0 y0 x1 y1} {
 set nrows [llength $rows]
 set bays {}
 set missed 0
+set skipped {}          ;# {kind x0 y0 x1 y1 reason}, DBU: for the die planner to re-site
 set site [ot_um 0.054]
+# row offsets tried, nearest first; beyond +-15 rows (4 um) a lattice point goes on to +-120 rows (32 um, under half the
+# pitch), so a landing band or macro over the point moves the bay instead of losing it
+set ot_dks {0 3 -3 6 -6 9 -9 12 -12 15 -15}
+for {set d 18} {$d <= 120} {incr d 6} { lappend ot_dks $d [expr {-$d}] }
 for {set py [expr {$cy0 + $PY / 2}]} {$py < $cy1} {incr py $PY} {
   set k [lsearch -integer -bisect $rows $py]
   if {$k < 0} { set k 0 }
   for {set px [expr {$cx0 + $PX / 4}]} {$px + $W < $cx1} {incr px $PX} {
     set found 0
-    foreach dk {0 3 -3 6 -6 9 -9 12 -12 15 -15} {
+    foreach dk $ot_dks {
       set kk [expr {$k + $dk}]
       if {$kk < 0 || $kk + 2 >= $nrows} continue
       set y0 [lindex $rows $kk]
@@ -74,7 +126,7 @@ for {set py [expr {$cy0 + $PY / 2}]} {$py < $cy1} {incr py $PY} {
       }
       if {$found} break
     }
-    if {!$found} { incr missed; continue }
+    if {!$found} { incr missed; lappend skipped [list clock $px $py [expr {$px + $W}] [expr {$py + $H}] no_room]; continue }
     lappend bays [list $x0 $y0 [expr {$x0 + $W}] [expr {$y0 + $H}]]
     ot_add $x0 $y0 [expr {$x0 + $W}] [expr {$y0 + $H}]
   }
@@ -105,6 +157,12 @@ if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]}
     lassign [split $line "\t"] a b c d
     if {$d eq ""} continue
     set x0 [ot_um $a]; set y0 [ot_um $b]; set x1 [ot_um $c]; set y1 [ot_um $d]
+    set why {}
+    foreach q $ot_keep {
+      lassign $q what ka kb kc kd
+      if {$x0 < $kc && $ka < $x1 && $y0 < $kd && $kb < $y1} { set why $what; break }
+    }
+    if {$why ne {}} { lappend skipped [list relay $x0 $y0 $x1 $y1 $why]; continue }
     odb::dbBlockage_create $blk $x0 $y0 $x1 $y1
     foreach n {1 2} { odb::dbObstruction_create $blk [$tech findLayer M$n] $x0 [expr {$y0 + $inset}] $x1 [expr {$y1 - $inset}] }
     lappend relays [list $x0 $y0 $x1 $y1]
@@ -121,4 +179,14 @@ foreach {kind list top} [list clock $bays $ot_topn relay $relays 2] {
   }
 }
 close $f
-puts "OT_DIE_BAYS bays=[llength $bays] relay_rects=[llength $relays] lattice_points_without_room=$missed top=M$ot_topn"
+# what was NOT reserved (die planner: re-site these): clock = lattice point with no room, relay = rect on a landing keep-out
+set f [open $::env(RESULTS_DIR)/die_bays_skipped.tsv w]
+puts $f "kind\tx0_um\ty0_um\tx1_um\ty1_um\treason"
+set ot_rskip 0
+foreach r $skipped {
+  lassign $r kind x0 y0 x1 y1 why
+  if {$kind eq "relay"} { incr ot_rskip }
+  puts $f [format "%s\t%.3f\t%.3f\t%.3f\t%.3f\t%s" $kind [expr {double($x0) / $dbu}] [expr {double($y0) / $dbu}] [expr {double($x1) / $dbu}] [expr {double($y1) / $dbu}] $why]
+}
+close $f
+puts "OT_DIE_BAYS bays=[llength $bays] relay_rects=[llength $relays] relay_rects_skipped=$ot_rskip lattice_points_without_room=$missed top=M$ot_topn"
