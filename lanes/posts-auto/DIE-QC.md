@@ -55,3 +55,4 @@
 - 2026-12-08 07:18 PST DONE [DIE-QC] ot-push-main otpush-tolerant-swine-1493237 on tolerant-swine: rc=0 after 40 s, ended 07:18:13, log none, cmd: ot-push-main 
 - 2026-12-08 07:26 PST DONE [DIE-QC] ot-push-main otpush-tolerant-swine-1773072 on tolerant-swine: rc=0 after 38 s, ended 07:26:54, log none, cmd: ot-push-main 
 - 2026-12-08 07:29 PST DONE [DIE-QC] ot-run oth-ubuntu-2266741-1796743632 on renewed-glider: rc=0 after 125 s, ended 15:29:14, log /srv/opentallas-scratch2/claude/DIE-QC/pinchk/why8b.otrun.log, cmd: --mem 32 --threads 2 --priority die --no-spill --hosts epyc9 --dir /srv/opentallas-scratch2/claude/DIE-QC/pinchk -- docker run --rm --networ
+- 2026-12-08 07:34 PST DONE [DIE-QC] ot-push-main otpush-tolerant-swine-1915811 on tolerant-swine: rc=0 after 277 s, ended 07:34:54, log none, cmd: ot-push-main 
