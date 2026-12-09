@@ -28,3 +28,29 @@ def test_only_absent_references_move_to_the_nearest_tap_with_a_relay():
 
 def test_check_finds_absent():
     assert len(R.check_type(_type())) == 2
+
+
+def test_sidecar_takes_the_plan_node_even_when_its_own_tree_is_stale():
+    t = _type()
+    R.fix_type(t, TAPS)
+    side = dict(tree=dict(relays=[dict(q="rst_n_t246"), dict(q="rst_n_t130")]),
+                local_sources=[dict(name="ft1_i", node="rst_n_t246", tap=246, pin_xy_um=[900.0, 5.0]),
+                               dict(name="other", node="rst_n_t130", tap=130, pin_xy_um=[5.0, 5.0]),
+                               dict(name="ok", node="rst_n_t0", tap=0, pin_xy_um=[900.0, 5.0])])
+    assert R.sidecar_mismatch(side, t) == ["ft1_i"]
+    rec = R.fix_sidecar(side, t, TAPS)
+    got = {s["name"]: s["node"] for s in side["local_sources"]}
+    assert got == {"ft1_i": "rst_n_t1", "other": "rst_n_t0", "ok": "rst_n_t0"} and rec["fixed"] == 2 and rec["not_in_plan"] == 1
+    assert R.sidecar_mismatch(side, t) == [] and not rec["left"]
+
+
+def test_child_collector_and_sidecar_children():
+    t = _type()
+    t["clock"]["landing_contract"]["collector_children"] = [dict(part="p", node="rst_n_t125", tap=125, xy_um=[900.0, 5.0])]
+    r = R.fix_type(t, TAPS)
+    ch = t["clock"]["landing_contract"]["collector_children"][0]
+    assert ch["node"] == "rst_n_t1" and R.check_type(t) == []
+    side = dict(local_sources=[], children=[dict(part="p", node="rst_n_t125", tap=125)])
+    assert R.sidecar_mismatch(side, t) == [("child", 0)]
+    R.fix_sidecar(side, t, TAPS)
+    assert side["children"][0]["node"] == "rst_n_t1" and R.sidecar_mismatch(side, t) == []
