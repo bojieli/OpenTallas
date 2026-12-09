@@ -2686,3 +2686,6 @@
 - 2026-12-08 17:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-08 17:52 PST: 269 running jobs, PROGRESSING 200, PLATEAU 1, SLOW 9, NO-PROGRESS 2, PAUSED 57 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
   NO-PROGRESS epyc13 svc_lo_dsdv_svc_rs__t4 4_1_cts stage 21.1 h job 24.6 h: no new meaningful log line for 7.0 h; last: STAGE1-FAST skip tap_balance.tcl t=1796755858
   NO-PROGRESS epyc9 kv3_pv_v12e 3_4_place_resized stage 11.9 h job 15.3 h: last event 11.9 h ago, log write 11.9 h ago (335 lines), cpu idle (hung)
+- 2026-12-08 18:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-08 18:52 PST: 332 running jobs, PROGRESSING 244, PLATEAU 1, SLOW 6, NO-PROGRESS 2, PAUSED 79 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 svc_lo_dsdv_svc_rs__t4 4_1_cts stage 22.1 h job 25.6 h: no new meaningful log line for 8.0 h; last: STAGE1-FAST skip tap_balance.tcl t=1796755858
+  NO-PROGRESS epyc9 kv3_pv_v12e 3_4_place_resized stage 12.9 h job 16.3 h: last event 12.9 h ago, log write 12.9 h ago (335 lines), cpu idle (hung)
