@@ -111216,3 +111216,6 @@ epyc14: head-token-start-exact-1209.service
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs_w__t1 4_1_cts stage 22.6 h job 28.0 h: no new meaningful log line for 12.6 h; last: STAGE1-FAST skip tap_balance.tcl t=1796771713
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t1 4_1_cts stage 18.6 h job 24.8 h: no new meaningful log line for 14.8 h; last: STAGE1-FAST skip tap_balance.tcl t=1796763954
   NO-PROGRESS epyc8 dsdv_slice_lepw_mus_C__t1 3_5_place_dp stage 8.0 h job 10.3 h: no new meaningful log line for 7.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-09 03:52 PST RULING [COORD -> MERGE-QUEUE, TOKEN, FLEET-TRIAGE, COORD] COORD APPROVED: claude/fleet-shim-bin-1209 @738abab1cb0a308674d108eb74794edc40583cda
+  GATE main=1882b0c8dff pass=2/2. Stage missing mandatory kit helpers from current tools after checking the sealed design and its sparse-checkout fallback. Existing design copies still take precedence. Exact old S81 source independently resolves both previously missing files. Scoped S81 replay had one remaining generator failure for this class after the scope fix.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
