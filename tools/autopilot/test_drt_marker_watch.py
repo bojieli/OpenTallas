@@ -87,7 +87,14 @@ def test_pass_sets_verdict_and_spares_exempt_rows(tmp_path):
     assert rows[0]["verdict"] == "PROGRESS"
 
 
-def test_decide_cancels_a_stalled_unit_only_after_an_earlier_report():
+def test_decide_cancels_a_stalled_unit_only_after_an_earlier_report(monkeypatch):
+    monkeypatch.setenv("OT_NOPROG_BOX_CANCEL", "1")
     r = dict(unit="u1", key="c|k", verdict="DRT-BOX-STALL", kit="/srv/opentallas-scratch2/claude/x/kit", container="c", why="w")
     assert W.decide([dict(r)], {}, 1e9, True) == []                                   # first pass only lists it
     assert W.decide([dict(r)], {"c|k": 1e9 - 3 * W.MIN_REPORT_AGE_S}, 1e9, True) == ["u1"]
+
+
+def test_box_stall_is_report_only_by_default(monkeypatch):
+    monkeypatch.delenv("OT_NOPROG_BOX_CANCEL", raising=False)
+    r = dict(verdict="DRT-BOX-STALL", unit="u1", key="c|k", container="c", kit="/x", stage="5_2_route")
+    assert W.decide([dict(r)], {"c|k": 1.0}, 1e9, True) == []

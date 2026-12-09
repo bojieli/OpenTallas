@@ -1280,6 +1280,10 @@ def decide(rows, reported, now, act):
             for r in bad:
                 r["action"] = "REPORT-ONLY: lane-own kit (%s decides; never auto-cancelled)" % own[0]
             continue
+        if os.environ.get("OT_NOPROG_BOX_CANCEL") != "1" and all(r["verdict"] in (BOX_STALL, FLAT_STALL) for r in bad):
+            for r in bad:        # 12-09 COORD (bk_sel__t2 stopped at 1706 of 1708 markers inside the box after 4 h of route): a detail route is reported, never stopped, for a box/flat stall
+                r["action"] = "REPORT-ONLY: detail route with falling or in-box markers is never auto-cancelled (OT_NOPROG_BOX_CANCEL=1 restores)"
+            continue
         standalone = unit is None and all(r.get("lec_only") for r in bad) and not healthy
         if healthy or (unit is None and not standalone):
             for r in bad:
