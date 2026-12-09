@@ -14229,6 +14229,11 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             rc, txt = run("bind", remote(chk))
             if rc:
                 return fail("bind", "bind of record not clean / unreadable (plan not fully bound)\n" + txt, f"{G}:{bind}")
+            if kr.get("plan_bind") and os.environ.get("OT_BIND_PLAN_CHECK", "1") != "0":
+                # KV-PV 12-08: the bind of record must be the plan's own bind (KV-AREA defect 2: kits read the stale 11-23 bind)
+                rc, txt = run("bind_plan", remote(bind_matches_plan_cmd(bind, kr["plan_bind"])), idempotent=True)
+                if rc:
+                    return fail("bind", "KW_BIND_STALE: bind of record differs from the plan view bind (kit_rtl.plan_bind)\n" + txt, f"{G}:{bind}")
         else:
             bind = f"{sp['root']}/bind"
             # die prep (once per event, shared by every item; flock so concurrent items wait for one bind): the die's
@@ -17903,6 +17908,18 @@ def bind_rt_follow(cfg, die, f, bind_out=None):
     out = {"tools_rt": hit[0], "tools_sha": hit[1]}
     cp = carry_pins(f["tools_rt"], hit[0])                # CARRY-FWD-1125: the whole bind rt keeps the newest launch-path fixes
     return dict(out, gen_pins=cp) if cp else out
+
+
+def bind_matches_plan_cmd(bind, plan_bind):
+    """KV-PV 12-08 (defect 2, stale bind of record): shell check that the bind a kit is generated from is byte-identical (bind_report.json,
+    bind_emit_par.json, type_defines.json, asbuilt_sources.json) to the bind in the plan's own view (kit_rtl plan_bind); exit 4 + KW_BIND_STALE otherwise"""
+    fs = ("bind_report.json", "bind_emit_par.json", "type_defines.json", "asbuilt_sources.json")
+    parts = []
+    for f in fs:
+        parts.append(
+            f"a=$(sha256sum {shlex.quote(bind + '/' + f)} 2>/dev/null | cut -c1-64); b=$(sha256sum {shlex.quote(plan_bind + '/' + f)} 2>/dev/null | cut -c1-64); "
+            f"if [ -z \"$a\" ] || [ \"$a\" != \"$b\" ]; then echo \"KW_BIND_STALE {f}: bind of record $a != plan bind $b\"; bad=1; fi")
+    return "bad=0; " + "; ".join(parts) + "; if [ $bad = 0 ]; then echo KW_BIND_MATCHES_PLAN; else exit 4; fi"
 
 
 def postbind_copy_asbuilt(a, src, same=None):
