@@ -5696,3 +5696,4 @@ t	kit	die	type	stage	trigger	value	render	owner
 1796789705	/srv/opentallas-scratch2/claude/PLACE-HEAD/v2-ring3/gen/hd_lep0N	?	hd_lep0N	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	epyc9:/srv/opentallas-scratch2/claude/PLACE-HEAD/v2-ring3/gen/hd_lep0N/vis_review/place-gp-1208-2015PST	PLACE-HEAD
 1796789705	/srv/opentallas-scratch2/claude/SIGN-S81/run/serdes__t16	S81	serdes__t16	PLACE-GP	CHECKPOINT	PLACE-GP render rendering	intel2:/srv/opentallas-scratch2/claude/SIGN-S81/run/serdes__t16/vis_review/place-gp-1208-2015PST	SIGN-S81
 1796789844	/srv/opentallas-scratch2/claude/SIGN-S81/run/serdes__t16	S81	serdes__t16	PLACE-GP	STA-WNS	quick setup STA WNS -9601.8 ps (< -150), TNS -28798062, 14237 endpoints below -150, T 833 ps	intel2:/srv/opentallas-scratch2/claude/SIGN-S81/run/serdes__t16/vis_review/place-gp-1208-2015PST	SIGN-S81
+1796790605	/srv/opentallas-scratch2/claude/MDRC-CORES/cbx/run_rec2/mgd	?	mgd	deck_pin	SILENT	log silent 1.4 h (> 1 h)	no-odb-yet	MDRC-CORES
