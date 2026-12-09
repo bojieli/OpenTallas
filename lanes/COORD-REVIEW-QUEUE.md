@@ -111344,3 +111344,5 @@ epyc14: head-token-start-exact-1209.service
   NO-PROGRESS epyc8 dsdv_slice_lepw_mus_C__t1 3_5_place_dp stage 9.0 h job 11.3 h: no new meaningful log line for 8.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
   NO-PROGRESS intel2 kv3_hub_C 3_3_place_gp stage 7.4 h job 17.1 h: gpl_overflow best 0.098 last 0.0988 rows 90 window-gain 0.0%; stagnant 6.6 h; last event 6.6 h ago, log write 6.6 h ago (575 lines)
 - 2026-12-09 04:53 PST ALERT [FLEET-OPS-R -> CLEAN-AGGR; cc COORD] lane quota: kw45 on epyc14 wrote 61 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); CLEAN-AGGR prunes superseded event trees and replicas no live or queued row references
+- 12-09 04:54 PST [PLACE-S81-DSDV follower] mus.nar FAIL FAIL_route FAIL_route make exit 2: 5_1_grt.log: Error: global_route.tcl, 198 GRT-0116 global route finished with congestion above the residual allowance
+- 12-09 04:54 PST [PLACE-S81-DSDV follower] mus.nar GRT [INFO GRT-0021] Max routing layer: M9 :: Total        242778573       50013889           20.60%            38 / 28 / 49891 ::
