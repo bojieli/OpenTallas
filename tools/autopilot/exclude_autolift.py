@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""exclude_autolift: a SIGNED-EXCLUDE row ending in 'AUTOLIFT:<sha12>,<sha12>' lists the databases signed when the unit was excluded.  When the
+counter cache holds a signed record of that unit on a database NOT in the list, the row is deleted and committed (the replacement counts
+by itself).  Rows without AUTOLIFT stay until someone deletes them.   exclude_autolift.py [--coord ~/coord] [--cache path]"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+
+def listed(reason):
+    m = re.search(r"AUTOLIFT:([0-9a-f,]+)\s*$", reason.strip())
+    return set(m[1].split(",")) if m else None
+
+
+def lift(lines, signed_dbs):
+    """lines of SIGNED-EXCLUDE.tsv, signed_dbs {unit: {sha12}} -> (new lines, lifted [(die, unit)])"""
+    out, gone = [], []
+    for ln in lines:
+        f = ln.split("\t")
+        old = listed(f[2]) if len(f) >= 3 and not ln.startswith("#") else None
+        if old is not None and (signed_dbs.get(f[1], set()) - old):
+            gone.append((f[0], f[1]))
+            continue
+        out.append(ln)
+    return out, gone
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--coord", default=str(Path.home() / "coord"))
+    ap.add_argument("--cache", default=str(Path.home() / ".local/state/fleet-viz/release_tree_plan_cache.json"))
+    a = ap.parse_args(argv)
+    try:
+        c = json.loads(Path(a.cache).read_text())
+    except (OSError, ValueError):
+        return 0
+    dbs = {}
+    for r in c.get("signed_records") or []:
+        top = re.sub(r"^dp_", "", str(r.get("top") or r.get("name") or ""))
+        if top and r.get("odb_sha"):
+            dbs.setdefault(top, set()).add(str(r["odb_sha"])[:12])
+    p = Path(a.coord) / "lanes" / "SIGNED-EXCLUDE.tsv"
+    lines = p.read_text().split("\n")
+    new, gone = lift(lines, dbs)
+    if not gone:
+        return 0
+    import count_inputs
+    p.write_text("\n".join(new))
+    ok, said = count_inputs.commit(a.coord, "count: auto-lifted SIGNED-EXCLUDE rows, replacement signed: %s" % ", ".join(u for _, u in gone))
+    print("lifted", gone, "committed" if ok else said)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
