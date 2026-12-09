@@ -111064,3 +111064,4 @@ FAILED [AUTOPILOT 90b460ef1889] 2026-12-09 02:28:11 PST AUTOPILOT -> KIT-WAVE-12
   run: KIT_RC=0
   run: ot-run: RAN on intel3 (unit oth-ubuntu-2236980-1796809947): exit 0
 - 2026-12-09 02:28 PST [PLACE-S81-LEAF watch] a37-court[5_1_grt.log  PSL_KIT_RC 0 PSL_PLACED_M9 /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/a37-court/ot_s81sl_leaf__t37/kit/gen] a37-court14[5_1_grt.log  PSL_KIT_RC 0 PSL_PLACED_M9 /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/a37-court14/ot_s81sl_leaf__t37/kit/g] b57-growN[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t57   ] b57-growN2[3_3_place_gp.log  ] d56-court[5_1_grt.log  PSL_KIT_RC 0 PSL_PLACED_M9 /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/d56-court/ot_s81sl_leaf__t56/kit/gen] LIVE
+- 2026-12-09 02:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
