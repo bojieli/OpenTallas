@@ -111050,3 +111050,11 @@ epyc14: ot-finisher.service
 - 2026-12-09 02:24 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): slw_fe_v1__clfe325744__cl08d14f0d signoff FAIL FLOW (routed-not-signed: setup_tt: NOT RUN; hold_ff: NOT RUN) job 90b460ef1889
 - 2026-12-09 02:24 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): col_h10_r1__t1__cl95b37463__pva3a8bfd1 STAGE-1 ROUTED (not signed off; timing is stage 2) job d7179fd1af2e
 - 2026-12-09 02:25 PST AUTO-EXPORT qwen_compute/slw_fe_v1__clfe325744__cl08d14f0d (stage1 epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/slw_fe_v1__clfe325744__cl08d14f0d/attempt_3/gen/slw_fe_v1__clfe325744__cl08d14f0d/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/slw_fe_v1__clfe325744__cl08d14f0d__ax_1571b6c69e (full record rtx-pro, metadata+display AGIdock), ODB sha 1571b6c69ee0, record 0559c538b530, TT None FF None, INDEX rows on both
+# UNIT-FAIL 2026-12-09 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-3231753-1796807575.scope,oth-ubuntu-3737078-1796808768.scope,oth-ubuntu-3764746-1796808828.scope,oth-ubuntu-3813290-1796808918.scope,oth-ubuntu-4125174-1796809653.scope,oth-ubuntu-81124-1796809954.scope,placeqc-run-cbn622-v4.service
+epyc7: ok
+epyc8: explorer2-refresh.service,ot-weight-kv.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
