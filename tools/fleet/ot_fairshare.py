@@ -127,12 +127,26 @@ def exempt_names(now=None):
     return out
 
 
+def active_never_pause(entries, now=None):
+    """FLEET 12-09 (R30): a never_pause entry is a substring, or {"m": substring, "until": epoch s}; an expired entry no longer protects"""
+    now = time.time() if now is None else now
+    out = []
+    for e in entries or []:
+        if isinstance(e, dict):
+            if e.get("m") and float(e.get("until", 0) or 0) > now:
+                out.append(str(e["m"]))
+        elif e:
+            out.append(str(e))
+    return out
+
+
 def conf():
     c = dict(DEFAULTS)
     try:
         c.update(json.loads(rd(CONF) or "{}"))
     except ValueError:
         pass
+    c["never_pause"] = active_never_pause(c.get("never_pause"))
     return c
 
 
