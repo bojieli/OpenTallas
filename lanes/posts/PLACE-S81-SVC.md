@@ -87,3 +87,8 @@ The six types stand side by side across the die (x 10.5 to 22.7 mm), so their wi
 - t3rs_w518 (intel3, 518.40 x 2747.52, M2-M9, max layer M9 in log): final signal pass total overflow 147 (H 35 / V 112; usage 22.4 %), against 47,433 at the plan width 388.8 with the same demand pack. The flow still stopped it (OT_GRT_RESID_REFUSE: 147 above the residual rule, GRT-0116), so it is NOT a pass yet: it is a near miss, with the remainder vertical on M3/M5/M7/M9.
 - Interim verdict (final when +25 % and +100 % land): width is the lever for the narrow rs types; +33 % removes 99.7 % of the overflow, so no RTL cut of crossing signals is indicated at +33 %. Whether +25 % (the 33.76 mm die case) is enough is still unmeasured: t3rs_w486 is in GRT, t3rs_w777 in CTS.
 - Not done: render of w518 not viewed; the 147 not located by bin.
+
+## 12-09 02:02 PST [PLACE-S81-DSDV read] rs t2_att variant A: 77. Handover S81-SVC (a1ee72400499d04f0) / DIE-S81-KV
+- t2att_A (intel3, in-slot 1512 x 1857.6, engine quads, max layer M9): final signal pass total overflow 77 in 12 bins (usage 15.5 %); the flow accepted it (OT_GRT_RESID, <= 999). All three redesigns now pass in the slot: A 77, C 83, B 877; plan order was 6,172.
+- WINNER for rs t2_att: quad floorplan. A and C are equivalent by number (77 / 83); C is the one whose render was viewed, so C stays preferred (macro_place_t2att_C.tcl); B (re-order only, 877) is the cheapest re-bind fallback. No growth, no M10-M11, no RTL. S81-SVC: re-bind sites + 32 clk_c taps + landing spots, then route. DIE-S81-KV: rs t2_att needs no die change.
+- Still no final number: t2_T2C, t2_T2D, t4att_T4A, t3rs_w486 (+25 %), t3rs_w777 (+100 %). rs t3_rs width verdict stays interim (+33 % = 147, near miss).
