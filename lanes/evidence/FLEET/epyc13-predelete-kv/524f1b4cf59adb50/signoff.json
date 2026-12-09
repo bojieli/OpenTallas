@@ -1,0 +1,220 @@
+{
+ "backfill_of": null,
+ "checks": {
+  "drc": {
+   "count": 19,
+   "source": "5_2_route.json",
+   "verdict": "INFO"
+  },
+  "pg_connectivity": {
+   "blocking": false,
+   "errors": [],
+   "image": "openroad/orfs:latest",
+   "instances": 3223958,
+   "log": "/srv/opentallas-scratch2/claude/KV-DISPATCH/hg_bridge/kv3_hg_v1p2/stage1_bf_20261208_004947/pg_connectivity/pg_check.log",
+   "macros": 37,
+   "macros_without_supply_pin": 0,
+   "nets": {
+    "VDD": {
+     "bterms": 1,
+     "iterms": 3223958,
+     "psm": {
+      "mode": "bterm",
+      "msg": "fast union-find: one network, every supply pin on it",
+      "rc": 0
+     },
+     "sshapes": 1611721,
+     "type": "POWER"
+    },
+    "VSS": {
+     "bterms": 1,
+     "iterms": 3223958,
+     "psm": {
+      "mode": "bterm",
+      "msg": "fast union-find: one network, every supply pin on it",
+      "rc": 0
+     },
+     "sshapes": 1617851,
+     "type": "GROUND"
+    }
+   },
+   "odb": "/srv/opentallas-scratch2/claude/KV-DISPATCH/hg_bridge/kv3_hg_v1p2/run/results/asap7/dp_kv3_hg_v1p2/base/6_final.odb",
+   "odb_sha256": "4d924706a53d8f46b7cfe44416e5dfa64f2687ae72bc4cb6406d5fee61917ef4",
+   "open_after": 0,
+   "open_before_global_connect": 0,
+   "open_by_master": {},
+   "open_macro_supply_iterms": 0,
+   "open_stdcell_supply_iterms": 0,
+   "rc": 0,
+   "reason": null,
+   "schema": "opentallas.pg_connectivity.v1",
+   "supply_iterms_connected_by_signoff": 0,
+   "tcl_reasons": [],
+   "tcl_verdict": "PASS",
+   "unconnected_instance_messages": 0,
+   "unconnected_instances": [],
+   "unconnected_node_messages": 0,
+   "unconnected_nodes": [],
+   "verdict": "PASS",
+   "wall_s": 200.8
+  },
+  "route_layer": {
+   "allowed_above": [
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+   ],
+   "max_routing_layer": "M12",
+   "verdict": "PASS",
+   "wire_layers": {
+    "M1": 332358,
+    "M10": 16110,
+    "M11": 8539,
+    "M12": 4364,
+    "M2": 333227,
+    "M3": 323426,
+    "M4": 174159,
+    "M5": 132832,
+    "M6": 81727,
+    "M7": 70673,
+    "M8": 49005,
+    "M9": 29912
+   }
+  },
+  "short_scan": {
+   "first": [],
+   "fixed_wired": 0,
+   "image": "openroad/orfs:latest",
+   "layers": [
+    "M1",
+    "M10",
+    "M11",
+    "M12",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M9",
+    "V1",
+    "V10",
+    "V11",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9"
+   ],
+   "log": "/srv/opentallas-scratch2/claude/KV-DISPATCH/hg_bridge/kv3_hg_v1p2/stage1_bf_20261208_004947/short_scan/scan.log",
+   "nets_wired": 335861,
+   "odb": "/srv/opentallas-scratch2/claude/KV-DISPATCH/hg_bridge/kv3_hg_v1p2/run/results/asap7/dp_kv3_hg_v1p2/base/6_final.odb",
+   "odb_sha256": "4d924706a53d8f46b7cfe44416e5dfa64f2687ae72bc4cb6406d5fee61917ef4",
+   "pin_layers": [
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+   ],
+   "report_file": "/srv/opentallas-scratch2/claude/KV-DISPATCH/hg_bridge/kv3_hg_v1p2/stage1_bf_20261208_004947/short_scan/short_scan.json",
+   "schema": "opentallas.signoff_short_scan.v1",
+   "scope": "net/net (signal and supply), every layer, database geometry",
+   "shapes": 111783264,
+   "short_pairs": 0,
+   "shorts": 0,
+   "tool": "/srv/opentallas-scratch3/claude/rt-data/433284ee86e4/tools/die_plan/odb_short_scan.py",
+   "tool_sha256": "4937d2d6fe5032972c34974206969a5870d9f0cdd1089e6722f90adf5420ced5",
+   "verdict": "PASS",
+   "wall_s": 672.9,
+   "wire_layers": {
+    "M1": 332358,
+    "M10": 16110,
+    "M11": 8539,
+    "M12": 4364,
+    "M2": 333227,
+    "M3": 323426,
+    "M4": 174159,
+    "M5": 132832,
+    "M6": 81727,
+    "M7": 70673,
+    "M8": 49005,
+    "M9": 29912
+   }
+  }
+ },
+ "generated": "2026-12-08T01:04:27+00:00",
+ "host": "mighty-parakeet",
+ "inputs": {
+  "base": "/srv/opentallas-scratch2/claude/KV-DISPATCH/hg_bridge/kv3_hg_v1p2/run/results/asap7/dp_kv3_hg_v1p2/base",
+  "design": "dp_kv3_hg_v1p2",
+  "kit": "/srv/opentallas-scratch2/claude/KV-DISPATCH/hg_bridge/kv3_hg_v1p2",
+  "odb": "/srv/opentallas-scratch2/claude/KV-DISPATCH/hg_bridge/kv3_hg_v1p2/run/results/asap7/dp_kv3_hg_v1p2/base/6_final.odb",
+  "odb_sha256": "4d924706a53d8f46b7cfe44416e5dfa64f2687ae72bc4cb6406d5fee61917ef4"
+ },
+ "name": "dp_kv3_hg_v1p2",
+ "pg_connectivity": {
+  "blocking": false,
+  "errors": [],
+  "image": "openroad/orfs:latest",
+  "instances": 3223958,
+  "log": "/srv/opentallas-scratch2/claude/KV-DISPATCH/hg_bridge/kv3_hg_v1p2/stage1_bf_20261208_004947/pg_connectivity/pg_check.log",
+  "macros": 37,
+  "macros_without_supply_pin": 0,
+  "nets": {
+   "VDD": {
+    "bterms": 1,
+    "iterms": 3223958,
+    "psm": {
+     "mode": "bterm",
+     "msg": "fast union-find: one network, every supply pin on it",
+     "rc": 0
+    },
+    "sshapes": 1611721,
+    "type": "POWER"
+   },
+   "VSS": {
+    "bterms": 1,
+    "iterms": 3223958,
+    "psm": {
+     "mode": "bterm",
+     "msg": "fast union-find: one network, every supply pin on it",
+     "rc": 0
+    },
+    "sshapes": 1617851,
+    "type": "GROUND"
+   }
+  },
+  "odb": "/srv/opentallas-scratch2/claude/KV-DISPATCH/hg_bridge/kv3_hg_v1p2/run/results/asap7/dp_kv3_hg_v1p2/base/6_final.odb",
+  "odb_sha256": "4d924706a53d8f46b7cfe44416e5dfa64f2687ae72bc4cb6406d5fee61917ef4",
+  "open_after": 0,
+  "open_before_global_connect": 0,
+  "open_by_master": {},
+  "open_macro_supply_iterms": 0,
+  "open_stdcell_supply_iterms": 0,
+  "rc": 0,
+  "reason": null,
+  "schema": "opentallas.pg_connectivity.v1",
+  "supply_iterms_connected_by_signoff": 0,
+  "tcl_reasons": [],
+  "tcl_verdict": "PASS",
+  "unconnected_instance_messages": 0,
+  "unconnected_instances": [],
+  "unconnected_node_messages": 0,
+  "unconnected_nodes": [],
+  "verdict": "PASS",
+  "wall_s": 200.8
+ },
+ "profile": "stage1",
+ "reasons": [
+  "stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)"
+ ],
+ "schema": "opentallas.signoff.v1",
+ "stage": 1,
+ "tier": "ROUTED",
+ "verdict": "NOT SIGNED"
+}

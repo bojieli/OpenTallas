@@ -1,0 +1,2009 @@
+{
+ "backfill_of": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/stage1/signoff.json",
+ "checks": {
+  "drc": {
+   "count": 0,
+   "source": "5_2_route.json",
+   "verdict": "INFO"
+  },
+  "pg_connectivity": {
+   "blocking": false,
+   "die_obligation_binding": {
+    "block_type": "kv3_sys_c",
+    "plan_sha256": {
+     "7030554d91523ee7800009afdb57f3527cba257d46868e3bd2669ef56d15b179": "kit_plan.json"
+    }
+   },
+   "die_obligation_only": true,
+   "die_obligation_problems": [
+    "no die-level evidence (/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/p"
+   ],
+   "die_obligations": [
+    {
+     "bbox_um": [
+      690.864,
+      51.84,
+      1477.392,
+      846.72
+     ],
+     "boxes": [
+      {
+       "bbox_um": [
+        690.864,
+        51.84,
+        691.152,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        699.504,
+        51.84,
+        699.792,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        708.144,
+        51.84,
+        708.432,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        716.784,
+        51.84,
+        717.072,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        725.424,
+        51.84,
+        725.712,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        734.064,
+        51.84,
+        734.352,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        742.704,
+        51.84,
+        742.992,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        751.344,
+        51.84,
+        751.632,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        759.984,
+        51.84,
+        760.272,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        768.624,
+        51.84,
+        768.912,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        777.264,
+        51.84,
+        777.552,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        785.904,
+        51.84,
+        786.192,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        794.544,
+        51.84,
+        794.832,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        803.184,
+        51.84,
+        803.472,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        811.824,
+        51.84,
+        812.112,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        820.464,
+        51.84,
+        820.752,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        829.104,
+        51.84,
+        829.392,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        837.744,
+        51.84,
+        838.032,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        846.384,
+        51.84,
+        846.672,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        855.024,
+        51.84,
+        855.312,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        863.664,
+        51.84,
+        863.952,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        872.304,
+        51.84,
+        872.592,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        880.944,
+        51.84,
+        881.232,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        889.584,
+        51.84,
+        889.872,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        898.224,
+        51.84,
+        898.512,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        906.864,
+        51.84,
+        907.152,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        915.504,
+        51.84,
+        915.792,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        924.144,
+        51.84,
+        924.432,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        932.784,
+        51.84,
+        933.072,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        941.424,
+        51.84,
+        941.712,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        950.064,
+        51.84,
+        950.352,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        958.704,
+        51.84,
+        958.992,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        967.344,
+        51.84,
+        967.632,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        975.984,
+        51.84,
+        976.272,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        984.624,
+        51.84,
+        984.912,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        993.264,
+        51.84,
+        993.552,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1001.904,
+        51.84,
+        1002.192,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1010.544,
+        51.84,
+        1010.832,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1019.184,
+        51.84,
+        1019.472,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1027.824,
+        51.84,
+        1028.112,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1036.464,
+        51.84,
+        1036.752,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1045.104,
+        51.84,
+        1045.392,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1053.744,
+        51.84,
+        1054.032,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1062.384,
+        51.84,
+        1062.672,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1071.024,
+        51.84,
+        1071.312,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1079.664,
+        51.84,
+        1079.952,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1088.304,
+        51.84,
+        1088.592,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1096.944,
+        51.84,
+        1097.232,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1105.584,
+        51.84,
+        1105.872,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1114.224,
+        51.84,
+        1114.512,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1122.864,
+        51.84,
+        1123.152,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1131.504,
+        51.84,
+        1131.792,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1140.144,
+        51.84,
+        1140.432,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1148.784,
+        51.84,
+        1149.072,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1157.424,
+        51.84,
+        1157.712,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1166.064,
+        51.84,
+        1166.352,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1174.704,
+        51.84,
+        1174.992,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1183.344,
+        51.84,
+        1183.632,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1191.984,
+        51.84,
+        1192.272,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1200.624,
+        51.84,
+        1200.912,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1209.264,
+        51.84,
+        1209.552,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1217.904,
+        51.84,
+        1218.192,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1226.544,
+        51.84,
+        1226.832,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1235.184,
+        51.84,
+        1235.472,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1243.824,
+        51.84,
+        1244.112,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1252.464,
+        51.84,
+        1252.752,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1261.104,
+        51.84,
+        1261.392,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1269.744,
+        51.84,
+        1270.032,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1278.384,
+        51.84,
+        1278.672,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1287.024,
+        51.84,
+        1287.312,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1295.664,
+        51.84,
+        1295.952,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1304.304,
+        51.84,
+        1304.592,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1312.944,
+        51.84,
+        1313.232,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1321.584,
+        51.84,
+        1321.872,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1330.224,
+        51.84,
+        1330.512,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1338.864,
+        51.84,
+        1339.152,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1347.504,
+        51.84,
+        1347.792,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1356.144,
+        51.84,
+        1356.432,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1364.784,
+        51.84,
+        1365.072,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1373.424,
+        51.84,
+        1373.712,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1382.064,
+        51.84,
+        1382.352,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1390.704,
+        51.84,
+        1390.992,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1399.344,
+        51.84,
+        1399.632,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1407.984,
+        51.84,
+        1408.272,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1416.624,
+        51.84,
+        1416.912,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1425.264,
+        51.84,
+        1425.552,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1433.904,
+        51.84,
+        1434.192,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1442.544,
+        51.84,
+        1442.832,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1451.184,
+        51.84,
+        1451.472,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1459.824,
+        51.84,
+        1460.112,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1468.464,
+        51.84,
+        1468.752,
+        846.72
+       ],
+       "layer": "M7"
+      },
+      {
+       "bbox_um": [
+        1477.104,
+        51.84,
+        1477.392,
+        846.72
+       ],
+       "layer": "M7"
+      }
+     ],
+     "instances_on_island": 1,
+     "island": 0,
+     "layers": {
+      "M6": 364,
+      "M7": 92
+     },
+     "macro_instances": [
+      {
+       "inst": "u_bound.u_ucie_rom",
+       "master": "ot_qkvd_ucie_x64_phy"
+      }
+     ],
+     "net": "VSS",
+     "shapes": 456
+    }
+   ],
+   "errors": [],
+   "image": "openroad/orfs:latest",
+   "instances": 5495998,
+   "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/stage1_bf_20261208_231216/pg_connectivity/pg_check.log",
+   "macros": 6,
+   "macros_without_supply_pin": 0,
+   "nets": {
+    "VDD": {
+     "bterms": 1,
+     "iterms": 5495997,
+     "psm": {
+      "mode": "bterm",
+      "msg": "1",
+      "rc": 0
+     },
+     "sshapes": 2822946,
+     "type": "POWER"
+    },
+    "VDDPHY": {
+     "bterms": 1,
+     "iterms": 1,
+     "psm": {
+      "mode": "bterm",
+      "msg": "1",
+      "rc": 0
+     },
+     "sshapes": 17559,
+     "type": "POWER"
+    },
+    "VSS": {
+     "bterms": 1,
+     "iterms": 5495998,
+     "psm": {
+      "error_file": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/stage1_bf_20261208_231216/pg_connectivity/psm_VSS.err",
+      "error_file_violations": 457,
+      "mode": "bterm",
+      "msg": "PSM-0069",
+      "rc": 1
+     },
+     "sshapes": 2842477,
+     "type": "GROUND"
+    }
+   },
+   "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/run/results/asap7/dp_kv3_sys_c/base/6_final.odb",
+   "odb_sha256": "0d591c5c3aaf364f2d8cdafc91d7e27f7b48efdad8dbb8b92741c6eff134672e",
+   "open_after": 0,
+   "open_before_global_connect": 0,
+   "open_by_master": {},
+   "open_macro_supply_iterms": 0,
+   "open_stdcell_supply_iterms": 0,
+   "rc": 0,
+   "reason": "die_obligation_unproven: 1 terminal-carrying supply island(s): no die-level evidence (/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/p",
+   "schema": "opentallas.pg_connectivity.v1",
+   "supply_iterms_connected_by_signoff": 0,
+   "tcl_reasons": [
+    "psm_VSS_unconnected"
+   ],
+   "tcl_verdict": "FAIL",
+   "unconnected_instance_messages": 1,
+   "unconnected_instances": [
+    "u_bound.u_ucie_rom/VSS at (1080.108um, 449.088um)"
+   ],
+   "unconnected_node_messages": 456,
+   "unconnected_nodes": [
+    "Unconnected shape on net VSS at (690.864um, 53.664um) - (1477.392um, 53.952um), layer: M6.",
+    "Unconnected shape on net VSS at (690.864um, 57.984um) - (1477.392um, 58.272um), layer: M6.",
+    "Unconnected shape on net VSS at (690.864um, 839.904um) - (1477.392um, 840.192um), layer: M6.",
+    "Unconnected shape on net VSS at (690.864um, 844.224um) - (1477.392um, 844.512um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 62.304um) - (1468.408um, 62.592um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 66.624um) - (1468.408um, 66.912um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 70.944um) - (1468.408um, 71.232um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 75.264um) - (1468.408um, 75.552um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 79.584um) - (1468.408um, 79.872um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 83.904um) - (1468.408um, 84.192um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 88.224um) - (1468.408um, 88.512um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 92.544um) - (1468.408um, 92.832um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 96.864um) - (1468.408um, 97.152um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 101.184um) - (1468.408um, 101.472um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 105.504um) - (1468.408um, 105.792um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 109.824um) - (1468.408um, 110.112um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 114.144um) - (1468.408um, 114.432um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 118.464um) - (1468.408um, 118.752um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 122.784um) - (1468.408um, 123.072um), layer: M6.",
+    "Unconnected shape on net VSS at (691.808um, 127.104um) - (1468.408um, 127.392um), layer: M6."
+   ],
+   "verdict": "FAIL",
+   "wall_s": 4559.5
+  },
+  "route_layer": {
+   "allowed_above": [
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+   ],
+   "max_routing_layer": "M8",
+   "verdict": "PASS",
+   "wire_layers": {
+    "M1": 263776,
+    "M2": 263776,
+    "M3": 239951,
+    "M4": 98539,
+    "M5": 52201,
+    "M6": 29426,
+    "M7": 12047,
+    "M8": 6116
+   }
+  },
+  "short_scan": {
+   "first": [],
+   "fixed_wired": 0,
+   "image": "openroad/orfs:latest",
+   "layers": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7"
+   ],
+   "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/stage1_bf_20261208_231216/short_scan/scan.log",
+   "nets_wired": 263776,
+   "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/run/results/asap7/dp_kv3_sys_c/base/6_final.odb",
+   "odb_sha256": "0d591c5c3aaf364f2d8cdafc91d7e27f7b48efdad8dbb8b92741c6eff134672e",
+   "pin_layers": [
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+   ],
+   "report_file": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/stage1_bf_20261208_231216/short_scan/short_scan.json",
+   "schema": "opentallas.signoff_short_scan.v1",
+   "scope": "net/net (signal and supply), every layer, database geometry",
+   "shapes": 191891591,
+   "short_pairs": 0,
+   "shorts": 0,
+   "tool": "/srv/opentallas-scratch3/claude/rt-data/552d78ee9ca0/tools/die_plan/odb_short_scan.py",
+   "tool_sha256": "4937d2d6fe5032972c34974206969a5870d9f0cdd1089e6722f90adf5420ced5",
+   "verdict": "PASS",
+   "wall_s": 585.5,
+   "wire_layers": {
+    "M1": 263776,
+    "M2": 263776,
+    "M3": 239951,
+    "M4": 98539,
+    "M5": 52201,
+    "M6": 29426,
+    "M7": 12047,
+    "M8": 6116
+   }
+  }
+ },
+ "generated": "2026-12-09T00:38:01+00:00",
+ "host": "mighty-parakeet",
+ "inputs": {
+  "base": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/run/results/asap7/dp_kv3_sys_c/base",
+  "design": "dp_kv3_sys_c",
+  "kit": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c",
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/run/results/asap7/dp_kv3_sys_c/base/6_final.odb",
+  "odb_sha256": "0d591c5c3aaf364f2d8cdafc91d7e27f7b48efdad8dbb8b92741c6eff134672e"
+ },
+ "name": "dp_kv3_sys_c",
+ "pg_connectivity": {
+  "blocking": false,
+  "die_obligation_binding": {
+   "block_type": "kv3_sys_c",
+   "plan_sha256": {
+    "7030554d91523ee7800009afdb57f3527cba257d46868e3bd2669ef56d15b179": "kit_plan.json"
+   }
+  },
+  "die_obligation_only": true,
+  "die_obligation_problems": [
+   "no die-level evidence (/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/p"
+  ],
+  "die_obligations": [
+   {
+    "bbox_um": [
+     690.864,
+     51.84,
+     1477.392,
+     846.72
+    ],
+    "boxes": [
+     {
+      "bbox_um": [
+       690.864,
+       51.84,
+       691.152,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       699.504,
+       51.84,
+       699.792,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       708.144,
+       51.84,
+       708.432,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       716.784,
+       51.84,
+       717.072,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       725.424,
+       51.84,
+       725.712,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       734.064,
+       51.84,
+       734.352,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       742.704,
+       51.84,
+       742.992,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       751.344,
+       51.84,
+       751.632,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       759.984,
+       51.84,
+       760.272,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       768.624,
+       51.84,
+       768.912,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       777.264,
+       51.84,
+       777.552,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       785.904,
+       51.84,
+       786.192,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       794.544,
+       51.84,
+       794.832,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       803.184,
+       51.84,
+       803.472,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       811.824,
+       51.84,
+       812.112,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       820.464,
+       51.84,
+       820.752,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       829.104,
+       51.84,
+       829.392,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       837.744,
+       51.84,
+       838.032,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       846.384,
+       51.84,
+       846.672,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       855.024,
+       51.84,
+       855.312,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       863.664,
+       51.84,
+       863.952,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       872.304,
+       51.84,
+       872.592,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       880.944,
+       51.84,
+       881.232,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       889.584,
+       51.84,
+       889.872,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       898.224,
+       51.84,
+       898.512,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       906.864,
+       51.84,
+       907.152,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       915.504,
+       51.84,
+       915.792,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       924.144,
+       51.84,
+       924.432,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       932.784,
+       51.84,
+       933.072,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       941.424,
+       51.84,
+       941.712,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       950.064,
+       51.84,
+       950.352,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       958.704,
+       51.84,
+       958.992,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       967.344,
+       51.84,
+       967.632,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       975.984,
+       51.84,
+       976.272,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       984.624,
+       51.84,
+       984.912,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       993.264,
+       51.84,
+       993.552,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1001.904,
+       51.84,
+       1002.192,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1010.544,
+       51.84,
+       1010.832,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1019.184,
+       51.84,
+       1019.472,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1027.824,
+       51.84,
+       1028.112,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1036.464,
+       51.84,
+       1036.752,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1045.104,
+       51.84,
+       1045.392,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1053.744,
+       51.84,
+       1054.032,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1062.384,
+       51.84,
+       1062.672,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1071.024,
+       51.84,
+       1071.312,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1079.664,
+       51.84,
+       1079.952,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1088.304,
+       51.84,
+       1088.592,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1096.944,
+       51.84,
+       1097.232,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1105.584,
+       51.84,
+       1105.872,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1114.224,
+       51.84,
+       1114.512,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1122.864,
+       51.84,
+       1123.152,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1131.504,
+       51.84,
+       1131.792,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1140.144,
+       51.84,
+       1140.432,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1148.784,
+       51.84,
+       1149.072,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1157.424,
+       51.84,
+       1157.712,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1166.064,
+       51.84,
+       1166.352,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1174.704,
+       51.84,
+       1174.992,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1183.344,
+       51.84,
+       1183.632,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1191.984,
+       51.84,
+       1192.272,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1200.624,
+       51.84,
+       1200.912,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1209.264,
+       51.84,
+       1209.552,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1217.904,
+       51.84,
+       1218.192,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1226.544,
+       51.84,
+       1226.832,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1235.184,
+       51.84,
+       1235.472,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1243.824,
+       51.84,
+       1244.112,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1252.464,
+       51.84,
+       1252.752,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1261.104,
+       51.84,
+       1261.392,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1269.744,
+       51.84,
+       1270.032,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1278.384,
+       51.84,
+       1278.672,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1287.024,
+       51.84,
+       1287.312,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1295.664,
+       51.84,
+       1295.952,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1304.304,
+       51.84,
+       1304.592,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1312.944,
+       51.84,
+       1313.232,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1321.584,
+       51.84,
+       1321.872,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1330.224,
+       51.84,
+       1330.512,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1338.864,
+       51.84,
+       1339.152,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1347.504,
+       51.84,
+       1347.792,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1356.144,
+       51.84,
+       1356.432,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1364.784,
+       51.84,
+       1365.072,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1373.424,
+       51.84,
+       1373.712,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1382.064,
+       51.84,
+       1382.352,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1390.704,
+       51.84,
+       1390.992,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1399.344,
+       51.84,
+       1399.632,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1407.984,
+       51.84,
+       1408.272,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1416.624,
+       51.84,
+       1416.912,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1425.264,
+       51.84,
+       1425.552,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1433.904,
+       51.84,
+       1434.192,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1442.544,
+       51.84,
+       1442.832,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1451.184,
+       51.84,
+       1451.472,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1459.824,
+       51.84,
+       1460.112,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1468.464,
+       51.84,
+       1468.752,
+       846.72
+      ],
+      "layer": "M7"
+     },
+     {
+      "bbox_um": [
+       1477.104,
+       51.84,
+       1477.392,
+       846.72
+      ],
+      "layer": "M7"
+     }
+    ],
+    "instances_on_island": 1,
+    "island": 0,
+    "layers": {
+     "M6": 364,
+     "M7": 92
+    },
+    "macro_instances": [
+     {
+      "inst": "u_bound.u_ucie_rom",
+      "master": "ot_qkvd_ucie_x64_phy"
+     }
+    ],
+    "net": "VSS",
+    "shapes": 456
+   }
+  ],
+  "errors": [],
+  "image": "openroad/orfs:latest",
+  "instances": 5495998,
+  "log": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/stage1_bf_20261208_231216/pg_connectivity/pg_check.log",
+  "macros": 6,
+  "macros_without_supply_pin": 0,
+  "nets": {
+   "VDD": {
+    "bterms": 1,
+    "iterms": 5495997,
+    "psm": {
+     "mode": "bterm",
+     "msg": "1",
+     "rc": 0
+    },
+    "sshapes": 2822946,
+    "type": "POWER"
+   },
+   "VDDPHY": {
+    "bterms": 1,
+    "iterms": 1,
+    "psm": {
+     "mode": "bterm",
+     "msg": "1",
+     "rc": 0
+    },
+    "sshapes": 17559,
+    "type": "POWER"
+   },
+   "VSS": {
+    "bterms": 1,
+    "iterms": 5495998,
+    "psm": {
+     "error_file": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/stage1_bf_20261208_231216/pg_connectivity/psm_VSS.err",
+     "error_file_violations": 457,
+     "mode": "bterm",
+     "msg": "PSM-0069",
+     "rc": 1
+    },
+    "sshapes": 2842477,
+    "type": "GROUND"
+   }
+  },
+  "odb": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/run/results/asap7/dp_kv3_sys_c/base/6_final.odb",
+  "odb_sha256": "0d591c5c3aaf364f2d8cdafc91d7e27f7b48efdad8dbb8b92741c6eff134672e",
+  "open_after": 0,
+  "open_before_global_connect": 0,
+  "open_by_master": {},
+  "open_macro_supply_iterms": 0,
+  "open_stdcell_supply_iterms": 0,
+  "rc": 0,
+  "reason": "die_obligation_unproven: 1 terminal-carrying supply island(s): no die-level evidence (/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/p",
+  "schema": "opentallas.pg_connectivity.v1",
+  "supply_iterms_connected_by_signoff": 0,
+  "tcl_reasons": [
+   "psm_VSS_unconnected"
+  ],
+  "tcl_verdict": "FAIL",
+  "unconnected_instance_messages": 1,
+  "unconnected_instances": [
+   "u_bound.u_ucie_rom/VSS at (1080.108um, 449.088um)"
+  ],
+  "unconnected_node_messages": 456,
+  "unconnected_nodes": [
+   "Unconnected shape on net VSS at (690.864um, 53.664um) - (1477.392um, 53.952um), layer: M6.",
+   "Unconnected shape on net VSS at (690.864um, 57.984um) - (1477.392um, 58.272um), layer: M6.",
+   "Unconnected shape on net VSS at (690.864um, 839.904um) - (1477.392um, 840.192um), layer: M6.",
+   "Unconnected shape on net VSS at (690.864um, 844.224um) - (1477.392um, 844.512um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 62.304um) - (1468.408um, 62.592um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 66.624um) - (1468.408um, 66.912um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 70.944um) - (1468.408um, 71.232um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 75.264um) - (1468.408um, 75.552um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 79.584um) - (1468.408um, 79.872um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 83.904um) - (1468.408um, 84.192um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 88.224um) - (1468.408um, 88.512um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 92.544um) - (1468.408um, 92.832um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 96.864um) - (1468.408um, 97.152um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 101.184um) - (1468.408um, 101.472um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 105.504um) - (1468.408um, 105.792um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 109.824um) - (1468.408um, 110.112um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 114.144um) - (1468.408um, 114.432um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 118.464um) - (1468.408um, 118.752um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 122.784um) - (1468.408um, 123.072um), layer: M6.",
+   "Unconnected shape on net VSS at (691.808um, 127.104um) - (1468.408um, 127.392um), layer: M6."
+  ],
+  "verdict": "FAIL",
+  "wall_s": 4559.5
+ },
+ "profile": "stage1",
+ "reasons": [
+  "pg_connectivity: FAIL die_obligation_unproven: 1 terminal-carrying supply island(s): no die-level evidence (/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave/qwen_kvsys/KV-A5t9-g6v6r3-c2100m-refloor-1204/private/KV-GATES/kv3_sys_c_1206215236/gen__s2r2/kv3_sys_c/p",
+  "stage 1 record: timing, LEC and merged DRC not run (stage 2 / 3)"
+ ],
+ "schema": "opentallas.signoff.v1",
+ "stage": 1,
+ "tier": "NOT-ROUTED",
+ "verdict": "NOT SIGNED"
+}
