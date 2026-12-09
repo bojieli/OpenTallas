@@ -6,7 +6,6 @@ QC	slw_su_c__cl92142dac	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad77
 QC	slw_su_c__cl19bb38ef	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad7728, db 94142708f76f) is MIF=0, parents need MIF=1 (this type contains it); QC-STAGE rebuilds
 HEAD	hd_lep0N_w	COORD 12-08: die-used record is stage 1 only (not signed); the signed record does not fit the die
 HEAD	hd_mesh_e	COORD 12-08: die-used record is stage 1 only (not signed)
-HEAD	hd_spn	COORD 12-09: signed record c0f91b08 does not fit the die; lifts when the record on 1bd3fd857837 signs (SIGN-QC-HEAD 7b926563b7dfc107). LIFT-ON-OK
 HEAD	hd_tile	COORD 12-08: database af7d64cb7bea has block metal in ~1,100 reserved die clock spots: not clean, not signed until HEAD-FIX's corrected spot check passes (older die-used 8b520bfc61 not signable either)
 KV	kv3_io_cor	COORD 12-08: signed record is 1278.72 wide, the assembly plan gP1c slot is 1494.72; delete this row when a gP1c-size record signs
 KV	kv3_io_cor_v1	COORD 12-08: signed record is 1278.72 wide, the assembly plan gP1c slot is 1494.72; delete this row when a gP1c-size record signs
