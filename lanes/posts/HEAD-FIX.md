@@ -60,3 +60,7 @@
 - 2026-12-09 13:30 PST [watch] hd_host_n example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_host_n_r rc=0 
 - 2026-12-09 13:31 PST [watch] hd_st_k5 example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_st_k5_r rc=0 
 - 2026-12-09 13:32 PST [watch] hd_st_str example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_st_str_r rc=0 
+- 2026-12-09 13:34 PST [watch] hd_st_n4 example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_st_n4_r rc=0 
+- 2026-12-09 13:35 PST [watch] watcher exit
+- 2026-12-09 13:35 PST [watch] hd_ctl_n example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_ctl_n_r rc=0 
+- 2026-12-09 13:40 PST [watch] watcher exit
