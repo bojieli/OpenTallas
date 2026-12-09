@@ -110915,3 +110915,4 @@ epyc9: ot-finisher.service
 epyc10: ot-finisher.service
 epyc13: ok
 epyc14: ot-finisher.service
+- 2026-12-09 01:26 PST KIT-WAVE [s81] -> S81 die owner (COORD): 2 event(s): col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67 route FAIL ROUTING (drt-nopath: drc 0 DRT-NOPATH net u_bound.u_ist_frame_int_o0_4/net141019: FAIL_route [ERROR DRT-0255] Maze Route cannot find path of net u_bound.u_ist_frame_int_) job dd04a2d655f9; col_h9_r0_p6__t1__pvea45abf3 STAGE-1 ROUTED (not signed off; timing is stage 2) job 7e724df2573d
