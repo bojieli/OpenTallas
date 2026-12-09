@@ -598,6 +598,10 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
         stats["macro_pin_landing"] = dict(judge_landings(landings, landed), macro_masters=len(seen["masters"]),
                                           suspect_masters=len(seen["suspect_masters"]), macro_connections=seen["connections"])
     stats["wire_layers"] = {k: n for k, n in sorted(wire_layers.items()) if k.startswith("M")}
+    try:                                                   # the M4 / M5 spacing table the database really carries (PRL rule: 25 vs stock 24)
+        stats["spacing_table"] = {n: db.getTech().findLayer(n).findV55Spacing(24, 20) for n in ("M4", "M5")}
+    except Exception:  # noqa: BLE001 - not measured is recorded as absent, never as stock or as PRL
+        stats["spacing_table"] = None
     stats["tech_top"] = max((int(x.getName()[1:]) for x in db.getTech().getLayers() if re.fullmatch(r"M[0-9]+", x.getName())), default=0)
     stats["tech_pitch_nm"] = {n: int(round(db.getTech().findLayer(n).getPitch() * 1000 / block.getDefUnits()))
                               for n in ("M10", "M11") if db.getTech().findLayer(n) is not None}

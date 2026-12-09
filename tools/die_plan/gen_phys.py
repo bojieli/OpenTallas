@@ -10904,6 +10904,8 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)
         hook_manifest.write(kd, Path(__file__).resolve().parent)
+    import kit_hooks_check                                 # SILENT-SKIP 12-08: ORFS skips a missing *_TCL hook file without a word
+    kit_hooks_check.assert_complete(kd)
     return kd
 
 

@@ -163,6 +163,20 @@ def drc_truth_gate(rec):
     return False, "absolute DRC count: " + str(t.get("count_rule") or t.get("error") or "not measured")
 
 
+def kit_hooks_gate(rec):
+    """SILENT-SKIP 12-08: -> (ok, note).  A record without a checks.kit_hooks section (older) is unchanged.  A kit that needs the PRL
+    spacing hook but whose database carries the stock table (or whose table was not measured) is not ROUTED+DRC; tier ROUTED is unaffected."""
+    h = ((rec or {}).get("checks") or {}).get("kit_hooks")
+    if not isinstance(h, dict):
+        return True, None
+    if h.get("prl_ok") is True and not h.get("missing"):
+        return True, None
+    why = ("required hook file(s) missing: %s" % ", ".join(h["missing"][:3])) if h.get("missing") else \
+        ("PRL spacing rule not in the database (M4/M5 w24 prl20 = %s)" % (h.get("spacing_table_w24_prl20"),)) if h.get("prl_required") else \
+        str(h.get("error") or "kit hooks not verified")
+    return False, "kit hooks: " + why
+
+
 def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=None, merged=None):
     """-> dict(tier, reason, + columns).  rec: signoff record dict or None; row: INDEX row dict (die, element, record, sha256, status).
     clean: the counter already credits this row.  Pure: no file access."""
@@ -189,6 +203,9 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
         return done(("signed off by the counter; not ROUTED: " if clean else "") + why)
     out["routed"] = True
     truth_ok, truth_note = drc_truth_gate(rec)
+    hook_ok, hook_note = kit_hooks_gate(rec)
+    if not hook_ok:
+        truth_ok, truth_note = False, hook_note
     out["routed_drc"] = ev["drc_router"] == 0 and truth_ok
     out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
     return done("routed export, hash-bound, router DRC %s recorded, short scan 0, powered" % ev["drc_router"]

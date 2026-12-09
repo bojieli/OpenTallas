@@ -142,6 +142,32 @@ class DeriveFlowTag(unittest.TestCase):
             d = self.S.derive_flow_tag(None, r / "tools" / "die_plan")
             self.assertEqual((d["src_commit"], d["flow_tag"]), (sha, ""))
 
+    def test_an_older_tag_that_carries_this_signoff_py_is_found_by_blob_id_without_reading_any_blob(self):
+        """PUSH-SPEED 12-09: the tag loop compares git blob ids (one cat-file --batch-check), never `git show` per tag"""
+        with tempfile.TemporaryDirectory() as td:
+            r = Path(td) / "repo"
+            (r / "tools" / "die_plan").mkdir(parents=True)
+            g = lambda *x: subprocess.run(["git", "-C", str(r)] + list(x), check=True, capture_output=True,
+                                          env=dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t"))
+            g("init", "-q")
+            f = r / "tools" / "die_plan" / "signoff.py"
+            f.write_bytes(Path(self.S.__file__).read_bytes())          # byte-identical to the running tool
+            g("add", "-A"); g("commit", "-q", "-m", "c1"); g("tag", "flow-20261101-aa-kv")
+            f.write_text("x = 2\n")                                    # an unrelated, newer tag carries other bytes
+            g("add", "-A"); g("commit", "-q", "-m", "c2"); g("tag", "flow-20261105-bb-kv")
+            (r / "other.txt").write_text("o")
+            g("add", "-A"); g("commit", "-q", "-m", "c3")
+            sha = subprocess.run(["git", "-C", str(r), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+            real = subprocess.run
+            seen = []
+            def spy(cmd, *a, **k):
+                seen.append(list(cmd))
+                return real(cmd, *a, **k)
+            with unittest.mock.patch.object(self.S.subprocess, "run", spy):
+                d = self.S.derive_flow_tag(None, r / "tools" / "die_plan")
+            self.assertEqual((d["src_commit"], d["flow_tag"]), (sha, "flow-20261101-aa-kv"))
+            self.assertFalse([c for c in seen if "show" in c], seen)
+
     def test_nothing_found_warns_and_stamps_unresolved(self):
         with tempfile.TemporaryDirectory() as td:
             with unittest.mock.patch.object(self.S, "_git", return_value=""), \

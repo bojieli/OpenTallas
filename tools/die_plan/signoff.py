@@ -415,7 +415,7 @@ SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualifi
                   "netlist_alias_check.py", "fwd_pad_check.py",
                   "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
                   "route_prehook.py",
-                  "drc_truth.py", "drc_truth_geo.py", "drc_truth_def.py",
+                  "drc_truth.py", "drc_truth_geo.py", "drc_truth_def.py", "kit_hooks_check.py",
                   # 12-07: MANDATORY in every kit copy (the stage-1 record cannot be written without the PG checker; 62 of 92 column kits
                   # lacked it and their routed databases came out NOT-ROUTED "No module named pg_connectivity")
                   "pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp",
@@ -2963,12 +2963,12 @@ def short_scan_result(report, rc, **info):
     if bad:
         return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="FAIL", shorts=n, reason=bad, wire_layers=stats.get("wire_layers"),
                     shapes=report.get("shapes"), nets_wired=stats.get("wired"), die_pads=stats.get("die_pads"),
-                    tech_top=stats.get("tech_top"), macro_pin_landing=stats.get("macro_pin_landing"))
+                    tech_top=stats.get("tech_top"), macro_pin_landing=stats.get("macro_pin_landing"), spacing_table=stats.get("spacing_table"))
     return dict(info, schema=SHORT_SCAN_SCHEMA, verdict="PASS" if n == 0 else "FAIL", shorts=n, block_pin_shapes=stats.get("block_pin_shapes"),
                 die_um=stats.get("die_um"),
                 short_pairs=report.get("short_pairs"), shapes=report.get("shapes"), nets_wired=stats.get("wired"),
                 fixed_wired=stats.get("fixed_wired"), layers=sorted(report.get("per_layer") or {}),
-                macro_pin_landing=stats.get("macro_pin_landing"), die_pads=stats.get("die_pads"), tech_top=stats.get("tech_top"),
+                macro_pin_landing=stats.get("macro_pin_landing"), die_pads=stats.get("die_pads"), tech_top=stats.get("tech_top"), spacing_table=stats.get("spacing_table"),
                 wire_layers=stats.get("wire_layers"), pin_layers=stats.get("pin_layers"),
                 first=[dict(layer=x["layer"], a=x["a"], b=x["b"], bbox_um=x["bbox_um"]) for x in sites[:20]])
 
@@ -4095,11 +4095,17 @@ def derive_flow_tag(kit, here=None):
         tags = sorted(t for t in _git(repo, "tag", "--points-at", full).split() if FLOW_TAG_RE.match(t))
         if tags:
             return dict(src_commit=full, flow_tag=tags[-1], basis=f"{basis}; tag on commit")
-        mine = hashlib.sha256(Path(__file__).resolve().read_bytes()).hexdigest()
-        for t in sorted((t for t in _git(repo, "tag", "-l", "flow-*").split() if FLOW_TAG_RE.match(t)), reverse=True):
-            blob = subprocess.run(["git", "-C", repo, "show", f"{t}:tools/die_plan/signoff.py"], capture_output=True).stdout
-            if blob and hashlib.sha256(blob).hexdigest() == mine:
-                return dict(src_commit=full, flow_tag=t, basis=f"{basis}; {t} carries this signoff.py")
+        # PUSH-SPEED 12-09: compare git BLOB ids, not contents.  `git show tag:path` per tag fetched every missing blob of a partial
+        # clone from the remote one by one (about 9,000 tags: a sign-off start or a test run took hours); the blob id of a tag's
+        # file is in its tree, which a partial clone has, and equals the id of the same bytes (git hash-object).
+        mine = _git(repo, "hash-object", str(Path(__file__).resolve()))
+        tags = sorted((t for t in _git(repo, "tag", "-l", "flow-*").split() if FLOW_TAG_RE.match(t)), reverse=True)
+        if mine and tags:
+            spec = "".join(f"{t}:tools/die_plan/signoff.py\n" for t in tags)
+            got = subprocess.run(["git", "-C", repo, "cat-file", "--batch-check=%(objectname)"], input=spec, capture_output=True, text=True).stdout.split("\n")
+            for t, oid in zip(tags, got):
+                if oid == mine:
+                    return dict(src_commit=full, flow_tag=t, basis=f"{basis}; {t} carries this signoff.py")
         return dict(src_commit=full, flow_tag="", basis=basis)
     if shas:
         return dict(src_commit="", flow_tag="", basis=shas[0][1])
@@ -4372,6 +4378,11 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
     rl = route_layer_check(disc.get("kit"), ss)
     if rl["verdict"] == "FAIL":
         why.append(f"route_layer: FAIL {rl['reason']}")
+    try:                                                   # SILENT-SKIP 12-08: which hooks the kit names, and the spacing table the database carries
+        import kit_hooks_check as _KH
+        hooks = _KH.record(disc.get("kit"), (ss or {}).get("spacing_table")) if disc.get("kit") else None
+    except Exception as exc:  # noqa: BLE001 - not recorded is not "ok": routed_tier reads a missing section as unchanged, an error as withheld
+        hooks = dict(error="%s: %s" % (type(exc).__name__, str(exc)[:160]), prl_ok=False)
     truth = drc_truth_check(disc, sha, image, docker, default_on=not prior)
     if truth is not None:
         import drc_truth as _DT
@@ -4388,6 +4399,7 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
                checks=dict(drc=dict(count=drc, source=src, verdict="INFO"), short_scan=ss, pg_connectivity=pgc,
                            **({} if m9["verdict"] == "NA" else {"m9_reservation": m9}),
                            **({} if rl["verdict"] == "NA" else {"route_layer": rl}), **({"die_bays": bays} if bays else {}),
+                           **({"kit_hooks": hooks} if hooks else {}),
                            **({"drc_truth": {k: v for k, v in truth.items() if k != "real_first"} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
