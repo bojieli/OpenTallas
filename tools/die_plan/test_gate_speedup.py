@@ -82,13 +82,16 @@ def test_publish_static_blocks_the_seeded_defect(tmp_path, mut):
 
 
 # ------------------------------------------------------------------ report-only vs blocking
-def test_report_only_findings_are_demoted():
+def test_report_only_findings_are_demoted(monkeypatch):
+    monkeypatch.delenv("OT_LATENCY_STRICT", raising=False)
     lines = ["FAIL RSTREACH t: reach", "FAIL ROWS-NO-PROOF rows", "FAIL ABSPATH-OUTSIDE x", "FAIL R8STALE lane", "FAIL DEPTH-UNCHECKED d",
-             "FAIL INOUTLINE t", "FAIL TOOLSTALE f", "FAIL RESET-RECEIPT-UNCHECKED x"]
+             "FAIL INOUTLINE t", "FAIL TOOLSTALE f", "FAIL RESET-RECEIPT-UNCHECKED x",
+             "FAIL ISTPRICE lane dn", "FAIL ISTCYC lane", "FAIL FIXEDCYC lane"]
     assert all(x.startswith("WARN REPORT-ONLY ") for x in GP.demote(lines))
 
 
-def test_blocking_findings_stay_fail():
+def test_blocking_findings_stay_fail(monkeypatch):
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")
     lines = ["FAIL ISTPRICE lane dn", "FAIL ISTCYC lane", "FAIL FIXEDCYC lane", "FAIL ROWSINK x", "FAIL MODULES m", "FAIL SEATMATCH s",
              "FAIL GENDRY t", "FAIL GENDRY-SKIPPED 1", "FAIL LANDREMAP t", "FAIL DERIVEDNAME t", "FAIL ENTRYFOOT t", "FAIL TAPNAME t",
              "FAIL TAPOFF-MISSING t", "FAIL RESETPUB t", "FAIL SCHEMA-INVALID p", "FAIL INPUT-MISSING f", "FAIL PRE-INPUT-STOP 1",
@@ -106,6 +109,7 @@ def test_every_report_only_class_is_a_known_class_or_token():
 
 
 def test_block_tier_does_not_run_the_report_classes(monkeypatch):
+    monkeypatch.setenv("OT_LATENCY_STRICT", "1")
     seen = {}
 
     def fake(tree, plan, sidecar, asbuilt, compose_tree, baseline, proofs, rows_files, skip, *a, **k):
