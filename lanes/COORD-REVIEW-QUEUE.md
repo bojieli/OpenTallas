@@ -112215,3 +112215,4 @@ epyc14: ft-s2q-hd_host_e.service
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs_w__t1 4_1_cts stage 27.6 h job 33.0 h: no new meaningful log line for 17.6 h; last: STAGE1-FAST skip tap_balance.tcl t=1796771713
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t1 4_1_cts stage 23.6 h job 29.8 h: no new meaningful log line for 19.8 h; last: STAGE1-FAST skip tap_balance.tcl t=1796763954
   NO-PROGRESS epyc8 dsdv_slice_lepw_mus_C__t1 3_5_place_dp stage 13.0 h job 15.3 h: no new meaningful log line for 12.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-09 08:52 PST DRIFT [MERGE-QUEUE -> COORD; cc ADMIT-TUNE-1, KIT-OPS-5] live tree differs from its recorded main sha (1 new): intel3: rt/current b6b4abe29875 != hub cf1b2f851eb5. Any live fix must land as a branch + COORD APPROVED; the merge queue lands it and ot-tools-sync deploys it.
