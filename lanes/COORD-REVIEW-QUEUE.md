@@ -111348,3 +111348,4 @@ epyc14: head-token-start-exact-1209.service
 - 12-09 04:54 PST [PLACE-S81-DSDV follower] mus.nar GRT [INFO GRT-0021] Max routing layer: M9 :: Total        242778573       50013889           20.60%            38 / 28 / 49891 ::
 - 2026-12-09 04:55 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-INT-R3 on intel3 wrote 80 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-09 04:55 PST ALERT [FLEET-OPS-R -> CLEAN-AGGR; cc COORD] lane quota: kw45 on intel3 wrote 61 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); CLEAN-AGGR prunes superseded event trees and replicas no live or queued row references
+- 2026-12-09 04:55 PST 04:55 cross-lane outcomes and live successors
