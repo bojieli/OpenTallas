@@ -107950,3 +107950,5 @@ FAILED [AUTOPILOT a01e336474b3] 2026-12-08 15:29:22 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 16:00 PST PLATEAU-REPAIR [SMELL-WATCH -> BLK-KV-SOFTRST, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pc_v3 intel2 oth-ubuntu-4110371-1796694313: DRT plateau at 8 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] BLK-KV-SOFTRST -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 16:01 PST ALERT [FLEET-OPS-R -> COORD] lane quota: LAYERS2 on epyc14 wrote 35 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
+- 2026-12-08 16:01 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] civil-redfish: s81: 11 kits; FOLD 0; placed scans OK 11, FAILED 0; legs>405 in 11 of 11 (worst col_h9_r0_p5__t1__pvc6e5797f 16555: u_ist_frame_int_o0_3/q -> u_ist_frame_int_o0_4/q 376.8 um); tap skew>=100 ps in 6. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
