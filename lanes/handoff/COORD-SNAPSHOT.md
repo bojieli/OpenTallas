@@ -1,4 +1,4 @@
-# COORD snapshot 2026-12-08 20:00 PST
+# COORD snapshot 2026-12-08 20:15 PST
 
 Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM). It is the freshest COORD state if Claude stops on a limit. Read it right after ~/coord/CODEX-HANDOFF.md (the hand-written method and lane table) and ~/coord/lanes/handoff/<LANE>.md (each lane's own state). Facts only; the queue is the source.
 
@@ -24,21 +24,24 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 ## Lane handoff files (age) and last queue post
 
 ## Live lanes (queue posts + LANE-STATUS + agent_ids)
-- LANE-STATUS rows 216; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 58 live
-- s81 agent ? last post 2026-12-08 19:58 KIT-WAVE
+- LANE-STATUS rows 216; agent_ids.tsv 132 (lists many old lanes, so liveness here = posted in the last 3 h and not stood-down): 57 live
+- TABLE-AUTO agent ? last post 2026-12-08 20:12 STATE
+- QC-SIGNFIX agent ? last post 2026-12-08 20:12 DIED
+- s81 agent ? last post 2026-12-08 20:09 KIT-WAVE
+- qwen_compute agent ? last post 2026-12-08 20:09 KIT-WAVE
+- MERGE-QUEUE-1 agent ? last post 2026-12-08 20:07 STATE
+- SMELL-WATCH agent ? last post 2026-12-08 20:03 SMELL
+- NOPROG-WATCHDOG agent ? last post 2026-12-08 20:00 STATE
+- AUTO-CLEAN agent ? last post 2026-12-08 20:00 ALERT
+- DIE-S81-KV agent ? last post 2026-12-08 19:59 S81-V5-BIND
 - KV-PV agent ? last post 2026-12-08 19:56 FAIL
 - FLEET-OPS-R agent ? last post 2026-12-08 19:53 ALERT
 - NOPROG-FIX-1115 agent ? last post 2026-12-08 19:52 STATE
 - QC-PLACE agent ? last post 2026-12-08 19:51 DIED
 - KV-AREA agent ? last post 2026-12-08 19:48 DIED
-- QC-SIGNFIX agent ? last post 2026-12-08 19:48 DIED
-- SMELL-WATCH agent ? last post 2026-12-08 19:46 SMELL
-- AUTO-CLEAN agent ? last post 2026-12-08 19:45 ALERT
 - kw43-wave-1109n agent ? last post 2026-12-08 19:41 DIED
-- qwen_compute agent ? last post 2026-12-08 19:37 KIT-WAVE
 - TOKEN agent ? last post 2026-12-08 19:37 RESULT
 - PLACE-S81-SVC agent ? last post 2026-12-08 19:35 DIED
-- NOPROG-WATCHDOG agent ? last post 2026-12-08 19:30 STATE
 - ac2watch, agent ? last post 2026-12-08 19:22 WATCH
 - REPEAT-STOP agent ? last post 2026-12-08 19:22 NEEDS-ACTION
 - AUTO-CLOSE agent ? last post 2026-12-08 19:17 RESULT
@@ -46,10 +49,8 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - VIEW-CANARY agent ? last post 2026-12-08 19:17 ALERT
 - COL-CREDIT agent ? last post 2026-12-08 19:13 DIED
 - DIE-S1-OTHERS agent ? last post 2026-12-08 19:13 DIED
-- TABLE-AUTO agent ? last post 2026-12-08 19:12 STATE
 - LAYERS2 agent ? last post 2026-12-08 19:11 DIED
 - QC-STAGE agent ? last post 2026-12-08 19:10 RELEASE
-- MERGE-QUEUE-1 agent ? last post 2026-12-08 19:07 STATE
 - PLACE-QC agent ? last post 2026-12-08 19:05 DIED
 - EQUIV-HEADQC agent ? last post 2026-12-08 19:04 INTERIM
 - PLATEAU-ACT agent ? last post 2026-12-08 19:01 PLATEAU-ACT
@@ -62,7 +63,6 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - AUTOPILOT agent ? last post 2026-12-08 18:36 NEEDS-ACTION
 - qwen_kvsys agent ? last post 2026-12-08 18:36 KIT-WAVE
 - CORE-DEFINES2 agent ? last post 2026-12-08 18:35 RESULT
-- DIE-S81-KV agent ? last post 2026-12-08 18:33 PV-PAIR-CLOCK
 - MERGE-QUEUE agent ? last post 2026-12-08 18:30 STATE
 - DIE-S81-KV, agent ? last post 2026-12-08 18:22 R26-COMPOSE
 - FLEET-TRIAGE agent ? last post 2026-12-08 18:19 DIED
@@ -82,16 +82,15 @@ Generated every 15 min by ~/coord/bin/coord_snapshot.py (cron on intel2, no LLM)
 - KV-AREA-C1 agent ? last post 2026-12-08 17:38 INTAKE-CORRECTION
 - mq-gate agent ? last post 2026-12-08 17:22 DIED
 - COL-FP agent ? last post 2026-12-08 17:17 RESULT
-- SVC2 agent ? last post 2026-12-08 17:02 RESULT
 
 ## Per-die plan shas and gate states (RELEASE_TREE.md die clock / plan rows)
 - [ ] S81.CLK Die clock 12.25 · S81 / DIE-S81-65 · PASS (kits pending) · plan dd2cd280def6 approved 10-31 21:4x: clock-tree GRT0, TT +49.70, CA 0/2330 (older pass counts, OWNER); retained FF +10.75 on 65420 pairs; remaining real-view hold pairs measured as kit
 
 ## Failure breakdown (tools/failure_breakdown.py)
-## FAILURES · unsigned cores and types by class (auto, 2026-12-08 20:00 PST)
-count_hourly (row 2026-12-08 19:05): signed any plan 631 | current plan 490 | deferred re-sign 21 (head 3, kv 3, qc 10, s81 5) | retired-plan 120 (kv 15, qc 74, s81 31)
+## FAILURES · unsigned cores and types by class (auto, 2026-12-08 20:15 PST)
+count_hourly (row 2026-12-08 20:05): signed any plan 632 | current plan 492 | deferred re-sign 20 (head 3, kv 2, qc 10, s81 5) | retired-plan 120 (kv 15, qc 74, s81 31)
 - [ ] FAIL.S81.CORES 70/72 signed · open: no kit-wave row 2 (dsdv_eng_rr_h0, dsdv_svc_sx_hrow)
-- [ ] FAIL.S81.TYPES 46/402 signed · kit rows: held by die owner (plan event pending) 129 (col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f, +128) · timing after route 99 (col_h10_r1__t1__cl95b37463__pv0713a75a, +98) · running 46 · other flow error 35 (col_h10_r1__t1__cl95b37463__pv6a7ae122, +34) · cancell
+- [ ] FAIL.S81.TYPES 46/402 signed · kit rows: held by die owner (plan event pending) 130 (col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f, +129) · timing after route 99 (col_h10_r1__t1__cl95b37463__pv0713a75a, +98) · running 45 · other flow error 35 (col_h10_r1__t1__cl95b37463__pv6a7ae122, +34) · cancell
 - [ ] FAIL.HEAD.CORES 5/5 signed · open: none
 - [ ] FAIL.HEAD.TYPES 22/27 signed · kit rows: running (lint advisory) 3 (hd_lep0N, +2) · other flow error 1 (hd_mesh_e)
 - [ ] FAIL.QC.CORES 67/69 signed · open: no kit-wave row 2 (qfd_dv_s5_ctl_repair4_leaf, qfd_dv_s8_crh_rp1)
@@ -103,66 +102,53 @@ count_hourly (row 2026-12-08 19:05): signed any plan 631 | current plan 490 | de
 ### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 8 current-event (+1 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
 - [ ] STALE.S81 6 (cores 1, types 5) · by owner: S81-INT-R3 5, S81-CORES 1
   - core dsdv_eng_rr_h0 · no kit-wave row · owner S81-CORES
-  - type slice_station__t27 · CANCELLED geom QUEUE-CANCELLED @ 2026-12-06 01:09 (66.9h) · owner S81-INT-R3
-  - type slice_station__t43 · CANCELLED geom QUEUE-CANCELLED @ 2026-12-06 01:19 (66.7h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t6_rs · FAIL route ROUTING @ 2026-12-07 01:43 (42.3h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_pvso_entry__t1_rs · FAIL place FLOW @ 2026-12-07 06:35 (37.4h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t5_att · FAIL src_manifest UNCLASSIFIED @ 2026-12-07 17:52 (26.1h) · owner S81-INT-R3
+  - type slice_station__t27 · CANCELLED geom QUEUE-CANCELLED @ 2026-12-06 01:09 (67.1h) · owner S81-INT-R3
+  - type slice_station__t43 · CANCELLED geom QUEUE-CANCELLED @ 2026-12-06 01:19 (66.9h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t6_rs · FAIL route ROUTING @ 2026-12-07 01:43 (42.5h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_pvso_entry__t1_rs · FAIL place FLOW @ 2026-12-07 06:35 (37.7h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t5_att · FAIL src_manifest UNCLASSIFIED @ 2026-12-07 17:52 (26.4h) · owner S81-INT-R3
 - [ ] STALE.HEAD 2 (cores 0, types 2) · by owner: NOPROG-TABLE 1, unowned 1
-  - type hd_spn · CANCELLED geom SUPERSEDED @ 2026-12-05 18:21 (73.7h) · owner NOPROG-TABLE
-  - type hd_mesh_e · ROUTED stage2 @ 2026-12-06 15:56 (52.1h) · owner unowned
+  - type hd_spn · CANCELLED geom SUPERSEDED @ 2026-12-05 18:21 (73.9h) · owner NOPROG-TABLE
+  - type hd_mesh_e · ROUTED stage2 @ 2026-12-06 15:56 (52.3h) · owner unowned
 - [ ] STALE.QC 1 (cores 1, types 0) · by owner: QC-PLAN 1
   - core qfd_dv_s8_crh_rp1 · no kit-wave row · owner QC-PLAN
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
 - TOOLS-LAG qwen_compute 782 commits / missing none
 - TOOLS-LAG qwen_kvsys 717 commits / missing none
 - TOOLS-LAG s81 1326 commits / missing none
-- TOOLS-LAG s81_head 1 commits / missing none
+- TOOLS-LAG s81_head 0 commits / missing none
 ### TAP-INSERTION · measured per-tap insertion after CTS (advisory)
 - TAP-INSERTION qwen_compute: 990 taps in 7 types, 5 over 1650 sinks; insertion max 457 ps (p50 273, p90 320), skew max 217 ps; oversized taps: ins max 309 ps, skew max 53 ps
 - TAP-INSERTION qwen_kvsys: 464 taps in 3 types, 10 over 1650 sinks; insertion max 589 ps (p50 257, p90 268), skew max 186 ps; oversized taps: ins max 324 ps, skew max 49 ps
-- TAP-INSERTION s81: 20272 taps in 200 types, 178 over 1650 sinks; insertion max 675 ps (p50 456, p90 468), skew max 232 ps; oversized taps: ins max 652 ps, skew max 213 ps
+- TAP-INSERTION s81: 20182 taps in 199 types, 178 over 1650 sinks; insertion max 675 ps (p50 456, p90 468), skew max 232 ps; oversized taps: ins max 652 ps, skew max 213 ps
 - TAP-INSERTION s81_head: 85 taps in 3 types, 0 over 1650 sinks; insertion max 497 ps (p50 458, p90 468), skew max 108 ps; oversized taps: ins max - ps, skew max - ps
 
 ## Host load and disk (latest HOST-REPORT, this host df/uptime)
-    HOST-REPORT 2026-12-08 19:05 | tolera L95.23/112 units0 free621G | loved- L163.23/96 units53 free1688G | outgoi L178.41/96 units60 free1610G | renewe L155.31/96 units70 free2591G | civil- L166.11/96 units50 free2639G | mighty L21.88/96 units20 free3526G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
-    Filesystem      Size  Used Avail Use% Mounted on | /dev/nvme1n1p2  468G  365G   80G  82% /
-    20:00:27 up 45 days, 15:40, 269 users,  load average: 104.77, 104.69, 103.53
+    HOST-REPORT 2026-12-08 20:05 | tolera L112.34/112 units0 free684G | loved- L176.45/96 units45 free1684G | outgoi L188.75/96 units50 free1579G | renewe L154.44/96 units73 free2564G | civil- L157.13/96 units45 free2658G | mighty L30.11/96 units18 free3516G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+    Filesystem      Size  Used Avail Use% Mounted on | /dev/nvme1n1p2  468G  365G   80G  83% /
+    20:15:27 up 45 days, 15:55, 270 users,  load average: 93.38, 98.82, 102.02
 
 ## ot-run status
-    ot-run status: localhost admits 73 GB (avail 310, reserve 0, fresh 0, peak 710.3) load 104/112 run 45 threads 422/112 root 82% scratch 679 GB
+    ot-run status: localhost admits 28 GB (avail 241, reserve 0, fresh 0, peak 710.2) load 94/112 run 46 threads 442/112 root 83% scratch 683 GB
     epyc7 HELD (FLEET-DIEROUTE 2026-12-08 19:03: no NEW block job while the QC and HEAD die-route workers are placed (die route workers launch with OT_RUN_INCLUDE_H
     epyc8 HELD (FLEET-DIEROUTE 2026-12-08 19:03: no NEW block job while the QC and HEAD die-route workers are placed (die route workers launch with OT_RUN_INCLUDE_H
     epyc9 HELD (FLEET-DIEROUTE 2026-12-08 19:03: no NEW block job while the QC and HEAD die-route workers are placed (die route workers launch with OT_RUN_INCLUDE_H
     epyc10 HELD (FLEET-DIEROUTE 2026-12-08 19:03: no NEW block job while the QC and HEAD die-route workers are placed (die route workers launch with OT_RUN_INCLUDE_
     epyc13 HELD (FLEET-IO 2026-12-08 12:57: disk reads failing (3 MB/s vs 1.2 GB/s on same drive elsewhere): HOLD until COORD/owner decides on the server; do not li
     epyc14 HELD (FAIRSHARE-MEM 115 GB available, 320 GB held by paused jobs at 2026-12-08 19:15:59: no NEW job until 150 GB available and paused <= 420 GB (running 
-    intel3 admits 96 GB (avail 222, reserve 0, fresh 0, peak 204.8) load 201/112 run 42 threads 344/112 root 4% scratch 2148 GB
-    next 16-thread 32 GB job -> intel3
-    ot-run status: BLOCKED 3034 min - /home/ubuntu: 19:59 --disk 14 GB; epyc7: --dir is on the ROOT filesystem without an explicit root scratch exception; epyc8: --
+    intel3 admits 31 GB (avail 122, reserve 0, fresh 0, peak 209.4) load 201/112 run 46 threads 378/112 root 4% scratch 2119 GB
+    next 16-thread 32 GB job -> intel3 (would queue)
+    ot-run status: BLOCKED 3049 min - /home/ubuntu: 20:11 --disk 14 GB; epyc7: --dir is on the ROOT filesystem without an explicit root scratch exception; epyc8: --
 
 ## KIT-WAVE (autopilot log, last 6)
-    2026-12-08 19:55:59 PST AUTOPILOT: KIT-WAVE TOOLS-LAG qwen_compute 782 commits / missing none
-    2026-12-08 19:57:23 PST AUTOPILOT: KIT-WAVE PRIVATE-VISUAL-REVIEW {'GOOD': 0, 'BAD': 0, 'HELD': 0, 'NODATA': 4, 'RESUMED': 0}
-    2026-12-08 19:58:12 PST AUTOPILOT: KIT-WAVE TICK-PHASE retry_enqueue 132.7s (after 159 launch(es))
-    2026-12-08 19:58:22 PST AUTOPILOT: KIT-WAVE HOLD-AUDIT HELD-BUT-LAUNCHED=0 HOLD-LEAK=0 TERM-UNREACHABLE=0 TERM-VARIANT=0 HOLD-SUPERSEDED=0 HOLD-ZERO-MATCH=0 PROOF-HELD=0 PILOT-DEADLOCK=0
-    2026-12-08 19:59:06 PST AUTOPILOT: SUBMIT c32a9d05b037 s81/ot_s81sl_leaf__t62 intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t62/attempt_1
-    2026-12-08 19:59:13 PST AUTOPILOT: UNDER-USE HELD SKIP-HELD 110: hbm/* 3 [owner (die lane KIT-WAVE-3), 73.6 h, FLAGGED NO-OWNER+NO-ETA>24h]; hbm/q_b002 1 [owner (die lane KIT-WAVE-3), 73.6 h, FLAGGED 
+    2026-12-08 20:14:13 PST AUTOPILOT: KIT-WAVE REAP-DEAD SILENT s81|ot_s81sl_leaf__t8|b7f1566adeecd: unit active, no output for 376 min; alive: intel2:2225457,intel2:2225477,intel2:2229380; progressing (
+    2026-12-08 20:14:48 PST AUTOPILOT: KIT-WAVE SUBSTEP-1 epyc8: 9 sub-step ODBs, 0.3 GB removed in 2 terminal attempts (kit_wave_substep_prune.tsv)
+    2026-12-08 20:15:19 PST AUTOPILOT: KIT-WAVE SRC-INCOMPLETE epyc8 s81_head: package /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130: import bind_elab; import bind_position_bank
+    2026-12-08 20:15:19 PST AUTOPILOT: KIT-WAVE SRC-INCOMPLETE intel3 s81_head: package /srv/opentallas-scratch2/claude/kw45/snap_s81_head/s81_head_r18w14a_1130: import bind_elab; import bind_position_ban
+    2026-12-08 20:15:21 PST AUTOPILOT: KIT-WAVE ITEM-SYNC qwen_kvsys/kv3_pv_v2e: local bind recovery on epyc14 unavailable: no complete local bind path index
+    2026-12-08 20:15:23 PST AUTOPILOT: KIT-WAVE ITEM-SYNC qwen_kvsys/kv3_pv_v2e: /srv/opentallas-scratch2/claude/kv-int-r4/c2/rx_local_1130/c2live_1130/fullbind/_postbind/out epyc10->epyc14 rc=2 (item inp
 
 ## Last 60 queue posts (cut to 420 chars; full text in the queue)
-- 2026-12-08 19:09 PST DIED [KV-AREA] ot-run oth-ubuntu-1561748-1796783843 on outgoing-giraffe: rc=1 after 1923 s, ended 03:09:09, log /srv/opentallas-scratch2/claude/KV-AREA/gateC5/exbind/run.log, cmd: --die --mem 120 --threads 48 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-AREA/gateC5 -- /usr/bin/bash /srv/opentallas-scratch2/cl | class=CHECKER-RC cause=OT-RUN-EVIDENCE ./exbind/run.log: EX prepass_nocol 
-- 2026-12-08 19:10 PST RELEASE [QC-STAGE -> COORD, ATTEND, QC-PLACE, DIE-QC, RECORDS-HYGIENE, MDRC] qfd_dv_s8_crh_rp1 MIF=1: use view ~/.local/share/opentallas-views/qfd_dv_s8_crh_rp1_mif1_a6f9421e/ (all hosts; same outline and pins as 3e0ef071). db a6f9421e0a6d GDS 851395766373: merged BEOL deck 0 (hier + flat), LEC 4327/4327, pins 998/998, stage 2 SIGNED minimal TT +294.42, FF -7.08 boundary, release_qualified fals
-- 2026-12-08 19:11 PST PV-COLUMN-MEASURED [KV-AREA] (from KV-AREA-C1, computed read-only on the chain own no-column-table prepass) column commands arrive at as-built -10 .. +47; C = 57 (min-pad 10 unchanged); TRUNK_D 111 (was 90, +21); FLAG_D 116 (was 87, +29); new column table 1,214 members (cmd pad max 67, flag pad max 150); pad flops 623,864 vs 474,658. CHAIN FAILURE 19:09 PST: stopped at the column regeneration (
-- 2026-12-08 19:11 PST DIED [LAYERS2] ot-run oth-ubuntu-2052067-1796785890 on tolerant-swine: rc=1 after 7 s, ended 19:11:33, log /srv/opentallas-scratch2/claude/LAYERS2/pinsweep/backfill-1208/logs/fd6d9c85503ca02538412fbfb4ac0259ba193c8492e2ce202a9efd9825a49b41.log, cmd: --hosts intel3 --dir /srv/opentallas-scratch2/claude/LAYERS2/pinsweep/backfill-1208 --needs /srv/opentallas-scratch2/claude/LAYERS2/pinsweep | clas
-- 2026-12-08 19:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 583 unsigned rows, 53 changed since 2026-12-08 18:12, 0 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
-- 2026-12-08 19:13 PST DIED [COL-CREDIT] ot-run oth-ubuntu-1019659-1796783928 on tolerant-swine: rc=1 after 2098 s, ended 19:13:36, log /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/a/col_h9_r1__t1__cl49d7a23e__pv11dcdcd2/apply.log, cmd: --mem 64 --threads 16 --hosts epyc14 --max-wait 14400 --dir /srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/a/col_h9_r1__t1__cl49d7a23e__pv1 | class=DESIGN-FAIL cause=APPLY col_h9_
-- 2026-12-08 19:13 PST DIED [DIE-S1-OTHERS] ot-run oth-ubuntu-1351691-1796785165 on loved-redfish: rc=1 after 868 s, ended 03:13:49, log /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/cntkit4.otrun.log, cmd: --mem 40 --threads 8 --no-spill --hosts epyc14 --dir /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/cnt -- bash /srv/opentallas-scratch2/clau | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./kit4/kit.log: clock_bay_l
-- 2026-12-08 19:14 PST DIED [QC-PLACE] ot-run otrun-tolerant-swine-892820 on tolerant-swine: rc=78 after 0 s, ended 19:13:23, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-PLACE/sle_stm_v2__cl55be2264/geom.live.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_120 | class=NOT-RUN cause=NOT-RUN e
-- 2026-12-08 19:14 PST DIED [QC-PLACE] ot-run otrun-tolerant-swine-911020 on tolerant-swine: rc=78 after 0 s, ended 19:13:56, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-PLACE/sle_stm_v2__cl55be2264/geom.live.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_120 | class=NOT-RUN cause=NOT-RUN e
-- 2026-12-08 19:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc7: the cleanup timer has not completed a pass for 104 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc7
-- 2026-12-08 19:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
-- 2026-12-08 19:15 PST DIED [QC-PLACE] ot-run otrun-tolerant-swine-938694 on tolerant-swine: rc=78 after 1 s, ended 19:14:54, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-PLACE/sle_stm_v2__cl55be2264/geom.live.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_120 | class=NOT-RUN cause=NOT-RUN e
-- 2026-12-08 19:15 PST DIED [QC-PLACE] ot-run otrun-tolerant-swine-943162 on tolerant-swine: rc=78 after 0 s, ended 19:15:05, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-PLACE/sle_stm_v1__clbe630b9c/geom.live.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_120 | class=NOT-RUN cause=NOT-RUN e
 - 2026-12-08 19:15 PST SMELL [SMELL-WATCH -> HEAD-FIX; cc COORD] 1 kit-class(es): hd_host_e 4_1_cts [CTS] epyc9: post-CTS hold -75 ps (< -50); render epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/clkspot-v2/hd_host_e/hd_host_e/smell_review/4_1_cts-1208-1915PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless on
 - 2026-12-08 19:16 PST DIED [QC-PLACE] ot-run otrun-tolerant-swine-965367 on tolerant-swine: rc=78 after 0 s, ended 19:15:44, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-PLACE/sle_stm_v1__clbe630b9c/geom.live.log, cmd: --mem 24 --threads 4 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_120 | class=NOT-RUN cause=NOT-RUN e
 - 2026-12-08 19:16 PST RENDER [SMELL-WATCH -> S81-INT-R3, SIGN-S81, COORD; cc S81-INT-R3] 1 checkpoint render(s) started: so_3824096_short_9dd5e3a5f1 PLACE-GP on intel2: intel2:/srv/opentallas-scratch2/claude/SIGN-S81/run/ot_s81sl_kv_leaf__t3/vis_review/place-gp-1208-1915PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus
@@ -210,4 +196,17 @@ count_hourly (row 2026-12-08 19:05): signed any plan 631 | current plan 490 | de
 - 2026-12-08 19:53 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-QC on epyc14 wrote 325 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-08 19:56 PST FAIL [KV-PV]. kv3_hgi_v1__cl141fc26e and __cl42bc8b12 (stack13 M9, die bays, intel3) failed global route (make exit 21): 2D overflow still 82,054 / 71,802 at iteration 9/10 (V-heavy). The earlier M9 run of cl141 opened at 402,657 (cle0015330, which routed, opened at 6,340): a layout problem of these variants, not the kit. HELD for PLACE-KV; logs lanes/evidence/KV-PV/congestion/*.m9_stack13_grt.
 - 2026-12-08 19:58 PST KIT-WAVE [s81] -> S81 die owner (COORD): 3 event(s): ot_s81sl_leaf__t62 PREFLIGHT-ADVISORY macro_channels 2 (macro column 0 x[60.588,354.372]: E vertical channel 8.640 um < 10.8); ot_s81sl_leaf__t62 AUTO-GEOM PASS GEOM-ADVISORY channel_h,channel_v,col_v,empty,fill,partial_face,pin_reg_max,pin_reg_p90,pin_unreg,r2r,r2r_count,relay_collapse: OWNER 11-03 targets-not-gates (only sign-off blocks; CO
+- 2026-12-08 19:59 PST S81-V5-BIND [DIE-S81-KV] strict bind of candidate ff99a22c77d7 PASS on epyc10 (0 bind errors; top 9be9827035c0). svc arrival diagnostic ROOT_GO_UNPROVEN (13 misaligned, 3 torn, same as the unchanged FormG2g baseline). Kit running on epyc10. Note this eligible set has only 1 real view (t59); 402 stand-ins. R26-a G0 FAIL 58: 38 lane hops 438-631 um (stations needed in the stretched bands), 16 clo
+- 2026-12-08 20:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
+- 2026-12-08 20:00 PST RENDER [SMELL-WATCH -> QC-INT-R3, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: tt_ctlm PLACE-GP on epyc7: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/tt_ctlm_1208091457/gen/tt_ctlm/vis_review/place-gp-1208-2000PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written 
+- 2026-12-08 20:01 PST RENDER [SMELL-WATCH -> S81-INT-R3, S81-DISPATCH, COORD; cc S81-INT-R3] 1 checkpoint render(s) started: svc_lo_dsdv_svc_rs__t4 PLACE-GP on epyc13: epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DISPATCH/svc_lo_dsdv_svc_rs__t4_1207002852/gen/svc_lo_dsdv_svc_rs__t4/vis_review/place-gp-1208-2000PST (floorplan.png, density.png, SMELL.txt with the 
+- 2026-12-08 20:03 PST SMELL [SMELL-WATCH -> S81-INT-R3, S81-DISPATCH, COORD; cc S81-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: svc_lo_dsdv_svc_rs__t4 PLACE-GP: WNS -56254.4 ps, TNS -358152224, 116552 endpoints < -150; epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-DISPATCH/svc_lo_dsdv_svc_rs__t4_1207002852/gen/svc_l
+- 2026-12-08 20:03 PST RESULT [QC-SIGNFIX -> COORD, PLACE-QC] cbx94 v2f global route: overflow total 0 (M9 max), GRT TT setup +78.7 ps / TNS 0 (counted route was -995), hold -121 ps (stage 2). Detail route to stage 1 launched on epyc8. cbf_q01_s2 detail route 70%, 20.9k violations in pass 1. coll_core in-plan placed, CTS from 19:37; widened arm (epyc10) still placing.
+- 2026-12-08 20:03 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: svc_hi_dsdv_svc_rs__t6 PLACE-GP: WNS -681627.2 ps, TNS -6883752960, 94180 endpoints < -150; epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t6/attempt_6/gen/svc_hi_dsdv_svc_r
+- 2026-12-08 20:00 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 6 flagged of 330 containers {'GRT-LABEL': 6, 'YOUNG': 94, 'NO-DATA': 21, 'KEEP': 50, 'PROGRESS': 5, 'PAUSED': 154}; full table lanes/NOPROG-TABLE.md; flagged: epyc13 112317 5_1_grt [GRT-LABEL: DESIGN-FAIL: overflow 11467 at round 10 > 1000] ; epyc9 hd_lep0N 5_1_grt [GRT-LABEL: DESIGN-FAIL: GRT-0273 (clock NDR dropped under congestion)] ; epyc9
+- 2026-12-08 20:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 6 clone(s) still on a hub:OpenTallas origin ( intel2=0(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=6(fixed 0 busy 0 ownerwt 5) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 
+- 2026-12-08 20:09 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): cbn_q11__cl49ae4555 FAIL INFRA (INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt) @kit_rtl: NOT-RUN every requested host is held (epyc8: FLEET-DIER) evid epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q1
+- 2026-12-08 20:09 PST KIT-WAVE [s81] -> S81 die owner (COORD): 4 event(s): col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff PREFLIGHT-ADVISORY clock_entry_clear 2 (io.tcl: clock entry clk_c0 (821.344, 1088.42) over macro ot_v41_bf_col3_c#18 [786.348, 933.132, 994.596, 1131.852]); col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff AUTO-GEOM PASS GEOM-ADVISORY channel_h,channel_v,clock_tap_sinks,col_v,empty,fill,partial_face,pin_reg_ma
+- 2026-12-08 20:12 PST DIED [QC-SIGNFIX] ot-run otrun-tolerant-swine-2639480 on tolerant-swine: rc=78 after 0 s, ended 20:11:33, log /srv/opentallas-scratch2/claude/hub-coord/autopilot/private_specs/QC-SIGNFIX/coll_core/chain_a2.live.log, cmd: --mem 48 --threads 16 --dir /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_12 | class=NOT-RUN cause=NOT-RUN every
+- 2026-12-08 20:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 581 unsigned rows, 25 changed since 2026-12-08 19:12, 3 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
 
