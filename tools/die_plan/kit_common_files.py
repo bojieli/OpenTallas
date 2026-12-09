@@ -61,11 +61,16 @@ def source(name, repo=REPO):
     """the source file for kit helper `name`"""
     rel = FILES[name]
     if rel.startswith("physical/common_flow/"):
-        return _common_flow_file(Path(rel).name, repo)
-    p = Path(repo) / rel
-    if p.is_file():
-        return p
-    return _git_file(rel, repo) or p                  # a sparse lane clone does not check the directory out: read it from git HEAD
+        path = _common_flow_file(Path(rel).name, repo)
+    else:
+        path = Path(repo) / rel
+        if not path.is_file():
+            path = _git_file(rel, repo) or path
+    if path.is_file() or Path(repo).resolve() == REPO:
+        return path
+    # A sealed design can predate an unconditional helper required by the current generator.
+    runtime_path = REPO / rel
+    return runtime_path if runtime_path.is_file() else path
 
 
 def _git_file(rel, repo):

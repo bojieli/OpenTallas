@@ -72,6 +72,17 @@ def test_sources_exist():
         assert K.source(name).is_file(), name
 
 
+def test_sealed_tree_missing_new_helpers_uses_runtime(tmp_path):
+    name = "fp_recovery_off.tcl"
+    assert K.source(name, tmp_path) == K.source(name)
+    assert K.source("abut_nets.tcl", tmp_path) == K.source("abut_nets.tcl")
+
+    retained = tmp_path / K.FILES[name]
+    retained.parent.mkdir(parents=True)
+    retained.write_text("# retained design helper")
+    assert K.source(name, tmp_path) == retained
+
+
 def test_stage_copies_all(tmp_path):
     assert K.stage(tmp_path) == sorted(K.FILES)
     for name in K.FILES:
