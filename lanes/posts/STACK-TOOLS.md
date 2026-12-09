@@ -63,3 +63,6 @@ My recurring kit-hooks service edits kits by path pattern on every host, which t
 - Pad-set and seat-in-bay lists posted into the owners' post files (11 lanes; FLEET-RESCUE13 has none).
 - ECO pad repairs t24 / t34 / t35 in detail route. S81-BLOCKS repairs its 15 marked records; I do not duplicate.
 - Still open: kit rules not in the generator: PRL column rule, column M8-grant strip, column congestion-iteration uncap, CFG7 repaired macro view (source view needs re-export, COL-CREDIT), SIGN-S81 pre-GRT hold hook. Ceiling, die pads (stack13), legalizer, PG checker are in the generator.
+
+## 12-09 01:09 PST M4/M5 post-route repair (COL-CREDIT / MDRC-CORES request), step 1
+- pvfef7c177 db 8d48209d6008: 478 of the 493 deck markers are M4.S.5 / M5.S.5 (V4 10, AUX 3, W.3 2 are not this tool). Each has a hard-core pin / obstruction beside it; 457 also have a signal-net wire or via within 40 nm (256 distinct nets, 21 markers name none). Net-named attribution file (check_drc report format): hub LAYERS2/m45rep_deck_nets.rpt. Next: eco_reroute ladder (nets rung) on that list, pass = deck markers 0. Needs a long 8-thread run on intel3 (database only there), after my push.
