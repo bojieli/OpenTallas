@@ -4362,3 +4362,5 @@ OPS-WRITEUP: 2026-12-09 05:17 PST 05:17 hourly: 635 any / 478 current (+0 / +0 v
 
 - CODEX: 05:52 PST. BKSEL private generation passed and placement started. QC source pilot and sibling cleared generation. Merged the placement watchdog classification fix and reviewed the full HEAD collector reseat.
 OPS-WRITEUP: 2026-12-09 06:17 PST 06:17 hourly: 635 any / 478 current (+0 / +0 vs 05:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
+
+- CODEX: 06:18 PST. Enabled takeover-only exact placement review on new wave routes, confirmed all 140 HEAD collector legs in the private checkpoint, and advanced QC v4d and S81 east-channel placement candidates.
