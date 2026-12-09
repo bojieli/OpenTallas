@@ -2736,3 +2736,4 @@
 - 2026-12-08 21:02 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-INT-R3 on intel3 wrote 80 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-08 21:03 PST ALERT [FLEET-OPS-R -> COORD] lane quota: kw43-wave-1109n on intel3 wrote 64 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-08 21:05 PST HOST-REPORT 2026-12-08 21:05 | tolera L108.55/112 units0 free687G | loved- L135.54/96 units58 free1621G | outgoi L183.22/96 units47 free1538G | renewe L157.14/96 units95 free3006G | civil- L142.90/96 units48 free2676G | mighty L7.49/96 units17 free3507G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-08 21:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
