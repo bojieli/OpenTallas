@@ -107,9 +107,13 @@ DIE = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV
 
 def rechecks(lanes):
     """-> {(die, unit): 'RE-CHECK <class>'}"""
-    return {(DIE.get(f[1], f[1]), re.sub(r"_part$", "", f[2])): "RE-CHECK " + f[0]     # the die-plan name of a core is <unit>_part
-             for f in _lines(Path(lanes) / "evidence" / "MDRC-CORES" / "affected.tsv")
-            if len(f) >= 4}
+    out = {(DIE.get(f[1], f[1]), re.sub(r"_part$", "", f[2])): "RE-CHECK " + f[0]     # the die-plan name of a core is <unit>_part
+           for f in _lines(Path(lanes) / "evidence" / "MDRC-CORES" / "affected.tsv")
+           if len(f) >= 4}
+    for f in _lines(Path(lanes) / "MDRC-MARK.tsv"):             # R30 12-09: die <tab> unit <tab> text ("merged deck not run", "...under review")
+        if len(f) >= 3:
+            out[(f[0], f[1])] = f[2]
+    return out
 
 
 def slot_fit(lanes):

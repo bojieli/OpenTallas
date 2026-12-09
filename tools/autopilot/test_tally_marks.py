@@ -246,3 +246,8 @@ def test_a_core_wrapper_block_name_hc_unit_is_the_unit(tmp_path):               
     (tmp_path / "SIGNED-VERIFIED.tsv").write_text("KV\tqkd_q0\t%s\tyes\t0\tPASS\thc_qkd_q0__216x172_8\tn\nKV\tqkd_q1\t%s\tyes\t0\tPASS\thc_qkd_q0__216x172_8\tn\n" % (A, A))
     v = M.verified(tmp_path)
     assert v[("KV", "qkd_q0")][1] == "PASS" and v[("KV", "qkd_q1")][1] == "FAIL"
+
+
+def test_a_merged_deck_note_marks_the_unit(tmp_path):                                   # R30 12-09: columns without a deck result
+    (tmp_path / "MDRC-MARK.tsv").write_text("S81\tcol\tmerged deck not run\n")
+    assert M.rechecks(tmp_path)[("S81", "col")] == "merged deck not run"
