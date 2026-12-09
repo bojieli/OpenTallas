@@ -343,7 +343,7 @@ COORD-MOVE			-	2026-12-06 21:43	dead	COORD	no heartbeat, no recent distinct post
 COORD-REVIEW-QUEUE			-	2026-11-20 04:07	dead	COORD	no heartbeat, no recent distinct post or job
 COORD-fleetjs			-	2026-12-03 23:33	dead	COORD	no heartbeat, no recent distinct post or job
 CORE-CLK-COMP			-	2026-12-04 00:17	dead	COORD	no heartbeat, no recent distinct post or job
-CORE-DEFINES			-	2026-12-08 15:31	jobs-only	COORD	automatic job lines only: no post by the lane
+CORE-DEFINES			-	2026-12-08 16:16	jobs-only	COORD	automatic job lines only: no post by the lane
 CORE-ITEM-AUDIT			-	2026-11-22 00:59	dead	COORD	no heartbeat, no recent distinct post or job
 CORE-LIB-LIMITS-1330			-	2026-11-20 17:27	dead	COORD	no heartbeat, no recent distinct post or job
 CORE-PIN-RELAY-1930			-	2026-11-20 20:18	dead	COORD	no heartbeat, no recent distinct post or job
@@ -369,7 +369,7 @@ DENSITY-CHECK-FIX			-	2026-11-23 21:19	dead	COORD	no heartbeat, no recent distin
 DEPTH-MAP			-	2026-11-23 20:14	dead	COORD	no heartbeat, no recent distinct post or job
 DERIVED-DROP			-	2026-11-26 02:35	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-ARCH-REVIEW			-	2026-11-23 23:47	dead	COORD	no heartbeat, no recent distinct post or job
-DIE-ASSEMBLY-wt			-	2026-12-08 10:59	jobs-only	COORD	automatic job lines only: no post by the lane
+DIE-ASSEMBLY-wt			-	2026-12-08 10:59	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-CLOSURE			-	2026-12-01 04:03	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-CORETAP-1119			-	2026-11-20 10:23	dead	COORD	no heartbeat, no recent distinct post or job
 DIE-HEAD-ROUTE-1	HEAD		-	2026-11-15 03:26	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1295,7 +1295,7 @@ LEAF-FTSTRIP			-	2026-12-06 03:29	dead	COORD	no heartbeat, no recent distinct po
 LEAF-GATE			-	2026-12-05 18:32	dead	COORD	pinned dead since 2026-12-05 19:20 (post/job activity not trusted)
 LEAF-HIDD			-	2026-12-04 19:51	dead	COORD	no heartbeat, no recent distinct post or job
 LEAF-REFLOOR			-	2026-12-05 11:39	dead	COORD	no heartbeat, no recent distinct post or job
-LEAF-REFUSED			-	2026-12-08 13:39	jobs-only	COORD	automatic job lines only: no post by the lane
+LEAF-REFUSED			-	2026-12-08 16:25	jobs-only	COORD	automatic job lines only: no post by the lane
 LEAF-ROUTE-CBC			-	2026-11-23 07:16	dead	COORD	no heartbeat, no recent distinct post or job
 LEAF-VIEWEOL			-	2026-12-04 03:02	dead	COORD	no heartbeat, no recent distinct post or job
 LEAF-VP			-	2026-12-07 07:13	dead	COORD	pinned dead since 2026-12-05 19:20 (post/job activity not trusted)
