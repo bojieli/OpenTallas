@@ -39551,7 +39551,7 @@
     "col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
     "col_h9_r2__t1__cl774acf45__pv858fb2ba": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
     "col_h10_r1__t1__cl95b37463__pve28d14fa": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
-    "ot_s81sl_leaf__t33": "FLEET 12-08 17:5x (COORD): duplicate wave restarts of t33 (attempts 17/18) while S81-WIDEN-BIND owns the unit (R26 single owner). Lift = S81-WIDEN-BIND deletes this key. owner=S81-WIDEN-BIND eta=2026-12-09 06:00. Review the chanJ placement failure before releasing a replacement.",
+    "ot_s81sl_leaf__t33": "FLEET 12-08 17:5x (COORD): duplicate wave restarts of t33 (attempts 17/18) while S81-WIDEN-BIND owns the unit (R26 single owner). Lift = S81-WIDEN-BIND deletes this key. owner=S81-WIDEN-BIND eta=2026-12-09 08:00. ChanJ GRT stopped at 35489, south VE_M feedthrough throat. Private scoped t33-south-ve-m-1209 bind active on epyc10.",
     "col_h9_r0_p6__t1__pv7808008f": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
     "col_h9_r0_p6__t1__pv8241ebb8": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
     "col_h9_r0_p6__t1__pv87853a7e": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
