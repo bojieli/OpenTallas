@@ -14229,9 +14229,14 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             rc, txt = run("bind", remote(chk))
             if rc:
                 return fail("bind", "bind of record not clean / unreadable (plan not fully bound)\n" + txt, f"{G}:{bind}")
-            if kr.get("plan_bind") and os.environ.get("OT_BIND_PLAN_CHECK", "1") != "0":
+            _pb = kr.get("plan_bind")
+            if isinstance(_pb, dict):
+                # per-type table {type or type-prefix: bind path of that family's kit plan}; longest prefix wins; a type absent from the table is not checked
+                _k = max((k for k in _pb if T == k or T.startswith(k + "_") or T.startswith(k + "__")), key=len, default=None)
+                _pb = _pb[_k] if _k else None
+            if _pb and os.environ.get("OT_BIND_PLAN_CHECK", "1") != "0":
                 # KV-PV 12-08: the bind of record must be the plan's own bind (KV-AREA defect 2: kits read the stale 11-23 bind)
-                rc, txt = run("bind_plan", remote(bind_matches_plan_cmd(bind, kr["plan_bind"])), idempotent=True)
+                rc, txt = run("bind_plan", remote(bind_matches_plan_cmd(bind, _pb)), idempotent=True)
                 if rc:
                     return fail("bind", "KW_BIND_STALE: bind of record differs from the plan view bind (kit_rtl.plan_bind)\n" + txt, f"{G}:{bind}")
         else:
