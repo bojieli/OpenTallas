@@ -4683,6 +4683,11 @@ def kit_class(die, item, kind="type"):
 # many times (vB 225,900 iterations): each GPL-1010 closes one pass, and the first capped pass above the limit decides.
 GPL_CAP_OVERFLOW = 0.1
 GPL_CAP_MARK = "GPL-1010"
+PLACE_DESIGN_STOP_RE = re.compile(
+    r"^ot-run: OT-KILL unit \S+ stopped by noprog_watchdog "
+    r"\(ot-heavy-stop, class design\): design: no-progress NO-PROGRESS 3_3_place_gp:[^\n]*",
+    re.M,
+)
 GPL_ROW = re.compile(r"^\s*(\d+) \|\s+([0-9.]+) \|")                       # 'Iteration | Overflow | HPWL ...' table
 GPL_ROW_OLD = re.compile(r"Iter:\s*(\d+)\s+overflow:\s*([0-9.]+)", re.I)   # older [NesterovSolve] form
 GPL_PROBE_PREFIX = "KW_GPL "                                                  # probe lines (after_place / PROBE_CLASSIFY)
@@ -5191,6 +5196,10 @@ def classify(stage, text):
     raw = text or ""
     ran = re.search(r"ot-run: RAN on \S+", raw)
     clean = drop_superseded_tries(strip_admission(raw))
+    if stage == "place":
+        stop = PLACE_DESIGN_STOP_RE.search(clean)
+        if stop:
+            return "STRUCTURAL", f"gpl-noconverge: watchdog stopped a measured placement plateau @place: {stop.group(0)[:280]}"
     views = (error_lines(clean), clean)
     mk = OT_CLASS_MARK.search(clean)                           # COORD FLOW-1950 N: a gen / place check names its own class with its error: "OT_CLASS: design|flow|rtl|structural <error>"
     if mk:
@@ -13417,8 +13426,13 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             killed = last_cancel_record(txt) if rc else None
             if killed:
                 res["cancel_evidence"] = killed.group(0)[:600]
-            return fail("place", txt[-2000:] + "\n" + ptxt + ("" if rc else f"\nKW_PLACE_NO_ODB {T}: RC=0, no 3_place.odb on {','.join(cands)}"),
-                        f"{kh}:{K}")
+            plateau = PLACE_DESIGN_STOP_RE.search(txt) if rc else None
+            detail = txt[-2000:] + "\n" + ptxt
+            if plateau:
+                detail += "\n" + plateau.group(0)[:600]
+            if not rc:
+                detail += f"\nKW_PLACE_NO_ODB {T}: RC=0, no 3_place.odb on {','.join(cands)}"
+            return fail("place", detail, f"{kh}:{K}")
         if cfg_require_render(sp) and "LAYOUT_PNG" not in ptxt:
             for _i in range(2):      # a spilled place copies its files back at the client's end: look again before failing
                 time.sleep(60)
