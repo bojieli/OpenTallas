@@ -309,10 +309,11 @@ proc tapb {m} {return [dict get {xMin 49800 yMin 59940 xMax %d yMax %d} $m]}
     env = dict(os.environ, RESULTS_DIR=str(tmp_path), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain),
                DIE_BAYS_EXTRA=str(tmp_path / "relay.tsv"))
     r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
-    if not passes:
-        assert r.returncode and "intersects fixed tap u_tap" in r.stderr
-        return
     assert r.returncode == 0, r.stderr
+    if not passes:          # skipped and listed for the die plan to re-seat, never reserved
+        assert "relay_rects_skipped=1" in r.stdout and "BLK 50000" not in r.stdout
+        assert "50.000\t59.940\t51.404\t60.210\ttap:u_tap" in (tmp_path / "die_bays_skipped.tsv").read_text()
+        return
     assert "OT_DIE_BAYS_TAP_HALO clipped=1" in r.stdout
     assert "BLK 50000 59940 51512 60210" in r.stdout
     assert "50.000\t59.985\t51.404\t60.165\tM2\trelay" in (tmp_path / "die_bays.tsv").read_text()

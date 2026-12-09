@@ -219,13 +219,15 @@ if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]}
     # Keep the exact relay rectangle and its routing obstructions.
     set left [expr {$x0 - $ot_halo}]
     set right [expr {$x1 + $ot_halo}]
+    set ot_hit {}          ;# a fixed tap under the rect itself: skip and list it (COORD ruling 12-08), the die re-seats it
     for {set j [expr {$y0 / $row_h}]} {$j <= ($y1 - 1) / $row_h} {incr j} {
       if {![info exists ot_taps($j)]} continue
       foreach tap $ot_taps($j) {
         lassign $tap tx0 ty0 tx1 ty1 tap_name
         if {$tx0 >= $right || $tx1 <= $left || $ty0 >= $y1 || $ty1 <= $y0} continue
         if {$tx0 < $x1 && $tx1 > $x0} {
-          error "OT_DIE_BAYS_TAP_HALO: relay rectangle $x0 $y0 $x1 $y1 intersects fixed tap $tap_name"
+          set ot_hit $tap_name
+          continue
         }
         if {$ty0 > $y0 || $ty1 < $y1} continue
         if {$tx1 <= $x0 && $tx1 > $left} {
@@ -238,6 +240,7 @@ if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]}
         }
       }
     }
+    if {$ot_hit ne {}} { lappend skipped [list relay $x0 $y0 $x1 $y1 tap:$ot_hit]; continue }
     odb::dbBlockage_create $blk $left $y0 $right $y1
     foreach n {1 2} { odb::dbObstruction_create $blk [$tech findLayer M$n] $x0 [expr {$y0 + $inset}] $x1 [expr {$y1 - $inset}] }
     lappend relays [list $x0 $y0 $x1 $y1]
