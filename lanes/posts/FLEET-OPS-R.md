@@ -2770,3 +2770,4 @@
 - 2026-12-09 01:48 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 02e8a0ba8089: exit 4 (see /home/ubuntu/merge-queue/log)
 - 2026-12-09 02:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
 - 2026-12-09 02:05 PST HOST-REPORT 2026-12-09 02:05 | tolera L200.80/112 units0 free635G | loved- L147.64/96 units49 free1440G | outgoi L140.62/96 units44 free1440G | renewe L171.52/96 units63 free3642G | civil- L166.30/96 units34 free3275G | mighty L2.55/96 units15 free3590G | exact- L176.86/96 units44 free2830G | helped L205.52/112 units47 free2250G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-09 02:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
