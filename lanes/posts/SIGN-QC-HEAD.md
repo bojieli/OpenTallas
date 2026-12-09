@@ -75,3 +75,4 @@
 - 2026-12-08 12:44 PST hd_tile (COORD ruling B+C): B impossible (NF15d2r1 hd_tile kit ot-deleted 11-24, no source tree/plan snapshot found). C = HEAD-FIX hd_tile_b 21cf30a3701c (stage 1, router DRC 2); asked HEAD-FIX for DRC 0 + pins + off-epyc13. 8b520bfc61 pin-pair scan 0 pairs; not counted. hd_serdes VSS die-tie re-run asked of DIE-ASSEMBLY.
 - 2026-12-08 17:33 PST sle_fw_v2__cl6740750e bbd3ae91 clean re-sign with the recovered original kit: SIGNED, TT -37.62, internal FF viol 0, unconstrained 0, sdc_lint PASS (router DRC carried; fresh check_drc added 0 earlier); hub counter accepts; COUNT-DIRECT added.
 - 2026-12-08 17:34 PST ledger delta vs 13:00: unsigned 23->22, signed-with-mark 95->96. CRH fb45d83c receipt check: block timing records signed, stage3 beol FAIL 1676 M4 -> not releasable.
+- 2026-12-08 17:35 PST cbx_q10__cl89936551 timing PASS TT +37.37 internal hold 0, db 8a349096ef9d (frame: signoff.json minimal); merged DRC asked of MDRC-CORES.

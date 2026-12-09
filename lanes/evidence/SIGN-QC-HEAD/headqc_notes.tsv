@@ -9,7 +9,7 @@ QC	cbf_q01	record held (macro unpowered, empty logic in merged DRC); replaced by
 QC	cbf_q01_s2	TT -302: register rebuild	QC-SIGNFIX	none (in placement)
 QC	cbn_q00__cl622f65d2	merged DRC FAIL (37 real markers): re-route	QC-PLACE	none
 QC	cbn_q00__cldbcda913	TT -84.7, core-tap window: rebuild with grown outline	QC-PLACE	none
-QC	cbx_q10__cl89936551	stage 2: 1 hold end -0.46 ps; then merged DRC	SIGN-QC-HEAD then MDRC-CORES	timing 12-08
+QC	cbx_q10__cl89936551	TIMING PASSED (TT +37.37, hold 0, db 8a349096ef9d): merged DRC	MDRC-CORES	none until core layouts found
 QC	cbx_q10__cl89936551_h	TIMING PASSED (TT +4.08, hold 0, db 1dfe22a65614): merged DRC, needs nk/nl core layouts	MDRC-CORES	none until core layouts found
 QC	cbx_q10__cl94a12200_h	TT -995: register rebuild	QC-SIGNFIX	none (bind running)
 QC	coll_core	rebuild in plan outline (two arms)	QC-SIGNFIX	none
