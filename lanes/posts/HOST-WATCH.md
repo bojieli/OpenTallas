@@ -1140,3 +1140,4 @@
 - 2026-12-08 19:51 PST HOST-UP intel2 after 5 min
 - 2026-12-09 05:22 PST HOST-DOWN epyc8 since 12-09 13:20 UTC: timeout
 - 2026-12-09 05:27 PST HOST-UP epyc8 after 6 min
+- 2026-12-09 06:23 PST HOST-DOWN intel2 since 12-09 14:21 UTC: timeout
