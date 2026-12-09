@@ -1,0 +1,17 @@
+{
+  "type": "kv3_pc_v1__cl7f648944__r8d9b5d53e",
+  "physical_partition": "pc_WS_3",
+  "calendar_group": "WS_1",
+  "native_return_placement_only": true,
+  "placement_odb_sha256": "5e4d469378a53ef69504c0e22751b5fceea33e3ed8728c869c890dbfc9e977df",
+  "source_place_odb_sha256": "ac77bdc3835a62b5962080799431dd3532d227d1b057248ecca99159a3b0b605",
+  "unchanged_logical_netlist_sha256": "210f8f7af965026113212d36975cef044889104323ed84d4e7590d597c2a399f",
+  "placed_registered_bit_paths": 1088,
+  "baseline_paths_over_405_um": 1071,
+  "placed_paths_over_405_um": 0,
+  "baseline_max_hop_um": 1195.539,
+  "placed_max_hop_um": 391.227,
+  "existing_flops_reseated": 1641,
+  "terminal_slg_existing_flops_reseated": 9,
+  "post_legalization_max_displacement_um": 3.8
+}
