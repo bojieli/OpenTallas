@@ -78,7 +78,7 @@ fi
 FS=      # stage2_close picks the newest sign-off record of THIS database by sha256 itself (else it runs a fresh one)
 # WHEN IT STARTS (12-06, after epyc13 ran out of memory with stage-2 routes on it: ot-heavy charged the class 14 GB, the p90 of its quick
 # runs, for jobs that peak at 45-50 GB, and the first rule let any number start while there was no waiter):
-#   * at most OT_STAGE2_MAX_PER_HOST (2) stage-2 jobs per host, each holding one host lock for its whole run;
+#   * at most OT_STAGE2_MAX_PER_HOST (64 since 12-09: memory is the gate) stage-2 jobs per host, each holding one host lock for its whole run;
 #   * only when the host REALLY has the memory: MemAvailable >= MEM + OT_STAGE2_SLOT_HEADROOM_GB (64);
 #   * while stage 1 has memory waiters only ONE of them (the reserved slot: without it stage 2 never ran on a saturated host);
 #     OT_STAGE2_SLOT=0 = none while there are waiters.
@@ -91,8 +91,8 @@ ot_s2_take() { # 0 = a host slot is held on fd 9 and the host has the memory now
 j=json.loads(sys.argv[1])
 if float(j.get("avail_gb") or 0) < float(sys.argv[2]) + float(sys.argv[3]): sys.exit(1)
 print(int(j.get("waiting") or 0))' "$j" "$MEM" "${OT_STAGE2_SLOT_HEADROOM_GB:-64}" 2>/dev/null) || return 1
-  n=${OT_STAGE2_MAX_PER_HOST:-2}
-  if [ "$w" != 0 ]; then [ "${OT_STAGE2_SLOT:-1}" != 0 ] || return 1; n=1; fi
+  n=${OT_STAGE2_MAX_PER_HOST:-64}      # 12-09 COORD R33 (admission = memory only, OWNER 12-03): no per-host count limit by default; MemAvailable >= MEM + headroom is the gate
+  if [ "$w" != 0 ] && [ "${OT_STAGE2_SLOT:-1}" = 0 ]; then return 1; fi      # (the old one-slot clamp while stage 1 waits is gone: memory decides)
   mkdir -p "$LOCKDIR" 2>/dev/null
   for k in $(seq 0 $((n - 1))); do
     exec 9>"$LOCKDIR/slot.$k.lock" || continue
