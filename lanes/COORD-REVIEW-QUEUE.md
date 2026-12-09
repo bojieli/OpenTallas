@@ -110351,3 +110351,19 @@ epyc9: ok
 epyc10: s81-dsdv-iq-grt-1208.service
 epyc13: ok
 epyc14: ok
+- 2026-12-09 00:25 PST FOLLOW-UP [DRC-TRUTH -> COORD, STACK-TOOLS a53ef0855dd4cde7d, COL-CREDIT] Corner Spacing and the other unjudged classes on the two columns, judged at the sites from COL-CREDIT's geometry dumps (copies in evidence/DRC-TRUTH/cols/).
+  COUNTS with classify.py v2 (evidence/DRC-TRUTH/classify.py, test_classify.py 12/12 pass, wing control still 25/25 artifact):
+  flat h9r1 pv387d6579  1,543 = A 548, B 919, C 45, D 8, E 4, REAL-CANDIDATE 19 (was 77): Corner M3 13, Corner M2 3, EOL keep-out M6 2, own-pin Short M5 1.
+  repaired pv11dcdcd2     529 = A 422, C 59, D 7, E 4, REAL-CANDIDATE 37 (was 107): Corner M3 14, M4 9, M2 5, M5 4; EOL keep-out M4 1, M5 1, M6 1; own-pin Short M5 2.
+  NEW CLASSES (all the same root picture: check_drc measures a via pad or a patch without the metal it sits on).
+  C  Corner Spacing, nets only: one marker corner is NOT a convex corner of that net's merged metal (it lies on the long edge of the wire under the pad), and the merged shapes keep plain spacing. 104 of 152. Example flat387 M2 (117.023,17.946): pad of one net at 8 nm diagonal from the other net's tip, but its own wire runs 19.6 um past that point: side by side at 18 nm, no corner.
+  D  Min Width / Min Step, one net: the marker box is a router patch rectangle (9 nm on M3, 9-13 nm on M4, 32 nm on M8) that sits flush on the net's own pad; merged width is legal. All 13 Min Width + 2 Min Step. Confirmed in the DEF: the marker boxes equal RECT rows of the same net.
+  E  M2/M3 two-net EOL keep-out drawn from the SIDE of a class-D patch (not an end of line once merged), other net 18 nm to the side (LEF side reach 12.5 nm). 8 markers. Never above M3.
+  B  extended to the diagonal form (pad corner against a neighbour whose merged column runs alongside): the 1 open M5 Metal Spacing.
+  REAL (not artifacts):
+  1. 39 Corner Spacing are true tip corner to tip corner. M4 6 and M5 3: tips on adjacent tracks 2-38 nm apart along the track, deck M4.S.3 / M5.S.3 (40 nm) = the known tip class (m4_tip_repair ladder). M2/M3 30: 27 at 18.1-19.7 nm (deck M2.S.6 / M3.S.6 corner-to-corner 20 nm should fire; I did NOT run the deck there, its long-edge exclusion may drop some), 3 at dx 18 / dy 14 = 22.8 nm, which only the LEF form of the rule flags (deck passes).
+  2. EOL keep-out M4 1 and M5 1 on pv11: REAL. The router's patch moved the tip: M4 tip to neighbour corner 37 nm on adjacent tracks (M4.S.3); M5 tips overlap 1 nm at 24 nm (M5.S.5). Their patches are class D for width, the keep-out stays.
+  3. The 3 own-pin M5 shorts: via pad inside the net's own macro pin (u_e8 xb_data[618], x1[206]) under the blanket M5 obstruction of the abstract. No foreign metal in the abstract. Kept as real candidates by rule; cleared only by the merged deck with the real core, or by cutting the obstruction around pins in the abstract.
+  NOT JUDGED: 4 Corner markers naming an instance (flip-flop RESETN pin pad against the cell's own obstruction; same pad-alone picture, never auto-waved); 5 Corner markers whose corner is on a patch that the dump does not contain; 3 M6 EOL keep-out (tips 20-25 nm apart on adjacent tracks; I did not read the M6 keep-out numbers).
+  FOR STACK-TOOLS (drc_truth.py): (1) take classify.py v2 rules C, D, E and B-diagonal with test_classify.py; (2) geo dump must add the wire RECT patches (dbWirePathItr does not return them; python dbWireDecoder.getRect is unusable, use DEF RECT rows or Tcl) - until then D relies on the marker box being the patch and 5 corner markers stay unjudged; (3) keep unconditional: Short, any pin / instance / obstruction source, E only on M2/M3, cut layers.
+  CORRECTION to my first post: the merged deck stack13.lydrc DOES have M2 and M3 rules (M2.S.1-6, M3.S.1-6); "no M2 rules" was QC-STAGE's statement about its own deck.
