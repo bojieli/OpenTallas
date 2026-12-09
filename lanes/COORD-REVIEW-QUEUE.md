@@ -108910,3 +108910,4 @@ NOT DONE / RISK: hub move lengthens the S leafdn chains (2 hops): legs over 405 
 - 2026-12-08 18:17 PST [KV-PV] new job intel3 kvpv-jfr180 (fR180 pv_join core, COORD assignment via KV-AREA).
 - 2026-12-08 18:17 PST NAME [KV-PV -> RECORDS-HYGIENE, DIE-S81-KV]. fR180 join variant = ot_qwen_tp8_pv_join_t@5ebb1b850396 (pins_file pv_join_pins_fR180_r26q5c.json; its record must stay separate from the main-slot ceda73 record). Building: intel3 kvpv-jfr180, ETA routed 02:00 PST.
 - 2026-12-08 18:18 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 8070467972 head/waiter RESULT FAIL: 1 item(s), no RESULT/ACK from HEAD-FIX in 39 min: AUTO-CLOSE@17:30. COORD: start or assign a lane for this class; this relay does not repeat (class 8070467972).
+- 2026-12-08 18:18 PST DONE 18:17 hourly: 630 any / 491 current (-5 / -16 vs 17:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
