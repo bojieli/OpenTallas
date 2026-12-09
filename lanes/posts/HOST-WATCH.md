@@ -1145,3 +1145,4 @@
 - 2026-12-09 07:14 PST HOST-DOWN epyc7 since 12-09 15:12 UTC: Timeout, server 93.115.25.103 not responding.
 - 2026-12-09 07:14 PST HOST-DOWN intel2 since 12-09 15:05 UTC: timeout
 - 2026-12-09 07:15 PST HOST-UP intel2 after 9 min
+- 2026-12-09 07:17 PST HOST-UP epyc7 after 5 min

@@ -111707,3 +111707,4 @@ epyc14: s81-serdes-t3-lprforest-1209.service
   - intel2 pid 142543 222 h lane S81-COREGDS (last post 219 h ago): bash -c while ! grep -qE 'LIB_DONE|VIEWS_DONE|Traceback|Error ' /srv/opentallas-scratch2/claude/S81-COREGDS/ru
   - intel2 pid 1085595 222 h lane MERGED-DRC (last post 46 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
 - 2026-12-09 07:17 PST ALERT STUCK-STATE qwen_compute: 10 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl1b5a6458, 2026-12-09 05:13)
+- 2026-12-09 07:17 PST HOST-UP epyc7 after 5 min
