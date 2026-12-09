@@ -111435,3 +111435,4 @@ epyc10: ok
 epyc13: ok
 epyc14: s81-serdes-t3-lprforest-1209.service
 - 2026-12-09 05:27 PST HOST-UP epyc8 after 6 min
+- 2026-12-09 05:27 PST KIT-WAVE [s81] -> S81 die owner (COORD): 2 event(s): col_h9_r0_p6__t1__pv87853a7e STAGE-1 ROUTED (not signed off; timing is stage 2) job 1fbca30dc277; col_h9_r1__t1__cl49d7a23e__pv4bd36c74 STAGE-1 ROUTED (not signed off; timing is stage 2) job 6618ac96684b
