@@ -1,0 +1,8 @@
+# COL-CREDIT 12-09: core database build behind each column master view (views carry bytes only; from views/<dir>/PROVENANCE.json / receipt / odb.sha, S81-INT-R3 formG source tree cores/views). status: resolved | partial | unresolved
+master	kit_view_lef_sha256_prefix	core_odb_sha	source_view_dir	status
+dsfd_bf_front_roots	70aaf97be0ce	cf4bae456ed11e9a60a72bbad99d574fb435b4e4b84af1ccfc641ca4417ba568	dsfd_bf_front_roots_signed_1111	resolved
+ot_v41_bf16_half	ee99b0590ce6	3f6755b8bc626a24	bf_col3_1104/ot_v41_bf16_half	resolved
+dsfd_qbank_S	31134d920412	21dc0752fc22 (prov_1101 receipt)	dsfd_qbank_S_prov_1101 / e1_dsfd_qbank_S_1029 (same LEF bytes)	partial
+ot_s81_cfg7_seq_bfp	6e0fd4d72f06	ba6f142a (MDRC choice, unverified)	cfg7 demotion of base view 117d2223099d	unresolved
+dsfd_cfifo_crs4	61a548a2c002		none located	unresolved
+dsfd_rstg	9c458cd0efdb		none located (MDRC used archive s81/dsfd_rstg 4491a8aa8e79 by name)	unresolved
