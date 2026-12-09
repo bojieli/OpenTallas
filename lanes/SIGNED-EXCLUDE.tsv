@@ -1,6 +1,5 @@
 # die unit reason: out of SIGNED (known defect in the counted database; owner sign-off definition); stage 1 stays, marked. Delete a row when a proven record counts.
 S81	dsdv_eng_rr_h0	CORE-DEFINES 12-08: counted database 6dd854b03895 lacks the RE-FORM stage of the die source (NOT EQUIVALENT)
-KV	qkd_ectlk_q0	CORE-DEFINES 12-08: counted database 9f7a9501a377 differs on 58 points from the die-tree RTL (NOT EQUIVALENT)
 QC	qfd_dv_s8_crh_rp1	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad7728, db 94142708f76f) is MIF=0, parents need MIF=1; QC-STAGE rebuilds
 QC	sle_su_c	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad7728, db 94142708f76f) is MIF=0, parents need MIF=1 (this type contains it); QC-STAGE rebuilds
 QC	slw_su_c__cl92142dac	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad7728, db 94142708f76f) is MIF=0, parents need MIF=1 (this type contains it); QC-STAGE rebuilds
@@ -26,7 +25,6 @@ QC	slw_stm_v1__cle34a73c3	DIE-QC 12-08: counted layout does not fit the die plan
 S81	slice_station__t27	DIE-S81-KV 12-08: counted layout does not fit the die plan, no fitting record; delete when one signs
 S81	slice_station__t43	DIE-S81-KV 12-08: counted layout does not fit the die plan, no fitting record; delete when one signs
 S81	slice_station__t36	DIE-S81-KV 12-08: counted layout does not fit the die plan, no fitting record; delete when one signs
-KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	DIE-S81-KV 12-08: counted database 55128e5efb7b has 68 pins off this slot's table; fitting database 2818b490504c has no checked record yet; delete when it has
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	DIE-S81-KV 12-08: fR180 slot, counted database ceda73b2ce30 does not fit in any orientation; KV-AREA rebuilds
 QC	qfd_dv_s5_ctl_repair4_leaf	CORE-DEFINES2 12-08: database d4eea4539479 NOT EQUIVALENT (input pin registers the parent RTL lacks, 1494 compare points differ, no declared latency)
 QC	coll_ft__cl78c7b300	DIE-QC 12-08 (COORD order): counted database 657dcf2e3f34 built from a different reset-collect tree than the die expects (no rst_rl_20/21; 67-70 gather rst_n_t1); effect on FLT landing reset monitoring not established; delete when a matching record signs
