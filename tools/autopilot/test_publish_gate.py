@@ -1,6 +1,6 @@
 """PUBLISH-GATE-1116: a tree switch is applied only with a matching PASS record of the pre-apply gate.
 Runs the tree's real schema / plan_gate_pre / check.py (tools/die_plan) on tools/die_plan/examples/tiny_plan.json."""
-import copy, hashlib, json, os, tempfile, types, unittest
+import copy, hashlib, json, os, subprocess, sys, tempfile, types, unittest
 from pathlib import Path
 from unittest import mock
 import apply_reviewed_tree_marker as A
@@ -752,8 +752,16 @@ def test_check_bound_params_flags_a_parameter_the_tree_rtl_lacks(tmp_path):
     assert PG.check_bound_params(tmp_path, None) == []
 
 
-def test_inline_static_reads_bound_param_checker_from_candidate(tmp_path):
+def _admit_static_host(source, work, _threads, _wait, *args):
+    """Execute the shipped checker as an inline Python program within the test."""
+    Path(work).mkdir(parents=True, exist_ok=True)
+    return subprocess.run([sys.executable, "-I", "-c", source, "static", *args]).returncode
+
+
+def test_inline_static_reads_bound_param_checker_from_candidate(tmp_path, monkeypatch):
     """The shipped python -I -c program has no __file__ on its execution host."""
+    # static_remote ships this function as its launcher; fleet admission is covered separately.
+    monkeypatch.setattr(PG, "_admit_static_host", _admit_static_host)
     tree, plan = mk_tree(tmp_path)
     (tree / "rtl").mkdir()
     (tree / "rtl" / "ring.sv").write_text("module ring #(parameter W=1) (input clk); endmodule\n")
