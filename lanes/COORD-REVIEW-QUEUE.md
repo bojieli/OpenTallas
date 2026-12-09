@@ -113490,3 +113490,4 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-09 15:27 PST AUTO-EXPORT qwen_compute/slw_st_a_v1__clb036e152 (stage1 epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/slw_st_a_v1__clb036e152/attempt_8/gen/slw_st_a_v1__clb036e152/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/slw_st_a_v1__clb036e152__ax_cf348c80c0 (full record rtx-pro, metadata+display AGIdock), ODB sha cf348c80c033, record c4f0ed67d339, TT None FF None, INDEX rows on both
