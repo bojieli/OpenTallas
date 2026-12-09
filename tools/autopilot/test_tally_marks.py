@@ -233,3 +233,9 @@ def test_parameters_default_is_a_mark_and_listed(tmp_path):                     
     rows = M.apply([row("a"), row("b")], tmp_path)
     assert rows[0]["param_default"] == "EX_ADD at its default" and rows[1]["param_default"] == "" and rows[0]["stage1"] == "yes"
     assert "PARAMETERS DEFAULT, PENDING PAIR IMAGE (routed, never signed until rebuilt; column param_default): 1 (QC/a)" in M.summary_lines(rows)
+
+
+def test_a_unit_level_keepout_row_marks_whichever_database_is_cited(tmp_path):         # COORD 12-09: hd_serdes, hd_spn
+    (tmp_path / "DIE-KEEPOUT-EXTRA.tsv").write_text("QC\ta\tspots occupied\n")
+    rows = M.apply([row("a", odb_sha256=A), row("a", odb_sha256=B), row("b")], tmp_path)
+    assert [r["die_keepout"] for r in rows] == ["spots occupied", "spots occupied", ""]

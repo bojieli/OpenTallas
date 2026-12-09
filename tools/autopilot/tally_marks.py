@@ -119,8 +119,12 @@ def slot_fit(lanes):
 
 def keepout(lanes):
     """-> {db sha256: state} (STACK-TOOLS list; clean rows mark nothing)"""
-    return {f[0]: f[2] for p in (Path(lanes) / "evidence" / "LAYERS2" / "DIE-KEEPOUT-VIOLATED.tsv", Path(lanes) / "DIE-KEEPOUT-EXTRA.tsv")
-            for f in _lines(p) if len(f) >= 3 and len(f[0]) == 64 and f[2].strip() != "clean"}
+    out = {f[0]: f[2] for p in (Path(lanes) / "evidence" / "LAYERS2" / "DIE-KEEPOUT-VIOLATED.tsv", Path(lanes) / "DIE-KEEPOUT-EXTRA.tsv")
+           for f in _lines(p) if len(f) >= 3 and len(f[0]) == 64 and f[2].strip() != "clean"}
+    for f in _lines(Path(lanes) / "DIE-KEEPOUT-EXTRA.tsv"):       # COORD 12-09: a row "die <tab> unit <tab> text" marks the unit, whichever database is cited
+        if len(f) >= 3 and len(f[0]) < 64 and f[2].strip() != "clean":
+            out[(f[0], f[1])] = f[2]
+    return out
 
 
 def unit_verdicts(lanes):
@@ -160,7 +164,7 @@ def apply(rows, lanes):
         r["layout_replace"] = layout.get(k, "")
         r["mdrc_recheck"] = mdrc.get((r["die"], _unit(r["unit"])), "")
         r["slot_fit"] = slot.get((r["die"], r["unit"], r.get("odb_sha256") or ""), "")
-        r["die_keepout"] = keep.get(r.get("odb_sha256") or "", "")
+        r["die_keepout"] = keep.get((r["die"], r["unit"])) or keep.get(r.get("odb_sha256") or "", "")
         if r["basis"] == "SIGNOFF" and k in ver:
             sha, r["db_verified"] = ver[k]
             if r["db_verified"] == "PASS":
