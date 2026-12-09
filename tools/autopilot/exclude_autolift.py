@@ -46,6 +46,29 @@ def lift(lines, signed_dbs, ok=None):
     return out, gone
 
 
+def signed_dbs_by_unit(c):
+    """{unit: {sha12}} of the signed records in the counter cache.  A unit is the die plan's name, not the record's top module (hd_spn is
+    credited by a record whose top is ot_s81hd_spn_strip): the plan entries' signed / excluded refs name the record paths."""
+    dbs, by_path = {}, {}
+    for r in c.get("signed_records") or []:
+        top = re.sub(r"^dp_", "", str(r.get("top") or r.get("name") or ""))
+        sha = str(r.get("odb_sha") or "")[:12]
+        if not sha:
+            continue
+        if top:
+            dbs.setdefault(top, set()).add(sha)
+        if r.get("path"):
+            by_path[str(r["path"])] = sha
+    for e in (c.get("plans") or {}).values():
+        for key in ("signed_types", "signed_designs", "signed_cores", "excluded_known_defect"):
+            for unit, refs in (e.get(key) or {}).items():
+                for ref in refs if isinstance(refs, list) else []:
+                    path = str(ref).split(" ")[0].partition(":")[2]
+                    if path in by_path:
+                        dbs.setdefault(unit.split("#")[0], set()).add(by_path[path])
+    return dbs
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--coord", default=str(Path.home() / "coord"))
@@ -55,11 +78,7 @@ def main(argv=None):
         c = json.loads(Path(a.cache).read_text())
     except (OSError, ValueError):
         return 0
-    dbs = {}
-    for r in c.get("signed_records") or []:
-        top = re.sub(r"^dp_", "", str(r.get("top") or r.get("name") or ""))
-        if top and r.get("odb_sha"):
-            dbs.setdefault(top, set()).add(str(r["odb_sha"])[:12])
+    dbs = signed_dbs_by_unit(c)
     p = Path(a.coord) / "lanes" / "SIGNED-EXCLUDE.tsv"
     lines = p.read_text().split("\n")
     new, gone = lift(lines, dbs, approvals(a.coord))

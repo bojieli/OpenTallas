@@ -21,3 +21,9 @@ def test_lift_on_ok_needs_an_approved_signed_database():
     assert gone == [] and len(new) == 2                                   # a signed record alone is not enough
     new, gone = X.lift(rows, {"a": {"aaaaaaaaaaaa"}, "b": {"cccccccccccc"}}, ok)
     assert gone == [("QC", "a")]
+
+
+def test_a_unit_is_found_through_the_plan_refs_not_the_record_top():                    # 12-09: hd_spn / ot_s81hd_spn_strip
+    c = {"signed_records": [{"top": "ot_s81hd_spn_strip", "odb_sha": "1bd3fd857837" + "0" * 52, "path": "/k/so_out/signoff.json"}],
+         "plans": {"h": {"excluded_known_defect": {"hd_spn": ["epyc7:/k/so_out/signoff.json SIGNED-NO-TAG"]}}}}
+    assert X.signed_dbs_by_unit(c)["hd_spn"] == {"1bd3fd857837"}
