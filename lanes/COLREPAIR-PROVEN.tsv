@@ -1,0 +1,1 @@
+# db sha256 PASS evidence : column clock-repair records whose controls (full check_drc + template-hash check) passed (COL-CREDIT). Empty = none; the counter refuses COL-CREDIT/cfg7 records without a row.
