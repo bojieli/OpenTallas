@@ -1,283 +1,96 @@
-die	unit	db_sha256	verdict	action	db_size	slot_size	missing_ports	plan_ports	missing_classes	moved_pins
-HEAD	hd_ctl	ba3de7096e6f80f7429aca15ae17801e571bfed0c5050ec4956d1e67712219f1	PIN-MOVED	marked only: pin moved	587.52x518.4	587.52x518.4	0	4533		71
-HEAD	hd_ctl_n	22f9935a72c2564e98278eec660e273f1d84ed19c9f6a06ae1ed78ffbb4e6776	PORT-MISSING	die tap view pending: reach True; view None (no view found)	1296x708.48	1296x708.48	10	2352	clock-tap	32
-HEAD	hd_host_w	3605dde7658c39612d52993007e87be63ac39ea9e940702549e4b2fee9074846	PORT-MISSING	held	734.4x570.24	734.4x570.24	45	2809	clock-tap,strap	48
-HEAD	hd_lep0N_w	fbf33a8593b60250a0750ddbe3c91e3a89172ea89946dd1041bf25ae10b4d9ed	PORT-MISSING	die tap view pending: reach True; view False (view-extra 25 lost 0 moved 29; HEAD die uses other databases (DIE-ASSEMBLY))	855.36x1408.32	855.36x1408.32	25	5491	clock-tap	51
-HEAD	hd_mesh	5cb12bb9c0331d2568fbfb80ff661690a9cc2febbd7abcdf073a52e25953b534	PORT-MISSING	die tap view pending: reach None; view None (no view found)	604.8x1226.88	604.8x1226.88	32	2347	clock-tap	95
-HEAD	hd_spn	c81b06ed1d9801c3115bc5fd7e0092da425bf5149950eb3455c5d482264b72f4	PORT-MISSING	die tap view pending: reach True; view None (no view found)	587.52x2073.6	587.52x2073.6	7	6379	clock-tap	48
-HEAD	hd_spn_end	f7249853934becf892e0ea1a239335f98db89b693f3f02351065c38b075fbb9e	PIN-MOVED	marked only: pin moved	587.52x2073.6	587.52x2073.6	0	5229		42
-HEAD	hd_spn_eshim_rx	d0c48e5af50427c88fe748a32881abb833f1ccf0babe15c13aceabc0e0cfb62d	PORT-MISSING	held	95.04x1036.8	95.04x1036.8	2	1158	landing,strap	10
-HEAD	hd_spn_wshim_rx	2bff1796340f254a482266932b2ac7f1a43f7811dd8ac6a18541cddc3492a449	PORT-MISSING	held	699.84x1036.8	699.84x1036.8	1	1170	strap	18
-HEAD	hd_st_k5	d9cf2ee479d679df498f2a1e96822eb42ad3e753bec285dc6baa332b52b7ead1	PORT-MISSING	held	1442.88x872.64	1442.88x872.64	1	2423	strap	24
-HEAD	hd_st_m	b4eee8b1c5c15bcf1378b6a5a00650dd1f07d3496a6cd466e56ba365617f759c	PIN-MOVED	marked only: pin moved	1442.88x129.6	1442.88x129.6	0	307		12
-HEAD	hd_st_n3_transit	d9a572df28df269008c1f7e352dac4d8dfbbb471a78a8791cbe64df2e79ce69f	PORT-MISSING	die tap view pending: reach True; view None (no view found)	1442.88x475.2	1442.88x475.2	5	2111	clock-tap	29
-HEAD	hd_st_n4	ec762fb243919ae4dbfb49c5db4c2b0e24ba24550b1244b8167716a2bbb2a571	OUTLINE	held	993.6x993.6	959.04x993.6	1	4214	strap	2102
-HEAD	hd_tile	77c210ac4bae6f79562993ce1c6bd03775f07c728f3e684b5f1c36ae6435c5f6	PORT-MISSING	held	717.12x1036.8	717.12x1036.8	1	1234	strap	8
-HEAD	hd_turn_a	c0a561e933d7b014cc48286f80299999e53b4b3a76e32d4b9f4989ed8b6230d5	PORT-MISSING	die tap view pending: reach True; view None (no view found)	172.8x1036.8	172.8x1036.8	2	1162	clock-tap	13
-HEAD	hd_turn_b	0e4fb23fff4e2d0703b935f3932b7d05e5d69fc46a4059ef1649714c57e2952a	PIN-MOVED	marked only: pin moved	172.8x699.84	172.8x699.84	0	1158		8
-HEAD	ot_s81hd_lep_pair	488b20120779c935c1efdac1ed2f5dd2b722a711a6e1c265543a8df01fb822e8	PIN-MOVED	marked only: pin moved	777.6x492.48	777.6x492.48	0	2141		1
-KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	55128e5efb7bf570ea845913c8f4cc9598515a5adb15ae2aeb2e8a1059d76462	PIN-MOVED	marked only: pin moved	216x216	216x216	0	1358		68
-KV	kv3_hg_v1p2	4d924706a53d8f46b7cfe44416e5dfa64f2687ae72bc4cb6406d5fee61917ef4	NOT-CHECKED	not-checked			0	0		0
-KV	kv3_hroot	5a4139529a3ac7f8e3d72e6eb30cb34ffc14642735ef33a7fab176bf1c87ea46	PORT-MISSING	held	2013.12x838.08	2013.12x838.08	10	4606	clock-tap,reset_spine	0
-KV	kv3_io_cor	7c28946fa06247a324983660dbfeefd0047ae487aeaea540b6dccf271ef8c563	PORT-MISSING	die tap view pending: reach True; view None (no view found)	1278.72x1036.8	1278.72x1036.8	12	7258	clock-tap	18
-KV	kv3_io_cor_v1	2208413fc7d7ab9ec1decf29a61aa9ce4ea5637262137b620afb05044a4bbb8a	PORT-MISSING	die tap view pending: reach True; view False (view-extra 37 lost 0 moved 44)	1278.72x1036.8	1278.72x1036.8	32	6442	clock-tap	16
-KV	kv3_io_ft_v1	5325a19b43b5f8629e75cac00d26a63289bb7865c5a26063491abd6806967e70	PORT-MISSING	held	1278.72x1036.8	1278.72x1036.8	5	2188	clock-tap,reset_out	11
-KV	kv3_sys_SD_v1	6cc7338aae978b2efe7fd95319149c9ad62e5c6c56abff7701c76f11e98e6e58	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	2116.8x1036.8	2116.8x1036.8	8	1084	clock-tap	11
-KV	kv_cland_w129_ew_7738e	3645574e3b5245cc04472c5edb8bd005a2e6362043a6441f501dd7e3e532fbe9	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w144_ew_5f45d	2f9c1be1ba5e45bc86c57a828fd43ddc636a13ac94f2eeb3ea544ea746459240	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w145_ew_8341d	8fd713cde81fc5f0ee17460f2149ef99031f56753c47f2241d90b5fd779a901b	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w175_ew_50ae4	57b821157794600e85d92421d6b0865133c26cb3da09f2e98bdd8ed216bfddf2	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w257_ew_aee53	b35b378e6c1de9fc34a7ba1edc08891ebf08a01679aef74f001ee7a758f41560	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w259_ns_a43af	7e65c32482d7538b67a3530f07e8c71e1a6daa1dd2ba69295dfaa5ac8e189373	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w268_ns_6081a	e8cc35624ae67e29556a7c74c9bd60d775aab932784baecc76cc54babcfb7e4d	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w292_ew_81b3f	49af95caa3c41029964e179fbf91c2f7077c550c9dbddd9493d584e319cf150c	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w292_ns_abd47	2b49add5e28208afa0f2e23416825c9b9f7e2a51265a3b0fde513c2523b64592	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w294_ew_a7ae4	844d2b14ca67a51e6b8474c6dca5feb4985d94cf839d88f303c9a2fcfbedb218	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w300_ew_ba263	39f8028509c3fc88d08df2c3a03f5820541e15ad59c32f5764557b932d6e3eee	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w300_ew_ebc75	e98d754e326a9f7361d06fb4e0c2d80f28ecb4a5f279ccc7f306d111482192e6	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w32_ns_58467	c31d0a812127d262e35a83c727c6e902c6718eb01350a539a945886c80fc0ca1	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w33_ew_95a44	400006491b72b1d9eb52f90275f49f49ddd21006c6bd2655837fa877bb185e72	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w44_ew_aca8a	4f2d939a29ec532d057f719e9c83bd5252b994bcc9262259cd59959a47163e9e	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w65_ew_43b80	3f1fb265340d189ea3f29beea486aa1201f510ffaff579710d24484d613f95fd	NOT-CHECKED	not-checked			0	0		0
-KV	kv_cland_w83_ew_4b021	ad0600703407942e120486a50569d22d61fd270d1db4fd9d1bc59b0805707149	NOT-CHECKED	not-checked			0	0		0
-KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	PIN-MOVED	marked only: pin moved	172.8x172.8	172.8x172.8	0	4621		4619
-KV	qkd_ahub	7351e075fc2917678b10527ba5b19b69d16216dd616cdb2ecb944cdf2730686a	PORT-MISSING	held	604.8x440.64	604.8x440.64	40	671	strap	0
-QC	cbf_q00_s2	88b5ba4cecfdf0e55ca67a8bcc800f141cbc8e045653debb0936df5cf6a859d0	OUTLINE	held	1952.64x3352.32	1235.52x2531.52	0	6788		6309
-QC	cbn_q00__cld7bf7197	fba3ac39e1158853a4570cd823480d59c6fb4766c9faa953a8cdbbbbbccc030a	PIN-MOVED	marked only: pin moved	1235.52x2566.08	1235.52x2566.08	0	5374		32
-QC	cbn_q01__cldd6ea846	e8692919ed39c5084c304565ab4c6ad48cea28b61a5969af70f32e834ba087b2	PIN-MOVED	marked only: pin moved	1235.52x2540.16	1235.52x2540.16	0	5416		26
-QC	coll_core	49a19a5c0545b6026f767c0217dc64500c5ddc6f9a458d85e3441284d7344882	OUTLINE	held	1200.96x2946.24	786.24x1589.76	0	7333		7035
-QC	coll_ft__cl78c7b300	657dcf2e3f3497a44907434668e1cb386f092c6447549ee6b485ee581760cbb4	PIN-MOVED	marked only: pin moved	786.24x786.24	786.24x786.24	0	4536		30
-QC	coll_ft__cla4a25d77	58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a	PORT-MISSING	die tap view pending: reach True; view False (view-extra 1 lost 0 moved 0)	786.24x941.76	786.24x941.76	17	4544	clock-tap	36
-QC	coll_ftc	a6f501a629ee1bd6b56c2e08e00116efbb28f44b27a89a329c1b14aa8e7b742f	PORT-MISSING	held	786.24x1080	786.24x1080	110	10632	clock-tap	37
-QC	coll_ftm	e1352869e7aaaaa5bcf1aebd69e44c8629e53cd394ced78499d1165717e5da69	PORT-MISSING	held	786.24x1468.8	786.24x1468.8	251	4912	clock-tap,landing,strap,tap	21
-QC	coll_s	58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	PORT-MISSING	die tap view pending: reach True; view False (view-extra 1 lost 0 moved 0)	786.24x803.52	786.24x803.52	1	4729	clock-tap	8
-QC	glue		NOT-CHECKED	not-checked			0	0		0
-QC	sle_fe_v1__cl8210183c	5d973208ec9e78e0769bd809f4928c166f44186a28539b6e0b87f90ed924be57	PORT-MISSING	die tap view pending: reach True; view False (view-extra 0 lost 7 moved 0)	622.08x1831.68	622.08x1831.68	88	15560	clock-tap	115
-QC	sle_fe_v3	853f68e260856a41c58c47d551485304f7371da53dbb14756d903c32da6edd0b	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1831.68	622.08x1831.68	27	6989	clock-tap	21
-QC	sle_fw_v1__cl9d029624	5d9b4241c688ac553bf0f319ba4477880983db233bc08a1a575b81d0d6a51509	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1831.68	622.08x1831.68	1	17816	clock-tap	0
-QC	sle_fw_v2__cl6740750e	bbd3ae918ef0ec6771bc48eab379a065ba94a909284406eec03b809d39d72f8f	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1831.68	622.08x1831.68	87	17870	clock-tap	0
-QC	sle_hc0__cl929603c0__cl38badc56	68fc332d7b0bec3c47de3c9e0531a525ddc4dd26e2095e3e3488bbd43a817290	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x717.12	622.08x717.12	91	5979	clock-tap	126
-QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	69ca93e51952eb8e2e98c58b1a4e5fa0f53f674d40f9cb9ef6cccfa0c3ec7cc4	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x717.12	622.08x717.12	3	5895	clock-tap	0
-QC	sle_hc1__cl22c1ff36__pve230954c	dfee48886383f0f31e2921c6adc5ab899dd2f3fec2414c9334f91326f595a987	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x717.12	613.44x717.12	84	4980	clock-tap	129
-QC	sle_hc1__cl7d360508__pv77c16c8a	bc7e4f157c58d6941a8e1ae373d0eaa316cbd8b9a31a0c7a4426d0227b4586f8	PORT-MISSING	die tap view pending: reach True; view False (view-extra 0 lost 9 moved 0)	613.44x717.12	613.44x717.12	36	4945	clock-tap	146
-QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	1675bf490862ce8bad0004780c4058b40840bae8451884378f5f2194680e1962	PORT-MISSING	die tap view pending: reach True; view False (view-extra 1 lost 0 moved 0)	613.44x717.12	613.44x717.12	10	2819	clock-tap	126
-QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	5146ec9b77fc775a1aed4c2f388783ad7b0024718d12a00e9c0f45c0e5f9db17	PORT-MISSING	die tap view pending: reach True; view False (view-extra 1 lost 0 moved 0)	613.44x717.12	613.44x717.12	4	2813	clock-tap	126
-QC	sle_hc2__clcc5e3e61	6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	PIN-MOVED	marked only: pin moved	613.44x717.12	613.44x717.12	0	2811		126
-QC	sle_sc_v1__cl7479a5ec	f83b6cc29288664507f8a8b5484016540b9a9eda7b058c1ab15765bd9763b463	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	3	19659	clock-tap	59
-QC	sle_sc_v2	38d5eb8b40eea092d74639a1a210dc85624cc013cfe5fadd153aff94c70cab49	PORT-MISSING	held	613.44x1831.68	613.44x1831.68	4520	19137	clock-tap,data,landing	8484
-QC	sle_sc_v3	38d5eb8b40eea092d74639a1a210dc85624cc013cfe5fadd153aff94c70cab49	PORT-MISSING	marked only: clock taps (ruling asked)	613.44x1831.68	613.44x1831.68	4	14627	clock-tap	59
-QC	sle_st_b_v1__pv0e7b1dcc	341a621d6cbaf04c1a1b18a2eff2518a764e8d14be1f9d8e41a87922780cf7a0	PORT-MISSING	die tap view pending: reach True; view False (view-extra 0 lost 2 moved 0)	622.08x1339.2	622.08x1339.2	14	8375	clock-tap	127
-QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	1bdf50fc52fc4a498796ef5a21ca6d0768dabecc546db5f212dd40581587696c	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1339.2	622.08x1339.2	96	8458	clock-tap	128
-QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	5dea9380ad5f9f39c6a67df33ccacca452472199b16c3fd3c40acfeb370cc8c3	PORT-MISSING	die tap view pending: reach True; view False (view-extra 0 lost 3 moved 53)	622.08x1339.2	622.08x1339.2	12	8378	clock-tap	132
-QC	sle_st_b_v2__cl14c98df5__pv41c959f3	e2093c3e6a3e547f3239b35c11bc67e1f191602a78401c4e2fbf7e64ceea94c7	PORT-MISSING	die tap view pending: reach True; view False (view-extra 3 lost 0 moved 0)	622.08x1339.2	622.08x1339.2	8	8098	clock-tap	123
-QC	sle_st_b_v2__cl14c98df5__pvcd986c42	5b7479590d7e0fa11769464596d8220cafee2cce43114fa10afc39881df3f18c	PORT-MISSING	die tap view pending: reach True; view False (view-extra 0 lost 3 moved 0)	622.08x1339.2	622.08x1339.2	4	8097	clock-tap	126
-QC	sle_st_b_v2__clfde1249e	0f32d7f298d5dcc98e19910ae6500e71d139a38a0b483e90583fdc6e890385ea	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1339.2	622.08x1339.2	5	8093	clock-tap	124
-QC	sle_stm_v1__clbe630b9c	3b1f4c5ca2f0e924e00bd42f3bcad66bd586aa400146f5ede262d89f5703e4ff	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	2	19061	clock-tap	96
-QC	sle_stm_v2__cl55be2264	011c0d52feb07a679aa7e46c5330fe86beb7e886c1c4e61562e95b8e9de1cba2	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	41	18536	clock-tap	174
-QC	sle_stm_v2__cl7b3062fa	2a9ceaa18d4efe55621d9ccbe68032322c268b04dc84d034d887eb771e037a1c	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	2	18550	clock-tap	96
-QC	sle_stm_v3	ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	39	15216	clock-tap	93
-QC	slw_fe_v1__cl95cd1d0c	1b25be8d6c8abd06bc96a5ca28dd2fa01eec442280a3caa99a8cdee33c802902	PORT-MISSING	die tap view pending: reach True; view False (view-extra 0 lost 6 moved 0)	622.08x1831.68	622.08x1831.68	148	14565	clock-tap	102
-QC	slw_fe_v1__clfe325744__cl08d14f0d	bbef4a64f1d0540bd21f6c0e86b7a8dedd4331488b8d146baa5762987e782b0a	PORT-MISSING	die tap view pending: reach True; view False (view-extra 98 lost 0 moved 112)	622.08x1831.68	622.08x1831.68	98	14518	clock-tap	112
-QC	slw_fe_v1__clfe325744__cldb4efe33	0773fb1a29b5ceb0db87855acab6a4604448f29ca413c44e36d447acb601ac8a	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1831.68	622.08x1831.68	2	14400	clock-tap	0
-QC	slw_fe_v2__cle312294d	ad1a053eb5257e68b3580480d0d70e28313e52c1c7b6f0b792f00fffd0838579	PORT-MISSING	die tap view pending: reach True; view False (view-extra 7 lost 0 moved 0)	622.08x1831.68	622.08x1831.68	7	14405	clock-tap	0
-QC	slw_fw_v2__cl8537f156	42825e5bb61c5ba57ba9488c3cd997f236f369beaa349e7e2f8d8d908587eb43	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1831.68	622.08x1831.68	47	16807	clock-tap	0
-QC	slw_fw_v2__cl8f84514c	0897f930cd94f8e11348ce2941be486be2fc41c7f83ed90ffc684771b11a0520	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1831.68	622.08x1831.68	6	16804	clock-tap	0
-QC	slw_hc0__cl1bc59e1c	b935e416eb9d804c27b46b3092e4dabc3a6295e063ef861656ae70fb2af6199e	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x717.12	622.08x717.12	101	5995	clock-tap	129
-QC	slw_hc1__cl3449ea95	6013362ae922ae1aa3eb700fa9e89ac95f04376f0214cbd4fa307bceda58dd75	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x717.12	613.44x717.12	49	4936	clock-tap	127
-QC	slw_hc1__cl68f9248e__cle683a076	e845c4d8de7649631869373c40587f7a95663c0c120b545f9de0a15cf21d4860	PORT-MISSING	die tap view pending: reach True; view False (view-extra 0 lost 3 moved 0)	613.44x717.12	613.44x717.12	40	4931	clock-tap	132
-QC	slw_hc2__cl6bcaba89	171aab7841697bd4558da26b4f545d1c6bc1157b28c696025a16b7e0a2385255	PORT-MISSING	die tap view pending: reach True; view False (view-extra 1 lost 0 moved 126)	613.44x717.12	613.44x717.12	1	2812	clock-tap	127
-QC	slw_hc2__cla3497502__cl16607c7a	f67c843ceb342dfdba2de84cb1123410892d292d1a6f28cf3ee3c8976f303913	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x717.12	613.44x717.12	4	2816	clock-tap	125
-QC	slw_hc2__cla3497502__cldc737267	f1887e63bd4be9f4be942afa73057d2af0b4a3d41d980be9b3b8fd7ad986afdf	PIN-MOVED	marked only: pin moved	613.44x717.12	613.44x717.12	0	2812		129
-QC	slw_sc_v1__cl63e5a7a2	177b6a91e949e854103bcde186c9ace1d26ba1586417bb2f0079220a7af470a2	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	3	19114	clock-tap	59
-QC	slw_sc_v1__cl64543eaf__cl4590432d	598e50806d143f98ba30be1f2e2d206bbaeba79c14a66e817a337fce8e76e3de	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	4	19149	clock-tap	59
-QC	slw_sc_v1__cl64543eaf__cl5e017c6f	9996fd6a021b62c33bce3bf53b31940a7166832beb7b0ed6cafb696c4baf63a0	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	2	19148	clock-tap	59
-QC	slw_sc_v2	619f7be534e82a86954b16d08fa9d7908b7337143e2bff8f9271477ffd46e613	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	4	18579	clock-tap	59
-QC	slw_sc_v3	07d7386e3a77cc19fcf0dff46e2d010b63fa45d25ce12ae3655fa8ca11d4efb4	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	44	18553	clock-tap	129
-QC	slw_st_a_v2__clf4365a62	ee9bc57c97b7195d6b2b9f6306b70e08a57cea3ef2d2ef3236851ada929e2695	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1339.2	622.08x1339.2	59	10821	clock-tap	398
-QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	4146607ffa2e8944edc6a59d6ed43d2485c44b4385e969162e0f634a474ac213	PORT-MISSING	die tap view pending: reach True; view False (view-extra 0 lost 1 moved 54)	622.08x1339.2	622.08x1339.2	83	8446	clock-tap	122
-QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	a90cb327634ec41c33a05ce80ed8e8fd6c1406ab88a4734cc96425bef3a1c1b0	PORT-MISSING	die tap view pending: reach True; view False (view-extra 2 lost 0 moved 84)	622.08x1339.2	622.08x1339.2	11	8374	clock-tap	122
-QC	slw_st_b_v1__cle6023ec2	8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1339.2	622.08x1339.2	4	8355	clock-tap	0
-QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	59698bb4bb7d4891d3261415cd40c9ee8f2404d001d59f592d7857e893994db5	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1339.2	622.08x1339.2	13	8100	clock-tap	116
-QC	slw_st_b_v2__pva66d0f22__pvb80e2003	e31e5a64e99219f20efd6419ce6dca98926d7c01b42db7a112666bb6d1b8cd59	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1339.2	622.08x1339.2	4	8091	clock-tap	0
-QC	slw_st_b_v2__pvc2ec5bfb	7231ee6583919c270f94f2e7e061d160f86055d1a0714d7d6eb04bded190a915	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	622.08x1339.2	622.08x1339.2	4	8091	clock-tap	73
-QC	slw_stm_v1__cle34a73c3	5aa17eddcefc4130386f2121a70aad3161591740034d4d2818b0ddf2e48568ce	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	132	18569	clock-tap	180
-QC	slw_stm_v2__cl1ca9c415	a1a03e06a131be77962ff7a91dece876800687cf3f658f3fa98304777984297c	PORT-MISSING	die tap view pending: reach True; view False (view-extra 0 lost 6 moved 0)	613.44x1831.68	613.44x1831.68	123	18107	clock-tap	86
-QC	slw_stm_v2__cl9beb65e6	133183d0e88b39b40634b9c45f4ef0a69f9a8af04bbb1631350367ce055ac561	PORT-MISSING	die tap view pending: reach True; view False (view-extra 0 lost 50 moved 79)	613.44x1831.68	613.44x1831.68	5	18029	clock-tap	96
-QC	slw_stm_v3	e8260dc093de5648319f502ed3253765964f4ce3e78f801f71ce926b4fa29529	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	158	18040	clock-tap	84
-S81	dsdv_idx_tx_n32	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	PIN-MOVED	marked only: pin moved	626.4x561.6	626.4x561.6	0	846		3
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	f1e32c6af9bbaddd85e5bce3b65b2c53d9ddc67e8345b2b3acf9ef0b638b20cc	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		2690
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	f1e32c6af9bbaddd85e5bce3b65b2c53d9ddc67e8345b2b3acf9ef0b638b20cc	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		2782
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	f1e32c6af9bbaddd85e5bce3b65b2c53d9ddc67e8345b2b3acf9ef0b638b20cc	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		2718
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	f1e32c6af9bbaddd85e5bce3b65b2c53d9ddc67e8345b2b3acf9ef0b638b20cc	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		2686
-S81	ot_s81_cfg7_seq	9de8cd8147e5a4ad070c5e03f74f536f90fe8bfb7ed5203fd238ef9669d32c74	NOT-CHECKED	not-checked			0	0		0
-S81	ot_s81_cfg7_seq_bfp	ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1	PIN-MOVED	marked only: pin moved	30.24x60.48	30.24x60.48	0	635		1
-S81	ot_s81_su_smc	68012eb894f0102be4ad480e45633abb73f7eef5712d8ab87f6cacb1f35dd4d3	OUTLINE	held	120.96x259.2	77.76x259.2	0	550		550
-S81	ot_s81_su_smd_fold2	daf3a850d29bc89c918b1e33a18f342bc65f5bf5438c54e9f91d88f83390a2f4	OUTLINE	held	69.12x276.48	69.12x259.2	0	303		303
-S81	ot_s81_su_sml_fold2	ab991e9afb465f03d8c0789bfb5b42a1f9fa8cad2555c2a83d6741d8f061c77a	OUTLINE	held	120.96x259.2	103.68x259.2	0	306		295
-S81	ot_s81_su_smr	b664e5037b7294115887ca5e88aefad42241d224096e22f49e756ca58230a101	OUTLINE	held	120.96x259.2	69.12x259.2	0	652		620
-S81	ot_s81_svc_idx_hslice_fp	df5791379b4e982b0c64e407496a44d5bbf90aa7ed8785827f4b6956056f15ec	OUTLINE	held	77.76x285.12	77.76x276.48	0	2303		2271
-S81	ot_s81_svc_merge_h4	21775112637481d6aa73d7740ef2a04e4e50850a7ba1a4101dee97abfd4332cb	OUTLINE	held	103.68x285.12	103.68x259.2	0	274		274
-S81	ot_s81sl_leaf__t12	83da8c7d6e7f012918f1a39256c349634fb0ba893aec4daece1e368c85403b8a	NOT-CHECKED	not-checked			0	0		0
-S81	ot_s81sl_leaf__t15	b583ec20ac154b83a869ff3cd1dbf0d546c5f6135ed77e68f8762aa0cc0532fc	NOT-CHECKED	not-checked			0	0		0
-S81	ot_s81sl_leaf__t23	54781a9dff48860975d6a867048bf0ced746fad724eaf073ba78398220fd51f5	PIN-MOVED	marked only: pin moved	1494.72x1278.72	1494.72x1278.72	0	10821		1
-S81	ot_s81sl_leaf__t42	8a54ca49a9ce8ae88c31739f1a11bfa09dc25216bc06e32b1f8e161584cc1867	NOT-CHECKED	not-checked			0	0		0
-S81	ot_s81sl_leaf__t58	4c7eb3da324b36f51cbfdbef1f8ab656270fde7865d08ae63da6bfa8fa6958d3	PIN-MOVED	marked only: pin moved	1546.56x1278.72	1546.56x1278.72	0	11470		1
-S81	ot_s81sl_leaf__t60	8eec5d259a619ed6c3d554a37bab7248c6be20694454d5ca65270b90cddae44f	NOT-CHECKED	not-checked			0	0		0
-S81	ot_s81sl_leaf__t65	e73768c23e5db7d3dfd94d6c0359e13493d0eb508c807f5ca757aa4207f3f258	PIN-MOVED	marked only: pin moved	1494.72x1356.48	1494.72x1356.48	0	12567		1
-S81	slice_station__t12	8480dba3396b5c97d9b0213a3f2acfa2fd83a4f675d9bee65d54ec633c265f62	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	4	1417	clock-tap	8
-S81	slice_station__t17	64c453af24762e706b95fa6be527a1716f627ebfa0900b2b3aa5bdbfd2cbceb7	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	4	1158	clock-tap	20
-S81	slice_station__t20	c80e6557dc5051d104cc106cb3ca02ace0e2a176fb0c92b3da0aa229340fea4a	OUTLINE	held	1442.88x1226.88	1546.56x1226.88	15	2265	clock-tap,landing,strap	8
-S81	slice_station__t23	ffe9a8592c8bece18ef6a996dde146358fcd74c7a89a9d2acada5725c22b5e8c	PORT-MISSING	held	1442.88x1226.88	1442.88x1226.88	1	4144	tap	516
-S81	slice_station__t24__cl64811a5d	2500b281e082ce822d7ba76560e5a3220e0053b00df6cbf5e1ad738d7ac4c928	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1753.92	1442.88x1753.92	10	4193	clock-tap	0
-S81	slice_station__t24__cl66b71008	78f16043ab303a0c4acca3a4b87bd2f059b3d6fd016cc562bce03d0174b44e77	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1650.24	1442.88x1650.24	10	4180	clock-tap	14
-S81	slice_station__t24__cleece78ec	c9cb8372f676544747c876e744714c9a5994dc76bc9dd4eb24c65e542c2f20d3	PORT-MISSING	die tap view pending: reach True; view False (view-extra 6 lost 0 moved 0)	1442.88x1226.88	1442.88x1226.88	6	4173	clock-tap	0
-S81	slice_station__t25	6c61d5862136de3703bd49d7b37b6717d44a49a8f72b7a4bf6fd740b1f19a79e	PORT-MISSING	held	1442.88x1226.88	1442.88x1226.88	90	9555	clock-tap,landing,strap	1106
-S81	slice_station__t27	a1f9940569be9d11609ae81391fce2a2e9d95d7108d44aca64908c83aaa28606	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1356.48	1442.88x1356.48	18	11216	clock-tap	1318
-S81	slice_station__t29__cl2e5c855a	bb2ac9c2defbec425b1e1b7d833a0bef1e90a03a7d02b14f1e8fd62cbf17f7e4	PORT-MISSING	held	1442.88x1226.88	1442.88x1226.88	76	7521	clock-tap,landing,strap	1109
-S81	slice_station__t29__clc7772371	70a2bc6f2d48b533892c0add3ca5dc3ae1923e7a4ee59c2abe8001a3eca41a7d	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	8	7506	clock-tap	44
-S81	slice_station__t30__cl1653104c	995cbe227b4e92efda79d25bde0e797794bc76eefcc3becaf9897925c8dbd163	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	5	2162	clock-tap	0
-S81	slice_station__t30__clcedefe91	117bc5b0d758ade5beb86c198cb4f71c9952c038693cf104f059aed95e625e07	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	12	2172	clock-tap	0
-S81	slice_station__t31	6e078e789dc7df949266c1407b03d4b7cafc4234ac0651c4b0685e6cd7bc1071	OUTLINE	held	1442.88x1226.88	1494.72x1226.88	40	7031	clock-tap,landing,strap,tap	834
-S81	slice_station__t36	3059e33daf022706b581a36d69cdf62f38a02f3a8baae9bfd0c4c5c810ec7bac	PORT-MISSING	die tap view pending: reach True; view False (view-extra 40 lost 0 moved 0)	1442.88x1226.88	1442.88x1226.88	40	15300	clock-tap	1185
-S81	slice_station__t37	104868a26ad52696e02e2fb35b217e92fcdf4c79d5f8ead23f8d81276f9ddb77	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1356.48	1442.88x1356.48	26	15512	clock-tap	0
-S81	slice_station__t38	cc1075f5bd7ac41c60d0bc7289cff2f529881331f9fee9a6489c9ee09a0764fb	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	22	10179	clock-tap	0
-S81	slice_station__t40__clc8fb2c8c	9f3656dbcce37558e93bfe7b3f289f1a905412536e33be7dd34f9206bbbceee4	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	18	10017	clock-tap	20
-S81	slice_station__t41	614ed61551e6063f5fed4a3b0cf5a8b2d05d0d5126e3321b040814990a5a657a	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	36	15385	clock-tap	0
-S81	slice_station__t42__cl4bd1432c	8bd2121bfdf600870205b66534af02876b4cb1fa0010fad6b893b9fbb375c7bf	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	17	10026	clock-tap	0
-S81	slice_station__t42__clcf44e680	2aceb8575afcbf4db22ab24428a0f0ce8f697d55aaa732af696340a49336eee5	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	17	10030	clock-tap	0
-S81	slice_station__t43	2c379bed17e20203913e3c9b4e87f7b8acb7f5a695c9d3e65d284daed42202a7	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	24	15371	clock-tap	3115
-S81	slice_station__t44	020ceefbac05ce47374322406782a8d32536b90ec9708e4c4fd63b542f4c10e8	OUTLINE	held	1442.88x1226.88	1512x950.4	34	7021	clock-tap,landing,strap	3240
-S81	slice_station__t45	507550622d7974b86e09b94405ef094b2a144e1be29466428da220a940ea2ed9	OUTLINE	held	1442.88x1226.88	1442.88x950.4	14	4231	landing,strap	2949
-S81	slice_station__t46	6e7662de6386e29e1ec23744513f960b78834c5fd9118c563a535baff9d694a4	OUTLINE	held	1442.88x1226.88	1494.72x319.68	14	2257	clock-tap,landing,strap	1966
-S81	slice_station__t47	4e04aaccdee197f746261d8483243fbd37dde73da0a90847a44a5dfc4de74c70	OUTLINE	held	1442.88x1226.88	1442.88x319.68	0	3945		2836
-S81	slice_station__t49	f1d4c4bee9c195a915cb8b6ca412f5fc6cbc2ad18a45d956359463835ec78ead	PORT-MISSING	held	1442.88x1753.92	1442.88x1753.92	17	9931	clock-tap,reset_out	0
-S81	slice_station__t50__cl39451317	21369e0804bf2ab943f8324234d89f842eaa10abefa820365caede7232656ab7	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1650.24	1442.88x1650.24	18	9909	clock-tap	0
-S81	slice_station__t50__cld84c9e24	96906eca8b5a61bffe1bc049bbefed345e674660db63ffc563dfb1e579ce178c	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	20	9908	clock-tap	0
-S81	slice_station__t51	dd1ff9c1618d08efddb7a82c2f951482ab001009dc7bd2b969365b26e8902e06	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1278.72	1442.88x1278.72	35	15383	clock-tap	74
-S81	slice_station__t52	ccbe27ba2702c3eb109ef5cfa848211fe5ba12a70d34ec70158ec1ff2b181950	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	22	15367	clock-tap	68
-S81	slice_station__t6__cl0755c26e	9ddb5ef3d482cd0b6dbe7e517ef089d0906c7ec20985b0c13524d590cc09c167	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1278.72	1442.88x1278.72	11	7666	clock-tap	0
-S81	slice_station__t6__cl54a9ceeb	b80ce4906fd5e08ef6f8ab247f9bbe8b148e926c478883d8f805d92e8f8d8d29	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	9	7662	clock-tap	1155
-S81	slice_station__t7__cl362204c4	fe57ca07208acb67affdd975537d75472413a8e4b8e9377a4d5aa77b099d3d8c	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	3	2327	clock-tap	0
-S81	slice_station__t7__cl503f4913	27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1226.88	1442.88x1226.88	3	2314	clock-tap	0
-S81	slice_station__t7__cl945bc067	557cfb29bc0c80b7283adde97cf7d172125873b0d5cc6db13e214b36fd37e6e2	PORT-MISSING	held	1442.88x1226.88	1442.88x1226.88	24	2312	clock-tap,landing,strap	0
-S81	slice_station__t8	de1f6ac1d19eeb5e39d52d2e5bdcc762c3d3890aec96ae3034011512e5a8355d	OUTLINE	held	1442.88x1226.88	1512x1226.88	3	7561	landing,tap	1767
-HEAD	hd_spn_wshim_rx	e71a899ac97e533e793e601c9653554aba16722679bfa82b32afcbf646a1b557	PORT-MISSING	held	699.84x1036.8	699.84x1036.8	1	1170	strap	0
-HEAD	hd_spn_wshim_rx	8d342244258e8f46ea65baacae95e337d02f635294e413550e69f28498050c98	PORT-MISSING	held	699.84x1036.8	699.84x1036.8	1	1170	strap	0
-HEAD	hd_spn_wshim_rx	0e97085609a0a9d54b3cb98adc22028e6077100cd18fbe512e7b38c55f6999a3	PORT-MISSING	held	699.84x1036.8	699.84x1036.8	1	1170	strap	0
-HEAD	hd_st_n4	11bd4c524a6e1bd735d3f271e2e8c010d87fcf2289e7633b03a3ff39452facc6	OUTLINE	held	993.6x993.6	959.04x993.6	0	4214		0
-HEAD	hd_st_n4	d8266cb3a3c78fceccde2450d5f1424d5324a2a7e51d75027e685e823e07972f	OUTLINE	held	993.6x993.6	959.04x993.6	0	4214		0
-KV	kv3_io_ft_v1	f3a50db9d7ea5644f664693bebbd3b94a9ec621d719bc16ef9b790e74d2539f4	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1278.72x1036.8	1278.72x1036.8	3	2188	clock-tap	0
-KV	qkd_ahub	36f134bda9bd0d0b2ada3619c313926776762828cc5568e3a1ef7bbd1f8bd8cb	PORT-MISSING	held	604.8x440.64	604.8x440.64	40	671	strap	0
-QC	coll_ftc	f6391a15ef35293a727526b875a1e4aae70ede2e3ef6f90fdac1c4b18185ede9	PORT-MISSING	marked only: clock taps (ruling asked)	786.24x1080	786.24x1080	110	10632	clock-tap	0
-QC	coll_ftm	974cb6d3c67082b42d3f800e4e4fb4bc1c2443046d1567b75684a770861df8e6	PORT-MISSING	held	786.24x1468.8	786.24x1468.8	251	4912	clock-tap,landing,strap,tap	0
-QC	coll_ftm	62a9ff9892d8683043181dedc274809d01d2c63f6143183a0d55b71a37115147	PORT-MISSING	held	786.24x1468.8	786.24x1468.8	251	4912	clock-tap,landing,strap,tap	0
-QC	coll_ftm	b030ed88138737bde72824cd95b10065e00946d40f003d88a805e7d86fa894ad	PORT-MISSING	held	786.24x1468.8	786.24x1468.8	251	4912	clock-tap,landing,strap,tap	0
-QC	coll_ftm	6f68bc62a96bfcfbec952382f0e0d6da57c0da13a82a4c945f84fb35150fc981	PORT-MISSING	held	786.24x1468.8	786.24x1468.8	251	4912	clock-tap,landing,strap,tap	0
-QC	coll_ftm	2c0571baf7455347b5412dd0b154225809ea1c48153c8447afcf4575911ff1d0	PORT-MISSING	held	786.24x1468.8	786.24x1468.8	251	4912	clock-tap,landing,strap,tap	0
-QC	coll_ftm	526265eb05e030c7734828794353a613911b56255662a43d66db361b543fb962	PORT-MISSING	held	786.24x1468.8	786.24x1468.8	251	4912	clock-tap,landing,strap,tap	0
-QC	coll_ftm	6d32a5604c3c82029c385f99073f1edfaf5b5e5415c73317a1bace74ef77cb48	PORT-MISSING	held	786.24x1468.8	786.24x1468.8	251	4912	clock-tap,landing,strap,tap	0
-QC	coll_ftm	f46f68a77077655b31f41d36f611e35f0ab263af8ec4c109d265fe9f45fe483c	PORT-MISSING	held	786.24x1468.8	786.24x1468.8	251	4912	clock-tap,landing,strap,tap	0
-QC	sle_sc_v2	5d451ac0c7c6447488a212771f60e27150ca8ec5bc91a07ae9c1147b7fd5221c	PORT-MISSING	marked only: clock taps (ruling asked)	613.44x1831.68	613.44x1831.68	65	19137	clock-tap	0
-QC	sle_sc_v2	d6bc6c42889c3fb9da627f401029ec8ac499bf76ef947519fc02a8771e4c3dea	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	65	19137	clock-tap	0
-QC	sle_sc_v2	ba26a03f0920bd0e3d8a6d8a8f9cf4c05aaa6a7098cf88b0af3c9bc2f90a7a25	PORT-MISSING	held	613.44x1831.68	613.44x1831.68	4520	19137	clock-tap,data,landing	0
-QC	sle_sc_v3	b5b4dc6727133881eff982c2c71dbf7f60ba7433d28e21046a5b6fb0740e5949	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	613.44x1831.68	613.44x1831.68	4	14627	clock-tap	0
-QC	sle_sc_v3	ba26a03f0920bd0e3d8a6d8a8f9cf4c05aaa6a7098cf88b0af3c9bc2f90a7a25	PORT-MISSING	marked only: clock taps (ruling asked)	613.44x1831.68	613.44x1831.68	4	14627	clock-tap	0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	13a0b94a7819289a62c2b95efb2296a1e4aceef857f76c22c042feb08c04986b	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	d85cc803a08a43c37ab3c56ba013eff8b5038841f80da825a4fa746986862ecf	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	f1ef67c7739a171effacc4d18b3bb29d2bda3ec507a51e1dde02ac81ec944abb	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	978934ea68f8aa67b7ea0bdbed67f5a285e309caae71f6a0fd9e01ce42ba6131	OUTLINE	held	60.48x285.12	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	a2a613fef7594c882412bfb429027056e212c95a8cdd14c31e5293d827f22911	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	6b17c7d25b5285a1521db0ecac1c25e848b2f402708f197807d5796d2f40a831	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	f05547870f828cd0fae004bd8d089619456d37b3f90ab5a5cc67e41b7757b667	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	13a0b94a7819289a62c2b95efb2296a1e4aceef857f76c22c042feb08c04986b	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	d85cc803a08a43c37ab3c56ba013eff8b5038841f80da825a4fa746986862ecf	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	f1ef67c7739a171effacc4d18b3bb29d2bda3ec507a51e1dde02ac81ec944abb	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	978934ea68f8aa67b7ea0bdbed67f5a285e309caae71f6a0fd9e01ce42ba6131	OUTLINE	held	60.48x285.12	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	a2a613fef7594c882412bfb429027056e212c95a8cdd14c31e5293d827f22911	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	6b17c7d25b5285a1521db0ecac1c25e848b2f402708f197807d5796d2f40a831	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	f05547870f828cd0fae004bd8d089619456d37b3f90ab5a5cc67e41b7757b667	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	13a0b94a7819289a62c2b95efb2296a1e4aceef857f76c22c042feb08c04986b	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	d85cc803a08a43c37ab3c56ba013eff8b5038841f80da825a4fa746986862ecf	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	f1ef67c7739a171effacc4d18b3bb29d2bda3ec507a51e1dde02ac81ec944abb	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	978934ea68f8aa67b7ea0bdbed67f5a285e309caae71f6a0fd9e01ce42ba6131	OUTLINE	held	60.48x285.12	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	a2a613fef7594c882412bfb429027056e212c95a8cdd14c31e5293d827f22911	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	6b17c7d25b5285a1521db0ecac1c25e848b2f402708f197807d5796d2f40a831	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	f05547870f828cd0fae004bd8d089619456d37b3f90ab5a5cc67e41b7757b667	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	13a0b94a7819289a62c2b95efb2296a1e4aceef857f76c22c042feb08c04986b	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	d85cc803a08a43c37ab3c56ba013eff8b5038841f80da825a4fa746986862ecf	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	f1ef67c7739a171effacc4d18b3bb29d2bda3ec507a51e1dde02ac81ec944abb	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	978934ea68f8aa67b7ea0bdbed67f5a285e309caae71f6a0fd9e01ce42ba6131	OUTLINE	held	60.48x285.12	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	a2a613fef7594c882412bfb429027056e212c95a8cdd14c31e5293d827f22911	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	6b17c7d25b5285a1521db0ecac1c25e848b2f402708f197807d5796d2f40a831	OUTLINE	held	120.96x259.2	60.48x259.2	0	2814		0
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	f05547870f828cd0fae004bd8d089619456d37b3f90ab5a5cc67e41b7757b667	OUTLINE	held	60.48x276.48	60.48x259.2	0	2814		0
-S81	ot_s81_su_smc	71c4feb2dab6be64ba654d658b8a02d9f04da70a924472d7371f6774db427248	OUTLINE	held	77.76x276.48	77.76x259.2	0	550		0
-S81	ot_s81_su_smd_fold2	75361a1d75f03eac9eb3d2781735b9b0d1751447bcbd51ba0ea5ff24182f3cc1	OUTLINE	held	77.76x259.2	69.12x259.2	0	303		0
-S81	ot_s81_su_smd_fold2	72e8ac8519b2017a72860e95eee243e3a03cccc54caed8e0ae2b34fbbaa7c14b	OUTLINE	held	69.12x285.12	69.12x259.2	0	303		0
-S81	ot_s81_su_sml_fold2	3fe95a32c1fb1e7adeac19f0f72c5a60d695d307ea00d3430ea430c3e094edce	OUTLINE	held	103.68x276.48	103.68x259.2	0	306		0
-S81	ot_s81_su_sml_fold2	76d6d845fdcd14120d6f17a6bcb6948014c8e1918170d4f832e52d146bbdfe97	OUTLINE	held	103.68x285.12	103.68x259.2	0	306		0
-S81	ot_s81_su_smr	86287bd2e39798d43fd11d749c31f74578d784bf9b1a2d4c28e8c57e116c834f	OUTLINE	held	69.12x276.48	69.12x259.2	0	652		0
-S81	ot_s81_svc_merge_h4	c9b4a0a2029c6df9bb8f37b55a0e429cd4e65d39ebeaeee075e07eb1bda4a020	OUTLINE	held	103.68x276.48	103.68x259.2	0	274		0
-S81	slice_station__t20	4852ecdb5148639fae345ae3a77cc201ccf4d9880204e01fbea1faa8a998402e	OUTLINE	held	1442.88x1226.88	1546.56x1226.88	2	2265	clock-tap	0
-S81	slice_station__t25	9a54e518b99335dfe4eadc70ff9c3ff2d14011bfd4b8b356c8d9913f9d343ac6	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	44	9555	clock-tap	0
-S81	slice_station__t25	fb509d8d078267ae632f1ba718704b1e2ceda691a4169f31f9d98a8f25b90f45	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	44	9555	clock-tap	0
-S81	slice_station__t25	7f38d183205baca45212a3a7f2fc44f8df89279d97d4f5b09a97e723791b7678	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	44	9555	clock-tap	0
-S81	slice_station__t29__cl2e5c855a	7ed1105a23c60be7305b3b3e3a064a59eef30847d4d52285ee1580a25b954899	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	11	7521	clock-tap	0
-S81	slice_station__t29__cl2e5c855a	07e4344850cf332ae860fed5d92ef0e7e0c6f5230bec849cf2a2e53b3447f3a4	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	11	7521	clock-tap	0
-S81	slice_station__t29__cl2e5c855a	421ac758c0e8fc0f0882aa9079164f10d7ef8f306e03f65c06b82aa11fbe41da	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	11	7521	clock-tap	0
-S81	slice_station__t29__cl2e5c855a	d9c3c9dcf08a60f7303da2ba5a5e3bbc8efeea8f18f3a39f2be1a7efe75fda04	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	11	7521	clock-tap	0
-S81	slice_station__t29__cl2e5c855a	ab40a85313edc2c0edd99d780005a308f9a9075f6dcbbb9e24debfe26f67ae64	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	11	7521	clock-tap	0
-S81	slice_station__t29__cl2e5c855a	4f718e37cfb18da582dd178f2f4bfbab4652bd4ec099b6f188bac301f9b37462	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	11	7521	clock-tap	0
-S81	slice_station__t31	197d7b71d2f56a471fcb0c42590abb38161cd485e8ea11d3d81ea3896b7b2987	OUTLINE	held	1442.88x1226.88	1494.72x1226.88	0	7031		0
-S81	slice_station__t44	b1ffc20c4c5ab8496c0d2c5232015b021d28a51f6c5e71138a9cf113149eb738	OUTLINE	held	1512x1226.88	1512x950.4	0	7021		0
-S81	slice_station__t45	ca762b8fd64c265960a02184f6c9e8f42cd941a31fa937abf739ba33925cdebc	OUTLINE	held	1442.88x1226.88	1442.88x950.4	0	4231		0
-S81	slice_station__t45	eeaeb297dd8be25c7b15fa2d5b49e797954cd3397e9cda6ea24eb1655daac8f1	OUTLINE	held	1442.88x1226.88	1442.88x950.4	0	4231		0
-S81	slice_station__t46	d48298300eb8fbab19e4d453d65bf9a23b4f59b2d1a27bae15c4868cbda77a6f	OUTLINE	held	1494.72x1226.88	1494.72x319.68	0	2257		0
-S81	slice_station__t46	1a59a86d01490adf1d0b6a9628acafafcff910921f6f8020fcd92e0fddbed36a	OUTLINE	held	1442.88x1226.88	1494.72x319.68	0	2257		0
-S81	slice_station__t47	b8b50c5e41374190d7b7f63a5dd3d76562909b2c41e69e9cb1813f2630411291	OUTLINE	held	1442.88x1226.88	1442.88x319.68	0	3945		0
-S81	slice_station__t49	305256a8ff579d38dcb2324ea02be3bf44bfd522ed045ce60ff1220934b6d003	PORT-MISSING	clock taps ok: every clocked pin driven; die view has this database's own clock pins	1442.88x1753.92	1442.88x1753.92	16	9931	clock-tap	0
-S81	slice_station__t49	1cfb331f542309228e93c86d2a9d5df0334c73069a44374d34823a3fcb0db819	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1753.92	1442.88x1753.92	16	9931	clock-tap	0
-S81	slice_station__t49	6aeada9196b9dd4b97d49ea9e1c539675078b95b5a1de12223b8f6a05542cb4c	PORT-MISSING	held	1442.88x1753.92	1442.88x1753.92	17	9931	clock-tap,reset_out	0
-S81	slice_station__t7__cl945bc067	77491ec490ef7f846a7af0d77be861c04d2984ee7930d878d6edf6db6deb8973	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	4	2312	clock-tap	0
-S81	slice_station__t7__cl945bc067	681ca943fc5541f16516e58d087a0bbd4e76639c0056cb36e8d0e13c506f2a03	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	4	2312	clock-tap	0
-S81	slice_station__t7__cl945bc067	2d6a1945f4f9ae403cb0ebcef8beb1d47629dfb2ed37405b5903220e9666446a	PORT-MISSING	marked only: clock taps (ruling asked)	1442.88x1226.88	1442.88x1226.88	4	2312	clock-tap	0
-S81	slice_station__t8	33e3423059f3df36bf8eaf56a90ddf9ee97a809d50ad92076ee982058536b37e	OUTLINE	held	1442.88x1226.88	1512x1226.88	0	7561		0
-S81	slice_station__t8	69e737d42c53b71c0602873114c775c931e9cb886df4fa7d417312e44a72d0b9	OUTLINE	held	1442.88x1226.88	1512x1226.88	39	7561	clock-tap,landing,reset_out,strap	0
-HEAD	hd_host_w	4efcf1bacdb4fb5d225452dd0053100ceb9417929f1f564e7f1c46fd5c710ac1	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_host_w	de0e82132576e07a8b78c1446cfd39ce283d8eac714722bfed322d9087086e5d	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_spn_eshim_rx	92bb22706a732ca135c9425fbcd2799ddb8bf9649eb6e18881cbb08fde6d3a5e	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_spn_wshim_rx	fba4c40a81779485d531bceb74c94334f56c39fe38f7dccfd2b4bb2a0d4401bd	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_spn_wshim_rx	ca6a1f88184c58db9c757a42e39425e0e48066c4c66ab4f39e982808dfcac283	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_spn_wshim_rx	5fa6e5fdee573930149b04a5be8f8b5c60703576bfa1ff2c0f07cd8fa09d35a3	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_spn_wshim_rx	43ac40b056af751f73dc6863743216962206dd25d6c1ace267fb53a6ab5c12fd	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_spn_wshim_rx	165c9a1ae0b0f6c5e01636181b7d1373cd367de85bcaf463bc04b4dd2eaa85e1	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_st_k5	700ff3380718a1f8cc02eb31323ac469877aebf291d827677189ace4400869fa	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_st_k5	1907a1dbc34cdfdeb731d08c3dfe6aeb3820bb4f67f69c6ba0dbad83fe4a02db	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_st_n4	c7ed861bcfb3d39c9b23aa182fb231eea05773cf3f29007d66ea73dab4c8c789	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_st_n4	9cf30d1cf3cc8519e69a1d223f9581a971e2912316f72847d638f457d5d70441	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_st_n4	a83a70c2f69d3adaa35c9287f2542db4f86bf5acf759cd8748b037839ebe9f21	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_st_n4	f5cf902b22ee700392a0d003ec45508ba32a125d7eb887463aceba9e24cc66aa	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_st_n4	928fe6e1ec8894323593aecd5d8baf1c03c0d0247d5e867a0783857ecb2550ca	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_tile	325cd9c17d87f53181affbb4b786657118a90bd5fe93e5fba118494c45b6fbc3	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_tile	b89c81794768f18b04d2d1afa8790bf9bdacd2c58d3e295955512c997179071d	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_tile	94fed6ec70fb7454152df1b9c2052047446521a3a19ab99a3aad6a2038c80f11	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_tile	7405afeed12932ecb79c6d37f7f6aeae345dbbceeaaaacda44edd42c5f81e5a2	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_tile	4bf03e29a6c049b0218e2acefe2046bd488c84a181e80e4600a31e600df54f40	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_tile	651e96a436193abd29fd34931eee29b7b4b6fd8f31b157f8826328eb8c2d46d9	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_tile	a406e9d44d815f9654c989b3eebb5fb0b07bc7f25c540510acedc2abb7c0d858	NOT-CHECKED	not-checked			0	0		0
-HEAD	hd_tile	a3311d9b966652fdcd24b8314037d110097b63e5560befe5eff7b9d5cba54a2d	NOT-CHECKED	not-checked			0	0		0
-KV	qkd_ahub	39fba597d827fb7724acc4dd36f9d94c7c4381ce87cb90b82283bf9bab21b01b	NOT-CHECKED	not-checked			0	0		0
-QC	coll_ftm	f7746914ac40b5ff274142e34b94f50595a01f82c7d355585cd743e64a7a6624	NOT-CHECKED	not-checked			0	0		0
-S81	dsdv_svc_sx_hrow	172741b9c5ca0a6f2aae26259d429b8b04240e475de5c198c425dc98f630edbc	NOT-CHECKED	not-checked			0	0		0
-S81	slice_station__t20	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855	NOT-CHECKED	not-checked			0	0		0
-S81	slice_station__t29__cl2e5c855a	65ba049e9e17f44823cc9f162fbb62712c1fc234cbb90778ea8a67520f74a748	NOT-CHECKED	not-checked			0	0		0
-S81	slice_station__t45	a767d8e396c62598079ecdaa7483ba0f079ffddfa08770de44b310a889397773	NOT-CHECKED	not-checked			0	0		0
-S81	slice_station__t47	512f2b66e5d109ca718880878dc68d821fd8125043dff3faac938a2a04cceba3	NOT-CHECKED	not-checked			0	0		0
-S81	slice_station__t47	f0459cdf842e18b6fae5bde55e47ffa7814c4a0a0379ba1b149f9c7943da53bc	NOT-CHECKED	not-checked			0	0		0
-S81	slice_station__t49	11bd68c1dcbdb64f6849a56347a2045e2d14e13e32e53d32966f64b206f27ccf	NOT-CHECKED	not-checked			0	0		0
-S81	slice_station__t49	e630166e76aae8a301b80d50701dfb8c18abce72d83ec5fd02a4d6dca69058b2	NOT-CHECKED	not-checked			0	0		0
-S81	slice_station__t49	ae4aa5c2e2e6f498d242daf129441f3c337571104eca7b5f1c751c52ffd00557	NOT-CHECKED	not-checked			0	0		0
-S81	slice_station__t7__cl945bc067	b4685906f265da2becbbd3acd2df5e9ef00d1837efa50385354dd32012e0a20a	NOT-CHECKED	not-checked			0	0		0
-S81	slice_station__t8	9f7e815f9324945ef443a35d30b9eae1e6a575aba2250e86bc7e93c7bf1bf081	NOT-CHECKED	not-checked			0	0		0
-S81	slice_station__t47	512f2b66e5d109ca718880878dc68d821fd8125043dff3faac938a2a04cceba3	OUTLINE	held						
-HEAD	hd_spn_wshim_rx	ca6a1f88184c58db9c757a42e39425e0e48066c4c66ab4f39e982808dfcac283	PORT-MISSING	held						
-HEAD	hd_tile	b89c81794768f18b04d2d1afa8790bf9bdacd2c58d3e295955512c997179071d	OUTLINE	held						
+# from DIE-FIT.tsv (database pins and outline against the assembly plan): checked 480 of 485 counted, not checked 5; a unit with no row among the checked fits
+die	unit	db_sha256	verdict	action
+S81	dsdv_idx_tx_n32	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	PIN-MOVED	signal pins off the plan: die lane to confirm
+S81	ot_s81_cfg7_seq_bfp	ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1	PIN-MOVED	signal pins off the plan: die lane to confirm
+S81	ot_s81sl_leaf__t23	54781a9dff48860975d6a867048bf0ced746fad724eaf073ba78398220fd51f5	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
+S81	ot_s81sl_leaf__t25__cl431c660f	0771819160b84a45303e170894f16b093fb5aff434cd96a40f9492e1bf78099d	NOT-CHECKED	no plan ports
+S81	ot_s81sl_leaf__t58	4c7eb3da324b36f51cbfdbef1f8ab656270fde7865d08ae63da6bfa8fa6958d3	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
+S81	ot_s81sl_leaf__t59	ac960ddeb9c2897a597c6e51541c1aa0824e102215adb9b1ee2e7d49905ced62	NOT-CHECKED	layout not read
+S81	ot_s81sl_leaf__t60	8eec5d259a619ed6c3d554a37bab7248c6be20694454d5ca65270b90cddae44f	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
+S81	ot_s81sl_leaf__t65	e73768c23e5db7d3dfd94d6c0359e13493d0eb508c807f5ca757aa4207f3f258	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
+S81	serdes__t14	ce9a8eaacceb5967aa1cfc1011317d01776c4a6bbe7e903ff09128516e4f1b09	NOT-CHECKED	no plan ports
+S81	serdes__t16	00dbe49ff45e038a46870aeda6758a72b190953fb4fdebdd75c5c5f9ddd9f1c6	NOT-CHECKED	no plan ports
+S81	slice_station__t12	8480dba3396b5c97d9b0213a3f2acfa2fd83a4f675d9bee65d54ec633c265f62	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t17	64c453af24762e706b95fa6be527a1716f627ebfa0900b2b3aa5bdbfd2cbceb7	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t24__cl64811a5d	2500b281e082ce822d7ba76560e5a3220e0053b00df6cbf5e1ad738d7ac4c928	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t24__cl66b71008	78f16043ab303a0c4acca3a4b87bd2f059b3d6fd016cc562bce03d0174b44e77	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t24__cleece78ec	c9cb8372f676544747c876e744714c9a5994dc76bc9dd4eb24c65e542c2f20d3	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t29__clc7772371	70a2bc6f2d48b533892c0add3ca5dc3ae1923e7a4ee59c2abe8001a3eca41a7d	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t30__cl1653104c	995cbe227b4e92efda79d25bde0e797794bc76eefcc3becaf9897925c8dbd163	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t30__clcedefe91	117bc5b0d758ade5beb86c198cb4f71c9952c038693cf104f059aed95e625e07	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t36	e5d96e5c30999e022778449aec9d8b84b09760ca825331c35385fcf29fc1d41a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t37	104868a26ad52696e02e2fb35b217e92fcdf4c79d5f8ead23f8d81276f9ddb77	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t38	cc1075f5bd7ac41c60d0bc7289cff2f529881331f9fee9a6489c9ee09a0764fb	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t40__clc8fb2c8c	9f3656dbcce37558e93bfe7b3f289f1a905412536e33be7dd34f9206bbbceee4	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t41	614ed61551e6063f5fed4a3b0cf5a8b2d05d0d5126e3321b040814990a5a657a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t42__cl4bd1432c	8bd2121bfdf600870205b66534af02876b4cb1fa0010fad6b893b9fbb375c7bf	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t42__clcf44e680	2aceb8575afcbf4db22ab24428a0f0ce8f697d55aaa732af696340a49336eee5	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t43	70c1cfe8f17d129553bbfd01b0bb1a58d37ce90ba1e48a1c63582db06b3d60af	PIN-MOVED	signal pins off the plan: die lane to confirm
+S81	slice_station__t49	305256a8ff579d38dcb2324ea02be3bf44bfd522ed045ce60ff1220934b6d003	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t50__cl39451317	21369e0804bf2ab943f8324234d89f842eaa10abefa820365caede7232656ab7	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t50__cld84c9e24	96906eca8b5a61bffe1bc049bbefed345e674660db63ffc563dfb1e579ce178c	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t51	dd1ff9c1618d08efddb7a82c2f951482ab001009dc7bd2b969365b26e8902e06	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t52	ccbe27ba2702c3eb109ef5cfa848211fe5ba12a70d34ec70158ec1ff2b181950	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t6__cl0755c26e	9ddb5ef3d482cd0b6dbe7e517ef089d0906c7ec20985b0c13524d590cc09c167	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t6__cl54a9ceeb	782d4ed3a8cd0773a779ee2e0331968dd44b6e00f923e6a85981f81d36c4877a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t7__cl362204c4	fe57ca07208acb67affdd975537d75472413a8e4b8e9377a4d5aa77b099d3d8c	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+S81	slice_station__t7__cl503f4913	27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+HEAD	hd_serdes	a41b4bf960df73af4eda6d1c11d0f8ee62e8b5646755ef23d2683578f2cdc3c1	NOT-CHECKED	layout not read
+HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	PIN-MOVED	signal pins off the plan: die lane to confirm
+QC	cbn_q00__cld7bf7197	fba3ac39e1158853a4570cd823480d59c6fb4766c9faa953a8cdbbbbbccc030a	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
+QC	cbn_q01__cldd6ea846	e8692919ed39c5084c304565ab4c6ad48cea28b61a5969af70f32e834ba087b2	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
+QC	coll_ft__cl78c7b300	657dcf2e3f3497a44907434668e1cb386f092c6447549ee6b485ee581760cbb4	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
+QC	coll_ft__cla4a25d77	58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	coll_ftc	0ef759332d7a463a4552594c2abcb291612c374f675cfb5527b8295cb4b4f072	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
+QC	coll_s	58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	glue	72c0145581d85e09bf1252832a38e16e5f98413e9832260f1a4cc2dd74c0ec16	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
+QC	sle_fe_v1__cl8210183c	5d973208ec9e78e0769bd809f4928c166f44186a28539b6e0b87f90ed924be57	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_fe_v3	853f68e260856a41c58c47d551485304f7371da53dbb14756d903c32da6edd0b	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_fw_v1__cl9d029624	5d9b4241c688ac553bf0f319ba4477880983db233bc08a1a575b81d0d6a51509	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_fw_v2__cl6740750e	bbd3ae918ef0ec6771bc48eab379a065ba94a909284406eec03b809d39d72f8f	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_hc0__cl929603c0__cl38badc56	68fc332d7b0bec3c47de3c9e0531a525ddc4dd26e2095e3e3488bbd43a817290	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	69ca93e51952eb8e2e98c58b1a4e5fa0f53f674d40f9cb9ef6cccfa0c3ec7cc4	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_hc1__cl22c1ff36__pve230954c	dfee48886383f0f31e2921c6adc5ab899dd2f3fec2414c9334f91326f595a987	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_hc1__cl7d360508__pv77c16c8a	bc7e4f157c58d6941a8e1ae373d0eaa316cbd8b9a31a0c7a4426d0227b4586f8	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_hc2__clcc5e3e61	6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
+QC	sle_sc_v2	5d451ac0c7c6447488a212771f60e27150ca8ec5bc91a07ae9c1147b7fd5221c	PIN-MOVED	signal pins off the plan: die lane to confirm
+QC	sle_st_b_v1__pv0e7b1dcc	341a621d6cbaf04c1a1b18a2eff2518a764e8d14be1f9d8e41a87922780cf7a0	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	1bdf50fc52fc4a498796ef5a21ca6d0768dabecc546db5f212dd40581587696c	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	5dea9380ad5f9f39c6a67df33ccacca452472199b16c3fd3c40acfeb370cc8c3	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	e2093c3e6a3e547f3239b35c11bc67e1f191602a78401c4e2fbf7e64ceea94c7	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	5b7479590d7e0fa11769464596d8220cafee2cce43114fa10afc39881df3f18c	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_st_b_v2__clfde1249e	0f32d7f298d5dcc98e19910ae6500e71d139a38a0b483e90583fdc6e890385ea	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	sle_stm_v1__clbe630b9c	2c9d9603b5e65febc589433ea8688acaa53d292af75fde26ace18106e145e46e	PIN-MOVED	signal pins off the plan: die lane to confirm
+QC	sle_stm_v2__cl55be2264	9865145b16c142c0e249744567d605a7b5e2c2123ff487fcf7ba45a145282f79	PIN-MOVED	signal pins off the plan: die lane to confirm
+QC	sle_stm_v3	ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_fe_v1__cl95cd1d0c	1b25be8d6c8abd06bc96a5ca28dd2fa01eec442280a3caa99a8cdee33c802902	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_fe_v1__clfe325744__cl08d14f0d	bbef4a64f1d0540bd21f6c0e86b7a8dedd4331488b8d146baa5762987e782b0a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_fe_v1__clfe325744__cldb4efe33	0773fb1a29b5ceb0db87855acab6a4604448f29ca413c44e36d447acb601ac8a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_fe_v2__cle312294d	ad1a053eb5257e68b3580480d0d70e28313e52c1c7b6f0b792f00fffd0838579	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_fw_v2__cl8537f156	42825e5bb61c5ba57ba9488c3cd997f236f369beaa349e7e2f8d8d908587eb43	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_fw_v2__cl8f84514c	0897f930cd94f8e11348ce2941be486be2fc41c7f83ed90ffc684771b11a0520	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_hc0__cl1bc59e1c	b935e416eb9d804c27b46b3092e4dabc3a6295e063ef861656ae70fb2af6199e	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_hc1__cl3449ea95	6013362ae922ae1aa3eb700fa9e89ac95f04376f0214cbd4fa307bceda58dd75	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_hc1__cl68f9248e__cle683a076	e845c4d8de7649631869373c40587f7a95663c0c120b545f9de0a15cf21d4860	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_hc2__cla3497502__cl16607c7a	f67c843ceb342dfdba2de84cb1123410892d292d1a6f28cf3ee3c8976f303913	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_sc_v1__cl64543eaf__cl4590432d	7f1e95065ea514246f806da063812f8ad7df183e4de18e4304c8d5f1f93976b1	PIN-MOVED	signal pins off the plan: die lane to confirm
+QC	slw_sc_v1__cl64543eaf__cl5e017c6f	36a0895550ac2340d4ffabbe55f4d6ce96c6a180a8d392190f9e06ccca462f18	PIN-MOVED	signal pins off the plan: die lane to confirm
+QC	slw_sc_v2	9f6392e4d9fdee1f98b8dc022b4a1cedd69af9636fc25808a1e5ad833f7916a6	PIN-MOVED	signal pins off the plan: die lane to confirm
+QC	slw_sc_v3	9f6392e4d9fdee1f98b8dc022b4a1cedd69af9636fc25808a1e5ad833f7916a6	PORT-MISSING	does not fit: off the count
+QC	slw_st_a_v2__clf4365a62	ee9bc57c97b7195d6b2b9f6306b70e08a57cea3ef2d2ef3236851ada929e2695	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	4146607ffa2e8944edc6a59d6ed43d2485c44b4385e969162e0f634a474ac213	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	a90cb327634ec41c33a05ce80ed8e8fd6c1406ab88a4734cc96425bef3a1c1b0	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_st_b_v1__cle6023ec2	8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	59698bb4bb7d4891d3261415cd40c9ee8f2404d001d59f592d7857e893994db5	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	e31e5a64e99219f20efd6419ce6dca98926d7c01b42db7a112666bb6d1b8cd59	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_st_b_v2__pvc2ec5bfb	7231ee6583919c270f94f2e7e061d160f86055d1a0714d7d6eb04bded190a915	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_stm_v2__cl1ca9c415	a1a03e06a131be77962ff7a91dece876800687cf3f658f3fa98304777984297c	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+QC	slw_stm_v3	e8260dc093de5648319f502ed3253765964f4ce3e78f801f71ce926b4fa29529	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	55128e5efb7bf570ea845913c8f4cc9598515a5adb15ae2aeb2e8a1059d76462	PIN-MOVED	signal pins off the plan: die lane to confirm
+KV	kv3_hg_v1p2	4d924706a53d8f46b7cfe44416e5dfa64f2687ae72bc4cb6406d5fee61917ef4	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
+KV	kv3_io_cor_v1	9f446be56cffce451bdbdd942f0cdebd23394ac419573953a35e3c5c82e3906b	PIN-MOVED	signal pins off the plan: die lane to confirm
+KV	kv3_io_ft_v1	f3a50db9d7ea5644f664693bebbd3b94a9ec621d719bc16ef9b790e74d2539f4	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+KV	kv3_sys_SD_v1	6cc7338aae978b2efe7fd95319149c9ad62e5c6c56abff7701c76f11e98e6e58	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	PIN-MOVED	signal pins off the plan: die lane to confirm

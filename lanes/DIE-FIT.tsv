@@ -1,17 +1,6 @@
 # counted database against the die plan's ports (name, layer, position) and slot outline; RECORDS-HYGIENE 12-08
 die	unit	stage1	signed	db	verdict	missing	missing_clock_taps	moved	examples
-S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	yes	no	a5e2ee3afb61	FITS	0	0	0	
-S81	col_h10_r1__t1__cl95b37463__pve28d14fa	yes	no	3885ec8341d8	FITS	0	0	0	
-S81	col_h10_r1__t1__cl95b37463__pvf724da2a	yes	no	1ae0049372fb	FITS	0	0	0	
-S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	yes	no	b078aeffe1d4	FITS	0	0	0	
-S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	yes	no	b192c2742352	FITS	0	0	0	
-S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	yes	no	ea77ecb52dd1	FITS	0	0	0	
-S81	col_h9_r0_p5__t1__pv35382794	yes	no	3ac4e60d61f7	NOT-CHECKED layout not read	0	0	0	
-S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	yes	no	e3c948b7e972	NOT-CHECKED layout not read	0	0	0	
-S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	yes	no	ba18037fb91d	NOT-CHECKED layout not read	0	0	0	
-S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	yes	no	ebeba66226bb	NOT-CHECKED layout not read	0	0	0	
-S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	yes	no	bd15ff616c3c	NOT-CHECKED layout not read	0	0	0	
-S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	yes	no	c6d71d240509	FITS	0	0	0	
+S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	yes	no	8d48209d6008	FITS	0	0	0	
 S81	dsdv_bk_g	yes	yes	449a377934ec	FITS	0	0	0	
 S81	dsdv_bksel_c	yes	yes	11f32154a370	FITS	0	0	0	
 S81	dsdv_bksel_q	yes	yes	ac34039bf1b1	FITS	0	0	0	
@@ -36,7 +25,6 @@ S81	dsdv_slice_lepe_mu_LP__t2	yes	no	7f5c9e6ec7b3	FITS	0	0	0
 S81	dsdv_slice_lepe_nh_mus_LP__t1	yes	no	494deb43d6e7	FITS	0	0	0	
 S81	dsdv_slice_lepw_mu_LP__t2	yes	no	f6e03dc3ea4a	FITS	0	0	0	
 S81	dsdv_slice_lepw_mus_LP__t2	yes	no	bd005888ff30	FITS	0	0	0	
-S81	dsdv_svc_sx_hrow	yes	yes	79bc1cd3a0ed	PIN-MOVED	0	0	1591	gi_e[105],gi_e[110],gi_e[116],gi_e[121]
 S81	dsfd_bf_front_roots	yes	yes	cf4bae456ed1	FITS	0	0	0	
 S81	dsfd_cfifo_crs4	yes	yes	be76a1e3db98	FITS	0	0	0	
 S81	dsfd_coll_lane_e_safe8_ntf	yes	yes	78b18bc6b81d	FITS	0	0	0	
@@ -88,6 +76,7 @@ S81	ot_s81sl_leaf__t15	yes	no	b583ec20ac15	FITS	0	0	0
 S81	ot_s81sl_leaf__t16	yes	no	13f74247aa00	FITS	0	0	0	
 S81	ot_s81sl_leaf__t23	yes	no	54781a9dff48	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
 S81	ot_s81sl_leaf__t24__cl2456157b	yes	no	c15a18a1bc36	FITS	0	0	0	
+S81	ot_s81sl_leaf__t25__cl431c660f	yes	no	0771819160b8	NOT-CHECKED no plan ports	0	0	0	
 S81	ot_s81sl_leaf__t25__cl55642d17	yes	no	2f11d08928c8	FITS	0	0	0	
 S81	ot_s81sl_leaf__t27	yes	no	820f1f9b990d	FITS	0	0	0	
 S81	ot_s81sl_leaf__t30	yes	no	167d1e998698	FITS	0	0	0	
@@ -103,7 +92,7 @@ S81	ot_s81sl_leaf__t53__cl958451dd	yes	no	221d0a444c2b	FITS	0	0	0
 S81	ot_s81sl_leaf__t54__cl501e5681	yes	no	f02aa2762044	FITS	0	0	0	
 S81	ot_s81sl_leaf__t55	yes	no	09b007ba57eb	FITS	0	0	0	
 S81	ot_s81sl_leaf__t58	yes	no	4c7eb3da324b	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
-S81	ot_s81sl_leaf__t59	yes	no	00d8a27f7482	FITS	0	0	0	
+S81	ot_s81sl_leaf__t59	yes	no	ac960ddeb9c2	NOT-CHECKED layout not read	0	0	0	
 S81	ot_s81sl_leaf__t60	yes	no	8eec5d259a61	STRAP-OR-TAP-POSITION	0	0	0	clk_t4[0],clk_t5[0],clk_t7[0],clk_t9[0] strap/tap-moved 121
 S81	ot_s81sl_leaf__t65	yes	no	e73768c23e5d	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
 S81	ot_s81sl_leaf__t70	yes	no	bf89b074eb08	FITS	0	0	0	
@@ -124,6 +113,8 @@ S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	yes	yes	45250970cbb5	FITS	0	0	0
 S81	seqhost__t1	yes	yes	95234b7118d9	FITS	0	0	0	
 S81	serdes__t12	yes	no	1bb207089abd	FITS	0	0	0	
 S81	serdes__t13	yes	no	d043fb8c0095	FITS	0	0	0	
+S81	serdes__t14	yes	no	ce9a8eaacceb	NOT-CHECKED no plan ports	0	0	0	
+S81	serdes__t16	yes	no	00dbe49ff45e	NOT-CHECKED no plan ports	0	0	0	
 S81	serdes__t1__clb45db5be	yes	yes	f2ba6fd5b97a	FITS	0	0	0	
 S81	serdes__t1__clfe1f0815	yes	no	87de3decb61c	FITS	0	0	0	
 S81	serdes__t2	yes	no	baf0542a19ae	FITS	0	0	0	
@@ -140,7 +131,7 @@ S81	slice_station__t24__cl66b71008	yes	yes	78f16043ab30	CLOCK-TAP-ONLY	0	10	0	cl
 S81	slice_station__t24__cleece78ec	yes	yes	c9cb8372f676	CLOCK-TAP-ONLY	0	6	0	clk_t24[0],clk_t25[0],clk_t26[0],clk_t27[0]
 S81	slice_station__t25	yes	yes	d638287211d3	FITS	0	0	0	
 S81	slice_station__t26	yes	yes	302c490acc00	FITS	0	0	0	
-S81	slice_station__t27	yes	yes	a1f9940569be	PIN-MOVED	0	18	1318	ft1_o[0],ft1_o[1],ft1_o[2],ft1_o[3]
+S81	slice_station__t27	yes	no	8b90db0d1e38	FITS	0	0	0	
 S81	slice_station__t28	yes	yes	0c6ee24bef95	FITS	0	0	0	
 S81	slice_station__t29__cl2e5c855a	yes	yes	8f7584274fa0	FITS	0	0	0	
 S81	slice_station__t29__clc7772371	yes	yes	70a2bc6f2d48	CLOCK-TAP-ONLY	0	8	0	clk_t33[0],clk_t34[0],clk_t35[0],clk_t36[0] strap/tap-moved 44
@@ -148,7 +139,7 @@ S81	slice_station__t30__cl1653104c	yes	yes	995cbe227b4e	CLOCK-TAP-ONLY	0	5	0	clk
 S81	slice_station__t30__cl6a190133	yes	yes	95312924e432	FITS	0	0	0	
 S81	slice_station__t30__clcedefe91	yes	yes	117bc5b0d758	CLOCK-TAP-ONLY	0	12	0	clk_t18[0],clk_t19[0],clk_t20[0],clk_t21[0]
 S81	slice_station__t31	yes	yes	e03de4d5ad1a	FITS	0	0	0	
-S81	slice_station__t36	yes	yes	3059e33daf02	PIN-MOVED	0	40	1105	ft1_o[0],ft1_o[1],ft1_o[2],ft1_o[3] strap/tap-moved 80
+S81	slice_station__t36	yes	no	e5d96e5c3099	CLOCK-TAP-ONLY	0	40	0	clk_t76[0],clk_t77[0],clk_t78[0],clk_t79[0]
 S81	slice_station__t37	yes	yes	104868a26ad5	CLOCK-TAP-ONLY	0	26	0	clk_t85[0],clk_t86[0],clk_t87[0],clk_t88[0]
 S81	slice_station__t38	yes	yes	cc1075f5bd7a	CLOCK-TAP-ONLY	0	22	0	clk_t65[0],clk_t66[0],clk_t67[0],clk_t68[0]
 S81	slice_station__t40__cl1ea9de02	yes	yes	a8dd95b08e41	FITS	0	0	0	
@@ -156,7 +147,7 @@ S81	slice_station__t40__clc8fb2c8c	yes	yes	9f3656dbcce3	CLOCK-TAP-ONLY	0	18	0	cl
 S81	slice_station__t41	yes	yes	614ed61551e6	CLOCK-TAP-ONLY	0	36	0	clk_t80[0],clk_t81[0],clk_t82[0],clk_t83[0]
 S81	slice_station__t42__cl4bd1432c	yes	yes	8bd2121bfdf6	CLOCK-TAP-ONLY	0	17	0	clk_t61[0],clk_t62[0],clk_t63[0],clk_t64[0]
 S81	slice_station__t42__clcf44e680	yes	yes	2aceb8575afc	CLOCK-TAP-ONLY	0	17	0	clk_t62[0],clk_t63[0],clk_t64[0],clk_t65[0]
-S81	slice_station__t43	yes	yes	2c379bed17e2	PIN-MOVED	0	24	3041	ft1_i[0],ft1_i[1],ft1_i[2],ft1_i[3] strap/tap-moved 74
+S81	slice_station__t43	yes	no	70c1cfe8f17d	PIN-MOVED	0	24	3041	ft1_i[0],ft1_i[1],ft1_i[2],ft1_i[3]
 S81	slice_station__t44	yes	yes	ce1dfe82fe46	FITS	0	0	0	
 S81	slice_station__t45	yes	yes	ebe92d811b18	FITS	0	0	0	
 S81	slice_station__t46	yes	yes	482eb348126f	FITS	0	0	0	
@@ -168,7 +159,7 @@ S81	slice_station__t50__cld84c9e24	yes	yes	96906eca8b5a	CLOCK-TAP-ONLY	0	20	0	cl
 S81	slice_station__t51	yes	yes	dd1ff9c1618d	CLOCK-TAP-ONLY	0	35	0	clk_t73[0],clk_t74[0],clk_t75[0],clk_t76[0] strap/tap-moved 74
 S81	slice_station__t52	yes	yes	ccbe27ba2702	CLOCK-TAP-ONLY	0	22	0	clk_t72[0],clk_t73[0],clk_t74[0],clk_t75[0] strap/tap-moved 68
 S81	slice_station__t6__cl0755c26e	yes	yes	9ddb5ef3d482	CLOCK-TAP-ONLY	0	11	0	clk_t38[0],clk_t39[0],clk_t40[0],clk_t41[0]
-S81	slice_station__t6__cl54a9ceeb	yes	yes	b80ce4906fd5	PIN-MOVED	0	9	1105	ft1_o[0],ft1_o[1],ft1_o[2],ft1_o[3] strap/tap-moved 50
+S81	slice_station__t6__cl54a9ceeb	yes	yes	782d4ed3a8cd	CLOCK-TAP-ONLY	0	9	0	clk_t42[0],clk_t43[0],clk_t44[0],clk_t45[0]
 S81	slice_station__t7__cl362204c4	yes	yes	fe57ca07208a	CLOCK-TAP-ONLY	0	3	0	clk_t25[0],clk_t26[0],clk_t27[0]
 S81	slice_station__t7__cl503f4913	yes	yes	27c7f2c1012f	CLOCK-TAP-ONLY	0	3	0	clk_t24[0],clk_t25[0],clk_t26[0]
 S81	slice_station__t7__cl945bc067	yes	yes	5e648d2f11c6	FITS	0	0	0	
@@ -183,7 +174,7 @@ HEAD	hd_lep0N	yes	no	566976b27306	FITS	0	0	0
 HEAD	hd_lep0N_w	yes	no	b51199abd078	FITS	0	0	0	
 HEAD	hd_mesh	yes	yes	fc0e0d70a653	FITS	0	0	0	
 HEAD	hd_mesh_e	yes	no	c3b3ab0ed531	FITS	0	0	0	
-HEAD	hd_serdes	yes	yes	3c080a48039a	FITS	0	0	0	
+HEAD	hd_serdes	yes	yes	a41b4bf960df	NOT-CHECKED layout not read	0	0	0	
 HEAD	hd_spn	yes	no	e8ef5854caad	FITS	0	0	0	
 HEAD	hd_spn_end	yes	yes	97f5279c0184	FITS	0	0	0	
 HEAD	hd_spn_eshim_rx	yes	yes	37a20c4fb6ab	FITS	0	0	0	
@@ -197,7 +188,7 @@ HEAD	hd_st_n3_turn	yes	yes	ec0e39f336ca	FITS	0	0	0
 HEAD	hd_st_n4	yes	yes	112bac378925	FITS	0	0	0	
 HEAD	hd_st_str	yes	yes	1ca61e990b40	FITS	0	0	0	
 HEAD	hd_st_turn	yes	yes	03e3f5731316	FITS	0	0	0	
-HEAD	hd_tile	yes	no	651e96a43619	PORT-MISSING	1	0	0	strap_rst_ph[0],strap_ca_efall[0],strap_ca_k_i[0],strap_ca_k_i[1] strap/tap-moved 8
+HEAD	hd_tile	yes	no	af7d64cb7bea	FITS	0	0	0	
 HEAD	hd_turn_a	yes	yes	d1ad21838626	FITS	0	0	0	
 HEAD	hd_turn_b	yes	yes	4acee67e5567	FITS	0	0	0	
 HEAD	ot_s81_kp4_dchn	yes	yes	3afdd80f74ad	FITS	0	0	0	
@@ -207,7 +198,6 @@ HEAD	ot_s81hd_he_epc	yes	yes	63bb24d399d3	FITS	0	0	0
 HEAD	ot_s81hd_lep_pair	yes	yes	44c8f27e422f	PIN-MOVED	0	0	1	rst_n[0]
 QC	cbf_q00__cl1b5a6458	yes	yes	61d58a295f71	FITS	0	0	0	
 QC	cbf_q00__cl870de686	yes	yes	a0a3c821089e	FITS	0	0	0	
-QC	cbf_q01	yes	no	ec7b6d5a6587	FITS	0	0	0	
 QC	cbf_q01_s2	yes	no	28db8a92fd64	FITS	0	0	0	
 QC	cbf_q11	yes	yes	de788517823e	FITS	0	0	0	
 QC	cbn_q00__cl622f65d2	yes	no	76765eae9667	FITS	0	0	0	
@@ -223,11 +213,12 @@ QC	cbx_q10__cl89936551_h	yes	no	12036017f348	FITS	0	0	0
 QC	cbx_q10__cl94a12200_h	yes	no	90d4757e70e3	FITS	0	0	0	
 QC	coll_ft__cl78c7b300	yes	yes	657dcf2e3f34	STRAP-OR-TAP-POSITION	0	0	0	strap_ca_k_crec_rx_s1_i[0],strap_ca_k_crec_rx_s1_i[1],strap_ca_k_crec_rx_s1_i[2],strap_ca_k_crec_rx_s1_i[3] strap/tap-moved 30
 QC	coll_ft__cla4a25d77	yes	yes	58a9891160cc	CLOCK-TAP-ONLY	0	17	0	clk_t8[0],clk_t9[0],clk_t10[0],clk_t11[0] strap/tap-moved 36
+QC	coll_ftc	yes	no	0ef759332d7a	STRAP-OR-TAP-POSITION	0	0	0	rst_o_1[0],rst_o_2[0],start_o_1[0],start_o_2[0] strap/tap-moved 4
 QC	coll_ftm	yes	yes	f7e5e165a742	FITS	0	0	0	
 QC	coll_ftn	yes	yes	08d954a4d337	FITS	0	0	0	
 QC	coll_n	yes	yes	35798622b3a6	FITS	0	0	0	
 QC	coll_s	yes	yes	58d05a2d1e29	CLOCK-TAP-ONLY	0	1	0	clk_t41[0],clk_t6[0],clk_t9[0],clk_t18[0] strap/tap-moved 8
-QC	glue	yes	yes	42baa91e120e	FITS	0	0	0	
+QC	glue	yes	yes	72c0145581d8	STRAP-OR-TAP-POSITION	0	0	0	cland_fstart_in_coll_fltv_i[0] strap/tap-moved 1
 QC	native59	yes	yes	09acdbb56187	FITS	0	0	0	
 QC	ot_coll_fold_slice	yes	yes	182b8bf904a9	FITS	0	0	0	
 QC	qc_cland_w515_n_d8_local32_codex	yes	yes	68f35d566ff0	FITS	0	0	0	
@@ -241,6 +232,7 @@ QC	qfd_dv_s5_sc2_leaf	yes	yes	09dbfae5cdcd	FITS	0	0	0
 QC	qfd_dv_s5_sc2_leaf_dn0	yes	yes	637aa27a7f9f	FITS	0	0	0	
 QC	qfd_dv_s5_sc2_leaf_up0	yes	yes	974b11c41536	FITS	0	0	0	
 QC	qfd_dv_s5_su8_rst3	yes	yes	db3f2140b672	FITS	0	0	0	
+QC	qfd_dv_s8_crh_rp1	yes	no	70dbd40a0355	FITS	0	0	0	
 QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	yes	yes	5584bfb1055c	FITS	0	0	0	
 QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	yes	yes	33db64b4f940	FITS	0	0	0	
 QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	yes	yes	da839e1fce69	FITS	0	0	0	
@@ -290,7 +282,7 @@ QC	sle_fe_v2	yes	no	d5ff5524eae1	FITS	0	0	0
 QC	sle_fe_v3	yes	yes	853f68e26085	CLOCK-TAP-ONLY	0	27	0	clk_t21[0],clk_t22[0],clk_t23[0],clk_t24[0] strap/tap-moved 21
 QC	sle_fw_v1__cl9d029624	yes	yes	5d9b4241c688	CLOCK-TAP-ONLY	0	1	0	clk_t94[0]
 QC	sle_fw_v1__clf58b4dfb	yes	yes	02d93ca52a3f	FITS	0	0	0	
-QC	sle_fw_v2__cl6740750e	yes	no	bbd3ae918ef0	CLOCK-TAP-ONLY	0	87	0	clk_t65[0],clk_t66[0],clk_t67[0],clk_t68[0]
+QC	sle_fw_v2__cl6740750e	yes	yes	bbd3ae918ef0	CLOCK-TAP-ONLY	0	87	0	clk_t65[0],clk_t66[0],clk_t67[0],clk_t68[0]
 QC	sle_fw_v2__cl69f5e854	yes	yes	b41b1774cd54	FITS	0	0	0	
 QC	sle_fw_v3	yes	no	4a50cb423815	FITS	0	0	0	
 QC	sle_hc0__cl05696ed1	yes	yes	bfdb27130423	FITS	0	0	0	
@@ -307,9 +299,7 @@ QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	yes	yes	d5aa45b2a9c9	CLOCK-TAP-ON
 QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	yes	yes	018c9f4950ac	CLOCK-TAP-ONLY	0	3	0	clk_t126[0],clk_t127[0],clk_t128[0],clk[0] strap/tap-moved 126
 QC	sle_hc2__clcc5e3e61	yes	yes	6d612d90ea99	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t1[0],clk_t2[0],clk_t3[0] strap/tap-moved 126
 QC	sle_sc_v1__cl115da35f	yes	yes	fd09344155a8	FITS	0	0	0	
-QC	sle_sc_v1__cl7479a5ec	yes	yes	f83b6cc29288	PIN-MOVED	0	3	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
-QC	sle_sc_v2	yes	yes	d6bc6c42889c	PIN-MOVED	0	65	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 72
-QC	sle_sc_v3	yes	yes	b5b4dc672713	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	sle_sc_v2	yes	no	5d451ac0c7c6	PIN-MOVED	0	65	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 72
 QC	sle_st_a_v1__cl67389ecd	yes	yes	58d53b019fbd	FITS	0	0	0	
 QC	sle_st_a_v1__cl989804f6__cl18eece69	yes	yes	32c9dfad6443	FITS	0	0	0	
 QC	sle_st_a_v1__cl989804f6__cled3c1d7b	yes	yes	5f86d9d1c817	FITS	0	0	0	
@@ -323,9 +313,9 @@ QC	sle_st_b_v2__cl14c98df5__pv41c959f3	yes	yes	e2093c3e6a3e	CLOCK-TAP-ONLY	0	8	0
 QC	sle_st_b_v2__cl14c98df5__pvcd986c42	yes	yes	5b7479590d7e	CLOCK-TAP-ONLY	0	4	0	clk_t126[0],clk_t127[0],clk_t128[0],clk_t129[0] strap/tap-moved 126
 QC	sle_st_b_v2__clfde1249e	yes	yes	0f32d7f298d5	CLOCK-TAP-ONLY	0	5	0	clk_t124[0],clk_t125[0],clk_t126[0],clk_t127[0] strap/tap-moved 124
 QC	sle_stm_v1__cl27746664	yes	yes	4410aacb81ad	FITS	0	0	0	
-QC	sle_stm_v1__clbe630b9c	yes	yes	3b1f4c5ca2f0	PIN-MOVED	0	2	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 2
-QC	sle_stm_v2__cl55be2264	yes	yes	011c0d52feb0	PIN-MOVED	0	41	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 80
-QC	sle_stm_v2__cl7b3062fa	yes	yes	2a9ceaa18d4e	PIN-MOVED	0	2	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 2
+QC	sle_stm_v1__clbe630b9c	yes	no	2c9d9603b5e6	PIN-MOVED	0	0	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 2
+QC	sle_stm_v2__cl55be2264	yes	no	9865145b16c1	PIN-MOVED	0	41	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 80
+QC	sle_stm_v2__cl7b3062fa	yes	yes	bac42d695ed4	FITS	0	0	0	
 QC	sle_stm_v3	yes	yes	ccb3c413a6bd	CLOCK-TAP-ONLY	0	39	0	clk_t93[0],clk_t94[0],clk_t95[0],clk_t96[0] strap/tap-moved 93
 QC	sle_su_l0__cl086d85ba	yes	yes	be220b0affca	FITS	0	0	0	
 QC	sle_su_l0__cl7a55c676	yes	yes	5e4d3826ac1c	FITS	0	0	0	
@@ -353,11 +343,10 @@ QC	slw_hc3__clccfc3e6b__pv39aac7a1	yes	yes	614daa26c46a	FITS	0	0	0
 QC	slw_hc3__clccfc3e6b__pvcca9ff41	yes	yes	d68914163269	FITS	0	0	0	
 QC	slw_hc3__cld86a7ad4__pv6c2c33ed	yes	yes	a0d3bf3ac79e	FITS	0	0	0	
 QC	slw_hc3__cld86a7ad4__pvfd488b8f	yes	yes	d0c405541add	FITS	0	0	0	
-QC	slw_sc_v1__cl63e5a7a2	yes	yes	177b6a91e949	PIN-MOVED	0	3	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
-QC	slw_sc_v1__cl64543eaf__cl4590432d	yes	yes	598e50806d14	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
-QC	slw_sc_v1__cl64543eaf__cl5e017c6f	yes	yes	9996fd6a021b	PIN-MOVED	0	2	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
-QC	slw_sc_v2	yes	yes	619f7be534e8	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
-QC	slw_sc_v3	yes	yes	07d7386e3a77	PIN-MOVED	0	44	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 71
+QC	slw_sc_v1__cl64543eaf__cl4590432d	yes	no	7f1e95065ea5	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	slw_sc_v1__cl64543eaf__cl5e017c6f	yes	no	36a0895550ac	PIN-MOVED	0	2	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	slw_sc_v2	yes	no	9f6392e4d9fd	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	slw_sc_v3	yes	no	9f6392e4d9fd	PORT-MISSING	4	32	1952	strap_ca_efall[0],strap_ca_pad[0],cland_rstart_out[0],cland_tstart_in[0] strap/tap-moved 187
 QC	slw_st_a_v1__clb036e152	yes	yes	efd2331074f1	FITS	0	0	0	
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	yes	yes	c7e4693f466b	FITS	0	0	0	
 QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	yes	yes	0135ad654407	FITS	0	0	0	
@@ -369,9 +358,8 @@ QC	slw_st_b_v1__cle6023ec2	yes	yes	8da63ccfb6a1	CLOCK-TAP-ONLY	0	4	0	clk_t120[0]
 QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	yes	yes	59698bb4bb7d	CLOCK-TAP-ONLY	0	13	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0] strap/tap-moved 116
 QC	slw_st_b_v2__pva66d0f22__pvb80e2003	yes	yes	e31e5a64e992	CLOCK-TAP-ONLY	0	4	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0]
 QC	slw_st_b_v2__pvc2ec5bfb	yes	yes	7231ee658391	CLOCK-TAP-ONLY	0	4	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0] strap/tap-moved 73
-QC	slw_stm_v1__cle34a73c3	yes	yes	5aa17eddcefc	PIN-MOVED	0	132	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 86
 QC	slw_stm_v2__cl1ca9c415	yes	yes	a1a03e06a131	CLOCK-TAP-ONLY	0	123	0	clk_t86[0],clk_t87[0],clk_t88[0],clk_t89[0] strap/tap-moved 86
-QC	slw_stm_v2__cl9beb65e6	yes	yes	133183d0e88b	PIN-MOVED	0	5	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 2
+QC	slw_stm_v2__cl9beb65e6	yes	yes	61b86d4dadc0	FITS	0	0	0	
 QC	slw_stm_v3	yes	yes	e8260dc093de	CLOCK-TAP-ONLY	0	158	0	clk_t84[0],clk_t85[0],clk_t86[0],clk_t87[0] strap/tap-moved 84
 QC	slw_su_l0__cl1a1c1f8f	yes	yes	18f47304c3b1	FITS	0	0	0	
 QC	slw_su_l0__cl1e5219ea	yes	yes	5e6503963035	FITS	0	0	0	
@@ -412,6 +400,7 @@ KV	kv3_hgi_v6	yes	no	2d85ec2141bd	FITS	0	0	0
 KV	kv3_hgi_v7	yes	no	b0db5e3b0067	FITS	0	0	0	
 KV	kv3_hgi_v8	yes	no	ffb770b4c983	FITS	0	0	0	
 KV	kv3_hub_Eo	yes	no	49e6b9e631df	FITS	0	0	0	
+KV	kv3_io_cor_v1	yes	no	9f446be56cff	PIN-MOVED	0	0	5056	ft0_i[0],ft0_i[1],ft0_i[2],ft0_i[3] strap/tap-moved 336
 KV	kv3_io_ft	yes	yes	e53bf6b2a66a	FITS	0	0	0	
 KV	kv3_io_ft_v1	yes	yes	f3a50db9d7ea	CLOCK-TAP-ONLY	0	3	0	clk_t33[0],clk_t34[0],clk_t35[0],strap_ca_k_ft2_i[1] strap/tap-moved 11
 KV	kv3_phy	yes	yes	60610883b0be	FITS	0	0	0	
