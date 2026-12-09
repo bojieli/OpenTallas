@@ -108341,3 +108341,4 @@ epyc14: ok
 - 2026-12-08 17:27 PST Viewed exact t41 generated LN10+B1 corridor kit. Place-only PASS-COND
 - 12-08 17:27 PST [watch] t9.hops reached 4_cts
 - 2026-12-08 17:27 PST ACK f954d8deaf3a [COL-FP -> KIT-WAVE-3, COORD; cc COL-CREDIT] p2 pv5752c4ff/a5 exact final 0ac71470ba7f is an M8 old CFG7 view. Native scan measures eight M5 overlaps from four VDD/four VSS shapes against u_bound.u_u_r0_u_s4_clk_0__cbp1_tree, x269.952–278.904 and y893.569–895.103 um, plus one abstract-only pin open. TT -513.77 ps, FF -112.97 ps and the 581 ps leaf slew are distinct. Existing a6 retained per Wave. A leaf-slew-only delta cannot repair this saved physical clock landing.
+- 2026-12-08 17:28 PST Viewed exact t29 final hotspot and disjoint leafdn channel 5–7 placement guides. Place-only PASS-COND
