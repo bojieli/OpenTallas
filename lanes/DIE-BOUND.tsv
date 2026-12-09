@@ -7,7 +7,7 @@ HEAD	hd_host_w	46480bbe84150fc6b4f867c8b4d8816314ba0208098dea431153ecfbeac2baa5	
 HEAD	hd_lep0N_w	b51199abd07882ec89aa7ca7e5948e7a437eb8025266fbad9dd2a3837ebb30f3	COORD / DIE-ASSEMBLY 12-08: die-used record hd_lep0N_w__ax_b51199abd0 (NOT SIGNED (stage1) 12-07), matches the plan pins
 HEAD	hd_mesh	fc0e0d70a6539b71fe32e4230222a7d5b9a2253fc1b07d887912f87a0f110d1a	COORD / DIE-ASSEMBLY 12-08: die-used record hd_mesh__ax_fc0e0d70a6 (SIGNED 12-01), matches the plan pins
 HEAD	hd_mesh_e	c3b3ab0ed53123e36507d47c17f9630c84af3112a88f9cfe155f978f1d49538d	COORD / DIE-ASSEMBLY 12-08: die-used record hd_mesh_e__ax_c3b3ab0ed5 (NOT SIGNED (stage1) 12-06), matches the plan pins
-HEAD	hd_spn	e8ef5854caadc48cadecd8e529c80254f9b8c55ebd1c93a82ab5375022362e24	COORD / DIE-ASSEMBLY 12-08: die-used record hd_spn__ax_e8ef5854ca (NOT SIGNED (stage1) 12-07), matches the plan pins
+HEAD	hd_spn	1bd3fd857837cf2c1cc4aec4eb84d8b60fd5eb17d9b9c52602e1809cfd9a91be	COORD 12-09: SIGN-QC-HEAD record 7b926563b7dfc107, signed; replaces e8ef5854 / c0f91b08
 HEAD	hd_spn_wshim_rx	a5ea4f0eb40c3f2f4816a65273ad94e1c14742568846c92a2037c7d0a2fd575d	COORD / DIE-ASSEMBLY 12-08: die-used record hd_spn_wshim_rx__ax_a5ea4f0eb4 (SIGNED 11-30), matches the plan pins
 HEAD	hd_st_n3_transit	1835e54c14a47b529cc1ff593251f96734aafc32f9d1e6172b5f40b220b8c7d4	COORD / DIE-ASSEMBLY 12-08: die-used record hd_st_n3_transit__ax_1835e54c14 (SIGNED 11-30), matches the plan pins
 HEAD	hd_st_n4	112bac378925303308256a1bee51c1c6a5471a9d08031b0ac5399094c51cc90d	COORD / DIE-ASSEMBLY 12-08: die-used record hd_st_n4__ax_112bac3789 (SIGNED 11-30), matches the plan pins
@@ -28,3 +28,4 @@ HEAD	hd_serdes	a41b4bf960df73af4eda6d1c11d0f8ee62e8b5646755ef23d2683578f2cdc3c1	
 S81	slice_station__t6__cl54a9ceeb	782d4ed3a8cd0773a779ee2e0331968dd44b6e00f923e6a85981f81d36c4877a	DIE-S81-KV 12-08: 0 pins moved, 0 missing
 KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38	SIGN-KV 12-08: signed record epyc7 SIGN-KV/e2/stage5; fits this slot (DIE-S81-KV); fresh check_drc 447 markers, reported, DRC-TRUTH judging
 KV	qkd_ectlk_q0	f2a913dd3c9ba9d3d1ec820fae29f2aecc4055df3fc309c187e7f793bfe7ee45	SIGN-KV 12-08: signed record q0-h15-direct-cfg-source/kit/s2close/gc/so3
+QC	coll_ft__cl78c7b300	dce053d0495d146ce935bd4fd3b371081a9b2be5abc8928db4f9c456337764e6	QC-PLACE 12-09: stage-1 record (spool 3d2d929eb7db32b0), replaces the older coll_ft database 657dcf2e3f34 whose reset-collect tree differs from the die (DIE-QC)
