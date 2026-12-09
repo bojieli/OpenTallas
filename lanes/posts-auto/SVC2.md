@@ -138,3 +138,5 @@
   import sys,runpy,os
   H=
   [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
+- 2026-12-08 16:52 PST DONE [S81-SVC] ot-run oth-ubuntu-21686-1796757081 on tolerant-swine: rc=0 after 20454 s, ended 16:52:09, log /srv/opentallas-scratch2/claude/S81-SVC/hrow/hubbench_oldrom.log, cmd: --mem 24 --threads 8 --hosts localhost --dir /srv/opentallas-scratch2/claude/S81-SVC/hrow/hubbench/old -- env SVC_HEADS=8 SX_SAMPLES=64 XGO=
+  [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
