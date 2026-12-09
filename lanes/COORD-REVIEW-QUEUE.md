@@ -111434,3 +111434,4 @@ epyc9: t9-xrt-reset-finish-1209.service,t9-xrt-reset-negative-1209.service,t9-xr
 epyc10: ok
 epyc13: ok
 epyc14: s81-serdes-t3-lprforest-1209.service
+- 2026-12-09 05:27 PST HOST-UP epyc8 after 6 min
