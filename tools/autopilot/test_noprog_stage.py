@@ -283,6 +283,13 @@ def test_tsv_sorts_no_progress_first_and_summary_lists_evidence():
     assert "repair_TNS best 534718" in s and "epyc9" in s and "no cancel" not in s and "DOES ot-heavy-stop" in s and "advisory" in s
 
 
+def test_tsv_preserves_new_worker_class_during_a_rolling_update():
+    rows = [row("FUTURE-WORKER-CLASS"), row("PROGRESSING"), row("NO-PROGRESS")]
+    lines = ns.tsv(rows, "fixture stamp", []).splitlines()
+    assert "'FUTURE-WORKER-CLASS': 1" in lines[0]
+    assert [line.split("\t")[0] for line in lines[2:]] == ["NO-PROGRESS", "PROGRESSING", "FUTURE-WORKER-CLASS"]
+
+
 def test_hub_writes_tsv_and_posts_through_post_sh_only(monkeypatch):
     """hub() with the host scan, coord-commit and post.sh replaced: file refreshed, one post per hour, no other process"""
     calls = []

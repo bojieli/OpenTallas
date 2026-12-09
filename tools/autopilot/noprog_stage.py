@@ -368,8 +368,13 @@ TSV_COLS = ["cls", "host", "kit", "type", "stage", "stage_h", "job_h", "cores_no
 
 
 def tsv(rows, stamp, missing):
-    rows = sorted(rows, key=lambda r: (CLASSES.index(r["cls"]), -float(r.get("stage_h") or 0), r["host"], r["container"]))
-    n = {c: sum(1 for r in rows if r["cls"] == c) for c in CLASSES}
+    # A hub tick can install and scan newer workers before the hub process itself restarts.
+    order = {name: rank for rank, name in enumerate(CLASSES)}
+    rows = sorted(rows, key=lambda r: (order.get(r["cls"], len(order)), -float(r.get("stage_h") or 0), r["host"], r["container"]))
+    n = dict.fromkeys(CLASSES, 0)
+    for row in rows:
+        cls = row["cls"]
+        n[cls] = n.get(cls, 0) + 1
     out = [f"# NOPROG (NOPROG-FIX-1115, {WATCHDOG_NOTE}, generated {stamp}): {len(rows)} running jobs {n}; hosts without report: {missing or 'none'}",
            "\t".join("class" if c == "cls" else c for c in TSV_COLS)]
     for r in rows:
