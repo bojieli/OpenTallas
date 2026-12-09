@@ -109805,3 +109805,7 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: oth-ubuntu-2534188-1796790351.scope
+- 2026-12-08 21:22 PST STATE [PLACE-KV-PV] KIT kv3_hg_v1p2 /srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hg_v1p2/work/gen/kv3_hg_v1p2 stack13=yes max_layer=M9 bays_hook=1 kit_die_bays.tcl=cb821a1fd12f pad_hook=1 (in hold_repair_pre.tcl) preflight_rc=0
+- 2026-12-08 21:22 PST STATE [PLACE-KV-PV] NO-LAUNCH kv3_hg_v1p2 KV-AREA-HGTILE check_kit.sh failed: qkd_astk_ep_s_e ae8e4d1f0f53 want ae8e4d1f0f53 qkd_astk_er_owner_st b384b5eb89d7 want b384b5eb89d7 check_kit rc=1 
+- 2026-12-08 21:23 PST STATE [PLACE-KV-HUB] KIT kv3_hub_Wi /srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hub_Wi/work/gen/kv3_hub_Wi stack13=yes max_layer=M9 bays_hook=1 kit_die_bays.tcl=cb821a1fd12f pad_hook=1 (in hold_repair_pre.tcl) preflight_rc=0
+- 2026-12-08 21:27 PST CHAINS-ENDED [PLACE-KV-PV] the hg example unit has ended; last STATE lines are above (epyc8 PLACE-KV/pv/c5ex/<type>/STATE).
