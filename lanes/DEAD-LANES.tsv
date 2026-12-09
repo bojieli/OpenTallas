@@ -129,7 +129,6 @@ ALL-LANES			-	2026-11-25 20:09	dead	COORD	no heartbeat, no recent distinct post 
 ALLFIX-S81-LEDGER-1124	S81		-	2026-11-24 19:24	dead	COORD	no heartbeat, no recent distinct post or job
 ARMD-DIE			-	2026-12-04 20:22	dead	COORD	no heartbeat, no recent distinct post or job
 ARMD-PUBLISH			-	2026-12-04 23:01	dead	COORD	no heartbeat, no recent distinct post or job
-ATTEND			-	2026-12-09 01:43	dead	COORD	no heartbeat, no recent distinct post or job
 AUTO-ADVANCE			-	2026-12-03 20:23	dead	COORD	no heartbeat, no recent distinct post or job
 AUTO-EXPORT-1118			-	2026-11-18 08:18	dead	COORD	no heartbeat, no recent distinct post or job
 AUTO-RETIRE-QUEUE-REF-1116			-	2026-11-16 23:26	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1438,7 +1437,7 @@ PLACE-CAUSES-1201			-	2026-12-02 01:51	dead	COORD	no heartbeat, no recent distin
 PLACE-CAUSES			-		dead	COORD	no heartbeat, no recent distinct post or job
 PLACE-F			-	2026-12-02 12:20	dead	COORD	no heartbeat, no recent distinct post or job
 PLACE-PRECHECK-2330			-	2026-11-21 01:04	dead	COORD	no heartbeat, no recent distinct post or job
-PLACE-S81-DSDV	S81		-	2026-12-09 10:18	jobs-only	COORD	automatic job lines only: no post by the lane
+PLACE-S81-DSDV	S81		-	2026-12-09 11:53	jobs-only	COORD	automatic job lines only: no post by the lane
 PLACE-S81-SVC	S81		-	2026-12-09 04:23	dead	COORD	no heartbeat, no recent distinct post or job
 PLACED-SCAN-1115			-	2026-11-15 10:39	dead	COORD	no heartbeat, no recent distinct post or job
 PLACEMENT-REVIEW			-	2026-11-26 02:41	dead	COORD	no heartbeat, no recent distinct post or job
