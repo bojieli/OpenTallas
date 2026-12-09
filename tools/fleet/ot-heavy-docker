@@ -5,7 +5,8 @@
 # four closure routes (21:56-21:59).  ot-heavy exports OT_HEAVY_MEM_GB and puts this directory first on PATH:
 # `docker run` / `docker container run` / `docker create` get --memory=<declared>g --memory-swap=<same> (no swap);
 # an explicit larger --memory/-m is lowered to the declaration, a smaller one is kept.  Everything else passes through.
-REAL=${OT_REAL_DOCKER:-/usr/bin/docker}
+REAL=/usr/bin/docker
+[ -n "${OT_REAL_DOCKER:-}" ] && REAL=$OT_REAL_DOCKER
 MEM=${OT_HEAVY_MEM_GB:-}
 _decl=$MEM
 # DIECLASS_1125 (OWNER 11-25) + DIECAP_1201 (COORD 12-01: two PG runs admitted at 150 GB grew to 446 / 489 GB on epyc13 and other lanes' jobs were
