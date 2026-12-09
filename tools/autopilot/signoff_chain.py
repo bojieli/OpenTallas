@@ -587,6 +587,37 @@ def stage1_admission_runner(kit, runner, goal):
         yield out.name
 
 
+def counted_sha(unit):
+    """the database sha256 STAGE1-TALLY counts for this unit (tools/die_plan/counted_db.py), None when it has no counted row, or the
+    resolver / table is not visible here (a sealed job carries neither)"""
+    for d in (Path(__file__).resolve().parent / "die_plan", Path(__file__).resolve().parent.parent / "die_plan"):
+        if (d / "counted_db.py").is_file():
+            sys.path.insert(0, str(d))
+            break
+    try:
+        import counted_db
+        return counted_db.of_unit(unit)[0]
+    except Exception:                                           # noqa: BLE001  not counted, ambiguous or not visible
+        return None
+
+
+def records_of_database(kit, records, counted=counted_sha):
+    """R26 C5: older records are used only when they are of THE database -- the counted one when the unit has a counted row, else the
+    kit's current routed database -- never just the newest file.  -> (records, wanted sha or None when there is nothing to compare)"""
+    want = counted(Path(kit).name)
+    strict = want is not None
+    if want is None:
+        odbs = list(Path(kit).glob("run/results/asap7/*/base/6_final.odb"))
+        if len(odbs) == 1:
+            want = _sha(odbs[0])                                # 12 hex digits, "-" when unreadable
+    if not want or want == "-":
+        return records, None
+    shas = [str((load(p).get("inputs") or {}).get("odb_sha256") or "") for p in records]
+    if not strict and not any(shas):                            # records of a tool that did not name its database: nothing to compare
+        return records, None
+    return [p for p, got in zip(records, shas) if got and (got.startswith(want) or want.startswith(got))], want
+
+
 def stage1_finish(kit, started, receipt, done, run=subprocess.call):
     """the chain end of a stage-1 kit: the runner's stage-1 record, else (a runner that stopped before it) one made here from the routed
     database by the same call.  ROUTED = exit 0; no timing sign-off, no routed LEC (stage 2 / 3)."""
@@ -723,6 +754,10 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
                if proof_only or prior.get(str(p)) != (p.stat().st_mtime_ns, p.stat().st_size)]
     if signoff_only:
         records = []                                     # always a fresh record: the earlier one is the tool failure being resumed
+    if proof_only and records:
+        records, want = records_of_database(kit, records)
+        if not records:
+            return done(3, "SIGNOFF_MISSING", "proof-only: no sign-off record of the counted / current routed database %s" % str(want)[:16])
     stale = "" if (proof_only or signoff_only or not reuse_check) else reuse_check(kit)
     if stale:
         receipt["route_reuse_stale"] = stale

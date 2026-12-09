@@ -435,3 +435,18 @@ def test_flow_refresh_prefers_the_launching_tools_kit_resume(tmp_path, monkeypat
     assert mod is not None and getattr(mod, "WHO", "") != "kit"                                # the copy beside kit_flow_refresh.py
     monkeypatch.setenv("OT_KIT_RESUME_FROM_KIT", "1")
     assert KFR._kit_resume(str(kit)).WHO == "kit"
+
+
+def test_proof_only_records_are_those_of_the_database_not_the_newest(tmp_path):
+    import json
+    import signoff_chain as C
+    b = tmp_path / "run/results/asap7/d/base"; b.mkdir(parents=True); (b / "6_final.odb").write_text("current")
+    cur = C._sha(b / "6_final.odb")
+    recs = []
+    for n, sha in (("signoff_a", cur), ("signoff_b", "f" * 64)):
+        (tmp_path / n).mkdir(); r = tmp_path / n / "signoff.json"; r.write_text(json.dumps({"inputs": {"odb_sha256": sha}})); recs.append(r)
+    keep, want = C.records_of_database(tmp_path, recs, counted=lambda u: None)
+    assert keep == [recs[0]] and cur.startswith(want)
+    keep, want = C.records_of_database(tmp_path, recs, counted=lambda u: "f" * 64)       # the counted database wins over the current one
+    assert keep == [recs[1]]
+    assert C.records_of_database(tmp_path, recs, counted=lambda u: "0" * 64)[0] == []
