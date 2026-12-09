@@ -14229,11 +14229,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
             rc, txt = run("bind", remote(chk))
             if rc:
                 return fail("bind", "bind of record not clean / unreadable (plan not fully bound)\n" + txt, f"{G}:{bind}")
-            _pb = kr.get("plan_bind")
-            if isinstance(_pb, dict):
-                # per-type table {type or type-prefix: bind path of that family's kit plan}; longest prefix wins; a type absent from the table is not checked
-                _k = max((k for k in _pb if T == k or T.startswith(k + "_") or T.startswith(k + "__")), key=len, default=None)
-                _pb = _pb[_k] if _k else None
+            _pb = plan_bind_for(kr.get("plan_bind"), T)
             if _pb and os.environ.get("OT_BIND_PLAN_CHECK", "1") != "0":
                 # KV-PV 12-08: the bind of record must be the plan's own bind (KV-AREA defect 2: kits read the stale 11-23 bind)
                 rc, txt = run("bind_plan", remote(bind_matches_plan_cmd(bind, _pb)), idempotent=True)
@@ -17913,6 +17909,15 @@ def bind_rt_follow(cfg, die, f, bind_out=None):
     out = {"tools_rt": hit[0], "tools_sha": hit[1]}
     cp = carry_pins(f["tools_rt"], hit[0])                # CARRY-FWD-1125: the whole bind rt keeps the newest launch-path fixes
     return dict(out, gen_pins=cp) if cp else out
+
+
+def plan_bind_for(pb, T):
+    """plan_bind of kit_rtl: a path (all types) or a table {type or type-prefix: bind path of that family's kit plan}; longest prefix wins;
+    a type absent from the table is unchecked (None)"""
+    if not isinstance(pb, dict):
+        return pb or None
+    k = max((k for k in pb if T == k or T.startswith(k + "_") or T.startswith(k + "__")), key=len, default=None)
+    return pb[k] if k else None
 
 
 def bind_matches_plan_cmd(bind, plan_bind):
