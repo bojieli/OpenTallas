@@ -1298,7 +1298,14 @@ def gate(a):
     if "bind" in cr and not cr["bind"] and cr["bind_report"].get("report") and not cr["bind_report"].get("errors"):
         # GENDRY-AT-GATE: dry-generate every changed type, kit-RTL ones included, from THIS gate's finished bind
         gcmd = gendry_pre_cmd(L, prel, a.base, a.asbuilt, out / "bind", out / "pre_gendry.json", LB)
-        grc, sec["pre_gendry"] = run_logged(gcmd, str(L), dict(base_env), str(out / "logs/pre_gendry.log"))
+        gen_env = dict(base_env)
+        if bind_types:
+            # A probe bind emits only these types. The whole-die candidate can
+            # contain different type rows produced by global normalization.
+            scope = ",".join(bind_types)
+            gcmd += ["--types", scope]
+            gen_env["OT_PRE_GENDRY_TYPES"] = scope
+        grc, sec["pre_gendry"] = run_logged(gcmd, str(L), gen_env, str(out / "logs/pre_gendry.log"))
         try:
             gj = json.loads((out / "pre_gendry.json").read_text())
         except (OSError, ValueError):
