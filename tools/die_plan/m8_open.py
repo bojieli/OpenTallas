@@ -7,7 +7,7 @@ LAYER = os.environ.get("LAYER", "M8"); BLOAT = int(os.environ.get("BLOAT_NM", "4
 db = odb.dbDatabase.create(); odb.read_db(db, os.environ["IN"]); tech = db.getTech(); blk = db.getChip().getBlock(); u = tech.getDbUnitsPerMicron(); k = u / 1000.0
 lay = tech.findLayer(LAYER); P = json.load(open(os.environ["PLAN"])); T = P["partition_types"]; area = blk.getDieArea()
 only = set(os.environ["TYPES"].split(",")) if os.environ.get("TYPES") else None
-real = {}
+real = {}; missing = set()
 parts = []                                                         # placed blocks in the tile window: (type, die rect, real rects in die frame)
 for q in P["partitions"]:
     t = q["type"]
@@ -17,13 +17,16 @@ for q in P["partitions"]:
     f = os.path.join(os.environ["REAL"], "real_m8_%s.json" % t)
     if t not in real:
         real[t] = json.load(open(f)) if os.path.exists(f) else None
-    if real[t] is None: continue
+    if real[t] is None:
+        missing.add(t); continue
     rr = []
     for x0, y0, x1, y1 in real[t]["pg"] + real[t]["sig"]:
         if o in ("MY", "R180"): x0, x1 = w - x1, w - x0
         if o in ("MX", "R180"): y0, y1 = h - y1, h - y0
         rr.append((int((ox + x0 - BLOAT) * k), int((oy + y0 - BLOAT) * k), int((ox + x1 + BLOAT) * k), int((oy + y1 + BLOAT) * k)))
     parts.append((t, (int(ox * k), int(oy * k), int((ox + w) * k), int((oy + h) * k)), rr))
+if missing and os.environ.get("STRICT", "1") == "1":
+    print("OPEN_FAIL placed blocks without real M8 json:", sorted(missing), flush=True); sys.stdout.flush(); os._exit(3)
 print("OPEN blocks with real metal in window", [(p[0], len(p[2])) for p in parts], flush=True)
 def sub(r, cut):                                                   # r minus one rect -> up to 4 rects
     if cut[0] >= r[2] or cut[2] <= r[0] or cut[1] >= r[3] or cut[3] <= r[1]: return [r]
