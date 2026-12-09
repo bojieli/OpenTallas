@@ -278,8 +278,8 @@
    "live_claim_h": 0.25,
    "pilot_mode": "queue",
    "hold_items": {
-    "kv3_hub_C": "hub_C KV-HUB private kit (epyc9 kvhub-hub-C-b-1130) progressing: floorplan done, 3_3 global place report at 06:55 (each report stage takes 2-3 h on this type): no place verdict yet, no wave duplicate. owner=KV-PUB eta=2026-12-01 23:00 [HOLDS-R2 12-01 18:45 PST re-own from stopped lane KV-INT-R4 (was eta 2026-12-01 14:00): private KV-HUB kit running epyc9 3_5_place_dp, hold prevents a duplicate wave kit; release when its place verdict lands]",
-    "kv3_hub_Eo": "KV-DISPATCH private stage-1 route build running (/srv/opentallas-scratch2/claude/KV-DISPATCH); no wave duplicate. owner=KV-DISPATCH eta=2026-12-08 12:00",
+    "kv3_hub_C": "KV-PV 12-08 17:38 (COORD order): no new wave build of hub types (old form: M8, no die bays); KV dispatch builds hubs privately; release only for a bayed stack13 form from the C5/C6 plan",
+    "kv3_hub_Eo": "KV-PV 12-08 17:38 (COORD order): no new wave build of hub types (old form: M8, no die bays); KV dispatch builds hubs privately; release only for a bayed stack13 form from the C5/C6 plan",
     "kv3_pc__cl5a95b461__r85c02c25c": "KV-DISPATCH private stage-1 route build running (/srv/opentallas-scratch2/claude/KV-DISPATCH); no wave duplicate. owner=KV-DISPATCH eta=2026-12-08 12:00",
     "kv3_pc_v1__cl4ea58a5c__r8afe1e027": "KV-DISPATCH private stage-1 route build running (/srv/opentallas-scratch2/claude/KV-DISPATCH); no wave duplicate. owner=KV-DISPATCH eta=2026-12-08 12:00",
     "kv3_pc_v1__cl7f648944__r8d9b5d53e": "KV-DISPATCH private stage-1 route build running (/srv/opentallas-scratch2/claude/KV-DISPATCH); no wave duplicate. owner=KV-DISPATCH eta=2026-12-08 12:00",
@@ -357,7 +357,10 @@
     "kv3_pc_v1__cl4ea58a5c__r8ef700d7c": "KV-PC private stage-1 build of this unit is running (/srv/opentallas-scratch2/claude/KV-PC); no wave duplicate. owner=KV-PC eta=2026-12-09 06:00",
     "kv3_pc_v1__cl4ea58a5c__r828e1c2a5": "KV-PC private stage-1 build of this unit is running (/srv/opentallas-scratch2/claude/KV-PC); no wave duplicate. owner=KV-PC eta=2026-12-09 06:00",
     "kv3_pc__cl254f2e73__r872e39b5a": "KV-PC: PC core views qkd_kvs_pcc/pcf carry a false clock pin rect (CFG7 class); no wave build until the views are demoted. owner=KV-PC eta=2026-12-10 12:00",
-    "kv3_pc__cl254f2e73__r8b421e514": "KV-PC: PC core views qkd_kvs_pcc/pcf carry a false clock pin rect (CFG7 class); no wave build until the views are demoted. owner=KV-PC eta=2026-12-10 12:00"
+    "kv3_pc__cl254f2e73__r8b421e514": "KV-PC: PC core views qkd_kvs_pcc/pcf carry a false clock pin rect (CFG7 class); no wave build until the views are demoted. owner=KV-PC eta=2026-12-10 12:00",
+    "kv3_hub_Ei": "KV-PV 12-08 17:38 (COORD order): no new wave build of hub types (old form: M8, no die bays); KV dispatch builds hubs privately; release only for a bayed stack13 form from the C5/C6 plan",
+    "kv3_hub_Wi": "KV-PV 12-08 17:38 (COORD order): no new wave build of hub types (old form: M8, no die bays); KV dispatch builds hubs privately; release only for a bayed stack13 form from the C5/C6 plan",
+    "kv3_hub_Wo": "KV-PV 12-08 17:38 (COORD order): no new wave build of hub types (old form: M8, no die bays); KV dispatch builds hubs privately; release only for a bayed stack13 form from the C5/C6 plan"
    },
    "work_root": "/srv/opentallas-scratch2/claude/kw43-wave-1109/runs/qwen_kvsys/kit-wave",
    "retry_fix": {
@@ -39539,7 +39542,8 @@
     "col_h10_r2__t1__cl99efd374__pv9ae398c2": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
     "col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
     "col_h9_r2__t1__cl774acf45__pv858fb2ba": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
-    "col_h10_r1__t1__cl95b37463__pve28d14fa": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll"
+    "col_h10_r1__t1__cl95b37463__pve28d14fa": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
+    "ot_s81sl_leaf__t33": "FLEET 12-08 17:5x (COORD): duplicate wave restarts of t33 (attempts 17/18) while S81-WIDEN-BIND owns the unit (R26 single owner). Lift = S81-WIDEN-BIND deletes this key."
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
