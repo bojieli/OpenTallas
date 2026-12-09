@@ -1,2 +1,3 @@
 # die unit db_sha256 basis : a signed record approved to lift a SIGNED-EXCLUDE row marked LIFT-ON-OK (flop fingerprint matches the die RTL, or the lane named the record)
 HEAD	hd_spn	1bd3fd857837cf2c1cc4aec4eb84d8b60fd5eb17d9b9c52602e1809cfd9a91be	SIGN-QC-HEAD record 7b926563b7dfc107, COORD ruling 12-09 (signed with a die_keepout mark)
+QC	coll_ft__cl78c7b300	dce053d0495d146ce935bd4fd3b371081a9b2be5abc8928db4f9c456337764e6	QC-PLACE record 3d2d929eb7db32b0 (stage 1 routed, replaces 657dcf2e3f34, reset-collect tree matches the die per DIE-QC)
