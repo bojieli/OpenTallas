@@ -48,4 +48,3 @@ KV	kv3_hg_v1p2	PARAMETERS DEFAULT pending pair image (COORD 12-08): never signed
 KV	kv3_hub_Wi	PARAMETERS DEFAULT pending pair image (COORD 12-08): never signed until rebuilt on the recompiled pair image
 KV	kv3_pv_v12e	PARAMETERS DEFAULT pending pair image (COORD 12-08): never signed until rebuilt on the recompiled pair image
 HEAD	hd_serdes	PG break measured (72 nm VSS) in a41b4bf960df; repaired in 7853e16df296, pending stage 2 (direct STA + fresh DRC by SIGN-QC-HEAD on epyc14) (HEAD-FIX serdes-pg/bridge; COORD 12-09); LIFT-ON-OK: lifts when 7853e16df296 is approved in lanes/EXCLUDE-LIFT-OK.tsv after SIGN-QC-HEAD signs it
-QC	sle_fw_v2__cl6740750e	COORD R33 12-09: record setup_tt FAIL (TT -37.62, 4 violators; unconstrained 176, sdc_lint FAIL, drc unbound); out of signed until SIGN-QC-HEAD states port-only vs internal; LIFT-ON-OK: lifts only by an EXCLUDE-LIFT-OK.tsv row for this database
