@@ -9,7 +9,7 @@
   clock_bay_maps_die.py host --jobs J.json --host H --out DIR [--parallel N]        (the per-host worker `run` starts)
 
 run: for every plan type in the die's signed set (release_tree_plan_cache.json): the record's sign-off JSON names its routed
-database (inputs.odb); the archived record (size listed in the archive index) is preferred, then the newest.  Per host one
+database (inputs.odb); only the database STAGE1-TALLY.tsv counts for the type is mapped (never the newest).  Per host one
 `ot-run --hosts H` job maps that host's databases (clock_free_bays --odb; the plan outline must match); maps are copied to
 DIR with MANIFEST.json (type, map sha256, source database path + sha256, free fraction, seconds) and the types left out with
 the reason.  A map whose source database sha is unchanged is not rebuilt.
@@ -31,11 +31,18 @@ HOSTS = ("intel1", "intel2", "epyc2", "epyc7", "epyc8", "epyc9", "epyc10", "epyc
 ROOT = "/srv/opentallas-scratch2/claude"
 STATE = Path.home() / ".local/state/fleet-viz"
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ControlPath=none", "-o", "ConnectTimeout=20"]
-PROBE = r"""import json, os, sys
+PROBE = r"""import hashlib, json, os, sys
 for host, t, rec in json.load(sys.stdin):
     try:
-        d = json.load(open(rec)); odb = d["inputs"]["odb"]; s = os.stat(odb)
-        print(json.dumps([host, t, rec, odb, s.st_size, s.st_mtime]))
+        raw = open(rec, "rb").read(); d = json.loads(raw); odb = d["inputs"]["odb"]; s = os.stat(odb)
+        sha = d["inputs"].get("odb_sha256")
+        if not sha:
+            h = hashlib.sha256()
+            with open(odb, "rb") as f:
+                for block in iter(lambda: f.read(1 << 24), b""):
+                    h.update(block)
+            sha = h.hexdigest()
+        print(json.dumps([host, t, rec, odb, s.st_size, sha, hashlib.sha256(raw).hexdigest()]))
     except Exception as e:
         print(json.dumps([host, t, rec, None, 0, 0, type(e).__name__]))
 """
@@ -76,14 +83,15 @@ def archived_sizes(index, die):
     return out
 
 
-def choose(candidates, sizes):
-    """candidates [(host, record, odb, size, mtime)] -> the archived one (newest), else the newest"""
-    arch = [c for c in candidates if c[3] in sizes]
-    pool = arch or candidates
+def choose(candidates, sizes, want):
+    """candidates [(host, record, odb, size, odb sha256, record sha256)] and want = (database sha256, record sha256) of the
+    counted row -> the candidate that IS that database (the counted record file first), else None: never the newest."""
+    odb_sha, rec_sha = want
+    pool = [c for c in candidates if c[4] == odb_sha]
     if not pool:
         return None
-    best = max(pool, key=lambda c: c[4])
-    return dict(host=best[0], record=best[1], odb=best[2], bytes=best[3], archived=bool(arch))
+    best = sorted(pool, key=lambda c: (c[5] != rec_sha, c[3] not in sizes, c[0], c[1]))[0]
+    return dict(host=best[0], record=best[1], odb=best[2], bytes=best[3], archived=best[3] in sizes, odb_sha256_counted=odb_sha)
 
 
 def select(a):
@@ -102,13 +110,20 @@ def select(a):
         for line in sh(host, "python3 -I -c " + shlex.quote(PROBE), json.dumps(items)).splitlines():
             v = json.loads(line)
             if v[3]:
-                cands.setdefault(v[1], []).append((v[0], v[2], v[3], v[4], v[5]))
+                cands.setdefault(v[1], []).append((v[0], v[2], v[3], v[4], v[5], v[6]))
     sizes = archived_sizes(index, a.die)
+    import counted_db
+    rows = counted_db.table(getattr(a, "tally", None))
     jobs, missing = [], {}
     for t in want:
-        j = choose(cands.get(t, []), sizes.get(t, set()))
+        try:
+            counted = counted_db.counted(a.die, t, rows)
+        except counted_db.NotCounted as e:
+            missing[t] = str(e)
+            continue
+        j = choose(cands.get(t, []), sizes.get(t, set()), counted)
         if j is None:
-            missing[t] = "no signed database reachable on a live host" if recs[t] else "no record on a live host"
+            missing[t] = "the counted database %s is not among the %d reachable record(s)" % (counted[0][:12], len(cands.get(t, [])))
             continue
         jobs.append(dict(type=t, outline_um=types[t]["outline_um"], **j))
     for x in a.extra or []:
@@ -129,6 +144,8 @@ def worker(job, out):
     rec = dict(type=job["type"], odb=job["odb"], host=job["host"], record=job.get("record"), archived=job.get("archived"))
     try:
         sha = B.sha256_file(job["odb"])
+        if job.get("odb_sha256_counted") and sha != job["odb_sha256_counted"]:
+            raise ValueError("database on disk %s is not the counted %s (rewritten since its record)" % (sha[:12], job["odb_sha256_counted"][:12]))
         body = int(round(float(job.get("body_um", B.BODY_W / 1000)) * 1000))      # die-cell maps: another footprint
         columns = int(job.get("columns", B.COLUMNS))
         if f.is_file() and (B.load_json(f).get("source") or {}).get("sha256") == sha and \
@@ -245,6 +262,7 @@ def main(argv=None):
         p.add_argument("--mem", type=int, default=120, help="GB of one host job at --parallel databases")
         p.add_argument("--extra", nargs="*", help="TYPE=HOST:/path/6_final.odb (a built view outside the signed set)")
         p.add_argument("--only")
+        p.add_argument("--tally", help="count table (default: lanes/STAGE1-TALLY.tsv)")
         p.add_argument("--hub", default="intel2", help="the fleet name ot-run calls localhost on this machine")
     c = sub.add_parser("collect", help="pull the hosts' maps again and rewrite the manifest")
     c.add_argument("--out", required=True)

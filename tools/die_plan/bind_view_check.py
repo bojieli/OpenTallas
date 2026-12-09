@@ -177,15 +177,18 @@ def _summ(xs):
     return dict(n=len(xs), first=xs[0], pitch=round(xs[1] - xs[0], NDIG) if len(xs) > 1 else None)
 
 
-def counted_record(cache, top):
-    """Newest versioned signed record with a routed DB for `top` (else newest record of any kind)."""
-    rows = [r for r in cache.get("signed_records", []) if r.get("top") == top]
-    with_db = [r for r in rows if r.get("routed_db")]
-    pool = with_db or rows
-    if not pool:
+def counted_record(cache, top, tally=None):
+    """The signed record of `top` whose database STAGE1-TALLY.tsv counts, or None (no count table, no counted row, or no
+    record of that database): never the newest (R26 C5)."""
+    import counted_db
+    try:
+        sha = counted_db.of_unit(top, counted_db.table(tally))[0]
+    except counted_db.NotCounted:
         return None
-    pool.sort(key=lambda r: (bool(r.get("versioned")), bool(r.get("flow_tag")), str(r.get("generated"))))
-    return pool[-1]
+    rows = [r for r in cache.get("signed_records", []) if r.get("top") == top and r.get("odb_sha") == sha]
+    if not rows:
+        return None
+    return sorted(rows, key=lambda r: (not r.get("routed_db"), not r.get("versioned"), str(r.get("store_id"))))[0]
 
 
 def find_export(core, rec, export_dir, export_root):
@@ -257,7 +260,7 @@ def stale_side(res, rec, meta, prov):
         (rec or {}).get("store_id", "?")[:12])
 
 
-def run(kit, cache, export_dir=None, export_root=None, git_repo=None, git_rev="origin/main", plan=None):
+def run(kit, cache, export_dir=None, export_root=None, git_repo=None, git_rev="origin/main", plan=None, tally=None):
     rows = []
     mdir = os.path.join(kit, "macros")
     for fn in sorted(os.listdir(mdir)):
@@ -268,8 +271,11 @@ def run(kit, cache, export_dir=None, export_root=None, git_repo=None, git_rev="o
             continue
         kv = parse_view(_head_text(path))
         core = kv["name"]
-        rec = counted_record(cache, core)
+        rec = counted_record(cache, core, tally)
         exp, meta = find_export(core, rec, export_dir, export_root)
+        if rec is None:                      # nothing counted to compare against: said, never replaced by another record
+            rows.append(dict(core=core, kit_lef=path, counted=None, export=exp, classes=["NOT_COUNTED"]))
+            continue
         pn, plef = plan_pins_lef(cache, plan, core)
         row = dict(core=core, kit_lef=path, plan=pn, plan_pins_lef=plef,
                    counted=dict(store_id=(rec or {}).get("store_id"), name=(rec or {}).get("name"),
@@ -287,10 +293,10 @@ def run(kit, cache, export_dir=None, export_root=None, git_repo=None, git_rev="o
         row.update(res, view_provenance=prov, stale=stale_side(res, rec, meta, prov))
         rows.append(row)
     mism = [r["core"] for r in rows if set(r["classes"]) & {"OUTLINE", "PIN_SET", "PIN_DIR", "PIN_SHAPE", "PG_OFFSET"}]
-    summary = "BIND-VIEWCHK %s: %d hard cores, %d mismatch (%s), %d clean, %d pin-stub only, %d no export" % (
+    summary = "BIND-VIEWCHK %s: %d hard cores, %d mismatch (%s), %d clean, %d pin-stub only, %d no export, %d NOT CHECKED (no counted record)" % (
         os.path.basename(os.path.normpath(kit)), len(rows), len(mism), ",".join(mism) or "-",
         sum(r["classes"] == ["CLEAN"] for r in rows), sum(r["classes"] == ["PIN_STUB"] for r in rows),
-        sum(r["classes"] == ["NO_EXPORT"] for r in rows))
+        sum(r["classes"] == ["NO_EXPORT"] for r in rows), sum(r["classes"] == ["NOT_COUNTED"] for r in rows))
     return dict(schema="opentallas.bind_view_check.v1", advisory=True, kit=kit, rows=rows, mismatches=mism,
                 summary=summary)
 
@@ -299,6 +305,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--kit", required=True)
     ap.add_argument("--cache", default=os.path.expanduser("~/.local/state/fleet-viz/release_tree_plan_cache.json"))
+    ap.add_argument("--tally", help="count table (default: lanes/STAGE1-TALLY.tsv)")
     ap.add_argument("--export-dir")
     ap.add_argument("--export-root")
     ap.add_argument("--git-repo")
@@ -308,7 +315,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         cache = json.load(open(a.cache))
-        rep = run(a.kit, cache, a.export_dir, a.export_root, a.git_repo, a.git_rev, a.plan)
+        rep = run(a.kit, cache, a.export_dir, a.export_root, a.git_repo, a.git_rev, a.plan, a.tally)
     except Exception as e:  # advisory: report, never block
         rep = dict(schema="opentallas.bind_view_check.v1", advisory=True, kit=a.kit, error=repr(e),
                    summary="BIND-VIEWCHK %s: ERROR %r" % (a.kit, e))

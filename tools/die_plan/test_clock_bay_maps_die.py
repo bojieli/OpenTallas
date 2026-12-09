@@ -3,14 +3,16 @@ import json
 import clock_bay_maps_die as M
 
 
-def test_records_choice_prefers_archived_then_newest():
+def test_the_counted_database_is_chosen_never_the_newer_one():
     cache = {"plans": {"a": {"die": "d", "signed_types": {"t": ["epyc2:/x/signoff.json SIGNED-NO-TAG", "epyc6:/y/s.json",
                                                                  "INDEX-CREDIT epyc2:/z"], "u": ["epyc6:/y/s.json"]}}}}
     r = M.signed_records(cache, "d")
     assert r == {"t": [("epyc2", "/x/signoff.json")], "u": []}
-    c = [("h", "r1", "o1", 10, 5.0), ("h", "r2", "o2", 11, 9.0)]
-    assert M.choose(c, {10})["odb"] == "o1" and M.choose(c, {10})["archived"]
-    assert M.choose(c, set())["odb"] == "o2" and M.choose([], set()) is None
+    # two records: the OLDER one is counted, a newer uncounted one exists
+    c = [("h", "old", "o1", 10, "A" * 64, "r" * 64), ("h", "new", "o2", 11, "B" * 64, "s" * 64)]
+    got = M.choose(c, {11}, ("A" * 64, "r" * 64))
+    assert got["odb"] == "o1" and got["odb_sha256_counted"] == "A" * 64
+    assert M.choose(c, {10, 11}, ("C" * 64, "t" * 64)) is None and M.choose([], set(), ("A" * 64, "r" * 64)) is None
     idx = {"agidock_index_tsv": "die\telement\tsize\nd\tt\t10\ne\tt\t11\n"}
     assert M.archived_sizes(idx, "d") == {"t": {10}}
 

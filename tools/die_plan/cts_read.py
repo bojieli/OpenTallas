@@ -59,9 +59,9 @@ def _log_of(path):
             return os.path.join(os.path.dirname(path), "4_1_cts.log")
         return path
     for g in LOG_GLOBS:
-        c = sorted(glob.glob(os.path.join(path, g)), key=os.path.getmtime)
-        if c:
-            return c[-1]
+        c = glob.glob(os.path.join(path, g))
+        if c:                                   # R26 C5: several runs under one directory are not settled by age
+            return c[0] if len(c) == 1 else None
     return None
 
 

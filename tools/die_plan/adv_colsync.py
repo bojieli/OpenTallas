@@ -70,13 +70,16 @@ def _find_sidecar(tree, kw):
         return str(p)
     c = sorted(glob.glob(str(Path(tree) / "physical" / "die_plan" / "*" / "*" / "runtime" / "*sidecar*.json")), key=os.path.getmtime, reverse=True)
     c += sorted(glob.glob(str(Path(tree) / "physical" / "die_plan" / "*" / "*sidecar*.json")), key=os.path.getmtime, reverse=True)
-    for f in c[:6]:
+    got = {}                                   # content -> file: R26 C5, two DIFFERENT sidecars are never settled by age
+    for f in c:
         try:
-            if os.path.getsize(f) < 200_000_000 and '"collector"' in Path(f).read_text()[:50_000_000]:
-                return f
+            if os.path.getsize(f) < 200_000_000:
+                text = Path(f).read_text()
+                if '"collector"' in text[:50_000_000]:
+                    got.setdefault(text, f)
         except OSError:
             continue
-    return None
+    return next(iter(got.values())) if len(got) == 1 else None
 
 
 def _findings(raw, plan_path, tree=None, **kw):

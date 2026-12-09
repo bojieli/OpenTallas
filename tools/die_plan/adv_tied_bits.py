@@ -123,11 +123,12 @@ def _env(pdef, ov, base=None):
 
 
 def _newest(d, pat):
+    """the one file matching pat, or None: different contents are never settled by age (R26 C5; the name is kept for callers)"""
     try:
-        fs = sorted(Path(d).glob(pat), key=lambda p: p.stat().st_mtime)
+        fs = {p.read_bytes(): p for p in sorted(Path(d).glob(pat))}
     except OSError:
         return None
-    return str(fs[-1]) if fs else None
+    return str(next(iter(fs.values()))) if len(fs) == 1 else None
 
 
 def _findings(raw, plan_path, tree=None, **kw):

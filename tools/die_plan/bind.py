@@ -9605,6 +9605,7 @@ def _pre_record_find(a, base, G, skip=(), env=None):
             pass
     req = only_types_requested()
     mine = {s.upper() for s in skip} | {"ADVISORY"}
+    matches = []
     for c in cands:
         try:
             rec = json.loads(Path(c).read_text())
@@ -9621,8 +9622,9 @@ def _pre_record_find(a, base, G, skip=(), env=None):
             continue
         if rec.get("types") is not None and (req is None or not req <= set(rec["types"])):
             continue
-        return Path(c), rec
-    return None
+        matches.append((Path(c), rec))
+    # R26 C5: of several records of exactly these inputs the one with the most failures stands, never simply the newest
+    return max(matches, key=lambda m: len(m[1].get("fails") or [])) if matches else None
 
 
 def _pg_warn_key(a, key, G, mode):

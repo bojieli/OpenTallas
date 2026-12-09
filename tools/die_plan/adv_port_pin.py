@@ -60,7 +60,7 @@ def _is_bind_out(d):
 
 
 def find_bind_out(raw, plan_path, tree=None, bind_out=None):
-    """-> bind OUT dir or None.  Order: kw bind_out; beside the plan; under the tree (same die, newest)."""
+    """-> bind OUT dir or None.  Order: kw bind_out; beside the plan; under the tree (same die; None when different ones exist)."""
     if bind_out:
         for c in (bind_out, os.path.join(bind_out, "bind"), os.path.join(bind_out, "out")):
             if _is_bind_out(c):
@@ -91,11 +91,12 @@ def find_bind_out(raw, plan_path, tree=None, bind_out=None):
                 m = re.search(r'"die"\s*:\s*"([^"]+)"', head)
                 if die and m and m.group(1) != die:
                     continue
-                hits.append((os.path.getmtime(os.path.join(c, "bind_report.json")), c))
+                with open(os.path.join(c, "bind_report.json"), "rb") as f:
+                    hits.append((f.read(), c))
             except OSError:
                 continue
-        if hits:
-            return max(hits)[1]
+        if len({body for body, _c in hits}) == 1:     # R26 C5: two different bind reports are never settled by age
+            return hits[0][1]
     return None
 
 

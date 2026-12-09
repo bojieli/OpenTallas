@@ -1,5 +1,6 @@
 """bind_view_check: clean view, PG stripe offset (another run / plan stub) and pin-access stub cases; exit 0 always."""
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -33,8 +34,13 @@ def kit_and_exports(tmp, kit_text, exp_text, name="core", abstract=None):
     (exp / "detail.lef").write_text(exp_text)
     (exp / "export.json").write_text(json.dumps({"odb_sha256": "e" * 64, "routed_db": "/r/run/base/6_final.odb"}))
     cache = {"signed_records": [{"top": name, "name": "kl_" + name, "routed_db": "/r/run/base/6_final.odb",
-                                 "store_id": "s" * 64, "versioned": True, "flow_tag": "f", "generated": "2026-11-01"}],
+                                 "store_id": "s" * 64, "versioned": True, "flow_tag": "f", "generated": "2026-11-01", "odb_sha": "e" * 64}],
              "plans": {"p.json": {"designs": {name: {"pins_lef": "views/%s/%s.lef" % (name, name)}}}}}
+    tally = tmp / "tally.tsv"
+    tally.write_text("die\tunit\tkind\tstage1\tbasis\tsigned\toutline\trecord\todb_sha256\nS81\t%s\tc\tyes\t\t\t\tr\t%s\n" % (name, "e" * 64))
+    os.environ["OT_STAGE1_TALLY_TEST"] = str(tally)
+    import counted_db
+    counted_db.TALLY = tally
     return str(kit), str(tmp / "exp"), cache
 
 
@@ -93,3 +99,13 @@ def test_no_export_and_exit_zero(tmp_path, capsys):
     rep = json.loads(out.read_text())
     assert rep["rows"][0]["classes"] == ["NO_EXPORT"] and rep["mismatches"] == []
     assert B.main(["--kit", str(tmp_path / "missing"), "--cache", str(cp)]) == 0  # error is reported, not raised
+
+
+def test_the_counted_record_is_used_not_the_newer_one(tmp_path):
+    kit, exp, cache = kit_and_exports(tmp_path, lef(), lef())
+    cache["signed_records"].append(dict(cache["signed_records"][0], odb_sha="f" * 64, store_id="n" * 64, generated="2026-12-01"))
+    assert B.counted_record(cache, "core")["store_id"] == "s" * 64
+    cache["signed_records"] = cache["signed_records"][1:]          # only the newer, uncounted one is left
+    assert B.counted_record(cache, "core") is None and B.counted_record(cache, "other") is None
+    row = B.run(kit, cache, export_dir=exp)["rows"][0]
+    assert row["classes"] == ["NOT_COUNTED"] and row["counted"] is None
