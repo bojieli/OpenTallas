@@ -26,6 +26,8 @@ class Retry(unittest.TestCase):
             Q.STATE = Path(t) / "state"
             Q.CORE_STORE = Path(t) / "store"
             u = unit(t)
+            # A retryable export already has its parent layout; only the child is missing.
+            (Path(u["dir"]) / "6_final.def").write_text("VERSION 5.8 ;\nDESIGN qkd_ahub ;\nEND DESIGN\n")
             row = [u["odb_sha"], u["record"], "-", "d", "qkd_ahub", "UNVERIFIABLE", "no matching core layout for ot_core_x: regenerate", "2026-12-01"]
             self.assertEqual(Q.pending([u], [row]), [])                       # no candidate yet
             core = Q.CORE_STORE / "ot_core_x__12345678"
