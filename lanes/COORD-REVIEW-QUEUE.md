@@ -111728,3 +111728,4 @@ epyc9: s81-t75-native-tap-recentre-1209.service,s81-t75-ve-main-west-place-1209.
 epyc10: head-v4-coll-wide-apply-1209.service,head-v4-coll-wide-preview-1209.service,head-v4-txi0-banks-place-1209.service,qc-west-sta-v1-interior-place-1209.service,qc-west-sta-v1-interior-place-r2-1209.service,s81-t33-south-ve-m-bind-1209.service,s81-t33-south-ve-m-bind-r2-1209.service,s81-t33-south-ve-m-bind-r3-1209.service
 epyc13: ok
 epyc14: qc-sta-a4-output-shelf-preview-1209.service
+- 2026-12-09 07:27 PST ALERT NO-PROGRESS qwen_kvsys: 5 eligible rows, 0 KIT-WAVE LAUNCH for 973 min (last 15:14) and 0 private-spec launches for 60 min (last none in window); 83 hold(s): 5 without eta, 76 overdue, next eta 12-10 12:00; NO-LAUNCH x91
