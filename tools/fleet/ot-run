@@ -3314,6 +3314,9 @@ def run(host, mem, cmd, d=None, max_wait=None, env="", quiet=False, quiet_notrun
     _lane = os.environ.get("OT_LANE", "")
     if re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", _lane):
         env = f"OT_LANE={_lane} " + env              # first: the disk / ot-heavy tail of the line stays as it was
+    # FLEET 12-09: the root-installed docker shim cannot be updated without root; every bash of the job puts rt's own shim first (BASH_ENV)
+    if "BASH_ENV=" not in env and not os.environ.get("BASH_ENV") and os.environ.get("OT_RUN_SHIM_BASH_ENV", "1") != "0":
+        env = "BASH_ENV=/srv/opentallas-scratch2/claude/rt/current/tools/fleet/shim-bin/path.sh " + env     # first: the disk / ot-heavy tail stays as it was
     if EVENT:
         env += EVM.env_prefix(EVENT[0])          # EVENT-ENV-PREFLIGHT 11-24: the event env, before ot-heavy (the unit inherits it)
     inner = f"{env}/usr/local/bin/ot-heavy --mem {mem} --tag {tag}" + (f" --max-wait {int(max_wait)}" if max_wait else "") \
