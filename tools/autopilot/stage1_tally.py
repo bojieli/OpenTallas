@@ -251,7 +251,7 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
                             else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
-                            owner="" if basis else owner_list.owner_of(short, key), alias_of=""))   # R15: the owner list, never a lane name from a stale table
+                            owner=owner_list.owner_of(short, key) if (not basis or not u["signed"]) else "", alias_of=""))   # R15: the owner list, never a lane name from a stale table
     return out
 
 

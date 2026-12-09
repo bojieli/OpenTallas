@@ -12,6 +12,7 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
   die_keepout     lanes/evidence/LAYERS2/DIE-KEEPOUT-VIOLATED.tsv (db sha256 unit state ...): mark only; rows with state clean are not marked
   old_stack       the cited database has signal wire on M10 or above (lanes/OLD-STACK.tsv): counted, but still owes a reroute
   die_obligation  lanes/DIE-OBLIGATION.tsv (die unit text): counted, the die must supply something for this block
+  router_drc      the cited record carries router DRC > 0: counted at routed, not routed+DRC; the owner column names the lane that repairs it
   param_default   lanes/PARAM-DEFAULT.tsv (die unit text): the build ran with leaf parameters at their default (the bind dropped the overrides);
                   counted at the routed tier, never signed until rebuilt on the recompiled pair image (list the unit in SIGNED-EXCLUDE.tsv too)
   lanes/LEC-UNIT.tsv  die <tab> unit <tab> verdict <tab> evidence [<tab> db sha256] : a measured verdict.  Without a database it applies whatever database the
@@ -28,7 +29,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default")
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc")
 HEX = re.compile(r"^[0-9a-f]{12,64}$")
 
 
@@ -191,6 +192,10 @@ def apply(rows, lanes):
         found = {lec[i] for i in ids if i in lec}
         r["die_obligation"] = owed.get((r["die"], r["unit"]), "")
         r["param_default"] = pardef.get((r["die"], r["unit"]), "")
+        try:
+            r["router_drc"] = ("router DRC %g" % float(r.get("drc_router"))) if float(r.get("drc_router") or 0) > 0 else ""
+        except ValueError:
+            r["router_drc"] = ""
         r["old_stack"] = "yes" if (r.get("odb_sha256") or "") in old else ""
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))
@@ -222,7 +227,10 @@ def summary_lines(rows):
     owes = [r for r in one if r.get("old_stack")]
     bad = [r for r in one if r.get("equivalence") == "NOT-EQUIVALENT"]
     pdef = [r for r in one if r.get("param_default")]
-    return ("PARAMETERS DEFAULT, PENDING PAIR IMAGE (routed, never signed until rebuilt; column param_default): %d (%s)\n" % (
+    rdrc = [r for r in one if r.get("router_drc")]
+    return ("ROUTER DRC > 0 (counted at routed, not routed+DRC; column router_drc; owner = repairing lane): %d (%s)\n" % (
+                len(rdrc), ", ".join("%s/%s %s [%s]" % (r["die"], r["unit"], r["router_drc"].split()[-1], r.get("owner") or "no owner") for r in rdrc)[:600] or "none")
+            + "PARAMETERS DEFAULT, PENDING PAIR IMAGE (routed, never signed until rebuilt; column param_default): %d (%s)\n" % (
                 len(pdef), ", ".join("%s/%s" % (r["die"], r["unit"]) for r in pdef)[:300] or "none")
             + "OLD-STACK REROUTE OWED (counted, column old_stack): %d (%s)\n" % (len(owes), _by_die(owes))
             + "NOT-EQUIVALENT units: %d (%s)\n" % (len(bad), ", ".join("%s/%s" % (r["die"], r["unit"]) for r in bad)[:400] or "none")

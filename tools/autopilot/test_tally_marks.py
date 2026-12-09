@@ -261,3 +261,9 @@ def test_every_column_without_a_deck_pass_is_marked_and_a_fail_is_held(tmp_path)
     res = dict(die="s81", element="col_b", odb_sha256=B, routed=True, signed_off=False)
     T.drop_deck_failed(res, T.column_deck_failed(tmp_path))
     assert res["routed"] is False and "C-ROUTE-DRC-REAL" in res["reason"]
+
+
+def test_router_drc_above_zero_is_a_mark(tmp_path):                                      # R31 12-09
+    rows = M.apply([row("a", drc_router="3.0"), row("b", drc_router="0.0"), row("c", drc_router="")], tmp_path)
+    assert [r["router_drc"] for r in rows] == ["router DRC 3", "", ""]
+    assert "ROUTER DRC > 0" in M.summary_lines(rows) and "QC/a 3" in M.summary_lines(rows)
