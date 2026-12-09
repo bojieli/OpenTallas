@@ -152,7 +152,9 @@ def count_rule(router_drc, router_sha, odb_sha, truth):
         return False, "router DRC %d" % router_drc
     if not (isinstance(router_sha, str) and len(router_sha) == 64 and router_sha == odb_sha):
         return False, "router count not bound to this database by sha256"
-    if not isinstance(truth, dict) or not isinstance(truth.get("real_candidates"), int):
+    if isinstance(truth, dict) and truth.get("error"):
+        return False, "NOT MEASURED (absolute DRC count did not run: %s)" % truth["error"]
+    if not isinstance(truth, dict) or not isinstance(truth.get("real_candidates"), int) or isinstance(truth.get("real_candidates"), bool) or truth["real_candidates"] < 0:
         return False, "no absolute DRC count (drc_truth) recorded"
     if truth["real_candidates"] != 0:
         return False, "%d real DRC candidate(s) (class A %s, class B %s)" % (truth["real_candidates"], truth.get("class_a"), truth.get("class_b"))
@@ -167,7 +169,10 @@ def sha256_file(p):
     return h.hexdigest()
 
 
-def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("docker",), halo=120, work=None):
+TIMEOUT_S = int(os.environ.get("OT_DRC_TRUTH_TIMEOUT", "5400"))      # bounded wait of each container step
+
+
+def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("docker",), halo=120, work=None, timeout=None):
     """check_drc + geometry dump + classification of one database.  -> result dict (schema, odb_sha256, the three numbers, tool shas)"""
     odb = Path(odb).resolve()
     sha = sha256_file(odb)
@@ -179,13 +184,14 @@ def run(odb, image="openroad/orfs:asap7lock-ot6", threads=8, mem=32, docker=("do
         user = ["--user", "%d:%d" % (os.getuid(), os.getgid())]
         base = list(docker) + ["run", "--rm", "--network", "none", "--memory", "%sg" % mem] + user
         mounts = ["-v", "%s:/d:ro" % odb.parent, "-v", "%s:/w" % d]
-        subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/c.tcl"], stdout=subprocess.DEVNULL)
+        timeout = timeout or TIMEOUT_S
+        subprocess.check_call(base + mounts + [image, OR, "-threads", str(threads), "-no_init", "-exit", "/w/c.tcl"], stdout=subprocess.DEVNULL, timeout=timeout)
         rpt = (d / "c.rpt").read_text()
         marks = parse_report(rpt)
         if marks:
             (d / "c.rpt").write_text(rpt)
             subprocess.check_call(base + mounts + ["-e", "ODB=/d/%s" % odb.name, "-e", "RPT=/w/c.rpt", "-e", "OUT=/w/geo.json", "-e", "HALO=%d" % halo,
-                                                   image, OR, "-python", "-no_init", "-exit", "/w/drc_truth_geo.py"], stdout=subprocess.DEVNULL)
+                                                   image, OR, "-python", "-no_init", "-exit", "/w/drc_truth_geo.py"], stdout=subprocess.DEVNULL, timeout=timeout)
             marks = json.loads((d / "geo.json").read_text())
     res = classify(marks)
     res.update(schema=SCHEMA, odb_sha256=sha, tool_sha256=hashlib.sha256((HERE / "drc_truth.py").read_bytes()).hexdigest(),

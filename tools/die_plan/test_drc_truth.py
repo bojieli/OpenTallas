@@ -106,3 +106,38 @@ GOOD = dict(real_candidates=0, class_a=3, class_b=1)
 def test_count_rule(args, ok, word):
     got, why = T.count_rule(*args)
     assert got is ok and word in why, why
+
+
+def test_a_crash_or_timeout_is_not_measured_never_zero_real(tmp_path, monkeypatch):
+    import subprocess
+    import signoff as S
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"x")
+    ok, why = T.count_rule(0, SHA, SHA, dict(error="TimeoutExpired: x", odb_sha256=SHA))
+    assert ok is False and "NOT MEASURED" in why
+    assert T.count_rule(0, SHA, SHA, dict(real_candidates=-1))[0] is False
+
+    def boom(*a, **k):
+        raise subprocess.TimeoutExpired("docker", 1)
+    monkeypatch.setattr(T, "run", boom)
+    monkeypatch.delenv("OT_STAGE1_DRC_TRUTH", raising=False)
+    disc = dict(odb=str(odb), base=str(tmp_path))
+    got = S.drc_truth_check(disc, SHA, default_on=True)
+    assert "error" in got and "real_candidates" not in got and got["odb_sha256"] == SHA
+    assert T.count_rule(0, SHA, SHA, got)[0] is False
+
+
+def test_default_on_for_a_new_record_off_for_a_backfill_and_by_env(tmp_path, monkeypatch):
+    import signoff as S
+    odb = tmp_path / "6_final.odb"
+    odb.write_bytes(b"x")
+    calls = []
+    monkeypatch.setattr(T, "run", lambda *a, **k: calls.append(1) or dict(odb_sha256=SHA, real_candidates=0, class_a=0, class_b=0))
+    disc = dict(odb=str(odb), base=str(tmp_path))
+    monkeypatch.delenv("OT_STAGE1_DRC_TRUTH", raising=False)
+    assert S.drc_truth_check(disc, SHA, default_on=True) is not None and len(calls) == 1          # a new record
+    assert S.drc_truth_check(disc, SHA, default_on=False) is None and len(calls) == 1             # a backfill of a counted record: not retroactive
+    monkeypatch.setenv("OT_STAGE1_DRC_TRUTH", "0")
+    assert S.drc_truth_check(disc, SHA, default_on=True) is None and len(calls) == 1              # switched off
+    monkeypatch.setenv("OT_STAGE1_DRC_TRUTH", "1")
+    assert S.drc_truth_check(disc, SHA, default_on=False) is not None and len(calls) == 2         # explicit

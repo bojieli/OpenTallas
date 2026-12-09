@@ -472,6 +472,7 @@ def require_signoff_bundle():
 # Dependencies of standalone kit hooks.  Existing custom hooks stay byte-identical;
 # their missing shared helpers are shipped by the same bundle as the sign-off tool.
 KIT_TOOL_DEPENDENCIES = {
+    "die_real_block_check.py": ("strap_tie.py",),      # imported lazily by the bay check (KIT-STAGE-IMPORT gate)
     "abstract_exact.py": ("view_eol_lint.py", "view_eol_rule.py"),
     "view_eol_rule.py": ("merged_drc_record.py",),   # check --core (lazy import of false_pg_ports)   # VIEWEOL 11-29 (TOOL-VIEWLINT): form() lints the view it writes
     "merged_drc_record.py": ("view_sources.py",),    # imported at its top (SIGNOFF-INTEG 12-03)
@@ -4371,11 +4372,11 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
     rl = route_layer_check(disc.get("kit"), ss)
     if rl["verdict"] == "FAIL":
         why.append(f"route_layer: FAIL {rl['reason']}")
-    truth = drc_truth_check(disc, sha, image, docker)
+    truth = drc_truth_check(disc, sha, image, docker, default_on=not prior)
     if truth is not None:
         import drc_truth as _DT
         ok, why_t = _DT.count_rule(drc if isinstance(drc, int) else None, truth.get("odb_sha256"), sha, truth)
-        truth = dict(truth, count_rule_ok=ok, count_rule=why_t, router_drc=drc)
+        truth = dict(truth, count_rule_ok=ok, count_rule=why_t, router_drc=drc, **({"verdict": "NOT MEASURED"} if truth.get("error") else {}))
         if not ok:
             why.append("drc_truth: " + why_t)
     tier = "ROUTED" if not why else "NOT-ROUTED"
@@ -4393,18 +4394,23 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
     return rec
 
 
-def drc_truth_check(disc, odb_sha, image=IMAGE, docker="sudo docker"):
+def drc_truth_check(disc, odb_sha, image=IMAGE, docker="sudo docker", default_on=False):
     """DRC-TRUTH 12-08: the absolute DRC count of THIS database (standalone check_drc with the class A / class B artifacts split
     out, drc_truth.py).  Run when OT_STAGE1_DRC_TRUTH=1 (it costs a check_drc pass), else a result an ECO tool already wrote into
-    the run's 5_2_route.json for this very database is reused.  -> dict or None (nothing computed, nothing recorded)"""
+    the run's 5_2_route.json for this very database is reused.  -> dict or None (nothing computed, nothing recorded)
+    COORD 12-08: ON by default for a NEW stage-1 record (default_on; OT_STAGE1_DRC_TRUTH=0 turns it off), never retroactively for a
+    backfill of a counted record (that needs OT_STAGE1_DRC_TRUTH=1).  Memory goes through admission (ot-heavy) and the wait is bounded;
+    a crash or timeout is recorded as an error = NOT MEASURED, which count_rule never reads as 0 real candidates."""
     import importlib
     try:
         dt = importlib.import_module("drc_truth")
     except ImportError:
         return None
-    if os.environ.get("OT_STAGE1_DRC_TRUTH") == "1" and disc.get("odb") and Path(disc["odb"]).is_file():
+    flag = os.environ.get("OT_STAGE1_DRC_TRUTH")
+    if (flag == "1" or (default_on and flag != "0")) and disc.get("odb") and Path(disc["odb"]).is_file():
+        heavy = ["/usr/local/bin/ot-heavy", "--mem", "40", "--"] if Path("/usr/local/bin/ot-heavy").is_file() else []
         try:
-            return dt.run(disc["odb"], image=image, docker=tuple(docker.split()))
+            return dt.run(disc["odb"], image=image, docker=tuple(heavy + docker.split()), mem=32)
         except Exception as exc:  # noqa: BLE001 - a crashed check is reported, never a pass
             return dict(schema="opentallas.drc_truth.v1", error="%s: %s" % (type(exc).__name__, str(exc)[:200]), odb_sha256=odb_sha)
     for p in glob.glob(str(Path(disc.get("base") or ".") / ".." / ".." / ".." / ".." / "logs" / "asap7" / "*" / "base" / "5_2_route.json")):
