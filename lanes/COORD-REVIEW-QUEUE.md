@@ -108062,3 +108062,4 @@ FAILED [AUTOPILOT 4ea26207697f] 2026-12-08 16:01:35 PST AUTOPILOT -> KIT-WAVE-3:
   - intel2 pid 2989191 207 h lane MERGED-DRC (last post 31 h ago): bash -c until grep -qE 'BATCH_DONE static|NOT RUN:|RAN on|ot-heavy: admitted' /srv/opentallas-scratch2/claude/
   - intel2 pid 142543 207 h lane S81-COREGDS (last post 204 h ago): bash -c while ! grep -qE 'LIB_DONE|VIEWS_DONE|Traceback|Error ' /srv/opentallas-scratch2/claude/S81-COREGDS/ru
   - intel2 pid 1085595 207 h lane MERGED-DRC (last post 31 h ago): bash -c until grep -qE 'BATCH_DONE static|RAN on|NOT RUN:' /srv/opentallas-scratch2/claude/MERGED-DRC/log/stat
+- 2026-12-08 16:17 PST DRT-END-EARLY intel2 kv3_pc_v1 oth-ubuntu-2610212-1796692308: 5 violations, route ends after the running iteration; not armed: intel2 is not a kit host
