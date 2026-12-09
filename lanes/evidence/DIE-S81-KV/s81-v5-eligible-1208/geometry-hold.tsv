@@ -1,0 +1,3 @@
+type	reason
+slice_station__t27	t27 exact RT-E1 centers exceed fE1_p1_b0 partner face and derived clock/reset landing bounds
+slice_station__t43	t43 exact x_W5 centers exceed s_0N_x16 partner face and LP paths violate native reach

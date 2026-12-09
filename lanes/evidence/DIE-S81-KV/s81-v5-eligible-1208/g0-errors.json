@@ -1,0 +1,91 @@
+{
+  "verdict": "FAIL",
+  "plan_sha256": "8527a88eeff2409f2e4a4aad1ac69d763357c68df4da6d9691a3b0ca912025d3",
+  "errors": 15,
+  "blocked": [
+    {
+      "level": "ERROR",
+      "check": "abutment",
+      "msg": "port x_W5_in__4: window [23670.3,23910.3] outside the W face [23699.5,24649.9] of s_0N_x16",
+      "port": "x_W5_in__4"
+    },
+    {
+      "level": "ERROR",
+      "check": "abutment",
+      "msg": "port x_W5_out__4: window [23429.2,23669.2] outside the W face [23699.5,24649.9] of s_0N_x16",
+      "port": "x_W5_out__4"
+    },
+    {
+      "level": "ERROR",
+      "check": "abutment",
+      "msg": "port rt_E1_out_0__3: window [9582.56,9599.62] outside the W face [8303.04,9581.76] of fE1_p1_b0",
+      "port": "rt_E1_out_0__3"
+    },
+    {
+      "level": "ERROR",
+      "check": "abutment",
+      "msg": "port rt_E1_out_1__4: window [9600.8,9617.86] outside the W face [8303.04,9581.76] of fE1_p1_b0",
+      "port": "rt_E1_out_1__4"
+    },
+    {
+      "level": "ERROR",
+      "check": "abutment",
+      "msg": "port rt_E1_out_2__5: window [9619.02,9636.08] outside the W face [8303.04,9581.76] of fE1_p1_b0",
+      "port": "rt_E1_out_2__5"
+    },
+    {
+      "level": "ERROR",
+      "check": "hops",
+      "msg": "lane x_W5_out: hop 21 via mandatory slot pins is 536 um > reach 405 (add stations to the crossed partition's slot or shorten it)",
+      "lane": "x_W5_out"
+    },
+    {
+      "level": "ERROR",
+      "check": "hops",
+      "msg": "lane ca__s_0N_LP__bk_sel: hop 18 via mandatory slot pins is 832 um > reach 405 (add stations to the crossed partition's slot or shorten it)",
+      "lane": "ca__s_0N_LP__bk_sel"
+    },
+    {
+      "level": "ERROR",
+      "check": "hops",
+      "msg": "lane cb__s_0N_LP__bk_sel: hop 18 via mandatory slot pins is 440 um > reach 405 (add stations to the crossed partition's slot or shorten it)",
+      "lane": "cb__s_0N_LP__bk_sel"
+    },
+    {
+      "level": "ERROR",
+      "check": "ft_s0_window",
+      "msg": "type slice_station__t44 ft slot ft3: regs_um[0] [293.669, 535.762] is 557 um (worst bit 617 um) from its W in window [211.978, 272.046] > reach 405; the kit puts station 0 at the window pin (face_flops.tcl), so re-derive regs_um from the in window",
+      "type": "slice_station__t44"
+    },
+    {
+      "level": "ERROR",
+      "check": "clock_landings",
+      "msg": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97.fclk_out_ft1_o: pin outside its unchanged type outline"
+    },
+    {
+      "level": "ERROR",
+      "check": "clock_landings",
+      "msg": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97.cland_fstart_out_ft1_o: pin outside its unchanged type outline"
+    },
+    {
+      "level": "ERROR",
+      "check": "clock_landings",
+      "msg": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97.fclk_out_ft2_o: pin outside its unchanged type outline"
+    },
+    {
+      "level": "ERROR",
+      "check": "clock_landings",
+      "msg": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97.cland_fstart_out_ft2_o: pin outside its unchanged type outline"
+    },
+    {
+      "level": "ERROR",
+      "check": "clock_landings",
+      "msg": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97.fclk_out_ft3_o: pin outside its unchanged type outline"
+    },
+    {
+      "level": "ERROR",
+      "check": "clock_landings",
+      "msg": "col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97.cland_fstart_out_ft3_o: pin outside its unchanged type outline"
+    }
+  ]
+}
