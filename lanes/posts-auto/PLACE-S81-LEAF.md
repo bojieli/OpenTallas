@@ -1,0 +1,1 @@
+- 2026-12-08 18:28 PST DONE [PLACE-S81-LEAF] ot-run oth-ubuntu-1014867-1796781657 on renewed-glider: rc=0 after 1685 s, ended 02:28:58, log /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/a37-court/bind.log, cmd: --mem 64 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/PLACE-S81-LEAF/a37-court -- bash /srv/opentallas-scratch2/claude/PL
