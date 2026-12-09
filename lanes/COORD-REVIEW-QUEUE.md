@@ -110067,3 +110067,6 @@ All four dies routed and HEAD + QC signed off by Dec 31: under 10 % at today's r
 - Whether watch lines are timers or agent turns.
 - Admission-unit membership of the tiles_* containers (names only).
 - AGIdock, HBM, and epyc13 contents.
+- 12-08 22:00 PST KV-AREA-C1 PV EXAMPLE VIEW READY: epyc8 /srv/opentallas-scratch2/claude/KV-AREA/gateC5/exbind/view_pv (PLAN_NAME plan_row_KV-AREA-C5pv.json sha 217147e56ec0815e; scoped strict bind of kv3_pv_v12e 0 errors; G0 0, PRE 0; EXAMPLES-ONLY, EQUIVALENCE PENDING).
+- 2026-12-08 22:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
+- 2026-12-08 22:00 PST AUTO-LAUNCH [PLACE-KV-PV] kv3_pv_v12e example from the C5 view (EXAMPLES-ONLY, EQUIVALENCE PENDING): epyc8 unit placekv-ex-kv3-pv-v12e, dir PLACE-KV/pv/c5ex/kv3_pv_v12e (STATE, chain.log); its STATE lines follow here.
