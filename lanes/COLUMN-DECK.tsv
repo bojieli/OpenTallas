@@ -2,3 +2,4 @@
 8d48209d60080ada27f592f344150d47d386103c05cba0a9fab0332dbad18258	FAIL	MDRC-CORES 12-09: 493 gating markers + open pin u_u_s12 q5[28]
 d04d72d950cd2b9167db7a2ed959a48a309d9e4fd44e363e5a7156c70fc097cd	OPEN	MDRC-CORES 12-09 landing: open pin u_u_bn5 d_r1[11]
 9f0ac1ebe6007bc2dc248d48520dd373b2b9aa9109a3e02ed939de8d4e1797c7	OPEN	MDRC-CORES 12-09 landing only (replicated h9_r1 pvee46d7b8; pin metal from view-matched core builds, ROM masters excluded, rstg/cfifo not checked): 0 wrong-net, 1 open pin u_u_bn5 d_r1[11] (qbank_N M4 stub overhang) of 24538 pins
+b1a3cb4119c1feff08d52ff71082ee85e6a14e7db67bcdfdef70f46e65a0ce91	PASS	MDRC-CORES 12-09 landing only (pvee46d7b8 + M4 pin ECO; view-matched core builds, ROM masters excluded, rstg/cfifo not checked, cfg7_seq_bfp build unverified): 0 wrong-net, 0 open pins of 24538; merged DRC deck not run
