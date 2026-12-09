@@ -55,3 +55,11 @@ My recurring kit-hooks service edits kits by path pattern on every host, which t
 ## 12-08 17:35 PST kit hooks restored (guarded) 13:07; gap kits checked
 - Service kit-hooks restarted 13:07:47 (off 13:05:18). Every rule now goes through kitguard: allowed run root + generated-kit markers, never a git tree / snapshot / bundle; tests include source-tree refusal; dry-run listing evidence/LAYERS2/kit_dryrun.tsv.gz; every patched kit and owner logged in <host>:LAYERS2/kithooks/patched.tsv (103 entries so far).
 - Kits born in the gap: 7 (3 are COL-CREDIT repaired copies, already routed). The other 4 (2 wave h9_r0 columns, COL-FP col_h10_r2 on epyc8 not started and intel3 placed) checked now: clock ceiling, PRL, repaired CFG7 view, legalizer hook, PG checker present; pads on the stack13 one present.
+
+## 12-08 17:42 PST after the takeover
+- R27 pin/outline intake: 62 items wanted at 17:39 (15 HEAD, 1 QC); 12 extra workers (unit layers2-pinwide) beside the 3 staged ones, HEAD/QC first, on epyc7/14/8/9 + intel3 (not epyc13).
+- R26 C5 selectors: counted_db resolver + clock bay maps, bind_view_check, adv_colsync / port_pin / tied_bits, cts_read, bind PRE record: in push (tests pass). signoff_chain.py handed to AUTO-CLOSE2. stage1_tally defines the count: not changed.
+- HEAD bay maps: 24 of 26 from the counted database; hd_serdes and hd_tile are not (DIE-ASSEMBLY told).
+- Pad-set and seat-in-bay lists posted into the owners' post files (11 lanes; FLEET-RESCUE13 has none).
+- ECO pad repairs t24 / t34 / t35 in detail route. S81-BLOCKS repairs its 15 marked records; I do not duplicate.
+- Still open: kit rules not in the generator: PRL column rule, column M8-grant strip, column congestion-iteration uncap, CFG7 repaired macro view (source view needs re-export, COL-CREDIT), SIGN-S81 pre-GRT hold hook. Ceiling, die pads (stack13), legalizer, PG checker are in the generator.
