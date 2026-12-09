@@ -1,0 +1,2 @@
+# db_sha256 unit state : die-lane keepout findings (tally column die_keepout)
+af7d64cb7beab5f2714236e58247fbf9883affc4307803d4529a2363a34e89bd	hd_tile	block metal in ~1,100 reserved die clock spots (DIE-ASSEMBLY map check): record FAILS until HEAD-FIX's corrected check passes
