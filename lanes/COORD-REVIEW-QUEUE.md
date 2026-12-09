@@ -109379,3 +109379,11 @@ FAILED [AUTOPILOT 24f093f94c6c] 2026-12-08 19:22:23 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 19:22 PST WATCH [ac2watch, epyc13] /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t54__cl501e5681/attempt_6/gen/ot_s81sl_leaf__t54__cl501e5681/s2close: first {"tt_wns_ps": -184.1, "setup_ends_below_gate": 2, "internal_hold_wns_ps": -142.15, "internal_hold_ends": 1951, "port_hold_ends_parent": 4, "passed": false} final {"tt_wns_ps": -184.1, "setup_ends_below_gate": 2, "internal_hold_wns_ps": -142.15, "internal_hold_ends": 1951, "port_hold_ends_parent": 4, "passed": false} steps register registers inserted on 4_cts.odb; route resumed in /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t54__cl501e5681/attempt_6/gen__s2r0/ot_s81sl_leaf__t54__cl501e5681 (S2CLOSE.json 19:17)
 - 2026-12-08 19:22 PST [DIE-QC] growth v3 strict bind PASS (0 errors); manifest updated. First re-pinned database routed: sle_sc_v2 83aefdeec10b (QC-PLACE, intel3): die view swap + re-route of touched tiles once counted. QC die tile route running since ~19:17.
 - 2026-12-08 19:25 PST AUTO-EXPORT qwen_kvsys/kv3_head_eighth_e2 (spool epyc7:/srv/opentallas-scratch2/claude/SIGN-KV/e2/stage5/signoff.json) RTX-FULL-AGI-META qwen_kvsys/kv3_head_eighth_e2__ax_2818b49050__r067b8d6200 (full record rtx-pro, metadata+display AGIdock), ODB sha 2818b490504c, record 067b8d620059, TT 126.61 FF -18.53 (hold, input-port starts only; internal >= 0), INDEX rows on both
+# UNIT-FAIL 2026-12-08 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: s81-t41-reviewed-native-corridor-place-1208.service
+epyc7: ok
+epyc8: oth-ubuntu-3869014-1796781478.scope,explorer2-refresh.service
+epyc9: s81-leaf-t44-inflation-place-1208.service
+epyc10: ok
+epyc13: ok
+epyc14: oth-ubuntu-252877-1796781873.scope
