@@ -109567,3 +109567,12 @@ FAILED [AUTOPILOT e9ff17d0e196] 2026-12-08 20:13:58 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 20:23 PST WATCH SPLIT [PLACE-KV, per KV-AREA-C1: the C5 view is a scoped bind of 9 types without PV] placekv-pvhg-watch now launches ONLY kv3_hg_v1p2 from exbind/view/.ready; new hub unit placekv-pv-watch launches kv3_pv_v12e ONLY from exbind/view_pv/.ready (same chain, same plan file name unless KV-AREA-C1 names another); placekv-hubwi-watch unchanged (kv3_hub_Wi from exbind/view). Each watch launches only its own named type, never iterates the bind.
 - 2026-12-08 20:23 PST PV WATCH [PLACE-KV, per KV-AREA-C1] placekv-pv-watch reads the plan file name from epyc8 exbind/view_pv/PLAN_NAME (expected plan_row_KV-AREA-C5pv.json); no launch while that file is absent.
 - 2026-12-08 20:24 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] renewed-glider: s81: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 1 of 1 (worst col_h10_r2__t1__cl1f5d6c2a__pvf1512c16 8096: u_u_t7_payload -> u_u_y_x2_N_0.u.o 429.9 um); tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+- 2026-12-08 20:25 PST DIED [KV-AREA] ot-run otrun-outgoing-giraffe-2738045 on outgoing-giraffe: rc=78 after 5 s, ended 04:25:13, log /srv/opentallas-scratch2/claude/KV-AREA/hgiland/pvfix/otrun.log, cmd: --die --mem 64 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-AREA/hgiland/pvfix -- bash -c python3 -I -B /srv/opentalla | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/KV-AREA/hgiland/pvfix/out
+# UNIT-FAIL 2026-12-08 20:25:01 (hourly; failed systemd user/system units per live host)
+intel2: kv-hgi-cl2862-focused-pad-eco.service,kv-hgi-focused-pad-eco.service,kv-pad-focused-stage1-cl2862-match.service,kv-pad-focused-stage1-hgi.service,qcplace-run-cbf_q00_s2.service,qcplace-run-cbn_q00__cl622f65d2.service,s81svc-gunit-focused-pad-1208.service,s81svc-gunit-focused-stage1-1208.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: s81-leaf-t44-inflation-place-1208.service
+epyc10: ok
+epyc13: ok
+epyc14: ok
