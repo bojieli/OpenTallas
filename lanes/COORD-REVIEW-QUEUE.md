@@ -111058,3 +111058,4 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-09 02:27 PST AUTO-EXPORT s81/ot_s81sl_leaf__t51 (spool epyc8:/srv/opentallas-scratch2/claude/S81-DISPATCH/eco_t51/kit/stage1_bf_20261209_095231/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t51__ax_f1deca6073 (full record rtx-pro, metadata+display AGIdock), ODB sha f1deca607355, record 61ae461c9c1c, TT None FF None, INDEX rows on both
