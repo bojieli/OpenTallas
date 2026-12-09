@@ -1539,3 +1539,4 @@ c587da7f0991263bd53d80ef01130957c734893d25542b95f3b316764ef087bf	1	cfg7clk:S81 c
 6ddc63ac66335a61ef7da52349441a768871e3a064161832427f7f59fbbc6e94	1	cfg7clk:S81 col_h9_r2__t1__clce45cab5__pvdc7d4221 def-check CFG7DEF insts=1 clk_ok=0 control=12/12
 ba242379c6791a22264e145f56bd3e57f9ec7119016602d7aaff90798a160c2d	1	cfg7clk:S81 col_h9_r2__t1__clce45cab5__pvdc7d4221 RECORDS-HYGIENE 12-08 clkconn2 bad=1
 e0c088dd25086c43a9f958d2085756bc41bdb72ccc5412d367687a7f5a66c036	1	cfg7clk:S81 col_h9_r2__t1__clce45cab5__pvdc7d4221 RECORDS-HYGIENE 12-08 clkconn2 bad=1
+f2a913dd3c9ba9d3d1ec820fae29f2aecc4055df3fc309c187e7f793bfe7ee45	0	record so3 checks.short_scan PASS 0 shorts (SIGN-KV), EXTRACTED 12-09
