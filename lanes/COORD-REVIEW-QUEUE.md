@@ -112349,3 +112349,4 @@ epyc14: ok
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t5 4_1_cts stage 27.6 h job 34.0 h: no new meaningful log line for 6.5 h; last: STAGE1-FAST skip tap_balance.tcl t=1796815272
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t1 4_1_cts stage 24.6 h job 30.8 h: no new meaningful log line for 20.8 h; last: STAGE1-FAST skip tap_balance.tcl t=1796763954
   NO-PROGRESS epyc8 dsdv_slice_lepw_mus_C__t1 3_5_place_dp stage 14.0 h job 16.3 h: no new meaningful log line for 13.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-09 09:50 PST STATE [PLACE-KV-HUB] FAIL-PLACE kv3_hub_Wi (log /srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hub_Wi/work/gen/kv3_hub_Wi/otw_place.out; /srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hub_Wi/work/gen/kv3_hub_Wi/FAIL_PREFLOOR )
