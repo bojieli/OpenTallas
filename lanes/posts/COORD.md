@@ -2230,3 +2230,6 @@
 - 2026-12-08 17:09 PST Viewed exact PW16 eight-bank saved floorplan, place-only gate PASS-COND
   [filed under] COORD: S81-SERDES stood down (chain S81-SERDES > COORD)
 - 2026-12-09 02:48 PST STATE [COORD -> ALL] Codex took over the existing lanes. December snapshot shows no unruled READY; preserve progressing jobs. See lanes/CODEX.md for initial results and current diagnoses.
+- 2026-12-09 02:50 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-shim-bashenv-1209 @e6aaf08d461fff8c765f2ff5745847f819affcce
+  One-line monitor fix: when ot-auto-clean.timer is absent and ot-wave-retire.timer is enabled, use the latter applied-pass journal. Both existing watchdog tests passed and a live read selected the correct intel3 timer with a successful applied pass 40.5 minutes old. No cleanup timer or deletion policy changed.
+  [redirect] FLEET-TRIAGE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
