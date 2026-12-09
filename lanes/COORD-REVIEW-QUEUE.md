@@ -109633,3 +109633,4 @@ epyc14: ok
 - 2026-12-08 20:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-08 20:52 PST: 328 running jobs, PROGRESSING 235, PLATEAU 0, SLOW 12, NO-PROGRESS 2, PAUSED 79 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
   NO-PROGRESS epyc13 svc_lo_dsdv_svc_rs__t4 4_1_cts stage 24.1 h job 27.6 h: no new meaningful log line for 10.0 h; last: STAGE1-FAST skip tap_balance.tcl t=1796755858
   NO-PROGRESS intel3 cbn_q11__cl5cc92dfe__b353a1f9 static stage 9.3 h job 9.3 h: no new meaningful log line for 9.3 h; last: MDRC_RECORD STATIC {"design": "cbn_q11__cl5cc92dfe", "why": null}
+- 12-08 20:52 PST [PLACE-S81-DSDV follower] mus.nwk FAIL FAIL_route FAIL_route make exit 2: 3_5_place_dp.log: [ERROR DPL-0033] detailed placement checks failed during check placement.
