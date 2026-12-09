@@ -805,6 +805,7 @@ FIX-SYNC-S81	S81		-	2026-11-23 02:34	dead	COORD	no heartbeat, no recent distinct
 FLEET-ADMIT-CAP	FLEET		-	2026-11-25 04:10	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-ADMIT	FLEET		-	2026-11-25 01:34	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-CAUSECAP-1208	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
+FLEET-EPYC14-MEMORY-POSTMORTEM-1208	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-EPYC7-R1	FLEET		-	2026-11-21 21:31	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-HEALTH	FLEET		-	2026-12-05 12:00	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-HOSTLISTS-1208	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
@@ -1151,7 +1152,6 @@ KV-HG-CAP	KV		-	2026-11-24 10:48	dead	COORD	no heartbeat, no recent distinct pos
 KV-HG-CDE	KV		-	2026-11-25 02:13	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-OPUS-SITE	KV		-	2026-11-17 23:32	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-OPUS	KV		-	2026-11-18 09:49	dead	COORD	no heartbeat, no recent distinct post or job
-KV-HG-STAGES	KV		-	2026-12-08 09:12	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-TILE-w	KV		-	2026-12-05 05:06	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-TILE	KV		-	2026-12-05 04:44	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HGHI	KV		-	2026-12-04 05:11	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1841,6 +1841,8 @@ REVIEW-R26-codex-1208			-		dead	COORD	no heartbeat, no recent distinct post or j
 REVIEW-R27-1208			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R27-codex-1208			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R28-1208			-		dead	COORD	no heartbeat, no recent distinct post or job
+REVIEW-R28-codex-1208			-		dead	COORD	no heartbeat, no recent distinct post or job
+REVIEW-R29-1208			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R4-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R5-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
 REVIEW-R6-1205			-		dead	COORD	no heartbeat, no recent distinct post or job
@@ -2146,6 +2148,7 @@ SONNET-FIX-S81-COLH9R1	S81		-	2026-11-19 03:41	dead	COORD	no heartbeat, no recen
 SPINE-HARDCORE			-	2026-12-07 20:13	dead	COORD	no heartbeat, no recent distinct post or job
 SRC-TREE-1115			-	2026-11-15 14:09	dead	COORD	no heartbeat, no recent distinct post or job
 SSH-CLEAN			-		dead	COORD	no heartbeat, no recent distinct post or job
+STACK-TOOLS			-	2026-12-08 15:40	dead	COORD	no heartbeat, no recent distinct post or job
 STAGE1-PROFILE			-	2026-12-06 16:30	dead	COORD	no heartbeat, no recent distinct post or job
 STAGE1-SPEED			-	2026-12-07 18:00	dead	COORD	no heartbeat, no recent distinct post or job
 STALE-RUN-2300			-	2026-11-19 23:02	dead	COORD	no heartbeat, no recent distinct post or job
