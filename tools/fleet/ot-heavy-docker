@@ -53,21 +53,29 @@ while [ $j -lt $n ]; do
   j=$((j+1))
 done
 [ -z "$have" ] && lim="${MEM}g"
-# FANOUT_GATE_1209 (FLEET, COORD 12-09: DIE-S1-OTHERS chain3 started 6-10 containers of 55-89 GB under ONE admitted unit; epyc14 ran out of memory and
-# earlyoom killed 22 jobs).  The unit was admitted once, so every further `docker run` of the same unit is a new job nobody admitted.  A run/create
-# from a unit that already has a running container waits until the host's MemAvailable covers OT_HEAVY_DOCKER_FLOOR_GB (64) + the container's need
-# (max(declared --mem, 0.6 x its cap), at most the cap), polling every 20 s for at most OT_HEAVY_DOCKER_WAIT_S (1800), then goes on (never fails
-# the job, never kills).  OT_HEAVY_DOCKER_GATE=0 turns it off.
+# FANOUT_GATE_1209 (FLEET, COORD 12-09; ledger v2): a unit is admitted once, so every further `docker run` of the same unit is a new job nobody
+# admitted.  A run/create from a unit that already has a running container takes a slot in a per-host LEDGER (flock): it waits until
+# MemAvailable minus the need of every ledger entry younger than OT_HEAVY_FANOUT_GROW_S (600 s: a started container has not grown into its memory yet,
+# so a burst of workers sees each other) covers OT_HEAVY_DOCKER_FLOOR_GB (64) + this container's need (max(declared --mem, 0.6 x cap), at most the cap),
+# then writes its own entry and starts.  It NEVER starts anyway on a timeout (it queues; OT_HEAVY_DOCKER_WAIT_S only sets how often it says so), and
+# OT_HEAVY_DOCKER_GATE=0 is honored only where ~/.config/ot-heavy-docker-gate.off exists.  The first container of a unit never waits.
 _isrun0=; for _x in "${pre[@]}"; do case "$_x" in run|create) _isrun0=1;; esac; done
-if [ -n "$_isrun0" ] && [ "${OT_HEAVY_DOCKER_GATE:-1}" != 0 ] && [ -n "${OT_HEAVY_UNIT:-}" ]; then
+_gate=${OT_HEAVY_DOCKER_GATE:-1}; [ "$_gate" = 0 ] && [ ! -e "$HOME/.config/ot-heavy-docker-gate.off" ] && _gate=1
+if [ -n "$_isrun0" ] && [ "$_gate" != 0 ] && [ -n "${OT_HEAVY_UNIT:-}" ]; then
   _lg=$(to_gb "${lim:-${MEM}g}")
   _need=$(awk -v d="${_decl:-0}" -v c="$_lg" 'BEGIN{n=c*0.6; if(d+0>n)n=d+0; if(n>c)n=c; printf "%d", n+0.999}')
-  _floor=${OT_HEAVY_DOCKER_FLOOR_GB:-64}; _wait=${OT_HEAVY_DOCKER_WAIT_S:-1800}; _t0=$SECONDS; _said=
+  _floor=${OT_HEAVY_DOCKER_FLOOR_GB:-64}; _grow=${OT_HEAVY_FANOUT_GROW_S:-600}; _say=${OT_HEAVY_DOCKER_WAIT_S:-1800}
+  _led=${OT_HEAVY_LEDGER:-$HOME/.local/state/ot-fanout-ledger}; mkdir -p "$(dirname "$_led")"; _t0=$SECONDS; _said=0
   while [ "$("$REAL" ps -q --filter "label=ot.unit=$OT_HEAVY_UNIT" 2>/dev/null | wc -l)" -ge 1 ]; do
+    exec 9>"$_led.lock"; flock 9
+    _now=$(date +%s)
+    _res=$(awk -v n="$_now" -v g="$_grow" -v u="$OT_HEAVY_UNIT" '$1>n-g {s+=$2} END{printf "%d", s+0}' "$_led" 2>/dev/null)
     _av=$(awk '/MemAvailable/{printf "%d", $2/1048576}' "${OT_HEAVY_MEMINFO:-/proc/meminfo}")
-    [ "${_av:-0}" -ge $((_floor + _need)) ] && break
-    [ $((SECONDS - _t0)) -ge "$_wait" ] && { echo "ot-heavy-docker: fan-out wait over ($_wait s), starting with ${_av} GB available" >&2; break; }
-    [ -z "$_said" ] && { echo "ot-heavy-docker: unit $OT_HEAVY_UNIT has a container already; waiting for ${_floor}+${_need} GB available (now ${_av})" >&2; _said=1; }
+    if [ $(( ${_av:-0} - ${_res:-0} )) -ge $((_floor + _need)) ]; then
+      echo "$_now $_need $OT_HEAVY_UNIT" >> "$_led"; flock -u 9; exec 9>&-; break
+    fi
+    flock -u 9; exec 9>&-
+    if [ $((SECONDS - _t0)) -ge $((_said * _say + _say)) ]; then echo "ot-heavy-docker: unit $OT_HEAVY_UNIT queued $((SECONDS - _t0)) s for ${_floor}+${_need} GB (available ${_av}, reserved ${_res} by recent starts)" >&2; _said=$((_said + 1)); fi
     sleep "${OT_HEAVY_DOCKER_POLL_S:-20}"
   done
 fi
