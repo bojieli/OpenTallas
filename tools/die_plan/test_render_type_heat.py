@@ -49,3 +49,21 @@ def test_plan_render_resolves_an_implicit_ft_window(tmp_path, monkeypatch):
     assert R.main([str(plan), str(tmp_path), "--types", "x"]) == 0
     result, = json.loads((tmp_path / "summary.json").read_text())
     assert result["max_hop_um"] == 360 and result["hops_over_405"] == 0
+
+
+def test_exact_output_chain_draws_source_to_face_bank_order():
+    t = {"outline_um": [1000, 500], "buses": [{"name": "x", "dir": "out"}],
+         "internal_stations": [{
+             "conn": "bus:x", "launch": "face bus x", "from_um": [201.106, 0],
+             "to_um": [698.641, 392.54], "regs_um": [[573.48, 294.03], [449.118, 209.52], [324.756, 92.61]],
+             "bit_sites_um": [[[573.48, 294.03]], [[449.118, 209.52]], [[324.756, 92.61]]],
+         }]}
+    _, points, hops = R.chain_legs(t)[0]
+    assert points[0] == (698.641, 392.54) and points[-1] == (201.106, 0)
+    assert [round(hop, 3) for hop in hops] == [223.671, 208.872, 241.272, 216.26]
+
+    t["buses"][0]["dir"] = "in"
+    assert R.chain_legs(t)[0][1][0] == (201.106, 0)
+    t["buses"][0]["dir"] = "out"
+    del t["internal_stations"][0]["bit_sites_um"]
+    assert R.chain_legs(t)[0][1][0] == (201.106, 0)
