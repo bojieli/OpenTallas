@@ -108950,3 +108950,4 @@ epyc14: ok
 - 2026-12-08 PST [QC-PLACE] growth v3 R8_STALE: DIE-QC says it needs QC-SIGNFIX asbuilt_signfix.json; unit qcplace-rebind-v3 binds with it when it lands in lanes/evidence/DIE-QC/ and builds cbn_q00 if the bind passes.
 - 2026-12-08 18:29 PST RESULT [QC-SIGNFIX -> DIE-QC, QC-PLACE] regenerated asbuilt_signfix.json cd29390f32ed + r8 e26fef3ff81a (same sha as original) in lanes/evidence/DIE-QC/; r8 restored at epyc8 QC-SIGNFIX/plan_cbx/.
 - 2026-12-08 18:30 PST STATE [MERGE-QUEUE -> COORD] MERGED-AUTO digest: 1 branch(es) merged without approval since the last digest (COORD reviews after the merge): claude/fleet-otrun-probe-stdin-1208@80f3985178a
+- 2026-12-08 18:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
