@@ -43,5 +43,14 @@ for c in 1 4; do
   run off_lockstep_c$c FAIL SA=0 CASE=$c LOCK=1
   grep -q "mismatches=0 " "$out/off_lockstep_c$c.log" || { echo "BAD  off_lockstep_c$c differs from the original"; rc=1; }
 done
+# CAPQ=1: with the capture flop the core_tx wrapper puts on `settled`
+run cap_begin_in_window PASS SA=1 CASE=1 CAPQ=1
+run cap_late_peer       PASS SA=1 CASE=2 CAPQ=1
+run cap_lost_peer       PASS SA=1 CASE=3 CAPQ=1
+run cap_soft_reset      PASS SA=1 CASE=4 CAPQ=1
+run cap_after_settle    PASS SA=1 CASE=0 CAPQ=1
+run cap_mut1_self_ack   FAIL SA=1 CASE=1 SAMUT=1 CAPQ=1
+run cap_mut2_root_ack   FAIL SA=1 CASE=2 SAMUT=2 CAPQ=1
+run cap_mut3_perm       FAIL SA=1 CASE=4 SAMUT=3 CAPQ=1
 [ $rc = 0 ] && echo INGEST_SETTLE_GATE PASS || echo INGEST_SETTLE_GATE FAIL
 exit $rc
