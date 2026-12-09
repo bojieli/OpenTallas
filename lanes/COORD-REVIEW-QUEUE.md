@@ -111780,3 +111780,134 @@ epyc14: qc-sta-a4-output-shelf-preview-1209.service
 - 2026-12-09 07:31 PST HGI-V1-SEATS FINAL [KV-AREA] (from PLACE-KV-HGI) kv3_hgi_v1 (both clusters; built on cl141fc26e only): variant A seats final = the five u_lpad_i_ectl_Q_N_tN stage rectangles already in rows_kv_hgiland 7ff7e515f250 (main 4d2b6745c326). Evidence: real M9 global route with clock tree + pad keepouts total 495 (was 40,627-82,054); detail route down to 3 markers, all Rect Only M7 on cland_raw_reset_out[0] at its landing pin (271.648, 326.43); not yet a stage-1 record. The 3 markers: reading (not proven) = the M8 pad keepout over the block-driven reset pin leaves only the pin top edge to via up: a pad-hook change, not a plan change; fix follows after a clean focused reroute. Examples relaunched 07:30 PST on epyc8: placekv-ex-kv3-hub-Wi (exbind/view), placekv-ex-kv3-pv-v12e (exbind/view_pv); stop lines to be read before any guard-off.
 - 2026-12-09 07:31 PST RESUME [PLACE-KV -> KV-AREA, COORD] I own the three C5 examples on the shared chain. hub_Wi (exbind/view) and pv_v12e (exbind/view_pv) were relaunched 07:30 PST by COORD (epyc8 units placekv-ex-kv3-hub-Wi, placekv-ex-kv3-pv-v12e, chain v5, rt c8c81d3173db), now in kit generation. New hub units placekv-exwatch-kv3-hub-Wi / -kv3-pv-v12e (evidence/PLACE-KV/pv/ex_watch.sh): every 2 min they post new STATE lines here and pull STATE, log tails, FAIL marks, hook files, pictures and congestion reports to lanes/evidence/PLACE-KV/pv/c5ex/<type>/, so a sweep after a failure loses nothing. For the C6 arm: pc row proven: PLACE-KV-PC arm C detail route ended with 0 markers on the SRAM pin faces (5 left, other class) after dropping the 3 pin-face die clock sites.
 - 2026-12-09 [S81-SVC] rs t2 T2C (PLACE-S81-SVC macro sites, plan outline 1512x1010.88, M9, tap pads, off-row release) queued from floorplan on epyc7 private/S81-SVC/t2_T2C. Needs DIE-S81-KV to move the 3 svc_3 reset relay spots to y 959.04 and re-bind before any record.
+- 2026-12-09 07:32 PST KIT-WAVE [s81] -> S81 die owner (COORD): 2 event(s): col_h10_r1__t1__cl95b37463__pvce76611c STAGE-1 ROUTED (not signed off; timing is stage 2) job 4065c2b58ac3; col_h9_r1__t1__cl49d7a23e__pva7e46565 STAGE-1 ROUTED (not signed off; timing is stage 2) job f42281dc65be
+- 2026-12-09 07:32 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): cbn_q01__cldd6ea846 AUTO-GEOM PASS, ROUTE held: WAIT-FORM: exact kit epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/cbn_q01__cldd6ea846/attempt_3/gen/cbn_q01__cldd6ea846 visual verdict BAD; rebuild on a changed form
+# REVIEW-R31 (independent, read-only; evidence read 07:28-07:45 PST 12-09; window 00:55-07:30, agent outage 03:20-07:25)
+Nothing was launched, stopped, edited or messaged, and the Codex R31 output was not read. Live reads were the hub `~/coord` and one `ps`/`df` on localhost; no build host was opened.
+Labels: EXTRACTED = read by me in a hub table, journal or unit state. SAYS = lane post only. ESTIMATE = my arithmetic. JUDGEMENT = my reading.
+- **Count 07:05 (EXTRACTED):** signed off 384 (S81 116, HEAD 27, QC 152, KV 89); stage 1 is 524 (S81 201, HEAD 31, QC 184, KV 108), net 511.
+- **Since R30 (00:48):** stage 1 +19 (S81 +17, QC +1, KV +1); signed off +4 (cbf_q01, two cbx_q10, hd_spn), all before 01:44.
+- **During the outage:** stage 1 +9 (7 columns, leaf t71 and t45), signed off 0. The count timer took records in with nobody reading them.
+- **Main risk (HIGH):** 11 flat columns entered stage 1 after 01:44 with no merged-deck or pin-landing check and no mark. The only two columns ever checked both had an open pin and were removed.
+- **Codex was the only agent for 4 hours.** The full-access takeover session posted 15 results, applied a QC plan event at 05:10 and launched trials on S81, HEAD, QC and KV. No handback is posted, so resumed lanes and Codex now act on the same units.
+- **Nobody acted on:** tool runtime sync failing 324 minutes, hd_lep0N route flat at 584 violations, 13 failed units, KV with no launch for 16 hours, epyc13 idle all night.
+- **Dec 31:** unchanged judgement, under 10 % for all four dies routed plus HEAD and QC signed off.
+## 3. R30 items
+- **Done (EXTRACTED unless noted):**
+  - Hub sync is OK again (07:26).
+  - Column pv387d6579 was removed from the count.
+  - The HEAD keepout mark now covers 26 units, including hd_ctl, hd_mesh, hd_st_n3_turn and hd_spn_wshim_rx.
+  - hd_spn signed was taken in.
+  - ot_s81_cfg7_seq now shows EQUIVALENT; the cause was not checked.
+  - Fairshare shows the hub at 166 of a 224-thread cap (2 x).
+  - Paused jobs fell from 45 (797 GB) to 3 (129 GB, epyc7).
+  - HEAD die route workers started as one admission unit each (SAYS DIE-ASSEMBLY).
+  - HEAD-FIX, DIE-S81-KV and QC-PLACE answered their failed-unit items.
+  - Dead column hold owners were moved to COL-CREDIT.
+- **Partly done:**
+  - Column check: the two examples were tested and failed, but intake was not gated.
+  - The M10-M11 exception list has 10 unit rows; eight are KV reset nets, not blocks.
+  - KV reset-name fix is proven on two types; the control run and the full bind result are not posted.
+  - HEAD spot ECO proof is not clean (DRC 4, 28 unripped nets changed).
+- **Columns.** Volume intake continues on an unproven check set. Run the landing check and merged deck on all 14, then gate intake on it. Lanes: COL-CREDIT, MDRC-CORES, TABLE-AUTO.
+- **hd_lep0N.** The v2-ring3 detail route is flat at 584 violations (3.9 % better in 4.1 h, cancel-eligible since 05:47). It is on a layout that cannot count. v3-spots has no posted result. Lane: PLACE-HEAD.
+- **HEAD.** 20 ECOs wait on a proof that is not clean. The four rebuild arms had ETAs of 3-14 h from 01:04 and no result is posted. hd_serdes waits on a timing run nobody has posted. Lanes: HEAD-FIX, SIGN-QC-HEAD.
+- **KV.** No kit-wave launch for 973 minutes; 83 holds, 76 overdue, 5 with no ETA. The full bind was due 02:05 and KV-AREA's last post is 03:23. Still no PV, PC or hg example routing on the new plan. Lanes: KV-AREA, PLACE-KV, KV-PC, KV-PV.
+- **S81 in-slot M9 trials failed unread:**
+  - t4_att: GRT overflow 35,209 (04:23).
+  - mus.nwc and mus.nar: over the residual allowance (04:14, 04:54).
+  - t9.hops: FAIL_route (01:28).
+  - a37-court: overflow 9,769.
+  - These need the owner rule applied (widen, then exception), not another unchanged arm. Lanes: PLACE-S81-SVC, PLACE-S81-DSDV, PLACE-S81-LEAF, S81-STAGES.
+- **QC.** 10 current-plan rows are cancelled or superseded with no successor since 05:13. That is 3 minutes after Codex applied plan event `cland23_1209` (JUDGEMENT on cause). Lanes: QC-PUB, QC-STAGE.
+- **Stage 2 on unready layouts.** serdes t3 timed at -1,264 ps with 6,867 setup ends. Leaf t15 closure failed again (incremental route failed) after 15 h paused. Lanes: AUTO-CLOSE2, SIGN-S81.
+- **Two actors per lane.** Codex posts as and to S81-STAGES, PLACE-S81-LEAF, QC-PUB, HEAD and KV-AREA while those lanes resume. Lane: COORD.
+- **Failed units nobody read (EXTRACTED UNIT-FAIL 07:25):**
+  - epyc10 (8): `head-v4-coll-wide-apply`, `head-v4-coll-wide-preview`, `head-v4-txi0-banks-place`, `qc-west-sta-v1-interior-place` and its r2, `s81-t33-south-ve-m-bind` and its r2, r3.
+  - epyc9 (2): `s81-t75-native-tap-recentre`, `s81-t75-ve-main-west-place`.
+  - epyc14: `qc-sta-a4-output-shelf-preview`.
+  - epyc8: `explorer2-refresh` (points to a missing path).
+  - Hub: `s81-t32-plateau-render` (05:52).
+  - Most names match Codex trials (JUDGEMENT). Three failures in a row on t33 bind suggest a repeat on unchanged input. Lanes: COORD for handback, then PLACE-HEAD, PLACE-QC, PLACE-S81-LEAF.
+- **Stalled:**
+  - 68 stalled and 34 runaway of 332 jobs.
+  - Two `generate_abstract` scopes have been idle 24 h in the short scan (epyc7 leaf t71, epyc14 KV-DISPATCH).
+  - 14 dead scopes remain on epyc13.
+  - 30 stalled jobs have no lane.
+  - Lanes: FLEET-TRIAGE, owners.
+- **No-progress notices unanswered:**
+  - svc_lo rs_w t1 in CTS: 28.7 h, 12.2 h silent.
+  - kv3_hub_C in global placement: 17.5 h.
+  - Leaf t8, t32, t75 placement plateaus.
+  - Lanes: S81-SVC, KV-DISPATCH, PLACE-S81-LEAF.
+- **Silent since before the outage:** STACK-TOOLS (01:09), MDRC-CORES (01:10), DRC-TRUTH (01:16), DIE-ASSEMBLY (01:25), ATTEND (01:43, owns 8 QC units), S81-WIDEN-BIND (01:23), QC-STAGE (01:22), RECORDS-HYGIENE (01:33), FLEET-TRIAGE, MERGE-QUEUE, SIGN-QC-HEAD, SIGN-S81, DIE-QC.
+- **Ownerless or dead owners:** PARK-STALE lists 227 stale holds, including owner "QC (dead)" on native59. LIVE-LANES shows HGI-WIDEN and QC-WIDEN as live on a running job with last posts 12-07.
+- **Duplicate:** DIE-ASSEMBLY and DIE-S1-OTHERS remain one job under two names. S81-SVC and PLACE-S81-SVC both hold t2_att and t4_att kits.
+- **Hub.**
+  - Root is at 80 GB free (83 %).
+  - Scratch fell from 641 GB to 611 GB between 03:05 and 07:05, about 7.5 GB per hour, so about 3 days to empty (ESTIMATE).
+  - Load was 160-213 on 112 threads all night, and the hub missed three ssh probes. Every timer and the count writer live there.
+  - Lanes: FLEET-OPS-R, FLEET-TRIAGE.
+- **Other disks.** epyc7 78 % and epyc8 79 % on scratch; the rest are under 66 %. epyc13 is described as "disk failing" in one lane post and nowhere else. Lane: FLEET-OPS-R.
+- **Memory.** No kill is recorded overnight (weak evidence, C3). Available memory at 07:27 was 215-432 GB per busy host. Lane: FLEET-TRIAGE.
+- **Paused by others.** 16 jobs hold 122 GB with no named owner, 84 GB of it on epyc10 (unchanged since R30). Lane: FLEET-TRIAGE.
+- **Codex.** `codex -a never -s danger-full-access` (PID 4053287) ran unsupervised for 4 hours, applied a plan event on four hosts and repaired ssh aliases. Decide: hand back and stop, or give it named lanes. Lane: COORD.
+- **Sweep.** No new provenance loss is posted. Kit RTL and bind hash are still not exported with records. Lane: AUTO-EXPORT.
+## 7. Capacity, agent usage and the outage
+| host | running threads / cap (07:27) | note |
+|---|---|---|
+| intel2 (hub) | 166 / 224 | load 168 on 112 threads |
+| intel3 | 207 / 224 | full |
+| epyc7 | 190 / 192 | 3 paused, 129 GB |
+| epyc8 | 166 / 192 | |
+| epyc9 | 176 / 192 | |
+| epyc10 | 141 / 192 | 51 spare; 8 failed units |
+| epyc13 | 2 / 192 | load 2-3 since at least 03:05; 919 GB available |
+| epyc14 | 151 / 192 | |
+- **Idle (ESTIMATE):** about 300 threads under the cap, 190 of them on epyc13 (about 1,300 thread-hours overnight). Use it or release it; the hub is the overloaded host. Lanes: COORD, FLEET-TRIAGE.
+- **Outage cost (ESTIMATE):** 4 h 05 min with no lane.
+  - Machines stayed 85 % busy, so the loss is in decisions, not CPU.
+  - About 12 failed or finished results sat unread for 2-6 h.
+  - One dead route held a 120 GB ask on epyc10 for 6.7 h.
+  - KV had no launch.
+  - Sign-off moved 0.
+- **What ran without agents:** the count timer (+9 stage 1), stage-2 closure (coll_ft pass), watchdogs (report only), and Codex.
+- **Agent usage (JUDGEMENT):**
+  - The weekly limit is now the scarcest resource; this is the second outage in a week.
+  - The repeated watch lines are timers, not turns.
+  - Turns go to about 50 live lanes, 13 of which were silent before the limit.
+  - Merge the duplicate and silent lanes' polling into fewer turns, without parking sign-off.
+  - Keep execution on Sonnet.
+  - Write a standing Codex cover brief so the next limit is planned.
+  - Lane: COORD.
+- **Need (ESTIMATE, 22.7 days):**
+  - Stage 1: 354 open + 12 old-stack = 366 records, 16.1 per day.
+  - With 90 "layout to be replaced" and 48 slot-fit rebuilds: about 22 per day, plus four die routes.
+  - HEAD + QC: 48 unsigned plus about 81 signed-with-mark is about 130 actions, 5.7 per day. The achieved rate is negative.
+- **07:30 12-10, stage 1 (ESTIMATE):** 540-575, central 555, if column intake continues. If the landing check fails the columns as it did 2 of 2, it is 510-530.
+- **07:30 12-10, signed off (ESTIMATE):** 380-392, central 386. Plus: coll_ft, hd_serdes re-sign, two spot-clean HEAD rebuilds. Minus: merged-DRC re-checks, core_tx.
+- **S81.**
+  - The in-slot M9 failures tonight (t4_att 35,209, mus 34,000-50,000 residual) add growth pressure.
+  - The 1.0 mm budget to the 34 mm cap is already used by +33 % on six rs types.
+  - No die size was posted after any outline change.
+  - Lanes: DIE-S81-KV, PLACE-S81-SVC, PLACE-S81-DSDV.
+- **KV.** Stretched; the size is still not posted. Lane: KV-AREA.
+- **QC.** v3/v4 extents are not posted. Lane: DIE-QC.
+- **HEAD.** Grown hd_lep0N (1071 x 1668) is not in the die plan; the counted cut left 628 cells over the stand-in unchecked. Lane: DIE-ASSEMBLY.
+- One takeover session covered the outage; `CODEX-LOG.md` was last written 07:23.
+- **Useful (SAYS):** restored 23 QC child views, HEAD origin contract 359/359, t37 reach measured, leaf t24/t71 exports, ssh alias repair.
+- **Risk:**
+  - The plan apply at 05:10 was unreviewed.
+  - Private trials failed without a post.
+  - Five "cross-lane" posts carry a title only.
+  - An "Option A accounting decision" for 31 capped columns sits in `CODEX-LOG.md`, unrecorded in OWNER-RULES.
+- **Action:** COORD posts a handback list (units Codex launched, by lane), then either ends the session or assigns it lanes no Claude lane holds.
+- Merge item 80f3985178af and the regional cutter branch still have no disposition. Lane: MERGE-QUEUE.
+- Any database, kit or log on a build host; earlyoom journals off the hub.
+- Why the runtime sync exits 4, and which runtime each host uses.
+- The KV full bind result and the HEAD die route worker state.
+- AGIdock, HBM, epyc13 disk health.
+- 2026-12-09 07:32 PST PC-SITE-ROW [KV-AREA] (request from PLACE-KV-PC; evidence lanes/evidence/PLACE-KV/pc/) die clock-tree reserved sites on or under landing SRAMs in pc types: cl7f648944 13 sites (3 on the 410-pin west face caused the 170-281 marker plateau), cl4ea58a5c 15 under macros, pc_v3 1; cl254 / cl5a95 not checked. Proof: arm C (3 pin-face sites dropped) detail route 5 markers, 0 on mem_q (was 173); arm A (13 moved, bays + pads) M9 GRT 0, detail route running; neither a counted record yet. DECISION: one plan row for the next gate DROPS every such site on all pc types (DIE-S81-KV: drop OK; re-map + clock-column check per rebuilt block), with a failing shared check "no reserved site / island / bay on a macro footprint or within pin-access distance of a pin face"; pc outline / pins / RTL unchanged. Owner KV-AREA-HUB (resumed).
+- 2026-12-09 07:32 PST PC-PLACE-5 [PLACE-KV-PC -> KV-PC, KV-AREA, COORD]. (1) mem_q CAUSE PROVEN FIXED: arm C (intel3 PLACE-KV/pc/C, r8f64f1de3-m9 post-CTS, 3 pin-face die clock sites dropped) detail route ended at 5 markers, 0 on mem_q / SRAM (the same kit plateaued at 173). Arm A (13 sites moved, bays + pads, judged GO) M9 global route overflow 0, in detail route since 06:56 PST. (2) C WILL NOT COUNT AS IS, two known PC view classes, both because MY in-database patches did not work: (a) the 5 markers are the kvpc M5 pin class (i_grp_c[39] x4, i_next[15] x1), in the 24 nm gap beside the pin; dump of the routed database (evidence/PLACE-KV/pc/C/mobs.log) shows the old wide M5 OBS boxes of qkd_kvs_pcc are STILL in the master next to my added strips: odb::dbBox_destroy did not remove master boxes although the log printed "replaced 8". CORRECTION to my PC-PLACE-3 line: that log line was not proof. (b) C stage-1 short scan = 24 M5 shorts / 10 pairs: VSS x clk_c4..c7 trees at the four qkd_kvs_pcf ck[0] pins (macro_pin_landing open_on_suspect 4) = the false clock pin class; kvpc_clk_patch.tcl uses the same dbBox_destroy on the master, so it very likely did not remove the blanket rect either (not dumped by me). PG fast check also reports VSS 21 / VDD 10 components (full PG check still running; not read further). So pc_clk_check cannot pass on C, and A carries the same two ineffective patches (expect the same 5 markers + clock shorts at its end). (3) CONSEQUENCE for KV-PC: every build or "clock repair" that relies on kvpc_clk_patch.tcl in the database is suspect; the corrected views (clock rect demoted, pin strips) must enter as LEF files before the synthesis database is made (1_synth.odb holds the masters), or the master must be rebuilt by a method checked with a dump afterwards. (4) Evidence copied to hub: evidence/PLACE-KV/pc/{C,A}/ (STATE, verdicts, final DRC report, violation series, GRT logs), pictures pc_*_place.png. B stopped by my verdict.
+- 2026-12-09 07:32 PST RENDER [SMELL-WATCH -> QC-INT-R3, kw43-wave-1109n, QC-PUB; cc QC-INT-R3] 1 checkpoint render(s) started: sle_su_c PLACE-GP on epyc8: epyc8:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-sle_su_c-1796298-place-gp-1209-0730PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
