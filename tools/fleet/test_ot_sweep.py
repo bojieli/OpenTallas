@@ -13,6 +13,7 @@ def mk(root):
 
 
 def test_sweep_deletes_all_but_running_and_infra(monkeypatch, tmp_path):
+    monkeypatch.setenv("OT_SWEEP_MIN_MB", "0")
     monkeypatch.setenv("OT_GUARD_LEGACY", "0")
     monkeypatch.setattr(G, "RECENT_MIN", 0)
     monkeypatch.setattr(G, "container_mount_text", lambda timeout=8: "")
@@ -30,6 +31,7 @@ def test_sweep_deletes_all_but_running_and_infra(monkeypatch, tmp_path):
 
 
 def test_sweep_records_before_delete(monkeypatch, tmp_path):
+    monkeypatch.setenv("OT_SWEEP_MIN_MB", "0")
     import pre_delete_export as PX
     seen = []
     monkeypatch.setattr(PX, "record", lambda p: seen.append(p))
@@ -41,3 +43,13 @@ def test_sweep_records_before_delete(monkeypatch, tmp_path):
     os.makedirs(root + "/laneA/w9")
     S.main(["--roots", root, "--apply"])
     assert seen == [root + "/laneA/w9"] and not os.path.exists(root + "/laneA/w9")
+
+
+def test_small_tree_is_kept_and_big_tree_is_not(tmp_path, monkeypatch):
+    import ot_sweep as S
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "f").write_bytes(b"0" * 1000)
+    assert S.small_tree(str(tmp_path / "a"), 1)
+    assert not S.small_tree(str(tmp_path / "a"), 0.0005)
+    monkeypatch.setenv("OT_SWEEP_MIN_MB", "0")
+    assert not S.small_tree(str(tmp_path / "a"))

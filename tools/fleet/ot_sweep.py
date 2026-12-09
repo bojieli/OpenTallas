@@ -26,6 +26,25 @@ def rm(t):
         os.unlink(t)
 
 
+def small_tree(t, limit_mb=None):
+    """True when the tree holds less than OT_SWEEP_MIN_MB (default 2048) of file bytes.  FLEET 12-09: the sweep removed idle lane TOOL dirs
+    (PLACE-KV/pv, hub, shared on epyc8) that cost nothing in disk and broke the lane's next launch.  A size class, not an age, lease or marker:
+    a running process still protects a path and every big tree is swept as before.  OT_SWEEP_MIN_MB=0 turns it off."""
+    lim = (float(os.environ.get("OT_SWEEP_MIN_MB", "2048")) if limit_mb is None else limit_mb) * 2**20
+    if lim <= 0:
+        return False
+    tot = 0
+    for dp, dn, fn in os.walk(t):
+        for f in fn:
+            try:
+                tot += os.lstat(os.path.join(dp, f)).st_size
+            except OSError:
+                pass
+            if tot >= lim:
+                return False
+    return True
+
+
 def _cls(why):
     """refusal reason -> short class for the per-pass histogram"""
     w = why or ""
@@ -66,6 +85,10 @@ def run(a):
                 if why:
                     tot["refused"] += 1
                     why_n[_cls(why)] = why_n.get(_cls(why), 0) + 1
+                    continue
+                if small_tree(cp):
+                    tot["refused"] += 1
+                    why_n["small"] = why_n.get("small", 0) + 1
                     continue
                 if not a.apply:
                     tot["deleted"] += 1
