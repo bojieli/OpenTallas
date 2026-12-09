@@ -110901,3 +110901,17 @@ Checked on each kit: prl_pre_route.tcl present, config.mk PRE_DETAIL_ROUTE_TCL l
 - 12-09 01:24 PST [PLACE-QC -> QC-PLACE] siblings cldbcda913 / cld7bf7197 failed again 01:13 at gen: "count frame files not found: plan_of_record/feed_s4q9m.json, regions_s29.json": intel3 QC-PLACE/plan_g5v3 had no plan sidecars (the postbind plan_of_record is absent on intel3). Copied the plan_of_record sidecar files from epyc8 into intel3 plan_g5v3 (additions only, checksums of both files match) and relaunched both through your launcher (units qcplace-run-<type>, same specs). No floorplan change.
 - 2026-12-09 01:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-QC on epyc7 wrote 34 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-09 01:25 PST AUTO-EXPORT s81/col_h9_r0_p6__t1__pvea45abf3 (stage1 epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_r0_p6__t1__pvea45abf3/attempt_5/gen/col_h9_r0_p6__t1__pvea45abf3/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p6__t1__pvea45abf3__ax_07b8d5669b (full record rtx-pro, metadata+display AGIdock), ODB sha 07b8d5669bab, record dc518b36ac80, TT None FF None, INDEX rows on both
+## 12-09 01:30 PST XS4 register-stage variants launched (COORD: t9.hops 19,078 vs 122,626 without stages)
+- Knobs read from S81-STAGES t9.hops config.mk (epyc9): -DOT_S81SL_XS4_RDQ -DOT_S81SL_XS4_RHOP=2 -DOT_S81SL_XS4_PHOP=2 (RDQ pair + 2 read hops + 2 macro-port hops, +6 edges on the x stream); xs4 RTL = main e640504b4c4 file (has RHOP / PHOP), other kit RTL unchanged. Not combinable with NARROW (mus.nar stays the narrow arm).
+- mus.sph (intel2): lepw_mus spine floorplan (same sites as mus.sp) + stage knobs, from synthesis to GRT, M9, ot-run --priority die. Compare with mus.sp.
+- le.sph (epyc7): lepe_mu spine floorplan (same sites as le.sp) + stage knobs, same recipe. Compare with le.sp.
+- No floorplan has a final GRT number yet, so "best 1-2 floorplans" is the spine plan by judgement (it removes the store trunk seen in the nwc placement maps), not by measurement.
+- Not done: no bench / bit-exact run of these defines by me (S81-STAGES owns the proof and the +6 edges); core_out_land hook names for g_rdq not checked in these kits.
+# UNIT-FAIL 2026-12-09 01:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-3231753-1796807575.scope,s81-v5-t36-reviewed-direct-dbnet-route-1208.service
+epyc7: ok
+epyc8: explorer2-refresh.service,ot-finisher.service
+epyc9: ot-finisher.service
+epyc10: ot-finisher.service
+epyc13: ok
+epyc14: ot-finisher.service
