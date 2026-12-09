@@ -2822,6 +2822,15 @@ def run_die_bays(disc, out, image=IMAGE, docker="sudo docker"):
         return dict(info, verdict="NOT RUN", reason=f"{type(exc).__name__}: {str(exc)[:200]}")
 
 
+HEAD_POLICY_TOP = 9          # COORD ruling 12-08: HEAD blocks may route signal and clock to M9 on the 13-layer stack (policy, not per-net)
+
+
+def head_block(kit, cfg=""):
+    """a HEAD (S81 head) block: design hd_*, or a kit of the s81_head wave"""
+    m = re.search(r"(?m)^(?:export\s+)?DESIGN_NAME\s*[:?]?=\s*(\S+)", cfg or "")
+    return bool((m and m.group(1).startswith("hd_")) or "/s81_head/" in str(kit))
+
+
 def route_layer_check(kit, scan):
     """ROUTE-LAYER 12-07: routed signal / clock wire above the kit's MAX_ROUTING_LAYER is die routing resource the block was not given.
     Allowed above it: the layers of the block's own pins and an explicit `export OT_GRANTED_LAYERS = Mx ...` of the kit (an M8 / M9 grant
@@ -2836,6 +2845,9 @@ def route_layer_check(kit, scan):
     if not top or not (isinstance(used, dict) and used or grt):
         return dict(verdict="NA", reason="no MAX_ROUTING_LAYER, or neither a wire-layer census nor a global-route log")
     top = int(top[-1])
+    basis = None
+    if head_block(kit, cfg) and top < HEAD_POLICY_TOP:
+        top, basis = HEAD_POLICY_TOP, "HEAD policy M%d" % HEAD_POLICY_TOP        # policy-driven, scoped to HEAD blocks only
     if not (isinstance(used, dict) and used):          # no census: the router's own statement of the range it used
         out = dict(max_routing_layer="M%d" % top, grt_max_layer="M%d" % grt)
         if grt > top:
@@ -2844,7 +2856,7 @@ def route_layer_check(kit, scan):
     granted = {x for line in re.findall(r"(?m)^(?:export\s+)?OT_GRANTED_LAYERS\s*\??=\s*(.*)$", cfg) for x in re.findall(r"M\d+", line)}
     granted |= set((scan or {}).get("pin_layers") or [])
     above = {k: n for k, n in used.items() if k[1:].isdigit() and int(k[1:]) > top and k not in granted}
-    out = dict(max_routing_layer="M%d" % top, wire_layers=used, allowed_above=sorted(granted))
+    out = dict(max_routing_layer="M%d" % top, wire_layers=used, allowed_above=sorted(granted), **({"basis": basis} if basis else {}))
     if grt:
         out["grt_max_layer"] = "M%d" % grt
     if above:
