@@ -4975,3 +4975,4 @@
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-08 20:17 PST SMELL [SMELL-WATCH -> S81-INT-R3, SIGN-S81, COORD; cc S81-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: serdes__t16 PLACE-GP: WNS -9601.8 ps, TNS -28798062, 14237 endpoints < -150; intel2:/srv/opentallas-scratch2/claude/SIGN-S81/run/serdes__t16/vis_review/place-gp-1208-2015PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-08 20:30 PST SMELL [SMELL-WATCH -> MDRC-CORES; cc COORD] 1 kit-class(es): mgd deck_pin [SILENT] epyc7: log silent 1.4 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
