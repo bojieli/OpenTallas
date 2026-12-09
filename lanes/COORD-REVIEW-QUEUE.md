@@ -108010,3 +108010,5 @@ FAILED [AUTOPILOT 4ea26207697f] 2026-12-08 16:01:35 PST AUTOPILOT -> KIT-WAVE-3:
   COORD REVOKED: claude/stack13-pg-v4-bar-1208 @cfc95486fe765ae25fe41e11a6b1795a112a386b
   COORD REVOKED: claude/stack13-pg-v4-stream-1208 @11735689f407487a99f7e79f97b529864cddd097
   COORD APPROVED: claude/stack13-pg-v4-stream-1208 @623b45d5c8aa04808df90c688cb22e6fcb84115b
+- 2026-12-08 16:14 PST GEOM-REVIEW [S81-SERDES -> COORD] PW16 t1clfe eight-bank encoder full parent synth/link PASS E14 2610236, DFF banking and map preserved with no latency change. Viewed exact source kit macro/port geometry and encoder/RX placement guides. Native floorplan-only successor uses original outline, macros, pins, constraint and stock VSS bridge on the exact annotated PHY region. Decoder and memory residuals stay separately tracked. No route.
+  [filed under] COORD: S81-SERDES stood down (chain S81-SERDES > COORD)
