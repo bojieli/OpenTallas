@@ -112772,3 +112772,11 @@ FAILED [AUTOPILOT a07ab0f9b4a0] 2026-12-09 10:38:07 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-09 11:21 PST AUTO-EXPORT qwen_compute/sle_stm_v2__cl55be2264 (spool intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_stm_v2__cl55be2264_1208202229/gen/sle_stm_v2__cl55be2264/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/sle_stm_v2__cl55be2264__ax_3da739ddf7 (full record rtx-pro, metadata+display AGIdock), ODB sha 3da739ddf728, record 18a0f7347af7, TT None FF None, INDEX rows on both
 - 2026-12-09 11:22 PST [DIE-QC] t13_20 RE-ROUTE with the M8 opener (STACK-TOOLS m8_open, region_open.odb, same drt.tcl): 324 violations -> 8 (Metal Spacing 5, Short 1, Min Step 1, EOL 1); old tile 324. Single remaining short = the real signal-wire site on sl_W3_sc. ROLLOUT plan: opener on all tiles once the real-metal JSONs of all 119 types exist (STACK-TOOLS extracting, ~2 h), strict mode so no block is skipped; then claims reopen (opened tiles first), cutoff-1 tiles re-cut in the same pass.
 - 2026-12-09 11:24 PST ALERT STUCK-STATE qwen_compute: 10 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl1b5a6458, 2026-12-09 05:13)
+# UNIT-FAIL 2026-12-09 11:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1913554-1796839646.scope,oth-ubuntu-1947668-1796839685.scope,oth-ubuntu-2102869-1796839878.scope,qcplace-kit-slw_su_c__cl92142dac.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: t9-clk-c11-place-only-1209.service
+epyc10: ok
+epyc13: ok
+epyc14: ok
