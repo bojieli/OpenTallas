@@ -275,7 +275,14 @@ def _gate_key(d, mode):
 
 
 def _cache_dir():
-    return Path(os.environ.get("OT_BIND_GATE_CACHE") or f"/var/tmp/ot-bind-gate-{os.getuid()}")
+    d = Path(os.environ.get("OT_BIND_GATE_CACHE") or f"/var/tmp/ot-bind-gate-{os.getuid()}")
+    try:                                 # FLEET 12-09: the cache grew to 1.5 M files; entries older than 2 days are dropped (hourly)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import gate_cache_prune
+        gate_cache_prune.prune(d)
+    except Exception:  # noqa: BLE001
+        pass
+    return d
 
 
 def _gate_cache_get(key):
