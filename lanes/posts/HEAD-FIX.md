@@ -53,3 +53,9 @@
 - 2026-12-09 13:24 PST [watch] hd_turn_b example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_b_r rc=0 
 - 2026-12-09 13:25 PST [watch] hd_st_m example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_st_m_r rc=0 
 - 2026-12-09 13:26 PST [watch] hd_spn example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_spn_r rc=0 
+- 2026-12-09 13:27 PST [watch] hd_st_n3_transit example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_st_n3_transit_r rc=0 
+- 2026-12-09 13:28 PST [watch] hd_spn_end example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_spn_end_r rc=0 
+- 2026-12-09 13:28 PST [watch] hd_turn_a example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_a_r rc=0 
+- 2026-12-09 13:29 PST [watch] hd_host_w example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_host_w_r rc=0 
+- 2026-12-09 13:30 PST [watch] hd_host_n example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_host_n_r rc=0 
+- 2026-12-09 13:31 PST [watch] hd_st_k5 example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_st_k5_r rc=0 
