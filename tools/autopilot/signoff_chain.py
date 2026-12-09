@@ -618,6 +618,8 @@ def records_of_database(kit, records, counted=counted_sha):
         if want == "-":
             return [], None, how + " (no unique 6_final.odb)"
     shas = [str((load(p).get("inputs") or {}).get("odb_sha256") or "") for p in records]
+    if how != "counted" and records and not any(shas):          # records of a tool that did not name its database
+        return records, want, how + " (records name no database)"
     return [p for p, got in zip(records, shas) if got and (got.startswith(want) or want.startswith(got))], want, how
 
 
