@@ -52,3 +52,11 @@ def test_sink_still_at_its_old_point_does_not_ride():
     new = {"clk_t84": ((48.6, 1180.0), frozenset({(48.6, 1161.0), (48.6, 1171.8)}))}
     moved = LM.follow_core_moves(g, dict(hard_cores=[_core(51.84, 1097.28, "R0")]), dict(hard_cores=[_core(596.16, 1019.52, "R0")]), new)
     assert moved == g
+
+
+def test_export_source_may_be_an_added_tap():
+    t = dict(clock=dict(landing_contract=dict(pins=[dict(name="f", kind="clock", dir="out", xy_um=[0.0, 0.0],
+                                                         source_clock_port="clk_t1", source_clock_tap="clk_t1")])))
+    g = {"clk_t1": ((900.0, 0.0), frozenset())}
+    rows = LM.repoint_exports(t, g, {"clk_t1": (900.0, 0.0), "clk_t9": (100.0, 0.0)})
+    assert rows[0]["to"] == "clk_t9" and rows[0]["hop_um"] == 100.0

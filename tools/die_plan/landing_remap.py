@@ -173,24 +173,32 @@ def other_refs(t):
     return [(c, k) for c, k in tap_refs(t) if id(c) not in own]
 
 
-def repoint_exports(t_new, g_new):
+def export_taps(P, tn):
+    """{name: xy} of every die clock tap of the type, the density taps AND the added ones (tap_groups holds the density taps only):
+    the candidate set clock_landing_plan picks a forwarded clock output's source from"""
+    import gen_phys
+    return {n: (x, y) for n, x, y in gen_phys.die_normal_clock_pins(P, tn) if n != "clk"}
+
+
+def repoint_exports(t_new, g_new, taps_xy=None):
     """KV-AREA-PVTILE, stated rule for a forwarded-clock output: its source is the tap nearest its own pin (Manhattan, ties by name),
     the rule clock_landing_plan composes it with (fwdclk_repoint's unmeasured form).  Never matched by the old name.
     -> [{pin, was, to, hop_um}]"""
-    taps = sorted(n for n in g_new if n != "clk")
+    at = taps_xy if taps_xy is not None else {n: v[0] for n, v in g_new.items() if n != "clk"}
+    taps = sorted(at)
     rows = []
     for q in export_pins(t_new):
         xy = q["xy_um"]
-        near = min(taps, key=lambda n: (_d(g_new[n][0], xy), n))
+        near = min(taps, key=lambda n: (_d(at[n], xy), n))
         was = None
         for k in ("source_clock_port", "source_clock_tap"):
             if TAP.match(str(q.get(k))):
                 was, q[k] = q[k], near
-        rows.append(dict(pin=q["name"], was=was, to=near, hop_um=round(_d(g_new[near][0], xy), 1)))
+        rows.append(dict(pin=q["name"], was=was, to=near, hop_um=round(_d(at[near], xy), 1)))
     return rows
 
 
-def follow_remap(tn, t_old, t_new, g_old, g_new):
+def follow_remap(tn, t_old, t_new, g_old, g_new, taps_xy=None):
     """the whole tap re-map of a type with clock.tap_follow_cores, every reference by a stated rule, never by nearest old site:
     (1) forwarded-clock outputs: repoint_exports; (2) any other reference: the NEW tap sharing sinks with the old one after the
     core moves, or a tap the NEW plan adds itself under that name.  Anything else raises.  -> (rename rows, export rows)"""
@@ -209,7 +217,7 @@ def follow_remap(tn, t_old, t_new, g_old, g_new):
     for n in fresh:
         m.setdefault(n, (n, 0.0, 0))
     rows = remap_type_taps(tn, t_new, m, refs)
-    return rows, repoint_exports(t_new, g_new)
+    return rows, repoint_exports(t_new, g_new, taps_xy)
 
 
 def remap_type_taps(tn, t_new, mapping, refs=None):
@@ -803,7 +811,8 @@ def _remap_plan(old_raw, new_raw, root, plan_dir, types=None, keep_anchor=False,
         g_old, g_new = groups_fn(old_raw, tn), groups_fn(new_raw, tn)
         need = {c[k] for c, k in tap_refs(t_new)}
         if ck.get("tap_follow_cores"):
-            rows, exports = follow_remap(tn, old_raw["partition_types"][tn], t_new, g_old, g_new)
+            at = export_taps(plan(new_raw), tn) if export_pins(t_new) else None
+            rows, exports = follow_remap(tn, old_raw["partition_types"][tn], t_new, g_old, g_new, at)
             rec.setdefault("tap_follow_cores", []).append(tn)
             rec.setdefault("export_sources", []).append(dict(type=tn, pins=exports))
             if rows:

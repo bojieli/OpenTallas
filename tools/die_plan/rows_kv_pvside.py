@@ -1124,7 +1124,7 @@ def declare_tap_follow(t0, t1):
     return False
 
 
-def tap_follow_check(LM, tn, t_base, t_new, g_base, g_new):
+def tap_follow_check(LM, tn, t_base, t_new, g_base, g_new, taps_xy=None):
     """self-check on a copy: every tap reference of the type resolves by a stated rule (landing_remap.follow_remap); raises on a
     reference that only a nearest-site match would resolve, and when the type names taps but declares no image (no tap_follow_cores).
     -> dict(names, exports, over_reach)"""
@@ -1138,7 +1138,7 @@ def tap_follow_check(LM, tn, t_base, t_new, g_base, g_new):
         if any(old.get(h["inst"], list(h["origin_um"])) != list(h["origin_um"]) for h in t_new.get("hard_cores") or []):
             raise LM.RemapError(f"{tn}: cores moved and tap references have no declared image (clock.tap_follow_cores)")
     names = len({c[k] for c, k in LM.other_refs(t)})
-    _rows, exports = LM.follow_remap(tn, t_base, t, g_base, g_new)
+    _rows, exports = LM.follow_remap(tn, t_base, t, g_base, g_new, taps_xy)
     return dict(names=names, exports=len(exports), over_reach=sum(1 for r in exports if r["hop_um"] > 300.0))
 
 
@@ -1157,7 +1157,8 @@ def tap_check(base_path, plan_path, types=None):
         if n not in B["partition_types"] or not LM.tap_refs(Q["partition_types"][n]):
             continue
         try:
-            out[n] = tap_follow_check(LM, n, B["partition_types"][n], Q["partition_types"][n], LM.tap_groups(PB, n), LM.tap_groups(PQ, n))
+            at = LM.export_taps(PQ, n) if LM.export_pins(Q["partition_types"][n]) else None
+            out[n] = tap_follow_check(LM, n, B["partition_types"][n], Q["partition_types"][n], LM.tap_groups(PB, n), LM.tap_groups(PQ, n), at)
         except LM.RemapError as e:
             out[n] = dict(error=str(e)[:300])
         print("PVSIDE tap-follow", n, out[n], flush=True)
