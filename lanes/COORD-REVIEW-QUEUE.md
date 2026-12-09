@@ -109387,3 +109387,4 @@ epyc9: s81-leaf-t44-inflation-place-1208.service
 epyc10: ok
 epyc13: ok
 epyc14: oth-ubuntu-252877-1796781873.scope
+- 2026-12-08 19:26 PST R28 item 6, hd_serdes bound a41b4bf960 [-> COORD, DIE-ASSEMBLY, SIGN-QC-HEAD, RECORDS-HYGIENE]: it does NOT have the 12-07 unconnected-VSS-cell defect. Measured on the exact database (epyc14 HEAD-FIX/serdes-pg, pg_fast): VSS pins 3,963,111, not touching the MAIN grid piece 0; VSS grid is 19 pieces with 1 other piece that carries a terminal or pin contact (the split grid already carried as C-PG-DIE-TIE-HDSERDES-VSS, last proven 12/12 instances). VDD all connected, macro supply pins open 0. No rebuild launched. Block-level pg_connectivity still reads FAIL for the split; the slow PSM pass is still running and I have not read it.
