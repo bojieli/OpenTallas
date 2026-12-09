@@ -16,12 +16,29 @@ def listed(reason):
     return set(m[1].split(",")) if m else None
 
 
-def lift(lines, signed_dbs):
-    """lines of SIGNED-EXCLUDE.tsv, signed_dbs {unit: {sha12}} -> (new lines, lifted [(die, unit)])"""
+def approvals(coord):
+    """lanes/EXCLUDE-LIFT-OK.tsv  die <tab> unit <tab> db sha12+ <tab> basis: a record verified (flop_fingerprint.py) or named by its lane"""
+    try:
+        rows = [ln.split("\t") for ln in (Path(coord) / "lanes" / "EXCLUDE-LIFT-OK.tsv").read_text().splitlines() if ln and not ln.startswith("#")]
+    except OSError:
+        return {}
+    out = {}
+    for f in rows:
+        if len(f) >= 3:
+            out.setdefault((f[0], f[1]), set()).add(f[2][:12])
+    return out
+
+
+def lift(lines, signed_dbs, ok=None):
+    """lines of SIGNED-EXCLUDE.tsv, signed_dbs {unit: {sha12}}, ok {(die, unit): {sha12}} -> (new lines, lifted [(die, unit)]).
+    AUTOLIFT:<shas> lifts on any signed record of another database; LIFT-ON-OK lifts only on an approved database that is signed."""
     out, gone = [], []
     for ln in lines:
         f = ln.split("\t")
         old = listed(f[2]) if len(f) >= 3 and not ln.startswith("#") else None
+        if len(f) >= 3 and not ln.startswith("#") and "LIFT-ON-OK" in f[2] and (signed_dbs.get(f[1], set()) & (ok or {}).get((f[0], f[1]), set())):
+            gone.append((f[0], f[1]))
+            continue
         if old is not None and (signed_dbs.get(f[1], set()) - old):
             gone.append((f[0], f[1]))
             continue
@@ -45,7 +62,7 @@ def main(argv=None):
             dbs.setdefault(top, set()).add(str(r["odb_sha"])[:12])
     p = Path(a.coord) / "lanes" / "SIGNED-EXCLUDE.tsv"
     lines = p.read_text().split("\n")
-    new, gone = lift(lines, dbs)
+    new, gone = lift(lines, dbs, approvals(a.coord))
     if not gone:
         return 0
     import count_inputs
