@@ -5,3 +5,4 @@ QC	sle_stm_v1__clbe630b9c	c47ed9723f6dc819e9df11d80abd123b1cc993f5b8a71d841e7d88
 QC	slw_sc_v1__cl64543eaf__cl5e017c6f	d756502a5b4a703d90fe098204aa3995ae5614c9413494bb169fefda27c17c70	DIE-QC 12-09 rebuilt re-pinned database (QC-PLACE)
 QC	slw_sc_v3	b91de604e8f657c90a1d572d9681b27b4e89d97381855af806c85aa41e1cc755	DIE-QC 12-09 rebuilt re-pinned database (QC-PLACE)
 QC	slw_sc_v1__cl63e5a7a2	1696dd57a12b28495c03a1fa45353178da265c30d23fffd931b9d160812c19d0	DIE-QC 12-09 rebuilt re-pinned database (QC-PLACE)
+QC	sle_fw_v2__cl6740750e	bbd3ae918ef0ec6771bc48eab379a065ba94a909284406eec03b809d39d72f8f	COORD R33 12-09: owner rule setup >= -42 ps, internal FF hold >= 0; clean re-sign (SIGN-QC-HEAD da5b91f77fdeb57a) passes lint, 0 unconstrained
