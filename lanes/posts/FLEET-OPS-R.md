@@ -2760,3 +2760,4 @@
 - 2026-12-09 00:50 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-QC on epyc14 wrote 1680 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-09 00:51 PST ALERT [FLEET-OPS-R -> COORD] lane quota: DIE-S1-OTHERS on epyc14 wrote 472 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-09 01:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
+- 2026-12-09 01:05 PST HOST-REPORT 2026-12-09 01:05 | tolera L242.45/112 units0 free651G | loved- L158.10/96 units41 free1612G | outgoi L129.91/96 units41 free1426G | renewe L168.35/96 units88 free3681G | civil- L172.55/96 units43 free3290G | mighty L16.40/96 units16 free3599G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
