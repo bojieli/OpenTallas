@@ -158,3 +158,14 @@ def test_change_baseline_survives_a_restored_tally(tmp_path):                   
     (lanes / "STAGE1-TALLY.tsv").write_text(old)                                      # what the hub sync did
     S.write([], cache, tmp_path, "t3")
     assert (lanes / "COUNT-CHANGES.tsv").read_text().count("\n") == n
+
+
+def test_the_same_scan_republishes_after_an_input_change(tmp_path):                   # 12-09: %f rounding blocked it
+    lanes = tmp_path / "lanes"
+    lanes.mkdir()
+    cache = tmp_path / "cache.json"
+    cache.write_text(json.dumps(dict(CACHE, generated=1796803503.7095377)))
+    S.write([item("b", record="a" * 64, odb_sha256="1" * 64)], cache, tmp_path, "t1")
+    first = (lanes / "PUBLISHED-COUNT.txt").read_text()
+    S.write([item("b", record="a" * 64, odb_sha256="1" * 64)], cache, tmp_path, "t2")
+    assert (lanes / "PUBLISHED-COUNT.txt").read_text() != first

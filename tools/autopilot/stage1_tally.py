@@ -461,7 +461,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         last = float((lanes / ".tally.scan").read_text())
     except (OSError, ValueError):
         last = 0.0
-    if scanned and scanned < last:
+    if scanned and scanned < last - 0.01:                # %f rounds to 6 places: the same scan must republish
         print("stage1_tally: counter scan older than the published one: nothing written", file=sys.stderr)
         return rows
     hashes = input_hashes(items, cache_path, lanes)
