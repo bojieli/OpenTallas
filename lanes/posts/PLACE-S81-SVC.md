@@ -65,3 +65,4 @@ The six types stand side by side across the die (x 10.5 to 22.7 mm), so their wi
 - t3rs_w518 (intel3): ALIVE, dpkit-...t3_rs-2470270, in 3_4 resize. t3rs_w777 (epyc9): ALIVE, dpkit-...t3_rs-65572, in 3_4 resize.
 - Quick comparison GRT: slot-arm baseline (epyc7) alive at iteration 7/10; the one on t2att_B global placement ended with GRT-0228 (unlegalized database, edge usage overflow): no number, not rerun (the kit GRT of B is running).
 - Hosts: epyc7 / epyc8 / epyc9 are HELD for new jobs and intel2 admits 0, so all three relaunches queue on intel3 (admits 26 GB now). Followers restarted with the new host table.
+- 2026-12-08 22:21 PST [PLACE-S81-SVC follower] t2att_B (epyc7, svc_hi_dsdv_svc_rs__t2_att): fail-or-end:  | max layer [INFO GRT-0021] Max routing layer: M9 | final signal-pass congestion:  |  | last stage db 5_1_grt.odb
