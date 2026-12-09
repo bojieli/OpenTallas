@@ -108,7 +108,7 @@ class SelectedAsbuiltTest(unittest.TestCase):
                 self.assertEqual(result['streamer'],'ot_s81sl_xs4')
                 self.assertEqual(result['streamer_added_capture_edges'],1)
                 self.assertEqual(result['source_sha256']['rtl/xs4.sv'],
-                                 'e4eb89ccd5e313802fa3bd376ee57c22d0c4a30e929f0bcdb53be9345f448fe4')
+                                 '11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39')
                 self.assertEqual(result['streamer_added_output_edges'],0)
                 for flag in ('OT_S81SL_XS4_NARROW', '+define+OT_S81SL_XS4_NARROW'):
                     with self.subTest(narrow=flag):
@@ -118,6 +118,18 @@ class SelectedAsbuiltTest(unittest.TestCase):
                             priced = resolve(die, 's', root)
                         self.assertEqual(priced['streamer_added_capture_edges'], 1)
                         self.assertEqual(priced['streamer_added_output_edges'], 10)
+                for ds, edges in ((['OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_RHOP=2', 'OT_S81SL_XS4_PHOP=2'], 14),
+                                  (['+define+OT_S81SL_XS4_NARROW', '+define+OT_S81SL_XS4_RHOP=1', '+define+OT_S81SL_XS4_PHOP=3'], 14),
+                                  (['OT_S81SL_XS4_NARROW', '-DOT_S81SL_XS4_PHOP=3'], 13)):
+                    with self.subTest(hops=ds):
+                        spec['defines'] = ['ACTUAL'] + ds
+                        path.write_text(json.dumps(spec))
+                        with patch.dict(os.environ, {'OT_S81_SELECTED_DEFINES': ','.join(spec['defines'])}):
+                            self.assertEqual(resolve(die, 's', root)['streamer_added_output_edges'], edges)
+                spec['defines'] = ['ACTUAL', 'OT_S81SL_XS4_RDQ', 'OT_S81SL_XS4_RHOP=2', 'OT_S81SL_XS4_PHOP=2']
+                path.write_text(json.dumps(spec))
+                with patch.dict(os.environ, {'OT_S81_SELECTED_DEFINES': ','.join(spec['defines'])}):
+                    self.assertEqual(resolve(die, 's', root)['streamer_added_output_edges'], 6)
                 spec['defines'] = ['ACTUAL', 'OT_S81SL_XS4_NARROW', 'OT_S81SL_XS4_RDQ']
                 path.write_text(json.dumps(spec))
                 with patch.dict(os.environ, {'OT_S81_SELECTED_DEFINES': ','.join(spec['defines'])}):
@@ -133,7 +145,7 @@ class SelectedAsbuiltTest(unittest.TestCase):
                         self.assertEqual(priced['streamer_added_output_edges'], 2)
                 for flag in ('OT_S81SL_XS4_MUT_RDQ', 'OT_S81SL_XS4_WREG', 'OT_S81SL_XS4_WREG=1', 'OT_S81SL_XS4_WREG=0',
                              'OT_S81SL_XS4_WREG=invalid', '-DOT_S81SL_XS4_WREG=1',
-                             '+define+OT_S81SL_XS4_WREG', 'OT_S81SL_XS4_MUT_WCOPY', 'OT_S81SL_XS4_RHOP=2'):
+                             '+define+OT_S81SL_XS4_WREG', 'OT_S81SL_XS4_MUT_WCOPY'):
                     with self.subTest(flag=flag):
                         spec['defines'] = ['ACTUAL', flag]
                         path.write_text(json.dumps(spec))

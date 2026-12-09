@@ -314,30 +314,38 @@ def resolve(die, slice_inst, source_root=None):
         #     edge stays 1 and the 2 read-landing edges are returned as streamer_added_output_edges, which the
         #     calendar consumers add to the common shift D of every x phase of that slice.  RDQ with WREG or a
         #     mutant stays refused (rdqw is benched but not priced).
-        #   e4eb89cc = main 3043ae3e429 (HOPS) plus the opt-in OT_S81SL_XS4_NARROW column-node form (lane
+        #   11a33186 = main 3043ae3e429 (HOPS) plus the opt-in OT_S81SL_XS4_NARROW column-node form (lane
         #     S81-XG-NARROW 12-08).  Default mode: xs4_equiv.sh 21/21 with the one-edge reference.  NARROW: 21/21 against
-        #     an 11-edge relay, mutnsel / mutnwr caught: capture edge 1, +10 output edges.  NARROW with RDQ, and the
-        #     RHOP / PHOP counts, are refused (not priced here).
-        narrow_sha = 'e4eb89ccd5e313802fa3bd376ee57c22d0c4a30e929f0bcdb53be9345f448fe4'
+        #     an 11 + H + K edge relay (RHOP = H, PHOP = K), mutnsel / mutnwr / mutnphop caught: capture edge 1, +10 + H + K
+        #     output edges (RDQ: 2 + H + K).  NARROW with RDQ is refused.
+        narrow_sha = '11a331863575ccdd21d766089edd84545dafaef9cd928bdefde8320cb4f2fb39'
         if source_sha in ('560fdc504a2fc14a69fb41523157cabd861a558c5d11e3a6d9d5dfd1c32fd080',
                           '9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', narrow_sha):
             defines = bind_defines() if selected_defines is None else selected_defines
             # An ifdef is active whenever defined, including NAME=0 or a nonnumeric value.
             unsupported = sorted({mode for d in defines for mode in re.findall(
-                r'(?:\b|(?<=-D))OT_S81SL_(?:XS4_WREG|XS4_[RP]HOP|XS(?:4)?_MUT_\w+)\b', d)})
+                r'(?:\b|(?<=-D))OT_S81SL_(?:XS4_WREG|XS(?:4)?_MUT_\w+)\b', d)})
             if unsupported:
                 raise ValueError('default-only XS4 capture-stage receipt excludes ' + ', '.join(unsupported))
+            # RHOP / PHOP (S81-STAGES 12-08; RDQ and NARROW only): H + K further output edges, a missing define counts 0
+            hop_edges = 0
+            for hn in ('RHOP', 'PHOP'):
+                for d in defines:
+                    for hm in re.finditer(r'(?:\b|(?<=-D)|(?<=\+define\+))OT_S81SL_XS4_' + hn + r'(?:=(\w+))?', d):
+                        if hm.group(1) is None or not hm.group(1).isdigit():
+                            raise ValueError('OT_S81SL_XS4_' + hn + ' needs a numeric value')
+                        hop_edges += int(hm.group(1))
             rdq = any(re.search(r'(?:\b|(?<=-D))OT_S81SL_XS4_RDQ\b', d) for d in defines)
             if any(re.search(r'(?:\b|(?<=-D))OT_S81SL_XS4_NARROW\b', d) for d in defines):
                 if source_sha != narrow_sha:
                     raise ValueError('OT_S81SL_XS4_NARROW is set but the selected XS4 source has no NARROW form')
                 if rdq:
                     raise ValueError('OT_S81SL_XS4_NARROW excludes OT_S81SL_XS4_RDQ')
-                added_out = 10
+                added_out = 10 + hop_edges
             elif rdq:
                 if source_sha not in ('9af69351061670f790651f0bb729a4dea1b71a98641191ef29f3ba29e5dcb5e9', narrow_sha):
                     raise ValueError('OT_S81SL_XS4_RDQ is set but the selected XS4 source has no RDQ stage')
-                added_out = 2
+                added_out = 2 + hop_edges
         elif source_sha not in known:
             raise ValueError('changed XS4 source has no matching capture-stage receipt')
         added = 1

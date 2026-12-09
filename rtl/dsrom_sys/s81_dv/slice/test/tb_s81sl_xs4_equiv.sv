@@ -36,7 +36,7 @@ module tb_s81sl_xs4_equiv (input wire clk);
     // DSDV 12-05: the RDQ form declares +2 latency (macro read landing pair); with WREG +3: RLY-edge reference relay
     // S81-STAGES 12-08: RHOP / PHOP add their edges on top
 `ifdef OT_S81SL_XS4_NARROW
-    localparam integer RLY = 11;
+    localparam integer RLY = 11 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP;
 `elsif OT_S81SL_XS4_WREG
     localparam integer RLY = 4 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP;
 `else

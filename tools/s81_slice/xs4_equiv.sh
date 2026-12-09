@@ -33,6 +33,10 @@ case "$MUT" in
   narrow) D="+define+OT_S81SL_XS4_NARROW";;
   mutnsel) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_MUT_NSEL";;
   mutnwr) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_MUT_NWR";;
+  # H / K = HOPS_R / HOPS_P (env, default 2 / 2): NARROW + RHOP + PHOP, +10+H+K edges; mutnphop = read ports K-1 flops, mutnselh = node 5 select early
+  narrowh) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_RHOP=${HOPS_R:-2} +define+OT_S81SL_XS4_PHOP=${HOPS_P:-2}";;
+  mutnphop) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_RHOP=${HOPS_R:-2} +define+OT_S81SL_XS4_PHOP=${HOPS_P:-2} +define+OT_S81SL_XS4_MUT_PHOP";;
+  mutnselh) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_RHOP=${HOPS_R:-2} +define+OT_S81SL_XS4_PHOP=${HOPS_P:-2} +define+OT_S81SL_XS4_MUT_NSEL";;
   n_bank) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS_MUT_BANK";;
   n_qswap) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS_MUT_QSWAP";;
   n_off) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS_MUT_OFF";;
@@ -86,7 +90,7 @@ run() {  # case program expect(PASS|FAIL) plusargs...
 L0="--stage-dir $CAT/stage0"; L2="--stage-dir $CAT/stage3"
 prog L0n5  $L0 --order near --slice 5 || ALL=0
 prog L2n9  $L2 --order near --slice 9 || ALL=0
-if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ]; then
+if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ] || [ "$MUT" = narrowh ]; then
   prog L0f0  $L0 --order far --slice 0 --off 52 || ALL=0
   prog L0r15 $L0 --order rand --slice 15 --seed 7 --off 29 || ALL=0
   prog L2r3  $L2 --order rand --slice 3 --seed 11 --off 44 || ALL=0
