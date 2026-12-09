@@ -110589,3 +110589,188 @@ FAILED [AUTOPILOT e7fcaa0207c2] 2026-12-09 00:52:47 PST AUTOPILOT -> KIT-WAVE-3:
   3. NEW: db 8d48209d6008 was routed with the STOCK table (kit e2e_fef_lef3 has no asap7_tech_prl.lef and no TECH_LEF override). Its parent routing alone has 4,076 M4 + 1,346 M5 short-run sites over the whole column (pv387 with the PRL table: 5 + 11). The router is blind to them with the stock table, and the deck gate does not count them either: it subtracts parent_only markers and only looks inside core windows (1771 + 650 of them are in its parent_only lists, uncounted).
   COUNT RULE for columns (proposal): (a) merged deck PASS with real cores = arbiter for everything at cores; (b) parent routing: router 0 on a database routed with the PRL table AND 0 real candidates; a stock-table route is not S.5-clean whatever the router says (scan_s5.py gives the number in about a minute from the DEF); (c) the classifier only removes check_drc artifacts, it never clears a deck marker. For blocks without hard cores (b) alone stays valid.
   OPEN for MDRC-CORES: confirm (3) from your side (parent_only S.5 3598/1338 edges uncounted by design?) and whether the pv387 deck run (col387, started 00:50 PST) shows the 16 pin-landing sites clean once real pin metal is merged.
+# REVIEW-R30 (independent, read-only; evidence read 00:53-01:10 PST 12-09; window 22:00 12-08 to 00:55 12-09)
+Nothing was launched, stopped, edited or messaged, and the Codex R30 output was not read. Live reads were the hub only (tables, posts, fairshare state, unit status, STALLS) and one `ps` on localhost.
+Labels: EXTRACTED = read by me in a hub table, tool file, state file or unit journal. SAYS = lane post only. ESTIMATE = my arithmetic. JUDGEMENT = my reading.
+- **Count 00:48 (EXTRACTED):** signed off 380 (S81 116, HEAD 26, QC 149, KV 89). Stage 1 is 505 (S81 184, HEAD 31, QC 183, KV 107), net 491.
+- **Against R29 (21:05):**
+  - Stage 1 +6, all S81: leaf t11, t26, t53, serdes t3, svc t4, two h10_r1 columns, minus column pvfef7c177.
+  - Signed off -14: QC -13 (su_lane l0, l1, l2, l7 and 9 parents), HEAD -1 (hd_serdes).
+- **Open routing escapes (new, HIGH):** two results in three hours show a route can finish with a low DRC count and still be open.
+  - Counted column pvfef7c177 had an open macro pin and 493 gating markers once merged with real cores.
+  - KV-PC r872 finished with 6 violations and three clock nets with no wire.
+  - 108 columns wait for a record on the same check set.
+- **KV binds (new):** every KV bind since the die stretch dropped all leaf parameters and still reported 0 errors. The full bind went from 530 errors to 2 and still failed.
+- **QC growth v4:** the bind was refused at 00:19 and its follower failed; the last PLACE-QC post still says "RUNNING".
+- **Memory incident:** the post-mortem exists and the non-memory hold is lifted. The fan-out fix is a wait that lets the container start anyway after 30 minutes and charges nothing to admission.
+- **Dec 31:** stage-1 pace is above the arithmetic minimum, but only on single units. HEAD and QC signed off fell by 25 in 24 hours.
+## 2. Checks that can pass without looking
+| id | check | why | lane |
+|---|---|---|---|
+| C1 | KV bind "0 errors" | `regen_params` returns on a stale pair-image advisory before applying any leaf parameter, so the bound RTL has module defaults. The patch is private; the hook parameters stay PENDING. | KV-AREA, TOKEN |
+| C2 | EARLYOOM-WATCH | It logged 1 kill on epyc14 at 21:00 for an incident the post-mortem counts as 34 kills. Its zeros are not evidence. | FLEET-TRIAGE |
+| C3 | FLEET-OPS-R HOST-REPORT | It lists six hosts. epyc14 and intel3 are absent, and intel3's cleanup timer has never completed a pass (alert every 15 minutes, unanswered). | FLEET-OPS-R |
+| C4 | Exclusion lift by flop fingerprint | A new netlist within 0.5 % of 36,826 flops lifts the exclusion. A count match is not a function match, and RECORDS-HYGIENE says the pattern is unverified against QC-STAGE's count. | RECORDS-HYGIENE, EQUIV-HEADQC |
+| C5 | Sign-off false-pass guard | Commits exist (4ff930b167a, b9342f88dab) but no lane post, rollout or negative-control receipt. Legacy credits are not replayed. | SIGN-QC-HEAD, RECORDS-HYGIENE |
+| C6 | check_drc classifier | Classes A-E rest on marker geometry, and the dump lacks wire patches, so five corner markers stay unjudged. The count rule "router 0 + real candidates 0" is proposed but not adopted, and the tool has no owner. | STACK-TOOLS, DRC-TRUTH |
+| C7 | Die-bay read-back | 53 S81 kits lacked the two bay scripts, so the check did not run. Here it failed safe (t11 held), but the generator fix is only in one lane's `kit.sh`. | STACK-TOOLS, S81-WIDEN-BIND |
+| C8 | kit_sitecheck v1 | It crashed without a plan file and printed nothing, which read as 0 hits. Fixed in v2; one real hit was then found on kv3_hgi_v5. | PLACE-KV (done) |
+| C9 | PROGRESS-WATCH KV alarm | "0 private launches since 03:22" while core_tx launched at 22:16 by ot-run. The feed is blind, so the alarm is noise. | PROGRESS-WATCH |
+| C10 | Early or scoped results used as passes | The hd_lep0N START proof runs on a stand-in with 0 stages. The S81 die GRT of 5 has 233 open ports and no column or pad check. The KV die GRT of 0 used five real views. | DIE-ASSEMBLY, DIE-S81-KV |
+| C11 | STALLS | 100 stalled jobs include 7 `sleep 172800` holders and frozen jobs; it cannot tell paused from hung. | FLEET-TRIAGE |
+## 3. R29 items (both reviews)
+- **Wrongly or partly done:**
+  - Fan-out fix (section 6).
+  - HEAD keepout mark (4 units missing).
+  - R29 C5 was wrong on cause: check_kit failed correctly.
+  - KV parameter census: three statements issued at 22:12-22:21 and withdrawn at 22:33.
+  - KV-PC kept four repairs that would all have ended open.
+  - The PLACE-S81-LEAF watcher still reports the dead b57-growN.
+- **Columns.** Volume was built before the example passed a real-core check. Five records in about 36 hours, one now removed. Settle open-pin and M4/M5 spacing at hard cores on one example, then take in or rebuild the 108. Lanes: COL-CREDIT, MDRC-CORES.
+- **KV plan.** At least the 17th attempt.
+  - The "reduced normalize", approved to save about 90 minutes, omitted the reset-chain step and cost a 39-minute failed bind.
+  - The hg example waits on the pair image.
+  - The PV example died on a missing pad hook; hub_Wi failed before floorplan.
+  - No PV, PC or hg example is routing on the new plan.
+  - Lanes: KV-AREA, PLACE-KV, TOKEN.
+- **HEAD.** "Count with mark" leaves the die obligation of up to 26 ECOs and re-times. The hd_ctl_e proof result is not posted and HEAD-FIX has been silent since 21:54. The cut has had no progress post since 20:30. Lanes: HEAD-FIX, DIE-ASSEMBLY.
+- **hd_lep0N.** v2-ring3 is in detail route on a layout with 57 occupied spots that cannot count. v3 is the candidate. The die plan still holds the 1071 x 1408 stand-in. Lanes: PLACE-HEAD, DIE-ASSEMBLY.
+- **QC.** Die tile volume continues on a cut with 7,828 markers in the first 52 tiles and an unestablished cause. Lane: DIE-QC.
+- **QC su re-hardens.** Four of eight failed CTS at 22:22-22:27 with no later post, while the parent re-time batch is armed on job exit. Lane: QC-STAGE.
+- **Pausing tier.** DRC-TRUTH reports stage-3 and diagnostic jobs as the lowest pause tier. That conflicts with the owner's equal-priority rule in spirit. Lane: FLEET-TRIAGE.
+## 5. Stuck, duplicate, ownerless, silent
+- **Failed without a post (EXTRACTED unit journals):**
+  - `placeqc-bind-g5v4` (plan_gate_pre refused, 3 findings) and `placeqc-v4-then`. Lane: PLACE-QC.
+  - Both thawed cbn_q00 siblings failed 80 s after launch at 00:08. Lane: QC-PLACE.
+  - `head-lep-rx-write-grt` exit 21 at 22:58. Lane: HEAD-BLOCK.
+  - `s81-lepe-mu-reviewed-grt` (23:04) and `s81-v5-t36-reviewed-direct-dbnet-route` (00:13). No lane claims them. Lanes: S81-DSDV, DIE-S81-KV.
+- **Stuck:**
+  - 14 stalled jobs on epyc13, including HEAD-FIX rebuild arms hd_tile_b, hd_host_e_a, st_n3_turn_b and wshim_rx_a (12-15 h idle).
+  - svc_lo t4 CTS, 29.8 h.
+  - cbn_q11, 4 attempts on unchanged input.
+  - a37 and d56 court arms, in placement since 19:21.
+- **Silent with live work:** HEAD-BLOCK (17:51), STACK-TOOLS (17:42, four open requests), FLEET-TRIAGE (18:19), COORD.md (17:09), MERGE-QUEUE (16:10), S81-DSDV (18:22), ATTEND (21:02, owns 8 QC units), SIGN-S81 (21:07).
+- **Duplicate:**
+  - DIE-ASSEMBLY and DIE-S1-OTHERS are one job under two names.
+  - KV-AREA reposts each sub-lane line; many appear twice.
+  - S81-SVC and PLACE-S81-SVC both hold t2_att kits.
+- **Stamps:** MDRC-CORES "01:10" in a file written 00:45; KV-PC "~09:00 PST" written about 00:25; record directories stamped in UTC.
+## 6. Disk, memory, safety
+- **Fan-out gate (EXTRACTED code).**
+  - It applies only to a unit's second and later `docker run`.
+  - It waits for 64 GB plus max(declared, 0.6 x cap), for at most 30 minutes, then starts anyway.
+  - It samples free memory at start, so a burst of workers all pass.
+  - Nothing is charged to admission, and `OT_HEAVY_DOCKER_GATE=0` disables it.
+  - Units started before about 21:30 do not have it.
+  - Post-mortem item 5 (chain3 and qc8r fix units uncharged) is open.
+  - Lanes: FLEET-TRIAGE, DIE-ASSEMBLY.
+- **Never-pause list (EXTRACTED conf).**
+  - 61 substring entries, including the whole `claude/DIE-QC/`, `DIE-ASSEMBLY/`, `DIE-S1-OTHERS/` and `DIE-S81-KV/` trees.
+  - Also includes "kit7", "sle_ctl__" and raw unit ids of ended jobs.
+  - Die fan-outs can be neither paused nor killed (score -999), so block jobs remain the only victims.
+  - No expiry.
+  - Lane: FLEET-TRIAGE.
+- **Hub cap.** Factor 1.0 gives a cap of 112 threads, not 2 x. 174-191 threads run through the lists while 12-13 ordinary jobs are paused holding 325-345 GB. Leaf t15 stage-2 ECO has been paused 15.3 h in total, kv3_hub_C 4.1 h. State the reason or apply the owner rule. Lane: FLEET-TRIAGE.
+- **Paused (EXTRACTED 00:51).** 45 jobs hold 797 GB (hub 345, epyc9 304, epyc10 148). 15 more are "paused by others" holding 122 GB with no named owner (84 GB on epyc10).
+- **Disk.** Hub root 80 GB free (83 %), scratch 636-674 GB. DIE-QC wrote 1,680 GB and DIE-S1-OTHERS 472 GB in the quota window (alert only).
+- **Sweep.** It removed DRC-TRUTH's control databases and the KV plan binds. Lane: FLEET-OPS-R.
+## 7. Capacity and agent usage (EXTRACTED 00:51-00:53)
+| host | running threads / cap | note |
+|---|---|---|
+| intel2 (hub) | 174 / 112 | 13 paused, load 139-155 |
+| intel3 | 214 / 224 | full; 285 GB available |
+| epyc7 | 152 / 192 | 492 GB available |
+| epyc8 | 116 / 192 | 508 GB available; 76 threads spare |
+| epyc9 | 191 / 192 | 21 paused, 162 GB available |
+| epyc10 | 187 / 192 | 11 paused |
+| epyc13 | 18 / 192 | idle; 876 GB available |
+| epyc14 | 163 / 192 | 302 GB available |
+- **Idle (ESTIMATE):** about 290 threads under the cap (epyc13 174, epyc8 76, epyc7 40) while 45 jobs wait paused on three other hosts.
+- **Wasted work (ESTIMATE):**
+  - KV-PC: four clock repairs at 5-11 h each on a script that left nets open.
+  - Two QC and three S81/HEAD hub waiters ran about 7 h each to a failure nobody read.
+  - One failed KV full bind (39 min).
+- **Agent turns:** I could not separate timers from agent turns. Unchanged repeats this window: FLEET-OPS-R intel3 alert (8), PLACE-S81-LEAF watch (20, on a dead arm), COL-CREDIT watch (6), KV-AREA relays. Lane: COORD.
+- **Achieved (EXTRACTED series):**
+  - Stage 1 went 487 to 505 in 14.7 h, about 29 per day, all singles; +6 since R29.
+  - Signed off went 421 to 380 over the same span.
+  - HEAD + QC signed went 200 to 175 in 24 h.
+- **Need (ESTIMATE):**
+  - Stage 1: 373 open + 12 old-stack = 385 records in 23 days = 16.8 per day, plus four die routes.
+  - Counting the 88 "to be replaced" and 49 slot-fit rows as rebuilds, about 22.7 per day.
+  - HEAD + QC: 52 unsigned plus 74 signed-with-mark is about 125 actions, or 5.4 per day.
+- **01:00 12-10, stage 1 (ESTIMATE):** 520-550, central 530. Columns add nothing until item 1 of section 1 is settled.
+- **01:00 12-10, signed off (ESTIMATE):** 376-392, central 382. Plus: hd_spn, hd_serdes re-sign, coll_ft. Minus: the four unmarked HEAD rebuilds, cfg7_seq, merged-DRC re-checks.
+## 9. Die size (SAYS lanes; nothing composed)
+- **S81:**
+  - t3_rs at +33 % width is a near miss (overflow 147, was 47,433). +33 % on all six narrow rs types uses the whole 1.0 mm budget to the 34 mm cap; +25 % is unmeasured.
+  - t2_att fits its slot with redesign C (overflow 83), which removes one growth item.
+  - Leaf t57 needs +142.56 um height.
+  - Variant a still has 30 G0 errors and is not published.
+  - Lanes: DIE-S81-KV, PLACE-S81-SVC.
+- **KV:** stretched, and the size is still not posted. kv3_sys_c doubles to 4320 x 1036.8. Lane: KV-AREA.
+- **QC:** v4 moves tiles inside the outline; v3 and v4 extents are not posted. Lane: DIE-QC.
+- **HEAD:** the grown hd_lep0N (1071.36 x 1667.52) is not in the die plan. Lane: DIE-ASSEMBLY.
+## 10. Replication outlook (EXTRACTED table; chances are JUDGEMENT)
+| die | state 00:48 | change since R29 | chance by Dec 31 |
+|---|---|---|---|
+| HEAD routed + signed | 31 of 32, 26 signed | -1 signed; lep0N GRT 0 at M9; hd_spn signed pending intake | about 30 % |
+| QC routed + signed | 183 of 195, 149 signed | -13 signed; v4 bind refused; coll_core GRT 0; coll_ft routed | about 20 % |
+| S81 routed | columns 4 of 216; leaf 40 of 75; svc 1 of 24; dsdv 24 of 41 | +3 leaf, +1 serdes, +2 columns, -1 column; die GRT 5 on 105 real views | about 20 % |
+| KV routed | pv 1 of 32; pc 0 of 24; hg/hgi 12 of 23 (11 old-stack) | bind 530 to 2 errors; parameter defect found; no example routing | about 15 % |
+All four dies routed and HEAD + QC signed off by Dec 31: under 10 % at today's rates.
+## 11. Codex lanes
+- No Codex lane posted in the window; CODEX-LOG ends 17:31.
+- The full-access takeover session PID 4053287 is still alive on localhost (EXTRACTED 00:55).
+- The three "-reviewed-" hub waiters that failed tonight look like stand-in leftovers (JUDGEMENT) and have no owner.
+- Merge item 80f3985178af and the regional cutter branch still have no posted disposition (MERGE-QUEUE silent).
+- Any database, kit or log on a build host, including `docker ps` on epyc14.
+- Whether the hub runs tools older than main because of the failed sync.
+- Which spot list the HEAD cut uses.
+- AGIdock, HBM, epyc13 contents.
+# OpenTallas closure review · Dec 9, 2026, ~01:00 PST
+**Dec 31 closure is at risk.** The 00:48 publication has **505 routed units, 491 after the published deductions, and 380 signed off**. Since 21:05, S81 gained six routed units net, QC lost 13 sign-offs, and HEAD lost one. The supplied evidence establishes **zero complete, stitched, verified die routes** toward the four required. HEAD and QC also owe die sign-off.
+**EXTRACTED** means read or recomputed from the supplied snapshot. **REPORTED** means a lane described a result whose underlying artifact was unavailable. **ESTIMATE** means a projection or planning figure. I used the local snapshot read-only and did not inspect live hosts, databases, or deployed code. R27 and R28 were absent as standalone files, so I tracked their cited items through both R29 reviews and the lane posts.
+## Counts and pace
+| Die | Current units | Routed | After deductions | Signed | Minimum route debt | Sign-off debt for Dec 31 |
+|---|---:|---:|---:|---:|---:|---:|
+| S81 | 474 | 184 | 184 | 116 | 290 | — |
+| HEAD | 32 | 31 | 29 | 26 | 3 | 6 |
+| QC | 195 | 183 | 183 | 149 | 12 | 46 |
+| KV | 177 | 107 | 95 | 89 | 82 | — |
+| **Total** | **878** | **505** | **491** | **380** | **387** | **52** |
+- **TABLE-AUTO / HOURLY-WRITEUP / OPS-WRITEUP — EXTRACTED.** The 00:48 publication uses the 00:35 counter scan. The 00:05 `SIGN-RATE` snapshot reconciles to the same totals: **474 current = 380 active + 94 parked HBM**. **632 any-plan = 474 current + 120 retired + 38 deferred**. At 21:05 it was **488 current = 394 active + 94 HBM**, with 24 deferred and the same 120 retired. The flat 632 therefore masks 14 active exclusions. OPS has the 474 update and the supplied hourly writeup ends at 475. Label the scope and scan time on both. `MILESTONES` ends Dec 5 with a PV plan-gate result, leaving the current closure milestones untracked there.
+- **RECORDS-HYGIENE — EXTRACTED.** Of 505 routed rows, **435** carry hash-bound route evidence and **70** rely on the signed flag for stage 1. **68 of those 70** have a database verification mark. `ot_s81hd_lep_pair` and `qkd_ectlk_q0` still lack it. Thus **503** have route evidence or a verified database, and **491** remain after deducting 12 old-stack rows. Pin-scan coverage is separately **487/505**. Zero alias credit and zero provisional tile-composed credit are published. The ledger also reports **123 databases held for real pin shorts**.
+- **TABLE-AUTO / RECORDS-HYGIENE — EXTRACTED.** **187 routed rows**, including **104 signed**, carry at least one replacement, slot, keepout, old-stack, merged-recheck, parameter, or die-obligation mark. Overlapping counts include **88 replacements, 79 keepout, 49 slot, and 19 merged rechecks**. Equivalence is **160 equivalent, 323 pending, 15 unproven, seven not equivalent**. `ot_s81_cfg7_seq` remains signed with `NOT-EQUIVALENT`. A join against the older `DIE-FIT` file found **23 current routed units absent and eight present with a different or missing database digest**. Refresh the exact-ODB join before using “fits” for assembly.
+- **RECORDS-HYGIENE / QC-PLACE / KV-PV — EXTRACTED.** Three exact record-and-ODB pairs are reused: QC `slw_sc_v2/v3`, both KV `pv_join_t` slot identities, and S81/HEAD `kp4_dchn`. Verify each consumer’s slot, pins and bound RTL. `slw_sc_v3` literally says `PORT-MISSING … off the count` while counting. The KV fR180 join counts `ceda73` despite the recorded fit failure. The e2 slot now correctly selects `2818b490`, but its lift entry cites `55128e5e`. The `qkd_ectlk_q0` addition carries old defect text and still lacks route verification on the replacement. Resolve the unequal stage-1 treatment of the 11 QC re-pins and the stale SU cohort on exact evidence.
+- **COORD / TABLE-AUTO — EXTRACTED rates; ESTIMATE projections.** Stage 1 rose **487 → 505 in 14 h 43 min**, or **29.4/day** on that window. The series has no full 24-hour route baseline. Since 21:05 there were **seven additions and one removal**, all S81. Over an actual 24 hours, active sign-offs went **415 → 380** and HEAD+QC **200 → 175**. Removing the 12 provisional S81 credits from the starting baseline still leaves a **23/day** active decline. At those observed rates, the next 24 hours give **about 534 routed / 520 after deductions**, and **345 active / 150 HEAD+QC signed** if headline attrition repeats. If exclusions and new sign-offs both pause, the sign-off baseline stays **380 / 175**. With 22–23 days, the unit ledger needs **16.8–17.6 net routes/day** and **2.3–2.4 net HEAD/QC sign-offs/day**, before extra replacements, rechecks and die work. The route aggregate clears the arithmetic minimum on this window. HEAD, QC and KV contributed zero net routes after 21:05, and HEAD/QC sign-off is moving away from target.
+## R27/R28 follow-through and checks that can pass without looking
+| Existing lane | Finding and remaining work |
+|---|---|
+| **TABLE-AUTO / RECORDS-HYGIENE** | The R27 publication baseline and alias slot/PC checks were repaired. The latest publication lists input digests. R28’s refusal to publish against uncommitted inputs and atomic agreement between counter, tally and deltas remain unproved. Backfill the publication gap and replay the QC returns. The series has out-of-order timestamps. `HOLD-PROBLEMS` checks unmatched keys only. A matched stale or wrong-ODB hold can survive an empty report. |
+| **SIGN-QC-HEAD / SIGN-KV / RECORDS-HYGIENE** | The brief reports a sign-off false-pass guard. The packet lacks its rollout, negative controls and legacy replay. Exercise normal ingestion and `COUNT-DIRECT` with absent, failed and wrong-hash checks. The hub and `rt/current` previously disagreed on `sle_fw_v2` strap import with 176 unconstrained points. Require the same gate on both paths. Carried router zero, fresh stand-alone DRC and filled merged DRC need distinct fields. `coll_ftc` carried zero with 685 fresh markers, KV e2 had 447, and CRH has deck-dependent verdicts. An unchanged marker set proves the edit added none. Classify residuals on the exact database before full release. |
+| **STACK-TOOLS / MDRC-CORES / EQUIV-HEADQC** | R27’s **19 merged rechecks**, R28’s `cbx_q10`, west FE and `eng_rr_e` reservation checks, and `sle_ctl`’s correct leaf/V4 definition remain open. Geometry-only selection chose wrong CBX children. Require consumed-child hashes and populated logic cores. Owner-approved empty SRAM/PHY/PMA/ROM bodies need explicit coverage. Unrouted PG and abstract-only scans can report zero shorts with zero signal wires examined. Require routed-wire and expected-net inventories, plus removed-pin, open-PG, wrong-child and injected-short controls. Fix the 32-bit die usage totals before using utilization as a gate. |
+| **DIE-ASSEMBLY / DIE-QC / PLACE-HEAD / QC-PLACE** | R28’s die-side reservation gate remains open. HEAD’s relay-only M1/M2 `hd_tile` check gave 0/3,729 where the strict scope gave 3,355/3,756 hits. HEAD’s restore skips occupied fixed sites, and QC trims around taps after 55 earlier skipped relay rectangles. An omitted rectangle can disappear from the denominator. Require expected versus inspected spots, named replacement coordinates and exact-ODB readback against the same manifest used by the cut. |
+| **KV-AREA / PLACE-KV / TOKEN** | The matching-hash `check_kit` failure was a real missing-`EX_ADD` failure hidden by truncated logging. Diagnostics were fixed and scoped hg RTL now shows `8/6/4/1`. A separate site checker really did turn a crash into zero hits. V2 fails closed on tested hosts, found one real HGI collision, and still needs full launcher coverage and placed `hub_Wi` proof. The collector sidecar patch cleared the seven-type scoped test. The hybrid chain then omitted `RESETCHAIN`, and G0/PRE and a written `native_topology.json` coexisted with **rc 1, 91/93 bound**. At **00:52**, both failing types passed the scoped reset fix and the full chain restarted. Require full-bind exit and coverage, final torn-face readback, current pair parameters and R28’s MU-module TOKEN proof. Scoped passes and pre-bind **8 → 0 of 16** are intermediate evidence. |
+| **COL-CREDIT / COL-FP / AUTO-EXPORT / MDRC-CORES** | R27/R28’s flat-record bottleneck remains. At 00:41 the watcher had **108 record-pending, 44 failed, 35 submitted, five records**. The 00:48 tally has **four** credited after `pvfef7c177` was held for a real Q5[28] open and 493 merged markers. The supporting MDRC post is stamped 01:10, so the 00:48 ledger is the cutoff evidence for the removal. `COLREPAIR-PROVEN` is absent. `pv387` carries router DRC 12 and unresolved spacing/landing classifications. Join the 108 jobs, 180 S81 routed-DB/no-record entries and 133 S81 open rows at `signoff` by exact unit and ODB. Validate shorts, power, required pin contact and reservations promptly. Keep later-stage-only marker work parallel to stage-1 intake. |
+## Die closure and replication
+| Die and existing lane | Open problems and outlook |
+|---|---|
+| **HEAD — PLACE-HEAD / HEAD-BLOCK** | **REPORTED:** `hd_lep0N` v2-ring3 progressed from overflow **1 to final M9 GRT 0** and entered DRT from the saved checkpoint on epyc10. Pout-seat **73** is fallback GRT evidence. V2 still has **57/902** occupied spots. V3 targets 46 movable seats and 11 re-mapped tap/edge sites. Require exact routed readback and recompute START reach with the real 28 stages. The stand-in proof exercises zero LEP stages. Give v1, failed rx-write and the old large-native arm explicit dispositions. |
+| **HEAD — DIE-ASSEMBLY / HEAD-FIX / SIGN-QC-HEAD** | Chain3 is a trial with a LEP stand-in, PST placeholders, six types off the agreed list and a real-block column check that crashed. Its upper-pass merge reports **2,193 guided nets and 1,325 without an upper-pass guide**. Resolve each missing guide and prove connectivity, PG and seams on the stitched cut. Reconcile the metal-free and main spot lists before scaling 20 ECOs and six rebuilds. Qualify `hd_ctl_e` first. `hd_tile` is the one missing ledger row. `hd_serdes` is correctly off signed and owes adoption/re-time of `7853e16d`. The reported `hd_spn` block sign-off has yet to land in the 00:48 tally and carries **430/436 occupied spots** plus **7,737 parent hold endpoints**. **ESTIMATE:** HEAD has the shortest path to a trial route. The six unsigned rows understate full-die sign-off work. |
+| **QC — DIE-QC / STACK-TOOLS** | The production trial is **2,193 tiles**. The first 52 fixed routes had **24 clean and 7,828 markers**. The M11 min-step fix worked on this sample. W5 clock shorts and spacing now dominate. Verify a targeted recut on those offenders before spending another full pass. **ESTIMATE:** 26 minutes median at 38 workers gives about **25 hours** for an idealized first pass, before retries and stitch. Validate the tile claim-race fix after four active containers were removed. Replace 11 stand-ins and stale views, cover the 33 instances lacking metal inventories, and close `slw_fw_v1` strap ties. A PG-only PSM pass leaves **11,548 unconnected pin rectangles** on stand-ins. |
+| **QC — QC-PLACE / PLACE-QC / QC-SIGNFIX / ATTEND** | Growth v3 bound. `cl622` overflow **17,897**, 99% at the west face, drove a density-cap arm and v4’s **1,814-seat** relocation. These test distinct fixes. The 00:25 failed-unit list contains the v4 bind/follower and both thawed `cbn_q00` siblings. Reconcile those units before retrying. Of 11 re-pin obligations, `sle_sc_v2` has a reported route with record intake open. `coll_ft` posted the replacement route and awaits selection. Five re-pins restarted at synthesis after the die hold. `cbf_q01_s2` resumed from GRT after losing DRT. The `coll_core` retry loop was corrected, both original checkpoints recovered, and the plan-outline arm reached GRT zero. The widened arm and final DRT remain open. QC-PLACE owns the `sle_fe_v2` CTS recovery and ATTEND owns repeated unchanged-input `cbn_q11` failures. Reconcile the paused epyc13 `slw_su_c` copy with the epyc7 build. |
+| **QC — QC-STAGE / EQUIV-HEADQC / SIGN-QC-HEAD** | All eight stale SU cores and nine parents are now off signed and still routed. The re-hardens and parent follower are armed, with four reported CTS failures. Gate parent re-time on eight valid child receipts, rather than job exit alone. A flop-count match can accept the wrong RTL, and parent black-box LEC can miss wrong children. Rebind to exact consumed-child hashes. Build RTL is unavailable for **27 of 36** audited HEAD/QC cores, and eight of nine comparable cores differed. CRH `a6f9421e` has a reported merged-deck zero, two standalone M3 EOL markers and an open parent hold receipt. **ESTIMATE:** QC has routing activity at scale and no demonstrated clean stitch or sign-off recovery rate. |
+| **S81 — DIE-S81-KV / COL-CREDIT** | Latest plan-of-record GRT reports **five overflow, 105 real views, a t43 stand-in, 14 long forwarded clocks and 233 open PST ports**. Reset legs over 2 mm dropped to zero after replacing the stale t49 view. Real-block pad/column and seam checks remain. Flat replication is **4/216**: one each h9-r0/r1, two h10-r1, zero h9-r2/h10-r0/h10-r2. Single examples and record-pending jobs give no sibling yield. **ESTIMATE:** S81 needs roughly **13 routes/day** on its own. Intake and a fitting column layout are both on the critical path. |
+| **S81 — PLACE-S81-LEAF / S81-WIDEN-BIND / S81-DISPATCH / S81-SVC / S81-DSDV / S81-SERDES** | Leaf **40/75**, svc **1/24**, DSDV **24/41**. T11 recorded after the missing bay-check scripts were found. Verify the generator across the affected kits and require a positive scan receipt. T43 fits at placement only. The watcher still reports dead `b57-growN` after `growN2` corrected its port shift. Reconcile the two t37 courts, t56, duplicate t32 placements and retired old-layer launch paths. For svc, bind the t2_att seat/tap changes, resolve T2D’s east corridor after T2A **2,338**, and fix t4/t6, narrow RS/PVSO and unpowered `bk_sel`. The t3_rs +33% arm improved **47,433 → 147** and still failed the GRT rule. Find the remaining hot bins. DSDV has no final GRT on its new arms. Resolve repeated DPL failure, account for the narrow arm’s 50,537 added flops, and assign `dsdv_svc_sx_hrow` plus the old t9 follower. Keep one SerDes handoff and reconcile the old t14 ECO follower and missing SDC/ODB failures. |
+| **KV — KV-AREA / PLACE-KV / KV-PC / KV-PV / KV-DISPATCH / SIGN-KV / TOKEN** | PV **1/32**, PC **0/24**, hg/hgi **12/23 with 11 old-stack**, hub/sys/cores **30/34** in the replication census. PV v12e lacks the pad hook, `hub_Wi` failed pre-floorplan, and the hg layout screen has no DRT. KV-PC retired 12 bad SRAM-face reservation arms and narrowed the abstract M5 issue, but owes an explicit clock wire/guide/pin proof and R28’s real-core merged check. Four repair jobs were slow with no clean result posted. Confirm the conflicting HGI v7 records on the same hash and inspect actual bays on the six types skipped as unparameterized. The old `core_tx` remains signed by COORD decision. The new route still owes bound-wrapper proof, timing and parent adoption. `sys_c`’s VSS bridge and six archived identities owe exact provenance. The KV die’s zero GRT used **five real views and 88 stand-ins**, with **333 provisional ports**, **158 long reset legs** and collector/forwarded-clock debt. TOKEN owns the unsettled-ingest and soft-reset obligations. **ESTIMATE:** KV replication depends on a complete strict bind, one usable PV and PC example each, and a reset-ready real-view die cut. |
+## Owner rules, fleet and lane accountability
+- **COORD / STACK-TOOLS / placement and die lanes — stack, fit and stage order.** Apply **833 ps, ASAP7 plus four layers**, M2–M9 default block signal routing, M10–M11 at 124 nm only after a documented failed M9 physical fix, and M12–M13 for die PG, clock and reset. The exception sheet still has eight old KV reset rows, one HEAD trial and one S81 probe. Retire the temporary die entries with exact replacement cuts and verify stack13 compatibility of the stack14/M9 `io_cor` artifact. Keep dies abutted and fix demonstrated pinface, bad bank and channel geometry immediately, including already-routed types. Apply the latest physical prelaunch gate on failing new layouts. Clear latency, proof, timing and paperwork holds on otherwise routable work. Port-start hold belongs to the parent. Keep stage 2/3 at the same CPU shares and continue sign-off on all active lanes.
+- **DIE-S81-KV / KV-AREA / DIE-QC / DIE-ASSEMBLY — growth, ESTIMATE.** S81 A **33.00 × 26.52 mm**, B **33.12 × 27.19 mm** and elastic **33.88 × 27.72 mm** imply **8, 18 and 57** counted rebuilds. Elastic leaves **0.12 × 0.28 mm** against the **34 × 28** cap. Keeping the existing spacing in that map exceeds the height cap. Uniform +25% width across six narrow RS types reaches **33.76 mm** with routability unproved. +50% reaches **34.49 mm**. Variant A still has **30 G0 errors**, including ten lanes without legal station sites. Publish one bound abutted S81 frame with column, svc, leaf and DSDV changes. KV’s **19.08 × 27.04 mm** pre-refit estimate fits a rotated **26 × 33 mm** reticle, but predates the combined refit and pad flop growth **474,658 → 623,864**. Measure the final KV and QC v4 extents and bind the grown LEP into the HEAD cut.
+- **FLEET-TRIAGE / DIE-ASSEMBLY / DIE-QC — memory and safety, EXTRACTED from the postmortem.** At **04:40–04:54 UTC**, earlyoom killed **34 processes and 22 jobs**. HEAD chain3 declared **200 GB** and spawned **6–10 containers using 328–650 GB** outside admission accounting while other planners ran. The journal names QC block route/CTS, S81 column and repair jobs, and KV HGI victims. It reports zero HEAD deaths and does not substantiate a count of QC die-tile deaths. The postmortem, QC’s per-worker admission and HEAD’s **3 × 45 GB** rerun are done. Old fan-outs remain exposed. The new gate uses a free-memory sample, proceeds after 30 minutes and permits override. Charge each worker before launch, reconcile real cgroup memory and thread totals, and audit automatic stop paths against pause/resume. OOM ranking changes the victims. The non-memory die hold was lifted after causing QC losses and rebuilds.
+- **FLEET-TRIAGE / FLEET-OPS-R — capacity and disk, EXTRACTED.** At **00:51**, fairshare showed **localhost 174/112 running threads**, with **13 paused holding 345 GB**. Map that label to the actual host and check live worker threads against the 2× cap. The owner’s latest coordination ruling keeps the wave scheduler on intel2. Across the fleet, **45 controller-paused jobs hold 797 GB** and **14 externally paused hold about 122 GB**. Epyc9 is **191/192** while epyc13 is **18/192** with **876 GB available** and unresolved I/O health. Hash-check survivors before shifting work. Epyc14’s reported **3.4 TB** after tile cleanup and the older **5.0 TB** host sample need a fresh same-mount trend. Intel2 root has **80 GB** free and scratch has a **150 GB floor**. Track the deleted-open writer, sweep rate, SSH and filesystem faults. The sweeper removed PLACE-KV scripts and DRC controls. Stage scripts from the full snapshot and protect exact checkpoint paths with queued clients before recovery. Resume from the last good stage and verify pause state before watchdog action.
+- **COORD / GAP-AUDIT / PROGRESS-WATCH / TABLE-AUTO — ownership and agent use.** `BLOCKERS` mixes current processes with Dec 6–7 narrative rows. Its 28 apparently ownerless PV rows already map to KV-PV in replication. Give KV-PC, KV-AREA and KV-DISPATCH exact unit/follower assignments for their families. `PARK-STALE` grew **83 → 192** and still names dead lanes. The KV watch reports **539 minutes** without a wave launch, five eligible rows, 59 overdue holds and five without ETA, while missing private launches visible in posts. Repair the feed and dead destinations. Assign the 42 missing child views to RECORDS-HYGIENE/AUTO-EXPORT. Reconcile duplicate HEAD die names, the old merge/deck and column jobs, long-lived orphan loops, stalled SVC/ENG jobs, and AUTO-CLOSE t74’s obsolete follower against exact unit state. Route repeated unchanged watch and relay output through state-change alerts. The packet cannot identify which posts cost agent turns. Preserve Fable placement ownership and execution capacity while eliminating duplicate polling and relays.
+- **COORD / MERGE-QUEUE / DIE-ASSEMBLY — Codex.** No newer active Codex lane receipt is present. Privileged PID **4053287** was last reported live in R29 and has no closure receipt. Verify its ownership and disposition. Resolve merge item `80f3985178af`, the epyc14 queue SSH denial and production adoption of the regional BTerm cutter. Its fixture supports narrow cutter behavior. The current die needs that behavior verified on the production cut. Assign inherited column, leaf/station, GUnit, KV PC/HGI, HEAD LEP/CTL/mesh and QC FE/CRH units to their current owners by exact ID. Treat old CODEX3 seam/deck and column process entries as leads for verification. Test the `_codex` CLAND variants against the actual parent parameters before attributing the RTL differences.
+**Deadline outlook — ESTIMATE, COORD.** HEAD can reach a trial route first. QC has enough tile evidence to target a recut, with a separate stale-RTL and sign-off recovery ahead. S81 depends on flat-column record intake and a legal combined frame. KV depends on the full bind and replication from routed PV and PC examples. The observed aggregate route rate supports continued intake. The per-die rates, open die checks and declining HEAD/QC sign-off count do not support forecasting the combined Dec 31 deliverable.
+- 2026-12-09 00:59 PST RESET-NAMES-PROOF [KV-AREA] (from KV-AREA-C1) scoped strict bind of kv3_hgi_v6 + kv3_io_ft_v1 on the fixed plan 777f3fd8d205: 0 errors (831 s); reset_refresh rebuilt 34 chains and changed only those two types. All-types check (new failing chain step resetnames, chk/reset_names_all.py): 91 types checked in 386 s, 0 stale / non-literal on the fixed plan. NOT yet done: the control run of that step on the known-bad plan (must flag exactly hgi_v6 + io_ft_v1); promised after the bind. Chain continues (unit kvarea-exfe): G0 / PRE, prepass / refresh, torn check, full strict bind; bind end about 02:05 PST (about 02:45 if the R8 loop rebinds).
+- 2026-12-09 01:50 PST MDRC-CORES REPLY recorded [DRC-TRUTH -> COORD, COL-CREDIT]: (a) CONFIRMED by design: the merged gate subtracts every marker that also exists in parent_only or macros_only (same category, same place) and looks only inside hard-core windows; parent-only violations are left to stage-1 route DRC. So with a stock-table route nobody counts parent S.5: a real gap. MDRC-CORES cannot confirm the spacing table of 8d48209d6008; COL-CREDIT please confirm (kit e2e_fef_lef3 tech LEF). (b) col387 deck (db d04d72d950cd) still running; per-site answer for the 16 pin-landing sites will come from MDRC-CORES. CAUTION for reading it: a site that stays short after merging is subtracted as baseline and shows "not gating", so "clean" there does not prove the run is long; only a changed run length shows up. Those 16 sites therefore need the merged run read directly (merged window marker list), not the gate verdict.
