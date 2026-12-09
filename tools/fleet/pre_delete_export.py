@@ -5,7 +5,7 @@ into ~/.local/state/ot-predelete/records/<sha16>/ and tries to push them to the 
 (3) appends one line to ~/.local/state/ot-predelete/log.jsonl: host, path, routed-DB files + sizes, sign-off shas, INDEX-eligible flag.  Hard cap OT_PREDELETE_CAP_S (60 s) for
 the whole call; never raises; the caller deletes regardless.  The ODB BYTES are not copied (GB; minutes): the log names what was lost.  Test dirs outside /srv are not recorded
 unless OT_PREDELETE_DIR is set."""
-import hashlib, json, os, shutil, socket, subprocess, sys, time
+import hashlib, io, json, os, re, shutil, socket, stat, subprocess, sys, tarfile, time
 
 DB_NAMES = ("5_2_route.odb", "6_final.odb")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,6 +43,71 @@ def _enqueue(so):
         return False
 
 
+EVIDENCE_EXT_TAIL = (".log", ".out", ".err", ".rpt")
+EVIDENCE_WHOLE = (".json", ".mk", ".sdc", ".tcl", ".sh", ".tsv", ".txt", ".md")
+EVIDENCE_NAMES = ("rc", "RC", "KIT_RC", "BIND_RC", "FAIL", "PASS", "VERDICT")
+
+
+def salvage(t, now=None, budget_s=30.0, total_cap=48 << 20, file_cap=24 << 20, tail_bytes=65536, keep_days=14):
+    """FLEET 12-08 (two lost-evidence cases: a bound plan and a failed build swept before anyone read it): save the SMALL evidence of a tree
+    (log tails, verdicts, configs, plan json) as one tar.gz under state_dir()/evidence/<day>/.  A record only: never raises, never stops the
+    delete, never protects the tree.  -> the tar path or None."""
+    try:
+        t = os.path.abspath(t)
+        if not os.path.isdir(t) or (not t.startswith("/srv/") and not os.environ.get("OT_PREDELETE_DIR")):
+            return None
+        t0, picks, n = time.time(), [], 0
+        for dp, dn, fn in os.walk(t):
+            dn[:] = [d for d in dn if d not in (".git", "objects", "obj_dir", "__pycache__", "node_modules")]
+            for f in fn:
+                n += 1
+                p = os.path.join(dp, f)
+                tail = f.endswith(EVIDENCE_EXT_TAIL)
+                if not (tail or f in EVIDENCE_NAMES or f.endswith(EVIDENCE_WHOLE)):
+                    continue
+                try:
+                    st = os.lstat(p)
+                except OSError:
+                    continue
+                if not stat.S_ISREG(st.st_mode) or (not tail and st.st_size > file_cap):
+                    continue
+                # verdicts and plans first, then the newest files
+                rank = 0 if (f in EVIDENCE_NAMES or re.search(r"(?i)plan|verdict|ready|status|signoff|asbuilt|config\.mk", f)) else 1
+                picks.append((rank, len(os.path.relpath(p, t).split(os.sep)), -st.st_mtime, p, tail, st.st_size))
+            if n > 200000 or time.time() - t0 > budget_s:
+                break
+        if not picks:
+            return None
+        day = time.strftime("%Y-%m-%d", time.localtime(now))
+        root = os.path.join(state_dir(), "evidence")
+        os.makedirs(os.path.join(root, day), exist_ok=True)
+        out = os.path.join(root, day, "%s-%s.tar.gz" % (time.strftime("%H%M%S"), re.sub(r"[^A-Za-z0-9_.-]+", "_", t)[-150:]))
+        used = 0
+        with tarfile.open(out, "w:gz", compresslevel=6) as tf:
+            for _r, _d, _m, p, tail, size in sorted(picks):
+                take = min(size, tail_bytes) if tail else size
+                if used + take > total_cap or time.time() - t0 > budget_s:
+                    continue
+                try:
+                    with open(p, "rb") as fh:
+                        if tail and size > tail_bytes:
+                            fh.seek(size - tail_bytes)
+                        raw = fh.read(take)
+                except OSError:
+                    continue
+                ti = tarfile.TarInfo(os.path.relpath(p, t))
+                ti.size, ti.mtime = len(raw), int(-_m)
+                tf.addfile(ti, io.BytesIO(raw))
+                used += len(raw)
+        cut = time.strftime("%Y-%m-%d", time.localtime((now or time.time()) - keep_days * 86400))
+        for d in os.listdir(root):
+            if re.fullmatch(r"\d{4}-\d\d-\d\d", d) and d < cut:
+                shutil.rmtree(os.path.join(root, d), ignore_errors=True)
+        return out
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def record(t, now=None):
     """-> the log row written, or None (nothing to record).  Never raises."""
     t0 = time.time()
@@ -52,6 +117,7 @@ def record(t, now=None):
             return None
         if not os.path.isdir(t):
             return None
+        salvage(t, now)
         dbs, sos = scan(t)
         if not dbs and not sos:
             return None
