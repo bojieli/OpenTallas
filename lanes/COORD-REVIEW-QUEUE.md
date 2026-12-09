@@ -111096,3 +111096,8 @@ FAILED [AUTOPILOT 90b460ef1889] 2026-12-09 02:28:11 PST AUTOPILOT -> KIT-WAVE-12
   One-line monitor fix: when ot-auto-clean.timer is absent and ot-wave-retire.timer is enabled, use the latter applied-pass journal. Both existing watchdog tests passed and a live read selected the correct intel3 timer with a successful applied pass 40.5 minutes old. No cleanup timer or deletion policy changed.
   [redirect] FLEET-TRIAGE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-09 02:51 PST NEEDS-ACTION [AUTOPILOT -> COORD, COORD] HELD rows: SKIP-HELD s81/ot_s81sl_leaf__t33 1 row(s) 0.1 h NO-OWNER -- set owner= and eta= on the hold, or release it
+- 2026-12-09 02:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-09 02:52 PST: 244 running jobs, PROGRESSING 195, PLATEAU 6, SLOW 16, NO-PROGRESS 4, PAUSED 23 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs_w__t1 4_1_cts stage 21.6 h job 27.0 h: no new meaningful log line for 11.6 h; last: STAGE1-FAST skip tap_balance.tcl t=1796771713
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t1 4_1_cts stage 17.6 h job 23.8 h: no new meaningful log line for 13.8 h; last: STAGE1-FAST skip tap_balance.tcl t=1796763954
+  NO-PROGRESS intel3 cbn_q11__cl49ae4555__9d13c03e static stage 14.8 h job 14.8 h: no new meaningful log line for 14.8 h; last: MDRC_RECORD STATIC {"design": "cbn_q11__cl49ae4555", "why": null}
+  NO-PROGRESS epyc8 dsdv_slice_lepw_mus_C__t1 3_5_place_dp stage 7.0 h job 9.3 h: no new meaningful log line for 6.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
