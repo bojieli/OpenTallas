@@ -108916,3 +108916,4 @@ NOT DONE / RISK: hub move lengthens the S leafdn chains (2 hops): legs over 405 
 - 2026-12-08 18:20 PST [PLACE-S81-LEAF watch] a37-court[bind  ] a37-court14[bind  ] d56-court[bind  ] LIVE
 - 12-08 18:21 PST [S81-DSDV probe] PROBE ctl9 KX=1 KY=1 maxl=M9 strip=0 rc=0 :: Total        256836264       50004218           19.47%            44 / 36 / 253572
 - 2026-12-08 18:21 PST DIED [DIE-S81-KV] ot-run oth-ubuntu-3869014-1796781478 on tolerant-swine: rc=143 after 1439 s, ended 18:21:52, log /srv/opentallas-scratch2/claude/DIE-S81-KV/s81bind.otrun.log, cmd: --mem 104 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/DIE-S81-KV/v5-eligible-pull-1208/assembly-diagnostic -- env OT_BI | class=BIND-FAIL cause=EMIT 0/403 types (types, 0 s)
+- 2026-12-08 18:22 PST HOST-DOWN epyc8 since 12-09 02:20 UTC: Timeout, server 185.8.107.160 not responding.
