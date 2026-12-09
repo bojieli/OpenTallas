@@ -108927,3 +108927,11 @@ FAILED [AUTOPILOT e9ba4e271bee] 2026-12-08 18:22:51 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 18:24 PST HOST-UP epyc8 after 3 min
 - 2026-12-08 18:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-DISPATCH on epyc7 wrote 45 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
 - 2026-12-08 18:24 PST DIED [DIE-S1-OTHERS] ot-run oth-ubuntu-390389-1796782155 on loved-redfish: rc=1 after 924 s, ended 02:24:34, log /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/cntkit2.otrun.log, cmd: --mem 90 --threads 8 --priority die --no-spill --hosts epyc14 --dir /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/cnt -- bash /srv/opentalla | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./kit2/kit.log: clock_bay_legal.LegalError: OT_CLOCK_BAY_LEGAL: 44 clock cells without a legal | evidence=./kit2/kit.log: if BAY_COLUMNS else None, blocked=[r[1:] for r in DIE_CELLS]) ./kit2/kit.log: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ./kit2/kit.log: File "/srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headcnt_kit/rt/tools/die_plan/clock_bay_legal.py", line 383, in legalize ./k
+# UNIT-FAIL 2026-12-08 18:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ac2-lepwest-finish-retry-1208.service,qcplace-then-cbn.service,qcsignfix-cbx94-v2e-visual-1208.service,s81-eng-e-crcmat-native-synth-1208.service,s81-t28-reviewed-capture-cts-1208.service,s81-t37-reviewed-native-corridor-place-1208.service,s81-t5-legal-segment-grt-1208.service,s81-v5-source-assembly-diagnostic-1208.service,s81-v5-t36-reviewed-two-net-route-1208.service
+epyc7: ok
+epyc8: oth-ubuntu-3869014-1796781478.scope,explorer2-refresh.service,kv-li-timebase-source-representative.service,kvc5-recovered-native-examples.service,kvc6-native-examples-station-complete.service,kvc6-native-family-recovered-examples.service,s81-v5-exact-full-bind-1208.service
+epyc9: s81-leaf-t37-branch-dpl-1208.service
+epyc10: ok
+epyc13: ok
+epyc14: ok
