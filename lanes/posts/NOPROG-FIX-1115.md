@@ -2702,3 +2702,5 @@
   NO-PROGRESS intel3 qfd_tile_nk_a0c__bfa23d1f macros_only_3 stage 10.8 h job 10.8 h: no new meaningful log line for 8.5 h; last: "space" in: beol.lydrc:141
   NO-PROGRESS intel3 cbn_q01__clab6e67f2__bedb9975 static stage 10.8 h job 10.8 h: no new meaningful log line for 10.8 h; last: MDRC_RECORD STATIC {"design": "cbn_q01__clab6e67f2", "why": null}
   NO-PROGRESS intel3 cbf_q00__cl1b5a6458__61d58a29 static stage 10.8 h job 10.8 h: no new meaningful log line for 10.8 h; last: MDRC_RECORD STATIC {"design": "cbf_q00__cl1b5a6458", "why": null}
+- 2026-12-08 23:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-08 23:52 PST: 264 running jobs, PROGRESSING 180, PLATEAU 6, SLOW 14, NO-PROGRESS 1, PAUSED 63 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS intel3 cbf_q11__de788517 static stage 12.3 h job 12.3 h: no new meaningful log line for 12.3 h; last: MDRC_RECORD STATIC {"design": "qfd_qc_cb_f_q11", "why": null}
