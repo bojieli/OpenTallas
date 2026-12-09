@@ -597,7 +597,8 @@ def stage1_finish(kit, started, receipt, done, run=subprocess.call):
         if len(bases) != 1 or not (kit / "signoff.py").is_file():
             return done(3, "ROUTE_MISSING", "stage 1: no unique routed 6_final.odb and staged signoff tool")
         so = kit / ("stage1_autopilot_" + str(time.time_ns()))
-        code = run([sys.executable, str(kit / "signoff.py"), "stage1", "--base", str(bases[0]), "--kit", str(kit), "--out", str(so)])
+        code = run([sys.executable, str(kit / "signoff.py"), "stage1", "--base", str(bases[0]), "--kit", str(kit), "--out", str(so)],
+                   env=dict(os.environ, SIGNOFF_DOCKER=os.environ.get("SIGNOFF_DOCKER", "docker")))
         receipt["stage1_exit"] = code
         recs = [so / "signoff.json"]
         if not recs[0].is_file():
