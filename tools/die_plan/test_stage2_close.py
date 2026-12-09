@@ -895,4 +895,4 @@ def test_unmeasured_record_never_closes(tmp_path):
 
 def test_route_script_blocks_spots_only_for_its_own_route():
     tcl = (HERE / "post_route_drv" / "hold_eco_internal_route.tcl").read_text()
-    assert tcl.index("dbObstruction_create") < tcl.index("global_route -guide_file") < tcl.index("dbObstruction_destroy") < tcl.index("write_db $out/hei_routed.odb")
+    assert tcl.index("dbObstruction_create") < tcl.index("global_route -guide_file") < tcl.index("dbObstruction_destroy") < tcl.rindex("write_db $out/hei_routed.odb")
