@@ -79,6 +79,16 @@ def test_one_direction_starved_from_the_layer_table_alone():
     assert R.cong_axis({"M2": 5, "M3": 5}) == (None, 0.5)
 
 
+def test_m9_or_higher_keeps_congestion_class_and_suggests_geometry():
+    for top in ("M9", "M11"):
+        over = R.cong_classify(f(bins=bins(150, 200, 350, 800), max_layer=top))
+        vertical = R.cong_classify(dict(total=1500, layers={"M3": 1500}, max_layer=top))
+        assert (over["class"], over["fix"], over["gen_env"]) == ("OVER-MACRO", "widen-channel", {})
+        assert (vertical["class"], vertical["fix"], vertical["gen_env"]) == ("V-STARVED", "grow-width", {})
+        assert f"routing already reaches {top}" in over["evidence"]
+    assert R.cong_classify(dict(total=1500, layers={"M3": 1500}, max_layer="M8"))["fix"] == "m9-grant"
+
+
 def test_detail_route_far_above_global_overflow_is_packed_cells():
     c = R.cong_classify(dict(total=1294, drt0=496959, die=DIE, bins=bins(450, 590, 510, 660)))           # cl19
     assert c["class"] == "LOCAL-DENSITY"
@@ -166,6 +176,10 @@ def test_next_iteration_table_and_wave_env(tmp_path):
     cfg = {"dies": {"kv": {"auto_cong_m9": True}, "s81": {}}}
     assert KW.cong_fix_apply(cfg, "s81", {"reason": line}, {}) == ("OVER-MACRO", [], {})      # no die clock guide in the plan: gen would refuse the grant
     assert KW.cong_fix_env({"reason": line}) == ("OVER-MACRO", {"OT_GEN_M9_GRANT": "1"})
+    assert KW.cong_fix_env({"reason": "cong_class=OVER-MACRO"}) == ("OVER-MACRO", {"OT_GEN_M9_GRANT": "1"})
+    assert KW.cong_fix_env({"reason": "cong_class=V-STARVED fix=grow-width;"}) == ("V-STARVED", {})
+    m9_line = line.replace("fix=m9-grant", "fix=widen-channel")
+    assert KW.cong_fix_apply(cfg, "kv", {"reason": m9_line}, {"OT_X": "1"}) == ("OVER-MACRO", [], {"OT_X": "1"})
     assert KW.cong_fix_apply(cfg, "kv", {"q_reason": line}, {"OT_X": "1"}) == ("OVER-MACRO", ["OT_GEN_M9_GRANT"], {"OT_X": "1", "OT_GEN_M9_GRANT": "1"})
     assert KW.cong_fix_apply(cfg, "kv", {"reason": line}, {"OT_GEN_M9_GRANT": "0"})[1:] == ([], {"OT_GEN_M9_GRANT": "0"})        # the row's own env wins
     assert KW.cong_fix_apply({"dies": {"kv": {"auto_cong_fix": False}}}, "kv", {"reason": line}, {}) == (None, [], {})

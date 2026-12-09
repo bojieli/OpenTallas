@@ -19753,11 +19753,11 @@ def launch(AP, cfg, st, die, r, hub, delay_s=0.0):
 # next attempt of that row launches with the class's gen env (OVER-MACRO -> OT_GEN_M9_GRANT=1, only on a die with option auto_cong_m9 true = its plan
 # carries layer_budget.type_m9_grant.guide: gen then writes the die's M9 PG / clock / reset tracks as obstructions; LOCAL-DENSITY -> OT_GPL_SPARSE_UTIL=0); a class whose fix is geometry (CHANNEL, PIN-FACE, DIE-WIDE) has no env:
 # the row stays with its lane (NEXT-ITERATION.tsv names the class and fix).  item_env wins; die option auto_cong_fix false turns it off.
-CONG_CLASS_RE = re.compile(r"\bcong_class=([A-Z][A-Z-]+)")
+CONG_CLASS_RE = re.compile(r"\bcong_class=([A-Z][A-Z-]+)(?:\s+fix=([a-z][a-z0-9-]*))?")
 
 
 def cong_fix_env(rec):
-    """-> (class or None, {OT_*: value}) for the last attempt's overflow stop"""
+    """Return the last attempt's congestion class and any environment matching its reported fix."""
     m = CONG_CLASS_RE.search(" ".join(str(rec.get(k) or "") for k in ("q_reason", "reason"))) if isinstance(rec, dict) else None
     if not m:
         return None, {}
@@ -19766,7 +19766,10 @@ def cong_fix_env(rec):
         if cf not in sys.path:
             sys.path.insert(0, cf)
         import failfast_rules
-        return m[1], dict((failfast_rules.CONG_FIX.get(m[1]) or {}).get("gen_env") or {})
+        fix = failfast_rules.CONG_FIX.get(m[1]) or {}
+        if m[2] is not None and m[2] != fix.get("fix"):
+            return m[1], {}
+        return m[1], dict(fix.get("gen_env") or {})
     except Exception:      # noqa: BLE001  (an unreadable table never blocks a launch)
         return m[1], {}
 

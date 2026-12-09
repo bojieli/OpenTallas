@@ -694,6 +694,11 @@ CONG_FIX = {
     "UNLOCATED": {"fix": "none", "gen_env": {}},
     "NOT-CONGESTED": {"fix": "none", "gen_env": {}},
 }
+CONG_AFTER_M9 = {
+    "OVER-MACRO": {"fix": "widen-channel", "gen_env": {},
+                   "plan_row": "widen channels at the obstructing macro and move the highest-demand crossings toward them"},
+    "V-STARVED": {"fix": "grow-width", "gen_env": {}, "plan_row": "grow the outline in WIDTH (x) only"},
+}
 CONG_STARVED_FREE = 3          # a macro that leaves at most this many routing layers over itself starves the wires crossing it (pv pair: M6-M8)
 CONG_DRT0_MASS = 300000        # iteration-0 violations: the fleet SMELL rule (col_h9_r1 routed to 5 from 165140, cbf_q11 to 0 from 33571)
 CONG_DRT_LATE = 10000          # violations still open after CONG_DRT_LATE_ITERS iterations
@@ -798,6 +803,7 @@ def cong_classify(f):
     hv = f.get("hv") or {}
     pack = f.get("pack") or {}
     drt0 = f.get("drt0")
+    top = int((f.get("max_layer") or "M8")[1:])
     ev, out = [], {"schema": "opentallas.cong_class.v1", "total": total}
     if layers:
         ev.append("layers " + " ".join("%s:%d" % kv for kv in sorted(layers.items(), key=lambda kv: int(kv[0][1:]))))
@@ -811,6 +817,9 @@ def cong_classify(f):
 
     def done(cls, **kw):
         fx = CONG_FIX[cls]
+        if top >= 9 and cls in CONG_AFTER_M9:
+            ev.append("routing already reaches M%d; adjust geometry within the existing layer budget" % top)
+            fx = CONG_AFTER_M9[cls]
         out.update({"class": cls, "fix": fx["fix"], "gen_env": dict(fx["gen_env"]), "evidence": "; ".join(ev)}, **kw)
         for k in ("config", "plan_row"):
             if fx.get(k):
@@ -869,7 +878,6 @@ def cong_classify(f):
     ev.append("report share over macros %d%% channels %d%% pin faces %d%% open %d%%%s; hot 43 um bins %d%% of the die; macros %d%% of the die"
               % (100 * shares["macro"], 100 * shares["channel"], 100 * shares["face"], 100 * shares["open"],
                  " (report at its marker cap: lower bound)" if f.get("capped") else "", 100 * spread, 100 * marea))
-    top = int((f.get("max_layer") or "M8")[1:])
     over = shares["macro"] >= 0.4 or (shares["macro"] + shares["channel"] >= 0.6 and shares["macro"] >= shares["channel"])
     free = None
     if over:
