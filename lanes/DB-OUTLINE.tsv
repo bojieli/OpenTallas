@@ -1251,3 +1251,4 @@ ba4d2f172ffb3dd9e5bc14530510e18f77e4575ea4e42da233000e8dad4d48ad	172.8	699.84	ag
 11be0f4613aee59a90478678ea8898cb3b092e68351c017c7ac5894b2e222404	777.6	518.4	epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/native59_1208070030/gen/native59/run/results/asap7/dp_native59/base/6_final.def
 6a62b7ce6ace54be037d59d5c19017306382052c83957f051353c36e277794e9	656.64	570.24	ODB die area (pins-only scan, RECORDS-HYGIENE)
 af7d64cb7beab5f2714236e58247fbf9883affc4307803d4529a2363a34e89bd	717.12	1036.8	ODB die area (pins-only scan, RECORDS-HYGIENE)
+d04d72d950cd2b9167db7a2ed959a48a309d9e4fd44e363e5a7156c70fc097cd	1442.88	1226.88	COL-CREDIT pins-only scan of the database (die_um), COL-CREDIT/pinscan387/ps.out
