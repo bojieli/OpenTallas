@@ -35,6 +35,12 @@ if {[info exists ::env(OT_HEI_MAX_LAYER)] && $::env(OT_HEI_MAX_LAYER) ne ""} {
   if {$cap < $hei_best} { set hei_top [[$tech findRoutingLayer $cap] getName] }
   puts "OT_HEI_ROUTE ceiling $hei_top (kit MAX_ROUTING_LAYER $::env(OT_HEI_MAX_LAYER))"
 }
+# OT_HEI_FORCE_TOP (AUTO-CLOSE2 12-08): reroute under a lower ceiling than the kept wires' guides imply, e.g. one HEAD net that sits in a
+# reserved die spot on M9: the other nets keep their wires, the selected ones are routed up to this layer only
+if {[info exists ::env(OT_HEI_FORCE_TOP)] && $::env(OT_HEI_FORCE_TOP) ne ""} {
+  set hei_top $::env(OT_HEI_FORCE_TOP)
+  puts "OT_HEI_ROUTE ceiling forced to $hei_top (OT_HEI_FORCE_TOP)"
+}
 set_routing_layers -signal M2-$hei_top -clock M2-$hei_top
 set_global_routing_layer_adjustment M2-$hei_top 0.25
 set out $::env(OT_HEI_OUT)

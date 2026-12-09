@@ -121,8 +121,10 @@ def internal_hold_measurement(rec):
         complete = c.get("schema") == "opentallas.internal_ff_hold.v1" and c.get("complete") is True
         w, n = _num(c.get("wns_ps")), _num(c.get("violators"))
         source = c.get("source") or "typed internal hold summary"
+    # a worst slack that prints as -0.00 ps is below the 0.01 ps resolution of the census (lep_west 12-08: two reg-to-reg ends, core_n 2,
+    # core_wns -0.00): n > 0 with w == 0 is a complete census, not an ambiguous one.  n > 0 with a positive w stays ambiguous.
     valid = (complete and w is not None and n is not None and n >= 0 and n.is_integer()
-             and ((n == 0 and w >= 0) or (n > 0 and w < 0)))
+             and ((n == 0 and w >= 0) or (n > 0 and w <= 0)))
     return dict(schema="opentallas.internal_ff_hold.v1", complete=bool(valid),
                 wns_ps=w if valid else None, violators=int(n) if valid else None,
                 source=source, reason=None if valid else "missing or ambiguous complete internal FF measurement")
