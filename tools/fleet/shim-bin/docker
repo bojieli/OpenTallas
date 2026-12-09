@@ -1,0 +1,5 @@
+#!/bin/bash
+# FLEET 12-09: the ot-heavy docker shim of THIS rt version.  The root-installed copy /usr/local/lib/ot-heavy/bin/docker is frozen at install time, so
+# gate and fix changes to ot-heavy-docker never reached running hosts (live fan-out test 12-09: 6 containers of one unit all started).  ot-heavy puts this
+# directory first on PATH when it exists.
+exec "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../ot-heavy-docker" "$@"

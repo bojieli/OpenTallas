@@ -408,7 +408,8 @@ while :; do
     if [ "${OT_VL_JCAP:-1}" != 0 ] && [ -x /usr/local/bin/ot-vl-jcap ]; then
       _jc=$(timeout 20 /usr/local/bin/ot-vl-jcap --env "$MEM" -- "$@") && eval "$_jc"; unset _jc
     fi
-    [ -x /usr/local/lib/ot-heavy/bin/docker ] && export PATH="/usr/local/lib/ot-heavy/bin:$PATH"
+    _shim="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/shim-bin"       # FLEET 12-09: this rt version's own shim (updates reach hosts without root), else the installed copy
+    if [ -x "$_shim/docker" ]; then export PATH="$_shim:$PATH"; elif [ -x /usr/local/lib/ot-heavy/bin/docker ]; then export PATH="/usr/local/lib/ot-heavy/bin:$PATH"; fi; unset _shim
     # EXIT_REPORT_1022 (v17 TOKc-ADM): ot-heavy-exit runs the command inside the scope and, on a non-zero exit, reports
     # EARLYOOM (host-level earlyoom kill of one of the job's processes) or MEMCG-OOM instead of a bare 143 / exit 2
     _OTX=(); if [ "${OT_HEAVY_EXIT_REPORT:-1}" != 0 ] && [ -x /usr/local/lib/ot-heavy/ot-heavy-exit ]; then _OTX=(/usr/local/lib/ot-heavy/ot-heavy-exit "$UNIT"); fi
