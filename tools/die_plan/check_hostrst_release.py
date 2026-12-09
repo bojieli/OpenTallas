@@ -22,6 +22,22 @@ import rows_kv_hostrst_stages as R  # noqa: E402
 import spine_relays as SR  # noqa: E402
 
 
+STEP_GATE = "u_control__service_ready"          # the controller accepts no step
+PEER_GATE = "u_ctrl__local_service_ready"       # this die does not advertise ready to the die that starts steps
+
+
+def parent_gates(text):
+    """{core port: settle cycles} of the kvhw_settle cells of a generated hub_Wi parent that are cleared by die_rst_n and
+    whose output drives that port"""
+    out = {}
+    for n, rst, q in re.findall(r"kvhw_settle #\(\.N\((\d+)\)\) \S+ \(\.clk\([^)]*\), \.arst_n\(([^)]*)\), \.d\([^)]*\), \.q\((\w+)\)\);", text):
+        if "die_rst_n" in rst:
+            for port in re.findall(r"\.(\w+)\(%s\)" % q, text):
+                if port != "q":
+                    out[port] = int(n)
+    return out
+
+
 def sink_stages(ab, tn, signal):
     pin = "host.hbm_rst_n" if signal == "hbm" else "host.die_rst_n"
     for x in (ab or {}).get("reset_spines", []):
@@ -90,7 +106,11 @@ def main(argv=None):
     ap.add_argument("plan"), ap.add_argument("--asbuilt"), ap.add_argument("--bind-rtl"), ap.add_argument("--report")
     ap.add_argument("--t-die-settle", type=int, default=4), ap.add_argument("--t-hbm-go", type=int, default=160)
     ap.add_argument("--guard", type=int, default=8)
+    ap.add_argument("--parent-sv", help="generated hub_Wi parent: T_SETTLE is taken from its settle gate and the peer gate is checked")
     a = ap.parse_args(argv)
+    gates = parent_gates(Path(a.parent_sv).read_text()) if a.parent_sv else None
+    if gates is not None:
+        a.t_die_settle = max(4, gates.get(STEP_GATE, 0))
     raw = json.loads(Path(a.plan).read_text())
     ab = json.loads(Path(a.asbuilt).read_text()) if a.asbuilt else None
     rows, need = check(raw, ab, a.t_die_settle, a.t_hbm_go, a.guard)
@@ -112,6 +132,12 @@ def main(argv=None):
             print(f"INFO lane-delivered {sig}_rst_n: {len(L)} partitions, arrival {min(L.values())}..{max(L.values())} cycles "
                   f"({min(L, key=L.get)} .. {max(L, key=L.get)})")
     print("NEED", json.dumps(need), "have", json.dumps(dict(T_SETTLE=a.t_die_settle, T_HBM_GO=a.t_hbm_go)))
+    if gates is not None:
+        for name, port in (("STEP-GATE", STEP_GATE), ("PEER-GATE", PEER_GATE)):
+            n = gates.get(port, 0)
+            ok = n >= need["T_SETTLE"]
+            bad += not ok
+            print(f"{'PASS' if ok else 'FAIL'} {name} {port}: settle {n} cycles, need {need['T_SETTLE']}" + ("" if n else " (NOT GATED)"))
     if a.report:
         Path(a.report).write_text(json.dumps(dict(rows=rows, need=need, negative=bad,
                                                    lanes={f"{s}:{p}": c for (s, p), c in sorted(lanes.items())}), indent=1) + "\n")

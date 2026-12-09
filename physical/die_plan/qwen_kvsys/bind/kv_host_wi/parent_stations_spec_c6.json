@@ -1,0 +1,401 @@
+{
+ "schema": "kv-hubwi.parent_stations_spec.v1",
+ "note": "KV-HR-DEEPCLK 11-24, COORD ruling 03:1x (pre-approved cycles): +1 station per bundle on hr core boundary paths under the 150 ps wire+margin budget (per-path census bnd.py on signed hr libs, early-tap credit); lockup latches on the ingest / order inputs with a setup arc <= 227 ps (residual clock skew fallback). Ready / reset ports are never stationed (ingest d_rdy, prompt host_rst_n excluded). KVT-HUBWI 12-01: fifo_pipes on the hx read / ox write handshakes (zero-wire TT floors -281 / -232), reset_relay on the prompt reset outputs. Lockup latches removed (half-cycle setup paths); input_station on prompt execution_active; ox read stage. Die-leg stations: phy_adp tx_flit / tx_v +3 (macro to the FDI port, 1.4 mm) and guard physical_faults +2 (die landing to guard, 2 mm). KV-RTL 12-08 (opt-in spec, not the default): credit / valid-only channels on the long core boundary bundles and deeper FIFO-port chains. | C6 12-08: die-settle gates on the step acceptance and on this die's ready advertisement",
+ "stations": [
+  {
+   "inst": "host__qkd_hr_core_guard",
+   "prefixes": [
+    "u_native__request_",
+    "u_native__result_cr",
+    "u_native__cancel_released"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_core_peer",
+   "prefixes": [
+    "u_peer_codec__cancel_release_",
+    "u_coordinator__dispatch",
+    "u_coordinator__token_grant_",
+    "u_coordinator__allocated_",
+    "u_coordinator__fault",
+    "u_coordinator__identity_fault"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_core_queue",
+   "prefixes": [
+    "u_marker_consumer__certificate_",
+    "u_bootbarrier__out_"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_cdc_pc",
+   "prefixes": [
+    "u_rx__o_"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_core_tx",
+   "prefixes": [
+    "u_ctrl__cancel_valid",
+    "u_ctrl__cancel_tag",
+    "u_ctrl__cancel_generation"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_0",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_1",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_2",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_3",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_4",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_5",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_6",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_phy_adp_7",
+   "prefixes": [
+    "tx_flit",
+    "tx_v"
+   ],
+   "stages": 3
+  }
+ ],
+ "latches": [],
+ "fifo_pipes": [
+  {
+   "inst": "host__qkd_hr_cdc_hi",
+   "prefix": "u_hx__",
+   "side": "read",
+   "precompute": {
+    "net": "\\g_mu.u_rank.g_mu.u_qm.bad_native "
+   },
+   "quiet": [
+    "_1926_"
+   ],
+   "stages": 4
+  },
+  {
+   "inst": "host__qkd_hr_cdc_ci",
+   "prefix": "u_ox__",
+   "side": "write",
+   "quiet": [
+    "_1979_"
+   ],
+   "ready": "\\g_mu.u_rank.g_mu.u_qm.e_wrdy ",
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_cdc_ci",
+   "prefix": "u_ox__",
+   "side": "read",
+   "stages": 3,
+   "quiet": [
+    "_1939_"
+   ]
+  },
+  {
+   "inst": "host__qkd_hr_cdc_ci",
+   "prefix": "u_rx__",
+   "side": "read",
+   "stages": 3,
+   "quiet": [
+    "_1934_"
+   ]
+  }
+ ],
+ "reset_relays": [
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__host_rst_n",
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__link_rst_n",
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__hbm_rst_n",
+   "stages": 3
+  },
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__die_rst_n",
+   "stages": 3,
+   "follow": [
+    {
+     "inst": "host__qkd_hr_core_prompt",
+     "port": "u_control__boot_go"
+    }
+   ]
+  }
+ ],
+ "input_stations": [
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "ports": [
+    "u_program__execution_active"
+   ],
+   "stages": 1
+  },
+  {
+   "inst": "host__qkd_hr_core_guard",
+   "ports": [
+    "u_guard__physical_faults"
+   ],
+   "stages": 2
+  }
+ ],
+ "channels": [
+  {
+   "name": "q_ing",
+   "inst": "host__qkd_hr_core_queue",
+   "side": "out",
+   "v": "u_queue__out_v",
+   "d": [
+    "u_queue__out_d"
+   ],
+   "rst": "u_queue__rst_n",
+   "stages": 2,
+   "cr": "u_queue__out_cr"
+  },
+  {
+   "name": "pad_cdc",
+   "inst": "host__qkd_hr_phy_pad",
+   "side": "out",
+   "v": "out_v",
+   "d": [
+    "out_d"
+   ],
+   "rst": "rst_n",
+   "stages": 1,
+   "cr": "out_cr"
+  },
+  {
+   "name": "rx_ctrl",
+   "inst": "host__qkd_hr_core_rx",
+   "side": "out",
+   "v": "ctrl_v",
+   "d": [
+    "ctrl_d"
+   ],
+   "rst": "rst_n",
+   "stages": 1,
+   "cr": "ctrl_cr"
+  },
+  {
+   "name": "rx_host",
+   "inst": "host__qkd_hr_core_rx",
+   "side": "out",
+   "v": "host_v",
+   "d": [
+    "host_d"
+   ],
+   "rst": "rst_n",
+   "stages": 1,
+   "cr": "host_cr"
+  },
+  {
+   "name": "peer_prx",
+   "inst": "host__qkd_hr_core_peer",
+   "side": "out",
+   "v": "u_peer__normal_rx_v",
+   "d": [
+    "u_peer__normal_rx_d"
+   ],
+   "rst": "u_peer__rst_n",
+   "stages": 1,
+   "cr": "u_peer__normal_rx_cr"
+  },
+  {
+   "name": "pc_tx",
+   "inst": "host__qkd_hr_cdc_pc",
+   "side": "out",
+   "v": "u_tx__o_v",
+   "d": [
+    "u_tx__o_d"
+   ],
+   "rst": "u_tx__rrst_n",
+   "stages": 2,
+   "cr": "u_tx__o_cr"
+  },
+  {
+   "name": "adp_pad",
+   "inst": "host__qkd_hr_phy_pad",
+   "side": "in",
+   "v": "in_v",
+   "d": [
+    "in_d"
+   ],
+   "rst": "rst_n",
+   "stages": 1,
+   "cr": "in_cr"
+  },
+  {
+   "name": "ing_qm",
+   "inst": "host__qkd_hr_cdc_ch",
+   "side": "out",
+   "v": "u_ing__o_v",
+   "d": [
+    "u_ing__o_d"
+   ],
+   "rst": "u_ing__rrst_n",
+   "stages": 3,
+   "cr": "u_ing__o_cr",
+   "quiet": [
+    {
+     "assign": "_1967_",
+     "net": "\\g_mu.u_rank.g_mu.qm_v "
+    }
+   ]
+  },
+  {
+   "name": "fence_done",
+   "inst": "host__qkd_hr_cdc_ch",
+   "side": "in",
+   "v": "u_done__i_v",
+   "d": [
+    "u_done__i_d"
+   ],
+   "rst": "u_done__wrst_n",
+   "stages": 2,
+   "cr": "u_done__i_cr"
+  },
+  {
+   "name": "done_tx",
+   "inst": "host__qkd_hr_cdc_ch",
+   "side": "out",
+   "v": "u_done__o_v",
+   "d": [
+    "u_done__o_d"
+   ],
+   "rst": "u_done__rrst_n",
+   "stages": 3,
+   "cr": "u_done__o_cr"
+  },
+  {
+   "name": "ingest_rd",
+   "inst": "host__qkd_hr_ingest_eng",
+   "side": "in",
+   "v": "rd_v",
+   "d": [
+    "rd_data"
+   ],
+   "rst": "rst_n",
+   "stages": 3,
+   "quiet": [
+    {
+     "assign": "_1978_",
+     "net": "\\g_mu.u_rank.g_mu.u_qm.e_rdv "
+    }
+   ]
+  },
+  {
+   "name": "hx_wr",
+   "inst": "host__qkd_hr_cdc_hi",
+   "side": "in",
+   "v": "u_hx__wr",
+   "d": [
+    "u_hx__wdata"
+   ],
+   "rst": "u_hx__wrst_n",
+   "stages": 2,
+   "quiet": [
+    {
+     "assign": "_1968_",
+     "net": "\\g_mu.u_rank.g_mu.u_qm.hv_q "
+    }
+   ]
+  },
+  {
+   "name": "cx_wr",
+   "inst": "host__qkd_hr_cdc_hi",
+   "side": "in",
+   "v": "u_cx__wr",
+   "d": [
+    "u_cx__wdata"
+   ],
+   "rst": "u_cx__wrst_n",
+   "stages": 2,
+   "quiet": [
+    {
+     "assign": "_1980_",
+     "net": "\\g_mu.u_rank.g_mu.u_qm.cx_wr "
+    }
+   ]
+  }
+ ],
+ "settle_gates": [
+  {
+   "inst": "host__qkd_hr_core_prompt",
+   "port": "u_control__service_ready",
+   "cycles": 128,
+   "reset": {
+    "inst": "host__qkd_hr_core_prompt",
+    "port": "u_control__die_rst_n"
+   }
+  },
+  {
+   "inst": "host__qkd_hr_core_tx",
+   "port": "u_ctrl__local_service_ready",
+   "cycles": 128,
+   "reset": {
+    "inst": "host__qkd_hr_core_prompt",
+    "port": "u_control__die_rst_n"
+   }
+  }
+ ]
+}
