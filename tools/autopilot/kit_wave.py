@@ -13236,6 +13236,7 @@ def _run_item(spec_path, resume_reviewed=False, prepared=None, *, active_work):
 
     def fail(stage, txt, evidence=""):
         recorded = strip_admission(txt)
+        print(f"KW_FAIL {stage}: " + " ".join((recorded or "").split())[:600], flush=True)    # a refusal was only in result.json: 37 h9_r1 starts failed with an empty log
         res.update(stage=stage, verdict="FAIL", tail=recorded[-3000:], errors=error_lines(recorded), evidence=evidence or f"{G}:{W}")
         (out / "result.json").write_text(json.dumps(res, indent=1))
         return 1
@@ -15075,6 +15076,8 @@ def kit_snap_stage(sp, run, remote, res, W, plan, G, hub):
             missing_names = [os.path.basename(os.path.normpath(m["path"])) for m in vmiss]
             if not (_s1_later_inputs(missing_names) and _s1_advisory(
                     KIT_INPUT_MISSING, f"kit snapshot: {len(vmiss)} later-stage child view record(s) absent: {names}")):
+                print(f"KW_KIT_SNAP_VIEWREF_MISSING_FATAL {len(vmiss)} file(s) named by child-view provenance exist on no die host (strict): "
+                      + "; ".join(f"{m['path']} (named by {m['by']})" for m in vmiss[:20]), flush=True)
                 return None, (f"{KIT_INPUT_MISSING}: {len(vmiss)} original-kit file(s) named by this type's child views exist on "
                               f"no die host: {names}")
         print(f"KW_KIT_SNAP_VIEWREF_MISSING {len(vmiss)} (advisory; gen fails if it reads them): {names}", flush=True)
