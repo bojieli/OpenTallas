@@ -12,6 +12,8 @@ stage 1 or signed credit; they say what is still owed.  All inputs are optional 
   die_keepout     lanes/evidence/LAYERS2/DIE-KEEPOUT-VIOLATED.tsv (db sha256 unit state ...): mark only; rows with state clean are not marked
   old_stack       the cited database has signal wire on M10 or above (lanes/OLD-STACK.tsv): counted, but still owes a reroute
   die_obligation  lanes/DIE-OBLIGATION.tsv (die unit text): counted, the die must supply something for this block
+  param_default   lanes/PARAM-DEFAULT.tsv (die unit text): the build ran with leaf parameters at their default (the bind dropped the overrides);
+                  counted at the routed tier, never signed until rebuilt on the recompiled pair image (list the unit in SIGNED-EXCLUDE.tsv too)
   lanes/LEC-UNIT.tsv  die <tab> unit <tab> verdict <tab> evidence [<tab> db sha256] : a measured verdict.  Without a database it applies whatever database the
                   row cites, and a NOT-EQUIVALENT found once is written there: a measured mismatch never reads PENDING again.
   lanes/LEC-OVERRIDE.tsv  id <tab> EQUIVALENT | UNPROVEN <tab> evidence : replaces an earlier verdict that was judged wrong
@@ -26,7 +28,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation")
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default")
 HEX = re.compile(r"^[0-9a-f]{12,64}$")
 
 
@@ -148,6 +150,7 @@ def apply(rows, lanes):
         if said.startswith("MISMATCH") and r.get("stage1") == "yes":
             r.update(stage1="no", blocker="OUTLINE " + said)
     owed = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "DIE-OBLIGATION.tsv") if len(f) >= 3}
+    pardef = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "PARAM-DEFAULT.tsv") if len(f) >= 3}
     for r in rows:
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
@@ -165,6 +168,7 @@ def apply(rows, lanes):
         ids = [x[:12] for x in (r.get("record"), r.get("odb_sha256"), ver.get(k, ("",))[0]) if x]
         found = {lec[i] for i in ids if i in lec}
         r["die_obligation"] = owed.get((r["die"], r["unit"]), "")
+        r["param_default"] = pardef.get((r["die"], r["unit"]), "")
         r["old_stack"] = "yes" if (r.get("odb_sha256") or "") in old else ""
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))
@@ -195,7 +199,10 @@ def summary_lines(rows):
     kept = [r for r in one if r.get("die_keepout")]
     owes = [r for r in one if r.get("old_stack")]
     bad = [r for r in one if r.get("equivalence") == "NOT-EQUIVALENT"]
-    return ("OLD-STACK REROUTE OWED (counted, column old_stack): %d (%s)\n" % (len(owes), _by_die(owes))
+    pdef = [r for r in one if r.get("param_default")]
+    return ("PARAMETERS DEFAULT, PENDING PAIR IMAGE (routed, never signed until rebuilt; column param_default): %d (%s)\n" % (
+                len(pdef), ", ".join("%s/%s" % (r["die"], r["unit"]) for r in pdef)[:300] or "none")
+            + "OLD-STACK REROUTE OWED (counted, column old_stack): %d (%s)\n" % (len(owes), _by_die(owes))
             + "NOT-EQUIVALENT units: %d (%s)\n" % (len(bad), ", ".join("%s/%s" % (r["die"], r["unit"]) for r in bad)[:400] or "none")
             + "SLOT FIT (counted, cited database differs from its die slot or ports; column slot_fit, list lanes/SLOT-CHECK.tsv): %d (%s)\n" % (len(unfit), _by_die(unfit))
             + "DIE KEEPOUT VIOLATED (mark only, counted): %d (%s)\n" % (len(kept), _by_die(kept))

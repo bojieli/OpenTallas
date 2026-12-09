@@ -226,3 +226,10 @@ def test_an_outline_that_is_not_the_slot_is_refused(tmp_path):                  
 def test_a_die_lane_keepout_finding_marks_the_database(tmp_path):                     # COORD 12-08: HEAD hd_tile
     (tmp_path / "DIE-KEEPOUT-EXTRA.tsv").write_text("%s\thd_tile\tblock metal in reserved die clock spots\n" % A)
     assert M.keepout(tmp_path) == {A: "block metal in reserved die clock spots"}
+
+
+def test_parameters_default_is_a_mark_and_listed(tmp_path):                           # COORD 12-08 KV pair image
+    lanes_dir(tmp_path, PARAM_DEFAULT="QC\ta\tEX_ADD at its default\n")
+    rows = M.apply([row("a"), row("b")], tmp_path)
+    assert rows[0]["param_default"] == "EX_ADD at its default" and rows[1]["param_default"] == "" and rows[0]["stage1"] == "yes"
+    assert "PARAMETERS DEFAULT, PENDING PAIR IMAGE (routed, never signed until rebuilt; column param_default): 1 (QC/a)" in M.summary_lines(rows)
