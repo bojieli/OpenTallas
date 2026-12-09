@@ -1,0 +1,173 @@
+# COL-CREDIT 12-09: per-unit disposition of columns not counted (wave state latest attempt)
+group	family	unit	disposition
+held	h10_r0_p1	col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97	stopped on purpose / held
+held	h10_r0_p1	col_h10_r0_p1__t1__cl574cc59d__pv67036687	stopped on purpose / held
+held	h10_r0_p1	col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f	stopped on purpose / held
+held	h10_r0_p1	col_h10_r0_p1__t1__cl574cc59d__pvd7af8531	stopped on purpose / held
+held	h10_r0_p1	col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc	stopped on purpose / held
+held	h10_r0_p1	col_h10_r0_p1__t1__cl911743eb	stopped on purpose / held
+failed	h10_r0_p4	col_h10_r0_p4__t1__pv07945c1e	FLOW: kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1
+held	h10_r0_p4	col_h10_r0_p4__t1__pv5b623e07	stopped on purpose / held
+held	h10_r0_p4	col_h10_r0_p4__t1__pvc9270d09	stopped on purpose / held
+failed	h10_r0_p4	col_h10_r0_p4__t1__pvcc166a6d	INFRA: infra-stopped: exit 143, no OOM line in the run logs: stopped from outside
+held	h10_r0_p4	col_h10_r0_p4__t1__pvd11cc58b	stopped on purpose / held
+routed-pending	h10_r1	col_h10_r1__t1__cl95b37463__pv0713a75a	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h10_r1	col_h10_r1__t1__cl95b37463__pv69c7e9a6	routed on wave kit, no repair/PRL queue: unclassified
+failed	h10_r1	col_h10_r1__t1__cl95b37463__pvf724da2a	ROUTING: routed: drc 1 drc: FAIL 1; setup_tt: NOT RUN; hold_ff: NOT RUN; short_scan: NOT RUN (ERROR: no readab
+failed	h10_r1	col_h10_r1__t1__cld01bb4ae	PLAN: preflight: FAIL_PREFLOOR FAIL_PREFLOOR kit_preflight
+failed	h10_r2	col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	PLAN: preflight: FAIL_PREFLOOR FAIL_PREFLOOR kit_preflight
+routed-pending	h10_r2	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	clock repair queued (false CFG7 view): record then PRL status unknown; PRL-table route needed for routed+DRC
+routed-pending	h10_r2	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	clock repair queued (false CFG7 view): record then PRL status unknown; PRL-table route needed for routed+DRC
+routed-pending	h10_r2	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+held	h10_r2	col_h10_r2__t1__cl8b686b3e	stopped on purpose / held
+held	h10_r2	col_h10_r2__t1__cl99efd374__pv1619ecc6	stopped on purpose / held
+routed-pending	h10_r2	col_h10_r2__t1__cl99efd374__pv4c1f67ff	clock repair queued (false CFG7 view): record then PRL status unknown; PRL-table route needed for routed+DRC
+routed-pending	h10_r2	col_h10_r2__t1__cl99efd374__pv7a8a5452	clock repair queued (false CFG7 view): record then PRL status unknown; PRL-table route needed for routed+DRC
+routed-pending	h10_r2	col_h10_r2__t1__cl99efd374__pv9ae398c2	clock repair queued (false CFG7 view): record then PRL status unknown; PRL-table route needed for routed+DRC
+routed-pending	h10_r2	col_h10_r2__t1__clac068e56	clock repair queued (false CFG7 view): record then PRL status unknown; PRL-table route needed for routed+DRC
+failed	h9_r0_p1	col_h9_r0_p1__t1__pv697f40c9	ROUTING: drt-nopath: drc 0 DRT-NOPATH net u_bound.u_ist_frame_int_o0_4/net130576: FAIL_route [ERROR DRT-0255] 
+routed-pending	h9_r0_p1	col_h9_r0_p1__t1__pv8c197f8e	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r0_p1	col_h9_r0_p1__t1__pva2e3974f	FLOW: route-make-fail: FAIL_route make exit 2: 4_1_cts.log: Error: cts.tcl, 8 OT_VPW_BANK missing placement cl
+routed-pending	h9_r0_p1	col_h9_r0_p1__t1__pvb3e2a60a	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r0_p1	col_h9_r0_p1__t1__pvb49c16c8	clock repair queued (false CFG7 view): record then PRL status unknown; PRL-table route needed for routed+DRC
+routed-pending	h9_r0_p2	col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	clock repair queued (false CFG7 view): record then PRL status unknown; PRL-table route needed for routed+DRC
+failed	h9_r0_p2	col_h9_r0_p2__t1__cl0045af7b__pva2793873	ROUTING: drt-nopath: drc 0 DRT-NOPATH net u_bound.u_y_xd_u_r0_u_s3_q6_0_0.r\[0\]\[42\]: FAIL_route [ERROR DRT-
+routed-pending	h9_r0_p2	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r0_p2	col_h9_r0_p2__t1__cl0045af7b__pve183b536	ROUTING: drt-nopath: drc 0 DRT-NOPATH net net185976: FAIL_route [ERROR DRT-0255] Maze Route cannot find path o
+failed	h9_r0_p2	col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67	ROUTING: drt-nopath: drc 0 DRT-NOPATH net u_bound.u_ist_frame_int_o0_4/net141019: FAIL_route [ERROR DRT-0255] 
+routed-pending	h9_r0_p2	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r0_p2	col_h9_r0_p2__t1__cl9f71e63d__pv291547b4	UNCLASSIFIED: unclassified failure @gen_lint (see log): ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/
+failed	h9_r0_p2	col_h9_r0_p2__t1__cl9f71e63d__pva4376595	ROUTING: drt-nopath: drc 0 DRT-NOPATH net u_bound.u_y_xd_u_r0_u_s3_q6_0_0.r\[0\]\[42\]: FAIL_route [ERROR DRT-
+routed-pending	h9_r0_p2	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r0_p2	col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84	PLAN: preflight: FAIL_PREFLOOR FAIL_PREFLOOR kit_preflight
+failed	h9_r0_p3	col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8	ROUTING: grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=col_h9_r0_p3__t1__cl0cd9
+routed-pending	h9_r0_p3	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r0_p3	col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b	ROUTING: grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=col_h9_r0_p3__t1__cl0cd9
+failed	h9_r0_p3	col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b	ROUTING: grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=col_h9_r0_p3__t1__cl0cd9
+failed	h9_r0_p3	col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079	PLAN: preflight: FAIL_PREFLOOR FAIL_PREFLOOR kit_preflight
+failed	h9_r0_p3	col_h9_r0_p3__t1__cl31d0dc4b	ROUTING: grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=col_h9_r0_p3__t1__cl31d0
+failed	h9_r0_p3	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	ROUTING: drt-nopath: drc 0 DRT-NOPATH net u_bound.u_ist_frame_int_o0_2/_0782_: FAIL_route [ERROR DRT-0255] Maz
+failed	h9_r0_p3	col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47	ROUTING: grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=col_h9_r0_p3__t1__cl8ce9
+failed	h9_r0_p3	col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5	ROUTING: grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=col_h9_r0_p3__t1__cl8ce9
+failed	h9_r0_p3	col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba	ROUTING: grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=col_h9_r0_p3__t1__cl8ce9
+failed	h9_r0_p3	col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a	PLAN: preflight: FAIL_PREFLOOR FAIL_PREFLOOR kit_preflight
+routed-pending	h9_r0_p4	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+failed	h9_r0_p4	col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef	ROUTING: routed: drc 2 drc: FAIL 2; setup_tt: NOT RUN; hold_ff: NOT RUN; short_scan: NOT RUN (ERROR: no readab
+routed-pending	h9_r0_p4	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r0_p4	col_h9_r0_p4__t1__cl8ef405e8__pv91095415	ROUTING: drt-nopath: drc 0 DRT-NOPATH net net166046: FAIL_route [ERROR DRT-0255] Maze Route cannot find path o
+routed-pending	h9_r0_p4	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r0_p4	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r0_p5	col_h9_r0_p5__t1__pv35382794	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+failed	h9_r0_p5	col_h9_r0_p5__t1__pv5c8f2166	PLAN: preflight: FAIL_PREFLOOR FAIL_PREFLOOR kit_preflight
+routed-pending	h9_r0_p5	col_h9_r0_p5__t1__pv8995e794	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r0_p5	col_h9_r0_p5__t1__pvb22875c0	FLOW: kit recipe / preflight @preflight: KIT_PREFLIGHT FAIL (route-chain preflight at gen, PREFLIGHT-EARLY-112
+routed-pending	h9_r0_p5	col_h9_r0_p5__t1__pvbca8d846	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r0_p5	col_h9_r0_p5__t1__pvc1b82625	INFRA: INFRA-RETRY (ot-run NOT-RUN: the command never started; requeued with backoff, not an attempt) @place: 
+routed-pending	h9_r0_p5	col_h9_r0_p5__t1__pvc93af856	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r0_p5	col_h9_r0_p5__t1__pveda1ecc9	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r0_p5	col_h9_r0_p5__t1__pvee6f8140	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r0_p5	col_h9_r0_p5__t1__pvf71da13a	PLAN: preflight: FAIL_PREFLOOR FAIL_PREFLOOR kit_preflight
+routed-pending	h9_r0_p5	col_h9_r0_p5__t1__pvf731e6ec	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r0_p6	col_h9_r0_p6__t1__pv082a7609	PLAN: preflight: FAIL_PREFLOOR FAIL_PREFLOOR kit_preflight
+routed-pending	h9_r0_p6	col_h9_r0_p6__t1__pv8d617470	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	FLOW: kit recipe / preflight @place: KIT_PREFLIGHT FAIL issues 1
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv0bab1162	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3	PRL-table replication route started (ledger)
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv11c696bc	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv152ea348	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv15cef3f7	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv1c15776f	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv2f96c04f	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv36da905c	PRL-table replication route started (ledger)
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv4108910d	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv4593e8e5	PRL-table replication route started (ledger)
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv461b5256	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv47efee8f	PRL-table replication route started (ledger)
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pv49636389	UNCLASSIFIED: unclassified failure @gen_lint (see log): ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv534ef85e	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pv58f6356d	UNCLASSIFIED: unclassified failure @gen_lint (see log): ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv62bca836	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv637e5d47	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv6c1e320a	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pv70f04488	INFRA: infra-stopped: exit 143, no OOM line in the run logs: stopped from outside
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv7466df46	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv87d52780	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv88891f20	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv8aaf8508	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv8ea75ee5	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv9a5bd576	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pv9c5966b7	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pva2370bfd	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pvac06e607	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pvadb6c679	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pvadbd1880	ROUTING: routed: drc 1 drc: FAIL 1; setup_tt: NOT RUN; hold_ff: NOT RUN
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pvafa6f454	INFRA: infra-stopped: exit 143, no OOM line in the run logs: stopped from outside
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pvb2dac3cf	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pvc22584f3	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pvc25aad1b	ROUTING: routed: drc 1 drc: FAIL 1; setup_tt: NOT RUN; hold_ff: NOT RUN; short_scan: NOT RUN (ERROR: no readab
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pvc382fb14	FLOW: flow-error: [ERROR DRT-0255] Maze Route cannot find path of net net93839 in worker of routeBox ( 735870 
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pvcb813ee7	UNCLASSIFIED: unclassified failure @gen_lint (see log): ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/
+routed-pending	h9_r1	col_h9_r1__t1__cl49d7a23e__pve3f8a86c	routed on wave kit, no repair/PRL queue: unclassified
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pvebe696ff	INFRA: infra-stopped: exit 143, no OOM line in the run logs: stopped from outside
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	INFRA: infra-stopped: exit 143, no OOM line in the run logs: stopped from outside
+failed	h9_r1	col_h9_r1__t1__cl49d7a23e__pvfed9fee6	INFRA: infra-stopped: exit 143, no OOM line in the run logs: stopped from outside
+failed	h9_r1	col_h9_r1__t1__clf32cde8d__pv387d6579	ROUTING: drt-nopath: drc 0 DRT-NOPATH net net92921: FAIL_route [ERROR DRT-0255] Maze Route cannot find path of
+routed-pending	h9_r1	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r1	col_h9_r1__t1__clf32cde8d__pvee46d7b8	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+held	h9_r2	col_h9_r2__t1__cl774acf45__pv11b6518d	stopped on purpose / held
+held	h9_r2	col_h9_r2__t1__cl774acf45__pve3ab90e7	stopped on purpose / held
+routed-pending	h9_r2	col_h9_r2__t1__cl774acf45__pvea45273b	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__cl87f3ff59	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+held	h9_r2	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	stopped on purpose / held
+routed-pending	h9_r2	col_h9_r2__t1__clb8d86cd5__pv8d57997d	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clb8d86cd5__pv982ec12c	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clb8d86cd5__pvf1445dce	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+held	h9_r2	col_h9_r2__t1__clc9ad8f7e__pv45d0c698	stopped on purpose / held
+failed	h9_r2	col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	ROUTING: routed: drc 16 drc: FAIL 16; hold_ff: FAIL WNS -22.26 ps < 0; short_scan: FAIL (8 different-net metal
+routed-pending	h9_r2	col_h9_r2__t1__clc9ad8f7e__pvf079625b	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+failed	h9_r2	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	INFRA: infra-stopped: exit 143, no OOM line in the run logs: stopped from outside
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv06a1adf6	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv09b9967e	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv14626557	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv22267ca0	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv2833ee2b	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+failed	h9_r2	col_h9_r2__t1__clce45cab5__pv2f87774f	ROUTING: drt-no-progress: drc 0 OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 40 has 176 violation
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv31e47bd5	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv37074264	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv40e9fb5a	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv4754d912	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv4937edd4	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv6827937d	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv7a260fc0	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+failed	h9_r2	col_h9_r2__t1__clce45cab5__pv7b8853b5	ROUTING: drt-no-progress: drc 0 OT_DRT_NO_PROGRESS stage=route class=DRT_STALL: iteration 41 has 162 violation
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv7c30fd4e	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv843b0fff	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv8b5a5980	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv9a22736e	routed on wave kit, no repair/PRL queue: unclassified
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv9cc104a8	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pv9e92407b	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pva119e808	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+held	h9_r2	col_h9_r2__t1__clce45cab5__pva8c07948	stopped on purpose / held
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvaa9a1324	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvb11188eb	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvb3258867	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvb6ec679e	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvc6132d1e	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvcd1d9f5f	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvd2454d1a	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvdc7d4221	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+failed	h9_r2	col_h9_r2__t1__clce45cab5__pve0486b40	PLAN: preflight: FAIL_PREFLOOR FAIL_PREFLOOR kit_preflight
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvf57acd2b	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvf9c773d5	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvfb42a1ad	repaired record parked (R26, stock table PRL=no): needs PRL-table route
+routed-pending	h9_r2	col_h9_r2__t1__clce45cab5__pvfd79e8b6	repaired record parked (R26, stock table PRL=no): needs PRL-table route
