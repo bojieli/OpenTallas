@@ -15830,3 +15830,15 @@ OWNER?
 
 COL-CREDIT R27 requests an explicit decision on whether measured CFG7-only column repairs can enter release accounting under Option A. It would write COLREPAIR-PROVEN rows and unpark archived exports even though the nominal full deck still reports PRL markers. I recommend keeping the R26 release hold until the current PRL reroute and merged-deck example passes. I am continuing the physical and Stage1 work.
 
+
+## 2026-12-09 06:48 PST takeover progress
+
+Flow. Review-before-route remains active on all four dies. Runtime 3496e6e80701 recovers reviewed PASS rows stranded during the async placed archive handoff. The QC collector a5 is current and has a viewed ACCEPT. The L1 a3 accepted placement was superseded by native a4 after an input change, so a4 needs its own review. Four current QC STA placements were separately held on viewed images and measured cycle or channel failures. The east a4 inherited route was admitted before the strict switch.
+
+S81. Exact t37 six-bank placement reduced over-cycle bits 4063 to 237 and remains held. Exact witness table is epyc9:/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/a37-court14-reach-1209/after-place-reach-witnesses.tsv. HIG0 and HOG1 stage-zero seat changes screen 112 previously over-cycle incident paths within 580 µm, preview viewed, next private placement admitted as s81-a37-hig0-hog1-place-1209. HOG3 and the two remaining LY feed groups continue separately. TOKEN relay-aligned and SVC H8LX whole binds remain active. t9 smaller XRT bind and GENDRY preserve exact depth and reset contract. T4A channel, t33 VE_M R3, t32 east wall, MUS narrow and BKSEL private physical successors remain active. PRL proxy R21 and SerDes incremental Stage2 stay on their current exact attempts.
+
+HEAD. V4 355-cell collector legal placement and scan removed all 140 collector over-cycle paths. The separate native TXI0 bank R4 private placement is active. The reviewed ctl spot release is already waiting for Stage2 admission. START 359/359 remains exact and complete.
+
+QC. The 23 protected CLAND wave source is live. The east STA 64-bit capture-bank trial passed GEN/PRE and is in physical placement. Four separate HC1 first-stage arcs now have exact incident witnesses and candidate seat screen at epyc14:/srv/opentallas-scratch2/claude/PLACE-QC/sta-a4-region-read-1209/hc1-first-stage-seat-screen.json. The four incoming projections are at most 542 µm L1 and outgoing at most 201 µm with the r2 south detour. Re-evaluate against the fresh checkpoint before applying. CBN622 v4d remains in private placement. CBX94 and CRH remain in Stage2.
+
+KV. The C5F strict physical bind is green and the paired service misses the unchanged latency contract. E8 private C6 ES2 work targets the physically split header and exact consumer payload epoch. The five REFLOOR bind probes are green and existing non-resign priority defers re-sign. Wo hold is based on the exact viewed 3_place.
