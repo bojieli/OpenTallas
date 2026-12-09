@@ -135,3 +135,14 @@ def test_closed_view_size_mismatch_is_refused(tmp_path):
     assert set(ok) == {"same"} and set(refused) == {"narrow", "wide"}
     assert refused["narrow"]["view_size_um"] == [19.5, 10.0] and refused["narrow"]["outline_um"] == [20.0, 10.0]
     assert D.closed_view_candidates(P, None) == ({}, {})
+
+
+def test_indexed_cut_preserves_exact_lef_and_statistics(monkeypatch):
+    # Windows span buckets and the origin. Two overlap in deliberately reversed order.
+    windows = [(7.75, 3.0, 8.8, 5.0), (7.5, 4.0, 8.25, 6.0), (-0.5, 5.0, 0.5, 6.0),
+               (20.0, 3.0, 23.0, 5.0), (-100000.0, 9.0, 100000.0, 10.0)]
+    windows += [(x, 3.0, x + 2.0, 6.0) for x in range(48, 600, 25)]
+    source = LEF.replace("0.0000 0.0000 20.0000 10.0000", "0.0000 0.0000 53.0000 10.0000", 1)
+    indexed = A.cut_lef_text(source, windows)
+    monkeypatch.setattr(A._WindowIndex, "near", lambda self, r: A._holes_near(r, self.windows))
+    assert indexed == A.cut_lef_text(source, windows)
