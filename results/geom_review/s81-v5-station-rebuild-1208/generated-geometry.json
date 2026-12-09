@@ -1,0 +1,30 @@
+{
+  "t27": {
+    "outline_um": [
+      1442.88,
+      1356.48
+    ],
+    "pin_shapes": 11126,
+    "station_centerlines": 5,
+    "pin_layers": {
+      "M6": 2644,
+      "M4": 2628,
+      "M7": 2914,
+      "M5": 2940
+    }
+  },
+  "t43": {
+    "outline_um": [
+      1442.88,
+      1226.88
+    ],
+    "pin_shapes": 15262,
+    "station_centerlines": 9,
+    "pin_layers": {
+      "M6": 3061,
+      "M4": 3042,
+      "M7": 4567,
+      "M5": 4592
+    }
+  }
+}
