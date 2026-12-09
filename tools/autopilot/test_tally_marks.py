@@ -239,3 +239,10 @@ def test_a_unit_level_keepout_row_marks_whichever_database_is_cited(tmp_path):  
     (tmp_path / "DIE-KEEPOUT-EXTRA.tsv").write_text("QC\ta\tspots occupied\n")
     rows = M.apply([row("a", odb_sha256=A), row("a", odb_sha256=B), row("b")], tmp_path)
     assert [r["die_keepout"] for r in rows] == ["spots occupied", "spots occupied", ""]
+
+
+def test_a_core_wrapper_block_name_hc_unit_is_the_unit(tmp_path):                      # 12-09: qkd_ectlk_q0 hc_...__216x172_8
+    (tmp_path / "SHORT-SCAN.tsv").write_text("%s\t0\tx\n" % A)
+    (tmp_path / "SIGNED-VERIFIED.tsv").write_text("KV\tqkd_q0\t%s\tyes\t0\tPASS\thc_qkd_q0__216x172_8\tn\nKV\tqkd_q1\t%s\tyes\t0\tPASS\thc_qkd_q0__216x172_8\tn\n" % (A, A))
+    v = M.verified(tmp_path)
+    assert v[("KV", "qkd_q0")][1] == "PASS" and v[("KV", "qkd_q1")][1] == "FAIL"

@@ -79,7 +79,7 @@ def verified(lanes):
             scans[f[0]] = f[1]
     for f in _lines(Path(lanes) / "SIGNED-VERIFIED.tsv"):
         if len(f) >= 7 and len(f[2]) == 64 and HEX.match(f[2]):
-            ok = f[3] == "yes" and f[4] == "0" and f[5] == "PASS" and scans.get(f[2]) == "0" and f[6] in _masters(f[1])     # 12-08: an export of a sibling is not this unit
+            ok = f[3] == "yes" and f[4] == "0" and f[5] == "PASS" and scans.get(f[2]) == "0" and (f[6] in _masters(f[1]) or re.fullmatch("hc_" + re.escape(_unit(f[1])) + r"(__\w+)?", f[6]) is not None)     # 12-08: an export of a sibling is not this unit
             out[(f[0], f[1])] = (f[2], "PASS" if ok else "FAIL")
     return out
 
