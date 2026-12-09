@@ -45,10 +45,9 @@ epyc7	/srv/opentallas-scratch2/claude/REDESIGN-COL/bftile/etile/export_gen2/197d
 epyc7	/srv/opentallas-scratch2/claude/MERGED-DRC/cdc319_1206/data_repair/stage2/signoff.json
 epyc8	/srv/opentallas-scratch2/claude/SIGN-KV/cdc319/stage2/signoff.json
 epyc10	/srv/opentallas-scratch2/claude/SIGN-KV/ahub_1207/m8/stage2/signoff.json
-epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/sle_fw_v2__cl69f5e854/signoff_own/signoff.json
-epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/glue_bd/signoff_own/signoff.json
-epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/slw_fw_v1__clf51c11d8__cl592e3d37/signoff_own/signoff.json
-epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/sle_fw_v2__cl6740750e/signoff_own/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/sle_fw_v2__cl69f5e854/signoff_own/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/glue_bd/signoff_own/signoff.json
+epyc7	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/slw_fw_v1__clf51c11d8__cl592e3d37/signoff_own/signoff.json
 epyc7	/srv/opentallas-scratch2/claude/KV-ECTLK-EX/q0-h15-direct-cfg-source/kit/s2close/gc/so3/signoff.json
 epyc9	/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/ftc/signoff_own/signoff.json
 epyc7	/srv/opentallas-scratch2/claude/SIGN-KV/e2/stage5/signoff.json
