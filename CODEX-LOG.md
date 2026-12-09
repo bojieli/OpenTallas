@@ -15825,3 +15825,8 @@ Fable physical reviews requested by the live render queue are pending Fable avai
 OWNER?
 
 The runtime distributor advanced every host to 1882b0c8dff8. Its included root-installed ot-heavy comparison still alerts because the fleet deliberately retained the installed copy and switches the job shim through BASH_ENV. The inspected epyc14 diff is the shim-selection clause. Recommend retaining the current installation until a coordinated root-tool rollout is authorized. The replacement runtime is already active.
+
+OWNER?
+
+COL-CREDIT R27 requests an explicit decision on whether measured CFG7-only column repairs can enter release accounting under Option A. It would write COLREPAIR-PROVEN rows and unpark archived exports even though the nominal full deck still reports PRL markers. I recommend keeping the R26 release hold until the current PRL reroute and merged-deck example passes. I am continuing the physical and Stage1 work.
+
