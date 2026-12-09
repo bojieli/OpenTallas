@@ -324,3 +324,4 @@ ot_s81sl_leaf__t35. t22 t46 t4 have no in-outline row and are not built by me.
 - 2026-12-08 17:22 PST Viewed saved CTS hotspots for four additional exact leaf congestion terminals; scoped same-outline source candidates
 - 2026-12-08 17:24 PST Viewed native generated t37 LN4/LN14 corridor kit with reseated clk_t57. Place-only PASS-COND
 - 2026-12-08 17:27 PST Viewed exact t41 generated LN10+B1 corridor kit. Place-only PASS-COND
+- 2026-12-08 17:28 PST Viewed exact t29 final hotspot and disjoint leafdn channel 5–7 placement guides. Place-only PASS-COND
