@@ -7,8 +7,15 @@
   "errors": 0,
   "pending_views": 0,
   "warnings": 48640,
-  "summary": {
-    "worst_cut": null,
-    "worst_partition_segment": null
+  "geometry": {
+    "types": 403,
+    "partitions": 406,
+    "g0c": {
+      "clean": 1,
+      "types": 403,
+      "g3_eligible": [
+        "phy__t1"
+      ]
+    }
   }
 }
