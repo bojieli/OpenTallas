@@ -238,18 +238,60 @@ def demand_shorts(macros):
     return out
 
 
+# SHARED reservation check (hub, hgi and pc rows use these two functions).
+# access_um: how far in FRONT of a pin-bearing face (over the face's pin span) a die reservation must stay.  Measured (PLACE-KV-PC, pc
+# SRAM west faces, 410 pins on M4): a site ON the face blocks 161-273 markers per route; sites 5-40 um in front blocked none; 0-5 um in
+# front was not measured.  The pc row uses 2.0 um (PLACE-KV-PC's number); the hub / hgi self-checks keep footprint overlap only (0).
+PIN_ACCESS_UM = 2.0
+
+
+def rect_vs_macro(rc, m, access_um=0.0):
+    """None, or why the reservation rect rc = [x0, y0, x1, y1] conflicts with macro m: 'footprint' (overlaps it) or
+    'pin face <W|E|S|N>' (within access_um in front of a pin-bearing face, over that face's pin span)"""
+    if m.x < rc[2] and rc[0] < m.x + m.w and m.y < rc[3] and rc[1] < m.y + m.h:
+        return "footprint"
+    if access_um <= 0:
+        return None
+    for side, pins in m.faces.items():
+        if not pins:
+            continue
+        if side in "WE":
+            lo, hi = m.y + pins[0], m.y + pins[-1]
+            gap = (m.x - rc[2]) if side == "W" else (rc[0] - (m.x + m.w))
+            span = rc[1] < hi and lo < rc[3]
+        else:
+            lo, hi = m.x + pins[0], m.x + pins[-1]
+            gap = (m.y - rc[3]) if side == "S" else (rc[1] - (m.y + m.h))
+            span = rc[0] < hi and lo < rc[2]
+        if span and -1e-9 <= gap < access_um:
+            return "pin face " + side
+    return None
+
+
+def reservation_conflicts(t, macros, access_um=0.0, kinds=None):
+    """every reservation of type t that conflicts with a macro: [{where: reserved_sites_um | die_islands_um | die_bays_um, index, kind,
+    rect, macro, why}].  kinds: restrict reserved_sites_um rows to these kinds (islands / bays are always judged)."""
+    ck = t.get("clock") or {}
+    out = []
+    for where, rows in (("reserved_sites_um", ck.get("reserved_sites_um")), ("die_islands_um", ck.get("die_islands_um")),
+                        ("die_bays_um", ck.get("die_bays_um"))):
+        for i, row in enumerate(rows or []):
+            rc = row.get("rect_um") if isinstance(row, dict) else row
+            kind = row.get("kind") if isinstance(row, dict) else where
+            if not rc or len(rc) < 4 or (where == "reserved_sites_um" and kinds and kind not in kinds):
+                continue
+            for m in macros:
+                why = rect_vs_macro(rc, m, access_um)
+                if why:
+                    out.append(dict(where=where, index=i, kind=kind, rect=[round(v, 3) for v in rc[:4]], macro=m.name, why=why))
+                    break
+    return out
+
+
 def reserved_on_macro(t, macros):
     """reserved clock sites (clock.reserved_sites_um, any kind) that overlap any macro, hard core or content"""
-    out = []
-    for row in (t.get("clock") or {}).get("reserved_sites_um") or []:
-        rc = row.get("rect_um") if isinstance(row, dict) else row
-        if not rc:
-            continue
-        hit = [m.name for m in macros if m.x < rc[2] and rc[0] < m.x + m.w and m.y < rc[3] and rc[1] < m.y + m.h]
-        if hit:
-            out.append("reserved site (%.2f, %.2f)-(%.2f, %.2f) kind %s on macro %s" % (
-                rc[0], rc[1], rc[2], rc[3], row.get("kind") if isinstance(row, dict) else None, hit[0]))
-    return out
+    return ["reserved site (%.2f, %.2f)-(%.2f, %.2f) kind %s on macro %s" % tuple(c["rect"] + [c["kind"], c["macro"]])
+            for c in reservation_conflicts(t, macros) if c["where"] == "reserved_sites_um"]
 
 
 def self_check(plan, types, root):

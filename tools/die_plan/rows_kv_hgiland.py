@@ -203,8 +203,8 @@ def check_type(t, tn, root, moved, strict):
     mv = {m.name: m.box() for m in macros if m.name in moved}
     for row in (t.get("clock") or {}).get("reserved_sites_um") or []:
         rc = row.get("rect_um") if isinstance(row, dict) else row
-        for nm, (a, b, c, d) in mv.items():
-            if rc and a < rc[2] and rc[0] < c and b < rc[3] and rc[1] < d:
+        for nm in mv:
+            if rc and R.rect_vs_macro(rc, next(m for m in macros if m.name == nm)):
                 out.append("reserved site (%.3f, %.3f)-(%.3f, %.3f) lies under the moved macro %s" % (rc[0], rc[1], rc[2], rc[3], nm))
     for s in t.get("internal_stations") or []:
         n = int(s.get("bits") or 0)

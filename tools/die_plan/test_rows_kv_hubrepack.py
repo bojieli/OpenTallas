@@ -114,6 +114,38 @@ class SelfCheck(unittest.TestCase):
         self.assertEqual(self.check(tn="kv3_hgi_v5", gap=10.0), {})
 
 
+class SharedReservationCheck(unittest.TestCase):
+    def macro(self, face="W", n=410):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = Path(d.name)
+        R._PINCACHE.clear()
+        (root / "a.json").write_text(json.dumps(pins("a", face, n, 100, 100)))
+        t = dict(outline_um=[864.0, 864.0], clock={}, hard_cores=[dict(inst="a", outline_um=[103.68, 103.68], origin_um=[300.0, 300.0], pins_file="a.json")])
+        return R.macros_of(t, root)[0]
+
+    def test_footprint_and_pin_face_distance(self):
+        m = self.macro("W")
+        self.assertEqual(R.rect_vs_macro([310, 350, 312, 351], m), "footprint")
+        self.assertEqual(R.rect_vs_macro([297, 350, 299, 351], m, 2.0), "pin face W")        # 1 um in front of the pin face
+        self.assertEqual(R.rect_vs_macro([298.9, 350, 299.9, 351], m, 2.0), "pin face W")    # touching the 2 um limit side
+        self.assertIsNone(R.rect_vs_macro([296, 350, 297.9, 351], m, 2.0))                   # 2.1 um in front: clear
+        self.assertIsNone(R.rect_vs_macro([297, 350, 299, 351], m, 0.0))                     # access 0 = footprint only
+        self.assertIsNone(R.rect_vs_macro([297, 100, 299, 101], m, 2.0))                     # beside the pin span, not in front of it
+        self.assertIsNone(R.rect_vs_macro([404.2, 350, 406.0, 351], m, 2.0))                 # east face carries no pins: not a pin face
+
+    def test_conflicts_cover_sites_islands_and_bays_and_filter_kinds(self):
+        m = self.macro("W")
+        t = dict(clock=dict(reserved_sites_um=[dict(kind="die_clock_tree", rect_um=[310, 350, 312, 351]),
+                                               dict(kind="channel_keepout", rect_um=[310, 350, 312, 351]),
+                                               dict(kind="die_clock_tree", rect_um=[10, 10, 12, 11])],
+                            die_islands_um=[[310, 350, 312, 351]], die_bays_um=[[296.5, 350, 298.5, 351]]))
+        got = R.reservation_conflicts(t, [m], 2.0)
+        self.assertEqual(sorted((c["where"], c["index"]) for c in got), [("die_bays_um", 0), ("die_islands_um", 0), ("reserved_sites_um", 0), ("reserved_sites_um", 1)])
+        only = R.reservation_conflicts(t, [m], 2.0, kinds=("die_clock_tree",))
+        self.assertEqual(sorted((c["where"], c["index"]) for c in only), [("die_bays_um", 0), ("die_islands_um", 0), ("reserved_sites_um", 0)])
+
+
 class FakeSR:
     @staticmethod
     def _project_out(pts, boxes, bounds):
