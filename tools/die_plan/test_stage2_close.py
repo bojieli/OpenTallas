@@ -232,7 +232,8 @@ def test_at_most_two_stage2_jobs_per_host(tmp_path):
     import time
     b = _fake_tools(tmp_path, '{"waiting": 0, "admit_gb": 900, "avail_gb": 900}')
     (b / "ot-heavy").write_text('#!/bin/bash\necho "HEAVY --mem $2" >> %s\nsleep 25\nexit 0\n' % (tmp_path / "heavy.txt"))
-    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0"}
+    env = {"PATH": "%s:/usr/bin:/bin" % b, "OT_STAGE2_POLL_S": "1", "OT_S2Q_SCOPED": "1", "OT_S2Q_SG": "1", "HOME": str(tmp_path / "home"), "OT_STAGE2_POST": "0",
+           "OT_STAGE2_MAX_PER_HOST": "2"}          # the default is memory only (12-09); an explicit cap still holds
     ps = []
     for n in "abc":
         base = tmp_path / n / "run" / "results" / "asap7" / ("dp_" + n) / "base"
@@ -556,9 +557,8 @@ def test_reserved_slot_runs_one_stage2_job_while_stage1_waits(tmp_path):
     p2 = subprocess.Popen(["bash", str(HERE / "stage2_queue.sh"), str(kits[1])], stdout=subprocess.PIPE, text=True, env=env)
     time.sleep(2.5)
     h = (tmp_path / "heavy.txt").read_text()
-    assert h.count("HEAVY --mem") == 1 and "--name dp_a" in h and p2.poll() is None          # one job in the slot, the other holds
-    assert p1.wait(timeout=60) == 0 and "reserved stage-2 slot" in p1.stdout.read()
-    assert p2.wait(timeout=90) == 0 and (tmp_path / "heavy.txt").read_text().count("HEAVY --mem") == 2     # the slot passes on
+    assert h.count("HEAVY --mem") == 2 and "--name dp_a" in h and "--name dp_b" in h          # 12-09: stage 1 waiting no longer clamps stage 2 to one job; memory (200 GB) decides
+    assert p1.wait(timeout=60) == 0 and p2.wait(timeout=90) == 0
     # without real memory the slot stays closed
     (tmp_path / "free.json").write_text('{"waiting": 3, "admit_gb": 0, "avail_gb": 100}')
     (tmp_path / "heavy.txt").unlink()
