@@ -15884,3 +15884,51 @@ Owner confirmed Claude resumed. Codex parked. Admitted jobs were left alone. The
 - h6 moved exactly +8.640 µm. West/east clearance 23.76/23.76 to 32.40/15.12 µm. Standard-cell footprint occupancy 40.73%/14.40% to 38.71%/19.84% in those corridors. All eight reset relays landed with no cell or macro overlap, 9.666–11.016 µm east with absolute y shift at most 0.540 µm. Worst target error 1.404 µm L1. Minimum h6-side/east neighbor clearance 3.888/6.642 µm. clk_c22 M7 center stays (489.216,1088.096). h6 clock pin moved (489.336,1088.892) to (497.976,1088.892), so geometric L1 span is 0.916 to 9.556 µm. Routing and clock electrical access remain untested.
 - Owner non-GRT auto_geom.json is FAIL, including H/V channel 1.611/1.797, 122 clock-on-macro and r2r max 2013.88 µm. It labels GRT NA. No route dispatched. Owner explicitly requires viewing the exact image and authorizing before route.
 - Separate private P.V queue patch at epyc9:/srv/opentallas-scratch2/claude/PLACE-S81-SVC/t4att-pvq-enable-split-1209/. Both define modes passed 100 cycles against exact native queue. Stock Yosys keep hook retained five distinct flops with exact mask widths. No merge, no routing, and no mixing with h6.
+
+## Handoff to Claude 2026-12-09 07:29 PST
+
+Claude resumed. Codex is parked. Already-admitted jobs were left alone. The
+preceding 07:23 takeover entry gives the current S81, HEAD, QC, KV and fleet
+lane roster and evidence. HBM remains parked. Keep the existing owner
+questions and release holds, including R21 merged PRL and R27 Option A.
+The takeover-only review drop-in was removed per CODEX-ROLE and preserved at
+intel2:/srv/opentallas-scratch2/claude/CODEX/handoff-1209/. Explicit physical
+review decisions and holds remain in the coordination record.
+
+S81 t37 court14 artifacts stay on epyc9 under
+/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/a37-court14-reach-1209/.
+The six-bank reseat, render, measured witnesses, and HIG0/HOG1 follow-on are
+retained. Exact first placement went from 4063 to 237 over-cycle bits.
+leafdn_i0[595] and [596] are resolved by the generated-wrapper dead_inputs PASS
+proof for t37 and t56. Carry the remaining reach work independently.
+
+COL-CREDIT pvfef7c177 on intel3 remains active in
+oth-ubuntu-1734888-1796807169.scope. Last observed DRT pass after iteration 1
+was at 60% and 2139 violations. Exact files and read-only checker capsule are
+/srv/opentallas-scratch2/claude/COL-CREDIT/fef-r21-check-1209/.
+The read-only exact terminal watcher fef7c177-prl-terminal-watch-1209.service
+remains active and writes terminal.txt after the scope stops. I disarmed the
+two deferred services that would have submitted new audits or q5 geometry
+work after the handback, before either admitted any checker. Their scripts
+are preserved for Claude. Run the persisted PRL table, parent S.5, filled
+merged deck and landing checks only on the new exact terminal ODB/DEF.
+Isolate u_u_s12 q5[28] only if the new landing proof reproduces it. Stock
+8d48209d6008 remains merged FAIL 493 plus one open. Private COL-FP
+31711e27ad9f0 has PRL 25/24/72, 3/21 parent M4/M5 S.5 sites, 80 EOL keepouts
+and two pad hits. p152 is the retired old-view control, no repeat.
+
+COL-FP clac068e56 exact fec0e2f01ffa38eee2c7687960568f08c90222dc343e67674744c5ed5b8bf69a.
+Original record has router DRC 0, shorts 0, PG PASS, and a die-bay collector
+StopIteration caused by missing scripts. Private exact replay passed all 290
+bays, under intel3:/srv/opentallas-scratch2/claude/COL-FP/h10r2-floorplan-resume-1208/bays-only-1209/.
+The standard evidence collector is already admitted on intel3 as
+oth-ubuntu-972546-1796830045.scope and was in its short scan at handback.
+It uses the independent kit copy and supported signoff bundle from runtime
+c8c81d3173db with both scripts and their dependency, the SHA-checked exact
+ODB, and OT_AUTO_EXPORT=0. Output will be
+/srv/opentallas-scratch2/claude/COL-FP/h10r2-floorplan-resume-1208/stage1-recollect-1209/evidence/signoff.json.
+No live kit, ledger, or release override was edited. The COL-FP kit owner
+should validate the finished private receipt, then operate the normal
+Stage 1 collector/spool on the canonical kit with supported tool staging
+and canonical provenance. AUTO-EXPORT consumes that spool. Stage 1 evidence
+does not release the column from the R21 merged hold.
