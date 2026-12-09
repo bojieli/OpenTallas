@@ -71,3 +71,4 @@
 - 2026-12-09 09:09 PST DONE [LAYERS2] ot-push-main otpush-tolerant-swine-3957809 on tolerant-swine: rc=0 after 773 s, ended 09:09:40, log /srv/opentallas-scratch2/claude/LAYERS2/push_ro.log, cmd: ot-push-main --test-timeout 7200
 - 2026-12-09 09:17 PST DONE [LAYERS2] ot-push-main otpush-tolerant-swine-11395 on tolerant-swine: rc=0 after 740 s, ended 09:17:30, log /srv/opentallas-scratch2/claude/LAYERS2/push_ro2.log, cmd: ot-push-main --test-timeout 7200
 - 2026-12-09 11:05 PST DONE [LAYERS2] ot-push-main otpush-tolerant-swine-2098763 on tolerant-swine: rc=0 after 790 s, ended 11:05:39, log /srv/opentallas-scratch2/claude/LAYERS2/push_m8.log, cmd: ot-push-main --test-timeout 7200
+- 2026-12-09 13:39 PST DONE [LAYERS2] ot-push-main otpush-tolerant-swine-3346002 on tolerant-swine: rc=0 after 1056 s, ended 13:39:31, log /srv/opentallas-scratch2/claude/LAYERS2/push_kw.log, cmd: ot-push-main --test-timeout 7200
