@@ -168,7 +168,8 @@ PRIOR_TOOL_SHA256 = {"9fb0b747b1491cfea5fea09189e9266a8cfcc3dc1f257f256899af36ec
                      "617d58828a291aa6c05edf57380777e992f7b3b2dc6579e5d1030ee4a21c4ba9",
                      "daa497b4dce562805adc64c406a86d52ee17e296c85f6b05e6457d914ba9e785",
                      "9669a1b17c0d51b9b3b57bcdfc527b7f016883048be5bc1c0c1dab0385042a5e",
-                     "0523cb940f9dc04518dcab834c7f96de01396e100c96487df586fe44c8618756"}     # before MDRC-CORES 12-08 (window retry)
+                     "0523cb940f9dc04518dcab834c7f96de01396e100c96487df586fe44c8618756",     # before MDRC-CORES 12-08 (window retry)
+                     "7b7709a4588313c44e064efbfbf5a82eacce7e2fe1fec4551571dc5b62f317a0"}     # canonical converter before fixed stack13 PG vias
 
 
 def tool_sha256():
