@@ -72,3 +72,4 @@
 - 2026-12-08 18:03 PST DONE [AUTO-CLOSE] ot-push-main otpush-tolerant-swine-2501813 on tolerant-swine: rc=0 after 63 s, ended 18:03:12, log /srv/opentallas-scratch2/claude/AUTO-CLOSE/push_sc3.log, cmd: ot-push-main 
 - 2026-12-08 18:38 PST DONE [AUTO-CLOSE] ot-push-main otpush-tolerant-swine-3813029 on tolerant-swine: rc=0 after 132 s, ended 18:38:33, log /srv/opentallas-scratch2/claude/AUTO-CLOSE/push_pg.log, cmd: ot-push-main 
 - 2026-12-08 20:34 PST DIED [AUTO-CLOSE] ot-push-main otpush-tolerant-swine-3210013 on tolerant-swine: rc=2 after 158 s, ended 20:34:49, log /srv/opentallas-scratch2/claude/AUTO-CLOSE/push_head.log, cmd: ot-push-main  | class=PUSH-REFUSED cause= | ot-push-main: log /tmp/ot-push-main.ubuntu.1796790731.log
+- 2026-12-08 20:42 PST DONE [AUTO-CLOSE] ot-push-main otpush-tolerant-swine-3330908 on tolerant-swine: rc=0 after 314 s, ended 20:42:08, log /srv/opentallas-scratch2/claude/AUTO-CLOSE/push_head2.log, cmd: ot-push-main 
