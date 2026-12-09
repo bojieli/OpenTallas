@@ -1,0 +1,110 @@
+{
+  "anchors": [
+    "slice_station__t36",
+    "slice_station__t6__cl54a9ceeb"
+  ],
+  "mirror_parity": [],
+  "mirror_parity_left": [],
+  "moved": [
+    {
+      "type": "col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f",
+      "bus": "x_i0",
+      "old": {
+        "face": "E",
+        "window_um": [
+          520.56,
+          760.524
+        ]
+      },
+      "new": {
+        "face": "E",
+        "window_um": [
+          739.598,
+          979.562
+        ],
+        "layers": [
+          "M6",
+          "M4"
+        ],
+        "order": "lsb_low"
+      },
+      "ports": [
+        "x_W0_in__5"
+      ]
+    },
+    {
+      "type": "col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc",
+      "bus": "x_i0",
+      "old": {
+        "face": "E",
+        "window_um": [
+          520.56,
+          760.524
+        ]
+      },
+      "new": {
+        "face": "E",
+        "window_um": [
+          739.598,
+          979.562
+        ],
+        "layers": [
+          "M6",
+          "M4"
+        ],
+        "order": "lsb_low"
+      },
+      "ports": [
+        "x_W2_in__3"
+      ]
+    }
+  ],
+  "conflicts": [],
+  "overlaps": [],
+  "skipped": [],
+  "mismatches_before": 2,
+  "mismatches_after": 0,
+  "mismatch_ports_after": [],
+  "types_touched": [
+    "col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f",
+    "col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc",
+    "slice_station__t36",
+    "slice_station__t6__cl54a9ceeb"
+  ],
+  "exact_windows": [
+    {
+      "type": "slice_station__t36",
+      "bus": "ft1_o",
+      "pins": 1105,
+      "old": [
+        466.356,
+        706.32
+      ],
+      "new": [
+        247.318,
+        487.282
+      ],
+      "exact_centers_span": [
+        247.51999999999998,
+        487.08
+      ]
+    },
+    {
+      "type": "slice_station__t6__cl54a9ceeb",
+      "bus": "ft1_o",
+      "pins": 1105,
+      "old": [
+        466.356,
+        706.32
+      ],
+      "new": [
+        247.318,
+        487.282
+      ],
+      "exact_centers_span": [
+        247.51999999999998,
+        487.08
+      ]
+    }
+  ]
+}
