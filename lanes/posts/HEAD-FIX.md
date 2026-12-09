@@ -36,3 +36,10 @@
 - 2026-12-09 13:04 PST [watch] hd_lep0N_w kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_lep0N_w_1209130404/spec.json)
 - 2026-12-09 13:04 PST [watch] hd_st_m kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_st_m_1209130436/spec.json)
 - 2026-12-09 13:04 PST [watch] hd_spn kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_spn_1209130450/spec.json)
+- 2026-12-09 13:06 PST [watch] hd_st_n3_transit kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_st_n3_transit_1209130647/spec.json)
+- 2026-12-09 13:07 PST [watch] hd_spn_end kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_spn_end_1209130702/spec.json)
+- 2026-12-09 13:08 PST [watch] hd_turn_a kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_turn_a_1209130858/spec.json)
+- 2026-12-09 13:09 PST [watch] hd_host_w kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_host_w_1209130914/spec.json)
+- 2026-12-09 13:10 PST [watch6] hd_st_turn stage-1 launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_st_turn_r rc=0 
+- 2026-12-09 13:11 PST [watch] hd_host_n kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_host_n_1209131109/spec.json)
+- 2026-12-09 13:11 PST [watch] hd_st_k5 kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_st_k5_1209131125/spec.json)

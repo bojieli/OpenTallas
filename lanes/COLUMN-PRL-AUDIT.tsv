@@ -57,3 +57,8 @@ col_h9_r1__t1__cl49d7a23e__pv0a45e191	5cc4e0df2bf54b1d	M4 25 24 M5 25 24 (roster
 col_h9_r1__t1__cl49d7a23e__pv4bd36c74	10c2f437e253bee3	M4 25 24 M5 25 24 (roster, record database)	yes
 col_h9_r0_p6__t1__pv0012ba28	d017e9caee934f25	M4 25 24 M5 25 24 (record database)	yes
 col_h10_r1__t1__cl95b37463__pvce76611c	807207d7bc35	M4 25 24 M5 25 24 (record database)	yes
+col_h10_r0_p4__t1__pvcc166a6d	6ccf2bb2e1d6d48c	M4 25 24 M5 25 24 db_sha12=6ccf2bb2e1d6 record_sha12=6ccf2bb2e1d6 (record database base)	yes
+col_h10_r1__t1__cl95b37463__pv799da6f8	da2efebb335e427d	M4 25 24 M5 25 24 db_sha12=da2efebb335e record_sha12=da2efebb335e (record database base)	yes
+col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	6bb99934844e9349	M4 25 24 M5 25 24 db_sha12=6bb99934844e record_sha12=6bb99934844e (record database base)	yes
+col_h10_r2__t1__clac068e56	fec0e2f01ffa38ee	M4 25 24 M5 25 24 db_sha12=fec0e2f01ffa record_sha12=fec0e2f01ffa (record database base)	yes
+col_h9_r0_p5__t1__pvc6e5797f	1ae3ac64656baf6c	FAIL 6_final.odb looks like an empty variable expanded (no such top-level directory)  db_sha12=? record_sha12=1ae3ac64656b (record database base)	unknown
