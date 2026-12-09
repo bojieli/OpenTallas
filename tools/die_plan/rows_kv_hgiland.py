@@ -118,6 +118,133 @@ def open_pinch(macros, W, H):
             m.x = round(m.x - min(dx, math.floor((m.x - CORE_INSET) / PINCH_STEP) * PINCH_STEP), 4)
 
 
+# ------------------------------------------------------------------------------------------------ PLACE-KV-HGI seat banks
+# Per-type PARAMETERS (PLACE-KV-HGI, early global route: v5 781 -> 0, v1 40,627-82,054 -> 31): a station / delay bank of 1,560 bits is a
+# RECTANGLE of per-bit seats, never one point; the seats follow the flow; no reserved site sits under a moved macro.
+# A bank is {origin: [x, y], cols, dx, dy} (bit b at origin + (b % cols * dx, b // cols * dy)) or {rect: [x0, y0, x1, y1], pitch} (columns at
+# `pitch`, rows spread over the rectangle).  Keys are type regexes; every number is a PLACE-KV measurement, not a rule of the row.
+BANK_MIN_BITS = 200            # a station / bank above this many bits must be a rectangle
+FLOW_TOL = 1.0                 # um a seat may lie back against the flow
+PARAMS = {
+    r"^kv3_hgi_v5$": dict(
+        drop_sites_under_moved=True,       # PLACE-KV-HGI: keep the ft17 move, DROP the reserved site (and its stack / PG-cut window) it covers
+        relay_banks=[dict(match=r"^u_pd1_i_ectl_Q_N_tN_(\d+)\.q$", origin=[205.0, 962.0], cols=156, dx=1.35, dy=2.43)],
+        stations=[dict(conn="bus:i_ectl_Q_N_tN", stages=[dict(origin=[137.0, 1014.0], cols=40, dx=1.35, dy=4.59)])],
+        flow_sink=r"^u_hst2_g\.u_reg\.ti_b\[\d+\]$"),
+    r"^kv3_hgi_v1__cl(141fc26e|42bc8b12)$": dict(
+        stations=[dict(conn="bus:i_ectl_Q_N_tN", stages=[
+            dict(rect=[180.0, 1228.0, 300.0, 1288.0], pitch=1.35), dict(rect=[412.0, 1040.0, 495.0, 1180.0], pitch=1.35),
+            dict(rect=[340.0, 968.0, 570.0, 986.0], pitch=1.35), dict(rect=[340.0, 946.0, 570.0, 964.0], pitch=1.35),
+            dict(rect=[340.0, 926.0, 570.0, 944.0], pitch=1.35)])]),
+}
+
+
+def params_of(tn):
+    for rx, p in PARAMS.items():
+        if re.search(rx, tn):
+            return p
+    return None
+
+
+def bank_points(n, spec):
+    """n per-bit seats of a bank spec -> [[x, y]]"""
+    if "rect" in spec:
+        x0, y0, x1, y1 = spec["rect"]
+        cols = int((x1 - x0) / spec["pitch"] + 1e-9) + 1
+        rows = -(-n // cols)
+        dx, dy = spec["pitch"], ((y1 - y0) / (rows - 1) if rows > 1 else 0.0)
+        ox, oy = x0, y0
+    else:
+        (ox, oy), cols, dx, dy = spec["origin"], spec["cols"], spec["dx"], spec["dy"]
+    return [[round(ox + (b % cols) * dx, 4), round(oy + (b // cols) * dy, 4)] for b in range(n)]
+
+
+def centre(pts):
+    return [round(sum(p[0] for p in pts) / len(pts), 3), round(sum(p[1] for p in pts) / len(pts), 3)]
+
+
+def station_of(t, conn):
+    st = [s for s in t.get("internal_stations") or [] if s.get("conn") == conn]
+    if len(st) != 1:
+        raise SystemExit("KV_HGILAND: expected one internal station %s, found %d" % (conn, len(st)))
+    return st[0]
+
+
+def apply_banks(t, tn, p):
+    """write the bank seats of type t (after the legalize pass) -> record"""
+    rec = {}
+    for sp in p.get("stations") or []:
+        s = station_of(t, sp["conn"])
+        n, stages = int(s["bits"]), sp["stages"]
+        if len(stages) != len(s.get("regs_um") or []):
+            raise SystemExit("KV_HGILAND: %s station %s has %d stages, the parameters %d" % (tn, sp["conn"], len(s.get("regs_um") or []), len(stages)))
+        rows = [bank_points(n, st) for st in stages]
+        s["bit_sites_um"] = rows
+        s["regs_um"] = [centre(r) for r in rows]
+        rec["station_" + sp["conn"]] = dict(bits=n, stages=len(rows), centres=s["regs_um"])
+    rs = t.get("relay_sites") or {}
+    for sp in p.get("relay_banks") or []:
+        rx = re.compile(sp["match"])
+        keys = {k: int(rx.match(k).group(1)) for k in rs if rx.match(k)}
+        if not keys:
+            raise SystemExit("KV_HGILAND: %s has no relay_sites matching %s" % (tn, sp["match"]))
+        pts = bank_points(max(keys.values()) + 1, sp)
+        for k, b in keys.items():
+            rs[k] = pts[b] + list(rs[k][2:])
+        rec["relay_bank_" + sp["match"][:24]] = dict(seats=len(keys), centre=centre([rs[k][:2] for k in keys]))
+    return rec
+
+
+def check_type(t, tn, root, moved, strict):
+    """findings (list of str) of the self-checks on the OUTPUT type record.  strict: judge banks / flow too (parameterised types)"""
+    out = []
+    macros = R.macros_of(t, root)
+    boxes = [(m.name, m.box()) for m in macros]
+    mv = {m.name: m.box() for m in macros if m.name in moved}
+    for row in (t.get("clock") or {}).get("reserved_sites_um") or []:
+        rc = row.get("rect_um") if isinstance(row, dict) else row
+        for nm, (a, b, c, d) in mv.items():
+            if rc and a < rc[2] and rc[0] < c and b < rc[3] and rc[1] < d:
+                out.append("reserved site (%.3f, %.3f)-(%.3f, %.3f) lies under the moved macro %s" % (rc[0], rc[1], rc[2], rc[3], nm))
+    for s in t.get("internal_stations") or []:
+        n = int(s.get("bits") or 0)
+        if n <= BANK_MIN_BITS:
+            continue
+        rows = s.get("bit_sites_um") or []
+        one = (not rows) or any(len({tuple(p[:2]) for p in r}) < max(2, n // 2) for r in rows)
+        if one and strict:
+            out.append("station %s of %d bits is not a rectangle of per-bit seats (stage rows %d, regs %d)" % (s.get("conn"), n, len(rows), len(s.get("regs_um") or [])))
+        elif one:
+            out.append("INFO station %s of %d bits is one point / bit sites missing: no parameters for %s" % (s.get("conn"), n, tn))
+        if strict:
+            for i, r in enumerate(rows):
+                bad = [p for p in r if any(a < p[0] < c and b < p[1] < d for _n, (a, b, c, d) in boxes)]
+                if bad:
+                    out.append("station %s stage %d: %d seat(s) inside a macro, first %s" % (s.get("conn"), i, len(bad), bad[0][:2]))
+    return out
+
+
+def check_flow(t, tn, p):
+    """a stage seat never goes back against the flow: station stage centres, then the relay bank, each no farther from the sink than the last"""
+    out = []
+    rs = t.get("relay_sites") or {}
+    sink = [rs[k][:2] for k in rs if p.get("flow_sink") and re.match(p["flow_sink"], k)]
+    for sp in p.get("stations") or []:
+        s = station_of(t, sp["conn"])
+        target = centre(sink) if sink else s.get("to_um")
+        if not target:
+            continue
+        chain = [s["from_um"]] + [list(c) for c in s["regs_um"]]
+        for rx in [r["match"] for r in p.get("relay_banks") or []]:
+            chain.append(centre([rs[k][:2] for k in rs if re.match(rx, k)]))
+        dist = [((c[0] - target[0]) ** 2 + (c[1] - target[1]) ** 2) ** 0.5 for c in chain]
+        for i in range(1, len(dist)):
+            if dist[i] > dist[i - 1] + FLOW_TOL:
+                out.append("station %s: stage %d (%.1f, %.1f) is %.1f um farther from the sink than the stage before (%.1f -> %.1f)" % (
+                    sp["conn"], i - 1, chain[i][0], chain[i][1], dist[i] - dist[i - 1], dist[i - 1], dist[i]))
+    return out
+
+
 def solve(t, root, rounds=3):
     """{landing inst: [dx, dy]}, flags before, flags after"""
     W, H = t["outline_um"]
@@ -173,6 +300,8 @@ def main(argv):
         raise SystemExit("KV_HGILAND: no type matches %s" % rx.pattern)
     R.check_refs(plan, types, root)
     targets, rec = {}, {}
+    pre = pin
+    dropped = {}
     for tn in types:
         moves, before, after = solve(plan["partition_types"][tn], root)
         rec[tn] = dict(moves=moves, flags_before=before, flags_after=after,
@@ -181,6 +310,25 @@ def main(argv):
             targets[tn] = moves
         print("KV_HGILAND", tn, "moves", len(moves), "flags", len(before), "->", len(after),
               "with a landing macro", len(rec[tn]["landing_flags_after"]), flush=True)
+    for tn in types:
+        p = params_of(tn)
+        if p and p.get("drop_sites_under_moved") and targets.get(tn):
+            t = plan["partition_types"][tn]
+            new = {m.name: (m.x0 + targets[tn][m.name][0], m.y0 + targets[tn][m.name][1], m.x0 + targets[tn][m.name][0] + m.w,
+                            m.y0 + targets[tn][m.name][1] + m.h) for m in R.macros_of(t, root) if m.name in targets[tn]}
+            ck = t.get("clock") or {}
+            keep, gone = [], []
+            for row in ck.get("reserved_sites_um") or []:
+                rc = row.get("rect_um") if isinstance(row, dict) else None
+                hit = [n for n, (a, b, c, d) in new.items() if rc and a < rc[2] and rc[0] < c and b < rc[3] and rc[1] < d]
+                (gone if hit else keep).append((row, hit[0] if hit else None))
+            if gone:
+                ck["reserved_sites_um"] = [r for r, _ in keep]
+                dropped[tn] = [dict(rect_um=r.get("rect_um"), stack_um=r.get("stack_um"), under=h) for r, h in gone]
+                print("KV_HGILAND", tn, "reserved sites dropped (under a moved macro):", [(g["rect_um"], g["under"]) for g in dropped[tn]], flush=True)
+    if dropped:
+        pre = str(R.plan_dir_of(pin, root) / (Path(pin).stem + "_hgiland_pre.json"))
+        Path(pre).write_text(json.dumps(plan))
     left = {t: r["landing_flags_after"] for t, r in rec.items() if r["landing_flags_after"]}
     if left:
         raise SystemExit("KV_HGILAND: landing macros still flagged: %s" % left)
@@ -193,13 +341,39 @@ def main(argv):
         os.environ["KV_HUBREPACK_SOLVE_ONLY"] = "1"
     os.environ["KV_HUBREPACK_TARGETS"] = str(mv)
     try:
-        rc = R.main([pin, pout, report] + pdir_args)
+        rc = R.main([pre, pout, report] + pdir_args)
     finally:
         os.environ.pop("KV_HUBREPACK_TARGETS", None)
         os.environ.pop("KV_HUBREPACK_SOLVE_ONLY", None) if os.environ.get("KV_HGILAND_SOLVE_ONLY") == "1" else None
+    done = json.loads(Path(pout).read_text())
+    banks, findings, info = {}, {}, {}
+    for tn in types:
+        t = done["partition_types"][tn]
+        p = params_of(tn)
+        if p:
+            banks[tn] = apply_banks(t, tn, p)
+    if banks:
+        Path(pout).write_text(json.dumps(done, indent=1) + "\n")
+    for tn in types:
+        t, p = done["partition_types"][tn], params_of(tn)
+        f = check_type(t, tn, root, set(targets.get(tn) or {}), strict=bool(p)) + (check_flow(t, tn, p) if p else [])
+        hard = [x for x in f if not x.startswith("INFO ")]
+        if hard:
+            findings[tn] = hard
+        if len(f) > len(hard):
+            info[tn] = [x for x in f if x.startswith("INFO ")]
     out = json.loads(Path(report).read_text())
     out["hgiland"] = rec
+    out["hgiland_banks"], out["hgiland_dropped_sites"] = banks, dropped
+    out["hgiland_self_check"], out["hgiland_self_check_info"] = findings, info
     Path(report).write_text(json.dumps(out))
+    for tn, rows in findings.items():
+        for line in rows:
+            print("KV_HGILAND SELF-CHECK FAIL", tn, line, flush=True)
+    print("KV_HGILAND self-check: %d failing finding(s) on %d type(s); %d type(s) without bank parameters with a one-point station" % (
+        sum(map(len, findings.values())), len(findings), len(info)), flush=True)
+    if findings:
+        raise SystemExit("KV_HGILAND self-check failed: %s" % {t: "%d finding(s), first: %s" % (len(v), v[0]) for t, v in findings.items()})
     return rc
 
 
