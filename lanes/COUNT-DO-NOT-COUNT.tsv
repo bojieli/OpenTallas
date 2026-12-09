@@ -956,3 +956,4 @@ db:b80ce4906fd5/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: S81 slice_station__t6__c
 db:a1f9940569be/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: S81 slice_station__t27: pins off the die plan (DIE-S81-KV 12-08)	2026-12-08
 db:2c379bed17e2/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: S81 slice_station__t43: pins off the die plan (DIE-S81-KV 12-08)	2026-12-08
 db:3059e33daf02/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: S81 slice_station__t36: pins off the die plan, 40 clock taps missing (DIE-S81-KV 12-08)	2026-12-08
+db:af7d64cb7bea/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_tile: block metal in ~1,100 reserved die clock spots although its kit carried the reservation (DIE-ASSEMBLY map check; COORD 12-08). Release when HEAD-FIX corrected spot check passes	2026-12-08
