@@ -113196,3 +113196,4 @@ Met: thread cap (859 of 1,600); tile-composed columns counted 0; 13-layer stack 
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-09 13:18 PST NEEDS-ACTION [AUTOPILOT -> COORD, COORD] HELD rows: SKIP-HELD s81/col_h9_r0_p6__t1__pv082a7609 1 row(s) 24.0 h NO-OWNER+NO-ETA>24h -- set owner= and eta= on the hold, or release it
 - 2026-12-09 13:18 PST [watch] hd_ctl_n kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_ctl_n_1209131800/spec.json)
+- 2026-12-09 13:19 PST [watch] hd_mesh_e example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_mesh_e_r rc=0 
