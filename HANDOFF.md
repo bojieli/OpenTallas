@@ -4352,3 +4352,5 @@ OPS-WRITEUP: 2026-12-09 03:17 PST 03:17 hourly: 635 any / 478 current (+0 / +0 v
 
 CODEX: 04:02 PST — merged current-runtime kit helper fallback; sealed QC view recovery passed both west-station probes; H8LX exact native service and HEAD START origins collected. V4 HEAD placement and exact S81 bound PRE running.
 OPS-WRITEUP: 2026-12-09 04:17 PST 04:17 hourly: 635 any / 478 current (+0 / +0 vs 03:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
+
+- CODEX: 04:36 PST. TOKEN scoped replay and QC CBX94 Stage1 passed. Full TOKEN and H8LX gates, t9/leaf bind, QC exact-root bind and QC three-host shadow gate active. KV no-launch traced to COORD re-sign deferral after green exact bind.
