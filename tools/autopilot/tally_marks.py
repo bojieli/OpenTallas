@@ -146,9 +146,20 @@ def old_stack(lanes):
     return out
 
 
+def column_deck(lanes):
+    """lanes/COLUMN-DECK.tsv  db sha256 <tab> PASS | FAIL | OPEN <tab> note : the merged-deck + landing result of a column database
+    (MDRC-CORES; ERROR rows count as not run).  -> {db sha256: verdict}"""
+    out = {}
+    for f in _lines(Path(lanes) / "COLUMN-DECK.tsv"):
+        if len(f) >= 2 and len(f[0]) == 64 and f[1].strip() in ("PASS", "FAIL", "OPEN"):
+            out[f[0]] = f[1].strip()
+    return out
+
+
 def apply(rows, lanes):
     """set layout_replace / db_verified / equivalence on every row (in place)"""
     layout, ver, lec, mdrc = layout_marks(lanes), verified(lanes), proofs(lanes), rechecks(lanes)
+    deck = column_deck(lanes)
     slot, keep = slot_fit(lanes), keepout(lanes)
     unit, old, learned = unit_verdicts(lanes), old_stack(lanes), []
     import routed_tier                                      # an alias-credited unit is judged against its own slot
@@ -167,6 +178,9 @@ def apply(rows, lanes):
         k = k if (k in layout or k in ver) else (r["die"], r["unit"])
         r["layout_replace"] = layout.get(k, "")
         r["mdrc_recheck"] = mdrc.get((r["die"], _unit(r["unit"])), "")
+        if r["die"] == "S81" and r["unit"].startswith("col_") and deck.get(r.get("odb_sha256") or "") != "PASS":
+            # R31 12-09, a rule not a list: a column without a merged-deck + landing PASS says so (still counted at routed)
+            r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + "merged deck not run"
         r["slot_fit"] = slot.get((r["die"], r["unit"], r.get("odb_sha256") or ""), "")
         r["die_keepout"] = keep.get((r["die"], r["unit"])) or keep.get(r.get("odb_sha256") or "", "")
         if r["basis"] == "SIGNOFF" and k in ver:

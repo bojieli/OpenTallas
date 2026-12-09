@@ -251,3 +251,13 @@ def test_a_core_wrapper_block_name_hc_unit_is_the_unit(tmp_path):               
 def test_a_merged_deck_note_marks_the_unit(tmp_path):                                   # R30 12-09: columns without a deck result
     (tmp_path / "MDRC-MARK.tsv").write_text("S81\tcol\tmerged deck not run\n")
     assert M.rechecks(tmp_path)[("S81", "col")] == "merged deck not run"
+
+
+def test_every_column_without_a_deck_pass_is_marked_and_a_fail_is_held(tmp_path):     # R31 12-09: rule, not list
+    import routed_tier as T
+    (tmp_path / "COLUMN-DECK.tsv").write_text("%s\tPASS\tx\n%s\tOPEN\tpin\n" % (A, B))
+    rows = M.apply([row("col_a", die="S81", odb_sha256=A), row("col_b", die="S81", odb_sha256=B), row("col_c", die="S81", odb_sha256="c" * 64), row("a", die="QC")], tmp_path)
+    assert [r["mdrc_recheck"] for r in rows] == ["", "merged deck not run", "merged deck not run", ""]
+    res = dict(die="s81", element="col_b", odb_sha256=B, routed=True, signed_off=False)
+    T.drop_deck_failed(res, T.column_deck_failed(tmp_path))
+    assert res["routed"] is False and "C-ROUTE-DRC-REAL" in res["reason"]

@@ -430,6 +430,18 @@ def outline_verdict(outlines, die, unit, db, scan_um=None):
     return "MISMATCH %gx%g, plan %gx%g" % (float(wh[0]), float(wh[1]), slot[0], slot[1])
 
 
+def column_deck_failed(lanes):
+    """-> database sha256s whose merged-deck / landing result is FAIL or OPEN (lanes/COLUMN-DECK.tsv, MDRC-CORES): held automatically"""
+    return {f[0] for f in sidecar(Path(lanes) / "COLUMN-DECK.tsv", 2) if HEX64.match(f[0]) and f[1].strip() in ("FAIL", "OPEN")}
+
+
+def drop_deck_failed(result, failed):
+    if result.get("routed") and (result.get("odb_sha256") or "") in failed:
+        result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
+                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
+                      reason="KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)")
+
+
 def drop_wrong_outline(result, rec, outlines, aliases=None):
     """COORD 12-08: a database that is not the size of its die slot fits no slot (S81 leaf t3 / t11 on stretched outlines)."""
     if not result.get("routed"):
@@ -629,6 +641,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     import count_alias
     aliases = count_alias.aliases(lanes / "COUNT-ALIAS.tsv")
     repaired_ok = column_repair_proven(lanes)
+    deck_bad = column_deck_failed(lanes)
     recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
     stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
     names = {}
@@ -650,6 +663,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         drop_pc_unchecked(c, pc_ok, aliases)
         drop_wrong_outline(c, rec, outlines, aliases)
         drop_unproven_repair(c, rec, repaired_ok)
+        drop_deck_failed(c, deck_bad)
         out.append(c)
         seen.add(r["record"])
     ledger = {}
