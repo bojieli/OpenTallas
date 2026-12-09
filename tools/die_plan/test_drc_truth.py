@@ -141,3 +141,41 @@ def test_default_on_for_a_new_record_off_for_a_backfill_and_by_env(tmp_path, mon
     assert S.drc_truth_check(disc, SHA, default_on=True) is None and len(calls) == 1              # switched off
     monkeypatch.setenv("OT_STAGE1_DRC_TRUTH", "1")
     assert S.drc_truth_check(disc, SHA, default_on=False) is not None and len(calls) == 2         # explicit
+
+
+def test_not_measured_leaves_the_record_routed_and_withholds_only_the_drc_tier(tmp_path, monkeypatch):
+    """COORD 12-08 correction: a classifier crash may not drop a routed record out of the routed count"""
+    import subprocess
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "autopilot"))
+    import routed_tier as RT
+    import signoff as S
+    import test_signoff_stage1 as T1
+
+    def boom(*a, **k):
+        raise subprocess.TimeoutExpired("docker", 1)
+    monkeypatch.setattr(T, "run", boom)
+    monkeypatch.delenv("OT_STAGE1_DRC_TRUTH", raising=False)
+    rec = S.stage1_record(T1._disc(tmp_path, drc=0), tmp_path / "s", scan=T1._scan(), pg=T1._pg())
+    assert rec["tier"] == "ROUTED" and not any("drc_truth" in r for r in rec["reasons"])
+    t = rec["checks"]["drc_truth"]
+    assert t["verdict"] == "NOT MEASURED" and t["count_rule_ok"] is False and "real_candidates" not in t
+    import auto_export
+    assert auto_export.routed_tier_pass(rec) is True                                     # still exported as routed
+    x = RT.classify_record(rec, dict(die="s81", element="x", record="c" * 64, sha256=T1.SHA, status="ARCHIVED-BOTH", db="/a/6_final.odb"))
+    assert x["routed"] is True and x["routed_drc"] is False and "withheld" in x["reason"], x["reason"]
+
+
+def test_a_measured_zero_real_record_gets_the_drc_tier_and_an_old_record_is_unchanged(tmp_path, monkeypatch):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "autopilot"))
+    import routed_tier as RT
+    import signoff as S
+    import test_signoff_stage1 as T1
+    monkeypatch.setattr(T, "run", lambda *a, **k: dict(odb_sha256=T1.SHA, real_candidates=0, class_a=2, class_b=1, report_markers=3))
+    monkeypatch.delenv("OT_STAGE1_DRC_TRUTH", raising=False)
+    rec = S.stage1_record(T1._disc(tmp_path, drc=0), tmp_path / "s", scan=T1._scan(), pg=T1._pg())
+    assert rec["checks"]["drc_truth"]["count_rule_ok"] is True and rec["tier"] == "ROUTED"
+    assert RT.drc_truth_gate(rec) == (True, "absolute DRC count: 0 real candidates")
+    bad = dict(rec, checks=dict(rec["checks"], drc_truth=dict(rec["checks"]["drc_truth"], count_rule_ok=False, count_rule="2 real DRC candidate(s)")))
+    assert RT.drc_truth_gate(bad)[0] is False
+    old = {k: v for k, v in rec.items() if k != "checks"} | {"checks": {k: v for k, v in rec["checks"].items() if k != "drc_truth"}}
+    assert RT.drc_truth_gate(old) == (True, None)                                        # counted before the classifier: untouched

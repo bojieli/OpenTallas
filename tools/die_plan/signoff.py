@@ -4377,8 +4377,8 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
         import drc_truth as _DT
         ok, why_t = _DT.count_rule(drc if isinstance(drc, int) else None, truth.get("odb_sha256"), sha, truth)
         truth = dict(truth, count_rule_ok=ok, count_rule=why_t, router_drc=drc, **({"verdict": "NOT MEASURED"} if truth.get("error") else {}))
-        if not ok:
-            why.append("drc_truth: " + why_t)
+        # COORD 12-08: tier ROUTED never depends on the classifier.  A failed rule or NOT MEASURED withholds only the DRC-dependent
+        # tiers (routed_tier.classify_record reads checks.drc_truth.count_rule_ok); the record stays ROUTED.
     tier = "ROUTED" if not why else "NOT-ROUTED"
     rec = dict(schema=SCHEMA, profile=STAGE1_PROFILE, stage=1, name=name or pr.get("name") or disc.get("design") or Path(disc["base"]).name,
                generated=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), host=socket.gethostname(),

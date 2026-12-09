@@ -151,6 +151,18 @@ def join_stage2_timing(result, stage1, lanes, binding):
         result["tier"] = RT1 + ("+DRC" if result["routed_drc"] else "") + "+TIMING"
 
 
+def drc_truth_gate(rec):
+    """COORD 12-08 count rule for the DRC-dependent tiers: -> (ok, note).  A record WITHOUT a checks.drc_truth section (every record
+    counted before the classifier) is unchanged: ok.  A record with one needs count_rule_ok (router 0 bound by sha AND 0 real
+    candidates); NOT MEASURED (crash / timeout) or a failed rule is never read as 0 real candidates.  Tier ROUTED does not call this."""
+    t = ((rec or {}).get("checks") or {}).get("drc_truth")
+    if not isinstance(t, dict):
+        return True, None
+    if t.get("count_rule_ok") is True:
+        return True, "absolute DRC count: 0 real candidates"
+    return False, "absolute DRC count: " + str(t.get("count_rule") or t.get("error") or "not measured")
+
+
 def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=None, merged=None):
     """-> dict(tier, reason, + columns).  rec: signoff record dict or None; row: INDEX row dict (die, element, record, sha256, status).
     clean: the counter already credits this row.  Pure: no file access."""
@@ -176,9 +188,11 @@ def classify_record(rec, row, *, clean=False, scans=None, pwr=None, record_db=No
     if why:
         return done(("signed off by the counter; not ROUTED: " if clean else "") + why)
     out["routed"] = True
-    out["routed_drc"] = ev["drc_router"] == 0
+    truth_ok, truth_note = drc_truth_gate(rec)
+    out["routed_drc"] = ev["drc_router"] == 0 and truth_ok
     out["routed_timing"] = out["timing_label"] == "EXTRACTED" and timing_passes(ev)
-    return done("routed export, hash-bound, router DRC %s recorded, short scan 0, powered" % ev["drc_router"])
+    return done("routed export, hash-bound, router DRC %s recorded, short scan 0, powered" % ev["drc_router"]
+                + ("" if truth_ok else "; routed+DRC withheld, " + truth_note))
 
 
 # COORD 12-07: records of a superseded database, off the count
