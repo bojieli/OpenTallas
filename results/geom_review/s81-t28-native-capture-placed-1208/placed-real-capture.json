@@ -1,0 +1,350 @@
+[
+  {
+    "bus": "ft4_i",
+    "bit": 300,
+    "port": [
+      1185.888,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft4_i.g_b\\[300\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1187.001,
+          7.965
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft4_o_0/q\\[300\\]$_DFF_P_",
+        "DFFHQNx2_ASAP7_75t_R",
+        [
+          1187.541,
+          7.425
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 8.982
+  },
+  {
+    "bus": "ft4_i",
+    "bit": 258,
+    "port": [
+      1194.592,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft4_i.g_b\\[258\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1195.047,
+          7.695
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft4_o_0/q\\[258\\]$_DFF_P_",
+        "DFFHQNx2_ASAP7_75t_R",
+        [
+          1195.425,
+          7.425
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 8.162
+  },
+  {
+    "bus": "ft4_i",
+    "bit": 299,
+    "port": [
+      1186.2,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft4_i.g_b\\[299\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1185.597,
+          7.965
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft4_o_0/q\\[299\\]$_DFF_P_",
+        "DFFHQNx1_ASAP7_75t_R",
+        [
+          1185.3,
+          7.155
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 7.959
+  },
+  {
+    "bus": "ft4_i",
+    "bit": 311,
+    "port": [
+      1183.704,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft4_i.g_b\\[311\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1184.301,
+          6.885
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft4_o_0/q\\[311\\]$_DFF_P_",
+        "DFFHQNx1_ASAP7_75t_R",
+        [
+          1184.706,
+          7.425
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 8.331
+  },
+  {
+    "bus": "ft4_i",
+    "bit": 247,
+    "port": [
+      1196.952,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft4_i.g_b\\[247\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1194.723,
+          6.615
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft4_o_0/q\\[247\\]$_DFF_P_",
+        "DFFHQNx2_ASAP7_75t_R",
+        [
+          1195.479,
+          6.615
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 7.992
+  },
+  {
+    "bus": "ft4_i",
+    "bit": 321,
+    "port": [
+      1181.784,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft4_i.g_b\\[321\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1180.575,
+          7.155
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft4_o_0/q\\[321\\]$_DFF_P_",
+        "DFFHQNx1_ASAP7_75t_R",
+        [
+          1181.088,
+          6.885
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 7.485
+  },
+  {
+    "bus": "ft4_i",
+    "bit": 257,
+    "port": [
+      1194.888,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft4_i.g_b\\[257\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1192.509,
+          7.695
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft4_o_0/q\\[257\\]$_DFF_P_",
+        "DFFHQNx1_ASAP7_75t_R",
+        [
+          1192.59,
+          7.155
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 9.357
+  },
+  {
+    "bus": "ft4_i",
+    "bit": 319,
+    "port": [
+      1182.024,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft4_i.g_b\\[319\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1180.197,
+          6.345
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft4_o_0/q\\[319\\]$_DFF_P_",
+        "DFFHQNx2_ASAP7_75t_R",
+        [
+          1181.061,
+          6.345
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 7.212
+  },
+  {
+    "bus": "ft5_i",
+    "bit": 1048,
+    "port": [
+      1262.112,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft5_i.g_b\\[1048\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1259.523,
+          6.075
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft5_o_0/q\\[1048\\]$_DFF_P_",
+        "DFFHQNx1_ASAP7_75t_R",
+        [
+          1258.74,
+          5.265
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 8.541
+  },
+  {
+    "bus": "ft4_i",
+    "bit": 279,
+    "port": [
+      1190.424,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft4_i.g_b\\[279\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1189.269,
+          6.885
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft4_o_0/q\\[279\\]$_DFF_P_",
+        "DFFHQNx2_ASAP7_75t_R",
+        [
+          1189.917,
+          7.155
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 7.566
+  },
+  {
+    "bus": "ft4_i",
+    "bit": 288,
+    "port": [
+      1188.512,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft4_i.g_b\\[288\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1186.677,
+          6.345
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft4_o_0/q\\[288\\]$_DFF_P_",
+        "DFFHQNx1_ASAP7_75t_R",
+        [
+          1186.812,
+          6.885
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 8.489
+  },
+  {
+    "bus": "ft4_i",
+    "bit": 268,
+    "port": [
+      1192.48,
+      0.096
+    ],
+    "path": [
+      [
+        "u_bound.u_hdly_ft4_i.g_b\\[268\\].g_k\\[2\\].u_hb",
+        "HB4xp67_ASAP7_75t_R",
+        [
+          1191.483,
+          7.425
+        ],
+        "PLACED"
+      ],
+      [
+        "u_bound.u_ft_ft4_o_0/q\\[268\\]$_DFF_P_",
+        "DFFHQNx2_ASAP7_75t_R",
+        [
+          1192.023,
+          6.615
+        ],
+        "PLACED"
+      ]
+    ],
+    "capture_distance_um": 6.976
+  }
+]
