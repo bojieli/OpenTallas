@@ -111310,3 +111310,4 @@ epyc9: s81-t9-xrt-overlay-1209.service,s81-t9-xrt-overlay-r2-1209.service,t9-xrt
 epyc10: ok
 epyc13: ok
 epyc14: head-token-start-exact-1209.service
+- 2026-12-09 04:26 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): col_h9_r0_p6__t1__pv8241ebb8 STAGE-1 ROUTED (not signed off; timing is stage 2) job 10890847ca97
