@@ -52,5 +52,9 @@ run cap_after_settle    PASS SA=1 CASE=0 CAPQ=1
 run cap_mut1_self_ack   FAIL SA=1 CASE=1 SAMUT=1 CAPQ=1
 run cap_mut2_root_ack   FAIL SA=1 CASE=2 SAMUT=2 CAPQ=1
 run cap_mut3_perm       FAIL SA=1 CASE=4 SAMUT=3 CAPQ=1
+# OPEN OBLIGATION (TOKEN 12-08): a die soft reset in an open epoch is NOT turned into an abort by any hardware; expected
+# FAIL until something does (then change to PASS).  The recovery a host must perform (new BEGIN + re-send) works.
+run open_obligation_no_abort FAIL SA=1 CASE=5 CAPQ=1
+run host_recovery_new_begin  PASS SA=1 CASE=6 CAPQ=1
 [ $rc = 0 ] && echo INGEST_SETTLE_GATE PASS || echo INGEST_SETTLE_GATE FAIL
 exit $rc

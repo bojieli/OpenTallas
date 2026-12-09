@@ -2,7 +2,9 @@
 // TOKEN 12-08: ingest_permission must not be open while any die's staged reset destinations are held.  Die modules:
 // qkd_host_service_guard_mu + qkd_host_ctrl_token_service_packet_collected_mu_sa (parameters of the KV tx core).
 // CASE 0 BEGIN after all dies settled   1 BEGIN inside the settle window   2 peer 5 releases late   3 peer 5 never
-// releases   4 soft reset of die 3 with ingest open.  LOCK=1 compares every output with the ORIGINAL packet each cycle.
+// releases   4 soft reset of die 3 with ingest open   5 EPOCH-ABORT OBLIGATION: after that reset die 3 must not report
+// ready again for the SAME epoch (its die-domain and HBM contents are gone; nothing but a new BEGIN may re-admit it)
+// 6 the host-side recovery: it issues a new BEGIN once all report ready and re-sends.  LOCK=1 compares every output with the ORIGINAL packet each cycle.
 module tb_qkd_host_ingest_settle;
  parameter integer SA=1, SAMUT=0, GADV=128, CASE=1, LOCK=0, TIE=0, SLACK=24, CAPQ=0;
  reg ck=0; always #0.4165 ck=~ck;
@@ -96,7 +98,7 @@ module tb_qkd_host_ingest_settle;
   for (j=0;j<8;j++) begin ih[j]=0; bt[j]=0; rxd[j]=0; end
   edges(4); rst=1; edges(40);
   @(negedge ck); die_rst_n=8'hFF; if (CASE==2||CASE==3) die_rst_n[5]=0;
-  if (CASE==0||CASE==4) edges(400); else if (CASE==1) edges(10); else edges(180);
+  if (CASE==0||CASE>=4) edges(400); else if (CASE==1) edges(10); else edges(180);
   begin_(1);
   if (CASE==2) begin edges(200); @(negedge ck); die_rst_n[5]=1; end
   edges(500);
@@ -110,7 +112,16 @@ module tb_qkd_host_ingest_settle;
    @(negedge ck); die_rst_n[3]=1; edges(400); need(ready8[0]==8'hFF && fault==0, "die back after its settle");
    need(perm[0]===1'b1, "ingest reopens");
   end
-  if (worst > (CASE==4 ? SLACK : 0)) begin errs++; $display("FAIL ingest open with a die held in reset for %0d cycles", worst); end
+  if (CASE==5||CASE==6) begin
+   @(negedge ck); die_rst_n[3]=0; edges(200); @(negedge ck); die_rst_n[3]=1; edges(400);
+   if (CASE==5) need(!(ready8[0]==8'hFF && begin_epoch==1), "reset die re-admitted into the same epoch with no new BEGIN");
+   else begin
+    need(ready8[0]==8'hFF && fault==0, "all ready before the recovery BEGIN");
+    begin_(2); edges(500); need(perm[0]===1'b1 && ready8[0]!=8'hFF && fault==0, "new epoch: ingest open, nobody ready until re-sent");
+    for (k=0;k<8;k++) mark(k); edges(150); need(ready8[0]==8'hFF && fault==0, "ready after the re-send");
+   end
+  end
+  if (worst > (CASE>=4 ? SLACK : 0)) begin errs++; $display("FAIL ingest open with a die held in reset for %0d cycles", worst); end
   if (early_ack!=0) begin errs++; $display("FAIL %0d acknowledgements recorded for a die that had not settled", early_ack); end
   if (LOCK && mism!=0) begin errs++; $display("FAIL lockstep mismatches %0d", mism); end
   $display("ING %0s CAPQ=%0d", errs==0?"PASS":"FAIL", CAPQ);
