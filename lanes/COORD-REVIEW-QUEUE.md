@@ -110157,3 +110157,11 @@ FAILED [AUTOPILOT 9c784071ac45] 2026-12-08 22:13:40 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 22:22 PST [QC-STAGE] su_lane_w_l2 re-harden (die RTL, mem9 head) on epyc7 /srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l2/qfd_qc_su_lane_w_l2_w3e1dda ended rc=2: make[1]: *** [Makefile:548: do-4_1_cts] Error 241 make: *** [Makefile:548: /work/run/results/asap7/kq_qfd_qc_su_lane_w_l2_w3e1dda/base/4_1_cts.odb] Error 2 
 - 2026-12-08 22:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc7: rt/current 8bd4d0e67407 != hub d6af2255c78e
 - 2026-12-08 22:23 PST [QC-STAGE] su_lane_w_l3 re-harden (die RTL, mem9 head) on epyc7 /srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l3/qfd_qc_su_lane_w_l3_w3a64f4 ended rc=2: make[1]: *** [Makefile:548: do-4_1_cts] Error 241 make: *** [Makefile:548: /work/run/results/asap7/kq_qfd_qc_su_lane_w_l3_w3a64f4/base/4_1_cts.odb] Error 2 
+# UNIT-FAIL 2026-12-08 22:25:01 (hourly; failed systemd user/system units per live host)
+intel2: kv-pad-focused-stage1-v3.service,qcplace-rebind-v3.service,qcplace-run-cbn_q00__cl622f65d2.service,s81svc-t2att-phase-gate-e8-1208.service
+epyc7: oth-ubuntu-439283-1796792802.scope
+epyc8: explorer2-refresh.service,ot-weight-kv.service
+epyc9: ok
+epyc10: s81-dsdv-iq-grt-1208.service
+epyc13: ok
+epyc14: ok
