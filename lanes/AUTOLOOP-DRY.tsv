@@ -1,4 +1,4 @@
-# AUTOLOOP dry list 2026-12-08 21:32 PST
+# AUTOLOOP dry list 2026-12-08 21:42 PST
 # SETUP rows 79 measured (+60 left out: setup not measured 60) | HELD-REDESIGN 69, NOADAPTER 2, NOT-AUTO 3, WATCH 5
 # free to take (LAUNCH + NOT-AUTO + NOADAPTER) by die: HEAD 1, KV 0, QC 1, S81 3; held for redesign: KV 15, S81 54
 action	die	type	stage	wns	host	family	owner	why	kit
@@ -80,4 +80,4 @@ HELD-REDESIGN	KV	kv3_hg_v1__r8dffc461a	place	-304.9	epyc10	kv	KV-DISPATCH	family
 HELD-REDESIGN	S81	dsdv_slice_c1x_C__t1	place	-325.5	intel2	s81_dsdv	S81-DSDV	family s81-dsdv under redesign (OWNER 12-03): no rebuild; kit-wave row RETRY-INFRA/- kw-s81-dsdvslicec1xCt1-7-68730	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c1x_C__t1/attempt_7/gen/dsdv_slice_c1x_C__t1
 HELD-REDESIGN	S81	dsdv_slice_c3x_C__t1	place	-578.4	intel2	s81_dsdv	S81-DSDV	family s81-dsdv under redesign (OWNER 12-03): no rebuild; kit-wave row RETRY-INFRA/- kw-s81-dsdvslicec3xCt1-5-68731	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c3x_C__t1/attempt_5/gen/dsdv_slice_c3x_C__t1
 HELD-REDESIGN	S81	dsdv_slice_c1x_C__t5	place	-637.4	intel2	s81_dsdv	S81-DSDV	family s81-dsdv under redesign (OWNER 12-03): no rebuild; kit-wave row RETRY-INFRA/- kw-s81-dsdvslicec1xCt5-8-68731	/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_slice_c1x_C__t5/attempt_8/gen/dsdv_slice_c1x_C__t5
-HELD-REDESIGN	KV	kv3_hub_Wi	place	-679.6	intel2	kv	KV-OWN-HUB-R2+KV-ALLFIX	family kv under redesign (OWNER 12-03): no rebuild	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14r/kv3_hub_Wi/kv3_hub_Wi
+HELD-REDESIGN	KV	kv3_hub_Wi	place	-679.6	intel2	kv	KV-OWN-HUB-R2+KV-ALLFIX	family kv under redesign (OWNER 12-03): no rebuild; NOPROG running epyc8 reg_fanout /srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hub_Wi/work/gen/kv3_hub_Wi	/srv/opentallas-scratch2/claude/KV-DISPATCH/s14r/kv3_hub_Wi/kv3_hub_Wi
