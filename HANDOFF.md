@@ -4361,3 +4361,4 @@ OPS-WRITEUP: 2026-12-09 05:17 PST 05:17 hourly: 635 any / 478 current (+0 / +0 v
 - CODEX: 05:20 PST. Published QC CLAND23 and started the exact pilot. Verified S81 H8LX G0, started MUS SRAM-corridor placement and created the checked HEAD v4 repeater checkpoint.
 
 - CODEX: 05:52 PST. BKSEL private generation passed and placement started. QC source pilot and sibling cleared generation. Merged the placement watchdog classification fix and reviewed the full HEAD collector reseat.
+OPS-WRITEUP: 2026-12-09 06:17 PST 06:17 hourly: 635 any / 478 current (+0 / +0 vs 05:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
