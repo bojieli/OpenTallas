@@ -1,0 +1,27 @@
+{
+  "type": "ot_s81sl_leaf__t59",
+  "name": "s81p_ot_s81sl_leaf__t59",
+  "record_sha256": "e814527788974256dcec4cc318895e01774175e4bdfd77b6ca5fc7f971e22f5e",
+  "odb_sha256": "ac960ddeb9c2897a597c6e51541c1aa0824e102215adb9b1ee2e7d49905ced62",
+  "lef_sha256": "dfdd41a042c3bc6ea1b99b2a87bfbf3186ba5917fe231d6184426eeb33fa7436",
+  "outline_um": [
+    1546.56,
+    1226.88
+  ],
+  "outline_basis": "reviewed v5 plan and native abstract",
+  "native_audit": {
+    "ok": 3512,
+    "pins": 3512,
+    "verdict": "PASS",
+    "missing_n": 0,
+    "wrong_layer_n": 0,
+    "wrong_place_n": 0,
+    "extra_n": 0
+  },
+  "old_fitted_lef_sha256": "55f02836af572e01e7c11010f8c77d487861d7212afd693230d5e3841c3c90cf",
+  "retained_signal_pin_shapes": 3653,
+  "source_unit": "epyc14 oth-ubuntu-3369534-1796777131",
+  "view_kind": "private native conservative display abstract",
+  "needs_odb_obstruction_and_bay_for_die_route": true,
+  "archive_display": "absent"
+}
