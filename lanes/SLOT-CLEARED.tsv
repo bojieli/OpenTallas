@@ -35,3 +35,7 @@ QC	slw_st_b_v2__pva66d0f22__pvb80e2003	e31e5a64e99219f20efd6419ce6dca98926d7c01b
 QC	slw_st_b_v2__pvc2ec5bfb	7231ee6583919c270f94f2e7e061d160f86055d1a0714d7d6eb04bded190a915	DIE-QC evidence/DIE-QC/qc_slot_proof.tsv: view = counted db, every clock pin tapped on kit8 die 6960ea17 (plan v5)
 QC	slw_stm_v2__cl1ca9c415	a1a03e06a131be77962ff7a91dece876800687cf3f658f3fa98304777984297c	DIE-QC evidence/DIE-QC/qc_slot_proof.tsv: view = counted db, every clock pin tapped on kit8 die 6960ea17 (plan v5)
 QC	slw_stm_v3	e8260dc093de5648319f502ed3253765964f4ce3e78f801f71ce926b4fa29529	DIE-QC evidence/DIE-QC/qc_slot_proof.tsv: view = counted db, every clock pin tapped on kit8 die 6960ea17 (plan v5)
+S81	dsdv_idx_tx_n32	5cf8b78f6ea476b00d8589ca31ef2979e4a801d4b3e4bcb3219bd7612ddbb2b4	DIE-S81-KV 12-08: 846/846 (multi-shape pins)
+S81	ot_s81_cfg7_seq_bfp	ba6f142adeaaa0e64e5348c8551aefbe4ecfdd51600d1c3e93ae00736ba2bfa1	DIE-S81-KV 12-08: 635/635 (multi-shape rst_n)
+HEAD	ot_s81hd_lep_pair	44c8f27e422f880fb3507807a7a96def8a809f5535db4282dabfc4185f0f19d0	DIE-ASSEMBLY 12-08: 2141/2141
+HEAD	hd_serdes	a41b4bf960df73af4eda6d1c11d0f8ee62e8b5646755ef23d2683578f2cdc3c1	DIE-ASSEMBLY 12-08: 1132/1132
