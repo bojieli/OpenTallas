@@ -81,8 +81,20 @@ def foreign(box, own, gap):
         for j in range(q[1] // B, q[3] // B + 1):
             for n, r in grid.get((i, j), ()):
                 if n != own and touch(q, r):
+                    if os.environ.get("EUCLID") == "1":              # true distance (corner to corner), not the box distance
+                        dx = max(r[0] - box[2], box[0] - r[2], 0); dy = max(r[1] - box[3], box[1] - r[3], 0)
+                        if (dx * dx + dy * dy) ** 0.5 >= gap:
+                            continue
                     return n, r
     return None
+def added_cells(rs, bb):                                           # parts of the bounding rect not covered by the net's own metal (the only new metal a fill adds)
+    xs = sorted({v for r in rs for v in (r[0], r[2])} | {bb[0], bb[2]}); ys = sorted({v for r in rs for v in (r[1], r[3])} | {bb[1], bb[3]}); out = []
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            cx, cy = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2
+            if not any(r[0] <= cx <= r[2] and r[1] <= cy <= r[3] for r in rs):
+                out.append([xs[i], ys[j], xs[i + 1], ys[j + 1]])
+    return out
 def union_area(rs):
     xs = sorted({v for r in rs for v in (r[0], r[2])}); ys = sorted({v for r in rs for v in (r[1], r[3])}); a = 0
     for i in range(len(xs) - 1):
@@ -109,7 +121,7 @@ for box, ns in marks:
         seen.add(key)
         if union_area(got) == (bb[2] - bb[0]) * (bb[3] - bb[1]):
             left.append(dict(net=n, box=bb, why="component already a rectangle")); continue
-        hit = foreign(bb, n, SPACE * u)
+        hit = next((h for h in (foreign(c, n, SPACE * u) for c in added_cells(got, bb)) if h), None)   # only the ADDED area must keep its distance
         if hit:
             left.append(dict(net=n, box=bb, why="foreign metal within %d nm: %s %s" % (SPACE, hit[0], hit[1]))); continue
         net = blk.findNet(n)

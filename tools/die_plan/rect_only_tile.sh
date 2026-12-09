@@ -4,7 +4,7 @@ W=/srv/opentallas-scratch2/claude/LAYERS2/ropatch
 IMG=openroad/orfs:asap7lock
 OR=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad
 mkdir -p $W/$1
-D="docker run --rm --network none --memory 28g -u $(id -u):$(id -g) -v $T:/d:ro -v $W/$1:/w -v $W:/tool:ro"
+D="docker run --rm -e EUCLID -e SPACE_NM --network none --memory 28g -u $(id -u):$(id -g) -v $T:/d:ro -v $W/$1:/w -v $W:/tool:ro"
 printf 'read_db /d/routed.odb\ndrt::check_drc -output_file /w/before.rpt\nputs BEFORE_DONE\n' > $W/$1/before.tcl
 $D $IMG $OR -no_init -threads 4 -exit /w/before.tcl 2>&1 | grep -a "BEFORE_DONE\|rror" | head -2
 $D -e ODB=/d/routed.odb -e RPT=/w/before.rpt -e OUT=/w/result.json -e PATCHED=/w/patched.odb $IMG $OR -python -no_init -exit /tool/rect_only_patch.py 2>&1 | grep -a "ROPATCH\|rror\|Trace" | head -3
