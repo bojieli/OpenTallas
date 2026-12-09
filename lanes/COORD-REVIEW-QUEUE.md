@@ -110491,3 +110491,4 @@ FAILED [AUTOPILOT fa117b3848ac] 2026-12-08 23:56:20 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-09 00:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
 - 2026-12-09 00:20 PST AUTO-EXPORT s81/serdes__t3 (spool intel2:/srv/opentallas-scratch2/claude/S81-SERDES-1207/serdes__t3_spread/gen/serdes__t3/stage1_bf_20261208_224317/signoff.json) RTX-FULL-AGI-META s81/serdes__t3__ax_7ee414ca25 (full record rtx-pro, metadata+display AGIdock), ODB sha 7ee414ca25bc, record 7fa348dfff35, TT None FF None, INDEX rows on both
+- 2026-12-09 00:25 PST NEEDS-ACTION [UNCOUNTED-SIGNED -> COORD + s81_head owner] s81_head/hd_serdes signed but not counted for 49.7 h: missing gate merged-GDS DRC (retired record hd_serdes: MERGED-DRC-PENDING (no full merged-layout DRC PASS yet)); table lanes/UNCOUNTED-SIGNED.md
