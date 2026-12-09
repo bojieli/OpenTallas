@@ -1,9 +1,9 @@
 # die	unit	check_needed	owner	eta
 HEAD	hd_lep0N	13-layer rebuild in global route (two arms); then stage-2 timing	HEAD-BLOCK then SIGN-QC-HEAD	stage 1 not before 12-09
-HEAD	hd_lep0N_w	stage 2 on die-used b51199: TT -52.03 (1 end), hold -16.38 (4); clock step tool bug S2_EXISTING_NAME	AUTO-CLOSE2 fix, then SIGN-QC-HEAD	none until tool fix; setup end may need a register
+HEAD	hd_lep0N_w	stage 2: baseline TT -52.03, hold -16.38 (4); trim2 worse (-52.05, 16 ends); 3-site clock candidate routing	AUTO-CLOSE2	none
 HEAD	hd_mesh_e	timing of die-used c3b3: its kit is gone; test saved kit of record 369edf00cb for equivalence	SIGN-QC-HEAD	kit test 12-08 evening
-HEAD	hd_spn	stage 2 on die-used e8ef: hold -9.31 (17), TT +119.7; ECO route tool bug DRT-1231	AUTO-CLOSE2 fix, then SIGN-QC-HEAD	none until tool fix
-HEAD	hd_tile	rebuild hd_tile_c (die clock spots), DRC 0, spot check, then timing	HEAD-FIX then SIGN-QC-HEAD	route not before 12-08 17:00
+HEAD	hd_spn	stage 2: hold -9.31 (17); incremental route still fails	AUTO-CLOSE2	none
+HEAD	hd_tile	stage 1 routed af7d64cb7bea (DRT0, short0, PG); stage 2 queued on epyc9	SIGN-QC-HEAD	after a stage-2 slot
 QC	cbf_q00_s2	in-plan rebuild (launch unconfirmed)	QC-PLACE	none
 QC	cbf_q01	record held (macro unpowered, empty logic in merged DRC); replaced by cbf_q01_s2 path	QC-PLACE	none
 QC	cbf_q01_s2	TT -302: register rebuild	QC-SIGNFIX	none (in placement)
@@ -13,11 +13,11 @@ QC	cbx_q10__cl89936551	stage 2: 1 hold end -0.46 ps; then merged DRC	SIGN-QC-HEA
 QC	cbx_q10__cl89936551_h	TIMING PASSED (TT +4.08, hold 0, db 1dfe22a65614): merged DRC, needs nk/nl core layouts	MDRC-CORES	none until core layouts found
 QC	cbx_q10__cl94a12200_h	TT -995: register rebuild	QC-SIGNFIX	none (bind running)
 QC	coll_core	rebuild in plan outline (two arms)	QC-SIGNFIX	none
-QC	coll_ftc	re-sign die database 0ef759 + fresh DRC compare	SIGN-QC-HEAD	12-08 evening
-QC	qfd_dv_s8_crh_rp1	core rebuild with MIF=1; failed 12:53 (KeyError island)	QC-STAGE	none
+QC	coll_ftc	fresh DRC compare 0 added; re-sign rerunning (kit lacked derived libraries); must reproduce TT -26.84	SIGN-QC-HEAD	12-08 night
+QC	qfd_dv_s8_crh_rp1	fb45d83c timing signed but merged DRC FAIL 1676 M4: not releasable; PRL route 3e0ef071 stage 1 clean, stage 2 queued, then merged DRC	QC-STAGE	none
 QC	sle_ctl__cla4f6f12f	in-plan build in global placement	ATTEND	none
 QC	sle_fe_v2	stage 2: hold -26.34 (238 ends), running	SIGN-QC-HEAD	12-08 night if it keeps converging
-QC	sle_fw_v2__cl6740750e	clean re-sign with original kit, running	SIGN-QC-HEAD	12-08 evening
+QC	sle_fw_v2__cl6740750e	clean re-sign SIGNED; waits for the next hourly count	SIGN-QC-HEAD	next count
 QC	sle_fw_v3	stage 2 running on epyc13 (failing disk)	SIGN-QC-HEAD	none
 QC	sle_su_c	waits on core qfd_dv_s8_crh_rp1	QC-PLACE	after core
 QC	slw_su_c__cl19bb38ef	waits on core qfd_dv_s8_crh_rp1; 18 router DRC to clear	ATTEND	after core
