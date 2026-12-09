@@ -37,7 +37,7 @@ def read_status(host, run=subprocess.run):
     cmd = (
         f"legacy=$(systemctl --user is-enabled {legacy} 2>/dev/null); "
         f"retire=$(systemctl --user is-enabled {retire} 2>/dev/null); "
-        'if [ "$legacy" = disabled ] && [ "$retire" = enabled ]; then '
+        'if { [ "$legacy" = disabled ] || [ "$legacy" = not-found ]; } && [ "$retire" = enabled ]; then '
         f"echo {retire}; echo ---; "
         "journalctl --user-unit=ot-wave-retire.service --since '5 hours ago' "
         "--grep='summary.*true' --no-pager -o cat 2>/dev/null; "
