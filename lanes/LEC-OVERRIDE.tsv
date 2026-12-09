@@ -1,0 +1,5 @@
+# id(record or db sha256) <tab> verdict <tab> evidence: replaces an earlier verdict (tally_marks.py). AUTO-CLOSE2 R24 12-08
+68041de661ecae875511b26066ba994b213d4b2a53b1b7398488584f86933dfe	EQUIVALENT	lanes/evidence/AUTO-CLOSE/R24/outw_lec.json 15048/15048 netlist c9b29ff39209
+f1e32c6af9bbaddd85e5bce3b65b2c53d9ddc67e8345b2b3acf9ef0b638b20cc	EQUIVALENT	same rerun (database of that record)
+091fe46b0a5b	UNPROVEN	lanes/RELEC-1122.tsv 24625/24641 differs 0 undecided 16
+0cfa3044f7d8	UNPROVEN	database of record 091fe46b0a5b
