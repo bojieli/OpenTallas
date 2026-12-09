@@ -194,7 +194,7 @@ class ChainTest(unittest.TestCase):
         old_text = old.read_text()
         self.assertEqual(json.loads(old_text)["verdict"], "LEC_OOM")
         calls.clear()
-        self.assertEqual(continue_kit(k, "runner.sh", "route", 300, 8, run, proof_only=True), 0)
+        self.assertEqual(continue_kit(k, "runner.sh", "route", 300, 8, run, proof_only=True, counted_db_arg="none"), 0)
         self.assertFalse(any(cmd[0] == "bash" for cmd in calls))
         self.assertEqual(old.read_text(), old_text)
         self.assertEqual(len(list(k.glob("autopilot_chain*.json"))), 2)
@@ -445,8 +445,10 @@ def test_proof_only_records_are_those_of_the_database_not_the_newest(tmp_path):
     recs = []
     for n, sha in (("signoff_a", cur), ("signoff_b", "f" * 64)):
         (tmp_path / n).mkdir(); r = tmp_path / n / "signoff.json"; r.write_text(json.dumps({"inputs": {"odb_sha256": sha}})); recs.append(r)
-    keep, want = C.records_of_database(tmp_path, recs, counted=lambda u: None)
-    assert keep == [recs[0]] and cur.startswith(want)
-    keep, want = C.records_of_database(tmp_path, recs, counted=lambda u: "f" * 64)       # the counted database wins over the current one
-    assert keep == [recs[1]]
+    keep, want, how = C.records_of_database(tmp_path, recs, counted=lambda u: "f" * 64)      # the counted database
+    assert keep == [recs[1]] and how == "counted"
+    keep, want, how = C.records_of_database(tmp_path, recs, counted=lambda u: "none")
+    assert keep == [recs[0]] and how.startswith("FALLBACK")
     assert C.records_of_database(tmp_path, recs, counted=lambda u: "0" * 64)[0] == []
+    assert C.records_of_database(tmp_path, recs, counted=lambda u: None)[0] == []             # neither known: fail
+    assert C.counted_sha("x", "none") == "none" and C.counted_sha("x", "ab" * 6) == "ab" * 6 and C.counted_sha("x", "junk") is None

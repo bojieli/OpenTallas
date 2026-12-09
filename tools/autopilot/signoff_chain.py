@@ -587,35 +587,38 @@ def stage1_admission_runner(kit, runner, goal):
         yield out.name
 
 
-def counted_sha(unit):
-    """the database sha256 STAGE1-TALLY counts for this unit (tools/die_plan/counted_db.py), None when it has no counted row, or the
-    resolver / table is not visible here (a sealed job carries neither)"""
+def counted_sha(unit, given=None):
+    """the database STAGE1-TALLY counts for this unit: a sha256, "none" (no counted row), or None when neither can be known.  A sealed
+    job cannot see the tally: its launcher passes `--counted-db SHA|none` (or env OT_COUNTED_DB); ambiguity is unknown too"""
+    given = given or os.environ.get("OT_COUNTED_DB")
+    if given:
+        return given.strip().lower() if re.fullmatch(r"(?i)none|[0-9a-f]{12,64}", given.strip()) else None
     for d in (Path(__file__).resolve().parent / "die_plan", Path(__file__).resolve().parent.parent / "die_plan"):
         if (d / "counted_db.py").is_file():
             sys.path.insert(0, str(d))
             break
     try:
         import counted_db
-        return counted_db.of_unit(unit)[0]
-    except Exception:                                           # noqa: BLE001  not counted, ambiguous or not visible
+        got = sorted({v[0] for (_die, u), v in counted_db.table().items() if u == unit})
+    except Exception:                                           # noqa: BLE001  resolver / table not visible
         return None
+    return got[0] if len(got) == 1 else (None if got else "none")
 
 
 def records_of_database(kit, records, counted=counted_sha):
-    """R26 C5: older records are used only when they are of THE database -- the counted one when the unit has a counted row, else the
-    kit's current routed database -- never just the newest file.  -> (records, wanted sha or None when there is nothing to compare)"""
-    want = counted(Path(kit).name)
-    strict = want is not None
+    """R26 C5: older records are used only when they are of THE database, never just the newest file.
+    -> (records, wanted sha or None, how): how = "counted" | "FALLBACK no counted row: current routed database" | "UNKNOWN ..." """
+    want, how = counted(Path(kit).name), "counted"
     if want is None:
+        return [], None, "UNKNOWN: the count table is not visible here and no --counted-db was given"
+    if want == "none":
+        how = "FALLBACK no counted row: current routed database"
         odbs = list(Path(kit).glob("run/results/asap7/*/base/6_final.odb"))
-        if len(odbs) == 1:
-            want = _sha(odbs[0])                                # 12 hex digits, "-" when unreadable
-    if not want or want == "-":
-        return records, None
+        want = _sha(odbs[0]) if len(odbs) == 1 else "-"          # 12 hex digits
+        if want == "-":
+            return [], None, how + " (no unique 6_final.odb)"
     shas = [str((load(p).get("inputs") or {}).get("odb_sha256") or "") for p in records]
-    if not strict and not any(shas):                            # records of a tool that did not name its database: nothing to compare
-        return records, None
-    return [p for p, got in zip(records, shas) if got and (got.startswith(want) or want.startswith(got))], want
+    return [p for p, got in zip(records, shas) if got and (got.startswith(want) or want.startswith(got))], want, how
 
 
 def stage1_finish(kit, started, receipt, done, run=subprocess.call):
@@ -645,7 +648,8 @@ def stage1_finish(kit, started, receipt, done, run=subprocess.call):
 
 def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight=None, proof_only=False, lec=None,
                  late=True, eco_loop=late_eco, plan_dir=None, refresh=flow_refresh, so_tool=stage_signoff_tool,
-                 preflight_only=False, reviewed_place=None, signoff_only=False, toolcheck=kit_toolcheck, reuse_check=route_reuse_stale):
+                 preflight_only=False, reviewed_place=None, signoff_only=False, toolcheck=kit_toolcheck, reuse_check=route_reuse_stale,
+                 counted_db_arg=None):
     kit = Path(kit).resolve()
     started = time.time()
     if signoff_only and goal in ("cts", "grt"):
@@ -755,9 +759,10 @@ def continue_kit(kit, runner, goal, mem, threads, run=subprocess.call, preflight
     if signoff_only:
         records = []                                     # always a fresh record: the earlier one is the tool failure being resumed
     if proof_only and records:
-        records, want = records_of_database(kit, records)
+        records, want, how = records_of_database(kit, records, counted=lambda u: counted_sha(u, counted_db_arg))
+        receipt["record_selection"] = dict(rule=how, database=want)
         if not records:
-            return done(3, "SIGNOFF_MISSING", "proof-only: no sign-off record of the counted / current routed database %s" % str(want)[:16])
+            return done(3, "SIGNOFF_MISSING", "proof-only: no sign-off record chosen (%s; database %s)" % (how, str(want)[:16]))
     stale = "" if (proof_only or signoff_only or not reuse_check) else reuse_check(kit)
     if stale:
         receipt["route_reuse_stale"] = stale
@@ -858,6 +863,7 @@ def main():
     ap.add_argument("--proof-only", action="store_true", help="resume proof of an existing signed route, never reroute")
     ap.add_argument("--signoff-only", action="store_true",
                     help="FLOW-RESUME: re-run the sign-off (then gates + routed LEC) on the kit's existing final database; no runner, never reroute")
+    ap.add_argument("--counted-db", help="--proof-only in a sealed job: the counted database sha256 from STAGE1-TALLY, or 'none' (no counted row)")
     ap.add_argument("--preflight", help="separately staged shared tool, including its source helpers")
     ap.add_argument("--lec", help="separately staged current main lec.py (routed proof); default KIT/lec.py")
     ap.add_argument("--no-late-eco", action="store_true", help="KW-ECO-1 opt-out: no late-stage ECO loop on a NOT SIGNED route")
@@ -873,7 +879,7 @@ def main():
     a = ap.parse_args()
     return continue_kit(a.kit, a.runner, a.goal, a.mem, a.threads, preflight=a.preflight, proof_only=a.proof_only, lec=a.lec,
                         late=not a.no_late_eco, plan_dir=a.plan_dir, preflight_only=a.preflight_only, reviewed_place=a.reviewed_place,
-                        signoff_only=a.signoff_only)
+                        signoff_only=a.signoff_only, counted_db_arg=a.counted_db)
 
 
 if __name__ == "__main__":
