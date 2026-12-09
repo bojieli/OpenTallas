@@ -127,6 +127,8 @@ def exempt_names(now=None):
     return out
 
 
+HEADQC_SIGNOFF_RE = re.compile(r"SIGN-QC-HEAD|MDRC-CORES|DIE-QC|QC-STAGE|QC-SIGNFIX|QC-PLACE|HEAD-FIX|HEAD-LEP0N|DIE-ASSEMBLY|DIE-S1-OTHERS|AUTO-CLOSE/head|/hd_|/sle_|/slw_|/cb[fn]_")
+
 def active_never_pause(entries, now=None):
     """FLEET 12-09 (R30): a never_pause entry is a substring, or {"m": substring, "until": epoch s}; an expired entry no longer protects"""
     now = time.time() if now is None else now
@@ -385,6 +387,8 @@ def plan(jobs, cap, die_share, done=frozenset(), rotate_share=0.0, max_pause_s=0
             j["tier"] = 5
         elif j.get("die") and not j.get("tile"):
             j["tier"] = -1         # OWNER 11-24 die-level first: a die gate / bind is never ranked as a second build or a rebuild
+        elif j["late"] and not j.get("tile") and HEADQC_SIGNOFF_RE.search(str(j.get("text", "")) + " " + str(j.get("cmd", ""))):
+            j["tier"] = 0          # OWNER 12-08 (stage 2/3 equal CPU) + Dec 31 scope: HEAD / QC sign-off ranks with the first builds, not below them
         elif j["late"] or j.get("tile"):
             j["tier"] = 2
         elif j["type"] in done:
