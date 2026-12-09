@@ -111083,3 +111083,4 @@ FAILED [AUTOPILOT 90b460ef1889] 2026-12-09 02:28:11 PST AUTOPILOT -> KIT-WAVE-12
 - 12-09 02:40 PST [PLACE-QC end-watch, automatic] unit placeqc-cts-slw_su_c__cl92142dac.mxb ENDED (systemd: inactive); intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/PLACE-QC/slw_su_c__cl92142dac_1208180007/gen/slw_su_c__cl92142dac
   run: KIT_RC=0
   run: ot-run: RAN on intel3 (unit oth-ubuntu-2236990-1796809947): exit 0
+- 2026-12-09 02:41 PST [watch] columns: stage-1 flat records {'h10_r1': 2, 'h9_r0': 2}; {'stopped/held': 16, 'failed': 47, 'routed, record pending': 109, 'building': 7, 'route submitted': 32, 'has record': 4}; failures [(('PLAN', 'preflight: FAIL_PREFLOOR FAIL_PREFLOOR kit_preflight'), 9), (('INFRA', 'infra-stopped: exit 143, no OOM line in the run logs: stoppe'), 7), (('ROUTING', 'grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GR'), 7)]
