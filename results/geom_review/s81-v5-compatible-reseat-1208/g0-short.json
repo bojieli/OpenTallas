@@ -1,0 +1,14 @@
+{
+  "schema": "opentallas.die_plan.g0.v1",
+  "verdict": "PASS",
+  "mode": "G0",
+  "plan": "/srv/opentallas-scratch2/claude/DIE-S81-KV/v5-eligible-pull-1208/port-reseat-compatible/plan-candidate.json",
+  "plan_sha256": "ff99a22c77d79f6ea8dc93aafc478773cbd90d7005852cbf69f7c05416c4b7f4",
+  "errors": 0,
+  "pending_views": 0,
+  "warnings": 48640,
+  "summary": {
+    "worst_cut": null,
+    "worst_partition_segment": null
+  }
+}
