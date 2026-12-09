@@ -66,3 +66,12 @@ Also live: pvfef7c177 route arms (e2e_fef7c177, e2e_fefP2, e2e_fefK2, epyc9), lo
 - Verified FAIL_route exit 137/143 (h10_r0_p4 pvcc166a6d, h9_r0_p6 pv0012ba28, h9_r0_p4 pv91095415, h10_r2 clac068e56, h9_r0_p5 pvc1b82625 at CTS), each with its GRT (p5: CTS) checkpoint intact; DRT progress lost (about 1.3-1.6 h each). Only intel3 admits (all other hosts held, epyc14 held for memory), so kits are relayed to intel3 and queued (--mem 32, OT_RESUME=1): h10_r2 admitted 21:0x; the others wait for memory. Scripts: COL-FP/oom2.sh.
 - Not touched: h10_r0_p4 pv07945c1e (COL-CREDIT grtB) and h9_r0_p2 pva2793873 (COL-CREDIT / wave).
 - 21:08 PST COL-FP <- FLEET: epyc14 reopened. The 4 refused resumes admitted on epyc14 (OT_RESUME=1, from GRT / CTS checkpoint, --mem 48, 4 at once): h9_r0_p6 pv0012ba28 oth-ubuntu-3056226, h9_r0_p5 pvc1b82625 oth-ubuntu-3060302, h9_r0_p4 pv91095415 oth-ubuntu-3068121, h10_r0_p4 pvcc166a6d oth-ubuntu-3077683. My intel3 queue clients for the same kits were stopped by pid (no duplicates). h10_r2 stays on intel3 (oth-ubuntu-3249941). h9_r0_p2 pva2793873 is not mine.
+## 12-09 01:20 PST COL-FP -> COORD, COL-CREDIT: PRL-table examples, one per family (no new launch needed: all five already carry PRL)
+Checked on each kit: prl_pre_route.tcl present, config.mk PRE_DETAIL_ROUTE_TCL line (# COL-CREDIT PRL-HOOK), grt_post saved "PRL patch M4: 25 24 72 / M5: 25 24 72" in the GRT log, and the 5_2 route log shows "source /work/prl_pre_route.tcl" (the table is already 25 from grt_post, so the 5_2 patch line is skipped by design).
+| family | unit | host | state |
+| h10_r1 | pv799da6f8 | intel3 | detail route, 109 violations at last pass |
+| h10_r2 | clac068e56 | intel3 (resume) | 80% of a pass, 18,622 |
+| h9_r0_p3 | cl31d0dc4b | epyc10 | pass at 20%, 10,651 |
+| h9_r0_p4 | pv91095415 | epyc14 (resume) | 40%, 38,007 |
+| h9_r0_p5 | pvc1b82625 | epyc14 (resume) | 80%, 48,068 |
+(+ h9_r0_p6 pv0012ba28, h10_r0_p4 pvcc166a6d on epyc14, same hook.) No siblings replicated; each family waits for its example to pass the merged deck/landing check with no open pins. Will ask MDRC-CORES about the real-core open pins before any volume.
