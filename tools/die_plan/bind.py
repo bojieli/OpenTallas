@@ -3389,6 +3389,7 @@ class Binder:
         {"params": {leaf path: {param: value}}, "record": {...}}; ctx = this binder (ctx.depth(path, port), ctx.F,
         ctx.base, ctx.ab).  Values replace the as-built parameters before the types are formed."""
         self.param_regen = None
+        self.param_pending = None
         spec = self.ab.get("param_regen")
         plan_params, plan_record = self.plan_leaf_params()
         if not spec and not plan_params:
@@ -3410,7 +3411,19 @@ class Binder:
                 except Exception as e:      # the hook names the inconsistency (e.g. asymmetric relay legs)
                     msg = f"PARAM_REGEN {f.name}: {e}"
                     self.errors.append(msg)                  # AdvisoryErrors routes the stale pair image / K round trips classes
-                    return
+                    # KVC1 12-09: a failed hook must not drop the plan-type leaf_params (EX_ADD of kv3_hg_v1p2 vanished from the
+                    # bound RTL of every bind under a stale pair image) and must be NAMED, not one anonymous advisory: the hook
+                    # parameters stay at module defaults ("PENDING: pair image stale"), listed in rep["param_pending"];
+                    # OT_BIND_PARAM_STRICT=1 makes it a blocking PARAM_HOOK_PENDING error.
+                    self.param_pending = dict(hook=f.name, reason=msg[:300], status="PENDING: pair image stale",
+                                              plan_leaf_params=sorted({k for ps in plan_params.values() for k in ps}))
+                    if os.environ.get("OT_BIND_PARAM_STRICT") == "1":
+                        self.errors.append(f"PARAM_HOOK_PENDING {f.name}: hook parameters left at module defaults (pair image stale)")
+                    if not plan_params:
+                        self.param_regen = dict(file=str(spec.get("file", "")), changed=[], derived=[],
+                                                record=dict(hook_failed=msg[:300], status="PENDING: pair image stale"))
+                        return
+                    r = dict(params={}, record=dict(hook_failed=msg[:300], status="PENDING: pair image stale"))
             finally:
                 sys.path[:] = saved_path
         else:
@@ -7459,6 +7472,10 @@ def cmd_bind(a):
     rep["type_canon_merged"] = getattr(B, "type_canon_merged", [])
     if getattr(B, "subtype_receipts", None):
         rep["subtype_bind"] = B.subtype_receipts
+    if getattr(B, "param_pending", None):
+        rep["param_pending"] = B.param_pending
+        print(f"bind: PARAM-PENDING hook {B.param_pending['hook']} failed ({B.param_pending['status']}): its parameters stay at module defaults; "
+              f"plan leaf_params applied: {B.param_pending['plan_leaf_params']}")
     if B.param_regen:
         rep["param_regen"] = B.param_regen
         _fresh_write_text(out / "param_regen.json", json.dumps(B.param_regen, indent=1))
