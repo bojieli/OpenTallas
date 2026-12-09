@@ -1,0 +1,2183 @@
+{
+ "row": "KV-HGRR2-B",
+ "parts": [
+  "bins",
+  "krsp",
+  "kf",
+  "rls",
+  "si",
+  "soft",
+  "efault"
+ ],
+ "types": {
+  "kv3_hg_v1__r889141819": {
+   "bins": {
+    "i_head_Q_N_N__u_fts_s_b": {
+     "launch_um": [
+      1239.8,
+      240.1
+     ],
+     "pin_um": [
+      86.9,
+      1322.0
+     ],
+     "direct_um": 2235,
+     "seat_um": [
+      278.6,
+      447.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1169,
+      1068
+     ],
+     "hop_ps_nom": [
+      780,
+      780
+     ],
+     "hop_ps_pess": [
+      818,
+      816
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    },
+    "i_hst_Q_N_N_sN_s_b": {
+     "launch_um": [
+      1252.8,
+      272.5
+     ],
+     "pin_um": [
+      77.6,
+      1322.0
+     ],
+     "direct_um": 2225,
+     "seat_um": [
+      278.6,
+      460.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1162,
+      1063
+     ],
+     "hop_ps_nom": [
+      776,
+      777
+     ],
+     "hop_ps_pess": [
+      814,
+      813
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    }
+   },
+   "krsp": {
+    "kept": false,
+    "seats": 1024,
+    "columns": [
+     330,
+     650
+    ],
+    "max_pin_um": 378,
+    "max_street_um": 552,
+    "max_pin_ps_pess": 448,
+    "L_max_um": 1056,
+    "r_hops_um": [
+     268,
+     267,
+     273,
+     273,
+     273
+    ],
+    "r4_to_q_um": 481,
+    "r_respread": false,
+    "cycles": 0
+   },
+   "si": {
+    "seats": 258,
+    "seat_um": [
+     853.2,
+     1319.8
+    ],
+    "street_um": {
+     "d": 332,
+     "q1": 369,
+     "q3": 399
+    },
+    "ps_pess": {
+     "d": 459,
+     "q1": 457,
+     "q3": 476
+    },
+    "copies": 0,
+    "cycles": 0
+   },
+   "soft": {
+    "rs_r6": {
+     "seats": 1,
+     "seat_um": [
+      630.7,
+      1321.9
+     ],
+     "street_um": [
+      303,
+      548,
+      540
+     ],
+     "ps_pess": [
+      291,
+      570,
+      565
+     ],
+     "cycles": 0
+    },
+    "score_rof": {
+     "seats": 2,
+     "seat_um": [
+      58.3,
+      438.5
+     ],
+     "street_um": [
+      340,
+      370,
+      320
+     ],
+     "ps_pess": [
+      484,
+      333,
+      472
+     ],
+     "cycles": 0
+    }
+   },
+   "rls": [],
+   "kf": {
+    "stationed": true,
+    "direct_um": 1382,
+    "station_um": [
+     58.32,
+     695.52
+    ],
+    "hop_um": [
+     645,
+     737
+    ],
+    "hop_ps_pess": [
+     561,
+     564
+    ]
+   }
+  },
+  "kv3_hg_v1__r88f4bfb40": {
+   "bins": {
+    "i_head_Q_N_N__u_fts_s_b": {
+     "launch_um": [
+      1239.8,
+      240.1
+     ],
+     "pin_um": [
+      86.9,
+      1322.0
+     ],
+     "direct_um": 2235,
+     "seat_um": [
+      278.6,
+      447.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1169,
+      1068
+     ],
+     "hop_ps_nom": [
+      780,
+      780
+     ],
+     "hop_ps_pess": [
+      818,
+      816
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    },
+    "i_hst_Q_N_N_sN_s_b": {
+     "launch_um": [
+      1252.8,
+      272.5
+     ],
+     "pin_um": [
+      77.6,
+      1322.0
+     ],
+     "direct_um": 2225,
+     "seat_um": [
+      278.6,
+      460.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1162,
+      1063
+     ],
+     "hop_ps_nom": [
+      776,
+      777
+     ],
+     "hop_ps_pess": [
+      814,
+      813
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    }
+   },
+   "krsp": {
+    "kept": false,
+    "seats": 1024,
+    "columns": [
+     330,
+     650
+    ],
+    "max_pin_um": 378,
+    "max_street_um": 552,
+    "max_pin_ps_pess": 448,
+    "L_max_um": 1056,
+    "r_hops_um": [
+     268,
+     267,
+     273,
+     273,
+     273
+    ],
+    "r4_to_q_um": 481,
+    "r_respread": false,
+    "cycles": 0
+   },
+   "si": {
+    "seats": 258,
+    "seat_um": [
+     853.2,
+     1319.8
+    ],
+    "street_um": {
+     "d": 332,
+     "q1": 369,
+     "q3": 399
+    },
+    "ps_pess": {
+     "d": 459,
+     "q1": 457,
+     "q3": 476
+    },
+    "copies": 0,
+    "cycles": 0
+   },
+   "soft": {
+    "rs_r6": {
+     "seats": 1,
+     "seat_um": [
+      630.7,
+      1321.9
+     ],
+     "street_um": [
+      303,
+      548,
+      540
+     ],
+     "ps_pess": [
+      291,
+      570,
+      565
+     ],
+     "cycles": 0
+    },
+    "score_rof": {
+     "seats": 2,
+     "seat_um": [
+      58.3,
+      438.5
+     ],
+     "street_um": [
+      340,
+      370,
+      320
+     ],
+     "ps_pess": [
+      484,
+      333,
+      472
+     ],
+     "cycles": 0
+    }
+   },
+   "rls": [],
+   "kf": {
+    "stationed": true,
+    "direct_um": 1382,
+    "station_um": [
+     58.32,
+     695.52
+    ],
+    "hop_um": [
+     645,
+     737
+    ],
+    "hop_ps_pess": [
+     561,
+     564
+    ]
+   }
+  },
+  "kv3_hg_v1__r8dffc461a": {
+   "bins": {
+    "i_head_Q_N_N__u_fts_s_b": {
+     "launch_um": [
+      1239.8,
+      240.1
+     ],
+     "pin_um": [
+      86.9,
+      1322.0
+     ],
+     "direct_um": 2235,
+     "seat_um": [
+      278.6,
+      447.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1169,
+      1068
+     ],
+     "hop_ps_nom": [
+      780,
+      780
+     ],
+     "hop_ps_pess": [
+      818,
+      816
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    },
+    "i_hst_Q_N_N_sN_s_b": {
+     "launch_um": [
+      1252.8,
+      272.5
+     ],
+     "pin_um": [
+      77.6,
+      1322.0
+     ],
+     "direct_um": 2225,
+     "seat_um": [
+      278.6,
+      460.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1162,
+      1063
+     ],
+     "hop_ps_nom": [
+      776,
+      777
+     ],
+     "hop_ps_pess": [
+      814,
+      813
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    }
+   },
+   "krsp": {
+    "kept": false,
+    "seats": 1024,
+    "columns": [
+     330,
+     650
+    ],
+    "max_pin_um": 378,
+    "max_street_um": 552,
+    "max_pin_ps_pess": 448,
+    "L_max_um": 1056,
+    "r_hops_um": [
+     268,
+     267,
+     273,
+     273,
+     273
+    ],
+    "r4_to_q_um": 481,
+    "r_respread": false,
+    "cycles": 0
+   },
+   "si": {
+    "seats": 258,
+    "seat_um": [
+     853.2,
+     1319.8
+    ],
+    "street_um": {
+     "d": 332,
+     "q1": 369,
+     "q3": 399
+    },
+    "ps_pess": {
+     "d": 459,
+     "q1": 457,
+     "q3": 476
+    },
+    "copies": 0,
+    "cycles": 0
+   },
+   "soft": {
+    "rs_r6": {
+     "seats": 1,
+     "seat_um": [
+      630.7,
+      1321.9
+     ],
+     "street_um": [
+      303,
+      548,
+      540
+     ],
+     "ps_pess": [
+      291,
+      570,
+      565
+     ],
+     "cycles": 0
+    },
+    "score_rof": {
+     "seats": 2,
+     "seat_um": [
+      58.3,
+      438.5
+     ],
+     "street_um": [
+      340,
+      370,
+      320
+     ],
+     "ps_pess": [
+      484,
+      333,
+      472
+     ],
+     "cycles": 0
+    }
+   },
+   "rls": [],
+   "kf": {
+    "stationed": true,
+    "direct_um": 1382,
+    "station_um": [
+     58.32,
+     695.52
+    ],
+    "hop_um": [
+     645,
+     737
+    ],
+    "hop_ps_pess": [
+     561,
+     564
+    ]
+   }
+  },
+  "kv3_hg_v1p2": {
+   "bins": {
+    "i_head_Q_N_N__u_fts_s_b": {
+     "launch_um": [
+      1239.8,
+      240.1
+     ],
+     "pin_um": [
+      86.9,
+      1322.0
+     ],
+     "direct_um": 2235,
+     "seat_um": [
+      278.6,
+      447.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1169,
+      1068
+     ],
+     "hop_ps_nom": [
+      780,
+      780
+     ],
+     "hop_ps_pess": [
+      818,
+      816
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    },
+    "i_hst_Q_N_N_sN_s_b": {
+     "launch_um": [
+      1252.8,
+      272.5
+     ],
+     "pin_um": [
+      77.6,
+      1322.0
+     ],
+     "direct_um": 2225,
+     "seat_um": [
+      278.6,
+      460.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1162,
+      1063
+     ],
+     "hop_ps_nom": [
+      776,
+      777
+     ],
+     "hop_ps_pess": [
+      814,
+      813
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    }
+   },
+   "krsp": {
+    "kept": false,
+    "seats": 1024,
+    "columns": [
+     330,
+     650
+    ],
+    "max_pin_um": 378,
+    "max_street_um": 552,
+    "max_pin_ps_pess": 448,
+    "L_max_um": 1056,
+    "r_hops_um": [
+     268,
+     267,
+     273,
+     273,
+     273
+    ],
+    "r4_to_q_um": 481,
+    "r_respread": false,
+    "cycles": 0
+   },
+   "si": {
+    "seats": 258,
+    "seat_um": [
+     853.2,
+     1319.8
+    ],
+    "street_um": {
+     "d": 332,
+     "q1": 369,
+     "q3": 399
+    },
+    "ps_pess": {
+     "d": 459,
+     "q1": 457,
+     "q3": 476
+    },
+    "copies": 0,
+    "cycles": 0
+   },
+   "soft": {
+    "rs_r6": {
+     "seats": 1,
+     "seat_um": [
+      630.7,
+      1321.9
+     ],
+     "street_um": [
+      303,
+      548,
+      540
+     ],
+     "ps_pess": [
+      291,
+      570,
+      565
+     ],
+     "cycles": 0
+    },
+    "score_rof": {
+     "seats": 2,
+     "seat_um": [
+      58.3,
+      321.8
+     ],
+     "street_um": [
+      440,
+      487,
+      437
+     ],
+     "ps_pess": [
+      547,
+      407,
+      545
+     ],
+     "cycles": 0
+    }
+   },
+   "rls": [
+    {
+     "leaf": "u_hst0_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head0_e2.*__row_in",
+     "old_um": 453,
+     "site_um": [
+      164.94,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    },
+    {
+     "leaf": "u_hst1_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head1_e2.*__row_in",
+     "old_um": 457,
+     "site_um": [
+      761.1,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    }
+   ],
+   "kf": {
+    "stationed": true,
+    "direct_um": 1382,
+    "station_um": [
+     58.32,
+     695.52
+    ],
+    "hop_um": [
+     645,
+     737
+    ],
+    "hop_ps_pess": [
+     561,
+     564
+    ]
+   }
+  },
+  "kv3_hg_v1p3__r81da466fe": {
+   "bins": {
+    "i_head_Q_N_N__u_fts_s_b": {
+     "launch_um": [
+      1239.8,
+      240.1
+     ],
+     "pin_um": [
+      86.9,
+      1322.0
+     ],
+     "direct_um": 2235,
+     "seat_um": [
+      278.6,
+      447.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1169,
+      1068
+     ],
+     "hop_ps_nom": [
+      780,
+      780
+     ],
+     "hop_ps_pess": [
+      818,
+      816
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    },
+    "i_hst_Q_N_N_sN_s_b": {
+     "launch_um": [
+      1252.8,
+      272.5
+     ],
+     "pin_um": [
+      77.6,
+      1322.0
+     ],
+     "direct_um": 2225,
+     "seat_um": [
+      278.6,
+      460.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1162,
+      1063
+     ],
+     "hop_ps_nom": [
+      776,
+      777
+     ],
+     "hop_ps_pess": [
+      814,
+      813
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    }
+   },
+   "krsp": {
+    "kept": false,
+    "seats": 1024,
+    "columns": [
+     330,
+     650
+    ],
+    "max_pin_um": 378,
+    "max_street_um": 552,
+    "max_pin_ps_pess": 448,
+    "L_max_um": 1056,
+    "r_hops_um": [
+     268,
+     267,
+     273,
+     273,
+     273
+    ],
+    "r4_to_q_um": 481,
+    "r_respread": false,
+    "cycles": 0
+   },
+   "si": {
+    "seats": 258,
+    "seat_um": [
+     853.2,
+     1319.8
+    ],
+    "street_um": {
+     "d": 332,
+     "q1": 369,
+     "q3": 399
+    },
+    "ps_pess": {
+     "d": 459,
+     "q1": 457,
+     "q3": 476
+    },
+    "copies": 0,
+    "cycles": 0
+   },
+   "soft": {
+    "rs_r6": {
+     "seats": 1,
+     "seat_um": [
+      630.7,
+      1321.9
+     ],
+     "street_um": [
+      303,
+      548,
+      540
+     ],
+     "ps_pess": [
+      291,
+      570,
+      565
+     ],
+     "cycles": 0
+    },
+    "score_rof": {
+     "seats": 2,
+     "seat_um": [
+      58.3,
+      321.8
+     ],
+     "street_um": [
+      440,
+      487,
+      437
+     ],
+     "ps_pess": [
+      547,
+      407,
+      545
+     ],
+     "cycles": 0
+    }
+   },
+   "rls": [
+    {
+     "leaf": "u_hst0_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head0_e2.*__row_in",
+     "old_um": 453,
+     "site_um": [
+      164.94,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    },
+    {
+     "leaf": "u_hst1_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head1_e2.*__row_in",
+     "old_um": 457,
+     "site_um": [
+      761.1,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    }
+   ],
+   "kf": {
+    "stationed": true,
+    "direct_um": 1382,
+    "station_um": [
+     58.32,
+     695.52
+    ],
+    "hop_um": [
+     645,
+     737
+    ],
+    "hop_ps_pess": [
+     561,
+     564
+    ]
+   }
+  },
+  "kv3_hg_v1p3__r838481cd7": {
+   "bins": {
+    "i_head_Q_N_N__u_fts_s_b": {
+     "launch_um": [
+      1239.8,
+      240.1
+     ],
+     "pin_um": [
+      86.9,
+      1322.0
+     ],
+     "direct_um": 2235,
+     "seat_um": [
+      278.6,
+      447.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1169,
+      1068
+     ],
+     "hop_ps_nom": [
+      780,
+      780
+     ],
+     "hop_ps_pess": [
+      818,
+      816
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    },
+    "i_hst_Q_N_N_sN_s_b": {
+     "launch_um": [
+      1252.8,
+      272.5
+     ],
+     "pin_um": [
+      77.6,
+      1322.0
+     ],
+     "direct_um": 2225,
+     "seat_um": [
+      278.6,
+      460.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1162,
+      1063
+     ],
+     "hop_ps_nom": [
+      776,
+      777
+     ],
+     "hop_ps_pess": [
+      814,
+      813
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    }
+   },
+   "krsp": {
+    "kept": false,
+    "seats": 1024,
+    "columns": [
+     330,
+     650
+    ],
+    "max_pin_um": 378,
+    "max_street_um": 552,
+    "max_pin_ps_pess": 448,
+    "L_max_um": 1056,
+    "r_hops_um": [
+     268,
+     267,
+     273,
+     273,
+     273
+    ],
+    "r4_to_q_um": 481,
+    "r_respread": false,
+    "cycles": 0
+   },
+   "si": {
+    "seats": 258,
+    "seat_um": [
+     853.2,
+     1319.8
+    ],
+    "street_um": {
+     "d": 332,
+     "q1": 369,
+     "q3": 399
+    },
+    "ps_pess": {
+     "d": 459,
+     "q1": 457,
+     "q3": 476
+    },
+    "copies": 0,
+    "cycles": 0
+   },
+   "soft": {
+    "rs_r6": {
+     "seats": 1,
+     "seat_um": [
+      630.7,
+      1321.9
+     ],
+     "street_um": [
+      303,
+      548,
+      540
+     ],
+     "ps_pess": [
+      291,
+      570,
+      565
+     ],
+     "cycles": 0
+    },
+    "score_rof": {
+     "seats": 2,
+     "seat_um": [
+      58.3,
+      321.8
+     ],
+     "street_um": [
+      440,
+      487,
+      437
+     ],
+     "ps_pess": [
+      547,
+      407,
+      545
+     ],
+     "cycles": 0
+    }
+   },
+   "rls": [
+    {
+     "leaf": "u_hst0_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head0_e2.*__row_in",
+     "old_um": 453,
+     "site_um": [
+      164.94,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    },
+    {
+     "leaf": "u_hst1_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head1_e2.*__row_in",
+     "old_um": 457,
+     "site_um": [
+      761.1,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    }
+   ],
+   "kf": {
+    "stationed": true,
+    "direct_um": 1382,
+    "station_um": [
+     58.32,
+     695.52
+    ],
+    "hop_um": [
+     645,
+     737
+    ],
+    "hop_ps_pess": [
+     561,
+     564
+    ]
+   }
+  },
+  "kv3_hg_v1p3__r8c662a835": {
+   "bins": {
+    "i_head_Q_N_N__u_fts_s_b": {
+     "launch_um": [
+      1239.8,
+      240.1
+     ],
+     "pin_um": [
+      86.9,
+      1322.0
+     ],
+     "direct_um": 2235,
+     "seat_um": [
+      278.6,
+      447.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1169,
+      1068
+     ],
+     "hop_ps_nom": [
+      780,
+      780
+     ],
+     "hop_ps_pess": [
+      818,
+      816
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    },
+    "i_hst_Q_N_N_sN_s_b": {
+     "launch_um": [
+      1252.8,
+      272.5
+     ],
+     "pin_um": [
+      77.6,
+      1322.0
+     ],
+     "direct_um": 2225,
+     "seat_um": [
+      278.6,
+      460.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1162,
+      1063
+     ],
+     "hop_ps_nom": [
+      776,
+      777
+     ],
+     "hop_ps_pess": [
+      814,
+      813
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    }
+   },
+   "krsp": {
+    "kept": false,
+    "seats": 1024,
+    "columns": [
+     330,
+     650
+    ],
+    "max_pin_um": 378,
+    "max_street_um": 552,
+    "max_pin_ps_pess": 448,
+    "L_max_um": 1056,
+    "r_hops_um": [
+     268,
+     267,
+     273,
+     273,
+     273
+    ],
+    "r4_to_q_um": 481,
+    "r_respread": false,
+    "cycles": 0
+   },
+   "si": {
+    "seats": 258,
+    "seat_um": [
+     853.2,
+     1319.8
+    ],
+    "street_um": {
+     "d": 332,
+     "q1": 369,
+     "q3": 399
+    },
+    "ps_pess": {
+     "d": 459,
+     "q1": 457,
+     "q3": 476
+    },
+    "copies": 0,
+    "cycles": 0
+   },
+   "soft": {
+    "rs_r6": {
+     "seats": 1,
+     "seat_um": [
+      630.7,
+      1321.9
+     ],
+     "street_um": [
+      303,
+      548,
+      540
+     ],
+     "ps_pess": [
+      291,
+      570,
+      565
+     ],
+     "cycles": 0
+    },
+    "score_rof": {
+     "seats": 2,
+     "seat_um": [
+      58.3,
+      321.8
+     ],
+     "street_um": [
+      440,
+      487,
+      437
+     ],
+     "ps_pess": [
+      547,
+      407,
+      545
+     ],
+     "cycles": 0
+    }
+   },
+   "rls": [
+    {
+     "leaf": "u_hst0_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head0_e2.*__row_in",
+     "old_um": 453,
+     "site_um": [
+      164.94,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    },
+    {
+     "leaf": "u_hst1_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head1_e2.*__row_in",
+     "old_um": 457,
+     "site_um": [
+      761.1,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    }
+   ],
+   "kf": {
+    "stationed": true,
+    "direct_um": 1382,
+    "station_um": [
+     58.32,
+     695.52
+    ],
+    "hop_um": [
+     645,
+     737
+    ],
+    "hop_ps_pess": [
+     561,
+     564
+    ]
+   }
+  },
+  "kv3_hg_v1p4": {
+   "bins": {
+    "i_head_Q_N_N__u_fts_s_b": {
+     "launch_um": [
+      1239.8,
+      240.1
+     ],
+     "pin_um": [
+      86.9,
+      1322.0
+     ],
+     "direct_um": 2235,
+     "seat_um": [
+      278.6,
+      447.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1169,
+      1068
+     ],
+     "hop_ps_nom": [
+      780,
+      780
+     ],
+     "hop_ps_pess": [
+      818,
+      816
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    },
+    "i_hst_Q_N_N_sN_s_b": {
+     "launch_um": [
+      1252.8,
+      272.5
+     ],
+     "pin_um": [
+      77.6,
+      1322.0
+     ],
+     "direct_um": 2225,
+     "seat_um": [
+      278.6,
+      460.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1162,
+      1063
+     ],
+     "hop_ps_nom": [
+      776,
+      777
+     ],
+     "hop_ps_pess": [
+      814,
+      813
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    }
+   },
+   "krsp": {
+    "kept": false,
+    "seats": 1024,
+    "columns": [
+     330,
+     650
+    ],
+    "max_pin_um": 378,
+    "max_street_um": 552,
+    "max_pin_ps_pess": 448,
+    "L_max_um": 1056,
+    "r_hops_um": [
+     268,
+     267,
+     273,
+     273,
+     273
+    ],
+    "r4_to_q_um": 481,
+    "r_respread": false,
+    "cycles": 0
+   },
+   "si": {
+    "seats": 258,
+    "seat_um": [
+     853.2,
+     1319.8
+    ],
+    "street_um": {
+     "d": 332,
+     "q1": 369,
+     "q3": 399
+    },
+    "ps_pess": {
+     "d": 459,
+     "q1": 457,
+     "q3": 476
+    },
+    "copies": 0,
+    "cycles": 0
+   },
+   "soft": {
+    "rs_r6": {
+     "seats": 1,
+     "seat_um": [
+      630.7,
+      1321.9
+     ],
+     "street_um": [
+      303,
+      548,
+      540
+     ],
+     "ps_pess": [
+      291,
+      570,
+      565
+     ],
+     "cycles": 0
+    },
+    "score_rof": {
+     "seats": 2,
+     "seat_um": [
+      58.3,
+      321.8
+     ],
+     "street_um": [
+      440,
+      487,
+      437
+     ],
+     "ps_pess": [
+      547,
+      407,
+      545
+     ],
+     "cycles": 0
+    }
+   },
+   "rls": [
+    {
+     "leaf": "u_hst0_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head0_e2.*__row_in",
+     "old_um": 453,
+     "site_um": [
+      164.94,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    },
+    {
+     "leaf": "u_hst1_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head1_e2.*__row_in",
+     "old_um": 457,
+     "site_um": [
+      761.1,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    }
+   ],
+   "kf": {
+    "stationed": true,
+    "direct_um": 1382,
+    "station_um": [
+     58.32,
+     695.52
+    ],
+    "hop_um": [
+     645,
+     737
+    ],
+    "hop_ps_pess": [
+     561,
+     564
+    ]
+   }
+  },
+  "kv3_hg_v1p5": {
+   "bins": {
+    "i_head_Q_N_N__u_fts_s_b": {
+     "launch_um": [
+      1239.8,
+      240.1
+     ],
+     "pin_um": [
+      86.9,
+      1322.0
+     ],
+     "direct_um": 2235,
+     "seat_um": [
+      278.6,
+      447.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1169,
+      1068
+     ],
+     "hop_ps_nom": [
+      780,
+      780
+     ],
+     "hop_ps_pess": [
+      818,
+      816
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    },
+    "i_hst_Q_N_N_sN_s_b": {
+     "launch_um": [
+      1252.8,
+      272.5
+     ],
+     "pin_um": [
+      77.6,
+      1322.0
+     ],
+     "direct_um": 2225,
+     "seat_um": [
+      278.6,
+      460.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1162,
+      1063
+     ],
+     "hop_ps_nom": [
+      776,
+      777
+     ],
+     "hop_ps_pess": [
+      814,
+      813
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    }
+   },
+   "krsp": {
+    "kept": true,
+    "seats": 0,
+    "columns": [
+     300,
+     610
+    ],
+    "max_pin_um": 359,
+    "max_street_um": 535,
+    "max_pin_ps_pess": 436,
+    "L_max_um": 1056,
+    "r_hops_um": [
+     268,
+     267,
+     273,
+     273,
+     273
+    ],
+    "r4_to_q_um": 473,
+    "r_respread": false,
+    "cycles": 0
+   },
+   "si": {
+    "seats": 258,
+    "seat_um": [
+     853.2,
+     1319.8
+    ],
+    "street_um": {
+     "d": 332,
+     "q1": 369,
+     "q3": 399
+    },
+    "ps_pess": {
+     "d": 459,
+     "q1": 457,
+     "q3": 476
+    },
+    "copies": 0,
+    "cycles": 0
+   },
+   "soft": {
+    "rs_r6": {
+     "seats": 1,
+     "seat_um": [
+      630.7,
+      1321.9
+     ],
+     "street_um": [
+      303,
+      548,
+      540
+     ],
+     "ps_pess": [
+      291,
+      570,
+      565
+     ],
+     "cycles": 0
+    },
+    "score_rof": {
+     "seats": 2,
+     "seat_um": [
+      58.3,
+      321.8
+     ],
+     "street_um": [
+      440,
+      487,
+      437
+     ],
+     "ps_pess": [
+      547,
+      407,
+      545
+     ],
+     "cycles": 0
+    }
+   },
+   "rls": [
+    {
+     "leaf": "u_hst0_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head0_e2.*__row_in",
+     "old_um": 453,
+     "site_um": [
+      164.94,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    },
+    {
+     "leaf": "u_hst1_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head1_e2.*__row_in",
+     "old_um": 457,
+     "site_um": [
+      761.1,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    }
+   ],
+   "kf": {
+    "stationed": true,
+    "direct_um": 1382,
+    "station_um": [
+     58.32,
+     695.52
+    ],
+    "hop_um": [
+     645,
+     737
+    ],
+    "hop_ps_pess": [
+     561,
+     564
+    ]
+   }
+  },
+  "kv3_hg_v1p6": {
+   "bins": {
+    "i_head_Q_N_N__u_fts_s_b": {
+     "launch_um": [
+      1239.8,
+      240.1
+     ],
+     "pin_um": [
+      86.9,
+      1322.0
+     ],
+     "direct_um": 2235,
+     "seat_um": [
+      278.6,
+      447.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1169,
+      1068
+     ],
+     "hop_ps_nom": [
+      780,
+      780
+     ],
+     "hop_ps_pess": [
+      818,
+      816
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    },
+    "i_hst_Q_N_N_sN_s_b": {
+     "launch_um": [
+      1252.8,
+      272.5
+     ],
+     "pin_um": [
+      77.6,
+      1322.0
+     ],
+     "direct_um": 2225,
+     "seat_um": [
+      278.6,
+      460.1
+     ],
+     "seats": 34,
+     "hop_um": [
+      1162,
+      1063
+     ],
+     "hop_ps_nom": [
+      776,
+      777
+     ],
+     "hop_ps_pess": [
+      814,
+      813
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    }
+   },
+   "krsp": {
+    "kept": false,
+    "seats": 1024,
+    "columns": [
+     330,
+     650
+    ],
+    "max_pin_um": 378,
+    "max_street_um": 552,
+    "max_pin_ps_pess": 448,
+    "L_max_um": 1056,
+    "r_hops_um": [
+     268,
+     267,
+     273,
+     273,
+     273
+    ],
+    "r4_to_q_um": 481,
+    "r_respread": false,
+    "cycles": 0
+   },
+   "si": {
+    "seats": 258,
+    "seat_um": [
+     853.2,
+     1319.8
+    ],
+    "street_um": {
+     "d": 332,
+     "q1": 369,
+     "q3": 399
+    },
+    "ps_pess": {
+     "d": 459,
+     "q1": 457,
+     "q3": 476
+    },
+    "copies": 0,
+    "cycles": 0
+   },
+   "soft": {
+    "rs_r6": {
+     "seats": 1,
+     "seat_um": [
+      630.7,
+      1321.9
+     ],
+     "street_um": [
+      303,
+      548,
+      540
+     ],
+     "ps_pess": [
+      291,
+      570,
+      565
+     ],
+     "cycles": 0
+    },
+    "score_rof": {
+     "seats": 2,
+     "seat_um": [
+      58.3,
+      321.8
+     ],
+     "street_um": [
+      440,
+      487,
+      437
+     ],
+     "ps_pess": [
+      547,
+      407,
+      545
+     ],
+     "cycles": 0
+    }
+   },
+   "rls": [
+    {
+     "leaf": "u_hst0_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head0_e2.*__row_in",
+     "old_um": 453,
+     "site_um": [
+      164.94,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    },
+    {
+     "leaf": "u_hst1_t2",
+     "from_copy": "b",
+     "new_copy": "d",
+     "pins": "u_head1_e2.*__row_in",
+     "old_um": 457,
+     "site_um": [
+      761.1,
+      592.86
+     ],
+     "new_max_pin_um": 140,
+     "cycles": 0
+    }
+   ],
+   "kf": {
+    "stationed": true,
+    "direct_um": 1382,
+    "station_um": [
+     58.32,
+     695.52
+    ],
+    "hop_um": [
+     645,
+     737
+    ],
+    "hop_ps_pess": [
+     561,
+     564
+    ]
+   }
+  },
+  "kv3_hg_v3": {
+   "bins": {
+    "i_head_Q_N_N__u_fts_s_b": {
+     "launch_um": [
+      1177.2,
+      262.2
+     ],
+     "pin_um": [
+      86.9,
+      1322.0
+     ],
+     "direct_um": 2150,
+     "seat_um": [
+      278.6,
+      488.2
+     ],
+     "seats": 34,
+     "hop_um": [
+      1126,
+      1027
+     ],
+     "hop_ps_nom": [
+      755,
+      755
+     ],
+     "hop_ps_pess": [
+      791,
+      790
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    },
+    "i_hst_Q_N_N_sN_s_b": {
+     "launch_um": [
+      1239.8,
+      266.5
+     ],
+     "pin_um": [
+      77.6,
+      1322.0
+     ],
+     "direct_um": 2218,
+     "seat_um": [
+      278.6,
+      464.4
+     ],
+     "seats": 34,
+     "hop_um": [
+      1161,
+      1059
+     ],
+     "hop_ps_nom": [
+      775,
+      774
+     ],
+     "hop_ps_pess": [
+      813,
+      810
+     ],
+     "budget_ps": 875.0,
+     "cycles": 0
+    }
+   },
+   "krsp": {
+    "kept": false,
+    "seats": 1024,
+    "columns": [
+     330,
+     650
+    ],
+    "max_pin_um": 378,
+    "max_street_um": 552,
+    "max_pin_ps_pess": 448,
+    "L_max_um": 1056,
+    "r_hops_um": [
+     268,
+     267,
+     273,
+     273,
+     273
+    ],
+    "r4_to_q_um": 481,
+    "r_respread": false,
+    "cycles": 0
+   },
+   "si": {
+    "seats": 258,
+    "seat_um": [
+     818.6,
+     1319.8
+    ],
+    "street_um": {
+     "d": 366,
+     "q1": 334,
+     "q3": 433
+    },
+    "ps_pess": {
+     "d": 481,
+     "q1": 436,
+     "q3": 498
+    },
+    "copies": 0,
+    "cycles": 0
+   },
+   "soft": {
+    "rs_r6": {
+     "seats": 1,
+     "seat_um": [
+      630.7,
+      1321.9
+     ],
+     "street_um": [
+      481,
+      548,
+      540
+     ],
+     "ps_pess": [
+      403,
+      570,
+      565
+     ],
+     "cycles": 0
+    },
+    "score_rof": {
+     "seats": 2,
+     "seat_um": [
+      58.3,
+      388.8
+     ],
+     "street_um": [
+      290,
+      420,
+      263
+     ],
+     "ps_pess": [
+      453,
+      365,
+      436
+     ],
+     "cycles": 0
+    },
+    "y_ch1": {
+     "seats": 64,
+     "seat_um": [
+      51.8,
+      676.1
+     ],
+     "street_um": [
+      298,
+      856
+     ],
+     "ps_pess": [
+      616,
+      639
+     ],
+     "cycles": 0
+    }
+   },
+   "rls": [],
+   "kf": {
+    "stationed": true,
+    "direct_um": 1382,
+    "station_um": [
+     51.84,
+     702.0
+    ],
+    "hop_um": [
+     645,
+     737
+    ],
+    "hop_ps_pess": [
+     561,
+     564
+    ]
+   }
+  }
+ },
+ "kf": {
+  "types": 11,
+  "lanes_plus_1": [
+   "L361",
+   "L365",
+   "L369",
+   "L373",
+   "L381",
+   "L385",
+   "L389",
+   "L393",
+   "L397",
+   "L401",
+   "L405",
+   "L413",
+   "L417",
+   "L421",
+   "L425",
+   "L429",
+   "L433",
+   "L437",
+   "L445",
+   "L449",
+   "L453",
+   "L457",
+   "L461",
+   "L465",
+   "L469",
+   "L477",
+   "L481",
+   "L485"
+  ],
+  "latency_groups_touched": [],
+  "price": "sticky ectl fault status lanes: +1 cycle on first-fault visibility, 0 token-path cycles"
+ },
+ "efault": {
+  "kv3_hg_v1__r889141819": {
+   "depth": 4,
+   "age": [
+    9,
+    13
+   ],
+   "at_um": [
+    726.648,
+    523.392
+   ],
+   "max_hop_um": 296.537,
+   "flops": 72,
+   "fault_bus": [],
+   "lane_cycles": 0
+  },
+  "kv3_hg_v1__r88f4bfb40": {
+   "depth": 4,
+   "age": [
+    9,
+    13
+   ],
+   "at_um": [
+    726.648,
+    523.392
+   ],
+   "max_hop_um": 296.537,
+   "flops": 72,
+   "fault_bus": [],
+   "lane_cycles": 0
+  },
+  "kv3_hg_v1__r8dffc461a": {
+   "depth": 4,
+   "age": [
+    9,
+    13
+   ],
+   "at_um": [
+    726.648,
+    523.392
+   ],
+   "max_hop_um": 296.537,
+   "flops": 72,
+   "fault_bus": [],
+   "lane_cycles": 0
+  },
+  "kv3_hg_v1p2": {
+   "depth": 4,
+   "age": [
+    9,
+    13
+   ],
+   "at_um": [
+    726.648,
+    523.392
+   ],
+   "max_hop_um": 296.537,
+   "flops": 72,
+   "fault_bus": [],
+   "lane_cycles": 0
+  },
+  "kv3_hg_v1p3__r81da466fe": {
+   "depth": 4,
+   "age": [
+    9,
+    13
+   ],
+   "at_um": [
+    726.648,
+    523.392
+   ],
+   "max_hop_um": 296.537,
+   "flops": 72,
+   "fault_bus": [],
+   "lane_cycles": 0
+  },
+  "kv3_hg_v1p3__r838481cd7": {
+   "depth": 4,
+   "age": [
+    9,
+    13
+   ],
+   "at_um": [
+    726.648,
+    523.392
+   ],
+   "max_hop_um": 296.537,
+   "flops": 72,
+   "fault_bus": [],
+   "lane_cycles": 0
+  },
+  "kv3_hg_v1p3__r8c662a835": {
+   "depth": 4,
+   "age": [
+    9,
+    13
+   ],
+   "at_um": [
+    726.648,
+    523.392
+   ],
+   "max_hop_um": 296.537,
+   "flops": 72,
+   "fault_bus": [],
+   "lane_cycles": 0
+  },
+  "kv3_hg_v1p4": {
+   "depth": 4,
+   "age": [
+    9,
+    13
+   ],
+   "at_um": [
+    726.648,
+    523.392
+   ],
+   "max_hop_um": 296.537,
+   "flops": 72,
+   "fault_bus": [],
+   "lane_cycles": 0
+  },
+  "kv3_hg_v1p5": {
+   "depth": 4,
+   "age": [
+    9,
+    13
+   ],
+   "at_um": [
+    726.648,
+    523.392
+   ],
+   "max_hop_um": 296.537,
+   "flops": 72,
+   "fault_bus": [],
+   "lane_cycles": 0
+  },
+  "kv3_hg_v1p6": {
+   "depth": 4,
+   "age": [
+    9,
+    13
+   ],
+   "at_um": [
+    726.648,
+    523.392
+   ],
+   "max_hop_um": 296.537,
+   "flops": 72,
+   "fault_bus": [],
+   "lane_cycles": 0
+  },
+  "kv3_hg_v3": {
+   "depth": 7,
+   "age": [
+    9,
+    16
+   ],
+   "at_um": [
+    960.166,
+    30.0
+   ],
+   "max_hop_um": 284.233,
+   "flops": 112,
+   "fault_bus": [
+    "o_efault_hg_Q_N_fault"
+   ],
+   "lane_cycles": 0
+  }
+ }
+}

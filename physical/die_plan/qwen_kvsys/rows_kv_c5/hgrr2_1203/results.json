@@ -1,0 +1,32 @@
+{
+ "schema": "opentallas.kv.hgrr2.v1",
+ "row": "tools/die_plan/rows_kv_hgrr2.py (PREHIT -> merged leaves -> optional part B rows_kv_hgrr2_plan.py)",
+ "functional_cycles": "0 token-path; part A3: score-memory write one edge later, adder-error report on xo[0] one edge later; no lane price. Part B kf alone: +1 on 28 sticky ectl fault lanes.",
+ "proofs": {
+  "A1": "A1/proof.log PASS: merged without checker vs merged without A1 (eq, dcopy, settle2) and 10 mutants refuted",
+  "A2": "A2/proof.log PASS: ep induction vs merged without A2, both owner leaves vs main originals (PREHIT + A2), mutants refuted",
+  "A3": "A3/proof.log PASS: induction + 60000-cycle miter vs merged without A3 (SQV 0, 3, 5), mutants caught",
+  "PREHIT": "merged/prehit.log PASS (stage-3 mutant refuted)",
+  "G": "G/proof.log PASS: both checkers exact against history monitors, score read data equal unless rawg_hit with NO contract; 5 mutants refuted",
+  "merged_vs_original": "merged/run_merged.log PASS: leaf bench with two masks 8 straps + TMUT caught; miter 8 straps under contract, +VIOL straps 0 and 5, one mutant of every part caught, checker-report mutant caught",
+  "lint": "merged/lint.log: no new warning on the three leaves",
+  "synthesis": "merged/survive.txt PASS: ORFS synth with ot_keep_regs and keep_duplicate_modules on the er owner; every new / copied register has its bits (owner_q folds without the keep)",
+  "efault_stage": "efault/run.log PASS: N18 AGE9 D4 and N16 AGE9 D7 (kv3_hg_v3) staged == unstaged D edges later; 2 mutants caught"
+ },
+ "assumption_3a_strap": {
+  "claim_strap_pipes_filled_before_reset_release": "FALSE",
+  "evidence": "3a/strap_chain_k3hgr.json: 0 of 28 chain tiles; the ID leaves hg_XX_0 (release 383) and reaches hg_XX_7 (release 301) no earlier than cycle 418 (gap 117)",
+  "first_start": "not bounded by RTL: hg tiles have start_role bootstrap (reset releases with the raw wavefront); the mission START is a die pin whose order after strap settle rests on the boot admission contract (source_boot_admission.json), not on an interlock",
+  "guard": "G sqg_hit: strap change seen in a start cycle or during a schedule -> sticky fault"
+ },
+ "assumption_3b_score_raw_distance": {
+  "claim": "u_sc0/u_sc1 word written is not read on the next edge",
+  "status": "NOT PROVABLE from ectl/ep RTL: with STATIC_SCHEDULE the exp pass starts at the compiled age (exp_age), not on kdone; the writes arrive on so[13] from ectl; only the compiled calendar orders them",
+  "guard": "G rawg_hit: exact detector (staged write and read of the same word of the same memory on one edge) -> sticky fault"
+ },
+ "not_proven": [
+  "that either checker never fires in the real boot image / calendar (no die-level run); it is silent under the stated assumptions",
+  "any timing effect of the row (no placement of the merged leaf); leaf seats come from soft-end anchors of K3 placements",
+  "qkd_astk_ep_s_head_e (kv3_hg head tiles): parts apply textually and lint adds no warning, not proven, not in the row"
+ ]
+}

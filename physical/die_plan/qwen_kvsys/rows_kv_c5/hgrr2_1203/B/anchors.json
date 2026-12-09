@@ -1,0 +1,64 @@
+{
+ "source": {
+  "kv3_hg_v1p6": {
+   "db": "KV-PUB-R4/kv3_hg_v1p6_1203093158 3_place.odb",
+   "sha256": "5795f338399717b4f324055c7af166381bc1c17e6d288e09e5e30190543f53d1"
+  },
+  "kv3_hg_v3": {
+   "db": "KV-HGRELAY/kv3_hg_v3_1203091444 3_place.odb",
+   "sha256": "fc3eecd0fd70c40d536c0a13354a483916867588b48b902024bb34330e91ae20"
+  }
+ },
+ "dump": "dump.tcl (instances + signal nets), queried with netq.py",
+ "anchors_um": {
+  "default": {
+   "si_d": [
+    598.0,
+    1258.0
+   ],
+   "rs_r": [
+    641.0,
+    1030.0
+   ],
+   "score_sb": [
+    281.0,
+    585.0
+   ],
+   "score_pf": [
+    68.0,
+    749.0
+   ]
+  },
+  "kv3_hg_v3": {
+   "si_d": [
+    455.0,
+    1317.0
+   ],
+   "rs_r": [
+    642.0,
+    854.0
+   ],
+   "score_sb": [
+    277.0,
+    590.0
+   ],
+   "score_pf": [
+    68.0,
+    642.0
+   ],
+   "y_cc": [
+    256.0,
+    586.0
+   ],
+   "y_out": [
+    69.0,
+    1515.0
+   ]
+  }
+ },
+ "zero_wire_logic_ps": {
+  "si_d": 150.0,
+  "score": 170.0,
+  "y": 350.0
+ }
+}

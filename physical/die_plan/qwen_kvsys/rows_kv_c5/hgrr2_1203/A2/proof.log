@@ -1,0 +1,54 @@
+qkd_astk_er_owner_st N=2 owner=0 proven=True rc=0
+qkd_astk_er_owner_st N=2 owner=1 proven=True rc=0
+qkd_astk_er_owner_st N=2 owner=2 proven=True rc=0
+qkd_astk_er_owner_st N=2 owner=3 proven=True rc=0
+qkd_astk_er_owner_st N=2 owner=4 proven=True rc=0
+qkd_astk_er_owner_st N=2 owner=5 proven=True rc=0
+qkd_astk_er_owner_st N=2 owner=6 proven=True rc=0
+qkd_astk_er_owner_st N=2 owner=7 proven=True rc=0
+qkd_astk_er_owner_st N=4 owner=0 proven=True rc=0
+qkd_astk_er_owner_st N=4 owner=1 proven=True rc=0
+qkd_astk_er_owner_st N=4 owner=2 proven=True rc=0
+qkd_astk_er_owner_st N=4 owner=3 proven=True rc=0
+qkd_astk_er_owner_st N=4 owner=4 proven=True rc=0
+qkd_astk_er_owner_st N=4 owner=5 proven=True rc=0
+qkd_astk_er_owner_st N=4 owner=6 proven=True rc=0
+qkd_astk_er_owner_st N=4 owner=7 proven=True rc=0
+qkd_astk_er_owner_st mutant hit0_one_stage_late: refuted=True rc=1
+qkd_astk_er_owner_st mutant hit2_one_stage_early: refuted=True rc=1
+qkd_astk_er_owner_st mutant hit2_one_stage_late: refuted=True rc=1
+qkd_astk_er_owner_st mutant strap_varying(owner_id free): refuted=True rc=1
+qkd_astk_er_owner_st_head N=2 owner=0 proven=True rc=0
+qkd_astk_er_owner_st_head N=2 owner=1 proven=True rc=0
+qkd_astk_er_owner_st_head N=2 owner=2 proven=True rc=0
+qkd_astk_er_owner_st_head N=2 owner=3 proven=True rc=0
+qkd_astk_er_owner_st_head N=2 owner=4 proven=True rc=0
+qkd_astk_er_owner_st_head N=2 owner=5 proven=True rc=0
+qkd_astk_er_owner_st_head N=2 owner=6 proven=True rc=0
+qkd_astk_er_owner_st_head N=2 owner=7 proven=True rc=0
+qkd_astk_er_owner_st_head N=4 owner=0 proven=True rc=0
+qkd_astk_er_owner_st_head N=4 owner=1 proven=True rc=0
+qkd_astk_er_owner_st_head N=4 owner=2 proven=True rc=0
+qkd_astk_er_owner_st_head N=4 owner=3 proven=True rc=0
+qkd_astk_er_owner_st_head N=4 owner=4 proven=True rc=0
+qkd_astk_er_owner_st_head N=4 owner=5 proven=True rc=0
+qkd_astk_er_owner_st_head N=4 owner=6 proven=True rc=0
+qkd_astk_er_owner_st_head N=4 owner=7 proven=True rc=0
+qkd_astk_er_owner_st_head mutant hit0_one_stage_late: refuted=True rc=1
+qkd_astk_er_owner_st_head mutant hit2_one_stage_early: refuted=True rc=1
+qkd_astk_er_owner_st_head mutant hit2_one_stage_late: refuted=True rc=1
+qkd_astk_er_owner_st_head mutant strap_varying(owner_id free): refuted=True rc=1
+ep: 115 original registers exposed and compared
+ep induction step (static sq, all 32 values; every other input free): proven=True rc=0
+ep base case from the zero state, cycles 4..9 (covers the induction length): proven=True rc=0
+ep mutant bpos_one_stage_late(b_gam/b_k) (induction step, same command as the proof): refuted=True rc=1
+ep mutant bpos_old_T(qq) (counterexample trace from zero state): refuted=True rc=1
+ep mutant trig_no_start_term (counterexample trace from zero state): refuted=True rc=1
+ep mutant trig_run_through_start (counterexample trace from zero state): refuted=True rc=1
+ep mutant trig_one_stage_late (counterexample trace from zero state): refuted=True rc=1
+ep mutant trig_no_wrap_case (induction step, same command as the proof): refuted=True rc=1
+ep mutant quiet_no_start_clear (counterexample trace from zero state): refuted=True rc=1
+ep mutant quiet_one_stage_late (counterexample trace from zero state): refuted=True rc=1
+ep mutant jsel_one_stage_late (counterexample trace from zero state): refuted=True rc=1
+ep mutant strap_varying(sq free) (counterexample trace from zero state): refuted=True rc=1
+PASS
