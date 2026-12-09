@@ -111095,3 +111095,4 @@ FAILED [AUTOPILOT 90b460ef1889] 2026-12-09 02:28:11 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-09 02:50 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-shim-bashenv-1209 @e6aaf08d461fff8c765f2ff5745847f819affcce
   One-line monitor fix: when ot-auto-clean.timer is absent and ot-wave-retire.timer is enabled, use the latter applied-pass journal. Both existing watchdog tests passed and a live read selected the correct intel3 timer with a successful applied pass 40.5 minutes old. No cleanup timer or deletion policy changed.
   [redirect] FLEET-TRIAGE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-09 02:51 PST NEEDS-ACTION [AUTOPILOT -> COORD, COORD] HELD rows: SKIP-HELD s81/ot_s81sl_leaf__t33 1 row(s) 0.1 h NO-OWNER -- set owner= and eta= on the hold, or release it
