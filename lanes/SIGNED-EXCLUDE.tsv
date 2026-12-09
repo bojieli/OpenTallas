@@ -49,3 +49,4 @@ KV	kv3_hg_v1p2	PARAMETERS DEFAULT pending pair image (COORD 12-08): never signed
 KV	kv3_hub_Eo	PARAMETERS DEFAULT pending pair image (COORD 12-08): never signed until rebuilt on the recompiled pair image
 KV	kv3_hub_Wi	PARAMETERS DEFAULT pending pair image (COORD 12-08): never signed until rebuilt on the recompiled pair image
 KV	kv3_pv_v12e	PARAMETERS DEFAULT pending pair image (COORD 12-08): never signed until rebuilt on the recompiled pair image
+KV	kv3_sys_c	PARAMETERS DEFAULT pending pair image (KV-AREA-SYSIO 12-08, confirmed): never signed until rebuilt on the recompiled pair image
