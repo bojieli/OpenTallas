@@ -33,3 +33,4 @@
 - 2026-12-08 17:37 PST DONE [HEAD-FIX] ot-push-main otpush-tolerant-swine-1427635 on tolerant-swine: rc=0 after 100 s, ended 17:37:00, log /srv/opentallas-scratch2/claude/HEAD-FIX/push.log, cmd: ot-push-main 
 - 2026-12-08 18:37 PST DONE [HEAD-FIX] ot-push-main otpush-tolerant-swine-3832479 on tolerant-swine: rc=0 after 43 s, ended 18:37:50, log /srv/opentallas-scratch2/claude/HEAD-FIX/push2.log, cmd: ot-push-main 
 - 2026-12-08 19:28 PST DONE [HEAD-FIX] ot-push-main otpush-tolerant-swine-1311790 on tolerant-swine: rc=0 after 44 s, ended 19:28:33, log none, cmd: ot-push-main 
+- 2026-12-08 20:31 PST DONE [HEAD-FIX] ot-run oth-ubuntu-646635-1796790393 on renewed-glider: rc=0 after 274 s, ended 04:31:00, log none, cmd: --mem 60 --threads 2 --dir /srv/opentallas-scratch2/claude/HEAD-FIX/serdes-cmp --hosts epyc9 --no-spill -- docker run --rm --cpus=2 --memory
