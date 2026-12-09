@@ -939,3 +939,16 @@ db:f1887e63bd4b/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_hc2__cla3497502__
 db:651e96a43619/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_tile: one die plan port has no pin in this database (DIE-FIT.tsv)	2026-12-08
 db:3ffeda7587e0/	HOLD	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: QC slw_su_c__cl19bb38ef uses the MIF=0 qfd_dv_s8_crh_rp1 child; operationalizes COORD 12:29 after old-record auto-export 13:42. Corrected MIF=1 replacement has a new ODB identity.	2026-12-08
 db:00d8a27f7482101a50de8e3c63eda7ae259ce8ca54b608f4af0a4a4b2ee6ad15/	HOLD	KNOWN-DEFECT[C-SUPERSEDED-EXPORT]: S81 ot_s81sl_leaf__t59 old ODB 00d8a27f7482101a50de8e3c63eda7ae259ce8ca54b608f4af0a4a4b2ee6ad15 record 47c1d39eb3864faf9bec361990e8da4734636654aed1e7ace2f5a475644bca8c has 33 clock-pad intrusions on 7 taps under the reserved-pad gate (lanes/evidence/LAYERS2/DIE-KEEPOUT-VIOLATED.tsv).	2026-12-08
+db:f83b6cc29288/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC sle_sc_v1__cl7479a5ec: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:d6bc6c42889c/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC sle_sc_v2: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:b5b4dc672713/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC sle_sc_v3: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:177b6a91e949/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_sc_v1__cl63e5a7a2: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:598e50806d14/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_sc_v1__cl64543eaf__cl4590432d: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:9996fd6a021b/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_sc_v1__cl64543eaf__cl5e017c6f: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:619f7be534e8/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_sc_v2: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:07d7386e3a77/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_sc_v3: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:3b1f4c5ca2f0/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC sle_stm_v1__clbe630b9c: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:011c0d52feb0/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC sle_stm_v2__cl55be2264: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:5aa17eddcefc/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_stm_v1__cle34a73c3: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:2a9ceaa18d4e/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC sle_stm_v2__cl7b3062fa: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:133183d0e88b/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_stm_v2__cl9beb65e6: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08

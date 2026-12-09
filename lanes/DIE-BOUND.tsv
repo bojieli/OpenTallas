@@ -22,3 +22,5 @@ HEAD	hd_st_m	39faa3b05fd7e073b166a2cf41820324b4fe3ad865f460bab5a269df3707a129	CO
 HEAD	hd_st_n3_turn	ec0e39f336caa58811d2307dc107190732a3cac7a2527a6f1f07ef45ed9ceb14	COORD 12-08: die-used record hd_st_n3_turn__ax_ec0e39f336, signed and fits; counted to avoid a die re-cut
 HEAD	hd_st_str	1ca61e990b4039c70ad0dbca3a3e4a1d59c550bf81710bf8e2ddb0537e40e2d1	COORD 12-08: die-used record hd_st_str__ax_1ca61e990b, signed and fits; counted to avoid a die re-cut
 HEAD	hd_turn_b	4acee67e5567fb737f89149aef442f0b5caee03eb2838289531d32cf3fe424f6	COORD 12-08: die-used record hd_turn_b__ax_4acee67e55, signed and fits; counted to avoid a die re-cut
+QC	sle_stm_v2__cl7b3062fa	bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e706201d67023e92	DIE-QC 12-08: signed record with pins at the die plan site (SUC-N)
+QC	slw_stm_v2__cl9beb65e6	61b86d4dadc04f7ba3ad646cc7792c384d81fae6ddc64c7d15ab3a080a6b3ad7	DIE-QC 12-08: signed record with pins at the die plan site (SUC-N)

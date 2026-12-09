@@ -2650,7 +2650,13 @@ def load(force=False, log=lambda *a: None, refresh_stale=True):
         cred = archive_gate.ungate(old)
         new = exclude_known_defect_units(archive_gate.apply(merge_with_cache(carry_unreachable(refresh(log, cred), cred), cred)))
         CACHE.parent.mkdir(parents=True, exist_ok=True)
-        tmp = CACHE.with_suffix('.tmp'); tmp.write_text(json.dumps(new, indent=1)); os.replace(tmp, CACHE)
+        import fcntl                                        # REVIEW-R26: two count services; an older scan never replaces a newer one
+        with open(CACHE.with_suffix('.lock'), 'w') as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            try: have = float(json.loads(CACHE.read_text()).get('generated') or 0)
+            except Exception: have = 0.0
+            if have <= float(new.get('generated') or 0):
+                tmp = CACHE.with_suffix('.tmp'); tmp.write_text(json.dumps(new, indent=1)); os.replace(tmp, CACHE)
         return new, ('; '.join(new['errors']) or None)
     except Exception as e:
         return old, 'plan layer refresh failed (%s); %s' % (e, 'using the cached copy' if old else 'no cache')
