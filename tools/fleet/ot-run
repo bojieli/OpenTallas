@@ -961,7 +961,7 @@ def probe(host, d, spill_ok=False):
     try:
         for _try in range(SSH_PROBE_TRIES):   # PROBE_TIMEOUT_1114 ADMIT-TUNE-1: load 200+/96 hosts (load gate removed) need > 40 s; 60 s + one retry on timeout; revert: ot-run.bak-at1-1114
             try:
-                r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, cmd], capture_output=True,
+                r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, cmd], stdin=subprocess.DEVNULL, capture_output=True,
                                    text=True, timeout=60)
             except subprocess.TimeoutExpired:
                 if _try:
@@ -1377,7 +1377,7 @@ def die_running(host):
     """die-level jobs running on host now (ot-heavy units with OT_HEAVY_PRIO=die + daemon die jobs); None if unknown"""
     try:
         r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, DIE_UNITS_SH],
-                           capture_output=True, text=True, timeout=60)
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
         n = int(r.stdout.split("DIEUNITS")[-1].split()[0])
     except (subprocess.SubprocessError, OSError, ValueError, IndexError):
         return None
@@ -1453,7 +1453,7 @@ def die_disk_reserved(host, dev=None):
     """
     try:
         r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, DIE_DISK_UNITS_SH],
-                           capture_output=True, text=True, timeout=60)
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
         if r.returncode or "DIEDISK_DONE" not in r.stdout.splitlines():
             return None
         units, dirs, devs, ages = {}, {}, {}, {}
@@ -3560,7 +3560,7 @@ def holders_of(hosts, paths, probe_fn=None):
             return probe_fn(h, paths)
         cmd = "for p in " + " ".join(shlex.quote(x) for x in paths) + "; do test -e \"$p\" || exit 1; done"
         try:
-            return subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", h, cmd], capture_output=True, timeout=60).returncode == 0
+            return subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", h, cmd], stdin=subprocess.DEVNULL, capture_output=True, timeout=60).returncode == 0
         except Exception:
             return False
     with cf.ThreadPoolExecutor(max(1, len(hosts))) as ex:
@@ -4708,7 +4708,7 @@ def spill_root(d):
 
 def ssh_sh(host, cmd, timeout=120):
     return subprocess.run(["ssh", "-o", "ControlPath=none", "-o", "ConnectTimeout=10", "-o", "BatchMode=yes", host, cmd],
-                          capture_output=True, text=True, timeout=timeout)
+                          stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout)
 
 
 SHARED_LANES = {"git-mirror", "flowhold", "ttbatch", "ttviews"}   # provisioned on every host: never copied
@@ -5213,7 +5213,7 @@ def spill_manifest(host, roots):
     rels = " ".join(shlex.quote(r.lstrip("/")) for r in roots)
     r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "ControlPath=none", "-o", "BatchMode=yes", host,
                         f"cd / && for r in {rels}; do test -e $r && find $r -printf '%y %s %T@ %p\\0'; done; true"],
-                       capture_output=True, timeout=3600)
+                       stdin=subprocess.DEVNULL, capture_output=True, timeout=3600)
     if r.returncode:
         raise RuntimeError(f"manifest on {host}: {r.stderr.decode(errors='replace')[-160:]}")
     out = {}
@@ -5949,7 +5949,7 @@ def needs_probe(host, paths):
     """NEEDS_1115: {path: exists on host} (one ssh); an unreachable host holds nothing"""
     cmd = "for p in " + " ".join(shlex.quote(x) for x in paths) + "; do if test -e \"$p\"; then echo \"1 $p\"; else echo \"0 $p\"; fi; done"
     try:
-        r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, cmd], capture_output=True, text=True, timeout=90)
+        r = subprocess.run(["ssh", "-o", "ConnectTimeout=20", "-o", "BatchMode=yes", host, cmd], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=90)
         got = {ln[2:]: ln[0] == "1" for ln in r.stdout.splitlines() if len(ln) > 2}
     except Exception:
         got = {}
