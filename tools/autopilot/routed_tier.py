@@ -399,13 +399,14 @@ def outline_verdict(outlines, die, unit, db, scan_um=None):
     return "MISMATCH %gx%g, plan %gx%g" % (float(wh[0]), float(wh[1]), slot[0], slot[1])
 
 
-def drop_wrong_outline(result, rec, outlines):
+def drop_wrong_outline(result, rec, outlines, aliases=None):
     """COORD 12-08: a database that is not the size of its die slot fits no slot (S81 leaf t3 / t11 on stretched outlines)."""
     if not result.get("routed"):
         return
     rec = rec if isinstance(rec, dict) else {}
     scan = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {})
-    said = outline_verdict(outlines, result.get("die") or "", result.get("element") or "", result.get("odb_sha256") or "",
+    element = (aliases or {}).get((result.get("die"), result.get("element")), result.get("element") or "")   # 12-08: judged as the unit it counts for
+    said = outline_verdict(outlines, result.get("die") or "", element, result.get("odb_sha256") or "",
                            scan.get("die_um") if isinstance(scan, dict) else None)
     if said:
         result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
@@ -447,10 +448,10 @@ def pc_clock_passed(lanes):
     return {k for k, v in out.items() if v}
 
 
-def drop_pc_unchecked(result, passed):
+def drop_pc_unchecked(result, passed, aliases=None):
     """KV PC 12-08: the PC builds consumed core views with a false clock pin rectangle, and a build writes its own record before the
     clock repair.  A PC record is taken in only when tools/die_plan/pc_clk_check.py passed its database."""
-    if not result.get("routed") or not PC_UNIT.match(result.get("element") or "") or (result.get("odb_sha256") or "") in passed:
+    if not result.get("routed") or not PC_UNIT.match((aliases or {}).get((result.get("die"), result.get("element")), result.get("element") or "")) or (result.get("odb_sha256") or "") in passed:
         return
     result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
                   routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
@@ -594,6 +595,8 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     swept = pin_sweep(lanes)
     pc_ok = pc_clock_passed(lanes)
     outlines = load_outlines(lanes)
+    import count_alias
+    aliases = count_alias.aliases(lanes / "COUNT-ALIAS.tsv")
     repaired_ok = column_repair_proven(lanes)
     recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
     stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
@@ -613,8 +616,8 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         c["src"] = r.get("src") or ""
         drop_path_held(c, paths)
         drop_unswept(c, rec, swept)
-        drop_pc_unchecked(c, pc_ok)
-        drop_wrong_outline(c, rec, outlines)
+        drop_pc_unchecked(c, pc_ok, aliases)
+        drop_wrong_outline(c, rec, outlines, aliases)
         drop_unproven_repair(c, rec, repaired_ok)
         out.append(c)
         seen.add(r["record"])

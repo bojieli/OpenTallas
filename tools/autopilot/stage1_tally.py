@@ -376,7 +376,8 @@ def change_rows(before, rows, lanes, stamp, items=()):
         why = why or why_db.get(old.get("odb_sha256") or "-", "")
         if not why:
             gained = (r["stage1"], r["signed"]).count("yes") > (old.get("stage1"), old.get("signed")).count("yes")
-            why = ("new record / database %s" % r.get("odb_sha256", "")[:12]) if gained else "no hold row on the earlier database %s: reason not recorded" % old.get("odb_sha256", "")[:12]
+            same = old.get("odb_sha256") == r.get("odb_sha256")
+            why = (("hold or exclusion lifted on database %s" if same else "new record / database %s") % r.get("odb_sha256", "")[:12]) if gained else "no hold row on the earlier database %s: reason not recorded" % old.get("odb_sha256", "")[:12]
         out.append("\t".join([stamp, r["die"], r["unit"], "stage1 %s signed %s" % (old.get("stage1"), old.get("signed")),
                               "stage1 %s signed %s" % (r["stage1"], r["signed"]), why.replace("\t", " ")[:240]]))
     return out
@@ -460,7 +461,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
         return rows
     hashes = input_hashes(items, cache_path, lanes)
     run = "%s-%s" % (time.strftime("%m%d%H%M%S"), hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:8])
-    before = previous_tally(lanes / "STAGE1-TALLY.tsv")
+    last_tally = lanes / ".tally.last"                  # REVIEW-R27: untracked baseline; a hub sync restored the tracked tally and re-logged old rows
+    before = previous_tally(last_tally if last_tally.exists() else lanes / "STAGE1-TALLY.tsv")
     _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", change_rows(before, rows, lanes, "%s run %s" % (stamp, run), items))
     _append(lanes / "STAGE1-SERIES.tsv", "# time\tstage1 S81 HEAD QC KV\t\t\t\tsigned S81 HEAD QC KV\t\t\t\told-stack S81 HEAD QC KV",
             [series_line(rows, stamp)])
@@ -472,6 +474,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         n = sum("[C-ROUTE-DRC-REAL]: PIN-SHORT" in ln for ln in (lanes / "COUNT-DO-NOT-COUNT.tsv").read_text().split("\n"))
     except OSError:
         n = 0
+    _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
     note = "HELD for real pin-to-pin shorts (not stage 1, not signed off): %d databases, lanes/COUNT-DO-NOT-COUNT.tsv PIN-SHORT; replacements count when they pass\n" % n if n else ""
     _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + old_stack_line(rows, lanes)
          + tally_marks.summary_lines(rows) + summary_text(rows, stamp) + note)

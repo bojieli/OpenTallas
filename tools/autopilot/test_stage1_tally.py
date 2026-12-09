@@ -136,3 +136,25 @@ def test_writer_uses_exact_count_alias_and_preserves_hold_precedence(tmp_path):
         S.EVIDENCE, repaired["record"], repaired["odb_sha256"]
     )
     assert repaired["element"] == "block_b_top"
+
+
+def test_an_alias_named_record_is_judged_against_its_units_slot(tmp_path):            # REVIEW-R27 re-review of 281e8a5859
+    import routed_tier as T
+    (tmp_path / "SLOT-OUTLINES.tsv").write_text("S81\tleaf\t10\t10\tp\n")
+    res = dict(die="s81", element="s81p_leaf", odb_sha256="a" * 64, routed=True, signed_off=False)
+    T.drop_wrong_outline(res, {}, T.load_outlines(tmp_path), {("s81", "s81p_leaf"): "leaf"})
+    assert res["routed"] is False and "outline" in res["reason"]
+
+
+def test_change_baseline_survives_a_restored_tally(tmp_path):                         # REVIEW-R27
+    lanes = tmp_path / "lanes"
+    lanes.mkdir()
+    cache = tmp_path / "cache.json"
+    cache.write_text(json.dumps(CACHE))
+    S.write([item("b", record="a" * 64, odb_sha256="1" * 64)], cache, tmp_path, "t1")
+    old = (lanes / "STAGE1-TALLY.tsv").read_text()
+    S.write([], cache, tmp_path, "t2")
+    n = (lanes / "COUNT-CHANGES.tsv").read_text().count("\n")
+    (lanes / "STAGE1-TALLY.tsv").write_text(old)                                      # what the hub sync did
+    S.write([], cache, tmp_path, "t3")
+    assert (lanes / "COUNT-CHANGES.tsv").read_text().count("\n") == n
