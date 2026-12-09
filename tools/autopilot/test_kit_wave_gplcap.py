@@ -169,3 +169,18 @@ class AutopilotClassify(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_watchdog_placement_plateau_overrides_termination_and_probe_chatter():
+    stop = (
+        "ot-run: OT-KILL unit oth-ubuntu-2052371-1796788380 stopped by noprog_watchdog "
+        "(ot-heavy-stop, class design): design: no-progress NO-PROGRESS 3_3_place_gp: "
+        "overflow best 0.2975 vs 0.3014 before window: < 2 % in 6 h"
+    )
+    termination = "ot-job: command exit 143 (stopped by signal 15)\n"
+    probe = 'KW_PREPLACE_LEC {"verdict": "SKIPPED", "reason": "STAGE1-PROFILE: LEC is stage 3"}'
+    cls, why = KW.classify("place", termination + stop + "\nKW_PLACE_RC=143\n" + probe)
+    assert cls == "STRUCTURAL"
+    assert "overflow best 0.2975" in why
+    assert KW.classify("place", termination + probe)[0] != "STRUCTURAL"
+    assert KW.classify("place", stop.replace("class design", "class infra"))[0] != "STRUCTURAL"
