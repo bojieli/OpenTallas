@@ -13,7 +13,7 @@ QC	cbx_q10__cl89936551	TIMING PASSED (TT +37.37, hold 0, db 8a349096ef9d): merge
 QC	cbx_q10__cl89936551_h	TIMING PASSED (TT +4.08, hold 0, db 1dfe22a65614): merged DRC, needs nk/nl core layouts	MDRC-CORES	none until core layouts found
 QC	cbx_q10__cl94a12200_h	TT -995: register rebuild	QC-SIGNFIX	none (bind running)
 QC	coll_core	rebuild in plan outline (two arms)	QC-SIGNFIX	none
-QC	coll_ftc	fresh DRC compare 0 added; re-sign rerunning (kit lacked derived libraries); must reproduce TT -26.84	SIGN-QC-HEAD	12-08 night
+QC	coll_ftc	re-sign SIGNED on 0ef759332d7a (TT -26.84, internal hold 0, fresh DRC 0 added, no hard macro); waits for next count	SIGN-QC-HEAD	next count
 QC	qfd_dv_s8_crh_rp1	fb45d83c timing signed but merged DRC FAIL 1676 M4: not releasable; PRL route 3e0ef071 stage 1 clean, stage 2 queued, then merged DRC	QC-STAGE	none
 QC	sle_ctl__cla4f6f12f	in-plan build in global placement	ATTEND	none
 QC	sle_fe_v2	stage 2: hold -26.34 (238 ends), running	SIGN-QC-HEAD	12-08 night if it keeps converging

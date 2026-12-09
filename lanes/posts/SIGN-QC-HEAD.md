@@ -76,3 +76,4 @@
 - 2026-12-08 17:33 PST sle_fw_v2__cl6740750e bbd3ae91 clean re-sign with the recovered original kit: SIGNED, TT -37.62, internal FF viol 0, unconstrained 0, sdc_lint PASS (router DRC carried; fresh check_drc added 0 earlier); hub counter accepts; COUNT-DIRECT added.
 - 2026-12-08 17:34 PST ledger delta vs 13:00: unsigned 23->22, signed-with-mark 95->96. CRH fb45d83c receipt check: block timing records signed, stage3 beol FAIL 1676 M4 -> not releasable.
 - 2026-12-08 17:35 PST cbx_q10__cl89936551 timing PASS TT +37.37 internal hold 0, db 8a349096ef9d (frame: signoff.json minimal); merged DRC asked of MDRC-CORES.
+- 2026-12-08 18:58 PST coll_ftc 0ef759332d7a SIGNED (own kit of 6f74-era plan eb1e73448b + derived libs): TT -26.84 FF -95.19 reproduce the ba38 record, internal FF viol 0, unconstrained 0, fresh check_drc 685/685 added 0, opens 0, no hard macros; COUNT-DIRECT added.
