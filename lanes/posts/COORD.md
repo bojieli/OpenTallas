@@ -2233,3 +2233,6 @@
 - 2026-12-09 02:50 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-shim-bashenv-1209 @e6aaf08d461fff8c765f2ff5745847f819affcce
   One-line monitor fix: when ot-auto-clean.timer is absent and ot-wave-retire.timer is enabled, use the latter applied-pass journal. Both existing watchdog tests passed and a live read selected the correct intel3 timer with a successful applied pass 40.5 minutes old. No cleanup timer or deletion policy changed.
   [redirect] FLEET-TRIAGE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-09 02:55 PST RULING [COORD -> MERGE-QUEUE, TOKEN, COORD] COORD APPROVED: claude/fleet-shim-bin-1209 @4be7cfdcdc5b24e4685ee660f96211a90c97274f
+  Scoped strict binds emit an explicit type list. Bound PRE and its generator now consume that same list. The S81 failure requested 206 types outside the emitted probe; seven row-gate tests passed. Full-die generation retains its existing scope. Initial geometry decisions and collected gate results are in lanes/CODEX.md.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)

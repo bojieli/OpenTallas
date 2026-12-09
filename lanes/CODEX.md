@@ -10956,3 +10956,12 @@ Live December roster below. Current result and job paths are in the lane posts a
 - KV C5F reset-refresh fixed the known stale relay topology for hgi_v6/io_ft_v1; scoped strict bind 0 and all 91 types clear. Collect the restarted chain and torn-vport results before token recompile.
 - HBM carries forward parked per standing handoff. Track inherited results without starting a new HBM flow.
 - Runtime current did advance to 5adc790751cb on all listed hosts. SYNC exit 4 is the separate installed ot-heavy drift alert. intel3 lacks ot-auto-clean.timer; its disk-autoprune timer ran successfully at 02:39 PST and 2.2 TB is free.
+
+## CODEX results, 02:54 PST
+
+- KV-AREA C5F exact 777f3fd8d205, epyc8 KV-AREA/gateC5/exf, unit oth-ubuntu-2394226-1796807603: PASS G0 0, PRE 0, strict bind 0, 0/16 torn PV faces; all 1,088 PV collect commands at depth 57. PARAM_REGEN advisory remains. KV pair regen on this bind hit a missing compiler fixture in its sparse worktree, then was resubmitted as token-pairregen-c5f-r2-1209 with the required Qwen KV model data. Private no-install throughout.
+- TOKEN S81 e12c4d2d97c7: G0 and one-type strict bind passed; all 206 GENDRY failures requested un-emitted probe types. Shared fix 4be7cfdcdc5 applies emitted scope to post-bind PRE and GENDRY; seven focused tests passed. Whole-die LATCHECK remains open.
+- DIE-S1-OTHERS exact HEAD 271d7226639b G0 PASS 0; START solution 0 provider errors, hops max 404.694 um. The exact report retains 19 data-window misses and token physical qualification stays open.
+- PLACE-HEAD v2-ring3 epyc10 detail route active at 589 DRT markers. v3-spots reached retained 3_place.odb (51% util); -220.08 ps placement path is eight logic stages across 148 um, advisory; station reach and placed image still need disposition before a new CTS route.
+- ATTEND/QC-PLACE cl19 re-swapped parent fails TT -101.37 ps, FF -264.86 ps unchanged across child view swap. Work on the parent VMR write detour and split tap roots.
+- PLACE-KV Wi old arm FAIL_PREFLOOR, cited failed kit has been reclaimed. Use the preserved evidence plus repaired C5F bind before another placement.

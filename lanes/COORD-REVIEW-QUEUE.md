@@ -111101,3 +111101,6 @@ FAILED [AUTOPILOT 90b460ef1889] 2026-12-09 02:28:11 PST AUTOPILOT -> KIT-WAVE-12
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t1 4_1_cts stage 17.6 h job 23.8 h: no new meaningful log line for 13.8 h; last: STAGE1-FAST skip tap_balance.tcl t=1796763954
   NO-PROGRESS intel3 cbn_q11__cl49ae4555__9d13c03e static stage 14.8 h job 14.8 h: no new meaningful log line for 14.8 h; last: MDRC_RECORD STATIC {"design": "cbn_q11__cl49ae4555", "why": null}
   NO-PROGRESS epyc8 dsdv_slice_lepw_mus_C__t1 3_5_place_dp stage 7.0 h job 9.3 h: no new meaningful log line for 6.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-09 02:55 PST RULING [COORD -> MERGE-QUEUE, TOKEN, COORD] COORD APPROVED: claude/fleet-shim-bin-1209 @4be7cfdcdc5b24e4685ee660f96211a90c97274f
+  Scoped strict binds emit an explicit type list. Bound PRE and its generator now consume that same list. The S81 failure requested 206 types outside the emitted probe; seven row-gate tests passed. Full-die generation retains its existing scope. Initial geometry decisions and collected gate results are in lanes/CODEX.md.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
