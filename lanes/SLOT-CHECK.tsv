@@ -23,7 +23,7 @@ S81	slice_station__t40__clc8fb2c8c	9f3656dbcce37558e93bfe7b3f289f1a905412536e33b
 S81	slice_station__t41	614ed61551e6063f5fed4a3b0cf5a8b2d05d0d5126e3321b040814990a5a657a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 S81	slice_station__t42__cl4bd1432c	8bd2121bfdf600870205b66534af02876b4cb1fa0010fad6b893b9fbb375c7bf	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 S81	slice_station__t42__clcf44e680	2aceb8575afcbf4db22ab24428a0f0ce8f697d55aaa732af696340a49336eee5	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-S81	slice_station__t43	70c1cfe8f17d129553bbfd01b0bb1a58d37ce90ba1e48a1c63582db06b3d60af	PIN-MOVED	signal pins off the plan: die lane to confirm
+S81	slice_station__t43	70c1cfe8f17d129553bbfd01b0bb1a58d37ce90ba1e48a1c63582db06b3d60af	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
 S81	slice_station__t49	305256a8ff579d38dcb2324ea02be3bf44bfd522ed045ce60ff1220934b6d003	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 S81	slice_station__t50__cl39451317	21369e0804bf2ab943f8324234d89f842eaa10abefa820365caede7232656ab7	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 S81	slice_station__t50__cld84c9e24	96906eca8b5a61bffe1bc049bbefed345e674660db63ffc563dfb1e579ce178c	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
@@ -33,6 +33,7 @@ S81	slice_station__t6__cl0755c26e	9ddb5ef3d482cd0b6dbe7e517ef089d0906c7ec20985b0
 S81	slice_station__t6__cl54a9ceeb	782d4ed3a8cd0773a779ee2e0331968dd44b6e00f923e6a85981f81d36c4877a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 S81	slice_station__t7__cl362204c4	fe57ca07208acb67affdd975537d75472413a8e4b8e9377a4d5aa77b099d3d8c	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 S81	slice_station__t7__cl503f4913	27c7f2c1012f74f6f747a25f387497aaf98487cfbea65efb600dc837a8306273	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
+HEAD	hd_serdes	a41b4bf960df	NOT-CHECKED	layout not read
 QC	cbn_q00__cld7bf7197	fba3ac39e1158853a4570cd823480d59c6fb4766c9faa953a8cdbbbbbccc030a	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
 QC	cbn_q01__cldd6ea846	e8692919ed39c5084c304565ab4c6ad48cea28b61a5969af70f32e834ba087b2	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
 QC	coll_ft__cl78c7b300	657dcf2e3f3497a44907434668e1cb386f092c6447549ee6b485ee581760cbb4	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
@@ -40,12 +41,13 @@ QC	coll_ft__cla4a25d77	58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe0
 QC	coll_ftc	0ef759332d7a463a4552594c2abcb291612c374f675cfb5527b8295cb4b4f072	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
 QC	glue	72c0145581d85e09bf1252832a38e16e5f98413e9832260f1a4cc2dd74c0ec16	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
 QC	sle_hc2__clcc5e3e61	6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
-QC	sle_sc_v2	5d451ac0c7c6447488a212771f60e27150ca8ec5bc91a07ae9c1147b7fd5221c	PIN-MOVED	signal pins off the plan: die lane to confirm
-QC	sle_stm_v1__clbe630b9c	2c9d9603b5e65febc589433ea8688acaa53d292af75fde26ace18106e145e46e	PIN-MOVED	signal pins off the plan: die lane to confirm
-QC	sle_stm_v2__cl55be2264	9865145b16c142c0e249744567d605a7b5e2c2123ff487fcf7ba45a145282f79	PIN-MOVED	signal pins off the plan: die lane to confirm
+QC	sle_sc_v2	5d451ac0c7c6447488a212771f60e27150ca8ec5bc91a07ae9c1147b7fd5221c	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
+QC	sle_stm_v1__clbe630b9c	2c9d9603b5e65febc589433ea8688acaa53d292af75fde26ace18106e145e46e	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
+QC	sle_stm_v2__cl55be2264	9865145b16c142c0e249744567d605a7b5e2c2123ff487fcf7ba45a145282f79	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
 QC	slw_fe_v1__clfe325744__cl08d14f0d	bbef4a64f1d0540bd21f6c0e86b7a8dedd4331488b8d146baa5762987e782b0a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_sc_v1__cl64543eaf__cl4590432d	7f1e95065ea514246f806da063812f8ad7df183e4de18e4304c8d5f1f93976b1	PIN-MOVED	signal pins off the plan: die lane to confirm
-QC	slw_sc_v1__cl64543eaf__cl5e017c6f	36a0895550ac2340d4ffabbe55f4d6ce96c6a180a8d392190f9e06ccca462f18	PIN-MOVED	signal pins off the plan: die lane to confirm
-QC	slw_sc_v2	9f6392e4d9fdee1f98b8dc022b4a1cedd69af9636fc25808a1e5ad833f7916a6	PIN-MOVED	signal pins off the plan: die lane to confirm
-QC	slw_sc_v3	9f6392e4d9fdee1f98b8dc022b4a1cedd69af9636fc25808a1e5ad833f7916a6	PORT-MISSING	does not fit: off the count
-KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	PIN-MOVED	signal pins off the plan: die lane to confirm
+QC	slw_sc_v1__cl64543eaf__cl4590432d	7f1e95065ea514246f806da063812f8ad7df183e4de18e4304c8d5f1f93976b1	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
+QC	slw_sc_v1__cl64543eaf__cl5e017c6f	36a0895550ac2340d4ffabbe55f4d6ce96c6a180a8d392190f9e06ccca462f18	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
+QC	slw_sc_v2	9f6392e4d9fdee1f98b8dc022b4a1cedd69af9636fc25808a1e5ad833f7916a6	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
+QC	slw_sc_v3	9f6392e4d9fdee1f98b8dc022b4a1cedd69af9636fc25808a1e5ad833f7916a6	PORT-MISSING	plan ports missing from this layout: routed credit stays, off signed until rebuilt
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	55128e5efb7bf570ea845913c8f4cc9598515a5adb15ae2aeb2e8a1059d76462	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms

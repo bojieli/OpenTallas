@@ -1,0 +1,292 @@
+# S81 open units joined with GAP-UNITS (class, owner) and tier records by unit name and exact ODB sha12; RECORDS-HYGIENE 12-09
+unit	odb_sha12	stage	why_not_counted	owner_lane	job_state
+bk_sel__t2		grt	RUNNING-IN-ROUTE: epyc7 dpkit-bk_sel__t2-1984721 route log_age 0.0h cpu 41.7h [KIT-WAVE]	S81-SVC	RUNNING
+col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/CODEX3-SPINE/flat-bound/col_h10_r0_p1__t1__cl574cc59d__pv3d0d4	COL-CREDIT	DEAD
+col_h10_r0_p1__t1__cl574cc59d__pv67036687		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc9:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h10_r0_p1__t1__cl574	COL-CREDIT	DEAD
+col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f		none	DEAD-KIT-DIR-GONE-FAIL: kit dir deleted (0 known paths gone, 0 exist); scheduler: src_manifest/FAIL/UNCLASSIFIED (updated 20	COL-CREDIT	DEAD
+col_h10_r0_p1__t1__cl574cc59d__pvd7af8531		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc13:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h10_r0_p1__t1__cl57	COL-CREDIT	DEAD
+col_h10_r0_p1__t1__cl574cc59d__pvf60ac9dc		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc13:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h10_r0_p1__t1__cl57	COL-CREDIT	DEAD
+col_h10_r0_p1__t1__cl911743eb		grt	RUNNING-IN-ROUTE: intel3 dpkit-col_h10_r0_p1__t1__cl911743eb-2432486 route log_age 0.0h cpu 23.1h [COL-FP]	COL-FP	RUNNING
+col_h10_r0_p4__t1__pv07945c1e		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc14:/srv/opentallas-scratch2/claude/COL-CREDIT/grtB_h10r0/gen/col_h10_r0_p4__t1__pv07945c1e/stage	COL-CREDIT	DEAD
+col_h10_r0_p4__t1__pv5b623e07		none	DEAD-AFTER-NONE-NO-ERROR-LINE: epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h1	COL-CREDIT	DEAD
+col_h10_r0_p4__t1__pvc9270d09		place	DEAD-AFTER-PLACE-NO-ERROR-LINE: epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h10	COL-CREDIT	DEAD
+col_h10_r0_p4__t1__pvcc166a6d		grt	RUNNING-IN-ROUTE: epyc14 dpkit-col_h10_r0_p4__t1__pvcc166a6d-3078499 route log_age 0.1h cpu 13.5h [COL-FP]	COL-FP	RUNNING
+col_h10_r0_p4__t1__pvd11cc58b		place	DEAD-AFTER-PLACE-NO-ERROR-LINE: epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h1	COL-CREDIT	DEAD
+col_h10_r0_p4__t1__pvd8c0565f		none	NEVER-STARTED-S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER: no process, no queue client, no kit dir; scheduler: prelint/LINT-ADVISORY/LINT cells: hard core dsfd	COL-CREDIT	NEVER-STARTED
+col_h10_r1__t1__cl95b37463__pv0713a75a		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h10_r1__t1__cl95b37463__pv1a6ec9c2		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc13:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h10_r1__t1__cl95b37	COL-CREDIT	DEAD
+col_h10_r1__t1__cl95b37463__pv69c7e9a6		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h10_r1__t1__cl95b37463__pv6a7ae122	a5e2ee3afb61	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h10_r1__t1__cl95b37463__pv799da6f8		grt	RUNNING-IN-ROUTE: epyc10 dpkit-col_h10_r1__t1__cl95b37463__pv799da6f8-132509 grt PAUSED log_age 6.3h cpu 0.2h [KIT-WAV	COL-FP	RUNNING
+col_h10_r1__t1__cl95b37463__pva3a8bfd1		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	RUNNING
+col_h10_r1__t1__cl95b37463__pvce76611c		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	PAUSED
+col_h10_r1__t1__cl95b37463__pve28d14fa	3885ec8341d8	route	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h10_r1__t1__cl95b37463__pvf724da2a	1ae0049372fb	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h10_r1__t1__cld01bb4ae		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc9:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h10_r1__t1__cld01bb4	COL-CREDIT	DEAD
+col_h10_r2__t1__cl1f5d6c2a__pv0c1de895	15c2c18a979a	route	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	b078aeffe1d4	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	b192c2742352	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h10_r2__t1__cl1f5d6c2a__pvcd889288	33cd83a7f725	signoff	outline of this database not read	COL-CREDIT	DEAD
+col_h10_r2__t1__cl1f5d6c2a__pvec003743	9ab84f518b77	route	HOLD row on this export's directory (defect of the route, power or netlist); held, not del	COL-CREDIT	DEAD
+col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	ea77ecb52dd1	route	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	PAUSED
+col_h10_r2__t1__cl8b686b3e	fbe69c7a1019	route	HOLD row on this export's directory (defect of the route, power or netlist); held, not del	COL-CREDIT	DEAD
+col_h10_r2__t1__cl99efd374__pv1619ecc6	ad230f163ea8	route	HOLD row on this export's directory (defect of the route, power or netlist); held, not del	COL-CREDIT	DEAD
+col_h10_r2__t1__cl99efd374__pv4c1f67ff	18660808913a	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h10_r2__t1__cl99efd374__pv7a8a5452	bff460761ff0	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h10_r2__t1__cl99efd374__pv9ae398c2	29ce08615689	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h10_r2__t1__clac068e56	ab145e03da3f	signoff	known short (HOLD row: shorted child core, layer ceiling or superseded export); held, not 	COL-FP	RUNNING
+col_h9_r0_p1__t1__pv697f40c9		grt	DEAD-AFTER-GRT-DRT-MAZE-NO-PATH: epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9	COL-CREDIT	DEAD
+col_h9_r0_p1__t1__pv8c197f8e		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r0_p1__t1__pva2e3974f		cts	DEAD-AFTER-CTS-MISSING-INPUT-FILE: intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9	COL-CREDIT	DEAD
+col_h9_r0_p1__t1__pvb3e2a60a		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r0_p1__t1__pvb49c16c8		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r0_p1__t1__pvf9acce4c		cts	RUNNING-IN-GRT: epyc9 dpkit-col_h9_r0_p1__t1__pvf9acce4c-1604367 grt log_age 0.0h cpu 1.3h [KIT-WAVE]	COL-CREDIT	RUNNING
+col_h9_r0_p2__t1__cl0045af7b__pv622a6f97		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	RUNNING
+col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	8b7e53984243	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r0_p2__t1__cl0045af7b__pva2793873		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc14:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h9_r0_p2__t1__cl0045af7b__pva2793873/gen/co	COL-CREDIT	DEAD
+col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r0_p2__t1__cl0045af7b__pve183b536		grt	RUNNING-IN-ROUTE: epyc9 dpkit-col_h9_r0_p2__t1__cl0045af7b__pve183b536-2217801 route log_age 0.0h cpu 42.3h [COREGDS-P	COL-CREDIT	RUNNING
+col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67		grt	RUNNING-IN-ROUTE: epyc10 dpkit-col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67-3244645 route log_age 0.0h cpu 12.9h [KIT-WAVE	COL-CREDIT	RUNNING
+col_h9_r0_p2__t1__cl9f71e63d__pv2744f675		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r0_p2__t1__cl9f71e63d__pv291547b4		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_	COL-CREDIT	DEAD
+col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	PAUSED
+col_h9_r0_p2__t1__cl9f71e63d__pva4376595		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9	COL-CREDIT	DEAD
+col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9	COL-CREDIT	DEAD
+col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8		cts	DEAD-AFTER-CTS-TERMINATED-STOPPED: epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_	COL-CREDIT	DEAD
+col_h9_r0_p3__t1__cl0cd90c0e__pv13474472		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b		cts	DEAD-AFTER-CTS-TERMINATED-STOPPED: epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_	COL-CREDIT	DEAD
+col_h9_r0_p3__t1__cl0cd90c0e__pv5b02e93b		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc8:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h9_r0_p3__t1__cl0cd9	COL-CREDIT	DEAD
+col_h9_r0_p3__t1__cl0cd90c0e__pv8d734760		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc9:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h9_r0_p3__t1__cl0cd9	COL-CREDIT	DEAD
+col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9	COL-CREDIT	DEAD
+col_h9_r0_p3__t1__cl31d0dc4b		grt	RUNNING-IN-ROUTE: epyc10 dpkit-col_h9_r0_p3__t1__cl31d0dc4b-724187 route log_age 0.0h cpu 29.2h [COL-FP]	COL-FP	RUNNING
+col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	fb770e839440	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	RUNNING
+col_h9_r0_p3__t1__cl8ce97bcb__pv625eef47		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc9:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h9_r0_p3__t1__cl8ce9	COL-CREDIT	DEAD
+col_h9_r0_p3__t1__cl8ce97bcb__pvc11684b5		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc9:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h9_r0_p3__t1__cl8ce9	COL-CREDIT	DEAD
+col_h9_r0_p3__t1__cl8ce97bcb__pvcd8810ba		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc8:/srv/opentallas-scratch2/claude/COL-CREDIT/eco_cd8810ba/kit) but no st	COL-CREDIT	RUNNING
+col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9	COL-CREDIT	DEAD
+col_h9_r0_p4__t1__cl8ef405e8__pv70731479	fad8703337f9	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r0_p4__t1__cl8ef405e8__pv775e5cef		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (intel2:/srv/opentallas-scratch2/claude/ot-jobs/col_h9_r0_p4__t1__cl8ef405e8_	COL-CREDIT	RUNNING
+col_h9_r0_p4__t1__cl8ef405e8__pv91095415		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc9:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h9_r0_p4__t1__cl8ef4	COL-FP	RUNNING
+col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	d1dadd477f21	signoff	outline of this database not read	COL-CREDIT	DEAD
+col_h9_r0_p4__t1__clcb2fbfe8__pvec137455		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r0_p5__t1__pv35382794	3ac4e60d61f7	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r0_p5__t1__pv5c8f2166		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9	COL-CREDIT	DEAD
+col_h9_r0_p5__t1__pv8995e794		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r0_p5__t1__pvb22875c0		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_	COL-CREDIT	DEAD
+col_h9_r0_p5__t1__pvbca8d846		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r0_p5__t1__pvc1b82625		grt	RUNNING-IN-ROUTE: epyc14 dpkit-col_h9_r0_p5__t1__pvc1b82625-3060727 route log_age 0.1h cpu 8.8h [COL-FP]	COL-FP	RUNNING
+col_h9_r0_p5__t1__pvc6e5797f		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	PAUSED
+col_h9_r0_p5__t1__pvc93af856		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r0_p5__t1__pveda1ecc9		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r0_p5__t1__pvee6f8140		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r0_p5__t1__pvf71da13a		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9	COL-CREDIT	DEAD
+col_h9_r0_p5__t1__pvf731e6ec		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r0_p6__t1__pv0012ba28		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc9:/srv/opentallas-scratch2/claude/COL-CREDIT/m9/col_h9_r0_p6__t1__pv0012	COL-FP	RUNNING
+col_h9_r0_p6__t1__pv082a7609		place	DEAD-AFTER-PLACE-NO-ERROR-LINE: epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9	COL-CREDIT	DEAD
+col_h9_r0_p6__t1__pv7808008f		grt	PAUSED-IN-ROUTE: epyc10 dpkit-col_h9_r0_p6__t1__pv7808008f-510518 route PAUSED log_age 1.1h cpu 3.3h [KIT-WAVE] || NO	COL-CREDIT	PAUSED
+col_h9_r0_p6__t1__pv8241ebb8		grt	PAUSED-IN-ROUTE: epyc10 dpkit-col_h9_r0_p6__t1__pv8241ebb8-870500 route PAUSED log_age 0.1h cpu 9.9h [KIT-WAVE]	COL-CREDIT	PAUSED
+col_h9_r0_p6__t1__pv87853a7e		grt	PAUSED-IN-ROUTE: epyc10 dpkit-col_h9_r0_p6__t1__pv87853a7e-506568 route PAUSED log_age 0.1h cpu 7.6h [KIT-WAVE]	COL-CREDIT	PAUSED
+col_h9_r0_p6__t1__pv8d617470		grt	RUNNING-IN-ROUTE: epyc10 dpkit-col_h9_r0_p6__t1__pv8d617470-1315637 route log_age 0.0h cpu 16.7h [KIT-WAVE]	COL-CREDIT	RUNNING
+col_h9_r0_p6__t1__pv9da72aa7		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/ot-jobs/col_h9_r0_p6__t1__pv9da72aa7-	COL-CREDIT	PAUSED
+col_h9_r0_p6__t1__pvb38a9d6c		grt	PAUSED-IN-ROUTE: epyc10 dpkit-col_h9_r0_p6__t1__pvb38a9d6c-1447765 route PAUSED log_age 1.4h cpu 22.7h [KIT-WAVE] || 	COL-CREDIT	PAUSED
+col_h9_r0_p6__t1__pvbdbd69f2		grt	PAUSED-IN-ROUTE: epyc10 dpkit-col_h9_r0_p6__t1__pvbdbd69f2-1164164 route PAUSED log_age 1.3h cpu 14.4h [KIT-WAVE] || 	COL-CREDIT	PAUSED
+col_h9_r0_p6__t1__pvde240d6d		grt	PAUSED-IN-ROUTE: epyc10 dpkit-col_h9_r0_p6__t1__pvde240d6d-1383190 route PAUSED log_age 2.3h cpu 13.0h [KIT-WAVE] || 	COL-CREDIT	PAUSED
+col_h9_r0_p6__t1__pvea45abf3		route	RUNNING-IN-ROUTE: epyc10 dpkit-col_h9_r0_p6__t1__pvea45abf3-1400684 route log_age 0.0h cpu 25.3h [KIT-WAVE]	COL-CREDIT	RUNNING
+col_h9_r1__t1__cl49d7a23e__pv047ea3b3	e3c948b7e972	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv0a45e191		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/ot-jobs/col_h9_r1__t1__cl49d7a23e__pv	COL-CREDIT	PAUSED
+col_h9_r1__t1__cl49d7a23e__pv0bab1162	1623c0eb9e9e	signoff	outline of this database not read	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv0bdbc3f3		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv11c696bc	ba18037fb91d	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	e2df965b88df	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv152ea348	c7d0ac34f77e	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv15cef3f7	6ba0c1ce357b	signoff	outline of this database not read	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv1c15776f	ebeba66226bb	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	bd15ff616c3c	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	2c72cc39505a	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv2f96c04f	f1bdeb29969d	signoff	outline of this database not read	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv36da905c		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	6bab71545be8	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv4108910d	a16539c0b86e	signoff	outline of this database not read	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv4593e8e5		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv461b5256	ff32ff4c9204	signoff	outline of this database not read	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv47efee8f		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv49636389		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv49f0ba38	0924f31c891a	signoff	outline of this database not read	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv4bd36c74	7d7a441dead3	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	RUNNING
+col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	726b1a0dd863	signoff	outline of this database not read	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv534ef85e	7817baefdf72	signoff	outline of this database not read	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv58f6356d	c4ad818278c3	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	c48098f62d3a	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	5d95e933b0c9	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv62bca836		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv637e5d47		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv6c1e320a		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv70f04488		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (intel3:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r1__t1__c	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv7466df46		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv87d52780	254ea9d8e0bd	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv88891f20		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv8aaf8508	705ab55898a7	signoff	outline of this database not read	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv8ea75ee5		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv9a5bd576	04e8346443ae	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pv9c5966b7		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pva2370bfd		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pva7e46565		grt	RUNNING-IN-ROUTE: epyc14 dpkit-col_h9_r1__t1__cl49d7a23e__pva7e46565-3152764 route log_age 0.1h cpu 9.2h [KIT-WAVE]	COL-CREDIT	RUNNING
+col_h9_r1__t1__cl49d7a23e__pvac06e607		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pvadb6c679	7ec8c6500890	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pvadbd1880	e2d7a82bf302	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pvafa6f454		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (intel3:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r1__t1__c	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pvb2dac3cf		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pvbb600efe		grt	RUNNING-IN-ROUTE: epyc14 dpkit-col_h9_r1__t1__cl49d7a23e__pvbb600efe-3133859 route log_age 0.0h cpu 11.5h [KIT-WAVE]	COL-CREDIT	RUNNING
+col_h9_r1__t1__cl49d7a23e__pvc22584f3	c43c2b4bd149	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pvc25aad1b		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pvc382fb14		grt	DEAD-AFTER-GRT-DRT-MAZE-NO-PATH: epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/col_h9_	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pvcb813ee7		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/col_h9_r1__t1__cl49d7	AUTO-CLOSE	DEAD
+col_h9_r1__t1__cl49d7a23e__pve273b259		grt	RUNNING-IN-ROUTE: epyc14 dpkit-col_h9_r1__t1__cl49d7a23e__pve273b259-3147833 route log_age 0.1h cpu 12.7h [KIT-WAVE]	COL-CREDIT	RUNNING
+col_h9_r1__t1__cl49d7a23e__pve3f8a86c		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pvebe696ff		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (intel3:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r1__t1__c	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (intel3:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r1__t1__c	COL-CREDIT	DEAD
+col_h9_r1__t1__cl49d7a23e__pvfed9fee6		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (intel3:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r1__t1__c	COL-CREDIT	DEAD
+col_h9_r1__t1__clf32cde8d__pv3b9ba75c	9186940091d6	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-FP	RUNNING
+col_h9_r1__t1__clf32cde8d__pv48cfde67	6f97ca21a752	signoff	outline of this database not read	COL-FP	RUNNING
+col_h9_r1__t1__clf32cde8d__pv63f488e9		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__clf32cde8d__pvd9381c1d		signoff	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	COL-CREDIT	DEAD
+col_h9_r1__t1__clf32cde8d__pvee46d7b8	33d5ba38f1d8	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	QUEUED
+col_h9_r2__t1__cl774acf45__pv11b6518d	0c2a33595ec7	signoff	HOLD row on this export's directory (defect of the route, power or netlist); held, not del	COL-CREDIT	DEAD
+col_h9_r2__t1__cl774acf45__pv858fb2ba	326a8bea15b9	route	HOLD row on this export's directory (defect of the route, power or netlist); held, not del	COL-CREDIT	PAUSED
+col_h9_r2__t1__cl774acf45__pve3ab90e7	c587da7f0991	route	HOLD row on this export's directory (defect of the route, power or netlist); held, not del	COL-CREDIT	DEAD
+col_h9_r2__t1__cl774acf45__pvea45273b	e154bb54a943	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r2__t1__cl774acf45__pvf8d9f9e5	c87464933e3e	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r2__t1__cl87f3ff59	0ccb02c41f4a	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r2__t1__clb8d86cd5__pv6a2b031b	90516563fd89	route	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r2__t1__clb8d86cd5__pv8d57997d	f571df9e53e4	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r2__t1__clb8d86cd5__pv982ec12c	9b90bf36c14f	signoff	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv	COL-CREDIT	DEAD
+col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	2d05d5d76e20	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clb8d86cd5__pvf0595d0f	8a00f7d698a8	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clb8d86cd5__pvf1445dce	41042002f1bb	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clc9ad8f7e__pv45d0c698	2cd2460f99cd	route	HOLD row on this export's directory (defect of the route, power or netlist); held, not del	COL-CREDIT	DEAD
+col_h9_r2__t1__clc9ad8f7e__pv81a5dbf4	57a4e2fb387e	signoff	HOLD row on this export's directory (defect of the route, power or netlist); held, not del	COL-CREDIT	DEAD
+col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	1ac2927ae3d3	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clc9ad8f7e__pvf079625b	0df8a336fe8c	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clc9ad8f7e__pvfef7c177	8d48209d6008	route	known short (HOLD row: shorted child core, layer ceiling or superseded export); held, not 	COL-CREDIT	
+col_h9_r2__t1__clce45cab5__pv06a1adf6	b9b41e6e78ba	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv09b9967e	183fa272ec14	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv14626557	11425a99eea3	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv1aac64f0	6bae98df8ff2	route	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv22267ca0	6e96e7462a1c	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv2833ee2b	75da8a883010	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv2f87774f	90bbb69a473a	route	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv31e47bd5	be03c81d88bd	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv37074264	d733fe0c422e	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv40e9fb5a	3bb2ea673a20	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv467913cc	78ee7887926a	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv4754d912	bb47b2daac17	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv4937edd4	7ae746ca83b9	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv6827937d	7d41bb9a33e5	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv7a260fc0	d69a65667b17	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv7b8853b5	d9dbf007db93	route	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv7c30fd4e	d9161b41828f	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv843b0fff	db71b201ba45	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv8b5a5980	a69d39d7b0a3	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv9a22736e	f8e73bb59a58	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv9cc104a8	4532b2256ac3	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pv9e92407b	bfd00da3236b	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pva119e808	f1775d82d384	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pva8c07948	e37e2c7d6af4	route	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvaa9a1324	dadd44168c83	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvb11188eb	d80463087a1f	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvb3258867	af7f4c716b76	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvb3f647ea	db0f9ae4fd12	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvb6ec679e	e9999e430692	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvb7e88dd2	957224521c51	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvc6132d1e	6447b1009ff8	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvcd1d9f5f	b203bdb415eb	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvd2454d1a	17a132652720	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvd60e699f	3435c3f09e3f	route	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvdc7d4221	1068685179a5	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pve0486b40	1118a8423ed3	route	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pve0bffaf8	932a56ddada6	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pve171243a	68f151e7c28c	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvf390b1f5	2945f3e7fc4d	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvf57acd2b	90bad9eb03cf	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvf9c773d5	7ca4e35e145e	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvfb42a1ad	b786d4d0d7f1	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+col_h9_r2__t1__clce45cab5__pvfd79e8b6	0ee185bacf32	signoff	known short (sidecar scan 1); held, not deleted	COL-CREDIT	DEAD
+dsdv_slice_c1x_C__t1		place	DEAD-AFTER-PLACE-NO-ERROR-LINE: intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_s	S81-DSDV	DEAD
+dsdv_slice_c1x_C__t10		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: intel2:/srv/opentallas-scratch2/claude/S81-DSDV/t10.m9/gen/dsdv_slice_c1x_C__t10/run_route.log | [IN	S81-DSDV	DEAD
+dsdv_slice_c1x_C__t3		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_s	S81-DSDV	DEAD
+dsdv_slice_c1x_C__t4		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc13:/srv/opentallas-scratch2/claude/S81-DSDV/t4.m9/gen/dsdv_slice_c1x_C__t4/run_route.log | [WARN	S81-DSDV	DEAD
+dsdv_slice_c1x_C__t5		place	DEAD-AFTER-PLACE-NO-ERROR-LINE: intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_s	S81-DSDV	DEAD
+dsdv_slice_c1x_C__t6		place	DEAD-AFTER-PLACE-TERMINATED-STOPPED: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_sl	S81-DSDV	DEAD
+dsdv_slice_c1x_C__t7		place	DEAD-AFTER-PLACE-TERMINATED-STOPPED: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_sl	S81-DSDV	DEAD
+dsdv_slice_c1x_C__t8		place	DEAD-AFTER-PLACE-TERMINATED-STOPPED: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_sl	S81-DSDV	DEAD
+dsdv_slice_c1x_C__t9		cts	SILENT-3H-IN-GRT: epyc9 dpkit-dsdv_slice_c1x_C__t9-94094 grt log_age 0.0h cpu 6.9h [S81-STAGES] || NOPROG: dpkit-dsdv_	S81-DSDV	RUNNING
+dsdv_slice_c3x_C__t1		place	DEAD-AFTER-PLACE-NO-ERROR-LINE: intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_s	S81-DSDV	DEAD
+dsdv_slice_iq_C__t1		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc10:/srv/opentallas-scratch2/claude/S81-DSDV/iq-hotspot-1208/gen/dsdv_slice_iq_C__t1/stage_odb_ca	S81-DSDV	DEAD
+dsdv_slice_kv512_C__t1		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/S81-DSDV/kv.m9/gen/dsdv_slice_kv512_C__t1/review/ppr.log | ot-	S81-DSDV	DEAD
+dsdv_slice_lepe_mu_C__t1		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc7:/srv/opentallas-scratch2/claude/S81-DSDV/lepe-mu-grt-1208/gen/dsdv_slice_lepe_mu_C__t1/stage_o	S81-DSDV	DEAD
+dsdv_slice_lepe_nh_mus_C__t1		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/dsdv_s	S81-DSDV	DEAD
+dsdv_slice_lepw_mu_C__t1		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/S81-DSDV/lepw-mu-northwest-1208/gen/dsdv_slice_lepw_mu_C__t1/s	S81-DSDV	DEAD
+dsdv_slice_lepw_mus_C__t1		grt	RUNNING-IN-GRT: epyc8 dpkit-dsdv_slice_lepw_mus_C__t1-3638894 place log_age 0.0h cpu 0.1h [COREGDS-PACK ]; epyc8 dpk	S81-DSDV	RUNNING
+dsdv_svc_sx_hrow	18c4522527f3	none	record exists, routed but not in the tally (name mismatch?)	S81-DSDV	NEVER-STARTED
+gunit__t1		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81	S81-SVC	DEAD
+ot_s81sl_kv_leaf__t2		none	DEAD-AFTER-NONE-NO-ERROR-LINE: epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/BLK-S	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t14		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanK/ot_s81sl_leaf__t14/kit/gen/ot_s81sl_leaf_	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t21		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: intel2:/srv/opentallas-scratch2/claude/LEAF-REFUSED/gA/ot_s81sl_leaf__t21/kit/gen/ot_s81sl_leaf__t21	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t22		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc7:/srv/opentallas-scratch2/claude/S81-LEAF-ERR/t22m12b/gen/ot_s81sl_leaf__t22/run/logs/asap7/dp_	S81-LEAF-ERR	DEAD
+ot_s81sl_leaf__t28	101debc7fb67	route	outline of this database not read	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t29		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/t29-ft2-reseat-1208/gen/ot_s81sl_leaf__t29/smel	S81-LEAF-ERR	DEAD
+ot_s81sl_leaf__t3	c72fd9380e18	route	OUTLINE MISMATCH 1918.08x2039.04, plan 1512x1278.72	S81-DISPATCH	DEAD
+ot_s81sl_leaf__t32		floorplan	PAUSED-IN-PLACE: epyc9 dpkit-ot_s81sl_leaf__t32-261091 place PAUSED log_age 3.8h cpu 2.8h [KIT-WAVE]; intel2 dpkit-ot	S81-WIDEN-BIND	PAUSED
+ot_s81sl_leaf__t33		cts	PAUSED-IN-PLACE: intel2 dpkit-ot_s81sl_leaf__t33-3842494 place PAUSED log_age 0.3h cpu 6.8h [KIT-WAVE] || NOPROG: dpk	S81-WIDEN-BIND	PAUSED
+ot_s81sl_leaf__t36		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: intel2:/srv/opentallas-scratch2/claude/LEAF-REFUSED/gD/ot_s81sl_leaf__t36/kit/gen/ot_s81sl_leaf__t36	S81-DISPATCH	DEAD
+ot_s81sl_leaf__t37		grt	PAUSED-IN-GRT: epyc9 ap-ageom-kw-ot-s81sl-leaf--t37-dump-1831348 wrapper PAUSED log_age 0.1h cpu 0.0h [PLACE-S81-LE	PLACE-S81-LEAF	PAUSED
+ot_s81sl_leaf__t38	f282857fff44	route	outline of this database not read	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t43		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc9:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t43/kit/gen/ot_s81sl_leaf_	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t44__clf4ea6d4b		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc9:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/t44-inflation-1208/gen/ot_s81sl_leaf__t44__clf4	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t44__clf6cf8492		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/	S81-WIDEN-BIND	RUNNING
+ot_s81sl_leaf__t45		route	ROUTED-DB-NO-STAGE1-RECORD: routed database exists (intel2:/srv/opentallas-scratch2/claude/LEAF-REFUSED/gD/ot_s81sl_leaf__t45/ki	S81-WIDEN-BIND	RUNNING
+ot_s81sl_leaf__t46		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc13:/srv/opentallas-scratch2/claude/LAYERS2/ladder/p124-ot_s81sl_leaf__t46/kitM11/work/run/logs/a	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t47		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: intel3:/srv/opentallas-scratch2/claude/S81-LEAF-ERR/t47soft/gen/ot_s81sl_leaf__t47/stage_odb_cap.log	S81-LEAF-ERR	DEAD
+ot_s81sl_leaf__t5		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc9:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/t5-open-hotspot-1208/segment-gen/ot_s81sl_leaf_	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t52		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanF3/ot_s81sl_leaf__t52/kit/gen/ot_s81sl_leaf	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t54__cl706d9749		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc9:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanB2/ot_s81sl_leaf__t54__cl706d9749/kit/gen/o	S81-LEAF-ERR	DEAD
+ot_s81sl_leaf__t56		cts	RUNNING-IN-PLACE: epyc9 dpkit-ot_s81sl_leaf__t56-2395988 place log_age 0.0h cpu 1.0h [COREGDS-PACK ]	PLACE-S81-LEAF	RUNNING
+ot_s81sl_leaf__t57		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc9:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t57/kit/gen/ot_s81sl_leaf_	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t6		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc9:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t6/kit/gen/ot_s81sl_leaf__	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t61		cts	DEAD-AFTER-CTS-TERMINATED-STOPPED: epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81s	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t62		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t66		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/t66-ft2-reseat-1208/gen/ot_s81sl_leaf__t66/stag	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t67		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: intel2:/srv/opentallas-scratch2/claude/LEAF-REFUSED/gA/ot_s81sl_leaf__t67/kit/gen/ot_s81sl_leaf__t67	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t69		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/t69-local-m6-1208/place-kit-pinned/gen/ot_s81sl	S81-LEAF-ERR	DEAD
+ot_s81sl_leaf__t7		grt	DEAD-AFTER-GRT-NO-ERROR-LINE: intel2:/srv/opentallas-scratch2/claude/LEAF-REFUSED/gD/ot_s81sl_leaf__t7/kit/gen/ot_s81sl_leaf__t7/s	S81-LEAF-ERR	DEAD
+ot_s81sl_leaf__t71	4fe7675d95f6	route	outline of this database not read	S81-WIDEN-BIND	RUNNING
+ot_s81sl_leaf__t72		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanF/ot_s81sl_leaf__t72/kit/gen/ot_s81sl_leaf_	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t73	5ea954cdeb75	route	outline of this database not read	S81-WIDEN-BIND	DEAD
+ot_s81sl_leaf__t75		cts	PAUSED-IN-PLACE: intel2 dpkit-ot_s81sl_leaf__t75-1965964 place PAUSED log_age 0.0h cpu 9.5h [KIT-WAVE] || NOPROG: dpk	S81-WIDEN-BIND	PAUSED
+ot_s81sl_leaf__t8		cts	PAUSED-IN-PLACE: intel2 dpkit-ot_s81sl_leaf__t8-2235491 place PAUSED log_age 0.4h cpu 9.2h [KIT-WAVE] || NOPROG: dpki	S81-WIDEN-BIND	PAUSED
+ot_s81sl_leaf__t9	acb58a66f706	route	outline of this database not read	S81-WIDEN-BIND	DEAD
+svc_hi_dsdv_svc_pvso_entry__t1		cts	RUNNING-IN-GRT: epyc10 dpkit-svc_hi_dsdv_svc_pvso_entry__t1-1835137 grt log_age 0.0h cpu 11.0h [S81-SVC]	S81-SVC	RUNNING
+svc_hi_dsdv_svc_pvso_entry__t1_rs		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi	S81-SVC	DEAD
+svc_hi_dsdv_svc_pvso_entry__t2		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi	S81-SVC	DEAD
+svc_hi_dsdv_svc_pvso_entry__t2_rs		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-S	S81-SVC	DEAD
+svc_hi_dsdv_svc_rs__t1		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi	S81-SVC	DEAD
+svc_hi_dsdv_svc_rs__t1_rs		grt	RUNNING-IN-ROUTE: epyc7 dpkit-svc_hi_dsdv_svc_rs__t1_rs-1983014 route log_age 0.3h cpu 52.6h [KIT-WAVE]	S81-SVC	RUNNING
+svc_hi_dsdv_svc_rs__t2		grt	RUNNING-IN-CTS: intel3 dpkit-svc_hi_dsdv_svc_rs__t2-1027878 place log_age 0.0h cpu 0.2h [PLACE-S81-SVC]; intel3 dpki	PLACE-S81-SVC	RUNNING
+svc_hi_dsdv_svc_rs__t2_att		grt	RUNNING-IN-GRT: epyc7 dpkit-svc_hi_dsdv_svc_rs__t2_att-3538886 place log_age 0.0h cpu 0.2h [S81-SVC]; intel3 dpkit-s	PLACE-S81-SVC	RUNNING
+svc_hi_dsdv_svc_rs__t3		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-	S81-SVC	DEAD
+svc_hi_dsdv_svc_rs__t3_rs		cts	RUNNING-IN-GRT: epyc9 dpkit-svc_hi_dsdv_svc_rs__t3_rs-65572 cts log_age 0.0h cpu 0.0h [COREGDS-PACK ]; intel3 dpkit-	PLACE-S81-SVC	RUNNING
+svc_hi_dsdv_svc_rs__t4_att		cts	RUNNING-IN-PLACE: epyc9 dpkit-svc_hi_dsdv_svc_rs__t4_att-2521303 place log_age 0.0h cpu 0.3h [PLACE-S81-SVC]	PLACE-S81-SVC	RUNNING
+svc_hi_dsdv_svc_rs__t5		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-	S81-SVC	DEAD
+svc_hi_dsdv_svc_rs__t5_att		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc13:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi	S81-SVC	DEAD
+svc_hi_dsdv_svc_rs__t6		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi	S81-SVC	DEAD
+svc_hi_dsdv_svc_rs__t6_rs		cts	DEAD-AFTER-CTS-NO-ERROR-LINE: intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-	S81-SVC	DEAD
+svc_lo_dsdv_svc_rs__t1		place	SILENT-3H-IN-CTS: epyc9 dpkit-svc_lo_dsdv_svc_rs__t1-116638 cts log_age 0.0h cpu 10.3h [S81-SVC] || NOPROG: dpkit-svc_	S81-SVC	RUNNING
+svc_lo_dsdv_svc_rs__t2		floorplan	DEAD-AFTER-FLOORPLAN-NO-ERROR-LINE: epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-S	S81-SVC	DEAD
+svc_lo_dsdv_svc_rs__t3		place	PAUSED-IN-CTS: epyc9 dpkit-svc_lo_dsdv_svc_rs__t3-461409 cts PAUSED log_age 3.6h cpu 4.3h [S81-SVC]; epyc9 dpkit-sv	S81-SVC	PAUSED
+svc_lo_dsdv_svc_rs__t4		cts	RUNNING-IN-GRT: epyc13 dpkit-svc_lo_dsdv_svc_rs__t4-626482 grt log_age 0.0h cpu 4.4h [S81-DISPATCH]	S81-DISPATCH	RUNNING
+svc_lo_dsdv_svc_rs__t5		place	PAUSED-IN-CTS: epyc9 dpkit-svc_lo_dsdv_svc_rs__t5-3689048 cts PAUSED log_age 3.6h cpu 12.6h [S81-SVC] || NOPROG: dp	S81-SVC	PAUSED
+svc_lo_dsdv_svc_rs__t6		place	PAUSED-IN-CTS: epyc9 dpkit-svc_lo_dsdv_svc_rs__t6-3680101 cts PAUSED log_age 0.4h cpu 12.2h [S81-SVC] || NOPROG: dp	S81-SVC	PAUSED
+svc_lo_dsdv_svc_rs__t7		floorplan	DEAD-AFTER-PLACE-NO-ERROR-LINE: epyc9:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/S81-S	S81-SVC	DEAD
+svc_lo_dsdv_svc_rs_w__t1		place	PAUSED-IN-CTS: epyc9 dpkit-svc_lo_dsdv_svc_rs_w__t1-3661808 cts PAUSED log_age 0.2h cpu 12.6h [S81-SVC] || NOPROG: 	S81-SVC	PAUSED
