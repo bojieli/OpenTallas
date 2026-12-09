@@ -15,3 +15,13 @@ def test_both_gates_found():
 def test_ungated_advertisement_and_wrong_reset_are_not_counted():
     assert C.PEER_GATE not in C.parent_gates(SV % ("\\g.service_ready ", "die_rst_n"))
     assert C.PEER_GATE not in C.parent_gates(SV % ("kvhw_sg_b", "por_n"))
+
+
+def test_coordinator_advertisement_gate_has_its_own_name():
+    sv = SV % ("kvhw_sg_b", "die_rst_n")
+    assert C.RANK_GATE not in C.parent_gates(sv)
+    sv += """
+  qkd c (.u_peer_codec__service_ready(kvhw_sg_c));
+  kvhw_settle #(.N(128)) u_c (.clk(ck), .arst_n(die_rst_n ), .d(x), .q(kvhw_sg_c));
+"""
+    assert C.parent_gates(sv)[C.RANK_GATE] == 128

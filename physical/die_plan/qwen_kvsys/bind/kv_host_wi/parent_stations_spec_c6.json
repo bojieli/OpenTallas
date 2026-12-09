@@ -396,6 +396,15 @@
     "inst": "host__qkd_hr_core_prompt",
     "port": "u_control__die_rst_n"
    }
+  },
+  {
+   "inst": "host__qkd_hr_core_peer",
+   "port": "u_peer_codec__service_ready",
+   "cycles": 128,
+   "reset": {
+    "inst": "host__qkd_hr_core_prompt",
+    "port": "u_control__die_rst_n"
+   }
   }
  ]
 }

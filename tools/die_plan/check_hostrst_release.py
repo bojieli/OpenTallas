@@ -24,6 +24,7 @@ import spine_relays as SR  # noqa: E402
 
 STEP_GATE = "u_control__service_ready"          # the controller accepts no step
 PEER_GATE = "u_ctrl__local_service_ready"       # this die does not advertise ready to the die that starts steps
+RANK_GATE = "u_peer_codec__service_ready"       # nor to the coordinator (warm_ready = &service_ready of the 8 ranks)
 
 
 def parent_gates(text):
@@ -133,7 +134,7 @@ def main(argv=None):
                   f"({min(L, key=L.get)} .. {max(L, key=L.get)})")
     print("NEED", json.dumps(need), "have", json.dumps(dict(T_SETTLE=a.t_die_settle, T_HBM_GO=a.t_hbm_go)))
     if gates is not None:
-        for name, port in (("STEP-GATE", STEP_GATE), ("PEER-GATE", PEER_GATE)):
+        for name, port in (("STEP-GATE", STEP_GATE), ("PEER-GATE", PEER_GATE), ("RANK-GATE", RANK_GATE)):
             n = gates.get(port, 0)
             ok = n >= need["T_SETTLE"]
             bad += not ok
