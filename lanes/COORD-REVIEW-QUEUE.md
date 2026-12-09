@@ -110165,3 +110165,5 @@ epyc9: ok
 epyc10: s81-dsdv-iq-grt-1208.service
 epyc13: ok
 epyc14: ok
+- 2026-12-08 22:27 PST [QC-STAGE] su_lane_w_l1 re-harden (die RTL, mem9 head) on epyc7 /srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l1/qfd_qc_su_lane_w_l1_w0e61bf ended rc=2: make[1]: *** [Makefile:548: do-4_1_cts] Error 241 make: *** [Makefile:548: /work/run/results/asap7/kq_qfd_qc_su_lane_w_l1_w0e61bf/base/4_1_cts.odb] Error 2 
+- 2026-12-08 22:27 PST [QC-STAGE] su_lane_w_l0 re-harden (die RTL, mem9 head) on epyc7 /srv/opentallas-scratch2/claude/QC-STAGE/su_rehard/kits/qfd_qc_su_lane_w_l0/qfd_qc_su_lane_w_l0_we96f11 ended rc=2: make[1]: *** [Makefile:548: do-4_1_cts] Error 241 make: *** [Makefile:548: /work/run/results/asap7/kq_qfd_qc_su_lane_w_l0_we96f11/base/4_1_cts.odb] Error 2 
