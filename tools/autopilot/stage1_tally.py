@@ -418,12 +418,14 @@ def published_text(rows, stamp, run, hashes, scanned):
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
     return ("# THE published count (four dies; HBM parked, not included). One writer: tools/autopilot/stage1_tally.py under a lock.\n"
             "run %s written %s; sign-off counter scan %s\n"
+            "HEADLINE (use this one): signed %d / routed %d across the four dies; HBM parked, separate, not in the headline: signed %d\n"
             "SIGNED OFF (sign-off counter): %s\n"
             "ROUTED, stage 1 (NOT a sign-off number): %s\n"
             "tally columns 'basis' EVIDENCE / SIGNOFF say how stage 1 was shown, not that a unit is signed off\n"
             "inputs: %s\n"
             "per-unit changes with reasons: COUNT-CHANGES.tsv\n") % (
-                run, stamp, scanned, line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
+                run, stamp, scanned, sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act),
+                sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
                 " ".join("%s=%s" % kv for kv in hashes.items()))
 
 

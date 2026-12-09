@@ -169,3 +169,10 @@ def test_the_same_scan_republishes_after_an_input_change(tmp_path):             
     first = (lanes / "PUBLISHED-COUNT.txt").read_text()
     S.write([item("b", record="a" * 64, odb_sha256="1" * 64)], cache, tmp_path, "t2")
     assert (lanes / "PUBLISHED-COUNT.txt").read_text() != first
+
+
+def test_the_published_count_has_one_headline_without_hbm():                          # R30 12-09
+    import stage1_tally as S
+    rows = [dict(die="QC", stage1="yes", signed="yes"), dict(die="HBM", stage1="yes", signed="yes"), dict(die="KV", stage1="yes", signed="no")]
+    txt = S.published_text(rows, "t", "r", {}, "s")
+    assert "HEADLINE (use this one): signed 1 / routed 2 across the four dies; HBM parked, separate, not in the headline: signed 1" in txt
