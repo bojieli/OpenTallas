@@ -1,0 +1,35 @@
+{
+  "hot": [
+    301,
+    430,
+    344,
+    473
+  ],
+  "moves": {
+    "u_bound.u_u_lf3_u_vp_g_ln_2_u_l": {
+      "old_um": [
+        242.028,
+        356.052,
+        356.508,
+        470.532
+      ],
+      "new_um": [
+        242.028,
+        343.092,
+        356.508,
+        457.572
+      ],
+      "new_clearance_conflicts": [],
+      "new_blockages": []
+    }
+  },
+  "pressure": {
+    "hot": {
+      "Horizontal": 43
+    },
+    "extended": {
+      "Horizontal": 46,
+      "Vertical": 1
+    }
+  }
+}
