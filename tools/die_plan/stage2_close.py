@@ -108,6 +108,22 @@ def short_fail(so):
     return int(s.get("shorts") or 1) if s.get("verdict") == "FAIL" else 0
 
 
+def measurement_gap(so):
+    """why a record cannot close a block although its endpoint tables look clean: the short scan did not run, or the internal FF hold
+    census is incomplete (lep_west 12-08: both were missing and the loop read 0 internal hold ends as PASS).  '' = fully measured"""
+    try:
+        j = json.loads((Path(so) / "signoff.json").read_text())
+    except (OSError, ValueError):
+        return ""                                   # no record of its own (the unit tests): nothing to judge
+    s = (j.get("checks") or {}).get("short_scan") or j.get("short_scan") or {}
+    if s and s.get("verdict") not in ("PASS", "FAIL"):
+        return "short scan %s" % (s.get("verdict") or "NOT RUN")
+    h = j.get("internal_hold") or {}
+    if h.get("complete") is False:
+        return "internal FF hold census incomplete (%s)" % str(h.get("reason") or "")[:80]
+    return ""
+
+
 def read_signoff(so):
     """-> (ff rows [{end,start,sk,ek,ff}], {endpoint: tt setup ps}) from a sign-off output directory"""
     so = Path(so)
@@ -786,6 +802,8 @@ def run(a):
         new = classify(ff2, tt2)
         st["after"] = summary(new)
         keep, why = gain(cur, new)
+        if keep and measurement_gap(so2) and not measurement_gap(so):
+            keep, why = False, "the step's record is not fully measured: %s" % measurement_gap(so2)
         if keep and short_fail(so2) and not short_fail(so):          # a step that creates shorts is never kept
             keep, why = False, "the step's database has %d shorts (short scan FAIL)" % short_fail(so2)
         st["result"] = ("KEEP: " if keep else "RESTORE: ") + why
@@ -800,6 +818,8 @@ def run(a):
     rows, unpaid = pad_plan(cur["hold_internal"], tt)
     rec["final"] = summary(cur)
     rec["final_base"], rec["final_signoff"] = str(base), str(so)
+    if cur["passed"] and measurement_gap(so):
+        return finish(1, "NOT CLOSED: timing tables look clean but the record is not fully measured: %s" % measurement_gap(so))
     if cur["passed"] and short_fail(so):
         return finish(1, "NOT CLOSED: timing passes but the short scan FAILs (%d shorts)" % short_fail(so))
     if cur["passed"]:

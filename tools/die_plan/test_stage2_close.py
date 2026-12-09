@@ -880,3 +880,14 @@ def test_refilled_fillers_get_supply_and_shorts_never_close(tmp_path):
     assert S2.short_fail(tmp_path) == 0
     (tmp_path / "signoff.json").write_text(json.dumps({"short_scan": {"verdict": "FAIL", "shorts": 70}}))
     assert S2.short_fail(tmp_path) == 70
+
+
+def test_unmeasured_record_never_closes(tmp_path):
+    import json
+    assert S2.measurement_gap(tmp_path) == ""
+    (tmp_path / "signoff.json").write_text(json.dumps({"short_scan": {"verdict": "NOT RUN"}, "internal_hold": {"complete": True}}))
+    assert "short scan" in S2.measurement_gap(tmp_path)
+    (tmp_path / "signoff.json").write_text(json.dumps({"short_scan": {"verdict": "PASS"}, "internal_hold": {"complete": False, "reason": "missing"}}))
+    assert "incomplete" in S2.measurement_gap(tmp_path)
+    (tmp_path / "signoff.json").write_text(json.dumps({"short_scan": {"verdict": "PASS"}, "internal_hold": {"complete": True}}))
+    assert S2.measurement_gap(tmp_path) == ""
