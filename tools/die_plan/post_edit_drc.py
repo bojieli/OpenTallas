@@ -12,6 +12,7 @@ into the run's route record, which the sign-off then fails on.
 exit 0 = no added marker, 1 = added markers (written into KIT/run), other = the check did not run."""
 import argparse, collections, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 OR = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 
@@ -51,6 +52,15 @@ def record(run, entries):
         p.write_text(json.dumps(m, indent=2) + "\n")
 
 
+def record_truth(run, truth):
+    """the absolute count of the edited database into the run's 5_2_route.json (drc_truth); nothing else is changed"""
+    for p in Path(run).glob("logs/asap7/*/base/5_2_route.json"):
+        m = json.loads(p.read_text())
+        m["drc_truth"] = {k: v for k, v in truth.items() if k != "real_first"} | {"real_first": truth.get("real_first", [])[:5]}
+        p.unlink()
+        p.write_text(json.dumps(m, indent=2) + "\n")
+
+
 def check(odb, image, threads, mem):
     with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(odb))) as d:
         (Path(d) / "c.tcl").write_text("read_db /d/%s\ndrt::check_drc -output_file /w/c.rpt\n" % os.path.basename(odb))
@@ -68,6 +78,8 @@ def main(argv=None):
     ap.add_argument("--image", default="openroad/orfs:asap7lock")
     ap.add_argument("--threads", default="8")
     ap.add_argument("--mem", default="32")
+    ap.add_argument("--absolute", action="store_true",
+                    help="also write the ABSOLUTE count (class A / class B artifacts split out, drc_truth.py) of the edited database into the run's route record")
     a = ap.parse_args(argv)
     seed, new = check(a.seed, a.image, a.threads, a.mem), check(a.edited, a.image, a.threads, a.mem)
     added = drc_markers(new) - drc_markers(seed)
@@ -75,7 +87,14 @@ def main(argv=None):
     print("POST_EDIT_DRC seed", sum(drc_markers(seed).values()), "edited", sum(drc_markers(new).values()), "added", n)
     if n:
         record(a.run_dir, raw_entries(new, added))
-    return 1 if n else 0
+    real = 0
+    if a.absolute:
+        import drc_truth
+        t = drc_truth.run(a.edited, a.image, int(a.threads), int(a.mem))
+        record_truth(a.run_dir, t)
+        real = t["real_candidates"]
+        print("POST_EDIT_DRC absolute markers %d class_a %d class_b %d real %d" % (t["report_markers"], t["class_a"], t["class_b"], real))
+    return 1 if (n or real) else 0
 
 
 if __name__ == "__main__":

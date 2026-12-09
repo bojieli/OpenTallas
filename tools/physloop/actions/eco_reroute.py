@@ -23,6 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent / "die_plan"))
 from post_edit_drc import drc_markers          # noqa: E402
 import post_edit_drc                           # noqa: E402
+import drc_truth                               # noqa: E402
 import eco_loop                                # noqa: E402
 
 OR = post_edit_drc.OR
@@ -315,14 +316,25 @@ def cmd_run(a):
             p.update(drt_drvs=drvs, check_drc_markers=n, added_vs_seed=added_n, original_left=len(orig_left), by_rule=totals(new), edited=str(d / "edited.odb"))
             (d / "in.odb").unlink()
             print("RUNG %s: drt %d, check_drc %d, added vs seed %d, original left %d, geometry shorts %d | %s" % (name, drvs, n, added_n, len(orig_left), shorts, p["session"]), flush=True)
+            truth_ok = True
             if drvs == 0 and added_n == 0 and not orig_left and shorts == 0:
-                status, reason, best_db, best_n = "APPLIED", "0 route markers, 0 added, 0 geometry shorts at rung " + name, d / "edited.odb", 0
+                # DRC-TRUTH 12-08: an ABSOLUTE count of the edited database; a pass needs 0 real candidates (class A / B artifacts are not)
+                try:
+                    tr = drc_truth.run(d / "edited.odb", kit.image, a.threads, a.mem)
+                    p.update(drc_truth={k: v for k, v in tr.items() if k != "real_first"}, real_candidates=tr["real_candidates"])
+                    truth_ok = tr["real_candidates"] == 0
+                except Exception as exc:  # noqa: BLE001 - not measured is never a pass
+                    p.update(drc_truth_error="%s: %s" % (type(exc).__name__, str(exc)[:160]), real_candidates=-1)
+                    truth_ok = False
+                print("RUNG %s: absolute count: %s" % (name, p.get("drc_truth_error") or "class A %d class B %d real %d" % (tr["class_a"], tr["class_b"], tr["real_candidates"])), flush=True)
+            if drvs == 0 and added_n == 0 and not orig_left and shorts == 0 and truth_ok:
+                status, reason, best_db, best_n = "APPLIED", "0 route markers, 0 added, 0 geometry shorts, 0 real candidates at rung " + name, d / "edited.odb", 0
                 break
             drt_ms = parse_markers((d / "drt.rpt").read_text(errors="replace") if (d / "drt.rpt").is_file() else "")
             left = drt_ms + still_there(parse_markers(new), originals) + parse_markers("".join(post_edit_drc.raw_entries(new, added))) + short_markers(ss)
             if left:
                 targets = left
-            score = max(drvs, len(orig_left) + added_n, shorts) if shorts >= 0 else -1
+            score = max(drvs, len(orig_left) + added_n, shorts, p.get("real_candidates", 0)) if shorts >= 0 else -1
             if score >= 0 and score < best_n:
                 best_db, best_n = d / "edited.odb", score
         res["best"] = {"db": str(best_db), "markers": best_n}

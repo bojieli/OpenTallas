@@ -68,3 +68,22 @@ def test_the_pg_checker_is_mandatory_in_a_kit_bundle_but_never_stops_a_run(tmp_p
     with pytest.raises(ValueError, match="pg_connectivity.py"):
         S.signoff_bundle_sources(tmp_path)
     S.signoff_bundle_sources(tmp_path, running=True)
+
+
+def test_the_die_bay_check_scripts_are_mandatory_in_a_kit_bundle(tmp_path):
+    import sys
+    sys.path.insert(0, str(HERE))
+    import signoff as S
+    assert set(S.BAYS_BUNDLE) <= set(S.SIGNOFF_BUNDLE)
+    for name in S.SIGNOFF_BUNDLE:
+        if name not in S.BAYS_BUNDLE:
+            (tmp_path / name).write_text("x")
+    with pytest.raises(ValueError, match="die_bays.py") as e:
+        S.signoff_bundle_sources(tmp_path)                       # generation time: loud, naming both
+    assert "die_real_block_check.py" in str(e.value)
+    with pytest.raises(ValueError, match="incomplete .*tool bundle"):
+        S.copy_signoff_bundle(tmp_path / "kit", source=tmp_path)
+    S.signoff_bundle_sources(tmp_path, running=True)             # a RUN of a refreshed signoff.py falls back to rt/current
+    for name in S.BAYS_BUNDLE:
+        (tmp_path / name).write_text("x")
+    S.signoff_bundle_sources(tmp_path)

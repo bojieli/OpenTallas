@@ -415,9 +415,14 @@ SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualifi
                   "netlist_alias_check.py", "fwd_pad_check.py",
                   "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
                   "route_prehook.py",
+                  "drc_truth.py", "drc_truth_geo.py",
                   # 12-07: MANDATORY in every kit copy (the stage-1 record cannot be written without the PG checker; 62 of 92 column kits
                   # lacked it and their routed databases came out NOT-ROUTED "No module named pg_connectivity")
-                  "pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
+                  "pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp",
+                  # 12-08 (S81 t11: clean routed block recorded NOT-ROUTED): the die-bay read-back check needs both; a kit made
+                  # without them now fails at generation, not at record time
+                  "die_bays.py", "die_real_block_check.py")
+BAYS_BUNDLE = ("die_bays.py", "die_real_block_check.py")
 PG_BUNDLE = ("pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp")
 # P-MERGED-GDS-NOT-RUN (QC-DRT-ECO-R2 11-26): an ECO pass dir runs the STAGED signoff.py; without these three the merged-GDS gate import fails and the
 # fail-closed branch records "NOT RUN" on kits that bind only generated memory macros (gate_check = not applicable): 5 QC kits held by that alone.
@@ -449,7 +454,7 @@ def signoff_bundle_sources(source=HERE, running=False):
     if not paths["clock_family.tcl"].is_file():
         paths["clock_family.tcl"] = _common_flow(source, "clock_family.tcl")
     if running:
-        paths = {name: path for name, path in paths.items() if name not in ROUTE_BINDING_BUNDLE + PG_BUNDLE or path.is_file()}
+        paths = {name: path for name, path in paths.items() if name not in ROUTE_BINDING_BUNDLE + PG_BUNDLE + BAYS_BUNDLE or path.is_file()}
     missing = [name for name, path in paths.items() if not path.is_file()]
     if missing:
         raise ValueError("signoff: incomplete tool bundle: " + ", ".join(missing))
@@ -2808,7 +2813,7 @@ def run_die_bays(disc, out, image=IMAGE, docker="sudo docker"):
         od.mkdir(parents=True, exist_ok=True)
         (od / "check.json").unlink(missing_ok=True)
         for f in ("die_bays.py", "die_real_block_check.py"):
-            src = next(x for x in (HERE / f, Path(SHORT_SCAN_FALLBACK).parent / f) if x.is_file())    # kit bundle, else the release
+            src = next(x for x in (HERE / f, Path(SHORT_SCAN_FALLBACK).parent / f) if x.is_file())    # kit bundle, else the release (rt/current)
             shutil.copyfile(src, od / f)
         shutil.copyfile(tsv[-1], od / "die_bays.tsv")
         cmd = (f"{docker} run --rm --network none -v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out "
@@ -4366,6 +4371,13 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
     rl = route_layer_check(disc.get("kit"), ss)
     if rl["verdict"] == "FAIL":
         why.append(f"route_layer: FAIL {rl['reason']}")
+    truth = drc_truth_check(disc, sha, image, docker)
+    if truth is not None:
+        import drc_truth as _DT
+        ok, why_t = _DT.count_rule(drc if isinstance(drc, int) else None, truth.get("odb_sha256"), sha, truth)
+        truth = dict(truth, count_rule_ok=ok, count_rule=why_t, router_drc=drc)
+        if not ok:
+            why.append("drc_truth: " + why_t)
     tier = "ROUTED" if not why else "NOT-ROUTED"
     rec = dict(schema=SCHEMA, profile=STAGE1_PROFILE, stage=1, name=name or pr.get("name") or disc.get("design") or Path(disc["base"]).name,
                generated=datetime.datetime.now().astimezone().isoformat(timespec="seconds"), host=socket.gethostname(),
@@ -4374,10 +4386,35 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
                inputs=dict(base=disc.get("base"), odb=odb, odb_sha256=sha, kit=disc.get("kit"), design=disc.get("design")),
                checks=dict(drc=dict(count=drc, source=src, verdict="INFO"), short_scan=ss, pg_connectivity=pgc,
                            **({} if m9["verdict"] == "NA" else {"m9_reservation": m9}),
-                           **({} if rl["verdict"] == "NA" else {"route_layer": rl}), **({"die_bays": bays} if bays else {})),
+                           **({} if rl["verdict"] == "NA" else {"route_layer": rl}), **({"die_bays": bays} if bays else {}),
+                           **({"drc_truth": {k: v for k, v in truth.items() if k != "real_first"} | {"real_first": truth.get("real_first", [])[:5]}} if truth else {})),
                pg_connectivity=pgc, backfill_of=pr.get("name") and disc.get("record"))
     (out / "signoff.json").write_text(json.dumps(rec, indent=1, sort_keys=True, default=str) + "\n")
     return rec
+
+
+def drc_truth_check(disc, odb_sha, image=IMAGE, docker="sudo docker"):
+    """DRC-TRUTH 12-08: the absolute DRC count of THIS database (standalone check_drc with the class A / class B artifacts split
+    out, drc_truth.py).  Run when OT_STAGE1_DRC_TRUTH=1 (it costs a check_drc pass), else a result an ECO tool already wrote into
+    the run's 5_2_route.json for this very database is reused.  -> dict or None (nothing computed, nothing recorded)"""
+    import importlib
+    try:
+        dt = importlib.import_module("drc_truth")
+    except ImportError:
+        return None
+    if os.environ.get("OT_STAGE1_DRC_TRUTH") == "1" and disc.get("odb") and Path(disc["odb"]).is_file():
+        try:
+            return dt.run(disc["odb"], image=image, docker=tuple(docker.split()))
+        except Exception as exc:  # noqa: BLE001 - a crashed check is reported, never a pass
+            return dict(schema="opentallas.drc_truth.v1", error="%s: %s" % (type(exc).__name__, str(exc)[:200]), odb_sha256=odb_sha)
+    for p in glob.glob(str(Path(disc.get("base") or ".") / ".." / ".." / ".." / ".." / "logs" / "asap7" / "*" / "base" / "5_2_route.json")):
+        try:
+            t = json.loads(Path(p).read_text()).get("drc_truth")
+        except (OSError, ValueError):
+            continue
+        if isinstance(t, dict) and t.get("odb_sha256") == odb_sha:
+            return t
+    return None
 
 
 def stage1_scan_died(rec):
