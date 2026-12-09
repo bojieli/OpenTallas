@@ -26,3 +26,5 @@ QC	sle_stm_v2__cl7b3062fa	bac42d695ed48036e4a778b18821b20b85d6a1defaa4e444e70620
 QC	slw_stm_v2__cl9beb65e6	61b86d4dadc04f7ba3ad646cc7792c384d81fae6ddc64c7d15ab3a080a6b3ad7	DIE-QC 12-08: signed record with pins at the die plan site (SUC-N)
 HEAD	hd_serdes	a41b4bf960df73af4eda6d1c11d0f8ee62e8b5646755ef23d2683578f2cdc3c1	COORD per-record ruling 12-08: pins-only scan 0 shorts; die obligation C-PG-DIE-TIE-HDSERDES-VSS; evidence/SIGN-QC-HEAD/die_obligation_hd_serdes_a41b.txt; no general pg_connectivity relaxation
 S81	slice_station__t6__cl54a9ceeb	782d4ed3a8cd0773a779ee2e0331968dd44b6e00f923e6a85981f81d36c4877a	DIE-S81-KV 12-08: 0 pins moved, 0 missing
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	2818b490504c3e6fabac8e7aab1491d954f11044042b9783c30bd813afacce38	SIGN-KV 12-08: signed record epyc7 SIGN-KV/e2/stage5; fits this slot (DIE-S81-KV); fresh check_drc 447 markers, reported, DRC-TRUTH judging
+KV	qkd_ectlk_q0	f2a913dd3c9ba9d3d1ec820fae29f2aecc4055df3fc309c187e7f793bfe7ee45	SIGN-KV 12-08: signed record q0-h15-direct-cfg-source/kit/s2close/gc/so3

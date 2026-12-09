@@ -48,5 +48,4 @@ QC	slw_sc_v1__cl64543eaf__cl4590432d	7f1e95065ea514246f806da063812f8ad7df183e4de
 QC	slw_sc_v1__cl64543eaf__cl5e017c6f	36a0895550ac2340d4ffabbe55f4d6ce96c6a180a8d392190f9e06ccca462f18	PIN-MOVED	signal pins off the plan: die lane to confirm
 QC	slw_sc_v2	9f6392e4d9fdee1f98b8dc022b4a1cedd69af9636fc25808a1e5ad833f7916a6	PIN-MOVED	signal pins off the plan: die lane to confirm
 QC	slw_sc_v3	9f6392e4d9fdee1f98b8dc022b4a1cedd69af9636fc25808a1e5ad833f7916a6	PORT-MISSING	does not fit: off the count
-KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	55128e5efb7bf570ea845913c8f4cc9598515a5adb15ae2aeb2e8a1059d76462	PIN-MOVED	signal pins off the plan: die lane to confirm
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	PIN-MOVED	signal pins off the plan: die lane to confirm
