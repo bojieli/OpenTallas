@@ -112623,3 +112623,11 @@ FAILED [AUTOPILOT 2a85e404ac3b] 2026-12-09 10:10:47 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-09 10:22 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] civil-redfish: qwen_compute: 1 kits; FOLD 0; placed scans OK 1, FAILED 0; legs>405 in 0 of 1; tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
 - 2026-12-09 10:22 PST ALERT STUCK-STATE qwen_compute: 10 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl1b5a6458, 2026-12-09 05:13)
 - 2026-12-09 10:24 PST DIED [S81-XG-NARROW] ot-run oth-ubuntu-2881156-1796840331 on tolerant-swine: rc=2 after 317 s, ended 10:24:05, log /srv/opentallas-scratch2/claude/S81-XG-NARROW/log/gen3.log, cmd: --mem 16 --threads 2 --hosts intel2 --dir /srv/opentallas-scratch2/claude/S81-XG-NARROW/wt3 -- bash /srv/opentallas-scratch2/claude/S81-XG-N | class=RUNTIME-INPUT-MISSING cause=ls: cannot access '/srv/opentallas-scratch2/claude/S81-XG-NARROW/vec/*': No such file or directory
+# UNIT-FAIL 2026-12-09 10:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-1913554-1796839646.scope,oth-ubuntu-1947668-1796839685.scope,oth-ubuntu-2102869-1796839878.scope,fail_route.service,qcplace-kit-slw_su_c__cl92142dac.service
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
