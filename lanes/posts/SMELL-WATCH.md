@@ -4856,3 +4856,5 @@
 - 2026-12-08 16:00 PST PLATEAU-REPAIR [SMELL-WATCH -> BLK-KV-SOFTRST, QC-DRT-TAIL, COORD, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pc_v3 intel2 oth-ubuntu-4110371-1796694313: DRT plateau at 8 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
   [redirect] BLK-KV-SOFTRST -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
   [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-08 16:01 PST PLATEAU-REPAIR [SMELL-WATCH -> KV-PC, QC-DRT-TAIL, QC-PUB; cc COORD] 1 kit(s), report-only: kv3_pc_v1 intel2 oth-ubuntu-2610212-1796692308: DRT plateau at 5 violations (5 iterations < 2 % change): DRC-repair / ECO-route candidate
+  [redirect] QC-DRT-TAIL -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
