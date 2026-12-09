@@ -61,3 +61,11 @@ def test_bit_sites_follow_the_stations():
         cy = (min(p[1] for p in s) + max(p[1] for p in s)) / 2
         assert abs(cx - new[j + 1][0]) < 0.2 and abs(cy - new[j + 1][1]) < 0.6
     assert F.bank_size(slot)[1] > 2.0
+
+
+def test_narrow_limit_is_the_signal_reach_and_never_adds_stations():
+    dense = [[300.0 * i, 0.0] for i in range(8)]                    # 2,100 um, 300 apart
+    new, why = F.reseat_slot(dense, 2200.0, 100.0, [], [], [], 405.0)
+    assert why is None and len(new) == 7 and max(F.man(a, b) for a, b in zip(new, new[1:])) <= 405.0
+    new, why = F.reseat_slot(dense, 2200.0, 100.0, [], [], [], 340.0)
+    assert new is None and why.startswith("already 8")             # 340 needs all 8: left alone, nothing added

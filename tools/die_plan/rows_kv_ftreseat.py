@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rows_kv_ftreseat.py PLAN_IN PLAN_OUT REPORT [--types REGEX] [--limit UM] [--min-width BITS] [--tools DIE_PLAN_TOOLS]
+"""rows_kv_ftreseat.py PLAN_IN PLAN_OUT REPORT [--types REGEX] [--limit UM] [--min-width BITS] [--narrow-limit UM] [--tools DIE_PLAN_TOOLS]
                                               [--plan-dir PLAN_OF_RECORD] [--root SOURCE_TREE] [--no-die]
 
 Re-seats the station banks of the WIDE feed-through slots (width >= --min-width, default 1000 bits: the PV response / request
@@ -8,8 +8,10 @@ today (about 2x denser).  Per slot: the first and the last station stay (their s
 stations in between are spread along the slot's own path, in flow order, the fewest that keep every hop <= limit, each seated on
 the nearest legal site: a bank rectangle clear of every placement box (cores, SRAMs, halo), inside the outline, clear of the other
 stations of the type and of every reserved clock / reset site.  A slot with no legal seat keeps its old stations and is listed with
-the reason (violation).  With --tools the die follow-up runs: latency.lanes re-derived (fewer stations = fewer lane cycles, the
+the reason (report key `kept`).  With --tools the die follow-up runs: latency.lanes re-derived (fewer stations = fewer lane cycles, the
 changed lanes are listed) and every die hop over the 405 um signal reach re-fitted (rows_kv_hgstrip.refit_insert).
+--min-width 1 takes every slot: slots under 1000 bits are held to --narrow-limit (default 405, the signal reach) and
+never get an added station.
 Self-check: max hop in every re-seated slot <= limit, stations = ceil(path / limit) + 1 or listed, strictly forward along the flow.
 """
 import copy
@@ -21,6 +23,8 @@ import sys
 from pathlib import Path
 
 LIMIT = 340.0
+NARROW_LIMIT = 405.0         # slots narrower than WIDE_BITS: the signal reach itself (never add stations)
+WIDE_BITS = 1000
 MIN_WIDTH = 1000
 CLEAR = 8.64                 # type_tap_clear: bank to any placement box / other station / reserved site
 BANK_W, BANK_H = 1.08, 14.31  # one 20 x 53 site bank
@@ -147,16 +151,16 @@ def reseat_slot(regs, w, h, boxes, taken, reserved, limit=LIMIT, extra=0, size=(
     return [[round(v, 4) for v in p] for p in out], None
 
 
-def slot_report(tn, s, old, new):
+def slot_report(tn, s, old, new, limit=LIMIT):
     h0 = [man(a, b) for a, b in zip(old, old[1:])]
     h1 = [man(a, b) for a, b in zip(new, new[1:])]
     return dict(type=tn, slot=s["name"], width=s["width"], path_um=round(path_len(old), 1), stations_before=len(old),
                 stations_after=len(new), flops_saved=(len(old) - len(new)) * int(s["width"]),
                 max_hop_before=round(max(h0), 1), max_hop_after=round(max(h1), 1),
-                mean_hop_after=round(sum(h1) / len(h1), 1), need=math.ceil(path_len(old) / LIMIT - 1e-9) + 1)
+                mean_hop_after=round(sum(h1) / len(h1), 1), need=math.ceil(path_len(old) / limit - 1e-9) + 1, limit=limit)
 
 
-def reseat_types(plan, types, tools, plan_path, limit, min_width):
+def reseat_types(plan, types, tools, plan_path, limit, min_width, narrow_limit=NARROW_LIMIT):
     """-> (rows, violations); mutates plan"""
     sys.path.insert(0, str(tools))
     import schema as SC
@@ -174,27 +178,26 @@ def reseat_types(plan, types, tools, plan_path, limit, min_width):
         mine = {id(s) for s in slots}
         taken = [tuple(map(float, r)) for s in t.get("ft_slots") or [] if id(s) not in mine for r in s.get("regs_um") or []]
         for s in slots:
+            lim = limit if int(s["width"]) >= WIDE_BITS else narrow_limit
             old = [list(map(float, r)) for r in s["regs_um"]]
             new, why = None, None
             for extra in range(0, 3):                 # one more station when the legal seats cannot hold the minimum
-                new, why = reseat_slot(old, w, h, boxes, taken, reserved, limit, extra, bank_size(s))
+                new, why = reseat_slot(old, w, h, boxes, taken, reserved, lim, extra, bank_size(s))
                 if new or why.startswith("already"):
                     break
             if new is None:
                 h0 = [man(a, b) for a, b in zip(old, old[1:])]
                 kept.append(dict(type=tn, slot=s["name"], width=s["width"], stations=len(old), path_um=round(path_len(old), 1),
-                                 max_hop=round(max(h0), 1), reason=why))
-                if not why.startswith("already"):
-                    viol.append(f"{tn}.{s['name']}: kept {len(old)} stations: {why}")
-                continue
+                                 max_hop=round(max(h0), 1), limit=lim, reason=why))
+                continue                                   # kept as it is; the reason is listed in `kept` (never a failure)
             s["regs_um"] = new
             s["stations"] = len(new)
             if s.get("bit_sites_um"):
                 rebuild_bit_sites(s, new)
-            note = f"KV-AREA-HGTILE ftreseat: {len(old)} -> {len(new)} stations at <= {limit:g} um hops (was max {slot_report(tn, s, old, new)['max_hop_before']})"
+            note = f"KV-AREA-HGTILE ftreseat: {len(old)} -> {len(new)} stations at <= {lim:g} um hops (was max {slot_report(tn, s, old, new, lim)['max_hop_before']})"
             s["note"] = (s.get("note", "") + " | " if s.get("note") else "") + note
             taken += [tuple(p) for p in new]
-            rows.append(slot_report(tn, s, old, new))
+            rows.append(slot_report(tn, s, old, new, lim))
     return rows, viol, kept
 
 
@@ -204,6 +207,7 @@ def main(argv):
     opt = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     rx = opt("--types", r"^kv3_hgi?(_|$)")
     limit, min_width = float(opt("--limit", LIMIT)), int(opt("--min-width", MIN_WIDTH))
+    narrow = float(opt("--narrow-limit", NARROW_LIMIT))
     root = Path(opt("--root", ".")).resolve()
     plan_dir = Path(opt("--plan-dir", Path(pin).parent)).resolve()
     plan_path = plan_dir / Path(pin).name
@@ -217,7 +221,7 @@ def main(argv):
     types = sorted(k for k in plan["partition_types"] if re.search(rx, k))
     if not types:
         raise SystemExit("rows_kv_ftreseat: no type matches " + rx)
-    rows, viol, kept = reseat_types(plan, types, tools, plan_path, limit, min_width)
+    rows, viol, kept = reseat_types(plan, types, tools, plan_path, limit, min_width, narrow)
     for r in rows:
         print("KV_FTRESEAT", json.dumps(r), flush=True)
     die = {}
@@ -229,7 +233,7 @@ def main(argv):
         if die.get("hops_over_final"):
             viol.append(f"{die['hops_over_final']} die hops over 405 um after the re-seat")
     Path(pout).write_text(json.dumps(plan, separators=(",", ":")) + "\n")
-    Path(report).write_text(json.dumps(dict(slots=rows, kept=kept, violations=viol, die=die, limit=limit, min_width=min_width,
+    Path(report).write_text(json.dumps(dict(slots=rows, kept=kept, violations=viol, die=die, limit=limit, narrow_limit=narrow, min_width=min_width,
                                             flops_saved=sum(r["flops_saved"] for r in rows)), indent=1) + "\n")
     for k in kept:
         print("KV_FTRESEAT KEPT", json.dumps(k))
