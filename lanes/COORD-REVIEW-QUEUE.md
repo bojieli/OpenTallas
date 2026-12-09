@@ -108906,3 +108906,4 @@ NOT DONE / RISK: hub move lengthens the S leafdn chains (2 hops): legs over 405 
 - Renders viewed: epyc7 PLACE-S81-SVC/fp/t2_T2{A,B}/fp.png.
 - 2026-12-08 18:17 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: svc_hi_dsdv_svc_rs__t1_rs PLACE-GP: WNS -307115.3 ps, TNS -669320704, 22643 endpoints < -150; epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/svc_hi_dsdv_svc_rs__t1_rs/attempt_5/gen/svc_hi_dsdv_svc_rs__t1_rs/vis_review/place-gp-1208-1815PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-08 18:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
