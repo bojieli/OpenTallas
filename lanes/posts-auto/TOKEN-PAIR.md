@@ -1,1 +1,2 @@
 - 2026-12-09 07:59 PST DIED [TOKEN-PAIR] ot-push-main otpush-outgoing-giraffe-4043238 on outgoing-giraffe: rc=4 after 141 s, ended 15:59:55, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-09 13:08 PST DIED [TOKEN-PAIR] ot-push-main otpush-outgoing-giraffe-1871249 on outgoing-giraffe: rc=4 after 99 s, ended 21:08:56, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
