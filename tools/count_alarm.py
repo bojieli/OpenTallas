@@ -58,6 +58,11 @@ def main(argv=None):
     ap.add_argument("--coord", default=str(Path.home() / "coord"))
     ap.add_argument("--max-age-min", type=int, default=90)
     a = ap.parse_args(argv)
+    try:
+        import exclude_autolift
+        exclude_autolift.main(["--coord", a.coord])
+    except Exception as e:      # the alarm never fails on the lift
+        print("autolift skipped: %s" % e, file=sys.stderr)
     now = dt.datetime.now()
     bad = problems(stamps(a.coord), now, a.max_age_min, uncommitted(a.coord))
     lanes = Path(a.coord) / "lanes"
