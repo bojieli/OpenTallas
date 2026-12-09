@@ -128,7 +128,8 @@ try:
             binds = [m['Source'] for m in c.get('Mounts', []) if m.get('Type') == 'bind' and m.get('RW', True)
                      and not m['Source'].startswith(('/tmp/.X11', '/var/run', '/run', '/etc', '/dev', '/sys', '/proc'))
                      and m['Source'] not in ('/', '/home', '/home/ubuntu', '/srv')]
-            conts[name] = {'name': name, 'start': t0, 'image': c.get('Config', {}).get('Image', ''), 'binds': binds,
+            paused = bool(c.get('State', {}).get('Paused'))
+            conts[name] = {'name': name, 'start': t0, 'paused': paused, 'image': c.get('Config', {}).get('Image', ''), 'binds': binds,
                            'work': [m['Source'] for m in c.get('Mounts', []) if m.get('Type') == 'bind' and m.get('RW', True) and m.get('Destination') == '/work']}
 except Exception as e:
     res['errors'].append('docker: %s' % e)
@@ -238,7 +239,11 @@ for u in units:
         ev['orfs'] = ev2['orfs']
     if ev2['mtime'] > ev['mtime']:
         ev['mtime'], ev['log'] = ev2['mtime'], ev2['log']
-    res['scopes'].append({'unit': u, 'start': t0, 'cmd': cmd[:400], 'cwds': sorted(cwds)[:4], 'containers': names,
+    try:
+        frozen = open('/sys/fs/cgroup' + cg + '/cgroup.freeze').read().strip() == '1'
+    except Exception:
+        frozen = False
+    res['scopes'].append({'unit': u, 'start': t0, 'frozen': frozen, 'cmd': cmd[:400], 'cwds': sorted(cwds)[:4], 'containers': names,
                           'unnamed_docker': unnamed_docker, 'npids': len(pids), 'ev': ev, 'orphan': orphan,
                           'tag': tag, 'ot_lane': olane})
 print(json.dumps(res))
@@ -324,14 +329,14 @@ def analyse(probes, lanes, a, now):
             jobs.append({'kind': 'ot-run', 'id': s['unit'] + (' [' + ','.join(c['name'] for c in evs) + ']' if evs else ''),
                          'start': s['start'], 'ev': ev, 'paths': paths, 'cmd': s['cmd'],
                          'wave_paths': [p for p in s['cwds'] + [b for c in evs for b in c['binds']] if p not in ('/', '/tmp', '/home/ubuntu') and '/wt/' not in p],
-                         'work': [w for c in evs for w in c.get('work', [])], 'client_gone': s.get('orphan', False),
+                         'work': [w for c in evs for w in c.get('work', [])], 'client_gone': s.get('orphan', False), 'frozen': s.get('frozen', False), 'paused': any(c.get('paused') for c in evs),
                          'tag': s.get('tag') or '', 'ot_lane': s.get('ot_lane') or '',
                          'note': 'docker run w/o --name: container reported separately' if s['unnamed_docker'] and not evs else ''})
         for c in r['containers']:
             if c['name'] in claimed:
                 continue
             jobs.append({'kind': 'docker', 'id': c['name'], 'start': c['start'], 'ev': c['ev'], 'paths': [c['ev'].get('log')] + c['binds'],
-                         'wave_paths': c['binds'], 'work': c.get('work', []), 'client_gone': False, 'cmd': c['image'], 'note': '' if c['binds'] else 'no RW bind mount: no log visible'})
+                         'wave_paths': c['binds'], 'work': c.get('work', []), 'client_gone': False, 'paused': c.get('paused', False), 'cmd': c['image'], 'note': '' if c['binds'] else 'no RW bind mount: no log visible'})
         for j in jobs:
             ev = j['ev']; o = ev.get('orfs') or {}
             start = j['start'] or now
@@ -352,7 +357,12 @@ def analyse(probes, lanes, a, now):
                    'tag': j.get('tag') or '', 'ot_lane': j.get('ot_lane') or ''}
             if row['ot_lane'] and re.fullmatch(r'[A-Za-z0-9_.-]{1,80}', row['ot_lane']):
                 row['lane'] = row['ot_lane']           # FLOW-OPS-1000: the job's own OT_LANE beats the path guess
-            if idle > lim:
+            frozen_now = j.get('frozen') or j.get('paused')
+            if frozen_now:
+                row['verdict'] = 'PAUSED'              # FLEET 12-09 (R30): a job frozen by the fair-share controller is not hung
+            elif re.match(r'^(/usr/bin/)?(bash -c )?.*\bsleep [0-9]{4,}', j['cmd']) or 'ot-holder' in j['cmd']:
+                row['verdict'] = 'HOLDER'              # a lease holder (sleep N): neither stalled nor working
+            elif idle > lim:
                 row['verdict'] = 'STALLED'
             elif o.get('running') and o.get('stage_start') and stage_age(now, o['stage_start'], j['start']) > a.stage_hours * 3600 and idle < lim:
                 row['verdict'] = 'RUNAWAY'; row['stage_age_s'] = stage_age(now, o['stage_start'], j['start'])
@@ -372,7 +382,7 @@ def render(rows, probes, errs, a, now):
            '# hosts: ' + '; '.join('%s %s' % (LOCAL_NAME if h == 'localhost' else h,
                                              ('ok %d scopes %d containers' % (len(r['scopes']), len(r['containers']))) if r else 'PROBE FAILED: ' + errs.get(h, '?'))
                                   for h, r in probes.items()),
-           '# jobs: %d running, %d STALLED, %d RUNAWAY' % (len(rows), len(st), len(ra)), '']
+           '# jobs: %d running, %d STALLED, %d RUNAWAY, %d PAUSED (frozen by the controller, not hung), %d HOLDER (lease sleep)' % (len(rows), len(st), len(ra), sum(r['verdict'] == 'PAUSED' for r in rows), sum(r['verdict'] == 'HOLDER' for r in rows)), '']
     out.append('STALLED %d' % len(st))
     for r in st:
         out.append('  %-7s %-5s idle %-6s age %-6s lane %-11s stage %-22s %s' % (
