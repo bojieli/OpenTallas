@@ -112631,3 +112631,4 @@ epyc9: ok
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-09 10:28 PST NEEDS-LANE [FAIL-ROUTE-1115 -> COORD] FAIL-CLASS 1eaa36ee76 s81_head/place/PLAN plan geometry / site @place: FAIL_route make exit N: N_N_pla: 1 item(s), no RESULT/ACK from COORD in 40 min: hd_st_n3_transit. COORD: start or assign a lane for this class; this relay does not repeat (class 1eaa36ee76).
