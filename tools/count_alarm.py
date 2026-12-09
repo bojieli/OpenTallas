@@ -9,8 +9,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-INPUTS = ("lanes/COUNT-DO-NOT-COUNT.tsv", "lanes/SIGNED-EXCLUDE.tsv", "lanes/DIE-BOUND.tsv", "lanes/DB-OUTLINE.tsv",
-          "lanes/DIE-OBLIGATION.tsv", "lanes/LEC-UNIT.tsv", "lanes/PCCLK-CHECK.tsv", "tools/release_tree_plan.py")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import count_inputs  # noqa: E402
+
+CODE = ("tools/release_tree_plan.py",)                      # hand-edited counter code: alarmed, never auto-committed
 
 
 def stamps(coord):
@@ -28,14 +31,15 @@ def stamps(coord):
 
 
 def uncommitted(coord):
-    """count inputs with local changes older than 10 minutes"""
+    """commit the count tables now; -> what is still uncommitted (plus changed counter code)"""
+    ok, said = count_inputs.commit(coord, "count inputs committed by count_alarm")
+    out = [] if ok else [said]
     try:
-        r = subprocess.run(["git", "-C", str(coord), "status", "--porcelain", "--"] + list(INPUTS), capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["git", "-C", str(coord), "status", "--porcelain", "--"] + list(CODE), capture_output=True, text=True, timeout=120)
+        out += [ln[3:].strip() for ln in r.stdout.splitlines() if ln]
     except (OSError, subprocess.TimeoutExpired):
-        return []
-    now = dt.datetime.now().timestamp()
-    names = [ln[3:].strip() for ln in r.stdout.splitlines() if ln]
-    return [n for n in names if (Path(coord) / n).exists() and now - (Path(coord) / n).stat().st_mtime > 600]
+        pass
+    return out
 
 
 def problems(found, now, max_age_min, dirty=()):
