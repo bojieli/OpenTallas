@@ -1,0 +1,34 @@
+17:32:05 kv3_pv_v2n FAIL gen: run-item ended; kit_rtl FAIL None
+17:32:16 kv3_pv_v12 FAIL gen: run-item ended; kit_rtl FAIL None
+17:59:22 kv3_pv_v12 FAIL gen: run-item ended; gen_lint FAIL None
+18:03:04 kv3_pv_v2n FAIL gen: run-item ended; gen_lint FAIL None
+18:06:54 kv3_pv_v3e FAIL gen: run-item ended; gen_lint FAIL None
+18:07:03 kv3_pv_v3ne FAIL private-spec private-spec: private-spec: plan /srv/opentallas-scratch2/claude/kv-int-r4/c2/gate_lockup_1130/kv_pvrx_pub_1201/physical/die_plan/qwen_kvsys/plan_of_record/plan_row_KV-PV-RXLOCAL.json unreadable on ep
+18:08:25 kv3_pv_v1 PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:09:00 kv3_pv_v12 PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:09:58 kv3_pv_v1n PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:11:10 kv3_pv_v2e PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:11:41 kv3_pv_v2n PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:12:30 kv3_pv_v2ne PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:13:03 kv3_pv_v3e PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:13:51 kv3_pv_v3n PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:18:21 kv3_pv_v4e FAIL gen: run-item ended; gen FAIL None
+18:19:19 kv3_pv_v3ne FAIL gen: run-item ended; kit_rtl FAIL None
+18:19:23 kv3_pv_v5ne FAIL gen: run-item ended; kit_rtl FAIL None
+18:23:09 kv3_pv_v6 FAIL gen: run-item ended; kit_rtl FAIL None
+18:23:14 kv3_pv_v4n kv3_pv_v4n PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:24:23 kv3_pv_v4ne FAIL gen: run-item ended; gen FAIL None
+18:24:35 kv3_pv_v6e FAIL gen: run-item ended; kit_rtl FAIL None
+18:24:40 kv3_pv_v5 FAIL gen: run-item ended; kit_topology FAIL None
+18:28:14 kv3_pv_v6ne FAIL gen: run-item ended; kit_rtl FAIL None
+18:34:34 kv3_pv_v4 FAIL gen: run-item ended; gen_lint FAIL None
+18:34:34 GENALL done
+18:49:39 kv3_pv_v4 kv3_pv_v4 PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:49:50 kv3_pv_v6 kv3_pv_v6 PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:50:50 kv3_pv_v5ne kv3_pv_v5ne PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:51:48 kv3_pv_v4ne kv3_pv_v4ne PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:52:03 kv3_pv_v4e kv3_pv_v4e PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:52:24 kv3_pv_v5 kv3_pv_v5 PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:52:52 kv3_pv_v6ne kv3_pv_v6ne PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:52:54 kv3_pv_v6e kv3_pv_v6e PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0
+18:54:09 kv3_pv_v3ne kv3_pv_v3ne PREP preflight rc=0 KIT_PREFLIGHT PASS issues 0 max=M12 0

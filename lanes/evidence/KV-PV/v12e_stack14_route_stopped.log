@@ -1,0 +1,467 @@
+OpenROAD 26Q3-1510-g6cb3f2b704 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+[INFO ORD-0030] Using 16 thread(s).
+source /work/multivt_platform.tcl
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_LVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_INVBUF_LVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_LVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_LVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_SLVT_TT_nldm_211120.lib.gz
+read_liberty /work/nomcap/asap7sc7p5t_INVBUF_SLVT_TT_nldm_220122.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_SLVT_TT_nldm_211120.lib.gz
+read_liberty /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_SLVT_TT_nldm_211120.lib.gz
+read_liberty /work/macros/kv3_pv_pair_tt.lib
+read_liberty /work/macros/ot_qwen_tp8_pv_join_t_tt.lib
+read_liberty /work/macros/kv_cland_w1057_ns_94a44_tt.lib
+read_liberty /work/macros/kv_cland_w523_ns_23deb_tt.lib
+read_liberty /work/macros/kv_cland_w259_ns_fce84_tt.lib
+read_liberty /work/macros/kv_cland_w257_ew_69586_tt.lib
+read_liberty /work/macros/ot_sram_1r1w_128x256_m1_r2c2_tt.lib
+read_db /work/run/results/asap7/dp_kv3_pv_v12e/base/5_1_grt.odb
+[INFO RSZ-0101] Cells with leakage > 1000X current cell will not be considered for sizing
+OT_MULTIVT sizing_leakage_limit 1000
+Took 12 seconds: read_db /work/run/results/asap7/dp_kv3_pv_v12e/base/5_1_grt.odb
+read_sdc /work/run/results/asap7/dp_kv3_pv_v12e/base/5_1_grt.sdc
+Took 6 seconds: read_sdc /work/run/results/asap7/dp_kv3_pv_v12e/base/5_1_grt.sdc
+source /work/setRC_rcx.tcl
+[WARNING STA-0450] virtual clock vclk can not be propagated.
+detailed_route -output_drc /work/run/reports/asap7/dp_kv3_pv_v12e/base/5_route_drc.rpt -output_maze /work/run/results/asap7/dp_kv3_pv_v12e/base/maze.log -droute_end_iter 64 -verbose 1 -drc_report_iter_step 5
+[INFO DRT-0149] Reading tech and libs.
+
+Units:                1000
+Number of layers:     31
+Number of macros:     643
+Number of vias:       56
+Number of viarulegen: 16
+
+[INFO DRT-0150] Reading design.
+
+Design:                   kv3_pv_v12e_part
+Die area:                 ( 0 0 ) ( 1080000 1520640 )
+Number of track patterns: 40
+Number of DEF vias:       0
+Number of components:     418165
+Number of terminals:      15471
+Number of snets:          2
+Number of nets:           344649
+
+[INFO DRT-0167] List of default vias:
+  Layer V2
+    default via: VIA23
+  Layer V3
+    default via: VIA34
+  Layer V4
+    default via: VIA45
+  Layer V5
+    default via: VIA56
+  Layer V6
+    default via: VIA67
+  Layer V7
+    default via: VIA78
+  Layer V8
+    default via: VIA89
+  Layer V9
+    default via: VIAM9_M10
+  Layer V10
+    default via: VIAM10_M11
+  Layer V11
+    default via: VIAM11_M12
+  Layer V12
+    default via: VIAM12_M13
+  Layer V13
+    default via: VIAM13_M14
+  Layer V14
+    default via: VIA9Pad
+[INFO DRT-0162] Library cell analysis.
+[INFO DRT-0163] Instance analysis.
+  Complete 100000 instances.
+  Complete 200000 instances.
+  Complete 300000 instances.
+  Complete 400000 instances.
+[INFO DRT-0164] Number of unique instances = 485.
+[INFO DRT-0168] Init region query.
+[INFO DRT-0018]   Complete 100000 insts.
+[INFO DRT-0018]   Complete 200000 insts.
+[INFO DRT-0018]   Complete 300000 insts.
+[INFO DRT-0018]   Complete 400000 insts.
+[INFO DRT-0020]   Complete 10000 terms.
+[INFO DRT-0023]   Complete 10000 blockages.
+[INFO DRT-0023]   Complete 20000 blockages.
+[INFO DRT-0023]   Complete 30000 blockages.
+[INFO DRT-0023]   Complete 40000 blockages.
+[INFO DRT-0023]   Complete 50000 blockages.
+[INFO DRT-0023]   Complete 60000 blockages.
+[INFO DRT-0023]   Complete 70000 blockages.
+[INFO DRT-0023]   Complete 80000 blockages.
+[INFO DRT-0023]   Complete 90000 blockages.
+[INFO DRT-0023]   Complete 100000 blockages.
+[INFO DRT-0023]   Complete 110000 blockages.
+[INFO DRT-0023]   Complete 120000 blockages.
+[INFO DRT-0023]   Complete 130000 blockages.
+[INFO DRT-0023]   Complete 140000 blockages.
+[INFO DRT-0023]   Complete 150000 blockages.
+[INFO DRT-0023]   Complete 160000 blockages.
+[INFO DRT-0023]   Complete 170000 blockages.
+[INFO DRT-0023]   Complete 180000 blockages.
+[INFO DRT-0023]   Complete 190000 blockages.
+[INFO DRT-0023]   Complete 200000 blockages.
+[INFO DRT-0023]   Complete 210000 blockages.
+[INFO DRT-0023]   Complete 220000 blockages.
+[INFO DRT-0023]   Complete 230000 blockages.
+[INFO DRT-0023]   Complete 240000 blockages.
+[INFO DRT-0023]   Complete 250000 blockages.
+[INFO DRT-0023]   Complete 260000 blockages.
+[INFO DRT-0023]   Complete 270000 blockages.
+[INFO DRT-0023]   Complete 280000 blockages.
+[INFO DRT-0023]   Complete 290000 blockages.
+[INFO DRT-0023]   Complete 300000 blockages.
+[INFO DRT-0023]   Complete 310000 blockages.
+[INFO DRT-0023]   Complete 320000 blockages.
+[INFO DRT-0023]   Complete 330000 blockages.
+[INFO DRT-0023]   Complete 340000 blockages.
+[INFO DRT-0023]   Complete 350000 blockages.
+[INFO DRT-0023]   Complete 360000 blockages.
+[INFO DRT-0023]   Complete 370000 blockages.
+[INFO DRT-0023]   Complete 380000 blockages.
+[INFO DRT-0023]   Complete 390000 blockages.
+[INFO DRT-0023]   Complete 400000 blockages.
+[INFO DRT-0023]   Complete 410000 blockages.
+[INFO DRT-0023]   Complete 420000 blockages.
+[INFO DRT-0023]   Complete 430000 blockages.
+[INFO DRT-0024]   Complete Active.
+[INFO DRT-0024]   Complete V0.
+[INFO DRT-0024]   Complete M1.
+[INFO DRT-0024]   Complete V1.
+[INFO DRT-0024]   Complete M2.
+[INFO DRT-0024]   Complete V2.
+[INFO DRT-0024]   Complete M3.
+[INFO DRT-0024]   Complete V3.
+[INFO DRT-0024]   Complete M4.
+[INFO DRT-0024]   Complete V4.
+[INFO DRT-0024]   Complete M5.
+[INFO DRT-0024]   Complete V5.
+[INFO DRT-0024]   Complete M6.
+[INFO DRT-0024]   Complete V6.
+[INFO DRT-0024]   Complete M7.
+[INFO DRT-0024]   Complete V7.
+[INFO DRT-0024]   Complete M8.
+[INFO DRT-0024]   Complete V8.
+[INFO DRT-0024]   Complete M9.
+[INFO DRT-0024]   Complete V9.
+[INFO DRT-0024]   Complete M10.
+[INFO DRT-0024]   Complete V10.
+[INFO DRT-0024]   Complete M11.
+[INFO DRT-0024]   Complete V11.
+[INFO DRT-0024]   Complete M12.
+[INFO DRT-0024]   Complete V12.
+[INFO DRT-0024]   Complete M13.
+[INFO DRT-0024]   Complete V13.
+[INFO DRT-0024]   Complete M14.
+[INFO DRT-0024]   Complete V14.
+[INFO DRT-0024]   Complete Pad.
+[INFO DRT-0033] Active shape region query size = 0.
+[INFO DRT-0033] V0 shape region query size = 0.
+[INFO DRT-0033] M1 shape region query size = 6801505.
+[INFO DRT-0033] V1 shape region query size = 93696890.
+[INFO DRT-0033] M2 shape region query size = 1074438.
+[INFO DRT-0033] V2 shape region query size = 2325351.
+[INFO DRT-0033] M3 shape region query size = 2327422.
+[INFO DRT-0033] V3 shape region query size = 1550234.
+[INFO DRT-0033] M4 shape region query size = 1584450.
+[INFO DRT-0033] V4 shape region query size = 1582882.
+[INFO DRT-0033] M5 shape region query size = 941714.
+[INFO DRT-0033] V5 shape region query size = 248086.
+[INFO DRT-0033] M6 shape region query size = 247936.
+[INFO DRT-0033] V6 shape region query size = 242176.
+[INFO DRT-0033] M7 shape region query size = 84788.
+[INFO DRT-0033] V7 shape region query size = 0.
+[INFO DRT-0033] M8 shape region query size = 87065.
+[INFO DRT-0033] V8 shape region query size = 0.
+[INFO DRT-0033] M9 shape region query size = 87065.
+[INFO DRT-0033] V9 shape region query size = 0.
+[INFO DRT-0033] M10 shape region query size = 87065.
+[INFO DRT-0033] V10 shape region query size = 0.
+[INFO DRT-0033] M11 shape region query size = 87065.
+[INFO DRT-0033] V11 shape region query size = 0.
+[INFO DRT-0033] M12 shape region query size = 87065.
+[INFO DRT-0033] V12 shape region query size = 0.
+[INFO DRT-0033] M13 shape region query size = 0.
+[INFO DRT-0033] V13 shape region query size = 0.
+[INFO DRT-0033] M14 shape region query size = 0.
+[INFO DRT-0033] V14 shape region query size = 0.
+[INFO DRT-0033] Pad shape region query size = 0.
+[INFO DRT-0165] Start pin access.
+[INFO DRT-0076]   Complete 1000 pins.
+[INFO DRT-0076]   Complete 2000 pins.
+[INFO DRT-0076]   Complete 3000 pins.
+[INFO DRT-0076]   Complete 4000 pins.
+[INFO DRT-0076]   Complete 5000 pins.
+[INFO DRT-0076]   Complete 6000 pins.
+[INFO DRT-0076]   Complete 7000 pins.
+[INFO DRT-0076]   Complete 8000 pins.
+[INFO DRT-0076]   Complete 9000 pins.
+[INFO DRT-0076]   Complete 10000 pins.
+[INFO DRT-0078]   Complete 18772 pins.
+[INFO DRT-0079]   Complete 100 unique inst patterns.
+[INFO DRT-0079]   Complete 200 unique inst patterns.
+[INFO DRT-0079]   Complete 300 unique inst patterns.
+[INFO DRT-0079]   Complete 400 unique inst patterns.
+[INFO DRT-0081]   Complete 471 unique inst patterns.
+[INFO DRT-0082]   Complete 10000 groups.
+[INFO DRT-0082]   Complete 20000 groups.
+[INFO DRT-0082]   Complete 30000 groups.
+[INFO DRT-0082]   Complete 40000 groups.
+[INFO DRT-0082]   Complete 50000 groups.
+[INFO DRT-0082]   Complete 60000 groups.
+[INFO DRT-0082]   Complete 70000 groups.
+[INFO DRT-0082]   Complete 80000 groups.
+[INFO DRT-0082]   Complete 90000 groups.
+[INFO DRT-0082]   Complete 100000 groups.
+[INFO DRT-0082]   Complete 200000 groups.
+[INFO DRT-0084]   Complete 209170 groups.
+#scanned instances     = 418165
+#unique  instances     = 481
+#stdCellGenAp          = 12358
+#stdCellValidPlanarAp  = 28
+#stdCellValidViaAp     = 10211
+#stdCellPinNoAp        = 0
+#stdCellPinCnt         = 763005
+#instTermValidViaApCnt = 0
+#macroGenAp            = 58230
+#macroValidPlanarAp    = 58137
+#macroValidViaAp       = 37607
+#macroNoAp             = 0
+[INFO DRT-0166] Complete pin access.
+[INFO DRT-0267] cpu time = 05:55:37, elapsed time = 00:26:27, memory = 14543.62 (MB), peak = 17992.27 (MB)
+[INFO DRT-0156] guideIn read 100000 guides.
+[INFO DRT-0156] guideIn read 200000 guides.
+[INFO DRT-0156] guideIn read 300000 guides.
+[INFO DRT-0156] guideIn read 400000 guides.
+[INFO DRT-0156] guideIn read 500000 guides.
+[INFO DRT-0156] guideIn read 600000 guides.
+[INFO DRT-0156] guideIn read 700000 guides.
+[INFO DRT-0156] guideIn read 800000 guides.
+[INFO DRT-0156] guideIn read 900000 guides.
+[INFO DRT-0156] guideIn read 1000000 guides.
+[INFO DRT-0156] guideIn read 2000000 guides.
+[INFO DRT-0156] guideIn read 3000000 guides.
+
+[INFO DRT-0157] Number of guides:     3573732
+
+[INFO DRT-0169] Post process guides.
+[INFO DRT-0176] GCELLGRID X 0 DO 1894 STEP 570 ;
+[INFO DRT-0177] GCELLGRID Y 0 DO 2667 STEP 570 ;
+[INFO DRT-0026]   Complete 100000 origin guides.
+[INFO DRT-0026]   Complete 200000 origin guides.
+[INFO DRT-0026]   Complete 300000 origin guides.
+[INFO DRT-0026]   Complete 400000 origin guides.
+[INFO DRT-0026]   Complete 500000 origin guides.
+[INFO DRT-0026]   Complete 600000 origin guides.
+[INFO DRT-0026]   Complete 700000 origin guides.
+[INFO DRT-0026]   Complete 800000 origin guides.
+[INFO DRT-0026]   Complete 900000 origin guides.
+[INFO DRT-0027]   Complete 1000000 origin guides.
+[INFO DRT-0027]   Complete 2000000 origin guides.
+[INFO DRT-0027]   Complete 3000000 origin guides.
+[INFO DRT-0028]   Complete Active.
+[INFO DRT-0028]   Complete V0.
+[INFO DRT-0028]   Complete M1.
+[INFO DRT-0028]   Complete V1.
+[INFO DRT-0028]   Complete M2.
+[INFO DRT-0028]   Complete V2.
+[INFO DRT-0028]   Complete M3.
+[INFO DRT-0028]   Complete V3.
+[INFO DRT-0028]   Complete M4.
+[INFO DRT-0028]   Complete V4.
+[INFO DRT-0028]   Complete M5.
+[INFO DRT-0028]   Complete V5.
+[INFO DRT-0028]   Complete M6.
+[INFO DRT-0028]   Complete V6.
+[INFO DRT-0028]   Complete M7.
+[INFO DRT-0028]   Complete V7.
+[INFO DRT-0028]   Complete M8.
+[INFO DRT-0028]   Complete V8.
+[INFO DRT-0028]   Complete M9.
+[INFO DRT-0028]   Complete V9.
+[INFO DRT-0028]   Complete M10.
+[INFO DRT-0028]   Complete V10.
+[INFO DRT-0028]   Complete M11.
+[INFO DRT-0028]   Complete V11.
+[INFO DRT-0028]   Complete M12.
+[INFO DRT-0028]   Complete V12.
+[INFO DRT-0028]   Complete M13.
+[INFO DRT-0028]   Complete V13.
+[INFO DRT-0028]   Complete M14.
+[INFO DRT-0028]   Complete V14.
+[INFO DRT-0028]   Complete Pad.
+  complete 100000 nets.
+  complete 200000 nets.
+  complete 300000 nets.
+[INFO DRT-0178] Init guide query.
+[INFO DRT-0029]   Complete 100000 nets (guide).
+[INFO DRT-0029]   Complete 200000 nets (guide).
+[INFO DRT-0029]   Complete 300000 nets (guide).
+[INFO DRT-0035]   Complete Active (guide).
+[INFO DRT-0035]   Complete V0 (guide).
+[INFO DRT-0035]   Complete M1 (guide).
+[INFO DRT-0035]   Complete V1 (guide).
+[INFO DRT-0035]   Complete M2 (guide).
+[INFO DRT-0035]   Complete V2 (guide).
+[INFO DRT-0035]   Complete M3 (guide).
+[INFO DRT-0035]   Complete V3 (guide).
+[INFO DRT-0035]   Complete M4 (guide).
+[INFO DRT-0035]   Complete V4 (guide).
+[INFO DRT-0035]   Complete M5 (guide).
+[INFO DRT-0035]   Complete V5 (guide).
+[INFO DRT-0035]   Complete M6 (guide).
+[INFO DRT-0035]   Complete V6 (guide).
+[INFO DRT-0035]   Complete M7 (guide).
+[INFO DRT-0035]   Complete V7 (guide).
+[INFO DRT-0035]   Complete M8 (guide).
+[INFO DRT-0035]   Complete V8 (guide).
+[INFO DRT-0035]   Complete M9 (guide).
+[INFO DRT-0035]   Complete V9 (guide).
+[INFO DRT-0035]   Complete M10 (guide).
+[INFO DRT-0035]   Complete V10 (guide).
+[INFO DRT-0035]   Complete M11 (guide).
+[INFO DRT-0035]   Complete V11 (guide).
+[INFO DRT-0035]   Complete M12 (guide).
+[INFO DRT-0035]   Complete V12 (guide).
+[INFO DRT-0035]   Complete M13 (guide).
+[INFO DRT-0035]   Complete V13 (guide).
+[INFO DRT-0035]   Complete M14 (guide).
+[INFO DRT-0035]   Complete V14 (guide).
+[INFO DRT-0035]   Complete Pad (guide).
+[INFO DRT-0036] Active guide region query size = 0.
+[INFO DRT-0036] V0 guide region query size = 0.
+[INFO DRT-0036] M1 guide region query size = 736391.
+[INFO DRT-0036] V1 guide region query size = 0.
+[INFO DRT-0036] M2 guide region query size = 739029.
+[INFO DRT-0036] V2 guide region query size = 0.
+[INFO DRT-0036] M3 guide region query size = 513627.
+[INFO DRT-0036] V3 guide region query size = 0.
+[INFO DRT-0036] M4 guide region query size = 251041.
+[INFO DRT-0036] V4 guide region query size = 0.
+[INFO DRT-0036] M5 guide region query size = 187224.
+[INFO DRT-0036] V5 guide region query size = 0.
+[INFO DRT-0036] M6 guide region query size = 138732.
+[INFO DRT-0036] V6 guide region query size = 0.
+[INFO DRT-0036] M7 guide region query size = 122834.
+[INFO DRT-0036] V7 guide region query size = 0.
+[INFO DRT-0036] M8 guide region query size = 91021.
+[INFO DRT-0036] V8 guide region query size = 0.
+[INFO DRT-0036] M9 guide region query size = 56073.
+[INFO DRT-0036] V9 guide region query size = 0.
+[INFO DRT-0036] M10 guide region query size = 30014.
+[INFO DRT-0036] V10 guide region query size = 0.
+[INFO DRT-0036] M11 guide region query size = 13862.
+[INFO DRT-0036] V11 guide region query size = 0.
+[INFO DRT-0036] M12 guide region query size = 4984.
+[INFO DRT-0036] V12 guide region query size = 0.
+[INFO DRT-0036] M13 guide region query size = 0.
+[INFO DRT-0036] V13 guide region query size = 0.
+[INFO DRT-0036] M14 guide region query size = 0.
+[INFO DRT-0036] V14 guide region query size = 0.
+[INFO DRT-0036] Pad guide region query size = 0.
+[INFO DRT-0179] Init gr pin query.
+[INFO DRT-0267] cpu time = 00:00:27, elapsed time = 00:00:12, memory = 15767.63 (MB), peak = 17992.27 (MB)
+[INFO DRT-0245] skipped writing guide updates to database.
+[INFO DRT-0181] Start track assignment.
+[INFO DRT-0184] Done with 1630011 vertical wires in 38 frboxes and 1254821 horizontal wires in 54 frboxes.
+[INFO DRT-0186] Done with 188986 vertical wires in 38 frboxes and 254214 horizontal wires in 54 frboxes.
+[INFO DRT-0182] Complete track assignment.
+[INFO DRT-0267] cpu time = 00:18:14, elapsed time = 00:05:11, memory = 20572.49 (MB), peak = 21022.70 (MB)
+[INFO DRT-0187] Start routing data preparation.
+[INFO DRT-0267] cpu time = 00:00:28, elapsed time = 00:00:29, memory = 26187.60 (MB), peak = 26157.12 (MB)
+[INFO DRT-0194] Start detail routing.
+[INFO DRT-0195] Start 0th optimization iteration.
+    Completing 10% with 11819 violations.
+    elapsed time = 00:27:58, memory = 34809.09 (MB).
+    Completing 20% with 21831 violations.
+    elapsed time = 01:00:19, memory = 37766.06 (MB).
+    Completing 30% with 26825 violations.
+    elapsed time = 01:22:28, memory = 37569.30 (MB).
+    Completing 40% with 37390 violations.
+    elapsed time = 01:58:42, memory = 39029.65 (MB).
+    Completing 50% with 41163 violations.
+    elapsed time = 02:24:41, memory = 38781.30 (MB).
+    Completing 60% with 48249 violations.
+    elapsed time = 03:01:12, memory = 39177.99 (MB).
+    Completing 70% with 53695 violations.
+    elapsed time = 03:31:53, memory = 39788.26 (MB).
+    Completing 80% with 57310 violations.
+    elapsed time = 04:01:15, memory = 40775.34 (MB).
+    Completing 90% with 62723 violations.
+    elapsed time = 04:22:16, memory = 41087.20 (MB).
+    Completing 100% with 63929 violations.
+    elapsed time = 04:42:22, memory = 39058.87 (MB).
+[INFO DRT-0199]   Number of violations = 90338.
+Viol/Layer          M1     M2     V2     M3     V3     M4     V4     M5     V5     M6     V6     M7     V7     M8     V8     M9     V9    M10    V10    M11    V11    M12
+Corner Spacing       0      0      0      0      0      1      0      0      0      0      0      0      0      0      0      0      0      0      0      0      0      0
+Cut Spacing          0      0      0      0      0      0      0      0      0      0      0      0     12      0      1      0     74      0     42      0     13      0
+CutSpcTbl            0      0      0      0   1009      0   1051      0     83      0     81      0      0      0      0      0      0      0      0      0      0      0
+EOL                  0   1311      0    538      0   1407      0    400      0     58      0     26      0      0      0      0      0      0      0      0      0      0
+Metal Spacing     5790   1215      0   5042      0   5170      0    524      0    333      0     77      0    484      0    343      0    120      0     77      0      5
+Min Step             0      0      0      0      0      0      0      0      0      0      0      0      0    932      0     47      0     14      0      8      0      0
+Recheck              2   8733      0   4761      0   3568      0   1104      0     69      0    134      0   3268      0   3106      0   1312      0    333      0     19
+Rect Only            0      0      0      0      0      0      0      0      0      0      0     21      0      0      0      0      0      0      0      0      0      0
+Short                0   4539    142   1451     89   5635    155   1184     11    110     12     91     11   2974      8   1330      2    931      4    519      6     50
+eolKeepOut           0   7593      0   2093      0   7259      0    987      0    307      0    127      0      0      0      0      0      0      0      0      0      0
+[INFO DRT-0267] cpu time = 33:37:36, elapsed time = 04:42:56, memory = 37177.92 (MB), peak = 41543.65 (MB)
+Total wire length = 16306135 um.
+Total wire length on LAYER M1 = 0 um.
+Total wire length on LAYER M2 = 2634675 um.
+Total wire length on LAYER M3 = 3844002 um.
+Total wire length on LAYER M4 = 2000262 um.
+Total wire length on LAYER M5 = 1967364 um.
+Total wire length on LAYER M6 = 959083 um.
+Total wire length on LAYER M7 = 1779262 um.
+Total wire length on LAYER M8 = 1031605 um.
+Total wire length on LAYER M9 = 1201741 um.
+Total wire length on LAYER M10 = 443888 um.
+Total wire length on LAYER M11 = 327560 um.
+Total wire length on LAYER M12 = 116689 um.
+Total wire length on LAYER M13 = 0 um.
+Total wire length on LAYER M14 = 0 um.
+Total wire length on LAYER Pad = 0 um.
+Total number of vias = 3883993.
+Up-via summary (total 3883993):
+
+------------------
+ Active          0
+     M1     768180
+     M2    1642712
+     M3     550057
+     M4     298496
+     M5     177584
+     M6     174935
+     M7     123640
+     M8      74308
+     M9      44141
+    M10      19192
+    M11      10748
+    M12          0
+    M13          0
+    M14          0
+------------------
+       3883993
+
+
+[INFO DRT-0195] Start 1st optimization iteration.
+    Completing 10% with 78903 violations.
+    elapsed time = 00:30:00, memory = 39349.61 (MB).
+    Completing 20% with 70134 violations.
+    elapsed time = 01:06:21, memory = 40019.23 (MB).
+    Completing 30% with 64723 violations.
+    elapsed time = 01:36:21, memory = 40514.26 (MB).
+    Completing 40% with 53751 violations.
+    elapsed time = 02:28:50, memory = 41255.09 (MB).
+    Completing 50% with 48813 violations.
+    elapsed time = 03:04:18, memory = 40213.62 (MB).
