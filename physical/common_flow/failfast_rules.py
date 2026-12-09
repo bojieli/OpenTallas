@@ -606,7 +606,11 @@ def ovf_work(work, t0=0.0, c=None, env=None, route=False, settle_s=20, now=None)
     base = os.path.basename(os.path.dirname(lg))
     d["type"] = re.sub(r"^(dp|hc)_", "", base)
     reps = _grt_reports(rp, 0.0 if route else t0)
-    d["hotspot"] = ovf_hotspot("".join(_read_lines(reps[-1]))) if reps else None
+    if d["iteration"] is not None:
+        exact = "congestion-%d.rpt" % d["iteration"]
+        reps = [p for p in reps if os.path.basename(p) == exact]
+    d["report"] = reps[-1] if reps else None
+    d["hotspot"] = ovf_hotspot("".join(_read_lines(d["report"]))) if d["report"] else None
     return d
 
 
@@ -919,13 +923,20 @@ def cong_features(work, decision=None):
         f["drt_end_iter"] = int(m[-1])
     lg, rp = _dirs(work)
     if lg:
-        logs = sorted((p for p in glob.glob(os.path.join(lg, "5_1_grt*.log"))), key=os.path.getmtime)
-        if logs:
+        stop_log = decision.get("log") if decision else None
+        logs = ([os.path.join(lg, stop_log)] if stop_log else
+                sorted(glob.glob(os.path.join(lg, "5_1_grt*.log")), key=os.path.getmtime))
+        # An iteration stop has no completed layer assignment for the stopped pass.
+        # Its log can already contain a final table from a clock-only routing pass.
+        if logs and (not decision or decision.get("iteration") is None):
             layers = {}
             for ln in _read_lines(logs[-1]):
                 m = FINAL_RE.match(ln.rstrip("\n"))
                 if m and m[1] == "Total":
-                    f["total"], f["layers"] = int(m[4]), dict(layers)
+                    total = int(m[4])
+                    if not decision or f.get("total") is None:
+                        f["total"] = total
+                    f["layers"] = dict(layers) if f["total"] == total else {}
                     layers = {}
                 elif m:
                     layers[m[1]] = int(m[4])
@@ -933,9 +944,13 @@ def cong_features(work, decision=None):
             done_ = [int(m[1]) for m in (re.search(r"Completing 100% with (\d+) violations", ln) for ln in _read_lines(p)) if m]
             if done_:
                 f["drt0"], f["drt_last"], f["drt_iters"] = done_[0], done_[-1], len(done_)
-    reps = _grt_reports(rp, 0.0) if rp else []
-    if reps:
-        text = "".join(_read_lines(reps[-1]))
+    if decision and "report" in decision:
+        report = decision["report"]
+    else:
+        reps = _grt_reports(rp, 0.0) if rp else []
+        report = reps[-1] if reps else None
+    if report:
+        text = "".join(_read_lines(report))
         f["bins"], f["hv"], f["markers"] = cong_markers(text)
         f["capped"] = f["markers"] >= REPORT_MARKER_CAP
     for p in sorted(glob.glob(os.path.join(rp or "/nonexistent", "pack_check_*.json")), key=os.path.getmtime)[-1:]:

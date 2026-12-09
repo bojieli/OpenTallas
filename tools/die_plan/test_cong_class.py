@@ -126,6 +126,28 @@ def test_kit_files_to_record_and_stop_line(tmp_path):
     assert rec["cong_class"] == "OVER-MACRO" and rec["fix"] == "m9-grant" and rec["cong"]["gen_env"] == {"OT_GEN_M9_GRANT": "1"}
 
 
+def test_signal_iteration_stop_uses_its_report_after_the_clock_final_table(tmp_path):
+    k = kit(tmp_path, total=7)
+    lg = k / "run/logs/asap7/dp_kv3_pv_v9/base"
+    rp = k / "run/reports/asap7/dp_kv3_pv_v9/base"
+    log = lg / "5_1_grt.log"
+    log.write_text(log.read_text().replace("3 / 3 / 7", "0 / 0 / 0").replace("0 /  3 / 7", "0 /  0 / 0") +
+                   "OT_GRT_CLOCK_FIRST phase 1: 3904 clock nets routed in 112 s; phase 2: 157727 other nets\n"
+                   "[INFO GRT-9130] OT congestion iteration 9/10: 2D overflow 174398 (H 99208 V 75190)\n")
+    (rp / "congestion-10.rpt").write_text(rpt([(430, 780)]).replace("congestion:10", "congestion:63020"))
+    (rp / "congestion.rpt").write_text("")  # the separate completed-pass report must not override iteration 10
+
+    env = {"OT_GRT_ABORT_ITER": "10", "OT_GRT_ABORT_ITER_OVF": "20000"}
+    line = R.ovf_judge(str(k), env=env, settle_s=0)
+    assert "rule=ITER_OVERFLOW overflow=63020" in line
+    assert "cong_class=CHANNEL fix=widen-channel" in line
+    rec = json.loads((k / R.NEXT_NAME).read_text())
+    assert rec["log"] == "congestion-10.rpt"
+    assert rec["cong"]["total"] == rec["overflow"] == 63020
+    assert rec["hotspot"]["box_um"] == [430.0, 774.0, 473.0, 817.0]
+    assert rec["cong"]["evidence"].startswith("H 0 V 63020")
+
+
 def test_classifier_fault_never_changes_the_stop(tmp_path, monkeypatch):
     k = kit(tmp_path)
     monkeypatch.setattr(R, "cong_features", lambda *a, **kw: 1 / 0)
