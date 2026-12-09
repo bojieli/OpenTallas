@@ -4337,3 +4337,4 @@ OPS-WRITEUP: 2026-12-08 16:13 PST 16:13 hourly: 634 any / 503 current (+0 / +0 v
 
 - 2026-12-08 16:56 PST CODEX: Hourly publisher restored (635 any-plan / 508 current), t59 exact repaired Stage 1 selected and native private display generated, 485 exact archive dimensions backfilled. S81 PCPIPE6 bound emit 403/403, GUnit in DRT. HEAD paired placement timing and host-east Stage 1 passed. QC fresh CRH route cleared; Stage 3 fixed V4 is clean and independent M4 remains in repair. KV Q0 DRT0, PC return unchanged-cycle seating 1088/1088 within 405um. See CODEX-LOG.md 16:37 and 16:51, plus active lane posts.
 OPS-WRITEUP: 2026-12-08 17:15 PST 17:15 hourly: 635 any / 507 current (+1 / +4 vs 13:15). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
+OPS-WRITEUP: 2026-12-08 18:17 PST 18:17 hourly: 630 any / 491 current (-5 / -16 vs 17:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
