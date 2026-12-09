@@ -123,3 +123,8 @@ Owner verbatim: "go with these 4 immediately" (the plan below).
 3. RESET: same reservation and check incl. reset relay positions; register stages on over-long reset wires (KV hgi first); die reset on M12-M13.
 4. ACROSS DIE: die global route redone on 13 layers; then one full die detail route, QC first. Done: no shorts. Die channels only if it shows a need.
 All four run in parallel; none gates stage-1 block routing already past placement.
+
+## OWNER 12-08 ~17:40 (verbatim)
+- "yes, you need to redo the placement immediately using fable lanes" -> lanes PLACE-HEAD, PLACE-QC, PLACE-S81-LEAF, PLACE-S81-DSDV, PLACE-KV own placement design.
+- "KV timing cost is fine." (~+21 cycles on PV column commands)
+- Asked whether to cut to about 16 lanes and park sign-off: "no. do not park the sign off work."
