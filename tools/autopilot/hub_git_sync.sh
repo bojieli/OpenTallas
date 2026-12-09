@@ -45,7 +45,7 @@ git() { command git "$@" 9>&-; }
 # --out) and lanes/posts/<LANE>.md (post.sh appends, then commits; a post left between the two, or a lane appending by hand); both are lane
 # text the hub may commit, and the failure line now names each refused file's mtime and any process holding it open
 # TABLE-HYGIENE 12-05: automated posts use the same append semantics under lanes/posts-auto/.
-APPEND_RE='^(HANDOFF\.md|CODEX-LOG\.md|CODEX-HANDOFF\.md|lanes/[^/]+\.md|lanes/posts(-auto)?/[^/]+\.md|lanes/[A-Za-z0-9._-]+\.tsv|lanes/handoff/[^/]+\.(md|json)|lanes/SIGN-RATE\.tsv|[A-Za-z0-9._]+-FIX-[A-Za-z0-9._-]+\.md|autopilot/(queue|resolved|auto_resign)\.tsv)$'
+APPEND_RE='^(HANDOFF\.md|CODEX-LOG\.md|CODEX-HANDOFF\.md|lanes/[^/]+\.md|lanes/posts(-auto)?/[^/]+\.md|lanes/[A-Za-z0-9._-]+\.tsv|lanes/handoff/[^/]+\.(md|json)|lanes/SIGN-RATE\.tsv|[A-Za-z0-9._]+-FIX-[A-Za-z0-9._-]+\.md|autopilot/(queue|resolved|auto_resign)\.tsv|autopilot/WATCHDOG\.skip|OWNER-RULES-[0-9]+\.md|lanes/evidence/[A-Za-z0-9._/-]+\.(tsv|md|txt))$'
 # FLOW-HEALTH-1 11-15 (FABLE-FLOW-2000 d): lanes/NOPROG*.tsv, FLOW-HEALTH.tsv, STALE.tsv, VISUAL-QUEUE.tsv are rewritten on the hub by timers that commit them
 # themselves; a dirty copy between the write and the commit raised HUB-SYNC-FAILED 494 times (19:02-20:22), so they are generated files too
 GENERATED_RE='^(RELEASE_TREE\.md|lanes/(NOPROG|NOPROG-ACTIONS|FLOW-HEALTH|STALE|VISUAL-QUEUE)\.tsv|lanes/NOPROG-TABLE\.md)$'
@@ -207,7 +207,7 @@ if [ -n "$OTHER" ]; then
     w=$(fuser "$f" 2>/dev/null | tr -s ' ' '\n' | grep -E '^[0-9]+' | head -3 | while read -r p; do p=${p%%[!0-9]*}; printf '%s:%s ' "$p" "$(ps -o comm= -p "$p" 2>/dev/null)"; done)
     WHO="$WHO $f[mtime $(date -r "$f" '+%H:%M:%S' 2>/dev/null)${w:+ open by ${w% }}]"
   done
-  fail "non-log local edits in the hub checkout, not touched:$OTHER (writers:$WHO)"
+  fail "non-log local edits (COMMIT them; never git checkout/restore/stash this checkout) in the hub checkout, not touched:$OTHER (writers:$WHO)"
 fi
 if [ -n "$APP" ]; then
   case " $APP " in *" HANDOFF.md "*) dedupe_latest;; esac

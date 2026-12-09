@@ -30,6 +30,7 @@ from pathlib import Path
 DIES = (("s81", "S81"), ("s81_head", "HEAD"), ("qwen_compute", "QC"), ("qwen_kvsys", "KV"), ("hbm", "HBM"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import count_alias  # noqa: E402
+import count_inputs  # noqa: E402
 import merged_drc_gate  # noqa: E402
 import owner_list  # noqa: E402
 import tally_marks  # noqa: E402
@@ -432,6 +433,10 @@ def write(items, cache_path, coord, stamp=None):
     lanes.mkdir(parents=True, exist_ok=True)
     with open(lanes / ".tally.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        ok, said = count_inputs.commit(coord)          # REVIEW-R28: never publish from a row a restore could drop
+        if not ok:
+            print("stage1_tally: NOT PUBLISHED, count inputs not committed: %s" % said, file=sys.stderr)
+            return []
         return _write_locked(items, cache_path, coord, stamp)
 
 
