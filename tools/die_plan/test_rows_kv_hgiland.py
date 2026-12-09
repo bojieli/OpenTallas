@@ -68,7 +68,7 @@ class Row(unittest.TestCase):
 
     def test_row_writes_positions_and_keeps_outline_and_head(self):
         t = make(self.root)
-        (self.root / "plan.json").write_text(json.dumps(dict(partition_types=dict(kv3_hgi_v5=t))))
+        (self.root / "plan.json").write_text(json.dumps(dict(partition_types=dict(kv3_hgi_v4=t))))
         os.environ.update(KV_HGILAND_SOLVE_ONLY="1", OT_KVS_TOOLS=str(self.root))
         cwd = os.getcwd()
         try:
@@ -78,7 +78,7 @@ class Row(unittest.TestCase):
             os.chdir(cwd)
             os.environ.pop("KV_HGILAND_SOLVE_ONLY", None)
             os.environ.pop("OT_KVS_TOOLS", None)
-        out = json.loads((self.root / "out.json").read_text())["partition_types"]["kv3_hgi_v5"]
+        out = json.loads((self.root / "out.json").read_text())["partition_types"]["kv3_hgi_v4"]
         self.assertEqual(out["outline_um"], t["outline_um"])
         self.assertEqual(out["hard_cores"][0]["origin_um"], t["hard_cores"][0]["origin_um"])
         self.assertNotEqual(out["hard_cores"][1]["origin_um"], t["hard_cores"][1]["origin_um"])
@@ -90,7 +90,7 @@ class Row(unittest.TestCase):
         side.mkdir()
         work.mkdir()
         t = make(side)
-        (work / "plan.json").write_text(json.dumps(dict(partition_types=dict(kv3_hgi_v5=t))))
+        (work / "plan.json").write_text(json.dumps(dict(partition_types=dict(kv3_hgi_v4=t))))
         args = [str(work / "plan.json"), str(work / "out.json"), str(work / "rep.json")]
         os.environ.update(KV_HGILAND_SOLVE_ONLY="1", OT_KVS_TOOLS=str(work))
         cwd = os.getcwd()
@@ -107,6 +107,70 @@ class Row(unittest.TestCase):
             R.PLAN_DIR[:] = []
             R.EXTRA_ROOTS[:] = []
         self.assertTrue((work / "out.json").exists())
+
+
+class Banks(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.root = Path(self.d.name)
+        R._PINCACHE.clear()
+
+    def tearDown(self):
+        self.d.cleanup()
+
+    def test_bank_point_formulas(self):
+        pts = H.bank_points(1560, dict(origin=[137.0, 1014.0], cols=40, dx=1.35, dy=4.59))
+        self.assertEqual(pts[0], [137.0, 1014.0])
+        self.assertEqual(pts[41], [round(137 + 1.35, 4), round(1014 + 4.59, 4)])
+        self.assertEqual(len({tuple(p) for p in pts}), 1560)
+        pts = H.bank_points(1560, dict(rect=[340.0, 968.0, 570.0, 986.0], pitch=1.35))
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        self.assertGreaterEqual(min(xs), 340.0)
+        self.assertLessEqual(max(xs), 570.0 + 1e-6)
+        self.assertLessEqual(max(ys), 986.0 + 1e-6)
+        self.assertEqual(len({tuple(p) for p in pts}), 1560)
+
+    def test_parameters_are_per_type(self):
+        for tn in ("kv3_hgi_v5", "kv3_hgi_v1__cl141fc26e", "kv3_hgi_v1__cl42bc8b12"):
+            self.assertIsNotNone(H.params_of(tn))
+        for tn in ("kv3_hgi_v4", "kv3_hgi_v3", "kv3_hgi", "kv3_hgi_v8"):
+            self.assertIsNone(H.params_of(tn))
+
+    def station_type(self, pts):
+        t = make(self.root)
+        t["internal_stations"] = [dict(conn="bus:i_ectl_Q_N_tN", bits=1560, from_um=[112.0, 700.0], to_um=[245.0, 120.0], regs_um=[pts])]
+        return t
+
+    def test_one_point_station_fails_in_a_parametrised_type_and_is_info_elsewhere(self):
+        t = self.station_type([112.0, 640.0])
+        strict = H.check_type(t, "kv3_hgi_v5", self.root, set(), True)
+        self.assertTrue(any("not a rectangle" in x for x in strict))
+        info = H.check_type(t, "kv3_hgi_v4", self.root, set(), False)
+        self.assertTrue(info and all(x.startswith("INFO ") for x in info))
+
+    def test_applied_bank_is_a_rectangle_off_macros_and_follows_the_flow(self):
+        t = self.station_type([112.0, 640.0])
+        p = dict(stations=[dict(conn="bus:i_ectl_Q_N_tN", stages=[dict(origin=[500.0, 400.0], cols=40, dx=1.35, dy=4.59)])])
+        rec = H.apply_banks(t, "x", p)
+        self.assertEqual(rec["station_bus:i_ectl_Q_N_tN"]["bits"], 1560)
+        self.assertEqual(len(t["internal_stations"][0]["bit_sites_um"][0]), 1560)
+        self.assertEqual(H.check_type(t, "x", self.root, set(), True), [])
+        self.assertEqual(H.check_flow(t, "x", p), [])
+        back = dict(stations=[dict(conn="bus:i_ectl_Q_N_tN", stages=[dict(origin=[500.0, 900.0], cols=40, dx=1.35, dy=4.59)])])
+        H.apply_banks(t, "x", back)
+        self.assertTrue(any("farther from the sink" in x for x in H.check_flow(t, "x", back)))
+
+    def test_seats_inside_a_macro_and_a_site_under_a_moved_macro_fail(self):
+        t = self.station_type([0, 0])
+        a = t["hard_cores"]
+        (self.root / "h.json").write_text(json.dumps(pins("N", 10, 216.0, 216.0)))
+        t["hard_cores"] = [dict(inst="cl_ft1_i", outline_um=[216.0, 216.0], origin_um=[400.0, 380.0], pins_file="h.json")]
+        p = dict(stations=[dict(conn="bus:i_ectl_Q_N_tN", stages=[dict(origin=[450.0, 400.0], cols=40, dx=1.35, dy=4.59)])])
+        H.apply_banks(t, "x", p)
+        self.assertTrue(any("inside a macro" in x for x in H.check_type(t, "x", self.root, set(), True)))
+        t["clock"] = dict(reserved_sites_um=[dict(kind="die_clock_tree", rect_um=[410.0, 390.0, 412.0, 391.0])])
+        self.assertTrue(any("under the moved macro cl_ft1_i" in x for x in H.check_type(t, "x", self.root, {"cl_ft1_i"}, False)))
+        self.assertFalse(any("under the moved" in x for x in H.check_type(t, "x", self.root, set(), False)))
 
 
 if __name__ == "__main__":
