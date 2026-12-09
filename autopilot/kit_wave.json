@@ -78089,5 +78089,5 @@
  },
  "note_retired_hosts_hostretire_1205": "HOST-ARCHIVE 2026-12-05 (COORD order): epyc2 (dear-crayfish) and intel1 (key-cardinal) removed from every active hosts/place_prefer/gen_hosts/*_base list; host_drain entries kept; history *_prev_* keys left. Backup kit_wave.json.bak-hostretire-1205-20261205-042640",
  "resign_defer": true,
- "derive_exclude_hosts": []
+ "derive_exclude_hosts": ["epyc13"]
 }
