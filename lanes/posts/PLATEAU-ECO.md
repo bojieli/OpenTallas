@@ -43,3 +43,4 @@
 - 2026-12-08 03:31 PST DRT-END-EARLY epyc8 kv3_pc oth-ubuntu-778373-1796691592: 6 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
 - 2026-12-08 05:46 PST DRT-END-EARLY epyc7 ot_s81sl_leaf__t53 oth-ubuntu-2141056-1796691430: 15 violations, route ends after the running iteration; launch failed: [Errno 2] No such file or directory: '/home/ubuntu/.local/bin/eco_handoff_waiter.sh'
 - 2026-12-08 10:49 PST DRT-END-EARLY epyc13 kv3_pc_v1 oth-ubuntu-572899-1796692250: 7 violations, route ends after the running iteration; ECO-HANDOFF armed: waiter kv3_pc_v1__cl4ea58a5c__r84d0332e1 on epyc13
+- 2026-12-08 16:16 PST DRT-END-EARLY epyc14 slw_hc1 oth-ubuntu-192328-1796756708: 5 violations, route ends after the running iteration; ECO-HANDOFF armed: waiter slw_hc1__cl68f9248e__cle683a076 on epyc14
