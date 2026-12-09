@@ -23673,6 +23673,7 @@ def enqueue_pass(AP, cfg, st, rec, notices):
         AP.log("KIT-WAVE would enqueue: " + " ".join(argv))
         return
     if required_route_review(cfg, rec) and placement_handoff_pending(AP, rec):
+        rec.setdefault("enqueue_pending", 1)
         return
     if cfg.get("_enqueue_down"):                         # the coord remote failed earlier this tick: do not repeat the backoff
         rc, out, err = 1, "", "enqueue: NOT SUBMITTED: " + cfg["_enqueue_down"]
@@ -23822,7 +23823,8 @@ def _retry_enqueue_body(AP, cfg, st, notices):
         if rec.get("kit") and rec.get("status") == "FAIL" and str(rec.get("reason") or "").startswith(SRC_REFUSED):
             rec.update(status="PASS", enqueue_pending=1, **{"class": ""}, updated=time.time())
         if not rec.get("kit") or not (rec.get("status") == "ROUTE-HELD" or
-                (rec.get("status") == "PASS" and rec.get("enqueue_pending"))):
+                (rec.get("status") == "PASS" and (rec.get("enqueue_pending")
+                  or rec.get("route_handoff_requested_at")))):
             continue
         d = (cfg.get("dies") or {}).get(rec.get("die"))
         if not isinstance(d, dict) or stop_reason(cfg, rec["die"], cfg.get("_ap_dir") or AP.AP_DIR):

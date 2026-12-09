@@ -89,3 +89,35 @@ class EnqueueRetry(unittest.TestCase):
 
 
 if __name__=="__main__":unittest.main()
+
+
+def test_reviewed_route_retries_pending_handoff(tmp_path, monkeypatch):
+    case = EnqueueRetry()
+    case.d = str(tmp_path)
+    (tmp_path / "spec.json").write_text(json.dumps(dict(src_sha="abc")))
+    monkeypatch.setattr(KW, "required_route_review", lambda *args: True)
+    calls = iter((True, False))
+    monkeypatch.setattr(KW, "placement_handoff_pending", lambda *args: next(calls))
+    rec = case.rec(status="ROUTE-HELD", route_hold="WAIT-VISUAL")
+    config = cfg()
+    ap = AP(case.d, [(0, "", "")])
+    state = case.st(rec)
+
+    KW.enqueue_pass(ap, config, state, rec, {})
+    assert rec["status"] == "PASS"
+    assert rec["enqueue_pending"] == 1
+    assert not ap.calls
+    assert KW.retry_enqueue(ap, config, state, {}) == 1
+    assert rec["status"] == "ENQUEUED"
+    assert len(ap.calls) == 1
+
+
+def test_recover_pass_already_waiting_for_archive(tmp_path, monkeypatch):
+    case = EnqueueRetry()
+    case.d = str(tmp_path)
+    (tmp_path / "spec.json").write_text(json.dumps(dict(src_sha="abc")))
+    monkeypatch.setattr(KW, "placement_handoff_pending", lambda *args: False)
+    rec = case.rec(route_handoff_requested_at=1_796_826_443.6)
+    ap = AP(case.d, [(0, "", "")])
+    assert KW.retry_enqueue(ap, cfg(), case.st(rec), {}) == 1
+    assert rec["status"] == "ENQUEUED"
