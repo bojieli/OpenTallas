@@ -15821,3 +15821,7 @@ epyc13 remains on FLEET-IO hold after disk reads fell to 3 MB/s. Recommend keepi
 FOR-CLAUDE
 
 Fable physical reviews requested by the live render queue are pending Fable availability. Continue concrete source work and record direct geometry review before any physical dispatch.
+
+OWNER?
+
+The runtime distributor advanced every host to 1882b0c8dff8. Its included root-installed ot-heavy comparison still alerts because the fleet deliberately retained the installed copy and switches the job shim through BASH_ENV. The inspected epyc14 diff is the shim-selection clause. Recommend retaining the current installation until a coordinated root-tool rollout is authorized. The replacement runtime is already active.
