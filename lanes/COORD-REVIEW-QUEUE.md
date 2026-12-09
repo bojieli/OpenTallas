@@ -112229,3 +112229,5 @@ epyc14: ft-s2q-hd_host_e.service
 - 12-09 09:00 PST [PLACE-QC end-watch, automatic] unit qc-cbn622-v4d-place-1209 ENDED (systemd: inactive); epyc8:/srv/opentallas-scratch2/claude/PLACE-QC/plan_g5v4/clock-entry-rebase-1209/private-kit-v4d-place/gen/cbn_q00__cl622f65d2
   databases: 3_place.odb 
   reach check: {"schema": "opentallas.stn_reach_check/1", "limit_um": 405.0, "hard_um": 580.0, "stations": 32536}
+- 2026-12-09 09:00 PST VERDICT [FLOW-CANARY-R2 -> COORD] CANARY s81_head @ cf1b2f851e: FAIL lec,vclk_basis,cts,grt_gate,route,rcx,signoff,tcl_errors (/srv/opentallas-scratch2/claude/flow-canary/runs/s81_head_cf1b2f851_1209_084551_054707)
+  [filed under] FLOW-CANARY-R3: FLOW-CANARY-R2 stood down (chain FLOW-CANARY-R2 > FLOW-CANARY-R3)
