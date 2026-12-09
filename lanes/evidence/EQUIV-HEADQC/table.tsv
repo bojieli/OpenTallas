@@ -49,21 +49,21 @@ QC	sle_fe_v3	type	853f68e26085	NOT-RUN	no matching reference kit
 QC	sle_fw_v1__cl9d029624	type	5d9b4241c688	NOT-RUN	running/queued	
 QC	sle_fw_v2__cl69f5e854	type	b41b1774cd54	NOT-RUN	running/queued	
 QC	sle_hc0__cl05696ed1	type	bfdb27130423	UNPROVEN	lec KEEP FAIL rc=1 differs=1601 undecided=0: 1 of 15160 declared kept register bits are not flops of their own name in the netlist (merged / folded / renamed by synthesis; first: ff:u_dut.u_bound.u_cland_r	EQUIV-HEADQC main lec.py; ref epyc7:S2/claude/QC-OWNER/hc0-cl05696ed1-exact-grt-stage1-1206/gen/sle_hc0__cl05696ed1
-QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	type	e105111a9e51	NOT-RUN	running/queued	
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	type	e105111a9e51	EQUIVALENT	130583 points	EQUIV-HEADQC main lec.py; ref (composed) epyc14:composed: topology_dry r002h2 + donor
 QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	type	1d4990767229	NOT-RUN	running/queued	
 QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	type	69ca93e51952	EQUIVALENT	122994 points	EQUIV-HEADQC main lec.py; ref epyc10:S2/claude/LEC-AUTOFILL/q9/qwen_compute_sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304_32da6c3b9dec/kit
 QC	sle_hc1__cl22c1ff36__pve230954c	type	dfee48886383	NOT-RUN	no matching reference kit	
-QC	sle_hc1__cl22c1ff36__pve289215f	type	18a79b2b352d	NOT-RUN	running/queued	
+QC	sle_hc1__cl22c1ff36__pve289215f	type	18a79b2b352d	EQUIVALENT	135903 points	EQUIV-HEADQC main lec.py; ref (composed) epyc14:composed: topology_dry r002h2 + donor
 QC	sle_hc1__cl7d360508__pv77c16c8a	type	bc7e4f157c58	NOT-RUN	no matching reference kit	
-QC	sle_hc1__cl7d360508__pv97423966	type	2452c9fb3e57	NOT-RUN	running/queued	
+QC	sle_hc1__cl7d360508__pv97423966	type	2452c9fb3e57	EQUIVALENT	133400 points	EQUIV-HEADQC main lec.py; ref (composed) epyc14:composed: topology_dry r002h2 + donor
 QC	sle_hc2__cl9c4c4509__cl3edce1b8	type	d85bd668533b	NOT-RUN	running/queued	
 QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	type	d5aa45b2a9c9	UNPROVEN	lec None rc=137 differs=None undecided=None: 	EQUIV-HEADQC main lec.py; ref epyc10:S2/claude/LEC-AUTOFILL/q9/qwen_compute_sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b_16147f31a235/kit
 QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	type	018c9f4950ac	UNPROVEN	lec UNPROVEN rc=2 differs=None undecided=None: yosys gate.ys failed: returncode=1; ERROR: Module `sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9' referenced in module `lec_top' in cell `u_dut' does not have a p	EQUIV-HEADQC main lec.py; ref intel2:S2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002r_1205/items/sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9/gen/sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9
 QC	sle_hc2__clcc5e3e61	type	6d612d90ea99	NOT-RUN	running/queued	
 QC	sle_sc_v2	type	d6bc6c42889c	NOT-RUN	running/queued	
 QC	sle_sc_v3	type	b5b4dc672713	NOT-RUN	no matching reference kit	
-QC	sle_st_a_v1__cl989804f6__cled3c1d7b	type	5f86d9d1c817	NOT-RUN	running/queued	
-QC	sle_st_a_v2__pv4242de79	type	d1fd73cad5de	NOT-RUN	running/queued	
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	type	5f86d9d1c817	UNPROVEN	lec UNPROVEN rc=2 differs=None undecided=None: yosys lint.ys failed: returncode=1; ERROR: Bad command	EQUIV-HEADQC main lec.py; ref (composed) epyc14:composed: topology_dry r002h2 + donor
+QC	sle_st_a_v2__pv4242de79	type	d1fd73cad5de	UNPROVEN	lec UNPROVEN rc=2 differs=None undecided=None: yosys lint.ys failed: returncode=1; ERROR: Design elaboration failed; see full log for details	EQUIV-HEADQC main lec.py; ref (composed) epyc14:composed: topology_dry r002h2 + donor
 QC	sle_st_b_v1__pv0e7b1dcc	type	341a621d6cba	UNPROVEN	lec UNPROVEN rc=2 differs=None undecided=None: yosys gold.ys failed: returncode=-15; 	EQUIV-HEADQC main lec.py; ref epyc10:S2/claude/LEC-R3/qc/225c4e75d4/kit
 QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	type	5dea9380ad5f	NOT-RUN	no matching reference kit	
 QC	sle_st_b_v2__cl14c98df5__pvcd986c42	type	5b7479590d7e	NOT-RUN	no matching reference kit	
@@ -73,7 +73,7 @@ QC	sle_stm_v1__clbe630b9c	type	3b1f4c5ca2f0	NOT-RUN	running/queued
 QC	sle_stm_v2__cl55be2264	type	011c0d52feb0	NOT-RUN	running/queued	
 QC	sle_stm_v2__cl7b3062fa	type	2a9ceaa18d4e	EQUIVALENT	110968 points	EQUIV-HEADQC main lec.py; ref epyc8:S2/claude/LEC-AUTOFILL/q9/qwen_compute_sle_stm_v2__cl7b3062fa_9add37347d49/kit
 QC	sle_stm_v3	type	ccb3c413a6bd	NOT-RUN	no matching reference kit	
-QC	sle_su_l0__cl7a55c676	type	5e4d3826ac1c	NOT-RUN	running/queued	
+QC	sle_su_l0__cl7a55c676	type	5e4d3826ac1c	UNPROVEN	lec UNPROVEN rc=2 differs=None undecided=None: yosys lint.ys failed: returncode=1; ERROR: Design elaboration failed; see full log for details	EQUIV-HEADQC main lec.py; ref (composed) epyc14:composed: topology_dry r002h2 + donor
 QC	sle_su_l1__cl5ea486db	type	05f36f4a78d0	EQUIVALENT		epyc8 closed-kit routed lec.json
 QC	sle_su_l1__clc6d66f5b	type	99885276b813	EQUIVALENT	85745 points	EQUIV-HEADQC main lec.py; ref intel3:S2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/sle_su_l1__clc6d66f5b_1208070038/gen/sle_su_l1__clc6d66f5b
 QC	slw_fe_v1__cl95cd1d0c	type	1b25be8d6c8a	UNPROVEN	lec UNPROVEN rc=2 differs=796 undecided=0: 796 compare points not proved; each depends on X (don't-care) sources, synthesis-only registers or hit the solver limit (first: po:x_fw_ctl_p2_o[0], po:x_fw_ctl	EQUIV-HEADQC main lec.py; ref epyc10:S2/claude/LEC-R3/r4/6831a90e74/kit
@@ -84,7 +84,7 @@ QC	slw_fe_v2__clf110fab2	type	635db093eaad	NOT-RUN	running/queued
 QC	slw_fw_v1__clf51c11d8__cl592e3d37	type	eedf68201d98	NOT-RUN	running/queued	
 QC	slw_fw_v2__cl8537f156	type	42825e5bb61c	NOT-RUN	no matching reference kit	
 QC	slw_fw_v2__cl8f84514c	type	0897f930cd94	NOT-RUN	running/queued	
-QC	slw_fw_v3	type	fbd13170f11e	NOT-RUN	running/queued	
+QC	slw_fw_v3	type	fbd13170f11e	EQUIVALENT	130325 points	EQUIV-HEADQC main lec.py; ref epyc7:S2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002r_1205/items/slw_fw_v3/gen/slw_fw_v3
 QC	slw_hc0__cl1bc59e1c	type	b935e416eb9d	NOT-RUN	no matching reference kit	
 QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	type	1ca656371151	NOT-RUN	running/queued	
 QC	slw_hc0__cl4f54b7a3__pvde134a90	type	ccb472cfa210	NOT-RUN	running/queued	
