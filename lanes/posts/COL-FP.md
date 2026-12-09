@@ -62,3 +62,6 @@ Also live: pvfef7c177 route arms (e2e_fef7c177, e2e_fefP2, e2e_fefK2, epyc9), lo
 - Kept: example pv0012ba28 (M9, my placement, epyc14, in detail route) and ONE sibling pv6398a5b7 (epyc10, M8 wave build, furthest at 90 % of pass 0).
 - Stopped by unit (ot-heavy-stop, epyc10): pv7808008f pv8241ebb8 pv87853a7e pv9da72aa7 pvb38a9d6c pvbdbd69f2 pvde240d6d pvea45abf3; plus pv8d617470 queued hub job ap-d327dbe9c976-a1. epyc10 MemAvailable 193 -> 389 GB.
 - Held in kit_wave.json (commit 4ab2670af5a) so the wave does not relaunch them: those 9 plus pv082a7609. Release when the example routes.
+## 21:00 PST COL-FP: earlyoom (epyc14, 04:43-04:54 UTC) killed 5 of my routes; resuming on intel3
+- Verified FAIL_route exit 137/143 (h10_r0_p4 pvcc166a6d, h9_r0_p6 pv0012ba28, h9_r0_p4 pv91095415, h10_r2 clac068e56, h9_r0_p5 pvc1b82625 at CTS), each with its GRT (p5: CTS) checkpoint intact; DRT progress lost (about 1.3-1.6 h each). Only intel3 admits (all other hosts held, epyc14 held for memory), so kits are relayed to intel3 and queued (--mem 32, OT_RESUME=1): h10_r2 admitted 21:0x; the others wait for memory. Scripts: COL-FP/oom2.sh.
+- Not touched: h10_r0_p4 pv07945c1e (COL-CREDIT grtB) and h9_r0_p2 pva2793873 (COL-CREDIT / wave).
