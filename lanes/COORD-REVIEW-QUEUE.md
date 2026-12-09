@@ -108097,3 +108097,4 @@ epyc9: ok
 epyc10: kv-ectlk-q0h15-lec-retry.service
 epyc13: ok
 epyc14: ok
+- 2026-12-08 16:25 PST DIED [DIE-S81-KV] ot-run otrun-tolerant-swine-3766993 on tolerant-swine: rc=78 after 3 s, ended 16:25:55, log /srv/opentallas-scratch2/claude/DIE-S81-KV/kv_v8.otrun.log, cmd: --mem 100 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/DIE-S81-KV/kv_v8 -- env OT_LAYER_PROBE=1 BAY_MAPS_DIR=/srv/openta | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/DIE-S81-KV/kv_v8 exists on none of the candidate hosts (e
