@@ -23,7 +23,7 @@
   "Die PG reaches a block's M7 straps by via stacks: one per M7 strap per 4.32 um, a (strap width) x 0.20 um pad on M8..M11; y = 2.16 + 4.32k with 4.411 <= y <= H - 4.411; die clock / reset reach each tap and reset pin by a 0.40 um pad on M8..M11. IR drop is NOT analysed."
  ],
  "sha256": {
-  "stack13.lef": "0f36baba63506e881985c7044ec8140ea28156179ed4bff9b8d376da813c7819",
+  "stack13.lef": "e96e8a98aa6980911fc4be5ef9bab39ff2c9ee781cfc9433e1f4635c440d9b84",
   "stack13.lyt": "63d3a7d9a16bf59ed4a4f2a0e07aeacd2b1b0f431964db175d34404d3239d14e",
   "stack13.lydrc": "e6db8156b98ee9cdd616cdf9aa38ea0003e550b18450b7035ac5a2a4bea8ade4",
   "stack13.rcx.rules": "d041f146015c2cc447a65b2ef92704b120fb481934b52c1800e97ed44a5bbe7f"
