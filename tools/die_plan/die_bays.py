@@ -64,12 +64,12 @@ def spot_list(die, type_name, env=None):
 
 
 def add_spots(kit, path):
-    """copy the spot list into the kit and name it as DIE_BAYS_EXTRA (die_bays.tcl and face_flops.tcl read it)"""
+    """copy the die CLOCK spot list into the kit and name it as DIE_BAYS_SPOTS (die_bays.tcl and face_flops.tcl read it)"""
     kit = Path(kit)
     shutil.copyfile(path, kit / "die_spots.tsv")
     cfg_path = kit / "config.mk"
-    cfg = [c for c in cfg_path.read_text().rstrip("\n").split("\n") if not re.match(r"\s*export\s+DIE_BAYS_EXTRA\b", c)]
-    cfg_path.write_text("\n".join(cfg + ["export DIE_BAYS_EXTRA = /work/die_spots.tsv"]) + "\n")
+    cfg = [c for c in cfg_path.read_text().rstrip("\n").split("\n") if not re.match(r"\s*export\s+DIE_BAYS_SPOTS\b|\s*export\s+DIE_BAYS_EXTRA\s*=\s*/work/die_spots", c)]
+    cfg_path.write_text("\n".join(cfg + ["export DIE_BAYS_SPOTS = /work/die_spots.tsv"]) + "\n")
 
 
 def offending(bays, shapes):
@@ -87,6 +87,18 @@ def offending(bays, shapes):
                     a, b, c, d = bays[k]
                     if k not in bad and x0 < c and a < x1 and y0 < d and b < y1:
                         bad[k] = (kind, layer)
+    return bad
+
+
+def judge(bays, kinds, shapes):
+    """{index: (kind, layer)} of rects that hold something they must not.  "clock" bays and "die_clock" spots: anything
+    drawn (cell, signal wire on any layer, PG above M2).  "relay" rects only: cells and M1 / M2 signal."""
+    relay = {k for k, v in enumerate(kinds) if v == "relay"}
+    bad = offending(bays, shapes)
+    if relay:
+        low = offending(bays, [q for q in shapes if q[1] in ("-", "M1", "M2") and q[0] not in ("pg", "via")])
+        bad = {k: v for k, v in bad.items() if k not in relay}
+        bad.update({k: v for k, v in low.items() if k in relay})
     return bad
 
 
@@ -123,14 +135,10 @@ def check(env=os.environ):
     block = db.getChip().getBlock()
     bays = read_tsv(env["BAYS_TSV"], block.getDbUnitsPerMicron())
     kinds = [(ln.split("\t") + [""] * 6)[5] for ln in Path(env["BAYS_TSV"]).read_text().split("\n")[1:] if ln.strip()]
-    relay = {k for k, v in enumerate(kinds) if v == "relay"}          # relay rects: cells and M1 / M2 only
     shapes = list(db_shapes(odb, block))
-    bad = offending(bays, shapes)
-    if relay:
-        low = offending(bays, [q for q in shapes if q[1] in ("-", "M1", "M2") and q[0] not in ("pg", "via")])
-        bad = {k: v for k, v in bad.items() if k not in relay}
-        bad.update({k: v for k, v in low.items() if k in relay})
+    bad = judge(bays, kinds, shapes)
     out = dict(schema="opentallas.die_bays_check.v1", odb=env["BAYS_ODB"], bays=len(bays), bays_with_metal=len(bad),
+               die_clock_spots=kinds.count("die_clock"), die_clock_spots_with_metal=sum(kinds[k] == "die_clock" for k in bad),
                verdict="PASS" if bays and not bad else "FAIL",
                examples=[dict(bay=list(bays[k]), kind=v[0], layer=v[1]) for k, v in sorted(bad.items())[:20]])
     if env.get("BAYS_OUT"):

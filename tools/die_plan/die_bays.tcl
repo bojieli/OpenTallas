@@ -194,8 +194,14 @@ foreach r $bays {
 set relays {}
 set ot_rin 0
 set ot_tap_halos 0
-if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]} {
-  set f [open $::env(DIE_BAYS_EXTRA) r]
+# DIE_BAYS_EXTRA = die relay flop groups (cells + M1 / M2 stay out).  DIE_BAYS_SPOTS = die CLOCK cell spots: the die drops
+# a via column through them, so cells AND signal wires on every block layer stay out (HEAD-FIX 12-08: given as relay
+# rects, hd_tile af7d64cb7bea routed M3-M8 over 2451 of its 3756 spots and its check passed)
+set dclk {}
+foreach {ot_var ot_kind} {DIE_BAYS_EXTRA relay DIE_BAYS_SPOTS die_clock} {
+if {[info exists ::env($ot_var)]} {
+  if {![file exists $::env($ot_var)]} { error "OT_DIE_BAYS: $ot_var file $::env($ot_var) is missing" }
+  set f [open $::env($ot_var) r]
   set ot_lineno 0
   while {[gets $f line] >= 0} {
     incr ot_lineno
@@ -205,7 +211,7 @@ if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]}
     if {![string is double -strict $a] || ![string is double -strict $b] || ![string is double -strict $c] || ![string is double -strict $d]} {
       # only the first line may be a header; a spot is never dropped silently
       if {$ot_lineno == 1} continue
-      error "OT_DIE_BAYS: $::env(DIE_BAYS_EXTRA) line $ot_lineno is not 'x0 y0 x1 y1': $line"
+      error "OT_DIE_BAYS: $::env($ot_var) line $ot_lineno is not 'x0 y0 x1 y1': $line"
     }
     incr ot_rin
     set x0 [ot_um $a]; set y0 [ot_um $b]; set x1 [ot_um $c]; set y1 [ot_um $d]
@@ -214,7 +220,7 @@ if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]}
       lassign $q what ka kb kc kd
       if {$x0 - $ot_halo < $kc && $ka < $x1 + $ot_halo && $y0 < $kd && $kb < $y1} { set why $what; break }
     }
-    if {$why ne {}} { lappend skipped [list relay $x0 $y0 $x1 $y1 $why]; continue }
+    if {$why ne {}} { lappend skipped [list $ot_kind $x0 $y0 $x1 $y1 $why]; if {$ot_kind eq "die_clock"} { lappend dclk [list $x0 $y0 $x1 $y1] }; continue }
     # An abutting fixed tap spanning the relay row supplies its placement halo.
     # Keep the exact relay rectangle and its routing obstructions.
     set left [expr {$x0 - $ot_halo}]
@@ -240,16 +246,26 @@ if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]}
         }
       }
     }
-    if {$ot_hit ne {}} { lappend skipped [list relay $x0 $y0 $x1 $y1 tap:$ot_hit]; continue }
+    if {$ot_hit ne {}} { lappend skipped [list $ot_kind $x0 $y0 $x1 $y1 tap:$ot_hit]; if {$ot_kind eq "die_clock"} { lappend dclk [list $x0 $y0 $x1 $y1] }; continue }
     odb::dbBlockage_create $blk $left $y0 $right $y1
-    foreach n {1 2} { odb::dbObstruction_create $blk [$tech findLayer M$n] $x0 [expr {$y0 + $inset}] $x1 [expr {$y1 - $inset}] }
-    lappend relays [list $x0 $y0 $x1 $y1]
+    if {$ot_kind eq "relay"} {
+      foreach n {1 2} { odb::dbObstruction_create $blk [$tech findLayer M$n] $x0 [expr {$y0 + $inset}] $x1 [expr {$y1 - $inset}] }
+      lappend relays [list $x0 $y0 $x1 $y1]
+    } else {
+      odb::dbObstruction_create $blk [$tech findLayer M1] $x0 [expr {$y0 + $inset}] $x1 [expr {$y1 - $inset}]
+      for {set n 2} {$n <= $ot_topn} {incr n} {
+        set L [$tech findLayer M$n]
+        if {$L ne "NULL"} { odb::dbObstruction_create $blk $L $x0 $y0 $x1 $y1 }
+      }
+      lappend dclk [list $x0 $y0 $x1 $y1]
+    }
   }
   close $f
 }
+}
 set f [open $::env(RESULTS_DIR)/die_bays.tsv w]
 puts $f "x0_um\ty0_um\tx1_um\ty1_um\ttop_layer\tkind"
-foreach {kind list top} [list clock $bays $ot_topn relay $relays 2] {
+foreach {kind list top} [list clock $bays $ot_topn relay $relays 2 die_clock $dclk $ot_topn] {
   foreach r $list {
     lassign $r x0 y0 x1 y1
     if {$kind eq "relay"} { set y0 [expr {$y0 + $inset}]; set y1 [expr {$y1 - $inset}] }

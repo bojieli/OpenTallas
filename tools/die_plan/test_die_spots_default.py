@@ -27,9 +27,25 @@ def test_add_spots_replaces_the_export(tmp_path):
     (tmp_path / "config.mk").write_text("export A = 1\nexport DIE_BAYS_EXTRA = /work/old.tsv\n")
     die_bays.add_spots(tmp_path, die_bays.spot_list("s81_head", "hd_ctl", env={}))
     cfg = (tmp_path / "config.mk").read_text()
-    assert cfg.count("DIE_BAYS_EXTRA") == 1 and "/work/die_spots.tsv" in cfg and (tmp_path / "die_spots.tsv").is_file()
+    assert "DIE_BAYS_SPOTS = /work/die_spots.tsv" in cfg and "DIE_BAYS_EXTRA = /work/old.tsv" in cfg and (tmp_path / "die_spots.tsv").is_file()
 
 
 def test_face_flops_reserves_the_list():
     text = (HERE / "face_flops.tcl").read_text()
     assert text.index("DIE_SPOT_FF_RESERVE") < text.index("KW-FIX-43 11-10 LAND-RESERVE")
+
+
+def test_known_bad_wire_or_strap_over_a_die_clock_spot_fails():
+    """hd_tile af7d64cb7bea: signal on M3-M8 and PG straps over die clock spots passed because they were judged as relay"""
+    spot = [(1000, 0, 2620, 270)]
+    for shape in (("wire", "M3", (1100, 0, 1118, 5000)), ("wire", "M8", (0, 100, 5000, 140)), ("pg", "M5", (1500, 0, 1524, 9000))):
+        assert die_bays.judge(spot, ["die_clock"], [shape]), shape
+        assert not die_bays.judge(spot, ["relay"], [shape]), shape
+    assert not die_bays.judge(spot, ["die_clock"], [("wire", "M3", (3000, 0, 3018, 500))])
+
+
+def test_tcl_blocks_every_layer_on_a_die_clock_spot():
+    text = (HERE / "die_bays.tcl").read_text()
+    assert "DIE_BAYS_SPOTS die_clock" in text and "for {set n 2} {$n <= $ot_topn} {incr n}" in text
+    assert "die_clock $dclk $ot_topn" in text
+    assert "die_clock" in (HERE / "m9_bays.tcl").read_text()

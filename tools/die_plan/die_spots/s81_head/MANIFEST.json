@@ -6,8 +6,9 @@
  "lists": {
   "hd_ctl": {
    "spots": 163,
-   "sha256": "98d50582e2d39349f61212fe348d5df9deddd8d9e5c59d0ad90a3ac88538c337",
-   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_ctl (routed arm list)"
+   "sha256": "e118783f4a30c4e8397876d45458cca1fca629da8b2e297533978f2a9246b5ea",
+   "pg_clear": true,
+   "source": "re-sited off PG M3+, taps, macros and landing rects (moves: hd_ctl.moves.tsv); DIE-ASSEMBLY places at the new positions"
   },
   "hd_ctl_e": {
    "spots": 17,
@@ -21,8 +22,9 @@
   },
   "hd_host_e": {
    "spots": 127,
-   "sha256": "3dc5a79c34e038cc933a2a1365d099d10ec46fef24a079dd1d735d9f69dd5fbe",
-   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_host_e (routed arm list)"
+   "sha256": "285dc30a880dd4037144855d809f34fb282d007f8cfa1b39a9ad062d5ed00222",
+   "pg_clear": true,
+   "source": "re-sited off PG M3+, taps, macros and landing rects (moves: hd_host_e.moves.tsv); DIE-ASSEMBLY places at the new positions"
   },
   "hd_host_n": {
    "spots": 48,
@@ -46,8 +48,9 @@
   },
   "hd_mesh": {
    "spots": 908,
-   "sha256": "79e51243fbab5c83eb9bd4e7c9b9aa310d694a56964560f7ad8aea07b5ba1d91",
-   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_mesh (routed arm list)"
+   "sha256": "5ecb71881ee780422f4cf8699ae89c78941bbe12f7569d282911aea2d51f2ffe",
+   "pg_clear": true,
+   "source": "re-sited off PG M3+, taps, macros and landing rects (moves: hd_mesh.moves.tsv); DIE-ASSEMBLY places at the new positions"
   },
   "hd_mesh_e": {
    "spots": 55,
@@ -81,8 +84,9 @@
   },
   "hd_spn_wshim_rx": {
    "spots": 199,
-   "sha256": "41b25bbb37bfd17f4b58885cffd4d61669aa1eef8670c6c5b159f02dcfb94f26",
-   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_spn_wshim_rx (routed arm list)"
+   "sha256": "b888d258f0bf3396c7dff85a90b2020235f25a4c222e76700a29393b66789038",
+   "pg_clear": true,
+   "source": "re-sited off PG M3+, taps, macros and landing rects (moves: hd_spn_wshim_rx.moves.tsv); DIE-ASSEMBLY places at the new positions"
   },
   "hd_spn_wshim_tx": {
    "spots": 122,
@@ -106,8 +110,9 @@
   },
   "hd_st_n3_turn": {
    "spots": 87,
-   "sha256": "e4ce66ad01caea5705bbfea4eae22ff4fd05f2ebbe9659644874a828fa4c6b5e",
-   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_st_n3_turn (routed arm list)"
+   "sha256": "2d9bf2c91508cbc908e93682ac86edcf91162ace02ed2f9eb6bad43b5eb26ea7",
+   "pg_clear": true,
+   "source": "re-sited off PG M3+, taps, macros and landing rects (moves: hd_st_n3_turn.moves.tsv); DIE-ASSEMBLY places at the new positions"
   },
   "hd_st_n4": {
    "spots": 112,
@@ -126,8 +131,9 @@
   },
   "hd_tile": {
    "spots": 3756,
-   "sha256": "b5347bbb6d3e5c260779a64a24efb1448e2074e2a2f69b3e7f459fb89e0b847f",
-   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_tile (routed arm list)"
+   "sha256": "e6678b3be017b218c1cc645d0d2f7d24e80826ac2cdde04ae356caf7d4422d2f",
+   "pg_clear": true,
+   "source": "re-sited off PG M3+, taps, macros and landing rects (moves: hd_tile.moves.tsv); DIE-ASSEMBLY places at the new positions"
   },
   "hd_turn_a": {
    "spots": 104,
@@ -139,5 +145,6 @@
    "sha256": "df11c74921597e607eedc18a1355e71d54c0dfee975b7bea214ab5fb4377b1c2",
    "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_turn_b.tsv"
   }
- }
+ },
+ "note": "lists without pg_clear are the die's original positions; PG straps cross many of them and their record check will FAIL"
 }

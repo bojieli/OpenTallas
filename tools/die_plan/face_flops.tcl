@@ -637,8 +637,9 @@ if {(![info exists ::env(OT_FF_FIXED_SITE_RESERVE)] || $::env(OT_FF_FIXED_SITE_R
 }
 # DIE_SPOT_FF_RESERVE (HEAD-FIX 12-08): the die clock / relay spots (die_bays DIE_BAYS_EXTRA) are never a FIRM register
 # site (measured without it: 724 of 3756 hd_tile spots held a register or its wire).  Unset = unchanged.
-if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]} {
-  set ff_sp_f [open $::env(DIE_BAYS_EXTRA) r]; set ff_sp_n 0; set ff_sp_h [expr {int(round(0.108 * $ff_dbu))}]
+foreach ff_sp_var {DIE_BAYS_EXTRA DIE_BAYS_SPOTS} {
+if {[info exists ::env($ff_sp_var)] && [file exists $::env($ff_sp_var)]} {
+  set ff_sp_f [open $::env($ff_sp_var) r]; set ff_sp_n 0; set ff_sp_h [expr {int(round(0.108 * $ff_dbu))}]
   foreach ff_sp_l [split [read $ff_sp_f] "\n"] {
     lassign [regexp -all -inline {\S+} $ff_sp_l] a b c d
     if {![string is double -strict $a]} continue
@@ -646,7 +647,8 @@ if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]}
     incr ff_sp_n
   }
   close $ff_sp_f
-  puts "DIE_SPOT_FF_RESERVE $ff_sp_n spots reserved before the FIRM placers"
+  puts "DIE_SPOT_FF_RESERVE $ff_sp_var $ff_sp_n spots reserved before the FIRM placers"
+}
 }
 # KW-FIX-43 11-10 LAND-RESERVE (opt-in OT_LAND_RESERVE=1; KV kv3_pv_v2n/v3/v4, COORD on KW43-56): a station bundle spirals out
 # of ff_put_near on the 2.16 um station grid as a comb of 1.08 um flops and 1.08 um gaps, FIRM before landing runs, and a

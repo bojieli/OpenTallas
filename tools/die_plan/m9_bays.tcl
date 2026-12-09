@@ -5,7 +5,7 @@ if {[info exists ::env(RESULTS_DIR)] && [file exists $::env(RESULTS_DIR)/die_bay
   set lrb_f [open $::env(RESULTS_DIR)/die_bays.tsv r]; gets $lrb_f
   while {[gets $lrb_f lrb_line] >= 0} {
     lassign [split $lrb_line "\t"] a b c d lrb_top lrb_kind
-    if {$lrb_kind ne "clock"} continue
+    if {$lrb_kind ne "clock" && $lrb_kind ne "die_clock"} continue
     foreach lrb_l {M8 M9} {
       odb::dbObstruction_create $lrb_blk [[ord::get_db_tech] findLayer $lrb_l] [expr {int(round($a * $lrb_u))}] [expr {int(round($b * $lrb_u))}] [expr {int(round($c * $lrb_u))}] [expr {int(round($d * $lrb_u))}]
     }
