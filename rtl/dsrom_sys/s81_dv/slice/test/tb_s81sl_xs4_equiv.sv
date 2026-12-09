@@ -26,9 +26,18 @@ module tb_s81sl_xs4_equiv (input wire clk);
     reg r_rst_n = 1'b0;
     reg [2:0] r_gv = 0, r_gf = 0; reg [20:0] r_gi = 0; reg [3071:0] r_gd = 0; reg r_isv = 0; reg [159:0] r_isd = 0;
 `ifdef OT_S81SL_XS4_RDQ
+`define XS4_TB_RELAY
+`endif
+`ifdef OT_S81SL_XS4_NARROW
+`define XS4_TB_RELAY
+`endif
+`ifdef XS4_TB_RELAY
+    // S81-XG-NARROW 12-08: the NARROW form declares +10 latency: 11-edge reference relay
     // DSDV 12-05: the RDQ form declares +2 latency (macro read landing pair); with WREG +3: RLY-edge reference relay
     // S81-STAGES 12-08: RHOP / PHOP add their edges on top
-`ifdef OT_S81SL_XS4_WREG
+`ifdef OT_S81SL_XS4_NARROW
+    localparam integer RLY = 11;
+`elsif OT_S81SL_XS4_WREG
     localparam integer RLY = 4 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP;
 `else
     localparam integer RLY = 3 + `OT_S81SL_XS4_RHOP + `OT_S81SL_XS4_PHOP;
@@ -139,7 +148,10 @@ module tb_s81sl_xs4_equiv (input wire clk);
         end
         g_v <= n_gv; g_fam <= n_gf; g_idx <= n_gi; g_d <= n_gd; is_v <= n_isv; is_d <= n_isd;
         // compare every edge (outputs of this edge are the values before the update)
-`ifdef OT_S81SL_XS4_RDQ
+`ifdef OT_S81SL_XS4_NARROW
+        // NARROW: same power-up note as RDQ below, with the 11-edge relay (compare from cyc RLY + 9; reset released at 14)
+        if (cyc > RLY + 8 && !(rstat > 0 && cyc >= rstat && cyc < rstat + 30)) begin
+`elsif OT_S81SL_XS4_RDQ
         // RDQ: the reference is the default form with its INPUTS RLY edges late, the DUT has its read OUTPUTS 2 edges late.  The two differ
         // only where an output does not come from an input: the power-up level of l_sv (controller bits, no reset) reaches xw_d[282:281]
         // at cyc 10 in the reference and at cyc 12 in the DUT, with xw_v = 0 and rst_n still low (first release cyc 14).  Compare from 12.

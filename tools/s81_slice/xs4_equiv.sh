@@ -28,6 +28,16 @@ case "$MUT" in
   hops) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_RHOP=${HOPS_R:-2} +define+OT_S81SL_XS4_PHOP=${HOPS_P:-2}";;
   hopsw) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_WREG +define+OT_S81SL_XS4_RHOP=${HOPS_R:-2} +define+OT_S81SL_XS4_PHOP=${HOPS_P:-2}";;
   mutphop) D="+define+OT_S81SL_XS4_RDQ +define+OT_S81SL_XS4_RHOP=${HOPS_R:-2} +define+OT_S81SL_XS4_PHOP=${HOPS_P:-2} +define+OT_S81SL_XS4_MUT_PHOP";;  # negative control: macro reads one edge early
+  # S81-XG-NARROW 12-08: column-node form (+10 edges, same rate), must PASS every case; mutnsel / mutnwr and
+  # n_<bank|qswap|exp|tpar|off> are its negative controls
+  narrow) D="+define+OT_S81SL_XS4_NARROW";;
+  mutnsel) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_MUT_NSEL";;
+  mutnwr) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_MUT_NWR";;
+  n_bank) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS_MUT_BANK";;
+  n_qswap) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS_MUT_QSWAP";;
+  n_off) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS_MUT_OFF";;
+  n_tpar) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_MUT_TPAR";;
+  n_exp) D="+define+OT_S81SL_XS4_NARROW +define+OT_S81SL_XS4_MUT_EXP";;
   *) echo "unknown mutant $MUT"; echo "XS4_EQUIV_BENCH FAIL"; exit 2;;
 esac
 case "$D" in *RHOP*) ;; *) D="$D +define+OT_S81SL_XS4_RHOP=0 +define+OT_S81SL_XS4_PHOP=0";; esac
@@ -76,7 +86,7 @@ run() {  # case program expect(PASS|FAIL) plusargs...
 L0="--stage-dir $CAT/stage0"; L2="--stage-dir $CAT/stage3"
 prog L0n5  $L0 --order near --slice 5 || ALL=0
 prog L2n9  $L2 --order near --slice 9 || ALL=0
-if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ]; then
+if [ -z "$MUT" ] || [ "$MUT" = wreg ] || [ "$MUT" = rdq ] || [ "$MUT" = rdqw ] || [ "$MUT" = hops ] || [ "$MUT" = hopsw ] || [ "$MUT" = narrow ]; then
   prog L0f0  $L0 --order far --slice 0 --off 52 || ALL=0
   prog L0r15 $L0 --order rand --slice 15 --seed 7 --off 29 || ALL=0
   prog L2r3  $L2 --order rand --slice 3 --seed 11 --off 44 || ALL=0
