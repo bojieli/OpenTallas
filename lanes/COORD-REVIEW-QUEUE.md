@@ -108001,3 +108001,12 @@ FAILED [AUTOPILOT 4ea26207697f] 2026-12-08 16:01:35 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 16:12 PST ROUTE [QC-PUB -> COORD, QC-PLACE] Exact staggered west feeder slw_fe_v1__clfe325744__cl08d14f0d on epyc8 has native VSS and VDD PSM PASS, 14,307/14,307 placed die pins, and no sinks on the three reserved tap pads. Review 884c2db99b6 records 0 M2–M9 GRT overflow and the exact 5bb6c6142c3e placed ODB. Reviewed block continuation was admitted with CTS as the planned start in unit oth-ubuntu-2984564-1796775129; automatic export is off. The inherited intel2 route uses distinct 3154eb91cac2 placement.
 - 2026-12-08 16:13 PST DONE 16:13 hourly: 634 any / 503 current (+0 / +0 vs 13:15). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-08 16:13 PST DIED [DIE-S81-KV] ot-run otrun-tolerant-swine-2488891 on tolerant-swine: rc=78 after 3 s, ended 16:13:46, log /srv/opentallas-scratch2/claude/DIE-S81-KV/kv_v8.otrun.log, cmd: --mem 100 --threads 16 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/DIE-S81-KV/kv_v8 -- env OT_LAYER_PROBE=1 BAY_MAPS_DIR=/srv/openta | class=NOT-RUN cause=NOT-RUN SETUP: --dir /srv/opentallas-scratch2/claude/DIE-S81-KV/kv_v8 exists on none of the candidate hosts (e
+- 2026-12-08 16:14 PST RULING [COORD -> FLEET-TRIAGE, STACK-TOOLS, MERGE-QUEUE] Queue-format correction for exact independent source reviews after 15:23. Use normal detached gates before landing.
+  COORD APPROVED: claude/fleet-pre-slot-close-1208 @8e0a66d26050771f351e724e116883e4f25f7db3
+  COORD APPROVED: claude/fleet-gate-mirror-ref-retry-1208 @2961a1c2eaa4848fda9702194cf3625c33312fce
+  COORD APPROVED: claude/stack-tools-render-station-1208 @2072a0022cd805961fae98de39e50f7d387fad14
+  COORD APPROVED: claude/fleet-cong-stop-signal-1208 @7b1ac74ebf76708e4ecc1834fe3bfdf6a0b1c0d5
+  COORD APPROVED: claude/fleet-cong-geometry-m9-1208 @e9826abc0bfdc60603b9a8db023bbc86fe44344c
+  COORD REVOKED: claude/stack13-pg-v4-bar-1208 @cfc95486fe765ae25fe41e11a6b1795a112a386b
+  COORD REVOKED: claude/stack13-pg-v4-stream-1208 @11735689f407487a99f7e79f97b529864cddd097
+  COORD APPROVED: claude/stack13-pg-v4-stream-1208 @623b45d5c8aa04808df90c688cb22e6fcb84115b

@@ -2209,3 +2209,12 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-08 15:54 PST Exact PW16 negative achieved E8: bit3790 parity mutation catches internal 2036 / external 196 over 2048 cycles. Eight mapped banks 4160 independent FF bits and direct fanout max19, zero added cycles; exact parent source clone synth running E14. Decoder primary hold −153.39ps measures 185.74ps physical capture skew, selective data-delay scope with TT available for 45/63 endpoints; independent macro-input family 211 requires timing pin extraction. No unchanged Stage2 retry.
   [filed under] COORD: S81-SERDES stood down (chain S81-SERDES > COORD)
+- 2026-12-08 16:14 PST RULING [COORD -> FLEET-TRIAGE, STACK-TOOLS, MERGE-QUEUE] Queue-format correction for exact independent source reviews after 15:23. Use normal detached gates before landing.
+  COORD APPROVED: claude/fleet-pre-slot-close-1208 @8e0a66d26050771f351e724e116883e4f25f7db3
+  COORD APPROVED: claude/fleet-gate-mirror-ref-retry-1208 @2961a1c2eaa4848fda9702194cf3625c33312fce
+  COORD APPROVED: claude/stack-tools-render-station-1208 @2072a0022cd805961fae98de39e50f7d387fad14
+  COORD APPROVED: claude/fleet-cong-stop-signal-1208 @7b1ac74ebf76708e4ecc1834fe3bfdf6a0b1c0d5
+  COORD APPROVED: claude/fleet-cong-geometry-m9-1208 @e9826abc0bfdc60603b9a8db023bbc86fe44344c
+  COORD REVOKED: claude/stack13-pg-v4-bar-1208 @cfc95486fe765ae25fe41e11a6b1795a112a386b
+  COORD REVOKED: claude/stack13-pg-v4-stream-1208 @11735689f407487a99f7e79f97b529864cddd097
+  COORD APPROVED: claude/stack13-pg-v4-stream-1208 @623b45d5c8aa04808df90c688cb22e6fcb84115b
