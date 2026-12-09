@@ -1,0 +1,2 @@
+PASS PC landing safety control: 32 original and 32 locally repriced rows; all four +1 original-calendar paths faulted and wrote the wrong data
+/srv/opentallas-scratch2/claude/KV-AREA/pcstg/c1-grp/landing-replay/tb.sv:87: $finish called at 1520000000000000 (1ps)

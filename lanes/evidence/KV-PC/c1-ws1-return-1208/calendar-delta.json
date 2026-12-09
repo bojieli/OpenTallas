@@ -1,0 +1,21 @@
+{
+  "native_producers": [
+    12,
+    13,
+    14,
+    15
+  ],
+  "calendar_group": "WS_1",
+  "return_delta_core_edges": 1,
+  "changed_target_words": {
+    "target4.hex": [
+      {
+        "index": 9,
+        "before": 51,
+        "after": 67
+      }
+    ]
+  },
+  "period": 293439,
+  "disposition": "SOURCE_ONLY"
+}

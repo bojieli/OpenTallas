@@ -1,0 +1,32 @@
+{
+  "group": "WS_1",
+  "contexts": 164,
+  "stock_law": {
+    "k": {
+      "selected_worst": {
+        "margin": 0,
+        "context": 7748,
+        "pc": 12,
+        "sector_index": 248,
+        "required_lead": 143,
+        "selected_lead": 143
+      },
+      "c1_worst_margin": -1,
+      "c1_rows_beyond_deadline": 292,
+      "compared_rows": 82756
+    },
+    "v": {
+      "selected_worst": {
+        "margin": 1,
+        "context": 62,
+        "pc": 12,
+        "sector_index": 0,
+        "required_lead": -145,
+        "selected_lead": -144
+      },
+      "c1_worst_margin": 0,
+      "c1_rows_beyond_deadline": 0,
+      "compared_rows": 83080
+    }
+  }
+}
