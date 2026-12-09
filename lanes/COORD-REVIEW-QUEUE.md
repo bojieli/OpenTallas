@@ -112301,3 +112301,11 @@ epyc14: ft-s2q-hd_host_e.service
 - 2026-12-09 09:20 PST WATCH [S81-SERDES2 timer] padeco2-t2 unit=inactive |padeco2-t12 unit=inactive |t3-route |t14-pmagap 0 |t14-stg 5_3_fillcell.log 1 |t15a212-record 1 0 |t3-redo unit=active stage=2_floorplan.odb fail=0 ||
 - 2026-12-09 09:21 PST ALERT STUCK-STATE qwen_compute: 10 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl1b5a6458, 2026-12-09 05:13)
 - 2026-12-09 09:22 PST KIT-SCAN hourly [PRECHECK-1119 -> COORD, die owners] civil-redfish: qwen_compute: 6 kits; FOLD 0; placed scans OK 6, FAILED 0; legs>405 in 2 of 6 (worst cbn_q01__clab6e67f2 14087: u_ist_bc_o13_1/q -> u_bout_bc_o13/q 452.8 um); tap skew>=100 ps in 0 || s81: 1 kits; FOLD 1 (ot_s81sl_leaf__t8); placed scans OK 0, FAILED 0; legs>405 in 0 of 0; tap skew>=100 ps in 0. Estimator; detail /home/ubuntu/.local/state/precheck-kit-scan.
+# UNIT-FAIL 2026-12-09 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
