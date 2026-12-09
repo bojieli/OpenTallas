@@ -112895,3 +112895,4 @@ epyc14: ok
 - t43 st43-court: final overflow 1,257 (old floor 53,387), 46% in box (1118,860)-(1161,903), M6 510 + M8 539, 77% over macros. Picture: the court put lanes 2 and 0 28 / 32 um from lanes 7 / 10; the hot box is that street plus the east edge of lane 2. STOPPED (ended at the gate; no live unit).
 - t43 st43-court2 = court form + lanes 2 and 0 moved 43.2 um west (streets 71 / 75 um; hot box now in open street). Rider re-site rc 0 (20 banks, 4 lane rows, no stage added), seat gate PASS, plan seat check PASS; advisory: one 18-flop ho bank 122 um from its station. Viewed. Chain on epyc9: strict bind -> place -> M9 -> global-route measurement only.
 - From S81-WIDEN-BIND 12:2x: t37 A2 in detail route (43,357 violations after iteration 0); t56 D1 and t57 B1 in detail route; t41 court at 4,960 and t14 court at 385, both still iterating (not final).
+- 2026-12-09 12:27 PST HOST-UP intel2 after 4 min
