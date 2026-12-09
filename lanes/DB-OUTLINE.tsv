@@ -1267,3 +1267,4 @@ f282857fff44aaddea5756ccee3ae23f10360c9cd1c561ef59237c945cd53423	1442.88	1226.88
 acb58a66f7069d3cec309acea0071bb276e1cd2ada50c008a87a0f254f29a70a	1512	1226.88	epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t9/attempt_3/gen/ot_s81sl_leaf__t9/run/results/asap7/dp_ot_s81sl_leaf__t9/base
 7d853e937fda0249178361dbb149e1afb55d048ed2135555ebe5ff4fa0550faf	587.52	518.4	epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_ctl/hd_ctl/run/results/asap7/dp_hd_ctl/base
 ffbd77f867aad56e917749e8115349ee7a1764555898d64d9755fd033a75ae8a	1304.64	604.8	epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_st_n3_turn/hd_st_n3_turn/run/results/asap7/dp_hd_st_n3_turn/base
+83aefdeec10b7989b4e88b9a0dee1d2205ceb61348a143feb7c1d0af24dbc96e	613.44	1831.68	pins-only scan (RECORDS-HYGIENE 12-09)
