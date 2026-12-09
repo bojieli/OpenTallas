@@ -952,3 +952,7 @@ db:011c0d52feb0/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC sle_stm_v2__cl55be226
 db:5aa17eddcefc/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_stm_v1__cle34a73c3: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
 db:2a9ceaa18d4e/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC sle_stm_v2__cl7b3062fa: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
 db:133183d0e88b/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC slw_stm_v2__cl9beb65e6: layout has the pre-SUC-N pin positions, die plan moved them +108/+116.64 um (DIE-QC 12-08)	2026-12-08
+db:b80ce4906fd5/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: S81 slice_station__t6__cl54a9ceeb: 1105 pins moved 219.65 um; record 782d4ed3a8 fits (DIE-S81-KV 12-08)	2026-12-08
+db:a1f9940569be/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: S81 slice_station__t27: pins off the die plan (DIE-S81-KV 12-08)	2026-12-08
+db:2c379bed17e2/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: S81 slice_station__t43: pins off the die plan (DIE-S81-KV 12-08)	2026-12-08
+db:3059e33daf02/	HOLD	KNOWN-DEFECT[C-DIE-PORT-MISSING]: S81 slice_station__t36: pins off the die plan, 40 clock taps missing (DIE-S81-KV 12-08)	2026-12-08

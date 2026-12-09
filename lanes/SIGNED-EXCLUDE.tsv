@@ -23,3 +23,6 @@ QC	slw_sc_v3	DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N p
 QC	sle_stm_v1__clbe630b9c	DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
 QC	sle_stm_v2__cl55be2264	DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
 QC	slw_stm_v1__cle34a73c3	DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+S81	slice_station__t27	DIE-S81-KV 12-08: counted layout does not fit the die plan, no fitting record; delete when one signs
+S81	slice_station__t43	DIE-S81-KV 12-08: counted layout does not fit the die plan, no fitting record; delete when one signs
+S81	slice_station__t36	DIE-S81-KV 12-08: counted layout does not fit the die plan, no fitting record; delete when one signs
