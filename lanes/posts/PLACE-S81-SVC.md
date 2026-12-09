@@ -52,3 +52,16 @@ The six types stand side by side across the die (x 10.5 to 22.7 mm), so their wi
 - Counted so far: E 17,354 + W 4,619 face pins over 2,747.5 um = 8.0 horizontal entries per um against 76.7 H tracks per um raw on M2/M4/M6/M8 (28.1 per um over macros): the faces are not short of tracks; the three GRT numbers decide whether the body is. Follower (lanes/evidence/PLACE-S81-SVC/follow2.sh) appends overflow with H/V split per arm here; the +33 % verdict and, if needed, the number of crossing signals to remove follow from those lines.
 - 2026-12-08 20:12 PST [PLACE-S81-SVC follower] t2att_A (epyc14, svc_hi_dsdv_svc_rs__t2_att): fail-or-end: FAIL_route make exit 2 (see run_grt.log) | max layer  | final signal-pass congestion:  |  | last stage db 3_place.odb
 - 2026-12-08 20:40 PST [PLACE-S81-SVC follower] t3rs_w486 (epyc14): FAIL_route make exit 2 (see run_grt.log) |  | final signal-pass:  |  | last db 3_2_place_iop.odb
+
+## PLACE-S81-SVC 2026-12-08 21:10 PST: arm check after the epyc14 incident (live container per kit checked, not the log)
+- t2att_B (epyc7): ALIVE, container dpkit-svc_hi_dsdv_svc_rs__t2_att-3598006, in 5_1_grt (4_cts.odb written).
+- t2att_A (epyc14): DEAD in CTS (no 4_cts.odb). Copied to intel3 (tar pipe, mtimes kept), FAIL marker and 4_* partial logs removed, relaunched from 3_place.odb (--from cts, goal grt); queued for memory on intel3.
+- t2att_C (intel3): ALIVE, dpkit-...t2_att-1416207, in CTS.
+- t2_T2A (epyc8): ALIVE, dpkit-svc_hi_dsdv_svc_rs__t2-1931892, in CTS (detail placement passed).
+- t2_T2B (epyc7): NOT the incident: detail placement FAILED (DPL-0033, 2 off-row cells PHY_EDGE_ROW_3285/3286 = the rows of die relay spots y 891.4 that sit in the 8.64 um sm gaps). Same class as S81-SVC's off-row edge-cell failures: a reserved spot in a narrow macro gap cuts the row beside the endcap. Not relaunched; replaced by T2C.
+- t2_T2C (intel3, new, queued): T2B hrow rows, sm row at plan y 691.2 evenly re-spaced, svc_3 reset relay spots reserved at y 959.04 (DIE-S81-KV 19:06; "die relay spots moved, plan row pending"). Render lanes/evidence/PLACE-S81-SVC/fp_t2_T2C.png.
+- t4att_T4A (epyc9): ALIVE, dpkit-...t4_att-2521303, in global placement.
+- t3rs_w486 (epyc14): DEAD in global placement. Copied to intel3, FAIL marker and 3_3+ partials removed, relaunched from 2_floorplan/3_2 (--from place); queued on intel3. config.mk not newer than 1_2_yosys.v (no resynthesis).
+- t3rs_w518 (intel3): ALIVE, dpkit-...t3_rs-2470270, in 3_4 resize. t3rs_w777 (epyc9): ALIVE, dpkit-...t3_rs-65572, in 3_4 resize.
+- Quick comparison GRT: slot-arm baseline (epyc7) alive at iteration 7/10; the one on t2att_B global placement ended with GRT-0228 (unlegalized database, edge usage overflow): no number, not rerun (the kit GRT of B is running).
+- Hosts: epyc7 / epyc8 / epyc9 are HELD for new jobs and intel2 admits 0, so all three relaunches queue on intel3 (admits 26 GB now). Followers restarted with the new host table.

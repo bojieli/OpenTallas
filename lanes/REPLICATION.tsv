@@ -1,6 +1,6 @@
-# REPLICATION.tsv 2026-12-08 20:45: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 380. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-08 21:05: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 379. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
-S81	col_h9_r0	60	0	0	60	grt 22; signoff 16; route 14; cts 7; place 1	COLUMN-FLAT-BUILD (waits its own flat route record 42; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 11; COLUMN-FAMILY-HOLD (waits the family's flat exampl 7	COL-CREDIT 60
+S81	col_h9_r0	60	1	0	59	grt 22; signoff 16; route 13; cts 7; place 1	COLUMN-FLAT-BUILD (waits its own flat route record 42; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 10; COLUMN-FAMILY-HOLD (waits the family's flat exampl 7	COL-CREDIT 59
 S81	col_h9_r1	60	1	0	59	signoff 47; grt 6; route 6	COLUMN-FLAT-BUILD (waits its own flat route record 46; COLUMN-FAMILY-HOLD (waits the family's flat exampl 13	COL-CREDIT 59
 S81	col_h9_r2	60	1	0	59	signoff 49; route 10	COLUMN-FLAT-BUILD (waits its own flat route record 51; WAITS-FAMILY-ROUTE 4; COLUMN-FAMILY-HOLD (waits the family's flat exampl 2	COL-CREDIT 59
 S81	leaf	75	37	0	38	cts 19; route 10; grt 8; floorplan 1	S81DISP-B-BUILDING 35; S81DISP-D-KIT-SWEPT-WHILE-ROUTE-HELD 3	S81-WIDEN-BIND 38
@@ -16,7 +16,7 @@ HEAD	hd	27	26	22	1	route 1	HEAD-HOSTE-ROUTE-DRC 1	HEAD-BLOCK 1
 QC	su/st/fe/fw	123	115	106	8	grt 2; floorplan 2; place 2; signoff 1; route 1	QC-SU_C-SEAT 3; QC-SL-MERGED-DRC 2; UNCLASSIFIED 2	ATTEND 6; QC-PLACE 1; QC-STAGE 1
 QC	cb	17	15	9	2	route 1; signoff 1	QC-CB-FINISH-TIMING-FAIL 1; QC-CB-OLD-RECORD-HELD 1	QC-PLACE 2
 QC	other	55	53	47	2	route 1; none 1	QC-COLL-STRUCT 1; UNCENSUSED/NEVER-LAUNCHED 1	ATTEND 2
-KV	pv	32	1	1	31	none 26; cts 3; floorplan 2	WAITS-FAMILY-ROUTE 17; UNCENSUSED/HELD 14	KV-PV 31
+KV	pv	32	1	1	31	none 26; cts 3; floorplan 2	WAITS-FAMILY-ROUTE 18; UNCENSUSED/HELD 13	KV-PV 31
 KV	pc	24	0	0	24	grt 11; route 10; signoff 2; cts 1	WAITS-FAMILY-ROUTE 24	KV-PC 24
 KV	hg/hgi	23	12	0	11	place 6; cts 4; floorplan 1	WAITS-FAMILY-ROUTE 11	KV-AREA 11
 KV	hub/sys/cores	34	30	28	4	floorplan 1; grt 1; place 1; signoff 1	WAITS-FAMILY-ROUTE 4	KV-DISPATCH 4
