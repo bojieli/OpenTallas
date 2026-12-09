@@ -261,7 +261,7 @@ def probe_hosts(hosts=None, runner=None):
                     continue                                # a DOWN host is paced by the guard's own memo
                 pa[h] = now
         try:
-            runner(["ssh", "-o", "ConnectTimeout=8", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "true"], capture_output=True, text=True, timeout=30)
+            runner(["ssh", "-o", "ConnectTimeout=25", "-o", "BatchMode=yes", "-o", "ControlPath=none", h, "true"], capture_output=True, text=True, timeout=45)   # 12-09 FLEET: 8 s read the loaded hub (load 130-170) as down three times
         except Exception:
             pass                                            # a timeout was noted by run(); a probe never stops the tick
         done.append(h)
