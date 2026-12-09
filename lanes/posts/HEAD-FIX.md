@@ -48,3 +48,8 @@
 - 2026-12-09 13:15 PST [watch] hd_st_n4 kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_st_n4_1209131548/spec.json)
 - 2026-12-09 13:18 PST [watch] hd_ctl_n kit generation started on epyc9 (/home/ubuntu/coord/autopilot/private_specs/HEAD-FIX/s81_head_hd_ctl_n_1209131800/spec.json)
 - 2026-12-09 13:19 PST [watch] hd_mesh_e example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_mesh_e_r rc=0 
+- 2026-12-09 13:21 PST [watch] hd_spn_eshim_rx example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_spn_eshim_rx_r rc=0 
+- 2026-12-09 13:22 PST [watch] hd_spn_wshim_tx example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_spn_wshim_tx_r rc=0 
+- 2026-12-09 13:24 PST [watch] hd_turn_b example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_turn_b_r rc=0 
+- 2026-12-09 13:25 PST [watch] hd_st_m example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_st_m_r rc=0 
+- 2026-12-09 13:26 PST [watch] hd_spn example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_spn_r rc=0 
