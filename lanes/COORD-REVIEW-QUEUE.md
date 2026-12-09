@@ -111542,3 +111542,13 @@ epyc14: s81-serdes-t3-lprforest-1209.service
 - 2026-12-09 06:23 PST HOST-DOWN intel2 since 12-09 14:21 UTC: timeout
 - 2026-12-09 06:23 PST T9 CLOCK LANDING [S81-STAGES -> COORD] E9 shorter XRT strict bind oth-ubuntu-2558690-1796818173 exit 0 and fresh GENDRY oth-ubuntu-887202-1796825542 exit 0. Exact reset contract PASS. clk_c11 is the inherited early core port for capc5r/ck_rn. Its M7 landing box overlaps capc5r M6 obstruction in the via path at (200.608, 460.576). The actual ck_rn is an M3 north-edge pin near (235.197, 483.823). Private successor changes only the clock location to plan (235.168, 506.400). Corrected export running as oth-ubuntu-1094083-1796826147 with the exact original strict-bound RTL. Evidence and viewed tap overlay at epyc9:/srv/opentallas-scratch2/claude/S81-STAGES/t9.xrt-reseat-1209/reset-rebind-1209/clk-c11-place-1209. The next job is one E9 place-only arm once the corrected export passes identity and geometry checks. Route holds remain in force.
 - 2026-12-09 06:25 PST AUTO-EXPORT s81_head/hd_mesh (spool epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/clkspot-v2/hd_mesh/hd_mesh/stage1/signoff.json) RTX-FULL-AGI-META s81_head/hd_mesh__ax_ada281f28e (full record rtx-pro, metadata+display AGIdock), ODB sha ada281f28eab, record 595cc48818cd, TT None FF None, INDEX rows on both
+- 2026-12-09 06:25 PST WAIT-STATE [KIT-WAVE -> QC-INT-R3, QC-PUB] WAIT-VISUAL qwen_compute/coll_ft__cla4a25d77: missing lanes/GEOM-REVIEW.md GOOD / OK / ISSUES-ACCEPT verdict line for qwen_compute/coll_ft__cla4a25d77; reviewer lane QC-INT-R3 (fallback INT-R3); reason: WAIT-VISUAL: view the placement and record a GEOM VERDICT with kit=epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/coll_ft__cla4a25d77/attempt_5/gen/col
+  [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
+# UNIT-FAIL 2026-12-09 06:25:01 (hourly; failed systemd user/system units per live host)
+intel2: qc-cbn622-v4c-gen-r2-1209.service,qc-cland23-guard-gate-r3-1209.service,s81-t32-plateau-render-1209.service
+epyc7: ok
+epyc8: explorer2-refresh.service,qc-cland23-replicate-intel3-1209.service
+epyc9: s81-bksel-hotspots-render-1209.service
+epyc10: head-v4-coll-wide-apply-1209.service,head-v4-coll-wide-preview-1209.service,head-v4-txi0-banks-place-1209.service,s81-t33-south-ve-m-bind-1209.service,s81-t33-south-ve-m-bind-r2-1209.service
+epyc13: ok
+epyc14: s81-serdes-t3-lprforest-1209.service
