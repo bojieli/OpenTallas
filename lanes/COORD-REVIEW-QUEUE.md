@@ -111462,3 +111462,4 @@ epyc14: s81-serdes-t3-lprforest-1209.service
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs_w__t1 4_1_cts stage 24.6 h job 30.0 h: no new meaningful log line for 14.6 h; last: STAGE1-FAST skip tap_balance.tcl t=1796771713
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t1 4_1_cts stage 20.6 h job 26.8 h: no new meaningful log line for 16.8 h; last: STAGE1-FAST skip tap_balance.tcl t=1796763954
   NO-PROGRESS epyc8 dsdv_slice_lepw_mus_C__t1 3_5_place_dp stage 10.0 h job 12.3 h: no new meaningful log line for 9.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-09 05:56 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync still failing for 248 min, rt/current f332e8e4c185: exit 4 (see /home/ubuntu/merge-queue/log)
