@@ -2754,3 +2754,4 @@
 - 2026-12-08 23:45 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
 - 2026-12-09 00:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
 - 2026-12-09 00:05 PST HOST-REPORT 2026-12-09 00:05 | tolera L104.23/112 units0 free677G | loved- L179.33/96 units41 free1612G | outgoi L158.52/96 units42 free1421G | renewe L204.43/96 units90 free3148G | civil- L162.75/96 units44 free2676G | mighty L15.84/96 units16 free3571G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-09 00:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
