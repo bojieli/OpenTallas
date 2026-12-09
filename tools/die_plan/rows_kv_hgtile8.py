@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """rows_kv_hgtile8.py PLAN_IN PLAN_OUT REPORT [--types REGEX] [--keep-counts] [--ectl-width UM] [--tools DIE_PLAN_TOOLS]
-    [--plan-dir PLAN_OF_RECORD] [--root SOURCE_TREE]   (KV-AREA-HGTILE 12-08)
+    [--plan-dir PLAN_OF_RECORD] [--root SOURCE_TREE]
+    [--core-delta DELTA.json ...]   (KV-AREA-HGTILE 12-08)
 
 Re-tile every KV head-group type from 4 columns x 4 head ranks to 8 columns x 2 rows, inside the x-stretched outline of PLAN_IN
 (3818.88 x 1520.64, rows_kv_hgxy.py).  The outline, every port / feed-through face window and every die-level object stay as in
@@ -1134,6 +1135,28 @@ def missing_inputs(plan, types, plan_dir, root):
     return out
 
 
+def apply_core_delta(plan, delta):
+    """a plan delta (applies_to a core module; set / was) on every partition type's hard cores of that module -> count.  Refuses a
+    core whose current value is neither the delta's `was` nor already its `set`, and a delta that matches nothing"""
+    m = re.search(r"hard core with module (\S+)", delta.get("applies_to", ""))
+    if not m:
+        raise SystemExit("KV_HGTILE8 core delta: cannot read the module from applies_to: %r" % delta.get("applies_to"))
+    mod, n = m.group(1), 0
+    for tn, t in plan["partition_types"].items():
+        for c in t.get("hard_cores") or []:
+            if c.get("module") != mod:
+                continue
+            for k, v in delta["set"].items():
+                if c.get(k) not in (v, delta["was"].get(k)):
+                    raise SystemExit(f"KV_HGTILE8 core delta {mod}: {tn} {c.get('inst')} {k} = {c.get(k)!r}, "
+                                     f"expected {delta['was'].get(k)!r}")
+                c[k] = copy.deepcopy(v)
+            n += 1
+    if not n:
+        raise SystemExit(f"KV_HGTILE8 core delta {mod}: no hard core with that module")
+    return n
+
+
 def main(argv):
     pin, pout, report = argv[:3]
     a = argv[3:]
@@ -1151,6 +1174,12 @@ def main(argv):
     tools = a[a.index("--tools") + 1] if "--tools" in a else None
     types = sorted(k for k in plan["partition_types"] if re.search(rx, k))
     out, viol = {}, []
+    deltas = {}
+    for i, x in enumerate(a):                          # --core-delta FILE (repeatable): new core outlines / pin tables
+        if x == "--core-delta":
+            deltas[Path(a[i + 1]).name] = apply_core_delta(plan, json.loads((root / a[i + 1]).read_text()))
+    if deltas:
+        print("KV_HGTILE8 core deltas applied (hard cores)", json.dumps(deltas), flush=True)
     gone = missing_inputs(plan, types, plan_dir, root)
     if gone:
         raise SystemExit(f"KV_HGTILE8 MISSING INPUTS ({len(gone)}; --plan-dir {plan_dir}, --root {root}): " + "; ".join(gone[:40]))
@@ -1186,6 +1215,7 @@ def main(argv):
     Path(pout).write_text(json.dumps(plan, separators=(",", ":")) + "\n")
     Path(report).write_text(json.dumps(dict(types=out, keep_counts=keep, violations=viol, die_refit=die, added_tap_moves=tap_moves,
                                             reset_local_taps_added=reset_added,
+                                            core_deltas=deltas,
                                             tap_types=types,
                                             intended_drops=["partition_types.%s.clock.added_taps*" % t for t in types]), indent=1) + "\n")
     tcl_dir = Path(report).parent / (Path(report).stem + ".tcl.d")

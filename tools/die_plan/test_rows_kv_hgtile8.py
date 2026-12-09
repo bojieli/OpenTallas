@@ -220,3 +220,21 @@ def test_bare_work_dir_needs_plan_dir_and_lists_missing_inputs(tmp_path, monkeyp
     (por / "pins" / "c.json").write_text("{}")
     assert R.main(args + ["--plan-dir", str(por)]) == 0
     assert (work / "out.json").exists()
+
+
+def test_core_delta_sets_outline_and_pins_and_refuses_a_surprise():
+    plan = {"partition_types": {"a": {"hard_cores": [
+        {"inst": "ectl_q1", "module": "m_q1", "outline_um": [243.648, 172.8], "pins_file": "pins/old.json"},
+        {"inst": "other", "module": "m_q10", "outline_um": [216.0, 172.8], "pins_file": "pins/x.json"}]}}}
+    d = {"applies_to": "every partition type hard core with module m_q1 (8 entries)",
+         "set": {"outline_um": [285.12, 172.8], "pins_file": "cores/new.json"},
+         "was": {"outline_um": [243.648, 172.8], "pins_file": "pins/old.json"}}
+    assert R.apply_core_delta(plan, d) == 1
+    c = plan["partition_types"]["a"]["hard_cores"]
+    assert c[0]["outline_um"] == [285.12, 172.8] and c[0]["pins_file"] == "cores/new.json" and c[1]["outline_um"][0] == 216.0
+    assert R.apply_core_delta(plan, d) == 1                    # idempotent
+    c[0]["outline_um"] = [250.0, 172.8]
+    with pytest.raises(SystemExit):
+        R.apply_core_delta(plan, d)
+    with pytest.raises(SystemExit):
+        R.apply_core_delta({"partition_types": {}}, d)
