@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 SOURCE = Path(__file__).with_name('leaf_affinity.tcl')
-GUARD = '  if {[[[$it getInst] getMaster] isBlock]} continue\n'
+GUARD = '    if {[[[$it getInst] getMaster] isBlock]} continue\n'
 FIXTURE = r'''
 namespace eval ord {}
 namespace eval sta {}
@@ -82,11 +82,11 @@ puts "FIXTURE hard_clock=[dict get $db hardCK net] moves=$moves estimated=$estim
 
 
 class HardMacroExclusion(unittest.TestCase):
-    def run_fixture(self, source, hard=True, roots=('root','root')):
+    def run_fixture(self, source, hard=True, roots=('root','root'), setup=''):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
             (path/'hook.tcl').write_text(source)
-            (path/'fixture.tcl').write_text('set hard_block '+str(int(hard))+'\nset root_a '+roots[0]+'\nset root_b '+roots[1]+'\n'+FIXTURE)
+            (path/'fixture.tcl').write_text('set hard_block '+str(int(hard))+'\nset root_a '+roots[0]+'\nset root_b '+roots[1]+'\n'+FIXTURE.replace('source [lindex $argv 0]',setup+'\nsource [lindex $argv 0]'))
             result = subprocess.run(['tclsh',str(path/'fixture.tcl'),str(path/'hook.tcl')],text=True,capture_output=True)
             self.assertEqual(result.returncode,0,result.stdout+result.stderr)
             return result.stdout
@@ -126,6 +126,81 @@ class HardMacroExclusion(unittest.TestCase):
         self.assertEqual(source.count(guard),1)
         out = self.run_fixture(source.replace(guard,''),hard=False,roots=('gck0','gck1'))
         self.assertIn('hard_clock=clock_soft moves=hardCK estimated=1',out)
+
+
+    def test_expiry_after_native_query_skips_remaining_queries(self):
+        setup = """
+rename clock real_clock
+set fake_seconds 0
+proc clock {kind} {return $::fake_seconds}
+set ::env(OT_LEAF_AFF_MAX_S) 1
+rename all_registers original_all_registers
+proc all_registers {kind} {
+    puts "QUERY $kind"
+    if {$kind eq "-data_pins"} {set ::fake_seconds 1}
+    original_all_registers $kind
+}
+"""
+        out = self.run_fixture(SOURCE.read_text(), hard=False, setup=setup)
+        self.assertIn('reached in data_pins', out)
+        self.assertNotIn('QUERY -async_pins', out)
+        self.assertIn('moves= estimated=0', out)
+
+    def test_expiry_in_recursive_successors_discards_partial_discovery(self):
+        setup = """
+rename clock real_clock
+set fake_seconds 0
+proc clock {kind} {return $::fake_seconds}
+set ::env(OT_LEAF_AFF_MAX_S) 1
+dict set db direct terms {softQ hardD hopA}
+dict set db hopA [dict create inst hop input 1 mterm A]
+dict set db hop [dict create name hop master buf terms {hopQ}]
+dict set db hopQ [dict create output 1 net tail]
+dict set db tail [dict create type SIGNAL terms {hardD}]
+foreach obj {hopA hop hopQ tail} {interp alias {} $obj {} dispatch $obj}
+rename dispatch original_dispatch
+proc dispatch {self method args} {
+    if {$self eq "tail" && $method eq "getITerms"} {set ::fake_seconds 1}
+    original_dispatch $self $method {*}$args
+}
+"""
+        out = self.run_fixture(SOURCE.read_text(), hard=False, setup=setup)
+        self.assertIn('reached in successors', out)
+        self.assertIn('moves= estimated=0', out)
+
+    def test_expiry_during_reconnect_completes_group_and_refreshes_rc(self):
+        setup = """
+rename clock real_clock
+set fake_seconds 0
+proc clock {kind} {return $::fake_seconds}
+set ::env(OT_LEAF_AFF_MAX_S) 1
+foreach {name leaf} {soft2 clock_soft soft3 clock_soft hard2 clock_compensated} {
+    dict set db $name [dict create name $name master ff xy {1 0} terms [list ${name}CK ${name}D]]
+    dict set db ${name}CK [dict create inst $name net $leaf input 1 output 0 mterm CK]
+    dict set db ${name}D [dict create inst $name net direct input 1 output 0 mterm D]
+    foreach obj [list $name ${name}CK ${name}D] {interp alias {} $obj {} dispatch $obj}
+}
+dict set db direct terms {softQ hardD soft2D soft3D hard2D}
+rename all_registers original_all_registers
+proc all_registers {kind} {
+    set pins [original_all_registers $kind]
+    switch -- $kind {
+        -clock_pins {lappend pins soft2CK soft3CK hard2CK}
+        -data_pins {lappend pins soft2D soft3D hard2D}
+    }
+    return $pins
+}
+rename dispatch original_dispatch
+proc dispatch {self method args} {
+    if {$method eq "disconnect"} {set ::fake_seconds 1}
+    original_dispatch $self $method {*}$args
+}
+"""
+        out = self.run_fixture(SOURCE.read_text(), hard=False, setup=setup)
+        self.assertIn('TIME_LIMIT', out)
+        self.assertIn('completed_sinks_moved 2', out)
+        self.assertIn('hard_clock=clock_soft', out)
+        self.assertRegex(out, r'moves=(?:hardCK hard2CK|hard2CK hardCK) estimated=1')
 
 
 if __name__ == '__main__':

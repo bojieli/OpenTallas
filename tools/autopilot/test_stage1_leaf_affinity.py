@@ -68,8 +68,9 @@ def test_time_limit_proc(tmp_path):
 
 def test_every_work_loop_checks_the_limit():
     s = TCL.read_text()
-    for where in ("registers", "pairs", "discovery", "groups", "split"):
-        assert len(re.findall(r"\[la_late %s\]" % where, s)) == 1, where
+    for where in ("registers", "data_pins", "async_pins", "pairs", "successors",
+                  "leaf_fanout", "discovery", "groups", "group_commit", "split", "report_pairs"):
+        assert re.search(r"^\s*la_checkpoint %s$" % where, s, re.M), where
 
 
 def test_set_accepts_the_variable_at_cts_and_not_after():
