@@ -1180,6 +1180,20 @@ def cut(db=None, reg=None):
     def overlaps(r):
         return r.xMin() < x1 and r.xMax() > x0 and r.yMin() < y1 and r.yMax() > y0
 
+    retained_ports = set(reg.get('retain_block_ports', ()))
+    port_guides = {}
+    for name in sorted(retained_ports):
+        port = block.findBTerm(name)
+        net = port.getNet() if port is not None else None
+        if net is None or net.isSpecial() or net.getSigType() in ('POWER', 'GROUND'):
+            raise ValueError(f'{name}: no connected signal block port in the source checkpoint')
+        boxes = [(layer.getName(), shape.xMin(), shape.yMin(), shape.xMax(), shape.yMax())
+                 for pin in port.getBPins() for shape in pin.getBoxes()
+                 if (layer := shape.getTechLayer()) is not None and layer.getName() in layers]
+        if not boxes or not inside(port.getBBox()):
+            raise ValueError(f'{name}: the source block port has no routing shapes wholly inside the window')
+        port_guides.setdefault(net.getName(), []).extend(boxes)
+
     def place(inst, g):
         """master-local pin box -> die coordinates (dbTransform.apply(Rect) has no python overload in 26Q3)"""
         b = inst.getBBox()
@@ -1446,7 +1460,7 @@ def cut(db=None, reg=None):
     for net in region_nets:
         nm = net.getName()
         inn = [it for it in net.getITerms() if it.getInst().getName() in keep]
-        if not inn and nm not in ipins and not (terms and nm in terms):
+        if not inn and nm not in ipins and nm not in port_guides and not (terms and nm in terms):
             continue
         if net.isSpecial():
             stats['special_skipped'] += 1
@@ -1574,9 +1588,12 @@ def cut(db=None, reg=None):
                 odb.dbBTerm.destroy(bt)
             dead.add(nm)
             continue
-        kept_boxes = connected_guides(net, kept_boxes, pins)
+        kept_boxes = connected_guides(net, kept_boxes, pins + port_guides.get(nm, []))
         for ln, a_, b_, c, d in kept_boxes:
             gwrite.append((nm, ln, a_, b_, c, d))
+    unroutable_ports = retained_ports - keep_bt
+    if unroutable_ports:
+        raise ValueError(f'selected block ports have no routable terminals: {sorted(unroutable_ports)}')
     # an intruder pin of a net that gets no routed terminal (connected by abutment, or unroutable: no BTerm is made) is still a fixed
     # metal shape of the die: without an obstruction the tile router runs a wire of another net over it (HEAD-DECKFIX2 12-06: 10
     # landing_cland_* nets on M7 over the abutted data pins of sp0/sp1/ctl, 20 real shorts in the stitched die).
@@ -1825,10 +1842,12 @@ puts OT_STA_DONE
 def stage(a):
     a.out.mkdir(parents=True, exist_ok=True)
     win = [float(v) for v in a.win.split(',')]
+    retained_ports = getattr(a, 'retain_block_port', [])
     (a.out / 'region.json').write_text(json.dumps({'win': win, 'name': a.out.name, 'ckpt': a.ckpt,
                                                    'spef': a.spef, 'libs': a.libs, 'clock_lat': a.clock_lat,
                                                    'clock_ndr': a.clock_ndr, 'like_full': a.like_full,
-                                                   'gcell_um': a.gcell}))
+                                                   'gcell_um': a.gcell,
+                                                   **({'retain_block_ports': retained_ports} if retained_ports else {})}))
     (a.out / 'region_drt.py').write_text(Path(__file__).read_text())
     (a.out / 'drt.tcl').write_text(drt_tcl(a.threads, a.drt_iters))
     corners = ('tt', 'ff')
@@ -2333,6 +2352,8 @@ def main():
     s.add_argument('--clock-lat', default='', help='dir with the die STA clock_lat_<c>.tcl')
     s.add_argument('--out', type=Path, required=True)
     s.add_argument('--win', required=True, help='x_lo,y_lo,x_hi,y_hi (um)')
+    s.add_argument('--retain-block-port', action='append', default=[],
+                   help='keep this source BTerm as a guide anchor even without an in-window instance pin (repeatable)')
     s.add_argument('--threads', type=int, default=24)
     s.add_argument('--mem', type=int, default=200)
     s.add_argument('--drt-iters', type=int, default=64)

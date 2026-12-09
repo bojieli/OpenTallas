@@ -244,6 +244,10 @@ nohup <run>/<window>/start_region.sh &      # STATUS.log; compare.json at the en
 `start_region.sh`: cut (openroad -python) -> filter the die GRT SPEF to the window's internal nets -> DRT on the clipped
 die guides (+ write_def, RCX) -> STA TT setup / FF hold on GRT SPEF and on RCX SPEF -> `compare`.
 
+Use `stage --retain-block-port <source BTerm name>` to include a specific in-window die port whose signal net has no
+in-window instance pin. Repeat the option for additional ports. A cut preserves the selected source pin boxes and uses
+them as guide anchors. The port must lie wholly within the cut and reach another routed terminal.
+
 ## Windows (`pick`)
 
 | name | rule |
