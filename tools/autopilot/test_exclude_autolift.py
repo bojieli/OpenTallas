@@ -12,3 +12,12 @@ def test_lift_only_on_a_new_database():
     new, gone = X.lift(ROWS, {"a": {"aaaaaaaaaaaa"}, "b": {"cccccccccccc", "eeeeeeeeeeee"}, "c": {"ffffffffffff"}})
     assert gone == [("QC", "b")] and "QC\tb\tstale AUTOLIFT:cccccccccccc" not in new and len(new) == 4
     assert X.lift(ROWS, {})[1] == []
+
+
+def test_lift_on_ok_needs_an_approved_signed_database():
+    rows = ["QC\ta\tstale LIFT-ON-OK", "QC\tb\tstale LIFT-ON-OK"]
+    ok = {("QC", "a"): {"aaaaaaaaaaaa"}}
+    new, gone = X.lift(rows, {"a": {"bbbbbbbbbbbb"}, "b": {"cccccccccccc"}}, ok)
+    assert gone == [] and len(new) == 2                                   # a signed record alone is not enough
+    new, gone = X.lift(rows, {"a": {"aaaaaaaaaaaa"}, "b": {"cccccccccccc"}}, ok)
+    assert gone == [("QC", "a")]
