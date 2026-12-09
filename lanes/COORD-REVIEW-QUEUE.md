@@ -109576,3 +109576,4 @@ epyc9: s81-leaf-t44-inflation-place-1208.service
 epyc10: ok
 epyc13: ok
 epyc14: ok
+- 2026-12-08 20:26 PST DIED [KV-AREA] ot-run oth-ubuntu-2926981-1796790389 on outgoing-giraffe: rc=1 after 44 s, ended 04:26:58, log /srv/opentallas-scratch2/claude/KV-AREA/hgiland/pvfix/otrun.log, cmd: --die --mem 64 --threads 8 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-AREA/hgiland/pvfix -- bash /srv/opentallas-scratch2/claude | class=TOOL-TRACEBACK cause=OT-RUN-EVIDENCE ./ctap.log: ModuleNotFoundError: No module named 'row_normalize' | evidence=./ctap.log: Traceback (most recent call last): ./ctap.log: File "/srv/opentallas-scratch2/claude/KV-AREA/hgiland/pvfix/ctap.py", line 25, in <module> ./ctap.log: import row_normalize as RN, tap_reach_fix as T, pin_sites as PS ./ctap.log: ModuleNotFoundError: No module named 'row_normalize'
