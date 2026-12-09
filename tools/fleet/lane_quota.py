@@ -42,18 +42,19 @@ def scan_all(roots=ROOTS, now=None):
 
 def scan(root, window_h=WINDOW_H, quota_gb=QUOTA_GB, now=None, skip=SKIP):
     now = now or time.time(); cut = now - window_h * 3600; over = {}
+    seen_all = set()      # 12-09 FLEET (C8): one inode is counted once for the whole root, whichever lane lists it first
     for lane in sorted(os.listdir(root)):
         p = os.path.join(root, lane)
         if lane in skip or lane.startswith(".") or not os.path.isdir(p) or os.path.islink(p):
             continue
-        tot, seen = 0, set()
+        tot, seen = 0, seen_all
         for r, ds, fs in os.walk(p):
             for f in fs:
                 try:
                     st = os.lstat(os.path.join(r, f))
                 except OSError:
                     continue
-                if st.st_ctime >= cut and st.st_nlink >= 1 and (st.st_dev, st.st_ino) not in seen:
+                if st.st_mtime >= cut and st.st_nlink >= 1 and (st.st_dev, st.st_ino) not in seen:     # mtime = bytes written; ctime moved on every hard link (cp -al / rsync --link-dest tree copies counted the same 76 GB for four lanes)
                     seen.add((st.st_dev, st.st_ino)); tot += st.st_blocks * 512
         if tot / 2**30 >= quota_gb:
             over[lane] = round(tot / 2**30, 1)

@@ -58,3 +58,19 @@ def test_remote_scan_is_idle_io_and_time_capped():
     import tempfile, os
     Q.hub(["h1"], tempfile.mkdtemp(), run=run, state=tempfile.mkdtemp() + "/s.json")
     assert "ionice -c3" in seen[0] and "timeout 600" in seen[0] and "rt/current/tools/fleet/lane_quota.py" in seen[0]
+
+
+def test_hardlinked_tree_is_not_counted_per_lane_and_links_are_not_writes(tmp_path):
+    import os, time
+    import lane_quota as Q
+    a = tmp_path / "A"; b = tmp_path / "B"
+    a.mkdir(); b.mkdir()
+    f = a / "big.bin"
+    f.write_bytes(b"x" * (3 << 20))
+    old = time.time() - 40 * 3600
+    os.utime(f, (old, old))                       # written long ago
+    os.link(f, b / "big.bin")                    # a later hard link moves ctime, not mtime
+    assert Q.scan(str(tmp_path), window_h=6, quota_gb=0.0001) == {}
+    g = b / "new.bin"; g.write_bytes(b"y" * (3 << 20)); os.link(g, a / "new.bin")
+    r = Q.scan(str(tmp_path), window_h=6, quota_gb=0.0001)
+    assert list(r) == ["A"] or list(r) == ["B"]  # the new bytes are counted for one lane only
