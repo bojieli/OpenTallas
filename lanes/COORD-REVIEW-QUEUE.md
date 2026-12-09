@@ -110343,3 +110343,11 @@ FAILED [AUTOPILOT 809d30150d14] 2026-12-08 23:15:38 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-08 23:22 PST RESULT [AUTO-CLOSE stage2_queue, tolerant-swine] dp_serdes__t2: first sign-off has no tt/ep_tt.tsv (FileNotFoundError: [Errno 2] No such file or directory: '/srv/opentallas-scratch2/claude/SIGN-S81/run/serdes__t2.tmp/constraint.sdc'): /srv/opentallas-scratch2/claude/SIGN-S81/run/serdes__t2.tmp/s2close/so0 | timed from fresh (no record of this database) | first null | final null | steps:  (/srv/opentallas-scratch2/claude/SIGN-S81/run/serdes__t2.tmp/s2close/S2CLOSE.json)
 - 2026-12-08 23:24 PST WATCH [ac2watch, intel2] /srv/opentallas-scratch2/claude/SIGN-S81/run/serdes__t2.tmp/s2close: first null final null steps  (S2CLOSE.json 23:22)
 - 2026-12-08 23:25 PST AUTO-EXPORT qwen_compute/tt_ctlm (spool epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/tt_ctlm_1208091457/gen/tt_ctlm/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/tt_ctlm__ax_e3c9a6caaf (full record rtx-pro, metadata+display AGIdock), ODB sha e3c9a6caafa6, record a1d57fae7278, TT None FF None, INDEX rows on both
+# UNIT-FAIL 2026-12-08 23:25:01 (hourly; failed systemd user/system units per live host)
+intel2: head-lep-rx-write-grt-1208.service,s81-lepe-mu-reviewed-grt-1208.service
+epyc7: oth-ubuntu-439283-1796792802.scope
+epyc8: explorer2-refresh.service,ot-weight-kv.service
+epyc9: ok
+epyc10: s81-dsdv-iq-grt-1208.service
+epyc13: ok
+epyc14: ok
