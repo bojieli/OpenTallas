@@ -109226,3 +109226,4 @@ Not done: #1 column record path (98 routed, record pending, up from 93; one reco
 - Correction to my earlier line: a looser SRAM arrangement needs 2,950 um; 2,894.4 holds only with the land SRAM beside the tr cores as built.
 - rs t2: the two plan-outline variants (T2A, T2B) are in global placement; the grown 1512 x 1330.56 form already measured GRT 0 in S81-SVC's own t2_grow kit, so no second grown build is started here (it would duplicate that kit).
 - Status at post time: t2_att A/B/C and t2 T2B in global placement, T2A in skip-io placement; no GRT number yet. Baseline calibration GRT (slot arm 3_place, plain 0.5 adjust) at iteration 3/10.
+- 2026-12-08 19:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
