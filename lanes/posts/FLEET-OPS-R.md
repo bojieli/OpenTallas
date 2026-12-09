@@ -2713,3 +2713,4 @@
 - 2026-12-08 18:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
 - 2026-12-08 18:05 PST HOST-REPORT 2026-12-08 18:05 | tolera L108.06/112 units0 free679G | loved- L182.61/96 units51 free1695G | outgoi L181.45/96 units57 free1657G | renewe L192.82/96 units69 free2633G | civil- L177.39/96 units47 free2630G | mighty L47.77/96 units22 free3602G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
 - 2026-12-08 18:15 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] intel3: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on intel3
+- 2026-12-08 18:24 PST ALERT [FLEET-OPS-R -> COORD] lane quota: S81-DISPATCH on epyc7 wrote 45 GB in the last window (quota 150 GB/lane/6 h or 30 GB/1 h burst; alert only, nothing stopped); owner please prune or confirm
