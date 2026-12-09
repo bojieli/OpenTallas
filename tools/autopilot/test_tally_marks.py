@@ -221,3 +221,8 @@ def test_an_outline_that_is_not_the_slot_is_refused(tmp_path):                  
     assert T.outline_verdict(o, "KV", "hgi_v1", "d" * 64, [1494.72, 1520.64]) == ""
     rows = M.apply([row("leaf__t3", die="S81", odb_sha256=A)], tmp_path)
     assert rows[0]["stage1"] == "no" and rows[0]["blocker"].startswith("OUTLINE MISMATCH")
+
+
+def test_a_die_lane_keepout_finding_marks_the_database(tmp_path):                     # COORD 12-08: HEAD hd_tile
+    (tmp_path / "DIE-KEEPOUT-EXTRA.tsv").write_text("%s\thd_tile\tblock metal in reserved die clock spots\n" % A)
+    assert M.keepout(tmp_path) == {A: "block metal in reserved die clock spots"}

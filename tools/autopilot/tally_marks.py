@@ -117,8 +117,8 @@ def slot_fit(lanes):
 
 def keepout(lanes):
     """-> {db sha256: state} (STACK-TOOLS list; clean rows mark nothing)"""
-    return {f[0]: f[2] for f in _lines(Path(lanes) / "evidence" / "LAYERS2" / "DIE-KEEPOUT-VIOLATED.tsv")
-            if len(f) >= 3 and len(f[0]) == 64 and f[2].strip() != "clean"}
+    return {f[0]: f[2] for p in (Path(lanes) / "evidence" / "LAYERS2" / "DIE-KEEPOUT-VIOLATED.tsv", Path(lanes) / "DIE-KEEPOUT-EXTRA.tsv")
+            for f in _lines(p) if len(f) >= 3 and len(f[0]) == 64 and f[2].strip() != "clean"}
 
 
 def unit_verdicts(lanes):
