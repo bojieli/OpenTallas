@@ -110234,3 +110234,4 @@ FAILED [AUTOPILOT fdb13c0700a7] 2026-12-08 22:51:42 PST AUTOPILOT -> KIT-WAVE-3:
   NO-PROGRESS intel3 cbn_q01__clab6e67f2__bedb9975 static stage 10.8 h job 10.8 h: no new meaningful log line for 10.8 h; last: MDRC_RECORD STATIC {"design": "cbn_q01__clab6e67f2", "why": null}
   NO-PROGRESS intel3 cbf_q00__cl1b5a6458__61d58a29 static stage 10.8 h job 10.8 h: no new meaningful log line for 10.8 h; last: MDRC_RECORD STATIC {"design": "cbf_q00__cl1b5a6458", "why": null}
 - 2026-12-08 22:52 PST [PLACE-S81-LEAF watch] a37-court[3_3_place_gp.log  ] a37-court14[3_3_place_gp.log  ] b57-growN[prep  PSL_KIT_RC 0 IO_FAIL run-item-place 1 ot_s81sl_leaf__t57   ] d56-court[3_3_place_gp.log  ] LIVE
+- 2026-12-08 22:52 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc10: rt/current 4d2b6745c326 != hub cd33e3a2884a ; epyc13: rt/current 4d2b6745c326 != hub cd33e3a2884a ; epyc8: rt/current 4d2b6745c326 != hub cd33e3a2884a ; intel3: rt/current 4d2b6745c326 != hub cd33e3a2884a
