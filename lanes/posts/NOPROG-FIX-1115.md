@@ -2709,3 +2709,7 @@
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t1 4_1_cts stage 15.6 h job 21.8 h: no new meaningful log line for 11.8 h; last: STAGE1-FAST skip tap_balance.tcl t=1796763954
   NO-PROGRESS intel3 cbn_q01__cld9ff4c40__207cb033 static stage 12.8 h job 12.8 h: no new meaningful log line for 12.8 h; last: MDRC_RECORD STATIC {"design": "cbn_q01__cld9ff4c40", "why": null}
   NO-PROGRESS intel3 cbn_q11__cl49ae4555__9d13c03e static stage 12.8 h job 12.8 h: no new meaningful log line for 12.8 h; last: MDRC_RECORD STATIC {"design": "cbn_q11__cl49ae4555", "why": null}
+- 2026-12-09 01:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-09 01:52 PST: 235 running jobs, PROGRESSING 188, PLATEAU 3, SLOW 20, NO-PROGRESS 3, PAUSED 21 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs_w__t1 4_1_cts stage 20.6 h job 26.0 h: no new meaningful log line for 10.6 h; last: STAGE1-FAST skip tap_balance.tcl t=1796771713
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t1 4_1_cts stage 16.6 h job 22.8 h: no new meaningful log line for 12.8 h; last: STAGE1-FAST skip tap_balance.tcl t=1796763954
+  NO-PROGRESS intel3 cbn_q01__cld9ff4c40__207cb033 static stage 13.8 h job 13.8 h: no new meaningful log line for 13.8 h; last: MDRC_RECORD STATIC {"design": "cbn_q01__cld9ff4c40", "why": null}
