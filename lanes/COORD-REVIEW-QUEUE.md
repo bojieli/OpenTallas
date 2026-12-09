@@ -109720,3 +109720,4 @@ FAILED [AUTOPILOT beb6a9f66e2a] 2026-12-08 21:01:14 PST AUTOPILOT -> KIT-WAVE-3:
 - t3rs_w518 (intel3): ALIVE, dpkit-...t3_rs-2470270, in 3_4 resize. t3rs_w777 (epyc9): ALIVE, dpkit-...t3_rs-65572, in 3_4 resize.
 - Quick comparison GRT: slot-arm baseline (epyc7) alive at iteration 7/10; the one on t2att_B global placement ended with GRT-0228 (unlegalized database, edge usage overflow): no number, not rerun (the kit GRT of B is running).
 - Hosts: epyc7 / epyc8 / epyc9 are HELD for new jobs and intel2 admits 0, so all three relaunches queue on intel3 (admits 26 GB now). Followers restarted with the new host table.
+- 2026-12-08 21:11 PST ALERT NO-PROGRESS qwen_kvsys: 5 eligible rows, 0 KIT-WAVE LAUNCH for 356 min (last 15:14) and 0 private-spec launches for 60 min (last 03:22 ot-run KV-DISPATCH kv3_hub_Eo); 83 hold(s): 5 without eta, 59 overdue, next eta 12-09 06:00; NO-LAUNCH x22
