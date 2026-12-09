@@ -2,7 +2,6 @@
 HEAD	hd_lep0N	13-layer rebuild in global route (two arms); then stage-2 timing	HEAD-BLOCK then SIGN-QC-HEAD	stage 1 not before 12-09
 HEAD	hd_lep0N_w	stage 2: baseline TT -52.03, hold -16.38 (4); trim2 worse (-52.05, 16 ends); 3-site clock candidate routing	AUTO-CLOSE2	none
 HEAD	hd_mesh_e	timing of die-used c3b3: its kit is gone; test saved kit of record 369edf00cb for equivalence	SIGN-QC-HEAD	kit test 12-08 evening
-HEAD	hd_spn	stage 2: hold -9.31 (17); incremental route still fails	AUTO-CLOSE2	none
 HEAD	hd_tile	stage 1 routed af7d64cb7bea (DRT0, short0, PG); stage 2 queued on epyc9	SIGN-QC-HEAD	after a stage-2 slot
 QC	cbf_q00_s2	in-plan rebuild (launch unconfirmed)	QC-PLACE	none
 QC	cbf_q01	record held (macro unpowered, empty logic in merged DRC); replaced by cbf_q01_s2 path	QC-PLACE	none
