@@ -47417,7 +47417,7 @@
     "qwen_compute_native59_1125013549"
    ],
    "enabled": true,
-   "event": "qwen_compute_qc_r002t_1205",
+   "event": "qwen_compute_qc_r002t_cland23_1209",
    "coord_enable": "COORD 00:43 + 01:0x ruling (1) to KIT-WAVE-12: QC on at the collector-fix merge 5346b95c915 (claude/die-qc-58-coll-1031@00452027cbe, strict bind 0)",
    "gate": {
     "g0c": "PASS",
@@ -47425,13 +47425,13 @@
     "clock": "PASS",
     "evidence": "DIE-QC-58 00:35/00:36: G0C PASS 0 err (die-qc-58/g0c_base); strict bind errors 0 unbound 0 (die-qc-58/bindC; KIT-WAVE-12 smoke intel1 kit-wave-12/smoke_qc on wt/kit-wave-12-qc @5346b95c915: 377 partitions, 1921 crossings, errors 0 unbound 0 CHECKED); clock = 12.25 die gate BLOCKED(kits) only (contracts 0, TT +156.79, CA 0; DIE-QC-57 staA2d) -> PASS for types per the structural reading (DIE-QC-58 00:36) | CODEX canonical read-only bind profile3_pad:377parts119types,0errors/undriven/unbound,201closedfiles. This source update does not assert a new physical clock PASS; exact SU/CB and cap holds retained. | QC1131 d90 strict119types0errors and201closedfiles; source/recipe matching pre-D13, metadata Q4 hints included. No new die-clock/current START freeze receipt claimed; existing physical/view holds unchanged. | QC4 existing-source release: explicit cached strictRC0 2026-11-07 01:31:36,119types377parts1921crossings790393bits0errors. Planv4 d6f2098a5d1a/asbuilt131abb5d4c5b, source compoundbase02909+overlayee1/tree661bf2. No new die timing claim."
    },
-   "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002t.json",
+   "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002t.json",
    "gen_host": "epyc8",
-   "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205",
+   "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209",
    "src_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
    "kit_rtl": {
     "mode": "bind",
-    "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+    "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
     "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_bind_1206014226",
     "note": "QC-PUB r002t (plan 7180415f8a94) full-die strict bind of gate r002t re-homed and sealed.",
     "note_codex_qc4": "Exact cached-asbuilt strict bind replay --strict RC0 01:31:36 PST,377parts119types1921crossings790393bits,n_errors0/unbound0/undriven0; no verify/elab rerun. Fresh output /srv/opentallas-scratch2/claude/codex-watch-qc-1107/bind_strict. Compound private assembly base main0290971a0fd + approved overlayee1cea45f143; resulting tree661bf2ad9c. Branch pin identifies approved event, not entire assembly. Type/module AUTO-RESIGN holds enforce uncredited status until integration/current-tag re-sign/source qualification.",
@@ -48344,8 +48344,10 @@
     "slw_su_c__cl92142dac@5": "SAME-INPUTS: FLEET 12-07: preflight hook_sources grt_pg_replay.tcl not staged; tool fix 1864f068140 is on main"
    },
    "gen_hosts": [
+    "epyc8",
     "epyc10",
-    "epyc13"
+    "epyc14",
+    "intel3"
    ],
    "gen_hosts_note": "KW-FIX-4 14:5x (COORD 14:2x INFRA class 2): epyc4 dropped from gen_hosts. epyc4 holds an ot-run SPILL marker at this lane root (/srv/opentallas-scratch2/claude/<lane>/.ot-run-spill-copy, written by localhost spills 07:17-08:47), so ot-run probe() treats every --dir under it as a stale copy and reports \"no <dir>\" (NODIR), although mkdir made the attempt dir. The marker is ot-run data-safety and is left in place. | KW-FIX-4 08:5x (COORD 08:45 restage intel2 waiters to epyc4): src/plan/kit_rtl/bind inputs staged to epyc4 at the same paths (git worktree same sha + sparse set + working-file overlay; dirty counts equal); new attempts and unstarted waiters go to the host with the most ot-run admits (kit_wave gen_hosts / restage_waiters, cd3296d2054)",
    "hosts": [
@@ -49675,12 +49677,22 @@
     ],
     "sle_cland_w120_s_s3": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w120_s_s3",
+      "job": "COUNTED sle_cland_w120_s_s3 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w120_s_s3/kits/sle_cland_w120_s_s3_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w120_s_s3",
       "job": "COUNTED sle_cland_w120_s_s3 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w120_s_s3/kits/sle_cland_w120_s_s3_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
      }
     ],
     "sle_cland_w257_e_s6": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w257_e_s6",
+      "job": "COUNTED sle_cland_w257_e_s6 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w257_e_s6/kits/sle_cland_w257_e_s6_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
      {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w257_e_s6",
@@ -49689,12 +49701,22 @@
     ],
     "sle_cland_w269_w_s6": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w269_w_s6",
+      "job": "COUNTED sle_cland_w269_w_s6 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w269_w_s6/kits/sle_cland_w269_w_s6_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w269_w_s6",
       "job": "COUNTED sle_cland_w269_w_s6 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w269_w_s6/kits/sle_cland_w269_w_s6_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
      }
     ],
     "sle_cland_w457_s_s9": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w457_s_s9",
+      "job": "COUNTED sle_cland_w457_s_s9 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w457_s_s9/kits/sle_cland_w457_s_s9_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
      {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w457_s_s9",
@@ -49703,12 +49725,22 @@
     ],
     "sle_cland_w517_n_s10_2": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w517_n_s10_2",
+      "job": "COUNTED sle_cland_w517_n_s10_2 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w517_n_s10_2/kits/sle_cland_w517_n_s10_2_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w517_n_s10_2",
       "job": "COUNTED sle_cland_w517_n_s10_2 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w517_n_s10_2/kits/sle_cland_w517_n_s10_2_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
      }
     ],
     "sle_cland_w94_s_s3": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w94_s_s3",
+      "job": "COUNTED sle_cland_w94_s_s3 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w94_s_s3/kits/sle_cland_w94_s_s3_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
      {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w94_s_s3",
@@ -49717,12 +49749,22 @@
     ],
     "sta_cland_w1081_e_s18": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w1081_e_s18",
+      "job": "COUNTED sta_cland_w1081_e_s18 epyc2:/srv/opentallas-scratch2/claude/tl-qcstav2/rk/sta_cland_w1081_e_s18/kits/sta_cland_w1081_e_s18_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "intel2",
       "dir": "/home/ubuntu/.local/state/ot-restore/qc-r002t-closed-1206/sta_cland_w1081_e_s18",
       "job": "COUNTED sta_cland_w1081_e_s18 epyc2:/srv/opentallas-scratch2/claude/tl-qcstav2/rk/sta_cland_w1081_e_s18/kits/sta_cland_w1081_e_s18_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
      }
     ],
     "sta_cland_w259_s_s6": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w259_s_s6",
+      "job": "COUNTED sta_cland_w259_s_s6 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sta_cland_w259_s_s6/kits/sta_cland_w259_s_s6_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
      {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w259_s_s6",
@@ -49731,12 +49773,22 @@
     ],
     "sta_cland_w515_s_s10": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w515_s_s10",
+      "job": "COUNTED sta_cland_w515_s_s10 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sta_cland_w515_s_s10/kits/sta_cland_w515_s_s10_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w515_s_s10",
       "job": "COUNTED sta_cland_w515_s_s10 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sta_cland_w515_s_s10/kits/sta_cland_w515_s_s10_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
      }
     ],
     "sta_cland_w515_s_s10_2": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w515_s_s10_2",
+      "job": "COUNTED sta_cland_w515_s_s10_2 epyc2:/srv/opentallas-scratch2/claude/tl-qcstav2/rk/sta_cland_w515_s_s10_2/kits/sta_cland_w515_s_s10_2_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
      {
       "host": "intel2",
       "dir": "/home/ubuntu/.local/state/ot-restore/qc-r002t-closed-1206/sta_cland_w515_s_s10_2",
@@ -49745,12 +49797,22 @@
     ],
     "sta_cland_w515_s_s10_3": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w515_s_s10_3",
+      "job": "COUNTED sta_cland_w515_s_s10_3 epyc2:/srv/opentallas-scratch2/claude/tl-qcstav2/rk/sta_cland_w515_s_s10_3/kits/sta_cland_w515_s_s10_3_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "intel2",
       "dir": "/home/ubuntu/.local/state/ot-restore/qc-r002t-closed-1206/sta_cland_w515_s_s10_3",
       "job": "COUNTED sta_cland_w515_s_s10_3 epyc2:/srv/opentallas-scratch2/claude/tl-qcstav2/rk/sta_cland_w515_s_s10_3/kits/sta_cland_w515_s_s10_3_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
      }
     ],
     "sta_cland_w537_s_s10": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w537_s_s10",
+      "job": "COUNTED sta_cland_w537_s_s10 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sta_cland_w537_s_s10/kits/sta_cland_w537_s_s10_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
      {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w537_s_s10",
@@ -49759,12 +49821,22 @@
     ],
     "sta_cland_w537_s_s10_1": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w537_s_s10_1",
+      "job": "COUNTED sta_cland_w537_s_s10_1 epyc2:/srv/opentallas-scratch2/claude/tl-qcstav2/rk/sta_cland_w537_s_s10_1/kits/sta_cland_w537_s_s10_1_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "intel2",
       "dir": "/home/ubuntu/.local/state/ot-restore/qc-r002t-closed-1206/sta_cland_w537_s_s10_1",
       "job": "COUNTED sta_cland_w537_s_s10_1 epyc2:/srv/opentallas-scratch2/claude/tl-qcstav2/rk/sta_cland_w537_s_s10_1/kits/sta_cland_w537_s_s10_1_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
      }
     ],
     "sta_cland_w632_e_s11": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w632_e_s11",
+      "job": "COUNTED sta_cland_w632_e_s11 epyc2:/srv/opentallas-scratch2/claude/tl-qcstav2/rk/sta_cland_w632_e_s11/kits/sta_cland_w632_e_s11_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
      {
       "host": "intel2",
       "dir": "/home/ubuntu/.local/state/ot-restore/qc-r002t-closed-1206/sta_cland_w632_e_s11",
@@ -49773,12 +49845,22 @@
     ],
     "sle_cland_w457_e_s9": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w457_e_s9",
+      "job": "COUNTED sle_cland_w457_e_s9 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w457_e_s9/kits/sle_cland_w457_e_s9_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w457_e_s9",
       "job": "COUNTED sle_cland_w457_e_s9 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w457_e_s9/kits/sle_cland_w457_e_s9_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
      }
     ],
     "sle_cland_w517_n_s10": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w517_n_s10",
+      "job": "COUNTED sle_cland_w517_n_s10 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w517_n_s10/kits/sle_cland_w517_n_s10_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
      {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w517_n_s10",
@@ -49787,12 +49869,22 @@
     ],
     "sle_cland_w537_e_s10": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w537_e_s10",
+      "job": "COUNTED sle_cland_w537_e_s10 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w537_e_s10/kits/sle_cland_w537_e_s10_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w537_e_s10",
       "job": "COUNTED sle_cland_w537_e_s10 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w537_e_s10/kits/sle_cland_w537_e_s10_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
      }
     ],
     "sle_cland_w537_s_s10": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w537_s_s10",
+      "job": "COUNTED sle_cland_w537_s_s10 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w537_s_s10/kits/sle_cland_w537_s_s10_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
      {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w537_s_s10",
@@ -49801,12 +49893,22 @@
     ],
     "sle_cland_w537_w_s10": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w537_w_s10",
+      "job": "COUNTED sle_cland_w537_w_s10 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w537_w_s10/kits/sle_cland_w537_w_s10_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w537_w_s10",
       "job": "COUNTED sle_cland_w537_w_s10 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w537_w_s10/kits/sle_cland_w537_w_s10_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
      }
     ],
     "sle_cland_w653_w_s12": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w653_w_s12",
+      "job": "COUNTED sle_cland_w653_w_s12 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w653_w_s12/kits/sle_cland_w653_w_s12_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
      {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w653_w_s12",
@@ -49815,6 +49917,11 @@
     ],
     "sta_cland_w1574_e_s26": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w1574_e_s26",
+      "job": "COUNTED sta_cland_w1574_e_s26 epyc2:/srv/opentallas-scratch2/claude/tl-qcstav2/rk/sta_cland_w1574_e_s26/kits/sta_cland_w1574_e_s26_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "intel2",
       "dir": "/home/ubuntu/.local/state/ot-restore/qc-r002t-closed-1206/sta_cland_w1574_e_s26",
       "job": "COUNTED sta_cland_w1574_e_s26 epyc2:/srv/opentallas-scratch2/claude/tl-qcstav2/rk/sta_cland_w1574_e_s26/kits/sta_cland_w1574_e_s26_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
@@ -49822,12 +49929,22 @@
     ],
     "sta_cland_w515_s_s10_1": [
      {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w515_s_s10_1",
+      "job": "COUNTED sta_cland_w515_s_s10_1 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sta_cland_w515_s_s10_1/kits/sta_cland_w515_s_s10_1_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
+     {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sta_cland_w515_s_s10_1",
       "job": "COUNTED sta_cland_w515_s_s10_1 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sta_cland_w515_s_s10_1/kits/sta_cland_w515_s_s10_1_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
      }
     ],
     "sle_cland_w2104_s_s34": [
+     {
+      "host": "epyc8",
+      "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_cland23_1209/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w2104_s_s34",
+      "job": "COUNTED sle_cland_w2104_s_s34 epyc10:/srv/opentallas-scratch2/claude/die-qc-103/rk2/sle_cland_w2104_s_s34/kits/sle_cland_w2104_s_s34_synth0/signoff/signoff.json (KW-FIX-32 export_view; QC-CORES hand-built, registered by KIT-OPS-3)"
+     },
      {
       "host": "epyc10",
       "dir": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qcviews_1111/views_n4/sle_cland_w2104_s_s34",
@@ -56214,7 +56331,8 @@
     "qwen_compute_qc_r002p_1204",
     "qwen_compute_qc_r002q_1205",
     "qwen_compute_qc_r002r_1205",
-    "qwen_compute_qc_r002t_1205"
+    "qwen_compute_qc_r002t_1205",
+    "qwen_compute_qc_r002t_cland23_1209"
    ],
    "hold_items_lifted_kitops3_qcs29": {
     "sle_sc_v3": "WAIT DIE-QC-97 core-west plan event, COORD 21:3x: 21:29 relaunch at the old core position (GRT overflow 151,554 in a 19 um channel). Revert: delete this key.",
@@ -57972,7 +58090,7 @@
     "s29q103S4Q9N1B",
     "s29q103S4Q9N3"
    ],
-   "src_manifest_hash": "dc7967a4df93680b4f652963dd55b74bae6290c44eede2406425ad891eb7862e",
+   "src_manifest_hash": "1e7174c83d5ac6e4f3654da3b25d3e7c180d5c24069537001b911ee7a802365f",
    "tools_sha": "current",
    "only_items_prev_qcpin": [
     "cbf_q01",
@@ -58228,9 +58346,10 @@
     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002n_1203",
     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002o_1204",
     "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002p_1204",
-    "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002q_1205"
+    "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002q_1205",
+    "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002r_1205"
    ],
-   "rollback_tree": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002r_1205",
+   "rollback_tree": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205",
    "prev_gen_hosts_derive": [
     "epyc8",
     "epyc9",
@@ -58239,7 +58358,7 @@
    ],
    "tools_refresh": false,
    "plan_event": "qc_c9_integrated_1126",
-   "pilot_item": "sle_st_a_v2__pv4242de79",
+   "pilot_item": "slw_st_a_v1__clb036e152",
    "event_lineage": [
     "S4q6d",
     "s29q103S4Q6D",
@@ -58281,7 +58400,8 @@
     "qwen_compute_qc_r002o_1204",
     "qwen_compute_qc_r002p_1204",
     "qwen_compute_qc_r002q_1205",
-    "qwen_compute_qc_r002r_1205"
+    "qwen_compute_qc_r002r_1205",
+    "qwen_compute_qc_r002t_1205"
    ],
    "breaker_fix": "QC-TYPES-R3 11-18: OWNER r703 removed all class breakers (stops_off not in code yet): probe window reopened for every open class of this die, COORD 11-18; rt_tools: TOOLS-DECOUPLE aed901b rt mirror",
    "note_only_items_qcplanr3_1118": "11-18 07:1x QC-PLAN-R3: + sle_st_a_v2__pv30dda31f__pv88773f93,sle_st_a_v2__pv30dda31f__pvd2ec7769,slw_st_b_v2__pva66d0f22__pv3d7bec84,slw_st_b_v2__pva66d0f22__pvb80e2003,sle_ctl__cl503337ff__padE0,sle_ctl__cl503337ff__padE4,sle_ctl__cl67434795__padW5 (N3 plan split children; parents in only_items are pre-split names, never selected)",
@@ -58355,6 +58475,37 @@
     "slw_su_c__cl92142dac@5:fix=1864f068140"
    ],
    "bound_trees": [
+    {
+     "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205",
+     "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002t.json",
+     "plan_sha256": "7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130",
+     "src_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
+     "queue_src": "main@eb1e73448bd042684261a13c50cd0fb5ce21a513",
+     "src_manifest_hash": "dc7967a4df93680b4f652963dd55b74bae6290c44eede2406425ad891eb7862e",
+     "kit_rtl": {
+      "mode": "bind",
+      "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
+      "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002t_1205_bind_1206014226"
+     },
+     "event": "qwen_compute_qc_r002t_1205",
+     "gen_env": {
+      "OT_PLACE_MAX_FANOUT": "64",
+      "OT_GRT_NONPORT_HOLD": "0",
+      "OT_CORE_TAP_REACH_UM": "0",
+      "OT_PREGRT_FF_HOLD_AUTO": "-1",
+      "OT_MAX_BUFFER_PERCENT": "100",
+      "OT_GRT_POST_MAX_S": "0",
+      "OT_HOLD_STOP_PS": "-1000000",
+      "OT_GRT_ALLOW_CONGESTION": "1",
+      "OT_PG_DIE_PHASE": "1",
+      "OT_PGCAP": "1",
+      "OT_PG_TRACK_TRUTH": "1",
+      "OT_PG_PIN_CHECK": "1",
+      "OT_GPL_SPARSE_UTIL": "0.10",
+      "OT_POSTPLACE_SETUP_STOP": "0",
+      "OT_POSTCTS_SETUP_STOP_PS": "off"
+     }
+    },
     {
      "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002r_1205",
      "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002r_1205/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002r.json",
@@ -58441,41 +58592,12 @@
       "OT_PG_PIN_CHECK": "1",
       "OT_GPL_SPARSE_UTIL": "0.10"
      }
-    },
-    {
-     "src": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002o_1204",
-     "plan": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002o_1204/physical/die_plan/qwen_compute/plan_of_record/plan_roll_qwen_compute_r002o.json",
-     "plan_sha256": "86048845508b44ed0b946dbb0e0bbfa540b5609369e71fb1f086e41a1539eea4",
-     "src_sha": "eb1e73448bd042684261a13c50cd0fb5ce21a513",
-     "queue_src": "main@eb1e73448bd042684261a13c50cd0fb5ce21a513",
-     "src_manifest_hash": "846d9b6597e5da9bd35cdd492376a7aed2d6e6db29b89cd0e6bc788fea01922e",
-     "kit_rtl": {
-      "mode": "bind",
-      "asbuilt": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002o_1204/physical/die_plan/qwen_compute/qc_start_1106/runtime/asbuilt_c1p_1125.json",
-      "bind_out": "/srv/opentallas-scratch2/claude/kw45/snap_qwen_compute/qwen_compute_qc_r002o_1204_bind_1204043839"
-     },
-     "event": "qwen_compute_qc_r002o_1204",
-     "gen_env": {
-      "OT_PLACE_MAX_FANOUT": "64",
-      "OT_GRT_NONPORT_HOLD": "0",
-      "OT_CORE_TAP_REACH_UM": "0",
-      "OT_PREGRT_FF_HOLD_AUTO": "-1",
-      "OT_MAX_BUFFER_PERCENT": "100",
-      "OT_GRT_POST_MAX_S": "0",
-      "OT_HOLD_STOP_PS": "-1000000",
-      "OT_GRT_ALLOW_CONGESTION": "1",
-      "OT_PG_DIE_PHASE": "1",
-      "OT_PGCAP": "1",
-      "OT_PG_TRACK_TRUTH": "1",
-      "OT_PG_PIN_CHECK": "1",
-      "OT_GPL_SPARSE_UTIL": "0.10"
-     }
     }
    ],
    "review_before_route": {
-    "event": "qwen_compute_qc_r002t_1205",
+    "event": "qwen_compute_qc_r002t_cland23_1209",
     "all_items": true,
-    "required": false,
+    "required": true,
     "wait_plan_visual": {
      "note": "r002t: no visual wait (owner 12-01 QC manual review off)",
      "items": []
@@ -78089,5 +78211,7 @@
  },
  "note_retired_hosts_hostretire_1205": "HOST-ARCHIVE 2026-12-05 (COORD order): epyc2 (dear-crayfish) and intel1 (key-cardinal) removed from every active hosts/place_prefer/gen_hosts/*_base list; host_drain entries kept; history *_prev_* keys left. Backup kit_wave.json.bak-hostretire-1205-20261205-042640",
  "resign_defer": true,
- "derive_exclude_hosts": ["epyc13"]
+ "derive_exclude_hosts": [
+  "epyc13"
+ ]
 }
