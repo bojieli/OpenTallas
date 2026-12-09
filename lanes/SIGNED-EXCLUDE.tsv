@@ -28,3 +28,4 @@ S81	slice_station__t43	DIE-S81-KV 12-08: counted layout does not fit the die pla
 S81	slice_station__t36	DIE-S81-KV 12-08: counted layout does not fit the die plan, no fitting record; delete when one signs
 KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	DIE-S81-KV 12-08: counted database 55128e5efb7b has 68 pins off this slot's table; fitting database 2818b490504c has no checked record yet; delete when it has
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	DIE-S81-KV 12-08: fR180 slot, counted database ceda73b2ce30 does not fit in any orientation; KV-AREA rebuilds
+QC	qfd_dv_s5_ctl_repair4_leaf	CORE-DEFINES2 12-08: database d4eea4539479 NOT EQUIVALENT (input pin registers the parent RTL lacks, 1494 compare points differ, no declared latency)
