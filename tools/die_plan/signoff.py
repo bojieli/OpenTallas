@@ -1444,23 +1444,37 @@ exit
 
 
 def ft_char_tcl(decl, env=None):
-    """12.2a1 declared ft arcs (COORD 10-26 12:55): characterise each port-to-port arc for the kit interface model
-    under the kit IO environment, AFTER every constrained check of the session (it changes none of them)."""
+    """Characterise the declared die-timed arcs after the core timing checks.
+
+    Use the path-point delta in display units (ps). A downstream arrival alone
+    can include hundreds of ps of source clock or input latency.
+    """
     env = env or dict(driving_cell="BUFx4_ASAP7_75t_R", load_ff=2.0)
-    L = ["# ---- 12.2a1 declared ft arcs: interface-model characterisation (after all checks) ----"]
-    for a in decl["arcs"]:
-        L += [f"set_driving_cell -lib_cell {env['driving_cell']} -pin Y [get_ports {{{a['source']}}}]",
-              f"set_load {float(env['load_ff']):g} [get_ports {{{a['sink']}}}]"]
-    for a in decl["arcs"]:
-        s_, d_ = a["source"], a["sink"]
-        L.append(f"foreach so_ft_w {{min max}} {{ set so_ft_p [find_timing_paths -unconstrained -path_delay $so_ft_w "
-                 f"-from [get_ports {{{s_}}}] -to [get_ports {{{d_}}}]]; set so_ft_v($so_ft_w) [expr {{[llength $so_ft_p] "
-                 f"? [format %.2f [get_property [lindex [get_property [lindex $so_ft_p 0] points] end] arrival]] : \"NA\"}}] }}")
-        # (QC-SU-F4D: OpenSTA path ENDS have no "arrival" / "data_arrival_time" property -> the F4A rp1 session stopped
-        # here and every corner check read NOT RUN.  The last path POINT carries arrival, already in display units (ps),
-        # so no so_ps re-conversion; probed on the F4A rp1 6_final: ft_ck_i->ft_ck_o min 21.20 / max 24.12 ps.)
-        L.append(f"puts \"SO_FT_ARC {_tq(s_)} {_tq(d_)} $so_ft_v(min) $so_ft_v(max)\"")
-    return "\n".join(L) + "\n"
+    lines = ["# ---- 12.2a1 declared ft arcs: physical interface-model delays ----"]
+    for arc in decl["arcs"]:
+        source, sink = arc["source"], arc["sink"]
+        lines += [
+            f"set so_ft_source [get_ports {{{source}}}]",
+            f"set so_ft_sink [get_ports {{{sink}}}]",
+            f"set_driving_cell -lib_cell {env['driving_cell']} -pin Y $so_ft_source",
+            f"set_load {float(env['load_ff']):g} $so_ft_sink",
+            "foreach so_ft_mode {min max} {",
+            "  set so_ft_paths [find_timing_paths -unconstrained -path_delay $so_ft_mode"
+            " -from $so_ft_source -to $so_ft_sink -group_path_count 2 -endpoint_path_count 2]",
+            "  set so_ft_delays {}",
+            "  foreach so_ft_path $so_ft_paths {",
+            "    set so_ft_points [get_property $so_ft_path points]",
+            "    set so_ft_launch [get_property [lindex $so_ft_points 0] arrival]",
+            "    set so_ft_capture [get_property [lindex $so_ft_points end] arrival]",
+            "    lappend so_ft_delays [expr {$so_ft_capture - $so_ft_launch}]",
+            "  }",
+            "  set so_ft_sorted [lsort -real $so_ft_delays]",
+            '  set so_ft_index [expr {$so_ft_mode eq "min" ? 0 : "end"}]',
+            '  set so_ft_v($so_ft_mode) [expr {[llength $so_ft_sorted] ? [format %.3f [lindex $so_ft_sorted $so_ft_index]] : "NA"}]',
+            "}",
+            f'puts "SO_FT_ARC {_tq(source)} {_tq(sink)} $so_ft_v(min) $so_ft_v(max)"',
+        ]
+    return "\n".join(lines) + "\n"
 
 
 def ft_parse(text):
