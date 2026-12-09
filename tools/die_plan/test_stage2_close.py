@@ -891,3 +891,8 @@ def test_unmeasured_record_never_closes(tmp_path):
     assert "incomplete" in S2.measurement_gap(tmp_path)
     (tmp_path / "signoff.json").write_text(json.dumps({"short_scan": {"verdict": "PASS"}, "internal_hold": {"complete": True}}))
     assert S2.measurement_gap(tmp_path) == ""
+
+
+def test_route_script_blocks_spots_only_for_its_own_route():
+    tcl = (HERE / "post_route_drv" / "hold_eco_internal_route.tcl").read_text()
+    assert tcl.index("dbObstruction_create") < tcl.index("global_route -guide_file") < tcl.index("dbObstruction_destroy") < tcl.index("write_db $out/hei_routed.odb")

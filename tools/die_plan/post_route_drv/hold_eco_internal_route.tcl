@@ -95,12 +95,30 @@ if {$pg ne "" && [file exists $pg/pg_track_truth.tcl] && [file exists $pg/pg_pai
   source $pg/pg_track_truth.tcl; ot_pgtt_add
   source $pg/pg_pair_cap.tcl; ot_pgcap_add
 }
+# OT_HEI_BLOCK_TSV (AUTO-CLOSE2 12-08): "x0 y0 x1 y1" um rows (reserved die spots / bays) + OT_HEI_BLOCK_LAYERS: routing obstructions for this route
+# only, destroyed again before the routed database is written (the selected nets then avoid the spots; kept wires are untouched)
+set hei_blocks {}
+if {[info exists ::env(OT_HEI_BLOCK_TSV)] && [file exists $::env(OT_HEI_BLOCK_TSV)]} {
+  set hei_bl [expr {[info exists ::env(OT_HEI_BLOCK_LAYERS)] ? $::env(OT_HEI_BLOCK_LAYERS) : "M9"}]
+  set hei_dbu [$blk getDbUnitsPerMicron]
+  set fh [open $::env(OT_HEI_BLOCK_TSV) r]
+  foreach ln [split [read $fh] \n] {
+    if {![regexp {^\s*-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+} $ln]} continue
+    lassign $ln bx0 by0 bx1 by1
+    foreach bl $hei_bl {
+      lappend hei_blocks [odb::dbObstruction_create $blk [[ord::get_db_tech] findLayer $bl] [expr {int(round($bx0 * $hei_dbu))}] [expr {int(round($by0 * $hei_dbu))}] [expr {int(round($bx1 * $hei_dbu))}] [expr {int(round($by1 * $hei_dbu))}]]
+    }
+  }
+  close $fh
+  puts "OT_HEI_ROUTE blocked [llength $hei_blocks] spot rect(s) on $hei_bl for this route"
+}
 dict for {name net} $selected { grt::add_net_to_route $net }
 pin_access
 global_route -guide_file $out/route.guide -congestion_report_file $out/grt_congestion.rpt -congestion_iterations 30 -verbose
 if {[llength [info commands ot_pgtt_remove]]} { ot_pgtt_remove }
 write_db $out/hei_grt.odb
 ot_eco_detailed_route -output_drc $out/hei_drc.rpt -output_maze $out/hei_maze.log -verbose 1
+foreach hei_o $hei_blocks { odb::dbObstruction_destroy $hei_o }
 write_db $out/hei_routed.odb
 puts "OT_HEI_ROUTE_DONE nets [dict size $selected]"
 exit
