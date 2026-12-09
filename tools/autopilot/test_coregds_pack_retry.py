@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 HERE = Path(__file__).resolve().parent
 for p in (HERE, HERE.parent / "die_plan", HERE.parent / "fleet"):
@@ -16,15 +17,18 @@ import merged_gds_drc as M  # noqa: E402
 def unit(tmp, element="qkd_ahub", sha="a" * 64):
     d = Path(tmp) / element
     d.mkdir(parents=True, exist_ok=True)
+    (d / "6_final.def").write_text(f"VERSION 5.8 ;\nDESIGN {element} ;\nEND DESIGN\n")
     rec = {"generated": "2026-12-01T00:00:00", "corners": {"tt": {"macro_libs": ["ot_core_x_tt.lib"]}}}
     return dict(die="d", element=element, odb_sha=sha, record="r" * 64, dir=str(d), where="-", signoff=rec)
 
 
 class Retry(unittest.TestCase):
     def test_unverifiable_retries_only_with_new_candidate(self):
-        with tempfile.TemporaryDirectory() as t:
-            Q.STATE = Path(t) / "state"
-            Q.CORE_STORE = Path(t) / "store"
+        with (
+            tempfile.TemporaryDirectory() as t,
+            patch.object(Q, "STATE", Path(t) / "state"),
+            patch.object(Q, "CORE_STORE", Path(t) / "store"),
+        ):
             u = unit(t)
             row = [u["odb_sha"], u["record"], "-", "d", "qkd_ahub", "UNVERIFIABLE", "no matching core layout for ot_core_x: regenerate", "2026-12-01"]
             self.assertEqual(Q.pending([u], [row]), [])                       # no candidate yet
