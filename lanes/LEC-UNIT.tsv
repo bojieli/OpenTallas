@@ -1,5 +1,5 @@
 # die unit verdict evidence (a measured verdict of the unit; tally_marks.py)
-S81	ot_s81_cfg7_seq	NOT-EQUIVALENT	CORE-DEFINES 12-08: die LEF+GDS database 470743d7ac3b differs on 61 compare points; counted database 9de8cd8147e5 is EQUIVALENT
+S81	ot_s81_cfg7_seq	NOT-EQUIVALENT	CORE-DEFINES 12-08: die LEF+GDS database 470743d7ac3b differs on 61 compare points; counted database 9de8cd8147e5 is EQUIVALENT	470743d7ac3b192213ff5162a7e04d67697337e2b281ec9cb54a3a1b55cb6542
 S81	dsdv_svc_sx_hrow	NOT-EQUIVALENT	CORE-DEFINES 12-08: not equivalent to the H8 parents (12 points, co-sim so_w at sid 9)
 S81	dsdv_eng_rr_h0	NOT-EQUIVALENT	CORE-DEFINES 12-08: database 6dd854b03895 lacks the RE-FORM product-sum stage of the die source (one cycle early); record 153e1e769f31
 KV	qkd_ectlk_q0	NOT-EQUIVALENT	CORE-DEFINES 12-08: database 9f7a9501a377 differs on 58 points from the die-tree column RTL, cause not identified; record 233b380f1e2a	9f7a9501a37759d0bbd12b834a2e6d2dbb9729b46fda0dec0d2d9e0eb0fa129a
@@ -26,3 +26,5 @@ QC	slw_su_l0__cl1e5219ea	UNPROVEN	contains qfd_qc_su_lane_w_l0..l3 (l3 stale, l0
 QC	slw_su_l0__cl1a1c1f8f	UNPROVEN	contains qfd_qc_su_lane_w_l0..l3 (l3 stale, l0..l2 suspect); COORD 12-08: netlists of record (11-03) built from 11-01 RTL; commit 8140ea2694e (11-08) changed su_mem9 (MEMORY_READ_EXTRA 9) and two other RTL files
 QC	sle_su_l0__cl7a55c676	UNPROVEN	contains qfd_qc_su_lane_w_l0..l3 (l3 stale, l0..l2 suspect); COORD 12-08: netlists of record (11-03) built from 11-01 RTL; commit 8140ea2694e (11-08) changed su_mem9 (MEMORY_READ_EXTRA 9) and two other RTL files
 QC	sle_su_l0__cl086d85ba	UNPROVEN	contains qfd_qc_su_lane_w_l0..l3 (l3 stale, l0..l2 suspect); COORD 12-08: netlists of record (11-03) built from 11-01 RTL; commit 8140ea2694e (11-08) changed su_mem9 (MEMORY_READ_EXTRA 9) and two other RTL files
+
+S81	ot_s81_cfg7_seq	EQUIVALENT	CORE-DEFINES 12-08: counted database 9de8cd8147e5 is EQUIVALENT to the die RTL; the mismatch belongs to the die LEF+GDS database 470743d7ac3b (R30 12-09: proof is of the counted database)	9de8cd8147e5a4ad070c5e03f74f536f90fe8bfb7ed5203fd238ef9669d32c74
