@@ -387,7 +387,7 @@ KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	yes	yes	55128e5efb7b	FITS	0	0	0
 KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	yes	yes	55128e5efb7b	PIN-MOVED	0	0	68	g_t_4_u_stk__gf_o[0],g_t_4_u_stk__kp_o[0],g_t_4_u_stk__kp_o[1],g_t_4_u_stk__kp_o[2]
 KV	kv3_head_eighth_e5	yes	yes	4df37ad00029	FITS	0	0	0	
 KV	kv3_head_eighth_e6	yes	yes	37e42e905c9d	FITS	0	0	0	
-KV	kv3_hg_v1p2	yes	no	4d924706a53d	STRAP-OR-TAP-POSITION	0	0	0	clk_c30[0] strap/tap-moved 1
+KV	kv3_hg_v1p2	yes	no	4d924706a53d	FITS	0	0	0	
 KV	kv3_hgi	yes	no	b746ee6cb299	FITS	0	0	0	
 KV	kv3_hgi_v1__cl141fc26e	yes	no	0f4e2d8f26d0	FITS	0	0	0	
 KV	kv3_hgi_v1__cl42bc8b12	yes	no	d0e1a09935f7	FITS	0	0	0	
@@ -400,14 +400,14 @@ KV	kv3_hgi_v6	yes	no	2d85ec2141bd	FITS	0	0	0
 KV	kv3_hgi_v7	yes	no	b0db5e3b0067	FITS	0	0	0	
 KV	kv3_hgi_v8	yes	no	ffb770b4c983	FITS	0	0	0	
 KV	kv3_hub_Eo	yes	no	49e6b9e631df	FITS	0	0	0	
-KV	kv3_io_cor_v1	yes	no	9f446be56cff	PIN-MOVED	0	0	5056	ft0_i[0],ft0_i[1],ft0_i[2],ft0_i[3] strap/tap-moved 336
+KV	kv3_io_cor_v1	yes	no	9f446be56cff	FITS	0	0	0	
 KV	kv3_io_ft	yes	yes	e53bf6b2a66a	FITS	0	0	0	
-KV	kv3_io_ft_v1	yes	yes	f3a50db9d7ea	CLOCK-TAP-ONLY	0	3	0	clk_t33[0],clk_t34[0],clk_t35[0],strap_ca_k_ft2_i[1] strap/tap-moved 11
+KV	kv3_io_ft_v1	yes	yes	f3a50db9d7ea	FITS	0	0	0	
 KV	kv3_phy	yes	yes	60610883b0be	FITS	0	0	0	
 KV	kv3_phy_v1	yes	yes	aedd76dfead6	FITS	0	0	0	
 KV	kv3_pv_pair	yes	yes	5361273f29fd	FITS	0	0	0	
 KV	kv3_sys_SD	yes	yes	19eca0f83f6f	FITS	0	0	0	
-KV	kv3_sys_SD_v1	yes	yes	6cc7338aae97	CLOCK-TAP-ONLY	0	8	0	clk_t11[0],clk_t12[0],clk_t13[0],clk_t14[0] strap/tap-moved 11
+KV	kv3_sys_SD_v1	yes	yes	6cc7338aae97	FITS	0	0	0	
 KV	kv3_sys_c	yes	no	f948c5ee8853	FITS	0	0	0	
 KV	kv_cland_w1045_ns_ddbeb	yes	yes	cf978a33ed95	FITS	0	0	0	
 KV	kv_cland_w1057_ew_94a44	yes	yes	3b7aecc7f260	FITS	0	0	0	
