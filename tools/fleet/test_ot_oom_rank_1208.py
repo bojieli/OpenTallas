@@ -15,7 +15,7 @@ def test_protected_classes():
 
 
 def test_young_jobs_are_not():
-    assert not R.protected(dict(die=False, stage=6, age_s=H), H)
+    assert not R.protected(dict(die=False, stage=6, age_s=H - 60), H - 60)
     assert not R.protected(dict(die=False, stage=3, age_s=3 * H), 3 * H)
     assert not R.protected(None, H)
 
@@ -27,3 +27,8 @@ def test_scripts_only_move_their_own_value():
 
 def test_young_signoff_decks_are_protected():
     assert R.protected(dict(die=False, stage=1, age_s=600, cmd="bash /srv/x/MDRC-CORES/redo_cb/cb_one.sh cbn"), 600)
+
+
+def test_qc_and_head_routes_are_protected_while_young():
+    assert R.protected(dict(die=False, stage=5, age_s=600, cmd="bash /srv/x/QC-SIGNFIX/cbf_q01_s2_1208/gen/run_route.sh"), 600)
+    assert R.protected(dict(die=False, stage=5, age_s=3700), 3700)

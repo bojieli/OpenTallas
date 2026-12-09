@@ -8,9 +8,10 @@ import json, os, re, subprocess, sys, time, calendar
 
 YOUNG_ADJ = 500
 # HEAD / QC sign-off decks and die work are protected at any age (12-08: ten young merged-DRC decks became earlyoom's first victims)
-KEEP_RE = re.compile(r"MDRC-CORES|merged_drc|SIGN-QC-HEAD|hd_lep0N|DIE-ASSEMBLY|DIE-QC")
+KEEP_RE = re.compile(r"MDRC-CORES|merged_drc|SIGN-QC-HEAD|hd_lep0N|DIE-ASSEMBLY|DIE-QC|DIE-S1-OTHERS|QC-SIGNFIX|QC-PLACE|QC-STAGE|HEAD-FIX|HEAD-LEP0N|HEAD-BLOCK|SIGN-QC|/cbf_q|/sle_fe_|/hd_")
+# 12-09: epyc14 lost QC cbf_q01_s2 at 70% of a detail route: its make was still adj 500 (route under 2 h, or stage 5)
 LONG_S = 4 * 3600          # any job this old is protected
-ROUTE_S = 2 * 3600         # a detail route (stage >= 6) is protected from this age
+ROUTE_S = 3600             # a detail route (stage >= 6) is protected from this age
 
 
 def protected(job, age_s):
@@ -21,7 +22,7 @@ def protected(job, age_s):
         age_s = max(age_s, job.get("age_s", 0))
         if job.get("die"):
             return True
-        if job.get("stage", 0) >= 6 and age_s >= ROUTE_S:
+        if job.get("stage", 0) >= 5 and age_s >= ROUTE_S:
             return True
     return age_s >= LONG_S
 
