@@ -1,0 +1,123 @@
+die	unit	kind	db	verdict	reason	evidence
+HEAD	hd_ctl	type	f0936b698c2c	NOT-RUN	queued	
+HEAD	hd_host_e	type	3bc2808210f1	NOT-RUN	queued	
+HEAD	hd_host_w	type	46480bbe8415	NOT-RUN	no reference kit found yet	
+HEAD	hd_mesh	type	fc0e0d70a653	NOT-RUN	queued	
+HEAD	hd_serdes	type	3c080a48039a	NOT-RUN	queued	
+HEAD	hd_spn_wshim_rx	type	a5ea4f0eb40c	EQUIVALENT	11489 points	EQUIV-HEADQC main lec.py; ref epyc9:S2/claude/HEAD-FIX/spot-tap-repair-1208/hd_spn_wshim_rx/hd_spn_wshim_rx
+HEAD	ot_s81hd_elemA_cv	core	8b179951550a	UNPROVEN	lec KEEP FAIL; co-sim COSIM-DIFF	CORE-DEFINES
+HEAD	ot_s81hd_elemB_cv	core	ec8e457d9732	UNPROVEN	lec KEEP FAIL; co-sim COSIM-DIFF	CORE-DEFINES
+HEAD	ot_s81hd_he_epc	core	63bb24d399d3	EQUIVALENT		CORE-DEFINES
+HEAD	ot_s81hd_lep_pair	core	44c8f27e422f	EQUIVALENT		CORE-DEFINES (44c8, KCRED 28)
+QC	cbn_q00__cld7bf7197	type	fba3ac39e115	EQUIVALENT		epyc7 PG-AUDIT build-kit routed lec.json
+QC	cbn_q01__clab6e67f2	type	bedb9975fedc	NOT-RUN	no reference kit found yet	
+QC	cbn_q01__cldd6ea846	type	e8692919ed39	EQUIVALENT		epyc7 PG-AUDIT build-kit routed lec.json
+QC	cbn_q11__cl49ae4555	type	9d13c03eed0d	NOT-RUN	queued	
+QC	cbn_q11__cl5cc92dfe	type	b353a1f9b2a1	NOT-RUN	no reference kit found yet	
+QC	coll_ft__cl78c7b300	type	657dcf2e3f34	NOT-RUN	queued	
+QC	coll_ft__cla4a25d77	type	58a9891160cc	NOT-RUN	no reference kit found yet	
+QC	coll_ftm	type	f7e5e165a742	NOT-RUN	queued	
+QC	coll_n	type	35798622b3a6	NOT-RUN	queued	
+QC	coll_s	type	58d05a2d1e29	NOT-RUN	queued	
+QC	glue	type	42baa91e120e	NOT-RUN	queued	
+QC	native59	type	09acdbb56187	NOT-RUN	queued	
+QC	ot_coll_fold_slice	core	182b8bf904a9	UNPROVEN	lec NOT EQUIVALENT; co-sim COSIM-MATCH	CORE-DEFINES
+QC	qc_cland_w515_n_d8_local32_codex	core	68f35d566ff0	NOT-RUN	queued	
+QC	qc_cland_w515_n_d8_nb_codex	core	de26bc1017ae	NOT-RUN	queued	
+QC	qc_cland_w515_n_d8_rsf_codex	core	214a7e3e12bd	NOT-RUN	queued	
+QC	qc_cland_w517_s_d4_bci00_codex	core	490eda320d4e	EQUIVALENT	4408 points	EQUIV-HEADQC main lec.py; ref epyc8:S2/claude/LEC-AUTOFILL/q9/qwen_compute_qc_cland_w517_s_d4_bci00_codex_4d26e9ad57a3/kit
+QC	qc_cland_w517_s_d4_bci10_codex	core	adefc742cfcd	UNPROVEN	lec KEEP FAIL; co-sim COSIM-MATCH	CORE-DEFINES
+QC	qfd_dv_s5_ctl_repair4_leaf	core	d4eea4539479	UNPROVEN	lec KEEP FAIL; co-sim COSIM-DIFF	CORE-DEFINES
+QC	qfd_dv_s5_red2_leaf	core	468d77ec169e	EQUIVALENT		CORE-DEFINES
+QC	qfd_dv_s5_sc2_leaf_dn0	core	637aa27a7f9f	UNPROVEN	lec UNPROVEN	CORE-DEFINES
+QC	qfd_dv_s5_sc2_leaf_up0	core	974b11c41536	UNPROVEN	lec UNPROVEN	CORE-DEFINES
+QC	qfd_dv_s5_su8_rst3	core	db3f2140b672	UNPROVEN	lec KEEP FAIL; co-sim COSIM-MATCH	CORE-DEFINES
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	core	5584bfb1055c	UNPROVEN	lec AIG-ONLY; co-sim COSIM-DIFF	CORE-DEFINES
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	core	33db64b4f940	UNPROVEN	lec AIG-ONLY; co-sim COSIM-DIFF	CORE-DEFINES
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	core	da839e1fce69	UNPROVEN	lec AIG-ONLY; co-sim COSIM-DIFF	CORE-DEFINES
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	core	79cc5d69d4cb	UNPROVEN	lec AIG-ONLY; co-sim COSIM-DIFF	CORE-DEFINES
+QC	qfd_dv_s8x_btab	core	f2c8b17e1677	EQUIVALENT		CORE-DEFINES (parent defines, same db)
+QC	qfd_dv_s8x_prog	core	66fba7457844	EQUIVALENT		CORE-DEFINES (parent defines, same db)
+QC	qfd_qc_su_lane_w_l6	core	26f216645875	UNPROVEN	lec UNPROVEN	CORE-DEFINES
+QC	qfd_qc_su_lane_w_l7	core	17b530740b78	UNPROVEN	lec UNPROVEN	CORE-DEFINES
+QC	qfd_tile_nk_a0c	core	5a5bf603105a	UNPROVEN	lec UNPROVEN	CORE-DEFINES
+QC	qfd_tile_nl_a0c	core	0e593a1b4435	UNPROVEN	lec UNPROVEN	CORE-DEFINES
+QC	sle_cland_w515_n	core	205980c56fa4	EQUIVALENT		CORE-DEFINES (parent defines, same db)
+QC	sle_cland_w515_n_301	core	2a8cf1b9ce6c	EQUIVALENT		CORE-DEFINES (parent defines, same db)
+QC	sle_fe_v1__cl8210183c	type	5d973208ec9e	NOT-RUN	no reference kit found yet	
+QC	sle_fe_v3	type	853f68e26085	NOT-RUN	no reference kit found yet	
+QC	sle_fw_v1__cl9d029624	type	5d9b4241c688	NOT-RUN	queued	
+QC	sle_fw_v2__cl69f5e854	type	b41b1774cd54	NOT-RUN	queued	
+QC	sle_hc0__cl05696ed1	type	bfdb27130423	NOT-RUN	queued	
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	type	e105111a9e51	NOT-RUN	queued	
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	type	1d4990767229	NOT-RUN	queued	
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	type	69ca93e51952	NOT-RUN	queued	
+QC	sle_hc1__cl22c1ff36__pve230954c	type	dfee48886383	NOT-RUN	no reference kit found yet	
+QC	sle_hc1__cl22c1ff36__pve289215f	type	18a79b2b352d	NOT-RUN	no reference kit found yet	
+QC	sle_hc1__cl7d360508__pv77c16c8a	type	bc7e4f157c58	NOT-RUN	no reference kit found yet	
+QC	sle_hc1__cl7d360508__pv97423966	type	2452c9fb3e57	NOT-RUN	no reference kit found yet	
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	type	d85bd668533b	NOT-RUN	queued	
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	type	d5aa45b2a9c9	NOT-RUN	queued	
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	type	018c9f4950ac	NOT-RUN	queued	
+QC	sle_hc2__clcc5e3e61	type	6d612d90ea99	NOT-RUN	no reference kit found yet	
+QC	sle_sc_v2	type	d6bc6c42889c	NOT-RUN	queued	
+QC	sle_sc_v3	type	b5b4dc672713	NOT-RUN	no reference kit found yet	
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	type	5f86d9d1c817	NOT-RUN	no reference kit found yet	
+QC	sle_st_a_v2__pv4242de79	type	d1fd73cad5de	NOT-RUN	no reference kit found yet	
+QC	sle_st_b_v1__pv0e7b1dcc	type	341a621d6cba	NOT-RUN	queued	
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	type	5dea9380ad5f	NOT-RUN	no reference kit found yet	
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	type	5b7479590d7e	NOT-RUN	no reference kit found yet	
+QC	sle_st_b_v2__clfde1249e	type	0f32d7f298d5	NOT-RUN	no reference kit found yet	
+QC	sle_stm_v1__cl27746664	type	4410aacb81ad	NOT-RUN	no reference kit found yet	
+QC	sle_stm_v1__clbe630b9c	type	3b1f4c5ca2f0	NOT-RUN	queued	
+QC	sle_stm_v2__cl55be2264	type	011c0d52feb0	NOT-RUN	queued	
+QC	sle_stm_v2__cl7b3062fa	type	2a9ceaa18d4e	NOT-RUN	queued	
+QC	sle_stm_v3	type	ccb3c413a6bd	NOT-RUN	no reference kit found yet	
+QC	sle_su_l0__cl7a55c676	type	5e4d3826ac1c	NOT-RUN	no reference kit found yet	
+QC	sle_su_l1__cl5ea486db	type	05f36f4a78d0	EQUIVALENT		epyc8 closed-kit routed lec.json
+QC	sle_su_l1__clc6d66f5b	type	99885276b813	NOT-RUN	queued	
+QC	slw_fe_v1__cl95cd1d0c	type	1b25be8d6c8a	NOT-RUN	no reference kit found yet	
+QC	slw_fe_v1__clfe325744__cl08d14f0d	type	bbef4a64f1d0	NOT-RUN	queued	
+QC	slw_fe_v1__clfe325744__cldb4efe33	type	0773fb1a29b5	NOT-RUN	no reference kit found yet	
+QC	slw_fe_v2__cle312294d	type	ad1a053eb525	NOT-RUN	no reference kit found yet	
+QC	slw_fe_v2__clf110fab2	type	635db093eaad	NOT-RUN	no reference kit found yet	
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	type	eedf68201d98	NOT-RUN	queued	
+QC	slw_fw_v2__cl8537f156	type	42825e5bb61c	NOT-RUN	no reference kit found yet	
+QC	slw_fw_v2__cl8f84514c	type	0897f930cd94	NOT-RUN	queued	
+QC	slw_fw_v3	type	fbd13170f11e	NOT-RUN	queued	
+QC	slw_hc0__cl1bc59e1c	type	b935e416eb9d	NOT-RUN	no reference kit found yet	
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	type	1ca656371151	NOT-RUN	queued	
+QC	slw_hc0__cl4f54b7a3__pvde134a90	type	ccb472cfa210	NOT-RUN	no reference kit found yet	
+QC	slw_hc1__cl68f9248e__cl144ee7b3	type	68f3eb32920f	NOT-RUN	no reference kit found yet	
+QC	slw_hc1__cl68f9248e__cle683a076	type	e845c4d8de76	NOT-RUN	queued	
+QC	slw_hc2__cl6bcaba89	type	cbc0ab95d085	NOT-RUN	queued	
+QC	slw_hc2__cla3497502__cl16607c7a	type	f67c843ceb34	NOT-RUN	queued	
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	type	d68914163269	NOT-RUN	no reference kit found yet	
+QC	slw_sc_v1__cl63e5a7a2	type	177b6a91e949	NOT-RUN	queued	
+QC	slw_sc_v2	type	619f7be534e8	NOT-RUN	no reference kit found yet	
+QC	slw_sc_v3	type	07d7386e3a77	NOT-RUN	no reference kit found yet	
+QC	slw_st_a_v1__clb036e152	type	efd2331074f1	EQUIVALENT		epyc7 AUTO-CLOSE snap routed lec.json
+QC	slw_st_a_v2__cl9f076a5c	type	2abf392704b4	NOT-RUN	no reference kit found yet	
+QC	slw_st_a_v2__clf4365a62	type	ee9bc57c97b7	NOT-RUN	queued	
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	type	4146607ffa2e	NOT-RUN	queued	
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	type	a90cb327634e	NOT-RUN	queued	
+QC	slw_st_b_v1__cle6023ec2	type	8da63ccfb6a1	NOT-RUN	queued	
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	type	e31e5a64e992	NOT-RUN	queued	
+QC	slw_stm_v1__cle34a73c3	type	5aa17eddcefc	NOT-RUN	no reference kit found yet	
+QC	slw_stm_v2__cl1ca9c415	type	a1a03e06a131	NOT-RUN	no reference kit found yet	
+QC	slw_stm_v2__cl9beb65e6	type	133183d0e88b	NOT-RUN	queued	
+QC	slw_stm_v3	type	e8260dc093de	NOT-RUN	no reference kit found yet	
+QC	slw_su_l0__cl1a1c1f8f	type	18f47304c3b1	NOT-RUN	no reference kit found yet	
+QC	slw_su_l0__cl76fb247e	type	c2521d89e6ea	NOT-RUN	no reference kit found yet	
+QC	slw_su_l1__cla2a78701	type	1ba48cf83597	NOT-RUN	no reference kit found yet	
+QC	slw_su_l1__clcc9d0155	type	9ceee1712e8e	NOT-RUN	queued	
+QC	sta_cland_w1081_e_s18	core	2953fa25cd1a	NOT-RUN	queued	
+QC	sta_cland_w1574_e_s26	core	7c4de145e6a4	NOT-RUN	queued	
+QC	sta_cland_w515_s_s10_2	core	2476841408a9	EQUIVALENT	4092 points	EQUIV-HEADQC main lec.py; ref epyc10:S2/claude/LEC-AUTOFILL/q9/qwen_compute_sta_cland_w515_s_s10_2_7c0e26808201/kit
+QC	sta_cland_w515_s_s10_3	core	f3098fd785ee	UNPROVEN	lec KEEP FAIL; co-sim COSIM-MATCH	CORE-DEFINES
+QC	sta_cland_w537_s_s10_1	core	444e1bae166d	EQUIVALENT	4248 points	EQUIV-HEADQC main lec.py; ref epyc10:S2/claude/LEC-AUTOFILL/q9/qwen_compute_sta_cland_w537_s_s10_1_d5ca5f053048/kit
+QC	sta_cland_w632_e_s11	core	4a6e0c9c7169	UNPROVEN	lec KEEP FAIL; co-sim COSIM-MATCH	CORE-DEFINES
+QC	sta_region_nb0_h15_n9_s11_bt3	core	084734b4b147	UNPROVEN	lec AIG-ONLY; co-sim COSIM-DIFF	CORE-DEFINES
+QC	sta_region_nb0_h17_n7_s8_bt3	core	59466e53427f	UNPROVEN	lec KEEP FAIL; co-sim COSIM-DIFF	CORE-DEFINES
+QC	sta_region_nb0_h18_n7_s8_bt3	core	55d011c83e63	UNPROVEN	lec AIG-ONLY; co-sim COSIM-DIFF	CORE-DEFINES
+QC	tt_ctlm	type	5f74eea2716f	NOT-RUN	queued	
