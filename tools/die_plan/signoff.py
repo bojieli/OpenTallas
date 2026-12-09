@@ -415,7 +415,7 @@ SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualifi
                   "netlist_alias_check.py", "fwd_pad_check.py",
                   "route_bind.py", "route_digest.py", "route_geom.py", "route_rule.py", "post_edit_drc.py",
                   "route_prehook.py",
-                  "drc_truth.py", "drc_truth_geo.py",
+                  "drc_truth.py", "drc_truth_geo.py", "drc_truth_def.py",
                   # 12-07: MANDATORY in every kit copy (the stage-1 record cannot be written without the PG checker; 62 of 92 column kits
                   # lacked it and their routed databases came out NOT-ROUTED "No module named pg_connectivity")
                   "pg_connectivity.py", "pg_connectivity.tcl", "pg_fast.py", "pg_uf.cpp",
