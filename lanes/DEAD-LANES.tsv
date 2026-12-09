@@ -27,6 +27,7 @@ DSDV-PG			-	2026-12-06 18:40	dead	COORD	no heartbeat, no recent distinct post or
 ECTLK-REHARDEN			-	2026-12-08 06:13	dead	COORD	no heartbeat, no recent distinct post or job
 FAIL-ROUTE-1115			-	2026-12-08 18:18	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-UTIL	FLEET		-	2026-12-06 11:00	dead	COORD	no heartbeat, no recent distinct post or job
+FLEET-WATCH-1015	FLEET		-	2026-12-08 21:16	dead	COORD	no heartbeat, no recent distinct post or job
 FLOW-RESUME			-	2026-12-06 10:30	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-DECKFIX	HEAD		-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-DECKFIX2	HEAD		-	2026-12-08 02:00	dead	COORD	no heartbeat, no recent distinct post or job
@@ -298,7 +299,6 @@ CODEX-W			-	2026-12-05 17:19	dead	COORD	pinned dead since 2026-12-05 19:18 (post
 CODEX-X			-	2026-12-07 10:54	dead	COORD	pinned dead since 2026-12-05 19:18 (post/job activity not trusted)
 CODEX-Y			-	2026-12-05 08:48	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX-Z			-	2026-12-05 12:09	dead	COORD	no heartbeat, no recent distinct post or job
-CODEX			-	2026-12-06 18:45	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-BFT			-	2026-12-06 04:36	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-COLREP			-	2026-12-05 18:10	dead	COORD	no heartbeat, no recent distinct post or job
 CODEX2-DSDV			-	2026-12-06 02:01	dead	COORD	no heartbeat, no recent distinct post or job
@@ -825,7 +825,6 @@ FLEET-R3	FLEET		-	2026-12-04 02:12	dead	COORD	no heartbeat, no recent distinct p
 FLEET-REAP	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-S2-STOPPED-1208	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-TOOLS	FLEET		-	2026-12-07 13:25	dead	COORD	no heartbeat, no recent distinct post or job
-FLEET-TRIAGE	FLEET		-	2026-12-08 18:19	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-UNATTENDED-1208	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-1400	FLEET		-	2026-11-20 16:09	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-1630	FLEET		-	2026-11-20 20:12	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1158,6 +1157,7 @@ KV-HG-CAP	KV		-	2026-11-24 10:48	dead	COORD	no heartbeat, no recent distinct pos
 KV-HG-CDE	KV		-	2026-11-25 02:13	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-OPUS-SITE	KV		-	2026-11-17 23:32	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-OPUS	KV		-	2026-11-18 09:49	dead	COORD	no heartbeat, no recent distinct post or job
+KV-HG-STAGES	KV		-	2026-12-08 22:03	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-TILE-w	KV		-	2026-12-05 05:06	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-TILE	KV		-	2026-12-05 04:44	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HGHI	KV		-	2026-12-04 05:11	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1954,7 +1954,6 @@ S81-DIE-R4	S81		-	2026-11-20 19:00	dead	COORD	no heartbeat, no recent distinct p
 S81-DIE-R5	S81		-	2026-11-23 08:26	dead	COORD	no heartbeat, no recent distinct post or job
 S81-DSDV-C	S81		-	2026-11-26 14:19	dead	COORD	no heartbeat, no recent distinct post or job
 S81-DSDV-REP	S81		-	2026-12-05 03:23	dead	COORD	no heartbeat, no recent distinct post or job
-S81-DSDV	S81		-	2026-12-08 16:20	dead	COORD	no heartbeat, no recent distinct post or job
 S81-DSDVDENS	S81		-	2026-12-05 16:49	dead	COORD	no heartbeat, no recent distinct post or job
 S81-ENG-RR	S81		-	2026-12-08 17:43	dead	COORD	no heartbeat, no recent distinct post or job
 S81-ENGCHAN-R2	S81		-	2026-11-24 00:02	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2084,7 +2083,7 @@ S81-RSTSOLVE	S81		-	2026-11-24 04:21	dead	COORD	no heartbeat, no recent distinct
 S81-S6	S81		-	2026-12-02 06:03	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SCHED	S81		-	2026-12-01 21:59	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SEAM-RST-1115	S81		-	2026-11-16 04:52	dead	COORD	no heartbeat, no recent distinct post or job
-S81-SERDES-1207	S81		-	2026-12-08 03:48	dead	COORD	no heartbeat, no recent distinct post or job
+S81-SERDES-1207	S81		-	2026-12-08 03:48	jobs-only	COORD	automatic job lines only: no post by the lane
 S81-SERDES-DPL	S81		-	2026-11-21 14:36	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SERDES-GEN	S81		-	2026-11-17 22:20	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SERDES-PHY-1116	S81		-	2026-11-20 07:08	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2152,6 +2151,7 @@ SHARED-CODE			-	2026-12-03 05:09	dead	COORD	no heartbeat, no recent distinct pos
 SHARED-GATES			-	2026-11-30 01:53	dead	COORD	no heartbeat, no recent distinct post or job
 SHARED-LAUNCH			-	2026-11-29 18:46	dead	COORD	no heartbeat, no recent distinct post or job
 SIGN-PROFILE-0400			-	2026-11-20 04:12	dead	COORD	no heartbeat, no recent distinct post or job
+SIGN-S81	S81		-	2026-12-08 21:07	dead	COORD	no heartbeat, no recent distinct post or job
 SIGNED-TERMINAL-1115			-	2026-11-15 15:51	dead	COORD	no heartbeat, no recent distinct post or job
 SIGNOFF-INTEG			-	2026-12-04 04:49	dead	COORD	no heartbeat, no recent distinct post or job
 SINKBIN-S81HEAD			-	2026-11-25 02:40	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2330,7 +2330,7 @@ lanes-wt			-	2026-12-06 12:53	dead	COORD	no heartbeat, no recent distinct post o
 lanes			-	2026-12-02 08:30	dead	COORD	no heartbeat, no recent distinct post or job
 leaf-r2-reg			-	2026-12-02 02:27	dead	COORD	no heartbeat, no recent distinct post or job
 leaf-r2-unchain			-	2026-12-02 02:23	dead	COORD	no heartbeat, no recent distinct post or job
-mq-gate			-	2026-12-08 17:22	jobs-only	COORD	automatic job lines only: no post by the lane
+mq-gate			-	2026-12-08 17:22	dead	COORD	no heartbeat, no recent distinct post or job
 mq1			-	2026-12-04 03:46	dead	COORD	no heartbeat, no recent distinct post or job
 noprog-grthold			-	2026-11-24 23:28	dead	COORD	no heartbeat, no recent distinct post or job
 ops-support-r1			-	2026-11-23 21:01	dead	COORD	no heartbeat, no recent distinct post or job
