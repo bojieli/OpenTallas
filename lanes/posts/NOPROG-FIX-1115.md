@@ -2680,3 +2680,6 @@
   NO-PROGRESS intel2 ot_s81sl_leaf__t1 3_3_place_gp stage 1.3 h job 2.2 h: last event 1.2 h ago, log write 1.2 h ago (402 lines), cpu idle (hung)
   NO-PROGRESS epyc7 kit - stage 0.0 h job 1.1 h: no stage log, cpu idle 0.0 cores, job 1.1 h (hung)
   NO-PROGRESS epyc8 kit - stage 0.0 h job 8.2 h: no stage log, cpu idle 0.0 cores, job 8.2 h (hung)
+- 2026-12-08 16:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-08 16:52 PST: 253 running jobs, PROGRESSING 200, PLATEAU 4, SLOW 12, NO-PROGRESS 2, PAUSED 35 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc13 svc_lo_dsdv_svc_rs__t4 4_1_cts stage 20.1 h job 23.6 h: no new meaningful log line for 6.0 h; last: STAGE1-FAST skip tap_balance.tcl t=1796755858
+  NO-PROGRESS epyc9 kv3_pv_v12e 3_4_place_resized stage 10.9 h job 14.3 h: last event 10.9 h ago, log write 10.9 h ago (335 lines), cpu idle (hung)
