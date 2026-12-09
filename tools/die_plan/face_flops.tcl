@@ -635,6 +635,19 @@ if {(![info exists ::env(OT_FF_FIXED_SITE_RESERVE)] || $::env(OT_FF_FIXED_SITE_R
   set ff_fixed_site_rects [ff_fixed_site_rects_of $::ot_fixed_sites $ff_dbu]
   puts "OT_FF_FIXED_SITE_RESERVE [ff_reserve_fixed_sites $ff_fixed_site_rects] fixed seats reserved before the FIRM placers (C-FIXEDSITE-FIRM-OVERLAP)"
 }
+# DIE_SPOT_FF_RESERVE (HEAD-FIX 12-08): the die clock / relay spots (die_bays DIE_BAYS_EXTRA) are never a FIRM register
+# site (measured without it: 724 of 3756 hd_tile spots held a register or its wire).  Unset = unchanged.
+if {[info exists ::env(DIE_BAYS_EXTRA)] && [file exists $::env(DIE_BAYS_EXTRA)]} {
+  set ff_sp_f [open $::env(DIE_BAYS_EXTRA) r]; set ff_sp_n 0; set ff_sp_h [expr {int(round(0.108 * $ff_dbu))}]
+  foreach ff_sp_l [split [read $ff_sp_f] "\n"] {
+    lassign [regexp -all -inline {\S+} $ff_sp_l] a b c d
+    if {![string is double -strict $a]} continue
+    ff_reserve_explicit [expr {int(round($a*$ff_dbu)) - $ff_sp_h}] [expr {int(round($b*$ff_dbu))}] [expr {int(round(($c-$a)*$ff_dbu)) + 2*$ff_sp_h}] [expr {int(round(($d-$b)*$ff_dbu))}]
+    incr ff_sp_n
+  }
+  close $ff_sp_f
+  puts "DIE_SPOT_FF_RESERVE $ff_sp_n spots reserved before the FIRM placers"
+}
 # KW-FIX-43 11-10 LAND-RESERVE (opt-in OT_LAND_RESERVE=1; KV kv3_pv_v2n/v3/v4, COORD on KW43-56): a station bundle spirals out
 # of ff_put_near on the 2.16 um station grid as a comb of 1.08 um flops and 1.08 um gaps, FIRM before landing runs, and a
 # landing window under it has no site for a flop that needs its 1.188 um resize footprint.  Every non-ring landing window

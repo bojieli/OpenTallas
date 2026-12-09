@@ -1,0 +1,143 @@
+{
+ "schema": "opentallas.die_spots.v1",
+ "die": "s81_head",
+ "die_plan_sha": "24ed59fea755",
+ "frame": "block, um",
+ "lists": {
+  "hd_ctl": {
+   "spots": 163,
+   "sha256": "98d50582e2d39349f61212fe348d5df9deddd8d9e5c59d0ad90a3ac88538c337",
+   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_ctl (routed arm list)"
+  },
+  "hd_ctl_e": {
+   "spots": 17,
+   "sha256": "67bad88d63d794855d0288c4dbf54398f3ec5ba0788cb6b9a1dca42f7db5225b",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_ctl_e.tsv"
+  },
+  "hd_ctl_n": {
+   "spots": 105,
+   "sha256": "785cfcd7b4a5009ef74f45c30d024e039b00933d507af437236db4c1811c2259",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_ctl_n.tsv"
+  },
+  "hd_host_e": {
+   "spots": 127,
+   "sha256": "3dc5a79c34e038cc933a2a1365d099d10ec46fef24a079dd1d735d9f69dd5fbe",
+   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_host_e (routed arm list)"
+  },
+  "hd_host_n": {
+   "spots": 48,
+   "sha256": "4258c6fb684701b3d2336520802d7a8d676bda83e7ca2a43c0d2966db8c63b8a",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_host_n.tsv"
+  },
+  "hd_host_w": {
+   "spots": 231,
+   "sha256": "c2da72804e9e0bf522dd2251e31e95567f4964aba331183688bd0db7c3077821",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_host_w.tsv"
+  },
+  "hd_lep0N": {
+   "spots": 628,
+   "sha256": "cd2aea02a9f43676a641d9c43b0ae6d5c709959996104344c0d88f74e6a42c4f",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_lep0N.tsv"
+  },
+  "hd_lep0N_w": {
+   "spots": 272,
+   "sha256": "66ba767332d7cb6629b6b15a1b09321fbb340f25cb3f7d0debef9116e37ee7cc",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_lep0N_w.tsv"
+  },
+  "hd_mesh": {
+   "spots": 908,
+   "sha256": "79e51243fbab5c83eb9bd4e7c9b9aa310d694a56964560f7ad8aea07b5ba1d91",
+   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_mesh (routed arm list)"
+  },
+  "hd_mesh_e": {
+   "spots": 55,
+   "sha256": "cf22dc988735f5847c176dce6001b5385cb1836308b92b86e1b146c908605bf8",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_mesh_e.tsv"
+  },
+  "hd_serdes": {
+   "spots": 1321,
+   "sha256": "277614cc5401b184355ee7ffca06705ac5e4ee5edc08decb49edbab7067766e7",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_serdes.tsv"
+  },
+  "hd_spn": {
+   "spots": 436,
+   "sha256": "4edc13651e338996f5ec985dc8c9e46f63889ce37850dc5eecbc1f0d96dd81cb",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_spn.tsv"
+  },
+  "hd_spn_end": {
+   "spots": 255,
+   "sha256": "14a1565c4a5eece20a3dcde886535dde6f2956d97abc23e062702bb8cf2d7c67",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_spn_end.tsv"
+  },
+  "hd_spn_eshim_rx": {
+   "spots": 24,
+   "sha256": "71e2da640e5b8147b8bfdeb43d374e2816bc077ab27c095c1f2981e07360d104",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_spn_eshim_rx.tsv"
+  },
+  "hd_spn_eshim_tx": {
+   "spots": 28,
+   "sha256": "9ce751b8a33e0450dffd16acd8505cb2bf3f20928a4101b765139a4e6dc2dd5d",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_spn_eshim_tx.tsv"
+  },
+  "hd_spn_wshim_rx": {
+   "spots": 199,
+   "sha256": "41b25bbb37bfd17f4b58885cffd4d61669aa1eef8670c6c5b159f02dcfb94f26",
+   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_spn_wshim_rx (routed arm list)"
+  },
+  "hd_spn_wshim_tx": {
+   "spots": 122,
+   "sha256": "d5caee89ba237c59b40d97c98ebd487ef7de4be96f6158bfd58d51f7ad02d783",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_spn_wshim_tx.tsv"
+  },
+  "hd_st_k5": {
+   "spots": 151,
+   "sha256": "412339b9d820999d5505049c502371a41392db266ca421e8c5aed3d54ad5b0b5",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_st_k5.tsv"
+  },
+  "hd_st_m": {
+   "spots": 117,
+   "sha256": "fa61f0c0247aa80cf599a50aae4a8ab6b3f817a3e74aa778d2e1027903063d5a",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_st_m.tsv"
+  },
+  "hd_st_n3_transit": {
+   "spots": 63,
+   "sha256": "f86e0c944ba33c5820da2a51f0d64a4365efb80e3b8cacee3452f0dc9d87875d",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_st_n3_transit.tsv"
+  },
+  "hd_st_n3_turn": {
+   "spots": 87,
+   "sha256": "e4ce66ad01caea5705bbfea4eae22ff4fd05f2ebbe9659644874a828fa4c6b5e",
+   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_st_n3_turn (routed arm list)"
+  },
+  "hd_st_n4": {
+   "spots": 112,
+   "sha256": "6f09df3f7513ed4c81df9f1db75e657f7e744170743db3026e1646e35b8459f2",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_st_n4.tsv"
+  },
+  "hd_st_str": {
+   "spots": 328,
+   "sha256": "3fe3cf5dd93204afdfe94175d7d4befb8017b0fc43705b80f82b2a096df092a7",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_st_str.tsv"
+  },
+  "hd_st_turn": {
+   "spots": 574,
+   "sha256": "f70ea04267ab5998ae298627b5bb8a0afb18c8a8afeff59993660c0ee2f9bd93",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_st_turn.tsv"
+  },
+  "hd_tile": {
+   "spots": 3756,
+   "sha256": "b5347bbb6d3e5c260779a64a24efb1448e2074e2a2f69b3e7f459fb89e0b847f",
+   "source": "as built: epyc9 /srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_tile (routed arm list)"
+  },
+  "hd_turn_a": {
+   "spots": 104,
+   "sha256": "9d5f1cdbde7168edf8290e927575cbe40b26ed011e28d24d927b8d0f35908b1e",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_turn_a.tsv"
+  },
+  "hd_turn_b": {
+   "spots": 77,
+   "sha256": "df11c74921597e607eedc18a1355e71d54c0dfee975b7bea214ab5fb4377b1c2",
+   "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_turn_b.tsv"
+  }
+ }
+}

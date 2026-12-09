@@ -14,6 +14,7 @@ Bays and relay rects stay clear of the kit's clock landing bands / windows (land
 was not reserved (also relay rects inside a hard macro) is listed in results/.../die_bays_skipped.tsv for the die
 planner to re-site.
 Not metal: followpin PG on M1 / M2, routing obstructions, FILLER / DECAP instances.  Needs die_real_block_check.py
+A die with die_spots/<die>/<type>.tsv gets bays + that list by default (spot_list); OT_GEN_DIE_BAYS=0 turns it off.
 beside it (wire reading).  PG straps crossing a bay count as metal, so bays sit between the strap pairs."""
 import json
 import os
@@ -49,6 +50,26 @@ def patch(kit, source=None):
         cfg.append(f"export {var} = /work/{chain}")
     cfg_path.write_text("\n".join(cfg) + "\n")
     return True
+
+
+def spot_list(die, type_name, env=None):
+    """the die's clock / relay spot list of this block type (die_spots/<die>/<type>.tsv, or $OT_DIE_SPOTS_DIR/<die>/<type>.tsv),
+    applied by default at generation; None when the die has no list for the type or OT_GEN_DIE_BAYS=0"""
+    env = os.environ if env is None else env
+    if env.get("OT_GEN_DIE_BAYS", "").strip() == "0":
+        return None
+    root = Path(env.get("OT_DIE_SPOTS_DIR") or Path(__file__).resolve().parent / "die_spots")
+    path = root / die / (type_name + ".tsv")
+    return path if path.is_file() else None
+
+
+def add_spots(kit, path):
+    """copy the spot list into the kit and name it as DIE_BAYS_EXTRA (die_bays.tcl and face_flops.tcl read it)"""
+    kit = Path(kit)
+    shutil.copyfile(path, kit / "die_spots.tsv")
+    cfg_path = kit / "config.mk"
+    cfg = [c for c in cfg_path.read_text().rstrip("\n").split("\n") if not re.match(r"\s*export\s+DIE_BAYS_EXTRA\b", c)]
+    cfg_path.write_text("\n".join(cfg + ["export DIE_BAYS_EXTRA = /work/die_spots.tsv"]) + "\n")
 
 
 def offending(bays, shapes):

@@ -10894,9 +10894,12 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         stack14.patch(kd, stack14.taps_of(P, tn), os.environ.get("OT_GEN_STACK14_MAX", stack14.SIGNAL_TOP))
     import dpl_unstick                                   # R19 12-07: diamond kits start cells outside macros (3_5 stall)
     dpl_unstick.install(kd)
-    if os.environ.get("OT_GEN_DIE_BAYS", "0").strip() == "1":
-        import die_bays
+    import die_bays
+    _spots = die_bays.spot_list(P.name, tn)     # the die's clock / relay spots of this type are reserved by default (HEAD-FIX 12-08)
+    if _spots or os.environ.get("OT_GEN_DIE_BAYS", "0").strip() == "1":
         die_bays.patch(kd)
+        if _spots:
+            die_bays.add_spots(kd, _spots)
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)
