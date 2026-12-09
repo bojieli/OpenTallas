@@ -1,3 +1,7 @@
 # die unit db_sha256 basis : a signed record approved to lift a SIGNED-EXCLUDE row marked LIFT-ON-OK (flop fingerprint matches the die RTL, or the lane named the record)
 HEAD	hd_spn	1bd3fd857837cf2c1cc4aec4eb84d8b60fd5eb17d9b9c52602e1809cfd9a91be	SIGN-QC-HEAD record 7b926563b7dfc107, COORD ruling 12-09 (signed with a die_keepout mark)
 QC	coll_ft__cl78c7b300	dce053d0495d146ce935bd4fd3b371081a9b2be5abc8928db4f9c456337764e6	QC-PLACE record 3d2d929eb7db32b0 (stage 1 routed, replaces 657dcf2e3f34, reset-collect tree matches the die per DIE-QC)
+QC	sle_stm_v1__clbe630b9c	c47ed9723f6dc819e9df11d80abd123b1cc993f5b8a71d841e7d88c2a3c98b2e	DIE-QC 12-09 rebuilt re-pinned database (QC-PLACE)
+QC	slw_sc_v1__cl64543eaf__cl5e017c6f	d756502a5b4a703d90fe098204aa3995ae5614c9413494bb169fefda27c17c70	DIE-QC 12-09 rebuilt re-pinned database (QC-PLACE)
+QC	slw_sc_v3	b91de604e8f657c90a1d572d9681b27b4e89d97381855af806c85aa41e1cc755	DIE-QC 12-09 rebuilt re-pinned database (QC-PLACE)
+QC	slw_sc_v1__cl63e5a7a2	1696dd57a12b28495c03a1fa45353178da265c30d23fffd931b9d160812c19d0	DIE-QC 12-09 rebuilt re-pinned database (QC-PLACE)

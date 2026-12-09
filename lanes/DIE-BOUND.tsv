@@ -34,3 +34,7 @@ S81	ot_s81sl_kv_leaf__t5	9caefad63bc534bc78cdbe2d52640bc4ae23639b2dd785dc3c712ea
 S81	ot_s81sl_leaf__t25__cl55642d17	1ed7b1db553d39c0d45bc38085cde7e555af59c04e28eea4bb7ec9136a4c6d16	pad repair record 8a5e6454dc65 (S81-DISPATCH eco, 0 pad hits), replaces the older database of this unit (COORD 12-09)
 S81	ot_s81sl_leaf__t51	f1deca607355da0c224b4e20ba620b0d0bd831cbba41948117aca8014773d053	pad repair record 61ae461c9c1c (S81-DISPATCH eco, 0 pad hits), replaces the older database of this unit (COORD 12-09)
 S81	ot_s81sl_leaf__t70	b5e9e244b33a18a8e5fa612273fa402d1a1e295ec4b17f6b15c761f8fea8e12e	pad repair record d1e254e8fb72 (S81-DISPATCH eco, 0 pad hits), replaces the older database of this unit (COORD 12-09)
+QC	sle_stm_v1__clbe630b9c	c47ed9723f6dc819e9df11d80abd123b1cc993f5b8a71d841e7d88c2a3c98b2e	DIE-QC 12-09: QC-PLACE rebuilt (re-pinned) final database of the stage-1 route c24eb56c; the die consumes this one
+QC	slw_sc_v1__cl64543eaf__cl5e017c6f	d756502a5b4a703d90fe098204aa3995ae5614c9413494bb169fefda27c17c70	DIE-QC 12-09: QC-PLACE rebuilt (re-pinned) final database of the stage-1 route fa0b81e7; the die consumes this one
+QC	slw_sc_v3	b91de604e8f657c90a1d572d9681b27b4e89d97381855af806c85aa41e1cc755	DIE-QC 12-09: QC-PLACE rebuilt (re-pinned) final database of the stage-1 route 10d00f72; the die consumes this one
+QC	slw_sc_v1__cl63e5a7a2	1696dd57a12b28495c03a1fa45353178da265c30d23fffd931b9d160812c19d0	DIE-QC 12-09: QC-PLACE rebuilt (re-pinned) final database of the stage-1 route 40d7a210; the die consumes this one
