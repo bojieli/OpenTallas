@@ -10889,3 +10889,70 @@ Live intake census (from the 13:30 queue snapshot)
 - S81-DISPATCH agent ? last post 2026-12-08 11:09 DIED
 - PLATEAU-ACT agent ? last post 2026-12-08 10:50 PLATEAU-ACT
 - GATE-RESUME agent ? last post 2026-12-08 10:35 START
+
+## CODEX takeover 2026-12-09 02:48:17 PST
+
+Live December roster below. Current result and job paths are in the lane posts and COORD snapshot (lanes/handoff/COORD-SNAPSHOT.md).
+
+- QC-PUB [QC] running ot-run job. Last post 2026-12-08 17:43. Integrator QC-PUB.
+- AUTO-EXPORT [ALL] post 2026-12-09 02:05. Last post 2026-12-09 02:05. Integrator COORD.
+- FLEET-OPS-R [FLEET] post 2026-12-09 02:05. Last post 2026-12-09 02:05. Integrator COORD.
+- FLEET-WATCH-1015 [FLEET] post 2026-12-08 21:16. Last post 2026-12-08 21:16. Integrator COORD.
+- HOURLY-WRITEUP [] post 2026-12-09 01:09. Last post 2026-12-09 01:09. Integrator COORD.
+- MERGED-DRC [] running ot-run job. Last post 2026-12-07 09:21. Integrator COORD.
+- NOPROG-FIX-1115 [] post 2026-12-09 01:52. Last post 2026-12-09 01:52. Integrator COORD.
+- NOPROG-WATCHDOG [] post 2026-12-08 23:00. Last post 2026-12-08 23:00. Integrator COORD.
+- OPS-WRITEUP [] post 2026-12-09 01:18. Last post 2026-12-09 01:18. Integrator COORD.
+- PARK-STALE [] post 2026-12-09 00:17. Last post 2026-12-09 00:17. Integrator COORD.
+- PRECHECK-1119 [] post 2026-12-09 02:01. Last post 2026-12-09 02:01. Integrator COORD.
+- SMELL-WATCH [] post 2026-12-09 02:02. Last post 2026-12-09 02:02. Integrator COORD.
+- TABLE-AUTO [] post 2026-12-09 01:12. Last post 2026-12-09 01:12. Integrator COORD.
+- ATTEND [] post 2026-12-09 01:43. Last post 2026-12-09 01:43. Integrator COORD.
+- AUTO-CLOSE [] post 2026-12-09 01:56. Last post 2026-12-09 01:56. Integrator COORD.
+- COL-CREDIT [] post 2026-12-09 02:03. Last post 2026-12-09 02:03. Integrator COORD.
+- COL-FP [] post 2026-12-09 00:58. Last post 2026-12-09 00:58. Integrator COORD.
+- CORE-DEFINES [] post 2026-12-09 00:19. Last post 2026-12-09 00:19. Integrator COORD.
+- COUNT-ALARM [] post 2026-12-09 01:12. Last post 2026-12-09 01:12. Integrator COORD.
+- DIE-ASSEMBLY [] post 2026-12-09 01:25. Last post 2026-12-09 01:25. Integrator COORD.
+- DIE-QC [QC] post 2026-12-09 00:15. Last post 2026-12-09 00:15. Integrator QC-PUB.
+- DIE-S1-OTHERS [] post 2026-12-09 01:17. Last post 2026-12-09 01:17. Integrator COORD.
+- DIE-S81-KV [S81] post 2026-12-09 01:00. Last post 2026-12-09 01:00. Integrator COORD.
+- DRC-TRUTH [] post 2026-12-09 01:16. Last post 2026-12-09 01:16. Integrator COORD.
+- EQUIV-HEADQC [] post 2026-12-08 23:13. Last post 2026-12-08 23:13. Integrator COORD.
+- HEAD-FIX [HEAD] post 2026-12-09 02:01. Last post 2026-12-09 02:01. Integrator COORD.
+- HGI-WIDEN [] running ot-run job. Last post 2026-12-07 09:23. Integrator COORD.
+- KV-AREA [KV] post 2026-12-09 01:21. Last post 2026-12-09 01:21. Integrator COORD.
+- KV-DISPATCH [KV] post 2026-12-08 22:05. Last post 2026-12-08 22:05. Integrator COORD.
+- KV-GATES [KV] running ot-run job. Last post 2026-12-08 16:38. Integrator COORD.
+- KV-HG-STAGES [KV] post 2026-12-08 22:03. Last post 2026-12-08 22:03. Integrator COORD.
+- KV-PC [KV] post 2026-12-08 23:10. Last post 2026-12-08 23:10. Integrator COORD.
+- KV-PV [KV] post 2026-12-09 01:01. Last post 2026-12-09 01:01. Integrator COORD.
+- MDRC-CORES [] post 2026-12-09 01:10. Last post 2026-12-09 01:10. Integrator COORD.
+- ORPHAN-WATCH [] post 2026-12-09 01:17. Last post 2026-12-09 01:17. Integrator COORD.
+- PLACE-HEAD [HEAD] post 2026-12-08 23:54. Last post 2026-12-08 23:54. Integrator COORD.
+- PLACE-KV [KV] post 2026-12-09 01:29. Last post 2026-12-09 01:29. Integrator COORD.
+- PLACE-QC [QC] post 2026-12-09 01:29. Last post 2026-12-09 01:29. Integrator QC-PUB.
+- PLACE-S81-LEAF [S81] post 2026-12-09 01:58. Last post 2026-12-09 01:58. Integrator COORD.
+- PLACE-S81-SVC [S81] post 2026-12-09 00:01. Last post 2026-12-09 00:01. Integrator COORD.
+- PROGRESS-WATCH [] post 2026-12-09 01:14. Last post 2026-12-09 01:14. Integrator COORD.
+- QC-PLACE [QC] post 2026-12-09 01:39. Last post 2026-12-09 01:39. Integrator QC-PUB.
+- QC-SIGNFIX [QC] post 2026-12-09 00:38. Last post 2026-12-09 00:38. Integrator QC-PUB.
+- QC-STAGE [QC] post 2026-12-09 01:22. Last post 2026-12-09 01:22. Integrator QC-PUB.
+- QC-WIDEN [QC] running ot-run job. Last post 2026-12-07 01:32. Integrator QC-PUB.
+- RECORDS-HYGIENE [] post 2026-12-09 01:33. Last post 2026-12-09 01:33. Integrator COORD.
+- S81-DISPATCH [S81] post 2026-12-08 22:06. Last post 2026-12-08 22:06. Integrator COORD.
+- S81-LEAF-ERR [S81] post 2026-12-09 01:49. Last post 2026-12-09 01:49. Integrator COORD.
+- S81-SVC [S81] post 2026-12-08 21:00. Last post 2026-12-08 21:00. Integrator COORD.
+- S81-WIDEN-BIND [S81] post 2026-12-09 01:23. Last post 2026-12-09 01:23. Integrator COORD.
+- SIGN-KV [KV] post 2026-12-09 00:14. Last post 2026-12-09 00:14. Integrator COORD.
+- SIGN-QC-HEAD [QC] post 2026-12-08 23:59. Last post 2026-12-08 23:59. Integrator QC-PUB.
+- SIGN-S81 [S81] post 2026-12-08 21:07. Last post 2026-12-08 21:07. Integrator COORD.
+- TOKEN [] post 2026-12-08 22:34. Last post 2026-12-08 22:34. Integrator COORD.
+
+- S81-STAGES t9.hops: epyc9 retained CTS, GRT failed at final overflow 17,367 (rc2 after 8:04); physical capacity problem. Inspect per-layer and spatial hot spots before a new floorplan.
+- PLACE-S81-SVC t3rs_w777: epyc9 rc21, final overflow 1,486, 92% over macros, 1,387 horizontal; w486 intel3 rc2 GRT-0116. Width alone failed. Compare the reviewed +33% arm and quad macro ordering before a revised form.
+- PLACE-HEAD v2-ring3: global route zero, exact epyc10 DRT open, 590-marker plateau. V3-spots placement remains the independent successor.
+- QC West FE wave attempt 90b460ef1889: routed-only with TT/FF absent. Existing distinct reviewed West FE successor on epyc8 and Stage-2 evidence must be checked before any requeue.
+- KV C5F reset-refresh fixed the known stale relay topology for hgi_v6/io_ft_v1; scoped strict bind 0 and all 91 types clear. Collect the restarted chain and torn-vport results before token recompile.
+- HBM carries forward parked per standing handoff. Track inherited results without starting a new HBM flow.
+- Runtime current did advance to 5adc790751cb on all listed hosts. SYNC exit 4 is the separate installed ot-heavy drift alert. intel3 lacks ot-auto-clean.timer; its disk-autoprune timer ran successfully at 02:39 PST and 2.2 TB is free.

@@ -2229,3 +2229,4 @@
 - 2026-12-08 17:03 PST RULING [COORD -> QC-STAGE, MERGE-QUEUE] COORD APPROVED: claude/qc-stage-ft-arc-1208 @e25ee5474994654f5507376b560d7cafc6966035. Reviewed the launch-relative feedthrough delay, all simultaneous driver/load settings and explicit output rise/fall queries. Exact native CRH both corners produced all sixteen observations with the same core timing result. Normal exact gate required.
 - 2026-12-08 17:09 PST Viewed exact PW16 eight-bank saved floorplan, place-only gate PASS-COND
   [filed under] COORD: S81-SERDES stood down (chain S81-SERDES > COORD)
+- 2026-12-09 02:48 PST STATE [COORD -> ALL] Codex took over the existing lanes. December snapshot shows no unruled READY; preserve progressing jobs. See lanes/CODEX.md for initial results and current diagnoses.

@@ -15811,3 +15811,13 @@ OWNER?
 - Timing shared Stage2 checkpoint848b5b6da4d, duplicate protection209d0d6d288, extracted pair f9b1da198ba, archived constraints cb49196d4a3, alias281e8a5859 merged5215a50b2db. E7 spine oth-ubuntu-1339322-1796770111 tap33_resume, E7 eng_mcp oth-ubuntu-2276390-1796772131 eco_e7_retry, both repairing. t50 accepted exact28c0e445c4c30f82, s2close-49899-1796777102.scope. LEP clock3 entered routing after all three actual reviewed trims placed legally.
 - Stack exact shared row resume bec8f751aec4 reduced real KV APPLY/NORMALIZE retry 14,368→1,494 s, same G0 findings. ST-B fixed V4 693,438 sites/power assignments invariant and legacy stack14 M14 stream unchanged. Evidence epyc14 LAYERS2/pg-v4-bar-1208. Pad-repair t24/t34/t35 and exact 22 additional v5 reservation scans remain active in Intel2 LAYERS2, first three conflicts excluded. Wave latest archive intake 486 exact outlines, eight verified pin receipts, four follow-up new requests cleared. Pending HEAD and S81 t73 measured outlines tail-validated-outlines.json under Intel2 LAYERS2/pinsweep/backfill-1208/refresh-1716. Original audit intake.log continues. Exact COL h9r1 export receipt 791c0dc4efd547ad on E10 with original spool failure retained for Claude.
 
+
+## CODEX takeover 2026-12-09
+
+OWNER?
+
+epyc13 remains on FLEET-IO hold after disk reads fell to 3 MB/s. Recommend keeping it out of admission pending the server disposition.
+
+FOR-CLAUDE
+
+Fable physical reviews requested by the live render queue are pending Fable availability. Continue concrete source work and record direct geometry review before any physical dispatch.
