@@ -98,6 +98,16 @@ def signoff_error(so_log, so):
     return ""
 
 
+def short_fail(so):
+    """the number of shorts when the sign-off's own short scan FAILed (0 = pass or no scan): timing alone never closes such a database"""
+    try:
+        j = json.loads((Path(so) / "signoff.json").read_text())
+    except (OSError, ValueError):
+        return 0
+    s = (j.get("checks") or {}).get("short_scan") or j.get("short_scan") or {}
+    return int(s.get("shorts") or 1) if s.get("verdict") == "FAIL" else 0
+
+
 def read_signoff(so):
     """-> (ff rows [{end,start,sk,ek,ff}], {endpoint: tt setup ps}) from a sign-off output directory"""
     so = Path(so)
@@ -776,6 +786,8 @@ def run(a):
         new = classify(ff2, tt2)
         st["after"] = summary(new)
         keep, why = gain(cur, new)
+        if keep and short_fail(so2) and not short_fail(so):          # a step that creates shorts is never kept
+            keep, why = False, "the step's database has %d shorts (short scan FAIL)" % short_fail(so2)
         st["result"] = ("KEEP: " if keep else "RESTORE: ") + why
         print("S2CLOSE step", it, step, st["result"], flush=True)
         if keep:
@@ -788,6 +800,8 @@ def run(a):
     rows, unpaid = pad_plan(cur["hold_internal"], tt)
     rec["final"] = summary(cur)
     rec["final_base"], rec["final_signoff"] = str(base), str(so)
+    if cur["passed"] and short_fail(so):
+        return finish(1, "NOT CLOSED: timing passes but the short scan FAILs (%d shorts)" % short_fail(so))
     if cur["passed"]:
         return finish(0, "PASS: extracted TT setup %.2f >= %g, internal FF hold >= 0" % (cur["tt_wns"], GS))
     rec["residual"] = residual(cur, unpaid, clock_info, failed)

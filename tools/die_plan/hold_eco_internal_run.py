@@ -278,9 +278,26 @@ def empty_census_tcl(db):
     return "read_db %s\n%sputs \"EMPTY_SITES [expr {$tot-$occ}]\"\nexit\n" % (db, EMPTY_TCL)
 
 
+# SIGN-KV 12-08: filler_placement leaves the supply pins of the new cells unconnected, and the short scan then reports their M1 rails
+# as shorts against an open net (qkd_ectlk_q0: all 53 refilled fillers open, 70 overlaps)
+FILL_PG_TCL = """set n 0
+foreach i [[ord::get_db_block] getInsts] {
+  if {![string match %s* [$i getName]]} continue
+  foreach t [$i getITerms] {
+    set mt [$t getMTerm]
+    if {[$mt getSigType] ni {POWER GROUND} || [$t getNet] ne "NULL"} continue
+    set pg [[ord::get_db_block] findNet [$mt getName]]
+    if {$pg eq "NULL"} { error "FILL-REFILL missing supply net [$mt getName]" }
+    $t connect $pg; incr n
+  }
+}
+puts "FILL_PG_CONNECTED $n"
+"""
+
+
 def refill_tcl(db, cells=FILL_CELLS, prefix="FILLER_ECO_"):
     """FILL-REFILL: refill every empty row site of the routed ECO database with filler / decap cells (ORFS 6_1_fill's filler_placement)"""
-    return ("read_db %s\n%sputs \"EMPTY_SITES_BEFORE [expr {$tot-$occ}]\"\nfiller_placement -prefix %s {%s}\n%s"
+    return ("read_db %s\n%sputs \"EMPTY_SITES_BEFORE [expr {$tot-$occ}]\"\nfiller_placement -prefix %s {%s}\n" + (FILL_PG_TCL % prefix).replace("%", "%%") + "%s"
             "puts \"EMPTY_SITES_AFTER [expr {$tot-$occ}]\"\nwrite_db %s\nputs FILL_DONE\nexit\n") % (db, EMPTY_TCL, prefix, cells, EMPTY_TCL, db)
 
 

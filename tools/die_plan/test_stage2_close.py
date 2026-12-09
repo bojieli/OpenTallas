@@ -869,3 +869,14 @@ def test_resign_only_pin_kits_are_not_queued():
 def test_a_second_clock_pass_takes_free_instance_names():
     tcl = (HERE / "post_route_drv" / "clk_trim_insert.tcl").read_text()
     assert 'S2_EXISTING_NAME' not in tcl.split("proc cell ", 1)[1].split("return", 1)[0] and "set name ${base}_r$k" in tcl
+
+
+def test_refilled_fillers_get_supply_and_shorts_never_close(tmp_path):
+    import json
+    import hold_eco_internal_run as HR
+    tcl = HR.refill_tcl("/d/x.odb")
+    assert "filler_placement" in tcl and "FILL_PG_CONNECTED" in tcl and "string match FILLER_ECO_*" in tcl
+    assert tcl.index("filler_placement") < tcl.index("FILL_PG_CONNECTED") < tcl.index("write_db")
+    assert S2.short_fail(tmp_path) == 0
+    (tmp_path / "signoff.json").write_text(json.dumps({"short_scan": {"verdict": "FAIL", "shorts": 70}}))
+    assert S2.short_fail(tmp_path) == 70
