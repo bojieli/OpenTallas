@@ -1184,6 +1184,49 @@ class GateRefPreflight(unittest.TestCase):
                 pregate.assert_not_called()
 
 
+
+class GateMirrorRetry(unittest.TestCase):
+    def _run(self, output, rc=255, override=None):
+        from unittest.mock import patch
+
+        branch = "claude/gate"
+        full = "a" * 40
+        if override is None:
+            remote = M.GATE_REMOTE_DEFAULT.format(hosts=M.GATE_BUILD_HOSTS, key="{key}")
+        else:
+            remote = override
+        failure = subprocess.CompletedProcess([], rc, output.format(key=f"{branch}@{full}"), "")
+        green = subprocess.CompletedProcess([], 0, "GREEN approved exact SHA", "")
+        with patch.object(M, "gate_ref_error", return_value=""), patch.object(M, "GATE_REMOTE", remote), \
+                patch.object(M, "GATE_REMOTE_OVERRIDE", override), patch.object(M, "log"), \
+                patch.object(M, "run_group", side_effect=[failure, green]) as run, \
+                patch.object(M, "gate_record", side_effect=lambda *args: "same-SHA record" if run.call_count == 2 else ""):
+            result = M.gate_remote({"branch": branch, "key": f"{branch}@{full}"}, full, "b" * 40)
+        return result, [call.args for call in run.call_args_list]
+
+    def test_retries_exact_pre_test_ssh_failure_on_another_default_host(self):
+        result, calls = self._run("ot-run: -> epyc14\nINFRA gate ref {key} (rc 255): Permission denied (publickey).")
+        self.assertEqual(result, ("GREEN", "remote same-SHA record"))
+        first, second = calls
+        self.assertIn(f"--hosts {M.GATE_BUILD_HOSTS}", first[0])
+        self.assertIn(f"--hosts {','.join(h for h in M.GATE_BUILD_HOSTS.split(',') if h != 'epyc14')}", second[0])
+        self.assertIn(f"claude/gate@{'a' * 40}", second[0])
+        self.assertLessEqual(second[1], first[1])
+
+    def test_does_not_repeat_a_specialist_runner_or_other_gate_error(self):
+        ref_error = "ot-run: -> epyc14\nINFRA gate ref {key} (rc 255): Host key verification failed."
+        for output, rc, override in (
+            (ref_error, 255, "specialist {key}"),
+            (ref_error, 1, None),
+            ("ot-run: -> epyc14\nINFRA candidate gate child SSH failed", 255, None),
+            ("ot-run: -> unlisted\nINFRA gate ref {key} (rc 255): Network unreachable.", 255, None),
+        ):
+            with self.subTest(output=output, rc=rc, override=override):
+                result, calls = self._run(output, rc, override)
+                self.assertEqual(result[0], "INFRA")
+                self.assertEqual(len(calls), 1)
+
+
 class MainFetchFreshness(unittest.TestCase):
     def _run(self, advertisement, rc=0, object_rc=0):
         from unittest.mock import patch
