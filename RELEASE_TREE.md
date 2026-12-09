@@ -5,8 +5,8 @@
 Plans 11:36: count 152 flat (S81 50/58 + 4/205 types, HEAD 4/4 + 12/25, QC 16/19, KV 26/32, HBM 40/103). Merged I118-I126 since 10:40: QC coll_core fold + ring ff class (tag e-qc), KV PV taps (tag b-kv), HEAD l48ue (tag a-head), wave prune + resume fixes. 9 core gaps from CORE-FORMS-2 all owned. intel2 scratch2 142 after 49 GB move.
 
 <!-- BREAKDOWN BEGIN -->
-## FAILURES · unsigned cores and types by class (auto, 2026-12-09 03:13 PST)
-count_hourly (row 2026-12-09 02:05): signed any plan 635 | current plan 478 | deferred re-sign 37 (head 3, kv 2, qc 27, s81 5) | retired-plan 120 (kv 15, qc 74, s81 31)
+## FAILURES · unsigned cores and types by class (auto, 2026-12-09 03:17 PST)
+count_hourly (row 2026-12-09 03:05): signed any plan 635 | current plan 478 | deferred re-sign 37 (head 3, kv 2, qc 27, s81 5) | retired-plan 120 (kv 15, qc 74, s81 31)
 - [ ] FAIL.S81.CORES 70/72 signed · open: no kit-wave row 2 (dsdv_eng_rr_h0, dsdv_svc_sx_hrow)
 - [ ] FAIL.S81.TYPES 46/402 signed · kit rows: held by die owner (plan event pending) 134 (col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f, +133) · timing after route 108 (col_h10_r1__t1__cl95b37463__pv0713a75a, +107) · other flow error 42 (col_h10_r1__t1__cl95b37463__pv6a7ae122, +41) · cancelled (superseded) 26 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +25) · running 22 · congestion 11 (bk_sel__t2, +10) · macro placement 7 (svc_lo_dsdv_svc_rs__t1, +6) · detail route error (placed) 5 (col_h9_r0_p1__t1__pv697f40c9, +4) · global_place error 1 (s81sl_leaf__t68)
 - [ ] FAIL.HEAD.CORES 5/5 signed · open: none
@@ -21,21 +21,21 @@ count_hourly (row 2026-12-09 02:05): signed any plan 635 | current plan 478 | de
 - [ ] STALE.S81 6 (cores 1, types 5) · by owner: S81-INT-R3 5, S81-CORES 1
   - core dsdv_eng_rr_h0 · no kit-wave row · owner S81-CORES
   - type slice_station__t27 · CANCELLED geom QUEUE-CANCELLED @ 2026-12-06 01:09 (74.1h) · owner S81-INT-R3
-  - type slice_station__t43 · CANCELLED geom QUEUE-CANCELLED @ 2026-12-06 01:19 (73.9h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t6_rs · FAIL route ROUTING @ 2026-12-07 01:43 (49.5h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_pvso_entry__t1_rs · FAIL place FLOW @ 2026-12-07 06:35 (44.6h) · owner S81-INT-R3
+  - type slice_station__t43 · CANCELLED geom QUEUE-CANCELLED @ 2026-12-06 01:19 (74h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t6_rs · FAIL route ROUTING @ 2026-12-07 01:43 (49.6h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_pvso_entry__t1_rs · FAIL place FLOW @ 2026-12-07 06:35 (44.7h) · owner S81-INT-R3
   - type svc_hi_dsdv_svc_rs__t5_att · FAIL src_manifest UNCLASSIFIED @ 2026-12-07 17:52 (33.4h) · owner S81-INT-R3
 - [ ] STALE.HEAD 1 (cores 0, types 1) · by owner: unowned 1
-  - type hd_mesh_e · ROUTED stage2 @ 2026-12-06 15:56 (59.3h) · owner unowned
+  - type hd_mesh_e · ROUTED stage2 @ 2026-12-06 15:56 (59.4h) · owner unowned
 - [ ] STALE.QC 1 (cores 1, types 0) · by owner: QC-PLAN 1
   - core qfd_dv_s8_crh_rp1 · no kit-wave row · owner QC-PLAN
 - [ ] STALE.KV 1 (cores 1, types 0) · by owner: unowned 1
   - core ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97 · CANCELLED geom SUPERSEDED @ 2026-12-05 18:21 (80.9h) row ot_qwen_tp8_pv_join_t__v5ebb1b850396 · owner unowned
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
-- TOOLS-LAG qwen_compute 824 commits / missing none
-- TOOLS-LAG qwen_kvsys 1368 commits / missing none
-- TOOLS-LAG s81 1368 commits / missing none
-- TOOLS-LAG s81_head 1 commits / missing none
+- TOOLS-LAG qwen_compute 826 commits / missing none
+- TOOLS-LAG qwen_kvsys 1370 commits / missing none
+- TOOLS-LAG s81 1370 commits / missing none
+- TOOLS-LAG s81_head 2 commits / missing none
 ### TAP-INSERTION · measured per-tap insertion after CTS (advisory)
 - TAP-INSERTION qwen_compute: 1094 taps in 7 types, 5 over 1650 sinks; insertion max 457 ps (p50 269, p90 319), skew max 217 ps; oversized taps: ins max 309 ps, skew max 53 ps
 - TAP-INSERTION qwen_kvsys: 370 taps in 2 types, 10 over 1650 sinks; insertion max 589 ps (p50 257, p90 268), skew max 186 ps; oversized taps: ins max 324 ps, skew max 49 ps
