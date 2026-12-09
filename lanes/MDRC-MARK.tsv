@@ -1,4 +1,41 @@
 # die unit text : merged-deck note shown in the mdrc_recheck column (counted, never signed by this mark)
+S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
 S81	col_h10_r1__t1__cl95b37463__pv74ebbc00	merged deck not run (R30 12-09)
 S81	col_h10_r1__t1__cl95b37463__pv86f5e3b9	merged deck not run (R30 12-09)
+S81	col_h10_r1__t1__cl95b37463__pve28d14fa	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h10_r1__t1__cl95b37463__pvf724da2a	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r0_p5__t1__pv35382794	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
 S81	col_h9_r0_p6__t1__pv6398a5b7	merged deck not run (R30 12-09)
+S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv0bab1162	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv152ea348	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv15cef3f7	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv2f96c04f	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv4108910d	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv70f04488	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv87d52780	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv8aaf8508	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pv9a5bd576	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pvadb6c679	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pvafa6f454	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pvebe696ff	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__cl49d7a23e__pvfed9fee6	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__clf32cde8d__pv48cfde67	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
+S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	PRL table not loaded in the route; routed+DRC and replication credit not claimed (COL-CREDIT PRL audit 12-09); PRL re-route queued
