@@ -1,2 +1,3 @@
 # db_sha256 unit state : die-lane keepout findings (tally column die_keepout)
 af7d64cb7beab5f2714236e58247fbf9883affc4307803d4529a2363a34e89bd	hd_tile	block metal in ~1,100 reserved die clock spots (DIE-ASSEMBLY map check): record FAILS until HEAD-FIX's corrected check passes
+1bd3fd857837cf2c1cc4aec4eb84d8b60fd5eb17d9b9c52602e1809cfd9a91be	hd_spn	die clock spots not reserved in the kit: 430 of 436 occupied (414 signal/cell, 16 strap-only with clear via path, 0 blocked; headbaykit3/bay_spots/hd_spn.tsv, SIGN-QC-HEAD); die obligation: ECO reroute (HEAD-FIX) then stage-2 re-time
