@@ -113246,3 +113246,4 @@ epyc14: ft-s2q-hd_spn_wshim_rx.service
 - 2026-12-09 13:35 PST [watch] watcher exit
 - 2026-12-09 13:35 PST [watch] hd_ctl_n example launch on epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_ctl_n_r rc=0 
 - 2026-12-09 13:35 PST [QC-STAGE] su_lane_w_l1 resume ended rc=0: SIGNOFF kq_qfd_qc_su_lane_w_l1_w0e61bf: SIGNED [minimal profile, legacy LOCAL_PASS_NEEDS_PARENT, achieved period 833.0 ps] | TT setup 2.34 | FF hold -33.34 (sdc -37.3) | SS setup (info) None | pair skew TT/FF 29.9/30.2 (spread info 28.57/28.65) | DRC 0 ant 0 | sdc_lint PASS face_guard PASS | clock p
+- 2026-12-09 13:37 PST ALERT NO-PROGRESS qwen_kvsys: 5 eligible rows, 0 KIT-WAVE LAUNCH for 1342 min (last 15:14) and 0 private-spec launches for 60 min (last none in window); 83 hold(s): 5 without eta, 76 overdue, next eta 12-10 12:00; NO-LAUNCH x135
