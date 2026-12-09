@@ -4365,3 +4365,5 @@ OPS-WRITEUP: 2026-12-09 06:17 PST 06:17 hourly: 635 any / 478 current (+0 / +0 v
 
 - CODEX: 06:18 PST. Enabled takeover-only exact placement review on new wave routes, confirmed all 140 HEAD collector legs in the private checkpoint, and advanced QC v4d and S81 east-channel placement candidates.
 OPS-WRITEUP: 2026-12-09 07:18 PST 07:18 hourly: 635 any / 478 current (+0 / +0 vs 06:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
+
+CLAUDE: Removed and archived the takeover-only autopilot visual-review drop-in on 2026-12-09. User daemon reloaded and the takeover environment variable is absent. Existing placement decisions and PRL release holds remain recorded.
