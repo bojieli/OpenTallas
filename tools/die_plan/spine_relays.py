@@ -11,10 +11,19 @@ CELL = "ot_dp_rrelay_aa"
 CELL_RTL = """// ot_dp_rrelay_aa (KV-AREA-RST 12-08): one stage of a staged reset leg.  ASSERT is asynchronous (d low clears q at once,
 // no clock needed: power-up and fault assertion ripple down the chain), RELEASE is one clock per stage.
 (* keep_hierarchy, keep *)
+// REMOVAL: two delay buffers on d (OpenSTA stage model, 80 ps adverse neighbour skew: FF removal -25 ps without them).
 module ot_dp_rrelay_aa (input wire clk, input wire d, output reg q);
+    wire d_h;
+`ifdef SYNTHESIS
+    wire d_m;
+    (* keep *) HB4xp67_ASAP7_75t_R u_hold0 (.A(d), .Y(d_m));
+    (* keep *) HB4xp67_ASAP7_75t_R u_hold1 (.A(d_m), .Y(d_h));
+`else
+    assign d_h = d;
+`endif
     /* verilator lint_off SYNCASYNCNET */
-    always @(posedge clk or negedge d)
-        if (!d) q <= 1'b0; else q <= 1'b1;
+    always @(posedge clk or negedge d_h)
+        if (!d_h) q <= 1'b0; else q <= 1'b1;
     /* verilator lint_on SYNCASYNCNET */
 endmodule
 """
