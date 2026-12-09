@@ -2767,3 +2767,6 @@
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t6 4_1_cts stage 33.5 h job 39.0 h: no new meaningful log line for 11.6 h; last: STAGE1-FAST skip tap_balance.tcl t=1796814971
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t3 4_1_cts stage 31.2 h job 39.0 h: no new meaningful log line for 10.7 h; last: STAGE1-FAST skip tap_balance.tcl t=1796818302
   NO-PROGRESS epyc14 hd_ctl s2close.queue14 stage 6.4 h job 6.4 h: no new meaningful log line for 6.4 h; last: + /usr/bin/python3 -I /srv/opentallas-scratch2/claude/rt/b58d270a27a5/tools/die_plan/hold_eco_intern
+- 2026-12-09 15:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-09 15:52 PST: 128 running jobs, PROGRESSING 115, PLATEAU 1, SLOW 3, NO-PROGRESS 2, PAUSED 7 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t6 4_1_cts stage 34.5 h job 40.0 h: no new meaningful log line for 12.6 h; last: STAGE1-FAST skip tap_balance.tcl t=1796814971
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t3 4_1_cts stage 32.2 h job 40.0 h: no new meaningful log line for 11.7 h; last: STAGE1-FAST skip tap_balance.tcl t=1796818302
