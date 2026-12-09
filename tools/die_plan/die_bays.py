@@ -102,6 +102,51 @@ def judge(bays, kinds, shapes):
     return bad
 
 
+COL_W, COL_H, COLUMNS = 162, 180, 2          # die via column (clock_free_bays "stack"): input pin and output pin
+
+
+def via_columns(spot, straps):
+    """True when COLUMNS non-overlapping COL_W x COL_H columns fit inside the spot clear of every strap (DBU = nm)"""
+    x0, y0, x1, y1 = spot
+    hits = [s for s in straps if s[0] < x1 and x0 < s[2] and s[1] < y1 and y0 < s[3]]
+    ys = sorted({y0, y1 - COL_H} | {v for s in hits for v in (s[3], s[1] - COL_H)})
+    xs = sorted({x0} | {s[2] for s in hits} | {s[0] - COL_W for s in hits} | {x1 - COL_W})
+    for y in (v for v in ys if y0 <= v <= y1 - COL_H):
+        got, right = 0, x0
+        # leftmost-first greedy along one row of columns; candidate edges are the spot's, the straps' and the last column's
+        pending = [v for v in xs if x0 <= v <= x1 - COL_W]
+        while True:
+            pending = sorted(set(v for v in pending if v >= right) | ({right} if right <= x1 - COL_W else set()))
+            x = next((v for v in pending if not any(v < s[2] and s[0] < v + COL_W and y < s[3] and s[1] < y + COL_H for s in hits)), None)
+            if x is None:
+                break
+            got, right = got + 1, x + COL_W
+            if got >= COLUMNS:
+                return True
+    return False
+
+
+def classify(bays, kinds, shapes):
+    """clock bays and die_clock spots by what is drawn in them: signal wire or cell (the block's own fault), PG straps only
+    with the die via path clear, PG straps only with it blocked.  Information beside judge(); it never changes the verdict."""
+    straps = [q for q in shapes if q[0] == "pg"]
+    full = {k for k, v in enumerate(kinds) if v != "relay"}
+    sig = set(offending(bays, [q for q in shapes if q[0] != "pg"])) & full
+    pg = (set(offending(bays, straps)) & full) - sig
+    grid = {}
+    for _, _, r in straps:
+        for i in range(r[0] // BIN, max(r[0], r[2] - 1) // BIN + 1):
+            for j in range(r[1] // BIN, max(r[1], r[3] - 1) // BIN + 1):
+                grid.setdefault((i, j), []).append(r)
+    clear = set()
+    for k in pg:
+        a, b, c, d = bays[k]
+        near = {r for i in range(a // BIN, (c - 1) // BIN + 1) for j in range(b // BIN, (d - 1) // BIN + 1) for r in grid.get((i, j), ())}
+        if via_columns(bays[k], near):
+            clear.add(k)
+    return dict(signal_or_cell=len(sig), strap_only_via_clear=len(clear), strap_only_via_blocked=len(pg - clear))
+
+
 def read_tsv(path, dbu=1000):
     rows = [ln.split("\t") for ln in Path(path).read_text().split("\n")[1:] if ln.strip()]
     return [tuple(int(round(float(v) * dbu)) for v in r[:4]) for r in rows]
@@ -138,12 +183,12 @@ def check(env=os.environ):
     shapes = list(db_shapes(odb, block))
     bad = judge(bays, kinds, shapes)
     out = dict(schema="opentallas.die_bays_check.v1", odb=env["BAYS_ODB"], bays=len(bays), bays_with_metal=len(bad),
-               die_clock_spots=kinds.count("die_clock"), die_clock_spots_with_metal=sum(kinds[k] == "die_clock" for k in bad),
+               die_clock_spots=kinds.count("die_clock"), hit_classes=classify(bays, kinds, shapes), die_clock_spots_with_metal=sum(kinds[k] == "die_clock" for k in bad),
                verdict="PASS" if bays and not bad else "FAIL",
                examples=[dict(bay=list(bays[k]), kind=v[0], layer=v[1]) for k, v in sorted(bad.items())[:20]])
     if env.get("BAYS_OUT"):
         Path(env["BAYS_OUT"]).write_text(json.dumps(out, indent=1) + "\n")
-    print("DIE_BAYS_CHECK", out["verdict"], "bays", len(bays), "with_metal", len(bad), flush=True)
+    print("DIE_BAYS_CHECK", out["verdict"], "bays", len(bays), "with_metal", len(bad), " ".join("%s %d" % kv for kv in out["hit_classes"].items()), flush=True)
     if out["verdict"] != "PASS":
         sys.stdout.flush()
         os._exit(1)
