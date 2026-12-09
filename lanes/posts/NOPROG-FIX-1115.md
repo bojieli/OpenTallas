@@ -2736,3 +2736,6 @@
   NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs__t1 4_1_cts stage 21.6 h job 27.8 h: no new meaningful log line for 17.8 h; last: STAGE1-FAST skip tap_balance.tcl t=1796763954
   NO-PROGRESS intel2 ot_s81sl_leaf__t75 3_3_place_gp stage 16.3 h job 17.0 h: gpl_overflow best 0.2118 last 0.2884 rows 1298 window-gain 1.8%; stagnant 6.2 h; last event 0.0 h ago, log write 0.0 h ago (2111 lines)
   NO-PROGRESS epyc8 dsdv_slice_lepw_mus_C__t1 3_5_place_dp stage 11.0 h job 13.3 h: no new meaningful log line for 10.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
+- 2026-12-09 07:52 PST STATE [NOPROG-FIX-1115 -> COORD] NOPROG hourly 2026-12-09 07:52 PST: 267 running jobs, PROGRESSING 213, PLATEAU 5, SLOW 9, NO-PROGRESS 2, PAUSED 38 (this table is advisory; the separate noprog.timer watchdog (noprog_watchdog.py) DOES ot-heavy-stop NO-PROGRESS jobs, per-host log ~/.local/state/noprog/actions.jsonl); table lanes/NOPROG.tsv
+  NO-PROGRESS epyc9 svc_lo_dsdv_svc_rs_w__t1 4_1_cts stage 26.6 h job 32.0 h: no new meaningful log line for 16.6 h; last: STAGE1-FAST skip tap_balance.tcl t=1796771713
+  NO-PROGRESS epyc8 dsdv_slice_lepw_mus_C__t1 3_5_place_dp stage 12.0 h job 14.3 h: no new meaningful log line for 11.8 h; last: [INFO DPL-1101] Legalizing using diamond search.
