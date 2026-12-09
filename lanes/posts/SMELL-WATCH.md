@@ -4893,3 +4893,5 @@
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
 - 2026-12-08 17:05 PST SMELL [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t9 PLACE-GP: WNS -12262.4 ps, TNS -6388766, 2118 endpoints < -150; epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t9/attempt_3/gen/ot_s81sl_leaf__t9/vis_review/place-gp-1208-1700PST. Early trigger: start the structural fix now; the kit keeps running.
   [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
+- 2026-12-08 17:15 PST SMELL [SMELL-WATCH -> QC-WIDEN, QC-PUB; cc COORD] 1 kit-class(es): 6_final.odb scan [SILENT] intel2: log silent 1.2 h (> 1 h); render no-odb-yet. Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
+  [redirect] QC-WIDEN -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
