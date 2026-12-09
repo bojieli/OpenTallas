@@ -111426,3 +111426,11 @@ epyc14: head-token-start-exact-1209.service
 - 2026-12-09 05:22 PST 05:20 cross-lane milestones and active successors
 - 2026-12-09 05:22 PST ALERT [PLAN-CONFIG-DRIFT -> QC die owner (QC-INT-R3)] qwen_compute plan plan_roll_qwen_compute_r002t.json / tree qwen_compute_qc_r002t_1205_cland23_1209: item_env keys matching no plan item: cbx_q10__cl94a12200 sle_ctl__cl372cea1c sle_ctl__cl503337ff sle_ctl__cl503337ff__pad* sle_ctl__cl503337ff__padE0 sle_ctl__cl503337ff__padE4 sle_ctl__cl67434795 sle_ctl__cl67434795__pad* sle_ctl__cl67434795__padW5 sle_hc0__cl929603c0__cl4baa7c9c sle_hc1__cl22c1ff36 sle_hc1__cl7d360508 sle_hc2__cl9c4c4509__clf60c5152 sle_st_a_v2 sle_st_b_v1. Fix: kit_wave_edit only_items / item_env / hold keys to the plan names (or set dies.qwen_compute.only_items_extend_families).
 - 2026-12-09 05:22 PST HOST-DOWN epyc8 since 12-09 13:20 UTC: timeout
+# UNIT-FAIL 2026-12-09 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: qc-cbn622-v4c-gen-r2-1209.service,qc-cland23-guard-gate-r3-1209.service
+epyc7: ok
+epyc8: explorer2-refresh.service,qc-cland23-replicate-intel3-1209.service,token-rtalign-gendry-r2-1209.service
+epyc9: t9-xrt-reset-finish-1209.service,t9-xrt-reset-negative-1209.service,t9-xrt-reset-rebind-1209.service
+epyc10: ok
+epyc13: ok
+epyc14: s81-serdes-t3-lprforest-1209.service
