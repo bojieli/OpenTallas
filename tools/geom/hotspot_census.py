@@ -851,8 +851,9 @@ def kit_sources(kit):
 
 
 def _docker(a, odb_dir, inner, extra=()):
-    dk = ["docker"] if subprocess.call(["docker", "ps"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0 \
-        else ["sudo", "docker"]
+    if subprocess.call(["docker", "ps"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) != 0:
+        raise SystemExit("docker is not reachable for this user: run this under ot-run (the job shim gives docker; no sudo)")
+    dk = ["docker"]
     cmd = dk + ["run", "--rm", "--cpus", "2", "--memory", f"{a.mem}g", "--memory-swap", f"{a.mem}g",
                 "-v", f"{odb_dir}:/odb:ro", "-v", f"{os.path.abspath(a.out)}:/out", *extra,
                 "-e", "OT_GEOM_OUT=/out/geom.tsv", "-e", f"HUID={os.getuid()}", "-e", f"HGID={os.getgid()}",

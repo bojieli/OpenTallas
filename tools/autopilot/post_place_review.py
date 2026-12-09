@@ -544,7 +544,7 @@ def run_script(kit, rel, rev, image, mem, rid, npath=50):
     return f"""#!/bin/bash
 # post_place_review run script (generated): ORFS image does the OpenROAD half, host python3 the drawing half
 set -uo pipefail
-DK=docker; docker ps >/dev/null 2>&1 || DK="sudo docker"
+DK=${{SIGNOFF_DOCKER:-docker}}; $DK info >/dev/null 2>&1 || {{ echo "docker is not reachable for this user: run this under ot-run (the job shim gives docker; no sudo)" >&2; exit 3; }}
 $DK run --rm --name ppr-{rid}-$$ --cpus 2 --memory {mem}g --memory-swap {mem}g -v {q(kit)}:/kit:ro -v {q(str(rev))}:/rev \\
   -e HUID=$(id -u) -e HGID=$(id -g) -e PPR_OUT=/rev -e PPR_NPATH={npath} -w /rev {q(image)} bash -lc \\
   "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -exit /rev/run.tcl > /rev/tcl.log 2>&1; rc=\\$?; chown -R \\$HUID:\\$HGID /rev; exit \\$rc"

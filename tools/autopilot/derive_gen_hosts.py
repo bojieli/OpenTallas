@@ -58,10 +58,10 @@ def host_requires(host, paths, run=subprocess.run):
     def one(p):
         if p.startswith("docker-id:"):       # a pinned NAME must resolve to exactly this id on the host (an unpinned/foreign :latest drops the host)
             n, i = p[len("docker-id:"):].split("=", 1)
-            return "[ \"$(docker image inspect --format '{{.Id}}' %s 2>/dev/null || sudo -n docker image inspect --format '{{.Id}}' %s 2>/dev/null)\" = %s ] || echo MISSING %s" % (shlex.quote(n), shlex.quote(n), shlex.quote(i), shlex.quote(p))
+            return "[ \"$(docker image inspect --format '{{.Id}}' %s 2>/dev/null)\" = %s ] || echo MISSING %s" % (shlex.quote(n), shlex.quote(i), shlex.quote(p))
         if p.startswith("docker-image:"):
             n = shlex.quote(p[len("docker-image:"):])
-            return "(docker image inspect %s || sudo -n docker image inspect %s) >/dev/null 2>&1 || echo MISSING %s" % (n, n, shlex.quote(p))
+            return "docker image inspect %s >/dev/null 2>&1 || echo MISSING %s" % (n, shlex.quote(p))
         return "[ -e %s ] || echo MISSING %s" % (p.replace("~", "$HOME", 1), shlex.quote(p))
     cmd = "; ".join(one(p) for p in paths)
     try:

@@ -24,7 +24,7 @@ kv() { [ -f "$KIT/config.mk" ] && sed -nE "s/^\s*(export\s+)?$1\s*[:?]?=\s*(\S+)
 GMAX=$(J grt_max "$(kv MAX_ROUTING_LAYER)"); GMAX=${GMAX:-M5}
 GMIN=$(kv MIN_ROUTING_LAYER); GMIN=${GMIN:-M2}
 GADJ=$(kv ROUTING_LAYER_ADJUSTMENT); GADJ=${GADJ:-0.25}   # ORFS asap7 platform default (config.mk ROUTING_LAYER_ADJUSTMENT ?= 0.25), as the flow GRT
-DK=docker; docker ps >/dev/null 2>&1 || DK="sudo docker"
+DK=${SIGNOFF_DOCKER:-docker}; $DK info >/dev/null 2>&1 || { echo "docker is not reachable for this user: run this under ot-run (the job shim gives docker; no sudo)" >&2; exit 3; }
 # SDC clock source ports (create_clock ... [get_ports {...}]): their nets are CTS-built clock trees, not signal routes.
 # At 3_place they are not sigType CLOCK, so the deck excluded only clk/ck/tile_clk by name and routed every forwarded
 # clock (QC fclk_in_* nets 1-4.4k sinks each) as signal.

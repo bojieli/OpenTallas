@@ -36,7 +36,10 @@ def run(plan_path,go_path,bundle,output):
     rootdir=subprocess.check_output(['docker','info','--format','{{.DockerRootDir}}'],text=True).strip()
     if rootdir!='/var/lib/docker':raise ValueError('reviewed local Docker root directory')
     config=Path(rootdir)/'image/overlay2/imagedb/content/sha256'/p['image_binding']['expected_config'][7:]
-    raw=subprocess.check_output(['sudo','-n','cat',str(config)])
+    cfgpath=os.environ.get('OT_RELINK_IMAGE_CONFIG')
+    if cfgpath is None and os.access(config,os.R_OK):cfgpath=str(config)
+    if not cfgpath:raise SystemExit('needs the image config: provide it via env OT_RELINK_IMAGE_CONFIG or run where it is readable (%s); no root read'%config)
+    raw=Path(cfgpath).read_bytes()
     image_receipt=plans.validate_local_identity(p,inspected[0],raw,driver)
     output.mkdir(exist_ok=False)
     name='w17-rlimit-relink-'+uuid.uuid4().hex[:12];cpus=','.join(map(str,json.loads(go_path.read_text())['host_CPU_ids']))

@@ -60,7 +60,7 @@ def main():
             os.chmod(w, 0o755)
             open(w + '/names', 'w').write('\n'.join(dict.fromkeys(names)) + '\n')
             open(w + '/q.tcl', 'w').write(TCL % db)
-            c = subprocess.run(['sudo', 'docker', 'run', '--rm', '--network=none', '--cpus=2', '--memory=24g',
+            c = subprocess.run(['docker', 'run', '--rm', '--network=none', '--cpus=2', '--memory=24g',
                                 '-v', d + ':/db:ro', '-v', w + ':/w:ro', IMG, 'bash', '-lc',
                                 'source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -no_splash -exit /w/q.tcl'],
                                capture_output=True, text=True)

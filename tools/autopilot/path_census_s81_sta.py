@@ -58,7 +58,7 @@ def one(r, outdir):
               'export OTLIBS="$(make --no-print-directory DESIGN_CONFIG=/work/config.mk WORK_HOME=/tmp/w print-TC_LIB_FILES 2>/dev/null | sed -n "s/^TC_LIB_FILES: *//p")"; '
               'sta_bin=openroad; $sta_bin -no_splash -exit /q/q.tcl')
         with open(out, 'w') as f:
-            c = subprocess.run(['sudo', 'docker', 'run', '--rm', '--network=none', '--cpus=2', '--memory=32g',
+            c = subprocess.run(['docker', 'run', '--rm', '--network=none', '--cpus=2', '--memory=32g',
                                 '-v', kd + ':/work:ro', '-v', w + ':/q:ro', IMG, 'bash', '-lc', sh], stdout=f, stderr=subprocess.STDOUT)
     t = open(out).read()
     print(r['type'], c.returncode, 'OTDONE' in t, t[t.find('OTRAW'):t.find('OTPATHS')].replace('\n', ' ')[:200], flush=True)

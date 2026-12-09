@@ -98,6 +98,14 @@ BHOLD_RE = re.compile(r"\bOT_BHOLD_(\d+)p(\d)\b")
 BHOLD_SLEW_PS = 10.0
 
 
+def _docker_words():
+    """docker command words: $SIGNOFF_DOCKER or plain `docker`; never sudo.  Not reachable: a clear error naming ot-run (NO-SUDO 12-09)"""
+    import shlex as _sh
+    w = _sh.split(os.environ.get("SIGNOFF_DOCKER") or "docker")
+    if subprocess.run(w + ["info"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+        raise SystemExit("docker is not reachable for this user: run this under ot-run (the job shim gives docker; no sudo)")
+    return w
+
 def bhold_cell(ps):
     """cell name of a boundary-hold contract delay of `ps` (0.1-ps resolution): 40 -> OT_BHOLD_40p0."""
     return f"OT_BHOLD_{float(ps):.1f}".replace(".", "p")
@@ -212,7 +220,7 @@ def lib_dir(arg=None):
         raise SystemExit(f"die_sta: no ASAP7 NLDM libs in {arg}")
     cache = Path(os.path.expanduser(LIB_DIRS[1]))
     cache.mkdir(parents=True, exist_ok=True)
-    dk = ["docker"] if shutil.which("docker") and os.access("/var/run/docker.sock", os.W_OK) else ["sudo", "docker"]
+    dk = _docker_words()
     subprocess.run(dk + ["run", "--rm", "-v", f"{cache}:/o", ORFS_IMAGE, "bash", "-c",
                          f"cp /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/*RVT* /o/ && "
                          f"cp /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/*_LVT_* /OpenROAD-flow-scripts/flow/platforms/asap7/lib/NLDM/*_SLVT_* /o/ && "
@@ -2180,7 +2188,7 @@ def cmd_extract(a):
     sdc = sorted(odb.parent.glob("5_*.sdc")) + sorted(odb.parent.glob("6_final.sdc")) + sorted(odb.parent.glob("4_cts.sdc"))
     if sdc:
         shutil.copyfile(sdc[-1] if "6_final" in sdc[-1].name else sdc[0], out / "6_final.sdc")
-    dk = ["docker"] if os.access("/var/run/docker.sock", os.W_OK) else ["sudo", "docker"]
+    dk = _docker_words()
     cmd = dk + ["run", "--rm", f"--memory={a.mem}g", f"--memory-swap={a.mem}g", "-v", f"{odb.parent}:/in:ro",
                 "-v", f"{out}:/out", a.image, "bash", "-lc",
                 "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; openroad -exit /out/extract.tcl > /out/rcx.log 2>&1; "

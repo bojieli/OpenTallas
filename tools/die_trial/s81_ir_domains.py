@@ -285,7 +285,7 @@ def generate(a):
     (out / "run_psm.sh").write_text(f"""#!/bin/bash
 # s81_ir_domains.py case (diagnostic window probe): run_psm.sh [THREADS=8] [MEM_GB=16]
 D=$(cd $(dirname $0) && pwd); N=${{1:-8}}; M=${{2:-16}}
-DK=docker; $DK info >/dev/null 2>&1 || DK="sudo docker"
+DK=${{SIGNOFF_DOCKER:-docker}}; $DK info >/dev/null 2>&1 || {{ echo "docker is not reachable for this user: run this under ot-run (the job shim gives docker; no sudo)" >&2; exit 3; }}
 echo "host $(hostname) start $(date -Is) image $($DK image inspect --format '{{{{.Id}}}}' openroad/orfs:asap7lock)" > $D/run.image.txt
 $DK run --rm --name s81ir_$(basename $D) ${{OT_CHECK_ONLY:+-e OT_CHECK_ONLY=1}} --cpus=$N --memory=${{M}}g --memory-swap=${{M}}g -v $D:/work -e HUID=$(id -u) -e HGID=$(id -g) \\
   openroad/orfs:asap7lock bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; /usr/bin/time -v openroad -threads $N -no_init -exit /work/run.tcl > /work/run.log 2>&1; echo EXIT \\$? >> /work/run.log; chown -R \\$HUID:\\$HGID /work"

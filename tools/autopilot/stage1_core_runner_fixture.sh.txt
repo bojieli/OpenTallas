@@ -39,7 +39,7 @@ if [ "$GOAL" != synth ] && [ "${OT_ALLOW_RESYNTH:-0}" != 1 ] && [ ! -f "$K/resum
   fi
 fi
 IMAGE=${OT_ORFS_IMAGE:-openroad/orfs:asap7lock}
-DK=docker; docker ps >/dev/null 2>&1 || DK="sudo docker"
+DK=${SIGNOFF_DOCKER:-docker}; $DK info >/dev/null 2>&1 || { echo "docker is not reachable for this user: run this under ot-run (the job shim gives docker; no sudo)" >&2; exit 3; }
 NAME=kvcore-$(basename "$K" | tr -c 'A-Za-z0-9_.-' _ | cut -c1-60)-$$
 # FLOW-21 / COORD 11-01 05:1x: the pre-route LEC runs beside place/CTS/route (tools/die_plan/lec_async.sh): NOT
 # EQUIVALENT stops the route where it is and the kit waits for the LEC verdict.  OT_LEC_ASYNC=0 = the inline LEC.

@@ -318,7 +318,7 @@ def gen(P, H, out, scope="full", rep_um=400.0, local_rep_um=300.0, taps_cache=No
     (out / "run.sh").write_text(f"""#!/bin/bash
 # TRIAL-HBM die H-tree clock: GRT + parasitics, then STA per corner.  docker --memory = --memory-swap = {mem}G
 D=$(cd $(dirname $0) && pwd)
-DK="docker"; $DK ps >/dev/null 2>&1 || DK="sudo docker"
+DK=${{SIGNOFF_DOCKER:-docker}}; $DK info >/dev/null 2>&1 || {{ echo "docker is not reachable for this user: run this under ot-run (the job shim gives docker; no sudo)" >&2; exit 3; }}
 run() {{ $DK run --rm --name {name}-$1-$$ --cpus={cpus} --memory={mem}g --memory-swap={mem}g -v $D:/work -w /work {IMAGE} \\
   bash -lc "source /OpenROAD-flow-scripts/env.sh >/dev/null 2>&1; /usr/bin/time -v openroad -no_init -threads {cpus} -exit /work/$1.tcl > /work/$1.log 2>&1; echo EXIT \\$? > /work/$1.exit; chmod -R a+rwX /work"; cat $D/$1.exit; }}
 date; run grt

@@ -87,3 +87,17 @@ def test_the_die_bay_check_scripts_are_mandatory_in_a_kit_bundle(tmp_path):
     for name in S.BAYS_BUNDLE:
         (tmp_path / name).write_text("x")
     S.signoff_bundle_sources(tmp_path)
+
+
+def test_signoff_code_never_defaults_to_sudo(monkeypatch):
+    """NO-SUDO 12-09: every docker default of signoff.py is plain `docker` (or $SIGNOFF_DOCKER), so it runs under ot-run's job shim"""
+    import inspect
+    import re
+    import sys
+    sys.path.insert(0, str(HERE))
+    import signoff as S
+    src = inspect.getsource(S)
+    assert not re.search(r"\bsudo\b", src), re.findall(r".*sudo.*", src)[:3]
+    assert S.DOCKER_DEFAULT == "docker" or S.DOCKER_DEFAULT == __import__("os").environ.get("SIGNOFF_DOCKER")
+    for fn in (S.run_short_scan, S.run_pg_connectivity, S.run_die_bays, S.stage1_record, S.drc_truth_check, S.run_corner, S.bind_route):
+        assert inspect.signature(fn).parameters["docker"].default == S.DOCKER_DEFAULT, fn.__name__

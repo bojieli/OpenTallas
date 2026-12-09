@@ -9,7 +9,7 @@ read -r KIT ODB IMG ID MEM SP SRC_ODB < <(python3 -I -c 'import json,sys;d=json.
 # FABLE-FLOW-1920 F5: a checkpoint render reads its private snapshot copy in the review dir (noprog_watchdog odb_snapshot), deleted when the render ends
 case "$ODB" in "$REV"/snap_*.odb) DBP=/rev/${ODB#"$REV"/}; trap 'rm -f "$ODB"' EXIT ;; "$KIT"/*) DBP=/kit/${ODB#"$KIT"/} ;; *) echo "AP_REVIEW_ERROR odb $ODB not inside kit $KIT"; exit 2 ;; esac
 test -f "$ODB" || { echo "AP_REVIEW_ERROR routed ODB missing: $ODB"; exit 2; }
-DK=docker; docker ps >/dev/null 2>&1 || DK="sudo docker"
+DK=${SIGNOFF_DOCKER:-docker}; $DK info >/dev/null 2>&1 || { echo "docker is not reachable for this user: run this under ot-run (the job shim gives docker; no sudo)" >&2; exit 3; }
 printf 'read_db %s\nsource /rev/tools/layout_dump.tcl\n' "$DBP" > "$REV/dump.tcl"
 # stage_paths (SMELL / checkpoint renders, no sign-off STA yet): worst-50 setup + hold paths of this DB for the paths.png overlay
 STA_ODB=$DBP

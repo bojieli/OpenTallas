@@ -409,6 +409,11 @@ def container_path_preflight(libconfig, work, corner):
                 problems.append(f"{field}: {w} is not mounted in the sign-off container (only {', '.join(CONTAINER_MOUNTS)} and the image are); copy it under the kit and name it /work/...")
     return problems
 
+# NO-ROOT 12-09 (COORD): sign-off code never escalates.  Jobs reach docker through the ot-run job shim (plain `docker`; pinned images by
+# /usr/local/bin/docker = ot-docker); a sealed job has no_new_privileges, so the old escalating default left no report (75 S81 rows, 12-08).
+# $SIGNOFF_DOCKER overrides (e.g. "docker --host ...").
+DOCKER_DEFAULT = os.environ.get("SIGNOFF_DOCKER") or "docker"
+
 
 SIGNOFF_BUNDLE = ("signoff.py", "sdc_lint.py", "face_guard.py", "io_hold_qualification.py", "pair_skew.tcl", "clock_family.tcl",
                   "kit_modes.py", "data_droop.py", "core_io_reference.py", "signoff_profile.py",
@@ -2411,7 +2416,7 @@ def final_routed_inputs(disc):
     return odb.name == "6_final.odb" and spef == odb.with_suffix(".spef") and odb.is_file() and spef.is_file()
 
 
-def run_corner(corner, disc, out, image=IMAGE, docker="sudo docker", dry=False, ff_vclk="sdc", droop=None,
+def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False, ff_vclk="sdc", droop=None,
                margin_policy=None, retain_child_clock_witness=False, parent_boundary_instances=(), parent_boundary_std_limit=0):
     od = Path(out) / corner
     od.mkdir(parents=True, exist_ok=True)
@@ -2579,7 +2584,7 @@ def child_bindings(corners, index=None):
 
 
 # ---- physical PG connectivity (PG-AUDIT 12-03) ----------------------------------------------------------------------
-def run_pg_connectivity(disc, out, image=IMAGE, docker="sudo docker"):
+def run_pg_connectivity(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
     """the PG connectivity result of the final routed database (pg_connectivity.py); never raises (a crash is NOT RUN,
     which is report-only)"""
     try:
@@ -2800,7 +2805,7 @@ def reservation_geometry(kit, check, scan):
     return out
 
 
-def run_die_bays(disc, out, image=IMAGE, docker="sudo docker"):
+def run_die_bays(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
     """R25 B6: a kit that declared die bays (run/results/*/*/*/die_bays.tsv) has them read back from the routed database
     (die_bays.py).  -> None when no bay was declared, else dict(verdict PASS | FAIL | NOT RUN, bays, bays_with_metal)"""
     kit = disc.get("kit")
@@ -3003,7 +3008,7 @@ def prior_geometry_results(disc):
     return out
 
 
-def run_short_scan(disc, out, image=IMAGE, docker="sudo docker"):
+def run_short_scan(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
     """scan the final routed database in the sign-off image; evidence in <out>/short_scan/; never raises"""
     t0 = time.time()
     info = dict(odb=disc.get("odb"), image=image, scope="net/net (signal and supply), every layer, database geometry",
@@ -3163,7 +3168,7 @@ def route_warn(b):
     return "route binding not established (%s)" % " ".join(str(b.get("why") or b.get("reason")).split())[:200]
 
 
-def bind_route(disc, route, out, image=IMAGE, docker="sudo docker", consumed_sha=None):
+def bind_route(disc, route, out, image=IMAGE, docker=DOCKER_DEFAULT, consumed_sha=None):
     """SIGNOFF-INTEG A 12-03: a database edited after detail routing gets its DRC measured again (route_bind.py).  route["drc"]
     changes only when the exact signed database was bound or measured; whatever cannot be established leaves the router's record as
     the verdict's source, and says so.  Nothing here ever blocks a sign-off on a missing record (OWNER 12-03)."""
@@ -4340,7 +4345,7 @@ def droop_check_tcl(disc, margins_path=None):
 STAGE1_PROFILE = "stage1"
 
 
-def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior=None, scan=None, pg=None):
+def stage1_record(disc, out, image=IMAGE, docker=DOCKER_DEFAULT, name=None, prior=None, scan=None, pg=None):
     """STAGE1-PROFILE 12-06 (OWNER rule 1: stage 1 = exported detailed routing only): the stage-1 record of ONE routed database, written
     as <out>/signoff.json so the exporter reads it like any record.  It carries exactly what tier ROUTED asks for (auto_export.routed_tier_pass):
     the router DRC count from 5_2_route.json (any value), the all-layer short scan of THIS database (odb sha256 bound), PG connectivity,
@@ -4406,7 +4411,7 @@ def stage1_record(disc, out, image=IMAGE, docker="sudo docker", name=None, prior
     return rec
 
 
-def drc_truth_check(disc, odb_sha, image=IMAGE, docker="sudo docker", default_on=False):
+def drc_truth_check(disc, odb_sha, image=IMAGE, docker=DOCKER_DEFAULT, default_on=False):
     """DRC-TRUTH 12-08: the absolute DRC count of THIS database (standalone check_drc with the class A / class B artifacts split
     out, drc_truth.py).  Run when OT_STAGE1_DRC_TRUTH=1 (it costs a check_drc pass), else a result an ECO tool already wrote into
     the run's 5_2_route.json for this very database is reused.  -> dict or None (nothing computed, nothing recorded)
@@ -4679,7 +4684,7 @@ def main(argv=None):
     r.add_argument("--out", required=True)
     r.add_argument("--corners", default=",".join(CORNERS))
     r.add_argument("--image", default=IMAGE)
-    r.add_argument("--docker", default=os.environ.get("SIGNOFF_DOCKER", "sudo docker"))
+    r.add_argument("--docker", default=DOCKER_DEFAULT)
     r.add_argument("--insertion-target", type=float)
     r.add_argument("--ff-vclk", choices=("auto",) + VCLK_MODES, default="auto",
                    help="IO virtual-clock reference: auto = rebind when the kit carries a per-corner insertion "
@@ -4717,7 +4722,7 @@ def main(argv=None):
     s1.add_argument("--name")
     s1.add_argument("--out", required=True)
     s1.add_argument("--image", default=IMAGE)
-    s1.add_argument("--docker", default=os.environ.get("SIGNOFF_DOCKER", "sudo docker"))
+    s1.add_argument("--docker", default=DOCKER_DEFAULT)
     v = sub.add_parser("verdict")
     v.add_argument("record")
     v.add_argument("--insertion-target", type=float)

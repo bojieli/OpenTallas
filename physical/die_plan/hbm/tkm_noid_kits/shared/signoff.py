@@ -718,7 +718,7 @@ def pair_skew_result(kv):
                 tsv="pair_skew.tsv")
 
 
-def run_corner(corner, disc, out, image=IMAGE, docker="sudo docker", dry=False, ff_vclk="sdc"):
+def run_corner(corner, disc, out, image=IMAGE, docker=os.environ.get("SIGNOFF_DOCKER") or "docker", dry=False, ff_vclk="sdc"):
     od = Path(out) / corner
     od.mkdir(parents=True, exist_ok=True)
     mlibs, mmiss = macro_libs(disc["kit"], corner)
@@ -1223,7 +1223,7 @@ def main(argv=None):
     r.add_argument("--out", required=True)
     r.add_argument("--corners", default=",".join(CORNERS))
     r.add_argument("--image", default=IMAGE)
-    r.add_argument("--docker", default=os.environ.get("SIGNOFF_DOCKER", "sudo docker"))
+    r.add_argument("--docker", default=os.environ.get("SIGNOFF_DOCKER") or "docker")
     r.add_argument("--insertion-target", type=float)
     r.add_argument("--ff-vclk", choices=("auto",) + VCLK_MODES, default="auto",
                    help="IO virtual-clock reference: auto = rebind when the kit carries a per-corner insertion "
