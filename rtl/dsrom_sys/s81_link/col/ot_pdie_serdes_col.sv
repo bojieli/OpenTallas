@@ -423,7 +423,15 @@ module ot_s81_rate_match_rt #(parameter integer NRD = 8,
     reg  [3:0] rp_g1, rp_g2, wp_g1, wp_g2;
     function automatic [3:0] g2b(input [3:0] g); begin g2b = {g[3], g[3]^g[2], g[3]^g[2]^g[1], g[3]^g[2]^g[1]^g[0]}; end endfunction
     always @(posedge wclk or negedge wrst_n) if (!wrst_n) begin rp_g1 <= 0; rp_g2 <= 0; end else begin rp_g1 <= rp_g; rp_g2 <= rp_g1; end
+`ifdef OT_S81_SERDES_RM_WSTAGE
+    // S81-SERDES2 12-09 RM_WSTAGE: the memory commit is two wclk after the push decision (registered per-slice write enable and
+    // one staged write-data register), so the write pointer is published to the read side one wclk later as well.
+    reg [3:0] wp_g_pub;
+    always @(posedge wclk or negedge wrst_n) if (!wrst_n) wp_g_pub <= 4'd0; else wp_g_pub <= wp_g;
+    always @(posedge rclk or negedge rrst_nc) if (!rrst_nc) begin wp_g1 <= 0; wp_g2 <= 0; end else begin wp_g1 <= wp_g_pub; wp_g2 <= wp_g1; end
+`else
     always @(posedge rclk or negedge rrst_nc) if (!rrst_nc) begin wp_g1 <= 0; wp_g2 <= 0; end else begin wp_g1 <= wp_g; wp_g2 <= wp_g1; end
+`endif
     wire [3:0] fill_w = wp - g2b(rp_g2);
     wire idle = w_d[1] && !w_d[0];
     wire full = fill_w == 4'd8;
@@ -456,6 +464,10 @@ module ot_s81_rate_match_rt #(parameter integer NRD = 8,
         end
     endfunction
     wire [4:0] write_occupancy_key = {wp[3], rp_g2};
+`ifdef OT_S81_SERDES_RM_WSTAGE
+    reg [511:0] w_dq;
+    always @(posedge wclk) w_dq <= w_d;
+`endif
     genvar write_bank;
     generate for (write_bank = 0; write_bank < 8; write_bank = write_bank + 1) begin : g_write_bank
         localparam [2:0] BANK = write_bank;
@@ -463,8 +475,20 @@ module ot_s81_rate_match_rt #(parameter integer NRD = 8,
         localparam [31:0] NEAR_FULL = occupancy_mask(BANK, 1'b1);
         wire bank_push = (wp[2:0] == BANK) && w_v && !FULL[write_occupancy_key] &&
                          !(idle && NEAR_FULL[write_occupancy_key]);
+`ifdef OT_S81_SERDES_RM_WSTAGE
+        // 8 kept enable flops per bank (one per 64 data bits, fanout 64) instead of one 512-load enable net; the staged
+        // data register w_dq (shared by the 8 banks) replaces the 512-bit w_d bus fanout of 8 at the memory.
+        genvar ws;
+        for (ws = 0; ws < 8; ws = ws + 1) begin : g_we
+            (* keep *) reg we_q;
+            always @(posedge wclk) we_q <= wrst_n && bank_push;
+            always @(posedge wclk)
+                if (we_q) mem[write_bank][ws*64 +: 64] <= w_dq[ws*64 +: 64];
+        end
+`else
         always @(posedge wclk)
             if (wrst_n && bank_push) mem[write_bank] <= w_d;
+`endif
     end endgenerate
 `endif
     wire [3:0] wp_rd;
