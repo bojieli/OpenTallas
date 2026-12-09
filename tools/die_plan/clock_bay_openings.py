@@ -12,12 +12,16 @@ by the same map (one run of legal bodies for M1 / M2, one run of clear columns f
 unproven area.  Fewer distinct bays (clock_bay_legal reuse) is what bounds the count most.
 """
 import bisect
+import os
 import re
 from collections import defaultdict
 
 BODY_LAYERS = ("M1", "M2")
 COLUMN_LAYERS = tuple(f"M{i}" for i in range(3, 15))          # R22: up to the M13 / M14 die clock
 MERGE_GAP_NM = 20000
+# QC-DIE 12-09: the router's via enclosure and pin-access via are wider than the exact cell body / via column; every rect of an
+# opening grows by this much in x on each side (stand-in cover only: the real block metal is added after the cut).  0 = exact.
+OPEN_MARGIN_NM = int(os.environ.get("OT_BAY_OPEN_MARGIN_NM", "0"))
 
 
 def _run_of(runs, starts, x):
@@ -113,9 +117,15 @@ def column_openings(bm, bays, max_gap_nm=MERGE_GAP_NM, columns=None):
     return out
 
 
-def openings(bm, bays, max_gap_nm=MERGE_GAP_NM, columns=None):
+def widen(rects, margin_nm):
+    """every rect grown by margin_nm in x on both sides (never below 0)"""
+    return [(max(0, a - margin_nm), b, c + margin_nm, d) for a, b, c, d in rects] if margin_nm else list(rects)
+
+
+def openings(bm, bays, max_gap_nm=MERGE_GAP_NM, columns=None, margin_nm=None):
     """{layer: [rect nm]} for the used bays [(x, y)] of one type"""
-    body, cols = body_openings(bm, bays, max_gap_nm), column_openings(bm, bays, max_gap_nm, columns)
+    m = OPEN_MARGIN_NM if margin_nm is None else margin_nm
+    body, cols = widen(body_openings(bm, bays, max_gap_nm), m), widen(column_openings(bm, bays, max_gap_nm, columns), m)
     return {**{L: body for L in BODY_LAYERS}, **{L: cols for L in COLUMN_LAYERS}}
 
 

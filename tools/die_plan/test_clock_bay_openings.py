@@ -105,3 +105,10 @@ def test_three_columns_for_a_flop_bay(tmp_path):
     assert len(c) == 3 and all(a[2] <= b[0] for a, b in zip(c, c[1:]))
     got = O.openings(m, [(0, 0)], columns=O.Columns(m, n=3))["M5"]
     assert all(any(o[0] <= a and o[2] >= cc for o in got) for a, _, cc, _ in c)
+
+
+def test_margin_widens_every_opening_in_x_only():
+    import clock_bay_openings as BO
+    assert BO.widen([(1000, 5, 2620, 275)], 200) == [(800, 5, 2820, 275)]
+    assert BO.widen([(100, 5, 300, 275)], 200) == [(0, 5, 500, 275)]
+    assert BO.widen([(1, 2, 3, 4)], 0) == [(1, 2, 3, 4)]
