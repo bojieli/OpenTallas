@@ -16,10 +16,10 @@ class Owners(unittest.TestCase):
 
     def test_every_family_goes_to_a_lane_that_holds_it(self):      # FIX-LEDGER F40 12-08
         want = {("S81", "col_h9_r1__t1"): "COL-CREDIT", ("S81", "ot_s81sl_leaf__t3"): "S81-WIDEN-BIND", ("S81", "ot_s81_spine_h9r2__t1"): "AUTO-CLOSE",
-                ("S81", "serdes__t4"): "S81-SERDES", ("S81", "dsdv_x"): "S81-DSDV", ("S81", "svc_lo__t1"): "S81-SVC", ("HEAD", "x"): "HEAD-BLOCK",
+                ("S81", "serdes__t4"): "S81-SERDES", ("S81", "dsdv_x"): "S81-DSDV", ("S81", "svc_lo__t1"): "S81-SVC", ("HEAD", "x"): "HEAD-FIX",
                 ("KV", "kv3_pc__cl1"): "KV-PC", ("KV", "kv3_pve"): "KV-PV", ("KV", "kv3_hg"): "KV-AREA", ("KV", "kv3_hg_v1p2"): "KV-AREA",
                 ("KV", "kv3_hgi_v5"): "KV-DISPATCH", ("KV", "kv3_hub_C"): "KV-DISPATCH", ("QC", "sle_su_c"): "QC-PLACE", ("QC", "slw_st_a"): "QC-STAGE",
-                ("QC", "coll_core"): "ATTEND", ("QC", "sle_ctl__cl1"): "ATTEND", ("HBM", "x"): "PARKED-HBM"}
+                ("QC", "coll_core"): "SIGN-QC-HEAD", ("QC", "sle_ctl__cl1"): "ATTEND", ("QC", "sle_sc_v2"): "QC-PLACE", ("QC", "qfd_qc_su_lane_w_l3"): "QC-STAGE", ("QC", "sle_su_l1__cl1"): "QC-STAGE", ("HBM", "x"): "PARKED-HBM"}
         self.assertEqual({k: O.owner_of(*k) for k in want}, want)
 
 

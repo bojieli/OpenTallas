@@ -267,3 +267,12 @@ def test_router_drc_above_zero_is_a_mark(tmp_path):                             
     rows = M.apply([row("a", drc_router="3.0"), row("b", drc_router="0.0"), row("c", drc_router="")], tmp_path)
     assert [r["router_drc"] for r in rows] == ["router DRC 3", "", ""]
     assert "ROUTER DRC > 0" in M.summary_lines(rows) and "QC/a 3" in M.summary_lines(rows)
+
+
+def test_recheck_clears_on_an_approved_pass_and_the_summary_counts_signed_without_a_mark(tmp_path):   # R32 12-09
+    (tmp_path / "MDRC-RECHECK-PASS.tsv").write_text("%s\tPASS\tMDRC-CORES\n" % A)
+    (tmp_path / "evidence" / "MDRC-CORES").mkdir(parents=True)
+    (tmp_path / "evidence" / "MDRC-CORES" / "affected.tsv").write_text("false\tQC\ta\t%s\t2026-12-08\tx\nfalse\tQC\tb\t%s\t2026-12-08\tx\n" % (A, B))
+    rows = M.apply([row("a", odb_sha256=A, signed="yes"), row("b", odb_sha256=B, signed="yes"), row("c", signed="yes")], tmp_path)
+    assert [r["mdrc_recheck"] for r in rows] == ["", "RE-CHECK false", ""]
+    assert "SIGNED, NO MARK: 2 of 3 signed carry no mark" in M.summary_lines(rows)

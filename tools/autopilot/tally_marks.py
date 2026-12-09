@@ -147,6 +147,12 @@ def old_stack(lanes):
     return out
 
 
+def recheck_passed(lanes):
+    """lanes/MDRC-RECHECK-PASS.tsv  db sha256 <tab> PASS <tab> source: a merged-DRC re-check of exactly that database passed on the current
+    deck with the exact child builds (MDRC-CORES 12-09); clears the RE-CHECK mark of a unit citing it"""
+    return {f[0] for f in _lines(Path(lanes) / "MDRC-RECHECK-PASS.tsv") if len(f) >= 2 and len(f[0]) == 64 and f[1].strip() == "PASS"}
+
+
 def column_deck(lanes):
     """lanes/COLUMN-DECK.tsv  db sha256 <tab> PASS | FAIL | OPEN <tab> note : the merged-deck + landing result of a column database
     (MDRC-CORES; ERROR rows count as not run).  -> {db sha256: verdict}"""
@@ -161,6 +167,7 @@ def apply(rows, lanes):
     """set layout_replace / db_verified / equivalence on every row (in place)"""
     layout, ver, lec, mdrc = layout_marks(lanes), verified(lanes), proofs(lanes), rechecks(lanes)
     deck = column_deck(lanes)
+    rpass = recheck_passed(lanes)
     slot, keep = slot_fit(lanes), keepout(lanes)
     unit, old, learned = unit_verdicts(lanes), old_stack(lanes), []
     import routed_tier                                      # an alias-credited unit is judged against its own slot
@@ -178,7 +185,7 @@ def apply(rows, lanes):
         k = (r["die"], _unit(r["unit"]))
         k = k if (k in layout or k in ver) else (r["die"], r["unit"])
         r["layout_replace"] = layout.get(k, "")
-        r["mdrc_recheck"] = mdrc.get((r["die"], _unit(r["unit"])), "")
+        r["mdrc_recheck"] = "" if (r.get("odb_sha256") or "") in rpass else mdrc.get((r["die"], _unit(r["unit"])), "")
         if r["die"] == "S81" and r["unit"].startswith("col_") and deck.get(r.get("odb_sha256") or "") != "PASS":
             # R31 12-09, a rule not a list: a column without a merged-deck + landing PASS says so (still counted at routed)
             r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + "merged deck not run"
@@ -228,7 +235,14 @@ def summary_lines(rows):
     bad = [r for r in one if r.get("equivalence") == "NOT-EQUIVALENT"]
     pdef = [r for r in one if r.get("param_default")]
     rdrc = [r for r in one if r.get("router_drc")]
-    return ("ROUTER DRC > 0 (counted at routed, not routed+DRC; column router_drc; owner = repairing lane): %d (%s)\n" % (
+    sg = [r for r in one if r["signed"] == "yes"]
+    marked = [r for r in sg if any(r.get(c) for c in ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc"))
+              or r.get("equivalence") in ("NOT-EQUIVALENT", "UNPROVEN")]
+    olds = [r for r in one if r.get("old_stack")]
+    return ("SIGNED, NO MARK: %d of %d signed carry no mark (%d carry one: layout, re-check, slot, keepout, old stack, obligation, parameters, router DRC, or equivalence unproven / not equivalent)\n" % (
+                len(sg) - len(marked), len(sg), len(marked))
+            + "OLD-STACK UNITS (all): %s\n" % (", ".join("%s/%s" % (r["die"], r["unit"]) for r in olds) or "none")
+            + "ROUTER DRC > 0 (counted at routed, not routed+DRC; column router_drc; owner = repairing lane): %d (%s)\n" % (
                 len(rdrc), ", ".join("%s/%s %s [%s]" % (r["die"], r["unit"], r["router_drc"].split()[-1], r.get("owner") or "no owner") for r in rdrc)[:600] or "none")
             + "PARAMETERS DEFAULT, PENDING PAIR IMAGE (routed, never signed until rebuilt; column param_default): %d (%s)\n" % (
                 len(pdef), ", ".join("%s/%s" % (r["die"], r["unit"]) for r in pdef)[:300] or "none")
