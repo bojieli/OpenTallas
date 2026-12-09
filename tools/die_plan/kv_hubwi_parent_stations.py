@@ -563,9 +563,15 @@ def settle_gates(out, load, items, relay_rows):
             raise GenError(f"settle_gate {inst}.{p}: cycles must be >= 2")
         insts = core_insts(out)
         mod, a, conns = core_conns(out, insts, inst)
-        if wrapper_ports(load(mod)).get(p, ("?", 0)) != ("input", 1) or p not in conns or not conns[p].group(2).strip():
-            raise GenError(f"settle_gate {inst}.{p}: not a connected 1-bit input")
-        expr = conns[p].group(2).strip()
+        tie = bool(it.get("tie"))      # tie: a NEW wrapper input with no parent net; the gate itself is its only driver
+        if tie:
+            if wrapper_ports(load(mod)).get(p, ("?", 0)) != ("input", 1) or p in conns:
+                raise GenError(f"settle_gate {inst}.{p}: tie needs an unconnected 1-bit input of the wrapper")
+            expr = "1'b1"
+        else:
+            if wrapper_ports(load(mod)).get(p, ("?", 0)) != ("input", 1) or p not in conns or not conns[p].group(2).strip():
+                raise GenError(f"settle_gate {inst}.{p}: not a connected 1-bit input")
+            expr = conns[p].group(2).strip()
         relayed = [r for r in relay_rows if r["kind"] == "reset_relay" and (r["inst"], r["port"]) == (rs["inst"], rs["port"])]
         if relayed:
             rnet = relayed[0]["net"]                      # the relayed net, the one the parent actually uses
@@ -578,8 +584,12 @@ def settle_gates(out, load, items, relay_rows):
             raise GenError(f"{inst}: no .ck connection")
         clk = conns["ck"].group(2).strip()
         w = f"kvhw_sg_{inst[len('host__'):]}__{p}"
-        m = conns[p]
-        out = out[:a + m.start(2)] + w + out[a + m.end(2):]
+        if tie:
+            at = a + conns["ck"].start()
+            out = out[:at] + f".{p}({w}),\n    " + out[at:]
+        else:
+            m = conns[p]
+            out = out[:a + m.start(2)] + w + out[a + m.end(2):]
         decl.append(f"  wire {w};")
         cells.append(f"  kvhw_settle #(.N({N})) u_{w} (.clk({clk}), .arst_n({rnet} ), .d({expr} ), .q({w}));")
         rows.append(dict(kind="settle_gate", inst=inst, port=p, cycles=N, reset=rnet, clk=clk, net=expr, cell=f"u_{w}"))
@@ -767,7 +777,10 @@ def net_reset_relays(out, items):
 
 def generate(src, wrappers_dir, spec):
     """wrappers from DIR/<module>/<module>.sv"""
-    return generate_text(src, lambda mod: (Path(wrappers_dir) / mod / f"{mod}.sv").read_text(), spec)
+    # spec "wrapper_overrides" {module: sibling wrappers dir} (opt-in; absent = every module from wrappers_dir)
+    alt = (spec or {}).get("wrapper_overrides", {})
+    return generate_text(src, lambda mod: ((Path(wrappers_dir).parent / alt[mod] if mod in alt else Path(wrappers_dir))
+                                           / mod / f"{mod}.sv").read_text(), spec)
 
 
 def generate_text(src, wrappers, spec):

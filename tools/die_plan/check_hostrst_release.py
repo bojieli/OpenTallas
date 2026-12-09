@@ -26,6 +26,7 @@ STEP_GATE = "u_control__service_ready"          # the controller accepts no step
 PEER_GATE = "u_ctrl__local_service_ready"       # this die does not advertise ready to the die that starts steps
 RANK_GATE = "u_peer_codec__service_ready"       # nor to the coordinator (warm_ready = &service_ready of the 8 ranks)
 
+SETTLED_GATE = "u_ctrl__settled"             # option b: the die sends no pending ACK before it has settled
 
 def parent_gates(text):
     """{core port: settle cycles} of the kvhw_settle cells of a generated hub_Wi parent that are cleared by die_rst_n and
@@ -134,7 +135,13 @@ def main(argv=None):
                   f"({min(L, key=L.get)} .. {max(L, key=L.get)})")
     print("NEED", json.dumps(need), "have", json.dumps(dict(T_SETTLE=a.t_die_settle, T_HBM_GO=a.t_hbm_go)))
     if gates is not None:
-        for name, port in (("STEP-GATE", STEP_GATE), ("PEER-GATE", PEER_GATE), ("RANK-GATE", RANK_GATE)):
+        todo = [("STEP-GATE", STEP_GATE), ("PEER-GATE", PEER_GATE), ("RANK-GATE", RANK_GATE)]
+        # a core built with the `settled` input (parent connects it) must have it from a die_rst_n settle gate too
+        if re.search(r"\.%s\(" % SETTLED_GATE, Path(a.parent_sv).read_text()):
+            todo.append(("SETTLED-GATE", SETTLED_GATE))
+        else:
+            print(f"INFO {SETTLED_GATE} not connected: core without the input (pending-ACK path not gated)")
+        for name, port in todo:
             n = gates.get(port, 0)
             ok = n >= need["T_SETTLE"]
             bad += not ok

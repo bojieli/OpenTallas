@@ -25,3 +25,12 @@ def test_coordinator_advertisement_gate_has_its_own_name():
   kvhw_settle #(.N(128)) u_c (.clk(ck), .arst_n(die_rst_n ), .d(x), .q(kvhw_sg_c));
 """
     assert C.parent_gates(sv)[C.RANK_GATE] == 128
+
+
+def test_settled_input_is_found_only_from_a_die_reset_gate():
+    sv = SV % ("kvhw_sg_b", "die_rst_n") + """
+  qkd t (.u_ctrl__settled(kvhw_sg_t));
+  kvhw_settle #(.N(128)) u_t (.clk(ck), .arst_n(die_rst_n ), .d(1'b1 ), .q(kvhw_sg_t));
+"""
+    assert C.parent_gates(sv)[C.SETTLED_GATE] == 128
+    assert C.SETTLED_GATE not in C.parent_gates(sv.replace(".arst_n(die_rst_n ), .d(1'b1", ".arst_n(por_n ), .d(1'b1"))
