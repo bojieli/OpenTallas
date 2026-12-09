@@ -1,0 +1,3 @@
+# db_sha256 PASS|FAIL|OPEN note : merged-deck + landing result of a column database (MDRC-CORES). The tally marks every counted S81 column without a PASS "merged deck not run"; FAIL/OPEN holds the database (C-ROUTE-DRC-REAL) automatically.
+8d48209d60080ada27f592f344150d47d386103c05cba0a9fab0332dbad18258	FAIL	MDRC-CORES 12-09: 493 gating markers + open pin u_u_s12 q5[28]
+d04d72d950cd2b9167db7a2ed959a48a309d9e4fd44e363e5a7156c70fc097cd	OPEN	MDRC-CORES 12-09 landing: open pin u_u_bn5 d_r1[11]
