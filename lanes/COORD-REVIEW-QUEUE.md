@@ -109442,3 +109442,4 @@ The six types stand side by side across the die (x 10.5 to 22.7 mm), so their wi
 - If the svc_lo t3 growth (variant B, +0.12 mm width) is also taken, the budget drops to about 0.88 mm.
 - Allowing other blocks to stretch instead of keeping gaps saves under 0.1 mm and changes ~115 types (42 counted).
 - Cheaper first step: one example type (rs t3_rs at +100% = 777.6, die 33.38) shows how much width actually clears routing before sizing the other five.
+- 2026-12-08 19:50 PST AUTO-EXPORT qwen_compute/slw_fw_v2__cl8f84514c (spool intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-PLACE/slw_fw_v2__cl8f84514c_1208070038/gen/slw_fw_v2__cl8f84514c/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/slw_fw_v2__cl8f84514c__ax_9342cbe371 (full record rtx-pro, metadata+display AGIdock), ODB sha 9342cbe37159, record d0f09e765ba2, TT None FF None, INDEX rows on both
