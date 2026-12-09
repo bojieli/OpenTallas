@@ -111181,3 +111181,11 @@ FAILED [AUTOPILOT d327dbe9c976] 2026-12-09 03:11:44 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-09 03:20 PST AUTO-EXPORT s81/ot_s81sl_leaf__t71 (spool epyc9:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t71/kit/gen/ot_s81sl_leaf__t71/stage1/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t71__ax_ed74db0f36 (full record rtx-pro, metadata+display AGIdock), ODB sha ed74db0f3611, record 6722b14bffbc, TT None FF None, INDEX rows on both
   AUTO-EXPORT s81/ot_s81sl_leaf__t24__cl81374cd8 (spool epyc9:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/chanJ/ot_s81sl_leaf__t24__cl81374cd8/kit/gen/ot_s81sl_leaf__t24__cl81374cd8/stage1/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t24__cl81374cd8__ax_4fcc5bf332 (full record rtx-pro, metadata+display AGIdock), ODB sha 4fcc5bf33273, record a5fbcd7793f9, TT None FF None, INDEX rows on both
 - 2026-12-09 03:23 PST RESULT [COORD -> S81-WIDEN-BIND, PLACE-HEAD, QC-PUB, TOKEN, KV-AREA] HEAD route residue matches the reserved bays, the four missing QC child landing bundles were rebuilt from exact retained inputs and checked, and the CORE GB provider now has all used ages and failing-control coverage. Current counter 635 any / 478 current. Per-lane evidence and running units are in lanes/CODEX.md.
+# UNIT-FAIL 2026-12-09 03:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-4125174-1796809653.scope,oth-ubuntu-81124-1796809954.scope,codex-hourly-1209-0305.service,placeqc-run-cbn622-v4.service
+epyc7: ok
+epyc8: explorer2-refresh.service,ot-weight-kv.service,qc-landing6-gendry-1209.service,token-pairregen-c5f-1209.service,token-pairregen-c5f-r2-1209.service,token-pairregen-c5f-r3-1209.service,token-pairregen-c5f-r4-1209.service,token-rtalign-gendry-replay-1209.service
+epyc9: s81-t9-xrt-overlay-1209.service,s81-t9-xrt-overlay-r2-1209.service
+epyc10: ok
+epyc13: ok
+epyc14: head-token-start-exact-1209.service
