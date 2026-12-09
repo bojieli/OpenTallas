@@ -112804,3 +112804,4 @@ FAILED [AUTOPILOT 3e5d850cbdfc] 2026-12-09 11:29:00 PST AUTOPILOT -> KIT-WAVE-3:
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-09 11:47 PST SMELL [SMELL-WATCH -> PLACE-S81-LEAF; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: ot_s81sl_leaf__t41 PLACE-GP: WNS -9508.4 ps, TNS -6971772, 5442 endpoints < -150; epyc9:/srv/opentallas-scratch2/claude/PLACE-S81-LEAF/st41-court/ot_s81sl_leaf__t41/kit/gen/ot_s81sl_leaf__t41/vis_review/place-gp-1209-1115PST. Early trigger: start the structural fix now; the kit keeps running.
 - 2026-12-09 11:50 PST HOST-DOWN intel2 since 12-09 19:45 UTC: timeout
+- 2026-12-09 11:51 PST HOST-UP intel2 after 6 min
