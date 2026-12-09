@@ -33,7 +33,6 @@ HEAD-DECKFIX	HEAD		-	2026-12-07 01:32	dead	COORD	no heartbeat, no recent distinc
 HEAD-DECKFIX2	HEAD		-	2026-12-08 02:00	dead	COORD	no heartbeat, no recent distinct post or job
 HEAD-HL8	HEAD		-	2026-12-06 19:26	dead	COORD	no heartbeat, no recent distinct post or job
 HICHAIN-DESIGN			-	2026-12-06 07:45	dead	COORD	no heartbeat, no recent distinct post or job
-HOST-WATCH			-	2026-12-08 19:50	dead	COORD	no heartbeat, no recent distinct post or job
 KIT-WAVE			-	2026-12-07 15:26	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-J	KV		-	2026-12-06 20:14	dead	COORD	no heartbeat, no recent distinct post or job
 KV-DIEPLAN-M	KV		-	2026-12-06 20:48	dead	COORD	no heartbeat, no recent distinct post or job
@@ -421,6 +420,7 @@ EPYC11-PYTEST			-	2026-11-23 23:13	dead	COORD	no heartbeat, no recent distinct p
 EPYC12-REPLICA			-	2026-11-25 03:43	dead	COORD	no heartbeat, no recent distinct post or job
 EPYC7-DISK			-	2026-11-23 23:56	dead	COORD	no heartbeat, no recent distinct post or job
 EPYC8-URGENT			-	2026-11-17 01:10	dead	COORD	no heartbeat, no recent distinct post or job
+EQUIV-HEADQC			-	2026-12-08 23:13	dead	COORD	no heartbeat, no recent distinct post or job
 EVENT-ENV-PREFLIGHT			-	2026-11-24 06:41	dead	COORD	no heartbeat, no recent distinct post or job
 EXPLORER-ANY-PLAN-BREAKDOWN			-	2026-11-26 02:44	dead	COORD	no heartbeat, no recent distinct post or job
 EXPORT-RESCUE			-	2026-12-06 20:58	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1444,7 +1444,6 @@ PLACEMENT-REVIEW			-	2026-11-26 02:41	dead	COORD	no heartbeat, no recent distinc
 PLAN-GATE-PRE-1115			-	2026-12-01 20:24	dead	COORD	no heartbeat, no recent distinct post or job
 PLAN-HARD-1207			-		dead	COORD	no heartbeat, no recent distinct post or job
 PLANVIS-1900			-	2026-11-29 19:25	dead	COORD	no heartbeat, no recent distinct post or job
-PLATEAU-ACT			-	2026-12-08 19:01	dead	COORD	no heartbeat, no recent distinct post or job
 PLATEAU-ECO			-	2026-12-08 16:32	dead	COORD	no heartbeat, no recent distinct post or job
 POST-ROUTE-2200			-	2026-11-20 21:55	dead	COORD	no heartbeat, no recent distinct post or job
 PRE-BIND-SPEED			-	2026-11-25 20:05	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2152,7 +2151,7 @@ SHARED-CODE			-	2026-12-03 05:09	dead	COORD	no heartbeat, no recent distinct pos
 SHARED-GATES			-	2026-11-30 01:53	dead	COORD	no heartbeat, no recent distinct post or job
 SHARED-LAUNCH			-	2026-11-29 18:46	dead	COORD	no heartbeat, no recent distinct post or job
 SIGN-PROFILE-0400			-	2026-11-20 04:12	dead	COORD	no heartbeat, no recent distinct post or job
-SIGN-S81	S81		-	2026-12-08 21:07	dead	COORD	no heartbeat, no recent distinct post or job
+SIGN-QC-HEAD	QC		-	2026-12-08 23:59	dead	QC-PUB	no heartbeat, no recent distinct post or job
 SIGNED-TERMINAL-1115			-	2026-11-15 15:51	dead	COORD	no heartbeat, no recent distinct post or job
 SIGNOFF-INTEG			-	2026-12-04 04:49	dead	COORD	no heartbeat, no recent distinct post or job
 SINKBIN-S81HEAD			-	2026-11-25 02:40	dead	COORD	no heartbeat, no recent distinct post or job
