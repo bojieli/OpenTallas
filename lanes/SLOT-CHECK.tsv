@@ -42,51 +42,15 @@ QC	cbn_q01__cldd6ea846	e8692919ed39c5084c304565ab4c6ad48cea28b61a5969af70f32e834
 QC	coll_ft__cl78c7b300	657dcf2e3f3497a44907434668e1cb386f092c6447549ee6b485ee581760cbb4	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
 QC	coll_ft__cla4a25d77	58a9891160cc238b5f8d699a294494899277c63e2f73b47996da5efe08ff3a6a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 QC	coll_ftc	0ef759332d7a463a4552594c2abcb291612c374f675cfb5527b8295cb4b4f072	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
-QC	coll_s	58d05a2d1e29032fdba3494abea492390caefa7c7e48936a91beccd341a98dc7	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 QC	glue	72c0145581d85e09bf1252832a38e16e5f98413e9832260f1a4cc2dd74c0ec16	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
-QC	sle_fe_v1__cl8210183c	5d973208ec9e78e0769bd809f4928c166f44186a28539b6e0b87f90ed924be57	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_fe_v3	853f68e260856a41c58c47d551485304f7371da53dbb14756d903c32da6edd0b	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_fw_v1__cl9d029624	5d9b4241c688ac553bf0f319ba4477880983db233bc08a1a575b81d0d6a51509	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_fw_v2__cl6740750e	bbd3ae918ef0ec6771bc48eab379a065ba94a909284406eec03b809d39d72f8f	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_hc0__cl929603c0__cl38badc56	68fc332d7b0bec3c47de3c9e0531a525ddc4dd26e2095e3e3488bbd43a817290	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	69ca93e51952eb8e2e98c58b1a4e5fa0f53f674d40f9cb9ef6cccfa0c3ec7cc4	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_hc1__cl22c1ff36__pve230954c	dfee48886383f0f31e2921c6adc5ab899dd2f3fec2414c9334f91326f595a987	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_hc1__cl7d360508__pv77c16c8a	bc7e4f157c58d6941a8e1ae373d0eaa316cbd8b9a31a0c7a4426d0227b4586f8	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	d5aa45b2a9c9bc0208c872be6cf5557d5db33cf2a28bbd42492a466caf11c744	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	018c9f4950acfa49503b5d7e83f1fd9459ba0fc6cedff95e29857411077de51a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 QC	sle_hc2__clcc5e3e61	6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
 QC	sle_sc_v2	5d451ac0c7c6447488a212771f60e27150ca8ec5bc91a07ae9c1147b7fd5221c	PIN-MOVED	signal pins off the plan: die lane to confirm
-QC	sle_st_b_v1__pv0e7b1dcc	341a621d6cbaf04c1a1b18a2eff2518a764e8d14be1f9d8e41a87922780cf7a0	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	1bdf50fc52fc4a498796ef5a21ca6d0768dabecc546db5f212dd40581587696c	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	5dea9380ad5f9f39c6a67df33ccacca452472199b16c3fd3c40acfeb370cc8c3	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_st_b_v2__cl14c98df5__pv41c959f3	e2093c3e6a3e547f3239b35c11bc67e1f191602a78401c4e2fbf7e64ceea94c7	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_st_b_v2__cl14c98df5__pvcd986c42	5b7479590d7e0fa11769464596d8220cafee2cce43114fa10afc39881df3f18c	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	sle_st_b_v2__clfde1249e	0f32d7f298d5dcc98e19910ae6500e71d139a38a0b483e90583fdc6e890385ea	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 QC	sle_stm_v1__clbe630b9c	2c9d9603b5e65febc589433ea8688acaa53d292af75fde26ace18106e145e46e	PIN-MOVED	signal pins off the plan: die lane to confirm
 QC	sle_stm_v2__cl55be2264	9865145b16c142c0e249744567d605a7b5e2c2123ff487fcf7ba45a145282f79	PIN-MOVED	signal pins off the plan: die lane to confirm
-QC	sle_stm_v3	ccb3c413a6bde841e6a7c0a3d1fe0d82f6ee4eb34ef81942a651e42c22b8a109	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_fe_v1__cl95cd1d0c	1b25be8d6c8abd06bc96a5ca28dd2fa01eec442280a3caa99a8cdee33c802902	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 QC	slw_fe_v1__clfe325744__cl08d14f0d	bbef4a64f1d0540bd21f6c0e86b7a8dedd4331488b8d146baa5762987e782b0a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_fe_v1__clfe325744__cldb4efe33	0773fb1a29b5ceb0db87855acab6a4604448f29ca413c44e36d447acb601ac8a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_fe_v2__cle312294d	ad1a053eb5257e68b3580480d0d70e28313e52c1c7b6f0b792f00fffd0838579	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_fw_v2__cl8537f156	42825e5bb61c5ba57ba9488c3cd997f236f369beaa349e7e2f8d8d908587eb43	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_fw_v2__cl8f84514c	0897f930cd94f8e11348ce2941be486be2fc41c7f83ed90ffc684771b11a0520	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_hc0__cl1bc59e1c	b935e416eb9d804c27b46b3092e4dabc3a6295e063ef861656ae70fb2af6199e	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_hc1__cl3449ea95	6013362ae922ae1aa3eb700fa9e89ac95f04376f0214cbd4fa307bceda58dd75	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_hc1__cl68f9248e__cle683a076	e845c4d8de7649631869373c40587f7a95663c0c120b545f9de0a15cf21d4860	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_hc2__cla3497502__cl16607c7a	f67c843ceb342dfdba2de84cb1123410892d292d1a6f28cf3ee3c8976f303913	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 QC	slw_sc_v1__cl64543eaf__cl4590432d	7f1e95065ea514246f806da063812f8ad7df183e4de18e4304c8d5f1f93976b1	PIN-MOVED	signal pins off the plan: die lane to confirm
 QC	slw_sc_v1__cl64543eaf__cl5e017c6f	36a0895550ac2340d4ffabbe55f4d6ce96c6a180a8d392190f9e06ccca462f18	PIN-MOVED	signal pins off the plan: die lane to confirm
 QC	slw_sc_v2	9f6392e4d9fdee1f98b8dc022b4a1cedd69af9636fc25808a1e5ad833f7916a6	PIN-MOVED	signal pins off the plan: die lane to confirm
 QC	slw_sc_v3	9f6392e4d9fdee1f98b8dc022b4a1cedd69af9636fc25808a1e5ad833f7916a6	PORT-MISSING	does not fit: off the count
-QC	slw_st_a_v2__clf4365a62	ee9bc57c97b7195d6b2b9f6306b70e08a57cea3ef2d2ef3236851ada929e2695	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	4146607ffa2e8944edc6a59d6ed43d2485c44b4385e969162e0f634a474ac213	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	a90cb327634ec41c33a05ce80ed8e8fd6c1406ab88a4734cc96425bef3a1c1b0	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_st_b_v1__cle6023ec2	8da63ccfb6a132857624757cdc03fd55e6334c7f208dc474f713648ba5d22c5d	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	59698bb4bb7d4891d3261415cd40c9ee8f2404d001d59f592d7857e893994db5	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_st_b_v2__pva66d0f22__pvb80e2003	e31e5a64e99219f20efd6419ce6dca98926d7c01b42db7a112666bb6d1b8cd59	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_st_b_v2__pvc2ec5bfb	7231ee6583919c270f94f2e7e061d160f86055d1a0714d7d6eb04bded190a915	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_stm_v2__cl1ca9c415	a1a03e06a131be77962ff7a91dece876800687cf3f658f3fa98304777984297c	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-QC	slw_stm_v3	e8260dc093de5648319f502ed3253765964f4ce3e78f801f71ce926b4fa29529	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	55128e5efb7bf570ea845913c8f4cc9598515a5adb15ae2aeb2e8a1059d76462	PIN-MOVED	signal pins off the plan: die lane to confirm
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	PIN-MOVED	signal pins off the plan: die lane to confirm
