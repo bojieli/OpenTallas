@@ -53,18 +53,28 @@ def test_signoff_ft_arc_line():
 
 @needs_tclsh
 def test_signoff_ft_arc_uses_both_edges_relative_to_launch():
-    t = SO.ft_char_tcl(dict(arcs=[dict(source="ft_ck_i", sink="ft_ck_o")]))
+    t = SO.ft_char_tcl(dict(arcs=[dict(source="ft_ck_i", sink="ft_ck_o"), dict(source="ft_rst_i", sink="ft_rst_o")]))
     stub = """proc get_ports {n} { return $n }
-proc set_driving_cell {args} {}
-proc set_load {args} {}
+set setup 0
+proc set_driving_cell {args} { incr ::setup }
+proc set_load {args} { incr ::setup }
 proc find_timing_paths {args} {
+    if {$::setup != 4} {error "all driver and load settings must precede timing"}
     set m [lindex $args [expr {[lsearch -exact $args -path_delay] + 1}]]
-    if {$m eq "min"} { return {{300 315} {320 332}} }
-    return {{450 468} {470 490}}
+    set rise [expr {[lsearch -exact $args -rise_to] >= 0}]
+    if {$m eq "min"} {
+        if {$rise} {return {{300 315}}}
+        return {{320 332}}
+    }
+    if {$rise} {return {{450 468}}}
+    return {{470 490}}
 }
 proc get_property {value property} { return $value }
 """
-    assert SO.ft_parse(tcl_out(t, pre=stub)) == {"ft_ck_i->ft_ck_o": {"min": 12.0, "max": 20.0}}
+    out = tcl_out(t, pre=stub)
+    assert SO.ft_parse(out) == {key: {"min": 12.0, "max": 20.0}
+                                for key in ("ft_ck_i->ft_ck_o", "ft_rst_i->ft_rst_o")}
+    assert out.count("SO_FT_EDGE") == 8
 
 
 def test_g2_reach_line_quotes_net():

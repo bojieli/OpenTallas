@@ -1444,33 +1444,43 @@ exit
 
 
 def ft_char_tcl(decl, env=None):
-    """Characterise the declared die-timed arcs after the core timing checks.
+    """Characterise declared die-timed arcs after the core timing checks.
 
     Use the path-point delta in display units (ps). A downstream arrival alone
-    can include hundreds of ps of source clock or input latency.
+    can include source clock or input latency.
     """
     env = env or dict(driving_cell="BUFx4_ASAP7_75t_R", load_ff=2.0)
     lines = ["# ---- 12.2a1 declared ft arcs: physical interface-model delays ----"]
+    for arc in decl["arcs"]:
+        lines += [
+            f"set_driving_cell -lib_cell {env['driving_cell']} -pin Y [get_ports {{{arc['source']}}}]",
+            f"set_load {float(env['load_ff']):g} [get_ports {{{arc['sink']}}}]",
+        ]
     for arc in decl["arcs"]:
         source, sink = arc["source"], arc["sink"]
         lines += [
             f"set so_ft_source [get_ports {{{source}}}]",
             f"set so_ft_sink [get_ports {{{sink}}}]",
-            f"set_driving_cell -lib_cell {env['driving_cell']} -pin Y $so_ft_source",
-            f"set_load {float(env['load_ff']):g} $so_ft_sink",
             "foreach so_ft_mode {min max} {",
-            "  set so_ft_paths [find_timing_paths -unconstrained -path_delay $so_ft_mode"
-            " -from $so_ft_source -to $so_ft_sink -group_path_count 2 -endpoint_path_count 2]",
             "  set so_ft_delays {}",
-            "  foreach so_ft_path $so_ft_paths {",
+            "  foreach so_ft_to {-rise_to -fall_to} {",
+            "    set so_ft_path [lindex [find_timing_paths -unconstrained -path_delay $so_ft_mode"
+            " -from $so_ft_source $so_ft_to $so_ft_sink] 0]",
+            '    if {$so_ft_path eq ""} {continue}',
             "    set so_ft_points [get_property $so_ft_path points]",
             "    set so_ft_launch [get_property [lindex $so_ft_points 0] arrival]",
             "    set so_ft_capture [get_property [lindex $so_ft_points end] arrival]",
-            "    lappend so_ft_delays [expr {$so_ft_capture - $so_ft_launch}]",
+            "    set so_ft_delay [expr {$so_ft_capture - $so_ft_launch}]",
+            "    lappend so_ft_delays $so_ft_delay",
+            f'    puts "SO_FT_EDGE {_tq(source)} {_tq(sink)} $so_ft_mode $so_ft_to $so_ft_delay"',
             "  }",
             "  set so_ft_sorted [lsort -real $so_ft_delays]",
             '  set so_ft_index [expr {$so_ft_mode eq "min" ? 0 : "end"}]',
-            '  set so_ft_v($so_ft_mode) [expr {[llength $so_ft_sorted] ? [format %.3f [lindex $so_ft_sorted $so_ft_index]] : "NA"}]',
+            '  if {[llength $so_ft_sorted] == 2} {',
+            '    set so_ft_v($so_ft_mode) [format %.3f [lindex $so_ft_sorted $so_ft_index]]',
+            "  } else {",
+            "    set so_ft_v($so_ft_mode) NA",
+            "  }",
             "}",
             f'puts "SO_FT_ARC {_tq(source)} {_tq(sink)} $so_ft_v(min) $so_ft_v(max)"',
         ]

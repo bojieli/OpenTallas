@@ -511,7 +511,7 @@ def test_ft_char_uses_launch_relative_path_point_delays():
     assert "[get_property [lindex $so_ft_points 0] arrival]" in t
     assert "[get_property [lindex $so_ft_points end] arrival]" in t
     assert "expr {$so_ft_capture - $so_ft_launch}" in t
-    assert "-group_path_count 2 -endpoint_path_count 2" in t
+    assert "foreach so_ft_to {-rise_to -fall_to}" in t
     assert "so_ps [get_property" not in t
     assert 'puts "SO_FT_ARC ft_ck_i ft_ck_o $so_ft_v(min) $so_ft_v(max)"' in t
 
