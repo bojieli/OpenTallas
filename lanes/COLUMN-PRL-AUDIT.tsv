@@ -1,0 +1,43 @@
+# COL-CREDIT 12-09 PRL audit: PRL table (M4/M5 25 nm for run < 43 nm) in the ORIGINAL route database of each recorded column. unit, record odb sha (repaired where a repair record), ORIGINAL route table, PRL loaded
+# PRL=no on 37 of 41 units; PRL=yes: pv461b5256, pv534ef85e, pvc22584f3, pv387d6579
+col_h10_r1__t1__cl95b37463__pv6a7ae122	a5e2ee3afb618c32	M4 24 24 M5 24 24	no
+col_h10_r1__t1__cl95b37463__pve28d14fa	3885ec8341d8bcc8	M4 24 24 M5 24 24	no
+col_h10_r1__t1__cl95b37463__pvf724da2a	1ae0049372fbe3be	M4 24 24 M5 24 24	no
+col_h10_r2__t1__cl1f5d6c2a__pvcd889288	33cd83a7f725d3b7	M4 24 24 M5 24 24	no
+col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	fb770e8394407e09	M4 24 24 M5 24 24	no
+col_h9_r0_p4__t1__cl8ef405e8__pv70731479	fad8703337f91072	M4 24 24 M5 24 24	no
+col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	d1dadd477f21ffaf	M4 24 24 M5 24 24	no
+col_h9_r0_p5__t1__pv35382794	3ac4e60d61f76dfd	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv047ea3b3	e3c948b7e972f0cb	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv0bab1162	1623c0eb9e9eb724	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv11c696bc	ba18037fb91d3396	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	e2df965b88dfce94	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv152ea348	c7d0ac34f77eb792	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv15cef3f7	6ba0c1ce357b09f5	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv1c15776f	ebeba66226bb326e	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	bd15ff616c3ce354	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	2c72cc39505a27c1	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv2f96c04f	f1bdeb29969d612d	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	6bab71545be839ec	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv4108910d	a16539c0b86ebf76	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv49f0ba38	0924f31c891af262	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	726b1a0dd863a6c8	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	c48098f62d3a41ce	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	5d95e933b0c92be4	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv70f04488	100f1462a78578c2	no original found	no
+col_h9_r1__t1__cl49d7a23e__pv87d52780	254ea9d8e0bd0fd4	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv8aaf8508	705ab55898a75b4a	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv9a5bd576	04e8346443ae9ea0	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pvadb6c679	7ec8c6500890275a	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pvafa6f454	9210e59d7f6d296b	no original found	no
+col_h9_r1__t1__cl49d7a23e__pvebe696ff	599d2234db4f1160	no original found	no
+col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	12948f19de5b0262	no original found	no
+col_h9_r1__t1__cl49d7a23e__pvfed9fee6	c075babafa187fab	no original found	no
+col_h9_r1__t1__clf32cde8d__pv3b9ba75c	9186940091d695a0	M4 24 24 M5 24 24	no
+col_h9_r1__t1__clf32cde8d__pv48cfde67	6f97ca21a7522c0e	M4 24 24 M5 24 24	no
+col_h9_r1__t1__clf32cde8d__pvee46d7b8	33d5ba38f1d85017	M4 24 24 M5 24 24	no
+col_h9_r2__t1__clc9ad8f7e__pvfef7c177	8d48209d60080ada	M4 24 24 M5 24 24 (route log has no hook source line; hook file created after the route began)	no
+col_h9_r1__t1__cl49d7a23e__pv461b5256	ff32ff4c920496c4	M4 25 24 M5 25 24	yes
+col_h9_r1__t1__cl49d7a23e__pv534ef85e	7817baefdf728eb5	M4 25 24 M5 25 24	yes
+col_h9_r1__t1__cl49d7a23e__pvc22584f3	c43c2b4bd149777e	M4 25 24 M5 25 24	yes
+col_h9_r1__t1__clf32cde8d__pv387d6579	d04d72d950cd2b91	M4 25 24 M5 25 24	yes
