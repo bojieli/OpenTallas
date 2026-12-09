@@ -1,0 +1,22 @@
+{
+  "name": "clk_t57",
+  "before": [
+    322.92,
+    826.2
+  ],
+  "after": [
+    322.92,
+    833.814
+  ],
+  "clear": 8.64,
+  "native_explicit_taps_checked": 72,
+  "original_blocking_boxes": [
+    [
+      306.82800000000003,
+      702.012,
+      438.588,
+      833.7719999999999
+    ]
+  ],
+  "original_spacing_sites": []
+}
