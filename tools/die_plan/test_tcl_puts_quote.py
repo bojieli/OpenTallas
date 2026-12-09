@@ -51,6 +51,32 @@ def test_signoff_ft_arc_line():
     assert tcl_out(line, pre="array set so_ft_v {min 1.0 max 2.0}\n") == "SO_FT_ARC ft_i[3] ft_o[3] 1.0 2.0"
 
 
+@needs_tclsh
+def test_signoff_ft_arc_uses_both_edges_relative_to_launch():
+    t = SO.ft_char_tcl(dict(arcs=[dict(source="ft_ck_i", sink="ft_ck_o"), dict(source="ft_rst_i", sink="ft_rst_o")]))
+    stub = """proc get_ports {n} { return $n }
+set setup 0
+proc set_driving_cell {args} { incr ::setup }
+proc set_load {args} { incr ::setup }
+proc find_timing_paths {args} {
+    if {$::setup != 4} {error "all driver and load settings must precede timing"}
+    set m [lindex $args [expr {[lsearch -exact $args -path_delay] + 1}]]
+    set rise [expr {[lsearch -exact $args -rise_to] >= 0}]
+    if {$m eq "min"} {
+        if {$rise} {return {{300 315}}}
+        return {{320 332}}
+    }
+    if {$rise} {return {{450 468}}}
+    return {{470 490}}
+}
+proc get_property {value property} { return $value }
+"""
+    out = tcl_out(t, pre=stub)
+    assert SO.ft_parse(out) == {key: {"min": 12.0, "max": 20.0}
+                                for key in ("ft_ck_i->ft_ck_o", "ft_rst_i->ft_rst_o")}
+    assert out.count("SO_FT_EDGE") == 8
+
+
 def test_g2_reach_line_quotes_net():
     src = (HERE / "g2.py").read_text()
     assert "OT_REACH {_tq(net)}" in src
