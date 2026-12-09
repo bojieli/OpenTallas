@@ -3,16 +3,16 @@ HEAD	hd_ctl	type	f0936b698c2c	NOT-RUN	running/queued
 HEAD	hd_host_e	type	3bc2808210f1	EQUIVALENT	47380 points	EQUIV-HEADQC main lec.py; ref epyc9:S2/claude/HEAD-FIX/spot-tap-repair-1208/hd_host_e/hd_host_e
 HEAD	hd_host_w	type	46480bbe8415	NOT-RUN	no matching reference kit	
 HEAD	hd_mesh	type	fc0e0d70a653	NOT-RUN	running/queued	
-HEAD	hd_serdes	type	3c080a48039a	NOT-RUN	running/queued	
+HEAD	hd_serdes	type	3c080a48039a	UNPROVEN	lec None rc=137 differs=None undecided=None: 	EQUIV-HEADQC main lec.py; ref epyc8:S2/claude/kw43-wave-1109n/runs/s81_head/kit-wave/s81_head/head_rp21z20NF15f_r18w14a_1130/items/hd_serdes/gen/hd_serdes
 HEAD	hd_spn_wshim_rx	type	a5ea4f0eb40c	EQUIVALENT	11489 points	EQUIV-HEADQC main lec.py; ref epyc9:S2/claude/HEAD-FIX/spot-tap-repair-1208/hd_spn_wshim_rx/hd_spn_wshim_rx
 HEAD	ot_s81hd_elemA_cv	core	8b179951550a	UNPROVEN	lec KEEP FAIL; co-sim COSIM-DIFF	CORE-DEFINES
 HEAD	ot_s81hd_elemB_cv	core	ec8e457d9732	UNPROVEN	lec KEEP FAIL rc=1 differs=34 undecided=0: 148 of 158 declared kept register bits are not flops of their own name in the netlist (merged / folded / renamed by synthesis; first: ff:u_dut.u_m.en0_q[0], ff:	EQUIV-HEADQC main lec.py; ref epyc14:S2/claude/CORE-DEFINES/kits5_head/ot_s81hd_elemB_cv
 HEAD	ot_s81hd_he_epc	core	63bb24d399d3	EQUIVALENT		CORE-DEFINES
 HEAD	ot_s81hd_lep_pair	core	44c8f27e422f	EQUIVALENT		CORE-DEFINES (44c8, KCRED 28)
 QC	cbn_q00__cld7bf7197	type	fba3ac39e115	EQUIVALENT		epyc7 PG-AUDIT build-kit routed lec.json
-QC	cbn_q01__clab6e67f2	type	bedb9975fedc	NOT-RUN	running/queued	
+QC	cbn_q01__clab6e67f2	type	bedb9975fedc	EQUIVALENT	98099 points	EQUIV-HEADQC main lec.py; ref (composed) epyc14:composed: topology_dry r002h2 + donor
 QC	cbn_q01__cldd6ea846	type	e8692919ed39	EQUIVALENT		epyc7 PG-AUDIT build-kit routed lec.json
-QC	cbn_q11__cl49ae4555	type	9d13c03eed0d	NOT-RUN	running/queued	
+QC	cbn_q11__cl49ae4555	type	9d13c03eed0d	EQUIVALENT	87173 points	EQUIV-HEADQC main lec.py; ref epyc8:S2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/items/cbn_q11__cl49ae4555/attempt_2/gen/cbn_q11__cl49ae4555
 QC	cbn_q11__cl5cc92dfe	type	b353a1f9b2a1	EQUIVALENT	74411 points	EQUIV-HEADQC main lec.py; ref (composed) epyc14:composed: topology_dry r002h2 + donor
 QC	coll_ft__cl78c7b300	type	657dcf2e3f34	UNPROVEN	lec NOT EQUIVALENT rc=1 differs=4 undecided=0: 2 compare points differ (first: ff:u_dut.u_bound.u_cland_collect_rst_rl_5.fault_o, ff:u_dut.u_bound.u_cland_collect_rst_rl_5.ready_o)	EQUIV-HEADQC main lec.py; ref (composed) epyc14:composed: topology_dry r002h2 + donor
 QC	coll_ft__cla4a25d77	type	58a9891160cc	NOT-RUN	no matching reference kit	
@@ -120,4 +120,4 @@ QC	sta_cland_w632_e_s11	core	4a6e0c9c7169	UNPROVEN	lec KEEP FAIL; co-sim COSIM-M
 QC	sta_region_nb0_h15_n9_s11_bt3	core	084734b4b147	UNPROVEN	lec AIG-ONLY; co-sim COSIM-DIFF	CORE-DEFINES
 QC	sta_region_nb0_h17_n7_s8_bt3	core	59466e53427f	UNPROVEN	lec KEEP FAIL; co-sim COSIM-DIFF	CORE-DEFINES
 QC	sta_region_nb0_h18_n7_s8_bt3	core	55d011c83e63	UNPROVEN	lec AIG-ONLY; co-sim COSIM-DIFF	CORE-DEFINES
-QC	tt_ctlm	type	5f74eea2716f	NOT-RUN	running/queued	
+QC	tt_ctlm	type	5f74eea2716f	UNPROVEN	lec KEEP FAIL rc=1 differs=190 undecided=0: 32 of 36307 declared kept register bits are not flops of their own name in the netlist (merged / folded / renamed by synthesis; first: ff:u_dut.u_bound.u_cland_	EQUIV-HEADQC main lec.py; ref epyc8:S2/claude/QC-INT-R2-COMBINE/staged_next/ttr3/recurrence/boot_hr_scope/compact_join_source/geometry/final_intake/tt_native59_seam/scoped_rebind/place_only/tt_ctlm/gen/tt_ctlm
