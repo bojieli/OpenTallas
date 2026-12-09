@@ -1,6 +1,6 @@
 # openroad -python -exit drc_truth_geo.py  (env ODB RPT OUT [HALO nm]): dump every shape on the marker layer within HALO of each check_drc marker
 # (DRC-TRUTH 12-08 geo.py, kept logic; used by drc_truth.py)
-import odb, re, os, json, collections
+import odb, re, os, sys, json, collections
 ODB=os.environ["ODB"]; RPT=os.environ["RPT"]; OUT=os.environ["OUT"]; HALO=int(os.environ.get("HALO","120"))
 db=odb.dbDatabase.create(); odb.read_db(db,ODB); blk=db.getChip().getBlock()
 marks=[]
@@ -58,6 +58,15 @@ for inst in blk.getInsts():
         if g.getTechLayer() is None: continue
         bx=txr(tr,g); L=g.getTechLayer().getName()
         if want(L,bx): add(L,bx,"obs","OBS:"+inst.getName()+"("+mas.getName()+")")
+# wire RECT patches: the Python path iterator does not return them (dbWireDecoder.getRect cannot be called), so read them from a DEF
+if os.environ.get("GEO_DEF","1")=="1" and marks:
+    sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+    import drc_truth_def
+    dp=os.path.join(os.path.dirname(OUT) or ".","geo_tmp.def")
+    odb.write_def(blk,dp)
+    with open(dp) as fh:
+        for L,bx,nm in drc_truth_def.parse_def_rects(fh,want): add(L,bx,"rect",nm)
+    os.remove(dp)
 for m in marks:
     w=[m["box"][0]-HALO,m["box"][1]-HALO,m["box"][2]+HALO,m["box"][3]+HALO]
     m["near"]=sorted([dict(box=b,kind=k,owner=o) for b,k,o in shapes.get(m["layer"],[]) if ov(b,w)],key=lambda d:d["box"])
