@@ -2303,3 +2303,6 @@
   Stock gate GREEN with 67/67 files. Defer only native SRAM macro-placement and PDN Tcl children generated later by the RTL projection. Strict verification stays at the point where those files must exist. Resume the eight exact H8LX GENDRY failures from the clean bound checkpoint.
   [redirect] S81-SVC -> SVC2 (stood down; chain S81-SVC > SVC2)
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 02:34 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/private-chain-route-threads-test-1210 @4c61ca3e2f7720a4068e5009567b509b3031d9b4
+  Stock gate GREEN 1/1. The two fixtures now assert the intentional 16-thread route default in 459d0a31dc2. Existing admission and route settings are unchanged.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
