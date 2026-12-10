@@ -43,6 +43,21 @@ class Rules(unittest.TestCase):
         f = [f for f in P.detect(e, now, {"eligible": {"s81": 4}}) if f["cls"] == "NO-PROGRESS"]
         self.assertIn("4 candidate rows before launch checks", f[0]["text"])
 
+    def test_older_submit_ledger_event_does_not_hide_newer_private_spec(self):
+        events = self.ev(
+            "2026-12-09 13:45:00 PST AUTOPILOT: KIT-WAVE LAUNCH s81/a (type, 1 replicas)"
+        )
+        events += [
+            {"kind": "private_launch", "die": "s81", "t": D(2026, 12, 10, 3, 52),
+             "src": "private_specs/COL-CREDIT/current"},
+            {"kind": "private_launch", "die": "s81", "t": D(2026, 12, 10, 1, 55),
+             "src": "ot-run COL-FP older"},
+        ]
+        state = {"eligible": {"s81": 40}}
+        self.assertFalse(P.detect(events, D(2026, 12, 10, 4, 6), state))
+        alert, = P.detect(events, D(2026, 12, 10, 5, 0), state)
+        self.assertIn("private_specs/COL-CREDIT/current", alert["text"])
+
     def test_reports_recent_disk_admission_without_certifying_candidates(self):
         launch = "2026-11-21 07:41:00 PST AUTOPILOT: KIT-WAVE LAUNCH s81_head/old (type, 1 replicas)"
         disk = ("2026-11-21 17:05:33 PST AUTOPILOT: KIT-WAVE LAUNCH-DISK-CAP s81_head/hd_host_e: "
