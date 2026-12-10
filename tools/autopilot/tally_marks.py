@@ -192,6 +192,27 @@ def marks_to_clear(rows):
     return head + "".join(x[2] + "\n" for x in body), summ, cnt
 
 
+def marks_progress(prev_text, cnt, stamp):
+    """MARKS-TO-CLEAR progress per class (COORD R39): the first count seen of a class is its baseline; later runs show now and cleared = baseline - now.
+    prev_text = the previous MARKS-TO-CLEAR-PROGRESS.tsv text; cnt = Counter {(die, class): units} -> new text"""
+    base = {}
+    for ln in (prev_text or "").split("\n"):
+        f = ln.split("\t")
+        if len(f) >= 4 and f[0] != "class" and not ln.startswith("#"):
+            try:
+                base[f[0]] = (int(f[1]), f[2])
+            except ValueError:
+                pass
+    now = Counter()
+    for (die, cls), n in cnt.items():
+        now[cls] += n
+    out = ["# class\tbaseline_units (first count seen)\tbaseline_time\tunits_now\tcleared_since_baseline (negative = grew)\tfix_route\tupdated " + stamp, "class\tbaseline_units\tbaseline_time\tunits_now\tcleared\tfix_route"]
+    for cls in sorted(set(now) | set(base), key=lambda c: -now.get(c, 0)):
+        b, bt = base.get(cls, (now.get(cls, 0), stamp))
+        out.append("\t".join([cls, str(b), bt, str(now.get(cls, 0)), str(b - now.get(cls, 0)), CLASS_FIX.get(cls, ("?",))[0]]))
+    return "\n".join(out) + "\n"
+
+
 def clean_pending_marked(rows):
     """the old basis, shown for one cycle: clean routed counting equivalence PENDING as a mark -> (clean, routed, unmarked signed, signed)"""
     one = [r for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE]

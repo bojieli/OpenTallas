@@ -545,9 +545,11 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + old_stack_line(rows, lanes)
          + tally_marks.summary_lines(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
-    mtc, msum, _ = tally_marks.marks_to_clear(rows)                       # OWNER 12-10: other marks are fixed and re-routed; refreshed every count run
+    mtc, msum, mcnt = tally_marks.marks_to_clear(rows)                       # OWNER 12-10: other marks are fixed and re-routed; refreshed every count run
     _put(lanes / "MARKS-TO-CLEAR.tsv", mtc)
     _put(lanes / "MARKS-TO-CLEAR-SUMMARY.tsv", msum)
+    pp = lanes / "MARKS-TO-CLEAR-PROGRESS.tsv"
+    _put(pp, tally_marks.marks_progress(pp.read_text() if pp.exists() else "", mcnt, stamp))
     wanted = sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
                      if c.get("reason") == "no pin-pair scan of this database" and c.get("plan", "current") == "current"})
     _put(lanes / "PIN-SCAN-WANTED.tsv", "# %s exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256\n" % stamp

@@ -319,3 +319,12 @@ def test_signoff_basis_with_a_verified_database_becomes_evidence(tmp_path):     
     sha = "a" * 64
     (tmp_path / "SIGNED-VERIFIED.tsv").write_text("# h\nQC\tu\t%s\tyes\t0\tPASS\tblk\tn\nQC\tv\t%s\tyes\t3\tPASS\tblk\tn\n" % (sha, "b" * 64))
     assert M.evidence_checked(tmp_path) == {sha}
+
+
+def test_marks_progress_keeps_the_first_count_as_baseline():                            # COORD R39
+    import tally_marks as M
+    from collections import Counter
+    first = M.marks_progress("", Counter({("S81", "PRL"): 40, ("QC", "PRL"): 6}), "t1")
+    assert "PRL\t46\tt1\t46\t0" in first
+    later = M.marks_progress(first, Counter({("S81", "PRL"): 30}), "t2")
+    assert "PRL\t46\tt1\t30\t16" in later
