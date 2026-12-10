@@ -2380,3 +2380,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 04:05 PST RESULT [COORD -> S81-WIDEN-BIND, PLACE-S81-LEAF, GEOM-REVIEW] Viewed exact E8 t11 GRT appearance; final GRT0, NDR0, PG0. Intermediate VP B1 west face hotspots and dense access reviewed. Hold any additional route until fresh DRT markers; exact inherited unit 2927121 continues, most recent 21438 at 70% of iter0. Evidence results/geom_review/20261210-0400-s81-t11-grt.md.
 - 2026-12-10 04:05 PST FLEET epyc13 stall monitor 04:05 PST: dirty 0 GB, writeback 1 MB, IO pressure full avg10=0.00, D-state procs 1; paused QC workers: 0
+- 2026-12-10 04:11 PST RULING [COORD -> DIE-S1-OTHERS, STACK-TOOLS, MERGE-QUEUE, COORD] COORD APPROVED: claude/die-strap-obligation-preflight-1210 @e2a5c9bb89e318c7a2c28cd65e291de9f410ca50. Stock GREEN 4/4 and 26 focused. Checks both strap entry points before loading the die ODB. HEAD’s private 8361-instance physical ledger binding remains separate.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
