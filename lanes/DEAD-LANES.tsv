@@ -53,12 +53,11 @@ LEAF-REG			-	2026-12-07 05:14	dead	COORD	no heartbeat, no recent distinct post o
 LEC-NEW			-	2026-12-06 07:11	dead	COORD	no heartbeat, no recent distinct post or job
 LI-AUDIT			-	2026-12-06 07:40	dead	COORD	no heartbeat, no recent distinct post or job
 LI-RESETORIGIN			-	2026-12-06 09:25	dead	COORD	no heartbeat, no recent distinct post or job
-MERGED-DRC			-	2026-12-07 09:21	dead	COORD	no heartbeat, no recent distinct post or job
 MILESTONES			-	2026-12-07 22:49	dead	COORD	no heartbeat, no recent distinct post or job
-NOPROG-WATCHDOG			-	2026-12-09 21:45	dead	COORD	no heartbeat, no recent distinct post or job
 PAIR-ELASTIC			-	2026-12-07 11:18	dead	COORD	no heartbeat, no recent distinct post or job
 PARENT-HOLD-BUF			-	2026-12-06 07:35	dead	COORD	no heartbeat, no recent distinct post or job
 PARK-STALE			-	2026-12-10 00:17	dead	COORD	no heartbeat, no recent distinct post or job
+PRECHECK-1119			-	2026-12-10 02:43	dead	COORD	no heartbeat, no recent distinct post or job
 PV-ELASTIC-KITS-wt			-	2026-12-06 08:07	dead	COORD	no heartbeat, no recent distinct post or job
 PV-ELASTIC			-	2026-12-06 21:05	dead	COORD	no heartbeat, no recent distinct post or job
 QC-INTEGRATOR	QC		-	2026-12-06 18:29	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -133,6 +132,7 @@ ARMD-DIE			-	2026-12-04 20:22	dead	COORD	no heartbeat, no recent distinct post o
 ARMD-PUBLISH			-	2026-12-04 23:01	dead	COORD	no heartbeat, no recent distinct post or job
 ATTEND			-	2026-12-09 21:51	dead	COORD	no heartbeat, no recent distinct post or job
 AUTO-ADVANCE			-	2026-12-03 20:23	dead	COORD	no heartbeat, no recent distinct post or job
+AUTO-CLOSE2			-	2026-12-10 02:27	dead	COORD	no heartbeat, no recent distinct post or job
 AUTO-EXPORT-1118			-	2026-11-18 08:18	dead	COORD	no heartbeat, no recent distinct post or job
 AUTO-RETIRE-QUEUE-REF-1116			-	2026-11-16 23:26	dead	COORD	no heartbeat, no recent distinct post or job
 AUTOCLOSE			-	2026-12-03 03:06	dead	COORD	no heartbeat, no recent distinct post or job
@@ -924,6 +924,7 @@ GEN-FRESH-FIX			-	2026-11-24 10:04	dead	COORD	no heartbeat, no recent distinct p
 GENBUG-IMPL			-	2026-11-16 14:43	dead	COORD	no heartbeat, no recent distinct post or job
 GENDRY-KITRTL			-	2026-11-23 21:39	dead	COORD	no heartbeat, no recent distinct post or job
 GENPAR			-	2026-12-01 20:48	dead	COORD	no heartbeat, no recent distinct post or job
+GEOM-REVIEW			-	2026-12-10 03:00	dead	COORD	no heartbeat, no recent distinct post or job
 GEOM-UNHOLD-2200			-	2026-11-21 21:33	dead	COORD	no heartbeat, no recent distinct post or job
 GPL-TD-AB			-	2026-11-21 00:07	dead	COORD	no heartbeat, no recent distinct post or job
 GRT-CAL			-	2026-12-06 01:10	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1248,7 +1249,6 @@ KV-PV-RXLOCAL	KV		-	2026-11-30 07:31	dead	COORD	no heartbeat, no recent distinct
 KV-PV	KV		-	2026-12-09 16:03	dead	COORD	no heartbeat, no recent distinct post or job
 KV-PVFIN-CAL	KV		-	2026-11-18 13:03	dead	COORD	no heartbeat, no recent distinct post or job
 KV-PVHG-O	KV		-	2026-11-16 16:49	dead	COORD	no heartbeat, no recent distinct post or job
-KV-PVPC	KV		-	2026-12-10 01:05	dead	COORD	no heartbeat, no recent distinct post or job
 KV-PVROUTE	KV		-	2026-12-05 17:19	dead	COORD	no heartbeat, no recent distinct post or job
 KV-PVSTRIP	KV		-	2026-12-05 14:49	dead	COORD	no heartbeat, no recent distinct post or job
 KV-R-C4	KV		-	2026-11-17 05:21	dead	COORD	no heartbeat, no recent distinct post or job
