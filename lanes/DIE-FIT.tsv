@@ -505,7 +505,7 @@ KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	yes	yes	2818b490504c	FITS	0	0	0	p
 KV	kv3_head_eighth_e5	yes	yes	4df37ad00029	FITS	0	0	0	
 KV	kv3_head_eighth_e6	yes	yes	37e42e905c9d	FITS	0	0	0	
 KV	kv3_hg_v1p2	yes	no	4d924706a53d	FITS	0	0	0	
-KV	kv3_hgi	yes	no	434fbb43a9aa	OUTLINE	0	0	1239	pin dump 12-10 (P10)
+KV	kv3_hgi	yes	no	434fbb43a9aa	NOT-CHECKED	0	0	1239	plan ports are of an older KV plan (outline 1278.72 wide); the slot outline of record (gP1c 1494.72 wide, SLOT-OUTLINES) equals the database: wrong outline was a stale-plan artifact (RECORDS-HYGIENE 12-10 R37 C2)
 KV	kv3_hgi_v1__cl141fc26e	yes	no	0f4e2d8f26d0	FITS	0	0	0	
 KV	kv3_hgi_v1__cl42bc8b12	yes	no	d0e1a09935f7	FITS	0	0	0	
 KV	kv3_hgi_v2__cl2862d491	yes	no	fe842dded5e9	FITS	0	0	0	
@@ -519,7 +519,7 @@ KV	kv3_hgi_v8	yes	no	ffb770b4c983	FITS	0	0	0
 KV	kv3_hroot	yes	no	8c8d54975848	FITS	0	0	0	pin dump 12-10 (P10)
 KV	kv3_hub_Ei	yes	no	19bb0b151d7f	NOT-CHECKED				no plan ports
 KV	kv3_hub_Eo	yes	no	49e6b9e631df	FITS	0	0	0	
-KV	kv3_io_cor	yes	no	7eb9bcf07cd2	OUTLINE	0	0	6206	pin dump 12-10 (P10)
+KV	kv3_io_cor	yes	no	7eb9bcf07cd2	NOT-CHECKED	0	0	6206	plan ports are of an older KV plan (outline 1278.72 wide); the slot outline of record (gP1c 1494.72 wide, SLOT-OUTLINES) equals the database: wrong outline was a stale-plan artifact (RECORDS-HYGIENE 12-10 R37 C2)
 KV	kv3_io_cor_v1	yes	no	9f446be56cff	FITS	0	0	0	
 KV	kv3_io_ft	yes	yes	e53bf6b2a66a	FITS	0	0	0	
 KV	kv3_io_ft_v1	yes	yes	f3a50db9d7ea	FITS	0	0	0	

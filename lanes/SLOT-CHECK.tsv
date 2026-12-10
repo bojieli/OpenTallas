@@ -1,4 +1,4 @@
-# from DIE-FIT.tsv (database pins and outline against the assembly plan): checked 595 of 605 counted, not checked 10; a unit with no row among the checked fits
+# from DIE-FIT.tsv (database pins and outline against the assembly plan): checked 593 of 605 counted, not checked 12; a unit with no row among the checked fits
 die	unit	db_sha256	verdict	action
 S81	col_h9_r0_p5__t1__pv8995e794	175d93fc3a2c47acebf37db50c9d83c381ca1531353579b74ae79a745cdb2398	NOT-CHECKED	not read
 S81	col_h9_r2__t1__cl774acf45__pvea45273b	e154bb54a9435e884f9a4f025510a91e785de77d0d4e845466678171e6d4a875	NOT-CHECKED	not read
@@ -29,7 +29,7 @@ QC	coll_ftc	0ef759332d7a463a4552594c2abcb291612c374f675cfb5527b8295cb4b4f072	STR
 QC	glue	72c0145581d85e09bf1252832a38e16e5f98413e9832260f1a4cc2dd74c0ec16	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
 QC	sle_hc2__clcc5e3e61	6d612d90ea99852cca4be6c7efae551b7e0667e2a046850245e7a3731148b2bb	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
 QC	slw_fe_v1__clfe325744__cl08d14f0d	bbef4a64f1d0540bd21f6c0e86b7a8dedd4331488b8d146baa5762987e782b0a	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
-KV	kv3_hgi	434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c71491df226	OUTLINE	wrong outline: not counted (held)
+KV	kv3_hgi	434fbb43a9aa5fbaec6fe4ac1c7a510bef4e999be7e88f1effd32c71491df226	NOT-CHECKED	not read
 KV	kv3_hub_Ei	19bb0b151d7ffaced6a10ee20239e6a8ce2559b0ac6500ce457de97d85c68aac	NOT-CHECKED	not read
-KV	kv3_io_cor	7eb9bcf07cd211db8da0e02cb22ef1a20aceadf8d89448d8611be012a96303cb	OUTLINE	wrong outline: not counted (held)
+KV	kv3_io_cor	7eb9bcf07cd211db8da0e02cb22ef1a20aceadf8d89448d8611be012a96303cb	NOT-CHECKED	not read
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	ceda73b2ce306242fb26a3f230863561f0a4680677e905a911b1fcb1960be3d7	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
