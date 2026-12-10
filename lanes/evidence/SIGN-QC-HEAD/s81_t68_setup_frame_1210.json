@@ -1,0 +1,55 @@
+{
+  "odb_sha256": "63bd3b0b9f84c1e3f1d56b7c9883e26eaa31c1bd571a7096acd3c93035cc10bd",
+  "native": {
+    "ends": 796,
+    "capture_clocks": {
+      "clk": 796
+    },
+    "errors_ps": {
+      "property_ps": {
+        "min": -0.004983000000002846,
+        "median": 0.0002329999999979293,
+        "max": 0.00499200000000144,
+        "spread": 0.009975000000004286
+      },
+      "path_ps": {
+        "min": -0.004983000000002846,
+        "median": 0.0002329999999979293,
+        "max": 0.00499200000000144,
+        "spread": 0.009975000000004286
+      }
+    },
+    "over_25ps": 0,
+    "worst": {
+      "endpoint": "u_bound.u_lpad_leafdn_i0.q[594]__rs6$_DFF_P__rtap_clk_t100/D",
+      "extracted_ps": "-454.50",
+      "property_ps": "-454.503204",
+      "path_ps": "-454.503204",
+      "startpoint": "u_bound.u_y_xd_lpad_leafdn_i0_d_k0_3.q__rs6$_DFF_P_/QN",
+      "capture_clock": "clk"
+    }
+  },
+  "old_vclk_as_only_change": {
+    "internal_instance": {
+      "ends": 140,
+      "min_ps": 0.0,
+      "max_ps": 0.0,
+      "median_ps": 0.0
+    },
+    "top_input": {
+      "ends": 656,
+      "min_ps": -100.48673099999999,
+      "max_ps": -100.486506,
+      "median_ps": -100.48661799999999
+    },
+    "gap_spread_ps": 100.49654199999998
+  },
+  "patched_setup_helper": {
+    "ends": 796,
+    "gap_spread_ps": 0.01,
+    "exit": 0,
+    "odb_write": false,
+    "spef": "original",
+    "vclk_ps": 213.90165
+  }
+}
