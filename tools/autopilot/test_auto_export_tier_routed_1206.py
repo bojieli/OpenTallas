@@ -70,13 +70,17 @@ def test_probe_carries_the_tier_predicate():
     compile(AE.PROBE, "probe", "exec")
 
 
-def _run_probe(tmp_path, scan_sha_ok=True, drc=3):
+def _run_probe(tmp_path, scan_sha_ok=True, drc=3, eco_alias=False):
     import hashlib, subprocess
     root = tmp_path / "w"
     (root / "kit" / "signoff").mkdir(parents=True)
     odb = root / "kit" / "base" / "6_final.odb"
     odb.parent.mkdir(parents=True)
-    odb.write_bytes(b"x" * ((1 << 20) + 5))
+    payload = odb.parent.parent / "6_final_eco.odb" if eco_alias else odb
+    payload.write_bytes(b"x" * ((1 << 20) + 5))
+    if eco_alias:
+        odb.symlink_to(payload)
+        (odb.parent / "6_final.spef").write_text("stale pre-ECO parasitics")
     h = hashlib.sha256(odb.read_bytes()).hexdigest()
     r = rec(drc=drc, own=None, scan_sha=h if scan_sha_ok else "e" * 64)
     r["inputs"] = {"odb": str(odb)}
@@ -107,3 +111,12 @@ def test_block_rail_obligation_is_powered_only_with_no_rejection():
         return r
     assert AE.routed_tier_pass(rail())
     assert not AE.routed_tier_pass(rail(rejected=1)) and not AE.routed_tier_pass(rail(verdict="FAIL"))
+
+
+def test_probe_keeps_canonical_member_of_eco_database(tmp_path):
+    units, err = _run_probe(tmp_path, eco_alias=True)
+    assert len(units) == 1, err
+    unit = units[0]
+    assert unit["odb"].endswith("6_final_eco.odb")
+    database_members = [(d, f) for d, f in unit["files"] if f.startswith("6_final.")]
+    assert database_members == [(os.path.join(os.path.dirname(unit["odb"]), "base"), "6_final.odb")]
