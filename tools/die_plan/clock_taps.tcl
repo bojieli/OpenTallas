@@ -171,12 +171,14 @@ if {[info exists ::env(OT_CORE_TAPS)] && [file exists $::env(OT_CORE_TAPS)]} {
         }
       }
       if {!$clock_ok} { error "OT_CLOCK_TAPS exact endpoint is not a Liberty clock $iname/$pin" }
-      if {$exact_net eq $net} { set k 1 }
     }
     foreach it [$inst getITerms] {
-      set n0 [$it getNet]
-      if {$n0 eq "NULL" || $n0 eq "" || $n0 ne $ct_root} continue
       if {$pin ne "*" && [[$it getMTerm] getName] ne $pin} continue
+      if {!$strict && [[$it getMTerm] getIoType] ne "INPUT"} continue
+      set n0 [$it getNet]
+      # Native generation may already connect the clock input to this tap.
+      if {$n0 eq $net} { incr k; continue }
+      if {$n0 eq "NULL" || $n0 eq "" || $n0 ne $ct_root} continue
       $it disconnect
       $it connect $net
       incr k
