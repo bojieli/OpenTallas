@@ -115618,3 +115618,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ft-s2q-hd_ctl-cs2.service
 intel3: ok
+- 2026-12-10 02:25 PST READY [FLEET-TRIAGE -> COORD, MERGE-QUEUE] claude/progress-watch-routed-1210 @9fd82fa05d8c9d62966ee1f29de3870e7bd3ca0c. Suppress only cancelled-wave missing-successor alerts where exact current stage-1 tally or explicit legacy credit supplies the unit. Six QC stage-1 records and two legacy PHY credits explain all eight 02:19 candidates. 17/17 focused tests; current hub read-only replay QC 8 -> 0. Actual hold, launch and count behavior untouched.
