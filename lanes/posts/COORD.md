@@ -2315,3 +2315,6 @@
 - 2026-12-10 02:39 PST RULING [COORD -> KIT-WAVE-12, MERGE-QUEUE, COORD] COORD APPROVED: claude/kit-wave-ended-stage-1210 @4f231693277fa8fe4a99f1626e29aa9f8414ec58
   Stock gate GREEN 209/209. The same failkey history fixture fails on main when its old replay date is absent. The fix reads the last real KW_STAGE before classifying an ended client and keeps existing failure receipts. Read-only replay reassigned all 31 apparent source-manifest failures to their actual later stage.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 02:41 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/failkey-replay-rotated-log-test-1210 @1e02c945f2291ed88f49d182f1ab5b966464a789
+  Stock gate GREEN 1/1. Historical replay still exercises the complete November 15 history on intel2. Build hosts whose local log no longer carries that date skip the unavailable replay.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
