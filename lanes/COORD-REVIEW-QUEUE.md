@@ -114717,3 +114717,5 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-10 20:25 PST NNFD-CLOSED [DIE-S81-KV] per COORD: MDRC deck used the wrong core build; counted ax_8b35d3feaf is clean; no ECO, no view swap, no waiver. Scratch odb copies (own temp) removed.
+- 2026-12-09 20:26 PST AUTO-EXPORT s81/col_h9_r2__t1__clce45cab5__pvb3258867 (spool epyc13:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r2__t1__clce45cab5__pvb3258867/col_h9_r2__t1__clce45cab5__pvb3258867/stage1_bf_20261210_034646/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__clce45cab5__pvb3258867__ax_6591813687 (full record rtx-pro, metadata+display AGIdock), ODB sha 6591813687d6, record 774eda6ba9f2, TT None FF None, INDEX rows on both
+  AUTO-EXPORT s81/col_h9_r2__t1__clce45cab5__pv6827937d (spool epyc13:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r2__t1__clce45cab5__pv6827937d/col_h9_r2__t1__clce45cab5__pv6827937d/stage1_bf_20261210_034616/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__clce45cab5__pv6827937d__ax_0741305f98 (full record rtx-pro, metadata+display AGIdock), ODB sha 0741305f98c1, record e3a9589d8ff6, TT None FF None, INDEX rows on both
