@@ -276,3 +276,10 @@ def test_recheck_clears_on_an_approved_pass_and_the_summary_counts_signed_withou
     rows = M.apply([row("a", odb_sha256=A, signed="yes"), row("b", odb_sha256=B, signed="yes"), row("c", signed="yes")], tmp_path)
     assert [r["mdrc_recheck"] for r in rows] == ["", "RE-CHECK false", ""]
     assert "SIGNED, NO MARK: 2 of 3 signed carry no mark" in M.summary_lines(rows)
+
+
+def test_a_fresh_drc_count_replaces_the_route_step_count_in_the_mark(tmp_path):         # COORD 12-09: hd_lep0N 1,486 vs 49
+    (tmp_path / "DRC-FRESH.tsv").write_text("QC\ta\tfresh check_drc 1486 (route-step count 49)\n")
+    rows = M.apply([row("a", drc_router="0.0"), row("b", drc_router="2.0")], tmp_path)
+    assert rows[0]["router_drc"].startswith("fresh check_drc 1486") and rows[1]["router_drc"] == "router DRC 2"
+    assert "QC/a fresh check_drc 1486" in M.summary_lines(rows)
