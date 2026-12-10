@@ -40,3 +40,12 @@ S81	ot_s81sl_leaf__t28	no die-bay pre-check (S81-WIDEN-BIND launched it without 
 S81	ot_s81sl_leaf__t31	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
 S81	ot_s81sl_leaf__t34	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
 S81	ot_s81sl_leaf__t35	no die-bay pre-check (S81-WIDEN-BIND launched it without one, built from DIE-S81-KV's patched re-site tool; COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
+
+S81	slice_station__t23	die relay spot near a macro edge / tapcell column (2 relay spots, 0.85 um from tap column / macro edge; DIE-S81-KV 12-09); block-contains-reservation: unchecked
+S81	svc_hi_dsdv_svc_rs__t1_rs	die relay spot near a macro edge / tapcell column (2 relay spots on a macro edge (0 um); DIE-S81-KV 12-09); block-contains-reservation: unchecked
+S81	slice_station__t36	die relay spot near a macro edge / tapcell column (4 relay spots, nearest 0.80 um from a tap column; DIE-S81-KV 12-09); block-contains-reservation: unchecked
+S81	iqf__t1	die relay spot near a macro edge / tapcell column (1 relay spot 3.42 um from a tap column; DIE-S81-KV 12-09); block-contains-reservation: unchecked
+S81	serdes__t1__clb45db5be	die relay spot near a macro edge / tapcell column (2 relay spots 3.30 um from a tap column; DIE-S81-KV 12-09); block-contains-reservation: unchecked
+S81	serdes__t4	die relay spot near a macro edge / tapcell column (2 relay spots, nearest 0.07 um from a tap column; DIE-S81-KV 12-09); block-contains-reservation: unchecked
+S81	ot_s81sl_leaf__t17	die relay spot near a macro edge / tapcell column (5 relay spots, nearest macro edge 1.07 um / tap column 0.68 um; DIE-S81-KV 12-09); block-contains-reservation: unchecked
+S81	slice_station__t25	die relay spot near a macro edge / tapcell column (2 relay spots 3.18 um from a tap column (weak, threshold 4.32); DIE-S81-KV 12-09); block-contains-reservation: unchecked
