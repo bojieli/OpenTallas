@@ -35,6 +35,7 @@ PAIR_VIAS = ("VIA78", "VIA89", "VIAM9_M10")      # two each, side by side
 ONE_VIAS = ("VIAM10_M11", "VIAM11_M12")          # one each: the 62 / 180 nm cuts do not fit twice in the pad
 CUT_PITCH_1213 = 700                             # M12-M13 cuts: 360 nm, spacing 340
 PG_PAD_SPACING = 62                              # M10/M11 min space (stack13)
+PG_LOWER_FEATURE = 40                            # M8/M9.L.1
 PG_LOWER_SPACING = 120                           # M8/M9.S.6 for the 200 nm pad sides
 PG_LOWER_TRIM = PG_LOWER_SPACING - PG_PAD_SPACING
 M11_TOP_LANDING_HALF_HEIGHT = 110                # VIAM11_M12's M11 enclosure
@@ -124,6 +125,31 @@ def narrow_pin_access(pins):
     return access
 
 
+def clear_lower_feature_edges(pins, widths, lower_widths, access):
+    """Trim a neighboring same-net pad if a shifted fragment leaves a short edge."""
+    for net, pin, rails in same_net_rails(pins):
+        anchor = access.get((net, pin))
+        if anchor is None:
+            continue
+        pin_lower = lower_widths.get((net, pin), lower_pad_width(widths.get((net, pin), PAD_W)))
+        for rail in rails:
+            key = net, rail
+            center = (rail[0] + rail[2]) // 2
+            width = widths.get(key, PAD_W)
+            lower = lower_widths.get(key, lower_pad_width(width))
+            if not rail[0] <= anchor <= rail[2]:
+                continue
+            distance = abs(center - anchor)
+            edge = distance + (pin_lower - lower) // 2
+            if not 0 < edge < PG_LOWER_FEATURE:
+                continue
+            trimmed = lower - 2 * (PG_LOWER_FEATURE - edge)
+            paired = width == PAD_W and rail[2] - rail[0] >= M7_PAIR_MIN_WIDTH
+            minimum = 2 * (70 + 27) if paired else 2 * 27
+            if minimum <= trimmed and distance < (trimmed + pin_lower) // 2:
+                lower_widths[key] = trimmed
+
+
 def via78_cut_deltas(pins, widths):
     """Keep a single cut clear of the pair on its wider same-net M7 rail."""
     offsets = {}
@@ -147,6 +173,41 @@ def via78_cut_deltas(pins, widths):
         if candidates:
             offsets[net, pin] = min(candidates, key=lambda x: (abs(x - nominal_x), x)) - nominal_x
     return offsets
+
+
+def via78_neighbor_offsets(pins, widths, lower_widths, access, deltas):
+    """Clear the movable rail cut from a fixed cut seated from a narrow fragment."""
+    by_rail = collections.defaultdict(set)
+    for net, pin, rails in same_net_rails(pins):
+        anchor = access.get((net, pin))
+        if anchor is None:
+            continue
+        for rail in rails:
+            if rail[0] <= anchor <= rail[2] and rail[2] - rail[0] >= 2 * M7_VIA_HALF_WIDTH:
+                by_rail[net, rail].add(anchor)
+    result = {}
+    for key, anchors in by_rail.items():
+        _, (x0, _, x1, _) = key
+        middle = (x0 + x1) // 2
+        width = widths.get(key, PAD_W)
+        lower = lower_widths.get(key, lower_pad_width(width))
+        paired = width == PAD_W and x1 - x0 >= M7_PAIR_MIN_WIDTH
+        preferred = (-70, 70) if paired else (deltas.get(key, 0),)
+        actual = [middle + offset for offset in preferred]
+        lo = max(x0 + M7_VIA_HALF_WIDTH, middle - lower // 2 + 27)
+        hi = min(x1 - M7_VIA_HALF_WIDTH, middle + lower // 2 - 27)
+        for i, center in enumerate(actual):
+            if all(abs(center - a) >= VIA78_CUT_PITCH for a in anchors):
+                continue
+            other_centers = anchors.union(actual[:i], actual[i + 1:])
+            targets = [x for c in other_centers for x in (c - VIA78_CUT_PITCH, c + VIA78_CUT_PITCH)
+                       if lo <= x <= hi and all(abs(x - other) >= VIA78_CUT_PITCH for other in other_centers)]
+            if targets:
+                actual[i] = min(targets, key=lambda x: (abs(x - center), x))
+        offsets = tuple(x - middle for x in actual)
+        if offsets != preferred:
+            result[key] = offsets
+    return result
 
 
 class PgPadReservations:
@@ -185,6 +246,25 @@ class PgPadReservations:
                     if lower_gap < PG_LOWER_SPACING and py - lower_margin < hi and py + lower_margin > lo:
                         span.add((py - lower_margin, py + lower_margin))
         return span
+
+
+def m11_cap_bridges(rows, reservations):
+    """Continue two already overlapping same-net M11 landings through their cap edges."""
+    half_width = MIN_PAD_WIDTH // 2
+    for (net, y), columns in rows.items():
+        ordered = sorted(columns.items())
+        y0, y1 = y - M11_TOP_LANDING_HALF_HEIGHT, y + M11_TOP_LANDING_HALF_HEIGHT
+        for (left, left_width), (right, right_width) in zip(ordered, ordered[1:]):
+            gap = right - left - 2 * half_width
+            if not 0 < gap < PG_PAD_SPACING or right - left >= (left_width + right_width) // 2:
+                continue
+            if left_width == right_width == PAD_W:
+                continue
+            x0, x1 = left + half_width, right - half_width
+            center = (x0 + x1) // 2
+            search_width = 2 * ((gap + 1) // 2)
+            if not reservations.opposite_y(net, center, y0, y1, search_width, upper_only=True):
+                yield net, (x0, y0, x1, y1)
 
 
 def pad_clear(x, y, x_metal, width):
@@ -331,6 +411,14 @@ def build(env=os.environ):
 
     def via(net, v, x, y):
         odb.dbSBox_create(wires[net], vias[v], x, y, "STRIPE")
+
+    m11_caps = collections.defaultdict(dict)
+
+    def top_landing(net, x, y, width):
+        via(net, ONE_VIAS[1], x, y)
+        columns = m11_caps[net, y]
+        columns[x] = max(columns.get(x, 0), width)
+
     for k, (y, n) in enumerate(rows):
         for a, b, m in stripe_pieces(k, n, y, W, p["w12"], True, domains):
             box(m, "M12", a, y - p["w12"] // 2, b, y + p["w12"] // 2)
@@ -380,9 +468,13 @@ def build(env=os.environ):
                 if g.getTechLayer() is not None and g.getTechLayer().getName() == "M7"
             ]
             widths = pad_widths(native_pins)
-            master_pin_rules[master.getName()] = (widths, full_contact_lower_widths(native_pins, widths),
-                                                       narrow_pin_access(native_pins), via78_cut_deltas(native_pins, widths))
-        widths, lower_widths, access, cut_deltas = master_pin_rules[master.getName()]
+            lower_widths = full_contact_lower_widths(native_pins, widths)
+            access = narrow_pin_access(native_pins)
+            clear_lower_feature_edges(native_pins, widths, lower_widths, access)
+            cut_deltas = via78_cut_deltas(native_pins, widths)
+            neighbor_cuts = via78_neighbor_offsets(native_pins, widths, lower_widths, access, cut_deltas)
+            master_pin_rules[master.getName()] = widths, lower_widths, access, cut_deltas, neighbor_cuts
+        widths, lower_widths, access, cut_deltas, neighbor_cuts = master_pin_rules[master.getName()]
         m = metal.get(master.getName(), {})
         placed = [place_rect(orient, loc[0], loc[1], w, h, r) for lay in PAD_LAYERS for r in m.get(lay, ())]
         for mterm in master.getMTerms():
@@ -407,11 +499,15 @@ def build(env=os.environ):
                     if shift:
                         local_x = local_center + shift
                         contact_x = loc[0] + (w - local_x if orient in ("MY", "R180") else local_x)
-                    delta = cut_deltas.get((name, local_pin), 0)
-                    if orient in ("MY", "R180"):
-                        delta = -delta
                     stats["pin_rects_with_reseated_via78"] += bool(shift)
                     via_offsets = (0,) if width != PAD_W or local_pin[2] - local_pin[0] < M7_PAIR_MIN_WIDTH else (-70, 70)
+                    bottom_offsets = neighbor_cuts.get((name, local_pin))
+                    if bottom_offsets is None:
+                        delta = cut_deltas.get((name, local_pin), 0)
+                        bottom_offsets = (delta,) if delta else via_offsets
+                    moved_cut = bottom_offsets != via_offsets
+                    if moved_cut and orient in ("MY", "R180"):
+                        bottom_offsets = tuple(-offset for offset in reversed(bottom_offsets))
                     stats["narrow_pad_pin_rects"] += width != PAD_W
                     stats["full_pad_pin_rects_with_narrow_m8_m9"] += width == PAD_W and lower_width < PAD_W
                     near = [r for r in placed if r[0] < pin[2] + PAD_W and r[2] > pin[0] - PAD_W]
@@ -430,11 +526,11 @@ def build(env=os.environ):
                                 half_w = (lower_width if lay in ("M8", "M9") else width) // 2
                                 box(name, lay, x - half_w, yp - PAD_H // 2, x + half_w, yp + PAD_H // 2)
                             for v in PAIR_VIAS:
-                                for offset in via_offsets:
-                                    via(name, v, x + offset + (delta if v == "VIA78" else 0), yp)
+                                for offset in bottom_offsets if v == "VIA78" else via_offsets:
+                                    via(name, v, x + offset, yp)
                             via(name, ONE_VIAS[0], x, yp)
                             box(name, "M11", x - width // 2, min(yp, yr) - PAD_H // 2, x + width // 2, max(yp, yr) + PAD_H // 2)
-                            via(name, ONE_VIAS[1], x, yr)
+                            top_landing(name, x, yr, width)
                             radius = M11_TOP_LANDING_HALF_HEIGHT if width != PAD_W else PAD_H // 2
                             reservations.add(name, x, min(yp, yr) - radius, max(yp, yr) + radius, width, pad_y=yp, lower_width=lower_width)
                             stats["jogged"] += 1
@@ -450,7 +546,7 @@ def build(env=os.environ):
                         stats["pin_rects_without_contact"] += not got
                         stats["opposite_net_unseated"] += not got and bool(why["opposite_net_pad_blocked"])
                         thin_got = thin(got, K)
-                    stats["pin_rects_with_via78_clearance"] += bool(delta and got)
+                    stats["pin_rects_with_via78_clearance"] += bool(moved_cut and got)
                     if not got:
                         unseated.append({"inst": inst.getName(), "master": master.getName(), "net": name,
                                          "pin": pin, "pad_width": width, "contact_x": contact_x, "blocked": dict(why)})
@@ -459,10 +555,10 @@ def build(env=os.environ):
                             half_w = (lower_width if lay in ("M8", "M9") else width) // 2
                             box(name, lay, x - half_w, y - PAD_H // 2, x + half_w, y + PAD_H // 2)
                         for v in PAIR_VIAS:
-                            for offset in via_offsets:
-                                via(name, v, x + offset + (delta if v == "VIA78" else 0), y)
-                        for v in ONE_VIAS:
-                            via(name, v, x, y)
+                            for offset in bottom_offsets if v == "VIA78" else via_offsets:
+                                via(name, v, x + offset, y)
+                        via(name, ONE_VIAS[0], x, y)
+                        top_landing(name, x, y, width)
                         radius = M11_TOP_LANDING_HALF_HEIGHT if width != PAD_W else PAD_H // 2
                         reservations.add(name, x, y - radius, y + radius, width, lower_width=lower_width)
                         stats["stacks"] += 1
@@ -470,6 +566,9 @@ def build(env=os.environ):
             stats["pin_rects_listed"] += stats["pin_rects"] - rects_before
         if stats["stacks"] == before:
             dead.append(inst.getName())
+    for name, bridge in m11_cap_bridges(m11_caps, reservations):
+        box(name, "M11", *bridge)
+        stats["m11_same_net_cap_bridges"] += 1
     odb.write_db(db, env["PG_OUT"])
     out = dict(schema=SCHEMA, params=p, m12_stripes=len(rows), m13_stripes=len(s13), vias_m12_m13=n1213,
                k=K, domains=len(domains), domain_nets=dnets, masters_without_list=sorted(unlisted), **stats)

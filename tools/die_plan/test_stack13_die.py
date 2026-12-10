@@ -141,3 +141,46 @@ def test_west_su_full_contacts_keep_dual_cuts_and_clear_96nm_lower_spacing():
     reservations.add("VSS", 12108768, 10919105, 10919305, lower_width=264)
     assert not reservations.opposite_y("VDD", 12109152, 10919105, 10919305, lower_width=264)
     assert reservations.opposite_y("VDD", 12109151, 10919105, 10919305, lower_width=264)
+
+
+
+def test_shifted_six_nm_fragments_leave_via78_spacing_to_their_adjoining_rail():
+    ctl_pin = (9957648, 13696410, 9957654, 13696680)
+    ctl_rail = (9957654, 13413591, 9957816, 14744169)
+    su_pin = (12368208, 10318050, 12368214, 10318860)
+    su_rail = (12368214, 10276470, 12368484, 11573289)
+    pins = [("VDD", p) for p in (ctl_pin, ctl_rail, su_pin, su_rail)]
+    access = PG.narrow_pin_access(pins)
+    widths = {("VDD", ctl_rail): 264}
+    lower_widths = {("VDD", su_rail): 264}
+    offsets = PG.via78_neighbor_offsets(pins, widths, lower_widths, access, {})
+    assert offsets == {("VDD", ctl_rail): (6,), ("VDD", su_rail): (-48, 70)}
+    assert 9957735 + 6 - access[("VDD", ctl_pin)] == PG.VIA78_CUT_PITCH
+    assert 12368349 - 48 - access[("VDD", su_pin)] == PG.VIA78_CUT_PITCH
+
+
+
+def test_shifted_ctl_fragment_avoids_short_m8_m9_step_without_moving_either_cut():
+    pin = (9957648, 13523490, 9957654, 13523760)
+    rail = (9957654, 13413591, 9957816, 14744169)
+    pins = [("VDD", pin), ("VDD", rail)]
+    widths = {("VDD", pin): 180, ("VDD", rail): 264}
+    access = PG.narrow_pin_access(pins)
+    lower = {}
+    PG.clear_lower_feature_edges(pins, widths, lower, access)
+    assert lower == {("VDD", rail): 184}
+    small_edge = access[("VDD", pin)] - PG.lower_pad_width(widths[("VDD", pin)]) // 2
+    large_edge = (rail[0] + rail[2]) // 2 - lower[("VDD", rail)] // 2
+    assert large_edge - small_edge == PG.PG_LOWER_FEATURE
+
+
+
+def test_m11_cap_bridge_only_extends_existing_same_net_overlap():
+    row = {("VDD", 13722480): {9957664: 180, 9957876: 288}}
+    reservations = PG.PgPadReservations()
+    assert list(PG.m11_cap_bridges(row, reservations)) == [("VDD", (9957754, 13722370, 9957786, 13722590))]
+    reservations.add("VSS", 9957900, 13722370, 13722590)
+    assert list(PG.m11_cap_bridges(row, reservations)) == []
+    # Altering the widths removes the existing horizontal overlap.
+    row[("VDD", 13722480)][9957876] = 180
+    assert list(PG.m11_cap_bridges(row, PG.PgPadReservations())) == []
