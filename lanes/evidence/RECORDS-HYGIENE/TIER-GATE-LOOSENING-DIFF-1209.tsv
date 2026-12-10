@@ -1,0 +1,26 @@
+die	element	record	column	before	after
+qwen_compute	cbf_q00__cl1b5a6458	9fd9a4579d07	reason	router DRC count from 5_2_route.json not recorded	all-layer short scan NONE
+qwen_compute	cbf_q00__cl1b5a6458	9fd9a4579d07	short_basis		NONE
+qwen_compute	qfd_tile_nk_a0c	7741a831bcee	reason	signed off by the counter; not ROUTED: router DRC count from 5_2_route.json not recorded	routed export, hash-bound, router DRC 0.0 recorded, short scan 0, powered
+qwen_compute	qfd_tile_nk_a0c	7741a831bcee	short_basis		RECORD-SCAN
+qwen_kvsys	qkd_ectlk_q2	34e7a93c8e9d	short_basis		RECORD-SCAN
+s81_head	hd_spn_wshim_rx	df5aae31b456	reason	signed off by the counter; not ROUTED: router DRC count from 5_2_route.json not recorded	routed export, hash-bound, router DRC 0.0 recorded, short scan 0, powered
+s81_head	hd_spn_wshim_rx	df5aae31b456	short_basis		RECORD-SCAN
+qwen_kvsys	qkd_ectlk_q2	376936d6db4f	short_basis		RECORD-SCAN
+s81	ot_s81sl_leaf__t74	de2a964c7eec	reason	router DRC count from 5_2_route.json not recorded	outline of this database not read
+s81	ot_s81sl_leaf__t74	de2a964c7eec	short_basis		RECORD-SCAN
+s81_head	hd_st_n3_turn	e57f2cee7217	reason	signed off by the counter; not ROUTED: router DRC count from 5_2_route.json not recorded	routed export, hash-bound, router DRC 0.0 recorded, short scan 0, powered
+s81_head	hd_st_n3_turn	e57f2cee7217	short_basis		RECORD-SCAN
+qwen_compute	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	3612e58a7ef6	reason	signed off by the counter; not ROUTED: router DRC count from 5_2_route.json not recorded	routed export, hash-bound, router DRC 0.0 recorded, short scan 0, powered
+qwen_compute	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	3612e58a7ef6	short_basis		RECORD-SCAN
+qwen_kvsys	qkd_ectlk_q2	6674f745381e	short_basis		RECORD-SCAN
+s81	ot_s81_bftile__t1	a08278df0523	reason	router DRC count from 5_2_route.json not recorded	no pin-pair scan of this database
+s81	ot_s81_bftile__t1	a08278df0523	short_basis		RECORD-SCAN
+s81	ot_s81sl_leaf__t27	dbaeb612c295	reason	router DRC count from 5_2_route.json not recorded	no pin-pair scan of this database
+s81	ot_s81sl_leaf__t27	dbaeb612c295	short_basis		RECORD-SCAN
+s81_head	hd_spn	7b926563b7df	reason	signed off by the counter; not ROUTED: router DRC count from 5_2_route.json not recorded	routed export, hash-bound, router DRC 0.0 recorded, short scan 0, powered
+s81_head	hd_spn	7b926563b7df	short_basis		RECORD-SCAN
+qwen_compute	coll_ft__cl78c7b300	904039b0103e	reason	signed off by the counter; not ROUTED: router DRC count from 5_2_route.json not recorded	routed export, hash-bound, router DRC 0.0 recorded, short scan 0, powered
+qwen_compute	coll_ft__cl78c7b300	904039b0103e	short_basis		RECORD-SCAN
+qwen_kvsys	kv3_io_cor	9de0714efa20	reason	signed off by the counter; not ROUTED: router DRC count from 5_2_route.json not recorded	routed export, hash-bound, router DRC 0.0 recorded, short scan 0, powered
+qwen_kvsys	kv3_io_cor	9de0714efa20	short_basis		RECORD-SCAN
