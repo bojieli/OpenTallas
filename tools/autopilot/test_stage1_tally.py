@@ -187,3 +187,12 @@ def test_held_note_splits_real_shorts_from_the_cfg7_clock_open(tmp_path):       
     t = S.held_note(tmp_path)
     assert "real pin-to-pin shorts (not stage 1, not signed off): 2 databases (KV 1, QC 1)" in t
     assert "CFG7-CLOCK-OPEN (not stage 1, not signed off): 1 databases (S81 1)" in t
+
+
+def test_clean_counts_and_no_readback_mark():                                    # COORD 12-09
+    import tally_marks as M
+    rows = [dict(die="S81", stage1="yes", signed="yes", equivalence="EQUIVALENT"),
+            dict(die="S81", stage1="yes", signed="no", equivalence="EQUIVALENT", no_readback="x"),
+            dict(die="QC", stage1="yes", signed="yes", equivalence="NOT-EQUIVALENT"),
+            dict(die="KV", stage1="no", signed="no")]
+    assert M.clean_counts(rows) == (1, 3, 1, 2)

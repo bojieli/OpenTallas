@@ -30,7 +30,20 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc")
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback")
+MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback")
+
+
+def is_marked(r):
+    """a row carries a mark: any mark column, or equivalence unproven / not equivalent"""
+    return any(r.get(c) for c in MARK_COLS) or r.get("equivalence") in ("NOT-EQUIVALENT", "UNPROVEN")
+
+
+def clean_counts(rows):
+    """-> (clean routed, routed, unmarked signed, signed) over the four dies"""
+    one = [r for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE]
+    sg = [r for r in one if r["signed"] == "yes"]
+    return sum(not is_marked(r) for r in one), len(one), sum(not is_marked(r) for r in sg), len(sg)
 HEX = re.compile(r"^[0-9a-f]{12,64}$")
 
 
@@ -180,10 +193,14 @@ def apply(rows, lanes):
     owed = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "DIE-OBLIGATION.tsv") if len(f) >= 3}
     pardef = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "PARAM-DEFAULT.tsv") if len(f) >= 3}
     fresh = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "DRC-FRESH.tsv") if len(f) >= 3}
+    gates, passed = routed_tier.diebay_gates(lanes)             # COORD 12-09: a grandfathered record has no die-bay read-back; say so
     for r in rows:
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
             continue
+        sha_ = r.get("odb_sha256") or ""
+        if (r["die"], r["unit"]) in gates and sha_ not in passed:
+            r["no_readback"] = "no die-bay read-back (unit launched without a pre-check; record grandfathered, read-back pending)"
         k = (r["die"], _unit(r["unit"]))
         k = k if (k in layout or k in ver) else (r["die"], r["unit"])
         r["layout_replace"] = layout.get(k, "")
@@ -243,11 +260,12 @@ def summary_lines(rows):
     rdrc = [r for r in one if r.get("router_drc")]
     rnum = lambda r: (r["router_drc"].split() + ["?"])[2] if r["router_drc"].startswith("router DRC") else r["router_drc"][:40]
     sg = [r for r in one if r["signed"] == "yes"]
-    marked = [r for r in sg if any(r.get(c) for c in ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc"))
-              or r.get("equivalence") in ("NOT-EQUIVALENT", "UNPROVEN")]
+    marked = [r for r in sg if is_marked(r)]
+    cc = clean_counts(rows)
     olds = [r for r in one if r.get("old_stack")]
-    return ("SIGNED, NO MARK: %d of %d signed carry no mark (%d carry one: layout, re-check, slot, keepout, old stack, obligation, parameters, router DRC, or equivalence unproven / not equivalent)\n" % (
+    return ("SIGNED, NO MARK: %d of %d signed carry no mark (%d carry one: layout, re-check, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, or equivalence unproven / not equivalent)\n" % (
                 len(sg) - len(marked), len(sg), len(marked))
+            + "CLEAN ROUTED, NO MARK: %d of %d routed carry no mark\n" % (cc[0], cc[1])
             + "OLD-STACK UNITS (all): %s\n" % (", ".join("%s/%s" % (r["die"], r["unit"]) for r in olds) or "none")
             + "ROUTER DRC > 0 (counted at routed, not routed+DRC; column router_drc; owner = repairing lane): %d (%s)\n" % (
                 len(rdrc), ", ".join("%s/%s %s [%s]" % (r["die"], r["unit"], rnum(r), r.get("owner") or "no owner") for r in rdrc)[:600] or "none")
