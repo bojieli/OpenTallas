@@ -137,11 +137,14 @@ if {$spread > [::s2s::env S2S_MAX_SPREAD 25.0]} { error "S2S_FRAME_UNRELIABLE ga
 set target [::s2s::env S2S_TARGET_PS -37.0]
 set margin [::s2s::margin $target $offset]
 puts "OT_SETUPREP frame gap median [format %.2f $offset] ps over [llength $gaps] ends; session margin [format %.2f $margin] ps (sign-off target $target)"
-set seq [::s2s::env S2S_SEQUENCE "sizeup,swap,buffer,split"]
 set maxp [::s2s::env S2S_MAX_PASSES 400]
-set skipvt ""
-if {[::s2s::no_vt $::env(OT_PRD_HOLD_PLAN)]} { set skipvt "-skip_vt_swap -skip_crit_vt_swap"; puts "OT_SETUPREP no VT swaps (signed input record)" }
-eval repair_timing -setup -setup_margin [format %.3f $margin] -repair_tns 100 -max_passes $maxp -sequence $seq -skip_buffer_removal $skipvt -verbose
+# COORD 12-10: on an UNSIGNED record the resizer runs with its default move set (size up, pin swap, buffer, split, gate cloning, VT swap, critical
+# VT swap); on a SIGNED input record VT swaps (and with them any LVT/SLVT cell) are off.  Never size down, never remove a buffer.  S2S_SEQUENCE
+# names an explicit move list instead (that list alone then decides which moves run).
+set opts "-skip_buffer_removal -skip_size_down"
+if {[::s2s::no_vt $::env(OT_PRD_HOLD_PLAN)]} { append opts " -skip_vt_swap -skip_crit_vt_swap"; puts "OT_SETUPREP no VT swaps (signed input record)" } else { puts "OT_SETUPREP VT swap and gate cloning allowed (unsigned input record)" }
+if {[::s2s::env S2S_SEQUENCE ""] ne ""} { append opts " -sequence [::s2s::env S2S_SEQUENCE ""]" }
+eval repair_timing -setup -setup_margin [format %.3f $margin] -repair_tns 100 -max_passes $maxp $opts -verbose
 if {[catch {detailed_placement; check_placement -verbose} m]} { error "S2S_PLACEMENT $m" }
 set after [::s2s::snapshot]
 set out [open $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv w]
