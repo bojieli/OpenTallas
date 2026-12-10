@@ -413,7 +413,8 @@ def main(argv=None):
     Path(runner).write_text(text)                    # the original runner is not touched: it is the pre-stage-1 copy
     for h in gate_core_hooks(kit):
         print("STAGE1-RESUME kit hook gated for stage 1: " + h)
-    if a.stage == 2 and a.mode == "cts" and bound_leaf_affinity(kit):
+    # Replacing a CTS hook would invalidate the checkpoint needed by a later-stage replay.
+    if a.stage == 2 and a.mode == "cts" and a.start in ("floorplan", "place", "cts") and bound_leaf_affinity(kit):
         print("STAGE2-RESUME leaf_affinity.tcl: time-limited copy installed (OT_LEAF_AFF_MAX_S, default 3600 s)")
     try:
         with open(kit / "STAGE1_ADVISORY.log", "a") as fh:
