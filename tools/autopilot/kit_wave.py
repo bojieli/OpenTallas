@@ -10827,6 +10827,9 @@ def private_spec(cfg, die, item, hub, plan=None, tree=None, overlays=(), ab=(), 
         sp["place_spill_hosts"] = [host]
     if bind_out:                                         # FLOW-PROC-A: --bind-out = the private strict bind (a plan-side input, like --plan)
         sp["kit_rtl"] = dict(sp.get("kit_rtl") or {}, bind_out=os.path.abspath(bind_out))
+        # KV-PV 12-09: an explicit private --bind-out is the bind of the plan given with --plan, so the wave plan_bind table (bind of the
+        # CURRENT kit plans) does not apply to it (it made the C5 PV example fail KW_STAGE_RC bind_plan 4)
+        sp["kit_rtl"].pop("plan_bind", None)
     landing = None
     if bind_out or ((ti or {}).get("update") or {}).get("bind_out"):
         # KITWAVE-BINDOUT 11-24 (FABLE FLOW REVIEW #2; KV-ALLFIX hand-patched 65 A5t3 specs): the as-built manifest and clock-landing sidecar the
