@@ -177,3 +177,13 @@ def test_the_published_count_has_one_headline_without_hbm():                    
     rows = [dict(die="QC", stage1="yes", signed="yes"), dict(die="HBM", stage1="yes", signed="yes"), dict(die="KV", stage1="yes", signed="no")]
     txt = S.published_text(rows, "t", "r", {}, "s")
     assert "HEADLINE (use this one): signed 1 / routed 2 across the four dies; HBM parked, separate, not in the headline: signed 1" in txt
+
+
+def test_held_note_splits_real_shorts_from_the_cfg7_clock_open(tmp_path):          # COORD 12-09
+    (tmp_path / "COUNT-DO-NOT-COUNT.tsv").write_text(
+        "db:a/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: PIN-SHORT: QC/x: ODB\\nrow\\n".replace("\\n", "\n")
+        + "db:b/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: PIN-SHORT: qwen_kvsys y: ODB\n"
+        + "db:c/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: CFG7-CLOCK-OPEN: S81/col_z: ODB\n")
+    t = T.held_note(tmp_path)
+    assert "real pin-to-pin shorts (not stage 1, not signed off): 2 databases (KV 1, QC 1)" in t
+    assert "CFG7-CLOCK-OPEN (not stage 1, not signed off): 1 databases (S81 1)" in t

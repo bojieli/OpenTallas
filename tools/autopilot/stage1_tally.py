@@ -448,6 +448,29 @@ def published_text(rows, stamp, run, hashes, scanned):
                 " ".join("%s=%s" % kv for kv in hashes.items()))
 
 
+def held_note(lanes):
+    """COORD 12-09: the holds tagged PIN-SHORT are two classes: real M7 pin-to-pin shorts, and the open CFG7 macro clock (CFG7-CLOCK-OPEN:
+    the clock never reaches the macro clk and ends on a VDD strap; an open, not a short).  Held counts by class and die."""
+    import collections
+    try:
+        lines = (lanes / "COUNT-DO-NOT-COUNT.tsv").read_text().split("\n")
+    except OSError:
+        return ""
+    cls = {"real pin-to-pin shorts": "[C-ROUTE-DRC-REAL]: PIN-SHORT", "CFG7-CLOCK-OPEN": "[C-ROUTE-DRC-REAL]: CFG7-CLOCK-OPEN"}
+    out = ""
+    for name, tag in cls.items():
+        c = collections.Counter()
+        for ln in lines:
+            if tag in ln:
+                w = ln.split(tag, 1)[1].lstrip(": ").split()
+                die = (w[0].split("/")[0] if w else "") or "?"
+                c[{"qwen_compute": "QC", "qwen_kvsys": "KV"}.get(die, die)] += 1
+        if c:
+            out += "HELD %s (not stage 1, not signed off): %d databases (%s), lanes/COUNT-DO-NOT-COUNT.tsv; replacements count when they pass\n" % (
+                name, sum(c.values()), ", ".join("%s %d" % kv for kv in sorted(c.items())))
+    return out
+
+
 def write(items, cache_path, coord, stamp=None):
     """one writer at a time; a run on an older counter scan than the published one writes nothing"""
     lanes = Path(coord) / "lanes"
@@ -496,12 +519,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(
         ["\t".join(COLS)] + ["\t".join(str(r[k]).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
-    try:                                              # COORD 12-08: say what was taken off for a real short
-        n = sum("[C-ROUTE-DRC-REAL]: PIN-SHORT" in ln for ln in (lanes / "COUNT-DO-NOT-COUNT.tsv").read_text().split("\n"))
-    except OSError:
-        n = 0
+    note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
-    note = "HELD for real pin-to-pin shorts (not stage 1, not signed off): %d databases, lanes/COUNT-DO-NOT-COUNT.tsv PIN-SHORT; replacements count when they pass\n" % n if n else ""
     _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + old_stack_line(rows, lanes)
          + tally_marks.summary_lines(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
