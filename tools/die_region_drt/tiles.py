@@ -34,6 +34,23 @@ HORIZ = {'M2': False, 'M4': True, 'M5': False, 'M6': True, 'M7': False, 'M8': Tr
 
 
 # ------------------------------------------------------------------------------------------------------- pure part
+DATA_MAX_LAYER = 9                      # owner rule 12-10: signal on M2-M9; M10-M11 only as a listed exception, M12-M13 die PG/clock/reset
+_NOT_DATA = re.compile(r'rst|reset|start', re.I)
+
+
+def is_data_net(name, sig_type='SIGNAL'):
+    """a DATA signal: not a die clock net (ck_*, CLOCK) and not a reset/start net"""
+    return not name.startswith('ck_') and str(sig_type) != 'CLOCK' and not _NOT_DATA.search(name)
+
+
+def seam_candidates(name, sig_type, cands, fall):
+    """seam-crossing layer candidates of one net: a data net keeps only those on M9 or below (the fallback is always kept)"""
+    if not is_data_net(name, sig_type):
+        return cands
+    ok = [c for c in cands if int(c[0][1:]) <= DATA_MAX_LAYER]
+    return ok if ok else [fall]
+
+
 def boundaries(lo, hi, tile, offset):
     """seam coordinates of one axis, including both die edges: lo, lo + offset + k * tile ..., hi (no sliver: a last
     tile under a quarter tile joins its neighbour)"""
@@ -498,7 +515,7 @@ def plan_seams(block, layers, xs, ys, thin_um=THIN_UM, deep_first=True):
             span = (ys[a[1]], ys[a[1] + 1]) if axis == 0 else (xs[a[0]], xs[a[0] + 1])
             p = at.get(a) or at.get(b)
             fall = ('M8' if axis == 0 else 'M9', span[0], span[1])
-            cands = ed.get((a, b), []) + [fall]
+            cands = seam_candidates(nm, net.getSigType(), ed.get((a, b), []) + [fall], fall)
             done = False
             for layer, lo, hi in cands:
                 w, extra, guard = R.terminal_rule(layers, net, layer)
