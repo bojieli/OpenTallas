@@ -46,3 +46,24 @@ Owner lists (dead units, unrecorded routed databases, section-4 memory): lanes/p
 - Cleanup on epyc14 found the normal 03:53 wave-retire pass guarded all 570 candidates. Stock emergency pruning threshold is 65 GiB free. E14 had 1,227 GiB free at 04:10 with a current net fall of 81.6 GiB/h. The active QC8R routed writes totalled 145.7 GiB over the preceding hour. Current QC, HEAD and V4 inputs stay protected.
 - Exact epyc7 gate `oth-ubuntu-2146700-1796903229` reached 39,126 tasks and its 20 GiB memory cap inside the f96 spill fixture. Standard cancellation stopped only this scope at 04:14:51. Retained fixture state is `/srv/opentallas-scratch2/claude/mq-gate/slot0/wt/tmp/gc-304700196e-f96`. The fixture now pins the real tar before installing mock commands. The isolated 14-case replay passed in 15.6 seconds with TasksMax 128 and 96.3 MiB peak.
 - Copy preflight branch `0402642e5e4` runs the stock epyc13 gate as exact `oth-ubuntu-3390335-1796905208` with TasksMax 512. Versioned QC archive retry remains pending that rollout. The t4_21 exact triplet is first after its DRC and shorts passed. Stale metadata-only originals remain immutable.
+
+## QC8R archive recovery — 2026-12-10
+
+The guarded pilot and batch recovered 31 exact archives using one copy stream at a time. Twenty-one fills reused original paths after matching both archived DRT metadata files. The ten versioned counterparts below preserve the original metadata and point to coherent `routed.odb`, `drt.log`, and `drt_drc.rpt` triplets. These are scratch archive pointers for DIE-QC.
+
+The pilot was `oth-ubuntu-709125-1796909954` and the first batch scope for t50_21 was `oth-ubuntu-846372-1796910408`. Final scope `oth-ubuntu-1939303-1796913448` copied t40_23 successfully. Its publisher's SSH acknowledgment timed out after 55 seconds while remote SHA-256 continued. The verifier then published the expected 817,808,163-byte ODB under `qc8r_export/t40_23/routed.odb`, digest `b8bede262a8da158867bd5473376c80badf8a99a8cb6836b0348caebaa8c2096`. That resolves the controller's terminal t40_23 record. The serial controller now allows up to 900 seconds for that exact readback step.
+
+Paths are relative to `epyc13:/srv/opentallas-scratch2/claude/DIE-QC/qc8r_archive_recovery_1210/incoming/`.
+
+| Tile | Versioned directory | routed.odb SHA-256 |
+| --- | --- | --- |
+| t4_21 | `t4_21__c1b89a98ba09` | `c1b89a98ba09a0acd6c4d81920e14fd00c9a84689ea99fe947aaaca1ee829309` |
+| t50_21 | `t50_21__110ef33963a3` | `110ef33963a3bfb087f11a2ac9beff5da06a5612743ebad87a5e9b8baaed5a8d` |
+| t20_20 | `t20_20__6cfb9ad7d525` | `6cfb9ad7d525af5e4fedc5894b5726257dbdbc4bb2fa2930e0accbc57085a1d0` |
+| t20_22 | `t20_22__a44a874c579c` | `a44a874c579c7975caf96873776341c9fa35d1028861d1f91b13d5aa7b85c4f1` |
+| t22_20 | `t22_20__1f979f378c8a` | `1f979f378c8a9a01632b6b53ea416a63599d9340e23ab575886074deec17427b` |
+| t22_21 | `t22_21__ae5c1e7651c3` | `ae5c1e7651c309c01411c875e25cfe2bb1e7ce6d037a1b242b15ee50b7a67918` |
+| t24_19 | `t24_19__a51905ca9fbc` | `a51905ca9fbc91613999ab642f641a6d6af1d8357d97fb9010aca282c1536a7e` |
+| t24_21 | `t24_21__6b23d5e89ebf` | `6b23d5e89ebfb5a0963e93765cb46649997bc9574d75317a1dcaf243de3c6319` |
+| t24_22 | `t24_22__43a0287eff23` | `43a0287eff23d09cf52fcc0c5e4433b89c74ba5bd86f4e6214a94d9cac417f9f` |
+| t25_19 | `t25_19__4a5f9a074d7f` | `4a5f9a074d7ff9223f9de34c68aa83c0923f2252dd425e22372c27f5afc92b59` |
