@@ -1019,3 +1019,10 @@ def test_wide_hold_table_pads_marginal_ends_and_reports_unpaid(tmp_path):
     assert [x["end"] for x in unpaid] == ["u/c/D"]
     old = S2.classify(rows, tt)                                       # guard 0: only the printed -0.00 end fails
     assert [r["end"] for r in old["hold_internal"]] == ["u/n/D"]
+
+
+def test_stage2_queue_gives_head_qc_priority_over_other_kits():
+    """R37 T2: while a HEAD/QC kit waits on this host an S81/KV kit needs OT_STAGE2_LOW_EXTRA_GB more memory; with none waiting the extra is off"""
+    txt = (HERE / "stage2_queue.sh").read_text()
+    assert 'extra=${OT_STAGE2_LOW_EXTRA_GB:-200}' in txt and "hq_waiting" in txt and "*hd_*|*HEAD*" in txt and '"$extra"' in txt
+    assert 'if [ "$IS_HQ" = 0 ] && hq_waiting' in txt

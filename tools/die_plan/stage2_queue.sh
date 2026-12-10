@@ -84,19 +84,33 @@ FS=      # stage2_close picks the newest sign-off record of THIS database by sha
 #     OT_STAGE2_SLOT=0 = none while there are waiters.
 # The job still goes through ot-heavy at stage-2 CPU priority.
 LOCKDIR="${HOME:-/tmp}/.local/state/ot-stage2"
+# R37 T2 / COORD 12-10: Dec 31 sign-off scope is HEAD + QC.  A HEAD / QC kit starts on MemAvailable >= MEM + headroom.  Any other kit (S81, KV, ...) also
+# needs OT_STAGE2_LOW_EXTRA_GB more (default 200) WHILE a HEAD / QC kit is waiting on this host, so a waiting HEAD / QC unit wins the polling race and
+# S81 / KV run on idle capacity.  With no HEAD / QC waiter the extra does not apply (no starvation): a waiting HEAD / QC kit keeps the marker
+# $LOCKDIR/hq-waiting.<pid> until it starts or exits; a marker whose pid is gone is ignored.
+LOCKDIR="${HOME:-/tmp}/.local/state/ot-stage2"
+mkdir -p "$LOCKDIR" 2>/dev/null
+case "$K" in
+  *hd_*|*HEAD*|*/qwen_compute/*|*QC-*|*/sle_*|*/slw_*|*/cb[nxfk]_*|*/coll_*|*/su_*|*qfd_qc*|*/crh_*) IS_HQ=1 ;;
+  *) IS_HQ=0 ;;
+esac
+if [ "$IS_HQ" = 1 ]; then HQ_MARK="$LOCKDIR/hq-waiting.$$"; : > "$HQ_MARK"; trap 'rm -f "$HQ_MARK"' EXIT; fi
+hq_waiting() { local f p; for f in "$LOCKDIR"/hq-waiting.*; do [ -e "$f" ] || continue; p=${f##*.}; if kill -0 "$p" 2>/dev/null; then return 0; fi; rm -f "$f"; done; return 1; }
 ot_s2_take() { # 0 = a host slot is held on fd 9 and the host has the memory now; HOW says which rule let it start
-  local j w n k
+  local j w n k extra=0
+  if [ "$IS_HQ" = 0 ] && hq_waiting; then extra=${OT_STAGE2_LOW_EXTRA_GB:-200}; fi
   j=$(ot-heavy-reconcile --free 2>/dev/null) || return 1
   w=$(python3 -I -c 'import json,sys
 j=json.loads(sys.argv[1])
-if float(j.get("avail_gb") or 0) < float(sys.argv[2]) + float(sys.argv[3]): sys.exit(1)
-print(int(j.get("waiting") or 0))' "$j" "$MEM" "${OT_STAGE2_SLOT_HEADROOM_GB:-64}" 2>/dev/null) || return 1
+if float(j.get("avail_gb") or 0) < float(sys.argv[2]) + float(sys.argv[3]) + float(sys.argv[4]): sys.exit(1)
+print(int(j.get("waiting") or 0))' "$j" "$MEM" "${OT_STAGE2_SLOT_HEADROOM_GB:-64}" "$extra" 2>/dev/null) || return 1
   n=${OT_STAGE2_MAX_PER_HOST:-64}      # 12-09 COORD R33 (admission = memory only, OWNER 12-03): no per-host count limit by default; MemAvailable >= MEM + headroom is the gate
   if [ "$w" != 0 ] && [ "${OT_STAGE2_SLOT:-1}" = 0 ]; then return 1; fi      # (the old one-slot clamp while stage 1 waits is gone: memory decides)
   mkdir -p "$LOCKDIR" 2>/dev/null
   for k in $(seq 0 $((n - 1))); do
     exec 9>"$LOCKDIR/slot.$k.lock" || continue
     if flock -n 9; then
+      [ "$IS_HQ" = 1 ] && rm -f "$HQ_MARK"
       HOW="slot $k of this host"; [ "$w" = 0 ] || HOW="the reserved stage-2 slot of this host (stage 1 has $w memory waiter(s))"
       return 0
     fi
