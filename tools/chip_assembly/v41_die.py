@@ -704,7 +704,7 @@ def run_case(work: Path, timeout: int, mem_gb: int) -> int:
 
 def parse_log(text: str) -> dict[str, Any]:
     out: dict[str, Any] = {"layers": {}}
-    m = re.search(r"GRT-0096\] Final congestion report:(.*?)Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)",
+    m = re.search(r"GRT-0096\] Final congestion report:(.*?)Total\s+(-?\d+)\s+(-?\d+)\s+(-?[\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)",
                   text, re.S)
     if m:
         for line in m.group(1).splitlines():

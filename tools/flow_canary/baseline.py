@@ -54,7 +54,7 @@ MEASURED_BAND_RE = re.compile(r"OT_VCLK_MEASURED_HOLD: FF pin-register mean (-?[
 HOLD_RE = re.compile(r"^OT_HOLD_GATE\s+(PASS|FAIL|INFO)\s+FF\s+wns_ps\s+(-?[0-9.]+)\s+endpoints\s+(\d+)", re.M)
 GATE_RE = re.compile(r"^OT_POSTCTS_GATE\s+(TT|FF)\b.*?\bmean\s+(-?[0-9.]+)\s+bound\s+(-?[0-9.]+).*?\b(PASS|FAIL)\s*$",
                      re.M)
-OVF_RE = re.compile(r"^Total\s+\d+\s+\d+\s+[0-9.]+%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)", re.M)
+OVF_RE = re.compile(r"^Total\s+-?\d+\s+-?\d+\s+-?[0-9.]+%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)", re.M)
 
 
 def jload(p):

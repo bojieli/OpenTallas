@@ -1021,7 +1021,7 @@ def parse_case_log(t):
         r['pa_errors'] = len(re.findall(r'\[ERROR DRT', t))
         mm = re.search(r'#macroNoAp\s*=\s*(\d+)', t)
         r['macro_no_access'] = int(mm.group(1)) if mm else None
-    tot = re.findall(r'^Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+) /\s+(\d+) /\s+(\d+)', t, re.M)
+    tot = re.findall(r'^Total\s+(-?\d+)\s+(-?\d+)\s+(-?[\d.]+)%\s+(\d+) /\s+(\d+) /\s+(\d+)', t, re.M)
     if tot:
         a, b, u, h, v, o = tot[-1]
         r.update(grt_capacity=int(a), grt_demand=int(b), grt_usage_pct=float(u), overflow_h=int(h), overflow_v=int(v),

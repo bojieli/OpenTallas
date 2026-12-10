@@ -891,7 +891,10 @@ def load_rects(path):
     return S
 
 
-def wired_verdict(stats, source, min_frac=0.0, allow_unrouted=False):
+MIN_WIRED_FRAC = 0.5  # default: a routed database has well over half of its nets wired
+
+
+def wired_verdict(stats, source, min_frac=MIN_WIRED_FRAC, allow_unrouted=False):
     """None when the scan may stand, else the reason it must not read as a clean route (odb / def sources only)"""
     if source == "rects" or allow_unrouted:
         return None
@@ -919,7 +922,7 @@ def main(argv):
     ap.add_argument("--die-pads", action="store_true", help="added-layer kits: no signal metal on M8 / M9 inside the die's PG sites and tap pads")
     ap.add_argument("--macro-only", action="store_true", help="only what lies over a hard macro (fleet check, not the record scan)")
     ap.add_argument("--pins-only", action="store_true", help="block pins against every other-net shape and pin only (low memory)")
-    ap.add_argument("--min-wired-frac", type=float, default=0.0, help="exit 3 when fewer than this share of the nets have a wire")
+    ap.add_argument("--min-wired-frac", type=float, default=MIN_WIRED_FRAC, help="exit 3 (FAIL VACUOUS) when fewer than this share of the nets have a wire (default 0.5)")
     ap.add_argument("--fail-exit", action="store_true", help="exit 1 when shorts or macro crossings > 0 (default: 0 = scanned, read the JSON)")
     ap.add_argument("--allow-unrouted", action="store_true", help="scan a database with 0 wired nets (power grid only); recorded")
     a = ap.parse_args(argv)
@@ -971,6 +974,7 @@ def main(argv):
                                         "cell_insts", "cell_pin_shapes", "unknown_vias") if k in stats}
     print("ODB_SHORT_SCAN LOADED %s %s" % (name, json.dumps(loaded)), flush=True)
     if unrouted:
+        print("ODB_SHORT_SCAN FAIL VACUOUS %s: %s; the shorts count above is NOT a result" % (name, unrouted), flush=True)
         print("ODB_SHORT_SCAN UNROUTED %s: %s; the shorts count above is NOT a result" % (name, unrouted), flush=True)
         return 3
     if stats.get("unknown_vias"):

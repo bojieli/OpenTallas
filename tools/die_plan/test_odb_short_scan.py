@@ -203,6 +203,9 @@ def test_detailed_route_ends_before_neardrc_when_nets_are_fixed():
 def test_unrouted_database_is_never_a_clean_scan():
     assert O.wired_verdict(dict(nets=1468679, wired=0), "odb").startswith("0 of 1468679 nets are wired")
     assert O.wired_verdict(dict(nets=10, wired=10), "odb") is None
+    assert O.wired_verdict(dict(nets=1468679, wired=300000), "odb").startswith("300000 of 1468679 nets are wired, under")
+    assert O.wired_verdict(dict(nets=10, wired=5), "odb") is None and O.wired_verdict(dict(nets=10, wired=4), "odb") is not None
+    assert O.MIN_WIRED_FRAC == 0.5
     assert O.wired_verdict(dict(nets=10, wired=4), "def", min_frac=0.5) == "4 of 10 nets are wired, under --min-wired-frac 0.5"
     assert O.wired_verdict(dict(nets=10, wired=0), "odb", allow_unrouted=True) is None
     assert O.wired_verdict({}, "rects") is None and O.wired_verdict(dict(nets=0, wired=0), "odb") is None

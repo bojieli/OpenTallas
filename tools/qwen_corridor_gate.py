@@ -668,12 +668,12 @@ def parse_logs(work: Path):
     grt = next((v for k, v in logs.items() if k.startswith('5_1_grt')), '')
     drt = next((v for k, v in logs.items() if k.startswith('5_2_route')), '')
     out = {}
-    tot = re.findall(r'Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)', grt)
+    tot = re.findall(r'Total\s+(-?\d+)\s+(-?\d+)\s+(-?[\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)', grt)
     if tot:
         out['grt_final_total'] = dict(resource=int(tot[-1][0]), demand=int(tot[-1][1]), usage_pct=float(tot[-1][2]),
                                       overflow=int(tot[-1][5]))
         out['grt_first_total'] = dict(usage_pct=float(tot[0][2]), overflow=int(tot[0][5]))
-    lay = re.findall(r'^(M\d)\s+(Horizontal|Vertical)\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)', grt, re.M)
+    lay = re.findall(r'^(M\d)\s+(Horizontal|Vertical)\s+(-?\d+)\s+(-?\d+)\s+(-?[\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)', grt, re.M)
     if lay:
         last = {}
         for l in lay:

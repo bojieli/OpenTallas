@@ -121,7 +121,7 @@ puts OT_DONE
 def overflow(log):
     """[H, V, total] of the GRT 'Total' usage line (None when absent)"""
     for ln in Path(log).read_text(errors="replace").splitlines()[::-1]:
-        m = re.match(r"^Total\s+\d+\s+\d+\s+[\d.]+%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)", ln)
+        m = re.match(r"^Total\s+-?\d+\s+-?\d+\s+-?[\d.]+%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)", ln)
         if m:
             return [int(m.group(i)) for i in (1, 2, 3)]
     return None

@@ -24,7 +24,7 @@ def parse_log(text):
     if match:
         result['pin_access'] = match[1]
     result['pin_access_errors'] = re.findall(r'^\[ERROR DRT-0073\] (.+)$', text, re.M)
-    totals = re.findall(r'^Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+) /\s+(\d+) /\s+(\d+)', text, re.M)
+    totals = re.findall(r'^Total\s+(-?\d+)\s+(-?\d+)\s+(-?[\d.]+)%\s+(\d+) /\s+(\d+) /\s+(\d+)', text, re.M)
     if totals:
         capacity, demand, usage, h, v, overflow = totals[-1]
         result['global_route'] = dict(capacity=int(capacity), demand=int(demand), usage_percent=float(usage),

@@ -151,7 +151,7 @@ def record(work: Path) -> dict[str, Any]:
                           "failing_segments": sum(1 for x in seg if x[0] < 0),
                           "worst_hold_slack_ps": min((x[1] for x in seg), default=None)})
         start += g["chains"]
-    m = re.search(r"GRT-0096\] Final congestion report:.*?Total\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)",
+    m = re.search(r"GRT-0096\] Final congestion report:.*?Total\s+(-?\d+)\s+(-?\d+)\s+(-?[\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)",
                   log, re.S)
     buf = re.findall(r"Inserted (\d+) buffers", log)
     rec = {"schema": "opentallas.v41.die_corridor.v1", **man, "groups": per_group,

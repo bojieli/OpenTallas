@@ -196,7 +196,7 @@ def probe_kit(rundir, design, base):
             if hits:
                 m["drc_running"] = int(hits[-1])
     for fn in sorted(glob.glob(os.path.join(logs, "5_1_grt*log")), key=_mtime, reverse=True):
-        hits = re.findall(r"^Total\s+\d+\s+\d+\s+[\d.]+%\s+\d+\s*/\s*\d+\s*/\s*(\d+)", _tail(fn, 1 << 18), re.M)
+        hits = re.findall(r"^Total\s+-?\d+\s+-?\d+\s+-?[\d.]+%\s+\d+\s*/\s*\d+\s*/\s*(\d+)", _tail(fn, 1 << 18), re.M)
         if hits:
             m["grt_overflow"] = int(hits[-1])
             break
