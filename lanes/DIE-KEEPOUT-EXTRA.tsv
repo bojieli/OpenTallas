@@ -39,3 +39,4 @@ S81	ot_s81sl_leaf__t16	no die-bay pre-check (S81-WIDEN-BIND launched it without 
 S81	ot_s81sl_leaf__t28	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
 S81	ot_s81sl_leaf__t31	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
 S81	ot_s81sl_leaf__t34	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
+S81	ot_s81sl_leaf__t35	no die-bay pre-check (S81-WIDEN-BIND launched it without one, built from DIE-S81-KV's patched re-site tool; COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
