@@ -61,6 +61,11 @@ proc acl_leaf_drv {net} {
       foreach i2 [$i getITerms] { if {[$i2 isInputSignal] && [$i2 getSigType] eq "SIGNAL"} { set pn [$i2 getNet]; if {$pn ne "NULL"} { set r [list $i [$i getMaster] $pn [[$i2 getMTerm] getName] [$it getMTerm]] }; break } }
     }
     break } }
+  # Clone only from a parent with a usable native pin. An earlier ECO leaf can still
+  # accept direct sinks, but a synthetic-only parent cannot anchor a new branch.
+  if {[llength $r] && [lindex [acl_nearest_pin [lindex $r 2] 0 0] 0] == 1e30} {
+    set r {}
+  }
   dict set ::acl_leafdrv $key $r
   return $r
 }
