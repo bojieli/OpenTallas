@@ -20,14 +20,23 @@ proc inv {m} {return INVx3}
 proc din {m} {return D}
 set INSTS {}
 proc blk {m args} {global INSTS; return $INSTS}
-proc tapproc {name m args} {if {$m eq "getName"} {return $name}; return {}}
+proc tapproc {name m args} {
+  global NET
+  if {$m eq "getName"} {return $name}
+  set pins {}
+  if {$m eq "getITerms"} {
+    foreach k [array names NET] {if {$NET($k) eq $name} {lappend pins ck$k}}
+  }
+  return $pins
+}
+proc clock_input {m} {return INPUT}
 foreach n {tA tB} {proc $n {m args} "tapproc $n \$m"}
 # a relay: clock pin ck<k>, output pin q<k> on net n<k> (loads listed in LOAD(n<k>)), data pin d<k>
 proc mk {k name x tap} {
   global NET LOC INSTS
   set LOC($k) $x; set NET($k) $tap; lappend INSTS i$k
   proc i$k {m args} "global LOC; switch \$m {getName {return {$name}} getLocation {return \[list \$LOC($k) 0\]} getMaster {return dff} findITerm {return ck$k} getITerms {return {q$k}}}"
-  proc ck$k {m args} "global NET; switch \$m {getNet {return \$NET($k)} disconnect {set NET($k) NULL} connect {set NET($k) \[lindex \$args 0\]}}"
+  proc ck$k {m args} "global NET; switch \$m {getNet {return \$NET($k)} getMTerm {return clock_input} getInst {return i$k} disconnect {set NET($k) NULL} connect {set NET($k) \[lindex \$args 0\]}}"
   proc q$k {m args} "switch \$m {isOutputSignal {return 1} getNet {return n$k} default {return 0}}"
   proc d$k {m args} "switch \$m {isInputSignal {return 1} getInst {return i$k} getMTerm {return din} default {return 0}}"
   proc n$k {m args} "global LOAD; switch \$m {getName {return n$k} getITerms {return \[expr {\[info exists LOAD($k)\] ? \$LOAD($k) : {}}\]}}"
@@ -45,14 +54,19 @@ set LOAD(4) d5
 '''
 
 
-def run(env=''):
+def run(env='', failure=None):
     if not shutil.which('tclsh'):
         pytest.skip('tclsh unavailable')
-    script = (MOCK + env + f'\nproc wrap {{}} {{ global ct_taps; source {{{HOOK}}} }}\n'
+    clock_taps = (HERE / 'clock_taps.tcl').read_text()
+    span = clock_taps[clock_taps.index('proc ct_span_fits'):clock_taps.index('# CT_SPAN_END')]
+    script = (MOCK + span + env + f'\nproc wrap {{}} {{ global ct_taps; source {{{HOOK}}} }}\n'
               + 'if {[catch wrap msg]} {puts stderr $msg; exit 1}\n'
               + 'foreach k [lsort -integer [array names NET]] {puts "NET $k $NET($k)"}\n')
     r = subprocess.run(['tclsh'], input=script, text=True, capture_output=True)
-    assert r.returncode == 0, r.stderr
+    if failure:
+        assert r.returncode != 0 and failure in r.stderr, r.stderr
+    else:
+        assert r.returncode == 0, r.stderr
     return r.stdout, dict(x.split()[1:] for x in r.stdout.splitlines() if x.startswith('NET '))
 
 
@@ -87,3 +101,39 @@ def test_default_on_for_s81_with_explicit_override():
     assert f({'clock': {'tap_relay_cohort': False}}, 's81') is False     # per-kit opt-out
     assert f({}, 's81_head') is False and f({}, 'qwen_compute') is False and f({}, None) is False
     assert f({'clock': {'tap_relay_cohort': True}}, 'qwen_compute') is True
+
+
+BK_SEL_T91 = r'''
+set INSTS {}
+array unset NET
+array unset LOAD
+set ct_taps {{clk_t90 tA 0 0} {clk_t91 tB 100 0}}
+set ct_cap 1000
+for {set i 10} {$i <= 17} {incr i} {
+    mk $i "u_bound.u_rrl_$i/q\$_DFF_P_" $i [expr {$i==17 ? "tB" : "tA"}]
+    if {$i < 17} {set LOAD($i) d[expr {$i+1}]}
+}
+for {set i 100} {$i < 1099} {incr i} { mk $i "u_other$i" 18 tB }
+'''
+
+
+def test_bk_sel_t91_1007_sink_regression_moves_the_complete_cohort_to_a_legal_tap():
+    out, nets = run(BK_SEL_T91)
+    assert {nets[str(i)] for i in range(10, 18)} == {'tA'}
+    assert list(nets.values()).count('tB') == 999
+    assert 'clock pins moved 1' in out
+    assert 'UNPLACED_COHORT' not in out
+
+
+def test_full_taps_leave_the_whole_bk_sel_t91_cohort_unchanged_and_gate_can_fail_closed():
+    full = BK_SEL_T91 + 'for {set i 1100} {$i < 2093} {incr i} {mk $i "u_source$i" 19 tA}\n'
+    out, nets = run(full)
+    assert [nets[str(i)] for i in range(10, 18)] == ['tA'] * 7 + ['tB']
+    assert 'UNPLACED_COHORT' in out and 'clock pins moved 0' in out
+    run(full+'set ::env(OT_TAP_RELAY_COHORT_STRICT) 1\n', failure='1 complete cohorts')
+
+
+def test_bk_sel_t91_source_tap_must_also_fit_full_cohort_span():
+    out, nets = run(BK_SEL_T91 + 'set ct_span 5\n')
+    assert [nets[str(i)] for i in range(10, 18)] == ['tA'] * 7 + ['tB']
+    assert 'UNPLACED_COHORT' in out
