@@ -1,0 +1,9 @@
+# S81 bk_sel__t2 C and Q supply contact review, 2026-12-10
+
+I opened the native Q and C contact plots. The four MX Q macros each have direct M6 extensions from their VDD east edge and VSS west edge to existing same-net parent stripes. The closest signed child M6 clearance is 108 nm at VDD and 84 nm at VSS. The detailed Q abstract preserves each 451-piece supply pin and replaces the blanket M6/M7 obstruction with signed native metal. The exact signed child ODB `ac34039bf1b1` has one component per supply with every power pin piece connected in the stock native check `oth-ubuntu-1672010-1796912704`.
+
+The C contacts use the reviewed detailed macro and existing parent M7 pillars. The VDD and VSS M6 extensions have 1585 and 1137 nm clearance to nearby child M6 detail. The single V6 cuts remain entirely on the corresponding 288 nm parent pillars. The native donor V67 has a 288×288 nm M6 landing and a 288×32 nm V6 cut and M7 landing. Native donor V56 has one 24×288 nm cut, fully landed on the M5 pin through the 120 nm M5 via metal. The M6 tip at the M5 end aligns with the V5 cut edge.
+
+The isolated stack13 deck retained all 32 Q baseline markers and added zero markers after replacing both-column V56s (`oth-ubuntu-1950443-1796913483`). The original C jogs produced two V5 enclosure and six V6 spacing markers. The final C two-window comparison retained the empty baseline with zero markers (`oth-ubuntu-2197477-1796914237`).
+
+The combined geometry checkpoint and both opened plots are on `epyc7:/srv/opentallas-scratch2/claude/LAYERS2/bksel-q-pg-1210/`. The body is `detail-c-q-all-single-pg.odb` (`de889db5cf98bfe99ff6e79706a4d20496b4047f2c8ef43bb88865dd4d9d9ad7`, native apply `oth-ubuntu-4163401-1796914240`). Plots are `bksel-q-edge-single-native-review.png` and `bksel-c-all-single-native-review.png`. Whole-candidate PG proof and route release remain with the coordinator.
