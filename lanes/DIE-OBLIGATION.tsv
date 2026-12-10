@@ -62,3 +62,9 @@ S81	ot_s81sl_leaf__t60	die-bay read-back FAIL (windows 28, pinface 86.34); 29 (D
 S81	ot_s81sl_leaf__t65	die-bay read-back FAIL (windows 27, pinface 82.70); 27 (DIE-S81-KV 12-10); mark only
 S81	ot_s81sl_leaf__t68	die-bay read-back FAIL (windows 22, pinface 98.97); 20 (DIE-S81-KV 12-10); mark only
 S81	ot_s81sl_leaf__t71	die-bay read-back FAIL (windows 19, pinface 152.31); 19 (DIE-S81-KV 12-10); mark only
+
+S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	PIN-MOVED die-side, plan event pending (DIE-S81-KV: plan taps changed after the DB)
+S81	ot_s81sl_leaf__t37	PIN-MOVED die-side, plan event pending (DIE-S81-KV: plan taps changed after the DB)
+S81	ot_s81sl_leaf__t56	PIN-MOVED die-side, plan event pending (DIE-S81-KV: probable)
+S81	ot_s81sl_leaf__t11	PIN-MOVED die-side, plan event pending (DIE-S81-KV: probable)
+S81	ot_s81sl_leaf__t26	PIN-MOVED die-side, plan event pending (DIE-S81-KV: probable)
