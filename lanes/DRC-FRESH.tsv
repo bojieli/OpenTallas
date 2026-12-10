@@ -1,0 +1,2 @@
+# die unit text : fresh bare check_drc count that replaces the route-step count in the router_drc mark (COORD 12-09)
+HEAD	hd_lep0N	fresh bare check_drc 1,486 markers (same-net 1,276, between nets 210); route-step count was 49; the 210 different-net markers wait for PLACE-HEAD / HEAD-FIX cross-check (COORD 12-09)
