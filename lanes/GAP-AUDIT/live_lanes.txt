@@ -1,5 +1,4 @@
 # generated from lanes/LIVE-LANES.tsv (status live, post under 3 h old) before each gap_run; do not edit
-ALL
 ATTEND
 AUTO-CLOSE
 AUTO-CLOSE2
@@ -34,6 +33,7 @@ PLACE-HEAD
 PLACE-KV
 PLACE-S81-LEAF
 PLACE-S81-SVC
+PLATEAU-ACT
 PRECHECK-1119
 PROGRESS-WATCH
 QC
