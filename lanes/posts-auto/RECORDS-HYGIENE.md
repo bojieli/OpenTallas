@@ -38,3 +38,4 @@
 - 2026-12-09 07:37 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-1253312 on tolerant-swine: rc=0 after 35 s, ended 07:37:48, log /srv/opentallas-scratch2/claude/RECORDS-HYGIENE/push123.out, cmd: ot-push-main 
 - 2026-12-09 10:02 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-1696798 on tolerant-swine: rc=0 after 32 s, ended 10:02:46, log /srv/opentallas-scratch2/claude/RECORDS-HYGIENE/push133.out, cmd: ot-push-main 
 - 2026-12-09 16:26 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-2122432 on tolerant-swine: rc=0 after 31 s, ended 16:26:08, log /srv/opentallas-scratch2/claude/RECORDS-HYGIENE/push171.out, cmd: ot-push-main 
+- 2026-12-09 17:58 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-3664277 on tolerant-swine: rc=0 after 37 s, ended 17:58:25, log /srv/opentallas-scratch2/claude/RECORDS-HYGIENE/push204.out, cmd: ot-push-main 
