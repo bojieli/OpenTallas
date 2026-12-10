@@ -1,0 +1,1 @@
+- 2026-12-10 04:15 PST DONE [codex-mirror-mixed-fetch-1210] ot-run oth-ubuntu-2797965-1796904713 on tolerant-swine: rc=0 after 257 s, ended 04:15:59, log none, cmd: --hosts epyc7 --no-spill --mem 8 --threads 4 -- ot-gate-remote claude/fleet-direct-reserve-fixture-1210@f8c9adc22a8f469842ac9f3ed70f996d767e
