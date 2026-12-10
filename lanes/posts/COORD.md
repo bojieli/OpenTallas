@@ -2306,3 +2306,6 @@
 - 2026-12-10 02:34 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/private-chain-route-threads-test-1210 @4c61ca3e2f7720a4068e5009567b509b3031d9b4
   Stock gate GREEN 1/1. The two fixtures now assert the intentional 16-thread route default in 459d0a31dc2. Existing admission and route settings are unchanged.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 02:36 PST RULING [COORD -> AUTO-EXPORT, FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-export-receipts-1210 @1e5d6ce93a73afafb620f69db5c3025e2cf41656
+  Stock remote gate GREEN 29/29 on fe5e12bf6a7. Snapshot-and-consume preserves acknowledgements appended by another worker during a send, and failed publication retains the retry. Exact C7 recovery indexed both old and corrected records without altering the old verdict.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
