@@ -117483,3 +117483,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-10 13:26 PST DIED [HEAD-FIX] ot-run oth-ubuntu-3141732-1796936635 on renewed-glider: rc=1 after 1341 s, ended 21:26:11, log /srv/opentallas-scratch2/claude/HEAD-FIX/g2_turn6b9/truth.log, cmd: --die --mem 110 --threads 8 --dir /srv/opentallas-scratch2/claude/HEAD-FIX/g2_turn6b9 --hosts epyc9 --no-spill -- python3 -I /srv/opentallas | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./truth.log: DRC_TRUTH markers 41 class_a 24 class_b 0 real 1 odb 6b93942ee8e7 | evidence=./truth.log: ot-run: epyc9 admits 175 GB (avail 343, reserve 0, fresh 0, peak 481.3, headroom 0, waiters 1/66 GB, oldest 66.1 h) load 140/96 running 82 disk 3342 GB ./truth.log: ot-run: -> epyc9 ./truth.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/opentallas-scratch2/claude/rt/2a1630cb
