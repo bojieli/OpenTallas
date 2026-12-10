@@ -178,3 +178,17 @@ def test_ot6_drt_top_wrongway():
     r = (HERE / "regress_drt_top_wrongway.sh").read_text()
     for m in ("SYN abort DRT-0255", "SYN violations 0", "M2-M9", "DRT-9180"):
         assert m in r
+
+def test_ot7_widens_congestion_report_totals():
+    patch_name = "81-grt-congestion-report-totals.patch"
+    assert series("series_ot7") == series("series_ot6") + [patch_name]
+
+    patch = HERE / patch_name
+    assert patch_files(patch)[0] == ["src/grt/src/GlobalRouter.cpp"]
+    widened = {line.removeprefix("+  int64_t ").removesuffix(" = 0;")
+               for line in patch.read_text().splitlines()
+               if line.startswith("+  int64_t ")}
+    assert widened == {
+        "total_resource", "total_demand", "total_overflow",
+        "total_h_overflow", "total_v_overflow",
+    }
