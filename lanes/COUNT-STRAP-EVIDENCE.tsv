@@ -7,6 +7,7 @@ epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave
 epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002r_1205/items/tt_ctlm/gen/tt_ctlm	VERIFIED	a0503905cf7b23885fda51b5b83ddde1d41810a5cf91176f1516d0fb8d088f2d		2026-12-09
 epyc7:/srv/opentallas-scratch3/claude/PG-AUDIT/rebuild-qc/kits/cbn_q00__cld7bf7197/gen/cbn_q00__cld7bf7197	VERIFIED	86cbd9964ea96de7162d347ae7e73d05c80cb863ef68ad9637387e39c9915a90		2026-12-09
 epyc7:/srv/opentallas-scratch3/claude/PG-AUDIT/rebuild-qc/kits/cbn_q01__cldd6ea846/gen/cbn_q01__cldd6ea846	VERIFIED	86cbd9964ea96de7162d347ae7e73d05c80cb863ef68ad9637387e39c9915a90		2026-12-09
+epyc8:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_st_a_v1__clb036e152-route-outgoing-giraffe-2935602-1796831161	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-09
 epyc8:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_st_a_v1__clfc5867a6__pvdf8e5ca4-route-outgoing-giraffe-2966107-1796831174	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-09
 epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/ATTEND/cbx_q10__cl89936551_h_1207134721/gen/cbx_q10__cl89936551_h	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-09
 epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_mesh_e_r2/hd_mesh_e	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-09
