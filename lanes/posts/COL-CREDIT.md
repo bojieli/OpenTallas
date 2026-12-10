@@ -335,3 +335,4 @@ Larger-die criterion: met by none. Stage-1 flat records in tally 12:00: h10_r1 1
 12-10 08:12 COL-CREDIT KIT-FAILED(final) pf_pve0486b40: 08:06 col_h9_r2__t1__clce45cab5__pve0486b40 SPEC-FAIL bind on rt/current)
 12-10 08:13 COL-CREDIT KIT-FAILED(final) pf_pvef55eb84: 08:07 col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84 SPEC-FAIL bind on rt/current)
 12-10 08:39 COL-CREDIT DRIVER-FAILED rc=4 unit= log=/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/h9r1rep/wf_pv11b73b67.log ::  08:39 col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67 PRL-FAIL hook file or config line missing; route not started 
+12-10 08:45 COL-CREDIT KIT-FAILED(final) wf_pv11b73b67: 08:39 col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67 PRL-FAIL hook file or config line missing; route not started
