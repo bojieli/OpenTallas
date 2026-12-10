@@ -62,3 +62,14 @@ def test_strap_only_hits_are_a_separate_class_and_still_fail():
     assert len(die_bays.judge(spots, kinds, shapes)) == 3
     assert die_bays.via_columns(spot, [])
     assert not die_bays.via_columns(spot, [(0, 100, 1620, 200)])
+
+
+def test_strap_only_via_clear_passes_but_signal_and_blocked_straps_fail():
+    spots = [(0, 0, 1620, 270), (3000, 0, 4620, 270), (6000, 0, 7620, 270), (9000, 0, 10620, 270)]
+    shapes = [("pg", "M5", (100, -500, 200, 900)),                       # narrow strap: via columns fit -> relaxed pass
+              ("wire", "M5", (3100, 0, 3124, 900)),                      # signal -> fail
+              ("pg", "M7", (6100, -500, 7500, 900))]                     # wide strap, no via path -> fail
+    kinds = ["die_clock"] * 4
+    bad = die_bays.judge(spots, kinds, shapes)
+    assert set(bad) == {0, 1, 2}
+    assert set(die_bays.relaxed_bad(spots, kinds, shapes, bad)) == {1, 2}

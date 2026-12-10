@@ -154,7 +154,15 @@ def classify(bays, kinds, shapes):
         near = {r for i in range(a // BIN, (c - 1) // BIN + 1) for j in range(b // BIN, (d - 1) // BIN + 1) for r in grid.get((i, j), ())}
         if via_columns(bays[k], near):
             clear.add(k)
+    classify.last = dict(sig=sig, clear=clear, blocked=pg - clear)
     return dict(signal_or_cell=len(sig), strap_only_via_clear=len(clear), strap_only_via_blocked=len(pg - clear))
+
+
+def relaxed_bad(bays, kinds, shapes, bad):
+    """OWNER 12-09 (HEAD strap-over-spot relaxation): a clock spot whose only content is PG strap(s) with the die via path clear
+    (two via columns fit between the straps) is not a failure.  Signal wire, cells, and straps leaving no via path still fail."""
+    classify(bays, kinds, shapes)
+    return {k: v for k, v in bad.items() if k not in classify.last["clear"]}
 
 
 def read_tsv(path, dbu=1000):
@@ -191,10 +199,11 @@ def check(env=os.environ):
     bays = read_tsv(env["BAYS_TSV"], block.getDbUnitsPerMicron())
     kinds = [(ln.split("\t") + [""] * 6)[5] for ln in Path(env["BAYS_TSV"]).read_text().split("\n")[1:] if ln.strip()]
     shapes = list(db_shapes(odb, block))
-    bad = judge(bays, kinds, shapes)
+    bad_strict = judge(bays, kinds, shapes)
+    bad = bad_strict if env.get("BAYS_STRICT") == "1" else relaxed_bad(bays, kinds, shapes, bad_strict)    # OWNER 12-09 strap-over-spot relaxation; BAYS_STRICT=1 = old rule
     out = dict(schema="opentallas.die_bays_check.v1", odb=env["BAYS_ODB"], bays=len(bays), bays_with_metal=len(bad),
                die_clock_spots=kinds.count("die_clock"), hit_classes=classify(bays, kinds, shapes), die_clock_spots_with_metal=sum(kinds[k] == "die_clock" for k in bad),
-               verdict="PASS" if bays and not bad else "FAIL",
+               verdict="PASS" if bays and not bad else "FAIL", rule=("strict" if env.get("BAYS_STRICT") == "1" else "strap_only_via_clear_allowed"), bays_with_anything=len(bad_strict),
                examples=[dict(bay=list(bays[k]), kind=v[0], layer=v[1]) for k, v in sorted(bad.items())[:20]])
     if env.get("BAYS_OUT"):
         Path(env["BAYS_OUT"]).write_text(json.dumps(out, indent=1) + "\n")
