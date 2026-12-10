@@ -515,3 +515,4 @@
 2026-12-10 06:52 run 1210065204-b202049d	S81	col_h9_r1__t1__cl49d7a23e__pva7e46565	stage1 no signed no	stage1 yes signed no	new record / database e138c410dead
 2026-12-10 07:11 run 1210071114-5d470054	S81	col_h9_r0_p5__t1__pvbca8d846	stage1 no signed no	stage1 yes signed no	new record / database 8b57bd0e8972
 2026-12-10 07:11 run 1210071114-5d470054	S81	col_h9_r2__t1__clce45cab5__pvf57acd2b	stage1 no signed no	stage1 yes signed no	new record / database c4d4300a8a59
+2026-12-10 07:40 run 1210074052-fc3278ab	S81	ot_s81sl_leaf__t15	stage1 yes signed no	stage1 no signed no	NATIVE-PAD-INTRUSION: S81 ot_s81sl_leaf__t15 exact retained ODB b583ec20ac154b83a869ff3cd1dbf0d546c5f6135ed77e68f8762aa0cc0532fc. Current native DRT0/short0/PG PASS record is Stage1, with plain-M8 pad mode report. Current real pad scan foun
