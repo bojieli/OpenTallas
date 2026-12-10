@@ -157,12 +157,12 @@ def gated(spec, goal, out=None, res=None):
     """True when this private run must wait for the exact viewed placement review before it continues to GOAL"""
     if not (applies(spec) and goal in ROUTING_GOALS):
         return False
+    if requires_viewed_review(spec.get("die")):
+        return True
     if probe_exempt(spec, goal):
         if out is not None and res is not None:
             probe_receipt(out, res, goal)
         return False
-    if requires_viewed_review(spec.get("die")):
-        return True
     if review_advisory(spec):
         req = (res or {}).get("visual_request") or {}
         if out is not None and req and route_fatal(Path(out), req):
