@@ -114716,3 +114716,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-10 20:25 PST NNFD-CLOSED [DIE-S81-KV] per COORD: MDRC deck used the wrong core build; counted ax_8b35d3feaf is clean; no ECO, no view swap, no waiver. Scratch odb copies (own temp) removed.
