@@ -115361,3 +115361,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-10 00:28 PST DIED [DIE-S1-OTHERS] ot-run oth-ubuntu-2554125-1796891170 on loved-redfish: rc=1 after 138 s, ended 08:28:25, log /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/hot259.otrun.log, cmd: --mem 120 --threads 4 --priority die --no-spill --hosts epyc13 --dir /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/cnt/hot259 -- bash /srv/o | class=NO-PATTERN cause=rc 1 after 138 s; the log holds only ot-run lines (the command wrote its output to its own files)
