@@ -36,6 +36,35 @@ namespace eval ::s2s {
     }
     error "S2S_NO_WIRE_RC no setRC file"
   }
+  # Setup repair writes an ODB before sign-off connects supplies in its own reader.
+  # Bind missing supplies on new or resized cells before writing that ODB.
+  proc bind_changed_supplies {block inst} {
+    set count 0
+    foreach terminal [$inst getITerms] {
+      set master_term [$terminal getMTerm]
+      set role [$master_term getSigType]
+      if {$role ni {POWER GROUND}} continue
+      set net [$terminal getNet]
+      if {$net ne "NULL" && $net ne ""} {
+        if {[$net getSigType] ne $role} {
+          error "S2S_SUPPLY_TYPE [$inst getName]/[$master_term getName] has [$net getSigType], needs $role"
+        }
+        continue
+      }
+      # The setup ECO supports the standard single-rail kit; do not infer a
+      # power domain for an unbound resizer clone in a multi-rail design.
+      set candidates {}
+      foreach candidate [$block getNets] {
+        if {[$candidate getSigType] eq $role} { lappend candidates $candidate }
+      }
+      if {[llength $candidates] != 1} {
+        error "S2S_SUPPLY_AMBIGUOUS [$inst getName]/[$master_term getName]: [llength $candidates] $role nets"
+      }
+      $terminal connect [lindex $candidates 0]
+      incr count
+    }
+    return $count
+  }
   proc snapshot {} {
     set d [dict create]
     foreach i [[ord::get_db_block] getInsts] {
@@ -153,6 +182,7 @@ set rep [open $::env(RESULTS_DIR)/setup_repair.tsv w]
 puts $rep "inst\tchange\tmaster_before\tmaster_after\tvt_before\tvt_after"
 set n_vt 0
 set n_new 0; set n_sized 0; set n_moved 0; set k 0
+set supply_pins 0
 dict for {name v} $after {
   lassign $v m x y
   set ch ""
@@ -162,6 +192,7 @@ dict for {name v} $after {
     if {$mb ne $m} { set ch SIZED; incr n_sized } elseif {$xb != $x || $yb != $y} { set ch MOVED; incr n_moved } else { continue }
   }
   set i [$blk findInst $name]
+  if {$ch in {NEW SIZED}} { incr supply_pins [::s2s::bind_changed_supplies $blk $i] }
   puts $out "setup\t$k\t$name\t[expr {double($x) / $dbu}]\t[expr {double($y) / $dbu}]\t[$i getOrient]"; incr k
   set vb [::s2s::vt_of $mb]; set va [::s2s::vt_of $m]
   if {$ch eq "SIZED" && $vb ne $va} { incr n_vt }
@@ -169,4 +200,5 @@ dict for {name v} $after {
 }
 dict for {name v} $before { if {![dict exists $after $name]} { puts $rep "$name\tREMOVED\t[lindex $v 0]\t-\t[::s2s::vt_of [lindex $v 0]]\t-"} }
 close $out; close $rep
+puts "OT_SETUPREP supply pins connected on new or resized cells: $supply_pins"
 puts "OT_HEI inserted $n_new new, $n_sized resized, $n_moved moved cells by setup repair ($n_vt of them changed VT), removed $removed filler cells (setup_repair_insert)"
