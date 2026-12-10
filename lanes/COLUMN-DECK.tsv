@@ -29,3 +29,4 @@ f529e3a4c4b07e9552ca575e77385d6ff49408417c7ac49c0e3d96af36930f57	PASS	MDRC-CORES
 
 00a6aa099ba72cbd44b7df5c3be08fd135de740579c8fcb3cd7c7b9e2e72710d	PASS	MDRC-CORES 12-09 landing only (pvb38a9d6ceco; view-matched core builds, ROM masters excluded, rstg/cfifo not checked, cfg7_seq_bfp build unverified; merged DRC deck not run): 0 wrong-net, 0 open pins of 24740
 d04d72d950cd2b9167db7a2ed959a48a309d9e4fd44e363e5a7156c70fc097cd	FAIL	MDRC-CORES 12-09 full merged deck (pv387d6579, original db, PRL-routed; view-matched cores, ROM masters excluded, rstg checked, bfp build unverified): 27 gating markers (V4.S.1-2-3 21, V4.M5.AUX.2 3, M4.W.3 3; M4.S.5/M5.S.5 0) + 1 open pin u_u_bn5 d_r1[11]; 0 wrong-net. Supersedes the earlier OPEN row
+
