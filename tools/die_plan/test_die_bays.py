@@ -410,3 +410,24 @@ def test_spot_count_gate_fails_on_list_confusion(tmp_path):
     assert B.spot_count_gate([], str(lst))[3] is False                       # empty db / no spots
     assert B.spot_count_gate(["die_clock"] * 3)[3] is False                  # nothing expected is not a pass
     assert B.spot_count_gate(["die_clock"] * 3, expected=3)[3] is True
+
+
+def test_decide_labels_vacuous_and_count_mismatch():
+    ok = (3, 3, "abc", True)
+    assert B.decide(3, 10, 5, ok, 0) == ("PASS", "")
+    assert B.decide(0, 10, 5, ok, 0) == ("FAIL", "VACUOUS")              # no bays
+    assert B.decide(3, 0, 5, ok, 0) == ("FAIL", "VACUOUS")               # empty db: no shapes
+    assert B.decide(3, 10, 0, ok, 0) == ("FAIL", "VACUOUS")              # no cells
+    assert B.decide(3, 10, 5, (199, 163, "abc", False), 0) == ("FAIL", "COUNT-MISMATCH")
+    assert B.decide(3, 10, 5, ok, 2) == ("FAIL", "METAL")                # known wire on a spot
+
+
+def test_strap_only_spot_strict_fails_relaxed_passes_wire_fails_both():
+    spot = (0, 0, 1000, 400)
+    kinds = ["die_clock"]
+    strap = ("pg", "M5", (0, 0, 100, 400))                   # one strap at the edge: two 162 nm via columns still fit
+    strict = B.judge([spot], kinds, [strap])
+    assert strict and B.relaxed_bad([spot], kinds, [strap], strict) == {}
+    wire = ("wire", "M3", (400, 100, 500, 120))
+    bad = B.judge([spot], kinds, [wire])
+    assert bad and B.relaxed_bad([spot], kinds, [wire], bad) == bad
