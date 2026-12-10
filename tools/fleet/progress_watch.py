@@ -42,6 +42,7 @@ TICK_DEAD_MIN = 20          # FLOW-OPS-1000: no TICK-TIMES line for this long = 
 DEDUP_MIN = 60
 ACTIVE_LOOKBACK_H = 24
 PARKED_DEFAULT = ("hbm",)
+TALLY_DIES = {"S81": "s81", "HEAD": "s81_head", "QC": "qwen_compute", "KV": "qwen_kvsys", "HBM": "hbm"}
 STAGE_ORDER = ["kit_rtl", "kit_topology", "pipeline", "prelint", "gen_lint", "gen", "unit", "place", "geom", "grt", "route", "post_cts", "sta", "signoff"]
 LINE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) \w+ AUTOPILOT: (.*)$")
 TSV_COLS = ["time", "die", "class", "state", "posted", "text"]
@@ -357,6 +358,27 @@ def detect(events, now, state=None, parked=PARKED_DEFAULT):
     return out
 
 
+
+def completed_stage1_units(coord):
+    """Exact stage-1 units credited outside the wave, including accepted legacy records."""
+    completed = set()
+    try:
+        with (coord / "lanes" / "STAGE1-TALLY.tsv").open(newline="") as f:
+            rows = csv.DictReader((line for line in f if not line.startswith("#")), delimiter="\t")
+            completed.update((TALLY_DIES[row["die"]], row["unit"]) for row in rows
+                             if row.get("stage1") == "yes" and row.get("die") in TALLY_DIES and row.get("unit"))
+    except OSError:
+        pass
+    try:
+        with (coord / "autopilot" / "OWNERS-CREDITED.tsv").open(newline="") as f:
+            for row in csv.reader(f, delimiter="\t"):
+                if len(row) >= 3 and row[0] in TALLY_DIES.values() and row[1] and row[2]:
+                    completed.add((row[0], row[1]))
+    except OSError:
+        pass
+    return completed
+
+
 def load_state(coord):
     ap = Path(coord) / "autopilot"
     st = {"parked": [], "known": [], "rows": [], "eligible": {}}
@@ -408,7 +430,13 @@ def load_state(coord):
                 r["_terminal"] = "1"
     except (OSError, ValueError):
         pass
-    # Eligible cancelled rows are waiting for a relaunch. Signed and deferred rows are terminal.
+    # A view-only event can leave a cancelled wave attempt while a private route or legacy record already provides stage 1.
+    # Replacement layouts and timing remain tracked by their own queues.
+    completed = completed_stage1_units(Path(coord))
+    for r in st["rows"]:
+        if r.get("status") == "CANCELLED" and (r.get("die"), r.get("item")) in completed:
+            r["_terminal"] = "1"
+    # Eligible cancelled rows are waiting for a relaunch. Signed, routed and deferred rows are terminal.
     for r in st["rows"]:
         if r.get("_terminal"):
             continue
