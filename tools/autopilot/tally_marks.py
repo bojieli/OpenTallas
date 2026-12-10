@@ -192,7 +192,7 @@ def apply(rows, lanes):
             # R31 12-09, a rule not a list: a column without a merged-deck + landing PASS says so (still counted at routed)
             r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + "merged deck not run"
         r["slot_fit"] = slot.get((r["die"], r["unit"], r.get("odb_sha256") or ""), "")
-        r["die_keepout"] = keep.get((r["die"], r["unit"])) or keep.get(r.get("odb_sha256") or "", "")
+        r["die_keepout"] = "; ".join(x for x in (keep.get((r["die"], r["unit"])), keep.get(r.get("odb_sha256") or "")) if x)   # COORD 12-09: marks add, never replace
         if r["basis"] == "SIGNOFF" and k in ver:
             sha, r["db_verified"] = ver[k]
             if r["db_verified"] == "PASS":

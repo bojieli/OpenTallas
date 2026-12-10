@@ -283,3 +283,17 @@ def test_a_fresh_drc_count_replaces_the_route_step_count_in_the_mark(tmp_path): 
     rows = M.apply([row("a", drc_router="0.0"), row("b", drc_router="2.0")], tmp_path)
     assert rows[0]["router_drc"].startswith("fresh check_drc 1486") and rows[1]["router_drc"] == "router DRC 2"
     assert "QC/a fresh check_drc 1486" in M.summary_lines(rows)
+
+
+def test_marks_add_and_the_diebay_gate_refuses_a_new_unread_record(tmp_path):            # COORD 12-09
+    import routed_tier as T
+    (tmp_path / "DIE-KEEPOUT-EXTRA.tsv").write_text("QC\ta\tunit text\n%s\ta\tdb text\n" % A)
+    rows = M.apply([row("a", odb_sha256=A)], tmp_path)
+    assert rows[0]["die_keepout"] == "unit text; db text"
+    (tmp_path / "DIEBAY-GATE.tsv").write_text("S81\tleaf\t%s\tnote\n" % A)
+    (tmp_path / "DIEBAY-READBACK.tsv").write_text("%s\tPASS\tx\n" % ("c" * 64))
+    g, p = T.diebay_gates(tmp_path)
+    for sha, routed in ((A, True), (B, False), ("c" * 64, True)):
+        res = dict(die="s81", element="leaf", odb_sha256=sha, routed=True, signed_off=False)
+        T.drop_diebay_unread(res, g, p)
+        assert res["routed"] is routed, sha[:1]

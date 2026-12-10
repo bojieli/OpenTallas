@@ -430,6 +430,27 @@ def outline_verdict(outlines, die, unit, db, scan_um=None):
     return "MISMATCH %gx%g, plan %gx%g" % (float(wh[0]), float(wh[1]), slot[0], slot[1])
 
 
+def diebay_gates(lanes):
+    """lanes/DIEBAY-GATE.tsv  die <tab> unit <tab> allowed db sha256 [,sha256...] <tab> note: a database of this unit is credited at routed only if it is
+    listed (the records counted when the gate was written) or has a PASS row in lanes/DIEBAY-READBACK.tsv  db sha256 <tab> PASS <tab> evidence
+    (the stage-1 die-bay read-back).  -> ({(die, unit): {allowed shas}}, {passed shas})"""
+    lanes = Path(lanes)
+    gates = {(f[0], f[1]): set(x for x in f[2].split(",") if x) for f in sidecar(lanes / "DIEBAY-GATE.tsv", 3)}
+    passed = {f[0] for f in sidecar(lanes / "DIEBAY-READBACK.tsv", 2) if HEX64.match(f[0]) and f[1].strip() == "PASS"}
+    return gates, passed
+
+
+def drop_diebay_unread(result, gates, passed):
+    """COORD 12-09: a NEW record of a unit launched without a die-bay pre-check does not count until its stage-1 die-bay read-back passes"""
+    die = {"s81": "S81", "s81_head": "HEAD", "qwen_compute": "QC", "qwen_kvsys": "KV"}.get(result.get("die"), result.get("die"))
+    allowed = gates.get((die, result.get("element") or ""))
+    sha = result.get("odb_sha256") or ""
+    if allowed is not None and result.get("routed") and sha not in allowed and sha not in passed:
+        result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
+                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
+                      reason="new record without a passing stage-1 die-bay read-back (lanes/DIEBAY-GATE.tsv, DIEBAY-READBACK.tsv)")
+
+
 def column_deck_failed(lanes):
     """-> database sha256s whose merged-deck / landing result is FAIL or OPEN (lanes/COLUMN-DECK.tsv, MDRC-CORES): held automatically"""
     return {f[0] for f in sidecar(Path(lanes) / "COLUMN-DECK.tsv", 2) if HEX64.match(f[0]) and f[1].strip() in ("FAIL", "OPEN")}
@@ -642,6 +663,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
     aliases = count_alias.aliases(lanes / "COUNT-ALIAS.tsv")
     repaired_ok = column_repair_proven(lanes)
     deck_bad = column_deck_failed(lanes)
+    bay_gates, bay_pass = diebay_gates(lanes)
     recdb = load_record_dbs(lanes / "RECORD-DB.tsv")
     stage2 = {fields[0]: fields for fields in sidecar(lanes / "STAGE2-TIMING.tsv", 3)}
     names = {}
@@ -664,6 +686,7 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         drop_wrong_outline(c, rec, outlines, aliases)
         drop_unproven_repair(c, rec, repaired_ok)
         drop_deck_failed(c, deck_bad)
+        drop_diebay_unread(c, bay_gates, bay_pass)
         out.append(c)
         seen.add(r["record"])
     ledger = {}
