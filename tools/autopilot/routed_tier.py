@@ -458,13 +458,16 @@ def column_deck_failed(lanes):
     # PROVISIONAL until reconciled 2026-12-10 (COORD R36; NOT a standing rule): OPEN rows tagged FULL-PINNED / PINNED-BUILDS "landing only"
     # (MDRC-CORES landing + open-pin runs) are marks, not holds, until MDRC-CORES and COL-CREDIT agree on the open-pin numbers.  FAIL rows and
     # every OPEN row of a real merged-deck window (the pinned decks) still hold.
+    lanes = Path(lanes)
+    withdrawn = {row[0] for row in sidecar(lanes / "COLUMN-DECK-WITHDRAWN.tsv", 1)}
     out = set()
-    for f in sidecar(Path(lanes) / "COLUMN-DECK.tsv", 2):
+    for f in sidecar(lanes / "COLUMN-DECK.tsv", 2):
         if not HEX64.match(f[0]) or f[1].strip() not in ("FAIL", "OPEN"):
             continue
         note = f[2] if len(f) > 2 else ""
-        if f[1].strip() == "OPEN" and "landing only" in note and ("FULL-PINNED" in note or "PINNED-BUILDS" in note):
-            continue
+        if f[1].strip() == "OPEN" and "landing only" in note:
+            if f[0] in withdrawn or "FULL-PINNED" in note or "PINNED-BUILDS" in note:
+                continue
         out.add(f[0])
     return out
 

@@ -259,6 +259,9 @@ def test_pinned_landing_open_rows_are_provisional_marks_not_holds(tmp_path):    
         "%s\tFAIL\tMDRC-CORES 12-09 FULL-PINNED landing only (pv33333333)\n"
         "%s\tOPEN\tMDRC-CORES 12-09 full merged deck (pv387d6579, original db)\n" % (a, b, c, d))
     assert T.column_deck_failed(tmp_path) == {b, c, d}
+    (tmp_path / "COLUMN-DECK-WITHDRAWN.tsv").write_text(
+        f"{b}\twrong core build\n{c}\twrong landing core build\n{d}\twrong landing core build\n")
+    assert T.column_deck_failed(tmp_path) == {c, d}
 
 
 def test_marks_to_clear_rows_exclude_pending_and_rank_head_qc_first():                # OWNER 12-10
