@@ -32,7 +32,14 @@ class Wiring:
         for kind,params,name,ports in re.findall(r'^\s*(ot_dp_dly|ot_dp_st)\s+#\((.*?)\)\s+(\w+)\s*\((.*?)\);',text,re.M):
             p=_params(params);c=_params(ports);w=BoundControl._integer(p['W'])
             if kind=='ot_dp_dly':
-                q=c['q'];self.delays[q]=(c['d'],BoundControl._integer(p['D']))
+                q_bits = self.bits(c['q'])
+                if len(q_bits) != w or len(set(q_bits)) != w:
+                    raise ValueError('emitted delay output width or bit identity differs')
+                delay = BoundControl._integer(p['D'])
+                for index, bit in enumerate(q_bits):
+                    if bit in self.delays:
+                        raise ValueError('multiple emitted delay drivers')
+                    self.delays[bit] = (c['d'], index, delay, name.startswith('u_lpad_'))
             elif name.startswith('u_bout_'):
                 self.outputs[name.removeprefix('u_bout_')]=(c['d'],w)
             elif name.startswith('u_bin_'):
@@ -60,17 +67,26 @@ class Wiring:
             indexes=range(lo,hi+1)
         return [(name,i)for i in indexes]
 
-    def trace(self,bit,terminals,stack=()):
-        name,index=bit
-        if name in terminals:return name,index,0
-        if name in stack:raise ValueError('selected emitted wiring cycle')
-        if name in self.delays:expr,delay=self.delays[name]
-        elif name in self.drives:expr,delay=self.drives[name],0
-        else:raise ValueError('selected emitted wire lacks a direct driver: '+name)
-        bits=self.bits(expr)
-        if index>=len(bits):raise ValueError('selected emitted driver width differs')
-        target,j,age=self.trace(bits[index],terminals,stack+(name,))
-        return target,j,age+delay
+    def trace(self, bit, terminals, stack=(), *, count_lane_padding=True):
+        name, index = bit
+        if name in terminals:
+            return name, index, 0
+        if bit in stack:
+            raise ValueError('selected emitted wiring cycle')
+        if bit in self.delays:
+            expr, index, delay, is_lane_pad = self.delays[bit]
+            if is_lane_pad and not count_lane_padding:
+                delay = 0
+        elif name in self.drives:
+            expr, delay = self.drives[name], 0
+        else:
+            raise ValueError('selected emitted wire lacks a direct driver: ' + name)
+        bits = self.bits(expr)
+        if index >= len(bits):
+            raise ValueError('selected emitted driver width differs')
+        target, j, age = self.trace(
+            bits[index], terminals, stack + (bit,), count_lane_padding=count_lane_padding)
+        return target, j, age + delay
 
 
 def collect(source,latency):
