@@ -927,3 +927,21 @@ class RunKitChildContext(unittest.TestCase):
         self.assertIn('-v "$K":/work "${CHILD_RO[@]}" -e OT_FLOW_TAG="$FT" \\\n  -e HUID=', gen_phys.RUN_KIT)
         p = subprocess.run(["bash", "-n"], input=gen_phys.RUN_KIT, capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stderr)
+
+
+def test_config_variable_scan_preserves_token_boundaries_and_first_reader():
+    config = KR.parse_config(
+        "OT_TEST_PLACE=1\nOT_TEST_GATE=1\nOT_TEST_UNUSED=1\nOT_TEST_SHARED=1\n"
+        "OT_TEST_IGNORED=1\ninclude details.mk\n"
+    )
+    texts = {
+        "routes.tcl": "OT_TEST_PLACE OT_TEST_SHARED",
+        "placement.tcl": "$::env(OT_TEST_PLACE) OT_TEST_UNUSED2 ΩOT_TEST_UNUSED",
+        "only_gate.py": "OT_TEST_GATE OT_TEST_SHARED",
+        "unknown": "OT_TEST_IGNORED",
+    }
+    stages = {"routes.tcl": "route", "placement.tcl": "place", "only_gate.py": KR.GATE}
+    assert KR.config_var_stages(config, texts, stages) == {
+        "OT_TEST_PLACE": "place", "OT_TEST_GATE": KR.GATE, "OT_TEST_UNUSED": "synth",
+        "OT_TEST_SHARED": "route", "OT_TEST_IGNORED": "synth", "__line__include details.mk": "synth",
+    }

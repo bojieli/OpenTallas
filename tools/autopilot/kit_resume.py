@@ -417,25 +417,33 @@ def config_var_stages(config, texts, stage):
     """{VAR: step | GATE}.  An ORFS variable: VAR_STAGE (else synth), lowered by every kit producer naming it.
     An OT_* kit variable (only kit scripts read it): RUNNER_VARS / the earliest producer naming it; named by gates
     only -> GATE; named by nobody -> synth."""
-    out = {}
+    # parse_config emits word-only variable names. Matching complete tokens
+    # preserves both regex boundaries without rescanning every kit file per key.
+    first = {}
     for var in config:
         if var.startswith("__line__"):
-            out[var] = "synth"
+            first[var] = "synth"
+        elif var.startswith("OT_"):
+            first[var] = RUNNER_VARS.get(var)
+        else:
+            first[var] = VAR_STAGE.get(var, "synth")
+    names = {var for var in first if not var.startswith("__line__")}
+    if not names:
+        return first
+
+    gate_only = set()
+    for src, txt in texts.items():
+        step = stage.get(src)
+        if step is None or not txt:
             continue
-        custom = var.startswith("OT_")
-        s = RUNNER_VARS.get(var) if custom else VAR_STAGE.get(var, "synth")
-        pat = re.compile(r"(?<![\w])%s(?![\w])" % re.escape(var))
-        named_gate = False
-        for src, txt in texts.items():
-            if not txt or not pat.search(txt):
-                continue
-            ss = stage.get(src)
-            if ss == GATE:
-                named_gate = True
-            elif ss is not None:
-                s = minstage(s, ss)
-        out[var] = s if s is not None else (GATE if named_gate else "synth")
-    return out
+        found = names.intersection(match[0] for match in re.finditer(r"\w+", txt))
+        if step == GATE:
+            gate_only.update(found)
+        else:
+            for var in found:
+                first[var] = minstage(first[var], step)
+    return {var: step if step is not None else (GATE if var in gate_only else "synth")
+            for var, step in first.items()}
 
 
 def edge_sha(p):
@@ -556,7 +564,8 @@ def image_info(image):
 PATCH_STAGE = {"00-grt-transition-mode-v3.patch": None, "10-grt-net-layer-range.patch": None, "20-gpl-td-top-overflow.patch": None,
                "30-rsz-blockage-aware-sites.patch": None, "40-rsz-dont-touch-skip.patch": None, "50-est-net-layer-rc.patch": None,
                "60-rsz-remove-buffers-list.patch": "place", "70-rsz-dont-touch-skip-default.patch": "place",
-               "71-grt-overflow-iter-log.patch": None, "72-grt-layer-budget-residual.patch": None, "80-drt-top-wrongway.patch": None}
+               "71-grt-overflow-iter-log.patch": None, "72-grt-layer-budget-residual.patch": None, "80-drt-top-wrongway.patch": None,
+               "81-grt-congestion-report-totals.patch": None}
 _P = tuple(PATCH_STAGE)
 IMAGE_SERIES = {"openroad/orfs:asap7lock": (), "openroad/orfs:latest": (), "openroad/orfs": (),
                 "openroad/orfs:asap7lock-ot1": _P[:4], "openroad/orfs:asap7lock-ot2": _P[:6], "openroad/orfs:asap7lock-ot3": _P[:7],
