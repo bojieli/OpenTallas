@@ -28,3 +28,29 @@ def test_stale_for_review_is_advisory_except_hbm(monkeypatch):
     K.visual_queue_publish({"dies": {}, "visual_gate": "route"}, {"items": {"s": s, "h": h}})
     assert s["route_hold"] == "WAIT-VISUAL: x" and s["visual_pending"].startswith("WAIT-VISUAL (advisory): stale for review")
     assert h["route_hold"].startswith("WAIT-FORM: stale for review")
+
+
+def test_advisory_queue_only_lists_pending_builds(monkeypatch, tmp_path):
+    lanes = tmp_path / "coord" / "lanes"
+    lanes.mkdir(parents=True)
+    (lanes / "GEOM-REVIEW.md").write_text(
+        "GEOM VERDICT [viewed] legacy/t1 attempt_1: BAD kit=epyc9:/k\n"
+        "GEOM VERDICT [viewed] legacy/t1 attempt_2: GOOD kit=epyc9:/old\n"
+        "GEOM VERDICT [viewed] legacy/t1 attempt_3: GOOD kit=epyc9:/k\n"
+    )
+    monkeypatch.setattr(K.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(K, "_VISUAL_CACHE", {"mtime": None, "v": {}})
+    monkeypatch.setattr(K.subprocess, "run", lambda *args, **kwargs: None)
+    queued = dict(row("legacy"), status="ENQUEUED", q_status="RUNNING", visual_pending="pending")
+    state = {"items": {
+        "bad": queued,
+        "older_kit": dict(queued, attempt=2),
+        "good": dict(queued, attempt=3),
+        "withdrawn": dict(queued, attempt=4, q_status="WITHDRAWN"),
+        "pending": dict(queued, attempt=5),
+    }}
+
+    assert K.visual_queue_publish(dict(cfg("legacy"), probe_visual_feed=False), state) == 2
+    lines = (lanes / "VISUAL-QUEUE.tsv").read_text().splitlines()[1:]
+    assert [line.split("\t")[3] for line in lines] == ["2", "5"]
+    assert queued["q_status"] == "RUNNING"
