@@ -155,7 +155,10 @@ def read_hold_rows(ff_dir):
 def read_signoff(so):
     """-> (ff rows [{end,start,sk,ek,ff}], {endpoint: tt setup ps}) from a sign-off output directory"""
     so = Path(so)
-    tt = {r[0]: float(r[1]) for r in read_tsv(so / "tt" / "ep_tt.tsv") if len(r) >= 2 and _num(r[1])}
+    tt = {}
+    for r in read_tsv(so / "tt" / "ep_tt.tsv"):          # an endpoint can be listed twice (several paths): the WORST one counts (hd_spn_wshim_rx 12-10: 179.44 was dropped for 552.66)
+        if len(r) >= 2 and _num(r[1]):
+            tt[r[0]] = min(float(r[1]), tt.get(r[0], float("inf")))
     return read_hold_rows(so / "ff"), tt
 
 

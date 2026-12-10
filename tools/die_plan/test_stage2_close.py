@@ -1072,3 +1072,12 @@ def test_setup_repair_skips_a_large_gap_on_few_ends():
     """t60n 12-10: one end, gap -158.8 ps, OpenROAD SIGSEGV: the step skips (S2S_SKIP) when fewer than 5 ends carry a gap above 50 ps"""
     tcl = (HERE / "post_route_drv" / "setup_repair_insert.tcl").read_text()
     assert "S2S_SKIP" in tcl and "S2S_MIN_GAP_ENDS 5" in tcl and "S2S_MAX_FEW_GAP_PS 50.0" in tcl
+
+
+def test_read_signoff_keeps_the_worst_of_a_duplicated_endpoint(tmp_path):
+    """hd_spn_wshim_rx 12-10: an endpoint listed twice (179.44 and 552.66) must count at 179.44, not at the last row"""
+    (tmp_path / "tt").mkdir()
+    (tmp_path / "ff").mkdir()
+    (tmp_path / "tt" / "ep_tt.tsv").write_text("endpoint\ttt_setup_slack_ps\nu/a/D\t179.44\nu/b/D\t204.58\nu/a/D\t552.66\n")
+    ff, tt = S2.read_signoff(tmp_path)
+    assert tt == {"u/a/D": 179.44, "u/b/D": 204.58}
