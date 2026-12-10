@@ -125,3 +125,19 @@ def test_t16_22_via78_cut_keeps_its_upper_pads_fixed_and_clears_the_adjacent_pai
     assert PG.via78_cut_deltas(pins, widths) == {("VDD", single): -3}
     assert 9914552 - 9914475 == PG.VIA78_CUT_PITCH
     assert 9914475 - PG.M7_VIA_HALF_WIDTH >= single[0]
+
+
+
+def test_west_su_full_contacts_keep_dual_cuts_and_clear_96nm_lower_spacing():
+    vss = (12108624, 10919070, 12108912, 10919340)
+    vdd = (12109008, 10919070, 12109296, 10919340)
+    pins = [("VSS", vss), ("VDD", vdd)]
+    widths = PG.pad_widths(pins)
+    assert widths == {}
+    lower_widths = PG.full_contact_lower_widths(pins, widths)
+    assert lower_widths == {("VSS", vss): 264, ("VDD", vdd): 264}
+    assert lower_widths[("VDD", vdd)] >= 2 * (70 + 27)
+    reservations = PG.PgPadReservations()
+    reservations.add("VSS", 12108768, 10919105, 10919305, lower_width=264)
+    assert not reservations.opposite_y("VDD", 12109152, 10919105, 10919305, lower_width=264)
+    assert reservations.opposite_y("VDD", 12109151, 10919105, 10919305, lower_width=264)
