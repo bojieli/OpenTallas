@@ -31,6 +31,42 @@ def test_signoff_endpoint_tables_opt_out(monkeypatch):
     assert "ep_ff.tsv" not in signoff.session_tcl("ff", [], "/base/6_final.spef")
 
 
+def test_signoff_supplement_keeps_register_path_behind_worse_boundary_path(tmp_path):
+    ff = signoff.session_tcl("ff", [], "/base/6_final.spef")
+    block = ff[ff.index("proc so_ep_ps"):ff.index("# ---- DRV ----")]
+    stub = r"""
+proc so {args} { puts "SO [join $args { }]" }
+proc all_registers {args} { return {regClock} }
+proc find_timing_paths {args} {
+  if {[lsearch -exact $args -from] >= 0} { return {registerPath} }
+  return {portPath}
+}
+proc get_property {path key} {
+  if {$key eq "endpoint"} { return capturePin }
+  if {$key eq "startpoint"} { return [expr {$path eq "portPath" ? "inputPin" : "launchPin"}] }
+  return [expr {$path eq "portPath" ? -118.0 : -25.84}]
+}
+proc get_full_name {pin} {
+  return [dict get {capturePin sink/D inputPin start_i launchPin source/Q} $pin]
+}
+proc capturePin {op} { return 0 }
+proc launchPin {op} { return 0 }
+proc inputPin {op} { return 1 }
+proc get_ports {args} {
+  if {[lindex $args end] eq "start_i"} { return {inputPin} }
+  return {}
+}
+set so_ck_ports {}
+"""
+    script = tmp_path / "read_hold.tcl"
+    script.write_text(stub + block.replace("/out/", str(tmp_path) + "/"))
+    run = subprocess.run(["tclsh", str(script)], check=True, capture_output=True, text=True)
+
+    assert "core_n 1 core_wns -25.84" in run.stdout
+    assert (tmp_path / "ep_ff.tsv").read_text().splitlines()[1:] == ["sink/D\tstart_i\tport\treg\t-118.00"]
+    assert (tmp_path / "ep_ff_reg.tsv").read_text().splitlines()[1:] == ["sink/D\tsource/Q\treg\treg\t-25.84"]
+
+
 def test_patch_session_is_idempotent_on_native_session():
     ff = signoff.session_tcl("ff", [], "/base/6_final.spef")
     assert HR.patch_session(ff, "ff") == ff

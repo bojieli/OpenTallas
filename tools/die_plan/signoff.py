@@ -1288,6 +1288,8 @@ puts "SO_PATH_END"
   # The nonport fields retain the ECO's existing nonport scope.
   catch {
     set so_np [dict create]; set so_np_core [dict create]; set so_np_all 0; set so_np_reg 0
+    set so_ep_reg [dict create]
+    set so_dump_reg [llength [info commands so_ep_row]]
     foreach so_pe [find_timing_paths -path_delay min -group_path_count 100000 -endpoint_path_count 1 -slack_max 0] {
       incr so_np_all
       set so_sl [get_property $so_pe slack]
@@ -1306,7 +1308,10 @@ puts "SO_PATH_END"
         set so_eo [get_property $so_pe endpoint]
         set so_ep [get_full_name $so_eo]
         if {![dict exists $so_np $so_ep] || $so_sl < [dict get $so_np $so_ep]} { dict set so_np $so_ep $so_sl }
-        if {![$so_eo is_top_level_port] && (![dict exists $so_np_core $so_ep] || $so_sl < [dict get $so_np_core $so_ep])} { dict set so_np_core $so_ep $so_sl }
+        if {![$so_eo is_top_level_port] && (![dict exists $so_np_core $so_ep] || $so_sl < [dict get $so_np_core $so_ep])} {
+          dict set so_np_core $so_ep $so_sl
+          if {$so_dump_reg && ![catch {so_ep_row $so_pe} so_row]} { dict set so_ep_reg $so_ep $so_row }
+        }
       }
     }
 @NATIVE_HOLD@
@@ -1315,6 +1320,12 @@ puts "SO_PATH_END"
       dict for {so_ep so_sl} $so_np { if {$so_sl < $so_np_w} { set so_np_w $so_sl } }
       dict for {so_ep so_sl} $so_np_core { if {$so_sl < $so_np_cw} { set so_np_cw $so_sl } }
       so STD_MIN_NONPORT n [dict size $so_np] wns [format %.2f $so_np_w] core_n [dict size $so_np_core] core_wns [format %.2f $so_np_cw]
+      if {$so_dump_reg && [catch {
+        set so_ep_fh [open /out/ep_ff_reg.tsv w]
+        puts $so_ep_fh $so_ep_header
+        dict for {so_ep so_row} $so_ep_reg { puts $so_ep_fh $so_row }
+        close $so_ep_fh
+      } so_ep_msg]} { so EP_DUMP error $so_ep_msg }
     }
   }
 # ---- DRV ----
@@ -1532,16 +1543,20 @@ def ft_fill_model(decl, model, corners):
 EP_MARK = "# ---- KW-FIX-24 11-06: STD hold violators by startpoint kind"
 EP_TT_SLACK_MAX_PS = 600
 EP_FF_TCL = r"""proc so_ep_ps {t} { if {$t eq "" || [regexp -nocase {inf|nan} $t]} { return "nan" }; return [format %.2f $t] }
+proc so_ep_row {pe} {
+  set e [get_property $pe endpoint]; set s [get_property $pe startpoint]
+  set en [get_full_name $e]
+  set sk [expr {[llength [get_ports -quiet [get_full_name $s]]] ? "port" : "reg"}]
+  set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]; if {$ek eq "reg" && ![catch {[[[sta::sta_to_db_pin [get_pins -quiet $en]] getInst] getMaster] isBlock} so_blk] && $so_blk} {set ek macro}
+  return "$en\t[get_full_name $s]\t$sk\t$ek\t[so_ep_ps [get_property $pe slack]]"
+}
+set so_ep_header "endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps"
 if {[catch {
   set fh [open /out/ep_ff.tsv w]
-  puts $fh "endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps"
+  puts $fh $so_ep_header
   set so_ep_n 0
   foreach pe [find_timing_paths -path_delay min -slack_max 0 -group_path_count 1000000 -unique_paths_to_endpoint -sort_by_slack] {
-    set e [get_property $pe endpoint]; set s [get_property $pe startpoint]
-    set en [get_full_name $e]
-    set sk [expr {[llength [get_ports -quiet [get_full_name $s]]] ? "port" : "reg"}]
-    set ek [expr {[llength [get_ports -quiet $en]] ? "port" : "reg"}]; if {$ek eq "reg" && ![catch {[[[sta::sta_to_db_pin [get_pins -quiet $en]] getInst] getMaster] isBlock} so_blk] && $so_blk} {set ek macro}
-    puts $fh "$en\t[get_full_name $s]\t$sk\t$ek\t[so_ep_ps [get_property $pe slack]]"; incr so_ep_n
+    puts $fh [so_ep_row $pe]; incr so_ep_n
   }
   close $fh
   so EP_DUMP ff $so_ep_n
@@ -2478,6 +2493,8 @@ def run_corner(corner, disc, out, image=IMAGE, docker=DOCKER_DEFAULT, dry=False,
     (od / "cmd.sh").write_text(cmd + "\n")
     if dry:
         return dict(corner=corner, cmd=cmd, macro_libs=mlibs, macro_missing=mmiss)
+    if corner == "ff":
+        (od / "ep_ff_reg.tsv").unlink(missing_ok=True)
     with open(od / "sta.log", "w") as lf:
         rc = subprocess.call(cmd, shell=True, stdout=lf, stderr=subprocess.STDOUT)
     text = (od / "sta.log").read_text(errors="replace")

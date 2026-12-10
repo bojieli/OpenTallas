@@ -30,6 +30,33 @@ def test_classify_ports_are_the_parents():
     assert not S2.classify([], {})["passed"]                         # no setup table = not measured, never a pass
 
 
+def test_hidden_register_path_blocks_close_and_is_pad_eligible(tmp_path):
+    ff_dir, tt_dir = tmp_path / "ff", tmp_path / "tt"
+    ff_dir.mkdir()
+    tt_dir.mkdir()
+    header = "endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps\n"
+    (ff_dir / "ep_ff.tsv").write_text(header + "sink/D\tstart_i\tport\treg\t-118.0\n")
+    (tt_dir / "ep_tt.tsv").write_text("endpoint\ttt_setup_slack_ps\nsink/D\t500.0\n")
+    (tmp_path / "signoff.json").write_text(json.dumps({"internal_hold": {"complete": True, "violators": 1}}))
+
+    prior_ff, tt = S2.read_signoff(tmp_path)
+    prior = S2.classify(prior_ff, tt)
+    assert prior["passed"]
+    assert S2.measurement_gap(tmp_path, len(prior["hold_internal"])) == (
+        "internal FF hold census found 1 violating capture(s); endpoint tables expose 0"
+    )
+
+    (ff_dir / "ep_ff_reg.tsv").write_text(header + "sink/D\tsource/Q\treg\treg\t-25.84\n")
+    ff, tt = S2.read_signoff(tmp_path)
+    result = S2.classify(ff, tt)
+    assert not result["passed"]
+    assert result["hold_port"] == [ffrow("sink/D", "start_i", -118.0, sk="port")]
+    assert result["hold_internal"] == [ffrow("sink/D", "source/Q", -25.84)]
+    rows, unpaid = S2.pad_plan(result["hold_internal"], tt)
+    assert rows and rows[0][0] == "sink/D" and not unpaid
+    assert not S2.measurement_gap(tmp_path, len(result["hold_internal"]))
+
+
 def test_pad_plan_is_cut_to_the_setup_room():
     hold = [ffrow("b/D", "c/Q", -11.6), ffrow("m/D", "n/Q", -100.0), ffrow("k/D", "l/Q", -5.0), ffrow("x/Y", "y/Q", -5.0)]
     rows, unpaid = S2.pad_plan(hold, {"b/D": 500.0, "m/D": 250.0, "k/D": -30.0}, target=10.0, hb4_ff=30.0, hb4_tt=133.0)
