@@ -113913,3 +113913,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-09 17:26 PST FLEET rt/current promoted to 0d319c939e46 (KV bay-halo key; verified ancestor of origin/main) 17:26 PST by ot-tools-sync sync --sha: hub, epyc7, epyc8, epyc9, epyc10, epyc13, epyc14, intel3 all ok and on 0d319c939e46 (a follow may later move it forward).
