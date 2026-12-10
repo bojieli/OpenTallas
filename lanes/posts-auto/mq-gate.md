@@ -58,3 +58,9 @@
 - 2026-12-10 03:32 PST DONE [mq-gate] ot-push-main otpush-loved-redfish-1807167 on loved-redfish: rc=0 after 4 s, ended 11:32:55, log none, cmd: ot-push-main 
 - 2026-12-10 03:32 PST DONE [mq-gate] ot-push-main otpush-loved-redfish-1807545 on loved-redfish: rc=0 after 4 s, ended 11:32:56, log none, cmd: ot-push-main 
 - 2026-12-10 03:32 PST DONE [mq-gate] ot-push-main otpush-loved-redfish-1808911 on loved-redfish: rc=0 after 0 s, ended 11:32:56, log none, cmd: ot-push-main 
+- 2026-12-10 03:32 PST DIED [mq-gate] ot-push-main otpush-loved-redfish-1808752 on loved-redfish: rc=3 after 3 s, ended 11:32:58, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-12-10 03:33 PST DIED [mq-gate] ot-push-main otpush-loved-redfish-1808834 on loved-redfish: rc=4 after 3 s, ended 11:32:59, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-10 03:33 PST DONE [mq-gate] ot-push-main otpush-loved-redfish-1807362 on loved-redfish: rc=0 after 8 s, ended 11:33:00, log none, cmd: ot-push-main 
+- 2026-12-10 03:33 PST DONE [mq-gate] ot-push-main otpush-loved-redfish-1810037 on loved-redfish: rc=0 after 0 s, ended 11:33:00, log none, cmd: ot-push-main 
+- 2026-12-10 03:33 PST DIED [mq-gate] ot-push-main otpush-loved-redfish-1809121 on loved-redfish: rc=4 after 3 s, ended 11:33:00, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-10 03:33 PST DONE [mq-gate] ot-push-main otpush-loved-redfish-1810217 on loved-redfish: rc=0 after 3 s, ended 11:33:04, log none, cmd: ot-push-main --dry-run
