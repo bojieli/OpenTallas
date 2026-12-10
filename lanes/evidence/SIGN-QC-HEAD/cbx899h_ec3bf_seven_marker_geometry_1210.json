@@ -1,0 +1,1072 @@
+{
+ "dbu_per_micron": 1000,
+ "die": [
+  0,
+  0,
+  1235520,
+  2566080
+ ],
+ "macros": [
+  {
+   "instance": "u_bound.u_t20",
+   "master": "qfd_tile_nk_a0c",
+   "box": [
+    86400,
+    77772,
+    544320,
+    1235532
+   ]
+  },
+  {
+   "instance": "u_bound.u_t21",
+   "master": "qfd_tile_nk_a0c",
+   "box": [
+    86400,
+    1339212,
+    544320,
+    2496972
+   ]
+  },
+  {
+   "instance": "u_bound.u_t30",
+   "master": "qfd_tile_nl_a0c",
+   "box": [
+    691200,
+    77772,
+    1149120,
+    1235532
+   ]
+  },
+  {
+   "instance": "u_bound.u_t31",
+   "master": "qfd_tile_nk_a0c",
+   "box": [
+    691200,
+    1339212,
+    1149120,
+    2496972
+   ]
+  }
+ ],
+ "markers": [
+  {
+   "rule": "Lef58EolKeepOut",
+   "srcs": [
+    "net:clknet_leaf_37_fclk_in_bc_i20[0]"
+   ],
+   "box": [
+    117729,
+    34488,
+    117738,
+    34506
+   ],
+   "layer": "M2",
+   "near": [
+    {
+     "box": [
+      4320,
+      34551,
+      1231200,
+      34569
+     ],
+     "kind": "swire",
+     "owner": "VSS"
+    },
+    {
+     "box": [
+      116532,
+      34470,
+      117738,
+      34488
+     ],
+     "kind": "wire",
+     "owner": "clknet_leaf_37_fclk_in_bc_i20[0]"
+    },
+    {
+     "box": [
+      117631,
+      34362,
+      118139,
+      34380
+     ],
+     "kind": "obs",
+     "owner": "OBS:u_bound.u_cland_bc_i20/u_ring.dch\\[6\\].sd_c\\[70\\]$_DFFE_NP_(DFFLQNx1_ASAP7_75t_R)"
+    },
+    {
+     "box": [
+      117706,
+      34506,
+      117729,
+      34524
+     ],
+     "kind": "rect",
+     "owner": "clknet_leaf_37_fclk_in_bc_i20[0]"
+    },
+    {
+     "box": [
+      117715,
+      34470,
+      117743,
+      34488
+     ],
+     "kind": "via",
+     "owner": "clknet_leaf_37_fclk_in_bc_i20[0]"
+    },
+    {
+     "box": [
+      117715,
+      34506,
+      117743,
+      34524
+     ],
+     "kind": "via",
+     "owner": "clknet_leaf_37_fclk_in_bc_i20[0]"
+    },
+    {
+     "box": [
+      117715,
+      34506,
+      117743,
+      34524
+     ],
+     "kind": "via",
+     "owner": "clknet_leaf_37_fclk_in_bc_i20[0]"
+    },
+    {
+     "box": [
+      117720,
+      34506,
+      118926,
+      34524
+     ],
+     "kind": "wire",
+     "owner": "clknet_leaf_37_fclk_in_bc_i20[0]"
+    },
+    {
+     "box": [
+      117787,
+      34596,
+      117815,
+      34614
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_bc_i20/net93493"
+    },
+    {
+     "box": [
+      117792,
+      34596,
+      118242,
+      34614
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_bc_i20/net93493"
+    },
+    {
+     "box": [
+      117841,
+      34398,
+      118301,
+      34416
+     ],
+     "kind": "obs",
+     "owner": "OBS:u_bound.u_cland_bc_i20/u_ring.dch\\[6\\].sd_c\\[70\\]$_DFFE_NP_(DFFLQNx1_ASAP7_75t_R)"
+    },
+    {
+     "box": [
+      117886,
+      34326,
+      117909,
+      34344
+     ],
+     "kind": "rect",
+     "owner": "u_bound.u_cland_bc_i20/_04766_"
+    },
+    {
+     "box": [
+      117895,
+      34326,
+      117923,
+      34344
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_bc_i20/_04766_"
+    },
+    {
+     "box": [
+      117895,
+      34326,
+      117923,
+      34344
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_bc_i20/_04766_"
+    }
+   ]
+  },
+  {
+   "rule": "Lef58EolKeepOut",
+   "srcs": [
+    "net:net648",
+    "net:u_bound.u_cland_a22_i/_03985_"
+   ],
+   "box": [
+    17046,
+    2495750,
+    17064,
+    2495750
+   ],
+   "layer": "M3",
+   "near": [
+    {
+     "box": [
+      16848,
+      2495641,
+      16866,
+      2495669
+     ],
+     "kind": "via",
+     "owner": "net647"
+    },
+    {
+     "box": [
+      16848,
+      2495646,
+      16866,
+      2495808
+     ],
+     "kind": "wire",
+     "owner": "net647"
+    },
+    {
+     "box": [
+      16848,
+      2495785,
+      16866,
+      2495813
+     ],
+     "kind": "via",
+     "owner": "net647"
+    },
+    {
+     "box": [
+      16884,
+      2495412,
+      16902,
+      2496204
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/_11060_"
+    },
+    {
+     "box": [
+      16920,
+      2495749,
+      16938,
+      2495777
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_03838_"
+    },
+    {
+     "box": [
+      16920,
+      2495754,
+      16938,
+      2495937
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/_03838_"
+    },
+    {
+     "box": [
+      16920,
+      2495911,
+      16938,
+      2495945
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_03838_"
+    },
+    {
+     "box": [
+      16956,
+      2495106,
+      16974,
+      2495736
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/_11069_"
+    },
+    {
+     "box": [
+      16956,
+      2495713,
+      16974,
+      2495741
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_11069_"
+    },
+    {
+     "box": [
+      16956,
+      2495741,
+      16974,
+      2495750
+     ],
+     "kind": "rect",
+     "owner": "u_bound.u_cland_a22_i/_11069_"
+    },
+    {
+     "box": [
+      17028,
+      2495641,
+      17046,
+      2495669
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_03985_"
+    },
+    {
+     "box": [
+      17028,
+      2495646,
+      17046,
+      2495736
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/_03985_"
+    },
+    {
+     "box": [
+      17028,
+      2495713,
+      17046,
+      2495741
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_03985_"
+    },
+    {
+     "box": [
+      17028,
+      2495741,
+      17046,
+      2495750
+     ],
+     "kind": "rect",
+     "owner": "u_bound.u_cland_a22_i/_03985_"
+    },
+    {
+     "box": [
+      17064,
+      2495749,
+      17082,
+      2495767
+     ],
+     "kind": "rect",
+     "owner": "net648"
+    },
+    {
+     "box": [
+      17064,
+      2495767,
+      17082,
+      2495801
+     ],
+     "kind": "via",
+     "owner": "net648"
+    },
+    {
+     "box": [
+      17064,
+      2495775,
+      17082,
+      2495889
+     ],
+     "kind": "wire",
+     "owner": "net648"
+    },
+    {
+     "box": [
+      17064,
+      2495863,
+      17082,
+      2495897
+     ],
+     "kind": "via",
+     "owner": "net648"
+    },
+    {
+     "box": [
+      17100,
+      2495551,
+      17118,
+      2495579
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_03843_"
+    },
+    {
+     "box": [
+      17100,
+      2495556,
+      17118,
+      2495934
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/_03843_"
+    },
+    {
+     "box": [
+      17100,
+      2495911,
+      17118,
+      2495939
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_03843_"
+    },
+    {
+     "box": [
+      17136,
+      2495677,
+      17154,
+      2495705
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_04208_"
+    },
+    {
+     "box": [
+      17136,
+      2495682,
+      17154,
+      2495970
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/_04208_"
+    },
+    {
+     "box": [
+      17172,
+      2495448,
+      17190,
+      2496276
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/net76081"
+    },
+    {
+     "box": [
+      17244,
+      2495551,
+      17262,
+      2495579
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_11076_"
+    },
+    {
+     "box": [
+      17244,
+      2495556,
+      17262,
+      2495601
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/_11076_"
+    },
+    {
+     "box": [
+      17244,
+      2495575,
+      17262,
+      2495609
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_11076_"
+    },
+    {
+     "box": [
+      17244,
+      2495713,
+      17262,
+      2495741
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_03985_"
+    },
+    {
+     "box": [
+      17244,
+      2495718,
+      17262,
+      2495985
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/_03985_"
+    }
+   ]
+  },
+  {
+   "rule": "Lef58EolKeepOut",
+   "srcs": [
+    "net:u_bound.u_cland_a22_i/u_ring.dch\\[7\\].u_dsel/_391_",
+    "net:u_bound.u_cland_a22_i/net93566"
+   ],
+   "box": [
+    37901,
+    2481444,
+    37901,
+    2481468
+   ],
+   "layer": "M4",
+   "near": [
+    {
+     "box": [
+      34845,
+      2481372,
+      39945,
+      2481396
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/_04828_"
+    },
+    {
+     "box": [
+      36069,
+      2481420,
+      37821,
+      2481444
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/_11341_"
+    },
+    {
+     "box": [
+      37681,
+      2481468,
+      37721,
+      2481492
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/net93566"
+    },
+    {
+     "box": [
+      37689,
+      2481468,
+      37893,
+      2481492
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/net93566"
+    },
+    {
+     "box": [
+      37789,
+      2481420,
+      37829,
+      2481444
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/_11341_"
+    },
+    {
+     "box": [
+      37861,
+      2481468,
+      37901,
+      2481492
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/net93566"
+    },
+    {
+     "box": [
+      37900,
+      2481420,
+      37921,
+      2481444
+     ],
+     "kind": "rect",
+     "owner": "u_bound.u_cland_a22_i/u_ring.dch\\[7\\].u_dsel/_391_"
+    },
+    {
+     "box": [
+      37921,
+      2481420,
+      37967,
+      2481444
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/u_ring.dch\\[7\\].u_dsel/_391_"
+    },
+    {
+     "box": [
+      37932,
+      2481420,
+      65829,
+      2481444
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/u_ring.dch\\[7\\].u_dsel/_391_"
+    },
+    {
+     "box": [
+      37969,
+      2481468,
+      38009,
+      2481492
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_a22_i/u_ring.dch\\[7\\].u_dsel/_390_"
+    },
+    {
+     "box": [
+      37977,
+      2481468,
+      39621,
+      2481492
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_a22_i/u_ring.dch\\[7\\].u_dsel/_390_"
+    }
+   ]
+  },
+  {
+   "rule": "Lef58EolKeepOut",
+   "srcs": [
+    "net:u_bound.u_cland_monitor_0/u_ring.s_v1\\[1\\]",
+    "net:u_bound.u_cland_monitor_0/u_ring.s_v1\\[2\\]"
+   ],
+   "box": [
+    1194180,
+    2380033,
+    1194204,
+    2380033
+   ],
+   "layer": "M5",
+   "near": [
+    {
+     "box": [
+      1194156,
+      2379841,
+      1194180,
+      2379887
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_monitor_0/u_ring.s_v1\\[2\\]"
+    },
+    {
+     "box": [
+      1194156,
+      2379852,
+      1194180,
+      2380012
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_monitor_0/u_ring.s_v1\\[2\\]"
+    },
+    {
+     "box": [
+      1194156,
+      2379973,
+      1194180,
+      2380027
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_monitor_0/u_ring.s_v1\\[2\\]"
+    },
+    {
+     "box": [
+      1194156,
+      2380027,
+      1194180,
+      2380034
+     ],
+     "kind": "rect",
+     "owner": "u_bound.u_cland_monitor_0/u_ring.s_v1\\[2\\]"
+    },
+    {
+     "box": [
+      1194204,
+      2380033,
+      1194228,
+      2380079
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_monitor_0/u_ring.s_v1\\[1\\]"
+    },
+    {
+     "box": [
+      1194204,
+      2380044,
+      1194228,
+      2380164
+     ],
+     "kind": "wire",
+     "owner": "u_bound.u_cland_monitor_0/u_ring.s_v1\\[1\\]"
+    },
+    {
+     "box": [
+      1194204,
+      2380129,
+      1194228,
+      2380175
+     ],
+     "kind": "via",
+     "owner": "u_bound.u_cland_monitor_0/u_ring.s_v1\\[1\\]"
+    },
+    {
+     "box": [
+      1194324,
+      4297,
+      1194444,
+      2561783
+     ],
+     "kind": "swire",
+     "owner": "VSS"
+    }
+   ]
+  },
+  {
+   "rule": "Lef58EolKeepOut",
+   "srcs": [
+    "net:u_bound.r8b_strap_r8pad_u_t_3_1_n_b_in\\[396\\]",
+    "net:u_bound.r8b_strap_r8pad_u_t_3_1_n_b_in\\[442\\]"
+   ],
+   "box": [
+    676463,
+    2228400,
+    676485,
+    2228432
+   ],
+   "layer": "M6",
+   "near": [
+    {
+     "box": [
+      675856,
+      2228240,
+      676456,
+      2228272
+     ],
+     "kind": "wire",
+     "owner": "u_bound.r8b_strap_r8pad_u_t_3_1_n_b_in\\[396\\]"
+    },
+    {
+     "box": [
+      676048,
+      2228368,
+      676360,
+      2228400
+     ],
+     "kind": "wire",
+     "owner": "_31135_"
+    },
+    {
+     "box": [
+      676176,
+      2228560,
+      676360,
+      2228592
+     ],
+     "kind": "wire",
+     "owner": "_29737_"
+    },
+    {
+     "box": [
+      676321,
+      2228368,
+      676367,
+      2228400
+     ],
+     "kind": "via",
+     "owner": "_31135_"
+    },
+    {
+     "box": [
+      676321,
+      2228560,
+      676367,
+      2228592
+     ],
+     "kind": "via",
+     "owner": "_29737_"
+    },
+    {
+     "box": [
+      676417,
+      2228240,
+      676463,
+      2228272
+     ],
+     "kind": "via",
+     "owner": "u_bound.r8b_strap_r8pad_u_t_3_1_n_b_in\\[396\\]"
+    },
+    {
+     "box": [
+      676417,
+      2228368,
+      676463,
+      2228400
+     ],
+     "kind": "via",
+     "owner": "u_bound.r8b_strap_r8pad_u_t_3_1_n_b_in\\[396\\]"
+    },
+    {
+     "box": [
+      676424,
+      2228368,
+      682032,
+      2228400
+     ],
+     "kind": "wire",
+     "owner": "u_bound.r8b_strap_r8pad_u_t_3_1_n_b_in\\[396\\]"
+    },
+    {
+     "box": [
+      676485,
+      2228432,
+      676539,
+      2228464
+     ],
+     "kind": "via",
+     "owner": "u_bound.r8b_strap_r8pad_u_t_3_1_n_b_in\\[442\\]"
+    },
+    {
+     "box": [
+      676496,
+      2228432,
+      680680,
+      2228464
+     ],
+     "kind": "wire",
+     "owner": "u_bound.r8b_strap_r8pad_u_t_3_1_n_b_in\\[442\\]"
+    }
+   ]
+  },
+  {
+   "rule": "Lef58EolKeepOut",
+   "srcs": [
+    "net:clknet_1_1_0_clk_t78"
+   ],
+   "box": [
+    684287,
+    2050544,
+    684287,
+    2050576
+   ],
+   "layer": "M6",
+   "near": [
+    {
+     "box": [
+      684218,
+      2050512,
+      684256,
+      2050544
+     ],
+     "kind": "rect",
+     "owner": "clknet_1_1_0_clk_t78"
+    },
+    {
+     "box": [
+      684229,
+      2050512,
+      684283,
+      2050544
+     ],
+     "kind": "via",
+     "owner": "clknet_1_1_0_clk_t78"
+    },
+    {
+     "box": [
+      684240,
+      2050512,
+      684280,
+      2050544
+     ],
+     "kind": "wire",
+     "owner": "clknet_1_1_0_clk_t78"
+    },
+    {
+     "box": [
+      684241,
+      2050512,
+      684287,
+      2050544
+     ],
+     "kind": "via",
+     "owner": "clknet_1_1_0_clk_t78"
+    },
+    {
+     "box": [
+      684286,
+      2050576,
+      684293,
+      2050608
+     ],
+     "kind": "rect",
+     "owner": "clknet_1_1_0_clk_t78"
+    },
+    {
+     "box": [
+      684293,
+      2050576,
+      684347,
+      2050608
+     ],
+     "kind": "via",
+     "owner": "clknet_1_1_0_clk_t78"
+    },
+    {
+     "box": [
+      684304,
+      2050576,
+      684376,
+      2050608
+     ],
+     "kind": "wire",
+     "owner": "clknet_1_1_0_clk_t78"
+    },
+    {
+     "box": [
+      684337,
+      2050576,
+      684383,
+      2050608
+     ],
+     "kind": "via",
+     "owner": "clknet_1_1_0_clk_t78"
+    }
+   ]
+  },
+  {
+   "rule": "Metal Spacing",
+   "srcs": [
+    "net:u_bound.pq_u_t_2_0_n_a\\[14\\]"
+   ],
+   "box": [
+    544320,
+    780012,
+    544345,
+    780036
+   ],
+   "layer": "M4",
+   "near": [
+    {
+     "box": [
+      86400,
+      82069,
+      544320,
+      1231235
+     ],
+     "kind": "obs",
+     "owner": "OBS:u_bound.u_t20(qfd_tile_nk_a0c)"
+    },
+    {
+     "box": [
+      544236,
+      779820,
+      544320,
+      779844
+     ],
+     "kind": "ipin",
+     "owner": "u_bound.u_t20/n_a[13](qfd_tile_nk_a0c) net=u_bound.pq_u_t_2_0_n_a\\[13\\]"
+    },
+    {
+     "box": [
+      544236,
+      780012,
+      544320,
+      780036
+     ],
+     "kind": "ipin",
+     "owner": "u_bound.u_t20/n_a[14](qfd_tile_nk_a0c) net=u_bound.pq_u_t_2_0_n_a\\[14\\]"
+    },
+    {
+     "box": [
+      544236,
+      780204,
+      544320,
+      780228
+     ],
+     "kind": "ipin",
+     "owner": "u_bound.u_t20/n_a[15](qfd_tile_nk_a0c) net=u_bound.pq_u_t_2_0_n_a\\[15\\]"
+    },
+    {
+     "box": [
+      544296,
+      779820,
+      548337,
+      779844
+     ],
+     "kind": "wire",
+     "owner": "u_bound.pq_u_t_2_0_n_a\\[13\\]"
+    },
+    {
+     "box": [
+      544296,
+      780012,
+      544377,
+      780036
+     ],
+     "kind": "wire",
+     "owner": "u_bound.pq_u_t_2_0_n_a\\[14\\]"
+    },
+    {
+     "box": [
+      544296,
+      780204,
+      548373,
+      780228
+     ],
+     "kind": "wire",
+     "owner": "u_bound.pq_u_t_2_0_n_a\\[15\\]"
+    },
+    {
+     "box": [
+      544345,
+      780012,
+      544385,
+      780036
+     ],
+     "kind": "via",
+     "owner": "u_bound.pq_u_t_2_0_n_a\\[14\\]"
+    },
+    {
+     "box": [
+      544385,
+      780012,
+      544418,
+      780036
+     ],
+     "kind": "rect",
+     "owner": "u_bound.pq_u_t_2_0_n_a\\[14\\]"
+    },
+    {
+     "box": [
+      544417,
+      779964,
+      544457,
+      779988
+     ],
+     "kind": "via",
+     "owner": "u_bound.pq_u_t_2_0_n_a\\[14\\]"
+    },
+    {
+     "box": [
+      544425,
+      779964,
+      550785,
+      779988
+     ],
+     "kind": "wire",
+     "owner": "u_bound.pq_u_t_2_0_n_a\\[14\\]"
+    }
+   ]
+  }
+ ]
+}
