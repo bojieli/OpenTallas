@@ -240,3 +240,14 @@ def test_alternative_signed_totals_are_marks_only():                            
             dict(die="QC", stage1="yes", signed="yes", die_obligation="signed: counter source unverified (x; alternative witness: yes: store record a)"),
             dict(die="S81", stage1="yes", signed="yes", die_obligation=""), dict(die="KV", stage1="yes", signed="no", die_obligation="")]
     assert M.alt_signed(rows) == (3, 2, 2, 1, 1, 0)
+
+
+def test_open_pin_marks_match_columns_by_last_segment(tmp_path):                      # COORD R36 MDRC-CORES
+    import tally_marks as M
+    (tmp_path / "MDRC-COLUMN-OPENPINS.tsv").write_text("unit	family	opens_total	opens_cfg7_seq	opens_other
+clabc	F2	10	9	1
+pv1	F1	3	2	1
+")
+    assert M.open_pin_table(tmp_path) == {"clabc": 9, "pv1": 2}
+    rows = [dict(stage1="yes", die="S81", unit="col_x__t1__clabc", open_pins="m"), dict(stage1="yes", die="S81", unit="col_y", open_pins="")]
+    assert M.open_pins_count(rows) == (1, 2)
