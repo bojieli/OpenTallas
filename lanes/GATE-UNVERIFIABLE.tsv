@@ -51,10 +51,7 @@ HEAD	ot_s81_kp4_dchn	gate unverifiable: no stored record body (record not in sto
 HEAD	ot_s81hd_elemA_cv	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
 HEAD	ot_s81hd_elemB_cv	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
 HEAD	ot_s81hd_he_epc	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-QC	cbx_q10__cl89936551	gate unverifiable: record has no complete internal census and no all-start FF hold >= 0
-QC	cbx_q10__cl89936551_h	gate unverifiable: record has no complete internal census and no all-start FF hold >= 0
 QC	coll_ft__cla4a25d77	gate unverifiable: no stored record body (record not in store)
-QC	glue	gate unverifiable: record has no complete internal census and no all-start FF hold >= 0
 QC	ot_coll_fold_slice	gate unverifiable: no stored record body (record not in store)
 QC	qc_cland_w515_n_d8_local32_codex	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
 QC	qfd_dv_s5_red2_leaf	gate unverifiable: no stored record body (record not in store)
@@ -91,8 +88,6 @@ QC	sle_cland_w653_w_s12	gate unverifiable: no stored record body (signed-flag da
 QC	sle_cland_w765_e_200	gate unverifiable: no stored record body (record not in store)
 QC	sle_cland_w767_e_200	gate unverifiable: no stored record body (record not in store)
 QC	sle_cland_w94_s_s3	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-QC	sle_fw_v2__cl69f5e854	gate unverifiable: record has no complete internal census and no all-start FF hold >= 0
-QC	slw_fw_v1__clf51c11d8__cl592e3d37	gate unverifiable: record has no complete internal census and no all-start FF hold >= 0
 QC	sta_cland_w1081_e_s18	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
 QC	sta_cland_w1574_e_s26	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
 QC	sta_cland_w259_s_s6	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
