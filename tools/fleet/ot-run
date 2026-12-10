@@ -873,14 +873,15 @@ def deep_input_hint(cmd):
 DEEP_ROOTS = ("", "srv", "home", "tmp", "var", "usr", "opt", "etc", "proc", "sys", "dev", "mnt", "run", "root", "bin", "lib", "lib64", "sbin", "boot", "media", "work")
 
 
-def stage_skip_paths(stage, needs, cmd=None):
-    """paths ot-run itself copies (--stage) or checks (--needs): never judged by the deep input check (a spill host gets them from here);
-    plus the declared inputs of an ot_action --fetch-inputs action (TOOL-CAS acceptance 4: ot_action verifies them against copies it
-    fetches from the host that recorded the action, so their absence here is not a setup error)"""
+def stage_skip_paths(stage, needs, cmd=None, copy_job=None):
+    """Paths checked by staging, --needs, action fetching or the copy class."""
     out = []
     for x in list(stage or []) + list(needs or []):
         x = str(x)
         out.append(x.split(":", 1)[1] if ":" in x and not x.startswith("/") else x)
+    if copy_job:
+        # The copy class checks each endpoint on its own host and requires the fork destination to be absent.
+        out.extend((copy_job["src"], copy_job["dst"]))
     return out + fetch_input_paths(cmd)
 
 
@@ -4105,7 +4106,7 @@ def main():
                 say(f"ot-run: NOT RUN: {_pf}")
                 not_run(_pf)
             if _have and not os.environ.get("OT_RUN_NO_DEEP_PREFLIGHT"):     # P-LAUNCH-SETUP-FAIL: interpreter, syntax, imports on the first answering host
-                _sk = stage_skip_paths(STAGE, NEEDS, cmd)
+                _sk = stage_skip_paths(STAGE, NEEDS, cmd, copy_job=copy_job)
                 _dp = [(sv, tx) for sv, tx in deep_preflight(_have[0], d, cmd, skip=_sk)]
                 _mi = "NOT-RUN SETUP missing input "
                 for _h in _have[1:4]:        # an input missing on the first host but present on another candidate is no refusal (placement may pick that one)

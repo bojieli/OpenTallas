@@ -141,6 +141,18 @@ def test_helpers_hint_and_skip_paths():
     assert M.stage_skip_paths(["/srv/a", "h:/srv/b"], ["/srv/c"]) == ["/srv/a", "/srv/b", "/srv/c"]
 
 
+@needs_r2
+def test_validated_copy_endpoints_are_not_generic_inputs(tmp_path):
+    src = R2 + "/zz_pf_copy_remote_source.json"
+    dst = R2 + "/zz_pf_copy_new_destination.json"
+    extra = R2 + "/zz_pf_copy_unrelated_input.json"
+    cmd = ["python3", "-c", "pass", src, dst, extra]
+    skip = M.stage_skip_paths([], [], cmd, copy_job={"src": src, "dst": dst})
+    assert run_skip(tmp_path, cmd, str(tmp_path), skip=skip) == [
+        ("refuse", "NOT-RUN SETUP missing input " + extra)
+    ]
+
+
 def test_rel_input_missing_refuses_and_negatives_stay_quiet(tmp_path):
     here = str(tmp_path)
     q = lambda line: run_local(tmp_path, ["bash", "-c", line], here)
