@@ -16148,3 +16148,6 @@ Which physical transport contract should production C5F bind: direct-bump packag
 
 OWNER?
 For HEAD C3, where is the signed package bump assignment and voltage for the twelve dedicated SerDes VDDPHY domains? The existing plan reserves 45 µm VDDPHY C4 pitch, and the signed SerDes physical abstract contains VDDPHY. The staged start259 package bumps.tcl creates only VDD and VSS, and its power.tcl supplies no VDDPHY voltage. If there is no signed mapping, can the team generate a replacement package map for approval? The isolated VDDPHY grid and contact design continues.
+
+OWNER?
+Can E13 scratch2 NVMe cooling be inspected? SMART composite was 73°C and thermal transition level 2 advanced every second at 07:48 PST. Device utilization was 91–99% at about 5 MB/s writes with 172–270 ms reads and 303–427 ms flushes. Existing writers are still making byte progress and are preserved. New large writes use other fleet hosts. No host thermal setting was changed.
