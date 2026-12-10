@@ -3847,6 +3847,23 @@ def vis_type_backfill(path=None, cov=None):
     return n
 
 
+FANOUT_ARTIFACT_X = 5.0          # a single stage on the worst quick-STA path slower than this many clock periods = an unbuffered high-fanout net, not a structural smell
+
+
+def prerepair_fanout_stage_ps(path_text):
+    """R36 P16: the quick setup STA runs on the placed database BEFORE any buffering / resizing, so a reset / enable net driven by one x1 gate
+    shows a stage delay of nanoseconds (svc_hi rs t6: NOR2x1 671,000 ps, WNS -691,085) that repair_design removes.  -> the largest single stage delay (ps) of the
+    FIRST path of a `report_checks` text (the report's worst path), 0.0 when none is readable.  Pure."""
+    best = 0.0
+    for ln in (path_text or "").splitlines():
+        if "data arrival time" in ln:
+            break
+        m = re.match(r"\s*(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+[\^v]\s+\S+\s+\(", ln)
+        if m:
+            best = max(best, float(m.group(1)))
+    return best
+
+
 def vis_sta_sync(path=None, runner=None, post=True, now=None):
     """HUB: the quick setup STA of the post-place kit (<kit>/review/summary.json: WNS, TNS, endpoints below -150 ps at the SDC period) goes into column 10 of that kit’s PLACE-GP rows,
     verdict rows included (COORD 08:xx).  A WNS below -150 ps is a SMELL (trigger STA-WNS in lanes/SMELL.tsv) and the owner + die FP lane are told at once, once per kit.
@@ -3863,15 +3880,18 @@ def vis_sta_sync(path=None, runner=None, post=True, now=None):
         c = ln.split("\t")
         if len(c) >= 8 and c[3] == "PLACE-GP" and c[7] and (len(c) < 10 or not c[9]):
             want.setdefault(c[4].partition(":")[0], set()).add(c[7])
-    got = {}
+    got, paths = {}, {}
     for h, kits in want.items():
-        cmd = "; ".join(f"echo ==={shlex.quote(k)}; cat {shlex.quote(k)}/review/summary.json 2>/dev/null | head -c 20000" for k in sorted(kits))
+        cmd = "; ".join(f"echo ==={shlex.quote(k)}; cat {shlex.quote(k)}/review/summary.json 2>/dev/null | head -c 20000; echo ===P:{shlex.quote(k)}; head -c 8000 {shlex.quote(k)}/review/paths_ideal.txt 2>/dev/null" for k in sorted(kits))
         try:
             out = runner(h, cmd)
         except (subprocess.SubprocessError, OSError):
             continue
         for blk in out.split("==="):
             k, _, js = blk.partition("\n")
+            if k.startswith("P:"):
+                paths[(h, k[2:].strip())] = js
+                continue
             try:
                 d = json.loads(js)
             except ValueError:
@@ -3889,7 +3909,12 @@ def vis_sta_sync(path=None, runner=None, post=True, now=None):
             c[9] = cell
             n += 1
             ln = "\t".join(c)
-            if sta.get("wns_ps") is not None and sta["wns_ps"] < -150.0:
+            fo = prerepair_fanout_stage_ps(paths.get((c[4].partition(":")[0], c[7]), ""))
+            if fo > FANOUT_ARTIFACT_X * float(sta.get("period_ps") or 833.0):
+                sta["prerepair_fanout_ps"] = fo                      # not a smell: the WNS is one unbuffered high-fanout net; logged in the cell, no SMELL.tsv row, no lane told
+                c[9] = c[9] + " PREREPAIR-FANOUT %.0f ps single stage" % fo
+                ln = "\t".join(c)
+            elif sta.get("wns_ps") is not None and sta["wns_ps"] < -150.0:
                 smelly[(c[4].partition(":")[0], c[7])] = (c[1], c[2], c[3], c[6], c[4], sta)
         out.append(ln)
     if n:

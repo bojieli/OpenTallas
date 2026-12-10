@@ -372,6 +372,25 @@ def test_sta_numbers_reach_the_vis_rows_and_a_wns_below_150_is_a_smell(tmp_path,
     assert nw.vis_sta_sync(str(q), runner, post=True, now=NOW) == 0          # filled rows are not redone
 
 
+def test_prerepair_fanout_wns_is_not_a_smell(tmp_path, monkeypatch):
+    """R36 P16: svc_hi rs t6 showed WNS -691,085 ps from ONE unbuffered high-fanout NOR2x1 (671,000 ps stage) in the quick STA of the unrepaired placement: no SMELL row, no post"""
+    coord(tmp_path, monkeypatch)
+    q = tmp_path / "VIS-QUEUE.tsv"
+    row = lambda kit: "\t".join(["1", "t6_rs", "S81", "PLACE-GP", "epyc9:/d/vis", "RENDERED", "PLACE-S81-SVC", kit, "LOG"])
+    q.write_text("t\ttype\tdie\tcheckpoint\trender\tstatus\towner\tkit\treview\n" + row("/k/fan") + "\n" + row("/k/real") + "\n")
+    js = lambda w: json.dumps({"sta_cell": f"WNS {w} TNS -9.0 n<-150 3 T 833", "sta": {"wns_ps": w, "tns_ps": -9.0, "n_below_150": 3, "period_ps": 833.0}})
+    path = lambda d: ("Startpoint: a\n   Delay     Time   Description\n------\n   0.000  450.000 ^ a/CLK (DFFHQNx1_ASAP7_75t_R)\n 128.327  578.327 v a/Q (DFFHQNx1_ASAP7_75t_R)\n"
+                      f"{d:.3f}  {578.3 + d:.3f} v _1_/Y (NOR2x1_ASAP7_75t_R)\n   0.000  1.0 ^ b/D (DFFHQNx1_ASAP7_75t_R)\n         1.0   data arrival time\n")
+    out = "===/k/fan\n" + js(-691085.0) + "\n===P:/k/fan\n" + path(670999.188) + "===/k/real\n" + js(-400.0) + "\n===P:/k/real\n" + path(300.0)
+    assert nw.vis_sta_sync(str(q), lambda h, c: out, post=True, now=NOW) == 2
+    ls = q.read_text().splitlines()
+    assert "PREREPAIR-FANOUT 670999 ps single stage" in ls[1] and "PREREPAIR" not in ls[2]
+    sm = (tmp_path / "lanes/SMELL.tsv").read_text().splitlines()
+    assert len(sm) == 2 and "-400.0" in sm[1] and "-691085" not in "".join(sm)             # only the physical one is a smell
+    assert len([x for x in posted(tmp_path) if "STA-WNS" in x]) == 1
+    assert nw.prerepair_fanout_stage_ps("") == 0.0 and nw.prerepair_fanout_stage_ps(path(100.0)) == 128.327
+
+
 # ---------------------------------------------------------------- FABLE-FLOW-1920 F5 / H6 (VIS-REOWN 11-25): no render of a DB whose stage still runs or that changes under it
 def test_stage_done_reads_the_elapsed_line_or_a_newer_later_stage(tmp_path):
     work = tmp_path / "kit"
