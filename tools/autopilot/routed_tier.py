@@ -221,19 +221,26 @@ SUPERSEDED_RECORDS = {"9a23f9a4063094d8ef2dbe487f39ad68bebdac92a8ca3d12c4612930b
 PIN_METAL_SINCE = "2026-12-08T14:35:00"
 
 
-def pin_metal_missing(rec):
+def pin_metal_missing(rec, odb_sha=None):
     """-> reason, or None.  rec: signoff record dict"""
     pg = rec.get("pg_connectivity") if isinstance(rec.get("pg_connectivity"), dict) else {}
     try:
         macros = int(pg.get("macros") or 0)
     except (TypeError, ValueError):
         macros = 0
-    # a stage-1 record keeps the scan under checks (checks.short_scan); reading only the top level refused every such macro unit (12-08)
-    ss = (rec.get("checks") or {}).get("short_scan") or rec.get("short_scan")
-    ss = ss if isinstance(ss, dict) else {}
-    if macros > 0 and str(rec.get("generated") or "")[:19] >= PIN_METAL_SINCE and ss.get("macro_pin_landing") is None:
-        return "macro unit recorded without the pin-metal check result (sign-off tools older than 12-08 14:35Z): record again"
-    return None
+    if macros <= 0 or str(rec.get("generated") or "")[:19] < PIN_METAL_SINCE:
+        return None
+    # Stage 1 stores the full scan under checks. Stage 2 puts a summary of
+    # the scan there and retains the detailed macro landing result at top level.
+    detail = rec.get("short_scan")
+    scan = (rec.get("checks") or {}).get("short_scan") or detail
+    scan = scan if isinstance(scan, dict) else {}
+    if scan.get("macro_pin_landing") is not None:
+        return None
+    if (odb_sha and isinstance(detail, dict) and detail.get("odb_sha256") == odb_sha
+            and detail.get("verdict") == scan.get("verdict") and detail.get("macro_pin_landing") is not None):
+        return None
+    return "macro unit recorded without the pin-metal check result (sign-off tools older than 12-08 14:35Z): record again"
 
 
 def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=False):
@@ -244,8 +251,9 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=Fa
         return no(SUPERSEDED_RECORDS[rid])
     if not isinstance(rec, dict):
         return no("no sign-off record")
-    if pin_metal_missing(rec):
-        return no(pin_metal_missing(rec))
+    missing_pin_metal = pin_metal_missing(rec, rsha)
+    if missing_pin_metal:
+        return no(missing_pin_metal)
     status = (row or {}).get("status") or ""
     if record_meta.child_macro_credit((row or {}).get("element"), (row or {}).get("src"), rec.get("name")):
         return no("record is of a child landing macro (%s), not of this type" % str(rec.get("name"))[:60])
