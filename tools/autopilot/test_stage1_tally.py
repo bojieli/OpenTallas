@@ -184,6 +184,6 @@ def test_held_note_splits_real_shorts_from_the_cfg7_clock_open(tmp_path):       
         "db:a/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: PIN-SHORT: QC/x: ODB\\nrow\\n".replace("\\n", "\n")
         + "db:b/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: PIN-SHORT: qwen_kvsys y: ODB\n"
         + "db:c/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: CFG7-CLOCK-OPEN: S81/col_z: ODB\n")
-    t = T.held_note(tmp_path)
+    t = S.held_note(tmp_path)
     assert "real pin-to-pin shorts (not stage 1, not signed off): 2 databases (KV 1, QC 1)" in t
     assert "CFG7-CLOCK-OPEN (not stage 1, not signed off): 1 databases (S81 1)" in t
