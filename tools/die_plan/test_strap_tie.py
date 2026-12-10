@@ -122,3 +122,22 @@ def test_json_integer_and_sized_literal_plan_identical_physical_ties(tmp_path):
     assert integer == old and integer["stats"]["tied"] == 2
     for invalid in (-1, True, 1.5, "2'b02"):
         assert T.bit_of({"strap_k": invalid}, "strap_k[1]") is None
+
+
+def test_die_checks_reject_an_unqualified_tie_before_reading_odb(tmp_path, monkeypatch):
+    import pytest
+    import die_real_block_check as B
+
+    path = tmp_path / "obligations.json"
+    tie = {"inst": "u0", "pin": "strap_k[0]", "net": "VSS", "shapes": [["VIA", "VIA45", 1, 2]]}
+    path.write_text(json.dumps({"ties": [tie]}))
+    monkeypatch.setenv("STRAP_OBLIGATIONS", str(path))
+
+    with pytest.raises(ValueError, match=r"ties\[0\].*master"):
+        T.check_die()
+    with pytest.raises(ValueError, match=r"ties\[0\].*master"):
+        B.DieSide(None, "unused.odb", None)
+
+    tie["master"] = "blk"
+    path.write_text(json.dumps({"ties": [tie]}))
+    assert T.load_obligations() == [tie]
