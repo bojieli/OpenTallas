@@ -108,3 +108,5 @@
 ## 22:50 DIE-QC marks: keepout 39 table evidence/DIE-QC/qc_keepout39.tsv (from STACK-TOOLS DIE-KEEPOUT-VIOLATED, counts not um); slot-fit 10: 7 wait for die tap view, 3 PIN-MOVED (sle_stm_v2__cl55be2264, slw_sc_v1__cl64543eaf__cl4590432d, slw_sc_v2); layout-to-replace 42 PD-LINT -> QC-PLACE handover
 
 ## 22:53 DIE-QC keepout 39 (COORD: no spot move now): per-unit hits in evidence/DIE-QC/qc_keepout39.tsv; all 39 are PG-site hits (3,515 total), 39 clock-pad (332), 1 reset-pad (4). Tiles holding these spots: NOT mapped yet (table has counts, not coordinates). Proposed order: (1) cutoff-1 route result on the 108 tiles, (2) one die-plan spot move for all three classes, (3) re-route only tiles whose spots moved; no per-unit rebuild (all die-can-move).
+
+- 01:07 DIE-QC epyc14 scratch2 free 818 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 20 tiles, region.odb deleted 16
