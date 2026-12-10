@@ -293,7 +293,7 @@ def cmd_run(a):
     print("SEED route report %d, check_drc %d %s" % (len(route_ms), len(parse_markers(seed_rpt)), totals(seed_rpt)), flush=True)
     if seed_ss is not None and "error" in seed_ss:
         status, reason = "REFUSED", "SHORT-SCAN-FAILED: " + seed_ss["error"]
-    elif not originals:
+    elif not originals and not getattr(a, "rip_nets", None):
         status, reason = "ALREADY", "seed has 0 markers and 0 geometry shorts"
     elif len(originals) > MAX_MARKERS:
         status, reason = "REFUSED", "NOT-MY-CLASS"
