@@ -250,12 +250,22 @@ def flat_bound(P='u_u_irg_03_', D=139, cite='35b4139a8c40_dsdv_idx_rg3.sv'):
     return '\n'.join(L) + '\n'
 
 
+@pytest.fixture
+def idx_source_tree():
+    """Keep the proven reader sources in the sparse structural-test tree."""
+    source_dir = MC.ROOT / 'physical/die_plan/s81/bind/source_modules/portfix178'
+    assert (source_dir / 'dsdv_idx_rg3.sv').is_file()
+    assert (source_dir / 'dsdv_idx_rg3_nq_native.sv').is_file()
+    assert (source_dir / 'dsdv_idx_rg3_nq.sv').is_file()
+    return MC.ROOT
+
+
 @pytest.mark.parametrize('P,D,T', [('u_u_irg_03_', 139, 12), ('u_u_irg_07_u_rg3_', 139, 12), ('u_u_irg_01_', 123, 0)])
-def test_flat_idx_fit_retypes_the_13_reader_memories(P, D, T):
+def test_flat_idx_fit_retypes_the_13_reader_memories(P, D, T, idx_source_tree):
     import s81_svc_idx_fit as IDX
     cite = ('797dbb85dc12_dsdv_idx_rg3_nq_native.sv' if 'u_rg3' in P else '35b4139a8c40_dsdv_idx_rg3.sv')
     b = flat_bound(P, D, cite)
-    out, n, mac, rep = IDX.fit_flat(b, MC.ROOT)
+    out, n, mac, rep = IDX.fit_flat(b, idx_source_tree)
     assert n == 13 and mac == IDX.MACROS and rep['mq_depth'] == D and rep['mq_tail'] == T and rep['prefix'] == P
     assert 'dsdv_idx_rg2_m1k' not in out
     assert out.count("dsdv_idx_fit_mem #(.SRAM_MACRO(1'b1), .WORDS(768), .BITS(256)) %sg_land_" % P) == 4
@@ -267,7 +277,7 @@ def test_flat_idx_fit_retypes_the_13_reader_memories(P, D, T):
         assert f'reg [{23 * T - 1}:0] {P}mq_sh;' in out and f"assign {W}u_mq_rd = {{{{233{{1'b0}}}}, {P}mq_sh[{23 * T - 1} -: 23]}};" in out
     else:
         assert 'mq_ra_fit' not in out and f'.rd({W}u_mq_rd)' in out
-    assert IDX.fit_flat('module m; endmodule\n', MC.ROOT) == ('module m; endmodule\n', 0, {}, None)
+    assert IDX.fit_flat('module m; endmodule\n', idx_source_tree) == ('module m; endmodule\n', 0, {}, None)
 
 
 @pytest.mark.parametrize('old,new,why', [
@@ -277,12 +287,12 @@ def test_flat_idx_fit_retypes_the_13_reader_memories(P, D, T):
     ('structural_full/35b4139a8c40_dsdv_idx_rg3.sv', 'structural_full/35b4139a8c40_other.sv', 'provenance'),
     ('u_u_irg_03_u_iq (', 'u_u_irg_03_u_iqx (', 'reader roles'),
 ])
-def test_flat_idx_fit_refuses_any_netlist_difference(old, new, why):
+def test_flat_idx_fit_refuses_any_netlist_difference(old, new, why, idx_source_tree):
     import s81_svc_idx_fit as IDX
     b = flat_bound()
     assert old in b
     with pytest.raises(ValueError, match=why):
-        IDX.fit_flat(b.replace(old, new), MC.ROOT)
+        IDX.fit_flat(b.replace(old, new), idx_source_tree)
 
 
 # ---- WR_DATA structural root (S10-SVC 12-03): the name test of pmem_struct replaced by a flop-Q check ----
