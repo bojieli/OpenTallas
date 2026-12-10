@@ -35,6 +35,7 @@ def run(tmp_path, monkeypatch, seed_ss, edited_ss=None):
     monkeypatch.setattr(E, "session", session)
     monkeypatch.setattr(E, "facts", lambda *a: [])
     monkeypatch.setattr(E, "short_scan", lambda kit, db, out, a: seed_ss if Path(out).name == "seed_shorts" else edited_ss)
+    monkeypatch.setattr(E.drc_truth, "run", lambda *a: {"class_a": 0, "class_b": 0, "real_candidates": 0})
     a = argparse.Namespace(work=str(tmp_path / "w"), request=None, db=str(tmp_path / "r.odb"), drc_rpt=str(tmp_path / "r.rpt"), kit=None, sdc="", image=None,
                            rungs="nets", timing=False, response=None, end_iter=64, threads=1, mem=1)
     rc = E.cmd_run(a)

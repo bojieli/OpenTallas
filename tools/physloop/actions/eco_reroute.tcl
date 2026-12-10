@@ -246,7 +246,8 @@ foreach n [$blk getNets] {
 }
 foreach n $rip { set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { odb::dbWire_destroy $w } }
 if {[env_or ER_FASTROUTE_TCL ""] ne ""} { source $::env(ER_FASTROUTE_TCL) } else { set_routing_layers -signal [env_or ER_MIN_LAYER M2]-[env_or ER_MAX_LAYER M7] }
-set_nets_to_route [lmap n $rip {$n getName}]
+# The rip list already holds exact dbNets. STA pattern lookup can drop escaped bus-bit names.
+foreach n $rip { grt::add_net_to_route $n }
 global_route -allow_congestion -verbose
 ot_clk_freeze_assert er_grt
 # a ripped local net GRT gives no guide gets the gcell box on the two lowest layers (as eco2_session, C-ECO2-GRT-NOGUIDE)
