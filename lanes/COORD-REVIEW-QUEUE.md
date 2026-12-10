@@ -116376,3 +116376,4 @@ epyc10: ok
 epyc13: oth-ubuntu-713347-1796909968.scope,coord-pv11b6518d-jog-short-1210.service
 epyc14: coord-pve3ab90e7-jog-avoid-1210.service
 intel3: ok
+- 2026-12-10 06:26 PST KIT-WAVE [s81] -> S81 die owner (COORD): 2 event(s): ot_s81sl_leaf__t8 route FAIL ROUTING (grt-overflow: drc 0 OT_GRT_OVERFLOW_ABORT stage=grt class=GRT_OVERFLOW: type=ot_s81sl_leaf__t8 rule=ITER_OVERFLOW overflow=45247 hot=(817,215)-(860,258)um share) job 5dfb5a7c855a; ot_s81sl_leaf__t8 LAUNCHED (kw-s81-ots81slleaft8-19-12768)
