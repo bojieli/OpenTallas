@@ -252,3 +252,4 @@
 - 2026-12-09 17:14 PST DONE [KV-AREA] ot-push-main otpush-renewed-glider-198064 on renewed-glider: rc=0 after 423 s, ended 01:14:54, log /srv/opentallas-scratch2/claude/KV-AREA/hgiland/trreg/push11.out, cmd: ot-push-main 
 - 2026-12-09 17:24 PST DONE [KV-AREA] ot-run oth-ubuntu-2694745-1796865443 on outgoing-giraffe: rc=0 after 422 s, ended 01:24:18, log /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land/bs.otrun, cmd: --die --mem 48 --threads 4 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/KV-AREA/hgiland/c5land -- bash /srv/opentallas-scratch2/claud
 - 2026-12-09 17:37 PST DONE [KV-AREA] ot-push-main otpush-renewed-glider-820062 on renewed-glider: rc=0 after 30 s, ended 01:37:35, log /srv/opentallas-scratch2/claude/KV-AREA/hgiland/trreg/push12.out, cmd: ot-push-main 
+- 2026-12-09 17:48 PST DONE [KV-AREA] ot-push-main otpush-tolerant-swine-3387448 on tolerant-swine: rc=0 after 18 s, ended 17:48:58, log none, cmd: ot-push-main 
