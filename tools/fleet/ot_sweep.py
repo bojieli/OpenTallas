@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ot_delete_guard as G
 import pre_delete_export as PX
 
+LANE_KEEP_MAX_S = 7 * 86400
 INFRA = {"rt", "rt-data", "hub-coord", "autopilot", "ot-jobs", "ot-job-failed-logs", "_ot_autoclean_ctl", "signed-keep", "fleet-ops-r", ".push-tmp", "lost+found"}
 
 
@@ -76,6 +77,11 @@ def run(a):
         for lane in sorted(os.listdir(r)):
             lp = os.path.join(r, lane)
             if lane in INFRA or not os.path.isdir(lp) or os.path.islink(lp):
+                continue
+            # R39-1210 (COORD item 53): a lane dir can be leased as a whole with <lane dir>/.ot-keep-until (first line: epoch; at most 7 days from the file's
+            # mtime, 150 GB free-disk floor as for entries), so a lane need not run a loop that touches every entry
+            if G.keep_marker_refusal(lp, max_s=LANE_KEEP_MAX_S):
+                why_n["lane keep marker"] = why_n.get("lane keep marker", 0) + 1
                 continue
             for c in sorted(os.listdir(lp)):
                 if time.time() - t0 > a.max_seconds:

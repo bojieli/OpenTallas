@@ -1113,7 +1113,7 @@ KEEP_MAX_S = 48 * 3600           # bounded: the marker never protects for more t
 KEEP_DISK_FLOOR_GB = 150         # below this much free space on the filesystem the marker is ignored
 
 
-def keep_marker_refusal(t, now=None):
+def keep_marker_refusal(t, now=None, max_s=None):
     """-> reason when <t>/.ot-keep-until (first line: epoch seconds the owner wants it kept until, optional text after) is valid: not expired,
     not older than KEEP_MAX_S counted from the file's mtime, and the filesystem has at least KEEP_DISK_FLOOR_GB free.  Never raises."""
     import time as _t
@@ -1127,7 +1127,7 @@ def keep_marker_refusal(t, now=None):
         until = float(first[0]) if first else st.st_mtime + KEEP_MAX_S
     except (OSError, ValueError):
         return None
-    until = min(until, st.st_mtime + KEEP_MAX_S)
+    until = min(until, st.st_mtime + (KEEP_MAX_S if max_s is None else max_s))
     if now >= until:
         return None
     try:
