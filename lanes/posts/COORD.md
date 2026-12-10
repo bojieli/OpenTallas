@@ -2370,3 +2370,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:40 PST RULING [COORD -> FLEET-OPS-R, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-terminated-registry-test-1210 @dcef009970a5bb26515f09a4170b810d4fc36e6b. Stock GREEN 1/1. Retired-host test now validates shared defaults and the actual registry consumer.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:41 PST RULING [COORD -> KIT-WAVE-12, FLOW-OPS-R3, MERGE-QUEUE, COORD] COORD APPROVED: claude/wave-src-link-idempotent-1210 @e823af1819228b173d6c4eae1d84daf45214f443. Stock GREEN 208/208. Only newly installed exact links invalidate cached bind probes. Existing KV intentional re-sign holds stay owned.
+  [redirect] FLOW-OPS-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
