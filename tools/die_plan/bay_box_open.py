@@ -5,6 +5,7 @@
 # bloated by BLOAT_NM and clipped to the box.  Everything else stays unchanged.
 # Env: IN OUT [BOXES=json file of [x0,y0,x1,y1] die um | CK=1: boxes = bbox of every ck_* instance] [CK_PREFIX=ck_] [MARGIN_NM=54] [LAYERS=M1,...,M8]
 #      [ADD_ONLY=1: the cover is already cut (tile opened earlier, pristine region lost): only add the REAL_BOX metal inside the boxes, bloated by BLOAT_NM, clipped to the box]
+#      [GROW_NM=n: no cut; every obstruction on LAYERS that touches a box is grown by n nm on all sides (more keep-away from the real metal behind it)]
 #      [REAL_BOX=json] [BLOAT_NM=40] [MASTER=CKINVDCx16_ASAP7_75t_R: only these masters when CK=1 (empty = all ck_ instances)]
 import collections, json, os, sys, odb
 db = odb.dbDatabase.create(); odb.read_db(db, os.environ["IN"]); tech = db.getTech(); blk = db.getChip().getBlock(); u = tech.getDbUnitsPerMicron(); k = u / 1000.0
@@ -52,6 +53,16 @@ def real_add(a, bx, lim, bloat):
     if lim: c = (max(c[0], lim[0]), max(c[1], lim[1]), min(c[2], lim[2]), min(c[3], lim[3]))
     return c if c[0] < c[2] and c[1] < c[3] else None
 stat = collections.Counter(); kill = []; add = []
+if os.environ.get("GROW_NM"):
+    gr = int(int(os.environ["GROW_NM"]) * k)
+    for o in list(blk.getObstructions()):
+        b = o.getBBox(); L = b.getTechLayer().getName()
+        if L in LAYERS and boxes_hit((b.xMin(), b.yMin(), b.xMax(), b.yMax())):
+            kill.append(o); add.append((L, (b.xMin() - gr, b.yMin() - gr, b.xMax() + gr, b.yMax() + gr))); stat["grown_" + L] += 1
+    for o in kill: odb.dbObstruction.destroy(o)
+    for L, c in sorted(set(add)): odb.dbObstruction.create(blk, tech.findLayer(L), c[0], c[1], c[2], c[3])
+    print("BOXOPEN grow", len(boxes), "boxes;", dict(stat), flush=True)
+    odb.write_db(db, os.environ["OUT"]); sys.stdout.flush(); os._exit(0)
 if os.environ.get("ADD_ONLY") == "1":
     for bx in boxes:
         for L in LAYERS:
