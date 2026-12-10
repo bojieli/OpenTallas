@@ -86,7 +86,8 @@ module qkd_pv16_vport_b #(parameter integer MUT = 0, DQ = 15, RT = 63) (
         always @(posedge ck or negedge rn) if (!rn) sv[w] <= 1'b0; else sv[w] <= sv[w-1];
         always @(posedge ck) ss[w] <= ss[w-1];
     end endgenerate
-    wire sl_ok = sl_q <= 8'(SLM + 1);
+    // The final physical slot is 256 at the largest legal RT bound; the configured index stays 8-bit.
+    wire sl_ok = {1'b0, sl_q} <= 9'(SLM + 1);
     wire slot = sl_ok && sv[sl_q], sel = sl_ok && ss[sl_q];
     // ---- input pin registers (every port registered) ----
     reg slot_q;

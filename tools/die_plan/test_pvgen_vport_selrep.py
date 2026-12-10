@@ -15,9 +15,11 @@ pytestmark = pytest.mark.skipif(shutil.which("iverilog") is None or not all(f.is
                                 reason="iverilog or the bench sources missing (sparse tree)")
 
 
-def run(tmp_path, defines, mut=0):
+def run(tmp_path, defines, mut=0, *, cycles=NCYC, **params):
     out = tmp_path / "t.vvp"
-    cmd = ["iverilog", "-g2012", *defines, f"-Ptb_kvba_vport.MUT={mut}", f"-Ptb_kvba_vport.NCYC={NCYC}", "-o", str(out), *map(str, SRC)]
+    overrides = [f"-Ptb_kvba_vport.{name}={value}" for name, value in params.items()]
+    cmd = ["iverilog", "-g2012", *defines, *overrides, f"-Ptb_kvba_vport.MUT={mut}",
+           f"-Ptb_kvba_vport.NCYC={cycles}", "-o", str(out), *map(str, SRC)]
     subprocess.run(cmd, check=True, capture_output=True)
     return subprocess.run(["vvp", str(out)], check=True, capture_output=True, text=True, cwd=tmp_path, timeout=300).stdout
 
@@ -29,11 +31,13 @@ PIPE = ["-DOT_PV_VPORT_SELREP32", "-DOT_PV_VPORT_SELPIPE"]
 def test_lockstep_pass(tmp_path, defines):
     assert "KVBA_VPORT PASS" in run(tmp_path, defines)
 
+def test_lockstep_at_max_configured_bound(tmp_path):
+    assert "KVBA_VPORT PASS" in run(tmp_path, [], cycles=4000, D=15, R=239, RB=239)
+
 
 @pytest.mark.parametrize("mut", [1, 5])
 def test_mutants_fail_with_selrep(tmp_path, mut):
     assert "KVBA_VPORT FAIL" in run(tmp_path, ["-DOT_PV_VPORT_SELREP32"], mut)
-
 
 @pytest.mark.parametrize("mut", [1, 5])
 def test_mutants_fail_with_selpipe(tmp_path, mut):
