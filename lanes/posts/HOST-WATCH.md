@@ -1277,3 +1277,4 @@
 - 2026-12-10 08:37 PST HOST-DOWN epyc13 since 12-10 16:32 UTC: Connection closed by 84.32.189.120 port 22
 - 2026-12-10 08:37 PST HOST-DOWN epyc13 since 12-10 16:32 UTC: Connection closed by 84.32.189.120 port 22
 - 2026-12-10 08:37 PST HOST-UP epyc13 after 5 min
+- 2026-12-10 10:34 PST HOST-UP intel3 after 2948 min
