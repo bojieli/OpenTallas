@@ -259,7 +259,8 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=Fa
     if dbsha != rsha:
         return no("record database sha %s != exported database %s" % (dbsha[:12], rsha[:12]))
     src_ = str(ev["drc_router_source"] or "")
-    if ev["drc_router"] is None or not ("5_2_route" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
+    # 12-09 COORD: a count the record took from a router receipt bound to these database bytes (route_binding.json; source says "receipt for these DB bytes")
+    if ev["drc_router"] is None or not ("5_2_route" in src_ or "receipt for these DB bytes" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
         return no("router DRC count from 5_2_route.json not recorded")
     scan, shorts = ev["short_scan"], ev["short_scan_shorts"]
     if ev["short_scan_odb"] not in (None, rsha):
