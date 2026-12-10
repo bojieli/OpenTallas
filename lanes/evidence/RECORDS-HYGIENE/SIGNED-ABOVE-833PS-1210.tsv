@@ -1,0 +1,72 @@
+die	unit	achieved_period_ps	record	profile
+QC	slw_hc1__cl68f9248e__cl144ee7b3	874.37	617104373995	minimal
+S81	dsdv_bksel_q	874.23	3a374028043f	minimal
+QC	cbn_q11__cl5cc92dfe	873.47	021d73e9fb7c	minimal
+QC	sle_fw_v2__cl6740750e	870.62	2bf499582db4	minimal
+QC	sle_stm_v2__cl7b3062fa	869.0	8987c6743584	minimal
+QC	sle_hc1__cl7d360508__pv77c16c8a	868.97	5cc121ea8175	minimal
+QC	sle_stm_v3	868.58	829b145d5c1e	minimal
+QC	tt_ctlm	867.7	aafa80eb16a3	minimal
+S81	serdes__t1__clb45db5be	865.14	7e07b901ab74	minimal
+QC	slw_st_a_v2__clf4365a62	863.42	53818b7719ac	minimal
+QC	coll_ftc	859.84	857dde4f8f78	minimal
+QC	cbn_q01__clab6e67f2	857.3	875626ff00fa	minimal
+QC	slw_hc2__cla3497502__cl16607c7a	857.01	293925f0f97a	minimal
+KV	kv3_sys_SD_v1	856.31	6c7515ab2573	minimal
+QC	slw_hc1__cl3449ea95	854.83	5853354cc56c	minimal
+KV	kv3_phy_v1	854.33	3fbc6ae7893c	minimal
+S81	slice_station__t18	853.51	0f481634e585	minimal
+QC	native59	853.43	8b6785622812	minimal
+QC	slw_fe_v2__cle312294d	853.28	751b52f7e171	minimal
+QC	sle_hc1__cl22c1ff36__pve289215f	851.83	20ad6bea47ef	minimal
+S81	dsdv_gunit_l1f_ba0	851.37	3eb22b5fbbc1	minimal
+QC	sle_hc0__cl929603c0__cl38badc56	850.87	825e4105f9d2	minimal
+QC	sle_hc0__cl05696ed1	849.95	03c5d604402b	minimal
+S81	slice_station__t40__clc8fb2c8c	849.32	11fb32d5d15d	minimal
+QC	cbn_q11__cl49ae4555	847.44	22a6e088994a	minimal
+QC	coll_n	846.14	312ae84ad1cb	minimal
+QC	slw_fw_v2__cl8f84514c	845.58	52969cb59bbf	minimal
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	843.15	a66455eebb88	minimal
+HEAD	hd_host_e	842.76	949fb7abdd96	minimal
+QC	coll_s	842.73	25c5a5e933aa	minimal
+QC	sle_st_a_v1__cl67389ecd	841.72	132c0bce4c4d	minimal
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	840.85	075969e2b8e1	minimal
+QC	slw_st_a_v1__clb036e152	840.31	4e2be7ffe2d6	minimal
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	839.65	0ec104dafe29	minimal
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	839.64	0abf78b119ed	minimal
+QC	sle_st_a_v1__cl989804f6__cl18eece69	839.5	0be5e8840ff4	minimal
+QC	slw_st_a_v2__cl9f076a5c	838.59	49d5b1b782c6	minimal
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	837.67	7fdcc1484115	minimal
+QC	sle_st_a_v2__pv4242de79	837.67	524fa9117e13	minimal
+S81	slice_station__t52	837.49	3def77a41714	minimal
+QC	slw_hc2__cl6bcaba89	837.46	dadef85c50ed	minimal
+QC	slw_stm_v2__cl9beb65e6	837.41	ff7f4e89fa24	minimal
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	837.23	2135e92441b5	minimal
+QC	sle_fw_v1__cl9d029624	837.17	39afcd2837a3	minimal
+S81	slice_station__t25	835.23	2f7272a4ea01	minimal
+QC	sle_hc1__cl22c1ff36__pve230954c	834.52	369a9d37a733	minimal
+S81	slice_station__t6__cl0755c26e	833.67	23941253ec2f	minimal
+# period unknown (record body carries no achieved_period_ps)
+S81	ot_s81c_attn_hcore
+S81	ot_s81dv_eng_finish
+S81	ot_s81dv_norm_finish
+S81	ot_s81sl_egg
+S81	ot_s81sl_egn
+S81	ot_s81sl_ve_m
+S81	ot_s81sl_ve_s
+S81	ot_s81sl_vn_a
+S81	ot_s81sl_xrt3
+S81	ot_v41_bf16_half
+S81	ot_v41_bf_col3_c
+QC	cbx_q10__cl89936551
+QC	cbx_q10__cl89936551_h
+QC	glue
+QC	sle_fw_v2__cl69f5e854
+QC	slw_fw_v1__clf51c11d8__cl592e3d37
+KV	kv3_astk
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5
+KV	qkd_ectlk_q2
+KV	qkd_hr_cdc_hi
+KV	qkd_hr_core_peer
+KV	qkd_hr_phy_pad
+KV	qkd_kvs_pcf_h_head_p
