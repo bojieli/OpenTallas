@@ -1,19 +1,19 @@
-# REPLICATION.tsv 2026-12-10 07:40: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 209. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-10 07:51: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 208. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
-S81	leaf	75	47	0	28	cts 15; grt 7; route 4; signoff 1; floorplan 1	S81DISP-B-BUILDING 26; S81DISP-D-KIT-SWEPT-WHILE-ROUTE-HELD 2	S81-WIDEN-BIND 28
-S81	col_h9_r0	60	36	0	24	grt 10; route 8; cts 5; place 1	COLUMN-FLAT-BUILD (waits its own flat route record 18; COLUMN-FAMILY-HOLD (waits the family's flat exampl 5; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 1	COL-CREDIT 24
-S81	svc	24	3	0	21	cts 9; floorplan 5; place 5; none 1; grt 1	S81DISP-B-BUILDING 21	S81-SVC 21
-S81	dsdv	41	24	20	17	cts 8; place 7; synth 1; none 1	S81DISP-DSDV-BUILDING 16; UNCLASSIFIED 1	S81-DSDV 17
-S81	col_h9_r2	60	46	0	14	signoff 10; route 3; none 1	COLUMN-FLAT-BUILD (waits its own flat route record 9; WAITS-FAMILY-ROUTE 4; S81-COL-RECORD-MDRC-FAIL 1	COL-CREDIT 14
+S81	leaf	75	47	0	28	cts 14; grt 8; route 4; signoff 1; floorplan 1	S81DISP-B-BUILDING 26; S81DISP-D-KIT-SWEPT-WHILE-ROUTE-HELD 2	S81-WIDEN-BIND 28
+S81	col_h9_r0	60	37	0	23	grt 11; route 8; cts 4	COLUMN-FLAT-BUILD (waits its own flat route record 18; COLUMN-FAMILY-HOLD (waits the family's flat exampl 5	COL-CREDIT 23
+S81	svc	24	3	0	21	cts 14; none 4; synth 2; grt 1	S81DISP-B-BUILDING 21	S81-SVC 21
+S81	dsdv	41	24	20	17	cts 8; place 6; synth 1; grt 1; none 1	S81DISP-DSDV-BUILDING 16; UNCLASSIFIED 1	S81-DSDV 17
+S81	col_h9_r2	60	46	0	14	signoff 11; route 3	COLUMN-FLAT-BUILD (waits its own flat route record 9; WAITS-FAMILY-ROUTE 4; S81-COL-RECORD-MDRC-FAIL 1	COL-CREDIT 14
 S81	col_h9_r1	60	48	0	12	signoff 9; route 2; grt 1	COLUMN-FLAT-BUILD (waits its own flat route record 7; COLUMN-FAMILY-HOLD (waits the family's flat exampl 5	COL-CREDIT 12
-S81	col_h10_r0	12	1	0	11	none 4; route 2; place 2; cts 1; floorplan 1	COLUMN-FAMILY-HOLD (waits the family's flat exampl 10; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 1	COL-CREDIT 11
+S81	col_h10_r0	12	1	0	11	route 4; place 3; none 3; grt 1	COLUMN-FAMILY-HOLD (waits the family's flat exampl 10; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 1	COL-CREDIT 11
 S81	col_h10_r2	12	8	0	4	route 4	WAITS-FAMILY-ROUTE 4	COL-CREDIT 4
-S81	col_h10_r1	12	10	0	2	cts 1; route 1	COLUMN-FAMILY-HOLD (waits the family's flat exampl 1; COLUMN-FLAT-BUILD (waits its own flat route record 1	COL-CREDIT 2
+S81	col_h10_r1	12	10	0	2	route 2	COLUMN-FAMILY-HOLD (waits the family's flat exampl 1; COLUMN-FLAT-BUILD (waits its own flat route record 1	COL-CREDIT 2
 S81	other	76	74	70	2	grt 1; route 1	S81-PG-UNPOWERED 2	S81-SVC 2
 S81	slice-other	17	16	12	1	none 1	S81DISP-B-BUILDING 1	S81-WIDEN-BIND 1
 QC	su/st/fe/fw	123	120	97	3	route 2; grt 1	QC-SU_C-SEAT 2; QC-SLECTL-HC-STATION 1	ATTEND 3
 QC	cb	17	16	12	1	route 1	QC-CB-FINISH-TIMING-FAIL 1	QC-PLACE 1
-KV	pv	32	1	1	31	none 29; grt 1; cts 1	WAITS-FAMILY-ROUTE 17; UNCENSUSED/HELD 14	KV-PV 31
-KV	pc	24	0	0	24	route 9; grt 7; floorplan 3; signoff 1; none 1	WAITS-FAMILY-ROUTE 24	KV-PC 24
+KV	pv	32	1	1	31	none 26; floorplan 2; cts 2; route 1	WAITS-FAMILY-ROUTE 17; UNCENSUSED/HELD 14	KV-PV 31
+KV	pc	24	0	0	24	route 13; grt 9; signoff 1; cts 1	WAITS-FAMILY-ROUTE 24	KV-PC 24
 KV	hg/hgi	23	12	0	11	place 6; cts 4; floorplan 1	WAITS-FAMILY-ROUTE 11	KV-AREA 11
 KV	hub/sys/cores	34	31	28	3	floorplan 1; cts 1; signoff 1	WAITS-FAMILY-ROUTE 3	KV-DISPATCH 3
