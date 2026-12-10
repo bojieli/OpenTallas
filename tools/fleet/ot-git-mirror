@@ -160,14 +160,22 @@ def is_ancestor(a, b):
 
 
 def only_rejected_updates(err):
-    """GIT-MIRROR-1119: `git fetch` exits 1 with ' ! [rejected] <lane ref> (non-fast-forward)' when GitHub moved a claude/* branch differently from the mirror (here claude/s81-col-prd-obs-1117 since
-    11-17).  The fetch of main and of every other ref succeeded, so the unit must not sit in 'failed' for 2 days: warn (the line is printed), exit 0.  Any other error text keeps rc 1."""
-    ls = [l.strip() for l in (err or "").splitlines() if l.strip()]
-    if not ls:
-        return False
-    rej = [l for l in ls if l.startswith("!") and "[rejected]" in l and "refs/heads/main" not in l and " main " not in l and "-> main" not in l]
-    other = [l for l in ls if l not in rej and not l.startswith(("From ", "remote:"))]
-    return bool(rej) and not other
+    """Allow lane divergence warnings alongside successfully fetched refs."""
+    lane_reject = re.compile(
+        r"!\s+\[rejected\]\s+\S+\s+->\s+claude/\S+\s+\(non-fast-forward\)"
+    )
+    updated_ref = re.compile(
+        r"(?:\*\s+\[new branch\]|[0-9a-f]{7,64}\.\.[0-9a-f]{7,64})"
+        r"\s+\S+\s+->\s+\S+"
+    )
+    rejected_lane = False
+    for line in (err or "").splitlines():
+        line = line.strip()
+        if lane_reject.fullmatch(line):
+            rejected_lane = True
+        elif line and not line.startswith(("From ", "remote:")) and not updated_ref.fullmatch(line):
+            return False
+    return rejected_lane
 
 
 def checked_out_lanes():
@@ -197,6 +205,10 @@ def sync(fetch_only=False, forward=True):
     except OSError:
         return 0                                           # the previous sync still runs
     f = fetch_origin()      # no -q: with -q a rejected ref exits 1 with EMPTY stderr and cannot be told from a real failure
+    if f.returncode and "error: fetching ref refs/heads/main failed: incorrect old value provided" in f.stderr:
+        # The short main-only fetch may have won the ref transaction during this fetch.
+        print("fetch: main advanced concurrently, retrying once")
+        f = fetch_origin()
     rc = 0
     if f.returncode:
         # a rejected non-forced claude/* update (GitHub moved a branch the mirror holds differently) is reported, not fatal
