@@ -239,7 +239,9 @@ def detect(events, now, state=None, parked=PARKED_DEFAULT):
         if e["kind"] == "launch":
             last_launch[e["die"]] = e["t"]
         elif e["kind"] == "private_launch":
-            last_private[e["die"]] = e
+            previous = last_private.get(e["die"])
+            if previous is None or e["t"] > previous["t"]:
+                last_private[e["die"]] = e
             continue                                  # a private launch alone never makes a die "known" to the wave checks
         if "die" in e:
             dies.add(e["die"])
