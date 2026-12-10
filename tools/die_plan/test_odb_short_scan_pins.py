@@ -90,3 +90,5 @@ def test_pin_count_verdict_pure():
     assert S.pin_count_verdict({"block_pins": 4}, 5)[1] == "COUNT-MISMATCH"
     assert S.pin_count_verdict({"block_pins": 5}, 5) == ("pins expected 5 / inspected 5", None)
     assert S.pin_count_verdict({"block_pins": 5}, None)[1] is None
+    line, why = S.pin_count_verdict({"block_pins": 1152}, 1132)     # real hd_spn_wshim_rx: 20 clock / reset / control pins are not in pins.json
+    assert why is None and "extra 20" in line

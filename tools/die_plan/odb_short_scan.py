@@ -914,12 +914,16 @@ def wired_verdict(stats, source, min_frac=MIN_WIRED_FRAC, allow_unrouted=False):
 
 
 def pin_count_verdict(stats, expect):
-    """-> (line, reason): 'pins expected N / inspected M' and None, or 'COUNT-MISMATCH' / 'VACUOUS'.  expect None = no list given: counts are printed, mismatch unknown."""
+    """-> (line, reason): 'pins expected N / inspected M' and None, or 'COUNT-MISMATCH' / 'VACUOUS'.  The kit pins.json lists the DATA pins only
+    (the face guard skips clock ports, typed controls and arst_n / rst_n), so a good database holds >= expected pins: only FEWER pins read than
+    listed is a mismatch (a wrong child or a truncated read); the surplus is printed as 'extra'.  expect None = no list given: counts only."""
     got = stats.get("block_pins", 0)
     line = "pins expected %s / inspected %d" % ("-" if expect is None else expect, got)
+    if expect is not None and got > expect:
+        line += " (extra %d: clock / reset / control pins not in the list)" % (got - expect)
     if not got:
         return line, "VACUOUS"
-    if expect is not None and expect != got:
+    if expect is not None and got < expect:
         return line, "COUNT-MISMATCH"
     return line, None
 
