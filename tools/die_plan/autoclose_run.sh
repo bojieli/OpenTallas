@@ -42,4 +42,6 @@ case "$VERDICT" in
   PASS|PASS-NOCHANGE) [ $CRC = 0 ] || { [ -f $O/acl.odb ] && mv -f $O/acl.odb $O/acl.UNCERTIFIED.odb; exit 1; } ;;
   *) [ -f $O/acl.odb ] && mv -f $O/acl.odb $O/acl.UNCERTIFIED.odb; echo "CERT $VERDICT: acl.odb renamed acl.UNCERTIFIED.odb"; exit 1 ;;
 esac
+# R34: PASS-NOCHANGE (rc 0) wrote no acl.odb: a step that writes no database is a failure, never a continuing loop
+[ "${ACL_WRITE:-1}" = 0 ] || [ -s $O/acl.odb ] || { echo "AUTOCLOSE-NO-DB: the loop wrote no certified acl.odb in $O (verdict $VERDICT): FAILED"; exit 3; }
 exit ${LRC:-0}

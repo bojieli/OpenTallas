@@ -33,7 +33,7 @@ foreach inst [$blk getInsts] {
   set b [$inst getBBox]
   set master [$inst getMaster]
   set h [expr {[$master isBlock] ? [ot_um 2.0] : 0}]
-  if {([info exists ::env(DIE_BAYS_EXTRA)] || [info exists ::env(DIE_BAYS_SPOTS)]) && [string match TAPCELL_* [$master getName]]} {
+  if {[string match TAPCELL_* [$master getName]]} {      ;# R34: always built; read only by the relay / die-spot reservation below (no other kit path reads it)
     set tap [list [$b xMin] [$b yMin] [$b xMax] [$b yMax] [$inst getName]]
     for {set j [expr {[$b yMin] / $row_h}]} {$j <= ([$b yMax] - 1) / $row_h} {incr j} {
       lappend ot_taps($j) $tap

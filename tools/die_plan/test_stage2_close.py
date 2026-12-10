@@ -1,3 +1,4 @@
+import json
 import os
 """AUTO-CLOSE 12-06: stage2_close.py (pure planner) + post_route_drv/clk_trim_insert.tcl (pure helpers) + the --insert-tcl runner hook."""
 import shutil
@@ -896,3 +897,46 @@ def test_unmeasured_record_never_closes(tmp_path):
 def test_route_script_blocks_spots_only_for_its_own_route():
     tcl = (HERE / "post_route_drv" / "hold_eco_internal_route.tcl").read_text()
     assert tcl.index("dbObstruction_create") < tcl.index("global_route -guide_file") < tcl.index("dbObstruction_destroy") < tcl.rindex("write_db $out/hei_routed.odb")
+
+
+def _nodb_line():
+    for ln in (HERE / "autoclose_run.sh").read_text().splitlines():
+        if "AUTOCLOSE-NO-DB" in ln:
+            return ln
+    raise AssertionError("autoclose_run.sh lost its no-database check")
+
+
+def _run_nodb(tmp_path, acl_write, make_db):
+    if make_db:
+        (tmp_path / "acl.odb").write_text("db")
+    env = dict(os.environ, O=str(tmp_path), VERDICT="PASS-NOCHANGE")
+    if acl_write is None:
+        env.pop("ACL_WRITE", None)
+    else:
+        env["ACL_WRITE"] = acl_write
+    return subprocess.run(["bash", "-c", _nodb_line() + "\necho CONTINUED"], env=env, capture_output=True, text=True)
+
+
+def test_register_loop_that_wrote_no_database_exits_3(tmp_path):                       # R34: rc 0 PASS-NOCHANGE with no acl.odb was a quiet loop
+    r = _run_nodb(tmp_path, None, False)
+    assert r.returncode == 3 and "AUTOCLOSE-NO-DB" in r.stdout and "CONTINUED" not in r.stdout
+
+
+def test_register_loop_with_a_database_or_acl_write_0_still_exits_0(tmp_path):
+    assert _run_nodb(tmp_path, None, True).returncode == 0
+    assert _run_nodb(tmp_path / "x" if (tmp_path / "x").mkdir() is None else tmp_path, "0", False).returncode == 0
+
+
+def test_missing_constraint_sdc_is_failed_input_naming_the_path(tmp_path, monkeypatch):
+    import argparse
+    kit, base = tmp_path / "kit", tmp_path / "kit" / "run" / "base"
+    base.mkdir(parents=True)
+    monkeypatch.setattr(S2, "sh", lambda *a, **k: 0)
+    monkeypatch.setattr(S2, "stage_nomcap", lambda k: 0)
+    monkeypatch.setattr(S2, "wait_for_memory", lambda *a, **k: None)
+    monkeypatch.setattr(HR, "signoff_cmd", lambda *a, **k: ["true"])
+    a = argparse.Namespace(kit=str(kit), base=str(base), name="x", out=str(tmp_path / "out"), first_signoff=None, max_iter=1, threads=1,
+                           amax=300.0, target=8.0, steps="register", sign_image="img", no_docker_check=True, no_reroute=True, clock_first=False)
+    assert S2.run(a) == 3
+    rec = json.loads((tmp_path / "out" / "S2CLOSE.json").read_text())
+    assert rec["verdict"].startswith("FAILED-INPUT: missing ") and str(kit / "constraint.sdc") in rec["verdict"]

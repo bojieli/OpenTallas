@@ -701,6 +701,9 @@ def run(a):
             if read_signoff(so)[1] or signoff_error(out / "so0.log", so):
                 break
     ff, tt = read_signoff(so)
+    if not tt and not (kit / "constraint.sdc").is_file() and not (base / "6_final.sdc").is_file():
+        # R34: a job dir without its constraint.sdc cannot be signed off: name the missing file (the result used to read "first null, final null")
+        return finish(3, "FAILED-INPUT: missing %s (no %s either); the kit context file was removed or never staged" % (kit / "constraint.sdc", base / "6_final.sdc"))
     if not tt:
         return finish(3, "first sign-off has no tt/ep_tt.tsv (%s): %s" % (signoff_error(out / "so0.log", so) or "killed, no error line", so))
     cur = classify(ff, tt)
@@ -764,6 +767,7 @@ def run(a):
                     st["reroute"] = reroute_fork(kit, base, sd, d / "acl.odb", it, launch=not a.no_reroute)
                     st["result"] = "registers inserted on %s; %s" % (sd, st["reroute"].get("launched") and "route resumed in %s" % st["reroute"]["fork"] or st["reroute"].get("why") or "fork ready, not launched")
                 else:
+                    st["rc"] = st["rc"] or 3                  # R34: no database written is a failure whatever the loop's rc
                     st["result"] = failed["register"] = "register loop wrote no certified acl.odb (rc %s, %s.log)" % (st["rc"], d)
                 if st.get("reroute", {}).get("launched"):         # the fork replaces this database: no further ECO on it
                     print("S2CLOSE step", it, step, st["result"], flush=True)
@@ -825,6 +829,8 @@ def run(a):
     if cur["passed"]:
         return finish(0, "PASS: extracted TT setup %.2f >= %g, internal FF hold >= 0" % (cur["tt_wns"], GS))
     rec["residual"] = residual(cur, unpaid, clock_info, failed)
+    if failed:                               # R34: a step that wrote no database / kept no result is FAILED (exit 3, as the header says), never a quiet "not closed" loop
+        return finish(3, "FAILED: " + "; ".join("%s: %s" % kv for kv in sorted(failed.items())) + " (%d setup ends, %d internal hold ends still open)" % (len(cur["setup_fail"]), len(cur["hold_internal"])))
     return finish(1, "NOT CLOSED: %d setup ends, %d internal hold ends (residual lists each with its reason)" % (len(cur["setup_fail"]), len(cur["hold_internal"])))
 
 
