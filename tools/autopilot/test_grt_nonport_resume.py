@@ -28,13 +28,14 @@ class GrtNonportResume(unittest.TestCase):
         old["config.mk"]+="export PRE_GLOBAL_ROUTE_TCL = /work/hold_repair_pre.tcl\nexport CORNER = TC\n"
         old["hold_repair_pre.tcl"]="source /work/grt_pre.tcl\n"
         old["grt_pre.tcl"]="# existing GRT hook\n"
-        old["orfs_hold_mm.py"]="# unchanged legacy synth helper\n"
+        old["orfs_hold_mm.py"]="LEGACY_ITERATIONS = 1\n"
         _,ok=fixture.make_kit(self.root,"old",files=old,upto=upto)
         new=dict(old)
         new["config.mk"]+="export OT_GRT_NONPORT_HOLD = 1\n"
         new["hold_repair_pre.tcl"]+="source /work/grt_nonport_hold.tcl\n"
         new["grt_nonport_hold.tcl"]=MODULE
-        if change_synth:new["orfs_hold_mm.py"]+="# actual changed synth helper\n"
+        if change_synth:
+            new["orfs_hold_mm.py"]="LEGACY_ITERATIONS = 2\n"
         _,nk=fixture.make_kit(self.root,"new",files=new,upto=None)
         # Supported inputs refresh: record the newly staged literal dependency.
         KR.write_inputs(str(nk))

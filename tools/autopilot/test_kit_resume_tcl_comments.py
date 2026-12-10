@@ -50,3 +50,16 @@ def test_authored_ft_sites_follow_exact_executable_consumer():
     saved = {"files": {table: {"stage": "synth", "sha256": "old"}}}
     new = {"files": {table: {"stage": "place", "sha256": "new"}}}
     assert not KR.saved_stage_semantics_usable(new, saved)
+
+
+def test_dependency_classifier_prefers_exact_name_and_rejects_dotted_prefix():
+    texts = {
+        "grt_pre.tcl": "source /work/paired.tcl ; set member pkg.internal.tcl",
+        "paired.tcl": "",
+        "paired.py": "",
+        "internal.tcl": "",
+    }
+    result = KR.classify(texts, texts, {})
+    assert result["paired.tcl"] == "grt"
+    assert result["paired.py"] == "synth"
+    assert result["internal.tcl"] == "synth"
