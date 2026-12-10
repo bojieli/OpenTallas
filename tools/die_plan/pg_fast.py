@@ -116,7 +116,9 @@ def main():
             if inst.getMaster().isBlock():                    # what the database says this macro pin is wired to
                 it = inst.findITerm(term)
                 b = it.getNet().getName() if it is not None and it.getNet() is not None else None
-                if b is None or type_of.get(b) != st or (("PHY" in term.upper()) != ("PHY" in b.upper())):
+                # A macro's generic VDD pin can belong to a named voltage domain.
+                # A pin explicitly named for PHY power still requires a PHY supply.
+                if b is None or type_of.get(b) != st or ("PHY" in term.upper() and "PHY" not in b.upper()):
                     miswired.append(dict(inst=inst.getName(), master=m.getName(), pin=term, use=st, net=b))
             net = net_of.get(st)
             if net is None:

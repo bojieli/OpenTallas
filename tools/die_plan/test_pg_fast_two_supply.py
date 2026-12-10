@@ -156,7 +156,8 @@ def check(work, case, fast):
             psm[net] = ln.split(" rc=")[1].split()[0]
             if "fast union-find" in ln:
                 byfast.append(net)
-    return dict(verdict=res.get("verdict"), psm=psm, byfast=sorted(byfast), log=log)
+    return dict(verdict=res.get("verdict"), psm=psm, byfast=sorted(byfast), log=log,
+                pin_coverage=res.get("pin_coverage"))
 
 
 def compare(work):
@@ -179,6 +180,7 @@ def assert_agree(rows):
         assert not full["byfast"], c
     full, fast = r["good"]
     assert fast["verdict"] == "PASS" and fast["byfast"] == ["VDD", "VDDPHY", "VSS"]
+    assert fast["pin_coverage"]["miswired_count"] == 0, fast["pin_coverage"]
     for c in ("via_cut", "moved"):
         full, fast = r[c]
         assert full["verdict"] != "PASS" and full["psm"]["VDDPHY"] != "0" and "VDDPHY" not in fast["byfast"], c
