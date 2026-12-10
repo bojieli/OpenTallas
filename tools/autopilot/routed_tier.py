@@ -487,16 +487,12 @@ def column_repair_proven(lanes):
 
 
 def drop_unproven_repair(result, rec, proven):
-    """REVIEW-R26 C1-C3: the column clock-repair records copy the pre-repair router DRC count and the family template kit's netlist /
-    SDC / LEF hashes.  They are not taken in until COL-CREDIT's two controls pass for the database."""
-    if not result.get("routed"):
-        return
+    """OWNER 12-09 (Option A): repaired S81 columns COUNT at routed; the controls not passed (COL-CREDIT, REVIEW-R26 C1-C3) are a mark now,
+    never a refusal.  A merged-deck FAIL/OPEN still holds (drop_deck_failed)."""
     rec = rec if isinstance(rec, dict) else {}
     where = "%s %s" % (result.get("src") or "", (rec.get("inputs") or {}).get("base") or "")
-    if COL_REPAIR in where and (result.get("odb_sha256") or "") not in proven:
-        result.update(routed=False, routed_drc=False, routed_timing=False, routed_evidence=False, routed_drc_evidence=False,
-                      routed_timing_evidence=False, tier=SO if result.get("signed_off") else NONE,
-                      reason="column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)")
+    if result.get("routed") and COL_REPAIR in where and (result.get("odb_sha256") or "") not in proven:
+        result["repair_unproven"] = "clock-repair record: controls (fresh check_drc, template hashes) not passed (lanes/COLREPAIR-PROVEN.tsv)"
 
 
 PC_UNIT = re.compile(r"^kv3_pc($|_)")
@@ -754,7 +750,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src")
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven")
 
 
 def to_tsv(items):

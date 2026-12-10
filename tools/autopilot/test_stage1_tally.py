@@ -101,7 +101,8 @@ def test_blank_hash_rows_retire_nothing_and_unproven_repairs_are_refused(tmp_pat
                                     ("h:/x/other/u/signoff.json", "a" * 64, set(), True)):
         res = dict(src=src, odb_sha256=db, routed=True, signed_off=False)
         T.drop_unproven_repair(res, {}, proven)
-        assert res["routed"] is routed
+        assert res["routed"] is True                          # OWNER 12-09 Option A: counted, marked
+        assert bool(res.get("repair_unproven")) is (not routed)
 
 
 def test_one_published_count_and_an_older_scan_writes_nothing(tmp_path):              # REVIEW-R26

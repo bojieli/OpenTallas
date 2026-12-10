@@ -188,6 +188,8 @@ def apply(rows, lanes):
         k = k if (k in layout or k in ver) else (r["die"], r["unit"])
         r["layout_replace"] = layout.get(k, "")
         r["mdrc_recheck"] = "" if (r.get("odb_sha256") or "") in rpass else mdrc.get((r["die"], _unit(r["unit"])), "")
+        if r.get("repair_unproven"):                         # OWNER 12-09 Option A: counted at routed, marked
+            r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + r["repair_unproven"]
         if r["die"] == "S81" and r["unit"].startswith("col_") and deck.get(r.get("odb_sha256") or "") != "PASS":
             # R31 12-09, a rule not a list: a column without a merged-deck + landing PASS says so (still counted at routed)
             r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + "merged deck not run"

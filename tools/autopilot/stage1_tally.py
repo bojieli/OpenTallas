@@ -247,7 +247,7 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             co = class_owners.get((short, key.split("#")[0])) or class_owners.get((short, key)) or {}
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
                             signed="yes" if u["signed"] else "no",
-                            outline=private, record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), drc_router=best.get("drc_router", ""),
+                            outline=private, repair_unproven=best.get("repair_unproven", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), drc_router=best.get("drc_router", ""),
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
                             else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
