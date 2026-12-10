@@ -1106,8 +1106,24 @@ def apply_graph(g, eco, inplace=False):
         net['sinks'] = keep + [[first_id, 'D', 'data']]
     return g
 
+def empty_state(iteration=0):
+    return dict(iter=iteration, lag={}, core_port_lag={}, inserts=[], opts={}, iters=[], lane_lag=[])
+
+
+def resumed_state(graph):
+    """Reserve the existing register, inverter, clock leaf and repeater names."""
+    namespace = re.compile(r'^acl_(?:ck_(?:r_)?)?(\d+)_\d+(?:_\d+)?(?:_[iqyn])?$')
+    last = 0
+    for group in ('nodes', 'nets'):
+        for item in graph[group]:
+            match = namespace.fullmatch(item['name'])
+            if match:
+                last = max(last, int(match[1]))
+    return empty_state(last) if last else None
+
+
 def merge(state, eco):
-    st = state or dict(iter=0, lag={}, core_port_lag={}, inserts=[], opts={}, iters=[], lane_lag=[])
+    st = state or empty_state()
     if eco['iter'] != st.get('iter', 0) + 1: raise ValueError('merge: eco iter %s is not state iter %s + 1' % (eco['iter'], st.get('iter', 0)))
     if eco.get('graph_sig'):
         if st.get('graph_sig') and st['graph_sig'] != eco['graph_sig']: raise ValueError('merge: design/graph signature differs: %s vs %s' % (st['graph_sig'], eco['graph_sig']))
@@ -1199,8 +1215,9 @@ def cert(before, after, state, verbose=True, info=None):
     for i, n in enumerate(names): nm2i.setdefault(n, i)
     bn = {n['name'] for n in before['nodes']}
     an = {n['id']: n for n in after['nodes']}
-    ck = {i for i, n in an.items() if n['name'].startswith(ACL + 'ck_')}          # clock leaf buffers of the apply side: not registers, not data cells
-    acl = {i for i, n in an.items() if n['name'].startswith(ACL) and i not in ck}
+    added = {i for i, n in an.items() if n['name'] not in bn and n['name'].startswith(ACL)}
+    ck = {i for i in added if an[i]['name'].startswith(ACL + 'ck_')}  # newly added clock leaf buffers
+    acl = added - ck
     rest = {n['name'] for i, n in an.items() if i not in acl and i not in ck}
     if rest != bn:
         d = sorted(rest ^ bn)[:3]; return False, 'FAIL node sets differ: %s' % d
@@ -1460,7 +1477,9 @@ def main(argv=None):
         g = load_json(A.graph); pj = load_json(A.paths)
         if A.no_cut_nets and os.path.exists(A.no_cut_nets):
             with open(A.no_cut_nets) as fh: NO_CUT.update(l.strip() for l in fh if l.strip())
-        st = load_json(A.state) if A.state and os.path.exists(A.state) else None
+        existing_state = A.state and os.path.exists(A.state)
+        seed = resumed_state(g) if A.state and not existing_state else None
+        st = load_json(A.state) if existing_state else seed
         bud = load_json(A.budget) if A.budget else None
         fr = A.profile == 'free'
         mf = A.max_flops_per_path if A.max_flops_per_path is not None else (0 if fr else 64)
@@ -1468,6 +1487,8 @@ def main(argv=None):
                     clk2q=A.clk2q, win_ps=A.win_ps, maxp=A.max_paths, use_scipy=not A.no_scipy and None, min_gain=A.min_gain_ps,
                     max_fpp=mf or None, lane_mode=A.lane_mode or ('auto' if fr else 'off'), lanes=load_json(A.lanes) if A.lanes else None,
                     lane_price=A.lane_price, path_cost=A.path_cost, lane_widen=A.lane_widen)
+        if seed is not None and eco['cuts']:
+            dump_json(seed, A.state)
         dump_json(eco, A.out); print(json.dumps({k: v for k, v in eco['stats'].items() if k not in ('wide_nets_by_stem', 'path_cost', 'latch_by_stem')}))
     elif A.cmd == 'apply-graph':
         dump_json(apply_graph(load_json(A.graph), load_json(A.eco), True), A.out)
