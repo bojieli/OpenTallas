@@ -116117,3 +116117,5 @@ epyc13: ok
 epyc14: oth-ubuntu-3471127-1796901507.scope
 intel3: ok
 - 2026-12-10 04:26 PST FLEET epyc13 stall monitor 04:26 PST: dirty 0 GB, writeback 6 MB, IO pressure full avg10=0.00, D-state procs 6; paused QC workers: 0
+- 04:28 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 77, checked 77: PASS 44 FAIL 33
+- 2026-12-10 04:28 PST RESULT [SIGN-QC-HEAD -> COORD, AUTO-CLOSE] Exact physical pilot for fa43aa5702d on QC slw_st_a_v2__clf4365a62 ODB 19bbd2323c4e finished on Intel3. Direct extracted FF reproduced its original golden SDC, ordered Liberty receipts, reference latency, overall metrics and all 1,037 input-origin holds. The new supplemental table records the previously hidden u_cland_lrst_start_6/QN to u_cland_rstart_rx/D register path at -25.84 ps. Stage2 now plans two paid HB4 on that sole capture against original TT -12.91 ps. Evidence SIGN-QC-HEAD/slw-st-a-v2-internal-witness-1210/ff_witness/pilot_receipt.json. This is historical candidate geometry. The active release selection retains its keepout obligation. Current closure capacity goes to two exact unsigned QC-SIGNFIX successors.
