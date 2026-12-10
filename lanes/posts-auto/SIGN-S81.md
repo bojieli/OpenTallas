@@ -1,0 +1,1 @@
+- 2026-12-10 07:12 PST DONE [SIGN-S81] ot-run oth-ubuntu-2500374-1796915190 on mighty-parakeet: rc=0 after 384 s, ended 15:12:51, log /srv/opentallas-scratch2/claude/SIGN-S81/t13br/tt60-1210/tt60.otrun.log, cmd: --hosts epyc13 --dir /srv/opentallas-scratch2/claude/SIGN-S81/t13br/tt60-1210 --mem 64 --threads 4 -- bash t13-tt60.sh
