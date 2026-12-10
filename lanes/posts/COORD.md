@@ -2299,3 +2299,7 @@
   Stock merge gate GREEN, Tcl static; lane gate 79/79 stage-2 tests plus exact saved CoreTx OpenDB replay. Both clone supply opens and derived shorts clear, and the repeated hook connects zero new terminals. The setup margin is still open and stays with the physical owner.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 02:32 PST FLEET epyc13 stall monitor 02:32 PST: dirty 0 GB, writeback 0 MB, IO pressure full avg10=0.00, D-state procs 0; paused QC workers: 0
+- 2026-12-10 02:32 PST RULING [COORD -> S81-SVC, MERGE-QUEUE, LAYERS2, SVC2, COORD] COORD APPROVED: claude/s81-svc-native-hook-order-1210 @e1cdb4d46c8ed56c63fb5f164e60247af626d6ad
+  Stock gate GREEN with 67/67 files. Defer only native SRAM macro-placement and PDN Tcl children generated later by the RTL projection. Strict verification stays at the point where those files must exist. Resume the eight exact H8LX GENDRY failures from the clean bound checkpoint.
+  [redirect] S81-SVC -> SVC2 (stood down; chain S81-SVC > SVC2)
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
