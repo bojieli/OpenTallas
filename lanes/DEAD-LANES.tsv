@@ -2133,6 +2133,7 @@ S81-SERDES-R3	S81		-	2026-12-04 01:53	dead	COORD	no heartbeat, no recent distinc
 S81-SERDES-R4	S81		-	2026-12-10 03:37	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SERDES-SEQHOST	S81		-	2026-12-07 07:10	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SERDES-TAPSKEW	S81		-	2026-11-25 12:07	dead	COORD	no heartbeat, no recent distinct post or job
+S81-SERDES	S81		-	2026-12-10 08:40	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SERDESRC	S81		-	2026-12-05 16:52	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SLICE-C-OWN	S81		-	2026-11-24 03:21	dead	COORD	no heartbeat, no recent distinct post or job
 S81-SLICE-C-TAPS	S81		-	2026-11-19 04:17	dead	COORD	no heartbeat, no recent distinct post or job
