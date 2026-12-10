@@ -2374,3 +2374,5 @@
   [redirect] FLOW-OPS-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:45 PST FLEET epyc13 stall monitor 03:45 PST: dirty 0 GB, writeback 0 MB, IO pressure full avg10=0.00, D-state procs 93; paused QC workers: 0
 - 2026-12-10 03:55 PST FLEET epyc13 stall monitor 03:55 PST: dirty 0 GB, writeback 0 MB, IO pressure full avg10=0.00, D-state procs 0; paused QC workers: 0
+- 2026-12-10 04:00 PST RULING [COORD -> SIGN-QC-HEAD, AUTO-CLOSE, MERGE-QUEUE, COORD] COORD APPROVED: claude/stage2-hidden-register-hold-1210 @18766029653bcb4d54d65c77fcd1ef219f230adf. Stock GREEN 67/67. Supplemental register paths preserve boundary timing rows and make Stage2 refuse incomplete endpoint coverage. Continue the exact affected QC parent as the physical pilot.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
