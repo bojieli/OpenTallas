@@ -100,6 +100,7 @@ def test_live_export_takes_job_clients_only(tmp_path):
 
 def test_sweep_writes_the_liveness_record_before_the_delete_and_rechecks(monkeypatch, tmp_path):
     _env(monkeypatch)
+    monkeypatch.setenv("OT_SWEEP_MIN_MB", "0")  # the fixture directories are deliberately empty
     log = tmp_path / "live.jsonl"
     monkeypatch.setenv("OT_LIVENESS_LOG", str(log))
     monkeypatch.setattr(G, "live_text", lambda *a, **k: "")
@@ -136,14 +137,22 @@ def test_sweep_keeps_an_empty_lane_dir_a_process_stands_in(monkeypatch, tmp_path
 
 def test_holder_is_a_running_process_the_guard_sees(monkeypatch, tmp_path):
     _env(monkeypatch)
-    monkeypatch.setattr(H, "OK_PATH", re.compile(r"^/.+"))
     monkeypatch.setattr(G, "SRV", re.compile(r"/[A-Za-z0-9._+/@=-]+"))
     tree = tmp_path / "a" / "b" / "kw45" / "snap_die" / "tree"; (tree / "sub").mkdir(parents=True)
     idle = tmp_path / "a" / "b" / "kw45" / "other"; idle.mkdir()
     lists = tmp_path / "paths.d"; lists.mkdir()
     (lists / "wave.txt").write_text("# c\n%s\twave die src\n/nonexistent/zz/yy/xx\n" % tree)
-    code = "import sys; sys.path.insert(0, %r); import re, ot_input_holder as H; H.OK_PATH = re.compile('^/.+'); H.hold(%r, 0.2, %r)" % (
-        os.path.dirname(os.path.abspath(__file__)), str(lists), str(tmp_path / "st"))
+    code = f"""
+import re
+import sys
+sys.path.insert(0, {os.path.dirname(os.path.abspath(__file__))!r})
+import ot_input_holder as H
+
+H.OK_PATH = re.compile(r"^/.+")
+H.route_kits = lambda: {{}}
+H.unexported_kits = lambda: {{}}
+H.hold({str(lists)!r}, 0.2, {str(tmp_path / "st")!r})
+"""
     p = subprocess.Popen([sys.executable, "-c", code])
     try:
         st = tmp_path / "st" / "status.json"
