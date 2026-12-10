@@ -112,3 +112,16 @@ def test_narrow_access_seats_the_qc_243nm_case_in_contiguous_m7():
     assert PG.jog13(vdd, "VDD", rows, width=width, access_x=x)[0] == x
     assert not PG.narrow_pin_access([("VDD", vdd), ("VSS", rail)])
     assert not PG.narrow_pin_access([("VDD", vdd), ("VDD", (rail[0] + 1, *rail[1:]))])
+
+
+
+def test_t16_22_via78_cut_keeps_its_upper_pads_fixed_and_clears_the_adjacent_pair():
+    single = (9914448, 13673610, 9914508, 13698180)
+    paired = (9914508, 13413591, 9914736, 14744169)
+    opposite = (9914064, 13673610, 9914352, 13698180)
+    pins = [("VDD", single), ("VDD", paired), ("VSS", opposite)]
+    widths = PG.pad_widths(pins)
+    assert widths[("VDD", single)] == 208
+    assert PG.via78_cut_deltas(pins, widths) == {("VDD", single): -3}
+    assert 9914552 - 9914475 == PG.VIA78_CUT_PITCH
+    assert 9914475 - PG.M7_VIA_HALF_WIDTH >= single[0]
