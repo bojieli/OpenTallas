@@ -116751,3 +116751,4 @@ epyc10: ok
 epyc13: coord-gunit-t1-jog-short-1210.service,coord-gunit-t1-single-both-jog-1210.service
 epyc14: coord-pv91095415-local-shift-1210.service,coord-pv91095415-local-shift-r2-1210.service,coord-pv91095415-shift-short-1210.service,ft-s2q-hd_host_e-cs2.service,kvc6-io-cor-v1-clk9-fixed-route-e14-1210.service
 intel3: ok
+- 2026-12-10 08:26 PST HOST-DOWN epyc13 since 12-10 16:24 UTC: timeout
