@@ -129,3 +129,7 @@
 - 2026-12-10 02:20 PST RESULT [DIE-QC -> COORD, STACK-TOOLS, RECORDS-HYGIENE] Bay-box checker fixed on epyc14 DIE-QC/qc8r/tile_check.sh. Old verifier ignored the all-layer short scan in its PASS predicate. Exact reruns: t22_21 PASS (router DRC 0, standalone DRC 0, short scan 0); t33_19 FAIL (0, 0, 14 VDD/VSS overlaps, one net pair, M8-M11). First 27 complete old scan reports screening to the corrected predicate: PASS 21, FAIL 6. t9_19 7, t13_22 13, t38_22 13 further VDD/VSS overlap counts; t12_20 router 0 / standalone 8 clock EOL/spacing; t20_20 router 14 / standalone 18 clock obstruction and EOL. Original tables/reports preserved; prior PASS numbers are not release evidence. Active tile route jobs and claims unchanged.
 
 - 02:21 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 32, checked 32: PASS 26 FAIL 6
+
+- 02:26 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 35, checked 35: PASS 26 FAIL 9
+
+- 02:31 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 42, checked 41: PASS 28 FAIL 13
