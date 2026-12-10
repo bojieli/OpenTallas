@@ -153,6 +153,38 @@ def short_scan(kit, db, out, a):
     return json.loads(rep.read_text())
 
 
+def verify_pins(kit, db, out, a, before_db):
+    """--verify-pins: every pin of the listed instances must be on a net whose wire touches it (verify_pins.py); the leaf nets of --thaw-nets get
+    their wire length before / after.  -> dict(ok, clones, clones_ok, pins, pins_ok, expected, open, lens) or {"error": ...}"""
+    out, db = Path(out).resolve(), Path(db).resolve()
+    shutil.copy2(HERE / "verify_pins.py", out / "verify_pins.py")
+    shutil.copy2(a.verify_pins, out / "vp_insts.txt")
+    env = ["-e", "VP_DB=/db/" + db.name, "-e", "VP_INSTS=/out/vp_insts.txt", "-e", "VP_OUT=/out/verify_pins.json"]
+    mounts = ["-v", "%s:/db:ro" % db.parent, "-v", "%s:/out" % out]
+    if getattr(a, "thaw_nets", None):
+        shutil.copy2(a.thaw_nets, out / "vp_len_nets.txt")
+        bdb = Path(before_db).resolve()
+        env += ["-e", "VP_LEN_NETS=/out/vp_len_nets.txt", "-e", "VP_BEFORE_DB=/bdb/" + bdb.name]
+        mounts += ["-v", "%s:/bdb:ro" % bdb.parent]
+    rep = out / "verify_pins.json"
+    if rep.is_file():
+        rep.unlink()
+    cmd = ["docker", "run", "--rm", "--network", "none", "--memory=%sg" % a.mem, "--memory-swap=%sg" % a.mem, "--user", "%d:%d" % (os.getuid(), os.getgid())] + mounts + env + \
+          [kit.image, OR, "-python", "-no_init", "-exit", "/out/verify_pins.py"]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    (out / "verify_pins.log").write_text(r.stdout + r.stderr)
+    if r.returncode != 0 or not rep.is_file():
+        return {"error": "verify_pins rc %d (%s/verify_pins.log)" % (r.returncode, out)}
+    j = json.loads(rep.read_text())
+    expected = len([l for l in Path(a.verify_pins).read_text().splitlines() if l.strip() and not l.startswith("#")])
+    j["expected"] = expected
+    j["ok"] = bool(expected) and j["clones"] == expected and j["clones_ok"] == expected and j["pins_ok"] == j["pins"] and j["pins"] > 0
+    print("VERIFY_PINS clones connected %d/%d pins %d/%d (expected clones %d) %s" % (j["clones_ok"], j["clones"], j["pins_ok"], j["pins"], expected, "OK" if j["ok"] else "FAIL"), flush=True)
+    for l in j.get("lens", []):
+        print("VERIFY_LEN %s before %s after %s changed %s" % (l["net"], l["before"], l["after"], l["changed"]), flush=True)
+    return j
+
+
 def short_markers(ss):
     """short-scan examples in the marker form of parse_markers()"""
     return [{"rule": "Geometry Short", "layer": e["layer"], "bbox_um": e["bbox_um"], "srcs": ["net:" + n for n in e["nets"]]} for e in ss.get("examples", [])]
@@ -326,6 +358,12 @@ def cmd_run(a):
             ss = short_scan(kit, d / "edited.odb", d, a)
             shorts = ss.get("shorts", -1)                  # -1 = not measured: never a pass
             p.update(geometry_shorts=shorts, short_scan_error=ss.get("error", ""))
+            pins_ok = True
+            if getattr(a, "verify_pins", None):
+                vp = verify_pins(kit, d / "edited.odb", d, a, a.db)
+                p["pins"] = {k: v for k, v in vp.items() if k != "lens"}
+                p["lens"] = vp.get("lens", [])
+                pins_ok = bool(vp.get("ok"))
             p.update(drt_drvs=drvs, check_drc_markers=n, added_vs_seed=added_n, original_left=len(orig_left), by_rule=totals(new), edited=str(d / "edited.odb"))
             (d / "in.odb").unlink()
             print("RUNG %s: drt %d, check_drc %d, added vs seed %d, original left %d, geometry shorts %d | %s" % (name, drvs, n, added_n, len(orig_left), shorts, p["session"]), flush=True)
@@ -340,7 +378,7 @@ def cmd_run(a):
                     p.update(drc_truth_error="%s: %s" % (type(exc).__name__, str(exc)[:160]), real_candidates=-1)
                     truth_ok = False
                 print("RUNG %s: absolute count: %s" % (name, p.get("drc_truth_error") or "class A %d class B %d real %d" % (tr["class_a"], tr["class_b"], tr["real_candidates"])), flush=True)
-            if drvs == 0 and added_n == 0 and not orig_left and shorts == 0 and truth_ok:
+            if drvs == 0 and added_n == 0 and not orig_left and shorts == 0 and truth_ok and pins_ok:
                 status, reason, best_db, best_n = "APPLIED", "0 route markers, 0 added, 0 geometry shorts, 0 real candidates at rung " + name, d / "edited.odb", 0
                 break
             drt_ms = parse_markers((d / "drt.rpt").read_text(errors="replace") if (d / "drt.rpt").is_file() else "")
@@ -508,6 +546,7 @@ def main(argv=None):
     ap.add_argument("--keepouts", help="file of keepout boxes 'x0 y0 x1 y1' um (die frame): obstructions on M1..--keepout-top during the incremental route, removed before the database is written")
     ap.add_argument("--keepout-top", default="M9")
     ap.add_argument("--rip-only", action="store_true", help="with --rip-nets: the listed nets are the whole job; the seed check_drc markers are not targets (a pre-fill / just-edited db with hundreds of residual markers)")
+    ap.add_argument("--verify-pins", help="file with instance names (one per line): every pin of each must be on a net whose wire touches it, else the rung is not a pass (prints 'clones connected C/N pins P/T')")
     ap.add_argument("--thaw-nets", help="file with clock net names that stay un-frozen and may be ripped / re-routed (use with --rip-nets listing them; run without --sdc so the name/type freeze census is used)")
     ap.add_argument("--keepout-bottom", default="M1", help="lowest keepout layer (QC clock / reset pads: M8)")
     ap.add_argument("--rip-nets", help="file with one net name per line: ripped and re-routed in addition to the marker nets (clock / supply nets stay frozen as always)")

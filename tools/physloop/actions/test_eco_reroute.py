@@ -160,3 +160,8 @@ def test_thaw_also_applies_under_the_sta_freeze_census():
     tcl = (Path(__file__).resolve().parent / "eco_reroute.tcl").read_text()
     sta = tcl.split("if {$freeze} {\n  read_sdc", 1)[1].split("} else {", 1)[0]
     assert "dict keys $thaw" in sta and "lsearch -exact $::ot_clk_frozen_nets $nm" in sta and "setDoNotTouch 0" in sta
+
+
+def test_verify_pins_option_is_wired_into_the_rung_pass():
+    src = (Path(__file__).resolve().parent / "eco_reroute.py").read_text()
+    assert "--verify-pins" in src and "def verify_pins(" in src and "and truth_ok and pins_ok:" in src and "clones connected" in src
