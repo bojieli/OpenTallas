@@ -203,11 +203,12 @@ def check(env=os.environ):
     bad = bad_strict if env.get("BAYS_STRICT") == "1" else relaxed_bad(bays, kinds, shapes, bad_strict)    # OWNER 12-09 strap-over-spot relaxation; BAYS_STRICT=1 = old rule
     out = dict(schema="opentallas.die_bays_check.v1", odb=env["BAYS_ODB"], bays=len(bays), bays_with_metal=len(bad),
                die_clock_spots=kinds.count("die_clock"), hit_classes=classify(bays, kinds, shapes), die_clock_spots_with_metal=sum(kinds[k] == "die_clock" for k in bad),
-               verdict="PASS" if bays and not bad else "FAIL", rule=("strict" if env.get("BAYS_STRICT") == "1" else "strap_only_via_clear_allowed"), bays_with_anything=len(bad_strict),
+               expected=int(env.get("BAYS_EXPECT") or 0), shapes_inspected=len(shapes),
+               verdict="PASS" if bays and shapes and len(bays) >= int(env.get("BAYS_EXPECT") or 0) and not bad else "FAIL", rule=("strict" if env.get("BAYS_STRICT") == "1" else "strap_only_via_clear_allowed"), bays_with_anything=len(bad_strict),
                examples=[dict(bay=list(bays[k]), kind=v[0], layer=v[1]) for k, v in sorted(bad.items())[:20]])
     if env.get("BAYS_OUT"):
         Path(env["BAYS_OUT"]).write_text(json.dumps(out, indent=1) + "\n")
-    print("DIE_BAYS_CHECK", out["verdict"], "bays", len(bays), "with_metal", len(bad), " ".join("%s %d" % kv for kv in out["hit_classes"].items()), flush=True)
+    print("DIE_BAYS_CHECK", out["verdict"], "bays", len(bays), "expected", out["expected"], "shapes", len(shapes), "with_metal", len(bad), " ".join("%s %d" % kv for kv in out["hit_classes"].items()), flush=True)
     if out["verdict"] != "PASS":
         sys.stdout.flush()
         os._exit(1)

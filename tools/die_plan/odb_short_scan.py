@@ -899,6 +899,8 @@ def wired_verdict(stats, source, min_frac=MIN_WIRED_FRAC, allow_unrouted=False):
     if source == "rects" or allow_unrouted:
         return None
     nets, wired = stats.get("nets", 0), stats.get("wired", 0)
+    if not nets:
+        return "the database has 0 nets: nothing was inspected (empty or wrong input)"
     if nets and not wired:
         return "0 of %d nets are wired: the database is not routed" % nets
     if nets and wired < min_frac * nets:
