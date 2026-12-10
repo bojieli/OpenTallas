@@ -1,0 +1,20 @@
+diff --git a/src/grt/src/GlobalRouter.cpp b/src/grt/src/GlobalRouter.cpp
+--- a/src/grt/src/GlobalRouter.cpp
++++ b/src/grt/src/GlobalRouter.cpp
+@@ -6287,11 +6287,11 @@
+   const std::vector<int>& max_v_overflows
+       = fastroute_->getMaxVerticalOverflows();
+
+-  int total_resource = 0;
+-  int total_demand = 0;
+-  int total_overflow = 0;
+-  int total_h_overflow = 0;
+-  int total_v_overflow = 0;
++  int64_t total_resource = 0;
++  int64_t total_demand = 0;
++  int64_t total_overflow = 0;
++  int64_t total_h_overflow = 0;
++  int64_t total_v_overflow = 0;
+
+   logger_->report("");
+   logger_->info(GRT, 96, "Final congestion report:");
