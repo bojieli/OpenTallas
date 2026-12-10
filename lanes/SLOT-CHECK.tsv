@@ -1,4 +1,4 @@
-# from DIE-FIT.tsv (database pins and outline against the assembly plan): checked 592 of 605 counted, not checked 13; a unit with no row among the checked fits
+# from DIE-FIT.tsv (database pins and outline against the assembly plan): checked 595 of 605 counted, not checked 10; a unit with no row among the checked fits
 die	unit	db_sha256	verdict	action
 S81	col_h9_r0_p5__t1__pv8995e794	175d93fc3a2c47acebf37db50c9d83c381ca1531353579b74ae79a745cdb2398	NOT-CHECKED	not read
 S81	col_h9_r2__t1__cl774acf45__pvea45273b	e154bb54a9435e884f9a4f025510a91e785de77d0d4e845466678171e6d4a875	NOT-CHECKED	not read
@@ -10,7 +10,7 @@ S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	8d4bc140a87257ee2053e1f0df8d5c0ba59e0f
 S81	ot_s81sl_leaf__t1	3869239eef50a3c276847e6918532d3c428cf1db5d9cbccddc8f9a78fd65b125	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
 S81	ot_s81sl_leaf__t11	475c690a5338bdabcdf4fe746c4099c09694f95c37f8b03b641cab70f6a14c4c	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
 S81	ot_s81sl_leaf__t23	54781a9dff48860975d6a867048bf0ced746fad724eaf073ba78398220fd51f5	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
-S81	ot_s81sl_leaf__t25__cl431c660f	0771819160b84a45303e170894f16b093fb5aff434cd96a40f9492e1bf78099d	NOT-CHECKED	no plan ports
+S81	ot_s81sl_leaf__t25__cl431c660f	0771819160b84a45303e170894f16b093fb5aff434cd96a40f9492e1bf78099d	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
 S81	ot_s81sl_leaf__t26	4ff96d652a0e2449a13108695bcc2e0b379f213a44255e137aac2efcb190a32e	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
 S81	ot_s81sl_leaf__t37	c7058f4c51798bc257b90baa4e5c063dc80217db6cb6527c275baadc092ccde8	PIN-MOVED	signal pins off the plan: routed credit stays; off signed once the die lane confirms
 S81	ot_s81sl_leaf__t44__clf6cf8492	338fb7f8ba8d	NOT-CHECKED	not read
@@ -21,8 +21,6 @@ S81	ot_s81sl_leaf__t59	ac960ddeb9c2897a597c6e51541c1aa0824e102215adb9b1ee2e7d499
 S81	ot_s81sl_leaf__t60	8eec5d259a619ed6c3d554a37bab7248c6be20694454d5ca65270b90cddae44f	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
 S81	ot_s81sl_leaf__t65	e73768c23e5db7d3dfd94d6c0359e13493d0eb508c807f5ca757aa4207f3f258	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
 S81	ot_s81sl_leaf__t70	b5e9e244b33a18a8e5fa612273fa402d1a1e295ec4b17f6b15c761f8fea8e12e	NOT-CHECKED	not read
-S81	serdes__t14	ce9a8eaacceb5967aa1cfc1011317d01776c4a6bbe7e903ff09128516e4f1b09	NOT-CHECKED	no plan ports
-S81	serdes__t16	00dbe49ff45e038a46870aeda6758a72b190953fb4fdebdd75c5c5f9ddd9f1c6	NOT-CHECKED	no plan ports
 S81	slice_station__t43	fd6be3b58e65c0e65d084ad466e91de95beff078eac6f51945bc5f019e71afea	CLOCK-TAP-ONLY	clock tap pins differ: die tap view pending
 QC	cbn_q00__cld7bf7197	fba3ac39e1158853a4570cd823480d59c6fb4766c9faa953a8cdbbbbbccc030a	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending
 QC	cbn_q01__cldd6ea846	e8692919ed39c5084c304565ab4c6ad48cea28b61a5969af70f32e834ba087b2	STRAP-OR-TAP-POSITION	strap / tap positions differ: die tap view pending

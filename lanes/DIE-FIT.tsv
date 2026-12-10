@@ -166,7 +166,7 @@ S81	ot_s81sl_leaf__t2	yes	no	14ab45cae1e2	FITS	0	0	0	plan ports from pin_sites.t
 S81	ot_s81sl_leaf__t23	yes	no	54781a9dff48	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
 S81	ot_s81sl_leaf__t24__cl2456157b	yes	no	c15a18a1bc36	FITS	0	0	0	
 S81	ot_s81sl_leaf__t24__cl81374cd8	yes	no	aa38994b87d5	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
-S81	ot_s81sl_leaf__t25__cl431c660f	yes	no	0771819160b8	NOT-CHECKED no plan ports	0	0	0	plan ports now built; no pin dump of the cited database yet
+S81	ot_s81sl_leaf__t25__cl431c660f	yes	no	0771819160b8	PIN-MOVED	0	0	2	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t25__cl55642d17	yes	no	1ed7b1db553d	FITS	0	0	0	pin dump 12-10 (P10)
 S81	ot_s81sl_leaf__t26	yes	no	4ff96d652a0e	PIN-MOVED	0	0	6	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t27	yes	no	820f1f9b990d	FITS	0	0	0	
@@ -219,10 +219,10 @@ S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	yes	yes	45250970cbb5	FITS	0	0	0
 S81	seqhost__t1	yes	yes	95234b7118d9	FITS	0	0	0	
 S81	serdes__t12	yes	no	1bb207089abd	FITS	0	0	0	
 S81	serdes__t13	yes	no	d043fb8c0095	FITS	0	0	0	
-S81	serdes__t14	yes	no	ce9a8eaacceb	NOT-CHECKED no plan ports	0	0	0	plan ports now built; no pin dump of the cited database yet
+S81	serdes__t14	yes	no	ce9a8eaacceb	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	serdes__t15__cla2127225	yes	no	b4c927be3323	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	serdes__t15__cla3d02796	yes	no	374ebeb77310	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
-S81	serdes__t16	yes	no	00dbe49ff45e	NOT-CHECKED no plan ports	0	0	0	plan ports now built; no pin dump of the cited database yet
+S81	serdes__t16	yes	no	00dbe49ff45e	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	serdes__t1__clb45db5be	yes	yes	f2ba6fd5b97a	FITS	0	0	0	
 S81	serdes__t1__clfe1f0815	yes	no	87de3decb61c	FITS	0	0	0	
 S81	serdes__t2	yes	no	baf0542a19ae	FITS	0	0	0	
