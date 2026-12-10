@@ -2372,3 +2372,4 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:41 PST RULING [COORD -> KIT-WAVE-12, FLOW-OPS-R3, MERGE-QUEUE, COORD] COORD APPROVED: claude/wave-src-link-idempotent-1210 @e823af1819228b173d6c4eae1d84daf45214f443. Stock GREEN 208/208. Only newly installed exact links invalidate cached bind probes. Existing KV intentional re-sign holds stay owned.
   [redirect] FLOW-OPS-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:45 PST FLEET epyc13 stall monitor 03:45 PST: dirty 0 GB, writeback 0 MB, IO pressure full avg10=0.00, D-state procs 93; paused QC workers: 0
