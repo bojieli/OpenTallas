@@ -115544,3 +115544,4 @@ intel3: ok
 - 2026-12-10 02:15 PST DONE 02:15 hourly: 635 any / 480 current (+0 / +0 vs 01:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 02:16 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 26, checked 26: PASS 24 FAIL 2
 - 2026-12-10 02:16 PST AUTO-EXPORT qwen_compute/coll_n (spool intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/private/QC-PLACE/coll_n_1209225253/gen/coll_n/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/coll_n__ax_0a4d29d516 (full record rtx-pro, metadata+display AGIdock), ODB sha 0a4d29d51629, record aadeebfdb282, TT None FF None, INDEX rows on both
+- 2026-12-10 02:16 PST HOST-UP epyc13 after 7 min
