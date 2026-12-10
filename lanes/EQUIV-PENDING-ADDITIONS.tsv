@@ -5,4 +5,4 @@ S81	serdes__t14	PMA-gap stage example	S81-SERDES
 S81	ot_s81sl_leaf__t31	749 flops added	S81-LEAF-ERR
 S81	ot_s81sl_leaf__t58	1,790 flops added	S81-LEAF-ERR
 KV	kv3_pv*	SELPIPE	KV-PV
-KV	qkd_hr_core_tx	predecode lockstep PASS (simulation, not formal); face proof PASS; reference-wrapper equivalence inconclusive (timeout, 21,885 unproven cells); signed until the die-wrapper replacement build records	KV-AREA-SYSIO
+KV	qkd_hr_core_tx	PENDING: face proof PASSES (3 stages); structural equivalence vs the old record INCONCLUSIVE (timeout, 21,885 unproven points, 11,815 vs 11,807 flops, not a counter-example); behavioural lockstep 4e7 cycles 0 mismatches; signed until the die-wrapper replacement records	KV-AREA-SYSIO
