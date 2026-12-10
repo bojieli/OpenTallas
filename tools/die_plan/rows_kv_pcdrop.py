@@ -6,7 +6,7 @@ distance in front of a macro pin face are REMOVED, not moved: clock.reserved_sit
 stack and its PG-cut window: one record), clock.die_islands_um rects and clock.die_bays_um rects.  channel_keepout rows are not die clock
 reservations: never dropped, reported when they conflict.  Measured (PLACE-KV-PC): sites ON the 410-pin SRAM west faces gave 161-273 markers
 per route, dropping those 3 (arm C) gave 0 on the SRAMs, sites 5-40 um in front gave none.  Pin-access distance = rows_kv_hubrepack.PIN_ACCESS_UM
-(2.0 um, PLACE-KV-PC's number; 0-5 um in front is not measured).
+(4.0 um since COORD 12-09, was 2.0 um = PLACE-KV-PC's first number; 0-5 um in front is not measured; --access-um overrides).
 
 Nothing else changes: outline, hard cores, pins, RTL, stations, taps are untouched; the row refuses to write a plan in which any other key of
 any type differs.  FAILING self-check: no die reservation of any selected type on a footprint or within the access distance of a pin face

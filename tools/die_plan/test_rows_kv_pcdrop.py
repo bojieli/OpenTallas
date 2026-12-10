@@ -68,6 +68,17 @@ class Row(unittest.TestCase):
         self.assertEqual(len(rep["types"]["kv3_pc_x"]["channel_keepout_conflicts"]), 1)
         self.assertEqual(rep["self_check"], {})
 
+    def test_default_access_is_4um(self):
+        self.assertEqual(R.PIN_ACCESS_UM, 4.0)
+        plan = dict(partition_types={"kv3_pc_x": make(self.root)})
+        plan["partition_types"]["kv3_pc_x"]["clock"]["reserved_sites_um"].append(dict(kind="die_clock_tree", rect_um=[295.0, 340.0, 296.5, 341.0], stack_um=[]))
+        self.run_row(plan)                                  # 3.5 um in front of the pin face: dropped at 4.0, kept at 2.0
+        t = json.loads((self.root / "out.json").read_text())["partition_types"]["kv3_pc_x"]["clock"]
+        self.assertNotIn([295.0, 340.0, 296.5, 341.0], [r["rect_um"] for r in t["reserved_sites_um"]])
+        self.run_row(dict(partition_types={"kv3_pc_x": dict(make(self.root), clock=dict(make(self.root)["clock"], reserved_sites_um=[dict(kind="die_clock_tree", rect_um=[295.0, 340.0, 296.5, 341.0], stack_um=[])]))}), "--access-um", "2.0")
+        t = json.loads((self.root / "out.json").read_text())["partition_types"]["kv3_pc_x"]["clock"]
+        self.assertEqual(len(t["reserved_sites_um"]), 1)
+
     def test_idempotent_and_access_zero_keeps_the_pin_face_site(self):
         plan = dict(partition_types={"kv3_pc_x": make(self.root)})
         self.run_row(plan)

@@ -241,8 +241,9 @@ def demand_shorts(macros):
 # SHARED reservation check (hub, hgi and pc rows use these two functions).
 # access_um: how far in FRONT of a pin-bearing face (over the face's pin span) a die reservation must stay.  Measured (PLACE-KV-PC, pc
 # SRAM west faces, 410 pins on M4): a site ON the face blocks 161-273 markers per route; sites 5-40 um in front blocked none; 0-5 um in
-# front was not measured.  The pc row uses 2.0 um (PLACE-KV-PC's number); the hub / hgi self-checks keep footprint overlap only (0).
-PIN_ACCESS_UM = 2.0
+# front was not measured; PLACE-KV measured bays 2.6-4.0 um in front of pin faces.  COORD 12-09: 4.0 um is the pc row's default
+# (was 2.0 um, PLACE-KV-PC's first number); the hub / hgi self-checks keep footprint overlap only (0).
+PIN_ACCESS_UM = 4.0
 
 
 def rect_vs_macro(rc, m, access_um=0.0):
