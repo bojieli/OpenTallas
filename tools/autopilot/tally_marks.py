@@ -178,7 +178,13 @@ def column_deck(lanes):
     for f in _lines(Path(lanes) / "COLUMN-DECK.tsv"):
         if len(f) >= 2 and len(f[0]) == 64 and f[1].strip() in ("PASS", "FAIL", "OPEN"):
             out[f[0]] = f[1].strip()
+    for f in _lines(Path(lanes) / "COLUMN-DECK-WITHDRAWN.tsv"):       # MDRC-CORES 12-09: results from the wrong core build: marked, never PASS
+        if len(f) >= 1 and len(f[0]) == 64 and out.get(f[0]) in ("PASS", None):
+            out[f[0]] = "WITHDRAWN"
     return out
+
+
+WITHDRAWN_TEXT = "landing/deck result withdrawn: wrong core build, rerun pending (MDRC-CORES)"
 
 
 def apply(rows, lanes):
@@ -213,7 +219,7 @@ def apply(rows, lanes):
             r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + r["repair_unproven"]
         if r["die"] == "S81" and r["unit"].startswith("col_") and deck.get(r.get("odb_sha256") or "") != "PASS":
             # R31 12-09, a rule not a list: a column without a merged-deck + landing PASS says so (still counted at routed)
-            r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + "merged deck not run"
+            r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + (WITHDRAWN_TEXT if deck.get(r.get("odb_sha256") or "") == "WITHDRAWN" else "merged deck not run")
         r["slot_fit"] = slot.get((r["die"], r["unit"], r.get("odb_sha256") or ""), "")
         r["die_keepout"] = "; ".join(x for x in (keep.get((r["die"], r["unit"])), keep.get(r.get("odb_sha256") or "")) if x)   # COORD 12-09: marks add, never replace
         if r["basis"] == "SIGNOFF" and k in ver:

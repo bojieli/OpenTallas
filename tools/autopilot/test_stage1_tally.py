@@ -204,3 +204,12 @@ def test_route_drc_from_a_bound_receipt_of_this_database():                     
     rec = dict(route=dict(drc=0, binding=dict(state="BOUND-RECEIPT", odb_sha256=sha)))
     ev = RM.tier_evidence(rec)
     assert ev["drc_router"] == 0 and ev["drc_router_source"] == "route.binding BOUND-RECEIPT odb " + sha
+
+
+def test_withdrawn_deck_rows_are_marked_not_pass(tmp_path):                       # COORD 12-09 MDRC-CORES withdrawal
+    import tally_marks as M
+    a, b = "a" * 64, "b" * 64
+    (tmp_path / "COLUMN-DECK.tsv").write_text("%s\tPASS\tx\n%s\tOPEN\ty\n" % (a, b))
+    (tmp_path / "COLUMN-DECK-WITHDRAWN.tsv").write_text("%s\twrong core build\n%s\twrong core build\n" % (a, b))
+    d = M.column_deck(tmp_path)
+    assert d[a] == "WITHDRAWN" and d[b] == "OPEN"          # a PASS becomes WITHDRAWN; an OPEN hold is untouched
