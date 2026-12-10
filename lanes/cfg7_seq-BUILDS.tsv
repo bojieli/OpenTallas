@@ -1,0 +1,18 @@
+field	470743d7ac3b (die LEF+GDS view build)	9de8cd8147e5 (counted build)
+record	86f7b47c9f24 (kl_ot_s81_cfg7_seq_rdx)	7a93e566379a (kl_ot_s81_cfg7_seq_rdx)
+record verdict	SIGNED (local NOT SIGNED), profile minimal	SIGNED (local NOT SIGNED), profile minimal
+router DRC	0	0
+TT setup wns ps	350.17	303.0
+FF hold ps (all-start)	-52.86 (internal 0.0)	-50.45 (internal 0.0)
+period ps	833.0	833.0
+record generated	2026-11-21T10:28:48Z (anchor kit, loved-redfish)	2026-11-21T18:23:28Z (rdxkit3, outgoing-giraffe; 8 h newer)
+tier / signed in the tally	ROUTED+DRC+TIMING, signed no (held)	SIGNED-OFF, signed yes
+hold / equivalence	HOLD RECORD:86f7b47c9f24 + db:470743d7ac3b, C-FUNC-STALE 12-08 (CORE-DEFINES): lacks the RD_EXTRA load-hold stage; NOT-EQUIVALENT to the parents RTL, 61 compare points (LEC-UNIT row 2)	no hold; LEC-UNIT row 30 EQUIVALENT to the die RTL (proof is of this database)
+signed export: AGIdock	/archive/opentallas-signed-1114/s81/ot_s81_cfg7_seq__ax_470743d7ac (6_final.odb 4,831,929 B, MANIFEST, signoff.json)	/archive/opentallas-signed-1114/s81/ot_s81_cfg7_seq__ax_9de8cd8147 (6_final.odb 4,707,207 B, MANIFEST, signoff.json)
+signed export: rtx-pro	/home/ubuntu/signed-export-1114/s81/ot_s81_cfg7_seq__ax_470743d7ac (1_synth.v 6_final.def.zst .sdc .spef.zst .v face_guard signoff views)	/home/ubuntu/signed-export-1114/s81/ot_s81_cfg7_seq__ax_9de8cd8147 (same file set)
+units citing it: tally	none (held)	S81 ot_s81_cfg7_seq (stage1 yes, signed yes, basis EVIDENCE)
+units citing it: DIE-FIT / slot	none	DIE-FIT FITS 0 missing 0 moved; slot 17.28 x 51.84 (SLOT-OUTLINES)
+die view	die view coregds_views_1130 4235896435c1 is cut from this ODB (so the S81 columns were routed against it)	the die view is not cut from this build
+selection rule	stage1_tally cites a unit's records that are not held; the cited one of those is signed first, then the best routed+timing evidence; 470743d7ac3b is held, so it cannot be cited	selected: unheld, signed, EQUIVALENT
+counted S81 columns now (stage1 yes)	86	86
+status changes if the count switched to 470743d7	ot_s81_cfg7_seq signed yes -> no (routed stays yes): signed 386 -> 385; its hold and LEC NOT-EQUIVALENT would need a decision; columns: 0 status change (their counting does not read which cfg7_seq build is cited)	-
