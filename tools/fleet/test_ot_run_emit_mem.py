@@ -29,7 +29,8 @@ def test_worker_count_from_environment_and_bash_c_text():
 
 
 def test_cli_refuses_before_placement(tmp_path):
-    e = dict(os.environ, HOME=str(tmp_path), OT_STATUS_DIR=str(tmp_path / "st"), OT_RUN_PLAN_OK="1")
+    e = dict(os.environ, HOME=str(tmp_path), OT_STATUS_DIR=str(tmp_path / "st"),
+             OT_STATUS_POST="0", OT_RUN_PLAN_OK="1")
     e.pop("OT_RUN_EMIT_MEM_OK", None)
     r = subprocess.run([sys.executable, "-I", str(H / "ot-run"), "--mem", "160", "--threads", "8", "--hosts", "epyc10", "--plan-job", "bind", "--rt-floor-exempt", "test",
                         "--dir", str(tmp_path), "--"] + B1, capture_output=True, text=True, env=e, timeout=120)
