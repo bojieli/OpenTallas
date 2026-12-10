@@ -110,3 +110,19 @@
 ## 22:53 DIE-QC keepout 39 (COORD: no spot move now): per-unit hits in evidence/DIE-QC/qc_keepout39.tsv; all 39 are PG-site hits (3,515 total), 39 clock-pad (332), 1 reset-pad (4). Tiles holding these spots: NOT mapped yet (table has counts, not coordinates). Proposed order: (1) cutoff-1 route result on the 108 tiles, (2) one die-plan spot move for all three classes, (3) re-route only tiles whose spots moved; no per-unit rebuild (all die-can-move).
 
 - 01:07 DIE-QC epyc14 scratch2 free 818 GB, falling 0 GB/h, floor ETA n/a (not falling) h; exported 20 tiles, region.odb deleted 16
+
+- 01:37 DIE-QC epyc14 scratch2 free 926 GB, falling -215 GB/h, floor ETA n/a (not falling) h; exported 279 tiles, region.odb deleted 257
+
+- 01:50 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 2, checked 2: PASS 2 FAIL 0
+
+- 01:55 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 4, checked 4: PASS 4 FAIL 0
+
+- 02:00 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 13, checked 10: PASS 9 FAIL 1
+
+- 02:06 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 20, checked 16: PASS 14 FAIL 2
+
+- 02:07 DIE-QC epyc14 scratch2 free 1048 GB, falling -243 GB/h, floor ETA n/a (not falling) h; exported 555 tiles, region.odb deleted 501
+
+- 02:11 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 24, checked 22: PASS 20 FAIL 2
+
+- 02:16 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 26, checked 26: PASS 24 FAIL 2

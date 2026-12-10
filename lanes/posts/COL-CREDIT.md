@@ -313,3 +313,15 @@ Larger-die criterion: met by none. Stage-1 flat records in tally 12:00: h10_r1 1
 12-10 01:09 COL-CREDIT KIT-FAILED wf_pva2e3974f: 01:07 col_h9_r0_p1__t1__pva2e3974f SPEC-FAIL bind on rt/current)
 12-10 01:09 COL-CREDIT KIT-FAILED wf_pva4376595: 01:06 col_h9_r0_p2__t1__cl9f71e63d__pva4376595 SPEC-FAIL bind on rt/current)
 12-10 01:09 COL-CREDIT KIT-FAILED wf_pvc382fb14: 01:06 col_h9_r1__t1__cl49d7a23e__pvc382fb14 SPEC-FAIL ebind on rt/current)
+12-10 01:18 COL-CREDIT DRIVER-FAILED rc=5 unit= log=/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/h9r1rep/pf_cld01bb4ae.log :: 01:18 col_h10_r1__t1__cld01bb4ae PRL=hook-file-ok 01:18 col_h10_r1__t1__cld01bb4ae CLIP-FAIL clipped abstracts not applied; route not started 
+12-10 01:19 COL-CREDIT KIT-PAST-GEN pf_cld01bb4ae: patch+PRL done, waiting for route admission/HOLD
+12-10 01:21 COL-CREDIT KIT-ROUTE-STARTED pf_pv0c1de895: OBS OBSVIEWS swapped 16;CLIP=applied;01:20 col_h10_r2__t1__cl1f5d6c2a__pv0c1de895 PRL=h;01:20 col_h10_r2__t1__cl1f5d6c2a__pv0c1de895 CLIP=;
+12-10 01:21 COL-CREDIT DRIVER-FAILED rc=5 unit= log=/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/h9r1rep/pf_pv5c8f2166.log :: 01:21 col_h9_r0_p5__t1__pv5c8f2166 PRL=hook-file-ok 01:21 col_h9_r0_p5__t1__pv5c8f2166 CLIP-FAIL clipped abstracts not applied; route not started 
+12-10 01:22 COL-CREDIT KIT-PAST-GEN pf_pv5c8f2166: patch+PRL done, waiting for route admission/HOLD
+12-10 01:22 COL-CREDIT KIT-ROUTE-STARTED pf_pvf71da13a: OBS OBSVIEWS swapped 11;CLIP=applied;01:21 col_h9_r0_p5__t1__pvf71da13a PRL=hook-file-o;01:21 col_h9_r0_p5__t1__pvf71da13a CLIP=applied;
+12-10 01:26 COL-CREDIT DRIVER-FAILED rc=5 unit= log=/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/h9r1rep/pf_pvcb7f0079.log :: 01:26 col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079 PRL=hook-file-ok 01:26 col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079 CLIP-FAIL clipped abstracts not applied; route not started 
+12-10 01:26 COL-CREDIT KIT-PAST-GEN pf_pvcb7f0079: patch+PRL done, waiting for route admission/HOLD
+12-10 01:37 COL-CREDIT KIT-PAST-GEN wf_pvf9acce4c: patch+PRL done, waiting for route admission/HOLD
+12-10 01:45 COL-CREDIT PRE-RELEASE PAUSE colcredit_pausetest on epyc13 until 01:46 (auto-unpause)
+12-10 01:46 COL-CREDIT auto-unpaused colcredit_pausetest
+12-10 01:54 COL-CREDIT KIT-ROUTE-STARTED pf_pvd2159f4a: OBS OBSVIEWS swapped 15;CLIP=applied;01:53 col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a PRL;01:53 col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a CLI;

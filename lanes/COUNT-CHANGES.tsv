@@ -464,3 +464,6 @@
 2026-12-10 00:10 run 1210001049-12ce0425	S81	col_h9_r2__t1__clce45cab5__pv37074264	stage1 no signed no	stage1 yes signed no	new record / database dc1fa379fbd5
 2026-12-10 00:10 run 1210001049-12ce0425	S81	col_h9_r2__t1__clce45cab5__pv467913cc	stage1 no signed no	stage1 yes signed no	new record / database 2fd7851362bb
 2026-12-09 22:45 run NOTE	ALL	CAUSE-S81-SWING-1231-1245	S81 stage1 260/278/245/284	(see lanes/posts/RECORDS-HYGIENE.md R37 C1)	code-version difference: manual recounts from the lane clone vs hook on rt/current before its sync; broader rule c8e30888edc on main 22:33:08-22:33:42
+2026-12-10 01:18 run 1210011854-2c70f921	S81	col_h9_r1__t1__cl49d7a23e__pv36da905c	stage1 no signed no	stage1 yes signed no	new record / database da759d5ef3f3
+2026-12-10 02:12 run 1210021232-bf68d7a6	S81	col_h9_r1__t1__cl49d7a23e__pv62bca836	stage1 no signed no	stage1 yes signed no	new record / database 4df8d492e5e3
+2026-12-10 02:12 run 1210021232-bf68d7a6	S81	col_h9_r1__t1__cl49d7a23e__pv6c1e320a	stage1 no signed no	stage1 yes signed no	new record / database 23b88411f183
