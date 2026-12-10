@@ -224,3 +224,11 @@ def test_gate_label_and_no_valid_deck_counts():                                 
     assert M.no_valid_deck_count(rows) == 2
     n, tot, per = M.gate_unverifiable(rows)
     assert (n, tot, dict(per)) == (1, 2, {"QC": 1})
+
+
+def test_a_hold_never_holds_the_record_that_replaces_it():                         # COORD R36 / Codex 12-10: dsdv_eng_rr_h0
+    import merged_drc_gate as MG
+    old, new = "a" * 12, "b" * 12
+    recs, odbs = MG.hold_ids("KNOWN-DEFECT[C-CHILD-CORE-SHORT]: S81/x record %s lacks the stage; replaced by record %s" % (old, new))
+    assert recs == {old} and not odbs
+    assert MG.hold_ids("KNOWN-DEFECT[C-CHILD-CORE-SHORT]: S81/x superseded by record %s" % new) == (set(), set())

@@ -97,9 +97,20 @@ def load_passed(path):
 GEOMETRY_HOLDS = ("KNOWN-DEFECT[C-ROUTE-DRC-REAL]", "KNOWN-DEFECT[C-CHILD-CORE-SHORT]")
 
 
+REPLACEMENT_MARK = re.compile(r"\b(replaced by|replacement|superseded by|supersedes|replaces|new record|successor)\b", re.I)
+
+
+def held_text(reason):
+    """COORD R36 (Codex) 12-10: a hold names what it holds in its own typed ids; an id after a replacement phrase ('replaced by record X') is the
+    record that REPLACES the held one and must never be held with it (the dsdv_eng_rr_h0 case: both records were held for one run)"""
+    reason = str(reason or "")
+    m = REPLACEMENT_MARK.search(reason)
+    return reason[:m.start()] if m else reason
+
+
 def hold_ids(reason):
     """-> (record id prefixes, ODB sha prefixes) by which a HOLD row with this text holds, beside its host:dir/ key"""
-    reason = str(reason or "")
+    reason = held_text(reason)
     recs = set(re.findall(r"\brecord ([0-9a-f]{12,64})\b", reason))
     odbs = set(re.findall(r"\bODB (?:sha )?([0-9a-f]{12,64})\b", reason)) if reason.lstrip().startswith(GEOMETRY_HOLDS) else set()
     if reason.lstrip().startswith("KNOWN-DEFECT[C-MDRC-LOGIC-EMPTY]"):     # COUNT-INTEG 12-05: a re-sign inherits a database's PASS, so the

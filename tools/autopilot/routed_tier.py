@@ -336,8 +336,8 @@ def known_short_ids(coord):
             recs |= r
             odbs |= o
         elif f[1].strip() == "HOLD" and f[2].lstrip().startswith(NEVER_ROUTED_HOLDS):
-            recs |= set(re.findall(r"\brecord ([0-9a-f]{12,64})\b", f[2]))
-            odbs |= set(re.findall(r"\bODB ([0-9a-f]{12,64})\b", f[2]))
+            recs |= set(re.findall(r"\brecord ([0-9a-f]{12,64})\b", MG.held_text(f[2])))
+            odbs |= set(re.findall(r"\bODB ([0-9a-f]{12,64})\b", MG.held_text(f[2])))
             key_recs, key_odbs = MG.key_ids(f[0])
             recs |= key_recs
             odbs |= key_odbs
