@@ -1,0 +1,59 @@
+{
+  "parent_sha256": "029bc8a9f933c58b0d07e16a97ff3930942d2b93708e92e08f6aedd70b96fc3d",
+  "parent_stage": "5_1_grt_rebound",
+  "instances": {
+    "u_bound.u_u_ctl": [
+      "qfd_dv_s5_ctl_repair4_leaf",
+      "R0",
+      [
+        514092,
+        336972,
+        859692,
+        596172
+      ]
+    ]
+  },
+  "native": {
+    "fail": {
+      "via_no_block_metal": 4800
+    },
+    "signal_pins": {
+      "exact": 4898,
+      "extra_in_block_not_gated": 0
+    },
+    "supply_via_landings": {
+      "same_net": 9048,
+      "no_block_metal": 4800
+    },
+    "database": {
+      "odb": "/work/child/run/results/asap7/kq_qfd_dv_s5_ctl_repair4_leaf_nopr/base/6_final.odb",
+      "sha256": "fe429fda1699305060d54bdd818816705b6da92d4a5567e2fed4d9797b487e2b"
+    }
+  },
+  "landed_by_layer_supply_basis": [
+    {
+      "layer": 5,
+      "supply": "VDD",
+      "basis": "child",
+      "count": 4524
+    },
+    {
+      "layer": 5,
+      "supply": "VSS",
+      "basis": "child",
+      "count": 4524
+    },
+    {
+      "layer": 6,
+      "supply": "VDD",
+      "basis": "parent",
+      "count": 2400
+    },
+    {
+      "layer": 6,
+      "supply": "VSS",
+      "basis": "parent",
+      "count": 2400
+    }
+  ]
+}
