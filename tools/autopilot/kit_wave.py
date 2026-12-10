@@ -12410,11 +12410,34 @@ def interim_record(res):
     return dict(res, verdict="RUNNING") if res.get("verdict") in (None, "", "FAIL", "PENDING") else dict(res)
 
 
-def ended_unit_result(res):
-    """a unit that ended with an interim RUNNING record died without a final verdict: FAIL at that stage (the collector never sees RUNNING)"""
-    if isinstance(res, dict) and res.get("verdict") == "RUNNING":
-        return dict(res, verdict="FAIL", tail=(str(res.get("tail") or "") + f"\nrun-item ended while RUNNING at stage {res.get('stage')} (driver killed or lost)")[-3000:])
-    return res
+def ended_unit_result(res, attempt_dir=None):
+    """Recover the last observed stage of an ended driver with no terminal receipt."""
+    if not isinstance(res, dict) or res.get("verdict") != "RUNNING":
+        return res
+    stage = res.get("stage")
+    stage_tail = ""
+    if attempt_dir is not None:
+        try:
+            with (attempt_dir / "unit.log").open(errors="replace") as stream:
+                for line in stream:
+                    match = re.match(r"^KW_STAGE ([a-z0-9_]+) ", line)
+                    if match:
+                        stage = match[1]
+        except OSError:
+            pass
+        if stage and re.fullmatch(r"[a-z0-9_]+", stage):
+            for suffix in (".log", ".live.log"):
+                try:
+                    with (attempt_dir / (stage + suffix)).open("rb") as stream:
+                        stream.seek(0, os.SEEK_END)
+                        stream.seek(max(0, stream.tell() - 16384))
+                        stage_tail = stream.read().decode(errors="replace")
+                    if stage_tail:
+                        break
+                except OSError:
+                    continue
+    tail = f"{res.get('tail') or ''}\n{stage_tail[-3000:]}\nrun-item ended while RUNNING at stage {stage} (driver killed or lost)"
+    return dict(res, stage=stage, verdict="FAIL", tail=tail)
 
 
 def legacy_plan_visual_form(rec, plan):
@@ -21186,7 +21209,7 @@ def _collect_body(AP, cfg, st, notices):
             continue
         jd = Path(rec["dir"])
         try:
-            res = ended_unit_result(json.loads((jd / "result.json").read_text()))
+            res = ended_unit_result(json.loads((jd / "result.json").read_text()), jd)
         except (OSError, ValueError):
             ut = ""
             try:

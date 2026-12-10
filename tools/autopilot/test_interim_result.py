@@ -21,3 +21,19 @@ def test_ended_unit_with_running_record_is_a_fail_at_that_stage():
     r = KW.ended_unit_result({"stage": "gen", "verdict": "RUNNING"})
     assert r["verdict"] == "FAIL" and r["stage"] == "gen" and "ended while RUNNING" in r["tail"]
     assert KW.ended_unit_result({"stage": "geom", "verdict": "PASS"})["verdict"] == "PASS"
+
+
+def test_ended_driver_recovers_later_place_failure_from_live_log(tmp_path):
+    res = {"stage": "src_manifest", "verdict": "RUNNING", "src_manifest": {"hash": "h"}}
+    (tmp_path / "unit.log").write_text(
+        "KW_STAGE src_manifest 2026-12-08 10:19 PST :: verify\n"
+        "KW_STAGE_RC src_manifest 0\n"
+        "KW_STAGE place 2026-12-08 11:17 PST :: service kwp-1\n"
+    )
+    (tmp_path / "place.live.log").write_text("ot-run: RAN on epyc14 (unit u): exit 143\nKW_PLACE_RC=143\n")
+    ended = KW.ended_unit_result(res, tmp_path)
+    assert ended["stage"] == "place" and ended["verdict"] == "FAIL"
+    assert ended["src_manifest"] == {"hash": "h"} and "KW_PLACE_RC=143" in ended["tail"]
+    cls, why = KW.classify(ended["stage"], ended["tail"])
+    assert cls == "INFRA" and not KW.is_src_manifest_fail(ended["stage"], why)
+    assert res["stage"] == "src_manifest" and res["verdict"] == "RUNNING"
