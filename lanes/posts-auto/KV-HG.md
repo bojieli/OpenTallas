@@ -1,0 +1,1 @@
+- 2026-12-10 13:16 PST DONE [KV-HG] ot-run oth-ubuntu-2483095-1796937166 on outgoing-giraffe: rc=0 after 212 s, ended 21:16:04, log /srv/opentallas-scratch2/claude/KV-HG/sib/kv3_hg_v1p2/spec/kit_rtl.live.log, cmd: --mem 8 --threads 2 --dir /srv/opentallas-scratch2/claude/KV-HG/sib/kv3_hg_v1p2/work --hosts outgoing-giraffe --stage /srv/opentallas-scratc
