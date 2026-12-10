@@ -1,0 +1,40 @@
+die	unit	status	sources	signed_files	notsigned_files	gone_live	terminated_host	other_witness	detail
+S81	slice_station__t12	VERIFIED	71	3	0	61	7	yes: SIGNED-OFF 7a995db0a4e6 db 118fd2810291	intel2:/srv/opentallas-scratch2/claude/ss32/resign/t12_r/signoff/signoff.json verdict LOCAL_PASS_NEEDS_PARENT local SIGNED profile None
+S81	slice_station__t17	VERIFIED	10	1	0	3	6	yes: SIGNED-OFF 8216d3d6bfdb db 0d71fd0f27ae	epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/s81/slice_station__t17__3c913dbdfb/kit/signoff/signoff.json verdict SIGNED local SIGNED profile minimal
+S81	slice_station__t24__cl64811a5d	VERIFIED	7	1	0	5	1	yes: SIGNED-OFF 9d792205c5ec db 40fd960ec401	epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/s81/slice_station__t24__cl64811a5d__3c913dbdfb/kit/signoff/signoff.json verdict SIGNED local SIGNED prof
+S81	slice_station__t50__cld84c9e24	FAIL	7	0	0	1	6	yes: SIGNED-OFF c9e4c659e5e4 db b516d0e3e422	epyc8:/srv/opentallas-scratch2/claude/ot-jobs/slice_station__t50__cld84c9e24-route-outgoing-giraffe-4027317-1795454089/work/eco_20261123_233239_167282/i1/signof
+S81	slice_station__t6__cl0755c26e	VERIFIED	7	1	0	4	2	yes: SIGNED-OFF 962c44a83ec8 db 3c1052f8dbdf	epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/s81/slice_station__t6__cl0755c26e__3c913dbdfb/kit/signoff/signoff.json verdict SIGNED local SIGNED profi
+S81	slice_station__t7__cl362204c4	FAIL	17	0	0	7	10	yes: SIGNED-OFF e762e61c8331 db 6360fda82c0e	epyc8:/srv/opentallas-scratch2/claude/autopilot/closed/s81/slice_station__t7__cl362204c4__3c913dbdfb/kit/signoff/signoff.json
+QC	cbx_q10__cl89936551	VERIFIED	1	1	0	0	0	no	epyc14:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/cbx89/gen/cbx_q10__cl89936551/s2close/i3_pads/eco/so_out/signoff.json verdict SIGNED local NOT SIGNED profil
+QC	cbx_q10__cl89936551_h	VERIFIED	1	1	0	0	0	yes: SIGNED-OFF 53dfed49e93b db 1dfe22a65614	epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/ATTEND/cbx_q10__cl89936551_h_12
+QC	sle_fw_v2__cl6740750e	VERIFIED	2	1	0	1	0	no	epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/sle_fw_v2__cl6740750e/signoff_own/signoff.json verdict SIGNED local NOT SIGNED profile minimal
+QC	sle_fw_v2__cl69f5e854	VERIFIED	3	1	0	2	0	no	epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/sle_fw_v2__cl69f5e854/signoff_own/signoff.json verdict SIGNED local NOT SIGNED profile minimal
+QC	slw_fe_v1__clfe325744__cl08d14f0d	VERIFIED	2	1	0	1	0	yes: SIGNED-OFF 9bbf99d35aa8 db bbef4a64f1d0	epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/slw_fe_v1__clfe325744__cl08d14f0d__eb1e73448b/kit/signoff/signoff.json verdict SIGNED local
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	VERIFIED	3	1	0	2	0	no	epyc7:/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/pin/slw_fw_v1__clf51c11d8__cl592e3d37/signoff_own/signoff.json verdict SIGNED local NOT SIGNED profile minima
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	FAIL	2	0	0	0	2	yes: SIGNED-OFF e46215c16f95 db 55128e5efb7b	
+KV	qkd_hr_cdc_ch	VERIFIED	1	1	0	0	0	yes: ROUTED+DRC+TIMING e22101df335e db 295c7f931492	epyc8:/srv/opentallas-scratch2/claude/SIGN-KV/cdc319/stage2/signoff.json verdict SIGNED local None profile minimal
+QC	cbf_q00__cl1b5a6458	FAIL	2	0	0	2	0	no	epyc10:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/cbf_q00__cl1b5a6458__eb1e73448b/kit/signoff/signoff.json
+QC	cbf_q00__cl870de686	FAIL	1	0	0	1	0	no	intel2:/srv/opentallas-scratch2/claude/ot-jobs/cbf_q00__cl870de686-route-tolerant-swine-1852561-1796389995/work/signoff/signoff.json
+QC	cbf_q11	FAIL	2	0	0	2	0	yes: ROUTED+DRC+TIMING e531c5edf75e db 2e000e166826	epyc10:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/cbf_q11__eb1e73448b/kit/signoff/signoff.json
+QC	cbn_q00__cld7bf7197	VERIFIED	1	1	0	0	0	no	epyc7:/srv/opentallas-scratch3/claude/PG-AUDIT/rebuild-qc/kits/cbn_q00__cld7bf7197/gen/cbn_q00__cld7bf7197/signoff/signoff.json verdict NOT SIGNED local NOT SIG
+QC	cbn_q01__clab6e67f2	FAIL	1	0	0	1	0	yes: SIGNED-OFF 875626ff00fa db bedb9975fedc	epyc10:/srv/opentallas-scratch2/claude/QC-PG/ecocl/eco1b_fin/x1/signoff/signoff.json
+QC	cbn_q01__cld9ff4c40	FAIL	2	0	0	2	0	no	epyc10:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/cbn_q01__cld9ff4c40__eb1e73448b/kit/signoff/signoff.json
+QC	cbn_q01__cldd6ea846	VERIFIED	1	1	0	0	0	no	epyc7:/srv/opentallas-scratch3/claude/PG-AUDIT/rebuild-qc/kits/cbn_q01__cldd6ea846/gen/cbn_q01__cldd6ea846/signoff/signoff.json verdict NOT SIGNED local NOT SIG
+QC	cbn_q11__cl49ae4555	FAIL	2	0	0	2	0	yes: SIGNED-OFF 22a6e088994a db 9d13c03eed0d	epyc10:/srv/opentallas-scratch2/claude/QC-PG/ecocl/eco49_fin/x1/signoff/signoff.json
+QC	cbn_q11__cl5cc92dfe	FAIL	2	0	0	2	0	yes: SIGNED-OFF 021d73e9fb7c db b353a1f9b2a1	epyc10:/srv/opentallas-scratch2/claude/QC-PG/ecocl/eco5r2_fin/x1/signoff/signoff.json
+QC	sle_fw_v1__cl9d029624	FAIL	2	0	0	2	0	yes: SIGNED-OFF 39afcd2837a3 db 5d9b4241c688	epyc7:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/s29q103S4Q9N46R6V4/private/QC-FWV1-HOLD/sle_fw_v1__cl9d029624_1125
+QC	sle_sc_v1__cl115da35f	FAIL	1	0	0	1	0	yes: ROUTED+DRC+TIMING 30bbf032ac89 db fd09344155a8	epyc10:/srv/opentallas-scratch2/claude/QC-FIX/SCSEAM/sc5f_seam2/eco/x1/signoff/signoff.json
+QC	sle_st_a_v1__cl67389ecd	VERIFIED	8	1	0	4	3	yes: SIGNED-OFF e42fb448c83b db 5f98fa4171cd	epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/sle_st_a_v1__cl67389ecd__eb1e73448b/kit/signoff/signoff.json verdict SIGNED local NOT SIGNE
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	FAIL	1	0	0	0	1	yes: SIGNED-OFF a66455eebb88 db 7c882e3c89cc	
+QC	slw_st_a_v2__clf4365a62	VERIFIED	2	1	0	1	0	yes: ROUTED+DRC+TIMING 53818b7719ac db ee9bc57c97b7	epyc13:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/slw_st_a_v2__clf4365a62__eb1e73448b/kit/signoff_eco_1796384155990055121/signoff.json verdic
+S81	dsdv_bksel_c	VERIFIED	983	3	0	0	77	yes: SIGNED-OFF 126263e9ff93 db 11f32154a370	origin/main:physical/die_plan/s81/cores/views/bksel_c3_1104/dsdv_bksel_c/signoff.json verdict LOCAL_PASS_NEEDS_PARENT local SIGNED profile None
+S81	dsdv_eng_rr_e	FAIL	4	0	0	1	3	yes: SIGNED-OFF 63e15c4d79da db e2eb598de76e	epyc7:/srv/opentallas-scratch2/claude/die-s81-85/engr60eco/i1/signoff/signoff.json
+S81	dsdv_gunit_l0r	FAIL	2	0	0	0	2	yes: SIGNED-OFF d0e2a6623b2a db 244d2bde6236	
+S81	dsdv_gunit_l1c	FAIL	3	0	0	0	3	yes: SIGNED-OFF 2660b71164e8 db c295dfdfac28	
+S81	dsdv_gunit_l4	FAIL	2	0	0	0	2	yes: SIGNED-OFF fcc322c112a4 db bd39039f564b	
+S81	dsfd_coll_lane_e_safe8_ntf	VERIFIED	319	1	0	0	79	yes: SIGNED-OFF 14f60b298816 db 78b18bc6b81d	origin/main:physical/die_plan/s81/cores/views/dsfd_coll_lane_e_safe8_ntf_signed_1107/signoff.json verdict LOCAL_PASS_NEEDS_PARENT local SIGNED profile None
+S81	dsfd_coll_lane_w_safe8_ntf	VERIFIED	319	1	0	0	79	yes: SIGNED-OFF 3ef06367aa2f db 1dd595852586	origin/main:physical/die_plan/s81/cores/views/dsfd_coll_lane_w_safe8_ntf_signed_1107/signoff.json verdict LOCAL_PASS_NEEDS_PARENT local SIGNED profile None
+S81	ot_s81_cfg7_seq_bfp	FAIL	6	0	0	0	6	yes: SIGNED-OFF d8e7d12fc05e db ba6f142adeaa	
+QC	coll_ft__cla4a25d77	VERIFIED	30	3	0	15	12	yes: SIGNED-OFF 0a7fe828ed95 db 58a9891160cc	epyc7:/srv/opentallas-scratch2/claude/autopilot/closed/qwen_compute/coll_ft__cla4a25d77__eb1e73448b/kit/signoff/signoff.json verdict SIGNED local SIGNED profile
+KV	kv3_head_eighth_e5	FAIL	898	0	0	1	79	yes: SIGNED-OFF 3dfde3235f05 db 4df37ad00029	intel2:/srv/opentallas-scratch2/claude/kv-plan-2/coreB/e5/signoff/signoff.json
+KV	qkd_hr_core_prompt	FAIL	2	0	0	0	2	yes: SIGNED-OFF 946f696e11d2 db 1fb4ba2952c9	
