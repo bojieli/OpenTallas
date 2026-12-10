@@ -11,3 +11,31 @@
   (b) CLOSED ITEM SQH-NINE (nobody retry): the nine direct re-signs (cbf_q00 x2, cbf_q11, cbn_q01 x2, cbn_q11 x2, sle_sc_v1, sle_st_a_v2) exited before STA: eight with ValueError "missing marked core_taps_ff.sdc" (signoff.py copy_core_tap_overlay, line 568; the marked original FF tap overlay is absent), sle_st_a_v2 has no PLATFORM and no original kit SDC (all gates NOT RUN). A relaunch fails identically. Archived records read NOT SIGNED only because merged_gds_drc (stage 3) was never run; profile gates drc/setup_tt/hold_ff/fwd_pads PASS, DRC 0, internal hold complete 0 violators. STAGE1-TALLY carries alternative witness yes (current archive record) for all nine; count 386 either way. Agreed with COORD: not relaunched.
   (c) hd_mesh_e 8905641b6f65: HEAD-FIX fit screen classifier PASS, die clock-spot FAIL (3 of 55 spots with signal wire). Not released; DIE-BOUND row not written. Tracking path: STACK-TOOLS reroute on copy -> AUTO-CLOSE2 re-sign -> HEAD-FIX spot check -> DIE-BOUND -> roster. I verify the new record when it exists.
   (d) GATE-UNVERIFIABLE.tsv currently lists 2 units (S81 dsdv_eng_rr_e, dsdv_eng_rr_h1), STAGE1-SUMMARY says 2 of 386; I do not find the 56 (HEAD 4, QC 52) there. Asking COORD for the list location before extracting censuses.
+- 2026-12-10 10:31 PST SIGN-HQ HEAD MARK TABLE 12-10 11:xx PST (EXTRACTED from STAGE1-TALLY.tsv rows signed=yes + MARKS-TO-CLEAR.tsv). 27 signed HEAD units: 22 carry a mark, 5 carry none. Marks by class: die clock-spot keepout 22 (of these 1 also die_obligation: hd_spn); router_DRC 0, slot_fit 0, layout-to-replace 0, old_stack 0 (those marks sit on routed-only hd_lep0N, hd_lep0N_w, hd_tile, hd_mesh_e, hd_serdes, not on signed units). Equivalence PENDING (not a problem per owner 12-10): hd_ctl, hd_host_e, hd_host_w, hd_mesh, hd_spn, hd_spn_wshim_rx, elemA_cv, elemB_cv, he_epc, lep_pair.
+  Mark text for all 22 = "die clock spots not reserved in the kit: N spots with signal wire over them of M checked" (HEAD-FIX census 12-08 21:24, hd_host_e just "die keepout violated"); fix = ECO reroute of those nets (STACK-TOOLS/HEAD-FIX) then stage-2 re-time and re-sign (AUTO-CLOSE2), then the HEAD-FIX spot check; owner lane HEAD-FIX (die side DIE-ASSEMBLY).
+  unit | signed db | spots with wire / checked | clears by | status
+  hd_ctl f0936b698c2c | 123/856 | clkspot-v2 rebuild or ECO | HEAD-FIX; hd_ctl_de1da52a rebuild r in progress
+  hd_ctl_e a350408a6122 | 6/12 | ECO reroute | open
+  hd_ctl_n 98ab6a16c03c | 42/231 | ECO reroute | open (preserved checkpoint cleared DPL-0033, rebuild running)
+  hd_host_e 3bc2808210f1 | "violated" | ECO | clkspot-v2 4bdf3781 rebuild: classifier REAL 3, not closed
+  hd_host_n e028b95da2a8 | 17/68 | ECO | open
+  hd_host_w 46480bbe8415 | 180/1308 | ECO | open
+  hd_mesh fc0e0d70a653 | 641/2032 | clkspot-v2 rebuild | open
+  hd_spn 1bd3fd857837 | 414/2290 (+obligation: 430 occupied) | ECO reroute + re-time | open
+  hd_spn_end 97f5279c0184 | 158/890 | ECO | open
+  hd_spn_eshim_rx 37a20c4fb6ab | 6/9 | ECO | open
+  hd_spn_eshim_tx e430faed255b | 10/11 | ECO | open
+  hd_spn_wshim_rx a5ea4f0eb40c | 10/10 | clkspot-v2 rebuild | NEW DB 285157d23e22 SIGNED+exported; needs HEAD-FIX spot check, then DIE-BOUND swap
+  hd_spn_wshim_tx 6123686adf0f | 7/13 | ECO | open
+  hd_st_k5 db22e890b443 | 35/90 | ECO | open
+  hd_st_m 39faa3b05fd7 | 16/18 | ECO | open
+  hd_st_n3_transit 1835e54c14a4 | 14/25 | ECO | open
+  hd_st_n3_turn ec0e39f336ca | 42/160 | clkspot-v2 rebuild | rebuild 9d2d889126ae in pads ECO (epyc9), not signed yet
+  hd_st_n4 112bac378925 | 49/93 | ECO | open
+  hd_st_str 1ca61e990b40 | 47/37 | ECO | open
+  hd_st_turn 03e3f5731316 | 240/624 | c820 native 876/876 bays (HEAD-FIX 08:00), one M2 EOL left | closest to clean
+  hd_turn_a d1ad21838626 | 74/416 | ECO | open
+  hd_turn_b 4acee67e5567 | 9/20 | ECO | open
+  No mark: ot_s81_kp4_dchn, ot_s81hd_elemA_cv, ot_s81hd_elemB_cv, ot_s81hd_he_epc, ot_s81hd_lep_pair.
+  CHEAP (check, not reroute): none is a pure relabel. One candidate class: the 12-08 census predates the 12-09 owner relaxation (strap-only spots allowed) and counts per-shape, so a re-check of the 22 with the current spot rule (the one HEAD-FIX used on mesh_e: 3 of 55 with signal wire, 39 strap-only allowed) may clear or shrink several without reroute (ESTIMATE, unmeasured). Requested from HEAD-FIX.
+  QC table (153 signed) follows in the next hourly post.
