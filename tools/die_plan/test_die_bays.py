@@ -48,7 +48,7 @@ namespace eval ord {}
 proc ord::get_db_block {} { return blk }
 proc ord::get_db_tech {} { return tech }
 proc blk {m args} {
-  switch $m { getDbUnitsPerMicron { return 1000 } getCoreArea { return core } getRows { return $::mock_rows }
+  switch $m { getDbUnitsPerMicron { return 1000 } getCoreArea { return core } getDieArea { return core } getRows { return $::mock_rows }
               getInsts { return $::mock_insts } getNets { return {} } getObstructions { return {} } }
 }
 proc core {m} { return [dict get {xMin 0 yMin 0 xMax 216000 yMax 216000} $m] }
@@ -341,3 +341,60 @@ proc tapb {m} {return [dict get {xMin 49800 yMin 59940 xMax 50000 yMax 60210} $m
     r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     assert "OT_DIE_BAYS_TAP_HALO clipped=1" in r.stdout, r.stdout
+
+
+WIN_LANDING = """puts "OT_CLAND face-window x"
+set cland_groups {
+  {u_cland_block {100.00000 0.00000 200.00000 90.00000} ring:block}
+}
+set cland_optional_groups {
+}
+set cland_status {
+}
+"""
+
+
+def run_bays(tmp_path, landing=None, fill=None):
+    tclsh = shutil.which("tclsh")
+    if not tclsh:
+        pytest.skip("no tclsh")
+    (tmp_path / "config.mk").write_text("export DESIGN_NAME = x\n")
+    assert B.patch(tmp_path)
+    if landing:
+        (tmp_path / "landing_placement.tcl").write_text(landing)
+    (tmp_path / "mock.tcl").write_text(MOCK.replace("source_env_var_if_exists POST_DETAIL_ROUTE_TCL\n", ""))
+    chain = tmp_path / "post_pdn_bays_chain.tcl"
+    chain.write_text(chain.read_text().replace("/work/", f"{tmp_path}/"))
+    env = dict(os.environ, RESULTS_DIR=str(tmp_path), MAX_ROUTING_LAYER="M9", POST_PDN_TCL=str(chain))
+    env.pop("DIE_BAYS_EXTRA", None)
+    env.pop("DIE_BAYS_WINDOW_FILL", None)
+    if fill is not None:
+        env["DIE_BAYS_WINDOW_FILL"] = fill
+    r = subprocess.run([tclsh, str(tmp_path / "mock.tcl")], env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    return B.read_tsv(tmp_path / "die_bays.tsv"), r.stdout
+
+
+def centres_in(bays, x0, y0, x1, y1):
+    """bays are (x0, y0, x1, y1) in DBU (1000 per um); a window as the checker reads it: the bay CENTRE inside [x0, x1) x [y0, y1) um"""
+    return [b for b in bays if x0 * 1000 <= (b[0] + b[2]) / 2 < x1 * 1000 and y0 * 1000 <= (b[1] + b[3]) / 2 < y1 * 1000]
+
+
+def test_partial_edge_strip_gets_a_bay_row_and_column(tmp_path):
+    off, _ = run_bays(tmp_path / "off", fill="0") if (tmp_path / "off").mkdir() is None else (None, None)
+    on, out = run_bays(tmp_path / "on") if (tmp_path / "on").mkdir() is None else (None, None)
+    # 216 x 216 um die: the last window row / column is the 16 um strip from 200; the 69.12 um lattice (34.56, 103.68, 172.8, 241.9) skips it
+    assert not centres_in(off, 0, 200, 216, 216) and not centres_in(off, 200, 0, 216, 216)
+    assert centres_in(on, 0, 200, 216, 216) and centres_in(on, 200, 0, 216, 216)
+    assert "OT_DIE_BAYS_WINDOW_FILL" in out
+
+
+def test_a_window_the_lattice_left_empty_gets_the_nearest_free_site(tmp_path):
+    # a landing band covers the lattice points of window (100, 0)-(200, 100) up to y 90: the lattice search (+-32 um) cannot leave it
+    off, _ = run_bays(tmp_path / "off", landing=WIN_LANDING, fill="0") if (tmp_path / "off").mkdir() is None else (None, None)
+    on, out = run_bays(tmp_path / "on", landing=WIN_LANDING) if (tmp_path / "on").mkdir() is None else (None, None)
+    assert not centres_in(off, 100, 0, 200, 100)
+    got = centres_in(on, 100, 0, 200, 100)
+    assert len(got) == 1 and got[0][1] >= 90000, got              # one fill bay, above the band (y >= 90 um)
+    assert not any(overlaps(b, (100000, 0, 200000, 90000)) for b in on)
+    assert len(on) == len(off) + 1 + len(centres_in(on, 0, 200, 216, 216)) + len(centres_in(on, 200, 0, 216, 200)) - len(centres_in(off, 0, 200, 216, 216)) - len(centres_in(off, 200, 0, 216, 200))

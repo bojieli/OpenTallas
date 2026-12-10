@@ -158,10 +158,34 @@ set ot_halo [ot_um 0.108]
 # pitch), so a landing band or macro over the point moves the bay instead of losing it
 set ot_dks {0 3 -3 6 -6 9 -9 12 -12 15 -15}
 for {set d 18} {$d <= 120} {incr d 6} { lappend ot_dks $d [expr {-$d}] }
-for {set py [expr {$cy0 + $PY / 2}]} {$py < $cy1} {incr py $PY} {
+# WINDOW-FILL 12-10 (DIE-S81-KV; DIE_BAYS_WINDOW_FILL=0 turns both additions off): die_bay_window_check tiles the type with 100 x 100 um windows from
+# the type origin and wants a bay centre in every window that has free area.  (1) The 69.12 um lattice can step over the partial last row / column
+# of windows: add ONE extra lattice row (column) in the middle of that strip when no regular row (column) has a bay in it.  (2) After the lattice,
+# every window still without a bay gets the free site nearest to its centre (below).  Same bay size, same free-site test (ot_free): macro halo, taps,
+# PG, landing bands, seats, earlier bays; a window with no free site is listed in die_bays_skipped.tsv (window_no_free_site), not hidden.
+set ot_wf [expr {![info exists ::env(DIE_BAYS_WINDOW_FILL)] || [string trim $::env(DIE_BAYS_WINDOW_FILL)] ne "0"}]
+set ot_die [$blk getDieArea]
+set ot_win [ot_um 100.0]
+set ot_pys {}
+for {set py [expr {$cy0 + $PY / 2}]} {$py < $cy1} {incr py $PY} { lappend ot_pys $py }
+set ot_sy0 [expr {([$ot_die yMax] / $ot_win) * $ot_win}]
+if {$ot_wf && [$ot_die yMax] - $ot_sy0 > 0} {
+  set ot_have 0
+  foreach py $ot_pys { if {$py >= $ot_sy0 && $py + $H <= [$ot_die yMax]} { set ot_have 1 } }
+  if {!$ot_have} { lappend ot_pys [expr {($ot_sy0 + [$ot_die yMax]) / 2}] }
+}
+set ot_pxs {}
+for {set px [expr {$cx0 + $PX / 4}]} {$px + $W < $cx1} {incr px $PX} { lappend ot_pxs $px }
+set ot_sx0 [expr {([$ot_die xMax] / $ot_win) * $ot_win}]
+if {$ot_wf && [$ot_die xMax] - $ot_sx0 > 0} {
+  set ot_have 0
+  foreach px $ot_pxs { if {$px >= $ot_sx0 && $px + $W <= [$ot_die xMax]} { set ot_have 1 } }
+  if {!$ot_have} { lappend ot_pxs [expr {($ot_sx0 + [$ot_die xMax]) / 2}] }
+}
+foreach py $ot_pys {
   set k [lsearch -integer -bisect $rows $py]
   if {$k < 0} { set k 0 }
-  for {set px [expr {$cx0 + $PX / 4}]} {$px + $W < $cx1} {incr px $PX} {
+  foreach px $ot_pxs {
     set found 0
     foreach dk $ot_dks {
       set kk [expr {$k + $dk}]
@@ -180,6 +204,41 @@ for {set py [expr {$cy0 + $PY / 2}]} {$py < $cy1} {incr py $PY} {
     ot_add [expr {$x0 - $ot_halo}] $y0 [expr {$x0 + $W + $ot_halo}] [expr {$y0 + $H}]
   }
 }
+set ot_wfill 0; set ot_wmiss 0
+set ot_dx [$ot_die xMax]; set ot_dy [$ot_die yMax]
+for {set wy 0} {$ot_wf && $wy < $ot_dy} {incr wy $ot_win} {
+  for {set wx 0} {$wx < $ot_dx} {incr wx $ot_win} {
+    set wx1 [expr {min($wx + $ot_win, $ot_dx)}]; set wy1 [expr {min($wy + $ot_win, $ot_dy)}]
+    set have 0
+    foreach b $bays { lassign $b bx0 by0 bx1 by1
+      set cx [expr {($bx0 + $bx1) / 2}]; set cy [expr {($by0 + $by1) / 2}]
+      if {$cx >= $wx && $cx < $wx1 && $cy >= $wy && $cy < $wy1} { set have 1; break } }
+    if {$have} continue
+    set wcx [expr {($wx + $wx1) / 2}]; set wcy [expr {($wy + $wy1) / 2}]
+    set cands {}
+    foreach ry $rows {
+      if {$ry < $wy || $ry + $H > $wy1} continue
+      set kk [lsearch -integer -exact $rows $ry]
+      if {$kk + 2 >= $nrows || [lindex $rows [expr {$kk + 2}]] - $ry != [ot_um 0.54]} continue
+      for {set x [expr {(($wx + $site - 1) / $site) * $site}]} {$x + $W <= $wx1 && $x + $W <= $cx1} {incr x [expr {$site * 5}]} {
+        if {$x < $cx0} continue
+        lappend cands [list [expr {abs($x + $W / 2 - $wcx) + abs($ry + $H / 2 - $wcy)}] $x $ry]
+      }
+    }
+    set done 0
+    foreach c [lsort -integer -index 0 $cands] {
+      lassign $c d x0 y0
+      if {[ot_free [expr {$x0 - $ot_halo}] $y0 [expr {$x0 + $W + $ot_halo}] [expr {$y0 + $H}]]} {
+        lappend bays [list $x0 $y0 [expr {$x0 + $W}] [expr {$y0 + $H}]]
+        ot_add [expr {$x0 - $ot_halo}] $y0 [expr {$x0 + $W + $ot_halo}] [expr {$y0 + $H}]
+        incr ot_wfill; set done 1; break
+      }
+    }
+    # a window the macros cover completely holds no bay by rule: only a window with candidate rows counts as missed
+    if {!$done && [llength $cands]} { incr ot_wmiss; lappend skipped [list clock $wx $wy $wx1 $wy1 window_no_free_site] }
+  }
+}
+puts "OT_DIE_BAYS_WINDOW_FILL added=$ot_wfill windows_without_free_site=$ot_wmiss"
 set inset [ot_um 0.045]
 foreach r $bays {
   lassign $r x0 y0 x1 y1
