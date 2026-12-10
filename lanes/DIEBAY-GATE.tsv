@@ -1,4 +1,8 @@
 # die unit allowed_db_sha256[,..] note : databases credited at routed for this unit are the listed ones (records existing when the gate was written, COORD 12-09) plus any with a PASS row in DIEBAY-READBACK.tsv
+# WORKING RULES (COORD 12-10, die-bay read-back): (1) a read-back FAIL on a database read from the kit's own 6_final.odb holds the record until a replacement passes (t44__clf6cf8492, db 338fb7f8ba8d).
+# (2) a read-back FAIL computed from the PLAN (bays regenerated, caveat in the evidence) is a mark 'die-bay read-back FAIL (windows N, pinface M)' and the record stays counted (t10 and the 14 others) until DIE-S81-KV confirms with the kit's bands.
+# (3) NEW records of marked types count only with a PASS row in DIEBAY-READBACK.tsv; records existing at the gate time (12-09) are grandfathered with the no_readback mark.
+# OWNER QUESTION OPEN: must the mark be cleared by Dec 31?
 S81	ot_s81sl_leaf__t10	21672f3ffc3ace4b8255261a8f21011dee4ed7b4d4795c5ab678d87f1f292ebe,ae64fd1f672c1ea1bf586711bf1d8c93e5f8da10b8adc0c063ea2018025799a4,da546765c20df955e0dd8777ef00f36de680d98918933f4bdc365cd6aa6af8e8	launched without a die-bay pre-check (S81-WIDEN-BIND, COORD 12-09)
 S81	ot_s81sl_leaf__t13	88fece03e6ae69541f13e2a594811832e76ee1bf40747958d98146976a965d31	launched without a die-bay pre-check (S81-WIDEN-BIND, COORD 12-09)
 S81	ot_s81sl_leaf__t16	13f74247aa00ea947a06d2b2d253f4a2e20063cd099105b3c8c1615d2e677388	launched without a die-bay pre-check (S81-WIDEN-BIND, COORD 12-09)
