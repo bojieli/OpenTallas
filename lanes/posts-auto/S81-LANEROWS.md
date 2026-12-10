@@ -1,1 +1,2 @@
 - 2026-12-09 18:21 PST DONE [S81-LANEROWS] ot-run oth-ubuntu-2054330-1796869165 on outgoing-giraffe: rc=0 after 130 s, ended 02:21:34, log none, cmd: --mem 8 --threads 1 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/S81-LANEROWS -- ./run_test.sh
+- 2026-12-09 18:26 PST DONE [S81-LANEROWS] ot-run oth-ubuntu-2471289-1796869348 on outgoing-giraffe: rc=0 after 251 s, ended 02:26:37, log none, cmd: --mem 8 --threads 1 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/S81-LANEROWS -- ./run_test2.sh
