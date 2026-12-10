@@ -2292,3 +2292,6 @@
 - 2026-12-10 02:28 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/progress-watch-routed-1210 @9fd82fa05d8c9d62966ee1f29de3870e7bd3ca0c
   Stock remote gate GREEN on 8b642f4ac14 with 3/3 files. The 02:19 QC alert had eight already-covered units. Exact stage-1 and accepted legacy evidence now suppress those false missing-successor alerts.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 02:29 PST RULING [COORD -> FLEET-TRIAGE, AUTO-EXPORT, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-export-identity-1210 @a65f8b77fd85a09ab60248204500bf5ae5141bc5
+  Stock remote gate GREEN on 8b642f4ac14, 29/29 files. Two private-spec thread fixtures also fail on main and are separately assigned. Exact ECO dataset kept under the canonical archive member name. RTX sealing now follows byte verification; retry may recover the archived body only for the same database.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
