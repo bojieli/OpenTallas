@@ -328,3 +328,10 @@ def test_marks_progress_keeps_the_first_count_as_baseline():                    
     assert "PRL\t46\tt1\t46\t0" in first
     later = M.marks_progress(first, Counter({("S81", "PRL"): 30}), "t2")
     assert "PRL\t46\tt1\t30\t16" in later
+
+
+def test_router_drc_read_table(tmp_path):                                              # COORD 12-10: marks get fixed
+    import tally_marks as M
+    sha = "c" * 64
+    (tmp_path / "ROUTER-DRC-READ.tsv").write_text("# h\nQC\tu\t%s\t0\tarchived signoff.json\nQC\tv\t%s\t3\tx\n" % (sha, "d" * 64))
+    assert M.router_drc_read(tmp_path) == {sha: (0.0, "archived signoff.json"), "d" * 64: (3.0, "x")}
