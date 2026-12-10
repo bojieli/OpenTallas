@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 SITE_X, ROW_Y, CORE_MARGIN = 0.054, 0.27, 4.32
+STATION_LIMIT = 36.0        # FAIR-COMB: a bank is re-weighted when its station drift is over this (leaf_resite.DRIFT is 40)
 
 
 def _boxes_in(obj, key="rect_um"):
@@ -70,6 +71,23 @@ class Slots:
     def xy(self, i, j):
         return (round(CORE_MARGIN + i * self.px, 3), round(CORE_MARGIN + j * self.py, 3))
 
+    def flood(self, cx, cy):
+        """FAIR-COMB: yield the free slots in order of Manhattan distance from (cx, cy), one at a time; the caller marks each slot
+        it keeps used at once (a slot another bank took meanwhile is skipped when it is popped)"""
+        ci = min(self.nx - 1, max(0, int(round((cx - CORE_MARGIN) / self.px))))
+        cj = min(self.ny - 1, max(0, int(round((cy - CORE_MARGIN) / self.py))))
+        seen, heap = {(ci, cj)}, [(0.0, ci, cj)]
+        while heap:
+            _, i, j = heapq.heappop(heap)
+            if not self.used[j * self.nx + i]:
+                yield i, j
+                if not self.used[j * self.nx + i]:       # the caller did not keep it: offer it once more later
+                    pass
+            for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                if 0 <= a < self.nx and 0 <= b < self.ny and (a, b) not in seen:
+                    seen.add((a, b))
+                    heapq.heappush(heap, (abs(a - ci) * self.px + abs(b - cj) * self.py, a, b))
+
     def take(self, cx, cy, n):
         """n free slots in order of Manhattan distance from (cx, cy); None when the block is full"""
         ci = min(self.nx - 1, max(0, int(round((cx - CORE_MARGIN) / self.px))))
@@ -95,7 +113,7 @@ def densest(points, bin_um=5.0):
     return max(c.values(), default=0)
 
 
-def reseat(t, px=2.16, py=1.08, halo=10.0):
+def reseat(t, px=2.16, py=1.08, halo=10.0, fair=False):
     """re-seat the type's soft banks in place -> report dict (or None when the type has none)"""
     banks = (t.get("clock") or {}).get("soft_reg_banks") or []
     if not banks:
@@ -110,6 +128,78 @@ def reseat(t, px=2.16, py=1.08, halo=10.0):
     boxes = obstacles(t, halo)
     slots = Slots(t["outline_um"], boxes, cell, px, py)
     far = total = 0.0
+    if fair:
+        # FAIR-COMB (PLACE-S81-LEAF 12-10): the greedy pass gives the first bank the whole nearest ring, so later banks of a pile are
+        # pushed far from their station (centroid drift > 40 um = bank_stale).  Here every bank takes `weight` slots per round from its
+        # own nearest-first flood (weight 1 first), so the banks of a pile grow evenly around their old centres.  fair=N > 1: up to N-1
+        # more passes; a bank whose station drift (leaf_resite.bank_drift) is over STATION_LIMIT after a pass is seated first (priority) in the next.
+        orig = {b["id"]: [list(p) for p in b["bit_sites_um"]] for b in banks}
+        order_b = sorted(banks, key=lambda b: (-len(b["bit_sites_um"]), b["id"]))
+        weight = {b["id"]: 1 for b in banks}
+        prio = {}
+        base_used = bytes(slots.used)
+        rep = None
+        for it in range(max(1, int(fair))):
+            slots.used = bytearray(base_used)
+            fl, got, cen = {}, {}, {}
+            for b in order_b:
+                s0 = orig[b["id"]]
+                cen[b["id"]] = (sum(p[0] for p in s0) / len(s0), sum(p[1] for p in s0) / len(s0))
+                fl[b["id"]] = slots.flood(*cen[b["id"]])
+                got[b["id"]] = []
+            todo = [b for b in order_b if not prio.get(b["id"])]
+            for b in order_b:            # banks that were over the station limit in an earlier pass are seated FIRST, nearest slots
+                if prio.get(b["id"]):
+                    g = slots.take(cen[b["id"]][0], cen[b["id"]][1], len(orig[b["id"]]))
+                    if g is None:
+                        raise ValueError("softcs: no free slot left for bank " + b["id"])
+                    got[b["id"]] = g
+            while todo:
+                nxt = []
+                for b in todo:
+                    for _ in range(weight[b["id"]]):
+                        if len(got[b["id"]]) >= len(orig[b["id"]]):
+                            break
+                        for i, j in fl[b["id"]]:
+                            slots.used[j * slots.nx + i] = 1
+                            got[b["id"]].append(slots.xy(i, j))
+                            break
+                        else:
+                            raise ValueError("softcs: no free slot left for bank " + b["id"])
+                    if len(got[b["id"]]) < len(orig[b["id"]]):
+                        nxt.append(b)
+                todo = nxt
+            far = total = shift = 0.0
+            for b in order_b:
+                s0 = orig[b["id"]]
+                order = sorted(range(len(s0)), key=lambda k: (s0[k][0], s0[k][1]))
+                new = [None] * len(s0)
+                for k, q in zip(order, sorted(got[b["id"]])):
+                    new[k] = [q[0], q[1]]
+                d = [abs(a[0] - o[0]) + abs(a[1] - o[1]) for a, o in zip(new, s0)]
+                far, total = max(far, max(d)), total + sum(d)
+                ncx, ncy = sum(p[0] for p in new) / len(new), sum(p[1] for p in new) / len(new)
+                shift = max(shift, abs(ncx - cen[b["id"]][0]) + abs(ncy - cen[b["id"]][1]))
+                b["bit_sites_um"] = new
+            newall = [p for b in banks for p in b["bit_sites_um"]]
+            rep = dict(banks=len(banks), flops=len(newall), max_per_5um_bin_before=densest(old), max_per_5um_bin_after=densest(newall),
+                       mean_move_um=round(total / len(newall), 1), max_move_um=round(far, 1), max_centroid_shift_um=round(shift, 1),
+                       pitch_um=[px, py], halo_um=halo, fair=int(fair), passes=it + 1)
+            if int(fair) <= 1:
+                break
+            try:
+                import leaf_resite as LRS
+                drift = LRS.bank_drift(t)
+            except Exception as e:      # noqa: BLE001 - no station model available: one pass only
+                rep["note"] = "no station drift (%s)" % type(e).__name__
+                break
+            bad = [k for k, v in drift.items() if v > STATION_LIMIT]
+            rep["stale_after_pass"] = len(bad)
+            if not bad:
+                break
+            for k in bad:
+                prio[k] = True
+        return rep
     for b in sorted(banks, key=lambda b: (-len(b["bit_sites_um"]), b["id"])):
         s = b["bit_sites_um"]
         cx, cy = sum(p[0] for p in s) / len(s), sum(p[1] for p in s) / len(s)
@@ -177,10 +267,11 @@ def main(argv=None):
         p.add_argument("--x-pitch", type=float, default=2.16)
         p.add_argument("--y-pitch", type=float, default=1.08)
         p.add_argument("--halo", type=float, default=10.0)
+        p.add_argument("--fair", type=int, default=0, nargs="?", const=1, help="round-robin comb (every bank grows evenly around its own centre); N > 1 = up to N passes, banks over the station limit get more slots per round")
     a = ap.parse_args(argv)
     if a.cmd == "kit":
         t = json.loads(Path(a.plan).read_text())["partition_types"][a.type]
-        rep = reseat(t, a.x_pitch, a.y_pitch, a.halo)
+        rep = reseat(t, a.x_pitch, a.y_pitch, a.halo, a.fair)
         if rep is None:
             print("softcs", a.type, "no soft banks")
             return 0
@@ -191,7 +282,7 @@ def main(argv=None):
     out = {}
     for name, t in plan["partition_types"].items():
         if re.search(a.types, name):
-            rep = reseat(t, a.x_pitch, a.y_pitch, a.halo)
+            rep = reseat(t, a.x_pitch, a.y_pitch, a.halo, a.fair)
             if rep:
                 out[name] = rep
     if not out:
