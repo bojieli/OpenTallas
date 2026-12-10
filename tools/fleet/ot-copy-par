@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""ot-copy-par: copy files/trees between fleet hosts over many parallel ssh streams (R34-1209, FLEET).
+
+Why: epyc13 (102 ms) and epyc14 (119 ms) from the hub are far from the main DC.  One TCP stream there is loss/RTT limited to ~0.3-1.5 MB/s
+(epyc9 -> epyc10 in the DC: 80 MB/s); streams add up almost linearly (8 streams = 8x).  ssh is aes128-gcm, no compression (databases are
+already compressed), BatchMode, staggered starts (epyc14's sshd refuses ~24 simultaneous handshakes).
+
+  ot-copy-par SRC DST [-n 12] [--part-mb 128] [--state FILE] [--no-verify] [--dry-run]
+      SRC, DST = host:/abs/path  (host = ssh alias, or "localhost"/"-" for this machine); SRC is a file or a directory tree; DST a directory
+      (tree: DST/<basename SRC>/...) or, for one file, the target file path if it does not end in "/".
+      Run it on the hub (it relays: ssh SRC | ssh DST), so epyc13/epyc14, which cannot ssh outward, work.
+  Every file is split into --part-mb byte ranges; the ranges of all files are copied by N workers (dd | ssh dd conv=notrunc seek=).
+  Resumable: a finished range is recorded in the state file (default ~/.local/state/ot-copy-par/<hash>.done); run the same command again.
+  At the end each file's sha256 is compared on both hosts (skipped with --no-verify); exit 0 only when all match.
+"""
+import argparse, hashlib, os, shlex, subprocess, sys, threading, time
+from concurrent.futures import ThreadPoolExecutor
+
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "Compression=no", "-o", "ConnectTimeout=30", "-c", "aes128-gcm@openssh.com",
+       "-o", "ServerAliveInterval=20", "-o", "ServerAliveCountMax=6"]
+MB = 1024 * 1024
+
+
+def split(s):
+    h, _, p = s.partition(":")
+    if not p or not p.startswith("/"):
+        sys.exit(f"ot-copy-par: {s!r} is not host:/abs/path")
+    return h, p
+
+
+def run_on(h, cmd, timeout=None, inp=None):
+    argv = ["bash", "-c", cmd] if h in ("localhost", "-", "") else SSH + [h, cmd]
+    return subprocess.run(argv, capture_output=True, text=True, timeout=timeout, input=inp)
+
+
+def listing(h, p):
+    """-> [(relpath, size)] ; relpath '' for a single file"""
+    r = run_on(h, f"if [ -d {shlex.quote(p)} ]; then cd {shlex.quote(p)} && find . -type f -printf '%P\\t%s\\n'; "
+                  f"else stat -c '\\t%s' {shlex.quote(p)}; fi")
+    if r.returncode:
+        sys.exit(f"ot-copy-par: cannot list {h}:{p}: {r.stderr.strip()[:200]}")
+    out = []
+    for ln in r.stdout.splitlines():
+        rel, _, sz = ln.partition("\t")
+        out.append((rel, int(sz)))
+    return out
+
+
+def part_cmds(sh, sp, dh, dp, off, ln, part_mb):
+    sk = off // MB
+    cnt = (ln + MB - 1) // MB
+    src = f"dd if={shlex.quote(sp)} bs=1M skip={sk} count={cnt} iflag=fullblock status=none"
+    dst = f"dd of={shlex.quote(dp)} bs=1M seek={sk} conv=notrunc status=none"
+    return src, dst
+
+
+def pipe_part(sh, src, dh, dst):
+    a = subprocess.Popen((["bash", "-c", src] if sh in ("localhost", "-", "") else SSH + [sh, src]), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    b = subprocess.Popen((["bash", "-c", dst] if dh in ("localhost", "-", "") else SSH + [dh, dst]), stdin=a.stdout, stderr=subprocess.PIPE)
+    a.stdout.close()
+    be = b.communicate()[1]
+    ae = a.communicate()[1] if a.poll() is None else a.stderr.read()
+    a.wait()
+    return a.returncode == 0 and b.returncode == 0, (ae + be)[-200:].decode(errors="replace")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="parallel multi-stream copy between fleet hosts")
+    ap.add_argument("src"); ap.add_argument("dst")
+    ap.add_argument("-n", type=int, default=12, help="parallel streams (default 12; <= ~16 for epyc14)")
+    ap.add_argument("--part-mb", type=int, default=128)
+    ap.add_argument("--state"); ap.add_argument("--no-verify", action="store_true"); ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    sh, sp = split(a.src); dh, dp = split(a.dst)
+    files = listing(sh, sp)
+    single = len(files) == 1 and files[0][0] == ""
+    if single:
+        tgt = dp if not dp.endswith("/") else os.path.join(dp, os.path.basename(sp))
+        pairs = [("", sp, tgt, files[0][1])]
+    else:
+        base = os.path.join(dp, os.path.basename(sp.rstrip("/")))
+        pairs = [(r, os.path.join(sp, r), os.path.join(base, r), sz) for r, sz in files]
+    total = sum(p[3] for p in pairs)
+    print(f"ot-copy-par: {len(pairs)} file(s), {total / 1e9:.2f} GB, {sh}:{sp} -> {dh}:{dp}, {a.n} streams, {a.part_mb} MB parts", flush=True)
+    if a.dry_run:
+        return 0
+    key = hashlib.sha1(f"{a.src}|{a.dst}".encode()).hexdigest()[:12]
+    st = a.state or os.path.expanduser(f"~/.local/state/ot-copy-par/{key}.done")
+    os.makedirs(os.path.dirname(st), exist_ok=True)
+    done = set(open(st).read().split("\n")) if os.path.exists(st) else set()
+    lock = threading.Lock()
+    # make parent dirs and pre-size every target (sparse) so conv=notrunc parts land at their offsets
+    dirs = sorted({os.path.dirname(p[2]) for p in pairs})
+    run_on(dh, "mkdir -p " + " ".join(shlex.quote(d) for d in dirs))
+    prep = "; ".join(f"[ -f {shlex.quote(t)} ] && [ $(stat -c %s {shlex.quote(t)}) = {sz} ] || truncate -s {sz} {shlex.quote(t)}" for _, _, t, sz in pairs)
+    for i in range(0, len(pairs), 200):
+        sub = pairs[i:i + 200]
+        run_on(dh, "; ".join(f"[ -f {shlex.quote(t)} ] && [ $(stat -c %s {shlex.quote(t)}) = {sz} ] || truncate -s {sz} {shlex.quote(t)}" for _, _, t, sz in sub))
+    tasks = []
+    ps = a.part_mb * MB
+    for rel, s, t, sz in pairs:
+        offs = list(range(0, sz, ps)) or [0]
+        for off in offs:
+            tid = f"{rel}\t{sz}\t{off}"
+            if tid not in done and sz > 0:
+                tasks.append((s, t, off, min(ps, sz - off), tid))
+    todo_b = sum(t[3] for t in tasks)
+    print(f"ot-copy-par: {len(tasks)} part(s) to copy ({todo_b / 1e9:.2f} GB), {len(done)} recorded done", flush=True)
+    moved = [0]; fails = []; t0 = time.time(); started = [0]
+
+    def work(t):
+        s, tg, off, ln, tid = t
+        with lock:
+            started[0] += 1
+            n = started[0]
+        if n <= a.n:
+            time.sleep(0.25 * n)          # stagger the first handshakes
+        for attempt in range(4):
+            ok, err = pipe_part(sh, *part_cmds(sh, s, dh, tg, off, ln, a.part_mb)[:1], dh, part_cmds(sh, s, dh, tg, off, ln, a.part_mb)[1])
+            if ok:
+                with lock:
+                    moved[0] += ln
+                    with open(st, "a") as fh:
+                        fh.write(tid + "\n")
+                return
+            time.sleep(2 + 3 * attempt)
+        with lock:
+            fails.append((tid, err))
+
+    stop = threading.Event()
+
+    def progress():
+        while not stop.wait(30):
+            el = time.time() - t0
+            print(f"ot-copy-par: {moved[0] / 1e9:.2f}/{todo_b / 1e9:.2f} GB, {moved[0] / MB / max(el, 1):.1f} MB/s", flush=True)
+
+    threading.Thread(target=progress, daemon=True).start()
+    with ThreadPoolExecutor(max_workers=a.n) as ex:
+        list(ex.map(work, tasks))
+    stop.set()
+    el = time.time() - t0
+    print(f"ot-copy-par: copied {moved[0] / 1e9:.2f} GB in {el:.0f} s = {moved[0] / MB / max(el, 1):.1f} MB/s, {len(fails)} failed part(s)", flush=True)
+    if fails:
+        print("ot-copy-par: FAILED parts (run the same command again to resume):", fails[:3], file=sys.stderr)
+        return 1
+    if a.no_verify:
+        return 0
+    bad = 0
+
+    def sha(h, p):
+        r = run_on(h, f"sha256sum {shlex.quote(p)}")
+        return r.stdout.split()[0] if r.returncode == 0 and r.stdout.split() else "ERR"
+
+    with ThreadPoolExecutor(max_workers=a.n) as ex:
+        res = list(ex.map(lambda p: (p, ex.submit(sha, sh, p[1]).result(), ex.submit(sha, dh, p[2]).result()), pairs)) if len(pairs) <= 4 else \
+              list(ex.map(lambda p: (p, sha(sh, p[1]), sha(dh, p[2])), pairs))
+    for p, x, y in res:
+        if x != y or x == "ERR":
+            bad += 1
+            print(f"ot-copy-par: SHA MISMATCH {p[0] or p[1]} src={x[:12]} dst={y[:12]}", file=sys.stderr)
+    print(f"ot-copy-par: verified {len(pairs) - bad}/{len(pairs)} file(s) by sha256", flush=True)
+    if bad == 0:
+        try:
+            os.remove(st)
+        except OSError:
+            pass
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
