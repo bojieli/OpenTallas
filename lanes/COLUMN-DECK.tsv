@@ -26,3 +26,4 @@ a29e9dc4cd7ffe5c91bc84ef9902a18755118a1bf43598ad5d1e40eb3cfca0e6	PASS	MDRC-CORES
 dee4af6144d6a244317379c95b9c6b8cb7db1f1ef318b78bd7f2f058ef6ccbbe	PASS	MDRC-CORES 12-09 landing only (pv0a45e191eco; view-matched core builds, ROM masters excluded, rstg/cfifo not checked, cfg7_seq_bfp build unverified; merged DRC deck not run): 0 wrong-net, 0 open pins of 24538
 f529e3a4c4b07e9552ca575e77385d6ff49408417c7ac49c0e3d96af36930f57	PASS	MDRC-CORES 12-09 landing only (pv4bd36c74eco; view-matched core builds, ROM masters excluded, rstg/cfifo not checked, cfg7_seq_bfp build unverified; merged DRC deck not run): 0 wrong-net, 0 open pins of 24538
 33da8313fd2f16c5c9d8387610490cb07f9d86fd1b82402d8b6c076f128b789c	PASS	MDRC-CORES 12-09 landing only (pv9da72aa7eco; view-matched core builds, ROM masters excluded, rstg/cfifo not checked, cfg7_seq_bfp build unverified; merged DRC deck not run): 0 wrong-net, 0 open pins of 24740
+
