@@ -117227,3 +117227,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-10 12:30 PST AUTO-EXPORT s81/col_h9_r1__t1__cl49d7a23e__pve273b259 (spool epyc14:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r1__t1__cl49d7a23e__pve273b259/col_h9_r1__t1__cl49d7a23e__pve273b259/stage1_bf_20261210_193512/signoff.json) RTX-FULL-AGI-META s81/col_h9_r1__t1__cl49d7a23e__pve273b259__ax_4ed2203f9e (full record rtx-pro, metadata+display AGIdock), ODB sha 4ed2203f9eb2, record e1d54b15abba, TT None FF None, INDEX rows on both
