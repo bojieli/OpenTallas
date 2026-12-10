@@ -431,3 +431,14 @@ def test_gate_levels_sig_changes_on_promotion(monkeypatch):
     before = G.gate_levels_sig()
     monkeypatch.setattr(G, "HALOCORNER_LEVEL", "FAIL" if G.HALOCORNER_LEVEL != "FAIL" else "WARN")
     assert G.gate_levels_sig() != before
+
+
+def test_missing_optional_seat_receipt_allows_bind_report(tmp_path):
+    plan = tmp_path / "plan.json"
+    plan.write_text("{}")
+    (tmp_path / "provenance_bind.json").write_text('{"plan_sha256":"a stale plan"}')
+    assert not G.seat_bind_is_of_plan(plan, tmp_path)
+
+    digest = G.hashlib.sha256(plan.read_bytes()).hexdigest()
+    (tmp_path / "bind_report.json").write_text(json.dumps({"plan_sha256": digest}))
+    assert G.seat_bind_is_of_plan(plan, tmp_path)
