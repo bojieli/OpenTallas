@@ -22,9 +22,11 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -1273,6 +1275,22 @@ def macro_pin_layer(lef, layer):
     return re.sub(r"^\s*PIN\s+(\S+)\s*$.*?^\s*END\s+\1\s*$", pin, lef, flags=re.M | re.S)
 
 
+def apply_die_bays(kd, plan, type_name, tool_dir, env=None):
+    """die clock / reset repeater bays on a core kit (the type kits get them in gen_phys; the core generator never did).
+    ON when OT_GEN_DIE_BAYS=1 or the plan key partition_types[<core's parent type>].clock.die_bays_macro_halo_um is set;
+    default OFF (kit byte-identical).  Returns True when the bay hooks were added.  Bays on a die spot list are not applied here."""
+    env = os.environ if env is None else env
+    halo = ((plan.get("partition_types", {}).get(type_name) or {}).get("clock") or {}).get("die_bays_macro_halo_um")
+    if env.get("OT_GEN_DIE_BAYS", "0").strip() != "1" and not halo:
+        return False
+    sys.path.insert(0, str(tool_dir))
+    import die_bays
+    changed = die_bays.patch(kd, Path(tool_dir))
+    if halo:
+        die_bays.add_macro_halo(kd, halo)
+    return changed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-json", required=True)
@@ -2257,6 +2275,7 @@ def main():
     sys.path.append(str(REPO / "tools/die_plan"))
     import kit_reset_contract
     reset_contract = kit_reset_contract.stage(kd, mod, kit_reset_contract.DIE_CONTRACT["qwen_kvsys"])
+    apply_die_bays(kd, plan, cj["type"], a.tool)     # DIE-BAYS 12-09: opt-in (OT_GEN_DIE_BAYS=1 or plan clock.die_bays_macro_halo_um); default off
     fz = dict(schema="opentallas.kv.core_freeze.v1", type=tid, module=mod, outline_um=[w, h],
               plan_sha256=sha(a.plan), pins_file=hc["pins_file"], pins_sha256=sha(plandir / hc["pins_file"]),
               core_json_sha256=sha(a.core_json), pins=len(allp), plan_pins=len(pins), added_pins=len(added),
