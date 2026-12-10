@@ -1446,6 +1446,7 @@ PINFACE-TAP			-	2026-11-24 00:29	dead	COORD	no heartbeat, no recent distinct pos
 PLACE-CAUSES-1201			-	2026-12-02 01:51	dead	COORD	no heartbeat, no recent distinct post or job
 PLACE-CAUSES			-		dead	COORD	no heartbeat, no recent distinct post or job
 PLACE-F			-	2026-12-02 12:20	dead	COORD	no heartbeat, no recent distinct post or job
+PLACE-HEAD	HEAD		-	2026-12-10 05:02	dead	COORD	no heartbeat, no recent distinct post or job
 PLACE-PRECHECK-2330			-	2026-11-21 01:04	dead	COORD	no heartbeat, no recent distinct post or job
 PLACE-S81-DSDV	S81		-	2026-12-09 17:54	dead	COORD	no heartbeat, no recent distinct post or job
 PLACED-SCAN-1115			-	2026-11-15 10:39	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1733,7 +1734,6 @@ QC-SC	QC		-	2026-11-26 00:35	dead	QC-PUB	no heartbeat, no recent distinct post o
 QC-SCV2-ROW	QC		-	2026-11-26 02:05	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-SEAMS	QC		-	2026-12-06 21:53	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-SEAT	QC		-	2026-12-04 18:44	dead	QC-PUB	no heartbeat, no recent distinct post or job
-QC-SIGNFIX	QC		-	2026-12-09 21:52	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-SIGNOFF-HANG	QC		-	2026-11-25 20:07	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-SINKBINS	QC		-	2026-11-25 11:12	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-SITEMACRO	QC		-	2026-11-25 11:22	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -2325,7 +2325,7 @@ codex-colls-rx-reach-1126			-	2026-11-26 07:49	dead	COORD	no heartbeat, no recen
 codex-head-hostw-1126	HEAD		-	2026-11-26 05:36	dead	COORD	no heartbeat, no recent distinct post or job
 codex-kv-pc-tt-1126	KV		-	2026-11-26 04:00	dead	COORD	no heartbeat, no recent distinct post or job
 codex-lepk-profile-source-1126			-	2026-11-26 04:59	dead	COORD	no heartbeat, no recent distinct post or job
-codex-mirror-mixed-fetch-1210			-	2026-12-10 04:15	jobs-only	COORD	automatic job lines only: no post by the lane
+codex-mirror-mixed-fetch-1210			-	2026-12-10 04:15	dead	COORD	no heartbeat, no recent distinct post or job
 codex-s81-lepw-lo-1126	S81		-	2026-11-26 05:26	dead	COORD	no heartbeat, no recent distinct post or job
 codex-serdes-t4-fclk-export-1126			-	2026-11-26 05:41	dead	COORD	no heartbeat, no recent distinct post or job
 codex-tt-auth8-su-1126			-	2026-11-26 19:49	dead	COORD	no heartbeat, no recent distinct post or job
