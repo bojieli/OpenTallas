@@ -115922,3 +115922,4 @@ intel3: ok
 - 2026-12-10 03:27 PST HOST-DOWN epyc13 since 12-10 11:22 UTC: timeout
 - 2026-12-10 03:27 PST RULING [COORD -> FLOW-OPS-R3, MERGE-QUEUE, COORD] COORD APPROVED: claude/pg-fast-domain-report-1210 @fc97984e0cad95cb3ae0c62492f51f3e14cc3d55
   [redirect] FLOW-OPS-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:28 PST HOST-DOWN epyc13 since 12-10 11:22 UTC: timeout
