@@ -833,6 +833,7 @@ FLEET-R3	FLEET		-	2026-12-04 02:12	dead	COORD	no heartbeat, no recent distinct p
 FLEET-REAP	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-S2-STOPPED-1208	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-TOOLS	FLEET		-	2026-12-07 13:25	dead	COORD	no heartbeat, no recent distinct post or job
+FLEET-TRIAGE	FLEET		-	2026-12-10 07:53	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-UNATTENDED-1208	FLEET		-		dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-1400	FLEET		-	2026-11-20 16:09	dead	COORD	no heartbeat, no recent distinct post or job
 FLEET-WATCH-1630	FLEET		-	2026-11-20 20:12	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1097,6 +1098,7 @@ KIT-SLIM			-	2026-11-18 15:29	dead	COORD	no heartbeat, no recent distinct post o
 KIT-STRAP-EVIDENCE			-	2026-11-24 00:35	dead	COORD	no heartbeat, no recent distinct post or job
 KIT-SYNTH-TARGET-1119			-	2026-11-19 20:49	dead	COORD	no heartbeat, no recent distinct post or job
 KIT-WAVE-1			-	2026-11-30 19:26	dead	COORD	no heartbeat, no recent distinct post or job
+KIT-WAVE-12			-	2026-12-10 07:53	dead	COORD	no heartbeat, no recent distinct post or job
 KIT-WAVE-3			-	2026-11-23 17:17	dead	COORD	no heartbeat, no recent distinct post or job
 KIT-WAVE-LAUNCH-RATE			-	2026-12-06 12:18	dead	COORD	no heartbeat, no recent distinct post or job
 KITBIND-FIX			-		dead	COORD	no heartbeat, no recent distinct post or job
@@ -1169,6 +1171,7 @@ KV-HG-OPUS	KV		-	2026-11-18 09:49	dead	COORD	no heartbeat, no recent distinct po
 KV-HG-STAGES	KV		-	2026-12-09 07:44	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-TILE-w	KV		-	2026-12-05 05:06	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HG-TILE	KV		-	2026-12-05 04:44	dead	COORD	no heartbeat, no recent distinct post or job
+KV-HG	KV		-	2026-12-10 13:20	jobs-only	COORD	automatic job lines only: no post by the lane
 KV-HGHI	KV		-	2026-12-04 05:11	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HGI-REFLOOR	KV		-	2026-11-14 19:54	dead	COORD	no heartbeat, no recent distinct post or job
 KV-HGLAND	KV		-	2026-12-03 14:46	dead	COORD	no heartbeat, no recent distinct post or job
@@ -1758,6 +1761,7 @@ QC-STA-PROBE	QC		-	2026-11-26 08:00	dead	QC-PUB	no heartbeat, no recent distinct
 QC-STA-REBASE	QC		-	2026-11-26 02:06	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-STA	QC		-	2026-12-04 17:50	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-STACLK-RE	QC		-	2026-11-25 07:30	dead	QC-PUB	no heartbeat, no recent distinct post or job
+QC-STAGE	QC		-	2026-12-10 07:18	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-STALE-GEOM	QC		-	2026-11-16 20:15	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-STATION-REGEN	QC		-	2026-11-23 23:21	dead	QC-PUB	no heartbeat, no recent distinct post or job
 QC-STAV2-F436	QC		-	2026-11-25 11:16	dead	QC-PUB	no heartbeat, no recent distinct post or job
@@ -2186,6 +2190,8 @@ SHARED-GATES			-	2026-11-30 01:53	dead	COORD	no heartbeat, no recent distinct po
 SHARED-LAUNCH			-	2026-11-29 18:46	dead	COORD	no heartbeat, no recent distinct post or job
 SIGN-KV	KV		-	2026-12-09 18:01	dead	COORD	no heartbeat, no recent distinct post or job
 SIGN-PROFILE-0400			-	2026-11-20 04:12	dead	COORD	no heartbeat, no recent distinct post or job
+SIGN-QC-HEAD	QC		-	2026-12-10 07:38	dead	QC-PUB	no heartbeat, no recent distinct post or job
+SIGN-S81	S81		-	2026-12-10 08:00	dead	COORD	no heartbeat, no recent distinct post or job
 SIGNED-TERMINAL-1115			-	2026-11-15 15:51	dead	COORD	no heartbeat, no recent distinct post or job
 SIGNOFF-INTEG			-	2026-12-04 04:49	dead	COORD	no heartbeat, no recent distinct post or job
 SINKBIN-S81HEAD			-	2026-11-25 02:40	dead	COORD	no heartbeat, no recent distinct post or job
@@ -2235,10 +2241,12 @@ TOKEN-PAIR			-	2026-12-10 05:20	dead	COORD	no heartbeat, no recent distinct post
 TOKEN-R			-	2026-11-21 17:28	dead	COORD	no heartbeat, no recent distinct post or job
 TOKEN-R2			-	2026-11-27 13:21	dead	COORD	no heartbeat, no recent distinct post or job
 TOKEN-TT15			-	2026-11-20 04:04	dead	COORD	no heartbeat, no recent distinct post or job
+TOKEN			-	2026-12-10 07:55	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-AB			-	2026-11-30 06:44	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-ABORT			-	2026-12-06 06:45	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-ADOPTION			-	2026-11-30 03:52	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-CAS			-	2026-11-29 20:48	dead	COORD	no heartbeat, no recent distinct post or job
+TOOL-CHECKS			-		dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-CLANDLIB			-	2026-12-03 18:26	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-CLKSKEW			-	2026-11-30 04:13	dead	COORD	no heartbeat, no recent distinct post or job
 TOOL-DEFAULTS			-	2026-11-30 01:46	dead	COORD	no heartbeat, no recent distinct post or job
