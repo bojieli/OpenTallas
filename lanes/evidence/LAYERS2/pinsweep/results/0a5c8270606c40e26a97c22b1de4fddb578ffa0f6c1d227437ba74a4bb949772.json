@@ -1,0 +1,63 @@
+{
+ "schema": "opentallas.odb_short_scan.v1",
+ "mode": "pins-only",
+ "shapes": 4945550,
+ "pin_shapes": 3701,
+ "shorts": 0,
+ "short_pairs": 0,
+ "macro_overlaps": 0,
+ "per_layer": {},
+ "sites": [],
+ "macro_sites": [],
+ "truncated": false,
+ "block": "qkd_hr_core_tx",
+ "db": "/in.odb",
+ "source": "odb",
+ "stats": {
+  "nets": 59263,
+  "wired": 59256,
+  "fixed_wired": 0,
+  "special": 2,
+  "macros": 0,
+  "block_pin_shapes": 3701,
+  "die_um": [
+   164.16,
+   164.16
+  ],
+  "cell_insts": 0,
+  "cell_pin_shapes": 0,
+  "macro_pin_shapes": 0,
+  "macro_obs_shapes": 0,
+  "instance_pins": false,
+  "macro_pin_landing": {
+   "rule": 2,
+   "checked": 0,
+   "open_on_suspect": 0,
+   "first": [],
+   "macro_masters": 0,
+   "suspect_masters": 0,
+   "macro_connections": 0
+  },
+  "wire_layers": {
+   "M1": 59256,
+   "M2": 59256,
+   "M3": 54287,
+   "M4": 13706,
+   "M5": 4818
+  },
+  "spacing_table": {
+   "M4": 24,
+   "M5": 24
+  },
+  "tech_top": 9,
+  "tech_pitch_nm": {},
+  "pin_layers": [
+   "M4",
+   "M5"
+  ]
+ },
+ "load_s": 20.0,
+ "scan_s": 0.0,
+ "unrouted": null,
+ "allow_unrouted": false
+}
