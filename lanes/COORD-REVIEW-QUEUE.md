@@ -114325,3 +114325,85 @@ BACKFILL (6 + r872): started 03:03 UTC, no verdict file yet (short scan + PG on 
   | t35 | t37 / t56 | routed per tally | yes |
   Backup hold_kit.txt.pre_rel7_1210 (7 lines removed, nothing else; kits poll every 120 s). Still held: t51 t53__cl958451dd t59 t70 t74 (no family-example statement made).
 - 2026-12-09 19:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 4 clone(s) still on a hub:OpenTallas origin ( intel2=0(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=4(fixed 0 busy 0 ownerwt 3) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 3 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
+## S81-RESUME 2026-12-10 03:30 UTC (12-09 19:30 PST) first table
+ANSWER: of 78 DEAD-AFTER-* S81 units, 0 are resumable infra deaths; 3 (col_h9_r0_p3 x2, col_h10_r0_p4 pv07945c1e) were stopped/killed but would repeat the stop. Nothing launched.
+| unit | class | cause | action | host |
+|---|---|---|---|---|
+| col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97 | QUEUE-CANCELLED | cancelled by ot-run/queue (plan-RTL DSDV arm; S81-DSDV says plan-RTL arms cannot count) | none: superseded by NARROW arms | epyc8 |
+| col_h10_r0_p4__t1__pv07945c1e | KILLED | make killed in 5_2 detail route at 90% with 16,401 violations after 4.8 h (SIGKILL, epyc14 memory); 5_1_grt.odb kept | NOT resumed: family-hold (h10_r0_p4 waits example) and 16k violations, DRT would not close; epyc14 full | epyc14 |
+| col_h10_r0_p4__t1__pv5b623e07 | STOPPED-MID-STAGE | no FAIL flag, last stage ; log ends mid-stage, no process | owner arm (DSDV/SVC) has newer arm; not resumed | epyc13 |
+| col_h10_r0_p4__t1__pvc9270d09 | QUEUE-CANCELLED | cancelled by ot-run/queue (plan-RTL DSDV arm; S81-DSDV says plan-RTL arms cannot count) | none: superseded by NARROW arms | epyc9 |
+| col_h10_r0_p4__t1__pvd11cc58b | QUEUE-CANCELLED | cancelled by ot-run/queue (plan-RTL DSDV arm; S81-DSDV says plan-RTL arms cannot count) | none: superseded by NARROW arms | epyc13 |
+| col_h9_r0_p1__t1__pv697f40c9 | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail); Elapsed time: 3:24:29.74[h:]min:sec. CPU time: user 71308.51 | none: not infra | epyc10 |
+| col_h9_r0_p1__t1__pvf9acce4c | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail); Elapsed time: 5:07:42.56[h:]min:sec. CPU time: user 81575.82 | none: not infra | epyc9 |
+| col_h9_r0_p2__t1__cl0045af7b__pva2793873 | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail);     elapsed time = 00:48:02, memory = 34497.43 (MB). | none: not infra | epyc14 |
+| col_h9_r0_p2__t1__cl9f71e63d__pv11b73b67 | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail); Elapsed time: 2:18:53.11[h:]min:sec. CPU time: user 77284.11 | none: not infra | epyc10 |
+| col_h9_r0_p2__t1__cl9f71e63d__pv291547b4 | STOPPED-MID-STAGE | no FAIL flag, last stage 3_place.odb; log ends mid-stage, no process | owner arm (DSDV/SVC) has newer arm; not resumed | epyc8 |
+| col_h9_r0_p2__t1__cl9f71e63d__pva4376595 | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail); make: *** [Makefile:589: do-5_2_route] Error 1 | none: not infra | epyc14 |
+| col_h9_r0_p2__t1__cl9f71e63d__pvef55eb84 | PLAN | kit_preflight FAIL (pre-floor), placed db 3_place.odb exists | none: needs plan fix, resume would repeat | epyc10 |
+| col_h9_r0_p3__t1__cl0cd90c0e__pv110cabb8 | WATCHDOG-STOP | GRT terminated by NOT_FALLING rule at iteration 20 (overflow 1190 / 1239, class NOT-CONGESTED, V-only); log tail shows Terminated | NOT resumed: re-run repeats the stop; needs COORD waiver (OT_GRT_ABORT_FINAL_OVF=1200 precedent t43) - proposed for pv110cabb8 only | epyc9 |
+| col_h9_r0_p3__t1__cl0cd90c0e__pv4cfde03b | WATCHDOG-STOP | GRT terminated by NOT_FALLING rule at iteration 20 (overflow 1190 / 1239, class NOT-CONGESTED, V-only); log tail shows Terminated | NOT resumed: re-run repeats the stop; needs COORD waiver (OT_GRT_ABORT_FINAL_OVF=1200 precedent t43) - proposed for pv110cabb8 only | epyc8 |
+| col_h9_r0_p3__t1__cl0cd90c0e__pvcb7f0079 | PLAN | kit_preflight FAIL (pre-floor), placed db 3_place.odb exists | none: needs plan fix, resume would repeat | epyc10 |
+| col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a | PLAN | kit_preflight FAIL (pre-floor), placed db 3_place.odb exists | none: needs plan fix, resume would repeat | epyc10 |
+| col_h9_r0_p5__t1__pv5c8f2166 | PLAN | kit_preflight FAIL (pre-floor), placed db 3_place.odb exists | none: needs plan fix, resume would repeat | epyc10 |
+| col_h9_r0_p5__t1__pvb22875c0 | STOPPED-MID-STAGE | no FAIL flag, last stage 3_place.odb; log ends mid-stage, no process | owner arm (DSDV/SVC) has newer arm; not resumed | epyc8 |
+| col_h9_r0_p5__t1__pvf71da13a | PLAN | kit_preflight FAIL (pre-floor), placed db 3_place.odb exists | none: needs plan fix, resume would repeat | epyc10 |
+| col_h9_r0_p6__t1__pv082a7609 | PLAN | kit_preflight FAIL (pre-floor), placed db 3_place.odb exists | none: needs plan fix, resume would repeat | epyc10 |
+| col_h9_r1__t1__cl49d7a23e__pvc382fb14 | REAL | post-CTS gate fail | none | epyc9 |
+| dsdv_slice_c1x_C__t1 | STOPPED-MID-STAGE | no FAIL flag, last stage 3_place.odb; log ends mid-stage, live client present | owner arm (DSDV/SVC) has newer arm; not resumed | intel2 |
+| dsdv_slice_c1x_C__t10 | QUEUE-CANCELLED | cancelled by ot-run/queue (plan-RTL DSDV arm; S81-DSDV says plan-RTL arms cannot count) | none: superseded by NARROW arms | epyc7 |
+| dsdv_slice_c1x_C__t3 | STOPPED-MID-STAGE | no FAIL flag, last stage 2_3_floorplan_tapcell.odb; log ends mid-stage, no process | owner arm (DSDV/SVC) has newer arm; not resumed | epyc14 |
+| dsdv_slice_c1x_C__t4 | QUEUE-CANCELLED | cancelled by ot-run/queue (plan-RTL DSDV arm; S81-DSDV says plan-RTL arms cannot count) | none: superseded by NARROW arms | epyc13 |
+| dsdv_slice_c1x_C__t5 | STOPPED-MID-STAGE | no FAIL flag, last stage 3_place.odb; log ends mid-stage, live client present | owner arm (DSDV/SVC) has newer arm; not resumed | intel2 |
+| dsdv_slice_c1x_C__t6 | QUEUE-CANCELLED | cancelled by ot-run/queue (plan-RTL DSDV arm; S81-DSDV says plan-RTL arms cannot count) | none: superseded by NARROW arms | epyc7 |
+| dsdv_slice_c1x_C__t7 | QUEUE-CANCELLED | cancelled by ot-run/queue (plan-RTL DSDV arm; S81-DSDV says plan-RTL arms cannot count) | none: superseded by NARROW arms | epyc7 |
+| dsdv_slice_c1x_C__t8 | QUEUE-CANCELLED | cancelled by ot-run/queue (plan-RTL DSDV arm; S81-DSDV says plan-RTL arms cannot count) | none: superseded by NARROW arms | epyc7 |
+| dsdv_slice_c1x_C__t9 | GONE | run dir deleted; no stage file | none; rebuild only via row (no resume possible) | epyc9 |
+| dsdv_slice_c3x_C__t1 | STOPPED-MID-STAGE | no FAIL flag, last stage 3_place.odb; log ends mid-stage, live client present | owner arm (DSDV/SVC) has newer arm; not resumed | intel2 |
+| dsdv_slice_iq_C__t1 | REAL-OVERFLOW | GRT overflow abort (iteration 10/10 or NOT_FALLING watchdog stop; log tail is the abort, not an error) | none: same overflow on resume; floorplan fix owned by SVC/DSDV | epyc10 |
+| dsdv_slice_kv512_C__t1 | QUEUE-CANCELLED | cancelled by ot-run/queue (plan-RTL DSDV arm; S81-DSDV says plan-RTL arms cannot count) | none: superseded by NARROW arms | epyc8 |
+| dsdv_slice_lepe_nh_mus_C__t1 | STOPPED-MID-STAGE | no FAIL flag, last stage 4_cts.odb; log ends mid-stage, live client present | owner arm (DSDV/SVC) has newer arm; not resumed | epyc14 |
+| dsdv_slice_lepw_mu_C__t1 | STOPPED-MID-STAGE | no FAIL flag, last stage 3_place.odb; log ends mid-stage, no process | owner arm (DSDV/SVC) has newer arm; not resumed | epyc8 |
+| dsdv_slice_lepw_mus_C__t1 | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail); 420410 bash -c while :; do sleep 3600; done PLACE-S81-DSDV-H | none: not infra | epyc7 |
+| ot_s81sl_kv_leaf__t2 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows stage stop  | none (example-first; successor owns) | epyc9 |
+| ot_s81sl_leaf__t21 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_route 4_cts.odb | none (example-first; successor owns) | intel2 |
+| ot_s81sl_leaf__t22 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows stage stop 3_place.odb | none (example-first; successor owns) | epyc7 |
+| ot_s81sl_leaf__t29 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_route 4_cts.odb | none (example-first; successor owns) | epyc8 |
+| ot_s81sl_leaf__t32 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_PLACE_HPWL 3_3_place_gp.odb | none (example-first; successor owns) | epyc10 |
+| ot_s81sl_leaf__t33 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows stage stop 3_place.odb | none (example-first; successor owns) | intel2 |
+| ot_s81sl_leaf__t36 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_route 4_cts.odb | none (example-first; successor owns) | intel2 |
+| ot_s81sl_leaf__t44__clf4ea6d4b | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_PLACE_HPWL 3_3_place_gp.odb | none (example-first; successor owns) | epyc9 |
+| ot_s81sl_leaf__t46 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows stage stop 3_place.odb | none (example-first; successor owns) | epyc13 |
+| ot_s81sl_leaf__t47 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows stage stop  | none (example-first; successor owns) | epyc9 |
+| ot_s81sl_leaf__t5 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows NODIR  | none (example-first; successor owns) | epyc9 |
+| ot_s81sl_leaf__t52 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_route 4_cts.odb | none (example-first; successor owns) | epyc8 |
+| ot_s81sl_leaf__t54__cl706d9749 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows stage stop 3_place.odb | none (example-first; successor owns) | epyc9 |
+| ot_s81sl_leaf__t6 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_route 4_cts.odb | none (example-first; successor owns) | epyc9 |
+| ot_s81sl_leaf__t61 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_route 4_cts.odb | none (example-first; successor owns) | epyc9 |
+| ot_s81sl_leaf__t62 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_route 4_cts.odb | none (example-first; successor owns) | intel2 |
+| ot_s81sl_leaf__t66 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows stage stop 5_1_grt.odb | none (example-first; successor owns) | epyc8 |
+| ot_s81sl_leaf__t67 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_route 3_5_place_dp-failed.odb | none (example-first; successor owns) | intel2 |
+| ot_s81sl_leaf__t69 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows stage stop 3_place.odb | none (example-first; successor owns) | epyc8 |
+| ot_s81sl_leaf__t7 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_route 4_cts.odb | none (example-first; successor owns) | intel2 |
+| ot_s81sl_leaf__t72 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows stage stop 3_2_place_iop.odb | none (example-first; successor owns) | epyc8 |
+| ot_s81sl_leaf__t75 | HELD-OR-OWNED | leaf type on hold_kit.txt or owned by WIDEN-BIND/PLACE-S81-LEAF successor; log shows FAIL_PLACE_HPWL 3_3_place_gp.odb | none (example-first; successor owns) | epyc9 |
+| svc_hi_dsdv_svc_pvso_entry__t1 | GONE | run dir deleted; no stage file | none; rebuild only via row (no resume possible) | epyc10 |
+| svc_hi_dsdv_svc_pvso_entry__t1_rs | REAL-OVERFLOW | GRT overflow abort (iteration 10/10 or NOT_FALLING watchdog stop; log tail is the abort, not an error) | none: same overflow on resume; floorplan fix owned by SVC/DSDV | epyc10 |
+| svc_hi_dsdv_svc_pvso_entry__t2 | REAL-OVERFLOW | GRT overflow abort (iteration 10/10 or NOT_FALLING watchdog stop; log tail is the abort, not an error) | none: same overflow on resume; floorplan fix owned by SVC/DSDV | epyc13 |
+| svc_hi_dsdv_svc_pvso_entry__t2_rs | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail); 29601 bash -c sleep 259200; true s81svc-keep /srv/opentallas | none: not infra | epyc7 |
+| svc_hi_dsdv_svc_rs__t1 | REAL-OVERFLOW | GRT overflow abort (iteration 10/10 or NOT_FALLING watchdog stop; log tail is the abort, not an error) | none: same overflow on resume; floorplan fix owned by SVC/DSDV | epyc13 |
+| svc_hi_dsdv_svc_rs__t2_att | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail); 30136 bash -c sleep 259200; true s81svc-keep /srv/opentallas | none: not infra | epyc7 |
+| svc_hi_dsdv_svc_rs__t3 | REAL | detail placement failed (DPL), 3_5_place_dp-failed.odb | none: needs placement change | epyc10 |
+| svc_hi_dsdv_svc_rs__t3_rs | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail); [INFO GRT-0002] Maximum degree: 109 | none: not infra | epyc9 |
+| svc_hi_dsdv_svc_rs__t5 | REAL-OVERFLOW | GRT overflow abort (iteration 10/10 or NOT_FALLING watchdog stop; log tail is the abort, not an error) | none: same overflow on resume; floorplan fix owned by SVC/DSDV | epyc13 |
+| svc_hi_dsdv_svc_rs__t5_att | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail); Elapsed time: 13:14:36.32[h:]min:sec. CPU time: user 51282.1 | none: not infra | epyc13 |
+| svc_hi_dsdv_svc_rs__t6 | REAL-OVERFLOW | GRT overflow abort (iteration 10/10 or NOT_FALLING watchdog stop; log tail is the abort, not an error) | none: same overflow on resume; floorplan fix owned by SVC/DSDV | epyc10 |
+| svc_hi_dsdv_svc_rs__t6_rs | REAL | detail placement failed (DPL), 3_5_place_dp-failed.odb | none: needs placement change | intel3 |
+| svc_lo_dsdv_svc_rs__t1 | STOPPED-MID-STAGE | no FAIL flag, last stage 3_place.odb; log ends mid-stage, no process | owner arm (DSDV/SVC) has newer arm; not resumed | epyc9 |
+| svc_lo_dsdv_svc_rs__t2 | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail); Elapsed time: 32:52.56[h:]min:sec. CPU time: user 2066.12 sy | none: not infra | epyc8 |
+| svc_lo_dsdv_svc_rs__t3 | REAL-OVERFLOW/DRT | FAIL_route from flow (GRT overflow or DRT fail); OT_RST_TREE keep_stock u_bound.u_rrl_264/q$_DFF_P_ level 0:  | none: not infra | epyc9 |
+| svc_lo_dsdv_svc_rs__t4 | REAL-OVERFLOW | GRT overflow abort (iteration 10/10 or NOT_FALLING watchdog stop; log tail is the abort, not an error) | none: same overflow on resume; floorplan fix owned by SVC/DSDV | epyc13 |
+| svc_lo_dsdv_svc_rs__t5 | STOPPED-MID-STAGE | no FAIL flag, last stage 3_place.odb; log ends mid-stage, no process | owner arm (DSDV/SVC) has newer arm; not resumed | epyc9 |
+| svc_lo_dsdv_svc_rs__t6 | STOPPED-MID-STAGE | no FAIL flag, last stage 3_place.odb; log ends mid-stage, no process | owner arm (DSDV/SVC) has newer arm; not resumed | epyc9 |
+| svc_lo_dsdv_svc_rs__t7 | REAL | detail placement failed (DPL), 3_5_place_dp-failed.odb | none: needs placement change | epyc9 |
+| svc_lo_dsdv_svc_rs_w__t1 | STOPPED-MID-STAGE | no FAIL flag, last stage 3_place.odb; log ends mid-stage, no process | owner arm (DSDV/SVC) has newer arm; not resumed | epyc9 |
