@@ -989,3 +989,11 @@ def test_pad_first_only_when_pads_can_pay():
     big = dict(c, hold_internal=[one] * 585)
     assert not S2.pad_first_ok(big, [("u/a/D", 8)] * 585, [])                                  # hd_st_str: straight to the rebuild
     assert S2.choose(big, [("u/a/D", 8)] * 585, [], set(), can_affinity=True) == "affinity"
+
+
+def test_pad_first_covers_hd_st_n4_but_not_hd_st_str():
+    """COORD 12-10: hd_st_n4 (76 ends) tries pads before the CTS rebuild; hd_st_str (585) does not"""
+    one = dict(end="u/a/D", start="b/QN", sk="reg", ek="reg", ff=-50.0)
+    c76 = {"passed": False, "setup_fail": [], "hold_internal": [one] * 76, "hold_port": [], "tt_wns": 100.0, "hold_wns": -50.0}
+    assert S2.pad_first_ok(c76, [("u/a/D", 4)] * 76, [])
+    assert not S2.pad_first_ok(c76, [("u/a/D", 6)] * 76, [])          # 456 cells: more than the 400 a pad round is allowed

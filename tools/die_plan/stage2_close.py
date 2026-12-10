@@ -182,7 +182,7 @@ def port_setup(c):
     return [e for e, _s in c["setup_fail"] if is_port(e)]
 
 
-PAD_FIRST_MAX_ENDS, PAD_FIRST_MAX_CELLS = 50, 200
+PAD_FIRST_MAX_ENDS, PAD_FIRST_MAX_CELLS = 100, 400
 
 
 def pad_first_ok(c, rows, unpaid):
