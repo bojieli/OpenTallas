@@ -1,0 +1,7 @@
+# die unit allowed_db_sha256[,..] note : databases credited at routed for this unit are the listed ones (records existing when the gate was written, COORD 12-09) plus any with a PASS row in DIEBAY-READBACK.tsv
+S81	ot_s81sl_leaf__t10	21672f3ffc3ace4b8255261a8f21011dee4ed7b4d4795c5ab678d87f1f292ebe,ae64fd1f672c1ea1bf586711bf1d8c93e5f8da10b8adc0c063ea2018025799a4,da546765c20df955e0dd8777ef00f36de680d98918933f4bdc365cd6aa6af8e8	launched without a die-bay pre-check (S81-WIDEN-BIND, COORD 12-09)
+S81	ot_s81sl_leaf__t13	88fece03e6ae69541f13e2a594811832e76ee1bf40747958d98146976a965d31	launched without a die-bay pre-check (S81-WIDEN-BIND, COORD 12-09)
+S81	ot_s81sl_leaf__t16	13f74247aa00ea947a06d2b2d253f4a2e20063cd099105b3c8c1615d2e677388	launched without a die-bay pre-check (S81-WIDEN-BIND, COORD 12-09)
+S81	ot_s81sl_leaf__t28	101debc7fb674ae1b4ee095a412d3ac83641f0fd1b6e853f2db7fe15aba6cb42	launched without a die-bay pre-check (S81-WIDEN-BIND, COORD 12-09)
+S81	ot_s81sl_leaf__t31	909ce04e3a0dc9de78035f157db10317b18ecced4bd87b983355984fc6d1bace	launched without a die-bay pre-check (S81-WIDEN-BIND, COORD 12-09)
+S81	ot_s81sl_leaf__t34	3de436490ecc5e8debf03435fe2b8053461c8997b956645ce0efb9afe395835f	launched without a die-bay pre-check (S81-WIDEN-BIND, COORD 12-09)
