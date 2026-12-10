@@ -2,7 +2,7 @@
 # KV-BOOTAGE 2026-10-19: lockstep benches of the boot-programmable static-schedule age successors against the closed
 # modules (rtl/test/kv_bootage_1019/tb_kvba_*.sv).  Verilator 5.050 (the closure daemon's pinned version) when present.
 #   kv_bootage_bench.sh RUN_DIR BENCH MUT [NAME=VALUE ...]
-#   BENCH = vport (D R)   | pvctl (A)   | attn (PL FD FMUT)   | calgen (Q R F)   | dcfg
+#   BENCH = vport (D R)   | pvctl (A)   | attn (PL FD FMUT)   | calgen (Q R F)   | dcfg   | calgenw (Q R F) | pvctlw (A) | dcfgw   (P2/P3 wide)
 # Verdict line: KVBA_<BENCH> PASS|FAIL ...; exit 0 only on PASS.
 set -euo pipefail
 RUN=${1:?run dir}; BENCH=${2:?bench}; MUT=${3:-0}; shift 3 || true
@@ -15,6 +15,9 @@ case "$BENCH" in
   attn)   SRC="$ROOT/rtl/qwen_sys/split_20261014/qkd_attn_service_root.sv $ROOT/rtl/qwen_sys/split_20261014/qkd_attn_result_face_s.sv $B/qkd_attn_service_root_b.sv $B/qkd_attn_result_face_sb.sv"; TOP=tb_kvba_attn ;;
   calgen) SRC="$ROOT/rtl/qwen_sys/split_20261014/qkd_attn_cal_gen.sv $B/qkd_attn_cal_gen_b.sv"; TOP=tb_kvba_calgen ;;
   dcfg)   SRC="$ROOT/rtl/qwen_sys/static_kv_20261014/qkd_kv_die_cfg.sv $B/qkd_kv_die_cfg_a.sv"; TOP=tb_kvba_dcfg ;;
+  calgenw) SRC="$ROOT/rtl/qwen_sys/split_20261014/qkd_attn_cal_gen.sv $B/qkd_attn_cal_gen_bw.sv"; TOP=tb_kvba_calgenw ;;
+  dcfgw)   SRC="$ROOT/rtl/qwen_sys/static_kv_20261014/qkd_kv_die_cfg.sv $B/qkd_kv_die_cfg_aw.sv"; TOP=tb_kvba_dcfgw ;;
+  pvctlw)  SRC="$ROOT/rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_pair.sv $ROOT/rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_t.sv $ROOT/rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbfw.sv $ROOT/rtl/lib/ot_rst_relay_bounded32.sv"; TOP=tb_kvba_pvctlw ;;
   *) echo "kv_bootage_bench: unknown bench $BENCH" >&2; exit 2 ;;
 esac
 G=(-GMUT="$MUT")

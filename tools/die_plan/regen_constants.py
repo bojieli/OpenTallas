@@ -47,6 +47,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import re
 import sys
 from collections import defaultdict
@@ -564,7 +565,8 @@ KV_SEAM = {"KS_RXV": ("d2d_kv", r"att_rx_v", "kvs_attn", r"d2d__srx"),
            "SK_TXV": ("kvs_attn", r"attn__tx_valid", "d2d_kv", r"att_tx_v"),
            "SK_TXP": ("kvs_attn", r"attn__tx_payload", "d2d_kv", r"att_tx_payload")}
 LANDING_SEG, VPORT_RT_SEG, VPORT_RL_BASE, QK_WBR, QK_KIT = 8, 9, 4, 11, 34
-VPORT_RT_MAX = 95   # = tools/qwen_kv_die/kv_bootage.BOUNDS['VPORT_RT'] (qkd_pv16_vport_b RT bound; DIE-KV-12, was 31)
+FIA_MAX = 511 if os.environ.get('OT_KV_BOOT_WIDE', '0') == '1' else 255   # P3: 9 bit pair FIRST_INPUT_AGE under OT_KV_BOOT_WIDE
+VPORT_RT_MAX = int(os.environ.get('OT_KV_VPORT_RT', '95'))   # = tools/qwen_kv_die/kv_bootage.BOUNDS['VPORT_RT'] (qkd_pv16_vport_b RT bound; DIE-KV-12, was 31)
 
 
 def kv_ectl(o):
@@ -776,8 +778,8 @@ def kv_vport(o):
           note=None if max(dq.values()) <= 15 else f"DQ > 15 on {[k for k, v in dq.items() if v > 15]}: W request pads")
     fia = VPORT_RL_BASE + rl + 1
     o.add("CFG_FIA", fia, "boot", "4 + max_p(W_p + RT_p) + 1 (KV-P5 rule; <= 255 = PV FIRST_INPUT_AGE capacity, PATH-KV 10-25 "
-          "21:21)", group="vport", status="WARN" if fia <= 255 else "ERROR",
-          note=("" if fia <= 255 else f"FIA {fia} > 255 (8-b PV age): shorten the V round trip. ") + "KV-P6-BOOT: the boot generator RL = 4 + WP + O + DQ + RT (adds O) and the PV entry-pad table sets cfg_fia; "
+          "21:21)", group="vport", status="WARN" if fia <= FIA_MAX else "ERROR",
+          note=("" if fia <= FIA_MAX else f"FIA {fia} > {FIA_MAX} (PV age field): shorten the V round trip. ") + "KV-P6-BOOT: the boot generator RL = 4 + WP + O + DQ + RT (adds O) and the PV entry-pad table sets cfg_fia; "
                "the compiled boot image (KV_BOOT recipe) is authoritative for cfg_fia / DQ")
 
 

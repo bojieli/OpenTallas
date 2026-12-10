@@ -28,7 +28,7 @@ BOOTAGE_SOURCES={
 # KV-FLOOR1 10-20: re-pinned after the default-off OT_KV_PVFIN_FLOOR additions (pvw_variant_floor / pvw_module / floor arg
 # of pvw_file; pvw_variant and boot_ages_join unchanged). Re-proof: kv_bootage.py --pvw regenerates qkd_pvw_die_t_ba.sv and
 # _f_ba.sv byte-identical (b15daa62) -- previous pin 48d676c2...
- 'tools/qwen_kv_die/kv_bootage.py':'4a6053c6084a9f7c649b5daef26fd782cfaf039ad91da39e16713822201fba69',
+ 'tools/qwen_kv_die/kv_bootage.py':'b59070a8ca64d50c4ba6557d07fc94cd6acc1ed1b2f2807565a3c3e89b6bb435',
  'rtl/qwen_sys/split_20261014/qkd_pvw_die_t_ba.sv':'b15daa62c06da889ee7e0db600b08079e45862397208329b9d2e886b26ba5dad',
 }
 # KV-FLOOR1 10-20 (OT_KV_PVFIN_FLOOR=1): the END FLOOR frame qkd_pvw_die_tbf (kv_bootage.pvw_variant_floor: module name +
@@ -37,13 +37,20 @@ FLOOR_SOURCES=dict(BOOTAGE_SOURCES)
 FLOOR_SOURCES.pop('rtl/qwen_sys/split_20261014/qkd_pvw_die_t_ba.sv')
 FLOOR_SOURCES['rtl/qwen_sys/split_20261014/qkd_pvw_die_t_bf.sv']='3edcf1637c22361c7c96d31ba3eed8d7c491b87907620ec42fe743e587f4d98f'
 
+WIDE_FLOOR_SOURCES = dict(FLOOR_SOURCES)
+WIDE_FLOOR_SOURCES.pop('rtl/qwen_sys/split_20261014/qkd_pvw_die_t_bf.sv')
+WIDE_FLOOR_SOURCES['rtl/qwen_sys/split_20261014/qkd_pvw_die_t_bfw.sv'] = 'f5cc5ad5b83058dd00970382df7e8b5e4f592843c36a928fa9e5a8be7bff993b'
+
 
 def qualify_frame(module, root):
     if module=='qkd_pvw_die_t':return {}
-    if module not in ('qkd_pvw_die_tb','qkd_pvw_die_tbf'):raise ValueError('PV frame is not pinned generated trunk')
+    source_pins = {'qkd_pvw_die_tb': BOOTAGE_SOURCES, 'qkd_pvw_die_tbf': FLOOR_SOURCES,
+                   'qkd_pvw_die_tbfw': WIDE_FLOOR_SOURCES}
+    if module not in source_pins:
+        raise ValueError('PV frame is not pinned generated trunk')
     # This exact boot-age successor changes only the control cfg interface/age (tbf: + the END FLOOR control master);
     # its standard-replica station rows are identical to the original trunk.
-    srcs=FLOOR_SOURCES if module=='qkd_pvw_die_tbf' else BOOTAGE_SOURCES
+    srcs = source_pins[module]
     for name,sha in srcs.items():
         p=root/name
         if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest()!=sha:

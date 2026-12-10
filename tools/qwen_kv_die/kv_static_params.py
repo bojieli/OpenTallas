@@ -549,10 +549,10 @@ def bound_ages(die_v=None, sidecar=None, model=None):
         for inst, pr in (gb.get(kind) or {}).items():
             out[kind].setdefault(inst, {k: int(v) for k, v in pr.items() if k in keys})
         out['source'][kind] = 'die_bound.v' if txt else ('sidecar' if sc else 'generator binding')
-    m = re.search(r'(ot_qwen_tp8_pv_wide_ctl_t(?:bf?)?)\s*#\s*\(([^;]*?)\)\s*pvw_\d__u_ctl\s*\(', txt)   # KV-BOOTAGE: _tb
+    m = re.search(r'(ot_qwen_tp8_pv_wide_ctl_t(?:b(?:fw?)?)?)\s*#\s*\(([^;]*?)\)\s*pvw_\d__u_ctl\s*\(', txt)   # KV-BOOTAGE: _tb
     if m:   # KV-FLOOR1: the bound pair control master (ctl_tbf = pair END FLOOR, compiler law P1 = P0)
         out['pv_ctl_master'] = m.group(1)
-        out['pv_ctl_floor'] = m.group(1) == 'ot_qwen_tp8_pv_wide_ctl_tbf' and '.END_FLOOR(0)' not in m.group(2).replace(' ', '')
+        out['pv_ctl_floor'] = m.group(1).endswith(('_tbf', '_tbfw')) and '.END_FLOOR(0)' not in m.group(2).replace(' ', '')
     prm = m.group(2) if m else ''
     if re.search(r'\.FIRST_INPUT_AGE\((\d+)\)', prm):
         out['pv_ctl_age'] = int(re.search(r'\.FIRST_INPUT_AGE\((\d+)\)', prm).group(1))

@@ -109,3 +109,50 @@ if __name__ == '__main__':
         if n.startswith('test_'):
             fn()
     print('test_kv_bootage PASS')
+
+
+def test_vport_rt_wide_flag(monkeypatch):
+    """P1 (TOKEN 12-09): OT_KV_VPORT_RT=159 widens the vport RT bound 95 -> 159; default stays 95"""
+    import importlib
+    monkeypatch.delenv('OT_KV_VPORT_RT', raising=False)
+    importlib.reload(KB)
+    assert KB.BOUNDS['VPORT_RT'] == 95
+    monkeypatch.setenv('OT_KV_VPORT_RT', '159')
+    importlib.reload(KB)
+    try:
+        assert KB.BOUNDS['VPORT_RT'] == 159
+        for rt, ok in ((95, True), (96, True), (159, True), (160, False)):
+            img = KB.image_ages(sched(rt=rt), dict(ECTL_QK_ISSUE_AGE=91))
+            assert (img['words'] is not None) == ok, (rt, img['error'])
+            if not ok:
+                assert 'VPORT_RT' in img['error']
+    finally:
+        monkeypatch.delenv('OT_KV_VPORT_RT', raising=False)
+        importlib.reload(KB)
+    assert KB.BOUNDS['VPORT_RT'] == 95
+
+
+def test_wide_boot_fields(monkeypatch):
+    """P2/P3 (TOKEN 12-09): OT_KV_BOOT_WIDE=1: D_RL and pair FIRST_INPUT_AGE are 9 bit; default 8 bit"""
+    import importlib
+    monkeypatch.delenv('OT_KV_BOOT_WIDE', raising=False)
+    importlib.reload(KB)
+    assert KB.BOUNDS['D_RL'] == 255 and KB.BOUNDS['PV_FIRST_INPUT_AGE'] == 255
+    monkeypatch.setenv('OT_KV_BOOT_WIDE', '1')
+    importlib.reload(KB)
+    try:
+        assert KB.BOUNDS['D_RL'] == 511 and KB.BOUNDS['PV_FIRST_INPUT_AGE'] == 511
+        assert KB.SUCC['attn_cal'][1] == 'qkd_attn_cal_gen_bw' and KB.SUCC['diecfg'][1] == 'qkd_kv_die_cfg_aw'
+        for fia in (255, 256, 308, 511):
+            sc = sched(rt=95)
+            sc['pv']['FIRST_INPUT_AGE'] = fia
+            img = KB.image_ages(sc, dict(ECTL_QK_ISSUE_AGE=91))
+            assert img['words'] is not None, (fia, img['error'])
+            assert img['words'][0] >> 24 == fia - 1 - KB.RL_BASE
+            assert img['words'][1] == fia and img['words'][2] == fia
+        sc = sched(rt=95); sc['pv']['FIRST_INPUT_AGE'] = 512
+        assert KB.image_ages(sc, dict(ECTL_QK_ISSUE_AGE=91))['words'] is None
+    finally:
+        monkeypatch.delenv('OT_KV_BOOT_WIDE', raising=False)
+        importlib.reload(KB)
+    assert KB.BOUNDS['D_RL'] == 255
