@@ -35,3 +35,51 @@ def test_name_map_is_accepted_in_either_direction():
     right = {"qfd_qc_cb_f_q00": "cbf_q00_s2", "qfd_qc_glue_part": "glue"}
     assert PG.master_names(right, blk) == right
     assert PG.master_names({v: k for k, v in right.items()}, blk) == right
+
+def test_t33_19_pad_geometry_overlaps_at_measured_centers():
+    reservations = PG.PgPadReservations()
+    reservations.add("VSS", 20023122, 11418605, 11418805)
+    assert reservations.opposite_y("VDD", 20023392, 11418605, 11418805)
+    assert not reservations.opposite_y("VSS", 20023392, 11418605, 11418805)
+    assert not reservations.opposite_y("VDD", 20023472, 11418605, 11418805)
+
+
+def test_a_direct_contact_slides_within_the_original_stripe_and_pin():
+    reservations = PG.PgPadReservations()
+    reservations.add("VSS", 1270, 9900, 10100)
+    pin = (856, 9600, 1144, 10400)
+    got, why = PG.contacts13(pin, "VDD", 0, 20000, [(10000, "VDD")], reservations=reservations)
+    assert got == [(1000, 9738)]
+    assert why["opposite_net_pad_slid"] == 1
+
+
+def test_short_source_pin_applies_no_overlapping_stack():
+    reservations = PG.PgPadReservations()
+    reservations.add("VSS", 1270, 9900, 10100)
+    pin = (856, 9900, 1144, 10100)
+    got, why = PG.contacts13(pin, "VDD", 0, 20000, [(10000, "VDD")], reservations=reservations)
+    assert not got and why["opposite_net_pad_blocked"] == 1
+
+
+def test_jog_selects_second_row_when_another_jog_crosses_nearest_path():
+    reservations = PG.PgPadReservations()
+    reservations.add("VSS", 1270, 10400, 10600)
+    pin = 856, 11000, 1144, 11300
+    rows = [(10000, "VDD"), (19440, "VDD")]
+    assert PG.jog13(pin, "VDD", rows) == (1000, 11150, 10000)
+    assert PG.jog13(pin, "VDD", rows, reservations=reservations) == (1000, 11150, 19440)
+
+
+def test_exact_t33_19_narrows_the_opposing_pair_without_moving_pin_centers():
+    vss = (20023092, 11418570, 20023152, 11418840)
+    vdd = (20023248, 11418570, 20023536, 11418840)
+    widths = PG.pad_widths([("VDD", vdd), ("VSS", vss)])
+    assert widths == {("VDD", vdd): 208, ("VSS", vss): 208}
+    seats = PG.PgPadReservations()
+    rows = PG.m14_rows(26_000_000)
+    for net, pin in (("VDD", vdd), ("VSS", vss)):
+        width = widths[net, pin]
+        x, yp, yr = PG.jog13(pin, net, rows, reservations=seats, width=width)
+        assert pin[0] + 16 <= x <= pin[2] - 16 and pin[1] + 100 <= yp <= pin[3] - 100
+        assert not seats.opposite_y(net, x, min(yp, yr) - 100, max(yp, yr) + 100, width)
+        seats.add(net, x, min(yp, yr) - 100, max(yp, yr) + 100, width)

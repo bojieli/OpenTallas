@@ -34,9 +34,70 @@ PAD_LAYERS = ("M8", "M9", "M10", "M11")
 PAIR_VIAS = ("VIA78", "VIA89", "VIAM9_M10")      # two each, side by side
 ONE_VIAS = ("VIAM10_M11", "VIAM11_M12")          # one each: the 62 / 180 nm cuts do not fit twice in the pad
 CUT_PITCH_1213 = 700                             # M12-M13 cuts: 360 nm, spacing 340
+PG_PAD_SPACING = 62                              # M10/M11 min space (stack13)
+M12_LANDING_HALF = 180                           # VIAM11_M12's M12 landing half height
+MIN_PAD_WIDTH = 180                              # VIAM11_M12's M11 landing width
+M7_PAIR_MIN_WIDTH = 172                          # VIA78 pair +/-70 with M7-side enclosure +/-16
 
 
-def contacts13(pin, net, inst_y0, inst_y1, rows, metal=(), blocked_y=(), w12=DEFAULTS["w12"], domains=()):
+def pad_widths(pins):
+    # A narrow M7 fragment uses a centered VIA78. Narrow both opposing
+    # pads where their fixed centers cannot fit both full pad rectangles.
+    centers = sorted(((pin[0] + pin[2]) // 2, net, pin) for net, pin in pins)
+    xs = [x for x, _, _ in centers]
+    widths = {}
+    for x, net, pin in centers:
+        start = bisect.bisect_right(xs, x - PAD_W - PG_PAD_SPACING)
+        end = bisect.bisect_left(xs, x + PAD_W + PG_PAD_SPACING)
+        for other_x, other_net, other_pin in centers[start:end]:
+            if other_net == net or min(pin[2] - pin[0], other_pin[2] - other_pin[0]) >= M7_PAIR_MIN_WIDTH:
+                continue
+            if max(pin[1], other_pin[1]) >= min(pin[3], other_pin[3]):
+                continue
+            width = (abs(x - other_x) - PG_PAD_SPACING) // 2 * 2
+            if MIN_PAD_WIDTH <= width < PAD_W:
+                widths[net, pin] = min(widths.get((net, pin), PAD_W), width)
+    return widths
+
+
+class PgPadReservations:
+    # Previously assigned M8-M11 pads and M11 jogs in die coordinates.
+
+    def __init__(self):
+        self.bins = collections.defaultdict(list)
+        self.x_bucket = PAD_W + PG_PAD_SPACING
+
+    def add(self, net, x, lo, hi, width=PAD_W):
+        for y_bucket in range(lo // ROW, hi // ROW + 1):
+            self.bins[x // self.x_bucket, y_bucket].append((net, x, lo, hi, width))
+
+    def opposite_y(self, net, x, lo, hi, width=PAD_W):
+        span = set()
+        for x_bucket in range((x - self.x_bucket) // self.x_bucket, (x + self.x_bucket) // self.x_bucket + 1):
+            for y_bucket in range((lo - PG_PAD_SPACING) // ROW, (hi + PG_PAD_SPACING) // ROW + 1):
+                for owner, cx, a, b, other_width in self.bins.get((x_bucket, y_bucket), ()):
+                    gap = abs(cx - x) - (other_width + width) // 2
+                    if owner != net and gap < PG_PAD_SPACING and a - PG_PAD_SPACING < hi and b + PG_PAD_SPACING > lo:
+                        span.add((a - PG_PAD_SPACING, b + PG_PAD_SPACING))
+        return span
+
+
+def pad_clear(x, y, x_metal, width):
+    half_w, half_h = width // 2, PAD_H // 2
+    return not any(a < x + half_w and c > x - half_w and b < y + half_h and d > y - half_h
+                   for a, b, c, d in x_metal)
+
+
+def pad_candidates(target, lower, upper, forbidden):
+    half = PAD_H // 2
+    points = {target, lower, upper}
+    points.update(point for a, b in forbidden for point in (a - half, b + half))
+    return sorted((p for p in points if lower <= p <= upper and
+                   all(a >= p + half or b <= p - half for a, b in forbidden)),
+                  key=lambda p: (abs(p - target), p))
+
+
+def contacts13(pin, net, inst_y0, inst_y1, rows, metal=(), blocked_y=(), w12=DEFAULTS["w12"], domains=(), reservations=None, width=PAD_W):
     """one block M7 supply pin rect (die frame) -> ([(x, y)], {reason: count})"""
     x0, y0, x1, y1 = pin
     x = (x0 + x1) // 2
@@ -48,6 +109,7 @@ def contacts13(pin, net, inst_y0, inst_y1, rows, metal=(), blocked_y=(), w12=DEF
             n = net_at(k, n, x, y, domains)
         if n != net or y - inst_y0 < EDGE or inst_y1 - y < EDGE:
             continue
+        row_y = y
         if blocked_y:
             moved = slide(y, blocked_y, w12 // 2 - PAD_H // 2)
             if moved is None:
@@ -55,10 +117,23 @@ def contacts13(pin, net, inst_y0, inst_y1, rows, metal=(), blocked_y=(), w12=DEF
                 continue
             why["slid"] += moved != y
             y = moved
-        pad = (x - PAD_W // 2, y - PAD_H // 2, x + PAD_W // 2, y + PAD_H // 2)
-        if any(a < pad[2] and c > pad[0] and b < pad[3] and d > pad[1] for a, b, c, d in metal):
+        if not pad_clear(x, y, metal, width):
             why["block_metal"] += 1
             continue
+        half = PAD_H // 2
+        if reservations is not None and reservations.opposite_y(net, x, y - half, y + half, width):
+            reach = w12 // 2 - M12_LANDING_HALF
+            lower = max(y0 + half, inst_y0 + EDGE, row_y - reach)
+            upper = min(y1 - half, inst_y1 - EDGE, row_y + reach)
+            forbidden = reservations.opposite_y(net, x, lower - half, upper + half, width)
+            forbidden.update((a - 40, b + 40) for a, b in blocked_y)
+            forbidden.update((b, d) for a, b, c, d in metal if a < x + width // 2 and c > x - width // 2)
+            moved = next(iter(pad_candidates(y, lower, upper, forbidden)), None)
+            if moved is None:
+                why["opposite_net_pad_blocked"] += 1
+                continue
+            why["opposite_net_pad_slid"] += 1
+            y = moved
         got.append((x, y))
     return got, why
 
@@ -74,7 +149,7 @@ def master_names(names, blk):
 MAX_JOG = 2 * 8640                               # two same-net row pitches
 
 
-def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, upper_y=()):
+def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, upper_y=(), reservations=None, width=PAD_W):
     """a pin rect without a direct contact -> (x, y_pad, y_row) or None: the pad inside the rect (clear of blocked ranges
     and block metal: its via stack passes M8 / M9), then the nearest same-net row.  The M11 strap and the M11-M12 via lie
     above every block layer (blocks stop at M9), so only upper_y = block metal on M11 / M12 can block that path."""
@@ -85,14 +160,15 @@ def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, u
     def clear(a, b):                                           # the pad column from y = a to y = b
         if any(lo < b + 40 and hi > a - 40 for lo, hi in blocked_y):
             return False
-        return not any(c < x + PAD_W // 2 and e > x - PAD_W // 2 and d < b and f > a for c, d, e, f in metal)
+        return not any(c < x + width // 2 and e > x - width // 2 and d < b and f > a for c, d, e, f in metal)
 
     mid = (y0 + y1) // 2
     lo, hi = y0 + half, y1 - half
     if lo > hi:
         lo = hi = mid
-    cands = [mid, lo, hi] + [v for a, b in blocked_y for v in (a - half - 40, b + half + 40)]
-    pads = sorted({c for c in cands if lo <= c <= hi and clear(c - half, c + half)}, key=lambda c: (abs(c - mid), c))
+    forbidden = () if reservations is None else reservations.opposite_y(net, x, y0 - max_jog - half, y1 + max_jog + half, width)
+    ranges = list(forbidden) + [(a - 40, b + 40) for a, b in blocked_y]
+    pads = [c for c in pad_candidates(mid, lo, hi, ranges) if clear(c - half, c + half)]
     ys = [r[0] for r in rows]
     for yp in pads:
         i0, i1 = bisect.bisect_left(ys, yp - max_jog), bisect.bisect_right(ys, yp + max_jog)
@@ -101,7 +177,8 @@ def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, u
             if domains:
                 n = net_at(k, n, x, yr, domains)
             a, b = min(yp, yr) - half, max(yp, yr) + half
-            if n == net and not any(lo_ < b + 40 and hi_ > a - 40 for lo_, hi_ in upper_y):
+            pg_clear = not any(lo_ < b and hi_ > a for lo_, hi_ in forbidden)
+            if n == net and pg_clear and not any(lo_ < b + 40 and hi_ > a - 40 for lo_, hi_ in upper_y):
                 return x, yp, yr
     return None
 
@@ -165,6 +242,8 @@ def build(env=os.environ):
                     n1213 += 1
     print("DIE_PG_STACK13 stripes", len(rows), len(s13), "M12-M13 vias", n1213, flush=True)
     stats, unlisted, dead = collections.Counter(), set(), []
+    reservations = PgPadReservations()
+    master_widths = {}
     for inst in block.getInsts():
         master = inst.getMaster()
         if not master.isBlock():
@@ -185,6 +264,14 @@ def build(env=os.environ):
             unlisted.add(master.getName())
         bm = bm or {}
         before, rects_before = stats["stacks"], stats["pin_rects"]
+        if master.getName() not in master_widths:
+            master_widths[master.getName()] = pad_widths([
+                (term.getName(), (g.xMin(), g.yMin(), g.xMax(), g.yMax()))
+                for term in master.getMTerms() if term.getName() in allnets
+                for mpin in term.getMPins() for g in mpin.getGeometry()
+                if g.getTechLayer() is not None and g.getTechLayer().getName() == "M7"
+            ])
+        widths = master_widths[master.getName()]
         m = metal.get(master.getName(), {})
         placed = [place_rect(orient, loc[0], loc[1], w, h, r) for lay in PAD_LAYERS for r in m.get(lay, ())]
         for mterm in master.getMTerms():
@@ -199,45 +286,54 @@ def build(env=os.environ):
                 for g in mpin.getGeometry():
                     if g.getTechLayer() is None or g.getTechLayer().getName() != "M7":
                         continue
-                    pin = place_rect(orient, loc[0], loc[1], w, h, (g.xMin(), g.yMin(), g.xMax(), g.yMax()))
+                    local_pin = g.xMin(), g.yMin(), g.xMax(), g.yMax()
+                    pin = place_rect(orient, loc[0], loc[1], w, h, local_pin)
+                    width = widths.get((name, local_pin), PAD_W)
+                    via_offsets = (0,) if width != PAD_W or local_pin[2] - local_pin[0] < M7_PAIR_MIN_WIDTH else (-70, 70)
+                    stats["narrow_pad_pin_rects"] += width != PAD_W
                     near = [r for r in placed if r[0] < pin[2] + PAD_W and r[2] > pin[0] - PAD_W]
                     cx = (g.xMin() + g.xMax()) // 2
                     col = next((v for kx, v in bm.items() if abs(int(kx) - cx) <= 2), ())
                     col = [(loc[1] + h - b, loc[1] + h - a) if orient in ("MX", "R180") else (loc[1] + a, loc[1] + b)
                            for a, b in col]
-                    got, why = contacts13(pin, name, loc[1], loc[1] + h, rows, near, col, p["w12"], domains)
+                    got, why = contacts13(pin, name, loc[1], loc[1] + h, rows, near, col, p["w12"], domains, reservations, width)
                     stats.update(why)
                     stats["pin_rects"] += 1
                     if not got and env.get("PG_JOG", "1") != "0":
-                        j = jog13(pin, name, rows, near, col, domains)
+                        j = jog13(pin, name, rows, near, col, domains, reservations=reservations, width=width)
                         if j:
                             x, yp, yr = j
                             for lay in PAD_LAYERS:
-                                box(name, lay, x - PAD_W // 2, yp - PAD_H // 2, x + PAD_W // 2, yp + PAD_H // 2)
+                                box(name, lay, x - width // 2, yp - PAD_H // 2, x + width // 2, yp + PAD_H // 2)
                             for v in PAIR_VIAS:
-                                via(name, v, x - 70, yp)
-                                via(name, v, x + 70, yp)
+                                for offset in via_offsets:
+                                    via(name, v, x + offset, yp)
                             via(name, ONE_VIAS[0], x, yp)
-                            box(name, "M11", x - PAD_W // 2, min(yp, yr) - PAD_H // 2, x + PAD_W // 2, max(yp, yr) + PAD_H // 2)
+                            box(name, "M11", x - width // 2, min(yp, yr) - PAD_H // 2, x + width // 2, max(yp, yr) + PAD_H // 2)
                             via(name, ONE_VIAS[1], x, yr)
+                            reservations.add(name, x, min(yp, yr) - PAD_H // 2, max(yp, yr) + PAD_H // 2, width)
                             stats["jogged"] += 1
                             stats["stacks"] += 1
                             got = [(x, yp)]
                             thin_got = []
                         else:
                             stats["pin_rects_without_contact"] += 1
+                            if why["opposite_net_pad_blocked"] or jog13(pin, name, rows, near, col, domains, width=width):
+                                stats["opposite_net_unseated"] += 1
                             thin_got = []
                     else:
                         stats["pin_rects_without_contact"] += not got
+                        stats["opposite_net_unseated"] += not got and bool(why["opposite_net_pad_blocked"])
                         thin_got = thin(got, K)
                     for x, y in thin_got:
                         for lay in PAD_LAYERS:
-                            box(name, lay, x - PAD_W // 2, y - PAD_H // 2, x + PAD_W // 2, y + PAD_H // 2)
+                            box(name, lay, x - width // 2, y - PAD_H // 2, x + width // 2, y + PAD_H // 2)
                         for v in PAIR_VIAS:
-                            via(name, v, x - 70, y)
-                            via(name, v, x + 70, y)
+                            for offset in via_offsets:
+                                via(name, v, x + offset, y)
                         for v in ONE_VIAS:
                             via(name, v, x, y)
+                        reservations.add(name, x, y - PAD_H // 2, y + PAD_H // 2, width)
                         stats["stacks"] += 1
         if listed:
             stats["pin_rects_listed"] += stats["pin_rects"] - rects_before
@@ -248,11 +344,14 @@ def build(env=os.environ):
                k=K, domains=len(domains), domain_nets=dnets, masters_without_list=sorted(unlisted), **stats)
     proof = metal_proof(stats["instances"], stats["instances_listed"], stats["pin_rects"], stats["pin_rects_listed"],
                         unlisted, dead)
+    if stats["opposite_net_unseated"]:
+        proof["verdict"] = "FAIL"
+        proof["reasons"].append("%d M7 PG contacts have no clear stack or jog" % stats["opposite_net_unseated"])
     out.update(checked=proof["verdict"] == "PASS", metal_proof=proof)
     json.dump(out, open(env["PG_STATS"], "w"), indent=1)
     print("DIE_PG_STACK13", json.dumps(out))
     print("DIE_PG_STACK13_PROOF", proof["verdict"], json.dumps(proof["coverage"]), "; ".join(proof["reasons"]), flush=True)
-    if proof["verdict"] != "PASS" and env.get("PG_ALLOW_UNLISTED") != "1":
+    if stats["opposite_net_unseated"] or (proof["verdict"] != "PASS" and env.get("PG_ALLOW_UNLISTED") != "1"):
         sys.stdout.flush()
         os._exit(1)                        # `openroad -python -exit` swallows SystemExit
     return out
