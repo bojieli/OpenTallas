@@ -223,6 +223,32 @@ def ledger_add(store, label, rec):
         tmp = f.with_suffix('.tmp'); tmp.write_text(json.dumps(d, sort_keys=True)); os.replace(tmp, f)
 
 
+def write_view_manifest(layout, directory, manifest, *, keep_latest=False, preserve_existing=False):
+    """Add the view to the index; archive recovery keeps the live view and its history."""
+    job = manifest['job']
+    path = directory / (job + '.json')
+    if not preserve_existing or not path.is_file():
+        layout.write_json(path, manifest)
+    index_path = directory / 'index.json'
+    try:
+        index = json.loads(index_path.read_text())
+    except (OSError, ValueError):
+        index = {}
+    history = [item for item in index.get('history', []) if item != job]
+    latest = index.get('latest')
+    keep = (keep_latest or preserve_existing) and latest and latest != job
+    if keep:
+        history = [latest] + [item for item in history if item != latest]
+    history.insert(1 if keep else 0, job)
+    if not preserve_existing:
+        for item in history[HISTORY:]:
+            (directory / (item + '.json')).unlink(missing_ok=True)
+        history = history[:HISTORY]
+    updated = (index.get('updated') or manifest['made']) if keep or (preserve_existing and latest) else manifest['made']
+    layout.write_json(index_path, dict(element=manifest['element'], latest=history[0], history=history, updated=updated,
+                                       manifests={item: item + '.json' for item in history}))
+
+
 def publish(a):
     sys.path.insert(0, str(HERE))
     os.environ['LV_STORE'] = a.store
@@ -260,16 +286,9 @@ def publish(a):
                closure=dict(job=job, status=(n.get('status') or {}).get('label'), host=cutr.get('host'), record=lay.get('record'), metrics=(n.get('status') or {}).get('metrics') or {}),
                db=hdr.get('db'), source='design_export', die=hdr.get('die'), dbu=hdr.get('dbu'), counts=hdr.get('counts'), lint=hdr.get('lint_summary'),
                verify=ver, objects=objs, timing=tim, bytes=sum(LS.obj_path(h).stat().st_size for h in set(objs.values())))
-    edir = store / 'elements' / node
-    LS.write_json(edir / (job + '.json'), man)
-    try: ix = json.loads((edir / 'index.json').read_text())
-    except Exception: ix = {}
-    hist = [j for j in ix.get('history', []) if j != job]
-    keep = getattr(a, 'keep_latest', False) and ix.get('latest') and ix['latest'] != job   # an older attempt: history only
-    hist.insert(1 if keep else 0, job)
-    for j in hist[HISTORY:]: (edir / (j + '.json')).unlink(missing_ok=True)
-    hist = hist[:HISTORY]
-    LS.write_json(edir / 'index.json', dict(element=node, latest=hist[0], history=hist, updated=man['made'], manifests={j: j + '.json' for j in hist}))
+    write_view_manifest(LS, store / 'elements' / node, man,
+                        keep_latest=getattr(a, 'keep_latest', False),
+                        preserve_existing=getattr(a, 'preserve_existing', False))
     for p in (pk_local, vj, cj, tj): p.unlink(missing_ok=True)
     ledger_add(store, cutr.get('db'), dict(verdict=ver.get('verdict'), node=node, job=job, made=man['made']))
     log('%s: published %s (%.1f MB objects, %s shapes)' % (node, job, man['bytes'] / 1e6, ver.get('shapes')))
@@ -310,6 +329,7 @@ def main():
     p = sp.add_parser('publish'); p.add_argument('--node', required=True); p.add_argument('--pack', required=True); p.add_argument('--index')
     p.add_argument('--store', default=os.environ.get('LV_STORE', str(HERE / 'layout_store')))
     p.add_argument('--keep-latest', action='store_true', help='add to history without replacing the latest view (a superseded attempt)')
+    p.add_argument('--preserve-existing', action='store_true', help='add a recovered view without replacing or pruning existing views')
     q = sp.add_parser('plan'); q.add_argument('--index', required=True); q.add_argument('--die'); q.add_argument('--node'); q.add_argument('--level', default='type,core')
     q.add_argument('--limit', type=int); q.add_argument('--redo', action='store_true')
     a = ap.parse_args()
