@@ -64,3 +64,5 @@
 - 2026-12-10 03:33 PST DONE [mq-gate] ot-push-main otpush-loved-redfish-1810037 on loved-redfish: rc=0 after 0 s, ended 11:33:00, log none, cmd: ot-push-main 
 - 2026-12-10 03:33 PST DIED [mq-gate] ot-push-main otpush-loved-redfish-1809121 on loved-redfish: rc=4 after 3 s, ended 11:33:00, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-10 03:33 PST DONE [mq-gate] ot-push-main otpush-loved-redfish-1810217 on loved-redfish: rc=0 after 3 s, ended 11:33:04, log none, cmd: ot-push-main --dry-run
+- 2026-12-10 03:33 PST DONE [mq-gate] ot-push-main otpush-loved-redfish-1811152 on loved-redfish: rc=0 after 5 s, ended 11:33:09, log none, cmd: ot-push-main 
+- 2026-12-10 03:33 PST DONE [mq-gate] ot-push-main otpush-loved-redfish-1810474 on loved-redfish: rc=0 after 9 s, ended 11:33:10, log none, cmd: ot-push-main 
