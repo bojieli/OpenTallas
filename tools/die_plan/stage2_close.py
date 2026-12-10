@@ -194,7 +194,9 @@ def choose(c, rows, unpaid, tried, clock_first=False, can_register=False, can_af
         return "setup"
     if can_register and "register" not in tried and any(e not in set(port_setup(c)) for e, _s in c["setup_fail"]):
         return "register"
-    if can_affinity and "affinity" not in tried and c["hold_internal"]:      # a CTS rebuild: before any ECO it would discard
+    # R35 4.3: a CTS rebuild only when a hold pad cannot do it (the pads were tried without gain, or no end can pay a pad): hd_st_n3_transit
+    # (12 ends, TT +187 ps of room) fell back to a rebuild without a single pad
+    if can_affinity and "affinity" not in tried and c["hold_internal"] and ("pads" in tried or not rows):      # a CTS rebuild: before any ECO it would discard
         return "affinity"
     if port_setup(c):               # a setup end that is an output port: its own wire (and then a relay register), not the clock
         for s in ("port", "portreg"):
@@ -885,7 +887,9 @@ def run(a):
     rec["residual"] = residual(cur, unpaid, clock_info, failed)
     if failed:                               # R34: a step that wrote no database / kept no result is FAILED (exit 3, as the header says), never a quiet "not closed" loop
         return finish(3, "FAILED: " + "; ".join("%s: %s" % kv for kv in sorted(failed.items())) + " (%d setup ends, %d internal hold ends still open)" % (len(cur["setup_fail"]), len(cur["hold_internal"])))
-    return finish(1, "NOT CLOSED: %d setup ends, %d internal hold ends (residual lists each with its reason)" % (len(cur["setup_fail"]), len(cur["hold_internal"])))
+    # R35 4.2: a step that wrote no database is a failure of the run, not an rc 0 the caller can read as progress
+    nodb = [st["step"] for st in rec["steps"] if st.get("rc") == 3 and "no certified" in str(st.get("result"))]
+    return finish(3 if nodb else 1, "NOT CLOSED: %d setup ends, %d internal hold ends (residual lists each with its reason)%s" % (len(cur["setup_fail"]), len(cur["hold_internal"]), "; no database written by step %s" % ",".join(nodb) if nodb else ""))
 
 
 def main(argv=None):

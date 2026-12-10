@@ -852,7 +852,9 @@ def test_affinity_rebuild_only_for_head_qc_blocks_that_skipped_it():
     assert not S2.affinity_skipped("cbn_q00", "/x/k", "export OT_LEAF_AFFINITY = 1\n", log)
     assert not S2.affinity_skipped("cbn_q00", "/x/k", "", ["ran affinity"])
     c = S2.classify([("a/D", "reg", -50.0)], {"a/D": 5.0}) if False else {"passed": False, "setup_fail": [], "hold_internal": [1]}
-    assert S2.choose(c, [("a", 1)], [], set(), can_affinity=True) == "affinity"
+    assert S2.choose(c, [("a", 1)], [], set(), can_affinity=True) == "pads"      # R35 4.3: the hold pad first, the CTS rebuild when it cannot do it
+    assert S2.choose(c, [("a", 1)], [], {"pads"}, can_affinity=True) == "affinity"
+    assert S2.choose(c, [], [], set(), can_affinity=True) == "affinity"
     assert S2.choose(c, [("a", 1)], [], {"affinity"}, can_affinity=True) == "pads"
 
 
@@ -968,3 +970,11 @@ def test_setup_changes_lists_every_vt_change(tmp_path):
                                          "c\tNEW\t-\tBUFx2_ASAP7_75t_R\t-\tR\n")
     r = S2.setup_changes(tmp_path)
     assert r["changes"] == {"SIZED": 2, "NEW": 1} and r["vt_changes"] == [{"inst": "a", "from": "INVx2_ASAP7_75t_R", "to": "INVx2_ASAP7_75t_L"}]
+
+
+def test_cts_rebuild_waits_for_the_hold_pad():
+    """R35 4.3: affinity (a CTS rebuild) is not chosen while a pad can still be tried"""
+    c = {"passed": False, "setup_fail": [], "hold_internal": [dict(end="u/a/D", start="b/QN", sk="reg", ek="reg", ff=-115.7)], "hold_port": [], "tt_wns": 187.0, "hold_wns": -115.7}
+    assert S2.choose(c, [("u/a/D", 20)], [], set(), can_affinity=True) != "affinity"
+    assert S2.choose(c, [("u/a/D", 20)], [], {"pads"}, can_affinity=True) == "affinity"
+    assert S2.choose(c, [], [], set(), can_affinity=True) == "affinity"
