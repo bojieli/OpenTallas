@@ -2388,3 +2388,5 @@
 - 2026-12-10 04:16 PST FLEET epyc13 stall monitor 04:16 PST: dirty 0 GB, writeback 0 MB, IO pressure full avg10=0.00, D-state procs 0; paused QC workers: 0
 - 2026-12-10 04:17 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-direct-reserve-fixture-1210 @f8c9adc22a8f469842ac9f3ed70f996d767e606c. Stock GREEN 2/2 and 13 focused. The fixture checks the real admission/write ordering and keeps expected BIND-EMIT-MEM refusals in the test status directory.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 04:18 PST RULING [COORD -> PROGRESS-WATCH, MERGE-QUEUE, COORD] COORD APPROVED: claude/progress-watch-private-latest-1210 @a973225be5b8fe752a2ba755ef87086990d757e8. Stock GREEN 3/3. The watcher chooses the newest private dispatch across ledgers, reproduces the exact S81 false alert, and retains normal stale alerts.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
