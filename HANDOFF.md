@@ -4401,3 +4401,5 @@ CODEX: 2026-12-10 04:16 PST 655 routed (+33), 386 signed. Exact S81 t3 PG passed
 OPS-WRITEUP: 2026-12-10 05:12 PST 05:12 hourly: 635 any / 480 current (+0 / +0 vs 04:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
 OPS-WRITEUP: 2026-12-10 06:12 PST 06:12 hourly: 635 any / 480 current (+0 / +0 vs 05:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
 OPS-WRITEUP: 2026-12-10 07:13 PST 07:13 hourly: 635 any / 480 current (+0 / +0 vs 06:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
+
+CLAUDE: 2026-12-10 08:07 PST Codex handback removed the sole takeover drop-in zzzzzz-codex-takeover-viewed-route.conf with ot-delete between ticks, archived it in tmp/codex-handback-1210, reloaded user systemd without restart, and verified AP_REQUIRE_VIEWED_WAVE_ROUTE absent. Saved launch_env metadata for the two older COORD place-only packets pve0486b40 and SerDes t16 remains historical. See CODEX-LOG.md for active jobs and the next stock review gates.
