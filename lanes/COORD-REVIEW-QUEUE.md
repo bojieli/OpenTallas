@@ -115968,3 +115968,4 @@ intel3: ok
   [redirect] S81-SERDES -> COORD (stood down; chain S81-SERDES > COORD)
 - 2026-12-10 03:38 PST RULING [COORD -> FLEET-OPS-R, MERGE-QUEUE, COORD] COORD APPROVED: claude/push-fixture-status-isolation-1210 @df03fadeef9223943ae758e4af5831b2c081ab0f. Stock 2/2 and 18 focused. Expected test exits 2, 3 and 4 were synthetic push controls mislabeled as live mq-gate failures; their subprocesses now write no fleet events.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:39 PST AUTO-EXPORT s81/col_h9_r1__t1__cl49d7a23e__pv9c5966b7 (spool epyc14:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r1__t1__cl49d7a23e__pv9c5966b7/col_h9_r1__t1__cl49d7a23e__pv9c5966b7/stage1_bf_20261210_090626/signoff.json) RTX-FULL-AGI-META s81/col_h9_r1__t1__cl49d7a23e__pv9c5966b7__ax_f17e610461 (full record rtx-pro, metadata+display AGIdock), ODB sha f17e61046115, record 9edb7fccb479, TT None FF None, INDEX rows on both
