@@ -1,4 +1,4 @@
-"""The pin-metal result of a stage-1 record sits under checks.short_scan; it must be read there (seven column records were refused)."""
+"""Pin-metal evidence for both stage-1 and stage-2 sign-off records."""
 import sys
 from pathlib import Path
 
@@ -17,3 +17,15 @@ def test_both_record_shapes_are_read():
 def test_missing_result_is_still_refused():
     assert R.pin_metal_missing(dict(BASE, checks=dict(short_scan=dict(shorts=0))))
     assert R.pin_metal_missing(dict(BASE))
+
+
+
+def test_stage2_uses_detailed_pin_metal_for_the_exported_database():
+    odb = "a" * 64
+    summary = dict(verdict="PASS", odb_sha256=odb, shorts=0)
+    detail = dict(summary, **MPL)
+    record = dict(BASE, checks=dict(short_scan=summary), short_scan=detail)
+
+    assert R.pin_metal_missing(record, odb) is None
+    assert R.pin_metal_missing(record, "b" * 64)
+    assert R.pin_metal_missing(dict(record, short_scan=dict(detail, verdict="FAIL")), odb)
