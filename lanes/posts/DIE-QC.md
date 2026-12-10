@@ -210,3 +210,5 @@
 - Die-plan items from QC-PLACE (low priority): cbf_q00__cl1b5a6458: 1,048 long legs max 614 um -> register stations, owner DIE-QC (relay/station plan with STACK-TOOLS qc_relay_gen), next: legs list into the over-405 table. cbn_q00__cldbcda913: 2 clump faces at tiles (28/20 um), 301 IO pins boxed at 8.6 um (target 15), 936 legs max 617 um -> IO pin spacing (owner QC-PLACE with DIE-QC die plan), station plan as above.
 
 - 08:07 DIE-QC epyc14 scratch2 free 1065 GB, falling -191 GB/h, floor ETA n/a (not falling) h; exported 1237 tiles, region.odb deleted 1164
+
+- 08:37 DIE-QC epyc14 scratch2 free 1029 GB, falling 71 GB/h, floor ETA 14 h; exported 1237 tiles, region.odb deleted 1164
