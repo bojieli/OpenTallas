@@ -1,2 +1,7 @@
 # die unit text : fresh bare check_drc count that replaces the route-step count in the router_drc mark (COORD 12-09)
 HEAD	hd_lep0N	fresh bare check_drc 1,486 markers (same-net 1,276, between nets 210); route-step count was 49; the 210 different-net markers wait for PLACE-HEAD / HEAD-FIX cross-check (COORD 12-09)
+S81	ot_s81sl_kv_leaf__t5	fresh bare check_drc 683 markers on database 9caefad63bc5 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"
+S81	ot_s81sl_leaf__t25__cl55642d17	fresh bare check_drc 594 markers on database 1ed7b1db553d (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"
+S81	ot_s81sl_leaf__t51	fresh bare check_drc 821 markers on database f1deca607355 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"
+S81	ot_s81sl_leaf__t70	fresh bare check_drc 1237 markers on database b5e9e244b33a (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"
+S81	ot_s81sl_leaf__t71	fresh bare check_drc 940 markers on database 4fe7675d95f6 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"
