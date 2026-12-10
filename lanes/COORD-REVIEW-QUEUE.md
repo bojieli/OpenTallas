@@ -115925,3 +115925,4 @@ intel3: ok
 - 2026-12-10 03:28 PST HOST-DOWN epyc13 since 12-10 11:22 UTC: timeout
 - 2026-12-10 03:28 PST RULING [COORD -> TOKEN, MERGE-QUEUE, COORD] COORD APPROVED: claude/token-relay-fixture-1210 @748d28eed1e6c11f8cbed2653431f302eae184a8
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:28 PST HOST-UP epyc13 after 5 min
