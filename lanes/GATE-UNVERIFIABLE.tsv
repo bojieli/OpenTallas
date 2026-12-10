@@ -1,16 +1,6 @@
 # die unit text : signed unit whose internal-hold gate evidence cannot be read from its record (label only, no count change; RECORDS-HYGIENE R36 P5 12-10)
 S81	dsdv_eng_rr_e	gate unverifiable: exact stored FF body lacks complete internal census and nonnegative all-path bound
 S81	dsdv_eng_rr_h1	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-S81	ot_s81_su_smc	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-S81	ot_s81_su_smd_fold2	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-S81	ot_s81_su_sml_fold2	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-S81	ot_s81_su_smr	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-S81	ot_s81_svc_idx_hslice_fp	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-S81	ot_s81_svc_merge_h4	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
 KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	gate unverifiable: record has no complete internal census and no all-start FF hold >= 0
 KV	kv3_head_eighth_e5	gate unverifiable: exact stored FF body lacks complete internal census and nonnegative all-path bound
 KV	qkd_hr_core_prompt	gate unverifiable: exact stored FF body lacks complete internal census and nonnegative all-path bound
