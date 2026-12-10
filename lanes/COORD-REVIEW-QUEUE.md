@@ -115988,3 +115988,4 @@ intel3: ok
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:41 PST RULING [COORD -> KIT-WAVE-12, FLOW-OPS-R3, MERGE-QUEUE, COORD] COORD APPROVED: claude/wave-src-link-idempotent-1210 @e823af1819228b173d6c4eae1d84daf45214f443. Stock GREEN 208/208. Only newly installed exact links invalidate cached bind probes. Existing KV intentional re-sign holds stay owned.
   [redirect] FLOW-OPS-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:43 PST AUTO-EXPORT s81/col_h9_r0_p5__t1__pvc93af856 (spool epyc14:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r0_p5__t1__pvc93af856/col_h9_r0_p5__t1__pvc93af856/stage1_bf_20261210_091820/signoff.json) RTX-FULL-AGI-META s81/col_h9_r0_p5__t1__pvc93af856__ax_980df6e7f6 (full record rtx-pro, metadata+display AGIdock), ODB sha 980df6e7f636, record 4cb23fc9ff54, TT None FF None, INDEX rows on both
