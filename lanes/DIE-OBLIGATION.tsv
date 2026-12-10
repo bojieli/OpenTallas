@@ -68,3 +68,5 @@ S81	ot_s81sl_leaf__t37	PIN-MOVED die-side, plan event pending (DIE-S81-KV: plan 
 S81	ot_s81sl_leaf__t56	PIN-MOVED die-side, plan event pending (DIE-S81-KV: probable)
 S81	ot_s81sl_leaf__t11	PIN-MOVED, class pending (likely die-side; DIE-S81-KV kit-plan test running)
 S81	ot_s81sl_leaf__t26	PIN-MOVED, class pending (likely die-side; DIE-S81-KV kit-plan test running)
+
+S81	ot_s81sl_leaf__t1	PIN-MOVED, class pending (1 clock pin moved, max 13.0 um; DIE-S81-KV kit-plan test running)
