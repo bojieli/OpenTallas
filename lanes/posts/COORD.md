@@ -2286,3 +2286,6 @@
 - 2026-12-10 02:00 PST FLEET epyc13 stall monitor 02:00 PST: dirty 11 GB, writeback 118 MB, IO pressure full avg10=31.13, D-state procs 40; paused QC workers: 4
 - 2026-12-10 02:11 PST FLEET epyc13 stall monitor 02:11 PST: dirty 17 GB, writeback 109 MB, IO pressure full avg10=64.22, D-state procs 58; paused QC workers: 4
 - 2026-12-10 02:21 PST FLEET epyc13 stall monitor 02:21 PST: dirty 5 GB, writeback 36 MB, IO pressure full avg10=36.57, D-state procs 19; paused QC workers: 0
+- 2026-12-10 02:26 PST RULING [COORD -> RECORDS-HYGIENE, MERGE-QUEUE, COORD] COORD APPROVED: claude/records-hygiene-marks-owner-1210 @a6c7548211f4da8dbee01feaafa23250da2670cf
+  Stock remote gate GREEN on 8b642f4ac14 with 3/3 test files passing. Existing per-unit owners keep precedence. On the live tally the fallback gives 310 of 733 mark rows an owner; stage-1 tier and published count are unaffected.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
