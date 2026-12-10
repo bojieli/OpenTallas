@@ -115491,3 +115491,4 @@ intel3: ok
 - 2026-12-10 01:26 PST HOST-DOWN epyc13 since 12-10 09:24 UTC: timeout
 - 2026-12-10 01:28 PST AUTO-EXPORT s81/col_h9_r1__t1__cl49d7a23e__pv62bca836 (spool epyc10:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r1__t1__cl49d7a23e__pv62bca836/col_h9_r1__t1__cl49d7a23e__pv62bca836/stage1_bf_20261210_080017/signoff.json) RTX-FULL-AGI-META s81/col_h9_r1__t1__cl49d7a23e__pv62bca836__ax_4df8d492e5 (full record rtx-pro, metadata+display AGIdock), ODB sha 4df8d492e5e3, record 1b6e8badeb4e, TT None FF None, INDEX rows on both
 - 2026-12-10 01:29 PST FLEET epyc13 stall monitor 01:29 PST: dirty 33 GB, writeback 373 MB, IO pressure full avg10=78.16, D-state procs 126; paused QC workers: 8
+- 2026-12-10 01:30 PST HOST-UP epyc13 after 5 min
