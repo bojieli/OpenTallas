@@ -53,6 +53,18 @@ ot_heavy_admit_lock() {
   return 1
 }
 
+ot_heavy_require_cwd() {
+  # Linux leaves an unlinked working directory open with zero links. Its
+  # launcher may still wait, but cannot deliver a job from that directory.
+  if [ "$(stat -c %h . 2>/dev/null)" = 0 ]; then
+    local cwd
+    cwd=$(readlink "/proc/$$/cwd" 2>/dev/null) || cwd=$PWD
+    rm -f "$D/direct.$UNIT" "$D/critby.$UNIT" "$D/lockwant.die.$$"
+    echo "ot-heavy: NOT RUN: working directory was deleted: $cwd" >&2
+    exit 78
+  fi
+}
+
 MEM=""; TAG=""; MAXWAIT=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -93,6 +105,7 @@ _IOG="${OT_IO_GATE_PY:-$(dirname "$(readlink -f "$0")")/io_gate.py}"
 if [ "${OT_HEAVY_IO:-}" = bulk ]; then _iobulk=1
 elif [ "${OT_HEAVY_IO:-}" != none ] && [ -f "$_IOG" ] && timeout 20 python3 -I "$_IOG" --is-bulk -- "$@" 2>/dev/null; then _iobulk=1; fi
 while :; do
+  ot_heavy_require_cwd
   [ -f "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}" ] && . "${OT_HEAVY_CONF:-/etc/ot-heavy.conf}"   # v5: every attempt, so a headroom change reaches queued waiters
   # PLANLOCK_1201 (COORD 12-01 20:3x, lane FLEET-R2): the admission lock is a plain flock, and every queued non-die waiter takes it for a full gate
   # evaluation (reconcile --gate, seconds under load) every 20 s.  With 56 waiters on epyc13 a plan / die job (admitted at once, no gate) still needed
@@ -355,6 +368,7 @@ while :; do
   [ "$RES" != "$MEM" ] && [ "$RES" != "$LASTRES" ] && echo "ot-heavy: request ${MEM}G is charged ${RES}G (${WHY##*; }); the cap stays ${MEM}G" >&2
   LASTRES=$RES
   if [ "$V" = OK ]; then
+    ot_heavy_require_cwd
     echo "$UNIT $RES" > "$D/res.$UNIT"
     echo "${OT_HEAVY_THREADS:-8}" > "$D/thr.$UNIT"   # LOADGATE_1110: counted as fresh load for LOAD_FRESH_S
     echo "${OT_HEAVY_THREADS:-8}" > "$D/cthr.$UNIT"   # THREADCAP_1116: committed for as long as res.$UNIT exists
