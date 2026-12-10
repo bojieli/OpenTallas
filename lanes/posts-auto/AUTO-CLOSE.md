@@ -91,3 +91,4 @@
 - 2026-12-10 01:00 PST DIED [AUTO-CLOSE] ot-push-main otpush-loved-redfish-1935613 on loved-redfish: rc=2 after 1 s, ended 09:00:32, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
 - 2026-12-10 01:03 PST DIED [AUTO-CLOSE] ot-push-main otpush-loved-redfish-1995474 on loved-redfish: rc=4 after 60 s, ended 09:03:25, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-10 01:07 PST DONE [AUTO-CLOSE] ot-push-main otpush-loved-redfish-2082991 on loved-redfish: rc=0 after 92 s, ended 09:07:13, log none, cmd: ot-push-main 
+- 2026-12-10 08:05 PST DIED [AUTO-CLOSE] ot-push-main otpush-loved-redfish-1630155 on loved-redfish: rc=4 after 83 s, ended 16:05:27, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
