@@ -1,0 +1,1 @@
+- 2026-12-10 02:38 PST DONE [KIT-WAVE-12] ot-run oth-ubuntu-97872-1796898535 on loved-redfish: rc=0 after 599 s, ended 10:38:51, log /srv/opentallas-scratch2/claude/fleet-ops-r/gate-ended-stage-1210/gate.log, cmd: --mem 16 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/fleet-ops-r/gate-ended-stage-1210 -- /home/ubuntu/.local/bin/ot-gat
