@@ -46,7 +46,13 @@ namespace eval ::s2s {
   }
 }
 if {[llength [info commands ::s2s::__test_only]]} return
-read_sdc [::s2s::env S2_SDC /work/constraint.sdc]
+# the sign-off frame (session.tcl of its tt corner): the kit's golden constraint.sdc (not the flow's write_sdc), setup uncertainty 0, propagated
+# clocks, and the virtual IO clock latency set to the mean clock arrival of the boundary registers (FLOW-30 pin_flop_mean).  Without that
+# latency every input-launched path is optimistic by the whole insertion delay (vclk 446 ps on qkd_hr_core_tx): gap 63..121 ps, spread 58 ps.
+set s2s_sdc [::s2s::env S2_SDC /work/constraint.sdc]
+if {[file exists /work/constraint.sdc]} { set s2s_sdc /work/constraint.sdc }
+read_sdc $s2s_sdc
+catch {set_clock_uncertainty 0 -setup [all_clocks]}
 set_propagated_clock [all_clocks]
 ::s2s::wire_rc
 set blk [ord::get_db_block]; set dbu [[ord::get_db_tech] getDbUnitsPerMicron]
@@ -58,7 +64,57 @@ if {![::s2s::env S2S_KEEP_FILLER 0]} {
   }
 }
 set before [::s2s::snapshot]
-estimate_parasitics -placement
+# COORD 12-09: the session times with the sign-off's own parasitics, not the placement estimate (gap 63..121 ps, spread 58 ps on
+# qkd_hr_core_tx): OpenRCX extraction of this routed database with the platform rules, as the sign-off session does (session.tcl:
+# setRC.tcl, extract_parasitics -ext_model_file rcx_patterns.rules).  S2S_RCX=0 falls back to the placement estimate.
+if {[file exists /in/6_final.spef] && [::s2s::env S2S_SPEF 1]} {
+  read_spef /in/6_final.spef
+  puts "OT_SETUPREP parasitics: the routed database's own 6_final.spef"
+} elseif {[::s2s::env S2S_RCX 1]} {
+  source /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl
+  extract_parasitics -ext_model_file /OpenROAD-flow-scripts/flow/platforms/asap7/rcx_patterns.rules
+  puts "OT_SETUPREP parasitics: OpenRCX extraction of the routed database"
+} else {
+  estimate_parasitics -placement
+  puts "OT_SETUPREP parasitics: placement estimate"
+}
+set s2s_vclk {}
+foreach c [all_clocks] { if {![llength [get_property $c sources]]} { lappend s2s_vclk $c } }
+if {[llength $s2s_vclk] == 1} {
+  set din {}; set ckp {}
+  foreach c [all_clocks] { foreach sr [get_property $c sources] { if {[llength [get_ports -quiet [get_full_name $sr]]]} { lappend ckp [get_full_name $sr] } } }
+  foreach p [all_inputs] { if {[get_full_name $p] ni $ckp} { lappend din $p } }
+  set regs [dict create]
+  foreach p [all_registers -clock_pins] { dict set regs [regsub {/[^/]+$} [get_full_name $p] {}] $p }
+  set asy [dict create]; set dat [dict create]
+  foreach p [all_registers -async_pins] { dict set asy [get_full_name $p] 1 }
+  foreach p [all_registers -data_pins] { if {![dict exists $asy [get_full_name $p]]} { dict set dat [get_full_name $p] 1 } }
+  set bnd [dict create]
+  if {[llength $din]} {
+    foreach p [get_fanout -from $din -flat -endpoints_only -trace_arcs all] {
+      set n [get_full_name $p]
+      if {![dict exists $dat $n]} continue
+      set i [regsub {/[^/]+$} $n {}]
+      if {[dict exists $regs $i]} { dict set bnd $i 1 }
+    }
+  }
+  if {[llength [all_outputs]]} {
+    foreach p [get_fanin -to [all_outputs] -flat -startpoints_only -trace_arcs all] {
+      set i [regsub {/[^/]+$} [get_full_name $p] {}]
+      if {[dict exists $regs $i]} { dict set bnd $i 1 }
+    }
+  }
+  find_timing_paths -path_delay max -group_path_count 1
+  set sum 0.0; set cnt 0
+  dict for {i u} $bnd {
+    set a [get_property [dict get $regs $i] arrival_max_rise]
+    if {[string is double -strict $a] && ![regexp -nocase {inf|nan} $a]} { set sum [expr {$sum + $a}]; incr cnt }
+  }
+  if {$cnt} {
+    set_clock_latency -source [expr {$sum / $cnt}] [lindex $s2s_vclk 0]
+    puts "OT_SETUPREP vclk latency [format %.3f [expr {$sum / $cnt}]] ps (mean of $cnt boundary registers)"
+  } else { puts "OT_SETUPREP vclk latency not set: no boundary register" }
+}
 set rows [::s2s::read_plan $::env(OT_PRD_HOLD_PLAN)]
 if {![llength $rows]} { error "S2S_EMPTY_PLAN" }
 set gaps {}
