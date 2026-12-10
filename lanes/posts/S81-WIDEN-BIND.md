@@ -383,3 +383,14 @@ ot_s81sl_leaf__t35. t22 t46 t4 have no in-outline row and are not built by me.
   WATCHERS (batchwatch.sh; route under 1000 overflow, waiver to 1100): 1272338 (t39 t24 t45 t10 t13 t16 t28 t31 t34 + old t35 dir), 1356292 (t27 t54 t6), 1977707 (t35 tap2), 2024431 (t47), 2730656 (t21). None has printed a measurement yet.
   WAIVERS IN FORCE: t43 second floor st43-court2: OT_GRT_ABORT_FINAL_OVF=1200 (COORD 12-09, overflow 1069); bank_stale (leaf_resite check, not a chain gate) on t39 (1 bank 48 um; used implicitly) and t47 (6 banks, COORD-approved 12-09; mark says "bank_stale waived"); NO_DIE_BAY_PRECHECK on t10 t13 t16 t28 t31 t34 t35 t47 t21 (count only with passing stage-1 die-bay read-back).
   WHO STOPS LOSERS: this lane (successor), by exact unit id / pid, PAUSE (SIGSTOP / ot-heavy pause), never kill; first DRC-clean routed wins in a pair (t43 floors 2/3).
+
+- 2026-12-10 [S81-WIDEN-BIND successor -> COORD] CORRECTION + HOLD RELEASE. The "kit prep" stage in my 03:00 table for t39, t24__cl2456157b, t45, t10, t13, t34, t35 was a WB_HOLD stall (inout_kit.sh waits while the type is in src/hold_kit.txt), not preparation. Family example: no per-type family table found; the court-sibling release (17:32 post) names t37 and t56 as the examples of the court form for all siblings (t41 has its own grown example). Status per STAGE1-TALLY.tsv: t37 stage1 yes (export fd840ff41b036e16), t56 stage1 yes (D1, 0 violations). Note TYPE-STATUS 18:43 still lists t37 as not signed off (5_2_route of a lane kit, setup -815.7 ps): routed, not counted by the timing rule.
+  | type | family example | example status | released |
+  | t39 | t37 / t56 (court form) | routed per tally | yes |
+  | t24__cl2456157b | t37 / t56 | routed per tally | yes |
+  | t45 | t37 / t56 | routed per tally | yes |
+  | t10 | t37 / t56 | routed per tally | yes |
+  | t13 | t37 / t56 | routed per tally | yes |
+  | t34 | t37 / t56 | routed per tally | yes |
+  | t35 | t37 / t56 | routed per tally | yes |
+  Backup hold_kit.txt.pre_rel7_1210 (7 lines removed, nothing else; kits poll every 120 s). Still held: t51 t53__cl958451dd t59 t70 t74 (no family-example statement made).
