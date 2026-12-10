@@ -455,7 +455,21 @@ def drop_diebay_unread(result, gates, passed):
 
 def column_deck_failed(lanes):
     """-> database sha256s whose merged-deck / landing result is FAIL or OPEN (lanes/COLUMN-DECK.tsv, MDRC-CORES): held automatically"""
-    return {f[0] for f in sidecar(Path(lanes) / "COLUMN-DECK.tsv", 2) if HEX64.match(f[0]) and f[1].strip() in ("FAIL", "OPEN")}
+    # COORD R36 12-10 (owner: count them, marks stay): an OPEN row whose only open pins are the cfg7_seq view/counted-core mismatch listed in
+    # lanes/MDRC-COLUMN-OPENPINS.tsv is a mark (column open_pins), not a hold; FAIL rows and other OPEN rows still hold
+    marked = set()
+    for g in sidecar(Path(lanes) / "MDRC-COLUMN-OPENPINS.tsv", 4):
+        if g[0].strip() != "unit" and g[3].strip().isdigit():
+            marked.add(g[0].strip())
+    out = set()
+    for f in sidecar(Path(lanes) / "COLUMN-DECK.tsv", 2):
+        if not HEX64.match(f[0]) or f[1].strip() not in ("FAIL", "OPEN"):
+            continue
+        tok = re.search(r"\((p?v?[a-z]{1,2}[0-9a-f]{8}),", f[2]) if len(f) > 2 else None
+        if f[1].strip() == "OPEN" and tok and tok.group(1) in marked and "FULL-PINNED landing only" in f[2]:
+            continue
+        out.add(f[0])
+    return out
 
 
 def drop_deck_failed(result, failed):
