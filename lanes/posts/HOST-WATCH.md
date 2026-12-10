@@ -1172,3 +1172,5 @@
 - 2026-12-09 19:12 PST HOST-UP epyc13 after 6 min
 - 2026-12-09 19:24 PST HOST-DOWN intel2 since 12-10 03:23 UTC: timeout
 - 2026-12-09 19:43 PST HOST-UP intel3 after 1826 min
+- 2026-12-09 22:52 PST HOST-DOWN epyc13 since 12-10 06:50 UTC: Connection reset by 84.32.189.120 port 22
+- 2026-12-09 22:52 PST HOST-DOWN epyc13 since 12-10 06:50 UTC: Connection reset by 84.32.189.120 port 22
