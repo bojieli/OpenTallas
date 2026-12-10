@@ -5,6 +5,8 @@ import os
 import re
 import time
 
+import pytest
+
 import flow_guard as FG
 import kit_wave as KW
 
@@ -117,15 +119,17 @@ def test_replay_of_the_day_blocks_the_repeats():
     """replay of the 11-15 KIT-WAVE LAUNCH / FAIL / ENQUEUE lines: with inputs unchanged between attempts (the log shows no plan or src change for these rows)
     the key gate refuses every launch whose previous non-HOST fail has the same key; HOST fails and passes stay justified"""
     if not os.path.exists(LOG):
-        return
+        pytest.skip("November 15 autopilot replay log is unavailable on this host")
     pat = re.compile(r"AUTOPILOT: KIT-WAVE (LAUNCH|FAIL|ENQUEUE) (\S+?)/(\S+)(?: (\S+):)? ?(.*)$")
     last = {}
     launches = blocked = justified = host = prevfail = 0
     seen = set()
+    have_replay_date = False
     with open(LOG, errors="replace") as f:
         for ln in f:
             if not ln.startswith("2026-11-15 "):
                 continue
+            have_replay_date = True
             m = pat.search(ln.rstrip("\n"))
             if not m:
                 continue
@@ -153,6 +157,8 @@ def test_replay_of_the_day_blocks_the_repeats():
                     last[k] = ("fail", key)
             elif kind == "ENQUEUE":
                 last[k] = ("pass", None)
+    if not have_replay_date:
+        pytest.skip("November 15 records are no longer in this host's autopilot log")
     assert launches > 500
     share = blocked / launches
     print("replay: relaunches %d; repeat-key relaunches the gate refuses %d (%.0f%%); after a PASS or a HOST/STOPPED fail (justified) %d (%.0f%%); "
