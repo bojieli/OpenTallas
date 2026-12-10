@@ -244,10 +244,7 @@ def test_alternative_signed_totals_are_marks_only():                            
 
 def test_open_pin_marks_match_columns_by_last_segment(tmp_path):                      # COORD R36 MDRC-CORES
     import tally_marks as M
-    (tmp_path / "MDRC-COLUMN-OPENPINS.tsv").write_text("unit	family	opens_total	opens_cfg7_seq	opens_other
-clabc	F2	10	9	1
-pv1	F1	3	2	1
-")
+    (tmp_path / "MDRC-COLUMN-OPENPINS.tsv").write_text("unit\tfamily\topens_total\topens_cfg7_seq\topens_other\nclabc\tF2\t10\t9\t1\npv1\tF1\t3\t2\t1\n")
     assert M.open_pin_table(tmp_path) == {"clabc": 9, "pv1": 2}
     rows = [dict(stage1="yes", die="S81", unit="col_x__t1__clabc", open_pins="m"), dict(stage1="yes", die="S81", unit="col_y", open_pins="")]
     assert M.open_pins_count(rows) == (1, 2)
