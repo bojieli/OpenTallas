@@ -2874,8 +2874,10 @@ def _die_hard_boxes(P, clear=0.0):
 # DIE-S81-KV 12-09 (PLACE-S81-SVC: DPL-0033 on svc_lo rs t7, svc_hi rs t6_rs / t3): a die relay spot (4.32 x 0.27 um, blocked M1-M9)
 # 2 um from a macro edge or on a tap / endcap column cuts the row under it, and the cell is off-row.  Spots now keep CLEAR_UM off
 # macro edges (the documented CLEAR_UM, which _die_hard_boxes(P, 0.0) did not apply) and off the physical tapcell columns
-# (pitch 49.896 um, first column at x 4.32, measured on svc_hi rs t6_rs: taps at x 154.008 = 4.32 + 3 x 49.896; type frame).
-RELAY_TAP_PITCH_UM = 49.896
+# (type frame: first column at the core x0 = 4.32 um; TAPCELL_ASAP7 columns every 24.948 um with alternate rows offset by half of the
+# 49.896 pitch, so a spot may meet a tap column of either parity; measured on the routed odbs of leaf t17, svc_hi rs t1_rs, dsdv lepe_mu_LP t2
+# (all: core x0 4.32, first columns 4.32 / 29.268 / 54.216 / 79.164) and on svc_hi rs t6_rs).  Macro-halo tapcells are covered by CLEAR_UM.
+RELAY_TAP_PITCH_UM = 24.948
 RELAY_TAP_PHASE_UM = 4.32
 RELAY_TAP_CLEAR_UM = 4.32
 
