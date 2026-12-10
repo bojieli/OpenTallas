@@ -11,6 +11,7 @@ already compressed), BatchMode, staggered starts (epyc14's sshd refuses ~24 simu
       Run it on the hub (it relays: ssh SRC | ssh DST), so epyc13/epyc14, which cannot ssh outward, work.
   Every file is split into --part-mb byte ranges; the ranges of all files are copied by N workers (dd | ssh dd conv=notrunc seek=).
   Resumable: a finished range is recorded in the state file (default ~/.local/state/ot-copy-par/<hash>.done); run the same command again.
+  --direct: host-to-host TLS-PSK stream pair on one high port (for epyc13 <-> epyc14), ssh only carries control + the one-transfer key.
   At the end each file's sha256 is compared on both hosts (skipped with --no-verify); exit 0 only when all match.
 """
 import argparse, hashlib, os, shlex, subprocess, sys, threading, time
@@ -36,7 +37,7 @@ def run_on(h, cmd, timeout=None, inp=None):
 def listing(h, p):
     """-> [(relpath, size)] ; relpath '' for a single file"""
     r = run_on(h, f"if [ -d {shlex.quote(p)} ]; then cd {shlex.quote(p)} && find . -type f -printf '%P\\t%s\\n'; "
-                  f"else stat -c '\\t%s' {shlex.quote(p)}; fi")
+                  f"else printf '\\t%s\\n' \"$(stat -c %s {shlex.quote(p)})\"; fi")
     if r.returncode:
         sys.exit(f"ot-copy-par: cannot list {h}:{p}: {r.stderr.strip()[:200]}")
     out = []
@@ -64,12 +65,108 @@ def pipe_part(sh, src, dh, dst):
     return a.returncode == 0 and b.returncode == 0, (ae + be)[-200:].decode(errors="replace")
 
 
+def host_ip(h):
+    r = subprocess.run(["ssh", "-G", h], capture_output=True, text=True)
+    for ln in r.stdout.splitlines():
+        if ln.startswith("hostname "):
+            return ln.split()[1]
+    sys.exit(f"ot-copy-par: no address for {h}")
+
+
+def peer_b64():
+    import base64
+    here = os.path.dirname(os.path.abspath(__file__))
+    return base64.b64encode(open(os.path.join(here, "ot_copy_direct_peer.py"), "rb").read()).decode()
+
+
+def run_direct(sh, dh, pairs, tasks, n, st, lock_done, part_mb, pull_mode=False):
+    """TLS-PSK direct stream pair between two fleet hosts (R34-1209, owner-approved for epyc13 <-> epyc14).  The key exists only in memory here
+    and on the two ssh stdin pipes; it is not printed, logged or put on any command line.  Listens on one random high port, bound to the
+    receiver's own address, accepting only the sender's address, closed when the transfer ends.  -> (moved bytes, failed tids)"""
+    import json, random
+    key = os.urandom(32).hex(); ident = "ocp-" + os.urandom(4).hex(); port = random.randint(40000, 59999)
+    sip, dip = host_ip(sh), host_ip(dh)
+    b64 = peer_b64()
+    cmd = lambda role: "python3 -I -c 'import sys,base64;exec(base64.b64decode(sys.argv[2]))' %s %s" % (role, b64)
+    idx = {t: i for i, (_, _, t, _) in enumerate(pairs)}
+    pull = pull_mode
+    if pull:      # the source host cannot connect out to the destination (epyc14): the SOURCE listens, the destination connects and pulls
+        return run_pull(sh, dh, sip, dip, pairs, tasks, n, st, cmd, key, ident, port)
+    rcv = subprocess.Popen(SSH + [dh, cmd("recv")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    rcv.stdin.write(json.dumps({"key": key, "ident": ident, "bind": dip, "port": port, "peer": sip, "files": [t for _, _, t, _ in pairs],
+                                "idle": 240, "deadline": 8 * 3600}) + "\n"); rcv.stdin.flush()
+    if not rcv.stdout.readline().startswith("LISTEN"):
+        sys.exit("ot-copy-par: receiver did not start listening")
+    snd = subprocess.Popen(SSH + [sh, cmd("send")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    parts = [{"tid": tid, "src": s, "fi": idx[tg], "off": off, "len": ln} for s, tg, off, ln, tid in tasks]
+    snd.stdin.write(json.dumps({"key": key, "ident": ident, "host": dip, "port": port, "n": n, "parts": parts}) + "\n"); snd.stdin.flush()
+    snd.stdin.close()
+    size = {tid: ln for s, tg, off, ln, tid in tasks}
+    moved = 0; t0 = time.time(); last = t0
+    for line in snd.stdout:
+        if line.startswith("DONE "):
+            tid = line[5:].rstrip("\n")
+            moved += size.get(tid, 0)
+            with open(st, "a") as fh:
+                fh.write(tid + "\n")
+            if time.time() - last > 30:
+                last = time.time()
+                print(f"ot-copy-par: {moved / 1e9:.2f} GB, {moved / MB / max(last - t0, 1):.1f} MB/s", flush=True)
+    snd.wait()
+    try:
+        rcv.stdin.write("quit\n"); rcv.stdin.close()
+    except OSError:
+        pass
+    try:
+        rcv.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        rcv.kill()
+    failed = [] if snd.returncode == 0 else ["direct sender exit %s" % snd.returncode]
+    return moved, failed
+
+
+def run_pull(sh, dh, sip, dip, pairs, tasks, n, st, cmd, key, ident, port):
+    import json
+    srv = subprocess.Popen(SSH + [sh, cmd("serve")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    srv.stdin.write(json.dumps({"key": key, "ident": ident, "bind": sip, "port": port, "peer": dip, "files": [s for _, s, _, _ in pairs],
+                                "idle": 240, "deadline": 8 * 3600}) + "\n"); srv.stdin.flush()
+    if not srv.stdout.readline().startswith("LISTEN"):
+        sys.exit("ot-copy-par: source did not start listening")
+    idx = {t: i for i, (_, _, t, _) in enumerate(pairs)}
+    fet = subprocess.Popen(SSH + [dh, cmd("fetch")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    parts = [{"tid": tid, "dst": tg, "fi": idx[tg], "off": off, "len": ln} for s, tg, off, ln, tid in tasks]
+    fet.stdin.write(json.dumps({"key": key, "ident": ident, "host": sip, "port": port, "n": n, "parts": parts}) + "\n"); fet.stdin.flush()
+    fet.stdin.close()
+    size = {tid: ln for s, tg, off, ln, tid in tasks}
+    moved = 0; t0 = time.time(); last = t0
+    for line in fet.stdout:
+        if line.startswith("DONE "):
+            tid = line[5:].rstrip("\n"); moved += size.get(tid, 0)
+            with open(st, "a") as fh:
+                fh.write(tid + "\n")
+            if time.time() - last > 30:
+                last = time.time(); print(f"ot-copy-par: {moved / 1e9:.2f} GB, {moved / MB / max(last - t0, 1):.1f} MB/s", flush=True)
+    fet.wait()
+    try:
+        srv.stdin.write("quit\n"); srv.stdin.close()
+    except OSError:
+        pass
+    try:
+        srv.wait(timeout=60)
+    except subprocess.TimeoutExpired:
+        srv.kill()
+    return moved, ([] if fet.returncode == 0 else ["direct fetch exit %s" % fet.returncode])
+
+
 def main():
     ap = argparse.ArgumentParser(description="parallel multi-stream copy between fleet hosts")
     ap.add_argument("src"); ap.add_argument("dst")
     ap.add_argument("-n", type=int, default=12, help="parallel streams (default 12; <= ~16 for epyc14)")
     ap.add_argument("--part-mb", type=int, default=128)
     ap.add_argument("--state"); ap.add_argument("--no-verify", action="store_true"); ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--pull", action="store_true", help="with --direct: the source listens and the destination connects (automatic when the source is epyc14, which cannot connect out)")
+    ap.add_argument("--direct", action="store_true",
+                    help="host-to-host over TLS-PSK on one high port (epyc13 <-> epyc14, ~32 ms apart); ssh is only the control channel")
     a = ap.parse_args()
     sh, sp = split(a.src); dh, dp = split(a.dst)
     files = listing(sh, sp)
@@ -135,8 +232,13 @@ def main():
             print(f"ot-copy-par: {moved[0] / 1e9:.2f}/{todo_b / 1e9:.2f} GB, {moved[0] / MB / max(el, 1):.1f} MB/s", flush=True)
 
     threading.Thread(target=progress, daemon=True).start()
-    with ThreadPoolExecutor(max_workers=a.n) as ex:
-        list(ex.map(work, tasks))
+    if a.direct:
+        dm, dfail = run_direct(sh, dh, pairs, tasks, a.n, st, lock, a.part_mb, pull_mode=(a.pull or sh == 'epyc14'))
+        moved[0] = dm
+        fails.extend((f, "") for f in dfail)
+    else:
+        with ThreadPoolExecutor(max_workers=a.n) as ex:
+            list(ex.map(work, tasks))
     stop.set()
     el = time.time() - t0
     print(f"ot-copy-par: copied {moved[0] / 1e9:.2f} GB in {el:.0f} s = {moved[0] / MB / max(el, 1):.1f} MB/s, {len(fails)} failed part(s)", flush=True)
