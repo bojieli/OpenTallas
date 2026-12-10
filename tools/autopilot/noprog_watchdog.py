@@ -28,7 +28,7 @@ PASSES: a job is cancelled only after an earlier pass listed it in a report-mode
 was on a posted table first.  HBM (parked) skips the window but not that rule; a kit whose plan is not the adopted one is NEVER a reason (FLOW-FIX-2045, OWNER: a type counts once signed on any plan; old-plan kits are never cancelled for a newer plan): only real no-progress cancels.  Excluded: --priority plan
 jobs (bind / LATCHECK / G0 / die-proto / chain), and anything matched by a NOPROG-KEEP.tsv line.  The kit dir is never cleaned.
 
-Cancel = `ot-heavy-stop --match <kit dir>` (exact `--unit` when the match would hit another scope), nothing else is killed.
+Cancel = fairshare hold (pause) of the exact unit id since R34-1209 (never --match, never a kill); OT_NOPROG_STOP=1 restores ot-heavy-stop --unit.
 """
 import argparse, glob, json, os, re, shlex, shutil, socket, subprocess, sys, time
 
@@ -1688,6 +1688,17 @@ def do_cancel(unit, rs, now):
                 "containers": [r["container"] for r in rs], "type": rs[0]["type"], "stage": rs[0]["stage"], "metric": rs[0].get("detail", ""),
                 "kit": kit, "why": rs[0]["why"], "verdict": rs[0]["verdict"], "gb": round(sum(r["gb"] for r in rs), 1),
                 "cores": sum(r["threads"] for r in rs), "cores_busy": round(sum(r.get("cores_now") or 0 for r in rs), 1)}
+    if os.environ.get("OT_NOPROG_STOP") != "1":
+        # R34-1209 (COORD, rule "exact unit id, pause never kill"): a no-progress verdict pauses the exact unit with a fairshare hold; the
+        # owner lane resumes or stops it.  OT_NOPROG_STOP=1 restores the old ot-heavy-stop (provably dead scopes need no stop at all).
+        fs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fleet", "ot_fairshare.py")
+        res = sh("python3", "-I", fs, "--who", "noprog_watchdog", "--reason",
+                 f"no-progress {rs[0].get('verdict') or ''} {rs[0].get('stage') or ''}: {str(rs[0].get('why') or '')[:160]}", "hold", unit, timeout=120)
+        return {"t": now, "host": rs[0]["host"], "unit": unit, "how": f"fairshare hold {unit} (pause, not stop)", "result": res.strip()[-300:],
+                "containers": [r["container"] for r in rs], "type": rs[0]["type"], "stage": rs[0]["stage"],
+                "metric": rs[0].get("detail", ""), "kit": kit, "why": rs[0]["why"], "verdict": rs[0]["verdict"], "class": "WATCHDOG-PAUSE",
+                "gb": round(sum(r["gb"] for r in rs), 1), "cores": sum(r["threads"] for r in rs),
+                "cores_busy": round(sum(r.get("cores_now") or 0 for r in rs), 1)}
     out = sh("ot-heavy-stop", "--dry-run", "--match", kit, timeout=120) if kit else ""
     args = ["--match", kit] if kit and re.findall(r"ot-heavy-stop: (oth-[\w-]+):", out) == [unit] else ["--unit", unit]
     kind = "hang" if all(stop_kind(r) == "hang" for r in rs if r.get("verdict") in BAD_VERDICTS) else "design"

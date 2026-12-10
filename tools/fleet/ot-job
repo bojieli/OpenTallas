@@ -311,6 +311,81 @@ def mark(d, what):
             json.dump(dict(what, schema="opentallas.ot_isolated.v1", written=time.time()), fh)
 
 
+UNDECLARED_MAX_FILE = 5 * 1024 * 1024       # R34-1209 (COORD): small files a job left in work/ that no publish/return item names are kept 24 h, not deleted
+UNDECLARED_MAX_TOTAL = 100 * 1024 * 1024
+UNDECLARED_KEEP_S = 24 * 3600
+UNDECLARED_DIR = ".ot-job-undeclared"
+
+
+def salvage_undeclared(J, spec, now=None):
+    """Copy the small regular files of J/work that no publish / return item covers to <root>/.ot-job-undeclared/<job>/ (a constraint.sdc
+    a later stage still reads died with the job folder, R34 C5).  -> (dest or None, n files).  Never raises."""
+    now = now or time.time()
+    work = os.path.join(J, "work")
+    declared = [os.path.normpath(i.get("path", "")) for i in (spec.get("publish") or []) if i.get("path")]
+    declared += [os.path.normpath(p) for p in ((spec.get("return") or {}).get("paths") or [])]
+    dest = os.path.join(os.path.dirname(J.rstrip("/")), UNDECLARED_DIR, f"{os.path.basename(J.rstrip('/'))}-{int(now)}")
+    n = total = 0
+    try:
+        for dp, dns, fns in os.walk(work):
+            rel_d = os.path.relpath(dp, work)
+            if any(rel_d == d or rel_d.startswith(d + os.sep) for d in declared):
+                dns[:] = []
+                continue
+            for fn in fns:
+                src = os.path.join(dp, fn)
+                rel = os.path.normpath(os.path.join(rel_d, fn))
+                if rel in declared or os.path.islink(src):
+                    continue
+                try:
+                    sz = os.path.getsize(src)
+                except OSError:
+                    continue
+                if sz > UNDECLARED_MAX_FILE or total + sz > UNDECLARED_MAX_TOTAL:
+                    continue
+                d = os.path.join(dest, rel)
+                os.makedirs(os.path.dirname(d), exist_ok=True)
+                shutil.copy2(src, d)
+                n += 1
+                total += sz
+    except OSError:
+        pass
+    return (dest if n else None), n
+
+
+def deletion_summary(J, limit=15):
+    """names and sizes of what remove_job is about to delete (R34, COORD): the biggest files of J/work, so a lane can see what went"""
+    items = []
+    tot = 0
+    for dp, dns, fns in os.walk(os.path.join(J, "work")):
+        for fn in fns:
+            q = os.path.join(dp, fn)
+            try:
+                sz = os.lstat(q).st_size
+            except OSError:
+                continue
+            tot += sz
+            items.append((sz, os.path.relpath(q, os.path.join(J, "work"))))
+    items.sort(reverse=True)
+    return len(items), tot, items[:limit]
+
+
+def prune_undeclared(root, now=None):
+    now = now or time.time()
+    base = os.path.join(root, UNDECLARED_DIR)
+    try:
+        names = os.listdir(base)
+    except OSError:
+        return
+    for nm in names:
+        q = os.path.join(base, nm)
+        try:
+            if now - os.path.getmtime(q) > UNDECLARED_KEEP_S and os.path.isdir(q) and not os.path.islink(q):
+                shutil.rmtree(q, ignore_errors=True)
+        except OSError:
+            pass
+
+
 def remove_job(J):
     marker = os.path.join(J, ".ot-job", "job.json")
     if not (os.path.isfile(marker) and os.path.isfile(os.path.join(J, MARKER))):
@@ -723,8 +798,14 @@ def _finish(spec, meta, J, store, tag, rc):
     if spec.get("keep"):
         say(f"keep=true: job dir kept {J}")
     else:
+        salv, nsalv = salvage_undeclared(J, spec)
+        nf, tot, top = deletion_summary(J)
+        say(f"deleting {nf} file(s), {tot} bytes of {J}/work; largest: " + ", ".join(f"{n} ({sz})" for sz, n in top))
         remove_job(J)
         say(f"published {len(pub)} artifact(s); job dir deleted {J}")
+        if salv:
+            say(f"{nsalv} small file(s) no publish/return item named were kept 24 h in {salv}")
+        prune_undeclared(os.path.dirname(J.rstrip("/")))
     return rc
 
 
