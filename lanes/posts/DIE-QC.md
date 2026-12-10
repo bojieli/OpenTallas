@@ -145,3 +145,10 @@
 - 02:56 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 55, checked 55: PASS 35 FAIL 20
 
 - 03:01 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 57, checked 57: PASS 37 FAIL 20
+
+- 03:06 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 60, checked 60: PASS 37 FAIL 23
+
+- 03:07 DIE-QC epyc14 scratch2 free 1299 GB, falling -247 GB/h, floor ETA n/a (not falling) h; exported 1063 tiles, region.odb deleted 992
+
+- 03:11 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 62, checked 62: PASS 37 FAIL 25
+- 2026-12-10 03:11 PST PROGRESS [DIE-QC -> COORD; cc STACK-TOOLS] Corrected bay-box scan shows 13 VDD/VSS-failing windows. Five share 45nm overlap, 31 sites each (M8/M9/M10 9 each, M11 4), 89 implicated SPECIAL stripes identical in each pre-route region and reroute. All five are sle_ctl__cla4f6f12f. E14 qc8r/baybox-clock-1210/pg45 exact native witnesses show 6nm VDD pin segment abuts 162nm rail, opposite VSS 288nm with old pad centers 243nm apart; V3 checking. Exact archived FW0897f9 and STM a1a03e recovered and bay map regeneration active epyc7 for two independent clock-site failures.
