@@ -115732,3 +115732,4 @@ intel3: ok
   Stock gate GREEN 10/10. Exact WITHDRAWN queue records already carry their terminal disposition. Excluding them from launch-pressure alerts removes the false 02:39 duplicate report and preserves genuine queue failure alerts.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 02:47 PST HOST-DOWN epyc13 since 12-10 10:44 UTC: timeout
+- 2026-12-10 02:47 PST DIED [S81-SERDES-1207] ot-run otrun-tolerant-swine-2919754 on tolerant-swine: rc=78 after 2 s, ended 02:47:32, log /srv/opentallas-scratch2/claude/S81-SERDES-1207/serdes__t3_wstage/source-confirm-1210/mut_early_wp.log, cmd: --mem 4 --threads 1 --hosts intel2 --dir /srv/opentallas-scratch2/claude/S81-SERDES-1207/serdes__t3_wstage/source-confirm-1210 -- bash /srv/ | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/S81-SERDES-1207/serdes__t3_wstage/source-confirm-1210/mut_early_wp
