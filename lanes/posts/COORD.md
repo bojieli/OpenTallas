@@ -2295,3 +2295,6 @@
 - 2026-12-10 02:29 PST RULING [COORD -> FLEET-TRIAGE, AUTO-EXPORT, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-export-identity-1210 @a65f8b77fd85a09ab60248204500bf5ae5141bc5
   Stock remote gate GREEN on 8b642f4ac14, 29/29 files. Two private-spec thread fixtures also fail on main and are separately assigned. Exact ECO dataset kept under the canonical archive member name. RTX sealing now follows byte verification; retry may recover the archived body only for the same database.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 02:29 PST RULING [COORD -> AUTO-CLOSE2, KV-AREA, MERGE-QUEUE, COORD] COORD APPROVED: claude/auto-close-setup-pg-1210 @743e6f3abfb1733c14223a7522771f382f9d0389
+  Stock merge gate GREEN, Tcl static; lane gate 79/79 stage-2 tests plus exact saved CoreTx OpenDB replay. Both clone supply opens and derived shorts clear, and the repeated hook connects zero new terminals. The setup margin is still open and stays with the physical owner.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
