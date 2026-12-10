@@ -1,0 +1,1145 @@
+{
+  "odb_sha256": "9f327500ae2c8a3497322c7b07c3311e70f567af973e5c5e719eeb2d155c503e",
+  "raw_markers": 588,
+  "marker_count": 15,
+  "markers": [
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Corner Spacing",
+      "layer": "M2",
+      "box": [
+        450995,
+        628416,
+        451003,
+        628434
+      ],
+      "nets": [
+        "_40186__rtap_clk_t25_y"
+      ],
+      "why": "short or non-net source",
+      "center_um": [
+        450.999,
+        628.425
+      ],
+      "nearest_macro": "u_rg1.u_txl.g_tx\\[1\\].g_safe_write.u_m.g_bank\\[1\\].u_m",
+      "nearest_macro_manhattan_um": 20.735,
+      "near_30nm": [
+        {
+          "box": [
+            450722,
+            628398,
+            451157,
+            628416
+          ],
+          "kind": "ipin",
+          "owner": "u_rg2.u_txl.g_tx\\[2\\].g_safe_write.g_address\\[17\\].count_r\\[8\\]$_DFF_PN0_/RESETN(DFFASRHQNx1_ASAP7_75t_R) net=_40186__rtap_clk_t25_y",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            450967,
+            628398,
+            450995,
+            628416
+          ],
+          "kind": "via",
+          "owner": "_40186__rtap_clk_t25_y",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            451003,
+            628434,
+            451427,
+            628452
+          ],
+          "kind": "obs",
+          "owner": "OBS:u_rg2.u_txl.g_tx\\[2\\].g_safe_write.g_address\\[17\\].count_r\\[8\\]$_DFF_PN0_(DFFASRHQNx1_ASAP7_75t_R)",
+          "separation_nm": 0
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M2",
+      "box": [
+        29929,
+        188352,
+        29929,
+        188370
+      ],
+      "nets": [
+        "u_cland_coll_i2/u_ring.dch\\[4\\].sd_c\\[189\\]",
+        "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[7\\]\\[2\\]"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        29.929,
+        188.361
+      ],
+      "nearest_macro": "u_rg2.u_pair",
+      "nearest_macro_manhattan_um": 39.191,
+      "near_30nm": [
+        {
+          "box": [
+            29875,
+            188334,
+            29903,
+            188352
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[7\\]\\[2\\]",
+          "separation_nm": 26
+        },
+        {
+          "box": [
+            29875,
+            188334,
+            29903,
+            188352
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[7\\]\\[2\\]",
+          "separation_nm": 26
+        },
+        {
+          "box": [
+            29889,
+            188334,
+            29912,
+            188352
+          ],
+          "kind": "rect",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[7\\]\\[2\\]",
+          "separation_nm": 17
+        },
+        {
+          "box": [
+            29912,
+            188334,
+            29930,
+            188352
+          ],
+          "kind": "rect",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[7\\]\\[2\\]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            29929,
+            188370,
+            29957,
+            188388
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].sd_c\\[189\\]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            29934,
+            188370,
+            29970,
+            188388
+          ],
+          "kind": "wire",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].sd_c\\[189\\]",
+          "separation_nm": 5
+        },
+        {
+          "box": [
+            29947,
+            188370,
+            29975,
+            188388
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].sd_c\\[189\\]",
+          "separation_nm": 18
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M2",
+      "box": [
+        29929,
+        205056,
+        29929,
+        205074
+      ],
+      "nets": [
+        "u_cland_coll_i2/u_ring.dch\\[4\\].sd_c\\[146\\]",
+        "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[2\\]\\[2\\]"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        29.929,
+        205.065
+      ],
+      "nearest_macro": "u_rg2.u_pair",
+      "nearest_macro_manhattan_um": 39.191,
+      "near_30nm": [
+        {
+          "box": [
+            29875,
+            205038,
+            29903,
+            205056
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[2\\]\\[2\\]",
+          "separation_nm": 26
+        },
+        {
+          "box": [
+            29875,
+            205038,
+            29903,
+            205056
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[2\\]\\[2\\]",
+          "separation_nm": 26
+        },
+        {
+          "box": [
+            29889,
+            205038,
+            29912,
+            205056
+          ],
+          "kind": "rect",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[2\\]\\[2\\]",
+          "separation_nm": 17
+        },
+        {
+          "box": [
+            29912,
+            205038,
+            29930,
+            205056
+          ],
+          "kind": "rect",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[2\\]\\[2\\]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            29929,
+            205074,
+            29957,
+            205092
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].sd_c\\[146\\]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            29934,
+            205074,
+            31662,
+            205092
+          ],
+          "kind": "wire",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].sd_c\\[146\\]",
+          "separation_nm": 5
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M2",
+      "box": [
+        29930,
+        205020,
+        29939,
+        205038
+      ],
+      "nets": [
+        "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/_047_",
+        "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[2\\]\\[2\\]"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        29.9345,
+        205.029
+      ],
+      "nearest_macro": "u_rg2.u_pair",
+      "nearest_macro_manhattan_um": 39.181,
+      "near_30nm": [
+        {
+          "box": [
+            29844,
+            205002,
+            29934,
+            205020
+          ],
+          "kind": "wire",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/_047_",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            29875,
+            205038,
+            29903,
+            205056
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[2\\]\\[2\\]",
+          "separation_nm": 27
+        },
+        {
+          "box": [
+            29875,
+            205038,
+            29903,
+            205056
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[2\\]\\[2\\]",
+          "separation_nm": 27
+        },
+        {
+          "box": [
+            29889,
+            205038,
+            29912,
+            205056
+          ],
+          "kind": "rect",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[2\\]\\[2\\]",
+          "separation_nm": 18
+        },
+        {
+          "box": [
+            29911,
+            205002,
+            29939,
+            205020
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/_047_",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            29912,
+            205038,
+            29930,
+            205056
+          ],
+          "kind": "rect",
+          "owner": "u_cland_coll_i2/u_ring.dch\\[4\\].u_dsel/g_srep.dr\\[2\\]\\[2\\]",
+          "separation_nm": 0
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M2",
+      "box": [
+        165609,
+        668304,
+        165618,
+        668322
+      ],
+      "nets": [
+        "clknet_leaf_5_clk_t40_regs"
+      ],
+      "why": "own-metal cover 0.00",
+      "center_um": [
+        165.6135,
+        668.313
+      ],
+      "nearest_macro": "u_rg1.u_txl.g_tx\\[1\\].g_safe_write.u_m.g_bank\\[2\\].u_m",
+      "nearest_macro_manhattan_um": 95.274,
+      "near_30nm": [
+        {
+          "box": [
+            165348,
+            668286,
+            165618,
+            668304
+          ],
+          "kind": "wire",
+          "owner": "clknet_leaf_5_clk_t40_regs",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            165586,
+            668322,
+            165609,
+            668340
+          ],
+          "kind": "rect",
+          "owner": "clknet_leaf_5_clk_t40_regs",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            165595,
+            668286,
+            165623,
+            668304
+          ],
+          "kind": "via",
+          "owner": "clknet_leaf_5_clk_t40_regs",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            165595,
+            668322,
+            165623,
+            668340
+          ],
+          "kind": "via",
+          "owner": "clknet_leaf_5_clk_t40_regs",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            165595,
+            668322,
+            165623,
+            668340
+          ],
+          "kind": "via",
+          "owner": "clknet_leaf_5_clk_t40_regs",
+          "separation_nm": 0
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M2",
+      "box": [
+        464845,
+        571986,
+        464845,
+        572004
+      ],
+      "nets": [
+        "_60636_",
+        "_61362_"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        464.845,
+        571.995
+      ],
+      "nearest_macro": "u_rg2.u_txl.g_tx\\[2\\].g_safe_write.u_m.g_bank\\[0\\].u_m",
+      "nearest_macro_manhattan_um": 12.455,
+      "near_30nm": [
+        {
+          "box": [
+            464791,
+            572004,
+            464819,
+            572022
+          ],
+          "kind": "via",
+          "owner": "_61362_",
+          "separation_nm": 26
+        },
+        {
+          "box": [
+            464791,
+            572004,
+            464819,
+            572022
+          ],
+          "kind": "via",
+          "owner": "_61362_",
+          "separation_nm": 26
+        },
+        {
+          "box": [
+            464805,
+            572004,
+            464828,
+            572022
+          ],
+          "kind": "rect",
+          "owner": "_61362_",
+          "separation_nm": 17
+        },
+        {
+          "box": [
+            464828,
+            572004,
+            464846,
+            572022
+          ],
+          "kind": "rect",
+          "owner": "_61362_",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            464845,
+            571968,
+            464873,
+            571986
+          ],
+          "kind": "via",
+          "owner": "_60636_",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            464850,
+            571968,
+            464886,
+            571986
+          ],
+          "kind": "wire",
+          "owner": "_60636_",
+          "separation_nm": 5
+        },
+        {
+          "box": [
+            464863,
+            571968,
+            464891,
+            571986
+          ],
+          "kind": "via",
+          "owner": "_60636_",
+          "separation_nm": 18
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M2",
+      "box": [
+        740169,
+        1373418,
+        740178,
+        1373436
+      ],
+      "nets": [
+        "clknet_leaf_15_clk_t62"
+      ],
+      "why": "own-metal cover 0.00",
+      "center_um": [
+        740.1735,
+        1373.427
+      ],
+      "nearest_macro": "u_rg1.u_pair",
+      "nearest_macro_manhattan_um": 34.218,
+      "near_30nm": [
+        {
+          "box": [
+            738990,
+            1373436,
+            740178,
+            1373454
+          ],
+          "kind": "wire",
+          "owner": "clknet_leaf_15_clk_t62",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            740146,
+            1373400,
+            740169,
+            1373418
+          ],
+          "kind": "rect",
+          "owner": "clknet_leaf_15_clk_t62",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            740155,
+            1373400,
+            740183,
+            1373418
+          ],
+          "kind": "via",
+          "owner": "clknet_leaf_15_clk_t62",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            740155,
+            1373400,
+            740183,
+            1373418
+          ],
+          "kind": "via",
+          "owner": "clknet_leaf_15_clk_t62",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            740155,
+            1373436,
+            740183,
+            1373454
+          ],
+          "kind": "via",
+          "owner": "clknet_leaf_15_clk_t62",
+          "separation_nm": 0
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M5",
+      "box": [
+        432804,
+        560593,
+        432828,
+        560593
+      ],
+      "nets": [
+        "_23525_",
+        "u_rg2.u_txl.g_tx\\[2\\].g_txi.g_s\\[0\\].u_st/net86568"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        432.816,
+        560.593
+      ],
+      "nearest_macro": "u_rg1.u_txl.g_tx\\[1\\].g_safe_write.u_m.g_bank\\[0\\].u_m",
+      "nearest_macro_manhattan_um": 16.523,
+      "near_30nm": [
+        {
+          "box": [
+            432780,
+            560593,
+            432804,
+            560639
+          ],
+          "kind": "via",
+          "owner": "_23525_",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            432780,
+            560604,
+            432804,
+            606612
+          ],
+          "kind": "wire",
+          "owner": "_23525_",
+          "separation_nm": 11
+        },
+        {
+          "box": [
+            432828,
+            560517,
+            432852,
+            560571
+          ],
+          "kind": "via",
+          "owner": "u_rg2.u_txl.g_tx\\[2\\].g_txi.g_s\\[0\\].u_st/net86568",
+          "separation_nm": 22
+        },
+        {
+          "box": [
+            432828,
+            560571,
+            432852,
+            560594
+          ],
+          "kind": "rect",
+          "owner": "u_rg2.u_txl.g_tx\\[2\\].g_txi.g_s\\[0\\].u_st/net86568",
+          "separation_nm": 0
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M5",
+      "box": [
+        727332,
+        1382545,
+        727356,
+        1382545
+      ],
+      "nets": [
+        "u_cland_coll_i0/u_ring.dch\\[3\\].sd_c\\[154\\]",
+        "u_cland_coll_i0/u_ring.dch\\[4\\].sd_c\\[109\\]"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        727.344,
+        1382.545
+      ],
+      "nearest_macro": "u_rg1.u_pair",
+      "nearest_macro_manhattan_um": 43.345,
+      "near_30nm": [
+        {
+          "box": [
+            727308,
+            1382545,
+            727332,
+            1382591
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i0/u_ring.dch\\[3\\].sd_c\\[154\\]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            727308,
+            1382556,
+            727332,
+            1382772
+          ],
+          "kind": "wire",
+          "owner": "u_cland_coll_i0/u_ring.dch\\[3\\].sd_c\\[154\\]",
+          "separation_nm": 11
+        },
+        {
+          "box": [
+            727356,
+            1382469,
+            727380,
+            1382523
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i0/u_ring.dch\\[4\\].sd_c\\[109\\]",
+          "separation_nm": 22
+        },
+        {
+          "box": [
+            727356,
+            1382523,
+            727380,
+            1382546
+          ],
+          "kind": "rect",
+          "owner": "u_cland_coll_i0/u_ring.dch\\[4\\].sd_c\\[109\\]",
+          "separation_nm": 0
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M6",
+      "box": [
+        20351,
+        799984,
+        20353,
+        800016
+      ],
+      "nets": [
+        "u_cland_coll_i1/_02800_",
+        "u_cland_coll_i1/u_ring.dch\\[1\\].sd_c\\[116\\]"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        20.352,
+        800.0
+      ],
+      "nearest_macro": "u_rg1.u_pair",
+      "nearest_macro_manhattan_um": 95.471,
+      "near_30nm": [
+        {
+          "box": [
+            20305,
+            799952,
+            20351,
+            799984
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i1/_02800_",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            20312,
+            799952,
+            24624,
+            799984
+          ],
+          "kind": "wire",
+          "owner": "u_cland_coll_i1/_02800_",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            20353,
+            800016,
+            20399,
+            800048
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i1/u_ring.dch\\[1\\].sd_c\\[116\\]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            20360,
+            800016,
+            23792,
+            800048
+          ],
+          "kind": "wire",
+          "owner": "u_cland_coll_i1/u_ring.dch\\[1\\].sd_c\\[116\\]",
+          "separation_nm": 7
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M6",
+      "box": [
+        28549,
+        811952,
+        28549,
+        811984
+      ],
+      "nets": [
+        "coll_i1[393]",
+        "u_cland_coll_i1/u_ring.dch\\[1\\].sd_c\\[158\\]"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        28.549,
+        811.968
+      ],
+      "nearest_macro": "u_rg1.u_pair",
+      "nearest_macro_manhattan_um": 75.307,
+      "near_30nm": [
+        {
+          "box": [
+            28513,
+            811920,
+            28559,
+            811952
+          ],
+          "kind": "via",
+          "owner": "coll_i1[393]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            28520,
+            811920,
+            44872,
+            811952
+          ],
+          "kind": "wire",
+          "owner": "coll_i1[393]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            28549,
+            811984,
+            28603,
+            812016
+          ],
+          "kind": "via",
+          "owner": "u_cland_coll_i1/u_ring.dch\\[1\\].sd_c\\[158\\]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            28560,
+            811984,
+            29704,
+            812016
+          ],
+          "kind": "wire",
+          "owner": "u_cland_coll_i1/u_ring.dch\\[1\\].sd_c\\[158\\]",
+          "separation_nm": 11
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M6",
+      "box": [
+        357061,
+        696240,
+        357073,
+        696272
+      ],
+      "nets": [
+        "u_rg2.u_txl.g_tx\\[2\\].g_safe_write.u_m.q\\[464\\]",
+        "net84809"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        357.067,
+        696.256
+      ],
+      "nearest_macro": "u_rg1.u_txl.g_tx\\[1\\].g_safe_write.u_m.g_bank\\[2\\].u_m",
+      "nearest_macro_manhattan_um": 6.108,
+      "near_30nm": [
+        {
+          "box": [
+            357061,
+            696272,
+            357115,
+            696304
+          ],
+          "kind": "via",
+          "owner": "net84809",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            357072,
+            696272,
+            433968,
+            696304
+          ],
+          "kind": "wire",
+          "owner": "net84809",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            357073,
+            696208,
+            357119,
+            696240
+          ],
+          "kind": "via",
+          "owner": "u_rg2.u_txl.g_tx\\[2\\].g_safe_write.u_m.q\\[464\\]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            357080,
+            696208,
+            467368,
+            696240
+          ],
+          "kind": "wire",
+          "owner": "u_rg2.u_txl.g_tx\\[2\\].g_safe_write.u_m.q\\[464\\]",
+          "separation_nm": 7
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M6",
+      "box": [
+        430319,
+        708208,
+        430321,
+        708240
+      ],
+      "nets": [
+        "u_rg1.u_txl.g_tx\\[1\\].g_safe_write.u_m.g_wpipe.wdata2\\[472\\]",
+        "u_rg1.u_txl.g_tx\\[1\\].g_safe_write.u_m.g_wpipe.wdata2\\[474\\]"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        430.32,
+        708.224
+      ],
+      "nearest_macro": "u_rg1.u_txl.g_tx\\[1\\].g_safe_write.u_m.g_bank\\[3\\].u_m",
+      "nearest_macro_manhattan_um": 0.059,
+      "near_30nm": [
+        {
+          "box": [
+            423800,
+            708240,
+            430360,
+            708272
+          ],
+          "kind": "wire",
+          "owner": "u_rg1.u_txl.g_tx\\[1\\].g_safe_write.u_m.g_wpipe.wdata2\\[472\\]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            427736,
+            708176,
+            430312,
+            708208
+          ],
+          "kind": "wire",
+          "owner": "u_rg1.u_txl.g_tx\\[1\\].g_safe_write.u_m.g_wpipe.wdata2\\[474\\]",
+          "separation_nm": 7
+        },
+        {
+          "box": [
+            430273,
+            708176,
+            430319,
+            708208
+          ],
+          "kind": "via",
+          "owner": "u_rg1.u_txl.g_tx\\[1\\].g_safe_write.u_m.g_wpipe.wdata2\\[474\\]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            430321,
+            708240,
+            430367,
+            708272
+          ],
+          "kind": "via",
+          "owner": "u_rg1.u_txl.g_tx\\[1\\].g_safe_write.u_m.g_wpipe.wdata2\\[472\\]",
+          "separation_nm": 0
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M6",
+      "box": [
+        644303,
+        580528,
+        644305,
+        580560
+      ],
+      "nets": [
+        "net73311",
+        "net73313"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        644.304,
+        580.544
+      ],
+      "nearest_macro": "u_rg2.u_txl.g_tx\\[2\\].g_safe_write.u_m.g_bank\\[0\\].u_m",
+      "nearest_macro_manhattan_um": 0.203,
+      "near_30nm": [
+        {
+          "box": [
+            644257,
+            580560,
+            644303,
+            580592
+          ],
+          "kind": "via",
+          "owner": "net73311",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            644264,
+            580560,
+            645040,
+            580592
+          ],
+          "kind": "wire",
+          "owner": "net73311",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            644305,
+            580496,
+            644351,
+            580528
+          ],
+          "kind": "via",
+          "owner": "net73313",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            644312,
+            580496,
+            644400,
+            580528
+          ],
+          "kind": "wire",
+          "owner": "net73313",
+          "separation_nm": 7
+        }
+      ]
+    },
+    {
+      "verdict": "REAL-CANDIDATE",
+      "rule": "Lef58EolKeepOut",
+      "layer": "M6",
+      "box": [
+        854495,
+        672304,
+        854497,
+        672336
+      ],
+      "nets": [
+        "o_r2h1_p[49]",
+        "o_r2h1_p[51]"
+      ],
+      "why": "two-net EOL keep-out",
+      "center_um": [
+        854.496,
+        672.32
+      ],
+      "nearest_macro": "u_rg2.u_pair",
+      "nearest_macro_manhattan_um": 170.319,
+      "near_30nm": [
+        {
+          "box": [
+            854449,
+            672272,
+            854495,
+            672304
+          ],
+          "kind": "via",
+          "owner": "o_r2h1_p[49]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            854456,
+            672272,
+            855200,
+            672304
+          ],
+          "kind": "wire",
+          "owner": "o_r2h1_p[49]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            854497,
+            672336,
+            854543,
+            672368
+          ],
+          "kind": "via",
+          "owner": "o_r2h1_p[51]",
+          "separation_nm": 0
+        },
+        {
+          "box": [
+            854504,
+            672336,
+            855200,
+            672368
+          ],
+          "kind": "wire",
+          "owner": "o_r2h1_p[51]",
+          "separation_nm": 7
+        }
+      ]
+    }
+  ]
+}
