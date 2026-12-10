@@ -1200,3 +1200,4 @@
 - 2026-12-09 17:31 PST ALERT STUCK-STATE qwen_compute: 8 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl1b5a6458, 2026-12-09 05:13)
 - 2026-12-09 17:41 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 16:12:54 (89 min; no launch or classify meanwhile) running tick started 17:38:51, last mark 'after geom'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
 - 2026-12-09 18:12 PST ALERT NO-PROGRESS qwen_kvsys: 6 eligible rows, 0 KIT-WAVE LAUNCH for 1617 min (last 15:14) and 0 private-spec launches for 60 min (last none in window); 83 hold(s): 48 without eta, 0 overdue, next eta 12-10 12:00; NO-LAUNCH x158
+- 2026-12-09 18:32 PST ALERT STUCK-STATE qwen_compute: 8 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl1b5a6458, 2026-12-09 05:13)
