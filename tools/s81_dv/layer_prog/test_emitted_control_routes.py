@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from layer_prog.emitted_control_routes import ControlView  # noqa: E402
 from layer_prog.emitted_leaf_routes import Wiring  # noqa: E402
@@ -50,3 +52,33 @@ def test_control_crossing_uses_bound_landing_total_plus_local_delay():
     }]
     view.checked = []
     assert view.cross("tx", "cmd", "rx", "cmd", width=4) == 15
+
+
+def test_bk_path_uses_measured_local_edges_and_emitted_variant():
+    view = object.__new__(ControlView)
+    view.units = {"bk": {
+        "part": "bk_sel",
+        "params": {"TX_SRAM": "1'b1", "SELE": "1"},
+        "ports": {"ik": "S_core_ik[2:0]", "eg_n": "S_core_eg_n[0]"},
+    }}
+    part = {
+        "params": {"S_core_ik": "3'b100"},
+        "text": "parameter [0:0] S_core_eg_n = 1'b0,",
+    }
+    view.parts = {"bk_sel": part}
+    record = {
+        "edges": {"vi_n_to_vo_s": 5, "vi_n_sampling_to_vo_s": 4},
+        "params": {"TX_SRAM": 1, "SELE": 1},
+        "defines": ["OT_BKQ_ECO3"],
+        "straps": {"ik": 4, "eg_n": 0},
+    }
+    defines = {"OT_BKQ_ECO3"}
+    assert view.bk_edges(record, defines) == 5
+    assert view.bk_edges({"edges": {"vi_n_to_vo_s": 3}}, set()) == 3
+    with pytest.raises(ValueError, match="active defines"):
+        view.bk_edges(record, set())
+    with pytest.raises(ValueError, match="qualified BK parameter differs: TX_SRAM"):
+        view.bk_edges(dict(record, params={"TX_SRAM": 0}), defines)
+    part["params"]["S_core_ik"] = "3'b101"
+    with pytest.raises(ValueError, match="qualified BK strap differs: ik"):
+        view.bk_edges(record, defines)

@@ -17,6 +17,7 @@ class ControlView:
             m=re.search(r'^\s*(\w+)(?:\s+#\((.*?)\))?\s+'+part+r'\s*\(',self.text,re.M)
             if not m:raise ValueError('actual selected part absent '+part)
             self.part(part,self.top.parent/(m[1]+'.sv'));self.units[key]=self.atomic(part,pattern)
+            self.parts[part]['params'] = _params(m[2] or '')
         self.local_qualified=False;self.local_source_sha256={}
         if timing is not None:
             data=Path(timing).read_bytes();receipt=json.loads(data)
@@ -36,8 +37,7 @@ class ControlView:
                 scope=set(record['define_scope'])
                 if defines&scope!=set(record['defines'])&scope:raise ValueError('selected local control variant differs')
             if {k:BoundControl._integer(v)for k,v in self.units['seqhost']['params'].items()if k in ('SELR','STATIC_KS6')}!={'SELR':1,'STATIC_KS6':0}:raise ValueError('actual native seqhost active variant differs')
-            bk=receipt['masters']['dsdv_bk_sel_vmtx']
-            if bk['edges']['vi_n_to_vo_s']!=3:raise ValueError('qualified BK local age differs')
+            self.bk_egress = self.bk_edges(receipt['masters']['dsdv_bk_sel_vmtx'], defines)
             if defines!=set(receipt['masters']['dsdv_hostb_seqhost_mux']['defines']):raise ValueError('selected native control source defines differ')
             seq=receipt['masters']['dsdv_hostb_seqhost_mux']['edges']
             self.seq_egress={0:seq['calendar_command_to_vo_s'],1:seq['calendar_command_to_vo_n']}
@@ -45,6 +45,39 @@ class ControlView:
             source=self.atomic('seqhost',r'dsdv_hostb_source')
             if BoundControl._integer(source['params']['HOSTB_ENABLE'])!=0:raise ValueError('current HOSTB0 local source selection required')
             self.local_qualified=True
+
+    def bk_edges(self, record, defines):
+        """Qualify the measured output-pin age against the emitted BK selection."""
+        edges = record['edges']['vi_n_to_vo_s']
+        if type(edges) is not int or edges < 1:
+            raise ValueError('qualified BK local age is invalid')
+        unit = self.units['bk']
+        if edges != 3 and ('TX_SRAM' not in record.get('params', {}) or 'defines' not in record):
+            raise ValueError('remeasured BK RTL parameters are required')
+        for name, expected in record.get('params', {}).items():
+            if BoundControl._integer(unit['params'].get(name)) != expected:
+                raise ValueError('qualified BK parameter differs: ' + name)
+        if 'defines' in record and set(record['defines']) != defines:
+            raise ValueError('qualified BK active defines differ')
+        part = self.parts[unit['part']]
+        for port, expected in record.get('straps', {}).items():
+            value = unit['ports'][port]
+            param = re.fullmatch(r'(\w+)\[(\d+)(?::(\d+))?\]', value)
+            if param:
+                name, high, low = param.groups()
+                assigned = part['params'].get(name)
+                if assigned is None:
+                    default = re.search(r'\bparameter\s+\[[^\]]+\]\s+' + re.escape(name)
+                                        + r'\s*=\s*([^,\s]+)', part['text'])
+                    if default is None:
+                        raise ValueError('qualified BK strap has no literal assignment: ' + port)
+                    assigned = default[1]
+                low = int(low or high)
+                width = int(high) - low + 1
+                value = (BoundControl._integer(assigned) >> low) & ((1 << width) - 1)
+            if BoundControl._integer(value) != expected:
+                raise ValueError('qualified BK strap differs: ' + port)
+        return edges
     def part(self,name,file):
         text=file.read_text();self.parts[name]=dict(text=text,wiring=Wiring(text),file=str(file),sha256=hashlib.sha256(file.read_bytes()).hexdigest())
     def atomic(self,part,pattern):
@@ -93,7 +126,7 @@ class ControlView:
         sl=next(n for n,r in self.die.slices().items()if r['sid']==sid);entry=next(n for n,r in self.die.slices().items()if r['sid']==8+(sid&1));col=sid//2
         parts=[]
         if sid&1:parts.append(self.cross('seqhost','vo_n',entry+'.xg','vi'))
-        else:parts.extend([self.cross('seqhost','vo_s','bk','vi_n'),3,self.cross('bk','vo_s',entry+'.xg','vi')])
+        else:parts.extend([self.cross('seqhost','vo_s','bk','vi_n'),self.bk_egress,self.cross('bk','vo_s',entry+'.xg','vi')])
         parts.append(self.delivery(entry,'vi'))
         if col!=4:
             parts.append(3) # exact-source qualified XRT dl_ctl->ci
