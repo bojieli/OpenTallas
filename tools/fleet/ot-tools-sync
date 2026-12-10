@@ -71,6 +71,7 @@ SKIP_DIRS = {".git", "__pycache__", ".pytest_cache"}
 MIN_FREE_GB = float(os.environ.get("OT_RT_MIN_FREE_GB", "100"))
 HOST_MIN_FREE_GB = float(os.environ.get("OT_RT_HOST_MIN_FREE_GB", "50"))
 KEEP = int(os.environ.get("OT_RT_KEEP", "10"))
+RT_MIN_AGE_S = float(os.environ.get("OT_RT_MIN_AGE_H", "48")) * 3600     # R37-1210: no snapshot younger than this is ever pruned
 
 
 def free_gb(path):
@@ -753,6 +754,10 @@ def _prune_snapshots_locked(root, keep, protect, text, rm):
                    key=lambda d: d.stat().st_mtime, reverse=True)
     cur = current(root)
     stay = {d.name for d in snaps[:keep]} | {cur, *protect} | {d.name for d in snaps if materialized_fresh(root, d.name)}
+    # R37-1210 (COORD, KV hub_Wi chains varN/varP lost their rt): a snapshot younger than RT_MIN_AGE_S (48 h, OT_RT_MIN_AGE_H) is never pruned, however many newer ones exist:
+    # kits and chains pin to the rt they started on and a scan of references cannot see every pin (a chain script that cd's into it)
+    _now = time.time()
+    stay |= {d.name for d in snaps if _now - d.stat().st_mtime < RT_MIN_AGE_S}
     try:                                                                    # TOOL-RELEASE: the candidate and the snapshot it is judged against
         stay.add(os.readlink(root / "candidate"))
     except OSError:
