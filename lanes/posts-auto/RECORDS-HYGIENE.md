@@ -63,3 +63,4 @@
 - 2026-12-10 00:55 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-2771639 on tolerant-swine: rc=0 after 22 s, ended 00:55:53, log none, cmd: ot-push-main 
 - 2026-12-10 01:00 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-2984040 on tolerant-swine: rc=0 after 20 s, ended 01:00:56, log none, cmd: ot-push-main 
 - 2026-12-10 01:07 PST DIED [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-3261241 on tolerant-swine: rc=3 after 20 s, ended 01:07:22, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-12-10 01:15 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-3544216 on tolerant-swine: rc=0 after 20 s, ended 01:15:04, log none, cmd: ot-push-main 
