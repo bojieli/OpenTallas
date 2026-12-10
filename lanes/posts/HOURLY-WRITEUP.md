@@ -372,3 +372,4 @@
 - 2026-12-09 19:09 PST 18:05 hourly: signed any plan 635 | current 478 (was 635/478 at 17:05; +0/+0). Types signed: S81 70 + 46t HEAD 5 + 22t QC 59 + 93t KV 83 + 6t HBM 90 + 4t. Deferred head:3,kv:2,qc:27,s81:5, retired kv:15,qc:74,s81:31. VIS-COVERAGE 413/520 (79%); PROBE-PASS HEAD: v 16/23, PROBE-PASS 10; KV: v 48/54, PROBE-PASS 0; QC: v 53/68, PROBE-PASS 2; S81: v 296/375, PROBE-PASS 0; PRE-PASS 6. Same-window AUTOPILOT sign-offs (0): none. No change.
 
 - 2026-12-09 19:12 PST COORD ORDER [HOURLY-WRITEUP.md]: print the HEADLINE line of lanes/PUBLISHED-COUNT.txt (now: signed 384 / routed 582, CLEAN ROUTED NO MARK 316 of 582) as the count in this writeup; do not print the old 635 any / 478 current row from SIGN-RATE.tsv as the headline. Read lanes/STAGE1-SERIES.tsv for the series.
+- 2026-12-09 19:51 PST CORRECTION [RECORDS-HYGIENE]: published headline signed 385 / routed 583 (PUBLISHED-COUNT.txt run 1209194948-6f911af1); the 635 any / 478 current row is retired.
