@@ -177,6 +177,12 @@ if {$freeze} {
   source $out/clk_freeze.tcl
   ot_clk_freeze $out
   foreach nm $::ot_clk_frozen_nets { dict set frozen $nm 1 }
+  # ER_THAW with the STA census: the thawed clock nets leave the frozen list (the freeze assert would restore their pre-ECO wire) and lose dont-touch
+  foreach nm [dict keys $thaw] {
+    set i [lsearch -exact $::ot_clk_frozen_nets $nm]
+    if {$i >= 0} { set ::ot_clk_frozen_nets [lreplace $::ot_clk_frozen_nets $i $i] }
+    set tn [$blk findNet $nm]; if {$tn ne "NULL"} { $tn setDoNotTouch 0; say "clock net thawed: $nm" }
+  }
 } else {
   source $out/clk_freeze.tcl
   set ::ot_clk_frozen 1; set ::ot_clk_frozen_nets {}

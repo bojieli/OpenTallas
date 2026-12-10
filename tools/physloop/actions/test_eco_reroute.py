@@ -154,3 +154,9 @@ def test_thaw_nets_reach_the_session_env_and_the_tcl_honours_them(tmp_path, monk
 def test_rip_only_ignores_seed_check_markers():
     src = (Path(__file__).resolve().parent / "eco_reroute.py").read_text()
     assert "--rip-only" in src and 'originals = [] if getattr(a, "rip_only", False)' in src
+
+
+def test_thaw_also_applies_under_the_sta_freeze_census():
+    tcl = (Path(__file__).resolve().parent / "eco_reroute.tcl").read_text()
+    sta = tcl.split("if {$freeze} {\n  read_sdc", 1)[1].split("} else {", 1)[0]
+    assert "dict keys $thaw" in sta and "lsearch -exact $::ot_clk_frozen_nets $nm" in sta and "setDoNotTouch 0" in sta
