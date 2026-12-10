@@ -2283,3 +2283,4 @@
 - 2026-12-10 01:39 PST FLEET epyc13 stall monitor 01:39 PST: dirty 13 GB, writeback 88 MB, IO pressure full avg10=60.22, D-state procs 28; paused QC workers: 8
 - 2026-12-10 01:41 PST FLEET root commands for the epyc13 drive: ~/coord/lanes/EPYC13-DRIVE-ROOT-COMMANDS.md on the hub (smartctl, nvme smart-log/error-log, dmesg, scheduler, fio write test).
 - 2026-12-10 01:50 PST FLEET epyc13 stall monitor 01:50 PST: dirty 0 GB, writeback 0 MB, IO pressure full avg10=0.78, D-state procs 0; paused QC workers: 8
+- 2026-12-10 02:00 PST FLEET epyc13 stall monitor 02:00 PST: dirty 11 GB, writeback 118 MB, IO pressure full avg10=31.13, D-state procs 40; paused QC workers: 4
