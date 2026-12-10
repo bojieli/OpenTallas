@@ -115947,3 +115947,4 @@ intel3: ok
 - 2026-12-10 03:34 PST RULING [COORD -> FLEET-OPS-R, MERGE-QUEUE, COORD] COORD APPROVED: claude/git-mirror-mixed-fetch-1210 @3466a1d4a21c83b3936f4a87637afd42c9d515e3. Stock 4/4. Allow mixed successful lane fetch output with known non-fast-forward branch refusals. A concurrent main ref advance gets one real retry. Refusals stay visible and refs are kept.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:34 PST HOST-UP epyc13 after 11 min
+- 2026-12-10 03:34 PST FLEET epyc13 stall monitor 03:34 PST: dirty 3 GB, writeback 304 MB, IO pressure full avg10=59.63, D-state procs 51; paused QC workers: 0
