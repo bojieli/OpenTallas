@@ -2325,3 +2325,4 @@
 - 2026-12-10 02:47 PST RULING [COORD -> KIT-WAVE-12, MERGE-QUEUE, COORD] COORD APPROVED: claude/under-use-withdrawn-1210 @401ad00519675213309407309a809bb506e5d92d
   Stock gate GREEN 10/10. Exact WITHDRAWN queue records already carry their terminal disposition. Excluding them from launch-pressure alerts removes the false 02:39 duplicate report and preserves genuine queue failure alerts.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 02:52 PST FLEET epyc13 stall monitor 02:52 PST: dirty 26 GB, writeback 397 MB, IO pressure full avg10=19.19, D-state procs 91; paused QC workers: 0
