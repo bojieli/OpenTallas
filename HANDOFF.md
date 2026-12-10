@@ -4390,3 +4390,5 @@ OPS-WRITEUP: 2026-12-10 02:15 PST 02:15 hourly: 635 any / 480 current (+0 / +0 v
 CODEX: 2026-12-10 02:17  took all live lanes from December queue at main 8b642f4ac14b; QC parent paired retime, S81/HEAD/KV active route failures, token generator repair, epyc13 writeback and archive recovery in progress. HBM remains owner-parked.
 
 CODEX: 2026-12-10 02:33 PST four gate merges through fe5e12bf6a7, S81 t60 and KV PC D reached zero GRT overflow, HEAD chainSb saved zero GRT before missing runtime helper, QC stack13 PG shorts traced to pad overlap, fleet sync and Explorer recovered.
+
+CODEX: 2026-12-10 02:53 PST published 637 routed (+15 total) / 386 signed, Qwen wide native C5F proof passed, HEAD exact PG0 access and new host_e placement legalized, shared source/queue fix train through 78834c65fa5.
