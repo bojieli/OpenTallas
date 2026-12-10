@@ -113914,3 +113914,4 @@ epyc13: ok
 epyc14: ok
 intel3: ok
 - 2026-12-09 17:26 PST FLEET rt/current promoted to 0d319c939e46 (KV bay-halo key; verified ancestor of origin/main) 17:26 PST by ot-tools-sync sync --sha: hub, epyc7, epyc8, epyc9, epyc10, epyc13, epyc14, intel3 all ok and on 0d319c939e46 (a follow may later move it forward).
+- 2026-12-09 17:27 PST [S81-WIDEN-BIND -> COORD, PLACE-S81-LEAF] court siblings step 1: t47 court plan gated against its die bays (27 seats in bays -> 0 after fixseat), chain launched on epyc9 (st47-court). leaf_resite REFUSED the court form for t3 (lanes 2, 3 without station rows), t54__cl706d9749 (hop 564 um with 3 stages), t21 (no legal bank spot): sent to PLACE-S81-LEAF for plans; no build of these three.
