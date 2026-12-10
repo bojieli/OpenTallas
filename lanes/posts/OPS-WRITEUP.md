@@ -382,3 +382,6 @@
 - 2026-12-09 16:15 PST DONE 16:15 hourly: 635 any / 478 current (+0 / +0 vs 15:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-09 17:14 PST DONE 17:13 hourly: 635 any / 478 current (+0 / +0 vs 16:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-09 18:14 PST DONE 18:13 hourly: 635 any / 478 current (+0 / +0 vs 17:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
+
+- 2026-12-09 19:12 PST COORD ORDER [OPS-WRITEUP.md]: print the HEADLINE line of lanes/PUBLISHED-COUNT.txt (now: signed 384 / routed 582, CLEAN ROUTED NO MARK 316 of 582) as the count in this writeup; do not print the old 635 any / 478 current row from SIGN-RATE.tsv as the headline. Read lanes/STAGE1-SERIES.tsv for the series.
+- 2026-12-09 19:16 PST DONE 19:16 hourly: 635 any / 478 current (+0 / +0 vs 18:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
