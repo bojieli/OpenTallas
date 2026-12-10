@@ -263,3 +263,6 @@
 - 2026-12-10 09:32 PST STATE [KV-AREA-HUB] TOOLS kv3_hub_Wo rt df4ee8c77ca3 (contains 5086fbb9cb0) die_bays.tcl a635197c3746 die_bays.py 07ff62502e0e m9_tappads.tcl a323a3746330 stack13.py 9325df8f0dc9 plan 8090be8d7f1fcebd label EXAMPLES-ONLY, EQUIVALENCE PENDING
 - 2026-12-10 09:32 PST STATE [KV-AREA-HUB] PLAN-AUDIT kv3_hub_Wo defects 24 (channel / edge / overlap / seat-under-core / tap-on-core: 0) picture /srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hub_Wo/audit/kv3_hub_Wo.png
 - 2026-12-10 09:33 PST STATE [KV-AREA-HUB] NOTE kv3_hub_Wo OT_BIND_PLAN_CHECK=0 for this private example (kit_rtl.plan_bind is the wave kit plan bind; the view bind is checked against the view plan by stage bind)
+- 2026-12-10 09:46 PST STATE [KV-AREA-HUB] BAY-HALO kv3_hub_Wo config.mk: export DIE_BAYS_MACRO_HALO_UM = 4.0 (no bay within that distance of any macro face; KV-AREA-HUB main 0d319c939e46)
+- 2026-12-10 09:46 PST STATE [KV-AREA-HUB] PG-MACRO kv3_hub_Wo macros left out of the PG macro grid by the generator (pdn.tcl PG-CORECONN-2 skipped lines): 0
+- 2026-12-10 09:46 PST STATE [KV-AREA-HUB] KIT kv3_hub_Wo /srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hub_Wo/work/gen/kv3_hub_Wo stack13=yes max_layer=M9 bays_hook=1 kit_die_bays.tcl=a635197c3746 pad_hook=1 (in hold_repair_pre.tcl) preflight_rc=0
