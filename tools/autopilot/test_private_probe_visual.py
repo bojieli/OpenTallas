@@ -71,3 +71,21 @@ def test_resume_after_stage_rewrite_is_advisory_not_refused():
     assert KW.private_resume_gate(dict(rec, kit=""), req, "s", strict=False)[0]
     assert KW.private_resume_gate(dict(rec, goal="place"), req, "s", strict=False)[0]
     assert KW.private_resume_gate(dict(rec, stage="visual_review"), req, "s", strict=True) == (False, "")
+
+
+def test_takeover_requires_viewed_exact_receipt_and_allows_place_probe(tmp_path, monkeypatch):
+    monkeypatch.delenv("OT_STAGE1_STRICT", raising=False)
+    monkeypatch.setenv(PPV.VIEWED_ROUTE_ENV, "1")
+    assert PPV.gated(SPEC, "route")
+    result = dict(die=SPEC["die"], item=SPEC["item"])
+    assert PPV.gated(dict(SPEC, probe_only=True), "grt", tmp_path, result)
+    assert not (tmp_path / PPV.PROBE_RECEIPT).exists()
+    assert not PPV.gated(SPEC, "place")
+    req = dict.fromkeys(PPV.IDENTITY, "exact")
+    req.update(schema=PPV.REQUEST_SCHEMA, die=SPEC["die"])
+    good = dict(req, schema=PPV.REVIEW_SCHEMA, verdict="GOOD", image_sha256={"layout.png": "0" * 64})
+    for reviewer, result in (("AUTO-VISUAL-REVIEW measured placement", ""),
+                             ("CODEX-PLACEMENT-AGENT exact images viewed", ""),
+                             ("OWNER-X viewed layout and density", "GOOD")):
+        PPV.write(tmp_path / PPV.REVIEW, dict(good, reviewer=reviewer))
+        assert PPV.verdict(tmp_path, req) == result

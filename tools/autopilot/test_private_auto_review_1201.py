@@ -51,6 +51,25 @@ def test_old_request_ignored(tmp_path):
     assert AVR.private_review_pass({}, {}, coord=tmp_path, now=1000.0 + 25 * 3600, commit=False)["GOOD"] == 0
 
 
+def test_takeover_waits_for_actual_view_of_private_placement(tmp_path, monkeypatch):
+    monkeypatch.setenv(AVR.PPV.VIEWED_ROUTE_ENV, "1")
+    new = mk(tmp_path, "new")
+    measured = mk(tmp_path, "measured", "GOOD", "AUTO-VISUAL-REVIEW measured placement")
+    fake = mk(tmp_path, "fake", "GOOD", "CODEX-PLACEMENT-AGENT exact images viewed")
+    admitted = mk(tmp_path, "admitted", "GOOD", "AUTO-VISUAL-REVIEW measured placement")
+    (admitted / "resume-scheduled.json").write_text("{}")
+    cnt, calls = run(tmp_path, {f"h:/k/{name}": info(-80) for name in ("new", "measured", "fake")})
+    assert cnt["GOOD"] == 0 and cnt["HELD"] == 3 and calls == []
+    assert not (new / "visual_review.json").exists()
+    assert not (fake / "resume-scheduled.json").exists()
+    (tmp_path / "lanes" / "GEOM-REVIEW.md").write_text(
+        "- 2030-01-01 00:00 PST GEOM VERDICT [LANE-X viewed layout] s81/measured attempt_spec: GOOD kit=h:/k/measured\n")
+    cnt, calls = run(tmp_path, {"h:/k/new": info(-80), "h:/k/measured": info(-80)})
+    assert cnt["GOOD"] == 1 and calls == ["measured"]
+    assert json.loads((measured / "visual_review.json").read_text())["reviewer"] == "LANE-X viewed layout"
+    assert json.loads((measured / "visual_review.superseded.json").read_text())["reviewer"].startswith("AUTO-VISUAL-REVIEW")
+
+
 def test_wrapped_port_into_cland_start_line():
     wrapped = ["Startpoint: i_slg_E_N_rsp_d1[970]", "            (input port clocked by fclk_in_x)",
                "Endpoint: u_bound.u_cland_i_slg_E_N_rsp_d1", "          (falling edge-triggered flip-flop)", "Path Group: fclk_in_x"]

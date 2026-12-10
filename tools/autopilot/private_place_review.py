@@ -14,6 +14,7 @@ import time
 import flow_health
 
 ACTIVE_DIES = {"s81", "s81_head", "qwen_compute", "qwen_kvsys"}
+VIEWED_ROUTE_ENV = "AP_REQUIRE_VIEWED_WAVE_ROUTE"
 ROUTING_GOALS = {"auto", "grt", "route", "finish"}
 # P-PRIVATE-CONT-VISUAL-REGATE (COORD 11-29; QC 9abeb76 / 61b49f4, HEAD): a private spec with probe_only=true and a goal at or below grt is a
 # measurement, not P&R toward sign-off: it skips the exact placement review and records an automatic probe-only receipt bound to the attempt.
@@ -120,6 +121,16 @@ def applies(spec):
     return bool(spec.get("private") and (spec.get("kind") or "type") == "type" and spec.get("die") in ACTIVE_DIES)
 
 
+def requires_viewed_review(die, environ=None):
+    env = os.environ if environ is None else environ
+    return die in ACTIVE_DIES and env.get(VIEWED_ROUTE_ENV) == "1"
+
+
+def viewed_reviewer(reviewer):
+    return (isinstance(reviewer, str) and bool(re.search(r"\bviewed\b", reviewer, re.I))
+            and not reviewer.startswith(("AUTO-VISUAL-REVIEW", "CODEX-PLACEMENT-AGENT")))
+
+
 def probe_exempt(spec, goal):
     return spec.get("probe_only") is True and str(goal or "").strip().lower() in PROBE_GOALS
 
@@ -146,6 +157,8 @@ def gated(spec, goal, out=None, res=None):
     """True when this private run must wait for the exact viewed placement review before it continues to GOAL"""
     if not (applies(spec) and goal in ROUTING_GOALS):
         return False
+    if requires_viewed_review(spec.get("die")):
+        return True
     if probe_exempt(spec, goal):
         if out is not None and res is not None:
             probe_receipt(out, res, goal)
@@ -364,6 +377,8 @@ def verdict(out, req):
     value = review.get("verdict")
     if value in ("BAD", "ISSUES"):
         return value
+    if requires_viewed_review(req.get("die")) and not viewed_reviewer(review.get("reviewer")):
+        return ""
     images = review.get("image_sha256")
     if value == "GOOD" and isinstance(images, dict) and images and all(sha256(sha) for sha in images.values()):
         return "GOOD"

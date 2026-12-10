@@ -12856,7 +12856,8 @@ def private_resume_gate(prior, request, spec_sha256, strict=None):
     if held_placement_ok(prior, request, spec_sha256):
         return False, ""
     if strict is None:
-        strict = os.environ.get("OT_PRIVATE_VISUAL_STRICT") == "1"
+        strict = (os.environ.get("OT_PRIVATE_VISUAL_STRICT") == "1"
+                  or PPV.requires_viewed_review(request.get("die") or prior.get("die")))
     if strict or not prior.get("kit") or prior.get("goal") not in PPV.ROUTING_GOALS:
         return True, "KW_PRIVATE_VISUAL refused: no unchanged private spec with an exact held placement"
     return False, ("KW_PRIVATE_VISUAL advisory: no exact held placement (stage %s verdict %s); resuming kit %s to goal %s (review never gates a route)"
@@ -23225,8 +23226,7 @@ def review_kit_location(rec):
 
 def strict_wave_route_review(die):
     """Enforce exact human review on new wave route dispatches during a takeover."""
-    return (os.environ.get("AP_REQUIRE_VIEWED_WAVE_ROUTE") == "1"
-            and die in ("s81", "s81_head", "qwen_compute", "qwen_kvsys"))
+    return PPV.requires_viewed_review(die)
 
 
 def current_wave_type(cfg, rec, *, include_adopted=False):
