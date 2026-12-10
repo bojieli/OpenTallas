@@ -115176,3 +115176,4 @@ intel3: ok
 - 2026-12-09 23:01 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 2 event(s): sle_st_a_v2__pv30dda31f__pvd2ec7769 signoff FAIL TIMING (routed-not-signed: TT -11.91 FF -185.09 ps hold_ff: FAIL WNS -185.09 ps < 0) job fcc7dd2d1c4a; sle_st_a_v2__pv30dda31f__pvd2ec7769 LAUNCHED (kw-qwenco-slestav2pv30dda31fpvd2ec7769-8-86017)
 - 2026-12-09 23:01 PST HOST-DOWN epyc13 since 12-10 07:00 UTC: Connection reset by 84.32.189.120 port 22
 - 2026-12-09 23:02 PST HOST-DOWN epyc13 since 12-10 07:00 UTC: Connection reset by 84.32.189.120 port 22
+- 2026-12-09 23:05 PST HOST-UP epyc13 after 5 min
