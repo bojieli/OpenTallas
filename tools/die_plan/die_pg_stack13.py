@@ -45,6 +45,7 @@ def lower_pad_width(width):
 
 M12_LANDING_HALF = 180                           # VIAM11_M12's M12 landing half height
 MIN_PAD_WIDTH = 180                              # VIAM11_M12's M11 landing width
+M7_VIA_HALF_WIDTH = 16                          # VIA78 M7-side metal half-width
 M7_PAIR_MIN_WIDTH = 172                          # VIA78 pair +/-70 with M7-side enclosure +/-16
 
 
@@ -66,6 +67,33 @@ def pad_widths(pins):
             if MIN_PAD_WIDTH <= width < PAD_W:
                 widths[net, pin] = min(widths.get((net, pin), PAD_W), width)
     return widths
+
+
+def narrow_pin_access(pins):
+    """Fit a centered VIA78 into a pin and its edge-connected same-net M7 neighbor."""
+    low_edge = collections.defaultdict(list)
+    high_edge = collections.defaultdict(list)
+    for net, pin in pins:
+        low_edge[net, pin[0]].append(pin)
+        high_edge[net, pin[2]].append(pin)
+    access = {}
+    for net, pin in pins:
+        x0, y0, x1, y1 = pin
+        if x1 - x0 >= 2 * M7_VIA_HALF_WIDTH:
+            continue
+        nominal_x = (x0 + x1) // 2
+        candidates = []
+        neighbors = high_edge[net, x0] + low_edge[net, x1]
+        for nx0, ny0, nx1, ny1 in neighbors:
+            if ny0 > y0 or ny1 < y1:
+                continue
+            lo = min(x0, nx0) + M7_VIA_HALF_WIDTH
+            hi = max(x1, nx1) - M7_VIA_HALF_WIDTH
+            if lo <= hi:
+                candidates.append(max(lo, min(hi, nominal_x)))
+        if candidates:
+            access[net, pin] = min(candidates, key=lambda x: (abs(x - nominal_x), x))
+    return access
 
 
 class PgPadReservations:
@@ -117,10 +145,10 @@ def pad_candidates(target, lower, upper, forbidden):
                   key=lambda p: (abs(p - target), p))
 
 
-def contacts13(pin, net, inst_y0, inst_y1, rows, metal=(), blocked_y=(), w12=DEFAULTS["w12"], domains=(), reservations=None, width=PAD_W):
+def contacts13(pin, net, inst_y0, inst_y1, rows, metal=(), blocked_y=(), w12=DEFAULTS["w12"], domains=(), reservations=None, width=PAD_W, access_x=None):
     """one block M7 supply pin rect (die frame) -> ([(x, y)], {reason: count})"""
     x0, y0, x1, y1 = pin
-    x = (x0 + x1) // 2
+    x = (x0 + x1) // 2 if access_x is None else access_x
     got, why = [], collections.Counter()
     ys = [r[0] for r in rows]
     first = bisect.bisect_left(ys, y0 + PAD_H // 2)
@@ -169,12 +197,12 @@ def master_names(names, blk):
 MAX_JOG = 2 * 8640                               # two same-net row pitches
 
 
-def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, upper_y=(), reservations=None, width=PAD_W):
+def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, upper_y=(), reservations=None, width=PAD_W, access_x=None):
     """a pin rect without a direct contact -> (x, y_pad, y_row) or None: the pad inside the rect (clear of blocked ranges
     and block metal: its via stack passes M8 / M9), then the nearest same-net row.  The M11 strap and the M11-M12 via lie
     above every block layer (blocks stop at M9), so only upper_y = block metal on M11 / M12 can block that path."""
     x0, y0, x1, y1 = pin
-    x = (x0 + x1) // 2
+    x = (x0 + x1) // 2 if access_x is None else access_x
     half = PAD_H // 2
 
     def clear(a, b):                                           # the pad column from y = a to y = b
@@ -265,7 +293,8 @@ def build(env=os.environ):
     print("DIE_PG_STACK13 stripes", len(rows), len(s13), "M12-M13 vias", n1213, flush=True)
     stats, unlisted, dead = collections.Counter(), set(), []
     reservations = PgPadReservations()
-    master_widths = {}
+    master_pin_rules = {}
+    unseated = []
     for inst in block.getInsts():
         master = inst.getMaster()
         if not master.isBlock():
@@ -286,14 +315,15 @@ def build(env=os.environ):
             unlisted.add(master.getName())
         bm = bm or {}
         before, rects_before = stats["stacks"], stats["pin_rects"]
-        if master.getName() not in master_widths:
-            master_widths[master.getName()] = pad_widths([
+        if master.getName() not in master_pin_rules:
+            native_pins = [
                 (term.getName(), (g.xMin(), g.yMin(), g.xMax(), g.yMax()))
                 for term in master.getMTerms() if term.getName() in allnets
                 for mpin in term.getMPins() for g in mpin.getGeometry()
                 if g.getTechLayer() is not None and g.getTechLayer().getName() == "M7"
-            ])
-        widths = master_widths[master.getName()]
+            ]
+            master_pin_rules[master.getName()] = pad_widths(native_pins), narrow_pin_access(native_pins)
+        widths, access = master_pin_rules[master.getName()]
         m = metal.get(master.getName(), {})
         placed = [place_rect(orient, loc[0], loc[1], w, h, r) for lay in PAD_LAYERS for r in m.get(lay, ())]
         for mterm in master.getMTerms():
@@ -311,6 +341,13 @@ def build(env=os.environ):
                     local_pin = g.xMin(), g.yMin(), g.xMax(), g.yMax()
                     pin = place_rect(orient, loc[0], loc[1], w, h, local_pin)
                     width = widths.get((name, local_pin), PAD_W)
+                    local_center = (local_pin[0] + local_pin[2]) // 2
+                    shift = access.get((name, local_pin), local_center) - local_center
+                    contact_x = None
+                    if shift:
+                        local_x = local_center + shift
+                        contact_x = loc[0] + (w - local_x if orient in ("MY", "R180") else local_x)
+                    stats["pin_rects_with_reseated_via78"] += bool(shift)
                     via_offsets = (0,) if width != PAD_W or local_pin[2] - local_pin[0] < M7_PAIR_MIN_WIDTH else (-70, 70)
                     stats["narrow_pad_pin_rects"] += width != PAD_W
                     near = [r for r in placed if r[0] < pin[2] + PAD_W and r[2] > pin[0] - PAD_W]
@@ -318,11 +355,11 @@ def build(env=os.environ):
                     col = next((v for kx, v in bm.items() if abs(int(kx) - cx) <= 2), ())
                     col = [(loc[1] + h - b, loc[1] + h - a) if orient in ("MX", "R180") else (loc[1] + a, loc[1] + b)
                            for a, b in col]
-                    got, why = contacts13(pin, name, loc[1], loc[1] + h, rows, near, col, p["w12"], domains, reservations, width)
+                    got, why = contacts13(pin, name, loc[1], loc[1] + h, rows, near, col, p["w12"], domains, reservations, width, access_x=contact_x)
                     stats.update(why)
                     stats["pin_rects"] += 1
                     if not got and env.get("PG_JOG", "1") != "0":
-                        j = jog13(pin, name, rows, near, col, domains, reservations=reservations, width=width)
+                        j = jog13(pin, name, rows, near, col, domains, reservations=reservations, width=width, access_x=contact_x)
                         if j:
                             x, yp, yr = j
                             for lay in PAD_LAYERS:
@@ -342,13 +379,16 @@ def build(env=os.environ):
                             thin_got = []
                         else:
                             stats["pin_rects_without_contact"] += 1
-                            if why["opposite_net_pad_blocked"] or jog13(pin, name, rows, near, col, domains, width=width):
+                            if why["opposite_net_pad_blocked"] or jog13(pin, name, rows, near, col, domains, width=width, access_x=contact_x):
                                 stats["opposite_net_unseated"] += 1
                             thin_got = []
                     else:
                         stats["pin_rects_without_contact"] += not got
                         stats["opposite_net_unseated"] += not got and bool(why["opposite_net_pad_blocked"])
                         thin_got = thin(got, K)
+                    if not got:
+                        unseated.append({"inst": inst.getName(), "master": master.getName(), "net": name,
+                                         "pin": pin, "pad_width": width, "contact_x": contact_x, "blocked": dict(why)})
                     for x, y in thin_got:
                         for lay in PAD_LAYERS:
                             half_w = (lower_pad_width(width) if lay in ("M8", "M9") else width) // 2
@@ -373,6 +413,7 @@ def build(env=os.environ):
     if stats["opposite_net_unseated"]:
         proof["verdict"] = "FAIL"
         proof["reasons"].append("%d M7 PG contacts have no clear stack or jog" % stats["opposite_net_unseated"])
+    out.update(unseated_pins=unseated)
     out.update(checked=proof["verdict"] == "PASS", metal_proof=proof)
     json.dump(out, open(env["PG_STATS"], "w"), indent=1)
     print("DIE_PG_STACK13", json.dumps(out))

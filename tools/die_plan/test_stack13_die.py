@@ -83,7 +83,6 @@ def test_exact_t33_19_narrows_the_opposing_pair_without_moving_pin_centers():
         assert pin[0] + 16 <= x <= pin[2] - 16 and pin[1] + 100 <= yp <= pin[3] - 100
         assert not seats.opposite_y(net, x, min(yp, yr) - 100, max(yp, yr) + 100, width)
         seats.add(net, x, min(yp, yr) - 100, max(yp, yr) + 100, width)
-        seats.add(net, x, min(yp, yr) - 100, max(yp, yr) + 100, width)
 
 
 def test_narrow_contacts_clear_the_lower_deck_and_keep_the_upper_via_landing():
@@ -95,3 +94,21 @@ def test_narrow_contacts_clear_the_lower_deck_and_keep_the_upper_via_landing():
     occupancy.add("VSS", 1000, 9900, 10100, top)
     assert not occupancy.opposite_y("VDD", 1270, 9900, 10100, top)
     assert occupancy.opposite_y("VDD", 1269, 9900, 10100, top)
+
+
+
+def test_narrow_access_seats_the_qc_243nm_case_in_contiguous_m7():
+    vdd = (9957648, 13522410, 9957654, 13522680)
+    rail = (9957654, 13413591, 9957816, 14744169)
+    vss = (9957264, 13522410, 9957552, 13522680)
+    pins = [("VDD", vdd), ("VDD", rail), ("VSS", vss)]
+    width = PG.pad_widths(pins)["VDD", vdd]
+    access = PG.narrow_pin_access(pins)
+    x = access["VDD", vdd]
+    assert access == {("VDD", vdd): 9957664}
+    assert vdd[0] == x - PG.M7_VIA_HALF_WIDTH < vdd[2] < x + PG.M7_VIA_HALF_WIDTH < rail[2]
+    assert x - 9957408 - PG.lower_pad_width(width) == 134
+    rows = PG.m14_rows(26_000_000)
+    assert PG.jog13(vdd, "VDD", rows, width=width, access_x=x)[0] == x
+    assert not PG.narrow_pin_access([("VDD", vdd), ("VSS", rail)])
+    assert not PG.narrow_pin_access([("VDD", vdd), ("VDD", (rail[0] + 1, *rail[1:]))])
