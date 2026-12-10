@@ -33,3 +33,9 @@ KV	qkd_ectlk_q1	no bays (built before the bay generator existed): counted record
 KV	qkd_ectlk_q2	no bays (built before the bay generator existed): counted record fbdad447fa generated 2026-11-02, generator on main 2026-12-08 03:00 PST
 KV	qkd_ectlk_q3	no bays (built before the bay generator existed): counted record b298ae9b8e generated 2026-11-18 PST, generator on main 2026-12-08 03:00 PST
 KV	qkd_hr_core_tx	no die bays (rebuild with bays + 4.0 um halo in progress); the re-hardened record 930d8da8e0a2 (routed 23:51) was built without bays; its stage 2 ended at TT setup -58.15 ps after 4 iterations (gate -42; the earlier -87.87 was the pre-repair stage-1 profile) and is not signed; the old signed record da297979af3f stays counted until the replacement signs (COORD 12-09)
+S81	ot_s81sl_leaf__t10	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
+S81	ot_s81sl_leaf__t13	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
+S81	ot_s81sl_leaf__t16	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
+S81	ot_s81sl_leaf__t28	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
+S81	ot_s81sl_leaf__t31	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
+S81	ot_s81sl_leaf__t34	no die-bay pre-check (S81-WIDEN-BIND launched it without one, COORD 12-09); counts only with a passing stage-1 die-bay read-back; a failed read-back is a defect, not a waiver
