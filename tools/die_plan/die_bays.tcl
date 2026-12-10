@@ -292,3 +292,25 @@ foreach r $skipped {
 close $f
 puts "OT_DIE_BAYS_TAP_HALO clipped=$ot_tap_halos"
 puts "OT_DIE_BAYS bays=[llength $bays] relay_rects=[llength $relays] relay_rects_skipped=$ot_rskip relay_input_rows=$ot_rin lattice_points_without_room=$missed top=M$ot_topn"
+# DIE-BAYS-HALO record (kit side): how many bays stand within OT_REF (4.0 um, the COORD margin) of a fixed macro, listed in die_bays_halo.tsv with the gap
+# (the die_keepout mark input).  A kit built at the default 2.0 um lists the bays a 4.0 um halo would have moved or lost; a kit built with the key lists none.
+set ot_ref [ot_um 4.0]
+set ot_near {}
+foreach bay $bays {
+  lassign $bay bx0 by0 bx1 by1
+  foreach k $ot_keep {
+    lassign $k what mx0 my0 mx1 my1
+    if {![string match macro:* $what]} continue
+    if {$bx1 > $mx0 - $ot_ref && $bx0 < $mx1 + $ot_ref && $by1 > $my0 - $ot_ref && $by0 < $my1 + $ot_ref} {
+      set gx [expr {max($mx0 - $bx1, $bx0 - $mx1, 0)}]
+      set gy [expr {max($my0 - $by1, $by0 - $my1, 0)}]
+      lappend ot_near [list $bx0 $by0 $bx1 $by1 [expr {max($gx, $gy) / double($dbu)}] $what]
+      break
+    }
+  }
+}
+set ot_hf [open $::env(RESULTS_DIR)/die_bays_halo.tsv w]
+puts $ot_hf "x0\ty0\tx1\ty1\tgap_um\tmacro"
+foreach n $ot_near { lassign $n a b c d g w; puts $ot_hf [format "%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%s" [expr {$a / double($dbu)}] [expr {$b / double($dbu)}] [expr {$c / double($dbu)}] [expr {$d / double($dbu)}] $g $w] }
+close $ot_hf
+puts "OT_DIE_BAYS_HALO macro_halo_um=$ot_mh bays=[llength $bays] bays_within_4um_of_macro=[llength $ot_near]"

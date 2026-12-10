@@ -113,3 +113,22 @@ def test_default_output_is_unchanged_without_the_variable_and_with_2_0(tmp_path)
 def test_a_bad_halo_value_is_loud(tmp_path, bad):
     r = _run_bays(tmp_path, bad)
     assert r.returncode != 0 and "DIE_BAYS_MACRO_HALO_UM" in r.stderr
+
+
+def _near_line(r):
+    line = next(l for l in r.stdout.split("\n") if l.startswith("OT_DIE_BAYS_HALO "))
+    return dict(kv.split("=") for kv in line.split()[1:])
+
+
+def test_kit_records_the_bays_within_4um_of_a_macro(tmp_path):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    r0 = _run_bays(tmp_path / "a", None)
+    r1 = _run_bays(tmp_path / "b", "4.0")
+    assert r0.returncode == 0 and r1.returncode == 0, (r0.stderr, r1.stderr)
+    d0, d1 = _near_line(r0), _near_line(r1)
+    assert d0["macro_halo_um"] == "2.0" and int(d0["bays_within_4um_of_macro"]) >= 1
+    assert d1["macro_halo_um"] == "4.0" and d1["bays_within_4um_of_macro"] == "0"
+    rows = (tmp_path / "a" / "die_bays_halo.tsv").read_text().strip().split("\n")
+    assert rows[0].startswith("x0\ty0") and len(rows) - 1 == int(d0["bays_within_4um_of_macro"]) and "macro:u_mac" in rows[1]
+    assert (tmp_path / "b" / "die_bays_halo.tsv").read_text().strip().split("\n") == [rows[0]]
