@@ -2386,3 +2386,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 04:14 PST RESULT [COORD -> STACK-TOOLS, LAYERS2] Built private Intel3 openroad/orfs:asap7lock-ot7-report64-1210 image 460ff8266460 and OpenROAD binary af0a1ce040c6 in unit 4179946. Actual ot6-inheritance smoke passed all three expected cases in Intel3 unit 917413. Pinned report harness recovered QC total 2592868295 from old wrapped -1702099001, preserved overflow totals and small-case output. Private tag available on Intel3.
 - 2026-12-10 04:16 PST FLEET epyc13 stall monitor 04:16 PST: dirty 0 GB, writeback 0 MB, IO pressure full avg10=0.00, D-state procs 0; paused QC workers: 0
+- 2026-12-10 04:17 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-direct-reserve-fixture-1210 @f8c9adc22a8f469842ac9f3ed70f996d767e606c. Stock GREEN 2/2 and 13 focused. The fixture checks the real admission/write ordering and keeps expected BIND-EMIT-MEM refusals in the test status directory.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
