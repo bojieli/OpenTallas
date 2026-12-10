@@ -3030,21 +3030,22 @@ def _plan_geom_default():
 def native_cover_error(raw, band_raw, receipt_path):
     """P-RESET-RECEIPT item 8 (HEAD-PROBE-R3 11-27; BLOCKING by default since COORD 1447, opt-out OT_NATIVE_COVER_REQUIRED=0 is only an advisory): when the hd_serdes partitions of this plan differ from the event's
     base plan (--band-base), the native reset receipt must come with changed_binding_cover.json (written by rebind_nr_serdes --new-receipt) that lists every
-    differing partition.  -> None when fine / not applicable, else the error text."""
+    partition with a binding change. A translation alone needs the exact plan receipt. -> None if applicable checks pass."""
     import json as _json
     import os as _os
     if _os.environ.get("OT_NATIVE_COVER_REQUIRED") == "0" or band_raw is None:
         return None
 
-    def parts(r):
-        ts = {n for n, t in (r.get("partition_types") or {}).items() if n == "hd_serdes" or t.get("module") == "ot_s81hd_serdes"} or {"hd_serdes"}
-        return {q["name"]: q for q in (r.get("partitions") or []) if q.get("type") in ts}
-    a, b = parts(band_raw), parts(raw)
-    differing = sorted(n for n in set(a) | set(b) if a.get(n) != b.get(n))
+    differing = _native_cover_differences(raw, band_raw)
     if not differing:
         return None
     if receipt_path is None:
         return "hd_serdes partitions differ from the band base (%s) and there is no native reset receipt" % ", ".join(differing[:4])
+    binding_changes = _native_cover_differences(raw, band_raw, ignore_translation=True)
+    if binding_changes != differing and _native_cover_exact_receipt(raw, receipt_path):
+        differing = binding_changes
+        if not differing:
+            return None
     cover = Path(receipt_path).parent / "changed_binding_cover.json"
     if not cover.is_file():
         return "hd_serdes partitions differ from the band base (%s) but %s is missing: the receipt was not produced by the changed-binding guard" % (", ".join(differing[:4]), cover.name)
@@ -3065,14 +3066,37 @@ def native_cover_optout_advisory(raw, band_raw):
     if _os.environ.get("OT_NATIVE_COVER_REQUIRED") != "0" or band_raw is None:
         return None
 
-    def parts(r):
-        ts = {n for n, t in (r.get("partition_types") or {}).items() if n == "hd_serdes" or t.get("module") == "ot_s81hd_serdes"} or {"hd_serdes"}
-        return {q["name"]: q for q in (r.get("partitions") or []) if q.get("type") in ts}
-    a, b = parts(band_raw), parts(raw)
-    differing = sorted(n for n in set(a) | set(b) if a.get(n) != b.get(n))
+    differing = _native_cover_differences(raw, band_raw)
     if not differing:
         return None
     return "OT_NATIVE_COVER_REQUIRED=0: hd_serdes partitions differ from the band base (%s) and the changed-binding cover is NOT required" % ", ".join(differing[:4])
+
+
+def _native_cover_differences(raw, band_raw, ignore_translation=False):
+    def parts(r):
+        types = {n for n, t in (r.get("partition_types") or {}).items()
+                 if n == "hd_serdes" or t.get("module") == "ot_s81hd_serdes"} or {"hd_serdes"}
+        return {p["name"]: p for p in (r.get("partitions") or []) if p.get("type") in types}
+
+    a, b = parts(band_raw), parts(raw)
+    if ignore_translation:
+        for name in a.keys() & b.keys():
+            if "origin_um" in a[name] and "origin_um" in b[name]:
+                a[name] = {key: value for key, value in a[name].items() if key != "origin_um"}
+                b[name] = {key: value for key, value in b[name].items() if key != "origin_um"}
+    return sorted(n for n in set(a) | set(b) if a.get(n) != b.get(n))
+
+
+def _native_cover_exact_receipt(raw, receipt_path):
+    import json
+    import head_native_release as HNR
+
+    try:
+        receipt = json.loads(Path(receipt_path).read_text())
+    except (OSError, ValueError):
+        return False
+    return (isinstance(receipt, dict) and receipt.get("schema") == "opentallas.head_native_release.v1"
+            and receipt.get("plan_sha256") == HNR.digest(raw))
 
 
 def run(raw, png=None, plan_dir=None, groups=None, landing=None, evidence=None, core_conns=None, completeness=False,
