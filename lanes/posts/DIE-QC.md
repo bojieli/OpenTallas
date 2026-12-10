@@ -156,3 +156,5 @@
 - 03:37 DIE-QC epyc14 scratch2 free 1346 GB, falling -93 GB/h, floor ETA n/a (not falling) h; exported 1237 tiles, region.odb deleted 1164
 
 - 03:40 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 64, checked 64: PASS 37 FAIL 27
+
+- 03:45 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 65, checked 65: PASS 38 FAIL 27
