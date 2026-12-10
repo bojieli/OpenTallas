@@ -30,13 +30,25 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback")
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check")
 MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback")
 
 
 def is_marked(r):
     """a row carries a mark: any mark column, or equivalence unproven / not equivalent"""
     return any(r.get(c) for c in MARK_COLS) or r.get("equivalence") in ("NOT-EQUIVALENT", "UNPROVEN")
+
+
+def no_valid_deck_count(rows):
+    """S81 columns counted at routed whose merged-deck result is not a valid PASS: not run, PRL not loaded, or withdrawn"""
+    return sum(1 for r in rows if r["stage1"] == "yes" and r["die"] == "S81" and r["unit"].startswith("col_")
+               and any(k in (r.get("mdrc_recheck") or "") for k in ("merged deck not run", "PRL table not loaded", "withdrawn")))
+
+
+def gate_unverifiable(rows):
+    sg = [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE]
+    bad = [r for r in sg if r.get("gate_check")]
+    return len(bad), len(sg), Counter(r["die"] for r in bad)
 
 
 def clean_counts(rows):
@@ -204,6 +216,7 @@ def apply(rows, lanes):
     pardef = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "PARAM-DEFAULT.tsv") if len(f) >= 3}
     fresh = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "DRC-FRESH.tsv") if len(f) >= 3}
     gates, passed = routed_tier.diebay_gates(lanes)             # COORD 12-09: a grandfathered record has no die-bay read-back; say so
+    gate = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "GATE-UNVERIFIABLE.tsv") if len(f) >= 3}
     for r in rows:
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
@@ -220,6 +233,7 @@ def apply(rows, lanes):
         if r["die"] == "S81" and r["unit"].startswith("col_") and deck.get(r.get("odb_sha256") or "") != "PASS":
             # R31 12-09, a rule not a list: a column without a merged-deck + landing PASS says so (still counted at routed)
             r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + (WITHDRAWN_TEXT if deck.get(r.get("odb_sha256") or "") == "WITHDRAWN" else "merged deck not run")
+        r["gate_check"] = gate.get((r["die"], r["unit"]), "") if r["signed"] == "yes" else ""        # COORD R36 P5: a label, no count change
         r["slot_fit"] = slot.get((r["die"], r["unit"], r.get("odb_sha256") or ""), "")
         r["die_keepout"] = "; ".join(x for x in (keep.get((r["die"], r["unit"])), keep.get(r.get("odb_sha256") or "")) if x)   # COORD 12-09: marks add, never replace
         if r["basis"] == "SIGNOFF" and k in ver:
@@ -276,6 +290,9 @@ def summary_lines(rows):
     return ("SIGNED, NO MARK: %d of %d signed carry no mark (%d carry one: layout, re-check, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, or equivalence unproven / not equivalent)\n" % (
                 len(sg) - len(marked), len(sg), len(marked))
             + "CLEAN ROUTED, NO MARK: %d of %d routed carry no mark\n" % (cc[0], cc[1])
+            + "COLUMNS COUNTED AT ROUTED WITH NO VALID DECK: %d (merged deck not run, PRL not loaded, or result withdrawn)\n" % no_valid_deck_count(rows)
+            + "GATE UNVERIFIABLE (signed, internal-hold gate evidence unreadable; label only, no count change): %d of %d signed (%s)\n" % (
+                gate_unverifiable(rows)[0], gate_unverifiable(rows)[1], ", ".join("%s %d" % kv for kv in sorted(gate_unverifiable(rows)[2].items())))
             + "OLD-STACK UNITS (all): %s\n" % (", ".join("%s/%s" % (r["die"], r["unit"]) for r in olds) or "none")
             + "ROUTER DRC > 0 (counted at routed, not routed+DRC; column router_drc; owner = repairing lane): %d (%s)\n" % (
                 len(rdrc), ", ".join("%s/%s %s [%s]" % (r["die"], r["unit"], rnum(r), r.get("owner") or "no owner") for r in rdrc)[:600] or "none")

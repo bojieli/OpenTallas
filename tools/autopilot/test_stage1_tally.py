@@ -213,3 +213,14 @@ def test_withdrawn_deck_rows_are_marked_not_pass(tmp_path):                     
     (tmp_path / "COLUMN-DECK-WITHDRAWN.tsv").write_text("%s\twrong core build\n%s\twrong core build\n" % (a, b))
     d = M.column_deck(tmp_path)
     assert d[a] == "WITHDRAWN" and d[b] == "OPEN"          # a PASS becomes WITHDRAWN; an OPEN hold is untouched
+
+
+def test_gate_label_and_no_valid_deck_counts():                                   # COORD R36 P2/P5
+    import tally_marks as M
+    rows = [dict(die="S81", unit="col_a", stage1="yes", signed="no", mdrc_recheck="merged deck not run", gate_check=""),
+            dict(die="S81", unit="col_b", stage1="yes", signed="no", mdrc_recheck="landing/deck result withdrawn: x", gate_check=""),
+            dict(die="QC", unit="u", stage1="yes", signed="yes", mdrc_recheck="", gate_check="unverifiable"),
+            dict(die="QC", unit="v", stage1="yes", signed="yes", mdrc_recheck="", gate_check="")]
+    assert M.no_valid_deck_count(rows) == 2
+    n, tot, per = M.gate_unverifiable(rows)
+    assert (n, tot, dict(per)) == (1, 2, {"QC": 1})
