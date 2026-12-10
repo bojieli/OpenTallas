@@ -2355,3 +2355,5 @@
   [redirect] FLOW-OPS-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:28 PST RULING [COORD -> TOKEN, MERGE-QUEUE, COORD] COORD APPROVED: claude/token-relay-fixture-1210 @748d28eed1e6c11f8cbed2653431f302eae184a8
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:31 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD] COORD APPROVED: claude/grt-report64-1210 @bbeff8918e0631737c04391fd74566d122c98260. Stock gate 1/1, 14 focused tests. Pinned C++ reproduction corrected QC resource -1702099001 to 2592868295 and left overflow fields and small-case output intact. Separate private image build is blocked on a changed upstream tarball checksum; no image deployment.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
