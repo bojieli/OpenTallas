@@ -632,8 +632,15 @@ def main(argv=None):
                 print("OT_LIMIT", v)
             return finish(4, "REFUSED by limits: " + "; ".join(viol))
         link_readonly(routed, out / "in" / "6_final.odb")           # mounted read-only: the routed DB itself is never opened for writing
-        if custom is not None and (base / "6_final.spef").is_file():     # the sign-off times a routed base with its own SPEF: the custom insert (setup repair) needs the same parasitics
-            link_readonly(base / "6_final.spef", out / "in" / "6_final.spef")
+        if custom is not None:
+            # the sign-off times a routed base with its own SPEF: the custom insert (setup repair) needs the same parasitics.  A base written by an ECO has
+            # no 6_final.spef: the SPEF its sign-off extracted (so1/tt/rcx.spef, the sign-off OF this database) is the same extraction (R37 T1: the setup step
+            # failed the same way on 3 units, S2S_FRAME_UNRELIABLE, gap spread 176 ps, because the session extracted by itself)
+            for cand in (base / "6_final.spef", so1 / "tt" / "rcx.spef"):
+                if cand.is_file():
+                    link_readonly(cand, out / "in" / "6_final.spef")
+                    res["spef_for_insert"] = str(cand)
+                    break
         shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
         (out / "ins" / "drv.tcl").write_text(custom_drv_tcl(custom.name) if custom is not None else drv_tcl(a.slot_radius_um))
         if custom is not None:
