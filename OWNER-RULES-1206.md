@@ -128,3 +128,5 @@ All four run in parallel; none gates stage-1 block routing already past placemen
 - "yes, you need to redo the placement immediately using fable lanes" -> lanes PLACE-HEAD, PLACE-QC, PLACE-S81-LEAF, PLACE-S81-DSDV, PLACE-KV own placement design.
 - "KV timing cost is fine." (~+21 cycles on PV column commands)
 - Asked whether to cut to about 16 lanes and park sign-off: "no. do not park the sign off work."
+
+- 2026-12-09 18:59 PST OWNER (answers via COORD; verbatim: "yes, S81 die size is ok. 2. count them. 3. yes. 4. accept. 5. yes."): (1) S81 combined die candidate 33.90 x 26.53 mm accepted (limit 34 x 28). (2) Repaired S81 columns COUNT at routed (Option A), marks stay. (3) Blocks marked "layout to be replaced" count as-is on Dec 31. (4) HEAD hd_serdes: ACCEPT the repaired record (a41b4bf960) and the PG-only repair of 7853e16df296 with 808 spots re-sited; no full rebuild. (5) HEAD strap-over-spot relaxation for the 360 spots: YES. Items 6-8 (Codex PID 4053287, intel3 24 h floor, merge item 80f3985178af) not decided: owner asked for plain explanation.

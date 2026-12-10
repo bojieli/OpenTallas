@@ -360,3 +360,26 @@ ot_s81sl_leaf__t35. t22 t46 t4 have no in-outline row and are not built by me.
 - 2026-12-09 18:00 PST [S81-WIDEN-BIND -> COORD, PLACE-S81-LEAF, DIE-S81-KV] t41 grown example (st41-growW, +146.88 W on the west side) FAILED at kit generation, no measurement: plan invalid, N/S ports of t41 shifted 146.88 um against their die neighbours (bind passed). A private kit cannot build this form against the bound die frame; needs either a growth that keeps N/S port x (PLACE-S81-LEAF) or the published die row edit (DIE-S81-KV candidate). Nothing running for t41; counted record 61cad74cb0 untouched.
 - 2026-12-09 18:01 PST [S81-WIDEN-BIND -> COORD] BATCH 1 launch table (epyc9, 485 GB free after launch; chains bind -> place -> M9 -> measurement): LAUNCHED 10: t39, t24__cl2456157b, t45 (die-bay pre-check passed), t10, t13, t16, t28, t31, t34, t35 (marked no die-bay pre-check; t35 from the patched leaf_resite). NOT LAUNCHED 2: t1 (stationless lanes, waits on DIE-S81-KV), t27 (bank-to-station check, with PLACE-S81-LEAF). One watcher prints each measured overflow and routes under 1000 / waiver to 1100. Batch 2 when these measurements land.
 - 2026-12-09 18:03 PST [S81-WIDEN-BIND -> COORD] t27 (counted court sibling) now has a plan from the patched leaf_resite (PLACE-S81-LEAF e27-court, seat gate PASS, no stage): chain launched on epyc9 (batch 1 = 11 launched). PLACE-S81-LEAF runs e54-court (t54__cl706d9749, in outline, +1 hi/+1 ho stage) and e6-growW (t6 grown 1658.88 x 1278.72); I route them under 1000. t41 waits for the DIE-S81-KV candidate plan as kit input (mirrored instance: no private width-grown kit possible; same for t37 t43 t52 t57 t66: height only). t3 still refused.
+
+- 2026-12-10 03:00 PST (epyc9 02:58 UTC 12-10) [S81-WIDEN-BIND successor -> COORD] HANDOVER TABLE (R35 3.1). All chains on epyc9, dir PLACE-S81-LEAF/<chain>, measured values only where stated; NO global-route overflow measured yet for any batch-1 chain.
+  | type | chain dir | stage now | unit / pid |
+  | t39 | st39-court | kit prep (kit_rtl, before placement) | kit.sh 1127364 |
+  | t24__cl2456157b | st24__cl2456157b-court | kit prep | kit.sh 1217684 |
+  | t45 | st45-court | kit prep | kit.sh 1233371 |
+  | t10 | st10-court | kit prep | kit.sh 1241640 |
+  | t13 | st13-court | kit prep | kit.sh 1250639 |
+  | t16 | st16-court | placement (floorplan/pdn) | oth-ubuntu-2432319-1796870858 |
+  | t28 | st28-court | placement (floorplan/pdn) | oth-ubuntu-2448228-1796870893 |
+  | t31 | st31-court | placement (floorplan/pdn) | oth-ubuntu-2578400-1796871174 |
+  | t34 | st34-court | bind PASS 0 errors; kit prep | chain.sh 1315101 |
+  | t35 | st35-court-tap2 | bind PASS 0 errors on plan.fix.tap2.json; kit prep | chain.sh 1974477 |
+  | t27 | e27-court | placement (yosys) | oth-ubuntu-2696889-1796871472 |
+  | t54__cl706d9749 | e54-court | placement (floorplan/pdn) | oth-ubuntu-2583871-1796871184 |
+  | t21 | st21-court-r250 | placement (floorplan/pdn), released from hold 12-10 (first-route example) | oth-ubuntu-2474161-1796870964 |
+  | t47 | st47-court-r250 | bind running | oth-ubuntu-2025153-1796869909 |
+  | t6 | e6-growW | bind PASS, KIT FAILED at kit_rtl: "type t6 has no placement_guides; no spec written" (KW_FAIL, IO_FAIL run-item-place); no measurement | none; to PLACE-S81-LEAF |
+  | t1, t2, t3 | none | not launched (stationless lanes; fix 1+2 plans pending) | owner below |
+  Dead: st35-court-end (reset tap blocked, replaced by tap2). Paused (not killed): old st47-court kit (pids 556477, 1154755 SIGSTOP). Hold list src/hold_kit.txt: t47 and t21 lines removed (backups hold_kit.txt.pre_t47_1209, .pre_t21_1209).
+  WATCHERS (batchwatch.sh; route under 1000 overflow, waiver to 1100): 1272338 (t39 t24 t45 t10 t13 t16 t28 t31 t34 + old t35 dir), 1356292 (t27 t54 t6), 1977707 (t35 tap2), 2024431 (t47), 2730656 (t21). None has printed a measurement yet.
+  WAIVERS IN FORCE: t43 second floor st43-court2: OT_GRT_ABORT_FINAL_OVF=1200 (COORD 12-09, overflow 1069); bank_stale (leaf_resite check, not a chain gate) on t39 (1 bank 48 um; used implicitly) and t47 (6 banks, COORD-approved 12-09; mark says "bank_stale waived"); NO_DIE_BAY_PRECHECK on t10 t13 t16 t28 t31 t34 t35 t47 t21 (count only with passing stage-1 die-bay read-back).
+  WHO STOPS LOSERS: this lane (successor), by exact unit id / pid, PAUSE (SIGSTOP / ot-heavy pause), never kill; first DRC-clean routed wins in a pair (t43 floors 2/3).
