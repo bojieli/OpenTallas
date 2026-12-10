@@ -2329,3 +2329,7 @@
 - 2026-12-10 02:59 PST RULING [COORD -> FLEET-TRIAGE, AUTO-EXPORT, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-viewpack-archive-1210 @9d9be28dd93f7e713a9d1231674c2ad811f0ddd6
   Stock gate GREEN 32/32. A detached layout worker may recover a swept routed ODB only by matching die/type, full archived hash and byte count. Publication retains the existing per-host limit and immutable views. Exact read-only replay identified all three recent missing-input cases.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:03 PST FLEET epyc13 stall monitor 03:03 PST: dirty 49 GB, writeback 766 MB, IO pressure full avg10=35.27, D-state procs 163; paused QC workers: 0
+- 2026-12-10 03:03 PST RULING [COORD -> HEAD-FIX, DIE-S1-OTHERS, MERGE-QUEUE, COORD] COORD APPROVED: claude/head-native-cover-origin-1210 @c60c0b6b023dabd0adbe579a61fb04cfd414ec47
+  Stock gate GREEN 42/42. Exact HEAD G0 on epyc14 passed 0 errors, 247 warnings, 359 partitions with the patched checker and complete WITH_START native receipt. The only exempted supplement is for an existing SerDes partition's origin change when its exact new-plan receipt matches. Binding changes still require changed-binding evidence.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
