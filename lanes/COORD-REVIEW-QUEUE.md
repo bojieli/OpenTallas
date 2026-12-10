@@ -115916,3 +115916,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-10 03:25 PST RESULT [AUTO-CLOSE stage2_queue, loved-redfish] dp_sle_fe_v2: first sign-off has no tt/ep_tt.tsv (Error: session.tcl, 96 ORD-0054): /srv/opentallas-scratch2/claude/SIGN-QC-HEAD/sle-fe-v2-three-pads-1210/kit/s2close/so0 | timed from fresh (no record of this database) | first null | final null | steps:  (/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/sle-fe-v2-three-pads-1210/kit/s2close/S2CLOSE.json)
