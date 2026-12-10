@@ -7376,7 +7376,9 @@ def sync_die_inputs(AP, cfg, run=None):
             _lnk = gate_tree_link(d, paths)
             if _lnk:
                 _gl, _tgt = _lnk
-                _lcmd = f"test -d {shlex.quote(_tgt)} && test ! -e {shlex.quote(_gl)} && ln -s {shlex.quote(_tgt)} {shlex.quote(_gl)}; test -e {shlex.quote(_gl)}"
+                # Only a link this pass creates invalidates cached bind probes.
+                _lcmd = (f"test -d {shlex.quote(_tgt)} && test ! -e {shlex.quote(_gl)} && "
+                         f"test ! -L {shlex.quote(_gl)} && ln -sT {shlex.quote(_tgt)} {shlex.quote(_gl)}")
                 try:
                     _lrc = run(ssh + [h, _lcmd])
                 except Exception as e:

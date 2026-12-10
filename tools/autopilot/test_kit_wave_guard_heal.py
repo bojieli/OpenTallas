@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """PROBE-ONE-1116 / SRC-HEAL-1116 / BINDFETCH-1116 (COORD 11-16)."""
 import re
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -123,9 +125,26 @@ class GateTreeLink(unittest.TestCase):
         c = self.cfg([self.GATE + "/tree/rtl/a.sv", self.GATE + "/tree/rtl/b.sv"])
         done = KW.sync_die_inputs(FakeAP(), c, run=lambda argv, inp=None: calls.append(argv[-1]) or 0)
         self.assertEqual(len(calls), 1, calls)                                   # one ln, no tar copy
-        self.assertIn("ln -s " + self.SRC + " " + self.GATE + "/tree", calls[0])
+        self.assertIn("ln -sT " + self.SRC + " " + self.GATE + "/tree", calls[0])
         self.assertIn("test ! -e", calls[0])                                     # never replaces an existing tree
         self.assertEqual(done, [("epyc9", "qwen_kvsys", 0, "epyc9")])
+
+    def test_existing_gate_tree_does_not_report_input_repair(self):
+        c = self.cfg([self.GATE + "/tree/rtl/a.sv"])
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source, gate = root / "source", root / "gate"
+            source.mkdir()
+            gate.mkdir()
+
+            def run(argv, inp=None):
+                cmd = argv[-1].replace(self.SRC, str(source)).replace(self.GATE, str(gate))
+                return subprocess.run(["sh", "-c", cmd], check=False).returncode
+
+            first_pass = KW.sync_die_inputs(FakeAP(), c, run=run)
+            self.assertEqual(first_pass, [("epyc9", "qwen_kvsys", 0, "epyc9")])
+            self.assertEqual(KW.sync_die_inputs(FakeAP(), c, run=run), [])
+            self.assertEqual((gate / "tree").resolve(), source)
 
     def test_other_missing_files_still_copy(self):
         calls = []
