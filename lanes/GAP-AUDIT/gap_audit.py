@@ -241,7 +241,7 @@ def main():
             cls = "NEVER-STARTED-" + (t.get("blocker") or "unknown")[:60]; first = "no process, no queue client, no kit dir; scheduler: %s %s; tally blocker %s" % (wstat, wreason, t.get("blocker"))
         ll = [l for l, _ in lanes.most_common() if l]
         # COORD R37 O2 12-10: lanes with no live agent hand their units to the live lane that took the area over
-        LANE_REMAP = {"KV-PV": "KV-PVPC", "KV-PC": "KV-PVPC", "KV-DISPATCH": "PLACE-KV", "S81-DSDV": "PLACE-S81-SVC", "S81-LEAF-ERR": "PLACE-S81-LEAF"}
+        LANE_REMAP = {"KV-PV": "KV-PVPC", "KV-PC": "KV-PVPC", "KV-DISPATCH": "PLACE-KV", "S81-DSDV": "PLACE-S81-SVC", "S81-LEAF-ERR": "PLACE-S81-LEAF", "FLEET-TRIAGE": "FLEET"}
         ll = [LANE_REMAP.get(l, l) if l not in live and LANE_REMAP.get(l, l) in live else l for l in ll]
         live_owner = next((l for l in ll if l in live), "") or (t.get("owner") if t.get("owner") in live else "")
         pv = prev.get(u, {})
