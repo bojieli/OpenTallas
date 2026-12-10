@@ -259,3 +259,16 @@ def test_pinned_landing_open_rows_are_provisional_marks_not_holds(tmp_path):    
         "%s\tFAIL\tMDRC-CORES 12-09 FULL-PINNED landing only (pv33333333)\n"
         "%s\tOPEN\tMDRC-CORES 12-09 full merged deck (pv387d6579, original db)\n" % (a, b, c, d))
     assert T.column_deck_failed(tmp_path) == {b, c, d}
+
+
+def test_marks_to_clear_rows_exclude_pending_and_rank_head_qc_first():                # OWNER 12-10
+    import tally_marks as M
+    rows = [dict(die="KV", unit="k", stage1="yes", signed="yes", equivalence="PENDING", router_drc="router DRC 3", owner="o1"),
+            dict(die="HEAD", unit="h", stage1="yes", signed="no", equivalence="PENDING", layout_replace="x", owner="o2"),
+            dict(die="QC", unit="q", stage1="yes", signed="yes", equivalence="NOT-EQUIVALENT", owner="o3"),
+            dict(die="S81", unit="p", stage1="yes", signed="no", equivalence="PENDING", owner="o4")]
+    text, summ, cnt = M.marks_to_clear(rows)
+    lines = text.strip().split("\n")[1:]
+    assert [l.split("\t")[0] for l in lines] == ["HEAD", "QC", "KV"] and "PENDING" not in text
+    assert cnt[("HEAD", "layout-to-replace")] == 1 and cnt[("QC", "not-equivalent")] == 1 and cnt[("KV", "router-DRC>0")] == 1
+    assert M.clean_pending_marked(rows)[0] == 0 and M.clean_counts(rows)[0] == 1

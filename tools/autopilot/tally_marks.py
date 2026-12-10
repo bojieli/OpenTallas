@@ -59,6 +59,94 @@ def no_valid_deck_count(rows):
                and any(k in (r.get("mdrc_recheck") or "") for k in ("merged deck not run", "PRL table not loaded", "withdrawn")))
 
 
+# OWNER 12-10 (verbatim): "equivalence pending is not problem. other marks should be fixed and rerouted".  PENDING is never a mark; NOT-EQUIVALENT is a
+# defect and "equivalence unproven" (some points undecided) is its own mark.  MARKS-TO-CLEAR: one row per (counted unit, mark class).
+CLASS_FIX = {   # class: (fix route, blocking item)
+    "layout-to-replace": ("re-route", "replacement layout of the block (owner of the type)"),
+    "merged-deck-not-run": ("check-only", "merged-deck run on the counted database (MDRC-CORES)"),
+    "PRL": ("re-route", "PRL table loaded in the route (COL-CREDIT / column family)"),
+    "landing-withdrawn": ("check-only", "MDRC-CORES pinned rerun (wrong core build withdrawn)"),
+    "open-pins-cfg7_seq": ("ECO", "view/counted-core mismatch: re-landing ECO or re-route; open-pin numbers under reconciliation (MDRC-CORES, COL-CREDIT)"),
+    "repair-controls-unproven": ("check-only", "controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv"),
+    "router-DRC>0": ("ECO", "route-step or fresh check_drc violations to repair"),
+    "slot-fit": ("re-route", "outline / slot fit of the counted database against the die plan"),
+    "keepout": ("ECO", "die keepout / clock-reset reservation conflict (die lane)"),
+    "old-stack": ("re-route", "built on the old metal stack: re-route on the 13-layer stack"),
+    "no-die-bay-readback": ("check-only", "a die-bay read-back of the database (kit die_bays.tsv)"),
+    "gate-unverifiable": ("re-sign-off", "internal-hold gate evidence readable from a record"),
+    "signed-source-unverified": ("re-sign-off", "counter source file gone or on a terminated host: re-sign-off from the archived database"),
+    "not-equivalent": ("re-route", "repair or retire (owner answer): rebuild from the die RTL"),
+    "equivalence-unproven": ("check-only", "undecided compare points: LEC re-run"),
+    "parameters-default": ("re-route", "rebuild with the die-bound leaf parameters"),
+    "die-obligation": ("ECO", "die-side obligation (ties, relay, receipts) owned by the die lane"),
+}
+DIE_RANK = {"HEAD": 0, "QC": 1, "S81": 2, "KV": 3}
+
+
+def mark_classes(r):
+    """-> [(class, current state text)] for every non-PENDING mark of one counted row"""
+    out = []
+    if r.get("layout_replace"):
+        out.append(("layout-to-replace", r["layout_replace"]))
+    m = r.get("mdrc_recheck") or ""
+    for part in [x.strip() for x in m.split(";") if x.strip()]:
+        low = part.lower()
+        cls = ("landing-withdrawn" if "withdrawn" in low else "merged-deck-not-run" if low.startswith("merged deck not run")
+               else "PRL" if low.startswith("prl table") else "repair-controls-unproven" if low.startswith("clock-repair record") else "merged-deck-not-run")
+        out.append((cls, part))
+    if r.get("open_pins"):
+        out.append(("open-pins-cfg7_seq", r["open_pins"]))
+    if r.get("router_drc"):
+        out.append(("router-DRC>0", r["router_drc"]))
+    if r.get("slot_fit"):
+        out.append(("slot-fit", r["slot_fit"]))
+    if r.get("die_keepout"):
+        out.append(("keepout", r["die_keepout"]))
+    if r.get("old_stack"):
+        out.append(("old-stack", "built on the old metal stack"))
+    if r.get("no_readback"):
+        out.append(("no-die-bay-readback", r["no_readback"]))
+    if r.get("gate_check"):
+        out.append(("gate-unverifiable", r["gate_check"]))
+    ob = r.get("die_obligation") or ""
+    if "counter source unverified" in ob:
+        out.append(("signed-source-unverified", ob))
+    elif ob:
+        out.append(("die-obligation", ob))
+    if r.get("param_default"):
+        out.append(("parameters-default", r["param_default"]))
+    if r.get("equivalence") == "NOT-EQUIVALENT":
+        out.append(("not-equivalent", "equivalence verdict NOT-EQUIVALENT"))
+    elif r.get("equivalence") == "UNPROVEN":
+        out.append(("equivalence-unproven", "equivalence unproven, some points undecided"))
+    return out
+
+
+def marks_to_clear(rows):
+    """-> (TSV text of lanes/MARKS-TO-CLEAR.tsv, TSV text of the summary by die and class)"""
+    one = [r for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE]
+    body = []
+    for r in sorted(one, key=lambda x: (DIE_RANK.get(x["die"], 9), x["unit"])):
+        for cls, state in mark_classes(r):
+            route, block = CLASS_FIX[cls]
+            body.append((DIE_RANK.get(r["die"], 9), cls, "\t".join([r["die"], r["unit"], cls, state.replace("\t", " ")[:200], r.get("owner") or "-", route, block, "signed" if r["signed"] == "yes" else "routed"])))
+    body.sort(key=lambda x: (x[0], x[1]))
+    head = "die\tunit\tclass\tcurrent_state\towner_lane\tfix_route\tblocking_item\tcounted_as\n"
+    cnt = Counter()
+    for _, cls, line in body:
+        cnt[(line.split("\t")[0], cls)] += 1
+    summ = "die\tclass\tunits\tfix_route\n" + "".join("%s\t%s\t%d\t%s\n" % (d, c, n, CLASS_FIX[c][0]) for (d, c), n in sorted(cnt.items(), key=lambda kv: (DIE_RANK.get(kv[0][0], 9), -kv[1])))
+    return head + "".join(x[2] + "\n" for x in body), summ, cnt
+
+
+def clean_pending_marked(rows):
+    """the old basis, shown for one cycle: clean routed counting equivalence PENDING as a mark -> (clean, routed, unmarked signed, signed)"""
+    one = [r for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE]
+    sg = [r for r in one if r["signed"] == "yes"]
+    bad = lambda r: is_marked(r) or r.get("equivalence") == "PENDING"
+    return sum(not bad(r) for r in one), len(one), sum(not bad(r) for r in sg), len(sg)
+
+
 def alt_signed(rows):
     """COORD R36 (Codex): alternative signed totals, marks only: -> (signed, QC signed, signed if units with no alternative witness are withheld,
     its QC, signed if every unit whose counter source failed is withheld, its QC)"""
@@ -317,6 +405,7 @@ def summary_lines(rows):
     return ("SIGNED, NO MARK: %d of %d signed carry no mark (%d carry one: layout, re-check, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, or equivalence unproven / not equivalent)\n" % (
                 len(sg) - len(marked), len(sg), len(marked))
             + "CLEAN ROUTED, NO MARK: %d of %d routed carry no mark\n" % (cc[0], cc[1])
+            + "CLEAN ROUTED, NO MARK, OLD BASIS (equivalence PENDING counted as a mark; shown for one cycle, owner 12-10: pending is not a problem): %d of %d routed; UNMARKED SIGNED old basis: %d of %d\n" % clean_pending_marked(rows)
             + "COLUMNS COUNTED AT ROUTED WITH OPEN PINS (PROVISIONAL, count under reconciliation): %d of %d (open pins on cfg7_seq, MDRC-CORES pinned landing check; marks only)\n" % open_pins_count(rows)
             + "COLUMNS COUNTED AT ROUTED WITH NO VALID DECK: %d (merged deck not run, PRL not loaded, or result withdrawn)\n" % no_valid_deck_count(rows)
             + "GATE UNVERIFIABLE (signed, internal-hold gate evidence unreadable; label only, no count change): %d of %d signed (%s)\n" % (
