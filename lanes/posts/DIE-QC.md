@@ -143,3 +143,5 @@
 - 02:51 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 54, checked 54: PASS 35 FAIL 19
 
 - 02:56 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 55, checked 55: PASS 35 FAIL 20
+
+- 03:01 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 57, checked 57: PASS 37 FAIL 20
