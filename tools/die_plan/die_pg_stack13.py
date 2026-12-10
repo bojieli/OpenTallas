@@ -35,6 +35,14 @@ PAIR_VIAS = ("VIA78", "VIA89", "VIAM9_M10")      # two each, side by side
 ONE_VIAS = ("VIAM10_M11", "VIAM11_M12")          # one each: the 62 / 180 nm cuts do not fit twice in the pad
 CUT_PITCH_1213 = 700                             # M12-M13 cuts: 360 nm, spacing 340
 PG_PAD_SPACING = 62                              # M10/M11 min space (stack13)
+PG_LOWER_SPACING = 120                           # M8/M9.S.6 for the 200 nm pad sides
+PG_LOWER_TRIM = PG_LOWER_SPACING - PG_PAD_SPACING
+M11_TOP_LANDING_HALF_HEIGHT = 110                # VIAM11_M12's M11 enclosure
+
+
+def lower_pad_width(width):
+    return width if width == PAD_W else width - PG_LOWER_TRIM
+
 M12_LANDING_HALF = 180                           # VIAM11_M12's M12 landing half height
 MIN_PAD_WIDTH = 180                              # VIAM11_M12's M11 landing width
 M7_PAIR_MIN_WIDTH = 172                          # VIA78 pair +/-70 with M7-side enclosure +/-16
@@ -67,18 +75,30 @@ class PgPadReservations:
         self.bins = collections.defaultdict(list)
         self.x_bucket = PAD_W + PG_PAD_SPACING
 
-    def add(self, net, x, lo, hi, width=PAD_W):
+    def add(self, net, x, lo, hi, width=PAD_W, pad_y=None):
+        if pad_y is None:
+            pad_y = (lo + hi) // 2
         for y_bucket in range(lo // ROW, hi // ROW + 1):
-            self.bins[x // self.x_bucket, y_bucket].append((net, x, lo, hi, width))
+            self.bins[x // self.x_bucket, y_bucket].append((net, x, lo, hi, width, pad_y))
 
-    def opposite_y(self, net, x, lo, hi, width=PAD_W):
+    def opposite_y(self, net, x, lo, hi, width=PAD_W, upper_only=False):
         span = set()
-        for x_bucket in range((x - self.x_bucket) // self.x_bucket, (x + self.x_bucket) // self.x_bucket + 1):
-            for y_bucket in range((lo - PG_PAD_SPACING) // ROW, (hi + PG_PAD_SPACING) // ROW + 1):
-                for owner, cx, a, b, other_width in self.bins.get((x_bucket, y_bucket), ()):
-                    gap = abs(cx - x) - (other_width + width) // 2
-                    if owner != net and gap < PG_PAD_SPACING and a - PG_PAD_SPACING < hi and b + PG_PAD_SPACING > lo:
+        search_dx = PAD_W + PG_LOWER_SPACING
+        for x_bucket in range((x - search_dx) // self.x_bucket, (x + search_dx) // self.x_bucket + 1):
+            for y_bucket in range((lo - PG_LOWER_SPACING) // ROW, (hi + PG_LOWER_SPACING) // ROW + 1):
+                for owner, cx, a, b, other_width, py in self.bins.get((x_bucket, y_bucket), ()):
+                    if owner == net:
+                        continue
+                    dx = abs(cx - x)
+                    gap = dx - (other_width + width) // 2
+                    if gap < PG_PAD_SPACING and a - PG_PAD_SPACING < hi and b + PG_PAD_SPACING > lo:
                         span.add((a - PG_PAD_SPACING, b + PG_PAD_SPACING))
+                    if upper_only or (width == other_width == PAD_W):
+                        continue
+                    lower_gap = dx - (lower_pad_width(width) + lower_pad_width(other_width)) // 2
+                    lower_margin = PAD_H // 2 + PG_LOWER_SPACING
+                    if lower_gap < PG_LOWER_SPACING and py - lower_margin < hi and py + lower_margin > lo:
+                        span.add((py - lower_margin, py + lower_margin))
         return span
 
 
@@ -177,7 +197,9 @@ def jog13(pin, net, rows, metal=(), blocked_y=(), domains=(), max_jog=MAX_JOG, u
             if domains:
                 n = net_at(k, n, x, yr, domains)
             a, b = min(yp, yr) - half, max(yp, yr) + half
-            pg_clear = not any(lo_ < b and hi_ > a for lo_, hi_ in forbidden)
+            upper_half = M11_TOP_LANDING_HALF_HEIGHT if width != PAD_W else half
+            pg_clear = reservations is None or not reservations.opposite_y(
+                net, x, min(yp, yr) - upper_half, max(yp, yr) + upper_half, width, upper_only=True)
             if n == net and pg_clear and not any(lo_ < b + 40 and hi_ > a - 40 for lo_, hi_ in upper_y):
                 return x, yp, yr
     return None
@@ -304,14 +326,16 @@ def build(env=os.environ):
                         if j:
                             x, yp, yr = j
                             for lay in PAD_LAYERS:
-                                box(name, lay, x - width // 2, yp - PAD_H // 2, x + width // 2, yp + PAD_H // 2)
+                                half_w = (lower_pad_width(width) if lay in ("M8", "M9") else width) // 2
+                                box(name, lay, x - half_w, yp - PAD_H // 2, x + half_w, yp + PAD_H // 2)
                             for v in PAIR_VIAS:
                                 for offset in via_offsets:
                                     via(name, v, x + offset, yp)
                             via(name, ONE_VIAS[0], x, yp)
                             box(name, "M11", x - width // 2, min(yp, yr) - PAD_H // 2, x + width // 2, max(yp, yr) + PAD_H // 2)
                             via(name, ONE_VIAS[1], x, yr)
-                            reservations.add(name, x, min(yp, yr) - PAD_H // 2, max(yp, yr) + PAD_H // 2, width)
+                            radius = M11_TOP_LANDING_HALF_HEIGHT if width != PAD_W else PAD_H // 2
+                            reservations.add(name, x, min(yp, yr) - radius, max(yp, yr) + radius, width, pad_y=yp)
                             stats["jogged"] += 1
                             stats["stacks"] += 1
                             got = [(x, yp)]
@@ -327,13 +351,15 @@ def build(env=os.environ):
                         thin_got = thin(got, K)
                     for x, y in thin_got:
                         for lay in PAD_LAYERS:
-                            box(name, lay, x - width // 2, y - PAD_H // 2, x + width // 2, y + PAD_H // 2)
+                            half_w = (lower_pad_width(width) if lay in ("M8", "M9") else width) // 2
+                            box(name, lay, x - half_w, y - PAD_H // 2, x + half_w, y + PAD_H // 2)
                         for v in PAIR_VIAS:
                             for offset in via_offsets:
                                 via(name, v, x + offset, y)
                         for v in ONE_VIAS:
                             via(name, v, x, y)
-                        reservations.add(name, x, y - PAD_H // 2, y + PAD_H // 2, width)
+                        radius = M11_TOP_LANDING_HALF_HEIGHT if width != PAD_W else PAD_H // 2
+                        reservations.add(name, x, y - radius, y + radius, width)
                         stats["stacks"] += 1
         if listed:
             stats["pin_rects_listed"] += stats["pin_rects"] - rects_before

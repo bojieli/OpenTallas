@@ -83,3 +83,15 @@ def test_exact_t33_19_narrows_the_opposing_pair_without_moving_pin_centers():
         assert pin[0] + 16 <= x <= pin[2] - 16 and pin[1] + 100 <= yp <= pin[3] - 100
         assert not seats.opposite_y(net, x, min(yp, yr) - 100, max(yp, yr) + 100, width)
         seats.add(net, x, min(yp, yr) - 100, max(yp, yr) + 100, width)
+        seats.add(net, x, min(yp, yr) - 100, max(yp, yr) + 100, width)
+
+
+def test_narrow_contacts_clear_the_lower_deck_and_keep_the_upper_via_landing():
+    top = 208
+    lower = PG.lower_pad_width(top)
+    assert lower == 150 and 270 - lower == PG.PG_LOWER_SPACING
+    assert top >= PG.MIN_PAD_WIDTH and 270 - top == PG.PG_PAD_SPACING
+    occupancy = PG.PgPadReservations()
+    occupancy.add("VSS", 1000, 9900, 10100, top)
+    assert not occupancy.opposite_y("VDD", 1270, 9900, 10100, top)
+    assert occupancy.opposite_y("VDD", 1269, 9900, 10100, top)
