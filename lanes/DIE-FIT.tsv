@@ -34,7 +34,7 @@ S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	yes	no	c8999ad6dc2b	FITS	0	0	0	plan
 S81	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	yes	no	d1dadd477f21	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	yes	no	465e57d4e49f	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r0_p5__t1__pv35382794	yes	no	3ac4e60d61f7	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
-S81	col_h9_r0_p5__t1__pv8995e794	yes	no	175d93fc3a2c	NOT-CHECKED				no pin dump of this database (not in archive or dump failed)
+S81	col_h9_r0_p5__t1__pv8995e794	yes	no	175d93fc3a2c	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r0_p5__t1__pvc6e5797f	yes	no	1ae3ac64656b	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r0_p5__t1__pvee6f8140	yes	no	b630bf4472fb	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r0_p5__t1__pvf731e6ec	yes	no	565df11e90d5	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
@@ -69,23 +69,23 @@ S81	col_h9_r1__t1__clf32cde8d__pv48cfde67	yes	no	70b1e85a41de	FITS	0	0	0	plan po
 S81	col_h9_r1__t1__clf32cde8d__pv63f488e9	yes	no	4e1ccc2d0987	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r1__t1__clf32cde8d__pvd9381c1d	yes	no	2ee381d808e0	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	yes	no	33d5ba38f1d8	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
-S81	col_h9_r2__t1__cl774acf45__pvea45273b	yes	no	e154bb54a943	NOT-CHECKED				no pin dump of this database (not in archive or dump failed)
+S81	col_h9_r2__t1__cl774acf45__pvea45273b	yes	no	e154bb54a943	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	yes	no	c87464933e3e	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__cl87f3ff59	yes	no	0ccb02c41f4a	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	yes	no	90516563fd89	PIN-MOVED	0	0	6	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	yes	no	f571df9e53e4	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	yes	no	9b90bf36c14f	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
-S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	yes	no	bfd780f15298	NOT-CHECKED				no pin dump of this database (not in archive or dump failed)
+S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	yes	no	bfd780f15298	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	yes	no	9aa57e497dcb	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clce45cab5__pv09b9967e	yes	no	9322fba901f6	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
-S81	col_h9_r2__t1__clce45cab5__pv1aac64f0	yes	no	773619d12e18	NOT-CHECKED				no pin dump of this database (not in archive or dump failed)
-S81	col_h9_r2__t1__clce45cab5__pv22267ca0	yes	no	d8dda1a86f76	NOT-CHECKED				no pin dump of this database (not in archive or dump failed)
+S81	col_h9_r2__t1__clce45cab5__pv1aac64f0	yes	no	773619d12e18	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
+S81	col_h9_r2__t1__clce45cab5__pv22267ca0	yes	no	d8dda1a86f76	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clce45cab5__pv31e47bd5	yes	no	ce318e14f2ae	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clce45cab5__pv6827937d	yes	no	0741305f98c1	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clce45cab5__pv9a22736e	yes	no	769ccd207105	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clce45cab5__pvb3258867	yes	no	6591813687d6	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	col_h9_r2__t1__clce45cab5__pvd2454d1a	yes	no	67955cacb5ba	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
-S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	yes	no	8d4bc140a872	NOT-CHECKED				no pin dump of this database (not in archive or dump failed)
+S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	yes	no	8d4bc140a872	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	dsdv_bk_g	yes	yes	449a377934ec	FITS	0	0	0	
 S81	dsdv_bksel_c	yes	yes	11f32154a370	FITS	0	0	0	
 S81	dsdv_bksel_q	yes	yes	ac34039bf1b1	FITS	0	0	0	
@@ -184,7 +184,7 @@ S81	ot_s81sl_leaf__t40__cl86ea32b3__sid5S	yes	no	01df04bc7dc5	FITS	0	0	0	plan po
 S81	ot_s81sl_leaf__t40__clf8bbdae1	yes	no	e6e483c24663	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t41	yes	no	61cad74cb0a7	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t42	yes	no	8a54ca49a9ce	FITS	0	0	0	
-S81	ot_s81sl_leaf__t44__clf6cf8492	yes	no	338fb7f8ba8d	NOT-CHECKED				no plan ports
+S81	ot_s81sl_leaf__t44__clf6cf8492	yes	no		OUTLINE	6277	33	91	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t45	yes	no	883264caf1d6	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t50	yes	no	28c0e445c4c3	FITS	0	0	0	
 S81	ot_s81sl_leaf__t51	yes	no	f1deca607355	FITS	0	0	0	pin dump 12-10 (P10)
@@ -198,7 +198,7 @@ S81	ot_s81sl_leaf__t59	yes	no	ac960ddeb9c2	NOT-CHECKED layout not read	0	0	0
 S81	ot_s81sl_leaf__t60	yes	no	8eec5d259a61	STRAP-OR-TAP-POSITION	0	0	0	clk_t4[0],clk_t5[0],clk_t7[0],clk_t9[0] strap/tap-moved 121
 S81	ot_s81sl_leaf__t65	yes	no	e73768c23e5d	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
 S81	ot_s81sl_leaf__t68	yes	no	a203536e1eda	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
-S81	ot_s81sl_leaf__t70	yes	no	b5e9e244b33a	NOT-CHECKED				no pin dump of this database (not in archive or dump failed)
+S81	ot_s81sl_leaf__t70	yes	no	b5e9e244b33a	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t71	yes	no	4fe7675d95f6	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t73	yes	no	5ea954cdeb75	FITS	0	0	0	plan ports from pin_sites.type_pins (plan_s81_trim_die) vs pin dump, 12-10
 S81	ot_s81sl_leaf__t74	yes	no	08a2d5729337	FITS	0	0	0	
