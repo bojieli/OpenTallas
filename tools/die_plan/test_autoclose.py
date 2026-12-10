@@ -514,6 +514,41 @@ def _pair_graph():
     nq = dict(id=max(n['id'] for n in after['nets']) + 1, name='invq', drv=[inv['id'], 'Y'], sinks=fq['sinks']); fq['sinks'] = [[inv['id'], 'A', 'data']]; after['nets'].append(nq)
     return g, after, ac.merge(None, eco), fl, inv
 
+def test_resumed_register_layer_keeps_previous_names_and_certifies_the_new_layer(tmp_path, monkeypatch):
+    fresh, before, _, old_flop, _ = _pair_graph()
+    assert ac.resumed_state(fresh) is None
+    # A retained clock repeater net can occupy a higher namespace than the flops.
+    before['nets'].append({'id': 1000, 'name': 'acl_ck_r_3_0_1_n', 'drv': None, 'sinks': []})
+    graph = tmp_path / 'graph.json'
+    paths = tmp_path / 'paths.json'
+    state = tmp_path / 'state.json'
+    plan = tmp_path / 'eco.json'
+    ac.dump_json(before, graph)
+    ac.dump_json({}, paths)
+    net = next(n for n in before['nets'] if n['name'] == 'b2_o')
+    capture = next(n for n in before['nodes'] if n['name'] == 'f')
+
+    def solve(graph, paths, opts, budget, baseline, **kwargs):
+        assert baseline['iter'] == 3 and baseline['inserts'] == []
+        cut = dict(net=net['id'], name=net['name'], drv=net['drv'][0],
+                   t_sinks=[[capture['id'], 'D']], x=0, y=0, clk_like=capture['id'], clk_icg=None)
+        return dict(iter=baseline['iter'] + 1, cuts=[cut], lag={'o': 1}, core_port_lag={}, stats={})
+
+    monkeypatch.setattr(ac, 'solve', solve)
+    ac.main(['solve', str(graph), str(paths), '--state', str(state), '--out', str(plan)])
+    eco = ac.load_json(plan)
+    assert eco['iter'] == 4
+    baseline = ac.load_json(state)
+    assert baseline['iter'] == 3 and baseline['inserts'] == []
+    after = ac.apply_graph(before, eco)
+    new_state = ac.merge(baseline, eco)
+    assert [row['name'] for row in new_state['inserts']] == ['acl_4_0']
+    assert any(node == old_flop for node in after['nodes'])
+    assert ac.cert(before, after, new_state)[0]
+    next(node for node in after['nodes'] if node['name'] == old_flop['name'])['master'] = 'altered'
+    assert ac.cert(before, after, new_state)[1].startswith('FAIL master of acl_1_0')
+
+
 def test_p1_gated_clock_root_rigid():
     b = Bld(); clk = b.node('clk', 'in'); en = b.node('en', 'in'); gc = b.node('gclk', 'comb', fn='and', d=20, master='AND2')
     b.conn(clk, gc, 'A'); b.conn(en, gc, 'B'); f = b.node('f', 'seq'); b.conn(en, f, 'D'); b.conn(gc, f, 'CK', 'clk'); f2 = b.node('f2', 'seq'); b.conn(en, f2, 'D'); b.conn(clk, f2, 'CK', 'clk')
