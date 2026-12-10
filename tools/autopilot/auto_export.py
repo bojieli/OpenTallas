@@ -1393,9 +1393,14 @@ def finish(L, have):
     t0 = time.time()
     done = []
     rp = os.path.join(STATE, 'rtx_done.jsonl')
+    batch = rp + '.inflight'
+    with open(rp + '.lock', 'a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not os.path.isfile(batch) and os.path.isfile(rp):
+            os.rename(rp, batch)
     failed = False
-    if os.path.isfile(rp):
-        for line in open(rp):
+    if os.path.isfile(batch):
+        for line in open(batch):
             try:
                 d = json.loads(line)
             except ValueError:
@@ -1418,14 +1423,18 @@ def finish(L, have):
                 done.append(u)
             elif u and u.get('state') in ('agi', 'meta') and not d.get('ok'):
                 u['rtx_err'] = d.get('err')
-        if not failed:
-            os.replace(rp, rp + '.%d' % int(t0))
         for old in os.listdir(STATE):          # F9: rotated rtx_done files are already merged into the ledger above; keep 3 days
             if old.startswith('rtx_done.jsonl.') and old.rsplit('.', 1)[-1].isdigit() and t0 - int(old.rsplit('.', 1)[-1]) > 3 * 86400:
                 try:
                     os.unlink(os.path.join(STATE, old))
                 except OSError:
                     pass
+    save_ledger(L)
+    if os.path.isfile(batch) and not failed:
+        stamp = int(t0)
+        while os.path.exists(rp + '.%d' % stamp):
+            stamp += 1
+        os.rename(batch, rp + '.%d' % stamp)
     if done:
         for h in {u['host'] for u in done if u.get('spool')}:
             try:
@@ -1439,7 +1448,6 @@ def finish(L, have):
         post('\n'.join(lines))
         if queue_view_packs([u for u in done if not u.get('supersedes')]):   # SUPERSEDE-RECORD: same routed layout, the first export's pack stands.  5. the routed-layout pack of every new sign-off (EXPLORER-STORE-R1)
             start_view_packs()
-    save_ledger(L)
 
 
 # ---- 5. view pack (hub -> build host -> explorer store) ------------------------------------------------------------------
@@ -2188,15 +2196,19 @@ def substitute_signoff(u, k, part, host_source):
 # ---- 3. rtx-pull (rtx-pro) --------------------------------------------------------------------------------------------
 def send_receipts(hub, reports):
     """append the queued rtx-pro receipts to the hub's rtx_done.jsonl and empty the list (kept for the next call when the hub fails)"""
-    if not reports:
+    batch = list(reports)
+    if not batch:
         return
+    inbox = '.local/state/ot-auto-export/rtx_done.jsonl'
+    append = 'flock %s sh -c %s' % (shlex.quote(inbox + '.lock'), shlex.quote('cat >> ' + inbox))
     try:
-        subprocess.run(SSH + [hub, 'cat >> .local/state/ot-auto-export/rtx_done.jsonl'],
-                       input=''.join(json.dumps(x) + '\n' for x in reports), text=True, timeout=120, check=True)
+        subprocess.run(SSH + [hub, append], input=''.join(json.dumps(x) + '\n' for x in batch),
+                       text=True, timeout=120, check=True)
     except (OSError, subprocess.SubprocessError) as e:
         say('receipts deferred', e)
         return
-    del reports[:]
+    # Other workers append while SSH sends the snapshot.
+    del reports[:len(batch)]
 
 
 def rtx_pull(a):

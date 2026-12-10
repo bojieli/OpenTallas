@@ -102,3 +102,52 @@ def test_existing_small_first_copy_resumes_pending_bulk(tmp_path, monkeypatch):
     receipts = pull(tmp_path, monkeypatch, [u])
     assert receipts["resume"]["ok"]
     assert (dest / "6_final.odb").read_bytes() == b"database"
+
+
+def test_send_receipts_keeps_worker_arrivals_during_send(monkeypatch):
+    reports = [dict(key="first", ok=True)]
+    arrivals = dict(key="second", ok=True)
+
+    def ssh(cmd, *, input, **kw):
+        assert json.loads(input) == {"key": "first", "ok": True}
+        assert "rtx_done.jsonl.lock" in cmd[-1]
+        reports.append(arrivals)
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(AE.subprocess, "run", ssh)
+    AE.send_receipts("hub", reports)
+    assert reports == [arrivals]
+
+
+def test_finish_retries_its_batch_without_losing_arrivals(tmp_path, monkeypatch):
+    def entry(name):
+        return unit(name, {}) | dict(state="meta", signoff="/record", via="spool")
+
+    ledger = dict(units={name: entry(name) for name in ("first", "second")})
+    inbox = tmp_path / "rtx_done.jsonl"
+    inbox.write_text(json.dumps(dict(key="first", ok=True)) + "\n")
+    attempts = []
+
+    def append(row, odb_sha, record=None):
+        attempts.append(odb_sha)
+        if len(attempts) == 1:
+            # The producer has a fresh inbox while the previous batch is
+            # waiting on archive IO.
+            assert not inbox.exists()
+            inbox.write_text(json.dumps(dict(key="second", ok=True)) + "\n")
+            raise OSError("transient archive failure")
+        return True
+
+    for method in ("save_ledger", "post", "probe"):
+        monkeypatch.setattr(AE, method, lambda *a: None)
+    monkeypatch.setattr(AE, "STATE", str(tmp_path))
+    monkeypatch.setattr(AE, "append_agi_index", append)
+    monkeypatch.setattr(AE, "queue_view_packs", lambda *a: False)
+    AE.finish(ledger, set())
+    assert ledger["units"]["first"]["state"] == "meta"
+    AE.finish(ledger, set())
+    assert ledger["units"]["first"]["state"] == "done"
+    assert ledger["units"]["second"]["state"] == "meta"
+    assert inbox.exists()
+    AE.finish(ledger, set())
+    assert ledger["units"]["second"]["state"] == "done"
