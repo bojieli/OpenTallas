@@ -2360,3 +2360,5 @@
 - 2026-12-10 03:34 PST RULING [COORD -> FLEET-OPS-R, MERGE-QUEUE, COORD] COORD APPROVED: claude/git-mirror-mixed-fetch-1210 @3466a1d4a21c83b3936f4a87637afd42c9d515e3. Stock 4/4. Allow mixed successful lane fetch output with known non-fast-forward branch refusals. A concurrent main ref advance gets one real retry. Refusals stay visible and refs are kept.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:34 PST FLEET epyc13 stall monitor 03:34 PST: dirty 3 GB, writeback 304 MB, IO pressure full avg10=59.63, D-state procs 51; paused QC workers: 0
+- 2026-12-10 03:35 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD] COORD APPROVED: claude/openroad-slang-archive-digest-1210 @b10311ef6f421295ae54e4db169e8801d256aa27. Stock GREEN 1/1. Compared 560 archived files and symlinks against the exact Git object. The one difference is generated .git_archival.txt with matching commit/date. Both pinned digests accepted. Private Intel3 build admitted as 4179946 and compiling.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
