@@ -115402,3 +115402,4 @@ Unchecked by this review: MDRC-CORES, COUNT-ALARM; QC tile rate, pv2, rr22b, cha
 - 2026-12-10 01:03 PST DIED [AUTO-CLOSE] ot-push-main otpush-loved-redfish-1995474 on loved-redfish: rc=4 after 60 s, ended 09:03:25, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-10 01:05 PST HOST-DOWN epyc13 since 12-10 09:03 UTC: timeout
 - 2026-12-10 01:05 PST HOST-REPORT 2026-12-10 01:05 | tolera L58.39/112 units0 free784G | loved- L73.30/96 units47 free2635G | outgoi L192.67/96 units60 free1115G | renewe L178.14/96 units112 free2996G | civil- L189.85/96 units52 free2536G | mighty L65.40/96 units45 free3270G | exact- L172.84/96 units71 free811G | helped L146.49/112 units54 free1621G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
+- 2026-12-10 01:06 PST HOST-DOWN epyc13 since 12-10 09:03 UTC: timeout
