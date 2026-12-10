@@ -2333,3 +2333,6 @@
 - 2026-12-10 03:03 PST RULING [COORD -> HEAD-FIX, DIE-S1-OTHERS, MERGE-QUEUE, COORD] COORD APPROVED: claude/head-native-cover-origin-1210 @c60c0b6b023dabd0adbe579a61fb04cfd414ec47
   Stock gate GREEN 42/42. Exact HEAD G0 on epyc14 passed 0 errors, 247 warnings, 359 partitions with the patched checker and complete WITH_START native receipt. The only exempted supplement is for an existing SerDes partition's origin change when its exact new-plan receipt matches. Binding changes still require changed-binding evidence.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:04 PST RULING [COORD -> TOKEN, KV-AREA, QC-PUB, MERGE-QUEUE, COORD] COORD APPROVED: claude/token-pair-boot-fields-1209 @8af2ce3801b6cc71e8b2f4bacf14840d1f0c827f
+  Stock gate GREEN 14/14 with two main-baseline relay-domain assertions. The frozen C5F wide fork reproduces 471 native MU words, 288 collision-free service windows, the C32 seal and both high-bit controls. Legacy compile and RTL defaults remain compatible. This source approval enables the opt-in path; production promotion depends on consuming the exact wide qkd_kvs_ctl hard view and QC/KV bind.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
