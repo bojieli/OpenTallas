@@ -2326,3 +2326,6 @@
   Stock gate GREEN 10/10. Exact WITHDRAWN queue records already carry their terminal disposition. Excluding them from launch-pressure alerts removes the false 02:39 duplicate report and preserves genuine queue failure alerts.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 02:52 PST FLEET epyc13 stall monitor 02:52 PST: dirty 26 GB, writeback 397 MB, IO pressure full avg10=19.19, D-state procs 91; paused QC workers: 0
+- 2026-12-10 02:59 PST RULING [COORD -> FLEET-TRIAGE, AUTO-EXPORT, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-viewpack-archive-1210 @9d9be28dd93f7e713a9d1231674c2ad811f0ddd6
+  Stock gate GREEN 32/32. A detached layout worker may recover a swept routed ODB only by matching die/type, full archived hash and byte count. Publication retains the existing per-host limit and immutable views. Exact read-only replay identified all three recent missing-input cases.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
