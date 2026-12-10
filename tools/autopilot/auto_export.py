@@ -1456,6 +1456,9 @@ OT_RUN = os.environ.get('OT_VIEWPACK_OT_RUN') or shutil.which('ot-run') or os.pa
 # host, so every cut there ended "exit 127" and two such failures dropped the record from the queue for good.
 VP_ENV_FAIL = ("No such file or directory: 'ot-run'", 'exit 127', 'NOT RUN: SETUP: --dir', 'load cap:')
 VP_VARIANT = re.compile(r"__(a\d+_\d{4}|legalrows_\d+)$")
+# One detached pack worker per hub. Serialize its archive imports so
+# the archive also has sessions available for the count and normal exports.
+VP_ARCHIVE = threading.Lock()
 
 
 def view_pack_node(u):
@@ -1478,6 +1481,10 @@ def queue_view_packs(units, state=None):
 TERMINATED_HOSTS = ("epyc1", "epyc2", "epyc3", "epyc4", "epyc5", "epyc6", "epyc11", "epyc12", "intel1")     # removed by the provider (tools/fleet/host_caps.TERMINATED_HOSTS): their odb copies are gone
 
 
+def view_pack_source_swept(message):
+    return '.odb exists on none of the candidate hosts' in message
+
+
 def view_pack_pending(state=None):
     """queued jobs not yet published (newest record per node wins; a job that failed twice is left out)"""
     state = state or STATE
@@ -1492,8 +1499,11 @@ def view_pack_pending(state=None):
             k = (d.get('node'), d.get('sha') or d.get('label'))
             if d.get('ok'):
                 done.add(k)
-            elif not any(x in str(d.get('msg') or '') for x in VP_ENV_FAIL):
-                tries[k] += 1
+            else:
+                msg = str(d.get('msg') or '')
+                # Historical failures of a swept live source can use the archive now.
+                if not view_pack_source_swept(msg) and not any(x in msg for x in VP_ENV_FAIL):
+                    tries[k] += 1
     newest, qp = {}, os.path.join(state, 'viewpack_queue.jsonl')
     if os.path.isfile(qp):
         for line in open(qp):
@@ -1515,15 +1525,19 @@ def view_pack_pending(state=None):
 
 def view_pack_cmds(j):
     """-> (ot-run argv for the cut on the build host, publish command for the store host, pack dir on the build host)"""
-    w = '%s/tmp/auto/%s' % (VP_ROOT, j['node'])
+    group = 'archive/' + j['sha'] if j.get('archive_odb') else 'auto'
+    w = '%s/tmp/%s/%s' % (VP_ROOT, group, j['node'])
     mem = int((j.get('size') or 0) * 16 / 1e9 + 16)   # the tile step peaks above the extraction (explorer cut_one.sh)
     cut = ('mkdir -p {w} && {L}/venv/bin/python3 -I {code}/design_export.py cut --node {n} --db {db} --work {w} --py {L}/venv/bin/python3 '
            '--node-bin {L}/bin/node --db-label {lab} --no-timing --drop-raw > {w}.log 2>&1; r=$?; tail -2 {w}.log; exit $r').format(
         w=shlex.quote(w), L=VP_ROOT, code=VP_CODE, n=shlex.quote(j['node']), db=shlex.quote(j['odb']), lab=shlex.quote(j['label']))
     inc = '%s/incoming/%s' % (VP_ROOT, j['node'])
+    if j.get('archive_odb'):
+        inc = '%s/incoming/%s/%s' % (VP_ROOT, group, j['node'])
     pub = ('set -a; . {env}; set +a; cd {code} && nice -n 10 {py} -I design_export.py publish --node {n} --pack {inc}/{n}.lvp --index "$DESIGN_INDEX" '
-           '--store "$LV_STORE" 2>&1 | tail -1; for f in {inc}/{n}.lvp {inc}/verify.json {inc}/cut.json; do rm -f "$f"; done').format(
-        env=VP_STORE_ENV, code=VP_CODE, py=VP_STORE_PY, n=shlex.quote(j['node']), inc=shlex.quote(inc))
+           '--store "$LV_STORE"{keep} 2>&1 | tail -1; for f in {inc}/{n}.lvp {inc}/verify.json {inc}/cut.json; do rm -f "$f"; done').format(
+        env=VP_STORE_ENV, code=VP_CODE, py=VP_STORE_PY, n=shlex.quote(j['node']), inc=shlex.quote(inc),
+        keep=' --preserve-existing' if j.get('archive_odb') else '')
     run = [OT_RUN, '--hosts', j['host'], '--dir', VP_ROOT, '--no-spill',
            '--stage', VP_CODE, '--stage', j['odb'], '--mem', str(mem), '--threads', '4',
            '--', 'bash', '-c', cut]
@@ -1561,6 +1575,72 @@ def store_has_newer_pack(j):
     return newer_pack(r.stdout, j.get('queued'))
 
 
+def view_pack_archive_candidates(j, rows):
+    """Exact INDEX-backed ODB paths for a swept live source, newest row first."""
+    sha = j.get('sha') or ''
+    identity = j['node'].split('.', 2)
+    if len(identity) != 3 or not re.fullmatch('[a-f0-9]{64}', sha) or not j.get('size'):
+        return []
+    die, kind, element = identity
+    if die not in DIES or kind not in ('t', 'c'):
+        return []
+    root = '%s/%s/' % (AGI_ROOT, die)
+    paths = []
+    for row in reversed(rows):
+        if (len(row) < 10 or row[0] != die or row[2] != kind or row[7] != sha
+                or row[6] != str(j['size']) or VP_VARIANT.sub('', row[1]) != element):
+            continue
+        # Split export can leave the database column empty; its metadata
+        # path still gives the exact archived unit when the full ODB exists.
+        db = row[4]
+        if not db and row[9].endswith('/signoff.json'):
+            db = row[9].removesuffix('signoff.json') + '6_final.odb'
+        relative = db.removeprefix(root)
+        if (db.startswith(root) and re.fullmatch(r'[A-Za-z0-9_.-]+/6_final[.]odb', relative)
+                and relative.split('/', 1)[0] not in ('.', '..') and db not in paths):
+            paths.append(db)
+    return paths
+
+
+def stage_view_pack_archive(j):
+    """Copy an exact archived ODB to its original build host's scratch; no signoff state is changed."""
+    with VP_ARCHIVE:
+        candidates = view_pack_archive_candidates(j, agi_index())
+        if not candidates:
+            raise RuntimeError('no exact ODB in AGIdock INDEX')
+        wanted = int(j['size'])
+        find = ('for p in %s; do if [ -f "$p" ] && [ "$(stat -c %%s -- "$p")" = %d ]; then '
+                'printf "%%s\\n" "$p"; break; fi; done') % (' '.join(map(shlex.quote, candidates)), wanted)
+        found = agi(find, timeout=120)
+        db = found.stdout.strip()
+        if found.returncode or db not in candidates:
+            raise RuntimeError('exact AGIdock ODB unavailable')
+        root = '%s/tmp/archive/%s' % (VP_ROOT, j['sha'])
+        dest = '%s/6_final.odb' % root
+        quote = shlex.quote
+        # Check the bytes received, then publish the complete input atomically. A
+        # retry may reuse only a file with the same full SHA and byte count.
+        stage = (
+            'set -eu; d={root}; out={dest}; '
+            'mkdir -p "$d"; printf "%s\\n" "$(( $(date +%s) + 86400 ))" > "$d/.ot-keep-until"; '
+            'p=$(mktemp "$d/.odb.XXXXXX"); trap \'rm -f -- "$p"\' EXIT; '
+            'cat > "$p"; test "$(stat -c %s -- "$p")" = {size}; '
+            'printf "%s  %s\\n" {sha} "$p" | sha256sum -c -; '
+            'mv -nT "$p" "$out"; test "$(stat -c %s -- "$out")" = {size}; '
+            'printf "%s  %s\\n" {sha} "$out" | sha256sum -c -'
+        ).format(root=quote(root), dest=quote(dest), size=wanted, sha=quote(j['sha']))
+        with subprocess.Popen(AGI + ['cat -- %s' % quote(db)], stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as source:
+            try:
+                received = subprocess.run(SSH + [j['host'], stage], stdin=source.stdout,
+                                          capture_output=True, text=True, timeout=6 * 3600)
+            finally:
+                source.stdout.close()
+            if source.wait() or received.returncode:
+                raise RuntimeError('AGIdock ODB staging/hash check failed: ' + received.stderr[-170:])
+        return dict(j, odb=dest, label='AGIdock:' + db, archive_odb=db)
+
+
 def view_pack_one(j, state=None):
     """cut one pack on its build host, copy it to the store host, publish; -> (ok, message)"""
     if store_has_newer_pack(j):     # never cut an old backlog entry over a pack published since
@@ -1570,8 +1650,17 @@ def view_pack_one(j, state=None):
         return False, err
     run, pub, w, inc = view_pack_cmds(j)
     r = subprocess.run(run, capture_output=True, text=True, timeout=12 * 3600, stdin=subprocess.DEVNULL)
+    if r.returncode == 78 and view_pack_source_swept(r.stdout + r.stderr):
+        try:
+            j = stage_view_pack_archive(j)
+        except (OSError, subprocess.SubprocessError, RuntimeError) as exc:
+            return False, 'archive fallback for swept source: %s' % exc
+        run, pub, w, inc = view_pack_cmds(j)
+        r = subprocess.run(run, capture_output=True, text=True, timeout=12 * 3600, stdin=subprocess.DEVNULL)
     if r.returncode:
         return False, 'cut rc %d: %s' % (r.returncode, (r.stdout + r.stderr)[-300:])
+    if j.get('archive_odb') and store_has_newer_pack(j):
+        return True, 'superseded: a newer store pack appeared before archived input publication'
     subprocess.run(SSH + [VP_STORE_HOST, 'mkdir -p %s' % shlex.quote(inc)], capture_output=True, timeout=120, stdin=subprocess.DEVNULL)
     for f in (j['node'] + '.lvp', 'verify.json', 'cut.json'):
         r = subprocess.run(['scp', '-3', '-q', '-o', 'ControlPath=none', '-o', 'BatchMode=yes', '%s:%s/%s' % (j['host'], w, f), '%s:%s/' % (VP_STORE_HOST, inc)],

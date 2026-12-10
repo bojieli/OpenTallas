@@ -1,6 +1,9 @@
 """AUTO-EXPORT step 5 (EXPLORER-STORE-R1): every exported sign-off is queued for its routed-layout pack, cut on its build host
 under ot-run and published to the explorer store; at most VIEWPACK_PER_HOST cuts per host; failures retried once."""
-import json, os, sys, threading, time
+import hashlib, json, os, subprocess, sys, threading, time
+
+import pytest
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import auto_export as AE  # noqa: E402
@@ -105,3 +108,86 @@ def test_newer_store_pack_wins_over_an_old_backlog_job():
     assert AE.newer_pack(idx, '2026-11-23T15:15:15-0800')
     assert not AE.newer_pack(idx, '2026-11-30T03:55:28-0800')    # queued 11:55 UTC, after the pack
     assert not AE.newer_pack('', '2026-11-23T15:15:15-0800')
+
+
+def archive_row(j, path, split=False):
+    die, kind, name = j['node'].split('.', 2)
+    return [die, name, kind, 'record', '' if split else str(path), '', str(j['size']), j['sha'],
+            '', str(path.with_name('signoff.json'))]
+
+
+def test_archived_view_source_requires_exact_index_identity(tmp_path, monkeypatch):
+    archive = tmp_path / 'archive'
+    monkeypatch.setattr(AE, 'AGI_ROOT', str(archive))
+    j = dict(node='s81.t.example', sha='b' * 64, size=64)
+    db = archive / 's81' / 'example__ax_bbbbbbbbbb' / '6_final.odb'
+    row = archive_row(j, db, split=True)
+    wrong_sha = row.copy()
+    wrong_sha[7] = 'c' * 64
+    wrong_size = row.copy()
+    wrong_size[6] = '65'
+    wrong_kind = row.copy()
+    wrong_kind[2] = 'c'
+    escaped = archive_row(j, archive / 's81' / '..' / '6_final.odb')
+    assert AE.view_pack_archive_candidates(j, [wrong_sha, wrong_size, wrong_kind, escaped]) == []
+    assert AE.view_pack_archive_candidates(j, [row, archive_row(j, db)]) == [str(db)]
+
+
+def test_archive_staging_checks_received_bytes_and_keeps_existing_input(tmp_path, monkeypatch):
+    archive, runtime = tmp_path / 'archive', tmp_path / 'runtime'
+    db = archive / 's81' / 'example__ax' / '6_final.odb'
+    db.parent.mkdir(parents=True)
+    payload = b'exact native odb'
+    db.write_bytes(payload)
+    j = dict(node='s81.t.example', host='epyc7', size=len(payload), sha=hashlib.sha256(payload).hexdigest())
+    monkeypatch.setattr(AE, 'AGI_ROOT', str(archive))
+    monkeypatch.setattr(AE, 'VP_ROOT', str(runtime))
+    monkeypatch.setattr(AE, 'agi_index', lambda: [archive_row(j, db, split=True)])
+    monkeypatch.setattr(AE, 'AGI', ['bash', '-c'])
+    fake_remote = tmp_path / 'remote.py'
+    fake_remote.write_text('import os,sys\nos.execvp("bash", ["bash", "-c", sys.argv[2]])\n')
+    monkeypatch.setattr(AE, 'SSH', [sys.executable, str(fake_remote)])
+    staged = AE.stage_view_pack_archive(j)
+    assert staged['label'] == 'AGIdock:' + str(db)
+    assert staged['host'] == j['host'] and staged['sha'] == j['sha']
+    assert Path(staged['odb']).read_bytes() == payload
+    db.write_bytes(b'x' * len(payload))
+    with pytest.raises(RuntimeError, match='staging/hash check failed'):
+        AE.stage_view_pack_archive(j)
+    assert Path(staged['odb']).read_bytes() == payload
+    assert not list((runtime / 'tmp' / 'archive' / j['sha']).glob('.odb.*'))
+
+
+def test_old_missing_live_source_failures_can_reach_archive_fallback(tmp_path):
+    AE.queue_view_packs([unit('archive_needed')], str(tmp_path))
+    failures = [
+        dict(node='s81.t.archive_needed', sha='a' * 64, ok=False,
+             msg='cut rc 78: /work/6_final.odb exists on none of the candidate hosts (epyc7)')
+    ] * 2
+    (tmp_path / 'viewpack_done.jsonl').write_text(''.join(json.dumps(d) + '\n' for d in failures))
+    assert [j['node'] for j in AE.view_pack_pending(str(tmp_path))] == ['s81.t.archive_needed']
+
+
+def test_archive_retry_uses_its_own_paths_and_preserves_newer_pack(monkeypatch):
+    j = dict(node='s81.t.example', host='epyc7', odb='/live/6_final.odb', size=64, sha='a' * 64, label='epyc7:/live/6_final.odb')
+    archived = dict(j, odb='/archive-staged/6_final.odb', label='AGIdock:/archive/native/6_final.odb',
+                    archive_odb='/archive/native/6_final.odb')
+    monkeypatch.setattr(AE, 'ensure_vp_runtime', lambda host: None)
+    monkeypatch.setattr(AE, 'stage_view_pack_archive', lambda job: archived)
+    newer = iter([False, True])
+    monkeypatch.setattr(AE, 'store_has_newer_pack', lambda job: next(newer))
+    calls = []
+
+    def run(args, **kwargs):
+        calls.append(args)
+        if len(calls) == 1:
+            return subprocess.CompletedProcess(args, 78, '', '/live/6_final.odb exists on none of the candidate hosts (epyc7)')
+        return subprocess.CompletedProcess(args, 0, '', '')
+
+    monkeypatch.setattr(AE.subprocess, 'run', run)
+    assert AE.view_pack_one(j)[0]
+    assert len(calls) == 2                      # newer publication leaves the existing store untouched
+    assert '/archive-staged/6_final.odb' in calls[1]
+    _, publish, work, incoming = AE.view_pack_cmds(archived)
+    assert '--preserve-existing' in publish
+    assert j['sha'] in work and j['sha'] in incoming
