@@ -1,4 +1,3 @@
 # die unit text : signed unit whose internal-hold gate evidence cannot be read from its record (label only, no count change; RECORDS-HYGIENE R36 P5 12-10)
 S81	dsdv_eng_rr_e	gate unverifiable: exact stored FF body lacks complete internal census and nonnegative all-path bound
 S81	dsdv_eng_rr_h1	gate unverifiable: no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
-KV	qkd_hr_core_prompt	gate unverifiable: exact stored FF body lacks complete internal census and nonnegative all-path bound
