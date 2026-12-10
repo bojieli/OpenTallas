@@ -446,6 +446,11 @@ class DieSide:
     """everything the die puts inside the outlines of the selected block masters, in each block's own frame"""
 
     def __init__(self, odb, path, select):
+        here = os.path.dirname(os.path.abspath(globals().get("__file__") or sys.argv[0]))
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import strap_tie
+        obligations = strap_tie.load_obligations()
         db = load(odb, path)
         blk = db.getChip().getBlock()
         self.dbu = blk.getDbUnitsPerMicron()
@@ -464,12 +469,7 @@ class DieSide:
                 self.conn[name] = {t.getMTerm().getName(): t.getNet().getName() for t in i.getITerms() if t.getNet() is not None}
             else:
                 cells.append((i.getName(), n, str(i.getOrient()), box(i.getBBox())))
-        # straps are programmed by the die: an untied strap, or an open hand tie of a counted block, fails the die
-        here = os.path.dirname(os.path.abspath(globals().get("__file__") or sys.argv[0]))
-        if here not in sys.path:
-            sys.path.insert(0, here)
-        import strap_tie
-        _, bad_straps, open_ties = strap_tie.die_strap_state(blk)
+        _, bad_straps, open_ties = strap_tie.die_strap_state(blk, obligations)
         self.strap_level = {"strap_pins_not_on_supply": len(bad_straps), "strap_obligations_open": len(open_ties)}
         self.strap_examples = dict(not_on_supply=bad_straps[:20], obligations_open=open_ties[:20])
         self.block_masters = sorted({v[0] for v in self.insts.values()})

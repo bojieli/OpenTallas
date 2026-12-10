@@ -363,7 +363,29 @@ OBLIGATIONS = "qc_strap_extra_ties.json"     # beside this file: hand-checked ti
 def load_obligations():
     here = Path(globals().get("__file__") or sys.argv[0]).resolve().parent
     p = Path(os.environ.get("STRAP_OBLIGATIONS") or here / OBLIGATIONS)
-    return json.loads(p.read_text())["ties"]
+    try:
+        data = json.loads(p.read_text())
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"strap obligations {p}: {exc}") from exc
+    ties = data.get("ties") if isinstance(data, dict) else None
+    if not isinstance(ties, list):
+        raise ValueError(f"strap obligations {p}: expected a ties array")
+    for index, tie in enumerate(ties):
+        where = f"strap obligations {p}: ties[{index}]"
+        if not isinstance(tie, dict):
+            raise ValueError(f"{where} must be an object")
+        for key in ("master", "inst", "pin"):
+            if not isinstance(tie.get(key), str) or not tie[key]:
+                raise ValueError(f"{where} needs a nonempty {key}")
+        if tie.get("net") not in ("VDD", "VSS"):
+            raise ValueError(f"{where} needs a VDD or VSS net")
+        shapes = tie.get("shapes")
+        if not isinstance(shapes, list):
+            raise ValueError(f"{where} needs a shapes array")
+        if any(not isinstance(shape, list) or not shape or (shape[0] == "VIA" and len(shape) != 4)
+               for shape in shapes):
+            raise ValueError(f"{where} has a malformed shape")
+    return ties
 
 
 def open_obligations(masters, pin_net, vias, obligations):
@@ -410,8 +432,8 @@ def die_strap_state(block, obligations=None):
     return len(rows), unconnected(rows), open_obligations(masters, pin_net, vias, obligations)
 
 
-def report_die(block):
-    n, bad, opened = die_strap_state(block)
+def report_die(block, obligations=None):
+    n, bad, opened = die_strap_state(block, obligations)
     ok = n > 0 and not bad and not opened
     print("STRAP_CHECK", "PASS" if ok else "FAIL", "strap_pins", n, "unconnected", len(bad), bad[:6],
           "obligations_open", len(opened), opened[:6], flush=True)
@@ -419,10 +441,11 @@ def report_die(block):
 
 
 def check_die():
+    obligations = load_obligations()
     import odb
     db = odb.dbDatabase.create()
     odb.read_db(db, os.environ["STRAP_CHECK"])
-    if not report_die(db.getChip().getBlock()):
+    if not report_die(db.getChip().getBlock(), obligations):
         sys.stdout.flush()
         os._exit(1)
 
