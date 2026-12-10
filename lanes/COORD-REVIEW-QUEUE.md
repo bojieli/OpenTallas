@@ -115519,3 +115519,4 @@ intel3: ok
 - 2026-12-10 01:55 PST WAIT-STATE [KIT-WAVE -> COORD] WAIT-STRUCTURE s81/phy__t1: missing the receipt named in the hold text; reviewer lane COORD (fallback INT-R3); reason: WAIT-STRUCTURE: route hold follower-routed-33aebeb712-1206: ROUTE-RELEASE 12-06 19:15: S81-SERDES-SEQHOST followers already queued the stage-1 route of these exact wave kits (phy__t1 attempt 3, serdes__t2 attempt 3); the wave must not route
 - 01:55 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 4, checked 4: PASS 4 FAIL 0
 - 2026-12-10 01:56 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 1 row(s) waited 3+ ticks at launch gate 'gate:q_queued' with no hold naming it
+- 2026-12-10 01:59 PST HOST-DOWN epyc13 since 12-10 09:54 UTC: timeout
