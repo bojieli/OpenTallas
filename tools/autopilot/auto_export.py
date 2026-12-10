@@ -1332,6 +1332,9 @@ def spool_triage(L, cands, now=None, rows=None):
         if archive_full(prev):      # not the record's fault: keep the spool until the archive takes it
             keep.append(u)
             continue
+        if prev.get('state') in ('agi', 'meta'):    # R37-1210 (COORD): an AGIdock copy exists, only rtx-pro has not verified it yet: never set aside, keep exporting
+            keep.append(u)
+            continue
         why = (u.get('err') or prev.get('err') or prev.get('rtx_err')
                or ('exported, rtx-pro has not verified it' if prev.get('state') in ('agi', 'meta') else '')
                or 'not exported after one retry')
