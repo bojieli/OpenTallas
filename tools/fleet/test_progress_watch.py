@@ -141,6 +141,35 @@ class Rules(unittest.TestCase):
         out = [f for f in P.detect([], D(2026, 11, 19, 10, 30), st) if f["cls"] == "STUCK-STATE"]
         self.assertEqual(len(out), 1); self.assertIn("1 current-plan row", out[0]["text"]); self.assertIn("stuck", out[0]["text"])
 
+    def test_private_routes_and_legacy_credits_are_not_missing_wave_successors(self):
+        import json
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ap, lanes = root / "autopilot", root / "lanes"
+            ap.mkdir()
+            lanes.mkdir()
+            (ap / "kit_wave.json").write_text(json.dumps({"dies": {"qwen_compute": {}}}))
+            (ap / "kit_wave_stages.tsv").write_text(
+                "die\titem\tstatus\tclass\tplan_current\tupdated\n"
+                + "".join(f"qwen_compute\t{item}\tCANCELLED\tSUPERSEDED\tyes\t2026-11-19 09:00\n"
+                          for item in ("private", "legacy", "wrong_die", "failed"))
+            )
+            (lanes / "STAGE1-TALLY.tsv").write_text(
+                "# stage 1\ndie\tunit\tstage1\tsigned\tlayout_replace\n"
+                "QC\tprivate\tyes\tno\tyes\nKV\twrong_die\tyes\tyes\t\n"
+                "QC\tfailed\tno\tno\t\n"
+            )
+            (ap / "OWNERS-CREDITED.tsv").write_text(
+                "# accepted exact legacy units\nqwen_compute\tlegacy\taccepted legacy\n"
+            )
+            state = P.load_state(root)
+            self.assertEqual(state["eligible"], {"qwen_compute": 2})
+            self.assertEqual({row["item"] for row in state["rows"] if row.get("_terminal")}, {"private", "legacy"})
+            stuck = next(f for f in P.detect([], D(2026, 11, 19, 10, 30), state) if f["cls"] == "STUCK-STATE")
+            self.assertIn("2 current-plan row", stuck["text"])
+
     def test_configured_launch_holds_suppress_stuck_until_removed(self):
         import json
         import tempfile
