@@ -177,14 +177,14 @@ def layer_overlaps(a, same=None):
     lo, hi, slo, shi = (1, 3, 0, 2) if horiz else (0, 2, 1, 3)
     th = sorted(a[i + hi] - a[i + lo] for i in range(0, 5 * n, 5))
     band = max(4 * th[len(th) // 2], 1)
+    del th
     bands = collections.defaultdict(list)
     for k in range(n):
         i = 5 * k
         for b in range(a[i + lo] // band, (a[i + hi] - 1) // band + 1):
             bands[b].append(k)
     out = {}
-    seen = set()
-    for ks in bands.values():
+    for b, ks in bands.items():
         if len(ks) < 2:
             continue
         ks.sort(key=lambda k: a[5 * k + slo])
@@ -198,9 +198,9 @@ def layer_overlaps(a, same=None):
                     q = 5 * j
                     if a[q + 4] == o or a[q + hi] <= t0 or a[q + lo] >= t1:
                         continue
-                    if (j, k) in seen:
+                    # Report the pair only in the first band shared by both shapes.
+                    if max(a[q + lo], t0) // band != b:
                         continue
-                    seen.add((j, k))
                     p = a[q + 4]
                     if same is not None and same(p, o):
                         continue
