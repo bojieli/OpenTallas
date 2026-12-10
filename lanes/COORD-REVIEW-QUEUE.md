@@ -117672,3 +117672,12 @@ TOOL-CHECKS 12-10: 3 vacuous-pass guards pushed to main (shas 2bafd48db3b 4469ba
 - 2026-12-10 PST HEAD-FIX SPOT HITS per object (list b888d258f0bf; files lanes/evidence/HEAD-FIX/spothits-1210/<type>.hits, columns: spot, kind, layer, net/inst, shape um): hd_mesh ada281f28eab 2 spots, both signal wire M7 (clk_t56, clk_t114); hd_st_m 2aa4b7654a1b 3 spots (M4 wires u_cland_tx_i/net2395 and .../u_dsel/_239_, plus spot 76 = cell u_rrl_7/q DFF with M1-M3 wires on clknet_4_13__leaf_clk_t4 and u_rrl_7/_1_); hd_turn_a 496ae064d687 2 spots with 12 M3 + 8 M5 vertical bus wires from u_cland_t_i ring dch[2..7] and u_rrl_23/net8387; hd_spn_end 16cc10a1d0a8 20 spots, all signal wire (0 cells), 151 nets: layers M3 on 20 spots, M5 on 10, M7 on 4, M2 on 5, M6 on 1.
 - 2026-12-10 14:23 PST DIED [RECORDS-HYGIENE] ot-run oth-ubuntu-2137458-1796940812 on tolerant-swine: rc=1 after 578 s, ended 14:23:08, log none, cmd: --mem 24 --threads 4 --hosts intel3 -- bash /srv/opentallas-scratch2/claude/RECORDS-HYGIENE/job9/run_9dfb925d7a56.sh | class=NO-LOG cause=rc 1 after 578 s: no log at none (the job named no log; stdout/stderr were not files)
 - 2026-12-10 14:23 PST FLEET: rt/current = e342a7187d53 (80cc pins-json gate + the fewer-pins-only fix, validated by TOOL-CHECKS on real kits) verified on hub, epyc7/8/9/10/13/14, intel3 (readlink, import odb_short_scan OK, tally_marks ROUTER-DRC-READ rule present); ot-tools-follow.timer restarted (hold on 80cc ended). TOOL-CHECKS told.
+# UNIT-FAIL 2026-12-10 14:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
