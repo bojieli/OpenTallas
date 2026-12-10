@@ -130,3 +130,26 @@ def test_missing_database_or_tool_is_not_run(tmp_path, monkeypatch):
 def test_bundle_carries_the_scanner(tmp_path):
     assert "odb_short_scan.py" in signoff.copy_signoff_bundle(tmp_path / "kit")
     assert (tmp_path / "kit" / "odb_short_scan.py").is_file()
+
+
+def test_short_scan_gets_the_kit_pins_json(tmp_path):
+    pj = tmp_path / "pins.json"
+    pj.write_text(json.dumps([dict(bus="a", bit=0)] * 3))
+    m, args, label = signoff.short_scan_pin_args(dict(pins=str(pj)))
+    assert "/pins.json:ro" in m and args == " --pins-json /pins.json" and label == "pins.json"
+    d = disc(tmp_path) | dict(pins=str(pj))
+    f = tmp_path / "docker2.py"
+    f.write_text("#!%s\nimport sys, json\nassert any(a.startswith('OT_SHORT_SCAN_ARGS=') and '--pins-json /pins.json' in a for a in sys.argv)\n"
+                 "assert any(a.endswith(':/pins.json:ro') for a in sys.argv)\nout = [a for a in sys.argv if a.endswith(':/out')][0][:-5]\n"
+                 "open(out + '/short_scan.json', 'w').write(json.dumps(%r))\n" % (sys.executable, report(0)))
+    f.chmod(f.stat().st_mode | stat.S_IXUSR)
+    r = signoff.run_short_scan(d, tmp_path / "so", docker=str(f))
+    assert r["verdict"] == "PASS" and r["pins_expected"] == "pins.json"
+
+
+def test_short_scan_without_pins_json_is_unknown_and_continues(tmp_path, capsys):
+    assert signoff.short_scan_pin_args(dict(pins=None)) == ("", "", "unknown")
+    assert signoff.short_scan_pin_args(dict(pins=str(tmp_path / "missing.json")))[2] == "unknown"
+    r = signoff.run_short_scan(disc(tmp_path), tmp_path / "so", docker=fake_docker(tmp_path, report(0), 0))
+    assert r["verdict"] == "PASS" and r["pins_expected"] == "unknown"
+    assert "pins expected: unknown" in capsys.readouterr().out

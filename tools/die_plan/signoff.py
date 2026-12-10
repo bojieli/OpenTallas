@@ -3031,6 +3031,15 @@ def prior_geometry_results(disc):
     return out
 
 
+def short_scan_pin_args(disc):
+    """-> (extra docker -v mount text, extra scan args, pins_expected label).  The kit pins.json (disc["pins"]) is the expected pin list:
+    the scan prints "pins expected N / inspected M" and exits 3 (FAIL COUNT-MISMATCH) when they differ.  No pins.json: "unknown", no gate."""
+    p = disc.get("pins")
+    if p and Path(p).is_file():
+        return f"-v {shlex.quote(str(Path(p).resolve()))}:/pins.json:ro ", " --pins-json /pins.json", "pins.json"
+    return "", "", "unknown"
+
+
 def run_short_scan(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
     """scan the final routed database in the sign-off image; evidence in <out>/short_scan/; never raises"""
     t0 = time.time()
@@ -3049,9 +3058,12 @@ def run_short_scan(disc, out, image=IMAGE, docker=DOCKER_DEFAULT):
         shutil.copyfile(tool, od / SHORT_SCAN_TOOL)
         info.update(odb_sha256=_sha_file(db), tool_sha256=_sha_file(od / SHORT_SCAN_TOOL), tool=str(tool), log=str(od / "scan.log"))
         stage = " --label org.opentallas.stage=routed-final-signoff" if final_routed_inputs(disc) else ""
+        pmount, pargs, info["pins_expected"] = short_scan_pin_args(disc)
+        if info["pins_expected"] == "unknown":
+            print("short_scan: pins expected: unknown (no kit pins.json); pin count not gated", flush=True)
         cmd = (f"{docker} run --rm --network none --name so_{os.getpid()}_short_{info['odb_sha256'][:10]}{stage} "
-               f"-v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out "
-               f"-e OT_SHORT_SCAN_ARGS={shlex.quote('/input.odb --out /out/short_scan.json --min-wired-frac 0.5 --max-list 200' + (' --die-pads' if info.get('die_pads_mode') else ''))} "
+               f"-v {shlex.quote(str(db))}:/input.odb:ro -v {shlex.quote(str(od))}:/out {pmount}"
+               f"-e OT_SHORT_SCAN_ARGS={shlex.quote('/input.odb --out /out/short_scan.json --min-wired-frac 0.5 --max-list 200' + pargs + (' --die-pads' if info.get('die_pads_mode') else ''))} "
                f"{shlex.quote(image)} {OPENROAD} -no_init -python -exit /out/{SHORT_SCAN_TOOL}")
         (od / "cmd.sh").write_text(cmd + "\n")
         with open(od / "scan.log", "w") as lf:
