@@ -115,9 +115,9 @@ def test_keepouts_and_rip_nets_reach_the_session_env(tmp_path, monkeypatch):
     out = tmp_path / "out"
     E.session(kit, db, out, "nets", argparse.Namespace(**base))
     assert "ER_KEEPOUTS" not in " ".join(seen["cmd"]) and "ER_RIPNETS" not in " ".join(seen["cmd"])
-    E.session(kit, db, out, "nets", argparse.Namespace(**base, keepouts=str(tmp_path / "ko.tsv"), keepout_top="M7", rip_nets=str(tmp_path / "rn.txt")))
+    E.session(kit, db, out, "nets", argparse.Namespace(**base, keepouts=str(tmp_path / "ko.tsv"), keepout_top="M7", keepout_bottom="M3", rip_nets=str(tmp_path / "rn.txt")))
     cmd = " ".join(seen["cmd"])
-    assert "ER_KEEPOUTS=/out/keepouts.tsv" in cmd and "ER_KEEPOUT_TOP=M7" in cmd and "ER_RIPNETS=/out/rip_nets.txt" in cmd
+    assert "ER_KEEPOUTS=/out/keepouts.tsv" in cmd and "ER_KEEPOUT_TOP=M7" in cmd and "ER_KEEPOUT_BOTTOM=M3" in cmd and "ER_RIPNETS=/out/rip_nets.txt" in cmd
     assert (out / "keepouts.tsv").read_text() == "1 2 3 4\n" and (out / "rip_nets.txt").read_text() == "a\n"
 
 

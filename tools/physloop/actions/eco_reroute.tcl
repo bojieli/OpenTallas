@@ -261,19 +261,20 @@ foreach n $rip { set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { odb::dbWire
 set keepout_obs {}
 if {[env_or ER_KEEPOUTS ""] ne ""} {
   set top [string range [env_or ER_KEEPOUT_TOP M9] 1 end]
+  set bot [string range [env_or ER_KEEPOUT_BOTTOM M1] 1 end]
   set fh [open $::env(ER_KEEPOUTS)]
   foreach ln [split [read $fh] "\n"] {
     set f [regexp -all -inline {\S+} $ln]
     if {[llength $f] < 4 || ![string is double -strict [lindex $f 0]] || ![string is double -strict [lindex $f 1]] || ![string is double -strict [lindex $f 2]] || ![string is double -strict [lindex $f 3]]} continue
     lassign $f kx0 ky0 kx1 ky1
-    for {set li 1} {$li <= $top} {incr li} {
+    for {set li $bot} {$li <= $top} {incr li} {
       set kl [[ord::get_db_tech] findLayer M$li]
       if {$kl eq "NULL"} continue
       lappend keepout_obs [odb::dbObstruction_create $blk $kl [expr {int(round($kx0*$dbu))}] [expr {int(round($ky0*$dbu))}] [expr {int(round($kx1*$dbu))}] [expr {int(round($ky1*$dbu))}]]
     }
   }
   close $fh
-  say "keepouts: [llength $keepout_obs] obstructions (M1..M$top) during the incremental route"
+  say "keepouts: [llength $keepout_obs] obstructions (M$bot..M$top) during the incremental route"
 }
 if {[env_or ER_FASTROUTE_TCL ""] ne ""} { source $::env(ER_FASTROUTE_TCL) } else { set_routing_layers -signal [env_or ER_MIN_LAYER M2]-[env_or ER_MAX_LAYER M7] }
 # The rip list already holds exact dbNets. STA pattern lookup can drop escaped bus-bit names.
