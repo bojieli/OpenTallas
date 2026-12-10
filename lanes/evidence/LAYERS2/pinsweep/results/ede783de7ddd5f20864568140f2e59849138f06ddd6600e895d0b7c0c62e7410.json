@@ -1,0 +1,74 @@
+{
+  "schema": "opentallas.odb_short_scan.v1",
+  "mode": "pins-only",
+  "shapes": 4363488,
+  "pin_shapes": 2093,
+  "shorts": 0,
+  "short_pairs": 0,
+  "macro_overlaps": 0,
+  "per_layer": {},
+  "sites": [],
+  "macro_sites": [],
+  "truncated": false,
+  "block": "qkd_ectlk_q2",
+  "db": "/work/input.odb",
+  "source": "odb",
+  "stats": {
+    "nets": 21151,
+    "wired": 20513,
+    "fixed_wired": 475,
+    "special": 2,
+    "macros": 4,
+    "block_pin_shapes": 2093,
+    "die_um": [
+      304.128,
+      172.8
+    ],
+    "cell_insts": 0,
+    "cell_pin_shapes": 0,
+    "macro_pin_shapes": 3700,
+    "macro_obs_shapes": 16,
+    "instance_pins": false,
+    "macro_pin_landing": {
+      "rule": 2,
+      "checked": 0,
+      "open_on_suspect": 0,
+      "first": [],
+      "macro_masters": 1,
+      "suspect_masters": 0,
+      "macro_connections": 3276
+    },
+    "wire_layers": {
+      "M1": 20513,
+      "M2": 20513,
+      "M3": 18932,
+      "M4": 7632,
+      "M5": 2635
+    },
+    "spacing_table": {
+      "M4": 24,
+      "M5": 24
+    },
+    "tech_top": 9,
+    "tech_pitch_nm": {},
+    "pin_layers": [
+      "M4",
+      "M5"
+    ]
+  },
+  "load_s": 26.1,
+  "scan_s": 0.0,
+  "unrouted": null,
+  "allow_unrouted": false,
+  "units": [
+    [
+      "qwen_kvsys",
+      "qkd_ectlk_q2"
+    ]
+  ],
+  "odb_sha256": "ede783de7ddd5f20864568140f2e59849138f06ddd6600e895d0b7c0c62e7410",
+  "source_host": "agidock",
+  "path": "/archive/opentallas-signed-1114/qwen_kvsys/qkd_ectlk_q2__ax_ede783de7d/6_final.odb",
+  "record": "6674f745381e3a43ffe7df7978501dc2a1111cfced472049931f11cb73eb1808",
+  "rc": "rc=0"
+}

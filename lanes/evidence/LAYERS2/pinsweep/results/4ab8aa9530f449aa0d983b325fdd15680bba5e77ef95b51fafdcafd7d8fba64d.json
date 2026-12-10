@@ -1,0 +1,83 @@
+{
+  "schema": "opentallas.odb_short_scan.v1",
+  "mode": "pins-only",
+  "shapes": 79394997,
+  "pin_shapes": 11175,
+  "shorts": 0,
+  "short_pairs": 0,
+  "macro_overlaps": 0,
+  "per_layer": {},
+  "sites": [],
+  "macro_sites": [],
+  "truncated": false,
+  "block": "sle_st_a_v1__cl989804f6__cl18eece69",
+  "db": "/work/input.odb",
+  "source": "odb",
+  "stats": {
+    "nets": 154033,
+    "wired": 153406,
+    "fixed_wired": 0,
+    "special": 2,
+    "macros": 15,
+    "block_pin_shapes": 11175,
+    "die_um": [
+      622.08,
+      1339.2
+    ],
+    "cell_insts": 0,
+    "cell_pin_shapes": 0,
+    "macro_pin_shapes": 16841,
+    "macro_obs_shapes": 93,
+    "instance_pins": false,
+    "macro_pin_landing": {
+      "rule": 2,
+      "checked": 0,
+      "open_on_suspect": 0,
+      "first": [],
+      "macro_masters": 9,
+      "suspect_masters": 0,
+      "macro_connections": 15917
+    },
+    "wire_layers": {
+      "M1": 153388,
+      "M2": 153388,
+      "M3": 147087,
+      "M4": 61223,
+      "M5": 40047,
+      "M6": 17998,
+      "M7": 13740,
+      "M8": 3775,
+      "M9": 1194
+    },
+    "spacing_table": {
+      "M4": 24,
+      "M5": 24
+    },
+    "tech_top": 13,
+    "tech_pitch_nm": {
+      "M10": 124,
+      "M11": 124
+    },
+    "pin_layers": [
+      "M4",
+      "M5",
+      "M6",
+      "M7"
+    ]
+  },
+  "load_s": 412.8,
+  "scan_s": 0.0,
+  "unrouted": null,
+  "allow_unrouted": false,
+  "units": [
+    [
+      "qwen_compute",
+      "sle_st_a_v1__cl989804f6__cl18eece69"
+    ]
+  ],
+  "odb_sha256": "4ab8aa9530f449aa0d983b325fdd15680bba5e77ef95b51fafdcafd7d8fba64d",
+  "source_host": "agidock",
+  "path": "/archive/opentallas-signed-1114/qwen_compute/sle_st_a_v1__cl989804f6__cl18eece69__ax_4ab8aa9530/6_final.odb",
+  "record": "181162a2edbc222ee24028a7735b5c7d2151c273d8f6c716ceef2141c52c280d",
+  "rc": "rc=0"
+}

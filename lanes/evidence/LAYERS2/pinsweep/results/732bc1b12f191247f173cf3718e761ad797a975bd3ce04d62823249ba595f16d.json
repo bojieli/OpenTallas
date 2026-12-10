@@ -1,0 +1,42 @@
+{
+  "schema": "opentallas.odb_short_scan.v1",
+  "mode": "pins-only",
+  "shapes": 26934745,
+  "pin_shapes": 14552,
+  "shorts": 0,
+  "short_pairs": 0,
+  "macro_overlaps": 0,
+  "per_layer": {},
+  "sites": [],
+  "macro_sites": [],
+  "truncated": false,
+  "block": "qfd_qc_sle_fe",
+  "db": "-",
+  "source": "def",
+  "stats": {
+    "nets": 340368,
+    "wired": 340267,
+    "fixed_wired": 0,
+    "special": 2,
+    "macros": 0,
+    "unknown_vias": 0,
+    "odd_segments": 0,
+    "block_pin_shapes": 14552,
+    "unknown_via_names": {}
+  },
+  "load_s": 146.5,
+  "scan_s": 0.0,
+  "unrouted": null,
+  "allow_unrouted": false,
+  "units": [
+    [
+      "qwen_compute",
+      "sle_fe_v2"
+    ]
+  ],
+  "odb_sha256": "732bc1b12f191247f173cf3718e761ad797a975bd3ce04d62823249ba595f16d",
+  "source_host": "agidock",
+  "path": "/archive/opentallas-signed-1114/qwen_compute/sle_fe_v2__ax_732bc1b12f/6_final.def",
+  "record": "2e332134278e38f89ca961f8f4c7b543640b0b7b079790ffc3e0bb679e6e17c2",
+  "rc": "rc=0"
+}
