@@ -15,3 +15,4 @@
 - 2026-12-06 16:49 PST DONE [FLEET-OPS-R] ot-push-main otpush-outgoing-giraffe-2846812 on outgoing-giraffe: rc=0 after 502 s, ended 00:49:46, log none, cmd: ot-push-main 
 - 2026-12-06 17:00 PST DONE [FLEET-OPS-R] ot-push-main otpush-outgoing-giraffe-3155751 on outgoing-giraffe: rc=0 after 512 s, ended 01:00:10, log none, cmd: ot-push-main 
 - 2026-12-06 18:01 PST DONE [FLEET-OPS-R] ot-push-main otpush-tolerant-swine-64843 on tolerant-swine: rc=0 after 217 s, ended 18:01:00, log none, cmd: ot-push-main 
+- 2026-12-10 04:33 PST DONE [fleet-ops-r] ot-run oth-ubuntu-3135621-1796905288 on loved-redfish: rc=0 after 710 s, ended 12:33:12, log /srv/opentallas-scratch2/claude/fleet-ops-r/gate-private-takeover-viewed-1210/gate.log, cmd: --hosts epyc7 --mem 8 --threads 4 --dir /srv/opentallas-scratch2/claude/fleet-ops-r/gate-private-takeover-viewed-1210 -- /home/ubuntu/.local
