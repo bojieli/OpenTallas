@@ -88,3 +88,4 @@
 - 2026-12-09 22:07 PST DONE [AUTO-CLOSE] ot-push-main otpush-loved-redfish-2166346 on loved-redfish: rc=0 after 79 s, ended 06:07:33, log none, cmd: ot-push-main 
 - 2026-12-09 22:33 PST DONE [AUTO-CLOSE] ot-push-main otpush-loved-redfish-2932697 on loved-redfish: rc=0 after 98 s, ended 06:33:18, log none, cmd: ot-push-main 
 - 2026-12-09 22:59 PST DONE [AUTO-CLOSE] ot-push-main otpush-loved-redfish-250173 on loved-redfish: rc=0 after 18 s, ended 06:59:37, log none, cmd: ot-push-main 
+- 2026-12-10 01:00 PST DIED [AUTO-CLOSE] ot-push-main otpush-loved-redfish-1935613 on loved-redfish: rc=2 after 1 s, ended 09:00:32, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
