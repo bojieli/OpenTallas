@@ -19,7 +19,7 @@ def once():
         if line.startswith("#") or not sha or ("ODB " + sha) in dnc:
             continue
         unit = " ".join(x for x in f if x != sha)[:90]
-        dnc += "db:%s/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: PIN-SHORT: %s: ODB %s %s; held until a replacement database passes\t%s\n" % (
+        dnc += "db:%s/\tHOLD\tKNOWN-DEFECT[C-ROUTE-DRC-REAL]: CFG7-CLOCK-OPEN: %s: ODB %s %s; held until a replacement database passes\t%s\n" % (
             sha[:12], unit, sha, WHY, time.strftime("%F"))
         scan += "%s\t1\tcfg7clk:%s\n" % (sha, unit)
         new.append(sha[:12])
