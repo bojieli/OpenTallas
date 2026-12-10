@@ -116758,3 +116758,4 @@ intel3: ok
 - 2026-12-10 08:29 PST HOST-DOWN epyc13 since 12-10 16:24 UTC: timeout
 - 2026-12-10 08:30 PST HOST-DOWN epyc13 since 12-10 16:24 UTC: timeout
 - 2026-12-10 08:30 PST HOST-UP epyc13 after 5 min
+- 2026-12-10 08:30 PST SMELL [SMELL-WATCH -> HEAD-FIX; cc COORD] 1 kit-class(es): hd_lep0N_w s2close.queue [SILENT] epyc9: log silent 1.2 h (> 1 h); render epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_lep0N_w_r2__s2r1/hd_lep0N_w/smell_review/s2close.queue-1210-0830PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
