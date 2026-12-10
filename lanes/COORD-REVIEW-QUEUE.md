@@ -115702,3 +115702,4 @@ intel3: ok
 - 2026-12-10 02:41 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/failkey-replay-rotated-log-test-1210 @1e02c945f2291ed88f49d182f1ab5b966464a789
   Stock gate GREEN 1/1. Historical replay still exercises the complete November 15 history on intel2. Build hosts whose local log no longer carries that date skip the unavailable replay.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 02:42 PST FLEET epyc13 stall monitor 02:42 PST: dirty 10 GB, writeback 98 MB, IO pressure full avg10=0.22, D-state procs 34; paused QC workers: 0
