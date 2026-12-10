@@ -286,3 +286,10 @@ def test_pin_moved_is_its_own_class_in_marks_to_clear():                        
     import tally_marks as M
     r = dict(die="S81", unit="u", stage1="yes", signed="no", equivalence="PENDING", slot_fit="PIN-MOVED: signal pins off the plan")
     assert [c for c, _ in M.mark_classes(r)] == ["pin-moved"]
+
+
+def test_mdrc_text_is_classified_once_not_split_on_semicolons():                         # COORD R37 C4
+    import tally_marks as M
+    r = dict(die="S81", unit="col_x", stage1="yes", signed="no", equivalence="PENDING",
+             mdrc_recheck="PRL table not loaded in the route; routed+DRC and replication credit not valid; merged deck not run")
+    assert sorted(c for c, _ in M.mark_classes(r)) == ["PRL", "merged-deck-not-run"]

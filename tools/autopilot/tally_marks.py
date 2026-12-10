@@ -65,6 +65,7 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "layout-to-replace": ("re-route", "replacement layout of the block (owner of the type)"),
     "merged-deck-not-run": ("check-only", "merged-deck run on the counted database (MDRC-CORES)"),
     "PRL": ("re-route", "PRL table loaded in the route (COL-CREDIT / column family)"),
+    "mdrc-recheck": ("check-only", "merged-DRC re-check result (MDRC-CORES)"),
     "landing-withdrawn": ("check-only", "MDRC-CORES pinned rerun (wrong core build withdrawn)"),
     "open-pins-cfg7_seq": ("ECO", "view/counted-core mismatch: re-landing ECO or re-route; open-pin numbers under reconciliation (MDRC-CORES, COL-CREDIT)"),
     "repair-controls-unproven": ("check-only", "controls not passed (fresh check_drc, template hashes): lanes/COLREPAIR-PROVEN.tsv"),
@@ -91,11 +92,12 @@ def mark_classes(r):
     if r.get("layout_replace"):
         out.append(("layout-to-replace", r["layout_replace"]))
     m = r.get("mdrc_recheck") or ""
-    for part in [x.strip() for x in m.split(";") if x.strip()]:
-        low = part.lower()
-        cls = ("landing-withdrawn" if "withdrawn" in low else "merged-deck-not-run" if low.startswith("merged deck not run")
-               else "PRL" if low.startswith("prl table") else "repair-controls-unproven" if low.startswith("clock-repair record") else "merged-deck-not-run")
-        out.append((cls, part))
+    low = m.lower()                                   # classify the whole text once: the PRL text itself contains semicolons (COORD R37 C4)
+    for cls, key, text in (("landing-withdrawn", "withdrawn", "landing/deck result withdrawn"), ("PRL", "prl table", "PRL table not loaded in the route"),
+                           ("repair-controls-unproven", "clock-repair record", "clock-repair record: controls not passed"),
+                           ("merged-deck-not-run", "merged deck not run", "merged deck not run"), ("mdrc-recheck", "re-check", m[:120])):
+        if key in low:
+            out.append((cls, text))
     if r.get("open_pins"):
         out.append(("open-pins-cfg7_seq", r["open_pins"]))
     if r.get("router_drc"):
