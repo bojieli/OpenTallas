@@ -114510,3 +114510,12 @@ FAILED [AUTOPILOT e871b217ca06] 2026-12-09 19:21:06 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-10 [S81-SVC] CAUSE (static, confirmed by code read, run to verify): dead_inputs.ProvenDead.allows() matches a declaration only if params (module defaults + cell params) == declaration parameters. The H8LX overlay sx adds module parameters XSO/XSI/XGO/XGI (as-built defines XSO=0 XSI=0 XGO=2 XGI=2) but the re-proof declarations list only the 8 old keys -> no declaration matches -> every dead face tie of all 16 slices is TIED (84,006 bits). Plan defines are identical to PCPIPE6 (only dead_inputs differs). FIX: added XSO=0 XSI=0 XGO=2 XGI=2 to the 16 dsdv_svc_sx declarations in proof+plan (new shas in case.json); gates relaunched: bisect-fixA scoped svc_lo_dsdv_svc_rs__t1 (oth-ubuntu-2589475-1796872871) and bisect-fixB full types=all (oth-ubuntu-2589439-1796872871), epyc7; checkpoints cannot be reused (plan changed). Old v0/v1 stopped.
 - 2026-12-09 19:24 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): col_h9_r0_p1__t1__pva2e3974f route FAIL ROUTING (drt-nopath: drc 0 DRT-NOPATH net net179880: FAIL_route [ERROR DRT-0255] Maze Route cannot find path of net net179880 in worker of routeBox ( 804840 1171920 ) ( ) job e871b217ca06
 - 2026-12-09 19:24 PST HOST-DOWN intel2 since 12-10 03:23 UTC: timeout
+# UNIT-FAIL 2026-12-09 19:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
