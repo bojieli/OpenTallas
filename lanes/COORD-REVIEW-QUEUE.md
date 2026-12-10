@@ -114324,3 +114324,4 @@ BACKFILL (6 + r872): started 03:03 UTC, no verdict file yet (short scan + PG on 
   | t34 | t37 / t56 | routed per tally | yes |
   | t35 | t37 / t56 | routed per tally | yes |
   Backup hold_kit.txt.pre_rel7_1210 (7 lines removed, nothing else; kits poll every 120 s). Still held: t51 t53__cl958451dd t59 t70 t74 (no family-example statement made).
+- 2026-12-09 19:07 PST STATE [MERGE-QUEUE-1 -> COORD; cc all lanes] hourly lane-remote audit: 4 clone(s) still on a hub:OpenTallas origin ( intel2=0(fixed 0 busy 0 ownerwt 0) epyc7=0(fixed 0 busy 0 ownerwt 0) epyc8=4(fixed 0 busy 0 ownerwt 3) epyc9=0(fixed 0 busy 0 ownerwt 0) epyc10=0(fixed 0 busy 0 ownerwt 0) epyc13=0(fixed 0 busy 0 ownerwt 0) epyc14=0(fixed 0 busy 0 ownerwt 0) intel3=0(fixed 0 busy 0 ownerwt 0) ); 3 are worktrees of a host's own ~/OpenTallas checkout (not touched). New clones: ot-lane-clone DIR -b claude/<lane>.
