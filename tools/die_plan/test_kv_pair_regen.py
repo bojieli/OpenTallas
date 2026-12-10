@@ -192,6 +192,9 @@ def test_local_token_gate_rewrites_the_two_lines():
     if not f.is_file():
         pytest.skip("token_gate.sh not in this checkout")
     out = PR.local_token_gate(f.read_text(), f.parent, ROOT, "/x/face.sv")
+    wide = PR.local_token_gate(f.read_text(), f.parent, ROOT, "/x/face.sv", wide=True)
+    assert "tb_boot_age_miter_wide.sv" in wide and "qkd_kv_ctl_c32_dcfg_wide.sv" in wide
+    assert "tb_boot_age_miter_wide.sv" not in out
     assert 'cp "/x/face.sv" "$G/src/nc32_face.sv"' in out and "git show" not in out.split("(B)+(C)")[1]
     with pytest.raises(PR.Refuse):
         PR.local_token_gate("#!/bin/bash\n", f.parent, ROOT, "/x")
