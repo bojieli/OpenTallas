@@ -2,7 +2,11 @@
 import os, pathlib, subprocess as S, sys, tempfile, unittest
 
 P = str(pathlib.Path(__file__).with_name("ot-push-main"))
-ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+# This environment is captured at import, before pytest sets PYTEST_CURRENT_TEST.
+ENV = dict(
+    os.environ, OT_STATUS="0", GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
+    GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t",
+)
 
 
 def sh(*a, cwd=None):
