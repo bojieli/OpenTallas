@@ -90,3 +90,38 @@ def test_grt_database_is_not_a_route(tmp_path):
     (tmp_path / "r.json").write_text(json.dumps(req))
     assert E.main(["apply", "--request", str(tmp_path / "r.json"), "--out", str(tmp_path / "o")]) == 3
     assert json.loads((tmp_path / "o" / "phys_response.json").read_text())["results"][0]["reason"].startswith("NO-TOOL")
+
+
+def test_keepouts_and_rip_nets_reach_the_session_env(tmp_path, monkeypatch):
+    """R37: --keepouts / --rip-nets files are copied beside the session and named by ER_KEEPOUTS / ER_RIPNETS (default sessions carry neither)"""
+    import argparse
+    seen = {}
+
+    class R:
+        returncode = 0
+
+    def fake_run(cmd, **kw):
+        seen["cmd"] = cmd
+        return R()
+
+    monkeypatch.setattr(E.subprocess, "run", fake_run)
+    (tmp_path / "in").mkdir()
+    db = tmp_path / "in" / "r.odb"
+    db.write_text("x")
+    (tmp_path / "ko.tsv").write_text("1 2 3 4\n")
+    (tmp_path / "rn.txt").write_text("a\n")
+    kit = E.Kit(None, "img")
+    base = dict(threads=2, mem=8, sdc=None)
+    out = tmp_path / "out"
+    E.session(kit, db, out, "nets", argparse.Namespace(**base))
+    assert "ER_KEEPOUTS" not in " ".join(seen["cmd"]) and "ER_RIPNETS" not in " ".join(seen["cmd"])
+    E.session(kit, db, out, "nets", argparse.Namespace(**base, keepouts=str(tmp_path / "ko.tsv"), keepout_top="M7", rip_nets=str(tmp_path / "rn.txt")))
+    cmd = " ".join(seen["cmd"])
+    assert "ER_KEEPOUTS=/out/keepouts.tsv" in cmd and "ER_KEEPOUT_TOP=M7" in cmd and "ER_RIPNETS=/out/rip_nets.txt" in cmd
+    assert (out / "keepouts.tsv").read_text() == "1 2 3 4\n" and (out / "rip_nets.txt").read_text() == "a\n"
+
+
+def test_tcl_has_the_keepout_and_ripnets_steps():
+    t = (Path(__file__).resolve().parent / "eco_reroute.tcl").read_text()
+    assert t.index("ER_KEEPOUTS") < t.index("detailed_route -droute_end_iter") < t.index("dbObstruction_destroy") < t.rindex("write_db $out/edited.odb")
+    assert "ER_RIPNETS" in t and t.index("ER_RIPNETS") < t.index("global_route -allow_congestion")

@@ -237,7 +237,20 @@ foreach n $cand {
   }
   lappend rip $n
 }
-say "rip [llength $rip] signal nets (mode $mode margin $margin), $kept_clk clock nets kept"
+set extra_rip 0
+if {[env_or ER_RIPNETS ""] ne ""} {
+  set fh [open $::env(ER_RIPNETS)]
+  foreach nm [split [read $fh] "\n"] {
+    set nm [string trim $nm]
+    if {$nm eq "" || [string index $nm 0] eq "#" || [dict exists $seen $nm]} continue
+    set n [find_net $nm]
+    if {$n eq ""} { say "rip-nets: no net $nm"; continue }
+    if {[is_pg $n] || [is_clock $n]} { say "rip-nets: $nm is a supply / clock net: kept"; continue }
+    dict set seen $nm 1; lappend rip $n; incr extra_rip
+  }
+  close $fh
+}
+say "rip [llength $rip] signal nets (mode $mode margin $margin), $kept_clk clock nets kept, $extra_rip from rip-nets"
 if {![llength $rip]} { say "RESULT drvs NONE nets 0 (nothing rippable)"; exit 0 }
 set keep [dict create]
 foreach n [$blk getNets] {
@@ -245,6 +258,23 @@ foreach n [$blk getNets] {
   set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { dict set keep [$n getName] [list [$w length] [$w count]] }
 }
 foreach n $rip { set w [$n getWire]; if {$w ne "NULL" && $w ne ""} { odb::dbWire_destroy $w } }
+set keepout_obs {}
+if {[env_or ER_KEEPOUTS ""] ne ""} {
+  set top [string range [env_or ER_KEEPOUT_TOP M9] 1 end]
+  set fh [open $::env(ER_KEEPOUTS)]
+  foreach ln [split [read $fh] "\n"] {
+    set f [regexp -all -inline {\S+} $ln]
+    if {[llength $f] < 4 || ![string is double -strict [lindex $f 0]] || ![string is double -strict [lindex $f 1]] || ![string is double -strict [lindex $f 2]] || ![string is double -strict [lindex $f 3]]} continue
+    lassign $f kx0 ky0 kx1 ky1
+    for {set li 1} {$li <= $top} {incr li} {
+      set kl [[ord::get_db_tech] findLayer M$li]
+      if {$kl eq "NULL"} continue
+      lappend keepout_obs [odb::dbObstruction_create $blk $kl [expr {int(round($kx0*$dbu))}] [expr {int(round($ky0*$dbu))}] [expr {int(round($kx1*$dbu))}] [expr {int(round($ky1*$dbu))}]]
+    }
+  }
+  close $fh
+  say "keepouts: [llength $keepout_obs] obstructions (M1..M$top) during the incremental route"
+}
 if {[env_or ER_FASTROUTE_TCL ""] ne ""} { source $::env(ER_FASTROUTE_TCL) } else { set_routing_layers -signal [env_or ER_MIN_LAYER M2]-[env_or ER_MAX_LAYER M7] }
 # The rip list already holds exact dbNets. STA pattern lookup can drop escaped bus-bit names.
 foreach n $rip { grt::add_net_to_route $n }
@@ -274,6 +304,8 @@ if {[llength [info procs ot_drt_fixed_end_iter]]} { set er_end [ot_drt_fixed_end
 detailed_route -droute_end_iter $er_end -verbose 1 -output_drc $out/drt.rpt {*}[env_or ER_DRT_ARGS ""]
 ot_clk_freeze_assert er_drt
 set drvs [drt::detailed_route_num_drvs]
+foreach o $keepout_obs { odb::dbObstruction_destroy $o }
+if {[llength $keepout_obs]} { say "keepouts removed ([llength $keepout_obs])" }
 set open {}
 foreach n $rip { if {[llength [$n getITerms]] + [llength [$n getBTerms]] >= 2 && ([$n getWire] eq "NULL" || [$n getWire] eq "")} { lappend open [$n getName] } }
 set lost 0; set changed 0

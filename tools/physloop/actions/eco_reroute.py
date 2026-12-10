@@ -9,6 +9,7 @@ The input is never modified.  Everything is a report: no gate, no publication, n
 
   eco_reroute.py classify --db R.odb --drc-rpt 5_route_drc.rpt --work DIR [--die D --type T]   -> DIR/phys_request.json
   eco_reroute.py run      --db R.odb [--drc-rpt R] --work DIR [--kit KITDIR] [--timing]        -> DIR/phys_response.json
+                          [--keepouts BOXES.tsv [--keepout-top M9]] [--rip-nets NETS.txt]   (R37: boxes the re-route must stay out of; extra nets to rip)
   eco_reroute.py apply    --request phys_request.json --out DIR      (PHYSLOOP registry contract; exit 0 applied, 3 refused)
   eco_reroute.py verify   --db SEED.odb --edited E.odb --work DIR                              (control (a) / (b))
   eco_reroute.py plant    --db R.odb --work DIR                                                (control (b): planted short)
@@ -102,6 +103,14 @@ def session(kit, db, out, mode, a, extra=None):
     shutil.copy2(HERE.parent.parent / "die_plan" / "clk_freeze.tcl", out / "clk_freeze.tcl")
     db = Path(db).resolve()
     env = dict(kit.env(), ER_DB="/db/" + db.name, ER_OUT="/out", ER_MODE=mode, ER_THREADS=str(a.threads), **(extra or {}))
+    # R37 (HEAD die clock spots, QC clock/reset pads): keepout boxes the incremental route must not enter, and extra nets to rip without a marker
+    if getattr(a, "keepouts", None):
+        shutil.copy2(a.keepouts, out / "keepouts.tsv")
+        env["ER_KEEPOUTS"] = "/out/keepouts.tsv"
+        env["ER_KEEPOUT_TOP"] = getattr(a, "keepout_top", None) or "M9"
+    if getattr(a, "rip_nets", None):
+        shutil.copy2(a.rip_nets, out / "rip_nets.txt")
+        env["ER_RIPNETS"] = "/out/rip_nets.txt"
     sdc = Path(getattr(a, "sdc", None) or "")
     if sdc.is_file() and kit.vars.get("TC_LIB_FILES") and mode not in ("facts", "plant"):
         shutil.copy2(sdc, out / "kit.sdc")
@@ -492,6 +501,9 @@ def main(argv=None):
     ap.add_argument("--die", default="")
     ap.add_argument("--type", default="")
     ap.add_argument("--rungs", default=",".join(x[0] for x in LADDER))
+    ap.add_argument("--keepouts", help="file of keepout boxes 'x0 y0 x1 y1' um (die frame): obstructions on M1..--keepout-top during the incremental route, removed before the database is written")
+    ap.add_argument("--keepout-top", default="M9")
+    ap.add_argument("--rip-nets", help="file with one net name per line: ripped and re-routed in addition to the marker nets (clock / supply nets stay frozen as always)")
     ap.add_argument("--end-iter", type=int, default=64)
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--mem", type=int, default=48)
