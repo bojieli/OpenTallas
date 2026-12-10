@@ -94,8 +94,26 @@ def test_native_lint_projects_both_scripts_before_synth(tmp_path, monkeypatch):
         (tmp_path / "kit_assembly_elaborated.json").write_text(json.dumps(_design()))
         return SimpleNamespace(returncode=0, stdout="")
 
+    import kit_hooks_check
+
+    cfg_path = tmp_path / "config.mk"
+    hooks = (
+        "export PDN_TCL = /work/pdn.tcl\n"
+        "export MACRO_PLACEMENT_TCL = /work/macro_place.tcl\n"
+    )
+    original_cfg = cfg_path.read_text()
+    cfg_path.write_text(original_cfg + hooks)
+    kit_hooks_check.assert_complete(tmp_path, pending_native_sram=True)
+    with pytest.raises(ValueError, match="pdn_native.tcl"):
+        kit_hooks_check.assert_complete(tmp_path)
+    cfg_path.write_text(original_cfg + hooks + "export PRE_DETAIL_ROUTE_TCL = /work/prl_pre_route.tcl\n")
+    with pytest.raises(ValueError, match="prl_pre_route.tcl"):
+        kit_hooks_check.assert_complete(tmp_path, pending_native_sram=True)
+    cfg_path.write_text(original_cfg + hooks)
+
     monkeypatch.setattr(rtl_lint.subprocess, "run", fake_yosys)
     assert rtl_lint.run(tmp_path) == 0
+    kit_hooks_check.assert_complete(tmp_path)
     record = json.loads((tmp_path / "rtl_lint.json").read_text())
     assert record["native_sram_paths"]["aliases"] == {OLD: ACTUAL}
     assert (tmp_path / NSP.RECEIPT).is_file()
