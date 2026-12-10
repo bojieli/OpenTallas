@@ -9,8 +9,8 @@ epyc8:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_st_a_v1__clb036e152-ro
 epyc8:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_st_a_v1__clfc5867a6__pvdf8e5ca4-route-outgoing-giraffe-2966107-1796831174	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-10
 epyc8:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/ATTEND/cbx_q10__cl89936551_h_1207134721/gen/cbx_q10__cl89936551_h	VERIFIED	7180415f8a947cf46a5b10ccfb26a3981ef09a0efbf05cd00694fe7b3bd57130		2026-12-10
 epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/clkspot-v2/hd_spn_wshim_rx/hd_spn_wshim_rx	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-10
+epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/clkspot-v2/hd_st_n3_turn/hd_st_n3_turn	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-10
 epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/hd_mesh_e_r2/hd_mesh_e	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-10
 epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_spn_wshim_rx/hd_spn_wshim_rx	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-10
 epyc9:/srv/opentallas-scratch2/claude/HEAD-FIX/spot-tap-repair-1208/hd_st_n3_turn/hd_st_n3_turn	VERIFIED	24ed59fea755d023de44bec76a3a61a2af34f73bb058298da4c9d63d9ffe5a56		2026-12-10
-intel3:/srv/opentallas-scratch2/claude/KV-DISPATCH/s14r/kv3_io_cor/kv3_io_cor	VERIFIED	e19fb217143ab40b1ecfe57e8247fa272a822ac7b2af6cccfebe917c8c178228		2026-12-10
 intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/QC-STAGE/sle_st_a_v1__cl989804f6__cl18eece69_1208114620/gen/sle_st_a_v1__cl989804f6__cl18eece69	VERIFIED	37ff47f8c28418c7d83bc4cf0e6bf89211e695d61154f8bca476e26c9fb147a6		2026-12-10
