@@ -124,10 +124,15 @@ def measurement_gap(so):
     return ""
 
 
+def neg_zero(v):
+    """the report prints 2 decimals: a printed -0.00 is a violation below half a quantum, not a pass (the sign-off census counts it)"""
+    return -0.005 if v == 0 and math.copysign(1.0, v) < 0 else v
+
+
 def read_signoff(so):
     """-> (ff rows [{end,start,sk,ek,ff}], {endpoint: tt setup ps}) from a sign-off output directory"""
     so = Path(so)
-    ff = [dict(end=r[0], start=r[1], sk=r[2], ek=r[3], ff=float(r[4])) for r in read_tsv(so / "ff" / "ep_ff.tsv") if len(r) >= 5 and _num(r[4])]
+    ff = [dict(end=r[0], start=r[1], sk=r[2], ek=r[3], ff=neg_zero(float(r[4]))) for r in read_tsv(so / "ff" / "ep_ff.tsv") if len(r) >= 5 and _num(r[4])]
     tt = {r[0]: float(r[1]) for r in read_tsv(so / "tt" / "ep_tt.tsv") if len(r) >= 2 and _num(r[1])}
     return ff, tt
 

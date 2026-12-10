@@ -940,3 +940,10 @@ def test_missing_constraint_sdc_is_failed_input_naming_the_path(tmp_path, monkey
     assert S2.run(a) == 3
     rec = json.loads((tmp_path / "out" / "S2CLOSE.json").read_text())
     assert rec["verdict"].startswith("FAILED-INPUT: missing ") and str(kit / "constraint.sdc") in rec["verdict"]
+
+def test_printed_negative_zero_is_a_hold_violation():
+    """the sign-off census counts a printed -0.00 as a violator; the closer must too (hd_lep0N_w export refusal 12-09)"""
+    import stage2_close as S
+    assert S.neg_zero(float("-0.00")) < 0 and S.neg_zero(0.0) == 0.0 and S.neg_zero(1.5) == 1.5
+    c = S.classify([dict(end="a/D", start="b/QN", sk="reg", ek="reg", ff=S.neg_zero(float("-0.00")))], {"a/D": 10.0})
+    assert len(c["hold_internal"]) == 1 and not c["passed"]
