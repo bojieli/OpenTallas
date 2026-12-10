@@ -1,0 +1,387 @@
+die	unit	internal_hold_gate_evidence	why_unverifiable
+HEAD	hd_ctl	internal census complete, 0 violators	
+HEAD	hd_ctl_e	internal census complete, 0 violators	
+HEAD	hd_ctl_n	internal census complete, 0 violators	
+HEAD	hd_host_e	internal census complete, 0 violators	
+HEAD	hd_host_n	internal census complete, 0 violators	
+HEAD	hd_host_w	internal census complete, 0 violators	
+HEAD	hd_mesh	internal census complete, 0 violators	
+HEAD	hd_spn	internal census complete, 0 violators	
+HEAD	hd_spn_end	internal census complete, 0 violators	
+HEAD	hd_spn_eshim_rx	internal census complete, 0 violators	
+HEAD	hd_spn_eshim_tx	internal census complete, 0 violators	
+HEAD	hd_spn_wshim_rx	internal census complete, 0 violators	
+HEAD	hd_spn_wshim_tx	internal census complete, 0 violators	
+HEAD	hd_st_k5	internal census complete, 0 violators	
+HEAD	hd_st_m	internal census complete, 0 violators	
+HEAD	hd_st_n3_transit	internal census complete, 0 violators	
+HEAD	hd_st_n3_turn	internal census complete, 0 violators	
+HEAD	hd_st_n4	internal census complete, 0 violators	
+HEAD	hd_st_str	internal census complete, 0 violators	
+HEAD	hd_st_turn	internal census complete, 0 violators	
+HEAD	hd_turn_a	internal census complete, 0 violators	
+HEAD	hd_turn_b	internal census complete, 0 violators	
+HEAD	ot_s81_kp4_dchn	unverifiable	no stored record body (record not in store)
+HEAD	ot_s81hd_elemA_cv	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+HEAD	ot_s81hd_elemB_cv	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+HEAD	ot_s81hd_he_epc	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+HEAD	ot_s81hd_lep_pair	internal census complete, 0 violators	
+KV	kv3_astk	all-start FF hold >= 0	
+KV	kv3_head_eighth_e0	unverifiable	no stored record body (record not in store)
+KV	kv3_head_eighth_e1	unverifiable	no stored record body (record not in store)
+KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	unverifiable	no stored record body (record not in store)
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	unverifiable	record has no complete internal census and no all-start FF hold >= 0
+KV	kv3_head_eighth_e5	unverifiable	no stored record body (record not in store)
+KV	kv3_head_eighth_e6	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv3_io_ft	internal census complete, 0 violators	
+KV	kv3_io_ft_v1	internal census complete, 0 violators	
+KV	kv3_phy	internal census complete, 0 violators	
+KV	kv3_phy_v1	internal census complete, 0 violators	
+KV	kv3_pv_pair	unverifiable	no stored record body (record not in store)
+KV	kv3_sys_SD	internal census complete, 0 violators	
+KV	kv3_sys_SD_v1	internal census complete, 0 violators	
+KV	kv_cland_w1045_ns_ddbeb	internal census complete, 0 violators	
+KV	kv_cland_w1057_ew_94a44	internal census complete, 0 violators	
+KV	kv_cland_w1057_ns_94a44	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w1063_ew_dbe00	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w1119_ew_86ca8	internal census complete, 0 violators	
+KV	kv_cland_w129_ew_7738e	internal census complete, 0 violators	
+KV	kv_cland_w144_ew_5f45d	internal census complete, 0 violators	
+KV	kv_cland_w145_ew_8341d	internal census complete, 0 violators	
+KV	kv_cland_w1560_ew_0433f	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w175_ew_50ae4	internal census complete, 0 violators	
+KV	kv_cland_w257_ew_69586	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w257_ew_aee53	internal census complete, 0 violators	
+KV	kv_cland_w257_ns_69586	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w259_ns_a43af	internal census complete, 0 violators	
+KV	kv_cland_w259_ns_fce84	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w268_ns_6081a	internal census complete, 0 violators	
+KV	kv_cland_w268_ns_87877	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w269_ns_0fea0	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w288_ns_ad575	unverifiable	record has no complete internal census and no all-start FF hold >= 0
+KV	kv_cland_w292_ew_81b3f	internal census complete, 0 violators	
+KV	kv_cland_w292_ns_abd47	internal census complete, 0 violators	
+KV	kv_cland_w294_ew_a7ae4	internal census complete, 0 violators	
+KV	kv_cland_w300_ew_ba263	internal census complete, 0 violators	
+KV	kv_cland_w300_ew_ebc75	internal census complete, 0 violators	
+KV	kv_cland_w32_ns_58467	internal census complete, 0 violators	
+KV	kv_cland_w33_ew_95a44	internal census complete, 0 violators	
+KV	kv_cland_w397_ns_ba458	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w416_ns_b8e9d	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w44_ew_aca8a	internal census complete, 0 violators	
+KV	kv_cland_w523_ew_05742	internal census complete, 0 violators	
+KV	kv_cland_w523_ew_23deb	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w523_ns_23deb	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w524_ns_52911	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w525_ns_4e51a	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w544_ns_695d2	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w549_ew_bf94f	internal census complete, 0 violators	
+KV	kv_cland_w549_ns_ebde9	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w550_ns_45e4b	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w553_ns_b2e63	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w573_ns_a0a9f	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w652_ns_2a350	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w653_ns_304c2	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w65_ew_43b80	internal census complete, 0 violators	
+KV	kv_cland_w672_ns_3ae78	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w781_ns_9f2d9	internal census complete, 0 violators	
+KV	kv_cland_w800_ns_d4b51	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	kv_cland_w83_ew_4b021	internal census complete, 0 violators	
+KV	kv_cland_w909_ns_e56d0	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	unverifiable	no stored record body (record not in store)
+KV	qkd_ahub	internal census complete, 0 violators	
+KV	qkd_astk_ex_s	unverifiable	no stored record body (record not in store)
+KV	qkd_ectlk_q0	internal census complete, 0 violators	
+KV	qkd_ectlk_q1	unverifiable	no stored record body (record not in store)
+KV	qkd_ectlk_q2	all-start FF hold >= 0	
+KV	qkd_ectlk_q3	internal census complete, 0 violators	
+KV	qkd_hr_cdc_ch	internal census complete, 0 violators	
+KV	qkd_hr_cdc_ci	unverifiable	no stored record body (record not in store)
+KV	qkd_hr_cdc_hi	all-start FF hold >= 0	
+KV	qkd_hr_cdc_pc	unverifiable	no stored record body (record not in store)
+KV	qkd_hr_core_guard	unverifiable	no stored record body (record not in store)
+KV	qkd_hr_core_order	unverifiable	no stored record body (record not in store)
+KV	qkd_hr_core_peer	all-start FF hold >= 0	
+KV	qkd_hr_core_prompt	unverifiable	no stored record body (record not in store)
+KV	qkd_hr_core_queue	unverifiable	no stored record body (record not in store)
+KV	qkd_hr_core_rx	unverifiable	no stored record body (record not in store)
+KV	qkd_hr_core_tx	unverifiable	no stored record body (record not in store)
+KV	qkd_hr_ingest_eng	unverifiable	no stored record body (record not in store)
+KV	qkd_hr_phy_adp	unverifiable	no stored record body (record not in store)
+KV	qkd_hr_phy_pad	all-start FF hold >= 0	
+KV	qkd_kvs_ctl	unverifiable	no stored record body (record not in store)
+KV	qkd_kvs_pcc	unverifiable	no stored record body (record not in store)
+KV	qkd_kvs_pcc_h_head_p	unverifiable	no stored record body (record not in store)
+KV	qkd_kvs_pcf	unverifiable	no stored record body (record not in store)
+KV	qkd_kvs_pcf_h_head_p	all-start FF hold >= 0	
+KV	qkd_pv_fin_s8_pin	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	cbf_q00__cl1b5a6458	internal census complete, 0 violators	
+QC	cbf_q00__cl870de686	internal census complete, 0 violators	
+QC	cbf_q01	internal census complete, 0 violators	
+QC	cbf_q11	internal census complete, 0 violators	
+QC	cbn_q00__cld7bf7197	internal census complete, 0 violators	
+QC	cbn_q01__clab6e67f2	internal census complete, 0 violators	
+QC	cbn_q01__cld9ff4c40	internal census complete, 0 violators	
+QC	cbn_q01__cldd6ea846	internal census complete, 0 violators	
+QC	cbn_q11__cl49ae4555	internal census complete, 0 violators	
+QC	cbn_q11__cl5cc92dfe	internal census complete, 0 violators	
+QC	cbx_q10__cl89936551	unverifiable	record has no complete internal census and no all-start FF hold >= 0
+QC	cbx_q10__cl89936551_h	unverifiable	record has no complete internal census and no all-start FF hold >= 0
+QC	coll_ft__cl78c7b300	internal census complete, 0 violators	
+QC	coll_ft__cla4a25d77	unverifiable	no stored record body (record not in store)
+QC	coll_ftc	internal census complete, 0 violators	
+QC	coll_ftm	internal census complete, 0 violators	
+QC	coll_ftn	internal census complete, 0 violators	
+QC	coll_n	internal census complete, 0 violators	
+QC	coll_s	internal census complete, 0 violators	
+QC	glue	unverifiable	record has no complete internal census and no all-start FF hold >= 0
+QC	native59	internal census complete, 0 violators	
+QC	ot_coll_fold_slice	unverifiable	no stored record body (record not in store)
+QC	qc_cland_w515_n_d8_local32_codex	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	qc_cland_w515_n_d8_nb_codex	internal census complete, 0 violators	
+QC	qc_cland_w515_n_d8_rsf_codex	internal census complete, 0 violators	
+QC	qc_cland_w517_s_d4_bci00_codex	internal census complete, 0 violators	
+QC	qc_cland_w517_s_d4_bci10_codex	internal census complete, 0 violators	
+QC	qfd_dv_s5_red2_leaf	unverifiable	no stored record body (record not in store)
+QC	qfd_dv_s5_sc2_leaf	unverifiable	no stored record body (record not in store)
+QC	qfd_dv_s5_sc2_leaf_dn0	unverifiable	no stored record body (record not in store)
+QC	qfd_dv_s5_sc2_leaf_up0	unverifiable	no stored record body (record not in store)
+QC	qfd_dv_s5_su8_rst3	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	qfd_dv_s8_station_tail1_h15_n9_s11_bt3	internal census complete, 0 violators	
+QC	qfd_dv_s8_station_tail1_h16_n9_s11_bt3	internal census complete, 0 violators	
+QC	qfd_dv_s8_station_tail1_h17_n7_s8_bt3	internal census complete, 0 violators	
+QC	qfd_dv_s8_station_tail1_h17_n9_s10_bt3	internal census complete, 0 violators	
+QC	qfd_dv_s8_tap_bounded	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	qfd_dv_s8x_btab	unverifiable	no stored record body (record not in store)
+QC	qfd_dv_s8x_prog	unverifiable	no stored record body (record not in store)
+QC	qfd_dv_s8x_vmr	unverifiable	no stored record body (record not in store)
+QC	qfd_tile_nk_a0c	internal census complete, 0 violators	
+QC	qfd_tile_nl_a0c	internal census complete, 0 violators	
+QC	sle_cland_w120_s_s3	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w2104_s_s34	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w257_e_s6	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w269_w_s6	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w2_e_200	unverifiable	no stored record body (record not in store)
+QC	sle_cland_w457_e_s9	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w457_s_s9	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w515_n	unverifiable	no stored record body (record not in store)
+QC	sle_cland_w515_n_300	unverifiable	no stored record body (record not in store)
+QC	sle_cland_w515_n_301	unverifiable	no stored record body (record not in store)
+QC	sle_cland_w515_s_200	unverifiable	no stored record body (record not in store)
+QC	sle_cland_w515_s_201	unverifiable	no stored record body (record not in store)
+QC	sle_cland_w517_n_200	unverifiable	no stored record body (record not in store)
+QC	sle_cland_w517_n_s10	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w517_n_s10_1	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w517_n_s10_2	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w517_s_300	unverifiable	no stored record body (record not in store)
+QC	sle_cland_w517_s_301	unverifiable	no stored record body (record not in store)
+QC	sle_cland_w537_e_s10	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w537_s_s10	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w537_w_s10	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w653_w_s12	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_cland_w765_e_200	unverifiable	no stored record body (record not in store)
+QC	sle_cland_w767_e_200	unverifiable	no stored record body (record not in store)
+QC	sle_cland_w94_s_s3	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sle_fe_v1__cl1cbb7497	internal census complete, 0 violators	
+QC	sle_fe_v1__cl8210183c	internal census complete, 0 violators	
+QC	sle_fe_v3	internal census complete, 0 violators	
+QC	sle_fw_v1__cl9d029624	internal census complete, 0 violators	
+QC	sle_fw_v1__clf58b4dfb	internal census complete, 0 violators	
+QC	sle_fw_v2__cl6740750e	internal census complete, 0 violators	
+QC	sle_fw_v2__cl69f5e854	unverifiable	record has no complete internal census and no all-start FF hold >= 0
+QC	sle_hc0__cl05696ed1	internal census complete, 0 violators	
+QC	sle_hc0__cl929603c0__cl38badc56	internal census complete, 0 violators	
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv48712631	internal census complete, 0 violators	
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pv1c2f9baa__pv6e886d59	internal census complete, 0 violators	
+QC	sle_hc0__cl929603c0__cl4baa7c9c__pvcaa93304	internal census complete, 0 violators	
+QC	sle_hc1__cl22c1ff36__pve230954c	internal census complete, 0 violators	
+QC	sle_hc1__cl22c1ff36__pve289215f	internal census complete, 0 violators	
+QC	sle_hc1__cl7d360508__pv77c16c8a	internal census complete, 0 violators	
+QC	sle_hc1__cl7d360508__pv97423966	internal census complete, 0 violators	
+QC	sle_hc2__cl9c4c4509__cl3edce1b8	internal census complete, 0 violators	
+QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	internal census complete, 0 violators	
+QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	internal census complete, 0 violators	
+QC	sle_hc2__clcc5e3e61	internal census complete, 0 violators	
+QC	sle_sc_v1__cl115da35f	internal census complete, 0 violators	
+QC	sle_st_a_v1__cl67389ecd	internal census complete, 0 violators	
+QC	sle_st_a_v1__cl989804f6__cl18eece69	internal census complete, 0 violators	
+QC	sle_st_a_v1__cl989804f6__cled3c1d7b	internal census complete, 0 violators	
+QC	sle_st_a_v2__pv30dda31f__pv88773f93	internal census complete, 0 violators	
+QC	sle_st_a_v2__pv30dda31f__pvd2ec7769	internal census complete, 0 violators	
+QC	sle_st_a_v2__pv4242de79	internal census complete, 0 violators	
+QC	sle_st_b_v1__pv0e7b1dcc	internal census complete, 0 violators	
+QC	sle_st_b_v1__pvc5a85fd4__pv38472fb8	internal census complete, 0 violators	
+QC	sle_st_b_v1__pvc5a85fd4__pv7b7fafb4	internal census complete, 0 violators	
+QC	sle_st_b_v2__cl14c98df5__pv41c959f3	internal census complete, 0 violators	
+QC	sle_st_b_v2__cl14c98df5__pvcd986c42	internal census complete, 0 violators	
+QC	sle_st_b_v2__clfde1249e	internal census complete, 0 violators	
+QC	sle_stm_v1__cl27746664	internal census complete, 0 violators	
+QC	sle_stm_v2__cl7b3062fa	internal census complete, 0 violators	
+QC	sle_stm_v3	internal census complete, 0 violators	
+QC	slw_fe_v1__cl95cd1d0c	internal census complete, 0 violators	
+QC	slw_fe_v1__clfe325744__cl08d14f0d	internal census complete, 0 violators	
+QC	slw_fe_v1__clfe325744__cldb4efe33	internal census complete, 0 violators	
+QC	slw_fe_v2__cle312294d	internal census complete, 0 violators	
+QC	slw_fe_v2__clf110fab2	internal census complete, 0 violators	
+QC	slw_fw_v1__clf51c11d8__cl592e3d37	unverifiable	record has no complete internal census and no all-start FF hold >= 0
+QC	slw_fw_v2__cl8537f156	internal census complete, 0 violators	
+QC	slw_fw_v2__cl8f84514c	internal census complete, 0 violators	
+QC	slw_fw_v3	internal census complete, 0 violators	
+QC	slw_hc0__cl1bc59e1c	internal census complete, 0 violators	
+QC	slw_hc0__cl4f54b7a3__pvd0aa3ddc	internal census complete, 0 violators	
+QC	slw_hc0__cl4f54b7a3__pvde134a90	internal census complete, 0 violators	
+QC	slw_hc1__cl3449ea95	internal census complete, 0 violators	
+QC	slw_hc1__cl68f9248e__cl144ee7b3	internal census complete, 0 violators	
+QC	slw_hc1__cl68f9248e__cle683a076	internal census complete, 0 violators	
+QC	slw_hc2__cl6bcaba89	internal census complete, 0 violators	
+QC	slw_hc2__cla3497502__cl16607c7a	internal census complete, 0 violators	
+QC	slw_hc2__cla3497502__cldc737267	internal census complete, 0 violators	
+QC	slw_hc3__clccfc3e6b__pv39aac7a1	internal census complete, 0 violators	
+QC	slw_hc3__clccfc3e6b__pvcca9ff41	internal census complete, 0 violators	
+QC	slw_hc3__cld86a7ad4__pv6c2c33ed	internal census complete, 0 violators	
+QC	slw_hc3__cld86a7ad4__pvfd488b8f	internal census complete, 0 violators	
+QC	slw_st_a_v1__clb036e152	internal census complete, 0 violators	
+QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	internal census complete, 0 violators	
+QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	internal census complete, 0 violators	
+QC	slw_st_a_v2__cl9f076a5c	internal census complete, 0 violators	
+QC	slw_st_a_v2__clf4365a62	internal census complete, 0 violators	
+QC	slw_st_b_v1__cl6357f1cc__pv6ace3e48	internal census complete, 0 violators	
+QC	slw_st_b_v1__cl6357f1cc__pvffd43fdc	internal census complete, 0 violators	
+QC	slw_st_b_v1__cle6023ec2	internal census complete, 0 violators	
+QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	internal census complete, 0 violators	
+QC	slw_st_b_v2__pva66d0f22__pvb80e2003	internal census complete, 0 violators	
+QC	slw_st_b_v2__pvc2ec5bfb	internal census complete, 0 violators	
+QC	slw_stm_v2__cl1ca9c415	internal census complete, 0 violators	
+QC	slw_stm_v2__cl9beb65e6	internal census complete, 0 violators	
+QC	slw_stm_v3	internal census complete, 0 violators	
+QC	sta_cland_w1081_e_s18	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sta_cland_w1574_e_s26	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sta_cland_w259_s_s6	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sta_cland_w515_s_s10	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sta_cland_w515_s_s10_1	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sta_cland_w515_s_s10_2	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sta_cland_w515_s_s10_3	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sta_cland_w537_s_s10	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sta_cland_w537_s_s10_1	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sta_cland_w632_e_s11	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+QC	sta_region_nb0_h15_n9_s11_bt3	internal census complete, 0 violators	
+QC	sta_region_nb0_h17_n7_s8_bt3	internal census complete, 0 violators	
+QC	sta_region_nb0_h18_n7_s8_bt3	internal census complete, 0 violators	
+QC	tt_ctlm	internal census complete, 0 violators	
+S81	dsdv_bk_g	unverifiable	no stored record body (record not in store)
+S81	dsdv_bksel_c	unverifiable	no stored record body (record not in store)
+S81	dsdv_bksel_q	internal census complete, 0 violators	
+S81	dsdv_eng_rr_e	unverifiable	no stored record body (record not in store)
+S81	dsdv_eng_rr_h0	internal census complete, 0 violators	
+S81	dsdv_eng_rr_h1	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	dsdv_gunit_l0	unverifiable	no stored record body (record not in store)
+S81	dsdv_gunit_l0r	unverifiable	no stored record body (record not in store)
+S81	dsdv_gunit_l1	unverifiable	no stored record body (record not in store)
+S81	dsdv_gunit_l1c	unverifiable	no stored record body (record not in store)
+S81	dsdv_gunit_l1f_ba0	internal census complete, 0 violators	
+S81	dsdv_gunit_l1f_ba1	internal census complete, 0 violators	
+S81	dsdv_gunit_l1f_bf	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	dsdv_gunit_l2	unverifiable	no stored record body (record not in store)
+S81	dsdv_gunit_l3	unverifiable	no stored record body (record not in store)
+S81	dsdv_gunit_l4	unverifiable	no stored record body (record not in store)
+S81	dsdv_gunit_l4r	internal census complete, 0 violators	
+S81	dsdv_gunit_l5	unverifiable	no stored record body (record not in store)
+S81	dsdv_gunit_l5f	internal census complete, 0 violators	
+S81	dsdv_idx_tx_n32	unverifiable	no stored record body (record not in store)
+S81	dsfd_bf_front_roots	unverifiable	no stored record body (record not in store)
+S81	dsfd_cfifo_crs4	unverifiable	no stored record body (record not in store)
+S81	dsfd_coll_lane_e_safe8_ntf	unverifiable	no stored record body (record not in store)
+S81	dsfd_coll_lane_w_safe8_ntf	unverifiable	no stored record body (record not in store)
+S81	dsfd_node_LLd	internal census complete, 0 violators	
+S81	dsfd_node_LLfd	internal census complete, 0 violators	
+S81	dsfd_node_LLfu	internal census complete, 0 violators	
+S81	dsfd_node_NNfd	internal census complete, 0 violators	
+S81	dsfd_node_NNfu	unverifiable	no stored record body (record not in store)
+S81	dsfd_qbank_N	unverifiable	no stored record body (record not in store)
+S81	dsfd_qbank_S	unverifiable	no stored record body (record not in store)
+S81	dsfd_rstg	unverifiable	no stored record body (record not in store)
+S81	dsfd_su_t_rxsb	internal census complete, 0 violators	
+S81	dsfd_su_t_rxsf	unverifiable	no stored record body (record not in store)
+S81	iqf__t1	internal census complete, 0 violators	
+S81	ot_dsrom_su_hcpost_lane_pr	unverifiable	no stored record body (record not in store)
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	ot_s81_cfg7_seq	internal census complete, 0 violators	
+S81	ot_s81_cfg7_seq_bfp	unverifiable	no stored record body (record not in store)
+S81	ot_s81_kp4_dchn	unverifiable	no stored record body (record not in store)
+S81	ot_s81_mu72_lnland	unverifiable	no stored record body (record not in store)
+S81	ot_s81_mu72_lnland_nst	unverifiable	no stored record body (record not in store)
+S81	ot_s81_sstn_base566	unverifiable	no stored record body (record not in store)
+S81	ot_s81_sstn_payload536	unverifiable	no stored record body (record not in store)
+S81	ot_s81_su_smc	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	ot_s81_su_smd_fold2	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	ot_s81_su_sml_fold2	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	ot_s81_su_smr	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	ot_s81_svc_idx_hslice_fp	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	ot_s81_svc_merge_h4	unverifiable	no stored record body (signed-flag database fetched and checked: SIGNED-VERIFIED)
+S81	ot_s81c_attn_hcore	all-start FF hold >= 0	
+S81	ot_s81dv_eng_finish	all-start FF hold >= 0	
+S81	ot_s81dv_norm_finish	all-start FF hold >= 0	
+S81	ot_s81sl_capc5r	unverifiable	no stored record body (record not in store)
+S81	ot_s81sl_egg	all-start FF hold >= 0	
+S81	ot_s81sl_egn	all-start FF hold >= 0	
+S81	ot_s81sl_ve_m	all-start FF hold >= 0	
+S81	ot_s81sl_ve_s	all-start FF hold >= 0	
+S81	ot_s81sl_vn_a	all-start FF hold >= 0	
+S81	ot_s81sl_vn_b	unverifiable	no stored record body (record not in store)
+S81	ot_s81sl_vq	unverifiable	no stored record body (record not in store)
+S81	ot_s81sl_vs	unverifiable	no stored record body (record not in store)
+S81	ot_s81sl_vsw	unverifiable	no stored record body (record not in store)
+S81	ot_s81sl_xrt1	unverifiable	no stored record body (record not in store)
+S81	ot_s81sl_xrt3	all-start FF hold >= 0	
+S81	ot_v41_bf16_half	all-start FF hold >= 0	
+S81	ot_v41_bf_col3_c	all-start FF hold >= 0	
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_he	unverifiable	no stored record body (record not in store)
+S81	ot_v41_rom_elem_q_qxpq_w10_gb_hw	unverifiable	no stored record body (record not in store)
+S81	seqhost__t1	internal census complete, 0 violators	
+S81	serdes__t1__clb45db5be	internal census complete, 0 violators	
+S81	slice_station__t12	internal census complete, 0 violators	
+S81	slice_station__t14	internal census complete, 0 violators	
+S81	slice_station__t17	all-start FF hold >= 0	
+S81	slice_station__t18	internal census complete, 0 violators	
+S81	slice_station__t20	internal census complete, 0 violators	
+S81	slice_station__t21	internal census complete, 0 violators	
+S81	slice_station__t22	internal census complete, 0 violators	
+S81	slice_station__t23	internal census complete, 0 violators	
+S81	slice_station__t24__cl64811a5d	internal census complete, 0 violators	
+S81	slice_station__t24__cl66b71008	internal census complete, 0 violators	
+S81	slice_station__t24__cleece78ec	internal census complete, 0 violators	
+S81	slice_station__t25	internal census complete, 0 violators	
+S81	slice_station__t26	internal census complete, 0 violators	
+S81	slice_station__t28	internal census complete, 0 violators	
+S81	slice_station__t29__cl2e5c855a	internal census complete, 0 violators	
+S81	slice_station__t29__clc7772371	internal census complete, 0 violators	
+S81	slice_station__t30__cl1653104c	internal census complete, 0 violators	
+S81	slice_station__t30__cl6a190133	internal census complete, 0 violators	
+S81	slice_station__t30__clcedefe91	internal census complete, 0 violators	
+S81	slice_station__t31	internal census complete, 0 violators	
+S81	slice_station__t37	internal census complete, 0 violators	
+S81	slice_station__t38	internal census complete, 0 violators	
+S81	slice_station__t40__cl1ea9de02	internal census complete, 0 violators	
+S81	slice_station__t40__clc8fb2c8c	internal census complete, 0 violators	
+S81	slice_station__t41	internal census complete, 0 violators	
+S81	slice_station__t42__cl4bd1432c	internal census complete, 0 violators	
+S81	slice_station__t42__clcf44e680	internal census complete, 0 violators	
+S81	slice_station__t44	internal census complete, 0 violators	
+S81	slice_station__t45	internal census complete, 0 violators	
+S81	slice_station__t46	internal census complete, 0 violators	
+S81	slice_station__t47	internal census complete, 0 violators	
+S81	slice_station__t48	internal census complete, 0 violators	
+S81	slice_station__t49	internal census complete, 0 violators	
+S81	slice_station__t50__cl39451317	internal census complete, 0 violators	
+S81	slice_station__t50__cld84c9e24	internal census complete, 0 violators	
+S81	slice_station__t51	internal census complete, 0 violators	
+S81	slice_station__t52	internal census complete, 0 violators	
+S81	slice_station__t6__cl0755c26e	internal census complete, 0 violators	
+S81	slice_station__t6__cl54a9ceeb	internal census complete, 0 violators	
+S81	slice_station__t7__cl362204c4	internal census complete, 0 violators	
+S81	slice_station__t7__cl503f4913	internal census complete, 0 violators	
+S81	slice_station__t7__cl945bc067	internal census complete, 0 violators	
+S81	slice_station__t8	internal census complete, 0 violators	
