@@ -149,3 +149,8 @@ def test_thaw_nets_reach_the_session_env_and_the_tcl_honours_them(tmp_path, monk
     assert "ER_THAW=/out/thaw.txt" in " ".join(seen["cmd"]) and (out / "thaw.txt").read_text() == "clknet_leaf_1\n"
     t = (Path(__file__).resolve().parent / "eco_reroute.tcl").read_text()
     assert "ER_THAW" in t and "clock net thawed" in t and "![dict exists $thaw $nm]" in t
+
+
+def test_rip_only_ignores_seed_check_markers():
+    src = (Path(__file__).resolve().parent / "eco_reroute.py").read_text()
+    assert "--rip-only" in src and 'originals = [] if getattr(a, "rip_only", False)' in src
