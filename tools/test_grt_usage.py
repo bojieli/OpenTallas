@@ -30,3 +30,24 @@ def test_consistent_total_not_wrapped_and_none():
     r = G.parse_final_report(log(rows, "400 40 10.00% 1 / 0 / 2"))
     assert not r["total_wrapped"] and r["usage_pct"] == 10.0
     assert G.parse_final_report("no report here") is None
+
+
+def _rows(n, res=1500000000):
+    return [("M%d" % (i + 2), res, 1000, 0.0, 0, 0, 0) for i in range(n)]
+
+
+def test_inspect_passes_full_stack_with_wrapped_total():
+    r = G.inspect_report(log(_rows(8), "-951704627 8000 -0.00% 0 / 0 / 0"))
+    assert r["verdict"] == "PASS" and r["layers_parsed"] == 8 and r["report"]["total_wrapped"]
+
+
+def test_inspect_fails_total_only_and_missing_report():
+    only_total = G.inspect_report(log([], "-1702099001 4167941 -0.24% 0 / 0 / 0"))
+    assert (only_total["verdict"], only_total["reason"], only_total["layers_parsed"]) == ("FAIL", "VACUOUS", 0)
+    assert G.inspect_report("nothing")["reason"] == "VACUOUS"
+
+
+def test_inspect_fails_short_stack_and_header_expectation():
+    assert G.inspect_report(log(_rows(5), "1 1 0.00% 0 / 0 / 0"))["reason"] == "COUNT-MISMATCH"
+    assert G.inspect_report(log(_rows(8), "1 1 0.00% 0 / 0 / 0"), expected_layers=12)["reason"] == "COUNT-MISMATCH"
+    assert G.inspect_report("7000 nets\n" + log(_rows(8), "1 1 0.00% 0 / 0 / 0"))["nets"] == 7000

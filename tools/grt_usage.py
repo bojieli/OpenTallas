@@ -40,8 +40,37 @@ def parse_final_report(text):
     return out
 
 
+MIN_LAYERS = 8          # the stack's signal layers M2-M9 at the least
+NETS = re.compile(r"\b(\d+)\s+nets\b|\bnets?\s*[:=]\s*(\d+)\b", re.I)
+
+
+def inspect_report(text, min_layers=MIN_LAYERS, expected_layers=None):
+    """-> dict(verdict, reason, layers_parsed, layers_expected, nets).  FAIL VACUOUS when there is no report or no per-layer row
+    (a Total row alone proves nothing); FAIL COUNT-MISMATCH when fewer per-layer rows than expected_layers (the layers named in the
+    report header / stack) or than min_layers.  The usage numbers of a FAIL are not a result."""
+    r = parse_final_report(text)
+    m = NETS.search(text)
+    nets = int(m.group(1) or m.group(2)) if m else None
+    n = len(r["layers"]) if r else 0
+    need = max(min_layers, expected_layers or 0)
+    if n == 0:
+        verdict, reason = "FAIL", "VACUOUS"
+    elif n < need:
+        verdict, reason = "FAIL", "COUNT-MISMATCH"
+    else:
+        verdict, reason = "PASS", ""
+    return dict(verdict=verdict, reason=reason, layers_parsed=n, layers_expected=need, nets=nets, report=r)
+
+
 if __name__ == "__main__":
+    rc = 0
     for f in sys.argv[1:]:
-        r = parse_final_report(open(f, errors="replace").read())
+        text = open(f, errors="replace").read()
+        g = inspect_report(text)
+        print(f, "GRT_USAGE", g["verdict"] + (" " + g["reason"] if g["reason"] else ""), "layers expected %d / inspected %d" % (g["layers_expected"], g["layers_parsed"]),
+              "nets", g["nets"])
+        rc |= g["verdict"] != "PASS"
+        r = g["report"]
         print(f, "NONE" if r is None else "resource %d demand %d usage %.2f%% maxH %d maxV %d total_overflow %d wrapped %s" % (
             r["resource"], r["demand"], r["usage_pct"], r["max_h"], r["max_v"], r["total_overflow"], r["total_wrapped"]))
+    sys.exit(rc)
