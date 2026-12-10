@@ -108,9 +108,8 @@ def short_fail(so):
     return int(s.get("shorts") or 1) if s.get("verdict") == "FAIL" else 0
 
 
-def measurement_gap(so):
-    """why a record cannot close a block although its endpoint tables look clean: the short scan did not run, or the internal FF hold
-    census is incomplete (lep_west 12-08: both were missing and the loop read 0 internal hold ends as PASS).  '' = fully measured"""
+def measurement_gap(so, internal_ends=None):
+    """Why a record cannot close despite clean endpoint tables. An optional count checks the tables against the internal census."""
     try:
         j = json.loads((Path(so) / "signoff.json").read_text())
     except (OSError, ValueError):
@@ -121,6 +120,9 @@ def measurement_gap(so):
     h = j.get("internal_hold") or {}
     if h.get("complete") is False:
         return "internal FF hold census incomplete (%s)" % str(h.get("reason") or "")[:80]
+    n = h.get("violators")
+    if internal_ends is not None and h.get("complete") is True and isinstance(n, (int, float)) and n > internal_ends:
+        return "internal FF hold census found %d violating capture(s); endpoint tables expose %d" % (n, internal_ends)
     return ""
 
 
@@ -129,12 +131,32 @@ def neg_zero(v):
     return -0.005 if v == 0 and math.copysign(1.0, v) < 0 else v
 
 
+def read_hold_rows(ff_dir):
+    """Read the overall worst path per endpoint and the supplemental register paths."""
+    def endpoints(name):
+        return [dict(end=r[0], start=r[1], sk=r[2], ek=r[3], ff=neg_zero(float(r[4])))
+                for r in read_tsv(ff_dir / name) if len(r) >= 5 and _num(r[4])]
+
+    ff = endpoints("ep_ff.tsv")
+    register_paths = endpoints("ep_ff_reg.tsv")
+    if not register_paths:
+        return ff
+    port = [r for r in ff if "port" in (r["sk"], r["ek"])]
+    internal = {r["end"]: r for r in ff if "port" not in (r["sk"], r["ek"])}
+    for row in register_paths:
+        if "port" in (row["sk"], row["ek"]):
+            continue
+        previous = internal.get(row["end"])
+        if previous is None or row["ff"] < previous["ff"]:
+            internal[row["end"]] = row
+    return port + list(internal.values())
+
+
 def read_signoff(so):
     """-> (ff rows [{end,start,sk,ek,ff}], {endpoint: tt setup ps}) from a sign-off output directory"""
     so = Path(so)
-    ff = [dict(end=r[0], start=r[1], sk=r[2], ek=r[3], ff=neg_zero(float(r[4]))) for r in read_tsv(so / "ff" / "ep_ff.tsv") if len(r) >= 5 and _num(r[4])]
     tt = {r[0]: float(r[1]) for r in read_tsv(so / "tt" / "ep_tt.tsv") if len(r) >= 2 and _num(r[1])}
-    return ff, tt
+    return read_hold_rows(so / "ff"), tt
 
 
 def is_port(name):
@@ -514,7 +536,7 @@ def wide_hold_table(so, d, guard):
     f = d / "ep_ff.tsv"
     if not f.is_file():
         return None
-    return [dict(end=r[0], start=r[1], sk=r[2], ek=r[3], ff=neg_zero(float(r[4]))) for r in read_tsv(f) if len(r) >= 5 and _num(r[4])]
+    return read_hold_rows(d)
 
 
 def verdict_of(so):
@@ -925,8 +947,11 @@ def run(a):
     rows, unpaid = pad_plan(cur["hold_internal"], tt)
     rec["final"] = summary(cur)
     rec["final_base"], rec["final_signoff"] = str(base), str(so)
-    if cur["passed"] and measurement_gap(so):
-        return finish(1, "NOT CLOSED: timing tables look clean but the record is not fully measured: %s" % measurement_gap(so))
+    if cur["passed"]:
+        gap = measurement_gap(so, len(cur["hold_internal"]))
+        if gap:
+            rec["final"]["passed"] = False
+            return finish(1, "NOT CLOSED: timing tables look clean but the record is not fully measured: %s" % gap)
     if cur["passed"] and short_fail(so):
         return finish(1, "NOT CLOSED: timing passes but the short scan FAILs (%d shorts)" % short_fail(so))
     if cur["passed"]:
