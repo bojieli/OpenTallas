@@ -3665,18 +3665,25 @@ def scope_lines(lines, scope, names):
 OUTLINE_PREFIXES = ("FAIL ADV-SITE-OFF-OUTLINE ", "WARN INOUTLINE ", "FAIL INOUTLINE ")
 
 
+def outline_finding_type(line):
+    return line.split()[2].rstrip(":") if line.startswith(OUTLINE_PREFIXES) and len(line.split()) > 2 else None
+
+
+def scope_outline_findings(lines, scope, names):
+    """Keep whole-plan checks and report outline violations on other types without blocking."""
+    offscope = set(names) - scope
+    return [line for line in lines if outline_finding_type(line) not in offscope] + offscope_outline_lines(lines, scope, names)
+
+
 def offscope_outline_lines(lines, scope, names):
     """C-STATION-OUTSIDE-OUTLINE (R3-FENCE 11-27, COORD): the outline classes (INOUTLINE, ADV-SITE-OFF-OUTLINE) run on the whole plan and
     scope_lines then drops every line of a type outside the scope, so a station / bit footprint outside the outline on a type the
     scoped row did not name was invisible (KV hroot ft2_i, hg_v3 FT2).  Report-only: ONE WARN line naming the dropped types."""
     off = []
     for x in lines:
-        for pre in OUTLINE_PREFIXES:
-            if x.startswith(pre):
-                parts = x.split()
-                tn = parts[2].rstrip(":") if len(parts) > 2 else ""
-                if tn in names and tn not in scope and tn not in off:
-                    off.append(tn)
+        tn = outline_finding_type(x)
+        if tn in names and tn not in scope and tn not in off:
+            off.append(tn)
     if not off:
         return []
     return [f"WARN OUTLINE-OFFSCOPE {len(off)} type(s) outside the PRE scope have planned coordinates outside their outline "
