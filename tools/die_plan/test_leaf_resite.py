@@ -1,4 +1,4 @@
-import copy, sys, unittest
+import copy, os, sys, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import leaf_resite as R
@@ -403,6 +403,91 @@ class HopRepairs(unittest.TestCase):
         self.assertFalse(R.stale_items(t)["station_in_core"])
 
 
+
+
+
+# ---- DIE-S81-KV 12-09 lane-mover fixes 1 and 2 (default OFF) ------------------------------------------------------------------------------
+def wide_rows(y1, y2):
+    t = tiny()
+    a1, a2, b = [432.0, y1], [432.0, y2], [496.8, 360.0]
+    t["internal_stations"] = [row("hq_d", 0, [[448.0, 360.0], [464.0, 360.0]], a1, b), row("hq_e", 0, [[448.0, 365.4], [464.0, 365.4]], a2, b),
+                              row("hw_d", 0, [[448.0, 360.0], [464.0, 360.0]], a1, b)]
+    return t
+
+
+def worst_hop(t):
+    w = 0.0
+    for e in t["internal_stations"]:
+        ch = [e["from_um"]] + e["regs_um"] + [e["to_um"]]
+        w = max(w, max(abs(p[0] - q[0]) + abs(p[1] - q[1]) for p, q in zip(ch, ch[1:])))
+    return w
+
+
+class LaneMoverFixes(unittest.TestCase):
+    def setUp(self):
+        self._env = {k: os.environ.pop(k, None) for k in ("OT_RESITE_ENDSTAGE", "OT_RESITE_CLONEROWS")}
+
+    def tearDown(self):
+        for k, v in self._env.items():
+            os.environ.pop(k, None)
+            if v is not None:
+                os.environ[k] = v
+
+    def move(self, t, lane, x):
+        R.H.move_lanes(t, {lane: dict(origin_um=[x, 302.4])}, 0)
+        return R.resite_lane_rows(t, {lane})
+
+    def test_pin_spread_over_300um_is_refused_by_default_and_closed_by_the_end_stage_flag(self):
+        lane = "u_lf.u_vp.g_ln[0].u_l"
+        t = wide_rows(200.0, 780.0)                                   # pins 580 um apart: the shared station near the mean is > HOP from each pin
+        rep, refusal = self.move(t, lane, 700.0)[:2]
+        self.assertIn("hop", refusal or "")                           # default off: unchanged behaviour (refused, hop 424 um > 405)
+        os.environ["OT_RESITE_ENDSTAGE"] = "1"
+        t = wide_rows(200.0, 780.0)
+        rep, refusal = self.move(t, lane, 700.0)[:2]
+        self.assertFalse(refusal, refusal)
+        self.assertLessEqual(worst_hop(t), R.HOP)
+
+    def test_end_stage_flag_changes_nothing_when_no_hop_is_over_the_limit(self):
+        lane = "u_lf.u_vp.g_ln[0].u_l"
+        a = wide_rows(330.0, 640.0)
+        self.move(a, lane, 700.0)
+        os.environ["OT_RESITE_ENDSTAGE"] = "1"
+        b = wide_rows(330.0, 640.0)
+        self.move(b, lane, 700.0)
+        self.assertEqual(a["internal_stations"], b["internal_stations"])
+
+    def two_lane(self):
+        t = tiny()
+        t["hard_cores"].append(dict(inst="u_lf.u_vp.g_ln[1].u_l", origin_um=[640.0, 302.4], outline_um=[114.48, 114.48], orient="R0"))
+        return t
+
+    def test_clone_rows_gives_a_stationless_lane_the_rows_of_the_staged_lane(self):
+        t = self.two_lane()
+        cl, n = R.clone_rows(t)
+        self.assertEqual((cl, n), (["u_lf.u_vp.g_ln[1].u_l"], 2))
+        rows = [e for e in t["internal_stations"] if "g_ln[1]" in e["conn"]]
+        self.assertEqual(len(rows), 2)
+        src = {e["conn"].replace("g_ln[0]", "g_ln[1]"): e for e in t["internal_stations"] if "g_ln[0]" in e["conn"]}
+        for e in rows:
+            o = src[e["conn"]]
+            self.assertEqual(len(e["regs_um"]), len(o["regs_um"]))
+            self.assertAlmostEqual(e["to_um"][0], o["to_um"][0] + 143.2, 3)       # lane-side end shifted by the lane-origin delta (640 - 496.8)
+            self.assertEqual(e["from_um"], o["from_um"])                             # vn-side end is the template's
+        self.assertEqual(R.clone_rows(t), ([], 0))                                   # a second pass finds nothing stationless
+
+    def test_clone_rows_is_off_by_default_and_a_stationless_lane_is_refused(self):
+        P = dict(partition_types=dict(t=self.two_lane()), budgets={})
+        r = R.apply_moves(P, "t", {"u_lf.u_vp.g_ln[1].u_l": (777.6, 302.4)})
+        self.assertIn("without hi and ho station rows", r["result"])
+        self.assertEqual(sum("g_ln[1]" in e["conn"] for e in P["partition_types"]["t"]["internal_stations"]), 0)
+
+    def test_clone_rows_flag_lets_the_stationless_lane_move(self):
+        os.environ["OT_RESITE_CLONEROWS"] = "1"
+        P = dict(partition_types=dict(t=self.two_lane()), budgets={})
+        r = R.apply_moves(P, "t", {"u_lf.u_vp.g_ln[1].u_l": (777.6, 302.4)})
+        self.assertNotIn("without hi and ho station rows", r["result"], r)
+        self.assertEqual(r.get("cloned_rows"), 2, r)
 
 if __name__ == "__main__":
     unittest.main()

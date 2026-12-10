@@ -173,6 +173,58 @@ def lane_groups(t):
     return out
 
 
+CLONEROWS = lambda: os.environ.get("OT_RESITE_CLONEROWS") == "1"      # noqa: E731
+
+
+def clone_rows(t):
+    """S81-LANEROWS 12-09 (OT_RESITE_CLONEROWS=1, fix 2 of the lane mover): a lane with NO hi (or no ho) station row at all gets the
+    rows of that class cloned from the staged lanes.  The leaf RTL applies one CS_HI_D / CS_HO_D to all 16 lanes
+    (kit_istations.core_stations: a lane without a sited row only has its stages placed by GPL), so the stationless lane's registers are
+    in the bound RTL already: the clone describes them (regs count = the class depth, 0 extra cycles; any stage add-stage then
+    puts on the class is the existing per-class +1).  One row per conn of the class, the conns being the union over the type's staged
+    lanes (u_a and u_b x the class ports); the vn-side end (from_um) is the template row's (one pin per vn port), the lane-side end (to_um) is the
+    template's shifted by the lane-origin delta (same orient and outline required).  Partial lanes (some conns of a class) are left as
+    they are.  -> (lanes cloned, rows cloned); resite_lane_rows then seats the registers."""
+    hc = lanes_of(t)
+    lg = lane_groups(t)
+    ist = t.setdefault("internal_stations", [])
+    lane_no = {n: int(re.search(r"g_ln\[(\d+)\]", n)[1]) for n in hc}
+    cloned, nrows = set(), 0
+    for c in ("hi", "ho"):
+        have = {n for (cc, n) in lg if cc == c}
+        miss = sorted(set(hc) - {n for (cc, n) in lane_groups(t) if cc == c} - {n for n in hc if any(
+            KI.core_class(e)[0] == c and KI.core_class(e)[2] == lane_no[n] for e in ist)})
+        if not miss or not have:
+            continue
+        tmpl = {}
+        for n in sorted(have):
+            for e in lg[(c, n)]:
+                key = e["conn"].replace("g_ln[%d]" % lane_no[n], "g_ln[#]")
+                if key not in tmpl or len(e["regs_um"]) > len(tmpl[key][0]["regs_um"]):
+                    tmpl[key] = (e, n)
+        D = max(len(e["regs_um"]) for e, _ in tmpl.values())
+        for m in miss:
+            for key, (e, n) in sorted(tmpl.items()):
+                a, b = hc[n], hc[m]
+                if a.get("orient", "R0") != b.get("orient", "R0") or a["outline_um"] != b["outline_um"]:
+                    raise ValueError(f"cannot clone {c} rows to {m}: orient / outline differ from the template lane {n}")
+                d = (b["origin_um"][0] - a["origin_um"][0], b["origin_um"][1] - a["origin_um"][1])
+                lane_end = "to_um"                  # every hi / ho row runs vn pin (from_um) -> lane pin (to_um); the class only says the data direction
+                row = {k: copy.deepcopy(v) for k, v in e.items() if k not in ("bit_sites_um", "bit_site_cell_um", "face_bit_sites_um")}
+                for k in ("conn", "capture", "launch"):
+                    if isinstance(row.get(k), str):
+                        row[k] = row[k].replace("g_ln[%d]" % lane_no[n], "g_ln[%d]" % lane_no[m])
+                row[lane_end] = [round(row[lane_end][0] + d[0], 4), round(row[lane_end][1] + d[1], 4)]
+                k0 = len(row["regs_um"])
+                row["regs_um"] = [list(q) for q in row["regs_um"]] + [list(row["regs_um"][-1])] * (D - k0)
+                row["note"] = (f"S81-LANEROWS 12-09: {c} row cloned from {n} for the stationless lane {m} ({D} stages = the leaf's CS_{c.upper()}_D, "
+                               f"0 cycles; the bound RTL has them on every lane); sites by leaf_resite")
+                ist.append(row)
+                nrows += 1
+            cloned.add(m)
+    return sorted(cloned), nrows
+
+
 def resite_lane_rows(t, moved, add_stage=False, force_extra=None):
     """hi / ho registers of every moved lane: equal arc on the free path between the lane group's mean end pins, one
     clean-footprint site per lane stage.  -> (report rows, refusal or None)
@@ -250,8 +302,31 @@ def resite_lane_rows(t, moved, add_stage=False, force_extra=None):
                     if alt is not None and hop_of(alt) < worst - 1e-6:
                         sites, worst = alt, hop_of(alt)
                     off -= 2 * G
+            # DIE-S81-KV 12-09 fix 1 (OT_RESITE_ENDSTAGE=1): the end stage of a row is seated near the row's OWN pin; the equal-arc
+            # shared station sits near the group MEAN, and the pin spread (up to 321 um) is a hop the stage count cannot shorten
+            rowregs = {}
             for e in es:
-                e["regs_um"] = [list(sites[min(j, D - 1)]) for j in range(depth0[id(e)] + extra.get(c, 0))]
+                k = depth0[id(e)] + extra.get(c, 0)
+                regs = [list(sites[min(j, D - 1)]) for j in range(k)]
+                if os.environ.get("OT_RESITE_ENDSTAGE") == "1" and k >= 1:
+                    for end in (0, k - 1):
+                        pin = e["from_um"] if end == 0 else e["to_um"]
+                        if md(pin, regs[end]) <= HOP - 8:
+                            continue
+                        f = 0.5
+                        q = clean([pin[0] + (regs[end][0] - pin[0]) * f, pin[1] + (regs[end][1] - pin[1]) * f])
+                        if q is not None:
+                            regs[end] = q
+                rowregs[id(e)] = regs
+            if rowregs:
+                w2 = 0.0
+                for e in es:
+                    chain = [e["from_um"]] + rowregs[id(e)] + [e["to_um"]]
+                    w2 = max(w2, max(md(a_, b_) for a_, b_ in zip(chain, chain[1:])))
+                if os.environ.get("OT_RESITE_ENDSTAGE") == "1":
+                    worst = w2
+            for e in es:
+                e["regs_um"] = rowregs[id(e)]
                 tag = f" | S81-LEAF-GEN {c} re-sited for the moved lane"
                 if extra.get(c):
                     tag = f" | S81-LEAF-GEN +{extra[c]} per-lane {c} stage (+{extra[c]} cycle, restage LF_CS_{c.upper()}_D): a moved lane's path was over {HOP:g} um a hop"
@@ -649,7 +724,11 @@ def apply_moves(P, tn, moves, root=None, add_stage=None):
         if ov:
             raise ValueError(f"core overlap after the move: {ov[:3]}")
         lanes = set(moves) & set(lanes_of(t))
-        bare = sorted(n for n in lanes if not all((c, n) in lane_groups(base) for c in ("hi", "ho")))
+        if CLONEROWS():
+            cl, nr = clone_rows(t)
+            r["cloned_lanes"], r["cloned_rows"] = cl, nr
+            lanes |= set(cl)          # the cloned registers are seated now, moved lane or not
+        bare = sorted(n for n in lanes if not all((c, n) in (lane_groups(t) if CLONEROWS() else lane_groups(base)) for c in ("hi", "ho")))
         if bare:
             raise ValueError(f"lane(s) without hi and ho station rows (the vn link is not re-sitable, its hop unchecked): {bare}")
         # LEAF-REG 12-06: a moved NON-lane core (vn) drags the vn end of hi / ho rows; a lane whose row is now over HOP and longer than in the base is re-spaced too
@@ -922,7 +1001,7 @@ def apply_open(P, tn, table, root=None, add_stage=None, limit=60, log=None):
     hc = {h["inst"]: h for h in t["hard_cores"]}
     tg = role_targets(table, tn)
     lg = lane_groups(t)
-    bare = {n for n in lanes_of(t) if not all((c, n) in lg for c in ("hi", "ho"))}
+    bare = {n for n in lanes_of(t) if not all((c, n) in lg for c in ("hi", "ho"))} if not CLONEROWS() else set()
     cands, pairs = open_candidates(boxes, set(hc), t["outline_um"], tg, H.band_rects(t), bare, limit)
     tried, r = [], None
     for wide in (0.0, 400.0):                            # second round only when every candidate refused with the normal search
