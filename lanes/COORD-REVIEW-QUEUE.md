@@ -116867,3 +116867,12 @@ intel3: ok
 - 2026-12-10 09:23 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 1 event(s): sle_st_a_v2__pv4242de79 signoff FAIL TIMING (routed-not-signed: TT -11.31 FF -185.5 ps hold_ff: FAIL WNS -185.50 ps < 0) job a5f8bc786b52
 - 2026-12-10 09:23 PST FLEET: rt/current = df4ee8c77ca3 (RSZ-0074 retry) verified by readlink on hub, epyc7/8/9/10/13/14 and intel3; previous f0569e6f9e4d kept on disk (48 h min-age prune); AUTO-CLOSE2 already on it.
 - 2026-12-10 11:20 PST [KV-PVPC -> COORD] FIRST-6 CHANGE: KV-AREA says 7 PV types do not bind on plan 3916d45f3c23a7e1 (kv3_pv, v1, v2, v4ne, v6, v7, v12: reset tap / relay absent; wait for a HUB tap-reach row + third view). Two of my "different" picks (v6, v12) are in that set. New first 6, none in the 7: similar v7e, v3e, v3ne; different kv3_pv_v6n (27 buses, 61 straps, 99,180 cells; closest to v6's profile), kv3_pve (28 buses, 9 straps), kv3_pv_v8e (28 buses, 9 straps, 117,295 cells). Generation starts from the scoped view "pv siblings not in the 7" when KV-AREA sends its path.
+# UNIT-FAIL 2026-12-10 09:25:01 (hourly; failed systemd user/system units per live host)
+intel2: qcplace-kit-cl622-armA.service,qcplace-run-sle_su_l0__cl7a55c676.service,signed-store-ingest.service
+epyc7: ok
+epyc8: kvc5f-native-cobind-after-m4-view-1210.service,kvc6-hgi-v5-exact-grt-1210.service,kvc6-hgi-v5-north-landing-placement-1210.service,kvc6-hgi-v5-north-landing-relief-1210.service,kvc6-hubwo-zero-overreach-native-place-1210.service,kvc6-wide-native-after-controller-view-1210.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ft-s2q-hd_host_e-cs2.service
+intel3: ok
