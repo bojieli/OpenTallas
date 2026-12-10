@@ -69,6 +69,10 @@ def vehicle(mutant=None,reset_tree=None):
         if mutant == 'monitor_relay':
             mr.ports['fclk'] = relay.ports['clk_o']
     au=cell('a.u_cland_collect_rst_root_n','ot_dp_landing_collect',{'clk':[aclk],'rst_n':[ar],'ready_i':[r],'fault_i':[f]},{'ready_o':1,'fault_o':1})
+    if mutant in ('constant_mux', 'wrong_mux_selection', 'live_mux_selection'):
+        sel = {'constant_mux': '0', 'wrong_mux_selection': '1', 'live_mux_selection': rst}[mutant]
+        mux = cell('a.static_ready_mux', '$mux', {'S': [sel], 'A': [r], 'B': [f]}, {'Y': 1}, '$mux')
+        au.ports['ready_i'] = mux.ports['Y']
     if mutant=='status':au.ports['ready_i']=[f]
     ogf=boolean('a.obs_or','$or',8,au.ports['fault_o'][0]);ogr=boolean('a.obs_and','$and' if mutant!='observer' else '$or',9,au.ports['ready_o'][0])
     obs=cell('a.u_sys_face','qfd_sys_face_lctx3_wrapped',{'obs_fault':[ogf],'seq_cfg_image_ready':[ogr]}, {})
@@ -176,6 +180,12 @@ def test_raw_tap_alias_keeps_exact_planned_identity():
     assert vehicle('tap_raw_alias')['errors'] == []
     assert vehicle('pad_raw_alias')['errors'] == []
     assert any('rr_t0' in error for error in vehicle('foreign_raw_alias')['errors'])
+
+
+def test_static_mux_follows_exact_binding():
+    assert vehicle('constant_mux')['errors'] == []
+    assert any('ready_i' in e for e in vehicle('wrong_mux_selection')['errors'])
+    assert any('ready_i' in e for e in vehicle('live_mux_selection')['errors'])
 
 
 def test_wrong_source_clock_fails():assert any('fclk' in s for s in vehicle('fclk')['errors'])

@@ -118,6 +118,16 @@ class Verification:
         ci,pn,bit=ds[0];c=self.F.cells[ci]
         if c.kind=='glue' and pn=='Y':
             op={'$and':'and','$logic_and':'and','$or':'or','$logic_or':'or','$not':'not','$logic_not':'not','$buf':'buf','$pos':'buf'}.get(c.ytype)
+            if c.ytype == '$mux':
+                select = c.ports.get('S', [])
+                if len(select) == 1:
+                    strap = self.term(select[0], seen+(net,))
+                    data_port = {('const', '0'): 'A', ('const', '1'): 'B'}.get(strap)
+                    arm = c.ports.get(data_port, [])
+                    if bit < len(arm):
+                        result = self.term(arm[bit], seen+(net,))
+                        self.memo[net] = result
+                        return result
             if op:
                 terms=[self.term(b,seen+(net,)) for port in ('A','B') for b in c.ports.get(port,[])]
                 result=terms[0] if op=='buf' and len(terms)==1 else boolean(op,terms) if op in ('and','or') else (op,*terms)
