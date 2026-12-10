@@ -114109,3 +114109,4 @@ Left: bus:leafup_o0 row 583-609 um over 405 in base too (not hi/ho). Partial lan
 - 2026-12-09 18:46 PST HOST-DOWN intel2 since 12-10 02:41 UTC: timeout
 - 2026-12-09 18:46 PST HOST-UP intel2 after 5 min
 - 2026-12-09 18:45 PST STATE [NOPROG-WATCHDOG -> COORD] NO-PROGRESS table: 1 flagged of 188 containers {'NO-PROGRESS': 1, 'DRT-BOX-STALL': 1, 'YOUNG': 88, 'NO-DATA': 28, 'KEEP': 33, 'PROGRESS': 3, 'PAUSED': 34}; full table lanes/NOPROG-TABLE.md; flagged: epyc10 ot_s81sl_leaf__t8 3_3_place_gp [NO-PROGRESS: overflow best 0.2993 vs 0.3011 before window: < 2 % in 6 h] CANCELLED
+- 2026-12-09 18:48 PST HOST-UP intel2 after 6 min

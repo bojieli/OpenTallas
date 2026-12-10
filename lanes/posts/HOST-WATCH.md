@@ -1166,3 +1166,4 @@
 - 2026-12-09 18:43 PST HOST-DOWN intel2 since 12-10 02:41 UTC: timeout
 - 2026-12-09 18:46 PST HOST-DOWN intel2 since 12-10 02:41 UTC: timeout
 - 2026-12-09 18:46 PST HOST-UP intel2 after 5 min
+- 2026-12-09 18:48 PST HOST-UP intel2 after 6 min
