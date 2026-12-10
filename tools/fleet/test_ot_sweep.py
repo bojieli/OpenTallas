@@ -5,7 +5,10 @@ import ot_delete_guard as G
 
 
 def mk(root):
-    for p in ("laneA/w1/x", "laneA/w2", "rt/keepme", "laneB/sub"):
+    for p in (
+        "laneA/w1/x", "laneA/w2", "rt/keepme", "laneB/sub",
+        "warm/OpenTallas.git", "warm/unused-tree", "laneB/OpenTallas.git",
+    ):
         os.makedirs(os.path.join(root, p), exist_ok=True)
     open(os.path.join(root, "laneB/.keep"), "w").write("")
     open(os.path.join(root, "laneA/w1/x/f"), "w").write("1")
@@ -28,6 +31,8 @@ def test_sweep_deletes_all_but_running_and_infra(monkeypatch, tmp_path):
     assert not os.path.exists(os.path.join(root, "laneA", "w2"))
     assert not os.path.exists(os.path.join(root, "laneB"))         # .keep / signed do not hold anything back
     assert os.path.isdir(os.path.join(root, "rt", "keepme"))       # infra
+    assert os.path.isdir(os.path.join(root, "warm", "OpenTallas.git"))
+    assert not os.path.exists(os.path.join(root, "warm", "unused-tree"))
 
 
 def test_sweep_records_before_delete(monkeypatch, tmp_path):

@@ -80,6 +80,9 @@ def run(a):
             for c in sorted(os.listdir(lp)):
                 if time.time() - t0 > a.max_seconds:
                     break
+                # The shared Git mirror owns linked worktree metadata across lanes.
+                if lane == "warm" and c == "OpenTallas.git":
+                    continue
                 cp = os.path.join(lp, c)
                 why = G.refuse(cp)
                 if why:
