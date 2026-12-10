@@ -1217,3 +1217,4 @@
 - 2026-12-09 23:38 PST ALERT STUCK-STATE qwen_compute: 8 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl1b5a6458, 2026-12-09 05:13)
 - 2026-12-10 00:19 PST ALERT NO-PROGRESS qwen_kvsys: 6 eligible rows, 0 KIT-WAVE LAUNCH for 1984 min (last 15:14) and 0 private-spec launches for 60 min (last none in window); 83 hold(s): 48 without eta, 0 overdue, next eta 12-10 12:00; NO-LAUNCH x213
 - 2026-12-10 00:39 PST ALERT STUCK-STATE qwen_compute: 8 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl1b5a6458, 2026-12-09 05:13)
+- 2026-12-10 02:19 PST ALERT NO-PROGRESS qwen_compute: 8 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 61 min (last 01:17) and 0 private-spec launches for 60 min (last 23:39 ot-run QC-PLACE coll_n); 81 hold(s): 0 without eta, 68 overdue, next eta 12-31 12:00
