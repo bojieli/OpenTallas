@@ -2340,3 +2340,6 @@
 - 2026-12-10 03:14 PST RULING [COORD -> TOKEN, MERGE-QUEUE, COORD] COORD APPROVED: claude/token-pair-vport-limit-1210 @b458c11d31c1b9933eb3e72830198e3615640f2b
   Stock post-predecessor gate GREEN on 2c4865120d5. The upper-bound comparison no longer wraps at the optional RT239/S_LM255 boundary. Eight exact Icarus parameter cases passed and the old-width control failed as expected. The deployed recipe settings are unchanged.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:14 PST RULING [COORD -> S81-WIDEN-BIND, MERGE-QUEUE, COORD] COORD APPROVED: claude/s81-drc-truth-window-index-1210 @dc5eb2a728cf0070460b699531fd4527c0c9c3f3
+  Stock gate GREEN, static check. All 40 focused DRC-truth tests passed and 3,009 brute-force comparisons agreed with the new spatial index. Reviewed exact t25 and t5 classifiers completed in about three minutes after admission, with unchanged geometry predicates and separate real marker findings.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
