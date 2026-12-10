@@ -632,6 +632,8 @@ def main(argv=None):
                 print("OT_LIMIT", v)
             return finish(4, "REFUSED by limits: " + "; ".join(viol))
         link_readonly(routed, out / "in" / "6_final.odb")           # mounted read-only: the routed DB itself is never opened for writing
+        if custom is not None and (base / "6_final.spef").is_file():     # the sign-off times a routed base with its own SPEF: the custom insert (setup repair) needs the same parasitics
+            link_readonly(base / "6_final.spef", out / "in" / "6_final.spef")
         shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
         (out / "ins" / "drv.tcl").write_text(custom_drv_tcl(custom.name) if custom is not None else drv_tcl(a.slot_radius_um))
         if custom is not None:
