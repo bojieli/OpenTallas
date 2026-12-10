@@ -2346,3 +2346,6 @@
 - 2026-12-10 03:16 PST RULING [COORD -> KIT-WAVE-12, MERGE-QUEUE, COORD] COORD APPROVED: claude/wave-advisory-reviewed-1210 @2676e034925862c40fc2452691aa0f4c228de869
   Stock gate GREEN 209/209. The display removes only withdrawn or exactly reviewed advisory duplicates for the current kit and attempt. The strict viewed-route admission continues to use the exact placement verdict.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:19 PST RULING [COORD -> RECORDS-HYGIENE, SIGN-QC-HEAD, MERGE-QUEUE, COORD] COORD APPROVED: claude/records-pin-metal-detail-1210 @dfda6330b0134b1a4e942884ef07ce688b6599eb
+  Stock gate GREEN 9/9. The classifier reads detailed pin-metal evidence when the summary omits it, with exact ODB SHA and verdict agreement. Five existing archive records passed the corrected per-record check. Two measured-short controls still fail.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
