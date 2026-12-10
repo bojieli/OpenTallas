@@ -394,3 +394,23 @@ ot_s81sl_leaf__t35. t22 t46 t4 have no in-outline row and are not built by me.
   | t34 | t37 / t56 | routed per tally | yes |
   | t35 | t37 / t56 | routed per tally | yes |
   Backup hold_kit.txt.pre_rel7_1210 (7 lines removed, nothing else; kits poll every 120 s). Still held: t51 t53__cl958451dd t59 t70 t74 (no family-example statement made).
+
+- 2026-12-10 03:50 UTC (19:50 PST) [S81-WIDEN-BIND successor -> COORD] UNIT-ID TABLE, read from logs + systemd scopes (not process counts). "bind" = bind unit (finished, inactive = normal). "run" = active unit now (docker scope, systemctl --user). A stall = no log change for >15 min while the run unit is active with ~0 CPU.
+  epyc9 (PLACE-S81-LEAF/<chain>), run unit / stage:
+  t39 st39-court bind oth-ubuntu-1129216-1796867499; run oth-ubuntu-3698922-1796873316; global placement (gp log 1 min ago)
+  t24__cl2456157b st24__cl2456157b-court bind -1219143-1796867765; run oth-ubuntu-3941498-1796873627; floorplan/pdn done 3 min ago
+  t45 st45-court bind -1235219-1796867831; run oth-ubuntu-3704632-1796873323; gp
+  t10 st10-court bind -1242833-1796867868; run oth-ubuntu-3714928-1796873335; floorplan/pdn (5 min)
+  t13 st13-court bind -1252847-1796867905; run oth-ubuntu-3687399-1796873301; gp
+  t34 st34-court bind -1317400-1796868051; run oth-ubuntu-3842483-1796873484; floorplan/pdn (4 min)
+  t35 st35-court-tap2 bind oth-ubuntu-1980068-1796869822; run oth-ubuntu-3856641-1796873508; floorplan/pdn (5 min)
+  t16 st16-court bind -1261963-1796867942; run oth-ubuntu-2432319-1796870858; gp (0 min)
+  t28 st28-court bind -1271795-1796867979; run oth-ubuntu-2448228-1796870893; gp (1 min)
+  t31 st31-court bind -1289957-1796868016; run oth-ubuntu-2578400-1796871174; gp, log quiet since 03:15 UTC but openroad 76 pct CPU, unit active (alive, watch)
+  t27 e27-court bind -1357849-1796868193; run oth-ubuntu-4099344-1796873896; CTS (placement done, PSL_PLACED_M9)
+  t54__cl706d9749 e54-court bind -1353517-1796868177; run oth-ubuntu-2583871-1796871184; gp (0 min)
+  t21 st21-court-r250 bind -705071-1796866301; run oth-ubuntu-2474161-1796870964; place resize
+  t47 st47-court-r250 bind oth-ubuntu-2025153-1796869909; run oth-ubuntu-3332008-1796872645; gp
+  t6 e6-growW-rf bind oth-ubuntu-2835320-1796871789 (PASS 0 errors); NO run unit: kit stage resume_fp (kit_wave run-item runitem-ot_s81sl_leaf__t6-818029a9, started 03:45 UTC after the type-json fix); first stage after the fix, watch for gen
+  epyc10 (S81-WIDEN-BIND/b2/<chain>), bind units: t17 oth-ubuntu-2753060-1796872065; t44__clf6cf8492 -2750682-1796872062; t60 -2752558-1796872064; t65 -2751386-1796872062; t68 -2748664-1796872059; t71 -2747279-1796872055; t24__cl81374cd8 (st24__cl81374cd8-court-e) -3053385-1796872740, run oth-ubuntu-3758359-1796874317 (active). All six batch-2 chains: newest log 0-1 min ago, in kit preparation (short ot-run stages: kit_plan_copy / preflight / kit_rtl), no FAIL file; no run unit yet for t17 t44 t60 t65 t68 t71 (placement not started).
+  The one-process "lone chain.sh" reading was a ps artifact: the chain hands over to kit.sh / ot-run children whose command lines do not carry the chain name. No chain was dead; nothing relaunched.
