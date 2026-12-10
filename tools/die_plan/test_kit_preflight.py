@@ -39,6 +39,8 @@ def test_runner_stops_before_costly_stage(tmp_path,gate,code):
     for f in fake.iterdir():f.chmod(0o755)
     run=tmp_path/'run.sh';run.write_text(gen_phys.RUN_KIT)
     env={**os.environ,'PATH':str(fake)+':'+os.environ['PATH'],'TEST_KIT':str(kit),'TEST_ENV':str(envsh)}
+    # Fleet Bash startup prepends the live Docker shim over the fixture.
+    env.pop('BASH_ENV', None)
     p=subprocess.run(['bash',str(run),str(kit),'route','16','2'],env=env,capture_output=True,text=True)
     assert p.returncode!=0, p.stdout+p.stderr
     calls=(kit/'make.log').read_text() if (kit/'make.log').exists() else ''
