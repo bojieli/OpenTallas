@@ -182,13 +182,16 @@ def port_setup(c):
     return [e for e, _s in c["setup_fail"] if is_port(e)]
 
 
-def choose(c, rows, unpaid, tried, clock_first=False, can_register=False, can_affinity=False):
+def choose(c, rows, unpaid, tried, clock_first=False, can_register=False, can_affinity=False, can_setup=False):
     """pure: the next step.  tried = steps that already ran without gain (never repeated).  clock_first: rebalance before any pad
     (a pad costs about 4.4 ps of TT setup per ps of FF hold, a clock offset about 1.3)."""
     if c["passed"]:
         return None
     # SIGN-S81 12-08: an internal setup end needs the register stage, whose re-route throws away every ECO made on this database
     # (hours each): when it can be run (runner + CTS / GRT database) it goes first
+    # COORD 12-09: data-path setup repair (resize / swap / buffer / split, no RTL change) goes before the register stage, which changes the latency
+    if can_setup and "setup" not in tried and any(e not in set(port_setup(c)) for e, _s in c["setup_fail"]):
+        return "setup"
     if can_register and "register" not in tried and any(e not in set(port_setup(c)) for e, _s in c["setup_fail"]):
         return "register"
     if can_affinity and "affinity" not in tried and c["hold_internal"]:      # a CTS rebuild: before any ECO it would discard
@@ -424,7 +427,7 @@ def killed_route(res, out):
     return not any(k in tail for k in ("[ERROR", "Error:", "OT_HEI_ROUTE_DONE"))
 
 
-def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, need_gb=64):
+def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, need_gb=64, corner="ff"):
     """one ECO step (insert -> incremental route -> refill -> sign-off); a route that was killed is run again (up to tries) in a new
     directory, each time after the host has need_gb really free"""
     rc, res = 3, {}
@@ -433,7 +436,7 @@ def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, 
         o = out if k == 0 else out.with_name("%s_try%d" % (out.name, k + 1))
         waited = wait_for_memory(need_gb)
         restart = {"resume_from": previous} if previous is not None else {}
-        rc, res = eco_once(kit, base, name, so, o, threads, plan_file, insert_tcl, **restart)
+        rc, res = eco_once(kit, base, name, so, o, threads, plan_file, insert_tcl, **dict(restart, **({"corner": corner} if corner != "ff" else {})))
         res["dir"], res["waited_for_memory_s"], res["attempt"] = str(o), waited, k + 1
         if not (rc == 3 and killed_route(res, o)):
             break
@@ -446,13 +449,13 @@ def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, 
     return rc, res
 
 
-def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resume_from=None):
+def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resume_from=None, corner="ff"):
     cmd = [sys.executable, "-I", HERE / "hold_eco_internal_run.py", "--base", base, "--kit", kit, "--name", name, "--out", out,
            "--first-signoff", so, "--threads", threads, "--plan-file", plan_file, "--max-ends", 10 ** 7, "--max-worst-ps", 10 ** 7,
            "--min-setup-room-ps", GS, "--slot-radius-um", 20,
            "--skip-setup-room"]             # pad_plan() judged the room (an end with no TT path, e.g. a macro data pin, pays any count); the sign-off after decides
     if insert_tcl:
-        cmd += ["--insert-tcl", insert_tcl, "--insert-corner", "ff"]
+        cmd += ["--insert-tcl", insert_tcl, "--insert-corner", corner]
     if resume_from is not None:
         cmd += ["--resume-route-from", resume_from]
     rc = sh(cmd, str(out) + ".log")
@@ -474,6 +477,21 @@ def can_register(kit, base):
     gen = Path(kit).parent
     return any((gen / r).is_file() for r in ("run_kit.sh", "run_kit_kv.sh")) and str(stage_db(Path(base))).startswith(("4_", "5_1")) \
         and (HERE / "autoclose_run.sh").is_file()
+
+
+def register_reason(kit, base):
+    """why the register step cannot run on this database ("" = it can): written to S2CLOSE.json, COORD 12-09 asked why a 170-185 end 'register stage' verdict did not run"""
+    gen = Path(kit).parent
+    if not any((gen / r).is_file() for r in ("run_kit.sh", "run_kit_kv.sh")):
+        return "no run_kit.sh / run_kit_kv.sh beside the kit (%s)" % gen
+    sd = stage_db(Path(base))
+    if sd is None:
+        return "no 4_cts.odb / 5_1_grt.odb / 3_place.odb in the routed base %s (the register loop restarts from a pre-route stage database)" % base
+    if not sd.startswith(("4_", "5_1")):
+        return "only %s in the routed base: the register restart needs a CTS or GRT database" % sd
+    if not (HERE / "autoclose_run.sh").is_file():
+        return "autoclose_run.sh missing from the tool tree"
+    return ""
 
 
 # COORD ruling 12-08: leaf_affinity is off in stage 1 and no ECO can apply it, so a HEAD / QC block that fails internal hold and was
@@ -720,10 +738,11 @@ def run(a):
         rec["final"] = summary(cur)
         return finish(5, "NEEDS RTL STAGE: %d half-cycle input ends into landing rings (worst %.1f ps); nothing run, so no padding is redone"
                       % (len(need), rec["needs_rtl_stage"]["worst_ps"]))
-    tried, clock_info, unpaid, failed = set(s for s in ("clock", "pads", "register", "port", "portreg", "affinity") if s not in steps_allowed), None, [], {}
+    tried, clock_info, unpaid, failed = set(s for s in ("clock", "pads", "register", "port", "portreg", "affinity", "setup") if s not in steps_allowed), None, [], {}
+    rec["register_unavailable"] = register_reason(kit, base) if "register" in steps_allowed else "register not in --steps"
     for it in range(a.max_iter):
         rows, unpaid = pad_plan(cur["hold_internal"], tt)
-        step = choose(cur, rows, unpaid, tried, a.clock_first, can_register=can_register(kit, base), can_affinity=can_affinity(kit, base, a.name))
+        step = choose(cur, rows, unpaid, tried, a.clock_first, can_register=can_register(kit, base), can_affinity=can_affinity(kit, base, a.name), can_setup=True)
         if step is None:
             break
         d = out / ("i%d_%s" % (it, step))
@@ -785,6 +804,13 @@ def run(a):
             plan.write_text("# output port\tbuf|reg\n" + "".join("%s\t%s\n" % (p, "reg" if step == "portreg" else "buf") for p in ports))
             st["ports"] = {"ends": len(ports), "mode": "reg" if step == "portreg" else "buf"}
             rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan, HERE / "post_route_drv" / "port_fix_insert.tcl")
+        elif step == "setup":
+            d.mkdir(parents=True, exist_ok=True)
+            ends = [(e, s) for e, s in cur["setup_fail"] if not is_port(e)]
+            plan = d / "setup_plan.tsv"
+            plan.write_text("# endpoint\textracted TT slack ps (internal failing setup ends of the sign-off)\n" + "".join("%s\t%.2f\n" % r for r in ends))
+            st["setup"] = {"ends": len(ends), "worst_ps": min(s for _e, s in ends)}
+            rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan, HERE / "post_route_drv" / "setup_repair_insert.tcl", corner="tt")
         elif step == "clock":
             ok, info = pairs_dump(kit, base, so, d / "pairs")
             st["pairs"] = info
@@ -846,7 +872,7 @@ def main(argv=None):
     r.add_argument("--kit", required=True); r.add_argument("--base", required=True); r.add_argument("--name", required=True)
     r.add_argument("--out"); r.add_argument("--first-signoff"); r.add_argument("--max-iter", type=int, default=6)
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
-    r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="port,portreg,clock,pads,register,affinity")
+    r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="port,portreg,clock,pads,setup,register,affinity")
     r.add_argument("--sign-image", default="openroad/orfs:latest")
     r.add_argument("--no-docker-check", action="store_true")
     r.add_argument("--no-reroute", action="store_true", help="register step: build the fork but do not start its route")

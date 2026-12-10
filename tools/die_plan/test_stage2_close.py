@@ -947,3 +947,13 @@ def test_printed_negative_zero_is_a_hold_violation():
     assert S.neg_zero(float("-0.00")) < 0 and S.neg_zero(0.0) == 0.0 and S.neg_zero(1.5) == 1.5
     c = S.classify([dict(end="a/D", start="b/QN", sk="reg", ek="reg", ff=S.neg_zero(float("-0.00")))], {"a/D": 10.0})
     assert len(c["hold_internal"]) == 1 and not c["passed"]
+
+
+def test_setup_repair_goes_before_register_and_is_tried_once():
+    """COORD 12-09: internal setup ends get the data-path repair (no RTL change) before the register stage; a port-only failure never does"""
+    c = {"passed": False, "setup_fail": [("u/a/D", -60.0)], "hold_internal": [], "hold_port": [], "tt_wns": -60.0, "hold_wns": 0.0}
+    assert S2.choose(c, [], [], set(), can_register=True, can_setup=True) == "setup"
+    assert S2.choose(c, [], [], {"setup"}, can_register=True, can_setup=True) == "register"
+    assert S2.choose(c, [], [], {"setup", "register", "clock"}, can_setup=True) is None
+    cp = dict(c, setup_fail=[("out_port", -60.0)])
+    assert S2.choose(cp, [], [], set(), can_setup=True) != "setup"
