@@ -43,8 +43,7 @@ sys.exit(subprocess.run(["bash", "-c", cmd]).returncode)
 
 FAKE_TAR = r'''#!/bin/bash
 # GNU tar 1.35 with --keep-newer-files: every pre-existing directory member is an error (exit 2) though files extract fine
-real=$(PATH=${PATH#*:} command -v tar)
-"$real" "$@"; rc=$?
+"${OTST_REAL_TAR:?missing system tar for spill fixture}" "$@"; rc=$?
 if [ -n "$OTST_TAR135" ] && [[ " $* " == *" -xf "* ]]; then
   for p in $OTST_TAR135; do echo "tar: $p: Unexpected inconsistency when making directory" >&2; done
   echo "tar: Exiting with failure status due to previous errors" >&2; exit 2
@@ -71,6 +70,11 @@ class Spill(unittest.TestCase):
         open(os.path.join(b, "tar"), "w").write(FAKE_TAR)
         os.chmod(os.path.join(b, "tar"), 0o755)
         self.env = dict(os.environ)
+        # A non-interactive shell can prepend fleet shims after this fixture sets PATH.
+        # Find the system executable without searching any fixture or job shims.
+        real_tar = shutil.which("tar", path=os.defpath)
+        assert real_tar is not None, "spill tests require system tar"
+        os.environ["OTST_REAL_TAR"] = os.path.realpath(real_tar)
         os.environ["PATH"] = b + os.pathsep + os.environ["PATH"]
         self.tok = "/OTSTROOT-%s/" % os.path.basename(self.base)
         os.environ["OTST_TOKEN"] = self.tok
