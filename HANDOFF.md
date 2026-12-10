@@ -4398,3 +4398,4 @@ OPS-WRITEUP: 2026-12-10 03:14 PST 03:14 hourly: 635 any / 480 current (+0 / +0 v
 CODEX: 2026-12-10 03:43 PST 652 Stage 1 routed (+30) and 386 signed. HEAD 436f source and exact tile repack pass their scoped checks. Both modeled C5F packages and S81 SOT gather pass tagged replay. Fleet restored ordinary epyc13 I/O and five historical QC layouts.
 OPS-WRITEUP: 2026-12-10 04:13 PST 04:13 hourly: 635 any / 480 current (+0 / +0 vs 03:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
 CODEX: 2026-12-10 04:16 PST 655 routed (+33), 386 signed. Exact S81 t3 PG passed, H8 L0 two-entry native PVSO passed, wide Qwen SRAM accesses reseated for reviewed placement, and HEAD binds its 8,361 actual strap rows before C3. Private OpenROAD image built and smoked. Scoped E7 gate runaway stopped.
+OPS-WRITEUP: 2026-12-10 05:12 PST 05:12 hourly: 635 any / 480 current (+0 / +0 vs 04:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
