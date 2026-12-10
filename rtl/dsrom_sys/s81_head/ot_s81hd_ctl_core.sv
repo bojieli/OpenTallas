@@ -42,12 +42,22 @@ module ot_s81hd_ctl_core #(parameter integer SK=11,parameter integer MUT_DRAFT_E
    if(htv[0])rp<=1;
    if(htv[1])sp<=1;
   end
+ // HEAD-CTL 12-10: rq loads under 16 kept copies of htv[0] (35 bits each, same cycle, 0 latency) instead of one 553-load enable net
+ wire[15:0]hvc;genvar q;
  generate if(DATA_RST!=0)begin:g_qr
   always@(posedge ck or negedge rst_n)
-   if(!rst_n)begin rq<=553'd0;sq<=553'd0;end
-   else begin if(htv[0])rq<=htd[552:0]; if(htv[1])sq<=htd[1105:553]; end
+   if(!rst_n)sq<=553'd0;
+   else begin if(htv[1])sq<=htd[1105:553]; end
+  for(q=0;q<16;q=q+1)begin:g_rq
+   always@(posedge ck or negedge rst_n)
+    if(!rst_n)rq[((q==15)?552:q*35+34):q*35]<=0;
+    else if(hvc[q])rq[((q==15)?552:q*35+34):q*35]<=htd[((q==15)?552:q*35+34):q*35];
+  end
  end else begin:g_qn
-  always@(posedge ck)begin if(rst_n&&htv[0])rq<=htd[552:0]; if(rst_n&&htv[1])sq<=htd[1105:553]; end
+  always@(posedge ck)begin if(rst_n&&htv[1])sq<=htd[1105:553]; end
+  for(q=0;q<16;q=q+1)begin:g_rq
+   always@(posedge ck)if(rst_n&&hvc[q])rq[((q==15)?552:q*35+34):q*35]<=htd[((q==15)?552:q*35+34):q*35];
+  end
  end endgenerate
  wire[275:0]hlane;wire job;
  ot_s81hd_host276_tx #(.IDLE_ZERO(1),.HOLD_REAL(1),.HOLD_RST(DATA_RST)) u_ht(.ck(ck),.rn(rst_n),.v(send),.frame(send_frame),.lane(hlane),.fault(host_tf));
@@ -63,7 +73,7 @@ module ot_s81hd_ctl_core #(parameter integer SK=11,parameter integer MUT_DRAFT_E
   .ri(lepk_i0),.mu_rt(ctrl_i0),.lw(lw_i),.lep_f(lep_fault_i),.ro(core_ro),.mu_c(muc),.mu_rc(murc),.ctl_f(lepf_o0),
   .sn_o(x_o),.ss_o(unused_duplicate),.sn_i(b_i),.ss_i(b_i),
   .mtx_v(mtv),.mtx_d(mtd),.mrx_v(mrv),.mrx_d(mrd),.mflt({24{(|epf)||(|rxf)||(|txf)}}),
-  .htx_v(htv),.htx_d(htd),.hrx_v(hrv),.hrx_d(hrd),.hflt({8{host_rf||host_tf}}),
+  .htx_v(htv),.htx_v0_cp(hvc),.htx_d(htd),.hrx_v(hrv),.hrx_d(hrd),.hflt({8{host_rf||host_tf}}),
   .dtx_v(unused_dv),.dtx_d(unused_dd),.drx_v(dvalid),.drx_d(dframe),.dflt({4{lep_fault_i}}),
   .draft_slot_free(!adapter_fault),.draft_valid_o(dv),.draft_frame_o(dd));
  assign unit_o0={muc,murc};

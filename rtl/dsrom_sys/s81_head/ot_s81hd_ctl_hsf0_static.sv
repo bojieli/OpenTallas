@@ -32,6 +32,8 @@ module ot_s81hd_ctl_hsf0_static #(parameter integer SK=11, parameter integer MUT
     // 2 host lanes
     output wire [1:0]        htx_v,
     output wire [2*553-1:0]  htx_d,
+    // HEAD-CTL 12-10: 16 kept copies of htx_v[0] (same D, tk_pop) for the 553 enable loads of the result hold rq in ot_s81hd_ctl_core
+    output wire [15:0]       htx_v0_cp,
     input  wire [1:0]        hrx_v,
     input  wire [2*553-1:0]  hrx_d,
     input  wire [7:0]        hflt,
@@ -688,6 +690,13 @@ module ot_s81hd_ctl_hsf0_static #(parameter integer SK=11, parameter integer MUT
     // ================================================================== RO stage (forward > token > host)
     wire blk = window_open || o2 || o3 || p1_op;                    // window open or about to open
     reg htv0_q;
+    // HEAD-CTL 12-10: htv0_q fed 553 rq load enables through a 4-level buffer tree (hd_ctl de1da52ae7a4 TT -179.22 ps, 58 ends).
+    // 16 parameter-free kept copies (same D as htv0_q, 0 cycles, no reset: as the st_c copies) drive 35 enables each; htv0_q keeps rp.
+    wire [15:0] htv0_c;
+    generate for (k = 0; k < 16; k = k + 1) begin : g_hv0
+        ot_s81hd_kf u_f (.ck(ck), .d(tk_pop), .q(htv0_c[k]));
+    end endgenerate
+    assign htx_v0_cp = htv0_c;
     assign tk_pop = tk_hv && !f5v && !blk && !htv0_q;
     assign token_retire=tk_pop && !tr_mask && tk_q[60:40]==job_identity[20:0] && {tk_q[152:151],tk_q[39:32]}==job_identity[30:21];
     assign hf_pop = hf_hv && !f5v && !blk && !tk_pop && !sd_pop && !hs_pop && cslot;
