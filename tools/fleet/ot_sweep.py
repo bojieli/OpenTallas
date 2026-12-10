@@ -50,7 +50,7 @@ def _cls(why):
     w = why or ""
     for k, pat in (("local-live", "running process or container uses"), ("fleet-live", "another host"), ("fleet-list-stale", "fleet live list"),
                    ("docker-no-answer", "docker did not answer"), ("recent-write", "written in the last"), ("scan-unfinished", "recent-write scan"),
-                   ("sealed", "sealed"), ("spool", "spool"), ("symlink", "symlink"), ("shallow", "too shallow")):
+                   ("sealed", "sealed"), ("keep", "keep marker"), ("spool", "spool"), ("symlink", "symlink"), ("shallow", "too shallow")):
         if pat in w:
             return k
     return "other"

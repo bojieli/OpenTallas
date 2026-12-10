@@ -1108,6 +1108,42 @@ def refuse(target, protected=None, ptext=None, why_list=None, current=None, allo
     return why
 
 
+KEEP_MARK = ".ot-keep-until"      # R34-1209 (COORD, DIE-S81-KV t2_att bind loss): a result dir an owner has not exported yet
+KEEP_MAX_S = 48 * 3600           # bounded: the marker never protects for more than 48 h from its own mtime (disk never blocks, OWNER 12-06)
+KEEP_DISK_FLOOR_GB = 150         # below this much free space on the filesystem the marker is ignored
+
+
+def keep_marker_refusal(t, now=None):
+    """-> reason when <t>/.ot-keep-until (first line: epoch seconds the owner wants it kept until, optional text after) is valid: not expired,
+    not older than KEEP_MAX_S counted from the file's mtime, and the filesystem has at least KEEP_DISK_FLOOR_GB free.  Never raises."""
+    import time as _t
+    now = now or _t.time()
+    mk = os.path.join(t, KEEP_MARK)
+    try:
+        st = os.lstat(mk)
+        if not stat_isreg(st.st_mode):
+            return None
+        first = open(mk).readline().split()
+        until = float(first[0]) if first else st.st_mtime + KEEP_MAX_S
+    except (OSError, ValueError):
+        return None
+    until = min(until, st.st_mtime + KEEP_MAX_S)
+    if now >= until:
+        return None
+    try:
+        sv = os.statvfs(t)
+        if sv.f_bavail * sv.f_frsize / 2**30 < KEEP_DISK_FLOOR_GB:
+            return None
+    except OSError:
+        return None
+    return "keep marker %s (owner's result dir, until %d, max 48 h)" % (KEEP_MARK, int(until))
+
+
+def stat_isreg(mode):
+    import stat as _s
+    return _s.S_ISREG(mode)
+
+
 def _refuse_running_only(target, ptext=None):
     ab = os.path.abspath(target)
     t = canon(ab)
@@ -1118,6 +1154,9 @@ def _refuse_running_only(target, ptext=None):
     sr_ = sealed_refusal(t)
     if sr_:
         return sr_
+    km_ = keep_marker_refusal(t)
+    if km_:
+        return km_
     used = live_usage_refusal(t, ptext)
     if used:
         return used
