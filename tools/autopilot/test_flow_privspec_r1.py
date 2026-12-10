@@ -358,7 +358,8 @@ def test_chain_signs_off_with_the_autopilot_submit_argv(tmp_path, monkeypatch):
     import autopilot as AP
     assert argv[:2] == ["/bin/ot-run", "--mem"] and argv[argv.index("--hosts") + 1] == "epyc9" and "--disk" in argv
     assert argv[argv.index("--dir") + 1] == K and AP.ADMISSION_BOOTSTRAP in argv
-    assert argv[-5:] == ["/srv/w/items/t/gen/run_kit.sh", K, "route", "40", "8"]
+    assert argv[argv.index("--threads") + 1] == "16"
+    assert argv[-5:] == ["/srv/w/items/t/gen/run_kit.sh", K, "route", "40", "16"]
     assert json.loads(argv[argv.index("--reviewed-place") + 1])["odb_sha256"] == "3" * 64
     assert "--stage" in argv and "/srv/w/items/t/gen/run_kit.sh" in argv          # the runner outside the kit is staged too
     assert "OT_GPL_SPARSE_UTIL" not in env and env.get("OT_LANE")
@@ -435,7 +436,8 @@ def test_chain_diagnostic_grt_requires_the_same_review(tmp_path, monkeypatch):
     sp, res, out, run, fail, popen, wait, calls, popens, waits, K = chain_fixture(tmp_path, monkeypatch, receipt={})
     assert KW.private_chain(sp, res, out, "grt", run, fail, {}, popen=popen, wait=wait) == 0
     argv = popens[0][0]
-    assert argv[-5:] == ["/srv/w/items/t/gen/run_kit.sh", K, "grt", "40", "8"]
+    assert argv[argv.index("--threads") + 1] == "16"
+    assert argv[-5:] == ["/srv/w/items/t/gen/run_kit.sh", K, "grt", "40", "16"]
     assert "--reviewed-place" in argv and res["verdict"] == "PASS" and res["stage"] == "grt"
     assert [w[w.index("--stage") + 1] for w in waits] == ["cts", "grt"]
 
