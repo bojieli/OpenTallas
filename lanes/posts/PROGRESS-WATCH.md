@@ -1197,3 +1197,4 @@
 - 2026-12-09 16:30 PST ALERT NO-PROGRESS qwen_compute: 8 candidate rows before launch checks, 0 KIT-WAVE LAUNCH for 63 min (last 15:26) and 0 private-spec launches for 60 min (last 08:39 ot-run QC-PLACE slw_sc_v1__cl63e5a7a2); 81 hold(s): 0 without eta, 68 overdue, next eta 12-31 12:00
 - 2026-12-09 16:30 PST ALERT STUCK-STATE qwen_compute: 8 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl1b5a6458, 2026-12-09 05:13)
 - 2026-12-09 16:40 PST ALERT [PROGRESS-WATCH -> COORD] TICK-DEAD: no autopilot TICK-TIMES line since 16:12:54 (28 min; no launch or classify meanwhile) running tick started 16:15:34, last mark 'after admit_new'. Look: systemctl --user status autopilot.service; autopilot/tick_stack.log
+- 2026-12-09 17:31 PST ALERT STUCK-STATE qwen_compute: 8 current-plan row(s) CANCELLED/SUPERSEDED with no successor for 60+ min (e.g. cbf_q00__cl1b5a6458, 2026-12-09 05:13)
