@@ -10,6 +10,44 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import die_real_block_check as D  # noqa: E402
 
 
+class PhysicalStrapContacts(unittest.TestCase):
+    def setUp(self):
+        self.row = {
+            "inst": "host_w", "pin": "strap_ca_efall", "net": "VSS",
+            "shapes": [["VIA", "VIA56", 9190344, 1628768]],
+        }
+        self.conn = {"host_w": {"strap_ca_efall": "VSS"}}
+        self.key = ("VSS", ("VIA56", 9190344, 1628768))
+        self.contact = ("host_w", "strap_ca_efall")
+
+    def bind(self, rows, conn):
+        return D.physical_strap_vias({"schema": "opentallas.strap_tie.v1", "ties": rows}, conn)
+
+    def test_exact_same_supply_via_only(self):
+        index = self.bind([self.row], self.conn)
+        self.assertEqual(index, {self.key: self.contact})
+        self.assertNotIn(("VDD", self.key[1]), index)
+        self.assertNotIn(("VSS", ("VIA67", 9190344, 1628768)), index)
+        self.assertNotIn(("VSS", ("VIA56", 9190345, 1628768)), index)
+
+    def test_wrong_native_supply_or_colliding_host_has_no_claim(self):
+        wrong = {"host_w": {"strap_ca_efall": "VDD"}}
+        self.assertFalse(self.bind([self.row], wrong))
+        second = self.row | {"inst": "host_e"}
+        both = self.conn | {"host_e": self.conn["host_w"]}
+        self.assertFalse(self.bind([self.row, second], both))
+
+    def test_unique_lower_bterm_and_no_inconsistent_aliases(self):
+        native = {"strap_ca_efall": "lower_net"}
+        self.assertEqual(D.strap_contact_net(self.contact, "VSS", native, self.conn), "lower_net")
+        self.assertIsNone(D.strap_contact_net(self.contact, "VSS", {}, self.conn))
+        ambiguous = native | {"strap_ca_efall[0]": "second_net"}
+        self.assertIsNone(D.strap_contact_net(self.contact, "VSS", ambiguous, self.conn))
+        conflicting = native | {"unrelated_port": "lower_net"}
+        conn = {"host_w": self.conn["host_w"] | {"unrelated_port": "output_signal"}}
+        self.assertIsNone(D.strap_contact_net(self.contact, "VSS", conflicting, conn))
+
+
 class Geometry(unittest.TestCase):
     def test_overlap_is_positive_area(self):
         self.assertTrue(D.overlaps((0, 0, 10, 10), (9, 9, 20, 20)))
@@ -102,6 +140,12 @@ class Verdict(unittest.TestCase):
         for g in D.GATES:
             self.assertEqual(D.verdict({"a": {"fail": {g: 1}}}, {})[0], "FAIL", g)
         self.assertEqual(D.verdict({"a": {"fail": {}}}, {"masters_not_checked": 0})[0], "PASS")
+
+    def test_merge_rejects_different_physical_strap_ledgers(self):
+        common = {"schema": D.SCHEMA, "rule": "column", "die": {"sha256": "one"},
+                  "masters": {}}
+        with self.assertRaisesRegex(ValueError, "different physical strap ledgers"):
+            D.merge([common, common | {"physical_tie_ledger_sha256": "applied"}])
 
     def test_merge(self):
         self.assertEqual(D.merge([self.part("a", {}), self.part("b", {})])["verdict"], "PASS")

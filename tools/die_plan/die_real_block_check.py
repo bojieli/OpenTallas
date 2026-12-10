@@ -9,6 +9,7 @@ OpenROAD-python entry (openroad -no_init -python -exit die_real_block_check.py),
   DIE_ODB      die database
   MANIFEST     JSON {"masters": {die master name: {"odb": path, "sha256": hex}}}
   OUT          result JSON (schema opentallas.die_real_block_check.v1)
+  PHYSICAL_TIE_LEDGER  optional applied strap_tie.py plan for exact permitted supply-via contacts
   RESERVE_DIR  optional: reserve_<master>.tsv (column "instance") = block filler/decap instances removed under die cells
   RULE         strict (default): a die cell over block signal M1, M2 or M3 fails.  m1m2: M1 / M2 fail.  m1only: only M1
                fails; M2/M3 over the
@@ -323,6 +324,8 @@ def merge(parts):
             continue
         if p["die"]["sha256"] != out["die"]["sha256"] or p["schema"] != out["schema"] or p["rule"] != out["rule"]:
             raise ValueError("parts are not of the same die database and rule")
+        if p.get("physical_tie_ledger_sha256") != out.get("physical_tie_ledger_sha256"):
+            raise ValueError("parts use different physical strap ledgers")
         if set(p["masters"]) & set(out["masters"]):
             raise ValueError("master checked twice")
         out["masters"].update(p["masters"])
@@ -380,8 +383,51 @@ class Vias:
         return self.d[n]
 
 
+def physical_strap_vias(payload, connections):
+    """Index unambiguous applied strap claims by the exact native via identity."""
+    import strap_tie
+
+    if payload.get("schema") != "opentallas.strap_tie.v1" or not isinstance(payload.get("ties"), list):
+        raise ValueError("PHYSICAL_TIE_LEDGER must be a strap_tie.v1 ledger")
+    claims = collections.defaultdict(set)
+    for row in payload["ties"]:
+        host, pin, supply = row["inst"], row["pin"], row["net"]
+        if supply not in ("VDD", "VSS") or not strap_tie.STRAP.fullmatch(pin):
+            raise ValueError(f"invalid physical strap identity: {host}/{pin} on {supply}")
+        pins = connections.get(host, {})
+        names = [name for name in strap_tie.die_pin_names(pin) if name in pins]
+        for shape in row["shapes"]:
+            if shape[0] != "VIA":
+                continue
+            _, via, x, y = shape
+            key = (supply, (via, x, y))
+            claim = (host, pin) if len(names) == 1 and pins[names[0]] == supply else None
+            claims[key].add(claim)
+    return {key: next(iter(owners)) for key, owners in claims.items() if len(owners) == 1 and None not in owners}
+
+
+def strap_contact_net(contact, supply, named_nets, connections):
+    """Resolve the exact lower BTerm to one net with no conflicting die connection."""
+    import strap_tie
+
+    if contact is None:
+        return None
+    host, pin = contact
+    pins = connections[host]
+    variants = set(strap_tie.die_pin_names(pin))
+    variants.update(name + "[0]" for name in tuple(variants) if "[" not in name)
+    lower_terms = [name for name in variants if named_nets.get(name)]
+    if len(lower_terms) != 1:
+        return None
+    net = named_nets[lower_terms[0]]
+    for port, die_net in pins.items():
+        if die_net != supply and any(named_nets.get(name) == net for name in strap_tie.die_pin_names(port)):
+            return None
+    return net
+
+
 def swire_shapes(net, vias):
-    """(level, rect, via id or -1, is lowest layer of its via)"""
+    """(level, rect, via id or -1, is lowest layer, exact via name/x/y or None)"""
     vid = 0
     for sw in net.getSWires():
         for s in sw.getWires():
@@ -390,13 +436,14 @@ def swire_shapes(net, vias):
                 px, py = s.getViaXY()
                 b = vias.boxes(v)
                 low = min(l for _, l, _ in b)
+                via_site = (v.getName(), px, py)
                 for _, l, r in b:
-                    yield l, (px + r[0], py + r[1], px + r[2], py + r[3]), vid, l == low
+                    yield l, (px + r[0], py + r[1], px + r[2], py + r[3]), vid, l == low, via_site
                 vid += 1
             else:
                 layer = s.getTechLayer()
                 if routing(layer):
-                    yield layer.getRoutingLevel(), box(s), -1, False
+                    yield layer.getRoutingLevel(), box(s), -1, False, None
 
 
 def wire_shapes(odb, net, vias):
@@ -445,7 +492,7 @@ def load(odb, path):
 class DieSide:
     """everything the die puts inside the outlines of the selected block masters, in each block's own frame"""
 
-    def __init__(self, odb, path, select):
+    def __init__(self, odb, path, select, physical_ties=None):
         db = load(odb, path)
         blk = db.getChip().getBlock()
         self.dbu = blk.getDbUnitsPerMicron()
@@ -472,6 +519,7 @@ class DieSide:
         _, bad_straps, open_ties = strap_tie.die_strap_state(blk)
         self.strap_level = {"strap_pins_not_on_supply": len(bad_straps), "strap_obligations_open": len(open_ties)}
         self.strap_examples = dict(not_on_supply=bad_straps[:20], obligations_open=open_ties[:20])
+        tie_vias = physical_strap_vias(physical_ties, self.conn) if physical_ties is not None else {}
         self.block_masters = sorted({v[0] for v in self.insts.values()})
         self.select = [m for m in self.block_masters if select is None or m in select]
         self.hash = {}
@@ -493,23 +541,25 @@ class DieSide:
         vias = Vias()
         self.netnames = []
         self.signal = {m: [] for m in self.select}                       # (level, rect, net id, instance)
-        self.supply = {m: collections.Counter() for m in self.select}    # (level, rect, net name, lands) -> multiplicity
+        self.supply = {m: collections.Counter() for m in self.select}    # (level, rect, net name, lands, strap contact) -> multiplicity
         self.landing_insts = {m: collections.defaultdict(set) for m in self.select}
         self.supply_vias_total = 0
         for net in blk.getNets():
             name = net.getName()
             is_supply = str(net.getSigType()) in ("POWER", "GROUND")
             if is_supply:
-                for l, r, vid, low in swire_shapes(net, vias):
+                for l, r, _, low, via_site in swire_shapes(net, vias):
                     lands = bool(low and l <= 7)
                     self.supply_vias_total += lands
+                    contact = tie_vias.get((name, via_site))
                     for h in self.hosts(r):
-                        self._put(h, l, r, lambda mn, q, h=h: self._supply(mn, h, l, q, name, lands))
+                        strap = contact if contact is not None and contact[0] == h else None
+                        self._put(h, l, r, lambda mn, q: self._supply(mn, h, l, q, name, lands, strap))
                 continue
             nid = len(self.netnames)
             self.netnames.append(name)
             shapes = [(l, r) for l, r in wire_shapes(odb, net, vias)]
-            shapes += [(l, r) for l, r, _, _ in swire_shapes(net, vias)]
+            shapes += [(l, r) for l, r, _, _, _ in swire_shapes(net, vias)]
             for l, r in shapes:
                 for h in self.hosts(r):
                     self._put(h, l, r, lambda mn, q, h=h: self.signal[mn].append((l, q, nid, h)))
@@ -533,8 +583,8 @@ class DieSide:
         c = (max(r[0], b[0]), max(r[1], b[1]), min(r[2], b[2]), min(r[3], b[3]))
         sink(mn, to_master(b, o, g["w"], g["h"], c))
 
-    def _supply(self, mn, host, level, q, net, lands):
-        self.supply[mn][(level, q, net, lands)] += 1
+    def _supply(self, mn, host, level, q, net, lands, strap):
+        self.supply[mn][(level, q, net, lands, strap)] += 1
         if lands:
             self.landing_insts[mn][(level, q, net)].add(host)
 
@@ -603,10 +653,15 @@ def check_master(odb, die, mn, entry, reserve, rule="strict"):
             layer_index[level].add(q)
             meta[level].append(("signal", allowed(die.netnames[n], host), 1, die.netnames[n]))
     landings = []
-    for (level, q, net, lands), mult in die.supply.get(mn, {}).items():
+    strap_net_cache = {}
+    for (level, q, net, lands, strap), mult in die.supply.get(mn, {}).items():
         if q[0] < q[2] and q[1] < q[3]:
             layer_index[level].add(q)
-            meta[level].append(("supply", frozenset([net]), mult, net))
+            if strap is not None and (net, strap) not in strap_net_cache:
+                strap_net_cache[net, strap] = strap_contact_net(strap, net, net_of_bterm, die.conn)
+            block_net = strap_net_cache.get((net, strap))
+            allowed_nets = frozenset((net, block_net)) if block_net is not None else frozenset((net,))
+            meta[level].append(("supply", allowed_nets, mult, net))
             if lands:
                 landings.append((level, q, net, mult))
     land_index = collections.defaultdict(Index)
@@ -695,7 +750,7 @@ def check_master(odb, die, mn, entry, reserve, rule="strict"):
 
     for name in supply_nets:
         base = link
-        for level, r, vid, _ in swire_shapes(blk.findNet(name), vias):
+        for level, r, vid, _, _ in swire_shapes(blk.findNet(name), vias):
             if vid >= 0:
                 link = max(link, base + vid + 1)
             pg_shape(name, level, r, base + vid if vid >= 0 else -1)
@@ -837,7 +892,14 @@ def run():
     signal_violation((), rule)  # reject an unknown rule before any work
     manifest = json.load(open(env["MANIFEST"]))["masters"]
     select = set(env["MASTERS"].split(",")) if env.get("MASTERS") else None
-    die = DieSide(odb, env["DIE_ODB"], select)
+    ledger = env.get("PHYSICAL_TIE_LEDGER")
+    physical_ties = None
+    if ledger:
+        with open(ledger, "rb") as f:
+            ledger_bytes = f.read()
+        ledger_sha256 = hashlib.sha256(ledger_bytes).hexdigest()
+        physical_ties = json.loads(ledger_bytes)
+    die = DieSide(odb, env["DIE_ODB"], select, physical_ties)
     masters = {}
     rdir = env.get("RESERVE_DIR")
     for mn in die.select:
@@ -860,6 +922,8 @@ def run():
            "masters": masters, "die_level": die_level, "totals": totals(masters),
            "cells_outside_every_block": die.cells_outside[:100], "straps": die.strap_examples,
            "not_checked": ["spacing/width rules", "cut layers", "die std cell metal against die routing", "routing obstructions of the block", "RTL identity"]}
+    if ledger:
+        out["physical_tie_ledger_sha256"] = ledger_sha256
     out["verdict"], out["reasons"] = verdict(masters, die_level)
     json.dump(out, open(env["OUT"], "w"), indent=1)
     print("DIE_REAL_BLOCK_CHECK", out["verdict"], len(out["reasons"]), "reasons")
