@@ -43,3 +43,4 @@
 - 2026-12-09 19:05 PST DIED [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-1845017 on tolerant-swine: rc=4 after 10 s, ended 19:05:09, log /srv/opentallas-scratch2/claude/RECORDS-HYGIENE/push232.out, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=TESTS FAILED rc=1; nothing pushed | ot-push-main: rc 4: TESTS FAILED rc=1; nothing pushed
 - 2026-12-09 19:05 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-1875426 on tolerant-swine: rc=0 after 25 s, ended 19:05:54, log none, cmd: ot-push-main 
 - 2026-12-09 19:09 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-2007876 on tolerant-swine: rc=0 after 27 s, ended 19:09:22, log none, cmd: ot-push-main 
+- 2026-12-09 19:13 PST DONE [RECORDS-HYGIENE] ot-push-main otpush-tolerant-swine-2170628 on tolerant-swine: rc=0 after 27 s, ended 19:13:47, log none, cmd: ot-push-main 
