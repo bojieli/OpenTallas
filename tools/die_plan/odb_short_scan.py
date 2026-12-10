@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
---expect-pins N / --pins-json FILE: print "pins expected N / inspected M" and exit 3 (FAIL COUNT-MISMATCH) when they differ; 0 pins read = FAIL VACUOUS.
 """odb_short_scan: metal overlap between DIFFERENT owners in a routed OpenDB database, measured on the database geometry itself.
 
 ECO-SHORT 12-05.  QC sle_hc0 pvcaa93304 record c72dabec9742 was signed with DRC 0 and has 6 real M2 shorts, each a frozen (FIXED)
@@ -11,6 +10,7 @@ is not the one in the database.  This scan reads nothing the router reports.
 PIN-SHORT 12-08 (ATTEND / DIE-QC: 9 real M7 pin/pin shorts in 6 records that scanned "shorts 0"): the block's own pin shapes
 (block terminals, DEF PINS) are metal of the pin's net and are scanned like wire.  --pins-only checks ONLY the block pins against
 every other-net shape and pin, holding just the pins in memory (everything else is streamed past them): the fast fleet re-check.
+--expect-pins N / --pins-json FILE: print "pins expected N / inspected M"; exit 3 (FAIL COUNT-MISMATCH) when they differ, FAIL VACUOUS on 0 pins.
 
 Shapes: every block pin shape, every dbWire shape of every net (segments with their real width and extensions, via enclosures and cuts, patches),
 every special-wire box, and for hard macros (BLOCK masters) the obstructions and pins as placed (a special net against a macro
