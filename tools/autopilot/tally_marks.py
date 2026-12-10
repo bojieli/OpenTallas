@@ -44,6 +44,10 @@ def clean_counts(rows):
     one = [r for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE]
     sg = [r for r in one if r["signed"] == "yes"]
     return sum(not is_marked(r) for r in one), len(one), sum(not is_marked(r) for r in sg), len(sg)
+
+
+def no_readback_count(rows):
+    return sum(bool(r.get("no_readback")) for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE)
 HEX = re.compile(r"^[0-9a-f]{12,64}$")
 
 

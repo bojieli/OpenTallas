@@ -441,12 +441,13 @@ def published_text(rows, stamp, run, hashes, scanned):
             "SIGNED OFF (sign-off counter): %s\n"
             "ROUTED, stage 1 (NOT a sign-off number): %s\n"
             "CLEAN ROUTED, NO MARK: %d of %d routed; UNMARKED SIGNED: %d of %d signed (marks: layout, merged-deck / PRL / repair controls, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, equivalence)\n"
+            "NO READBACK (die bays): %d counted records (units launched without a die-bay pre-check; counted with the mark until a read-back passes)\n"
             "tally columns 'basis' EVIDENCE / SIGNOFF say how stage 1 was shown, not that a unit is signed off\n"
             "inputs: %s\n"
             "per-unit changes with reasons: COUNT-CHANGES.tsv\n") % (
                 run, stamp, scanned, sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act),
                 sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
-                *(tally_marks.clean_counts(act)[:2] + tally_marks.clean_counts(act)[2:]),
+                *tally_marks.clean_counts(act), tally_marks.no_readback_count(act),
                 " ".join("%s=%s" % kv for kv in hashes.items()))
 
 
