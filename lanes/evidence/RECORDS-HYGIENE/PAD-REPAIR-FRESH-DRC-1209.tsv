@@ -1,0 +1,8 @@
+tag	host	check_drc_finished	violations	top_types
+t25	epyc7	yes	594	365 Lef58EolKeepOut;77 Metal Spacing;74 Lef58SpacingEndOfLine;
+t53	epyc7	yes	1041	653 Lef58EolKeepOut;158 Metal Spacing;130 Lef58SpacingEndOfLine;
+t55	epyc7	NO	none	
+t70	epyc7	yes	1237	776 Lef58EolKeepOut;175 Metal Spacing;135 Corner Spacing;
+t51	epyc8	yes	821	506 Lef58EolKeepOut;123 Metal Spacing;108 Lef58SpacingEndOfLine;
+kvt5	epyc9	yes	683	418 Lef58EolKeepOut;99 Metal Spacing;80 Lef58SpacingEndOfLine;
+t71	epyc9	yes	940	590 Lef58EolKeepOut;131 Metal Spacing;112 Lef58SpacingEndOfLine;
