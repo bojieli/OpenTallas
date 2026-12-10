@@ -1,0 +1,77 @@
+{
+  "schema": "opentallas.odb_short_scan.v1",
+  "mode": "pins-only",
+  "shapes": 134988623,
+  "pin_shapes": 1698,
+  "shorts": 0,
+  "short_pairs": 0,
+  "macro_overlaps": 0,
+  "per_layer": {},
+  "sites": [],
+  "macro_sites": [],
+  "truncated": false,
+  "block": "s81p_ot_s81sl_leaf__t27",
+  "db": "/work/input.odb",
+  "source": "odb",
+  "stats": {
+    "nets": 95059,
+    "wired": 94919,
+    "fixed_wired": 0,
+    "special": 2,
+    "macros": 27,
+    "block_pin_shapes": 1698,
+    "die_um": [
+      1442.88,
+      1226.88
+    ],
+    "cell_insts": 0,
+    "cell_pin_shapes": 0,
+    "macro_pin_shapes": 15635,
+    "macro_obs_shapes": 1375416,
+    "instance_pins": false,
+    "macro_pin_landing": {
+      "rule": 2,
+      "checked": 0,
+      "open_on_suspect": 0,
+      "first": [],
+      "macro_masters": 11,
+      "suspect_masters": 0,
+      "macro_connections": 12750
+    },
+    "wire_layers": {
+      "M1": 93298,
+      "M2": 93402,
+      "M3": 91589,
+      "M4": 51638,
+      "M5": 33104,
+      "M6": 16447,
+      "M7": 9191,
+      "M8": 3539
+    },
+    "spacing_table": {
+      "M4": 24,
+      "M5": 24
+    },
+    "tech_top": 9,
+    "tech_pitch_nm": {},
+    "pin_layers": [
+      "M5",
+      "M7"
+    ]
+  },
+  "load_s": 690.3,
+  "scan_s": 0.0,
+  "unrouted": null,
+  "allow_unrouted": false,
+  "units": [
+    [
+      "s81",
+      "ot_s81sl_leaf__t27"
+    ]
+  ],
+  "odb_sha256": "80b32f9147fbeb0b77c7b3d1feebe1dac4eac3c9806096e099c3296e342d2049",
+  "source_host": "agidock",
+  "path": "/archive/opentallas-signed-1114/s81/ot_s81sl_leaf__t27__ax_80b32f9147/6_final.odb",
+  "record": "dbaeb612c29500a1e2d8769f0b5211e95e2d7ac2f686a9aa5b6f1f4f713d968a",
+  "rc": "rc=0"
+}

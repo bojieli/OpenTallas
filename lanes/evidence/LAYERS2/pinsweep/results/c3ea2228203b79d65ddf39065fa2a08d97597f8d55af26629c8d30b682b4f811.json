@@ -1,0 +1,42 @@
+{
+  "schema": "opentallas.odb_short_scan.v1",
+  "mode": "pins-only",
+  "shapes": 26919952,
+  "pin_shapes": 7375,
+  "shorts": 0,
+  "short_pairs": 0,
+  "macro_overlaps": 0,
+  "per_layer": {},
+  "sites": [],
+  "macro_sites": [],
+  "truncated": false,
+  "block": "ot_s81hd_lep0N",
+  "db": "-",
+  "source": "def",
+  "stats": {
+    "nets": 292806,
+    "wired": 291807,
+    "fixed_wired": 0,
+    "special": 2,
+    "macros": 0,
+    "unknown_vias": 0,
+    "odd_segments": 0,
+    "block_pin_shapes": 7375,
+    "unknown_via_names": {}
+  },
+  "load_s": 147.3,
+  "scan_s": 0.0,
+  "unrouted": null,
+  "allow_unrouted": false,
+  "units": [
+    [
+      "s81_head",
+      "hd_lep0N"
+    ]
+  ],
+  "odb_sha256": "c3ea2228203b79d65ddf39065fa2a08d97597f8d55af26629c8d30b682b4f811",
+  "source_host": "agidock",
+  "path": "/archive/opentallas-signed-1114/s81_head/hd_lep0N__ax_c3ea222820/6_final.def",
+  "record": "70acd949e0d3028122c128e5a2f431c1f3408f7013eec9341bd3e2e3fb23e608",
+  "rc": "rc=0"
+}
