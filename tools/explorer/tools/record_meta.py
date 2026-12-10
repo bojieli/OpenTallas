@@ -58,8 +58,13 @@ def tier_evidence(rec):
     ch = _d(rec.get('checks'))
     drc = _d(ch.get('drc'))
     router = _num(drc.get('count'))
+    router_src = drc.get('source')
     if router is None:
         router = _num(_d(rec.get('route')).get('drc'))
+        bind = _d(_d(rec.get('route')).get('binding'))
+        if router is not None and bind.get('state') == 'BOUND-RECEIPT' and _hex64(bind.get('odb_sha256')):
+            # 12-09 COORD: the sign-off record's route.drc comes from a router receipt bound to these database bytes (route_binding.json)
+            router_src = 'route.binding BOUND-RECEIPT odb %s' % bind['odb_sha256']
     fresh = None
     for k in ('fresh_check_drc', 'check_drc', 'fresh_count'):
         if _num(drc.get(k)) is not None:
@@ -95,7 +100,7 @@ def tier_evidence(rec):
         power, power_basis = 'NO-EVIDENCE', None
     st, hf = _d(ch.get('setup_tt')), _d(ch.get('hold_ff'))
     merged = _d(ch.get('merged_gds_drc'))
-    return dict(drc_router=router, drc_router_source=drc.get('source'), drc_fresh_check=fresh,
+    return dict(drc_router=router, drc_router_source=router_src, drc_fresh_check=fresh,
                 short_scan=scan, short_scan_shorts=shorts if isinstance(shorts, (int, float)) else None,
                 short_scan_odb=ss.get('odb_sha256') if _hex64(ss.get('odb_sha256')) else None,
                 power=power, power_basis=power_basis,

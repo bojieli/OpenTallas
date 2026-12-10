@@ -258,7 +258,8 @@ def _routed_reason(rec, row, ev, rid, rsha, out, scans, pwr, record_db, clean=Fa
         return no("hashless record (record names no database sha)")
     if dbsha != rsha:
         return no("record database sha %s != exported database %s" % (dbsha[:12], rsha[:12]))
-    if ev["drc_router"] is None or "5_2_route" not in str(ev["drc_router_source"] or ""):
+    src_ = str(ev["drc_router_source"] or "")
+    if ev["drc_router"] is None or not ("5_2_route" in src_ or src_ == "route.binding BOUND-RECEIPT odb %s" % rsha):
         return no("router DRC count from 5_2_route.json not recorded")
     scan, shorts = ev["short_scan"], ev["short_scan_shorts"]
     if ev["short_scan_odb"] not in (None, rsha):

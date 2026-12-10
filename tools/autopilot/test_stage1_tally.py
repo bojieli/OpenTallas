@@ -196,3 +196,11 @@ def test_clean_counts_and_no_readback_mark():                                   
             dict(die="QC", stage1="yes", signed="yes", equivalence="NOT-EQUIVALENT"),
             dict(die="KV", stage1="no", signed="no")]
     assert M.clean_counts(rows) == (1, 3, 1, 2)
+
+
+def test_route_drc_from_a_bound_receipt_of_this_database():                       # COORD 12-09
+    import record_meta as RM
+    sha = "b" * 64
+    rec = dict(route=dict(drc=0, binding=dict(state="BOUND-RECEIPT", odb_sha256=sha)))
+    ev = RM.tier_evidence(rec)
+    assert ev["drc_router"] == 0 and ev["drc_router_source"] == "route.binding BOUND-RECEIPT odb " + sha
