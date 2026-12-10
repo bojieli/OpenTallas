@@ -115833,3 +115833,4 @@ intel3: ok
   Stock gate GREEN, static check. All 40 focused DRC-truth tests passed and 3,009 brute-force comparisons agreed with the new spatial index. Reviewed exact t25 and t5 classifiers completed in about three minutes after admission, with unchanged geometry predicates and separate real marker findings.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:14 PST STATE tools sync recovered after 10 min (rt/current f47ad29019aa)
+- 2026-12-10 03:14 PST DONE 03:14 hourly: 635 any / 480 current (+0 / +0 vs 02:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
