@@ -136,6 +136,17 @@ def test_vertical_layer_long_wires_and_cross_track_overlap():
     assert rep["shorts"] == 1 and rep["sites"][0]["w_nm"] == 9 and rep["sites"][0]["h_nm"] == 100
 
 
+def test_overlap_spanning_negative_band_boundaries_is_emitted_once():
+    shapes = O.Shapes()
+    first, second, filler = (shapes.owner(name) for name in ("a", "b", "filler"))
+    shapes.add("M3", 50, -5, 150, 15, second)
+    shapes.add("M3", 0, -9, 100, 11, first)
+    shapes.add("M3", 10, 11, 20, 12, filler)  # exact edge-touch with the first shape
+    for offset in (200, 300, 400):
+        shapes.add("M3", offset, 40, offset + 80, 41, filler)
+    assert O.layer_overlaps(shapes.lay["M3"]) == {(first, second): [(50, -5, 100, 11)]}
+
+
 def test_macro_shapes_are_a_separate_class_and_a_net_on_its_own_pin_is_not_reported():
     S = O.Shapes()
     n, o = S.owner("net145045"), S.owner("net2")
