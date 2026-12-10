@@ -2319,3 +2319,6 @@
   Stock gate GREEN 1/1. Historical replay still exercises the complete November 15 history on intel2. Build hosts whose local log no longer carries that date skip the unavailable replay.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 02:42 PST FLEET epyc13 stall monitor 02:42 PST: dirty 10 GB, writeback 98 MB, IO pressure full avg10=0.22, D-state procs 34; paused QC workers: 0
+- 2026-12-10 02:46 PST RULING [COORD -> FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-ot-heavy-stale-wait-1210 @cfce6011ecdc92c6a85958834d015de64ef27df7
+  Stock gate GREEN 47/47. Three failures also reproduce on main. The guard detects an unlinked job working directory before booking or admission and reports NOT RUN 78. The fleet found two expired waiters in that exact condition and assigned their design successors.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
