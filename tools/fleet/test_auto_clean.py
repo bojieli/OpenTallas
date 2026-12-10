@@ -152,6 +152,7 @@ def test_watchdog_follows_enabled_wave_retirement_and_counts_only_completed_appl
 
     def run(cmd, **kw):
         assert "is-enabled ot-wave-retire.timer" in cmd[-1]
+        assert "ot-wave-retire/log.jsonl" in cmd[-1]
         out = "ot-wave-retire.timer\n---\n" + "\n".join(map(json.dumps, rows))
         return types.SimpleNamespace(stdout=out, stderr="", returncode=0)
 
@@ -159,6 +160,7 @@ def test_watchdog_follows_enabled_wave_retirement_and_counts_only_completed_appl
     assert len(alerts) == 1 and "status ot-wave-retire.timer" in alerts[0]
     assert HUB.freed_since(logs["worker"], now - 8000) == 1.5
     rows.append(dict(t=now - 40, summary=True, applied=True, gb=2.25))
+    rows.append(rows[0])  # existing receipt is also in the journal
     logs, alerts = HUB.watchdog(["worker"], {}, now=now, run=run, poster=lambda _: None)
     assert not alerts and HUB.freed_since(logs["worker"], now - 8000) == 3.75
 
