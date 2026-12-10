@@ -978,3 +978,14 @@ def test_cts_rebuild_waits_for_the_hold_pad():
     assert S2.choose(c, [("u/a/D", 20)], [], set(), can_affinity=True) != "affinity"
     assert S2.choose(c, [("u/a/D", 20)], [], {"pads"}, can_affinity=True) == "affinity"
     assert S2.choose(c, [], [], set(), can_affinity=True) == "affinity"
+
+
+def test_pad_first_only_when_pads_can_pay():
+    one = dict(end="u/a/D", start="b/QN", sk="reg", ek="reg", ff=-115.7)
+    c = {"passed": False, "setup_fail": [], "hold_internal": [one] * 12, "hold_port": [], "tt_wns": 187.0, "hold_wns": -115.7}
+    rows = [("u/a/D", 8)] * 12
+    assert S2.pad_first_ok(c, rows, []) and S2.choose(c, rows, [], set(), can_affinity=True) == "pads"
+    assert not S2.pad_first_ok(c, rows, [{"end": "u/a/D"}])                                   # an end the TT room cannot pay for
+    big = dict(c, hold_internal=[one] * 585)
+    assert not S2.pad_first_ok(big, [("u/a/D", 8)] * 585, [])                                  # hd_st_str: straight to the rebuild
+    assert S2.choose(big, [("u/a/D", 8)] * 585, [], set(), can_affinity=True) == "affinity"

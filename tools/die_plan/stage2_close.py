@@ -182,6 +182,16 @@ def port_setup(c):
     return [e for e, _s in c["setup_fail"] if is_port(e)]
 
 
+PAD_FIRST_MAX_ENDS, PAD_FIRST_MAX_CELLS = 50, 200
+
+
+def pad_first_ok(c, rows, unpaid):
+    """pure (COORD R35 4.3): a hold pad is tried before the CTS rebuild only when it can pay: every failing end gets all the pads its hold need asks
+    for (no end is cut by its TT setup room or the pad cap, so `unpaid` is empty), there are at most PAD_FIRST_MAX_ENDS ends and PAD_FIRST_MAX_CELLS
+    pad cells.  hd_st_n3_transit: 12 ends, TT +187 ps of room: yes.  hd_st_str: 585 ends: no, straight to the rebuild."""
+    return bool(rows) and not unpaid and len(c["hold_internal"]) <= PAD_FIRST_MAX_ENDS and sum(n for _p, n in rows) <= PAD_FIRST_MAX_CELLS
+
+
 def choose(c, rows, unpaid, tried, clock_first=False, can_register=False, can_affinity=False, can_setup=False):
     """pure: the next step.  tried = steps that already ran without gain (never repeated).  clock_first: rebalance before any pad
     (a pad costs about 4.4 ps of TT setup per ps of FF hold, a clock offset about 1.3)."""
@@ -196,7 +206,7 @@ def choose(c, rows, unpaid, tried, clock_first=False, can_register=False, can_af
         return "register"
     # R35 4.3: a CTS rebuild only when a hold pad cannot do it (the pads were tried without gain, or no end can pay a pad): hd_st_n3_transit
     # (12 ends, TT +187 ps of room) fell back to a rebuild without a single pad
-    if can_affinity and "affinity" not in tried and c["hold_internal"] and ("pads" in tried or not rows):      # a CTS rebuild: before any ECO it would discard
+    if can_affinity and "affinity" not in tried and c["hold_internal"] and ("pads" in tried or not pad_first_ok(c, rows, unpaid)):      # a CTS rebuild: before any ECO it would discard
         return "affinity"
     if port_setup(c):               # a setup end that is an output port: its own wire (and then a relay register), not the clock
         for s in ("port", "portreg"):
@@ -862,6 +872,9 @@ def run(a):
         new = classify(ff2, tt2)
         st["after"] = summary(new)
         keep, why = gain(cur, new)
+        if step == "pads" and can_affinity(kit, base, a.name):
+            tried.add("pads")                           # time box: the pad attempt that precedes a CTS rebuild is one round; its gain is in the record
+            st["pad_round"] = {"hold_wns_before_ps": cur["hold_wns"], "hold_wns_after_ps": new["hold_wns"], "internal_hold_ends": [len(cur["hold_internal"]), len(new["hold_internal"])]}
         if keep and measurement_gap(so2) and not measurement_gap(so):
             keep, why = False, "the step's record is not fully measured: %s" % measurement_gap(so2)
         if keep and short_fail(so2) and not short_fail(so):          # a step that creates shorts is never kept
