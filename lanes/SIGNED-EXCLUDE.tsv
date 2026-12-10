@@ -1,5 +1,4 @@
 # die unit reason: out of SIGNED (known defect in the counted database; owner sign-off definition); stage 1 stays, marked. Delete a row when a proven record counts.
-S81	dsdv_eng_rr_h0	CORE-DEFINES 12-08: counted database 6dd854b03895 lacks the RE-FORM stage of the die source (NOT EQUIVALENT)
 QC	qfd_dv_s8_crh_rp1	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad7728, db 94142708f76f) is MIF=0, parents need MIF=1; QC-STAGE rebuilds
 QC	sle_su_c	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad7728, db 94142708f76f) is MIF=0, parents need MIF=1 (this type contains it); QC-STAGE rebuilds
 QC	slw_su_c__cl92142dac	CORE-DEFINES 12-08: qfd_dv_s8_crh_rp1 (record d31f69ad7728, db 94142708f76f) is MIF=0, parents need MIF=1 (this type contains it); QC-STAGE rebuilds
