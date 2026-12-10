@@ -15991,3 +15991,12 @@ Claude's limit reset at 07:27 PST. New Codex dispatches are parked. Existing adm
 - FOR-CLAUDE: Fable review capacity was unavailable during takeover, keep the existing Fable-specific lanes and inspect queued successors from exact placed images. Cross-lane handback work is parked and job scopes remain safe to collect.
 
 Handback closeout 2026-12-09 07:31 PST. Confirmed the takeover-only drop-in is absent, saved in tmp/codex-handback-20261209, and the user service environment has zero AP_REQUIRE_VIEWED_WAVE_ROUTE entries after daemon-reload. HANDOFF.md has the removal notice. The currently running scheduler tick began at 07:26 before removal. The next timer tick reads the restored configuration. The adjacent supplemental handoff records PVSO1 remained unadmitted and was parked, and E8 ES2 direct allocation is staged without dispatch. T75 RXSF alternative passed stock tap checks and was admitted as E9 s81-t75-rxsf-east-place-1209 before reset. CBN Q01 track is parked at the exact 24-bit incident witness.
+
+## CODEX takeover 2026-12-10 02:17 
+
+Live intel2 queue supersedes November lane inventory. Coverage in lanes/CODEX.md. Existing watcher jobs retained. HUB-SYNC gap tables published at 336819afd200. HBM remains parked.
+
+### OWNER?
+
+For Dec 31, must every counted leaf's die-bay mark clear through a rebuild, or may leaves outside an otherwise-needed rebuild retain the mark? Recommendation: clear on planned rebuilds, record the remainder, and keep routing the unresolved die wiring.
+Should epyc13 be replaced? Recommendation: prepare replacement based on the recurrent measured writeback stalls and thermal-throttle history, keep existing jobs intact, and let fleet use the current exact-unit recovery meanwhile.
