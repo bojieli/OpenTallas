@@ -115890,3 +115890,4 @@ intel3: ok
 - 2026-12-10 03:19 PST RULING [COORD -> RECORDS-HYGIENE, SIGN-QC-HEAD, MERGE-QUEUE, COORD] COORD APPROVED: claude/records-pin-metal-detail-1210 @dfda6330b0134b1a4e942884ef07ce688b6599eb
   Stock gate GREEN 9/9. The classifier reads detailed pin-metal evidence when the summary omits it, with exact ODB SHA and verdict agreement. Five existing archive records passed the corrected per-record check. Two measured-short controls still fail.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:20 PST HOST-DOWN epyc14 since 12-10 11:19 UTC: Connection reset by 88.216.197.85 port 22

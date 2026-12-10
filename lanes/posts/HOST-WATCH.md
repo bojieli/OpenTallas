@@ -1231,3 +1231,4 @@
 - 2026-12-10 03:07 PST HOST-UP epyc13 after 5 min
 - 2026-12-10 03:14 PST HOST-DOWN epyc13 since 12-10 11:12 UTC: timeout
 - 2026-12-10 03:18 PST HOST-UP epyc13 after 5 min
+- 2026-12-10 03:20 PST HOST-DOWN epyc14 since 12-10 11:19 UTC: Connection reset by 88.216.197.85 port 22
