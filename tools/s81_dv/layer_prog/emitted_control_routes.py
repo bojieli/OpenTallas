@@ -65,7 +65,9 @@ class ControlView:
     def cross(self,source,sport,target,tport,width=207):
         s=self.units[source];t=self.units[target];part=self.parts[t['part']];w=part['wiring'];targets=w.bits(t['ports'][tport]);ages=set();lanes=set()
         for bit in range(width):
-            q,index,local=w.trace(targets[bit],set(w.inputs));expr,n=w.inputs[q];external=w.bits(expr)[index]
+            # The bound lane total already includes its generated receiver padding.
+            q,index,local=w.trace(targets[bit],set(w.inputs),count_lane_padding=False)
+            expr,n=w.inputs[q];external=w.bits(expr)[index]
             if external[0]in w.landings:external=w.bits(w.landings[external[0]])[external[1]]
             hits=[b for b in self.lanes if b['dst']==t['part']and b['bus_in']==external[0]]
             if len(hits)!=1:raise ValueError('actual native CTL input lane absent/ambiguous')
