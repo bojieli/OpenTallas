@@ -957,3 +957,14 @@ def test_setup_repair_goes_before_register_and_is_tried_once():
     assert S2.choose(c, [], [], {"setup", "register", "clock"}, can_setup=True) is None
     cp = dict(c, setup_fail=[("out_port", -60.0)])
     assert S2.choose(cp, [], [], set(), can_setup=True) != "setup"
+
+
+def test_setup_changes_lists_every_vt_change(tmp_path):
+    ins = tmp_path / "ins"
+    ins.mkdir()
+    (ins / "setup_repair.tsv").write_text("inst\tchange\tmaster_before\tmaster_after\tvt_before\tvt_after\n"
+                                         "a\tSIZED\tINVx2_ASAP7_75t_R\tINVx2_ASAP7_75t_L\tR\tL\n"
+                                         "b\tSIZED\tINVx2_ASAP7_75t_R\tINVx3_ASAP7_75t_R\tR\tR\n"
+                                         "c\tNEW\t-\tBUFx2_ASAP7_75t_R\t-\tR\n")
+    r = S2.setup_changes(tmp_path)
+    assert r["changes"] == {"SIZED": 2, "NEW": 1} and r["vt_changes"] == [{"inst": "a", "from": "INVx2_ASAP7_75t_R", "to": "INVx2_ASAP7_75t_L"}]

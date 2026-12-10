@@ -479,6 +479,26 @@ def can_register(kit, base):
         and (HERE / "autoclose_run.sh").is_file()
 
 
+def verdict_of(so):
+    try:
+        return json.loads((Path(so) / "signoff.json").read_text()).get("verdict")
+    except (OSError, ValueError):
+        return None
+
+
+def setup_changes(eco_dir):
+    """the setup repair's change list summarised for the stage-2 record: counts by kind and EVERY VT change (COORD 12-09)"""
+    f = Path(eco_dir) / "ins" / "setup_repair.tsv"
+    if not f.is_file():
+        return {"changes": None}
+    rows = [ln.split("\t") for ln in f.read_text().splitlines()[1:] if ln]
+    kinds = {}
+    for r in rows:
+        kinds[r[1]] = kinds.get(r[1], 0) + 1
+    vt = [{"inst": r[0], "from": r[2], "to": r[3]} for r in rows if len(r) >= 6 and r[1] == "SIZED" and r[4] != r[5]]
+    return {"changes": kinds, "vt_changes": vt, "list": str(f)}
+
+
 def register_reason(kit, base):
     """why the register step cannot run on this database ("" = it can): written to S2CLOSE.json, COORD 12-09 asked why a 170-185 end 'register stage' verdict did not run"""
     gen = Path(kit).parent
@@ -808,8 +828,9 @@ def run(a):
             d.mkdir(parents=True, exist_ok=True)
             ends = [(e, s) for e, s in cur["setup_fail"] if not is_port(e)]
             plan = d / "setup_plan.tsv"
-            plan.write_text("# endpoint\textracted TT slack ps (internal failing setup ends of the sign-off)\n" + "".join("%s\t%.2f\n" % r for r in ends))
-            st["setup"] = {"ends": len(ends), "worst_ps": min(s for _e, s in ends)}
+            signed_in = verdict_of(so) == "SIGNED"             # owner rule: no low-VT swap on a record that is signed
+            plan.write_text("# endpoint\textracted TT slack ps (internal failing setup ends of the sign-off)\n" + ("# no_vt 1\n" if signed_in else "") + "".join("%s\t%.2f\n" % r for r in ends))
+            st["setup"] = {"ends": len(ends), "worst_ps": min(s for _e, s in ends), "vt_swaps_allowed": not signed_in}
             rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan, HERE / "post_route_drv" / "setup_repair_insert.tcl", corner="tt")
         elif step == "clock":
             ok, info = pairs_dump(kit, base, so, d / "pairs")
@@ -830,6 +851,8 @@ def run(a):
             st["pads"] = {"ends": len(rows), "cells": sum(n for _p, n in rows), "unpaid": len(unpaid)}
             rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan)
         st["eco_rc"], st["eco_why"], st["eco_attempts"] = rc, res.get("why"), res.get("attempt")
+        if step == "setup":
+            st["setup"].update(setup_changes(Path(res.get("dir") or (d / "eco"))))
         so2 = Path(res.get("dir") or (d / "eco")) / "so_out"
         ff2, tt2 = read_signoff(so2)
         if rc not in (0, 1) or not tt2:

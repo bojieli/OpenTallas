@@ -24,6 +24,12 @@ namespace eval ::s2s {
     close $fh
     return $rows
   }
+  # COORD 12-09 / owner rule: low-VT (_L / _SL) only on unsigned, unclosed units: a signed record'"'"'s RVT cells are never swapped.  The plan file carries "# no_vt 1".
+  proc no_vt {path} {
+    set fh [open $path r]; set d [read $fh]; close $fh
+    return [regexp {(?n)^#\s*no_vt\s+1\s*$} $d]
+  }
+  proc vt_of {master} { if {[regexp {_75t_(R|L|SL)$} $master -> v]} { return $v }; return "-" }
   proc wire_rc {} {
     foreach f [list [env S2_SETRC ""] /work/setRC_rcx.tcl /OpenROAD-flow-scripts/flow/platforms/asap7/setRC.tcl] {
       if {$f ne "" && [file exists $f]} { uplevel #0 [list source $f]; puts "OT_SETUPREP wire rc $f"; return }
@@ -77,13 +83,16 @@ set margin [::s2s::margin $target $offset]
 puts "OT_SETUPREP frame gap median [format %.2f $offset] ps over [llength $gaps] ends; session margin [format %.2f $margin] ps (sign-off target $target)"
 set seq [::s2s::env S2S_SEQUENCE "sizeup,swap,buffer,split"]
 set maxp [::s2s::env S2S_MAX_PASSES 400]
-repair_timing -setup -setup_margin [format %.3f $margin] -repair_tns 100 -max_passes $maxp -sequence $seq -verbose
+set skipvt ""
+if {[::s2s::no_vt $::env(OT_PRD_HOLD_PLAN)]} { set skipvt "-skip_vt_swap -skip_crit_vt_swap"; puts "OT_SETUPREP no VT swaps (signed input record)" }
+eval repair_timing -setup -setup_margin [format %.3f $margin] -repair_tns 100 -max_passes $maxp -sequence $seq -skip_buffer_removal $skipvt -verbose
 if {[catch {detailed_placement; check_placement -verbose} m]} { error "S2S_PLACEMENT $m" }
 set after [::s2s::snapshot]
 set out [open $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv w]
 puts $out "capture\tstage\tname\tx_um\ty_um\torient"
 set rep [open $::env(RESULTS_DIR)/setup_repair.tsv w]
-puts $rep "inst\tchange\tmaster_before\tmaster_after"
+puts $rep "inst\tchange\tmaster_before\tmaster_after\tvt_before\tvt_after"
+set n_vt 0
 set n_new 0; set n_sized 0; set n_moved 0; set k 0
 dict for {name v} $after {
   lassign $v m x y
@@ -95,8 +104,10 @@ dict for {name v} $after {
   }
   set i [$blk findInst $name]
   puts $out "setup\t$k\t$name\t[expr {double($x) / $dbu}]\t[expr {double($y) / $dbu}]\t[$i getOrient]"; incr k
-  puts $rep "$name\t$ch\t$mb\t$m"
+  set vb [::s2s::vt_of $mb]; set va [::s2s::vt_of $m]
+  if {$ch eq "SIZED" && $vb ne $va} { incr n_vt }
+  puts $rep "$name\t$ch\t$mb\t$m\t$vb\t$va"
 }
-dict for {name v} $before { if {![dict exists $after $name]} { puts $rep "$name\tREMOVED\t[lindex $v 0]\t-"} }
+dict for {name v} $before { if {![dict exists $after $name]} { puts $rep "$name\tREMOVED\t[lindex $v 0]\t-\t[::s2s::vt_of [lindex $v 0]]\t-"} }
 close $out; close $rep
-puts "OT_HEI inserted $n_new new, $n_sized resized, $n_moved moved cells by setup repair, removed $removed filler cells (setup_repair_insert)"
+puts "OT_HEI inserted $n_new new, $n_sized resized, $n_moved moved cells by setup repair ($n_vt of them changed VT), removed $removed filler cells (setup_repair_insert)"
