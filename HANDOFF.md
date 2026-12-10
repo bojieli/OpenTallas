@@ -4396,3 +4396,4 @@ CODEX: 2026-12-10 02:53 PST published 637 routed (+15 total) / 386 signed, Qwen 
 CODEX: 2026-12-10 03:13 PST first hour 651 stage-1 routed (+29) / 386 signed, HEAD exact G0/BIND/LATCHECK PASS with separate wrapper gap, Qwen opt-in source merged and physical view progressing.
 OPS-WRITEUP: 2026-12-10 03:14 PST 03:14 hourly: 635 any / 480 current (+0 / +0 vs 02:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
 CODEX: 2026-12-10 03:43 PST 652 Stage 1 routed (+30) and 386 signed. HEAD 436f source and exact tile repack pass their scoped checks. Both modeled C5F packages and S81 SOT gather pass tagged replay. Fleet restored ordinary epyc13 I/O and five historical QC layouts.
+OPS-WRITEUP: 2026-12-10 04:13 PST 04:13 hourly: 635 any / 480 current (+0 / +0 vs 03:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
