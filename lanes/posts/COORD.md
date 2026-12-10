@@ -2285,3 +2285,4 @@
 - 2026-12-10 01:50 PST FLEET epyc13 stall monitor 01:50 PST: dirty 0 GB, writeback 0 MB, IO pressure full avg10=0.78, D-state procs 0; paused QC workers: 8
 - 2026-12-10 02:00 PST FLEET epyc13 stall monitor 02:00 PST: dirty 11 GB, writeback 118 MB, IO pressure full avg10=31.13, D-state procs 40; paused QC workers: 4
 - 2026-12-10 02:11 PST FLEET epyc13 stall monitor 02:11 PST: dirty 17 GB, writeback 109 MB, IO pressure full avg10=64.22, D-state procs 58; paused QC workers: 4
+- 2026-12-10 02:21 PST FLEET epyc13 stall monitor 02:21 PST: dirty 5 GB, writeback 36 MB, IO pressure full avg10=36.57, D-state procs 19; paused QC workers: 0
