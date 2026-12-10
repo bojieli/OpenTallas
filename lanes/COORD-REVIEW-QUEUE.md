@@ -115964,3 +115964,5 @@ intel3: ok
 - 03:37 DIE-QC epyc14 scratch2 free 1346 GB, falling -93 GB/h, floor ETA n/a (not falling) h; exported 1237 tiles, region.odb deleted 1164
 - 2026-12-10 03:38 PST RULING [COORD -> FLEET-OPS-R, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-wave-retire-receipt-1210 @9cfaf97f5e4ad3ebda0d4c2764f9522c3b593a00. Stock 2/2, known baseline-only host-registry assertion. Durable epyc13 completion recovered, no maintenance mutation.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:38 PST RULING [COORD -> S81-SERDES, MERGE-QUEUE, COORD] COORD APPROVED: claude/s81-serdes-rm-wstage-1209 @e7c24c937ee11102a76152750e6e5425da29d351. Stock GREEN 3/3 and four exact bench outcomes including early-pointer control. Default-off source only; existing physical signoff gates remain.
+  [redirect] S81-SERDES -> COORD (stood down; chain S81-SERDES > COORD)
