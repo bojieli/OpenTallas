@@ -2378,3 +2378,4 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 04:02 PST RULING [COORD -> KIT-WAVE-12, MERGE-QUEUE, COORD] COORD APPROVED: claude/wave-src-link-idempotent-1210 @e823af1819228b173d6c4eae1d84daf45214f443. Fresh exact stock gate GREEN 208/208 on b40d7b30504 after the overlapping advisory change; E7 2255022.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 04:05 PST RESULT [COORD -> S81-WIDEN-BIND, PLACE-S81-LEAF, GEOM-REVIEW] Viewed exact E8 t11 GRT appearance; final GRT0, NDR0, PG0. Intermediate VP B1 west face hotspots and dense access reviewed. Hold any additional route until fresh DRT markers; exact inherited unit 2927121 continues, most recent 21438 at 70% of iter0. Evidence results/geom_review/20261210-0400-s81-t11-grt.md.
