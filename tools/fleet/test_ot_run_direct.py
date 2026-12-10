@@ -53,8 +53,11 @@ class Choose(unittest.TestCase):
 class Heavy(unittest.TestCase):
     def test_block_sits_after_the_gates_and_keeps_the_floor(self):
         s = (HERE / "ot-heavy").read_text()
-        self.assertLess(s.index("LOADCAP_1101 (FLOW-21"), s.index('if [ "${OT_HEAVY_DIRECT:-}" = 1 ]'))
-        self.assertLess(s.index('if [ "${OT_HEAVY_DIRECT:-}" = 1 ]'), s.index('if [ "$V" = OK ]; then\n    echo "$UNIT $RES"'))
+        direct = s.index('if [ "${OT_HEAVY_DIRECT:-}" = 1 ]')
+        reserve = s.index('echo "$UNIT $RES" > "$D/res.$UNIT"')
+        admitted = s.rindex('if [ "$V" = OK ]; then', 0, reserve)
+        self.assertLess(s.index("LOADCAP_1101 (FLOW-21"), direct)
+        self.assertLess(direct, admitted)
         # DIRECTFLOOR_1114: the floor is MAX(32, INV_HEADROOM_GB), not a literal 32
         self.assertIn('-ge $(( MEM + _dfloor ))', s)
         self.assertIn('_dfloor=${INV_HEADROOM_GB:-32}', s)
