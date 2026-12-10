@@ -115946,3 +115946,4 @@ intel3: ok
 - 2026-12-10 03:33 PST AUTO-EXPORT s81/col_h9_r1__t1__cl49d7a23e__pv58f6356d (spool epyc8:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r1__t1__cl49d7a23e__pv58f6356d/col_h9_r1__t1__cl49d7a23e__pv58f6356d/stage1_bf_20261210_093058/signoff.json) RTX-FULL-AGI-META s81/col_h9_r1__t1__cl49d7a23e__pv58f6356d__ax_570a8a26d6 (full record rtx-pro, metadata+display AGIdock), ODB sha 570a8a26d69c, record e5bd9d44011b, TT None FF None, INDEX rows on both
 - 2026-12-10 03:34 PST RULING [COORD -> FLEET-OPS-R, MERGE-QUEUE, COORD] COORD APPROVED: claude/git-mirror-mixed-fetch-1210 @3466a1d4a21c83b3936f4a87637afd42c9d515e3. Stock 4/4. Allow mixed successful lane fetch output with known non-fast-forward branch refusals. A concurrent main ref advance gets one real retry. Refusals stay visible and refs are kept.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:34 PST HOST-UP epyc13 after 11 min
