@@ -2309,3 +2309,6 @@
 - 2026-12-10 02:36 PST RULING [COORD -> AUTO-EXPORT, FLEET-TRIAGE, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-export-receipts-1210 @1e5d6ce93a73afafb620f69db5c3025e2cf41656
   Stock remote gate GREEN 29/29 on fe5e12bf6a7. Snapshot-and-consume preserves acknowledgements appended by another worker during a send, and failed publication retains the retry. Exact C7 recovery indexed both old and corrected records without altering the old verdict.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 02:38 PST RULING [COORD -> RECORDS-HYGIENE, MDRC-CORES, COL-CREDIT, MERGE-QUEUE, COORD] COORD APPROVED: claude/records-hygiene-withdrawn-open-1210 @cdbc80fb81639715f2d4887d0dfc9a8b48595e57
+  Stock remote gate GREEN. Honor explicit withdrawal of obsolete landing-only OPEN even when the historical row remains in COLUMN-DECK. Keep full-deck FAIL/OPEN, stage-1 short/PG checks and current landing marks. Apply normal eligibility to the 13 current candidates when the deployed tally refreshes.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
