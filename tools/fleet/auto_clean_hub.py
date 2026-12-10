@@ -39,6 +39,8 @@ def read_status(host, run=subprocess.run):
         f"retire=$(systemctl --user is-enabled {retire} 2>/dev/null); "
         'if { [ "$legacy" = disabled ] || [ "$legacy" = not-found ]; } && [ "$retire" = enabled ]; then '
         f"echo {retire}; echo ---; "
+        # The service writes the durable receipt before printing its journal line.
+        "grep '\"summary\"[[:space:]]*:[[:space:]]*true' ~/.local/state/ot-wave-retire/log.jsonl 2>/dev/null | tail -n 24; "
         "journalctl --user-unit=ot-wave-retire.service --since '5 hours ago' "
         "--grep='summary.*true' --no-pager -o cat 2>/dev/null; "
         "else cat ~/.local/state/auto-clean/last-pass 2>/dev/null; echo ---; "
@@ -49,8 +51,9 @@ def read_status(host, run=subprocess.run):
         head, _, tail = (r.stdout or "").partition("---\n")
         lines = tail.splitlines()
         if head.strip() == retire:
-            last = max((row["t"] for line in lines if (row := retirement_summary(line))), default=None)
-            return time.time() - last if last is not None else None, lines, retire
+            summaries = {row["t"]: line for line in lines if (row := retirement_summary(line))}
+            last = max(summaries, default=None)
+            return time.time() - last if last is not None else None, list(summaries.values()), retire
         return time.time() - float(head.strip()) if head.strip() else None, lines, legacy
     except Exception:
         return None, [], legacy
