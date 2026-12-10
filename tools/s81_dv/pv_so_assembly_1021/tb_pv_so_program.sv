@@ -21,6 +21,10 @@ module tb_pv_so_program;
  h=header(0,0);if(mut==1)h[502:495]=8'h46;send(h,1);q=0;tick();
  send(header(1,5),1);for(integer k=0;k<5;k=k+1)send(512'(1000+k),1);q=0;tick();
  h=header(2,0);if(mut==2)h[479:459]=778;send(h,1);q=0;tick();
+ // The compiler's public type-15 IK_ROW uses this header shape. A key
+ // payload can itself look like a PVSO header and must still pass unchanged.
+ h=header(0,1);h[448:64]='0;h[63:0]=64'h2c3e56780f014000;
+ send(h,0);send(header(0,0),0);q=0;tick();
  // A normal framed payload whose high bits look private must pass unchanged.
  h=header(0,1);h[511:508]=9;send(h,0);send(header(0,0),0);q=0;repeat(3)tick();
  if(mut==0)begin if(f || nc!=1 || np!=5 || nl!=1)$fatal(1,"PROGRAM_COUNTS %0d %0d %0d fault%0d",nc,np,nl,f);$display("PROGRAM_PASS currentq cfg1 params5 launch1 passthrough default0");end

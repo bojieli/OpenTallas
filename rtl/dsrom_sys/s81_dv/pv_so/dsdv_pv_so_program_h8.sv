@@ -21,7 +21,10 @@ module dsdv_pv_so_program_h8 #(
 );
  wire v=q[0];wire[511:0]d=q[512:1];
  reg in_frame,private_frame;reg[11:0]left;reg[2:0]row_;reg[19:0]powner;reg[20:0]ppos;
- wire ph=ENABLE!=0 && v && !in_frame && d[511:508]==15;
+ // Type 15 also carries the public index-key write. Its header has one
+ // payload and only the region base and key scale in spec[63:0].
+ wire ik_row=d[491:480]==12'd1 && d[448:64]=='0;
+ wire ph=ENABLE!=0 && v && !in_frame && d[511:508]==15 && !ik_row;
  wire drop_q=ENABLE!=0 && ((v&&in_frame&&private_frame)||ph);
  assign q_pass[512:0]=drop_q?513'd0:q[512:0];
  assign q_pass[514:513]=(TF==0 || drop_q)?2'd0:q[514:513];
@@ -36,7 +39,7 @@ module dsdv_pv_so_program_h8 #(
    if(ENABLE!=0 && v)begin
     if(TF!=0 && q[514])fault<=1; // private frames must preserve transport fault visibility
     if(!in_frame)begin
-     in_frame<=d[491:480]!=0;left<=d[491:480];private_frame<=d[511:508]==15;row_<=0;
+     in_frame<=d[491:480]!=0;left<=d[491:480];private_frame<=ph;row_<=0;
      if(ph)begin
       if(!context_ok)fault<=1;
       else case(d[447:444])
