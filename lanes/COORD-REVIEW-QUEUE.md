@@ -115177,3 +115177,4 @@ intel3: ok
 - 2026-12-09 23:01 PST HOST-DOWN epyc13 since 12-10 07:00 UTC: Connection reset by 84.32.189.120 port 22
 - 2026-12-09 23:02 PST HOST-DOWN epyc13 since 12-10 07:00 UTC: Connection reset by 84.32.189.120 port 22
 - 2026-12-09 23:05 PST HOST-UP epyc13 after 5 min
+- 2026-12-09 23:05 PST HOST-REPORT 2026-12-09 23:05 | tolera L37.13/112 units0 free795G | loved- L71.60/96 units43 free2141G | outgoi L113.17/96 units47 free1232G | renewe L184.61/96 units86 free3031G | civil- L188.66/96 units43 free2656G | mighty L165.64/96 units52 free3321G | exact- L181.24/96 units77 free1105G | helped L155.97/112 units53 free1675G | HOST-CAPS ok (0 owned caps) | TOOL-COPY ok
