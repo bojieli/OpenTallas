@@ -398,3 +398,15 @@ def test_a_window_the_lattice_left_empty_gets_the_nearest_free_site(tmp_path):
     assert len(got) == 1 and got[0][1] >= 90000, got              # one fill bay, above the band (y >= 90 um)
     assert not any(overlaps(b, (100000, 0, 200000, 90000)) for b in on)
     assert len(on) == len(off) + 1 + len(centres_in(on, 0, 200, 216, 216)) + len(centres_in(on, 200, 0, 216, 200)) - len(centres_in(off, 0, 200, 216, 216)) - len(centres_in(off, 200, 0, 216, 200))
+
+
+def test_spot_count_gate_fails_on_list_confusion(tmp_path):
+    lst = tmp_path / "spots.tsv"
+    lst.write_text("# x0 y0 x1 y1\n" + "".join("%d 0 %d 1\n" % (i, i + 1) for i in range(199)))
+    exp, got, sha, ok = B.spot_count_gate(["die_clock"] * 199 + ["clock"] * 5, str(lst))
+    assert (exp, got, ok) == (199, 199, True) and len(sha) == 12
+    assert B.spot_count_gate(["die_clock"] * 163, str(lst))[3] is False      # wrong (older) list: 163 inspected, 199 expected
+    assert B.spot_count_gate(["die_clock"] * 87, str(lst))[3] is False
+    assert B.spot_count_gate([], str(lst))[3] is False                       # empty db / no spots
+    assert B.spot_count_gate(["die_clock"] * 3)[3] is False                  # nothing expected is not a pass
+    assert B.spot_count_gate(["die_clock"] * 3, expected=3)[3] is True

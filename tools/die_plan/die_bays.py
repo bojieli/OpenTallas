@@ -191,6 +191,23 @@ def db_shapes(odb, block):
             yield "wire", "M%d" % level, rect
 
 
+def spot_count_gate(kinds, spots_file=None, expected=None):
+    """-> (expected, inspected, list_sha, ok).  inspected = die_clock spots in the check list; expected = rows of the spot list file
+    (BAYS_SPOTS_LIST: x0 y0 x1 y1 per row, # comments and blanks skipped) or BAYS_EXPECT.  ok only when expected is known and equal
+    to inspected, so a wrong list (199 vs 163 vs 87) fails."""
+    import hashlib
+    inspected = sum(1 for k in kinds if k == "die_clock")
+    sha = None
+    if spots_file:
+        raw = Path(spots_file).read_bytes()
+        sha = hashlib.sha256(raw).hexdigest()[:12]
+        n = sum(1 for ln in raw.decode().splitlines() if ln.strip() and not ln.lstrip().startswith("#"))
+        expected = n if expected is None else expected
+    if expected is None and inspected == 0:
+        expected = 0          # a block with no die spots list and none in the check list
+    return expected, inspected, sha, (expected is not None and inspected == expected)
+
+
 def check(env=os.environ):
     import odb
     db = odb.dbDatabase.create()
@@ -201,14 +218,15 @@ def check(env=os.environ):
     shapes = list(db_shapes(odb, block))
     bad_strict = judge(bays, kinds, shapes)
     bad = bad_strict if env.get("BAYS_STRICT") == "1" else relaxed_bad(bays, kinds, shapes, bad_strict)    # OWNER 12-09 strap-over-spot relaxation; BAYS_STRICT=1 = old rule
+    gate = spot_count_gate(kinds, env.get("BAYS_SPOTS_LIST") or None, int(env["BAYS_EXPECT"]) if env.get("BAYS_EXPECT") else None)
     out = dict(schema="opentallas.die_bays_check.v1", odb=env["BAYS_ODB"], bays=len(bays), bays_with_metal=len(bad),
                die_clock_spots=kinds.count("die_clock"), hit_classes=classify(bays, kinds, shapes), die_clock_spots_with_metal=sum(kinds[k] == "die_clock" for k in bad),
-               expected=int(env.get("BAYS_EXPECT") or 0), shapes_inspected=len(shapes),
-               verdict="PASS" if bays and shapes and len(bays) >= int(env.get("BAYS_EXPECT") or 0) and not bad else "FAIL", rule=("strict" if env.get("BAYS_STRICT") == "1" else "strap_only_via_clear_allowed"), bays_with_anything=len(bad_strict),
+               spots_expected=gate[0], spots_inspected=gate[1], spots_list_sha=gate[2], shapes_inspected=len(shapes),
+               verdict="PASS" if bays and shapes and gate[3] and not bad else "FAIL", rule=("strict" if env.get("BAYS_STRICT") == "1" else "strap_only_via_clear_allowed"), bays_with_anything=len(bad_strict),
                examples=[dict(bay=list(bays[k]), kind=v[0], layer=v[1]) for k, v in sorted(bad.items())[:20]])
     if env.get("BAYS_OUT"):
         Path(env["BAYS_OUT"]).write_text(json.dumps(out, indent=1) + "\n")
-    print("DIE_BAYS_CHECK", out["verdict"], "bays", len(bays), "expected", out["expected"], "shapes", len(shapes), "with_metal", len(bad), " ".join("%s %d" % kv for kv in out["hit_classes"].items()), flush=True)
+    print("DIE_BAYS_CHECK", out["verdict"], "bays", len(bays), "spots expected", out["spots_expected"], "inspected", out["spots_inspected"], "list_sha", out["spots_list_sha"], "shapes", len(shapes), "with_metal", len(bad), " ".join("%s %d" % kv for kv in out["hit_classes"].items()), flush=True)
     if out["verdict"] != "PASS":
         sys.stdout.flush()
         os._exit(1)
