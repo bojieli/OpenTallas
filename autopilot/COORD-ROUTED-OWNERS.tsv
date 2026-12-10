@@ -185,3 +185,6 @@ qwen_compute	slw_fw_v1__clf51c11d8__cl592e3d37	QC-FW	QC-FW 11-30 22:5x Claude pi
 qwen_compute	sle_fw_v1__clf58b4dfb	QC-FW	QC-FW 11-30 23:0x COORD extension
 qwen_compute	sle_fw_v2__cl69f5e854	QC-FW	QC-FW 11-30 23:0x COORD extension
 s81	col_h9_r0_p5__t1__pvb22875c0	COL-FP	COORD 12-08 14:22: class 8b40863302 owner; exact epyc10 preflight succeeded, copied from hub
+s81_head	hd_mesh_e	HEAD-FIX	COORD 2026-12-10 02:59 PST signed r2 archive ODB 8905641b6f65, exact parent and count linkage
+qwen_kvsys	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	KV-AREA	COORD 2026-12-10 02:59 PST locate current PV join or resume exact retained core
+qwen_compute	qfd_dv_s8_crh_rp1	QC-STAGE	COORD 2026-12-10 02:59 PST corrected MIF1 view, exact parent fit and rebind
