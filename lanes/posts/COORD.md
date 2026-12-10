@@ -2337,3 +2337,6 @@
   Stock gate GREEN 14/14 with two main-baseline relay-domain assertions. The frozen C5F wide fork reproduces 471 native MU words, 288 collision-free service windows, the C32 seal and both high-bit controls. Legacy compile and RTL defaults remain compatible. This source approval enables the opt-in path; production promotion depends on consuming the exact wide qkd_kvs_ctl hard view and QC/KV bind.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:13 PST FLEET epyc13 stall monitor 03:13 PST: dirty 67 GB, writeback 664 MB, IO pressure full avg10=58.11, D-state procs 199; paused QC workers: 0
+- 2026-12-10 03:14 PST RULING [COORD -> TOKEN, MERGE-QUEUE, COORD] COORD APPROVED: claude/token-pair-vport-limit-1210 @b458c11d31c1b9933eb3e72830198e3615640f2b
+  Stock post-predecessor gate GREEN on 2c4865120d5. The upper-bound comparison no longer wraps at the optional RT239/S_LM255 boundary. Eight exact Icarus parameter cases passed and the old-width control failed as expected. The deployed recipe settings are unchanged.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
