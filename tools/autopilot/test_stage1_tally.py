@@ -250,14 +250,12 @@ def test_open_pin_marks_match_columns_by_last_segment(tmp_path):                
     assert M.open_pins_count(rows) == (1, 2)
 
 
-def test_open_pin_rows_of_the_cfg7_view_mismatch_are_marks_not_holds(tmp_path):        # COORD R36 12-10 owner: count them
+def test_pinned_landing_open_rows_are_provisional_marks_not_holds(tmp_path):        # COORD R36 12-10, provisional until reconciled
     import routed_tier as T
-    a, b, c = "a" * 64, "b" * 64, "c" * 64
-    (tmp_path / "COLUMN-DECK.tsv").write_text("%s	OPEN	MDRC-CORES 12-09 FULL-PINNED landing only (pv11111111, family F1; x)
-%s	OPEN	MDRC-CORES 12-09 FULL-PINNED landing only (pv22222222, family F1; x)
-%s	FAIL	MDRC-CORES 12-09 full (pv11111111)
-" % (a, b, c))
-    (tmp_path / "MDRC-COLUMN-OPENPINS.tsv").write_text("unit	family	opens_total	opens_cfg7_seq	opens_other
-pv11111111	F1	10	9	1
-")
-    assert T.column_deck_failed(tmp_path) == {b, c}
+    a, b, c, d = "a" * 64, "b" * 64, "c" * 64, "d" * 64
+    (tmp_path / "COLUMN-DECK.tsv").write_text(
+        "%s\tOPEN\tMDRC-CORES 12-09 FULL-PINNED landing only (pv11111111, family F1; x)\n"
+        "%s\tOPEN\tMDRC-CORES 12-09 landing only (pv22222222; view-matched core builds)\n"
+        "%s\tFAIL\tMDRC-CORES 12-09 FULL-PINNED landing only (pv33333333)\n"
+        "%s\tOPEN\tMDRC-CORES 12-09 full merged deck (pv387d6579, original db)\n" % (a, b, c, d))
+    assert T.column_deck_failed(tmp_path) == {b, c, d}

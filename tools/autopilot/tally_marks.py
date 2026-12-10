@@ -260,7 +260,7 @@ def apply(rows, lanes):
             r["mdrc_recheck"] = (r["mdrc_recheck"] + "; " if r["mdrc_recheck"] else "") + (WITHDRAWN_TEXT if deck.get(r.get("odb_sha256") or "") == "WITHDRAWN" else "merged deck not run")
         r["gate_check"] = gate.get((r["die"], r["unit"]), "") if r["signed"] == "yes" else ""        # COORD R36 P5: a label, no count change
         if r["die"] == "S81" and r["unit"].startswith("col_") and r["unit"].split("__")[-1] in opens:       # COORD R36 MDRC-CORES: marks only, counted
-            r["open_pins"] = "open pins on cfg7_seq: %d (pinned landing check, MDRC-CORES); repair pending (COL-CREDIT)" % opens[r["unit"].split("__")[-1]]
+            r["open_pins"] = "open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)"        # no figures until the two tests agree (COORD 12-10)
         r["slot_fit"] = slot.get((r["die"], r["unit"], r.get("odb_sha256") or ""), "")
         r["die_keepout"] = "; ".join(x for x in (keep.get((r["die"], r["unit"])), keep.get(r.get("odb_sha256") or "")) if x)   # COORD 12-09: marks add, never replace
         if r["basis"] == "SIGNOFF" and k in ver:
@@ -317,7 +317,7 @@ def summary_lines(rows):
     return ("SIGNED, NO MARK: %d of %d signed carry no mark (%d carry one: layout, re-check, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, or equivalence unproven / not equivalent)\n" % (
                 len(sg) - len(marked), len(sg), len(marked))
             + "CLEAN ROUTED, NO MARK: %d of %d routed carry no mark\n" % (cc[0], cc[1])
-            + "COLUMNS COUNTED AT ROUTED WITH OPEN PINS: %d of %d (open pins on cfg7_seq, pinned landing check; MDRC-CORES lanes/MDRC-COLUMN-OPENPINS.tsv; marks only)\n" % open_pins_count(rows)
+            + "COLUMNS COUNTED AT ROUTED WITH OPEN PINS (PROVISIONAL, count under reconciliation): %d of %d (open pins on cfg7_seq, MDRC-CORES pinned landing check; marks only)\n" % open_pins_count(rows)
             + "COLUMNS COUNTED AT ROUTED WITH NO VALID DECK: %d (merged deck not run, PRL not loaded, or result withdrawn)\n" % no_valid_deck_count(rows)
             + "GATE UNVERIFIABLE (signed, internal-hold gate evidence unreadable; label only, no count change): %d of %d signed (%s)\n" % (
                 gate_unverifiable(rows)[0], gate_unverifiable(rows)[1], ", ".join("%s %d" % kv for kv in sorted(gate_unverifiable(rows)[2].items())))

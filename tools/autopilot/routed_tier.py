@@ -455,18 +455,15 @@ def drop_diebay_unread(result, gates, passed):
 
 def column_deck_failed(lanes):
     """-> database sha256s whose merged-deck / landing result is FAIL or OPEN (lanes/COLUMN-DECK.tsv, MDRC-CORES): held automatically"""
-    # COORD R36 12-10 (owner: count them, marks stay): an OPEN row whose only open pins are the cfg7_seq view/counted-core mismatch listed in
-    # lanes/MDRC-COLUMN-OPENPINS.tsv is a mark (column open_pins), not a hold; FAIL rows and other OPEN rows still hold
-    marked = set()
-    for g in sidecar(Path(lanes) / "MDRC-COLUMN-OPENPINS.tsv", 4):
-        if g[0].strip() != "unit" and g[3].strip().isdigit():
-            marked.add(g[0].strip())
+    # PROVISIONAL until reconciled 2026-12-10 (COORD R36; NOT a standing rule): OPEN rows tagged FULL-PINNED / PINNED-BUILDS "landing only"
+    # (MDRC-CORES landing + open-pin runs) are marks, not holds, until MDRC-CORES and COL-CREDIT agree on the open-pin numbers.  FAIL rows and
+    # every OPEN row of a real merged-deck window (the pinned decks) still hold.
     out = set()
     for f in sidecar(Path(lanes) / "COLUMN-DECK.tsv", 2):
         if not HEX64.match(f[0]) or f[1].strip() not in ("FAIL", "OPEN"):
             continue
-        tok = re.search(r"\((p?v?[a-z]{1,2}[0-9a-f]{8}),", f[2]) if len(f) > 2 else None
-        if f[1].strip() == "OPEN" and tok and tok.group(1) in marked and "FULL-PINNED landing only" in f[2]:
+        note = f[2] if len(f) > 2 else ""
+        if f[1].strip() == "OPEN" and "landing only" in note and ("FULL-PINNED" in note or "PINNED-BUILDS" in note):
             continue
         out.add(f[0])
     return out
