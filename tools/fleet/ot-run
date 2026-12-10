@@ -210,6 +210,12 @@ def not_run(reason, code=NOTRUN_EXIT):
         time.sleep(pause)
         signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGINT, signal.SIGTERM, signal.SIGHUP})
         os.execv(sys.executable, [sys.executable] + (["-I"] if sys.flags.isolated else []) + sys.argv)
+    if str(reason).startswith("SETUP"):
+        # R36-1210 (COORD): a request whose SETUP failed (typically a script or input that exists on one host only, launched without --hosts) is NOT running:
+        # an unmistakable banner, then the usual NOT-RUN line and a non-zero exit, so a lane script cannot report 'running'
+        bar = "=" * 78
+        print(f"{bar}\not-run: *** NOT RUN *** SETUP FAILED: the job did NOT start and nothing is running: {str(reason)[:300]}\n"
+              f"ot-run: a script or input that lives on one host needs --hosts <that host>; read the unit state 60 s after every launch\n{bar}", file=sys.stderr, flush=True)
     print(f"NOT-RUN {reason}", file=sys.stderr, flush=True)
     sys.exit(code)
 
