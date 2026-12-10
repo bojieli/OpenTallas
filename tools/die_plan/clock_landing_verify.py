@@ -280,6 +280,14 @@ class Verification:
         if tree is None:
             self.fail(c.path+': no planned reset tree for type '+self.parts[part]['type']+' (inactive landing type)');return
         rows={r['q']:r for r in tree['relays']};prefix=ident(part)+'.'
+        raw_tap = re.fullmatch(r'rr_t(\d+)', node) if isinstance(node, str) else None
+        if raw_tap and node not in rows:
+            planned = 'rst_n_t' + raw_tap[1]
+            row = rows.get(planned, {})
+            if row.get('tap') == int(raw_tap[1]) and row.get('kind') in ('tap', 'pad'):
+                # The same tap uses rr_t<i> on the ungated raw-reset receiver.
+                # The generated _r cell is checked by the exact parent/depth walk.
+                node = planned
         # DIE-S81-32/BIND: since reset_tree 68e405472 (DIE-S81-27) a non-START wavefront out relay drives only its
         # port rst_o_<k>; its tap net rst_n_t<j> is driven by the same-d, same-depth copy <name>_t (same release
         # cycle).  The copy is a legitimate hop only at an out-relay tap; every other hop keeps the exact planned names.
@@ -451,6 +459,8 @@ class Verification:
         if self.table.get('count_aligned'):
             from clock_landings import ca_port
             self._check_origins([r for r in rows if ca_port(self.table['count_aligned'],r['port'])],ports)
+        from clock_landings import monitor_relays
+        planned_monitors = monitor_relays(self.raw)
         for pn,p in self.parts.items():
             info=self.collector['types'][p['type']]
             if not info['mask']['active']:continue
@@ -458,30 +468,75 @@ class Verification:
             for src in info['local_sources']:
                 path=ident(pn)+'.u_cland_'+src['name']
                 sources.append(dict(node=src.get('node') or f"rst_n_t{src['tap']}",ready=self.output(path,'ready'),fault=self.output(path,'fault')))
+            contract = self._tclock(pn).get('landing_contract') or {}
+            tieable = {int(row['index']): bool(row.get('seam')) for row in contract.get('tieable_children') or []}
             for child in info['children']:
-                edges=[e for e in self.collector['edges'] if e['dst']==pn and e['dst_index']==child['index']]
-                if len(edges)!=1:raise ValueError('landing verify: exact collector child edge absent/ambiguous')
-                edge=edges[0]
-                if bool(edge['seam'])!=bool(child['seam']):raise ValueError('landing verify: collector seam mismatch')
-                cn=edge['src'];root=self.root_collect[cn];r=self.output(root,'ready_o');f=self.output(root,'fault_o')
-                if child['seam']:
-                    path=ident(pn)+'.u_cland_monitor_'+str(child['index']);c=self.instance(path,'ot_dp_clk_landing')
-                    if c:
-                        self.clock(c,pn);self.clock(c,cn,'fclk');self.check_reset(c,pn,child['node'])
-                        self.equal_input(c,'d',[r,f])
-                        if len(c.ports.get('q',[]))!=2:self.fail(path+': monitor must retain both status bits')
-                    r=boolean('and',[self.output(path,'q',0),self.output(path,'ready'),('not',self.output(path,'fault'))])
-                    f=boolean('or',[self.output(path,'q',1),self.output(path,'fault')])
+                i = child['index']
+                seam = bool(child['seam'])
+                declared_tie = i in tieable and tieable[i] == seam
+                edges = [e for e in self.collector['edges'] if e['dst'] == pn and e['dst_index'] == i]
+                tied = not edges and declared_tie
+                if not tied and len(edges) != 1:
+                    raise ValueError(f'landing verify: {pn} collector child {i} has {len(edges)} exact edges')
+                if tied:
+                    r, f = ('const', '1'), ('const', '0')
+                    child_clock = ('const', '0')
                 else:
-                    # DIE-S81-29: a same-region status pin pair is captured by its own face flops (clk, d = the child's
-                    # registered root output); the reduction reads their q
-                    faced=[]
-                    for kind,want in (('ready',r),('fault',f)):
-                        path=ident(pn)+f".u_cland_face_{kind}_{child['index']}";c=self.instance(path,'ot_dp_landing_face')
-                        if c:self.clock(c,pn);self.equal_input(c,'d',[want])
-                        faced.append(self.output(path,'q'))
-                    r,f=faced
-                sources.append(dict(node=child['node'],ready=r,fault=f))
+                    edge = edges[0]
+                    if bool(edge['seam']) != seam:
+                        raise ValueError(f'landing verify: {pn} collector child {i} seam mismatch')
+                    cn = edge['src']
+                    root = self.root_collect[cn]
+                    r, f = self.output(root, 'ready_o'), self.output(root, 'fault_o')
+                    child_clock = ('top', 'clk_region_' + ident(self.region[cn]), 0)
+                    if cn in planned_monitors:
+                        relay_plan = planned_monitors[cn]
+                        if (relay_plan['form'] == 'fwd_clock_relay') != seam:
+                            raise ValueError(f'landing verify: {pn} collector child {i} relay form mismatch')
+                        module = 'ot_die_mon_relay_fwd' if seam else 'ot_die_mon_relay'
+                        for hop, _ in enumerate(relay_plan['relays'], 1):
+                            relay_path = f'u_cland_rl{hop}_{ident(cn)}'
+                            relay = self.instance(relay_path, module)
+                            if relay:
+                                if seam:
+                                    self.equal_input(relay, 'clk', [child_clock])
+                                else:
+                                    self.clock(relay, pn)
+                                self.equal_input(relay, 'ready_i', [r])
+                                self.equal_input(relay, 'fault_i', [f])
+                            r, f = self.output(relay_path, 'ready_o'), self.output(relay_path, 'fault_o')
+                            if seam:
+                                child_clock = self.output(relay_path, 'clk_o')
+                if seam:
+                    path = ident(pn) + '.u_cland_monitor_' + str(i)
+                    c = self.instance(path, 'ot_dp_clk_landing')
+                    if c:
+                        self.clock(c, pn)
+                        self.equal_input(c, 'fclk', [child_clock])
+                        self.check_reset(c, pn, child['node'])
+                        self.equal_input(c, 'd', [r, f])
+                        if len(c.ports.get('q', [])) != 2:
+                            self.fail(path + ': monitor must retain both status bits')
+                    r = boolean('and', [self.output(path, 'q', 0), self.output(path, 'ready'),
+                                        ('not', self.output(path, 'fault'))])
+                    f = boolean('or', [self.output(path, 'q', 1), self.output(path, 'fault')])
+                    if declared_tie:
+                        # A reused module retains the monitor. Its instance's use strap
+                        # must disable both checked status outputs exactly when tied.
+                        use = ('const', '0' if tied else '1')
+                        r = boolean('or', [('not', use), r])
+                        f = boolean('and', [use, f])
+                else:
+                    faced = []
+                    for kind, want in (('ready', r), ('fault', f)):
+                        path = ident(pn) + f'.u_cland_face_{kind}_{i}'
+                        c = self.instance(path, 'ot_dp_landing_face')
+                        if c:
+                            self.clock(c, pn)
+                            self.equal_input(c, 'd', [want])
+                        faced.append(self.output(path, 'q'))
+                    r, f = faced
+                sources.append(dict(node=child['node'], ready=r, fault=f))
             import landing_collector as LC
             tree=LC.effective_tree(self.raw['partition_types'].get(p['type']),info['tree'])  # S81-OTHERFAIL-1: one tree
             root=info['collector_root_node'];adj=defaultdict(list)
@@ -522,7 +577,7 @@ class Verification:
         actual={c.path for c in self.F.cells if c.module in ('ot_dp_clk_landing','ot_dp_landing_collect','ot_dp_clk_landing_ca','ot_dp_landing_face',
                                                              'ot_dp_landing_origin','ot_dp_landing_root','ot_dp_landing_relay',
                                                              'ot_dp_clk_landing_cas','ot_dp_landing_origin_s','ot_dp_landing_origin_s_regional',
-                                                             'ot_dp_landing_relay_rep')}
+                                                             'ot_dp_landing_relay_rep','ot_die_mon_relay','ot_die_mon_relay_fwd')}
         actual|={c.path for c in self.F.cells if c.module=='ot_dp_rrelay' and re.fullmatch(r'.*\.g_tt_raw_regions\.g_region\[[0-9]+\]\.u_raw_copy',c.path)}
         hard_raw = getattr(self, "_hard_boot_paths", set())
         actual |= {c.path for c in self.F.cells if c.module == "ot_dp_rrelay" and

@@ -54,6 +54,20 @@ def vehicle(mutant=None,reset_tree=None):
     mr=cell('a.u_cland_monitor_0','ot_dp_clk_landing',{'clk':[aclk],'fclk':[bclk],'rst_n':[ar],'d':bu.ports['ready_o']+bu.ports['fault_o']},{'q':2,'ready':1,'fault':1})
     r=boolean('a.and0','$logic_and',mr.ports['q'][0],mr.ports['ready'][0]);nf=boolean('a.not0','$logic_not',mr.ports['fault'][0]);r=boolean('a.and1','$logic_and',r,nf)
     f=boolean('a.or0','$logic_or',mr.ports['q'][1],mr.ports['fault'][0])
+    if mutant in ('tied_monitor', 'bad_tied_monitor_use'):
+        mr.ports['d'] = ['1', '0']
+        mr.ports['fclk'] = ['0']
+        use = '0' if mutant == 'tied_monitor' else '1'
+        idle = boolean('a.monitor_unused', '$logic_not', use)
+        r = boolean('a.monitor_ready', '$logic_or', idle, r)
+        f = boolean('a.monitor_fault', '$logic_and', use, f)
+    if mutant in ('monitor_relay', 'bad_monitor_relay'):
+        relay = cell('u_cland_rl1_b', 'ot_die_mon_relay_fwd', {
+            'clk': [bclk], 'ready_i': bu.ports['ready_o'], 'fault_i': bu.ports['fault_o'],
+        }, {'clk_o': 1, 'ready_o': 1, 'fault_o': 1})
+        mr.ports['d'] = relay.ports['ready_o'] + relay.ports['fault_o']
+        if mutant == 'monitor_relay':
+            mr.ports['fclk'] = relay.ports['clk_o']
     au=cell('a.u_cland_collect_rst_root_n','ot_dp_landing_collect',{'clk':[aclk],'rst_n':[ar],'ready_i':[r],'fault_i':[f]},{'ready_o':1,'fault_o':1})
     if mutant=='status':au.ports['ready_i']=[f]
     ogf=boolean('a.obs_or','$or',8,au.ports['fault_o'][0]);ogr=boolean('a.obs_and','$and' if mutant!='observer' else '$or',9,au.ports['ready_o'][0])
@@ -70,6 +84,17 @@ def vehicle(mutant=None,reset_tree=None):
         B['local_sources'][0]['tap']=1;bc.path='b.u_cland_collect_rst_n_t1';bc.ports['rst_n']=[bt1]
     raw=dict(partitions=[dict(name='a',type='A',origin_um=[0,0]),dict(name='b',type='B',origin_um=[10,0])],partition_types=dict(A=dict(outline_um=[10,10]),B=dict(outline_um=[10,10],buses=[dict(name='y',face='W',window_um=[0,2])])),ports=[dict(id='p',src=dict(part='a',bus='x'),dst=dict(part='b',bus='y'))])
     table=dict(ports=[dict(port='p',src='a',dst='b',width=1)],regions=[dict(tag='h0',parts=['a']),dict(tag='h1',parts=['b'])],collector=dict(root='a',edges=[dict(src='b',dst='a',dst_index=0,seam=True)],types=dict(A=A,B=B),observer=dict(part='a',module=obs.module,instance_suffix='u_sys_face',fault_port='obs_fault',ready_port='seq_cfg_image_ready')))
+    if mutant in ('tied_monitor', 'bad_tied_monitor_use'):
+        table['collector']['edges'] = []
+        raw['partition_types']['A']['clock'] = {
+            'landing_contract': {'tieable_children': [{'index': 0, 'seam': True}]}
+        }
+    if mutant in ('monitor_relay', 'bad_monitor_relay'):
+        raw['clock'] = {'landing_network': {'edges': [
+            {'id': f'cland_mon_{kind}__b', 'relays': [
+                {'kind': 'fwd_clock_relay', 'xy_um': [5, 0]}
+            ]} for kind in ('ready', 'fault', 'clk')
+        ]}}
     if mutant and mutant.startswith('ca'):
         table['count_aligned']=dict(root='h0',ports={'p':dict(K=-2,depth=4,sched_lat=2,tree=True)},
                                     regions={'h0':dict(parent=None,tree_port=None,edge_fall=False,pad=0),
@@ -122,12 +147,35 @@ def vehicle(mutant=None,reset_tree=None):
         if mutant!='epoch_truncated':
             table['ports'][0]['width']=8;raw['ports'][0]['width']=8
         if mutant!='spare_capacity':ring.ports['d']=ring.ports['d'][:-1];ring.ports['q']=ring.ports['q'][:-1]
+    if mutant in ('tap_raw_alias', 'pad_raw_alias', 'foreign_raw_alias'):
+        row = tree['relays'][0]
+        row['kind'] = 'pad' if mutant == 'pad_raw_alias' else 'tap'
+        row['tap'] = 1 if mutant == 'foreign_raw_alias' else 0
     v=Verification(F,G,raw,table,{},live_widths=live,reset_tree=reset_tree)
+    if mutant in ('tap_raw_alias', 'pad_raw_alias', 'foreign_raw_alias'):
+        v.check_reset(ring, 'b', 'rr_t0')
     for port in obs.ports:v.observer_input(obs,port,0)
     return v.report()
 
 
 def test_actual_landed_status_graph():assert vehicle()['errors']==[]
+
+
+def test_inactive_monitor_checks_ties_and_use_mask():
+    assert vehicle('tied_monitor')['errors'] == []
+    assert any('ready_i' in error for error in vehicle('bad_tied_monitor_use')['errors'])
+
+
+def test_forwarded_monitor_relay_requires_relay_output_clock():
+    assert vehicle('monitor_relay')['errors'] == []
+    assert any('fclk' in error for error in vehicle('bad_monitor_relay')['errors'])
+
+
+
+def test_raw_tap_alias_keeps_exact_planned_identity():
+    assert vehicle('tap_raw_alias')['errors'] == []
+    assert vehicle('pad_raw_alias')['errors'] == []
+    assert any('rr_t0' in error for error in vehicle('foreign_raw_alias')['errors'])
 
 
 def test_wrong_source_clock_fails():assert any('fclk' in s for s in vehicle('fclk')['errors'])
