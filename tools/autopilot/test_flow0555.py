@@ -970,3 +970,17 @@ def test_guard_refusal_is_released_only_by_the_guard_files_not_by_gen_closure_ch
     assert now(stg={"gen": "G2"}) is True                                         # the class label is no part of the key
     rec["input_parts"] = {k: v for k, v in old.items() if k != "rf"}              # an attempt stamped before the guard digests: old whole-stage compare
     assert now(fam={"gen": "F2"}, stg={"gen": "G2"}) is False
+
+
+def test_mpl_0020_same_input_releases_only_for_native_sram_path_change(monkeypatch):
+    import kit_wave as KW
+
+    env = {"OT_NATIVE_SRAM_PATHS": "1", "OT_UNUSED": "1"}
+    old = {"v": 2, "noenv": "exact", "env": {}}
+    rec = {"stage": "place", "reason": "Error: macro_place.tcl, 6 MPL-0020", "input_parts": old}
+    monkeypatch.setattr(KW, "stage_env_scope", lambda *_: "macro placement reads generated literal paths")
+    monkeypatch.setattr(KW, "input_parts", lambda *_: dict(old, env=env))
+    assert not KW.so_same_input({}, "s81", {"item": "svc_lo_dsdv_svc_rs__t2"}, rec)
+    assert KW.so_same_input({}, "s81", {"item": "svc_lo_dsdv_svc_rs__t2"}, dict(rec, reason="GPL-0302"))
+    assert KW.so_same_input({}, "s81", {"item": "svc_lo_dsdv_svc_rs__t2"},
+                            dict(rec, input_parts=dict(old, env={"OT_NATIVE_SRAM_PATHS": "1"})))

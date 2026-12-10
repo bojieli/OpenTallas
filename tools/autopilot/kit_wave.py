@@ -22192,6 +22192,10 @@ def stage_env(env, stage, why):
         "OT_SERDES_FINAL_BIND_CORES",
         "OT_SERDES_FINAL_BIND_EMPTY",
     ) if stage in ("preflight", "preflight_route") else ()
+    if stage == "place" and "MPL-0020" in str(why or ""):
+        # Native SRAM binding rewrites the placement Tcl. The tool reads the
+        # generated instance paths, so the switch is absent from its scope text.
+        generated_recipe = ("OT_NATIVE_SRAM_PATHS",)
     return {k: v for k, v in (env or {}).items() if k in scope or k in generated_recipe}
 
 
