@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+--expect-pins N / --pins-json FILE: print "pins expected N / inspected M" and exit 3 (FAIL COUNT-MISMATCH) when they differ; 0 pins read = FAIL VACUOUS.
 """odb_short_scan: metal overlap between DIFFERENT owners in a routed OpenDB database, measured on the database geometry itself.
 
 ECO-SHORT 12-05.  QC sle_hc0 pvcaa93304 record c72dabec9742 was signed with DRC 0 and has 6 real M2 shorts, each a frozen (FIXED)
@@ -490,11 +491,14 @@ def load_odb(path, macro=True, special=True, S=None, instance_pins=True):
     wire_layers = {}
     pin_layers = set()
     stats["block_pin_shapes"] = 0
+    stats["block_pins"] = 0
     area = block.getDieArea()                       # COORD 12-08: the counter compares it with the die slot
     stats["die_um"] = [(area.xMax() - area.xMin()) / block.getDefUnits(), (area.yMax() - area.yMin()) / block.getDefUnits()]
     for bt in block.getBTerms():                 # the block's own pin metal belongs to the pin's net (PIN-SHORT 12-08)
         bn = bt.getNet()
         oid = S.owner(bn.getName() if bn is not None else "<pin>" + bt.getName())
+        if bt.getBPins():
+            stats["block_pins"] += 1
         for bp in bt.getBPins():
             for b in bp.getBoxes():
                 if b.getTechLayer() is not None:
@@ -822,6 +826,7 @@ def load_def(lines, tech_lef, special=True, S=None):
             if t[-1] == ";":
                 net, rects = def_pin_rects(pin_entry)
                 oid = S.owner(net)
+                stats["block_pins"] = stats.get("block_pins", 0) + 1
                 for ly, a, b, c, d in rects:
                     add_pin_shape(S, ly, a, b, c, d, oid)
                     stats["block_pin_shapes"] += 1
@@ -908,6 +913,27 @@ def wired_verdict(stats, source, min_frac=MIN_WIRED_FRAC, allow_unrouted=False):
     return None
 
 
+def pin_count_verdict(stats, expect):
+    """-> (line, reason): 'pins expected N / inspected M' and None, or 'COUNT-MISMATCH' / 'VACUOUS'.  expect None = no list given: counts are printed, mismatch unknown."""
+    got = stats.get("block_pins", 0)
+    line = "pins expected %s / inspected %d" % ("-" if expect is None else expect, got)
+    if not got:
+        return line, "VACUOUS"
+    if expect is not None and expect != got:
+        return line, "COUNT-MISMATCH"
+    return line, None
+
+
+def expected_pins(a_expect, pins_json):
+    """--expect-pins N, else the number of rows of a kit pins.json (a list, or a dict holding a 'pins' list); None when neither is given"""
+    if a_expect is not None:
+        return a_expect
+    if pins_json:
+        d = json.load(open(pins_json))
+        return len(d["pins"] if isinstance(d, dict) else d)
+    return None
+
+
 def main(argv):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -924,6 +950,8 @@ def main(argv):
     ap.add_argument("--die-pads", action="store_true", help="added-layer kits: no signal metal on M8 / M9 inside the die's PG sites and tap pads")
     ap.add_argument("--macro-only", action="store_true", help="only what lies over a hard macro (fleet check, not the record scan)")
     ap.add_argument("--pins-only", action="store_true", help="block pins against every other-net shape and pin only (low memory)")
+    ap.add_argument("--expect-pins", type=int, help="block pins the scan must have read (else exit 3, FAIL COUNT-MISMATCH)")
+    ap.add_argument("--pins-json", help="kit pins.json (list of pins, or {'pins': [...]}): its row count is the expected pin count")
     ap.add_argument("--min-wired-frac", type=float, default=MIN_WIRED_FRAC, help="exit 3 (FAIL VACUOUS) when fewer than this share of the nets have a wire (default 0.5)")
     ap.add_argument("--fail-exit", action="store_true", help="exit 1 when shorts or macro crossings > 0 (default: 0 = scanned, read the JSON)")
     ap.add_argument("--allow-unrouted", action="store_true", help="scan a database with 0 wired nets (power grid only); recorded")
@@ -962,6 +990,9 @@ def main(argv):
         pads = getattr(S, "die_pads", None)
         stats["die_pads"] = die_pad_hits(S, pads) if pads else dict(pg_pads=0, tap_pads=0, shapes_checked=0, pg_hits=0, tap_hits=0, own_net_excluded=0, first=[])
     unrouted = wired_verdict(stats, rep["source"], a.min_wired_frac, a.allow_unrouted)
+    pin_line, pin_bad = pin_count_verdict(stats, expected_pins(a.expect_pins, a.pins_json)) if "block_pins" in stats else (None, None)
+    if pin_line:
+        print("ODB_SHORT_SCAN %s %s%s" % (name, pin_line, " FAIL " + pin_bad if pin_bad else ""), flush=True)
     rep.update(unrouted=unrouted, allow_unrouted=bool(a.allow_unrouted))
     if a.out:
         with open(a.out, "w") as fh:
@@ -978,6 +1009,9 @@ def main(argv):
     if unrouted:
         print("ODB_SHORT_SCAN FAIL VACUOUS %s: %s; the shorts count above is NOT a result" % (name, unrouted), flush=True)
         print("ODB_SHORT_SCAN UNROUTED %s: %s; the shorts count above is NOT a result" % (name, unrouted), flush=True)
+        return 3
+    if pin_bad and (a.pins_only or pin_bad == "COUNT-MISMATCH"):
+        print("ODB_SHORT_SCAN FAIL %s %s: %s; the shorts count above is NOT a result" % (pin_bad, name, pin_line), flush=True)
         return 3
     if stats.get("unknown_vias"):
         print("ODB_SHORT_SCAN INCOMPLETE %s: %d vias have no definition; not a clean result" % (name, stats["unknown_vias"]), flush=True)

@@ -59,3 +59,34 @@ def test_pins_only_without_pins_does_not_read_as_clean(tmp_path):
     (tmp_path / "t.lef").write_text(LEF)
     (tmp_path / "n.def").write_text(DEF[:DEF.index("PINS")] + DEF[DEF.index("NETS"):])
     assert S.main(["--def", str(tmp_path / "n.def"), "--tech-lef", str(tmp_path / "t.lef"), "--pins-only"]) == 2
+
+
+def test_pin_count_printed_and_matched(tmp_path, capsys):
+    rc, rep = run(tmp_path, "--pins-only", "--expect-pins", "3")
+    assert rc == 0 and rep["stats"]["block_pins"] == 3
+    assert "pins expected 3 / inspected 3" in capsys.readouterr().out
+
+
+def test_wrong_pin_list_fails_count_mismatch(tmp_path, capsys):
+    import json
+    (tmp_path / "pins.json").write_text(json.dumps([{"bus": "a"}] * 199))        # a different (longer) list than the child has
+    rc, _ = run(tmp_path, "--pins-only", "--pins-json", str(tmp_path / "pins.json"))
+    out = capsys.readouterr().out
+    assert rc == 3 and "pins expected 199 / inspected 3 FAIL COUNT-MISMATCH" in out
+    rc, _ = run(tmp_path, "--expect-pins", "7")                       # full scan too
+    assert rc == 3
+
+
+def test_wrong_child_without_wires_is_vacuous(tmp_path, capsys):
+    (tmp_path / "t.lef").write_text(LEF)
+    (tmp_path / "abs.def").write_text(DEF[:DEF.index("NETS")] + "END DESIGN\n")     # abstract view: pins, no nets / wires
+    rc = S.main(["--def", str(tmp_path / "abs.def"), "--tech-lef", str(tmp_path / "t.lef"), "--pins-only"])
+    assert rc in (2, 3)
+    assert "FAIL" in capsys.readouterr().out or rc == 2
+
+
+def test_pin_count_verdict_pure():
+    assert S.pin_count_verdict({"block_pins": 0}, 5)[1] == "VACUOUS"
+    assert S.pin_count_verdict({"block_pins": 4}, 5)[1] == "COUNT-MISMATCH"
+    assert S.pin_count_verdict({"block_pins": 5}, 5) == ("pins expected 5 / inspected 5", None)
+    assert S.pin_count_verdict({"block_pins": 5}, None)[1] is None
