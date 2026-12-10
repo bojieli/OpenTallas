@@ -125,3 +125,27 @@ def test_tcl_has_the_keepout_and_ripnets_steps():
     t = (Path(__file__).resolve().parent / "eco_reroute.tcl").read_text()
     assert t.index("ER_KEEPOUTS") < t.index("detailed_route -droute_end_iter") < t.index("dbObstruction_destroy") < t.rindex("write_db $out/edited.odb")
     assert "ER_RIPNETS" in t and t.index("ER_RIPNETS") < t.index("global_route -allow_congestion")
+
+
+def test_thaw_nets_reach_the_session_env_and_the_tcl_honours_them(tmp_path, monkeypatch):
+    """--thaw-nets: the file is copied as thaw.txt and named by ER_THAW; the tcl skips thawed nets in the freeze loop and lets them be ripped"""
+    import argparse
+    seen = {}
+
+    class R:
+        returncode = 0
+
+    monkeypatch.setattr(E.subprocess, "run", lambda cmd, **kw: (seen.__setitem__("cmd", cmd), R())[1])
+    (tmp_path / "in").mkdir()
+    db = tmp_path / "in" / "r.odb"
+    db.write_text("x")
+    (tmp_path / "th.txt").write_text("clknet_leaf_1\n")
+    kit = E.Kit(None, "img")
+    base = dict(threads=2, mem=8, sdc=None)
+    out = tmp_path / "out"
+    E.session(kit, db, out, "nets", argparse.Namespace(**base))
+    assert "ER_THAW" not in " ".join(seen["cmd"])
+    E.session(kit, db, out, "nets", argparse.Namespace(**base, thaw_nets=str(tmp_path / "th.txt")))
+    assert "ER_THAW=/out/thaw.txt" in " ".join(seen["cmd"]) and (out / "thaw.txt").read_text() == "clknet_leaf_1\n"
+    t = (Path(__file__).resolve().parent / "eco_reroute.tcl").read_text()
+    assert "ER_THAW" in t and "clock net thawed" in t and "![dict exists $thaw $nm]" in t

@@ -26,6 +26,13 @@ proc is_clock {n} {
   foreach it [$n getITerms] { if {[[$it getMTerm] getSigType] eq "CLOCK"} { return 1 } }
   return 0
 }
+# ER_THAW: clock nets that are NOT frozen and may be ripped / re-routed (a clone flop added a clock pin to a routed leaf net: the open pin cannot be routed on a FIXED net)
+set thaw [dict create]
+if {[env_or ER_THAW ""] ne ""} {
+  set fh [open $::env(ER_THAW)]
+  foreach l [split [read $fh] "\n"] { set l [string trim $l]; if {$l ne "" && [string index $l 0] ne "#"} { dict set thaw $l 1 } }
+  close $fh
+}
 proc is_pg {n} { expr {[$n getSigType] in {POWER GROUND} || [$n isSpecial]} }
 # markers file: one per line "layer x0 y0 x1 y1 srcs..." (um)
 set marks {}
@@ -175,6 +182,7 @@ if {$freeze} {
   set ::ot_clk_frozen 1; set ::ot_clk_frozen_nets {}
   foreach n [$blk getNets] {
     if {[is_pg $n] || ![is_clock $n]} continue
+    if {[dict exists $thaw [$n getName]]} { say "clock net thawed: [$n getName]"; continue }
     set w [$n getWire]; if {$w eq "NULL" || $w eq ""} continue
     ot_clk_fix_wire $n; $n setDoNotTouch 1; lappend ::ot_clk_frozen_nets [$n getName]
   }
@@ -245,7 +253,7 @@ if {[env_or ER_RIPNETS ""] ne ""} {
     if {$nm eq "" || [string index $nm 0] eq "#" || [dict exists $seen $nm]} continue
     set n [find_net $nm]
     if {$n eq ""} { say "rip-nets: no net $nm"; continue }
-    if {[is_pg $n] || [is_clock $n]} { say "rip-nets: $nm is a supply / clock net: kept"; continue }
+    if {[is_pg $n] || ([is_clock $n] && ![dict exists $thaw $nm])} { say "rip-nets: $nm is a supply / clock net: kept"; continue }
     dict set seen $nm 1; lappend rip $n; incr extra_rip
   }
   close $fh

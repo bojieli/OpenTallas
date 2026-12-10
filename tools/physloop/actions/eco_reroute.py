@@ -112,6 +112,9 @@ def session(kit, db, out, mode, a, extra=None):
     if getattr(a, "rip_nets", None):
         shutil.copy2(a.rip_nets, out / "rip_nets.txt")
         env["ER_RIPNETS"] = "/out/rip_nets.txt"
+    if getattr(a, "thaw_nets", None):
+        shutil.copy2(a.thaw_nets, out / "thaw.txt")
+        env["ER_THAW"] = "/out/thaw.txt"
     sdc = Path(getattr(a, "sdc", None) or "")
     if sdc.is_file() and kit.vars.get("TC_LIB_FILES") and mode not in ("facts", "plant"):
         shutil.copy2(sdc, out / "kit.sdc")
@@ -504,6 +507,7 @@ def main(argv=None):
     ap.add_argument("--rungs", default=",".join(x[0] for x in LADDER))
     ap.add_argument("--keepouts", help="file of keepout boxes 'x0 y0 x1 y1' um (die frame): obstructions on M1..--keepout-top during the incremental route, removed before the database is written")
     ap.add_argument("--keepout-top", default="M9")
+    ap.add_argument("--thaw-nets", help="file with clock net names that stay un-frozen and may be ripped / re-routed (use with --rip-nets listing them; run without --sdc so the name/type freeze census is used)")
     ap.add_argument("--keepout-bottom", default="M1", help="lowest keepout layer (QC clock / reset pads: M8)")
     ap.add_argument("--rip-nets", help="file with one net name per line: ripped and re-routed in addition to the marker nets (clock / supply nets stay frozen as always)")
     ap.add_argument("--end-iter", type=int, default=64)
