@@ -39554,16 +39554,16 @@
     "col_h9_r2__t1__cl774acf45__pv858fb2ba": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
     "col_h10_r1__t1__cl95b37463__pve28d14fa": "owner=COL-CREDIT eta=2026-12-10 12:00 routed database exists; clock-pin window repair COL-CREDIT/cfg7/roll",
     "ot_s81sl_leaf__t33": "FLEET 12-08 17:5x (COORD): duplicate wave restarts of t33 (attempts 17/18) while S81-WIDEN-BIND owns the unit (R26 single owner). Lift = S81-WIDEN-BIND deletes this key. owner=S81-WIDEN-BIND eta=2026-12-09 08:00. ChanJ GRT stopped at 35489, south VE_M feedthrough throat. Private scoped t33-south-ve-m-1209 bind active on epyc10.",
-    "col_h9_r0_p6__t1__pv7808008f": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
-    "col_h9_r0_p6__t1__pv8241ebb8": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
-    "col_h9_r0_p6__t1__pv87853a7e": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
-    "col_h9_r0_p6__t1__pv9da72aa7": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
-    "col_h9_r0_p6__t1__pvb38a9d6c": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
-    "col_h9_r0_p6__t1__pvbdbd69f2": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
-    "col_h9_r0_p6__t1__pvde240d6d": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
-    "col_h9_r0_p6__t1__pvea45abf3": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
-    "col_h9_r0_p6__t1__pv8d617470": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key.",
-    "col_h9_r0_p6__t1__pv082a7609": "COL-FP 12-08 (COORD order): identical col_h9_r0_p6 template sibling; build only after the family example pv0012ba28 routes. Revert: delete this key."
+    "col_h9_r0_p6__t1__pv7808008f": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
+    "col_h9_r0_p6__t1__pv8241ebb8": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
+    "col_h9_r0_p6__t1__pv87853a7e": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
+    "col_h9_r0_p6__t1__pv9da72aa7": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
+    "col_h9_r0_p6__t1__pvb38a9d6c": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
+    "col_h9_r0_p6__t1__pvbdbd69f2": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
+    "col_h9_r0_p6__t1__pvde240d6d": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
+    "col_h9_r0_p6__t1__pvea45abf3": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
+    "col_h9_r0_p6__t1__pv8d617470": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it.",
+    "col_h9_r0_p6__t1__pv082a7609": "owner=COL-CREDIT eta=2026-12-12 12:00 COL-FP 12-08 (COORD order) superseded 12-09: family example pv0012ba28 routed and counted (PRL=yes); sibling built through type_template_build; merged deck not run. Row kept so the wave does not rebuild it."
    },
    "auto_visual_review_skip": [],
    "review_before_route": {
@@ -51040,7 +51040,7 @@
     "/srv/opentallas-scratch2/claude/kw27/src_02909_qc4/physical/die_plan/qwen_compute/qc_start_1106/runtime/sidecar.json"
    ],
    "hold_items_prev_kw38q": {
-    "cbf_q01": "CODEX12:09/QC root VIEWED a10: RESET/START reach,2833um native→collector collision;1263um incomingSTART. Future forms require coherent nativecollector plus incoming-origin transport/epoch pricing. Existingqueuedroute untouched; no unchanged retry.",
+    "cbf_q01": "CODEX12:09/QC root VIEWED a10: RESET/START reach,2833um native\u2192collector collision;1263um incomingSTART. Future forms require coherent nativecollector plus incoming-origin transport/epoch pricing. Existingqueuedroute untouched; no unchanged retry.",
     "slw_stm_v2__cl9beb65e6": "KW-FIX-35 2026-11-08 04:37 PST (COORD 02:17, QC-TYPES-8 02:15 (3)): CORE SPREAD G2 TT -519 inside u_stream; held for a redesign (sibling cl1ca9c415 GRT decides the family); QC-TYPES-9",
     "coll_ftc": "KW-FIX-35 2026-11-08 04:37 PST: v4s coll_ftc is the CPU-active Codex private canary (intel2 codex-qc-v4s-collftc-grt-0222.service, kit intel2 /srv/opentallas-scratch2/claude/codex-wave-0222/qc/coll_ftc/gen/coll_ftc, CTS PASS, GRT running); no duplicate. KW-FIX-35 collects it; lift this hold only if it fails"
    },
@@ -53791,7 +53791,7 @@
     }
    },
    "hold_items_prev_kw43x": {
-    "cbf_q01": "CODEX12:09/QC root VIEWED a10: RESET/START reach,2833um native→collector collision;1263um incomingSTART. Future forms require coherent nativecollector plus incoming-origin transport/epoch pricing. Existingqueuedroute untouched; no unchanged retry.",
+    "cbf_q01": "CODEX12:09/QC root VIEWED a10: RESET/START reach,2833um native\u2192collector collision;1263um incomingSTART. Future forms require coherent nativecollector plus incoming-origin transport/epoch pricing. Existingqueuedroute untouched; no unchanged retry.",
     "slw_stm_v2__cl9beb65e6": "KW-FIX-35 2026-11-08 04:37 PST (COORD 02:17, QC-TYPES-8 02:15 (3)): CORE SPREAD G2 TT -519 inside u_stream; held for a redesign (sibling cl1ca9c415 GRT decides the family); QC-TYPES-9",
     "coll_ftc": "KW-FIX-35 2026-11-08 04:37 PST: v4s coll_ftc is the CPU-active Codex private canary (intel2 codex-qc-v4s-collftc-grt-0222.service, kit intel2 /srv/opentallas-scratch2/claude/codex-wave-0222/qc/coll_ftc/gen/coll_ftc, CTS PASS, GRT running); no duplicate. KW-FIX-35 collects it; lift this hold only if it fails",
     "cbf_q01_s2": "KW-FIX-39 2026-11-08 22:05 PST: excluded from QC switch batch 108 (QC-TYPES-11 19:31): Codex hold with cbf_q01, form pending",
@@ -53969,7 +53969,7 @@
     "epyc7"
    ],
    "hold_items_prev_kw43tc1": {
-    "cbf_q01": "CODEX12:09/QC root VIEWED a10: RESET/START reach,2833um native→collector collision;1263um incomingSTART. Future forms require coherent nativecollector plus incoming-origin transport/epoch pricing. Existingqueuedroute untouched; no unchanged retry.",
+    "cbf_q01": "CODEX12:09/QC root VIEWED a10: RESET/START reach,2833um native\u2192collector collision;1263um incomingSTART. Future forms require coherent nativecollector plus incoming-origin transport/epoch pricing. Existingqueuedroute untouched; no unchanged retry.",
     "slw_stm_v2__cl9beb65e6": "KW-FIX-35 2026-11-08 04:37 PST (COORD 02:17, QC-TYPES-8 02:15 (3)): CORE SPREAD G2 TT -519 inside u_stream; held for a redesign (sibling cl1ca9c415 GRT decides the family); QC-TYPES-9",
     "coll_ftc": "KW-FIX-35 2026-11-08 04:37 PST: v4s coll_ftc is the CPU-active Codex private canary (intel2 codex-qc-v4s-collftc-grt-0222.service, kit intel2 /srv/opentallas-scratch2/claude/codex-wave-0222/qc/coll_ftc/gen/coll_ftc, CTS PASS, GRT running); no duplicate. KW-FIX-35 collects it; lift this hold only if it fails",
     "cbf_q01_s2": "KW-FIX-39 2026-11-08 22:05 PST: excluded from QC switch batch 108 (QC-TYPES-11 19:31): Codex hold with cbf_q01, form pending",
@@ -54154,7 +54154,7 @@
     "cbn_q01__cldd6ea846": "RE-FORM KW-FIX-43 11-09 18:3x COORD types-closure-1109 (2) TWO STRIKES: a16 clock-landing band; no plain relaunch. Die owner builds the conservative form (<=150k cells, util <=0.45, registered faces, fixed relay bands) or a split; lift with that form.",
     "sle_fw_v3": "RE-FORM KW-FIX-43 11-09 19:5x COORD route (5): routed-not-signed a37, setup WNS -334.6 ps (2687 endpoints), hold FF -64.7/-110 per COORD; not a near miss, attempt count high. Revert: delete this key.",
     "sle_sc_v3": "WAIT DIE-QC-97 core-west plan event, COORD 21:3x: 21:29 relaunch at the old core position (GRT overflow 151,554 in a 19 um channel). Revert: delete this key.",
-    "cbf_q01": "CODEX12:09/QC root VIEWED a10: RESET/START reach,2833um native→collector collision;1263um incomingSTART. Future forms require coherent nativecollector plus incoming-origin transport/epoch pricing. Existingqueuedroute untouched; no unchanged retry.",
+    "cbf_q01": "CODEX12:09/QC root VIEWED a10: RESET/START reach,2833um native\u2192collector collision;1263um incomingSTART. Future forms require coherent nativecollector plus incoming-origin transport/epoch pricing. Existingqueuedroute untouched; no unchanged retry.",
     "cbf_q01_s2": "KW-FIX-39 2026-11-08 22:05 PST: excluded from QC switch batch 108 (QC-TYPES-11 19:31): Codex hold with cbf_q01, form pending",
     "cbf_q00__cl1b5a6458": "cand18 base: kit_topology native source stage/reset differs, regenerate the canonical bind/kit (DIE-QC-97). KW-FIX-43 11-10 08:0x COORD; NK is done (porous signed views live); a19/a20 failed this way at 07:5x.",
     "cbf_q00__cl870de686": "cand18 base: kit_topology native source stage/reset differs, regenerate the canonical bind/kit (DIE-QC-97). KW-FIX-43 11-10 08:0x COORD; NK is done (porous signed views live); a19/a20 failed this way at 07:5x.",
