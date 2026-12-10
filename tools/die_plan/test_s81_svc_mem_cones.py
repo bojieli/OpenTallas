@@ -127,6 +127,35 @@ def test_apply_kit_struct_path_lists_only_the_applied_children(tmp_path):
     assert MC.apply_kit(tmp_path)['status'] == 'APPLIED'          # receipt: idempotent, no second transform
 
 
+def test_t2_uniform_pmem_mask_is_distributed_per_bank(tmp_path):
+    ptype = C.PMEM_MASK_TREE_TYPE
+    bm = f's81p_{ptype}_bound'
+    bound = tmp_path / (bm + '.sv')
+    source = bound_text(name=bm)
+    mask = 'w_u_rsv_06_u_u_att_src_0f96741361b34e41097a_Y'
+    assign = f"    assign {mask} = write_enable[0] ? {{512{{1'b1}}}} : {{512{{1'b0}}}};"
+    uniform = source.replace('endmodule', assign + '\nendmodule')
+    assert C.uniform_pmem_mask(uniform, mask + '[511:0]')
+    assert not C.uniform_pmem_mask(uniform.replace(assign, assign.replace('512', '511', 1)), mask + '[511:0]')
+    assert not C.uniform_pmem_mask(uniform.replace('endmodule', f'assign {mask}[0] = other;\nendmodule'), mask + '[511:0]')
+    assert C.PMEM_MASK_TREE not in C.close_struct(uniform)[0]
+    bound.write_text(uniform)
+    (tmp_path / 'kit_rtl.f').write_text(str(bound) + '\n')
+    (tmp_path / 'kit_rtl.json').write_text(json.dumps(dict(
+        bound_module=bm, bound_type=ptype, files=[str(bound)],
+        hard_macros={macro: {} for macro in C.STEP_MACROS['pmem'] | C.STEP_MACROS['stage']},
+    )))
+    rep = MC.apply_kit(tmp_path)
+    assert rep['pmem_mask_tree'] == dict(banks=4, groups_per_bank=16, bits_per_group=16)
+    child = tmp_path / (C.PMEM_MASK_TREE + '.sv')
+    assert child.is_file() and C.PMEM_MASK_TREE in bound.read_text()
+    assert not (tmp_path / 'ot_t7_pmem_capture_v2.sv').exists()
+    rtl = child.read_text()
+    assert '.w_mask_in(bank_mask)' in rtl and '.w_ce_in((wa[0]==bank)&&(|wm[256*slice+:256]))' in rtl
+    assert (tmp_path / 'kit_rtl.f').read_text().splitlines()[1] == str(tmp_path / 'ot_hdc_v41x_attn_staging_fit.sv')
+    assert str(child) in (tmp_path / 'kit_rtl.f').read_text().splitlines()
+
+
 def test_apply_kit_struct_witness_difference_fails_and_leaves_the_kit(tmp_path):
     bm = 's81p_svc_lo_dsdv_svc_rs__t3_bound'
     b = tmp_path / (bm + '.sv')

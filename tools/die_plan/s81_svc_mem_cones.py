@@ -21,6 +21,9 @@ import re
 HELPER = {'pmem': 'ot_bind_native_193c9bdc13b0c4251a5bbbc4', 'pvq': 'ot_bind_native_9c28130c03bbd6a26f6fd9a5',
           'land': 'ot_bind_native_4c805a5536bda0930879099e', 'stage': 'ot_hdc_v41x_attn_staging'}
 PVQ_NARROW = 'ot_bind_native_133b963e2a98e3a3fc42b281'
+PMEM_CAPTURE = 'ot_t7_pmem_capture_v2'
+PMEM_MASK_TREE = 'ot_t7_pmem_capture_t2_mask_tree'
+PMEM_MASK_TREE_TYPE = 'svc_lo_dsdv_svc_rs__t2'
 STEPS = ('pmem', 'pvq', 'land', 'stage')
 STRUCT_STEPS = ('pmem', 'stage')                 # steps with a structural (non class-port) form
 # v2 children / macros per step (MACROS['v2'] of the closure, split by the step that instantiates them)
@@ -153,7 +156,39 @@ def flop_root(source, expr, width):
     return root
 
 
-def pmem_struct(source):
+def uniform_pmem_mask(source, port):
+    """Accept only the bound whole-vector replication of one scalar enable."""
+    vector = re.fullmatch(r'(\w+)\[511:0\]', port)
+    if not vector:
+        return False
+    assignments = re.findall(r'^\s*assign\s+' + re.escape(vector[1]) +
+                             r'\s*(\[[^\]]+\])?\s*=\s*([^;]+);', source, re.M)
+    return (len(assignments) == 1 and not assignments[0][0] and
+            re.fullmatch(r"\w+\[0\]\s*\?\s*\{512\{1'b1\}\}\s*:\s*\{512\{1'b0\}\}",
+                         assignments[0][1].strip()) is not None)
+
+
+def pmem_mask_tree_child(template):
+    """Use one preserved root per bank and sixteen preserved 16-bit groups."""
+    name = 'module ' + PMEM_CAPTURE + '('
+    decl = '  wire[255:0]q;'
+    mask = '.w_mask_in(wm[256*slice+:256])'
+    if any(template.count(token) != 1 for token in (name, decl, mask)):
+        raise ConeError('PMEM mask tree no longer matches the v2 capture template')
+    tree = """  wire bank_mask_root;
+  wire [255:0] bank_mask;
+  (* keep=1, dont_touch=1 *) BUFx8_ASAP7_75t_R u_mask_root(.A(wm[0]), .Y(bank_mask_root));
+  for (genvar group=0; group<16; group++) begin:g_native_mask
+    wire mask_bit;
+    (* keep=1, dont_touch=1 *) BUFx8_ASAP7_75t_R u_mask_group(.A(bank_mask_root), .Y(mask_bit));
+    assign bank_mask[16*group+:16] = {16{mask_bit}};
+  end"""
+    return (template.replace(name, 'module ' + PMEM_MASK_TREE + '(', 1)
+            .replace(decl, decl + '\n' + tree, 1)
+            .replace(mask, '.w_mask_in(bank_mask)', 1))
+
+
+def pmem_struct(source, *, t2_mask_tree=False):
     """native PMEM + payload / skid cone -> ot_t7_pmem_capture_v2 (witness of the hi4 t4_att fit, names derived)"""
     G = att_prefix(source)
     P, E = 'w_' + G[2:], 'w_' + G[2:] + 'u_eng_'
@@ -216,27 +251,29 @@ def pmem_struct(source):
     for n in cut - {pm}:
         if re.search(r'\b' + re.escape(n) + r'\b', retained):
             raise ConeError(f'{n} has a reader outside the pmem cone')
+    capture = PMEM_MASK_TREE if t2_mask_tree and uniform_pmem_mask(source, ports['WR_EN']) else PMEM_CAPTURE
     child = '\n'.join([
-        f'    ot_t7_pmem_capture_v2 {G}pmem_capture (',
+        f'    {capture} {G}pmem_capture (',
         f"        .clk(clk), .pr({pr}), .wa({ports['WR_ADDR']}),",
         f'        .pstep({phase}), .owner({owner}), .push({push}), .wp({wp}),',
         f"        .wd({ports['WR_DATA']}), .wm({ports['WR_EN']}),",
         f'        .slot0({sk[0]}[1023:0]), .slot1({sk[1]}[1023:0]));',
     ])
     seed = retained.replace(line, child, 1) + '\n'
-    if PM + ' ' + G in seed or pm in seed or len(re.findall(r'\bot_t7_pmem_capture_v2\b', seed)) != 1:
+    if PM + ' ' + G in seed or pm in seed or len(re.findall(r'\b' + capture + r'\b', seed)) != 1:
         raise ConeError('pmem cut left native state')
     return seed
 
 
-def close_struct(bound_text):
+def close_struct(bound_text, *, t2_mask_tree=False):
     """(closed text, steps applied, report) for a non-class-shape bound; ConeError on any witness difference"""
     h = helpers(bound_text)
     steps, s = [], bound_text
     if h['stage']:
         s = stage_struct(s); steps.append('stage')
     if h['pmem']:
-        s = pmem_struct(s); steps.append('pmem')
+        s = pmem_struct(s, t2_mask_tree=t2_mask_tree)
+        steps.append('pmem')
     if not steps:
         raise ConeError('no structural step applies')
     if bound_text.split(');', 1)[0] != s.split(');', 1)[0]:
