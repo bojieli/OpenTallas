@@ -59,6 +59,32 @@ def test_no_band_base_or_no_difference(tmp_path, on):
     assert C.native_cover_error(other, NEW, rec(tmp_path, write=False)) is None
 
 
+def test_exact_plan_receipt_allows_only_serdes_translation(tmp_path, on):
+    import head_native_release as HNR
+
+    before = plan(("lk_WN0", 2), ("lk_EN0", 4))
+    before["partitions"][0]["origin_um"] = [100, 200]
+    after = json.loads(json.dumps(before))
+    after["partitions"][0]["origin_um"][1] += 259.2
+    receipt = rec(tmp_path, write=False)
+    assert "is missing" in C.native_cover_error(after, before, receipt)
+    assert "no native reset receipt" in C.native_cover_error(after, before, None)
+
+    def qualify_exact(plan):
+        receipt.write_text(json.dumps({"schema": "opentallas.head_native_release.v1",
+                                       "plan_sha256": HNR.digest(plan)}))
+
+    qualify_exact(after)
+    assert C.native_cover_error(after, before, receipt) is None
+
+    after["partitions"][1]["reset_entry_phase"] = 3
+    qualify_exact(after)
+    assert "(lk_EN0)" in C.native_cover_error(after, before, receipt)
+    rec(tmp_path, covered=("partitions[lk_EN0].reset_entry_phase",))
+    qualify_exact(after)
+    assert C.native_cover_error(after, before, receipt) is None
+
+
 def test_covered_difference_passes(tmp_path, on):
     assert C.native_cover_error(NEW, BASE, rec(tmp_path)) is None
 
