@@ -1,0 +1,207 @@
+{
+  "schema": "opentallas.direct_routed_timing_evidence.v1",
+  "element": "hd_serdes",
+  "odb_sha256": "7853e16df296ee3183671073bbd932459bad36d3c2b685f9e0bb933717bd1a2a",
+  "source_retained_odb_sha256": "a41b4bf960df73af4eda6d1c11d0f8ee62e8b5646755ef23d2683578f2cdc3c1",
+  "prior_record_sha256": "9bac859cb4bdc0eab5554c8371109c6e352859ec0745f79ec73c1f03ac34d059",
+  "source_host": "epyc7",
+  "source_work_dir": "/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/serdes7853-rehydrate-1210",
+  "prior_archive_unit": "hd_serdes__ax_a41b4bf960",
+  "image_id": "sha256:16470cea1d346bfa245e402108995a4f04a1e54fe7c7bb7441774d7f6a2ece29",
+  "golden_sdc_sha256": "c94d9028d96ff1ea37effe567fbfa3ed4403b8818259ec091fa286daca6b764b",
+  "orc_config_sha256": "23f39fb89c8b26338e9bbf347fe597f550a1d32737b6dbae9ceeb9b666788c2b",
+  "visual_review": "PASS-COND for direct TT/FF measurement on exact database 7853e16df296ee3183671073bbd932459bad36d3c2b685f9e0bb933717bd1a2a. Codex personally examined floorplan.png and density.png on 2026-12-10 02:59 PST. The full 2885.8 x 1226.9 um outline keeps the two SRAM hard macros and KP4 decode macro in the lower central strip. The densest cell bins skirt the macro edges and bottom pin groups, with no red overfull bins in the render and most of the region above them open. Strongly localized active geometry and extensive upper PG rails remain visible. Paths were intentionally omitted from this layout-only view before direct STA. Existing DRC truth has four real candidates of 797, and the die binding remains a separate task.",
+  "corners": {
+    "tt": {
+      "corner_receipt_sha256": "d2379abe3c480a7d97c3fb0d5c7f48597e7da6a4d888aca3cf8cbe27fbe38841",
+      "libraries_sha256": "8a7c495f0f0eeffedb67862bb3229796f4e1964c85a0a33ab49d996db65ec1b6",
+      "session_sha256": "0b62914a2d27db6ef0d80395cc24fea175eb4b865341687cd66fa66a27b62465",
+      "archived_session_sha256": "0b62914a2d27db6ef0d80395cc24fea175eb4b865341687cd66fa66a27b62465",
+      "session_source": "Identical to the archived final TT session",
+      "parasitics": "rcx",
+      "done": true,
+      "std_wns_max": 51.75,
+      "std_wns_min": -57.13,
+      "std_nviol_max": 0.0,
+      "std_nviol_min": 7.0,
+      "std_min_start": {
+        "port": 7.0,
+        "other": 0.0,
+        "reg": 0.0,
+        "trunc": 0.0,
+        "err": 0.0,
+        "ports": [
+          "arst_n",
+          "cland_fstart_in_coll_i0",
+          "start_i"
+        ],
+        "oport": 0.0,
+        "oports": [],
+        "nonport_n": 0.0,
+        "nonport_wns": 0.0,
+        "core_n": 0.0,
+        "core_wns": 0.0,
+        "native_n": null,
+        "native_wns": null
+      },
+      "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 461.241628 samples 1372 missing 0 clocks 1 forwarded_excluded 0",
+      "overlay": "applied vclk in_min -90 out_min 50",
+      "check_setup": {
+        "unconstrained": 0,
+        "unclocked": 0,
+        "loops": 0,
+        "multiple_clock": 0,
+        "generated": 0
+      },
+      "pg_open": 0.0,
+      "pg_terms": 7925684.0,
+      "pair_skew": {
+        "done": true,
+        "checks": {
+          "max": {
+            "n": 446745.0,
+            "worst_abs_ps": 376.44,
+            "bounded": false,
+            "worst_signed_ps": -376.44,
+            "worst_launch": "u_phy.u_link.u_dec.g_kreg.r_klo[232]$_DFF_P_",
+            "worst_capture": "u_phy.u_link.u_dec.u_chn",
+            "worst_crpr_ps": -0.0,
+            "p99_raw_ps": 100.93,
+            "searched": 1.0,
+            "nopath": 0.0,
+            "verify_ps": 0.0
+          },
+          "min": {
+            "n": 446745.0,
+            "worst_abs_ps": 410.2,
+            "bounded": false,
+            "worst_signed_ps": 410.2,
+            "worst_launch": "u_phy.u_link.u_dec.u_chn",
+            "worst_capture": "u_phy.u_link.u_dec.g_oreg.r_fs$_SDFF_PN0_",
+            "worst_crpr_ps": -0.0,
+            "p99_raw_ps": 113.33,
+            "searched": 1.0,
+            "nopath": 0.0,
+            "verify_ps": 0.0
+          }
+        },
+        "counts": {
+          "regs": 37717.0,
+          "no_clock_arrival": 0.0,
+          "data_pins": 40244.0,
+          "pairs": 446745.0,
+          "inter_clock": 6195.0
+        },
+        "method": "tag",
+        "seconds": 123.0,
+        "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+        "tsv": "pair_skew.tsv"
+      },
+      "unc_policy": {
+        "policy": "nominal",
+        "setup_ps": 0.0,
+        "hold_ps": 25.0,
+        "errors": 0.0
+      }
+    },
+    "ff": {
+      "corner_receipt_sha256": "34e96847efd8fd3be61b900a36f8caa0809bb8adb0abc02438457ad98bdafb83",
+      "libraries_sha256": "5edd49b0470462db0650127122e957518bee9b6194593ec2a8609a9fe8888b5f",
+      "session_sha256": "85758f6771fa4c4ed4b853c171d3763837d3d9ecbd69e4dd8ced293fb6bdb36d",
+      "archived_session_sha256": "e93a7a04bbcb768b183c412c2c88e86ede2c64000899ec4227753c5f0cee4025",
+      "session_source": "Prior same-ODB a41 Stage 2 FF session with the same archived corner measurements and ordered library hashes",
+      "parasitics": "rcx",
+      "done": true,
+      "std_wns_max": 138.82,
+      "std_wns_min": -51.94,
+      "std_nviol_max": 0.0,
+      "std_nviol_min": 5.0,
+      "std_min_start": {
+        "port": 5.0,
+        "other": 0.0,
+        "reg": 0.0,
+        "trunc": 0.0,
+        "err": 0.0,
+        "ports": [
+          "arst_n",
+          "cland_fstart_in_coll_i0",
+          "start_i"
+        ],
+        "oport": 0.0,
+        "oports": [],
+        "nonport_n": 0.0,
+        "nonport_wns": 0.0,
+        "core_n": 0.0,
+        "core_wns": 0.0,
+        "native_n": 0.0,
+        "native_wns": 0.0
+      },
+      "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 353.208748 samples 1372 missing 0 clocks 1 forwarded_excluded 0",
+      "overlay": "applied vclk in_min -90 out_min 50",
+      "check_setup": {
+        "unconstrained": 0,
+        "unclocked": 0,
+        "loops": 0,
+        "multiple_clock": 0,
+        "generated": 0
+      },
+      "pg_open": 0.0,
+      "pg_terms": 7925684.0,
+      "pair_skew": {
+        "done": true,
+        "checks": {
+          "max": {
+            "n": 446745.0,
+            "worst_abs_ps": 285.02,
+            "bounded": false,
+            "worst_signed_ps": -285.02,
+            "worst_launch": "u_phy.u_link.u_dec.g_kreg.r_klo[232]$_DFF_P_",
+            "worst_capture": "u_phy.u_link.u_dec.u_chn",
+            "worst_crpr_ps": 0.0,
+            "p99_raw_ps": 97.9,
+            "searched": 1.0,
+            "nopath": 0.0,
+            "verify_ps": 0.0
+          },
+          "min": {
+            "n": 446745.0,
+            "worst_abs_ps": 317.96,
+            "bounded": false,
+            "worst_signed_ps": 317.96,
+            "worst_launch": "u_phy.u_link.u_dec.u_chn",
+            "worst_capture": "u_phy.u_link.u_dec.g_oreg.r_fs$_SDFF_PN0_",
+            "worst_crpr_ps": 0.0,
+            "p99_raw_ps": 106.55,
+            "searched": 1.0,
+            "nopath": 0.0,
+            "verify_ps": 0.0
+          }
+        },
+        "counts": {
+          "regs": 37717.0,
+          "no_clock_arrival": 0.0,
+          "data_pins": 40244.0,
+          "pairs": 446745.0,
+          "inter_clock": 6195.0
+        },
+        "method": "tag",
+        "seconds": 122.0,
+        "measurement": "every same-clock register pair with a timing fan-in relation (exhaustive); worst damage CPPR-credited from the pair's own path end (exact unless bounded); p99 uncredited",
+        "tsv": "pair_skew.tsv"
+      },
+      "unc_policy": {
+        "policy": "nominal",
+        "setup_ps": 0.0,
+        "hold_ps": 25.0,
+        "errors": 0.0
+      }
+    }
+  },
+  "drc_truth": {
+    "report_markers": 797,
+    "real_candidates": 4,
+    "tool_sha256": "df4946754fa0b880461c4a9e67e03cf10c80eb07dfeef94759e3457b649b2248",
+    "geo_sha256": "4d3bbc87ff2db396d214fe87726d65cb1115e72f3efaae3a9d5f37278d529324"
+  },
+  "disposition": "Direct extracted TT and FF timing matches the retained source. Four real DRC candidates keep this receipt from serving as a physical sign-off. Input-origin hold remains a die obligation."
+}
