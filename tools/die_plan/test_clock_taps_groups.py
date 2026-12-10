@@ -218,15 +218,26 @@ proc blk {m args} {
 """
 
 
-def test_core_tap_finds_escaped_generate_instance(tmp_path):
+@pytest.mark.parametrize("already_connected", [False, True])
+def test_core_tap_finds_escaped_generate_instance(tmp_path, already_connected):
     """DIE-HEAD-87 11-08: hd_lep0N vF left all 4 pair core taps empty (plain name vs escaped OpenDB name)."""
     fill = ''.join(f'mkflop f{i} {0 if i < 60 else 1000}\n' for i in range(120))
     taps = tmp_path / 'core_taps.txt'
     taps.write_text('# port inst pin|* early_ps insertion_ps\nclk_c0 u_core.u.g_pp[0].u_pair clk 79.22 529.22\n')
-    p = run(tmp_path, CORETAP + fill, env=f'set ::env(OT_CORE_TAPS) {{{taps}}}\nset ::env(OT_TAP_PITCH_UM) 2400')
+    body = CORETAP + fill
+    if already_connected:
+        body += """
+set NET(ckp) nc0
+rename ckp ckp_orig
+proc ckp {m args} {
+    if {$m in {connect disconnect}} {error "a connected core tap must not be rewired"}
+    return [ckp_orig $m {*}$args]
+}
+"""
+    p = run(tmp_path, body, env=f'set ::env(OT_CORE_TAPS) {{{taps}}}\nset ::env(OT_TAP_PITCH_UM) 2400')
     assert p.returncode == 0, p.stderr
     out = p.stdout
-    assert 'missing' not in out, out
+    assert 'WARN core tap' not in out, out
     assert 'core tap clk_c0 <- u_core.u.g_pp[0].u_pair/clk: 1 clock pin(s)' in out, out
     assert 'NET ckp' not in out or 'NET ckp nc0' in out
 
