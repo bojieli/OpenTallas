@@ -166,6 +166,12 @@ foreach r $rows {
 }
 if {![llength $gaps]} { error "S2S_NO_FRAME_GAP no listed end has a session slack" }
 set offset [::s2s::median $gaps]
+# COORD 12-10 (t60n 09:45: ONE listed end, gap -158.8 ps, a +121.8 ps margin asked of the resizer, OpenROAD SIGSEGV): a large gap resting on very few ends is
+# not a calibration; skip the step (the closer goes on to its other steps)
+if {[llength $gaps] < [::s2s::env S2S_MIN_GAP_ENDS 5] && abs($offset) > [::s2s::env S2S_MAX_FEW_GAP_PS 50.0]} {
+  puts "OT_SETUPREP SKIP: gap [format %.2f $offset] ps rests on only [llength $gaps] ends"
+  error "S2S_SKIP gap [format %.1f $offset] ps over [llength $gaps] ends (fewer than [::s2s::env S2S_MIN_GAP_ENDS 5]): no margin asked"
+}
 set gmin [lindex [lsort -real $gaps] 0]; set gmax [lindex [lsort -real $gaps] end]
 set spread [expr {$gmax - $gmin}]
 puts "OT_SETUPREP frame gap min [format %.2f $gmin] median [format %.2f $offset] max [format %.2f $gmax] spread [format %.2f $spread] ps"

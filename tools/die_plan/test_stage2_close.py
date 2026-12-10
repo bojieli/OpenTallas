@@ -1066,3 +1066,9 @@ def test_setup_repair_retries_a_pass_stopped_by_rsz_0074():
     """core_tx 12-10 (target -7): RSZ-0074 stopped the whole repair on one stale net; the pass is kept and run again, other errors still fail"""
     tcl = (HERE / "post_route_drv" / "setup_repair_insert.tcl").read_text()
     assert "S2S_RETRIES" in tcl and '"*RSZ-0074*"' in tcl and "error $s2s_msg" in tcl
+
+
+def test_setup_repair_skips_a_large_gap_on_few_ends():
+    """t60n 12-10: one end, gap -158.8 ps, OpenROAD SIGSEGV: the step skips (S2S_SKIP) when fewer than 5 ends carry a gap above 50 ps"""
+    tcl = (HERE / "post_route_drv" / "setup_repair_insert.tcl").read_text()
+    assert "S2S_SKIP" in tcl and "S2S_MIN_GAP_ENDS 5" in tcl and "S2S_MAX_FEW_GAP_PS 50.0" in tcl
