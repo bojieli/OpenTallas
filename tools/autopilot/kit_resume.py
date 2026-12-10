@@ -349,8 +349,13 @@ def classify(texts, files, config, *, early_readers=None):
     for rel in files:
         for n in _names(rel):
             by_name.setdefault(n, set()).add(rel)
-    big = re.compile(r"(?<![\w.])(%s)(?![\w])" % "|".join(re.escape(n) for n in sorted(by_name, key=len, reverse=True))) \
-        if by_name else None
+    # At a fixed match position only names starting with that character
+    # compete. Keep those alternatives longest-first as in the flat pattern.
+    by_start = {}
+    for name in sorted(by_name, key=len, reverse=True):
+        by_start.setdefault(name[0], []).append(re.escape(name[1:]))
+    alternatives = [re.escape(start) + "(?:" + "|".join(suffixes) + ")" for start, suffixes in by_start.items()]
+    big = re.compile(r"(?<![\w.])(%s)(?![\w])" % "|".join(alternatives)) if alternatives else None
     named = {}                                          # src -> {rel named in its text}
     for src, txt in texts.items():
         if src == FLOW_REFRESH_LOG:
