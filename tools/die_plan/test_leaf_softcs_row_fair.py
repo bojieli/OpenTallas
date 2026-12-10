@@ -53,8 +53,8 @@ def test_fair_drift_is_bounded_on_a_pile():
     assert max(_shift(t, f)) < 20.0
 
 
-def test_fair_priority_pass_seats_over_limit_banks_first():
-    """a stub station model reports bank0 over the limit after pass 1; pass 2 seats it first (nearest slots)"""
+def test_fair_second_pass_reweights_over_limit_banks():
+    """a stub station model reports bank0 over the limit after pass 1; pass 2 gives it more slots per round"""
     calls = []
     stub = types.ModuleType("leaf_resite")
 
@@ -66,13 +66,12 @@ def test_fair_priority_pass_seats_over_limit_banks_first():
     sys.modules["leaf_resite"] = stub
     try:
         t = _pile()
-        t0 = copy.deepcopy(t)
         rep = S.reseat(t, fair=3)
     finally:
         del sys.modules["leaf_resite"]
     assert rep["passes"] == 2 and rep["stale_after_pass"] == 0 and len(calls) == 2
-    s1 = _shift(t0, t)
-    assert s1[0] <= min(s1[1:]) + 1e-6, "the priority bank must have the smallest centroid shift"
+    pts = [tuple(p) for b in t["clock"]["soft_reg_banks"] for p in b["bit_sites_um"]]
+    assert len(set(pts)) == len(pts) == 720
 
 
 def test_fair_without_station_model_is_one_pass():

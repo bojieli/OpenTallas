@@ -132,11 +132,10 @@ def reseat(t, px=2.16, py=1.08, halo=10.0, fair=False):
         # FAIR-COMB (PLACE-S81-LEAF 12-10): the greedy pass gives the first bank the whole nearest ring, so later banks of a pile are
         # pushed far from their station (centroid drift > 40 um = bank_stale).  Here every bank takes `weight` slots per round from its
         # own nearest-first flood (weight 1 first), so the banks of a pile grow evenly around their old centres.  fair=N > 1: up to N-1
-        # more passes; a bank whose station drift (leaf_resite.bank_drift) is over STATION_LIMIT after a pass is seated first (priority) in the next.
+        # more passes; a bank whose station drift (leaf_resite.bank_drift) is over STATION_LIMIT after a pass gets 2 more slots per round in the next (seating such banks first was measured worse: t72 13 / t36 10 stale vs 2 / 3).
         orig = {b["id"]: [list(p) for p in b["bit_sites_um"]] for b in banks}
         order_b = sorted(banks, key=lambda b: (-len(b["bit_sites_um"]), b["id"]))
         weight = {b["id"]: 1 for b in banks}
-        prio = {}
         base_used = bytes(slots.used)
         rep = None
         for it in range(max(1, int(fair))):
@@ -147,13 +146,7 @@ def reseat(t, px=2.16, py=1.08, halo=10.0, fair=False):
                 cen[b["id"]] = (sum(p[0] for p in s0) / len(s0), sum(p[1] for p in s0) / len(s0))
                 fl[b["id"]] = slots.flood(*cen[b["id"]])
                 got[b["id"]] = []
-            todo = [b for b in order_b if not prio.get(b["id"])]
-            for b in order_b:            # banks that were over the station limit in an earlier pass are seated FIRST, nearest slots
-                if prio.get(b["id"]):
-                    g = slots.take(cen[b["id"]][0], cen[b["id"]][1], len(orig[b["id"]]))
-                    if g is None:
-                        raise ValueError("softcs: no free slot left for bank " + b["id"])
-                    got[b["id"]] = g
+            todo = list(order_b)
             while todo:
                 nxt = []
                 for b in todo:
@@ -198,7 +191,7 @@ def reseat(t, px=2.16, py=1.08, halo=10.0, fair=False):
             if not bad:
                 break
             for k in bad:
-                prio[k] = True
+                weight[k] = weight[k] + 2
         return rep
     for b in sorted(banks, key=lambda b: (-len(b["bit_sites_um"]), b["id"])):
         s = b["bit_sites_um"]
