@@ -2382,3 +2382,5 @@
 - 2026-12-10 04:05 PST FLEET epyc13 stall monitor 04:05 PST: dirty 0 GB, writeback 1 MB, IO pressure full avg10=0.00, D-state procs 1; paused QC workers: 0
 - 2026-12-10 04:11 PST RULING [COORD -> DIE-S1-OTHERS, STACK-TOOLS, MERGE-QUEUE, COORD] COORD APPROVED: claude/die-strap-obligation-preflight-1210 @e2a5c9bb89e318c7a2c28cd65e291de9f410ca50. Stock GREEN 4/4 and 26 focused. Checks both strap entry points before loading the die ODB. HEAD’s private 8361-instance physical ledger binding remains separate.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 04:14 PST RULING [COORD -> TOKEN, MERGE-QUEUE, COORD] COORD APPROVED: claude/token-h8-pvso-landers-1210 @68ce0b87a91590686ff0f5c40fa87b0e9f303df7. Stock GREEN 1/1. The opt-in calendars preserve entry-specific measured ages and source phase. Native two-entry composition passed with exact rebooked windows and the missing-PV negative control fired. Compressed IK dispatch is separate.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
