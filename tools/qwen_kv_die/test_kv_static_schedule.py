@@ -6,6 +6,8 @@ import sys
 from collections import namedtuple
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import kv_pin_repair as KPR  # noqa: E402
@@ -198,7 +200,16 @@ def test_relay_trunk_never_joins_the_clock_generator():
     assert (buses[j][0], d) == ('clk_core_c', 'core')
 
 
-def test_relay_trunk_takes_the_launching_pin_domain():
+@pytest.fixture
+def legacy_relay_port_records(monkeypatch):
+    records = HERE.parents[1] / "results/arch/qwen_kv_kits_b_1018"
+    for name in ("pc_ports.json", "grp_ports.json"):
+        assert (records / name).is_file(), f"missing measured launch-clock record {name}"
+    monkeypatch.setattr(KPR, "PORT_DOMAINS", records)
+    monkeypatch.setattr(KPR, "_PD", {})
+
+
+def test_relay_trunk_takes_the_launching_pin_domain(legacy_relay_port_records):
     by = {'slg_WS_4': Inst('slg_WS_4', 'qkd_kvs_grp'), 'ectl_WS_4': Inst('ectl_WS_4', 'qkd_ectlk'),
           'kvpc_WS_1': Inst('kvpc_WS_1', 'qkd_kvs_pc'), 'kvpc_WS_2': Inst('kvpc_WS_2', 'qkd_kvs_pc')}
     buses = [('clk_hbm_WS', 'clock_trunk', 1, [('pll', 'o'), ('slg_WS_4', 'hck'), ('kvpc_WS_1', 'hck'), ('kvpc_WS_2', 'hck')]),
@@ -215,7 +226,7 @@ def test_relay_trunk_takes_the_launching_pin_domain():
     assert (buses[j][0], d) == ('clk_core_WS', 'mixed')
 
 
-def test_relay_domain_audit(tmp_path):
+def test_relay_domain_audit(tmp_path, legacy_relay_port_records):
     model = dict(bus_src={'krs_WS_4': ['slg_WS_4', 'krsp', 'ectl_WS_4', 'rs'], 'kck_WS_1': ['kvpc_WS_1', 'pc__ko', 'kvpc_WS_2', 'pc__ki']},
                  masters={'slg_WS_4': 'qkd_kvs_grp', 'kvpc_WS_1': 'qkd_kvs_pc', 'kvpc_WS_2': 'qkd_kvs_pc', 'ectl_WS_4': 'qkd_ectlk'})
     good = ("  qkd_rlys_528 rly_pinfix_krs_WS_4_0__s0 (.ck(n_clk_core_WS), .a(n_krs_WS_4[527:0]), .b(n_x[527:0]));\n"
