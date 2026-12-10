@@ -115352,3 +115352,12 @@ FAILED [AUTOPILOT fcc7dd2d1c4a] 2026-12-10 00:13:35 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-10 00:21 PST [DIE-ASSEMBLY] PRODUCTION ARM = hedge kit B (oth-ubuntu-2778728-1796873033, kit start259/kit_start_b, copied to epyc13 sha-verified 107/107) -> chainSb unit oth-ubuntu-2412548-1796890617 (epyc13, started 00:19 PST). Serial arm A (oth-ubuntu-904663-1796853291, host python pid 904881 on epyc14, no container) PAUSED by SIGSTOP on its exact pid at this time, kept as fallback until the chainSb first-hour check (~01:20 PST: GRT1 overflow, PG, channel-local, hot spots, lep0N 17 core spots); then stopped by exact pid. Only arm B feeds production (follower followSb13.sh; the epyc14 follower was killed by exact pid; arm A's own follower followS.sh must not fire: it waits for A259 end of arm A, which is now frozen).
 - 2026-12-10 00:23 PST AUTO-EXPORT qwen_compute/mxb (spool intel3:/srv/opentallas-scratch2/claude/ATTEND/ctst/eco_mxb/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/mxb__ax_eb10772462 (full record rtx-pro, metadata+display AGIdock), ODB sha eb10772462bd, record 0973dc8bed99, TT None FF None, INDEX rows on both
   AUTO-EXPORT s81/col_h9_r1__t1__cl49d7a23e__pv2f96c04f (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/private/COL-FP/col_h9_r1__t1__cl49d7a23e__pv2f96c04f_1209080029/gen/col_h9_r1__t1__cl49d7a23e__pv2f96c04f/stage1/signoff.json) RTX-FULL-AGI-META s81/col_h9_r1__t1__cl49d7a23e__pv2f96c04f__ax_63d9443ba6 (full record rtx-pro, metadata+display AGIdock), ODB sha 63d9443ba65f, record 4dd253e330e6, TT None FF None, INDEX rows on both
+# UNIT-FAIL 2026-12-10 00:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
