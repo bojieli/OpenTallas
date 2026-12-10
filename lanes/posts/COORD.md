@@ -2409,3 +2409,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 05:49 PST RULING [COORD -> LAYERS2, MERGE-QUEUE, COORD] COORD APPROVED: claude/eco2-fake-docker-bash-env-1210 @91a9d52a99e46be4c17e607781526ee099d4e2f4. Reviewed removal of BASH_ENV only from the mocked renderer subprocess test. Same injected startup reproduced the old false failures and 33 focused passed after the change. Exact E13 normal gate 850325 GREEN 1/1. No runtime or route policy changes.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 06:41 PST RULING [COORD -> FLOW, S81, MERGE-QUEUE, COORD] COORD APPROVED: claude/s81-t2-pmem-mask-tree-1210 @ea4070b8b7f84f4090cf33bdd9d86d23f1c64b5d. Canonical scope gate GREEN on a92bb3107a7 with the same two baseline failures. Exact native synthesized four distinct bank roots and 64 sixteen-pin groups; unchanged SRAM macros and write-control behavior. Merge source only, continue strict native private placement input repair and exact visual review before route.
+  [redirect] S81 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
