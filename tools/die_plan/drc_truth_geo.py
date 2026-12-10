@@ -10,8 +10,52 @@ for e in open(RPT).read().split("violation type: ")[1:]:
 def ov(a,b): return a[0]<=b[2] and b[0]<=a[2] and a[1]<=b[3] and b[1]<=a[3]
 shapes={}; bylay=collections.defaultdict(list)
 for m in marks: bylay[m["layer"]].append([m["box"][0]-HALO,m["box"][1]-HALO,m["box"][2]+HALO,m["box"][3]+HALO])
-allw=[w for ws in bylay.values() for w in ws]
-def want(l,box): return any(ov(box,w) for w in bylay.get(l,()))
+_WINDOW_BIN_DBU = 8192
+
+
+def _window_bins(box):
+    return tuple(coordinate // _WINDOW_BIN_DBU for coordinate in box)
+
+
+def _window_cells(bounds):
+    x0, y0, x1, y1 = bounds
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            yield x, y
+
+
+class MarkerWindows:
+    """Index the small marker windows, then still test exact closed-box overlap."""
+
+    def __init__(self, windows):
+        self.windows = tuple(windows)
+        self.by_cell = collections.defaultdict(list)
+        for window in self.windows:
+            for cell in _window_cells(_window_bins(window)):
+                self.by_cell[cell].append(window)
+
+    def contains_overlap(self, box):
+        bounds = _window_bins(box)
+        x0, y0, x1, y1 = bounds
+        if (x1 - x0 + 1) * (y1 - y0 + 1) > len(self.windows):
+            # A long strap or macro can span more cells than there are windows.
+            return any(ov(box, window) for window in self.windows)
+        return any(
+            ov(box, window)
+            for cell in _window_cells(bounds)
+            for window in self.by_cell.get(cell, ())
+        )
+
+
+windows_by_layer = {layer: MarkerWindows(windows) for layer, windows in bylay.items()}
+all_windows = MarkerWindows(window for windows in bylay.values() for window in windows)
+
+
+def want(layer, box):
+    windows = windows_by_layer.get(layer)
+    return windows is not None and windows.contains_overlap(box)
+
+
 def add(l,box,kind,owner): shapes.setdefault(l,[]).append((box,kind,owner))
 def txr(tr,g):
     p=odb.Point(g.xMin(),g.yMin()); q=odb.Point(g.xMax(),g.yMax()); tr.apply(p); tr.apply(q)
@@ -45,7 +89,7 @@ for bt in blk.getBTerms():
             if want(L,bx): add(L,bx,"bterm",bt.getName()+" net="+(bt.getNet().getName() if bt.getNet() else "-"))
 for inst in blk.getInsts():
     bb=inst.getBBox(); ib=[bb.xMin(),bb.yMin(),bb.xMax(),bb.yMax()]
-    if not any(ov(ib,w) for w in allw): continue
+    if not all_windows.contains_overlap(ib): continue
     tr=inst.getTransform(); mas=inst.getMaster()
     for mt in mas.getMTerms():
         it=inst.findITerm(mt.getName()); n=it.getNet().getName() if it and it.getNet() else "-"
