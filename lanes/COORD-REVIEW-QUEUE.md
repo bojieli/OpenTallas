@@ -117543,3 +117543,32 @@ kv3_pv_v2: issues 7 (46 bins; (1000,500-700) + east edge (2100,100-400)) -> PAUS
 kv3_pv_v4ne: issues 3 (17 bins; blob at west edge x35 y520-570 (11 bins) + center) -> PAUSED 7f8b68e0ead6 (/dpkit-kv3_pv_v4ne-979038)
 kv3_pv_v7: issues 8 (29 bins; (2100,900) 10 + center + east edge) -> nothing to pause: its container 1090388 was the wave's place-only run (KW_PLACE_RC=0, ended); my route launch died earlier (FAIL_route). v7 stays at 3_place, route NOT started.
 Cause guess (not measured): standard cells piled around the central u_m macro cluster and along the die edges (placement density, plus the bay/clock site rows); who fixes: PLACE-KV (pv2 owner). Resume by exact id only after a fix or COORD's call: pause = docker pause, nothing killed.
+- 2026-12-10 14:00 PST [DIE-ASSEMBLY] SWAP TABLE (candidate on stand-in roster; ONE swap + ONE rerun, cut-off 18:00 PST; only types signed + spot/classifier/bay clean by then; tiles affected = tiles touched by the type, ESTIMATE of re-cut cost; the rerun itself re-routes every tile whose guides change). 28th unit lep_pair is a core of hd_lep0N_w, not a die type.
+    unit | roster db | candidate db | state | tiles affected (of ~870, ESTIMATE) | instances
+    hd_tile | af7d64cb7bea | b89c81794768 (best ECO) | ECO db still has spot hits; FF -178 on 2,855 ends: NOT in swap | 609 | 264
+    hd_serdes | a41b4bf960df | 7853e16df296 | owner-accepted PG repair; spot PASS (1,320); maps ready: SWAP-READY | 180 | 12
+    hd_st_turn | 03e3f5731316 | - | not in swap (no candidate named yet) | 42 | 4
+    hd_spn | e8ef5854caad | - | NOT IN SWAP (no surviving kit / no clean signed db): stays on roster db | 36 | 5
+    hd_turn_a | d1ad21838626 | 496ae064d687 | closer run on epyc9, not yet signed/checked | 34 | 12
+    hd_spn_wshim_tx | 6123686adf0f | - | NOT IN SWAP (no surviving kit / no clean signed db): stays on roster db | 34 | 6
+    hd_spn_wshim_rx | a5ea4f0eb40c | 2876fb6bb389 | SWAP-READY #1: signed TT +179.44, hold 0, spot 0/199, classifier real 0, pin d602757fb78c = roster | 30 | 6
+    hd_turn_b | 4acee67e5567 | b1df99a15c54 | closer run on epyc9, not yet signed/checked | 24 | 12
+    hd_st_str | 1ca61e990b40 | - | NOT IN SWAP (no surviving kit / no clean signed db): stays on roster db | 21 | 4
+    hd_mesh | fc0e0d70a653 | ada281f28eab | closer run on epyc9 (AUTO-CLOSE2), not yet signed/checked | 20 | 3
+    hd_spn_eshim_tx | e430faed255b | - | NOT IN SWAP (no surviving kit / no clean signed db): stays on roster db | 17 | 6
+    hd_spn_eshim_rx | 37a20c4fb6ab | e1341bd62e25 | closer run on epyc9, not yet signed/checked | 15 | 6
+    hd_lep0N | STAND-IN | 5248e8b4ce5d (real block) | DRC fixing (HEAD-FIX); stand-in in die | 12 | 1
+    hd_st_m | 39faa3b05fd7 | 2aa4b7654a1b | closer run on epyc9, not yet signed/checked | 10 | 3
+    hd_ctl_n | 98ab6a16c03c | - | NOT IN SWAP (no surviving kit / no clean signed db): stays on roster db | 9 | 1
+    hd_spn_end | 97f5279c0184 | 16cc10a1d0a8 | closer run on epyc9, not yet signed/checked | 8 | 1
+    hd_lep0N_w | b51199abd078 | - | not in swap (no candidate named yet) | 8 | 1
+    hd_host_n | e028b95da2a8 | - | NOT IN SWAP (no surviving kit / no clean signed db): stays on roster db | 8 | 1
+    hd_st_n4 | 112bac378925 | - | NOT IN SWAP (no surviving kit / no clean signed db): stays on roster db | 6 | 1
+    hd_st_k5 | db22e890b443 | - | NOT IN SWAP (no surviving kit / no clean signed db): stays on roster db | 6 | 1
+    hd_st_n3_turn | ec0e39f336ca | - | not in swap (no candidate named yet) | 6 | 1
+    hd_mesh_e | c3b3ab0ed531 | 19b42862ae4e (ECO; r2 8905641b6f65 superseded) | SWAP-READY with a documented 1-spot re-site: signed, classifier real 0, pin = input, 54 of 55 spots clean (bay 297.972,59.130 holds a PG M7 shape): the pin-aware map of the candidate marks that bay not free, the die kit moves that one clock cell to the nearest free bay (reach re-checked) | 6 | 3
+    hd_host_e | 3bc2808210f1 | 27077f92a77f (best) | frozen stage-2 unit | 6 | 1
+    hd_ctl | f0936b698c2c | a0ecbcb65995 | spot PASS (163/163); closure running | 4 | 1
+    hd_host_w | 46480bbe8415 | - | NOT IN SWAP (no surviving kit / no clean signed db): stays on roster db | 4 | 1
+    hd_st_n3_transit | 1835e54c14a4 | - | NOT IN SWAP (no surviving kit / no clean signed db): stays on roster db | 3 | 1
+    hd_ctl_e | a350408a6122 | - | NOT IN SWAP (no surviving kit / no clean signed db): stays on roster db | 3 | 1
