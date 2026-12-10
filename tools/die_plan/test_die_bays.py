@@ -443,3 +443,10 @@ def test_no_expected_count_does_not_fail_a_good_db(tmp_path):
     assert B.decide(24, 10, 5, (None, 24, None, True), 0) == ("PASS", "")
     assert B.decide(24, 10, 5, B.spot_count_gate([]), 0)[1] == "COUNT-MISMATCH"   # nothing inspected is never a pass
     assert B.sha_gate(sha, sha) and B.sha_gate(sha, None) and not B.sha_gate(sha, "0" * 12)
+
+
+def test_spot_list_header_line_is_not_a_row(tmp_path):
+    lst = tmp_path / "hd_spn_eshim_rx.tsv"                                     # real kit lists: "x0 y0 x1 y1" header + 24 rows
+    lst.write_text("x0\ty0\tx1\ty1\n" + "".join("%d.0\t16.2\t%d.0\t16.5\n" % (i, i + 1) for i in range(24)))
+    exp, got, sha, ok = B.spot_count_gate(["die_clock"] * 24, str(lst))
+    assert (exp, got, ok) == (24, 24, True)

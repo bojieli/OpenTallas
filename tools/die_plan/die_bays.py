@@ -201,7 +201,14 @@ def spot_count_gate(kinds, spots_file=None, expected=None):
     if spots_file:
         raw = Path(spots_file).read_bytes()
         sha = hashlib.sha256(raw).hexdigest()[:12]
-        n = sum(1 for ln in raw.decode().splitlines() if ln.strip() and not ln.lstrip().startswith("#"))
+        def is_row(ln):        # a spot row starts with a number; blank lines, # comments and the "x0 y0 x1 y1" header are not rows
+            t = ln.split()
+            try:
+                float(t[0])
+                return True
+            except (IndexError, ValueError):
+                return False
+        n = sum(1 for ln in raw.decode().splitlines() if is_row(ln))
         expected = n if expected is None else expected
     if expected is None:
         # no list and no --expect: nothing to compare with.  Print "unknown" and do not fail (a good db must not fail for a missing
