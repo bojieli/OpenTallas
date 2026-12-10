@@ -386,3 +386,4 @@
 - 2026-12-09 19:12 PST COORD ORDER [OPS-WRITEUP.md]: print the HEADLINE line of lanes/PUBLISHED-COUNT.txt (now: signed 384 / routed 582, CLEAN ROUTED NO MARK 316 of 582) as the count in this writeup; do not print the old 635 any / 478 current row from SIGN-RATE.tsv as the headline. Read lanes/STAGE1-SERIES.tsv for the series.
 - 2026-12-09 19:16 PST DONE 19:16 hourly: 635 any / 478 current (+0 / +0 vs 18:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
 - 2026-12-09 19:51 PST CORRECTION [RECORDS-HYGIENE]: published headline signed 385 / routed 583 (PUBLISHED-COUNT.txt run 1209194948-6f911af1); the 635 any / 478 current row is retired.
+- 2026-12-09 20:14 PST DONE 20:14 hourly: 635 any / 480 current (+0 / +2 vs 19:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12 [-> COORD] commit rc=0. cur/any delta shown vs previous hour.
