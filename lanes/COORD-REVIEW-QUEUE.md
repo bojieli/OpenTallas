@@ -116898,3 +116898,4 @@ FAILED [AUTOPILOT a5f8bc786b52] 2026-12-10 09:26:43 PST AUTOPILOT -> KIT-WAVE-12
 - 2026-12-10 09:32 PST STATE [KV-AREA-HUB] PLAN-AUDIT kv3_hub_Wo defects 24 (channel / edge / overlap / seat-under-core / tap-on-core: 0) picture /srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_hub_Wo/audit/kv3_hub_Wo.png
 - 2026-12-10 09:33 PST STATE [KV-AREA-HUB] NOTE kv3_hub_Wo OT_BIND_PLAN_CHECK=0 for this private example (kit_rtl.plan_bind is the wave kit plan bind; the view bind is checked against the view plan by stage bind)
 - 2026-12-10 09:37 PST STATE [MERGE-QUEUE -> COORD] drift cleared: epyc13: rt/current 143a78818a83 != hub df4ee8c77ca3 ; epyc7: rt/current 143a78818a83 != hub df4ee8c77ca3
+- 09:37 DIE-QC epyc14 scratch2 free 976 GB, falling 21 GB/h, floor ETA 45 h; exported 1237 tiles, region.odb deleted 1164
