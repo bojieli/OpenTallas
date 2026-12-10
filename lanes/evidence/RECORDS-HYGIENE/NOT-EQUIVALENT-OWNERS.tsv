@@ -1,0 +1,8 @@
+die	unit	db12	owner	defect	answer
+S81	dsdv_eng_rr_h0	6dd854b0	S81-DSDV	NOT-EQUIVALENT, counted at routed, not signed	asked 12-09 19:15 (owner not reachable by message from this lane: COORD to relay); repair or retire pending
+QC	qfd_dv_s5_ctl_repair4_leaf	fe429fda	ATTEND	NOT-EQUIVALENT, counted at routed, not signed	asked 12-09 19:15 (owner not reachable by message from this lane: COORD to relay); repair or retire pending
+QC	qfd_dv_s8_crh_rp1	70dbd40a	QC-STAGE	NOT-EQUIVALENT, counted at routed, not signed	asked 12-09 19:15 (owner not reachable by message from this lane: COORD to relay); repair or retire pending
+QC	qfd_qc_su_lane_w_l3	ba4c386c	QC-STAGE	NOT-EQUIVALENT, counted at routed, not signed	asked 12-09 19:15 (owner not reachable by message from this lane: COORD to relay); repair or retire pending
+QC	qfd_qc_su_lane_w_l4	8a0c2331	QC-STAGE	NOT-EQUIVALENT, counted at routed, not signed	asked 12-09 19:15 (owner not reachable by message from this lane: COORD to relay); repair or retire pending
+QC	qfd_qc_su_lane_w_l5	2a2079f9	QC-STAGE	NOT-EQUIVALENT, counted at routed, not signed	asked 12-09 19:15 (owner not reachable by message from this lane: COORD to relay); repair or retire pending
+QC	qfd_qc_su_lane_w_l6	26f21664	QC-STAGE	NOT-EQUIVALENT, counted at routed, not signed	asked 12-09 19:15 (owner not reachable by message from this lane: COORD to relay); repair or retire pending
