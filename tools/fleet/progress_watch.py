@@ -463,11 +463,31 @@ def recent_posts(tsv):
     return seen
 
 
-def dedup(findings, seen, now):
+def recent_texts(tsv):
+    """{(die, class): last row text with every number replaced by #}  (R37-1210: the alert text carries elapsed minutes, so it differs every run)"""
+    seen = {}
+    try:
+        with open(tsv, newline="") as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                try:
+                    seen[(r["die"], r["class"])] = re.sub(r"\d+", "#", r.get("text", ""))
+                except (KeyError, TypeError):
+                    pass
+    except OSError:
+        pass
+    return seen
+
+
+SAME_ALERT_H = 12      # the same alert (numbers aside) is repeated at most every 12 h; a changed alert still posts after DEDUP_MIN
+
+
+def dedup(findings, seen, now, texts=None):
     keep = []
     for f in findings:
         last = seen.get((f["die"], f["cls"]))
         gap = timedelta(hours=24) if f["cls"] == "PARKED" else timedelta(minutes=DEDUP_MIN)
+        if texts is not None and re.sub(r"\d+", "#", f.get("text", "")) == texts.get((f["die"], f["cls"])):
+            gap = max(gap, timedelta(hours=SAME_ALERT_H))
         if last is None or now - last >= gap:
             keep.append(f)
     return keep
@@ -508,7 +528,7 @@ def main(argv=None):
     since = now - timedelta(hours=ACTIVE_LOOKBACK_H + 1)
     events += private_spec_events(str(coord / "autopilot" / "private_specs"), now, since) + ledger_private_events(SUBMIT_LEDGER, now, since)
     tsv = coord / "lanes" / "PROGRESS-WATCH.tsv"
-    found = dedup(detect(events, now, state), recent_posts(tsv), now)
+    found = dedup(detect(events, now, state), recent_posts(tsv), now, recent_texts(tsv))
     newfile, posted = not tsv.exists(), 0
     for f in found:
         print(f"{now:%H:%M}\t{f['cls']}\t{f['text']}")
