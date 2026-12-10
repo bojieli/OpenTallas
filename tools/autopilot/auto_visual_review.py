@@ -28,6 +28,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import private_place_review as PPV
+
 try:                                   # RST-SPREAD-PLACED (report-only section, CLASS-OWNERS-R2 C-RST-PLACED)
     import rst_spread_placed as RSP
 except ImportError:                    # pragma: no cover
@@ -389,6 +391,10 @@ try:
     env = ["--setenv=%s=%s" % kv for kv in sorted(saved.items()) if re.fullmatch(r"(OT|KW|AP)_[A-Za-z0-9_]+", kv[0])]
 except (OSError, KeyError, TypeError, AttributeError, ValueError):
     env = []
+takeover = __TAKEOVER_ENV__
+if takeover:
+    env = [entry for entry in env if not entry.startswith("--setenv=" + takeover + "=")]
+    env.append("--setenv=" + takeover + "=1")
 unit = "private-visual-resume-" + q["request_id"][:24]
 run = subprocess.run(["systemd-run", "--user", "--collect", "--unit", unit, *env, "python3", "-I",
                       "/srv/opentallas-scratch2/claude/rt/current/tools/autopilot/kit_wave.py", "run-item", str(spec),
@@ -399,7 +405,8 @@ print("QUEUED " + unit if not run.returncode else "FAILED " + run.stderr.strip()
 
 def controller_resume(req, host_alias, timeout=90):
     """-> 'QUEUED <unit>' | 'NOT-WAITING' | 'FAILED ...' ; host_alias None = this host"""
-    script = RESUME_SCRIPT.replace("__REQUEST__", repr(json.dumps(req)))
+    takeover = PPV.VIEWED_ROUTE_ENV if PPV.requires_viewed_review(req.get("die")) else ""
+    script = RESUME_SCRIPT.replace("__TAKEOVER_ENV__", repr(takeover)).replace("__REQUEST__", repr(json.dumps(req)))
     argv = ["python3", "-I", "-"]
     if host_alias:
         argv = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "-o", "ControlPath=none", host_alias] + argv
@@ -494,13 +501,27 @@ def private_review_pass(cfg, st, log=None, info_fn=None, resume_fn=None, alias_f
             review = json.loads(side.read_text()) if side.exists() else None
         except (OSError, ValueError):
             review = None
+        strict = PPV.requires_viewed_review(q["die"])
         lane = lane_verdict(geom_text, q["kit"], since - 60)
+        if strict and lane and not PPV.viewed_reviewer(lane[1]):
+            lane = None
         # a sidecar without a "reviewer" field came from the retired image model: its rejection no longer counts
         retired = bool(review) and not review.get("reviewer") and review.get("verdict") != "GOOD"
         accept = lane and lane[0] in ("GOOD", "OK", "ISSUES-ACCEPT")
-        if review is None or retired or (accept and review.get("verdict") != "GOOD"):
+        unviewed = strict and not PPV.viewed_reviewer((review or {}).get("reviewer"))
+        if unviewed and not lane:
+            if not (directory / "resume-scheduled.json").exists() and (review or {}).get("verdict") != "BAD":
+                key = "viewed:" + q["request_id"]
+                if key not in done:
+                    done[key] = "HELD"
+                    counts["HELD"] += 1
+                    held.append("\t".join([q["die"], q["item"], str(q["attempt"]), "VIEWED",
+                                           "private: awaiting exact viewed placement", "", "", q["kit"],
+                                           owner_for(q["die"], q["item"], "VIEWED", cfg)]))
+            continue
+        if review is None or retired or unviewed or (accept and review.get("verdict") != "GOOD"):
             kit = q["kit"]
-            key = "%s|%s|%s" % (q["request_id"], lane, retired)
+            key = "%s|%s|%s|%s" % (q["request_id"], lane, retired, strict)
             if key in done:
                 continue
             geom = str(q.get("auto_geom") or "").partition(":")[2].rsplit("/", 1)[0] or None
