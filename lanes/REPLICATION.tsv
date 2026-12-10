@@ -1,4 +1,4 @@
-# REPLICATION.tsv 2026-12-09 17:59: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 345. Per unit: lanes/STAGE1-TALLY.tsv
+# REPLICATION.tsv 2026-12-09 18:05: STAGE-1 frame (tools/autopilot/stage1_tally.py, generated; do not edit). Stage 1 = exported detailed routing; timing = stage 2; merged DRC + equivalence = stage 3; nothing later gates anything earlier. Non-HBM units without stage 1: 345. Per unit: lanes/STAGE1-TALLY.tsv
 die	family	units	stage1	signed	no_stage1	furthest_stage_of_open	main_blocker	owner
 S81	col_h9_r2	60	0	0	60	signoff 49; route 11	COLUMN-FLAT-BUILD (waits its own flat route record 51; WAITS-FAMILY-ROUTE 4; COLUMN-FAMILY-HOLD (waits the family's flat exampl 3	COL-CREDIT 60
 S81	col_h9_r0	60	3	0	57	signoff 32; grt 10; route 9; cts 5; place 1	COLUMN-FLAT-BUILD (waits its own flat route record 40; S81DISP-C-COLUMN-TYPE-TEMPLATE-MEMBER 11; COLUMN-FAMILY-HOLD (waits the family's flat exampl 6	COL-CREDIT 57
@@ -15,7 +15,7 @@ HEAD	hd	27	26	22	1	route 1	HEAD-HOSTE-ROUTE-DRC 1	HEAD-FIX 1
 QC	su/st/fe/fw	123	118	97	5	grt 3; route 2	QC-SU_C-SEAT 3; QC-SLECTL-HC-STATION 1; QC-SL-MERGED-DRC 1	ATTEND 3; QC-PLACE 2
 QC	cb	17	16	12	1	route 1	QC-CB-SIGNOFF-SETUP 1	QC-PLACE 1
 QC	other	55	54	43	1	none 1	UNCENSUSED/NEVER-LAUNCHED 1	ATTEND 1
-KV	pv	32	1	1	31	none 26; cts 3; floorplan 2	WAITS-FAMILY-ROUTE 17; UNCENSUSED/HELD 13; UNCENSUSED/RUNNING 1	KV-PV 31
+KV	pv	32	1	1	31	none 26; cts 3; floorplan 2	WAITS-FAMILY-ROUTE 18; UNCENSUSED/HELD 13	KV-PV 31
 KV	pc	24	0	0	24	route 13; grt 9; signoff 1; cts 1	WAITS-FAMILY-ROUTE 24	KV-PC 24
 KV	hg/hgi	23	12	0	11	place 6; cts 4; floorplan 1	WAITS-FAMILY-ROUTE 11	KV-AREA 11
 KV	hub/sys/cores	34	31	28	3	floorplan 1; place 1; signoff 1	WAITS-FAMILY-ROUTE 3	KV-DISPATCH 3
