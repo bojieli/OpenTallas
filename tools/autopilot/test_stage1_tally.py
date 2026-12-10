@@ -272,3 +272,11 @@ def test_marks_to_clear_rows_exclude_pending_and_rank_head_qc_first():          
     assert [l.split("\t")[0] for l in lines] == ["HEAD", "QC", "KV"] and "PENDING" not in text
     assert cnt[("HEAD", "layout-to-replace")] == 1 and cnt[("QC", "not-equivalent")] == 1 and cnt[("KV", "router-DRC>0")] == 1
     assert M.clean_pending_marked(rows)[0] == 0 and M.clean_counts(rows)[0] == 1
+
+
+def test_slot_not_checked_is_its_own_class_and_not_a_mark():                           # COORD 12-10
+    import tally_marks as M
+    rows = [dict(die="S81", unit="a", stage1="yes", signed="no", equivalence="PENDING", slot_unchecked="NOT-CHECKED: x"),
+            dict(die="S81", unit="b", stage1="yes", signed="no", equivalence="PENDING")]
+    assert M.clean_counts(rows)[0] == 2 and M.clean_counts_slot_strict(rows)[0] == 1 and M.slot_unchecked_count(rows) == 1
+    assert [c for c, _ in M.mark_classes(rows[0])] == ["slot-not-checked"]

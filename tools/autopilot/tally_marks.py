@@ -30,8 +30,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins")
-MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins")
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked")
+MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins")   # slot_unchecked is a label, not a mark
 
 
 def is_marked(r):
@@ -72,6 +72,7 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "slot-fit": ("re-route", "outline / slot fit of the counted database against the die plan"),
     "keepout": ("ECO", "die keepout / clock-reset reservation conflict (die lane)"),
     "old-stack": ("re-route", "built on the old metal stack: re-route on the 13-layer stack"),
+    "slot-not-checked": ("check-only", "pin dump of the cited database or plan ports for the unit (DIE-FIT)"),
     "no-die-bay-readback": ("check-only", "a die-bay read-back of the database (kit die_bays.tsv)"),
     "gate-unverifiable": ("re-sign-off", "internal-hold gate evidence readable from a record"),
     "signed-source-unverified": ("re-sign-off", "counter source file gone or on a terminated host: re-sign-off from the archived database"),
@@ -106,6 +107,8 @@ def mark_classes(r):
         out.append(("old-stack", "built on the old metal stack"))
     if r.get("no_readback"):
         out.append(("no-die-bay-readback", r["no_readback"]))
+    if r.get("slot_unchecked"):
+        out.append(("slot-not-checked", r["slot_unchecked"]))
     if r.get("gate_check"):
         out.append(("gate-unverifiable", r["gate_check"]))
     ob = r.get("die_obligation") or ""
@@ -168,6 +171,18 @@ def clean_counts(rows):
     one = [r for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE]
     sg = [r for r in one if r["signed"] == "yes"]
     return sum(not is_marked(r) for r in one), len(one), sum(not is_marked(r) for r in sg), len(sg)
+
+
+def clean_counts_slot_strict(rows):
+    """clean routed / unmarked signed when 'slot not checked' is also counted as a mark -> (clean, routed, unmarked signed, signed)"""
+    one = [r for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE]
+    sg = [r for r in one if r["signed"] == "yes"]
+    bad = lambda r: is_marked(r) or r.get("slot_unchecked")
+    return sum(not bad(r) for r in one), len(one), sum(not bad(r) for r in sg), len(sg)
+
+
+def slot_unchecked_count(rows):
+    return sum(bool(r.get("slot_unchecked")) for r in rows if r["stage1"] == "yes" and r["die"] in ACTIVE)
 
 
 def no_readback_count(rows):
@@ -350,6 +365,8 @@ def apply(rows, lanes):
         if r["die"] == "S81" and r["unit"].startswith("col_") and r["unit"].split("__")[-1] in opens:       # COORD R36 MDRC-CORES: marks only, counted
             r["open_pins"] = "open pins on cfg7_seq: yes (MDRC-CORES pinned landing check; count under reconciliation)"        # no figures until the two tests agree (COORD 12-10)
         r["slot_fit"] = slot.get((r["die"], r["unit"], r.get("odb_sha256") or ""), "")
+        if r["slot_fit"].startswith("NOT-CHECKED"):                  # COORD 12-10: "slot not checked" is its own class, not a mismatch
+            r["slot_unchecked"], r["slot_fit"] = r["slot_fit"], ""
         r["die_keepout"] = "; ".join(x for x in (keep.get((r["die"], r["unit"])), keep.get(r.get("odb_sha256") or "")) if x)   # COORD 12-09: marks add, never replace
         if r["basis"] == "SIGNOFF" and k in ver:
             sha, r["db_verified"] = ver[k]
@@ -405,6 +422,7 @@ def summary_lines(rows):
     return ("SIGNED, NO MARK: %d of %d signed carry no mark (%d carry one: layout, re-check, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, or equivalence unproven / not equivalent)\n" % (
                 len(sg) - len(marked), len(sg), len(marked))
             + "CLEAN ROUTED, NO MARK: %d of %d routed carry no mark\n" % (cc[0], cc[1])
+            + "SLOT NOT CHECKED (own class, no pin dump of the cited database or no plan ports; not counted as a slot-fit mismatch): %d units; clean routed, no mark if these count as marks: %d of %d routed; unmarked signed %d of %d\n" % ((slot_unchecked_count(rows),) + clean_counts_slot_strict(rows))
             + "CLEAN ROUTED, NO MARK, OLD BASIS (equivalence PENDING counted as a mark; shown for one cycle, owner 12-10: pending is not a problem): %d of %d routed; UNMARKED SIGNED old basis: %d of %d\n" % clean_pending_marked(rows)
             + "COLUMNS COUNTED AT ROUTED WITH OPEN PINS (PROVISIONAL, count under reconciliation): %d of %d (open pins on cfg7_seq, MDRC-CORES pinned landing check; marks only)\n" % open_pins_count(rows)
             + "COLUMNS COUNTED AT ROUTED WITH NO VALID DECK: %d (merged deck not run, PRL not loaded, or result withdrawn)\n" % no_valid_deck_count(rows)
