@@ -184,6 +184,27 @@ def test_bind_without_record_runs_full_pre_minus_advisory(files, monkeypatch):
     assert "ADVISORY" not in calls[-1]
 
 
+def test_typed_bind_reports_offscope_outline_without_hiding_other_gate_failures(files, monkeypatch, capsys):
+    plan, ab, _base, d = files
+    plan.write_text(json.dumps({"partition_types": {"A": {}, "B": {}}}))
+    findings = ["FAIL ADV-SITE-OFF-OUTLINE B: a relay is outside its outline"]
+    monkeypatch.setattr(G, "check", lambda *args, **kwargs: list(findings))
+    monkeypatch.setattr(G, "record_store", lambda: d / "no_records")
+    monkeypatch.setenv("OT_BIND_ONLY_TYPES", "A")
+    assert bind._plan_gate_pre(NS(plan, d / "out", ab)) == 0
+    assert "WARN OUTLINE-OFFSCOPE 1" in capsys.readouterr().out
+
+    monkeypatch.delenv("OT_BIND_ONLY_TYPES")
+    assert bind._plan_gate_pre(NS(plan, d / "out", ab)) == 2
+    monkeypatch.setenv("OT_BIND_ONLY_TYPES", "B")
+    assert bind._plan_gate_pre(NS(plan, d / "out", ab)) == 2
+
+    findings.append("FAIL INPUT B: source file missing")
+    monkeypatch.setenv("OT_BIND_ONLY_TYPES", "A")
+    assert bind._plan_gate_pre(NS(plan, d / "new_out", ab)) == 2
+    assert "FAIL INPUT B:" in capsys.readouterr().out
+
+
 def test_scoped_advisory_runs_per_type_checks_on_view_and_lane_checks_on_whole_plan(monkeypatch, tmp_path):
     import plan_advisory as PA
     raw = {"partition_types": {"A": {}, "B": {}}, "partitions": [{"type": "A"}, {"type": "B"}], "lanes": [1]}

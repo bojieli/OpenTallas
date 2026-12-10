@@ -9494,6 +9494,7 @@ def _plan_gate_pre(a):
         print("bind: plan_gate_pre.py not in this tree, pre-bind closure check skipped")
         return 0
     base = os.environ.get("OT_PLAN_GATE_BASELINE") or None
+    outline_scope = only_types_requested()
     requested = set(re.split(r"[,\s]+", os.environ.get("OT_PLAN_GATE_SKIP", "").upper()))
     skip = () if base else ("ROWS", "GEOM")
     # P-POSTBIND-PROOF-DROP: the candidate's rows proofs (tree-relative, os.pathsep-separated; publish_apply post-bind exports them) reach PRE's ROWS check
@@ -9512,6 +9513,8 @@ def _plan_gate_pre(a):
         for pf in proofs:
             blob += b"\0proof=" + (Path(pf).read_bytes() if Path(pf).is_file() else pf.encode())
         blob += b"\0levels=" + str(getattr(G, "gate_levels_sig", lambda: "-")()).encode()   # PREGAP 11-29: a WARN -> FAIL promotion voids old pass stamps
+        if outline_scope:
+            blob += b"\0outline_scope=" + ",".join(sorted(outline_scope)).encode()
         key = hashlib.sha256(blob).hexdigest()[:16]
     except OSError:
         key = None
@@ -9531,7 +9534,8 @@ def _plan_gate_pre(a):
         pass
     printed = []
     rec_fails = []
-    reuse = _pre_record_find(a, base, G, skip)
+    # Scope applies only to outline findings. Other PRE classes still need whole-plan evidence.
+    reuse = _pre_record_find(a, base, G, skip, allow_scoped=False)
     if reuse:
         # PRE-REUSE-1125 (FLOW-0930 F-18): a standalone PRE of this exact plan / as-built / baseline ran: take its findings and run
         # only the classes that read this bind's own elab (ELAB_CLASSES), instead of the whole PRE again
@@ -9557,6 +9561,10 @@ def _plan_gate_pre(a):
         print(f"bind: plan_gate_pre could not read its inputs: {e}")
         return 0 if mode == "warn" else 2
     fs = rec_fails + list(fs)
+    if outline_scope and hasattr(G, "scope_outline_findings"):
+        names = json.loads(Path(a.plan).read_text()).get("partition_types") or {}
+        selected = only_types_select(names, names)
+        fs = G.scope_outline_findings(fs, selected, names)
     fails = [x for x in fs if x.startswith("FAIL")]
     for x in fs:
         print(f"bind: plan_gate_pre {x}")
@@ -9591,12 +9599,13 @@ def _plan_gate_pre(a):
     return 0
 
 
-def _pre_record_find(a, base, G, skip=(), env=None):
+def _pre_record_find(a, base, G, skip=(), env=None, *, allow_scoped=True):
     """PRE-REUSE-1125 (FLOW-0930 F-18): -> (path, record) of a plan_gate_pre PRE record this bind may reuse, or None.  Candidates:
     $OT_PLAN_GATE_PRE_RECORD (comma list of record / --json files), then the record store (G.record_store()/<plan sha 16>, newest
     first).  Reused only when its plan, as-built and baseline sha256 equal this bind's, it skipped no class the bind would run
     (ADVISORY aside), it is not UNCHECKED, and its scope (if any) covers every OT_BIND_ONLY_TYPES / --types name of this bind
-    (a full bind needs an unscoped record).  $OT_PLAN_GATE_PRE_REUSE=0 turns it off."""
+    (a full bind needs an unscoped record). A caller judging whole-plan classes can reject scoped records explicitly.
+    $OT_PLAN_GATE_PRE_REUSE=0 turns reuse off."""
     env = os.environ if env is None else env
     if env.get("OT_PLAN_GATE_PRE_REUSE", "1") == "0":
         return None
@@ -9637,7 +9646,7 @@ def _pre_record_find(a, base, G, skip=(), env=None):
             continue                                     # PREGAP 11-29: made under other class levels (a WARN -> FAIL promotion)
         if not set(rec.get("skip") or ()) <= mine or any(x.split()[1].endswith("-UNCHECKED") for x in rec.get("fails") or [] if len(x.split()) > 1):
             continue
-        if rec.get("types") is not None and (req is None or not req <= set(rec["types"])):
+        if rec.get("types") is not None and (not allow_scoped or req is None or not req <= set(rec["types"])):
             continue
         matches.append((Path(c), rec))
     # R26 C5: of several records of exactly these inputs the one with the most failures stands, never simply the newest
