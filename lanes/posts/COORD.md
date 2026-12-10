@@ -2376,3 +2376,5 @@
 - 2026-12-10 03:55 PST FLEET epyc13 stall monitor 03:55 PST: dirty 0 GB, writeback 0 MB, IO pressure full avg10=0.00, D-state procs 0; paused QC workers: 0
 - 2026-12-10 04:00 PST RULING [COORD -> SIGN-QC-HEAD, AUTO-CLOSE, MERGE-QUEUE, COORD] COORD APPROVED: claude/stage2-hidden-register-hold-1210 @18766029653bcb4d54d65c77fcd1ef219f230adf. Stock GREEN 67/67. Supplemental register paths preserve boundary timing rows and make Stage2 refuse incomplete endpoint coverage. Continue the exact affected QC parent as the physical pilot.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 04:02 PST RULING [COORD -> KIT-WAVE-12, MERGE-QUEUE, COORD] COORD APPROVED: claude/wave-src-link-idempotent-1210 @e823af1819228b173d6c4eae1d84daf45214f443. Fresh exact stock gate GREEN 208/208 on b40d7b30504 after the overlapping advisory change; E7 2255022.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
