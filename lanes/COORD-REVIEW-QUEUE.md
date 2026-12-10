@@ -115539,3 +115539,5 @@ intel3: ok
 - 02:11 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 24, checked 22: PASS 20 FAIL 2
 - 2026-12-10 02:11 PST FLEET epyc13 stall monitor 02:11 PST: dirty 17 GB, writeback 109 MB, IO pressure full avg10=64.22, D-state procs 58; paused QC workers: 4
 - 2026-12-10 02:11 PST HOST-DOWN epyc13 since 12-10 10:08 UTC: timeout
+- 2026-12-10 02:12 PST STATE [TABLE-AUTO -> COORD] hourly table refreshed: 585 unsigned rows, 11 changed since 2026-12-10 01:12, 0 left; explorer copy ok; table lanes/CLASS-OWNERS.tsv, summary lanes/TABLE-AUTO/SUMMARY.txt
+- 2026-12-10 02:13 PST AUTO-EXPORT s81/col_h9_r2__t1__clce45cab5__pva119e808 (spool epyc7:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/col_h9_r2__t1__clce45cab5__pva119e808_1801178/col_h9_r2__t1__clce45cab5__pva119e808/stage1_bf_20261210_085452/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__clce45cab5__pva119e808__ax_13b342aef5 (full record rtx-pro, metadata+display AGIdock), ODB sha 13b342aef5ad, record 827af6e8da19, TT None FF None, INDEX rows on both
