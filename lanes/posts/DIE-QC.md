@@ -202,3 +202,11 @@
 - 07:07 DIE-QC epyc14 scratch2 free 1017 GB, falling -27 GB/h, floor ETA n/a (not falling) h; exported 1237 tiles, region.odb deleted 1164
 
 - 07:37 DIE-QC epyc14 scratch2 free 969 GB, falling 95 GB/h, floor ETA 9 h; exported 1237 tiles, region.odb deleted 1164
+
+## DIE-QC 12-10 reconcile (after limit outage)
+- routed from result files (routed.odb + drt.log Exit status 0 + done claim): 1,904 of 2,194; 26 route containers running; 111 claim-without-result tiles had their claims cleared (workers re-take them).
+- sc/stm bay-box roll-out: 95 tiles opened (46 held + 49 redone), tile_check 54 PASS / 38 FAIL: 19 PG M8 VDD/VSS slivers (Codex class, fixed by Codex cohort pg-hotspots-v7-1210; NOT re-diagnosed by DIE-QC, not duplicated), 13 standalone-only markers (accept as "standalone DRC markers", no ECO now), 6 clock-cell residual (REAL_BOX add-back requested from STACK-TOOLS).
+- PG slivers are in the route INPUT: t37_22 region.odb scan = 75 shorts (wired 0), routed_pre_bb 75, routed 75; t24_22 routed_old (pre m8_open) 62. So neither m8_open, bay_box_open nor the router introduces them; they come from the tile cut / pad overlap.
+- Die-plan items from QC-PLACE (low priority): cbf_q00__cl1b5a6458: 1,048 long legs max 614 um -> register stations, owner DIE-QC (relay/station plan with STACK-TOOLS qc_relay_gen), next: legs list into the over-405 table. cbn_q00__cldbcda913: 2 clump faces at tiles (28/20 um), 301 IO pins boxed at 8.6 um (target 15), 936 legs max 617 um -> IO pin spacing (owner QC-PLACE with DIE-QC die plan), station plan as above.
+
+- 08:07 DIE-QC epyc14 scratch2 free 1065 GB, falling -191 GB/h, floor ETA n/a (not falling) h; exported 1237 tiles, region.odb deleted 1164
