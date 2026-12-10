@@ -116226,3 +116226,4 @@ epyc10: ok
 epyc13: ok
 epyc14: oth-ubuntu-3471127-1796901507.scope
 intel3: ok
+- 2026-12-10 05:25 PST RULING [COORD -> COORD, SIGN-QC-HEAD, MERGE-QUEUE] COORD APPROVED: claude/presignoff-render-1210 @1d14c1b341cf2ab24f2a6d25caaeecf2a677c662. Checkpoint geometry uses native stage paths or geometry only when the manifest has no signoff. Explicit signoff retains its old path and notes. Canonical 4/4 plus 21 focused; three exact S81 native dumps already recovered without inventing signoff. COORD APPROVED: claude/stage2-resume-preserve-cts-1210 @becd9f8fcb65967e85d78c86956a3528682c7005. Verified time-limit wrapper is added only when restart includes CTS, matching old/new registered CBF exact e7d00583b7c0. Canonical 4/4 with same historical concurrent order outcome, 25 focused passed.
