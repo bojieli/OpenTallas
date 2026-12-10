@@ -114814,3 +114814,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-09 21:30 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for 92 min (limit 90 min): check `systemctl --user status ot-wave-retire.timer` on epyc14
