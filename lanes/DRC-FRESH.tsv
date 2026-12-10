@@ -6,3 +6,4 @@ S81	ot_s81sl_leaf__t51	fresh bare check_drc 821 markers on database f1deca607355
 S81	ot_s81sl_leaf__t70	fresh bare check_drc 1237 markers on database b5e9e244b33a (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"
 S81	ot_s81sl_leaf__t71	fresh bare check_drc 940 markers on database 4fe7675d95f6 (12-09, RECORDS-HYGIENE; mostly Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"
 S81	ot_s81sl_leaf__t53__cl958451dd	fresh bare check_drc 1041 markers on database 87f450a0c32f (12-09, RECORDS-HYGIENE; Lef58EolKeepOut / Metal Spacing); the route-step count did not see them: not "routed, DRC 0"
+QC	sle_su_c	fresh bare check_drc 1384 markers on the post-route-edited database 2d3912bedd33 (QC-PLACE 12-10; the record's router DRC 9 is the pre-cut value); not 'routed, DRC 0'
