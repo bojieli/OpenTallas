@@ -2411,3 +2411,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 06:41 PST RULING [COORD -> FLOW, S81, MERGE-QUEUE, COORD] COORD APPROVED: claude/s81-t2-pmem-mask-tree-1210 @ea4070b8b7f84f4090cf33bdd9d86d23f1c64b5d. Canonical scope gate GREEN on a92bb3107a7 with the same two baseline failures. Exact native synthesized four distinct bank roots and 64 sixteen-pin groups; unchanged SRAM macros and write-control behavior. Merge source only, continue strict native private placement input repair and exact visual review before route.
   [redirect] S81 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 07:02 PST RULING [COORD -> FLOW, MERGE-QUEUE, COORD] COORD APPROVED: claude/s81-t2-pmem-pg-protect-1210 @8b8f5926d790862585224aa85acab0bc03904e58. Canonical gate 66/66 on d4538c4bb38, zero baseline errors. Exact native ordering covers all 68 bank/stripe buffers and 136 VDD/VSS ITerms before protection. Merge this scoped source only and continue placement-only from the exact prepared kit.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
