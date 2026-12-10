@@ -152,6 +152,7 @@ if {$native_tt_vclk ne ""} {
     puts "OT_SETUPREP vclk latency [format %.3f [expr {$sum / $cnt}]] ps (mean of $cnt boundary registers)"
   } else { puts "OT_SETUPREP vclk latency not set: no boundary register" }
 }
+set fh_plan [open $::env(OT_PRD_HOLD_PLAN) r]; set ptxt_plan [read $fh_plan]; close $fh_plan
 set rows [::s2s::read_plan $::env(OT_PRD_HOLD_PLAN)]
 if {![llength $rows]} { error "S2S_EMPTY_PLAN" }
 set gaps {}
@@ -172,6 +173,9 @@ puts "OT_SETUPREP frame gap min [format %.2f $gmin] median [format %.2f $offset]
 # A constant gap is calibrated away by the margin; a gap that differs end to end cannot be, so the step refuses (the caller restores nothing: no database written)
 if {$spread > [::s2s::env S2S_MAX_SPREAD 25.0]} { error "S2S_FRAME_UNRELIABLE gap spread [format %.1f $spread] ps over [llength $gaps] ends: the setup-repair frame does not rank the ends like the sign-off" }
 set target [::s2s::env S2S_TARGET_PS -37.0]
+# the plan names the sign-off slack the repair aims at ("# target_ps X"): the session is optimistic after the route (core_tx: session -36.8, sign-off -73.9),
+# so the caller aims lower than the gate
+if {[regexp {(?n)^#\s*target_ps\s+(-?[0-9.]+)\s*$} $ptxt_plan -> tp]} { set target $tp }
 set margin [::s2s::margin $target $offset]
 puts "OT_SETUPREP frame gap median [format %.2f $offset] ps over [llength $gaps] ends; session margin [format %.2f $margin] ps (sign-off target $target)"
 set maxp [::s2s::env S2S_MAX_PASSES 400]

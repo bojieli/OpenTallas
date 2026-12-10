@@ -889,7 +889,7 @@ def run(a):
             ends = [(e, s) for e, s in cur["setup_fail"] if not is_port(e)]
             plan = d / "setup_plan.tsv"
             signed_in = verdict_of(so) == "SIGNED"             # owner rule: no low-VT swap on a record that is signed
-            plan.write_text("# endpoint\textracted TT slack ps (internal failing setup ends of the sign-off)\n" + ("# no_vt 1\n" if signed_in else "") + "".join("%s\t%.2f\n" % r for r in ends))
+            plan.write_text("# endpoint\textracted TT slack ps (internal failing setup ends of the sign-off)\n" + ("# no_vt 1\n" if signed_in else "") + ("# target_ps %g\n" % a.setup_target_ps if a.setup_target_ps is not None else "") + "".join("%s\t%.2f\n" % r for r in ends))
             st["setup"] = {"ends": len(ends), "worst_ps": min(s for _e, s in ends), "vt_swaps_allowed": not signed_in}
             rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan, HERE / "post_route_drv" / "setup_repair_insert.tcl", corner="tt")
         elif step == "clock":
@@ -971,6 +971,7 @@ def main(argv=None):
     r.add_argument("--kit", required=True); r.add_argument("--base", required=True); r.add_argument("--name", required=True)
     r.add_argument("--out"); r.add_argument("--first-signoff"); r.add_argument("--max-iter", type=int, default=6)
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
+    r.add_argument("--setup-target-ps", type=float, default=None, help="sign-off slack the setup repair aims at (default -37: the session is optimistic after the route, aim lower, e.g. -7)")
     r.add_argument("--hold-guard-ps", type=float, default=0.0, help="pad every internal end whose FF hold slack is below this (a pad route moves neighbours by 1-2 ps); default 0 = failing ends only")
     r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="port,portreg,clock,pads,setup,register,affinity")
     r.add_argument("--sign-image", default="openroad/orfs:latest")

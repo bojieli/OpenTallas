@@ -1053,3 +1053,10 @@ def test_stage2_queue_gives_head_qc_priority_over_other_kits():
     txt = (HERE / "stage2_queue.sh").read_text()
     assert 'extra=${OT_STAGE2_LOW_EXTRA_GB:-200}' in txt and "hq_waiting" in txt and "*hd_*|*HEAD*" in txt and '"$extra"' in txt
     assert 'if [ "$IS_HQ" = 0 ] && hq_waiting' in txt
+
+
+def test_setup_repair_binds_supplies_and_takes_a_target():
+    """core_tx 12-10: a resizer-created buffer had open VDD/VSS pins (2 M1 shorts): the repair connects every unconnected supply pin; the plan can carry the target"""
+    tcl = (HERE / "post_route_drv" / "setup_repair_insert.tcl").read_text()
+    assert "bind_changed_supplies" in tcl and "ni {POWER GROUND}" in tcl and "target_ps" in tcl
+    assert "--setup-target-ps" in (HERE / "stage2_close.py").read_text()
