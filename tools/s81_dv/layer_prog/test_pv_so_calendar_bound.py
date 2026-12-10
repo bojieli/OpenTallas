@@ -44,3 +44,16 @@ def test_h8_generated_edges_include_the_private_q_decoder_register():
     # Native east and west role harness edges relative to CFG capture.
     assert (r["launch_pin_edge"], r["first_generated_q"], r["last_generated_q"]) == (1392, 1395, 2478)
     assert not r["calendar_qualified"]
+
+
+def test_h8_exact_entry_windows_preserve_departure_phase():
+    route_ages = {"E_E": 18, "E_W": 24, "W_E": 25, "W_W": 18}
+    dates = plan_halves_h8([4073, 5796], [4073, 5796], route_ages, 1888, 1900,
+                          align_entry_arrivals=False, departure_step=2)
+
+    assert dates["extra_padding"] == dict.fromkeys(route_ages, 0)
+    assert dates["entry_E"] == dict(local_first=2203, peer_first=2538, local_first1=3926, peer_first1=4261)
+    assert dates["entry_W"] == dict(local_first=2531, peer_first=2209, local_first1=4254, peer_first1=3932)
+    assert [p["extra_source_edges"] for p in dates["passes"]] == [dict(E=0, W=328), dict(E=0, W=328)]
+    assert dates["passes"][1]["arrival_by_entry"] == {"E": {"E": 5814, "W": 5820}, "W": {"E": 6149, "W": 6142}}
+    assert dates["launch_pin_edge"] == 6470

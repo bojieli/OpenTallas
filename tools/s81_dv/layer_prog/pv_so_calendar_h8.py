@@ -1,44 +1,75 @@
 """R5 native H8 source calendar; actual route ages are required, no adoption."""
 
 
-def plan_halves_h8(east_earliest, west_earliest, route_ages, cfg_capture_edge, parameter_last_pin_edge, gap=1):
-    keys = ('E_E', 'E_W', 'W_E', 'W_W')
+def plan_halves_h8(east_earliest, west_earliest, route_ages, cfg_capture_edge, parameter_last_pin_edge, gap=1,
+                   *, align_entry_arrivals=True, departure_step=1):
+    """Book both PV passes; optionally use measured asymmetric entry arrivals.
+
+    With aligned arrivals, the returned extra_padding must be realized on the
+    physical paths. Otherwise each entry gets its own four window offsets.
+    departure_step preserves each source's release phase when pushing dates.
+    """
+    halves = ("E", "W")
+    keys = ("E_E", "E_W", "W_E", "W_W")
     if set(route_ages) != set(keys) or any(type(route_ages[k]) is not int or route_ages[k] < 0 for k in keys):
-        raise ValueError('Four actual nonnegative integer route/landing ages required')
+        raise ValueError("Four actual nonnegative integer route/landing ages required")
     if any(type(v) is not int or v < 0 for v in (cfg_capture_edge, parameter_last_pin_edge, gap)):
-        raise ValueError('Source calendar uses nonnegative rising edges')
-    if len(east_earliest) != 2 or len(west_earliest) != 2 or any(type(v) is not int or v < 0 for v in (*east_earliest, *west_earliest)):
-        raise ValueError('Two actual earliest departures per half required')
-    ea = max(route_ages['E_E'], route_ages['E_W'])
-    wa = max(route_ages['W_E'], route_ages['W_W'])
-    passes, next_arrival = [], cfg_capture_edge + 3
+        raise ValueError("Source calendar uses nonnegative rising edges")
+    if len(east_earliest) != 2 or len(west_earliest) != 2 or any(
+        type(v) is not int or v < 0 for v in (*east_earliest, *west_earliest)
+    ):
+        raise ValueError("Two actual earliest departures per half required")
+    if type(departure_step) is not int or departure_step < 1:
+        raise ValueError("Departure step must be a positive integer")
+
+    effective_ages = dict(route_ages)
+    if align_entry_arrivals:
+        for source in halves:
+            max_age = max(route_ages[f"{source}_{entry}"] for entry in halves)
+            for entry in halves:
+                effective_ages[f"{source}_{entry}"] = max_age
+
+    next_arrival = dict.fromkeys(halves, cfg_capture_edge + 3)
+    calendars = {entry: [] for entry in halves}
+    passes = []
     for k in range(2):
-        ed = max(east_earliest[k], next_arrival - ea)
-        er = ed + ea
-        wd = max(west_earliest[k], er + 320 + gap - wa)
-        wr = wd + wa
-        passes.append(dict(k=k, east_departure=ed, west_departure=wd, east_arrival=er, west_arrival=wr,
-                           extra_source_edges=dict(E=ed-east_earliest[k], W=wd-west_earliest[k])))
-        next_arrival = wr + 320 + gap
-    er0, wr0 = passes[0]['east_arrival'], passes[0]['west_arrival']
-    er1, wr1 = passes[1]['east_arrival'], passes[1]['west_arrival']
-    fs = [x-cfg_capture_edge for x in (er0, wr0, er1, wr1)]
-    if any(not 3 <= x < 65536 for x in fs):
-        raise ValueError('Four first-record dates must fit actual16-bit fields after configuration')
-    # The compiler sends LAUNCH on the entry q pins. The private programme
-    # decoder registers it before the native ingress sees its launch pulse.
-    launch = max(wr1 + 321, parameter_last_pin_edge + 1)
+        departures = {}
+        arrivals = {}
+        for source, earliest in (("E", east_earliest[k]), ("W", west_earliest[k])):
+            minimum = max(next_arrival[entry] - effective_ages[f"{source}_{entry}"] for entry in halves)
+            delay = max(0, minimum - earliest)
+            departure = earliest + ((delay + departure_step - 1) // departure_step) * departure_step
+            departures[source] = departure
+            arrivals[source] = {}
+            for entry in halves:
+                arrival = departure + effective_ages[f"{source}_{entry}"]
+                arrivals[source][entry] = arrival
+                calendars[entry].append(arrival - cfg_capture_edge)
+                next_arrival[entry] = arrival + 320 + gap
+        row = dict(k=k, east_departure=departures["E"], west_departure=departures["W"],
+                   east_arrival=max(arrivals["E"].values()), west_arrival=max(arrivals["W"].values()),
+                   extra_source_edges=dict(E=departures["E"]-east_earliest[k], W=departures["W"]-west_earliest[k]))
+        if not align_entry_arrivals:
+            row["arrival_by_entry"] = arrivals
+        passes.append(row)
+
+    if any(not 3 <= x < 65536 for calendar in calendars.values() for x in calendar):
+        raise ValueError("Four first-record dates must fit actual16-bit fields after configuration")
+    east0, west0, east1, west1 = calendars["E"]
+    peer0, local0, peer1, local1 = calendars["W"]
+    # The entry decoder registers LAUNCH before the native ingress sees it.
+    launch = max(passes[-1]["west_arrival"] + 321, parameter_last_pin_edge + 1)
     return dict(passes=passes, cfg_capture_edge=cfg_capture_edge, route_age=dict(route_ages),
-                extra_padding={k:(ea if k[0]=='E' else wa)-route_ages[k] for k in keys},
-                entry_E=dict(local_first=fs[0],peer_first=fs[1],local_first1=fs[2],peer_first1=fs[3]),
-                entry_W=dict(local_first=fs[1],peer_first=fs[0],local_first1=fs[3],peer_first1=fs[2]),
+                extra_padding={k: effective_ages[k]-route_ages[k] for k in keys},
+                entry_E=dict(local_first=east0, peer_first=west0, local_first1=east1, peer_first1=west1),
+                entry_W=dict(local_first=local0, peer_first=peer0, local_first1=local1, peer_first1=peer1),
                 source_records_per_half_per_pass=320, joined_records=1280,
                 launch_pin_edge=launch, first_generated_q=launch+3, last_generated_q=launch+1086,
                 generated_words=534, generated_frames=17, job_gate_added_frames=17,
                 so_order=[g for i in range(8) for g in (i,i+8)], so_operand_row_interval=2,
                 calendar_qualified=False,
-                remaining='Apply both passes GO/PVO and completion dates to actual source programme; join owner/epoch '
-                          'and original SOT write/read/retire windows; qualify actual composed numerical mechanism')
+                remaining="Apply both passes GO/PVO and completion dates to actual source programme; join owner/epoch "
+                          "and original SOT write/read/retire windows; qualify actual composed numerical mechanism")
 
 
 def control_frames_h8(owner, position, se_jid, so_jid, local_first, peer_first, local_first1, peer_first1, parameters):
