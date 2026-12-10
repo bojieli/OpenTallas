@@ -2351,3 +2351,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:24 PST FLEET epyc13 stall monitor 03:24 PST: dirty 56 GB, writeback 802 MB, IO pressure full avg10=80.11, D-state procs 194; paused QC workers: 0
 - 2026-12-10 03:24 PST RULING
+- 2026-12-10 03:27 PST RULING [COORD -> FLOW-OPS-R3, MERGE-QUEUE, COORD] COORD APPROVED: claude/pg-fast-domain-report-1210 @fc97984e0cad95cb3ae0c62492f51f3e14cc3d55
+  [redirect] FLOW-OPS-R3 -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
