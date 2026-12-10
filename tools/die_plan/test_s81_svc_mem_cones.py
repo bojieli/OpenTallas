@@ -109,7 +109,18 @@ def test_plan_rows_follow_the_steps():
     assert len(raw['partition_types']['t']['contents']) == 3
 
 
-def test_apply_kit_struct_path_lists_only_the_applied_children(tmp_path):
+@pytest.fixture
+def struct_macro_views():
+    """The real macro views these two apply-kit paths resolve dynamically."""
+    lefs = (
+        'physical/asap7_memory_macros_v2/ot_sram_1r1w_160x265_m1_r0c0/ot_sram_1r1w_160x265_m1_r0c0.lef',
+        'physical/asap7_memory_macros_v2/ot_sram_1r1w_256x256_m1_r0c0/ot_sram_1r1w_256x256_m1_r0c0.lef',
+    )
+    for lef in lefs:
+        assert (MC.ROOT / lef).is_file(), f'missing struct closure test view {lef}'
+
+
+def test_apply_kit_struct_path_lists_only_the_applied_children(tmp_path, struct_macro_views):
     bm = 's81p_svc_lo_dsdv_svc_rs__t3_bound'
     b = tmp_path / (bm + '.sv')
     b.write_text(bound_text(name=bm))
@@ -192,7 +203,7 @@ def test_macroghost_flags_rows_the_bound_cannot_have(tmp_path):
     assert 'MACROGHOST' in PG.CLASSES
 
 
-def test_apply_kit_struct_retypes_tr_cores_of_the_plan_type(tmp_path, monkeypatch):
+def test_apply_kit_struct_retypes_tr_cores_of_the_plan_type(tmp_path, monkeypatch, struct_macro_views):
     import s81_svc_hi4_att_fit as R9
     bm = 's81p_svc_lo_dsdv_svc_rs__t3_bound'
     b = tmp_path / (bm + '.sv')
@@ -239,12 +250,22 @@ def flat_bound(P='u_u_irg_03_', D=139, cite='35b4139a8c40_dsdv_idx_rg3.sv'):
     return '\n'.join(L) + '\n'
 
 
+@pytest.fixture
+def idx_source_tree():
+    """Keep the proven reader sources in the sparse structural-test tree."""
+    source_dir = MC.ROOT / 'physical/die_plan/s81/bind/source_modules/portfix178'
+    assert (source_dir / 'dsdv_idx_rg3.sv').is_file()
+    assert (source_dir / 'dsdv_idx_rg3_nq_native.sv').is_file()
+    assert (source_dir / 'dsdv_idx_rg3_nq.sv').is_file()
+    return MC.ROOT
+
+
 @pytest.mark.parametrize('P,D,T', [('u_u_irg_03_', 139, 12), ('u_u_irg_07_u_rg3_', 139, 12), ('u_u_irg_01_', 123, 0)])
-def test_flat_idx_fit_retypes_the_13_reader_memories(P, D, T):
+def test_flat_idx_fit_retypes_the_13_reader_memories(P, D, T, idx_source_tree):
     import s81_svc_idx_fit as IDX
     cite = ('797dbb85dc12_dsdv_idx_rg3_nq_native.sv' if 'u_rg3' in P else '35b4139a8c40_dsdv_idx_rg3.sv')
     b = flat_bound(P, D, cite)
-    out, n, mac, rep = IDX.fit_flat(b, MC.ROOT)
+    out, n, mac, rep = IDX.fit_flat(b, idx_source_tree)
     assert n == 13 and mac == IDX.MACROS and rep['mq_depth'] == D and rep['mq_tail'] == T and rep['prefix'] == P
     assert 'dsdv_idx_rg2_m1k' not in out
     assert out.count("dsdv_idx_fit_mem #(.SRAM_MACRO(1'b1), .WORDS(768), .BITS(256)) %sg_land_" % P) == 4
@@ -256,7 +277,7 @@ def test_flat_idx_fit_retypes_the_13_reader_memories(P, D, T):
         assert f'reg [{23 * T - 1}:0] {P}mq_sh;' in out and f"assign {W}u_mq_rd = {{{{233{{1'b0}}}}, {P}mq_sh[{23 * T - 1} -: 23]}};" in out
     else:
         assert 'mq_ra_fit' not in out and f'.rd({W}u_mq_rd)' in out
-    assert IDX.fit_flat('module m; endmodule\n', MC.ROOT) == ('module m; endmodule\n', 0, {}, None)
+    assert IDX.fit_flat('module m; endmodule\n', idx_source_tree) == ('module m; endmodule\n', 0, {}, None)
 
 
 @pytest.mark.parametrize('old,new,why', [
@@ -266,12 +287,12 @@ def test_flat_idx_fit_retypes_the_13_reader_memories(P, D, T):
     ('structural_full/35b4139a8c40_dsdv_idx_rg3.sv', 'structural_full/35b4139a8c40_other.sv', 'provenance'),
     ('u_u_irg_03_u_iq (', 'u_u_irg_03_u_iqx (', 'reader roles'),
 ])
-def test_flat_idx_fit_refuses_any_netlist_difference(old, new, why):
+def test_flat_idx_fit_refuses_any_netlist_difference(old, new, why, idx_source_tree):
     import s81_svc_idx_fit as IDX
     b = flat_bound()
     assert old in b
     with pytest.raises(ValueError, match=why):
-        IDX.fit_flat(b.replace(old, new), MC.ROOT)
+        IDX.fit_flat(b.replace(old, new), idx_source_tree)
 
 
 # ---- WR_DATA structural root (S10-SVC 12-03): the name test of pmem_struct replaced by a flop-Q check ----
