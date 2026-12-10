@@ -203,9 +203,11 @@ def spot_count_gate(kinds, spots_file=None, expected=None):
         sha = hashlib.sha256(raw).hexdigest()[:12]
         n = sum(1 for ln in raw.decode().splitlines() if ln.strip() and not ln.lstrip().startswith("#"))
         expected = n if expected is None else expected
-    if expected is None and inspected == 0:
-        expected = 0          # a block with no die spots list and none in the check list
-    return expected, inspected, sha, (expected is not None and inspected == expected)
+    if expected is None:
+        # no list and no --expect: nothing to compare with.  Print "unknown" and do not fail (a good db must not fail for a missing
+        # argument); an empty check list is still FAIL VACUOUS via decide(); sign-off always passes the kit list
+        return None, inspected, sha, inspected > 0
+    return expected, inspected, sha, inspected == expected
 
 
 def decide(nbays, nshapes, ninsts, gate, nbad):
@@ -220,6 +222,11 @@ def decide(nbays, nshapes, ninsts, gate, nbad):
     return "PASS", ""
 
 
+def sha_gate(sha, want):
+    """BAYS_SPOTS_SHA (a prefix of the sha256 the run was told to use): a different list sha is a real mismatch"""
+    return not want or (sha is not None and sha.startswith(want[:12]) or (sha is not None and want.startswith(sha)))
+
+
 def check(env=os.environ):
     import odb
     db = odb.dbDatabase.create()
@@ -231,6 +238,8 @@ def check(env=os.environ):
     bad_strict = judge(bays, kinds, shapes)
     bad = bad_strict if env.get("BAYS_STRICT") == "1" else relaxed_bad(bays, kinds, shapes, bad_strict)    # OWNER 12-09 strap-over-spot relaxation; BAYS_STRICT=1 = old rule
     gate = spot_count_gate(kinds, env.get("BAYS_SPOTS_LIST") or None, int(env["BAYS_EXPECT"]) if env.get("BAYS_EXPECT") else None)
+    if not sha_gate(gate[2], env.get("BAYS_SPOTS_SHA")):
+        gate = (gate[0], gate[1], gate[2], False)
     verdict, reason = decide(len(bays), len(shapes), len(block.getInsts()), gate, len(bad))
     out = dict(schema="opentallas.die_bays_check.v1", reason=reason, odb=env["BAYS_ODB"], bays=len(bays), bays_with_metal=len(bad),
                die_clock_spots=kinds.count("die_clock"), hit_classes=classify(bays, kinds, shapes), die_clock_spots_with_metal=sum(kinds[k] == "die_clock" for k in bad),

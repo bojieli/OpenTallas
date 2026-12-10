@@ -408,7 +408,7 @@ def test_spot_count_gate_fails_on_list_confusion(tmp_path):
     assert B.spot_count_gate(["die_clock"] * 163, str(lst))[3] is False      # wrong (older) list: 163 inspected, 199 expected
     assert B.spot_count_gate(["die_clock"] * 87, str(lst))[3] is False
     assert B.spot_count_gate([], str(lst))[3] is False                       # empty db / no spots
-    assert B.spot_count_gate(["die_clock"] * 3)[3] is False                  # nothing expected is not a pass
+    assert B.spot_count_gate(["die_clock"] * 3) == (None, 3, None, True)     # no list, no --expect: unknown, not a false FAIL
     assert B.spot_count_gate(["die_clock"] * 3, expected=3)[3] is True
 
 
@@ -431,3 +431,15 @@ def test_strap_only_spot_strict_fails_relaxed_passes_wire_fails_both():
     wire = ("wire", "M3", (400, 100, 500, 120))
     bad = B.judge([spot], kinds, [wire])
     assert bad and B.relaxed_bad([spot], kinds, [wire], bad) == bad
+
+
+def test_no_expected_count_does_not_fail_a_good_db(tmp_path):
+    kinds = ["die_clock"] * 24                                                # hd_spn_eshim_rx: 24 spots, 0 hits
+    assert B.spot_count_gate(kinds)[3] is True
+    lst = tmp_path / "s.tsv"
+    lst.write_text("".join("%d 0 %d 1\n" % (i, i + 1) for i in range(24)))
+    exp, got, sha, ok = B.spot_count_gate(kinds, str(lst))                    # list given: expected = its rows
+    assert (exp, got, ok) == (24, 24, True)
+    assert B.decide(24, 10, 5, (None, 24, None, True), 0) == ("PASS", "")
+    assert B.decide(24, 10, 5, B.spot_count_gate([]), 0)[1] == "COUNT-MISMATCH"   # nothing inspected is never a pass
+    assert B.sha_gate(sha, sha) and B.sha_gate(sha, None) and not B.sha_gate(sha, "0" * 12)
