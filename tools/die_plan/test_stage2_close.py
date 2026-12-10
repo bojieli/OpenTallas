@@ -997,3 +997,25 @@ def test_pad_first_covers_hd_st_n4_but_not_hd_st_str():
     c76 = {"passed": False, "setup_fail": [], "hold_internal": [one] * 76, "hold_port": [], "tt_wns": 100.0, "hold_wns": -50.0}
     assert S2.pad_first_ok(c76, [("u/a/D", 4)] * 76, [])
     assert not S2.pad_first_ok(c76, [("u/a/D", 6)] * 76, [])          # 456 cells: more than the 400 a pad round is allowed
+
+
+def test_wide_hold_table_pads_marginal_ends_and_reports_unpaid(tmp_path):
+    """COORD 12-10: a table cut at +guard lists the marginal ends; the one at +3 ps is padded (guard 4), the one with less than ~91 ps of TT room
+    above the -42 floor is unpaid, guard 0 keeps the old failing-only behaviour"""
+    d = tmp_path / "wide_ff"
+    d.mkdir()
+    (d / "ep_ff.tsv").write_text("endpoint\tstartpoint\tstart_kind\tend_kind\tff_hold_slack_ps\n"
+                                 "u/a/D\tb/QN\treg\treg\t3.00\n"
+                                 "u/c/D\tb/QN\treg\treg\t2.00\n"
+                                 "u/n/D\tb/QN\treg\treg\t-0.00\n"
+                                 "in_x\tp\tport\treg\t1.00\n")
+    rows = S2.wide_hold_table(tmp_path / "unused_so", d, 4.0)      # the table exists: no sign-off session is run
+    assert rows and len(rows) == 4
+    tt = {"u/a/D": 300.0, "u/c/D": 20.0, "u/n/D": 300.0, "in_x": 300.0}      # u/c: 62 ps above -42, a 133 ps pad cannot be paid
+    wide = S2.classify(rows, tt, gh=4.0)
+    assert [r["end"] for r in wide["hold_internal"]] == ["u/n/D", "u/c/D", "u/a/D"]       # the port-start end is the parent's
+    pr, unpaid = S2.pad_plan(wide["hold_internal"], tt)
+    assert dict(pr).get("u/a/D") and dict(pr).get("u/n/D") and "u/c/D" not in dict(pr)
+    assert [x["end"] for x in unpaid] == ["u/c/D"]
+    old = S2.classify(rows, tt)                                       # guard 0: only the printed -0.00 end fails
+    assert [r["end"] for r in old["hold_internal"]] == ["u/n/D"]

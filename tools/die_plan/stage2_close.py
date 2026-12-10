@@ -491,6 +491,32 @@ def can_register(kit, base):
         and (HERE / "autoclose_run.sh").is_file()
 
 
+def wide_hold_table(so, d, guard):
+    """COORD 12-10 (lep_west whack-a-mole): the sign-off's FF endpoint table lists only the ends at or below 0 ps, but a pad route moves its
+    neighbours by 1-2 ps, so ends just above 0 flip.  Re-run the sign-off's own FF session with that table cut at +guard ps (a copy of its
+    dump dir, fresh container name) -> {end: ff slack} read like read_signoff's ff rows, or None when the session wrote no table."""
+    so, d = Path(so), Path(d)
+    if (d / "ep_ff.tsv").is_file():
+        d_ok = True
+    else:
+        d.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(so / "ff", d, symlinks=True, ignore=shutil.ignore_patterns("rcx.spef"))
+        sess = (so / "ff" / "session.tcl").read_text()
+        old = "find_timing_paths -path_delay min -slack_max 0 -group_path_count 1000000 -unique_paths_to_endpoint -sort_by_slack"
+        if sess.count(old) != 1:
+            return None
+        (d / "session.tcl").write_text(sess.replace(old, old.replace("-slack_max 0", "-slack_max %g" % guard)))
+        (d / "ep_ff.tsv").unlink(missing_ok=True)
+        cmd = (so / "ff" / "cmd.sh").read_text()
+        (d / "cmd.sh").write_text(HR.retarget_cmd(cmd, str(so / "ff"), str(d), "s2wide_%d" % os.getpid()))
+        # the copied session extracts the parasitics again and writes its own rcx.spef into the copy
+        sh(["bash", d / "cmd.sh"], str(d) + ".log")
+    f = d / "ep_ff.tsv"
+    if not f.is_file():
+        return None
+    return [dict(end=r[0], start=r[1], sk=r[2], ek=r[3], ff=neg_zero(float(r[4]))) for r in read_tsv(f) if len(r) >= 5 and _num(r[4])]
+
+
 def verdict_of(so):
     try:
         return json.loads((Path(so) / "signoff.json").read_text()).get("verdict")
@@ -859,6 +885,14 @@ def run(a):
         else:
             plan = d / "pad_plan.tsv"
             d.mkdir(parents=True, exist_ok=True)
+            if a.hold_guard_ps > 0:
+                wide = wide_hold_table(so, d / "wide_ff", a.hold_guard_ps)
+                if wide is None:
+                    st["wide"] = "FAILED: no wide FF table (%s.log); the narrow plan is used" % (d / "wide_ff")
+                else:
+                    cw = classify(wide, tt, gh=a.hold_guard_ps)
+                    rows, unpaid = pad_plan(cw["hold_internal"], tt)
+                    st["wide"] = {"guard_ps": a.hold_guard_ps, "ends_below_guard": len(cw["hold_internal"]), "ends_below_zero": len(cur["hold_internal"]), "unpaid": len(unpaid)}
             plan.write_text("".join("%s\t%d\n" % r for r in rows))
             st["pads"] = {"ends": len(rows), "cells": sum(n for _p, n in rows), "unpaid": len(unpaid)}
             rc, res = eco(kit, base, a.name, so, d / "eco", a.threads, plan)
@@ -912,6 +946,7 @@ def main(argv=None):
     r.add_argument("--kit", required=True); r.add_argument("--base", required=True); r.add_argument("--name", required=True)
     r.add_argument("--out"); r.add_argument("--first-signoff"); r.add_argument("--max-iter", type=int, default=6)
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
+    r.add_argument("--hold-guard-ps", type=float, default=0.0, help="pad every internal end whose FF hold slack is below this (a pad route moves neighbours by 1-2 ps); default 0 = failing ends only")
     r.add_argument("--target", type=float, default=8.0); r.add_argument("--steps", default="port,portreg,clock,pads,setup,register,affinity")
     r.add_argument("--sign-image", default="openroad/orfs:latest")
     r.add_argument("--no-docker-check", action="store_true")
