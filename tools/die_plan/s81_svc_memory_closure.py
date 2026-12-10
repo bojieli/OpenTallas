@@ -404,7 +404,9 @@ def apply_kit(rtl_dir, ref_s=None, closed=None, form='v2', rm=None, typ=None, tr
     if kind == 'struct':
         if form != 'v2': raise ValueError('MEM struct: per-helper steps exist in form v2 only')
         G = CONES.att_prefix(s)
-        closed, steps, rep = CONES.close_struct(s)      # ConeError (ValueError) on any witness difference
+        closed, steps, rep = CONES.close_struct(
+            s, t2_mask_tree=kr.get('bound_type') == CONES.PMEM_MASK_TREE_TYPE,
+        )
         rep.update(before_sha256=sha(s), after_sha256=sha(closed), path='struct')
         tr = tr_rows(typ)
         if tr:
@@ -432,7 +434,14 @@ def apply_kit(rtl_dir, ref_s=None, closed=None, form='v2', rm=None, typ=None, tr
     kids = []
     if kind == 'struct':
         for st in steps:
-            c = CONES.STEP_CHILD[st]; (rtl / c).write_bytes(struct_child(c)); kids.append(str(rtl / c))
+            name = CONES.STEP_CHILD[st]
+            content = struct_child(name)
+            if st == 'pmem' and re.search(r'^\s*' + CONES.PMEM_MASK_TREE + r'\s+', closed, re.M):
+                name = CONES.PMEM_MASK_TREE + '.sv'
+                content = CONES.pmem_mask_tree_child(content.decode()).encode()
+                rep['pmem_mask_tree'] = {'banks': 4, 'groups_per_bank': 16, 'bits_per_group': 16}
+            (rtl / name).write_bytes(content)
+            kids.append(str(rtl / name))
         base = {}
         for st in steps:
             for m, n in CONES.STEP_MACROS[st].items(): base[m] = base.get(m, 0) + n
