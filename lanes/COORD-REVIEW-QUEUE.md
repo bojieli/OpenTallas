@@ -115520,3 +115520,4 @@ intel3: ok
 - 01:55 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 4, checked 4: PASS 4 FAIL 0
 - 2026-12-10 01:56 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 1 row(s) waited 3+ ticks at launch gate 'gate:q_queued' with no hold naming it
 - 2026-12-10 01:59 PST HOST-DOWN epyc13 since 12-10 09:54 UTC: timeout
+- 2026-12-10 02:00 PST HOST-UP epyc13 after 5 min
