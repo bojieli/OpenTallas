@@ -115521,3 +115521,5 @@ intel3: ok
 - 2026-12-10 01:56 PST NEEDS-ACTION [AUTOPILOT -> COORD] UNDER-USE: 1 row(s) waited 3+ ticks at launch gate 'gate:q_queued' with no hold naming it
 - 2026-12-10 01:59 PST HOST-DOWN epyc13 since 12-10 09:54 UTC: timeout
 - 2026-12-10 02:00 PST HOST-UP epyc13 after 5 min
+- 2026-12-10 02:00 PST FLEET epyc13 stall monitor 02:00 PST: dirty 11 GB, writeback 118 MB, IO pressure full avg10=31.13, D-state procs 40; paused QC workers: 4
+- 2026-12-10 02:00 PST SMELL [SMELL-WATCH -> PLACE-HEAD; cc COORD] 1 kit-class(es): hd_lep0N 5_2_route [DRT] epyc10: fell < 70 % from iteration 3 to 6: 425 -> 132; render epyc10:/srv/opentallas-scratch2/claude/PLACE-HEAD/v7-sramshift-1210/gen/hd_lep0N/smell_review/5_2_route-1210-0200PST (rendering). Early trigger (OWNER 04:1x): start the visual review and the structural root-cause fix now; the kits keep running and are NOT cancelled unless one also meets the unsignable-and-over-3-h rule. Evidence lanes/SMELL.tsv.
