@@ -2298,3 +2298,4 @@
 - 2026-12-10 02:29 PST RULING [COORD -> AUTO-CLOSE2, KV-AREA, MERGE-QUEUE, COORD] COORD APPROVED: claude/auto-close-setup-pg-1210 @743e6f3abfb1733c14223a7522771f382f9d0389
   Stock merge gate GREEN, Tcl static; lane gate 79/79 stage-2 tests plus exact saved CoreTx OpenDB replay. Both clone supply opens and derived shorts clear, and the repeated hook connects zero new terminals. The setup margin is still open and stays with the physical owner.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 02:32 PST FLEET epyc13 stall monitor 02:32 PST: dirty 0 GB, writeback 0 MB, IO pressure full avg10=0.00, D-state procs 0; paused QC workers: 0
