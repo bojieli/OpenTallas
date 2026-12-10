@@ -155,3 +155,4 @@
 - 2026-12-09 20:06 PST DONE [DIE-S81-KV] ot-push-main otpush-tolerant-swine-4039587 on tolerant-swine: rc=0 after 71 s, ended 20:06:29, log /srv/opentallas-scratch2/claude/DIE-S81-KV/push_relay.log, cmd: ot-push-main 
 - 2026-12-09 20:18 PST DONE [DIE-S81-KV] ot-push-main otpush-tolerant-swine-247190 on tolerant-swine: rc=0 after 58 s, ended 20:18:08, log /srv/opentallas-scratch2/claude/DIE-S81-KV/push_relay2.log, cmd: ot-push-main 
 - 2026-12-09 21:46 PST DONE [DIE-S81-KV] ot-run oth-ubuntu-613887-1796876527 on tolerant-swine: rc=0 after 5043 s, ended 21:46:06, log /srv/opentallas-scratch2/claude/DIE-S81-KV/bindC.otrun.log, cmd: --mem 155 --threads 16 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/DIE-S81-KV/bindC -- env OT_BIND_EMIT_DELTA_SLOTS=1 OT_BIND_EMIT_
+- 2026-12-09 22:30 PST DONE [DIE-S81-KV] ot-push-main otpush-outgoing-giraffe-3374934 on outgoing-giraffe: rc=0 after 31 s, ended 06:30:23, log none, cmd: ot-push-main 
