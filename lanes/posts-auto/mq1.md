@@ -139,3 +139,17 @@
 - 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3859092 on tolerant-swine: rc=0 after 0 s, ended 03:46:22, log none, cmd: ot-push-main 
 - 2026-12-04 03:46 PST DIED [mq1] ot-push-main otpush-tolerant-swine-3859097 on tolerant-swine: rc=4 after 2 s, ended 03:46:24, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
 - 2026-12-04 03:46 PST DONE [mq1] ot-push-main otpush-tolerant-swine-3859099 on tolerant-swine: rc=0 after 2 s, ended 03:46:24, log none, cmd: ot-push-main 
+- 2026-12-10 03:39 PST DIED [mq1] ot-push-main otpush-tolerant-swine-639939 on tolerant-swine: rc=2 after 0 s, ended 03:39:48, log none, cmd: ot-push-main  | class=PUSH-REFUSED cause=ot-push-main rc 2, no log line
+- 2026-12-10 03:39 PST DONE [mq1] ot-push-main otpush-tolerant-swine-640207 on tolerant-swine: rc=0 after 1 s, ended 03:39:49, log none, cmd: ot-push-main 
+- 2026-12-10 03:39 PST DONE [mq1] ot-push-main otpush-tolerant-swine-639946 on tolerant-swine: rc=0 after 2 s, ended 03:39:50, log none, cmd: ot-push-main 
+- 2026-12-10 03:39 PST DONE [mq1] ot-push-main otpush-tolerant-swine-639947 on tolerant-swine: rc=0 after 2 s, ended 03:39:50, log none, cmd: ot-push-main 
+- 2026-12-10 03:39 PST DONE [mq1] ot-push-main otpush-tolerant-swine-641591 on tolerant-swine: rc=0 after 0 s, ended 03:39:50, log none, cmd: ot-push-main 
+- 2026-12-10 03:39 PST DIED [mq1] ot-push-main otpush-tolerant-swine-641668 on tolerant-swine: rc=3 after 1 s, ended 03:39:51, log none, cmd: ot-push-main  | class=PUSH-CONFLICT cause=ot-push-main rc 3, no log line
+- 2026-12-10 03:39 PST DONE [mq1] ot-push-main otpush-tolerant-swine-640640 on tolerant-swine: rc=0 after 2 s, ended 03:39:51, log none, cmd: ot-push-main 
+- 2026-12-10 03:39 PST DIED [mq1] ot-push-main otpush-tolerant-swine-640695 on tolerant-swine: rc=4 after 2 s, ended 03:39:51, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
+- 2026-12-10 03:39 PST DONE [mq1] ot-push-main otpush-tolerant-swine-642083 on tolerant-swine: rc=0 after 0 s, ended 03:39:51, log none, cmd: ot-push-main 
+- 2026-12-10 03:39 PST DONE [mq1] ot-push-main otpush-tolerant-swine-642291 on tolerant-swine: rc=0 after 2 s, ended 03:39:53, log none, cmd: ot-push-main 
+- 2026-12-10 03:39 PST DONE [mq1] ot-push-main otpush-tolerant-swine-642456 on tolerant-swine: rc=0 after 2 s, ended 03:39:53, log none, cmd: ot-push-main 
+- 2026-12-10 03:39 PST DONE [mq1] ot-push-main otpush-tolerant-swine-642615 on tolerant-swine: rc=0 after 2 s, ended 03:39:53, log none, cmd: ot-push-main 
+- 2026-12-10 03:39 PST DONE [mq1] ot-push-main otpush-tolerant-swine-641848 on tolerant-swine: rc=0 after 3 s, ended 03:39:54, log none, cmd: ot-push-main --dry-run
+- 2026-12-10 03:39 PST DIED [mq1] ot-push-main otpush-tolerant-swine-644522 on tolerant-swine: rc=4 after 2 s, ended 03:39:56, log none, cmd: ot-push-main  | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
