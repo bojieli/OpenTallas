@@ -238,7 +238,7 @@ S81	slice_station__t22	yes	yes	ecff154087a4	FITS	0	0	0
 S81	slice_station__t23	yes	yes	802ae928d711	FITS	0	0	0	
 S81	slice_station__t24__cl64811a5d	yes	yes	2500b281e082	CLOCK-TAP-ONLY	0	10	0	clk_t44[0],clk_t45[0],clk_t46[0],clk_t47[0]
 S81	slice_station__t24__cl66b71008	yes	yes	78f16043ab30	CLOCK-TAP-ONLY	0	10	0	clk_t31[0],clk_t32[0],clk_t33[0],clk_t34[0] strap/tap-moved 14
-S81	slice_station__t24__cleece78ec	yes	yes	c9cb8372f676	CLOCK-TAP-ONLY	0	6	0	clk_t24[0],clk_t25[0],clk_t26[0],clk_t27[0]
+S81	slice_station__t24__cleece78ec	yes	yes	c9cb8372f676	FITS	0	6	0	clock taps = view_taps (trimmed die view), 12-10; db pins dumped on the cited hash
 S81	slice_station__t25	yes	yes	d638287211d3	FITS	0	0	0	
 S81	slice_station__t26	yes	yes	302c490acc00	FITS	0	0	0	
 S81	slice_station__t27	yes	no	8b90db0d1e38	FITS	0	0	0	
@@ -249,7 +249,7 @@ S81	slice_station__t30__cl1653104c	yes	yes	995cbe227b4e	CLOCK-TAP-ONLY	0	5	0	clk
 S81	slice_station__t30__cl6a190133	yes	yes	95312924e432	FITS	0	0	0	
 S81	slice_station__t30__clcedefe91	yes	yes	117bc5b0d758	CLOCK-TAP-ONLY	0	12	0	clk_t18[0],clk_t19[0],clk_t20[0],clk_t21[0]
 S81	slice_station__t31	yes	yes	e03de4d5ad1a	FITS	0	0	0	
-S81	slice_station__t36	yes	no	e5d96e5c3099	CLOCK-TAP-ONLY	0	40	0	clk_t76[0],clk_t77[0],clk_t78[0],clk_t79[0]
+S81	slice_station__t36	yes	no	e5d96e5c3099	FITS	0	40	0	clock taps = view_taps (trimmed die view), 12-10; db pins dumped on the cited hash
 S81	slice_station__t37	yes	yes	104868a26ad5	CLOCK-TAP-ONLY	0	26	0	clk_t85[0],clk_t86[0],clk_t87[0],clk_t88[0]
 S81	slice_station__t38	yes	yes	cc1075f5bd7a	CLOCK-TAP-ONLY	0	22	0	clk_t65[0],clk_t66[0],clk_t67[0],clk_t68[0]
 S81	slice_station__t40__cl1ea9de02	yes	yes	a8dd95b08e41	FITS	0	0	0	
