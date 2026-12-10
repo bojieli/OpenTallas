@@ -312,3 +312,10 @@ def test_archive_pending_is_a_label_not_a_mark():                               
     assert "ARCHIVE-PENDING" in T.EXPORT_STATUS
     r = dict(die="QC", unit="u", stage1="yes", signed="no", equivalence="PENDING", archive_pending="ARCHIVE-PENDING: x")
     assert [c for c, _ in M.mark_classes(r)] == ["archive-pending"] and not M.is_marked(r)
+
+
+def test_signoff_basis_with_a_verified_database_becomes_evidence(tmp_path):              # COORD 12-10
+    import tally_marks as M
+    sha = "a" * 64
+    (tmp_path / "SIGNED-VERIFIED.tsv").write_text("# h\nQC\tu\t%s\tyes\t0\tPASS\tblk\tn\nQC\tv\t%s\tyes\t3\tPASS\tblk\tn\n" % (sha, "b" * 64))
+    assert M.evidence_checked(tmp_path) == {sha}

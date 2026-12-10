@@ -200,6 +200,16 @@ def clean_pending_marked(rows):
     return sum(not bad(r) for r in one), len(one), sum(not bad(r) for r in sg), len(sg)
 
 
+def evidence_checked(lanes):
+    """lanes/SIGNED-VERIFIED.tsv (die unit db sha256 sha_ok pin_shorts pg ...): databases whose sha matched the INDEX, with pin-aware shorts 0 and pg_connectivity PASS.
+    COORD ruling 12-10: stage 1 = exported route + short scan 0 + PG pass; such a row counts as EVIDENCE, a router DRC count is a mark attribute, not a requirement"""
+    out = set()
+    for f in _lines(Path(lanes) / "SIGNED-VERIFIED.tsv"):
+        if len(f) >= 6 and len(f[2]) == 64 and f[3].strip() == "yes" and f[4].strip() == "0" and f[5].strip() == "PASS":
+            out.add(f[2])
+    return out
+
+
 def alt_signed(rows):
     """COORD R36 (Codex): alternative signed totals, marks only: -> (signed, QC signed, signed if units with no alternative witness are withheld,
     its QC, signed if every unit whose counter source failed is withheld, its QC)"""
@@ -395,6 +405,7 @@ def apply(rows, lanes):
     gates, passed = routed_tier.diebay_gates(lanes)             # COORD 12-09: a grandfathered record has no die-bay read-back; say so
     gate = {(f[0], f[1]): f[2] for f in _lines(Path(lanes) / "GATE-UNVERIFIABLE.tsv") if len(f) >= 3}
     opens = open_pin_table(lanes)
+    evid = evidence_checked(lanes)
     for r in rows:
         r.update({c: "" for c in COLS})
         if r["stage1"] != "yes":
@@ -432,6 +443,9 @@ def apply(rows, lanes):
             r["router_drc"] = ""
         if (r["die"], r["unit"]) in fresh:                   # COORD 12-09: a fresh bare check_drc beats the route-step count
             r["router_drc"] = fresh[(r["die"], r["unit"])]
+        if r["basis"] == "SIGNOFF" and (r.get("odb_sha256") or "") in evid:           # COORD 12-10 ruling on the 69
+            r["basis"] = "EVIDENCE"
+            r["router_drc"] = r["router_drc"] or "router DRC count not read (stage-1 evidence: database sha matches the index, short scan 0, PG PASS; SIGNED-VERIFIED)"
         r["old_stack"] = "yes" if (r.get("odb_sha256") or "") in old else ""
         r["equivalence"] = next((v for v in ("NOT-EQUIVALENT", "UNPROVEN", "EQUIVALENT") if v in found), "PENDING")
         said = unit.get((r["die"], r["unit"], r.get("odb_sha256") or "-")) or unit.get((r["die"], r["unit"], ""))

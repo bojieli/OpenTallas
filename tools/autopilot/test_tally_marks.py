@@ -44,7 +44,7 @@ def test_signed_flag_unit_is_verified_only_on_all_three_checks(tmp_path):
     assert [r["db_verified"] for r in rows] == ["PASS", "FAIL", "FAIL", "", "FAIL"]       # sib: the database of another master
     assert [r["odb_sha256"] for r in rows] == [A, "", "", "", ""]
     text = M.summary_lines(rows)
-    assert "database verified 1, verification FAILED 3, not verified 1" in text and "units 5 (" in text
+    assert "database verified 0, verification FAILED 3, not verified 1" in text and "units 4 (" in text    # COORD 12-10: the verified unit is EVIDENCE now, no longer signed-flag-only
 
 
 def test_equivalence_pending_without_a_proof_of_this_record_or_database(tmp_path):
@@ -67,7 +67,7 @@ def test_tally_write_has_the_columns_and_the_net_line_keeps_only_unverified_sign
     head = (tmp_path / "lanes" / "STAGE1-TALLY.tsv").read_text().split("\n")[1].split("\t")
     assert head[:5] == ["die", "unit", "kind", "stage1", "basis"] and head[-len(M.COLS):] == list(M.COLS)
     summary = (tmp_path / "lanes" / "STAGE1-SUMMARY.txt").read_text()
-    assert "NET stage 1 (active four): 1 = 2 - 0 old-stack - 1 signed-flag-only unverified" in summary and "includes 1 signed-flag units" in summary
+    assert "NET stage 1 (active four): 1 = 2 - 0 old-stack - 1 signed-flag-only unverified" in summary and "includes 1 signed-flag units" not in summary   # COORD 12-10: a verified signed-flag unit is EVIDENCE
     assert "EQUIVALENCE PENDING" in summary and (tmp_path / "lanes" / "EQUIVALENCE-PENDING.tsv").read_text()
 
 
