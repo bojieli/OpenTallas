@@ -1,0 +1,15 @@
+# December 10 QC sign-off geometry review
+
+## slw_st_a_v2__clf4365a62 historical timing pilot
+
+PASS-COND for the exact 19bbd2323c4e register-path study. Viewed the floorplan, density and path overlays at 04:07 PST under Intel3 `SIGN-QC-HEAD/slw-st-a-v2-internal-witness-1210/review`. The 622.1 × 1,339.2 µm box has 14 hard macros. Local density and access concentrate near the eastern SRAM pins and the inter-SRAM channel. The exact extracted FF rerun recovered the −25.84 ps register path behind the boundary path. The active die keepout obligation remains open.
+
+## coll_core exact two-arm diagnosis
+
+FAIL for incremental sign-off closure. Viewed the genuine GRT path and density overlays for the plan-outline arm at E8 `QC-SIGNFIX/coll_core_1208082820/gen/coll_core/vis_review/grt-1209-0445PST/paths_zoom.png` and the widened arm at E10 `QC-SIGNFIX/coll_core_1208121502/gen/coll_core/vis_review/grt-1209-0145PST/paths_zoom.png`. Both show dense crossing groups at the western fringe and narrow channels between central macro rows. The widened view retains those path clusters.
+
+The plan-outline 272454ab8731 final ORFS path has −475.02 ps from reset relay 19 to relay 20. The final data leg through `u_rrl_20/net204352` has fanout 42 and 591.01 ps wire delay at the capture. The widened 8e88ad4c88be final ORFS path has −431.18 ps from the collective `warm[1]` flop to the northwest fold-slice `g_xf[0].u_fs/red_in`. The last leg has 141.66 ps wire delay after multiple distributed buffers. The two arms need different branch-local placement or logic changes. Both router DRC counts are zero. The existing widened Stage 2 waiter has no timing receipt yet.
+
+## cbx_q10__cl94a12200_h v2f selected for closure
+
+Viewed E13 SIGN-QC-HEAD/cbx94-v2f-9d2b4-selected-1210/review/{floorplan,density}.png. PASS-COND for extracted TT/FF on exact 9d2b491cabd4a2142c092d35388f59f193b6b207c09b92e9dd85e1ec30a8d134. Viewed final floorplan and density at 04:35 PST. Four hard macros form two columns in a 1235.5 by 2592.0 um box. The central north-south channel and midline crossover stay open, with modest local pin loading. Highest visible standard-cell density is at the north-west and two south edge seats, away from the narrow midline crossover. Exact inherited bay readback has zero hits in 217 sites. This review covers native timing of the existing route.
