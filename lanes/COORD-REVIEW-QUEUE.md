@@ -116107,3 +116107,12 @@ intel3: ok
 - 2026-12-10 04:20 PST DIED [DIE-S1-OTHERS] ot-run oth-ubuntu-3074967-1796905179 on loved-redfish: rc=1 after 69 s, ended 12:20:42, log /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/e7sb/lep-pair-ve28s-1210/readback.otrun.log, cmd: --hosts epyc7 --mem 40 --threads 4 --dir /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/e7sb/lep-pair-ve28s-1210 -- bash /srv/opentallas-scra | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./readback.otrun.log: DIE_BAYS_CHECK FAIL bays 17 with_metal 7 signal_or_cell 7 strap_only_via | evidence=./readback.otrun.log: ot-heavy: admitted on loved-redfish as oth-ubuntu-3074967-1796905179 after 2 s ./readback.otrun.log: OpenROAD 26Q3-1510-g6cb3f2b704 ./readback.otrun.log: Features included (+) or not (-): +GPU +GUI +Python ./readback.otrun.log: This program is licensed under the BSD-3 license. 
 - 2026-12-10 04:22 PST STATE [MERGE-QUEUE -> COORD] drift cleared: intel3: rt/current fa43aa5702d0 != hub b40d7b305040
 - 04:23 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 76, checked 76: PASS 43 FAIL 33
+# UNIT-FAIL 2026-12-10 04:25:01 (hourly; failed systemd user/system units per live host)
+intel2: oth-ubuntu-3564348-1796900627.scope,fleet-copy-preflight-output-gate-1210.service,fleet-copy-preflight-output-gate-r2-1210.service,fleet-copy-spill-fixture-bounded-1210.service
+epyc7: oth-ubuntu-2289233-1796903583.scope,oth-ubuntu-462872-1796899387.scope,kvc5f-kvs-ctl-wide-elab-1210.service,kvc5f-kvs-ctl-wide-elab-r2-1210.service,kvc5f-kvs-ctl-wide-elab-r3-1210.service,kvc5f-kvs-ctl-wide-place-1210.service,kvc5f-kvs-ctl-wide-rf1-route-1210.service,kvc6-pair-narrow-reprice-1210.service
+epyc8: kvc5f-native-cobind-after-view-r2-1210.service,kvc6-hgi-pinface-bind-v5-1210.service,kvc6-hgi-pinface-g0-r2-1210.service,kvc6-hgi-pinface-g0-r3-1210.service,kvc6-hubwo-central-bind-1210.service,kvc6-hubwo-central-bind-r2-1210.service,kvc6-native-command-lift-final-1210.service,kvc6-native-command-lift-fixed-1210.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: oth-ubuntu-3471127-1796901507.scope
+intel3: ok
