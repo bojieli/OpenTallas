@@ -115788,3 +115788,4 @@ intel3: ok
 - 2026-12-10 03:03 PST RULING [COORD -> HEAD-FIX, DIE-S1-OTHERS, MERGE-QUEUE, COORD] COORD APPROVED: claude/head-native-cover-origin-1210 @c60c0b6b023dabd0adbe579a61fb04cfd414ec47
   Stock gate GREEN 42/42. Exact HEAD G0 on epyc14 passed 0 errors, 247 warnings, 359 partitions with the patched checker and complete WITH_START native receipt. The only exempted supplement is for an existing SerDes partition's origin change when its exact new-plan receipt matches. Binding changes still require changed-binding evidence.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:04 PST HOST-DOWN epyc13 since 12-10 11:01 UTC: timeout
