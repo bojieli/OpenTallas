@@ -24,7 +24,12 @@ while IFS=$'\t' read -r path repo sha tsha; do
   case "$path" in ''|'#'*) continue;; esac
   t="$WORK/tar/${repo//\//_}-$sha.tar.gz"
   if [ ! -s "$t" ]; then curl -sSfL -o "$t.part" "https://codeload.github.com/$repo/tar.gz/$sha"; mv "$t.part" "$t"; fi
-  echo "$tsha  $t" | sha256sum -c --quiet - || { echo "sha256 mismatch $t" >&2; exit 3; }
+  actual_digest=$(sha256sum < "$t")
+  actual_digest=${actual_digest%% *}
+  case ",$tsha," in
+    *",$actual_digest,"*) ;;
+    *) echo "sha256 mismatch $t" >&2; exit 3 ;;
+  esac
   srcs+=("$path:$(basename "$t")")
 done < "$here/SOURCES.tsv"
 # 2. the patch context: series + patch files + SOURCES.tsv (also baked into the image)
