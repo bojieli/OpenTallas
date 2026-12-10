@@ -486,11 +486,25 @@ def eco(kit, base, name, so, out, threads, plan_file, insert_tcl=None, tries=3, 
     return rc, res
 
 
+def die_spots_file(name):
+    """COORD 12-10: the die clock-spot list of a HEAD block type (die_spots/s81_head/<type>.tsv, or $OT_DIE_SPOTS_DIR), or None; the pads / clock ECO of a HEAD unit keeps off those spots by default
+    (OT_S2_DIE_SPOTS=0 turns it off)"""
+    if os.environ.get("OT_S2_DIE_SPOTS", "1") == "0":
+        return None
+    t = re.sub(r"^dp_", "", str(name))
+    root = Path(os.environ.get("OT_DIE_SPOTS_DIR") or HERE / "die_spots") / "s81_head"
+    f = root / (t + ".tsv")
+    return f if t.startswith("hd_") and f.is_file() else None
+
+
 def eco_once(kit, base, name, so, out, threads, plan_file, insert_tcl=None, resume_from=None, corner="ff"):
     cmd = [sys.executable, "-I", HERE / "hold_eco_internal_run.py", "--base", base, "--kit", kit, "--name", name, "--out", out,
            "--first-signoff", so, "--threads", threads, "--plan-file", plan_file, "--max-ends", 10 ** 7, "--max-worst-ps", 10 ** 7,
            "--min-setup-room-ps", GS, "--slot-radius-um", 20,
            "--skip-setup-room"]             # pad_plan() judged the room (an end with no TT path, e.g. a macro data pin, pays any count); the sign-off after decides
+    ds = die_spots_file(name)
+    if ds is not None:
+        cmd += ["--die-spots", ds]
     if insert_tcl:
         cmd += ["--insert-tcl", insert_tcl, "--insert-corner", corner]
     if resume_from is not None:

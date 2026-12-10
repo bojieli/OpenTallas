@@ -1081,3 +1081,14 @@ def test_read_signoff_keeps_the_worst_of_a_duplicated_endpoint(tmp_path):
     (tmp_path / "tt" / "ep_tt.tsv").write_text("endpoint\ttt_setup_slack_ps\nu/a/D\t179.44\nu/b/D\t204.58\nu/a/D\t552.66\n")
     ff, tt = S2.read_signoff(tmp_path)
     assert tt == {"u/a/D": 179.44, "u/b/D": 204.58}
+
+
+def test_die_spots_file_is_found_for_head_units_only(tmp_path, monkeypatch):
+    d = tmp_path / "s81_head"
+    d.mkdir()
+    (d / "hd_x.tsv").write_text("x0\ty0\tx1\ty1\n1.0\t2.0\t3.0\t4.0\n")
+    monkeypatch.setenv("OT_DIE_SPOTS_DIR", str(tmp_path))
+    assert S2.die_spots_file("dp_hd_x") == d / "hd_x.tsv"
+    assert S2.die_spots_file("dp_ot_s81sl_leaf__t1") is None and S2.die_spots_file("dp_hd_nolist") is None
+    monkeypatch.setenv("OT_S2_DIE_SPOTS", "0")
+    assert S2.die_spots_file("dp_hd_x") is None

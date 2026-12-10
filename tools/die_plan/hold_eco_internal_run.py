@@ -546,6 +546,8 @@ def main(argv=None):
     ap.add_argument("--plan-file", help="supplied per-pin pad table (capture_pin TAB n_hb4) instead of the planner (default off)")
     ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
+    ap.add_argument("--die-spots", help="die clock-spot list (x0 y0 x1 y1 um, block frame, die_spots/<die>/<type>.tsv): no pad cell is placed on a spot and the ECO route avoids them (obstructions on --die-spots-layers, removed before the database is written)")
+    ap.add_argument("--die-spots-layers", default="M8 M9", help="routing layers the spots are obstructed on during the ECO route (default M8 M9)")
     ap.add_argument("--slot-radius-um", type=float, help="free-site search radius around a padded capture pin (default: the insert's 7.2)")
     ap.add_argument("--insert-tcl", help="custom insert script run in place of the HB4 insert (needs --plan-file in that script's format)")
     ap.add_argument("--insert-corner", default="tt", choices=("tt", "ff"), help="libraries of the --insert-tcl session (default tt)")
@@ -680,6 +682,10 @@ def main(argv=None):
                 res["setup_vclk"] = {"clock": setup_frame[0], "latency_ps": float(setup_frame[1])}
         shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
         driver = custom_drv_tcl(custom.name, setup_frame) if custom is not None else drv_tcl(a.slot_radius_um)
+        if a.die_spots:
+            shutil.copyfile(a.die_spots, out / "ins" / "spots.tsv")           # mounted as /out/spots.tsv in the insert and the route sessions
+            driver = driver.replace("source /ro/hold_eco_internal_insert.tcl\n", "set ::env(OT_HEI_SPOTS) /out/spots.tsv\nsource /ro/hold_eco_internal_insert.tcl\n") if custom is None else driver
+            res["die_spots"] = {"file": str(Path(a.die_spots).resolve()), "rows": sum(1 for ln in Path(a.die_spots).read_text().splitlines() if re.match(r"\s*-?[0-9.]+\s", ln)), "layers": a.die_spots_layers}
         (out / "ins" / "drv.tcl").write_text(driver)
         if custom is not None:
             sdc = base / (routed.stem + ".sdc")
@@ -722,6 +728,8 @@ def main(argv=None):
     top = max_routing_layer(cfg.read_text(errors="replace") if cfg.is_file() else "")
     if top:
         env += ["-e", "OT_HEI_MAX_LAYER=" + top]
+    if a.die_spots:
+        env += ["-e", "OT_HEI_BLOCK_TSV=/out/spots.tsv", "-e", "OT_HEI_BLOCK_LAYERS=" + a.die_spots_layers]
     extra = []
     checkpoint = grt_checkpoint(previous) if previous is not None else None
     restart = []

@@ -61,6 +61,25 @@ proc ot_hei_run {} {
       if {$ry < [$bb yMax] && $ry + $rowh > [$bb yMin]} { dict lappend occ $ry [list [$bb xMin] [$bb xMax]] }
     }
   }
+  # DIE-SPOTS (COORD 12-10, hd_spn_wshim_rx: a pad ECO put one object on a die clock spot): OT_HEI_SPOTS = "x0 y0 x1 y1" um rows; every row site that touches a
+  # spot (plus a 0.4 um halo) is busy, so no pad cell lands there
+  if {[info exists ::env(OT_HEI_SPOTS)] && [file exists $::env(OT_HEI_SPOTS)]} {
+    set sp_dbu [$blk getDbUnitsPerMicron]; set sp_halo [expr {round(0.4 * $sp_dbu)}]; set sp_n 0
+    set fh_sp [open $::env(OT_HEI_SPOTS) r]
+    foreach ln [split [read $fh_sp] \n] {
+      if {![regexp {^\s*-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+\s+-?[0-9.]+} $ln]} continue
+      lassign $ln sx0 sy0 sx1 sy1
+      set sx0 [expr {round($sx0 * $sp_dbu) - $sp_halo}]; set sx1 [expr {round($sx1 * $sp_dbu) + $sp_halo}]
+      set sy0 [expr {round($sy0 * $sp_dbu) - $sp_halo}]; set sy1 [expr {round($sy1 * $sp_dbu) + $sp_halo}]
+      foreach rw $rows {
+        set ry [lindex $rw 0]
+        if {$ry < $sy1 && $ry + $rowh > $sy0} { dict lappend occ $ry [list $sx0 $sx1] }
+      }
+      incr sp_n
+    }
+    close $fh_sp
+    puts "OT_HEI die spots busy: $sp_n"
+  }
   set gone [dict create]; set allnames {}
   set total 0; set nruns 0; set removed 0; set skipped 0; set out [open $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv w]
   puts $out "capture\tstage\tname\tx_um\ty_um\torient"
