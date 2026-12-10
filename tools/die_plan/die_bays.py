@@ -72,6 +72,16 @@ def add_spots(kit, path):
     cfg_path.write_text("\n".join(cfg + ["export DIE_BAYS_SPOTS = /work/die_spots.tsv"]) + "\n")
 
 
+def add_macro_halo(kit, um):
+    """DIE_BAYS_MACRO_HALO_UM = clearance of the bays to every fixed macro face (die_bays.tcl: default 2.0 um when unset)"""
+    um = float(um)
+    if not um > 0:
+        raise ValueError("die_bays_macro_halo_um must be > 0, got %r" % um)
+    cfg_path = Path(kit) / "config.mk"
+    cfg = [c for c in cfg_path.read_text().rstrip("\n").split("\n") if not re.match(r"\s*export\s+DIE_BAYS_MACRO_HALO_UM\b", c)]
+    cfg_path.write_text("\n".join(cfg + ["export DIE_BAYS_MACRO_HALO_UM = %s" % repr(um)]) + "\n")
+
+
 def offending(bays, shapes):
     """bays [(x0, y0, x1, y1)], shapes iterable of (kind, layer, rect) -> {bay index: (kind, layer)} (positive area)"""
     grid = {}

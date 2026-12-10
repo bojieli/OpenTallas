@@ -20,6 +20,13 @@ set rows {}
 foreach r [$blk getRows] { lappend rows [[$r getBBox] yMin] }
 set rows [lsort -integer -unique $rows]
 # obstacles: fixed instances (taps, end caps, macros with 2 um halo) and PG metal on M3 and above
+# DIE-BAYS-HALO 12-09: clearance of the bays to every fixed macro face; plan key clock.die_bays_macro_halo_um -> DIE_BAYS_MACRO_HALO_UM (gen_phys).
+# Unset = 2.0 um, byte-identical to the earlier behaviour.
+set ot_mh 2.0
+if {[info exists ::env(DIE_BAYS_MACRO_HALO_UM)] && [string trim $::env(DIE_BAYS_MACRO_HALO_UM)] ne ""} {
+  set ot_mh [string trim $::env(DIE_BAYS_MACRO_HALO_UM)]
+  if {![string is double -strict $ot_mh] || $ot_mh <= 0} { error "OT_DIE_BAYS: DIE_BAYS_MACRO_HALO_UM '$ot_mh' is not a positive number" }
+}
 set B [ot_um 20.0]
 set row_h [ot_um 0.27]
 array unset ot_ob
@@ -32,7 +39,7 @@ foreach inst [$blk getInsts] {
   if {![$inst isFixed]} continue
   set b [$inst getBBox]
   set master [$inst getMaster]
-  set h [expr {[$master isBlock] ? [ot_um 2.0] : 0}]
+  set h [expr {[$master isBlock] ? [ot_um $ot_mh] : 0}]
   if {[string match TAPCELL_* [$master getName]]} {      ;# R34: always built; read only by the relay / die-spot reservation below (no other kit path reads it)
     set tap [list [$b xMin] [$b yMin] [$b xMax] [$b yMax] [$inst getName]]
     for {set j [expr {[$b yMin] / $row_h}]} {$j <= ([$b yMax] - 1) / $row_h} {incr j} {

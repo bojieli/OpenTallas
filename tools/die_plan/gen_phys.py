@@ -10900,6 +10900,9 @@ puts "OT_CLAND preserved $cland_refirm legally packed cells FIRM through DPL"
         die_bays.patch(kd)
         if _spots:
             die_bays.add_spots(kd, _spots)
+        _halo = (P.types[tn].get("clock") or {}).get("die_bays_macro_halo_um")      # DIE-BAYS-HALO 12-09: opt-in per type, absent = 2.0 um
+        if _halo:
+            die_bays.add_macro_halo(kd, _halo)
     write_partition_freeze(P, tn, kd, planned_pins, private_clock_mesh=private_clock_info)
     if os.environ.get("OT_HOOK_MANIFEST", "0").strip() == "1":   # GENBUG-4 opt-in: hooks.manifest (kits stay byte-equal without it)
         import hook_manifest   # sha of every hook copied into the kit vs the generating tree (check vs main in the wave preflight)

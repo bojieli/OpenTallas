@@ -673,6 +673,9 @@ SCHEMA = {
                         "die_feed_end_um": _xy,
                         # Die clock driver islands are uniform physical reservations, not extra tile IO.
                         "die_islands_um": {"type": "array", "items": _rect},
+                        # DIE-BAYS-HALO 12-09 (opt-in, absent = die_bays.tcl's 2.0 um): clearance in um that the kit-time die bays keep from
+                        # every fixed macro face (gen_phys writes DIE_BAYS_MACRO_HALO_UM into the kit's config.mk)
+                        "die_bays_macro_halo_um": _pos,
                         # FALLBACK-HEAD-2 (opt-in): reserved site rectangles in the type frame (gen_phys
                         # reserved_sites_tcl): die_clock_tree = hard, landing_ring_bank = GPL-only after the rings
                         "tap_clear_um": _pos,

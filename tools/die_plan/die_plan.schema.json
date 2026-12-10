@@ -2147,6 +2147,10 @@
          "maxItems": 4
         }
        },
+       "die_bays_macro_halo_um": {
+        "type": "number",
+        "exclusiveMinimum": 0
+       },
        "tap_clear_um": {
         "type": "number",
         "exclusiveMinimum": 0
