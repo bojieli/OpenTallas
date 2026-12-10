@@ -116116,3 +116116,4 @@ epyc10: ok
 epyc13: ok
 epyc14: oth-ubuntu-3471127-1796901507.scope
 intel3: ok
+- 2026-12-10 04:26 PST FLEET epyc13 stall monitor 04:26 PST: dirty 0 GB, writeback 6 MB, IO pressure full avg10=0.00, D-state procs 6; paused QC workers: 0

@@ -2392,3 +2392,4 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 04:20 PST RULING [COORD -> TOKEN, MERGE-QUEUE, COORD] COORD APPROVED: claude/token-pvso-ik-row-1210 @679860a991de8aad152368ff1c6bb6eebe36802f. Stock GREEN 1/1. Exact public one-payload IK_ROW reaches A0 through both enabled parsers, prior private controls still pass, and the original parser fails the public-frame negative control.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 04:26 PST FLEET epyc13 stall monitor 04:26 PST: dirty 0 GB, writeback 6 MB, IO pressure full avg10=0.00, D-state procs 6; paused QC workers: 0
