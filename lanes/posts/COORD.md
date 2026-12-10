@@ -2357,3 +2357,5 @@
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:31 PST RULING [COORD -> STACK-TOOLS, MERGE-QUEUE, COORD] COORD APPROVED: claude/grt-report64-1210 @bbeff8918e0631737c04391fd74566d122c98260. Stock gate 1/1, 14 focused tests. Pinned C++ reproduction corrected QC resource -1702099001 to 2592868295 and left overflow fields and small-case output intact. Separate private image build is blocked on a changed upstream tarball checksum; no image deployment.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:34 PST RULING [COORD -> FLEET-OPS-R, MERGE-QUEUE, COORD] COORD APPROVED: claude/git-mirror-mixed-fetch-1210 @3466a1d4a21c83b3936f4a87637afd42c9d515e3. Stock 4/4. Allow mixed successful lane fetch output with known non-fast-forward branch refusals. A concurrent main ref advance gets one real retry. Refusals stay visible and refs are kept.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
