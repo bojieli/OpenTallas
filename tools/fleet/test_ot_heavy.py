@@ -41,6 +41,30 @@ printf '%s\n' ${args[@]+"${args[@]}"}
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout.splitlines(), ["first", "second"])
 
+    def test_directory_deleted_during_admission_does_not_start_payload(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            wrapper, env = self._isolated(root, stub_systemd=True)
+            job = root / "work"
+            job.mkdir()
+            gate = root / "bin" / "reconcile"
+            gate.write_text(
+                '#!/bin/sh\ncase "$1" in\n'
+                '--is-plan|--is-die) exit 1;;\n'
+                '--gate) rmdir -- "$PWD" || exit 1; '
+                "echo 'OK 1 fixture | measured memory available';;\n"
+                'esac\n'
+            )
+            result = subprocess.run(
+                [str(wrapper), "--tag", "cwd-deleted", "--mem", "1", "--", "echo", "payload-started"],
+                cwd=job, capture_output=True, text=True, env=env, timeout=15,
+            )
+            self.assertEqual(result.returncode, 78, result.stderr)
+            self.assertIn("NOT RUN: working directory was deleted:", result.stderr)
+            self.assertNotIn("OT_RUN_START", result.stderr)
+            self.assertNotIn("payload-started", result.stdout)
+            self.assertEqual(list((root / "state").glob("res.*")), [])
+
     def test_usage(self):
         self.assertEqual(subprocess.run([T, "--", "true"], capture_output=True, env=ENV).returncode, 2)
 
