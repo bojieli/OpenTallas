@@ -2,3 +2,4 @@
 QC	slw_fw_v1__clf51c11d8__cl592e3d37	die ties the untied straps (105 straps; DIE-QC die-side ties) - COORD 12-08
 HEAD	hd_serdes	C-PG-DIE-TIE-HDSERDES-VSS: split VSS grid, die must tie it (re-proved on every counted die cut, die fails if it fails); 26 dead VDD pieces (0 pins, 0 signals, 0 open terminals, 0.82 um2). COORD ruling 12-08; record a41b4bf960 (and 3c080a4803, same grid)
 HEAD	hd_spn	ECO reroute of the 430 occupied die clock spots (HEAD-FIX reroute list), then SIGN-QC-HEAD stage-2 re-time (COORD ruling 12-09: counted signed with a mark, not a hold)
+KV	qkd_ectlk_q1	pending replacement: KV-PV rebuild bb77ad42f448 (built with bays at 2.0 um); the counted signed record stays until the replacement signs (COORD replacement rule); KV-PV to confirm the pairing

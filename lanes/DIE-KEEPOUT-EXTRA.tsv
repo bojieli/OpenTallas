@@ -29,7 +29,7 @@ HEAD	hd_spn_wshim_rx	die clock spots not reserved in the kit: 10 of 10 occupied 
 HEAD	hd_lep0N	die spot check pending (frame): the v4-spots record's check is not yet valid; not 'spot clean'; keep the old-stack / replacement mark until PLACE-HEAD and HEAD-FIX cross-check the 210 different-net markers (COORD 12-09)
 KV	kv3_hroot	built with die bays (die_bays.tsv PASS in the record, kit hroot-pad-review/stack13-bay-kit); bay halo not recorded: bays at 2.0 um possible (KV-AREA-HUB 12-09); re-check against die_bays_halo.tsv when a kit records it
 KV	qkd_ectlk_q0	bays at 2.0 um: built on the epyc7 q0 h15 direct-cfg arm (6 bays, no DIE_BAYS_MACRO_HALO_UM, KV-AREA-HUB 12-09); die obligation: rebuild with the 4.0 um halo
-KV	qkd_ectlk_q1	bay status unknown (kit swept): the record has no die_bays file and the kit directory is gone; not 'no bays' (COORD 12-09)
-KV	qkd_ectlk_q2	bay status unknown (kit swept): the record has no die_bays file and the kit directory is gone; not 'no bays' (COORD 12-09)
-KV	qkd_ectlk_q3	bay status unknown (kit swept): the record has no die_bays file and the kit directory is gone; not 'no bays' (COORD 12-09)
+KV	qkd_ectlk_q1	no bays (built before the bay generator existed): counted record 526342d08f generated 2026-10-31, generator on main 2026-12-08 03:00 PST (KV-AREA-HUB rule)
+KV	qkd_ectlk_q2	no bays (built before the bay generator existed): counted record fbdad447fa generated 2026-11-02, generator on main 2026-12-08 03:00 PST
+KV	qkd_ectlk_q3	no bays (built before the bay generator existed): counted record b298ae9b8e generated 2026-11-18 PST, generator on main 2026-12-08 03:00 PST
 KV	qkd_hr_core_tx	no die bays (rebuild with bays + 4.0 um halo in progress); the re-hardened record 930d8da8e0a2 (routed 23:51) was built without bays, its stage 2 stopped at TT setup -87.87 ps (gate -42) / hold -4.44 ps: not signed; the old signed record stays counted until the replacement signs (COORD 12-09)
