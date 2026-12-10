@@ -41,3 +41,9 @@ I opened the exact E13 floorplan, density, congestion and path overlay for `cbx_
 The actual checkpoint's approximate TT visual overlay places setup near the northwest and southwest edge strips, and hold across the two central macro seams. It loaded ten libraries for geometry. Its WNS clipped at zero and 50.665 ps minimum are overlay-only readings. The exact main flow loaded the native FF macro inventory, reduced sampled internal violations to zero with 36.76 ps reserve at the bounded GRT repair point, and wrote the finished checkpoint with all 690,408 PG terminals bound.
 
 Pass conditional for a detailed-route replay of this exact checkpoint after the same-kit full TT/FF GRT policy completes. Preserve the reviewed GRT solution and RC settings. Track the north central seam and bottom rows on the actual detail router and use extracted TT/FF only after viewing the final layout.
+
+## CBX94 setup-repaired GRT, 06:37 PST
+
+The full 15-library gate rejected using `3568b0f7b0e6` directly for timing closure. Its TT estimate was −83.67 ps. All 24 endpoints below −42 ps were from the east tile's `u_st.tap_d` family. Thirteen came from segment 1 run and ten from segment 2 run. The qualified GRT FF internal lower bound on that source was +36.76 ps.
+
+On an isolated copy, the bounded TT setup step improved WNS to +1.19 ps and TNS to 0.00, with fifteen added cells, zero detailed-placement overlaps, and 1.6 µm maximum displacement. The bound candidate is `29db54be4776e769570e16dbd09f0b372011b4f1aa4c234495c9a5512e950da5`. Its 690,438 PG terminals are bound. I opened its actual floorplan, density and paths from E13 `SIGN-QC-HEAD/cbx94-native-ff-grt-1210/setup_trial/verified/grt_review`. The macro channels remain open; the same small north-central and bottom-strip clusters deserve checking during detail route. Pass conditional for detailed-route replay if the independent same-Liberty stock TT and FF internal GRT checks on this exact bound database support it.
