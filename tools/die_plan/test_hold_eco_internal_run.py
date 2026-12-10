@@ -35,6 +35,32 @@ def test_kit_local_nomcap_libs_count_as_std_cells(tmp_path):
     assert std == allp[:4]
     assert any("INVBUF" in x for x in std) and "/work/macros/ot_phy_tt.lib" not in std
 
+def test_setup_insert_reuses_the_same_corner_native_clock_and_macro_libraries(tmp_path):
+    p = tmp_path / "corner.json"
+    receipt = {
+        "corner": "tt", "done": True, "rc": 0, "errors": [],
+        "ff_vclk_reference": "applied mode pin_flop_mean clock vclk latency_ps 213.901650"
+                             " samples 4790 missing 0 clocks 1 forwarded_excluded 16",
+    }
+    p.write_text(json.dumps(receipt))
+    frame = H.native_setup_vclk(p)
+    assert frame == ("vclk", "213.901650")
+    driver = H.custom_drv_tcl(H.SETUP_INSERT, frame)
+    assert "/out/libs.txt" in driver and "/out/libs_std.txt" not in driver
+    assert "S2S_NATIVE_TT_VCLK) [list {vclk} 213.901650]" in driver
+
+    for change in (
+        {"corner": "ff"},
+        {"errors": ["STA error"]},
+        {"ff_vclk_reference": "applied mode bound_ff clock vclk latency_ps 364.5"},
+        {"ff_vclk_reference": receipt["ff_vclk_reference"].replace("missing 0", "missing 1")},
+    ):
+        p.write_text(json.dumps({**receipt, **change}))
+        frame = H.native_setup_vclk(p)
+        assert frame is None
+        assert "/out/libs_std.txt" in H.custom_drv_tcl(H.SETUP_INSERT, frame)
+
+
 def test_session_patch_adds_the_dump_once_per_corner_and_refuses_a_foreign_session():
     s = "a\n" + H.MARK + "\nb\n"
     ff, tt = H.patch_session(s, "ff"), H.patch_session(s, "tt")

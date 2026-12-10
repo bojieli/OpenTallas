@@ -109,7 +109,15 @@ if {[file exists /in/6_final.spef] && [::s2s::env S2S_SPEF 1]} {
 }
 set s2s_vclk {}
 foreach c [all_clocks] { if {![llength [get_property $c sources]]} { lappend s2s_vclk $c } }
-if {[llength $s2s_vclk] == 1} {
+set native_tt_vclk [::s2s::env S2S_NATIVE_TT_VCLK ""]
+if {$native_tt_vclk ne ""} {
+  lassign $native_tt_vclk clock_name latency_ps
+  if {[llength $s2s_vclk] != 1 || [get_full_name [lindex $s2s_vclk 0]] ne $clock_name} {
+    error "S2S_VCLK_MISMATCH sign-off measured $clock_name, setup repair found $s2s_vclk"
+  }
+  set_clock_latency -source $latency_ps [lindex $s2s_vclk 0]
+  puts "OT_SETUPREP vclk latency $latency_ps ps (native TT reference $clock_name)"
+} elseif {[llength $s2s_vclk] == 1} {
   set din {}; set ckp {}
   foreach c [all_clocks] { foreach sr [get_property $c sources] { if {[llength [get_ports -quiet [get_full_name $sr]]]} { lappend ckp [get_full_name $sr] } } }
   foreach p [all_inputs] { if {[get_full_name $p] ni $ckp} { lappend din $p } }
@@ -162,7 +170,7 @@ set spread [expr {$gmax - $gmin}]
 puts "OT_SETUPREP frame gap min [format %.2f $gmin] median [format %.2f $offset] max [format %.2f $gmax] spread [format %.2f $spread] ps"
 # the session sees the placement parasitic estimate and the plain SDC; the sign-off sees the RCX extraction and its own uncertainty / vclk overlay.
 # A constant gap is calibrated away by the margin; a gap that differs end to end cannot be, so the step refuses (the caller restores nothing: no database written)
-if {$spread > [::s2s::env S2S_MAX_SPREAD 25.0]} { error "S2S_FRAME_UNRELIABLE gap spread [format %.1f $spread] ps over [llength $gaps] ends: the placement-estimate frame does not rank the ends like the sign-off" }
+if {$spread > [::s2s::env S2S_MAX_SPREAD 25.0]} { error "S2S_FRAME_UNRELIABLE gap spread [format %.1f $spread] ps over [llength $gaps] ends: the setup-repair frame does not rank the ends like the sign-off" }
 set target [::s2s::env S2S_TARGET_PS -37.0]
 set margin [::s2s::margin $target $offset]
 puts "OT_SETUPREP frame gap median [format %.2f $offset] ps over [llength $gaps] ends; session margin [format %.2f $margin] ps (sign-off target $target)"

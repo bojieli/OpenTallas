@@ -93,11 +93,43 @@ exit
 '''
 
 
-def custom_drv_tcl(name):
+SETUP_INSERT = "setup_repair_insert.tcl"
+
+
+def native_setup_vclk(path):
+    """The measured TT IO reference that produced the setup endpoint table."""
+    try:
+        corner = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    if (not isinstance(corner, dict) or corner.get("corner") != "tt" or corner.get("done") is not True
+            or corner.get("errors") or corner.get("rc", 0) != 0):
+        return None
+    reference = corner.get("ff_vclk_reference")
+    if not isinstance(reference, str):
+        return None
+    ref = re.fullmatch(
+        r"applied mode pin_flop_mean clock ([\w.-]+) latency_ps (-?\d+(?:\.\d+)?)"
+        r" samples ([1-9]\d*) missing 0 clocks 1(?: forwarded_excluded \d+)?",
+        reference,
+    )
+    if not ref or not math.isfinite(float(ref[2])):
+        return None
+    return ref[1], ref[2]
+
+
+def custom_drv_tcl(name, setup_frame=None):
     """the insert driver of a --insert-tcl run: the same session, /ins_tcl/NAME in place of the HB4 insert, no data-net check"""
     a, b = "source /out/netcheck.tcl\n", "source /ro/hold_eco_internal_insert.tcl\n"
     assert DRV.count(a) == 1 and DRV.count(b) == 1
-    return DRV.replace(a, "").replace(b, "set ::env(S2_SDC) /out/in.sdc\nsource /ins_tcl/%s\n" % name)
+    text = DRV.replace(a, "")
+    setup = "set ::env(S2_SDC) /out/in.sdc\n"
+    if setup_frame is not None:
+        clock, latency = setup_frame
+        # The ranked setup endpoints include paths through timed hard macros.
+        text = text.replace("/out/libs_std.txt", "/out/libs.txt")
+        setup += f"set ::env(S2S_NATIVE_TT_VCLK) [list {{{clock}}} {latency}]\n"
+    return text.replace(b, setup + f"source /ins_tcl/{name}\n")
 
 
 def drv_tcl(slot_radius_um=None):
@@ -641,8 +673,14 @@ def main(argv=None):
                     link_readonly(cand, out / "in" / "6_final.spef")
                     res["spef_for_insert"] = str(cand)
                     break
+        setup_frame = None
+        if custom is not None and custom.name == SETUP_INSERT and a.insert_corner == "tt":
+            setup_frame = native_setup_vclk(so1 / "tt" / "corner.json")
+            if setup_frame is not None:
+                res["setup_vclk"] = {"clock": setup_frame[0], "latency_ps": float(setup_frame[1])}
         shutil.copy(out / "plan.tsv", out / "ins" / "plan.tsv")
-        (out / "ins" / "drv.tcl").write_text(custom_drv_tcl(custom.name) if custom is not None else drv_tcl(a.slot_radius_um))
+        driver = custom_drv_tcl(custom.name, setup_frame) if custom is not None else drv_tcl(a.slot_radius_um)
+        (out / "ins" / "drv.tcl").write_text(driver)
         if custom is not None:
             sdc = base / (routed.stem + ".sdc")
             shutil.copy(sdc if sdc.is_file() else kit / "constraint.sdc", out / "ins" / "in.sdc")
