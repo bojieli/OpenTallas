@@ -39,6 +39,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ON = os.environ.get('OT_KV_BOOT_AGES', '0') == '1'
+WIDE = os.environ.get('OT_KV_BOOT_WIDE', '0') == '1'      # P2/P3 (TOKEN 12-09): D_RL and pair FIRST_INPUT_AGE 9 bit (needs OT_KV_BOOT_AGES=1)
 FLOOR = os.environ.get('OT_KV_PVFIN_FLOOR', '0') == '1'     # KV-FLOOR1: pair END FLOOR control (see module doc)
 D = 'rtl/qwen_sys/kv_bootage_20261019/'
 SUCC = dict(
@@ -49,11 +50,18 @@ SUCC = dict(
     vport=(D + 'qkd_pv16_vport_b.sv', 'qkd_pv16_vport_b'),
     pv_ctl=('rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tb.sv', 'ot_qwen_tp8_pv_wide_ctl_tb'),
     pv_ctl_floor=('rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbf.sv', 'ot_qwen_tp8_pv_wide_ctl_tbf'))
+if WIDE:
+    SUCC = dict(SUCC, diecfg=(D + 'qkd_kv_die_cfg_aw.sv', 'qkd_kv_die_cfg_aw'), attn_cal=(D + 'qkd_attn_cal_gen_bw.sv', 'qkd_attn_cal_gen_bw'),
+                pv_ctl_floor=('rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbfw.sv', 'ot_qwen_tp8_pv_wide_ctl_tbfw'))
 # hardware bounds (RTL parameters of the successors: delay-line depth / register range)
 # DIE-KV-12 (COORD 10-28 08:49, accepted with conditions): VPORT_RT bound 63 -> 95.  The local-form re-tree cannot bring the
 # vport<->slg round trip to <=63 (bound RT 66-74, floor 61-67 at the minimum CA latency), so the slot line is deeper
 # (SLM = DQ + RT + 1 = 111 <= 255); lockstep tb_kvba_vport incl. phase D (K/V flag) PASS at RB 95, mutants 1-8 caught.
-BOUNDS = dict(PV_LEAD=63, F_DLY=127, D_QK=255, D_RL=255, VPORT_RT=95, VPORT_DQ=15, PV_FIRST_INPUT_AGE=255)
+# VPORT_RT WIDE (TOKEN 12-09, KV-AREA/COORD P1): OT_KV_VPORT_RT=<n> raises the vport RT bound 95 -> n (n <= 239: SLM = DQ + RT + 1 <= 255 with DQ 15; 159 = the planned value, delay line 64 stages deeper per vport; no die-cfg word or image change: the RT field is already 8 bit).  Default off: every text unchanged.
+VPORT_RT_BOUND = int(os.environ.get('OT_KV_VPORT_RT', '95'))
+assert 95 <= VPORT_RT_BOUND <= 239, 'OT_KV_VPORT_RT must be 95..239 (SLM = DQ + RT + 1 <= 255)'
+BOUNDS = dict(PV_LEAD=63, F_DLY=127, D_QK=255, D_RL=511 if WIDE else 255, VPORT_RT=VPORT_RT_BOUND, VPORT_DQ=15,
+              PV_FIRST_INPUT_AGE=511 if WIDE else 255)
 MIN = dict(PV_LEAD=0, F_DLY=1, D_QK=0, D_RL=0, VPORT_RT=1, VPORT_DQ=0, PV_FIRST_INPUT_AGE=1)
 NAGE = 19
 # kv_static_params.schedule_check ids the boot image check replaces (hard tile value comparisons)
@@ -71,6 +79,8 @@ def vport_index(inst):
 
 def boot_ages_join(graph, root=ROOT, cfg='diecfg'):
     """swap the age consumers to their boot-age successors and bind their cfg ports to the die cfg (see module doc)"""
+    if WIDE and not FLOOR:
+        raise ValueError('OT_KV_BOOT_WIDE=1 needs OT_KV_PVFIN_FLOOR=1 (the wide pair control is the END FLOOR tbfw)')
     import kv_static as K
     import kv_static_boot_join as B
     import kv_static_kvjf_join as F
@@ -116,10 +126,10 @@ def boot_ages_join(graph, root=ROOT, cfg='diecfg'):
     bind(r, 'cfg_f_dly', [ep(cfg, 'age_attn', 8, 8)])
     bind(f, 'cfg_f_dly', [ep(cfg, 'age_attn', 8, 8)])
     # items are MSB first (the tile text concatenates them in order): cfg_cal = {F_DLY, D_RL, D_QK}
-    bind(g, 'cfg_cal', [ep(cfg, 'age_attn', 8, 8), ep(cfg, 'age_attn', 24, 8), ep(cfg, 'age_attn', 16, 8)])
+    bind(g, 'cfg_cal', [ep(cfg, 'age_attn', 8, 8), ep(cfg, 'age_attn', 24, 9 if WIDE else 8), ep(cfg, 'age_attn', 16, 8)])
     for n in vps:
         bind(ins[n], 'cfg_age', [ep(cfg, 'age_vport', 16 * vport_index(n), 16)])
-    joins = [dict(consumer=f'pvw_ctl:{p}.cfg_fia', producer=f'{cfg}.age_pv', lo=8 * p, width=8,
+    joins = [dict(consumer=f'pvw_ctl:{p}.cfg_fia', producer=f'{cfg}.age_pv', lo=(9 if WIDE else 8) * p, width=9 if WIDE else 8,
                   note='KV-BOOTAGE: the pair control (ot_qwen_tp8_pv_wide_ctl_tb) sits inside the kv_die pvw cluster '
                        '(qkd_pvw_die_t, pv_trunk_gen.py): its cfg_fia is a die join')
              for p in (0, 1)]
@@ -130,23 +140,27 @@ def boot_ages_join(graph, root=ROOT, cfg='diecfg'):
     return bound
 
 
+def pvw_wide_tag():
+    return 'w' if WIDE else ''
+
+
 def pvw_file(src, floor=None):
     """the boot-age variant of a generated PV pair cluster file (qkd_pvw_die_t*.sv -> *_ba.sv, module qkd_pvw_die_tb;
     KV-FLOOR1 floor: *_bf.sv, module qkd_pvw_die_tbf)"""
-    return str(src)[:-3] + ('_bf.sv' if (FLOOR if floor is None else floor) else '_ba.sv')
+    return str(src)[:-3] + ('_bf' + pvw_wide_tag() + '.sv' if (FLOOR if floor is None else floor) else '_ba.sv')
 
 
 def pvw_module(floor=None):
-    return 'qkd_pvw_die_tbf' if (FLOOR if floor is None else floor) else 'qkd_pvw_die_tb'
+    return ('qkd_pvw_die_tbf' + pvw_wide_tag()) if (FLOOR if floor is None else floor) else 'qkd_pvw_die_tb'
 
 
 def pvw_variant_floor(text, src='qkd_pvw_die_t'):
     """KV-FLOOR1 10-20: pvw_variant + the pair END FLOOR control: module qkd_pvw_die_tbf, ctl_tb -> ctl_tbf (END_FLOOR=1,
     same ports; both pairs end FEED / publish out_age on pair 0's issue count).  Everything else = pvw_variant byte for byte."""
     t = pvw_variant(text, src)
-    reps = [('module qkd_pvw_die_tb #(', 'module qkd_pvw_die_tbf #('),
+    reps = [('module qkd_pvw_die_tb #(', 'module qkd_pvw_die_tbf' + pvw_wide_tag() + ' #('),
             (' ot_qwen_tp8_pv_wide_ctl_tb #(.FIRST_INPUT_AGE(FIRST_INPUT_AGE),',
-             ' ot_qwen_tp8_pv_wide_ctl_tbf #(.FIRST_INPUT_AGE(FIRST_INPUT_AGE),.END_FLOOR(1),'),
+             ' ot_qwen_tp8_pv_wide_ctl_tbf' + pvw_wide_tag() + ' #(.FIRST_INPUT_AGE(FIRST_INPUT_AGE),.END_FLOOR(1),'),
             ('(boot-programmable pair FIRST_INPUT_AGE); do not edit.\n',
              '(boot-programmable pair FIRST_INPUT_AGE) + KV-FLOOR1 pair END FLOOR (--floor); do not edit.\n')]
     for a, b in reps:
@@ -162,11 +176,11 @@ def pvw_variant(text, src='qkd_pvw_die_t'):
     with cfg_fia; FIRST_INPUT_AGE becomes the bound.  Everything else (stations, columns, trunks) byte-identical."""
     reps = [(f'module {src} #(', 'module qkd_pvw_die_tb #('),
             (' parameter integer FIRST_INPUT_AGE=20,', f' parameter integer FIRST_INPUT_AGE={BOUNDS["PV_FIRST_INPUT_AGE"]},'),
-            (' input wire rst_n,start,', ' input wire[15:0] cfg_age,  // KV-BOOTAGE: boot-loaded pair FIRST_INPUT_AGE {pair 1, pair 0}\n'
+            (' input wire rst_n,start,', ' input wire[%d:0] cfg_age,  // KV-BOOTAGE: boot-loaded pair FIRST_INPUT_AGE {pair 1, pair 0}\n' % (17 if WIDE else 15) +
                                          ' input wire rst_n,start,'),
             (' ot_qwen_tp8_pv_wide_ctl_t #(.FIRST_INPUT_AGE(FIRST_INPUT_AGE),',
              ' ot_qwen_tp8_pv_wide_ctl_tb #(.FIRST_INPUT_AGE(FIRST_INPUT_AGE),'),
-            ('  .clk(col_clk[32]),.rst_n(rst_n),', '  .clk(col_clk[32]),.rst_n(rst_n),.cfg_fia(cfg_age[8*PAIR+:8]),')]
+            ('  .clk(col_clk[32]),.rst_n(rst_n),', '  .clk(col_clk[32]),.rst_n(rst_n),.cfg_fia(cfg_age[%d*PAIR+:%d]),' % ((9, 9) if WIDE else (8, 8)))]
     for a, b in reps:
         if text.count(a) != 1:
             raise ValueError(f'kv_bootage.pvw_variant: anchor {a!r} found {text.count(a)} times')
@@ -200,7 +214,7 @@ def words_of(ages):
     for k, v in vals:
         if v is None or not MIN[k] <= v <= BOUNDS[k]:
             raise ValueError(f'kv_bootage: {k} = {v} outside [{MIN[k]}, {BOUNDS[k]}]')
-    w = [a['PV_LEAD'] | (a['F_DLY'] << 8) | (a['D_QK'] << 16) | (a['D_RL'] << 24)]
+    w = [a['PV_LEAD'] | (a['F_DLY'] << 8) | (a['D_QK'] << 16) | (a['D_RL'] << 24)]   # WIDE: D_RL bit 8 = word bit 32
     w += [ages['pv'][str(p)] for p in (0, 1)]
     w += [ages['vport'][i]['RT'] | (ages['vport'][i]['DQ'] << 8) for i in sorted(ages['vport'], key=vport_index)]
     if len(w) != NAGE:

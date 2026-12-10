@@ -51,6 +51,14 @@ if FLOOR:
     SOURCES.update({FRAME: '3edcf1637c22361c7c96d31ba3eed8d7c491b87907620ec42fe743e587f4d98f',
                     CTL: '4cde7a0dad952d890f14f789b058b34399bd2b3d473788fb2e63978e8fd39a02'})
     CTL_MASTER = 'ot_qwen_tp8_pv_wide_ctl_tbf'
+    if __import__('os').environ.get('OT_KV_BOOT_WIDE') == '1':
+        SOURCES.pop(FRAME)
+        SOURCES.pop(CTL)
+        FRAME = 'rtl/qwen_sys/split_20261014/qkd_pvw_die_t_bfw.sv'
+        CTL = 'rtl/hdc/nearhbm/ot_qwen_tp8_pv_wide_ctl_tbfw.sv'
+        SOURCES.update({FRAME: 'f5cc5ad5b83058dd00970382df7e8b5e4f592843c36a928fa9e5a8be7bff993b',
+                        CTL: '704bc1f6b34da08d17ec014426897b2c7128ffb6f36ad4557b5ea0bc0adc6bb3'})
+        CTL_MASTER = 'ot_qwen_tp8_pv_wide_ctl_tbfw'
 PARENT = re.compile(r'^(pvw_[01])__(?:g_ok_)?(u_\w+)$')
 CLASSES = [
     (re.compile(r'^pvw_[01]__(?:g_ok_)?u_CP\w+_r\d+$'), 'branch_subset_cargo_CP'),

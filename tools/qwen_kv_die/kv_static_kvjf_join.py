@@ -36,6 +36,7 @@ Never a die netlist; status stays INCOMPLETE_TEMPLATE_NOT_EMITTABLE.
 """
 import argparse
 import json
+import os
 from pathlib import Path
 
 import kv_static as K
@@ -184,8 +185,10 @@ def die_cfg_image(ectl_a, ectl_b, ectl_c, dly, capability, ages=None):
         raise ValueError('32 ECTL groups required')
     if any(not 0 <= v < 32 for v in (*ectl_a, *ectl_b, *ectl_c)) or any(not 0 <= v < 256 for v in dly):
         raise ValueError('field out of range')
-    if ages is not None and (len(ages) != 19 or any(not 0 <= v < (1 << 32) for v in ages)):
-        raise ValueError('ages: 19 words of <= 32 bits (kv_bootage.words_of)')
+    attn_bits = 33 if os.environ.get('OT_KV_BOOT_WIDE') == '1' else 32
+    if ages is not None and (len(ages) != 19 or not 0 <= ages[0] < (1 << attn_bits)
+                              or any(not 0 <= v < (1 << 32) for v in ages[1:])):
+        raise ValueError(f'ages: 19 words, attention word <= {attn_bits} bits, other words <= 32 bits')
     words = [a | (b << 5) | (c << 10) for a, b, c in zip(ectl_a, ectl_b, ectl_c)] + list(dly) + [capability] + \
         list(ages or []) + [DIE_CFG_SEAL]
     if len(words) > 256:

@@ -185,6 +185,9 @@ def test_bound_pair_ctl_master_and_floor(tmp_path):
     v.write_text('module d;\n ot_qwen_tp8_pv_wide_ctl_tbf #(.FIRST_INPUT_AGE(127),.END_FLOOR(1)) pvw_0__u_ctl (.clk(c));\nendmodule\n')
     b = KSP.bound_ages(v)
     assert b['pv_ctl_master'] == 'ot_qwen_tp8_pv_wide_ctl_tbf' and b['pv_ctl_floor'] is True and b['pv_ctl_age'] == 127
+    v.write_text('ot_qwen_tp8_pv_wide_ctl_tbfw #(.FIRST_INPUT_AGE(511), .END_FLOOR(1)) pvw_0__u_ctl ();')
+    b = KSP.bound_ages(v)
+    assert b['pv_ctl_master'] == 'ot_qwen_tp8_pv_wide_ctl_tbfw' and b['pv_ctl_floor'] is True and b['pv_ctl_age'] == 511
     v.write_text('module d;\n ot_qwen_tp8_pv_wide_ctl_tb #(.FIRST_INPUT_AGE(127)) pvw_0__u_ctl (.clk(c));\nendmodule\n')
     b = KSP.bound_ages(v)
     assert b['pv_ctl_master'] == 'ot_qwen_tp8_pv_wide_ctl_tb' and b['pv_ctl_floor'] is False and b['pv_ctl_age'] == 127

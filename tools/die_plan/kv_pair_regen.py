@@ -207,10 +207,14 @@ GIT_FACE = 'git show "$NC32:rtl/qwen_sys/static_kv_die_20261017/qkd_kv_ctl_nc32_
 HERE_LINE = 'H=$(cd "$(dirname "$0")" && pwd); R=$(cd "$H/../../.." && pwd); cd "$R"'
 
 
-def local_token_gate(text, home, root, face):
+def local_token_gate(text, home, root, face, wide=False):
     """the committed token gate with its two location-bound lines replaced (the committed evidence file is not edited): the
     nc32 controller face comes from the recipe's pinned copy instead of `git show` (a gate tree is not a git checkout)"""
-    for a, b in ((GIT_FACE, f'cp "{face}" "$G/src/nc32_face.sv"'), (HERE_LINE, f'H="{home}"; R="{root}"; cd "$R"')):
+    replacements = [(GIT_FACE, f'cp "{face}" "$G/src/nc32_face.sv"'), (HERE_LINE, f'H="{home}"; R="{root}"; cd "$R"')]
+    if wide:
+        replacements.append(('"$R/$A/tb_boot_age_miter.sv"',
+                             '"$R/$A/tb_boot_age_miter_wide.sv" "$R/$D/qkd_kv_ctl_c32_dcfg_wide.sv"'))
+    for a, b in replacements:
         if text.count(a) != 1:
             raise Refuse(f"token_gate.sh: expected exactly one line {a[:40]!r}")
         text = text.replace(a, b)
@@ -247,7 +251,7 @@ def verify(img, out, tools, recipe):
         raise Refuse(f"nc32 face {face['path']} differs from the recipe's sha256")
     script = out / "token_gate_local.sh"
     script.write_text(local_token_gate((tools / recipe["token_gate"]).read_text(), (tools / recipe["token_gate"]).parent, tools,
-                                       face["path"]))
+                                       face["path"], wide=recipe["env"].get("OT_KV_BOOT_WIDE") == "1"))
     log = out / "token_gate.log"
     with open(log, "w") as f:
         rc = subprocess.run(["bash", str(script), str(img), str(gate)], cwd=str(tools),

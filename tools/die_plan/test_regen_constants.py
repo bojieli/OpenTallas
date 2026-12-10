@@ -375,3 +375,17 @@ def test_host_record_round_trip_sets_txdp_k1(tmp_path):
     errs = [r["formula"] for r in bad["constants"].values() if r["status"] == "ERROR"]
     assert any("HOST record out bundle lands unequal [85, 86]" in e for e in errs), errs
     assert "D2D_TXDP_K" not in bad["constants"] or bad["constants"]["D2D_TXDP_K"]["status"] != "OK"
+
+
+def test_vport_rt_max_wide_flag(monkeypatch):
+    """P1 (TOKEN 12-09): the regen RT capacity follows OT_KV_VPORT_RT (159), default 95"""
+    import importlib.util
+    def fresh():
+        spec = importlib.util.spec_from_file_location('rc_probe', RC.__file__)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+    monkeypatch.setenv('OT_KV_VPORT_RT', '159')
+    assert fresh().VPORT_RT_MAX == 159
+    monkeypatch.delenv('OT_KV_VPORT_RT', raising=False)
+    assert fresh().VPORT_RT_MAX == 95

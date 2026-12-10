@@ -59,7 +59,7 @@ module qkd_pv16_vport_b #(parameter integer MUT = 0, DQ = 15, RT = 63) (
     always @(posedge ck) begin
         dq_q <= (MUT == 7) ? 8'd0 : c_dq;
         sl_q <= c_dq + c_rt + ((MUT == 6) ? 8'd2 : 8'd1);
-        age_bad <= (MUT == 8) ? 1'b0 : (c_rt < 8'd1 || c_rt > 8'(RT) || c_dq > 8'(DQ));
+        age_bad <= (MUT == 8) ? 1'b0 : (c_rt < 8'd1 || c_rt > 8'((MUT == 10) ? 95 : RT) || c_dq > 8'(DQ));
     end
     // ---- request: pin register, dq-edge wait, demux onto the group's V get face (output register) ----
     reg pr_v_q; reg [13:0] pr_t_q;
