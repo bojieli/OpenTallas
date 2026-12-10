@@ -1,0 +1,135 @@
+{
+  "odb": "/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/cbx899h-exact-pin-scan-1210/pg_rebind/6_final.odb",
+  "image": "openroad/orfs:asap7lock",
+  "scope": "net/net (signal and supply), every layer, database geometry",
+  "die_pads_mode": "report",
+  "odb_sha256": "ec3bf2e24f9fe7193ab1fbaec1a472ed9f5cd05b2bf3454f7435013086a385f0",
+  "tool_sha256": "208cfca38205b6f1cbc647f0ffc119f4f1db51106085dd8ed4253747d9f94519",
+  "tool": "/srv/opentallas-scratch2/claude/rt/2bb2b99f7e38/tools/die_plan/odb_short_scan.py",
+  "log": "/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/cbx899h-exact-pin-scan-1210/pg_rebind/short_scan/scan.log",
+  "report_file": "/srv/opentallas-scratch2/claude/SIGN-QC-HEAD/cbx899h-exact-pin-scan-1210/pg_rebind/short_scan/short_scan.json",
+  "wall_s": 1260.8,
+  "die_pads_mark": "DIE-PAD-HITS pg 26 tap 0 (kit without die-spot reservation: not failed)",
+  "schema": "opentallas.signoff_short_scan.v1",
+  "verdict": "PASS",
+  "shorts": 0,
+  "block_pin_shapes": 4477,
+  "die_um": [
+    1235.52,
+    2566.08
+  ],
+  "short_pairs": 0,
+  "shapes": 130579172,
+  "nets_wired": 185117,
+  "fixed_wired": 0,
+  "layers": [
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "RVTN",
+    "RVTP",
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7"
+  ],
+  "macro_pin_landing": {
+    "rule": 2,
+    "checked": 0,
+    "open_on_suspect": 0,
+    "first": [],
+    "macro_masters": 2,
+    "suspect_masters": 0,
+    "macro_connections": 8794
+  },
+  "die_pads": {
+    "pg_pads": 136413,
+    "tap_pads": 134,
+    "shapes_checked": 1266,
+    "pg_hits": 26,
+    "tap_hits": 0,
+    "own_net_excluded": 0,
+    "first": [
+      {
+        "layer": "M8",
+        "net": "_12243_",
+        "pad": "pg"
+      },
+      {
+        "layer": "M8",
+        "net": "net843",
+        "pad": "pg"
+      },
+      {
+        "layer": "M8",
+        "net": "u_bound.u_u_fab_u_x_2_0.u_st.t_q\\[202\\]",
+        "pad": "pg"
+      },
+      {
+        "layer": "M8",
+        "net": "u_bound.u_u_fab_u_x_2_1.u_st.b_q\\[148\\]",
+        "pad": "pg"
+      },
+      {
+        "layer": "M8",
+        "net": "u_bound.u_u_fab_u_x_2_1.u_st.b_q\\[191\\]",
+        "pad": "pg"
+      },
+      {
+        "layer": "M8",
+        "net": "u_bound.u_u_fab_u_x_2_1.u_st.b_q\\[191\\]",
+        "pad": "pg"
+      },
+      {
+        "layer": "M8",
+        "net": "u_bound.u_u_fab_u_x_2_1.u_st.b_q\\[215\\]",
+        "pad": "pg"
+      },
+      {
+        "layer": "M8",
+        "net": "u_bound.u_u_fab_u_x_2_1.u_st.b_q\\[263\\]",
+        "pad": "pg"
+      },
+      {
+        "layer": "M8",
+        "net": "u_bound.u_u_fab_u_x_3_0.u_st.t_q\\[281\\]",
+        "pad": "pg"
+      },
+      {
+        "layer": "M8",
+        "net": "u_bound.u_u_fab_u_x_3_0.u_st.t_q\\[321\\]",
+        "pad": "pg"
+      }
+    ]
+  },
+  "tech_top": 9,
+  "spacing_table": {
+    "M4": 24,
+    "M5": 24
+  },
+  "wire_layers": {
+    "M1": 185105,
+    "M2": 185105,
+    "M3": 181116,
+    "M4": 56812,
+    "M5": 29010,
+    "M6": 7037,
+    "M7": 4970,
+    "M8": 381
+  },
+  "pin_layers": [
+    "M4",
+    "M5",
+    "M6",
+    "M7"
+  ],
+  "first": []
+}
