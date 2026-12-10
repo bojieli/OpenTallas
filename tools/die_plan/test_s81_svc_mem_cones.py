@@ -109,7 +109,18 @@ def test_plan_rows_follow_the_steps():
     assert len(raw['partition_types']['t']['contents']) == 3
 
 
-def test_apply_kit_struct_path_lists_only_the_applied_children(tmp_path):
+@pytest.fixture
+def struct_macro_views():
+    """The real macro views these two apply-kit paths resolve dynamically."""
+    lefs = (
+        'physical/asap7_memory_macros_v2/ot_sram_1r1w_160x265_m1_r0c0/ot_sram_1r1w_160x265_m1_r0c0.lef',
+        'physical/asap7_memory_macros_v2/ot_sram_1r1w_256x256_m1_r0c0/ot_sram_1r1w_256x256_m1_r0c0.lef',
+    )
+    for lef in lefs:
+        assert (MC.ROOT / lef).is_file(), f'missing struct closure test view {lef}'
+
+
+def test_apply_kit_struct_path_lists_only_the_applied_children(tmp_path, struct_macro_views):
     bm = 's81p_svc_lo_dsdv_svc_rs__t3_bound'
     b = tmp_path / (bm + '.sv')
     b.write_text(bound_text(name=bm))
@@ -192,7 +203,7 @@ def test_macroghost_flags_rows_the_bound_cannot_have(tmp_path):
     assert 'MACROGHOST' in PG.CLASSES
 
 
-def test_apply_kit_struct_retypes_tr_cores_of_the_plan_type(tmp_path, monkeypatch):
+def test_apply_kit_struct_retypes_tr_cores_of_the_plan_type(tmp_path, monkeypatch, struct_macro_views):
     import s81_svc_hi4_att_fit as R9
     bm = 's81p_svc_lo_dsdv_svc_rs__t3_bound'
     b = tmp_path / (bm + '.sv')
