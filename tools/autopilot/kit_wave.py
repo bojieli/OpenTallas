@@ -23149,14 +23149,17 @@ def visual_queue_publish(cfg, st):
                 # WAIT-VISUAL only because a hold_items pattern (die-wide '*' or the item) keeps enqueue_pass from re-judging it.
                 # Nothing is left to review: off the queue (the row and its hold are unchanged; it routes when the hold lifts)
                 continue
-        if (rec.get("status") == "ENQUEUED" and rec.get("q_status") not in ("FAIL", "CANCELLED")
+        if (rec.get("status") == "ENQUEUED" and rec.get("q_status") not in ("FAIL", "CANCELLED", "WITHDRAWN")
                 and visual_signoff_gated(cfg, rec) and visual_signoff_state(cfg, rec)[0] == "none"):
             # OWNER 11-13 (signoff mode): a routed build still needs its verdict before it counts -- same queue, state
             # WAIT-VISUAL-SIGNOFF (the place renders are kept in the kit)
             h = VISUAL_SIGNOFF + ": routed, verdict needed before SIGNED counts"
         elif rec.get("status") == "ROUTE-HELD" and h.startswith("WAIT-VISUAL"):
             pass
-        elif rec.get("status") == "ENQUEUED" and rec.get("visual_pending") and rec.get("q_status") not in ("FAIL", "CANCELLED", "SIGNED", "ROUTED"):
+        elif (rec.get("status") == "ENQUEUED" and rec.get("visual_pending")
+              and rec.get("q_status") not in ("FAIL", "CANCELLED", "WITHDRAWN", "SIGNED", "ROUTED")):
+            if exact_kit_visual_verdict(rec, viewed_only=True) is not None:
+                continue
             h = "WAIT-VISUAL-ADVISORY: routed anyway, verdict pending"       # FLEET-WATCH-R5 11-21: the GEOM queue stays as an advisory list
         else:
             continue
