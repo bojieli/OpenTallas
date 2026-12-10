@@ -33,3 +33,5 @@
   [filed under] COORD: S81-INT-R3 stood down (chain S81-INT-R3 > COORD)
 - 2026-12-08 04:12 PST DONE [S81-INT-R3] ot-run oth-ubuntu-2846401-1796730077 on loved-redfish: rc=0 after 1873 s, ended 12:12:24, log /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_postbind_1203103800/_serdes_scoped/pmagap_t14/otrun.log, cmd: --mem 48 --threads 4 --hosts epyc7 --dir /srv/opentallas-scratch2/claude/S81-INT-R3/formG/source_s81_formG2g_nonsvc_1203_postbind_1203103800
   [filed under] COORD: S81-INT-R3 stood down (chain S81-INT-R3 > COORD)
+- 2026-12-10 04:48 PST DONE [S81-SERDES] ot-run oth-ubuntu-3721283-1796906300 on mighty-parakeet: rc=0 after 589 s, ended 12:48:02, log /srv/opentallas-scratch2/claude/S81-SERDES-1207/eco-db-net-selection-gate-1210/stock-gate.log, cmd: --mem 18 --threads 6 --hosts epyc13 --dir /srv/opentallas-scratch2/claude/S81-SERDES-1207/eco-db-net-selection-gate-1210 -- bash /srv/openta
+  [filed under] COORD: S81-SERDES stood down (chain S81-SERDES > COORD)
