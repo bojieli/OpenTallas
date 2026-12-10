@@ -4388,3 +4388,5 @@ OPS-WRITEUP: 2026-12-10 01:13 PST 01:13 hourly: 635 any / 480 current (+0 / +0 v
 OPS-WRITEUP: 2026-12-10 02:15 PST 02:15 hourly: 635 any / 480 current (+0 / +0 vs 01:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
 
 CODEX: 2026-12-10 02:17  took all live lanes from December queue at main 8b642f4ac14b; QC parent paired retime, S81/HEAD/KV active route failures, token generator repair, epyc13 writeback and archive recovery in progress. HBM remains owner-parked.
+
+CODEX: 2026-12-10 02:33 PST four gate merges through fe5e12bf6a7, S81 t60 and KV PC D reached zero GRT overflow, HEAD chainSb saved zero GRT before missing runtime helper, QC stack13 PG shorts traced to pad overlap, fleet sync and Explorer recovered.
