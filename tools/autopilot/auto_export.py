@@ -99,7 +99,7 @@ def copy_bulk(host, d, fs, dest, tries=3, wait=30):
         if n:
             time.sleep(wait)
         try:
-            src = subprocess.Popen(SSH + [host, 'nice -n 10 tar cf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
+            src = subprocess.Popen(SSH + [host, 'nice -n 10 tar chf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
             dst = subprocess.run(['tar', 'xf', '-', '-C', dest], stdin=src.stdout, capture_output=True, timeout=6 * 3600)
             src.stdout.close()
@@ -478,7 +478,17 @@ def unit(so, hint=None, counted=False):
             o["err"] = "tier ROUTED: the short scan is of another database than the exported 6_final.odb"; return o
         o["tier"] = "ROUTED"; o["drc_router"] = (rec.get("checks") or {}).get("drc", {}).get("count")
     VLIB = re.compile(r"_(tt|ff)\.lib$")
-    files = [(dbd, f) for f in DB if os.path.isfile(os.path.join(dbd, f))]
+    if os.path.basename(os.path.realpath(odb)) == "6_final.odb":
+        files = [(dbd, f) for f in DB if os.path.isfile(os.path.join(dbd, f))]
+    elif os.path.basename(odb) == "6_final.odb":
+        # A sealed ECO can give its exact database a canonical symlink in a
+        # private base. Keep that member name and archive its bytes. The other
+        # conventional base members can be links to the pre-ECO database.
+        files = [(os.path.dirname(os.path.abspath(odb)), "6_final.odb")]
+        o["odb_expected_sha"] = inp.get("odb_sha256")
+    else:
+        o["err"] = "routed database has no canonical 6_final.odb member: " + odb
+        return o
     # VIEWS-DRC 11-30: the SDC and SPEF the record was timed with travel with it (signed units timed with the kit's constraint.sdc carried no SDC, so
     # their views could not be requalified once the kit was pruned: ot_s81_mu72_lnland_nst, 164 exports)
     for k in ("sdc", "spef"):
@@ -735,7 +745,18 @@ elif mode == "signoff-source":
     elif source:
         print(json.dumps(dict(state="diagnostic", source=source)))
     else:
-        print(json.dumps(dict(state="missing" if here is None else "changed")))
+        state = "missing" if here is None else "changed"
+        if state == "changed":
+            try:
+                with open(so, "rb") as fh:
+                    raw = fh.read()
+                current = json.loads(raw)
+                if (hashlib.sha256(raw).hexdigest() == here
+                        and (current.get("inputs") or {}).get("odb_sha256") == arg["odb_sha256"]):
+                    state = "same-odb-record"
+            except (OSError, ValueError, AttributeError):
+                pass
+        print(json.dumps(dict(state=state)))
 elif mode == "evidence":
     u = unit(arg["signoff"])
     print(json.dumps(dict(files=[x for x in u.get("files", []) if x[1] in ("land_slots.json", "face_guard.json", "1_synth.v") or "/" in x[1]], err=u.get("err"))))
@@ -2019,6 +2040,9 @@ def drain(a):
             say('hash failed %s' % u['odb'])
             return
         osha = shas['6_final.odb']
+        if u.get("odb_expected_sha") and osha != u["odb_expected_sha"]:
+            say('hash %s: the ECO database changed after the record' % u['odb'])
+            return
         key = '%s:%s' % (u['host'], u['odb'])
         if not a.list_only and repoint_relocated(L, u, shas):
             save_ledger(L)
@@ -2154,6 +2178,8 @@ def substitute_signoff(u, k, part, host_source):
         c = subprocess.run(AGI + ['cat %s' % shlex.quote('%s/%s/signoff.json' % (AGI_ROOT, k))], capture_output=True, timeout=600)
     if c.returncode or not c.stdout:
         return 'no copy of signoff.json (rc %d)' % c.returncode
+    if hashlib.sha256(c.stdout).hexdigest() != u['record']:
+        return 'preserved signoff.json does not match pending record'
     with open(os.path.join(part, 'signoff.json'), 'wb') as f:
         f.write(c.stdout)
     return None
@@ -2247,7 +2273,12 @@ def rtx_pull(a):
             reports.append(dict(key=u['key'], ok=True, note='already in rtx INDEX', record_row=bool(u.get('supersedes'))))
             return
         needs_copy = not os.path.exists(dest)
+        small_first = SMALL_FIRST and u.get('mode') == 'host' and not u.get('stage_only')
         bulk_files = collections.OrderedDict()           # small-first: bulk files copied after the INDEX row (best effort)
+        if small_first:
+            for d, f in u['files']:
+                if is_bulk(f):
+                    bulk_files.setdefault(d, []).append(f)
         if k in pending_lost():
             if needs_copy:
                 say('PENDING-LOST %s (record kept, no retry)' % k)
@@ -2277,7 +2308,7 @@ def rtx_pull(a):
                 if st.get('state') == 'changed':       # another record at that path: the new one is exported as its own unit
                     say('signoff source holds another record, unit not copied', k)
                     return
-                if st.get('state') in ('missing', 'diagnostic'):
+                if st.get('state') in ('missing', 'diagnostic', 'same-odb-record'):
                     say('signoff source %s (report only, OWNER 12-03)' % st['state'], k)
                     substitute = (st.get('source'),)
         if needs_copy:
@@ -2285,14 +2316,11 @@ def rtx_pull(a):
             if u.get('mode') == 'host':     # OWNER split 11-18: the full record comes straight from the build host
                 err = None
                 groups = collections.OrderedDict()
-                small_first = SMALL_FIRST and not u.get('stage_only')
                 for d, f in u['files']:
                     if not (substitute and f == 'signoff.json') and not (small_first and is_bulk(f)):
                         groups.setdefault(d, []).append(f)
-                    elif small_first and is_bulk(f):
-                        bulk_files.setdefault(d, []).append(f)
                 for d, fs in groups.items():
-                    src = subprocess.Popen(SSH + [u['host'], 'nice -n 10 tar cf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
+                    src = subprocess.Popen(SSH + [u['host'], 'nice -n 10 tar chf - -C %s %s' % (shlex.quote(d), ' '.join(map(shlex.quote, fs)))],
                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
                     dst = subprocess.run(['tar', 'xf', '-', '-C', part], stdin=src.stdout, capture_output=True, timeout=6 * 3600)
                     src.stdout.close()
@@ -2316,12 +2344,14 @@ def rtx_pull(a):
                     say('rtx FAIL', k, 'rsync rc %d %s' % (c.returncode, c.stderr[-200:]))
                     reports.append(dict(key=u['key'], ok=False, err='rsync rc %d %s' % (c.returncode, c.stderr[-200:])))
                     return
-            os.rename(part, dest)
-        bad = [f for f, s in u['shas'].items() if not (bulk_files and is_bulk(f)) and stored_sha(dest, f) != s]
+        check_dir = part if needs_copy else dest
+        bad = [f for f, s in u['shas'].items() if not (bulk_files and is_bulk(f)) and stored_sha(check_dir, f) != s]
         if bad:
             say('rtx FAIL', k, 'sha mismatch or missing %s' % bad[:5])
             reports.append(dict(key=u['key'], ok=False, err='rtx sha mismatch %s' % bad[:5]))
             return
+        if needs_copy:
+            os.rename(part, dest)
         if u.get('stage_only'):           # archive full: the verified full copy is kept here, no INDEX row and no report yet
             say('rtx staged %s (archive full)' % k)
             return
@@ -2338,6 +2368,10 @@ def rtx_pull(a):
         reports.append(dict(key=u['key'], ok=True, record_row=bool(u.get('supersedes'))))
         # the groups holding the routed database go first; after the row: a failure is logged, never uncounts
         for d, fs in sorted(bulk_files.items(), key=lambda g: not any(f.endswith('.odb') for f in g[1])):
+            if not needs_copy:
+                fs = [f for f in fs if stored_sha(dest, f) != u['shas'][f]]
+                if not fs:
+                    continue
             err = copy_bulk(u['host'], d, fs, dest)
             say('rtx bulk %s %s' % (k, 'ok' if not err else 'FAILED (record kept, row counted) %s in %s' % (err, d)))
 

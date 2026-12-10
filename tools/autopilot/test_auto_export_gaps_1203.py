@@ -84,3 +84,21 @@ def test_relocated_kit_takes_over_the_waiting_unit(monkeypatch):
     assert not AE.repoint_relocated(L, new, shas)                                        # old copy still readable
     gone["v"] = True
     assert AE.repoint_relocated(L, new, shas) and old["host"] == "h2" and old["signoff"] == "/new/signoff.json"
+
+
+def test_existing_small_first_copy_resumes_pending_bulk(tmp_path, monkeypatch):
+    (tmp_path / "INDEX.tsv").write_text(HEAD)
+    dest = tmp_path / "d" / "resume"
+    dest.mkdir(parents=True)
+    (dest / "signoff.json").write_bytes(b"record")
+    u = unit("resume", {"signoff.json": b"record", "6_final.odb": b"database"})
+    u["files"] = [["/source", "signoff.json"], ["/source", "6_final.odb"]]
+    def bulk(host, source, files, destination):
+        assert (host, source, files) == ("h", "/source", ["6_final.odb"])
+        (Path(destination) / files[0]).write_bytes(b"database")
+        return ""
+    monkeypatch.setattr(AE, "SMALL_FIRST", True)
+    monkeypatch.setattr(AE, "copy_bulk", bulk)
+    receipts = pull(tmp_path, monkeypatch, [u])
+    assert receipts["resume"]["ok"]
+    assert (dest / "6_final.odb").read_bytes() == b"database"
