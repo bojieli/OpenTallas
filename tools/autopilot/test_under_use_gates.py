@@ -25,6 +25,17 @@ class Gates(unittest.TestCase):
         UU.track(st, {}, 5)
         self.assertEqual(UU.track(st, cl, 6), {})               # recurrence counts from 1 again
 
+    def test_withdrawn_queue_row_clears_launch_pressure(self):
+        st = {}
+        row = {"die": "qwen_compute", "item": "t", "status": "ENQUEUED", "q_status": "QUEUED"}
+        self.assertEqual(UU.track(st, UU.row_classes({"a": row}, {}), 1), {})
+        self.assertEqual(UU.track(st, UU.row_classes({"a": row}, {}), 2), {})
+        withdrawn = dict(row, q_status="WITHDRAWN")
+        classes = UU.row_classes({"a": withdrawn}, {})
+        self.assertEqual(classes, {})
+        self.assertEqual(UU.track(st, classes, 3), {})
+        self.assertEqual(st["rows"], {})
+
     def test_class_change_resets_the_row(self):
         st = {}
         UU.track(st, {"a": "gate:q_fail"}, 1); UU.track(st, {"a": "gate:q_fail"}, 2)
