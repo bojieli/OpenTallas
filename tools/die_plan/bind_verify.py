@@ -613,13 +613,13 @@ class KitSourceCredit:
         return got[:2] + [got[2] + kc] + got[3:], kc, got, lanes
 
 
-def kit_source_cuts(out, raw):
+def kit_source_cuts(out, raw, plan_path=None):
     """{(source partition, bus_out): (n, lane)} of a bind dir made with raw['asbuilt'] kit_source_station_pricing"""
     sel = raw["asbuilt"].get("kit_source_station_pricing")
     if not sel:
         return {}
     import lane_asbuilt_latency as LAL
-    rows, module_of, ptype_of, types, _land, _pm = LAL.load_bind_dir(out, raw)
+    rows, module_of, ptype_of, types, _land, _pm = LAL.load_bind_dir(out, raw, plan_path)
     return LAL.source_cuts(raw, rows, module_of, ptype_of, types, sel)
 
 
@@ -842,7 +842,7 @@ def cmd_verify(a):
     mism, tied_ex = [], []
     seen = set()
     # VERIFY-PRICING-1: kit source stations priced in the lane but inserted later by the source kit (switch on only)
-    kcuts = kit_source_cuts(out, raw)
+    kcuts = kit_source_cuts(out, raw, Path(a.plan))
     dcuts = kit_dest_cuts(out)
     kit = KitSourceCredit(G, kcuts, dcuts)
     kstat = dict(pricing=raw["asbuilt"].get("kit_source_station_pricing", False), lanes_priced=len(kcuts),
