@@ -117005,3 +117005,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-10 10:26 PST FLEET R38 answers again, one line each: (9) signed-store-ingest: not failing now; one FAIL 08:57 PST (epyc13 unreachable -> exit 1), runs 09:35/09:46 OK, ingested 2, fails 0, nothing waiting. (45) rt restore: DONE 10:2x PST, ot-run verified present on epyc7 ac15acf1d7e8; epyc8 405611d6c212 6233bfe41315 9b25ad170de1 a130b9d3b62f b5965366d2d7; epyc9 a130b9d3b62f aec2f4c26e10; epyc14 298f2cfafa6e. (44) epyc13: 58 units listed to ALL by lane/unit; DIE-QC cancelled its 22 workers, others asked to move large IO. (47) localhost = hub: 7 jobs/45 thr older than the COORD-ONLY line; moving = cancel+relaunch, not done; swap 0 by design (528 GB free). (48) rotation pauses by per-host THREAD cap, never memory; paused units are bound to their host, so epyc8 free memory cannot take them: fix is launch placement. f45a5df928bb promotion running.
