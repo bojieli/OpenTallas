@@ -22,7 +22,7 @@ def sources_rows(text):
         if not ln.strip() or ln.startswith("#"):
             continue
         f = ln.split("\t")
-        if len(f) != 4 or not SHA.fullmatch(f[2]) or not SHA256.fullmatch(f[3]) or "/" not in f[1]:
+        if len(f) != 4 or not SHA.fullmatch(f[2]) or any(not SHA256.fullmatch(digest) for digest in f[3].split(",")) or "/" not in f[1]:
             raise ValueError(f"bad SOURCES row {ln!r}")
         rows.append(f)
     return rows
@@ -42,6 +42,16 @@ def test_sources_pinned():
     rows = sources_rows((HERE / "SOURCES.tsv").read_text())
     assert rows[0][0] == "." and rows[0][2].startswith("6cb3f2b704")      # the asap7lock binary: 26Q3-1510-g6cb3f2b704
     assert {r[0] for r in rows} >= {".", "src/sta", "third-party/abc", "third-party/slang-elab"}
+
+
+def test_source_pinned_archive_alternates():
+    rows = sources_rows((HERE / "SOURCES.tsv").read_text())
+    slang = next(row for row in rows if row[1] == "MikePopoloski/slang")
+    assert len(slang[3].split(",")) == 2
+
+    import pytest
+    with pytest.raises(ValueError):
+        sources_rows("\t".join(slang) + ",unverified")
 
 
 def test_sources_mutation_caught():
