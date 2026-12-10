@@ -114519,3 +114519,4 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-09 19:26 PST RECT-SCAN-ALL [DIE-S81-KV] grown/plan.fix json scan: only t6 has inverted rects (2 each): PLACE-S81-LEAF c6-growW/{grown.json, plan.fix.json, plan.fix.json.type.json}, e6-growW/{plan.fix.json, plan.fix.json.type.json}, e6-growW-rf/plan.fix.json.type.json (epyc9). 86 files PLACE-S81-LEAF + 13 S81-WIDEN-BIND scanned, all others 0. The 41 needs-room +142.56 plans and chanJ not found by name: paths needed. Sent to PLACE-S81-LEAF successor for regeneration.
