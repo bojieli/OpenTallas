@@ -64,7 +64,7 @@ TABLE_HDR = re.compile(r"^\s*(Iteration|Iter)\s*\|(.*)$")
 TABLE_ROW = re.compile(r"^\s*(\d+|final)\*?\s*\|(.*)$")       # repair_timing rows carry a trailing "*" ("3154* |")
 DRT_ITER = re.compile(r"DRT-0199\]\s+Number of violations = (\d+)")
 DRT_PCT = re.compile(r"Completing \d+% with (\d+) violations")
-GRT_TOTAL = re.compile(r"^Total\s+\d+\s+\d+\s+[\d.]+%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)")
+GRT_TOTAL = re.compile(r"^Total\s+-?\d+\s+-?\d+\s+-?[\d.]+%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)")
 # MEM-RECLAIM-2200 (FABLE-FLOW-2200 class 10): the STAGE-CAP keep/skip line (stage_odb_cap.log, every few minutes, 148 jobs) and heartbeat lines are the
 # harness talking, not the flow: they are never progress (the watchdog called every such job PROGRESSING, 0.0 h since the last event)
 NOISE = re.compile(r"GRT-0102|GRT-0273|RSZ-0104|STAGE-CAP|WATCHER (?:replaced|would)|heartbeat|^\s*$", re.I)

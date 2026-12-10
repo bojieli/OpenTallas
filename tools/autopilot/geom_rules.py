@@ -1469,7 +1469,7 @@ def grt_metrics(path):
     except OSError:
         return dict(grt_overflow=None, grt_note=f"no GRT log {path}")
     its = [int(x) for x in re.findall(r"Start extra iteration (\d+)/", txt)]
-    m = re.findall(r"Final congestion report:(.*?)Total\s+\d+\s+\d+\s+[\d.]+%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)", txt, re.S)
+    m = re.findall(r"Final congestion report:(.*?)Total\s+-?\d+\s+-?\d+\s+-?[\d.]+%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)", txt, re.S)
     per = {}
     if m:
         for ln in m[-1][0].splitlines():

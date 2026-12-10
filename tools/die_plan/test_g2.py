@@ -710,3 +710,22 @@ def test_station_out_of_cores():
     assert g2.out_of_cores((150.0, 190.0), boxes, 500, 500) == (150.0, 202.0)
     # the nearest edge (x1 + m = 302) lies in the neighbour core -> next nearest outside point
     assert g2.out_of_cores((295.0, 150.0), boxes, 500, 500) == (295.0, 98.0)
+
+
+def test_full_die_grt_preserves_overflow_when_resource_total_wraps(tmp_path):
+    import die_infra
+
+    report = """[INFO GRT-0096] Final congestion report:
+M9            636760428         65360            0.01%             0 /  0 /  0
+M10           535713048         15403            0.00%             0 /  0 /  0
+Total        -1913090651        996147           -0.05%             0 /  0 /  0
+EXIT 0
+"""
+    log = tmp_path / "grt.log"
+    log.write_text(report)
+    assert g2.parse_grt(report)["total_overflow"] == 0
+    assert die_infra.parse_grt(log)["verdict"] == "PASS"
+    congested = report.replace("-0.05%             0 /  0 /  0", "-0.05%             0 /  5 /  5")
+    log.write_text(congested)
+    assert g2.parse_grt(congested)["total_overflow"] == 5
+    assert die_infra.parse_grt(log)["verdict"] == "FAIL"

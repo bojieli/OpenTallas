@@ -44,7 +44,7 @@ SC_LEF = f"{PLAT}/lef/asap7sc7p5t_28_R_1x_220121a.lef"
 FLOP = "DFFHQNx1_ASAP7_75t_R"
 TAPBUF = "BUFx24_ASAP7_75t_R"
 FLOP_INSET_UM = 1.0
-GRT_ROW = re.compile(r"^\s*(M\d+|Total)\s+(\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)")
+GRT_ROW = re.compile(r"^\s*(M\d+|Total)\s+(-?\d+)\s+(-?\d+)\s+(-?[\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)")
 
 
 
@@ -70,6 +70,8 @@ def parse_grt(text):
     res = dict(layers={}, total_overflow=None, wirelength_um=None)
     if tables:
         t = tables[-1]
+        # Die-wide resource counters may wrap int32. The final overflow
+        # fields are independent of those counters and still apply.
         res["total_overflow"] = t.get("Total", {}).get("overflow")
         res["layers"] = {k: v for k, v in t.items() if k != "Total"}
     m = re.findall(r"Total wirelength:\s*([\d.]+)\s*um", text)

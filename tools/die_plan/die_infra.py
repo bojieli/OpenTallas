@@ -984,7 +984,7 @@ def parse_grt(log):
     for m in re.finditer(r"^\s*(M\d+)\s+(-?\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)", blk, re.M):
         rows[m.group(1)] = dict(resource=int(m.group(2)), demand=int(m.group(3)), usage_pct=float(m.group(4)),
                                 overflow=int(m.group(7)))
-    m = re.search(r"^\s*Total\s+(-?\d+)\s+(\d+)\s+([\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)", blk, re.M)
+    m = re.search(r"^\s*Total\s+(-?\d+)\s+(-?\d+)\s+(-?[\d.]+)%\s+(\d+)\s*/\s*(\d+)\s*/\s*(\d+)", blk, re.M)
     if m:
         tot = int(m.group(6))
     rc = (re.findall(r"EXIT (\d+)", txt) or [None])[-1]
