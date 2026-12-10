@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""gap_audit.py -- GAP-AUDIT step 2: raw/ probes + scheduler tables -> lanes/GAP-AUDIT/GAP-UNITS.tsv (one row per open unit, first
+blocker read from the kit directory / process / queue) and lanes/BLOCKERS.tsv (cause classes).  Read-only except those outputs.
+    python3 -I gap_collect.py && python3 -I gap_audit.py          (every 3 h: gap_run.sh)
+Hand-kept inputs in this directory:  live_lanes.txt (lanes with a live agent), class_notes.tsv (class -> owner / next action / first seen),
+die_rows.tsv (die-level and validity-gap rows that no probe can derive).  State: first_seen.tsv, prev_units.tsv (for the 3 h progress test)."""
+import re, sys, time, os
+from collections import Counter, defaultdict
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+COORD = Path.home() / "coord"
+RAW = HERE / "raw"
+HOSTNAME = {"tolerant-swine": "intel2", "mighty-parakeet": "epyc13", "exact-sole": "epyc14", "helped-puma": "intel3"}
+CHAIN = ["none", "bind", "kit", "synth", "floorplan", "place", "cts", "grt", "route", "final"]
+RANK = {s: i for i, s in enumerate(CHAIN)}
+NOW = time.time()
+
+def rows(path):
+    try:
+        lines = [l for l in Path(path).read_text(errors="replace").split("\n") if l and not l.startswith("#")]
+    except OSError:
+        return []
+    head = lines[0].split("\t") if lines else []
+    return [dict(zip(head, l.split("\t"))) for l in lines[1:]]
+
+def stage_of_text(t):
+    t = t or ""
+    for pat, st in ((r"detail_route|5_2_route|drt\.tcl|/drt", "route"), (r"global_route|5_1_grt|grt", "grt"), (r"4_1_cts|cts\.tcl|\bcts\b", "cts"),
+                    (r"3_\d_place|global_place|detail_place|resize\.tcl|place", "place"), (r"2_\d_floorplan|floorplan|pdn|tapcell|macro_place", "floorplan"),
+                    (r"yosys|synth|1_1_|1_2_", "synth"), (r"6_final|final_report|klayout|6_1_|gds", "final")):
+        if re.search(pat, t):
+            return st
+    return ""
+
+def stage_of_odbs(odbs):
+    best = "none"
+    for name in re.findall(r"(\S+?)@\d+", odbs or ""):
+        st = ("final" if name.startswith("6_") else "route" if name.startswith("5_2") or name.startswith("5_route") else "grt" if name.startswith("5_1")
+              else "cts" if name.startswith("4_") else "place" if name.startswith("3_place") or name.startswith("3_5") else "floorplan" if name.startswith("2_floorplan") or name.startswith("2_4")
+              else "synth" if name.startswith("1_") else "")
+        if st and RANK[st] > RANK[best]:
+            best = st
+    return best
+
+def lane_of(path):
+    m = re.search(r"/private/([^/]+)/", path) or re.search(r"/claude/([^/]+)/", path) or re.search(r"/dev/shm/([^/]+)/", path)
+    l = m.group(1) if m else ""
+    if l.startswith("kw4") or l == "ot-jobs":
+        return "KIT-WAVE"
+    return l
+
+def load():
+    units = {r["unit"]: r for r in rows(COORD / "lanes/STAGE1-TALLY.tsv") if r.get("stage1") == "no" and r.get("die") != "HBM"}
+    wave = defaultdict(list)
+    for r in rows(COORD / "autopilot/kit_wave_stages.tsv"):
+        if r.get("plan_current") == "yes" and r.get("item") in units:
+            wave[r["item"]].append(r)
+    conts, kits, hosts = [], {}, {}
+    for f in sorted(RAW.glob("probe_*.tsv")):
+        host = f.stem.split("_", 1)[1]
+        procs = defaultdict(list)
+        cl = []
+        for l in f.read_text(errors="replace").split("\n"):
+            p = l.split("\t")
+            if p[0] == "H" and len(p) >= 7:
+                hosts[host] = dict(load=p[3], threads=p[4], mem_avail_gb=p[5], swap_free_gb=p[6], t=int(p[2]))
+            elif p[0] == "C" and len(p) >= 7:
+                cl.append(dict(host=host, cid=p[1], name=p[2].lstrip("/"), paused=p[3] == "true", started=p[4], mounts=p[5], args=p[6]))
+            elif p[0] == "P" and len(p) >= 10:
+                procs[p[8]].append(dict(pid=p[1], stat=p[2], et=int(p[3]), ct=int(p[4]), nlwp=int(p[5]), comm=p[7], args=p[9]))
+            elif p[0] == "K" and len(p) >= 3 and p[2] != "SHALLOW":
+                kits[(host, p[1])] = dict(state=p[2], design=p[3] if len(p) > 3 else "", odbs=p[4] if len(p) > 4 else "", log=p[5] if len(p) > 5 else "",
+                                          log_t=int(p[6]) if len(p) > 6 and p[6].isdigit() else 0, last=p[7] if len(p) > 7 else "", err=p[8] if len(p) > 8 else "")
+        for c in cl:
+            c["procs"] = procs.get(c["cid"], [])
+            c["dirs"] = [m.split(">")[0] for m in c["mounts"].split() if re.match(r"^/(srv|dev/shm|home)", m) and not re.search(r">/(OpenROAD|usr|etc|opt|platforms)", m)]
+            c["dirs"] = [d for d in c["dirs"] if d.count("/") >= 4]
+            conts.append(c)
+    try:
+        clients = [l for l in (RAW / "hub_clients.txt").read_text(errors="replace").split("\n") if l.strip()]
+    except OSError:
+        clients = []
+    return units, wave, conts, kits, hosts, clients
+
+class Matcher:
+    def __init__(self, names):
+        self.names = sorted(names, key=len, reverse=True)
+    def find(self, text):
+        """all open units named in text; a name counts when it is not the prefix of a longer type name"""
+        out, used = set(), []
+        for n in self.names:
+            i = text.find(n)
+            while i >= 0:
+                j = i + len(n)
+                nxt = text[j:j + 4]
+                ok = not (nxt[:1].isalnum() or nxt.startswith("__"))
+                if ok and not any(a <= i < b for a, b in used):
+                    out.add(n); used.append((i, j))
+                elif not ok:
+                    used.append((i, j))
+                i = text.find(n, j)
+        return out
+
+ERR_CLASSES = [
+    (r"GRT-0116|GRT-0118|congestion|overflow", "GRT-OVERFLOW"),
+    (r"DRT-0255|Maze Route cannot find", "DRT-MAZE-NO-PATH"),
+    (r"DRT-0073|pin access|No access point", "DRT-PIN-ACCESS"),
+    (r"PDN-|pdn|psm|unconnected", "PDN-PG"),
+    (r"DPL-|detail(ed)? placement|legal", "PLACE-LEGALIZE"),
+    (r"GPL-|global placement|diverg", "PLACE-GLOBAL"),
+    (r"MPL-|macro", "MACRO-PLACE"),
+    (r"CTS-|clock tree|OT_CLAND|clock land", "CTS-CLOCK-LANDING"),
+    (r"Killed|exit 137|SIGKILL|oom|137", "KILLED-OOM-OR-STOP"),
+    (r"Terminated|143|SIGTERM", "TERMINATED-STOPPED"),
+    (r"No such file|cannot open|not found|FileNotFound|missing", "MISSING-INPUT-FILE"),
+    (r"STA-|ORD-|invalid command|syntax|Traceback|Error: \S+\.tcl", "SCRIPT-OR-TOOL-ERROR"),
+    (r"BIND|bind|TOPOLOGY|plan mismatch|stale", "BIND-OR-PLAN-STALE"),
+    (r"preflight|PREFLIGHT|lint|LINT", "PREFLIGHT-OR-LINT"),
+    (r"synth|yosys|ABC", "SYNTH-ERROR"),
+]
+
+def err_class(text):
+    for pat, c in ERR_CLASSES:
+        if re.search(pat, text or ""):
+            return c
+    return "OTHER-ERROR" if (text or "").strip() else ""
+
+def main():
+    units, wave, conts, kits, hosts, clients = load()
+    live = {l.split()[0] for l in (HERE / "live_lanes.txt").read_text().split("\n") if l.strip() and not l.startswith("#")} if (HERE / "live_lanes.txt").exists() else set()
+    M = Matcher(units)
+    alias = {}   # (host, dir) -> unit from the type_status scan and the scheduler (lane kits whose path has no type name)
+    for l in (COORD / "lanes/TYPE-STATUS.tsv").read_text(errors="replace").split("\n"):
+        f = l.split("\t")
+        if len(f) > 14 and f[1] in units:
+            if f[10].startswith("/"): alias[(f[9], f[10].rstrip("/"))] = f[1]
+            m = re.match(r"^(\w+):(/\S+)", f[14])
+            if m: alias[(m.group(1), m.group(2).rstrip("/"))] = f[1]
+    for u, rs in wave.items():
+        for r in rs:
+            m = re.match(r"^(\w+):(/\S+)", r.get("kit") or "")
+            if m: alias[(m.group(1), m.group(2).rstrip("/"))] = u
+    def units_of(host, dirs, text):
+        found = set(M.find(text))
+        for d in dirs:
+            k = kits.get((host, d)) or {}
+            found |= M.find(d + " " + (k.get("design") or ""))
+            for (h, a), u in alias.items():
+                if h == host and d.count("/") >= 5 and (d == a or d.startswith(a + "/") or a.startswith(d + "/")):
+                    found.add(u)
+        return found
+    per = defaultdict(lambda: dict(conts=[], dirs=[], clients=0))
+    for c in conts:
+        for u in units_of(c["host"], c["dirs"], c["mounts"] + " " + c["args"] + " " + " ".join(p["args"] for p in c["procs"])):
+            per[u]["conts"].append(c)
+    for (host, d), k in kits.items():
+        for u in units_of(host, [d], d):
+            per[u]["dirs"].append((host, d, k))
+    for l in clients:
+        for u in M.find(l):
+            per[u]["clients"] += 1
+    prev = {r["unit"]: r for r in rows(HERE / "prev_units.tsv")}
+    noprog = {}
+    for l in (COORD / "lanes/NOPROG.tsv").read_text(errors="replace").split("\n") if (COORD / "lanes/NOPROG.tsv").exists() else []:
+        f = l.split("\t")
+        if len(f) > 10 and not l.startswith("#"): noprog[f[9]] = (f[0], f[10][:160])
+    out = []
+    for u, t in sorted(units.items(), key=lambda kv: (kv[1]["die"], kv[0])):
+        p = per[u]
+        ws = sorted(wave.get(u, []), key=lambda r: r.get("updated", ""))
+        real = [r for r in ws if r.get("status") != "LINT-ADVISORY"]
+        wlast = real[-1] if real else (ws[-1] if ws else {})
+        wfail = [r for r in ws if r.get("status") in ("FAIL", "RETRY-INFRA")]
+        attempts = max([int(m) for r in ws for m in re.findall(r"attempt_(\d+)", r.get("kit", "") + r.get("evidence", ""))] +
+                       [int(m) for c in p["conts"] for m in re.findall(r"attempt_(\d+)", c["mounts"])] + [0])
+        done = "none"; newest_log_t = 0; err = ""; lastlog = ""; gone = 0; exist = 0; lanes = Counter(); route_dirs = []
+        for host, d, k in p["dirs"]:
+            if k["state"] == "GONE":
+                gone += 1; continue
+            exist += 1
+            st = stage_of_odbs(k["odbs"])
+            if RANK[st] > RANK[done]: done = st
+            if RANK[st] >= RANK["route"]: route_dirs.append("%s:%s" % (host, d))
+            if k["log_t"] > newest_log_t:
+                newest_log_t = k["log_t"]; err = k["err"] or ""; lastlog = "%s:%s | %s" % (host, k["log"], k["last"])
+            lanes[lane_of(d)] += 1
+        act = []
+        for c in p["conts"]:
+            st = ""
+            for pr in c["procs"]:
+                s = stage_of_text(pr["args"])
+                if s and (not st or RANK[s] > RANK[st]): st = s
+            st = st or stage_of_text(c["args"]) or "wrapper"
+            logt = max([kits.get((c["host"], d), {}).get("log_t", 0) for d in c["dirs"]] + [0])
+            act.append(dict(host=c["host"], name=c["name"], paused=c["paused"], stage=st, log_age_h=round((NOW - logt) / 3600, 1) if logt else -1,
+                            cpu_h=round(sum(pr["ct"] for pr in c["procs"]) / 3600, 1), lane=lane_of(" ".join(c["dirs"]))))
+            lanes[act[-1]["lane"]] += 2
+        running = [a for a in act if not a["paused"]]
+        paused = [a for a in act if a["paused"]]
+        if running: state = "RUNNING"
+        elif paused: state = "PAUSED"
+        elif p["clients"]: state = "QUEUED"
+        elif exist or gone or real: state = "DEAD"
+        else: state = "NEVER-STARTED"
+        furthest_active = max([a["stage"] for a in act if a["stage"] in RANK], key=lambda s: RANK[s], default="")
+        flagged = [(a, noprog[a["name"]]) for a in act if noprog.get(a["name"], ("PROGRESSING",))[0] != "PROGRESSING"]
+        silent = state == "RUNNING" and bool(flagged) and len(flagged) == len(running)
+        wreason = (wlast.get("reason") or "")[:240]
+        wstat = "%s/%s/%s" % (wlast.get("stage", ""), wlast.get("status", ""), wlast.get("class", "")) if wlast else "no-wave-row"
+        if route_dirs:
+            cls = "ROUTED-DB-NO-STAGE1-RECORD"
+            first = "routed database exists (%s) but no stage-1 record: short scan / PG / export / count link not done" % route_dirs[0]
+        elif state in ("RUNNING", "PAUSED"):
+            st = furthest_active or done
+            cls = "%s-IN-%s" % ("SILENT-3H" if silent else state, (st or "unknown").upper())
+            first = "; ".join("%s %s %s%s log_age %sh cpu %sh [%s]" % (a["host"], a["name"], a["stage"], " PAUSED" if a["paused"] else "", a["log_age_h"], a["cpu_h"], a["lane"]) for a in act[:4])
+            if flagged: first += " || NOPROG: " + "; ".join("%s %s %s" % (a["name"], v[0], v[1]) for a, v in flagged[:2])
+        elif state == "QUEUED":
+            pre = wlast.get("status") == "RUNNING" and wlast.get("stage") in ("gen", "gen_lint", "kit_rtl", "preflight", "kit_plan_copy", "kit_topology", "kit_snap", "src_manifest", "env_effect", "geom", "geom_run", "")
+            cls = "KIT-GENERATION-ON-HUB" if pre else "QUEUED-NOT-ADMITTED"
+            first = "%d hub client process(es), no container on any host; scheduler %s (updated %s)" % (p["clients"], wstat, wlast.get("updated", ""))
+        elif state == "DEAD":
+            ec = err_class(err) if exist else ""
+            if ec:
+                cls = "DEAD-AFTER-%s-%s" % (done.upper(), ec); first = "%s || err: %s" % (lastlog[:200], err[:200])
+            elif exist and wlast.get("status") == "RUNNING":
+                cls = "SCHEDULER-SAYS-RUNNING-NO-PROCESS"; first = "scheduler %s (updated %s) but no container and no hub client; last file: %s" % (wstat, wlast.get("updated", ""), lastlog[:220])
+            elif exist:
+                cls = "DEAD-AFTER-%s-NO-ERROR-LINE" % done.upper(); first = lastlog[:300]
+            else:
+                wc = err_class(wreason)
+                if wlast.get("status") == "RUNNING":
+                    cls = "SCHEDULER-SAYS-RUNNING-NO-PROCESS"
+                elif re.search(r"KIT_PREFLIGHT", wreason): cls = "DEAD-KIT-PREFLIGHT-FAIL"
+                elif re.search(r"OOM|earlyoom|Error 24[17]|rc 137", wreason): cls = "DEAD-OOM-KILLED-NOT-RELAUNCHED"
+                elif re.search(r"NOT-RUN|missing input|kit dir missing|snapshot", wreason): cls = "DEAD-KIT-INPUT-OR-SNAPSHOT-MISSING"
+                elif re.search(r"Tcl error|Error: \S+\.tcl|MPL-|overlaps", wreason): cls = "DEAD-TOOL-ERROR-" + (re.search(r"(macro_place|global_place|floorplan|cts|global_route|detail_route)", wreason) or re.search(r"(place)", "place")).group(1).upper()
+                else: cls = "DEAD-KIT-DIR-GONE-" + (wlast.get("status") or "NO-SCHEDULER-ROW")
+                first = "kit dir deleted (%d known paths gone, 0 exist); scheduler: %s (updated %s) %s" % (gone, wstat, wlast.get("updated", ""), wreason)
+        else:
+            cls = "NEVER-STARTED-" + (t.get("blocker") or "unknown")[:60]; first = "no process, no queue client, no kit dir; scheduler: %s %s; tally blocker %s" % (wstat, wreason, t.get("blocker"))
+        ll = [l for l, _ in lanes.most_common() if l]
+        # COORD R37 O2 12-10: lanes with no live agent hand their units to the live lane that took the area over
+        LANE_REMAP = {"KV-PV": "KV-PVPC", "KV-PC": "KV-PVPC", "KV-DISPATCH": "PLACE-KV", "S81-DSDV": "PLACE-S81-SVC", "S81-LEAF-ERR": "PLACE-S81-LEAF"}
+        ll = [LANE_REMAP.get(l, l) if l not in live and LANE_REMAP.get(l, l) in live else l for l in ll]
+        live_owner = next((l for l in ll if l in live), "") or (t.get("owner") if t.get("owner") in live else "")
+        pv = prev.get(u, {})
+        changed = "" if not pv else ("same" if (pv.get("class"), pv.get("done_stage"), pv.get("state")) == (cls, done, state) else "changed")
+        out.append(dict(die=t["die"], unit=u, state=state, done_stage=done, active_stage=furthest_active, **{"class": cls}, first_blocker=first.replace("\t", " "),
+                        jobs_running=len(running), jobs_paused=len(paused), hub_clients=p["clients"], kit_dirs_exist=exist, kit_dirs_gone=gone, attempts=attempts,
+                        wave=wstat, wave_fail_rows=len(wfail), tally_stage=t.get("stage"), tally_blocker=t.get("blocker"), tally_owner=t.get("owner"),
+                        lanes_from_paths=",".join(ll[:4]), live_owner=live_owner or "NONE", vs_prev=changed))
+    cols = list(out[0].keys())
+    stamp = time.strftime("%Y-%m-%d %H:%M %Z")
+    (HERE / "GAP-UNITS.tsv").write_text("# GAP-UNITS %s: one row per open unit of STAGE1-TALLY (%d), first blocker from host probes (raw/) + scheduler rows; generated by lanes/GAP-AUDIT/gap_audit.py\n" % (stamp, len(out))
+                                         + "\t".join(cols) + "\n" + "\n".join("\t".join(str(r[c]) for c in cols) for r in out) + "\n")
+    # ---- classes
+    notes = {r["class"]: r for r in rows(HERE / "class_notes.tsv")}
+    seen = {r["class"]: r["first_seen"] for r in rows(HERE / "first_seen.tsv")}
+    groups = defaultdict(list)
+    for r in out:
+        groups[(r["class"], r["die"])].append(r)
+    brow = []
+    for (cls, die), g in groups.items():
+        n = notes.get(cls) or next((v for k, v in notes.items() if k.endswith("*") and cls.startswith(k[:-1])), {})
+        owners = Counter(r["live_owner"] for r in g)
+        own = n.get("owner") or "; ".join("%s %d" % kv for kv in owners.most_common(3))
+        dead_owners = Counter(r["tally_owner"] for r in g if r["live_owner"] == "NONE")
+        if dead_owners and not n.get("owner"):
+            own += " (table names non-live: %s)" % ", ".join("%s %d" % kv for kv in dead_owners.most_common(3))
+        fix = "yes" if any(r["state"] in ("RUNNING", "PAUSED", "QUEUED") for r in g) else "no"
+        if fix == "yes":
+            fix = "yes (%d running, %d paused-only, %d queued-only of %d)" % (sum(r["state"] == "RUNNING" for r in g), sum(r["state"] == "PAUSED" for r in g), sum(r["state"] == "QUEUED" for r in g), len(g))
+        ev = g[0]["unit"] + ": " + g[0]["first_blocker"][:260]
+        key = cls + "|" + die
+        seen.setdefault(key, n.get("first_seen") or stamp)
+        brow.append(dict(**{"class": cls}, units=len(g), die=die, evidence=ev, first_seen=seen[key], owner=own, fix_running=fix,
+                         next_action=n.get("next_action") or "", same_as_prev_run=sum(r["vs_prev"] == "same" for r in g), source="units"))
+    for r in rows(HERE / "die_rows.tsv"):
+        key = r["class"] + "|" + r["die"]
+        seen.setdefault(key, r.get("first_seen") or stamp)
+        brow.append(dict(**{"class": r["class"]}, units=r["units"], die=r["die"], evidence=r["evidence"], first_seen=seen[key], owner=r["owner"],
+                         fix_running=r["fix_running"], next_action=r["next_action"], same_as_prev_run="", source="die_rows.tsv (hand-kept, re-verify)"))
+    def unowned(b): return b["owner"].startswith("NONE")
+    brow.sort(key=lambda b: (not unowned(b), 0 if b["source"] != "units" else 1, -int(b["units"]) if str(b["units"]).isdigit() else -9999, b["die"]))
+    bc = ["class", "units", "die", "evidence", "first_seen", "owner", "fix_running", "next_action", "same_as_prev_run", "source"]
+    hl = " | ".join("%s load %s/%s thr, swap free %s GB" % (h, v["load"].split()[0], v["threads"], v["swap_free_gb"]) for h, v in sorted(hosts.items()))
+    np_, nc = sum(c["paused"] for c in conts), len(conts)
+    mix = Counter()
+    for c in conts:
+        st = ""
+        for pr in c["procs"]:
+            s = stage_of_text(pr["args"])
+            if s and (not st or RANK[s] > RANK[st]): st = s
+        mix[(st or "other", "paused" if c["paused"] else "running")] += 1
+    mixs = ", ".join("%s %d run/%d paused" % (s, mix[(s, "running")], mix[(s, "paused")]) for s in ["synth", "floorplan", "place", "cts", "grt", "route", "final", "other"])
+    matched = {id(c) for u in per for c in per[u]["conts"]}
+    rl = Counter()
+    for c in conts:
+        st = ""
+        for pr in c["procs"]:
+            s = stage_of_text(pr["args"])
+            if s and (not st or RANK[s] > RANK[st]): st = s
+        if st == "route":
+            rl[(lane_of(" ".join(c["dirs"])) or "?", "open-unit" if id(c) in matched else "not-an-open-unit")] += 1
+    route_txt = "; ".join("%s %s %d" % (k[0], k[1], v) for k, v in rl.most_common(40))
+    (HERE / "ROUTE-CONTAINERS.txt").write_text("detail-route containers by lane dir and whether the kit maps to an open unit of STAGE1-TALLY (%s)\n" % stamp + "\n".join("%d\t%s\t%s" % (v, k[0], k[1]) for k, v in rl.most_common()) + "\n")
+    target = COORD / "lanes/BLOCKERS.tsv"
+    text = ("# BLOCKERS %s (lane GAP-AUDIT; generated by lanes/GAP-AUDIT/gap_run.sh = gap_collect.py + gap_audit.py; do not edit, edit class_notes.tsv / die_rows.tsv / live_lanes.txt there). "
+            "Open units %d (STAGE1-TALLY). Per unit: lanes/GAP-AUDIT/GAP-UNITS.tsv. Unit classes are read from processes, kit directories and the queue, not from lane posts. Unowned first.\n"
+            "# FLEET at probe: containers %d, paused %d | stage mix: %s | %s\n" % (stamp, len(out), nc, np_, mixs, hl)
+            + "\t".join(bc) + "\n" + "\n".join("\t".join(str(b[c]).replace("\t", " ").replace("\n", " ") for c in bc) for b in brow) + "\n")
+    if "--dry" in sys.argv:
+        target = HERE / "BLOCKERS.dry.tsv"
+    tmp = str(target) + ".tmp"; Path(tmp).write_text(text); os.replace(tmp, target)
+    (HERE / "first_seen.tsv").write_text("class\tfirst_seen\n" + "\n".join("%s\t%s" % kv for kv in sorted(seen.items())) + "\n")
+    if "--dry" not in sys.argv:
+        (HERE / "prev_units.tsv").write_text("\t".join(cols) + "\n" + "\n".join("\t".join(str(r[c]) for c in cols) for r in out) + "\n")
+    st = Counter((r["die"], r["state"]) for r in out)
+    print(stamp, "units", len(out), dict(Counter(r["state"] for r in out)))
+    for (cls, die), g in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        print("%4d %-5s %s" % (len(g), die, cls))
+    print("FLEET containers %d paused %d | %s" % (nc, np_, mixs))
+
+if __name__ == "__main__":
+    main()
