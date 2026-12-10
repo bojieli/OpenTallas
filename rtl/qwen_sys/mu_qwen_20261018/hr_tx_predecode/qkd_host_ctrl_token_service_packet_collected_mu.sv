@@ -120,7 +120,11 @@ end else begin:g_mu
 
  reg role_valid,die_sampled;
  wire[2:0] role;
- wire[7:0] role_mask=CONST_LANE_WRITES?(STRAPPED?role_onehot_q:(8'd1<<DIE)):(8'd1<<role);
+ localparam [2:0] ROLE_RESET = 3'(DIE);
+ // did_q and role_onehot_q capture the same die ID on the same edge.
+ // Drive the packet header match from the registered one-hot to remove the decode from its setup path.
+ wire[7:0] role_mask=STRAPPED?role_onehot_q:
+        (CONST_LANE_WRITES?(8'd1<<DIE):(8'd1<<ROLE_RESET));
  wire role_root=CONST_LANE_WRITES?role_mask[0]:(role==0);
  reg rv,tc,cv;
  reg[511:0] rd;
@@ -298,7 +302,7 @@ end else begin:g_mu
  end
  always @(posedge ck or negedge rst_n)begin
   if(!rst_n)begin
-   role_valid<=0;die_sampled<=0;die_capture<=0;did_q<=3'(DIE);role_onehot_q<=(8'd1<<DIE);rv<=0;tc<=0;cv<=0;lt<=0;lk<=0;lb<=0;wp<=0;rp<=0;count<=0;cw<=0;cr<=0;cn<=0;
+   role_valid<=0;die_sampled<=0;die_capture<=0;did_q<=3'(DIE);role_onehot_q<=CONST_LANE_WRITES?(8'd1<<DIE):(8'd1<<ROLE_RESET);rv<=0;tc<=0;cv<=0;lt<=0;lk<=0;lb<=0;wp<=0;rp<=0;count<=0;cw<=0;cr<=0;cn<=0;
    credits<=4;seq_tx<=0;seq_rx<=0;seq_seen<=0;busy<=0;dst<=1;active<=0;
    last_tk<=0;last_kst<=0;last_boot<=0;sent_once<=0;rx_cr<=0;cmd_cr<=0;tx_v<=0;tx_d<=0;
    lready<=0;startup_q<=0;lepoch<=0;biv<=0;bepoch<=0;epoch<=0;last_epoch<=0;last_ready<=0;
