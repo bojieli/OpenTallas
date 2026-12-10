@@ -45,6 +45,16 @@ def no_valid_deck_count(rows):
                and any(k in (r.get("mdrc_recheck") or "") for k in ("merged deck not run", "PRL table not loaded", "withdrawn")))
 
 
+def alt_signed(rows):
+    """COORD R36 (Codex): alternative signed totals, marks only: -> (signed, QC signed, signed if units with no alternative witness are withheld,
+    its QC, signed if every unit whose counter source failed is withheld, its QC)"""
+    sg = [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE]
+    nw = [r for r in sg if "counter source unverified" in (r.get("die_obligation") or "") and "alternative witness: no" in (r.get("die_obligation") or "")]
+    un = [r for r in sg if "counter source unverified" in (r.get("die_obligation") or "")]
+    q = lambda xs: sum(r["die"] == "QC" for r in xs)
+    return len(sg), q(sg), len(sg) - len(nw), q(sg) - q(nw), len(sg) - len(un), q(sg) - q(un)
+
+
 def gate_unverifiable(rows):
     sg = [r for r in rows if r["stage1"] == "yes" and r["signed"] == "yes" and r["die"] in ACTIVE]
     bad = [r for r in sg if r.get("gate_check")]

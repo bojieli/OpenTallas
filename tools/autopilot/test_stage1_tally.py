@@ -232,3 +232,11 @@ def test_a_hold_never_holds_the_record_that_replaces_it():                      
     recs, odbs = MG.hold_ids("KNOWN-DEFECT[C-CHILD-CORE-SHORT]: S81/x record %s lacks the stage; replaced by record %s" % (old, new))
     assert recs == {old} and not odbs
     assert MG.hold_ids("KNOWN-DEFECT[C-CHILD-CORE-SHORT]: S81/x superseded by record %s" % new) == (set(), set())
+
+
+def test_alternative_signed_totals_are_marks_only():                                 # COORD R36 (Codex)
+    import tally_marks as M
+    rows = [dict(die="QC", stage1="yes", signed="yes", die_obligation="signed: counter source unverified (x; alternative witness: no (0 stored))"),
+            dict(die="QC", stage1="yes", signed="yes", die_obligation="signed: counter source unverified (x; alternative witness: yes: store record a)"),
+            dict(die="S81", stage1="yes", signed="yes", die_obligation=""), dict(die="KV", stage1="yes", signed="no", die_obligation="")]
+    assert M.alt_signed(rows) == (3, 2, 2, 1, 1, 0)
