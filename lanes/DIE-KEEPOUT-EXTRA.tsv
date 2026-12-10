@@ -28,7 +28,7 @@ HEAD	hd_st_n3_turn	die clock spots not reserved in the kit: 42 of 160 occupied (
 HEAD	hd_spn_wshim_rx	die clock spots not reserved in the kit: 10 of 10 occupied (HEAD-FIX old arm, measured); being rebuilt with the reservation (clkspot-v2); die obligation: ECO reroute then re-time. Unit-level
 HEAD	hd_lep0N	die spot check pending (frame): the v4-spots record's check is not yet valid; not 'spot clean'; keep the old-stack / replacement mark until PLACE-HEAD and HEAD-FIX cross-check the 210 different-net markers (COORD 12-09)
 KV	kv3_hroot	built with die bays (die_bays.tsv PASS in the record, kit hroot-pad-review/stack13-bay-kit); bay halo not recorded: bays at 2.0 um possible (KV-AREA-HUB 12-09); re-check against die_bays_halo.tsv when a kit records it
-KV	qkd_ectlk_q0	bay status unknown (kit swept): the record has no die_bays file and the kit directory is gone; not 'no bays' (COORD 12-09)
+KV	qkd_ectlk_q0	bays at 2.0 um: built on the epyc7 q0 h15 direct-cfg arm (6 bays, no DIE_BAYS_MACRO_HALO_UM, KV-AREA-HUB 12-09); die obligation: rebuild with the 4.0 um halo
 KV	qkd_ectlk_q1	bay status unknown (kit swept): the record has no die_bays file and the kit directory is gone; not 'no bays' (COORD 12-09)
 KV	qkd_ectlk_q2	bay status unknown (kit swept): the record has no die_bays file and the kit directory is gone; not 'no bays' (COORD 12-09)
 KV	qkd_ectlk_q3	bay status unknown (kit swept): the record has no die_bays file and the kit directory is gone; not 'no bays' (COORD 12-09)
