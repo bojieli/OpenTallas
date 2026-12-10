@@ -1,11 +1,95 @@
-# counted database against the die plan's ports (name, layer, position) and slot outline; RECORDS-HYGIENE 12-08
-die	unit	stage1	signed	db	verdict	missing	missing_clock_taps	moved	examples
-S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	yes	no	8d48209d6008	FITS	0	0	0	
+# die unit stage1 signed db(selected, 12 hex) verdict missing missing_clock_taps moved examples : counted database against the die plan ports; ONE row per counted unit, keyed by the tally's selected database (RECORDS-HYGIENE R36 P10 12-10; rows on other hashes dropped)
+S81	col_h10_r0_p4__t1__pvcc166a6d	yes	no	6ccf2bb2e1d6	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 6ccf2bb2e1d6
+S81	col_h10_r1__t1__cl95b37463__pv0713a75a	yes	no	a0d8c765d698	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash a0d8c765d698
+S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	yes	no	5306ee5ea948	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 5306ee5ea948
+S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	yes	no	a5e2ee3afb61	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash a5e2ee3afb61
+S81	col_h10_r1__t1__cl95b37463__pv799da6f8	yes	no	da2efebb335e	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash da2efebb335e
+S81	col_h10_r1__t1__cl95b37463__pv86f5e3b9	yes	no	7421ab7f3544	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 7421ab7f3544
+S81	col_h10_r1__t1__cl95b37463__pva3a8bfd1	yes	no	38a826856ef9	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 38a826856ef9
+S81	col_h10_r1__t1__cl95b37463__pvce76611c	yes	no	807207d7bc35	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 807207d7bc35
+S81	col_h10_r1__t1__cl95b37463__pve28d14fa	yes	no	3885ec8341d8	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 3885ec8341d8
+S81	col_h10_r1__t1__cl95b37463__pvf724da2a	yes	no	1ae0049372fb	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 1ae0049372fb
+S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	yes	no	b078aeffe1d4	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash b078aeffe1d4
+S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	yes	no	b192c2742352	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash b192c2742352
+S81	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	yes	no	33cd83a7f725	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 33cd83a7f725
+S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	yes	no	ea77ecb52dd1	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash ea77ecb52dd1
+S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	yes	no	18660808913a	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 18660808913a
+S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	yes	no	bff460761ff0	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash bff460761ff0
+S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	yes	no	29ce08615689	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 29ce08615689
+S81	col_h10_r2__t1__clac068e56	yes	no	fec0e2f01ffa	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash fec0e2f01ffa
+S81	col_h9_r0_p1__t1__pv8c197f8e	yes	no	82b0930145a1	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 82b0930145a1
+S81	col_h9_r0_p1__t1__pvb3e2a60a	yes	no	062c263762d6	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 062c263762d6
+S81	col_h9_r0_p1__t1__pvb49c16c8	yes	no	f765c97fab35	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash f765c97fab35
+S81	col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	yes	no	6a2480d0776f	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 6a2480d0776f
+S81	col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	yes	no	9dfb925d7a56	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 9dfb925d7a56
+S81	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	yes	no	f17fe0276e31	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash f17fe0276e31
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	yes	no	a9b783df5ecb	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash a9b783df5ecb
+S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	yes	no	7aa56f55803c	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 7aa56f55803c
+S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	yes	no	7365be64b7e9	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 7365be64b7e9
+S81	col_h9_r0_p3__t1__cl31d0dc4b	yes	no	410ee0a9ec5c	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 410ee0a9ec5c
+S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	yes	no	fb770e839440	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash fb770e839440
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	yes	no	fad8703337f9	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash fad8703337f9
+S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	yes	no	c8999ad6dc2b	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash c8999ad6dc2b
+S81	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	yes	no	d1dadd477f21	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash d1dadd477f21
+S81	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	yes	no	465e57d4e49f	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 465e57d4e49f
+S81	col_h9_r0_p5__t1__pv35382794	yes	no	3ac4e60d61f7	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 3ac4e60d61f7
+S81	col_h9_r0_p5__t1__pv8995e794	yes	no	175d93fc3a2c	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 175d93fc3a2c
+S81	col_h9_r0_p5__t1__pvc6e5797f	yes	no	1ae3ac64656b	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 1ae3ac64656b
+S81	col_h9_r0_p5__t1__pvee6f8140	yes	no	b630bf4472fb	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash b630bf4472fb
+S81	col_h9_r0_p5__t1__pvf731e6ec	yes	no	565df11e90d5	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 565df11e90d5
+S81	col_h9_r0_p6__t1__pv0012ba28	yes	no	d017e9caee93	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash d017e9caee93
+S81	col_h9_r0_p6__t1__pv8d617470	yes	no	2ea3299e4b25	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 2ea3299e4b25
+S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	yes	no	09ad8fd83837	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 09ad8fd83837
+S81	col_h9_r1__t1__cl49d7a23e__pv0a45e191	yes	no	36d5fd354daf	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 36d5fd354daf
+S81	col_h9_r1__t1__cl49d7a23e__pv0bab1162	yes	no	6b7ea6d39a75	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 6b7ea6d39a75
+S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	yes	no	ba18037fb91d	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash ba18037fb91d
+S81	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	yes	no	e2df965b88df	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash e2df965b88df
+S81	col_h9_r1__t1__cl49d7a23e__pv152ea348	yes	no	c7d0ac34f77e	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash c7d0ac34f77e
+S81	col_h9_r1__t1__cl49d7a23e__pv15cef3f7	yes	no	6ba0c1ce357b	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 6ba0c1ce357b
+S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	yes	no	ebeba66226bb	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash ebeba66226bb
+S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	yes	no	bd15ff616c3c	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash bd15ff616c3c
+S81	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	yes	no	2c72cc39505a	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 2c72cc39505a
+S81	col_h9_r1__t1__cl49d7a23e__pv2f96c04f	yes	no	f1bdeb29969d	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash f1bdeb29969d
+S81	col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	yes	no	6bab71545be8	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 6bab71545be8
+S81	col_h9_r1__t1__cl49d7a23e__pv4108910d	yes	no	a16539c0b86e	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash a16539c0b86e
+S81	col_h9_r1__t1__cl49d7a23e__pv461b5256	yes	no	ff32ff4c9204	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash ff32ff4c9204
+S81	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	yes	no	0924f31c891a	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 0924f31c891a
+S81	col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	yes	no	726b1a0dd863	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 726b1a0dd863
+S81	col_h9_r1__t1__cl49d7a23e__pv534ef85e	yes	no	7817baefdf72	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 7817baefdf72
+S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	yes	no	c48098f62d3a	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash c48098f62d3a
+S81	col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	yes	no	5d95e933b0c9	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 5d95e933b0c9
+S81	col_h9_r1__t1__cl49d7a23e__pv87d52780	yes	no	254ea9d8e0bd	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 254ea9d8e0bd
+S81	col_h9_r1__t1__cl49d7a23e__pv8aaf8508	yes	no	705ab55898a7	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 705ab55898a7
+S81	col_h9_r1__t1__cl49d7a23e__pv9a5bd576	yes	no	04e8346443ae	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 04e8346443ae
+S81	col_h9_r1__t1__cl49d7a23e__pvadb6c679	yes	no	7ec8c6500890	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 7ec8c6500890
+S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	yes	no	c43c2b4bd149	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash c43c2b4bd149
+S81	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	yes	no	9186940091d6	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 9186940091d6
+S81	col_h9_r1__t1__clf32cde8d__pv48cfde67	yes	no	70b1e85a41de	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 70b1e85a41de
+S81	col_h9_r1__t1__clf32cde8d__pv63f488e9	yes	no	4e1ccc2d0987	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 4e1ccc2d0987
+S81	col_h9_r1__t1__clf32cde8d__pvd9381c1d	yes	no	2ee381d808e0	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 2ee381d808e0
+S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	yes	no	33d5ba38f1d8	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 33d5ba38f1d8
+S81	col_h9_r2__t1__cl774acf45__pvea45273b	yes	no	e154bb54a943	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash e154bb54a943
+S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	yes	no	c87464933e3e	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash c87464933e3e
+S81	col_h9_r2__t1__cl87f3ff59	yes	no	0ccb02c41f4a	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 0ccb02c41f4a
+S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	yes	no	90516563fd89	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 90516563fd89
+S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	yes	no	f571df9e53e4	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash f571df9e53e4
+S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	yes	no	9b90bf36c14f	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 9b90bf36c14f
+S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	yes	no	bfd780f15298	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash bfd780f15298
+S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	yes	no	9aa57e497dcb	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 9aa57e497dcb
+S81	col_h9_r2__t1__clce45cab5__pv09b9967e	yes	no	9322fba901f6	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 9322fba901f6
+S81	col_h9_r2__t1__clce45cab5__pv1aac64f0	yes	no	773619d12e18	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 773619d12e18
+S81	col_h9_r2__t1__clce45cab5__pv22267ca0	yes	no	d8dda1a86f76	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash d8dda1a86f76
+S81	col_h9_r2__t1__clce45cab5__pv31e47bd5	yes	no	ce318e14f2ae	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash ce318e14f2ae
+S81	col_h9_r2__t1__clce45cab5__pv6827937d	yes	no	0741305f98c1	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 0741305f98c1
+S81	col_h9_r2__t1__clce45cab5__pv9a22736e	yes	no	769ccd207105	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 769ccd207105
+S81	col_h9_r2__t1__clce45cab5__pvb3258867	yes	no	6591813687d6	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 6591813687d6
+S81	col_h9_r2__t1__clce45cab5__pvd2454d1a	yes	no	67955cacb5ba	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 67955cacb5ba
+S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	yes	no	8d4bc140a872	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 8d4bc140a872
 S81	dsdv_bk_g	yes	yes	449a377934ec	FITS	0	0	0	
 S81	dsdv_bksel_c	yes	yes	11f32154a370	FITS	0	0	0	
 S81	dsdv_bksel_q	yes	yes	ac34039bf1b1	FITS	0	0	0	
 S81	dsdv_eng_rr_e	yes	yes	e2eb598de76e	FITS	0	0	0	
-S81	dsdv_eng_rr_h0	yes	no	6dd854b03895	FITS	0	0	0	
+S81	dsdv_eng_rr_h0	yes	yes	e85ca92d5794	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash e85ca92d5794
 S81	dsdv_eng_rr_h1	yes	yes	fb5089a9f370	FITS	0	0	0	
 S81	dsdv_gunit_l0	yes	yes	c6afa1f282a0	FITS	0	0	0	
 S81	dsdv_gunit_l0r	yes	yes	244d2bde6236	FITS	0	0	0	
@@ -66,37 +150,58 @@ S81	ot_s81sl_capc5r	yes	yes	1bd42f9b082c	FITS	0	0	0
 S81	ot_s81sl_egg	yes	yes	5ea83db0b52c	FITS	0	0	0	
 S81	ot_s81sl_egn	yes	yes	1864cc3e9ddd	FITS	0	0	0	
 S81	ot_s81sl_kv_leaf__t1	yes	no	d9827f3f7ac5	FITS	0	0	0	
-S81	ot_s81sl_kv_leaf__t3	yes	no	9dd5e3a5f1da	FITS	0	0	0	
-S81	ot_s81sl_kv_leaf__t4	yes	no	69b353aaaf2c	FITS	0	0	0	
-S81	ot_s81sl_kv_leaf__t5	yes	no	c5572e4c8ff4	FITS	0	0	0	
-S81	ot_s81sl_leaf__t1	yes	no	d6beda754193	FITS	0	0	0	
-S81	ot_s81sl_leaf__t10	yes	no	da546765c20d	FITS	0	0	0	
-S81	ot_s81sl_leaf__t12	yes	no	83da8c7d6e7f	FITS	0	0	0	
+S81	ot_s81sl_kv_leaf__t3	yes	no	caac73d4b90a	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash caac73d4b90a
+S81	ot_s81sl_kv_leaf__t4	yes	no	cf8ad09d3b39	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash cf8ad09d3b39
+S81	ot_s81sl_kv_leaf__t5	yes	no	9caefad63bc5	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 9caefad63bc5
+S81	ot_s81sl_leaf__t1	yes	no	3869239eef50	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 3869239eef50
+S81	ot_s81sl_leaf__t10	yes	no	ae64fd1f672c	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash ae64fd1f672c
+S81	ot_s81sl_leaf__t11	yes	no	475c690a5338	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 475c690a5338
+S81	ot_s81sl_leaf__t12	yes	no	e8f56012eb84	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash e8f56012eb84
+S81	ot_s81sl_leaf__t13	yes	no	88fece03e6ae	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 88fece03e6ae
 S81	ot_s81sl_leaf__t15	yes	no	b583ec20ac15	FITS	0	0	0	
 S81	ot_s81sl_leaf__t16	yes	no	13f74247aa00	FITS	0	0	0	
+S81	ot_s81sl_leaf__t17	yes	no	64ca9989eceb	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 64ca9989eceb
+S81	ot_s81sl_leaf__t2	yes	no	14ab45cae1e2	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 14ab45cae1e2
 S81	ot_s81sl_leaf__t23	yes	no	54781a9dff48	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
 S81	ot_s81sl_leaf__t24__cl2456157b	yes	no	c15a18a1bc36	FITS	0	0	0	
+S81	ot_s81sl_leaf__t24__cl81374cd8	yes	no	aa38994b87d5	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash aa38994b87d5
 S81	ot_s81sl_leaf__t25__cl431c660f	yes	no	0771819160b8	NOT-CHECKED no plan ports	0	0	0	
-S81	ot_s81sl_leaf__t25__cl55642d17	yes	no	2f11d08928c8	FITS	0	0	0	
+S81	ot_s81sl_leaf__t25__cl55642d17	yes	no	1ed7b1db553d	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 1ed7b1db553d
+S81	ot_s81sl_leaf__t26	yes	no	4ff96d652a0e	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 4ff96d652a0e
 S81	ot_s81sl_leaf__t27	yes	no	820f1f9b990d	FITS	0	0	0	
-S81	ot_s81sl_leaf__t30	yes	no	167d1e998698	FITS	0	0	0	
+S81	ot_s81sl_leaf__t28	yes	no	101debc7fb67	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 101debc7fb67
+S81	ot_s81sl_leaf__t30	yes	no	4550973dd2d7	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 4550973dd2d7
 S81	ot_s81sl_leaf__t31	yes	no	909ce04e3a0d	FITS	0	0	0	
 S81	ot_s81sl_leaf__t34	yes	no	3de436490ecc	FITS	0	0	0	
 S81	ot_s81sl_leaf__t35	yes	no	db244bd7f5fb	FITS	0	0	0	
+S81	ot_s81sl_leaf__t37	yes	no	c7058f4c5179	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash c7058f4c5179
+S81	ot_s81sl_leaf__t38	yes	no	f282857fff44	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash f282857fff44
+S81	ot_s81sl_leaf__t39	yes	no	b51e97e8ba44	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash b51e97e8ba44
 S81	ot_s81sl_leaf__t4	yes	no	552db020076f	FITS	0	0	0	
 S81	ot_s81sl_leaf__t40__cl86ea32b3	yes	no	b82fabb6a335	FITS	0	0	0	
+S81	ot_s81sl_leaf__t40__cl86ea32b3__sid5S	yes	no	01df04bc7dc5	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 01df04bc7dc5
+S81	ot_s81sl_leaf__t40__clf8bbdae1	yes	no	e6e483c24663	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash e6e483c24663
+S81	ot_s81sl_leaf__t41	yes	no	61cad74cb0a7	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 61cad74cb0a7
 S81	ot_s81sl_leaf__t42	yes	no	8a54ca49a9ce	FITS	0	0	0	
+S81	ot_s81sl_leaf__t44__clf6cf8492	yes	no	338fb7f8ba8d	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 338fb7f8ba8d
+S81	ot_s81sl_leaf__t45	yes	no	883264caf1d6	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 883264caf1d6
 S81	ot_s81sl_leaf__t50	yes	no	28c0e445c4c3	FITS	0	0	0	
-S81	ot_s81sl_leaf__t51	yes	no	8cbe135a0b20	FITS	0	0	0	
-S81	ot_s81sl_leaf__t53__cl958451dd	yes	no	221d0a444c2b	FITS	0	0	0	
-S81	ot_s81sl_leaf__t54__cl501e5681	yes	no	f02aa2762044	FITS	0	0	0	
-S81	ot_s81sl_leaf__t55	yes	no	09b007ba57eb	FITS	0	0	0	
+S81	ot_s81sl_leaf__t51	yes	no	f1deca607355	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash f1deca607355
+S81	ot_s81sl_leaf__t53__cl958451dd	yes	no	87f450a0c32f	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 87f450a0c32f
+S81	ot_s81sl_leaf__t53__clb66fa5cb	yes	no	7033f322dce6	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 7033f322dce6
+S81	ot_s81sl_leaf__t54__cl501e5681	yes	no	00b8204798ee	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 00b8204798ee
+S81	ot_s81sl_leaf__t55	yes	no	4d1c9d6fb93f	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 4d1c9d6fb93f
+S81	ot_s81sl_leaf__t56	yes	no	885365c4e10c	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 885365c4e10c
 S81	ot_s81sl_leaf__t58	yes	no	4c7eb3da324b	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
 S81	ot_s81sl_leaf__t59	yes	no	ac960ddeb9c2	NOT-CHECKED layout not read	0	0	0	
 S81	ot_s81sl_leaf__t60	yes	no	8eec5d259a61	STRAP-OR-TAP-POSITION	0	0	0	clk_t4[0],clk_t5[0],clk_t7[0],clk_t9[0] strap/tap-moved 121
 S81	ot_s81sl_leaf__t65	yes	no	e73768c23e5d	STRAP-OR-TAP-POSITION	0	0	0	arst_n[0] strap/tap-moved 1
-S81	ot_s81sl_leaf__t70	yes	no	bf89b074eb08	FITS	0	0	0	
+S81	ot_s81sl_leaf__t68	yes	no	a203536e1eda	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash a203536e1eda
+S81	ot_s81sl_leaf__t70	yes	no	b5e9e244b33a	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash b5e9e244b33a
+S81	ot_s81sl_leaf__t71	yes	no	4fe7675d95f6	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 4fe7675d95f6
+S81	ot_s81sl_leaf__t73	yes	no	5ea954cdeb75	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 5ea954cdeb75
 S81	ot_s81sl_leaf__t74	yes	no	08a2d5729337	FITS	0	0	0	
+S81	ot_s81sl_leaf__t9	yes	no	acb58a66f706	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash acb58a66f706
 S81	ot_s81sl_ve_m	yes	yes	2e13f623b612	FITS	0	0	0	
 S81	ot_s81sl_ve_s	yes	yes	cb9be51d939d	FITS	0	0	0	
 S81	ot_s81sl_vn_a	yes	yes	3dd80461ccd5	FITS	0	0	0	
@@ -114,10 +219,14 @@ S81	seqhost__t1	yes	yes	95234b7118d9	FITS	0	0	0
 S81	serdes__t12	yes	no	1bb207089abd	FITS	0	0	0	
 S81	serdes__t13	yes	no	d043fb8c0095	FITS	0	0	0	
 S81	serdes__t14	yes	no	ce9a8eaacceb	NOT-CHECKED no plan ports	0	0	0	
+S81	serdes__t15__cla2127225	yes	no	b4c927be3323	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash b4c927be3323
+S81	serdes__t15__cla3d02796	yes	no	374ebeb77310	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 374ebeb77310
 S81	serdes__t16	yes	no	00dbe49ff45e	NOT-CHECKED no plan ports	0	0	0	
 S81	serdes__t1__clb45db5be	yes	yes	f2ba6fd5b97a	FITS	0	0	0	
 S81	serdes__t1__clfe1f0815	yes	no	87de3decb61c	FITS	0	0	0	
 S81	serdes__t2	yes	no	baf0542a19ae	FITS	0	0	0	
+S81	serdes__t3	yes	no	7ee414ca25bc	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 7ee414ca25bc
+S81	serdes__t4	yes	no	2a88e45d3258	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 2a88e45d3258
 S81	slice_station__t12	yes	yes	8480dba3396b	CLOCK-TAP-ONLY	0	4	0	clk_t20[0],clk_t21[0],clk_t22[0],clk_t23[0] strap/tap-moved 8
 S81	slice_station__t14	yes	yes	7ce56cbb8f8f	FITS	0	0	0	
 S81	slice_station__t17	yes	yes	64c453af2476	CLOCK-TAP-ONLY	0	4	0	clk_t17[0],clk_t18[0],clk_t19[0],clk_t20[0] strap/tap-moved 20
@@ -147,7 +256,7 @@ S81	slice_station__t40__clc8fb2c8c	yes	yes	9f3656dbcce3	CLOCK-TAP-ONLY	0	18	0	cl
 S81	slice_station__t41	yes	yes	614ed61551e6	CLOCK-TAP-ONLY	0	36	0	clk_t80[0],clk_t81[0],clk_t82[0],clk_t83[0]
 S81	slice_station__t42__cl4bd1432c	yes	yes	8bd2121bfdf6	CLOCK-TAP-ONLY	0	17	0	clk_t61[0],clk_t62[0],clk_t63[0],clk_t64[0]
 S81	slice_station__t42__clcf44e680	yes	yes	2aceb8575afc	CLOCK-TAP-ONLY	0	17	0	clk_t62[0],clk_t63[0],clk_t64[0],clk_t65[0]
-S81	slice_station__t43	yes	no	70c1cfe8f17d	PIN-MOVED	0	24	3041	ft1_i[0],ft1_i[1],ft1_i[2],ft1_i[3]
+S81	slice_station__t43	yes	no	fd6be3b58e65	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash fd6be3b58e65
 S81	slice_station__t44	yes	yes	ce1dfe82fe46	FITS	0	0	0	
 S81	slice_station__t45	yes	yes	ebe92d811b18	FITS	0	0	0	
 S81	slice_station__t46	yes	yes	482eb348126f	FITS	0	0	0	
@@ -164,6 +273,8 @@ S81	slice_station__t7__cl362204c4	yes	yes	fe57ca07208a	CLOCK-TAP-ONLY	0	3	0	clk_
 S81	slice_station__t7__cl503f4913	yes	yes	27c7f2c1012f	CLOCK-TAP-ONLY	0	3	0	clk_t24[0],clk_t25[0],clk_t26[0]
 S81	slice_station__t7__cl945bc067	yes	yes	5e648d2f11c6	FITS	0	0	0	
 S81	slice_station__t8	yes	yes	cd7a444931e7	FITS	0	0	0	
+S81	svc_hi_dsdv_svc_rs__t1_rs	yes	no	a7a7a8716e1e	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash a7a7a8716e1e
+S81	svc_hi_dsdv_svc_rs__t4	yes	no	2660cd9b54cd	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 2660cd9b54cd
 HEAD	hd_ctl	yes	yes	f0936b698c2c	FITS	0	0	0	
 HEAD	hd_ctl_e	yes	yes	a350408a6122	FITS	0	0	0	
 HEAD	hd_ctl_n	yes	yes	98ab6a16c03c	FITS	0	0	0	
@@ -174,8 +285,8 @@ HEAD	hd_lep0N	yes	no	566976b27306	FITS	0	0	0
 HEAD	hd_lep0N_w	yes	no	b51199abd078	FITS	0	0	0	
 HEAD	hd_mesh	yes	yes	fc0e0d70a653	FITS	0	0	0	
 HEAD	hd_mesh_e	yes	no	c3b3ab0ed531	FITS	0	0	0	
-HEAD	hd_serdes	yes	yes	a41b4bf960df	NOT-CHECKED layout not read	0	0	0	
-HEAD	hd_spn	yes	no	e8ef5854caad	FITS	0	0	0	
+HEAD	hd_serdes	yes	no	3c080a48039a	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 3c080a48039a
+HEAD	hd_spn	yes	yes	1bd3fd857837	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 1bd3fd857837
 HEAD	hd_spn_end	yes	yes	97f5279c0184	FITS	0	0	0	
 HEAD	hd_spn_eshim_rx	yes	yes	37a20c4fb6ab	FITS	0	0	0	
 HEAD	hd_spn_eshim_tx	yes	yes	e430faed255b	FITS	0	0	0	
@@ -188,7 +299,7 @@ HEAD	hd_st_n3_turn	yes	yes	ec0e39f336ca	FITS	0	0	0
 HEAD	hd_st_n4	yes	yes	112bac378925	FITS	0	0	0	
 HEAD	hd_st_str	yes	yes	1ca61e990b40	FITS	0	0	0	
 HEAD	hd_st_turn	yes	yes	03e3f5731316	FITS	0	0	0	
-HEAD	hd_tile	yes	no	af7d64cb7bea	FITS	0	0	0	
+HEAD	hd_tile	yes	no	50cde4f3dbd0	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 50cde4f3dbd0
 HEAD	hd_turn_a	yes	yes	d1ad21838626	FITS	0	0	0	
 HEAD	hd_turn_b	yes	yes	4acee67e5567	FITS	0	0	0	
 HEAD	ot_s81_kp4_dchn	yes	yes	3afdd80f74ad	FITS	0	0	0	
@@ -198,7 +309,8 @@ HEAD	ot_s81hd_he_epc	yes	yes	63bb24d399d3	FITS	0	0	0
 HEAD	ot_s81hd_lep_pair	yes	yes	44c8f27e422f	PIN-MOVED	0	0	1	rst_n[0]
 QC	cbf_q00__cl1b5a6458	yes	yes	61d58a295f71	FITS	0	0	0	
 QC	cbf_q00__cl870de686	yes	yes	a0a3c821089e	FITS	0	0	0	
-QC	cbf_q01_s2	yes	no	28db8a92fd64	FITS	0	0	0	
+QC	cbf_q01	yes	yes	ec7b6d5a6587	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash ec7b6d5a6587
+QC	cbf_q01_s2	yes	no	f3f45e00ecac	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash f3f45e00ecac
 QC	cbf_q11	yes	yes	de788517823e	FITS	0	0	0	
 QC	cbn_q00__cl622f65d2	yes	no	76765eae9667	FITS	0	0	0	
 QC	cbn_q00__cld7bf7197	yes	yes	fba3ac39e115	STRAP-OR-TAP-POSITION	0	0	0	strap_ca_efall[0],strap_ca_k_bc_i00[0],strap_ca_k_bc_i00[1],strap_ca_k_bc_i00[2] strap/tap-moved 32
@@ -211,7 +323,8 @@ QC	cbn_q11__cl5cc92dfe	yes	yes	b353a1f9b2a1	FITS	0	0	0
 QC	cbx_q10__cl89936551	yes	no	19bd41672305	FITS	0	0	0	
 QC	cbx_q10__cl89936551_h	yes	no	12036017f348	FITS	0	0	0	
 QC	cbx_q10__cl94a12200_h	yes	no	90d4757e70e3	FITS	0	0	0	
-QC	coll_ft__cl78c7b300	yes	yes	657dcf2e3f34	STRAP-OR-TAP-POSITION	0	0	0	strap_ca_k_crec_rx_s1_i[0],strap_ca_k_crec_rx_s1_i[1],strap_ca_k_crec_rx_s1_i[2],strap_ca_k_crec_rx_s1_i[3] strap/tap-moved 30
+QC	coll_core	yes	no	8e88ad4c88be	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 8e88ad4c88be
+QC	coll_ft__cl78c7b300	yes	yes	b5a5a736ad2d	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash b5a5a736ad2d
 QC	coll_ft__cla4a25d77	yes	yes	58a9891160cc	CLOCK-TAP-ONLY	0	17	0	clk_t8[0],clk_t9[0],clk_t10[0],clk_t11[0] strap/tap-moved 36
 QC	coll_ftc	yes	no	0ef759332d7a	STRAP-OR-TAP-POSITION	0	0	0	rst_o_1[0],rst_o_2[0],start_o_1[0],start_o_2[0] strap/tap-moved 4
 QC	coll_ftm	yes	yes	f7e5e165a742	FITS	0	0	0	
@@ -226,7 +339,7 @@ QC	qc_cland_w515_n_d8_nb_codex	yes	yes	de26bc1017ae	FITS	0	0	0
 QC	qc_cland_w515_n_d8_rsf_codex	yes	yes	214a7e3e12bd	FITS	0	0	0	
 QC	qc_cland_w517_s_d4_bci00_codex	yes	yes	490eda320d4e	FITS	0	0	0	
 QC	qc_cland_w517_s_d4_bci10_codex	yes	yes	adefc742cfcd	FITS	0	0	0	
-QC	qfd_dv_s5_ctl_repair4_leaf	yes	yes	d4eea4539479	FITS	0	0	0	
+QC	qfd_dv_s5_ctl_repair4_leaf	yes	no	fe429fda1699	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash fe429fda1699
 QC	qfd_dv_s5_red2_leaf	yes	yes	468d77ec169e	FITS	0	0	0	
 QC	qfd_dv_s5_sc2_leaf	yes	yes	09dbfae5cdcd	FITS	0	0	0	
 QC	qfd_dv_s5_sc2_leaf_dn0	yes	yes	637aa27a7f9f	FITS	0	0	0	
@@ -299,7 +412,8 @@ QC	sle_hc2__cl9c4c4509__clf60c5152__pv0d63d22b	yes	yes	d5aa45b2a9c9	CLOCK-TAP-ON
 QC	sle_hc2__cl9c4c4509__clf60c5152__pvcf529cc9	yes	yes	018c9f4950ac	CLOCK-TAP-ONLY	0	3	0	clk_t126[0],clk_t127[0],clk_t128[0],clk[0] strap/tap-moved 126
 QC	sle_hc2__clcc5e3e61	yes	yes	6d612d90ea99	STRAP-OR-TAP-POSITION	0	0	0	clk[0],clk_t1[0],clk_t2[0],clk_t3[0] strap/tap-moved 126
 QC	sle_sc_v1__cl115da35f	yes	yes	fd09344155a8	FITS	0	0	0	
-QC	sle_sc_v2	yes	no	5d451ac0c7c6	PIN-MOVED	0	65	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 72
+QC	sle_sc_v2	yes	no	83aefdeec10b	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 83aefdeec10b
+QC	sle_sc_v3	yes	no	2434e624e45e	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 2434e624e45e
 QC	sle_st_a_v1__cl67389ecd	yes	yes	58d53b019fbd	FITS	0	0	0	
 QC	sle_st_a_v1__cl989804f6__cl18eece69	yes	yes	32c9dfad6443	FITS	0	0	0	
 QC	sle_st_a_v1__cl989804f6__cled3c1d7b	yes	yes	5f86d9d1c817	FITS	0	0	0	
@@ -313,7 +427,7 @@ QC	sle_st_b_v2__cl14c98df5__pv41c959f3	yes	yes	e2093c3e6a3e	CLOCK-TAP-ONLY	0	8	0
 QC	sle_st_b_v2__cl14c98df5__pvcd986c42	yes	yes	5b7479590d7e	CLOCK-TAP-ONLY	0	4	0	clk_t126[0],clk_t127[0],clk_t128[0],clk_t129[0] strap/tap-moved 126
 QC	sle_st_b_v2__clfde1249e	yes	yes	0f32d7f298d5	CLOCK-TAP-ONLY	0	5	0	clk_t124[0],clk_t125[0],clk_t126[0],clk_t127[0] strap/tap-moved 124
 QC	sle_stm_v1__cl27746664	yes	yes	4410aacb81ad	FITS	0	0	0	
-QC	sle_stm_v1__clbe630b9c	yes	no	2c9d9603b5e6	PIN-MOVED	0	0	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 2
+QC	sle_stm_v1__clbe630b9c	yes	no	c47ed9723f6d	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash c47ed9723f6d
 QC	sle_stm_v2__cl55be2264	yes	no	9865145b16c1	PIN-MOVED	0	41	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 80
 QC	sle_stm_v2__cl7b3062fa	yes	yes	bac42d695ed4	FITS	0	0	0	
 QC	sle_stm_v3	yes	yes	ccb3c413a6bd	CLOCK-TAP-ONLY	0	39	0	clk_t93[0],clk_t94[0],clk_t95[0],clk_t96[0] strap/tap-moved 93
@@ -343,10 +457,11 @@ QC	slw_hc3__clccfc3e6b__pv39aac7a1	yes	yes	614daa26c46a	FITS	0	0	0
 QC	slw_hc3__clccfc3e6b__pvcca9ff41	yes	yes	d68914163269	FITS	0	0	0	
 QC	slw_hc3__cld86a7ad4__pv6c2c33ed	yes	yes	a0d3bf3ac79e	FITS	0	0	0	
 QC	slw_hc3__cld86a7ad4__pvfd488b8f	yes	yes	d0c405541add	FITS	0	0	0	
+QC	slw_sc_v1__cl63e5a7a2	yes	no	1696dd57a12b	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 1696dd57a12b
 QC	slw_sc_v1__cl64543eaf__cl4590432d	yes	no	7f1e95065ea5	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
-QC	slw_sc_v1__cl64543eaf__cl5e017c6f	yes	no	36a0895550ac	PIN-MOVED	0	2	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	slw_sc_v1__cl64543eaf__cl5e017c6f	yes	no	d756502a5b4a	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash d756502a5b4a
 QC	slw_sc_v2	yes	no	9f6392e4d9fd	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
-QC	slw_sc_v3	yes	no	9f6392e4d9fd	PORT-MISSING	4	32	1952	strap_ca_efall[0],strap_ca_pad[0],cland_rstart_out[0],cland_tstart_in[0] strap/tap-moved 187
+QC	slw_sc_v3	yes	no	b91de604e8f6	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash b91de604e8f6
 QC	slw_st_a_v1__clb036e152	yes	yes	efd2331074f1	FITS	0	0	0	
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	yes	yes	c7e4693f466b	FITS	0	0	0	
 QC	slw_st_a_v1__clfc5867a6__pvf82a6c28	yes	yes	0135ad654407	FITS	0	0	0	
@@ -358,6 +473,7 @@ QC	slw_st_b_v1__cle6023ec2	yes	yes	8da63ccfb6a1	CLOCK-TAP-ONLY	0	4	0	clk_t120[0]
 QC	slw_st_b_v2__pva66d0f22__pv3d7bec84	yes	yes	59698bb4bb7d	CLOCK-TAP-ONLY	0	13	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0] strap/tap-moved 116
 QC	slw_st_b_v2__pva66d0f22__pvb80e2003	yes	yes	e31e5a64e992	CLOCK-TAP-ONLY	0	4	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0]
 QC	slw_st_b_v2__pvc2ec5bfb	yes	yes	7231ee658391	CLOCK-TAP-ONLY	0	4	0	clk_t116[0],clk_t117[0],clk_t118[0],clk_t119[0] strap/tap-moved 73
+QC	slw_stm_v1__cle34a73c3	yes	no	d0609d4f5214	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash d0609d4f5214
 QC	slw_stm_v2__cl1ca9c415	yes	yes	a1a03e06a131	CLOCK-TAP-ONLY	0	123	0	clk_t86[0],clk_t87[0],clk_t88[0],clk_t89[0] strap/tap-moved 86
 QC	slw_stm_v2__cl9beb65e6	yes	yes	61b86d4dadc0	FITS	0	0	0	
 QC	slw_stm_v3	yes	yes	e8260dc093de	CLOCK-TAP-ONLY	0	158	0	clk_t84[0],clk_t85[0],clk_t86[0],clk_t87[0] strap/tap-moved 84
@@ -384,11 +500,11 @@ KV	kv3_astk	yes	yes	1aeabd409cf3	FITS	0	0	0
 KV	kv3_head_eighth_e0	yes	yes	77bf22569002	FITS	0	0	0	
 KV	kv3_head_eighth_e1	yes	yes	040dfb6e50c6	FITS	0	0	0	
 KV	kv3_head_eighth_e2#216x216/abf6eff1c590d902	yes	yes	55128e5efb7b	FITS	0	0	0	
-KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	yes	yes	55128e5efb7b	PIN-MOVED	0	0	68	g_t_4_u_stk__gf_o[0],g_t_4_u_stk__kp_o[0],g_t_4_u_stk__kp_o[1],g_t_4_u_stk__kp_o[2]
+KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	yes	yes	2818b490504c	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 2818b490504c
 KV	kv3_head_eighth_e5	yes	yes	4df37ad00029	FITS	0	0	0	
 KV	kv3_head_eighth_e6	yes	yes	37e42e905c9d	FITS	0	0	0	
 KV	kv3_hg_v1p2	yes	no	4d924706a53d	FITS	0	0	0	
-KV	kv3_hgi	yes	no	b746ee6cb299	FITS	0	0	0	
+KV	kv3_hgi	yes	no	434fbb43a9aa	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 434fbb43a9aa
 KV	kv3_hgi_v1__cl141fc26e	yes	no	0f4e2d8f26d0	FITS	0	0	0	
 KV	kv3_hgi_v1__cl42bc8b12	yes	no	d0e1a09935f7	FITS	0	0	0	
 KV	kv3_hgi_v2__cl2862d491	yes	no	fe842dded5e9	FITS	0	0	0	
@@ -399,7 +515,10 @@ KV	kv3_hgi_v5	yes	no	24e8c83f5139	FITS	0	0	0
 KV	kv3_hgi_v6	yes	no	2d85ec2141bd	FITS	0	0	0	
 KV	kv3_hgi_v7	yes	no	b0db5e3b0067	FITS	0	0	0	
 KV	kv3_hgi_v8	yes	no	ffb770b4c983	FITS	0	0	0	
+KV	kv3_hroot	yes	no	8c8d54975848	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 8c8d54975848
+KV	kv3_hub_Ei	yes	no	19bb0b151d7f	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 19bb0b151d7f
 KV	kv3_hub_Eo	yes	no	49e6b9e631df	FITS	0	0	0	
+KV	kv3_io_cor	yes	no	7eb9bcf07cd2	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 7eb9bcf07cd2
 KV	kv3_io_cor_v1	yes	no	9f446be56cff	FITS	0	0	0	
 KV	kv3_io_ft	yes	yes	e53bf6b2a66a	FITS	0	0	0	
 KV	kv3_io_ft_v1	yes	yes	f3a50db9d7ea	FITS	0	0	0	
@@ -461,7 +580,7 @@ KV	ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9	yes	yes	ceda73b2ce30	FITS	
 KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	yes	yes	ceda73b2ce30	PIN-MOVED	0	0	4619	fault[0],join_go[0],sf[0],sf[1]
 KV	qkd_ahub	yes	yes	3b7ea319e6bd	FITS	0	0	0	
 KV	qkd_astk_ex_s	yes	yes	adf17ac64241	FITS	0	0	0	
-KV	qkd_ectlk_q0	yes	no	9f7a9501a377	FITS	0	0	0	
+KV	qkd_ectlk_q0	yes	yes	f2a913dd3c9b	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash f2a913dd3c9b
 KV	qkd_ectlk_q1	yes	yes	526342d08f5b	FITS	0	0	0	
 KV	qkd_ectlk_q2	yes	yes	fbdad447fa52	FITS	0	0	0	
 KV	qkd_ectlk_q3	yes	yes	b298ae9b8e66	FITS	0	0	0	
