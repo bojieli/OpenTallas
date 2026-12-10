@@ -46,4 +46,19 @@ KV	kv3_head_eighth_e5	signed: counter source unverified (79 on terminated hosts;
 KV	qkd_hr_core_prompt	signed: counter source unverified (2 on terminated hosts; alternative witness: yes: store record 946f696e11d2 db 1fb4ba2952c9 verdict LOCAL_PASS_NEEDS_PARENT tier SIGNED-OFF); witness not independent: it is the tally's own cited record 946f696e11d2
 KV	qkd_hr_core_tx	new record 0a5c8270606c (die bays 4, DRC 0, shorts 0, pin audit 3628/3628, 164.16 x 164.16, export 8c919bfd47fff657) is ROUTED+DRC; stage 2 closing (AUTO-CLOSE2, unit oth-ubuntu-3963177-1796876536); the old signed record da297979af3f stays counted until the new one signs (KV-AREA-SYSIO 12-09)
 
-S81	ot_s81sl_leaf__t10	die-bay read-back FAIL (plan-regenerated): 310 bays, 32 windows with no free bay; mark only, not a hold, until DIE-S81-KV confirms with the kit bands (DIE-S81-KV 12-10)
+S81	ot_s81sl_leaf__t10	die-bay read-back FAIL (plan-regenerated): 310 bays, 32 windows with no free bay; mark only, not a hold, until DIE-S81-KV confirms with the kit bands (DIE-S81-KV 12-10); die-bay read-back FAIL (windows 32, pinface 150.63); 12 (DIE-S81-KV 12-10); mark only
+
+S81	ot_s81sl_leaf__t13	die-bay read-back FAIL (windows 20, pinface 152.31); 38 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t16	die-bay read-back FAIL (windows 18, pinface 75.05); 13 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t17	die-bay read-back FAIL (windows 38, pinface 151.93); 41 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t24__cl81374cd8	die-bay read-back FAIL (windows 34, pinface 160.29); 30 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t27	die-bay read-back FAIL (windows 19, pinface 166.08); 31 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t28	die-bay read-back FAIL (windows 14, pinface 142.75); 25 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t31	die-bay read-back FAIL (windows 40, pinface 166.08); 32 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t34	die-bay read-back FAIL (windows 20, pinface 143.63); 36 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t35	die-bay read-back FAIL (windows 13, pinface 75.15); 48 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t44__clf6cf8492	die-bay read-back FAIL (windows 13, pinface 112.84); 24 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t60	die-bay read-back FAIL (windows 28, pinface 86.34); 29 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t65	die-bay read-back FAIL (windows 27, pinface 82.70); 27 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t68	die-bay read-back FAIL (windows 22, pinface 98.97); 20 (DIE-S81-KV 12-10); mark only
+S81	ot_s81sl_leaf__t71	die-bay read-back FAIL (windows 19, pinface 152.31); 19 (DIE-S81-KV 12-10); mark only
