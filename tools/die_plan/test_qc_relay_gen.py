@@ -35,12 +35,20 @@ def test_tap_leg_is_spliced_between_the_driver_and_the_tap_pin():
     assert t["meta"]["relay_gen"]["relays"] == 3 and t["meta"]["relay_gen"]["legs"] == 2
 
 
-def test_same_bay_point_takes_consecutive_slots_and_overfull_is_a_problem():
+def test_same_bay_point_takes_consecutive_rows_and_overfull_is_a_problem():
     t = tree()
     r = [dict(kind="tree", child="c", parent="p", a=[1000, 0], b=[100, 0], relays=[[700, 0], [700, 0], [700, 0], [700, 0]])]
     t, out, prob = G.generate(t, r, reach=1000, max_per_bay=3)
-    xs = sorted(t["sites"]["rl_c_%d" % k][0] for k in range(4))
-    assert xs == [700, 701.08, 702.16, 703.24] and [p[0] for p in prob] == ["OVERFULL"]
+    ys = sorted(t["sites"]["rl_c_%d" % k][1] for k in range(4))
+    assert ys[:3] == [0, 0.27, 0.54] and [p[0] for p in prob] == ["OVERFULL"]
+
+
+def test_rows_of_a_bay_already_used_by_tree_cells_are_skipped():
+    t = tree()
+    t["sites"]["z"] = [700.5, 0.27]                               # an existing cell in the second row of the bay at (700, 0)
+    r = [dict(kind="tree", child="c", parent="p", a=[1000, 0], b=[100, 0], relays=[[700, 0], [700, 0], [400, 0]])]
+    t, out, prob = G.generate(t, r, reach=1000)
+    assert prob == [] and t["sites"]["rl_c_0"] == [700, 0] and t["sites"]["rl_c_1"] == [700, 0.54] and t["sites"]["rl_c_2"] == [400, 0]
 
 
 def test_long_hop_stale_row_missing_child_and_rerun_are_problems_not_guesses():

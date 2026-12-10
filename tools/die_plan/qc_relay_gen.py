@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """QC die clock option B generator: relay inverter pairs on legal bays for the clock edges longer than the 405 um reach.
 
-  qc_relay_gen.py --tree TREE.json --edges EDGES_RELAY.json --out TREE_RELAY.json [--report relays.tsv] [--reach 405] [--slot-um 1.08] [--max-per-bay 3]
+  qc_relay_gen.py --tree TREE.json --edges EDGES_RELAY.json --out TREE_RELAY.json [--report relays.tsv] [--reach 405] [--row-um 0.27] [--max-per-bay 3]
 
 TREE.json   kit/clock/tree.json format (parent_of, sites{cell: [x, y]} lower-left die um, node_stages, taps[...driver, path, xy]).
 EDGES_RELAY edges_relay.json of feas.py: {"rows": [{kind tree|tap, child, parent, a, b, relays: [[x, y] ...]}]}; a = the child's (tree) / driver's (tap) site,
             b = the parent's site (tree) / the tap pin (tap); relays[0] is nearest to a, hops go a -> relays[0] -> ... -> b.
 Each relay point becomes one repeater cell rl_<child>_<k> (an inv2 pair, polarity kept) placed on the bay point; a tree leg is spliced between the child and its
 parent (parent_of rewritten, stage +n for the child's whole subtree); a tap leg between the tap's driver cell and the tap pin (tap driver / path rewritten).
-Several relays on one bay point take consecutive slots (x + slot * slot_um); more than max_per_bay on a point, a hop longer than the reach, a missing child
+A bay holds 3 rows of 0.27 um (6 die cells = 3 inv2 pairs): a relay takes the first row of its bay that no existing cell and no earlier relay occupies (y + row * row_um); with no free row, a hop longer than the reach, a missing child
 or a child/driver that no longer matches its row are reported as problems (exit 1), nothing is guessed.  Exit 0 = every relay chain checked, 2 = bad input."""
 import argparse
 import collections
@@ -37,11 +37,20 @@ def bump_subtree(root, n, kids, stages):
         todo.extend(kids.get(c, ()))
 
 
-def generate(tree, rows, reach=405.0, slot_um=1.08, max_per_bay=3):
+def generate(tree, rows, reach=405.0, row_um=0.27, max_per_bay=3):
     """-> (tree', relay rows, problems); tree is modified in place and returned"""
     parent_of, sites, stages, taps = tree["parent_of"], tree["sites"], tree.setdefault("node_stages", {}), tree.get("taps", [])
     kids = children_of(parent_of)
-    occ = collections.Counter((round(x, 2), round(y, 2)) for x, y in sites.values())
+    bay_w, bay_h = 3.24, row_um * max_per_bay
+    rows_used = collections.defaultdict(set)          # (bay x, bay y) of a relay point -> row indexes taken
+    allsites = sorted(sites.values())
+
+    def taken(bx, by):
+        got = set()
+        for x, y in allsites:
+            if bx - 0.01 <= x < bx + bay_w and by - 0.01 <= y < by + bay_h - 0.001:
+                got.add(int(round((y - by) / row_um)))
+        return got
     by_driver = collections.defaultdict(list)
     for t in taps:
         by_driver[t.get("driver")].append(t)
@@ -61,11 +70,14 @@ def generate(tree, rows, reach=405.0, slot_um=1.08, max_per_bay=3):
         pts = []
         for p in rel:
             key = (round(p[0], 2), round(p[1], 2))
-            slot = occ[key]
-            if slot >= max_per_bay:
-                prob.append(("OVERFULL", child, "bay point %s holds %d cells (max %d)" % (key, slot, max_per_bay)))
-            occ[key] += 1
-            pts.append([round(p[0] + slot * slot_um, 3), round(p[1], 3)])
+            if key not in rows_used:
+                rows_used[key] = taken(p[0], p[1])
+            free = [k for k in range(max_per_bay) if k not in rows_used[key]]
+            if not free:
+                prob.append(("OVERFULL", child, "bay point %s has no free row of %d" % (key, max_per_bay)))
+                free = [max_per_bay - 1]
+            rows_used[key].add(free[0])
+            pts.append([round(p[0], 3), round(p[1] + free[0] * row_um, 3)])
         chain_pts = [r["a"]] + pts + [r["b"]]                       # a -> relays -> b
         hops = [man(chain_pts[i], chain_pts[i + 1]) for i in range(len(chain_pts) - 1)]
         if max(hops) > reach + 1e-6:
@@ -111,7 +123,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tree", required=True); ap.add_argument("--edges", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--report"); ap.add_argument("--reach", type=float, default=405.0)
-    ap.add_argument("--slot-um", type=float, default=1.08); ap.add_argument("--max-per-bay", type=int, default=3)
+    ap.add_argument("--row-um", type=float, default=0.27); ap.add_argument("--max-per-bay", type=int, default=3)
     a = ap.parse_args(argv)
     try:
         tree = json.load(open(a.tree))
@@ -119,7 +131,7 @@ def main(argv=None):
     except (OSError, ValueError, KeyError) as e:
         print("QC-RELAY-GEN ERROR %s: %s" % (type(e).__name__, e), flush=True)
         return 2
-    tree, out, prob = generate(tree, rows, a.reach, a.slot_um, a.max_per_bay)
+    tree, out, prob = generate(tree, rows, a.reach, a.row_um, a.max_per_bay)
     for p in prob:
         print("QC-RELAY-GEN PROBLEM %s %s: %s" % p, flush=True)
     json.dump(tree, open(a.out, "w"))
