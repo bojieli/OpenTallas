@@ -1,4 +1,5 @@
 # die unit stage1 signed db(selected, 12 hex) verdict missing missing_clock_taps moved examples : counted database against the die plan ports; ONE row per counted unit, keyed by the tally's selected database (RECORDS-HYGIENE R36 P10 12-10; rows on other hashes dropped)
+die	unit	stage1	signed	db	verdict	missing	missing_clock_taps	moved	examples
 S81	col_h10_r0_p4__t1__pvcc166a6d	yes	no	6ccf2bb2e1d6	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 6ccf2bb2e1d6
 S81	col_h10_r1__t1__cl95b37463__pv0713a75a	yes	no	a0d8c765d698	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash a0d8c765d698
 S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	yes	no	5306ee5ea948	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 5306ee5ea948
