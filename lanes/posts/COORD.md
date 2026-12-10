@@ -2350,3 +2350,4 @@
   Stock gate GREEN 9/9. The classifier reads detailed pin-metal evidence when the summary omits it, with exact ODB SHA and verdict agreement. Five existing archive records passed the corrected per-record check. Two measured-short controls still fail.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-10 03:24 PST FLEET epyc13 stall monitor 03:24 PST: dirty 56 GB, writeback 802 MB, IO pressure full avg10=80.11, D-state procs 194; paused QC workers: 0
+- 2026-12-10 03:24 PST RULING
