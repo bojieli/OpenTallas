@@ -310,3 +310,20 @@ def test_shift_e_band_point_near_cores_rides_full_dx():
     r["clock"]["taps"].append({"name": "n", "xy": [460.8, 600.0]})       # 10.8 um E of the block
     g = LG.shift_row(r, 100.0)
     assert g["clock"]["taps"][1]["xy"][0] == 560.8                        # mutant (compress from cx): ~541 -> inside shifted halo
+
+
+def test_rects_move_both_corners_and_stay_valid():
+    """t6 +146.88 W: a clock.reserved_sites_um rect is [x0, y0, x1, y1]; is_pt took it as one point and moved x0 only (inverted rect)"""
+    r = row()
+    r["clock"]["reserved_sites_um"] = [{"kind": "die_clock_tree", "rect_um": [520.0, 300.0, 540.0, 310.0], "stack_um": [[522.0, 300.0, 530.0, 304.0]]},
+                                       {"kind": "die_clock_tree", "rect_um": [100.0, 300.0, 140.0, 310.0]}]
+    r["clock"]["die_islands_um"] = [[480.0, 500.0, 500.0, 520.0]]
+    g = LG.grow_row(r, 100.0, xcut=300.0)
+    rs = g["clock"]["reserved_sites_um"]
+    assert rs[0]["rect_um"] == [620.0, 300.0, 640.0, 310.0] and rs[0]["stack_um"] == [[622.0, 300.0, 630.0, 304.0]]
+    assert rs[1]["rect_um"] == [100.0, 300.0, 140.0, 310.0]                       # west of the cut: unchanged
+    assert g["clock"]["die_islands_um"] == [[580.0, 500.0, 600.0, 520.0]]
+    straddle = row()
+    straddle["clock"]["reserved_sites_um"] = [{"kind": "die_clock_tree", "rect_um": [280.0, 300.0, 320.0, 310.0]}]
+    w = LG.grow_row(straddle, 100.0, xcut=300.0)["clock"]["reserved_sites_um"][0]["rect_um"]
+    assert w == [280.0, 300.0, 420.0, 310.0] and w[2] > w[0]                       # a rect across the cut widens, never inverts

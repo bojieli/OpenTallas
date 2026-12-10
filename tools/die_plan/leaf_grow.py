@@ -95,12 +95,37 @@ def xform(pt, W, H, dx, dy, xcut, ycut, pinned):
     return [pt[0] if nx == x else round(nx, 4), pt[1] if ny == y else round(ny, 4)] + list(pt[2:])
 
 
-def walk(o, f, pinned):
+RECT_KEYS = ("rect_um", "rects_um", "origin_rect_um", "stack_um", "die_islands_um", "keepouts_um", "keepout_um", "tap_windows_um",
+             "band_tap_windows_um", "tap_reserved_um", "box_um", "bbox_um", "exclude_um", "freg_rect_um")
+
+
+def is_rect(v):
+    return isinstance(v, list) and len(v) == 4 and all(isnum(x) for x in v)
+
+
+def map_rect(r, f, pinned):
+    """a rect [x0, y0, x1, y1]: BOTH corners go through f (is_pt took the 4-number rect for one point and moved x0, y0 only:
+    t6 +146.88 W left reserved_sites_um rects inverted, [1037.3, 665.1, 906.9, 812.4]); x1 > x0 and y1 > y0 stay true"""
+    a, b = f([r[0], r[1]], pinned), f([r[2], r[3]], pinned)
+    out = [a[0], a[1], b[0], b[1]]
+    if out[2] <= out[0] or out[3] <= out[1]:
+        raise ValueError(f"rect {r} became empty or inverted: {out}")
+    return out
+
+
+def walk(o, f, pinned, key=None):
     """rebuild o with every [x, y] point mapped by f(pt, pinned); subtrees named in PIN_* switch pinned on"""
+    if key in RECT_KEYS:
+        if is_rect(o):
+            return map_rect(o, f, pinned)
+        if isinstance(o, list) and o and all(is_rect(x) for x in o):
+            return [map_rect(x, f, pinned) for x in o]
     if isinstance(o, dict):
         out = {}
         for k, v in o.items():
-            if k.endswith("window_um") or k in ("window", "in_window_um", "out_window_um"):
+            if k in RECT_KEYS and (is_rect(v) or (isinstance(v, list) and v and all(is_rect(x) for x in v))):
+                out[k] = walk(v, f, pinned, k)
+            elif k.endswith("window_um") or k in ("window", "in_window_um", "out_window_um"):
                 out[k] = v                                  # 1-D along a face: never an (x, y) point
             elif k in ("outline_um", "bit_site_cell_um", "track_offset_um", "legs_um", "cell_wh_um", "bits", "relay_depth"):
                 out[k] = v
