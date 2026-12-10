@@ -280,3 +280,9 @@ def test_slot_not_checked_is_its_own_class_and_not_a_mark():                    
             dict(die="S81", unit="b", stage1="yes", signed="no", equivalence="PENDING")]
     assert M.clean_counts(rows)[0] == 2 and M.clean_counts_slot_strict(rows)[0] == 1 and M.slot_unchecked_count(rows) == 1
     assert [c for c, _ in M.mark_classes(rows[0])] == ["slot-not-checked"]
+
+
+def test_pin_moved_is_its_own_class_in_marks_to_clear():                               # DIE-S81-KV 12-10
+    import tally_marks as M
+    r = dict(die="S81", unit="u", stage1="yes", signed="no", equivalence="PENDING", slot_fit="PIN-MOVED: signal pins off the plan")
+    assert [c for c, _ in M.mark_classes(r)] == ["pin-moved"]

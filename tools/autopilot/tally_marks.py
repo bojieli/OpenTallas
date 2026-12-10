@@ -72,6 +72,7 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "slot-fit": ("re-route", "outline / slot fit of the counted database against the die plan"),
     "keepout": ("ECO", "die keepout / clock-reset reservation conflict (die lane)"),
     "old-stack": ("re-route", "built on the old metal stack: re-route on the 13-layer stack"),
+    "pin-moved": ("re-route", "signal / clock pins of the cited database off the plan ports (die lane decides plan vs database; fit table lanes/DIE-FIT.tsv, detail slot/pinmoved6.tsv)"),
     "slot-not-checked": ("check-only", "pin dump of the cited database or plan ports for the unit (DIE-FIT)"),
     "no-die-bay-readback": ("check-only", "a die-bay read-back of the database (kit die_bays.tsv)"),
     "gate-unverifiable": ("re-sign-off", "internal-hold gate evidence readable from a record"),
@@ -100,7 +101,7 @@ def mark_classes(r):
     if r.get("router_drc"):
         out.append(("router-DRC>0", r["router_drc"]))
     if r.get("slot_fit"):
-        out.append(("slot-fit", r["slot_fit"]))
+        out.append(("pin-moved" if r["slot_fit"].startswith("PIN-MOVED") else "slot-fit", r["slot_fit"]))
     if r.get("die_keepout"):
         out.append(("keepout", r["die_keepout"]))
     if r.get("old_stack"):
