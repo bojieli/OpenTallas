@@ -247,7 +247,7 @@ def tally(items, cache, type_status=None, class_owners=None, held=(frozenset(), 
             co = class_owners.get((short, key.split("#")[0])) or class_owners.get((short, key)) or {}
             out.append(dict(die=short, unit=key, kind=u["kind"], stage1="yes" if basis else "no", basis=COMPOSED if prov else basis,
                             signed="yes" if u["signed"] else "no",
-                            outline=private, repair_unproven=best.get("repair_unproven", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), drc_router=best.get("drc_router", ""),
+                            outline=private, repair_unproven=best.get("repair_unproven", ""), archive_pending=best.get("archive_pending", ""), record=best.get("record", ""), odb_sha256=best.get("odb_sha256", ""), drc_router=best.get("drc_router", ""),
                             stage="" if basis else "tile-composed" if prov else (ts.get("stage") or co.get("stage_reached") or "unknown"),
                             blocker="" if basis else "PROVISIONAL tile-composed: no assembled routed block" if prov
                             else blocker_of(short, key, co.get("class") or ts.get("cause_class") or "unknown"),
@@ -391,6 +391,22 @@ def series_line(rows, stamp):
                       per(lambda r: r["stage1"] == "yes" and r.get("old_stack") == "yes")])
 
 
+def sort_series(path):
+    """keep the series in time order (stable); a row with the same time and the same figures as the one before it is dropped"""
+    p = Path(path)
+    ls = p.read_text().split("\n")
+    head = [l for l in ls if l.startswith("#")]
+    body = [l for l in ls if l and not l.startswith("#")]
+    body.sort(key=lambda l: l.split("\t")[0])
+    out = []
+    for l in body:
+        if out and out[-1].split("\t")[0] == l.split("\t")[0] and out[-1].split("\t")[1:] == l.split("\t")[1:]:
+            continue
+        out.append(l)
+    if out != body or True:
+        p.write_text("\n".join(head + out) + "\n")
+
+
 def _append(path, header, lines):
     if not lines:
         return
@@ -519,6 +535,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _append(lanes / "COUNT-CHANGES.tsv", "# time\tdie\tunit\tbefore\tafter\treason", change_rows(before, rows, lanes, "%s run %s" % (stamp, run), items))
     _append(lanes / "STAGE1-SERIES.tsv", "# time\tstage1 S81 HEAD QC KV\t\t\t\tsigned S81 HEAD QC KV\t\t\t\told-stack S81 HEAD QC KV",
             [series_line(rows, stamp)])
+    sort_series(lanes / "STAGE1-SERIES.tsv")                                   # COORD R37 C1: the series stays in time order whoever stamped the row
     if not rows:
         raise RuntimeError("no plan units in %s: nothing written" % cache_path)
     _put(lanes / "STAGE1-TALLY.tsv", "# %s tools/autopilot/stage1_tally.py\n" % stamp + "\n".join(

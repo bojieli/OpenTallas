@@ -30,7 +30,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ACTIVE = ("S81", "HEAD", "QC", "KV")
-COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked")
+COLS = ("layout_replace", "db_verified", "equivalence", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "gate_check", "open_pins", "slot_unchecked", "archive_pending")
 MARK_COLS = ("layout_replace", "mdrc_recheck", "slot_fit", "die_keepout", "old_stack", "die_obligation", "param_default", "router_drc", "no_readback", "open_pins")   # slot_unchecked is a label, not a mark
 
 
@@ -74,6 +74,7 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "keepout": ("ECO", "die keepout / clock-reset reservation conflict (die lane)"),
     "old-stack": ("re-route", "built on the old metal stack: re-route on the 13-layer stack"),
     "pin-moved": ("re-route", "signal / clock pins of the cited database off the plan ports (die lane decides plan vs database; fit table lanes/DIE-FIT.tsv, detail slot/pinmoved6.tsv)"),
+    "archive-pending": ("check-only", "rtx-pro verification of the exported record (AUTO-EXPORT drain); the count does not wait"),
     "slot-not-checked": ("check-only", "pin dump of the cited database or plan ports for the unit (DIE-FIT)"),
     "no-die-bay-readback": ("check-only", "a die-bay read-back of the database (kit die_bays.tsv)"),
     "gate-unverifiable": ("re-sign-off", "internal-hold gate evidence readable from a record"),
@@ -112,6 +113,8 @@ def mark_classes(r):
         out.append(("no-die-bay-readback", r["no_readback"]))
     if r.get("slot_unchecked"):
         out.append(("slot-not-checked", r["slot_unchecked"]))
+    if r.get("archive_pending"):
+        out.append(("archive-pending", r["archive_pending"]))
     if r.get("gate_check"):
         out.append(("gate-unverifiable", r["gate_check"]))
     ob = r.get("die_obligation") or ""

@@ -42,7 +42,7 @@ SO, RT1, RD, RT, NONE = "SIGNED-OFF", "ROUTED", "ROUTED+DRC", "ROUTED+TIMING", "
 CLEAN, OPEN, NOT_ROUTED = SO, RT1, NONE      # tier labels kept under the old names for callers
 FLAGS = ("signed_off", "routed", "routed_drc", "routed_timing")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
-EXPORT_STATUS = ("ARCHIVED", "RTX-FULL-AGI-META")
+EXPORT_STATUS = ("ARCHIVED", "RTX-FULL-AGI-META", "ARCHIVE-PENDING")      # ARCHIVE-PENDING (COORD R37 C7 12-10): AGIdock copy done, rtx-pro verification outstanding: export never blocks the count
 
 
 def sidecar(path, ncols):
@@ -720,7 +720,12 @@ def classify_all(index_json, coord, cache_path=None, record_cache=None):
         u = ledger.get(rid) or {}
         die = u.get("die") or "?"
         row = dict(die=die, element=u.get("element") or e.get("name") or "?", record=rid, sha256=u.get("odb_sha") or "", status="NOT-EXPORTED")
+        pending = u.get("state") == "meta" and HEX64.match(u.get("odb_sha") or "")
+        if pending:                               # ledger: the AGIdock copy and metadata are done, rtx-pro has not verified: counts, labelled
+            row.update(status="ARCHIVE-PENDING", db="agidock:%s" % u["odb_sha"])
         c = classify_record(sig, row, scans=scans, pwr=pwr, record_db=recdb)
+        if pending and c.get("routed"):
+            c["archive_pending"] = "ARCHIVE-PENDING: AGIdock copy done, rtx-pro verification outstanding (AUTO-EXPORT)"
         drop_known_short(c, held, scans)
         nest(c)
         c["plan"] = "any"
@@ -763,7 +768,7 @@ def rate_lines(items, stamp):
 
 COLS = ("tier", "signed_off", "routed", "routed_drc", "routed_timing", "die", "element", "record", "odb_sha256", "plan", "reason",
         "drc_router", "drc_fresh_check", "short_scan", "short_basis", "power", "power_label", "tt_ps", "ff_ps", "timing_label", "merged_drc", "label", "source", "stage2_record", "tier_basis", "signed_conflict",
-        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven")
+        "routed_evidence", "routed_drc_evidence", "routed_timing_evidence", "src", "repair_unproven", "archive_pending")
 
 
 def to_tsv(items):

@@ -293,3 +293,18 @@ def test_mdrc_text_is_classified_once_not_split_on_semicolons():                
     r = dict(die="S81", unit="col_x", stage1="yes", signed="no", equivalence="PENDING",
              mdrc_recheck="PRL table not loaded in the route; routed+DRC and replication credit not valid; merged deck not run")
     assert sorted(c for c, _ in M.mark_classes(r)) == ["PRL", "merged-deck-not-run"]
+
+
+def test_series_is_kept_in_time_order(tmp_path):                                      # COORD R37 C1
+    import stage1_tally as S
+    f = tmp_path / "STAGE1-SERIES.tsv"
+    f.write_text("# h\n2026-12-09 22:10\t1\n2026-12-09 22:05\t2\n2026-12-09 22:05\t2\n")
+    S.sort_series(f)
+    assert f.read_text().split("\n")[1:3] == ["2026-12-09 22:05\t2", "2026-12-09 22:10\t1"]
+
+
+def test_archive_pending_is_a_label_not_a_mark():                                       # COORD R37 C7
+    import tally_marks as M, routed_tier as T
+    assert "ARCHIVE-PENDING" in T.EXPORT_STATUS
+    r = dict(die="QC", unit="u", stage1="yes", signed="no", equivalence="PENDING", archive_pending="ARCHIVE-PENDING: x")
+    assert [c for c, _ in M.mark_classes(r)] == ["archive-pending"] and not M.is_marked(r)
