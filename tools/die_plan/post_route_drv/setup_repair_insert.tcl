@@ -185,7 +185,16 @@ set maxp [::s2s::env S2S_MAX_PASSES 400]
 set opts "-skip_buffer_removal -skip_size_down"
 if {[::s2s::no_vt $::env(OT_PRD_HOLD_PLAN)]} { append opts " -skip_vt_swap -skip_crit_vt_swap"; puts "OT_SETUPREP no VT swaps (signed input record)" } else { puts "OT_SETUPREP VT swap and gate cloning allowed (unsigned input record)" }
 if {[::s2s::env S2S_SEQUENCE ""] ne ""} { append opts " -sequence [::s2s::env S2S_SEQUENCE ""]" }
-eval repair_timing -setup -setup_margin [format %.3f $margin] -repair_tns 100 -max_passes $maxp $opts -verbose
+# RSZ-0074 ("failed to build tree from global routes ... found route to 1 pins, expected 2") stops a repair pass on one stale net after the moves
+# made so far (core_tx, target -7): keep what was done, run the pass again (up to S2S_RETRIES, default 4), and count the errors in the log
+set s2s_err 0
+for {set s2s_try 0} {$s2s_try <= [::s2s::env S2S_RETRIES 4]} {incr s2s_try} {
+  if {![catch {eval repair_timing -setup -setup_margin [format %.3f $margin] -repair_tns 100 -max_passes $maxp $opts -verbose} s2s_msg]} break
+  if {![string match "*RSZ-0074*" $s2s_msg]} { error $s2s_msg }
+  incr s2s_err
+  puts "OT_SETUPREP RSZ-0074 pass $s2s_try stopped: [string range $s2s_msg 0 160]"
+}
+puts "OT_SETUPREP repair passes stopped by RSZ-0074: $s2s_err"
 if {[catch {detailed_placement; check_placement -verbose} m]} { error "S2S_PLACEMENT $m" }
 set after [::s2s::snapshot]
 set out [open $::env(RESULTS_DIR)/hold_eco_internal_cells.tsv w]

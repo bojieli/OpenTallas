@@ -1060,3 +1060,9 @@ def test_setup_repair_binds_supplies_and_takes_a_target():
     tcl = (HERE / "post_route_drv" / "setup_repair_insert.tcl").read_text()
     assert "bind_changed_supplies" in tcl and "ni {POWER GROUND}" in tcl and "target_ps" in tcl
     assert "--setup-target-ps" in (HERE / "stage2_close.py").read_text()
+
+
+def test_setup_repair_retries_a_pass_stopped_by_rsz_0074():
+    """core_tx 12-10 (target -7): RSZ-0074 stopped the whole repair on one stale net; the pass is kept and run again, other errors still fail"""
+    tcl = (HERE / "post_route_drv" / "setup_repair_insert.tcl").read_text()
+    assert "S2S_RETRIES" in tcl and '"*RSZ-0074*"' in tcl and "error $s2s_msg" in tcl
