@@ -85,6 +85,45 @@ CLASS_FIX = {   # class: (fix route, blocking item)
     "die-obligation": ("ECO", "die-side obligation (ties, relay, receipts) owned by the die lane"),
 }
 DIE_RANK = {"HEAD": 0, "QC": 1, "S81": 2, "KV": 3}
+MARK_OWNERS = {
+    "merged-deck-not-run": "MDRC-CORES",
+    "PRL": "COL-CREDIT",
+    "mdrc-recheck": "MDRC-CORES",
+    "landing-withdrawn": "MDRC-CORES",
+    "open-pins-cfg7_seq": "COL-CREDIT",
+    "repair-controls-unproven": "COL-CREDIT",
+    "archive-pending": "AUTO-EXPORT",
+}
+DIE_MARKS = {"die-obligation", "pin-moved", "slot-not-checked", "no-die-bay-readback"}
+DIE_OWNERS = {"HEAD": "DIE-ASSEMBLY", "QC": "DIE-QC", "S81": "DIE-S81-KV", "KV": "DIE-S81-KV"}
+LAYOUT_OWNERS = {"HEAD": "HEAD-FIX", "QC": "QC-PLACE", "KV": "KV-AREA"}
+
+
+def mark_owner(r, cls):
+    """Route marks with no unit owner to the lane that can clear them."""
+    owner = r.get("owner")
+    if owner and owner != "-":
+        return owner
+    if cls in MARK_OWNERS:
+        return MARK_OWNERS[cls]
+
+    die = r["die"]
+    if cls in DIE_MARKS:
+        return DIE_OWNERS[die]
+    if cls in {"gate-unverifiable", "signed-source-unverified"}:
+        return "SIGN-QC-HEAD" if die in {"QC", "HEAD"} else "RECORDS-HYGIENE"
+    if cls == "equivalence-unproven":
+        return "QC-EQUIV" if die == "QC" else "RECORDS-HYGIENE"
+    if die != "S81":
+        return LAYOUT_OWNERS[die]
+
+    unit = r["unit"]
+    if unit.startswith("col_"):
+        return "COL-CREDIT"
+    if unit.startswith(("ot_s81sl_leaf", "kv_leaf")):
+        return "PLACE-S81-LEAF"
+    return "PLACE-S81-SVC"
+
 
 
 def mark_classes(r):
@@ -138,7 +177,12 @@ def marks_to_clear(rows):
     for r in sorted(one, key=lambda x: (DIE_RANK.get(x["die"], 9), x["unit"])):
         for cls, state in mark_classes(r):
             route, block = CLASS_FIX[cls]
-            body.append((DIE_RANK.get(r["die"], 9), cls, "\t".join([r["die"], r["unit"], cls, state.replace("\t", " ")[:200], r.get("owner") or "-", route, block, "signed" if r["signed"] == "yes" else "routed"])))
+            fields = [
+                r["die"], r["unit"], cls, state.replace("\t", " ")[:200],
+                mark_owner(r, cls), route, block,
+                "signed" if r["signed"] == "yes" else "routed",
+            ]
+            body.append((DIE_RANK[r["die"]], cls, "\t".join(fields)))
     body.sort(key=lambda x: (x[0], x[1]))
     head = "die\tunit\tclass\tcurrent_state\towner_lane\tfix_route\tblocking_item\tcounted_as\n"
     cnt = Counter()
