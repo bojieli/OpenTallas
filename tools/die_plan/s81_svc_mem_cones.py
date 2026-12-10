@@ -177,10 +177,10 @@ def pmem_mask_tree_child(template):
         raise ConeError('PMEM mask tree no longer matches the v2 capture template')
     tree = """  wire bank_mask_root;
   wire [255:0] bank_mask;
-  (* keep=1, dont_touch=1 *) BUFx8_ASAP7_75t_R u_mask_root(.A(wm[0]), .Y(bank_mask_root));
+  (* keep=1 *) BUFx8_ASAP7_75t_R u_mask_root(.A(wm[0]), .Y(bank_mask_root));
   for (genvar group=0; group<16; group++) begin:g_native_mask
     wire mask_bit;
-    (* keep=1, dont_touch=1 *) BUFx8_ASAP7_75t_R u_mask_group(.A(bank_mask_root), .Y(mask_bit));
+    (* keep=1 *) BUFx8_ASAP7_75t_R u_mask_group(.A(bank_mask_root), .Y(mask_bit));
     assign bank_mask[16*group+:16] = {16{mask_bit}};
   end"""
     return (template.replace(name, 'module ' + PMEM_MASK_TREE + '(', 1)

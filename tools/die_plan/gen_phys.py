@@ -9528,10 +9528,18 @@ def write_type_kit(P, tn, out, rtl_files, util=0.5, proof=False, root=None, hold
     (kd / "prects_estimate.tcl").write_text(clock_phase_tcl(P, tn))
     shutil.copyfile(Path(__file__).with_name("native_cell_cap.tcl"), kd / "native_cell_cap.tcl")
     # COORD 11-04 06:00 (2): opt-in kit-level cap; without the option the file is byte-identical to before
+    pmem_mask_pg = ""
+    if tn == "svc_lo_dsdv_svc_rs__t2":
+        import s81_svc_mem_cones as svc_cones
+        if any(Path(f).name == svc_cones.PMEM_MASK_TREE + ".sv" for f in rtl_files):
+            shutil.copyfile(Path(__file__).with_name("svc_t2_pmem_pg.tcl"), kd / "svc_t2_pmem_pg.tcl")
+            shutil.copyfile(_common_flow_file("native_pg_binding.tcl", Path(__file__).resolve().parents[2]),
+                            kd / "native_pg_binding.tcl")
+            pmem_mask_pg = "source /work/svc_t2_pmem_pg.tcl\n"
     (kd / "pre_floorplan_type.tcl").write_text((f"set ::ot_native_cell_limit {int(native_cell_cap)}\n" if native_cell_cap else "")
                                                + "source /work/native_cell_cap.tcl\nsource /work/prects_estimate.tcl\n"
                                                + "source /work/fp_recovery_off.tcl\n"   # C-RST-RECOVERY-FP (kit_common_files)
-                                               + hold_pad_dont_touch_tcl(P, tn, kd)
+                                               + pmem_mask_pg + hold_pad_dont_touch_tcl(P, tn, kd)
                                                + _XS.keep_tcl(xs_spec))
     import reset_tree as RT
     leaf_check = ""
