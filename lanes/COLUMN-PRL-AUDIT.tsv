@@ -1,14 +1,37 @@
-# COL-CREDIT 12-09 PRL audit: PRL table (M4/M5 25 nm for run < 43 nm) in the ORIGINAL route database of each recorded column. unit, record odb sha (repaired where a repair record), ORIGINAL route table, PRL loaded
-# PRL=no on 37 of 41 units; PRL=yes: pv461b5256, pv534ef85e, pvc22584f3, pv387d6579
+# COL-CREDIT PRL audit of recorded S81 columns (regenerated 12-09 from the rows below): PRL table (M4/M5 25 nm for run < 43 nm) in each record's database. units 63: yes 26, no 37, unknown 0
+# no = routed on the stock 24 nm table: pv047ea3b3, pv0bab1162, pv11c696bc, pv11dcdcd2, pv1489a898, pv152ea348, pv15cef3f7, pv1c15776f, pv2cabd9a9, pv2ec9c8a9, pv2f96c04f, pv35382794, pv3544fb31, pv3a0a8b60, pv3b9ba75c, pv4108910d, pv48cfde67, pv49f0ba38, pv4ef1b59c, pv5bdf9f51, pv5ffbfb8b, pv6a7ae122, pv70731479, pv70f04488, pv87d52780, pv8aaf8508, pv9a5bd576, pvadb6c679, pvafa6f454, pvcd889288, pve28d14fa, pvebe696ff, pvee46d7b8, pvf0f1ccb2, pvf724da2a, pvfed9fee6, pvfef7c177
+# yes = clac068e56, pv0012ba28, pv0a45e191, pv387d6579, pv461b5256, pv4bd36c74, pv534ef85e, pv5752c4ff, pv6398a5b7, pv74ebbc00, pv7808008f, pv799da6f8, pv8241ebb8, pv86f5e3b9, pv87853a7e, pv9da72aa7, pva3a8bfd1, pvb38a9d6c, pvbdbd69f2, pvc22584f3, pvc6e5797f, pvcc166a6d, pvce76611c, pvde240d6d, pvea45abf3, pvf1512c16
+unit	odb_sha256	table	PRL_loaded
+col_h10_r0_p4__t1__pvcc166a6d	6ccf2bb2e1d6d48c	M4 25 24 M5 25 24 db_sha12=6ccf2bb2e1d6 record_sha12=6ccf2bb2e1d6 (record database base)	yes
 col_h10_r1__t1__cl95b37463__pv6a7ae122	a5e2ee3afb618c32	M4 24 24 M5 24 24	no
+col_h10_r1__t1__cl95b37463__pv74ebbc00	14355a868a3a2c64	M4 25 24 M5 25 24 (roster, record database)	yes
+col_h10_r1__t1__cl95b37463__pv799da6f8	da2efebb335e427d	M4 25 24 M5 25 24 db_sha12=da2efebb335e record_sha12=da2efebb335e (record database base)	yes
+col_h10_r1__t1__cl95b37463__pv86f5e3b9	7421ab7f3544323f	M4 25 24 M5 25 24 (roster, record database)	yes
+col_h10_r1__t1__cl95b37463__pva3a8bfd1	38a826856ef90769	M4 25 24 M5 25 24 (roster, record database)	yes
+col_h10_r1__t1__cl95b37463__pvce76611c	807207d7bc35	M4 25 24 M5 25 24 (record database)	yes
 col_h10_r1__t1__cl95b37463__pve28d14fa	3885ec8341d8bcc8	M4 24 24 M5 24 24	no
 col_h10_r1__t1__cl95b37463__pvf724da2a	1ae0049372fbe3be	M4 24 24 M5 24 24	no
 col_h10_r2__t1__cl1f5d6c2a__pvcd889288	33cd83a7f725d3b7	M4 24 24 M5 24 24	no
+col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	6bb99934844e9349	M4 25 24 M5 25 24 db_sha12=6bb99934844e record_sha12=6bb99934844e (record database base)	yes
+col_h10_r2__t1__clac068e56	fec0e2f01ffa38ee	M4 25 24 M5 25 24 db_sha12=fec0e2f01ffa record_sha12=fec0e2f01ffa (record database base)	yes
+col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	7aa56f55803cf687	M4 25 24 M5 25 24 (record database attempt_6; kit LEF has no false clk[0] rectangle, 1 clk port; short scan PASS, macro_pin_landing open_on_suspect 0)	yes
 col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	fb770e8394407e09	M4 24 24 M5 24 24	no
 col_h9_r0_p4__t1__cl8ef405e8__pv70731479	fad8703337f91072	M4 24 24 M5 24 24	no
 col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	d1dadd477f21ffaf	M4 24 24 M5 24 24	no
 col_h9_r0_p5__t1__pv35382794	3ac4e60d61f76dfd	M4 24 24 M5 24 24	no
+col_h9_r0_p5__t1__pvc6e5797f	1ae3ac64656baf6c	M4 25 24 72 M5 25 24 72 (record database, epyc10 wave attempt_4; sha256 prefix matches the record)	yes
+col_h9_r0_p6__t1__pv0012ba28	d017e9caee934f25	M4 25 24 M5 25 24 (record database)	yes
+col_h9_r0_p6__t1__pv6398a5b7	25ccf311eaed0268	M4 25 24 M5 25 24 (roster, record database)	yes
+col_h9_r0_p6__t1__pv7808008f	1d1dffa020fc9db0	M4 25 24 M5 25 24 (roster, record database)	yes
+col_h9_r0_p6__t1__pv8241ebb8	d98d25b7d3b1e23f	M4 25 24 M5 25 24 (roster, record database)	yes
+col_h9_r0_p6__t1__pv87853a7e	00efc9910aaa6dfa	M4 25 24 M5 25 24 (roster, record database)	yes
+col_h9_r0_p6__t1__pv9da72aa7	9a6d47c0181e7cf5	M4 25 24 M5 25 24 (roster, record database)	yes
+col_h9_r0_p6__t1__pvb38a9d6c	eb2bcbada60e0897	M4 25 24 M5 25 24 (roster, record database)	yes
+col_h9_r0_p6__t1__pvbdbd69f2	776604a8dccc47ec	M4 25 24 M5 25 24 (roster, record database)	yes
+col_h9_r0_p6__t1__pvde240d6d	6015e83c92b2dc7b	M4 25 24 M5 25 24 (roster, record database)	yes
+col_h9_r0_p6__t1__pvea45abf3	07b8d5669bab3862	M4 25 24 M5 25 24 (roster, record database)	yes
 col_h9_r1__t1__cl49d7a23e__pv047ea3b3	e3c948b7e972f0cb	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv0a45e191	5cc4e0df2bf54b1d	M4 25 24 M5 25 24 (roster, record database)	yes
 col_h9_r1__t1__cl49d7a23e__pv0bab1162	1623c0eb9e9eb724	M4 24 24 M5 24 24	no
 col_h9_r1__t1__cl49d7a23e__pv11c696bc	ba18037fb91d3396	M4 24 24 M5 24 24	no
 col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	e2df965b88dfce94	M4 24 24 M5 24 24	no
@@ -20,8 +43,11 @@ col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	2c72cc39505a27c1	M4 24 24 M5 24 24	no
 col_h9_r1__t1__cl49d7a23e__pv2f96c04f	f1bdeb29969d612d	M4 24 24 M5 24 24	no
 col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	6bab71545be839ec	M4 24 24 M5 24 24	no
 col_h9_r1__t1__cl49d7a23e__pv4108910d	a16539c0b86ebf76	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv461b5256	ff32ff4c920496c4	M4 25 24 M5 25 24	yes
 col_h9_r1__t1__cl49d7a23e__pv49f0ba38	0924f31c891af262	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv4bd36c74	10c2f437e253bee3	M4 25 24 M5 25 24 (roster, record database)	yes
 col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	726b1a0dd863a6c8	M4 24 24 M5 24 24	no
+col_h9_r1__t1__cl49d7a23e__pv534ef85e	7817baefdf728eb5	M4 25 24 M5 25 24	yes
 col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	c48098f62d3a41ce	M4 24 24 M5 24 24	no
 col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	5d95e933b0c92be4	M4 24 24 M5 24 24	no
 col_h9_r1__t1__cl49d7a23e__pv70f04488	100f1462a78578c2	no original found	no
@@ -30,35 +56,12 @@ col_h9_r1__t1__cl49d7a23e__pv8aaf8508	705ab55898a75b4a	M4 24 24 M5 24 24	no
 col_h9_r1__t1__cl49d7a23e__pv9a5bd576	04e8346443ae9ea0	M4 24 24 M5 24 24	no
 col_h9_r1__t1__cl49d7a23e__pvadb6c679	7ec8c6500890275a	M4 24 24 M5 24 24	no
 col_h9_r1__t1__cl49d7a23e__pvafa6f454	9210e59d7f6d296b	no original found	no
+col_h9_r1__t1__cl49d7a23e__pvc22584f3	c43c2b4bd149777e	M4 25 24 M5 25 24	yes
 col_h9_r1__t1__cl49d7a23e__pvebe696ff	599d2234db4f1160	no original found	no
 col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	12948f19de5b0262	no original found	no
 col_h9_r1__t1__cl49d7a23e__pvfed9fee6	c075babafa187fab	no original found	no
+col_h9_r1__t1__clf32cde8d__pv387d6579	d04d72d950cd2b91	M4 25 24 M5 25 24	yes
 col_h9_r1__t1__clf32cde8d__pv3b9ba75c	9186940091d695a0	M4 24 24 M5 24 24	no
 col_h9_r1__t1__clf32cde8d__pv48cfde67	6f97ca21a7522c0e	M4 24 24 M5 24 24	no
 col_h9_r1__t1__clf32cde8d__pvee46d7b8	33d5ba38f1d85017	M4 24 24 M5 24 24	no
 col_h9_r2__t1__clc9ad8f7e__pvfef7c177	8d48209d60080ada	M4 24 24 M5 24 24 (route log has no hook source line; hook file created after the route began)	no
-col_h9_r1__t1__cl49d7a23e__pv461b5256	ff32ff4c920496c4	M4 25 24 M5 25 24	yes
-col_h9_r1__t1__cl49d7a23e__pv534ef85e	7817baefdf728eb5	M4 25 24 M5 25 24	yes
-col_h9_r1__t1__cl49d7a23e__pvc22584f3	c43c2b4bd149777e	M4 25 24 M5 25 24	yes
-col_h9_r1__t1__clf32cde8d__pv387d6579	d04d72d950cd2b91	M4 25 24 M5 25 24	yes
-col_h10_r1__t1__cl95b37463__pv74ebbc00	14355a868a3a2c64	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h10_r1__t1__cl95b37463__pv86f5e3b9	7421ab7f3544323f	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h10_r1__t1__cl95b37463__pva3a8bfd1	38a826856ef90769	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r0_p6__t1__pv6398a5b7	25ccf311eaed0268	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r0_p6__t1__pv7808008f	1d1dffa020fc9db0	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r0_p6__t1__pv8241ebb8	d98d25b7d3b1e23f	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r0_p6__t1__pv87853a7e	00efc9910aaa6dfa	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r0_p6__t1__pv9da72aa7	9a6d47c0181e7cf5	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r0_p6__t1__pvb38a9d6c	eb2bcbada60e0897	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r0_p6__t1__pvbdbd69f2	776604a8dccc47ec	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r0_p6__t1__pvde240d6d	6015e83c92b2dc7b	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r0_p6__t1__pvea45abf3	07b8d5669bab3862	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r1__t1__cl49d7a23e__pv0a45e191	5cc4e0df2bf54b1d	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r1__t1__cl49d7a23e__pv4bd36c74	10c2f437e253bee3	M4 25 24 M5 25 24 (roster, record database)	yes
-col_h9_r0_p6__t1__pv0012ba28	d017e9caee934f25	M4 25 24 M5 25 24 (record database)	yes
-col_h10_r1__t1__cl95b37463__pvce76611c	807207d7bc35	M4 25 24 M5 25 24 (record database)	yes
-col_h10_r0_p4__t1__pvcc166a6d	6ccf2bb2e1d6d48c	M4 25 24 M5 25 24 db_sha12=6ccf2bb2e1d6 record_sha12=6ccf2bb2e1d6 (record database base)	yes
-col_h10_r1__t1__cl95b37463__pv799da6f8	da2efebb335e427d	M4 25 24 M5 25 24 db_sha12=da2efebb335e record_sha12=da2efebb335e (record database base)	yes
-col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	6bb99934844e9349	M4 25 24 M5 25 24 db_sha12=6bb99934844e record_sha12=6bb99934844e (record database base)	yes
-col_h10_r2__t1__clac068e56	fec0e2f01ffa38ee	M4 25 24 M5 25 24 db_sha12=fec0e2f01ffa record_sha12=fec0e2f01ffa (record database base)	yes
-col_h9_r0_p5__t1__pvc6e5797f	1ae3ac64656baf6c	M4 25 24 72 M5 25 24 72 (record database, epyc10 wave attempt_4; sha256 prefix matches the record)	yes
