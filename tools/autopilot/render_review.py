@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""render_review.py -- AUTOPILOT review bundle for a routed run that did not sign off (read-only on the kit).
+"""render_review.py -- AUTOPILOT review bundle for a checkpoint or routed run (read-only on the kit).
 
     render_review.py REVIEW_DIR
 
-REVIEW_DIR/review.json (autopilot.py) names the kit, its routed ODB and the signoff.json.  Writes into REVIEW_DIR:
+REVIEW_DIR/review.json names the kit and its ODB, with signoff.json when available.  Writes into REVIEW_DIR:
   paths_tt_setup.txt / paths_ff_hold.txt   the VIOLATED path reports of the sign-off STA (signoff/<corner>/sta.log:
                                             TT 'Path Type: max', FF 'Path Type: min'), verbatim
   summary.txt                               signoff verdict + reasons
@@ -178,21 +178,23 @@ def main(argv=None):
     argv = argv or sys.argv[1:]
     rev = Path(argv[0])
     meta = json.loads((rev / "review.json").read_text())
-    so_path = Path(meta["signoff"])
-    so = json.loads(so_path.read_text())
-    (rev / "summary.txt").write_text(
-        f"{meta.get('title', '')}\nkit {meta['kit']}\nodb {meta['odb']}\nsignoff {so_path}\nverdict {so.get('verdict')}\n"
-        + "".join(f"  - {r}\n" for r in so.get("reasons") or []))
+    summary = f"{meta.get('title', '')}\nkit {meta['kit']}\nodb {meta['odb']}\n"
     groups = []
-    for corner, ptype, fname, color in (("tt", "max", "paths_tt_setup.txt", (220, 0, 0)),
-                                        ("ff", "min", "paths_ff_hold.txt", (0, 70, 220))):
-        log = so_path.parent / corner / "sta.log"
-        txt = log.read_text(errors="replace") if log.exists() else ""
-        blks = violated_blocks(txt, ptype)
-        if blks:
-            (rev / fname).write_text("\n\n".join(blks) + "\n")
-            print(f"AP_REVIEW_PATHS {rev / fname}")
-        groups.append((color, blks))
+    if meta.get("signoff"):
+        so_path = Path(meta["signoff"])
+        so = json.loads(so_path.read_text())
+        summary += f"signoff {so_path}\nverdict {so.get('verdict')}\n"
+        summary += "".join(f"  - {r}\n" for r in so.get("reasons") or [])
+        for corner, ptype, fname, color in (("tt", "max", "paths_tt_setup.txt", (220, 0, 0)),
+                                            ("ff", "min", "paths_ff_hold.txt", (0, 70, 220))):
+            log = so_path.parent / corner / "sta.log"
+            txt = log.read_text(errors="replace") if log.exists() else ""
+            blks = violated_blocks(txt, ptype)
+            if blks:
+                (rev / fname).write_text("\n\n".join(blks) + "\n")
+                print(f"AP_REVIEW_PATHS {rev / fname}")
+            groups.append((color, blks))
+    (rev / "summary.txt").write_text(summary)
     caption, note = None, ""
     if not any(b for _, b in groups):
         groups, caption, note = stage_groups(rev, int(meta.get("npath") or 50))
