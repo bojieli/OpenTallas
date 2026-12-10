@@ -412,6 +412,8 @@ def test_drt_top_wrongway_opt_in_reaches_the_session_container(tmp_path, opt):
     (bindir / "docker").write_text('#!/bin/sh\n[ "$1" = run ] && printf "%s\\n" "$@" > "$FAKE_ARGS"\nexit 0\n')
     (bindir / "docker").chmod(0o755)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("OT_ECO", "OT_KIT", "OT_DRT"))}
+    # The fleet's noninteractive Bash startup would put its Docker shim ahead of this fixture.
+    env.pop("BASH_ENV", None)
     env.update(PATH=f"{bindir}:{env['PATH']}", FAKE_ARGS=str(tmp_path / "args"), OT_ECO2_CLK_FREEZE=str(tmp_path / "clk_freeze.tcl"),
                OT_ECO_IMAGE="openroad/orfs:asap7lock-ot5")
     if opt:
