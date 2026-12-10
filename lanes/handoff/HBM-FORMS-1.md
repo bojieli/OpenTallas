@@ -99,3 +99,7 @@ PATHS (epyc9 /srv/opentallas-scratch2/claude/hbm-forms-1/): wt/ (worktree @3f11a
  fix_taps.py,mk_ev12.sh,bind12.sh,kit12.sh,sr_leg.sh,g0.sh,g0diff.py,fab.sh}, padcount.py, cp/<trial>/, plans/pEv11c,
  plans/pEv12 (withdrawn), g0_pEv11c/, g0_pEv12/, fab/B_pEv11c/.  Launcher intel2 ~/hbm-forms-1-logs/otr.sh.
  No jobs of mine running; q_su21 watcher stopped.
+
+## CODEX notes — 2026-12-10 takeover
+
+The live Intel2 wave config retains the owner park for the separate HBM release. At 02:14 PST raw HBM rows were 201 cancelled, six route-held and four November d44o geometry rows queued, with zero running. The fleet activity table also had no live HBM worker. The nine rows described as running in the older derived breakdown are historical. The earlier pEv11c window-B run remains inconclusive after exit 143 at extra iteration 49/50. Keep its result and archive-source diagnosis above. On explicit resumption, the SU split starts at the existing generated pgslice expert/plain-group cuts, then registers the boundary broadcast and prices +1 cycle before equivalence, bind, LATCHECK and physical review. HBM build and token work stay parked.
