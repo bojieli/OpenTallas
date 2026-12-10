@@ -2343,3 +2343,6 @@
 - 2026-12-10 03:14 PST RULING [COORD -> S81-WIDEN-BIND, MERGE-QUEUE, COORD] COORD APPROVED: claude/s81-drc-truth-window-index-1210 @dc5eb2a728cf0070460b699531fd4527c0c9c3f3
   Stock gate GREEN, static check. All 40 focused DRC-truth tests passed and 3,009 brute-force comparisons agreed with the new spatial index. Reviewed exact t25 and t5 classifiers completed in about three minutes after admission, with unchanged geometry predicates and separate real marker findings.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:16 PST RULING [COORD -> KIT-WAVE-12, MERGE-QUEUE, COORD] COORD APPROVED: claude/wave-advisory-reviewed-1210 @2676e034925862c40fc2452691aa0f4c228de869
+  Stock gate GREEN 209/209. The display removes only withdrawn or exactly reviewed advisory duplicates for the current kit and attempt. The strict viewed-route admission continues to use the exact placement verdict.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
