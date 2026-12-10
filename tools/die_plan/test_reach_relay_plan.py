@@ -364,3 +364,22 @@ def test_relay_budget_protects_old_measured_clock_graph():
     side["collector"]["root"] = "root"
     with pytest.raises(RP.RelayError, match="remeasure the emitted boot RTL"):
         RP.reprice_monitor_budget(side, [dict(src="west", dst="root", bundle="west", relays=11)])
+
+
+def test_die_relay_sites_keep_off_macro_edges_and_tap_columns():
+    """PLACE-S81-SVC 12-09: a relay spot 2 um from a macro edge or on a tapcell column cuts the row (DPL-0033)"""
+    raw = _tiny()
+    P = schema.Plan(raw)
+    decl, _rows = RT.plan_die_relays(P)
+    boxes = RT._die_hard_boxes(P, RT.CLEAR_UM)
+    g = RT._BoxGrid(boxes)
+    sites = [xy for d in decl.values() for xy in d["sites_um"]]
+    assert sites
+    assert not [xy for xy in sites if g.inside(xy)]
+    assert not [xy for xy in sites if RT.relay_on_tap_column(P, xy)]
+    # the predicate itself: first column at x 4.32 + k * 49.896 of the type frame, clear 4.32 each side
+    n = next(n for n, p in P.parts.items() if not P.types[p["type"]].get("hard"))
+    x0 = P.to_die(n, (RT.RELAY_TAP_PHASE_UM + 3 * RT.RELAY_TAP_PITCH_UM, 10.0))
+    assert RT.relay_on_tap_column(P, x0)
+    x1 = P.to_die(n, (RT.RELAY_TAP_PHASE_UM + 3 * RT.RELAY_TAP_PITCH_UM + RT.RELAY_TAP_CLEAR_UM + 1.0, 10.0))
+    assert not RT.relay_on_tap_column(P, x1)

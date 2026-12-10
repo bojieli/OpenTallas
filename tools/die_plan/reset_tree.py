@@ -2850,11 +2850,12 @@ def _die_relay_rows(P, sol):
     return out
 
 
-def _die_hard_boxes(P):
+def _die_hard_boxes(P, clear=0.0):
     """die-frame boxes no die relay flop may sit in: hard partitions whole, soft partitions' hard cores / macro leaves."""
     cache = P.__dict__.setdefault("_reset_tree_cache", {})
-    if "die_hard_boxes" in cache:
-        return cache["die_hard_boxes"]
+    ck = "die_hard_boxes" if not clear else f"die_hard_boxes_{clear:g}"
+    if ck in cache:
+        return cache[ck]
     out, tb = [], {}
     for n, p in P.parts.items():
         t = P.types[p["type"]]
@@ -2862,12 +2863,37 @@ def _die_hard_boxes(P):
             out.append(tuple(P.rect(n)))
             continue
         if p["type"] not in tb:
-            tb[p["type"]] = blockages(t, 0.0)
+            tb[p["type"]] = blockages(t, clear)
         for x0, y0, x1, y1 in tb[p["type"]]:
             (a, b), (c, d) = P.to_die(n, (x0, y0)), P.to_die(n, (x1, y1))
             out.append((min(a, c), min(b, d), max(a, c), max(b, d)))
-    cache["die_hard_boxes"] = out
+    cache[ck] = out
     return out
+
+
+# DIE-S81-KV 12-09 (PLACE-S81-SVC: DPL-0033 on svc_lo rs t7, svc_hi rs t6_rs / t3): a die relay spot (4.32 x 0.27 um, blocked M1-M9)
+# 2 um from a macro edge or on a tap / endcap column cuts the row under it, and the cell is off-row.  Spots now keep CLEAR_UM off
+# macro edges (the documented CLEAR_UM, which _die_hard_boxes(P, 0.0) did not apply) and off the physical tapcell columns
+# (pitch 49.896 um, first column at x 4.32, measured on svc_hi rs t6_rs: taps at x 154.008 = 4.32 + 3 x 49.896; type frame).
+RELAY_TAP_PITCH_UM = 49.896
+RELAY_TAP_PHASE_UM = 4.32
+RELAY_TAP_CLEAR_UM = 4.32
+
+
+def relay_on_tap_column(P, xy, parts_grid=None):
+    """True when the die point sits within RELAY_TAP_CLEAR_UM of a tapcell column of the (soft) partition it lies in"""
+    if os.environ.get("OT_RELAY_TAPCOL", "1") == "0":
+        return False
+    for n, p in P.parts.items():
+        t = P.types[p["type"]]
+        if t.get("hard"):
+            continue
+        r = P.rect(n)
+        if r[0] <= xy[0] <= r[2] and r[1] <= xy[1] <= r[3]:
+            x = P.to_type(n, xy)[0]
+            g = (x - RELAY_TAP_PHASE_UM) % RELAY_TAP_PITCH_UM
+            return min(g, RELAY_TAP_PITCH_UM - g) < RELAY_TAP_CLEAR_UM
+    return False
 
 
 class _BoxGrid:
@@ -2928,8 +2954,8 @@ def plan_die_relays(P, free=None):
     hp = hop_um(P)
     step = hp - MARGIN_UM
     if free is None:
-        g = _BoxGrid(_die_hard_boxes(P))
-        free = lambda c: not g.inside(c)  # noqa: E731
+        g = _BoxGrid(_die_hard_boxes(P, CLEAR_UM))
+        free = lambda c: not g.inside(c) and not relay_on_tap_column(P, c)  # noqa: E731
     decl, rows, used = {}, [], set()
     for p, pr in sorted(sol["parent"].items(), key=lambda kv: kv[0]):
         if pr is None:
