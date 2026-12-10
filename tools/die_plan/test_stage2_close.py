@@ -1092,3 +1092,8 @@ def test_die_spots_file_is_found_for_head_units_only(tmp_path, monkeypatch):
     assert S2.die_spots_file("dp_ot_s81sl_leaf__t1") is None and S2.die_spots_file("dp_hd_nolist") is None
     monkeypatch.setenv("OT_S2_DIE_SPOTS", "0")
     assert S2.die_spots_file("dp_hd_x") is None
+
+
+def test_die_spot_route_obstructions_cover_every_signal_layer():
+    """COORD 12-10: the spot check counts wires on any layer (hd_mesh_e_r2 hits were M2 / M3), so the ECO route obstructs M1-M9, not only the top layers"""
+    assert HR.DIE_SPOT_LAYERS.split() == ["M%d" % i for i in range(1, 10)]

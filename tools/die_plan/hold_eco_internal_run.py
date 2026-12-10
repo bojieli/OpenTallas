@@ -142,6 +142,9 @@ def drv_tcl(slot_radius_um=None):
     return DRV.replace(mark, "set ::env(OT_HOLD_SLOT_RADIUS_UM) %g\n" % slot_radius_um + mark)
 
 
+DIE_SPOT_LAYERS = "M1 M2 M3 M4 M5 M6 M7 M8 M9"      # die_bays.py: for a "die_clock" spot anything drawn counts (cell, signal wire on any layer)
+
+
 OPENROAD = "/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad"
 OBS = "read_db $::env(OBS_ODB)\nputs \"LIM obstructions [llength [[ord::get_db_block] getObstructions]]\"\nexit\n"
 NETCHECK = r"""foreach row [split [read [open /out/plan.tsv r]] "\n"] {
@@ -547,7 +550,7 @@ def main(argv=None):
     ap.add_argument("--skip-setup-room", action="store_true", help="with --plan-file: do not judge pre-insert setup room (port-load pins are not endpoints)")
     ap.add_argument("--allow-port-nets", action="store_true", help="with --plan-file: a capture pin on a net that has a block port is allowed")
     ap.add_argument("--die-spots", help="die clock-spot list (x0 y0 x1 y1 um, block frame, die_spots/<die>/<type>.tsv): no pad cell is placed on a spot and the ECO route avoids them (obstructions on --die-spots-layers, removed before the database is written)")
-    ap.add_argument("--die-spots-layers", default="M8 M9", help="routing layers the spots are obstructed on during the ECO route (default M8 M9)")
+    ap.add_argument("--die-spots-layers", default=DIE_SPOT_LAYERS, help="routing layers the spots are obstructed on during the ECO route (default every signal layer M1-M9: the die spot check counts a cell, a signal wire on ANY layer, or PG above M2 inside the box, die_bays.py)")
     ap.add_argument("--slot-radius-um", type=float, help="free-site search radius around a padded capture pin (default: the insert's 7.2)")
     ap.add_argument("--insert-tcl", help="custom insert script run in place of the HB4 insert (needs --plan-file in that script's format)")
     ap.add_argument("--insert-corner", default="tt", choices=("tt", "ff"), help="libraries of the --insert-tcl session (default tt)")
