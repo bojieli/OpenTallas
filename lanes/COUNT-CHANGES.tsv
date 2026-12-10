@@ -1,0 +1,466 @@
+# time	die	unit	before	after	reason
+2026-12-08 10:08	KV	kv3_pc__cl254f2e73__r872e39b5a	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-FALSE-CLOCK-PIN]: KV kv3_pc__cl254f2e73__r872e39b5a: routed with the false clock pin rectangle of qkd_kvs_pcc ft_ck_i_1 / qkd_kvs_pcf ck[0] (KV-PC 12-08 10:04, CFG7 class; REVIEW-R25); ODB 946df03e8ed9bf99758beae279d7b9d3dc76
+2026-12-08 10:08	KV	kv3_pc__cl254f2e73__r8b421e514	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-FALSE-CLOCK-PIN]: KV kv3_pc__cl254f2e73__r8b421e514: routed with the false clock pin rectangle of qkd_kvs_pcc ft_ck_i_1 / qkd_kvs_pcf ck[0] (KV-PC 12-08 10:04, CFG7 class; REVIEW-R25); ODB 5d64bfd8649a39f4846a2049e26debd0fc5b
+2026-12-08 10:08	KV	kv3_pc__cl5a95b461__r85c02c25c	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-FALSE-CLOCK-PIN]: KV kv3_pc__cl5a95b461__r85c02c25c: routed with the false clock pin rectangle of qkd_kvs_pcc ft_ck_i_1 / qkd_kvs_pcf ck[0] (KV-PC 12-08 10:04, CFG7 class; REVIEW-R25); ODB 70c1df1834a88c6f8a7ef5324f534414f0a8
+2026-12-08 10:32	S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	stage1 no signed no	stage1 yes signed no	new record / database a5e2ee3afb61
+2026-12-08 10:32	S81	col_h10_r1__t1__cl95b37463__pve28d14fa	stage1 no signed no	stage1 yes signed no	new record / database 3885ec8341d8
+2026-12-08 10:32	S81	col_h10_r1__t1__cl95b37463__pvf724da2a	stage1 no signed no	stage1 yes signed no	new record / database 1ae0049372fb
+2026-12-08 11:15	S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	stage1 no signed no	stage1 yes signed no	new record / database b078aeffe1d4
+2026-12-08 11:15	S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	stage1 no signed no	stage1 yes signed no	new record / database b192c2742352
+2026-12-08 11:15	S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	stage1 no signed no	stage1 yes signed no	new record / database ea77ecb52dd1
+2026-12-08 11:15	S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	stage1 no signed no	stage1 yes signed no	new record / database c6d71d240509
+2026-12-08 11:15	KV	kv3_hub_Ei	stage1 no signed no	stage1 yes signed no	new record / database bde287886947
+2026-12-08 11:53	S81	dsdv_eng_rr_h0	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 6dd854b03895: reason not recorded
+2026-12-08 11:53	KV	qkd_ectlk_q0	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 9f7a9501a377: reason not recorded
+2026-12-08 12:07	S81	dsdv_eng_rr_h1	stage1 yes signed yes	stage1 no signed no	no hold row on the earlier database fb5089a9f370: reason not recorded
+2026-12-08 12:07	S81	dsdv_svc_sx_hrow	stage1 yes signed no	stage1 yes signed yes	KNOWN-DEFECT[C-FUNC-STALE]: FUNCTIONALLY-STALE dsdv_svc_sx_hrow (S81-SVC 12-08 07:35, by build recipe): 16-head role ROM, S81 svc parents define OT_SVC_H8; not counted as signed off until S81-SVC's replacement record; route / timing evidenc
+2026-12-08 12:07	HEAD	ot_s81hd_lep_pair	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 488b20120779: reason not recorded
+2026-12-08 12:07	QC	glue	stage1 yes signed yes	stage1 no signed no	no hold row on the earlier database 42baa91e120e: reason not recorded
+2026-12-08 12:07	QC	sle_fw_v2__cl69f5e854	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database b41b1774cd54: reason not recorded
+2026-12-08 12:07	QC	slw_fw_v1__clf51c11d8__cl592e3d37	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database eedf68201d98: reason not recorded
+2026-12-08 12:41	S81	dsdv_eng_rr_h1	stage1 no signed no	stage1 yes signed yes	new record / database fb5089a9f370
+2026-12-08 12:41	HEAD	ot_s81hd_lep_pair	stage1 yes signed no	stage1 yes signed yes	new record / database 44c8f27e422f
+2026-12-08 12:41	QC	glue	stage1 no signed no	stage1 yes signed yes	new record / database 42baa91e120e
+2026-12-08 12:41	QC	qfd_dv_s8_crh_rp1	stage1 yes signed yes	stage1 no signed no	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: QC qfd_dv_s8_crh_rp1: MIF=0 netlist, parents need MIF=1 (CORE-DEFINES / QC-STAGE 12-08)
+2026-12-08 12:41	QC	sle_fw_v2__cl69f5e854	stage1 yes signed no	stage1 yes signed yes	new record / database b41b1774cd54
+2026-12-08 12:41	QC	slw_fw_v1__clf51c11d8__cl592e3d37	stage1 yes signed no	stage1 yes signed yes	new record / database eedf68201d98
+2026-12-08 12:41	KV	kv3_hub_Ei	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-SLOT-OUTLINE]: KV kv3_hub_Ei: 1278.72x1676.16, assembly plan gP1c slot is 1494.72 wide (DIE-S81-KV / COORD 12-08)
+2026-12-08 12:39	S81	col_h9_r0_p5__t1__pv35382794	stage1 no signed no	stage1 yes signed no	new record / database 3ac4e60d61f7
+2026-12-08 12:39	S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	stage1 no signed no	stage1 yes signed no	new record / database e3c948b7e972
+2026-12-08 12:39	S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	stage1 no signed no	stage1 yes signed no	new record / database ba18037fb91d
+2026-12-08 12:39	S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	stage1 no signed no	stage1 yes signed no	new record / database ebeba66226bb
+2026-12-08 12:39	S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	stage1 no signed no	stage1 yes signed no	new record / database bd15ff616c3c
+2026-12-08 12:39	HEAD	hd_lep0N_w	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database b51199abd078: reason not recorded
+2026-12-08 12:39	HEAD	hd_mesh_e	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database c3b3ab0ed531: reason not recorded
+2026-12-08 12:39	HEAD	hd_spn	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database e8ef5854caad: reason not recorded
+2026-12-08 12:39	HEAD	hd_tile	stage1 yes signed yes	stage1 yes signed no	no hold row on the earlier database 651e96a43619: reason not recorded
+2026-12-08 12:39	KV	kv3_io_cor	stage1 yes signed yes	stage1 no signed no	no hold row on the earlier database : reason not recorded
+2026-12-08 12:39	KV	kv3_io_cor_v1	stage1 yes signed yes	stage1 no signed no	no hold row on the earlier database : reason not recorded
+2026-12-08 12:57	S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	stage1 no signed no	stage1 yes signed no	new record / database 18660808913a
+2026-12-08 12:57	S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	stage1 no signed no	stage1 yes signed no	new record / database bff460761ff0
+2026-12-08 12:57	S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	stage1 no signed no	stage1 yes signed no	new record / database fb770e839440
+2026-12-08 12:57	S81	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	stage1 no signed no	stage1 yes signed no	new record / database e2df965b88df
+2026-12-08 12:58	HEAD	hd_tile	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-CORE-BUILD-TIMING]: SIGNOFF-INTEG 12-03 (COORD ruling): ot_s81hd_tile_p record 81df4d31e58b / ODB fff7a295d1e2: signed with element libs cut from core builds whose databases no longer exist (elemA 85f5dcfd46aa / elemB 11bcdd5
+2026-12-08 12:58	QC	cbf_q01	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-MDRC-LOGIC-EMPTY]: cbf_q01: its merged-layout DRC PASS is false: the filled core qfd_tile_nk_a0c (core GDS sha d6e39af2a229, same bytes as the runs whose core-fill file lists them) has logic cells ot_qwen_tile_node and ot_qwe
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h10_r1__t1__cl95b37463__pve28d14fa	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h10_r1__t1__cl95b37463__pvf724da2a	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h9_r0_p5__t1__pv35382794	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 13:05 run 1208131509-16852c00	QC	sle_sc_v1__cl7479a5ec	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 13:05 run 1208131509-16852c00	QC	sle_sc_v2	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 13:05 run 1208131509-16852c00	QC	sle_sc_v3	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 13:05 run 1208131509-16852c00	QC	sle_stm_v1__clbe630b9c	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 13:05 run 1208131509-16852c00	QC	sle_stm_v2__cl55be2264	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 13:05 run 1208131509-16852c00	QC	slw_sc_v1__cl63e5a7a2	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 13:05 run 1208131509-16852c00	QC	slw_sc_v1__cl64543eaf__cl4590432d	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 13:05 run 1208131509-16852c00	QC	slw_sc_v1__cl64543eaf__cl5e017c6f	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 13:05 run 1208131509-16852c00	QC	slw_sc_v2	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 13:05 run 1208131509-16852c00	QC	slw_sc_v3	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 13:05 run 1208131509-16852c00	QC	slw_stm_v1__cle34a73c3	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h10_r1__t1__cl95b37463__pve28d14fa	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h10_r1__t1__cl95b37463__pvf724da2a	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h10_r2__t1__clac068e56	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-HIDDEN-MACRO-M3-SHORT]: col_h10_r2__t1__clac068e56: repaired database (cfg7 clock window only) of a layout whose merged-GDS DRC against ot_s81_sstn_base566 has M3/M5 shorts; held until merged DRC passes on this database (COL-
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r0_p5__t1__pv35382794	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv0bab1162	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv152ea348	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv15cef3f7	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv2f96c04f	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv4108910d	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv461b5256	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv534ef85e	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv87d52780	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv8aaf8508	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pv9a5bd576	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pvadb6c679	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r1__t1__clf32cde8d__pv48cfde67	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	stage1 yes signed no	stage1 no signed no	column clock-repair record without passed controls (REVIEW-R26; lanes/COLREPAIR-PROVEN.tsv)
+2026-12-08 16:29 run 1208164010-2f079875	S81	ot_s81sl_leaf__t2	stage1 yes signed no	stage1 no signed no	no pin-pair scan of this database
+2026-12-08 16:29 run 1208164010-2f079875	S81	ot_s81sl_leaf__t3	stage1 yes signed no	stage1 no signed no	no pin-pair scan of this database
+2026-12-08 16:29 run 1208164010-2f079875	S81	ot_s81sl_leaf__t40__cl86ea32b3__sid5S	stage1 yes signed no	stage1 no signed no	no pin-pair scan of this database
+2026-12-08 16:29 run 1208164010-2f079875	S81	ot_s81sl_leaf__t41	stage1 yes signed no	stage1 no signed no	no pin-pair scan of this database
+2026-12-08 16:29 run 1208164010-2f079875	S81	ot_s81sl_leaf__t59	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-SUPERSEDED-EXPORT]: S81 ot_s81sl_leaf__t59 old ODB 00d8a27f7482101a50de8e3c63eda7ae259ce8ca54b608f4af0a4a4b2ee6ad15 record 47c1d39eb3864faf9bec361990e8da4734636654aed1e7ace2f5a475644bca8c has 33 clock-pad intrusions on 7 taps
+2026-12-08 16:29 run 1208164010-2f079875	S81	ot_s81sl_leaf__t68	stage1 yes signed no	stage1 no signed no	no pin-pair scan of this database
+2026-12-08 16:29 run 1208164010-2f079875	S81	serdes__t14	stage1 no signed no	stage1 yes signed no	new record / database ce9a8eaacceb
+2026-12-08 16:29 run 1208164010-2f079875	S81	serdes__t15__cla3d02796	stage1 yes signed no	stage1 no signed no	no pin-pair scan of this database
+2026-12-08 16:29 run 1208164010-2f079875	S81	serdes__t16	stage1 yes signed no	stage1 no signed no	outline of this database not read
+2026-12-08 16:29 run 1208164010-2f079875	S81	serdes__t4	stage1 yes signed no	stage1 no signed no	no pin-pair scan of this database
+2026-12-08 16:29 run 1208164010-2f079875	HEAD	hd_tile	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_tile: 1 of 1234 die-plan ports have no pin (strap) (slot-fit check vs the counted die plan); ODB 77c210ac4bae6f79562993ce1c6bd03775f07c728f3e684b5f1c36ae6435c5f6; a record that fits counts again; RE
+2026-12-08 16:29 run 1208164010-2f079875	QC	cbf_q00_s2	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-SLOT-OUTLINE]: QC cbf_q00_s2: database outline 1952.64x3352.32, die slot 1235.52x2531.52 (slot-fit check vs the counted die plan); ODB 88b5ba4cecfdf0e55ca67a8bcc800f141cbc8e045653debb0936df5cf6a859d0; a record that fits count
+2026-12-08 16:29 run 1208164010-2f079875	QC	cbf_q01	stage1 yes signed no	stage1 no signed no	HOLD row on this export's directory (defect of the route, power or netlist); held, not deleted
+2026-12-08 16:29 run 1208164010-2f079875	QC	coll_core	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-SLOT-OUTLINE]: QC coll_core: routed database 1200.96 x 2946.24 (private QC-WIDEN outline), die slot 786.24 x 1589.76 (QC-SIGNFIX 12-08 08:30); cannot be used on the die; ODB 49a19a5c0545b6026f767c0217dc64500c5ddc6f9a458d85e34
+2026-12-08 16:29 run 1208164010-2f079875	QC	coll_ftc	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-DIE-PORT-MISSING]: QC coll_ftc: the die plan connects 149 clock taps, this database has pins for 39 (DIE-QC 12-08 08:20); held until a record with every die port exists; ODB a6f501a629ee1bd6b56c2e08e00116efbb28f44b27a89a329c1
+2026-12-08 16:29 run 1208164010-2f079875	QC	sle_fw_v2__cl6740750e	stage1 yes signed no	stage1 yes signed yes	new record / database bbd3ae918ef0
+2026-12-08 16:29 run 1208164010-2f079875	QC	sle_sc_v1__cl7479a5ec	stage1 yes signed no	stage1 yes signed yes	new record / database f83b6cc29288
+2026-12-08 16:29 run 1208164010-2f079875	QC	slw_sc_v1__cl63e5a7a2	stage1 yes signed no	stage1 yes signed yes	new record / database 177b6a91e949
+2026-12-08 16:29 run 1208164010-2f079875	QC	slw_sc_v3	stage1 yes signed no	stage1 yes signed yes	new record / database 07d7386e3a77
+2026-12-08 16:29 run 1208164010-2f079875	QC	slw_stm_v1__cle34a73c3	stage1 yes signed no	stage1 yes signed yes	new record / database 5aa17eddcefc
+2026-12-08 16:29 run 1208164010-2f079875	KV	kv3_hroot	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-DIE-PORT-MISSING]: KV kv3_hroot: 10 of 4606 die-plan ports have no pin (clock-tap,reset_spine) (slot-fit check vs the counted die plan); ODB 5a4139529a3ac7f8e3d72e6eb30cb34ffc14642735ef33a7fab176bf1c87ea46; a record that fits
+2026-12-08 16:29 run 1208164010-2f079875	KV	kv3_hub_Ei	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-SLOT-OUTLINE]: KV kv3_hub_Ei: 1278.72x1676.16, assembly plan gP1c slot is 1494.72 wide (DIE-S81-KV / COORD 12-08)
+2026-12-08 16:29 run 1208164010-2f079875	KV	kv3_io_cor	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-SLOT-OUTLINE]: KV kv3_io_cor: 1278.72x1036.8, assembly plan gP1c slot is 1494.72 wide (DIE-S81-KV / COORD 12-08)
+2026-12-08 16:29 run 1208164010-2f079875	KV	kv3_io_cor_v1	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-SLOT-OUTLINE]: KV kv3_io_cor_v1: 1278.72x1036.8, assembly plan gP1c slot is 1494.72 wide (DIE-S81-KV / COORD 12-08)
+2026-12-08 16:29 run 1208164010-2f079875	KV	kv3_pc__cl254f2e73__r872e39b5a	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-FALSE-CLOCK-PIN]: KV kv3_pc__cl254f2e73__r872e39b5a: routed with the false clock pin rectangle of qkd_kvs_pcc ft_ck_i_1 / qkd_kvs_pcf ck[0] (KV-PC 12-08 10:04, CFG7 class; REVIEW-R25); ODB 946df03e8ed9bf99758beae279d7b9d3dc76
+2026-12-08 16:29 run 1208164010-2f079875	KV	kv3_pc__cl254f2e73__r8b421e514	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-FALSE-CLOCK-PIN]: KV kv3_pc__cl254f2e73__r8b421e514: routed with the false clock pin rectangle of qkd_kvs_pcc ft_ck_i_1 / qkd_kvs_pcf ck[0] (KV-PC 12-08 10:04, CFG7 class; REVIEW-R25); ODB 5d64bfd8649a39f4846a2049e26debd0fc5b
+2026-12-08 16:29 run 1208164010-2f079875	KV	kv3_pc__cl5a95b461__r85c02c25c	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-FALSE-CLOCK-PIN]: KV kv3_pc__cl5a95b461__r85c02c25c: routed with the false clock pin rectangle of qkd_kvs_pcc ft_ck_i_1 / qkd_kvs_pcf ck[0] (KV-PC 12-08 10:04, CFG7 class; REVIEW-R25); ODB 70c1df1834a88c6f8a7ef5324f534414f0a8
+2026-12-08 16:29 run 1208164010-2f079875	KV	kv3_pc__cl5a95b461__r882954158	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-FALSE-CLOCK-PIN]: KV kv3_pc__cl5a95b461__r882954158: routed with the false clock pin rectangle of qkd_kvs_pcc ft_ck_i_1 / qkd_kvs_pcf ck[0] (KV-PC 12-08 10:04, CFG7 class; REVIEW-R25); ODB de3167f418f6ad6ab4cfa44ba3709fda459d
+2026-12-08 16:29 run 1208164010-2f079875	KV	kv3_pc_v1__cl23f6a148	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-HIDDEN-MACRO-SHORT]: KV kv3_pc_v1__cl23f6a148: qkd_kvs_pcf ck[0] open on 2 connections and the clock wire lies on the macro supply metal (judged against the core database; macro sweep 25 shorts); ODB 8d2d531e4461f24025396fbea
+2026-12-08 16:29 run 1208164010-2f079875	HBM	ot_hbm_idx_query_static	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: SIGNOFF-INTEG 12-04: hbm ot_hbm_idx_query_static record 20937486ecb3 / ODB c00d6a8e025e: signed with route DRC 0 but the exported DB has a real M3 violation: nets clknet_leaf_67_clk_regs and u_fcore.c_codes[3
+2026-12-08 16:43 run 1208164353-669994d0	S81	ot_s81sl_leaf__t59	stage1 no signed no	stage1 yes signed no	new record / database ac960ddeb9c2
+2026-12-08 17:05 run 1208171448-5195fd74	S81	dsdv_svc_sx_hrow	stage1 yes signed yes	stage1 no signed no	OUTLINE MISMATCH 216x216, plan 138.24x164.16
+2026-12-08 17:05 run 1208171448-5195fd74	S81	ot_s81sl_leaf__t25__cl431c660f	stage1 no signed no	stage1 yes signed no	new record / database 0771819160b8
+2026-12-08 17:05 run 1208171448-5195fd74	S81	serdes__t16	stage1 no signed no	stage1 yes signed no	new record / database 00dbe49ff45e
+2026-12-08 17:05 run 1208171448-5195fd74	KV	kv3_io_cor_v1	stage1 no signed no	stage1 yes signed no	new record / database 9f446be56cff
+2026-12-08 17:46 run 1208174615-9070258b	S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	stage1 no signed no	stage1 yes signed no	new record / database 8d48209d6008
+2026-12-08 17:46 run 1208174615-9070258b	S81	slice_station__t27	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-S81-KV 12-08: counted layout does not fit the die plan, no fitting record; delete when one signs
+2026-12-08 17:46 run 1208174615-9070258b	S81	slice_station__t36	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-S81-KV 12-08: counted layout does not fit the die plan, no fitting record; delete when one signs
+2026-12-08 17:46 run 1208174615-9070258b	S81	slice_station__t43	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-S81-KV 12-08: counted layout does not fit the die plan, no fitting record; delete when one signs
+2026-12-08 17:46 run 1208174615-9070258b	HEAD	hd_tile	stage1 no signed no	stage1 yes signed no	KNOWN-DEFECT[C-CORE-BUILD-TIMING]: SIGNOFF-INTEG 12-03 (COORD ruling): ot_s81hd_tile_p record 81df4d31e58b / ODB fff7a295d1e2: signed with element libs cut from core builds whose databases no longer exist (elemA 85f5dcfd46aa / elemB 11bcdd5
+2026-12-08 17:46 run 1208174615-9070258b	QC	coll_ftc	stage1 no signed no	stage1 yes signed no	new record / database 0ef759332d7a
+2026-12-08 17:46 run 1208174615-9070258b	QC	sle_sc_v1__cl7479a5ec	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 17:46 run 1208174615-9070258b	QC	sle_sc_v2	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 17:46 run 1208174615-9070258b	QC	sle_sc_v3	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 17:46 run 1208174615-9070258b	QC	sle_stm_v1__clbe630b9c	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 17:46 run 1208174615-9070258b	QC	sle_stm_v2__cl55be2264	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 17:46 run 1208174615-9070258b	QC	slw_sc_v1__cl63e5a7a2	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 17:46 run 1208174615-9070258b	QC	slw_sc_v1__cl64543eaf__cl4590432d	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 17:46 run 1208174615-9070258b	QC	slw_sc_v1__cl64543eaf__cl5e017c6f	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 17:46 run 1208174615-9070258b	QC	slw_sc_v2	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 17:46 run 1208174615-9070258b	QC	slw_sc_v3	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 17:46 run 1208174615-9070258b	QC	slw_stm_v1__cle34a73c3	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: DIE-QC 12-08: counted layout does not fit the die plan (pre-SUC-N pins), no record at the plan site; delete when a re-pinned record signs
+2026-12-08 18:04 run 1208180455-12d9fd6e	S81	ot_s81sl_leaf__t13	stage1 no signed no	stage1 yes signed no	new record / database 88fece03e6ae
+2026-12-08 18:04 run 1208180455-12d9fd6e	S81	ot_s81sl_leaf__t17	stage1 no signed no	stage1 yes signed no	new record / database 64ca9989eceb
+2026-12-08 18:04 run 1208180455-12d9fd6e	S81	ot_s81sl_leaf__t2	stage1 no signed no	stage1 yes signed no	new record / database 14ab45cae1e2
+2026-12-08 18:04 run 1208180455-12d9fd6e	S81	ot_s81sl_leaf__t24__cl81374cd8	stage1 no signed no	stage1 yes signed no	new record / database aa38994b87d5
+2026-12-08 18:04 run 1208180455-12d9fd6e	S81	ot_s81sl_leaf__t40__cl86ea32b3__sid5S	stage1 no signed no	stage1 yes signed no	new record / database 01df04bc7dc5
+2026-12-08 18:04 run 1208180455-12d9fd6e	S81	ot_s81sl_leaf__t40__clf8bbdae1	stage1 no signed no	stage1 yes signed no	new record / database e6e483c24663
+2026-12-08 18:04 run 1208180455-12d9fd6e	S81	serdes__t15__cla3d02796	stage1 no signed no	stage1 yes signed no	new record / database 374ebeb77310
+2026-12-08 18:04 run 1208180455-12d9fd6e	S81	serdes__t4	stage1 no signed no	stage1 yes signed no	new record / database 2a88e45d3258
+2026-12-08 18:04 run 1208180455-12d9fd6e	KV	kv3_hroot	stage1 no signed no	stage1 yes signed no	new record / database ea27efdbc3e0
+2026-12-08 18:05 run 1208181607-a3aa28b5	S81	ot_s81sl_leaf__t39	stage1 no signed no	stage1 yes signed no	new record / database b51e97e8ba44
+2026-12-08 18:05 run 1208181607-a3aa28b5	S81	ot_s81sl_leaf__t41	stage1 no signed no	stage1 yes signed no	new record / database 61cad74cb0a7
+2026-12-08 18:05 run 1208181607-a3aa28b5	S81	ot_s81sl_leaf__t68	stage1 no signed no	stage1 yes signed no	new record / database 9405d0314387
+2026-12-08 18:05 run 1208181607-a3aa28b5	KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-S81-KV 12-08: counted database 55128e5efb7b has 68 pins off this slot's table; fitting database 2818b490504c has no checked record yet; delete when it has
+2026-12-08 18:05 run 1208181607-a3aa28b5	KV	ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-S81-KV 12-08: fR180 slot, counted database ceda73b2ce30 does not fit in any orientation; KV-AREA rebuilds
+2026-12-08 18:32 run 1208183211-70fc54cb	HEAD	hd_tile	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-DIE-PORT-MISSING]: HEAD hd_tile (hd_tile_b): 724 die clock spots occupied; its kit carried the die_clock_tree reservation (reserved_sites.tcl byte-identical to the af7d kit, applied in 3_3_place_gp.log); not a die candidate. 
+2026-12-08 18:42 run 1208184203-324bbd41	S81	col_h9_r1__t1__clf32cde8d__pv387d6579	stage1 no signed no	stage1 yes signed no	new record / database d04d72d950cd
+2026-12-08 18:42 run 1208184203-324bbd41	QC	qfd_dv_s5_ctl_repair4_leaf	stage1 yes signed yes	stage1 no signed no	SIGNED-EXCLUDE: CORE-DEFINES2 12-08: database d4eea4539479 NOT EQUIVALENT (input pin registers the parent RTL lacks, 1494 compare points differ, no declared latency)
+2026-12-08 19:05 run 1208191519-a75ab6ce	S81	serdes__t15__cla2127225	stage1 no signed no	stage1 yes signed no	new record / database b4c927be3323
+2026-12-08 19:05 run 1208191519-a75ab6ce	QC	coll_ft__cl78c7b300	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: DIE-QC 12-08 (COORD order): counted database 657dcf2e3f34 built from a different reset-collect tree than the die expects (no rst_rl_20/21; 67-70 gather rst_n_t1); effect on FLT landing reset monitoring not established; delet
+2026-12-08 19:05 run 1208191519-a75ab6ce	QC	coll_ftc	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 0ef759332d7a
+2026-12-08 19:05 run 1208191519-a75ab6ce	KV	kv3_io_cor	stage1 no signed no	stage1 yes signed no	new record / database c36e787d30ad
+2026-12-08 19:34 run 1208193428-72f15cc3	KV	kv3_head_eighth_e2#216x216/b3a92c917b78e6c5	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 55128e5efb7b
+2026-12-08 19:34 run 1208193428-72f15cc3	KV	qkd_ectlk_q0	stage1 yes signed no	stage1 yes signed yes	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: KV qkd_ectlk_q0: not equivalent to the die-tree RTL (58 points, CORE-DEFINES 12-08); replaced by f2a913dd3c9b
+2026-12-08 20:45 run 1208204509-46ca7474	QC	qfd_qc_su_lane_w_l3	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: COORD 12-08: netlists of record (11-03) built from 11-01 RTL; commit 8140ea2694e (11-08) changed su_mem9 (MEMORY_READ_EXTRA 9) and two other RTL files: known defect, functionally stale; delete when a record from the current 
+2026-12-08 20:45 run 1208204509-46ca7474	QC	qfd_qc_su_lane_w_l4	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: COORD 12-08: netlists of record (11-03) built from 11-01 RTL; commit 8140ea2694e (11-08) changed su_mem9 (MEMORY_READ_EXTRA 9) and two other RTL files: known defect, functionally stale; delete when a record from the current 
+2026-12-08 20:45 run 1208204509-46ca7474	QC	qfd_qc_su_lane_w_l5	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: COORD 12-08: netlists of record (11-03) built from 11-01 RTL; commit 8140ea2694e (11-08) changed su_mem9 (MEMORY_READ_EXTRA 9) and two other RTL files: known defect, functionally stale; delete when a record from the current 
+2026-12-08 20:45 run 1208204509-46ca7474	QC	qfd_qc_su_lane_w_l6	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: COORD 12-08: netlists of record (11-03) built from 11-01 RTL; commit 8140ea2694e (11-08) changed su_mem9 (MEMORY_READ_EXTRA 9) and two other RTL files: known defect, functionally stale; delete when a record from the current 
+2026-12-08 21:05 run 1208211449-92166f84	S81	col_h9_r0_p6__t1__pv6398a5b7	stage1 no signed no	stage1 yes signed no	new record / database 25ccf311eaed
+2026-12-08 22:14 run 1208221421-a39c5ac3	S81	col_h10_r1__t1__cl95b37463__pv86f5e3b9	stage1 no signed no	stage1 yes signed no	new record / database 7421ab7f3544
+2026-12-08 22:14 run 1208221421-a39c5ac3	S81	svc_hi_dsdv_svc_rs__t4	stage1 no signed no	stage1 yes signed no	new record / database 2660cd9b54cd
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	qfd_qc_su_lane_w_l0	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	qfd_qc_su_lane_w_l1	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	qfd_qc_su_lane_w_l2	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	qfd_qc_su_lane_w_l7	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	sle_su_l0__cl086d85ba	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	sle_su_l0__cl7a55c676	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	sle_su_l1__cl5ea486db	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	sle_su_l1__clc6d66f5b	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	slw_su_l0__cl1a1c1f8f	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	slw_su_l0__cl1e5219ea	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	slw_su_l0__cl76fb247e	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	slw_su_l1__cla2a78701	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 22:14 run 1208221421-a39c5ac3	QC	slw_su_l1__clcc9d0155	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: QC-STAGE R29 / COORD 12-08: built from older RTL than the die binds (netlist fingerprint: 48,052 flops for l1/l2/l7 and l3/l6, 48,608 for l0, against 36,826 / 36,905 for the die RTL; sign-offs 11-03/04, before the 11-08 head
+2026-12-08 23:05 run 1208231501-23393800	S81	col_h10_r1__t1__cl95b37463__pv74ebbc00	stage1 no signed no	stage1 yes signed no	new record / database 14355a868a3a
+2026-12-09 00:14 run 1209001408-6b214944	S81	ot_s81sl_leaf__t11	stage1 no signed no	stage1 yes signed no	new record / database 475c690a5338
+2026-12-09 00:14 run 1209001408-6b214944	S81	ot_s81sl_leaf__t26	stage1 no signed no	stage1 yes signed no	new record / database 4ff96d652a0e
+2026-12-09 00:14 run 1209001408-6b214944	S81	ot_s81sl_leaf__t53__clb66fa5cb	stage1 no signed no	stage1 yes signed no	new record / database 7033f322dce6
+2026-12-09 00:14 run 1209001408-6b214944	HEAD	hd_serdes	stage1 yes signed yes	stage1 yes signed no	SIGNED-EXCLUDE: PG break measured (72 nm VSS) in a41b4bf960df; repaired in 7853e16df296, pending stage 2 (direct STA + fresh DRC by SIGN-QC-HEAD on epyc14) (HEAD-FIX serdes-pg/bridge; COORD 12-09); LIFT-ON-OK: lifts when 7853e16df296 is app
+2026-12-09 00:48 run 1209004828-6c49a5ac	S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: S81 col_h9_r2__t1__clc9ad8f7e__pvfef7c177: merged deck with real cores (MDRC-CORES 12-09): OPEN pin u_bound.u_u_s12 q5[28] net58326 M2, real pin metal never touched = routing defect, plus 493 gating markers (
+2026-12-09 00:48 run 1209004828-6c49a5ac	S81	serdes__t3	stage1 no signed no	stage1 yes signed no	new record / database 7ee414ca25bc
+2026-12-09 01:01 run 1209010110-78ea572d	QC	cbf_q01	stage1 no signed no	stage1 yes signed no	KNOWN-DEFECT[C-MDRC-LOGIC-EMPTY]: cbf_q01: its merged-layout DRC PASS is false: the filled core qfd_tile_nk_a0c (core GDS sha d6e39af2a229, same bytes as the runs whose core-fill file lists them) has logic cells ot_qwen_tile_node and ot_qwe
+2026-12-09 01:14 run 1209011438-1b18444d	S81	ot_s81sl_leaf__t28	stage1 no signed no	stage1 yes signed no	new record / database 101debc7fb67
+2026-12-09 01:14 run 1209011438-1b18444d	S81	ot_s81sl_leaf__t38	stage1 no signed no	stage1 yes signed no	new record / database f282857fff44
+2026-12-09 01:14 run 1209011438-1b18444d	S81	ot_s81sl_leaf__t73	stage1 no signed no	stage1 yes signed no	new record / database 5ea954cdeb75
+2026-12-09 01:14 run 1209011438-1b18444d	S81	ot_s81sl_leaf__t9	stage1 no signed no	stage1 yes signed no	new record / database acb58a66f706
+2026-12-09 01:14 run 1209011438-1b18444d	QC	cbf_q01	stage1 yes signed no	stage1 yes signed yes	KNOWN-DEFECT[C-MDRC-LOGIC-EMPTY]: cbf_q01: its merged-layout DRC PASS is false: the filled core qfd_tile_nk_a0c (core GDS sha d6e39af2a229, same bytes as the runs whose core-fill file lists them) has logic cells ot_qwen_tile_node and ot_qwe
+2026-12-09 01:14 run 1209011438-1b18444d	QC	cbx_q10__cl89936551	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 19bd41672305
+2026-12-09 01:14 run 1209011438-1b18444d	QC	cbx_q10__cl89936551_h	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database 12036017f348
+2026-12-09 01:20 run 1209012025-66fdc4ae	S81	col_h9_r1__t1__clf32cde8d__pv387d6579	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: S81 col_h9_r1__t1__clf32cde8d__pv387d6579: open pin vs real core pin metal, MDRC-CORES landing check (u_bound.u_u_bn5 d_r1[11]: routed net misses the real M3 pin metal; same class as pvfef7c177); excluded fro
+2026-12-09 01:44 run 1209014451-a701a401	S81	col_h9_r0_p6__t1__pvea45abf3	stage1 no signed no	stage1 yes signed no	new record / database 07b8d5669bab
+2026-12-09 01:44 run 1209014451-a701a401	HEAD	hd_spn	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database e8ef5854caad
+2026-12-09 03:05 run 1209031607-2134ccce	S81	col_h10_r1__t1__cl95b37463__pva3a8bfd1	stage1 no signed no	stage1 yes signed no	new record / database 38a826856ef9
+2026-12-09 03:05 run 1209031607-2134ccce	S81	col_h9_r0_p6__t1__pv9da72aa7	stage1 no signed no	stage1 yes signed no	new record / database 9a6d47c0181e
+2026-12-09 03:05 run 1209031607-2134ccce	S81	col_h9_r1__t1__cl49d7a23e__pv0a45e191	stage1 no signed no	stage1 yes signed no	new record / database 5cc4e0df2bf5
+2026-12-09 03:05 run 1209031607-2134ccce	S81	ot_s81sl_leaf__t44__clf6cf8492	stage1 no signed no	stage1 yes signed no	new record / database 338fb7f8ba8d
+2026-12-09 03:05 run 1209031607-2134ccce	KV	kv3_hub_Ei	stage1 no signed no	stage1 yes signed no	new record / database 19bb0b151d7f
+2026-12-09 04:05 run 1209041613-3e3f35ea	S81	ot_s81sl_leaf__t71	stage1 no signed no	stage1 yes signed no	new record / database ed74db0f3611
+2026-12-09 05:05 run 1209051616-6eb46b26	S81	col_h9_r0_p6__t1__pv8241ebb8	stage1 no signed no	stage1 yes signed no	new record / database d98d25b7d3b1
+2026-12-09 06:05 run 1209061555-ba9b747d	S81	col_h9_r0_p6__t1__pv7808008f	stage1 no signed no	stage1 yes signed no	new record / database 1d1dffa020fc
+2026-12-09 06:05 run 1209061555-ba9b747d	S81	col_h9_r0_p6__t1__pv87853a7e	stage1 no signed no	stage1 yes signed no	new record / database 00efc9910aaa
+2026-12-09 06:05 run 1209061555-ba9b747d	S81	col_h9_r0_p6__t1__pvb38a9d6c	stage1 no signed no	stage1 yes signed no	new record / database eb2bcbada60e
+2026-12-09 06:05 run 1209061555-ba9b747d	S81	col_h9_r1__t1__cl49d7a23e__pv4bd36c74	stage1 no signed no	stage1 yes signed no	new record / database 10c2f437e253
+2026-12-09 06:05 run 1209061555-ba9b747d	S81	ot_s81sl_leaf__t45	stage1 no signed no	stage1 yes signed no	new record / database 883264caf1d6
+2026-12-09 07:05 run 1209071553-060fdbf6	S81	col_h9_r0_p6__t1__pvbdbd69f2	stage1 no signed no	stage1 yes signed no	new record / database 776604a8dccc
+2026-12-09 07:05 run 1209071553-060fdbf6	S81	col_h9_r0_p6__t1__pvde240d6d	stage1 no signed no	stage1 yes signed no	new record / database 6015e83c92b2
+2026-12-09 08:05 run 1209081626-728b3431	S81	col_h10_r1__t1__cl95b37463__pvce76611c	stage1 no signed no	stage1 yes signed no	new record / database 807207d7bc35
+2026-12-09 09:05 run 1209091608-6f8f4981	S81	col_h9_r0_p6__t1__pv0012ba28	stage1 no signed no	stage1 yes signed no	new record / database d017e9caee93
+2026-12-09 10:04 run 1209100456-da458e99	S81	col_h10_r1__t1__cl95b37463__pv799da6f8	stage1 no signed no	stage1 yes signed no	new record / database da2efebb335e
+2026-12-09 10:04 run 1209100456-da458e99	QC	slw_sc_v1__cl63e5a7a2	stage1 no signed no	stage1 yes signed no	new record / database 1696dd57a12b
+2026-12-09 10:04 run 1209100456-da458e99	QC	slw_stm_v1__cle34a73c3	stage1 no signed no	stage1 yes signed no	new record / database d0609d4f5214
+2026-12-09 11:05 run 1209111418-75097f55	S81	col_h10_r0_p4__t1__pvcc166a6d	stage1 no signed no	stage1 yes signed no	new record / database 6ccf2bb2e1d6
+2026-12-09 11:05 run 1209111418-75097f55	QC	sle_sc_v3	stage1 no signed no	stage1 yes signed no	new record / database 2434e624e45e
+2026-12-09 12:05 run 1209121317-0a737ec4	S81	col_h10_r2__t1__cl1f5d6c2a__pvf1512c16	stage1 no signed no	stage1 yes signed no	new record / database 6bb99934844e
+2026-12-09 12:05 run 1209121317-0a737ec4	S81	col_h10_r2__t1__clac068e56	stage1 no signed no	stage1 yes signed no	new record / database fec0e2f01ffa
+2026-12-09 12:05 run 1209121317-0a737ec4	S81	col_h9_r0_p5__t1__pvc6e5797f	stage1 no signed no	stage1 yes signed no	new record / database 1ae3ac64656b
+2026-12-09 12:05 run 1209121317-0a737ec4	QC	coll_core	stage1 no signed no	stage1 yes signed no	new record / database 8e88ad4c88be
+2026-12-09 13:05 run 1209131429-e35ba868	S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	stage1 no signed no	stage1 yes signed no	new record / database 7aa56f55803c
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h10_r1__t1__cl95b37463__pv74ebbc00	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r0_p6__t1__pv6398a5b7	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r0_p6__t1__pv7808008f	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r0_p6__t1__pv8241ebb8	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r0_p6__t1__pv87853a7e	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r0_p6__t1__pv9da72aa7	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r0_p6__t1__pvb38a9d6c	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r0_p6__t1__pvbdbd69f2	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r0_p6__t1__pvde240d6d	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r0_p6__t1__pvea45abf3	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r1__t1__cl49d7a23e__pv0a45e191	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r1__t1__cl49d7a23e__pv4bd36c74	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	col_h9_r1__t1__clf32cde8d__pv48cfde67	stage1 no signed no	stage1 yes signed no	new record / database 6a97a7477339
+2026-12-09 16:05 run 1209161410-ef0b1432	S81	ot_s81sl_leaf__t37	stage1 no signed no	stage1 yes signed no	new record / database c7058f4c5179
+2026-12-09 17:05 run 1209171250-a88a7a77	S81	col_h9_r1__t1__clf32cde8d__pv63f488e9	stage1 no signed no	stage1 yes signed no	new record / database 4e1ccc2d0987
+2026-12-09 17:05 run 1209171250-a88a7a77	S81	col_h9_r1__t1__clf32cde8d__pvd9381c1d	stage1 no signed no	stage1 yes signed no	new record / database 2ee381d808e0
+2026-12-09 17:05 run 1209171250-a88a7a77	S81	ot_s81sl_leaf__t56	stage1 no signed no	stage1 yes signed no	new record / database 885365c4e10c
+2026-12-09 17:59 run 1209175925-6d2ab97b	S81	col_h9_r1__t1__cl49d7a23e__pv047ea3b3	stage1 no signed no	stage1 yes signed no	new record / database 09ad8fd83837
+2026-12-09 17:59 run 1209175925-6d2ab97b	S81	col_h9_r1__t1__cl49d7a23e__pv0a45e191	stage1 no signed no	stage1 yes signed no	new record / database 36d5fd354daf
+2026-12-09 17:59 run 1209175925-6d2ab97b	S81	col_h9_r1__t1__cl49d7a23e__pv0bab1162	stage1 no signed no	stage1 yes signed no	new record / database 6b7ea6d39a75
+2026-12-09 17:59 run 1209175925-6d2ab97b	S81	col_h9_r1__t1__clf32cde8d__pv3b9ba75c	stage1 no signed no	stage1 yes signed no	new record / database 8dd4b55c5f9c
+2026-12-09 18:51 run 1209185108-5011c544	S81	col_h9_r2__t1__clc9ad8f7e__pvfef7c177	stage1 no signed no	stage1 yes signed no	new record / database 9aa57e497dcb
+2026-12-09 18:51 run 1209185108-5011c544	S81	svc_hi_dsdv_svc_rs__t1_rs	stage1 no signed no	stage1 yes signed no	new record / database a7a7a8716e1e
+2026-12-09 18:51 run 1209185108-5011c544	HEAD	hd_tile	stage1 no signed no	stage1 yes signed no	KNOWN-DEFECT[C-CORE-BUILD-TIMING]: SIGNOFF-INTEG 12-03 (COORD ruling): ot_s81hd_tile_p record 81df4d31e58b / ODB fff7a295d1e2: signed with element libs cut from core builds whose databases no longer exist (elemA 85f5dcfd46aa / elemB 11bcdd5
+2026-12-09 18:51 run 1209185108-5011c544	QC	qfd_dv_s5_ctl_repair4_leaf	stage1 no signed no	stage1 yes signed no	new record / database fe429fda1699
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h10_r1__t1__cl95b37463__pv0713a75a	stage1 no signed no	stage1 yes signed no	new record / database a0d8c765d698
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h10_r1__t1__cl95b37463__pv6a7ae122	stage1 no signed no	stage1 yes signed no	new record / database a5e2ee3afb61
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h10_r1__t1__cl95b37463__pve28d14fa	stage1 no signed no	stage1 yes signed no	new record / database 3885ec8341d8
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h10_r1__t1__cl95b37463__pvf724da2a	stage1 no signed no	stage1 yes signed no	new record / database 1ae0049372fb
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h10_r2__t1__cl1f5d6c2a__pv16277ca6	stage1 no signed no	stage1 yes signed no	new record / database b078aeffe1d4
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h10_r2__t1__cl1f5d6c2a__pv418d3dc0	stage1 no signed no	stage1 yes signed no	new record / database b192c2742352
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h10_r2__t1__cl1f5d6c2a__pvcd889288	stage1 no signed no	stage1 yes signed no	new record / database 33cd83a7f725
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h10_r2__t1__cl99efd374__pv4c1f67ff	stage1 no signed no	stage1 yes signed no	new record / database 18660808913a
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h10_r2__t1__cl99efd374__pv7a8a5452	stage1 no signed no	stage1 yes signed no	new record / database bff460761ff0
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h10_r2__t1__cl99efd374__pv9ae398c2	stage1 no signed no	stage1 yes signed no	new record / database 29ce08615689
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r0_p1__t1__pv8c197f8e	stage1 no signed no	stage1 yes signed no	new record / database 82b0930145a1
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	stage1 no signed no	stage1 yes signed no	new record / database f17fe0276e31
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r0_p3__t1__cl8ce97bcb__pv1489a898	stage1 no signed no	stage1 yes signed no	new record / database fb770e839440
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r0_p4__t1__cl8ef405e8__pv70731479	stage1 no signed no	stage1 yes signed no	new record / database fad8703337f9
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r0_p4__t1__clcb2fbfe8__pv3544fb31	stage1 no signed no	stage1 yes signed no	new record / database d1dadd477f21
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r0_p5__t1__pv35382794	stage1 no signed no	stage1 yes signed no	new record / database 3ac4e60d61f7
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r0_p6__t1__pv8d617470	stage1 no signed no	stage1 yes signed no	new record / database 2ea3299e4b25
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	stage1 no signed no	stage1 yes signed no	new record / database ba18037fb91d
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	stage1 no signed no	stage1 yes signed no	new record / database e2df965b88df
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv152ea348	stage1 no signed no	stage1 yes signed no	new record / database c7d0ac34f77e
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv15cef3f7	stage1 no signed no	stage1 yes signed no	new record / database 6ba0c1ce357b
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	stage1 no signed no	stage1 yes signed no	new record / database ebeba66226bb
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	stage1 no signed no	stage1 yes signed no	new record / database bd15ff616c3c
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv2ec9c8a9	stage1 no signed no	stage1 yes signed no	new record / database 2c72cc39505a
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv2f96c04f	stage1 no signed no	stage1 yes signed no	new record / database f1bdeb29969d
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv3a0a8b60	stage1 no signed no	stage1 yes signed no	new record / database 6bab71545be8
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv4108910d	stage1 no signed no	stage1 yes signed no	new record / database a16539c0b86e
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv461b5256	stage1 no signed no	stage1 yes signed no	new record / database ff32ff4c9204
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	stage1 no signed no	stage1 yes signed no	new record / database 0924f31c891a
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv4ef1b59c	stage1 no signed no	stage1 yes signed no	new record / database 726b1a0dd863
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv534ef85e	stage1 no signed no	stage1 yes signed no	new record / database 7817baefdf72
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	stage1 no signed no	stage1 yes signed no	new record / database c48098f62d3a
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv5ffbfb8b	stage1 no signed no	stage1 yes signed no	new record / database 5d95e933b0c9
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv87d52780	stage1 no signed no	stage1 yes signed no	new record / database 254ea9d8e0bd
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv8aaf8508	stage1 no signed no	stage1 yes signed no	new record / database 705ab55898a7
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pv9a5bd576	stage1 no signed no	stage1 yes signed no	new record / database 04e8346443ae
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pvadb6c679	stage1 no signed no	stage1 yes signed no	new record / database 7ec8c6500890
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	stage1 no signed no	stage1 yes signed no	new record / database c43c2b4bd149
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r1__t1__clf32cde8d__pvee46d7b8	stage1 no signed no	stage1 yes signed no	new record / database 33d5ba38f1d8
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r2__t1__cl774acf45__pvea45273b	stage1 no signed no	stage1 yes signed no	new record / database e154bb54a943
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	stage1 no signed no	stage1 yes signed no	new record / database c87464933e3e
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r2__t1__cl87f3ff59	stage1 no signed no	stage1 yes signed no	new record / database 0ccb02c41f4a
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	stage1 no signed no	stage1 yes signed no	new record / database 90516563fd89
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	stage1 no signed no	stage1 yes signed no	new record / database f571df9e53e4
+2026-12-09 19:03 run 1209190331-9320696b	S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	stage1 no signed no	stage1 yes signed no	new record / database 9b90bf36c14f
+2026-12-09 19:19 run 1209191913-2b07d8bb	S81	dsdv_eng_rr_h0	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-LEC-PROVEN-DIFF]: S81/dsdv_eng_rr_h0 old record lacks the RE-FORM stage (NOT-EQUIVALENT); replaced by record 688b2a511c1d; S81-SVC 12-09
+2026-12-09 19:21 run 1209192108-88a7718b	S81	dsdv_eng_rr_h0	stage1 no signed no	stage1 yes signed no	new record / database e85ca92d5794
+2026-12-09 19:16 run 1209192546-c69f4e12	S81	dsdv_eng_rr_h0	stage1 yes signed no	stage1 yes signed yes	hold or exclusion lifted on database e85ca92d5794
+2026-12-09 19:27 run 1209192712-2407ae24	S81	col_h9_r2__t1__clce45cab5__pv9a22736e	stage1 no signed no	stage1 yes signed no	new record / database 769ccd207105
+2026-12-09 20:12 run 1209201202-84c9c0e1	S81	col_h9_r0_p4__t1__cl8ef405e8__pv89bf360c	stage1 no signed no	stage1 yes signed no	new record / database c8999ad6dc2b
+2026-12-09 20:12 run 1209201202-84c9c0e1	S81	col_h9_r2__t1__clce45cab5__pv09b9967e	stage1 no signed no	stage1 yes signed no	new record / database 9322fba901f6
+2026-12-09 20:12 run 1209201202-84c9c0e1	S81	col_h9_r2__t1__clce45cab5__pv31e47bd5	stage1 no signed no	stage1 yes signed no	new record / database ce318e14f2ae
+2026-12-09 20:12 run 1209201202-84c9c0e1	QC	coll_ft__cl78c7b300	stage1 yes signed no	stage1 yes signed yes	new record / database b5a5a736ad2d
+2026-12-09 20:28 run 1209202809-f8ebf8b6	S81	col_h9_r0_p1__t1__pvb49c16c8	stage1 no signed no	stage1 yes signed no	new record / database f765c97fab35
+2026-12-09 20:28 run 1209202809-f8ebf8b6	S81	col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	stage1 no signed no	stage1 yes signed no	new record / database 9dfb925d7a56
+2026-12-09 20:43 run 1209204338-00f0a896	S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	stage1 no signed no	stage1 yes signed no	new record / database 5306ee5ea948
+2026-12-09 20:43 run 1209204338-00f0a896	S81	col_h9_r0_p5__t1__pvf731e6ec	stage1 no signed no	stage1 yes signed no	new record / database 565df11e90d5
+2026-12-09 20:43 run 1209204338-00f0a896	S81	col_h9_r2__t1__clce45cab5__pv6827937d	stage1 no signed no	stage1 yes signed no	new record / database 0741305f98c1
+2026-12-09 20:43 run 1209204338-00f0a896	S81	col_h9_r2__t1__clce45cab5__pvb3258867	stage1 no signed no	stage1 yes signed no	new record / database 6591813687d6
+2026-12-09 20:43 run 1209204338-00f0a896	S81	col_h9_r2__t1__clce45cab5__pvd2454d1a	stage1 no signed no	stage1 yes signed no	new record / database 67955cacb5ba
+2026-12-09 20:43 run 1209204338-00f0a896	S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	stage1 no signed no	stage1 yes signed no	new record / database 8d4bc140a872
+2026-12-09 21:05 run 1209211120-1dff6388	S81	col_h9_r0_p1__t1__pvb3e2a60a	stage1 no signed no	stage1 yes signed no	new record / database 062c263762d6
+2026-12-09 21:05 run 1209211120-1dff6388	S81	col_h9_r0_p3__t1__cl31d0dc4b	stage1 no signed no	stage1 yes signed no	new record / database 410ee0a9ec5c
+2026-12-09 22:02 run 1209220258-36fe6ac0	S81	col_h9_r0_p2__t1__cl0045af7b__pv622a6f97	stage1 no signed no	stage1 yes signed no	new record / database 6a2480d0776f
+2026-12-09 22:02 run 1209220258-36fe6ac0	S81	col_h9_r0_p2__t1__cl9f71e63d__pv2744f675	stage1 no signed no	stage1 yes signed no	new record / database a9b783df5ecb
+2026-12-09 22:02 run 1209220258-36fe6ac0	S81	col_h9_r0_p2__t1__cl9f71e63d__pvabc9823e	stage1 no signed no	stage1 yes signed no	new record / database 7365be64b7e9
+2026-12-09 22:02 run 1209220258-36fe6ac0	S81	col_h9_r0_p4__t1__clcb2fbfe8__pvec137455	stage1 no signed no	stage1 yes signed no	new record / database 465e57d4e49f
+2026-12-09 22:02 run 1209220258-36fe6ac0	S81	col_h9_r0_p5__t1__pv8995e794	stage1 no signed no	stage1 yes signed no	new record / database 175d93fc3a2c
+2026-12-09 22:02 run 1209220258-36fe6ac0	S81	col_h9_r0_p5__t1__pvee6f8140	stage1 no signed no	stage1 yes signed no	new record / database b630bf4472fb
+2026-12-09 22:02 run 1209220258-36fe6ac0	S81	col_h9_r2__t1__clc9ad8f7e__pvcf44b14c	stage1 no signed no	stage1 yes signed no	new record / database bfd780f15298
+2026-12-09 22:02 run 1209220258-36fe6ac0	S81	col_h9_r2__t1__clce45cab5__pv1aac64f0	stage1 no signed no	stage1 yes signed no	new record / database 773619d12e18
+2026-12-09 22:02 run 1209220258-36fe6ac0	S81	col_h9_r2__t1__clce45cab5__pv22267ca0	stage1 no signed no	stage1 yes signed no	new record / database d8dda1a86f76
+2026-12-09 22:23 run 1209222315-3f18f5df	S81	col_h9_r0_p3__t1__cl0cd90c0e__pv13474472	stage1 no signed no	stage1 yes signed no	new record / database 1e258fdb7691
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h10_r1__t1__cl95b37463__pvce76611c	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r0_p6__t1__pv8d617470	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r1__t1__cl49d7a23e__pvadb6c679	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r1__t1__cl49d7a23e__pvf0f1ccb2	stage1 no signed no	stage1 yes signed no	new record / database 12948f19de5b
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r2__t1__cl87f3ff59	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r2__t1__clce45cab5__pv31e47bd5	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r2__t1__clce45cab5__pv6827937d	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r2__t1__clce45cab5__pvb3258867	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r2__t1__clce45cab5__pvd2454d1a	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:31 run 1209223134-12e9427d	S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	stage1 no signed no	stage1 yes signed no	new record / database 5306ee5ea948
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h10_r1__t1__cl95b37463__pvce76611c	stage1 no signed no	stage1 yes signed no	new record / database 807207d7bc35
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r0_p6__t1__pv8d617470	stage1 no signed no	stage1 yes signed no	new record / database 2ea3299e4b25
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	stage1 no signed no	stage1 yes signed no	new record / database ebeba66226bb
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	stage1 no signed no	stage1 yes signed no	new record / database bd15ff616c3c
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	stage1 no signed no	stage1 yes signed no	new record / database c48098f62d3a
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r1__t1__cl49d7a23e__pvadb6c679	stage1 no signed no	stage1 yes signed no	new record / database 7ec8c6500890
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	stage1 no signed no	stage1 yes signed no	new record / database c43c2b4bd149
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	stage1 no signed no	stage1 yes signed no	new record / database c87464933e3e
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r2__t1__cl87f3ff59	stage1 no signed no	stage1 yes signed no	new record / database 0ccb02c41f4a
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	stage1 no signed no	stage1 yes signed no	new record / database 90516563fd89
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	stage1 no signed no	stage1 yes signed no	new record / database f571df9e53e4
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	stage1 no signed no	stage1 yes signed no	new record / database 9b90bf36c14f
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r2__t1__clce45cab5__pv31e47bd5	stage1 no signed no	stage1 yes signed no	new record / database ce318e14f2ae
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r2__t1__clce45cab5__pv6827937d	stage1 no signed no	stage1 yes signed no	new record / database 0741305f98c1
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r2__t1__clce45cab5__pvb3258867	stage1 no signed no	stage1 yes signed no	new record / database 6591813687d6
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r2__t1__clce45cab5__pvd2454d1a	stage1 no signed no	stage1 yes signed no	new record / database 67955cacb5ba
+2026-12-09 22:34 run 1209223404-1dfbf34d	S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	stage1 no signed no	stage1 yes signed no	new record / database 8d4bc140a872
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h10_r1__t1__cl95b37463__pv0713a75a	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h10_r1__t1__cl95b37463__pvce76611c	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r0_p1__t1__pv8c197f8e	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r0_p1__t1__pvb49c16c8	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r0_p3__t1__cl31d0dc4b	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r0_p6__t1__pv8d617470	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r1__t1__cl49d7a23e__pv8aaf8508	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r1__t1__cl49d7a23e__pv9a5bd576	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r1__t1__cl49d7a23e__pvadb6c679	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__cl774acf45__pvea45273b	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__cl87f3ff59	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__clce45cab5__pv09b9967e	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__clce45cab5__pv31e47bd5	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__clce45cab5__pv6827937d	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__clce45cab5__pv9a22736e	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__clce45cab5__pvb3258867	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__clce45cab5__pvd2454d1a	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:40 run 1209224059-dd0f289c	S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: merged deck / landing check FAIL or open pin (lanes/COLUMN-DECK.tsv)
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h10_r1__t1__cl95b37463__pv0713a75a	stage1 no signed no	stage1 yes signed no	new record / database a0d8c765d698
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h10_r1__t1__cl95b37463__pv69c7e9a6	stage1 no signed no	stage1 yes signed no	new record / database 5306ee5ea948
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h10_r1__t1__cl95b37463__pvce76611c	stage1 no signed no	stage1 yes signed no	new record / database 807207d7bc35
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r0_p1__t1__pv8c197f8e	stage1 no signed no	stage1 yes signed no	new record / database 82b0930145a1
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r0_p1__t1__pvb49c16c8	stage1 no signed no	stage1 yes signed no	new record / database f765c97fab35
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r0_p2__t1__cl0045af7b__pv6882e5ea	stage1 no signed no	stage1 yes signed no	new record / database 9dfb925d7a56
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r0_p2__t1__cl0045af7b__pvd86cb19a	stage1 no signed no	stage1 yes signed no	new record / database f17fe0276e31
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r0_p2__t1__cl9f71e63d__pv5752c4ff	stage1 no signed no	stage1 yes signed no	new record / database 7aa56f55803c
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r0_p3__t1__cl31d0dc4b	stage1 no signed no	stage1 yes signed no	new record / database 410ee0a9ec5c
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r0_p6__t1__pv8d617470	stage1 no signed no	stage1 yes signed no	new record / database 2ea3299e4b25
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pv11c696bc	stage1 no signed no	stage1 yes signed no	new record / database ba18037fb91d
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pv11dcdcd2	stage1 no signed no	stage1 yes signed no	new record / database e2df965b88df
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pv1c15776f	stage1 no signed no	stage1 yes signed no	new record / database ebeba66226bb
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pv2cabd9a9	stage1 no signed no	stage1 yes signed no	new record / database bd15ff616c3c
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pv49f0ba38	stage1 no signed no	stage1 yes signed no	new record / database 0924f31c891a
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pv5bdf9f51	stage1 no signed no	stage1 yes signed no	new record / database c48098f62d3a
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pv70f04488	stage1 no signed no	stage1 yes signed no	new record / database 100f1462a785
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pv8aaf8508	stage1 no signed no	stage1 yes signed no	new record / database 705ab55898a7
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pv9a5bd576	stage1 no signed no	stage1 yes signed no	new record / database 04e8346443ae
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pvadb6c679	stage1 no signed no	stage1 yes signed no	new record / database 7ec8c6500890
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pvafa6f454	stage1 no signed no	stage1 yes signed no	new record / database 9210e59d7f6d
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pvc22584f3	stage1 no signed no	stage1 yes signed no	new record / database c43c2b4bd149
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pvebe696ff	stage1 no signed no	stage1 yes signed no	new record / database 599d2234db4f
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r1__t1__cl49d7a23e__pvfed9fee6	stage1 no signed no	stage1 yes signed no	new record / database c075babafa18
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__cl774acf45__pvea45273b	stage1 no signed no	stage1 yes signed no	new record / database e154bb54a943
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__cl774acf45__pvf8d9f9e5	stage1 no signed no	stage1 yes signed no	new record / database c87464933e3e
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__cl87f3ff59	stage1 no signed no	stage1 yes signed no	new record / database 0ccb02c41f4a
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clb8d86cd5__pv6a2b031b	stage1 no signed no	stage1 yes signed no	new record / database 90516563fd89
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clb8d86cd5__pv8d57997d	stage1 no signed no	stage1 yes signed no	new record / database f571df9e53e4
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clb8d86cd5__pv982ec12c	stage1 no signed no	stage1 yes signed no	new record / database 9b90bf36c14f
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clce45cab5__pv09b9967e	stage1 no signed no	stage1 yes signed no	new record / database 9322fba901f6
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clce45cab5__pv2f87774f	stage1 no signed no	stage1 yes signed no	new record / database 682ecb9b5eae
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clce45cab5__pv31e47bd5	stage1 no signed no	stage1 yes signed no	new record / database ce318e14f2ae
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clce45cab5__pv6827937d	stage1 no signed no	stage1 yes signed no	new record / database 0741305f98c1
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clce45cab5__pv7b8853b5	stage1 no signed no	stage1 yes signed no	new record / database 86379dd93f46
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clce45cab5__pv9a22736e	stage1 no signed no	stage1 yes signed no	new record / database 769ccd207105
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clce45cab5__pvb3258867	stage1 no signed no	stage1 yes signed no	new record / database 6591813687d6
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clce45cab5__pvd2454d1a	stage1 no signed no	stage1 yes signed no	new record / database 67955cacb5ba
+2026-12-09 22:45 run 1209224524-dc0db741	S81	col_h9_r2__t1__clce45cab5__pvdc7d4221	stage1 no signed no	stage1 yes signed no	new record / database 8d4bc140a872
+2026-12-09 22:57 run 1209225738-31d52748	S81	col_h9_r0_p5__t1__pveda1ecc9	stage1 no signed no	stage1 yes signed no	new record / database f4e6ccb6c802
+2026-12-09 22:57 run 1209225738-31d52748	S81	col_h9_r2__t1__clce45cab5__pv843b0fff	stage1 no signed no	stage1 yes signed no	new record / database 23b9718b78dc
+2026-12-09 22:57 run 1209225738-31d52748	S81	ot_s81sl_leaf__t44__clf6cf8492	stage1 yes signed no	stage1 no signed no	KNOWN-DEFECT[C-ROUTE-DRC-REAL]: die-bay read-back FAIL (13 windows; worst nearest bay 112.84 um; 24 PINFACE-NEAR, closest 2.62 um; DIE-S81-KV 12-10, S81 ot_s81sl_leaf__t44__clf6cf8492); held until a replacement database passes
+2026-12-09 23:40 run 1209234053-4e5d0e38	S81	col_h9_r2__t1__clb8d86cd5__pvb2cd22a7	stage1 no signed no	stage1 yes signed no	new record / database d7fb8d0bd954
+2026-12-09 23:40 run 1209234053-4e5d0e38	S81	col_h9_r2__t1__clb8d86cd5__pvf0595d0f	stage1 no signed no	stage1 yes signed no	new record / database 88f5dfdd343b
+2026-12-10 00:10 run 1210001049-12ce0425	S81	col_h9_r2__t1__clce45cab5__pv06a1adf6	stage1 no signed no	stage1 yes signed no	new record / database 308fea781d3d
+2026-12-10 00:10 run 1210001049-12ce0425	S81	col_h9_r2__t1__clce45cab5__pv37074264	stage1 no signed no	stage1 yes signed no	new record / database dc1fa379fbd5
+2026-12-10 00:10 run 1210001049-12ce0425	S81	col_h9_r2__t1__clce45cab5__pv467913cc	stage1 no signed no	stage1 yes signed no	new record / database 2fd7851362bb
+2026-12-09 22:45 run NOTE	ALL	CAUSE-S81-SWING-1231-1245	S81 stage1 260/278/245/284	(see lanes/posts/RECORDS-HYGIENE.md R37 C1)	code-version difference: manual recounts from the lane clone vs hook on rt/current before its sync; broader rule c8e30888edc on main 22:33:08-22:33:42
