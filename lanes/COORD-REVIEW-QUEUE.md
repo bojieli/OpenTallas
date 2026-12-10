@@ -116770,3 +116770,4 @@ intel3: ok
 - 2026-12-10 08:33 PST AUTO-EXPORT qwen_compute/sle_su_l1__cl5ea486db (spool epyc7:/srv/opentallas-scratch2/claude/QC-STAGE/su_parent_retime_1210/retime-v2/sle_su_l1__cl5ea486db__ax_05f36f4a78/holdpad-1210/data-seat/eco-tested/so_out/signoff.json) RTX-FULL-AGI-META qwen_compute/sle_su_l1__cl5ea486db__ax_a954d11dd6 (full record rtx-pro, metadata+display AGIdock), ODB sha a954d11dd61d, record 893854dcafc9, TT 33.53 FF 0.44, INDEX rows on both
 - 2026-12-10 08:34 PST HOST-DOWN epyc13 since 12-10 16:32 UTC: Connection closed by 84.32.189.120 port 22
 - 2026-12-10 08:35 PST HOST-DOWN epyc13 since 12-10 16:32 UTC: Connection closed by 84.32.189.120 port 22
+- 2026-12-10 08:36 PST HOST-DOWN epyc13 since 12-10 16:32 UTC: Connection closed by 84.32.189.120 port 22
