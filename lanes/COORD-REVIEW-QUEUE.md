@@ -115607,3 +115607,14 @@ intel3: ok
   AUTO-EXPORT s81/col_h9_r2__t1__clce45cab5__pv8b5a5980 (spool epyc10:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/roll/col_h9_r2__t1__clce45cab5__pv8b5a5980/col_h9_r2__t1__clce45cab5__pv8b5a5980/stage1_bf_20261210_090234/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__clce45cab5__pv8b5a5980__ax_fe445cf716 (full record rtx-pro, metadata+display AGIdock), ODB sha fe445cf716c7, record 471fcbeb7184, TT None FF None, INDEX rows on both
   AUTO-EXPORT s81/col_h9_r2__t1__clce45cab5__pvaa9a1324 (spool epyc8:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/col_h9_r2__t1__clce45cab5__pvaa9a1324_2358974/col_h9_r2__t1__clce45cab5__pvaa9a1324/stage1_bf_20261210_085452/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__clce45cab5__pvaa9a1324__ax_9ade7f9d83 (full record rtx-pro, metadata+display AGIdock), ODB sha 9ade7f9d83d8, record 1d2741423198, TT None FF None, INDEX rows on both
   AUTO-EXPORT s81/col_h9_r2__t1__clce45cab5__pve0486b40 (spool epyc8:/srv/opentallas-scratch2/claude/COL-CREDIT/cfg7/recu2/col_h9_r2__t1__clce45cab5__pve0486b40_2360765/col_h9_r2__t1__clce45cab5__pve0486b40/stage1_bf_20261210_085455/signoff.json) RTX-FULL-AGI-META s81/col_h9_r2__t1__clce45cab5__pve0486b40__ax_3744cf01d4 (full record rtx-pro, metadata+display AGIdock), ODB sha 3744cf01d466, record 8edf6823aff2, TT None FF None, INDEX rows on both
+- 2026-12-10 02:25 PST READY [S81-SVC -> COORD, MERGE-QUEUE, LAYERS2] claude/s81-svc-native-hook-order-1210@e1cdb4d46c8ed56c63fb5f164e60247af626d6ad, based on 8b642f4ac14b. Nine focused pytest cases pass on hub (test_native_sram_paths.py and test_hooks_stage1.py). Exact H8LX fixB c6a83d1c012c BIND 0 LAT PASS still hits 8 GENDRY failures because gen_phys checks two Tcl children emitted only after RTL lint projects Yosys SRAM instance paths. Patch defers those two exact native wrapper-child pairs during generation only. Ordinary PRL remains fail-closed, and the runtime SRAM wrappers and strict post-lint check remain guarded. Exact tests cover pre-lint generation, post-projection completion, wrong or missing hook refusal. SVC arrival is separately unqualified: 14 misaligned, 3 torn, ROOT_GO_UNPROVEN.
+  [filed under] SVC2: S81-SVC stood down (chain S81-SVC > SVC2)
+# UNIT-FAIL 2026-12-10 02:25:01 (hourly; failed systemd user/system units per live host)
+intel2: ok
+epyc7: ok
+epyc8: explorer2-refresh.service
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ft-s2q-hd_ctl-cs2.service
+intel3: ok
