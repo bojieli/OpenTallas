@@ -150,3 +150,31 @@ def test_kit_sitecheck_on_near_and_exit_codes(tmp_path):
 def test_kit_sitecheck_error_prints_an_on_line_and_exits_2(tmp_path):
     r = _sitecheck(tmp_path / "missing")
     assert r.returncode == 2 and r.stdout.count("\n  ON CHECK-ERROR") == 1
+
+
+def test_window_max_gap_and_report_only_keep_the_pinface_rule(tmp_path, capsys):
+    tsv = tmp_path / "b.tsv"
+    tsv.write_text("x0_um\ty0_um\tx1_um\ty1_um\ttop_layer\tkind\n10\t10\t13.24\t10.81\tM9\tclock\n")
+    mj = tmp_path / "m.json"
+    mj.write_text("[]")
+    base = ["--bays", str(tsv), "--macros-json", str(mj), "--outline", "200", "100"]
+    assert C.main(base) == 1 and "WINDOW-FAIL" in capsys.readouterr().out                       # second window is ~101 um away
+    assert C.main(base + ["--window-max-gap", "150"]) == 0
+    out = capsys.readouterr().out
+    assert "WINDOW-INFO" in out and "WINDOW-FAIL" not in out and "windows_info 1" in out
+    assert C.main(base + ["--window-max-gap", "50"]) == 1
+    capsys.readouterr()
+    assert C.main(base + ["--window-report-only"]) == 0
+    mj.write_text(json.dumps([{"name": "hc", "x": 14, "y": 0, "w": 20, "h": 20, "faces": {"W": [10.4]}}]))
+    assert C.main(base + ["--window-report-only"]) == 1                                         # a bay in front of a pin face still fails
+    assert "PINFACE-NEAR" in capsys.readouterr().out
+
+
+def test_kit_without_plan_takes_the_outline_from_die_area(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("KIT_SITECHECK_NODUMP", "1")
+    K = make_kit(tmp_path)
+    (K / "kit_plan.json").unlink()
+    assert C.main(["--kit", str(K)]) == 2 and "no outline" in capsys.readouterr().out
+    (K / "config.mk").write_text("export DESIGN_NAME = tt\nexport DIE_AREA = 0 0 200 100\n")
+    assert C.main(["--kit", str(K)]) == 1                                                       # runs: the bay at x 45 is near the pin face
+    assert "PINFACE-NEAR" in capsys.readouterr().out

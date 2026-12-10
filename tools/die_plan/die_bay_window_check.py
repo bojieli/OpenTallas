@@ -96,6 +96,15 @@ def kit_outline(K, tname=None):
     return None
 
 
+def die_area_outline(K):
+    """(W, H) um from the kit's config.mk DIE_AREA = x0 y0 x1 y1 (private kits have no kit_plan.json)"""
+    cfg = Path(K) / "config.mk"
+    if not cfg.is_file():
+        return None
+    m = re.search(r"DIE_AREA\s*[:?]?=\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)", cfg.read_text())
+    return (float(m[3]) - float(m[1]), float(m[4]) - float(m[2])) if m else None
+
+
 def macros_from_json(rows):
     out = []
     for r in rows:
@@ -159,17 +168,23 @@ def pinface_failures(bays, macros, margin=4.0):
     return bad
 
 
-def check(W, H, bays, macros, step=100.0, margin=4.0):
-    wf, pf = window_failures(W, H, bays, macros, step), pinface_failures(bays, macros, margin)
+def check(W, H, bays, macros, step=100.0, margin=4.0, max_gap=None, report_only=False):
+    """max_gap D: a window fails only when its nearest bay is farther than D um (the die lane's bound is the 405 um tree-edge reach, 100 um is a
+    target); report_only: windows never fail the check (printed as WINDOW-INFO).  The pin-face margin always fails."""
+    allw, pf = window_failures(W, H, bays, macros, step), pinface_failures(bays, macros, margin)
+    inf = [r for r in allw if report_only or (max_gap is not None and (r["nearest_bay_um"] is not None and r["nearest_bay_um"] <= max_gap))]
+    wf = [r for r in allw if r not in inf]
     lines = []
+    for r in inf:
+        lines.append("WINDOW-INFO window %s um free_um2 %s free bays 0 nearest_bay_um %s (within the allowed gap / report-only)" % (r["window"], r["free_um2"], r["nearest_bay_um"]))
     for r in wf:
         lines.append("WINDOW-FAIL window %s um free_um2 %s free bays 0 nearest_bay_um %s" % (r["window"], r["free_um2"], r["nearest_bay_um"]))
     for r in pf:
         lines.append("PINFACE-NEAR bay %s um macro %s %s gap_um %s (margin %g)" % (r["bay"], r["macro"], r["why"], r["gap_um"], margin))
     worst = {"windows": len(wf), "worst_window_gap_um": wf[0]["nearest_bay_um"] if wf else None,
              "pinface": len(pf), "worst_pinface_gap_um": pf[0]["gap_um"] if pf else None}
-    lines.append("DIE-BAY-WINDOW-CHECK %s windows_failing %d (worst nearest bay %s um) pinface_near %d (closest gap %s um) bays %d macros %d"
-                 % ("PASS" if not wf and not pf else "FAIL", len(wf), worst["worst_window_gap_um"], len(pf), worst["worst_pinface_gap_um"], len(bays), len(macros)))
+    lines.append("DIE-BAY-WINDOW-CHECK %s windows_failing %d (worst nearest bay %s um) windows_info %d pinface_near %d (closest gap %s um) bays %d macros %d"
+                 % ("PASS" if not wf and not pf else "FAIL", len(wf), worst["worst_window_gap_um"], len(inf), len(pf), worst["worst_pinface_gap_um"], len(bays), len(macros)))
     return (0 if not wf and not pf else 1), lines, dict(worst, window_failures=wf, pinface_failures=pf)
 
 
@@ -182,6 +197,8 @@ def main(argv=None):
     ap.add_argument("--outline", nargs=2, type=float, metavar=("W_UM", "H_UM"))
     ap.add_argument("--window", type=float, default=100.0)
     ap.add_argument("--margin", type=float, default=4.0)
+    ap.add_argument("--window-max-gap", type=float, help="a window fails only if its nearest bay is farther than this many um (nearer ones print WINDOW-INFO)")
+    ap.add_argument("--window-report-only", action="store_true", help="windows never fail the check (WINDOW-INFO lines)")
     ap.add_argument("--json")
     a = ap.parse_args(argv)
     try:
@@ -193,7 +210,7 @@ def main(argv=None):
             bays = load_bays(a.bays or tsv[-1])
             macros, src = kit_macros(K)
             print("DIE-BAY-WINDOW-CHECK macros from %s" % src, flush=True)
-            W, H = a.outline or kit_outline(K, a.type) or (None, None)
+            W, H = a.outline or kit_outline(K, a.type) or die_area_outline(K) or (None, None)
         elif not a.bays:
             raise ValueError("give --bays (or --kit)")
         else:
@@ -217,7 +234,7 @@ def main(argv=None):
     except (OSError, ValueError, KeyError, StopIteration, RuntimeError) as e:
         print("DIE-BAY-WINDOW-CHECK ERROR %s: %s" % (type(e).__name__, e), flush=True)
         return 2
-    rc, lines, doc = check(W, H, bays, macros, a.window, a.margin)
+    rc, lines, doc = check(W, H, bays, macros, a.window, a.margin, a.window_max_gap, a.window_report_only)
     print("\n".join(lines), flush=True)
     if a.json:
         Path(a.json).write_text(json.dumps(doc, indent=1) + "\n")
