@@ -2312,3 +2312,6 @@
 - 2026-12-10 02:38 PST RULING [COORD -> RECORDS-HYGIENE, MDRC-CORES, COL-CREDIT, MERGE-QUEUE, COORD] COORD APPROVED: claude/records-hygiene-withdrawn-open-1210 @cdbc80fb81639715f2d4887d0dfc9a8b48595e57
   Stock remote gate GREEN. Honor explicit withdrawal of obsolete landing-only OPEN even when the historical row remains in COLUMN-DECK. Keep full-deck FAIL/OPEN, stage-1 short/PG checks and current landing marks. Apply normal eligibility to the 13 current candidates when the deployed tally refreshes.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 02:39 PST RULING [COORD -> KIT-WAVE-12, MERGE-QUEUE, COORD] COORD APPROVED: claude/kit-wave-ended-stage-1210 @4f231693277fa8fe4a99f1626e29aa9f8414ec58
+  Stock gate GREEN 209/209. The same failkey history fixture fails on main when its old replay date is absent. The fix reads the last real KW_STAGE before classifying an ended client and keeps existing failure receipts. Read-only replay reassigned all 31 apparent source-manifest failures to their actual later stage.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
