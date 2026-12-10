@@ -117642,3 +117642,21 @@ TOOL-CHECKS 12-10: 3 vacuous-pass guards pushed to main (shas 2bafd48db3b 4469ba
   - epyc7 pid 2273490 135 h lane TOOL-SINKLAT (last post 134 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
   - epyc7 pid 2287768 135 h lane TOOL-SINKLAT (last post 134 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
   - epyc7 pid 2339165 135 h lane TOOL-SINKLAT (last post 134 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- 2026-12-10 PST HEAD-FIX KIT INVENTORY for AUTO-CLOSE2 (stage-1 originals with surviving kit; list = per-type s81_head main plan 24ed59fea755, strict census: spots / wire-any / cell / cell-or-wire). Host epyc9 unless noted; kit = <HEAD-FIX>/clkspot-v2/<type>/<type> or <HEAD-FIX>/<type>_r2/<type>, base = <kit>/run/results/asap7/dp_<type>/base (6_final.odb/.v/.sdc, clock_period.txt, config.mk and constraint.sdc in the kit). HEAD-FIX = /srv/opentallas-scratch2/claude/HEAD-FIX. Router DRC: read from route_binding.json only where a RECHECKED row exists; otherwise NOT MEASURED here.
+  hd_host_e | epyc9 | clkspot-v2/hd_host_e/hd_host_e | sha 4bdf37819cc6 | DRC no_binding | spots 127 wire 0 cell 0 cell-or-wire 0 | SPOT-CLEAN
+  hd_ctl | epyc9 | clkspot-v2/hd_ctl/hd_ctl | sha de1da52ae7a4 | DRC no_binding | spots 163 wire 0 cell 0 cell-or-wire 0 | SPOT-CLEAN
+  hd_spn_wshim_rx | epyc9 | clkspot-v2/hd_spn_wshim_rx/hd_spn_wshim_rx | sha 35ca612ce7f9 | DRC no_binding | spots 199 wire 0 cell 0 cell-or-wire 0 | SPOT-CLEAN
+  hd_mesh | epyc9 | clkspot-v2/hd_mesh/hd_mesh | sha ada281f28eab | DRC no_binding | spots 908 wire 2 cell 0 cell-or-wire 2
+  hd_tile | epyc9 | clkspot-v2/hd_tile/hd_tile | sha 50cde4f3dbd0 | DRC no_binding | spots 3756 wire 1 cell 0 cell-or-wire 1
+  hd_st_n3_turn | epyc9 | clkspot-v2/hd_st_n3_turn/hd_st_n3_turn | sha 9d2d889126ae | DRC no_binding | spots 87 wire 0 cell 0 cell-or-wire 0 | SPOT-CLEAN
+  hd_mesh_e | epyc9 | hd_mesh_e_r2/hd_mesh_e | sha 8905641b6f65 | DRC RECHECKED:drc=0 | spots 55 wire 3 cell 0 cell-or-wire 3
+  hd_spn_wshim_tx | epyc9 | hd_spn_wshim_tx_r2/hd_spn_wshim_tx | sha 14298ca87242 | DRC no_binding | spots 122 wire 0 cell 0 cell-or-wire 0 | SPOT-CLEAN
+  hd_lep0N_w | epyc9 | hd_lep0N_w_r2/hd_lep0N_w | sha 89032149383b | DRC no_binding | spots 272 wire 21 cell 4 cell-or-wire 21
+  hd_st_m | epyc9 | hd_st_m_r2/hd_st_m | sha 2aa4b7654a1b | DRC RECHECKED:drc=0 | spots 117 wire 3 cell 1 cell-or-wire 3
+  hd_spn_end | epyc9 | hd_spn_end_r2/hd_spn_end | sha 16cc10a1d0a8 | DRC no_binding | spots 255 wire 20 cell 0 cell-or-wire 20
+  hd_st_k5 | epyc9 | hd_st_k5_r2/hd_st_k5 | sha 6f6eea26e0a5 | DRC no_binding | spots 151 wire 5 cell 1 cell-or-wire 5
+  hd_st_n3_transit | epyc9 | hd_st_n3_transit_r2/hd_st_n3_transit | sha 85d9bf98fba2 | DRC no_binding | spots 63 wire 9 cell 0 cell-or-wire 9
+  hd_st_str | epyc9 | hd_st_str_r2/hd_st_str | sha f50bf7a68eb8 | DRC no_binding | spots 328 wire 16 cell 3 cell-or-wire 16
+  hd_turn_a | epyc9 | hd_turn_a_r2/hd_turn_a | sha 496ae064d687 | DRC RECHECKED:drc=0 | spots 104 wire 2 cell 0 cell-or-wire 2
+  hd_st_turn | epyc9 | hd_st_turn_r2/hd_st_turn | sha c8206444ca5f | DRC no_binding | spots 574 wire 17 cell 0 cell-or-wire 17
+  epyc14 copies: hd_host_e 4bdf37819cc6 and hd_ctl de1da52ae7a4 (same shas as epyc9, 0 hits). SPOT-CLEAN originals: hd_host_e 4bdf37819cc6 (classifier REAL 3 earlier, not closed), hd_ctl de1da52ae7a4 (first sign-off TT -179.22, not signed), hd_spn_wshim_rx 35ca612ce7f9 (done), hd_st_n3_turn 9d2d889126ae, hd_spn_wshim_tx 14298ca87242. All other kits have spot hits and need the kit rebuilt or the ECO-with-spots route. hd_serdes and hd_tile: serdes repaired 7853e16df296 is a PG/short repair with 808 spots re-sited on the die side (no kit); hd_tile 50cde4f3dbd0 kit has 1 wire spot of 3756 (clkspot-v2/hd_tile).
