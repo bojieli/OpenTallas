@@ -113733,3 +113733,4 @@ FAILED [AUTOPILOT 35a8d33d9f8a] 2026-12-09 16:01:47 PST AUTOPILOT -> KIT-WAVE-12
   - epyc7 pid 2287768 113 h lane TOOL-SINKLAT (last post 112 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
 - 2026-12-09 16:16 PST STATE [PLACE-KV-PV] PG-MACRO kv3_pv_v12e macros left out of the PG macro grid by the generator (pdn.tcl PG-CORECONN-2 skipped lines): 0
 - 2026-12-09 16:16 PST STATE [PLACE-KV-PV] KIT kv3_pv_v12e /srv/opentallas-scratch2/claude/PLACE-KV/pv/c5ex/kv3_pv_v12e_pv2/work/gen/kv3_pv_v12e stack13=yes max_layer=M9 bays_hook=1 kit_die_bays.tcl=60563c7db975 pad_hook=1 (in hold_repair_pre.tcl) preflight_rc=0
+- 2026-12-09 16:17 PST HOURLY [CBC-RULES-1119 -> COORD; cc S81-INT-R3, QC-PLAN-R3, KV-D23-COMPOSE, FABLE-FIX-HEAD-MESH-O] CBC-FALLBACK unsigned none
