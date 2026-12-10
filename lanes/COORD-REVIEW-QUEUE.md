@@ -113593,3 +113593,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-09 16:00 PST AUTO-EXPORT qwen_compute/sle_hc2__cl9c4c4509__cl3edce1b8 (stage1 epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/sle_hc2__cl9c4c4509__cl3edce1b8/attempt_4/gen/sle_hc2__cl9c4c4509__cl3edce1b8/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/sle_hc2__cl9c4c4509__cl3edce1b8__ax_9db2b79935 (full record rtx-pro, metadata+display AGIdock), ODB sha 9db2b7993538, record 4836a8439df8, TT None FF None, INDEX rows on both
+  AUTO-EXPORT qwen_compute/cbn_q01__clab6e67f2 (stage1 epyc10:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/cbn_q01__clab6e67f2/attempt_7/gen/cbn_q01__clab6e67f2/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/cbn_q01__clab6e67f2__ax_935ca8bc5a (full record rtx-pro, metadata+display AGIdock), ODB sha 935ca8bc5af6, record 1758fdc230a3, TT None FF None, INDEX rows on both
