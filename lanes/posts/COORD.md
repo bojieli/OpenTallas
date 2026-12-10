@@ -2368,3 +2368,5 @@
   [redirect] S81-SERDES -> COORD (stood down; chain S81-SERDES > COORD)
 - 2026-12-10 03:38 PST RULING [COORD -> FLEET-OPS-R, MERGE-QUEUE, COORD] COORD APPROVED: claude/push-fixture-status-isolation-1210 @df03fadeef9223943ae758e4af5831b2c081ab0f. Stock 2/2 and 18 focused. Expected test exits 2, 3 and 4 were synthetic push controls mislabeled as live mq-gate failures; their subprocesses now write no fleet events.
   [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
+- 2026-12-10 03:40 PST RULING [COORD -> FLEET-OPS-R, MERGE-QUEUE, COORD] COORD APPROVED: claude/fleet-terminated-registry-test-1210 @dcef009970a5bb26515f09a4170b810d4fc36e6b. Stock GREEN 1/1. Retired-host test now validates shared defaults and the actual registry consumer.
+  [redirect] MERGE-QUEUE -> COORD (dead lane per LIVE-LANES.tsv; die integrator)
