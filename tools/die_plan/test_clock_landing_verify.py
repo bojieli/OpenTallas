@@ -40,7 +40,12 @@ def vehicle(mutant=None,reset_tree=None):
             s2=cell('b.u_cland_rst_tx_s2','ot_dp_rrelay',{'clk':[bclk],'d':[s1]},{'q':1}).ports['q'][0]
             txr=cell('b.u_cland_rst_tx','ot_dp_rrelay',{'clk':[bclk],'d':[s2]},{'q':1}).ports['q'][0]
         tx=cell('b.u_cland_rstart_tx','ot_dp_landing_relay',{'clk':[bclk],'rst_raw_n':[txr],'d':[bo]},{'q':1}).ports['q'][0]
-        rx=cell('b2.u_cland_rstart_rx','ot_dp_landing_relay',{'clk':[bclk],'rst_raw_n':[b2t],'d':[tx if mutant!='car_skip_tx' else bo]},{'q':1}).ports['q'][0]
+        rxd = tx if mutant!='car_skip_tx' else bo
+        if mutant in ('car_plain_rx', 'car_plain_wrong_module', 'car_plain_wrong_data'):
+            mode = 'ot_dp_landing_relay' if mutant == 'car_plain_wrong_module' else 'ot_dp_rrelay'
+            pin_d = bo if mutant == 'car_plain_wrong_data' else tx
+            rxd = cell('b2.u_cland_rstart_rx_p0', mode, {'clk': [bclk], 'd': [pin_d]}, {'q': 1}).ports['q'][0]
+        rx=cell('b2.u_cland_rstart_rx','ot_dp_landing_relay',{'clk':[bclk],'rst_raw_n':[b2t],'d':[rxd]},{'q':1}).ports['q'][0]
         cell('b2.u_cland_y2','ot_dp_clk_landing_ca',{'clk':[bclk],'fclk':[aclk],'t_rst_n':[ao],'rst_n':[rx if mutant!='car_ring_origin' else bo],'d':[10,11]},{'q':2,'ready':1,'fault':1})
     if mutant and mutant.startswith('ca_rfan'):
         # RING-RSTFAN-1: the origin's raw reset is a kept same-D copy u_cland_rfan_<bus>_<k> of the ring reset relay
@@ -118,6 +123,9 @@ def vehicle(mutant=None,reset_tree=None):
         if mutant!='car_no_parts':
             ca['parts']=dict(a=dict(region='h0',role='origin',src=None,stages=0),b=dict(region='h1',role='origin',src=None,stages=0),
                              b2=dict(region='h1',role='relay',src='b',stages=2))
+        if mutant in ('car_plain_rx', 'car_plain_wrong_module', 'car_plain_wrong_data'):
+            raw['partition_types']['B2'].update(landing_relay_rx_stages=1, landing_relay_rx_pin_plain=True)
+            ca['parts']['b2']['stages'] = 3
     if mutant=='ca_wrong_count':ring.params['K']=-1
     if mutant=='ca_wrong_depth':ring.params['DEPTH']=8
     if mutant=='wrong_child':table['collector']['edges'][0]['src']='a'
@@ -241,6 +249,12 @@ def test_count_aligned_mutants_fail():
 
 
 def test_count_aligned_intra_region_relay_verified():assert vehicle('car')['errors']==[]
+
+
+def test_declared_plain_relay_stage_checks_module_and_driver():
+    assert vehicle('car_plain_rx')['errors'] == []
+    assert any('expected ot_dp_rrelay' in e for e in vehicle('car_plain_wrong_module')['errors'])
+    assert any('u_cland_rstart_rx_p0.d' in e for e in vehicle('car_plain_wrong_data')['errors'])
 
 
 def test_count_aligned_relay_mutants_fail():

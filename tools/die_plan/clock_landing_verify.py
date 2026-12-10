@@ -591,7 +591,8 @@ class Verification:
         actual|={c.path for c in self.F.cells if c.module=='ot_dp_rrelay' and re.fullmatch(r'.*\.g_tt_raw_regions\.g_region\[[0-9]+\]\.u_raw_copy',c.path)}
         hard_raw = getattr(self, "_hard_boot_paths", set())
         actual |= {c.path for c in self.F.cells if c.module == "ot_dp_rrelay" and
-                   (c.path in hard_raw or ".u_cland_hard_raw_" in c.path)}
+                   (c.path in hard_raw or c.path in getattr(self, '_plain_rx_paths', ())
+                    or ".u_cland_hard_raw_" in c.path)}
         for x in sorted(actual-self.expected):self.fail('unexpected/unpriced infrastructure '+x)
         for x in sorted(self.expected-actual):self.fail('missing infrastructure instance '+x)
 
@@ -951,8 +952,12 @@ class Verification:
                     node,relay=self._raw_node(q,ins,qi)
                     self.clock(rx,q);self.check_reset(rx,q,node,relay,port='rst_raw_n')
                     rxd=self.output(ident(pn)+'.u_cland_rstart_tx'+txpin.get(q,CL.RELAY_TX_PIN)[len(CL.RELAY_TX_PIN):],'q')
+                    plain_pin = self.raw['partition_types'][self.parts[q]['type']].get('landing_relay_rx_pin_plain') is True
                     for i in range(nrx):   # RELAY-RX-STAGES: n declared stages between the pin and the rx flop (same clock)
-                        st=self.instance(ident(q)+f'.u_cland_rstart_rx_p{i}','ot_dp_landing_relay')
+                        module = 'ot_dp_rrelay' if plain_pin and i == 0 else 'ot_dp_landing_relay'
+                        st=self.instance(ident(q)+f'.u_cland_rstart_rx_p{i}',module)
+                        if st and module == 'ot_dp_rrelay':
+                            self.__dict__.setdefault('_plain_rx_paths', set()).add(st.path)
                         if not st:break
                         self.clock(st,q);self.equal_input(st,'d',[rxd]);rxd=self.output(ident(q)+f'.u_cland_rstart_rx_p{i}','q')
                     self.equal_input(rx,'d',[rxd])
