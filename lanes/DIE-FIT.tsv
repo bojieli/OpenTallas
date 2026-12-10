@@ -429,7 +429,7 @@ QC	sle_st_b_v2__cl14c98df5__pvcd986c42	yes	yes	5b7479590d7e	CLOCK-TAP-ONLY	0	4	0
 QC	sle_st_b_v2__clfde1249e	yes	yes	0f32d7f298d5	CLOCK-TAP-ONLY	0	5	0	clk_t124[0],clk_t125[0],clk_t126[0],clk_t127[0] strap/tap-moved 124
 QC	sle_stm_v1__cl27746664	yes	yes	4410aacb81ad	FITS	0	0	0	
 QC	sle_stm_v1__clbe630b9c	yes	no	c47ed9723f6d	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash c47ed9723f6d
-QC	sle_stm_v2__cl55be2264	yes	no	9865145b16c1	PIN-MOVED	0	41	94	x_su_c_ctl_i[0],x_su_c_ctl_i[1],x_su_c_ctl_i[2],x_su_c_ctl_i[3] strap/tap-moved 80
+QC	sle_stm_v2__cl55be2264	yes	no	3da739ddf728	FITS	0	0	0	pin dump of the re-pinned final on intel3 12-10: 0 missing, 0 moved
 QC	sle_stm_v2__cl7b3062fa	yes	yes	bac42d695ed4	FITS	0	0	0	
 QC	sle_stm_v3	yes	yes	ccb3c413a6bd	CLOCK-TAP-ONLY	0	39	0	clk_t93[0],clk_t94[0],clk_t95[0],clk_t96[0] strap/tap-moved 93
 QC	sle_su_l0__cl086d85ba	yes	yes	be220b0affca	FITS	0	0	0	
@@ -459,9 +459,9 @@ QC	slw_hc3__clccfc3e6b__pvcca9ff41	yes	yes	d68914163269	FITS	0	0	0
 QC	slw_hc3__cld86a7ad4__pv6c2c33ed	yes	yes	a0d3bf3ac79e	FITS	0	0	0	
 QC	slw_hc3__cld86a7ad4__pvfd488b8f	yes	yes	d0c405541add	FITS	0	0	0	
 QC	slw_sc_v1__cl63e5a7a2	yes	no	1696dd57a12b	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash 1696dd57a12b
-QC	slw_sc_v1__cl64543eaf__cl4590432d	yes	no	7f1e95065ea5	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	slw_sc_v1__cl64543eaf__cl4590432d	yes	no	b09acf4f7604	FITS	0	0	0	pin dump of the re-pinned final on intel3 12-10: 0 missing, 0 moved
 QC	slw_sc_v1__cl64543eaf__cl5e017c6f	yes	no	d756502a5b4a	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash d756502a5b4a
-QC	slw_sc_v2	yes	no	9f6392e4d9fd	PIN-MOVED	0	4	58	x_su_c_i[0],x_su_c_i[1],x_su_c_i[2],x_su_c_i[3] strap/tap-moved 1
+QC	slw_sc_v2	yes	no	f4320c4b6c63	FITS	0	0	0	pin dump of the re-pinned final on intel3 12-10: 0 missing, 0 moved; 28 extra pins in the database beyond the plan ports
 QC	slw_sc_v3	yes	no	b91de604e8f6	NOT-CHECKED-NEW-HASH				no pin dump of this selected database yet (die-fit screen last run 12-08); selected hash b91de604e8f6
 QC	slw_st_a_v1__clb036e152	yes	yes	efd2331074f1	FITS	0	0	0	
 QC	slw_st_a_v1__clfc5867a6__pvdf8e5ca4	yes	yes	c7e4693f466b	FITS	0	0	0	
