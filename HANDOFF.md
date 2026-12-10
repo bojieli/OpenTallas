@@ -4394,3 +4394,4 @@ CODEX: 2026-12-10 02:33 PST four gate merges through fe5e12bf6a7, S81 t60 and KV
 CODEX: 2026-12-10 02:53 PST published 637 routed (+15 total) / 386 signed, Qwen wide native C5F proof passed, HEAD exact PG0 access and new host_e placement legalized, shared source/queue fix train through 78834c65fa5.
 
 CODEX: 2026-12-10 03:13 PST first hour 651 stage-1 routed (+29) / 386 signed, HEAD exact G0/BIND/LATCHECK PASS with separate wrapper gap, Qwen opt-in source merged and physical view progressing.
+OPS-WRITEUP: 2026-12-10 03:14 PST 03:14 hourly: 635 any / 480 current (+0 / +0 vs 02:05). VIS-COVERAGE: 413/520 types with a verdict (79%); PROBE-PASS 12
