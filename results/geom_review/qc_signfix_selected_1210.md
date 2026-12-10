@@ -13,3 +13,7 @@ The plan-outline 272454ab8731 final ORFS path has −475.02 ps from reset relay 
 ## cbx_q10__cl94a12200_h v2f selected for closure
 
 Viewed E13 SIGN-QC-HEAD/cbx94-v2f-9d2b4-selected-1210/review/{floorplan,density}.png. PASS-COND for extracted TT/FF on exact 9d2b491cabd4a2142c092d35388f59f193b6b207c09b92e9dd85e1ec30a8d134. Viewed final floorplan and density at 04:35 PST. Four hard macros form two columns in a 1235.5 by 2592.0 um box. The central north-south channel and midline crossover stay open, with modest local pin loading. Highest visible standard-cell density is at the north-west and two south edge seats, away from the narrow midline crossover. Exact inherited bay readback has zero hits in 217 sites. This review covers native timing of the existing route.
+
+## cbf_q01_s2 register-rebuilt geometry selected for closure
+
+Viewed Intel3 SIGN-QC-HEAD/cbf-q01-f3f45-selected-1210/review/{floorplan,density}.png. PASS-COND for extracted TT and FF on exact f3f45e00ecac9e0866b917a09bad96072fdf84601b0150b2f7dab69b8d582927. Viewed final floorplan and density at 04:48 PST. Four NK hard macros in a 1,235.5 by 2,540.2 um box leave a straight central lane and a narrower east-west crossover. Local cell density rises at the upper-right corner, east crossover mouth, and lower-left edge. The central channel remains relatively open. Exact Stage 1 has router DRC zero and short scan PASS. The native measurement covers the existing route. Separate die-bay and equivalence gates still require their normal evidence.
