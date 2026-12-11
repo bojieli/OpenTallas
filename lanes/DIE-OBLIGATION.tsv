@@ -73,3 +73,4 @@ S81	ot_s81sl_leaf__t1	PIN-MOVED, class pending (1 clock pin moved, max 13.0 um; 
 
 QC	sle_su_c	post-route edit, not a re-route (QC-PLACE 12-10): M6 VDD strap cut +-0.3 um at 7 short sites by eco_cut.py on original db f5f2206374bc; edited db 2d3912bedd33 (short scan 0, was 7; PG PASS; die bays PASS 271/0); the router DRC 9 in the record is the pre-cut value; fresh check_drc on the edited db 1384 markers (847 EOL keepout, 190 corner, 182 spacing, 127 EOL spacing, 36 min width, 1 short M4, 1 min step), not attributed to the cut
 HEAD	hd_st_m	spot-clean on re-sited list 11f8060dd709 (HEAD-FIX census 12-10 ~20:40): 0 wire, 0 cell, 93 strap-only; classifier real count pending; signed by AUTO-CLOSE2, DRC by bound receipt
+HEAD	ot_s81hd_he_epc	record bound to database by archive co-location + exact instance count 216,527 (not a sha bind; the record predates odb_sha256; SIGN-HQ 12-10 judged it sufficient to keep counted; a fresh sign-off would give a hash bind)
