@@ -559,3 +559,12 @@ Verdict per type (hot cell = a SINGLE grid cell inside a core, i.e. a modelling 
 - kv3_pv_v8: 24.01 at (1705,605), SAME; render differs in a 76x33 px box (a moved edge core); max hop 391.4 = 391.4.
 - kv3_pv_v1n (4320 um wide): peak 51.62 at (975,1145), 1 cell, inside a core; varP5 identical value and place. SAME. Render differs in a 38x20 px box. Max hop 387.3 = 387.3, hops>405: 0.
 So the 24.0 and 51.6 peaks are standing cells over macros (identical on varP5), not introduced by the 25-type fixes; they would be worth a look on the placed result, not a reason to hold. All 7 may launch (halo check first). Not placed layouts: planning renders only.
+
+## ARM G CAUSE: native stations hroot_ES.o_idhr_Q_y (probe result) 12-11 15:50 UTC (KV-AREA-HUB)
+Probe (kvArmGdbg: copy of the arm G chain with a debug print in a private copy of native_istations.annotate; b.out_bus at the failure):
+- hroot_ES (type kv3_hroot__i1) has 10 outgoing lanes, hroot_EN (kv3_hroot) has 12, hroot_WN 12. No __0/__1 suffix, not an empty list: the split copy is recognised.
+- The two lanes missing on hroot_ES are exactly o_idhr_Q_y (EN: -> pc_EN_0, lane L1099; plan lane L1100, port L1100_0 -> pc_ES_7.ft0_i) and o_fch_hroot_Q_q (EN: -> hub_C, L564).
+- The plan carries ports for both on hroot_ES (1 each); the elaborated die netlist gives no crossing for them. So it is not lane packing and not a missing as-built row: the bind's die graph has no connection for those two outputs of the split copy, i.e. the die netlist side of kv3_hroot__i1 (copy instance wiring) differs from kv3_hroot's. The first error stops at the first such bus, so hroot_WS (also __i1) and the other split copies can hit it too.
+- KV-REFLOW's candidate (add kv3_hroot__i1 to internal_stations_types) does not address this, since the native step already runs for hroot_ES and the lane is simply absent.
+G2a (oth-ubuntu-3638978-1797003080) failed the same error at prepass1; G2b (oth-ubuntu-3812199-1797003770) running, expected same.
+Owner question: who connects the two outputs of the split copy in the die netlist (die_frame_stretch --split-multi in the compose, or the as-built RTL for __i1 copies)? Need: the two crossings on hroot_ES (and hroot_WS) = same as hroot_EN's.
