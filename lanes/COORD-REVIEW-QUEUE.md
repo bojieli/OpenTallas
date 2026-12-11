@@ -119099,3 +119099,98 @@ Logs: intel3:/srv/opentallas-scratch2/claude/QC-REPIN/*.log. Hourly refresh to f
 - 2026-12-10 19:13 PST FLEET stage-2 queue (4 lines): (1) The queue is every stage2_queue.sh holder's waiting loop (per kit, own systemd scope, 120 s poll) plus per-host slot files ~/.local/state/ot-stage2/slot.<k>.lock; rule: ot-heavy-reconcile avail_gb >= stage-2 MEM (48 GB floor, 24 + 28 x DB GB) + 64 GB headroom (+200 GB more for a non-HEAD/QC kit while a HEAD/QC kit waits on that host) and a free slot among OT_STAGE2_MAX_PER_HOST. The HIDDEN GATE: that default is 64 since 12-09, but a holder keeps the script version it started with: 35 of the 123 waiting holders ran OLD rt-snapshot copies (4ff930b167a2, 79f4596c9742, 85a354d27f82, c8c81d3173db, a130b9d3b62f, 405611d6c212 ...) with the default of 2 slots, and slot.0/slot.1 are always taken by running stage-2 jobs: that is how the QC units waited 30+ h with 300 GB free on intel3. Other non-memory exits: it gives the kit up at 85 % disk (exit 4). (2) Fixed for HEAD/QC: 11 old-version HQ holders killed by exact pid and restarted on rt/current (64 slots): epyc8 cbx_q10 (its S2CLOSE.json already exists), epyc13 hd_lep0N, epyc14 native59 + slw_hc1__cl68f9248e__cle683a076, intel3 slw_su_c__cl92142dac (started at once on slot 4), sle_stm_v1__clbe630b9c, sle_su_c, slw_su_l1__cla2a78701 (holders relaunched), slw_stm_v1__cle34a73c3, slw_sc_v2, sle_sc_v1__cl7479a5ec (closers already running: QC-REPIN started them); HEAD-FIX/clkspot-v2/hd_ctl skipped (AUTO-CLOSE2 drives it); sle_sc_v2 was already on the current script. (3) Every waiting unit (unit | host | wait h | script version | class): hub lanes/posts/FLEET-STAGE2-WAITING-1210.tsv: 123 holders = HEAD/QC 39 (12 old, 27 current) + other 84 (23 old: 11 KV-PC, 12 S81 leaf/COLMERGE, 61 current); the 61+23 S81/KV holders wait on memory plus the +200 GB rule while HEAD/QC waits. (4) I did NOT restart the 23 old-version S81/KV holders (out of Dec 31 scope; they would compete for the same memory: epyc7 is at 48 GB available with 621 GB held by paused jobs, so nothing new starts there anyway): say 'restart all' and I run the same exact-pid restart; no S81 leaf stage-2 job holds a slot now that the slots are 64, so nothing was paused.
 - 2026-12-10 19:13 PST v8f LAUNCHED (place only, no route) [HEAD-LEP0N -> COORD, DIE-ASSEMBLY] list 1851e095ad92 (662 boxes, pad-fixed Y), epyc10 HEAD-LEP0N/v8f-padfix-1210, 96 GB 16 thr. Legalizer on it: 1 failure left (b8317, tree reach); placing now because the other 661 sites are reserved correctly; route only after the all-site check passes or DIE-ASSEMBLY accepts b8317 as die-side. Unit id in the line below.
   v8f unit: oth-ubuntu-3203493-1796958805 (epyc10). v8c, v8d keep placing (baselines).
+- 12-10 19:15 PST [PLACE-QC end-watch, automatic] unit placeqc-route-slw_su_c__cl92142dac.mxb ENDED (systemd: failed); intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/PLACE-QC/slw_su_c__cl92142dac_1208180007/gen/slw_su_c__cl92142dac
+  run: KIT_RC=0
+  run: ot-run: RAN on intel3 (unit oth-ubuntu-1006386-1796830261): exit 3
+  databases: 3_place.odb 4_cts.odb 5_1_grt.odb 5_route.odb 6_final.odb 
+  cts: OT_TAP_PAIR pass 20: groups moved 3 clock pins moved 3 cross-tap short pairs 24280
+  cts: OT_TAP_PAIR pass merge: groups moved 17 clock pins moved 184 cross-tap short pairs 24223
+  cts: OT_TAP_PAIR pass shift: groups moved 1699 clock pins moved 1699 cross-tap short pairs 24223
+  cts: OT_TAP_PAIR chains 5756 single-tap before 1408 after 1518 broken 0
+  cts: OT_TAP_PAIR done: unique clock pins changed 21887, coherent-pair cuts 0, converged 0
+  cts: OT_TAP_PAIR macro follow: macro clock pins with register-driven inputs 0, moved 0, cross-tap register->macro pairs 0 -> 0, better tap beyond radius 0
+  cts rpt: cts final report_tns
+  cts rpt: tns max -14695.47
+  cts rpt: 
+  cts rpt: ==========================================================================
+  cts rpt: cts final report_wns
+  cts rpt: wns max -478.05
+  cts rpt: 
+  cts rpt: ==========================================================================
+  cts rpt: cts final report_worst_slack
+  cts rpt: worst slack max -478.05
+  cts rpt: 
+  cts rpt: ==========================================================================
+  grt total (resource demand usage maxH maxV overflow): Total        230802568       28366215           12.29%             0 /  0 /  0
+  reach check: {"schema": "opentallas.stn_reach_check/1", "limit_um": 405.0, "hard_um": 580.0, "stations": 66803}
+- 12-10 19:15 PST [PLACE-QC end-watch, automatic] unit placeqc-route-sle_su_c.mxc ENDED (systemd: failed); intel3:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/PLACE-QC/sle_su_c_1208180008/gen/sle_su_c
+  run: KIT_RC=0
+  run: ot-run: RAN on intel3 (unit oth-ubuntu-1006303-1796830261): exit 3
+  databases: 3_place.odb 4_cts.odb 5_1_grt.odb 5_route.odb 6_final.odb 
+  cts: OT_TAP_PAIR pass 6: groups moved 0 clock pins moved 0 cross-tap short pairs 12246
+  cts: OT_TAP_PAIR pass merge: groups moved 12 clock pins moved 245 cross-tap short pairs 12151
+  cts: OT_TAP_PAIR pass shift: groups moved 234 clock pins moved 234 cross-tap short pairs 12151
+  cts: OT_TAP_PAIR chains 7650 single-tap before 3738 after 3757 broken 0
+  cts: OT_TAP_PAIR done: unique clock pins changed 12123, coherent-pair cuts 0, converged 1
+  cts: OT_TAP_PAIR macro follow: macro clock pins with register-driven inputs 0, moved 0, cross-tap register->macro pairs 0 -> 0, better tap beyond radius 0
+  cts rpt: cts final report_tns
+  cts rpt: tns max -13506.20
+  cts rpt: 
+  cts rpt: ==========================================================================
+  cts rpt: cts final report_wns
+  cts rpt: wns max -305.20
+  cts rpt: 
+  cts rpt: ==========================================================================
+  cts rpt: cts final report_worst_slack
+  cts rpt: worst slack max -305.20
+  cts rpt: 
+  cts rpt: ==========================================================================
+  grt total (resource demand usage maxH maxV overflow): Total        228015836       28277437           12.40%             0 /  0 /  0
+  reach check: {"schema": "opentallas.stn_reach_check/1", "limit_um": 405.0, "hard_um": 580.0, "stations": 53686}
+  marker: /srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_1205/private/PLACE-QC/sle_su_c_1208180008/gen/sle_su_c/FAIL_route
+- 2026-12-10 19:14 PST FLEET keep-marker audit + renew R41 (COORD G44-all): scanned lane-entry (depth 2) and lane (depth 1) .ot-keep-until on epyc7/8/9/10/13/14/intel3 + hub; applied: renewed expired/wrong-format/under-6h markers to now+47 h, added a +47 h marker to every entry of the critical lanes (DIE-S1-OTHERS, DIE-QC, QC-TILES, explorer-store-r1, EXPLORER-PACKS, HEAD-CTL, LAYERS2, AUTO-CLOSE, COLMERGE-PREP, CHANNEL-AUDIT, QC-REPIN, QC-CL622, COL-CREDIT, PLACE-KV, PLACE-S81-LEAF, PLACE-S81-SVC, HEAD-FIX, PC-REBUILD, SIGN-QC-HEAD, S81-COLMERGE, QC-TOOLS) that was written in the last 48 h and had no valid marker (a marker on a stale entry is never renewed). Hourly renew: hub cron :50 runs ~/bin/keep_renew_all.sh --apply (markers under 6 h to expiry are renewed while the entry is still being written).
+  - loved-redfish: renewed 1, added 22: {'CRIT-NO-MARKER': 22, 'expiring<6h': 1}
+      expiring<6h QC-STAGE/su_rehard/.ot-keep-until
+  - outgoing-giraffe: renewed 2, added 17: {'CRIT-NO-MARKER': 17, 'expiring<6h': 2, 'ahead>48h(capped': 1}
+      expiring<6h COORD/leaf-t11-native-port-seats-1210/.ot-keep-until
+      expiring<6h COORD/pv858fb2ba-native-pg-source-1210/.ot-keep-until
+      ahead>48h(capped by mtime) KV-AREA/hgiland/.ot-keep-until
+  - renewed-glider: renewed 4, added 115: {'CRIT-NO-MARKER': 115, 'expiring<6h': 3, 'wrong-format': 1}
+      expiring<6h COORD/pv45d0c698-native-pg-source-1210/.ot-keep-until
+      expiring<6h PLACE-S81-LEAF/st14-slot/.ot-keep-until
+      wrong-format PLACE-S81-LEAF/t33-corridor-reset-1210/.ot-keep-until
+      expiring<6h QC-STAGE/su_rehard/.ot-keep-until
+  - civil-redfish: renewed 1, added 14: {'CRIT-NO-MARKER': 14, 'ahead>48h(capped': 8, 'expired': 1}
+      ahead>48h(capped by mtime) HEAD-LEP0N/v8c-padfix-1210/.ot-keep-until
+      ahead>48h(capped by mtime) HEAD-LEP0N/v8d-padfix-1210/.ot-keep-until
+      ahead>48h(capped by mtime) HEAD-LEP0N/v8e-padfix-1210/.ot-keep-until
+      ahead>48h(capped by mtime) HEAD-LEP0N/v8f-padfix-1210/.ot-keep-until
+      ahead>48h(capped by mtime) PLACE-HEAD/v4r-wrongway0-1210/.ot-keep-until
+      ahead>48h(capped by mtime) PLACE-HEAD/v7-sramshift-1210/.ot-keep-until
+      ahead>48h(capped by mtime) PLACE-HEAD/v8-respot-1210/.ot-keep-until
+      ahead>48h(capped by mtime) PLACE-HEAD/v9-pgcolumn-1210/.ot-keep-until
+      expired ft-keeptest-767985/marked/.ot-keep-until
+  - mighty-parakeet: renewed 5, added 31: {'CRIT-NO-MARKER': 31, 'expiring<6h': 5}
+      expiring<6h COL-CREDIT/fix2/.ot-keep-until
+      expiring<6h COL-CREDIT/fix4/.ot-keep-until
+      expiring<6h COORD/gunit-t1-native-pg-1210/.ot-keep-until
+      expiring<6h COORD/pv11b6518d-native-pg-1210/.ot-keep-until
+      expiring<6h S81-WIDEN-BIND/.ot-keep-until
+  - exact-sole: renewed 2, added 11: {'CRIT-NO-MARKER': 11, 'expiring<6h': 2, 'ahead>48h(capped': 7}
+      expiring<6h COORD/pv91095415-native-short-1210/.ot-keep-until
+      expiring<6h COORD/pve3ab90e7-native-pg-e14-1210/.ot-keep-until
+      ahead>48h(capped by mtime) HEAD-CTL/.ot-keep-until
+      ahead>48h(capped by mtime) HEAD-FIX/.ot-keep-until
+      ahead>48h(capped by mtime) LAYERS2/.ot-keep-until
+      ahead>48h(capped by mtime) PC-REBUILD/.ot-keep-until
+      ahead>48h(capped by mtime) QC-TILES/.ot-keep-until
+      ahead>48h(capped by mtime) QC-TOOLS/.ot-keep-until
+      ahead>48h(capped by mtime) SIGN-QC-HEAD/.ot-keep-until
+  - helped-puma: renewed 3, added 18: {'CRIT-NO-MARKER': 18, 'wrong-format': 3}
+      wrong-format LAYERS2/cbf-slot-relay-1210/.ot-keep-until
+      wrong-format QC-STAGE/c5f_compute_cobind_1210/.ot-keep-until
+      wrong-format QC-STAGE/crh_parent_cl92_1210/.ot-keep-until
+  - tolerant-swine: renewed 2, added 25: {'CRIT-NO-MARKER': 25, 'expiring<6h': 2}
+      expiring<6h COL-CREDIT/fix2/.ot-keep-until
+      expiring<6h COL-CREDIT/fix4/.ot-keep-until
+  - totals: {'CRIT-NO-MARKER': 253, 'expiring<6h': 15, 'ahead>48h(capped': 16, 'wrong-format': 4, 'expired': 1}
