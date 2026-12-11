@@ -10,6 +10,7 @@ import hashlib
 import itertools
 import json
 import math
+import sys
 from collections import defaultdict
 
 import clock_landings as CL
@@ -648,10 +649,10 @@ def _storage_rects(t,bus,width,used,*,branch=3,depth=2,**kw):
 
 
 def _storage_rects_one(t,bus,width,used,*,has_epoch=True,phy=(),resets=(),max_rects=24,g=1.08,margin=17.28,reach=405-2.16,
-                   min_w=4,min_h=2,picks=(),reach_k=1.0,place=None):
+                   min_w=4,min_h=2,picks=(),reach_k=1.0,place=None,reserve=None):
     import numpy as np
     w,h=t["outline_um"];px,py=_bus_xy(t,bus);rw=64*math.ceil((width+int(has_epoch))/64)
-    reserve=_band_reserve_um2(width,has_epoch);obstacles=_band_obstacles(t,used,phy,resets)
+    reserve=_band_reserve_um2(width,has_epoch) if reserve is None else reserve;obstacles=_band_obstacles(t,used,phy,resets)
     if place and place.get("min_area_um2"):reserve=max(reserve,float(place["min_area_um2"]))   # e.g. ring density <= 0.6 (r186)
     nx,ny=int(w//g),int(h//g)
     free=np.ones((nx,ny),bool)
@@ -2068,7 +2069,69 @@ def fill_failed_bands(plan,sidecar,types,band_reserve="padded"):
     return out,report
 
 
-if __name__=="__main__":
+# S81-SVC-PLANROWS 12-11 (svc_lo rs t7 hbmrd_i0, "OT_CLAND BAND FAIL ... 27183 cells, reserve need 9309 um2, band area 2476 um2"):
+# the plan band (3 rects, 2,476 um2) is below even its own reserve (5,155) and far below the placement need.  Fix-only: grow
+# the NAMED bands of the named types to headroom x the measured placement need by ADDING rects (_storage_rects with an explicit
+# reserve, same legality as every band); the existing rects, the other bands and every other type stay byte-identical.
+def grow_bands_to_need(plan,needs,sidecar=None,headroom=1.25):
+    """needs = {type: {bus: placement need um2}} (the 'reserve need' of the OT_CLAND BAND FAIL line).  A band whose rect
+    area is already >= headroom x need is left unchanged.  Raises when the extra area cannot be found within reach."""
+    global BAND_RESERVE,BAND_SPREAD,BAND_RING
+    out=copy.deepcopy(plan);report=[]
+    geoms=(sidecar or {}).get("collector",{}).get("types",{})
+    saved=(BAND_RESERVE,BAND_SPREAD,BAND_RING)
+    P=S.Plan(out) if (out.get("die") or {}).get("pg",{}).get("domains") and out.get("partitions") else None
+    try:
+        BAND_RESERVE,BAND_SPREAD,BAND_RING="padded",1.0,"all"
+        for tn,buses in needs.items():
+            t=out["partition_types"][tn];lc=t["clock"]["landing_contract"];bands=lc["bands"]
+            phy=phy_supply_rects(P,tn) if P is not None else []
+            resets=reset_site_rects(lc.get("collector_tree"))+reset_site_rects((geoms.get(tn) or {}).get("tree"))
+            import landing_place as LP
+            resets += [list(rect) for _prefix,rect,_tag in (
+                LP._reader_start_groups(t)+LP._writer_start_groups(t)+LP._status_reset_groups(t))]
+            resets += [list(rect) for rect in lc.get("group_rects_um",{}).values()]
+            resets=[list(r) for r in dict.fromkeys(tuple(r) for r in resets)]
+            tt=copy.deepcopy(t)
+            if tn in geoms:tt["_cland_geom"]=copy.deepcopy(geoms[tn]["bus_geometry"])
+            for bus,need in sorted(buses.items()):
+                b=bands[bus]
+                if not b.get("rect_um"):raise ValueError(f"{tn}.{bus}: band has no rect (use fill-bands first)")
+                rs=[list(r) for r in (b.get("rects_um") or [b["rect_um"]])]
+                have=sum((r[2]-r[0])*(r[3]-r[1]) for r in rs);target=need*headroom
+                if have+1e-6>=target:
+                    report.append(dict(type=tn,bus=bus,need_um2=need,have_um2=round(have,1),added=[],unchanged=True));continue
+                used=[list(r) for k,o in bands.items() if k!=bus for r in (o.get("rects_um") or ([o["rect_um"]] if o.get("rect_um") else []))]+rs
+                got=None;err=None
+                for st in MULTI_RECT_STAGES:
+                    try:got=_storage_rects(tt,bus,int(b["width"]),used,phy=phy,resets=resets,reserve=target-have,**st);break
+                    except ValueError as e:err=e
+                if got is None:raise ValueError(f"{tn}.{bus}: cannot add {target-have:.0f} um2 within reach: {err}")
+                new=got.get("rects_um") or [got["rect_um"]]
+                px,py=_bus_xy(tt,bus);allr=sorted(rs+[list(r) for r in new],key=lambda r:(_hop(r,px,py),r))
+                b.update(rect_um=list(allr[0]),rects_um=allr,area_reserve_um2=round(max(b.get("area_reserve_um2",0),target),3),
+                         max_pin_to_band_hop_um=round(max(_hop(r,px,py) for r in allr),3),
+                         placement=f"PROPOSED legal macro-free multi-rect band ({len(allr)} rects, grown to the placement need); mapped anchoring pending",
+                         grown_from_um2=round(have,1),grow_need_um2=round(need,1))
+                report.append(dict(type=tn,bus=bus,need_um2=need,have_um2=round(have,1),added=new,
+                                   new_um2=round(sum((r[2]-r[0])*(r[3]-r[1]) for r in allr),1),hop_um=b["max_pin_to_band_hop_um"]))
+    finally:
+        BAND_RESERVE,BAND_SPREAD,BAND_RING=saved
+    return out,report
+
+
+if __name__=="__main__" and len(sys.argv)>1 and sys.argv[1]=="grow-bands":
+    import argparse
+    ap=argparse.ArgumentParser(prog="clock_landing_plan.py grow-bands",description="fix-only: grow named ring bands to headroom x the measured placement need")
+    ap.add_argument("cmd");ap.add_argument("plan");ap.add_argument("--need",action="append",required=True,help="type:bus:need_um2")
+    ap.add_argument("--sidecar");ap.add_argument("--headroom",type=float,default=1.25);ap.add_argument("--out",required=True)
+    a=ap.parse_args();needs={}
+    for n in a.need:
+        tn,bus,v=n.rsplit(":",2);needs.setdefault(tn,{})[bus]=float(v)
+    new,rep=grow_bands_to_need(json.load(open(a.plan)),needs,json.load(open(a.sidecar)) if a.sidecar else None,a.headroom)
+    open(a.out,"w").write(json.dumps(new,indent=1))
+    for r in rep:print("OT_BAND_GROW",json.dumps(r))
+elif __name__=="__main__":
     import argparse
     ap=argparse.ArgumentParser(description="fix-only: re-size undersized landing storage bands (resize-bands) or fill "
                                "FAIL bands with multi-rect bands (fill-bands)")

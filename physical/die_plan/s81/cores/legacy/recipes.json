@@ -1,5 +1,13 @@
 {
  "_doc": "ELEM-S81 canonical legacy core recipes for gen_core_kit_legacy.py. Key = plan hard-core module (or plan_module). ref_tile from results/signoff_1024/inventory.json (bksel_q: the hk2l kit whose views closed; l5: the n32 kit at 1766568f01 = main's binding). Defaults: util = spec route.pd, CTS args of VQ r12, hold margin 15, fanout 24. 10-25 (S81-CORES/LEGACY): qbank_N/S + sstn_base566 ft1_pairs dropped: main RTL (dc23a738f / e7390b932) lands every station input in its own pin register (2 flops per bit, +1 cycle), so no one-station pair exists and canonical face_guard needs none. dsfd_rstg / ot_s81_sstn_payload536: relay2 (0c1b14693) 2-flop stations, suffix r2, no ft1_pairs. 10-26 (CORES-KITS/S81 HOLD): recipe io_hold sender_min = IO-HOLD option A (COORD 10-25 10:23) on vector input buses; qbank_S / cfg7_seq_bfp k26 GRT hold repairs hit RSZ-0060 on 100%/98% input-port -> landing-register endpoints under the flat -40 contract.",
+ "dsdv_svc_sx_hrow": {
+  "ref_tile": "physical/ref_tile/dsdv_svc_sx_hrow",
+  "rtl_dirs": true,
+  "defines": ["OT_SVC_H8"],
+  "includes": ["rtl/dsrom_sys/s81_dv/svc_rs/dsdv_svc_sx_roles_h8.svh"],
+  "io_hold": "sender_min",
+  "_why": "S81-SVC-PLANROWS 12-11: plan-of-record hard core of the svc rs types (138.24 x 164.16 um, 3851 pins). Outline and pins come from the PLAN row, not from the old ref_tile floorplan.json (216 x 216 'spec outline'); RTL = the tree of the bound plan (FACE-SELFLOOP fix d4c611d033a is in main, so no rtl_patch; a tree older than that needs the r15 kit-local fault_q patch as a private recipe) with the plan types verilog_defines OT_SVC_H8 (role ROM dsdv_svc_sx_roles_h8.svh); rtl_dirs: the plan pin table is the contract (96 pgview LEF pins show M4/M5 stubs over the plan M3 pin, e.g. ck); io_hold = the plan's die-wide sender_min."
+ },
  "dsdv_gunit_l0": {
   "ref_tile": "physical/ref_tile/dsdv_gunit_l0",
   "io_hold": "sender_min"
