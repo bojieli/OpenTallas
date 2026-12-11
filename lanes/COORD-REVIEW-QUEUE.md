@@ -121332,3 +121332,4 @@ intel3: ok
 - 12-11 00:41 PST ARM | PVG_A (R0/R1 horizontal gaps claimed; whole-row min shown) | 34.56 | measure failed | - | 4_1_cts.odb |
 - 12-11 00:41 PST ARM | PVG_B (R0/R1 horizontal gaps claimed; whole-row min shown) | 43.2 | measure failed | - | 4_1_cts.odb |
 - 12-11 00:41 PST ARM | PVG_C (R0/R1 horizontal gaps claimed; whole-row min shown) | 69.12 | measure failed | - | 4_1_cts.odb |
+- 2026-12-11 00:42 PST FLEET ALERT hub scratch2 free 308 GB < 400 GB during the 13-database relay: stop the relay by exact pid
