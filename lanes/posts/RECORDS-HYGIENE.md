@@ -31,3 +31,106 @@
 - 2026-12-10 08:02 PST RESULT [RECORDS-HYGIENE → COORD, SIGN-KV] Cleared the exact selected KV prompt internal-census label. The archived SDC and sender-min contract recover 42 vector overrides from 2,869 port-bit assignments. The fresh standard hold replay on ODB 1fb4ba2952c9 reproduces −79.64 ps and 2,178 boundary endpoints with zero internal failures and no truncation. The old parent timing requirement and selected archive payload remain in place.
 
 - 2026-12-10 STALE WRITERS (COORD order): stopped and disabled the exact user unit table-auto.timer (service ExecStart: /usr/bin/flock -n %h/coord/lanes/TABLE-AUTO/.timer.lock /usr/bin/python3 -I %h/coord/lanes/TABLE-AUTO/table_auto.py; files kept, running service left to finish). HOURLY-WRITEUP has no process or cron on the hub (an agent lane): its post file now starts with RETIRED.
+
+12-10 17:53 STATUS: (1) pushed main 5d8f2f94538a: headline now prints proven (pin-aware scan done) N of M, STAGE1-EVIDENCE-SCANS.tsv has per-row shorts/wired/nets/pins/PG/witness (pins_expected - until --expect-pins), progress file has job_id (no owner where none) and router-DRC re-baselined 29. (2) done: DIE-BOUND hd_serdes 7853e16df296, MDRC-WITNESS.tsv (7 QC + cl115da35f), QC witness PG PASS, 125 QC tile rows in M10-M11-EXCEPTIONS; dsdv_eng_rr_h1 fresh check_drc = 336 (router DRC mark, owner PLACE-S81-SVC). (3) open: hd_mesh_e ECO row, MARKS-JOBS.tsv job ids, duplicate-writer/BLOCKERS retirement, hourly proven N; 8-slot pin batch running S81 first.
+
+12-10 17:58 ROUTED-RULE AUDIT (COORD, EXTRACTED from tiers.tsv + STAGE1-TALLY.tsv; NOT pushed). Rule tested: count = exported detailed route record with a database sha (record + odb sha in INDEX/signed store); no scan, PG, hash-bound-evidence or mark requirement. "Served on explorer" is NOT verified: no explorer service answers on the hub (8770/8443), so INDEX/signed-store presence is the proxy.
+Today / new rule with holds kept / new rule with holds also dropped, per die: S81 357 / 361 / 373 (of 474 units); HEAD 32 / 32 / 32; QC 192 / 193 / 195 (of 195); KV 108 / 109 / 114 (of 177).
+Exported but not counted today: S81 16 (12 held known-short/HOLD rows, 1 outline mismatch t57, 2 router-DRC-recorded dsdv_svc_sx_hrow + ot_s81sl_leaf__t15, 1 scan pending t66); QC 3 (2 held cbf_q00_s2, slw_su_c__cl19bb38ef; 1 child-landing record sle_ctl__cla4f6f12f); KV 6 (5 held kv3_pc rows, 1 scan pending). The 47 scan-pending and 12 old-stack units are ALREADY counted (labels): removing the evidence gate flips only the scan-pending ones above. Uncounted with no export record at all: S81 101, KV 63 (tile-composed / private kits / unbuilt; they do not flip). 62 counted units have no record+db row of their own (alias/composed/signed-flag): S81 5, HEAD 1, QC 26, KV 30: rule must say whether those stay.
+Diff plan (stage1_tally.py / routed_tier.py): stage1 = record sha + odb sha present for the plan unit; drop_* gates (known short, outline, die-bay, deck) become marks; keep basis/short_scan/PG columns; SIGNED rules untouched.
+
+12-10 18:01 ALIAS AUDIT (62 counted units with no record under their own unit name; EXTRACTED tiers.tsv by database sha). All 62 are ALIAS: each unit name carries a database sha256 that an exported record already holds under a donor element (identical database, same design; no COMPOSED or SIGNED-FLAG-ONLY among them). Counts: S81 5, HEAD 1, QC 26, KV 30. NOT copied yet: no explorer host/port found on the hub (8770/8443 silent; signed-store-ingest.service oneshot inactive, timer active), and a copy into the signed store/INDEX under the alias name needs the ingest path confirmed by FLEET. explorer served = unknown for all.
+die | unit | alias-of (donor element) | donor record sha | database sha | explorer served
+S81 | dsdv_gunit_l1f_bf | dsdv_gunit_l1f_bf | - | 5a662c50270a | unknown
+S81 | ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26 | ot_hdc_v41x_attn_tr_x_xoff16__h8_1119 | 04a7bf9236a6 | 4889224bfc96 | unknown
+S81 | ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d | ot_hdc_v41x_attn_tr_x_xoff0__h8_1119 | 20413e5ccc65 | 363b6f50f8e3 | unknown
+S81 | ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0 | ot_hdc_v41x_attn_tr_x_xoff24__h8_1119 | 86e6eda253d0 | 95a37e0cd906 | unknown
+S81 | ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd | ot_hdc_v41x_attn_tr_x_xoff8__h8_1119 | 3b17c9c8bf47 | 535da5d19c53 | unknown
+HEAD | ot_s81hd_he_epc | ot_s81hd_he_epc | - | 63bb24d399d3 | unknown
+QC | qc_cland_w515_n_d8_local32_codex | qc_cland_w515_n_d8_local32_codex | - | 68f35d566ff0 | unknown
+QC | qfd_dv_s8_tap_bounded | qfd_dv_s8_tap_bounded | - | 790e3201db00 | unknown
+QC | sle_cland_w120_s_s3 | sle_cland_w120_s_s3 | - | 26712989e610 | unknown
+QC | sle_cland_w2104_s_s34 | sle_cland_w2104_s_s34 | - | 06ee51d397ee | unknown
+QC | sle_cland_w257_e_s6 | sle_cland_w257_e_s6 | - | 5175e2cf48c7 | unknown
+QC | sle_cland_w269_w_s6 | sle_cland_w269_w_s6 | - | b2e5faccabc3 | unknown
+QC | sle_cland_w457_e_s9 | sle_cland_w457_e_s9 | - | 83ec8d8b6862 | unknown
+QC | sle_cland_w457_s_s9 | sle_cland_w457_s_s9 | - | 30dbd2e88292 | unknown
+QC | sle_cland_w517_n_s10 | sle_ctl__cla4f6f12f | bc6130f064dd | dfa901519e28 | unknown
+QC | sle_cland_w517_n_s10_1 | sle_cland_w517_n_s10 | - | d252a0b34577 | unknown
+QC | sle_cland_w517_n_s10_2 | sle_cland_w517_n_s10_2 | - | 97b8d14d347f | unknown
+QC | sle_cland_w537_e_s10 | sle_cland_w537_e_s10 | - | 46a425d7916a | unknown
+QC | sle_cland_w537_s_s10 | sle_cland_w537_s_s10 | - | a7d3e7e20cb6 | unknown
+QC | sle_cland_w537_w_s10 | sle_cland_w537_w_s10 | - | feae27d245b4 | unknown
+QC | sle_cland_w653_w_s12 | sle_cland_w653_w_s12 | - | 607df2b4b8d9 | unknown
+QC | sle_cland_w94_s_s3 | sle_cland_w94_s_s3 | - | ec9cb20bdffa | unknown
+QC | sta_cland_w1081_e_s18 | sta_cland_w1081_e_s18 | - | 2953fa25cd1a | unknown
+QC | sta_cland_w1574_e_s26 | sta_cland_w1574_e_s26 | - | 7c4de145e6a4 | unknown
+QC | sta_cland_w259_s_s6 | sta_cland_w259_s_s6 | - | 3f3c7b6b5a00 | unknown
+QC | sta_cland_w515_s_s10 | sle_st_a_v1__cl67389ecd | 36a5cc1fb467 | b12800051d24 | unknown
+QC | sta_cland_w515_s_s10_1 | sta_cland_w515_s_s10 | - | 5a3a9d44f130 | unknown
+QC | sta_cland_w515_s_s10_2 | sta_cland_w515_s_s10_2 | - | 2476841408a9 | unknown
+QC | sta_cland_w515_s_s10_3 | sta_cland_w515_s_s10_3 | - | f3098fd785ee | unknown
+QC | sta_cland_w537_s_s10 | sta_cland_w537_s_s10 | - | 491148c81e96 | unknown
+QC | sta_cland_w537_s_s10_1 | sta_cland_w537_s_s10_1 | - | 444e1bae166d | unknown
+QC | sta_cland_w632_e_s11 | sta_cland_w632_e_s11 | - | 4a6e0c9c7169 | unknown
+KV | kv3_head_eighth_e2#216x216/abf6eff1c590d902 | kv3_head_eighth_e2 | e46215c16f95 | 55128e5efb7b | unknown
+KV | kv3_head_eighth_e2#216x216/b3a92c917b78e6c5 | kv3_head_eighth_e2 | 71c1c786efe9 | 2818b490504c | unknown
+KV | kv3_head_eighth_e6 | kv3_head_eighth_e6 | - | 37e42e905c9d | unknown
+KV | kv_cland_w1057_ns_94a44 | kv_cland_w1057_ns_94a44 | - | 64dfd0abb53e | unknown
+KV | kv_cland_w1063_ew_dbe00 | kv_cland_w1063_ew_dbe00 | - | 370f0c63cb9f | unknown
+KV | kv_cland_w1560_ew_0433f | kv_cland_w1560_ew_0433f | - | 963f7cb71c56 | unknown
+KV | kv_cland_w257_ew_69586 | kv_cland_w257_ew_69586 | - | e75a0aaa0397 | unknown
+KV | kv_cland_w257_ns_69586 | kv_cland_w257_ns_69586 | - | 36be50babf7a | unknown
+KV | kv_cland_w259_ns_fce84 | kv_cland_w259_ns_fce84 | - | 68409aeac675 | unknown
+KV | kv_cland_w268_ns_87877 | kv_cland_w268_ns_87877 | - | 97c40f22c795 | unknown
+KV | kv_cland_w269_ns_0fea0 | kv_cland_w269_ns_0fea0 | - | 54e2db96092a | unknown
+KV | kv_cland_w397_ns_ba458 | kv_cland_w397_ns_ba458 | - | ac02c6e23808 | unknown
+KV | kv_cland_w416_ns_b8e9d | kv_cland_w416_ns_b8e9d | - | 19365b2c74f6 | unknown
+KV | kv_cland_w523_ew_23deb | kv_cland_w523_ew_23deb | - | 1e2a838a32f5 | unknown
+KV | kv_cland_w523_ns_23deb | kv_cland_w523_ns_23deb | - | e4c20515d46a | unknown
+KV | kv_cland_w524_ns_52911 | kv_cland_w524_ns_52911 | - | 640afcd339d8 | unknown
+KV | kv_cland_w525_ns_4e51a | kv_cland_w525_ns_4e51a | - | 9bcd23e17a40 | unknown
+KV | kv_cland_w544_ns_695d2 | kv_cland_w544_ns_695d2 | - | 9a1e0a5f6695 | unknown
+KV | kv_cland_w549_ns_ebde9 | kv_cland_w549_ns_ebde9 | - | 6765fee14f68 | unknown
+KV | kv_cland_w550_ns_45e4b | kv_cland_w550_ns_45e4b | - | ea5671d1f19f | unknown
+KV | kv_cland_w553_ns_b2e63 | kv_cland_w553_ns_b2e63 | - | cc7e1752fbbe | unknown
+KV | kv_cland_w573_ns_a0a9f | kv_cland_w573_ns_a0a9f | - | 9ca7304cdbb5 | unknown
+KV | kv_cland_w652_ns_2a350 | kv_cland_w652_ns_2a350 | - | 0136c2c909ec | unknown
+KV | kv_cland_w653_ns_304c2 | kv_cland_w653_ns_304c2 | - | 3bec4ea2e7ba | unknown
+KV | kv_cland_w672_ns_3ae78 | kv_cland_w672_ns_3ae78 | - | a6595addd9e9 | unknown
+KV | kv_cland_w800_ns_d4b51 | kv_cland_w800_ns_d4b51 | - | 9f324c9700cc | unknown
+KV | kv_cland_w909_ns_e56d0 | kv_cland_w909_ns_e56d0 | - | 48ab4a56b79c | unknown
+KV | ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9 | ot_qwen_tp8_pv_join_t | ce849299a035 | ceda73b2ce30 | unknown
+KV | ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97 | ot_qwen_tp8_pv_join_t | ce849299a035 | ceda73b2ce30 | unknown
+KV | qkd_pv_fin_s8_pin | qkd_pv_fin_s8_pin | - | 91bf0827f206 | unknown
+
+12-10 18:03 ALIAS EXPLORER CHECK (explorer on epyc8, tunnel to localhost 127.0.0.1:8770; /api/v1/search?q=<unit>, exact name match; table evidence/RECORDS-HYGIENE/ALIAS-62-EXPLORER-1210.tsv): of the 62 aliases, 54 resolve by their own unit name as state signed (QC 25 with layout pack +1 no pack, KV 1 pack + 25 no pack, S81 1 no pack, HEAD 1 pack); 8 are NOT FOUND (S81 4, KV 4). No copy written yet: 54 already served, so only the 8 need a record copy, and the ingest keys by (name, top, generated).
+S81 | ot_hdc_v41x_attn_tr_x#60.48x259.2/68272e2badc5bb26
+S81 | ot_hdc_v41x_attn_tr_x#60.48x259.2/8ef509b60c09476d
+S81 | ot_hdc_v41x_attn_tr_x#60.48x259.2/b90986717a7052f0
+S81 | ot_hdc_v41x_attn_tr_x#60.48x259.2/d823c1b1a6d103cd
+KV | kv3_head_eighth_e2#216x216/abf6eff1c590d902
+KV | kv3_head_eighth_e2#216x216/b3a92c917b78e6c5
+KV | ot_qwen_tp8_pv_join_t#172.8x172.8/85aaf398c3a917d9
+KV | ot_qwen_tp8_pv_join_t#172.8x172.8/a837e3a580a0cb97
+
+12-10 18:05 ROUTED x EXPLORER (all 878 non-HBM tally units; evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv: die unit counted export-row explorer-state pack). Explorer node = /api/v1/search?q=<unit> exact name. State: signed / waiting (design node + unsigned as-routed pack, labelled) / failed / not built; pack = layout pack Y/N.
+counted and served (name resolves): S81 353 (pack Y 275, N 78), HEAD 32 (29/3), QC 192 (125/67), KV 104 (52/52); counted and NOT served: S81 4, KV 4 (the #WxH/hash alias names; donors served); served and not counted with an export row: S81 16, KV 6, QC 3; served, not counted, no export row: S81 101, KV 63 (state waiting/failed, 3 with pack).
+pack = lv_extract.py output (tools/layout_viewer, openroad python inside the ORFS container on the fleet host that holds the final 6_final.odb) stored by tools/fleet_viz/layout_store.py; without a pack the node still shows the signed record, verdict and the archive path (AGIdock odb), layout source "signed view", but the 3D layout engine has nothing to draw. Counted units with no pack: S81 78, HEAD 3, QC 67, KV 52 (200).
+
+12-10 18:06 PACK PIPELINE (FLEET, read from code/state): packs come from tools/fleet_viz/design_export_hook.py (ot-autoclean drive hourly :05 on rtx-pro -> enqueue design_export_queue.tsv -> drain: lv_extract in the ORFS container on the DB host + lv_tile + lv_verify IDENTICAL -> store on epyc8). Ledger keyed by database label (host:path): one pack per database, so an alias with the same odb sha should not need a new pack (alias-to-donor-pack naming in the design-index NOT verified). Queue file has 280 rows unchanged since 11-12 06:59 (dead hosts), and today drive run is stuck on AGIdock refusals: NO working trigger cuts packs for new signed records now. Owner: EXPLORER-FABLE-1 / EXPLORER-2 (explorer-store-r1). Cost per pack unmeasured. No store file or pack written by RECORDS-HYGIENE.
+
+12-10 18:06 PLAN ADDITION (COORD): tally rule plan stays unpushed until the owner confirms the held-rows rule. served = explorer search resolves AND layout pack present; both reported as separate columns (explorer_resolves, layout_pack). Packs: EXPLORER-PACKS lane, RECORDS-HYGIENE does not touch the store.
+12-10 21:52 BLOCKERS.tsv CLEANUP (COORD order; GAP-AUDIT/die_rows.tsv is the source, regenerated 21:50): class rows 20 -> 13, retired 7 (GAP-AUDIT/die_rows.retired-1210.tsv has the one-line reasons): STAGE1-COUNTED-WITHOUT-ROUTED-EVIDENCE (0 after flip, routed rule export-only), TABLE-OWNER-NOT-LIVE (fixed: tally owner column names only live lanes), KV-PV-PC-NO-LIVE-LANE (superseded: KV-PV/KV-PC/KV-DISPATCH/KV-AREA live), KV-PERIOD-MISMATCH (stage 2, last post 12-05), LIVE-LANE-POSTS-MISSING-OR-EMPTY (superseded), PAUSED-JOBS-VS-WATCHDOGS (343-454 of 630 on 12-07 -> 41 of 210 on 12-10), STAGE2-NEVER-AT-SCALE (superseded: 396 signed). Whole file 64 -> 56 lines (the per-unit stuck-class rows are regenerated each run from processes and kits). STILL TRUE (owner): S81-COLUMN-SEAM-MERGE-NEVER-RUN (S81-COLUMNS); DIE-VIEWS-ARE-ABSTRACTS-NEVER-COMPARED-TO-REAL-DB, DIE-SHORT-SCAN-ON-UNROUTED-OR-ABSTRACT-DB, GRT-USAGE-TABLE-INT32-OVERFLOW (STACK-TOOLS; TOOL-CHECKS grt_usage check reported on origin/main by FLEET, not in rt/current: fix_running no); DIE-RESET-AND-RELAY-STATIONS-ARE-STANDINS, PRIVATE-WIDENED-KITS-NOT-ASSEMBLABLE, END-TO-END-NEVER-EXERCISED (DIE-ASSEMBLY); KV-PLAN-FORK, DIE-CLOCK-PLACEHOLDER-NO-LEGAL-SITES (DIE-S81-KV); M9-ROUTING-NEVER-DETAIL-ROUTED (ATTEND); S81-DIE-NEVER-GLOBAL-ROUTED (DIE-S1-OTHERS); HEAD-LEP0N-ARMS (owner now HEAD-LEP0N, was HEAD-BLOCK); ORPHAN-JOBS-NO-LANE (owner now FLEET-OPS-R). Dates for KV-PLAN-FORK, DIE-CLOCK-PLACEHOLDER and the DIE-* rows were not re-measured by me today; their evidence is still the 12-06/12-07 kit logs. fix_running was left as written except where noted.
+12-10 22:02 GRT-USAGE-TABLE-INT32-OVERFLOW retired with evidence: guard in rt/current (96667487ef57, e049e2e28d54, eef9b9b19330 ancestors); grt_usage.py on a real overflowed log (qc_real_14 combo grt.log, printed Total -483468327) recomputes usage 0.02% with total_wrapped True; a normal log gives 15.94% wrapped False. The htree_pinsep combo.log named in the row no longer exists, so a different real overflowed log was used.
+
+12-10 22:11 RE-POSTED after the 21:46 hub loss (my own entries 18:41-22:00):
+20:11 TRACE (COORD): (1) HEAD hd_mesh_e signed no -> yes on record 2a90da9d759b, db 19b42862ae4e (SIGNED-EXCLUDE row commented out under COORD approval; COUNT-CHANGES 20:11). (2) KV kv3_pc__cl254f2e73__r872e39b5a stage1 no -> yes on a new record / database 13c0b8691bc7: a new export of a unit whose other kv3_pc__cl254f2e73 rows are held; this db is not held, so the export-only rule counts it (COUNT-CHANGES 20:11). (3) block-pin scanned 681/694 -> 679/695: 16 counted units have no pin-aware result for their cited db: S81 11 (col_h9_r0_p3__t1__cl8ce97bcb__pvd2159f4a, col_h9_r0_p5__t1__pvf71da13a, col_h9_r0_p6__t1__pv082a7609, col_h9_r2__t1__clce45cab5__pve0bffaf8, leaf t21 t44 t56 t57 t65 t66, svc_hi_dsdv_svc_rs__t2_att), HEAD 3 (hd_mesh_e 19b42862ae4e, hd_serdes 7853e16df296, hd_st_m 3a540500bed0), KV 2 (kv3_pc__cl254f2e73__r872e39b5a, kv3_pc_v1__cl7f648944__r8d9b5d53e). The drop of 2 = the new KV unit (unscanned) + hd_st_m, which now cites the new db 3a540500bed0 (its record is indexed; the older db was scanned). The 8-slot batch has not reached these; I queue them first.
+
+HEAD SIGNED LIST (29 types; STAGE1-TALLY.tsv 20:11+; unit record12): hd_ctl b7abd9e2ff0e; hd_ctl_e 3d80ec4b7ac4; hd_ctl_n 18ebd698685e; hd_host_e 949fb7abdd96; hd_host_n 528411a54845; hd_host_w 7f8beca80786; hd_mesh 724cc50a5e3a; hd_mesh_e 2a90da9d759b; hd_serdes 21e7976d0978; hd_spn 7b926563b7df; hd_spn_end 3ff79459a9b2; hd_spn_eshim_rx 9076458a6715; hd_spn_eshim_tx 30e8ca3b116b; hd_spn_wshim_rx de6f406e96db; hd_spn_wshim_tx eb868f24a7b7; hd_st_k5 453211a09479; hd_st_m 46bd8815b9a7 (the NEW record, db 3a540500bed0, now cited); hd_st_n3_transit 52aba0e8cf78; hd_st_n3_turn 58110f8e7940; hd_st_n4 d7513fa999da; hd_st_str 7f9e7b37d7dc; hd_st_turn 35246440dc92; hd_turn_a b0b23db099a5; hd_turn_b 95c085d86ae3; ot_s81_kp4_dchn 7904569fa0c3; ot_s81hd_elemA_cv 8b179951550a; ot_s81hd_elemB_cv ec8e457d9732; ot_s81hd_he_epc (no record cited); ot_s81hd_lep_pair 68e0bd3c34b6. Not signed: hd_lep0N, hd_lep0N_w, hd_tile. 29 = the earlier 27 + hd_serdes (19:10) + hd_mesh_e (20:11); hd_st_m was already counted on its older record and now moves to the new record 46bd8815b9a7 without changing the count. Block-pin scan batch for the 16 units started 20:2x (HEAD first, 8 slots on epyc14 + intel3, one AGIdock stream at a time).
+
+BLOCK-PIN SCAN of the 16 counted units with no result (batch ended): 16 of 16 scanned, all shorts 0, no shorts>0, no vacuous. 15 from AGIdock copies on epyc14/intel3 (HEAD hd_mesh_e 19b42862ae4e, hd_serdes 7853e16df296, hd_st_m 3a540500bed0; S81 col_h9_r0_p3/p5/p6, col_h9_r2 pve0bffaf8, leaf t21 t44 t56 t57 t65 t66, svc_hi_dsdv_svc_rs__t2_att; KV kv3_pc_v1__cl7f648944__r8d9b5d53e). KV kv3_pc__cl254f2e73__r872e39b5a db 13c0b8691bc7: not in the AGIdock archive (ledger RTX-FULL-AGI-META, full pull pending); scanned in place on epyc10 (KV-AREA/pcbackfill/..._bf1, sha256 matched, shorts 0, wired 287489 of 287953 nets); KV-PVPC confirmed the build stays and renewed its keep marker. Published scanned count rises to 695 of 695 on the next tally run.
+
+ROUTED +N TRACE (COORD; COUNT-CHANGES.tsv, run 12-10 19:24 and 19:41), re-posted after the 21:46 hub loss: ot_s81sl_leaf__t44__clf6cf8492 | S81 | replacement record db c698b80cd870 read back (die-bay gate cleared) 19:24; ot_s81sl_leaf__t57 | S81 | exported db 8ac5a3cc729f counted under the export-only rule 19:24; ot_s81sl_leaf__t66 | S81 | exported db c625ce53c3a8 counted under the export-only rule 19:24; kv3_pc_v1__cl7f648944__r8d9b5d53e | KV | exported db 38e760a56c2b counted under the export-only rule 19:24; svc_hi_dsdv_svc_rs__t2_att | S81 | new record / database 225750b3054b indexed 19:41 (the 693 -> 694 unit). Signed: hd_serdes 19:10 (lift); qfd_qc_su_lane_w_l0..l7 19:41 (+8). hd_mesh_e: SIGNED-EXCLUDE row had no LIFT-ON-OK marker; commented out at COORD approval, signed 20:11. hd_st_m cites record 11de70ea854c on db b4eee8b1c5c1 (genuinely signed); later cited the new record 46bd8815b9a7 (db 3a540500bed0).
+
+12-10 22:14 HUB LOSS RESTORE (R42 A1, 12-10 21:46): SOURCE: git had none of the lost text (committed versions are the old ones; M10-M11-EXCEPTIONS.tsv's 125 QC tile rows were never committed; no stash, no dangling copy checked beyond reflog: no checkout/reset entries). I used the staged copies in ~/coord-restore-r41-1210 (18:40) and appended live lines not in them (union, order kept, under .coord.lock); live files backed up to ~/coord-restore-r41-1210/live-before-restore-221039/. Restored: AUTO-CLOSE 295153 -> 307410 bytes, COL-CREDIT 99609 -> 100864, DIE-ASSEMBLY 70659 -> 84104 (+1 live line), DIE-QC 55641 -> 58218 (+1), EXPLORER-PACKS 0 -> 36161, HEAD-CTL 493 -> 16085, HEAD-FIX 38665 -> 54120, KV-AREA 254808 -> 255990 (+1), PLACE-HEAD 29530 -> 30867, PLACE-KV 152798 -> 163895, PLACE-S81-SVC 47229 -> 53809, QC-CL622 0 -> 4436, QC-GLUE 9999 -> 15365, RECORDS-HYGIENE 25528 -> ~37k (+ my re-posted entries), S81-WIDEN-BIND 155142 -> 157138, STACK-TOOLS 31042 -> 33596, COUNT-CHANGES 100726 -> 101655 + 16 rows for 19:10-20:11 re-added, M10-M11-EXCEPTIONS 3052 -> 51585 (125 QC tile rows back), STAGE1-SERIES 9212 -> 10202. ALSO LOST AND RE-ADDED (tracked tables edited after the last commit): EXCLUDE-LIFT-OK rows hd_serdes, hd_mesh_e, slw_su_l1__cla2a78701; ROUTER-DRC-READ dsdv_eng_rr_h1 (336). GAP not recoverable by me: the 18:41-21:41 entries of every lane above (owning lanes re-post from their own notes: AUTO-CLOSE, COL-CREDIT, DIE-ASSEMBLY, DIE-QC, EXPLORER-PACKS, HEAD-CTL, HEAD-FIX, KV-AREA, PLACE-HEAD, PLACE-KV, PLACE-S81-SVC, QC-CL622, QC-GLUE, S81-WIDEN-BIND, STACK-TOOLS) and the STAGE1-SERIES rows 18:41-22:11 (series has no history source; a 22:12 row exists; I left the gap marked here instead of inventing rows). CAUSE (not proven): the shared worktree reverted uncommitted edits of tracked files at ~21:4x while many 'merge origin/coord/state' fast-forwards and 'replayed own files' commits ran (21:43-21:57); coord-commit.sh preserve_append_logs covers 5 journals only, and the 'commit uncommitted append-only log lines' autosave ran only at 12:45, 12:51, 21:48 for a few files; DIED-post committed 0-byte posts at 18:02 and 18:23. FIXES: main 8482d388f531 puts the hand-edited count tables and STAGE1-SERIES/COUNT-CHANGES under count_inputs (committed with each count run) and count_alarm now alarms when STAGE1-SERIES is older than 90 min; asked FLEET for a union merge driver on posts/journals, a size-shrink guard in coord-commit.sh, and an autosave of every grown post.

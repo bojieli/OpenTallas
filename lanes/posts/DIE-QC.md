@@ -228,3 +228,32 @@
 - 12:07 DIE-QC epyc14 scratch2 free 952 GB, falling -27 GB/h, floor ETA n/a (not falling) h; exported 1237 tiles, region.odb deleted 1164
 
 - 12:37 DIE-QC epyc14 scratch2 free 942 GB, falling 19 GB/h, floor ETA 48 h; exported 1237 tiles, region.odb deleted 1164
+
+- 13:07 DIE-QC epyc14 scratch2 free 907 GB, falling 69 GB/h, floor ETA 12 h; exported 1237 tiles, region.odb deleted 1164
+
+- 13:38 DIE-QC epyc14 scratch2 free 895 GB, falling 23 GB/h, floor ETA 37 h; exported 1237 tiles, region.odb deleted 1164
+
+- 14:08 DIE-QC epyc14 scratch2 free 843 GB, falling 103 GB/h, floor ETA 7 h; exported 1237 tiles, region.odb deleted 1164
+
+- 14:38 DIE-QC epyc14 scratch2 free 823 GB, falling 39 GB/h, floor ETA 20 h; exported 1237 tiles, region.odb deleted 1164
+
+- 15:08 DIE-QC epyc14 scratch2 free 813 GB, falling 19 GB/h, floor ETA 41 h; exported 1237 tiles, region.odb deleted 1164
+
+- 15:38 DIE-QC epyc14 scratch2 free 876 GB, falling -125 GB/h, floor ETA n/a (not falling) h; exported 1237 tiles, region.odb deleted 1164
+
+- 16:08 DIE-QC epyc14 scratch2 free 879 GB, falling -5 GB/h, floor ETA n/a (not falling) h; exported 1237 tiles, region.odb deleted 1164
+
+- 16:38 DIE-QC epyc14 scratch2 free 846 GB, falling 65 GB/h, floor ETA 12 h; exported 1237 tiles, region.odb deleted 1164
+
+- 17:08 DIE-QC epyc14 scratch2 free 904 GB, falling -115 GB/h, floor ETA n/a (not falling) h; exported 1237 tiles, region.odb deleted 1164
+
+- 17:38 DIE-QC epyc14 scratch2 free 901 GB, falling 5 GB/h, floor ETA 174 h; exported 1237 tiles, region.odb deleted 1164
+
+- DIE-QC status 12-10 (late): routed 1,980 of 2,194 (done claims + routed.odb, 19 tiles in progress, ~195 not margined = held/cl622-class, not counted); epyc13 worker drain DONE (0 workers, 0 containers; OPEN_ALL set); 8 new worker8 units on epyc14 (28 GB cap: tiles died at 15.7-18.4 GB under 16 GB), epyc14 scratch2 897 GB free (falling since 1,049 GB), 22 route containers. sc/stm + cohort: 63 clean PASS, 6 PASS with upper data net (t13_19 t13_22 t45_19 t49_19 t5_19 t21_19), 7+13 accept-with-mark, 3 FAIL (t36_22 t44_22 t7_22); t21_20 swapped in (PASS), t13_20 swap NOT done (my tile_check on QC-TOOLS copy returned TILECHECK_ERROR standalone incomplete: retry). M10 table evidence/DIE-QC/m10_tiles.tsv (125 tiles, 114 routed). Planner rule on main 143a78818a8. NOT DONE / handing off: glue-landing sliver generator fix (110 tiles), cl622 pad plan, keepout 39 spot move, full re-check of all tiles with the fixed predicate.
+
+- 18:08 DIE-QC epyc14 scratch2 free 942 GB, falling -81 GB/h, floor ETA n/a (not falling) h; exported 1237 tiles, region.odb deleted 1164
+
+- 18:38 DIE-QC epyc14 scratch2 free 921 GB, falling 41 GB/h, floor ETA 21 h; exported 1237 tiles, region.odb deleted 1164
+
+- 18:42 DIE-QC bay-box batch: opener done 95 of 95 tiles, re-routed ready 93, checked 93: PASS 54 FAIL 39
+- 22:08 DIE-QC epyc14 scratch2 free 849 GB, falling 63 GB/h, floor ETA 13 h; exported 1237 tiles, region.odb deleted 1164
