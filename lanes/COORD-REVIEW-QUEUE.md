@@ -126264,3 +126264,5 @@ FAILED [AUTOPILOT 38d4b5b3536e] 2026-12-11 10:37:02 PST AUTOPILOT -> KIT-WAVE-5:
 - 10:39 DIE-QC epyc14 scratch2 free 582 GB, falling 67 GB/h, floor ETA 8 h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-11 10:40 PST FLEET epyc8 disk 10:40 PST: 96% used, 307 GB free
 - 2026-12-11 10:40 PST FLEET epyc14 scratch2 free 582 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-11 10:41 PST KIT-WAVE [s81_head] -> HEAD die owner (HEAD-100): 1 event(s): hd_spn_end route FAIL FLOW (routed-not-signed: STAGE1 NOT-ROUTED: die_bays: FAIL 22 of 494 declared bays hold block metal or cells; stage 1 record: timing, LEC and merged DRC not run (stag) job 38d4b5b3536e
+- 2026-12-11 10:41 PST KIT-WAVE [s81] -> S81 die owner (COORD): 2 event(s): col_h9_r0_p5__t1__pv5c8f2166 signoff FAIL TIMING (routed-not-signed: TT -78.97 FF -151.17 ps setup_tt: FAIL WNS -78.97 ps < -42 (P_die 833 ps); hold_ff: FAIL WNS -151.17 ps < 0; short_scan: FAIL (8 different-ne) job 5b1755f66c8c; col_h9_r0_p5__t1__pv5c8f2166@17 LEAFSLEW signature (2 clock pins over max_slew, worst 343 ps clkleafrepg_4207513/A) -> auto retry with the clk_leaf_repeat hook (KW-FIX-17)
