@@ -95,7 +95,7 @@ def load():
                 procs[p[8]].append(dict(pid=p[1], stat=p[2], et=int(p[3]), ct=int(p[4]), nlwp=int(p[5]), comm=p[7], args=p[9]))
             elif p[0] == "K" and len(p) >= 3 and p[2] != "SHALLOW":
                 kits[(host, p[1])] = dict(state=p[2], design=p[3] if len(p) > 3 else "", odbs=p[4] if len(p) > 4 else "", log=p[5] if len(p) > 5 else "",
-                                          log_t=int(p[6]) if len(p) > 6 and p[6].isdigit() else 0, last=p[7] if len(p) > 7 else "", err=p[8] if len(p) > 8 else "", nit=p[9] if len(p) > 9 else "")
+                                          log_t=int(p[6]) if len(p) > 6 and p[6].isdigit() else 0, last=p[7] if len(p) > 7 else "", err=p[8] if len(p) > 8 else "", nit=p[9] if len(p) > 9 else "", gst=p[10] if len(p) > 10 else "")
         for c in cl:
             c["procs"] = procs.get(c["cid"], [])
             c["dirs"] = [m.split(">")[0] for m in c["mounts"].split() if re.match(r"^/(srv|dev/shm|home)", m) and not re.search(r">/(OpenROAD|usr|etc|opt|platforms)", m)]
@@ -207,7 +207,7 @@ def main():
             if RANK[st] > RANK[done]: done = st
             if RANK[st] >= RANK["route"]: route_dirs.append("%s:%s" % (host, d))
             if k["log_t"] > newest_log_t:
-                newest_log_t = k["log_t"]; err = k["err"] or ""; lastlog = "%s:%s | %s" % (host, k["log"], k["last"]); lastnit = k.get("nit", ""); lastraw = k["last"] or ""
+                newest_log_t = k["log_t"]; err = k["err"] or ""; lastlog = "%s:%s | %s" % (host, k["log"], k["last"]); lastnit = k.get("nit", ""); lastraw = (k.get("gst") or k["last"] or "")
             lanes[lane_of(d)] += 1
         act = []
         for c in p["conts"]:
