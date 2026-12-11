@@ -81,3 +81,23 @@ def test_netlist_mismatch_blocks_with_its_mark_and_no_identity_does_not():
     assert AE.signed_drc_gate(u(t(), netlist=dict(lec_shas=[SHA])), SHA, "s81_head", SHA) is None
     assert AE.signed_drc_gate(u(t()), SHA, "s81_head", SHA) is None
     assert AE.signed_drc_gate(u(t(), netlist=dict(counts=[dict(instances_in_odb=5, recorded_cells=6)])), SHA, "qwen_compute", SHA).startswith("NETLIST-MISMATCH")
+
+
+def _stage2_receipt_record(h, landing=True, receipt_sha=None):
+    return dict(profile="minimal", verdict="SIGNED", inputs=dict(odb_sha256=h),
+                checks=dict(setup_tt=dict(verdict="PASS", wns_ps=10.0), hold_ff=dict(verdict="PASS", wns_ps=7.0),
+                            drc=dict(verdict="PASS", count=0, source="receipt; receipt for these DB bytes: router route_binding.json",
+                                     binding="BOUND-RECEIPT", odb_sha256=receipt_sha or h),
+                            short_scan=dict(verdict="PASS", shorts=0, odb_sha256=h),            # stage-2 summary: no macro_pin_landing here
+                            pg_connectivity=dict(verdict="PASS")),
+                pg_connectivity=dict(verdict="PASS", macros=4, macros_without_supply_pin=0, open_macro_supply_iterms=0),
+                short_scan=dict(verdict="PASS", shorts=0, odb_sha256=h, **({"macro_pin_landing": {"rule": 2}} if landing else {})))
+
+
+def test_routed_ok_reads_the_receipt_layout_and_top_level_landing():
+    h = "c" * 64
+    r = _stage2_receipt_record(h)
+    assert AE.routed_tier_pass(r, receipt_ok=True) is True      # hd_ctl 2504eecda99a layout
+    assert AE.routed_tier_pass(r) is False                      # the plain tier predicate still needs a 5_2_route count
+    assert AE.routed_tier_pass(_stage2_receipt_record(h, landing=False), receipt_ok=True) is False     # landing result missing everywhere
+    assert AE.routed_tier_pass(_stage2_receipt_record(h, receipt_sha="d" * 64), receipt_ok=True) is False   # receipt of another database

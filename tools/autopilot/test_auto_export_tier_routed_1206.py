@@ -66,7 +66,7 @@ def test_enqueue_spools_it_and_refuses_unscanned(tmp_path):
 
 
 def test_probe_carries_the_tier_predicate():
-    assert "def routed_tier_pass(rec):" in AE.PROBE
+    assert "def routed_tier_pass(rec, receipt_ok=False):" in AE.PROBE
     compile(AE.PROBE, "probe", "exec")
 
 

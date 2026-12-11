@@ -223,7 +223,7 @@ def metadata_only_pass(rec):
     return True
 
 
-def routed_tier_pass(rec):
+def routed_tier_pass(rec, receipt_ok=False):
     """TIER-ROUTED 12-06 (OWNER, narrowest path; OWNER tier ruling 12-06 b: router DRC ANY, 0 included, independent of timing): True when a record that is NOT a clean sign-off (router DRC count from 5_2_route.json, any value >= 0) still meets
     tier ROUTED: all-layer short scan of its own database = 0, macros powered (pg_connectivity / pg evidence), database hash bound (64 hex in
     the short-scan report, equal to inputs.odb_sha256 when the record carries one).  Such a record is exported with tier ROUTED and its DRC
@@ -234,7 +234,11 @@ def routed_tier_pass(rec):
         return x if isinstance(x, dict) else {}
     drc = d(ch.get("drc"))
     n = drc.get("count")
-    if not isinstance(n, (int, float)) or isinstance(n, bool) or n < 0 or "5_2_route" not in str(drc.get("source") or ""):
+    ss = d(ch.get("short_scan")) or d(rec.get("short_scan"))
+    # EXPORT-GATE 12-11: receipt_ok (the HEAD/QC signed gate only) also takes a router receipt bound to the same database bytes (route_binding BOUND-RECEIPT:
+    # an ECO router report whose drt.rpt is empty; the count is the receipt's), instead of a 5_2_route.json count
+    bound_receipt = receipt_ok and drc.get("binding") == "BOUND-RECEIPT" and drc.get("odb_sha256") == ss.get("odb_sha256") and isinstance(drc.get("odb_sha256"), str)
+    if not isinstance(n, (int, float)) or isinstance(n, bool) or n < 0 or not ("5_2_route" in str(drc.get("source") or "") or bound_receipt):
         return False
     if d(ch.get("m9_reservation")).get("verdict") == "FAIL":      # M9-RESERVE 12-07: an M9 route without the die reservation is never exported
         return False
@@ -251,7 +255,8 @@ def routed_tier_pass(rec):
     pgc, pg = d(rec.get("pg_connectivity")) or d(ch.get("pg_connectivity")), d(ch.get("pg"))
     # R24 INGEST 12-08: a database with hard macros whose record never looked where its wires land on macro pins (written by a kit's
     # older sign-off copy) is not exported; stage1_backfill re-runs it with the current tool
-    if pgc.get("macros") and ss.get("macro_pin_landing") is None:
+    # stage 2 keeps only a summary under checks.short_scan; the macro pin landing result sits in the top-level short_scan
+    if pgc.get("macros") and ss.get("macro_pin_landing") is None and d(rec.get("short_scan")).get("macro_pin_landing") is None:
         return False
     if pgc:
         ob = d(pgc.get("block_rail_obligation"))      # TOOL-DIEPG 12-06 die mode (as explorer record_meta)
@@ -619,7 +624,7 @@ def unit(so, hint=None, counted=False):
         if isinstance(j, dict): nl_cnt.append(dict(instances_in_odb=j.get("instances_in_odb"), recorded_cells=j.get("recorded_cells")))
     o["netlist"] = dict(lec_shas=nl_sha, counts=nl_cnt)
     o["short_sha"] = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256")
-    o["routed_ok"] = bool(routed_tier_pass(rec))
+    o["routed_ok"] = bool(routed_tier_pass(rec, receipt_ok=True))
     o["drc_count"] = (rec.get("checks") or {}).get("drc", {}).get("count") if isinstance((rec.get("checks") or {}).get("drc"), dict) else None
     drv = (rec.get("checks") or {}).get("drv")
     if isinstance(drv, dict) and drv.get("verdict") == "FAIL":
