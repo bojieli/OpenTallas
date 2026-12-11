@@ -17,4 +17,4 @@ open-pins-cfg7_seq	no job: outside Dec 31 scope (S81 sign-off; owner scope is st
 pin-moved	lane:S81-WIDEN-BIND successor a59551a93e7971113: no job for t1 t11 t25__cl431c660f t26 t53__clb66fa5cb (die lane decides plan vs database first)
 repair-controls-unproven	no job: outside Dec 31 scope (S81 sign-off; owner scope is stage 1 on all four dies + sign-off for HEAD/QC only), MDRC-CORES not live; not an unowned problem (COORD 12-11)
 slot-not-checked	lane:KV-AREA-HUB ae4d82f17a5be4210: check-only DIE-FIT pin dump on varP5 plan, job id to follow
-parameters-default	lane:KV-AREA a7721fd6e05af3124: NO JOB (needs the recompiled pair image; no lane has it)
+parameters-default	lane:KV-AREA a7721fd6e05af3124: NO JOB (needs a new pair-image compile: TOKEN lane ae1df3279a2f1f41b, kv_pair_regen.py; its last PASS was for plan 777f3fd8d205 and the KV plan has changed to varP5/varF2; KV-AREA asked TOKEN for the unit id and ETA)
