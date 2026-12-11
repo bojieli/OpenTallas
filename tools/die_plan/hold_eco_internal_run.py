@@ -527,9 +527,12 @@ def grt_checkpoint(previous):
 
 
 def signoff_cmd(rt, base, kit, name, out, image):
-    return [sys.executable, "-I", str(rt / "tools/die_plan/signoff.py"), "run", "--base", str(base), "--kit", str(kit),
-            "--sdc", str(kit / "constraint.sdc"), "--name", name, "--corners", "tt,ff", "--margin-policy", "nominal",
-            "--image", image, "--docker", "docker", "--out", str(out)]
+    cmd = [sys.executable, "-I", str(rt / "tools/die_plan/signoff.py"), "run", "--base", str(base), "--kit", str(kit),
+           "--sdc", str(kit / "constraint.sdc"), "--name", name, "--corners", "tt,ff", "--margin-policy", "nominal",
+           "--image", image, "--docker", "docker", "--out", str(out)]
+    if (Path(kit) / "KITLESS.json").is_file() and (Path(kit) / "record.json").is_file():   # kitless.py kit: the route metrics are gone, the archived record's DRC count stands
+        cmd += ["--record", str(Path(kit) / "record.json")]
+    return cmd
 
 
 def main(argv=None):

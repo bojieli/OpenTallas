@@ -1,0 +1,87 @@
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kitless as KL  # noqa: E402
+import hold_eco_internal_run as HR  # noqa: E402
+
+UNIT = "sle_su_x__cl0"
+
+
+def world(tmp_path, sdc=True, libs=True):
+    odb = tmp_path / "src" / "6_final.odb"
+    odb.parent.mkdir()
+    odb.write_bytes(b"odb-bytes")
+    sha = hashlib.sha256(b"odb-bytes").hexdigest()
+    ex = tmp_path / "exp" / "qwen_compute" / ("%s__ax_%s" % (UNIT, sha[:10]))
+    ex.mkdir(parents=True)
+    rec = {"name": "dp_" + UNIT, "policy": {"insertion_bound": {"tt": 250.0, "ff": 202.5, "tol": 40.0}, "period_ps": 833.0,
+                                           "uncertainty_setup_ps": 0.0, "uncertainty_hold_ps": 25.0},
+           "checks": {"drc": {"count": 0}},
+           "corners": {"tt": {"macro_libs": ["/old/kit/macros/ch_l0_tt.lib"], "clock_ports": ["clk"], "inputs": ["a"], "outputs": ["b"]},
+                       "ff": {"macro_libs": ["/old/kit/macros/ch_l0_ff.lib"]}}}
+    (ex / "signoff.json").write_text(json.dumps(rec))
+    (ex / "face_guard.json").write_text("{}")
+    don = tmp_path / "donor" / "k"
+    don.mkdir(parents=True)
+    if sdc:
+        (don / "constraint.sdc").write_text("create_clock -name clk -period 833\n")
+    mac = tmp_path / "bundle" / "ch_l0"
+    mac.mkdir(parents=True)
+    if libs:
+        for n in ("ch_l0_tt.lib", "ch_l0_ff.lib", "ch_l0.lef"):
+            (mac / n).write_text(n)
+    return odb, sha, tmp_path / "exp", don, tmp_path / "bundle"
+
+
+def test_build_kit_copies_golden_sdc_and_binds_libs(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac])
+    k = Path(r["kit"])
+    assert (k / "constraint.sdc").read_bytes() == (don / "constraint.sdc").read_bytes()      # byte for byte, never stripped
+    assert (k / "base" / "6_final.odb").read_bytes() == b"odb-bytes"
+    cfg = (k / "config.mk").read_text()
+    assert "DESIGN_NAME = dp_" + UNIT in cfg and "/work/macros/ch_l0_tt.lib" in cfg and "/work/macros/ch_l0_ff.lib" in cfg
+    lint = json.loads((k / "sdc_lint.json").read_text())
+    assert lint["insertion_ps"] == 250.0 and lint["insertion_ff_ps"] == 202.5 and lint["clock_ports"] == ["clk"]
+    assert json.loads((k / "record.json").read_text())["drc"] == 0
+    assert (k / "face_guard.json").is_file() and (k / "macros" / "ch_l0.lef").is_file()
+    assert HR.signoff_cmd(Path("/rt"), k / "base", k, "n", tmp_path / "so", "img").count("--record") == 1
+
+
+def test_no_golden_sdc_fails_closed(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path, sdc=False)
+    with pytest.raises(KL.KitlessError, match="golden constraint.sdc"):
+        KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac])
+
+
+def test_wrong_sha_and_missing_libs(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path, libs=False)
+    with pytest.raises(KL.KitlessError, match="is not the requested"):
+        KL.build_kit(UNIT, odb, "0" * 64, tmp_path / "k1", [exp / "qwen_compute"], [don.parent], [mac])
+    with pytest.raises(KL.KitlessError, match="macro libraries not found"):
+        KL.build_kit(UNIT, odb, sha, tmp_path / "k2", [exp / "qwen_compute"], [don.parent], [mac])
+
+
+def test_donor_sdc_lint_wins_and_plain_kit_cmd_has_no_record(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    (don / "sdc_lint.json").write_text('{"period_ps": 833.0, "marker": 1}')
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac])
+    assert json.loads((Path(r["kit"]) / "sdc_lint.json").read_text())["marker"] == 1
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    assert "--record" not in HR.signoff_cmd(Path("/rt"), plain / "b", plain, "n", tmp_path / "so", "img")
+
+
+def test_marked_overlay_without_donor_needs_plan(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    (don / "constraint.sdc").write_text("create_clock -name clk -period 833\n# OT_CORE_TAP_CORNER_FILE core_taps_ff.sdc\n")
+    with pytest.raises(KL.KitlessError, match="no --plan"):
+        KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac])
+    (don / "core_taps_ff.sdc").write_text("# overlay\n")
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit2", [exp / "qwen_compute"], [don.parent], [mac])
+    assert (Path(r["kit"]) / "core_taps_ff.sdc").read_text() == "# overlay\n"

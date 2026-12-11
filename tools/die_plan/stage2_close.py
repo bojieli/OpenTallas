@@ -801,6 +801,22 @@ def run(a):
         # no S2CLOSE.json: the block was not judged, the scan queues it again
         print("S2CLOSE 3 docker is not reachable from this process (group / socket): nothing ran", flush=True)
         return 3
+    if getattr(a, "kitless", None):
+        # KITLESS: the kit was swept; build a private kit from the surviving export / archive / donor files (kitless.py), never an SDC edit
+        import kitless as KL
+        if not (a.odb and a.sha and a.out):
+            print("S2CLOSE 3 --kitless needs --odb, --sha and --out", flush=True)
+            return 3
+        kdir = Path(a.out).resolve() / "kit"
+        try:
+            made = KL.build_kit(a.kitless, a.odb, a.sha, kdir, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan) if not (kdir / "KITLESS.json").is_file() \
+                else json.loads((kdir / "KITLESS.json").read_text())
+        except KL.KitlessError as e:
+            Path(a.out).mkdir(parents=True, exist_ok=True)
+            (Path(a.out) / "S2CLOSE.json").write_text(json.dumps({"name": a.name, "exit": 3, "verdict": "FAILED-INPUT: kitless: %s" % e}) + "\n")
+            print("S2CLOSE 3 FAILED-INPUT: kitless: %s" % e, flush=True)
+            return 3
+        a.kit, a.base = made["kit"], made["base"]
     kit, base = Path(a.kit).resolve(), Path(a.base).resolve()
     out = Path(a.out).resolve() if a.out else kit / "s2close"
     out.mkdir(parents=True, exist_ok=True)
@@ -996,7 +1012,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     r = sp.add_parser("run")
-    r.add_argument("--kit", required=True); r.add_argument("--base", required=True); r.add_argument("--name", required=True)
+    r.add_argument("--kit"); r.add_argument("--base"); r.add_argument("--name", required=True)
+    r.add_argument("--kitless", metavar="UNIT", help="no kit: build a private kit for this unit from --odb (sha256 --sha), the signed export and donor dirs (kitless.py); first sign-off + closure run on it; --out required")
+    r.add_argument("--odb"); r.add_argument("--sha"); r.add_argument("--spef"); r.add_argument("--plan", help="kitless: plan JSON with the unit row (regenerates a missing FF clock-tap overlay)")
+    r.add_argument("--export-root", action="append", default=[]); r.add_argument("--donor", action="append", default=[]); r.add_argument("--macro-root", action="append", default=[])
     r.add_argument("--out"); r.add_argument("--first-signoff"); r.add_argument("--max-iter", type=int, default=6)
     r.add_argument("--threads", type=int, default=16); r.add_argument("--amax", type=float, default=300.0)
     r.add_argument("--accept-sum-better", action="store_true", help="accept a pad round that improves the worst internal hold slack and lowers the total hold violation even if more ends fail (keep it as the next round's base)")
@@ -1012,6 +1031,8 @@ def main(argv=None):
     p.add_argument("--target", type=float, default=8.0)
     a = ap.parse_args(argv)
     if a.cmd == "run":
+        if not a.kitless and not (a.kit and a.base):
+            ap.error("run needs --kit and --base (or --kitless UNIT --odb --sha --out)")
         return run(a)
     ff, tt = read_signoff(a.signoff)
     c = classify(ff, tt)

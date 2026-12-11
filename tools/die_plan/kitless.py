@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""kitless.py -- KITLESS stage-2 first sign-off: build a private kit directory for a routed database whose original kit was swept.
+
+OWNER rule (build tools instead of waiting): the stage-2 closer (stage2_close.py) and signoff.py read a KIT directory next to the routed
+database.  When the kit is gone, this module rebuilds the minimum of it from what survives, and never strips or edits an SDC:
+
+  kit/constraint.sdc      golden SDC copied byte for byte from the first donor that has one (signed export dir, archive dir, a surviving
+                          kit / retime kit of the same unit); no donor -> KitlessError (nothing is derived, nothing stripped)
+  kit/sdc_lint.json       a donor's file when one survives; else written from the archived signoff.json (insertion bound, clock ports,
+                          inputs, outputs, policy uncertainty) -- the same context the original kit carried
+  kit/config.mk           PLATFORM / DESIGN_NAME and TC_LIB_FILES / BC_LIB_FILES naming the child macro libraries the archived record
+                          was timed with (macro_libs of corners tt / ff), as retime_parent_v2.py wrote them
+  kit/macros/             the child .lib / .lef files found by name under --macro-root directories
+  kit/face_guard.json, land_slots.json, pins.json, straps.json ...   copied from the donors when present
+  kit/record.json         {"drc": N} the DRC count of the archived record (route metrics are gone), source named
+  kit/base/6_final.odb    hard link (copy across file systems) of the routed database, sha256 checked against --sha
+  kit/base/6_final.spef   hard link / zstd decompress when a SPEF survives, else absent (the session extracts)
+
+The kit is private: the exported kit and every donor are only read.  stage2_close.py run --kitless UNIT --odb ODB uses it.
+"""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+CTX_FILES = ("constraint.sdc", "sdc_lint.json", "pins.json", "face_guard.json", "land_slots.json", "straps.json", "dead_inputs.json",
+             "spare_out.json", "timed_face.json", "seam_face.json", "ft_ports.json", "ft_stations.txt", "freeze.json",
+             "core_latency.txt", "core_taps.txt", "boundary_guard_context.json", "core_taps_ff.sdc")
+SEARCH_DEPTH = 6
+
+
+class KitlessError(Exception):
+    pass
+
+
+def sha256_file(path, block=8 << 20):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for data in iter(lambda: f.read(block), b""):
+            h.update(data)
+    return h.hexdigest()
+
+
+def link_or_copy(src, dst):
+    src, dst = Path(src), Path(dst)
+    if dst.exists() or dst.is_symlink():
+        dst.unlink()
+    try:
+        os.link(src, dst)
+    except OSError:
+        shutil.copy2(src, dst)
+
+
+def find_record(unit, sha, export_roots):
+    """the archived sign-off record of this unit and database: <root>/<die>/<unit>__ax_<sha10>/signoff.json first, then any dir of the unit
+    whose record's inputs name the sha; -> (record dict, its dir) or (None, None)."""
+    slug = "%s__ax_%s" % (unit, sha[:10])
+    cands = []
+    for root in map(Path, export_roots):
+        cands += sorted(root.glob("*/" + slug)) + sorted(root.glob(slug)) + sorted(root.glob("*/%s" % unit))
+    for d in cands:
+        p = d / "signoff.json"
+        if p.is_file():
+            try:
+                r = json.loads(p.read_text())
+            except ValueError:
+                continue
+            if r.get("corners"):
+                return r, d
+    return None, None
+
+
+def donor_dirs(unit, sha, export_roots, extra):
+    """directories whose context files may be copied: the exact export dir, other export dirs of the unit, then the given donors"""
+    out = []
+    for root in map(Path, export_roots):
+        out += sorted(root.glob("*/%s__ax_%s" % (unit, sha[:10]))) + sorted(root.glob("*/%s__ax_*" % unit)) + sorted(root.glob("*/%s" % unit))
+    out += [Path(d) for d in extra]
+    seen, res = set(), []
+    for d in out:
+        if d.is_dir() and d.resolve() not in seen:
+            seen.add(d.resolve())
+            res.append(d)
+    return res
+
+
+def find_named(name, roots, depth=SEARCH_DEPTH):
+    """first file called `name` under any root (bounded depth, deterministic order)"""
+    for root in map(Path, roots):
+        if not root.is_dir():
+            continue
+        top = len(root.parts)
+        for dirpath, dirs, files in os.walk(root):
+            if len(Path(dirpath).parts) - top >= depth:
+                dirs[:] = []
+            dirs.sort()
+            if name in files:
+                return Path(dirpath) / name
+    return None
+
+
+def synth_sdc_lint(rec):
+    """the sdc_lint context of the archived record: its per-corner insertion binding and the ports its STA session found"""
+    ib = (rec.get("policy") or {}).get("insertion_bound") or {}
+    tt = (rec["corners"].get("tt") or {})
+    if not ib or not tt.get("clock_ports"):
+        raise KitlessError("archived record has no insertion binding / ports: no sdc_lint context can be written")
+    return {"period_ps": float((rec.get("policy") or {}).get("period_ps") or 833.0),
+            "insertion_ps": float(ib["tt"]), "insertion_ff_ps": float(ib["ff"]), "insertion_tol_ps": float(ib.get("tol", 40.0)),
+            "clock_ports": tt["clock_ports"], "inputs": tt.get("inputs") or [], "outputs": tt.get("outputs") or [],
+            "unc_setup_ps": float((rec.get("policy") or {}).get("uncertainty_setup_ps", 0.0)),
+            "unc_hold_ps": float((rec.get("policy") or {}).get("uncertainty_hold_ps", 25.0)), "time_unit_ps": 1.0}
+
+
+def regen_core_taps_ff(unit, plan, tools=None):
+    """the FF clock-tap overlay of one plan row (the generator the kit was built with: gen_phys.core_tap_ff_sdc); a plan whose
+    sink_bins_file paths are relative is resolved beside the plan file"""
+    sys.path.insert(0, str(tools or Path(__file__).resolve().parent))
+    import gen_phys
+    import schema
+    plan = Path(plan)
+    raw = json.loads(plan.read_text())
+    row = (raw.get("partition_types") or {}).get(unit)
+    if row is None:
+        raise KitlessError("plan %s has no partition type %s" % (plan, unit))
+    for r in raw["partition_types"].values():
+        f = ((r.get("clock") or {}).get("sink_bins_file"))
+        if f and not os.path.isabs(f):
+            r["clock"]["sink_bins_file"] = str(plan.parent / f)
+    P = schema.Plan(raw, path=plan)
+    text = gen_phys.core_tap_ff_sdc(P, unit)
+    if not text.strip():
+        raise KitlessError("plan row %s generates no FF clock-tap overlay" % unit)
+    return text
+
+
+def record_drc(rec):
+    n = ((rec.get("checks") or {}).get("drc") or {}).get("count")
+    return int(n) if isinstance(n, (int, float)) else None
+
+
+def lib_names(rec):
+    """{'tt': [lib file names], 'ff': [...]} the macro libraries the archived record was timed with"""
+    out = {}
+    for c in ("tt", "ff"):
+        out[c] = [Path(p).name for p in (rec["corners"].get(c) or {}).get("macro_libs") or []]
+    return out
+
+
+def config_mk(design, libs):
+    return ("export PLATFORM = asap7\nexport DESIGN_NAME = %s\n"
+            "export TC_LIB_FILES = $(TC_NLDM_LIB_FILES) %s\nexport BC_LIB_FILES = $(BC_NLDM_LIB_FILES) %s\n"
+            % (design, " ".join("/work/macros/" + n for n in libs["tt"]), " ".join("/work/macros/" + n for n in libs["ff"])))
+
+
+def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), spef=None, design=None, record=None, plan=None, tools=None):
+    """build the private kit at OUT (must not hold a kit already); -> dict(kit, base, design, sources).  Raises KitlessError."""
+    odb, out = Path(odb), Path(out)
+    if not odb.is_file():
+        raise KitlessError("routed database missing: %s" % odb)
+    got = sha256_file(odb)
+    if got != sha:
+        raise KitlessError("database sha256 %s is not the requested %s" % (got, sha))
+    rec, recdir = (record, None) if record else find_record(unit, sha, export_roots)
+    if rec is None:
+        raise KitlessError("no archived signoff.json of %s / %s under %s" % (unit, sha[:10], list(map(str, export_roots))))
+    design = design or rec.get("name") or "dp_" + unit
+    if (out / "config.mk").exists():
+        raise KitlessError("%s already holds a kit" % out)
+    out.mkdir(parents=True, exist_ok=True)
+    src = {"record": str(recdir / "signoff.json") if recdir else "given", "odb": str(odb), "odb_sha256": sha}
+    dd = donor_dirs(unit, sha, export_roots, donors) + ([recdir] if recdir else [])
+    for name in CTX_FILES:
+        f = find_named(name, dd, depth=3) if name != "constraint.sdc" else None
+        if name == "constraint.sdc":
+            for d in dd:
+                if (d / name).is_file():
+                    f = d / name
+                    break
+            if f is None:       # surviving kits (kit-wave attempt dirs, retime kits): the byte-identical SDC of the kit that was routed
+                f = find_named(name, [Path(d) for d in donors], depth=SEARCH_DEPTH)
+        if f is not None:
+            shutil.copyfile(f, out / name)
+            src[name] = str(f)
+    if not (out / "constraint.sdc").is_file():
+        raise KitlessError("no golden constraint.sdc survives for %s (looked in %d donor dirs); nothing is derived and no SDC is stripped"
+                           % (unit, len(dd)))
+    marked = "OT_CORE_TAP_CORNER_FILE" in (out / "constraint.sdc").read_text(errors="replace")
+    if marked and not (out / "core_taps_ff.sdc").is_file():
+        # the golden SDC names its FF clock-tap overlay and no donor kept it: regenerate it from the plan row (gen_phys.core_tap_ff_sdc, deterministic)
+        if not plan:
+            raise KitlessError("golden SDC marks core_taps_ff.sdc, no donor has it and no --plan was given")
+        (out / "core_taps_ff.sdc").write_text(regen_core_taps_ff(unit, plan, tools))
+        src["core_taps_ff.sdc"] = "regenerated from plan row %s of %s" % (unit, plan)
+    if not (out / "sdc_lint.json").is_file():
+        (out / "sdc_lint.json").write_text(json.dumps(synth_sdc_lint(rec), indent=1) + "\n")
+        src["sdc_lint.json"] = "synthesized from the archived signoff.json (insertion bound, ports)"
+    libs = lib_names(rec)
+    (out / "macros").mkdir(exist_ok=True)
+    missing = []
+    for n in sorted(set(libs["tt"]) | set(libs["ff"])):
+        stems = [n, n.rsplit("_", 1)[0] + ".lef"]
+        for s in stems:
+            f = find_named(s, macro_roots, depth=SEARCH_DEPTH) or (find_named(s, [d / "display" / "macros" for d in dd], depth=2))
+            if f is not None:
+                if not (out / "macros" / s).exists():
+                    shutil.copyfile(f, out / "macros" / s)
+            elif s == n:
+                missing.append(n)
+    if missing:
+        raise KitlessError("macro libraries not found under --macro-root: %s" % " ".join(missing))
+    (out / "config.mk").write_text(config_mk(design, libs))
+    n = record_drc(rec)
+    (out / "record.json").write_text(json.dumps({"drc": n, "source": src["record"]}) + "\n")
+    base = out / "base"
+    base.mkdir(exist_ok=True)
+    link_or_copy(odb, base / "6_final.odb")
+    sp = Path(spef) if spef else None
+    if sp is None:
+        for d in [odb.parent] + dd:
+            for nm in ("6_final.spef", "6_final.spef.zst"):
+                if (d / nm).is_file():
+                    sp = d / nm
+                    break
+            if sp:
+                break
+    if sp is not None:
+        if sp.suffix == ".zst":
+            with open(base / "6_final.spef", "wb") as o:
+                subprocess.run(["zstd", "-d", "-c", str(sp)], stdout=o, check=True)
+        else:
+            link_or_copy(sp, base / "6_final.spef")
+        src["spef"] = str(sp)
+    res = dict(kit=str(out), base=str(base), design=design, sources=src)
+    (out / "KITLESS.json").write_text(json.dumps(dict(res, unit=unit, schema="opentallas.kitless.v1"), indent=1) + "\n")
+    return res
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--unit", required=True)
+    ap.add_argument("--odb", required=True)
+    ap.add_argument("--sha", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--export-root", action="append", default=[], help="signed-export root holding <die>/<unit>__ax_<sha10>/signoff.json")
+    ap.add_argument("--donor", action="append", default=[], help="directory searched for the golden constraint.sdc and kit context files")
+    ap.add_argument("--macro-root", action="append", default=[], help="directory searched for child .lib / .lef files")
+    ap.add_argument("--spef")
+    ap.add_argument("--plan", help="plan JSON with the unit's partition_types row (FF clock-tap overlay regeneration)")
+    a = ap.parse_args(argv)
+    try:
+        print(json.dumps(build_kit(a.unit, a.odb, a.sha, a.out, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan), indent=1))
+    except KitlessError as e:
+        print("KITLESS FAILED-INPUT: %s" % e, file=sys.stderr)
+        return 3
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
