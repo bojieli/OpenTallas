@@ -2832,3 +2832,4 @@
   2026-12-11 06:16:44 post-checkout flag=0 prev=2e2e6c34b560 new=2e2e6c34b560 user=ubuntu cwd=/home/ubuntu/coord cmd:[933076 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
   2026-12-11 06:31:15 post-checkout flag=0 prev=b4b0aa0fe377 new=b4b0aa0fe377 user=ubuntu cwd=/home/ubuntu/coord cmd:[1410759 git checkout -q -- lanes/NOPROG-TABLE.md ] parent:[/bin/bash /srv/opentallas-scratch2/claude/rt/current/tools/autopilot/hub_git_sync.sh coord ]
 - 2026-12-11 07:00 PST FLEET epyc8 disk 07:00 PST: 96% used, 298 GB free
+- 2026-12-11 07:02 PST FLEET watch: epyc8 MemAvailable 8.7% (line 10%, level 1). Top 3 by memory: 65 GB /otc-3735207-29142 paused=false oth-ubuntu-3249403-1796924148;63 GB /prd-s2eco-dp_ot_s81sl_leaf__t11-3629212 paused=true oth-ubuntu-1784275-1796882699;61 GB /prd-s2eco-dp_kv3_hgi_v7-2069026 paused=false oth-ubuntu-2702263-1796922920; No action by me.
