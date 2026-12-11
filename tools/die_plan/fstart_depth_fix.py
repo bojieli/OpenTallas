@@ -145,7 +145,7 @@ def type_ops(tn, ck_old, ck_new):
     return ops
 
 
-def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_raws=None):
+def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_raws=None, relax_um=0.0):
     """-> (new clock dict, [repick records], [unfixed records]) for type dict t given classify() rows.  The new raw of a MISMATCH
     entry is the nearest legal relay of need_depth (pick()); with pin_same, a SAME-DEPTH entry is pinned to the raw the bind would
     re-derive.  resolved_raws = {entry: raw name after the bind's anchor resolve} (for SAME-DEPTH pins)."""
@@ -174,9 +174,19 @@ def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_ra
             cls = "SAME-DEPTH"
         else:
             new, r, d = pick(e["xy_um"], row["need_depth"], tree["relays"], ported, reach_um, rows_a)
+            relaxed = False
+            if new is None and relax_um > 0 and r is not None and d is not None:
+                # NO-CANDIDATE-RELAX (STACK-TOOLS 12-11, DIE-S81-KV chain q: ot_s81sl_leaf__t65 fstart_3 327.0 um, kv_leaf__t2 fstart_4 306 to 326 um):
+                # the nearest relay of the needed depth is past the reach but within reach + relax.  The bind keeps a right-depth raw beyond the
+                # reach (clock_landings.pick_local_reset_raw), so pinning it is a DOCUMENTED reach override: listed per entry with its distance
+                # (relaxed_over_reach in the ops file), G0 R-REACH-5 judges the hop.  Nothing is added to the reset tree.
+                new2, r2, d2 = pick(e["xy_um"], row["need_depth"], tree["relays"], ported, reach_um + relax_um, rows_a)
+                if new2 is not None:
+                    new, r, d, relaxed = new2, r2, d2, True
             if new is None:
                 unfixed.append(dict(type=tn, name=e["name"], cls="NO-CANDIDATE", need_depth=row["need_depth"],
-                                    nearest=(r or {}).get("q"), nearest_um=None if d is None else round(d, 3), reach_um=reach_um))
+                                    nearest=(r or {}).get("q"), nearest_um=None if d is None else round(d, 3), reach_um=reach_um,
+                                    relax_um=relax_um))
                 continue
             cls = "DEPTH-CHANGE"
         e["raw"] = new
@@ -186,6 +196,7 @@ def repick_type(tn, t, rows, tree, ported, reach_um, pin_same=False, resolved_ra
         reps.append(dict(type=tn, name=e["name"], cls=cls, old_raw=old,
                          old_anchor_depth=None if old_anchor is None else int(old_anchor["depth"]),
                          bound_raw=(resolved_raws or {}).get(e["name"], old), new_raw=new, new_depth=int(r["depth"]),
+                         relaxed=relaxed, over_reach_um=round(max(d - reach_um, 0.0), 3) if relaxed else 0.0,
                          copy_depth=int(r["depth"]) + 1, new_xy=[round(float(v), 3) for v in r["xy"]], dist_um=round(d, 3),
                          consumers={c: dict(old_reset=v.get("old"), reset_depth=v.get("old_depth") or v.get("copy_depth"))
                                     for c, v in cons.items()},
@@ -415,6 +426,9 @@ def main(argv=None):
             s.add_argument("out_plan")
             s.add_argument("--ops", required=True)
             s.add_argument("--reach-um", type=float, default=300.0)
+            s.add_argument("--relax-um", type=float, default=0.0,
+                           help="NO-CANDIDATE rows: also accept the nearest relay of the needed depth up to reach + this many um (documented reach "
+                                "override, listed as relaxed_over_reach in the ops file; default 0 = off)")
             s.add_argument("--pin-same-depth", action="store_true")
         s.add_argument("--asbuilt", required=True)
         s.add_argument("--tree", default=None)
@@ -479,13 +493,15 @@ def main(argv=None):
             continue
         tn = r["type"]
         t = CTX.raw["partition_types"][tn]
-        ck, rp, uf = repick_type(tn, t, rows_t, r["tree"], set(r["ported"]), a.reach_um, a.pin_same_depth, r.get("resolved"))
+        ck, rp, uf = repick_type(tn, t, rows_t, r["tree"], set(r["ported"]), a.reach_um, a.pin_same_depth, r.get("resolved"), a.relax_um)
         reps += rp
         unfixed += uf
         o = type_ops(tn, t.get("clock") or {}, ck)
         ops += o
         raw_out["partition_types"][tn]["clock"] = ck
     for x in reps:
+        if x.get("relaxed"):
+            print(f"RELAXED-REACH {x['type']} {x['name']} {x['new_raw']} {x['dist_um']} um (reach {a.reach_um:g} + {x['over_reach_um']:g})")
         print(f"REPICK {x['cls']:12s} {x['type']} {x['name']} {x['old_raw']}(anchor d{x['old_anchor_depth']}) -> {x['new_raw']} "
               f"d{x['new_depth']} copy d{x['copy_depth']} @ {x['new_xy']} {x['dist_um']} um | START release >= reset: "
               f"{x['start_release_ok']}")
@@ -498,6 +514,7 @@ def main(argv=None):
             "onto the nearest non-ported relay of the consumer depth - 1, anchor row recorded on the bound tree; 0 cycles",
         repicks_depth_change=[x for x in reps if x["cls"] == "DEPTH-CHANGE"],
         repicks_same_depth=[x for x in reps if x["cls"] == "SAME-DEPTH"],
+        relaxed_over_reach=[x for x in reps if x.get("relaxed")],
         unfixed=unfixed, ops=ops), indent=1) + "\n")
     # re-scan the output with the same code
     setup(out_abs, ab_abs, None, a.tools)

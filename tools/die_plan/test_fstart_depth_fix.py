@@ -174,3 +174,17 @@ def test_probe_replays_full_emitter_for_native_bank(tmp_path, monkeypatch):
     mutant = F.probe_type("B")
     verdict = F.classify(mutant["probe"])["bank_copy"]
     assert verdict["cls"] == "MISMATCH" and verdict["need_depth"] == 7, verdict
+
+
+def test_relax_um_pins_a_relay_past_the_reach():
+    """DIE-S81-KV chain q NO-CANDIDATE: nearest relay of the needed depth 327 um away, reach 300: only --relax-um takes it, with the distance listed"""
+    tree = {"relays": [{"q": "rst_rl_408", "depth": 9, "xy": [327.0, 0.0]}]}
+    t = {"clock": {"landing_local_resets": [{"name": "fstart_3", "raw": "rst_rl_5", "xy_um": [0.0, 0.0]}]}}
+    rows = {"fstart_3": {"cls": "MISMATCH", "need_depth": 9, "consumers": {"c": {"old": "r", "old_depth": 10}}}}
+    ck, reps, unfixed = F.repick_type("t", t, rows, tree, set(), 300.0)
+    assert not reps and unfixed[0]["cls"] == "NO-CANDIDATE" and unfixed[0]["nearest_um"] == 327.0
+    ck, reps, unfixed = F.repick_type("t", t, rows, tree, set(), 300.0, relax_um=30.0)
+    assert not unfixed and reps[0]["relaxed"] is True and reps[0]["over_reach_um"] == 27.0
+    assert ck["landing_local_resets"][0]["raw"] == "rst_rl_408"
+    ck, reps, unfixed = F.repick_type("t", t, rows, tree, set(), 300.0, relax_um=20.0)
+    assert unfixed and not reps          # 327 > 320
