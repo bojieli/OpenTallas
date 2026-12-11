@@ -123493,3 +123493,14 @@ FAILED [AUTOPILOT f09dd4e11338] 2026-12-11 05:04:05 PST AUTOPILOT -> KIT-WAVE-3:
 - 2026-12-11 05:22 PST DIED [SIGN-HQ-DRC] ot-run oth-ubuntu-3441472-1796993738 on renewed-glider: rc=1 after 7724 s, ended 13:22:49, log /srv/opentallas-scratch2/claude/SIGN-HQ-DRC/sle_su_l0__cl7a55c676/run.log, cmd: --mem 48 --threads 8 --hosts epyc9 --dir /srv/opentallas-scratch2/claude/SIGN-HQ-DRC/sle_su_l0__cl7a55c676 -- python3 -I /srv/opentallas-scr | class=DESIGN-FAIL cause=OT-RUN-EVIDENCE ./run.log: DRC_TRUTH markers 1158 class_a 908 class_b 0 real 15 odb 5e4d3826ac1c | evidence=./run.log: ot-run: BLOCKED 101 min: --disk 20 GB (default); no refusal on the ot-run side: the host queue (ot-heavy memory / load / slot) holds it, see its BLOCKED line ./run.log: ot-run: -> epyc9 (will queue: admits 30 GB < 48 GB) ./run.log: ot-run: rt pinned for this unit: OT_TOOLSTALE_RT=/srv/ope
 - 2026-12-11 05:23 PST DIED [fleet-ops-r] ot-run otrun-tolerant-swine-3458717 on tolerant-swine: rc=78 after 4 s, ended 05:23:21, log none, cmd: --mem 40 --threads 3 --hosts epyc8 --dir /srv/opentallas-scratch2/claude/explorer-2-work -- nice -n 19 /srv/opentallas-scratch2/claude/explo | class=NOT-RUN cause=NOT-RUN SETUP: NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/explorer-2/tools/fleet_viz/design_export.py; NOT-RUN SETUP missing input /srv/opentallas-scratch2/claude/explorer-2-work/rt/node
 - 2026-12-11 05:24 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 4 event(s): cbf_q00__cl1b5a6458 unstarted waiter RESTAGED (intel3 -> epyc10); cbf_q00__cl870de686 unstarted waiter RESTAGED (intel3 -> epyc10); cbn_q01__cld9ff4c40 unstarted waiter RESTAGED (intel3 -> epyc10); sle_st_a_v2__pv4242de79 unstarted waiter RESTAGED (intel3 -> epyc10)
+- 2026-12-11 05:25 PST AUTO-EXPORT qwen_compute/slw_su_l1__cla2a78701 (spool epyc14:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/qwen_compute/kit-wave/qwen_compute/qwen_compute_qc_r002t_cland23_1209/items/slw_su_l1__cla2a78701/gen/slw_su_l1__cla2a78701/stage1/signoff.json) RTX-FULL-AGI-META qwen_compute/slw_su_l1__cla2a78701__ax_56663c4573 (full record rtx-pro, metadata+display AGIdock), ODB sha 56663c457381, record 9369d534a0d5, TT None FF None, INDEX rows on both
+- 2026-12-11 05:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 287G; epyc14 89% 819G; epyc9 61% 2.8T; epyc10 65% 2.6T; epyc7 69% 2.3T; intel3 69% 1.1T;
+# UNIT-FAIL 2026-12-11 05:25:01 (hourly; failed systemd user/system units per live host)
+intel2: layers2-clkT2.service,layers2-exp2.service,layers2-meshex.service
+epyc7: ok
+epyc8: ok
+epyc9: ok
+epyc10: ok
+epyc13: ok
+epyc14: ok
+intel3: ok
