@@ -141,7 +141,7 @@ def pin_scan_line(rows, lanes):
     one = [r for r in rows if r["stage1"] == "yes" and r["die"] != "HBM"]
     nodb = sum(not r["odb_sha256"] for r in one)
     covered = sum(r["odb_sha256"] in done for r in one if r["odb_sha256"])
-    return "PIN-SCAN (pin-aware scanner, main d918ab17ac5 or later; active four dies, stage 1 = %d): %d scanned, %d scan pending, %d with no database to scan (signed flag only)\n" % (
+    return "BLOCK-PIN SHORT SCAN (mode pins-only: block pin shapes against routed shapes, not a whole-design check; wired/nets and expected pins per row in STAGE1-EVIDENCE-SCANS.tsv; active four dies, stage 1 = %d): %d scanned, %d scan pending, %d with no database to scan (signed flag only)\n" % (
         len(one), covered, len(one) - covered - nodb, nodb)
 
 
@@ -456,6 +456,43 @@ def proven_counts(rows, lanes):
     return sum(done.get(r["odb_sha256"]) == 0 for r in one if r["odb_sha256"]), len(one)
 
 
+def _scan_flag(j, st):
+    """R41 A1: the pins-only scan is not a whole-design check; a row is flagged when wired << nets, pins are not expected-checked, or nothing was read"""
+    if not j:
+        return "NOT-SCANNED"
+    n, w = st.get("nets") or 0, st.get("wired") or 0
+    f = ["pins-expected-unchecked"]
+    if n and w < 0.9 * n:
+        f.append("wired<90%%nets (%d of %d)" % (w, n))
+    if not j.get("pin_shapes"):
+        f.append("no-pin-shapes")
+    return ";".join(f)
+
+
+def explorer_numbers(lanes):
+    """R41 B11: counted / resolved on the explorer / layout viewable, from evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv (die unit counted export-row state pack; searched 12-10)"""
+    p = Path(lanes) / "evidence/RECORDS-HYGIENE/ROUTED-EXPLORER-1210.tsv"
+    try:
+        t = [ln.split("\t") for ln in p.read_text().splitlines() if ln.strip()]
+    except OSError:
+        return "THREE NUMBERS: explorer table not found\n"
+    c = [r for r in t if len(r) >= 6 and r[2] == "yes"]
+    res = [r for r in c if r[4] not in ("not served", "ERR")]
+    return "THREE NUMBERS (counted / resolved on explorer / layout viewable, explorer searched %s): %d / %d / %d (no pack: %d)\n" % (
+        time.strftime("%m-%d %H:%M", time.localtime(p.stat().st_mtime)), len(c), len(res), sum(r[5] == "Y" for r in res), sum(r[5] != "Y" for r in res))
+
+
+def alias_line(lanes):
+    """R41 B14: units counted on a database that an exported record holds under a donor element (no record under their own name)"""
+    p = Path(lanes) / "evidence/RECORDS-HYGIENE/ALIAS-62-1210.tsv"
+    try:
+        n = Counter(ln.split("\t")[0] for ln in p.read_text().splitlines() if ln.strip())
+    except OSError:
+        return ""
+    return "SAME-DATABASE ALIASES (counted, no record under their own unit name; the donor element holds the exported record of the same database; separate from ALIAS credit above): %d (%s)\n" % (
+        sum(n.values()), ", ".join("%s %d" % kv for kv in sorted(n.items())))
+
+
 def evidence_scan_text(rows, lanes, stamp):
     """R40 10: per EVIDENCE row the numbers of its pin-aware scan (sweep result JSON), PG and the merged-DRC witness, so the flip is more than a sha fetch"""
     import json
@@ -469,7 +506,7 @@ def evidence_scan_text(rows, lanes, stamp):
         if len(f) >= 3:
             wit[(f[0], f[1])] = f[2]
     out = ["# %s EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)" % stamp,
-           "die\tunit\todb_sha256\tshorts\twired\tnets\tpins_inspected\tpins_expected\tpg\tpowered_macros\tbasis\tmerged_drc_witness_sha_run"]
+           "die\tunit\todb_sha256\tshorts\twired\tnets\tpins_inspected\tpins_expected\tpg\tpowered_macros\tbasis\tmerged_drc_witness_sha_run\tscan_flag"]
     for r in rows:
         if r["stage1"] != "yes" or (r["basis"] != EVIDENCE and (r["die"], r["unit"]) not in wit) or not r["odb_sha256"] or r["die"] == "HBM":
             continue
@@ -479,7 +516,7 @@ def evidence_scan_text(rows, lanes, stamp):
             j = None
         st = (j or {}).get("stats") or {}
         out.append("\t".join(str(x) for x in (r["die"], r["unit"], r["odb_sha256"], j["shorts"] if j else "not scanned", st.get("wired", "-"), st.get("nets", "-"),
-                   j.get("pin_shapes", "-") if j else "-", "-", pg.get(r["odb_sha256"], "-"), st.get("macros", "-") if j else "-", r["basis"], wit.get((r["die"], r["unit"]), "-"))))
+                   j.get("pin_shapes", "-") if j else "-", "-", pg.get(r["odb_sha256"], "-"), st.get("macros", "-") if j else "-", r["basis"], wit.get((r["die"], r["unit"]), "-"), _scan_flag(j, st))))
     return "\n".join(out) + "\n"
 
 
@@ -488,7 +525,7 @@ def published_text(rows, stamp, run, hashes, scanned, proven=None):
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
     return ("# THE published count (four dies; HBM parked, not included). One writer: tools/autopilot/stage1_tally.py under a lock.\n"
             "run %s written %s; sign-off counter scan %s\n"
-            "HEADLINE (use this one): signed %d / routed %d (clean routed, no mark: %d; proven (pin-aware scan done): %s) across the four dies; HBM parked, separate, not in the headline: signed %d\n"
+            "HEADLINE (use this one): signed %d / routed %d (clean routed, no mark: %d; block-pin short scan done: %s) across the four dies; HBM parked, separate, not in the headline: signed %d\n"
             "SIGNED OFF (sign-off counter): %s\n"
             "ROUTED, stage 1 (NOT a sign-off number): %s\n"
             "CLEAN ROUTED, NO MARK: %d of %d routed; UNMARKED SIGNED: %d of %d signed (marks: layout, merged-deck / PRL / repair controls, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, equivalence)\n"
@@ -577,7 +614,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
         ["\t".join(COLS)] + ["\t".join(str(r[k]).replace("\t", " ") for k in COLS) for r in rows]) + "\n")
     note = held_note(lanes)
     _put(lanes / ".tally.last", (lanes / "STAGE1-TALLY.tsv").read_text())
-    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + old_stack_line(rows, lanes)
+    _put(lanes / "STAGE1-SUMMARY.txt", net_line(rows, lanes) + pin_scan_line(rows, lanes) + explorer_numbers(lanes) + alias_line(lanes) + old_stack_line(rows, lanes)
          + tally_marks.summary_lines(rows) + summary_text(rows, stamp) + note)
     _put(lanes / "EQUIVALENCE-PENDING.tsv", tally_marks.pending_text(rows, lanes, stamp))
     mtc, msum, mcnt = tally_marks.marks_to_clear(rows)                       # OWNER 12-10: other marks are fixed and re-routed; refreshed every count run
