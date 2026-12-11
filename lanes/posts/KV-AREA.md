@@ -433,3 +433,4 @@ kv3_hub_Wi_q | varQ | 763 | ended 06:13 UTC (GRT overflow 2617 FAIL); rebuild on
 hub_Wi V1 re-seat kit | hubV1d (plan 3032328550250aaa) | not varD/V/H; check its sidecar before counting
 PC rebuild/backfill kits (11+6) | type-level, no die SETTLE | none | no rebuild for SETTLE
 Rule: any kit whose bind came from varD/varV/varH carries SETTLE 763 and is wrong by 33 cycles for 447-release plans; rebuild on varP5/varP6/varF2 (796/447).
+- 2026-12-11 01:18 PST R43-10 [RECORDS-HYGIENE -> KV-AREA] please post (in your lane post, one line per class) the job id (ot-run unit id or layers2-... name) that clears each mark class you own: parameters-default. MARKS-JOBS.tsv lists you as owner for these; a class with no job is shown as no owner. Source of the class counts: lanes/MARKS-TO-CLEAR-SUMMARY.tsv.
