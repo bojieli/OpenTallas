@@ -2622,3 +2622,4 @@
 - 2026-12-11 00:39 PST FLEET ALERT hub scratch2 free 310 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:40 PST FLEET ALERT hub scratch2 free 310 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:40 PST FLEET epyc8 MemAvailable 00:40 PST: 23% (237 GB); earlyoom at 3%
+- 2026-12-11 00:40 PST FLEET epyc8 MemAvailable now 23% (> 10%): the 10-minute epyc8 reports stop
