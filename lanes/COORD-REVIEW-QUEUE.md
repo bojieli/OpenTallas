@@ -127480,3 +127480,5 @@ intel3: ok
 - 2026-12-11 13:39 PST KIT-WAVE [s81] -> S81 die owner (COORD): 1 event(s): ot_s81sl_leaf__t75 AUTO-GEOM PASS GEOM-ADVISORY channel_h,channel_v,col_v,empty,fill,partial_face,pin_reg_max,pin_reg_p90,pin_unreg,r2r,r2r_count,relay_collapse: OWNER 11-03 targets-not-gates (only sign-off blocks; COORD 09:0x geom advisory) -> enqueued (intel2:/srv/opentallas-scratch2/claude/kw43-wave-1109n/runs/s81/kit-wave/s81/33aebeb712/items/ot_s81sl_leaf__t75/attempt_18/gen/ot_s81sl_leaf__t75)
 - 2026-12-11 13:39 PST KIT-WAVE [qwen_kvsys] -> KV die owner (KV-102): 1 event(s): kv3_io_ft_v1 signoff FAIL TIMING (routed: TT 113.86 FF -19.55 ps hold_ff: FAIL WNS -19.55 ps < 0) job 0be0ce28e0ac
 - 13:39 DIE-QC epyc14 scratch2 free 518 GB, falling 29 GB/h, floor ETA 16 h; exported 2004 tiles, region.odb deleted 1164
+- 2026-12-11 13:40 PST FLEET epyc8 disk 13:40 PST: 93% used, 547 GB free
+- 2026-12-11 13:40 PST FLEET epyc14 scratch2 free 516 GB (< 600): T3 + the 851-tile cut live there; floor alarm
