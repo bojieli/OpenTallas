@@ -1,4 +1,4 @@
-# class	baseline_units (first count seen; a note re-baselines)	baseline_time	units_now	cleared_since_baseline (negative = grew)	fix_route	job_id (no owner = no job)	note	updated 2026-12-11 14:32
+# class	baseline_units (first count seen; a note re-baselines)	baseline_time	units_now	cleared_since_baseline (negative = grew)	fix_route	job_id (no owner = no job)	note	updated 2026-12-11 14:36
 class	baseline_units	baseline_time	units_now	cleared	fix_route	job_id	note
 merged-deck-not-run	162	2026-12-10 13:41	177	-15	check-only	no job: outside Dec 31 scope (S81 sign-off; owner scope is stage 1 on all four dies + sign-off for HEAD/QC only), MDRC-CORES not live; not an unowned problem (COORD 12-11)	
 layout-to-replace	147	2026-12-10 13:41	153	-6	re-route	lane:COL-CREDIT affd94c22186a5ed6: about 19 of 81 S81 units have a live arm (driver pids: pv082a7609 1368728 epyc9, pvcc166a6d 1399024 epyc7, clac068e56 1434312 epyc9, pv0012ba28 1468015 epyc7; resumed on epyc7: pv11b73b67, pvd2159f4a, pva2793873); about 60 no job	
