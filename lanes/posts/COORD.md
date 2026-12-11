@@ -3148,3 +3148,4 @@
 - 2026-12-11 15:08 PST FLEET epyc13 hourly: dockerd D-state 1 of 230 threads; io PSI avg10=16.07 avg60=14.69; load 84.00
 - 2026-12-11 15:10 PST FLEET epyc8 disk 15:10 PST: 93% used, 545 GB free
 - 2026-12-11 15:10 PST FLEET epyc14 scratch2 free 480 GB (< 600): T3 + the 851-tile cut live there; floor alarm
+- 2026-12-11 15:11 PST FLEET fleet-watch ALERT epyc14:  THR>=80%cap. MemAvailable 426 GB of 1007, scratch2 free 477 GB, load 188.14 (hw threads 96), job threads 259/192. Redirect the next launches.
