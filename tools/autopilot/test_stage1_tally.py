@@ -176,7 +176,7 @@ def test_the_published_count_has_one_headline_without_hbm():                    
     import stage1_tally as S
     rows = [dict(die="QC", stage1="yes", signed="yes", equivalence="EQUIVALENT"), dict(die="HBM", stage1="yes", signed="yes"), dict(die="KV", stage1="yes", signed="no", equivalence="EQUIVALENT")]
     txt = S.published_text(rows, "t", "r", {}, "s")
-    assert "HEADLINE (use this one): signed 1 / routed 2 (clean routed, no mark: 2) across the four dies; HBM parked, separate, not in the headline: signed 1" in txt
+    assert "HEADLINE (use this one): signed 1 / routed 2 (clean routed, no mark: 2; proven (pin-aware scan done): not computed) across the four dies; HBM parked, separate, not in the headline: signed 1" in txt
 
 
 def test_held_note_splits_real_shorts_from_the_cfg7_clock_open(tmp_path):          # COORD 12-09

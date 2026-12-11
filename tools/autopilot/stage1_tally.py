@@ -448,12 +448,47 @@ def roster_text(rows, items, lanes):
     return "\n".join(out) + "\n"
 
 
-def published_text(rows, stamp, run, hashes, scanned):
+def proven_counts(rows, lanes):
+    """(counted units whose database has a pin-aware scan with shorts 0, counted units): R40 11, stage 1 is proven only for these"""
+    from routed_tier import pin_sweep
+    done = pin_sweep(lanes)
+    one = [r for r in rows if r["stage1"] == "yes" and r["die"] != "HBM"]
+    return sum(done.get(r["odb_sha256"]) == 0 for r in one if r["odb_sha256"]), len(one)
+
+
+def evidence_scan_text(rows, lanes, stamp):
+    """R40 10: per EVIDENCE row the numbers of its pin-aware scan (sweep result JSON), PG and the merged-DRC witness, so the flip is more than a sha fetch"""
+    import json
+    res = Path(lanes) / "evidence/LAYERS2/pinsweep/results"
+    pg = {}
+    for f in tally_marks._lines(Path(lanes) / "SIGNED-VERIFIED.tsv"):
+        if len(f) >= 6 and len(f[2]) == 64:
+            pg[f[2]] = f[5]
+    wit = {}
+    for f in tally_marks._lines(Path(lanes) / "MDRC-WITNESS.tsv"):
+        if len(f) >= 3:
+            wit[(f[0], f[1])] = f[2]
+    out = ["# %s EVIDENCE rows with the numbers of their pin-aware scan (sweep result of that database sha256). pins_expected: '-' until the scan is run with --expect-pins (TOOL-CHECKS guard)" % stamp,
+           "die\tunit\todb_sha256\tshorts\twired\tnets\tpins_inspected\tpins_expected\tpg\tpowered_macros\tbasis\tmerged_drc_witness_sha_run"]
+    for r in rows:
+        if r["stage1"] != "yes" or (r["basis"] != EVIDENCE and (r["die"], r["unit"]) not in wit) or not r["odb_sha256"] or r["die"] == "HBM":
+            continue
+        try:
+            j = json.loads((res / (r["odb_sha256"] + ".json")).read_text())
+        except (OSError, ValueError):
+            j = None
+        st = (j or {}).get("stats") or {}
+        out.append("\t".join(str(x) for x in (r["die"], r["unit"], r["odb_sha256"], j["shorts"] if j else "not scanned", st.get("wired", "-"), st.get("nets", "-"),
+                   j.get("pin_shapes", "-") if j else "-", "-", pg.get(r["odb_sha256"], "-"), st.get("macros", "-") if j else "-", r["basis"], wit.get((r["die"], r["unit"]), "-"))))
+    return "\n".join(out) + "\n"
+
+
+def published_text(rows, stamp, run, hashes, scanned, proven=None):
     act = [r for r in rows if r["die"] != "HBM"]
     line = lambda f: "%d (%s)" % (sum(map(f, act)), ", ".join("%s %d" % (s, sum(r["die"] == s and f(r) for r in act)) for _, s in DIES[:4]))
     return ("# THE published count (four dies; HBM parked, not included). One writer: tools/autopilot/stage1_tally.py under a lock.\n"
             "run %s written %s; sign-off counter scan %s\n"
-            "HEADLINE (use this one): signed %d / routed %d (clean routed, no mark: %d) across the four dies; HBM parked, separate, not in the headline: signed %d\n"
+            "HEADLINE (use this one): signed %d / routed %d (clean routed, no mark: %d; proven (pin-aware scan done): %s) across the four dies; HBM parked, separate, not in the headline: signed %d\n"
             "SIGNED OFF (sign-off counter): %s\n"
             "ROUTED, stage 1 (NOT a sign-off number): %s\n"
             "CLEAN ROUTED, NO MARK: %d of %d routed; UNMARKED SIGNED: %d of %d signed (marks: layout, merged-deck / PRL / repair controls, slot, keepout, old stack, obligation, parameters, router DRC, no die-bay read-back, equivalence)\n"
@@ -462,7 +497,7 @@ def published_text(rows, stamp, run, hashes, scanned):
             "tally columns 'basis' EVIDENCE / SIGNOFF say how stage 1 was shown, not that a unit is signed off\n"
             "inputs: %s\n"
             "per-unit changes with reasons: COUNT-CHANGES.tsv\n") % (
-                run, stamp, scanned, sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act), tally_marks.clean_counts(act)[0],
+                run, stamp, scanned, sum(r["signed"] == "yes" for r in act), sum(r["stage1"] == "yes" for r in act), tally_marks.clean_counts(act)[0], "%d of %d" % proven if proven else "not computed",
                 sum(r["signed"] == "yes" for r in rows if r["die"] == "HBM"), line(lambda r: r["signed"] == "yes"), line(lambda r: r["stage1"] == "yes"),
                 *tally_marks.clean_counts(act), *tally_marks.alt_signed(act), tally_marks.no_readback_count(act),
                 " ".join("%s=%s" % kv for kv in hashes.items()))
@@ -549,7 +584,8 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "MARKS-TO-CLEAR.tsv", mtc)
     _put(lanes / "MARKS-TO-CLEAR-SUMMARY.tsv", msum)
     pp = lanes / "MARKS-TO-CLEAR-PROGRESS.tsv"
-    _put(pp, tally_marks.marks_progress(pp.read_text() if pp.exists() else "", mcnt, stamp))
+    _put(pp, tally_marks.marks_progress(pp.read_text() if pp.exists() else "", mcnt, stamp, tally_marks.marks_jobs(lanes)))
+    _put(lanes / "STAGE1-EVIDENCE-SCANS.tsv", evidence_scan_text(rows, lanes, stamp))
     wanted = sorted({(c.get("die") or "", c.get("element") or "", c.get("odb_sha256") or "") for c in items
                      if c.get("reason") == "no pin-pair scan of this database" and c.get("plan", "current") == "current"})
     _put(lanes / "PIN-SCAN-WANTED.tsv", "# %s exports not taken in until a pins-only scan of the database is in the sweep results: die element db_sha256\n" % stamp
@@ -561,7 +597,7 @@ def _write_locked(items, cache_path, coord, stamp=None):
     _put(lanes / "REPLICATION.tsv", replication_text(rows, stamp))
     _put(lanes / "COLUMN-ROSTER.tsv", roster_text(rows, items, lanes))
     _put(lanes / "PUBLISHED-COUNT.txt", published_text(rows, stamp, run, hashes,
-                                                      time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown"))
+                                                      time.strftime("%Y-%m-%d %H:%M", time.localtime(scanned)) if scanned else "unknown", proven_counts(rows, lanes)))
     _put(lanes / ".tally.scan", "%f\n" % scanned)
     return rows
 

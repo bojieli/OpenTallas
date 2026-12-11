@@ -192,25 +192,33 @@ def marks_to_clear(rows):
     return head + "".join(x[2] + "\n" for x in body), summ, cnt
 
 
-def marks_progress(prev_text, cnt, stamp):
-    """MARKS-TO-CLEAR progress per class (COORD R39): the first count seen of a class is its baseline; later runs show now and cleared = baseline - now.
+def marks_progress(prev_text, cnt, stamp, jobs=None):
+    """MARKS-TO-CLEAR progress per class (COORD R39/R40): the first count seen of a class is its baseline (a hand note may re-baseline it); later runs show now and
+    cleared = baseline - now.  jobs = {class: job id} from lanes/MARKS-JOBS.tsv; a class with no job id prints 'no owner'.
     prev_text = the previous MARKS-TO-CLEAR-PROGRESS.tsv text; cnt = Counter {(die, class): units} -> new text"""
     base = {}
     for ln in (prev_text or "").split("\n"):
         f = ln.split("\t")
         if len(f) >= 4 and f[0] != "class" and not ln.startswith("#"):
             try:
-                base[f[0]] = (int(f[1]), f[2])
+                base[f[0]] = (int(f[1]), f[2], f[7] if len(f) > 7 else "")
             except ValueError:
                 pass
     now = Counter()
     for (die, cls), n in cnt.items():
         now[cls] += n
-    out = ["# class\tbaseline_units (first count seen)\tbaseline_time\tunits_now\tcleared_since_baseline (negative = grew)\tfix_route\tupdated " + stamp, "class\tbaseline_units\tbaseline_time\tunits_now\tcleared\tfix_route"]
+    jobs = jobs or {}
+    out = ["# class\tbaseline_units (first count seen; a note re-baselines)\tbaseline_time\tunits_now\tcleared_since_baseline (negative = grew)\tfix_route\tjob_id (no owner = no job)\tnote\tupdated " + stamp,
+           "class\tbaseline_units\tbaseline_time\tunits_now\tcleared\tfix_route\tjob_id\tnote"]
     for cls in sorted(set(now) | set(base), key=lambda c: -now.get(c, 0)):
-        b, bt = base.get(cls, (now.get(cls, 0), stamp))
-        out.append("\t".join([cls, str(b), bt, str(now.get(cls, 0)), str(b - now.get(cls, 0)), CLASS_FIX.get(cls, ("?",))[0]]))
+        b, bt, note = base.get(cls, (now.get(cls, 0), stamp, ""))
+        out.append("\t".join([cls, str(b), bt, str(now.get(cls, 0)), str(b - now.get(cls, 0)), CLASS_FIX.get(cls, ("?",))[0], jobs.get(cls) or "no owner", note]))
     return "\n".join(out) + "\n"
+
+
+def marks_jobs(lanes):
+    """lanes/MARKS-JOBS.tsv: class <tab> job id (the running job or lane that clears the class)"""
+    return {f[0]: f[1] for f in _lines(Path(lanes) / "MARKS-JOBS.tsv") if len(f) >= 2}
 
 
 def clean_pending_marked(rows):
@@ -516,7 +524,7 @@ def summary_lines(rows):
     bad = [r for r in one if r.get("equivalence") == "NOT-EQUIVALENT"]
     pdef = [r for r in one if r.get("param_default")]
     rdrc = [r for r in one if r.get("router_drc")]
-    rnum = lambda r: (r["router_drc"].split() + ["?"])[2] if r["router_drc"].startswith("router DRC") else r["router_drc"][:40]
+    rnum = lambda r: "unread" if "not read" in r["router_drc"] else ((r["router_drc"].split() + ["?"])[2] if r["router_drc"].startswith("router DRC") else r["router_drc"][:40])
     sg = [r for r in one if r["signed"] == "yes"]
     marked = [r for r in sg if is_marked(r)]
     cc = clean_counts(rows)
@@ -532,7 +540,7 @@ def summary_lines(rows):
                 gate_unverifiable(rows)[0], gate_unverifiable(rows)[1], ", ".join("%s %d" % kv for kv in sorted(gate_unverifiable(rows)[2].items())))
             + "OLD-STACK UNITS (all): %s\n" % (", ".join("%s/%s" % (r["die"], r["unit"]) for r in olds) or "none")
             + "ROUTER DRC > 0 (counted at routed, not routed+DRC; column router_drc; owner = repairing lane): %d (%s)\n" % (
-                len(rdrc), ", ".join("%s/%s %s [%s]" % (r["die"], r["unit"], rnum(r), r.get("owner") or "no owner") for r in rdrc)[:600] or "none")
+                len(rdrc), ", ".join("%s/%s %s [%s]" % (r["die"], r["unit"], rnum(r), mark_owner(r, "router-DRC>0")) for r in rdrc)[:600] or "none")
             + "PARAMETERS DEFAULT, PENDING PAIR IMAGE (routed, never signed until rebuilt; column param_default): %d (%s)\n" % (
                 len(pdef), ", ".join("%s/%s" % (r["die"], r["unit"]) for r in pdef)[:300] or "none")
             + "OLD-STACK REROUTE OWED (counted, column old_stack): %d (%s)\n" % (len(owes), _by_die(owes))
