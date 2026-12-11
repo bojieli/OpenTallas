@@ -2678,3 +2678,6 @@
   formG: 6 of 8 streams done, manifest pending.
 - 2026-12-11 01:30 PST FLEET epyc8 disk 01:30 PST: 94% used, 508 GB free
 - 2026-12-11 01:30 PST FLEET epyc14 MemAvailable 40 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-11 01:30 PST FLEET MemAvailable 01:3x PST: epyc7 126 GB 12.5%, epyc8 149 GB 14.8%, epyc9 119 GB 11.8%, epyc10 51 GB 5.1%, epyc13 522 GB 51.8%, epyc14 51 GB 5.1%, intel3 70 GB 7.0%.
+  epyc9 is already above 10% (11.8%), so I paused nothing there (S81 stage-2 containers on it are already docker-paused by fairshare: t56, t37, t43, t21 and others, ~20 GB held each). The S81-RECORDS h9_r1 replicas and SIGN-HQ DRC are untouched; HEAD v8h route and kit generation untouched.
+  Below 10% now: epyc10 5.1%, epyc14 5.1% (T4 needs ~160 GB reserved there before 06:00 PST), intel3 7.0%. Send new work to epyc13 (522 GB) and epyc7/8; tell me which pause set you want on epyc10/epyc14, I have not paused anything there.
