@@ -309,3 +309,22 @@ def test_slot_radius_is_opt_in_and_set_before_the_insert():
     d = R.drv_tcl(40.0)
     assert d.index("set ::env(OT_HOLD_SLOT_RADIUS_UM) 40\n") < d.index("source /ro/hold_eco_internal_insert.tcl")
     assert d.replace("set ::env(OT_HOLD_SLOT_RADIUS_UM) 40\n", "") == R.DRV
+
+
+def test_insert_failure_cause_tells_stale_guide_from_frame_guard():
+    a1 = "[ERROR RSZ-0074] Failed to build tree from global routes for pin x: found route to 1 pins, expected 3\nError: drv.tcl, 8 RSZ-0074\n"
+    a2 = "Signal 11 received\nStack trace:\n 2# grt::GlobalRouter::getPinGridPositions(odb::dbNet*)\n 4# rsz::Resizer::makeBufferedNet(x)\n"
+    b = "Error: drv.tcl, 8 S2S_FRAME_UNRELIABLE gap spread 247.8 ps over 23 ends\n"
+    assert H.insert_failure_cause(a1).startswith("cause (a)")
+    assert H.insert_failure_cause(a2).startswith("cause (a)")
+    assert H.insert_failure_cause(b).startswith("cause (b)")
+    assert H.insert_failure_cause("out of memory") == "cause not classified"
+    assert "insert_failure_cause(" in SRC and "%s; %s" in SRC
+
+
+def test_setup_repair_reruns_global_route_before_repair_timing():
+    tcl = (HERE / "post_route_drv" / "setup_repair_insert.tcl").read_text()
+    call = tcl.index("::s2s::refresh_grt $blk }")
+    assert tcl.index("global_route -allow_congestion") < call < tcl.index("eval repair_timing -setup")
+    assert "S2S_GRT_REFRESH 1" in tcl and "set_routing_layers -signal M2-$top" in tcl
+    assert call > tcl.index("set maxp")

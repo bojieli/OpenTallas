@@ -65,6 +65,24 @@ namespace eval ::s2s {
     }
     return $count
   }
+  # GRT-REFRESH 12-11 (HOLD-ECO-GRT; 3 live failed closes): the routed base carries global-route guides from before the register-insert step, so a
+  # net the insert tapped has a guide with fewer pins than the net now has.  repair_timing -setup rebuffers from those guides: a clean
+  # RSZ-0074 ("found route to 1 pins, expected 3") or, on a worse mismatch, a SIGSEGV in GlobalRouter::getPinGridPositions.  Re-run global_route
+  # on the session first so every guide matches the current connectivity.  Ceiling = highest layer any existing guide uses (as the ECO route step).
+  proc grt_top_layer {blk} {
+    set tech [ord::get_db_tech]; set cap 0
+    foreach n [$blk getNets] { foreach g [$n getGuides] { set lv [[$g getLayer] getRoutingLevel]; if {$lv > $cap} { set cap $lv } } }
+    if {$cap < 2} { return "" }
+    return [[$tech findRoutingLayer $cap] getName]
+  }
+  proc refresh_grt {blk} {
+    set top [env S2S_GRT_TOP [grt_top_layer $blk]]
+    if {$top eq ""} { puts "OT_SETUPREP GRT refresh skipped: no global-route guide in the database"; return 0 }
+    set_routing_layers -signal M2-$top -clock M2-$top
+    global_route -allow_congestion -verbose
+    puts "OT_SETUPREP GRT refresh: global_route re-run on M2-$top before repair_timing -setup"
+    return 1
+  }
   proc snapshot {} {
     set d [dict create]
     foreach i [[ord::get_db_block] getInsts] {
@@ -185,6 +203,7 @@ if {[regexp {(?n)^#\s*target_ps\s+(-?[0-9.]+)\s*$} $ptxt_plan -> tp]} { set targ
 set margin [::s2s::margin $target $offset]
 puts "OT_SETUPREP frame gap median [format %.2f $offset] ps over [llength $gaps] ends; session margin [format %.2f $margin] ps (sign-off target $target)"
 set maxp [::s2s::env S2S_MAX_PASSES 400]
+if {[::s2s::env S2S_GRT_REFRESH 1]} { ::s2s::refresh_grt $blk } else { puts "OT_SETUPREP GRT refresh off (S2S_GRT_REFRESH=0)" }
 # COORD 12-10: on an UNSIGNED record the resizer runs with its default move set (size up, pin swap, buffer, split, gate cloning, VT swap, critical
 # VT swap); on a SIGNED input record VT swaps (and with them any LVT/SLVT cell) are off.  Never size down, never remove a buffer.  S2S_SEQUENCE
 # names an explicit move list instead (that list alone then decides which moves run).

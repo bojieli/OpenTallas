@@ -489,6 +489,17 @@ def route_exit_note(rc, meminfo):
     return "rc %s %s; host MemAvailable %s GB" % (rc, what, int(m[0][1]) // 1048576 if m else "?")
 
 
+def insert_failure_cause(log_text):
+    """which of the distinct causes behind "insert failed (ins/drv.log)" fired, read from the log itself (HOLD-ECO-GRT 12-11):
+    (a) stale global-route guide under repair_timing -setup's rebuffer (RSZ-0074 error, or SIGSEGV in getPinGridPositions / makeBufferedNet);
+    (b) S2S_FRAME_UNRELIABLE, the setup step's own deliberate guard (the placement-estimate frame does not rank the ends like the sign-off)."""
+    if "S2S_FRAME_UNRELIABLE" in log_text:
+        return "cause (b) S2S_FRAME_UNRELIABLE: the setup-repair frame guard refused, not a crash"
+    if "RSZ-0074" in log_text or "getPinGridPositions" in log_text or ("Signal 11" in log_text and "makeBufferedNet" in log_text):
+        return "cause (a) stale global-route guide in the setup rebuffer (RSZ-0074 / SIGSEGV getPinGridPositions)"
+    return "cause not classified"
+
+
 RESUME_FILES = (
     "in/6_final.odb",
     "ins/ins.odb",
@@ -711,7 +722,11 @@ def main(argv=None):
             note = route_exit_note(ins_rc, Path("/proc/meminfo").read_text())    # a kill / crash leaves no line in drv.log
             with open(out / "ins" / "drv.log", "a") as fh:
                 fh.write("\nOT_HEI_INSERT_EXIT %s\n" % note)
-            return finish(3, "insert failed (ins/drv.log): %s" % note)
+            try:
+                kind = insert_failure_cause((out / "ins" / "drv.log").read_text(errors="replace"))
+            except OSError:
+                kind = "cause not classified"
+            return finish(3, "insert failed (ins/drv.log): %s; %s" % (note, kind))
         drv_log = (out / "ins" / "drv.log").read_text()
         net_viol = [ln for ln in drv_log.splitlines() if ln.startswith("OT_LIMIT")]
         if net_viol:
