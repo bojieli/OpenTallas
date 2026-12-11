@@ -127419,3 +127419,4 @@ Scope S81 stage 1 (exported detailed route). Labels: EXTRACTED = read from a log
   - epyc7 pid 1985335 159 h lane TOOL-SINKLAT (last post 157 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 158 h lane TOOL-SINKLAT (last post 157 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
   - epyc7 pid 2287768 158 h lane TOOL-SINKLAT (last post 157 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- 2026-12-11 13:17 PST DIED [TOKEN] ot-run oth-ubuntu-1199924-1796609117 on tolerant-swine: rc=1 after 414748 s, ended 13:17:29, log none, cmd: --hosts epyc8 --mem 8 --threads 4 --dir /srv/opentallas-scratch2/claude/token-ds-v6-retime-1126/h8_sm_arithmetic_1206 -- bash /srv/opentalla | class=NO-PATTERN cause=classifier unavailable
