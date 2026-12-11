@@ -126304,3 +126304,4 @@ FAILED [AUTOPILOT 5b1755f66c8c] 2026-12-11 10:45:39 PST AUTOPILOT -> KIT-WAVE-3:
   epyc14 | 150 / 1007 | 577 | 170.20 / 96 | 187 / 192 |  THR>=80%cap
   intel3 | 328 / 1007 | 956 | 136.44 / 112 | 157 / 224 | -
   intel2 | 607 / 1007 | 92 | 93.57 / 112 | 72 / 224 | -
+- 2026-12-11 10:48 PST SMELL [SMELL-WATCH -> AUTO-CLOSE; cc COORD] STA-WNS: quick setup STA (TT, placement parasitics, ideal clock) WNS below -150 ps: slw_st_a_v2__cl9f076a5c-route-civil-redfish-2683658-1797001784 PLACE-GP: WNS -1206.0 ps, TNS -132084, 329 endpoints < -150; epyc10:/srv/opentallas-scratch2/claude/AUTO-CLOSE/snap/slw_st_a_v2__cl9f076a5c-route-civil-redfish-2683658-1797001784/vis_review/place-gp-1211-1045PST. Early trigger: start the structural fix now; the kit keeps running.
