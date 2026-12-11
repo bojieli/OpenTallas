@@ -123576,3 +123576,4 @@ FAIL varF2/out/bind/bind_report.json: parent_plan_sha256=MISSING (plan_sha256=86
   DIE-SHORT-SCAN-ON-UNROUTED-OR-ABSTRACT-DB owner STACK-TOOLS: taken, not started; plan: scan gate that refuses (or labels PARTIAL) a short scan on a database with 0 wired nets or abstract blocks; first the odb_short_scan.py output field wired_nets/abstract_blocks, then die tools print it.
   DIE-VIEWS-ARE-ABSTRACTS-NEVER-COMPARED-TO-REAL-DB owner STACK-TOOLS: taken, not started; plan: one tool per block type diffing abstract LEF (pins, OBS per layer, PG rail nets) against the exported database; queued after the hd_ctl fine_hold_pad run and the S81 die route.
 - 2026-12-11 05:53 PST GRT-USAGE-TABLE-INT32-OVERFLOW fix is on main 4ecb1927e500 (verified by fetch + merge-base); earlier line said pending.
+- 2026-12-11 05:54 PST HOST-DOWN intel2 since 12-11 13:52 UTC: timeout
