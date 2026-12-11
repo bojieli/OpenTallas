@@ -5,8 +5,8 @@
 Plans 11:36: count 152 flat (S81 50/58 + 4/205 types, HEAD 4/4 + 12/25, QC 16/19, KV 26/32, HBM 40/103). Merged I118-I126 since 10:40: QC coll_core fold + ring ff class (tag e-qc), KV PV taps (tag b-kv), HEAD l48ue (tag a-head), wave prune + resume fixes. 9 core gaps from CORE-FORMS-2 all owned. intel2 scratch2 142 after 49 GB move.
 
 <!-- BREAKDOWN BEGIN -->
-## FAILURES · unsigned cores and types by class (auto, 2026-12-10 15:12 PST)
-count_hourly (row 2026-12-10 15:05): signed any plan 637 | current plan 480 | deferred re-sign 36 (head 3, kv 2, qc 27, s81 4) | retired-plan 121 (kv 16, qc 74, s81 31)
+## FAILURES · unsigned cores and types by class (auto, 2026-12-10 16:11 PST)
+count_hourly (row 2026-12-10 16:05): signed any plan 637 | current plan 480 | deferred re-sign 36 (head 3, kv 2, qc 27, s81 4) | retired-plan 121 (kv 16, qc 74, s81 31)
 - [ ] FAIL.S81.CORES 71/72 signed · open: no kit-wave row 1 (dsdv_svc_sx_hrow)
 - [ ] FAIL.S81.TYPES 46/402 signed · kit rows: held by die owner (plan event pending) 144 (col_h10_r0_p1__t1__cl574cc59d__pvb095fa2f, +143) · timing after route 105 (col_h10_r1__t1__cl95b37463__pv0713a75a, +104) · other flow error 50 (col_h10_r1__t1__cl95b37463__pv6a7ae122, +49) · cancelled (superseded) 27 (col_h10_r0_p1__t1__cl574cc59d__pv3d0d4d97, +26) · congestion 11 (bk_sel__t2, +10) · detail route error (placed) 9 (col_h9_r0_p1__t1__pv697f40c9, +8) · macro placement 7 (svc_lo_dsdv_svc_rs__t1, +6) · global_place error 1 (s81sl_leaf__t68) · place error 1 (s81sl_leaf__t75) · running 1
 - [ ] FAIL.HEAD.CORES 5/5 signed · open: none
@@ -19,22 +19,22 @@ count_hourly (row 2026-12-10 15:05): signed any plan 637 | current plan 480 | de
 - [ ] FAIL.HBM.TYPES 4/81 signed · kit rows: cancelled (superseded) 99 (NW_io, +98) · held by die owner (plan event pending) 7 (NE_io, +6)
 ### STALE · unsigned plan cores/types with no live job and no kit-wave row change >= 6 h: 7 current-event (+2 on a superseded plan block, not counted) (live check: ps/systemd/docker on all hosts, NOT SEEN: intel1 epyc2; wave state: hub; full list lanes/STALE.tsv)
 - [ ] STALE.S81 6 (cores 0, types 6) · by owner: S81-INT-R3 6
-  - type slice_station__t36 · CANCELLED geom SUPERSEDED @ 2026-12-05 18:21 (116.9h) · owner S81-INT-R3
-  - type slice_station__t27 · CANCELLED geom QUEUE-CANCELLED @ 2026-12-06 01:09 (110.1h) · owner S81-INT-R3
-  - type slice_station__t43 · CANCELLED geom QUEUE-CANCELLED @ 2026-12-06 01:19 (109.9h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t6_rs · FAIL route ROUTING @ 2026-12-07 01:43 (85.5h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_pvso_entry__t1_rs · FAIL place FLOW @ 2026-12-07 06:35 (80.6h) · owner S81-INT-R3
-  - type svc_hi_dsdv_svc_rs__t5_att · FAIL src_manifest UNCLASSIFIED @ 2026-12-07 17:52 (69.3h) · owner S81-INT-R3
+  - type slice_station__t36 · CANCELLED geom SUPERSEDED @ 2026-12-05 18:21 (117.8h) · owner S81-INT-R3
+  - type slice_station__t27 · CANCELLED geom QUEUE-CANCELLED @ 2026-12-06 01:09 (111h) · owner S81-INT-R3
+  - type slice_station__t43 · CANCELLED geom QUEUE-CANCELLED @ 2026-12-06 01:19 (110.9h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t6_rs · FAIL route ROUTING @ 2026-12-07 01:43 (86.5h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_pvso_entry__t1_rs · FAIL place FLOW @ 2026-12-07 06:35 (81.6h) · owner S81-INT-R3
+  - type svc_hi_dsdv_svc_rs__t5_att · FAIL src_manifest UNCLASSIFIED @ 2026-12-07 17:52 (70.3h) · owner S81-INT-R3
 - [ ] STALE.HEAD 1 (cores 0, types 1) · by owner: HEAD-FIX 1
-  - type hd_mesh_e · ROUTED stage2 @ 2026-12-06 15:56 (95.3h) · owner HEAD-FIX
+  - type hd_mesh_e · ROUTED stage2 @ 2026-12-06 15:56 (96.3h) · owner HEAD-FIX
 - [ ] STALE.QC 2 (cores 1, types 1) · by owner: QC-STAGE 1, QC-PLAN 1
   - core qfd_dv_s8_crh_rp1 · no kit-wave row · owner QC-STAGE
-  - type sle_fe_v2 · CANCELLED geom SUPERSEDED @ 2026-12-05 18:21 (116.9h) · owner QC-PLAN
+  - type sle_fe_v2 · CANCELLED geom SUPERSEDED @ 2026-12-05 18:21 (117.8h) · owner QC-PLAN
 ### TOOLS-LAG · die tool fixes missing from the pinned trees
-- TOOLS-LAG qwen_compute 1075 commits / missing none
-- TOOLS-LAG qwen_kvsys 1619 commits / missing none
-- TOOLS-LAG s81 1619 commits / missing none
-- TOOLS-LAG s81_head 0 commits / missing none
+- TOOLS-LAG qwen_compute 1079 commits / missing none
+- TOOLS-LAG qwen_kvsys 1623 commits / missing none
+- TOOLS-LAG s81 1623 commits / missing none
+- TOOLS-LAG s81_head 1 commits / missing none
 ### TAP-INSERTION · measured per-tap insertion after CTS (advisory)
 - TAP-INSERTION qwen_compute: 763 taps in 3 types, 0 over 1650 sinks; insertion max 428 ps (p50 273, p90 284), skew max 171 ps; oversized taps: ins max - ps, skew max - ps
 - TAP-INSERTION qwen_kvsys: 229 taps in 1 types, 2 over 1650 sinks; insertion max 270 ps (p50 254, p90 266), skew max 52 ps; oversized taps: ins max 264 ps, skew max 29 ps
@@ -51,7 +51,7 @@ count_hourly (row 2026-12-10 15:05): signed any plan 637 | current plan 480 | de
 - Release gate = die STA on real views + token pass.
 - Status words: RUNNING WAITS TODO NEW COORD OWNER FAIL PASS FROZEN BLOCKED NOT RUN.
 
-## DIE s81 · S81 · da07bac383 (da07bac383e9) · 71/72 cores + 46/402 types signed at 12-10 15:05 PST
+## DIE s81 · S81 · da07bac383 (da07bac383e9) · 71/72 cores + 46/402 types signed at 12-10 16:05 PST
 - [ ] S81.PROUTE Station safe form (OWNER 11-02 pilot + 11-03 safe forms) · S81 / S81-PROUTE-2 (DIE-S81-65) · RUNNING · MAIN = FIXED-BAY: relay flop + negative-level lockup latch + repeater bays pre-placed <=405 um, local leaf per bay, per-hop delay/slew/hold computed before route; parent-route kit p7S_x11 (GEN_LINT + PREFLIGHT PASS) kept only as comparison; result applies to QC stations as one class
 - [ ] S81.BIND Strict native bind · S81 / DIE-S81-65 · PASS · event2 completed 11:40:42; 398 partitions / 204 types / 873 crossings / 606281 bits, connectivity errors 0; this is not a routing pass
 - [ ] S81.CLK Die clock 12.25 · S81 / DIE-S81-65 · PASS (kits pending) · plan dd2cd280def6 approved 10-31 21:4x: clock-tree GRT0, TT +49.70, CA 0/2330 (older pass counts, OWNER); retained FF +10.75 on 65420 pairs; remaining real-view hold pairs measured as kits sign; hold gate now >= 0 (OWNER 11-02) → S81.TILES
@@ -62,7 +62,7 @@ count_hourly (row 2026-12-10 15:05): signed any plan 637 | current plan 480 | de
 - [ ] S81.T41 Forwarded data/K timing witness · S81 / GEOM · WAITS · corrected A/B only placed; default-OFF observer ready4b96673bc; one baseline-A CTS+witness needs review, old GRT4750 remains FAIL → INFRA.REVIEW
 - [ ] S81.RESET SerDes warm-reset sequencer implementation · S81+HEAD / DIE-S81-65 + DIE-HEAD-71 · RUNNING · OWNER 11-02 17:55 closed the choice: local sequencer holds reset >=64 rck edges after PMA clock restart, no running-clock promise; shared module adoption on S81 in progress (helper reset) → READY
 
-## DIE s81_head · HEAD · head_rp21z20NF15f_r18w12_1126 (607dd5dd5c82, applied 21:00 11-26) · 5/5 cores + 22/27 types signed at 12-10 15:05 PST
+## DIE s81_head · HEAD · head_rp21z20NF15f_r18w12_1126 (607dd5dd5c82, applied 21:00 11-26) · 5/5 cores + 22/27 types signed at 12-10 16:05 PST
 - [ ] HEAD.W9 W9 plan cut 2026-11-25 13:30 PST · HEAD-ALLFIX · TODO · integrates C1+C2 bank seat/East taps, C5 ring dsel, C20-C22 (HEAD-WEST), head nr RTL regen, hd_tile split (C23, W9 not W10), C3 die-clock tap re-site with fallback (not proven by 12:30 -> cut on measured r13 die GRT+STA); wave prepare re-run, provenance_bind.json written; ledger lanes/ALLFIX-HEAD.tsv → HEAD.W9FP
 - [ ] HEAD.W9FP W9 floorplan gap rows C17-C19, C24-C29 (hd_host_e LEF, y145 re-site, clock walls, mesh_e ft, lep0N rstart, FT-CROSSES-CORE, st_n4 reset root, ctl bands, SRAM pitch) · HEAD-W9-FP · TODO · drafts handed off in lanes/handoff/HEAD-W9-FP-from-ALLFIX-w9gap-1125.txt, none gated
 - [ ] HEAD.W8BPROBE W8b private probes · HEAD-ALLFIX · RUNNING · hd_tile CTS PASS (72.8k inst, 69%); hd_mesh place PASS, CTS running (epyc7); hd_spn/hd_spn_end/hd_serdes at preflight (intel1); hd_lep0N FAIL @place C5 dsel_cone (held to W9); hd_lep0N_w C7 gen fix on main adb32e3c82c; hd_host_w held (H-02)
@@ -76,7 +76,7 @@ count_hourly (row 2026-12-10 15:05): signed any plan 637 | current plan 480 | de
 - [ ] HEAD.HOSTLEC Current routed HOST qualification · HEAD · WAITS · retained component136216EQ complete; newer routedb2 is a different subject and still needs its own proof+physical closure → HEAD.TILES
 - [ ] HEAD.SEAM Mesh sender/receiver timing contract · HEAD · BLOCKED · finite hold repair hits setup-versus-hold feasibility; any seam rebudget needs actual peer and parent TT/FF qualification, no constraint relaxation → HEAD.STA
 
-## DIE qwen_compute · QC · qc_c9_integrated_1126 (c9eb8883ad40) · 59/69 cores + 94/126 types signed at 12-10 15:05 PST
+## DIE qwen_compute · QC · qc_c9_integrated_1126 (c9eb8883ad40) · 59/69 cores + 94/126 types signed at 12-10 16:05 PST
 - [ ] QC.BIND Strict native bind · QC / DIE-QC-81 · PASS · 119 types / 377 parts,0 errors; G0C completeness remains FAIL11
 - [ ] QC.CLK Native die clock implementation · QC / DIE-QC-81 · BLOCKED · 51596 planned cells / 10929 taps sourcegeometryPASS; native prefix is unexecuted, no parent PG/GRT/RC/STA or START-freeze credit → QC.CLOCKPREFIX → QC.TILES
 - [ ] QC.CLOCKPREFIX Bounded native clock import/access diagnostic · QC · WAITS · exact current homes/aliases reviewed; staged64GB8T geometry-only import, no legalization/GRT/STA; awaits root scoped release → INFRA.REVIEW
@@ -89,7 +89,7 @@ count_hourly (row 2026-12-10 15:05): signed any plan 637 | current plan 480 | de
 - [ ] QC.GLUE Joint parent/interface geometry event · QC / DIE-QC-81 · RUNNING · OWNER 11-02 ADOPTED (EQ-gated; pipeline stages for 1838>1110 um reach); coordinate coupon legal but5306long reaches remain; fixedSTART1838um exceeds1110um reach budget; compact proposal leaves1088.64um parent gap and missing west peers → OWNER.SOURCE
 - [ ] QC.NL Corrected clock-inclusive GRT probe · QC · WAITS · prior attempt failed MM context before FF; same-byte4_cts alias+configuredmargin10 fixture passes, one bounded retry awaits root → INFRA.REVIEW
 
-## DIE qwen_kvsys · KV · KV-A5t9-g6v6r3-1126 (4c5a163e9a21) · 83/84 cores + 6/93 types signed at 12-10 15:05 PST
+## DIE qwen_kvsys · KV · KV-A5t9-g6v6r3-1126 (4c5a163e9a21) · 83/84 cores + 6/93 types signed at 12-10 16:05 PST
 - [ ] KV.BIND Current strict native bind · KV / DIE-KV-79 · PASS · source connectivity passes; no physical die credit
 - [ ] KV.CLK Complete current real-view clock timing · KV / DIE-KV-79 · BLOCKED(kits) · clock proof stands (older pass counts): mix TT+595.71/CA0of3595 has7coreviews,0kits plus budgets; FF37674pairs NULL/unmeasured → KV.TILES
 - [ ] KV.GRT Current whole-die global routing · KV / DIE-KV-79 · NOT RUN · latest parent macro-fit vehicle explicitly dieGRT/route NOTRUN; reported zero-overflow successes are partition/core probes → KV.TILES → KV.HROOT → KV.HG
@@ -101,7 +101,7 @@ count_hourly (row 2026-12-10 15:05): signed any plan 637 | current plan 480 | de
 - [ ] KV.RECIP Compact RECIP and ZH physical qualification · KV · WAITS · RECIP GRT TT+161.66 FF+9.67 but actualfill15.27/empty68.78 FAIL; ZH actualfill45.589 and independentLOOK supports one PLACE diagnostic → INFRA.REVIEW
 - [ ] KV.FN Production token execution · KV / TOK · RUNNING · sole correctGEN1 probe fault0, nofirstcal; observed~2.3cycles/s implies~35h for290307-cycle window at that rate, not measured token throughput → TOK.QW
 
-## DIE hbm · HBM · pEv11c (c9ac33aeb09c) · PARKED · 90/119 cores + 4/81 types signed at 12-10 15:05 PST
+## DIE hbm · HBM · pEv11c (c9ac33aeb09c) · PARKED · 90/119 cores + 4/81 types signed at 12-10 16:05 PST
 - [ ] HBM.BIND Qualified current native production composition · HBM / DIE-HBM-76 · BLOCKED · native source/pin/profile and clock/START joins incomplete; historical wrapped bindings do not qualify current production → HBM.CLK → HBM.TILES
 - [ ] HBM.HUBMESH Hub mesh / production clock integration · HBM / DIE-HBM-76 · STRUCTURAL PASS, BLOCKED(kits) · hub mesh a3e6s, NE_v2, die TT +93.69, CA 773/773 (hold margin 0); next: plan event d44v (q3_edge single-column slot, pslice_c5 2.6-um macro channels, xload ctlx, hnx fused) -> kits -> real-view hold
 - [ ] HBM.CLK Native clock/source/PG composition · HBM / DIE-HBM-76 · BLOCKED · 21 station types planned3077ports pass consumer/S0parity;283plannedhomes,260sourcehomes(16mismatch),23missing; active-role/native pin/net/START joins remain unqualified
