@@ -1,3 +1,4 @@
 - 2026-12-11 10:15 PST DONE [EXPORT-GATE] ot-push-main otpush-tolerant-swine-4097689 on tolerant-swine: rc=0 after 403 s, ended 10:15:13, log none, cmd: ot-push-main 
 - 2026-12-11 10:26 PST DONE [EXPORT-GATE] ot-push-main otpush-tolerant-swine-722672 on tolerant-swine: rc=0 after 494 s, ended 10:26:49, log /tmp/eg_push2.log, cmd: ot-push-main 
 - 2026-12-11 13:41 PST DONE [EXPORT-GATE] ot-push-main otpush-tolerant-swine-3119079 on tolerant-swine: rc=0 after 396 s, ended 13:41:02, log /tmp/eg_push3.log, cmd: ot-push-main 
+- 2026-12-11 13:50 PST DONE [EXPORT-GATE] ot-push-main otpush-tolerant-swine-3429820 on tolerant-swine: rc=0 after 374 s, ended 13:50:57, log /tmp/eg_push4.log, cmd: ot-push-main 
