@@ -1,0 +1,62 @@
+# HEAD-ROSTER table [lane HEAD-ROSTER, brief B4], posted 2026-12-11 PST.
+# Sources (all EXTRACTED unless marked): lanes/STAGE1-TALLY.tsv (# 2026-12-11 07:44 run), lanes/DIE-KEEPOUT-EXTRA.tsv,
+# lanes/posts/DIE-ASSEMBLY.md (12-10 14:00 SWAP TABLE; 12-11 01:11/01:13/01:51 PST FROZEN-ROSTER/T4 entries),
+# lanes/posts/HEAD-FIX.md (R43-52 reconciliation, SCREENS 5, mesh_e pin lines), lanes/R43-TRIAGE-1211.tsv (R43-48,49,52,C11),
+# lanes/R45-TRIAGE-1211.tsv (T45-19,25,26), lanes/COORD-REVIEW-QUEUE.md (R44-28..33),
+# lanes/evidence/HEAD-FIX/serdes_spot_identity_7853.tsv, lanes/evidence/DIE-ASSEMBLY/serdes_7853_spot_join.tsv.
+#
+# SCHEMA NOTE (finding, not just formatting): STAGE1-TALLY.tsv has a "record"/"signed_record" column that is NOT a
+# signed-vs-roster pair. It is a pre-odb_sha256 legacy identifier (proved by the ot_s81hd_he_epc row's own text:
+# "the record predates odb_sha256"); for every type it was checked against it differs from BOTH the pre-swap and the
+# post-swap odb_sha256 by more than a coincidence, so it is not usable for this comparison. This table instead uses:
+#   signed_db_sha(pre-T3/T4)  = the db named "roster db" in DIE-ASSEMBLY's 2026-12-10 14:00 SWAP TABLE (i.e. what was
+#                               signed/counted before the T3/T4 repair-swap round started).
+#   roster_db_sha(frozen T4)  = the db in the FROZEN roster, DIE-ASSEMBLY sha f0c313c526e1 (2026-12-11 01:13 PST),
+#                               cross-checked against STAGE1-TALLY's odb_sha256 column (match confirmed on every row
+#                               checked below).
+# 27 HEAD "type" rows total (STAGE1-TALLY); hd_lep0N is a STAND-IN (no real roster db), hd_tile and hd_lep0N/hd_lep0N_w
+# have signed=no. 8 of 27 differ between the two sha columns (the T3+T4 swap set); 19 are unchanged.
+#
+type	signed_db_sha_pre_T3T4	roster_db_sha_frozen_T4	same	strict_spot_hits	fresh_drc_real	label
+hd_ctl	f0936b698c2c	f0936b698c2c	YES	123/856 (OLD-ARM occupied measure; not the signal-wire census, not directly comparable)	not documented (drc_router field stale at 0.0, pre-dates 12-11 fresh checks)	EXTRACTED
+hd_ctl_e	a350408a6122	a350408a6122	YES	6/12	not documented	EXTRACTED
+hd_ctl_n	98ab6a16c03c	98ab6a16c03c	YES	42/231	not documented	EXTRACTED
+hd_host_e	3bc2808210f1	3bc2808210f1	YES	NOT RECORDED anywhere in STAGE1-TALLY or DIE-KEEPOUT-EXTRA (field is blank, only "die keepout violated" noted); brief's example "hd_host_e 117/127" does NOT match any file read -- flagged below	not documented	EXTRACTED (gap)
+hd_host_n	e028b95da2a8	e028b95da2a8	YES	17/68	not documented	EXTRACTED
+hd_host_w	46480bbe8415	46480bbe8415	YES	180/1308 (die-bound census); brief's example "hd_host_w 180/231" -- the 180 matches but 231 is hd_ctl_n's denominator, not hd_host_w's -- flagged below	not documented	EXTRACTED
+hd_lep0N	NONE (STAND-IN; not a real signed db; real block 5248e8b4ce5d not adopted; v8h attempt FAILED 2026-12-11 01:04)	STAND-IN placeholder in roster	N/A	210 different-net markers, cross-check vs PLACE-HEAD/HEAD-FIX still pending (COORD 12-09)	DRC fixing in progress (HEAD-FIX), not clean	EXTRACTED
+hd_lep0N_w	signed=no (R43-48: TT -58.49 ps, hold -128.98 ps on 1,882 ends -- FAILS timing, not actually signed despite basis=EVIDENCE)	b51199abd078	N/A (unsigned type; roster carries a failing db)	232/1676	not documented	EXTRACTED
+hd_mesh	fc0e0d70a653	fc0e0d70a653	YES	641/2032 (OLD-ARM occupied measure)	not documented	EXTRACTED
+hd_mesh_e	c3b3ab0ed531	19b42862ae4e (ECO)	NO (swapped, in final 8)	orig db 10/10; new (roster) db 1/55 (54 of 55 clean, 1 re-sited)	0 real (5 class-A markers, fresh drc_truth 2026-12-11) -- CLEAN	EXTRACTED
+hd_serdes	a41b4bf960df	7853e16df296	NO (swapped, in final 8; owner-accepted PG repair)	strict 808/1,321: 360 STRAP-ONLY (owner-relaxed 12-09), 153 NONE (no net at all), 808 real FAIL (all signal wire M3, 0 cell -- serdes_spot_identity_7853.tsv); legalizer (DIE-ASSEMBLY, pin-aware bay map) says all 1,321 CLEAR / 0 not-free	4 REAL markers (fresh drc_truth 2026-12-11, SIGN-HQ-DRC) -- NOT clean; repair job (AUTO-CLOSE2 rip-only reroute) no verdict yet	EXTRACTED
+hd_spn	e8ef5854caad	1bd3fd857837	NO (swapped late, added at T4)	strict (SIGN-QC-HEAD headbaykit3 bay-kit census) 414/436 (430/436 occupied, 16 of those strap-only with a clear via path); die-bound census also reports 414, denominator 2290 (same numerator, larger universe)	not labeled "fresh drc_truth 12-11"; counted "signed with a mark, not a hold" per COORD ruling 12-09	EXTRACTED
+hd_spn_end	97f5279c0184	97f5279c0184	YES (candidate rejected, NOT in final 8)	158/890 (current/orig db). FLAG: the candidate that was tested (16cc10a1d0a8 / closed db 22d9b12305f6) was WORSE -- 34 spot fails vs 20 on an earlier list, plus 4 real DRC candidates (R43-C11) -- correctly excluded from T3/T4	orig db: not documented; rejected candidate: 4 real	EXTRACTED
+hd_spn_eshim_rx	37a20c4fb6ab	cce5171cc52d	NO (swapped, in final 8)	orig db 6/9; new (roster) db 0 re-sites needed	not documented for new db	EXTRACTED
+hd_spn_eshim_tx	e430faed255b	e430faed255b	YES	10/11	not documented	EXTRACTED
+hd_spn_wshim_rx	a5ea4f0eb40c	2876fb6bb389	NO (swapped, in final 8; SWAP-READY #1)	orig db 10/10 (OLD-ARM); new (roster) db: strict 0/199 CLEAN, legalizer 37 of 37 re-sited (reach PASS)	signed TT +179.44 ps, hold 0, classifier real 0 -- CLEAN (not explicitly labeled "drc_truth 12-11" but reported clean at swap)	EXTRACTED
+hd_spn_wshim_tx	6123686adf0f	6123686adf0f	YES	7/13	not documented	EXTRACTED
+hd_st_k5	db22e890b443	db22e890b443	YES	35/90	not documented	EXTRACTED
+hd_st_m	39faa3b05fd7	3a540500bed0	NO (swapped, in final 8)	orig db 16/18; new (roster) db re-sited list 11f8060dd709: 0 wire, 0 cell, 93 strap-only (clean of real hits)	signed TT +139.23 ps, hold 0, "DRC 0 by bound receipt" -- reported clean but receipt not independently fresh-confirmed per the source text	EXTRACTED
+hd_st_n3_transit	1835e54c14a4	1835e54c14a4	YES	14/25	not documented	EXTRACTED
+hd_st_n3_turn	ec0e39f336ca	ec0e39f336ca	YES	42/160 (OLD-ARM occupied measure)	not documented	EXTRACTED
+hd_st_n4	112bac378925	112bac378925	YES	49/93	not documented	EXTRACTED
+hd_st_str	1ca61e990b40	1ca61e990b40	YES	47/37 -- DATA ERROR in the source (hits exceed spots checked); flagged below, not a swap issue	not documented	EXTRACTED (data-integrity flag)
+hd_st_turn	03e3f5731316	03e3f5731316	YES	240/624; also "die keepout violated" noted separately	not documented	EXTRACTED
+hd_tile	NONE (signed=no; never signed)	af7d64cb7bea (placeholder; KNOWN CONFLICT -- block metal on ~1,100 of 3,729 reserved die clock spots per DIE-ASSEMBLY map check: "record FAILS until HEAD-FIX's corrected check passes")	N/A (unsigned type sits on the roster with a failing record)	roster db: ~1,100/3,729 (block-metal conflict, not the signal-wire census); best untaken candidates d6badc81788f (router DRC 0, 2 spot hits) and 50cde4f3dbd0 (router DRC 1, 1 spot hit)	both candidates carry 4 REAL classifier markers (different locations each) -- neither is clean, neither adopted	EXTRACTED
+hd_turn_a	d1ad218386	1e604561ba5b	NO (swapped, in final 8)	orig db 74/416; new (roster) db 0 re-sites needed, classifier real 1 (documented mark)	not labeled "fresh drc_truth 12-11"	EXTRACTED
+hd_turn_b	4acee67e5567	5aa3c8cabf9c	NO (swapped, in final 8)	orig db 9/20; new (roster) db 0 re-sites needed	not labeled "fresh drc_truth 12-11"	EXTRACTED
+#
+# SUMMARY: 8/27 types differ between signed(pre-T3/T4) and roster(frozen T4) sha: hd_mesh_e, hd_serdes, hd_spn,
+# hd_spn_eshim_rx, hd_spn_wshim_rx, hd_st_m, hd_turn_a, hd_turn_b. 19/27 unchanged. hd_lep0N (stand-in) and hd_tile
+# (signed=no, roster db has a known block-metal conflict) and hd_lep0N_w (signed=no, fails timing) are the three
+# types where "signed" vs "roster" is not even a well-formed comparison -- flagged as their own category, not folded
+# into the same/NO count.
+#
+# STRICT-SPOT COUNT (ESTIMATE, not the brief's "12"): counting types whose CURRENT roster db still carries one or
+# more nonzero strict-spot (signal-wire-or-cell) hits per the files read here: hd_ctl_e, hd_ctl_n, hd_host_n,
+# hd_host_w, hd_lep0N_w, hd_mesh_e(1), hd_serdes(808), hd_spn(414), hd_spn_eshim_tx, hd_spn_wshim_tx, hd_st_k5,
+# hd_st_n3_transit, hd_st_n4, hd_st_str, hd_st_turn = 15 types with open hits (hd_ctl/hd_mesh/hd_st_n3_turn use the
+# different OLD-ARM "occupied" measure, not counted in this 15). The brief's examples (hd_spn 414/436 EXTRACTED and
+# matches; hd_host_w 180/231 and hd_host_e 117/127 do NOT match any file -- see rows above) and T45-26's "12 roster
+# types" (source: Fable reviews F44-33/F45-34, status NOT STARTED/unverified) do not reconcile with what these files
+# show today; reported as a discrepancy, not silently corrected.

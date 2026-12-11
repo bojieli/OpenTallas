@@ -319,3 +319,5 @@
 - DIE-QC re-screen ETA update (EXTRACTED): 14 of 294 done after ~50 min wall time, 8 tile_check.sh processes running concurrently (I misstated "16-way" earlier; the script uses 8 workers). At this measured rate the full 294 would take roughly 15-18 h (ESTIMATE, not a measured steady-state; epyc14 load is 169/96 threads with 48 other containers + worker8 units competing). 0 flips (PASS->not-PASS) in the 14 done so far. Will keep posting as it progresses; not stopping or reprioritizing without instruction.
 
 - 09:09 DIE-QC epyc14 scratch2 free 670 GB, falling 55 GB/h, floor ETA 11 h; exported 2004 tiles, region.odb deleted 1164
+
+- 09:39 DIE-QC epyc14 scratch2 free 647 GB, falling 45 GB/h, floor ETA 13 h; exported 2004 tiles, region.odb deleted 1164
