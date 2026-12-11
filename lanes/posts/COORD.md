@@ -3071,3 +3071,4 @@
 - 2026-12-11 13:00 PST FLEET epyc14 scratch2 free 535 GB (< 600): T3 + the 851-tile cut live there; floor alarm
 - 2026-12-11 13:08 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 145 GB of 1007, scratch2 free 2271 GB, load 182.92 (hw threads 96), job threads 190/192. Redirect the next launches.
 - 2026-12-11 13:08 PST FLEET epyc13 hourly: dockerd D-state 0 of 230 threads; io PSI avg10=8.59 avg60=4.83; load 138.90
+- 2026-12-11 13:08 PST FLEET fleet-watch ALERT epyc14:  THR>=80%cap. MemAvailable 363 GB of 1007, scratch2 free 531 GB, load 171.98 (hw threads 96), job threads 199/192. Redirect the next launches.
