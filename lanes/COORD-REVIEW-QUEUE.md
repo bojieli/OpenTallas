@@ -119706,3 +119706,5 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 12-10 20:28 PST ARM | wt22-1210 t22 | 23.76 | 24.14 (lane-macro min; u_u_lf0_u_vp_g_ln_10_u_l|u_u_lf0_u_vp_u_b1) | PASS | 3_2_place_iop.odb 3 ch |
+- 12-10 20:28 PST ARM | wt46-1210 t46 | 23.76 | 25.94 (lane-macro min; u_u_lf0_u_vn_u_a|u_u_lf0_u_vp_g_ln_2_u_l) | PASS | 3_2_place_iop.odb 11 ch |
