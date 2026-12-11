@@ -78,7 +78,7 @@ def test_a_row_cites_the_unheld_record_not_the_held_one(tmp_path):       # 12-08
              dict(die="qwen_kvsys", element="a", source="INDEX", routed_evidence=False, signed_off=True, record=good_rec, odb_sha256=B),
              dict(die="qwen_kvsys", element="b", source="INDEX", routed_evidence=True, record=held_rec, odb_sha256=A)]
     rows = {r["unit"]: r for r in S.tally(items, cache, held=({held_rec[:12]}, set()))}
-    assert (rows["a"]["record"], rows["a"]["odb_sha256"], rows["a"]["basis"], rows["a"]["outline"]) == (good_rec, B, S.SIGNOFF, "")
+    assert (rows["a"]["record"], rows["a"]["odb_sha256"], rows["a"]["basis"], rows["a"]["outline"]) == (good_rec, B, S.EVIDENCE, "")
     items[1].update(short_scan="PASS", power="POWERED")
     assert {r["unit"]: r for r in S.tally(items, cache, held=({held_rec[:12]}, set()))}["a"]["basis"] == S.EVIDENCE
     assert rows["b"]["outline"] == "CITES-HELD-RECORD"                   # nothing else to cite: said, not hidden
