@@ -302,3 +302,16 @@ Baseline 58,550 (corridor test); lift arms 44,634 / 44,285.
 - pvso_entry t1 = instance svc_5, origin (13,901.76, 4,311.36) um, R0, 1,123.2 x 2,877.12; partner svc_5_rs sits directly west at x 13,512.96.
 - Die (width x height, mm): A 33.02 x 25.98; B 33.13 x 25.98; C 33.34 x 25.98; D 33.02 x 26.19; E 33.02 x 26.59 (+0.61 mm). All fit inside 34 x 28. About 129 types are stretched beyond their own request in E (40 in 'keep' mode). Leaf-growth chain p adds to width, not height; E height about 26.6 mm either way.
 - Reading: E and D spend the height budget and keep the width at A's 33.02 mm; B and C spend width budget. Which arm wins depends on the GRT overflow numbers (pending).
+
+## PLACE-S81-SVC 2026-12-11 PVG arms: process state, one line per arm (MEASURED on epyc10, cpu.stat delta over 60 s)
+- PVG_A: pvso1-PVG_A.service, epyc10, container c2de7251e177, running (docker paused=false), newest log '[INFO GRT-0102] Start extra iteration 4/10', cpu +62 s / 60 s.
+- PVG_B: pvso1-PVG_B.service, epyc10, container 2007d1501ee6, running (paused=false), newest 'Start extra iteration 4/10', cpu +58 s.
+- PVG_C: pvso1-PVG_C.service, epyc10, container 4f519c3d8ce9, running (paused=false), newest 'Start extra iteration 5/10', cpu +62 s.
+- PVG_D: pvso1-PVG_D.service, epyc10, container 759c1690b2b3 (earlier a48dd814c280: a new container since my last read, i.e. a stage restart, cause not read), running (paused=false), newest '[WARNING EST-0026] message limit (1000) reached', cpu +60 s.
+- PVG_E: pvso1-PVG_E.service, epyc10, container 4fe1fc9df352, running (paused=false), newest '[WARNING EST-0026] message limit (1000) reached', cpu +60 s.
+- None is docker-paused (no freeze flag read), none paused by ot-fairshare or never_pause; each runs about 1 core (the GRT incremental stage is single-threaded), so memory is not what delays E. First overflow numbers: when iteration 10 is reached (A, B 4/10, C 5/10; D, E in the quiet part of the log).
+
+## PLACE-S81-SVC 2026-12-11 PVG_D container id: NOT a restart (EXTRACTED on epyc10)
+- PVG_D's main container a48dd814c280 (started 03:04:35 UTC, same time as E's 4fe1fc9df352 at 03:04:35) is still running, unchanged. The 'new' id 759c1690b2b3 (started 10:15 UTC, 3 min old at read time) is a second, short container named ap-render-dpkit-svc_hi_dsdv_svc_pvso_entry__t1-297-... running 'openroad -exit /rev/dump.tcl' = the kit's own layout-render hook dumping the database for the picture review, not the flow. My grep matched both because both mount the kit dir.
+- Journal: pvso1-PVG_D.service has one 'Started' line (03:03:52) and no restart; no earlyoom entry; the ot-run death ledger has no entry for it. Nothing restarted from scratch, no CPU-hours lost. The flow resumed from synth at launch (KW_RESUME_AUTO none: nothing past synth reusable) and has run floorplan, place (3_5 at 07:06), CTS (07:57) and GRT (from 07:57).
+- A, B, C, E main containers unchanged: A c2de7251e177 (02:04:32), B 2007d1501ee6 (02:04:33), C 4f519c3d8ce9 (02:04:34), E 4fe1fc9df352 (03:04:35).
