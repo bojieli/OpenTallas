@@ -1,0 +1,1 @@
+- 2026-12-10 19:24 PST DONE [HEAD-LEP0N] ot-run oth-ubuntu-1786610-1796955294 on civil-redfish: rc=0 after 4157 s, ended 03:24:05 env=wave+6, log /srv/opentallas-scratch2/claude/HEAD-LEP0N/v8c-padfix-1210/place.otrun.log, cmd: --mem 96 --threads 16 --dir /srv/opentallas-scratch2/claude/HEAD-LEP0N/v8c-padfix-1210/gen/hd_lep0N --hosts epyc10 --no-spill --priority die
