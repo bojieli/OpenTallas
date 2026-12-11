@@ -1861,7 +1861,19 @@ def _outside_margin(rect,outline,margin=17.28):
     return rect[0]<margin-1e-6 or rect[1]<margin-1e-6 or rect[2]>w-margin+1e-6 or rect[3]>h-margin+1e-6
 
 
-def repair_offmargin_bands(plan,sidecar,types):
+NEED_RATIO=0.8074   # placer ring need / area_reserve_um2, one logged failure (v3e ctl_req_t 576.4 / 713.94): ESTIMATE
+
+
+def _placeable_um2(b,outline,core=4.32):
+    w,h=outline;tot=0.0
+    for r in b.get("rects_um") or [b["rect_um"]]:
+        tot+=max(0.0,min(r[2],w-core)-max(r[0],core))*max(0.0,min(r[3],h-core)-max(r[1],core))
+    return tot
+
+
+def repair_offmargin_bands(plan,sidecar,types,starved_only=False,margin_factor=1.0):
+    """starved_only: repair only off-margin bands whose placeable area (rects clipped to the core) is below
+    margin_factor x NEED_RATIO x area_reserve_um2; clean off-margin bands stay untouched (default: all off-margin)."""
     global BAND_RESERVE,BAND_SPREAD,BAND_RING
     geoms=sidecar["collector"]["types"];out=copy.deepcopy(plan);report=[]
     saved=(BAND_RESERVE,BAND_SPREAD,BAND_RING)
@@ -1874,7 +1886,8 @@ def repair_offmargin_bands(plan,sidecar,types):
             resets=_reset_sites_for_type(out,tn,geoms[tn].get("tree"),t["clock"]["landing_contract"].get("base_type"))
             tt=copy.deepcopy(t);tt["_cland_geom"]=copy.deepcopy(geoms[tn]["bus_geometry"])
             bad=[k for k,b in sorted(bands.items()) if not k.startswith("monitor_") and b.get("rect_um")
-                 and _outside_margin(b["rect_um"],t["outline_um"])]
+                 and _outside_margin(b["rect_um"],t["outline_um"])
+                 and (not starved_only or _placeable_um2(b,t["outline_um"])+1e-6<margin_factor*NEED_RATIO*b.get("area_reserve_um2",0))]
             for bus in bad:
                 b=bands[bus]
                 used=[list(o["rect_um"]) for k,o in bands.items() if k not in bad and o.get("rect_um")]
