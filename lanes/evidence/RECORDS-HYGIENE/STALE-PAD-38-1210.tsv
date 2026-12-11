@@ -37,3 +37,4 @@ QC	cbn_q00__cl622f65d2	cbn_q00	no	pad-hook count vs clock-pin count of its own k
 QC	cbn_q00__cld7bf7197	cbn_q00	yes	pad-hook count vs clock-pin count of its own kit/db (STACK-TOOLS tool)
 QC	cbn_q00__cldbcda913	cbn_q00	no	pad-hook count vs clock-pin count of its own kit/db (STACK-TOOLS tool)
 KV	kv3_hg_v1p2	kv3_hg_v1p2	no	pad-hook count vs clock-pin count of its own kit/db (STACK-TOOLS tool)
+# 12-10 STACK-TOOLS unit38_pad_check: cleared 28 (28 NO-STACK13-PADS in the kit dir found, many are COL-CREDIT/cfg7/roll copies not the build kit, plus cbn_q00__cld7bf7197 built 12-04 before stack13), confirmed 6 (unsigned), mark stays on 4 (kit not found)
