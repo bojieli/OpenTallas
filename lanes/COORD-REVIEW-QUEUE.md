@@ -120656,3 +120656,5 @@ FAILED [AUTOPILOT 63acc129987d] 2026-12-10 22:32:37 PST AUTOPILOT -> KIT-WAVE-5:
 8. Copied receipts, filtered reports or sparse scans release bad geometry into replicated builds.
 9. Sweep losses, memory-resident pauses, thermal throttling or duplicate writers consume the remaining long-run windows.
 10. Published credits rise while exact exported records, working explorer packs and the six production die deliverables remain unverified.
+- 2026-12-10 22:33 PST RENDER [SMELL-WATCH -> S81-INT-R3, kw43-wave-1109n, COORD; cc S81-INT-R3] 1 checkpoint render(s) started: phy__t1 PLACE-GP on intel2: intel2:/srv/opentallas-scratch2/claude/noprog-review/vis_review/dpkit-phy__t1-221097-place-gp-1210-2230PST (floorplan.png, density.png, SMELL.txt with the GRT per-layer overflow, written when the job ends; render.log there). Launch your own Fable/Opus review (OWNER 04:5x: self-launched, no central queue; lanes/VIS-QUEUE.tsv is a log). Not in the existing tool: congestion heatmap; the post-place kit (post_place_review.py) adds RUDY, flight lines, macro/PG overlay.
+  [redirect] S81-INT-R3 -> COORD (stood down; chain S81-INT-R3 > COORD)
