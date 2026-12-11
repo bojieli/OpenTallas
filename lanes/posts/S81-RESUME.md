@@ -120,3 +120,12 @@ earlyoom kills 12-10 13:51 - 12-11 05:25: I have no unit list (FLEET list not fo
 
 ## 12-11 PAUSED five superseded svc_lo kits (COORD decision), docker pause by exact container after reading mounts/labels
 svc_lo rs t2 oth-ubuntu-3992345-1796970156 epyc9 dpkit-...t2-3993615; rs t3 oth-ubuntu-2027875-1796970022 intel2 dpkit-...t3-2033640; rs t5 oth-ubuntu-3067583-1796969825 epyc13 dpkit-...t5-3067957 (items/.../attempt_3); rs t6 oth-ubuntu-2011869-1796970018 intel2 dpkit-...t6-2026083; rs_w t1 oth-ubuntu-1317337-1796969719 intel2 dpkit-...rs_w__t1-1338957. All Paused (docker ps). PLACE-S81-SVC: not its arms. Source: kit-wave scheduler on hub (kit_wave.py run-item, ~/coord/autopilot/OWNERS.tsv rows NEEDS-KIT KIT-WAVE-1); FLEET and STACK-TOOLS told to exclude superseded rows. Unpause: docker unpause <container> on that host.
+
+## 12-11 ~09:00 UTC KIT-WAVE-owned rows (GAP-UNITS 12-11 01:20): unit | stage | class | next action / owner
+| col_h9_r0_p2 pv291547b4 | place | swept dir | COL-CREDIT rebuild list |
+| dsdv c1x t6 t7 t8 | place, terminated | retired plan-RTL arm | none; S81-DSDV NARROW rebuild |
+| dsdv kv512_C t1, lepe_nh_mus_C t1 | cts | retired | same |
+| dsdv iq_C t1 armB (S81-DSDV-REVIVE, intel3) | place done (3_place.odb 12-11 08:38) | normal end of a place-only run, no FAIL, no process: not dead | owner S81-DSDV-REVIVE decides CTS; not resumed by me |
+| svc_hi rs t3 T3_TAP (epyc8) | cts (4_cts.odb) | GRT overflow abort 40,559, box (0,860)-(43,903) | PLACE-S81-SVC lever |
+| svc_lo rs t1 (epyc13 attempt_4) | floorplan, fails in global_place | OT_CLAND no legal site in reserved band u_cland_vid_i0 ring rp[5] (plan defect) | PLACE-S81-SVC plan change |
+DEAD-AFTER-SYNTH 5: c1x t1 t3 t5, c3x t1 = retired dsdv (RECORDS-HYGIENE told); svc_lo rs t4 is S81-SVC (GRT 48,144), stays open.

@@ -1,0 +1,5 @@
+# date	signed_by_new_run_or_database	signed_by_lift_or_swap	signed_other (from COUNT-CHANGES.tsv; EXTRACTED; rows lost before 12-11 00:00 are not included)
+2026-12-08	10	2	2
+2026-12-09	1	4	1
+2026-12-10	1	9	1
+2026-12-11	0	4	0

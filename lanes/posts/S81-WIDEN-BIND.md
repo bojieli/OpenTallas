@@ -470,3 +470,17 @@ ot_s81sl_leaf__t35. t22 t46 t4 have no in-outline row and are not built by me.
   t60 FIRST: detail route (st60-court-vem39-drt-1210, ot-run pid 147047) ended DRT violations 0 (iteration 3,803 -> ... -> Completing 100 pct with 0 violations; E from 5_2_route.tmp.log); 5_route.odb 09:17:08, 6_final.odb 09:18:54, stage1 export still writing (6_final.def.1 09:19:17). Not yet: stage1/signoff, die-bay read-back (kit built with NO halo / NO window-fill, marked no die-bay pre-check; expect FAIL class no-die-bay-readback), fresh check_drc.
   router-DRC>0: t16 counted db 13f74247aa00 = 793 fresh check_drc markers (eco_reroute NOT-MY-CLASS, unit oth-ubuntu-2521137-1796883674); fix running = rebuild st16-bay5 detail route unit oth-ubuntu-2342730-1796922464 (new db, fresh check_drc due). t5 kv_leaf (683) and t25__cl55642d17 (594): none running; next action = detail-route rerun with spacing fix on a fresh kit, owner now me. 
   no-die-bay-readback: running fixes = t16 (bay5 route above), t44 (st44-bay2, bind oth-ubuntu-2341674-1796922462, placed window check 3 failing), t5 (st5-t2r, chain, halo 4.0 bays 326), t29 (st29-t2, bind PASS). None running for t10 t13 t17 t24__cl81374cd8 t27 t28 t31 t34 t35 t60 t65 t68 t71: next action = rebuild with halo 4.0 + window-fill after the t16 example passes its read-back (note: only t16 passes at 2 windows PG-blocked, pending owner decision).
+
+- 2026-12-11 [S81-WIDEN-BIND successor -> COORD] 12 HALO PAIRS STATIC CHECKS (b2/pairs/<t>, plan seat check + leaf_resite check vs chanJ; E; no kit seat gate re-run). Example = t13 (smallest area 1.770 mm2 tied with t27/t34/t35, but those fail the bank check; t13 PASS, no known channel problem; EST). Launched on epyc7 (epyc9 28 GB free, epyc7 105 GB avail: neither >120 GB; admission is memory-only): chain st13-bay, bind unit oth-ubuntu-2734599-1796981748 admitted after 1 s; halo setter runs before PDN, I report the halo line and window check.
+t10 | seat PASS | resite FAIL: oft banks off their station (['g_u_lf4_u | [1512.0, 1226.88] 1.855 mm2 halo 4.0 
+t13 | seat PASS | resite PASS | [1442.88, 1226.88] 1.77 mm2 halo 4.0 
+t17 | seat PASS | resite PASS | [1442.88, 1503.36] 2.169 mm2 halo 4.0 
+t24__cl81374cd8 | seat PASS | resite FAIL: k_stale: 5 soft banks off their station  | [1546.56, 1226.88] 1.897 mm2 halo 4.0 
+t27 | seat PASS | resite FAIL: soft banks off their station (['g_u_lf0_ | [1442.88, 1226.88] 1.77 mm2 halo 4.0 
+t28 | seat PASS | resite PASS | [1598.4, 1278.72] 2.044 mm2 halo 4.0 
+t31 | seat PASS | resite FAIL: oft banks off their station (['g_u_vp_g_ | [1442.88, 1356.48] 1.957 mm2 halo 4.0 
+t34 | seat PASS | resite FAIL: oft banks off their station (['g_u_vp_g_ | [1442.88, 1226.88] 1.77 mm2 halo 4.0 
+t35 | seat PASS | resite FAIL: soft banks off their station (['g_u_vp_g | [1442.88, 1226.88] 1.77 mm2 halo 4.0 
+t65 | seat PASS | resite FAIL: oft banks off their station (['g_u_vp_g_ | [1494.72, 1356.48] 2.028 mm2 halo 4.0 
+t68 | seat PASS | resite PASS | [1494.72, 1226.88] 1.834 mm2 halo 4.0 
+t71 | seat PASS | resite FAIL: oft banks off their station (['g_u_lf0_u | [1494.72, 1226.88] 1.834 mm2 halo 4.0 

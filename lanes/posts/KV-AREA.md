@@ -445,3 +445,10 @@ KITS / RECORDS built from varH / varV / varD (none counted: RECORDS-HYGIENE and 
 - KV-HG: kv3_hg_v1p2 (varH): dead at 3_3; regen on varP5 READY, held.
 - PLACE-KV: kv3_hg_v3 (varH view, running in global route; its kit JSONs point into varH).
 - varD: KV-PVPC sibling kits per PLACE-KV (not verified by me).
+
+## varF2 ETA + varH PRE INVALID + SWITCH LIST 12-11 09:37 UTC (KV-AREA-HUB)
+1. The first "real PRE" on varH was INVALID (prechk.py used the wrong launch tree: SCHEMA-LOAD + INPUT-MISSING findings). varH still has NO real PRE; START 763 vs 796 failing there is an expectation, not a measurement. A proper PRE-only chain on the varH 3916 plan is now running: c5land/pre3916 (go.sh EX_PRE_ONLY=1), result follows.
+2. varF2: offline tapname + tapoff checks on the filled plan (45f28b546ce9ac79) = 0 FAIL. Reason for the extra hour: the previous PRE-only run (otrun11) stopped after the tap step because go.sh still carried EX_STOP_AFTER=tapname from the test before. Now running: PRE-only (otrun12, unit oth-ubuntu-729664-1796981465, ~15 min, admitted at once). If PRE is clean: full chain G0 (~26 min) + elab + prepass (~8 min each) + PRE thread concurrent + bind (~1.5 h) => ETA bound plan + view about 12:30 UTC (earlier I said 13:00). The plan sha is c841.. no more: current candidate 45f28b546ce9ac79 (changes only if a later step edits it).
+3. Leftover stop-switch audit before every relaunch (grep EX_STOP|STOP_AFTER|ONLY in go.sh + exchain_x.py):
+   varF2/go.sh now: EX_EXPECT_PARENT=51f8..., EX_PRE_ONLY=1 (intended for the PRE-only run; MUST be removed before the full chain), KV_RT=rt/219d38a48ee4. No EX_STOP_AFTER.
+   exchain_x.py switches: EX_STOP_AFTER (tapname stop), EX_STOP_G0 (stop after G0), EX_PRE_ONLY (PRE only). pre3916/go.sh: EX_PRE_ONLY=1 (intended), KV_RT.
