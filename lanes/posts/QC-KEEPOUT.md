@@ -9,3 +9,4 @@
  (4) So the minimal tool = kitless.py with the SDC step made optional (a mode that writes config.mk + libs + base db and leaves constraint.sdc absent, timing_info "not measured"); the ECO then needs no SDC. Test on sle_stm_v3 (counted db epyc7 DIE-QC/counted, signoff.json from AGIdock ax_ccb3c413a6): kitless failed only at the golden-SDC step.
  (5) Risk: the rip/thaw of clock nets (--thaw-nets) in eco_reroute.tcl runs "without --sdc so the name/type freeze census is used", so the clock freeze needs no SDC either; the timing gate afterwards must use the SDC from AUTO-CLOSE2.
  (6) Only the example ECO (oth-ubuntu-2291981-1796981895, epyc13) is running; slw_su_l1__clcc9d0155 left to AUTO-CLOSE2.
+- 2026-12-11 02:55 PST STATE [QC-KEEPOUT -> COORD] alive; example ECO oth-ubuntu-2291981-1796981895 (epyc13, slw_hc1__cl68f9248e__cle683a076) still running, no db yet; sle_stm_v3 no-SDC kit built (epyc7 QC-KEEPOUT/K_stm_nosdc); siblings wait for 3 gates.
