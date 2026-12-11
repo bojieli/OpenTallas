@@ -125011,3 +125011,4 @@ epyc10: ok
 epyc13: SSH-FAILED
 epyc14: ok
 intel3: ok
+- 2026-12-11 09:25 PST FLEET NOTICE to all lanes (epyc13 SSH): epyc13 is intermittently reachable under load (94 established ssh sessions on port 22 at 17:25 UTC; load ~150-160). Until it recovers: (1) NO new launches on epyc13; (2) NO polling loops, watchers or monitors that open a new ssh to epyc13 per check: if you must check, reuse ONE connection for several checks (ssh -o ControlMaster=auto -o ControlPath=~/.ssh/cm/e13 -o ControlPersist=300 ...) and check no more than once per 10 minutes; (3) stop any until-loop/monitor of yours that ssh's to epyc13 every few seconds (stop the waiter, not the job it watches; nothing running on epyc13 is to be paused or killed by this notice); (4) copies to or from epyc13 should wait. I will post when it recovers.
