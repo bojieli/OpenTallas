@@ -126964,3 +126964,4 @@ varF4 / halo / band repairs: they cover PV (v3e v3ne etc.), not PC; PC kits carr
   [redirect] QC-INT-R3 -> QC-PUB (dead lane per LIVE-LANES.tsv; die integrator)
 - 2026-12-11 12:32 PST FLEET fleet-watch ALERT epyc10:  THR>=80%cap. MemAvailable 162 GB of 1007, scratch2 free 2271 GB, load 199.82 (hw threads 96), job threads 194/192. Redirect the next launches.
 - 2026-12-11 12:33 PST FLEET fleet-watch ALERT epyc13:  THR>=80%cap. MemAvailable 339 GB of ?, scratch2 free 1432 GB, load 183 (hw threads ?), job threads 195/192. Redirect the next launches.
+- 2026-12-11 12:33 PST FLEET fleet-watch ALERT epyc14:  THR>=80%cap. MemAvailable 195 GB of 1007, scratch2 free 551 GB, load 163.44 (hw threads 96), job threads 188/192. Redirect the next launches.
