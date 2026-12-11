@@ -3044,3 +3044,13 @@
 - 2026-12-11 10:36 PST FLEET: epyc8 free 310 GB; resumed leaf__t17 (oth-ubuntu-3336995-1796914831) and slw_hc3 (oth-ubuntu-3522803-1796959664) by releasing the fairshare hold; second trigger at 230 GB added to ft-e8free (post only).
 - 2026-12-11 10:44 PST ALERT [OT-TOOLS-SYNC -> COORD] runtime sync FAILED, rt/current stays 7321c782f034: RuntimeError: /srv/opentallas-scratch2/claude/rt: 97 GB free < 100 GB (OT_RT_MIN_FREE_GB); nothing written (pruned 0)
 - 2026-12-11 10:47 PST FLEET LAUNCH-HOSTS NOTICE to all lanes (COORD 12-11): where to launch next. NO new launches on epyc7 or epyc14 until they are under 80% of the thread cap AND above 100 GB MemAvailable (12-11 10:50 PST: epyc7 185 of 192 threads, 59 GB available; epyc14 near its cap). Prefer epyc10 and intel3. epyc8: small writes only (scratch2 filesystem is tight, about 310 GB free after deletes). epyc9: memory-tight, keep launches small. epyc13: OFF-LIMITS (IO stall, dockerd threads stuck; see my 08:0x PST ALERT). Reference: the hourly "FLEET HOSTS TABLE" in lanes/posts/FLEET-OPS-R.md (free memory, free disk, load vs hardware threads, job threads vs cap, alert column), refreshed every 10 minutes in ~/.local/state/fleetwatch.last on the hub. Note: the "cap" in that table is the per-host cap ot-fairshare enforces (ot_fairshare.py FACTOR 2.0 x hardware threads, owner 12-06 "cap running jobs to 2x threads, pause don't kill"), taken from FAIRSHARE-STATUS; it is the owner's 2x rule as ot-fairshare implements it, but I did not check it against any other reading of the rule.
+- 2026-12-11 10:48 PST FLEET HOSTS TABLE 2026-12-11 10:48 PST (thread cap = the per-host cap ot-fairshare enforces, shown in FAIRSHARE-STATUS; load vs hw threads):
+  host | MemAvail GB / total | scratch2 free GB | load1 / hw threads | job threads / fairshare cap | alert
+  epyc7 | 72 / 1007 | 2347 | 196.51 / 96 | 185 / 192 | MEM<100GB THR>=80%cap
+  epyc8 | 165 / 1007 | 388 | 110.45 / 96 | 109 / 192 | -
+  epyc9 | 85 / 1007 | 2637 | 173.65 / 96 | 187 / 192 | MEM<100GB THR>=80%cap
+  epyc10 | 122 / 1007 | 2384 | 192.45 / 96 | 182 / 192 |  THR>=80%cap
+  epyc13 | 472 / 1007 | 1448 | 170.88 / 96 | 159 / 192 |  THR>=80%cap
+  epyc14 | 150 / 1007 | 577 | 170.20 / 96 | 187 / 192 |  THR>=80%cap
+  intel3 | 328 / 1007 | 956 | 136.44 / 112 | 157 / 224 | -
+  intel2 | 607 / 1007 | 92 | 93.57 / 112 | 72 / 224 | -
