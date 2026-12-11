@@ -2654,3 +2654,4 @@
 - 2026-12-11 01:00 PST FLEET ALERT hub scratch2 free 311 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 01:00 PST FLEET epyc8 disk 01:00 PST: 96% used, 330 GB free
 - 2026-12-11 01:00 PST FLEET epyc14 MemAvailable 95 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
+- 2026-12-11 01:01 PST FLEET ALERT hub scratch2 free 311 GB < 400 GB during the 13-database relay: stop the relay by exact pid
