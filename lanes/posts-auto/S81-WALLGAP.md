@@ -1,0 +1,1 @@
+- 2026-12-11 14:19 PST DONE [S81-WALLGAP] ot-run oth-ubuntu-3288495-1797025881 on civil-redfish: rc=0 after 1664 s, ended 22:19:00, log /srv/opentallas-scratch2/claude/S81-WALLGAP/m33a/bind.log, cmd: --mem 64 --threads 8 --hosts epyc10 --dir /srv/opentallas-scratch2/claude/S81-WALLGAP/m33a -- bash /srv/opentallas-scratch2/claude/S81-WALLG
