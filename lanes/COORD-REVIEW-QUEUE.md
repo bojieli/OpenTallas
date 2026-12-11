@@ -122190,3 +122190,14 @@ epyc10: ok
 epyc13: ok
 epyc14: ok
 intel3: ok
+- 2026-12-11 PST BLOCKED step 1 [QC-KEEPOUT -> COORD, DIE-QC] EXTRACTED: example unit chosen = sle_stm_v3 (fewest hits: 1 clk + 3 pg counts, 23 census rows; QC counted signed record 829b145d5c1e / ccb3c413a6bd). Counted db EXISTS: epyc7:/srv/opentallas-scratch2/claude/DIE-QC/counted/sle_stm_v3/6_final.odb (1.62 GB). BLOCKERS: (1) no kit dir (--kit for eco_reroute) found for sle_stm_v3 on epyc7/8/9/10/13 (original kit paths were epyc2/QC-OPEN-SU, terminated); (2) the census tables carry no db path (QC-CL622B does not know; earlier lane a93cf425759e00e1e wrote them), so I cannot yet confirm the census was run on the epyc7 counted db. No fix launched. Tools: eco_reroute.py present on rt/current of epyc7/8/9/10/13; clock_free_bays/clock_bay_legal only in non-main clones (/home/ubuntu/wt/KIT-WAVE-LAUNCH-RATE/tools/die_plan on hub), not in rt/current. Memory ESTIMATE: eco needs 72 GB cap (36 OOMs on 2 GB db); epyc13 571 GB avail is the only fit. NEXT: re-run census.py on the epyc7 counted db (read-only, epyc13) to confirm hits; ask DIE-QC for a kit (or regenerate from plan). Need from COORD: kit path owner for sle_stm_v3.
+## PRE PROVENANCE CORRECTION + START-SETTLE OBLIGATION 12-11 (KV-AREA-HUB)
+Real PRE (pre.json plan_sha256 == the chain's own plan sha): varQ (8090be8d..), varZ (8090be8d..), varP5 (51f87052..), varP6 (51f87052..), hubV1d (3032328550..), pvwestA4 (0039f88d..), pvwestB3 (9eeffacd..), pv3ch (1ecc826f..).
+SEEDED, NOT REAL (pre.json stamp 297b6440fe69, tree = e17 chain, but the chain's plan is 3916d45f3c23a7e1): varH, varD, varV. varD/varV were moved by FLEET to intel3 /srv/opentallas-scratch2/claude/epyc8-moved-1210/KV-AREA/hgiland/c5land/{varD,varV}; I read their pre.json there: same seeded e17 stamp. My earlier listing of varH as a real PRE was wrong.
+A REAL PRE on the 3916 plan (varH view, plan sha 3916d45f3c23a7e1) is running: c5land/prechk3916/prechk_varH.log, result in KV-AREA.md when done (START-SETTLE 763 vs 796 expected to fail; any other finding = new).
+CORRECTION to my 09:25 kit table: varQ and varZ are the 8090 lineage (max release 414): their real PRE passed START-SETTLE 763 >= 763, so kv3_hub_Wi_q (varQ) and kv3_hub_Wo (varZ) carry the CORRECT START for their plan; the 763 obligation applies only to the 3916 lineage: varD, varV, varH.
+KITS / RECORDS built from varH / varV / varD (none counted: RECORDS-HYGIENE and KV-PVPC/KV-HG say no stage-1 record) -> need the real-PRE result before their START counts:
+- KV-PVPC: six old PV sibling kits from varV (kv3_pv_v7e, v6n, v8e on epyc9; kv3_pve on epyc10; v3e/v3ne failed on epyc10): paused at 3_place, being replaced by sibP6 kits on varP6.
+- KV-HG: kv3_hg_v1p2 (varH): dead at 3_3; regen on varP5 READY, held.
+- PLACE-KV: kv3_hg_v3 (varH view, running in global route; its kit JSONs point into varH).
+- varD: KV-PVPC sibling kits per PLACE-KV (not verified by me).
