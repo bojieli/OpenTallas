@@ -102,3 +102,8 @@ RETIRE (no resume, keep dirs and odbs): c1x t1 t3 t4 t5 t6 t7 t8 t10, c3x t1, kv
 
 ## 12-10 ~01:00 PST: dir check
 39 of the 78 kit dirs no longer exist on their host (swept or replaced), so there is nothing to resume for them (list in S81-DEAD-1210.tsv, column dir_now = GONE; includes the six PREFLOOR kits and the epyc9 original of pv110cabb8, whose copy on epyc13 has a 24 h keep marker). dmesg is restricted (dmesg_restrict=1, journal not readable) and my rules forbid sudo: no OOM evidence from the kernel; pv07945c1e labelled SIGKILL only. pv110cabb8 resume (oth-ubuntu-143959-1796874663) aborted again at overflow 1477 (NOT_FALLING).
+
+## 12-10 ~23:00 PST COORD follow-up
+- bk_sel__t2: only ONE copy runs now (epyc7 ot-run pid 2754747, PLACE-S81-SVC, bk_sel_t2_drt2, 5.9 h). The epyc13 copy seen earlier (placement) has ended; nothing to pause. "COREGDS-PACK" is not a lane: it is the core-GDS pack directory (OT_CORE_GDS_PACK) that GAP-UNITS maps from kit paths to a lane name.
+- 39 swept dirs vs STAGE1-TALLY (12-10 22:47): 36 have no stage-1 record (never routed, nothing lost); 3 have an EVIDENCE record: col_h9_r0_p3 pvd2159f4a, col_h9_r0_p5 pvf71da13a, col_h9_r0_p6 pv082a7609 (PRIVATE-KIT, odb sha in tally). AGIdock-recovery check for those 3 not run by me (recipe not in my reach).
+- Overflow levers sent: PLACE-S81-SVC (svc rows), COL-CREDIT (column rows, shared hotspot box x650-730 y1247-1290 um), leaf rows already answered by PLACE-S81-LEAF / S81-WIDEN-BIND, dsdv rows retired (rebuild NARROW).
