@@ -291,6 +291,23 @@ def marker_defect(so):
     return ""
 
 
+SIGNED_GATE_DIES = ('s81_head', 'qwen_compute')      # HEAD and QC
+
+
+def signed_drc_gate(u, osha, die):
+    """EXPORT-GATE 12-11 (OWNER rule, review R46-04/06): a NEW HEAD or QC unit is exported as SIGNED only with a drc_truth record bound to the exported
+    database sha (odb_sha256 == osha), measured (no error) and real_candidates == 0.  The router receipt and the record verdict alone never suffice.
+    -> None (passes or not subject: other die, already-counted release, tier ROUTED already) or the mark 'DRC-FAIL real N' / 'DRC-NOT-RUN'.  No opt-out."""
+    if die not in SIGNED_GATE_DIES or u.get('counted') or u.get('tier') == 'ROUTED':
+        return None
+    bound = [t for t in u.get('drc_truth') or [] if isinstance(t, dict) and isinstance(osha, str) and t.get('odb_sha256') == osha and not t.get('error')
+             and isinstance(t.get('real_candidates'), int) and not isinstance(t.get('real_candidates'), bool) and t['real_candidates'] >= 0]
+    if not bound:
+        return 'DRC-NOT-RUN'
+    worst = max(t['real_candidates'] for t in bound)
+    return 'DRC-FAIL real %d' % worst if worst else None
+
+
 def ff_text(u):
     """FF hold figure of a unit for INDEX / post lines; a negative figure that is port-start only says so (FF is the hold slack, input-port starts included)"""
     ff = u.get('ff')
@@ -589,6 +606,17 @@ def unit(so, hint=None, counted=False):
     tt = ((rec.get("checks") or {}).get("setup_tt") or {}).get("wns_ps")
     ff = ((rec.get("checks") or {}).get("hold_ff") or {}).get("wns_ps")
     o.update(probe=bool(rec.get("probe")))
+    # EXPORT-GATE 12-11 (R46-06): every drc_truth result the record or its directories carry, for the hub-side signed gate (judged there by database sha)
+    cands = [(rec.get("checks") or {}).get("drc_truth")]
+    for dd in sorted(set((sod, dbd))):
+        for q in sorted(glob.glob(os.path.join(dd, "drc_truth*.json")))[:8]:
+            try: j = json.load(open(q))
+            except (OSError, ValueError): continue
+            cands.append(j.get("drc_truth") if isinstance(j, dict) and isinstance(j.get("drc_truth"), dict) else j)
+    o["drc_truth"] = [dict(odb_sha256=t.get("odb_sha256"), real_candidates=t.get("real_candidates"), error=t.get("error")) for t in cands if isinstance(t, dict)]
+    o["short_sha"] = ((rec.get("checks") or {}).get("short_scan") or rec.get("short_scan") or {}).get("odb_sha256")
+    o["routed_ok"] = bool(routed_tier_pass(rec))
+    o["drc_count"] = (rec.get("checks") or {}).get("drc", {}).get("count") if isinstance((rec.get("checks") or {}).get("drc"), dict) else None
     drv = (rec.get("checks") or {}).get("drv")
     if isinstance(drv, dict) and drv.get("verdict") == "FAIL":
         o["drv_info"] = json.dumps(drv.get("failing") or drv.get("by_corner") or "FAIL", sort_keys=True, separators=(",", ":"))[:200]
@@ -2161,6 +2189,13 @@ def drain(a):
                 save_ledger(L)
             return
         die, el, kind, how = infer(u, rows)
+        mark = signed_drc_gate(u, osha, die)
+        if mark:      # EXPORT-GATE 12-11: routed, not signed, not counted signed; shown with the mark
+            if not (u.get('routed_ok') and u.get('short_sha') == osha):
+                say('export-gate %s/%s: %s and not eligible as routed (short scan not of this database or tier predicate fails); not exported' % (die, el, mark))
+                return
+            u.update(tier='ROUTED', drc_router=u.get('drc_count') if u.get('drc_count') is not None else u.get('drc'), drc_gate=mark)
+            say('export-gate %s/%s: %s, exported as ROUTED, not signed' % (die, el, mark))
         u.update(die=die, element=el, kind=kind, how=how, odb_sha=osha, shas=shas,
                  unit='%s__ax_%s' % (el, osha[:10]) + ('__r%s' % u['record'][:10] if u.get('supersedes') else ''),
                  src='%s %s:%s (%s, die by %s) R-MINIMAL %s TT %s FF %s LEC %s%s%s' % (
@@ -2170,7 +2205,7 @@ def drain(a):
             ' SUPERSEDES record %s of the same ODB (archived record not SIGNED; its unit and row are kept)' % ','.join(x[:12] for x in u['supersedes'])
             if u.get('supersedes') else ''))
         if u.get('tier') == 'ROUTED':      # TIER-ROUTED 12-06: label the explorer row; no R-MINIMAL token, so the counter never reads it as a declared sign-off
-            u['src'] = u['src'].replace(' R-MINIMAL ', ' TIER-ROUTED[router DRC %s, NOT signed off] ' % u.get('drc_router'), 1)
+            u['src'] = u['src'].replace(' R-MINIMAL ', ' TIER-ROUTED[router DRC %s, NOT signed off%s] ' % (u.get('drc_router'), ', ' + u['drc_gate'] if u.get('drc_gate') else ''), 1)
         listed.append(u)
         if a.list_only:
             return

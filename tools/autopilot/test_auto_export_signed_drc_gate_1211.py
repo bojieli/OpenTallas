@@ -1,0 +1,75 @@
+"""EXPORT-GATE 12-11 (R46-04/06): a NEW HEAD / QC unit is exported SIGNED only with a fresh drc_truth bound to the exported database sha and real = 0."""
+import hashlib, json, os, subprocess, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import auto_export as AE  # noqa: E402
+
+SHA = "a" * 64
+OTHER = "b" * 64
+
+
+def u(*truth, **kw):
+    return dict(drc_truth=list(truth), **kw)
+
+
+def t(sha=SHA, real=0, error=None):
+    return dict(odb_sha256=sha, real_candidates=real, error=error)
+
+
+def test_fresh_record_bound_to_sha_with_real_zero_passes():
+    assert AE.signed_drc_gate(u(t()), SHA, "s81_head") is None
+    assert AE.signed_drc_gate(u(t()), SHA, "qwen_compute") is None
+
+
+def test_stale_sha_blocks():
+    assert AE.signed_drc_gate(u(t(sha=OTHER)), SHA, "s81_head") == "DRC-NOT-RUN"
+
+
+def test_missing_record_blocks():
+    assert AE.signed_drc_gate(u(), SHA, "qwen_compute") == "DRC-NOT-RUN"
+    assert AE.signed_drc_gate(dict(), SHA, "qwen_compute") == "DRC-NOT-RUN"
+
+
+def test_real_above_zero_blocks_even_beside_a_clean_record():
+    assert AE.signed_drc_gate(u(t(real=4)), SHA, "s81_head") == "DRC-FAIL real 4"
+    assert AE.signed_drc_gate(u(t(real=0), t(real=2)), SHA, "s81_head") == "DRC-FAIL real 2"
+
+
+def test_not_measured_error_or_bad_count_blocks():
+    assert AE.signed_drc_gate(u(t(error="timeout")), SHA, "s81_head") == "DRC-NOT-RUN"
+    assert AE.signed_drc_gate(u(t(real=None)), SHA, "s81_head") == "DRC-NOT-RUN"
+    assert AE.signed_drc_gate(u(t(real=True)), SHA, "s81_head") == "DRC-NOT-RUN"
+
+
+def test_other_dies_counted_releases_and_tier_routed_are_not_subject():
+    assert AE.signed_drc_gate(u(), SHA, "s81") is None
+    assert AE.signed_drc_gate(u(counted=True), SHA, "s81_head") is None
+    assert AE.signed_drc_gate(u(tier="ROUTED"), SHA, "qwen_compute") is None
+
+
+def test_probe_carries_the_gate_evidence(tmp_path):
+    compile(AE.PROBE, "probe", "exec")
+    root = tmp_path / "w"
+    (root / "kit" / "signoff").mkdir(parents=True)
+    odb = root / "kit" / "base" / "6_final.odb"
+    odb.parent.mkdir(parents=True)
+    odb.write_bytes(b"x" * ((1 << 20) + 5))
+    h = hashlib.sha256(odb.read_bytes()).hexdigest()
+    r = dict(profile="minimal", verdict="SIGNED", inputs=dict(odb=str(odb), odb_sha256=h),
+             checks=dict(setup_tt=dict(verdict="PASS", wns_ps=10.0), hold_ff=dict(verdict="PASS", wns_ps=7.0),
+                         drc=dict(verdict="PASS", count=0, source="5_2_route.json"),
+                         drc_truth=dict(odb_sha256=h, real_candidates=0),
+                         short_scan=dict(verdict="PASS", shorts=0, odb_sha256=h),
+                         pg_connectivity=dict(verdict="PASS", macros_without_supply_pin=0, open_macro_supply_iterms=0)))
+    (root / "kit" / "signoff" / "signoff.json").write_text(json.dumps(r))
+    (root / "kit" / "signoff" / "drc_truth_x.json").write_text(json.dumps(dict(odb_sha256=OTHER, real_candidates=9)))
+    probe = tmp_path / "probe.py"
+    probe.write_text(AE.PROBE)
+    out = subprocess.run([sys.executable, "-I", str(probe), "scan", json.dumps({"hours": 1, "roots": [str(root)]})],
+                         capture_output=True, text=True, cwd=str(tmp_path), env=dict(os.environ, HOME=str(tmp_path)))
+    units = [json.loads(x) for x in out.stdout.splitlines() if x.startswith("{")]
+    assert units, out.stderr[-400:]
+    x = units[0]
+    assert x["short_sha"] == h and x["routed_ok"] is True and x["drc_count"] == 0
+    assert {(d["odb_sha256"], d["real_candidates"]) for d in x["drc_truth"]} == {(h, 0), (OTHER, 9)}
+    assert AE.signed_drc_gate(x, h, "s81_head") is None      # the real-9 record is of another database sha: not bound, ignored
