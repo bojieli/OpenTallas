@@ -190,3 +190,60 @@ def test_real_col3_other_macro_instance_and_net_also_resolve():
     for inst in ("u_bound.u_u_e13w.u_view.u_c", "u_bound.u_u_e13e.u_view.u_c"):
         r = PGR.plan_defect(d, inst, "VDD", bterm_layer="M7", mid_layers=("M6",), max_reach_um=15.0)
         assert r["ok"] is True, (inst, r["reason"])
+
+
+# ---- plan_all(): the VDD/VSS same-instance collision fix (measured 2026-12-11 on a real repaired ODB) --------
+def test_plan_all_avoids_a_same_instance_cross_net_short():
+    # VDD's only reachable shape is at x=6000 (strap B, gap 600): plan_all commits that bridge first.
+    vdd_dump = SYNTH.replace(
+        "P\tu_inst\tsome_macro\t1\tVDD\t1\tM5\t10000\t900\t10100\t2100\n"
+        "U\tM5\t10000\t900\t10100\t2100\n", "")   # drop the 3rd (x=10000) shape: VDD's only candidates are 1000/6000
+    vss_dump = (
+        _dump_header()
+        + "I\tu_inst\tsome_macro\t1\n"
+        + "P\tu_inst\tsome_macro\t1\tVSS\t1\tM5\t6000\t900\t6100\t2100\n"      # same spot as VDD's chosen bridge
+        + "P\tu_inst\tsome_macro\t1\tVSS\t1\tM5\t10000\t900\t10100\t2100\n"    # a clear alternative
+        + "U\tM5\t6000\t900\t6100\t2100\n"
+        + "U\tM5\t10000\t900\t10100\t2100\n"
+        + "B\tM7\t5200\t0\t5400\t5000\n"
+        + "B\tM7\t9200\t0\t9400\t5000\n"
+        + "Z\tsignal=done\n"
+    )
+    r = PGR.plan_all([(vdd_dump, "VDD", "u_inst", "VDD"), (vss_dump, "VSS", "u_inst", "VSS")],
+                      bterm_layer="M7", mid_layers=("M6",), max_reach_um=10.0, spacing_nm=90, land_height_nm=300)
+    assert r["ok"] is True
+    vdd_r, vss_r = r["results"]
+    assert vdd_r["net"] == "VDD" and vdd_r["ok"] and vdd_r["gap_um"] == 0.6
+    assert vss_r["net"] == "VSS" and vss_r["ok"]
+    # VSS must NOT have landed on the x=6000 shape (that would collide with VDD's committed bridge): it had to
+    # fall back to the x=10000 one, and the rejection must name the collision, not a different cause.
+    assert vss_r["gap_um"] == 0.6   # x=10000 to strap C (9200..9400): gap 600 too, same magnitude, different spot
+    assert len(vss_r["rejected"]) == 1 and vss_r["rejected"][0]["shape_index"] == 0
+    assert any(c["name"].startswith("committed:VDD:") for c in vss_r["rejected"][0]["conflicts"])
+
+
+def test_plan_all_fails_closed_when_the_only_shape_collides_with_a_committed_bridge():
+    vdd_dump = SYNTH.replace(
+        "P\tu_inst\tsome_macro\t1\tVDD\t1\tM5\t10000\t900\t10100\t2100\n"
+        "U\tM5\t10000\t900\t10100\t2100\n", "")
+    vss_dump = (
+        _dump_header()
+        + "I\tu_inst\tsome_macro\t1\n"
+        + "P\tu_inst\tsome_macro\t1\tVSS\t1\tM5\t6000\t900\t6100\t2100\n"   # the ONLY VSS shape, same spot as VDD
+        + "U\tM5\t6000\t900\t6100\t2100\n"
+        + "B\tM7\t5200\t0\t5400\t5000\n"
+        + "Z\tsignal=done\n"
+    )
+    r = PGR.plan_all([(vdd_dump, "VDD", "u_inst", "VDD"), (vss_dump, "VSS", "u_inst", "VSS")],
+                      bterm_layer="M7", mid_layers=("M6",), max_reach_um=10.0, spacing_nm=90, land_height_nm=300)
+    assert r["ok"] is False
+    vdd_r, vss_r = r["results"]
+    assert vdd_r["ok"] is True and vss_r["ok"] is False
+    assert "blocked by a foreign shape" in vss_r["reason"]
+
+
+def test_plan_all_reuses_one_parsed_dump_per_distinct_text():
+    # two defects sharing the same dump_text object must not disagree with each other's own plan() on that text
+    r = PGR.plan_all([(SYNTH, "VDD", "u_inst", "VDD")], bterm_layer="M7", mid_layers=("M6",), max_reach_um=10.0)
+    single = PGR.plan(SYNTH, "VDD", [("u_inst", "VDD")], bterm_layer="M7", mid_layers=("M6",), max_reach_um=10.0)
+    assert r["results"][0]["chosen"] == single["results"][0]["chosen"]
