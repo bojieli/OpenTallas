@@ -297,7 +297,7 @@ import gate_policy as GP  # noqa: E402
 PROOF_SCHEMA = "opentallas.rows_proof.v1"
 ROWS_KEY = "consumer_localization"
 LIST_KEYS = ("files", "prefer", "netlist", "rtl_roots", "hard_params")
-CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS")
+CLASSES = ("SCHEMA", "INPUT", "TOOLS", "ROWS", "GEOM", "KITFIT", "FIXEDCYC", "ROWSINK", "MODULES", "TOOLSTALE", "LANDREMAP", "ABSPATH", "ISTCYC", "DEADIN", "TAPNAME", "R8STALE", "RELAYSINK", "EMITNAME", "RESETPUB", "MACROGHOST", "SEATMATCH", "ANCHORDRY", "TOOLROOT", "SITEGRID", "GENDRY", "DEPTH", "RSTREACH", "DERIVEDNAME", "ENTRYFOOT", "ISTPRICE", "RSTPIN", "RSTNAMES", "STNXREF", "LATPKG", "TREEPRE", "ADVISORY", "COMPOSEDROP", "FTSITE", "R8BOUND", "HALOCORNER", "MONLEG", "STRAPREACH", "CABIND", "INOUTLINE", "SITE-OFF-OUTLINE", "TAPREACH", "STALETABLE", "VIEWOBS", "PHASE-BIND", "LEAFPARAM", "FENCEGEOM", "CORETAPMEAN", "STNINV", "SOFTREACH", "ABSTRACT-BLANKET-OBS", "KVHALO")
 # GEOM scope.  Stations of the adopted plans already lie over planned cores (KV 7u: 335 sites over head/pvg cores; S81 B6gE 51,
 # QC S4q7e 24: through-stations over native / lane cores), and G0 accepts them, so a plain "no site inside any core" would refuse
 # every adopted plan.  Default: refuse the overlaps with the landing ring cores the ring split adds (instance name cl_*), the
@@ -1741,6 +1741,19 @@ def check_staletable(plan, raw=None):
     if _SCOPE is not None:
         raw = scope_view(raw, set(tns))
     return ST.findings(raw, tap_sites_cached(plan, raw, tns), ST.make_legal(raw, plan))
+
+
+def check_kvhalo(plan, raw=None):
+    """KVHALO (KV-AREA-HUB 12-11, owner rule 12-09): KV plans only; FAIL when clock.die_bays_macro_halo_um is not 4.0 um on a type with a
+    clock record and a macro (gen_phys reads the key per type, absent = 2.0 um bays; G0, PRE and bind passed such a plan: varF2).  --skip KVHALO."""
+    import halo_check as _HC
+    raw = raw if raw is not None else (_load(plan) or {})
+    if not _HC.is_kv_plan(raw, plan):
+        return []
+    ok, bad, note = _HC.check(raw)
+    out = [f"FAIL KVHALO {t}: clock.die_bays_macro_halo_um = {v} (want {_HC.HALO_UM}; gen_phys default 2.0 um)" for t, v in bad]
+    out.append(f"LIST KVHALO {_HC.line(ok, bad, note)}")
+    return out if bad else []
 
 
 def check_halocorner(plan, max_list=6, raw=None):
@@ -3465,6 +3478,12 @@ def _check_unscoped(tree, plan, sidecar=None, asbuilt=None, compose_tree=None, b
             findings += check_staletable(plan)
         except Exception as e:  # noqa: BLE001
             findings.append(f"WARN STALETABLE not checked: {type(e).__name__}: {str(e)[:200]}")
+    _pt.mark("KVHALO")
+    if "KVHALO" not in skip:                             # KVHALO-1211: KV plans only, 4.0 um die-bay macro halo on every type with clock + macro
+        try:
+            findings += check_kvhalo(plan)
+        except Exception as e:  # noqa: BLE001 - a checker crash names itself, never fails PRE
+            findings.append(f"WARN KVHALO not checked: {type(e).__name__}: {str(e)[:200]}")
     _pt.mark("ABSTRACT-BLANKET-OBS")
     if "ABSTRACT-BLANKET-OBS" not in skip:               # ABSTRACT-EXACT-1125: blanket routing-layer OBS on bound hard-core views, report-only
         try:
