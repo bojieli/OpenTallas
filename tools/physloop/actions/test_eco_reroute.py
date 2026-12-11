@@ -165,3 +165,8 @@ def test_thaw_also_applies_under_the_sta_freeze_census():
 def test_verify_pins_option_is_wired_into_the_rung_pass():
     src = (Path(__file__).resolve().parent / "eco_reroute.py").read_text()
     assert "--verify-pins" in src and "def verify_pins(" in src and "and truth_ok and pins_ok:" in src and "clones connected" in src
+
+
+def test_a_thawed_marker_clock_net_is_ripped_not_kept():
+    tcl = (Path(__file__).resolve().parent / "eco_reroute.tcl").read_text()
+    assert "if {[is_clock $n] && ![dict exists $thaw $nm]} {" in tcl

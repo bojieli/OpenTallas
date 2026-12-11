@@ -242,7 +242,7 @@ foreach n $cand {
   if {[dict exists $seen $nm]} continue
   dict set seen $nm 1
   if {[is_pg $n]} continue
-  if {[is_clock $n]} {
+  if {[is_clock $n] && ![dict exists $thaw $nm]} {
     if {!$unclk || ![dict exists $marked $nm]} { incr kept_clk; say "clock net kept: $nm"; continue }
     set i [lsearch -exact $::ot_clk_frozen_nets $nm]
     if {$i >= 0} { set ::ot_clk_frozen_nets [lreplace $::ot_clk_frozen_nets $i $i] }
