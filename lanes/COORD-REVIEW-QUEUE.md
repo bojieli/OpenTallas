@@ -122786,3 +122786,6 @@ intel3: ok
 - 2026-12-11 03:40 PST AUTO-EXPORT s81_head/hd_tile (spool intel3:/srv/opentallas-scratch2/claude/HDTILE-REBUILD/v2/hd_tile/stage1_20261211_111819_1512701/signoff.json) RTX-FULL-AGI-META s81_head/hd_tile__ax_1f69d65bc2 (full record rtx-pro, metadata+display AGIdock), ODB sha 1f69d65bc252, record a7655eac930e, TT None FF None, INDEX rows on both
   AUTO-EXPORT s81/ot_s81sl_leaf__t60 (spool epyc10:/srv/opentallas-scratch2/claude/S81-WIDEN-BIND/b2/st60-court-vem39-drt-1210/gen__s2r1/ot_s81sl_leaf__t60/stage1/signoff.json) RTX-FULL-AGI-META s81/ot_s81sl_leaf__t60__ax_a0a75cb9f2 (full record rtx-pro, metadata+display AGIdock), ODB sha a0a75cb9f288, record c72ab4104f9e, TT None FF None, INDEX rows on both
 - 2026-12-11 03:40 PST FLEET epyc8 disk 03:40 PST: 95% used, 414 GB free
+- 12-11 03:41 PST ARM | PVG_A (R0/R1 horizontal gaps claimed; whole-row min shown) | 34.56 | measure failed | - | 4_1_cts.odb |
+- 12-11 03:41 PST ARM | PVG_B (R0/R1 horizontal gaps claimed; whole-row min shown) | 43.2 | measure failed | - | 4_1_cts.odb |
+- 12-11 03:41 PST ARM | PVG_C (R0/R1 horizontal gaps claimed; whole-row min shown) | 69.12 | measure failed | - | 4_1_cts.odb |
