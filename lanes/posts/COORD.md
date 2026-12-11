@@ -2893,3 +2893,4 @@
 - 2026-12-11 09:25 PST FLEET disk hourly (scratch2 used%, avail): epyc8 97% 224G; epyc14 91% 655G; epyc9 62% 2.7T; epyc10 66% 2.5T; epyc7 69% 2.3T; intel3 70% 1.1T;
 - 2026-12-11 09:30 PST FLEET epyc14 MemAvailable 78 GB (< 120): the 200 GB T2 chain (18:00) would not fit now; plan intel3 (400 GB)
 - 2026-12-11 09:30 PST FLEET epyc8 disk 09:30 PST: 98% used, 221 GB free
+- 2026-12-11 09:32 PST FLEET die-memwatch: epyc14 MemAvailable 7% (73 GB) with running die-class unit(s) [ot-heavy-exit oth-ubuntu-1551629-1796953877;]; largest resident containers: prd-s2eco-dp_sle_stm_v1__clbe630b9c-850523 42.93GiB;dpkit-cbf_q01-1439062 42.12GiB;dpkit-cbn_q00__cld7bf7197-1301317 44.74GiB;dpkit-cbn_q11__cl49ae4555-1181265 41.1GiB;dpkit-cbn_q01__cldd6ea846-914540 44.78GiB; (earlyoom fires at 3%; die units run at oom_score_adj -999; pausing frees nothing: a stop with owner OK is the only real relief)
