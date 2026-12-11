@@ -9,6 +9,8 @@ The parent of a kitless tile is not built (no die STA, no sender view is recorde
 guarantee is exactly the tile's port-start budget: the hold check at FF and the setup check at TT of every input port under the golden SDC
 (set_input_delay -min / -max).  This tool (1) emits the OpenSTA script that measures it per port on the routed db + SPEF + golden SDC, and
 (2) judges it:
+  (validated route: `ep` reads the sign-off's own so0/ff/ep_ff.tsv; the `tcl` generator below is EXPERIMENTAL, its report_checks text parse returned
+   nothing on a real kitless db because the SDC input delays that create port-start paths are applied later in session.tcl)
   FAIL          hold slack at FF < 0 (needed_extra_ps = -slack: the sender / parent hold buffers must add at least that to the port's min arrival),
                 or setup slack at TT < 0
   PASS_STANDIN  both >= 0 under the SDC's own input delays, sender a budget stand-in: the tile does not need more than the SDC promises
@@ -54,10 +56,14 @@ set pp_one [string trim [sta::format_time 1e-12 6]]
 set pp_to_ps [expr {{1.0 / $pp_one}}]
 proc pp_worst {{port kind}} {{
   set txt ""
-  if {{[catch {{with_output_to_variable txt {{ report_checks -from [get_ports $port] -path_delay $kind -format end -digits 3 -group_path_count 1 }} }} msg]}} {{ return null }}
+  set rawf [open "{out}.raw" a]
+  if {{[catch {{with_output_to_variable txt {{ report_checks -from [get_ports $port] -path_delay $kind -format end -digits 3 -group_path_count 1 }} }} msg]}} {{
+    puts $rawf "== $port $kind ERROR $msg"; close $rawf; return null
+  }}
+  puts $rawf "== $port $kind\n$txt"; close $rawf
   set worst ""
   foreach ln [split $txt "\\n"] {{
-    if {{[regexp {{\s(-?[0-9]+\.?[0-9]*)\s+\((?:MET|VIOLATED)\)}} $ln -> sl]}} {{
+    if {{[regexp {{\\s(-?[0-9]+\\.?[0-9]*)\\s+\\((?:MET|VIOLATED)\\)}} $ln -> sl]}} {{
       if {{$worst eq "" || $sl < $worst}} {{ set worst $sl }}
     }}
   }}
@@ -90,6 +96,43 @@ def session_head(text):
         if seen_sdc and ln.strip() == "set_propagated_clock [all_clocks]":
             return "\n".join(lines[:i + 1]) + "\n"
     raise ValueError("no read_sdc ... set_propagated_clock [all_clocks] in the session script")
+
+
+def slacks_from_ep_tsv(text, ports):
+    """{port: {hold_ff_ps, setup_ps}} from the sign-off's own FF endpoint table (so0/ff/ep_ff.tsv: endpoint, startpoint, start_kind, end_kind,
+    ff_hold_slack_ps).  The table lists every FF hold violator (slack < 0), so a listed port with port-start rows gets the worst (min) slack of its
+    rows (a bus bit 'start_i[0]' counts for the bus 'start_i'), and a listed port with none is hold-clean (0.0: >= 0, the exact margin is not in the table).
+    setup_ps is None: the table has no setup column (the record's TT result judges it)."""
+    worst = {}
+    for ln in text.splitlines()[1:]:
+        c = ln.split("\t")
+        if len(c) < 5 or c[2] != "port":
+            continue
+        try:
+            v = float(c[4])
+        except ValueError:
+            continue
+        bus = c[1].split("[")[0]
+        worst[bus] = min(v, worst.get(bus, v))
+    return {p: dict(hold_ff_ps=worst.get(p.split("[")[0], 0.0), setup_ps=None, basis="ep_ff.tsv" if p.split("[")[0] in worst else "no FF hold violator listed") for p in ports}
+
+
+def ep_port_buses(text):
+    """the port buses that start a listed FF hold violator in ep_ff.tsv ('start_i[0]' -> 'start_i')"""
+    out = set()
+    for ln in text.splitlines()[1:]:
+        c = ln.split("\t")
+        if len(c) >= 5 and c[2] == "port":
+            out.add(c[1].split("[")[0])
+    return out
+
+
+def record_ports(rec):
+    """every port the sign-off record names for the port-start obligation: io_hold.input_ports + port_start_hold_ports + the FF std_min_start ports
+    (a kitless unit lists its fstart ports in io_hold and arst_n / start_i only in corners.ff.std_min_start)"""
+    ih = rec.get("io_hold") or rec
+    ff = ((rec.get("corners") or {}).get("ff") or {}).get("std_min_start") or {}
+    return sorted(set(ih.get("input_ports") or ()) | set(ih.get("port_start_hold_ports") or ()) | set(ff.get("ports") or ()))
 
 
 def sha(path):
@@ -158,6 +201,11 @@ def main(argv=None):
     t.add_argument("--ports-json", required=True, help="a signoff.json (io_hold.input_ports) or {input_ports: [...]}")
     t.add_argument("--lib-ff", action="append", default=[])
     t.add_argument("--out", required=True)
+    e = sub.add_parser("ep", help="judge straight from the sign-off's so0/ff/ep_ff.tsv (validated route: no STA run)")
+    e.add_argument("--ep-tsv", required=True)
+    e.add_argument("--ports-json", required=True)
+    e.add_argument("--sender-kind", choices=("standin", "real"), default="standin")
+    e.add_argument("--out")
     j = sub.add_parser("judge")
     j.add_argument("--slacks", required=True)
     j.add_argument("--ports-json", required=True)
@@ -168,7 +216,18 @@ def main(argv=None):
     j.add_argument("--out")
     a = ap.parse_args(argv)
     d = json.loads(Path(a.ports_json).read_text())
-    ports = (d.get("io_hold") or d).get("input_ports") or []
+    ports = record_ports(d)
+    if a.cmd == "ep":
+        ep_text = Path(a.ep_tsv).read_text()
+        ports = sorted(set(ports) | ep_port_buses(ep_text))
+        rec = receipt(slacks_from_ep_tsv(ep_text, ports), ports, a.sender_kind)
+        if a.out:
+            Path(a.out).write_text(json.dumps(rec, indent=1) + "\n")
+        print(f"PARENT_PAIR_STA {rec['parent_verdict']} ports {len(rec['ports'])} fail {len(rec['fail_ports'])} worst_needed_extra_ps {rec['worst_needed_extra_ps']} sender {a.sender_kind} (report-only)")
+        for r in rec["ports"]:
+            if r["status"] == "FAIL":
+                print("  FAIL %s: %s needed_extra_ps %s" % (r["bus"], r["why"], r["needed_extra_ps"]))
+        return 1 if rec["parent_verdict"] == "FAIL" else 0
     if a.cmd == "tcl":
         out = Path(a.out)
         out.mkdir(parents=True, exist_ok=True)
