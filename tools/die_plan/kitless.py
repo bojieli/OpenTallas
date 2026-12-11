@@ -74,6 +74,23 @@ def find_record(unit, sha, export_roots):
     return None, None
 
 
+def find_record_any(unit, export_roots):
+    """fallback when the exact-sha export dir holds only a stage-1 record (no corners): the newest full record of another database of the
+    same unit; only its macro library names, insertion binding and ports are read (never a verdict)"""
+    best = None
+    for root in map(Path, export_roots):
+        for d in sorted(root.glob("*/%s__ax_*" % unit)) + sorted(root.glob("%s__ax_*" % unit)):
+            p = d / "signoff.json"
+            if p.is_file():
+                try:
+                    r = json.loads(p.read_text())
+                except ValueError:
+                    continue
+                if r.get("corners") and (best is None or p.stat().st_mtime > best[2]):
+                    best = (r, d, p.stat().st_mtime)
+    return (best[0], best[1]) if best else (None, None)
+
+
 def donor_dirs(unit, sha, export_roots, extra):
     """directories whose context files may be copied: the exact export dir, other export dirs of the unit, then the given donors"""
     out = []
@@ -157,7 +174,7 @@ def config_mk(design, libs):
             % (design, " ".join("/work/macros/" + n for n in libs["tt"]), " ".join("/work/macros/" + n for n in libs["ff"])))
 
 
-def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), spef=None, design=None, record=None, plan=None, tools=None):
+def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), spef=None, design=None, record=None, plan=None, tools=None, allow_missing_overlay=False):
     """build the private kit at OUT (must not hold a kit already); -> dict(kit, base, design, sources).  Raises KitlessError."""
     odb, out = Path(odb), Path(out)
     if not odb.is_file():
@@ -166,6 +183,8 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
     if got != sha:
         raise KitlessError("database sha256 %s is not the requested %s" % (got, sha))
     rec, recdir = (record, None) if record else find_record(unit, sha, export_roots)
+    if rec is None and not record:
+        rec, recdir = find_record_any(unit, export_roots)
     if rec is None:
         raise KitlessError("no archived signoff.json of %s / %s under %s" % (unit, sha[:10], list(map(str, export_roots))))
     design = design or rec.get("name") or "dp_" + unit
@@ -192,10 +211,17 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
     marked = "OT_CORE_TAP_CORNER_FILE" in (out / "constraint.sdc").read_text(errors="replace")
     if marked and not (out / "core_taps_ff.sdc").is_file():
         # the golden SDC names its FF clock-tap overlay and no donor kept it: regenerate it from the plan row (gen_phys.core_tap_ff_sdc, deterministic)
-        if not plan:
-            raise KitlessError("golden SDC marks core_taps_ff.sdc, no donor has it and no --plan was given")
-        (out / "core_taps_ff.sdc").write_text(regen_core_taps_ff(unit, plan, tools))
-        src["core_taps_ff.sdc"] = "regenerated from plan row %s of %s" % (unit, plan)
+        try:
+            if not plan:
+                raise KitlessError("golden SDC marks core_taps_ff.sdc, no donor has it and no --plan was given")
+            (out / "core_taps_ff.sdc").write_text(regen_core_taps_ff(unit, plan, tools))
+            src["core_taps_ff.sdc"] = "regenerated from plan row %s of %s" % (unit, plan)
+        except KitlessError as e:
+            if not allow_missing_overlay:
+                raise
+            # the FF clock-tap overlay is read for the FF (hold) corner only; without it FF hold is DIAGNOSTIC, TT setup is unaffected
+            (out / "core_taps_ff.sdc").write_text("# kitless: overlay ABSENT (%s); FF hold diagnostic only\n" % e)
+            src["core_taps_ff.sdc"] = "ABSENT: %s" % e
     if not (out / "sdc_lint.json").is_file():
         (out / "sdc_lint.json").write_text(json.dumps(synth_sdc_lint(rec), indent=1) + "\n")
         src["sdc_lint.json"] = "synthesized from the archived signoff.json (insertion bound, ports)"
@@ -214,6 +240,16 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
     if missing:
         raise KitlessError("macro libraries not found under --macro-root: %s" % " ".join(missing))
     (out / "config.mk").write_text(config_mk(design, libs))
+    unverified = str(src.get("core_taps_ff.sdc", "")).startswith("ABSENT")
+    if unverified:
+        (out / "RECORD_NOTE.txt").write_text("FF HOLD UNVERIFIED (core_taps_ff.sdc overlay missing)\nkitless kit of %s: TT setup is judged, FF hold is diagnostic only; "
+                                             "never replaces or upgrades a counted record.\n" % unit)
+    if recdir is not None and sha[:10] not in recdir.name:
+        (out / "BORROWED.json").write_text(json.dumps({
+            "borrowed_record": str(recdir / "signoff.json"), "borrowed_from_sha_dir": recdir.name, "unit": unit, "timed_odb_sha256": sha,
+            "used_for": "macro library names, insertion binding, clock/IO ports only (never a verdict); the database timed is this unit's own",
+            "macro_libs": lib_names(rec)}, indent=1) + "\n")
+        src["borrowed"] = str(recdir.name)
     n = record_drc(rec)
     (out / "record.json").write_text(json.dumps({"drc": n, "source": src["record"]}) + "\n")
     base = out / "base"
@@ -235,7 +271,7 @@ def build_kit(unit, odb, sha, out, export_roots=(), donors=(), macro_roots=(), s
         else:
             link_or_copy(sp, base / "6_final.spef")
         src["spef"] = str(sp)
-    res = dict(kit=str(out), base=str(base), design=design, sources=src)
+    res = dict(kit=str(out), base=str(base), design=design, sources=src, ff_hold_unverified=unverified)
     (out / "KITLESS.json").write_text(json.dumps(dict(res, unit=unit, schema="opentallas.kitless.v1"), indent=1) + "\n")
     return res
 
@@ -250,10 +286,11 @@ def main(argv=None):
     ap.add_argument("--donor", action="append", default=[], help="directory searched for the golden constraint.sdc and kit context files")
     ap.add_argument("--macro-root", action="append", default=[], help="directory searched for child .lib / .lef files")
     ap.add_argument("--spef")
+    ap.add_argument("--allow-missing-overlay", action="store_true", help="no donor / plan overlay: write an empty overlay, FF hold diagnostic only")
     ap.add_argument("--plan", help="plan JSON with the unit's partition_types row (FF clock-tap overlay regeneration)")
     a = ap.parse_args(argv)
     try:
-        print(json.dumps(build_kit(a.unit, a.odb, a.sha, a.out, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan), indent=1))
+        print(json.dumps(build_kit(a.unit, a.odb, a.sha, a.out, a.export_root, a.donor, a.macro_root, a.spef, plan=a.plan, allow_missing_overlay=a.allow_missing_overlay), indent=1))
     except KitlessError as e:
         print("KITLESS FAILED-INPUT: %s" % e, file=sys.stderr)
         return 3

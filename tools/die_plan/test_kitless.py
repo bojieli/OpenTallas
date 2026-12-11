@@ -85,3 +85,33 @@ def test_marked_overlay_without_donor_needs_plan(tmp_path):
     (don / "core_taps_ff.sdc").write_text("# overlay\n")
     r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit2", [exp / "qwen_compute"], [don.parent], [mac])
     assert (Path(r["kit"]) / "core_taps_ff.sdc").read_text() == "# overlay\n"
+
+
+def test_missing_overlay_allowed_is_labelled_and_stage1_record_falls_back(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    (don / "constraint.sdc").write_text("create_clock -name clk -period 833\n# OT_CORE_TAP_CORNER_FILE core_taps_ff.sdc\n")
+    exact = exp / "qwen_compute" / ("%s__ax_%s" % (UNIT, sha[:10]))
+    full = json.loads((exact / "signoff.json").read_text())
+    (exact / "signoff.json").write_text(json.dumps({"stage1": True}))          # stage-1 record, no corners
+    other = exp / "qwen_compute" / (UNIT + "__ax_1111111111")
+    other.mkdir()
+    (other / "signoff.json").write_text(json.dumps(full))
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac], allow_missing_overlay=True)
+    assert "ABSENT" in r["sources"]["core_taps_ff.sdc"]
+    assert "diagnostic" in (Path(r["kit"]) / "core_taps_ff.sdc").read_text()
+
+
+def test_notes_for_missing_overlay_and_borrowed_record(tmp_path):
+    odb, sha, exp, don, mac = world(tmp_path)
+    (don / "constraint.sdc").write_text("create_clock -name clk -period 833\n# OT_CORE_TAP_CORNER_FILE core_taps_ff.sdc\n")
+    exact = exp / "qwen_compute" / ("%s__ax_%s" % (UNIT, sha[:10]))
+    full = json.loads((exact / "signoff.json").read_text())
+    (exact / "signoff.json").write_text(json.dumps({"stage1": True}))
+    other = exp / "qwen_compute" / (UNIT + "__ax_2222222222")
+    other.mkdir()
+    (other / "signoff.json").write_text(json.dumps(full))
+    r = KL.build_kit(UNIT, odb, sha, tmp_path / "kit", [exp / "qwen_compute"], [don.parent], [mac], allow_missing_overlay=True)
+    k = Path(r["kit"])
+    assert "FF HOLD UNVERIFIED" in (k / "RECORD_NOTE.txt").read_text() and r["ff_hold_unverified"]
+    b = json.loads((k / "BORROWED.json").read_text())
+    assert b["borrowed_from_sha_dir"].endswith("2222222222") and b["timed_odb_sha256"] == sha
