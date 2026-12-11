@@ -126870,3 +126870,5 @@ Judge: pad markers gone, none added anywhere else, no VDD/VSS marker, drc_truth 
 - 12:09 DIE-QC epyc14 scratch2 free 556 GB, falling -51 GB/h, floor ETA n/a (not falling) h; exported 2004 tiles, region.odb deleted 1164
 - 2026-12-11 12:09 PST FLEET fleet-watch ALERT epyc13:  THR>=80%cap. MemAvailable 401 GB of 1007, scratch2 free 1432 GB, load 177.20 (hw threads 96), job threads 217/192. Redirect the next launches.
 - 12-11 12:09 PST HOURLY [QC-REPIN] sle_sc_v1__cl7479a5ec RUNNING i0_pads so0 so0.log |sle_sc_v2 RUNNING i0_pads i1_clock i1_pads so0 so0.log |slw_sc_v2 RUNNING i0_clock so0 so0.log |slw_stm_v1__cle34a73c3 RUNNING i0_pads i1_pads so0 so0.log |
+- 2026-12-11 12:10 PST FLEET epyc8 disk 12:10 PST: 94% used, 456 GB free
+- 2026-12-11 12:10 PST FLEET epyc14 scratch2 free 556 GB (< 600): T3 + the 851-tile cut live there; floor alarm
