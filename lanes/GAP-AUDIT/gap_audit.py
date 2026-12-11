@@ -68,6 +68,14 @@ def lane_of(path):
 
 def load():
     units = {r["unit"]: r for r in rows(COORD / "lanes/STAGE1-TALLY.tsv") if r.get("stage1") == "no" and r.get("die") != "HBM"}
+    # 12-11 COORD: units retired by their owner (hand-kept retired_units.tsv) are not open; dirs are kept, never deleted here
+    try:
+        ret = {l.split("\t")[1] for l in (HERE / "retired_units.tsv").read_text().split("\n") if l.strip() and not l.startswith("#") and len(l.split("\t")) > 1}
+    except OSError:
+        ret = set()
+    for u in list(ret):
+        if u in units and (units[u].get("signed") == "yes" or units[u].get("stage1") == "yes"): ret.discard(u)
+    units = {k: v for k, v in units.items() if k not in ret}
     wave = defaultdict(list)
     for r in rows(COORD / "autopilot/kit_wave_stages.tsv"):
         if r.get("plan_current") == "yes" and r.get("item") in units:
