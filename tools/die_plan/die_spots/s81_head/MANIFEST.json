@@ -69,7 +69,7 @@
   },
   "hd_spn_end": {
    "spots": 255,
-   "sha256": "14a1565c4a5eece20a3dcde886535dde6f2956d97abc23e062702bb8cf2d7c67",
+   "sha256": "a2ac780a695fe6032e736ef0343cd062bcee9acde750bec5fa03c6f94a5a4a6d",
    "source": "epyc7 /srv/opentallas-scratch2/claude/DIE-S1-OTHERS/headbaykit3/bay_spots/hd_spn_end.tsv"
   },
   "hd_spn_eshim_rx": {
