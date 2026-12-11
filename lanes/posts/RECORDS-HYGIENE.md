@@ -163,3 +163,6 @@ R43-75 DONE (main 210d51fe915): PUBLISHED-COUNT.txt gets a LABELS line (EXTRACTE
 OPEN: hd_mesh_e mark reduced to the fresh drc_truth result in EXCLUDE-LIFT-OK; fifth kitless QC unit sle_su_l0__cl7a55c676 (AUTO-CLOSE2: SIGNED TT +71.78, port-start 2 ends, donor SDC) NOT counted yet: no COORD decision for it, I wrote nothing.
 
 12-11 01:31 HIDDEN-PAD COUNTED UNITS (COORD, COL-CREDIT 12-11 01:30): marked in DIE-OBLIGATION with reason and replacing arm, all still counted: col_h9_r0_p5__t1__pvf71da13a (tally sha f6f1ca21d9ab == pre-fix kit _1210005939 6_final.odb, EXTRACTED; replacing kit _1210182138 on epyc8, route running); pv0c1de895, clac068e56, pv0012ba28, pvcc166a6d, pv082a7609 (pre-fix kit sha match not computed: ESTIMATE; replacing fixed-pad arms listed in each mark). col_h9_r0_p5__t1__pvc1b82625 is not counted (stage 1 no), so no mark. Each mark clears when the fixed-pad database replaces the cited one.
+
+
+12-11 02:12 START-SETTLE MARKS: I set none, so I removed none (grep of DIE-OBLIGATION, DIE-BOUND, DIE-KEEPOUT-EXTRA, MARKS-JOBS, EXCLUDE-LIFT-OK, COUNT-DO-NOT-COUNT, SIGNED-EXCLUDE, MARKS-TO-CLEAR and STAGE1-TALLY finds no START-SETTLE or stale START text). No hub_C record is counted, so no note either. PLACE-KV marks, if any, are not in my tables.
