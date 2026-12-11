@@ -88,6 +88,24 @@ if [ "${COORD_SIZE_GUARD:-on}" != off ]; then
     report_error "FAILED SIZE-GUARD: new size under 50% of HEAD, nothing committed (is the file truncated or overwritten? COORD_SIZE_GUARD=off to force):$_sg"; flock -u 9; exit 1
   fi
 fi
+# APPEND-GUARD 12-10 (COORD, RECORDS-HYGIENE): a lane post is append-only.  The staged content of lanes/posts/*.md and lanes/posts-auto/*.md must START WITH
+# the HEAD content (a revert such as DIE-ASSEMBLY 83,861 -> 70,416 bytes is 84 % of HEAD and passes the size guard, but deletes existing lines).
+# Refused: unstaged, logged, reported.  COORD_APPEND_GUARD=off overrides for a deliberate edit; paths listed in bin/inplace_posts.txt are exempt.
+if [ "${COORD_APPEND_GUARD:-on}" != off ]; then
+  _ag=""
+  for _p in "$@"; do
+    case "$_p" in lanes/posts/*.md|lanes/posts-auto/*.md) ;; *) continue;; esac
+    grep -qxF -- "$_p" "$C/bin/inplace_posts.txt" 2>/dev/null && continue
+    _hl=$(git cat-file -s "HEAD:$_p" 2>/dev/null) || continue
+    [ "$_hl" -gt 0 ] || continue
+    if ! cmp -s -n "$_hl" <(git cat-file blob "HEAD:$_p") <(git cat-file blob ":$_p" 2>/dev/null); then _ag="$_ag $_p"; fi
+  done
+  if [ -n "$_ag" ]; then
+    git reset -q -- "$@" 2>/dev/null || true
+    printf '%s append-guard REFUSED msg=%s paths:%s\n' "$(date '+%F %T')" "${msg:0:60}" "$_ag" >> "${COORD_SIZE_GUARD_LOG:-$HOME/.local/state/coord-size-guard.log}" 2>/dev/null || true
+    report_error "FAILED APPEND-GUARD: the new content of a lane post does not start with its HEAD content (existing lines were changed or removed), nothing committed (COORD_APPEND_GUARD=off to force; or list the path in bin/inplace_posts.txt):$_ag"; flock -u 9; exit 1
+  fi
+fi
 # NOTHING-COMMITTED (COORD 11-19, SONNET-FIX-QC): "no changes added to commit" followed by PUSHED hid a handoff that never committed.
 # After staging, the named paths must differ from HEAD; if not, say so, exit 1 (nothing is pushed on their behalf).
 if git diff --cached --quiet -- "$@"; then
