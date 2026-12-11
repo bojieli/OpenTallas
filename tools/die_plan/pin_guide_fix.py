@@ -1,7 +1,9 @@
 # Guide fix for DRT-0255 "Maze Route cannot find path of net <ck>": a block pin (bterm) on a high layer (M10/M11 on tile edges) whose gcell has guides ONLY on layers
 # above it (M12/M13): the pin-access stack has no guide on the pin layer(s), so the guided detail router cannot reach it.  For every net, every bterm pin shape on layer L
 # whose gcell (GCELL_NM, default 2700) has no guide on L gets a guide box on L and on every layer between L and the lowest layer that has a guide on that gcell.
-# t10_23 test (12-10): plain pin guides still die with DRT-0255; VARIANT a (default: + the 4 neighbour gcells), b (copy of the whole M12 path down to M10/M11) and c (die +1 gcell) all pass it.
+# Tests (12-10): plain pin guides die with DRT-0255 on t10_23; a (+4 neighbour gcells) fixes t10_23 but NOT t47_9/t47_38; b (M12 path copied down) fixes t10_23, t47_38, not t47_9;
+# c (die +1 gcell on every side: the pin sits on the region boundary) passes all three (t47_9, t47_38 routed past iteration 0, no DRT-0255) = DEFAULT.  After the route run RESTORE_DIE=1 (IN=routed.odb OUT=...)
+# to take the die area back; check afterwards that no wire lies outside the original die.
 # Env: IN OUT [VARIANT=a|b|c|none] [GCELL_NM=2700] [NETS=comma list or ck_ prefix match via NET_PREFIX]
 import os, sys
 
@@ -29,6 +31,10 @@ def neighbours(new, g):
 
 def main():
     import odb
+    if os.environ.get("RESTORE_DIE") == "1":      # shrink the die by one gcell on every side (undo variant c) on a routed db
+        db = odb.dbDatabase.create(); odb.read_db(db, os.environ["IN"]); blk = db.getChip().getBlock(); g = int(os.environ.get("GCELL_NM", "2700")); d = blk.getDieArea()
+        blk.setDieArea(odb.Rect(d.xMin() + g, d.yMin() + g, d.xMax() - g, d.yMax() - g)); print("PINGUIDE die restored", flush=True)
+        odb.write_db(db, os.environ["OUT"]); sys.stdout.flush(); os._exit(0)
     db = odb.dbDatabase.create(); odb.read_db(db, os.environ["IN"]); tech = db.getTech(); blk = db.getChip().getBlock()
     g = int(os.environ.get("GCELL_NM", "2700")); pre = os.environ.get("NET_PREFIX", "")
     added = nets = 0
@@ -43,11 +49,11 @@ def main():
                     cx, cy = (b.xMin() + b.xMax()) // 2, (b.yMin() + b.yMax()) // 2
                     at = {n: True for n, r in gs if r.xMin() <= cx < r.xMax() and r.yMin() <= cy < r.yMax()}
                     new += plan(b.getTechLayer().getName(), (b.xMin(), b.yMin(), b.xMax(), b.yMax()), at, g)
-        var = os.environ.get("VARIANT", "a")
-        if var == "a":                  # also the gcell one step inward (toward the tile) on the same layers
+        var = os.environ.get("VARIANT", "c")
+        if "a" in var:                  # also the gcell one step inward (toward the tile) on the same layers
             ext = neighbours(new, g)
             new = new + ext
-        if var == "b" and new:          # copy every guide box of the net's top layers down to the pin layers: a full M10/M11 guide path under the M12 path
+        if "b" in var and new:          # copy every guide box of the net's top layers down to the pin layers: a full M10/M11 guide path under the M12 path
             lows = sorted({int(ln[1:]) for ln, _ in new})
             top = [x for x in gs if int(x[0][1:]) > max(lows)]
             ltop = min(int(x[0][1:]) for x in top) if top else None
@@ -57,7 +63,7 @@ def main():
         for ln, bx in sorted(set(new)):
             lay = tech.findLayer(ln); odb.dbGuide.create(net, lay, lay, odb.Rect(*bx), False); added += 1
         nets += bool(new)
-    if os.environ.get("VARIANT") == "c":     # the die area grows by one gcell on every side: the pin is then not on the routing boundary
+    if "c" in os.environ.get("VARIANT", ""):     # the die area grows by one gcell on every side: the pin is then not on the routing boundary
         d = blk.getDieArea(); blk.setDieArea(odb.Rect(d.xMin() - g, d.yMin() - g, d.xMax() + g, d.yMax() + g))
     print("PINGUIDE nets", nets, "guides added", added, flush=True)
     odb.write_db(db, os.environ["OUT"]); sys.stdout.flush(); os._exit(0)
