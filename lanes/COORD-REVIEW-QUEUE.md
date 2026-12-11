@@ -121150,3 +121150,4 @@ KIT_MACRO_GEOMETRY PASS (advisory) macro_channels=PASS clock_entry_clear=PASS ma
 - 2026-12-10 23:58 PST KIT-WAVE [qwen_compute] -> QC die owner (QC-INT-R3): 3 event(s): cbn_q01__clab6e67f2@1 INFRA-DEAD (host intel3 unreadable 2.0 h); cbx_q10__cl89936551@1 INFRA-DEAD (host intel3 unreadable 2.0 h); sle_hc2__cl9c4c4509__cl3edce1b8@1 INFRA-DEAD (host intel3 unreadable 2.0 h)
 - 2026-12-10 23:59 PST FLEET ALERT hub scratch2 free 330 GB < 400 GB during the 13-database relay: stop the relay by exact pid
 - 2026-12-11 00:00 PST FLEET ALERT hub scratch2 free 330 GB < 400 GB during the 13-database relay: stop the relay by exact pid
+- 2026-12-11 00:00 PST ALERT [AUTO-CLEAN -> FLEET-OPS-R, COORD] epyc14: the cleanup timer has not completed a pass for ever (limit 90 min): check `systemctl --user status ot-auto-clean.timer` on epyc14
