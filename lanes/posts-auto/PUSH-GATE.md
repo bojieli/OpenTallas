@@ -1,0 +1,1 @@
+- 2026-12-11 10:16 PST DIED [PUSH-GATE] ot-push-main otpush-tolerant-swine-14366 on tolerant-swine: rc=4 after 313 s, ended 10:16:48, log none, cmd: ot-push-main --dry-run | class=PUSH-GATE-TEST cause=ot-push-main rc 4, no log line
