@@ -118411,3 +118411,4 @@ Baseline 58,550 (corridor test); lift arms 44,634 / 44,285.
   - epyc7 pid 1985335 140 h lane TOOL-SINKLAT (last post 138 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; until ! pgrep -f "run_kit_kv.sh .*kit_sl70" 
   - epyc7 pid 2273490 139 h lane TOOL-SINKLAT (last post 138 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
   - epyc7 pid 2287768 139 h lane TOOL-SINKLAT (last post 138 h ago): bash -c cd /srv/opentallas-scratch2/claude/TOOL-SINKLAT/kit_sl70; while pgrep -f "kit_sl70/signoff.py" >/dev/n
+- 2026-12-10 18:18 PST FLEET: rt/current = 8b8a271f9c0c (stack13 PAD_SAME_UM, tolerance 0.21 -> 0.005 um) on hub, epyc7/8/9/10/13/14, intel3 (readlink verified, PAD_SAME_UM present in stack13.py on every host); d1430bb2c34d (re-sited hd_st_m spot list) is inside it. STACK-TOOLS, DIE-ASSEMBLY, COL-CREDIT told; HEAD-LEP0N and PLACE-KV: I have no agent id, please relay.
